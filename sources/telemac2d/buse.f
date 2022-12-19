@@ -314,7 +314,7 @@
                 IF(S1.GE.(RD1+H1).AND.S2.LT.(RD2+H2)) THEN
 !               > PARTIALLY PRESSURIZED FLOW
                   FTYP = 'UNSUB ORIFICE 1->2'
-                  IF(S1.GE.(RD2+H2)) THEN
+                  IF(S1.GT.(RD2+H2)) THEN
                     Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-(RD2+H2))
      &                                                 /(1.D0+CE1+L))
                   ELSE ! ONLY POSSIBLE WITH STEEP ADVERSE SLOPE
@@ -337,7 +337,7 @@
             IF(S2.GT.RD1.AND.S2.GT.RD2) THEN
               IF(S2.LT.(RD1+H1).AND.S2.LT.(RD2+H2)) THEN
 !               FREE SURFACE FLOW WHICH FOLLOWS A WEIR LAW
-                IF(S1.GT.(TWOTHIRDS*(S2-RD1)+RD1)) THEN
+                IF(S1.GT.(TWOTHIRDS*(S2-RD2)+RD1)) THEN
 !                > DOWNSTREAM CONTROL
                   FTYP = 'SUB WEIR 2->1'
                   IF(CIR.GT.0.D0) THEN
@@ -367,14 +367,14 @@
               ELSE
 !               PRESSURE FLOW --> ORIFICE LAW
                 IF(CIR.GT.0.D0) THEN
-                  SECBUS(N) = PI*RADI1**2
+                  SECBUS(N) = PI*RADI2**2
                 ELSE
-                  SECBUS(N) = LARG*HAUT1
+                  SECBUS(N) = LARG*HAUT2
                 ENDIF
-                IF(S2.GE.(RD2+H2).AND.S1.LT.(RD1+H1)) THEN
+                IF(S2.GT.(RD2+H2).AND.S1.LT.(RD1+H1)) THEN
 !               > PARTIALLY PRESSURIZED FLOW
                   FTYP = 'UNSUB ORIFICE 2->1'
-                  IF(S2.GE.(RD1+H1)) THEN
+                  IF(S2.GT.(RD1+H1)) THEN
                     Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-(RD1+H1))
      &                                                 /(1.D0+CE2+L))
                   ELSE ! ONLY POSSIBLE WITH STEEP ADVERSE SLOPE
@@ -554,7 +554,7 @@
                     ENDIF
 !                   LINEAR HEADLOSSES
                     L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
-                    IF(S1.GE.(RD2+TWOTHIRDS*(S1-RD1)))THEN
+                    IF(S1.GT.(RD2+TWOTHIRDS*(S1-RD1)))THEN
                       Q = SECBUS(N)
      &                   *SQRT(2.D0*GRAV*(S1-(RD2+TWOTHIRDS*(S1-RD1)))
      &                                       /(CE1+L+VALVE+CS2+TRASH))
@@ -805,7 +805,7 @@
                     ENDIF
 !                   LINEAR HEADLOSSES
                     L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
-                    IF(S2.GE.(RD1+TWOTHIRDS*(S2-RD2)))THEN
+                    IF(S2.GT.(RD1+TWOTHIRDS*(S2-RD2)))THEN
                       Q = -SECBUS(N)
      &                    *SQRT(2.D0*GRAV*(S2-(RD1+TWOTHIRDS*(S2-RD2)))
      &                                        /(CE2+VALVE+L+CS1+TRASH))

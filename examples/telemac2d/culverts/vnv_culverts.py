@@ -98,7 +98,11 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        from postel.parser_output import OutputFileData
 
+        listing = OutputFileData("t3d_culvert.cas_2022-11-01-10h03min00s.sortie")
+        listing.get_culvert_discharge()
+        
         # # Comparison with the last time frame of the reference file.
         # self.check_epsilons('vnv_1:T2DRES',
         #                     'f2d_digue.slf',
