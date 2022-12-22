@@ -2,7 +2,7 @@
                         SUBROUTINE QDSCUR
 !                       *****************
 !
-     &( TSTOT , TSDER , F     , CF    , XK    , USOLD , USNEW ,
+     &( TSTOT , F     , CF    , XK    , USOLD , USNEW ,
      &  NF    , NDIRE , NPOIN2, F_INT , BETOTO, BETOTN)
 !
 !**********************************************************************
@@ -35,7 +35,6 @@
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
 !| TSTOT          |-->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
 !| USNEW          |-->| FRICTION VELOCITY AT TIME N+1
 !| USOLD          |<->| FRICTION VELOCITY AT TIME N
@@ -69,7 +68,6 @@
       DOUBLE PRECISION, INTENT(INOUT) :: BETOTO(NPOIN2,NDIRE)
       DOUBLE PRECISION, INTENT(INOUT) :: BETOTN(NPOIN2,NDIRE)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NDIRE,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(IN)    :: CF(NPOIN2,NDIRE,NF)
 !
