@@ -195,7 +195,9 @@
 !
           ENDDO! iff
         ENDDO !iter nsadv
-        IF (TSOU) THEN
+        !only apply here in case multiply substeps are used. 
+        !In case only one is used, we dont use it to stay backwar compatible.
+        IF (TSOU.AND.NSPROP.GT.1) THEN
            CALL SMALLSCALEBWC(F,NF, NDIRE, NPOIN2, TRA39, DTLOC)
         ENDIF
       ENDDO!iter nsprop

@@ -106,7 +106,7 @@
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,T3_01,T3_02,TEXVEB,
      &                                 NAMEWX,NAMEWY,UNITVEB,PHASVEB,
      &                                 SOURCE_ON_BND,DEBUG,
-     &                                 GRAVIT, CIMPLI,CBAJ,
+     &                                 GRAVIT, CIMPLI,CBAJ, NSPROP,
      &                                 DIAGHF, COEFHS, NSITS,  SMOUT,
      &  FMOY, VARIAN, XKMOY, SFROT, SVENT, LVENT, STRIF, VENT, VENSTA,
      &  LUVEF,  LUVEB, NAMVEF, NAMVEB, FMTVEB, FMTVEF,
@@ -687,7 +687,10 @@
 !       7. TAKES THE BREAKING SOURCE TERM INTO ACCOUNT
 !       =================================================
 
-        CALL SMALLSCALEBWC(F,NF, NDIRE, NPOIN2, TAUX3, DTSI)
+        IF (NSPROP.EQ.1) THEN
+          !only applied in case nsprop .eq.1 for backwar compatibilty
+          CALL SMALLSCALEBWC(F,NF, NDIRE, NPOIN2, TAUX3, DTSI)
+        ENDIF
 
 !
 !       8. TRANSFERS DATA FROM NEW TO OLD FOR THE NEXT TIME STEP

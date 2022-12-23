@@ -27,7 +27,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : VARIAN, DEBUG,
-     &   SBREK, FMOY,COEFHS, DEPTH,
+     &   SBREK, FMOY,COEFHS, DEPTH,NSPROP,
      &   STRIA, XDTBRK,NDTBRK, XK, STSTOT, XKMOY,USOLD,USNEW,
      &   VEGETATION, POROUS, SDSCU, PROINF, LT,
      &   AMORP, T3_01,T3_02,CF,CG
@@ -66,30 +66,35 @@
 !     0.1 COMPUTES THE TOTAL VARIANCE OF THE SPECTRUM
 !     -----------------------------------------------
 !
-      IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE TOTNRJ'
-      CALL TOTNRJ(VARIAN, F, NF, NDIRE, NPOIN2)
-      IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE TOTNRJ'
+!     In case nsprop.eq.1, this is done in semimp.
+!     Todo, add in subroutine
+!
+      IF (NSPROP.GT.1) THEN
+        IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE TOTNRJ'
+        CALL TOTNRJ(VARIAN, F, NF, NDIRE, NPOIN2)
+        IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE TOTNRJ'
 !
 !     0.2 COMPUTES THE CORRECTION COEFFICIENT ON THE SPECTRUM
 !     -------------------------------------------------------
 !
-      DO IP=1,NPOIN2
-        HM0MAX=COEFHS*DEPTH(IP)
-        HM0 =MAX(4.D0*SQRT(VARIAN(IP)),1.D-20)
-        TAUX3(IP)=MIN((HM0MAX/HM0)**2,1.D0)
-      ENDDO
+        DO IP=1,NPOIN2
+          HM0MAX=COEFHS*DEPTH(IP)
+          HM0 =MAX(4.D0*SQRT(VARIAN(IP)),1.D-20)
+          TAUX3(IP)=MIN((HM0MAX/HM0)**2,1.D0)
+        ENDDO
 !
 !     0.3 CORRECTS THE SPECTRUM
 !     --------------------------
 !
-        DO IFF=1,NF
-          DO JP=1,NDIRE
-            DO IP=1,NPOIN2
-              F(IP,JP,IFF)=F(IP,JP,IFF)*TAUX3(IP)
+          DO IFF=1,NF
+            DO JP=1,NDIRE
+              DO IP=1,NPOIN2
+                F(IP,JP,IFF)=F(IP,JP,IFF)*TAUX3(IP)
+              ENDDO
             ENDDO
           ENDDO
-        ENDDO
-        
+        ENDIF
+
 !======================================================================
 
 !
