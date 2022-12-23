@@ -35,7 +35,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT,DEUPI, ALFLTA, RFMLTA
-     &                , RAISF, FREQ, DEPTH, XDTBRK, NDTTRI, STSTOT
+     &                , RAISF, FREQ, DEPTH, XDTBRK, NSTRI, STSTOT
 !
       USE INTERFACE_TOMAWAC, EX_QTRIA1 => QTRIA1
       IMPLICIT NONE
@@ -71,7 +71,7 @@
 !     """"""""""""""""
 !
       COEF = GRAVIT*SQRT(2.D0)
-      SOMME=(XDTBRK**NDTTRI-1.D0)/(NDTTRI-1.D0)
+      SOMME=(XDTBRK**NSTRI-1.D0)/(NSTRI-1.D0)
       DTN=DT/SOMME
       TMP(1:NDIRE,1:NF)=> STSTOT%R(1:NDIRE*NF)
 !
@@ -166,7 +166,7 @@
           ENDDO! iff
 
           !Time loop starts here
-          DO ITER =1,NDTTRI
+          DO ITER =1,NSTRI
             TMP = 0.0D0
             DO IFF = 1,NF
               IF (IIND1(IFF).GT.0) THEN
@@ -202,7 +202,7 @@
             ENDDO
             !update time step
             DTN = DTN*XDTBRK
-          ENDDO !ndttri
+          ENDDO !NSTRI
         ENDIF  !urs gt 0.1
       ENDDO
 !

@@ -108,8 +108,9 @@
 !       1.1 COMPUTES A REPRESENTATIVE FREQUENCY
 !       ------------------------------------------
 !
-          CALL BREAKFREQ (F   ,  NF   , NDIRE, NPOIN2, TAUX3, DT)
-
+          IF (SBREK.GT.0. .AND. SBREK .LT.10) THEN
+            CALL BREAKFREQ (F   ,  NF   , NDIRE, NPOIN2, TAUX3, DT)
+          ENDIF
 !
 !.........LOOP ON SUB-TIME STEPS FOR BREAKING
 !         = = = = = = = = = = = = = = = = = = = = = = = = = = =

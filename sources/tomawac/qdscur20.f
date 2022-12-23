@@ -51,7 +51,7 @@
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,CMOUT4, CDSCUR,
      &                       CIMPLI, FREQ, DEPTH, PROINF,
-     &                       TRA40,TRA41, NDTCUR, XDTBRK
+     &                       TRA40,TRA41, NSCUR, XDTBRK
 ! FROM TOMAWAC MODULE
 ! CIMPLI         IMPLICITATION COEFFICIENT FOR SOURCE TERM INTEG.
 !
@@ -152,9 +152,9 @@
 !     TAKES THE SOURCE TERM INTO ACCOUNT
 !----------------------------------------------------------------------
 
-      SOMME=(XDTBRK**NDTCUR-1.D0)/(NDTCUR-1.D0)
+      SOMME=(XDTBRK**NSCUR-1.D0)/(NSCUR-1.D0)
       DTN=DT/SOMME
-      DO ITER =1,NDTCUR
+      DO ITER =1,NSCUR
         DO IFF=1,NF
           DO JP=1,NDIRE
             DO IP=1,NPOIN2

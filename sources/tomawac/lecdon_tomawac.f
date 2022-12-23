@@ -346,7 +346,7 @@
       NSPROP = MOTINT( ADRESS(1, 52) )
       NSADV  = MOTINT( ADRESS(1, 53) )
       NSTRI  = MOTINT( ADRESS(1, 54) )
-      NSWCI  = MOTINT( ADRESS(1, 55) )
+      NSCUR  = MOTINT( ADRESS(1, 55) )
 !
 ! REAL KEYWORDS
 !

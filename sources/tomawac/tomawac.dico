@@ -1366,10 +1366,12 @@ DEFAUT = 0
 DEFAUT1 = 0
 CHOIX = '0="Pas de transfert"';
 '1="modele LTA (Eldeberky, 1995)"';
-'2="modele SPB (Becq, 1998)"'
+'2="modele SPB (Becq, 1998)"';
+'10="modele LTA linearisee (Eldeberky, 1995)"'
 CHOIX1 = '0="no triad interactions"';
 '1="LTA model (Eldeberky, 1995)"';
-'2="SPB model (Becq, 1998)"'
+'2="SPB model (Becq, 1998)"';
+'10="linearised LTA model (Eldeberky, 1995)"'
 RUBRIQUE =
 'TERMES SOURCES';'TRANSFERTS DE TRIPLET'
 RUBRIQUE1 =
@@ -1392,6 +1394,7 @@ AIDE1 = 'Selection of the triad interaction model:
 \item 0 : no triad interactions
 \item 1 : LTA model (Eldeberky, 1996)
 \item 2 : SPB model (Becq, 1998)
+\item 10 : linearsied version of LTA model (Eldeberky, 1996)
 \end{itemize}
  \begin{CommentBlock}{Related keywords}
 TRIADS 1 (LTA) COEFFICIENT ALPHA\\
