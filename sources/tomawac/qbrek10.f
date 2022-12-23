@@ -1,5 +1,5 @@
 !                    ********************
-                     SUBROUTINE QBREK1IMP
+                     SUBROUTINE QBREK10
 !                    ********************
 !
      & (F     , FCAR  , VARIAN, NF    , NPLAN , NPOIN2, DT)
@@ -45,10 +45,10 @@
 !+        V6P1
 !+   Translation of French names of the variables in argument
 !
-!history  A BREUGEM (IMDC)
+!history  WA BREUGEM (IMDC)
 !+        06/05/2020
 !+        V8P1
-!+   Implicit version using Newton raphson iteration
+!+   Updated fast version
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ALFABJ         |-->| COEFFICIENT ALPHA OF BJ MODEL
@@ -70,7 +70,7 @@
       USE INTERFACE_TOMAWAC, ONLY : QBBJ78
       USE INTERFACE_PARALLEL, ONLY: P_ISUM
       USE DECLARATIONS_TOMAWAC, ONLY : ALFABJ, GAMBJ1, GAMBJ2, IQBBJ,
-     &                 IHMBJ, DEPTH, BETABR, DISSIP_BREAK,
+     &                 IHMBJ, DEPTH, BETABR, ! DISSIP_BREAK,
      &                 NDTBRK, XDTBRK
 
 !      USE INTERFACE_TOMAWAC, EX_QBREK1 => QBREK1
@@ -163,9 +163,9 @@
              F(IP,JP,IFF) = F(IP,JP,IFF)*BETABR(IP)
           ENDDO ! JP
          ENDDO ! IFF
-         DISSIP_BREAK%R(IP) = (VARLOC-VARIAN(IP))/DT
-        ELSE
-         DISSIP_BREAK%R(IP) = 0.0D0
+!         DISSIP_BREAK%R(IP) = (VARLOC-VARIAN(IP))/DT
+!        ELSE
+!         DISSIP_BREAK%R(IP) = 0.0D0
         ENDIF
       ENDDO!IP
 

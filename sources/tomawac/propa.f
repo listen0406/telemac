@@ -196,7 +196,7 @@
           ENDDO! iff
         ENDDO !iter nsadv
         IF (TSOU) THEN
-           CALL BREAKDEP(F, NF, NDIRE, NPOIN2, TRA39, DTLOC)
+           CALL SMALLSCALEBWC(F,NF, NDIRE, NPOIN2, TRA39, DTLOC)
         ENDIF
       ENDDO!iter nsprop
 !
