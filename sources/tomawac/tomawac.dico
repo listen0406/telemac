@@ -589,10 +589,12 @@ DEFAUT = 0
 DEFAUT1 = 0
 CHOIX = '0="Pas de wave-blocking"';
 '1="Limitation du spectre par une forme de Phillips"';
-'2="Dissipation selon Van der Westhuysen(2012)"'
+'2="Dissipation selon Van der Westhuysen(2012)"';
+'20="Dissipation linearisee selon Van der Westhuysen(2012)"'
 CHOIX1 = '0="No wave-blocking"';
 '1="Spectrum limitation by a Phillips shape"';
-'2="Dissipation in accordance with Van der Westhuysen(2012)"'
+'2="Dissipation in accordance with Van der Westhuysen(2012)"';
+'20="Linearized dissipation in accordance with Van der Westhuysen(2012)"'
 RUBRIQUE =
 'TERMES SOURCES';'COURANT FORT'
 RUBRIQUE1 =
@@ -604,6 +606,8 @@ Si sa valeur est 1, une limitation est imposee au spectre,
 en utilisant une forme d equilibre de Phillips (1977).
 Si sa valeur est 2, on utilise le terme de dissipation propose
 par Van der Westhuysen (2012).
+Si sa valeur est 2, on utilise le terme de dissipation propose
+par Van der Westhuysen (2012) mais linearise.
 **Mots-cles associes :**
 COEFFICIENT DE DISSIPATION PAR FORT COURANT'
 AIDE1 = 'When wave-blocking effects are present (wave stopped by
@@ -611,6 +615,8 @@ a strong opposing current), two options are possible.
 If its value is 1, an upper limit is imposed to the spectrum,
 using a Phillips (1977) shape.
 If its value is 2, a dissipative term is added, following
+Van der Westhuysen (2012).
+If its value is 20, a linearised dissipative term is added, following
 Van der Westhuysen (2012).
 \\
  \begin{CommentBlock}{Related keywords}
@@ -1256,7 +1262,7 @@ NOM = 'NOMBRE DE SOUS-ITERATIONS POUR WAVE CURRENT INTERACTION'
 NOM1 = 'NUMBER OF ITERATIONS FOR WAVE CURRENT INTERACTION'
 TYPE = INTEGER
 INDEX = 55
-MNEMO = 'NSWCI'
+MNEMO = 'NSCUR'
 TAILLE= 1
 DEFAUT = 1
 DEFAUT1 = 1

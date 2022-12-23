@@ -103,7 +103,7 @@
 !
 
       IF(((SBREK.GT.0.OR.STRIA.GT.0.OR.VEGETATION.OR.POROUS).AND.
-     &     .NOT.PROINF).OR.SDSCU.EQ.2) THEN
+     &     .NOT.PROINF).OR.SDSCU.EQ.2.OR.SDSCU.EQ.20) THEN
 !
 !       1.1 COMPUTES A REPRESENTATIVE FREQUENCY
 !       ------------------------------------------
