@@ -310,7 +310,7 @@
           DO I=1,NOMBLAY
             IF(TROUVE(NVAR_MTRANS+1).EQ.1) THEN
               ! Updating mtransfer with what was read in file
-              MTRANSFER%ADR(I)%P%R=TRANS_MASS(I,1:NPOIN)
+              TRANS_MASS(I,1:NPOIN)=MTRANSFER%ADR(I)%P%R
               CHECK_MTRANS=CHECK_MTRANS+1
               WRITE(LU,*)'MASS TRANSFER READ FROM PREVIOUS FILE'
             ENDIF

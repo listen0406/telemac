@@ -1,6 +1,8 @@
 Release V8P4R1 (10/11/2023)
 ===========================
 
+GAIA: fix bug for bed model with consolidation when computation continued
+
 Python: missing argument in the call to set, in the function mpi_set from
 TelApy.
 
