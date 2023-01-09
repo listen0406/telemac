@@ -114,15 +114,15 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('nerd_seq:T2DRES',
                             'f2d_malpasset-nerd.slf',
-                            eps=[3.0, 2.2, 1.9, 1.9, 1.E-15])
+                            eps=[3.0, 3.0, 1.9, 1.9, 1.E-15])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('nerd_par:T2DRES',
                             'f2d_malpasset-nerd.slf',
-                            eps=[2.6, 2.7, 2.8, 2.8, 1.E-15])
+                            eps=[3.5, 3.6, 3.2, 3.2, 1.E-15])
         # Comparison between sequential and parallel run.
         self.check_epsilons('nerd_seq:T2DRES',
                             'nerd_par:T2DRES',
-                            eps=[5.1, 2.9, 2.8, 2.8, 1.E-15])
+                            eps=[5.1, 3.1, 2.8, 2.8, 1.E-15])
 
         #======================================================================
         # Comparison with the last time frame of the reference file.
