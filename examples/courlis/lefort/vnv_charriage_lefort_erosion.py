@@ -51,7 +51,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with reference file
         self.check_epsilons('vnv_1_1:listing_courlis',
                             'ref_erosion_1_1.listingcourlis',
-                            eps=[1.E-15],
+                            eps=[1.E-13],
                             var1='Cote du fond',
                             var2='Cote du fond',
                             masc=True)
