@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D: wrong computation of global number index of node in BORD3D
+in parallel
+
 GAIA: fix bug for bed model with consolidation when computation continued
 
 TELEMAC-3D: enable stochastic diffusion model to be activated by keyword
