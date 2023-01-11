@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+COURLIS: add 3 new test-cases and complete VnV with epsilons and a new VnV
+documentation
+
 TELEMAC-2D/TELEMAC-3D: new harmonic constants database HAMTIDE model available
 to compute tidal boundary conditions and initial conditions
 New keyword: VELOCITIES IN BINARY DATABASE 2 FOR TIDE

@@ -42,7 +42,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with reference file
         self.check_epsilons('vnv_1:listing_courlis',
                             'sarap_ref.listingcourlis',
-                            eps=[1.E-8],
+                            eps=[1.E-9],
                             masc=True)
         # Comparison with reference file
         self.check_epsilons('vnv_2:listing_courlis',
@@ -52,7 +52,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with reference file
         self.check_epsilons('vnv_3:listing_courlis',
                             'mascaret_ref.listingcourlis',
-                            eps=[1.E-8],
+                            eps=[1.E-9],
                             masc=True)
     def _post(self):
         """
