@@ -1,6 +1,9 @@
 Release V8P4R1 (10/11/2023)
 ===========================
 
+TELEMAC-3D: wrong computation of global number index of node in BORD3D
+in parallel
+
 GAIA: fix bug for bed model with consolidation when computation continued
 
 Python: missing argument in the call to set, in the function mpi_set from
