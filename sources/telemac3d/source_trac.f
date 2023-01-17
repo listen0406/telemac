@@ -50,6 +50,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC,ONLY : COUPLING
       USE DECLARATIONS_TELEMAC3D
+      USE DECLARATIONS_GAIA, ONLY: FLOC,FLOC_TYPE,MCPBE_VER
       USE METEO_TELEMAC !, ONLY: PATMOS
       USE INTERFACE_WAQTEL
       USE INTERFACE_KHIONE
@@ -129,6 +130,30 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OF SOURCE_RAD'
 !
 !
+      ENDIF
+!
+!***********************************************************************
+!     FOR COUPLING WITH GAIA, WHEN MCPBE FLOCCULATION MODEL IS ENABLED
+!***********************************************************************
+!
+      IF(INCLUS(COUPLING,'GAIA'))THEN
+        IF(FLOC .AND. FLOC_TYPE.EQ.3) THEN
+          IF(MCPBE_VER.EQ.1) THEN
+            IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF FLOC_KINETICS_2CPBE'
+            CALL FLOC_KINETICS_2CPBE
+            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM FLOC_KINETICS_2CPBE'
+          ENDIF
+          IF(MCPBE_VER.EQ.2) THEN
+            IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF FLOC_KINETICS_3CPBE'
+            CALL FLOC_KINETICS_3CPBE_VAR1
+            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM FLOC_KINETICS_3CPBE'
+          ENDIF
+          IF(MCPBE_VER.EQ.3) THEN
+            IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF FLOC_KINETICS_3CPBE'
+            CALL FLOC_KINETICS_3CPBE_VAR2
+            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM FLOC_KINETICS_3CPBE'
+          ENDIF
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
