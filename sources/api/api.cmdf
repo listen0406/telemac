@@ -1412,6 +1412,9 @@ files: declarations_telemac3d.f
   flused.f
   clsedi.f
   compute_bc_sedi.f
+  floc_wchu_2cpbe.f
+  floc_wchu_3cpbe_var1.f
+  floc_wchu_3cpbe_var2.f
   soulsbyfloc3d.f
   wchind.f
   calcg.f
@@ -1434,6 +1437,7 @@ files: declarations_telemac3d.f
   dessed.f
   drsurr.f
   findksce.f
+  floc_deposition_mcpbe.f
   user_flot3d.f
   flot3d.f
   fonvas.f
@@ -1481,6 +1485,9 @@ files: declarations_telemac3d.f
   user_source.f
   source.f
   sources_sinks.f
+  floc_kinetics_2cpbe.f
+  floc_kinetics_3cpbe_var1.f
+  floc_kinetics_3cpbe_var2.f
   source_trac.f
   sousa.f
   user_t3d_debsce.f
