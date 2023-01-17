@@ -969,6 +969,21 @@
 !
       TYPE(BIEF_OBJ), TARGET :: TB2
 !
+!>    Size of microflocs in case of 3CPBE
+!
+      TYPE(BIEF_OBJ), TARGET :: FLOCMIC_DIA
+!
+!>    Size and density of macroflocs
+!
+      TYPE(BIEF_OBJ), TARGET :: FLOCMAC_DIA, FLOCMAC_DEN
+!
+!>    Size and density of megaflocs
+!
+      TYPE(BIEF_OBJ), TARGET :: FLOCMEG_DIA, FLOCMEG_DEN
+!
+!     Number of microflocs inside macroflocs and megaflocs
+!
+      TYPE(BIEF_OBJ), TARGET :: NC_MAC, NC_MEG
 !
 !     CALCULATED VARIABLES FOR THE COUPLING TOMAWAC/TELEMAC3D
 !
