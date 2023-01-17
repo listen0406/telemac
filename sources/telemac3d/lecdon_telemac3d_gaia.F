@@ -128,9 +128,33 @@
       SUSP         = MOTLOG( ADRESS(3,  7) )
       NSICLA       = DIMENS(4,59)
       KSCALC       = MOTLOG(ADRESS(3,26))
+
+!     FOR MCPBE FLOCCULATION MODEL
+      FLOC         = MOTLOG( ADRESS(3,34))
+      FLOC_TYPE    = MOTINT(ADRESS(1, 61))
+      MCPBE_VER    = MOTINT(ADRESS(1, 71))
+      NC1_INI      = MOTREA(ADRESS(2, 78))
+      NC2_INI      = MOTREA(ADRESS(2, 79))
+      FRACDIM_MAC    = MOTREA(ADRESS(2, 61))
+      FRACDIM_MEG    = MOTREA(ADRESS(2, 62))
+      FLOCMIC_DIAFIX = MOTREA(ADRESS(2, 63))
+      FLOCMEG_DIAFIX = MOTREA(ADRESS(2, 64))
+      WRITE(LU,*) 'INI. MICROFLOC SIZE',FLOCMIC_DIAFIX
+      WRITE(LU,*) 'INI. MEGAFLOC SIZE',FLOCMEG_DIAFIX
+      WRITE(LU,*) 'FRACDIM_MAC GIVEN BY USER',FRACDIM_MAC
+      WRITE(LU,*) 'FRACDIM_MEG GIVEN BY USER',FRACDIM_MEG
+!
 !     TYPE OF SEDIMENT AND NSICLA
       ICO = 1
       INCO = 1
+!
+!     LABELS FOR FLOC CLASSES IN MCPBE MODEL
+      IMICFLC = 0
+      IMACFLC = 0
+      IMEGFLC = 0
+      IMICF_MACF = 0
+      IMICF_MEGF = 0
+!
       IF(NSICLA.GT.0) THEN
         TMP_NTRAC = NTRAC
         DO I=1,NSICLA
@@ -167,6 +191,54 @@
         ELSE
           IND_SED = 0
         ENDIF
+      ENDIF
+!
+!     FOR MCPBE MODEL
+      IF(FLOC .AND. FLOC_TYPE.EQ.3) THEN
+!       LABEL EACH FLOC CLASS FOR MCPBE MODEL
+        DO I=1,NTRAC
+          WRITE(LU,*) 'MCPBE VERSION IS ',MCPBE_VER
+          WRITE(LU,*) 'TRACER',I,'IS ',NAMETRAC(I)
+!         2CPBE model only needs 3 tracers
+          IF(NAMETRAC(I)(1:16).EQ.'COH SEDIMENT1   ' .OR.
+     &       NAMETRAC(I)(1:16).EQ.'SEDIMENT COH1   ') THEN
+            IMICFLC = I
+            NAMETRAC(I)(1:16) = 'MICROFLOCS      '
+          ENDIF
+          IF(NAMETRAC(I)(1:16).EQ.'COH SEDIMENT2   ' .OR.
+     &       NAMETRAC(I)(1:16).EQ.'SEDIMENT COH2   ') THEN
+            IMACFLC = I
+            NAMETRAC(I)(1:16) = 'MACROFLOCS      '
+          ENDIF
+          IF(NAMETRAC(I)(1:16).EQ.'COH SEDIMENT3   ' .OR.
+     &       NAMETRAC(I)(1:16).EQ.'SEDIMENT COH3   ') THEN
+            IMICF_MACF = I
+            NAMETRAC(I)(1:16) = 'MICFLC IN MACFLC'
+          ENDIF
+!         3CPBE with fixed megaflocs model needs 4 tracers
+          IF(MCPBE_VER.EQ.2) THEN
+            IF(NAMETRAC(I)(1:16).EQ.'COH SEDIMENT4   ' .OR.
+     &         NAMETRAC(I)(1:16).EQ.'SEDIMENT COH4   ') THEN
+              IMICF_MEGF = I
+              NAMETRAC(I)(1:16) = 'MICFLC IN MEGFLC'
+            ENDIF
+!         3CPBE with varying megaflocs model needs 5 tracers
+          ELSEIF(MCPBE_VER.EQ.3) THEN
+            IF(NAMETRAC(I)(1:16).EQ.'COH SEDIMENT4   ' .OR.
+     &         NAMETRAC(I)(1:16).EQ.'SEDIMENT COH4   ') THEN
+              IMEGFLC = I
+              NAMETRAC(I)(1:16) = 'MEGAFLOCS       '
+            ENDIF
+            IF(NAMETRAC(I)(1:16).EQ.'COH SEDIMENT5   ' .OR.
+     &         NAMETRAC(I)(1:16).EQ.'SEDIMENT COH5   ') THEN
+              IMICF_MEGF = I
+              NAMETRAC(I)(1:16) = 'MICFLC IN MEGFLC'
+            ENDIF
+          ENDIF
+          WRITE(LU,*) 'TRACER',I,'IS CHANGED TO ',NAMETRAC(I)
+        ENDDO
+        WRITE(LU,*) 'FLOCS FOUND IN TRACER',IMICFLC,IMACFLC,IMEGFLC,
+     &                                      IMICF_MACF,IMICF_MEGF
       ENDIF
 !
 !     MAIN SETTINGS FOR SUSPENDED SEDIMENTS WHICH ARE NECESSARY IN T3D
