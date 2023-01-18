@@ -30,7 +30,6 @@ MODULE M_PROFIL_UTILS
        PROF_EVOL_UNIF = 1, &  ! flat deposit - uniform erosion
        PROF_EVOL_SIMP = 2     ! uniform deposit and erosion
   INTEGER :: NPROF = 0, NPAS = 0 ! to be initialized by PROFIL_EVOLUTION
-  INTEGER, POINTER :: CPT_PLANIM(:) => NULL() ! compter of planim
 CONTAINS
   !------------------------------------
   SUBROUTINE GET_FREE_UNIT(UI)

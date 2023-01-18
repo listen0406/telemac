@@ -164,7 +164,6 @@ CONTAINS
     NPAS  = PROFIL(1)%NBPAS
     ! 2- copy the initial profil
     ALLOCATE( &
-         CPT_PLANIM(NPROF), & ! defined in M_PROFIL_UTILS
          PROF_EVOL%PAS(NPROF), &
          PROF_EVOL%COORD(NPROF), &
          STAT=MSG)
@@ -172,7 +171,6 @@ CONTAINS
     PROF_PAS   => PROF_EVOL%PAS
     PROF_COORD => PROF_EVOL%COORD
     DO IPROF = 1, NPROF
-       CPT_PLANIM(IPROF) = 0 ! init cpt planim
        PROF_PAS(IPROF)  = PROFIL(IPROF)%PAS
        ! profil_courlis
        NPOIN = PROF_COURLIS(IPROF)%NBPOINT
@@ -208,23 +206,8 @@ CONTAINS
   !------------------------------------
   SUBROUTINE FREE_PROFIL_EVOLUTION(PROF_EVOL)
     CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT) :: PROF_EVOL
-    CHARACTER(*), PARAMETER :: CPT = 'resu.planim'
-    INTEGER :: UI, MSG, IPROF
-    ! 1- write the compter of planim
-    CALL GET_FREE_UNIT(UI)
-    OPEN(UNIT = UI, FILE = CPT, ACTION = 'WRITE', &
-         STATUS = 'REPLACE', POSITION = 'REWIND', IOSTAT = MSG)
-    IF(MSG /= 0) STOP "ERROR: CAN NOT OPEN THE FILE"
-    WRITE(UI,*) "# Result on the compter of planim"
-    WRITE(UI,*) "# ProfilName  ProfilAbs  CPT_PLANIM"
-    DO IPROF = 1, NPROF
-       WRITE(UI,'(A,2X,F10.3,2X,I8)') &
-            TRIM(PROF_EVOL%PROF_COURLIS(IPROF)%NOM), &
-            PROF_EVOL%PROF_COURLIS(IPROF)%ABS, &
-            CPT_PLANIM(IPROF)
-    END DO
-    CLOSE(UI)
-    DEALLOCATE(CPT_PLANIM) ! defined in M_PROF_UTILS
+    INTEGER :: IPROF
+    !
     NULLIFY(PROF_EVOL%PROF_COURLIS) ! attention: DO NOT deallocate
     !
     DEALLOCATE(PROF_EVOL%PAS)

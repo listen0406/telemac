@@ -378,8 +378,6 @@ CONTAINS
              END IF
           END DO LOOP_DEP_PLANIM
        END IF
-       ! increase the compter for planim
-       CPT_PLANIM(IPROF) = CPT_PLANIM(IPROF) + 1
     END DO LOOP_PROFIL
     ! for MASCARET
     IF(NOYAU == NOYAU_MASCARET) THEN

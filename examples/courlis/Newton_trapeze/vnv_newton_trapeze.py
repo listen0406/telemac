@@ -58,13 +58,6 @@ class VnvStudy(AbstractVnvStudy):
             var_pos = masc_file.get_position_var('Cote du fond')
             zini = masc_file.get_values_at_reach(0, reach_id, var_pos)
             zfin = masc_file.get_values_at_reach(-1, reach_id, var_pos)
-            # from planim file
-            planim_file = path.join(self.get_vnv_working_dir(kernel),
-                                    'resu.planim')
-            planim = np.loadtxt(planim_file,
-                                usecols=(2),
-                                unpack=True,
-                                skiprows=2)
 
             # plot
             fig, ax1 = plt.subplots(figsize=(8, 6))
@@ -77,12 +70,6 @@ class VnvStudy(AbstractVnvStudy):
             ax1.set_ylim([-0.06, 0.04])
             ax1.set_yticks(np.arange(-0.06, 0.041, 0.02))
 
-            ax2 = ax1.twinx()
-            ax2.plot(x, planim/np.max(planim)*100., label='Nplanim',
-                     color='red', marker='*')
-            ax2.set_ylim([0, 1])
-            ax2.set_yticks(np.arange(0, 100.1, 20))
-            ax2.set_ylabel(r'Nplanim / $N\Delta t$ (%)')
             # gather all legends
             fig.legend(loc='upper right', bbox_to_anchor=(0.8, 0.8))
 
@@ -93,7 +80,6 @@ class VnvStudy(AbstractVnvStudy):
             plt.close()
 
             del masc_file
-            del planim_file
 
             # Post-treatment processes for tranversal profile
             # from ptravers file
