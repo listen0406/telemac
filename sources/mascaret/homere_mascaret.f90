@@ -1988,7 +1988,7 @@ program HOMERE_MASCARET
          IF(PHASE_COURLIS == PHASE_CALCUL &
               .AND. PROF_EVOL%OPT == PROF_EVOL_SIMP &
               ) THEN
-            CALL PROF_EVOL%PLANIM(NOYAU, PROFILPLAN, F1)
+            CALL PROF_EVOL%PLANIM(PROFILPLAN, F1)
          ELSE
 
          call  PLANIM            ( &
@@ -2941,7 +2941,7 @@ program HOMERE_MASCARET
       ! INITIALISATION DE LA GESTION D'EVOLUTION DE PROFILS
       !=========================================================================
       IF(BEDLOAD_OPTION) THEN
-         CALL PROF_EVOL%INIT(NOYAU, PROFIL, PROFILPLAN, PROFILCOURLIS)
+         CALL PROF_EVOL%INIT(PROFIL, PROFILPLAN, PROFILCOURLIS)
       END IF
 
     ElseIf (phase_courlis == PHASE_CALCUL) Then
