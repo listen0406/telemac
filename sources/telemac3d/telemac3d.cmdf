@@ -565,6 +565,7 @@ files: declarations_gaia.f
   bedload_vanrijn_gaia.f
   bedload_wilcock_crowe_gaia.f
   user_bedload_qb.f
+  vege_psi.f
   bedload_formula_gaia.f
   bedload_hiding_factor_gaia.f
   bedload_solidischarge_gaia.f
@@ -644,6 +645,7 @@ files: declarations_gaia.f
   rescue_gaia.f
   settling_vel.f
   shields.f
+  user_vege_init.f
   gaia_init.F
 
 [hermes]

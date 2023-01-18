@@ -62,7 +62,7 @@
 !>@param[in,out] T10        --
 !>@param[in,out] T11        --
 !>@param[in,out] T13        --
-!>@param[in,out] TETAP      Wave direction (deg wrt ox axis)
+!>@param[in,out] TETAP      Work array to compute Shields number
 !>@param[in,out] QSC        Bed load transport rate (kg*(m-1*s-1))
 !>@param[in,out] QSS        Suspended load transport rate (m2/s)
 !>@param[in]     IELMT      Type of element
@@ -84,7 +84,8 @@
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_FORMULA => BEDLOAD_FORMULA_GAIA
       USE BIEF
-      USE DECLARATIONS_GAIA, ONLY : SUSP_SAND,SLIDE
+      USE DECLARATIONS_GAIA, ONLY : SUSP_SAND,SLIDE,VEG_SHIELDS,
+     &                              DEN_VEG,ALPHA_VEG
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -141,6 +142,11 @@
 !
       C1 = 1.D0/(DENS*XMVE*GRAV*DCLA)
       CALL OS('X=CYZ   ', X=TETAP, Y=TOB,Z=MU,  C=C1)
+      IF(VEG_SHIELDS) THEN
+!     SHIELDS MODIFIED TO TAKE INTO ACCOUNT VEGETATION
+!     BASED ON JIAZE LI PHD THESIS (2022)
+        CALL VEGE_PSI(DENS,DCLA,TETAP)
+      ENDIF
       CALL OS('X=+(Y,C)', X= TETAP,Y=TETAP, C=ZERO_LOCAL)
 !
       IF(SECCURRENT) CALL BEDLOAD_SECCURRENT_GAIA(IELMT,CALFA,SALFA)
@@ -326,6 +332,16 @@
 
 
 !-----------------------------------------------------------------------
+!
+!     MODIFICATION OF BEDLOAD TRANSPORT RATE TO INCLUDE THE EFFECT
+!     OF VEGETATION ACCORDING TO FORMULA PROPOSED BY
+!     ARMANINI AND CAVEDON (2019)
+      IF(VEG_SHIELDS) THEN
+!       QSC=QSC/(1-ALPHA_V*DEN_VEG)
+        DO I=1,NPOIN
+          QSC%R(I)=QSC%R(I)/(1.D0-ALPHA_VEG%R(I)*DEN_VEG%R(I))
+        ENDDO
+      ENDIF
 !
 !     WHEN SUSPENSION IS NOT ASKED SPECIFICALLY, SOME BEDLOAD TRANSPORT
 !     FORMULAS GIVE A VALUE

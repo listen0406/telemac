@@ -1,0 +1,306 @@
+\chapter{Vegetation}
+%
+
+% - Purpose & Problem description:
+%     These first two parts give reader short details about the test case,
+%     the physical phenomena involved and specify how the numerical solution
+%     will be validated
+%
+\section{Purpose}
+%
+The purpose of this case is to show that the vegetation can be included in
+\gaia and its effect on the hydrodynamics and morphodynamics are
+well handled by the coupling \telemac{2D}-\gaia.
+%
+\section{Description}
+%
+\subsection{Geometry and mesh}
+%
+We consider a channel (15~m long and 0.5~m wide).
+The computational domain is discretized with irregular triangular elements with
+an average size equal to 0.05~m. It is made up by 3,360 nodes and 6,072 elements
+(cf. figure \ref{fig:veg-t2d:mesh}).
+%
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/veg-t2d_mesh.png}
+ \caption{Geometry and mesh of vegetation-t2d test case.}
+ \label{fig:veg-t2d:mesh}
+\end{figure}
+%
+\subsection{Scenarios}
+To validate the approach to include the effect of vegetation, several scenarios
+are reproduced, based on the flume experiment through emergent vegetation of
+Armanini et al. \cite{armanini2019}. \\
+All the experiments are carried out under
+steady and uniform flow conditions, in which the morphodynamic equilibrium is guaranteed at
+the end of the experimental runs. \\
+Scenarios are displayed in the Table \ref{tab:veg-t2d:scen}.
+\begin{table}
+\begin{center}
+\begin{tabular}{p{0.1\textwidth}p{0.1\textwidth}p{0.1\textwidth}p{0.1\textwidth}p{0.1\textwidth}}
+\toprule
+Scenario & Q$_w$~(m$^3$/s) & Q$_s$~(m$^3$/s) & $h$~(m) & $i$~(/) \\
+\midrule
+\multirow{4}*{1.R20} & \multirow{4}*{0.020} & \multirow{4}*{1.45E-06} & 0.155 & 0.0080\\
+\cline{4-5}
+&  & & 0.136 & 0.0044 \\
+\cline{4-5}
+&  &  &  0.127 & 0.0037 \\
+\cline{4-5}
+&  &  & 0.102 & 0.0014 \\
+\midrule
+\multirow{4}*{2.R9}  & \multirow{4}*{0.009} & \multirow{4}*{4.68E-08} & 0.115 & 0.0049\\
+\cline{4-5}
+&  & &  0.097 & 0.0026 \\
+\cline{4-5}
+&  & &  0.093 & 0.0018 \\
+ \cline{4-5}
+& & &  0.080 & 0.0008 \\
+\midrule
+\multirow{4}*{3.R10} &  \multirow{4}*{0.010} & \multirow{4}*{1.96E-07} &0.111 & 0.0056\\
+ \cline{4-5}
+&  & & 0.099 & 0.0028 \\
+ \cline{4-5}
+& & &  0.098 & 0.0023 \\
+ \cline{4-5}
+& & & 0.076 & 0.0010 \\
+\midrule
+\multirow{4}*{NP1-NV} & \multirow{4}*{0.010} & \multirow{4}*{3.65E-08} & 0.112 & 0.0050\\
+ \cline{4-5}
+& & &  0.096 & 0.0026 \\
+ \cline{4-5}
+&  & &  0.088 & 0.0020 \\
+ \cline{4-5}
+& & &  0.078 & 0.0011 \\
+\midrule
+\multirow{4}*{NP2-NV} & \multirow{4}*{0.020} & \multirow{4}*{1.30E-06} & 0.132 & 0.0101\\
+\cline{4-5}
+& & &  0.110 & 0.0056 \\
+\cline{4-5}
+&  & &  0.100 & 0.0037 \\
+\cline{4-5}
+&  & & 0.092 & 0.0019 \\
+\bottomrule
+\end{tabular}
+\caption{Scenarios for vegetation-t2d test case. For every scenario a different liquid
+and solid discharge ($Q_w$ and $Q_s$) is used. The measured values for the water depth
+and the free surface slope ($h$ and $i$) are reported for zones A, B, C, D which are
+indicated in Figure \ref{fig:veg-t2d:zone}.}
+\label{tab:veg-t2d:scen}
+\end{center}
+\end{table}
+%
+\subsection{Vegetation areas}
+Two types of cylindrical elements are used to represent vegetation in the experience
+but for the numerical model we choose the configuration where aluminum cylinders with
+an average diameter of 1~cm are used, set
+in staggered configurations. \\
+Four distinct zones divide the channel longitudinally, as shown in
+Figure \ref{fig:veg-t2d:zone}, corresponding to three zones A, B, and C with different
+ vegetation densities of 200,
+100, and 50 plants/m$^2$ respectively, and the downstream zone D without vegetation.\\
+To reproduce numerically the experiment, an additional, initial zone without vegetation
+has been added in the channel for $x$ < 0.825~m.
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=0.7\textwidth]}{img/veg_areas.png}
+ \caption{Flume vegetation areas in vegetation-t2d test case:
+(A) reach with dense configuration (200 plants/m$^2$),
+(B) reach with intermediate density (100 plants/m$^2$),
+(C) reach with sparse configuration (50 plants/m$^2$),
+(D) vegetation-free reach. Source: \cite{armanini2019}.}
+ \label{fig:veg-t2d:zone}
+\end{figure}
+%
+Parameters used to represent the vegetation are shown in Table
+\ref{tab:veg-t2d:param}:
+$m_v$ is the number of stems per unit area, $\Omega_v$ the areal
+density of plants, $D_v$ the plants stem diameter and $h_v$ the effective plants
+heights. \\
+Note that an
+ artificial value (10~m) is set for the effective plants height
+since the data is not known from the literature and
+the experiment reproduces the case of emergent vegetation
+(which means that the value used in formulas is $\min(h_v,h)=h$,
+cf. \gaia's user manual).
+\begin{table}[H]
+\centering
+\begin{tabular}{|c |c|c|c|c| }
+ \hline
+ Zone & $m_v$~(m$^{-2}$) & $\Omega_v$~(-) & $D_v$~(m) & $h_v$~(m) \\
+ \hline
+A & 200 & 0.0157 & 0.01 & 10 \\
+B & 100 & 0.0073 & 0.01 & 10 \\
+C & 50 & 0.0039 & 0.01 & 10 \\
+D & 0 & 0 & 0 & 0 \\
+ \hline
+\end{tabular}
+\caption{Parameters used to represent the vegetation for vegetation-t2d test case.}
+\label{tab:veg-t2d:param}
+\end{table}
+\subsection{Initial conditions}
+%
+For time consuming reasons, a previous computation is run in order to find a
+steady state for hydrodynamics and morphodynamics (several
+days are necessary to reach this equilibrium).
+This state is taken as hot-start to run the morphodynamic simulation which
+keeps the equilibrium unvaried in time.
+%
+\subsection{Boundary conditions}
+At the left boundary (inlet) a constant discharge is imposed, while a constant free
+surface is imposed on the right boundary (outlet).
+The values of free surface imposed at the outlet for different scenarios are
+reported in Table \ref{tab:veg-t2d:h:out}.\\
+As the channel is fed with constant sediment discharge, a solid discharge is imposed
+at the inlet and a free condition is set at the outlet. \\
+All these data are measured during the experiment. \\
+Lateral boundaries are considered as solid walls without friction.
+\begin{table}
+\begin{center}
+\begin{tabular}{p{0.1\textwidth}p{0.1\textwidth}}
+\toprule
+Scenario & $h_{out}$~(m)\\
+\midrule
+1.R20 & 10.0306 \\
+\midrule
+2.R9 & 10.0387 \\
+\midrule
+3.R10 & 10.0280 \\
+\midrule
+NP1-NV & 10.0345 \\
+\midrule
+NP2-NV & 10.0047 \\
+\bottomrule
+\end{tabular}
+\caption{Free surface values prescribed at the outlet for different scenarios of
+vegetation-t2d test case.}
+\label{tab:veg-t2d:h:out}
+\end{center}
+\end{table}
+%
+\subsection{Physical parameters}
+The friction coefficient is based on a previous hydrodynamic calibration based
+on three no-vegetated scenarios. The adopted value is equal to 61 m$^{1/3}$/s
+(Strickler friction law is used) by taking
+the average value from these three scenarios. \\
+Turbulence is modelled using the $k-\epsilon$ model with a kinematic viscosity equal to
+$\nu$ = 10$^{-6}$~m$^2$/s. \\
+Sediments used are fine uniform sand with $\rho_s$ = 2591~kg/m$^3$ and $d_{50}$ = 0.5~mm.\\
+The drag coefficient $C_d$ for the computation of the drag force (see equation
+in the \gaia's user manual) is assumed equal to 1 according
+to the shape and rigidity of the cylinders. \\
+The van Rijn (1984) sediment transport formula is adopted here
+as it is valid for fine material in the range $d$ = (0.2 - 2)~mm. \\
+The critical Shields parameter $\theta_{cr}$
+is calculated according to Brownlie (1981) \cite{brownlie1981prediction}, as:
+\begin{equation*}
+  \theta_{cr}= 0.22 D_*^{-0.9} + 0.06 e^{-7.73D_*^{-0.9}}~,
+  \label{eq:brown}
+\end{equation*}
+where $D_* = d(g\Delta/\nu^2)^{1/3}$ is the dimensionless particle diameter (-),
+with $\nu$ the kinematic viscosity (m$^2$/s).
+Its value is equal to 0.05. \\
+The duration of the computation is set between 5 days and 10 days for the hot-start
+while set to 7 hours for the validation run (except for scenario R9 and NP1 where
+duration is 14 hours).
+%
+\subsection{Numerical setup}
+The time step is set to 0.05~s and the pseudo-wave equation is
+used to solve the shallow water
+equations where the advection scheme used on velocities is the NERD scheme
+(number 14).
+The treatment of negative depth is set to 2 and the conjugate
+gradient solver is selected with accuracy equal to 10$^{-8}$. \\
+For morphodynamics an ad hoc treatment is necessary to stabilize the inlet
+boundary condition:
+sliding is used on boundary nodes considering $\phi$ = 1$^{\circ}$.
+%
+\section{Results}
+%
+Figures \ref{fig:veg-t2d:fin:prof} show the longitudinal profiles of
+free surface and bottom
+at the middle section of the channel ($y$~=~0.025~m) for every scenario.
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/final_stateR20.png}
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/final_stateR9.png}
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/final_stateR10.png}
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/final_stateNP1.png}
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/final_stateNP2.png}
+\caption{Final profiles of free surface and bed elevation in vegetation-t2d
+case for different scenarios.}
+\label{fig:veg-t2d:fin:prof}
+\end{figure}
+Results show that water depth decreases from high vegetation density
+(Zone A) to the unvegetated area (Zone D), which
+is consistent with observations.
+Besides, an abrupt change in bed elevation at the transition zones between
+different vegetation density areas is observed both in the numerical
+results with the implementation and the experiments (see Jiaze Li's PhD thesis
+ for details~\cite{JiazeLiPhD}).\\
+
+For every scenario, the solid discharge is plotted at the different section
+to check that a steady and equilibrium condition is reached, as Figure
+\ref{fig:veg-t2d:Qs:time} shows.
+\begin{figure}[H]
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/SolidDischargeR20.png}
+\end{minipage}%
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/SolidDischargeR9.png}
+\end{minipage}
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/SolidDischargeR10.png}
+\end{minipage}%
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/SolidDischargeNP1.png}
+\end{minipage}
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/SolidDischargeNP2.png}
+\end{minipage}%
+\caption{Solid discharge evolution at different cross-section to verify
+the morphodynamic equilibrium condition, for different scenarios of
+vegetation-t2d test case.}
+\label{fig:veg-t2d:Qs:time}
+\end{figure}
+Note that for scenario R9 and NP1, fluctuations between solid discharge
+at different section at the end of the simulation are maximum of 10\%
+so steady condition is considered reached. This is also confirmed
+by a good
+parallelism between the free surface profile and that of the bed, for each
+partition of the channel with constant vegetation density. \\
+Figure \ref{fig:veg-t2d:scatter} shows the comparison of numerical results
+and experimental
+observations in terms of water depth at final morphodynamic equilibrium
+conditions, for all scenarios.
+The correlation coefficient $R^2$ of 0.67 and a linear function slope of
+1.23 near 1 demonstrate that the numerical model
+is able to reproduce correctly the experimental observations.
+\begin{figure}
+ \centering
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/experiment_simulation.png}
+ \caption{Comparison of the averaged water depths obtained in the
+numerical model .vs. in the experiment
+ at morphodynamics equilibrium for the vegetation-t2d test case.}
+ \label{fig:veg-t2d:scatter}
+\end{figure}
+%
+\section{Conclusion}
+%
+The model is able to reproduce vegetation effects on the hydrodynamics
+and morphodynamics. \\
+Several scenarios and more insightful observations can be found in Li's PhD
+Thesis \cite{JiazeLiPhD}, where this test case is directly issued.
+
+\textit{Remark: for the same scenario reproduced
+by this test case and in \cite{JiazeLiPhD} slight differences can be found
+(e.g. the correlation coefficient is different here since less scenarios are
+reproduced, imposed solid discharge is slightly different for some scenario,
+...)}
+

@@ -323,13 +323,20 @@
         DEALLOCATE(DNUSEDV)
       ENDIF
 
-
       DEALLOCATE(TYPE_SED)
       DEALLOCATE(NUM_IMUD_ICLA)
       DEALLOCATE(NUM_ICLA_IMUD)
       DEALLOCATE(NUM_ISAND_ICLA)
       DEALLOCATE(NUM_ICLA_ISAND)
       DEALLOCATE(NUM_ISUSP_ICLA)
+
+      IF(VEG_SHIELDS) THEN
+        CALL BIEF_DEALLOBJ(D_VEG)
+        CALL BIEF_DEALLOBJ(H_VEG)
+        CALL BIEF_DEALLOBJ(DEN_VEG)
+        CALL BIEF_DEALLOBJ(ALPHA_VEG)
+        CALL BIEF_DEALLOBJ(M_VEG)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

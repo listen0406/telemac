@@ -148,7 +148,7 @@
      &                               KIN_MICROPOL
       USE DECLARATIONS_GAIA, ONLY: SCHADVSED,OPTADV_SED,SLVSED,SED0,
      &                       DIFSEDNU,NPRESED,PRESED,SORTIS,SEDSCE,
-     &                       NSEDSCE,MVIST_SED
+     &                       NSEDSCE,MVIST_SED,VEG_SHIELDS
       USE DECLARATIONS_KHIONE, ONLY: SCHADVFRZL,OPTADV_FRZL,SLVFRZL,
      &                               FRZL0,DIFFRZLNU,NPREFRZL,PREFRZL,
      &                               IND_FRA,NC_FRA,DYN_ICOVER,IND_DCI,
@@ -3265,6 +3265,19 @@
      &           // 'IN THE ASCII ATMOSPHERIC DATA FILE'
       ENDIF
 !
+!-----------------------------------------------------------------------
+!
+!     WHEN COUPLING WITH GAIA AND VEGETATION, VERTICAL STRUCTURES
+!     MUST BE ACTIVATED
+!
+      IF(INCLUS(COUPLING,'GAIA').AND.VEG_SHIELDS.AND.
+     &  (.NOT.VERTIC)) THEN
+        WRITE(LU,*) 'WHEN USING VEGETATION IN GAIA, THE KEYWORD '
+     &           // 'VERTICAL STRUCTURES IN THE TELEMAC-2D STEERING '
+     &           // 'FILE MUST BE SET TO YES'
+        CALL PLANTE(1)
+        STOP
+      ENDIF
 !-----------------------------------------------------------------------
 !
 !  WRITES OUT THE TITLE

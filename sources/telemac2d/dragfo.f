@@ -54,6 +54,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE DECLARATIONS_TELEMAC
+      USE DECLARATIONS_TELEMAC2D
+      USE DECLARATIONS_GAIA, ONLY: VEG_SHIELDS,H_VEG,D_VEG,M_VEG
 !
       IMPLICIT NONE
 !
@@ -63,10 +66,45 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER I
+      DOUBLE PRECISION RATIO_VEG,UNORM,ETA_VEG
+      DOUBLE PRECISION, PARAMETER :: CD = 1.D0
 !
 !-----------------------------------------------------------------------
 !
-      CALL USER_DRAGFO(FUDRAG,FVDRAG)
+      IF(INCLUS(COUPLING,'GAIA').AND.VEG_SHIELDS) THEN
+!       COMPUTATION OF DRAG FORCE WITH VEGETATION
+!       SEE LI JIAZE PHD THESIS
+!
+        CALL CPSTVC(UN,FUDRAG)
+        CALL CPSTVC(VN,FVDRAG)
+        CALL OS('X=0     ', X=FUDRAG)
+        CALL OS('X=0     ', X=FVDRAG)
+        CALL OS('X=0     ', X=T1)
+!-----------------------------------------------------------------------
+!
+        DO I=1,NPOIN
+!         M_VEG FROM INTEGER TO DOUBLE PRECISION TO ALLOW USE OF SQRT
+          T1%R(I)=DBLE(M_VEG%I(I))
+!         COMPUTATION ONLY FOR ZONES WITH VEGETATION
+          IF(M_VEG%I(I).GT.0) THEN
+!           THRESHOLD ON H TO COMPUTE DRAG FORCE
+            IF(HN%R(I).GT.0.1D0) THEN
+              RATIO_VEG = MIN(HN%R(I),H_VEG%R(I))/HN%R(I)
+              ETA_VEG = (1.0-D_VEG%R(I)*SQRT(T1%R(I)))/
+     &                  (1.0-D_VEG%R(I)*SQRT(T1%R(I))*RATIO_VEG)
+              UNORM = SQRT(UN%R(I)**2+VN%R(I)**2)*ETA_VEG**2*RATIO_VEG
+              FUDRAG%R(I) =  -0.5D0*D_VEG%R(I)*T1%R(I)*CD*UNORM
+     &                       * RATIO_VEG
+              FVDRAG%R(I) =  -0.5D0*D_VEG%R(I)*T1%R(I)*CD*UNORM
+     &                       * RATIO_VEG
+            ENDIF
+          ENDIF
+        ENDDO
+!
+      ELSE
+        CALL USER_DRAGFO(FUDRAG,FVDRAG)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
