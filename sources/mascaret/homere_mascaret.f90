@@ -189,8 +189,7 @@ program HOMERE_MASCARET
    ! Module for evolution of the river's profiles
    USE M_PROFIL_UTILS, ONLY:&
         PROF_EVOL_UNIF, &  ! flat deposit - uniform erosion
-        PROF_EVOL_SIMP, &  ! uniform deposit and erosion
-        PROF_EVOL_EQUI
+        PROF_EVOL_SIMP     ! uniform deposit and erosion
    USE M_PROFIL_EVOLUTION,  &
         PROF_EVOL => PROFIL_EVOLUTION ! rename
 
@@ -1889,14 +1888,6 @@ program HOMERE_MASCARET
           Profil(i)%ZRive(2)   = Profil(i)%Y(NbPts+1)
        Enddo
 
-!!$       SELECT CASE(PROF_EVOL%OPT)
-!!$       CASE(PROF_EVOL_UNIF)
-!!$       CASE(PROF_EVOL_SIMP)
-!!$          phase_planim    = PHASE_ARRET
-!!$          phase_intersect = PHASE_CALCUL
-!!$          CALL PROF_EVOL%PLANIM(NOYAU, PROFILPLAN, F1)
-!!$       END SELECT
-       !
       Else
 
         phase_planim    = PHASE_ARRET

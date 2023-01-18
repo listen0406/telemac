@@ -28,8 +28,7 @@ MODULE M_PROFIL_UTILS
        CFPL = EPS1 ! W12     ! 0.5*PAS: thresold for planim
   INTEGER, PARAMETER :: & ! type of profil evolution
        PROF_EVOL_UNIF = 1, &  ! flat deposit - uniform erosion
-       PROF_EVOL_SIMP = 2, &  ! uniform deposit and erosion
-       PROF_EVOL_EQUI = 3     ! based on the theory of stable river
+       PROF_EVOL_SIMP = 2     ! uniform deposit and erosion
   INTEGER :: NPROF = 0, NPAS = 0 ! to be initialized by PROFIL_EVOLUTION
   INTEGER, POINTER :: CPT_PLANIM(:) => NULL() ! compter of planim
 CONTAINS
