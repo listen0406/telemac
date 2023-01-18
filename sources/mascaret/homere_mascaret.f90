@@ -1889,13 +1889,13 @@ program HOMERE_MASCARET
           Profil(i)%ZRive(2)   = Profil(i)%Y(NbPts+1)
        Enddo
 
-       SELECT CASE(PROF_EVOL%OPT)
-       CASE(PROF_EVOL_UNIF)
-       CASE(PROF_EVOL_SIMP)
-          phase_planim    = PHASE_ARRET
-          phase_intersect = PHASE_CALCUL
-          CALL PROF_EVOL%PLANIM(NOYAU, PROFILPLAN, F1)
-       END SELECT
+!!$       SELECT CASE(PROF_EVOL%OPT)
+!!$       CASE(PROF_EVOL_UNIF)
+!!$       CASE(PROF_EVOL_SIMP)
+!!$          phase_planim    = PHASE_ARRET
+!!$          phase_intersect = PHASE_CALCUL
+!!$          CALL PROF_EVOL%PLANIM(NOYAU, PROFILPLAN, F1)
+!!$       END SELECT
        !
       Else
 
@@ -1994,6 +1994,11 @@ program HOMERE_MASCARET
       !=============
       if( phase_planim == PHASE_CALCUL ) then
 
+         IF(PHASE_COURLIS == PHASE_CALCUL &
+              .AND. PROF_EVOL%OPT == PROF_EVOL_SIMP &
+              ) THEN
+            CALL PROF_EVOL%PLANIM(NOYAU, PROFILPLAN, F1)
+         ELSE
 
          call  PLANIM            ( &
            ProfilPlan            , & ! Profils planimetres
@@ -2014,6 +2019,8 @@ program HOMERE_MASCARET
             Print * , Erreur%Message
             stop 1
          endif
+
+         END IF
 
       endif
 
