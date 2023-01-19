@@ -6734,8 +6734,8 @@ erosion)'
 PATHNODE =
 'parametresCas/parametresSedimentaires/charriage/profil/evolOpt'
 /
-NOM = 'FICHIER DU LARGEUR D''EROSION'
-NOM1 = 'FILE FOR THE WIDTH OF EROSION'
+NOM = 'HAUTEUR OU COTE D''EROSION IMPOSEE'
+NOM1 = 'IMPOSED HEIGHT OR ELEVATION FOR EROSION'
 TYPE = STRING
 INDEX = 637
 TAILLE = 1
@@ -6745,11 +6745,11 @@ TAILLE = 1
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'PROFIL'
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'BEDLOAD';'PROFILE'
 AIDE =
-'Nom du fichier de largeur d''erosion pour le choix 2 de l''evolution
- de profils'
+'Hauteur (valeur réelle) ou cote (fichier) d''erosion imposee pour le choix 2
+ de l''evolution de profils'
 AIDE1 =
-'File name for the width of erosion defined with option 2 of profile
- evolution'
+'Height (real value) or elevation (file) imposed for erosion with option 2
+ of profile evolution'
 PATHNODE =
 'parametresCas/parametresSedimentaires/charriage/profil/eroLim'
 /
