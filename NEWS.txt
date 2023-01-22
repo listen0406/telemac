@@ -1,6 +1,8 @@
 Release V8P4R1 (10/11/2023)
 ===========================
 
+TELEMAC-3D: fix bug when computing ZFLOT in sequential for drogues
+
 TELEMAC-3D: wrong computation of global number index of node in BORD3D
 in parallel
 
