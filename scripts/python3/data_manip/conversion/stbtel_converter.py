@@ -121,7 +121,7 @@ def build_cas(cas, extens, input_format, input_file,
         if output_format in ["SERAFIN", "CGNS", "SERAFIND"]:
             output_bnd = output_file[:-3] + 'cli' + extens
         else:
-            output_bnd = output_file[:-3] + 'cli' + extens
+            output_bnd = output_file[:-3] + 'bnd' + extens
         cas.set("OUTPUT BOUNDARY FILE", output_bnd)
 
     return cas

@@ -305,6 +305,10 @@
 !>    Ripple bed roughness
 !
       TYPE(BIEF_OBJ), TARGET :: KSR
+
+!>    Bed roughness from telemac at first time step
+!
+      TYPE(BIEF_OBJ), TARGET :: KS_T0
 !
 !>    Mean diameter of active-layer
 !

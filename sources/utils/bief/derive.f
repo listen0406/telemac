@@ -496,6 +496,31 @@
           ENDDO
         ENDIF
 !
+      ELSEIF(NFLOT.GT.0) THEN
+!
+!       IN SEQUENTIAL, ZFLOT HAS TO BE REDONE FOR PARTICLES
+!       BECAUSE SCARACT COMPUTES IN SIGMA TRANSFORMATION
+!
+        IF(SSIGMA) THEN
+          DO IFLOT=1,NFLOT
+            ELT=ELTFLO(IFLOT)
+            IF(ELT.GT.0) THEN
+              N1=IKLE(ELT,1)+NPOIN2*(ETAFLO(IFLOT)-1)
+              N2=IKLE(ELT,2)+NPOIN2*(ETAFLO(IFLOT)-1)
+              N3=IKLE(ELT,3)+NPOIN2*(ETAFLO(IFLOT)-1)
+              N4=IKLE(ELT,1)+NPOIN2* ETAFLO(IFLOT)
+              N5=IKLE(ELT,2)+NPOIN2* ETAFLO(IFLOT)
+              N6=IKLE(ELT,3)+NPOIN2* ETAFLO(IFLOT)
+              ZFLOT(IFLOT)=(Z(N1)*SHPFLO(1,IFLOT)
+     &                     +Z(N2)*SHPFLO(2,IFLOT)
+     &                     +Z(N3)*SHPFLO(3,IFLOT))*(1.D0-SHZFLO(IFLOT))
+     &                    +(Z(N4)*SHPFLO(1,IFLOT)
+     &                     +Z(N5)*SHPFLO(2,IFLOT)
+     &                     +Z(N6)*SHPFLO(3,IFLOT))*SHZFLO(IFLOT)
+            ENDIF
+          ENDDO
+        ENDIF
+!
       ENDIF
 !
 !     SEND THE ALGAE INFORMATION IF IT IS NECESSARY

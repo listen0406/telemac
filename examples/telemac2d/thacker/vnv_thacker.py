@@ -296,22 +296,21 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar(\
             [min_vars],
             fig_size=(10, 3),
-            legend_labels=['min(T)'],
+            legend_labels=['min($H$)'],
             x_labels=res_labels,
             y_scale='linear',
-            fig_title='Minimum values of water depth at $t=T$',
+            fig_title='Minimum values of water depth (m)',
             fig_name="img/t2d_thacker_minT",
             bar_width=.5,
-            annotate=True,
-            annotate_threshold=-1.e-12)
+            annotate=True)
 
         vnv_plotbar(\
             [max_vars],
             fig_size=(10, 3),
-            legend_labels=['max(T)'],
+            legend_labels=['max($H$)'],
             x_labels=res_labels,
             y_scale='linear',
-            fig_title='Maximum values of water depth at $t=T$',
+            fig_title='Maximum values of water depth (m)',
             fig_name="img/t2d_thacker_maxT",
             bar_width=.5,
             annotate=True)

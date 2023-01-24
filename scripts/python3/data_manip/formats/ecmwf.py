@@ -23,10 +23,7 @@ from utils.progressbar import ProgressBar
 from utils.exceptions import TelemacException
 from scipy.io import netcdf
 
-try:
-    import json
-except ImportError:
-    import simplejson as json
+import json
 
 # When using the following user ID to access the ECMWF computing
 #    facilities it is with the understanding that you acknowledge

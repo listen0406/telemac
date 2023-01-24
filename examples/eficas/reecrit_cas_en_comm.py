@@ -47,8 +47,6 @@ if hasattr(Telemac.prefs, 'encoding'):
     del sys.setdefaultencoding
     # Fin hack
 
-from PyQt5.QtWidgets import QApplication
-
 HEADER = '\033[95m'
 OKBLUE = '\033[94m'
 OKGREEN = '\033[92m'
