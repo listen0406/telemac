@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D/TELEMAC-3D: fix bug with MOD if RESTART FILE PRINTOUT PERIOD = 0
+for gfortran 10.2.1 with debug options
+
 TELEMAC-2D/TELEMAC-3D: fix bug when adding particles (no need to compute
 if through an open boundary)
 
