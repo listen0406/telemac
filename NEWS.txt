@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+Python: Matrix dimension problem fixed for TELEMAC-2D matrices in TelApy.
+
 TELEMAC-2D/TELEMAC-3D: fix bug with MOD if RESTART FILE PRINTOUT PERIOD = 0
 for gfortran 10.2.1 with debug options
 
