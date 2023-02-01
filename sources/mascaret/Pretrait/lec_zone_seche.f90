@@ -202,13 +202,15 @@ subroutine LEC_ZONE_SECHE ( &
 
          ! Controle du chevauchement des zones
          !------------------------------------
-         if( num_branche == num_branche_prec .and. &
-             abs_rel_deb <= abs_rel_fin_prec ) then
-            Erreur%Numero = 375
-            Erreur%ft     = err_375
-            Erreur%ft_c   = err_375c
-            call TRAITER_ERREUR( Erreur , 'des zones seches' , izone - 1 , izone )
-            return
+         if( izone /= 1) then
+            if( num_branche == num_branche_prec .and. &
+                abs_rel_deb <= abs_rel_fin_prec ) then
+               Erreur%Numero = 375
+               Erreur%ft     = err_375
+               Erreur%ft_c   = err_375c
+               call TRAITER_ERREUR( Erreur , 'des zones seches' , izone - 1 , izone )
+               return
+            endif
          endif
 
          if (UniteListing >0) write(UniteListing,10020) izone , num_branche , abs_rel_deb , abs_rel_fin
