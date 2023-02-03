@@ -36,7 +36,6 @@
       INTEGER  JP    , JF    , IP,  INZ
       DOUBLE PRECISION DTETAR, AUX1,AUXZ
 !
-      DEUPI=6.283185307D0
       IF (NDIRE.EQ.0) THEN
         WRITE(LU,*) 'FDISSK : NDIRE DIR eq 0 '
         CALL PLANTE(1)

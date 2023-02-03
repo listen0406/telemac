@@ -1,0 +1,78 @@
+////////////////////////////////////////////////////////////////////////
+/// 1-computation environment
+/// 1.1-global
+TITLE = 'Long flume. Slope. Tidal. Mud'
+PARALLEL PROCESSORS = 4
+/// 1.2-input
+/// 1.2.1-data
+GEOMETRY FILE = 'geo_slope.slf'
+BOUNDARY CONDITIONS FILE = 'geo_slope.cli'
+FORTRAN FILE = 'user_fortran'
+/// 1.3-output
+/// 1.3.1-results
+3D RESULT FILE = 'r3d_tidal_flats.slf'
+2D RESULT FILE = 'r2d_tidal_flats.slf'
+VARIABLES FOR 3D GRAPHIC PRINTOUTS = 'Z,U,V,W,NUZ'
+VARIABLES FOR 2D GRAPHIC PRINTOUTS = 'U,V,H,S,B,DZF,US,QS,RB'
+GRAPHIC PRINTOUT PERIOD = 18
+/// 1.3.2-listing
+MASS-BALANCE = True
+INFORMATION ABOUT MASS-BALANCE FOR EACH LISTING PRINTOUT = True
+LISTING PRINTOUT PERIOD = 180
+////////////////////////////////////////////////////////////////////////
+/// 2-general parameters
+/// 2.1-time
+TIME STEP = 50.0
+NUMBER OF TIME STEPS = 1730
+////////////////////////////////////////////////////////////////////////
+/// 3-vertical
+NUMBER OF HORIZONTAL LEVELS = 10
+////////////////////////////////////////////////////////////////////////
+/// 4-numerical parameters
+/// 4.1-advection
+TREATMENT OF FLUXES AT THE BOUNDARIES = 2
+SUPG OPTION = 0;0;0;0
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 30
+////////////////////////////////////////////////////////////////////////
+/// 5-hydrodynamics
+/// 5.1-physical parameters
+/// 5.1.1-friction
+LAW OF BOTTOM FRICTION = 5
+FRICTION COEFFICIENT FOR THE BOTTOM = 0.01
+/// 5.2-boundary conditions
+PRESCRIBED ELEVATIONS = 0.0
+PRESCRIBED FLOWRATES = 0.0
+LIQUID BOUNDARIES FILE = 'bdylevel.prn'
+/// 5.3-initialization
+INITIAL CONDITIONS = 'CONSTANT ELEVATION'
+INITIAL ELEVATION = 1.0
+/// 5.4-numerical parameters
+MASS-LUMPING FOR DEPTH = 1.0
+/// 5.4.1-advection
+SCHEME FOR ADVECTION OF VELOCITIES = 13
+FREE SURFACE GRADIENT COMPATIBILITY = 0.9
+SCHEME OPTION FOR ADVECTION OF VELOCITIES = 1
+/// 5.4.2-diffusion
+PRECONDITIONING FOR DIFFUSION OF VELOCITIES = 34
+/// 5.4.3-non hydrostatic
+ACCURACY FOR PPE = 1e-06
+/// 5.4.4-implicitation
+IMPLICITATION FOR DEPTH = 0.6
+IMPLICITATION FOR VELOCITIES = 1.0
+/// 5.5-tidal flats info
+TIDAL FLATS = True
+TREATMENT OF NEGATIVE DEPTHS = 2
+MINIMAL VALUE FOR DEPTH = 0.0
+////////////////////////////////////////////////////////////////////////
+/// 6-turbulence
+/// 6.1-physical parameters
+HORIZONTAL TURBULENCE MODEL = 1
+VERTICAL TURBULENCE MODEL = 2
+COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES = 0.5
+COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES = 1e-06
+MIXING LENGTH MODEL = 3
+////////////////////////////////////////////////////////////////////////
+/// 7-coupling
+COUPLING WITH = 'GAIA'
+/// 7.1-gaia
+GAIA STEERING FILE = 'gai_tidal_flats_setdep0.cas'

@@ -58,7 +58,7 @@
 !| VARIAN         |<--| WORK TABLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRADEG, FREQ, DFREQ, TAILF,
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,RADDEG, FREQ, DFREQ, TAILF,
      &                                 COSTET, SINTET
 !
       USE INTERFACE_TOMAWAC, EX_DIR_SPREAD => DIR_SPREAD
@@ -123,7 +123,7 @@
           AUXS=SINMOY/VARIAN
           AUXC=COSMOY/VARIAN
           AUXI=MIN(SQRT(AUXS*AUXS+AUXC*AUXC),1.D0)
-          DIRSPR(IP)=SQRT(2.D0*(1.D0-AUXI))*GRADEG
+          DIRSPR(IP)=SQRT(2.D0*(1.D0-AUXI))*RADDEG
         ELSE
           DIRSPR(IP)=SEUIL
         ENDIF

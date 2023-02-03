@@ -29,7 +29,7 @@
 !>@param[in]     UNLADM Mean diameter of under-layer
 !>@param[in]     XMVE   Fluid density
 !>@param[in]     XMVS   Sediment density
-!>@param[in]     SLOPEFF Formula for slope effect                  
+!>@param[in]     SLOPEFF Formula for slope effect
 !>@param[in]     COEFCR  Correction of critical Shields for sloping bed effect
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -62,11 +62,11 @@
 !
 !     SLOPE EFFECT: SOULBY FORMULATION OR APSLEY & STANSBY
 !
-      IF(SLOPEFF.EQ.2.OR.SLOPEFF.EQ.3.OR.SLOPEFF.EQ.4) THEN
+      IF(SLOPEFF.EQ.2.OR.SLOPEFF.EQ.3) THEN
         CALL OS('X=XY    ', X=ACP, Y=COEFCR )
       ENDIF
 
-      
+
       C1 = 5.D0*SQRT(GRAV*DENS*DCLA**3)
 
       DO I =1,NPOIN
@@ -74,16 +74,16 @@
 ! ADIMENSIONAL SKIN STRESS
 ! BEWARE: AHUNZI CAN BECOME SO LARGE THAT THE HIDING FACTOR BECOMES
 ! INFINITE; HUNZIKER HIMSELF SUGGESTS THAT IT BE CAPPED TO 2.3 .
-         AHUNZI%R(I) = MIN(0.011D0 * TETAP%R(I)**(-1.5D0)-0.3D0,2.3D0)
+        AHUNZI%R(I) = MIN(0.011D0 * TETAP%R(I)**(-1.5D0)-0.3D0,2.3D0)
 
 ! CORRECTS THE ADIMENSIONAL CRITICAL STRESS ACCORDING HIDING
-         ACP%R(I) = ACP%R(I) * (UNLADM%R(I)/ACLADM%R(I))**0.33D0 
-! HIDING         
-         HIDING%R(I) = (DCLA/ACLADM%R(I))**(-AHUNZI%R(I))
-!     
+        ACP%R(I) = ACP%R(I) * (UNLADM%R(I)/ACLADM%R(I))**0.33D0
+! HIDING
+        HIDING%R(I) = (DCLA/ACLADM%R(I))**(-AHUNZI%R(I))
+!
 ! TRANSPORT RATE    !
-         QSC%R(I) = MAX(TETAP%R(I) - ACP%R(I), 0.D0)
-         QSC%R(I) = C1 * (QSC%R(I) * HIDING %R(I))**1.5D0
+        QSC%R(I) = MAX(TETAP%R(I) - ACP%R(I), 0.D0)
+        QSC%R(I) = C1 * (QSC%R(I) * HIDING %R(I))**1.5D0
       ENDDO
 
 !======================================================================!

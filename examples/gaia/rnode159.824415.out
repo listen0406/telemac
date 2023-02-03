@@ -1,0 +1,506 @@
+
+
+Loading Options and Configurations
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+      _                                                     _  _        _                                               _ 
+     | |                                                   | |(_)      | |                                             | |
+   __| | _   _  _ __    ___  ______  _ __   _ __   ___   __| | _   ___ | |_   ___   _ __          _ __ ___    ___    __| |
+  / _` || | | || '_ \  / _ \|______|| '_ \ | '__| / _ \ / _` || | / __|| __| / _ \ | '__|        | '_ ` _ \  / _ \  / _` |
+ | (_| || |_| || | | ||  __/        | |_) || |   |  __/| (_| || || (__ | |_ | (_) || |           | | | | | || (_) || (_| |
+  \__,_| \__,_||_| |_| \___|        | .__/ |_|    \___| \__,_||_| \___| \__| \___/ |_|           |_| |_| |_| \___/  \__,_|
+                                    | |                                                   ______                          
+                                    |_|                                                  |______|                         
+    +> gfortran_vali: nestor, courlis, python3, gaia, stbtel, artemis, postel3d, telemac2d, telemac3d, mascaret, sisyphe, waqtel, khione, tomawac
+
+
+Validation < 1/168 > of <root>/examples/gaia/bosse-t2d/vnv_bosse-t2d.py
+  ~> Checking keyword/rubrique coherence
+  ~> Checking keyword/rubrique coherence
+  ~> fe_seq: Nothing to do (up-to-date)
+  ~> fe_parall: Nothing to do (up-to-date)
+  ~> fv_seq: Nothing to do (up-to-date)
+  ~> fv_parall: running on 4 cores
+
+... checking parallelisation
+
+... handling temporary directories
+         copying: t2d_bosse-t2d_vf_par.cas -> <root>/examples/gaia/bosse-t2d/vnv_bosse-t2d/fv_parall/gfortran_vali/tmp_fv_parall/T2DCAS
+         copying: telemac2d.dico -> <root>/examples/gaia/bosse-t2d/vnv_bosse-t2d/fv_parall/gfortran_vali/tmp_fv_parall/T2DDICO
+         copying: geo_bosse-t2d.slf -> <root>/examples/gaia/bosse-t2d/vnv_bosse-t2d/fv_parall/gfortran_vali/tmp_fv_parall/T2DGEO
+        ignoring: geo_bosse-t2d.cli <root>/examples/gaia/bosse-t2d/vnv_bosse-t2d/fv_parall/gfortran_vali/tmp_fv_parall/T2DCLI
+         copying: gai_bosse-vf-t2d.cas -> <root>/examples/gaia/bosse-t2d/vnv_bosse-t2d/fv_parall/gfortran_vali/tmp_fv_parall/GAICAS
+         copying: gaia.dico -> <root>/examples/gaia/bosse-t2d/vnv_bosse-t2d/fv_parall/gfortran_vali/tmp_fv_parall/GAIDICO
+         copying: geo_bosse-t2d.slf -> <root>/examples/gaia/bosse-t2d/vnv_bosse-t2d/fv_parall/gfortran_vali/tmp_fv_parall/GAIGEO
+        ignoring: geo_bosse-t2d.cli <root>/examples/gaia/bosse-t2d/vnv_bosse-t2d/fv_parall/gfortran_vali/tmp_fv_parall/GAICLI
+
+... partitioning base files (geo, conlim, sections, zones and weirs)
+     +> srun -n 1 -N 1 /sw/apps/telemac/RB/trunk/builds/gfortran_vali/bin/partel < partel_T2DGEO.par >> partel_T2DGEO.log
+
+... splitting / copying other input files
+
+... partitioning base files (geo, conlim, sections, zones and weirs)
+     +> srun -n 1 -N 1 /sw/apps/telemac/RB/trunk/builds/gfortran_vali/bin/partel < partel_GAIGEO.par >> partel_GAIGEO.log
+
+... splitting / copying other input files
+
+... checking the executable
+  > compiling objs
+         compiling: caracteristique.f ... completed
+         compiling: predes_gaia.f ... completed
+         compiling: user_corfon.f ... completed
+         created: out_user_fortran
+
+
+Running your simulation(s) :
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+
+In /sw/apps/telemac/RB/trunk/examples/gaia/bosse-t2d/vnv_bosse-t2d/fv_parall/gfortran_vali/tmp_fv_parall:
+mpirun -np 4 /sw/apps/telemac/RB/trunk/examples/gaia/bosse-t2d/vnv_bosse-t2d/fv_parall/gfortran_vali/tmp_fv_parall/out_user_fortran
+
+
+ERROR: ld.so: object 'libdlfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libvglfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libdlfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libvglfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libdlfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libvglfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libdlfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libvglfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libdlfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libvglfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libdlfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libvglfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ MASTER PROCESSOR NUMBER            0  OF THE GROUP OF            4
+ EXECUTABLE FILE: /sw/apps/telemac/RB/trunk/examples/gaia/bosse-t2d/vnv_bosse-t2d/fv_parall/gfortran_vali/tmp_fv_parall/A.EXE
+ LISTING OF TELEMAC2D------------------------------------------------------------------------------
+
+                TTTTT  EEEEE  L      EEEEE  M   M  AAAAA  CCCCC
+                  T    E      L      E      MM MM  A   A  C
+                  T    EEE    L      EEE    M M M  AAAAA  C
+                  T    E      L      E      M   M  A   A  C
+                  T    EEEEE  LLLLL  EEEEE  M   M  A   A  CCCCC
+
+                        2D    VERSION MAIN   FORTRAN 2003
+
+                        ~^~^~^~^~^~^~^~^~^~^~^^~^~^~^~^~^~
+                          ~                            ~
+                               \   '    o      '
+                               /\ o       \  o
+                             >=)'>    '   /\ '
+                               \/   \   >=)'>        ~
+                               /    /\    \/
+                        ~         >=)'>   /     .
+                                    \/                   )
+                                    /                   (
+                                          ~          )   )
+                          }     ~              (    (   (
+                         {                      )    )   )
+                          }  }         .       (    (   (
+                         {  {               /^^^^^^^^^^^^
+                        ^^^^^^^^^\         /
+                                  ^^^^^^^^^
+
+                   ********************************************
+                   *               LECDON:                    *
+                   *        AFTER CALLING DAMOCLES            *
+                   *        CHECKING OF DATA  READ            *
+                   *         IN THE STEERING FILE             *
+                   ********************************************
+
+ EXITING LECDON. NAME OF THE STUDY:
+ Bosse-t2d
+
+ OPENING FILES FOR TELEMAC2D
+ OPENING: T2DGEO-geo_bosse-t2d.slf
+ OPENING: T2DCLI-geo_bosse-t2d.cli
+ OPENING: T2DRES-r2d_bosse-t2d.slf
+
+                          *****************************
+                          *    MEMORY ORGANIZATION    *
+                          *****************************
+
+ READ_MESH_INFO: TITLE= newSelafin
+            NUMBER OF ELEMENTS:      228
+            NUMBER OF POINTS:      140
+
+            TYPE OF ELEMENT: TRIANGLE
+            TYPE OF BND ELEMENT: POINT
+
+            SINGLE PRECISION FORMAT (R4)
+
+ MXPTEL (BIEF) : MAXIMUM NUMBER OF ELEMENTS AROUND A POINT:   9
+                 MAXIMUM NUMBER OF POINTS AROUND A POINT:  10
+ (GLOBAL MESH)
+ SEGBOR (BIEF) : NUMBER OF BOUNDARY SEGMENTS =     50
+ INCLUDING THOSE DUE TO DOMAIN DECOMPOSITION
+ USER_CORRXY (BIEF):NO MODIFICATION OF COORDINATES
+
+ MESH: MESH   ALLOCATED
+
+                     *************************************
+                     *    END OF MEMORY ORGANIZATION:    *
+                     *************************************
+
+ LISTING OF GAIA------------------------------------------------------------------------------
+                     COUPLED WITH TELEMAC2D INTERNALLY
+
+ DIFFERENT NUMBER OF PARALLEL PROCESSORS:
+ DECLARED BEFORE (CASE OF COUPLING ?):           4
+ GAIA :           0
+ VALUE            4  IS KEPT
+
+                   ********************************************
+                   *               LECDON:                    *
+                   *        AFTER CALLING DAMOCLES            *
+                   *        CHECKING OF DATA  READ            *
+                   *         IN THE STEERING FILE             *
+                   ********************************************
+
+ OPENING FILES FOR GAIA
+ OPENING: GAIGEO-geo_bosse-t2d.slf
+ OPENING: GAIRES-gai_bosse-t2d.slf
+ OPENING: GAICLI-geo_bosse-t2d.cli
+
+                     *******************************
+                     *     MEMORY ORGANISATION     *
+                     *******************************
+
+ READ_MESH_INFO: TITLE= newSelafin
+            NUMBER OF ELEMENTS:      228
+            NUMBER OF POINTS:      140
+
+            TYPE OF ELEMENT: TRIANGLE
+            TYPE OF BND ELEMENT: POINT
+
+            SINGLE PRECISION FORMAT (R4)
+
+ MXPTEL (BIEF) : MAXIMUM NUMBER OF ELEMENTS AROUND A POINT:   9
+                 MAXIMUM NUMBER OF POINTS AROUND A POINT:  10
+ (GLOBAL MESH)
+ SEGBOR (BIEF) : NUMBER OF BOUNDARY SEGMENTS =     50
+ INCLUDING THOSE DUE TO DOMAIN DECOMPOSITION
+ USER_CORRXY (BIEF):NO MODIFICATION OF COORDINATES
+
+ MESH: MESH_S ALLOCATED
+
+                     *************************************
+                     *    END OF MEMORY ORGANIZATION:    *
+                     *************************************
+
+ INITIALIZING TELEMAC2D FOR
+ INBIEF (BIEF): NOT A VECTOR MACHINE (ACCORDING TO YOUR DATA)
+ STRCHE (BIEF): NO MODIFICATION OF FRICTION
+
+ NUMBER OF LIQUID BOUNDARIES:           2
+
+ CORFON (TELEMAC2D): NO MODIFICATION OF BOTTOM
+
+================================================================================
+ ITERATION        0    TIME:   0.0000 S
+ TELEMAC2D COUPLED WITH: GAIA
+ TELEMAC-2D: INTERNAL COUPLING WITH GAIA
+ INBIEF (BIEF): NOT A VECTOR MACHINE (ACCORDING TO YOUR DATA)
+
+ LIQUID BOUNDARIES:           2
+
+                    GAIA INITIAL MASS OF SEDIMENTS:
+ TOTAL MASS OF CLASS  1 =    2650000.    ( KG )
+ QSCL REINITIALISED IN INIT_TRANSPORT_GAIA
+ FOR CLASS            1
+ QS REINITIALISED IN INIT_TRANSPORT_GAIA
+
+================================================================================
+ ITERATION        0    TIME:   0.0000 S
+
+ GAIA COUPLED WITH: TELEMAC2D
+ TELEMAC2D INITIALIZED
+ USING STREAMLINE VERSION MAIN FOR CHARACTERISTICS
+
+================================================================================
+ ITERATION    50000    TIME:  1 H 23 MIN  20.0000 S   (     5000.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP
+ GMRES (BIEF) :        2 ITERATIONS, RELATIVE PRECISION:   0.3739119E-06
+
+================================================================================
+ ITERATION    50000    TIME:  1 H 23 MIN  20.0000 S     (   5000.0000 S)
+
+                    GAIA MASS-BALANCE OF SEDIMENTS PER CLASS:
+     SEDIMENT CLASS NUMBER                     =        1
+     TOTAL BED EVOLUTIONS                      =   -0.1601224E-04  ( KG )
+     BOUNDARIES BEDLOAD FLUX                   =   -0.1601224E-03  ( KG/S  >0 = ENTERING )
+     BEDLOAD FLUX BOUNDARY    1                =   -0.6712234E-02  ( KG/S  >0 = ENTERING )
+     BEDLOAD FLUX BOUNDARY    2                =    0.6552112E-02  ( KG/S  >0 = ENTERING )
+     EROSION FLUX                              =     0.000000      ( KG/S )
+     DEPOSITION FLUX                           =     0.000000      ( KG/S )
+     TOTAL MASS                                =     2649998.      ( KG )
+     LOST MASS                                 =    0.2371692E-19  ( KG )
+     RELATIVE ERROR TO INITIAL ACT LAYER MASS  =    0.8949782E-26
+
+ MAXIMAL EVOLUTION (M)    :    0.3785902E-06 NODE  :   255
+ MINIMAL EVOLUTION (M)    :   -0.2719556E-06 NODE  :   168
+ TOTAL MAXIMAL EVOLUTION  :    0.1764565E-01 NODE  :   249
+ TOTAL MINIMAL EVOLUTION  :   -0.1538267E-01 NODE  :   162
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME
+     VOLUME IN THE DOMAIN :    9.207453     M3
+     FLUX BOUNDARY    1:   -0.2499964     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    0.2500000     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        5000.     S :    0.3719491E-07
+
+================================================================================
+ ITERATION   100000    TIME:  2 H 46 MIN  40.0000 S   (    10000.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP
+ GMRES (BIEF) :        2 ITERATIONS, RELATIVE PRECISION:   0.3519899E-06
+
+================================================================================
+ ITERATION   100000    TIME:  2 H 46 MIN  40.0000 S     (  10000.0000 S)
+
+                    GAIA MASS-BALANCE OF SEDIMENTS PER CLASS:
+     SEDIMENT CLASS NUMBER                     =        1
+     TOTAL BED EVOLUTIONS                      =   -0.1586661E-04  ( KG )
+     BOUNDARIES BEDLOAD FLUX                   =   -0.1586661E-03  ( KG/S  >0 = ENTERING )
+     BEDLOAD FLUX BOUNDARY    1                =   -0.6711287E-02  ( KG/S  >0 = ENTERING )
+     BEDLOAD FLUX BOUNDARY    2                =    0.6552621E-02  ( KG/S  >0 = ENTERING )
+     EROSION FLUX                              =     0.000000      ( KG/S )
+     DEPOSITION FLUX                           =     0.000000      ( KG/S )
+     TOTAL MASS                                =     2649997.      ( KG )
+     LOST MASS                                 =   -0.4404571E-19  ( KG )
+     RELATIVE ERROR TO INITIAL ACT LAYER MASS  =   -0.1662102E-25
+
+ MAXIMAL EVOLUTION (M)    :    0.4329134E-06 NODE  :   272
+ MINIMAL EVOLUTION (M)    :   -0.2229262E-06 NODE  :   168
+ TOTAL MAXIMAL EVOLUTION  :    0.3548066E-01 NODE  :   255
+ TOTAL MINIMAL EVOLUTION  :   -0.2751676E-01 NODE  :   162
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME
+     VOLUME IN THE DOMAIN :    9.208114     M3
+     FLUX BOUNDARY    1:   -0.2499885     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    0.2500000     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =       0.1000E+05 S :    0.1227250E-06
+
+================================================================================
+ ITERATION   150000    TIME:  4 H 10 MIN   0.0000 S   (    15000.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP
+ GMRES (BIEF) :        2 ITERATIONS, RELATIVE PRECISION:   0.3817222E-06
+
+================================================================================
+ ITERATION   150000    TIME:  4 H 10 MIN   0.0000 S     (  15000.0000 S)
+
+                    GAIA MASS-BALANCE OF SEDIMENTS PER CLASS:
+     SEDIMENT CLASS NUMBER                     =        1
+     TOTAL BED EVOLUTIONS                      =   -0.1566975E-04  ( KG )
+     BOUNDARIES BEDLOAD FLUX                   =   -0.1566975E-03  ( KG/S  >0 = ENTERING )
+     BEDLOAD FLUX BOUNDARY    1                =   -0.6709806E-02  ( KG/S  >0 = ENTERING )
+     BEDLOAD FLUX BOUNDARY    2                =    0.6553108E-02  ( KG/S  >0 = ENTERING )
+     EROSION FLUX                              =     0.000000      ( KG/S )
+     DEPOSITION FLUX                           =     0.000000      ( KG/S )
+     TOTAL MASS                                =     2649996.      ( KG )
+     LOST MASS                                 =    0.6945670E-18  ( KG )
+     RELATIVE ERROR TO INITIAL ACT LAYER MASS  =    0.2621008E-24
+
+ MAXIMAL EVOLUTION (M)    :    0.4925300E-06 NODE  :   287
+ MINIMAL EVOLUTION (M)    :   -0.1882938E-06 NODE  :   190
+ TOTAL MAXIMAL EVOLUTION  :    0.5230058E-01 NODE  :   270
+ TOTAL MINIMAL EVOLUTION  :   -0.3758764E-01 NODE  :   168
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME
+     VOLUME IN THE DOMAIN :    9.208767     M3
+     FLUX BOUNDARY    1:   -0.2499828     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    0.2500000     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =       0.1500E+05 S :    0.1861067E-06
+
+================================================================================
+ ITERATION   200000    TIME:  5 H 33 MIN  20.0000 S   (    20000.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP
+ GMRES (BIEF) :        1 ITERATIONS, RELATIVE PRECISION:   0.7384207E-06
+
+================================================================================
+ ITERATION   200000    TIME:  5 H 33 MIN  20.0000 S     (  20000.0000 S)
+
+                    GAIA MASS-BALANCE OF SEDIMENTS PER CLASS:
+     SEDIMENT CLASS NUMBER                     =        1
+     TOTAL BED EVOLUTIONS                      =   -0.1549539E-04  ( KG )
+     BOUNDARIES BEDLOAD FLUX                   =   -0.1549539E-03  ( KG/S  >0 = ENTERING )
+     BEDLOAD FLUX BOUNDARY    1                =   -0.6708212E-02  ( KG/S  >0 = ENTERING )
+     BEDLOAD FLUX BOUNDARY    2                =    0.6553258E-02  ( KG/S  >0 = ENTERING )
+     EROSION FLUX                              =     0.000000      ( KG/S )
+     DEPOSITION FLUX                           =     0.000000      ( KG/S )
+     TOTAL MASS                                =     2649996.      ( KG )
+     LOST MASS                                 =    0.1128248E-17  ( KG )
+     RELATIVE ERROR TO INITIAL ACT LAYER MASS  =    0.4257539E-24
+
+ MAXIMAL EVOLUTION (M)    :    0.5489799E-06 NODE  :   301
+ MINIMAL EVOLUTION (M)    :   -0.1660663E-06 NODE  :   202
+ TOTAL MAXIMAL EVOLUTION  :    0.6626826E-01 NODE  :   284
+ TOTAL MINIMAL EVOLUTION  :   -0.4610417E-01 NODE  :   168
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME
+     VOLUME IN THE DOMAIN :    9.209454     M3
+     FLUX BOUNDARY    1:   -0.2499785     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    0.2500000     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =       0.2000E+05 S :    0.2311293E-06
+
+================================================================================
+ ITERATION   250000    TIME:  6 H 56 MIN  40.0000 S   (    25000.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP
+ GMRES (BIEF) :        2 ITERATIONS, RELATIVE PRECISION:   0.3079931E-06
+
+================================================================================
+ ITERATION   250000    TIME:  6 H 56 MIN  40.0000 S     (  25000.0000 S)
+
+                    GAIA MASS-BALANCE OF SEDIMENTS PER CLASS:
+     SEDIMENT CLASS NUMBER                     =        1
+     TOTAL BED EVOLUTIONS                      =   -0.1532501E-04  ( KG )
+     BOUNDARIES BEDLOAD FLUX                   =   -0.1532501E-03  ( KG/S  >0 = ENTERING )
+     BEDLOAD FLUX BOUNDARY    1                =   -0.6706605E-02  ( KG/S  >0 = ENTERING )
+     BEDLOAD FLUX BOUNDARY    2                =    0.6553354E-02  ( KG/S  >0 = ENTERING )
+     EROSION FLUX                              =     0.000000      ( KG/S )
+     DEPOSITION FLUX                           =     0.000000      ( KG/S )
+     TOTAL MASS                                =     2649995.      ( KG )
+     LOST MASS                                 =    0.5658180E-18  ( KG )
+     RELATIVE ERROR TO INITIAL ACT LAYER MASS  =    0.2135162E-24
+
+ MAXIMAL EVOLUTION (M)    :    0.5986574E-06 NODE  :   315
+ MINIMAL EVOLUTION (M)    :   -0.1499803E-06 NODE  :   208
+ TOTAL MAXIMAL EVOLUTION  :    0.7665468E-01 NODE  :   294
+ TOTAL MINIMAL EVOLUTION  :   -0.5334889E-01 NODE  :   168
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME
+     VOLUME IN THE DOMAIN :    9.210138     M3
+     FLUX BOUNDARY    1:   -0.2499745     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    0.2500000     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =       0.2500E+05 S :    0.2762263E-06
+
+================================================================================
+ ITERATION   300000    TIME:  8 H 19 MIN  60.0000 S   (    30000.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP
+ GMRES (BIEF) :        2 ITERATIONS, RELATIVE PRECISION:   0.3296836E-06
+
+================================================================================
+ ITERATION   300000    TIME:  8 H 19 MIN  60.0000 S     (  30000.0000 S)
+
+                    GAIA MASS-BALANCE OF SEDIMENTS PER CLASS:
+     SEDIMENT CLASS NUMBER                     =        1
+     TOTAL BED EVOLUTIONS                      =   -0.1514543E-04  ( KG )
+     BOUNDARIES BEDLOAD FLUX                   =   -0.1514543E-03  ( KG/S  >0 = ENTERING )
+     BEDLOAD FLUX BOUNDARY    1                =   -0.6704954E-02  ( KG/S  >0 = ENTERING )
+     BEDLOAD FLUX BOUNDARY    2                =    0.6553499E-02  ( KG/S  >0 = ENTERING )
+     EROSION FLUX                              =     0.000000      ( KG/S )
+     DEPOSITION FLUX                           =     0.000000      ( KG/S )
+     TOTAL MASS                                =     2649994.      ( KG )
+     LOST MASS                                 =   -0.2591921E-18  ( KG )
+     RELATIVE ERROR TO INITIAL ACT LAYER MASS  =   -0.9780833E-25
+
+ MAXIMAL EVOLUTION (M)    :    0.6388410E-06 NODE  :   329
+ MINIMAL EVOLUTION (M)    :   -0.1353337E-06 NODE  :   208
+ TOTAL MAXIMAL EVOLUTION  :    0.8374131E-01 NODE  :   305
+ TOTAL MINIMAL EVOLUTION  :   -0.5958150E-01 NODE  :   168
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME
+     VOLUME IN THE DOMAIN :    9.210804     M3
+     FLUX BOUNDARY    1:   -0.2499704     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    0.2500000     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =       0.3000E+05 S :    0.3206884E-06
+
+================================================================================
+ ITERATION   350000    TIME:  9 H 43 MIN  20.0000 S   (    35000.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP
+ GMRES (BIEF) :        2 ITERATIONS, RELATIVE PRECISION:   0.4100793E-06
+
+================================================================================
+ ITERATION   350000    TIME:  9 H 43 MIN  20.0000 S     (  35000.0000 S)
+
+                    GAIA MASS-BALANCE OF SEDIMENTS PER CLASS:
+     SEDIMENT CLASS NUMBER                     =        1
+     TOTAL BED EVOLUTIONS                      =   -0.1495801E-04  ( KG )
+     BOUNDARIES BEDLOAD FLUX                   =   -0.1495801E-03  ( KG/S  >0 = ENTERING )
+     BEDLOAD FLUX BOUNDARY    1                =   -0.6703279E-02  ( KG/S  >0 = ENTERING )
+     BEDLOAD FLUX BOUNDARY    2                =    0.6553699E-02  ( KG/S  >0 = ENTERING )
+     EROSION FLUX                              =     0.000000      ( KG/S )
+     DEPOSITION FLUX                           =     0.000000      ( KG/S )
+     TOTAL MASS                                =     2649993.      ( KG )
+     LOST MASS                                 =   -0.6505213E-18  ( KG )
+     RELATIVE ERROR TO INITIAL ACT LAYER MASS  =   -0.2454797E-24
+
+                    FINAL MASS-BALANCE OF SEDIMENTS:
+
+                    GAIA MASS-BALANCE OF SEDIMENTS PER CLASS:
+     SEDIMENT CLASS NUMBER                     =        1
+     CUMULATED BED EVOLUTIONS                  =    -6.730069      ( KG )
+     CUMULATED BOUNDARIES BEDLOAD MASS         =    -6.730069      ( KG )
+     CUMULATED BEDLOAD BOUNDARY    1           =    -236.0833      ( KG )
+     CUMULATED BEDLOAD BOUNDARY    2           =     229.3532      ( KG )
+     CUMULATED EROSION                         =     0.000000      ( KG )
+     CUMULATED DEPOSITION                      =     0.000000      ( KG )
+     INITIAL MASS                              =     2650000.      ( KG )
+     INITIAL MASS ACTIVE LAYER                 =     2650000.      ( KG )
+     TOTAL MASS                                =     2649993.      ( KG )
+     CUMULATED LOST MASS                       =    0.6217249E-14  ( KG )
+     RELATIVE ERROR TO INITIAL ACT LAYER MASS  =    0.2346132E-20
+     CUMULATED LOST MASS (INI-FINAL+FLUXES)    =   -0.2260989E-08  ( KG )
+     RELATIVE ERROR TO TOTAL INITIAL MASS      =   -0.8532033E-15
+
+ MAXIMAL EVOLUTION (M)    :    0.6631319E-06 NODE  :   343
+ MINIMAL EVOLUTION (M)    :   -0.1233899E-06 NODE  :   229
+ TOTAL MAXIMAL EVOLUTION  :    0.8672687E-01 NODE  :   312
+ TOTAL MINIMAL EVOLUTION  :   -0.6498402E-01 NODE  :   168
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME
+     VOLUME IN THE DOMAIN :    9.211451     M3
+     FLUX BOUNDARY    1:   -0.2499663     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    0.2500000     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =       0.3500E+05 S :    0.3654141E-06
+--------------------------------------------------------------------------------
+                   FINAL BALANCE OF WATER VOLUME
+
+     RELATIVE ERROR CUMULATED ON VOLUME:    0.6756122E-01
+
+     INITIAL VOLUME              :     9.200011     M3
+     FINAL VOLUME                :     9.211451     M3
+     VOLUME THAT ENTERED THE DOMAIN:    0.6337768     M3  ( IF <0 EXIT )
+     TOTAL VOLUME LOST             :    0.6223368     M3
+
+ END OF TIME LOOP
+
+ EXITING MPI
+
+Note: The following floating-point exceptions are signalling: IEEE_UNDERFLOW_FLAG IEEE_DENORMAL
+STOP 0
+STOP 0
+STOP 0
+                     *************************************
+                     *    END OF MEMORY ORGANIZATION:    *
+                     *************************************
+
+ CORRECT END OF RUN
+
+ ELAPSE TIME :
+                              2  MINUTES
+STOP 0                             14  SECONDS
+
+... merging separated result files
+

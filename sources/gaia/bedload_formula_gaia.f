@@ -73,18 +73,18 @@
 !>@param[in,out] SALFA      Sinus of the angle between transport rate and current
 !>@param[in]     BIJK       Empirical coefficient
 !>@param[in]     HOULE      Effect of wave
-!>@param[in]     H_TEL      TODO
-!>@param[in]     HW         TODO
-!>@param[in]     THETAC     TODO
-!>@param[in]     TOBCW_MEAN TODO
-!>@param[in]     TOBCW_MAX  TODO
-!>@param[in]     CSTAEQ     TODO
+!>@param[in]     H_TEL      Water depth from tel h (n+1)
+!>@param[in]     HW         Significant wave height (from tomawac)
+!>@param[in]     THETAC     Current direction (deg trigo)
+!>@param[in]     TOBCW_MEAN Mean of total current + wave shear stress
+!>@param[in]     TOBCW_MAX  Maximum of total current + wave shear stress
+!>@param[in]     CSTAEQ     Sediment equilibrium concentration
 !>@param[in]     SANFRA     Sand fraction (Wilcock & Crowe, 2003)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_FORMULA => BEDLOAD_FORMULA_GAIA
       USE BIEF
-      USE DECLARATIONS_GAIA, ONLY : SUSP_SAND
+      USE DECLARATIONS_GAIA, ONLY : SUSP_SAND,SLIDE
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -324,10 +324,6 @@
         STOP
       ENDIF
 
-!     AVALANCHING AFTER APSLEY AND STANSBY 2008
-      IF(SLOPEFF.EQ.4) THEN
-        CALL BEDLOAD_AVALANCHE(QSC,QSS,RATIO_SAND,XMVS,T1,T2)
-      ENDIF
       
 !-----------------------------------------------------------------------
 !
@@ -366,6 +362,16 @@
           QSS%R(I) = 0.D0
         ENDIF
       ENDDO
+
+!RK -- DISCUSSION: There can be avalanching even if water level is lower HMIN
+!     AVALANCHING AFTER APSLEY AND STANSBY 2008
+      IF(SLIDE.EQ.2) THEN
+        CALL BEDLOAD_AVALANCHE(QSC,RATIO_SAND,XMVS,T1,T2,
+     &CALFA,SALFA)
+      ENDIF
+
+
+
 !
 !=======================================================================
 !=======================================================================

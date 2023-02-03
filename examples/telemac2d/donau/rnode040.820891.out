@@ -1,0 +1,307 @@
+Starting at Mon Nov 28 15:21:15 CET 2022
+Running on hosts: rnode040
+Running on 1 nodes.
+Running on 1 processors.
+Current working directory is /rhenus/sw/apps/telemac/RB/trunk/examples/telemac2d/donau
+Submit DIR: /rhenus/sw/apps/telemac/RB/trunk/examples/telemac2d/donau
+Job Name: 203_Ac05
+
+
+Loading Options and Configurations
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   ___   _____  _____              _                                                     _  _        _                                       _                  __                                                       _      _                _                _ 
+  / _ \ | ____||___  |            | |                                                   | |(_)      | |                                     | |                / _|                                                     | |    | |              | |              | |
+ | (_) || |__    _/ /  ______   __| | _   _  _ __    ___  ______  _ __   _ __   ___   __| | _   ___ | |_   ___   _ __  ______   ___   _ __  | | _   _  ______ | |_   ___   _ __  ______  _ __ ___    ___  __   __  __ _ | |__  | |  ___  ______ | |__    ___   __| |
+  > _ < |___ \  |_ _| |______| / _` || | | || '_ \  / _ \|______|| '_ \ | '__| / _ \ / _` || | / __|| __| / _ \ | '__||______| / _ \ | '_ \ | || | | ||______||  _| / _ \ | '__||______|| '_ ` _ \  / _ \ \ \ / / / _` || '_ \ | | / _ \|______|| '_ \  / _ \ / _` |
+ | (_) | ___) |  / /          | (_| || |_| || | | ||  __/        | |_) || |   |  __/| (_| || || (__ | |_ | (_) || |           | (_) || | | || || |_| |        | |  | (_) || |           | | | | | || (_) | \ V / | (_| || |_) || ||  __/        | |_) ||  __/| (_| |
+  \___/ |____/  /_/            \__,_| \__,_||_| |_| \___|        | .__/ |_|    \___| \__,_||_| \___| \__| \___/ |_|            \___/ |_| |_||_| \__, |        |_|   \___/ |_|           |_| |_| |_| \___/   \_/   \__,_||_.__/ |_| \___|        |_.__/  \___| \__,_|
+                                                                 | |                                                                             __/ |                                                                                                              
+                                                                 |_|                                                                            |___/                                                                                                               
+
+    +> build deleted!
+
+          __               _                                    _        _                   
+         / _|             | |                                  | |      | |                  
+   __ _ | |_   ___   _ __ | |_  _ __   __ _  _ __            __| |  ___ | |__   _   _   __ _ 
+  / _` ||  _| / _ \ | '__|| __|| '__| / _` || '_ \          / _` | / _ \| '_ \ | | | | / _` |
+ | (_| || |  | (_) || |   | |_ | |   | (_| || | | |        | (_| ||  __/| |_) || |_| || (_| |
+  \__, ||_|   \___/ |_|    \__||_|    \__,_||_| |_|         \__,_| \___||_.__/  \__,_| \__, |
+   __/ |                                            ______                              __/ |
+  |___/                                            |______|                            |___/ 
+
+Scanning the source code for:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+gfortran_debug: 
+    
+
+    +> Gfortran compiler 4.9.2 with open_mpi for a debian 8 all libraries are compiled in dynamic and debugging mode
+
+    +> root:    /sw/apps/telemac/RB/trunk
+    +> module: ad / api / artemis / bief
+               damocles  / gaia  / gretel  / hermes
+               identify_liq_bnd  / khione  / mascaret  / nestor
+               parallel  / partel  / postel3d  / sisyphe
+               special  / stbtel  / telemac2d  / telemac3d
+               tomawac / waqtel
+
+
+Compiling from the tree top api plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4api.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libdamocles4api.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libparallel4api.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libhermes4api.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libbief4api.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libnestor4api.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libad4api.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libtomawac4api.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libsisyphe4api.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libwaqtel4api.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libkhione4api.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libgaia4api.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libtelemac2d4api.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libgretel4api.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libpartel4api.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libtelemac3d4api.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libartemis4api.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libapi.so
+    - created .../trunk/builds/gfortran_debug/bin/api
+
+
+Compiling from the tree top artemis plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4artemis.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libdamocles4artemis.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libhermes4artemis.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libparallel4artemis.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libbief4artemis.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libartemis.so
+    - created .../trunk/builds/gfortran_debug/bin/artemis
+
+
+Compiling from the tree top damocles plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4damocles.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libdamocles.so
+    - created .../trunk/builds/gfortran_debug/bin/damocles
+
+
+Compiling from the tree top gredelhyd_autop plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4gredelhyd_autop.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libbief4gredelhyd_autop.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libgredelhyd_autop.so
+    - created .../trunk/builds/gfortran_debug/bin/gredelhyd_autop
+
+
+Compiling from the tree top gredelmet_autop plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4gredelmet_autop.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libbief4gredelmet_autop.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libgredelmet_autop.so
+    - created .../trunk/builds/gfortran_debug/bin/gredelmet_autop
+
+
+Compiling from the tree top gredelpts_autop plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4gredelpts_autop.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libgredelpts_autop.so
+    - created .../trunk/builds/gfortran_debug/bin/gredelpts_autop
+
+
+Compiling from the tree top gredelseg_autop plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4gredelseg_autop.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libbief4gredelseg_autop.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libgredelseg_autop.so
+    - created .../trunk/builds/gfortran_debug/bin/gredelseg_autop
+
+
+Compiling from the tree top gretel plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4gretel.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libhermes4gretel.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libbief4gretel.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libpartel4gretel.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libgretel.so
+    - created .../trunk/builds/gfortran_debug/bin/gretel
+
+
+Compiling from the tree top identify_liq_bnd plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4identify_liq_bnd.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libhermes4identify_liq_bnd.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libbief4identify_liq_bnd.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libpartel4identify_liq_bnd.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libidentify_liq_bnd.so
+    - created .../trunk/builds/gfortran_debug/bin/identify_liq_bnd
+
+
+Compiling from the tree top HOMERE_MASCARET plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../sources/mascaret/Deriv/adstack.c
+    - completed: .../sources/mascaret/API/cpp/apimascaret.c
+    - completed: .../trunk/builds/gfortran_debug/lib/libmascaret.so
+    - created .../trunk/builds/gfortran_debug/bin/mascaret
+
+
+Compiling from the tree top partel plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4partel.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libhermes4partel.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libparallel4partel.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libbief4partel.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libpartel.so
+    - created .../trunk/builds/gfortran_debug/bin/partel
+
+
+Compiling from the tree top partel_para plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4partel_para.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libparallel4partel_para.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libbief4partel_para.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libpartel_para.so
+    - created .../trunk/builds/gfortran_debug/bin/partel_para
+
+
+Compiling from the tree top partel_prelim plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4partel_prelim.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libpartel_prelim.so
+    - created .../trunk/builds/gfortran_debug/bin/partel_prelim
+
+
+Compiling from the tree top postel3d plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4postel3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libdamocles4postel3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libparallel4postel3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libhermes4postel3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libbief4postel3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libpostel3d.so
+    - created .../trunk/builds/gfortran_debug/bin/postel3d
+
+
+Compiling from the tree top sisyphe plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4sisyphe.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libdamocles4sisyphe.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libparallel4sisyphe.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libhermes4sisyphe.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libbief4sisyphe.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libnestor4sisyphe.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libad4sisyphe.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libsisyphe.so
+    - created .../trunk/builds/gfortran_debug/bin/sisyphe
+
+
+Compiling from the tree top stbtel plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4stbtel.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libparallel4stbtel.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libdamocles4stbtel.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libbief4stbtel.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libhermes4stbtel.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libstbtel.so
+    - created .../trunk/builds/gfortran_debug/bin/stbtel
+
+
+Compiling from the tree top telemac2d plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4telemac2d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libdamocles4telemac2d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libhermes4telemac2d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libparallel4telemac2d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libbief4telemac2d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libnestor4telemac2d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libad4telemac2d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libtomawac4telemac2d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libsisyphe4telemac2d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libstbtel4telemac2d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libwaqtel4telemac2d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libkhione4telemac2d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libgaia4telemac2d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libtelemac2d.so
+    - created .../trunk/builds/gfortran_debug/bin/telemac2d
+
+
+Compiling from the tree top telemac3d plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4telemac3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libdamocles4telemac3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libparallel4telemac3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libhermes4telemac3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libbief4telemac3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libnestor4telemac3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libad4telemac3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libtomawac4telemac3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libsisyphe4telemac3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libkhione4telemac3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libwaqtel4telemac3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libtelemac2d4telemac3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libgaia4telemac3d.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libtelemac3d.so
+    - created .../trunk/builds/gfortran_debug/bin/telemac3d
+
+
+Compiling from the tree top tomawac plus dependents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        +> Compile / Assemble / Link
+    - completed: .../trunk/builds/gfortran_debug/lib/libspecial4tomawac.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libdamocles4tomawac.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libparallel4tomawac.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libhermes4tomawac.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libad4tomawac.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libbief4tomawac.so
+    - completed: .../trunk/builds/gfortran_debug/lib/libtomawac.so
+    - created .../trunk/builds/gfortran_debug/bin/tomawac
+
+Building the Python API 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    ~> Wrap_api built
+    ~> Compiling Modules api
+    ~> First part of f2py for api passed

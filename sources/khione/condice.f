@@ -75,8 +75,6 @@
       CALL OS('X=C     ', X=EPSGM, C=0.D0 )
 !     TURBULENT INTENSITY FOR FRAZIL THERMAL GROWTH
       CALL OS('X=C     ', X=ALPGM, C=0.D0 )
-!     TURBULENT VISCOSITY FOR FRAZIL THERMAL GROWTH
-      CALL OS('X=C     ', X=NUTGM, C=0.D0 )
       IF(THERMAL_BUDGET) THEN
 !       TOTAL NUMBER OF PARTICLE
         CALL OS('X=C     ', X=NTOT, C=0.D0 )
@@ -116,7 +114,7 @@
       IF( ICE_FILES(ICECOV)%NAME.NE.' ' ) THEN
         CALL READ_DATASET(ICE_FILES(ICECOV)%FMT,ICE_FILES(ICECOV)%LU,
      &    VARSOR,NPOIN,RECORD,AT,TEXTPR,TROUVE,
-     &    ALIRE,LISTIN,RECORD.EQ.0,MAXVAR)
+     &    ALIRE,LISTIN,RECORD.EQ.-1,MAXVAR)
       ENDIF
 !
 !-----------------------------------------------------------------------

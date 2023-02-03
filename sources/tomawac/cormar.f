@@ -2,10 +2,10 @@
                     SUBROUTINE CORMAR
 !                   *****************
 !
-     &( PART, UTEL, VTEL, HTEL )
+     &( PART, UTEL, VTEL, HTEL, WINDXTEL, WINDYTEL)
 !
 !***********************************************************************
-! TOMAWAC   V7P3                                   27/07/2017
+! TOMAWAC   V8P4
 !***********************************************************************
 !
 !brief    INITIALISES ARRAYS OF PHYSICAL PARAMETERS.
@@ -49,7 +49,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| COMPUTATION TIME
-!| HTEL          |-->| TELEMAC WATER DEPTH
+!| HTEL           |-->| TELEMAC WATER DEPTH
 !| LT             |-->| NUMBER OF THE TIME STEP CURRENTLY SOLVED
 !| NVCOU          |<--| NUMBER OF VARIABLES OF THE FORMATTED CURRENT FILE
 !| NVHMA          |<--| N.OF VARIABLES OF THE FORMATTED WATER LEVEL FILE
@@ -58,8 +58,10 @@
 !| TC2            |<--| TIME T2 IN THE CURRENT FILE
 !| TM1            |<--| TIME T1 IN THE WATER LEVEL FILE
 !| TM2            |<--| TIME T2 IN THE WATER LEVEL FILE
-!| UTEL          |-->| X-AXIS TELEMAC CURRENT SPEED
-!| VTEL          |-->| Y-AXIS TELEMAC CURRENT SPEED
+!| UTEL           |-->| X-AXIS TELEMAC CURRENT SPEED
+!| VTEL           |-->| Y-AXIS TELEMAC CURRENT SPEED
+!| WINDXTEL       |-->| TELEMAC WIND ALONG X-AXIS
+!| WINDYTEL       |-->| TELEMAC WIND ALONG Y-AXIS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -75,7 +77,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)        :: PART
-      TYPE(BIEF_OBJ), INTENT(IN) :: UTEL,VTEL,HTEL
+      TYPE(BIEF_OBJ), INTENT(IN) :: UTEL,VTEL,HTEL, WINDXTEL, WINDYTEL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -117,6 +119,10 @@
       IF(PART.EQ.WAC_CPL_RUN) THEN
         CALL OV('X=Y     ', X=UC, Y=UTEL%R, DIM1=NPOIN2)
         CALL OV('X=Y     ', X=VC, Y=VTEL%R, DIM1=NPOIN2)
+        IF (VENT) THEN
+          CALL OV('X=Y     ', X=UV, Y=WINDXTEL%R, DIM1=NPOIN2)
+          CALL OV('X=Y     ', X=VV, Y=WINDYTEL%R, DIM1=NPOIN2)
+        ENDIF
       ENDIF
 !
 !     UPDATES THE WATER DEPTH AT TIME 'AT' IF NOT FOUND IN CURRENT FILE

@@ -185,6 +185,8 @@
 !
         CALL GAIA_SUSPENSION_DEPOSIT(CODE)
 !
+        CALL BED1_UPDATE(ZR,ZF,VOLU2D)
+!
       ENDIF
 
       CALL GAIA_BEDLOAD_UPDATE()
@@ -193,9 +195,11 @@
 !
 !     MAXIMUM BOTTOM SLOPE : EVOL IN T1
 !
-      IF(SLIDE) THEN
+      IF(SLIDE.EQ.1) THEN
 !
         CALL GAIA_SLIDE()
+!
+        CALL BED1_UPDATE(ZR,ZF,VOLU2D)
 !
       ENDIF !ENDIF (SLIDE)
 !
@@ -206,6 +210,7 @@
       CALL GAIA_CONSOLIDATION()
 !
 !     BED EVOLUTION
+!
       CALL GAIA_EVOLUTIONS()
 !=====================================================================
 !          COMPUTES THE EVOLUTIONS FOR THIS CYCLE OF TIMESTEP

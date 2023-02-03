@@ -1,0 +1,1170 @@
+loading compute module
+Currently Loaded Modulefiles:
+ 1) compiler/gcc/ohpc_9.3.0              6) tools/allocator        
+ 2) tools/python/3.9.6-compute           7) libs/hwloc/ohpc_2.1.0  
+ 3) tools/python/3.9.6                   8) tools/texlive/2021     
+ 4) compiler/gcc/9.3                     9) apps/telemac/RBtrunk   
+ 5) mpi/openmpi/4.0.5_hpcx-2.7.0_gcc93  
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/sw/tools/python/lib64/python3.9.6/site-packages/matplotlib/transforms.py:2663: RuntimeWarning: divide by zero encountered in double_scalars
+  y_scale = 1.0 / inh
+/sw/tools/python/lib64/python3.9.6/site-packages/matplotlib/transforms.py:2665: RuntimeWarning: invalid value encountered in double_scalars
+  [0.0    , y_scale, (-inb*y_scale)],
+WARNING:matplotlib.text:posx and posy should be finite values
+WARNING:matplotlib.text:posx and posy should be finite values
+WARNING:matplotlib.text:posx and posy should be finite values
+WARNING:matplotlib.text:posx and posy should be finite values
+WARNING:matplotlib.text:posx and posy should be finite values
+WARNING:matplotlib.text:posx and posy should be finite values
+WARNING:matplotlib.text:posx and posy should be finite values
+WARNING:matplotlib.text:posx and posy should be finite values
+WARNING:matplotlib.text:posx and posy should be finite values
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/sw/tools/python/lib64/python3.9.6/site-packages/numpy/core/_asarray.py:171: VisibleDeprecationWarning: Creating an ndarray from ragged nested sequences (which is a list-or-tuple of lists-or-tuples-or ndarrays with different lengths or shapes) is deprecated. If you meant to do this, you must specify 'dtype=object' when creating the ndarray.
+  return array(a, dtype, copy=False, order=order, subok=True)
+/sw/tools/python/lib64/python3.9.6/site-packages/numpy/core/_asarray.py:171: VisibleDeprecationWarning: Creating an ndarray from ragged nested sequences (which is a list-or-tuple of lists-or-tuples-or ndarrays with different lengths or shapes) is deprecated. If you meant to do this, you must specify 'dtype=object' when creating the ndarray.
+  return array(a, dtype, copy=False, order=order, subok=True)
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+Note: The following floating-point exceptions are signalling: IEEE_DENORMAL
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+Note: The following floating-point exceptions are signalling: IEEE_DENORMAL
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+Note: The following floating-point exceptions are signalling: IEEE_DENORMAL
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+Note: The following floating-point exceptions are signalling: IEEE_DENORMAL
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+Note: The following floating-point exceptions are signalling: IEEE_DENORMAL
+STOP 0
+Note: The following floating-point exceptions are signalling: IEEE_DENORMAL
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+Note: The following floating-point exceptions are signalling: IEEE_DENORMAL
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+Note: The following floating-point exceptions are signalling: IEEE_DENORMAL
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/sw/apps/telemac/RB/trunk/scripts/python3/postel/plot_vnv.py:1251: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all axes decorations.
+  fig.savefig(fig_name)
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+Note: The following floating-point exceptions are signalling: IEEE_DENORMAL
+STOP 0
+Note: The following floating-point exceptions are signalling: IEEE_DENORMAL
+STOP 0
+Note: The following floating-point exceptions are signalling: IEEE_DENORMAL
+STOP 0
+/sw/apps/telemac/RB/trunk/scripts/python3/postel/plot_vnv.py:1251: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all axes decorations.
+  fig.savefig(fig_name)
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+STOP 0
+STOP 0
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info
+/usr/bin/ld: /sw/tools/gcc-9.3.0/lib/gcc/x86_64-pc-linux-gnu/9.3.0/libgcc.a(_muldi3.o): unable to initialize decompress status for section .debug_info

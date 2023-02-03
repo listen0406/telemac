@@ -15,7 +15,7 @@
 !         FOR BEDLOAD TRANSPORT           !
       !================================================================!    
       SUBROUTINE BEDLOAD_AVALANCHE
-     &   (QSC,QSS,RATIO_SAND,XMVS,DZFDX,DZFDY)
+     &   (QSC,RATIO_SAND,XMVS,DZFDX,DZFDY,CALFA,SALFA)
       !----------------------------------------------------------------!
 
       USE BIEF
@@ -24,9 +24,10 @@
       USE DECLARATIONS_SPECIAL
 
       IMPLICIT NONE
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC,QSS
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
       DOUBLE PRECISION, INTENT (IN)   :: RATIO_SAND(NPOIN),XMVS
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: DZFDX, DZFDY ! -- T1,T2
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: CALFA, SALFA    
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_AVALANCHE
 !

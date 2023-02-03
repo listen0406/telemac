@@ -145,30 +145,28 @@
         CALFA%R(I)=BB/NORM
       ENDDO
 !
-!     3 : APSLEY AND STANSBY JHR 2008
-!     METHOD 3 : Apsley and Stansby, 2008, Bed-load Sediment Transport on Large Slopes,
-!                Journal of Hydraulic Engineering 
+!     3 : APSLEY AND STANSBY: TRANSPORT ON LARGE SLOPES JHR 2008 134(10)
 !
       CASE (3)
+
       C = (XMVS-XMVE)*GRAV*DCLA
       TANPHI = TAN(PHISED*PI/180.D0)
       C3 = AC/TANPHI
       DO I = 1 , NPOIN      
-         INVCBETA=SQRT(1.D0+DZFDX%R(I)**2.D0+DZFDY%R(I)**2.D0)        
+         INVCBETA=SQRT(1.D0+DZFDX%R(I)**2+DZFDY%R(I)**2)        
          TT1 = TOB%R(I) / C  
-         AA = TT1*STETA%R(I)-C3*DZFDY%R(I)/INVCBETA**2.D0
-         BB = TT1*CTETA%R(I)-C3*DZFDX%R(I)/INVCBETA**2.D0
-         NORM=SQRT(AA**2.D0+BB**2.D0)
+         AA = TT1*STETA%R(I)-C3*DZFDY%R(I)/INVCBETA**2
+         BB = TT1*CTETA%R(I)-C3*DZFDX%R(I)/INVCBETA**2
+         NORM=SQRT(AA**2+BB**2)
+         NORM=MAX(SQRT(AA**2+BB**2),1.D-10)
          IF(NORM.GT.1.D-12)THEN
-            SALFA%R(I)=AA/NORM
-            CALFA%R(I)=BB/NORM
+           SALFA%R(I)=AA/NORM
+           CALFA%R(I)=BB/NORM
          ELSE
-            SALFA%R(I)=0.D0
-            CALFA%R(I)=1.D0
+           SALFA%R(I)=0.D0
+           CALFA%R(I)=1.D0
          ENDIF
       ENDDO
-
-!
 !
       END SELECT
 !
@@ -222,10 +220,9 @@
 !
         ENDDO
 !
-!     METHOD 3 : Apsley and Stansby, 2008, Bed-load Sediment Transport on Large Slopes,
-!                Journal of Hydraulic Engineering
+!     3 : APSLEY AND STANSBY: TRANSPORT ON LARGE SLOPES JHR 2008 134(10)
 !
-      CASE (3, 4) 
+      CASE (3) 
 !
       C = (XMVS-XMVE)*GRAV*DCLA
       TANPHI = TAN(PHISED*PI/180.D0)

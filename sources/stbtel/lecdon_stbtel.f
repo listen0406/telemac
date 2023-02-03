@@ -90,7 +90,8 @@
       NBAT      = MOTINT  (ADRES(1,1))
       LGVEC     = MOTINT  (ADRES(1,2))
       NSOM      = MIN(MOTINT  (ADRES(1,3)),9)
-      NSOM2     = MIN(MOTINT  (ADRES(1,4)),9)
+      NSOM2     = MOTINT  (ADRES(1,4))
+      ALLOCATE(SOM2(NSOM2, 2))
       MAX_SEG_PER_POINT     = MOTINT(ADRES(1,6))
 !
 !-----------------------------------------------------------------------
@@ -115,8 +116,6 @@
           SOM2(I,1) = MOTREA  (ADRES(2,6)+I-1)
           SOM2(I,2) = MOTREA  (ADRES(2,7)+I-1)
         ENDDO
-        SOM2(NSOM2+1,1) = SOM2(1,1)
-        SOM2(NSOM2+1,2) = SOM2(1,2)
       ENDIF
 !
       SEUSEC =  MOTREA  (ADRES(2,8))
@@ -146,6 +145,7 @@
       CONVER = MOTLOG  (ADRES(3,13))
       SRF_BND = MOTLOG  (ADRES(3,14))
       TRANSLATE = MOTLOG  (ADRES(3,15))
+      AUTO_PRECISION = MOTLOG  (ADRES(3,16))
 !
 !-----------------------------------------------------------------------
 ! MOTS CLE DE TYPE CARACTERE

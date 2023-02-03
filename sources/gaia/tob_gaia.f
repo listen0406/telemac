@@ -57,7 +57,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_GAIA, ONLY: NSAND
+      USE DECLARATIONS_GAIA, ONLY: NSAND, ES, LT, KS_T0
       USE INTERFACE_GAIA, EX_TOB_GAIA=>TOB_GAIA
 !
       USE DECLARATIONS_SPECIAL
@@ -117,14 +117,25 @@
 !
         IF(KSCALC) THEN
 !
-!         bed roughness predictor
+!     Saving the ks_tel at the first time step
+          IF(LT.EQ.0) CALL OS('X=Y     ', X=KS_T0, Y=KS_TEL)
+!
+!     bed roughness predictor
 !
           CALL KS_GAIA(IKS,KS,KSP,KSR,KSPRATIO,HOULE,
      &                    GRAV,XMVE,XMVS,VCE,
      &                    HN,ACLADM,UNORM,UW,TW,NPOIN)
           CALL COEFRO_GAIA(CF,HN,KS,NPOIN,KARMAN)
-          CALL OV('X=Y     ', X=KS_TEL%R, Y=KS%R, DIM1=NPOIN)
-!
+
+!     If there is sediment at the bottom, the dune roughness is sent to telemac
+!     otherwise the initial telemac value is taken
+          DO I = 1,NPOIN
+            IF(ES(I,1).GT.0.D0) THEN
+              KS_TEL%R(I) = KS%R(I)
+            ELSE
+              KS_TEL%R(I) = KS_T0%R(I)
+            ENDIF
+          ENDDO
         ELSE
 !
 !         here the total bed roughness is calculated as a function of friction coefficient

@@ -2,7 +2,7 @@
                     SUBROUTINE LECDON_TOMAWAC
 !                   *************************
 !
-     &(FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE)
+     &(FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE,PART)
 !
 !***********************************************************************
 ! TOMAWAC   V7P1
@@ -75,7 +75,7 @@
 !-----------------------------------------------------------------------
 !
       CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
-      INTEGER, INTENT(IN)               :: NCAR
+      INTEGER, INTENT(IN)               :: NCAR, PART
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
@@ -256,16 +256,12 @@
           LEOIXY=I
           NAMIXY=> WAC_FILES(I)%NAME
           LUIXY=>WAC_FILES(I)%LU
+        ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACZON') THEN
+          WACZON=I
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'IMPSPE') THEN
           IMPSPE=I
         ENDIF
       ENDDO
-!
-!-----------------------------------------------------------------------
-!
-!     SETTING CONSTANTS (PI, GRAVITY, ETC.)
-!
-      CALL TOMAWAC_CONSTANTS
 !
 !-----------------------------------------------------------------------
 !
@@ -386,7 +382,7 @@
       DECAL  = MOTREA( ADRESS(2, 15) )
       ZVENT  = MOTREA( ADRESS(2, 16) )
       CDRAG  = MOTREA( ADRESS(2, 17) )
-      HM0    = MOTREA( ADRESS(2, 18) )
+      HM0I   = MOTREA( ADRESS(2, 18) )
       FPIC   = MOTREA( ADRESS(2, 19) )
       GAMMA  = MOTREA( ADRESS(2, 20) )
       SIGMAA = MOTREA( ADRESS(2, 21) )
@@ -463,6 +459,12 @@
       CDSCUR = MOTREA( ADRESS(2, 87) )
       SMAX   = MOTREA( ADRESS(2, 90) )
       COEREF = MOTREA( ADRESS(2, 91) )
+!     VEGETATION
+      COEVEG = MOTREA( ADRESS(2, 92) )
+      NUMPLAM2 = MOTREA( ADRESS(2, 93) )
+      STEMDIAM = MOTREA( ADRESS(2, 94) )
+      BDC    = MOTREA( ADRESS(2, 95) )
+      VEGH   = MOTREA( ADRESS(2, 96) )
 !
 ! LOGICAL KEYWORDS
 !
@@ -526,6 +528,7 @@
       WAC_FILES(LEOWXY)%NAME=MOTCAR( ADRESS(4,23) )
       WAC_FILES(LEOIXY)%NAME=MOTCAR( ADRESS(4,24) )
       WAC_FILES(IMPSPE)%NAME=MOTCAR( ADRESS(4,25) )
+      WAC_FILES(WACZON)%NAME=MOTCAR( ADRESS(4,27) )
       IF( WAC_FILES(WACRBI)%NAME.NE.' ') THEN
 ! ONE WANTS TO HAVE A GLOBAL RESULT
         GLOB=.TRUE.
@@ -554,11 +557,14 @@
       ELSE
         SUIT=.FALSE.
       ENDIF
-!
-!     FROM 26 TO 28 : FOR CRAY, NOT USEFUL HERE
-!
       WAC_FILES(WACVEB)%NAME=MOTCAR( ADRESS(4,31) )
       WAC_FILES(WACVEF)%NAME=MOTCAR( ADRESS(4,32) )
+      IF(PART.NE.-1.AND.(NAMVEB.NE.' '.OR.NAMVEF.NE.' ')) THEN
+        WRITE(LU,*) 'WHEN YOU COUPLE WITH TELEMAC, ', 
+     &       'YOU CAN NOT HAVE A WIND FILE'
+        WRITE(LU,*) 'DELETE THE WIND FILE IN YOUR STEERING FILE'
+        CALL PLANTE(1)
+      ENDIF
       WAC_FILES(WACREF)%NAME=MOTCAR( ADRESS(4,34) )
       WAC_FILES(WACMAB)%NAME=MOTCAR( ADRESS(4,35) )
       WAC_FILES(WACMAF)%NAME=MOTCAR( ADRESS(4,36) )

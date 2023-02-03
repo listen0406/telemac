@@ -76,7 +76,7 @@
         CALL OS('X=X+Y   ',X=E,Y=EVOL_MC)
       ENDIF
 !
-      IF(SLIDE.AND.ENTET) THEN
+      IF(SLIDE.EQ.1.AND.ENTET) THEN
         SUM_EVOL_MM = 0.D0
         DO I=1,NPOIN
           SUM_EVOL_MM = SUM_EVOL_MM + EVOL_MM%R(I)*VOLU2D%R(I)
@@ -85,7 +85,8 @@
           SUM_EVOL_MM = P_SUM(SUM_EVOL_MM)
         ENDIF
         WRITE(LU,111) SUM_EVOL_MM
-111     FORMAT(5X,'MASS EVOLUTION DUE TO SLIDING =',G16.7,'(KG)')
+111     FORMAT(5X,'MASS EVOLUTION DUE TO SLIDING FORMULA 1 =',
+     &             G16.7,'(KG)')
         CALL OS('X=X+Y   ',X=E,Y=EVOL_MM)
       ENDIF
 !

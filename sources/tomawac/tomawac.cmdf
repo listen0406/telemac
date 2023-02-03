@@ -54,11 +54,12 @@ files: bief_def.f
   sortie.f
   addblo.f
   allblo.f
+  first_all_biefobj.f
+  allblo_in_block.f
   bief_nbpel.f
   bief_nbseg.f
   bief_dim1_ext.f
   bief_dim2_ext.f
-  first_all_biefobj.f
   bief_allmat.f
   bief_ininds.f
   bief_nbfel.f
@@ -178,7 +179,6 @@ files: bief_def.f
   matvct.f
   matvec.f
   matrbl.f
-  allblo_in_block.f
   dot.f
   dot_comp.f
   p_dot.f
@@ -564,7 +564,6 @@ files: declarations_tomawac.f
   interface_tomawac.f
   deall_tomawac.f
   nomvar_tomawac.f
-  tomawac_constants.f
   lecdon_tomawac.f
   point_tomawac.f
   user_anamar.f
@@ -643,6 +642,7 @@ files: declarations_tomawac.f
   qnlin2.f
   qnlin3.f
   qporos.f
+  read_poly.f
   qtria1.f
   kerbou.f
   qtria2.f

@@ -5,7 +5,7 @@
      & (F    , CF   ,  XK   ,  NF   , NDIRE, NPOIN2,
      &  IANGNL,TSTOT,  TSDER,  TOLD , TNEW,  Z0NEW, TWNEW,
      &  TAUX1, TAUX2,  TAUX3,  TAUX4, TAUX5, TAUX6, TAUX7,
-     &  MDIA,  IANMDI, COEMDI, FBOR)
+     &  MDIA,  IANMDI, COEMDI, FBOR, PART)
 !
 !***********************************************************************
 ! TOMAWAC   V7P3
@@ -115,7 +115,9 @@
      &  VEGETATION, CBAJ, SDSCU,FREQ, DFREQ, DEPTH,
      &  TETA, TAILF, RAISF, NBOR, NPTFR, LIFBOR,
      &  TV1   ,TV2   , UV1, UV2, VV1, VV2, UV, VV,
-     &  TAUWAV,USOLD, USNEW, TWOLD, Z0OLD, AT, DTSI, INDIV, NVWIN
+     &  TAUWAV,USOLD, USNEW, TWOLD, Z0OLD, AT, DTSI, INDIV, NVWIN,
+     &  WAC_CPL_RUN, APISET
+      
 ! FROM DECLARATION_TOMAWAC :
 ! DIAGHF          OPTION FOR SPECTRUM DIAGNOSTIC TAIL
 ! CBAJ            CHOICE OF THE CENTRAL FREQUENCY CALCULUS
@@ -181,6 +183,7 @@
       INTEGER, INTENT(IN) :: MDIA, IANMDI(*)
       DOUBLE PRECISION, INTENT(IN) ::  COEMDI(*)
       DOUBLE PRECISION, INTENT(IN)   :: FBOR(NPTFR,NDIRE,NF)
+      INTEGER,          INTENT(IN)      :: PART
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -188,7 +191,7 @@
       INTEGER IPTFR
       DOUBLE PRECISION AUX1,AUX2,AUX3,AUX4,COEF
       DOUBLE PRECISION FM1,FM2,TDEB,TFIN,VITVEN
-      DOUBLE PRECISION VITMIN,HM0,HM0MAX,DTN,SOMME,AUXI,USMIN
+      DOUBLE PRECISION VITMIN,HM0LOC,HM0MAX,DTN,SOMM,AUXI,USMIN
 !                              MDIA, HERE HARDCODED
       DOUBLE PRECISION  XCCMDI(4)
 !
@@ -220,8 +223,8 @@
 !
         DO IP=1,NPOIN2
           HM0MAX=COEFHS*DEPTH(IP)
-          HM0 =MAX(4.D0*SQRT(VARIAN(IP)),1.D-20)
-          TAUX1(IP)=MIN((HM0MAX/HM0)**2,1.D0)
+          HM0LOC =MAX(4.D0*SQRT(VARIAN(IP)),1.D-20)
+          TAUX1(IP)=MIN((HM0MAX/HM0LOC)**2,1.D0)
         ENDDO
 !
 !       0.3 CORRECTS THE SPECTRUM
@@ -300,7 +303,7 @@
      &                  UV1,UV2,VV1,VV2,VV1,VV2,INDIV,
      &                  'WIND   ',NVWIN,TEXVEB,TROUVE,UNITVEB,PHASVEB)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE NOUDON'
-          ELSE
+          ELSEIF (PART.NE.WAC_CPL_RUN) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE ANAVEN'
             CALL ANAVEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE ANAVEN'
@@ -321,8 +324,8 @@
 !         2.3 COMPUTES THE FRICTION VELOCITIES AND ROUGHNESS LENGTHS
 !         ------------------------------------------------------------
 !
-          IF(SVENT.GE.2.OR.(LVENT.EQ.1.AND.SVENT.NE.1).OR.
-     &        (SMOUT.EQ.2.AND.SVENT.NE.1)) THEN
+          IF((SVENT.GE.2.OR.(LVENT.EQ.1.AND.SVENT.NE.1).OR.
+     &        (SMOUT.EQ.2.AND.SVENT.NE.1)).AND..NOT.APISET) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE USTAR2'
             CALL USTAR2( USNEW, NPOIN2)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE USTAR2'
@@ -330,7 +333,7 @@
 !
         ENDIF
 !
-        IF(VENT.AND.SVENT.EQ.1) THEN
+        IF(VENT.AND.SVENT.EQ.1.AND..NOT.APISET) THEN
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE USTAR1'
           CALL USTAR1(USNEW, Z0NEW, TAUWAV, NPOIN2)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE USTAR1'
@@ -503,15 +506,15 @@
 !         alls MDIA method
           DO K=1,MDIA
             CALL QNLIN2
-     &( TSTOT , TSDER , IANMDI((K-1)*NDIRE*16+1:K*NDIRE*16) ,
-     &  COEMDI((K-1)*32+1:K*32) , NF    , NDIRE,
-     &  NPOIN2, F   , XKMOY , TAUX1 , TAUX2 , XCCMDI(K))
+     &( TSTOT, TSDER, IANMDI((K-1)*NDIRE*16+1:K*NDIRE*16),
+     &  COEMDI((K-1)*32+1:K*32), NF, NDIRE,
+     &  NPOIN2, F, XKMOY, TAUX1, TAUX2, XCCMDI(K))
           ENDDO
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QNLIN2'
 !....calls GQM method
         ELSEIF (STRIF.EQ.3) THEN
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QNLIN3'
-          CALL QNLIN3(TSTOT , TSDER , F     ,NPOIN2, NDIRE , NF )
+          CALL QNLIN3(TSTOT, TSDER, F, NPOIN2, NDIRE, NF, TAUX1)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QNLIN3'
         ENDIF
 !
@@ -765,8 +768,8 @@
 !
 !.........LOOP ON SUB-TIME STEPS FOR BREAKING
 !         = = = = = = = = = = = = = = = = = = = = = = = = = = =
-        SOMME=(XDTBRK**NDTBRK-1.D0)/(XDTBRK-1.D0)
-        DTN=DTSI/SOMME
+        SOMM=(XDTBRK**NDTBRK-1.D0)/(XDTBRK-1.D0)
+        DTN=DTSI/SOMM
 !
         DO IDT=1,NDTBRK
 !         7.2 INITIALISES THE ARRAYS FOR THE SOURCE-TERMS
@@ -879,7 +882,7 @@
           IF(VEGETATION) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QVEG'
             CALL QVEG( TSTOT, TSDER, F, VARIAN, FMOY, XKMOY, NF,
-     &                   NDIRE  ,NPOIN2   )
+     &                   NDIRE  ,NPOIN2)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QVEG'
           ENDIF
 !======================================================================

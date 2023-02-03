@@ -10,6 +10,7 @@ files: bief_def.f
   declarations_telemac.f
   bief.f
   read_config.f
+  inpoly.f
   mxptel31.f
   mxptel.f
   crosfr.f
@@ -124,6 +125,7 @@ files: declarations_special.F
 path: <root>|sources|stbtel
 files: declarations_stbtel.F
   interface_stbtel.f
+  check_coord_precision.f
   converter.f
   iniadc.f
   inifas.f

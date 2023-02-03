@@ -1,0 +1,66 @@
+#!/bin/bash
+#SBATCH -J 203_Ac05
+#SBATCH --ntasks=1
+#SBATCH --ntasks-per-node=128
+#SBATCH --exclusive
+
+#SBATCH --wckey=B3953.05.30.10018
+##sbatch -d afterany:69157 bei Aufruf angeben um auf anderen Job zu warten
+ 
+##Max Walltime vorgeben:
+##SBATCH --time=72:00:00         # Erwartete Laufzeit
+
+#SBATCH --error=%N.%J.err
+#SBATCH --output=%N.%J.out
+ 
+##In "short" rechnen:           # Fuer Entwicklerjobs
+##SBATCH --partition=shortpart
+##SBATCH --account=shortacc 
+ 
+##Auf Fat-Nodes rechnen:
+##SBATCH --partition=herafat
+ 
+##Job-Status per Mail: 
+##SBATCH --mail-type=ALL
+##SBATCH --mail-user=birgit.bleyel@baw.de
+ 
+## Request a CPU Frequency Range or CPU Frequency Value in kHz
+## Possible Ranges are : low | medium | high
+## Possible Values are:
+## 1200000 / 1400000 / 1600000 / 1800000 / 2000000 /
+## 2200000 / 2400000 / 2500000 / 2600000 / 2601000 /
+#SBATCH --cpu-freq=high
+ 
+ 
+# =============================================================
+# ====================== Modul auswaehlen =====================
+# =============================================================
+module purge
+#module load apps/telemac/v8p2r0
+module load apps/telemac/RBtrunk
+#export I_MPI_PIN_RESPECT_CPUSET=0
+#source $PROJECT/configs/pysource.gfortran.sh
+source $PROJECT/configs/pysource.gfortran_debug.sh 
+# Geladene Module listen
+module list
+ 
+# SOME INFO
+
+echo "Starting at `date`"
+echo "Running on hosts: $SLURM_NODELIST"
+echo "Running on $SLURM_NNODES nodes."
+echo "Running on $SLURM_NPROCS processors."
+echo "Current working directory is `pwd`"
+echo "Submit DIR: $SLURM_SUBMIT_DIR"
+echo "Job Name: $SLURM_JOB_NAME"
+ 
+# =============================================================
+# ===================== big/little endian =====================
+# =============================================================
+export F_UFMTENDIAN=little
+#
+
+compile_telemac.py --clean
+#telemac2d.py  --ncsize=$SLURM_NPROCS t2d_donau.cas
+
+

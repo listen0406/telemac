@@ -1,0 +1,41 @@
+ERROR: ld.so: object 'libdlfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libvglfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libdlfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libvglfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libdlfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libvglfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+loading compute module
+ERROR: ld.so: object 'libdlfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libvglfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+loading compute module
+ERROR: ld.so: object 'libdlfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libvglfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+Currently Loaded Modulefiles:
+ 1) compiler/gcc/ohpc_9.3.0              6) tools/allocator        
+ 2) tools/python/3.9.6-compute           7) libs/hwloc/ohpc_2.1.0  
+ 3) tools/python/3.9.6                   8) tools/texlive/2021     
+ 4) compiler/gcc/9.3                     9) apps/telemac/RBtrunk   
+ 5) mpi/openmpi/4.0.5_hpcx-2.7.0_gcc93  
+ERROR: ld.so: object 'libdlfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libvglfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libdlfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libvglfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libdlfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object 'libvglfaker.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+Traceback (most recent call last):
+  File "/sw/apps/telemac/RB/trunk/scripts/python3/telemac2d.py", line 7, in <module>
+    main('telemac2d')
+  File "/sw/apps/telemac/RB/trunk/scripts/python3/runcode.py", line 288, in main
+    run_study(cas_file, code_name, options)
+  File "/sw/apps/telemac/RB/trunk/scripts/python3/execution/run_cas.py", line 169, in run_study
+    run_local_cas(my_study, options)
+  File "/sw/apps/telemac/RB/trunk/scripts/python3/execution/run_cas.py", line 65, in run_local_cas
+    my_study.run(options)
+  File "/sw/apps/telemac/RB/trunk/scripts/python3/execution/study.py", line 644, in run
+    self.run_local()
+  File "/sw/apps/telemac/RB/trunk/scripts/python3/execution/study.py", line 465, in run_local
+    run_code(self.run_cmd, self.sortie_file)
+  File "/sw/apps/telemac/RB/trunk/scripts/python3/execution/run.py", line 182, in run_code
+    raise TelemacException('Fail to run\n'+exe)
+utils.exceptions.TelemacException: Fail to run
+srun /rhenus/sw/apps/telemac/RB/trunk/examples/telemac2d/donau/t2d_donau.cas_2022-11-28-14h54min19s/out_telemac2d

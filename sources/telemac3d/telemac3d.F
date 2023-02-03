@@ -233,20 +233,24 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS,TAIR
-      USE DECLARATIONS_WAQTEL, ONLY : WAQPROCESS,IND_SF,IND_CSF
+      USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,IND_SF,IND_CSF,IND_SS,
+     &                               IND_CSS,IND_CSS2,IND_CSF2,
+     &                               KIN_MICROPOL
+      USE DECLARATIONS_KHIONE, ONLY : IND_FRA,NC_FRA,VBK,CLOGGING
       USE OILSPILL
       USE INTERFACE_TELEMAC3D, EX_TELEMAC3D => TELEMAC3D
       USE INTERFACE_TELEMAC2D
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
       USE INTERFACE_GAIA, ONLY: GAIA_STEP
+      USE INTERFACE_KHIONE, ONLY: BORDER_ICOVER,BORICE
       USE INTERFACE_TOMAWAC, ONLY: WAC
       USE TEL4DEL, ONLY: TEL4DELWAQ
       USE DECLARATIONS_GAIA, ONLY: NSICLA,FLUDP,FLUDPT,FLUER,NSUSP_TEL,
      &                       XMVS0,NUM_ISUSP_ICLA,SETDEP
-      USE DECLARATIONS_WAQTEL,ONLY: WAQPROCESS
       USE GOTM_COUPLING
 !
       USE DECLARATIONS_SPECIAL
+      USE COUPLE_MOD
       IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
@@ -258,7 +262,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      INTEGER ITRAC,ISOUSI,IPOIN
+      INTEGER ITRAC,ISOUSI,IPOIN,IERR
       INTEGER SCHDVI_HOR,SCHDVI_VER,SCHCVI_HOR,SCHCVI_VER
       INTEGER IBID,I,K,I3D,IP
 !
@@ -282,8 +286,8 @@
 !
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: SAVEZ
       DOUBLE PRECISION, POINTER, DIMENSION(:,:) :: FLUXBIL
-
       TYPE(BIEF_OBJ), POINTER :: MULTI1, MULTI2, MULTI3, MULTI4
+      DOUBLE PRECISION, PARAMETER :: RTD = 45.D0/ATAN(1.D0)
 !
 !=======================================================================
 !
@@ -458,6 +462,31 @@
           ENDDO
         ENDIF
       ENDIF
+!-----------------------------------------------------------------------
+! FORCING AT THE BOUNDARIES
+!
+! METEOROLOGICAL CONDITIONS
+!
+      IF (VENT.OR.ATMOS.OR.INCLUS(COUPLING,'WAQTEL')) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE METEO'
+        CALL METEO(PATMOS%R,WINDX%R,WINDY%R,CST_WINDX,CST_WINDY,
+     &             AT,LT,NPOIN2,VENT,ATMOS,
+     &             T3ATMA,T3ATMB,T3D_FILES,
+     &             LISTIN,CST_PATMOS,INCLUS(COUPLING,'WAQTEL'),PLUIE,
+     &             OPTWIND)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE METEO'
+!       RAIN TEMPERATURE EQUAL TO THE AIR TEMPERATURE OR 1.D0
+!       IS BETTER THAN 0.D0
+        IF(IND_T.NE.0.AND.INCLUS(COUPLING,'WAQTEL')) THEN
+          TRAIN(IND_T) = MAX(TAIR%R(1),1.D0)
+        ENDIF
+        IF( (INCLUS(COUPLING,'WAQTEL') ).AND.
+     &      (13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
+          DO I=1,NPOIN2
+            WINDSPD%R(I) = SQRT(WINDX%R(I)**2+WINDY%R(I)**2)
+          ENDDO
+        ENDIF
+      ENDIF
 !
 !=======================================================================
 ! END OF CAMILLE LEQUETTE'S MODIFICATIONS
@@ -470,8 +499,28 @@
 !
         CALL CONFIG_CODE(3)
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TOMAWAC'
+        IF(INCLUS(COUPLING,'TOMAWAC2').OR.
+     &     INCLUS(COUPLING,'TOMAWACT3D2')) THEN
+          CALL SEND_COUPLE(1,NPOIN2,NVARTEL2TOM,TEL2TOM)
+        ENDIF
         CALL T3D_WAC_CPL_UPDATE(NIT_ORI)
         CALL WAC(PART=1)
+        IF(INCLUS(COUPLING,'TOMAWAC2').OR.
+     &     INCLUS(COUPLING,'TOMAWACT3D2')) THEN
+          CALL GET_MESH_NPTIR(T3D_FILES(T3DGEO)%FMT,
+     &       T3D_FILES(T3DGEO)%LU,NPTIR,IERR)
+          CALL RECEIVE_COUPLE(2,NPOIN2,NVARTOM2TEL,TOM2TEL)
+          ! CONVERT DIRECTIONS BACK
+          DO I=1,NPOIN2
+            IF((ABS(SINDIR%R(I)).GE.1.D-14).OR.
+     &         (ABS(COSDIR%R(I)).GE.1.D-14)) THEN
+              DIRMOY%R(I) = RTD * ATAN2(SINDIR%R(I),COSDIR%R(I))
+            ELSE
+!     POINT HAS NO INFORMATION
+              DIRMOY%R(I) = 0.D0
+            ENDIF
+          ENDDO
+        ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TOMAWAC'
         CALL CONFIG_CODE(1)
 !
@@ -570,31 +619,6 @@
      &              NPTFR2, NPLAN, NPOIN2, KENT, KSORT)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SAPICL'
       ENDIF
-!-----------------------------------------------------------------------
-! FORCING AT THE BOUNDARIES
-!
-! METEOROLOGICAL CONDITIONS
-!
-      IF (VENT.OR.ATMOS.OR.INCLUS(COUPLING,'WAQTEL')) THEN
-        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE METEO'
-        CALL METEO(PATMOS%R,WINDX%R,WINDY%R,CST_WINDX,CST_WINDY,
-     &             AT,LT,NPOIN2,VENT,ATMOS,
-     &             T3ATMA,T3ATMB,T3D_FILES,
-     &             LISTIN,CST_PATMOS,INCLUS(COUPLING,'WAQTEL'),PLUIE,
-     &             OPTWIND)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE METEO'
-!       RAIN TEMPERATURE EQUAL TO THE AIR TEMPERATURE OR 1.D0
-!       IS BETTER THAN 0.D0
-        IF(IND_T.NE.0.AND.INCLUS(COUPLING,'WAQTEL')) THEN
-          TRAIN(IND_T) = MAX(TAIR%R(1),1.D0)
-        ENDIF
-        IF( (INCLUS(COUPLING,'WAQTEL') ).AND.
-     &      (13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
-          DO I=1,NPOIN2
-            WINDSPD%R(I) = SQRT(WINDX%R(I)**2+WINDY%R(I)**2)
-          ENDDO
-        ENDIF
-      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -618,7 +642,6 @@
         IF(S3D_MIXTE) THEN
 
           DO ITRAC = NTRAC-1,NTRAC
-
             CALL CLSEDI
      &       (ATABOF%ADR(ITRAC)%P%R,BTABOF%ADR(ITRAC)%P%R,
      &        S3D_WCHU%R,
@@ -637,7 +660,6 @@
 !           ATABOF AND BTABOF ARE NO LONGER 0 FOLLOWING CLSEDI
             ATABOF%ADR(ITRAC)%P%TYPR='Q'
             BTABOF%ADR(ITRAC)%P%TYPR='Q'
-
           ENDDO
 
         ELSEIF (S3D_SEDCO.OR.S3D_SEDNCO) THEN
@@ -669,7 +691,6 @@
           STOP
 !
         ENDIF
-
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CLSEDI'
       ENDIF
 !
@@ -817,6 +838,23 @@
       CALL THOMPS_2DTO3D
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE THOMPS_2DTO3D'
 !
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     KHIONE BOUNDARY CONDITIONS
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        IF (CLOGGING) THEN
+          WRITE(LU,*) ' '
+          WRITE(LU,*) 'KHIONE: NO CLOGGING IN 3D'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BORICE'
+        CALL BORICE(HN,U,V,TA,AT,LT,DT,T2_01,T2_02,LIUBOL%I,NPTFR2,
+     &              NUMLIQ%I,KLOG,MASK,MESH2D,SVIDE)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BORICE'
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1482,7 +1520,7 @@
      &              T3_09,T3_10,T3_12,T3_13,
      &              T3_14,T3_15,T3_16,T3_17,
      &              ROTAT,AK,EP,ALPHA,BETA,BETAS,GRAV,
-     &              T3_11,NPOIN3,MSK,MASKEL,MESH3D,IELM3,SVIDE)
+     &              T3_11,NPOIN3,MSK,MASKEL,MESH3D,IELM3,SVIDE,PRANDTL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SOUKOM'
 !
         ENDIF
@@ -1708,7 +1746,7 @@
      &              DNUTAH,DNUVIH,DNUVIV,DNUTAV,
      &              U,V,W,T3_01,T3_02,T3_03,T3_04,T3_05,T3_06,
      &              SVIDE,MESH3D,
-     &              IELM3,NTRAC,MSK,MASKEL,ITURBV)
+     &              IELM3,NTRAC,MSK,MASKEL,ITURBV,PRANDTL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VISSMA'
 !
       ENDIF
@@ -1718,15 +1756,15 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE VISCKO'
         CALL VISCKO(VISCVI,VISCTA,ROTAT,AK,EP,NTRAC,
      &              DNUVIH,DNUVIV,DNUTAH,DNUTAV,ITURBH,ITURBV,
-     &              T3_01,T3_02)
+     &              T3_01,T3_02,PRANDTL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VISCKO'
 !
       ENDIF
 !
       IF(ITURBV.EQ.5.OR.ITURBV.EQ.9) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE VISCSA'
-        CALL VISCSA(VISCVI,VISCNU,NU,
-     &              DNUVIH,DNUVIV,AK,EP,STRAIN)
+        CALL VISCSA(VISCVI,VISCNU,VISCTA,NU,NTRAC,
+     &              DNUVIH,DNUVIV,DNUTAH,DNUTAV,AK,EP,STRAIN,PRANDTL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VISCSA'
       ENDIF
 !
@@ -1790,6 +1828,9 @@
      &     7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
           CALL OS('X=0     ', X=VISCTA%ADR(IND_SF)%P)
           CALL OS('X=0     ', X=VISCTA%ADR(IND_CSF)%P)
+          IF(KIN_MICROPOL.EQ.2) THEN
+            CALL OS('X=0     ', X=VISCTA%ADR(IND_CSF2)%P)
+          ENDIF
         ENDIF
 !
         DO ITRAC = 1,NTRAC
@@ -1799,7 +1840,22 @@
           MULTI3 => S3D_FLUER
           MULTI4 => S3D_WCHU
 !
-          IF(ITRAC.GE.IND_SED.AND.ITRAC.LE.IND_SED+NSUSP_TEL-1) THEN
+          IF(INCLUS(COUPLING,'KHIONE').AND.
+     &      (ITRAC.GE.IND_FRA.AND.ITRAC.LT.IND_FRA+NC_FRA)) THEN
+              SETDEP = 3
+              S3D_SETDEP = 3
+              YAWCHU=.TRUE.
+              SLVD=SLVDTA(ITRAC)
+              CALL OS('X=C     ',X=WCHU%ADR(ITRAC)%P,
+     &                 C=VBK(ITRAC-IND_FRA+1))
+
+          ELSEIF(ITRAC.EQ.IND_SS.OR.ITRAC.EQ.IND_CSS.OR.
+     &       ITRAC.EQ.IND_CSS2) THEN
+            YAWCHU=.TRUE.
+            SETDEP=0
+!           SOLVER STRUCTURE
+            SLVD=SLVDTA(ITRAC)
+          ELSEIF(ITRAC.GE.IND_SED.AND.ITRAC.LE.IND_SED+NSUSP_TEL-1) THEN
             ISUSP=ITRAC-IND_SED+1
             YAWCHU=.TRUE.
 !           SOLVER STRUCTURE
@@ -1864,6 +1920,7 @@
           IF(DEBUG.GT.0) THEN
             WRITE(LU,*) 'RETOUR DE CVDF3D POUR TRACEUR ',ITRAC
           ENDIF
+
 !
         ENDDO
 !
@@ -2044,6 +2101,17 @@
 !
       ENDIF
 !
+! UPDATES GEOMETRY IF THE BOTTOM HAS EVOLVED
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BORDER_ICOVER'
+        CALL OV('X=Y     ',T2_01%R,U%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &          DIM1=NPOIN2)
+        CALL OV('X=Y     ',T2_02%R,V%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &          DIM1=NPOIN2)
+        CALL BORDER_ICOVER(T2_01, T2_02, MESH2D)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BORDER_ICOVER'
+      ENDIF
 !-----------------------------------------------------------------------
 !
 ! PREPARES 2D AND 3D OUTPUT
@@ -2078,11 +2146,21 @@
 !
 !     3D OUTPUT FOR RESTART, ONLY FOR FINAL TIME STEP
 !
-      IF(LT.EQ.NIT_ORI.AND.RESTART_MODE
-     &                .AND.T3D_FILES(T3DRST)%NAME(1:1).NE.' ') THEN
-        CALL BIEF_DESIMP(T3D_FILES(T3DRST)%FMT,VARSO3,NPOIN3,
-     &                   T3D_FILES(T3DRST)%LU,AT,LT,
-     &                   1,NIT_ORI,SOREST,SORIS3,MAXVA3,TEXT3,0,0)
+      IF(RESTART_MODE.AND.T3D_FILES(T3DRST)%NAME(1:1).NE.' ') THEN
+        IF(RSTPRD.NE.0.AND.MOD(LT,RSTPRD).EQ.0) THEN
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART'
+          CALL BIEF_DESIMP(T3D_FILES(T3DRST)%FMT,VARSO3,NPOIN3,
+     &                     T3D_FILES(T3DRST)%LU,AT,LT,
+     &                     1,RSTPRD,SOREST,SORIS3,MAXVA3,TEXT3,0,0)
+          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
+        ELSEIF(RESTART_RECORD.EQ.-1.AND.LT.EQ.NIT_ORI
+     &     .OR.RESTART_RECORD.NE.-1.AND.LT.EQ.RESTART_RECORD) THEN
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART'
+          CALL BIEF_DESIMP(T3D_FILES(T3DRST)%FMT,VARSO3,NPOIN3,
+     &                     T3D_FILES(T3DRST)%LU,AT,LT,
+     &                     1,LT,SOREST,SORIS3,MAXVA3,TEXT3,0,0)
+          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
+        ENDIF
       ENDIF
 !
 ! SEDIMENTOLOGY OUTPUT FOR SEDI
@@ -2183,8 +2261,7 @@
      &          SHPFLO%R,SHZFLO%R,TAGFLO%I,CLSFLO%I,ELTFLO%I,ETAFLO%I,
      &          NFLOT,NFLOT_MAX,MESH3D,
      &              IT1%I,T3_01%R,T3_02%R,T3_03%R,IT2%I,
-!                                              NO STOCHASTIC DIFFUSION
-     &              MTRA1%X%R,MTRA2%X%R,NPOIN3,0,SVIDE,
+     &              MTRA1%X%R,MTRA2%X%R,NPOIN3,STOCHA,VISCVI,
      &              NPLAN,ZCHAR%R,TRANSF)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DERIVE'
 !

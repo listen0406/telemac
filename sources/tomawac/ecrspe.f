@@ -98,11 +98,13 @@
       USE BIEF
 !
       USE INTERFACE_HERMES
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,STRA31,STRA32, TETA, FREQ,
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, STRA40,STRA41, TETA, FREQ,
      &    TITCAS, AT, LUSPE, NAMSPE, LULEO, FMTLEO, NAMLEO
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_SUM
+      USE INTERFACE_TOMAWAC, EX_ECRSPE => ECRSPE
+      
       IMPLICIT NONE
 !
 !
@@ -272,7 +274,7 @@
      &           1,             ! NUMBER OF PLANES
      &           DATE,          ! START DATE
      &           TIME,          ! START TIME
-     &           STRA31,STRA32, !
+     &           STRA40,STRA41, !
      &           .FALSE., 0) ! PARALL, NPTIR
           ENDIF
 !

@@ -88,20 +88,20 @@
 !     ------------------------------- DIRECTIONAL DIR_SPREADING
 !
       IF(SORLEO(4)) THEN
-        CALL DIR_SPREAD( TRA31, XF1, NDIRE, NF, NPOIN2)
+        CALL DIR_SPREAD( SPREAD, XF1, NDIRE, NF, NPOIN2)
       ENDIF
 !
 !     ------------------------------- MEAN DIRECTION
 !
       IF(SORLEO(3)) THEN
-        CALL TETMOY( TRA32, XF1, NDIRE, NF  , NPOIN2)
+        CALL TETMOY( DMOY, XF1, NDIRE, NF  , NPOIN2)
         IF(TRIGO) THEN
           DO IP=1,NPOIN2
-            TRA32(IP)=(PISUR2-TRA32(IP))*GRADEG
+            DMOY(IP)=(PISUR2-DMOY(IP))*RADDEG
           ENDDO
         ELSE
           DO IP=1,NPOIN2
-            TRA32(IP)=TRA32(IP)*GRADEG
+            DMOY(IP)=DMOY(IP)*RADDEG
           ENDDO
         ENDIF
       ENDIF
@@ -120,10 +120,10 @@
 !     ------------------------------- MEAN FREQUENCY FM01
 !
       IF(SORLEO(19).OR.SORLEO(29)) THEN
-        CALL FREM01( TRA34, XF1,  NF, NDIRE, NPOIN2)
+        CALL FREM01(FRM01, XF1,  NF, NDIRE, NPOIN2)
         IF (SORLEO(29)) THEN
           DO IP=1,NPOIN2
-            PTM01(IP)=1.D0/MIN(MAX(TRA34(IP),FMIN),FMAX)
+            PTM01(IP)=1.D0/MIN(MAX(FRM01(IP),FMIN),FMAX)
           ENDDO
         ENDIF
       ENDIF
@@ -131,10 +131,10 @@
 !     ------------------------------- MEAN FREQUENCY FM02
 !
       IF (SORLEO(20).OR.SORLEO(30)) THEN
-        CALL FREM02( TRA35, XF1, NF, NDIRE, NPOIN2)
+        CALL FREM02(FRM02, XF1, NF, NDIRE, NPOIN2)
         IF (SORLEO(30)) THEN
           DO IP=1,NPOIN2
-            PTM02(IP)=1.D0/MIN(MAX(TRA35(IP),FMIN),FMAX)
+            PTM02(IP)=1.D0/MIN(MAX(FRM02(IP),FMIN),FMAX)
           ENDDO
         ENDIF
       ENDIF
@@ -142,10 +142,10 @@
 !     ------------------------------- DISCRETE PEAK FREQUENCY
 !
       IF (SORLEO(21).OR.SORLEO(31)) THEN
-        CALL FREPIC( TRA36, XF1,  NF, NDIRE, NPOIN2)
+        CALL FREPIC( FRPD, XF1,  NF, NDIRE, NPOIN2)
         IF (SORLEO(31)) THEN
           DO IP=1,NPOIN2
-            PPTPD(IP)=1.D0/MIN(MAX(TRA36(IP),FMIN),FMAX)
+            PPTPD(IP)=1.D0/MIN(MAX(FRPD(IP),FMIN),FMAX)
           ENDDO
         ENDIF
       ENDIF
@@ -206,9 +206,9 @@
         IF(SORLEO(2)) THEN
           DO IP=1,NPOIN2
             IF (VARIAN(IP).GE.0) THEN
-              TRA38(IP)=4.D0*SQRT(VARIAN(IP))
+              HM0(IP)=4.D0*SQRT(VARIAN(IP))
             ELSE
-              TRA38(IP)=0
+              HM0(IP)=0
             ENDIF
           ENDDO
         ENDIF

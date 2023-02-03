@@ -2,10 +2,10 @@
                     SUBROUTINE CONDIW
 !                   *****************
 !
-     &( PART, UTEL, VTEL, HTEL )
+     &( PART, UTEL, VTEL, HTEL, WINDUTEL, WINDVTEL)
 !
 !***********************************************************************
-! TOMAWAC   V7P1
+! TOMAWAC   V8P4
 !***********************************************************************
 !
 !brief    INITIALISES THE ARRAYS WITH PHYSICAL PARAMETERS.
@@ -55,7 +55,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |<--| COMPUTATION TIME
-!| HTEL          |-->| TELEMAC WATER DEPTH
+!| HTEL           |-->| TELEMAC WATER DEPTH
 !| LT             |-->| NUMBER OF THE TIME STEP CURRENTLY SOLVED
 !| NVCOU          |---| NUMBER OF VARIABLES OF THE CURRENT FILE
 !| NVHMA          |<--| N.OF VARIABLES OF THE WATER LEVEL FILE
@@ -67,8 +67,10 @@
 !| TM2            |<--| TIME T2 IN THE WATER LEVEL FILE
 !| TV1            |<--| TIME T1 IN THE WIND FILE
 !| TV2            |<--| TIME T2 IN THE WIND FILE
-!| UTEL          |-->| X-AXIS TELEMAC CURRENT SPEED
-!| VTEL          |-->| Y-AXIS TELEMAC CURRENT SPEED
+!| UTEL           |-->| X-AXIS TELEMAC CURRENT SPEED
+!| VTEL           |-->| Y-AXIS TELEMAC CURRENT SPEED
+!| WINDUTEL       |-->| TELEMAC WIND ALONG X-AXIS
+!| WINDVTEL       |-->| TELEMAC WIND ALONG Y-AXIS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC
@@ -82,8 +84,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: PART
-      TYPE(BIEF_OBJ), INTENT(IN)      :: UTEL,VTEL,HTEL
+      INTEGER, INTENT(IN)        :: PART
+      TYPE(BIEF_OBJ), INTENT(IN) :: UTEL,VTEL,HTEL,WINDUTEL,WINDVTEL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -104,6 +106,10 @@
       TROUVE(3)=.FALSE.
 !
       IF(MAREE) THEN
+!
+!     IN CASE THE TIDAL FILE DOES NOT CONTAIN ANY CURRENT
+        CALL OV('X=0     ',X=UC, DIM1=NPOIN2) 
+        CALL OV('X=0     ',X=VC, DIM1=NPOIN2)
 !
 !       READS IN THE TIDAL CURRRENT AND (OPTIONAL) DEPTH
 !
@@ -130,7 +136,7 @@
             CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
             CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TC2-TC1), DIM1=NPOIN2)
           ELSE
-            CALL OV('X=C     ',X=DZHDT, C=0.D0, DIM1=NPOIN2)
+            CALL OV('X=0     ',X=DZHDT, DIM1=NPOIN2)
           ENDIF
 !
         ELSEIF(NAMCOF(1:1).NE.' ') THEN
@@ -147,7 +153,7 @@
             CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
             CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TC2-TC1), DIM1=NPOIN2)
           ELSE
-            CALL OV('X=C     ',X=DZHDT, C=0.D0, DIM1=NPOIN2)
+            CALL OV('X=0     ',X=DZHDT, DIM1=NPOIN2)
           ENDIF
 !
         ENDIF
@@ -207,13 +213,17 @@
      &         NPOIN2, UL, FFORMAT, INDIC, 'COURANT', TEXCOB,
      &         TROUVE)
         ENDIF
-        CALL OV('X=C     ', X=DZHDT, C=0.D0, DIM1=NPOIN2)
+        CALL OV('X=0     ', X=DZHDT, DIM1=NPOIN2)
       ENDIF
 !
       IF(PART.EQ.WAC_CPL_INIT) THEN
         CALL OS('X=Y     ', X=SDEPTH, Y=HTEL)
         CALL OV('X=Y     ', X=UC, Y=UTEL%R, DIM1=NPOIN2)
         CALL OV('X=Y     ', X=VC, Y=VTEL%R, DIM1=NPOIN2)
+        IF(VENT) THEN
+          CALL OV('X=Y     ', X=UV, Y=WINDUTEL%R, DIM1=NPOIN2)
+          CALL OV('X=Y     ', X=VV, Y=WINDVTEL%R, DIM1=NPOIN2)
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -225,13 +235,15 @@
         DO J=1,3
           TROUVE(J)=.FALSE.
         ENDDO
-        IF(NAMVEF(1:1).EQ.' '.AND.NAMVEB(1:1).EQ.' '     ) THEN
-          WRITE(LU,*) ' '
-          WRITE(LU,*)'USE OF WIND VELOCITIES'
-          WRITE(LU,*)'BUT NO WIND FILE '
-          WRITE(LU,*)'==> INITIALISATION OF WIND VELOCITIES IN ANAVEN'
-          WRITE(LU,*) ' '
-          CALL ANAVEN
+        IF(NAMVEF(1:1).EQ.' '.AND.NAMVEB(1:1).EQ.' ') THEN
+          IF(PART.NE.WAC_CPL_INIT) THEN
+            WRITE(LU,*) ' '
+            WRITE(LU,*)'USE OF WIND VELOCITIES'
+            WRITE(LU,*)'BUT NO WIND FILE '
+            WRITE(LU,*)'==> INITIALISATION OF WIND VELOCITIES IN ANAVEN'
+            WRITE(LU,*) ' '
+            CALL ANAVEN
+          ENDIF
         ELSE
           IF(NAMVEF(1:1).NE.' ') THEN
             UL=LUVEF
@@ -266,13 +278,13 @@
 !       SPECTRUM is NULL
         CALL SPEINI(F, TRA01(1:NF), TRA01(NF+1:NF+NDIRE),
      &              UV, VV,
-     &              FREMAX, FETCH, SIGMAA, SIGMAB, GAMMA, FPIC, HM0,
+     &              FREMAX, FETCH, SIGMAA, SIGMAB, GAMMA, FPIC, HM0I,
      &              ALPHIL, TETA1, SPRED1, TETA2, SPRED2, XLAMDA,NPOIN2,
      &              NDIRE, NF, 0, DEPTH, FRABI)
       ELSE
         CALL SPEINI(F, TRA01(1:NF), TRA01(NF+1:NF+NDIRE),
      &              UV, VV,
-     &              FREMAX, FETCH, SIGMAA, SIGMAB, GAMMA, FPIC, HM0,
+     &              FREMAX, FETCH, SIGMAA, SIGMAB, GAMMA, FPIC, HM0I,
      &              ALPHIL,TETA1,SPRED1,TETA2,SPRED2,XLAMDA,NPOIN2,
      &              NDIRE, NF, INISPE, DEPTH, FRABI)
       ENDIF

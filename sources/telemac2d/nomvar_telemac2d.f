@@ -132,10 +132,15 @@
       TEXTE (29) = 'HIGHEST VELOCITYM/S             '
       TEXTE (30) = 'TIME OF HIGH VELS               '
       TEXTE (31) = 'FRICTION VEL.   M/S             '
-      TEXTE (32) = 'TAU_S           NA              '
+      TEXTE (32) = 'TAU_S           N/M2            '
       TEXTE (33) = '1/R             1/M             '
       TEXTE (34) = 'WALLDIST        M               '
       TEXTE (35) = 'REFERENCE LEVEL M               '
+      TEXTE (36) = 'INCREMENT OF H  M               '
+      TEXTE (37) = 'INCREMENT OF U  M/S             '
+      TEXTE (38) = 'INCREMENT OF V  M/S             '
+      TEXTE (39) = 'INCREMENT OF HN M               '
+      TEXTE (40) = 'SA VISCOSITY    M2/S            '
 !
 ! TEXTPR IS USED TO READ PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -177,10 +182,15 @@
       TEXTPR (29) = 'HIGHEST VELOCITYM/S             '
       TEXTPR (30) = 'TIME OF HIGH VELS               '
       TEXTPR (31) = 'FRICTION VEL.   M/S             '
-      TEXTPR (32) = 'TAU_S           NA              '
+      TEXTPR (32) = 'TAU_S           N/M2            '
       TEXTPR (33) = '1/R             1/M             '
       TEXTPR (34) = 'WALLDIST        M               '
       TEXTPR (35) = 'REFERENCE LEVEL M               '
+      TEXTPR (36) = 'INCREMENT OF H  M               '
+      TEXTPR (37) = 'INCREMENT OF U  M/S             '
+      TEXTPR (38) = 'INCREMENT OF V  M/S             '
+      TEXTPR (39) = 'INCREMENT OF HN M               '
+      TEXTPR (40) = 'SA VISCOSITY    M2/S            '
 !
 !-----------------------------------------------------------------------
 !
@@ -223,10 +233,15 @@
       TEXTE (29) = 'VITESSE MAXIMUM M/S             '
       TEXTE (30) = 'T VITESSE MAXI  S               '
       TEXTE (31) = 'VITESSE DE FROT.M/S             '
-      TEXTE (32) = 'TAU_S           NA              '
+      TEXTE (32) = 'TAU_S           N/M2            '
       TEXTE (33) = '1/R             1/M             '
       TEXTE (34) = 'DIST PAROI      M               '
       TEXTE (35) = 'REFERENCE LEVEL M               '
+      TEXTE (36) = 'INCREMENT DE H  M               '
+      TEXTE (37) = 'INCREMENT DE U  M/S             '
+      TEXTE (38) = 'INCREMENT DE V  M/S             '
+      TEXTE (39) = 'INCREMENT DE HN M               '
+      TEXTE (40) = 'VISCOSITE SA    M2/S            '
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -267,10 +282,15 @@
       TEXTPR (29) = 'VITESSE MAXIMUM M/S             '
       TEXTPR (30) = 'T VITESSE MAXI  S               '
       TEXTPR (31) = 'VITESSE DE FROT.M/S             '
-      TEXTPR (32) = 'TAU_S           NA              '
+      TEXTPR (32) = 'TAU_S           N/M2            '
       TEXTPR (33) = '1/R             1/M             '
       TEXTPR (34) = 'DIST PAROI      M               '
       TEXTPR (35) = 'REFERENCE LEVEL M               '
+      TEXTPR (36) = 'INCREMENT DE H  M               '
+      TEXTPR (37) = 'INCREMENT DE U  M/S             '
+      TEXTPR (38) = 'INCREMENT DE V  M/S             '
+      TEXTPR (39) = 'INCREMENT DE HN M               '
+      TEXTPR (40) = 'VISCOSITE SA    M2/S            '
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -340,17 +360,28 @@
       MNEMO(30)   = 'TMXV    '
 !     VARIABLE 31
       MNEMO(31)   = 'US      '
-!
+!     STREAMWISE STRESS
       MNEMO(32)   = 'TAU_S   '
-!
+!     REVERSE OF LOCAL RADIUS OF CURVATURE
       MNEMO(33)   = '1/R     '
 !     WALL DISTANCE
       MNEMO(34)   = 'WDIST   '
-!
 !     REFERENCE LEVEL FOR NESTOR
       MNEMO(35)   = 'ZRL     '
+!     INCREMENT OF H
+      MNEMO(36)   = 'DH      '
+!     INCREMENT OF U
+      MNEMO(37)   = 'DU      '
+!     INCREMENT OF V
+      MNEMO(38)   = 'DV      '
+!     INCREMENT OF HN
+      MNEMO(39)   = 'DHN     '
+!     SPALART ALLMARAS VISCOSITY
+      MNEMO(40)   = 'VISCSA  '
 !
-      NVAR_T2D = 35
+      NVAR_T2D = 40
+!     CAUTION IN 2D!!! ADR_TRAC = NVAR_T2D
+!     CONTRARY TO 3D WITH ADR_TRAC = NVAR_T3D + 1!
 
       ADR_TRAC = NVAR_T2D
       ILAST = NVAR_T2D

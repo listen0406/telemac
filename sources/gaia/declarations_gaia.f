@@ -305,6 +305,10 @@
 !>    Ripple bed roughness
 !
       TYPE(BIEF_OBJ), TARGET :: KSR
+
+!>    Bed roughness from telemac at first time step
+!
+      TYPE(BIEF_OBJ), TARGET :: KS_T0
 !
 !>    Mean diameter of active-layer
 !
@@ -747,6 +751,11 @@
 !
       INTEGER SLOPEFF
 !
+!>    Sediment slide
+!
+      INTEGER SLIDE
+!
+!
 ! NON-EQUILIBRIUM BEDLOAD AND NON-UNIFORM BED MATERIA (BMD AND MGDL)
 ! --------
 !
@@ -1023,10 +1032,6 @@
 !>    Computation continued
 !
       LOGICAL :: DEBU
-!
-!>    Sediment slide
-!
-      LOGICAL :: SLIDE
 !
 !>    Cohesive sediments (for each class)
 !
@@ -1707,11 +1712,11 @@
 !>    Concentation of mud in active layer
 !!    (array defined for temporary work in some subroutines)
 !
-      DOUBLE PRECISION, ALLOCATABLE ::  CONC_MUD_ACTIV_LAYER(:)
+      DOUBLE PRECISION, ALLOCATABLE ::  CONC_MUD_ACTIV_TEMPO(:)
 !
 !>    Mass of mud in active layer (array defined for temporary work in some subroutines)
 !
-      DOUBLE PRECISION, ALLOCATABLE ::  MASS_MUD_ACTIV_LAYER(:)
+      DOUBLE PRECISION, ALLOCATABLE ::  MASS_MUD_ACTIV_TEMPO(:)
 !
 !>    Mass of sand in active layer (array defined for temporary work in some subroutines)
 !

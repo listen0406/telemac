@@ -1146,6 +1146,7 @@ files: friction_def.f
   deall_telemac2d.f
   lecdon_telemac2d_gaia.f
   lecdon_telemac2d_khione.f
+  lecdon_telemac2d_waqtel.f
   user_nomvar_telemac2d.f
   nomvar_telemac2d.f
   lecdon_telemac2d.f
@@ -1252,6 +1253,7 @@ files: friction_def.f
   spectre.f
   user_preres_telemac2d.f
   preres_telemac2d.f
+  user_dragfo.f
   dragfo.f
   fricti.f
   rotne0.f
@@ -1263,6 +1265,8 @@ files: friction_def.f
   propin_telemac2d.f
   astro.f
   marast.f
+  runoff_greenampt.f
+  runoff_horton.f
   zslope.f
   runoff_scs_cn.f
   user_rain.f
@@ -1375,6 +1379,7 @@ files: declarations_telemac3d.f
   deall_telemac3d.f
   lecdon_telemac3d_gaia.F
   lecdon_telemac3d_khione.f
+  lecdon_telemac3d_waqtel.f
   nomvar_2d_in_3d.f
   nomvar_telemac3d.f
   lecdon_telemac3d.F
@@ -1413,6 +1418,7 @@ files: declarations_telemac3d.f
   wcturb.f
   compute_settling_vel.f
   correction_depth_3d.f
+  ice_buo.f
   sed_fall.f
   t3d_stress.f
   diff3d.F
@@ -1618,6 +1624,7 @@ files: declarations_tomawac.f
   qnlin2.f
   qnlin3.f
   qporos.f
+  read_poly.f
   qtria1.f
   kerbou.f
   qtria2.f
@@ -1664,7 +1671,6 @@ files: declarations_tomawac.f
   wac.F
   deall_tomawac.f
   nomvar_tomawac.f
-  tomawac_constants.f
   lecdon_tomawac.f
   point_tomawac.f
 
@@ -1695,16 +1701,18 @@ files: declarations_waqtel.f
   calcs2d_thermic.f
   exchange_with_atmosphere.f
   calcs3d_aed2.F
+  ray_effect_3d.f
   calcs3d_biomass.f
   user_calcs3d_degradation.f
   calcs3d_degradation.f
   calcs3d_eutro.f
-  calcs3d_micropol.f
+  calcs3d_micropolv.f
   calcs3d_o2.f
   calcs3d_thermicv.f
   source_waq.F
   deall_waqtel.f
   lecdon_waqtel.f
   point_waqtel.f
+  calcs3d_micropols.f
   calcs3d_thermics.f
   t3d_construct_aed2.F90

@@ -1,0 +1,44 @@
+#!/bin/bash
+
+#SBATCH -J validate
+
+#SBATCH --ntasks=4
+##SBATCH --exclusive
+#SBATCH --wckey=B3953.05.36.10001
+
+##Max Walltime vorgeben:
+##SBATCH --time=72:00:00         # Erwartete Laufzeit
+
+##In "short" rechnen:           # Fuer Entwicklerjobs
+##SBATCH --partition=shortpart
+##SBATCH --qos=shortqos
+##SBATCH --account=shortacc 
+
+##SBATCH --mail-type=ALL
+##SBATCH --mail-user=
+
+#SBATCH --error=%N.%J.err
+#SBATCH --output=%N.%J.out
+
+## Request a CPU-Frequency Range or Frequency in kHz - Possible Ranges are low / medium / high
+#SBATCH --cpu-freq=high
+
+# Lade Telemac-Module
+module purge
+##module load apps/telemac/javier
+#module load apps/telemac/v8p2r0
+module load apps/telemac/RBtrunk
+module list
+#export F_UFMTENDIAN=little
+#source $PROJECT/configs/pysource.gfortran.sh
+source $PROJECT/configs/pysource.gfortran_vali.sh
+
+
+# Telemac starten
+
+validate_telemac.py -b --tags gaia --ncsize=4
+#validate_telemac.py -b --tags nestor --ncsize=4
+#validate_telemac.py -b --tags telemac2d --ncsize=4
+#validate_telemac.py -b --tags telemac3d --ncsize=4
+
+
