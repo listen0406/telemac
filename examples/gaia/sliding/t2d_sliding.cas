@@ -1,4 +1,3 @@
-/FORTRAN FILE = user_fortran
 /****************************************************************
 /                      STEERING FILE
 /                       TELEMAC-2D
@@ -7,8 +6,6 @@
 /----------------------------------------------------------------
 /	INPUTS-OUTPUTS, FILES (1)
 /----------------------------------------------------------------
-/ maillage de base DX=10 m
-/                  7000 points environ
 TITLE = 'Sliding'
 /
 GEOMETRY FILE                                  =  geo_sliding.slf
@@ -55,7 +52,6 @@ TIDAL FLATS                                    = NO
 /----------------------------------------------------------------
 /	PHYSICAL PARAMETERS (8)
 /----------------------------------------------------------------
-TIDAL FLATS = NO
 LAW OF BOTTOM FRICTION                         =  5
 FRICTION COEFFICIENT                           =  0.015
 TURBULENCE MODEL                               =  1
