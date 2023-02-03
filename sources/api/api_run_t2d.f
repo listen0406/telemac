@@ -37,6 +37,8 @@
       PUBLIC :: RUN_ALLOCATION_T2D_D
       PUBLIC :: RUN_INIT_T2D_D
       PUBLIC :: RUN_TIMESTEP_COMPUTE_T2D_D
+      PUBLIC :: RUN_TIMESTEP_TO_GET_LINEAR_SYSTEM_T2D_D
+      PUBLIC :: RUN_TIMESTEP_AFTER_SOLVE_LINEAR_SYSTEM_T2D_D      
       PUBLIC :: RUN_TIMESTEP_RES_T2D_D
       PUBLIC :: RUN_FINALIZE_T2D_D
       PUBLIC :: RUN_WRITE_T2D_D
@@ -218,6 +220,45 @@
         CALL TELEMAC2D(PASS=1,ATDEP=0.D0,NITER=INST%LT,
      &                 CODE='       ',NITERORI=NIT_ORI)
       END SUBROUTINE RUN_TIMESTEP_COMPUTE_T2D_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Run a timestep until the construction of linear system
+      !        to solve in propag
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in,out] INST The instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_TIMESTEP_TO_GET_LINEAR_SYSTEM_T2D_D(INST,IERR)
+!
+        TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
+        INTEGER,            INTENT(OUT) :: IERR
+!
+        IERR = 0
+!
+        INST%NIT = INST%LT
+        CALL TELEMAC2D(PASS=3,ATDEP=0.D0,NITER=INST%LT,
+     &                 CODE='       ',NITERORI=NIT_ORI)
+      END SUBROUTINE RUN_TIMESTEP_TO_GET_LINEAR_SYSTEM_T2D_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Run a timestep after solving the linear system
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in,out] INST The instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_TIMESTEP_AFTER_SOLVE_LINEAR_SYSTEM_T2D_D(INST,IERR)
+!
+        TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
+        INTEGER,            INTENT(OUT) :: IERR
+!
+        IERR = 0
+!
+        INST%NIT = INST%LT
+        CALL TELEMAC2D(PASS=4,ATDEP=0.D0,NITER=INST%LT,
+     &                 CODE='       ',NITERORI=NIT_ORI)
+      END SUBROUTINE RUN_TIMESTEP_AFTER_SOLVE_LINEAR_SYSTEM_T2D_D  
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@brief Run a timestep in telemac2d only writting results
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

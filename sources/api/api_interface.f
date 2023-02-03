@@ -1297,6 +1297,63 @@
       END SUBROUTINE RUN_TIMESTEP_COMPUTE_T2D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Run a timestep until the construction of linear system
+      !        to solve in propag
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_TIMESTEP_TO_GET_LINEAR_SYSTEM_T2D(ID,IERR)
+!
+        INTEGER,            INTENT(IN) :: ID
+        INTEGER,            INTENT(OUT) :: IERR
+!
+        INTEGER :: EXEC_POS
+!
+        CALL CHECK_INSTANCE_T2D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        EXEC_POS = INSTANCE_LIST_T2D(ID)%MYPOSITION
+        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_TIMESTEP_T2D',
+     &          RUN_INIT_POS,RUN_FINALIZE_POS,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL RUN_TIMESTEP_TO_GET_LINEAR_SYSTEM_T2D_D
+     &                      (INSTANCE_LIST_T2D(ID),
+     &                       IERR)
+!
+      END SUBROUTINE RUN_TIMESTEP_TO_GET_LINEAR_SYSTEM_T2D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Run a timestep after solving the linear system
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_TIMESTEP_AFTER_SOLVE_LINEAR_SYSTEM_T2D(ID,IERR)
+!
+        INTEGER,            INTENT(IN) :: ID
+        INTEGER,            INTENT(OUT) :: IERR
+!
+        INTEGER :: EXEC_POS
+!
+        CALL CHECK_INSTANCE_T2D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        EXEC_POS = INSTANCE_LIST_T2D(ID)%MYPOSITION
+        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_TIMESTEP_T2D',
+     &          RUN_INIT_POS,RUN_FINALIZE_POS,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL RUN_TIMESTEP_AFTER_SOLVE_LINEAR_SYSTEM_T2D_D
+     &                                (INSTANCE_LIST_T2D(ID),
+     &                                 IERR)
+!
+      END SUBROUTINE RUN_TIMESTEP_AFTER_SOLVE_LINEAR_SYSTEM_T2D      
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@brief Run a timestep in telemac2d only writing results
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in] ID Id of the instance

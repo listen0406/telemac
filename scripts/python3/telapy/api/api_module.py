@@ -208,9 +208,15 @@ class ApiModule():
                 getattr(self.api_inter, "run_timestep_res_"+self.name)
             self._run_timestep_compute = \
                 getattr(self.api_inter, "run_timestep_compute_" + self.name)
+            self._run_timestep_to_get_linear_system = \
+                getattr(self.api_inter, "run_timestep_to_get_linear_system_"+self.name)
+            self._run_timestep_after_solve_linear_system = \
+                getattr(self.api_inter, "run_timestep_after_solve_linear_system_"+self.name)
         else:
             self._run_timestep_res = None
             self._run_timestep_compute = None
+            self._run_timestep_to_get_linear_system = None
+            self._run_timestep_after_solve_linear_system = None
 
         self.api_handle_error = ApiModule._api.api_handle_error
 
@@ -506,6 +512,36 @@ class ApiModule():
                        Use init_state_default first')
 
         self._error = self._run_timestep_res(self.my_id)
+
+    def run_one_time_step_to_get_linear_system(self):
+        """
+        Run one time step until the construction of linear system
+        """
+        if self.name != 't2d':
+            raise TelemacException("Function run_one_time_step_linear_system only "
+                                   "available for t2d")
+
+        if self._initstate != 2:
+            raise TelemacException(
+                'Error: the initial conditions are not set\n\
+                       Use init_state_default first')
+
+        self._error = self._run_timestep_to_get_linear_system(self.my_id)
+
+    def run_one_time_step_after_solving_linear_system(self):
+        """
+        Run one time step after solving linear system
+        """
+        if self.name != 't2d':
+            raise TelemacException("Function run_one_time_step_after_solving_linear_system only "
+                                   "available for t2d")
+
+        if self._initstate != 2:
+            raise TelemacException(
+                'Error: the initial conditions are not set\n\
+                       Use init_state_default first')
+
+        self._error = self._run_timestep_after_solve_linear_system(self.my_id)
 
     def run_one_time_step(self):
         """
