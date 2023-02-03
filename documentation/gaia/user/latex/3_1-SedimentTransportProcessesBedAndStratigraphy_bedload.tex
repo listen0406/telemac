@@ -302,7 +302,9 @@ In \gaia{} $A=7^*$ (Engelund's value). Nevertheless, an optimal value of $A=12$ 
 %-------------------------------------------------------------------------------
 \subsection{Correction of the magnitude of the sediment transport}
 %-------------------------------------------------------------------------------
-The correction of the magnitude of the sediment transport proposed by Koch and Flokstra~\cite{KochFlokstra80} is based on the modification of the bed load transport rate by a factor that acts as a diffusion term in the bed evolution equation:
+The correction of the magnitude of the sediment transport can be computed according to:
+\begin{itemize}
+\item  Koch and Flokstra~\cite{KochFlokstra80} which is based on the modification of the bed load transport rate by a factor that acts as a diffusion term in the bed evolution equation
 \begin{equation}
 \begin{array}{ll} \displaystyle
 Q_b^* &= Q_{b}\left(1+\beta\frac{\partial z_b}{\partial s}\right) \\
@@ -312,7 +314,7 @@ Q_b^* &= Q_{b}\left(1+\beta\frac{\partial z_b}{\partial s}\right) \\
 where $s$ is the flow direction and $\beta$ is an empirical factor accounting for the streamwise bed slope effect ($=1.3$ by default).
 \medskip
 
-The correction proposed by Soulsby~\cite{Soulsby97} is based on the modification of the critical Shields parameter and is therefore only valid for threshold bedload formulas:
+\item Soulsby~\cite{Soulsby97} which s based on the modification of the critical Shields parameter and is therefore only valid for threshold bedload formulas:
 \begin{equation*}
 \frac{\theta_{\beta cr}}{\theta_{cr}} = \frac{\cos\psi \sin\chi +
 \sqrt{\cos^2\chi \tan^2\phi - \sin^2\psi \sin^2\chi}}{\tan
@@ -321,7 +323,7 @@ The correction proposed by Soulsby~\cite{Soulsby97} is based on the modification
 where $\theta_{\beta cr}$ is the corrected  Shields number for a sloping bed, $\theta_{cr}$ is the critical Shields number for a flat, horizontal bed, $\phi$ is the angle of repose of the sediment, $\chi$ is the bed slope angle with the horizontal, and $\psi$ is the angle between the flow and the bed slope directions.
 \medskip
 
-The correction proposed by Apsely and Stansby~\cite{ApsleyStansby2008} is  based on the modification of the critical Shields parameter $\theta_{\beta cr}$ and on the calculation of a effective dimensionless shear stress $\theta_{beta}$.
+\item  Apsely and Stansby~\cite{ApsleyStansby2008} which is  based on the modification of the critical Shields parameter $\theta_{\beta cr}$ and on the calculation of a effective dimensionless shear stress $\theta_{beta}$.
 The modification of the critical shear stress can only be done for threshold bedload formulas. The modification of the Shields parameter $\theta_{\beta}$ could be done for all bedload formulas which are using the shear stress and accordingly the Shields parameter. But it is not recommended.  
 \begin{equation*}
 \frac{\theta_{\beta cr}}{\theta_{cr}} = \cos\chi = 1 / \sqrt{1 + (\partial z /\partial x)^2 + (\partial z/ \partial y)^2 }
@@ -332,13 +334,24 @@ The modification of the critical shear stress can only be done for threshold bed
 \left(\theta \sin\gamma - \frac{\theta_{cr} }{\tan\phi} \frac{\partial z}{\partial y} \cos^2 \chi \right)^2 }
 \end{equation*}
 where $\gamma$ is the direction of the bed shear stress.
+\end{itemize}
 
-Apsely and Stansby also provide a formulation of avalanching if the bed slope is higher than the angle of repose. In this case the bedload flux  is increased by an additional contribution $q_{aval}$.
+
+
+%-------------------------------------------------------------------------------
+\subsubsection{Sediment sliding}
+%-------------------------------------------------------------------------------
+If the bottom slope is higher than a critical slope (typically the angle of repose) sediments can be moved due to geomechanical processes. In \gaia{} two formulas are implemented to calculate sediment displacement in down-slope direction only driven by the bottom slope. 
+\begin{itemize}
+
+\item The first method is a simple and mass conservative smoothing of the bottom slopes. The changed masses are balanced separately in the mass-balance (MASS EVOLUTION DUE TO SLIDING FORMULA 1).
+
+\item Apsely and Stansby~\cite{ApsleyStansby2008} provide a formulation of avalanching if the bed slope is higher than the angle of repose. In this case the bedload flux  is increased by an additional contribution $q_{aval}$ in the direction of the highest bottom slope. This formula changes the intensity and the direction of the bed load.
+
 \begin{equation*}
 q_{aval} = (1-p)\frac{\frac{1}{2} L^2 (\tan\chi - \tan\phi)}{\cos\chi \Delta t}\qquad  \textrm{if} \enspace \tan\chi> \tan\phi
 \end{equation*}
-
-
+\end{itemize}
 %-------------------------------------------------------------------------------
 \subsection{Keywords for the modification of the intensity and direction of bed load}
 %-------------------------------------------------------------------------------
@@ -361,10 +374,24 @@ The correction of the intensity of bedload transport rate can be done by :
 \begin{itemize}
 \item the Koch and Flokstra formulation \telkey{FORMULA FOR SLOPE EFFECT} (integer type variable, set to {\ttfamily = 1} by default). This keyword has the associated keyword \telkey{BETA} (real type variable, set to {\ttfamily = 1.30} by default)
 \item the Soulsby formulation \telkey{FORMULA FOR SLOPE EFFECT = 2}. This keyword has the associated keyword \telkey{FRICTION ANGLE OF THE SEDIMENT} (real type variable, set to {\ttfamily = 40.} by default) and the critical Shields parameter which is calculated by default or can be set with the keyword \telkey{CLASSES SHIELDS PARAMETERS}.
-\item the Apsley and Stansby formulation \telkey{FORMULA FOR SLOPE EFFECT = 3}. This keyword has the associated keyword \telkey{FRICTION ANGLE OF THE SEDIMENT} (real type variable, set to {\ttfamily = 40} by default) and the critical Shields parameter which is calculated by default or can be set with the keyword \telkey{CLASSES SHIELDS PARAMETERS}. \telkey{FORMULA FOR SLOPE EFFECT = 4} includes  the avalanching effect additionally. 
+\item the Apsley and Stansby formulation \telkey{FORMULA FOR SLOPE EFFECT = 3}. This keyword has the associated keyword \telkey{FRICTION ANGLE OF THE SEDIMENT} (real type variable, set to {\ttfamily = 40} by default) and the critical Shields parameter which is calculated by default or can be set with the keyword \telkey{CLASSES SHIELDS PARAMETERS}. 
 \end{itemize}
 
+%-------------------------------------------------------------------------------
+\subsubsection{Correction due to secondary currents}
+%-------------------------------------------------------------------------------
 The keyword \telkey{SECONDARY CURRENTS} (logical type variable, set to {\ttfamily = NO} by default) accounts for the secondary flow correction. This keyword has the associated keyword \telkey{ SECONDARY CURRENTS ALPHA COEFFICIENT} (real type variable, set to {\ttfamily = 1.} by default) that allows the modification of the coefficient $A$ in Equation~\ref{eq:delta}. This value can be chosen as: $\rightarrow 0.75~~\text{(rough bottom)} \leq \alpha_{SC} \leq 1.0~~\text{(smooth bottom)}$. For example, if $\alpha_{SC} = 1$ then $A = 7$.
+
+%-------------------------------------------------------------------------------
+\subsubsection{Correction due to sediment sliding}
+%-------------------------------------------------------------------------------
+Sediment sliding will be taken into account if the keyword \telkey{SEDIMENT SLIDE} 
+(integer type variable, set to {\ttfamily = 0} by default) is higher zero:
+\begin{itemize}
+\item  \telkey{SEDIMENT SLIDE = 1} smoothes the bottom slopes up to the angle of repose. 
+\item  \telkey{SEDIMENT SLIDE = 2} calculates the sediment sliding with the avalanching formula from Apsley and Stansby.
+\end{itemize}
+This keyword has the associated keyword \telkey{FRICTION ANGLE OF THE SEDIMENT} (real type variable, set to {\ttfamily = 40} by default)
 
 %-------------------------------------------------------------------------------
 \subsection{Influence of the roughness on sediment transport processes}\label{sec:roug}

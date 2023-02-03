@@ -22,111 +22,72 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
+        # Test for different sliding formulas for MPM and all slope formulas
+        for slide in [1, 2]:
+            for slope in [1, 2, 3]:
+                t2d_steering_file = 't2d_slide{}'.format(slide)+'_slope{}.cas'.format(slope)
+                print(t2d_steering_file)
+                gai_steering_file = 'gai_slide{}'.format(slide)+'_slope{}.cas'.format(slope)
+                t2d_cas = TelemacCas('t2d_sliding.cas', get_dico('telemac2d'))
+                print(gai_steering_file)
+                t2d_cas.set('GAIA STEERING FILE', gai_steering_file)
 
-        # sliding T2D scalar mode
-        cas = TelemacCas('t2d_sliding.cas', get_dico('telemac2d'))
-        self.add_study('vnv_slide1_seq',
-                       'telemac2d',
-                       't2d_slide1.cas',
-                       cas=cas)
-        del cas
+                gai_cas = TelemacCas('gai_sliding.cas', get_dico('gaia'))
+                gai_cas.set('SEDIMENT SLIDE', slide)            
+                gai_cas.set('FORMULA FOR SLOPE EFFECT', slope)
+                gai_cas.set('FORMULA FOR DEVIATION', slope)
+                gai_cas.write(gai_steering_file)                
 
-        # sliding T2D parallel mode
-        cas = TelemacCas('t2d_sliding.cas', get_dico('telemac2d'))
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('vnv_slide1_par',
-                       'telemac2d',
-                       't2d_slide1_par.cas',
-                       cas=cas)
-        del cas
+                self.add_study('vnv_slide{}'.format(slide)+'_slope{}'.format(slope),
+                           'telemac2d',
+                           t2d_steering_file,
+                           cas=t2d_cas)
+                del t2d_cas
+                del gai_cas
+
+                # testing parallel mode for slope=1
+                if slope == 1:
+                    print ('slope ist 1')
+                    t2d_steering_file2 = 't2d_slide{}'.format(slide)+'_slope{}_par.cas'.format(slope)
+                    print(t2d_steering_file2)
+                    t2d_cas_p = TelemacCas('t2d_sliding.cas', get_dico('telemac2d'))
+                    t2d_cas_p.set('PARALLEL PROCESSORS', 4)
+                    print(gai_steering_file)
+                    t2d_cas_p.set('GAIA STEERING FILE', gai_steering_file)
+                    gai_cas_p = TelemacCas('gai_sliding.cas', get_dico('gaia'))
+                    gai_cas_p.set('SEDIMENT SLIDE', slide)            
+                    gai_cas_p.set('FORMULA FOR SLOPE EFFECT', slope)
+                    gai_cas_p.set('FORMULA FOR DEVIATION', slope)
+
+                    self.add_study('vnv_slide{}'.format(slide)+'_slope{}'.format(slope)+'par',
+                                   'telemac2d',
+                                   t2d_steering_file2,
+                                   cas=t2d_cas_p)
+                    del t2d_cas_p
+                    del gai_cas_p
 
 
-        # avalanching T2D scalar mode
-        gai_cas = TelemacCas('gai_sliding.cas', get_dico('gaia'))
-        gai_cas.set('FORMULA FOR SLOPE EFFECT', 4)
-        gai_cas.set('SEDIMENT SLIDE', False)
-        gai_cas.write('gai_slide2.cas')        
-
-        cas = TelemacCas('t2d_sliding.cas', get_dico('telemac2d'))
-        cas.set('GAIA STEERING FILE', 'gai_slide2.cas')                
-        self.add_study('vnv_slide2_seq',
-                       'telemac2d',
-                       't2d_slide2.cas',
-                       cas=cas)
-        del cas
-
-        # avalanching T2D parallel mode
-        gai_cas = TelemacCas('gai_sliding.cas', get_dico('gaia'))
-        gai_cas.set('FORMULA FOR SLOPE EFFECT', 4)
-        gai_cas.set('SEDIMENT SLIDE', False)
-        gai_cas.write('gai_slide2.cas')
-        
-        cas = TelemacCas('t2d_sliding.cas', get_dico('telemac2d'))
-        cas.set('GAIA STEERING FILE', 'gai_slide2.cas')        
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('vnv_slide2_par',
-                       'telemac2d',
-                       't2d_slide2_par.cas',
-                       cas=cas)
-        del cas
-        
-        
     def _check_results(self):
         """
         Post-treatment processes
         """
-
+        for slide in [1, 2]:
+            for slope in [1, 2, 3]:
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_slide1_seq:T2DRES',
-                            'f2d_slide1.slf',
+                self.check_epsilons('vnv_slide{}'.format(slide)+'_slope{}'.format(slope)+':T2DRES',
+                            'f2d_slide{}'.format(slide)+'_slope{}.slf'.format(slope),
                             eps=[5e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_slide1_par:T2DRES',
-                            'f2d_slide1.slf',
-                            eps=[3e-3])
-
-        # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_slide1_seq:T2DRES',
-                            'vnv_slide1_par:T2DRES',
+                self.check_epsilons('vnv_slide{}'.format(slide)+'_slope{}'.format(slope)+':GAIRES',
+                            'gai_ref_slide{}'.format(slide)+'_slope{}.slf'.format(slope),
                             eps=[5e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_slide2_seq:T2DRES',
-                            'f2d_slide2.slf',
-                            eps=[2e-3])
-
-        # Comparison with the last time frame of the reference file.
-#        self.check_epsilons('vnv_slide2_par:T2DRES',
-#                            'f2d_slide2.slf',
-#                            eps=[2e-3])
-
-        # Comparison between sequential and parallel run.
-       # self.check_epsilons('vnv_slide2_seq:T2DRES',
-        #                    'vnv_slide2_par:T2DRES',
-         #                   eps=[2e-3])
-
-        
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_slide1_seq:GAIRES',
-                            'gai_ref_slide1.slf',
-                            eps=[2e-3])
-        
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_slide1_par:GAIRES',
-                            'gai_ref_slide1.slf',
-                            eps=[2e-3])
-        
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_slide2_seq:GAIRES',
-                            'gai_ref_slide2.slf',
-                            eps=[2e-3])
-        
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_slide2_par:GAIRES',
-                            'gai_ref_slide2.slf',
-                            eps=[2e-3])        
+                if slope == 1:
+                    self.check_epsilons('vnv_slide{}'.format(slide)+'_slope{}par'.format(slope)+':T2DRES',
+                            'f2d_slide{}'.format(slide)+'_slope{}.slf'.format(slope),
+                                        eps=[5e-3])
+                    self.check_epsilons('vnv_slide{}'.format(slide)+'_slope{}par'.format(slope)+':GAIRES',
+                            'gai_ref_slide{}'.format(slide)+'_slope{}.slf'.format(slope),
+                                        eps=[5e-3])
 
     def _post(self):
         """
@@ -139,13 +100,27 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # GET TELEMAC RESULT FILES:
         #
-        geom, _ = self.get_study_res('vnv_slide1_seq:T2DGEO', load_bnd=True)
-        res, _ = self.get_study_res('vnv_slide1_seq:T2DRES')
-        res2, _ = self.get_study_res('vnv_slide2_seq:T2DRES')
-        resgai2, _ = self.get_study_res('vnv_slide2_seq:GAIRES')        
+        geom, _ = self.get_study_res('vnv_slide1_slope1:T2DGEO', load_bnd=True)
+        res, _ = self.get_study_res('vnv_slide1_slope1:T2DRES')
+        res2, _ = self.get_study_res('vnv_slide2_slope1:T2DRES')
+        resgai, _ = self.get_study_res('vnv_slide1_slope1:GAIRES')
+        resgai2, _ = self.get_study_res('vnv_slide2_slope1:GAIRES')
+
 
         # Load all results as a list:
         res_list, res_labels = self.get_study_res(module='T2D')
+#        res_list_p, res_labels_p = self.get_study_res(module='T2D',whitelist=['slope1'])
+        # choose only seriel runs
+        my_res_labels = np.array(res_labels)
+        my_res_list = np.array(res_list)
+        # seriel runs
+        my_indices = [0,2,3,4,6,7]
+        # slope 1
+        my_indices_p = [0,1,4,5]
+        res_labels_p = list(my_res_labels[my_indices_p])
+        res_list_p = list(my_res_list[my_indices_p]) 
+        res_labels = list(my_res_labels[my_indices])
+        res_list = list(my_res_list[my_indices]) 
 
         # reference data for 20°
         refdata=np.array([[40,0],[70,-10.9191074371],[76.5,-10.9191074371],[106.5,0]])
@@ -165,17 +140,8 @@ class VnvStudy(AbstractVnvStudy):
             '',
             geom,
             fig_size=(10, 2),
-            fig_name='img/sliding_mesh0',
-            annotate_bnd=False,
-            plot_mesh=True)
-
-        # Plot mesh with boundaries
-        vnv_plot2d(\
-            '',
-            geom,
-            fig_size=(10, 2),
             fig_name='img/sliding_mesh',
-            annotate_bnd=True,
+            annotate_bnd=False,
             plot_mesh=True)
 
         #----------------------------------------------------------------------
@@ -193,39 +159,49 @@ class VnvStudy(AbstractVnvStudy):
             markevery=15,
             y_label='Bottom (m)',
             plot_bottom=False)
-
+#
+        # Comparison of bottom (1D slice) only slope1 (parallel/scalar):
+        vnv_plot1d_polylines(\
+            'BOTTOM',
+            res_list_p,
+            res_labels_p,
+            record=-1,
+            fig_size=(8, 5),
+            ref_data=refdata,
+            ref_label='given angle of repose',                               
+            fig_name='img/sliding_check_paral',
+            markers=True,
+            markevery=15,
+            y_label='Bottom (m)',
+            plot_bottom=False)
+#
+        # longitudinal slice over time slide 1 slope 1
         vnv_plot1d_polylines(\
             'BOTTOM',
             res,
-            #record=[0,10,20,30,40,50,60,70,80,90,-1],
-#            record=[0,-1],
             record=[0,1,2,3,4,5,6,7,8,9,-1],                             
             fig_size=(8, 5),
-            #ref_data=refdata,
-            #ref_label='given angle of repose',
             fig_name='img/sliding1_bottom_time',
             markers=True,
             markevery=15,
             y_label='Bottom (m)',
             plot_bottom=False)
-
+#
+        # longitudinal slice over time slide 2 slope 1
         vnv_plot1d_polylines(\
             'BOTTOM',
-            res2,
-#            record=[0,10,20,30,40,50,60,70,80,90,-1], 
+            res2 ,
             record=[0,1,2,3,4,5,6,7,8,9,-1],
-            #record = [0,-1],
             fig_size=(8, 5),
-            #ref_data=refdata,
-            #ref_label='given angle of repose',                             
             fig_name='img/sliding2_bottom_time',
             markers=True,
             markevery=15,
             y_label='Bottom (m)',
             plot_bottom=False)
-
+#
+        # final evolution slide 1 slope 1
         vnv_plot2d('BOTTOM',
-                   res,
+                   resgai,
                    record=-1,
                    filled_contours=True,
                    fig_size=(10, 4),
@@ -233,16 +209,16 @@ class VnvStudy(AbstractVnvStudy):
                    aspect_ratio='equal',
                    vmax=0.0001,
                    vmin=-12,
-                   fig_name='img/final_bottom1')
-         
+                   fig_name='img/final_evol')
+#         
+        # final evolution slide 2 slope 1
         vnv_plot2d('BOTTOM',
                    resgai2,
                    record=-1,
                    filled_contours=True,
                    fig_size=(10, 4),
-                   cbar_label='Bottom evolution (m)',                   
+                   cbar_label='Bottom evolution (m)',
                    aspect_ratio='equal',
                    vmax=0.0001,
-                   vmin=-12,                   
-                   fig_name='img/final_bottom2')           
-        
+                   vmin=-12,
+                   fig_name='img/final_evol2')

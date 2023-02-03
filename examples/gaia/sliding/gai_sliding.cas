@@ -1,4 +1,4 @@
-TITLE = 'Widening Channel Test'
+TITLE = 'Sliding'
 /-----------------------------------------------------------------------
 /     FILES NEEDED FOR GAIA
 /-----------------------------------------------------------------------
@@ -8,12 +8,11 @@ RESULTS FILE             = gai_sliding.slf
 /-----------------------------------------------------------------------
 / OUTPUT
 /-----------------------------------------------------------------------
-VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,E,B,M,W,X,TOB,1ES'
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,E,B,M,TOB,1ES'
 MASS-BALANCE                    = YES
 /-----------------------------------------------------------------------
 / NUMERICAL PARAMETERS
 /-----------------------------------------------------------------------
-/TIDAL FLATS                               = YES
 OPTION FOR THE TREATMENT OF TIDAL FLATS   = 1
 MINIMAL VALUE OF THE WATER HEIGHT         = 0.001
 FINITE VOLUMES                            = NO
@@ -24,21 +23,16 @@ CLASSES TYPE OF SEDIMENT                   = NCO
 BED LOAD FOR ALL SANDS                     = YES
 BED-LOAD TRANSPORT FORMULA FOR ALL SANDS   = 1
 MPM COEFFICIENT                            = 0.D0
-/SUSPENSION FOR ALL SANDS                   = NO / YES
-/SUSPENSION TRANSPORT FORMULA FOR ALL SANDS = 4
 CLASSES SEDIMENT DIAMETERS                 = 0.0001
 D90 SAND DIAMETER FOR ONLY ONE CLASS       = 0.00013
 CLASSES SEDIMENT DENSITY                   = 2650
-/CLASSES SETTLING VELOCITIES                = 0.007
 LAYERS NON COHESIVE BED POROSITY           = 0.4
 
 SLOPE EFFECT                               = YES
-FORMULA FOR SLOPE EFFECT                   = 1
-SEDIMENT SLIDE                             = YES
+/FORMULA FOR SLOPE EFFECT                   = 1
+/FORMULA FOR DEVIATION                      = 1
+/SEDIMENT SLIDE                             = 1
 FRICTION ANGLE OF THE SEDIMENT             = 20
 BETA                                       = 1.3
-/EQUILIBRIUM INFLOW CONCENTRATION           = YES
-/ not needed because mud is always with partheniades/krone and sand with ref. conc.
-/SETTLING LAG                               = YES
 ZERO                                       = 1e-12
 SECONDARY CURRENTS                         = NO

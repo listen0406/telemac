@@ -59,7 +59,7 @@ class VnvStudy(AbstractVnvStudy):
         del cas
         
         # Test for different slope-formulas with MPM 
-        for slope in [1, 2, 3, 4]:
+        for slope in [1, 2, 3]:
             t2d_steering_file = 't2d_yen-exp_slope{}.cas'.format(slope)
             gai_steering_file = 'gai_yen-exp_slope{}.cas'.format(slope)
 
@@ -69,9 +69,7 @@ class VnvStudy(AbstractVnvStudy):
             gai_cas = TelemacCas('gai_yen-exp.cas', get_dico('gaia'))
             gai_cas.set('BED-LOAD TRANSPORT FORMULA FOR ALL SANDS',1)
             gai_cas.set('FORMULA FOR SLOPE EFFECT', slope)
-            gai_cas.set('FORMULA FOR DEVIATION', slope)
-            if slope==4:
-              gai_cas.set('FORMULA FOR DEVIATION', 3)              
+            gai_cas.set('FORMULA FOR DEVIATION', slope)       
             gai_cas.write(gai_steering_file)
 
             self.add_study('vnv_slope{}'.format(slope),
@@ -176,15 +174,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_slope3:GAIRES',
                             'gai_ref_yen-exp_slope3.slf',
                             eps=[1e-4])        
-        # Comparison to reference file
-        self.check_epsilons('vnv_slope4:T2DRES',
-                            'f2d_yen-exp_slope4.slf',
-                            eps=[1e-4])        
 
-        # Comparison to reference file
-        self.check_epsilons('vnv_slope4:GAIRES',
-                            'gai_ref_yen-exp_slope4.slf',
-                            eps=[1e-4])      
 
     def _post(self):
         """
@@ -202,7 +192,7 @@ class VnvStudy(AbstractVnvStudy):
         res_list,res_labels = self.get_study_res(module='GAI')
         my_res_labels = np.array(res_labels)
         my_res_list = np.array(res_list)
-        my_indices = [0,2,4,5,6,7]
+        my_indices = [0,2,4,5,6]
         res_labels = list(my_res_labels[my_indices])
         res_list = list(my_res_list[my_indices])
 
