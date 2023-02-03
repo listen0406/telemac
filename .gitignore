@@ -37,6 +37,7 @@ documentation/*/*/*.log
 documentation/*/*/*.out
 documentation/*/*/*.ptc
 documentation/*/*/*.toc
+examples/*/*/doc/*.aux
 
 # Visual Studio Code workspace settings
 .vscode/*
