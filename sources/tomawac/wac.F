@@ -92,7 +92,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 !
       DOUBLE PRECISION DT_MIN,DT_MAX
-      DOUBLE PRECISION, PARAMETER :: DEG2RAD = ACOS(0.0D0)/90.0D0
       INTEGER          DUMMY,LT_WAC, IREC, IERR, I
 !
       INTEGER LT1
@@ -159,8 +158,8 @@
         DATE(1)=ADC
         DATE(2)=MDC-100*ADC
         DATE(3)=JDC-100*MDC
-        TIME(1)=INT(HDC-100.D0*dble(JDC))
-        TIME(2)=INT(DDC-100.D0*dble(HDC))
+        TIME(1)=INT(HDC-100.D0*DBLE(JDC))
+        TIME(2)=INT(DDC-100.D0*DBLE(HDC))
         TIME(3)=0
 !
 !.....1.5 READ ASCII FILES WITH COORDINATES OF POINTS FOR WHICH
@@ -190,7 +189,8 @@
           IF(DEBUG.GT.0)WRITE(LU,*)'BACK FROM  READ_SPECTRA_COORDS'
         ENDIF
 !
-        IF (INCLUS(COUPLING,'TOMAWAC2')) THEN
+        IF (INCLUS(COUPLING,'TOMAWAC2').OR.
+     &      INCLUS(COUPLING,'TOMAWACT3D2')) THEN
           CALL GET_MESH_NPTIR(WAC_FILES(WACGEO)%FMT,
      &       WAC_FILES(WACGEO)%LU,NPTIR,IERR)
         ENDIF
@@ -237,7 +237,8 @@
 
 !       RECEIVE DATA FROM TOMAWAC
 !                                                       WAC2
-          IF(INCLUS(COUPLING,'TOMAWAC2')) THEN
+          IF (INCLUS(COUPLING,'TOMAWAC2').OR.
+     &        INCLUS(COUPLING,'TOMAWACT3D2')) THEN
             IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE RECEIVE_COUPLE'
             CALL RECEIVE_COUPLE(1,NPOIN2,NVARTEL2TOM,TEL2TOM)
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE RECEIVE_COUPLE'
@@ -246,12 +247,30 @@
             CPL_WAC_DATA%H_TEL => H_TEL
             CPL_WAC_DATA%FX_WAC => FX_WAC
             CPL_WAC_DATA%FY_WAC => FY_WAC
-            CPL_WAC_DATA%UV_WAC => UV_WAC
-            CPL_WAC_DATA%VV_WAC => VV_WAC
+            CPL_WAC_DATA%UV_TEL => UV_TEL
+            CPL_WAC_DATA%VV_TEL => VV_TEL
             CPL_WAC_DATA%DIRMOY_TEL => DIRMOY_TEL
             CPL_WAC_DATA%HM0_TEL => HM0_TEL
             CPL_WAC_DATA%TPR5_TEL => TPR5_TEL
             CPL_WAC_DATA%ORBVEL_TEL => ORBVEL_TEL
+            IF(INCLUS(COUPLING,'TOMAWACT3D2')) THEN
+              CPL_WAC_DATA%WIPDXW => WIPDX
+              CPL_WAC_DATA%WIPDYW => WIPDY
+              CPL_WAC_DATA%USTW => USTW
+              CPL_WAC_DATA%VSTW => VSTW
+              CPL_WAC_DATA%WSTW => WSTW
+              CPL_WAC_DATA%ZTELW => ZTELW
+    !          CPL_WAC_DATA%NZW = NPLAN
+              CPL_WAC_DATA%WIPW => WIPW
+              CPL_WAC_DATA%FDXW => FDXW
+              CPL_WAC_DATA%FDYW => FDYW
+              CPL_WAC_DATA%FBXW => FBXW
+              CPL_WAC_DATA%FBYW => FBYW
+              CPL_WAC_DATA%CFWCW => CFWCW
+              CPL_WAC_DATA%FDKW => FDKW
+              CPL_WAC_DATA%FWX => FWXW
+              CPL_WAC_DATA%FWY => FWYW
+            ENDIF
           ENDIF
         ENDIF!     Fin COUPLAGE
 !
@@ -314,7 +333,8 @@
      &         (PART.EQ.WAC_CPL_RUN.AND.LT_WAC.EQ.1)) THEN
             IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE CORMAR'
             CALL CORMAR(PART, CPL_WAC_DATA%U_TEL,
-     &           CPL_WAC_DATA%V_TEL,CPL_WAC_DATA%H_TEL)
+     &           CPL_WAC_DATA%V_TEL,CPL_WAC_DATA%H_TEL, 
+     &        CPL_WAC_DATA%UV_TEL, CPL_WAC_DATA%VV_TEL)
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CORMAR'
             DO IP=1,NPOIN2
               IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=0.9D0*PROMIN
@@ -405,7 +425,7 @@
             CALL SEMIMP( F,    CF,     XK, NF, NDIRE, NPOIN2,
      &      IANGNL, TSTOT, TSDER, TOLD,  TNEW, TRA35, TRA36,
      &      TRA37,  TRA38, TRA39, T1,    T2,   T3,     T4,
-     &      MDIA,  IANMDI, COEMDI, FBOR)
+     &      MDIA,  IANMDI, COEMDI, FBOR, PART)
 
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SEMIMP'
           ENDIF
@@ -434,9 +454,8 @@
             IF(COURAN.OR.PART.EQ.WAC_CPL_RUN) THEN
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TRANSF'
               IF(LT.GE.GRADEB.AND.MOD(LT-GRADEB,GRAPRD).EQ.0) THEN
-                CALL TRANSF(TSTOT, F,   XK, ITR11, ITR12,ITR13, TRA31,
-!     WORK ARRAY UNTIL CALL ECRSPE BELOW
-     &               TRA32, NPOIN2, NDIRE,NF)
+                CALL TRANSF(TSTOT, F,   XK, ITR11, ITR12,ITR13, TRA40,
+     &               TRA41, NPOIN2, NDIRE,NF)
               ENDIF
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TRANSF'
             ENDIF
@@ -477,8 +496,7 @@
             IF(CPL_WAC_DATA%COUPL3D) THEN
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TRANSF'
               CALL TRANSF(TSTOT, F,    XK,    ITR11, ITR12,ITR13,
-!     WORK ARRAY UNTIL CALL ECRSPE BELOW TRA32 IS USED IN FRIC3D
-     &        TRA31, TRA32, NPOIN2, NDIRE, NF)
+     &        TRA40, TRA41, NPOIN2, NDIRE, NF)
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TRANSF'
 !     DISSIPATION DUE TO DEPTH-INDUCED WAVE BREAKING
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FDISS3D'
@@ -507,21 +525,34 @@
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WIPJ'
 !
 !     WAVE ENHANCED MIXING
+              CALL TOTNRJ( VARIAN, TSTOT, NF, NDIRE, NPOIN2)
+              DO IP=1,NPOIN2
+                IF (VARIAN(IP).GE.0) THEN
+                  HM0(IP)=4.D0*SQRT(VARIAN(IP))
+                ELSE
+                  HM0(IP)=0
+                ENDIF   
+              ENDDO
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FDISSK'
               CALL FDISSK( CPL_WAC_DATA%FDKW%R, NPOIN2, NDIRE, F,
-     &             CPL_WAC_DATA%ZTELW%R,CPL_WAC_DATA%NZW, TRA38, TRA37,
+     &             CPL_WAC_DATA%ZTELW%R,CPL_WAC_DATA%NZW, HM0, TRA37,
      &             NF)
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FDISSK'
 
 !     FRICTION COEFFICIENT - WAVES+CURRENTS
-
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE VITFON'
               CALL VITFON(VIFOND, TSTOT, XK, NF,
      &             NPOIN2,NDIRE)
-              IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FRIC3D'
 !     MODIFIED COEFFICIENT TO TAKE INTO ACCOUNT WAVES+CURRENTS
+              CALL TETMOY( TRA40, TSTOT, NDIRE, NF  , NPOIN2)
+              IF(TRIGO) THEN
+                DO IP=1,NPOIN2
+                  TRA40(IP)=(PISUR2-TRA40(IP))
+                ENDDO
+              ENDIF
+              IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FRIC3D'
               CALL FRIC3D
-     &             ( CPL_WAC_DATA%CFWCW, NPOIN2, TRA32,
+     &             ( CPL_WAC_DATA%CFWCW, NPOIN2, TRA40,
      &             CPL_WAC_DATA%U_TEL, CPL_WAC_DATA%V_TEL, VIFOND)
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FRIC3D'
 !     SURFACE STRESS DUE TO WIND INPUT ENERGY AND WHITECAPPING
@@ -554,16 +585,10 @@
 !     OF THE PRINTS TO RESULT FILE, WHICH IS NOT MANDATORY
 !
 !     STSTOT WORK ARRAY (ABSOLUTE FREQUENCY) IN ALL THIS IF BLOCK
-            CALL TRANSF(TSTOT, F, XK, ITR11, ITR12,ITR13, TRA31, TRA32,
+            CALL TRANSF(TSTOT, F, XK, ITR11, ITR12,ITR13, TRA40, TRA41,
      &           NPOIN2,NDIRE, NF)
             CALL RADIAT(CPL_WAC_DATA%FX_WAC%R, CPL_WAC_DATA%FY_WAC%R,
      &           XK, TSTOT, CG, TSDER, TRA36, TRA37, TRA38, TRA39)
-            IF(VENT) THEN
-              CALL OV('X=Y     ', X=CPL_WAC_DATA%UV_WAC%R, Y=SUV%R,
-     &             DIM1=NPOIN2)
-              CALL OV('X=Y     ', X=CPL_WAC_DATA%VV_WAC%R, Y=SVV%R,
-     &             DIM1=NPOIN2)
-            ENDIF
             IF(INCLUS(COUPLING,'SISYPHE').OR.INCLUS(COUPLING,'GAIA'))
      &      THEN
 !     3 VARIABLES THAT WILL BE TRANSMITTED TO SISYPHE OR GAIA
@@ -574,12 +599,12 @@
             IF(TRIGO) THEN
               DO IP=1,NPOIN2
                 CPL_WAC_DATA%DIRMOY_TEL%R(IP) =
-     &               (PISUR2-CPL_WAC_DATA%DIRMOY_TEL%R(IP))*GRADEG
+     &               (PISUR2-CPL_WAC_DATA%DIRMOY_TEL%R(IP))*RADDEG
               ENDDO
             ELSE
               DO IP=1,NPOIN2
                 CPL_WAC_DATA%DIRMOY_TEL%R(IP) =
-     &               CPL_WAC_DATA%DIRMOY_TEL%R(IP)*GRADEG
+     &               CPL_WAC_DATA%DIRMOY_TEL%R(IP)*RADDEG
               ENDDO
             ENDIF
 !     SIGNIFICANT WAVE HEIGHT
@@ -669,11 +694,12 @@
 !   SEND DATA BACK TO TELEMAC
 !
 !                                                       WAC2
-      IF (INCLUS(COUPLING,'TOMAWAC2')) THEN
+      IF (INCLUS(COUPLING,'TOMAWAC2').OR.
+     &      INCLUS(COUPLING,'TOMAWACT3D2')) THEN
         !CONVERT DIRECTIONS
         DO I=1,NPOIN2
-          COSDIR_TEL%R(I) = COS(DEG2RAD*DIRMOY_TEL%R(I))
-          SINDIR_TEL%R(I) = SIN(DEG2RAD*DIRMOY_TEL%R(I))
+          COSDIR_TEL%R(I) = COS(DEGRAD*DIRMOY_TEL%R(I))
+          SINDIR_TEL%R(I) = SIN(DEGRAD*DIRMOY_TEL%R(I))
         ENDDO
         CALL SEND_COUPLE(2,NPOIN2,NVARTOM2TEL,TOM2TEL)
       ENDIF

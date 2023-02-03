@@ -18,7 +18,8 @@ control the data used by \telemac{2D} a \fortran Structure called "instance"
 containing all global variables of \telemac{2D} is used. A part of this
 structure is presented below.  In addition, some functions, described below,
 are available in order to handle that structure. All the instance functions can
-be found in the \fortran module \verb!m_instance_t2d! (Here is small part of the instance).
+be found in the \fortran module \verb!m_instance_t2d! (here is small part of
+the instance).
 
 \begin{lstlisting}[language=Fortran]
 type instance_t2d
@@ -66,8 +67,8 @@ manipulate it:
 \item \verb!CREATE_INSTANCE_T2D!. This function creates new instance and
   returns the id of that instance.
 \item \verb!UPDATE_INSTANCE_T2D!. This function updates the link of the
-  instance with the variables in declarations\_module.f. This is necessary as we
-    are using pointers some are initialised later in the computation.
+  instance with the variables in declarations\_module.f. This is necessary as
+  we are using pointers some are initialised later in the computation.
 \item \verb!DELETE_INSTANCE_T2D!. This function deletes the instance and make
   the id available.
 \end{itemize}
@@ -79,15 +80,16 @@ In order to add access to a new variable via the API, the following steps must
 be done:
 
 \begin{enumerate}
-\item Get the name of the variable in \verb!declarations_telemac2d! and add ",
-  TARGET" in its declaration.
+\item Get the name of the variable in \verb!declarations_telemac2d! and add ``,
+  TARGET'' in its declaration.
 \item Add that variable in the instance structure (file
   \verb!api_instance_t2d.f!).
 \item Add the initialisation in \verb!update_instance_t2d!.
-\item Add the variable in the get/set (do not forget the array ones) function that befits it.
+\item Add the variable in the get/set (do not forget the array ones) function
+  that befits it.
 \item Add the size of the variable in \verb!get_var_size_t2d_d!.
 \item Add the type of the variable in \verb!get_var_type_t2d_d!.
-\item Add the variable in \verb!GET_VAR_LIST_T2D_D!.
+\item Add the variable in \verb!SET_VAR_LIST_T2D_D!.
 \item Increase the value of \verb!t2d_nb_var! in \verb!api_handle_var_t2d.f!.
 \end{enumerate}
 
@@ -125,13 +127,13 @@ Then to run the script just do:
 ./add_api_variable.sh desc_file.csv
 \end{lstlisting}
 
-The last thing to do is to add ", TARGET" in the
-declarations\_\textit{module}.f file for each of the variables added.
+The last thing to do is to add ``, TARGET'' in the
+declarations\_\textit{module}.f file for each of the added variable.
 
 %
-%--------------------------------------------------------------------------------
-\section{Coding Convention}
-%--------------------------------------------------------------------------------
+%------------------------------------------------------------------------------
+\section{Coding conventions}
+%------------------------------------------------------------------------------
 %
 \begin{WarningBlock}{Warning:}
 \centering
@@ -142,8 +144,8 @@ $1$ to $npoin$ and in python is considered from $0$ to $(npoin-1)$
 
 \subsection{\fortran part of API}
 
-The \fortran part of \telemacsystem API is submitted to the main rules presented
-in the developer guide.
+The \fortran part of the \telemacsystem API is submitted to the main rules
+presented in the developer guide.
 
 \subsection{\TelApy{} module}
 
@@ -165,9 +167,9 @@ number of warnings and errors found in different files. The messages are
 classified under various categories such as errors and warnings.
 
 %
-%--------------------------------------------------------------------------------
+%------------------------------------------------------------------------------
 \section{Validation}
-%--------------------------------------------------------------------------------
+%------------------------------------------------------------------------------
 %
 An example of each module/coupling should be added in
 \verb!examples/python3/TelApy_api/vnv_api.py! this example should do a double
@@ -176,18 +178,18 @@ run and do some get/set (see other file for example).
 The option \verb!--api! can be used in \verb!validate_telemac.py!. This will do
 the following for each \verb!vnv_*.py! :
 \begin{itemize}
-  \item Every time a study (vnv\_1) is added in the "pre" function it will add a
-    new command (vnv\_1\_api).
+  \item Every time a study (vnv\_1) is added in the ``pre'' function it will
+    add a new command (vnv\_1\_api).
   \item Then it will copy all the files in the study folder (vnv\_1) into the
     api folder (vnv\_1\_api).
   \item If some files are used for multiple keywords (for example in coupling
     or with the RESTART FILE being used as GEOMETRY FILE as well) which is not
     allowed with the api a copy will be made and the steering modified
     accordingly.
-  \item The command used in the api study (vnv\_1\_api) will be "mpirun -n x
-    template.py module cas --double-run". This will two run of the case using
-    the \TelApy{} module. We add the option double-run which will run the api two
-    times. This is to check that variable are properly initialised.
+  \item The command used in the api study (vnv\_1\_api) will be ``mpirun -n x
+    template.py module cas --double-run''. This will two run of the case using
+    the \TelApy{} module. We add the option double-run which will run the api
+    twice. This is to check that variable are properly initialised.
   \item Finally we add a binary-wise comparison of all the output file of the
     study (vnv\_1) versus the one of the api command (vnv\_1\_api).
 \end{itemize}

@@ -1,8 +1,8 @@
-\chapter{\telemacsystem{} development plan}
+\chapter{The \telemacsystem{} development plan}
 \label{devplan}
 
 The development plan describes explicitly all the processes on the software
-during the life cycle of the \telemacsystem{} code and insures its Quality.
+during the life cycle of the \telemacsystem{} code and ensures its Quality.\\
 
 The \telemacsystem{} activity is decomposed into three main activities that are
 described in Chapter~\ref{devact}:
@@ -14,29 +14,29 @@ described in Chapter~\ref{devact}:
 
 \section{Rights to commit new developments}
 
-People intervening in the development of \telemacsystem{} can be divided in the
-following groups:
+People involved in the development of the \telemacsystem{} can be divided into
+the following groups:
 \begin{itemize}
-\item \textbf{The \telemacsystem{} development team (TDT)}: To be a part of the
+\item \textbf{The \telemacsystem{} development team (TDT)}: to be a part of the
   TDT you need to have writing access on the GitLab repository. To be in
   the development team, the developer must have read the developer guide and
   the SQP in order to apply it to its future developments. The PM is a member
   of the TDT\@.
-\item \textbf{Developers from EDF units}: They are developers from one of the
+\item \textbf{Developers from EDF units}: they are developers from one of the
   group of EDF and are developing for the \telemacsystem{} project. It is
   recommended that they follow the \telemacsystem{} workshop. They will need to
   contact a member of the TDT to integrate their development.
-\item \textbf{Non EDF developers working with EDF}: They can be subcontractors,
+\item \textbf{Non EDF developers working with EDF}: they can be subcontractors,
   interns, PhD students or any other partners working with EDF\@. It is also
   recommended that they follow the \telemacsystem{} workshop. The follow-up of
   the development will have to be done by a members of the TDT\@.
 \item \textbf{Open source community, academic and industrial partners}:
-  \telemacsystem{} is an open source code under GNU-GPL\@. Anyone can get the
-  source and develop his own version. But for a development to be integrated in
-  the official version, it must be studied by the TDT and follow the process
-  described in~\ref{dev}. If the integration is validated, the delivery of the
-  evolution for the code must go through a member of the TDT
-  (See~\ref{devint}).
+  The \telemacsystem{} is an open source code under GNU-GPL\@. Anyone can get
+  the source and develop their own version. But for a development to be
+  integrated into the official version, it must be studied by the TDT and
+  follow the process described in~\ref{dev}. If the integration is validated,
+  the delivery of the evolution for the code must go through a member of the
+  TDT\@ (See~\ref{devint}).
 \end{itemize}
 
 \section{Life cycle of a development}
@@ -44,29 +44,29 @@ following groups:
 \subsection{Definition of a development}
 \label{defdev}
 
-A development represents a modification on the source code of \telemacsystem{},
-its documentation and its dedicated tools. (i.e.\ everything that is under the
-configuration, see~\ref{conf}). The developments are categorised in three types
-of maintenance:
+A development represents a modification on the source code of the
+\telemacsystem{}, its documentation and its dedicated tools. (i.e.\ everything
+that is under the configuration, see~\ref{conf}). The developments are
+classified into three types of maintenance:
 \begin{itemize}
-\item \textbf{Evolution maintenance}: This maintenance aims to upgrade the
+\item \textbf{Evolution maintenance}: this maintenance aims to upgrade the
   software in order to:
   \begin{itemize}
   \item Break limits of some existing functionalities (performance, strength,
     precision\ldots).
-  \item Develops new functionalities to satisfy new needs or demands.
+  \item Develop new functionalities to satisfy new needs or demands.
   \end{itemize}
-  Those evolutions can be developments of new features made by one of EDF Units.
-  They can also originate from an outside developer and been brought in by the
-  PM\@.
-  Every maintenance must be joined with a GitLab Issue ticket. This ticket will allow
-  the PM to have a general view of the work in progress in the code. According
-  to the size of the development, it can even be presented by the developer in
-  an ADEPHE meeting, this will allow the TDT do evaluate the impact of the
-  development and maybe advise the developer on what to do. The development
+  These evolutions can be developments of new features made by one of EDF
+  Units. They can also originate from an outside developer and been brought in
+  by the PM\@.
+  Each evolution must be associated with a GitLab issue and merge request.
+  This allows the PM to get a general overview of the work in progress.
+  Depending on the size of the development, it can even be presented by the
+  developer in an ADEPHE meeting. This allows the TDT to evaluate the impact of
+  the development and maybe advise the developer on what to do. The development
   must be validated by one of the CHs.
-\item \textbf{Corrective maintenance}: The corrective maintenance is the
-  removal of an anomaly in the code or the documentation. A bug can be:
+\item \textbf{Corrective maintenance}: the corrective maintenance is the
+  removal of an anomaly in the code or documentation. Such an anomaly can be:
   \begin{itemize}
   \item A problem in the code, a mistake in the documentation, an error in the
     GUI\@.
@@ -74,11 +74,11 @@ of maintenance:
     process.
   \item A problem in the implementation detected by user.
   \end{itemize}
-  Corrective maintenance must also be coupled with a GitLab Issue ticket if that
-  maintenance is also to applied for the current stable version.
-\item \textbf{Adaptive maintenance}: The adaptive maintenance concerns
-  evolution in the code to comply with a change of environment (Operating
-  System, compiler, new cluster\ldots).
+  Corrective maintenance must also be coupled with a GitLab issue and merge
+  request if the fix is also to be applied to the current stable version.
+\item \textbf{Adaptive maintenance}: the adaptive maintenance concerns
+  evolution in the code in order to comply with a change of environment
+  (Operating System, compiler, new cluster\ldots).
 \end{itemize}
 
 \subsection{Life cycle of a \telemacsystem{} development}
@@ -94,7 +94,7 @@ on the Figure~\ref{cycle}. Those steps will be described in the next sections.
   \tikzstyle{bigbox} = [draw, thin, rounded corners, rectangle]
   \tikzstyle{box} = [draw, thick, fill=white, rounded corners, rectangle]
   % Creation of the nodes
-  \node (ISSUE) [task] {1. Ticket on GitLab};
+  \node (ISSUE) [task] {1. Issue on GitLab};
   \node (CHs) [task, below of=ISSUE] {2. CHs};
   \node (IMPL) [task, below of=CHs] {3. Implementation};
   \node (null2) [right of=IMPL, node distance=9em] {};
@@ -134,8 +134,8 @@ The different steps are:
 \end{enumerate}
 
 This development cycle is based on a V scheme life cycle, it contains those
-different steps and the different types of testing (See next paragraph). To be
-more precise it is more of spiral cycle in which the V cycle is read
+different steps and the different types of testing (see next paragraph). To be
+more precise, it is more of spiral cycle in which the V cycle is read
 iteratively in order to improve the quality gradually.
 
 \section{Description of the development steps}
@@ -143,29 +143,30 @@ iteratively in order to improve the quality gradually.
 
 \subsection{Proposal step}
 
-Every demand must go through the proposal step may it be a corrective,
-adaptive, evolution maintenance (See Section~\ref{defdev} for a definition).
+Every demand must go through the proposal step, may it be a corrective,
+adaptive, evolution maintenance (see Section~\ref{defdev} for a definition).\\
 
-This proposal is given to the TDT with a ticket on GitLab
-(\url{https://gitlab.pam-retd.fr/otm/telemac-mascaret/-/issues}).
+This proposal is given to the TDT by creating a new GitLab issue
+(\url{https://gitlab.pam-retd.fr/otm/telemac-mascaret/-/issues}).\\
 
 The goal of this proposal is to:
 \begin{itemize}
-\item Inform the CHs of the development proposed.
+\item Inform the CHs of the proposed development.
 \item Give more information on the impact in the software.
 \item Plan and organise the resources for the development.
 \item To prepare the validation in ADEPHE if necessary.
 \end{itemize}
 
-\textbf{In charge}: The proposer.
+\textbf{In charge}: the proposer.
 
-\textbf{Documents}: The Issue ticket.
+\textbf{Documents}: the GitLab issue.
 
 \subsection{Job repartition step}
 
-When the cue ticket is published, the CHs have to determine if the development
-must be followed by the TDT\@. This mainly concerns evolution maintenance but
-can also concern corrective maintenance if it has a major impact on the code.
+When the GitLab issue is published, the CHs have to determine if the
+development must be followed by the TDT\@. This mainly concerns evolution
+maintenance but can also concern corrective maintenance if it has a major
+impact on the code.\\
 
 The goal of this step is:
 \begin{itemize}
@@ -176,9 +177,9 @@ The goal of this step is:
   keywords and structure. In particular guiding the developer towards a reusing
   of existing routines.
 \item In case of a corrective maintenance it studies the impact on the
-  Validation and Verification process.
+  Verification and Validation process.
 \item To help the developer in its choice of algorithm and implementation.
-\item To discuss the test cases for Validation and Verification.
+\item To discuss the test cases for Verification and Validation.
 \item To estimate the impact on the documentation.
 \end{itemize}
 
@@ -186,75 +187,81 @@ The goal of this step is:
 
 \textbf{Documents}:
 \begin{itemize}
-\item Input: The Issue ticket.
-\item Output: Update of evolution on the Issue ticket.
+\item Input: the GitLab issue.
+\item Output: update of evolution on the issue.
 \end{itemize}
-
 
 \subsection{Implementation step}
 
-This is the coding part of what was specified in the Issue ticket, with the
-modifications that the discussion during the ADEPHE could have generated.
+This is the coding part of what was specified in the GitLab issue, with the
+modifications that the discussion during the ADEPHE could have generated.\\
 
-The developer must follow the coding convention given in the developer guide of
-\telemacsystem. All the developments are done under a configuration handling
-tool, for each development a branch is created dedicated to that development.
+The developer must follow the coding conventions given in the developer guide
+of the \telemacsystem. All the developments are done under a version control
+tool. For for each development, a branch dedicated to that development needs to
+be created and a GitLab merge request 
+(https://gitlab.pam-retd.fr/otm/telemac-mascaret/-/merge\_requests)
+must be opened to keep track of the development updates.\\
 
 The control of the implementation is made by running the \telemacsystem{}
-validation. If possible for an evolution maintenance it is good to add a test
-case that checks the new functionality if one does not exist.
+validation. When possible, in the case of evolutionary maintenance, it is
+preferable to add a test case that checks the new functionalitiy, if one does
+not exist.\\
 
 The development must be done on a branch and follow the development version (or
-main, see Section~\ref{conf} for a definition) using a configuration handling
-tool. It is strongly recommended to keep up to date with the development
-version as often as possible. This lessens the workload of that process
-compared to doing it at the end of the development.
+main, see section~\ref{conf} for a definition). It is strongly recommended to
+keep up to date with the development version as often as possible. This lessens
+the workload of that process compared to what would need to be done at the end
+of the development.\\
 
-It is also recommended to use developing tools during the development like a
-debugger (gdb, totalview), valgrind for memory leak.
+It is also recommended to use developer tools during the development, such as a
+debugger (GDB, TotalView), a memory leak detector (valgrind) and a code editor
+(Atom, Emacs, Visual Studio Code\ldots) or an IDE (Code::Blocks, Visual
+Studio\ldots)\\
 
-The Issue ticket is updated as the implementation goes on.
+The GitLab merge request is updated as the implementation goes on.\\
 
-\textbf{In charge}: The developer.
+\textbf{In charge}: the developer.
 
 \textbf{Documents}:
 \begin{itemize}
-\item Input: Issue ticket, developer manual, verification and validation test cases.
+\item Input: GitLab issue and merge request, developer manual, verification and
+   validation test cases.
 \item Output: source code, test cases, results of tests.
 \end{itemize}
 
 \subsection{Verification step}
 
 The Verification and Validation process is deeply linked with the
-implementation process. This process aims to verify the code on the algorithm
-level and the whole model using the Validation and Verification test cases
-(even if a small part of the code was modified like during a corrective and
-adaptive maintenance). This is then complementary (even redundant) with the
-Verification done during the implementation. The Verification and Validation
-are explained in Chapter~\ref{vv}.
+implementation process. This process aims to verify the code at the level of
+the algorithm and the whole model using the Verification and Validation test
+cases (even if a small part of the code has been modified, like during a
+corrective and adaptive maintenance). This is then complementary (even
+redundant) with the verification done during the implementation. The
+Verification and Validation process is explained in Chapter~\ref{vv}.\\
 
-As mentioned in the previous paragraph every development must contain
-Validation and Verification test cases:
+As mentioned in the previous paragraph, every development must contain
+Verification and Validation test cases:
 \begin{itemize}
-\item Evolution maintenance: For an evolution of the code at least one
+\item Evolution maintenance: for an evolution of the code at least one
   Verification and one Validation case must be added if existing cases cannot
   be used. The choice of those cases are discussed with the TDT\@.
 \item Corrective and adaptive maintenance: All the test cases must be rerun.
 \end{itemize}
 
-\textbf{In charge}: The developer.
+\textbf{In charge}: the developer.
 
 \textbf{Documents}:
 \begin{itemize}
-\item Input: Issue ticket, validation manual, ticket for each case.
-\item Output: update of Issue ticket, \LaTeX\xspace documentation follow the validation
-standard for each test case.
+\item Input: GitLab issue and merge request, validation manual.
+\item Output: update of GitLab issue and merge request, \LaTeX\xspace the
+  documentation follows the validation standard for each test case.
 \end{itemize}
 
 \subsection{Documentation step}
 
 The \telemacsystem{} technical documentation is composed of the following manuals:
-The five below are duplicated for each \telemacsystem{} module.
+The five below are duplicated for each the \telemacsystem{} module.
 \begin{itemize}
 \item \textbf{Reference Manual}: describes every keyword in the dictionary of
   one module.
@@ -268,73 +275,71 @@ The five below are duplicated for each \telemacsystem{} module.
 \end{itemize}
 
 \begin{itemize}
-\item \textbf{Online Manual (Doxygen)}: This documentation is linked with the
-  source code (it is built by using special comment written in the source code),
-  it describes the functions and structures of the source code.
+\item \textbf{Online Manual (Doxygen)}: this documentation is linked with the
+  source code (it is built by using special comment written in the source
+  code). It describes the functions and structures of the source code.
 \item \textbf{Developer Manual}: describes all the actions a developer might
   have to do during a development. It also defines the programming convention.
-\item \textbf{NEWS.txt}: list for every release the new functionalities and the
+\item \textbf{NEWS.txt}: for every release, lists the new functionalities and
   corrections.
 \end{itemize}
 
-The documentations are under configuration handler (Git) in \LaTeX\xspace
+The documentations are under a configuration handler (Git) in \LaTeX\xspace
 format. The documentation is under the responsibility of the Doc Handler and
 the CHs.
 
-Depending on the type of development a few cases can occur:
+Depending on the type of development, a few cases can occur:
 \begin{itemize}
-\item \textbf{Evolution Maintenance}: For a new functionality of the code, a
+\item \textbf{Evolution Maintenance}: for a new functionality of the code, a
   new section must be added in the theory guide describing the new physics and
   in the user manual showing how to use that functionality. The Online
-  documentation must be updated as well. Update of the \textbf{NEWS.txt} with
-  the new development.
-\item \textbf{Corrective, adaptive Maintenance}: If the development has an
+  documentation as well as the \textbf{NEWS.txt} file must also be updated.
+\item \textbf{Corrective, adaptive Maintenance}: if the development has an
   impact on the documentation, it must be updated by the developer. If the
-  development is to be merged on the version branch the \textbf{NEWS.txt}
-  should be updated as well.
+  development is to be merged on the version branch, the \textbf{NEWS.txt} file
+  should also be updated.
 \end{itemize}
 
-In any case the modification must go through the Doc Handler and must be
-validated by the CHs and the PM\@.
+In any case, the modification must go through the Doc Handler and must be
+validated by the CHs and the PM\@.\\
 
-\textbf{In charge}: The Doc Handler.
+\textbf{In charge}: the Doc Handler.
 
 \textbf{Documents}:
 \begin{itemize}
-\item Input: All the documentation.
-\item Output: The updated documentation.
+\item Input: all the documentation.
+\item Output: the updated documentation.
 \end{itemize}
 
 \subsection{Integration step}
 
 The integration step concerns the restitution of a development into the
-main branch of the \telemacsystem{} (main, see~\ref{conf}).
+main branch of the \telemacsystem{} (main, see~\ref{conf}).\\
 
 The integration step is composed of the following steps:
 \begin{itemize}
 \item Designing the member of the TDT in charge of the integration of the
   development.
-\item Integration of the verification and validation cases under the
+\item Integration of the Verification and Validation cases under the
   supervision of the V\&V Handler.
 \end{itemize}
 
 Not following those steps allows the CHs to refuse the integration and even
-remove it from the development version.
+remove it from the development version.\\
 
 \textbf{Presentation of the development in ADEPHE}
 
-The ADEPHE meeting are monthly.
+The ADEPHE meetings are monthly.
 To be allowed in ADEPHE, a developer must have:
 \begin{itemize}
-\item Synchronized its branch with the latest version of the main branch
-  (main).
+\item Synchronized their branch with the latest version of the main branch.
 \item Verified that the code follows the programming rules.
 \item Added the new test cases for the development.
-\item Validated his branch on the Validation tools (CIS).
-\item Updated the Issue ticket.
+\item Validated their branch using the validation tools (CIS).
+\item Updated the GitLab merge request.
 \end{itemize}
 
-During the ADEPHE the person in charge of the development must present:
+During the ADEPHE, the person in charge of the development must present:
 \begin{itemize}
 \item The development and how it was implemented: the functionalities if it is
   an evolution maintenance, in case of a corrective, adaptive maintenance: the
@@ -358,27 +363,25 @@ In case of a disagreement in the TDT the PM has the final word.
 
 \textbf{Documents}:
 \begin{itemize}
-\item Input: Issue ticket, documentation.
-\item Output: update of Issue ticket.
+\item Input: GitLab merge request, documentation.
+\item Output: update of the GitLab merge request.
 \end{itemize}
 
 \textbf{Integration}
 
-After the green light of the TDT the person in charge of the integration has to
-do the following actions:
+After the green light of the TDT, the person in charge of the integration has
+to do the following actions:
 \begin{itemize}
-\item Push the development and the documentation modifications into the \telemacsystem{}
-main branch.
-\item Integrate the Validation and Verification cases in the cases database.
-\item Close the Issue ticket.
+\item Accept the merge request.
+\item Close the GitLab issue.
 \end{itemize}
 
 \textbf{In charge}: TDT\@.
 
 \textbf{Documents}:
 \begin{itemize}
-\item Input: Issue ticket.
-\item Output: update of Issue ticket, documentation, sources.
+\item Input: GitLab merge request.
+\item Output: update of GitLab merge request, documentation, sources.
 \end{itemize}
 
 \subsection{Checklists for Developer and for Integrator}
@@ -392,38 +395,40 @@ The following checklist describes the actions that the integrator must follow:
 
 \section{Maintenance}
 
-In this part the maintenance concerns only the corrective and adaptive maintenance.
+In this part, the maintenance concerns only the corrective and adaptive
+maintenance.\\
 
 The \telemacsystem{} project is in charge of the non-regression of the
-\telemacsystem{} functionalities on the Verification and Validation test base.
+\telemacsystem{} functionalities on the Verification and Validation test
+base.\\
 
 The \telemacsystem{} project is also in charge of the adaptive maintenance (see
-Section~\ref{defdev}).
+Section~\ref{defdev}).\\
 
 The project in charge of other developments is in charge of the corrective
 maintenance for their developments. But a help from the TDT is possible in
 case of big difficulties. If the bug is easy to correct the TDT can, with the
-authorisation of the person on charge, correct the bug themselves.
+authorisation of the person on charge, correct the bug themselves.\\
 
 In any case the development must follow the development step described in
-Section~\ref{lifecycle} and summarised in Figure~\ref{cycle}.
+Section~\ref{lifecycle} and summarised in Figure~\ref{cycle}.\\
 
-If the bug is also in the version branch it should also be merged there and an Issue
-ticket or Merge ticket (https://gitlab.pam-retd.fr/otm/telemac-mascaret/-/merge\_requests) must be created.
+If the bug is also in the latest version branch, it should also be merged there
+and an issue and merge request must be created.\\
 
 \textbf{Removal of a functionality}
 
 The CHs can decide to remove a functionality if it has become obsolete or
 irrelevant. This decision must be validated by the PM\@. The CHs must warn the
-user community.
+user community.\\
 
 The removal of a functionality can only happen on the main branch, it is not
-retroactive.
+retroactive.\\
 
 The removal of a functionality concerns:
 \begin{itemize}
-\item The source code and the library linked.
-\item If there are any, the verification and validation impacted.
+\item The source code and the linked library.
+\item If there are any, the impacted verification and validation.
 \item The documentation.
 \end{itemize}
 
@@ -433,48 +438,48 @@ The removal of a functionality concerns:
 An integration from the open-source community must follow the same process as
 an internal development.
 
-\section{Configuration handling}
+\section{Configuration management}
 \label{conf}
 
-\subsection{Tools of configuration handling}
+\subsection{Version control}
 
 The different versions of the elements of the \telemacsystem{} software are
-handled by a version control tool. Those tools allow to track the evolution and
-ease the collaboration between multiple developers. Nonetheless, in addition to
-those tools the source are backed up on the EDF network NOE\@.
+handled by a version control tool. Such a tool allows to track the evolutions
+of the source code and ease the collaboration between multiple developers\@.\\
 
-The version control tool used is Git (GitLab) which allows to rebuild any
-version. The Git repository is based at the following address:
+The version control tool that is used for the \telemacsystem{} is Git, which 
+allows to clone any revision of the source code with the entire modification
+history. The official Git repository of the software is hosted on a GitLab
+server and is accessible at the following URL:
 \url{https://gitlab.pam-retd.fr/otm/telemac-mascaret}.
 
-\subsection{Elements of the configuration}
+\subsection{Elements under version control}
 
-The elements of the \telemacsystem{} software concerned by the configuration
-control are the source code, the environment script, the documentation and the
-test cases.
+The elements of the \telemacsystem{} software concerned by the version control
+are the source code, the environment scripts, the documentation and the test
+cases.
 
 \subsection{Type of version}
 
-\textbf{\telemacsystem{} official or reference version}
+\textbf{The \telemacsystem{} official or reference version}
 
 An official (or reference) version is a version handled by the \telemacsystem{}
-project. The official version are:
+project. The official versions are:
 \begin{itemize}
 \item The version of exploitation.
 \item The latest stable version, minor or major release.
 \item The development version.
 \end{itemize}
 
-For example, the branch of development of the TDT are not considered
-official.
+For example, the development branches of the TDT are not considered official.\\
 
-\textbf{Creation of the reference version for \telemacsystem{}}
+\textbf{Creation of the reference version for the \telemacsystem{}}
 
-The creation of the reference version is described here:
+The creation of the reference version is described here.\\
 
 The \telemacsystem{} version are handled using ``tags''.
 \begin{itemize}
-\item Creation of a tag is decided by the Chain Handler and the PM\@.
+\item The creation of a tag is decided by the Chain Handler and the PM\@.
 \item Tags are named in the format \textbf{vXpYrZ} where:
   \begin{itemize}
   \item \textbf{X} is the major version index, incremented when a major
@@ -489,48 +494,50 @@ The \telemacsystem{} version are handled using ``tags''.
 
 The versions are divided into branches and tags. There is:
 \begin{itemize}
-\item \textbf{The main branch} (main), also called the development version. It
-  represents the work in progress between two stable version. It is where the
-  different maintenance are integrated. Figure~\ref{fig_lifecycle} shows the
-  evolution of the main branch between two stable versions.
-\item \textbf{The version branch} (\textbf{vXpY}), they are created every new
-  major and minor version. They are used only for corrective and adaptive
-  maintenance. They have been through the complete validation process. It is
-  created in September.
-\item \textbf{The stable version tag} (\textbf{vXpYrZ}), the tags are made from
-  the version branch (\textbf{vXpY}) those tags are fixed they will not be
-  modified. If a corrective or adaptive maintenance is necessary the changes
-  will be made in the main branch and merged into the version branch and a new tag
-  (\textbf{vXpYrZ+1}) will be created. Figure~\ref{fig_lifecycle} shows the
-  creation of the \textbf{vXpY} and the tags created. The first tag is created
-  (pending validation) two months after creation of the version branch.
+\item \textbf{The main branch} (\textbf{main}), also called the development
+  version. It represents the work in progress between two stable versions. It
+  is where the different kind of maintenances are integrated.
+  Figure~\ref{fig_lifecycle} shows the evolution of the main branch between two
+  stable versions.
+\item \textbf{The version branch} (\textbf{vXpY}), created for each new major
+  and minor version release. It is used only for corrective and adaptive
+  maintenance and has passed the full validation process. A new version branch
+  is created each year in September.
+\item \textbf{The stable version tag} (\textbf{vXpYrZ}), created on
+  the version branch (\textbf{vXpY}) at each new release. Such a tag is fixed
+  and is never modified afterwards. If a corrective or adaptive maintenance is
+  necessary, the changes are first made on the main branch and then merged into
+  the version branch, before the next tag (\textbf{vXpYrZ+1}).
+  Figure~\ref{fig_lifecycle} shows the creation of a branch \textbf{vXpY} and
+  its corresponding tags. The first tag is created (pending validation) two
+  months after the creation of the version branch.
 \end{itemize}
 
 \begin{figure}[H]
 \centering
-\includegraphics[scale=.3]{graphics/svn-cycle.png}
-\caption{\label{fig_lifecycle}Life cycle of the \telemacsystem{} version}
+\includegraphics[scale=.6]{graphics/dev-cycle.png}
+\caption{\label{fig_lifecycle}Development life cycle of the \telemacsystem{} version}
 \end{figure}
 
 \subsection{Version schedule}
 
 \textbf{Version release}
 
-The different version major and minor are separated by a flexible interval:
+The different versions, major and minor, are separated by a flexible interval:
 \begin{itemize}
-\item The major version are released every 4 to 5 years.
-\item The minor version are released every year, if the amount of new
-  development is considered acceptable.
+\item Major versions are released every 4 to 5 years.
+\item Minor versions are released every year, if the amount of new developments
+  is considered acceptable.
 \end{itemize}
 
-Finally at any time we have the following versions:
+Finally, at any time we have the following versions:
 \begin{itemize}
-\item The development version: It is the main branch (main).
+\item The development version: it is the \textbf{main} branch.
 \item The latest stable version \textbf{vXpYrZ}.
 \end{itemize}
 
 This timetable can be modified due to a big change in the code that would
-require longer validation to leave time for the normal integration to adapt.
+require longer validation to leave time for the normal integration to adapt.\\
 
 \textbf{Removal of stable version}
 
@@ -540,18 +547,18 @@ The removal of a stable version is automatic when:
 \item It reaches its expiration date.
 \end{itemize}
 
-\textbf{Version maintained}
+\textbf{Maintained versions}
 
-Only last two minor versions are maintained.
+Only the last two minor versions are maintained.\\
 
 \textbf{Exploitation version}
 
-To do a study with \telemacsystem{} it is recommended to use the latest stable
-version. It should be the most advanced and the one with less bugs.
+To do a study with the \telemacsystem{}, it is recommended to use the latest
+stable version as it should be the most advanced and has the fewest bugs.
 
 \subsection{Checklist for version release}
 
-Here is the actions that need to be done when creating a new version
+Here are the actions that need to be done when creating a new version
 \textbf{vXpY}\@:
 \input{latex/checklist_major_release}
 Here are the actions that need to be done when creating a new version

@@ -3,7 +3,8 @@
 
 % - Purpose & Problem description:
 %     These first two parts give reader short details about the test case,
-%     the physical phenomena involved and specify how the numerical solution will be validated
+%     the physical phenomena involved and specify how the numerical solution
+%     will be validated
 %
 \section{Purpose}
 %
@@ -36,8 +37,9 @@ that have been compared to \cite{Mendez2004} in \cite{Bacchi2014}.
 Two vegetation heights, dv = 1~m and 3~m and a single 100~m long vegetation
 field, from 50 to 150~m, are used. The number of plants per square meter is
 $N = 20~units/m^2$ and the plant area per unit height of vegetation is
-$b_v = 0.25~m.$ The bulk drag coefficient is 0.2. All these parameters are set
-in the Fortran user subroutine {\it QVEG}
+$b_v = 0.25~m.$ The bulk drag coefficient is 0.2. All these parameters are
+keywords in the steering file.
+
 
 \section{Geometry and Mesh}
 %
@@ -50,9 +52,12 @@ and 1500 triangles.
 \centering
 \includegraphicsmaybe{[width=0.85\textwidth]}{../img/mesh.png}
 %\includegraphics[width=0.85\textwidth]{bathy.png}
- \caption{depth evolution}
+ \caption{Depth evolution.}
 \label{bathydean}
 \end{figure}
+
+The area where vegetation is taken into account is defined by the file
+{\it Zone.txt'}
 
 \section{Initial and Boundary Conditions}
 %
@@ -101,14 +106,14 @@ uni-directional random waves.
 \begin{figure} [!h]
 \centering
 \includegraphicsmaybe{[width=0.85\textwidth]}{../img/section1d.png}
- \caption{Wave height for dv=1m}
+ \caption{Wave height for dv=1m.}
 \label{figrescalc}
 \end{figure}
 
 \begin{figure} [!h]
 \centering
 \includegraphicsmaybe{[width=0.85\textwidth]}{../img/kmoyen.png}
- \caption{Average Wave number for dv=1m}
+ \caption{Average Wave number for dv=1m.}
 \label{figkmoy}
 \end{figure}
 

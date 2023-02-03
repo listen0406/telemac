@@ -11,8 +11,8 @@ import sys
 from argparse import ArgumentParser
 from os import path
 # ~~> dependencies towards other modules
-from pretel.compute_weight import connect_tel2tom
 from data_manip.computation.amp2wave import amp2wave
+from pretel.compute_weight import connect_tel2tom
 from pretel.extract_contour import extract_contour, write_gis_file
 from pretel.clc import add_clc_in_file
 from pretel.manip_telfile import scan, diff, diff_ascii, alter, merge, \
@@ -61,11 +61,13 @@ def tel2tom_parser(subparser):
             help="Compute weight for each node and index to interpolate from "
                  "telemac2d file to tomawac file and reverse")
     parser.add_argument("t2d_file", metavar="Telemac File", help="First file")
-    parser.add_argument("--t2d-bnd", metavar="Telemac Boundary File", required=True,
+    parser.add_argument("--t2d-bnd", metavar="Telemac Boundary File",
+                        required=True,
                         help="First file boundary file")
 
     parser.add_argument("tom_file", metavar="Tomawac File", help="Second file")
-    parser.add_argument("--tom-bnd", metavar="Tomawac Boundary File", required=True,
+    parser.add_argument("--tom-bnd", metavar="Tomawac Boundary File",
+                        required=True,
                         help="Second file boundary file")
 
     parser.add_argument("--t2d-contour", default=None,
@@ -209,6 +211,11 @@ def alter_parser(subparser):
     # Time
     group = parser.add_argument_group('Time modification')
     group.add_argument(\
+        "-t", "--times",
+        dest="times", type=float, default=None,
+        nargs="+",
+        help="specify the first frame included")
+    group.add_argument(\
         "-f", "--from",
         dest="tfrom", type=int, default=0,
         help="specify the first frame included")
@@ -238,7 +245,7 @@ def alter_parser(subparser):
 
 
     group = parser.add_argument_group('Coordinates modification')
-    # Change coordiantes
+    # Change coordinates
     group.add_argument(\
         "--sph2ll",
         dest="sph2ll", type=int, default=[None, None], nargs=2,
@@ -303,6 +310,12 @@ def alter_parser(subparser):
         help="Proj using pyproj format "
              "(CRSCODE1/CRSCODE2 for example EPSG:4326/EPSG:27561)")
 
+    group.add_argument(\
+        "--disable-auto-precision",
+        dest="no_auto_pre", default=False,
+        action="store_true",
+        help="Do not correct SERAFIN to SERAFIND if the coordinates "
+             "demand it")
 
     return subparser
 
@@ -435,7 +448,9 @@ def main():
               add_var=options.add_var, mul_var=options.mul_var,
               tfrom=options.tfrom, tstep=options.tstep, tend=options.tend,
               reset_time=options.reset_time,
+              times=options.times,
               add_time=options.add_time, mul_time=options.mul_time,
+              auto_precision=not options.no_auto_pre,
               force=options.force)
     elif options.command == 'merge':
         list_files = [path.basename(ffile) for ffile in options.input_files]
@@ -451,8 +466,8 @@ def main():
                  force=options.force)
     else:
         raise TelemacException(\
-                '\nDo not know what to do with '
-                'this code name: {}'.format(options.command))
+            '\nDo not know what to do with '
+            'this code name: {}'.format(options.command))
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

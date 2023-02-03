@@ -7,7 +7,7 @@
 This test case consists in reproducing the experiments carried out by Tsang \& Hanley in 1984 \citep{Tsang_1984} 
 to demonstrate that \khione is capable of correctly fit with supercooling and frazil ice growth experimental data.
 Experiments are carried out with saline water and several initial seeding times are tested.
-These experiments are reproduced with \khione with both the multi-class and mono-class suspended frazil ice models.
+These experiments are reproduced with \khione with both the MSC\footnote{MSC : multiple-size-class} and SSC\footnote{SSC : single-size-class} suspended frazil ice models.
 
 \section{Description}
 
@@ -22,7 +22,7 @@ This leads to an absolute error of $ 1.25 \cdot 10^{-5}$ $m^3\cdot m^{-3}$ on fr
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[width=0.85\textwidth]}{../img/mesh.png}
+        \includegraphicsmaybe{[width=0.75\textwidth]}{../img/mesh.png}
     \end{center}
     \caption{Domain mesh}
     \label{fig:growth_mesh}
@@ -35,7 +35,7 @@ term is adjusted in order to reach an hydrodynamic steady state with a mean flow
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[width=0.9\textwidth]}{../img/racetrack2d_-1.png}
+        \includegraphicsmaybe{[width=0.8\textwidth]}{../img/racetrack2d_-1.png}
     \end{center}
     \caption{Computed hydrodynamic steady state during the experiments. The black box represent the location of the propeller 
 momentum source term and the red dot is where the extraction of frazil ice volume fraction and temperature are done.}
@@ -77,39 +77,40 @@ Case & $H$ $(m)$ & $U$ $(m/s)$ & Cooling rate $(W/m^3)$ & $S$ $(ppt)$ & $k$ $(m^
 \end{center}
 
 Physical properties related to frazil growth rate are defined in the \khione steering file. 
-For both the mono-class and multi-class models, the turbulent parameters are set to constants
+For both the SSC and MSC models, the turbulent parameters are set to constants
 and defined with the keywords:
 \begin{itemize}
 	\item\textit{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS = 0}
-	\item\textit{CONSTANT TURBULENCE PARAMETERS = 7.E-6; 2.36E-6; 1.91E-6; 3.18E-2}
+	\item\textit{CONSTANT TURBULENCE PARAMETERS = 7.E-6; 2.36E-6; 3.18E-2}
 \end{itemize}
 with respectively the turbulent kinetic energy ($k$),
-the turbulent dissipation rate ($\varepsilon$), the turbulent viscosity ($\nu_t$) and 
+the turbulent dissipation rate ($\varepsilon$) and 
 turbulent instensity ($\alpha_t$).
 The Nusselt number is then computed within \khione depending on these parameters, 
 with \textit{MODEL FOR THE NUSSELT NUMBER = 2}.
 
-\subsubsection{Mono-class model parameters}
-With the mono-class model, frazil ice related parameters are set to default 
+\subsubsection{SSC model parameters}
+With the SSC model, frazil ice related parameters are set to default 
 for both experiments:
 \begin{itemize}
 	\item\textit{NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE = 1}
-	\item\textit{FRAZIL CRYSTALS RADIUS = 1.2E-4}
+	\item\textit{FRAZIL CRYSTALS RADIUS = 4.1E-4}
 	\item\textit{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 10.}
 \end{itemize}
 
 The initial seeding is defined with a minimum threshold for the number of crystals per unit volume.
 \begin{itemize}
   \item\textit{MODEL FOR FRAZIL SEEDING = 1}
-  \item\textit{MINIMUM NUMBER OF FRAZIL CRYSTALS = 1.5E4}
+  \item\textit{MINIMUM NUMBER OF FRAZIL CRYSTALS = 7.1586E4}
 \end{itemize}
 The parameters \textit{MINIMUM NUMBER OF FRAZIL CRYSTALS} is set to its default value.
 
-\subsubsection{Multi-class model parameters}
-With the mono-class model, frazil ice crystal' sizes are defined as:
+\subsubsection{MSC model parameters}
+With the SSC model, frazil ice crystal' sizes are defined as:
 \begin{itemize}
 	\item\textit{NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE = 10}
-	\item\textit{FRAZIL CRYSTALS RADIUS = 1.E-4 ; 2.E-4 ; ... ; 9.E-4 ; 10.E-4}
+	\item\textit{FRAZIL CRYSTALS RADIUS = 1.E-4 ; 1.2915E-4 ; 1.6681E-4 ; 2.1544E-4 ; 2.7826E-4;
+3.5938E-4 ; 4.6416E-4 ; 5.9948E-4 ; 7.7426E-4 ; 1.E-3}
 	\item\textit{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 10.}
 \end{itemize}
 
@@ -121,21 +122,21 @@ defined in the table \ref{table:calibration}.
 \begin{center}
 \begin{tabular}{lccc}
 \hline
-Case & $\alpha_{floc}$ $(s^{-1})$ & $n_{max}$ & Min. $n_k$ $(m^{-3})$ \\
+Case & $\alpha_{floc}$ $(s^{-1})$ & $n_{max}$ & $N_0$ $(m^{-3})$ \\
 \hline \hline
-(C) & $10^{-4}$ & $2. \cdot 10^{6}$ & $2 \cdot 10^{3}$ \\
+(C) & $10^{-4}$ & $6. \times 10^{6}$ & $5.88717 \times 10^{5}$ \\
 \hline
 \end{tabular}
 \captionof{table}{Calibrated parameters.}
 \label{table:calibration}
 \end{center}
 
-Two new processes are taken into account compared to the mono-class,
+Two new processes are taken into account compared to the SSC,
 which are the secondary nucleation and the flocculation processes for which
 the parameters are defined as follows:
 \begin{itemize}
-	\item\textit{MODEL FOR THE BUOYANCY VELOCITY = 4}
-	\item\textit{MODEL FOR THE SECONDARY NUCLEATION = 1}
+	\item\textit{MODEL FOR THE BUOYANCY VELOCITY = 2}
+	\item\textit{MODEL FOR THE SECONDARY NUCLEATION = 2}
 	\item\textit{SECONDARY NUCLEATION NMAX PARAMETER = see table \ref{table:calibration}}
 	\item\textit{MODEL FOR THE FLOCCULATION AND BREAKUP = 1}
 	\item\textit{FLOCCULATION AFLOC PARAMETER = see table \ref{table:calibration}}
@@ -153,10 +154,10 @@ Total frazil volume fraction and temperature are plotted against time $t^*=t/t_c
 where the characteristic time $t_c$ corresponds to the
 moment when $90$ percent of the maximum temperature depression is recovered.
 
-\subsubsection{Mono-class model:}
+\subsubsection{SSC model:}
 
 The figure \ref{fig:tsang_monoclass}
-show the temperature and the frazil volume fraction results with the mono-class 
+show the temperature and the frazil volume fraction results with the SSC 
 model against Tsang \& Hanley experimental data at different seeding temperature.
 
 \begin{figure}[H]
@@ -173,14 +174,14 @@ model against Tsang \& Hanley experimental data at different seeding temperature
         \subfloat[][$ T_n = -2.4 ^\circ C$]{\includegraphicsmaybe{[width=0.32\textwidth]}{../img/tsang7_monoclass.png}}
         \subfloat[][$ T_n = -2.5 ^\circ C$]{\includegraphicsmaybe{[width=0.32\textwidth]}{../img/tsang8_monoclass.png}}
     \end{center}
-    \caption{Simulated temperature and normalized total frazil volume fraction with comparison to Tsang \& Hanley experiments for different seeding temperature with the mono-class model.}
+    \caption{Simulated temperature and normalized total frazil volume fraction with comparison to Tsang \& Hanley experiments for different seeding temperature with the SSC model.}
     \label{fig:tsang_monoclass}
 \end{figure}
 
-\subsubsection{Multi-class model:}
+\subsubsection{MSC model:}
 
 The figure \ref{fig:tsang_multiclass}
-show the temperature and the total frazil volume fraction results with the multi-class 
+show the temperature and the total frazil volume fraction results with the MSC 
 model against Tsang \& Hanley experimental data at different seeding temperature.
 
 \begin{figure}[H]
@@ -197,17 +198,13 @@ model against Tsang \& Hanley experimental data at different seeding temperature
         \subfloat[][$ T_n = -2.4 ^\circ C$]{\includegraphicsmaybe{[width=0.32\textwidth]}{../img/tsang7_multiclass.png}}
         \subfloat[][$ T_n = -2.5 ^\circ C$]{\includegraphicsmaybe{[width=0.32\textwidth]}{../img/tsang8_multiclass.png}}
     \end{center}
-    \caption{Simulated temperature and normalized total frazil volume fraction with comparison to Tsang \& Hanley experiments for different seeding temperature with the multi-class model.}
+    \caption{Simulated temperature and normalized total frazil volume fraction with comparison to Tsang \& Hanley experiments for different seeding temperature with the MSC model.}
     \label{fig:tsang_multiclass}
 \end{figure}
 
 \section{Conclusions}
 
-The default parameters of the mono-class model allow a good match with experiments even if the initial supercooling 
-phase is not captured as accurately as with the multi-class model.
-On the other hand the multi-class model comes with additionnal computational cost and requires to tune additionnal parameters.
-
-As a conclusion, the confrontation of numerical results to experimental data is 
+The confrontation of numerical results to experimental data is 
 encouraging as both models are able to reproduce supercooling and temperature recovery 
 under different turbulent and salinity conditions.
 

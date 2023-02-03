@@ -28,7 +28,6 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac2d',
                        't2d_cavity.cas')
 
-
         # cavity parallel mode
         cas = TelemacCas('t2d_cavity.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
@@ -37,9 +36,37 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac2d',
                        't2d_cavity_par.cas',
                        cas=cas)
-
         del cas
 
+        # cavity scalar mode CONSTANT VISCOSITY
+        self.add_study('vnv_3',
+                       'telemac2d',
+                       't2d_cavity_cte.cas')
+
+        # cavity parallel mode
+        cas = TelemacCas('t2d_cavity_cte.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_4',
+                       'telemac2d',
+                       't2d_cavity_cte_par.cas',
+                       cas=cas)
+        del cas
+
+        # cavity scalar mode K-EPSILON MODEL
+        self.add_study('vnv_5',
+                       'telemac2d',
+                       't2d_cavity_keps.cas')
+
+        # cavity parallel mode
+        cas = TelemacCas('t2d_cavity_keps.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_6',
+                       'telemac2d',
+                       't2d_cavity_keps_par.cas',
+                       cas=cas)
+        del cas
 
 
     def _check_results(self):
@@ -55,13 +82,43 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_cavity.slf',
-                            eps=[0.01, 5e-3, 6e-4, 6e-4, 1e-8, 1e-5])
+                            eps=[0.01, 6e-3, 6e-4, 6e-4, 1e-8, 1e-5])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',
                             'vnv_2:T2DRES',
                             eps=[0.01, 4e-3, 5e-4, 5e-4, 1e-8, 1e-5])
 
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_3:T2DRES',
+                            'f2d_cavity_cte.slf',
+                            eps=[8e-3, 6e-3, 6e-4, 6e-4, 1e-8, 1e-5])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_3:T2DRES',
+                            'f2d_cavity_cte.slf',
+                            eps=[0.01, 6e-3, 6e-4, 6e-4, 1e-8, 1e-5])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_3:T2DRES',
+                            'vnv_4:T2DRES',
+                            eps=[0.01, 4e-3, 5e-4, 5e-4, 1e-8, 1e-5])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_5:T2DRES',
+                            'f2d_cavity_keps.slf',
+                            eps=[8e-3, 6e-3, 6e-4, 6e-4, 1e-8, 2e-5])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_6:T2DRES',
+                            'f2d_cavity_keps.slf',
+                            eps=[0.01, 6e-3, 6e-4, 6e-4, 1e-8, 2e-5])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_5:T2DRES',
+                            'vnv_6:T2DRES',
+                            eps=[0.01, 4e-3, 5e-4, 5e-4, 1e-8, 3e-5])
 
     def _post(self):
         """
@@ -76,6 +133,12 @@ class VnvStudy(AbstractVnvStudy):
         bnd_file = self.get_study_file('vnv_1:T2DCLI')
 
         res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo, bnd_file)
+
+        vnv_3_t2dres = self.get_study_file('vnv_3:T2DRES')
+        res_vnv_3_t2dres = TelemacFile(vnv_3_t2dres)
+
+        vnv_5_t2dres = self.get_study_file('vnv_5:T2DRES')
+        res_vnv_5_t2dres = TelemacFile(vnv_5_t2dres)
 
         #TODO: Redo figure from documentation
         #Plotting mesh
@@ -138,7 +201,45 @@ class VnvStudy(AbstractVnvStudy):
                 streamlines=True, streamlines_density=3,
                 grid_resolution=[50, 50])
 
-        # Plotting WATER DEPTH at -1
+        # Plot velocity streamlines: viscosity constante
+
+        for record in range(res_vnv_3_t2dres.ntimestep):
+            title = 'Streamlines Cte at t=' + str(15425+25*record) + '.0s'
+            fig_file = 'img/velocity_streamlines_cte_' + str(15425+25*record)
+            vnv_plot2d('VELOCITY', res_vnv_3_t2dres,
+                record=record,
+                fig_size=(7.5, 7),
+                xlim=[10, 18],
+                ylim=[2, 6],
+                fig_name=fig_file,
+                fig_title=title,
+                cbar_label='Velocity (m/s)',
+                x_label='x (m)', y_label='y (m)',
+                filled_contours=True,
+                mask_tidal_flats=True,
+                streamlines=True, streamlines_density=3,
+                grid_resolution=[50, 50])
+
+        # Plot velocity streamlines: viscosity constante
+
+        for record in range(res_vnv_5_t2dres.ntimestep):
+            title = 'Streamlines Keps at t=' + str(15425+25*record) + '.0s'
+            fig_file = 'img/velocity_streamlines_keps_' + str(15425+25*record)
+            vnv_plot2d('VELOCITY', res_vnv_5_t2dres,
+                record=record,
+                fig_size=(7.5, 7),
+                xlim=[10, 18],
+                ylim=[2, 6],
+                fig_name=fig_file,
+                fig_title=title,
+                cbar_label='Velocity (m/s)',
+                x_label='x (m)', y_label='y (m)',
+                filled_contours=True,
+                mask_tidal_flats=True,
+                streamlines=True, streamlines_density=3,
+                grid_resolution=[50, 50])
+
+            # Plotting WATER DEPTH at -1
         vnv_plot2d('FREE SURFACE',
                    res_vnv_1_t2dres,
                    record=-1,

@@ -197,7 +197,7 @@
       CALL GET_MESH_COORD(GEOFORMAT,NGEO,2,2,NPOIN_GEO,Y,IERR)
       CALL CHECK_CALL(IERR,'GRETEL:GET_MESH_COORD:Y:GEO')
       !
-      ! Update coordiantes with coordinates from the partitionned files
+      ! Update coordinates with coordinates from the partitionned files
       ! as they could have been modified by corrxy
       DO IPID = 0, NPROC-1
 !

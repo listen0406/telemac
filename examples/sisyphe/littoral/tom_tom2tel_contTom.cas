@@ -6,18 +6,17 @@
 /--------------------------------------------------------------------
 /     FILES
 /--------------------------------------------------------------------
-GEOMETRY FILE = 'geo_tom_contTom-tel2tom.slf'
-FORTRAN FILE = 'Tom_user_fortran'
-BOUNDARY CONDITIONS FILE = 'geo_tom_contTom-tel2tom.cli'
+GEOMETRY FILE = 'geo_tom_contTom-tom2tel.slf'
+BOUNDARY CONDITIONS FILE = 'geo_tom_contTom-tom2tel.cli'
 2D RESULTS FILE = 'tom_littoral.slf'
 /--------------------------------------------------------------------
 / INPUTS - OUTPUTS
 /--------------------------------------------------------------------
 TITLE = 'LITTORAL'
-PERIOD FOR GRAPHIC PRINTOUTS = 1
+PERIOD FOR GRAPHIC PRINTOUTS = 10
 VARIABLES FOR 2D GRAPHIC PRINTOUTS =
 HM0,DMOY,TPR5,ZF,WD,FX,FY,UX,UY
-PERIOD FOR LISTING PRINTOUTS = 10
+PERIOD FOR LISTING PRINTOUTS = 20
 /--------------------------------------------------------------------
 / DISCRETISATION
 /--------------------------------------------------------------------
@@ -60,10 +59,5 @@ BOTTOM FRICTION DISSIPATION = 1
 /===========DEFERLEMENT
 NUMBER OF BREAKING TIME STEPS = 5
 /=========== 1 : Battjes et Janssen (1978)
-/=========== 2 : Thornton et Guza (1983)
 DEPTH-INDUCED BREAKING DISSIPATION = 1
-/DEPTH-INDUCED BREAKING 2 (TG) WEIGHTING FUNCTION = 2
-/DEPTH-INDUCED BREAKING 2 (TG) CHARACTERISTIC FREQUENCY = 5
-/DEPTH-INDUCED BREAKING 2 (TG) COEFFICIENT B = 1.0
-/DEPTH-INDUCED BREAKING 2 (TG) COEFFICIENT GAMMA = 0.42
 BOUNDARY CONDITION BEFORE TIME STEP=TRUE

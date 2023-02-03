@@ -5,6 +5,7 @@ Validation script for dean
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -50,12 +51,16 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:WACRES',
                             'fom_dean.slf',
-                            eps=[0.0002, 0.0005, 0.0001, 0.0001, 1e-4, 1e-4, 0.003, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001])
+                            eps=[0.0002, 0.0005, 0.0001, 0.0001, 1e-4, 1e-4,\
+                                 0.003, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001,\
+                                 0.0001])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:WACRES',
                             'fom_dean.slf',
-                            eps=[0.0002, 0.0005, 0.0001, 0.0001, 1e-4, 1e-4, 0.003, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001])
+                            eps=[0.0002, 0.0005, 0.0001, 0.0001, 1e-4, 1e-4,\
+                                 0.003, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001,\
+                                 0.0001])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:WACRES',
@@ -67,8 +72,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
-                # Getting files
+        # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
         res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
 
@@ -89,7 +93,6 @@ class VnvStudy(AbstractVnvStudy):
                    cbar_label='Bottom elevation (m)',
                    plot_mesh=True,
                    filled_contours=True,
-#                   cmap_name='YlGnBu',
                    fig_size=(12, 4),
                    fig_name='img/mesh')
 
@@ -99,7 +102,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_wacres,
                    record=-1,
                    filled_contours=True,
-#                   cmap_name='Greens',
+                   cbar_label='Wave number (m-1)',
                    fig_size=(12, 4),
                    fig_name='img/kmoyen')
 

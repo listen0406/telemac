@@ -71,6 +71,177 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
 
+        # canal restart scalar mode
+        self.add_study('vnv_7',
+                       'telemac2d',
+                       't2d_canal_restart.cas')
+
+        # canal restart parallel mode
+        cas = TelemacCas('t2d_canal_restart.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_8',
+                       'telemac2d',
+                       't2d_canal_restart_par.cas',
+                       cas=cas)
+
+        del cas
+
+
+        # canal from restart scalar mode
+        self.add_study('vnv_9',
+                       'telemac2d',
+                       't2d_canal_from_restart.cas')
+
+        # canal from restart parallel mode
+        cas = TelemacCas('t2d_canal_from_restart.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('PREVIOUS COMPUTATION FILE', 'restart_canal_par.slf')
+
+        self.add_study('vnv_10',
+                       'telemac2d',
+                       't2d_canal_from_restart_par.cas',
+                       cas=cas)
+
+        del cas
+
+
+        # canal IORDRH 2 scalar mode
+        cas = TelemacCas('t2d_canal.cas', get_dico('telemac2d'))
+        cas.set('INITIAL GUESS FOR H', 2)
+        self.add_study('vnv_11',
+                       'telemac2d',
+                       't2d_canal_IORDRH_2.cas',
+                       cas=cas)
+
+        # canal IORDRH 2 parallel mode
+        cas = TelemacCas('t2d_canal.cas', get_dico('telemac2d'))
+        cas.set('INITIAL GUESS FOR H', 2)
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_12',
+                       'telemac2d',
+                       't2d_canal_par.cas',
+                       cas=cas)
+
+        del cas
+
+
+        # canal IORDRH 2 restart scalar mode
+        cas = TelemacCas('t2d_canal_restart.cas', get_dico('telemac2d'))
+        cas.set('INITIAL GUESS FOR H', 2)
+        self.add_study('vnv_13',
+                       'telemac2d',
+                       't2d_canal_IORDRH_2_restart.cas',
+                       cas=cas)
+
+        del cas
+
+        # canal IORDRH 2 restart parallel mode
+        cas = TelemacCas('t2d_canal_restart.cas', get_dico('telemac2d'))
+        cas.set('INITIAL GUESS FOR H', 2)
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_14',
+                       'telemac2d',
+                       't2d_canal_restart_par.cas',
+                       cas=cas)
+
+        del cas
+
+
+        # canal IORDRH 2 from restart scalar mode
+        cas = TelemacCas('t2d_canal_from_restart.cas', get_dico('telemac2d'))
+        cas.set('INITIAL GUESS FOR H', 2)
+        cas.set('PREVIOUS COMPUTATION FILE', 'restart_canal_IORDRH_2.slf')
+        self.add_study('vnv_15',
+                       'telemac2d',
+                       't2d_canal_IORDRH_2_from_restart.cas',
+                       cas=cas)
+
+        del cas
+
+        # canal IORDRH 2 from restart parallel mode
+        cas = TelemacCas('t2d_canal_from_restart.cas', get_dico('telemac2d'))
+        cas.set('INITIAL GUESS FOR H', 2)
+        cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('PREVIOUS COMPUTATION FILE', 'restart_canal_IORDRH_2_par.slf')
+
+        self.add_study('vnv_16',
+                       'telemac2d',
+                       't2d_canal_from_restart_par.cas',
+                       cas=cas)
+
+        del cas
+
+
+        # canal IORDRU 2 scalar mode
+        cas = TelemacCas('t2d_canal.cas', get_dico('telemac2d'))
+        cas.set('INITIAL GUESS FOR U', 2)
+        self.add_study('vnv_17',
+                       'telemac2d',
+                       't2d_canal_IORDRU_2.cas',
+                       cas=cas)
+
+        # canal IORDRU 2 parallel mode
+        cas = TelemacCas('t2d_canal.cas', get_dico('telemac2d'))
+        cas.set('INITIAL GUESS FOR U', 2)
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_18',
+                       'telemac2d',
+                       't2d_canal_par.cas',
+                       cas=cas)
+
+        del cas
+
+
+        # canal IORDRU 2 restart scalar mode
+        cas = TelemacCas('t2d_canal_restart.cas', get_dico('telemac2d'))
+        cas.set('INITIAL GUESS FOR U', 2)
+        self.add_study('vnv_19',
+                       'telemac2d',
+                       't2d_canal_IORDRU_2_restart.cas',
+                       cas=cas)
+
+        del cas
+
+        # canal IORDRU 2 restart parallel mode
+        cas = TelemacCas('t2d_canal_restart.cas', get_dico('telemac2d'))
+        cas.set('INITIAL GUESS FOR U', 2)
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_20',
+                       'telemac2d',
+                       't2d_canal_restart_par.cas',
+                       cas=cas)
+
+        del cas
+
+
+        # canal IORDRU 2 from restart scalar mode
+        cas = TelemacCas('t2d_canal_from_restart.cas', get_dico('telemac2d'))
+        cas.set('INITIAL GUESS FOR U', 2)
+        cas.set('PREVIOUS COMPUTATION FILE', 'restart_canal_IORDRU_2.slf')
+        self.add_study('vnv_21',
+                       'telemac2d',
+                       't2d_canal_IORDRU_2_from_restart.cas',
+                       cas=cas)
+
+        del cas
+
+        # canal IORDRU 2 from restart parallel mode
+        cas = TelemacCas('t2d_canal_from_restart.cas', get_dico('telemac2d'))
+        cas.set('INITIAL GUESS FOR U', 2)
+        cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('PREVIOUS COMPUTATION FILE', 'restart_canal_IORDRU_2_par.slf')
+
+        self.add_study('vnv_22',
+                       'telemac2d',
+                       't2d_canal_from_restart_par.cas',
+                       cas=cas)
+
+        del cas
+
+
     def _check_results(self):
         """
         Post-treatment processes
@@ -120,6 +291,76 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_5:T2DRES',
                             'vnv_6:T2DRES',
                             eps=[2.E-5])
+
+        # Comparison with the restart file used to continue.
+        self.check_epsilons('vnv_7:T2DRST',
+                            'restart_canal.slf',
+                            eps=[1.E-9])
+
+        # Comparison with the restart file used to continue.
+        self.check_epsilons('vnv_8:T2DRST',
+                            'restart_canal.slf',
+                            eps=[1.E-9])
+
+        # Comparison between one way and intermediate step, sequential run.
+        self.check_epsilons('vnv_1:T2DRES',
+                            'vnv_9:T2DRES',
+                            eps=[1.E-8])
+
+        # Comparison between one way and intermediate step, parallel run.
+        self.check_epsilons('vnv_2:T2DRES',
+                            'vnv_10:T2DRES',
+                            eps=[1.E-8])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_11:T2DRES',
+                            'vnv_12:T2DRES',
+                            eps=[1.E-9])
+
+        # Comparison with the restart file used to continue.
+        self.check_epsilons('vnv_13:T2DRST',
+                            'restart_canal_IORDRH_2.slf',
+                            eps=[1.E-9])
+
+        # Comparison with the restart file used to continue.
+        self.check_epsilons('vnv_14:T2DRST',
+                            'restart_canal_IORDRH_2_par.slf',
+                            eps=[1.E-9])
+
+        # Comparison between one way and intermediate step, sequential run.
+        self.check_epsilons('vnv_11:T2DRES',
+                            'vnv_15:T2DRES',
+                            eps=[1.E-9])
+
+        # Comparison between one way and intermediate step, parallel run.
+        self.check_epsilons('vnv_12:T2DRES',
+                            'vnv_16:T2DRES',
+                            eps=[1.E-9])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_17:T2DRES',
+                            'vnv_18:T2DRES',
+                            eps=[1.E-8])
+
+        # Comparison with the restart file used to continue.
+        self.check_epsilons('vnv_19:T2DRST',
+                            'restart_canal_IORDRU_2.slf',
+                            eps=[1.E-9])
+
+        # Comparison with the restart file used to continue.
+        self.check_epsilons('vnv_20:T2DRST',
+                            'restart_canal_IORDRU_2_par.slf',
+                            eps=[1.E-9])
+
+        # Comparison between one way and intermediate step, sequential run.
+        self.check_epsilons('vnv_17:T2DRES',
+                            'vnv_21:T2DRES',
+                            eps=[1.E-8])
+
+        # Comparison between one way and intermediate step, parallel run.
+        self.check_epsilons('vnv_18:T2DRES',
+                            'vnv_22:T2DRES',
+                            eps=[1.E-8])
 
 
     def _post(self):

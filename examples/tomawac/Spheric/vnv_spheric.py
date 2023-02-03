@@ -5,6 +5,7 @@ Validation script for spheric
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -22,12 +23,10 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-
         # TestBaj scalar mode
         self.add_study('vnv_1',
                        'tomawac',
                        'tom_spheric.cas')
-
 
         # TestBaj parallel mode
         cas = TelemacCas('tom_spheric.cas', get_dico('tomawac'))
@@ -37,10 +36,7 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_spheric_par.cas',
                        cas=cas)
-
         del cas
-
-
 
     def _check_results(self):
         """
@@ -51,7 +47,6 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_1:WACRES',
                             'fom_spherique.slf',
                             eps=[0.02, 0.4, 0.08, 1e-12, 1e-12, 0.03, 0.03, 0.2])
-#                            eps=[1e-12, 1e-12, 1e-12, 1e-12, 1e-12, 1e-12, 1e-12, 1e-12])
 
         # Compariso between scalar and parrallel.
         self.check_epsilons('vnv_1:WACRES',
@@ -63,8 +58,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
-                # Getting files
+        # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
         res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
         res_vent = TelemacFile('vent.slf')
@@ -84,6 +78,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
                    record=-1,
+                   cbar_label='Wave height (m)',
                    filled_contours=True,
                    cmap_name='winter',
                    fig_size=(12, 7),
@@ -96,6 +91,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('VENT_X',
                    res_vent,
                    record=0,
+                   cbar_label='Wind along X (m/s)',
                    filled_contours=True,
                    cmap_name='winter',
                    fig_size=(12, 7),
@@ -108,6 +104,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('VITESSE U',
                    res_courant,
                    record=0,
+                   cbar_label='Velocity U (m/s)',
                    filled_contours=True,
                    cmap_name='winter',
                    fig_size=(12, 7),

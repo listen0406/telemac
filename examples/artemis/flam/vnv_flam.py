@@ -67,6 +67,7 @@ class VnvStudy(AbstractVnvStudy):
                  record=0,
                  filled_contours=True,
                  fig_size=(12, 8),
+                 cbar_label='Bathymetry (m)',
                  fig_name='img/Bathy')
 
 
@@ -77,6 +78,7 @@ class VnvStudy(AbstractVnvStudy):
                  record=0,
                  filled_contours=True,
                  fig_size=(12, 8),
+                 cbar_label='Wave height (m)',
                  fig_name='img/WaveHeight')
 
 
@@ -87,6 +89,7 @@ class VnvStudy(AbstractVnvStudy):
                  record=0,
                  filled_contours=True,
                  fig_size=(12, 8),
+                 cbar_label='Breaking rate',
                  fig_name='img/Breaking')
 
         res_vnv_1_artgeo.close()

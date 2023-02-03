@@ -20,15 +20,15 @@
 !>@param[in]     TOB        Bed shear stress
 !>@param[in]     MU         Skin friction correction factor for bed roughness
 !>@param[in]     ACLADM     Mean diameter of active-layer
-!>@param[in]     DCLA    Sediment grain diameter
+!>@param[in]     DCLA       Sediment grain diameter
 !>@param[in]     RATIO_SAND Ratio of sand to all sands, for isand,ilayer,ipoin
-!>@param[in]     GRAV    Acceleration of gravity
+!>@param[in]     GRAV       Acceleration of gravity
 !>@param[in]     XMVE       Water density
 !>@param[in]     XMVS       Sand density
 !>@param[in]     SANFRA     Sand fraction for Wilcock & Crowe transport formula
-!>@param[in,out] QSC     Bed load transport
-!>@param[in,out] ACP     Coefficient to modify Shields reference
-!>@param[in]     SLOPEFF Logical, sloping bed effect or not
+!>@param[in,out] QSC        Bed load transport
+!>@param[in,out] ACP        Coefficient to modify Shields reference
+!>@param[in]     SLOPEFF    Logical, sloping bed effect or not
 !>@param[in,out] COEFPN     Correction critical Shields for sloping bed effect
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -42,7 +42,7 @@
 !
       INTEGER,          INTENT(IN)    :: SLOPEFF
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
-      DOUBLE PRECISION, INTENT(IN)    :: XMVE, XMVS, GRAV, DCLA, 
+      DOUBLE PRECISION, INTENT(IN)    :: XMVE, XMVS, GRAV, DCLA,
      &                                   RATIO_SAND(QSC%DIM1)
       DOUBLE PRECISION, INTENT(IN)    :: SANFRA(QSC%DIM1)
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP ! WORK ARRAY T1

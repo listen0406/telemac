@@ -229,10 +229,10 @@
 !     -----------------------------------------------------------------
 !
         IF(FLAG.OR.LIMSPE.EQ.7.OR.
-     &   (IMP_FILE%NAME(1:1).NE.' ').OR.REFLECTION) THEN
-           DO IPTFR=1,NPTFR
-             IF(LIFBOR(IPTFR).EQ.KENT.OR.LIFBOR(IPTFR).EQ.KREFL) THEN
-               DO IFF=1,NF
+     &  (IMP_FILE%NAME(1:1).NE.' ').OR.REFLECTION) THEN
+          DO IPTFR=1,NPTFR
+            IF(LIFBOR(IPTFR).EQ.KENT.OR.LIFBOR(IPTFR).EQ.KREFL) THEN
+              DO IFF=1,NF
                 DO IDIRE=1, NDIRE
                   F(NBOR(IPTFR),IDIRE,IFF)=FBOR(IPTFR,IDIRE,IFF)
                 ENDDO

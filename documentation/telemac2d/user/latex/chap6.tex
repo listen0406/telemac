@@ -577,13 +577,22 @@ condition of native pasture and antecedent moisture conditions.
 See Applied Hydrology \citep{chow1988mays}
 for more details and typical CN values.
 
-The Curve Number runoff model is activated when the keyword
-\telkey{RAINFALL-RUNOFF MODEL} is set to 1 (default is 0, no runoff model).
+Both Horton \cite{Horton1933} and Green-Ampt \cite{GreenAmpt1911} models can
+also be used with spatialized conductivity coefficients.
+
+The runoff model is chosen with the keyword
+\telkey{RAINFALL-RUNOFF MODEL}:
+\begin{itemize}
+\item 0: No infiltration (default),
+\item 1: CN runoff model (Curve Number method of the SCS),
+\item 2: Horton model,
+\item 3: Green-Ampt model.
+\end{itemize}
 The keyword \telkey{TIDAL FLATS} must be set to YES (which is default value).
 The CN values should be spatially defined.
 Two methods are available: coordinates of polygons with constant CN values
 given in a formatted data file (\telkey{FORMATTED DATA FILE 2}, default)
-or CN values stocked directly in the \telkey{GEOMETRY FILE} as
+or CN, KS or FC values stocked directly in the \telkey{GEOMETRY FILE} as
 an additional variable (see validation case pluie in folder examples/telemac2d).
 
 The antecedent moisture conditions class can be defined with the keyword
@@ -598,8 +607,22 @@ CN values to be given in input must correspond to the original method
 conditions. See \cite{woodward2003runoff} for more details about the initial
 abstraction ratio.
 
-Other options can be activated manually in the \telfile{RUNOFF\_SCS\_CN}
-subroutine (in folder sources/telemac2d):
+The positive time constant which enables to quantify the decrease
+of the capacity of infiltration of the soil in Horton model can be set
+with the keyword \telkey{HORTON TIME CONSTANT} (default = 0.001 s$^{-1}$).
+
+The initial soil moisture for the Green-Ampt model can be directly set
+through the keyword \telkey{INITIAL WATER CONTENT} (default = 0 m$^3$/m$^3$).
+Its maximal value should not be equal or superior to the moisture at
+saturation which can be set with the keyword
+\telkey{SATURATED WATER CONTENT} (default = 0.5 m$^3$/m$^3$).
+Then, the capillarity action
+with the liquid that is flowing in a narrow space without the assistance
+of gravity is given by the keyword \telkey{SUCTION} (default = 0.2 m).
+
+Other options can be activated manually in the \telfile{RUNOFF\_SCS\_CN},
+\telfile{RUNOFF\_GREENAMPT} and \telfile{RUNOFF\_HORTON}
+subroutines (in folder sources/telemac2d):
 \begin{itemize}
 \item Correction of CN values to account for steep slopes,
 \item Rainfall defined as a so-called CDS-type hyetograph (Chicago Design
@@ -609,6 +632,7 @@ Storm) based on a three-parameter Intensity-Duration-Frequency equation
 in mm between two consecutive times provided in a formatted data file (constant
 in space).
 \end{itemize}
+
 Several examples of use are provided in the validation test case pluie
 (in folder examples/telemac2d).
 
@@ -689,8 +713,10 @@ presence of vertical structures in the model.
 This function is activated with the logical keyword \telkey{VERTICAL STRUCTURES}
 (default = NO).
 
-The drag forces must then be defined in the \telfile{DRAGFO} user subroutine.
-An example of programming is given in the subroutine itself.
+The drag forces must then be defined in the \telfile{USER\_DRAGFO} user
+subroutine.
+An example of programming is given in the subroutine itself (commented)
+or in the Fortran file of the dragforce example.
 
 
 \section{Other physical parameters}

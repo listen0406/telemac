@@ -3,7 +3,6 @@
 /     FICHIERS3D
 /--------------------------------------------------------------------/
 
-
 STEERING FILE = './tom_rip.cas'
 GEOMETRY FILE = 'geo_rip.slf'
 BOUNDARY CONDITIONS FILE = 'tom_bc.cli'
@@ -22,9 +21,6 @@ BOTTOM TOPOGRAPHY FILE='./Bath_rip.csv'
 /--------------------------------------------------------------------/
 / DISCRETISATION DU SPECTRE DIRECTIONNEL
 /--------------------------------------------------------------------/
-/MINIMAL FREQUENCY = 0.157119
-/FREQUENTIAL RATIO = 1.1
-/NUMBER OF FREQUENCIES = 5
 MINIMAL FREQUENCY = 0.187
 FREQUENTIAL RATIO = 1.4
 NUMBER OF FREQUENCIES = 7
@@ -71,10 +67,6 @@ CONSIDERATION OF SOURCE TERMS = YES
 BOTTOM FRICTION DISSIPATION = 1
 BOTTOM FRICTION COEFFICIENT = 0.067
 
-/we have as a choice between LTA and SPB models. We are going to try LTA
-/TRIAD INTERACTIONS = 1
-
 DEPTH-INDUCED BREAKING DISSIPATION =1
 DEPTH-INDUCED BREAKING 1 (BJ) COEFFICIENT GAMMA2=1.0
-/DISSIPATION BY STRONG CURRENT=2
 

@@ -260,9 +260,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!     INITIALISE CSRATIO   
+!     INITIALISE CSRATIO
       DO I=1, NSICLA
-         CSRATIO%ADR(I)%P%R = 1D0
+        CSRATIO%ADR(I)%P%R = 1D0
       END DO
 !
       RETURN

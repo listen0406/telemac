@@ -80,11 +80,29 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         # sequential parallel comparison
-        self.check_epsilons('char_seq:T2DRES', 'char_par:T2DRES', eps=[10.])
-        self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES', eps=[10.])
-        self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES', eps=[10.])
-        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1.])
+        self.check_epsilons('char_seq:T2DRES', 'f2d_ritter-char.slf', eps=[1e-8])
+        self.check_epsilons('char_par:T2DRES', 'f2d_ritter-char.slf', eps=[1e-8])
+        self.check_epsilons('char_seq:T2DRES', 'char_par:T2DRES', eps=[1.e-11])
+
+        self.check_epsilons('nerd_seq:T2DRES', 'f2d_ritter-nerd.slf', eps=[1e-8])
+        self.check_epsilons('nerd_par:T2DRES', 'f2d_ritter-nerd.slf', eps=[1e-8])
+        self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES', eps=[1.e-10])
+
+        self.check_epsilons('eria_seq:T2DRES', 'f2d_ritter-eria.slf', eps=[1e-8])
+        self.check_epsilons('eria_par:T2DRES', 'f2d_ritter-eria.slf', eps=[1e-8])
+        self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES', eps=[1.e-15])
+
+        self.check_epsilons('kin1_seq:T2DRES', 'f2d_ritter-kin1.slf', eps=[1e-8])
+        self.check_epsilons('kin1_par:T2DRES', 'f2d_ritter-kin1.slf', eps=[1e-8])
+        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1e-8])
+
+        self.check_epsilons('kin2_seq:T2DRES', 'f2d_ritter-kin2.slf', eps=[1.])
+        self.check_epsilons('kin2_par:T2DRES', 'f2d_ritter-kin2.slf', eps=[1.])
         self.check_epsilons('kin2_seq:T2DRES', 'kin2_par:T2DRES', eps=[1.])
+
+        self.check_epsilons('hllc_seq:T2DRES', 'f2d_ritter-hllc.slf', eps=[1e-8])
+        self.check_epsilons('hllc_par:T2DRES', 'f2d_ritter-hllc.slf', eps=[1e-8])
+        self.check_epsilons('hllc_seq:T2DRES', 'hllc_par:T2DRES', eps=[1e-8])
 
         # verification of epsilon with analytic solution
         self.check_epsilons('kin1_seq:T2DRES', 'kin1_seq:T2DRES',
@@ -260,22 +278,21 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar(\
             [min_vars],
             fig_size=(10, 3),
-            legend_labels=['min(T)'],
+            legend_labels=['min($H$)'],
             x_labels=res_labels,
             y_scale='linear',
-            fig_title='Minimum values of water depth at $t=T$',
+            fig_title='Minimum values of water depth (m)',
             fig_name="img/t2d_ritter_minT",
             bar_width=.5,
-            annotate=True,
-            annotate_threshold=-1.e-12)
+            annotate=True)
 
         vnv_plotbar(\
             [max_vars],
             fig_size=(10, 3),
-            legend_labels=['max(T)'],
+            legend_labels=['max($H$)'],
             x_labels=res_labels,
             y_scale='linear',
-            fig_title='Maximum values of water depth at $t=T$',
+            fig_title='Maximum values of water depth (m)',
             fig_name="img/t2d_ritter_maxT",
             bar_width=.5,
             annotate=True)

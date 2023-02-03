@@ -1,6 +1,209 @@
 Latest developments on main
 ===========================
 
+Python: Matrix dimension problem fixed for TELEMAC-2D matrices in TelApy.
+
+TELEMAC-2D/TELEMAC-3D: fix bug with MOD if RESTART FILE PRINTOUT PERIOD = 0
+for gfortran 10.2.1 with debug options
+
+TELEMAC-2D/TELEMAC-3D: fix bug when adding particles (no need to compute
+if through an open boundary)
+
+TELEMAC-3D: fix bug when computing ZFLOT in sequential for drogues
+
+TELEMAC-3D: wrong computation of global number index of node in BORD3D
+in parallel
+
+GAIA: fix bug for bed model with consolidation when computation continued
+
+TELEMAC-3D: enable stochastic diffusion model to be activated by keyword
+STOCHASTIC DIFFUSION MODEL for particle tracking with drogues
+
+Python: missing argument in the call to set, in the function mpi_set from
+TelApy.
+
+Release V8P4R0 (01/12/2022)
+===========================
+
+Python: all Python MASCARET and COURLIS cases now run properly on Windows.
+
+COURLIS: fix for SARAP kernel that is doing a first timestep with zero
+duration for its initialization that was problematic for COURLIS (the call
+of COURLIS is now deactivated in this case)
+
+TOMAWAC/API: added new TOMAWAC API variables.
+
+GAIA: in case of active layer+consolidation no sliding is possible for
+active layer. Sliding will be possible from layer 2.
+
+GAIA: fix bug with bed model in case of active layer and consolidation.
+
+GAIA: fix for time used to compute erosion between layers.
+
+GAIA: fix for mud concentration, confused with mud concentration of
+active layer in some cases.
+
+Python: all notebooks now run properly on Windows. The following test
+cases have also been fixed to run on Windows:
+- vnv_build_srf.py
+- vnv_mascaret_convert_xcas_cas.py
+- vnv_api_mascaret.py
+- vnv_hermes.py
+While also fixed, vnv_api.py and vnv_coupling.py do not run on Windows yet
+because of other issues. The same applies to other test cases that are still
+failing.
+
+TELEMAC-2D: change the keyword INITIAL LENGTHS OF BREACHES to
+INITIAL WIDTHS OF BREACHES to be coherent with literature and manual.
+
+Courlis: fix inconsistencies on keywords between dico_courlis.txt
+ and mascaret.dico
+
+GAIA: fix update of thickness and bottom after suspension and sliding.
+
+KHIONE: Change thermal growth boundary layer to thickness instead of radius,
+and updated thermal growth default calibrated parameters accordingly.
+Fix heat budget in presence of ice cover.
+Add Morse and Richard 2009 rise velocity formulation.
+Add porosity of surface ice in mass exchanges between frazil and ice cover.
+Add buoyancy velocity and static ice cover implementations for coupling
+with TELEMAC-3D.
+
+Python: add tif processing and tif to slf fonctionnality
+
+Python: fix bug with interpolation.
+add nearest interpolation when tri interp returns NaN
+
+Python: fix a crash occuring on Windows when using run_refine from
+stbtel_refine.py.
+
+GAIA: fix sources terms (Qsce*Tsce) of advection-diffusion eq. were not
+included in the resolution of the equation
+
+Python: Add an option to points_in_poly and set_data_in_poly to have a
+tolerance to determine if a point is in a polygon.
+
+Python: fix temporary folder was not deleted in HPC runs
+
+GAIA: fix wrong use of AC and DCLA
+
+Python: fix problem in TelemacCas Python class for long path file string in
+steering file.
+
+Python: it is now possible to make a local refinement with converter.py
+refine option by giving a GIS file containing one polygon (.shp file for
+example)
+
+STBTEL: Algorithm to detect nodes inside a given polygon has been replaced
+ by bief inpoly function to avoid limitation for concave polygons.
+
+TELEMAC-2D: fix no prescribed tracer value to be given for secondary currents
+at open boundaries
+
+TELEMAC-2D: fix update of UCONV and VCONV when ADVECTION = NO
+
+Python:
+- manip_telfile.py: merge function now works properly, sorts time records and
+avoids duplicates.
+- TelApy: use the size function instead of shape to obtain the overall size of
+knolg in l2g.
+- TelemacFile: fix wrong boundary point detection in add_bnd.
+- clc.py: update URL of Corinne Land Cover servers.
+
+TELEMAC-3D: add tracer viscosity computation for Spalart-Allmaras model
+
+TELEMAC-3D: Prandtl number available for k-omega and Smagorinski models
+
+TOMAWAC: Allocate wind array in point_tomawac.f when there is a formatted
+file for the wind.
+
+TOMAWAC: Initialize current in case of tide in case there would not be any
+current in tidal file
+
+Python: the compilation system has been fixed to use a more standard way of
+linking library. This fixes Linux binaries generation in dynamic mode and
+removes the need to specify "dyn" or "static" as a build option.
+
+TELEMAC-3D: Transform 3 keywords to arrays:
+- ACCURACY FOR DIFFUSION OF TRACERS
+- MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS
+- OPTION OF SOLVER FOR DIFFUSION OF TRACERS
+
+Python: GRETEL method for merging data can now be specified through runcode.py.
+
+TOMAWAC: fix results of coupling with TELEMAC3D change with graphic output
+period
+
+Python: new --project option to specify the project to use for an HPC job.
+
+WAQTEL: fix wrong 3D equations in WAQTEL for O2, BIOMASS and EUTRO
+
+TELEMAC-2D/TELEMAC3D: fix possible negative values under square roots for
+culverts
+
+TOMAWAC: Define area of Porous media and vegetation through polygones read in a
+text file, add keywords in dictionnary to define vegetation characteristics
+
+TELEMAC-2D/TELEMAC-3D: new constituents 2Q1 and M3 taken into account
+for TPXO9v5 tidal solution + fix S1 formulae
+
+TELEMAC-3D: new keywords for RESTART MODE as done in 2D:
+  - RESTART FILE PRINTOUT PERIOD
+  - RECORD NUMBER IN RESTART FILE
+
+TELEMAC-2D/TELEMAC-3D: new default value for RECORD NUMBER FOR RESTART
+= -1 (old default value = 0) to enable to use initial conditions
+
+TELEMAC-2D: RESTART MODE for perfect restart as in 3D
+
+TELEMAC-2D: Adding new infiltration model : Green-Ampt and Horton in runoff routines
+
+TOMAWAC: Cache Optimisation for qdscur.f (opposing current)
+
+TOMAWAC: coupling TELEMAC-3D and TOMAWAC with tel2tom, test cases added in
+3Dcoupling.
+
+TELEMAC-2D: fix sources defined by regions in parallel when belonging to
+several subdomains
+
+TOMAWAC: When TOMAWAC is coupled with TELEMAC-2D or TELEMAC-3D the wind taken
+into account in TOMAWAC is the one coming from TELEMAC-2D or TELEMAC-3D
+
+TELEMAC-2D: fix parallel/sequential differences with tidal flats
+and no friction
+
+WAQTEL: two-step reversible kinetics model in WAQTEL-MICROPOL
+  - Adds the keyword KINETIC EXCHANGE MODEL to choose between one or two steps kinetic exchanges
+  - Adds new tracers when kinetic 2 model is chosen
+  - Updates the way WAQTEL NAMETRAC is called in TELEMAC-2D/3D
+  - Adds new test cases for kinetic 2 exchanges in 2D and 3D
+
+TOMAWAC : Take into account keyword : TIME INCREMENT NUMBER IN TELEMAC FILE.
+last time step otherwise
+
+All modules: fix double precision needed in DATE_MJD2SEC (time relative in input files)
+
+TELEMAC-2D: fix Huthoff vegetation friction law (minimum between water depth and vegetation depth)
+
+TELEMAC-2D: change DRAGFO to user subroutine (sources + dragforce example)
+
+TELEMAC-2D: fix friction laws defined by areas (FRICTION DATA = YES) with Finite Volumes
+
+WAQTEL: updated source code for sediment transport in MICROPOL 3D
+  - Adds suspended sediment and bed sediment exchanges with diffusion source term in the bottom layer
+  - Corrects the suspended sediment tracer to effectively fall trough the layers with the corresponding velocity
+  - Adds new test cases for sedimentation and erosion
+  - Fixes pollutant tracers for transport in suspended and bed sediments
+  - Adds new test cases for pollutant-sediment interactions
+
+TELEMAC-2D: fix Dirac sources or culverts belonging to several subdomains in parallel
+
+TELEMAC-3D: fix TRACERS VERTICAL PROFILES = 0 possible if tracer is not sediment
+
+TOMAWAC: set TOMAWAC constants in declarations_tomawac.
+
+TELEMAC-2D: fix sources of tracers with Leo Postma advection scheme (= 3)
+
 TOMAWAC: Add developments on reflection in Tomawac, documentation and one test case
 
 GAIA: bug fix Soulsby Slope effect (SLOPEFF=2) available for all threshold formulas (before only MPM)

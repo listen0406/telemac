@@ -136,7 +136,7 @@ class MascaretCas():
         tree = ET.parse(self.file_name)
         self.root = tree.getroot()
         self.parent_map = dict(
-                (c, p) for p in self.root.getiterator() for c in p)
+                (c, p) for p in self.root.iter() for c in p)
 
     def _get_pathnode(self, node):
         """

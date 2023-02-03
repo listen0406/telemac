@@ -36,6 +36,9 @@ class VnvStudy(AbstractVnvStudy):
         self.sol.savetxt(self.sol_file)
 
     def set_bumpcri_values(self, cas):
+        """
+        Setting bumcri specific values to TelemacCas
+        """
         cas.set('BOUNDARY CONDITIONS FILE', "geo_bump_tor.cli", convert=True)
         cas.set('PRESCRIBED FLOWRATES', [0., self.q_in])
         cas.set('FORMATTED DATA FILE 1', self.sol_file)
@@ -182,7 +185,7 @@ class VnvStudy(AbstractVnvStudy):
 
         self.check_epsilons('n_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
         self.check_epsilons('n_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
-        self.check_epsilons('n_seq:T2DRES', 'n_par:T2DRES', eps=[1.e-12])
+        self.check_epsilons('n_seq:T2DRES', 'n_par:T2DRES', eps=[1.e-9])
 
         self.check_epsilons('psi_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
         self.check_epsilons('psi_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])

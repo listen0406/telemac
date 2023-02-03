@@ -27,7 +27,6 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_friction_med.cas')
 
-
         # friction med parallel mode
         cas = TelemacCas('tom_friction_med.cas', get_dico('tomawac'))
         cas.set('PARALLEL PROCESSORS', 4)
@@ -36,15 +35,12 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_friction_med_par.cas',
                        cas=cas)
-
         del cas
-
 
         # friction med scalar mode
         self.add_study('vnv_3',
                        'tomawac',
                        'tom_repfri.cas')
-
 
         # friction med parallel mode
         cas = TelemacCas('tom_repfri.cas', get_dico('tomawac'))
@@ -54,16 +50,12 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_repfri_par.cas',
                        cas=cas)
-
         del cas
-
-
 
     def _check_results(self):
         """
         Post-treatment processes
         """
-
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:WACRES',
                             'fom_friction.med',
@@ -119,9 +111,7 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_4:WACLEO',
                             eps=[1e-4])
 
-
     def _post(self):
         """
         Post-treatment processes
         """
-

@@ -5,6 +5,7 @@ Validation script for triplet
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -22,12 +23,10 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-
         # Triplets scalar mode
         self.add_study('vnv_1',
                        'tomawac',
                        'tom_triplet1.cas')
-
 
         # Triplets parallel mode
         cas = TelemacCas('tom_triplet1.cas', get_dico('tomawac'))
@@ -37,15 +36,12 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_triplet1_par.cas',
                        cas=cas)
-
         del cas
-
 
         # Triplets scalar mode
         self.add_study('vnv_3',
                        'tomawac',
                        'tom_triplet2.cas')
-
 
         # Triplets parallel mode
         cas = TelemacCas('tom_triplet2.cas', get_dico('tomawac'))
@@ -90,13 +86,11 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_3:WACRES',
                             eps=[1])
 
-
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
-                # Getting files
+        # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
         res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
         vnv_3_wacres = self.get_study_file('vnv_3:WACRES')
@@ -107,6 +101,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_wacres,
                    record=-1,
                    plot_mesh=True,
+                   aspect_ratio='equal',
                    fig_size=(12, 7),
                    fig_name='img/mesh')
 
@@ -114,6 +109,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
                    record=-1,
+                   cbar_label='Wave height (m)',
                    filled_contours=True,
                    cmap_name='viridis',
                    fig_size=(12, 7),
@@ -124,6 +120,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_3_wacres,
                    record=-1,
+                   cbar_label='Wave height (m)',
                    filled_contours=True,
                    cmap_name='viridis',
                    fig_size=(12, 7),

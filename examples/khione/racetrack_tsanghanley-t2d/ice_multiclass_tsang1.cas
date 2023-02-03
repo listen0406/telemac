@@ -27,34 +27,32 @@ WATER-AIR HEAT EXCHANGE COEFFICIENT = 0.0
 /----------------------------------------------------------------------
 NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE = 10
 FRAZIL CRYSTALS RADIUS =
-1.E-4 ; 2.E-4 ; 3.E-4 ; 4.E-4 ; 5.E-4;
-6.E-4 ; 7.E-4 ; 8.E-4 ; 9.E-4 ; 1.E-3
+1.E-4 ; 1.2915E-4 ; 1.6681E-4 ; 2.1544E-4 ; 2.7826E-4;
+3.5938E-4 ; 4.6416E-4 ; 5.9948E-4 ; 7.7426E-4 ; 1.E-3
 FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 10.
 /
 /----------------------------------------------------------------------
 / FRAZIL SEEDING PARAMETERS
 /----------------------------------------------------------------------
 MODEL FOR FRAZIL SEEDING = 1
-FRAZIL SEEDING RATE = 0.
-MINIMUM NUMBER OF FRAZIL CRYSTALS = 20000
+MINIMUM NUMBER OF FRAZIL CRYSTALS = 588717.
 /
 /----------------------------------------------------------------------
 / FRAZIL THERMAL GROWTH PARAMETERS
 /----------------------------------------------------------------------
 MODEL FOR THE NUSSELT NUMBER = 2
-NUSSELT NUMBER = 1.
 SALINITY = YES
 SCHEME OPTION FOR THERMAL GROWTH = 1
 MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS = 0
-/ KT, EPS, NUT, ALPHA
-CONSTANT TURBULENCE PARAMETERS = 7.E-6; 2.36E-6; 1.91E-6; 3.18E-2
+/ KT, EPS, ALPHA
+CONSTANT TURBULENCE PARAMETERS = 7.E-6; 2.36E-6; 3.18E-2
 /
 /----------------------------------------------------------------------
 / FRAZIL SECONDARY NUCLEATION PARAMETERS
 /----------------------------------------------------------------------
-MODEL FOR THE BUOYANCY VELOCITY = 4
-MODEL FOR THE SECONDARY NUCLEATION = 1
-SECONDARY NUCLEATION NMAX PARAMETER = 2.E6
+MODEL FOR THE BUOYANCY VELOCITY = 2
+MODEL FOR THE SECONDARY NUCLEATION = 2
+SECONDARY NUCLEATION NMAX PARAMETER = 6.E6
 /
 /----------------------------------------------------------------------
 / FRAZIL FLOCULATION PARAMETERS

@@ -163,9 +163,9 @@ def get_plane_equation(point_1, point_2, point_3):
     Find the equation of the plane defined by 3 points.
     The form of the equation is: Z = a*X + b*Y + c
 
-    @param point_1 (2-uple) coordiantes of the first point
-    @param point_2 (2-uple) coordiantes of the second point
-    @param point_3 (2-uple) coordiantes of the third point
+    @param point_1 (2-uple) coordinates of the first point
+    @param point_2 (2-uple) coordinates of the second point
+    @param point_3 (2-uple) coordinates of the third point
 
     @returns (3-uple) (a, b, c)
     """

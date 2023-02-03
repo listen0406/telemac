@@ -84,12 +84,12 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[2e-3, 3e-3, 1e-5, 1e-5, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
 
         self.check_epsilons('char_seq:T2DRES' , 'char_par:T2DRES',
-                            eps=[0.14, 1e-1, 1.1e-3, 1.1e-3, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-15])
         self.check_epsilons('nerd_seq:T2DRES' , 'nerd_par:T2DRES',
-                            eps=[0.12, 0.024, 7e-4, 7e-4, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
-        self.check_epsilons('nerd_seq:T2DRES', 'f2d_thacker.slf', eps=[1e-8])
+                            eps=[1e-14])
+        self.check_epsilons('nerd_seq:T2DRES', 'f2d_thacker.slf', eps=[1e-15])
         self.check_epsilons('eria_seq:T2DRES' , 'eria_par:T2DRES',
-                            eps=[0.35, 0.17, 4e-4, 4e-4, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-10])
 
         # verification of epsilon with analytic solution
         for name, study in self.studies.items():
@@ -296,22 +296,21 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar(\
             [min_vars],
             fig_size=(10, 3),
-            legend_labels=['min(T)'],
+            legend_labels=['min($H$)'],
             x_labels=res_labels,
             y_scale='linear',
-            fig_title='Minimum values of water depth at $t=T$',
+            fig_title='Minimum values of water depth (m)',
             fig_name="img/t2d_thacker_minT",
             bar_width=.5,
-            annotate=True,
-            annotate_threshold=-1.e-12)
+            annotate=True)
 
         vnv_plotbar(\
             [max_vars],
             fig_size=(10, 3),
-            legend_labels=['max(T)'],
+            legend_labels=['max($H$)'],
             x_labels=res_labels,
             y_scale='linear',
-            fig_title='Maximum values of water depth at $t=T$',
+            fig_title='Maximum values of water depth (m)',
             fig_name="img/t2d_thacker_maxT",
             bar_width=.5,
             annotate=True)

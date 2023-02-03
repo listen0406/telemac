@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! WAQTEL      V8P3
+! WAQTEL      V8P4
 !***********************************************************************
 !
 !
@@ -113,16 +113,17 @@
       INTERFACE
         SUBROUTINE CALCS3D_EUTRO
      &  (NPOIN3,NPOIN2,NPLAN,WATTEMP,TN,TEXP,TIMP,RAYEFF,HPROP,
-     &   ZPROP,T1,T21,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,DEBUG,UN,VN)
+     &   ZPROP,T1,T21,T22,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,DEBUG,UN,VN,
+     &   DT)
         USE BIEF_DEF
         IMPLICIT NONE
       INTEGER          , INTENT(IN   ) :: NPOIN3,NPOIN2,NPLAN
       INTEGER          , INTENT(IN   ) :: DEBUG
-      DOUBLE PRECISION , INTENT(IN   ) :: WATTEMP
+      DOUBLE PRECISION , INTENT(IN   ) :: WATTEMP,DT
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,HPROP,ZPROP,UN,VN
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP,RAYEFF
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T1,T21,T3,T4,T5,T6,T7,T8,T9
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T10,T11,T12
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T10,T11,T12,T22
         END SUBROUTINE
       END INTERFACE
 !
@@ -130,27 +131,39 @@
 !
       INTERFACE
         SUBROUTINE CALCS2D_MICROPOL (NPOIN,TN,TEXP,TIMP,
-     &                             HPROP,CF,UN,VN,T1,T2,T3,T4)
+     &                             HPROP,CF,UN,VN,T1,T2,T3,T4,T5,T6)
         USE BIEF_DEF
         IMPLICIT NONE
       INTEGER          , INTENT(IN   ) :: NPOIN
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,HPROP,CF,UN,VN
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,T1,T2,T3,T4,TIMP
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,T1,T2,T3,T4,T5,T6,TIMP
         END SUBROUTINE
       END INTERFACE
 !
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE CALCS3D_MICROPOL (NPOIN2,TN,TEXP,
-     &    TIMP,ZPROP,CF,UN,VN,T2_1,T2_2,T2_3,T3_1,T3_2,DEBUG)
+        SUBROUTINE CALCS3D_MICROPOLV (NPOIN2,TN,TEXP,
+     &        TIMP,ZPROP,CF,UN,VN,T2_1,T2_2,T2_3,T3_1,T3_2,T3_3)
         USE BIEF_DEF
         IMPLICIT NONE
       INTEGER          , INTENT(IN   ) :: NPOIN2
-      INTEGER          , INTENT(IN   ) :: DEBUG
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,ZPROP,CF,UN,VN
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T2_2,T2_3,T3_1,T3_2
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T2_2,T2_3,T3_1,T3_2,T3_3
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE CALCS3D_MICROPOLS (NPOIN2,BTABOF,TN,CF,UN,VN,T2_1)
+        USE BIEF_DEF
+        IMPLICIT NONE
+      INTEGER          , INTENT(IN   ) :: NPOIN2
+      TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,CF,UN,VN
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: BTABOF
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1
         END SUBROUTINE
       END INTERFACE
 !
@@ -338,6 +351,20 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE RAY_EFFECT_3D
+     &(SECCHI,TRR,NPOIN2,NPLAN,MEXT,I0,IK,KPE,EFF,ZPROP,T1,T2,T3)
+        USE BIEF_DEF
+        IMPLICIT NONE
+      INTEGER         , INTENT(IN)    :: NPOIN2,NPLAN,MEXT
+      DOUBLE PRECISION, INTENT(IN)    :: KPE,I0,IK,SECCHI,ZPROP(*)
+      TYPE(BIEF_OBJ)  , INTENT(IN)    :: TRR
+      TYPE(BIEF_OBJ)  , INTENT(INOUT) :: EFF,T1,T2,T3
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE REAER
      &(FORMK2,K2,K22,NPOIN,NPLAN,UN,VN,H,EPS)
         USE BIEF_DEF
@@ -380,15 +407,15 @@
       INTERFACE
         SUBROUTINE SOURCE_WAQ
      &(NPOIN3,NPOIN2,TEXP,TIMP,TN,HPROP,U,V,CF,
-     & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12, T21,T22,T23,
+     & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T21,T22,T23,
      & PATMOS,DIMM,NPLAN,
-     & LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,RHO)
+     & LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,DT,RHO)
         USE BIEF_DEF
         IMPLICIT NONE
       INTEGER          , INTENT(IN)    :: NPOIN3,DIMM
       INTEGER          , INTENT(IN)    :: NPLAN,NPOIN2
       INTEGER          , INTENT(IN)    :: MARDAT(3),MARTIM(3)
-      DOUBLE PRECISION, INTENT(IN )    :: LATIT,LONGIT,AT
+      DOUBLE PRECISION, INTENT(IN )    :: LATIT,LONGIT,AT,DT
       TYPE(BIEF_OBJ)   , INTENT(IN)    :: TN,HPROP,U,V,CF,PATMOS
       TYPE(BIEF_OBJ)   , INTENT(IN)    :: ZPROP
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP,T1,T2,T3,T4

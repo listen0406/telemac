@@ -179,8 +179,8 @@
       ENDIF
 !
       IF(SLOPEFF.EQ.0) THEN
-         CALL OS('X=C     ',X=COEFPN,C=1.D0)
-         CALL OS('X=C     ',X=COEFCR,C=1.D0)
+        CALL OS('X=C     ',X=COEFPN,C=1.D0)
+        CALL OS('X=C     ',X=COEFCR,C=1.D0)
       ENDIF
 !
       IF(SLOPEFF.NE.0.OR.DEVIA.NE.0) THEN

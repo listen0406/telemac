@@ -236,7 +236,7 @@
      &                         TRIM(MYDICO(IKEY)%KNOM(1)),"}\\"
         ENDIF
         ! Pathnode if Mascaret-Tracer-Courlis dico
-        IF (trim(MYDICO(IKEY)%PATHNODE) .NE. "") THEN
+        IF (TRIM(MYDICO(IKEY)%PATHNODE) .NE. "") THEN
           WRITE(NFIC,'(A)') "XML pathnode : &",
      &                      TRIM(MYDICO(IKEY)%PATHNODE),"\\"
         ENDIF

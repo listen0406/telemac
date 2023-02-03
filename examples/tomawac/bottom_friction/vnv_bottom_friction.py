@@ -1,10 +1,10 @@
-
 """
 Validation script for bottom_friction
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -67,7 +67,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
                 # Getting files
         vnv_5_wacres = self.get_study_file('vnv_5:WACRES')
         res_vnv_5_wacres = TelemacFile(vnv_5_wacres)
@@ -78,7 +77,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('',
                    res_vnv_5_wacgeo,
                    plot_mesh=True,
-                   fig_size=(9, 5),
+                   fig_size=(12, 7),
                    fig_name='img/mesh')
 
 
@@ -86,6 +85,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('MEAN FREQ FM01',
                    res_vnv_5_wacres,
                    record=-1,
+                   cbar_label='Mean Frequency Fm01 (Hz)',
                    filled_contours=True,
                    cmap_name="viridis",
                    fig_size=(9, 5),

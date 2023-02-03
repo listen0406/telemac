@@ -187,7 +187,8 @@ via the \telkey{BREACHES DATA FILE}.
 Regardless the kind of breach development, to model this phenomenon,
 it is necessary to know:
 \begin{itemize}
-\item the final length of the breach,
+\item the final width of the breach (the width is the longitudinal dimension
+with respect to the channel flow direction),
 \item the duration of the breaching process,
 \item the final altitude of the breach.
 \end{itemize}
@@ -215,7 +216,7 @@ The breach deepening (vertical incision of the breach) is faster than breach wid
 (\cite{Morris2009b,Wahl2017,Rifai2017,Rifai2018}). When the breach bottom
 reaches the foundation of the dyke or a non-erodible layer, no further deepening of the
 breach is possible and lateral widening is controlling the breach expansion until its
-stabilisation (i.e. fully formed breach and erosion is stopped).
+stabilisation (i.e. fully formed breach, final width is reached and erosion is stopped).
 
 Selected empirical laws have been implemented in \telemac{2D} for simulating the time
 evolution of the breach expansion (widening and deepening). They are described here below. \\
@@ -549,13 +550,14 @@ This law can be selected filling the \telkey{BREACHES DATA FILE} with
 \subsection{Breaches data file}
 In order to give all informations about the breach process, the user has to
 complete the \telkey{BREACHES DATA FILE}.
-When the initial lengths of breaches are known, the keyword
-\telkey{INITIAL LENGTHS OF BREACHES} must be set to TRUE in the steering file
-(default value = NO).
-If the initial lengths are unknwown, \telemac{2D} will automatically compute the
-initial length for the breaching process. First, the initial length is estimated
-as a tenth of the final breach length;
-then it is computed as the maximum value between the estimated initial length
+When the initial widths of breaches are known, the keyword
+\telkey{INITIAL WIDTHS OF BREACHES} must be set to TRUE in the steering file
+(default value = NO). Note that in release 8.3 this keyword was in fact
+\telkey{INITIAL LENGTHS OF BREACHES} (later lenghts has been replaced by widths).
+If the initial widths are unknwown, \telemac{2D} will automatically compute the
+initial width for the breaching process. First, the initial width is estimated
+as a tenth of the final breach width;
+then it is computed as the maximum value between the estimated initial width
 and the distance betweeen the central points of the polyline defining the breach.
 Indeed in \telemac{2D} we assume that the breaching process will start at the
 middle of the polyline.
@@ -589,7 +591,7 @@ critical flow velocity for the initiation of erosion of dyke material (m/s);
 $f_1$ and $f_2$ empirical coefficients (/),
 \item If the Froehlich formula is used for lateral growth (option = 10):
 difference between initial and final elevation of the dyke (m),
-\item If the initial length is known: value of initial length (m),
+\item If the initial width is known: value of initial width (m),
 \item Number of points of the polyline defining the breach,
 \item Description of the polyline (points with x and y coordinates).
 \end{itemize}
@@ -684,9 +686,9 @@ This example is taken from the test case telemac2d/breach.
 \end{lstlisting}
 
 It is worth noting that the duration of the breaching process ($T_f$) is
-effectively used in \telemac{2D} to compute the length of the breach in case of
+effectively used in \telemac{2D} to compute the width of the breach in case of
 linear laws and the Froehlich law.
-For other laws, the breach will continue widening until the final length
+For other laws, the breach will continue widening until the final width
 (defined by the polyline) will be reached. \\
 Despite that, the duration of the breaching process is always considered to
 compute the duration of breach deepening ($T_d$).

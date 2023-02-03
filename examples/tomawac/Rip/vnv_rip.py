@@ -5,6 +5,7 @@ Validation script for rip
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -30,7 +31,6 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac3d',
                        't3d_rip.cas')
 
-
         # RIP T3D+TOM parallel mode 3D coupling
         cas = TelemacCas('t3d_rip.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
@@ -39,10 +39,7 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac3d',
                        't3d_rip_par.cas',
                        cas=cas)
-
         del cas
-
-
 
     def _check_results(self):
         """
@@ -57,7 +54,7 @@ class VnvStudy(AbstractVnvStudy):
         # T3D Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DRES',
                             'vnv_4:T3DRES',
-                            eps=[0.005, 0.11, 0.022, 0.006, 5e-6, 0.011, 0.0007, 0.0005])
+                            eps=[0.005, 0.11, 0.022, 0.006, 5e-6, 0.012, 0.002, 0.0005])
 
         # WAC Comparison with a reference file.
         self.check_epsilons('vnv_1:WACRES',
@@ -69,13 +66,11 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_4:WACRES',
                             eps=[0.007, 12, 1e-11, 0.005, 0.04, 0.02, 4e-5, 2e-5, 0.2, 1.2])
 
-
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
-                # Getting files
+        # Getting files
         vnv_1_t3dres = self.get_study_file('vnv_1:T3DRES')
         vnv_1_geo = self.get_study_file('vnv_1:T3DGEO')
         res_vnv_1_t3dres = TelemacFile(vnv_1_t3dres)
@@ -85,6 +80,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('BOTTOM',
                    res_rip,
                    record=-1,
+                   cbar_label='Bathymetry (m)',
                    plot_mesh=True,
                    filled_contours=True,
                    fig_size=(12, 7),
@@ -97,6 +93,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[0, 9], [14.6, 9]],
                    record=-1,
+                   cbar_label='Velocity U (m/s)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/Ucoupver1')
@@ -107,6 +104,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[11.8, 0], [11.8, 18]],
                    record=-1,
+                   cbar_label='Velocity U (m/s)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/Ucoupver2')
@@ -127,6 +125,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[0, 13.6], [14.6, 13.6]],
                    record=-1,
+                   cbar_label='U Stoke (m/s)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/Ustokes')

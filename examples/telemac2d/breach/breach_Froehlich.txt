@@ -2,7 +2,7 @@
 3
 # Definition of upstream breach
 # Width of the polygon defining the breaches
-50.0
+18.0
 # Option for the breaching initiation
 2
 # Duration of the breaching process (0.0 = instantaneous)
@@ -11,7 +11,7 @@
 10
 # Final bottom altitude of the breach
 5.9
-# Control level of the breach
+# Control level of the breach (zdyke=[8;7.9] along the dyke; 0.8)
 7.2
 # Difference between initial and final elevation of the dyke
 2.098
@@ -54,7 +54,7 @@
 2099.10	40.00
 # Definition of central breach
 # Width of the polygon defining the breaches
-60.0
+18.0
 # Option for the breaching initiation
 3
 # Duration of the breaching process (0.0 = instantaneous)
@@ -65,7 +65,7 @@
 5.5
 # Number of global node controlling the breach
 9406
-# Control level of the breach
+# Control level of the breach (zdyke=7.5; -1.1)
 6.0
 # Difference between initial and final elevation of the dyke
 2.049
@@ -108,7 +108,7 @@
 2549.55	40.00
 # Definition of downstream breach
 # Width of the polygon defining the breaches
-50.0
+18.0
 # Option for the breaching initiation
 1
 # Breach opening moment

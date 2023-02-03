@@ -3,8 +3,8 @@
 Validation script for turning_wind
 """
 from vvytel.vnv_study import AbstractVnvStudy
-from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot1d_history, vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -28,8 +28,6 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_turning_wind.cas')
 
-
-
     def _check_results(self):
         """
         Post-treatment processes
@@ -50,8 +48,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot1d_history, vnv_plot2d
-                # Getting files
+        # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
         res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
         vnv_1_wacgeo = self.get_study_file('vnv_1:WACGEO')
@@ -81,7 +78,9 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
                    record=-1,
+                   cbar_label='Wave height (m)',
                    filled_contours=True,
+                   cmap_name='viridis',
                    fig_size=(12, 7),
                    fig_name='img/results')
 

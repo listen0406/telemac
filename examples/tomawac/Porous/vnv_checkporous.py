@@ -5,6 +5,7 @@ Validation script for checkporous
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -28,12 +29,10 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_porous.cas')
 
-
         # Without Porous
         self.add_study('vnv_sans',
                        'tomawac',
                        'tom_sans.cas')
-
 
         # Porous parallel mode
         cas = TelemacCas('tom_porous.cas', get_dico('tomawac'))
@@ -43,16 +42,13 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_porous_par.cas',
                        cas=cas)
-
         del cas
-
 
 
     def _check_results(self):
         """
         Post-treatment processes
         """
-
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:WACRES',
                             'ref_porous.slf',
@@ -68,13 +64,11 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2:WACRES',
                             eps=[1e-7, 1e-6, 1e-5, 1e-10, 1e-6, 1e-10, 1e-10])
 
-
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
-                # Getting files
+        # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
         res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
         vnv_sans_wacres = self.get_study_file('vnv_sans:WACRES')
@@ -92,6 +86,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
                    record=-1,
+                   cbar_label='Wave height (m)',
                    filled_contours=True,
                    fig_size=(9, 5),
                    fig_name='img/results')
@@ -101,6 +96,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_sans_wacres,
                    record=-1,
+                   cbar_label='Wave height (m)',
                    filled_contours=True,
                    fig_size=(9, 5),
                    fig_name='img/sans')

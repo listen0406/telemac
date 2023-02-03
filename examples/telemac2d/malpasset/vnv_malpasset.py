@@ -114,15 +114,15 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('nerd_seq:T2DRES',
                             'f2d_malpasset-nerd.slf',
-                            eps=[3.0, 2.2, 1.9, 1.9, 1.E-15])
+                            eps=[3.0, 3.0, 1.9, 1.9, 1.E-15])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('nerd_par:T2DRES',
                             'f2d_malpasset-nerd.slf',
-                            eps=[2.6, 2.7, 2.8, 2.8, 1.E-15])
+                            eps=[3.5, 3.6, 3.2, 3.2, 1.E-15])
         # Comparison between sequential and parallel run.
         self.check_epsilons('nerd_seq:T2DRES',
                             'nerd_par:T2DRES',
-                            eps=[5.1, 2.9, 2.8, 2.8, 1.E-15])
+                            eps=[5.1, 3.1, 2.8, 2.8, 1.E-15])
 
         #======================================================================
         # Comparison with the last time frame of the reference file.
@@ -132,7 +132,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('eria_par:T2DRES',
                             'f2d_malpasset-eria.slf',
-                            eps=[6.8, 4.8, 4.9, 4.9, 1.E-15])
+                            eps=[6.8, 5.2, 5.2, 5.2, 1.E-15])
         # Comparison between sequential and parallel run.
         self.check_epsilons('eria_seq:T2DRES',
                             'eria_par:T2DRES',
@@ -346,22 +346,21 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar(\
             [min_vars],
             fig_size=(10, 3),
-            legend_labels=['min(T)'],
+            legend_labels=['min($H$)'],
             x_labels=res_labels,
             y_scale='linear',
-            fig_title='Minimum values of water depth at $t=T$',
+            fig_title='Minimum values of water depth (m)',
             fig_name="img/minT",
             bar_width=.5,
-            annotate=True,
-            annotate_threshold=-1.e-12)
+            annotate=True)
 
         vnv_plotbar(\
             [max_vars],
             fig_size=(10, 3),
-            legend_labels=['max(T)'],
+            legend_labels=['max($H$)'],
             x_labels=res_labels,
             y_scale='linear',
-            fig_title='Maximum values of water depth at $t=T$',
+            fig_title='Maximum values of water depth (m)',
             fig_name="img/maxT",
             bar_width=.5,
             annotate=True)

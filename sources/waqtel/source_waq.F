@@ -3,12 +3,12 @@
 !                 **********************
 !
      &(NPOIN3,NPOIN2,TEXP,TIMP,TN,HPROP,U,V,CF,
-     & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12, T2_1,T2_2,T2_3,
+     & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T2_1,T2_2,T2_3,
      & PATMOS,DIMM,NPLAN,
-     & LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,RHO)
+     & LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,DT,RHO)
 !
 !***********************************************************************
-! WAQTEL      V8P2
+! WAQTEL      V8P4
 !***********************************************************************
 !
 !brief    GIVES CONTRIBUTION OF WAQ PROCESSES TO SOURCE TERMS
@@ -72,7 +72,7 @@
       INTEGER       , INTENT(IN)    :: NPOIN3,DIMM
       INTEGER       , INTENT(IN)    :: NPLAN,NPOIN2
       INTEGER       , INTENT(IN)    :: MARDAT(3),MARTIM(3)
-      DOUBLE PRECISION,INTENT(IN  ) :: LATIT,LONGIT,AT
+      DOUBLE PRECISION,INTENT(IN)   :: LATIT,LONGIT,AT,DT
       TYPE(BIEF_OBJ), INTENT(IN)    :: TN,HPROP,CF,U,V
       TYPE(BIEF_OBJ), INTENT(IN)    :: PATMOS,ZPROP
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
@@ -175,8 +175,8 @@
 !
         ELSEIF(DIMM.EQ.3)THEN
           CALL CALCS3D_EUTRO(NPOIN3,NPOIN2,NPLAN,WATTEMP,TN,TEXP,
-     &                       TIMP,RAYEFF,HPROP,ZPROP,T1,T2_1,T3,T4,
-     &                       T5,T6,T7,T8,T9,T10,T11,T12,DEBUG,U,V)
+     &                       TIMP,RAYEFF,HPROP,ZPROP,T1,T2_1,T2_2,T3,T4,
+     &                       T5,T6,T7,T8,T9,T10,T11,T12,DEBUG,U,V,DT)
 !
           TEXP%ADR(IND_PHY)%P%TYPR='Q'
           TEXP%ADR(IND_PO4)%P%TYPR='Q'
@@ -203,7 +203,7 @@
 !
         IF(DIMM.EQ.2)THEN
           CALL CALCS2D_MICROPOL(NPOIN2,TN,TEXP,TIMP,HPROP,
-     &                          CF,U,V,T1,T2,T3,T4)
+     &                          CF,U,V,T1,T2,T3,T4,T5,T6)
 !
 !          YASMI(IND_SS) = YASMI(IND_SS) .OR. .FALSE.
 !          YASMI(IND_SF) = YASMI(IND_SF) .OR. .FALSE.
@@ -212,9 +212,8 @@
 !          YASMI(IND_CSF) = YASMI(IND_CSF) .OR. .FALSE.
 !
         ELSEIF(DIMM.EQ.3)THEN
-          CALL CALCS3D_MICROPOL(NPOIN2,TN,TEXP,
-     &                          TIMP,ZPROP,CF,U,V,T2_1,T2_2,T2_3,T1,T2,
-     &                          DEBUG)
+          CALL CALCS3D_MICROPOLV(NPOIN2,TN,TEXP,TIMP,ZPROP,CF,U,V,
+     &                           T2_1,T2_2,T2_3,T1,T2,T3)
 !
           TEXP%ADR(IND_SS)%P%TYPR='Q'
           TEXP%ADR(IND_SF)%P%TYPR='Q'
@@ -223,6 +222,11 @@
           TIMP%ADR(IND_CSS)%P%TYPR='Q'
           TEXP%ADR(IND_CSS)%P%TYPR='Q'
           TEXP%ADR(IND_CSF)%P%TYPR='Q'
+          IF(KIN_MICROPOL.EQ.2) THEN
+            TIMP%ADR(IND_CSS2)%P%TYPR='Q'
+            TEXP%ADR(IND_CSS2)%P%TYPR='Q'
+            TEXP%ADR(IND_CSF2)%P%TYPR='Q'
+          ENDIF
 !
         ENDIF
         FOUND = .TRUE.
