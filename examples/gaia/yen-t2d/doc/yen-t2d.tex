@@ -18,7 +18,7 @@ This test is the experimental setup (RUN 4) proposed by Yen and Lee (1995).
 In this case, the bed evolution of a 180$^{\circ}$ channel bed with an initial flat bottom is computed for a triangular-shaped $300$ min. hydrograph.
 Numerical results are validated by measured contours of bed evolution after at the end of the experience and by measured bottom elevations at
 two different cross sections (90$^{\circ}$ and 180$^{\circ}$). This validation case can be performed for uniform or graded sediment distribution.
-There are 15 cases in this example: one with only 1 sediment, and 14 with 5 classes of sediment (with different diameters), testing each of the bedload formulae.
+There are several cases in this example. With graded sediments all implemented bedload formulas (except one because it needs waves) and hiding formulas are tested. With uniform sediments all implemented slope formulations are tested. 
 Since only the sediment diameters are variable, the results with 1 class or with 5 classes can all be compared to the experimental data.
 %
 \section{Problem setup}
@@ -33,10 +33,7 @@ it reached the initial values at the end of the experiment ($T = 300$ min).
 The sediment is characterized by a median diameter of $D_{50}=1$ mm. This value is used for the case uniform sediment.
 For the case graded sediment, five sediment classes with diameters $D=0.31, 0.64, 1.03, 1.69$ and $3.36$ mm are chosen to
 reproduce the sediment distribution of the experiment. For this case, an initial distribution of 20\% for each class is adopted.
-The Engelund-Hansen formula is adopted to estimate the sediment transport capacity of the channel.
-The slope effect and the secondary currents correction are accounted for this test.
-The influence of the slope effect on the the direction of the bedload transport is accounted through the Talmon formula, with $\beta_2=0.85$.
-The influence of the slope effect on the the magnitude of the bedload transport is accounted through the Soulsby formula, with an friction angle of $35^{\circ}$
+All implemented bedload transport formulas are tested as well as all slope effect formulas. The secondary currents correction are accounted for this test.
 The default value of $\alpha=1$ is used for the secondary currents parameter, therefore the Engelund parameter $A=7$.
 For the case graded sediment, two vertical sediment layers with a total thickness equal to $20$ cm are assumed.
 
@@ -89,16 +86,16 @@ The subsequent Figures, from \ref{fig:results} to \ref{fig:results_multi1_hid4} 
 \centering
 \includegraphicsmaybe{[scale=0.35]}{../img/90.png}
 \includegraphicsmaybe{[scale=0.35]}{../img/180.png}
-\caption{Comparison of simulated and measured normalised bed evolution at cross sections 90$^{\circ}$ (left) and 180$^{\circ}$ (right), with one sediment class and the ENGELUND-HANSEN + CHOLLET ET CUNGE (VERSION 5.3) formula for bedload using Finite Elements(vnv 1) and Finite Volume (vnv 1 vf) and Meyer-Peter Müller formula with 3 different slope effect formulas (vnv slope1, vnv slope2, vnv slope3).}\label{fig:results}
+\caption{Comparison of simulated and measured normalised bed evolution at cross sections 90$^{\circ}$ (left) and 180$^{\circ}$ (right), with uniform sediment and the Engelund-Hansen \& Chollet-Cunge formula for bedload using Finite Elements(vnv 1) and Finite Volume (vnv 1 vf) and Meyer-Peter Müller formula with 3 different slope effect formulas (vnv slope1, vnv slope2, vnv slope3).}\label{fig:results}
 \end{figure}
 
 \begin{figure} [!h]
 \centering
 \includegraphicsmaybe{[scale=0.2]}{../img/gaia_yen-exp_EvolutionR04.png}
-\includegraphicsmaybe{[scale=0.2]}{../img/gaia_yen-exp_vf_EvolutionR04.png}
+\includegraphicsmaybe{[scale=0.2]}{../img/gaia_yen-exp_multi3_EvolutionR04.png}
 \caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution (top) 
-with one sediment class and the ENGELUND-HANSEN + CHOLLET ET CUNGE (VERSION 5.3)
-  formula for bedload, using the Finite Element (left) and Finite Volume (right) formulation to solve Exner.}\label{fig:results_vf}
+with one sediment class and the Engelund-Hansen \& Chollet-Cunge
+  formula for bedload with uniform sediments (left) and with 5 sediment classes (right).}\label{fig:results_vf}
 \end{figure}
 
 \begin{figure} [!h]
@@ -132,15 +129,6 @@ with five sediment classes and different bedload formulas (multi1-multi10).}\lab
 \includegraphicsmaybe{[scale=0.15]}{../img/gaia_yen-exp_multi10_EvolutionR04.png}
 \caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution with five sediment classes and different bedload formulas (multi1-multi10).}\label{fig:results_multi3}
 \end{figure}
-
-\begin{figure} [!h]
-\centering
-\includegraphicsmaybe{[scale=0.2]}{../img/gaia_yen-exp_multi1_hid1_EvolutionR04.png}
-\includegraphicsmaybe{[scale=0.2]}{../img/gaia_yen-exp_multi1_hid2_EvolutionR04.png}
-\includegraphicsmaybe{[scale=0.2]}{../img/gaia_yen-exp_multi1_hid4_EvolutionR04.png}
-\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution with five sediment classes, Meyer-Peter und Müller bed load formula and different hiding formulas (multi1 hid1 - multi1 hid4).}\label{fig:results_multi4}
-\end{figure}
-
 
 
 \section{References}

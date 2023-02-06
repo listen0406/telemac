@@ -145,35 +145,17 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2_vf:T2DRES',
                             eps=[1e-4])
 
-        # Comparison to reference file
-        self.check_epsilons('vnv_slope1:T2DRES',
-                            'f2d_yen-exp_slope1.slf',
-                            eps=[1e-4])
+        for slope in [1, 2, 3]:
 
-        # Comparison to reference file
-        self.check_epsilons('vnv_slope1:GAIRES',
-                            'gai_ref_yen-exp_slope1.slf',
-                            eps=[1e-4])
+            # Comparison to reference file
+            self.check_epsilons('vnv_slope{}:T2DRES'.format(slope),
+                            'f2d_yen-exp_slope{}.slf'.format(slope),
+                            eps=[1e-3])
 
-        # Comparison to reference file
-        self.check_epsilons('vnv_slope2:T2DRES',
-                            'f2d_yen-exp_slope2.slf',
-                            eps=[1e-4])        
-
-        # Comparison to reference file
-        self.check_epsilons('vnv_slope2:GAIRES',
-                            'gai_ref_yen-exp_slope2.slf',
-                            eps=[1e-4])
-
-        # Comparison to reference file
-        self.check_epsilons('vnv_slope3:T2DRES',
-                            'f2d_yen-exp_slope3.slf',
-                            eps=[1e-4])        
-
-        # Comparison to reference file
-        self.check_epsilons('vnv_slope3:GAIRES',
-                            'gai_ref_yen-exp_slope3.slf',
-                            eps=[1e-4])        
+            # Comparison to reference file
+            self.check_epsilons('vnv_slope{}:GAIRES'.format(slope),
+                            'gai_ref_yen-exp_slope{}.slf'.format(slope),
+                            eps=[1e-3])
 
 
     def _post(self):

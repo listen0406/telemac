@@ -84,136 +84,28 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi1:GAIRES',
-                            'gai_ref_multi1.slf',
+        for bed_form in [1, 2, 3, 4, 5, 6, 7, 10, 30, 9]:
+        
+            # Comparison with the last time frame of the reference file.
+            self.check_epsilons('vnv_multi{}:GAIRES'.format(bed_form),
+                            'gai_ref_multi{}.slf'.format(bed_form),
                             eps=[1e-3])
 
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi1:T2DRES',
-                            'f2d_multi1.slf',
+            # Comparison with the last time frame of the reference file.
+            self.check_epsilons('vnv_multi{}:T2DRES'.format(bed_form),
+                            'f2d_multi{}.slf'.format(bed_form),
                             eps=[1e-3])
 
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi2:GAIRES',
-                            'gai_ref_multi2.slf',
+        for hid_form in [1, 2, 4]:
+            # Comparison with the last time frame of the reference file.
+            self.check_epsilons('vnv_multi1_hid{}:GAIRES'.format(hid_form),
+                            'gai_ref_multi1_hid{}.slf'.format(hid_form),
                             eps=[1e-3])
 
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi2:T2DRES',
-                            'f2d_multi2.slf',
+            # Comparison with the last time frame of the reference file.
+            self.check_epsilons('vnv_multi1_hid{}:T2DRES'.format(hid_form),
+                            'f2d_multi1_hid{}.slf'.format(hid_form),
                             eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi3:GAIRES',
-                            'gai_ref_multi3.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi3:T2DRES',
-                            'f2d_multi3.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi4:GAIRES',
-                            'gai_ref_multi4.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi4:T2DRES',
-                            'f2d_multi4.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi5:GAIRES',
-                            'gai_ref_multi5.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi5:T2DRES',
-                            'f2d_multi5.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi6:GAIRES',
-                            'gai_ref_multi6.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi6:T2DRES',
-                            'f2d_multi6.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi7:GAIRES',
-                            'gai_ref_multi7.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi7:T2DRES',
-                            'f2d_multi7.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi10:GAIRES',
-                            'gai_ref_multi10.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi10:T2DRES',
-                            'f2d_multi10.slf',
-                            eps=[1e-3])
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi30:GAIRES',
-                            'gai_ref_multi30.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi30:T2DRES',
-                            'f2d_multi30.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi9:GAIRES',
-                            'gai_ref_multi9.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi9:T2DRES',
-                            'f2d_multi9.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi1_hid1:GAIRES',
-                            'gai_ref_multi1_hid1.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi1_hid1:T2DRES',
-                            'f2d_multi1_hid1.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi1_hid2:GAIRES',
-                            'gai_ref_multi1_hid2.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi1_hid2:T2DRES',
-                            'f2d_multi1_hid2.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi1_hid4:GAIRES',
-                            'gai_ref_multi1_hid4.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi1_hid4:T2DRES',
-                            'f2d_multi1_hid4.slf',
-                            eps=[1e-3])
-
 
     def _post(self):
         """
