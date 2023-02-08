@@ -6,7 +6,7 @@
 ### TELEMAC settings -----------------------------------------------------------
 ###
 # Path to telemac root dir
-export HOMETEL=/home/qilong/Telemac/telDevCode/telemac-mascaret
+export HOMETEL=/home/qilong/telemac/gitlab_repo/telemac-mascaret
 # Adding python scripts to PATH
 export PATH=$HOMETEL/scripts/python3:.:$PATH
 # Configuration file
@@ -49,6 +49,6 @@ export LD_LIBRARY_PATH=$MPIHOME/lib:$LD_LIBRARY_PATH
 #export SCALAPACKHOME=$SYSTEL/LIBRARY/scalapack/gnu
 #export BLACSHOME=$SYSTEL/LIBRARY/blacs/gnu
 ### METIS -------------------------------------------------------------
-export METISHOME=/home/qilong/Telemac/metis-5.1.0/build/Linux-x86_64
-export LD_LIBRARY_PATH=$METISHOME/libmetis:$LD_LIBRARY_PATH
+export METISHOME=/home/qilong/telemac/metis-5.1.0
+export LD_LIBRARY_PATH=$METISHOME/lib:$LD_LIBRARY_PATH
 
