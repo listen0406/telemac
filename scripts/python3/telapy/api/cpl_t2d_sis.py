@@ -79,6 +79,7 @@ class CplT2dSis(object):
             self.t2d.api_inter.run_timestep_sis_cpl(self.t2d.my_id,
                                                     self.sis.my_id)
         self.t2d.api_inter.run_timestep_res_t2d(self.t2d.my_id)
+        self.t2d.api_inter.run_timestep_rst_t2d(self.t2d.my_id)
 
     def run_all_time_steps(self):
         """

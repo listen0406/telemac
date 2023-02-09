@@ -71,7 +71,7 @@ class ClassCpl2D:
             nptir = self.t2d.get('MODEL.NPTIR')
             nachb_l = self.t2d.get_array('MODEL.NACHB')
             for i in range(nptir):
-                nachb[nachb_l[i, 0]] = nachb_l[i, 1] - 1
+                nachb[nachb_l[i, 0]] = nachb_l[i, 1]
         for i in range(self.nb_fr_co):
             self.get_node_frco(i, nptfr, numliq, nbor_numliq)
             self.del_duplic_halo_pt(i, nachb)
@@ -79,7 +79,7 @@ class ClassCpl2D:
             self.has_fr_co = self.has_fr_co or len(self.tab_frliq[i]) > 0
             self.nb_node_loc[i] = len(self.tab_frliq[i])
         if self.has_fr_co:
-            self.tab_frliq = np.array(self.tab_frliq)
+            self.tab_frliq = np.array(self.tab_frliq, dtype=object)
         # create a small communicator for the processors
         # having some coupling points
         self.coupler.comm_fr_co = self.comm.Split(self.has_fr_co)
@@ -99,23 +99,23 @@ class ClassCpl2D:
     def del_duplic_halo_pt(self, idx, nachb):
         """
         Detect duplicated halo points and delete that
-        @param idx (int) iteration step
+        @param idx (int) coupling boundary index
         @param nachb (dict) Mesh internal boundaries processor association
         """
         # detect duplicated halo points
         if self.coupler.ncsize > 1:
             for k in reversed(range(len(self.tab_frliq[idx]))):
                 if self.tab_frliq[idx][k] in nachb:
-                    if self.coupler.rank != nachb[self.tab_frliq[idx][k]]:
+                    if self.coupler.rank >= nachb[self.tab_frliq[idx][k]]:
                         del self.tab_frliq[idx][k]
 
     def get_node_frco(self, idx, nptfr, numliq, nbor_numliq):
         """
         Get nodes of coupling liquid border (self.tab_frliq)
-        @param idx (int) iteration step
-        @param nptfr (int) liquid border number
+        @param idx (int) coupling boundary index
+        @param nptfr (int) number of boundary points
         @param numliq (list) list of liquid border number
-        @param nbor_numliq (list) list of liquid border node
+        @param nbor_numliq (list) border and 2d numbering correspondence
         """
         compteur_g = 0
         tab_node_frliq_tmp = []
@@ -143,7 +143,7 @@ class ClassCpl2D:
         """
         Compute the number of boundary conditions type
         @param type_cl_in_1d (list) type of boundary condition
-        @return ncote (int) nb of  level water condition
+        @return ncote (int) nb of water level conditions
         @return ndeb (int) nb of flow rate condition
         """
         unique, counts = np.unique(type_cl_in_1d, return_counts=True)
@@ -207,7 +207,7 @@ class ClassCpl2D:
         """
         Compute mean free surface
         @param glo_h (np.array) height values of global mesh
-        @param i (int) numero of 1D model
+        @param i (int) number of 1D model
         @return (float) Mean free surface
         """
         moy = []
