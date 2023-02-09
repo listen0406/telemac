@@ -206,10 +206,13 @@ class ApiModule():
         if self.name == 't2d':
             self._run_timestep_res = \
                 getattr(self.api_inter, "run_timestep_res_"+self.name)
+            self._run_timestep_rst = \
+                getattr(self.api_inter, "run_timestep_rst_"+self.name)
             self._run_timestep_compute = \
                 getattr(self.api_inter, "run_timestep_compute_" + self.name)
         else:
             self._run_timestep_res = None
+            self._run_timestep_rst = None
             self._run_timestep_compute = None
 
         self.api_handle_error = ApiModule._api.api_handle_error
@@ -506,6 +509,21 @@ class ApiModule():
                        Use init_state_default first')
 
         self._error = self._run_timestep_res(self.my_id)
+
+    def run_one_time_step_rst(self):
+        """
+        Run one time step only writing in restart part
+        """
+        if self.name != 't2d':
+            raise TelemacException("Function run_one_time_step_rst only "
+                                   "available for t2d")
+
+        if self._initstate != 2:
+            raise TelemacException(
+                'Error: the initial conditions are not set\n\
+                       Use init_state_default first')
+
+        self._error = self._run_timestep_rst(self.my_id)
 
     def run_one_time_step(self):
         """

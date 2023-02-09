@@ -199,7 +199,7 @@ class LongCplDriver:
         Creation EXEC represitory
         """
         if os.path.isdir(os.path.join(self.case_path, 'EXEC')):
-            rmtree(os.path.join(self.case_path, 'EXEC'))
+            rmtree(os.path.join(self.case_path, 'EXEC'), ignore_errors=True)
             os.mkdir(os.path.join(self.case_path, 'EXEC'))
         else:
             os.mkdir(os.path.join(self.case_path, 'EXEC'))
@@ -254,12 +254,21 @@ class LongCplDriver:
                                 " STOP.")
             else:
                 path_tmp = os.path.join(folder_cas, "WaterLineInit_in.slf")
-                if platform == 'win32':
-                    copy2(file_tmp, path_tmp)
+                if os.path.exists(path_tmp):
+                    os.remove(path_tmp)
+                path_ori = f'WaterLineInit_{tstart}.slf'
+                orislf = TelemacFile(os.path.join(folder_cas, path_ori))
+                if orislf.fformat != 'SERAFIND':
+                    print(f'Update precision of initial restart file {os.path.basename(path_ori)}')
+                    alter(os.path.join(folder_cas, path_ori), path_tmp,
+                          toogle_precision=True)
+                    print('')
                 else:
-                    if os.path.exists(path_tmp):
-                        os.remove(path_tmp)
-                    os.symlink(f'WaterLineInit_{tstart}.slf', path_tmp)
+                    if platform == 'win32':
+                        copy2(path_ori, path_tmp)
+                    else:
+                        os.symlink(path_ori, path_tmp)
+                del orislf
 
         #
         i_b = 0
@@ -327,6 +336,10 @@ class LongCplDriver:
         cas.set('GEOMETRY FILE', 'T2DGEO')
         cas.set('BOUNDARY CONDITIONS FILE', 'T2DCLI')
         cas.set('RESULTS FILE', 'T2DRES')
+        cas.set('RESTART MODE', True)
+        cas.set('RESTART FILE', 'T2DRST')
+        cas.set('RESTART FILE FORMAT', 'SERAFIND')
+        cas.set('RESTART FILE PRINTOUT PERIOD', 1)
         if 'LIQUID BOUNDARIES FILE' in cas.values.keys():
             cas.set('LIQUID BOUNDARIES FILE', 'T2DIMP')
 
@@ -484,7 +497,8 @@ class LongCplDriver:
 
             if tdeb > self.param['startTime']:
                 self.param['reprise'] = True
-                cas.set('SUITE DE CALCUL', True)
+                cas.set('COMPUTATION CONTINUED', True)
+                cas.set('PREVIOUS COMPUTATION FILE FORMAT', 'SERAFIND')
             cas.write(filename)
 
             current_run = {"Run": {}}
@@ -625,9 +639,7 @@ class LongCplDriver:
                     for file in glob.glob(globpattern):
                         os.remove(file)
 
-                alter('T2DRES', 'T2DPRE', bnd_file='T2DCLI',
-                      tfrom=chop_step, tstep=chop_step, tend=chop_step,
-                      force=True)
+                copy2('T2DRST', 'T2DPRE')
 
             #    # ~~~ Creation result files ~~~~~
             #    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -676,7 +688,12 @@ class LongCplDriver:
                                    "Results", "COUPLING_FROM_{}".format(tdeb),
                                    result_file)
             if self.param['chkPts'] or tdeb + freq == tfinal:
-                copy2("T2DRES", restart_file)
+                adj = 'final' if tdeb + freq == tfinal else 'stored'
+                print(f'Thinning down times in {adj} checkpoint file {os.path.basename(restart_file)}')
+                alter('T2DRST', 'T2DRST_END', bnd_file='T2DCLI',
+                      tfrom=-1, force=True)
+                file_mv("T2DRST_END", restart_file)
+                print('')
             file_mv("T2DRES", filedst)
 
             if self.couplingdef["Coupling"]["Method"].lower() == \
@@ -703,7 +720,7 @@ class LongCplDriver:
 
             if os.path.isdir(os.path.join(self.case_path, 'EXEC',
                              '__pycache__')):
-                rmtree(os.path.join(self.case_path, 'EXEC', '__pycache__'))
+                rmtree(os.path.join(self.case_path, 'EXEC', '__pycache__'), ignore_errors=True)
 
         # # ~~~~~~~~~~~~~~~~~~~~~~
         # # ~~~ FINALISATION ~~~~~
@@ -726,4 +743,4 @@ class LongCplDriver:
     def __del__(self):
         """Delete an instance of coupling driver"""
         if not self.keep_exec:
-            rmtree(os.path.join(self.case_path, 'EXEC'))
+            rmtree(os.path.join(self.case_path, 'EXEC'), ignore_errors=True)

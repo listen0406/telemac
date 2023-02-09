@@ -1267,6 +1267,7 @@
 !
         CALL RUN_TIMESTEP_COMPUTE_T2D(ID, IERR)
         CALL RUN_TIMESTEP_RES_T2D(ID, IERR)
+        CALL RUN_TIMESTEP_RST_T2D(ID, IERR)
 !
       END SUBROUTINE RUN_TIMESTEP_T2D
 !
@@ -1322,6 +1323,33 @@
         CALL RUN_TIMESTEP_RES_T2D_D(INSTANCE_LIST_T2D(ID),IERR)
 !
       END SUBROUTINE RUN_TIMESTEP_RES_T2D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Run a timestep in telemac2d only writing a restart
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                        error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_TIMESTEP_RST_T2D(ID,IERR)
+!
+        INTEGER,            INTENT(IN) :: ID
+        INTEGER,            INTENT(OUT) :: IERR
+!
+        INTEGER :: EXEC_POS
+!
+        CALL CHECK_INSTANCE_T2D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        EXEC_POS = INSTANCE_LIST_T2D(ID)%MYPOSITION
+        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_TIMESTEP_T2D',
+     &          RUN_INIT_POS,RUN_FINALIZE_POS,IERR)
+        IF(IERR.NE.0) RETURN
+        INSTANCE_LIST_T2D(ID)%MYPOSITION = RUN_TIMESTEP_POS
+!
+        CALL RUN_TIMESTEP_RST_T2D_D(INSTANCE_LIST_T2D(ID),IERR)
+!
+      END SUBROUTINE RUN_TIMESTEP_RST_T2D
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@brief Finalize a telemac2d run
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
