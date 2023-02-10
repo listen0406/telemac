@@ -59,9 +59,6 @@ class Telemac2d(ApiModule):
         super(Telemac2d, self).__init__("t2d", casfile, user_fortran,
                                         dicofile, lang, stdout,
                                         comm, recompile, log_lvl=log_lvl)
-        self.depth = None
-        self.u_vel = None
-        self.v_vel = None
 
         self._saved = {}
 
@@ -135,10 +132,10 @@ class Telemac2d(ApiModule):
 
         @returns the hydraulic state: depth (m) .. u_vel (m/s) .. v_vel (m/s)
         """
-        self.depth = self.get_array('MODEL.WATERDEPTH')
-        self.u_vel = self.get_array('MODEL.VELOCITYU')
-        self.v_vel = self.get_array('MODEL.VELOCITYV')
-        return self.depth, self.u_vel, self.v_vel
+        depth = self.get_array('MODEL.WATERDEPTH')
+        u_vel = self.get_array('MODEL.VELOCITYU')
+        v_vel = self.get_array('MODEL.VELOCITYV')
+        return depth, u_vel, v_vel
 
     def set_state(self, hval, uval, vval):
         """
