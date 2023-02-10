@@ -32,4 +32,4 @@ CLASSES INITIAL FRACTION = 0.25;0.25;0.25;0.25
 LAYERS NON COHESIVE BED POROSITY = 0.4
 FORMULA FOR SLOPE EFFECT                = 0
 FORMULA FOR DEVIATION                   = 0
-SEDIMENT SLIDE                          = NO
+SEDIMENT SLIDE                          = 0

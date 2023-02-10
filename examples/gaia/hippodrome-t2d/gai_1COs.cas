@@ -48,7 +48,7 @@ SKIN FRICTION CORRECTION = 0
 ACTIVE LAYER THICKNESS = 0.01
 FORMULA FOR SLOPE EFFECT                 = 0
 FORMULA FOR DEVIATION                    = 0
-SEDIMENT SLIDE                           = NO
+SEDIMENT SLIDE                           = 0
 /---------------------------------------------------------------------
 / BED MODEL without consolidation
 /---------------------------------------------------------------------
