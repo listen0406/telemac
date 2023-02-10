@@ -402,9 +402,11 @@ class ClassMod2D:
         @return nothing
         """
         if self.rank == 0:
-            print('\n', file=sys.stderr)
             print("*********** WRITE FINAL OUTPUT ***********")
         self.t2d.run_one_time_step_res()
+        if self.rank == 0:
+            print("*********** WRITE FINAL RESTART ***********")
+        self.t2d.run_one_time_step_rst()
         # write val cl_pc pour reprise add
         self.write_cl_restart()
         self.conv.finalize()
@@ -413,6 +415,7 @@ class ClassMod2D:
         del self.t2d
         if self.rank == 0:
             print('My work is done.')
+            print('\n', file=sys.stderr)
 
     def write_cl_restart(self):
         """

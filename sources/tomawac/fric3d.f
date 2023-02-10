@@ -117,8 +117,9 @@
 !.....ON S'ARRETE A CES SOLUTIONS SI UNE DES DEUX VITESSES EST
 !     NULLE OU SI LE RAPPORT DES VITESSES EST TRES GRAND OU PETIT.
 !     """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-          IF ((VITCOU.LT.VITNUL).OR.(UWBM(I).LT.VITNUL)
-     &         .OR.(VITCOU/UWBM(I).GT.1.D3).OR.
+          IF ((VITCOU.LT.VITNUL).OR.(UWBM(I).LT.VITNUL)) THEN
+            CFWC%R(I)=FC
+          ELSEIF ((VITCOU/UWBM(I).GT.1.D3).OR.
      &         (UWBM(I)/VITCOU.GT.1.D3)) THEN
             CFWC%R(I)=FC
           ELSE

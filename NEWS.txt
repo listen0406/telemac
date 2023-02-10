@@ -1,6 +1,15 @@
 Latest developments on main
 ===========================
 
+Python: Telapy for TELEMAC-2D RESTART MODE
+
+TELEMAC-2D: Fortran API for RESTART MODE for perfect restart
+
+TOMAWAC: add frequential ratio, number of frequencies and directions,
+energyspectrum and variables to deal with white capping in api.
+
+Python: Matrix dimension problem fixed for TELEMAC-2D matrices in TelApy.
+
 TELEMAC-2D/TELEMAC-3D: fix bug with MOD if RESTART FILE PRINTOUT PERIOD = 0
 for gfortran 10.2.1 with debug options
 
@@ -1073,4 +1082,3 @@ Documentation
 
 - New developer guide in documentation/Misc/developer_guide.
 - LaTeX documentation in folder documentation.
-

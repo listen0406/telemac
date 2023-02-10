@@ -1140,9 +1140,11 @@
             CALL OS('X=0     ',X=DHN)
           ENDIF
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART MODE'
+          COMPRST = 0
           CALL BIEF_DESIMP(T2D_FILES(T2DRST)%FMT,VARSOR,NPOIN,
      &                     T2D_FILES(T2DRST)%LU,AT,LT,
-     &                     1,NIT,SOREST,SORIS2,MAXVAR,TEXTE,0,0)
+     &                     1,NIT,SOREST,SORIS2,MAXVAR,TEXTE,0,0,
+     &                     IIMP=.FALSE., COMPGRAPH=COMPRST)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
         ENDIF
 !

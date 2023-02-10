@@ -55,6 +55,16 @@ class VnvStudy(AbstractVnvStudy):
                          f'mpiexec -n 4 {python} t2d_cin.py',
                          hpc=True)
 
+        # Telemac2d api run of gouttedo with restart capabilities
+        self.add_command('vnv_t2d_rst',
+                         f'{python} t2d_restart.py',
+                         hpc=True)
+
+        # Telemac2d api run of gouttedo with restart capabilities in parallel
+        self.add_command('vnv_t2d_rst-par',
+                         f'mpiexec -n 4 {python} t2d_restart.py',
+                         hpc=True)
+
         # Tomawac api run of dean
         self.add_command('vnv_wac',
                          f'{python} wac.py',
