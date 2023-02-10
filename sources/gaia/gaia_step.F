@@ -200,7 +200,7 @@
 !
 !     MAXIMUM BOTTOM SLOPE : EVOL IN T1
 !
-      IF(SLIDE) THEN
+      IF(SLIDE.EQ.1) THEN
 !
         CALL GAIA_SLIDE()
 !

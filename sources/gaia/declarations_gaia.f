@@ -759,6 +759,11 @@
 !
       INTEGER SLOPEFF
 !
+!>    Sediment slide
+!
+      INTEGER SLIDE
+!
+!
 ! NON-EQUILIBRIUM BEDLOAD AND NON-UNIFORM BED MATERIA (BMD AND MGDL)
 ! --------
 !
@@ -1035,10 +1040,6 @@
 !>    Computation continued
 !
       LOGICAL :: DEBU
-!
-!>    Sediment slide
-!
-      LOGICAL :: SLIDE
 !
 !>    Cohesive sediments (for each class)
 !

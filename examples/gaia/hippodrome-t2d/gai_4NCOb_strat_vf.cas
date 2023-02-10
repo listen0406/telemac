@@ -32,5 +32,5 @@ ACTIVE LAYER THICKNESS          = 0.03
 LAYERS NON COHESIVE BED POROSITY = 0.4;0.4;0.4
 FORMULA FOR SLOPE EFFECT                     = 0
 FORMULA FOR DEVIATION                        = 0
-SEDIMENT SLIDE                               = NO
+SEDIMENT SLIDE                               = 0
 NUMBER OF LAYERS FOR INITIAL STRATIFICATION  = 3

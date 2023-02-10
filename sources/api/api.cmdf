@@ -689,6 +689,7 @@ files: declarations_gaia.f
   bedload_solvs_vf_gaia.f
   bedload_evol_gaia.f
   bedload_effpnt_gaia.f
+  bedload_avalanche.f
   bedload_interact_gaia.f
   bedload_bailard_gaia.f
   integ_gaia.f
