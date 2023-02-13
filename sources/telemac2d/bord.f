@@ -109,7 +109,9 @@
       USE DECLARATIONS_TELEMAC2D, ONLY: STA_DIS_CURVES,PTS_CURVES,QZ,
      &                                  FLUX_BOUNDARIES,MAXFRO,FRTYPE,
      &                                  TIDALTYPE,RELAX_STA_DIS,
-     &                                  SECCURRENTS
+     &                                  SECCURRENTS,
+!imdc-abr
+     &                                T2D_FILES, T2DFO1, DEBUG, NIT, DT
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
@@ -327,6 +329,19 @@
       ENDIF
 !
       ENDDO ! K
+
+!
+!-----------------------------------------------------------------------
+!
+!imdc-abr: old ascii nesting
+
+      IF (T2D_FILES(T2DFO1)%NAME(1:1).NE.' ') THEN
+        CALL BORD_GEN
+     &(TEMPS,NFRLIQ,1,NPTFR,NPTFR,MESH,NTRAC,ZF,NPOIN,
+     & UBOR(:,1),VBOR(:,1), HBOR, TBOR,
+     & T2D_FILES(T2DFO1)%LU,DEBUG,NIT*DT)
+      ENDIF
+
 !
 !-----------------------------------------------------------------------
 !
