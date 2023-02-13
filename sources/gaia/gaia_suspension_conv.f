@@ -33,6 +33,7 @@
 !
       DOUBLE PRECISION R1,I1,I2,A,B,AUX,LAUX,LL,USTAR,ROUSE
       INTEGER I
+      LOGICAL GO, FLOW_MODIFIED
       INTEGER, POINTER, DIMENSION(:) :: GLOSEG1,GLOSEG2
 !
 !-----------------------------------------------------------------------
@@ -47,6 +48,7 @@
 !                                   SEE CVTRVF IN BIEF AND
 !                                   V5.7 RELEASE NOTES
 !
+      FLOW_MODIFIED = .FALSE.
       SOLSYS_GAI=SOLSYS
       SAVE_UCONV=>UCONV_GAI%R
       SAVE_VCONV=>VCONV_GAI%R
@@ -54,8 +56,11 @@
       GLOSEG2=>MESH%GLOSEG%I(MESH%GLOSEG%DIM1+1:2*MESH%GLOSEG%DIM1)
 !
       YAFLULIM_GAI=.FALSE.
+      GO=.FALSE.
 !
       IF(CORR_CONV.AND.(.NOT.SEDCO(J))) THEN
+
+        FLOW_MODIFIED = .TRUE.
 !
         LL=LOG(30.D0)
 !
@@ -111,46 +116,39 @@
 !
           T1%R(I)=MIN(T1%R(I),1.D0)
           T1%R(I)=MAX(T1%R(I),0.D0)
-!
+
+          !ADJUST FLOWFIELD
+          UCONV_GAI%R(I) = T1%R(I)*U2D%R(I)
+          VCONV_GAI%R(I) = T1%R(I)*V2D%R(I)
         ENDDO
+      ELSEIF (CROSS_SHORE) THEN
+         CALL OS('X=Y     ',X=UCONV_GAI,Y=U2D)
+         CALL OS('X=Y     ',X=VCONV_GAI,Y=V2D)
+      ENDIF
+
+!     CROSSSHORE CURRENTS
+      IF (CROSS_SHORE) THEN
+         FLOW_MODIFIED = .TRUE.
+         CALL GAIA_CROSS_SHORE(UCONV_GAI,VCONV_GAI)
+      ENDIF
 !
 !       DEPENDING ON ADVECTION SCHEME : LIMITATION OF VELOCITY OR FLUXES
 !
-        IF(ICONVF.EQ.13.OR.ICONVF.EQ.14) THEN
-!
-!         LIMITATION OF FLUXES WITH FLULIM
-!
-          IF (.NOT.CONV_GAI_POINTER) THEN
-            DEALLOCATE(UCONV_GAI%R)
-            DEALLOCATE(VCONV_GAI%R)
-            CONV_GAI_POINTER = .TRUE.
-          ENDIF
-          UCONV_GAI%R=>UCONV_TEL%R
-          VCONV_GAI%R=>VCONV_TEL%R
-          DO I=1,MESH%NSEG
-            FLULIM_GAI%R(I)=0.5D0*(T1%R(GLOSEG1(I))+T1%R(GLOSEG2(I)))
-          ENDDO
-          YAFLULIM_GAI=.TRUE.
-!
-        ELSE
-!
+      IF (FLOW_MODIFIED) THEN
+
 !         LIMITATION OF VELOCITY
 !
           SOLSYS_GAI=1
-          DO I = 1,NPOIN
-            UCONV_GAI%R(I) = T1%R(I)*U2D%R(I)
-            VCONV_GAI%R(I) = T1%R(I)*V2D%R(I)
-          ENDDO
           YAFLULIM_GAI=.FALSE.
-!
-        ENDIF
-!
+
 !       ADVECTION FORM WHICH ACCEPTS AN ADVECTION FIELD
 !       THAT DOES NOT SATISFY CONTINUITY + LEO-POSTMA CONSTANT
 !
 !       WITH 12: MASS CONSERVATION BUT NO MONOTONICITY
 !                THE CORRECT THEORY
-        OPTVF_GAI=12
+!        OPTVF_GAI=12
+        OPTVF_GAI=30
+!       WITH 30: DEPTH INTEGRATED ADVECTION, WITH CORRECTION FOR DIVERGENT VELOCITY FIELDS        
 !
 !       WITH 2: MONOTONICITY BUT NO MASS CONSERVATION
 !               WRONG THEORY
@@ -160,19 +158,20 @@
 !       THE UNIT (HERE 2) IS REDONE IN CVDFTR ACCORDING TO THE
 !       VALUE OF RESOL, SO IT IS NOT IMPORTANT HERE.
 !
-        CALL OS('X=Y     ',X=FLBOR_GAI,Y=FLBOR_W)
-        CALL OSBD('X=CXY   ',FLBOR_GAI,T1,T1,1.D0,MESH)
-!
+
+!     RECALCULATE FLUX AT THE BOUDARY (STILL TO TEST)
+
+        CALL VECTOR(FLBOR_GAI,'=','FLUBDF          ',1,1.D0,
+     &              HPROP,HPROP,HPROP,
+     &              UCONV_GAI,VCONV_GAI,VCONV_GAI,
+     &              MESH,.TRUE.,MASKTR%ADR(5)%P)
+
+
       ELSE
 !
 !       POINTERS ARE USED TO AVOID COPY
 !
 !       HERE UCONV_TEL IS PASSED ON
-        IF (.NOT.CONV_GAI_POINTER) THEN
-          DEALLOCATE(UCONV_GAI%R)
-          DEALLOCATE(VCONV_GAI%R)
-          CONV_GAI_POINTER = .TRUE.
-        ENDIF
         UCONV_GAI%R=>UCONV_TEL%R
         VCONV_GAI%R=>VCONV_TEL%R
 !       ADVECTION FORM THAT REQUIRES AN ADVECTION FIELD
@@ -180,6 +179,9 @@
         OPTVF_GAI=2
 !
       ENDIF
+
+!
+
 !
       RETURN
       END

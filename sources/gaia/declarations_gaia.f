@@ -1096,11 +1096,25 @@
 !
       LOGICAL :: CONV_WAVES
 !
+!>    Logical for adjusting currents for cross shore effects
+!
+      LOGICAL :: CROSS_SHORE
+     
+!
 !-----------------------------------------------------------------------
 !
 !       6) REALS
 !
 !-----------------------------------------------------------------------
+!
+!
+!>    Wave asymmetry factor for cross shore sediment transport
+!
+      DOUBLE PRECISION F_AS
+!
+!>    Wave skewness factor for cross shore sediment transport
+!
+      DOUBLE PRECISION F_SK
 !
 !>    Water density (from steering file of T2D or T3D)
 !

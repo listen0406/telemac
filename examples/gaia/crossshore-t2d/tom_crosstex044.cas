@@ -1,0 +1,72 @@
+/---------------------------------------------------------------------/
+/ Crosstex laboratory simulations
+/ Erosion case
+/ Wave conditions
+/ corresponded to a TMA spectrum with Hs = 0.60m, Tpeak = 4s, and gamma = 2.
+/ TOMAWAC Version 8p1 goblin
+
+/      SEE
+/      COBO, P. Teran, et al.
+/      Model simulations of bar evolution in a large scale laboratory beach.
+/      Coastal Engineering 2006: (In 5 Volumes). 2007. p. 2566-2578.
+
+
+PARALLEL PROCESSORS : 1
+DEBUGGER : 0
+
+/----------------------------------------------------------------------/
+/                         INFORMATIC ENVIRONMENT
+/----------------------------------------------------------------------/
+GEOMETRY FILE              =  'meshCrosstex.slf'
+BOUNDARY CONDITIONS FILE   =  'tom.cli'
+2D RESULTS FILE          = resWav044.slf
+
+/----------------------------------------------------------------------/
+/                       GENERAL OPTIONS
+/----------------------------------------------------------------------/
+TITLE                     = 'Crosstex experiment'
+DATE OF COMPUTATION BEGINNING = 2020001010000
+NUMBER OF DIRECTIONS      =  4
+
+/frequency was chosen, such that t=4s is a point in the spectrum (i.e. the peak period should be exact)
+MINIMAL FREQUENCY         =  0.096385
+NUMBER OF FREQUENCIES     =  20
+TIME STEP                 =  1
+NUMBER OF TIME STEP       =  12
+FREQUENTIAL RATIO         =  1.1
+
+PERIOD FOR GRAPHIC PRINTOUTS  = 900
+PERIOD FOR LISTING PRINTOUTS  = 900
+VARIABLES FOR 2D GRAPHIC PRINTOUTS =
+HM0,TPD,DMOY,TMOY,TM01,TM02,TPR5,SPD,WD,UX,UY,FX,FY,UWB
+
+
+/----------------------------------------------------------------------/
+/                       BOUNDARY CONDITIONS
+/----------------------------------------------------------------------/
+BOUNDARY SIGNIFICANT WAVE HEIGHT    = 0.6
+BOUNDARY DIRECTIONAL SPREAD 1       = 90
+BOUNDARY PEAK FREQUENCY             = 0.25
+BOUNDARY MAIN DIRECTION 1           = 90
+BOUNDARY PEAK FACTOR                = 2
+TYPE OF BOUNDARY DIRECTIONAL SPECTRUM = 7 / TMA
+
+/----------------------------------------------------------------------/
+/                       PHYSICAL PARAMETERS
+/----------------------------------------------------------------------/
+CONSIDERATION OF A WIND                   = NO
+MINIMUM WATER DEPTH                       =  0.01
+CONSIDERATION OF SOURCE TERMS             = YES
+DEPTH-INDUCED BREAKING DISSIPATION        = 1
+TRIAD INTERACTIONS                        = 0
+WHITE CAPPING DISSIPATION                 = 0
+NON-LINEAR TRANSFERS BETWEEN FREQUENCIES  = 0
+WIND GENERATION                           = 0
+
+/----------------------------------------------------------------------/
+/                       NUMERICAL OPTIONS
+/----------------------------------------------------------------------/
+
+
+
+&FIN

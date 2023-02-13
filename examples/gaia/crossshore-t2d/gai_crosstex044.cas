@@ -1,0 +1,73 @@
+/---------------------------------------------------------------------/
+/ Crosstex laboratory simulations
+/ Erosion case
+
+
+
+/ GAIA Version 8p1 goblin
+
+/      SEE
+/      COBO, P. Teran, et al.
+/      Model simulations of bar evolution in a large scale laboratory beach.
+/      Coastal Engineering 2006: (In 5 Volumes). 2007. p. 2566-2578.
+
+
+/---------------------------------------------------------------------/
+/       COMPUTER INFORMATIONS
+/---------------------------------------------------------------------
+/
+
+GEOMETRY FILE             = 'meshCrosstex.slf'
+BOUNDARY CONDITIONS FILE  = 'telWall.cli'
+RESULTS FILE             : resGai044.slf 
+
+/
+/---------------------------------------------------------------------
+/       GENERAL INFORMATIONS
+/---------------------------------------------------------------------
+/
+TITLE ='Crostex erosion'
+VARIABLES FOR GRAPHIC PRINTOUTS                : E,TOB,UWB,*ES
+MASS-BALANCE                                   : YES
+ZERO                                           : 1e-12
+
+/---------------------------------------------------------------------
+/       BED SEDIMENT TRANSPORT                                        
+/---------------------------------------------------------------------
+/
+LAYERS INITIAL THICKNESS		       : 0.5
+BED LOAD FOR ALL SANDS                         : NO	/YES
+CLASSES TYPE OF SEDIMENT                       : NCO
+
+CLASSES SEDIMENT DIAMETERS                     : 0.0002
+D90 SAND DIAMETER FOR ONLY ONE CLASS           : 0.0003
+MORPHOLOGICAL FACTOR ON BED EVOLUTION          : 1
+
+SUSPENSION FOR ALL SANDS                       : YES
+SUSPENSION TRANSPORT FORMULA FOR ALL SANDS     : 4
+
+SETTLING LAG			        	: YES
+MORPHOLOGICAL FACTOR ON TIME SCALE              : 1
+MORPHOLOGICAL FACTOR ON BED EVOLUTION           : 1
+
+EFFECT OF WAVES                                 : YES
+CROSS SHORE CURRENT                             : YES
+CROSS SHORE ASYMMETRY FACTOR : 0.1000 
+CROSS SHORE SKEWNESS FACTOR : 0.3000 
+
+/
+/---------------------------------------------------------------------
+/       SLOPE
+/---------------------------------------------------------------------
+/
+SLOPE EFFECT                                   : YES
+FORMULA FOR SLOPE EFFECT                       : 1 / Koch and Flokstra
+BETA                     : 0 
+
+
+/ friction of 5 degree, means max slope of 1:11
+SEDIMENT SLIDE                                 : YES
+FRICTION ANGLE OF THE SEDIMENT                 : 30
+
+
+&FIN
