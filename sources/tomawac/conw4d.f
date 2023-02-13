@@ -226,8 +226,10 @@
               CX(IPOIN,IP,JF)=CX(IPOIN,IP,JF) + UC(IPOIN)
               CY(IPOIN,IP,JF)=CY(IPOIN,IP,JF) + VC(IPOIN)
               CT(IPOIN,IP,JF)=CT(IPOIN,IP,JF) - LSDUDN
-              CF(IPOIN,IP,JF)= (TRA01(IPOIN)*(USGD+DZHDT(IPOIN))
-     &               - LSDUDS*CG(IPOIN,JF)*XK(IPOIN,JF))*USDPI
+              !imdc-abr. switch off frequency shifting
+              CF(IPOIN,IP,JF)=TRA01(IPOIN)*(USGD+DZHDT(IPOIN))*USDPI              
+!              CF(IPOIN,IP,JF)= (TRA01(IPOIN)*(USGD+DZHDT(IPOIN))
+!     &               - LSDUDS*CG(IPOIN,JF)*XK(IPOIN,JF))*USDPI
             ENDDO
           ENDDO
 !

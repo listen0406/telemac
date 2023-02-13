@@ -89,11 +89,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      WRITE(LU,*) '*****  ERROR LIMWAC  ******'
-      WRITE(LU,*)
-     &     ' YOU DID NOT MODIFY THE BOUNDARY SPECTRUM WHEREAS '
-      WRITE(LU,*) ' YOU ASK FOR THAT '
-      CALL PLANTE(1)
-      STOP
+!imdc-abr switch off error message
+
       RETURN
       END

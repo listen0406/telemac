@@ -115,11 +115,28 @@
       DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(INOUT):: FBOR(NPTFR,NDIRE,NF)
 !
-      INTEGER IFF,IDIRE,IPTFR
+      INTEGER IFF,IDIRE,IPTFR      
       LOGICAL FLAG
-!
+
 !     REFLECTION BOUNDARY CONDITION
       INTEGER, PARAMETER :: KREFL = 8
+      
+!***********************************************************************
+!IMDC, ABR : DVARS FOR READING TIME SERIES
+      INTEGER, SAVE :: FID
+      INTEGER :: IERR
+      CHARACTER (LEN=14) :: FILENAME = '../waveObc.txt'
+      LOGICAL, SAVE :: FIRSTCALL = .TRUE.
+      LOGICAL, SAVE :: USEWAVEOBC = .FALSE.
+      DOUBLE PRECISION, PARAMETER :: PI = 4.0D0*ATAN(1.0D0)
+      DOUBLE PRECISION, PARAMETER :: DIR2RAD = PI/180.0D0
+      DOUBLE PRECISION, PARAMETER :: RAD2DIR = 180.0D0/PI
+      DOUBLE PRECISION :: WEIGHTNEW, WEIGHTOLD, XO,YO, XN,YN
+      DOUBLE PRECISION, SAVE :: TPOLD, TPNEW, HSOLD, HSNEW, TOLD, TNEW
+      DOUBLE PRECISION, SAVE :: DIROLD, DIRNEW
+
+
+
 !
 !
 !***********************************************************************
@@ -133,7 +150,6 @@
       FLAG=.FALSE.
       IF (VENT .AND. (LIMSPE.EQ.1 .OR. LIMSPE.EQ.2 .OR. LIMSPE.EQ.3
      & .OR. LIMSPE.EQ.5)) FLAG=.TRUE.
-      
 !
 !     THE FIRST TIME, ALLOCATES MEMORY FOR THE USEFUL ARRAYS
 !     ---------------------------------------------------------------
@@ -158,13 +174,100 @@
       IF (.NOT.ALLOCATED(VV2D)) ALLOCATE(VV2D(NPTFR))
       IF (.NOT.ALLOCATED(PROF)) ALLOCATE(PROF(NPTFR))
       IF (.NOT.ALLOCATED(FB_CTE)) ALLOCATE(FB_CTE(1:NDIRE,1:NF))
+      
+
+!**************************************************************
+!IMDC:ABR. READ TXT FILES
+
+
+       IF (FIRSTCALL) THEN
+         FIRSTCALL = .FALSE.
+
+         ! MAKE NEW FILE NAME AND OPEN
+         CALL GET_FREE_ID(FID)
+         INQUIRE(FILE=FILENAME,EXIST=USEWAVEOBC)
+         IF (USEWAVEOBC) THEN
+         WRITE(LU,*) 'OPENING FILE ', FILENAME
+         OPEN(FILE=FILENAME,UNIT=FID,IOSTAT=IERR,ACTION='READ')
+         IF (IERR.NE.0) THEN
+            WRITE(LU,*)   'ERROR ',IERR,' READING FILE ', FILENAME
+            CALL PLANTE(1)
+         ENDIF
+         ! READ HEADER LINES
+         READ(FID,*)
+         READ(FID,*)
+         READ(FID,*)
+
+         ! READ DATA AT FIRST TIME STEP
+         READ(FID,*,IOSTAT=IERR) TNEW, HSNEW, TPNEW, DIRNEW
+         IF (IERR.NE.0) THEN
+            WRITE(LU,*)   'ERROR ',IERR,' READING DATA AT TIME ',AT
+            CALL PLANTE(1)
+         ENDIF
+         ENDIF
+      ENDIF
+
+      ! READ DATA IN THE FILE UNTIL THE NEW TIME IS OBTAINED
+      IF (USEWAVEOBC) THEN
+      DO WHILE (TNEW.LE.AT)
+         !COPY DATA
+         TOLD = TNEW
+         TPOLD = TPNEW
+         DIROLD = DIRNEW
+         HSOLD = HSNEW
+
+         ! READ NEW DATA
+         READ(FID,*,IOSTAT=IERR) TNEW, HSNEW, TPNEW, DIRNEW
+         IF (IERR.GT.0) THEN
+           ! ILLEGAL INPUT
+            WRITE(LU,*)   'ERROR ',IERR,' READING DATA AT TIME ',AT
+            CALL PLANTE(1)
+         ELSEIF (IERR.LT.0) THEN
+           ! END OF FILE REACHED
+           WRITE(LU,*)   'WARNNING ',IERR,' ENDOF FILE AT TIME ',AT
+           WRITE(LU,*)   'ALL VALUES WILL BE EXTRAPOLATED'
+           TNEW = TOLD
+           DIRNEW = DIROLD
+           HSNEW = HSOLD
+           TPNEW = TPOLD
+           EXIT
+         ENDIF
+      ENDDO
+
+      ! INTERPOLATE DATA IN TIME
+      IF (TNEW.GT.TOLD) THEN
+        WEIGHTOLD = (TNEW-AT)/(TNEW-TOLD)
+        WEIGHTNEW = (AT-TOLD)/(TNEW-TOLD)
+      ELSE
+        WEIGHTOLD = 0.0D0
+        WEIGHTNEW = 1.0D0
+      ENDIF
+
+      ! NOTE SIN AND COS INVERSED TO GET 90-THETA
+      XO = SIN(DIROLD*DIR2RAD)
+      XN = SIN(DIRNEW*DIR2RAD)
+      YO = COS(DIROLD*DIR2RAD)
+      YN = COS(DIRNEW*DIR2RAD)
+      TETA1L = PI/2.0D0 -
+     &   ATAN2(WEIGHTOLD*YO+WEIGHTNEW*YN,WEIGHTOLD*XO+WEIGHTNEW*XN)
+      TETA1L = MERGE(TETA1L,TETA1L+2.0D0*PI,TETA1L.GE.0.0D0)
+      HM0L   = WEIGHTOLD*HSOLD    +  WEIGHTNEW*HSNEW
+      FPICL  = 1.0D0/(WEIGHTOLD*TPOLD +  WEIGHTNEW*TPNEW)
+
+!      WRITE (LU,*) 'T = ',AT, 'HS = ', HM0L, ' TP = ', 1/FPICL,
+!     & 'DIR = ', 180.0D0*TETA1L/PI
+      ENDIF
+
+
+!**********************************************************************      
+
 !
 !     THE FIRST TIME (AND POSSIBLY SUBSEQUENTLY IF THE WIND IS NOT
 !     STATIONARY AND IF THE BOUNDARY SPECTRUM DEPENDS ON IT),
 !     COMPUTES THE BOUNDARY SPECTRUM
 !
       IF(LT.LT.1 .OR. (.NOT.VENSTA.AND.FLAG) .OR. SPEULI .OR.
-     &   (IMP_FILE%NAME(1:1).NE.' ').OR. REFLECTION ) THEN
+     &   (IMP_FILE%NAME(1:1).NE.' ').OR.USEWAVEOBC.OR. REFLECTION) THEN
         IF(FLAG) THEN
           DO IPTFR=1,NPTFR
             UV2D(IPTFR)=UV(NBOR(IPTFR))
@@ -197,7 +300,7 @@
 !
 !       IF THERE IS A MESHED FILE WITH THE BOUNDARY SPECTRA
 !       THEY NEED TO BE IMPOSED
-!
+!       write (lu,*) 'fbor: ', minval(fbor),maxval(fbor)
         IF(IMP_FILE%NAME(1:1).NE.' ')THEN
           CALL IMPOSE_BND_SPECTRA(IMP_FILE,LT,AT,FBOR,NPTFR,NDIRE,NF)
         ENDIF
@@ -206,7 +309,6 @@
           CALL REFLECT(NDIRE, NF, NPTFR, NPOIN2, FBOR, F, KREFL) 
         ENDIF
       ENDIF
-      
 !
 !     ===========================================================
 !     TO BE MODIFIED BY USER - RESU CAN BE CHANGED
@@ -221,7 +323,7 @@
 !     END OF USER MODIFICATIONS
 !     ===========================================================
 !
-      ELSE
+      ENDIF
 !
 !     -----------------------------------------------------------------
 !     DUPLICATES THE BOUNDARY CONDITION FROM DYNAM ON ALL THE
@@ -229,7 +331,7 @@
 !     -----------------------------------------------------------------
 !
         IF(FLAG.OR.LIMSPE.EQ.7.OR.
-     &  (IMP_FILE%NAME(1:1).NE.' ').OR.REFLECTION) THEN
+     &   (IMP_FILE%NAME(1:1).NE.' ').OR.USEWAVEOBC.OR.REFLECTION) THEN
           DO IPTFR=1,NPTFR
             IF(LIFBOR(IPTFR).EQ.KENT.OR.LIFBOR(IPTFR).EQ.KREFL) THEN
               DO IFF=1,NF
@@ -250,7 +352,7 @@
             ENDIF
           ENDDO
         ENDIF
-      ENDIF
+      !ENDIF
 !
 !-----------------------------------------------------------------------
 !
