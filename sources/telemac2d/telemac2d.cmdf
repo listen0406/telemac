@@ -671,6 +671,7 @@ files: declarations_gaia.f
   gaia_write_results.f
   gaia_step.F
   eqcae_bc_gaia.f
+  gaia_cross_shore.f
   gaia_suspension_conv.f
   suspension_miles_gaia.f
   suspension_rouse_gaia.f
@@ -1265,6 +1266,7 @@ path: <root>|sources|tomawac
 files: declarations_tomawac.f
   interface_tomawac.f
   deall_tomawac.f
+  wnscou.f
   user_anamar.f
   anamar.f
   user_current.f
@@ -1295,7 +1297,6 @@ files: declarations_tomawac.f
   fdissk.f
   fric3d.f
   impr.f
-  wnscou.f
   iniphy.f
   limite.f
   bnd_spectra.f

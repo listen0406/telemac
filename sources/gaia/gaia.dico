@@ -2804,6 +2804,68 @@ without bedload transport
 3: Van Rijn formula
 4: Soulsby\_van Rijn formula'
 /
+NOM = 'CROSS SHORE CURRENT'
+NOM1 = 'CROSS SHORE CURRENT'
+TYPE = LOGICAL
+INDEX = 264
+TAILLE = 0
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'CROSS_\SHORE'
+RUBRIQUE =
+'SUSPENSION';'';''
+RUBRIQUE1 =
+'SUSPENSION';'';''
+COMPORT =
+'DISPLAY %SUSPENSION% = OUI'
+NIVEAU = 1
+AIDE =
+'Modification du champ convecteur 2D pour prise en compte du
+cross shore sediment transport'
+AIDE1 =
+'Modification of 2D convection velocities  to account for
+cross shore sediment transport'
+/
+NOM = 'CROSS SHORE SKEWNESS FACTOR'
+NOM1 = 'CROSS SHORE SKEWNESS FACTOR'
+TYPE = REAL
+INDEX =  54
+TAILLE = 0
+DEFAUT = 0.0D0
+DEFAUT1 = 0.0D0
+MNEMO = 'F_SK'
+RUBRIQUE =
+'SUSPENSION';'';''
+RUBRIQUE1 =
+'SUSPENSION';'';''
+COMPORT =
+'DISPLAY %SUSPENSION% = OUI'
+NIVEAU = 1
+AIDE =
+'Skewness factor for cross shore sediment transport'
+AIDE1 =
+'Skewness factor for cross shore sediment transport'
+/
+NOM = 'CROSS SHORE ASYMMETRY FACTOR'
+NOM1 = 'CROSS SHORE ASYMMETRY FACTOR'
+TYPE = REAL
+INDEX =  55
+TAILLE = 0
+DEFAUT = 0.0D0
+DEFAUT1 = 0.0D0
+MNEMO = 'F_AS'
+RUBRIQUE =
+'SUSPENSION';'';''
+RUBRIQUE1 =
+'SUSPENSION';'';''
+COMPORT =
+'DISPLAY %SUSPENSION% = OUI'
+NIVEAU = 1
+AIDE =
+'Asymmetry factor for cross shore sediment transport'
+AIDE1 =
+'Asymmetry factor for cross shore sediment transport'
+/
 NOM = 'CORRECTION DU CHAMP CONVECTEUR'
 NOM1 = 'CORRECTION ON CONVECTION VELOCITY'
 TYPE = LOGICAL

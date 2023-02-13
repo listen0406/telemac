@@ -625,6 +625,11 @@
         SLOPEFF=0
         DEVIA=0
       ENDIF
+      
+!     CROSS SHORE SEDIMENT TRANSPORT
+      F_SK          =  MOTREA( ADRESS(2,  54) )
+      F_AS          =  MOTREA( ADRESS(2,  55) )
+      CROSS_SHORE   =  MOTLOG( ADRESS(3, 264) )
 !
 !     COUPLING WITH NESTOR
       NESTOR=MOTLOG(ADRESS(3,25))
