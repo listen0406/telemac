@@ -39,7 +39,7 @@
 !
       INTEGER I
       DOUBLE PRECISION KS,AUX
-      DOUBLE PRECISION PI,AW
+      DOUBLE PRECISION PI,AW,URMS                                   !GKS
       DOUBLE PRECISION, PARAMETER :: KARMAN = 0.4D0
 !
 !-----------------------------------------------------------------------
@@ -49,16 +49,18 @@
 !-----------------------------------------------------------------------
 !
       DO  I=1,NPOIN
+!       Urms to be used in bijker's formula as in Sisyphe..	    
+        URMS=UW(I)/SQRT(2.D0)                                       !GKS 
 !       KS : NIKURADSE COEFFICIENT (TOTAL FRICTION)
         AUX=1.D0+KARMAN*SQRT(2.D0/MAX(CF(I),1.D-10))
         KS=30.D0*MAX(HN(I),1.D-8)*EXP(-AUX)
-        AW= UW(I)*TW(I) / (2.D0*PI)
+        AW= URMS*TW(I) / (2.D0*PI)                                  !GKS
         IF(AW/KS.GT.1.59D0) THEN
           FW(I)=EXP( -6.D0 + 5.2D0 * (AW/KS)**(-0.19D0) )
         ELSE
           FW(I)=0.3D0
         ENDIF
-        TOBW(I)=0.5D0 * XMVE * FW(I) * UW(I)*UW(I)
+        TOBW(I)=0.5D0 * XMVE * FW(I) * URMS*URMS                    !GKS
       ENDDO
 !
 !-----------------------------------------------------------------------
