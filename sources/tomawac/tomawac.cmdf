@@ -382,7 +382,6 @@ files: bief_def.f
   gtsh41.f
   charac.f
   filter.f
-  somme.f
   build_ikle_ext.f
   crosfr.f
   fasp.f
