@@ -185,6 +185,11 @@
 !+        V7P2
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
+
+!history  WA BREUGEM (IMDC)
+!+        16/06/2020
+!+        V8P1
+!+   More robust drying flooding
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| A23            |<->| MATRIX
@@ -346,8 +351,12 @@
      &                                 ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF,
      &                                 KDDL
       USE DECLARATIONS_TELEMAC2D, ONLY : TYPSEUIL,IT1,IT2,TB2,NCO_DIST,
-     &                                   NSP_DIST,DEBU,TROUVE
-      USE DECLARATIONS_TELEMAC, ONLY : MODASS
+     &                                   NSP_DIST,DEBU,TROUVE,
+!imdc-abr; airwik
+     &                                   LIHBOR
+      USE DECLARATIONS_TELEMAC, ONLY : MODASS,
+!imdc-abr :airwik
+     &                                  KLOG
 !
       USE INTERFACE_TELEMAC2D, EX_PROPAG => PROPAG
 !
@@ -422,6 +431,15 @@
       LOGICAL MSKGRA
 !
       CHARACTER(LEN=16) FORMUL
+      
+!     imdc-abr: threshold
+!     TODO: ADD PARAMETER TO .CAS FILE
+      DOUBLE PRECISION, PARAMETER  :: HTHRES = 0.01D0
+!     imdc-abr: airwik
+      LOGICAL, PARAMETER :: VELPROLAT = .TRUE.
+
+      INTEGER :: IPTFR,IPOIN
+      DOUBLE PRECISION ::PSCAL
 !
 !-----------------------------------------------------------------------
 !
@@ -993,6 +1011,14 @@
         STOP
 !
       ENDIF
+      
+!Drying flooding fix! set advection velocities to zero on dry points
+      DO I=1,MESH%NPOIN
+        IF (HN%R(I).LT.HTHRES) THEN
+            T1%R(I)= 0.0D0
+            T2%R(I)= 0.0D0
+        ENDIF
+      ENDDO
 !
 ! ADDS THE TERM AM3 * T1
 ! HERE AM3 MUST BE MASS/DT POSSIBLY WITH MASS-LUMPING ON U
@@ -1707,6 +1733,25 @@
 !                                      AM2%D AND AM3%D ALREADY INVERSED
         CALL OS('X=YZ    ',X=U,Y=CV2,Z=AM2%D)
         CALL OS('X=YZ    ',X=V,Y=CV3,Z=AM3%D)
+        
+!----------------------------------------------------------------------
+!imdc-abr corrcet flow at closed boundaries (as in Airwik2)
+! ENFORCES U.N = 0
+!
+        IF(VELPROLAT) THEN
+            DO IPTFR=1,MESH%NPTFR
+              IF(LIHBOR%I(IPTFR).EQ.KLOG) THEN
+                IPOIN=MESH%NBOR%I(IPTFR)
+                PSCAL = U%R(IPOIN)*MESH%XNEBOR%R(IPTFR)
+     &                + V%R(IPOIN)*MESH%YNEBOR%R(IPTFR)
+                U%R(IPOIN) = U%R(IPOIN) - PSCAL*MESH%XNEBOR%R(IPTFR)
+                V%R(IPOIN) = V%R(IPOIN) - PSCAL*MESH%YNEBOR%R(IPTFR)
+              ENDIF
+            ENDDO
+        ENDIF
+!----------------------------------------------------------------------
+
+
 !
         DO I=1,MESH%NPTFR
           IF(LIMPRO%I(I+DIMLIM).EQ.KDIR) THEN
@@ -1761,6 +1806,14 @@
 !  HBOR IS USED AGAIN IN SUB-ITERATIONS
 !
       CALL OSBD( 'X=X+Y   ' , HBOR , HN , S , C , MESH )
+      
+!DRYING FLOODING FIX; SET VELOCITIES TO ZERO AT DRY POINTS
+      DO I=1,MESH%NPOIN
+         IF (H%R(I).LE.HTHRES) THEN
+             U%R(I) = 0.0D0
+             V%R(I) = 0.0D0
+         ENDIF
+      ENDDO
 !
 !  STORES THE RELATIVE CHANGE IN SPEEDS
 !

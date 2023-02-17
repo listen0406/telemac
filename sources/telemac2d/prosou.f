@@ -265,6 +265,11 @@
       CHARACTER(LEN=8) :: FFORMAT
       INTEGER :: FILE_ID, IREC
       LOGICAL OKX,OKY
+      
+      !Parameters drying and flooding
+      DOUBLE PRECISION :: AFAC
+      !Todo: add to .cas file
+      DOUBLE PRECISION,PARAMETER :: HMIN_FORCE = 0.1D0
 !
       INTRINSIC SQRT,MAX
 !
@@ -828,6 +833,15 @@
         CALL OS('X=X+Y   ',X=FV,Y=FYWAVE)
 !
       ENDIF
+      
+! LIMIT FORCES ON DRY AREAS
+      DO I=1,NPOIN
+        AFAC = MAX(MIN((MAX(HN%R(I)-HMIN_FORCE,0.0D0)/HMIN_FORCE)**2,
+     &    1.0D0),0.0D0)
+        FU%R(I)=AFAC*FU%R(I)
+        FV%R(I)=AFAC*FV%R(I)
+      ENDDO      
+
 !
 !=======================================================================
 !
