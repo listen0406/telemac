@@ -1,6 +1,9 @@
 Release V8P4R1 (10/11/2023)
 ===========================
 
+GAIA: fix a coefficient in the bedload formulas of Engelund-Hansen
+according to the value given by the literature.
+
 Python: Matrix dimension problem fixed for TELEMAC-2D matrices in TelApy.
 
 TELEMAC-2D/TELEMAC-3D: fix bug with MOD if RESTART FILE PRINTOUT PERIOD = 0

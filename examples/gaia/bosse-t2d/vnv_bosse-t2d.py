@@ -98,10 +98,10 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with exact solution
         self.check_epsilons('fe_seq:GAIRES','fe_seq:GAIRES',
                             var1='BOTTOM', var2='EXACT SOLUTION',
-                            eps=[0.09])
+                            eps=[0.098])
         self.check_epsilons('fv_seq:GAIRES','fv_seq:GAIRES',
                             var1='BOTTOM', var2='EXACT SOLUTION',
-                            eps=[0.07])
+                            eps=[0.092])
 
     def _post(self):
         """
