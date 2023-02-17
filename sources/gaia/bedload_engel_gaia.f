@@ -44,7 +44,7 @@
 !======================================================================!
 !
       C1 = 1.D0/(DENS*XMVE*GRAV*DCLA)
-      CENGEL = 0.05D0*SQRT(DENS*GRAV*DCLA**3)
+      CENGEL = 0.1D0*SQRT(DENS*GRAV*DCLA**3)
 !     CALL OS('X=CY    ', X=TETA, Y=TOB , C=C1)
 !     CALL OS('X=Y**C  ', X=TETA, Y=TETA, C=5.D0/2.D0)
 !
