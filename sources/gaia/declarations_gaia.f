@@ -1379,6 +1379,11 @@
 !
       DOUBLE PRECISION, ALLOCATABLE :: DNUSEDV(:)
 !
+!>    Time after which bed updating becomes active
+!
+      DOUBLE PRECISION :: SPINUP_TIME
+
+!
 !-----------------------------------------------------------------------
 !
 !       7) STRINGS

@@ -1397,6 +1397,27 @@ in the steering file used for submitting the computation.
 All the data from the steering file may be defined once again, which
 provides an opportunity to change, for example, the time step.
 It is also possible to define new boundary conditions.'
+
+NOM = 'TEMPS DE SPIN UP POUR UPDATING LE LIT'
+NOM1 = 'SPINUP TIME FOR BED UPDATING'
+TYPE = REAL
+INDEX = 52
+TAILLE = 1
+DEFAUT = 0.
+DEFAUT1 = 0.
+APPARENCE =
+'DYNLIST'
+MNEMO = 'SPINUP_TIME'
+RUBRIQUE =
+'CONDITIONS INITIALES';'';''
+RUBRIQUE1 =
+'INITIAL CONDITIONS';'';''
+NIVEAU = 2
+AIDE =
+'To translate'
+AIDE1 =
+'Time in seconds after which bed updates are taken into account'
+
 /
 ////////////////////////////////////////////////////////////////////////
 /// 9-INPUT-OUTPUT, GRAPHICS AND LISTING

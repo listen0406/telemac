@@ -191,33 +191,38 @@
 
       CALL GAIA_BEDLOAD_UPDATE()
 !
+
+      !otake into account spinup
+      IF (AT0.GE.SPINUP_TIME) THEN
 !=======================================================================
 !
 !     MAXIMUM BOTTOM SLOPE : EVOL IN T1
 !
-      IF(SLIDE) THEN
+        IF(SLIDE) THEN
 !
-        CALL GAIA_SLIDE()
+          CALL GAIA_SLIDE()
 !
-        CALL BED1_UPDATE(ZR,ZF,VOLU2D)
+          CALL BED1_UPDATE(ZR,ZF,VOLU2D)
 !
-      ENDIF !ENDIF (SLIDE)
+        ENDIF !ENDIF (SLIDE)
 !
 !========================================================================
 !
-!     CONSOLIDATION
+!       CONSOLIDATION
 !
-      CALL GAIA_CONSOLIDATION()
+        CALL GAIA_CONSOLIDATION()
 !
-!     BED EVOLUTION
+!       BED EVOLUTION
 !
-      CALL GAIA_EVOLUTIONS()
+        CALL GAIA_EVOLUTIONS()
 !=====================================================================
 !          COMPUTES THE EVOLUTIONS FOR THIS CYCLE OF TIMESTEP
 !          AND UPDATES AFTER THIS COMPUTATION
 !=====================================================================
 
-      CALL GAIA_BALANCE(ZF_TEL,TELNIT)
+        CALL GAIA_BALANCE(ZF_TEL,TELNIT)
+
+      ENDIF
 !
 !=====================================================================
 !            PRINTS OUT RESULTS AT THIS TIMESTEP
