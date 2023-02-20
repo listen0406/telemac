@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+STBTEL: fix an issue when interpolating with 4 bathymetry files.
+
 GAIA: fix a coefficient in the bedload formulas of Engelund-Hansen
 according to the value given by the literature.
 
