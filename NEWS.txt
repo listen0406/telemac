@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+Python: fix TelemacFile.meshz so that it actually returns the Z coordinates.
+
 TELEMAC-2D: add failure criteria for breach initiation.
 
 STBTEL: fix an issue when interpolating with 4 bathymetry files.
