@@ -4,7 +4,7 @@
      &(IFIC)
 !
 !***********************************************************************
-! TELEMAC2D   V8P3
+! TELEMAC2D   V8P5
 !***********************************************************************
 !
 !brief    Read a breaches data file to identify the number of points per
@@ -67,9 +67,21 @@
         CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
         IF(IERR.NE.0) GOTO 900
 
-        IF(OPTNBR.EQ.3) THEN
+        IF(OPTNBR.EQ.3.OR.OPTNBR.EQ.5) THEN
           READ(IFIC,*,ERR=993) IDUM
           CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+        ENDIF
+!
+        IF(OPTNBR.EQ.4) THEN
+          READ(IFIC,*,ERR=893) IDUM,IDUM,IDUM
+          CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+          IF(IERR.NE.0) GOTO 900
+        ENDIF
+!
+        IF(OPTNBR.EQ.4.OR.OPTNBR.EQ.5) THEN
+          READ(IFIC,*,ERR=894) DDUM
+          CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+          IF(IERR.NE.0) GOTO 900
         ENDIF
 
         IF(OPTNBR.NE.1) THEN
@@ -77,7 +89,7 @@
           CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
           IF(IERR.NE.0) GOTO 900
         ENDIF
-
+!
         IF(OPTERO.EQ.3) THEN
           READ(IFIC,*,ERR=801) DDUM, DDUM, DDUM
           CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
@@ -150,6 +162,22 @@
       WRITE(LU,*) '               FOR THE BREACH ',N
       WRITE(LU,*) '               EROSION OPTION CANNOT BE READ'
       GOTO 2000
+!
+893   CONTINUE
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               FOR THE BREACH ',N
+      WRITE(LU,*) '               THE NUMBER OF MESH POINTS'
+      WRITE(LU,*) '               CANNOT BE READ'
+      GO TO 2000
+!
+894   CONTINUE
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               FOR THE BREACH ',N
+      WRITE(LU,*) '               THE THRESHOLD VALUE FOR HYDRAULIC'
+      WRITE(LU,*) '               HEAD CANNOT BE READ'
+      GO TO 2000
 !
 999   CONTINUE
       WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE BREACHES DATA FILE'

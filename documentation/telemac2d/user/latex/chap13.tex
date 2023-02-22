@@ -196,8 +196,8 @@ Indeed the breach is represented in \telemac{2D} by a polygon (defined by users
 in the \telkey{BREACHES DATA FILE}) within the altitude of mesh nodes lowers
 with time according to the selected breach law.
 
-Current state-of-the-art on the breaching of earthen dykes due to overtopping flows
-shows that the dyke breaching expansion is progressive (non-instantaneous)
+Current state-of-the-art on the breaching of earthen dykes due to overtopping
+flows shows that the dyke breaching expansion is progressive (non-instantaneous)
 (\cite{Morris2009a,Risher2016,Wu2017,Rifai2017,Rifai2018,Rifai2019}, among
 others), following two main phases (referred to as breach formation
 and development period, respectively):
@@ -205,57 +205,107 @@ and development period, respectively):
 \item Phase 1 - Deepening and lateral widening: as the overtopping flow depth and
 velocity over the dyke increase, both breach deepening and widening are promoted
 with a shift of the breach centerline toward the channel downstream end.
-The breach sides collapse gradually. The breach expansion during this phase is fast,
+The breach sides collapse gradually. The breach expansion during this phase is
+fast,
 \item Phase 2 - Lateral widening: the main channel free surface decreases and the
 flow depth starts stabilizing at its minimum level (approaching the main channel
 critical flow depth). The breach development becomes slower, the upstream part of
 the breach stops evolving, and deepening becomes moderate tending to stabilize.
 The breach widens along the channel flow direction due to side slope failures.
 \end{itemize}
-The breach deepening (vertical incision of the breach) is faster than breach widening
-(\cite{Morris2009b,Wahl2017,Rifai2017,Rifai2018}). When the breach bottom
-reaches the foundation of the dyke or a non-erodible layer, no further deepening of the
-breach is possible and lateral widening is controlling the breach expansion until its
-stabilisation (i.e. fully formed breach, final width is reached and erosion is stopped).
+The breach deepening (vertical incision of the breach) is faster than breach
+widening (\cite{Morris2009b,Wahl2017,Rifai2017,Rifai2018}). When the breach bottom
+reaches the foundation of the dyke or a non-erodible layer, no further deepening
+of the breach is possible and lateral widening is controlling the breach
+expansion until its stabilisation (i.e. fully formed breach, final width is
+reached and erosion is stopped).
 
-Selected empirical laws have been implemented in \telemac{2D} for simulating the time
-evolution of the breach expansion (widening and deepening). They are described here below. \\
+Selected empirical laws have been implemented in \telemac{2D} for simulating
+the time evolution of the breach expansion (widening and deepening). They are
+described here below. \\
 As the flood period and inundation of the floodplain along with the dyke material
-characteristics impose certain limits on breach growth, the empirical laws are applied over
-a given duration. The breach expansion continues until the breach has expanded to its
-approximate maximum dimensions. Therefore the final (i.e. ultimate, maximum) breach
+characteristics impose certain limits on breach growth, the empirical laws are
+applied over a given duration.
+The breach expansion continues until the breach
+has expanded to its approximate maximum dimensions.
+
+\begin{WarningBlock}{Warning:}
+Therefore the final
+(i.e. ultimate, maximum) breach
 dimensions (width and bottom elevation), the duration of the breaching expansion
 (or duration of each phase), must be estimated outside
-of the \tel software by the user. These parameters are indeed mandatory in the
-\telkey{BREACHES DATA FILE} which contains the description and the characteristics of
-the breaching process; it will be described here below.
-Except for the Froehlich model, the breach longitudinal shape is assumed rectangular.
+of the \tel software by the user.
+\end{WarningBlock}
 
-In addition to the breach expansion computation, it is important to define a criterion to start
-the breaching process. In the current release, 3 types of criteria are available:
+These parameters are indeed mandatory
+in the
+\telkey{BREACHES DATA FILE} which contains the description and the
+characteristics of
+the breaching process; it will be described here below.
+Except for the Froehlich model, the breach longitudinal shape is assumed
+rectangular.
+
+In addition to the breach expansion computation, it is important to define a
+criterion to start
+the breaching process. In the current release, 5 types of criteria are
+available:
 
 \begin{enumerate}
-\item at a given time. This option can be chosen filling the \telkey{BREACHES DATA FILE} with:
+\item at a given time. This option can be chosen filling the
+\telkey{BREACHES DATA FILE} with:
 \begin{lstlisting}[language=bash]
 # Option for breaching initiation
 1
 \end{lstlisting}
 
-\item when the water level above the dyke reaches a given value
-(in case of overflow). This option can be chosen filling the \telkey{BREACHES DATA FILE} with:
+\item when the water level above the dyke
+(the averaged value of water depth is computed for all points inside the
+polygone defining the dyke) reaches a given value.
+This option can be chosen filling the \telkey{BREACHES DATA FILE} with:
 \begin{lstlisting}[language=bash]
 # Option for breaching initiation
 2
 \end{lstlisting}
 
-\item when the water level at a given point reaches a certain value
-(in case of safety level). This option can be chosen filling the \telkey{BREACHES DATA FILE} with:
+\item when the water level at a given point reaches a certain value.
+This option can be chosen filling the \telkey{BREACHES DATA FILE} with:
 \begin{lstlisting}[language=bash]
 # Option for breaching initiation
 3
 \end{lstlisting}
-\end{enumerate}
 
+\item when the water level at a given point reaches a certain value and when
+the energy balance ($\Delta E$) defined as the difference between the upstream
+head (channel side, $E_{riv}$) and downstream head (floodplain side, $E_{pla}$)
+reaches a threshold value (see Figure \ref{fig:crit4+5}).
+According to the way used to compute the energy balance, two options can be chosen:
+\begin{itemize}
+ \item the hydraulic head is computed at points (mesh nodes) given by user (3
+   points are expected, see below).
+   This option can be chosen filling the \telkey{BREACHES DATA FILE} with:
+   \begin{lstlisting}[language=bash]
+   # Option for breaching initiation
+   4
+   \end{lstlisting}
+ \item the hydraulic head is automatically computed by \telemac{2D} taking an
+   averaged value of points which are located on the border of the polygon
+   used to define the breach
+   (it is assumed that the border should represent the foot of the dyke).
+   This option can be chosen filling the \telkey{BREACHES DATA FILE} with:
+   \begin{lstlisting}[language=bash]
+   # Option for breaching initiation
+   5
+   \end{lstlisting}
+\end{itemize}
+\end{enumerate}
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{./graphics/goeury2022}
+\caption{Scheme illustrating variables used to identify the initiation of breach
+expansion on a profile across a levee (surmounted by an earth ridge). $v$ (m/s)
+is the mean flow velocity \cite{Goeury2022}.}
+\label{fig:crit4+5}
+\end{figure}
 Since release 7.0, it is possible to take into account a lateral growth
 of the breach (dyke opening by widening and deepening).
 Old breaching processes are not affected by this new feature: only the breach
@@ -366,7 +416,8 @@ meters, and $h_w$ = depth of water above the breach invert in meters.
 
 \item Verheij formula (2002) \\
 Verheij \cite{Verheij2002} provided a simple relationship between the breach
-width $B$ and time for sand and clay levees, based on field and laboratory data sets:
+width $B$ and time for sand and clay levees, based on field and laboratory data
+sets:
 \begin{itemize}
 \item for sand levees (i.e. non-cohesive dykes):
 \begin{equation}
@@ -391,22 +442,26 @@ This law can be selected filling the \telkey{BREACHES DATA FILE} with:
 8
 \end{lstlisting}
 \end{itemize}
-with $t$ = time in hours (after initiation of breaching), and $B$ = breach width in meters.
+with $t$ = time in hours (after initiation of breaching), and $B$ = breach width
+in meters.
 
 \item Verheij and Van der Knaap (2003) formula \\
 Verheij and Van der Knaap \cite{Verheij2003} improved the previous formulation
 by including the effect of the difference in water levels at both sides of the
 dyke at the breach location, and the critical flow velocity for the initiation
-erosion of the dyke material. The empirical equation in its integral form reads as:
+erosion of the dyke material. The empirical equation in its integral form reads
+as:
 \begin{equation}
 \label{eq:Verheij2003}
 \begin{array}{lc}
-B(t)=f_1\dfrac{g^{0.5}\Delta H^{1.5}}{u_c}\log\left(1+f_2\dfrac{g}{u_c}t\right) & \text{for}~t\leq T_f
+B(t)=f_1\dfrac{g^{0.5}\Delta H^{1.5}}{u_c}\log\left(1+f_2\dfrac{g}{u_c}t\right) &
+\text{for}~t\leq T_f
 \end{array}
 \end{equation}
 With $t$ = time in hours (after the initiation of breaching); $B$ = breach width
 in meters; $u_c$ = critical flow velocity for the initiation of erosion of dyke
-material (m/s); $f_1$ and $f_2$ = coefficients; $g$ = gravitational acceleration (m/s$^2$).
+material (m/s); $f_1$ and $f_2$ = coefficients; $g$ = gravitational acceleration
+(m/s$^2$).
 $\Delta H$ (m) denotes the difference in water level between the upstream and
 downstream sides of the breach. In \telemac{2D}, this difference is computed by
 considering the water head instead of water level, i.e. $\Delta H$ (m) =
@@ -418,12 +473,14 @@ integral one, which reads as:
 \begin{equation}
 \label{eq:Verheij2003:diff}
 \begin{array}{lc}
-B(t)=\dfrac{f_1 f_2}{ln 10}\dfrac{(g\Delta H)^{1.5}}{u_c^2}\dfrac{1}{1+\dfrac{f_2g}{u_c}t}\Delta t & \text{for}~t\leq T_f
+B(t)=\dfrac{f_1 f_2}{ln 10}\dfrac{(g\Delta H)^{1.5}}{u_c^2}
+\dfrac{1}{1+\dfrac{f_2g}{u_c}t}\Delta t & \text{for}~t\leq T_f
 \end{array}
 \end{equation}
 
 The suggested values and ranges have been proposed by Verheij and Van der Knaap
-\cite{Verheij2003} for coefficients $f_1$ and $f_2$ (see Table \ref{tab:coef:verheij2003})
+\cite{Verheij2003} for coefficients $f_1$ and $f_2$ (see Table
+\ref{tab:coef:verheij2003})
 (\cite{Curran2018,VanDamme2020}).
 Equation \eqref{eq:Verheij2003} contains the critical flow velocity $u_c$ for
 the surface erosion of dyke material.
@@ -444,7 +501,8 @@ $f_2$ & 0.04 & 0.01-1 \\
 \end{table}
 \begin{table}
 \centering
-\caption{Strength characteristics of various soil types \cite{Verheij2003}\cite{Verheij2009}}
+\caption{Strength characteristics of various soil types
+ \cite{Verheij2003}\cite{Verheij2009}}
 \begin{tabular}{ll}
 \hline
 Type of Soil & $u_c$ (m/s) \\
@@ -475,7 +533,8 @@ This law can be selected filling the \telkey{BREACHES DATA FILE} with:
 As mentioned previously, the breach deepening is evolving faster than the breach
 widening.
 In the \telemacsystem, the breach minimum level $Z_{b,min}$ (elevation
-of the dyke foundation, main channel bottom or of a rigid layer) is reached in a short period.
+of the dyke foundation, main channel bottom or of a rigid layer) is reached in a
+short period.
 Therefore, the time-evolution of the breach invert elevation is simulated
 according to the following linear-time progression law:
 \begin{equation}
@@ -517,7 +576,8 @@ The slope of the breach sides is time-varying.
 \begin{figure}
 \centering
 \includegraphics[width=\textwidth]{./graphics/bennani2016}
-\caption{Schematic representations of three empirical breach formation models (adapted from Bennani \cite{Bennani2016})}
+\caption{Schematic representations of three empirical breach formation models
+(adapted from Bennani \cite{Bennani2016})}
 \label{fig:froehlich}
 \end{figure}
 Froehlich \cite{Froehlich2008} used the concept expressed by Brunner
@@ -530,13 +590,16 @@ simulations as follows:
 \item the instantaneous top width of the breach is computed as:
 \begin{equation}
 \begin{array}{lll}
-B(t)=\beta(t)B_f & \text{for}~t\leq T_f &\text{with}~\beta(t)=\dfrac{1}{2}\left\{1+\sin\left[\pi\left(\dfrac{t}{T_f}-\dfrac{1}{2}\right)\right]\right\}
+B(t)=\beta(t)B_f & \text{for}~t\leq T_f &\text{with}~\beta(t)=\dfrac{1}{2}
+\left\{1+\sin\left[\pi\left(\dfrac{t}{T_f}-\dfrac{1}{2}\right)\right]\right\}
 \end{array}
 \end{equation}
 \item the instantaneous elevation of the breach bottom is calculated as follows:
 \begin{equation}
 \begin{array}{lll}
-Z_b(t)=Z_{b0}-\beta_1(t)(Z_{b0}-Z_{b,min}) & \text{for}~t\leq T_d &\text{with}~\beta_1(t)=\dfrac{1}{2}\left\{1+\sin\left[\pi\left(\dfrac{t}{T_d}-\dfrac{1}{2}\right)\right]\right\}
+Z_b(t)=Z_{b0}-\beta_1(t)(Z_{b0}-Z_{b,min}) & \text{for}~t\leq T_d &
+\text{with}~\beta_1(t)=\dfrac{1}{2}\left\{1+\sin\left[\pi\left(\dfrac{t}{T_d}
+-\dfrac{1}{2}\right)\right]\right\}
 \end{array}
 \end{equation}
 \end{itemize}
@@ -573,14 +636,19 @@ following way (the order of parameters cannot be changed):
 \begin{itemize}
 \item Number of breaches,
 \item Width of the polygon defining the breaches (in m),
-\item Option for the breaching initiation (from 1 to 3),
+\item Option for the breaching initiation (from 1 to 5),
 \item If the option of breaching initiation is at a given time (option 1):
 breach opening moment in seconds,
 \item Duration of the breaching process (in s),
 \item Option for lateral growth (from 1 to 10),
 \item Final bottom altitude of the breach (in m),
 \item If option of breaching initiation corresponds to controlling level of
-breach with global node (option 3): number of global node controlling the breach,
+breach with global node (option 3 and 5): number of global node controlling the breach,
+\item If option of breaching initiation is number 4: 3 mesh points have to be given.
+One to control the water depth, one to compute the hydraulic head on the channel and
+one to compute the hydraulic head on the floodplain,
+\item If option of breaching is number 4 or 5: threshold value for difference of hydraulic
+head (in m),
 \item If option of breaching initiation is not at given time: control level of
 the breach (in m),
 \item If the user defined formula with two growth rates is used for lateral
