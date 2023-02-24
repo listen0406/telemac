@@ -447,7 +447,7 @@
       DISCLIN=11
 !
 !  IF OPTION = 2 PROPAG IS DONE AFTER THE SYSTEM RESOLUTION
-      IF(PRESENT(OPTION).AND.OPTION.EQ.2) GOTO 800        
+      IF(PRESENT(OPTION).AND.OPTION.EQ.2) GOTO 800
 !
 !-----------------------------------------------------------------------
 !
@@ -1536,10 +1536,10 @@
 !
         ENDIF
 !
-        IF(.NOT.PRESENT(OPTION))  THEN        
-          CALL DIRICH(UNK,MAT,RHS,DIRBOR,LIMPRO%I,TB,
-     &                MESH,KDIR,MSK,MASKPT)
-        END IF    
+        IF(.NOT.PRESENT(OPTION))  THEN
+           CALL DIRICH(UNK,MAT,RHS,DIRBOR,LIMPRO%I,TB,
+     &                 MESH,KDIR,MSK,MASKPT)
+        END IF
 !
       ENDIF
 !
@@ -1656,10 +1656,10 @@
           CALL OS('X=Y     ', X=BM2%D, Y=CV1)
         ENDIF
 !
-        IF(.NOT.PRESENT(OPTION))  THEN        
+        IF(.NOT.PRESENT(OPTION))  THEN
           CALL DIRICH(DH,AM1,CV1,HBOR,LIMPRO%I,TB,MESH,KDIR,MSK,MASKPT)
         END IF
-        IF(PRESENT(OPTION).AND.OPTION.EQ.1) RETURN     
+        IF(PRESENT(OPTION).AND.OPTION.EQ.1) RETURN  
 #if defined COMPAD
         CALL AD_SOLVE(DH,AM1,CV1,TB,SLVPRO,INFOGR,MESH,TM1)
 #else
@@ -1742,7 +1742,7 @@
 !
       ENDIF
 !
-800   IF(PRESENT(OPTION).AND.OPTION.EQ.1) RETURN          
+800   IF(PRESENT(OPTION).AND.OPTION.EQ.1) RETURN     
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ! SPECIAL PRECONDITIONING H-U : RECOVERY OF THE DH VARIABLE
