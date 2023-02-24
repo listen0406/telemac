@@ -106,7 +106,7 @@ class VnvStudy(AbstractVnvStudy):
                        't2d_flume_bc_bbfmulti_par.cas',
                        cas=cas)
 
-        # Bedload boundary file + multiclass + co and nco scalar
+        # Multiclass + co and nco scalar
         cas = TelemacCas('t2d_flume_bc.cas', get_dico('telemac2d'))
         sed_cas = TelemacCas('gai_flume_bc.cas', get_dico('gaia'))
         sed_cas.set('CLASSES SEDIMENT DIAMETERS',[6e-5,2e-4,4e-4])
@@ -124,7 +124,7 @@ class VnvStudy(AbstractVnvStudy):
                        't2d_flume_bc_coh.cas',
                        cas=cas)
 
-        # Bedload boundary file + multiclass parallel
+        # Multiclass + co and nco parallel
         cas.set('PARALLEL PROCESSORS', 4)
 
         self.add_study('vnv_10',
