@@ -129,12 +129,12 @@
       TYPE(BIEF_OBJ), TARGET :: EBOR
 !
 !>    Imposed solid transport at the boundary
-!!    In m3/s, for every class
+!!    In kg/s, for every class
 !
       TYPE(BIEF_OBJ), TARGET :: QBOR
 !
 !>    Imposed solid transport at the boundary
-!!    In m2/s, total, read in the boundary conditions file
+!!    In kg/m/s, total, read in the boundary conditions file
 !
       TYPE(BIEF_OBJ), TARGET :: Q2BOR
 !
@@ -268,7 +268,7 @@
 !>    Correction of critical Shields for sloping bed effect
 !
       TYPE(BIEF_OBJ), TARGET :: COEFCR
-!      
+!
 !>    Liquid boundary numbering
 !
       TYPE(BIEF_OBJ), TARGET :: NUMLIQ

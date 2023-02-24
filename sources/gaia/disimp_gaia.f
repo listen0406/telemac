@@ -9,8 +9,9 @@
 !***********************************************************************
 !
 !>@brief  Imposes solid discharge boundary conditions. Q2BOR is the
-!!        discharge in m2/s, the integral of Q2BOR on the boundary QBOR
-!!        is multiplied by a constant to get the correct discharge Q
+!!        discharge in kg/m/s, the integral of Q2BOR on the boundary
+!!        QBOR is multiplied by a constant to get the correct discharge
+!!        Q
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param[in]     IFRLIQ  Rank of liquid boundary
@@ -23,7 +24,7 @@
 !>@param[in]     Q       Prescribed value of discharge
 !>@param[in,out] Q2BOR   Prescribed solid discharge
 !>@param[in,out] WORK1   Work bief_obj structure
-!>@param[in,out] QBOR    The resulting discharge in m3/s
+!>@param[in,out] QBOR    The resulting discharge in kg/s
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
