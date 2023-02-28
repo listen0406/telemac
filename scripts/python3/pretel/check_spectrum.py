@@ -36,9 +36,9 @@ def jonswap(frequencies, frequency_peak, gamma, alpha=0.0081):
     arg1 = np.zeros(len(frequencies))
     mask = frequencies < frequency_peak
     # arg1 arg2 and arg3 are temporary results.
-    arg1[mask] = gamma*np.exp(-0.5*((frequencies[mask]-frequency_peak)/(0.07*frequency_peak))**2)
+    arg1[mask] = gamma**np.exp(-0.5*((frequencies[mask]-frequency_peak)/(0.07*frequency_peak))**2)
     mask = frequencies >= frequency_peak
-    arg1[mask] = gamma*np.exp(-0.5*((frequencies[mask]-frequency_peak)/(0.09*frequency_peak))**2)
+    arg1[mask] = gamma**np.exp(-0.5*((frequencies[mask]-frequency_peak)/(0.09*frequency_peak))**2)
     arg2 = np.exp(-1.25*(frequency_peak/frequencies)**4)
     arg3 = coefficient/(frequencies**5)
     spectrum = arg1*arg2*arg3
