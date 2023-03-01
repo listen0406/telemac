@@ -3374,10 +3374,12 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Donne la valeur de la nebulosite lorsqu elle est
-constante en temps et en espace. En Octas ou dizieme.'
+constante en temps et en espace.
+En octas dans \waqtel ou diziemes dans \khione.'
 AIDE1 =
 'Gives the value of cloud cover when it is constant
-in time and space. In Octas or tenth.'
+in time and space.
+In octas for \waqtel or tenths for \khione.'
 /
 NOM = 'RAYONNEMENT SOLAIRE'
 NOM1 = 'SOLAR RADIATION'
