@@ -134,6 +134,8 @@ where:
   \telkey{COEFFICIENTS FOR CALIBRATING ATMOSPHERIC RADIATION} (default 0.97),
 \item $\sigma$ is the constant of Stefan-Boltzmann (= 5.67.10$^{-8}$ Wm$^{-2}$K$^{-4}$),
 \item $T_{air}$ is air temperature given in the \telkey{ASCII ATMOSPHERIC DATA FILE},
+\item $c$ = cloudiness (octas), given in the atmospheric data file
+(WARNING: in \khione, it is given in tenths),
 \item $k$ is the coefficient that represents the nature and elevation of clouds,
 it has a mean value of 0.2 and can be changed with the keyword
 \telkey{COEFFICIENT OF CLOUDING RATE}.
@@ -163,7 +165,7 @@ However, it varies like indicated in Table \ref{tab:kcloud}.
 In 3D, clouds and albedo at
 the free surface determine the atmospheric radiation $RA$ penetrating the water:
 \begin{equation*}
-RA = (1-alb_{lw}) e_{air}\sigma(T_{air}+273.15)^{4}(1+k . C^{2}),
+RA = (1-alb_{lw}) e_{air}\sigma(T_{air}+273.15)^{4}(1+k . \left( \frac{C}{8} \right)^{2}),
 \end{equation*}
 where:
 \begin{itemize}
@@ -173,9 +175,10 @@ where:
 %\item $T_{air}$ ($^{\circ}$C) is the air temperature,
 \item $e_{air} = 0.937.10^{-5}(T_{air}+273.15)^{2}$ is the air emissivity,
 \item $\sigma= 5.67.10^{-8}~\mathrm{{W.m^{-2}.K^{-4}}}$ is Stefan-Boltzmann's constant,
-\item $C$ is the nebulosity (tenths). Some meteorological services such as
+\item $C$ is the nebulosity (octas). Some meteorological services such as
 M\'{e}t\'{e}o France provide this data in octas, it needs to be converted
-into tenths,
+into tenths, hence the division by 8 in the formula,
+(WARNING: in \khione, it is given in tenths),
 \item $k$ (dimensionless) is a parameter characterising the type of
 cloud. In practise, it is difficult to know the type of cloud during the
 period of simulation and a mean value of 0.17 is often used \cite{tva_heat_1972},
