@@ -450,7 +450,7 @@
                 DEJA = .TRUE.
               ENDIF
               IF(NCSIZE.GT.1) THEN
-                N=MESH2D%KNOLG%I(NBOR2%I(K))+(NP-1)*NPOIN2
+                N=MESH3D%KNOLG%I(NBOR2%I(K)+(NP-1)*NPOIN2)
               ELSE
                 N=NBOR3%I(IBORD)
               ENDIF
@@ -544,7 +544,7 @@
                   DEJA = .TRUE.
                 ENDIF
                 IF(NCSIZE.GT.1) THEN
-                  N=MESH2D%KNOLG%I(NBOR2%I(K))+(NP-1)*NPOIN2
+                  N=MESH3D%KNOLG%I(NBOR2%I(K)+(NP-1)*NPOIN2)
                 ELSE
                   N=NBOR3%I(IBORD)
                 ENDIF

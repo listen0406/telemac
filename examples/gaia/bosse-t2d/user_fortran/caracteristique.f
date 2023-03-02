@@ -67,7 +67,7 @@
       D = 0.000150D0
       S = 2.65D0
       POROS = 0.375D0
-      CC_ENG = 0.05
+      CC_ENG = 0.1D0
       STRICKLER = 50.D0
       CFROT = 2.D0*GRAV/(STRICKLER**2*MOYENNE_H**(1.D0/3.D0))
       DEBIT = 0.25D0

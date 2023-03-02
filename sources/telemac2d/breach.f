@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V8P3
+! TELEMAC2D   V8P5
 !***********************************************************************
 !
 !brief    MODIFICATION OF THE BOTTOM TOPOGRAPHY FOR BREACHES
@@ -33,8 +33,7 @@
       USE DECLARATIONS_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_SUM,P_MAX,P_MIN,
-     &                               P_SUM
+      USE INTERFACE_PARALLEL, ONLY : P_SUM,P_MAX,P_MIN
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -45,6 +44,7 @@
       INTEGER TEMPND(NPOIN)
       DOUBLE PRECISION ZC, ZW, ZB, CS2
       DOUBLE PRECISION AT1, AT2, AT3,DG,UCC,DHH,MAXDH
+      DOUBLE PRECISION VEL,HEADRIV,HEADFLP,DELTAHEAD
 !
       DOUBLE PRECISION X1, X2, Y1, Y2, DX, DY,DS1,DS2,END1X,END1Y
       DOUBLE PRECISION U1, U2, V1, V2, DELS,CURDIS,DIS,END2X,END2Y
@@ -80,7 +80,18 @@
       ENDIF
 !
       DO I = 1, NBRECH
+        IF((OPTNBR%I(I).EQ.5).OR.(OPTERO%I(I).EQ.9)) THEN
+          ALLOCATE(HAA(NBLS(I)))
+          ALLOCATE(HVV(NBLS(I)))
+!         DIKE3 CONTAINS THE SAME LIST OF POINTS OF DIKE2 BUT IN
+!         OPPOSITE ORDER
+!         FILLED ONLY IF APPROPRIATE OPTION OTHERWISE VOID
+          DO J = 1,NBLS(I)
+            DIKE3(I,J) = DIKE2(I,NBLS(I)-J+1)
+          ENDDO
+        ENDIF
         IF(OPTERO%I(I).EQ.1) THEN
+!         CASES WHERE TDECBR NEEDS TO BE DEFINED SINCE NOT GIVEN BY THE USER
           IF((OPTNBR%I(I).EQ.2).AND.(TDECBR%R(I).LT.0.D0)) THEN
             ZC = 0.D0
             N = 0
@@ -116,6 +127,112 @@
               TDECBR%R(I) = AT
             ENDIF
           ENDIF
+          IF(OPTNBR%I(I).EQ.4.AND.TDECBR%R(I).LT.0.D0) THEN
+            IF(NUMPSD%I(I).GT.0) THEN
+              ZW = ZF%R(NUMPSD%I(I)) + H%R(NUMPSD%I(I))
+            ELSE
+              ZW = 0.D0
+            ENDIF
+!           CASE WHERE ONE OF THE ENDS IS NOT IN THE SUB-DOMAIN
+            IF(NCSIZE.GT.1) THEN
+              ZW = P_MAX(ZW)+P_MIN(ZW)
+            ENDIF
+!           ENERGY COMPUTATION
+            IF(NUMRIV%I(I).GT.0) THEN
+              VEL=U%R(NUMRIV%I(I))**2+V%R(NUMRIV%I(I))**2
+              HEADRIV = ZF%R(NUMRIV%I(I)) + H%R(NUMRIV%I(I)) +
+     &        VEL/DEUXG
+            ELSE
+              HEADRIV = 0.D0
+            ENDIF
+            IF(NUMFLP%I(I).GT.0) THEN
+              VEL=U%R(NUMFLP%I(I))**2+V%R(NUMFLP%I(I))**2
+              HEADFLP = ZF%R(NUMFLP%I(I)) + H%R(NUMFLP%I(I)) +
+     &        VEL/DEUXG
+            ELSE
+              HEADFLP = 0.D0
+            ENDIF
+!           CASE WHERE WE ARE BETWEEN SEVERAL SUB-DOMAINS
+            IF(NCSIZE.GT.1) THEN
+              HEADRIV = P_MAX(HEADRIV) + P_MIN(HEADRIV)
+              HEADFLP = P_MAX(HEADFLP) + P_MIN(HEADFLP)
+            ENDIF
+            DELTAHEAD=ABS(HEADRIV-HEADFLP)
+!           CRITERIA: THRESHOLD ON FREE SURFACE OVER THE DIKE
+!           PLUS DIFFERENCE OF ENERGY BETWEEN FLOW SIDE AND FLOODPLAIN SIDE
+!           COMPUTED AT NODES GIVEN BY USER
+            IF(ZW.GT.ZDECBR%R(I).AND.DELTAHEAD.GT.THRHEAD%R(I)) THEN
+              WRITE(LU,20) I, AT
+              TDECBR%R(I) = AT
+            ENDIF
+          ENDIF
+!
+          IF(OPTNBR%I(I).EQ.5.AND.TDECBR%R(I).LT.0.D0) THEN
+            IF(NUMPSD%I(I).GT.0) THEN
+              ZW = ZF%R(NUMPSD%I(I)) + H%R(NUMPSD%I(I))
+            ELSE
+              ZW = 0.D0
+            ENDIF
+!           CASE WHERE ONE OF THE ENDS IS NOT IN THE SUB-DOMAIN
+            IF(NCSIZE.GT.1) THEN
+              ZW = P_MAX(ZW)+P_MIN(ZW)
+            ENDIF
+            DO B = 1, NBLS(I)
+              HAA(B) = 0.D0
+              HVV(B) = 0.D0
+            ENDDO
+!
+            IF(NBLS(I).EQ.0) THEN
+              WRITE(LU,*) 'NUMBER OF BREACH POINTS NOT CORRECT'
+              CALL PLANTE(1)
+              STOP
+            ENDIF
+!
+            DHH=0.D0
+            MAXDH=0.D0
+            DO B = 1, NBLS(I)
+!             UPSTREAM - FLOW SIDE
+              J = DIKE1(I,B)
+              ! TO HANDLE POINTS AT INTERFACE IFAC = 1 ON ONLY ONE
+              ! SUBDOMAIN
+              IF(J.NE.0.AND.NCSIZE.GT.1) J = J*MESH%IFAC%I(J)
+              IF(J.NE.0) THEN
+!               HYDRAULIC HEAD
+                HAA(B) = ZF%R(J)+H%R(J)+
+     &                  (U%R(J)**2 + V%R(J)**2)/DEUXG
+              ENDIF
+!             DOWNSTREAM - FLOODPLAIN SIDE
+              J = DIKE3(I,B)
+              ! TO HANDLE POINTS AT INTERFACE IFAC = 1 ON ONLY ONE
+              ! SUBDOMAIN
+              IF(J.NE.0.AND.NCSIZE.GT.1) J = J*MESH%IFAC%I(J)
+              IF(J.NE.0) THEN
+!               HYDRAULIC HEAD
+                HVV(B) = ZF%R(J)+H%R(J)+
+     &                   (U%R(J)**2 + V%R(J)**2)/DEUXG
+              ENDIF
+              IF(NCSIZE.GT.1) THEN
+                HAA(B) = P_SUM(HAA(B))
+                HVV(B) = P_SUM(HVV(B))
+              ENDIF
+!             MAXIMUM VALUE OF HYDRAULIC HEAD
+              IF(ABS(HAA(B)-HVV(B)).GT.MAXDH) THEN
+                MAXDH = ABS(HAA(B)-HVV(B))
+              ENDIF
+            ENDDO
+!           AVERAGE VALUE OF HYDRAULIC HEAD
+            IF(NBLS(I).GT.0) THEN
+              DHH = ABS(SUM(HAA)-SUM(HVV))/NBLS(I)
+            ENDIF
+!           CRITERIA: THRESHOLD ON FREE SURFACE OVER THE DIKE
+!           PLUS DIFFERENCE OF ENERGY BETWEEN FLOW SIDE AND FLOODPLAIN SIDE
+!           COMPUTED THROUGH A MAX OR AN AVERAGE OF VALUES AT THE FEETS DIKE
+!           FOR TEST USERS: REPLACE DHH OR MAXDH
+            IF(ZW.GT.ZDECBR%R(I).AND.DHH.GT.THRHEAD%R(I)) THEN
+              WRITE(LU,20) I, AT
+              TDECBR%R(I) = AT
+            ENDIF
+          ENDIF
           AT1 = TDECBR%R(I)
           AT2 = AT1 + DURBR%R(I)
           IF(AT1.GE.0.D0) THEN
@@ -134,6 +251,7 @@
           ENDIF
 !       CASE 2 FOR LATERAL EROSION
         ELSEIF(OPTERO%I(I).GE.2) THEN
+!
 !       FIND NUMBER POINTS IN THE CURRENT BREACH REGION
           CURDIS=0.D0
           END1X=0.D0
@@ -297,15 +415,8 @@
             ENDIF
           ENDDO
 !
-          ALLOCATE(HAA(NBLS(I)))
-          ALLOCATE(HVV(NBLS(I)))
           ALLOCATE(WDA(NBLS(I)))
           ALLOCATE(WDV(NBLS(I)))
-!         DIKE3 CONTAINS THE SAME LIST OF POINTS OF DIKE2 BUT IN
-!         OPPOSITE ORDER
-          DO J = 1,NBLS(I)
-            DIKE3(I,J) = DIKE2(I,NBLS(I)-J+1)
-          ENDDO
           IF((OPTNBR%I(I).EQ.2).AND.(TDECBR%R(I).LT.0.D0)) THEN
             ZC = 0.D0
             N = 0
@@ -338,6 +449,112 @@
               ZW = P_MAX(ZW)+P_MIN(ZW)
             ENDIF
             IF(ZW.GT.ZDECBR%R(I)) THEN
+              WRITE(LU,20) I, AT
+              TDECBR%R(I) = AT
+            ENDIF
+          ENDIF
+          IF((OPTNBR%I(I).EQ.4).AND.(TDECBR%R(I).LT.0.D0)) THEN
+            IF(NUMPSD%I(I).GT.0) THEN
+              ZW = ZF%R(NUMPSD%I(I)) + H%R(NUMPSD%I(I))
+            ELSE
+              ZW = 0.D0
+            ENDIF
+!           CASE WHERE ONE OF THE ENDS IS NOT IN THE SUB-DOMAIN
+            IF(NCSIZE.GT.1) THEN
+              ZW = P_MAX(ZW)+P_MIN(ZW)
+            ENDIF
+!           ENERGY COMPUTATION
+            IF(NUMRIV%I(I).GT.0) THEN
+              VEL=SQRT(U%R(NUMRIV%I(I))**2+V%R(NUMRIV%I(I))**2)
+              HEADRIV = ZF%R(NUMRIV%I(I)) + H%R(NUMRIV%I(I)) +
+     &        VEL/DEUXG
+            ELSE
+              HEADRIV = 0.D0
+            ENDIF
+            IF(NUMFLP%I(I).GT.0) THEN
+              VEL=SQRT(U%R(NUMFLP%I(I))**2+V%R(NUMFLP%I(I))**2)
+              HEADFLP = ZF%R(NUMFLP%I(I)) + H%R(NUMFLP%I(I)) +
+     &        VEL/DEUXG
+            ELSE
+              HEADFLP = 0.D0
+            ENDIF
+!           CASE WHERE WE ARE BETWEEN SEVERAL SUB-DOMAINS
+            IF(NCSIZE.GT.1) THEN
+              HEADRIV = P_MAX(HEADRIV) + P_MIN(HEADRIV)
+              HEADFLP = P_MAX(HEADFLP) + P_MIN(HEADFLP)
+            ENDIF
+            DELTAHEAD=ABS(HEADRIV-HEADFLP)
+!           CRITERIA: THRESHOLD ON FREE SURFACE OVER THE DIKE
+!           PLUS DIFFERENCE OF ENERGY BETWEEN FLOW SIDE AND FLOODPLAIN SIDE
+!           COMPUTED AT NODES GIVEN BY USER
+            IF(ZW.GT.ZDECBR%R(I).AND.DELTAHEAD.GT.THRHEAD%R(I)) THEN
+              WRITE(LU,20) I, AT
+              TDECBR%R(I) = AT
+            ENDIF
+          ENDIF
+!
+          IF(OPTNBR%I(I).EQ.5.AND.TDECBR%R(I).LT.0.D0) THEN
+            IF(NUMPSD%I(I).GT.0) THEN
+              ZW = ZF%R(NUMPSD%I(I)) + H%R(NUMPSD%I(I))
+            ELSE
+              ZW = 0.D0
+            ENDIF
+!           CASE WHERE ONE OF THE ENDS IS NOT IN THE SUB-DOMAIN
+            IF(NCSIZE.GT.1) THEN
+              ZW = P_MAX(ZW)+P_MIN(ZW)
+            ENDIF
+            DO B = 1, NBLS(I)
+              HAA(B) = 0.D0
+              HVV(B) = 0.D0
+            ENDDO
+!
+            IF(NBLS(I).EQ.0) THEN
+              WRITE(LU,*) 'NUMBER OF BREACH POINTS NOT CORRECT'
+              CALL PLANTE(1)
+              STOP
+            ENDIF
+!
+            DHH=0.D0
+            MAXDH=0.D0
+            DO B = 1, NBLS(I)
+!             UPSTREAM - FLOW SIDE
+              J = DIKE1(I,B)
+              ! TO HANDLE POINTS AT INTERFACE IFAC = 1 ON ONLY ONE
+              ! SUBDOMAIN
+              IF(J.NE.0.AND.NCSIZE.GT.1) J = J*MESH%IFAC%I(J)
+              IF(J.NE.0) THEN
+!               HYDRAULIC HEAD
+                HAA(B) = ZF%R(J)+H%R(J)+
+     &                  (U%R(J)**2 + V%R(J)**2)/DEUXG
+              ENDIF
+!             DOWNSTREAM - FLOODPLAIN SIDE
+              J = DIKE3(I,B)
+              ! TO HANDLE POINTS AT INTERFACE IFAC = 1 ON ONLY ONE
+              ! SUBDOMAIN
+              IF(J.NE.0.AND.NCSIZE.GT.1) J = J*MESH%IFAC%I(J)
+              IF(J.NE.0) THEN
+!               HYDRAULIC HEAD
+                HVV(B) = ZF%R(J)+H%R(J)+
+     &                   (U%R(J)**2 + V%R(J)**2)/DEUXG
+              ENDIF
+              IF(NCSIZE.GT.1) THEN
+                HAA(B) = P_SUM(HAA(B))
+                HVV(B) = P_SUM(HVV(B))
+              ENDIF
+!             MAXIMUM VALUE OF HYDRAULIC HEAD
+              IF(ABS(HAA(B)-HVV(B)).GT.MAXDH) THEN
+                MAXDH = ABS(HAA(B)-HVV(B))
+              ENDIF
+            ENDDO
+!           AVERAGE VALUE OF HYDRAULIC HEAD
+            IF(NBLS(I).GT.0) THEN
+              DHH = ABS(SUM(HAA)-SUM(HVV))/NBLS(I)
+            ENDIF
+!           CRITERIA: THRESHOLD ON FREE SURFACE OVER THE DIKE
+!           PLUS DIFFERENCE OF ENERGY BETWEEN FLOW SIDE AND FLOODPLAIN SIDE
+!           COMPUTED THROUGH A MAX OR AN AVERAGE OF VALUES AT THE FEETS DIKE
+!           FOR TEST USERS: REPLACE DHH OR MAXDH
+            IF(ZW.GT.ZDECBR%R(I).AND.DHH.GT.THRHEAD%R(I)) THEN
               WRITE(LU,20) I, AT
               TDECBR%R(I) = AT
             ENDIF
@@ -417,7 +634,8 @@
 !
 !             FORMULE VERHEIJ 2003
               ELSEIF(OPTERO%I(I).EQ.9) THEN
-!                TO DECIDE: USING DHH OR MAXDH?
+!               TO DECIDE WHEN FORMULA WILL BE USED FOR STUDIES:
+!               USING DHH OR MAXDH?
 !                DHH = 0.D0
                 MAXDH = 0.D0
 !
@@ -436,23 +654,23 @@
 !
                 DO B = 1, NBLS(I)
                   J = DIKE1(I,B)
-                  ! To handle points at interface IFAC = 1 on only one
-                  ! subdomain
+                  ! TO HANDLE POINTS AT INTERFACE IFAC = 1 ON ONLY ONE
+                  ! SUBDOMAIN
                   IF(J.NE.0.AND.NCSIZE.GT.1) J = J*MESH%IFAC%I(J)
                   IF(J.NE.0) THEN
 !                   HYDRAULIC HEAD
                     HAA(B) = ZF%R(J)+H%R(J)+
-     &                     ((U%R(J)**2 + V%R(J)**2)/DEUXG)
+     &                      (U%R(J)**2 + V%R(J)**2)/DEUXG
                     WDA(B) = H%R(J)
                   ENDIF
                   J = DIKE3(I,B)
-                  ! To handle points at interface IFAC = 1 on only one
-                  ! subdomain
+                  ! TO HANDLE POINTS AT INTERFACE IFAC = 1 ON ONLY ONE
+                  ! SUBDOMAIN
                   IF(J.NE.0.AND.NCSIZE.GT.1) J = J*MESH%IFAC%I(J)
                   IF(J.NE.0) THEN
 !                   HYDRAULIC HEAD
                     HVV(B) = ZF%R(J)+H%R(J)+
-     &                      ((U%R(J)**2 + V%R(J)**2)/DEUXG)
+     &                       (U%R(J)**2 + V%R(J)**2)/DEUXG
                     WDV(B) = H%R(J)
                   ENDIF
                   IF(NCSIZE.GT.1) THEN
@@ -547,8 +765,8 @@
           DEALLOCATE(YL)
           DEALLOCATE(XP)
           DEALLOCATE(YP)
-          DEALLOCATE(HVV)
-          DEALLOCATE(HAA)
+          IF(ALLOCATED(HVV)) DEALLOCATE(HVV)
+          IF(ALLOCATED(HAA)) DEALLOCATE(HAA)
           DEALLOCATE(WDA)
           DEALLOCATE(WDV)
         ENDIF !ENDIF OPTERO.GE.2

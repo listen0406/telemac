@@ -332,7 +332,9 @@
 !param niter     [in] number of iterations when called for coupling
 !param pass      [in] -1 : all steps
 !+                     0 : only initialisation
-!+                     1 : only time-steps steps
+!+                     1 : only one computation time-step
+!+                     2 : only results writing
+!+                     3 : only restart writing
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -552,8 +554,8 @@
           ENDIF
         ENDIF
       ENDIF
-      ! If pass == 2 (writing results only)
-      IF(PASS.EQ.2) GOTO 800
+      ! If pass == 2 (writing results only) or pass == 3 (writing restart only)
+      IF(PASS.GE.2) GOTO 800
 !
 666   LT = LT + 1
 !
@@ -1918,6 +1920,36 @@
         CALL CONFIG_CODE(1)
 !
       ENDIF
+!
+!=======================================================================
+!              REDEFINING THE ALGAE VARIABLES FOR THE NEXT
+!                            TIME STEP
+!=======================================================================
+!
+! UPDATE THE ALGAE VARIABLES AT T_0 FOR THE CALCULATIONS OF THE NEXT TIME STEP
+      IF(ALGAE) THEN
+        CALL OS('X=Y     ',X=U_X_AV_0,Y=U_X_AV)
+        CALL OS('X=Y     ',X=U_Y_AV_0,Y=U_Y_AV)
+        CALL OS('X=Y     ',X=U_Z_AV_0,Y=U_Z_AV)
+        CALL OS('X=Y     ',X=K_AV_0,Y=K_AV)
+        CALL OS('X=Y     ',X=EPS_AV_0,Y=EPS_AV)
+        CALL OS('X=Y     ',X=U_X_0,Y=U_X)
+        CALL OS('X=Y     ',X=U_Y_0,Y=U_Y)
+        CALL OS('X=Y     ',X=U_Z_0,Y=U_Z)
+        CALL OS('X=Y     ',X=V_X_0,Y=V_X)
+        CALL OS('X=Y     ',X=V_Y_0,Y=V_Y)
+        CALL OS('X=Y     ',X=V_Z_0,Y=V_Z)
+      ENDIF
+!
+!=======================================================================
+!     NOW ADVECTION SCHEME WILL BE CHANGED AND FLULIM
+!     WILL NOT CORRESPOND TO IT.
+!=======================================================================
+!
+      YAFLULIM=.FALSE.
+      YAFLULIMEBE=.FALSE.
+!
+!=======================================================================
 
 
 800   IF(PASS.EQ.1) RETURN
@@ -1926,32 +1958,55 @@
 !                      WRITES OUT THE RESTART FILE
 !=======================================================================
 !
-      IF(.NOT.ADJO.AND.CODE(1:7).NE.'ESTEL3D') THEN
-        CALL PRERES_TELEMAC2D()
+      IF(.NOT.ADJO.AND.CODE(1:7).NE.'ESTEL3D'.AND.
+     &    (PASS.EQ.-1.OR.PASS.EQ.3)) THEN
 !
 !       OUTPUT FOR RESTART
 !
         IF(RESTART_MODE.AND.T2D_FILES(T2DRST)%NAME(1:1).NE.' ') THEN
-          IF(RSTPRD.NE.0.AND.MOD(LT,RSTPRD).EQ.0) THEN
-            IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART'
-            CALL BIEF_DESIMP(T2D_FILES(T2DRST)%FMT,VARSOR,NPOIN,
-     &                       T2D_FILES(T2DRST)%LU,AT,LT,1,RSTPRD,
-     &                       SOREST,SORIS2,MAXVAR,TEXTE,0,0)
-            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
-          ELSEIF(RESTART_RECORD.EQ.-1.AND.LT.EQ.TOTAL_ITER
-     &       .OR.RESTART_RECORD.NE.-1.AND.LT.EQ.RESTART_RECORD) THEN
-            IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART'
-            CALL BIEF_DESIMP(T2D_FILES(T2DRST)%FMT,VARSOR,NPOIN,
-     &                       T2D_FILES(T2DRST)%LU,AT,LT,1,LT,
-     &                       SOREST,SORIS2,MAXVAR,TEXTE,0,0)
-            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
+          IF(RSTPRD.NE.0) THEN
+            IF(MOD(LT,RSTPRD).EQ.0) THEN
+              IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART'
+              COMPRST = COMPRST + 1
+              CALL BIEF_DESIMP(T2D_FILES(T2DRST)%FMT,VARSOR,NPOIN,
+     &                         T2D_FILES(T2DRST)%LU,AT,LT,1,RSTPRD,
+     &                         SOREST,SORIS2,MAXVAR,TEXTE,0,0,
+     &                         IIMP=.FALSE.,COMPGRAPH=COMPRST)
+              IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
+            ELSEIF(RESTART_RECORD.EQ.-1.AND.LT.EQ.TOTAL_ITER
+     &         .OR.RESTART_RECORD.NE.-1.AND.LT.EQ.RESTART_RECORD) THEN
+              COMPRST = COMPRST + 1
+              IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART'
+              CALL BIEF_DESIMP(T2D_FILES(T2DRST)%FMT,VARSOR,NPOIN,
+     &                         T2D_FILES(T2DRST)%LU,AT,LT,1,LT,
+     &                         SOREST,SORIS2,MAXVAR,TEXTE,0,0,
+     &                         IIMP=.FALSE.,COMPGRAPH=COMPRST)
+              IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
+            ENDIF
+          ELSE
+            IF(RESTART_RECORD.EQ.-1.AND.LT.EQ.TOTAL_ITER
+     &     .OR.RESTART_RECORD.NE.-1.AND.LT.EQ.RESTART_RECORD) THEN
+              COMPRST = COMPRST + 1
+              IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART'
+              CALL BIEF_DESIMP(T2D_FILES(T2DRST)%FMT,VARSOR,NPOIN,
+     &                         T2D_FILES(T2DRST)%LU,AT,LT,1,LT,
+     &                         SOREST,SORIS2,MAXVAR,TEXTE,0,0,
+     &                         IIMP=.FALSE.,COMPGRAPH=COMPRST)
+              IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
+            ENDIF
           ENDIF
         ENDIF
       ENDIF
+
+      IF (PASS.EQ.3) RETURN
 !
 !=======================================================================
 !                      WRITES OUT THE RESULTS
 !=======================================================================
+!
+      IF(.NOT.ADJO.AND.CODE(1:7).NE.'ESTEL3D') THEN
+        CALL PRERES_TELEMAC2D()
+      ENDIF
 !
       IF(ADJO) THEN
 !
@@ -2065,27 +2120,6 @@
      &                   MAXVAR,NPOIN,LT,TOTAL_ITER,ALIRE)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_VALIDA'
       ENDIF
-
-
-!=======================================================================
-!              REDEFINING THE ALGAE VARIABLES FOR THE NEXT
-!                            TIME STEP
-!=======================================================================
-!
-! UPDATE THE ALGAE VARIABLES AT T_0 FOR THE CALCULATIONS OF THE NEXT TIME STEP
-      IF(ALGAE) THEN
-        CALL OS('X=Y     ',X=U_X_AV_0,Y=U_X_AV)
-        CALL OS('X=Y     ',X=U_Y_AV_0,Y=U_Y_AV)
-        CALL OS('X=Y     ',X=U_Z_AV_0,Y=U_Z_AV)
-        CALL OS('X=Y     ',X=K_AV_0,Y=K_AV)
-        CALL OS('X=Y     ',X=EPS_AV_0,Y=EPS_AV)
-        CALL OS('X=Y     ',X=U_X_0,Y=U_X)
-        CALL OS('X=Y     ',X=U_Y_0,Y=U_Y)
-        CALL OS('X=Y     ',X=U_Z_0,Y=U_Z)
-        CALL OS('X=Y     ',X=V_X_0,Y=V_X)
-        CALL OS('X=Y     ',X=V_Y_0,Y=V_Y)
-        CALL OS('X=Y     ',X=V_Z_0,Y=V_Z)
-      ENDIF
 !
 !=======================================================================
 !
@@ -2112,12 +2146,6 @@
         RETURN
       ENDIF
 !
-!     NOW ADVECTION SCHEME WILL BE CHANGED AND FLULIM
-!     WILL NOT CORRESPOND TO IT.
-!
-      YAFLULIM=.FALSE.
-      YAFLULIMEBE=.FALSE.
-!
 !-----------------------------------------------------------------------
 !
 #if defined COMPAD
@@ -2128,7 +2156,7 @@
 !
       ! Work around for finite volume with api
       IF((EQUA(1:15).EQ.'SAINT-VENANT VF')
-     &   .AND.PASS.EQ.2.AND.LT.LT.NIT) THEN
+     &   .AND.PASS.GE.2.AND.LT.LT.NIT) THEN
         GOTO 666
       ENDIF
       IF(LT.LT.NIT) GO TO 700
@@ -2139,7 +2167,7 @@
 !
 !=======================================================================
 !
-      IF(PASS.NE.2) THEN
+      IF(PASS.EQ.-1) THEN
         IF(LISTIN) WRITE(LU,19)
 19      FORMAT(/,1X,'END OF TIME LOOP',////)
       ENDIF

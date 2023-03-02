@@ -1,6 +1,37 @@
 Latest developments on main
 ===========================
 
+Python: fix TelemacFile.meshz so that it actually returns the Z coordinates.
+
+TELEMAC-2D: add failure criteria for breach initiation.
+
+STBTEL: fix an issue when interpolating with 4 bathymetry files.
+
+GAIA: fix a coefficient in the bedload formulas of Engelund-Hansen
+according to the value given by the literature.
+
+Python: Telapy for TELEMAC-2D RESTART MODE
+
+TELEMAC-2D: Fortran API for RESTART MODE for perfect restart
+
+TOMAWAC: add frequential ratio, number of frequencies and directions,
+energyspectrum and variables to deal with white capping in api.
+
+Python: Matrix dimension problem fixed for TELEMAC-2D matrices in TelApy.
+
+TELEMAC-2D/TELEMAC-3D: fix bug with MOD if RESTART FILE PRINTOUT PERIOD = 0
+for gfortran 10.2.1 with debug options
+
+TELEMAC-2D/TELEMAC-3D: fix bug when adding particles (no need to compute
+if through an open boundary)
+
+TELEMAC-3D: fix bug when computing ZFLOT in sequential for drogues
+
+TELEMAC-3D: wrong computation of global number index of node in BORD3D
+in parallel
+
+GAIA: fix bug for bed model with consolidation when computation continued
+
 TELEMAC-3D: enable stochastic diffusion model to be activated by keyword
 STOCHASTIC DIFFUSION MODEL for particle tracking with drogues
 
@@ -1060,4 +1091,3 @@ Documentation
 
 - New developer guide in documentation/Misc/developer_guide.
 - LaTeX documentation in folder documentation.
-

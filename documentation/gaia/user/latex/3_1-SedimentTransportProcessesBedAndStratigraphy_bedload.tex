@@ -124,7 +124,7 @@ where the non-dimensional diameter $D_*=d[(\rho_s/\rho-1)g/\nu^2]^{1/3}$, with $
  \item \telkey{BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 3}
  \item The dimensionless current-induced sediment transport rate is given by:
   \begin{equation*}
-  \Phi_b=0.05 \frac{\theta_*^{\frac{5}{2}}}{c_f}
+  \Phi_b=0.1 \frac{\theta_*^{\frac{5}{2}}}{c_f}
   \end{equation*}
  with $c_f$ the adimensional friction coefficient and $\theta_*$ depending on the transport regime:
 \begin{equation*}
@@ -212,7 +212,7 @@ Further details on the WC-2003 formula and applications can be found in~\cite{Co
  \item \telkey{BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 30}
  \item The dimensionless current-induced sediment transport rate is given by:
   \begin{equation*}
-  \Phi_b=0.05 \frac{\theta^{\frac{5}{2}}}{c_f}
+  \Phi_b=0.1 \frac{\theta^{\frac{5}{2}}}{c_f}
   \end{equation*}
  with $c_f$ the adimensional friction coefficient and $\theta$ the Shields number without the correction factor for skin friction ($\theta=\frac{\tau_b}{(\rho_s-\rho)gd}$).
  \item Fortran subroutine {\ttfamily bedload\_engel\_gaia.f}.
@@ -394,8 +394,10 @@ scale bedforms (such as ripples or mega-ripples) which need therefore to be para
 \item By predicting the value of the bed roughness as a function of flow and sediment parameters using a bed roughness predictor. This option is discussed below.
 \end{itemize}
 Different options are programmed in \gaia to predict the total bed
-roughness through the associated keywords \telkey{COMPUTE BED ROUGHNESS AT SEDIMENT SCALE} (logical type variable, set to {\ttfamily = NO} by default) and \telkey{BED ROUGHNESS PREDICTOR OPTION}. It is recalled that the bed friction option of \gaia is not
-used in the case of internal coupling with \telemac{2D} or \telemac{3D}.
+roughness through the associated keywords \telkey{COMPUTE BED ROUGHNESS AT SEDIMENT SCALE} (logical type variable, set to {\ttfamily = NO} by default) and \telkey{BED ROUGHNESS PREDICTOR OPTION}. The calculated Nikuradse value for the total bed roughness is given to the hydrodynamics. Therefore, the Nikuradse friction law must be selected in the hydrodynamics. The roughness coefficient of the hydrodynamic is only changed for nodes with movable bed.
+% no stand alone option for GAIA anymore!
+%It is recalled that the bed friction option of \gaia is not
+%used in the case of internal coupling with \telemac{2D} or \telemac{3D}.
 \begin{itemize}
 \item For {\ttfamily BED ROUGHNESS PREDICTOR OPTION = 1}: the bed is assumed to be flat $k_s = k_s'= \alpha_{k_s} d_{50}$, with $\alpha_{k_s}$ a constant (assumed to be equal to $3.$), modified by the keyword \telkey{RATIO BETWEEN SKIN FRICTION AND MEAN DIAMETER}.
 \item {\ttfamily BED ROUGHNESS PREDICTOR OPTION = 2}: the bed is assumed to be covered by ripples.
@@ -466,7 +468,7 @@ For this case, the flag \texttt{LIEBOR} is set \texttt{= 5} and the flag \texttt
 4 5 5 0.0 0.0 0.0 0.0 (*@\color{PantoneRed}5@*) (*@\color{PantoneRed}0.0@*) 0.0 0.0 565 1
 \end{lstlisting}
 
-\subsubsection{Constant sediment discharge}
+\subsubsection{Constant sediment discharge in time}
 For this case, boundary condition files are needed for both \telemac{2D} and \gaia{}. In the \gaia{}'s boundary condition file, the flag \texttt{LIQBOR = 5} and \texttt{LIEBOR = 4}. The imposed solid discharge can be specified as follows:
 \begin{itemize}
 \item A value of the unit solid discharge [kg/(m~s)] in the column \texttt{Q2BOR} of the \gaia{}'s boundary condition file, as shown in the example below for an imposed unit discharge \texttt{Q2BOR=}$1.0$~kg/(m~s):
@@ -476,24 +478,36 @@ For this case, boundary condition files are needed for both \telemac{2D} and \ga
 
 Particular cases of \texttt{Q2BOR} can be programmed in the subroutine \texttt{conlit\_gaia.f}.
 
-\item A value of the total solid discharge (without pores) [kg/s] given through the keyword \telkey{PRESCRIBED SOLID DISCHARGES} (sequence of real values separated by semi-colons, one value per liquid boundary, no default value) in the steering file, as shown in the example below for an imposed total discharge equal to $1.0$~kg/s:
+\item A value of the total solid discharge (without pores) [kg/s] given through the keyword \telkey{PRESCRIBED SOLID DISCHARGES} (sequence of real values separated by semi-colons, one value per liquid boundary, no default value) in the steering file, as shown in the example below for an imposed total discharge equal to $10.0$~kg/s:
 \begin{lstlisting}[frame=trBL]
-4 (*@\color{PantoneRed}5@*) 5 0.0 0.0 0.0 0.0 (*@\color{PantoneRed}4@*) 0.0 0.0 0.0 565 1
+4 (*@\color{PantoneRed}5@*) 5 1.0 0.0 0.0 0.0 (*@\color{PantoneRed}4@*) 0.0 0.0 0.0 565 1
 \end{lstlisting}
-
 \begin{lstlisting}[frame=trBL]
-PRESCRIBED SOLID DISCHARGES : 1.0
+PRESCRIBED SOLID DISCHARGES : 10.0
 \end{lstlisting}
+When a value of solid discharge is given in the parameter file, \texttt{Q2BOR} is considered as only a profile (so it must be greater than 0.). For a constat profile, values equal to 1.0 (as here above) must be filled in.
 
 \end{itemize}
 
 \subsubsection{Time-series of sediment discharge}
 Time-series values of sediment discharge are specified in a file through the keyword \telkey{LIQUID BOUNDARIES FILE} (character type), declared in the hydrodynamic steering file. The \gaia{}'s boundary condition file must contain the flags as shown below:
 \begin{lstlisting}[frame=trBL]
-4 (*@\color{PantoneRed}5@*) 5 0.0 0.0 0.0 0.0 (*@\color{PantoneRed}4@*) 0.0 0.0 0.0 565 1
+4 (*@\color{PantoneRed}5@*) 5 1.0 0.0 0.0 0.0 (*@\color{PantoneRed}4@*) 0.0 0.0 0.0 565 1
 \end{lstlisting}
 
 The keyword \telkey{PRESCRIBED SOLID DISCHARGES} must be also included in the steering file, with an arbitrary value.
+
+\subsubsection{Repartition of imposed sediment discharge in case of graded
+distributions}
+In case of several classes of non-cohesive sediments, the sediment discharge can
+ be subdivided to the various classes through the keyword
+\telkey{CLASSES IMPOSED SOLID DISCHARGES DISTRIBUTION} (sequence of real values
+separated by
+semi-colons, one value per class whose sum is equal to 1.).
+
+In cases where this keyword is not used, the sediment discharge will be
+subdiveded among the various classes according to the sand ratio computed
+by \gaia.
 
 \subsection{Outflow boundary conditions}
 At the outflow boundary, bedload does not require any particular boundary condition.
@@ -502,10 +516,6 @@ For this case, the flag \texttt{LIEBOR} is set \texttt{= 4} as shown in the exam
 \begin{lstlisting}[frame=trBL]
 5 4 4 0.0 0.0 0.0 0.0 (*@\color{PantoneRed}4@*) 0.0 0.0 0.0 565 1
 \end{lstlisting}
-
-\begin{WarningBlock}{Note:}
-When the keyword \telkey{PRESCRIBED SOLID DISCHARGES} is used, the mass balance provided in the listing printouts information accounts for the pores $=Q_b/(1-\lambda)$, with $\lambda$ the porosity.
-\end{WarningBlock}
 
 %-------------------------------------------------------------------------------
 \subsection{Useful graphical printouts for bedload}

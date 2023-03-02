@@ -14,7 +14,7 @@
         !> Size of the string containing the information about a variable
         INTEGER, PARAMETER :: WAC_INFO_LEN=200
         !> The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_WAC=35
+        INTEGER, PARAMETER :: NB_VAR_WAC=48
         !> List of variable names
         CHARACTER(LEN=WAC_VAR_LEN),ALLOCATABLE :: VNAME_WAC(:)
         !> List of variable info
@@ -64,7 +64,7 @@
      &     INST%TETA(1:SIZE(INST%TETA))
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FMOY') THEN
           VALEUR(1:SIZE(INST%FMOY)) =
-     &     INST%FMOY(1:SIZE(INST%FMOY))          
+     &     INST%FMOY(1:SIZE(INST%FMOY))
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VARIAN') THEN
           VALEUR(1:SIZE(INST%VARIAN)) =
      &     INST%VARIAN(1:SIZE(INST%VARIAN))
@@ -240,8 +240,8 @@
           VALEUR = INST%AT
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.DT') THEN
           VALEUR = INST%DT
-        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BETAM') THEN
-          VALEUR = INST%BETAM
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.RAISF') THEN
+          VALEUR = INST%RAISF
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VX_CTE') THEN
           VALEUR = INST%VX_CTE
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VY_CTE') THEN
@@ -273,8 +273,25 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TM02') THEN
           VALEUR = INST%TM02(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.ENERGYDENSITY') THEN
-          VALEUR = INST%SF%R(INDEX1)
-        ! <get_double_array>
+          VALEUR = INST%SF%R((INDEX1-1)*INST%NDIRE*INST%MESH%NPOIN
+     &                      +(INDEX2-1)*INST%MESH%NPOIN +INDEX3)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BETAM') THEN
+          VALEUR = INST%BETAM
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ALPHA') THEN
+          VALEUR = INST%ALPHA
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT1') THEN
+          VALEUR = INST%CMOUT1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT2') THEN
+          VALEUR = INST%CMOUT2
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT3') THEN
+          VALEUR = INST%CMOUT3
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT4') THEN
+          VALEUR = INST%CMOUT4
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT5') THEN
+          VALEUR = INST%CMOUT5
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT6') THEN
+          VALEUR = INST%CMOUT6
+       ! <get_double_array>
 
         ! <get_double>
         ELSE
@@ -316,8 +333,8 @@
           INST%AT = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.DT') THEN
           INST%DT = VALEUR
-        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BETAM') THEN
-          INST%BETAM = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.RAISF') THEN
+          INST%RAISF = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VX_CTE') THEN
           INST%VX_CTE = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VY_CTE') THEN
@@ -349,7 +366,24 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TM02') THEN
           INST%TM02(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.ENERGYDENSITY') THEN
-          INST%SF%R(INDEX1) = VALEUR
+          INST%SF%R((INDEX1-1)*INST%NDIRE*INST%MESH%NPOIN
+     &              +(INDEX2-1)*INST%MESH%NPOIN+INDEX3) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BETAM') THEN
+          INST%BETAM = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ALPHA') THEN
+          INST%ALPHA = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT1') THEN
+          INST%CMOUT1 = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT2') THEN
+          INST%CMOUT2 = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT3') THEN
+          INST%CMOUT3 = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT4') THEN
+          INST%CMOUT4 = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT5') THEN
+          INST%CMOUT5 = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT6') THEN
+          INST%CMOUT6 = VALEUR
 
         ! <set_double>
         ELSE
@@ -392,6 +426,10 @@
           VALEUR = INST%MESH%NPTFR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
           VALEUR = INST%NIT
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NFREQ') THEN
+          VALEUR = INST%NFREQ
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NDIRE') THEN
+          VALEUR = INST%NDIRE
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LT') THEN
           VALEUR = INST%LT
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
@@ -404,6 +442,12 @@
      &          + INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.KNOLG') THEN
           VALEUR = INST%MESH%KNOLG%I(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SBREK') THEN
+          VALEUR = INST%SBREK
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.IQBBJ') THEN
+          VALEUR = INST%IQBBJ
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SMOUT') THEN
+          VALEUR = INST%SMOUT
         ! <get_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -440,9 +484,19 @@
           INST%NIT = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LT') THEN
           INST%LT = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NFREQ') THEN
+          INST%NFREQ = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NDIRE') THEN
+          INST%NDIRE = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
           INST%DEBUG = VALEUR
-        ! <set_integer>
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SBREK') THEN
+          INST%SBREK = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.IQBBJ') THEN
+          INST%IQBBJ = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SMOUT') THEN
+          INST%SMOUT = VALEUR
+       ! <set_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -681,7 +735,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.PFREAD8') THEN
           DIM1 = SIZE(INST%PFREAD8)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.ENERGYDENSITY') THEN
-          DIM1 = INST%SF%DIM1
+          DIM1 = INST%NFREQ
+          DIM2 = INST%NDIRE
+          DIM3 = INST%MESH%NPOIN
         ! <get_var_size>
         ENDIF
 !
@@ -749,6 +805,12 @@
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.DT') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.RAISF') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
           NDIM = 0
@@ -836,6 +898,18 @@
           NDIM = 0
           GETPOS = RUN_READ_CASE_POS
           SETPOS = RUN_READ_CASE_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NFREQ') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_READ_CASE_POS
+          SETPOS = RUN_READ_CASE_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NDIRE') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_READ_CASE_POS
+          SETPOS = RUN_READ_CASE_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOM') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
@@ -914,12 +988,6 @@
           NDIM = 1
           GETPOS = NO_POSITION
           SETPOS = NO_POSITION
-        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BETAM') THEN
-          VARTYPE = 'DOUBLE'
-          READONLY = .FALSE.
-          NDIM = 0
-          GETPOS = NO_POSITION
-          SETPOS = NO_POSITION
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VX_CTE') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
@@ -935,10 +1003,76 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.ENERGYDENSITY') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
-          NDIM = 1
+          NDIM = 3
           IENT = 1
           GETPOS = RUN_TIMESTEP_POS
           SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BETAM') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ALPHA') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SBREK') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_READ_CASE_POS
+          SETPOS = RUN_READ_CASE_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.IQBBJ') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_READ_CASE_POS
+          SETPOS = RUN_READ_CASE_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SMOUT') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_READ_CASE_POS
+          SETPOS = RUN_READ_CASE_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT1') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT2') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT3') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT4') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT5') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT6') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
         ! <get_var_type>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -1009,6 +1143,9 @@
           VNAME_WAC(I) = 'MODEL.DT'
           VINFO_WAC(I) = 'TIME STEP'         
           I = I + 1
+          VNAME_WAC(I) = 'MODEL.RAISF'
+          VINFO_WAC(I) = 'FREQUENTIAL RATIO'         
+          I = I + 1
           VNAME_WAC(I) = 'MODEL.APISET'
           VINFO_WAC(I) = 'API SET FRICTION VELOCITY'         
           I = I + 1
@@ -1048,6 +1185,12 @@
           I = I + 1
           VNAME_WAC(I) = 'MODEL.NTIMESTEPS'
           VINFO_WAC(I) = 'NUMBER OF TIME STEPS'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.NFREQ'
+          VINFO_WAC(I) = 'NUMBER OF DISCRETISED FREQUENCIES'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.NDIRE'
+          VINFO_WAC(I) = 'NUMBER OF DISCRETISED DIRECTIONS'
           I = I + 1
           VNAME_WAC(I) = 'MODEL.RESULTFILE'
           VINFO_WAC(I) = 'NAME OF THE RESULT FILE'
@@ -1097,9 +1240,6 @@
           VNAME_WAC(I) = 'MODEL.PFREAD8'
           VINFO_WAC(I) = 'PFREAD8'
           I = I + 1
-          VNAME_WAC(I) = 'MODEL.BETAM'
-          VINFO_WAC(I) = 'BETAM'
-          I = I + 1
           VNAME_WAC(I) = 'MODEL.VX_CTE'
           VINFO_WAC(I) = 'VX_CTE'
           I = I + 1
@@ -1108,7 +1248,40 @@
           I = I + 1
           VNAME_WAC(I) = 'MODEL.ENERGYDENSITY'
           VINFO_WAC(I) = 'SF'
-          ! <set_var_list>
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.BETAM'
+          VINFO_WAC(I) = 'BETAM'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.ALPHA'
+          VINFO_WAC(I) = 'CHARNOCK CONSTANT'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.SBREK'
+          VINFO_WAC(I) = 'CHOICE OF THE BREAKING MODEL'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.IQBBJ'
+          VINFO_WAC(I) = 'CHOICE OF THE QB COMPUTATION METHOD (BJ)'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.SMOUT'
+          VINFO_WAC(I) = 'CHOICE OF THE WHITE CAPPING MODEL'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.CMOUT1'
+          VINFO_WAC(I) = 'WHITE CAPPING DISSIPATION COEFFICIENT'
+           I = I + 1
+          VNAME_WAC(I) = 'MODEL.CMOUT2'
+          VINFO_WAC(I) = 'WHITE CAPPING WEIGHTING COEFFICIENT'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.CMOUT3'
+          VINFO_WAC(I) = 'WESTHUYSEN DISSIPATION COEFFICIENT'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.CMOUT4'
+          VINFO_WAC(I) = 'SATURATION THRESHOLD FOR THE DISSIPATION'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.CMOUT5'
+          VINFO_WAC(I) = 'WESTHUYSEN WHITE CAPPING DISSIPATION'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.CMOUT6'
+          VINFO_WAC(I) = 'WESTHUYSEN WEIGHTING COEFFICIENT'
+         ! <set_var_list>
           IF(I.NE.NB_VAR_WAC) THEN
             IERR = INCREASE_NB_VAR_WAC_ERROR
             RETURN
