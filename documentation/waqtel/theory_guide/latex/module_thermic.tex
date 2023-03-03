@@ -374,8 +374,10 @@ where:
 \item $alb_{lw}$ = 0.03 is the water albedo for long radiative waves
   (common value used in the literature \cite{imerito_dyresm_2007},
   \cite{henderson-sellers_energy_balance_1986}),
+  (1-$alb_{lw}$) is a calibrating coefficient of atmospheric radiation,
 %\item $T_{air}$ ($^{\circ}$C) is the air temperature,
-\item $e_{air} = 0.937.10^{-5}(T_{air}+273.15)^{2}$ is the air emissivity,
+\item $e_{air}$ is the air emissivity (= $0.937.10^{-5}(T_{air}+273.15)^{2}$
+if using Swinbank formula, default option),
 \item $\sigma= 5.67.10^{-8}~\mathrm{{W.m^{-2}.K^{-4}}}$ is Stefan-Boltzmann's constant,
 \item $C$ is the nebulosity (octas). Some meteorological services such as
 M\'{e}t\'{e}o France provide this data in octas, it needs to be converted
@@ -386,6 +388,15 @@ cloud. In practise, it is difficult to know the type of cloud during the
 period of simulation and a mean value of 0.17 is often used \cite{tva_heat_1972},
 \cite{imerito_dyresm_2007} but other choices are possible
 (see the table \ref{tab_cloud_type}).
+\end{itemize}
+
+When coupling \waqtel with \telemac{3D}, the formula to compute air emissivity
+$e_{air}$ times the factor depending on cloud cover $C$ can be chosen:
+\begin{itemize}
+\item 1: Idso and Jackson (1969),
+\item 2: Swinbank (1963),
+\item 3: Brutsaert (1975),
+\item 4: Yajima Tono Dam (2014).
 \end{itemize}
 
 The formulae in 2D and 3D are almost the same with few differences.
