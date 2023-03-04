@@ -405,7 +405,7 @@ class MascaretCas():
             pretty_xml = dom.toprettyxml(indent="  ")
             with open(xcas_filename, 'w') as xmldata:
                 xmldata.write(pretty_xml)
-                 
+
     def _set_io_files_xcas_cas(self):
         """
         defining input and output files
@@ -473,11 +473,8 @@ class MascaretCas():
 		#TODO: inversed key comparing above ==> change
                 self.out_files['listing_courlis'] = listing_courlis
 
-                xlim_courlis = cas.get("HAUTEUR OU COTE D'EROSION IMPOSEE")
-                try:
-                    float(xlim_courlis) # OK => hauteur constante, rien a faire
-                except ValueError:
-                    self.in_files[xlim_courlis] = 'xlim'
+                xlim_courlis = cas.get("FICHIER POUR LES COTES D'EROSION IMPOSEES")
+                self.in_files[xlim_courlis] = 'xlim'
 
             if self.check_files:
                 for ffile in self.in_files:
