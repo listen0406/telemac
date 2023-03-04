@@ -175,7 +175,7 @@ program HOMERE_MASCARET
    use M_SOURCE_TRACER_T             ! Type TRACEUR_T
    use M_CL_COURLIS_T                ! Type CL_COURLIS_T
    use M_BILAN_FLUX_T                ! Type BILAN_FLUX_T
-   use M_BILAN_MASSE_T               ! Type BILAN_MASS_T
+   use M_BILAN_MASSE_T               ! Type BILAN_MASS_Tf
    use M_CONSTANTES_TRACER_T     ! Parametres pour les schema de convection
 
    use M_PRETRAIT_COURLIS_I
@@ -1985,7 +1985,8 @@ program HOMERE_MASCARET
       !=============
       if( phase_planim == PHASE_CALCUL ) then
 
-         IF(PHASE_COURLIS == PHASE_CALCUL &
+         IF(PHASE_COUPLAGE_COURLIS == PHASE_CALCUL &
+              .AND. PHASE_HYDRO == PHASE_CALCUL &
               .AND. PROF_EVOL%OPT == PROF_EVOL_SIMP &
               ) THEN
             CALL PROF_EVOL%PLANIM(PROFILPLAN, F1)
