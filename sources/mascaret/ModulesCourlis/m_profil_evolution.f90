@@ -38,6 +38,7 @@ CONTAINS
     INTEGER :: MSG
     !------------------
     PROF_EVOL%OPT = MOTINT(ADRESS(1,842))
+    WRITE(*,*) "-----------------------------------"
     WRITE(*,'(A,I3)') "  + Option d'evolution de profils: ", PROF_EVOL%OPT
     SELECT CASE(PROF_EVOL%OPT)
     CASE(PROF_EVOL_UNIF) 
@@ -48,7 +49,7 @@ CONTAINS
        IF (MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_EVOL%PROF_SIMP"
        PROF_EVOL%PROF_SIMP%LIMIT = LIMIT
     END SELECT
-    WRITE(*,*) "----------------------------"
+    WRITE(*,*) "-----------------------------------"
   END SUBROUTINE LECPARAM_PROFIL_EVOLUTION
   !------------------------------------
   SUBROUTINE INIT_PROFIL_PLAN(NPROF, NPAS, PROF_INIT, PROF_PLAN)
