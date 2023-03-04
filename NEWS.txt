@@ -1,6 +1,16 @@
 Latest developments on main
 ===========================
 
+COURLIS: Add new option for bottom evolution with uniform erosion and uniform
+deposition with:
+ - New keywords to activate or associated to this option:
+   - OPTION FOR PROFILE EVOLUTION = 2 (historic option is 1 and is kept by
+default)
+   - IMPOSED ELEVATION FOR EROSION or FILE FOR THE WIDTH OF EROSION
+ - For this option, specific "planimetrage" functions have been developped to
+optimize calculation time
+ - Documentation for this option and VnV with 2 test-cases
+
 TELEMAC-2D/TELEMAC-3D: time optimisation when using BINARY ATMOSPHERIC DATA FILE
 provided that it follows the format expected by METEO_TELEMAC module
 

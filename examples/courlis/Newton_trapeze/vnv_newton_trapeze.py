@@ -5,7 +5,7 @@ Validation script for Newton_trapeze
 from vvytel.vnv_study import AbstractVnvStudy
 
 
-TESTED_KERNELS = ['sarap', 'rezodt']
+TESTED_KERNELS = ['sarap', 'rezodt', 'mascaret']
 
 
 class VnvStudy(AbstractVnvStudy):
