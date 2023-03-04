@@ -15,68 +15,6 @@
 !   You should have received a copy of the GNU General Public License
 !   along with MASCARET.  If not, see <http://www.gnu.org/licenses/>
 !
-
-!-------------------------------------------------------------------
-!             VARIABLES GLOBALES
-!-------------------------------------------------------------------
-! AJOUT PU2017: DEFINITION DE VARIABLES GLOBALES
-!                - COMPTEUR D'ETAPES DE CALCUL DES PROFILS PLANIMETRES
-!                - GEOMETRIE DES PROFILS
-!                - PROFILS PLANIMETRES
-!-------------------------------------------------------------------
-!Module M_MY_CPT_PLANIM
-!
-!  implicit none
-!
-!  integer    :: my_cpt_planim = 0                  ! Compteur d'etape de planimetrage
-!
-!End Module M_MY_CPT_PLANIM
-!-------------------------------------------------------------------
-!-------------------------------------------------------------------
-! MS2018 : deja declare en global dans Modules/m_share_var.f90
-!Module M_MY_GLOBAL_VAR
-
-!  use M_PROFIL_T            ! Type PROFIL_T
-!  use M_PROFIL_PLAN_T       ! Type PROFIL_PLAN_T
-
-!  implicit none
-
-!  type(PROFIL_T), dimension(:), pointer :: Profil  ! Geometrie
-!  type(PROFIL_PLAN_T) :: ProfilPlan                ! Planimetrage
-
-!End Module M_MY_GLOBAL_VAR
-!-------------------------------------------------------------------
-!-------------------------------------------------------------------
-!Module M_MY_GLOBAL_VAR_SED
-!
-!  use M_PRECISION
-!
-!  implicit none
-!
-!  integer :: NIteSed = 0                           ! Nombre d'iterations de calcul sedimentaire
-!  real(DOUBLE) :: fracH = 0.05D0                   ! MS2018 ==> devient un mot-cle
-!  real(DOUBLE) :: fracH                            ! Pourcentage pour le critere de planimetrage
-!  logical      :: optionPente                      ! MS2018 choix entre une pente locales ou non
-!  real(DOUBLE) :: dm, d16, d84                     ! MS2018 diametre moyen, d16 et d84 pour lefort et recking
-!  real(DOUBLE), dimension(:), pointer :: Vsed      ! Volume de sediments transportes
-!  real(DOUBLE), dimension(:), pointer :: Hsed      ! Epaisseur de sediments deposes ou erodes
-!  real(DOUBLE), dimension(:), pointer :: myZsl     ! Cote de la surface libre
-!  real(DOUBLE), dimension(:), pointer :: mySm      ! Surface mouillee
-!  real(DOUBLE), dimension(:,:), pointer :: DeltaH
-!
-!End Module M_MY_GLOBAL_VAR_SED
-!-------------------------------------------------------------------
-!-------------------------------------------------------------------
-!Module M_MY_PLANIM_VAR
-!
-!  use M_PRECISION
-!
-!  implicit none
-!
-!  real(DOUBLE), dimension(:,:), pointer :: DeltaH
-!
-!End Module M_MY_PLANIM_VAR
-
 program HOMERE_MASCARET
 ! *********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
@@ -99,11 +37,9 @@ program HOMERE_MASCARET
 
    !======================== Declarations =============================
 
-   !---------- PU2017: Variables globales ----------
+   !--------------- global variables ---------------
    use M_MY_CPT_PLANIM
-!   use M_MY_GLOBAL_VAR
    use M_MY_GLOBAL_VAR_SED
-!   use M_MY_PLANIM_VAR
    !------------------------------------------------
 
    use M_PRECISION
@@ -175,7 +111,7 @@ program HOMERE_MASCARET
    use M_SOURCE_TRACER_T             ! Type TRACEUR_T
    use M_CL_COURLIS_T                ! Type CL_COURLIS_T
    use M_BILAN_FLUX_T                ! Type BILAN_FLUX_T
-   use M_BILAN_MASSE_T               ! Type BILAN_MASS_Tf
+   use M_BILAN_MASSE_T               ! Type BILAN_MASS_T
    use M_CONSTANTES_TRACER_T     ! Parametres pour les schema de convection
 
    use M_PRETRAIT_COURLIS_I
@@ -546,7 +482,6 @@ program HOMERE_MASCARET
    real(DOUBLE), dimension(:)  , pointer :: TauEMoy, TauEMax, CeqMoy => null()
    real(DOUBLE), dimension(:,:), pointer :: DepotCumulCouche => null()
    real(DOUBLE), dimension(:)  , pointer :: DeltaSurfaceSed => null()
-!   real(DOUBLE), dimension(:), pointer   :: DeltaH ! PU2017 : Passage en global
    real(DOUBLE), dimension(:,:), pointer :: ResIni => null()
    integer,      dimension(:,:), pointer :: SurPl => null()
 
@@ -775,14 +710,14 @@ program HOMERE_MASCARET
 
       nb_sect = size(X)
 
-      Allocate (Hsed(size(ProfilCourlis)), STAT=retour)  ! PU2017: Allocation variable globale
-      Allocate (mySm (size(Profil)), STAT=retour)        ! PU2017: Allocation variable globale
+      Allocate (Hsed(size(ProfilCourlis)), STAT=retour)  ! Global variable allocation
+      Allocate (mySm (size(Profil)), STAT=retour)        ! Global variable allocation
 
       Hsed(:) = 0.0D0
       mySm(:) = 0.0D0
 
    endif
-      Allocate (myZsl(size(X)), STAT=retour)        ! PU2017: Allocation variable globale
+      Allocate (myZsl(size(X)), STAT=retour)        ! Global variable allocation
       myZsl(:) = 0.0D0
 
    messim = 'Simulation'
@@ -1527,7 +1462,7 @@ program HOMERE_MASCARET
     Endif
     varsed(:) = W0
 
- Else ! PU2016 : A declarer pour eviter erreur de segmentation quand OptionCourlis est faux
+ Else ! these variable must be declared to avoid a segmentation fault when OptionCourlis equals False
     NbProfCourlis = nb_sect
     NbCouche      = nb_sect
     NbPtmax       = NbPts
@@ -1853,47 +1788,35 @@ program HOMERE_MASCARET
     Case (PHASE_INITIALISATION)
 
       phase_talus  = PHASE_ARRET
-      !  VitCourlis(:)		 = V1(:)
-      !  SmCourlis(:)		 		 = S1(:)
-      !  PmCourlis(:)		 		 = P1(:)
-      !  PmCourlis(:)		 		 = Q1(:)/S1(:)
-      !  ZsurfCourlis(:)		 = Z(:)
-      !   nicole
-      !  TempsCourlis		 		 = TempsInitial
-      !  TfinCourlis		 		 = TempsCourlis
-      ! Ces variables sont finalemement initialisees plus tard (au niveau de phase-courlis = INITIALISATION
-      ! car il faut que les variables hydrauliques aient deja ete initialisees
+      ! TempsCourlis, TfinCourlis, V1, S1, P1, etc. are initialized later in "phase_courlis = INITIALISATION"
       Iter_courlis = 0
 
     Case (PHASE_CALCUL)
 
       If (phase_hydro == PHASE_CALCUL) Then
 
-        ! Mise a jour de la geometrie et nouveau calcul du planimetrage
+         ! Update of geometry and new "planimetrage" calculation
          phase_planim    = PHASE_CALCUL
          phase_intersect = PHASE_CALCUL
-        If (Noyau == NOYAU_MASCARET) Then
-          phase_planma = PHASE_CALCUL
-        Endif
-        Do i = 1, size(ProfilCourlis)
-           NbPts = ProfilCourlis(i)%NbPoint
-           Profil(i)%Zref       = ProfilCourlis(i)%Zref(1)
-          !Profil(i)%Y(1)       = max(ProfilCourlis(i)%Z(1,1), ProfilCourlis(i)%Z(1,NbPts)) + 10._DOUBLE
-          !Profil(i)%Y(NbPts+1) = Profil(i)%Y(1)
-          Do j = 1, NbPts
-            Profil(i)%Y(j+1)   = ProfilCourlis(i)%Z(1,j)
-          Enddo
-          !Profil(i)%ZRive(1)   = Profil(i)%Y(1)
-          Profil(i)%ZRive(1)   = Profil(i)%Y(2)
-          Profil(i)%ZRive(2)   = Profil(i)%Y(NbPts+1)
-       Enddo
-
+         If (Noyau == NOYAU_MASCARET) Then
+            phase_planma = PHASE_CALCUL
+         Endif
+         Do i = 1, size(ProfilCourlis)
+            NbPts = ProfilCourlis(i)%NbPoint
+            Profil(i)%Zref       = ProfilCourlis(i)%Zref(1)
+            !Profil(i)%Y(1)       = max(ProfilCourlis(i)%Z(1,1), ProfilCourlis(i)%Z(1,NbPts)) + 10._DOUBLE
+            !Profil(i)%Y(NbPts+1) = Profil(i)%Y(1)
+            Do j = 1, NbPts
+               Profil(i)%Y(j+1)   = ProfilCourlis(i)%Z(1,j)
+            Enddo
+            !Profil(i)%ZRive(1)   = Profil(i)%Y(1)
+            Profil(i)%ZRive(1)   = Profil(i)%Y(2)
+            Profil(i)%ZRive(2)   = Profil(i)%Y(NbPts+1)
+         Enddo
       Else
-
-        phase_planim    = PHASE_ARRET
-        phase_intersect = PHASE_ARRET
-        phase_planma    = PHASE_ARRET
-
+         phase_planim    = PHASE_ARRET
+         phase_intersect = PHASE_ARRET
+         phase_planma    = PHASE_ARRET
       Endif
 
       If (phase_courlis == PHASE_CALCUL) Then
@@ -1928,7 +1851,7 @@ program HOMERE_MASCARET
         !clipping
         !Do i = 1, size(ProfilCourlis)
         Do i = 2, size(ProfilCourlis) - 1
-        ! MS2018 : clipping problematique avec Sarap (ou general?)
+        ! TODO : check if clipping is problematic with Sarap (or for every kernels?)
           If (Z(i) < ProfilCourlis(i)%Zref(1) + EPS2) Then !mj EPS2->EPS3
             !write(FicListingCourlis%Unite,*) 'clipping dans COURLIS'
             ZsurfCourlis(i) = ProfilCourlis(i)%Zref(1) +  &
@@ -1954,25 +1877,19 @@ program HOMERE_MASCARET
 
   End select CouplageHydroSedim
 
-  ! testtps : select couplage hydro-sedim
-  !call CPU_TIME (tc1)
-  !print *,"select couplage hydro-sedim : ",tc1-tc2
+  !DeltaH is not identical in suspension transport mode and in bedload transport mode
+  ! => there is specific update for each mode
   if (OptionCourlis) then
     if (suspension_option) then
       do i = 1, NbPtmax
         varsed(:)=varsed(:) + DeltaH(i,:)
       end do
     elseif (bedload_option) then
-    ! PU2017 : Changement bornes de la boucle et du calcul de varsed
-    ! MS2019 : probleme sur un cas de calcul avec jamais de planim en suspension
-    ! todo : verifier que le tableau deltaH est identique entre charriage et suspension
-    ! MS2020 : non identique; conservation des 2 mises a jour
       do i = 1, NbProfCourlis
         varsed(i)= varsed(i) + abs(DeltaH(1,i))
       end do
     end if
 
-    ! PU2017
     Do i = 1,size(Profil)
       mySm(i)  = SmCourlis(i)
       myZsl(i) = Z(i)
@@ -1984,13 +1901,6 @@ program HOMERE_MASCARET
       ! PLANIMETRAGE
       !=============
       if( phase_planim == PHASE_CALCUL ) then
-
-         IF(PHASE_COUPLAGE_COURLIS == PHASE_CALCUL &
-              .AND. PHASE_HYDRO == PHASE_CALCUL &
-              .AND. PROF_EVOL%OPT == PROF_EVOL_SIMP &
-              ) THEN
-            CALL PROF_EVOL%PLANIM(PROFILPLAN, F1)
-         ELSE
 
          call  PLANIM            ( &
            ProfilPlan            , & ! Profils planimetres
@@ -2011,8 +1921,6 @@ program HOMERE_MASCARET
             Print * , Erreur%Message
             stop 1
          endif
-
-         END IF
 
       endif
 
@@ -2939,13 +2847,13 @@ program HOMERE_MASCARET
       ! if (TEMPS > Tlim) print *," FIN Phase INIT" !dbug
 
       !=========================================================================
-      ! INITIALISATION DE LA GESTION D'EVOLUTION DE PROFILS
+      ! INITIALIZATION FOR COURLIS PROFILE EVOLUTION
       !=========================================================================
       IF(BEDLOAD_OPTION) THEN
          CALL PROF_EVOL%INIT(PROFIL, PROFILPLAN, PROFILCOURLIS)
       END IF
 
-    ElseIf (phase_courlis == PHASE_CALCUL) Then
+      ElseIf (phase_courlis == PHASE_CALCUL) Then
       ! if (TEMPS > Tlim) print *," DEB Phase CALCUL" !dbug
       ! testtps : phase calcul courlis
       !call CPU_TIME (tc1)
@@ -2971,7 +2879,6 @@ program HOMERE_MASCARET
         Zsl1Courlis(i) = ZsurfPrecCourlis(i) + (ZsurfCourlis(i) - &
                          ZsurfPrecCourlis(i)) *  Iter_courlis    / NbIterSedim
 
-      !print *," Zsl(",i,") = ",Zsl1Courlis(i)  ! PU2017: dbg
       Enddo
 
 
@@ -3254,19 +3161,16 @@ program HOMERE_MASCARET
     ENDIF
     !--------------------------------------
 
-    print *,"" ! PU2017 : Saut de ligne apres affichage du temps courant
-    print *," CPT_PLANIM = ",my_cpt_planim ! PU2017
+    print *,"" ! line break after displaying current time
+    print *," CPT_PLANIM = ",my_cpt_planim
 
-  Endif TermineCourlis ! Fin de la sauvergarde des resultats  COURLIS
+  Endif TermineCourlis ! End of COURLIS result files save
 
-  Deallocate (Vsed, myZsl)  ! PU2017: Desallocation des variables globales Vsed, Hsed, myZsl, mySm
+  Deallocate (Vsed, myZsl)  ! Deallocation of sedimentology global variables
   if(OptionCourlis)then
     Deallocate(Hsed, mySm)
   endif
 
-
-!  if (TEMPS > Tlim) print *," Fin Sauv Res Courlis" !dbug
-!  read *
 
 ! Fin du calcul
 !=========================================================================
