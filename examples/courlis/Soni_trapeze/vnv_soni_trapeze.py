@@ -5,7 +5,7 @@ Validation script for Soni_trapeze
 from vvytel.vnv_study import AbstractVnvStudy
 #from execution.telemac_cas import TelemacCas, get_dico
 
-TESTED_KERNELS = ['sarap', 'rezodt']
+TESTED_KERNELS = ['sarap', 'rezodt', 'mascaret']
 
 class VnvStudy(AbstractVnvStudy):
     """

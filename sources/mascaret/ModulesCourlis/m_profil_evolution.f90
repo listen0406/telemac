@@ -9,6 +9,7 @@ MODULE M_PROFIL_EVOLUTION
   TYPE PROFIL_EVOLUTION_T
      INTEGER :: OPT   ! option of evolution
      INTEGER :: NPROF, NPAS ! number of profiles and discretization steps
+     LOGICAL :: HAVE_PLANIM = .FALSE. ! whatever the planim is executed
      REAL(DOUBLE), POINTER :: PAS(:)  ! space step of "planimetrage"
      TYPE(ARRAY_POINTER_T),  POINTER :: COORD(:)  ! initial coordinates
      TYPE(PROFIL_COURLIS_T), POINTER :: PROF_COURLIS(:) ! alias to profil courlis
@@ -224,7 +225,7 @@ CONTAINS
     CASE(PROF_EVOL_SIMP)
        PROF_SIMP => PROF_EVOL%PROF_SIMP
        CALL PLANIM_PROFIL_SIMPLE(NPROF, NPAS, PROF_SIMP, &
-            PROF_PAS, PROF_INIT, PROF_PLAN)
+            PROF_PAS, PROF_INIT, PROF_PLAN, PROF_EVOL%HAVE_PLANIM)
     END SELECT
     ! compute the impulsion function F1 (see Planim/planim.f90)
     LOOP_PROFIL: DO IPROF = 1, NPROF

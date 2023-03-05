@@ -1869,31 +1869,28 @@ program HOMERE_MASCARET
 
       If (phase_hydro == PHASE_CALCUL) Then
 
-        ! Mise a jour de la geometrie et nouveau calcul du planimetrage
+         ! Mise a jour de la geometrie et nouveau calcul du planimetrage
          phase_planim    = PHASE_CALCUL
          phase_intersect = PHASE_CALCUL
-        If (Noyau == NOYAU_MASCARET) Then
-          phase_planma = PHASE_CALCUL
-        Endif
-        Do i = 1, size(ProfilCourlis)
-           NbPts = ProfilCourlis(i)%NbPoint
-           Profil(i)%Zref       = ProfilCourlis(i)%Zref(1)
-          !Profil(i)%Y(1)       = max(ProfilCourlis(i)%Z(1,1), ProfilCourlis(i)%Z(1,NbPts)) + 10._DOUBLE
-          !Profil(i)%Y(NbPts+1) = Profil(i)%Y(1)
-          Do j = 1, NbPts
-            Profil(i)%Y(j+1)   = ProfilCourlis(i)%Z(1,j)
-          Enddo
-          !Profil(i)%ZRive(1)   = Profil(i)%Y(1)
-          Profil(i)%ZRive(1)   = Profil(i)%Y(2)
-          Profil(i)%ZRive(2)   = Profil(i)%Y(NbPts+1)
-       Enddo
-
+         If (Noyau == NOYAU_MASCARET) Then
+            phase_planma = PHASE_CALCUL
+         Endif
+         Do i = 1, size(ProfilCourlis)
+            NbPts = ProfilCourlis(i)%NbPoint
+            Profil(i)%Zref       = ProfilCourlis(i)%Zref(1)
+            !Profil(i)%Y(1)       = max(ProfilCourlis(i)%Z(1,1), ProfilCourlis(i)%Z(1,NbPts)) + 10._DOUBLE
+            !Profil(i)%Y(NbPts+1) = Profil(i)%Y(1)
+            Do j = 1, NbPts
+               Profil(i)%Y(j+1)   = ProfilCourlis(i)%Z(1,j)
+            Enddo
+            !Profil(i)%ZRive(1)   = Profil(i)%Y(1)
+            Profil(i)%ZRive(1)   = Profil(i)%Y(2)
+            Profil(i)%ZRive(2)   = Profil(i)%Y(NbPts+1)
+         Enddo
       Else
-
-        phase_planim    = PHASE_ARRET
-        phase_intersect = PHASE_ARRET
-        phase_planma    = PHASE_ARRET
-
+         phase_planim    = PHASE_ARRET
+         phase_intersect = PHASE_ARRET
+         phase_planma    = PHASE_ARRET
       Endif
 
       If (phase_courlis == PHASE_CALCUL) Then

@@ -86,6 +86,9 @@ subroutine PLANMA         ( &
    use M_CALAIG_I       ! Interface du sous-programme CALAIG
    use M_CALDEB_I       ! Interface du sous-programme CALDEB
    use M_CALDYG_I       ! Interface du sous-programme CALDYG
+   ! Module for evolution of the river's profiles
+   USE M_PROFIL_EVOLUTION,  &
+        PROF_EVOL => PROFIL_EVOLUTION ! rename
 
    !.. Declarations explicites ..
    !-----------------------------
@@ -383,8 +386,10 @@ subroutine PLANMA         ( &
         condition_courlis = abs(varsed(isec)) > absolute_clip
       else
         condition_courlis = .false.
-      endif
-
+     endif
+     !
+     IF(PROF_EVOL%HAVE_PLANIM) condition_courlis = .true.
+     !
       if ( Temps .EQ. TempsInitial .OR. condition_courlis ) then ! PU2017: Changement du critere sur le planimetrage
 
 
@@ -472,7 +477,9 @@ subroutine PLANMA         ( &
          else
            condition_courlis = .false.
          endif
-
+         !
+         IF(PROF_EVOL%HAVE_PLANIM) condition_courlis = .true.
+         !
          if ( Temps .EQ. TempsInitial .OR. condition_courlis ) then ! PU2017: Changement du critere sur le planimetrage
            profil_gauche = IDT(isec)
            profil_droit  = IDT(isec) + 1
@@ -561,8 +568,10 @@ subroutine PLANMA         ( &
            condition_courlis = abs(varsed(isec)) > absolute_clip
          else
            condition_courlis = .false.
-         endif
-
+        endif
+        !
+        IF(PROF_EVOL%HAVE_PLANIM) condition_courlis = .true.
+        !
          if ( Temps .EQ. TempsInitial .OR. condition_courlis ) then ! PU2017: Changement du critere sur le planimetrage
 
            XD(isec) = ( X(isec+1) + X(isec) ) / 2._DOUBLE

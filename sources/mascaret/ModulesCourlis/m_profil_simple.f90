@@ -119,6 +119,7 @@ CONTAINS
     LOOP_PROFIL: DO IPROF = 1, NPROF
        ! cummulate volume of sediment
        CV  = PROF_SIMP%CV(IPROF) + VSED(IPROF)
+       DZ  = W0 ! init
        IF (ABS(VSED(IPROF)) < EPS10) CYCLE LOOP_PROFIL ! evolution can be neglected
        ! planim       
        PAS = PROF_PAS(IPROF)
@@ -204,18 +205,20 @@ CONTAINS
   END SUBROUTINE UPDATE_PROFIL_SIMPLE
   !------------------------------------
   SUBROUTINE PLANIM_PROFIL_SIMPLE (NPROF, NPAS, PROF_SIMP, &
-       PROF_PAS, PROF_INIT, PROF_PLAN)
+       PROF_PAS, PROF_INIT, PROF_PLAN, HAVE_PLANIM)
     INTEGER, INTENT(IN) :: NPROF, NPAS
     TYPE(PROFIL_SIMPLE_T), INTENT(INOUT) :: PROF_SIMP
     REAL(DOUBLE), INTENT(IN)             :: PROF_PAS(:)
     TYPE(PROFIL_PLAN_T), INTENT(IN)      :: PROF_INIT
     TYPE(PROFIL_PLAN_T), INTENT(INOUT)   :: PROF_PLAN
+    LOGICAL, INTENT(OUT)                 :: HAVE_PLANIM
     INTEGER :: IPROF, IPAS, NC
     REAL(DOUBLE) :: PAS, DZ, CV, H0, B0, P0, S0, &
          Z, S, P, B, S00, P00, B00 
     REAL(DOUBLE), POINTER :: S1(:), P1(:), B1(:) ! alias
     TYPE(CHANNEL_T), POINTER :: CH ! alias
     ! update the PROF_PLAN
+    HAVE_PLANIM = .FALSE. ! init
     LOOP_PROFIL: DO IPROF = 1, NPROF
        PAS  = PROF_PAS(IPROF)
        S1  => PROF_INIT%S1(IPROF,:)
@@ -233,6 +236,7 @@ CONTAINS
        ! check whatever the re-planimetrage is needed
        IF(DZ < EPS1*PAS) CYCLE LOOP_PROFIL
        ! modify the planimetrage for the MINOR BED (LIT MINEUR)
+       HAVE_PLANIM = .TRUE.
        IF (CV < W0) THEN ! erosion
           DO IPAS = 1, NPAS
              Z = (IPAS - 1) * PAS
