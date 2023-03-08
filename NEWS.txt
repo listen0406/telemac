@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+GAIA: fix units for CVSM serafin output file.
+
 GAIA: fix the CVSM output period for output of specified nodes in order to
 respect the value set in the steering file.
 
