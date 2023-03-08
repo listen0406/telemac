@@ -4,7 +4,8 @@ MODULE M_PROFIL_SIMPLE
   IMPLICIT NONE
   !------------------------------
   TYPE PROFIL_SIMPLE_T
-     CHARACTER(255) :: LIMIT ! limit of erosion
+     CHARACTER(255) :: FILE_LIMIT ! limit of erosion
+     REAL(DOUBLE) :: LIMIT
      REAL(DOUBLE), POINTER :: CV(:) ! volume of erosion/depot
      REAL(DOUBLE), POINTER :: DZ(:) ! thickness
      REAL(DOUBLE), POINTER :: Z0(:) ! cote
@@ -36,15 +37,15 @@ CONTAINS
          STAT = MSG)
     IF(MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE H0, Z0"
     ! read H0
-    READ(PROF_SIMP%LIMIT, *, IOSTAT = MSG) H0
-    IF(MSG == 0) THEN ! an uniform height of erosion is imposed
+    IF(PROF_SIMP%FILE_LIMIT == ' ') THEN ! an uniform height of erosion is imposed
+       H0 = PROF_SIMP%LIMIT
        DO IPROF=1, NPROF
           ZREF = MINVAL(PROF_COORD(IPROF)%R(:, 2))
           PROF_SIMP%H0(IPROF) = H0
           PROF_SIMP%Z0(IPROF) = H0 + ZREF
        END DO
     ELSE ! the height of erosion is given from a LIDO file => read this file
-       CALL READ_VAR_LIDO(NPROF, 'Z', PROF_SIMP%LIMIT, PROF_SIMP%Z0)
+       CALL READ_VAR_LIDO(NPROF, 'Z', PROF_SIMP%FILE_LIMIT, PROF_SIMP%Z0)
        DO IPROF=1, NPROF
           ZREF = MINVAL(PROF_COORD(IPROF)%R(:, 2))
           PROF_SIMP%H0(IPROF) = PROF_SIMP%Z0(IPROF) - ZREF
@@ -111,7 +112,7 @@ CONTAINS
     TYPE(PROFIL_PLAN_T), INTENT(IN)      :: PROF_INIT
     TYPE(PROFIL_COURLIS_T), INTENT(INOUT):: PROF_COURLIS(:)
     REAL(DOUBLE), INTENT(IN)             :: VSED(:)
-    INTEGER :: IPROF, NPOIN, IPOIN, IPAS, NC, IC, I1, I2 
+    INTEGER :: IPROF, NPOIN, IPOIN, IPAS, NC, IC, I1, I2
     REAL(DOUBLE) :: PAS, H0, B0, S0, CV, DZ, ZREF, &
          S1Z0, Z0, S1Z1, Z1, S1Z2, Z2, Z0Z1
     TYPE(CHANNEL_T), POINTER :: CH ! alias
@@ -121,7 +122,7 @@ CONTAINS
        CV  = PROF_SIMP%CV(IPROF) + VSED(IPROF)
        DZ  = W0 ! init
        IF (ABS(VSED(IPROF)) < EPS10) CYCLE LOOP_PROFIL ! evolution can be neglected
-       ! planim       
+       ! planim
        PAS = PROF_PAS(IPROF)
        H0  = PROF_SIMP%H0(IPROF)
        B0  = PROF_SIMP%B0(IPROF)
@@ -135,7 +136,7 @@ CONTAINS
        DO IPOIN = 1, NPOIN
           PROF_COURLIS(IPROF)%Z(1, IPOIN) = PROF_COORD(IPROF)%R(IPOIN,2)
        END DO
-       !   
+       !
        IF (CV < W0) THEN ! erosion
           ! erosion thickness
           DZ = - CV / B0
@@ -163,13 +164,13 @@ CONTAINS
           S1Z1 = PROF_INIT%S1(IPROF, IPAS)
           Z2   = Z1 + PAS
           S1Z2 = PROF_INIT%S1(IPROF, IPAS+1)
-          ! next, we calculate Z0 by interpolation: 
+          ! next, we calculate Z0 by interpolation:
           ! S1(Z0) =  S1(Z1) + (S1(Z2) - S1(Z1))*(Z0-Z1)/PAS
-          ! we denote Z0Z1 = (Z0-Z1)/PAS 
+          ! we denote Z0Z1 = (Z0-Z1)/PAS
           Z0Z1 = (S1Z0 - S1Z1)/(S1Z2 - S1Z1)
-          ! so we deduce Z0 
+          ! so we deduce Z0
           Z0 = Z0Z1*PAS + Z1
-          ! by definition Z0 = H0 + DZ 
+          ! by definition Z0 = H0 + DZ
           DZ = Z0 - H0
           IF(DZ < W0) STOP "ERROR PLANIM: DZ < 0"
           ! update the profile
@@ -183,7 +184,7 @@ CONTAINS
              END DO
              ! flat deposition at the left bank
              I1 = CH%ID(LEFT_DRY, IC)
-             I2 = CH%ID(LEFT_WET, IC) -1 
+             I2 = CH%ID(LEFT_WET, IC) -1
              DO IPOIN = I1, I2
                 PROF_COURLIS(IPROF)%Z(1, IPOIN) = MAX(Z0 + ZREF, PROF_COORD(IPROF)%R(IPOIN,2))
              END DO
@@ -214,7 +215,7 @@ CONTAINS
     LOGICAL, INTENT(OUT)                 :: HAVE_PLANIM
     INTEGER :: IPROF, IPAS, NC
     REAL(DOUBLE) :: PAS, DZ, CV, H0, B0, P0, S0, &
-         Z, S, P, B, S00, P00, B00 
+         Z, S, P, B, S00, P00, B00
     REAL(DOUBLE), POINTER :: S1(:), P1(:), B1(:) ! alias
     TYPE(CHANNEL_T), POINTER :: CH ! alias
     ! update the PROF_PLAN
@@ -246,7 +247,7 @@ CONTAINS
                 PROF_PLAN%P1(IPROF, IPAS) = P
                 PROF_PLAN%B1(IPROF, IPAS) = B
              ELSEIF (Z < H0 + DZ) THEN
-                PROF_PLAN%B1(IPROF, IPAS) = B0 
+                PROF_PLAN%B1(IPROF, IPAS) = B0
                 PROF_PLAN%P1(IPROF, IPAS) = P0 + (Z - H0)*2.D0*NC
                 PROF_PLAN%S1(IPROF, IPAS) = S0 + (Z - H0)*B0
              ELSE ! H0 + DZ < Z

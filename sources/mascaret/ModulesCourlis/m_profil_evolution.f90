@@ -31,24 +31,31 @@ CONTAINS
        ADRESS, MOTINT, MOTREA, MOTLOG, MOTCAR)
     CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT) :: PROF_EVOL
     INTEGER, INTENT(IN)                      :: ADRESS(:,:)
-    INTEGER, INTENT(IN)                      :: MOTINT(:)  ! TYPE 1 
+    INTEGER, INTENT(IN)                      :: MOTINT(:)  ! TYPE 1
     LOGICAL, INTENT(IN)                      :: MOTLOG(:)  ! TYPE 2
     REAL(DOUBLE), INTENT(IN)                 :: MOTREA(:)  ! TYPE 3
     CHARACTER(LEN=144), INTENT(IN)           :: MOTCAR(:)  ! TYPE 4
-    CHARACTER(255) :: LIMIT
+    CHARACTER(255) :: FILE_LIMIT
     INTEGER :: MSG
+    REAL(DOUBLE) :: LIMIT
     !------------------
     PROF_EVOL%OPT = MOTINT(ADRESS(1,842))
     WRITE(*,*) "-----------------------------------"
     WRITE(*,'(A,I3)') "  + Option d'evolution de profils: ", PROF_EVOL%OPT
     SELECT CASE(PROF_EVOL%OPT)
-    CASE(PROF_EVOL_UNIF) 
+    CASE(PROF_EVOL_UNIF)
     CASE(PROF_EVOL_SIMP)
-       LIMIT = MOTCAR(ADRESS(4,637))
-       WRITE(*,"(A)") "  + Cote d'erosion de profils: " // TRIM(LIMIT)
        ALLOCATE(PROF_EVOL%PROF_SIMP, STAT = MSG)
        IF (MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_EVOL%PROF_SIMP"
-       PROF_EVOL%PROF_SIMP%LIMIT = LIMIT
+
+       FILE_LIMIT = MOTCAR(ADRESS(4,637))
+       PROF_EVOL%PROF_SIMP%FILE_LIMIT = FILE_LIMIT
+       IF (FILE_LIMIT .EQ. ' ') THEN
+         LIMIT = MOTREA(ADRESS(2,34))
+         PROF_EVOL%PROF_SIMP%LIMIT = LIMIT
+       ENDIF
+
+
     END SELECT
     WRITE(*,*) "-----------------------------------"
   END SUBROUTINE LECPARAM_PROFIL_EVOLUTION
@@ -106,7 +113,7 @@ CONTAINS
     TYPE(PROFIL_PLAN_T), POINTER   :: PROF_INIT
     TYPE(PROFIL_SIMPLE_T), POINTER :: PROF_SIMP
     !-------------------
-    ! 1- dimensions 
+    ! 1- dimensions
     NPROF = SIZE(PROFIL)
     NPAS  = PROFIL(1)%NBPAS
     ! save
