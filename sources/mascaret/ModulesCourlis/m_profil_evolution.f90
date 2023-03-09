@@ -9,7 +9,6 @@ MODULE M_PROFIL_EVOLUTION
   TYPE PROFIL_EVOLUTION_T
      INTEGER :: OPT   ! option of evolution
      INTEGER :: NPROF, NPAS ! number of profiles and discretization steps
-     LOGICAL :: HAVE_PLANIM = .FALSE. ! whatever the planim is executed
      REAL(DOUBLE), POINTER :: PAS(:)  ! space step of "planimetrage"
      TYPE(ARRAY_POINTER_T),  POINTER :: COORD(:)  ! initial coordinates
      TYPE(PROFIL_COURLIS_T), POINTER :: PROF_COURLIS(:) ! alias to profil courlis
@@ -41,7 +40,7 @@ CONTAINS
     !------------------
     PROF_EVOL%OPT = MOTINT(ADRESS(1,842))
     WRITE(*,*) "-----------------------------------"
-    WRITE(*,'(A,I3)') "  + Option d'evolution de profils: ", PROF_EVOL%OPT
+    WRITE(*,'(A,I3)') "  + OPTION FOR PROFILE EVOLUTION: ", PROF_EVOL%OPT
     SELECT CASE(PROF_EVOL%OPT)
     CASE(PROF_EVOL_UNIF)
     CASE(PROF_EVOL_SIMP)
@@ -51,11 +50,12 @@ CONTAINS
        FILE_LIMIT = MOTCAR(ADRESS(4,637))
        PROF_EVOL%PROF_SIMP%FILE_LIMIT = FILE_LIMIT
        IF (FILE_LIMIT .EQ. ' ') THEN
-         LIMIT = MOTREA(ADRESS(2,34))
-         PROF_EVOL%PROF_SIMP%LIMIT = LIMIT
-       ENDIF
-
-
+          LIMIT = MOTREA(ADRESS(2,34))
+          PROF_EVOL%PROF_SIMP%LIMIT = LIMIT
+          WRITE(*,'(A,F10.5)') "  + IMPOSED ELEVATION FOR EROSION: ", LIMIT
+       ELSE
+          WRITE(*,'(2A)') "  + FILE FOR IMPOSED ELEVATIONS FOR EROSION: ", TRIM(FILE_LIMIT)
+       END IF
     END SELECT
     WRITE(*,*) "-----------------------------------"
   END SUBROUTINE LECPARAM_PROFIL_EVOLUTION
@@ -68,11 +68,11 @@ CONTAINS
     !---------------------
     ALLOCATE( &
          PROF_INIT%B1(NPROF, NPAS), &
-         !PROF_INIT%B2(NPROF, NPAS), &
+                                !PROF_INIT%B2(NPROF, NPAS), &
          PROF_INIT%P1(NPROF, NPAS), &
-         !PROF_INIT%P2(NPROF, NPAS), &
+                                !PROF_INIT%P2(NPROF, NPAS), &
          PROF_INIT%S1(NPROF, NPAS), &
-         !PROF_INIT%S2(NPROF, NPAS), &
+                                !PROF_INIT%S2(NPROF, NPAS), &
          STAT = MSG)
     IF(MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_INIT%B1"
     ! 2- copy the initial "planimetrage"
@@ -210,19 +210,16 @@ CONTAINS
     END SELECT
   END SUBROUTINE UPDATE_PROFIL_EVOLUTION
   !------------------------------------
-  SUBROUTINE PLANIM_PROFIL_EVOLUTION(PROF_EVOL, &
-       PROF_PLAN, PROF_F1)
+  SUBROUTINE PLANIM_PROFIL_EVOLUTION(PROF_EVOL, IPROF, PROF_PLAN)
     CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT) :: PROF_EVOL
+    INTEGER, INTENT(IN)                      :: IPROF
     TYPE(PROFIL_PLAN_T), INTENT(INOUT)       :: PROF_PLAN
-    REAL(DOUBLE), INTENT(INOUT)              :: PROF_F1(:,:)
     ! alias
     REAL(DOUBLE), POINTER          :: PROF_PAS(:)
     TYPE(PROFIL_PLAN_T), POINTER   :: PROF_INIT
     TYPE(PROFIL_SIMPLE_T), POINTER :: PROF_SIMP
-    INTEGER :: NPROF, IPROF, NPAS, IPAS
-    REAL(DOUBLE) :: PAS
+    INTEGER :: NPAS
     ! create the alias
-    NPROF = PROF_EVOL%NPROF
     NPAS  = PROF_EVOL%NPAS
     PROF_PAS   => PROF_EVOL%PAS
     PROF_INIT  => PROF_EVOL%PROF_INIT
@@ -231,20 +228,9 @@ CONTAINS
     CASE(PROF_EVOL_UNIF)
     CASE(PROF_EVOL_SIMP)
        PROF_SIMP => PROF_EVOL%PROF_SIMP
-       CALL PLANIM_PROFIL_SIMPLE(NPROF, NPAS, PROF_SIMP, &
-            PROF_PAS, PROF_INIT, PROF_PLAN, PROF_EVOL%HAVE_PLANIM)
+       CALL PLANIM_PROFIL_SIMPLE(IPROF, NPAS, PROF_SIMP, &
+            PROF_PAS, PROF_INIT, PROF_PLAN) 
     END SELECT
-    ! compute the impulsion function F1 (see Planim/planim.f90)
-    LOOP_PROFIL: DO IPROF = 1, NPROF
-       PAS  = PROF_PAS(IPROF)
-       PROF_F1(IPROF, 1) = 0.D0
-       DO IPAS = 2 , NPAS
-          PROF_F1(IPROF, IPAS) = PROF_F1(IPROF, IPAS-1) + ( &
-               PROF_PLAN%B1(IPROF, IPAS-1) + PROF_PLAN%B2(IPROF, IPAS-1) &
-               + PROF_PLAN%B1(IPROF, IPAS) + PROF_PLAN%B2(IPROF, IPAS) &
-               )*(IPAS-1)* PAS * PAS / 2.0D0
-       END DO
-    END DO LOOP_PROFIL
   END SUBROUTINE PLANIM_PROFIL_EVOLUTION
   !------------------------------------
 END MODULE M_PROFIL_EVOLUTION

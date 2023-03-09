@@ -205,76 +205,72 @@ CONTAINS
     END DO LOOP_PROFIL
   END SUBROUTINE UPDATE_PROFIL_SIMPLE
   !------------------------------------
-  SUBROUTINE PLANIM_PROFIL_SIMPLE (NPROF, NPAS, PROF_SIMP, &
-       PROF_PAS, PROF_INIT, PROF_PLAN, HAVE_PLANIM)
-    INTEGER, INTENT(IN) :: NPROF, NPAS
+  SUBROUTINE PLANIM_PROFIL_SIMPLE (IPROF, NPAS, PROF_SIMP, &
+       PROF_PAS, PROF_INIT, PROF_PLAN)
+    INTEGER, INTENT(IN) :: IPROF, NPAS
     TYPE(PROFIL_SIMPLE_T), INTENT(INOUT) :: PROF_SIMP
     REAL(DOUBLE), INTENT(IN)             :: PROF_PAS(:)
     TYPE(PROFIL_PLAN_T), INTENT(IN)      :: PROF_INIT
     TYPE(PROFIL_PLAN_T), INTENT(INOUT)   :: PROF_PLAN
-    LOGICAL, INTENT(OUT)                 :: HAVE_PLANIM
-    INTEGER :: IPROF, IPAS, NC
+    INTEGER :: IPAS, NC
     REAL(DOUBLE) :: PAS, DZ, CV, H0, B0, P0, S0, &
          Z, S, P, B, S00, P00, B00
     REAL(DOUBLE), POINTER :: S1(:), P1(:), B1(:) ! alias
     TYPE(CHANNEL_T), POINTER :: CH ! alias
+
     ! update the PROF_PLAN
-    HAVE_PLANIM = .FALSE. ! init
-    LOOP_PROFIL: DO IPROF = 1, NPROF
-       PAS  = PROF_PAS(IPROF)
-       S1  => PROF_INIT%S1(IPROF,:)
-       P1  => PROF_INIT%P1(IPROF,:)
-       B1  => PROF_INIT%B1(IPROF,:)
-       !
-       CV   = PROF_SIMP%CV(IPROF)
-       DZ   = PROF_SIMP%DZ(IPROF)
-       H0   = PROF_SIMP%H0(IPROF)
-       S0   = PROF_SIMP%S0(IPROF)
-       B0   = PROF_SIMP%B0(IPROF)
-       P0   = PROF_SIMP%P0(IPROF)
-       CH  => PROF_SIMP%CH(IPROF)
-       NC   = CH%NC
-       ! check whatever the re-planimetrage is needed
-       IF(DZ < EPS1*PAS) CYCLE LOOP_PROFIL
-       ! modify the planimetrage for the MINOR BED (LIT MINEUR)
-       HAVE_PLANIM = .TRUE.
-       IF (CV < W0) THEN ! erosion
-          DO IPAS = 1, NPAS
-             Z = (IPAS - 1) * PAS
-             IF (Z < H0) THEN
-                CALL CSUR_PROFIL(NPAS, PAS, S1, P1, B1, Z, S, P, B)
-                PROF_PLAN%S1(IPROF, IPAS) = S
-                PROF_PLAN%P1(IPROF, IPAS) = P
-                PROF_PLAN%B1(IPROF, IPAS) = B
-             ELSEIF (Z < H0 + DZ) THEN
-                PROF_PLAN%B1(IPROF, IPAS) = B0
-                PROF_PLAN%P1(IPROF, IPAS) = P0 + (Z - H0)*2.D0*NC
-                PROF_PLAN%S1(IPROF, IPAS) = S0 + (Z - H0)*B0
-             ELSE ! H0 + DZ < Z
-                CALL CSUR_PROFIL(NPAS, PAS, S1, P1, B1, Z - DZ, S, P, B)
-                PROF_PLAN%S1(IPROF, IPAS) = S + B0*DZ
-                PROF_PLAN%P1(IPROF, IPAS) = P + DZ*2.D0*NC
-                PROF_PLAN%B1(IPROF, IPAS) = B
-             END IF
-          END DO
-       ELSE ! deposition
-          CALL CSUR_PROFIL(NPAS, PAS, S1, P1, B1, H0 + DZ, S00, P00, B00)
-          DO IPAS = 1, NPAS
-             Z = (IPAS - 1) * PAS
-             IF (Z < H0) THEN
-                CALL CSUR_PROFIL(NPAS, PAS, S1, P1, B1, Z, S, P, B)
-                PROF_PLAN%S1(IPROF, IPAS) = S
-                PROF_PLAN%P1(IPROF, IPAS) = P
-                PROF_PLAN%B1(IPROF, IPAS) = B
-             ELSE ! H0 < Z
-                CALL CSUR_PROFIL(NPAS, PAS, S1, P1, B1, Z + DZ, S, P, B)
-                PROF_PLAN%S1(IPROF, IPAS) = S - CV
-                PROF_PLAN%P1(IPROF, IPAS) = P + B00 - B0 - P00 + P0
-                PROF_PLAN%B1(IPROF, IPAS) = B
-             END IF
-          END DO
-       END IF
-    END DO LOOP_PROFIL
+    PAS  = PROF_PAS(IPROF)
+    S1  => PROF_INIT%S1(IPROF,:)
+    P1  => PROF_INIT%P1(IPROF,:)
+    B1  => PROF_INIT%B1(IPROF,:)
+    !
+    CV   = PROF_SIMP%CV(IPROF)
+    DZ   = PROF_SIMP%DZ(IPROF)
+    H0   = PROF_SIMP%H0(IPROF)
+    S0   = PROF_SIMP%S0(IPROF)
+    B0   = PROF_SIMP%B0(IPROF)
+    P0   = PROF_SIMP%P0(IPROF)
+    CH  => PROF_SIMP%CH(IPROF)
+    NC   = CH%NC
+
+    ! modify the planimetrage for the MINOR BED (LIT MINEUR)
+    IF (CV < W0) THEN ! erosion
+       DO IPAS = 1, NPAS
+          Z = (IPAS - 1) * PAS
+          IF (Z < H0) THEN
+             CALL CSUR_PROFIL(NPAS, PAS, S1, P1, B1, Z, S, P, B)
+             PROF_PLAN%S1(IPROF, IPAS) = S
+             PROF_PLAN%P1(IPROF, IPAS) = P
+             PROF_PLAN%B1(IPROF, IPAS) = B
+          ELSEIF (Z < H0 + DZ) THEN
+             PROF_PLAN%B1(IPROF, IPAS) = B0
+             PROF_PLAN%P1(IPROF, IPAS) = P0 + (Z - H0)*2.D0*NC
+             PROF_PLAN%S1(IPROF, IPAS) = S0 + (Z - H0)*B0
+          ELSE ! H0 + DZ < Z
+             CALL CSUR_PROFIL(NPAS, PAS, S1, P1, B1, Z - DZ, S, P, B)
+             PROF_PLAN%S1(IPROF, IPAS) = S + B0*DZ
+             PROF_PLAN%P1(IPROF, IPAS) = P + DZ*2.D0*NC
+             PROF_PLAN%B1(IPROF, IPAS) = B
+          END IF
+       END DO
+    ELSE ! deposition
+       CALL CSUR_PROFIL(NPAS, PAS, S1, P1, B1, H0 + DZ, S00, P00, B00)
+       DO IPAS = 1, NPAS
+          Z = (IPAS - 1) * PAS
+          IF (Z < H0) THEN
+             CALL CSUR_PROFIL(NPAS, PAS, S1, P1, B1, Z, S, P, B)
+             PROF_PLAN%S1(IPROF, IPAS) = S
+             PROF_PLAN%P1(IPROF, IPAS) = P
+             PROF_PLAN%B1(IPROF, IPAS) = B
+          ELSE ! H0 < Z
+             CALL CSUR_PROFIL(NPAS, PAS, S1, P1, B1, Z + DZ, S, P, B)
+             PROF_PLAN%S1(IPROF, IPAS) = S - CV
+             PROF_PLAN%P1(IPROF, IPAS) = P + B00 - B0 - P00 + P0
+             PROF_PLAN%B1(IPROF, IPAS) = B
+          END IF
+       END DO
+    END IF
+
   END SUBROUTINE PLANIM_PROFIL_SIMPLE
   !------------------------------------
 END MODULE M_PROFIL_SIMPLE

@@ -1982,13 +1982,6 @@ program HOMERE_MASCARET
       !=============
       if( phase_planim == PHASE_CALCUL ) then
 
-         IF(PHASE_COUPLAGE_COURLIS == PHASE_CALCUL &
-              .AND. PHASE_HYDRO == PHASE_CALCUL &
-              .AND. PROF_EVOL%OPT == PROF_EVOL_SIMP &
-              ) THEN
-            CALL PROF_EVOL%PLANIM(PROFILPLAN, F1)
-         ELSE
-
          call  PLANIM            ( &
            ProfilPlan            , & ! Profils planimetres
            Profil                , & ! Caracteristiques des profils
@@ -2008,8 +2001,6 @@ program HOMERE_MASCARET
             Print * , Erreur%Message
             stop 1
          endif
-
-         END IF
 
       endif
 

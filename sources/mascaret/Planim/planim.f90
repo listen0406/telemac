@@ -95,6 +95,12 @@ subroutine  PLANIM         ( &
    use M_PAPY_I                 ! Interface de sous-programme
    use M_PLADEB_I               ! Interface de sous-programme
    use M_PLANMA_I               ! Interface de sous-programme
+   ! Module for evolution of the river's profiles
+   USE M_PROFIL_UTILS, ONLY:&
+        PROF_EVOL_UNIF, &  ! flat deposit - uniform erosion
+        PROF_EVOL_SIMP     ! uniform deposit and erosion
+   USE M_PROFIL_EVOLUTION,  &
+        PROF_EVOL => PROFIL_EVOLUTION ! rename
 
    !.. Implicit Declarations ..
    implicit none
@@ -295,7 +301,14 @@ subroutine  PLANIM         ( &
         condition_courlis = abs(varsed(iprof)) > absolute_clip
       else
         condition_courlis = .false.
-      endif
+     endif;
+
+     IF(PROF_EVOL%OPT == PROF_EVOL_SIMP &
+        .AND. Temps > TempsInitial .AND. condition_courlis) THEN
+        CALL PROF_EVOL%PLANIM(IPROF, PROFILPLAN)
+        varsed(iprof) = 0.0
+        CYCLE Boucle_profil
+     END IF
 
 
       nb_point = size( Profil(iprof)%X )

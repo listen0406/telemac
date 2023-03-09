@@ -48,7 +48,7 @@
       <tempsInit>0.0</tempsInit>
       <critereArret>1</critereArret>
       <nbPasTemps>10</nbPasTemps>
-      <tempsMax>1500.0</tempsMax>
+      <tempsMax>5400.0</tempsMax>
       <pasTempsVar>true</pasTempsVar>
       <nbCourant>0.8</nbCourant>
       <coteMax>0.0</coteMax>
