@@ -1401,7 +1401,7 @@ It is also possible to define new boundary conditions.'
 NOM = 'TEMPS DE SPIN UP POUR UPDATING LE LIT'
 NOM1 = 'SPINUP TIME FOR BED UPDATING'
 TYPE = REAL
-INDEX = 52
+INDEX = 56
 TAILLE = 1
 DEFAUT = 0.
 DEFAUT1 = 0.
