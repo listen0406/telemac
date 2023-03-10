@@ -1130,6 +1130,11 @@
 !
       LOGICAL RESTART_MODE_GAI
 !
+!>    Logical for calculating equilibrium concentration from total load
+!
+      LOGICAL :: CEQ_FROM_QBED
+      
+!
 !-----------------------------------------------------------------------
 !
 !       6) REALS
@@ -1396,6 +1401,11 @@
 !>    Time after which bed updating becomes active
 !
       DOUBLE PRECISION :: SPINUP_TIME
+
+!
+!>    Constant value for the ratio between c0 and c.
+!
+      DOUBLE PRECISION :: CSRATIO_CST
 
 !
 !-----------------------------------------------------------------------

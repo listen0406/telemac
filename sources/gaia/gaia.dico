@@ -2370,6 +2370,25 @@ AIDE1 =
 initiated. These values are needed when
 \telkey{HINDERED SETTLING} = YES.'
 /
+NOM = 'RATIO CONSTANT POUR LA CONCENTRATION PRESS DU LIT'
+NOM1 = 'CONSTANT NEAR BED CONCENTRATION RATIO'
+TYPE = REAL
+INDEX = 54
+TAILLE = 1
+DEFAUT = 0.0
+DEFAUT1 = 0.0
+MNEMO = 'CSRATIO_CST'
+RUBRIQUE =
+'COHESIF';''
+RUBRIQUE1 =
+'COHESIVE';''
+NIVEAU = 1
+AIDE =
+'to translate'
+AIDE1 =
+'Contant value for the ratio between near bed and depth 
+averaged concentration'
+/
 ////////////////////////////////////////////////////////////////////////
 ///// 12.5-FLOCCULATION INFO
 ////////////////////////////////////////////////////////////////////////
@@ -2933,7 +2952,8 @@ d''equilibre:
 2 : methode de Bijker. La concentration au fond
    est reliee au taux de transport par charriage
 3 : formule de Van Rijn (1987)
-4 : formule de Soulsy\_van Rijn'
+4 : formule de Soulsy\_van Rijn
+5 : calculee du charriage'
 AIDE1 =
 'Different choice to compute the equilibrium near-bed concentration
 1 : Zysderman and Fredsoe, equilibrium formula
@@ -2941,7 +2961,8 @@ AIDE1 =
 is related to the bedload . This option cannot be used
 without bedload transport
 3: Van Rijn formula
-4: Soulsby\_van Rijn formula'
+4: Soulsby\_van Rijn formula
+5: Calculated from bedload'
 /
 NOM = 'CORRECTION DU CHAMP CONVECTEUR'
 NOM1 = 'CORRECTION ON CONVECTION VELOCITY'

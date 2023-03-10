@@ -294,6 +294,11 @@
 !
       HIDFAC        = MOTINT( ADRESS(1, 52) )
       ICQ           = MOTINT( ADRESS(1, 41) )
+      IF (ICQ.EQ.5) THEN
+         CEQ_FROM_QBED = .TRUE.
+      ELSE
+         CEQ_FROM_QBED = .FALSE.
+      ENDIF
 !     CONTROL SECTIONS
       NCP=DIMENS(1,42)
       ALLOCATE(CTRLSC(NCP),STAT=ERR)
@@ -594,6 +599,7 @@
       CINI= MOTREA( ADRESS(2,35) )
       TURBA     = MOTREA(ADRESS(2,40))
       TURBB     = MOTREA(ADRESS(2,41))
+      CSRATIO_CST = MOTREA(ADRESS(2,54))
 ! ################## !
       ! LOGICAL KEYWORDS !
       ! ################## !
@@ -939,7 +945,7 @@
 !     THE SEDIMENT FLOWRATES SPECIFIC TO SUSPENSION ARE NOT IN THE
 !     OUTPUT VARIABLES SO THERE IS NO NEED TO DISABLE THEM
 !
-      IF(.NOT.CHARR) THEN
+      IF(.NOT.CHARR.AND..NOT.CEQ_FROM_QBED) THEN
         SORLEO(NVAR_QS_C+1)=.FALSE.
         SORLEO(NVAR_QSXC+1)=.FALSE.
         SORLEO(NVAR_QSYC+1)=.FALSE.
@@ -1098,7 +1104,7 @@
 ! -------------------------------------------
 !
       IF(.NOT.HOULE) GAI_FILES(GAICOU)%NAME(1:1)=' '
-      IF(HOULE.AND.CHARR) THEN
+      IF(HOULE.AND.(CHARR.OR.CEQ_FROM_QBED)) THEN
         IF(ICF.NE.4.AND.ICF.NE.5.AND.ICF.NE.8.AND.
      &     ICF.NE.9.AND.ICF.NE.0) THEN
           WRITE(LU,1304) ICF

@@ -99,7 +99,8 @@
       USE INTERFACE_GAIA, EX_INIT_TRANSPORT => INIT_TRANSPORT
 !
       USE DECLARATIONS_GAIA, ONLY : MPM_ARAY,MPM,NUM_ICLA_ISAND,
-     &                              RATIO_SAND,SANFRA,CSRATIO,NSAND
+     &                              RATIO_SAND,SANFRA,CSRATIO,NSAND,
+     &                              CEQ_FROM_QBED
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -195,7 +196,7 @@
       CALL OS('X=C     ',X=COEFPN,C=1.D0)
       CALL OS('X=C     ',X=COEFCR,C=1.D0)
 !
-      IF(CHARR) THEN
+      IF(CHARR.OR.CEQ_FROM_QBED) THEN
 !
 !       MPM for each Layer
 !
