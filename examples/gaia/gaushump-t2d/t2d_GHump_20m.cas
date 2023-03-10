@@ -1,0 +1,66 @@
+/---------------------------------------------------------------------/
+/       TELEMAC 2D TEST CASE                                          /
+/       Gaussian hump                                                 /
+/       Suspended load case                                           /
+/---------------------------------------------------------------------/
+/                                                                     /
+/       for a longer simulation (at least 2 days), please change:     /
+/       GRAPHIC PRINTOUT PERIOD                                       /
+/       LISTING PRINTOUT PERIOD                                       /
+/       NUMBER OF TIME STEPS	                                      /
+/---------------------------------------------------------------------/
+/       COMPUTER INFORMATIONS                                         /
+/---------------------------------------------------------------------/
+/                                                                     /
+GEOMETRY FILE                     : Geom_GaHump_20m.slf
+BOUNDARY CONDITIONS FILE          : Boundary_20m.cli
+RESULTS FILE                      : RESULTS.slf
+GAIA STEERING FILE                : gaia_HumpSand.cas
+COMPUTATION CONTINUED             : YES
+PREVIOUS COMPUTATION FILE         : INI.slf
+/
+/---------------------------------------------------------------------/
+/       GENERAL INFORMATIONS                                          /
+/---------------------------------------------------------------------/
+/
+TITLE : 'Gaussian hump: suspension case'
+COUPLING WITH   : 'GAIA'
+VARIABLES FOR GRAPHIC PRINTOUTS                 : 'H,U,V,S,B,T*'
+TIME STEP                                       : 10
+GRAPHIC PRINTOUT PERIOD                         : 100
+LISTING PRINTOUT PERIOD                         : 100
+NUMBER OF TIME STEPS                            : 20000
+MASS-BALANCE                                    : YES
+INFORMATION ABOUT SOLVER                        : YES
+
+/
+/---------------------------------------------------------------------/
+/       BOUNDARY CONDITIONS                                           /
+/---------------------------------------------------------------------/
+/
+PRESCRIBED ELEVATIONS                           : 0.  ; 10.
+PRESCRIBED FLOWRATES                            : 0. ; 1600.0
+/
+/---------------------------------------------------------------------/
+/       PHISICAL PARAMETERS                                           /
+/---------------------------------------------------------------------/
+/
+LAW OF BOTTOM FRICTION                          : 2
+FRICTION COEFFICIENT                            : 60.0
+LAW OF FRICTION ON LATERAL BOUNDARIES			: 0
+TURBULENCE MODEL                                : 1
+/
+/---------------------------------------------------------------------/
+
+/---------------------------------------------------------------------/
+/       NUMERICAL PARAMETERS                                          /
+/---------------------------------------------------------------------/
+
+
+TREATMENT OF THE LINEAR SYSTEM : 2
+SOLVER                         : 1
+SUPG OPTION                    : 0;0;0;0
+CONTINUITY CORRECTION          : YES
+TREATMENT OF NEGATIVE DEPTHS   : 2
+MASS-LUMPING ON H              : 1.0
+IMPLICITATION FOR DEPTH        : 1.0
