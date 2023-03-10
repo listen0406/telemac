@@ -1099,7 +1099,11 @@
 !>    Logical for adjusting currents for cross shore effects
 !
       LOGICAL :: CROSS_SHORE
-     
+!
+!    Logical for calculating equilibrium concentration from total load
+!
+      LOGICAL :: CEQ_FROM_QBED
+
 !
 !-----------------------------------------------------------------------
 !
@@ -1382,6 +1386,10 @@
 !>    Time after which bed updating becomes active
 !
       DOUBLE PRECISION :: SPINUP_TIME
+!
+!>    Constant value for the ratio between c0 and c.
+!
+      DOUBLE PRECISION :: CSRATIO_CST
 
 !
 !-----------------------------------------------------------------------

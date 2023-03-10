@@ -660,6 +660,7 @@ files: declarations_gaia.f
   bed1_suspension_deposit.f
   gaia_suspension_deposit.f
   suspension_bijker_gaia.f
+  suspension_ceqqs_gaia.f
   suspension_fredsoe_gaia.f
   suspension_sandflow_gaia.f
   suspension_vanrijn_gaia.f

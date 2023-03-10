@@ -151,7 +151,7 @@
      &              RATIO_EVOL_TOT_SAND,MOFAC_BED,MUDB,F_MUDB,
      &              NESTOR,XKV0,VOLU2D,MASSNESTOR,
      &              NMUD,NUM_ISAND_ICLA,NUM_IMUD_ICLA,
-     &              SANFRA, AT0, SPINUP_TIME
+     &              SANFRA, AT0, SPINUP_TIME, CEQ_FROM_QBED, CHARR
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY: P_SUM
       IMPLICIT NONE
@@ -276,6 +276,15 @@
           CALL OS('X=0     ',X=QSCLXC%ADR(I)%P)
           CALL OS('X=0     ',X=QSCLYC%ADR(I)%P)
         ENDIF
+        
+!     ONLY CALCULATION OF TOTAL LOAD/BED LOAD IS NEEDED WHEN USING THIS
+!     TO CALCULATE EQUILIBRIUM CONCENTRATION
+        IF (CEQ_FROM_QBED.AND..NOT.CHARR) THEN
+           RETURN
+        ENDIF
+
+!TODO: ABR: CHECK IF NEEDED TO CHANGE BECAUSE NESTOR IS NOT USED NOW.
+
 !
 !       MORPHOLOGICAL FACTOR on evolution bed is applicated
 !       on QSC directly to take in account rigid bed

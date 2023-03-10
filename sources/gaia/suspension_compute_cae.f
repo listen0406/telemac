@@ -3,7 +3,8 @@
 !               *********************************
 !
      &(TAUP,HN,DCLA,NPOIN,CHARR,XMVE,XMVS,VCE,GRAV,
-     & ZERO,ZREF,AC,CSTAEQ,QSC,ICQ,U2D,V2D,CSRATIO,DEBUG,RATIO_TOCE)
+     & ZERO,ZREF,AC,CSTAEQ,QSC,ICQ,U2D,V2D,CSRATIO,DEBUG,RATIO_TOCE,
+     & QSS)
 !
 !***********************************************************************
 ! GAIA
@@ -23,6 +24,7 @@
 !>@param[in]     ICQ        Reference concentration formula
 !>@param[in]     NPOIN      Number of points
 !>@param[in]     QSC        Bed load transport rate
+!>@param[in]     QSS        Suspended load transport rate
 !>@param[in,out] RATIO_TOCE Ratio between critical shear stress of pure
 !!                          sediment and mixed sediment in the same layer
 !>@param[in]     TAUP       Skin friction
@@ -41,7 +43,7 @@
       IMPLICIT NONE
 !     GLOBAL VARIABLES
 !     -------------------
-      TYPE (BIEF_OBJ),  INTENT(IN)    :: TAUP,HN,ZREF,QSC
+      TYPE (BIEF_OBJ),  INTENT(IN)    :: TAUP,HN,ZREF,QSC, QSS
       TYPE (BIEF_OBJ),  INTENT(IN)    :: U2D,V2D,CSRATIO
       INTEGER,          INTENT(IN)    :: NPOIN,DEBUG,ICQ
       LOGICAL,          INTENT(IN)    :: CHARR
@@ -92,6 +94,12 @@
         CALL SUSPENSION_SANDFLOW_GAIA(DCLA,NPOIN,GRAV,XMVE,XMVS,
      &             ZERO,CSTAEQ,HN,U2D,V2D,CSRATIO,RATIO_TOCE)
         IF(DEBUG > 0) WRITE(LU,*) 'END SUSPENSION_SANDFLOW_GAIA'
+        
+!
+      ELSEIF(ICQ.EQ.5) THEN
+        IF(DEBUG > 0) WRITE(LU,*) 'SUSPENSION_CEQQS_GAIA'
+        CALL SUSPENSION_CEQQS_GAIA(CSTAEQ,QSS,QSC,CSRATIO,XMVS)
+        IF(DEBUG > 0) WRITE(LU,*) 'END SUSPENSION_CEQQS_GAIA'     
 !
       ELSEIF(ICQ.EQ.0) THEN
         IF(DEBUG > 0) WRITE(LU,*) 'SUSPENSION_CAE_USER_GAIA'
