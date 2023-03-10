@@ -1178,8 +1178,7 @@ RUBRIQUE1 =
 'SOURCE TERMS';'SURFACE ROLLERS'
 NIVEAU = 0
 AIDE = 'please translate'
-AIDE1 = 'Number of time steps for surface rollers.
-'
+AIDE1 = 'Number of time steps for surface rollers.'
 
 NOM = 'LIMITEUR DE CROISSANCE'
 NOM1 = 'WAVE GROWTH LIMITER'
@@ -1866,7 +1865,7 @@ AIDE1 = 'Switches surface rollers on'
 NOM = 'BETA S ROLLERS SURFACE'
 NOM1 = 'BETA S SURFACE ROLLERS'
 TYPE = REAL
-INDEX = 98
+INDEX = 97
 MNEMO = 'BETA_S_SURFROL'
 TAILLE= 1
 DEFAUT = 0.1D0
@@ -1883,7 +1882,7 @@ dissipation of surface rollers '
 NOM = 'BETA 2 ROLLERS SURFACE'
 NOM1 = 'BETA 2 SURFACE ROLLERS'
 TYPE = REAL
-INDEX = 1
+INDEX = 98
 MNEMO = 'BETA_2_SURFROL'
 TAILLE= 1
 DEFAUT = 1.0D0
