@@ -103,7 +103,6 @@
             ENDDO ! JP
           ENDDO ! IFF
         ENDIF
-
       ENDDO                     ! IP
 !
       RETURN

@@ -117,7 +117,6 @@
               ENDDO ! JP
             ENDDO ! IFF
           ENDIF
-
         ENDDO ! IP
 !
       ELSE
@@ -148,7 +147,6 @@
               ENDDO ! JP
             ENDDO ! IFF
           ENDIF
-
         ENDDO ! IP
       ENDIF
 !

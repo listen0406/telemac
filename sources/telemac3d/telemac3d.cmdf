@@ -1048,6 +1048,10 @@ files: declarations_tomawac.f
   wnscou.f
   surface_roller.f
   point_tomawac.f
+  fpread.f
+  tetmoy.f
+  wnscou.f
+  surface_roller.f90
   user_anamar.f
   anamar.f
   user_current.f
@@ -1059,11 +1063,11 @@ files: declarations_tomawac.f
   noudon.f
   cormar.f
   dir_spread.f
-  fpread.f
   frem01.f
   frem02.f
   frepic.f
   radiat.f
+  totnrj.f
   user_dump2d.f
   vitfon.f
   wpower.f

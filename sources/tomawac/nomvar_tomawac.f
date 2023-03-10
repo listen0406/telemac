@@ -92,8 +92,12 @@
         TEXTE (35) = 'BREAKING RAT                    '
         TEXTE (36) = 'WHITE CAPING                    '
         TEXTE (37) = 'SURFACE ROLLER EM3/S2           '
+<<<<<<< HEAD
         TEXTE (38) = 'BREAKER DISSIP  M2/S            '
         TEXTE (39) = 'ROLLER DISSIP   M3/S3           '
+=======
+        TEXTE (38) = 'BREAKER DISSIP  M2/S            '       
+>>>>>>> e8329a0cb (adding surface rollers. copiling version)
 !-----------------------------------------------------------------------
 !
 !  FRENCH OR OTHER

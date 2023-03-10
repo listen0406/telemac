@@ -99,7 +99,7 @@
      &            AUX*BETABR(IP)*F(IP,JP,IFF)
               ENDDO ! JP
             ENDDO ! IFF
-          ENDIF          
+          ENDIF
         ENDDO
 
 !
