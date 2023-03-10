@@ -91,6 +91,8 @@
         TEXTE (34) = 'WAVE POWER      KW/M            '
         TEXTE (35) = 'BREAKING RAT                    '
         TEXTE (36) = 'WHITE CAPING                    '
+        TEXTE (37) = 'SURFACE ROLLER EM3/S2           '
+        TEXTE (38) = 'BREAKER DISSIP  M2/S            '       
 !-----------------------------------------------------------------------
 !
 !  FRENCH OR OTHER
@@ -133,6 +135,8 @@
         TEXTE (34) = 'PUISSANCE HOULE KW/M            '
         TEXTE (35) = 'TAUX DEFERLEMENT                '
         TEXTE (36) = 'TAUX MOUTONEMENT                '
+        TEXTE (37) = 'ROLLER SURFACE EM3/S2           '
+        TEXTE (38) = 'DISSIP BREAKER  M2/S           '
       ENDIF
 !-----------------------------------------------------------------------
 !
@@ -174,6 +178,8 @@
       MNEMO(34)   = 'POW     '
       MNEMO(35)   = 'BETA    '
       MNEMO(36)   = 'BETAWC  '
+      MNEMO(37)   = 'SRE     '
+      MNEMO(38)   = 'DBR     '
 !
 !-----------------------------------------------------------------------
 !

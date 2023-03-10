@@ -116,7 +116,7 @@
      &  TETA, TAILF, RAISF, NBOR, NPTFR, LIFBOR,
      &  TV1   ,TV2   , UV1, UV2, VV1, VV2, UV, VV,
      &  TAUWAV,USOLD, USNEW, TWOLD, Z0OLD, AT, DTSI, INDIV, NVWIN,
-     &  WAC_CPL_RUN, APISET
+     &  WAC_CPL_RUN, APISET, DISSIP_BREAK
       
 ! FROM DECLARATION_TOMAWAC :
 ! DIAGHF          OPTION FOR SPECTRUM DIAGNOSTIC TAIL
@@ -768,6 +768,11 @@
 !
 !.........LOOP ON SUB-TIME STEPS FOR BREAKING
 !         = = = = = = = = = = = = = = = = = = = = = = = = = = =
+
+        DO IP=1,NPOIN2
+           DISSIP_BREAK%R(IP) = 0.0D0
+        ENDDO
+
         SOMM=(XDTBRK**NDTBRK-1.D0)/(XDTBRK-1.D0)
         DTN=DTSI/SOMM
 !

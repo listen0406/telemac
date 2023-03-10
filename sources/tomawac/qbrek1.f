@@ -62,7 +62,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : ALFABJ, GAMBJ1, GAMBJ2, IQBBJ,
-     &                 IHMBJ, DEPTH, BETABR
+     &                 IHMBJ, DEPTH, BETABR, DISSIP_BREAK,DFREQ, DEUPI
 
       USE INTERFACE_TOMAWAC, EX_QBREK1 => QBREK1
       IMPLICIT NONE
@@ -77,7 +77,7 @@
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER          JP   , IFF , IP
-      DOUBLE PRECISION COEF , HM  , XK8 , XKCAR , B , QB , SEUIL
+      DOUBLE PRECISION COEF , HM  , XK8 , XKCAR , B , QB , SEUIL, AUX
 !
 !.....EXTERNAL FUNCTIONS
 !     """"""""""""""""""
@@ -120,6 +120,18 @@
             TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETABR(IP)*F(IP,JP,IFF)
           ENDDO ! JP
         ENDDO ! IFF
+
+!
+!....CALCULATE BREAKING DISSPATION (ignoring effect of high frequency tale)
+!
+        DO IFF = 1,NF
+          AUX=DFREQ(IFF)*DEUPI/FLOAT(NDIRE)
+          DO JP = 1,NDIRE
+            DISSIP_BREAK%R(IP) = DISSIP_BREAK%R(IP) + 
+     &          AUX*BETABR(IP)*F(IP,JP,IFF)
+          ENDDO ! JP
+        ENDDO ! IFF
+
       ENDDO!IP
 !
       RETURN
