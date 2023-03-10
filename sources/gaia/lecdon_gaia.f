@@ -591,7 +591,7 @@
       CINI= MOTREA( ADRESS(2,35) )
       TURBA     = MOTREA(ADRESS(2,40))
       TURBB     = MOTREA(ADRESS(2,41))
-      CSRATIO_CST = MOTREA(ADRESS(2,54))
+      CSRATIO_CST = MOTREA(ADRESS(2,57))
 ! ################## !
       ! LOGICAL KEYWORDS !
       ! ################## !
