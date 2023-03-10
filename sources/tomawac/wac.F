@@ -397,7 +397,7 @@
             IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LIMITE'
             CALL LIMITE(F, FREQ, NPOIN2, NDIRE, NF)
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LIMITE'
-          ELSEIF(SDSCU.NE.2 .AND. SDSCU.NE.20) THEN
+          ELSEIF((SDSCU.GT.2) .AND. (SDSCU.NE.20)) THEN
             WRITE(LU,*) ''
             WRITE(LU,*) '**************************'
             WRITE(LU,*) '   UNKNOWN OPTION FOR     '

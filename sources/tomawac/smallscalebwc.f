@@ -184,7 +184,7 @@
      &( TSTOT , F     ,TAUX3,VARIAN, NF    , NDIRE , NPOIN2)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK4'
 !
-          ELSEIF(SBREK.NE.0) THEN
+          ELSEIF((SBREK.NE.0).AND.(SBREK.NE.10)) THEN
             WRITE(LU,*) 'BREAKING FORMULATION NOT PROGRAMMED: ',
      &                     SBREK
             CALL PLANTE(1)
@@ -289,14 +289,11 @@
 !new wci
 
         IF (SDSCU.EQ.20) THEN
-        
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QDSCUR20'
             CALL QDSCUR20
      &(  F     ,TSTOT,  CF    , XK    , USOLD , USNEW,
      &  NF    , NDIRE , NPOIN2, TAUX3,  DT)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QDSCUR20'
-
-
         ENDIF
 
 !newer battjes-jansen
