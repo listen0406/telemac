@@ -134,6 +134,7 @@
       DOUBLE PRECISION :: WEIGHTNEW, WEIGHTOLD, XO,YO, XN,YN
       DOUBLE PRECISION, SAVE :: TPOLD, TPNEW, HSOLD, HSNEW, TOLD, TNEW
       DOUBLE PRECISION, SAVE :: DIROLD, DIRNEW
+      LOGICAL :: COMP_BND
 
 
 
@@ -266,8 +267,10 @@
 !     STATIONARY AND IF THE BOUNDARY SPECTRUM DEPENDS ON IT),
 !     COMPUTES THE BOUNDARY SPECTRUM
 !
-      IF(LT.LT.1 .OR. (.NOT.VENSTA.AND.FLAG) .OR. SPEULI .OR.
-     &   (IMP_FILE%NAME(1:1).NE.' ').OR.USEWAVEOBC.OR. REFLECTION) THEN
+
+      COMP_BND = LT.LT.1 .OR. (.NOT.VENSTA.AND.FLAG) .OR. SPEULI .OR.
+     &   (IMP_FILE%NAME(1:1).NE.' ').OR. REFLECTION
+      IF(COMP_BND.OR.USEWAVEOBC) THEN
         IF(FLAG) THEN
           DO IPTFR=1,NPTFR
             UV2D(IPTFR)=UV(NBOR(IPTFR))
@@ -330,6 +333,7 @@
 !     DIRECTIONS AND FREQUENCIES, IF LIQUID BOUNDARY
 !     -----------------------------------------------------------------
 !
+      IF (.NOT.COMP_BND) THEN
         IF(FLAG.OR.LIMSPE.EQ.7.OR.
      &   (IMP_FILE%NAME(1:1).NE.' ').OR.USEWAVEOBC.OR.REFLECTION) THEN
           DO IPTFR=1,NPTFR
@@ -352,7 +356,7 @@
             ENDIF
           ENDDO
         ENDIF
-      !ENDIF
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
