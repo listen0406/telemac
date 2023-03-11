@@ -30,7 +30,7 @@
      &   SBREK, FMOY,COEFHS, DEPTH,NSPROP,
      &   STRIA, XDTBRK,NDTBRK, XK, STSTOT, XKMOY,USOLD,USNEW,
      &   VEGETATION, POROUS, SDSCU, PROINF, LT,
-     &   AMORP, T3_01,T3_02,CF,CG
+     &   AMORP, T3_01,T3_02,CF,CG, DISSIP_BREAK
      
 
 !
@@ -60,6 +60,10 @@
 !-----------------------------------------------------------------------
 
       TSTOT(1:NPOIN2,1:NDIRE,1:NF)=>STSTOT%R
+
+      DO IP=1,NPOIN2
+         DISSIP_BREAK%R(IP) = 0.0D0
+      ENDDO
 
 
 

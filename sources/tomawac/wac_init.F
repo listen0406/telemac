@@ -16,6 +16,7 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TOMAWAC
       USE INTERFACE_TOMAWAC, EX_WAC_INIT => WAC_INIT
+      USE SURFACE_ROLLER, ONLY: INIT_SURF_ROL
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -379,6 +380,15 @@
             TWOLD(IP)=0.D0
           ENDIF
         ENDDO
+      ENDIF
+      
+      
+!=====C
+!  5.4 C PREPARATION FOR SURFACE ROLLERS
+!=====C===============================================================
+
+      IF (SURF_ROL) THEN
+        CALL INIT_SURF_ROL()
       ENDIF
 !
 !=====C

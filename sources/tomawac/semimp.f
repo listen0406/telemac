@@ -688,7 +688,7 @@
 !       =================================================
 
         IF (NSPROP.EQ.1) THEN
-          !only applied in case nsprop .eq.1 for backwar compatibilty
+          !only applied in case nsprop .eq.1 for backward compatibilty
           CALL SMALLSCALEBWC(F,NF, NDIRE, NPOIN2, TAUX3, DTSI)
         ENDIF
 
