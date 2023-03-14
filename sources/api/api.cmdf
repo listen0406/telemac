@@ -1544,6 +1544,7 @@ files: declarations_telemac3d.f
   wave_equation.F
   telemac3d.F
   user_compute_settling_vel.f
+  user_hindering_formula.f
 
 [tomawac]
 path: <root>|sources|tomawac

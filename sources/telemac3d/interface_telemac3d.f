@@ -2953,6 +2953,22 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE USER_HINDERING_FORMULA
+     &(WCHU,C,CINI,CGEL,NPOIN3)
+      USE BIEF_DEF
+      USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: C
+      INTEGER, INTENT(IN)           :: NPOIN3
+      DOUBLE PRECISION, INTENT(INOUT) :: WCHU(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)  :: CINI, CGEL
+        END SUBROUTINE
+      END INTERFACE
+      
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE WCTURB
      &(WCHU, WCHU0, U, V, TRAV1, TRAV2,TRAV3,
      & S, MESH3, IELM3, NPOIN2, NPLAN, TURBA, TURBB, MSK, MASKEL,
