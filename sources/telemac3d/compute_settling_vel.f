@@ -128,6 +128,12 @@
               CALL SOULSBYFLOC3D(WCHU%ADR(ITRAC)%P,TRAV1%R,MESH3D,
      &                        NPOIN2,NPOIN3,NPLAN,HN,UETCAR%R)
 !
+
+           ELSEIF(FLOC_TYPE.EQ.3) THEN
+              CALL USER_COMPUTE_SETTLING_VEL 
+     &             (WCHU,U,V,TRAV1,TRAV2,TRAV3,S,MESH3D, IELM3,
+     &              NPOIN2,NPOIN3,NPLAN,MSK,MASKEL,UETCAR,TA,HN)
+              
             ELSE
 !
               WRITE(LU,*) 'UNKNOWN FLOCCULATION FORMULA: ',FLOC_TYPE

@@ -2883,6 +2883,26 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE USER_COMPUTE_SETTLING_VEL
+     &(WCHU,U,V,
+     & TRAV1,TRAV2,TRAV3,S,MESH3D,IELM3,NPOIN2,NPOIN3,NPLAN,
+     & MSK,MASKEL,UETCAR,TA,HN)
+      USE BIEF
+      USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
+      TYPE(BIEF_MESH),INTENT(INOUT) :: MESH3D
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: WCHU,TRAV1,TRAV2,TRAV3
+      TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,S,HN,U,V
+      TYPE(BIEF_OBJ), INTENT(IN)    :: TA,UETCAR
+      LOGICAL, INTENT(IN)           :: MSK
+      INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3,NPLAN,IELM3
+        END SUBROUTINE
+      END INTERFACE
+      
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE VITCHU
      &  (S3D_WCHU,S3D_WCHU0,U,V,S3D_TURBA,
      &   S3D_TURBB,TRAV1,TRAV2,TRAV3,S,MESH3D,IELM3,NPOIN2,NPOIN3,NPLAN,
