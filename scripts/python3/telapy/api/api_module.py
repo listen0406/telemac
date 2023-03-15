@@ -46,7 +46,7 @@ def get_file_format(key, cas):
 
 def get_dico(name):
     """
-    Returns path to the dictionary associated with the short_name (t2d,sis...)
+    Returns path to the dictionary associated with the short_name (t2d,t3,...)
     If HOMETEL is set the full path otherwise just the name
 
     @param name (str) Short name of the module
@@ -59,8 +59,6 @@ def get_dico(name):
         module = "telemac3d"
     elif name == "waq":
         module = "waqtel"
-    elif name == "sis":
-        module = "sisyphe"
     elif name == "gaia":
         module = "gaia"
     else:
@@ -93,7 +91,7 @@ class ApiModule():
         """
         Constructor for apiModule
 
-        @param name (string) Name of the code (t2d, sis, ...)
+        @param name (string) Name of the code (t2d, t3d, ...)
         @param casfile (string) Name of the steering file
         @param user_fortran (string) Name of the user Fortran
         @param dicofile (string) Path to the dictionary
@@ -319,7 +317,7 @@ class ApiModule():
         and copy the others
 
         @param cas (TelemacCas) Steering file for which to run partitionning
-        @param code (str) Code name for partel (T2D, SIS...)
+        @param code (str) Code name for partel (T2D, T3D...)
         """
         if code is None:
             code = self.name.upper()
@@ -380,7 +378,7 @@ class ApiModule():
         will run gretel for the file where it is necessary
 
         @param cas (TelemacCas) Steering for which we run contatenation
-        @param code (str) Code name for gretel (T2D, SIS...)
+        @param code (str) Code name for gretel (T2D, T3D...)
         """
 
         if code is None:
@@ -432,11 +430,7 @@ class ApiModule():
         """
         # run_read_case
         self.logger.debug('%d: beginning run_read_case', self.rank)
-        if self.name == "sis":
-            self._error = self._run_read_case(self.my_id, self.code,
-                                              self.casfile, self.dicofile,
-                                              init)
-        elif self.name == "t3d":
+        if self.name == "t3d":
             waqfile = ' '*250 if self.waqfile is None else self.waqfile
             waqdico = ' '*250 if self.waqdico is None else self.waqdico
             gaia_file = ' '*250 if self.gaia_file is None else self.gaia_file

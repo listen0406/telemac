@@ -9,7 +9,7 @@
 !
 !brief    1) READS ALL NECESSARY DATA.
 !+
-!+            2) CALLS TELEMAC2D AND SISYPHE IN CASE OF COUPLING.
+!+        2) CALLS TELEMAC2D AND GAIA IN CASE OF COUPLING.
 !
 !note     IN CASE OF PARAMETER ESTIMATION, HOMERE_ADJ_T2D IS
 !+            CALLED INSTEAD OF HOMERE_TELEMAC2D.
@@ -39,10 +39,8 @@
      &                                 DEJA_CPOS,INDIC_CPOS,
      &                                 DEJA_CPOS2,INDIC_CPOS2
       USE DECLARATIONS_TELEMAC2D
-      USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES,MAXLU_SIS
-!                                                       WAC2
       USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC,
-     &    WACGEO, MESH_TOM=>MESH, COUROU_TEL, VENT_TEL, COPSIS_TEL
+     &    WACGEO, MESH_TOM=>MESH, COUROU_TEL, VENT_TEL, COPGAI_TEL
       USE DECLARATIONS_WAQTEL,  ONLY : WAQ_FILES,MAXLU_WAQ
       USE DECLARATIONS_KHIONE,  ONLY : ICE_FILES,MAXLU_ICE
       USE DECLARATIONS_GAIA,    ONLY : GAI_FILES,MAXLU_GAI
@@ -58,11 +56,10 @@
 !
       INTEGER TDEB(8),TFIN(8),NCAR
 !
-      CHARACTER(LEN=24), PARAMETER :: CODE2='SISYPHE                 '
-      CHARACTER(LEN=24), PARAMETER :: CODE3='TOMAWAC                 '
-      CHARACTER(LEN=24), PARAMETER :: CODE4='WAQTEL                  '
-      CHARACTER(LEN=24), PARAMETER :: CODE5='KHIONE                  '
-      CHARACTER(LEN=24), PARAMETER :: CODE6='GAIA                    '
+      CHARACTER(LEN=24), PARAMETER :: CODE2='TOMAWAC                 '
+      CHARACTER(LEN=24), PARAMETER :: CODE3='WAQTEL                  '
+      CHARACTER(LEN=24), PARAMETER :: CODE4='KHIONE                  '
+      CHARACTER(LEN=24), PARAMETER :: CODE5='GAIA                    '
 !
       CHARACTER(LEN=MAXLENTMPDIR) PATH
       CHARACTER(LEN=PATH_LEN) MOTCAR(MAXKEYWORD),FILE_DESC(4,MAXKEYWORD)
@@ -123,43 +120,11 @@
 !
 !-----------------------------------------------------------------------
 !
-!     INITIALISES SISYPHE
-!
-      IF(INCLUS(COUPLING,'SISYPHE')) THEN
-!
-        CALL PRINT_HEADER(CODE2,CODE1)
-!
-      CALL LECDON_SISYPHE(MOTCAR,FILE_DESC,PATH,NCAR,
-     &                    CODE1,DUMMY,DUMMY)
-!
-!-----------------------------------------------------------------------
-!
-#if defined COMPAD
-      CALL AD_TELEMAC2D_MAIN_AFTER_LECDON_SISYPHE
-#endif
-!
-!-----------------------------------------------------------------------
-!
-      CALL BIEF_OPEN_FILES(CODE2,SIS_FILES,MAXLU_SIS,PATH,NCAR,
-     &                     2,.FALSE.)
-!
-!     RESETS TELEMAC2D CONFIGURATION
-!
-      CALL CONFIG_CODE(1)
-!
-!     MEMORY ORGANISATION
-!
-      CALL POINT_SISYPHE
-!
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!
 !     INITIALISES GAIA
 !
       IF(INCLUS(COUPLING,'GAIA')) THEN
 !
-        CALL PRINT_HEADER(CODE6,CODE1)
+        CALL PRINT_HEADER(CODE5,CODE1)
 !
         CALL LECDON_GAIA(MOTCAR,FILE_DESC,PATH,NCAR,
      &                   CODE1,DUMMY,DUMMY)
@@ -173,8 +138,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL BIEF_OPEN_FILES(CODE6,GAI_FILES,MAXLU_GAI,PATH,NCAR,
-     &                     2,.FALSE.)
+      CALL BIEF_OPEN_FILES(CODE5,GAI_FILES,MAXLU_GAI,PATH,NCAR,
+     &                     5,.FALSE.)
 !
 !     RESETS TELEMAC2D CONFIGURATION
 !
@@ -194,7 +159,7 @@
 !
 !                                                       WAC2
         IF(INCLUS(COUPLING,'TOMAWAC2')) CALL INIT_COUPLE
-        CALL PRINT_HEADER(CODE3,CODE1)
+        CALL PRINT_HEADER(CODE2,CODE1)
 !
         CALL T2D_WAC_CPL_UPDATE(PART=0)
         CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,DUMMY,DUMMY,PART=0)
@@ -207,8 +172,8 @@
 !
 !-----------------------------------------------------------------------
 !
-        CALL BIEF_OPEN_FILES(CODE3,WAC_FILES,MAXLU_WAC,PATH,NCAR,
-     &                     3,.FALSE.)
+        CALL BIEF_OPEN_FILES(CODE2,WAC_FILES,MAXLU_WAC,PATH,NCAR,
+     &                       2,.FALSE.)
 !
 !     RESETS TELEMAC2D CONFIGURATION
 !
@@ -216,8 +181,7 @@
 !     SET TELEMAC PARAMETERS IN TOMAWAC
         COUROU_TEL = COUROU
         VENT_TEL   = VENT
-        COPSIS_TEL = INCLUS(COUPLING,'SISYPHE').OR.
-     &               INCLUS(COUPLING,'GAIA')
+        COPGAI_TEL = INCLUS(COUPLING,'GAIA')
 
 !
 !     MEMORY ORGANISATION
@@ -245,13 +209,12 @@
 !
       IF(INCLUS(COUPLING,'WAQTEL')) THEN
 !
-!
-        CALL PRINT_HEADER(CODE4,CODE1)
+        CALL PRINT_HEADER(CODE3,CODE1)
 !
         CALL LECDON_WAQTEL(FILE_DESC,PATH,NCAR,DUMMY,DUMMY)
 !
-        CALL BIEF_OPEN_FILES(CODE4,WAQ_FILES,MAXLU_WAQ,PATH,NCAR,
-     &                       4,.FALSE.)
+        CALL BIEF_OPEN_FILES(CODE3,WAQ_FILES,MAXLU_WAQ,PATH,NCAR,
+     &                       3,.FALSE.)
 !
 !       RESETS TELEMAC2D CONFIGURATION
 !
@@ -269,11 +232,11 @@
 !
       IF(INCLUS(COUPLING,'KHIONE')) THEN
 !
-        CALL PRINT_HEADER(CODE5,CODE1)
+        CALL PRINT_HEADER(CODE4,CODE1)
 !
         CALL LECDON_KHIONE(FILE_DESC,PATH,NCAR)
-        CALL BIEF_OPEN_FILES(CODE5,ICE_FILES,MAXLU_ICE,PATH,NCAR,
-     &                       5,.FALSE.)
+        CALL BIEF_OPEN_FILES(CODE4,ICE_FILES,MAXLU_ICE,PATH,NCAR,
+     &                       4,.FALSE.)
 !
 !       MEMORY ORGANISATION
 !
@@ -382,12 +345,6 @@
 !     CLOSES FILES
 !
       CALL BIEF_CLOSE_FILES(T2D_FILES,MAXLU_T2D,.TRUE.)
-!
-      IF(INCLUS(COUPLING,'SISYPHE')) THEN
-        CALL CONFIG_CODE(2)
-        CALL BIEF_CLOSE_FILES(SIS_FILES,MAXLU_SIS,.FALSE.)
-        CALL DEALL_SISYPHE
-      ENDIF
 !
       IF(INCLUS(COUPLING,'GAIA')) THEN
         CALL CONFIG_CODE(6)

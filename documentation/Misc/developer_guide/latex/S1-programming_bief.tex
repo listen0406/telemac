@@ -1083,13 +1083,13 @@ moment are:
 \end{itemize}
 
 This subroutine should be used when dealing with temporary all-purpose
-\telkey{BIEF\_OBJ} structures like T1, T2, etc. in \telemac{2D} and \sisyphe
-and T3\_01, T3\_02, etc. in \telemac{3D}. As a matter of fact, these structures
-may have been changed by a previous use, e.g. they may have been turned into
-boundary vectors with a smaller size than a full domain vector, hence an
-initialisation like \telkey{CALL OS(`X=0     `,X=T1)} may have a random effect
-if not secured previously by specifying what must be T1. Copying the structure
-of a known object like e.g.  the depth of structure H, will do it. \telkey{CALL
+\telkey{BIEF\_OBJ} structures like T1, T2, etc. in \telemac{2D} and T3\_01,
+T3\_02, etc. in \telemac{3D}. As a matter of fact, these structures may have
+been changed by a previous use, e.g. they may have been turned into boundary
+vectors with a smaller size than a full domain vector, hence an initialisation
+like \telkey{CALL OS(`X=0     `,X=T1)} may have a random effect if not secured
+previously by specifying what must be T1. Copying the structure of a known 
+object like e.g. the depth of structure H, will do it. \telkey{CALL
 CPSTVC(H,T1)} will give T1 the same dimension and discretisation as the depth.
 
 \paragraph{Operations on matrices}
@@ -3542,169 +3542,335 @@ We give hereafter \textit{in extenso} the example of the main program of
 \telemac{2D}, which exemplifies all complex cases: parameter estimation and
 code coupling.
 \begin{lstlisting}[language=TelFortran]
-!                       ************************
-                        PROGRAM HOMERE_TELEMAC2D
-!                       ************************
+!                   ************************
+                    PROGRAM HOMERE_TELEMAC2D
+!                   ************************
+!
 !
 !***********************************************************************
-!  TELEMAC 2D VERSION 6.2   27/03/09  J-M HERVOUET (LNHE) 01 30 87 80 18
-!
+! TELEMAC2D   V8P4
 !***********************************************************************
 !
-!     FONCTIONS:
-!     ==========
+!brief    1) READS ALL NECESSARY DATA.
+!+
+!+        2) CALLS TELEMAC2D AND GAIA IN CASE OF COUPLING.
 !
-! 1)  READING ALL NECESSARY DATA
+!note     IN CASE OF PARAMETER ESTIMATION, HOMERE_ADJ_T2D IS
+!+            CALLED INSTEAD OF HOMERE_TELEMAC2D.
 !
-! 2)  CALLING TELEMAC2D AND IN CASE OF COUPLING SISYPHE
+!history  R. ATA
+!+        10/11/2014
+!+        V7P0
+!+        add waq variables for lecdon_telemac2d
 !
-!     IN CASE OF PARAMETER ESTIMATION, HOMERE_ADJ_T2D IS CALLED INSTEAD
-!     TELEMAC2D
+!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
+!+        19/11/2016
+!+        V7P3
+!+        Coupling TELEMAC-2D with KHIONE (ice modelling component)
 !
-!-----------------------------------------------------------------------
+!history  A. LEROY (LNHE) & J-M HERVOUET (jubilado)
+!+        26/09/2017
+!+        V7P3
+!+        Convergence procedure updated.
 !
-! APPELE PAR : PRINCI
-!
-! SOUS-programS APPELES : LECDON , POINT , TELEMAC2D
-!
-!**********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC
+      USE DECLARATIONS_TELEMAC, ONLY : COUPLING,DEJA_PDEPT_NERD,
+     &                                 DEJA_PDEPT_ERIA,INDIC_PDEPT_NERD,
+     &                                 INDIC_PDEPT_ERIA,
+     &                                 DEJA_CPOS,INDIC_CPOS,
+     &                                 DEJA_CPOS2,INDIC_CPOS2
       USE DECLARATIONS_TELEMAC2D
-      USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES
+      USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC,
+     &    WACGEO, MESH_TOM=>MESH, COUROU_TEL, VENT_TEL, COPGAI_TEL
+      USE DECLARATIONS_WAQTEL,  ONLY : WAQ_FILES,MAXLU_WAQ
+      USE DECLARATIONS_KHIONE,  ONLY : ICE_FILES,MAXLU_ICE
+      USE DECLARATIONS_GAIA,    ONLY : GAI_FILES,MAXLU_GAI
       USE INTERFACE_TELEMAC2D
+      USE INTERFACE_WAQTEL
+      USE INTERFACE_STBTEL
+      USE INTERFACE_KHIONE
+      USE INTERFACE_TOMAWAC
+      USE DECLARATIONS_SPECIAL
+      USE COUPLE_MOD
 !
       IMPLICIT NONE
-      INTEGER     LNG,LU
-      COMMON/INFO/LNG,LU
 !
-      INTEGER TDEB(8),TFIN(8),NCAR,IFLOT
+      INTEGER TDEB(8),TFIN(8),NCAR
 !
-      CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC2D               '
-      CHARACTER(LEN=24), PARAMETER :: CODE2='SISYPHE                 '
+      CHARACTER(LEN=24), PARAMETER :: CODE2='TOMAWAC                 '
+      CHARACTER(LEN=24), PARAMETER :: CODE3='WAQTEL                  '
+      CHARACTER(LEN=24), PARAMETER :: CODE4='KHIONE                  '
+      CHARACTER(LEN=24), PARAMETER :: CODE5='GAIA                    '
 !
-      CHARACTER(LEN=250) PATH
-      CHARACTER(LEN=144) MOTCAR(300),FILE_DESC(4,300)
+      CHARACTER(LEN=MAXLENTMPDIR) PATH
+      CHARACTER(LEN=PATH_LEN) MOTCAR(MAXKEYWORD),FILE_DESC(4,MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) DUMMY
+!
+      INTEGER ITRAC
+      INTEGER, DIMENSION(:,:), TARGET, ALLOCATABLE :: CORRESP
 !
 !======================================================================
 !
-!     INITIALISING FILES (NAMES OF FILES=' ' AND LOGICAL UNITS =0)
+#if defined COMPAD
+      CALL AD_TELEMAC2D_MAIN_INIT
+#endif
+!
+!-----------------------------------------------------------------------
+!
+!     INITIALISES FILES (NAMES OF FILES=' ' AND LOGICAL UNITS =0)
 !     GETTING NCSIZE BY CALLING P_INIT
 !
-      CALL BIEF_INIT(CODE1,PATH,NCAR,.TRUE.)
+      CALL BIEF_INIT(PATH,NCAR,.TRUE.)
 !
 !     INITIAL TIME FOR COMPUTATION DURATION
 !
       CALL DATE_AND_TIME(VALUES=TDEB)
 !
-!     PRINTING BANNER ON LISTING
+!     PRINTS BANNER TO LISTING
 !
-      IF(LNG.EQ.1) WRITE (LU,100)
-      IF(LNG.EQ.2) WRITE (LU,101)
-      WRITE (LU,102)
-100   FORMAT(/////,1X,'LISTING DE TELEMAC-2D ',78('-'))
-101   FORMAT(/////,1X,'LISTING OF TELEMAC-2D ',78('-'))
-102   FORMAT(/////,
-     &14X,'   TTTTT  EEEEE  L      EEEEE  M   M  AAAAA  CCCCC',/,
-     &14X,'     T    E      L      E      MM MM  A   A  C    ',/,
-     &14X,'     T    EEE    L      EEE    M M M  AAAAA  C    ',/,
-     &14X,'     T    E      L      E      M   M  A   A  C    ',/,
-     &14X,'     T    EEEEE  LLLLL  EEEEE  M   M  A   A  CCCCC',/,
-     &14X,'                                                  ',/,
-     &14X,'           2D    VERSION 6.0    FORTRAN 90        ',/,
-     &14X,'                 WITH SEVERAL TRACERS             ',/,
-     &14X,'           COUPLED WITH SISYPHE INTERNALLY        ',/,
-     &14X,/////)
+      CALL PRINT_HEADER(CODE1,'                        ')
 !
 !-----------------------------------------------------------------------
 !
-!     READING THE STEERING FILE
+!     READS THE STEERING FILE
 !
-      CALL LECDON_TELEMAC2DLECDON_TELEMAC2D(MOTCAR,FILE_DESC,PATH,NCAR)
+      DUMMY = ' '
 !
-!-----------------------------------------------------------------------
-!
-!     OPENING FILES FOR TELEMAC2D
-!
-      IFLOT = 0
-      CALL BIEF_OPEN_FILESBIEF_OPEN_FILES(CODE1,T2D_FILES,44,PATH,NCAR,
-     &                     INCLUS(COUPLING,'INTER'),IFLOT,1)
+      CALL LECDON_TELEMAC2D(MOTCAR,FILE_DESC,
+     &                      PATH,NCAR,DUMMY,DUMMY)
 !
 !-----------------------------------------------------------------------
 !
-!     MEMORY ALLOCATION
-!
-      CALL POINT_TELEMAC2DPOINT_TELEMAC2D
-!
-!     SAVING COMMON NDS CORRESPONDING TO TELEMAC-2D MESH
-!
-      CALL SAVE_NDS(1)
+#if defined COMPAD
+      CALL AD_TELEMAC2D_MAIN_AFTER_LECDON_TELEMAC2D
+#endif
 !
 !-----------------------------------------------------------------------
 !
-!     INITIALISING SISYPHE
+!     OPENS THE FILES FOR TELEMAC2D
 !
-      IF(INCLUS(COUPLING,'SISYPHE')) THEN
+      CALL BIEF_OPEN_FILES(CODE1,T2D_FILES,MAXLU_T2D,PATH,NCAR,
+     &                     1,.FALSE.)
 !
-!                                         FALSE= P_INIT NOT CALLED
-        CALL BIEF_INIT(CODE2,PATH,NCAR,.FALSE.)
+!-----------------------------------------------------------------------
 !
-        IF(LNG.EQ.1) WRITE (LU,103)
-        IF(LNG.EQ.2) WRITE (LU,104)
-        WRITE (LU,105)
-103     FORMAT(/////,1X,'LISTING DE SISYPHE AVEC COUPLAGE',78('-'))
-104     FORMAT(/////,1X,'LISTING OF SISYPHE WITH COUPLING',78('-'))
-105     FORMAT(/////,
-     &  14X,'    SSSS I   SSSS Y   Y PPPP  H   H EEEEE' ,/,
-     &  14X,'   S     I  S      Y Y  P   P H   H E    ' ,/,
-     &  14X,'    SSS  I   SSS    Y   PPPP  HHHHH EEEE  ',/,
-     &  14X,'       S I      S   Y   P     H   H E     ',/,
-     &  14X,'   SSSS  I  SSSS    Y   P     H   H EEEEE' ,/,
-     &  14X,'                                          ',/,
-     &  14X,'                VERSION 6.0               ',/,
-     &  14X,'      COUPLED WITH TELEMAC-2D INTERNALLY  ',/,
-     &  14X,/////)
+!     ALLOCATES MEMORY (AND LEVEL 0 OF REFINEMENT IF CONVERGENCE STUDY)
 !
-      CALL LECDON_SISYPHE(MOTCAR,FILE_DESC,PATH,NCAR,CODE1)
+      RLEVEL=0
+      CALL POINT_TELEMAC2D
 !
-      CALL BIEF_OPEN_FILESBIEF_OPEN_FILES(CODE2,SIS_FILES,44,PATH,NCAR,
-     &                     INCLUS(COUPLING,'SISYPHE'),IFLOT,2)
-      CALL POINT_SISYPHE
+!-----------------------------------------------------------------------
 !
-!     SAVING COMMON NDS CORRESPONDING TO SISYPHE MESH (SO FAR THE SAME !)
+!     INITIALISES GAIA
 !
-      CALL SAVE_NDS(2)
+      IF(INCLUS(COUPLING,'GAIA')) THEN
 !
-      ELSEIF(COUPLING(1:1).EQ.' ') THEN
+        CALL PRINT_HEADER(CODE5,CODE1)
 !
-!       NOTHING TO DO
+        CALL LECDON_GAIA(MOTCAR,FILE_DESC,PATH,NCAR,
+     &                   CODE1,DUMMY,DUMMY)
 !
-      ELSEIF(INCLUS(COUPLING,'DELWAQ')) THEN
+!-----------------------------------------------------------------------
 !
-!       NOTHING TO DO
+!     ALGORITHMIC DIFFERENTIATION
+#if defined COMPAD
+      CALL AD_TELEMAC2D_MAIN_AFTER_LECDON_GAIA
+#endif
 !
-      ELSE
-!       ERREUR
-        IF(LNG.EQ.1) WRITE (LU,*) 'CAS DE COUPLAGE INCONNU : ',COUPLING
-        IF(LNG.EQ.2) WRITE (LU,*) 'UNEXPECTED COUPLING CASE: ',COUPLING
-        CALL PLANTE(1)
-        STOP
-      ENDIF
+!-----------------------------------------------------------------------
 !
-!     RESETTING TELEMAC2D CONFIGURATION
+      CALL BIEF_OPEN_FILES(CODE5,GAI_FILES,MAXLU_GAI,PATH,NCAR,
+     &                     2,.FALSE.)
+!
+!     RESETS TELEMAC2D CONFIGURATION
 !
       CALL CONFIG_CODE(1)
 !
-!=======================================================================
+!     MEMORY ORGANISATION
 !
-      IF(ESTIME.EQ.' ') THEN
+      CALL POINT_GAIA
+!
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
-!     NORMAL MODE: ONE CALL OF TELEMAC2D
+!     INITIALISES TOMAWAC
 !
-      CALL TELEMAC2D(PASS=-1,ATDEP=0.D0,NITER=0,CODE='       ')
+      IF(INCLUS(COUPLING,'TOMAWAC')) THEN
+!
+!                                                       WAC2
+        IF(INCLUS(COUPLING,'TOMAWAC2')) CALL INIT_COUPLE
+        CALL PRINT_HEADER(CODE2,CODE1)
+!
+        CALL T2D_WAC_CPL_UPDATE(PART=0)
+        CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,DUMMY,DUMMY,PART=0)
+!
+!-----------------------------------------------------------------------
+!
+#if defined COMPAD
+        CALL AD_TELEMAC2D_MAIN_AFTER_LECDON_TOMAWAC
+#endif
+!
+!-----------------------------------------------------------------------
+!
+        CALL BIEF_OPEN_FILES(CODE2,WAC_FILES,MAXLU_WAC,PATH,NCAR,
+     &                     3,.FALSE.)
+!
+!     RESETS TELEMAC2D CONFIGURATION
+!
+        CALL CONFIG_CODE(1)
+!     SET TELEMAC PARAMETERS IN TOMAWAC
+        COUROU_TEL = COUROU
+        VENT_TEL   = VENT
+        COPGAI_TEL = INCLUS(COUPLING,'GAIA')
+
+!
+!     MEMORY ORGANISATION
+!
+        CALL POINT_TOMAWAC
+
+!     COUPLING WITH MESHES THAT ARE NOT EQUAL
+!     SENDING DATA FROM TELEMAC TO TOMAWAC
+        IF(INCLUS(COUPLING,'TOMAWAC2')) THEN
+          CALL ADD_SENDER(MESH,1)
+          CALL ADD_RECEIVER(MESH_TOM,WAC_FILES(WACGEO),
+     &    'TEL2TOM         ',1,NVARTEL2TOM)
+
+!     SENDING DATA FROM TOMAWAC TO TELEMAC
+          CALL ADD_SENDER(MESH_TOM,2)
+          CALL ADD_RECEIVER(MESH,T2D_FILES(T2DGEO),
+     &         'TOM2TEL         ',2,NVARTOM2TEL)
+        ENDIF
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     INITIALISES WAQTEL
+!
+      IF(INCLUS(COUPLING,'WAQTEL')) THEN
+!
+        CALL PRINT_HEADER(CODE3,CODE1)
+!
+        CALL LECDON_WAQTEL(FILE_DESC,PATH,NCAR,DUMMY,DUMMY)
+!
+        CALL BIEF_OPEN_FILES(CODE3,WAQ_FILES,MAXLU_WAQ,PATH,NCAR,
+     &                       4,.FALSE.)
+!
+!       RESETS TELEMAC2D CONFIGURATION
+!
+        CALL CONFIG_CODE(1)
+!
+!       MEMORY ORGANISATION
+!
+        CALL POINT_WAQTEL(MESH,IELMT)
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     INITIALISES KHIONE
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+!
+        CALL PRINT_HEADER(CODE4,CODE1)
+!
+        CALL LECDON_KHIONE(FILE_DESC,PATH,NCAR)
+        CALL BIEF_OPEN_FILES(CODE4,ICE_FILES,MAXLU_ICE,PATH,NCAR,
+     &                       5,.FALSE.)
+!
+!       MEMORY ORGANISATION
+!
+        CALL POINT_KHIONE(MESH,IELMT)
+!
+!       RESETS TELEMAC2D CONFIGURATION
+!
+        CALL CONFIG_CODE(1)
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!=======================================================================
+!
+      IF(ESTIME.EQ.' '.AND..NOT.CONVERGENCE) THEN
+!
+!-----------------------------------------------------------------------
+!
+!       STANDARD MODE: ONE TELEMAC2D CALL
+!
+        CALL TELEMAC2D(PASS=-1,ATDEP=0.D0,NITER=0,CODE='       ')
+!
+!-----------------------------------------------------------------------
+!
+      ELSE IF (ESTIME.EQ.' '.AND.CONVERGENCE) THEN
+!
+!       CONVERGENCE MODE
+!       MESH REFINEMENT WITH RLEVELS DIVISIONS
+!
+        WRITE(LU,*) 'TELEMAC2D LAUNCHED IN CONVERGENCE MODE'
+        WRITE(LU,*) '--------------------------------------'
+        WRITE(LU,*) 'GENERATE THE FINEST MESH'
+        WRITE(LU,*) 'WITH ', FINEMESH%NELMAX, 'ELEMENTS MAX'
+        WRITE(LU,*) 'WITH ', FINEMESH%NELEM, 'INITIAL ELEMENTS'
+        WRITE(LU,*) 'WITH ', FINEMESH%NPMAX, 'POINTS MAX'
+        WRITE(LU,*) 'WITH ', FINEMESH%NPOIN, 'INITIAL POINTS'
+        WRITE(LU,*) 'WITH ', FINEMESH%NPTFRX, 'BOUNDARY POINTS MAX'
+        WRITE(LU,*) 'WITH ', FINEMESH%NPTFR, 'INITIAL BOUNDARY POINTS'
+        ALLOCATE(CORRESP(FINEMESH%NELMAX,RLEVELS))
+        CALL REFINE_MESH(RLEVELS,FINEMESH,FINEMESH%NELMAX,
+     &                   FINEMESH%NPTFRX,NTRAC,.FALSE.,CORRESP=CORRESP)
+        WRITE(LU,*) 'END OF THE FINE MESH GENERATION'
+!
+!       RLEVELS+1 TELEMAC2D CALLS WITH SUCCESSIVE REFINEMENTS
+!
+        WRITE(LU,*) 'ENTERING THE LOOP OF TELEMAC2D CALLS'
+        DO RLEVEL = 1,RLEVELS+1
+!
+          WRITE(LU,*) 'CALL NUMBER ',RLEVEL,' TO TELEMAC2D'
+          CALL TELEMAC2D(PASS=-1,ATDEP=0.D0,NITER=0,CODE='       ',
+     &                   CONVERGENCE_LEVEL=RLEVEL)
+!
+          IF(NTRAC.GT.0) THEN
+            DO ITRAC=1,NTRAC
+              WRITE(LU,*) 'ERROR ON THE TRACER',ITRAC
+              CALL ERROR_COMPUTATION(T%ADR(ITRAC)%P%R,MESH,FINEMESH,
+     &                               FINEMESH%NELMAX,MESH%NPOIN,
+     &                               CORRESP,RLEVELS,RLEVEL,MESH%IKLE%I,
+     &                               FINEMESH%IKLE%I)
+            ENDDO
+          ENDIF
+!
+          IF(RLEVEL.EQ.RLEVELS+1) EXIT
+          CALL REFINE_MESH(1,MESH,MESH%NELMAX,MESH%NPTFRX,
+     &                     NTRAC,.TRUE.,LIHBOR=LIHBOR%I,LIUBOR=LIUBOR%I,
+     &                     LIVBOR=LIVBOR%I,LITBOR=LITBOR,HBOR=HBOR%R,
+     &                     UBOR=UBOR%R,VBOR=VBOR%R,CHBORD=CHBORD%R,
+     &                     TBOR=TBOR,ATBOR=ATBOR,BTBOR=BTBOR,ZF=ZF)
+!         NEW SIZES OF ARRAYS
+          !CALL DEALL_TELEMAC2D(DEALL_LECDON=.FALSE.)
+          CALL POINT_TELEMAC2D
+          IF(DEJA_PDEPT_NERD) THEN
+            DEALLOCATE(INDIC_PDEPT_NERD)
+            DEJA_PDEPT_NERD=.FALSE.
+          ENDIF
+          IF(DEJA_PDEPT_ERIA) THEN
+            DEALLOCATE(INDIC_PDEPT_ERIA)
+            DEJA_PDEPT_ERIA=.FALSE.
+          ENDIF
+          IF(DEJA_CPOS) THEN
+            DEALLOCATE(INDIC_CPOS)
+            DEJA_CPOS=.FALSE.
+          ENDIF
+          IF(DEJA_CPOS2) THEN
+            DEALLOCATE(INDIC_CPOS2)
+            DEJA_CPOS2=.FALSE.
+          ENDIF
+!
+        ENDDO
 !
 !-----------------------------------------------------------------------
 !
@@ -3712,7 +3878,7 @@ code coupling.
 !
 !-----------------------------------------------------------------------
 !
-!       PARAMETER ESTIMATION MODE : CALLING HOMERE_ADJ_T2D
+!       PARAMETER ESTIMATION MODE : CALLS HOMERE_ADJ_T2D
 !
         CALL HOMERE_ADJ_T2D
 !
@@ -3720,20 +3886,43 @@ code coupling.
 !
 !=======================================================================
 !
-!     CLOSING FILES
+!     CLOSES FILES
 !
-      CALL BIEF_CLOSE_FILES(CODE1,T2D_FILES,44,.TRUE.)
+      CALL BIEF_CLOSE_FILES(T2D_FILES,MAXLU_T2D,.TRUE.)
 !
-      IF(INCLUS(COUPLING,'SISYPHE')) THEN
-        CALL CONFIG_CODE(2)
-        CALL BIEF_CLOSE_FILES(CODE2,SIS_FILES,44,.FALSE.)
+      IF(INCLUS(COUPLING,'GAIA')) THEN
+        CALL CONFIG_CODE(6)
+        CALL BIEF_CLOSE_FILES(GAI_FILES,MAXLU_GAI,.FALSE.)
+        CALL DEALL_GAIA
       ENDIF
+!
+      IF(INCLUS(COUPLING,'TOMAWAC')) THEN
+        CALL CONFIG_CODE(3)
+        CALL BIEF_CLOSE_FILES(WAC_FILES,MAXLU_WAC,.FALSE.)
+        IF(INCLUS(COUPLING,'TOMAWAC2')) CALL END_COUPLE()
+        CALL DEALL_TOMAWAC()
+      ENDIF
+      IF(INCLUS(COUPLING,'WAQTEL')) THEN
+        CALL CONFIG_CODE(4)
+        CALL BIEF_CLOSE_FILES(WAQ_FILES,MAXLU_WAQ,.FALSE.)
+      ENDIF
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        CALL CONFIG_CODE(5)
+        CALL BIEF_CLOSE_FILES(ICE_FILES,MAXLU_ICE,.FALSE.)
+      ENDIF
+
+      CALL DEALL_TELEMAC2D(.TRUE.)
+      CALL DEALL_BIEF
 !
 !-----------------------------------------------------------------------
 !
-      IF(LNG.EQ.1) WRITE (LU,10)
-      IF(LNG.EQ.2) WRITE (LU,11)
-10    FORMAT(1X,///,1X,'FIN NORMALE DU program',///)
+#if defined COMPAD
+      CALL AD_TELEMAC2D_MAIN_FINALIZE
+#endif
+!
+!-----------------------------------------------------------------------
+!
+      WRITE(LU,11)
 11    FORMAT(1X,///,1X,'CORRECT END OF RUN',///)
 !
 !-----------------------------------------------------------------------
@@ -3745,7 +3934,7 @@ code coupling.
 !
 !-----------------------------------------------------------------------
 !
-      STOP
+      STOP 0
       END
 \end{lstlisting}
 
@@ -4076,7 +4265,7 @@ CALL BIEF_OPEN_FILES(CODE,T2D_FILES,44,PATH,NCAR,COUPLAGE,IFLOT,ICODE)
   \item [COUPLAGE] logical stating if there is a coupling between several programs.
   \item [IFLOT] in case of coupling, will be the last logical unit taken by a file
   \item [ICODE] code number in a coupling. For example in a coupling between
-    \telemac{2D} and Sisyphe, \telemac{2D} will be code 1 and Sisyphe will be
+    \telemac{2D} and \tomawac, \telemac{2D} will be code 1 and \tomawac will be
     code 2.
 \end{description}
 \item Using files
@@ -4085,17 +4274,16 @@ Most operations on files consist on reading and writing, which always uses the
 logical unit. Every file has a name in the temporary folder where the program
 is executed, e.g. T2DRES. The associated file number is an integer with the
 same name. The logical unit of this file is stored into T2D\_FILES(T2DRES)\%LU.
-The logical unit of the geometry file in Sisyphe will be
-SIS\_FILES(SISGEO)\%LU.
+The logical unit of the geometry file in \gaia will be GAI\_FILES(GAIGEO)\%LU.
 
 Sometimes the real name of files in the original is also used, for example to
 know if it exists (i.e. has been given in the parameter file). This name is
 retrieved in the component NAME. For example the name of the geometry file in
-Sisyphe will be SIS\_FILES(SISGEO)\%NAME. Note that the name of the same file
-in the temporary folder is SIS\_FILES(SISGEO)\%TELNAME. We have in fact:
+\gaia will be GAI\_FILES(GAIGEO)\%NAME. Note that the name of the same file
+in the temporary folder is GAI\_FILES(GAIGEO)\%TELNAME. We have in fact:
 
 \begin{lstlisting}[language=TelFortran]
-SIS\_FILES(SISGEO)\%TELNAME='SISGEO'.
+GAI\_FILES(GAIGEO)\%TELNAME='GAIGEO'.
 \end{lstlisting}
 
 \item Closing files

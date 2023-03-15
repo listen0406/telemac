@@ -235,14 +235,13 @@ at the next time step, and so on.
 \end{itemize}
 
 Several modules can be coupled in the current version of the code:
-the sediment transport modules \gaia or \sisyphe,
+the sediment transport module \gaia,
 the sea state computational module \tomawac,
 the water quality module \waqtel (and even DELWAQ)
 and the ice module \khione.
 The time step used for the two calculations is not necessarily the same and is
 managed automatically by the coupling algorithms
-and the keyword \telkey{COUPLING PERIOD FOR SISYPHE} and
-\telkey{COUPLING PERIOD FOR TOMAWAC} with default values 1
+and the keyword \telkey{COUPLING PERIOD FOR TOMAWAC} with the default value 1
 (coupling at every iteration).
 
 This feature requires two keywords.
@@ -253,8 +252,6 @@ The values of this keyword can be:
 \begin{itemize}
 \item \telkey{COUPLING WITH} = `GAIA' for coupling with the \gaia module,
 
-\item \telkey{COUPLING WITH} = `SISYPHE' for coupling with the \sisyphe module,
-
 \item \telkey{COUPLING WITH} = `TOMAWAC' for coupling with the \tomawac module,
 
 \item \telkey{COUPLING WITH} = `TOMAWAC2' for coupling with the \tomawac module
@@ -263,20 +260,16 @@ and possibly different geometry files (see below),
 \item \telkey{COUPLING WITH} = `WAQTEL' for coupling with the \waqtel module,
 
 \item \telkey{COUPLING WITH} = `KHIONE' for coupling with the \khione module.
-
-%\item \telkey{COUPLING WITH} = `SISYPHE, TOMAWAC' for coupling with both.
 \end{itemize}
 
 If wanting to couple with 2 modules or more, the differents modules are to
 be written in the \telkey{COUPLING WITH} separated with semicolon, for example:
 \telkey{COUPLING WITH} = `GAIA, TOMAWAC'.
 
-Depending on the module(s) used, the keywords
-\telkey{GAIA STEERING FILE}, \telkey{SISYPHE STEERING FILE},
-\telkey{TOMAWAC STEERING FILE}, \telkey{WAQTEL STEERING FILE}
-and \telkey{KHIONE STEERING FILE}
-indicate the names of the steering files
-of the coupled modules.\\
+Depending on the module(s) used, the keywords \telkey{GAIA STEERING FILE},
+\telkey{TOMAWAC STEERING FILE}, \telkey{WAQTEL STEERING FILE} and
+\telkey{KHIONE STEERING FILE} indicate the names of the steering files of the
+coupled modules.\\
 
 If coupling with the water quality module \waqtel, the integer keyword
 \telkey{WATER QUALITY PROCESS} must be set to a value different from 1
@@ -320,8 +313,8 @@ The possible choices are:
 \end{itemize}
 
 The FORTRAN files of the different modules can be used and are compiled
-independently (check that the FORTRAN files of \gaia, \sisyphe and \tomawac
-do not contain a main program).\\
+independently (check that the FORTRAN files of \gaia, \tomawac and \khione do
+not contain a main program).\\
 
 The keyword \telkey{COUPLING WITH} is also used if the computation
 has to generate the appropriate files necessary to run a water quality
@@ -330,11 +323,10 @@ In that case, it is necessary to specify \telkey{COUPLING WITH} = 'DELWAQ'.
 Please refer to Appendix \ref{tel2d:app4} for all informations concerning
 communications with DELWAQ.\\
 
-In the case of coupling \telemac{2D} with \gaia or \sisyphe, the bed roughness
-can be determined directly by \gaia if the kyeword
-\telkey{COMPUTE BED ROUGHNESS AT SEDIMENT SCALE} is enabled or by \sisyphe
-if the keyword \telkey{BED ROUGHNESS PREDICTION} is enabled in the settings file
-sediment transport model. This option can be useful for applications
+In the case of coupling \telemac{2D} with \gaia, the bed roughness can be
+determined directly by \gaia if the keyword
+\telkey{COMPUTE BED ROUGHNESS AT SEDIMENT SCALE} is enabled in the settings
+file sediment transport model. This option can be useful for applications
 accounting for rippled or mega-rippled bed or dunes.
 If this option is used, the friction law on the bottom used
 in the hydrodynamic calculation of \telemac{2D} must necessarily be
@@ -367,7 +359,7 @@ for the third one: 2, 3, 4 with the weights 0.33, 0.33, 0.34
 and for the fourth one: 4, 5, 6 with the weights 0.5, 0., 0.5.
 Obviously for each triplet, the sum of weights has to be equal to 1.
 
-An example can be found in the littoral \sisyphe example with the two
+An example can be found in the littoral \gaia example with the two
 geometry files geo\_tom\_tom2tel\_diff.slf and
 geo\_t2d\_tel2tom\_diff.slf.
 

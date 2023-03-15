@@ -1,6 +1,5 @@
       PROGRAM HOMERE_API
       USE API_INTERFACE, EX_LU => LU
-      USE API_INSTANCE_SIS
       USE API_INSTANCE_T2D
       USE API_INSTANCE_T3D
       USE API_INSTANCE_ART
@@ -101,8 +100,6 @@
         ELSE IF (TEL_MODULE(1:9).EQ.'TELEMAC3D') THEN
           CALL RUN_T3D
           CALL RUN_T3D
-        ELSE IF (TEL_MODULE(1:7).EQ.'SISYPHE') THEN
-          CALL RUN_SIS
         ELSE IF (TEL_MODULE(1:7).EQ.'ARTEMIS') THEN
           CALL RUN_ART
         ELSE IF (TEL_MODULE(1:7).EQ.'TOMAWAC') THEN
@@ -126,7 +123,6 @@
           CALL TRANSFER_GROUP_INFO(GEO_FILE,I,I,I,I,(/1/),1,1,
      &                             .FALSE.,.FALSE.,I)
           CALL GET_DATA_VAR_LIST2(GEO_FILE,I,1,(/''/),(/''/),I)
-          CALL EXAMPLE_CPL_T2D_SIS()
           CALL GET_ERROR_MESSAGE(1,CODE, I,DUMMY_MESSAGE)
           CALL GET_ENDIANESS(FFORMAT,I,DUMMY_MESSAGE(1:13),I)
           CALL SET_ENDIANESS(FFORMAT,I,DUMMY_MESSAGE(1:13),I)
@@ -140,8 +136,6 @@
               CODE = 'T2D'
             ELSE IF (TEL_MODULE(1:9).EQ.'TELEMAC3D') THEN
               CODE = 'T3D'
-            ELSE IF (TEL_MODULE(1:7).EQ.'SISYPHE') THEN
-              CODE = 'SIS'
             ELSE IF (TEL_MODULE(1:7).EQ.'ARTEMIS') THEN
               CODE = 'ART'
             ELSE IF (TEL_MODULE(1:7).EQ.'TOMAWAC') THEN
@@ -239,40 +233,6 @@
 
             CALL RUN_FINALIZE_T3D(ID,IERR)
             CALL CHECK_CALL(IERR,'RUN_FINALIZE_T3D')
-          END SUBROUTINE
-
-          SUBROUTINE RUN_SIS
-            CALL RUN_SET_CONFIG_SIS(ID,LU,LNG,COMM,IERR)
-            CALL CHECK_CALL(IERR,'RUN_SET_CONFIG_SIS')
-
-            CALL RUN_READ_CASE_SIS(ID,'SISYPHE                 ',
-     &                 CAS_FILE,DICO_FILE,.TRUE.,IERR)
-            CALL CHECK_CALL(IERR,'RUN_READ_CASE_SIS')
-            ! Get the name of the result file
-            VARNAME = 'MODEL.RESULTFILE'
-            CALL GET_STRING(ID, 'SIS', VARNAME, RES_FILE,
-     &                           PATH_LEN, 0, 0, IERR)
-            CALL CHECK_CALL(IERR,'GET_STRING_SIS')
-
-            CALL RUN_ALLOCATION_SIS(ID,IERR)
-            CALL CHECK_CALL(IERR,'RUN_ALLOCATION_SIS')
-
-            CALL RUN_INIT_SIS(ID,IERR)
-            CALL CHECK_CALL(IERR,'RUN_INIT_SIS')
-
-            !Get the number of timesteps
-            VARNAME = 'MODEL.NTIMESTEPS'
-            CALL GET_INTEGER(ID, 'SIS', VARNAME, NTIME_STEPS,
-     &                           0, 0, 0, IERR)
-            CALL CHECK_CALL(IERR,'GET_INTEGER_SIS')
-            ! Time loop
-            DO I=1,NTIME_STEPS
-              CALL RUN_TIMESTEP_SIS(ID,IERR)
-              CALL CHECK_CALL(IERR,'RUN_TIMESTEP_SIS')
-            ENDDO
-
-            CALL RUN_FINALIZE_SIS(ID,IERR)
-            CALL CHECK_CALL(IERR,'RUN_FINALIZE_SIS')
           END SUBROUTINE
 
           SUBROUTINE RUN_ART

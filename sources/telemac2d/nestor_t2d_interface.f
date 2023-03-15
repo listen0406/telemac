@@ -115,7 +115,7 @@
         T13%R(:) = ZF%R(:) - 1000.0D0   !> [m] dummy: Nestor will terminate the computation
                                         !  in case of dredging below this level
 !
-        !> When Nestor is coupled with Sisyphe:  
+        !> When Nestor is coupled with GAIA:  
         !   the value of T14 represents the active layer thickness ES1 at each node.
         !   the value of T13 represents the ridgid bed ZR at each node.
 !

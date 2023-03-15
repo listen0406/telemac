@@ -9732,7 +9732,6 @@ DEFAUT = ''
 DEFAUT1 = ''
 MNEMO = 'COUPLING, IN BIEF'
 CHOIX =
-'SISYPHE';
 'TOMAWAC';
 'TOMAWAC2';
 'WAQTEL';
@@ -9742,7 +9741,6 @@ CHOIX =
 'SWMM';
 ''
 CHOIX1 =
-'SISYPHE';
 'TOMAWAC';
 'TOMAWAC2';
 'WAQTEL';
@@ -9761,7 +9759,6 @@ NIVEAU = 1
 AIDE =
 'Liste des codes avec lesquels on couple \telemac{2d} :
 \begin{itemize}
-\item \sisyphe : couplage interne avec \sisyphe ;
 \item \tomawac : couplage interne avec \tomawac ;
 \item \waqtel : couplage interne avec \waqtel ;
 \item \khione : couplage interne avec \khione ;
@@ -9772,7 +9769,6 @@ AIDE =
 AIDE1 =
 'List of codes to be coupled with \telemac{2d}:
 \begin{itemize}
-\item \sisyphe: internal coupling with \sisyphe,
 \item \tomawac: internal coupling with \tomawac,
 \item \waqtel: internal coupling with \waqtel,
 \item \khione: internal coupling with \khione,
@@ -10107,49 +10103,6 @@ AIDE =
 'Decide de la sortie de la salinite pour DELWAQ.'
 AIDE1 =
 'Triggers the output of salinity for DELWAQ.'
-/
-////////////////////////////////////////////////////////////////////////
-///// 11.2-SISYPHE
-////////////////////////////////////////////////////////////////////////
-NOM = 'FICHIER DES PARAMETRES DE SISYPHE'
-NOM1 = 'SISYPHE STEERING FILE'
-TYPE = STRING
-INDEX = 62
-TAILLE = 1
-DEFAUT = ''
-DEFAUT1 = ''
-MNEMO = 'PAS DE MNEMO'
-RUBRIQUE =
-'COUPLAGE';'SISYPHE';''
-RUBRIQUE1 =
-'COUPLING';'SISYPHE';''
-NIVEAU = 1
-AIDE =
-'Fichier des parametres de \sisyphe en cas de couplage
-interne.'
-AIDE1 =
-'\sisyphe parameter file in case of internal coupling.'
-/
-NOM = 'PERIODE DE COUPLAGE POUR SISYPHE'
-NOM1 = 'COUPLING PERIOD FOR SISYPHE'
-TYPE = INTEGER
-INDEX = 61
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'PERCOU'
-RUBRIQUE =
-'COUPLAGE';'SISYPHE';''
-RUBRIQUE1 =
-'COUPLING';'SISYPHE';''
-NIVEAU = 1
-AIDE =
-'Fixe la periode de couplage avec le module \sisyphe,
-en nombre de pas de temps.
-Par defaut, il est couple a chaque pas de temps.'
-AIDE1 =
-'Sets the coupling period with the \sisyphe module, in number
-of time steps. By default, it is coupled at every time step.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 11.3-GAIA

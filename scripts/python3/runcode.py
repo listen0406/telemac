@@ -179,7 +179,7 @@ def main(module=None):
 
     @param module (string): the name of the module to run (
       available modules are: telemac2d, telemac3d, artemis, tomawac,
-      sisyphe, artemis, postel3d, ...)
+      gaia, khione, postel3d, stbtel and waqtel)
 
     @return None
     """
