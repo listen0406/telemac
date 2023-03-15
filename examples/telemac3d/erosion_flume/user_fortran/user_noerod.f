@@ -5,13 +5,15 @@
      & (H , ZF , ZR , Z , X , Y , NPOIN , CHOIX , NLISS )
 !
 !***********************************************************************
-! SISYPHE
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    USER FIXES THE NON-ERODABLE BED ELEVATION ZR.
 !
 !note     METHODS OF TREATMENT OF NON-ERODABLE BEDS CAN LEAD TO ZF.
-!note  CHOOSE TO SMOOTH THE SOLUTION WITH NLISS > 0.
+!note     CHOOSE TO SMOOTH THE SOLUTION WITH NLISS > 0.
+!note     WARNING: EXTRACTED FROM SISYPHE. TO BE REMOVED WHEN SEDI-3D
+!note              IS REPLACED BY GAIA.
 !
 !history  C. LENORMANT
 !+

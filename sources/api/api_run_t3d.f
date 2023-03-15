@@ -25,10 +25,9 @@
       DOUBLE PRECISION :: DT_ORI
 !
       CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC3D               '
-      CHARACTER(LEN=24), PARAMETER :: CODE2='SISYPHE                 '
-      CHARACTER(LEN=24), PARAMETER :: CODE3='TOMAWAC                 '
-      CHARACTER(LEN=24), PARAMETER :: CODE4='WAQTEL                  '
-      CHARACTER(LEN=24), PARAMETER :: CODE5='GAIA                    '
+      CHARACTER(LEN=24), PARAMETER :: CODE2='TOMAWAC                 '
+      CHARACTER(LEN=24), PARAMETER :: CODE3='WAQTEL                  '
+      CHARACTER(LEN=24), PARAMETER :: CODE4='GAIA                    '
 !
       CHARACTER(LEN=MAXLENTMPDIR) PATH
 
@@ -142,7 +141,7 @@
             RETURN
           ENDIF
 !
-          CALL PRINT_HEADER(CODE5,CODE1)
+          CALL PRINT_HEADER(CODE4,CODE1)
 !
           CALL LECDON_GAIA(MOTCAR,FILE_DESC,PATH,NCAR,CODE1,
      &                     GAIA_CAS_FILE, GAIA_DICO_FILE)
@@ -156,11 +155,11 @@
      &        (WAQ_DICO_FILE(1:1).EQ.' ')) THEN
             IERR = FILE_NOT_FOUND_ERROR
             ERR_MESS = 'THE COUPLING CAS AND DICO FILES ARE MISSING FOR'
-     &                 //TRIM(CODE4)
+     &                 //TRIM(CODE3)
             RETURN
           ENDIF
 
-          CALL PRINT_HEADER(CODE4,CODE1)
+          CALL PRINT_HEADER(CODE3,CODE1)
 !
           CALL LECDON_WAQTEL(FILE_DESC,PATH,NCAR,
      &                       WAQ_CAS_FILE,WAQ_DICO_FILE)
@@ -207,8 +206,8 @@
 !
         IF(GAIA_CPL) THEN
 !
-          CALL BIEF_OPEN_FILES(CODE5,INST%GAI_FILES,INST%MAXLU_GAI,
-     &                         PATH,NCAR,2,.TRUE.)
+          CALL BIEF_OPEN_FILES(CODE4,INST%GAI_FILES,INST%MAXLU_GAI,
+     &                         PATH,NCAR,4,.TRUE.)
 !
           CALL CONFIG_CODE(1)
 !
@@ -224,8 +223,8 @@
 !
         IF(WAQ_CPL) THEN
 !
-          CALL BIEF_OPEN_FILES(CODE4,INST%WAQ_FILES,INST%MAXLU_WAQ,PATH,
-     &                         NCAR,4,.TRUE.)
+          CALL BIEF_OPEN_FILES(CODE3,INST%WAQ_FILES,INST%MAXLU_WAQ,PATH,
+     &                         NCAR,3,.TRUE.)
 !
           CALL CONFIG_CODE(1)
 !

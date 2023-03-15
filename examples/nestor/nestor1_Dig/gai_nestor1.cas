@@ -45,7 +45,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS             =
 / N    : bed-load discharge along x axis (kg/(m*s))
 / P    : bed-load discharge along y axis (kg/(m*s))
 /----------------------------------------------
-/ SISYPHE NUMERICAL ALGORITHMS
+/ GAIA NUMERICAL ALGORITHMS
 /----------------------------------------------
 MASS-BALANCE                             = YES
 ZERO                                     = 1e-12

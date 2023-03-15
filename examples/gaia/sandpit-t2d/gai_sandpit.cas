@@ -37,7 +37,7 @@ SLOPE EFFECT                               = YES
 FORMULA FOR SLOPE EFFECT                   = 1
 BETA                                       = 1.3
 EFFECT OF WAVES                            = YES
-/chromatic waves to be compatible with Sisyphe
+/chromatic waves to be compatible with GAIA
 / better was to choose spectral (=2)
 TYPE OF WAVES = 1
 EQUILIBRIUM INFLOW CONCENTRATION           = YES

@@ -30,7 +30,6 @@ from config import CFGS
 LIST_LIBS = {'api':['api', \
     'telemac3d', \
     'telemac2d', \
-    'sisyphe', \
     'gaia', \
     'nestor', \
     'tomawac', \
@@ -818,11 +817,10 @@ def generate_api():
                 mycopy(path.join(root, ffile), \
                     path.join(api_dir, 'include', ffile))
 
-    # Copying sources for t3d, t2d, art and sis
+    # Copying sources for t3d, t2d, art and wac
     src_list = []
     src_list.append("api_handle_var_t3d.f")
     src_list.append("api_handle_var_t2d.f")
-    src_list.append("api_handle_var_sis.f")
     src_list.append("api_handle_var_art.f")
     src_list.append("api_handle_var_wac.f")
     src_list.append("api_handle_error.f")
@@ -975,7 +973,7 @@ def compile_api_files(silent, hermes_only=False):
 
     # Excluding subroutine from api_handle_var_xxx for each module
     skip_source = ''
-    for short in ['t2d', 'sis', 't3d', 'art', 'wac']:
+    for short in ['t2d', 't3d', 'art', 'wac']:
         skip_source += 'get_boolean_'+short+'_d get_double_'+short+'_d '
         skip_source += 'get_integer_'+short+'_d get_string_'+short+'_d '
         skip_source += 'get_var_size_'+short+'_d set_boolean_'+short+\

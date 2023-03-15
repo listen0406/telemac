@@ -20,7 +20,6 @@ PREVIOUS COMPUTATION FILE FORMAT = SERAFIND
 /                           GAIA
 /------------------------------------------------------------------------------
 COUPLING WITH                     = 'GAIA'
-COUPLING PERIOD FOR SISYPHE       = 1
 GAIA STEERING FILE                = gai_nestor1.cas
 /------------------------------------------------------------------------------
 /                           DURATION

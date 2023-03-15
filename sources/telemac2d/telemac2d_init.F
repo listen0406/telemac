@@ -21,7 +21,6 @@
       USE DECLARATIONS_GAIA, ONLY: KSCALC
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
       USE INTERFACE_TELEMAC2D
-      USE INTERFACE_SISYPHE, ONLY: SISYPHE
       USE INTERFACE_GAIA,    ONLY: GAIA_INIT
       USE INTERFACE_TOMAWAC, ONLY: WAC
       USE INTERFACE_KHIONE
@@ -608,13 +607,6 @@
      &                    ALIRE,LISTIN,START_RECORD.EQ.-1,MAXVAR)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM READ_DATASET (TELEMAC-2D)'
         ALIRE(19)=0
-        IF(INCLUS(COUPLING,'SISYPHE').AND.TROUVE(6).NE.1) THEN
-          WRITE(LU,*) 'COMPUTATION CONTINUED, COUPLING WITH SISYPHE :'
-          WRITE(LU,*) 'THE BOTTOM MUST BE IN THE PREVIOUS COMPUTATION'
-          WRITE(LU,*) 'FILE'
-          CALL PLANTE(1)
-          STOP
-        ENDIF
         IF(INCLUS(COUPLING,'GAIA').AND.TROUVE(6).NE.1) THEN
           WRITE(LU,*) 'COMPUTATION CONTINUED, COUPLING WITH GAIA :'
           WRITE(LU,*) 'THE BOTTOM MUST BE IN THE PREVIOUS COMPUTATION'
@@ -1237,13 +1229,6 @@
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING DE CHPCONV'
       CALL CHPCONV(UCONV,VCONV,U,V,U,V,TETAU)
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CHPCONV'
-      IF(SOLSYS.EQ.2) THEN
-        USIS=>UDEL
-        VSIS=>VDEL
-      ELSE
-        USIS=>UCONV
-        VSIS=>VCONV
-      ENDIF
 !
 !=======================================================================
 !
@@ -1370,19 +1355,6 @@
 !
       IF(NESTOR) THEN
 !
-        IF(INCLUS(COUPLING,'SISYPHE')) THEN
-          WRITE (LU,*) 'ERROR:---------------------------------------'
-          WRITE (LU,*) 'ERROR:   Must not couple both: '
-          WRITE (LU,*) 'ERROR:               Telemac2D with Sisyphe'
-          WRITE (LU,*) 'ERROR:       and     Telemac2D with Nestor  !'
-          WRITE (LU,*) 'ERROR:    '
-          WRITE (LU,*) 'ERROR:   In case you need Sisyphe and Nestor'
-          WRITE (LU,*) 'ERROR:   couple Nestor with Sisyphe !'
-          WRITE (LU,*) 'ERROR:---------------------------------------'
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-!
         CALL NESTOR_T2D_INTERFACE(1)
 !
       ENDIF !(NESTOR)
@@ -1391,49 +1363,8 @@
 !
 !
 !
-!     INITIALISES CONSTANT FLOW DISCHARGE (SEE SISYPHE)
+!     INITIALISES CONSTANT FLOW DISCHARGE (SEE GAIA)
 !     ------------------------------------------------------------------
-!
-      SIS_CPL%SISYPHE_CFD   = .FALSE.
-      SIS_CPL%CONSTFLOW = .FALSE.
-      SIS_CPL%NSIS_CFD      = 1
-!
-      IF(INCLUS(COUPLING,'SISYPHE')) THEN
-!
-        IF(INCLUS(COUPLING,'FILE-SISYPHE')) THEN
-!
-          WRITE (LU,*) 'TELEMAC-2D: FILE-COUPLING HAS NOW BEEN'
-          WRITE (LU,*) '            SUPPRESSED'
-          WRITE (LU,*) '            USE SISYPHE'
-          WRITE (LU,*) '            INSTEAD OF FILE-SISYPHE'
-          CALL PLANTE(1)
-          STOP
-!
-        ELSEIF(INCLUS(COUPLING,'SISYPHE')) THEN
-!
-          WRITE (LU,*) 'TELEMAC-2D: INTERNAL COUPLING WITH SISYPHE'
-          CALL CONFIG_CODE(2)
-          IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE SISYPHE'
-          CALL SISYPHE(0,LT,LEOPRD,LISPRD,NIT,U,V,H,H,ZF,CF,CF,CHESTR,
-     &                 SIS_CPL%CONSTFLOW,SIS_CPL%NSIS_CFD,
-     &                 SIS_CPL%SISYPHE_CFD,CODE1,PERCOU,
-     &                 U,V,AT,VISC,DT,SIS_CPL%CHARR,SIS_CPL%SUSP,
-!                                     CHARR,SUSP : RETURNED BY SISYPHE
-!                                                  BUT THEN GIVEN TO IT
-     &                 FLBOR,SOLSYS,DM1,USIS,VSIS,ZCONV,
-     &                 DIRMOY,HM0,TPR5,ORBVEL,.TRUE.,GRCOMP=COMPLEO)
-          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SISYPHE'
-          CALL CONFIG_CODE(1)
-!         AVOIDS TWO OUTPUTS WHEN SISYPHE IS CALLED TWICE
-          IF(SIS_CPL%SUSP.AND.SIS_CPL%CHARR.AND.PERCOU.NE.1) THEN
-            LEOPRD_CHARR=NIT+PERCOU
-          ELSE
-            LEOPRD_CHARR=LEOPRD
-          ENDIF
-!
-        ENDIF
-!
-      ENDIF
 !
       IF(INCLUS(COUPLING,'GAIA')) THEN
 !
@@ -1450,12 +1381,12 @@
 !
           WRITE (LU,*) 'TELEMAC-2D: INTERNAL COUPLING WITH GAIA'
           CALL CONFIG_CODE(6)
-          GAI_CPL%CHARR = .FALSE.
-          GAI_CPL%SUSP = .FALSE.
+          GAIA_CHARR = .FALSE.
+          GAIA_SUSP = .FALSE.
           IF(DEBUG.GT.0) WRITE(LU,*) 'FIRST CALL TO GAIA_INIT'
           CALL GAIA_INIT(
      &      LEOPRD,LISPRD,NIT,U,V,H,ZF,CF,CF,CF,CHESTR,CODE1,
-     &      U,V,AT,DT,GAI_CPL%CHARR,GAI_CPL%SUSP,
+     &      U,V,AT,DT,GAIA_CHARR,GAIA_SUSP,
      &      DIRMOY,HM0,TPR5,ORBVEL,.TRUE.,
      &      ROEAU,GRAV)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA_INIT'

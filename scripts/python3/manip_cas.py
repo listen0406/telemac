@@ -51,7 +51,7 @@ def add_module_arg(parser):
     parser.add_argument(
         "module",
         choices=['postel3d', 'telemac2d', 'telemac3d', 'tomawac', 'artemis',
-                 'sisyphe', 'gaia', 'waqtel', 'khione', 'stbtel'],
+                 'gaia', 'waqtel', 'khione', 'stbtel'],
         help="Name of the module")
     return parser
 

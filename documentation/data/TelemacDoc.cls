@@ -64,7 +64,6 @@
 
 \DeclareOption{Telemac2D}{\colorlet{ColorBase1}{EdfBlue}}
 \DeclareOption{Telemac3D}{\colorlet{ColorBase1}{T3D}}
-\DeclareOption{Sisyphe}{\colorlet{ColorBase1}{Sand}}
 \DeclareOption{Gaia}{\colorlet{ColorBase1}{Sand}}
 \DeclareOption{Nestor}{\colorlet{ColorBase1}{Sand}}
 \DeclareOption{Tomawac}{\colorlet{ColorBase1}{OceanWaveBlue}}
@@ -118,7 +117,6 @@
 \newcommand{\telma}{{\scshape Telemac-Mascaret}\xspace}
 \newcommand{\telemacsystem}{{\scshape Telemac-Mascaret system}\xspace}
 \newcommand{\telemac}[1]{{\scshape Telemac-#1}\xspace}
-\newcommand{\sisyphe}{{\scshape Sisyphe}\xspace}
 \newcommand{\stbtel}{{\scshape Stbtel}\xspace}
 \newcommand{\tomawac}{{\scshape Tomawac}\xspace}
 \newcommand{\artemis}{{\scshape Artemis}\xspace}
