@@ -1,22 +1,12 @@
 [general]
 path: <root>|sources|api
 module: api
-liborder: special damocles parallel hermes bief nestor ad tomawac sisyphe waqtel khione gaia telemac2d gretel partel telemac3d artemis api
+liborder: special damocles parallel hermes ad bief tomawac nestor waqtel khione gaia telemac2d gretel partel telemac3d artemis api
 name: api
 
 [ad]
 path: <root>|sources|utils|ad
-files: ad_sisyphe_begin.f
-  ad_sisyphe_end.f
-  ad_sisyphe_initialisation_begin.f
-  ad_sisyphe_initialisation_end.f
-  ad_sisyphe_looprecords_begin.f
-  ad_sisyphe_looprecords_end.f
-  ad_sisyphe_subiteration_begin.f
-  ad_sisyphe_subiteration_end.f
-  ad_sisyphe_timestep_begin.f
-  ad_sisyphe_timestep_end.f
-  ad_telemac2d_begin.f
+files: ad_telemac2d_begin.f
   ad_telemac2d_end.f
   ad_telemac2d_subiteration_begin.f
   ad_telemac2d_subiteration_end.f
@@ -53,23 +43,18 @@ files: ad_sisyphe_begin.f
 path: <root>|sources|api
 files: api_handle_error.f
   api_instance_art.f
-  api_instance_sis.f
   api_instance_t2d.f
   api_instance_t3d.f
   api_instance_wac.f
-  api_handle_var_sis.f
   api_handle_var_t2d.f
-  api_coupling.f
   api_handle_var_art.f
   api_handle_var_t3d.f
   api_handle_var_wac.f
   api_run_art.f
-  api_run_sis.f
   api_run_t2d.f
   api_run_t3d.f
   api_run_wac.f
   api_interface.f
-  example_cpl_t2d_sis.f
   homere_api.F
 
 [artemis]
@@ -792,6 +777,7 @@ files: declarations_gaia.f
   settling_vel.f
   shields.f
   gaia_init.F
+  lecdon_split_outputpoints.f
 
 [gretel]
 path: <root>|sources|utils|gretel
@@ -976,141 +962,6 @@ files: declarations_partel.f
   c_binding.F
   partitioner.F
   partel.F
-
-[sisyphe]
-path: <root>|sources|sisyphe
-files: declarations_sisyphe.f
-  interface_sisyphe_bedload.f
-  interface_sisyphe_suspension.f
-  interface_sisyphe.f
-  deall_sisyphe.f
-  lecdon_split_outputpoints.f
-  nomvar_sisyphe.f
-  lecdon_sisyphe.f
-  ad_get_sisyphe.F
-  read_sections_sisyphe.f
-  point_sisyphe.f
-  ad_set_sisyphe.F
-  bedload_diffin.f
-  bedload_nerbed_vf.f
-  flusec_sis.f
-  bedload_solvs_fe.f
-  bedload_solvs_vf.f
-  bedload_evol.f
-  bedload_effpnt.f
-  bedload_direction.f
-  bedload_interact.f
-  bedload_bailard.f
-  integ.f
-  bedload_bijker.f
-  bedload_calcdw.f
-  bedload_dibwat.f
-  bedload_einst.f
-  bedload_engel.f
-  bedload_engel_cc.f
-  bedload_hunz_meyer.f
-  bedload_meyer.f
-  bedload_seccurrent.f
-  bedload_soulsby.f
-  bedload_vanrijn.f
-  bedload_wilcock_crowe.f
-  user_qsform.f
-  qsform.f
-  bedload_formula.f
-  bedload_hiding_factor.f
-  bedload_solidischarge.f
-  nestor_interface.f
-  bedload_main.f
-  bilan_sisyphe.f
-  calcuw.f
-  user_condim_sisyphe.f
-  condim_sisyphe.f
-  condis_sisyphe.f
-  read_fic_conc.f
-  user_cgl.f
-  cgl.f
-  disimp.f
-  user_qgl.f
-  qgl.f
-  user_conlit.f
-  conlit.f
-  corstr_sisyphe.f
-  cvsp_outputfiles.f
-  cvsp_add_fraction.f
-  cvsp_add_section.f
-  cvsp_p.f
-  cvsp_check_f.f
-  layers_p.f
-  cvsp_check_steady.f
-  cvsp_integrate_volume.f
-  cvsp_compress_brut.f
-  cvsp_compress_dp.f
-  user_cvsp_db.f
-  cvsp_db.f
-  cvsp_alt.f
-  cvsp_check_l.f
-  cvsp_check_anything.f
-  cvsp_check_mass_bilan.f
-  cvsp_make_actlay.f
-  cvsp_compress_clean.f
-  cvsp_rm_fraction.f
-  cvsp_write_profile.f
-  cvsp_main.f
-  entete_sisyphe.f
-  fluxpr_sisyphe.f
-  flusec_sisyphe.f
-  init_constant.F
-  cvsp_output_init.f
-  cvsp_init.f
-  user_init_compo.f
-  init_compo.f
-  init_avai.f
-  user_init_compo_coh.f
-  init_compo_coh.f
-  init_mixte.f
-  vitchu_sisyphe.f
-  init_sediment.f
-  condim_susp.f
-  suspension_bijker.f
-  suspension_fredsoe.f
-  suspension_rouse.f
-  suspension_sandflow.f
-  suspension_vanrijn.f
-  init_transport.f
-  init_zero.f
-  layer.f
-  maxslope.f
-  user_mean_grain_size.f
-  mean_grain_size.f
-  user_noerod.f
-  noerod.f
-  user_predes.f
-  predes.f
-  rescue_sisyphe.f
-  rescue_sisyphe_notperma.f
-  sis_arret.f
-  suspension_bilan.f
-  suspension_bilan_coh.f
-  suspension_conv.f
-  suspension_miles.f
-  suspension_depot.f
-  suspension_erosion.f
-  suspension_erosion_coh.f
-  suspension_evol.f
-  suspension_flux_mixte.f
-  suspension_listing.f
-  suspension_computation.f
-  suspension_dispersion.f
-  suspension_main.f
-  tassement.f
-  tassement_2.f
-  coefro_sisyphe.f
-  ride.f
-  ride_vr.f
-  ks_sisyphe.f
-  tobw_sisyphe.f
-  tob_sisyphe.f
-  sisyphe.F
 
 [special]
 path: <root>|sources|utils|special
@@ -1545,6 +1396,8 @@ files: declarations_telemac3d.f
   telemac3d.F
   user_compute_settling_vel.f
   user_hindering_formula.f
+  user_noerod.f
+  noerod.f
 
 [tomawac]
 path: <root>|sources|tomawac

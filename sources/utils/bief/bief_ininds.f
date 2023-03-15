@@ -300,7 +300,7 @@
 !-----------------------------------------------------------------------
 !
 !     IF(NPLAN.GT.1) : AVOIDS ERASING WHAT HAS BEEN DONE BY A PREVIOUS
-!                      CALL BY TELEMAC-3D WHEN COUPLING WITH SISYPHE
+!                      CALL BY TELEMAC-3D WHEN COUPLING WITH GAIA
 !
 !
       IF(NPLAN.GT.1) THEN

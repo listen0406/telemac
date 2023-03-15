@@ -86,7 +86,7 @@
      &                        )
 !
 !
-! LEOPRD aus T2D, GRAFCOUNT in gaia.f and sisyphe.F
+! LEOPRD aus T2D, GRAFCOUNT in gaia.f
 !
 !
 ! NO QUASI BUBBLE SUPPORTED
@@ -138,7 +138,7 @@
      &                            , NOMBLAY    !  Number of LAYers
      &                            , NSICLA     !  Number of SIze CLAsses
      &                            , LT         !  Telemac time step
-     &                            , DT         !  duration of Sisyphe time step
+     &                            , DT         !  duration of GAIA time step
      &                            , AT0        !  time
      &                            , ES(1:NPOIN,1)   !(non const.) thickness of active laver [m]
      &                            , ZF%R       !  bottom [m+NN]

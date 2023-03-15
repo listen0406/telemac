@@ -7,13 +7,13 @@ variable is well taken into account.
 \section{Description of the cases}
   
 Several case of coupling are tested. The first one is inheritaded from case
-littoral but to simplify we erased the coupling with (sisyphe/gaia) (steering file
+littoral but to simplify we erased the coupling with (gaia) (steering file
 {\it t2d\_littoral.cas}). From this case, we also test the tel2tom technic. We
 remind here that this technic allows us to couple telemac2d and tomawac on
 different meshes and different domain. First we test the technic on the same mesh
 (steering file {\it t2d\_same.cas}) and then on different meshes (steering file
 {\it t2d\_different.cas}). In the case of different mesh tomawac is calculated on a
-coarser mesh but a little bit bigger.  
+coarser mesh but a little bit bigger.
 
 In a second time, we are testing the coupling with wind in 3 dimension.
 Note that the wind is still in 2D since \tomawac uses a 2D wind. The first case is

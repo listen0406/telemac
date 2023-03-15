@@ -15,23 +15,12 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 0
-        self.tags = ['telemac2d', 'sisyphe', 'gaia', 'nestor']
+        self.tags = ['telemac2d', 'gaia', 'nestor']
 
     def _pre(self):
         """
         Defining the studies
         """
-        #============ nestor1 + sis ====================================
-        # scalar mode
-        self.add_study('vnv_sis1', 'telemac2d', 't2d_nestor1_sis.cas')
-
-        # parallel mode
-        cas = TelemacCas('t2d_nestor1_sis.cas', get_dico('telemac2d'))
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('vnv_sis2', 'telemac2d', 't2d_nestor1_sis_par.cas', cas=cas)
-
-        del cas
-
         #============ nestor1 + gai ====================================
         # scalar mode
         self.add_study('vnv_gai1', 'telemac2d', 't2d_nestor1_gai.cas')
@@ -50,19 +39,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        #============ nestor1 + sis ====================================
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_sis1:SISRES',
-                            'sis_ref_nestor1.slf',  eps=[1.e-6])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_sis2:SISRES',
-                            'sis_ref_nestor1.slf',  eps=[1.e-6])
-
-        # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_sis1:SISRES',
-                            'vnv_sis2:SISRES',  eps=[1.e-6])
-
         #============ nestor1 + gai ====================================
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_gai1:GAIRES',
@@ -75,10 +51,6 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_gai1:GAIRES',
                             'vnv_gai2:GAIRES',  eps=[1.e-6])
-
-
-
-
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_gai1:T2DRES',

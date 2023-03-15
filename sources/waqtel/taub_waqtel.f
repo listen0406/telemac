@@ -9,7 +9,6 @@
 !***********************************************************************
 !
 !brief    COMPUTES BED SHEAR STRESS FOR WAQTEL.
-!+        SEE THE USE OF TOB_SISYPHE
 !
 !
 !

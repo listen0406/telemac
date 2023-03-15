@@ -49,7 +49,6 @@
 !+   WC changed into S3D_WCS
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |-->| QUADRATIC FRICTION COEFFICIENT (NOT USED)
 !| DT             |-->| TIME STEP
 !| GRAV           |-->| GRAVITY ACCELERATION
 !| HN             |-->| WATER DEPTH AT TIME N
@@ -65,7 +64,6 @@
 !| S3D_FLUER      |<->| EROSION  FLUX
 !| S3D_HDEP       |<->| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
 !| S3D_ICQ        |-->| FLAG FOR REFERENCE CONCENTRATION FORMULA
-!| S3D_KSPRATIO   |-->| NOT USED
 !| S3D_MIXTE      |-->| LOGICAL, MIXED SEDIMENTS OR NOT
 !| S3D_RHOS       |-->| SEDIMENT DENSITY
 !| S3D_SETDEP     |-->| OPTION FOR THE TREATMENT OF SETTLING VELOCITY
@@ -77,11 +75,12 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC3D, ONLY: KARMAN,PRANDTL,FICT
+      USE DECLARATIONS_TELEMAC3D, ONLY: KARMAN, PRANDTL, FICT, IELM2H,
+     &                                  MESH2D
 !
       USE INTERFACE_TELEMAC3D, EX_ERODNC => ERODNC
-!     TRIGGERS A PGI COMPILER ERROR
-      USE INTERFACE_SISYPHE,ONLY:SUSPENSION_FREDSOE,SUSPENSION_VANRIJN
+      USE INTERFACE_GAIA, ONLY:SUSPENSION_FREDSOE_GAIA,
+     &                         SUSPENSION_VANRIJN_GAIA
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -111,6 +110,7 @@
 !
       INTEGER IPOIN,I
       DOUBLE PRECISION USTAR, ROUSE, ROUSE_Z, DELTAZ, QS
+      TYPE(BIEF_OBJ) RATIO_TOCE
 !
       INTRINSIC MIN,MAX
 !
@@ -128,30 +128,33 @@
 !
 !     SO FAR S3D_DMOYIS A CONSTANT
 !
+!     ALLOCATE A DUMMY RATIO_TOCE TO USE THE GAIA SUBROUTINES IN PLACE
+!     OF THE PREVIOUS SISYPHE ONES
+      CALL BIEF_ALLVEC(1, RATIO_TOCE, 'RATIO_TOCE', IELM2H, 1, 1,
+     &                 MESH2D)
+      RATIO_TOCE%R(:) = 1
+!
       IF(S3D_ICQ.EQ.1) THEN
         CALL OS('X=CY    ', X=ZREF, Y=S3D_DMOY, C=2.D0)
-        CALL SUSPENSION_FREDSOE(S3D_DMOY%R(1),TOB, NPOIN2,
-     &                        GRAV,RHO0,S3D_RHOS,S3D_AC,S3D_CREF)
+        CALL SUSPENSION_FREDSOE_GAIA(S3D_DMOY%R(1),TOB, NPOIN2,
+     &                              GRAV,RHO0,S3D_RHOS,S3D_AC,S3D_CREF,
+     &                              RATIO_TOCE)
         CALL OS('X=CY    ', X=ZREF, Y=S3D_DMOY, C=2.D0)
       ELSEIF(S3D_ICQ.EQ.3) THEN
         CALL OS('X=CY    ', X=ZREF, Y=RUGOF, C=0.5D0)
-        CALL SUSPENSION_VANRIJN(S3D_DMOY%R(1),TOB,NPOIN2,
-     &                          GRAV,RHO0,S3D_RHOS,1.D-06,1.D-06,
-     &                          S3D_AC,S3D_CREF,ZREF)
+        CALL SUSPENSION_VANRIJN_GAIA(S3D_DMOY%R(1),TOB,NPOIN2,
+     &                               GRAV,RHO0,S3D_RHOS,1.D-06,1.D-06,
+     &                               S3D_AC,S3D_CREF,ZREF,
+     &                               RATIO_TOCE)
       ENDIF
 !
-!     UNITS FOR S3D_CREFG/L, NOT LIKE IN SISYPHE
-!
-      CALL OS('X=CX    ',X=S3D_CREF,C=S3D_RHOS)
-!
-!     JMH ON 05/05/2014
 !     Following lines put under condition of S3D_SETDEP=1, they change a
 !     lot the test case depot (76 cm of deposition at the
 !     entrance, while the bed should not evolve too much, as
 !     we simulate a Rouse profile. Lines below are probably compatible
 !     with S3D_FLUDPTdone when S3D_SETDEP=1.
 !
-!     CV: Extrapolation of Rouse profile from ZREF to 1/2 or 1/4 of first grid mesh
+!     Extrapolation of Rouse profile from ZREF to 1/2 or 1/4 of first grid mesh
 !
       IF(S3D_SETDEP.EQ.1) THEN
 !
@@ -182,8 +185,8 @@
         ENDDO
 
       ELSE
-
-        DO I=1,NPOIN2
+!
+      DO I=1,NPOIN2
 !
 !       COMPUTES THE EROSION FLUX
 !
@@ -193,10 +196,6 @@
 !
 !       S3D_CFDEPIN KG/M3 ( ~ 0.65 S3D_RHOS)
         QS=S3D_CFDEP*S3D_HDEP(I)
-!
-!       LAYER THICKNESS AFTER EROSION
-!
-!CV     S3D_HDEP(I)=MAX(0.D0,S3D_HDEP(I)-(S3D_FLUER(I)*DT/S3D_CFDEP))
 !
 !       LIMITS THE EROSION FLUX
 !
