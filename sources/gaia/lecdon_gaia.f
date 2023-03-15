@@ -585,7 +585,6 @@
       ALPHA       = MOTREA( ADRESS(2,261) )
 ! UM: MOFAC-Factor
       MOFAC       = MOTREA( ADRESS(2,262) )
-      MOFAC_BED   = MOTREA( ADRESS(2,263) )
 !
       CGEL= MOTREA( ADRESS(2,29) )
       CINI= MOTREA( ADRESS(2,35) )
@@ -608,6 +607,7 @@
       BANDEC       = MOTLOG( ADRESS(3,  3) )
       VALID        = MOTLOG( ADRESS(3,  4) )
       CONV_WAVES   = MOTLOG( ADRESS(3,  5) )
+      OUTPUT_MOFAC = MOTLOG( ADRESS(3,  6) )
       SUSP_SAND    = MOTLOG( ADRESS(3,  7) )
       CHARR        = MOTLOG( ADRESS(3,  8) )
       HOULE        = MOTLOG( ADRESS(3, 10) )
@@ -971,9 +971,7 @@
       ENDIF
 !
 !     MORPHOLOGICAL FACTOR
-      IF( ((ABS(MOFAC - 1.D0).GT.1E-8) .OR.
-     &    (ABS(MOFAC_BED - 1.D0).GT.1E-8))
-     &  .AND.BED_MODEL.NE.1)THEN
+      IF ((ABS(MOFAC - 1.D0).GT.1E-8).AND.BED_MODEL.NE.1) THEN
         WRITE(LU,*)'MORPHOLOGICAL FACTOR IS NOT RECOMMANDED
      &              WITH BED MODEL AND CONSOLIDATION
      &              ->DISTORSION OF TIME'

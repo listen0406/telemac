@@ -1,6 +1,12 @@
 Latest developments on main
 ===========================
 
+GAIA: update for morphological factor, changes:
+- keyword MORPHOLOGICAL FACTOR ON BED EVOLUTION is replaced by MORPHOLOGICAL
+FACTOR
+- keyword MORPHOLOGICAL FACTOR ON TIME SCALE is removed
+- new keyword OUTPUT TIME FOR MORPHOLOGICAL FACTOR
+
 GAIA: coefficients of Swart formula are now equal to the ones of the original
 formula, without any truncation.
 
