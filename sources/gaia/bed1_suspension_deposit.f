@@ -33,7 +33,7 @@
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       !not needed to take deposition into account during deposition
-      IF (AT0.LT.SPINUP_TIME) THEN
+      IF (AT0.LE.SPINUP_TIME) THEN
         RETURN
       ENDIF
 

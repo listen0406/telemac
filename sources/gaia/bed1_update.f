@@ -45,9 +45,6 @@
 !     to do for all the layers if masses are updated/computed somewhere before
 !     VARIOUS MASSES ARE STILL IN [kg/m2]
 
-!      IF (AT0.GE.SPINUP_TIME) THEN
-!        RETURN
-!      ENDIF
 
       DO IPOIN = 1,NPOIN
 !

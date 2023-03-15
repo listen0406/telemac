@@ -338,7 +338,7 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'END_BEDLOAD_EVOL'
 
           !No evolution during spinup
-          IF (AT0.LT.SPINUP_TIME) THEN
+          IF (AT0.LE.SPINUP_TIME) THEN
              CALL OS('X=0     ', EVCL_MB%ADR(K)%P)
           ENDIF
 

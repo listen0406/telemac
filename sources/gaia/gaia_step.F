@@ -193,7 +193,7 @@
 !
 
       !otake into account spinup
-      IF (AT0.GE.SPINUP_TIME) THEN
+      IF (AT0.GT.SPINUP_TIME) THEN
 !=======================================================================
 !
 !     MAXIMUM BOTTOM SLOPE : EVOL IN T1
