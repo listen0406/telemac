@@ -74,8 +74,10 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY: CHAIN,LISTE_FS,DEJA_FS,NSEG_FS,
      &                                  VOLNEG_FS,VOLPOS_FS,VLX_FS,
-     &                                  OLD_METHOD_FS,DEJA_FS
+     &                                  OLD_METHOD_FS,DEJA_FS,VLX_TA,
+     &     NTRAC,IND_SED,T
 !
+      USE DECLARATIONS_GAIA, ONLY : NSUSP_TEL,LOGROUSE
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -97,9 +99,9 @@
       INTEGER, PARAMETER :: NSEMAX = 200
 !
       INTEGER IELEM,IEL,I1,I2,I3,J1,J2,J3,ELBEST,IGBEST,ILBEST,IELMH
-      INTEGER ILPREC,ISEG,ISEC,NSEC,PT,DEP,ARR,IELMU,ERR
+      INTEGER ILPREC,ISEG,ISEC,NSEC,PT,DEP,ARR,IELMU,ERR,ITRAC,ISED
 !
-      DOUBLE PRECISION DIST,DIST1,DIST2,DIST3
+      DOUBLE PRECISION DIST,DIST1,DIST2,DIST3,TA1,TA2
       DOUBLE PRECISION H1,H2,X1,Y1,X2,Y2,UN1,UN2,NX,NY,SUR6
 !
       LOGICAL OK
@@ -120,6 +122,8 @@
       ALLOCATE(VOLPOS_FS(NCP)          ,STAT=ERR)
       ALLOCATE(NSEG_FS(NCP)            ,STAT=ERR)
       ALLOCATE(LISTE_FS(NCP,NSEMAX,2)  ,STAT=ERR)
+      IF (NTRAC.GT.0)
+     &ALLOCATE(VLX_TA(NCP,NTRAC)       ,STAT=ERR)
       CALL CHECK_ALLOCATE(ERR, "FLUSEC:LISTE_FS")
 !
       IF (.NOT.ALLOCATED(CHAIN)) OLD_METHOD_FS=.TRUE.
@@ -225,6 +229,7 @@
           VOLPOS_FS(ISEC)=0.0D0
           NSEG_FS(ISEC) = CHAIN(ISEC)%NSEG
           LISTE_FS(ISEC,:,:)=0
+          IF(NTRAC.GT.0) VLX_TA(ISEC,:) = 0.D0
           DO ISEG=1,NSEG_FS(ISEC)
             LISTE_FS(ISEC,ISEG,1) = CHAIN(ISEC)%LISTE(ISEG,1)
             LISTE_FS(ISEC,ISEG,2) = CHAIN(ISEC)%LISTE(ISEG,2)
@@ -322,6 +327,7 @@
 !
       DO ISEC = 1 , NSEC
       VLX_FS(ISEC) = 0.D0
+      IF(NTRAC.GT.0) VLX_TA(ISEC,:) = 0.D0   
       IF(NSEG_FS(ISEC).GE.1) THEN
 !
       IF(COMFLU) THEN
@@ -343,10 +349,29 @@
       DO ISEG = 1 , NSEG_FS(ISEC)
         I1   = LISTE_FS(ISEC,ISEG,1)
         VLX_FS(ISEC) = VLX_FS(ISEC) + CV1%R(I1)
+        DO ITRAC=1,IND_SED-1 ! tracer
+           VLX_TA(ISEC,ITRAC) = VLX_TA(ISEC,ITRAC) +
+     &  CV1%R(I1)*T%ADR(ITRAC)%P%R(I1)
+        END DO
+        DO ITRAC=IND_SED,IND_SED+NSUSP_TEL-1 ! sediments
+           ISED = ITRAC-IND_SED+1
+           VLX_TA(ISEC,ITRAC) = VLX_TA(ISEC,ITRAC) +
+     &   CV1%R(I1)*T%ADR(ITRAC)%P%R(I1)*LOGROUSE%ADR(ISED)%P%R(I1)
+        END DO
       ENDDO
 !     LAST SEGMENT, ADDING THE LAST POINT
       I2   = LISTE_FS(ISEC,NSEG_FS(ISEC),2)
       VLX_FS(ISEC) = VLX_FS(ISEC) + CV1%R(I2)
+      DO ITRAC=1,IND_SED-1 ! tracer
+         VLX_TA(ISEC,ITRAC) = 0.5D0*
+     &    (VLX_TA(ISEC,ITRAC) + CV1%R(I2)*T%ADR(ITRAC)%P%R(I2))
+      END DO
+      DO ITRAC=IND_SED,IND_SED+NSUSP_TEL-1 ! sediments
+         ISED = ITRAC-IND_SED+1
+         VLX_TA(ISEC,ITRAC) = 0.5D0*
+     &        ( VLX_TA(ISEC,ITRAC) + CV1%R(I2)*T%ADR(ITRAC)%P%R(I2)
+     &        * LOGROUSE%ADR(ISED)%P%R(I2) )
+      END DO
 !
 !     WHEN BOTH UPWIND AND DOWNSTREAM ELEMENTS ARE TAKEN INTO ACCOUNT
 !     WITH DIFFERENT SIGNS, WE GET TWICE THE FLUX
@@ -372,8 +397,22 @@
           UN1= U%R(I1)*NX + V%R(I1)*NY
           UN2= U%R(I2)*NX + V%R(I2)*NY
           VLX_FS(ISEC) = VLX_FS(ISEC)
-     &                  + ((H1+H2)*(UN1+UN2)+H2*UN2+H1*UN1)*SUR6
-        ENDDO
+     &         + ((H1+H2)*(UN1+UN2)+H2*UN2+H1*UN1)*SUR6
+          DO ITRAC=1,IND_SED-1 ! normal tracer
+            TA1 = T%ADR(ITRAC)%P%R(I1)
+            TA2 = T%ADR(ITRAC)%P%R(I2)
+            VLX_TA(ISEC,ITRAC) = VLX_TA(ISEC,ITRAC)
+            ! hier noch mal schauen!
+     &    + ((H1*TA1+H2*TA2)*(UN1+UN2)+H2*TA2*UN2+H1*TA1*UN1)*SUR6          
+         END DO
+          DO ITRAC=IND_SED,IND_SED+NSUSP_TEL-1 ! suspension
+            ISED = ITRAC-IND_SED+1        
+            TA1 = T%ADR(ITRAC)%P%R(I1)*LOGROUSE%ADR(ISED)%P%R(I1)
+            TA2 = T%ADR(ITRAC)%P%R(I2)*LOGROUSE%ADR(ISED)%P%R(I2)
+            VLX_TA(ISEC,ITRAC) = VLX_TA(ISEC,ITRAC)
+     &      + ((H1*TA1+H2*TA2)*(UN1+UN2)+H2*TA2*UN2+H1*TA1*UN1)*SUR6          
+         END DO         
+       ENDDO
 !
       ENDIF
 !
@@ -394,7 +433,7 @@
 !
       CALL FLUXPR_TELEMAC2D
      &  (NSEC,CTRLSC,VLX_FS,VOLNEG_FS,VOLPOS_FS,INFO,TPS,
-     &   NSEG_FS,NCSIZE,CUMFLO)
+     &   NSEG_FS,NCSIZE,CUMFLO,VLX_TA)
 !
 !-----------------------------------------------------------------------
 !

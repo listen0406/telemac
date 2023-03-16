@@ -216,7 +216,9 @@
 !          COMPUTES THE EVOLUTIONS FOR THIS CYCLE OF TIMESTEP
 !          AND UPDATES AFTER THIS COMPUTATION
 !=====================================================================
-
+! only for 2D
+      IF(SUSP.AND.NSAND.GE.1.AND.CODE(1:9).EQ.'TELEMAC2D')
+     &CALL PROD_LOG_ROUSE
       CALL GAIA_BALANCE(ZF_TEL,TELNIT)
 !
 !=====================================================================

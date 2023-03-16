@@ -662,6 +662,7 @@ files: declarations_gaia.f
   suspension_compute_cae.f
   bed1_suspension_erode.f
   gaia_suspension_erode.f
+  prod_log_rouse.f
   predes_gaia.f
   gaia_write_results.f
   gaia_step.F

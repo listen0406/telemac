@@ -363,6 +363,10 @@
       TYPE(BIEF_OBJ), TARGET ::  UCONV_GAI,VCONV_GAI
       LOGICAL :: CONV_GAI_POINTER
 !
+!>    Correction factor for product of log and rouse profile
+!
+      TYPE(BIEF_OBJ), TARGET ::  LOGROUSE      
+!
 !>    Propagation height
 !
       TYPE(BIEF_OBJ), TARGET :: HPROP

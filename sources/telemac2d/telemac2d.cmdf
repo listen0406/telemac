@@ -672,6 +672,7 @@ files: declarations_gaia.f
   gaia_step.F
   eqcae_bc_gaia.f
   gaia_suspension_conv.f
+  prod_log_rouse.f
   suspension_miles_gaia.f
   suspension_rouse_gaia.f
   prep_advection_gaia.f

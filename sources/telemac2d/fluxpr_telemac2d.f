@@ -2,7 +2,7 @@
                     SUBROUTINE FLUXPR_TELEMAC2D
 !                   ***************************
 !
-     &(NSEC,CTRLSC,FLX,VOLNEG,VOLPOS,INFO,TPS,NSEG,NCSIZE,CUMFLO)
+     &(NSEC,CTRLSC,FLX,VOLNEG,VOLPOS,INFO,TPS,NSEG,NCSIZE,CUMFLO,FLX_TA)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -54,7 +54,7 @@
       USE BIEF_DEF, ONLY: IPID
       USE DECLARATIONS_TELEMAC2D, ONLY: T2D_FILES,T2DSEO,CHAIN,TITCAS,
      &                                  WORK_FPR, OLD_METHOD_FPR,
-     &                                  INIT_FPR, NSEO_FPR
+     &                  INIT_FPR, NSEO_FPR,LISPRD,LT,NTRAC
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN,P_SUM
       IMPLICIT NONE
@@ -65,14 +65,14 @@
       INTEGER, INTENT(IN)          :: CTRLSC(*)
       INTEGER, INTENT(IN)          :: NSEG(NSEC)
       LOGICAL, INTENT(IN)          :: INFO,CUMFLO
-      DOUBLE PRECISION, INTENT(IN) :: FLX(NSEC)
+      DOUBLE PRECISION, INTENT(IN) :: FLX(NSEC),FLX_TA(NSEC,NTRAC)
       DOUBLE PRECISION, INTENT(IN) :: VOLNEG(NSEC),VOLPOS(NSEC)
       DOUBLE PRECISION, INTENT(IN) :: TPS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
-      INTEGER ISEC,II,ERR
+      INTEGER ISEC,II,ERR,ITRAC
       CHARACTER(LEN=16), PARAMETER :: FMTZON='(4(1X,1PG21.14))'
       DOUBLE PRECISION :: DTMP1,DTMP2,DTMP3,DTMP4
 !
@@ -107,7 +107,15 @@
 137   FORMAT(1X,/,1X,'CONTROL SECTION NUMBER ',1I2,
      &               ' (BETWEEN POINTS ',1I5,' AND ',1I5,')',//,5X,
      &               'DISCHARGE: '                 ,G16.7)
-!
+ 138  FORMAT(1X,/,1X,'CONTROL SECTION NUMBER ',1I2,
+     &     ' (BETWEEN POINTS ',1I5,' AND ',1I5,')',//,
+     &               'DISCHARGE FOR TRACER ',1I2,5X,G16.7)
+!     
+      DO ITRAC=1,NTRAC
+         WRITE(LU,138) ISEC,CTRLSC(1+2*(ISEC-1)),
+     &              CTRLSC(2+2*(ISEC-1)),ITRAC,
+     &              FLX_TA(ISEC,ITRAC)
+      END DO
       ENDDO
 !
       ELSE
@@ -159,7 +167,11 @@
             ELSE
               WRITE(LU,237) ISEC,TRIM(CHAIN(ISEC)%DESCR),
      &                      FLX(ISEC)
-            ENDIF
+           ENDIF
+              DO ITRAC=1,NTRAC
+                WRITE(LU,238) ISEC,TRIM(CHAIN(ISEC)%DESCR),
+     &                ITRAC, FLX_TA(ISEC,ITRAC)
+              END DO
 231   FORMAT(1X,/,1X,'CONTROL SECTION NUMBER ',1I2,
      &               ' (NAME ',A,')',//,5X,
      &               'DISCHARGE: '                 ,G16.7,/,5X,
@@ -167,7 +179,10 @@
      &               'POSITIVE VOLUME THROUGH THE SECTION: ',G16.7)
 237   FORMAT(1X,/,1X,'CONTROL SECTION NUMBER ',1I2,
      &               ' (NAME ',A,')',//,5X,
-     &               'DISCHARGE: '                 ,G16.7)
+     &     'DISCHARGE: '                 ,G16.7)
+ 238  FORMAT(1X,/,1X,'CONTROL SECTION NUMBER ',1I2,
+     &               ' (NAME ',A,')',//,
+     &               'DISCHARGE FOR TRACER : ',1I2,5X,G16.7)      
           ENDDO
 !
         ELSE
