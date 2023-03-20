@@ -1,6 +1,6 @@
-!                   ***************************
-                    SUBROUTINE BEDLOAD_SOLVS_FE
-!                   ***************************
+!                    ***************************
+                     SUBROUTINE BEDLOAD_SOLVS_FE
+!                    ***************************
 !
      &(MESH,S,EBOR,MASKEL,MASK,QSX,QSY,IELMT,NPOIN,NPTFR,KENT,KDIR,KDDL,
      & LIMTEC,DT,MSK,ENTET,T1,T2,T3,T4,T8,ZFCL,HZ,HZN,GLOSEG,DIMGLO,
@@ -141,6 +141,10 @@
       USE INTERFACE_SISYPHE, EX_BEDLOAD_SOLVS_FE => BEDLOAD_SOLVS_FE
       USE DECLARATIONS_SISYPHE, ONLY : DOFLUX,HN,HMIN_BEDLOAD
 !
+!     EXTRA PARAMETERS
+      USE DECLARATIONS_SISYPHE, ONLY : Z,ZF
+     & ,GRAV,XMVE,XMVS,PHISED,AC,MU,TOB,NSICLA,FDM,AM1_S,ZR, T5
+
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -162,6 +166,14 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER K,N,I1,I2,ISEG
+      
+      ! NEW PARAMETERS
+      INTEGER  I, ISED
+      DOUBLE PRECISION DZ,FACTOR_SLOPE,LENGTH_SEG,LENGTHZ_SEG,SLOPE_SEG
+      DOUBLE PRECISION TOBC,BETA
+      ! LI, ONLY CHANGE THIS PARAMETER (ZDIFF); IT IS THE THRESHOLD SLOPE
+      DOUBLE PRECISION, PARAMETER  :: ZDIFF = 0.02
+      INTEGER, PARAMETER :: LISFON = 1
 !
 !-----------------------------------------------------------------------
 !
@@ -198,19 +210,68 @@
 !
 !     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-!     FLODEL COMPUTED HERE, NOT IN POSITIVE_DEPTHS
+!     NEW SECTION JMH 10/06/2016: FLODEL COMPUTED HERE, NOT IN POSITIVE_DEPTHS
 !
       CALL FLUX_EF_VF(FLODEL%R,MESH%W%R,MESH%NSEG,MESH%NELEM,
      &                MESH%NELMAX,MESH%ELTSEG%I,MESH%ORISEG%I,
      &                MESH%IKLE%I,.TRUE.,2)
 !
+
+!     DETERMINE MEAN DEPTH AND DIFFERENCE WITH MEAN DEPTH
+      ! THRESHOLD
+
+
+! in T4 bottom is saved
+      CALL OS( 'X=Y     ' , X=T4  , Y=ZF )
+! in T4 is now the averaged bottom
+      CALL FILTER(T4,.TRUE.,T1,T2,AM1_S,'MATMAS          ',
+     &              1.D0,T1,T1,T1,T1,T1,T1,MESH,MSK,MASKEL,LISFON)
+! no averaging if rigid bed
+      DO I=1,NPOIN
+        IF(ABS(ZR%R(I)-ZF%R(I)).LT.1.D-3) THEN
+           T4%R(I) = ZF%R(I)
+        ENDIF
+      END DO
+! averaged bottom saving in prive1
+!      PRIVE%ADR(1)%P%R = T4%R
+
+! in T3 is the difference between averaged bottom and ZF
+! ZF - Zmean
+      CALL OS( 'X=Y-Z   ' , X=T3  , Y=ZF, Z=T4 )
+
+! Now make nondimensional using unsvd
+! TODO DOUBLE CHECK PARALLEL
+      DO I = 1,NPOIN
+         T3%R(I) = T3%R(I)*SQRT(UNSV2D%R(I))
+      ENDDO
+
+
 !     CANCELLING THE FLUXES TO AND FROM DRY POINTS
 !
       DO ISEG=1,NSEG
         I1=GLOSEG(ISEG,1)
         I2=GLOSEG(ISEG,2)
-        IF(HN%R(I1).LT.HMIN_BEDLOAD.OR.
-     &     HN%R(I2).LT.HMIN_BEDLOAD) FLODEL%R(ISEG)=0.D0
+        ! FLUX to dry node should be zero
+        IF(HN%R(I1).LT.HMIN_BEDLOAD) THEN
+            FLODEL%R(ISEG) = 0.D0 ! FLODEL%R(ISEG)/2.D0
+        ENDIF
+        IF(HN%R(I2).LT.HMIN_BEDLOAD) THEN
+            FLODEL%R(ISEG) = 0.D0 ! FLODEL%R(ISEG)/2.D0
+        ENDIF
+        ! Flux to a pos peak is reversed (no more sedimentation on a pos. peak)
+        IF(T3%R(I1).GT.ZDIFF.AND.FLODEL%R(ISEG).LT.0.D0) THEN
+            FLODEL%R(ISEG) = -1.D0 * FLODEL%R(ISEG)
+        ENDIF
+        IF(T3%R(I2).GT.ZDIFF.AND.FLODEL%R(ISEG).GT.0.D0) THEN
+            FLODEL%R(ISEG) = -1. D0 * FLODEL%R(ISEG)
+        ENDIF
+        ! Flux from a neg. peak is reversed (no more erosion on a neg. peak)
+        IF(T3%R(I1).LT.-ZDIFF.AND.FLODEL%R(ISEG).GT.0.D0) THEN
+            FLODEL%R(ISEG) = -1.D0 * FLODEL%R(ISEG)
+        ENDIF
+        IF(T3%R(I2).LT.-ZDIFF.AND.FLODEL%R(ISEG).LT.0.D0) THEN
+            FLODEL%R(ISEG) = -1.D0 * FLODEL%R(ISEG)
+        ENDIF
       ENDDO
 !
 !     END OF NEW SECTION (ONLY TRUE CHANGED INTO FALSE AFTER FLODEL IN THE NEXT CALL)

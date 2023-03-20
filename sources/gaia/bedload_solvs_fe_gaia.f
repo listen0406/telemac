@@ -70,7 +70,7 @@
       USE BIEF
       USE INTERFACE_GAIA, EX_BEDLOAD_SOLVS_FE => BEDLOAD_SOLVS_FE_GAIA
       USE DECLARATIONS_GAIA, ONLY : DOFLUX,HN,HMIN_BEDLOAD
-!
+      USE DECLARATIONS_GAIA, ONLY : ZF,ZR, OPTASS, PRODUC              ! EXTRA PARAMETERS -BAW      	  
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -92,6 +92,20 @@
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER K,N,I1,I2,ISEG
+!     NEW PARAMETERS -BAW                       GKS
+      LOGICAL, SAVE :: DEJA = .FALSE.
+      TYPE (BIEF_OBJ), SAVE :: AM1_S
+      INTEGER  I,LISFON, CFG(2)
+      DOUBLE PRECISION ZDIFF 
+      LISFON = 1
+      ZDIFF  = 0.02
+      CFG(1)    = OPTASS
+      CFG(2)    = PRODUC
+
+      IF(.NOT.DEJA) THEN
+        DEJA = .TRUE.
+        CALL BIEF_ALLMAT(AM1_S,'AM1_S ',IELMT,IELMT,CFG   ,'Q','Q',MESH)
+      ENDIF  
 !
 !-----------------------------------------------------------------------
 !
@@ -137,6 +151,29 @@
      &                MESH%NELMAX,MESH%ELTSEG%I,MESH%ORISEG%I,
      &                MESH%IKLE%I,.TRUE.,2)
 !
+!**** DETERMINE MEAN DEPTH AND DIFFERENCE WITH MEAN DEPTH -BAW   GKS **
+! in T4 bottom is saved
+      CALL OS( 'X=Y     ' , X=T4  , Y=ZF )      
+! in T4 is now the averaged bottom
+      CALL FILTER(T4,.TRUE.,T1,T2,AM1_S,'MATMAS          ',
+     &              1.D0,T1,T1,T1,T1,T1,T1,MESH,MSK,MASKEL,LISFON)
+! no averaging if rigid bed
+      DO I=1,NPOIN
+        IF(ABS(ZR%R(I)-ZF%R(I)).LT.1.D-3) THEN
+           T4%R(I) = ZF%R(I)
+        ENDIF
+      END DO  
+! in T3 is the difference between averaged bottom and ZF
+! ZF - Zmean
+      CALL OS( 'X=Y-Z   ' , X=T3  , Y=ZF, Z=T4 )
+
+! Now make nondimensional using unsvd
+! TODO DOUBLE CHECK PARALLEL
+      DO I = 1,NPOIN
+         T3%R(I) = T3%R(I)*SQRT(UNSV2D%R(I))
+      ENDDO   
+!     *****************************************************************
+
 !     CANCELLING THE FLUXES TO AND FROM DRY POINTS
 !
       DO ISEG=1,NSEG
@@ -145,6 +182,22 @@
         I2=GLOSEG(ISEG,2)
         IF(HN%R(I1).LT.HMIN_BEDLOAD.OR.
      &     HN%R(I2).LT.HMIN_BEDLOAD) FLODEL%R(ISEG)=0.D0
+        !***** BAW fix ***************************************** GKS **                                                 
+        ! Flux to a pos peak is reversed (no more sedimentation on a pos. peak)
+        IF(T3%R(I1).GT.ZDIFF.AND.FLODEL%R(ISEG).LT.0.D0) THEN
+            FLODEL%R(ISEG) = -1.D0 * FLODEL%R(ISEG)
+        ENDIF
+        IF(T3%R(I2).GT.ZDIFF.AND.FLODEL%R(ISEG).GT.0.D0) THEN
+            FLODEL%R(ISEG) = -1. D0 * FLODEL%R(ISEG)
+        ENDIF
+        ! Flux from a neg. peak is reversed (no more erosion on a neg. peak)
+        IF(T3%R(I1).LT.-ZDIFF.AND.FLODEL%R(ISEG).GT.0.D0) THEN
+            FLODEL%R(ISEG) = -1.D0 * FLODEL%R(ISEG)
+        ENDIF
+        IF(T3%R(I2).LT.-ZDIFF.AND.FLODEL%R(ISEG).LT.0.D0) THEN
+            FLODEL%R(ISEG) = -1.D0 * FLODEL%R(ISEG)
+        ENDIF
+        !************************************************************** 
       ENDDO
 !
 !     END OF NEW SECTION (ONLY TRUE CHANGED INTO FALSE AFTER FLODEL IN THE NEXT CALL)
