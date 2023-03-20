@@ -333,7 +333,7 @@
 !     DIRECTIONS AND FREQUENCIES, IF LIQUID BOUNDARY
 !     -----------------------------------------------------------------
 !
-      IF (.NOT.COMP_BND) THEN
+      IF ((.NOT.COMP_BND).OR.USEWAVEOBC) THEN
         IF(FLAG.OR.LIMSPE.EQ.7.OR.
      &   (IMP_FILE%NAME(1:1).NE.' ').OR.USEWAVEOBC.OR.REFLECTION) THEN
           DO IPTFR=1,NPTFR
