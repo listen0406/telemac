@@ -306,6 +306,10 @@
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE ANAVEN'
             CALL ANAVEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE ANAVEN'
+          ELSE  
+            !imdc-abr: call user_anaven anyway. this contains custom
+            !wind for this model      
+             CALL USER_ANAVEN      
           ENDIF
 !
 !         2.2 COMPUTES THE WIND DIRECTION
