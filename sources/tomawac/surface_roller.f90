@@ -197,6 +197,120 @@
 
 
 
+ !***********************************************************************
+
+!                   *****************************
+                    SUBROUTINE BORD_SURF_ROL(F_SURFROL)
+!                   *****************************
+!
+
+!
+!***********************************************************************
+! TOMAWAC
+!***********************************************************************
+!
+!>@brief BOUNDARY CONDITIONS FOR OF SURFACE ROLLERS
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!>@param[in,out] CF     Quadratic friction coefficient
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE DECLARATIONS_TOMAWAC
+      USE INTERFACE_PARALLEL
+      IMPLICIT NONE
+!
+!!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: F_SURFROL
+
+!
+!!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, PARAMETER :: OBC_TYPE = 0
+      INTEGER :: IPTFR, IPOIN, IDP, IELEM, IP
+      DOUBLE PRECISION, POINTER, DIMENSION(:) :: TMP
+      INTEGER, POINTER, DIMENSION(:) :: NR_TMP,MASK
+      INTEGER, POINTER, DIMENSION(:,:) :: IKLE
+
+!
+!-----------------------------------------------------------------------
+
+
+
+      IF (DEBUG_SR) THEN
+        WRITE (LU,*) 'START BORD_SURF_ROL'
+      ENDIF
+
+      !EXAMPLE 0: DO NOTHING
+      SELECT CASE (OBC_TYPE)
+          CASE (0)
+             RETURN
+      !EXAMPLE 1: SET VALUE ON BOUNDARY TO AVERAGE OF SURROUNDING NODES (KIND OF STUPID NEUMANN BOUNDARY)
+          CASE (1)
+             TMP=>TRA35
+             TMP = 0.0D0
+             NR_TMP=>ITR31
+             NR_TMP =0
+             MASK=>ITR32
+             MASK = 0
+             DO IPTFR=1,NPTFR
+                IPOIN = MESH%NBOR%I(IPTFR)
+                MASK(IPOIN)=IPTFR
+             ENDDO
+             IKLE(1:NELEM2,1:3)=>MESH%IKLE%I
+             DO IELEM=1,NELEM2
+               DO IDP =1,3
+                 IP = IKLE(IELEM,IDP)
+                 IF(MASK(IP).GT.0) THEN
+                    TMP(IPTFR) = TMP(IP)+F_SURFROL%R(IP)
+                    NR_TMP(IPTFR) = NR_TMP(IPTFR)+1
+                 ENDIF
+               ENDDO
+             ENDDO
+             IF (NCSIZE.GT.1) THEN
+               DO IPTFR=1,NPTFR
+                NR_TMP(IPTFR) =P_SUM(NR_TMP(IPTFR))
+                TMP(IPTFR)    =P_SUM(TMP(IPTFR))
+               ENDDO
+               !todo. optimize using p_isum_array and p_dsun_arrray (which does not exist)
+             ENDIF
+
+             DO IPTFR=1,NPTFR
+               IPOIN = MESH%NBOR%I(IPTFR)
+               F_SURFROL%R(IPOIN) = TMP(IPTFR)/DBLE(NR_TMP(IPTFR))
+             ENDDO
+      !EXAMPLE 2: SET SURFACE ROLLERS TO ZERO
+         CASE(2)
+             DO IPTFR=1,NPTFR
+               IPOIN = MESH%NBOR%I(IPTFR)
+               F_SURFROL%R(IPOIN) = 0.0D0
+             ENDDO
+      CASE DEFAULT
+        WRITE (LU,*) 'UNKNOWN OPTION FOR SURFACE ROLLER BOUNDARY CONDITION'
+        CALL PLANTE(1)
+      END SELECT
+
+
+
+      IF (DEBUG_SR) THEN
+        WRITE (LU,*) 'END BORD_SURF_ROL'
+      ENDIF
+
+
+
+
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+      END
+
+
+
+
+!***********************************************************************
+
 !***********************************************************************
 
 !                   *****************************
@@ -238,22 +352,22 @@
             IF (DEBUG_SR) THEN
               WRITE (LU,*) 'START PREPO_SURF_ROL'
             ENDIF
-    
-    
+
+
           !CALCULATE WAVE DIRECTIONS AND FREQEUNCY FROM SPECTRUM
-          
+
            CALL FPREAD(FREQ_ROL, TSTOT,NF, NDIRE, NPOIN2, 5.D0)
-    
+
            !TODO CHCK CONVENTION (CARTESIAN OR NAUTICAL)
            CALL TETMOY(DIR_ROL, TSTOT, NDIRE,NF,NPOIN2)
-    
-    
+
+
           !CALCULATE WAVE VELOCITIES (C=K/F)
           DO IPOIN2=1,NPOIN2
              CALL WNSCOU(K  , FREQ_ROL(IPOIN2)  , DEPTH(IPOIN2) )
              CROL(IPOIN2) =  K/FREQ_ROL(IPOIN2)
           ENDDO
-    
+
           !APPLY WAVE DIRECTIONS
           DO IPOIN2=1,NPOIN2
               COS_DIR(IPOIN2) = COS(DIR_ROL(IPOIN2))
@@ -261,14 +375,23 @@
           DO IPOIN2=1,NPOIN2
               SIN_DIR(IPOIN2) = SIN(DIR_ROL(IPOIN2))
           ENDDO
-    
+
           DO IPOIN2=1,NPOIN2
               CROLX%R(IPOIN2) = CROL(IPOIN2)*COS_DIR(IPOIN2)
           ENDDO
           DO IPOIN2=1,NPOIN2
               CROLY%R(IPOIN2) = CROL(IPOIN2)*SIN_DIR(IPOIN2)
           ENDDO
-    
+
+          !wetting drying
+          DO IPOIN2=1,NPOIN2
+              IF(DEPTH(IPOIN2).LT.PROMIN) THEN
+                  CROLX%R(IPOIN2)=0.0D0
+                  CROLY%R(IPOIN2)=0.0D0
+              ENDIF
+          ENDDO
+
+
           IF (DEBUG_SR) THEN
             WRITE (LU,*) 'END PREPO_SURF_ROL'
           ENDIF
@@ -327,11 +450,12 @@
           ENDIF
 
 
-      !TODO: BOUNDARY CONDITIONS (FROL = 0)
+          !SET BOUNDARY CONDITIONS
+          CALL BORD_SURF_ROL(FROL_OLD)
 
-      !CALL CHARACTERISTIC METHOD FOR PROPAGATION
+         !CALL CHARACTERISTIC METHOD FOR PROPAGATION
 
-      !TODO, CHECK THAT DRY POINTS ARE TAKEN INTO ACCOUNT
+         !TODO, CHECK THAT DRY POINTS ARE TAKEN INTO ACCOUNT
 
        CALL CHARAC(                                 &
           ! ZERO VARIABLES TOP ADVECT
