@@ -852,7 +852,9 @@
       NB_CLOSE => SNB_CLOSE%I
       
 !     ENERGY DISSIPATION DUE TO BREAKING WAVES
-      CALL BIEF_ALLVEC(1,DISSIP_BREAK ,'DISBRE',IELM2 , 1 , 2 ,MESH)      
+      CALL BIEF_ALLVEC(1,DISSIP_BREAK ,'DISBRE',IELM2 , 1 , 2 ,MESH)
+      DISSIP_BREAK%R = 0.0D0
+
 
 !-----------------------------------------------------------------------
 !
