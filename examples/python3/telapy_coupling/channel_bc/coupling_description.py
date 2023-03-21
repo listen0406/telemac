@@ -67,6 +67,6 @@ config_ch1d = {
 }
 config_ch2d = {
     "files": {
-        "cas": "../Input_Data/2d_rect/T2DCAS"
+        "cas": "../Input_Data/2d_rect/t2d_channel.cas"
     }
 }
