@@ -2269,16 +2269,17 @@ NIVEAU = 1
 AIDE =
 'Formule pour floculation :
 \begin{itemize}
+\item 0: Formule définie par l''utilisateur ;
 \item 1: Van Leussen ;
 \item 2: Soulsby et  al. (2013).
-\item 3: Formule définie par l''utilisateur
 \end{itemize}'
 AIDE1 =
 'Type of flocculation formula:
 \begin{itemize}
-\item 1: Van Leussen,
-\item 2: Soulsby et  al. (2013).
-\item 3: User''s defined formula
+\item 0: User defined formula ;
+\item 1: Van Leussen ;
+\item 2: Soulsby et al. (2013).
+
 \end{itemize}'
 /
 NOM = 'COEFFICIENT TRADUISANT LA FORMATION DES FLOCS'
