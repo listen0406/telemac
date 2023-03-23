@@ -26,10 +26,12 @@
 !| WCHU           |<--| SPATIALLY VARYING FALL VELOCITY
 !| UETCAR         |-->| SHEAR VELOCITY (USTAR) SQUARED AT THE BED
 !| WCHU           |<--| SPATIALLY VARYING FALL VELOCITY
+!| IPBOT          |-->| FIRST CRUSHED PLANE INDEX
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -38,6 +40,7 @@
       TYPE(BIEF_OBJ), INTENT(IN)      :: HN
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: WCHU
       INTEGER, INTENT(IN)             :: NPOIN2,NPOIN3,NPLAN
+!      INTEGER, INTENT(IN)             :: IPBOT(NPOIN2)      
       DOUBLE PRECISION, INTENT(IN)    :: UETCAR(NPOIN2),FC(NPOIN3)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -80,105 +83,106 @@
       DM4     = 1.D-16       !(D_MICRO)^4
       EXP1    = LITK*2.672D0
 !
+!     SET ALL THE SETTLING VELOCITIES TO MINUMUM VALUE TO START WITH
+      WCHU%R(:) = 0.0002D0
+
       DO IPOIN = 1,NPOIN2
 !
-!     TAKE USTAR DIRECTLY FROM TELEMAC
-      USTAR  = SQRT(UETCAR(IPOIN))
+!       CHECK FOR CRUSHED PLANES, AND ALSO LOW TURBULENCE 
+!       OR LOW SUSPENDED CONCENTRATION (FLOCS NEED BOTH)
+        IF (IPBOT%I(IPOIN).EQ.NPLAN-1
+     &    .OR.USTAR.LT.1.E-5.OR.FC(IP).LT.1.E-6) THEN
+          CYCLE
+        ENDIF
+      
+!       TAKE USTAR DIRECTLY FROM TELEMAC
+        USTAR  = SQRT(UETCAR(IPOIN))
 !
-        DO IPLAN=1,NPLAN
+!       LOOP THROUGH UNCRUSHED PLANES        
+        DO IPLAN=IPBOT%I(IPOIN)+1,NPLAN
 !
 !         3D NODE INDEX
           IP = IPOIN+NPOIN2*(IPLAN-1)
 !
-!         LIMIT THE SETTLING VELOCITY IN VERY SHALLOW WATER
-!         THIS WILL USUALLY BE UNNECESSARY SINCE HMIN IS USUALLY LARGER
-          IF(HN%R(IPOIN).LT.0.01D0.OR.USTAR.LT.0.00001.OR.
-     &      FC(IP).LT.1.E-6) THEN
-!           if inside loop?
-            WCHU%R(IP) = 0.0002D0
-          ELSE
+!         COMPUTE DIMENSIONLESS CONCENTRATION IN SAME WAY AS SOULSBY
+!         (I.E USING WATER DENSITY)
 !
-!           COMPUTE DIMENSIONLESS CONCENTRATION IN SAME WAY AS SOULSBY
-!           (I.E USING WATER DENSITY)
-!
-!           NOTE ALSO: TRACERS ARE TREATED AS DIMENSIONLESS HERE.
+!         NOTE ALSO: TRACERS ARE TREATED AS DIMENSIONLESS HERE.
 !           SO WE NEED MASS CONCOF SEDIMENT PER UNIT MASS OF WATER.
 !
-            DLC = FC(IP)/RHO_FIX
+          DLC = FC(IP)/RHO_FIX
 !
-!           NB: AS UNITS OF RHO_FIX ARE KG/M3 IT IS IMPORTANT THAT THE SED
-!               CONCIS IN KG/M3
+!         NB: AS UNITS OF RHO_FIX ARE KG/M3 IT IS IMPORTANT THAT THE SED
+!             CONCIS IN KG/M3
 !
-!           CALCULATE THE HEIGHT OF THE CELL CENTRE FOR TOP AND BOTTOM PLANES
-            IF (IPLAN.EQ.1) THEN
-!             25% OF DISTANCE FROM BED TO PLANE 2
-              Z = (MESH3%Z%R(IP+NPOIN2)-MESH3%Z%R(IP))*0.25
-            ELSEIF (IPLAN.EQ.NPLAN) THEN
-!             25% OF DISTINCE FROM SURFACE TO PLANE NPLAN-1
-              Z = (MESH3%Z%R(IP)-MESH3%Z%R(IP-NPOIN2))*0.75 +
-     &        MESH3%Z%R(IP-NPOIN2) - MESH3%Z%R(IPOIN)
-            ELSE
-!             INTERNAL VERTICAL CELL CENTRES ARE AT THE PLANE ELEVATIONS
-              Z = MESH3%Z%R(IP) - MESH3%Z%R(IPOIN)
-            ENDIF
-!
-!           FIND ETA & PREVENT FAILURE IN SHALLOW WATERS (IN CASE HMIN<0.01)
-            IF(HN%R(IPOIN).GE.HMIN_SED) THEN
-              ETA = 1.D0-Z/HN%R(IPOIN)
-            ELSE
-              ETA = 0.5D0
-            ENDIF
-!
-!           CALCULATE EPSILON
-!           NOTE: IT WOULD BE POSSIBLE TO USE EPSILON FROM K-E MODEL INSTEAD HERE
-!             (SEE COMMENTED CODE BELOW).
-!             ALSO, SINCE WE ARE USING CELL CENTRE HEIGHTS THEN Z WILL
-!             NEVER BE ZERO (ZERO DEPTH ACCOUNTED FOR ABOVE) HENCE
-!             THERE IS NO POSSIBILITY OF DIVIDE BY ZERO.
-            EPS    = USTAR**3*ETA/(KAPPA*Z)
-!
-!           MICROFLOCS:
-            WS_MIC = BMIC*(DENS-1.D0)*((EPS*DI4/NU_WCUB)**0.39D0)   *
-     &             9.81D0*SQRT(NU_W/EPS)              *
-     &             EXP(-(USTARSMIC/(USTAR*SQRT(ETA)))**LITN)
-!
-!           MACROFLOCS:
-            WS_MAC = BMAC*(DENS2-1.D0)*((EPS*DM4/NU_WCUB)**0.166D0) *
-     &             9.81D0*(DLC**EXP1)*SQRT(NU_W/EPS)              *
-     &             EXP(-(USTARSMAC/(USTAR*SQRT(ETA)))**BIGN)
-!
-!           SECOND SET OF EQUATIONS WHICH SUBSTITUTE EPSILON FROM K-E MODEL
-!           (AS IN SOULSBY ET AL (2013). COMMENTED FOR NOW.
-!           MICROFLOCS:
-!              WS_MIC = 0.5372D0*((USTAR^3*ETA*DI4)/(NU_WCUB*Z))**0.39D0 *
-!                       9.81D0                  * SQRT((NU_W*Z)/(USTAR**3*ETA)) *
-!                       EXP(-(USTARSMIC/(USTAR*SQRT(ETA)))**0.266);
-!
-!           MACROFLOCS:
-!              WS_MAC = 0.095D0*((USTAR**3*ETA*DM4)/(NU_WCUB*Z))**0.166D0 *
-!           &           9.81D0*(DLC**0.22044D0) * SQRT((NU_W*Z)/(USTAR**3*ETA)) *
-!           &           EXP(-(USTARSMAC/(USTAR*SQRT(ETA)))**0.463);
-!
-!           CALCULATE PROPORTIONAL SCALING SWITCH FROM DIMENSONLESS CONC
-!           (THIS IS EQUIVALENT TO LOG10(FC) WITH FC IN MG/L)
-            BIGX = LOG10(DLC)+6.D0
-!
-            IF(BIGX.LT.0.D0) THEN
-              RR=0.1D0
-            ELSEIF ((BIGX.GE.0.D0).AND.(BIGX.LT.4.07D0)) THEN
-              RR=0.1D0+0.221D0*BIGX
-            ELSE
-              RR=1.D0
-            ENDIF
-!
-!           GET WEIGHTED AVERAGE (BASED ON RR) TO PROVIDE THE EFFECTIVE
-!           SETTLING VELOCITY:
-            WCHU%R(IP) = MAX(WS_MAC*RR+(1.D0-RR)*WS_MIC,0.0002D0)
-!
+!         CALCULATE THE HEIGHT OF THE CELL CENTRE FOR TOP AND BOTTOM PLANES
+          IF (IPLAN.EQ.1) THEN
+!           25% OF DISTANCE FROM BED TO PLANE 2
+            Z = (MESH3%Z%R(IP+NPOIN2)-MESH3%Z%R(IP))*0.25
+          ELSEIF (IPLAN.EQ.NPLAN) THEN
+!           25% OF DISTINCE FROM SURFACE TO PLANE NPLAN-1
+            Z = (MESH3%Z%R(IP)-MESH3%Z%R(IP-NPOIN2))*0.75 +
+     &      MESH3%Z%R(IP-NPOIN2) - MESH3%Z%R(IPOIN)
+          ELSE
+!           INTERNAL VERTICAL CELL CENTRES ARE AT THE PLANE ELEVATIONS
+            Z = MESH3%Z%R(IP) - MESH3%Z%R(IPOIN)
           ENDIF
 !
-        END DO
-      END DO
+!         FIND ETA & PREVENT FAILURE IN SHALLOW WATERS
+          IF(HN%R(IPOIN).GE.HMIN_SED) THEN
+            ETA = 1.D0-Z/HN%R(IPOIN)
+          ELSE
+            ETA = 0.5D0
+          ENDIF
+!
+!         CALCULATE EPSILON
+!         NOTE: IT WOULD BE POSSIBLE TO USE EPSILON FROM K-E MODEL INSTEAD HERE
+!           (SEE COMMENTED CODE BELOW).
+!           ALSO, SINCE WE ARE USING CELL CENTRE HEIGHTS THEN Z WILL
+!           NEVER BE ZERO (ZERO DEPTH ACCOUNTED FOR ABOVE) HENCE
+!           THERE IS NO POSSIBILITY OF DIVIDE BY ZERO.
+          EPS    = USTAR**3*ETA/(KAPPA*Z)
+!
+!         MICROFLOCS:
+          WS_MIC = BMIC*(DENS-1.D0)*((EPS*DI4/NU_WCUB)**0.39D0)   *
+     &           9.81D0*SQRT(NU_W/EPS)              *
+     &           EXP(-(USTARSMIC/(USTAR*SQRT(ETA)))**LITN)
+!
+!         MACROFLOCS:
+          WS_MAC = BMAC*(DENS2-1.D0)*((EPS*DM4/NU_WCUB)**0.166D0) *
+     &           9.81D0*(DLC**EXP1)*SQRT(NU_W/EPS)              *
+     &           EXP(-(USTARSMAC/(USTAR*SQRT(ETA)))**BIGN)
+!
+!         SECOND SET OF EQUATIONS WHICH SUBSTITUTE EPSILON FROM K-E MODEL
+!         (AS IN SOULSBY ET AL (2013). COMMENTED FOR NOW.
+!         MICROFLOCS:
+!            WS_MIC = 0.5372D0*((USTAR^3*ETA*DI4)/(NU_WCUB*Z))**0.39D0 *
+!                     9.81D0                  * SQRT((NU_W*Z)/(USTAR**3*ETA)) *
+!                     EXP(-(USTARSMIC/(USTAR*SQRT(ETA)))**0.266);
+!
+!         MACROFLOCS:
+!            WS_MAC = 0.095D0*((USTAR**3*ETA*DM4)/(NU_WCUB*Z))**0.166D0 *
+!         &           9.81D0*(DLC**0.22044D0) * SQRT((NU_W*Z)/(USTAR**3*ETA)) *
+!         &           EXP(-(USTARSMAC/(USTAR*SQRT(ETA)))**0.463);
+!
+!         CALCULATE PROPORTIONAL SCALING SWITCH FROM DIMENSONLESS CONC
+!         (THIS IS EQUIVALENT TO LOG10(FC) WITH FC IN MG/L)
+          BIGX = LOG10(DLC)+6.D0
+!
+          IF(BIGX.LT.0.D0) THEN
+            RR=0.1D0
+          ELSEIF ((BIGX.GE.0.D0).AND.(BIGX.LT.4.07D0)) THEN
+            RR=0.1D0+0.221D0*BIGX
+          ELSE
+            RR=1.D0
+          ENDIF
+!
+!         GET WEIGHTED AVERAGE (BASED ON RR) TO PROVIDE THE EFFECTIVE
+!         SETTLING VELOCITY:
+          WCHU%R(IP) = MAX(WS_MAC*RR+(1.D0-RR)*WS_MIC,0.0002D0)
+!
+        ENDDO
+      ENDDO
 !
 !-----------------------------------------------------------------------
 !
