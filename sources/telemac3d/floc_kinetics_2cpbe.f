@@ -148,10 +148,13 @@
           ABKE_F1(IPOIN) = 
      &           0.5D0*AGG_ALPHA*BETA_FF(IPOIN)*CNUM_F(IPOIN)
 
-          ABKE_T1(IPOIN) = 
-     &          BRKFRAC_P1*NC_MAC%R(IPOIN)*BRK_SH(IPOIN)
-     &         *TA%ADR(IMACFLC)%P%R(IPOIN)
-     &         /MAX(TA%ADR(IMICF_MACF)%P%R(IPOIN),1.D-16)
+!         ABKE_T1(IPOIN) = 
+!    &          BRKFRAC_P1*NC_MAC%R(IPOIN)*BRK_SH(IPOIN)
+!    &         *TA%ADR(IMACFLC)%P%R(IPOIN)
+!    &         /MAX(TA%ADR(IMICF_MACF)%P%R(IPOIN),1.D-10)
+
+          ABKE_T1(IPOIN) = BRKFRAC_P1*BRK_SH(IPOIN)
+
 
           S0TA%ADR(IMICFLC)%P%R(IPOIN) = 
      &                           ABKE_P0(IPOIN)*FLOCMIC_VOL*FLOCMIC_DEN
