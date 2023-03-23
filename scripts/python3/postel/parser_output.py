@@ -337,6 +337,41 @@ class OutputFileData():
 
         return mass
 
+    def get_user_defined_output_lines(self, user_form1, user_form2, line_num=False):
+        """
+        Read user defined values from the TELEMAC-* output file
+
+        @param user_form1 (string) user gives a regular expression
+                                  to find in the file and read the next lines 
+                                  until the next regular expression is found                                  
+        @param user_form2 (string) user gives a second regular expression
+                                   which should be found in connection to the 
+                                   first one
+        @param line_num (boolean) return or not the line number
+
+        @return (list, list) or (list) file line (and line number if
+        line_num==True)
+        """
+        iline = 0
+        user_value = []
+        num_line = []        
+        while iline < len(self.output):
+            proc = re.match(user_form1, self.output[iline])
+            if proc:
+                i = 0
+                while i < len(self.output)-iline:
+                    proc2 = re.match(user_form2, self.output[iline+i])
+                    if proc2:
+                        user_value.append(self.output[iline+i].strip())
+                        num_line.append(iline+i)
+                        break
+                    i += 1
+            iline += 1
+        if line_num:
+            return user_value, num_line
+        else:
+            return user_value
+        
     def get_user_defined_output(self, user_form, line_num=False):
         """
         Read user defined values from the TELEMAC-* output file
@@ -361,7 +396,7 @@ class OutputFileData():
             return user_value, num_line
         else:
             return user_value
-
+        
     def get_tracer_mass_profile(self):
         """
         Return the total and lost mass of suspended tracer for each class for

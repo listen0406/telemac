@@ -150,10 +150,11 @@
 !     & QSMOY2*(MESH%Y%R(IEL2)-MESH%Y%R(IEL1)))*PROD_SCAL
 !     das ist im Moment am aehnlichsten ... allerdings nicht gleich und ich weiss nicht warum...
 ! unterschiede womoeglich, weil die Geometrie leicht versetzt ist...               
-     &          QSP*PROD_SCAL/2  !+MESH%MSEG%X%R(ISEGIN)
-!               if(qsp.ne.0.D0)
-!     & print*,'flodel',isegin,MESH%MSEG%X%R(ISEGIN),qsp,
-!     &      prod_scal,rnorm,vnoin1,vnoin2
+     &          QSP*RNORM  !+MESH%MSEG%X%R(ISEGIN)
+               if(qsp.ne.0.D0)
+     &  print*,'flodel',isegin,nubo(1,isegin),iel1,nubo(2,isegin),iel2,
+     & MESH%MSEG%X%R(ISEGIN),qsp,
+     &      prod_scal,rnorm,vnoin1,vnoin2
 ! if(qsp.ne.0.D0) print*,'qsp',isegin,qsp,rnorm
               IF(MESH%IFABOR%I(IELEM+(K-1)*NELEM).NE.-2) THEN
                 FLUX%R(IEL1) = FLUX%R(IEL1) + RNORM*QSP

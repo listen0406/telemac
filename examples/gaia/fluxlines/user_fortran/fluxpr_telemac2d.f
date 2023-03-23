@@ -251,11 +251,11 @@
 !-----------------------------------------------------------------------
 !
        IF(LISPRD*(LT/LISPRD).EQ.LT.AND.LT.GT.0)
-     & print*,'sections 3-2',(ABS(VOLNEG(3))+VOLPOS(3))-
-     &     (ABS(VOLNEG(2))+VOLPOS(2)),
-     &     ABS(FLX(3))-ABS(FLX(2))
+     & print*,'sections 2-1',(ABS(VOLNEG(2))+VOLPOS(2))-
+     &     (ABS(VOLNEG(1))+VOLPOS(1)),
+     &     ABS(FLX(2))-ABS(FLX(1))
        IF(LISPRD*(LT/LISPRD).EQ.LT.AND.LT.GT.0)       
-     &  print*,'susp_sec 3-2',ABS(FLX_TA(3,1))-ABS(FLX_TA(2,1))
+     &  print*,'susp_sec 2-1',ABS(FLX_TA(2,1))-ABS(FLX_TA(1,1))
 
 
       RETURN

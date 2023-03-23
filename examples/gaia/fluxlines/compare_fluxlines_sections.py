@@ -24,7 +24,7 @@ matplotlib.rcParams['mathtext.bf'] = 'Bitstream Vera Sans:bold'
 
 ####################################################### LEO FLUXLINE ##########
 
-infile = "out.dat"
+infile = "out_susp.dat"
 
 #read the cas file and search for some basic infos
 f = open(infile)
@@ -64,7 +64,7 @@ fluxline_data = np.zeros((number_of_steps,4))
 fluxline_data_gai = []
 fluxline_data_gai = np.zeros((number_of_steps,4))
 fluxline_data_susp = []
-fluxline_data_susp = np.zeros((number_of_steps,4))
+fluxline_data_susp = np.zeros((number_of_steps,5))
 
 f = open(infile)
 step = -1
@@ -150,7 +150,7 @@ for line in f:
         if len(values) == 3:
             deltasusp =  abs(float(values[2]))
             fluxline_data_susp[stepsusp][2]=deltasusp
-            
+            fluxline_data_susp[stepsusp][4]=deltasusp-fluxline_data_gai[stepgai][3]
 # solid discharge
 #    if ("MYCLASS") in line:
 #        values = line.split()
@@ -283,20 +283,21 @@ fig, ax1 = plt.subplots(figsize=(8,8),dpi=300)
 ax1.set_title('Suspension')
 ax1.set_xlabel('time (h)')
 ax1.set_ylabel("$\Delta$ Volume $(m^3)$")
-lns1=ax1.plot(myFluxlinesusp[0:stepsusp-1,0]/(7200),myFluxlinesusp[0:stepsusp-1,3],label="fluxlines",color=colors[0],linewidth=2)
-lns2=ax1.plot(myFluxlinesusp[0:stepsusp-1,0]/(7200),myFluxlinesusp[0:stepsusp-1,1],label="sections",color=colors[1],linewidth=2)
-lns3=ax1.plot(myFluxlinesusp[0:stepsusp-1,0]/(7200),myFluxlinesusp[0:stepsusp-1,2],label="massbox",color=colors[2],linewidth=2,linestyle=':')
+#lns1=ax1.plot(myFluxlinesusp[0:stepsusp-1,0]/(7200),myFluxlinesusp[0:stepsusp-1,3],label="fluxlines",color=colors[0],linewidth=2)
+#lns2=ax1.plot(myFluxlinesusp[0:stepsusp-1,0]/(7200),myFluxlinesusp[0:stepsusp-1,1],label="sections",color=colors[1],linewidth=2)
+lns5=ax1.plot(myFluxlinesusp[0:stepsusp-1,0]/(7200),myFluxlinesusp[0:stepsusp-1,2],label="massbox",color=colors[2],linewidth=2,linestyle=':')
+lns3=ax1.plot(myFluxlinesusp[0:stepsusp-1,0]/(7200),myFluxlinesusp[0:stepsusp-1,4],label="massbox-massbox-bedload",color=colors[3],linewidth=2,linestyle=':')
 ax1.tick_params(axis='y')
 
 ax2 = ax1.twinx()  # instantiate a second axes that shares the same x-axis
 
 ax2.set_ylabel('differences $\Delta$ Volume $(m^3)$')  # we already handled the x-label with ax1
-lns4=ax2.plot(myFluxlinesusp[0:stepsusp-1,0]/(7200),myFluxlinesusp[0:stepsusp-1,1]-myFluxlinesusp[0:stepsusp-1,2],label="difference section-massbox",color='grey',linewidth=1,linestyle=':')
-lns3=ax2.plot(myFluxlinegai1[0:stepgai-1,0]/(7200),myFluxlinegai1[0:stepgai-1,3],label="massbox",color=colors[2],linewidth=2,linestyle=':')
+#lns4=ax2.plot(myFluxlinesusp[0:stepsusp-1,0]/(7200),myFluxlinesusp[0:stepsusp-1,3]-myFluxlinesusp[0:stepsusp-1,4],label="difference fluxlines-massbox",color='grey',linewidth=1,linestyle=':')
+#lns3=ax2.plot(myFluxlinegai1[0:stepgai-1,0]/(7200),myFluxlinegai1[0:stepgai-1,3],label="massbox",color=colors[2],linewidth=2,linestyle=':')
 ax2.tick_params(axis='y')
 
 # Solution for having two legends
-leg = lns1 + lns2 + lns3 + lns4
+leg = lns1 + lns2 + lns3 + lns4 +lns5
 labs = [l.get_label() for l in leg]
 ax1.legend(leg, labs, loc=0)
 

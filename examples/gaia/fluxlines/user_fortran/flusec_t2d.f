@@ -50,7 +50,8 @@
      &                            DEJA_FLUSECT2D,VOLFLUX_FLUSECT2D,
      &                            FLX_FLUSECT2D,
      &                            NUMBEROFLINES_FLUSECT2D,
-     &                            TIME_FLUSECT2D,NTRAC,IND_SED,T
+     &                            TIME_FLUSECT2D,NTRAC,IND_SED,T,PRIVE,
+     &                             NPRIV,NPOIN
       USE DECLARATIONS_GAIA, ONLY : NSUSP_TEL,LOGROUSE
 !
       USE INTERFACE_PARALLEL, ONLY : P_SUM
@@ -72,7 +73,7 @@
 !
       INTEGER, PARAMETER :: MAXEDGES=500
 !
-      INTEGER I,INP,ISEC,MYPOS,IERR,ITRAC,I1,I2,ISED
+      INTEGER I,INP,ISEC,MYPOS,IERR,ITRAC,I1,I2,ISED,IUP
 !
       DOUBLE PRECISION, DIMENSION (2) :: SEG1,SEG2
       DOUBLE PRECISION :: SEGMENTFLUX,SIGN1,SIGN2
@@ -94,6 +95,12 @@
 !
 !----------------------------------------------------------------------
 !
+! logrouse in private variable
+       IF(NPRIV.GT.0) THEN
+        DO I=1,NPOIN
+        PRIVE%ADR(1)%P%R(I) = LOGROUSE%ADR(1)%P%R(I)
+        END DO
+       ENDIF
       IF(.NOT.DEJA_FLUSECT2D) THEN
 !
         INP=T2D_FILES(T2DFLX)%LU
@@ -256,7 +263,7 @@
       TIME_FLUSECT2D = TIME_FLUSECT2D + DT
 !     LOOP OVER ALL FLUXLINES
       DO ISEC =1,NUMBEROFLINES_FLUSECT2D
-        FLX_FLUSECT2D(ISEC,1) = 0.D0
+        FLX_FLUSECT2D(ISEC,:) = 0.D0
 !       LOOP OVER SEGMENT
         DO I = 1,FLUXLINEDATA_FLUSECT2D(ISEC)%NOFSECTIONS
           SEGMENTFLUX =  FLUXLINEDATA_FLUSECT2D(ISEC)%DIRECTION(I) *
@@ -264,29 +271,35 @@
           FLX_FLUSECT2D(ISEC,1) = FLX_FLUSECT2D(ISEC,1) + SEGMENTFLUX
           VOLFLUX_FLUSECT2D(ISEC,1) = VOLFLUX_FLUSECT2D(ISEC,1) +
      &         (SEGMENTFLUX * DT)
-          DO ITRAC=2,NTRAC+1    !2,IND_SED  ! normal tracer
              I1 = GLOSEG(I,1)
              I2 = GLOSEG(I,2)
-             ISED = 1 ! should be changed!!!
+             IUP = I1
+             IF(FLODEL%R(FLUXLINEDATA_FLUSECT2D(ISEC)%SECTIONIDS(I))
+     &           .LT.0.D0) IUP = I2
+          DO ITRAC=2,IND_SED  ! normal tracer !NTRAC+1    
              SEGMENTFLUX =  FLUXLINEDATA_FLUSECT2D(ISEC)%DIRECTION(I) *
-                ! no flodel!!!
      &             FLODEL%R(FLUXLINEDATA_FLUSECT2D(ISEC)%SECTIONIDS(I))*
-     &        (T%ADR(ITRAC-1)%P%R(I1)*LOGROUSE%ADR(ISED)%P%R(I1)
-     &        +T%ADR(ITRAC-1)%P%R(I2)*LOGROUSE%ADR(ISED)%P%R(I2))*0.5D0           
+                ! centered concentrations
+     &        (T%ADR(ITRAC-1)%P%R(I1)+T%ADR(ITRAC-1)%P%R(I2))*0.5D0           
              FLX_FLUSECT2D(ISEC,ITRAC) = FLX_FLUSECT2D(ISEC,ITRAC)
      &            + SEGMENTFLUX
              VOLFLUX_FLUSECT2D(ISEC,ITRAC) =
      &        VOLFLUX_FLUSECT2D(ISEC,ITRAC) + (SEGMENTFLUX * DT)             
           END DO
-!          DO ITRAC=IND_SED+1,IND_SED+NSUSP_TEL ! suspension
-!             SEGMENTFLUX =  FLUXLINEDATA_FLUSECT2D(ISEC)%DIRECTION(I) *
-!             ! no flodel!
-!     &             FLODEL%R(FLUXLINEDATA_FLUSECT2D(ISEC)%SECTIONIDS(I))
-!             FLX_FLUSECT2D(ISEC,ITRAC) = FLX_FLUSECT2D(ISEC,ITRAC)
-!     &        + SEGMENTFLUX
-!             VOLFLUX_FLUSECT2D(ISEC,ITRAC) =
-!     &        VOLFLUX_FLUSECT2D(ISEC,ITRAC) + (SEGMENTFLUX * DT)
-!          END DO
+          DO ITRAC=IND_SED+1,IND_SED+NSUSP_TEL ! suspension
+             ISED = ITRAC-IND_SED
+             SEGMENTFLUX =  FLUXLINEDATA_FLUSECT2D(ISEC)%DIRECTION(I) *
+     &             FLODEL%R(FLUXLINEDATA_FLUSECT2D(ISEC)%SECTIONIDS(I))*
+                ! centered concentrations
+!     &        (T%ADR(ITRAC-1)%P%R(I1)*LOGROUSE%ADR(ISED)%P%R(I1)
+!     &        +T%ADR(ITRAC-1)%P%R(I2)*LOGROUSE%ADR(ISED)%P%R(I2))*0.5D0 
+                 ! "upwind" concentration -- assuming that flodel is from I1-I2
+     &        T%ADR(ITRAC-1)%P%R(IUP)*LOGROUSE%ADR(ISED)%P%R(IUP)
+             FLX_FLUSECT2D(ISEC,ITRAC) = FLX_FLUSECT2D(ISEC,ITRAC)
+     &        + SEGMENTFLUX
+             VOLFLUX_FLUSECT2D(ISEC,ITRAC) =
+     &        VOLFLUX_FLUSECT2D(ISEC,ITRAC) + (SEGMENTFLUX * DT)
+          END DO
         ENDDO
       ENDDO
 !
@@ -312,8 +325,8 @@
               DO ITRAC=1,NTRAC                  
                 SUMFLX = P_SUM(FLX_FLUSECT2D(I,1+ITRAC))
                 SUMVOLFLUX = P_SUM(VOLFLUX_FLUSECT2D(I,1+ITRAC))
-                WRITE(LU,'(3X,A9,I3,A7,I3,A1)')
-     & 'SECTION ',I,'TRACER ',ITRAC+1,':'
+                WRITE(LU,'(3X,A9,I3,A8,I3,A1)')
+     & 'SECTION ',I,'TRACER ',ITRAC,':'
                 WRITE(LU,1000) 'TIME FLUX :',
      &             TIME_FLUSECT2D,SUMFLX,SUMVOLFLUX
               END DO
@@ -327,8 +340,8 @@
      &  TIME_FLUSECT2D, FLX_FLUSECT2D(I,1),VOLFLUX_FLUSECT2D(I,1)
             IF(NTRAC.GT.0) THEN
               DO ITRAC=1,NTRAC                  
-                WRITE(LU,'(3X,A9,I3,A7,I3,A1)')
-     & 'SECTION ',I,'TRACER ',ITRAC+1,':'
+                WRITE(LU,'(3X,A9,I3,A8,I3,A1)')
+     & 'SECTION ',I,'TRACER ',ITRAC,':'
                 WRITE(LU,1000) 'TIME FLUX :',
      &             TIME_FLUSECT2D,FLX_FLUSECT2D(I,1+ITRAC),
      &             VOLFLUX_FLUSECT2D(I,1+ITRAC)
@@ -339,11 +352,11 @@
       ENDIF
       ! Achtung die beiden fluxlines sind anders herum definiert!
       IF(DOPLOT)
-     &print*,'fluxlines 3-2',(FLX_FLUSECT2D(3,1)+FLX_FLUSECT2D(2,1))*DT,
-     &     (VOLFLUX_FLUSECT2D(3,1)+VOLFLUX_FLUSECT2D(2,1))
+     &print*,'fluxlines 3-2',(FLX_FLUSECT2D(2,2)+FLX_FLUSECT2D(1,1))*DT,
+     &     (VOLFLUX_FLUSECT2D(2,1)+VOLFLUX_FLUSECT2D(1,1))
       IF(DOPLOT)
-     &print*,'fluxsusp 3-2',(FLX_FLUSECT2D(3,2)+FLX_FLUSECT2D(2,2))*DT,
-     &  (VOLFLUX_FLUSECT2D(3,2)+VOLFLUX_FLUSECT2D(2,2))       
+     &print*,'fluxsusp 3-2',(FLX_FLUSECT2D(2,2)+FLX_FLUSECT2D(1,2))*DT,
+     &  (VOLFLUX_FLUSECT2D(2,2)+VOLFLUX_FLUSECT2D(1,2))       
 !
 1000  FORMAT (5X,A17,G16.7,G16.7,G16.7)
 !

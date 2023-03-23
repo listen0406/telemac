@@ -68,7 +68,7 @@
       DO I = 1,NPOIN
 !     print*,'mesh',mesh%y%r(i)
          MASSGES = MASSGES + H%R(I)*VOLU2D%R(I)
-        MASSBOXSUSPGES = MASSBOXSUSPGES +
+        IF(NTRAC.GE.1)MASSBOXSUSPGES = MASSBOXSUSPGES +
      &    T%ADR(1)%P%R(I)*H%R(I)* VOLU2D%R(I)
 !     MASSGESGAI = MASSGESGAI + ZF%R(I)*VOLU2D%R(I)
          IF(LT.GT.1)
@@ -76,7 +76,7 @@
          IF(MESH%Y%R(I).GE.42.5D0) THEN
 !            print*,'mass',h%r(i),zf%r(i),volu2d%r(i)
             MASSBOX = MASSBOX + H%R(I)*VOLU2D%R(I)
-            MASSBOXSUSP = MASSBOXSUSP +
+            IF(NTRAC.GE.1)MASSBOXSUSP = MASSBOXSUSP +
      &       T%ADR(1)%P%R(I)*H%R(I)*VOLU2D%R(I)
 ! mit ZF ist es irgendwie nicht gut...            
 !     MASSBOXGAI = MASSBOXGAI + ZF%R(I)*VOLU2D%R(I)

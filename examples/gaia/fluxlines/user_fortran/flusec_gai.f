@@ -265,13 +265,21 @@
 !       ICLA ARE THE CLASSES
         FLUX_FLUSEC2(ISEC,ICLA) = 0.0D0
 !       LOOP OVER SEGMENT
-        DO I = 1,FLUXLINEDATA_FLUSEC2(ISEC)%NOFSECTIONS
+        DO I = 1,FLUXLINEDATA_FLUSEC2(ISEC)%NOFSECTIONS           
           SEGMENTFLUX = FLUXLINEDATA_FLUSEC2(ISEC)%DIRECTION(I) *
      &                FLODEL%R(FLUXLINEDATA_FLUSEC2(ISEC)%SECTIONIDS(I))
           FLUX_FLUSEC2(ISEC,ICLA) = FLUX_FLUSEC2(ISEC,ICLA)
      &                              + SEGMENTFLUX
           VOLFLUX_FLUSEC2(ISEC,ICLA) = VOLFLUX_FLUSEC2(ISEC,ICLA)
-     &                                 + (SEGMENTFLUX*DT)
+     &         + (SEGMENTFLUX*DT)
+! fuer finite volumen check
+!     print*,'flux',isec,i,segmentflux,
+!     &         FLUXLINEDATA_FLUSEC2(ISEC)%DIRECTION(I),
+!     &         FLUXLINEDATA_FLUSEC2(ISEC)%SECTIONIDS(I),
+!     &         gloseg(FLUXLINEDATA_FLUSEC2(ISEC)%SECTIONIDS(I),1),
+!     & gloseg(FLUXLINEDATA_FLUSEC2(ISEC)%SECTIONIDS(I),2),
+!     &         FLODEL%R(FLUXLINEDATA_FLUSEC2(ISEC)%SECTIONIDS(I))
+          
         ENDDO
       ENDDO
 !
@@ -336,9 +344,9 @@
 
 ! Achtung die beiden fluxlines sind anders herum definiert!
       if(doplot)print*,'fluxlinegai 3-2',
-     &(FLUX_FLUSEC2(3,1)+FLUX_FLUSEC2(2,1))
+     &(FLUX_FLUSEC2(2,1)+FLUX_FLUSEC2(1,1))
      &     *DT
-     &,(ABS(VOLFLUX_FLUSEC2(3,1))-ABS(VOLFLUX_FLUSEC2(2,1))) /
+     &,(ABS(VOLFLUX_FLUSEC2(2,1))-ABS(VOLFLUX_FLUSEC2(1,1))) /
      &     (XMVS0(1)*(1.D0-XKV0(1)))
 
 

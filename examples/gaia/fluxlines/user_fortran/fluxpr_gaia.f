@@ -135,28 +135,15 @@
      &                                 FLX(ISEC),VOLNEG(ISEC),
      &                                 VOLPOS(ISEC)
 !
-131         FORMAT(1X,/,1X,'CONTROL SECTION NUMBER ',1I2,
+131         FORMAT(1X,/,1X,'CONTROL SECTION GAIA NUMBER ',1I2,
      &               ' (BETWEEN POINTS ',1I5,' AND ',1I5,')',//,5X,
      &               'DISCHARGE:                 ',G16.7,/,5X,
      &               'CUMULATED NEGATIVE VOLUME: ',G16.7,/,5X,
      &               'CUMULATED POSITIVE VOLUME: ',G16.7)
-            IF(SUSP) THEN
-              WRITE(LU,1302) FLXS(ISEC),
-     &                                    VOLNEGS(ISEC),
-     &                                    VOLPOSS(ISEC)
-            ENDIF
 !
-1302        FORMAT(5X,'DISCHARGE IN SUSPENSION:   ',G16.7,/,5X,
-     &                'CUMULATED NEGATIVE VOLUME: ',G16.7,/,5X,
-     &                'CUMULATED POSITIVE VOLUME: ',G16.7)
-            IF(CHARR) THEN
-              WRITE(LU,1304) FLXC(ISEC),
-     &                                    VOLNEGC(ISEC),
-     &                                    VOLPOSC(ISEC)
-1304          FORMAT(5X,'BEDLOAD DISCHARGE:         ',G16.7,/,5X,
-     &                  'CUMULATED NEGATIVE VOLUME: ',G16.7,/,5X,
-     &                  'CUMULATED POSITIVE VOLUME: ',G16.7)
-            ENDIF
+1304          FORMAT(5X,'BEDLOAD DISCHARGE:        ',G16.7,/,5X,
+     &                  'CUMULATED NEG. VOLUME QS: ',G16.7,/,5X,
+     &                  'CUMULATED POS. VOLUME QS: ',G16.7)
 !
           ENDDO
 !
@@ -182,15 +169,6 @@
      &                                   CTRLSC(2+2*(ISEC-1)),
      &                                   DTMP1+DTMP2,DTMP3,DTMP4
 !
-              IF(SUSP) THEN
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
-                DTMP1 = P_MIN(FLXS(ISEC))
-                DTMP2 = P_MAX(FLXS(ISEC))
-                DTMP3 = P_MIN(VOLNEGS(ISEC))
-                DTMP4 = P_MAX(VOLPOSS(ISEC))
-!##<JR @ ADJOINTWARE
-                WRITE(LU,1302) DTMP1+DTMP2,DTMP3,DTMP4
-              ENDIF
               IF(CHARR) THEN
 !##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
                 DTMP1 = P_MIN(FLXC(ISEC))
@@ -208,7 +186,7 @@
 !
               WRITE(LU,135) ISEC,CTRLSC(1+2*(ISEC-1)),
      &                                        CTRLSC(2+2*(ISEC-1))
-135           FORMAT(1X,/,1X,'CONTROL SECTION NUMBER ',1I2,
+135           FORMAT(1X,/,1X,'CONTROL SECTION GAIA NUMBER ',1I2,
      &               ' (BETWEEN POINTS ',1I5,' AND ',1I5,')',//,5X,
      &               'ACROSS TWO SUB-DOMAINS, NO COMPUTATION')
 !
@@ -240,28 +218,11 @@
             WRITE(LU,231) ISEC,TRIM(CHAIN(ISEC)%DESCR),
      &                   FLX(ISEC),VOLNEG(ISEC),VOLPOS(ISEC)
           ENDIF
-231       FORMAT(1X,/,1X,'CONTROL SECTION NUMBER ',1I2,
+231       FORMAT(1X,/,1X,'CONTROL SECTION GAIA NUMBER ',1I2,
      &               ' (NAME ',A,')',//,5X,
      &               'DISCHARGE:                 ',G16.7,/,5X,
      &               'CUMULATED NEGATIVE VOLUME: ',G16.7,/,5X,
      &               'CUMULATED POSITIVE VOLUME: ',G16.7)
-          IF(SUSP) THEN
-            IF(NCSIZE.GT.1) THEN
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
-              DTMP1 = P_SUM(FLXS(ISEC))
-              DTMP2 = P_SUM(VOLNEGS(ISEC))
-              DTMP3 = P_SUM(VOLPOSS(ISEC))
-!##<JR @ ADJOINTWARE
-              WRITE(LU,2302) DTMP1,DTMP2,DTMP3
-            ELSE
-              WRITE(LU,2302)
-     &                FLXS(ISEC),VOLNEGS(ISEC),VOLPOSS(ISEC)
-            ENDIF
-2302        FORMAT(5X,'DISCHARGE IN SUSPENSION:   ',G16.7,/,5X,
-     &            'CUMULATED NEGATIVE VOLUME: ',G16.7,/,5X,
-
-     &            'CUMULATED POSITIVE VOLUME: ',G16.7)
-          ENDIF
 !
           IF(CHARR) THEN
             IF(NCSIZE.GT.1) THEN
@@ -355,10 +316,10 @@
       ENDIF
 !
       IF(LISPRD*(LT/LISPRD).EQ.LT.AND.LT.GT.0) 
-     & print*,'sectiongai 3-2',(ABS(VOLNEGC(3))+VOLPOSC(3))-
-     &     (ABS(VOLNEGC(2))+VOLPOSC(2)),
-     &  (ABS(FLXC(3))-ABS(FLXC(2)))*DT !/(XMVS0(1)*(1.D0-XKV0(1)))
-!     & ,flxc(3),flxc(2),dt
+     & print*,'sectiongai 2-1',(ABS(VOLNEGC(2))+VOLPOSC(2))-
+     &     (ABS(VOLNEGC(1))+VOLPOSC(1)),
+     &  (ABS(FLXC(2))-ABS(FLXC(1)))*DT !/(XMVS0(1)*(1.D0-XKV0(1)))
+!     & ,flxc(2),flxc(1),dt
 ! FLXC: bedload discharge, FLXS: suspended load discharge, FLX: water discharge
       
 !-----------------------------------------------------------------------

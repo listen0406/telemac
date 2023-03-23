@@ -362,11 +362,13 @@
 
         VLX_FS(ISEC) = VLX_FS(ISEC) + CV1%R(I1)
         DO ITRAC=1,IND_SED-1 ! tracer
+        print*,'normal tracer'
            VLX_TA(ISEC,ITRAC) = VLX_TA(ISEC,ITRAC) +
      &  CV1%R(I1)*T%ADR(ITRAC)%P%R(I1)
         END DO
         DO ITRAC=IND_SED,IND_SED+NSUSP_TEL-1 ! sediments
            ISED = ITRAC-IND_SED+1
+!            print*,'sediments',ised
            VLX_TA(ISEC,ITRAC) = VLX_TA(ISEC,ITRAC) +
      &   CV1%R(I1)*T%ADR(ITRAC)%P%R(I1)*LOGROUSE%ADR(ISED)%P%R(I1)
 !     &   CV2%R(I1)*T%ADR(ITRAC)%P%R(I1)!*FLULIM_GAI%R(ISEG)
@@ -382,7 +384,9 @@
 !      print*,'itrac',ind_sed,nsusp_tel,ntrac
       DO ITRAC=IND_SED,IND_SED+NSUSP_TEL-1 ! sediments
          ISED = ITRAC-IND_SED+1
-         VLX_TA(ISEC,ITRAC) = 0.5D0*
+! not sure why factor 0.5?!? is it the other formulation?!?
+! trying to avoid the 0.5 -- check what is the original
+         VLX_TA(ISEC,ITRAC) = 
      &        ( VLX_TA(ISEC,ITRAC) + CV1%R(I2)*T%ADR(ITRAC)%P%R(I2)
      &        * LOGROUSE%ADR(ISED)%P%R(I2) )
 !     &         FLULIM_GAI%R(NSEG_FS(ISEC)))
@@ -457,10 +461,16 @@
 !
 !     PRINTING THE RESULTS / !JAJ HERE ALLREDUCES FOR VALUES
 !
-      CALL FLUXPR_TELEMAC2D
+      IF(NTRAC.GT.0) THEN
+         CALL FLUXPR_TELEMAC2D
      &  (NSEC,CTRLSC,VLX_FS,VOLNEG_FS,VOLPOS_FS,INFO,TPS,
-     &   NSEG_FS,NCSIZE,CUMFLO,VLX_TA)
-!
+     &   NSEG_FS,NCSIZE,CUMFLO,VLX_TA)         
+      ELSE
+         CALL FLUXPR_TELEMAC2D
+     &  (NSEC,CTRLSC,VLX_FS,VOLNEG_FS,VOLPOS_FS,INFO,TPS,
+     &   NSEG_FS,NCSIZE,CUMFLO,VLX_FS)
+      ENDIF
+!     
 !-----------------------------------------------------------------------
 !
       RETURN
