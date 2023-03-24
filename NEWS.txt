@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+GAIA: fix a coefficient in the bedload formulas of Engelund-Hansen
+according to the value given by the literature.
+
 Python: Telapy for TELEMAC-2D RESTART MODE
 
 TELEMAC-2D: Fortran API for RESTART MODE for perfect restart
