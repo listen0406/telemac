@@ -47,20 +47,18 @@ M\left[\left(\frac{\tau_b}{\tau_{ce}}\right)-1\right]\quad & \text{if}\,\,\tau_b
 with $w_{s}$ the settling velocity, $C_{z_{ref}}$ is the near-bed concentration, $\tau_{b}$ is the bed shear stress, $\tau_{cd}$ is the critical shear stress for mud deposition, $M$ the Krone-Partheniades erosion law constant and $\tau_{ce}$ the critical bed shear stress for mud erosion. $(w_s, \tau_b, \tau_{ce}, M, \tau_{cd})$ are given by the user.
 
 \subsection{Flocculation models}
-If the keyword \telkey{FLOCCULATION} (logical type variable, set to {\ttfamily = NO} by default) is activated, flocculation processes can be accounted in \textsc{Gaia}. The choice of the available models can be done through the keyword \telkey{FLOCCULATION FORMULA} {\ttfamily = 1} by default).
-\subsubsection{Van Leussen's model (1999)}
-
+If the keyword \telkey{FLOCCULATION} (logical type variable, set to {\ttfamily = NO} by default) is activated, flocculation processes can be accounted in \textsc{Gaia} only for coupling with \telemac{3D}. The choice of the available models can be done through the keyword \telkey{FLOCCULATION FORMULA} {\ttfamily = 1} by default).
+\subsubsection{Van Leussen's model (1994)}
+The fall velocity is modified as follows:
 \begin{equation*}
 w_{c}^{modif} = w_c \times \frac{1+A \times G}{1 + B\times G^{2}}
 \end{equation*}
-With $A$ and $B$ are the Van Leussen relative coefficients to floc formation and destruction respectively. 
+Where $A$ [s] and $B$ [s] are the Van Leussen relative coefficients to floc formation and destruction respectively and $G$ [s$^{-1}$] represents an absolute velocity gradient as defined by Camp and Stein in 1943 \cite{Camp1943}. 
 \begin{equation*}
-G = \sqrt{\frac{u^{*2}\times \frac{\partial U_{2D-mag}}{\partial z}}{\nu}}
+G = \sqrt{\frac{\epsilon}{\nu}}=\sqrt{\frac{\frac{\tau}{\rho}\frac{\partial U_{2D}}{\partial z}}{\nu}}=\sqrt{\frac{u^{*2}\times \frac{\partial U_{2D-mag}}{\partial z}}{\nu}}
 \end{equation*}
 
-\begin{equation*}
-A = 0.3~ s;\quad B = 0.09~ s^2
-\end{equation*}
+The coefficient for floc formation $A$ can be set via the keyword \telkey{FLOCCULATION COEFFICIENT} (real value, equal to 0.3 s$^{-1}$ by default). The coefficient for floc destruction $B$ can be set via the keyword \telkey{COEFFICIENT RELATIVE TO FLOC DESTRUCTION} (real value, equal to 0.09 s$^{-2}$ by default)
 This formula is activated as follows: \telkey{FLOCCULATION FORMULA = 1}.
 \subsubsection{Soulsby et al's model (2013)}
 This model computes the fall velocity of mud flocs based on Soulsby \texttt{et al.}~\cite{SOULSBY20131}, derived from Manning's floc database.

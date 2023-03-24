@@ -2249,11 +2249,11 @@ RUBRIQUE1 =
 'COHESIVE';'SETTLING VELOCITY';''
 NIVEAU = 1
 AIDE =
-'Decide si la formulation entravee doit etre utilisee
+'Decide si la formulation entravee doit etre utilisee. Uniquement en 3D.
 pour calculer la vitesse de chute pour la vase.'
 AIDE1 =
 'Decides if hindered formulation is to be used to
-compute settling velocity for mud.'
+compute settling velocity for mud. Only in 3D.'
 /
 NOM = 'FORMULE POUR FLOCULATION'
 NOM1 = 'FLOCCULATION FORMULA'
@@ -2302,9 +2302,7 @@ AIDE =
 la turbulence sur la floculation, il intervient plus precisement dans
 le terme de formation des flocs par les contraintes turbulentes
 (coefficient $a$ de la formule de Van Leussen).
-Valeur a imposer si
-\telkey{INFLUENCE DE LA TURBULENCE SUR LA VITESSE DE CHUTE}
-= OUI.'
+'
 AIDE1 =
 'When the influence of turbulence on the settling velocity
 is modelled, this coefficient traduces the formation of flocs by
@@ -2330,9 +2328,7 @@ AIDE =
 la turbulence sur la floculation, il intervient plus precisement dans
 le terme de destruction des flocs par les contraintes turbulentes
 (coefficient $b$ de la formulede Van Leussen).
-Valeur a imposer si
-\telkey{INFLUENCE DE LA TURBULENCE SUR LA VITESSE DE CHUTE}
-= OUI.'
+'
 AIDE1 =
 'When the influence of turbulence on the settling velocity
 is modelled, this coefficient traduces the breaking of flocs by
