@@ -84,8 +84,136 @@ files: bief_def.f
   parcom2.f
   parcom2_seg.f
   parcom.f
-  flux_ef_vf.f
+  assve1.f
+  assvec.f
+  mv0202.f
+  mv0303.f
+  mv0304.f
+  mv0306.f
+  mv0403.f
+  mv0404.f
+  mv0404_2.f
+  mv0603.f
+  mv0606.f
+  mv0606_2.f
+  mvseg.f
+  opass.f
+  mw0303.f
+  matvct.f
+  matvec.f
+  lump.f
+  as3_1111_q.f
+  as3_1111_s.f
+  as3_1112.f
+  as3_1113.f
+  as3_1211.f
+  as3_1212_q.f
+  as3_1212_s.f
+  as3_1311.f
+  as3_1313_q.f
+  as3_1313_s.f
+  as3_3131_q.f
+  as3_3131_s.f
+  as3_4141_q.f
+  as3_4141_s.f
+  as3_8181_q.f
+  as3_8181_s.f
+  assex3.f
+  mt01aa.f
+  mt01bb.f
+  mt01cc.f
+  mt01oo.f
+  mt01pp.f
+  mt01tt.f
+  mt02aa.f
+  mt02aa_2.f
+  mt02bb.f
+  mt02cc.f
+  mt02pp.f
+  mt02pp_star.f
+  mt02tt.f
+  mt03aa.f
+  mt03bb.f
+  mt03cc.f
+  mt04aa.f
+  mt04bb.f
+  mt04cc.f
+  mt04pp.f
+  mt04tt.f
+  mt05aa.f
+  mt05bb.f
+  mt05cc.f
+  mt05pp.f
+  mt05tt.f
+  mt06aa.f
+  mt06bb.f
+  mt06cc.f
+  mt06ff.f
+  mt06ft.f
+  mt06ft2.f
+  mt06oc.f
+  mt06oo.f
+  mt06pp.f
+  mt06tt.f
+  mt07aa.f
+  mt07bb.f
+  mt07cc.f
+  mt08aa.f
+  mt08ab.f
+  mt08ac.f
+  mt08ba.f
+  mt08bb.f
+  mt08pp.f
+  mt08tt.f
+  mt09oo.f
+  mt11aa.f
+  mt11ab.f
+  mt11ac.f
+  mt11ba.f
+  mt11bb.f
+  mt12aa.f
+  mt12ab.f
+  mt12ac.f
+  mt12ba.f
+  mt12bb.f
+  mt13aa.f
+  mt13ab.f
+  mt13ba.f
+  mt13bb.f
+  mt13ca.f
+  mt13cc.f
+  mt14pp.f
+  mt14tt.f
+  mt15pp.f
+  mt99aa.f
+  mt99bb.f
+  matriy.f
+  cpstmt.f
+  inclus.f
+  om0101.f
   ovdb.f
+  om1101.f
+  om1111.f
+  om1112.f
+  om1113.f
+  om1201.f
+  om1211.f
+  om1302.f
+  om1311.f
+  om2121.f
+  om3181.f
+  om4111.f
+  om4121.f
+  om4141.f
+  om5111.f
+  om5161.f
+  omborseg.f
+  omseg.f
+  omsegbor.f
+  om.f
+  matrix.f
+  filter.f
+  flux_ef_vf.f
   osdb.f
   dot.f
   dot_comp.f
@@ -97,8 +225,6 @@ files: bief_def.f
   positive_depths_nerd.f
   positive_depths.f
   assve1i8.f
-  assve1.f
-  assvec.f
   maxi.f
   mini.f
   double_to_integer.f
@@ -227,7 +353,6 @@ files: bief_def.f
   voisin.f
   voisin31.f
   inbief.f
-  inclus.f
   write_header.f
   write_mesh.f
   dots.f
@@ -236,21 +361,6 @@ files: bief_def.f
   masktf.f
   maskto.f
   char_gauss.f
-  mv0202.f
-  mv0303.f
-  mv0304.f
-  mv0306.f
-  mv0403.f
-  mv0404.f
-  mv0404_2.f
-  mv0603.f
-  mv0606.f
-  mv0606_2.f
-  mvseg.f
-  opass.f
-  mw0303.f
-  matvct.f
-  matvec.f
   matrbl.f
   allblo_in_block.f
   cgsqua.f
@@ -290,27 +400,6 @@ files: bief_def.f
   gmres.f
   trid3d.f
   gracjg.F
-  cpstmt.f
-  om0101.f
-  om1101.f
-  om1111.f
-  om1112.f
-  om1113.f
-  om1201.f
-  om1211.f
-  om1302.f
-  om1311.f
-  om2121.f
-  om3181.f
-  om4111.f
-  om4121.f
-  om4141.f
-  om5111.f
-  om5161.f
-  omborseg.f
-  omseg.f
-  omsegbor.f
-  om.f
   gsebe.f
   sd_fabsg4.f
   sd_strsg4.f
@@ -354,94 +443,6 @@ files: bief_def.f
   um1x.f
   solve.f
   ad_solve.F
-  lump.f
-  as3_1111_q.f
-  as3_1111_s.f
-  as3_1112.f
-  as3_1113.f
-  as3_1211.f
-  as3_1212_q.f
-  as3_1212_s.f
-  as3_1311.f
-  as3_1313_q.f
-  as3_1313_s.f
-  as3_3131_q.f
-  as3_3131_s.f
-  as3_4141_q.f
-  as3_4141_s.f
-  as3_8181_q.f
-  as3_8181_s.f
-  assex3.f
-  mt01aa.f
-  mt01bb.f
-  mt01cc.f
-  mt01oo.f
-  mt01pp.f
-  mt01tt.f
-  mt02aa.f
-  mt02aa_2.f
-  mt02bb.f
-  mt02cc.f
-  mt02pp.f
-  mt02pp_star.f
-  mt02tt.f
-  mt03aa.f
-  mt03bb.f
-  mt03cc.f
-  mt04aa.f
-  mt04bb.f
-  mt04cc.f
-  mt04pp.f
-  mt04tt.f
-  mt05aa.f
-  mt05bb.f
-  mt05cc.f
-  mt05pp.f
-  mt05tt.f
-  mt06aa.f
-  mt06bb.f
-  mt06cc.f
-  mt06ff.f
-  mt06ft.f
-  mt06ft2.f
-  mt06oc.f
-  mt06oo.f
-  mt06pp.f
-  mt06tt.f
-  mt07aa.f
-  mt07bb.f
-  mt07cc.f
-  mt08aa.f
-  mt08ab.f
-  mt08ac.f
-  mt08ba.f
-  mt08bb.f
-  mt08pp.f
-  mt08tt.f
-  mt09oo.f
-  mt11aa.f
-  mt11ab.f
-  mt11ac.f
-  mt11ba.f
-  mt11bb.f
-  mt12aa.f
-  mt12ab.f
-  mt12ac.f
-  mt12ba.f
-  mt12bb.f
-  mt13aa.f
-  mt13ab.f
-  mt13ba.f
-  mt13bb.f
-  mt13ca.f
-  mt13cc.f
-  mt14pp.f
-  mt14tt.f
-  mt15pp.f
-  mt99aa.f
-  mt99bb.f
-  matriy.f
-  matrix.f
   char_weak.F
   cg1112.f
   cg1113.f
