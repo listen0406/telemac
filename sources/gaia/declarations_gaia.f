@@ -920,14 +920,20 @@
       INTEGER ALT_MODEL
 !
 !>    COUPLING PERIOD USED IN CVSM TO CALCULATE THE TIME, SHOULD COME FROM TELEMAC ONE DAY
+!
       INTEGER PERCOU
 !
 !>    GRAPHIC PRINTOUT PERIOD
+!
       INTEGER LEOPR
 !
 !>    LISTING PRINTOUT PERIOD
+!
       INTEGER LISPR
 !
+!>    Parameters to compute Einstein integral in Bijker
+!
+      INTEGER, PARAMETER :: LNA = 60, LNB = 60
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES
@@ -1087,7 +1093,7 @@
 !>     C-VSM WRITES OUT (OR NOT) IN THIS TIMESTEP
 !
       LOGICAL :: CVSM_OUT
-
+!
 !>     C-VSM_FULL WRITES OUT (OR NOT) EVER
 !
       LOGICAL :: CVSM_OUT_FULL
@@ -1095,6 +1101,10 @@
 !>    Logical for trigonometrical convention in wave file
 !
       LOGICAL :: CONV_WAVES
+!
+!>    Logical for Einstein integrals in Bijker
+!
+      LOGICAL :: DEJA_INTEG = .FALSE.
 !
 !-----------------------------------------------------------------------
 !
@@ -1365,6 +1375,12 @@
 !
       DOUBLE PRECISION, ALLOCATABLE :: DNUSEDV(:)
 !
+!>    Variables to compute Einstein integral in Bijker
+!
+      DOUBLE PRECISION, POINTER :: EINJ3(:,:,:)
+      DOUBLE PRECISION, TARGET, ALLOCATABLE ::  EINDATA(:)
+      DOUBLE PRECISION, ALLOCATABLE :: AEIN(:),BEIN(:),LOGAEIN(:),
+     &  LOGBEIN(:)
 !-----------------------------------------------------------------------
 !
 !       7) STRINGS

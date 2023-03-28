@@ -1,11 +1,26 @@
-      SUBROUTINE GET_EINDATA_GAIA(EINDATA)
-! This is a helper routine which contains newly tabulated data for the Einstein integral
+!                    ***************************
+                     SUBROUTINE GET_EINDATA_GAIA
+!                    ***************************
 !
-! WA Breugem (IMDC)
-! In collaboration with Flanders Hydraulics Research
-
+     &(EINDATA)
+!
+!***********************************************************************
+! GAIA
+!***********************************************************************
+!
+!>@brief This is a helper routine which contains newly tabulated data
+!        for the Einstein integral
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!>@param[in,out] EINDATA Tabulated data for Einstein integral
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
       IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       DOUBLE PRECISION, DIMENSION(14160), INTENT(INOUT) :: EINDATA
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
       EINDATA = (/
      &     -8.05039916571546D+04,   -1.332838288403904D+05,
