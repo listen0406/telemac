@@ -96,10 +96,10 @@
 !     READS THE WAVE DATA IN THE HYDRODYNAMIC FILE
 !
       IF(HOULE.AND.GAI_FILES(GAICOU)%NAME(1:1).EQ.' ') THEN
+        ALIRE(11)=1
         ALIRE(12)=1
         ALIRE(13)=1
-        ALIRE(14)=1
-        ALIRE(22)=1
+        ALIRE(21)=1
       ENDIF
 !
 !     READS THE SEDIMENTOLOGICAL DATA IN THE CONTINUATION FILE
@@ -108,15 +108,15 @@
       IF(DEBU) THEN
         ALIRE(5)=1 ! bottom
         ALIRE(9)=1 ! rigid bed
+        ALIRE(14)=1
         ALIRE(15)=1
         ALIRE(16)=1
         ALIRE(17)=1
         ALIRE(18)=1
         ALIRE(19)=1
         ALIRE(20)=1
-        ALIRE(21)=1
 !       READS REFERENCE LEVEL FOR NESTOR
-        IF(NESTOR) ALIRE(23)=1           ! Nestor
+        IF(NESTOR) ALIRE(22)=1           ! Nestor
 !       READS RATIO_SAND FROM THE PREVIOUS COMPUTATION FILE
         DO I=1,NSAND*NOMBLAY
           ALIRE(NVAR_RATIOS+I)=1
