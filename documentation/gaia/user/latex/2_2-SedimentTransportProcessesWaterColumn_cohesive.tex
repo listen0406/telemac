@@ -51,11 +51,11 @@ If the keyword \telkey{FLOCCULATION} (logical type variable, set to {\ttfamily =
 \subsubsection{Van Leussen's model (1994)}
 The fall velocity is modified as follows:
 \begin{equation*}
-w_{c}^{modif} = w_c \times \frac{1+A \times G}{1 + B\times G^{2}}
+w_{c}^{modif} = w_c \times \frac{1+A \times G}{1 + B\times G^{2}},
 \end{equation*}
-Where $A$ [s] and $B$ [s] are the Van Leussen relative coefficients to floc formation and destruction respectively and $G$ [s$^{-1}$] represents an absolute velocity gradient as defined by Camp and Stein in 1943 \cite{Camp1943}. 
+where $A$ [s] and $B$ [s] are the Van Leussen relative coefficients to floc formation and destruction respectively, and $G$ [s$^{-1}$] represents the shear rate, defined as a function of the velocity gradient $\partial U/\partial z$~\cite{Camp1943}: 
 \begin{equation*}
-G = \sqrt{\frac{\epsilon}{\nu}}=\sqrt{\frac{\frac{\tau}{\rho}\frac{\partial U_{2D}}{\partial z}}{\nu}}=\sqrt{\frac{u^{*2}\times \frac{\partial U_{2D-mag}}{\partial z}}{\nu}}
+G = \sqrt{\frac{\epsilon}{\nu}}=\sqrt{\frac{\frac{\tau}{\rho}\frac{\partial U}{\partial z}}{\nu}}=\sqrt{\frac{u^{*2}\frac{\partial U}{\partial z}}{\nu}}
 \end{equation*}
 
 The coefficient for floc formation $A$ can be set via the keyword \telkey{FLOCCULATION COEFFICIENT} (real value, equal to 0.3 s$^{-1}$ by default). The coefficient for floc destruction $B$ can be set via the keyword \telkey{COEFFICIENT RELATIVE TO FLOC DESTRUCTION} (real value, equal to 0.09 s$^{-2}$ by default)
