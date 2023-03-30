@@ -5,7 +5,7 @@
      & (MASKEL,LIQBOR,S,ZF,NPOIN,NPTFR,IELMT,KENT,
      &  BETA,PI,MSK,MESH,DZFDX,DZFDY,CTETA,STETA,
      &  COEF,COEFCR, CALFA,SALFA,SLOPEFF,PHISED,DEVIA,BETA2,
-     &  TOB,XMVS,XMVE,DCLA,GRAV,UNSV2D)
+     &  TOB,XMVS,XMVE,DCLA,GRAV,UNSV2D,AC)
 !
 !***********************************************************************
 ! GAIA
@@ -21,8 +21,8 @@
 !!                       x-axis
 !>@param[in,out] COEF    Correction coefficient for the intensity of
 !!                       bedload transport
-!>@param[in,out] COEFCR  Correction coefficient due to slope for the critical 
-!!                       Shields parameter 
+!>@param[in,out] COEFCR  Correction coefficient due to slope for the critical
+!!                       Shields parameter
 !>@param[in,out] CTETA   Cosinus of the angle between mean flow and x-axis
 !>@param[in]     DEVIA   Slope effect formula for deviation
 !>@param[in]     DCLA    Sediment grain diameter
@@ -49,7 +49,8 @@
 !>@param[in]     XMVE    Fluid density
 !>@param[in]     XMVS    Water density
 !>@param[in]     ZF      Elevation of bottom
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!>@param[in]     AC      Critical Shields parameter
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_EFFPNT => BEDLOAD_EFFPNT_GAIA
       USE BIEF
@@ -62,7 +63,7 @@
       INTEGER,          INTENT(IN)    :: NPOIN, NPTFR, IELMT, KENT
       INTEGER,          INTENT(IN)    :: SLOPEFF,DEVIA
       DOUBLE PRECISION, INTENT(IN)    :: BETA, PI, PHISED, BETA2
-      DOUBLE PRECISION, INTENT(IN)    :: XMVS, XMVE, GRAV, DCLA
+      DOUBLE PRECISION, INTENT(IN)    :: XMVS, XMVE, GRAV, DCLA,AC
       LOGICAL,          INTENT(IN)    :: MSK
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: DZFDX, DZFDY
@@ -74,6 +75,7 @@
       DOUBLE PRECISION :: C,ZETA,C1,CALPHA,SALPHA,AA,BB
       DOUBLE PRECISION :: CPSI,SPSI,DZF,TANPHI,CZETA,SZETA,SURBETA2
       DOUBLE PRECISION :: NORM,TT1
+      DOUBLE PRECISION :: INVCBETA, C3
 !
 !======================================================================!
 !======================================================================!
@@ -113,9 +115,10 @@
 !
 !     COMPUTES THE SOLID TRANSPORT ANGLE ALFA = TETA + DEVIATION
 !
+      SELECT CASE (DEVIA)
 !     1 : KOCH AND FLOKSTRA
 !
-      IF(DEVIA==1) THEN
+      CASE (1)
 !
       C = 2.D0*(XMVS-XMVE)*GRAV*DCLA/3.D0
       DO I=1,NPOIN
@@ -129,7 +132,7 @@
 !
 !     2 : TALMON ET AL. JHR 1995 33(4)
 !
-      ELSEIF(DEVIA==2) THEN
+      CASE (2)
 !
       SURBETA2=1.D0/BETA2
       C = (XMVS-XMVE)*GRAV*DCLA*SURBETA2**2
@@ -142,7 +145,30 @@
         CALFA%R(I)=BB/NORM
       ENDDO
 !
-      ENDIF
+!     3 : APSLEY AND STANSBY: TRANSPORT ON LARGE SLOPES JHR 2008 134(10)
+!
+      CASE (3)
+
+      C = (XMVS-XMVE)*GRAV*DCLA
+      TANPHI = TAN(PHISED*PI/180.D0)
+      C3 = AC/TANPHI
+      DO I = 1 , NPOIN
+        INVCBETA=SQRT(1.D0+DZFDX%R(I)**2+DZFDY%R(I)**2)
+        TT1 = TOB%R(I) / C
+        AA = TT1*STETA%R(I)-C3*DZFDY%R(I)/INVCBETA**2
+        BB = TT1*CTETA%R(I)-C3*DZFDX%R(I)/INVCBETA**2
+        NORM=SQRT(AA**2+BB**2)
+        NORM=MAX(SQRT(AA**2+BB**2),1.D-10)
+        IF(NORM.GT.1.D-12) THEN
+          SALFA%R(I)=AA/NORM
+          CALFA%R(I)=BB/NORM
+        ELSE
+          SALFA%R(I)=0.D0
+          CALFA%R(I)=1.D0
+        ENDIF
+      ENDDO
+!
+      END SELECT
 !
 !======================================================================
 !
@@ -151,9 +177,10 @@
 !
       CALL OS('X=C     ',X=COEF,C=1.D0)
       CALL OS('X=C     ',X=COEFCR,C=1.D0)
+      SELECT CASE (SLOPEFF)
 !     METHOD 1 (EMPIRICAL)
 !
-      IF(SLOPEFF==1) THEN
+      CASE (1)
 !
         DO I=1,NPOIN
           COEF%R(I)=MAX(0.D0,
@@ -162,7 +189,7 @@
 !
 !     METHOD 2 : SOULSBY 1997 DYNAMICS OF MARINE SANDS P107-108
 !
-      ELSEIF(SLOPEFF.EQ.2) THEN
+      CASE(2)
 !
         TANPHI = TAN(PHISED*PI/180.D0)
 !
@@ -193,7 +220,23 @@
 !
         ENDDO
 !
-      ENDIF
+!     3 : APSLEY AND STANSBY: TRANSPORT ON LARGE SLOPES JHR 2008 134(10)
+!
+      CASE (3)
+!
+      C = (XMVS-XMVE)*GRAV*DCLA
+      TANPHI = TAN(PHISED*PI/180.D0)
+      C3 = AC/TANPHI
+      DO I = 1 , NPOIN
+        INVCBETA=SQRT(1.D0+DZFDX%R(I)**2.D0+DZFDY%R(I)**2.D0)
+        TT1 = TOB%R(I) / C
+        AA = TT1*STETA%R(I)-C3*DZFDY%R(I)/INVCBETA**2.D0
+        BB = TT1*CTETA%R(I)-C3*DZFDX%R(I)/INVCBETA**2.D0
+        NORM=SQRT(AA**2.D0+BB**2.D0)
+        TOB%R(I) = C*NORM
+        COEFCR%R(I) = 1.D0/INVCBETA
+      ENDDO
+      END SELECT
 !
 ! ********************************************************************* !
 !     V - TREATS THE BOUNDARY POINTS WITH IMPOSED RATE                  !

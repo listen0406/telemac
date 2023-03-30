@@ -1,6 +1,10 @@
 Latest developments on main
 ===========================
 
+GAIA: add Apsley and Stansby formulation for slope effect as well as for
+sliding. New test case to check sliding. Keyword SEDIMENT SLIDE is now an
+integer.
+
 GAIA: fix index shift for ALIRE array (COMPUTATION CONTINUED)
 
 GAIA: fix bug for FLOCCULATION FORMULA and HINDERED SETTLING FORMULA. These
