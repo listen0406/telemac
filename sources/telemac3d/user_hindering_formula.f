@@ -1,6 +1,6 @@
-!                   *****************
-                    SUBROUTINE USER_HINDERING_FORMULA
-!                   *****************
+!                  *********************************
+                   SUBROUTINE USER_HINDERING_FORMULA
+!                  *********************************
 !
      &(WCHU,C,CINI,CGEL,NPOIN3)
 !
@@ -8,19 +8,9 @@
 ! TELEMAC3D   V8P4                                   14/03/2023
 !***********************************************************************
 !
-!brief    MODELS HINDERED CONCENTRATION DEPENDENT SETTLING VELOCITY IN 3D
+!brief    USER SUBROUTINE TO CUSTOMIZE THE HINDERING FORMULATIONS
 !+        ACCORDING TO EITHER 1. WHITEHOUSE ET AL. (2000):
 !+
-!+        WCHU = WCHU* (1 - C/CGEL)^5
-!+
-!+        OR 2. WINTERWERP (1999):
-!+
-!+        WCHU =
-!+
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments in sediment merged on 25/02/2014.
 !+
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| C              |-->| CONCENTRATION OF SED AT NODES
@@ -52,9 +42,8 @@
 !-----------------------------------------------------------------------
 !
 !      ADD EXAMPLE HINDERING FORMULA HERE !!!!
-!     
+!
 !-----------------------------------------------------------------------
 !
       RETURN
       END
-

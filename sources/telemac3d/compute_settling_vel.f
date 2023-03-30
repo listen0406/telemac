@@ -108,7 +108,7 @@
           IF(FLOC) THEN
             IF(FLOC_TYPE.EQ.1) THEN
 !
-!         APPLY REDUCTION DUE TO TURBULENT BREAKUP OF FLOCS
+!             APPLY REDUCTION DUE TO TURBULENT BREAKUP OF FLOCS
 !
               CALL WCTURB(WCHU%ADR(ITRAC)%P,
      &              XWC0(NUM_ISUSP_ICLA(ISUSP)),U,V,
@@ -117,7 +117,7 @@
 !
             ELSEIF(FLOC_TYPE.EQ.2) THEN
 !
-!           SOULSBY FLOC MODEL
+!             SOULSBY FLOC MODEL
 !
               IF(HINDER) THEN
                 CALL OS('X=-(Y,C)',X=TRAV1,Y=TA%ADR(ITRAC)%P,C=CINI)
@@ -128,21 +128,18 @@
               CALL SOULSBYFLOC3D(WCHU%ADR(ITRAC)%P,TRAV1%R,MESH3D,
      &                        NPOIN2,NPOIN3,NPLAN,HN,UETCAR%R)
 !
-
-           ELSEIF(FLOC_TYPE.EQ.0) THEN
-              CALL USER_COMPUTE_SETTLING_VEL 
+            ELSEIF(FLOC_TYPE.EQ.0) THEN
+              CALL USER_COMPUTE_SETTLING_VEL
      &             (WCHU,U,V,TRAV1,TRAV2,TRAV3,S,MESH3D, IELM3,
      &              NPOIN2,NPOIN3,NPLAN,MSK,MASKEL,UETCAR,TA,HN)
-              
-            ELSE
 !
+            ELSE
               WRITE(LU,*) 'UNKNOWN FLOCCULATION FORMULA: ',FLOC_TYPE
               CALL PLANTE(1)
               STOP
 !
             ENDIF
           ENDIF
-
 !
 ! 2. HINDERED SETTLING
 !

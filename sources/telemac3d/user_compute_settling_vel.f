@@ -1,6 +1,6 @@
-!                   *******************************
-                    SUBROUTINE USER_COMPUTE_SETTLING_VEL
-!                   *******************************
+!                 ************************************
+                  SUBROUTINE USER_COMPUTE_SETTLING_VEL
+!                 ************************************
 !
      &(WCHU,U,V,TRAV1,TRAV2,TRAV3,S,MESH3D, IELM3,
      & NPOIN2,NPOIN3,NPLAN,MSK,MASKEL,UETCAR,TA,HN)
@@ -9,37 +9,8 @@
 ! TELEMAC3D   V8P3                                  14/03/2023
 !***********************************************************************
 !
-!brief    COMPUTES THE SETTLING VELOCITY AS A FUNCTION
-!+        OF TEMPERATURE, SALINITY AND CONCENTRATION OF
-!+        SUSPENDED SEDIMENT.
-!+        CREATED FROM ALREADY EXISTING SUBROUTINE : VITCHU
-!
-!history  C LE NORMANT (LNH)
-!+        01/08/91
-!+        V5P1
-!+
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments in sediment merged on 25/02/2014.
+!brief    USER SUBROUTINE TO CUSTOMIZE TO COMPUTE SETTLING VELOCITIES.
+!+        CREATED FROM ALREADY EXISTING SUBROUTINE: COMPUTE_SETTLING_VEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IELM3          |-->| DISCRETISATION TYPE FOR 3D
@@ -88,47 +59,44 @@
       INTEGER ITRAC,ISUSP,IPLAN,IPOIN,IPOIN3
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-! 1.  EXAMPLE OF FLOCCULATION FORMULA - IT USES THE CONCENTRATION FOR ALL 
-!     SEDIMENT CLASSES AND APPLIES THE SAME SETTLING VELOCITY TO ALL 
+! 1.  EXAMPLE OF FLOCCULATION FORMULA - IT USES THE CONCENTRATION FOR ALL
+!     SEDIMENT CLASSES AND APPLIES THE SAME SETTLING VELOCITY TO ALL
 !     CLASSES CALCULATED USING THE SOULSBY FLOCCULATION MODEL
 !
 !     CALCULATE THE TOTAL CONCENTRATION
       CALL OS('X=0     ',TRAV1)
       DO ITRAC=IND_SED,IND_SED+NSUSP_TEL-1
-         ISUSP=ITRAC-IND_SED+1
-         IF(TYPE_SED(NUM_ISUSP_ICLA(ISUSP)).EQ.'CO') THEN
-               CALL OS('X=X+Y   ',X=TRAV1,Y=TA%ADR(ITRAC)%P)
-	 ENDIF
+        ISUSP=ITRAC-IND_SED+1
+        IF(TYPE_SED(NUM_ISUSP_ICLA(ISUSP)).EQ.'CO') THEN
+          CALL OS('X=X+Y   ',X=TRAV1,Y=TA%ADR(ITRAC)%P)
+        ENDIF
       ENDDO
-	 
+!
 !     USE THE TOTAL CONCENTRATION TO CALCULATE SETTLING VELOCITY
- 
+!
       IF(HINDER) THEN
-         CALL OS('X=-(Y,C)',X=TRAV1,Y=TRAV1,C=CINI)
+        CALL OS('X=-(Y,C)',X=TRAV1,Y=TRAV1,C=CINI)
       ENDIF
 !
-         
 !     CALCULATE SETTLING USING SOULSBY FORMULA - USING TOTAL CONC
 !      CALL SOULSBYFLOC3D(TRAV2,TRAV1%R,MESH3D,
 !     &     NPOIN2,NPOIN3,NPLAN,HN,UETCAR%R)
-
-      
-
-! APPLY THE SETTLING VELOCITY TO ALL COHESIVE FRACTIONS	 
+!
+!     APPLY THE SETTLING VELOCITY TO ALL COHESIVE FRACTIONS
 !      DO ITRAC=IND_SED,IND_SED+NSUSP_TEL-1
 !         ISUSP=ITRAC-IND_SED+1
 !          IF(TYPE_SED(NUM_ISUSP_ICLA(ISUSP)).EQ.'CO') THEN
 !             CALL OS('X=Y     ',X=WCHU%ADR(ITRAC)%P,Y=TRAV2)
 !          ENDIF
 !       ENDDO
-
-       DO ITRAC=IND_SED,IND_SED+NSUSP_TEL-1
-         ISUSP=ITRAC-IND_SED+1
+!
+      DO ITRAC=IND_SED,IND_SED+NSUSP_TEL-1
+        ISUSP=ITRAC-IND_SED+1
           IF(TYPE_SED(NUM_ISUSP_ICLA(ISUSP)).EQ.'CO') THEN
             CALL SOULSBYFLOC3D(WCHU%ADR(ITRAC)%P,TRAV1%R,MESH3D,
      &      NPOIN2,NPOIN3,NPLAN,HN,UETCAR%R)
           ENDIF
-       ENDDO
+      ENDDO
 !
 !-----------------------------------------------------------------------
 !
