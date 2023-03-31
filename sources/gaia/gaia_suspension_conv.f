@@ -160,11 +160,12 @@
 !
 
 !     RECALCULATE FLUX AT THE BOUDARY (STILL TO TEST)
+!     does not work, because hprop is not defined
 
-        CALL VECTOR(FLBOR_GAI,'=','FLUBDF          ',1,1.D0,
-     &              HPROP,HPROP,HPROP,
-     &              UCONV_GAI,VCONV_GAI,VCONV_GAI,
-     &              MESH,.TRUE.,MASKTR%ADR(5)%P)
+!        CALL VECTOR(FLBOR_GAI,'=','FLUBDF          ',1,1.D0,
+!     &              HPROP,HPROP,HPROP,
+!     &              UCONV_GAI,VCONV_GAI,VCONV_GAI,
+!     &              MESH,.TRUE.,MASKTR%ADR(5)%P)
 
 
       ELSE
