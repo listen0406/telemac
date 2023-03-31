@@ -1,0 +1,56 @@
+/---------------------------------------------------------------------
+/       GAIA   TEST CASE
+/       Check mass balance new advection schemes
+/---------------------------------------------------------------------
+/       COMPUTER INFORMATION
+/---------------------------------------------------------------------
+/
+
+GEOMETRY FILE             = 'mesh.slf'
+BOUNDARY CONDITIONS FILE  = 'mesh.cli'
+RESULTS FILE              = 'resGai.slf'
+
+/
+/---------------------------------------------------------------------
+/       GENERAL INFORMATIONS
+/---------------------------------------------------------------------
+/
+
+VARIABLES FOR GRAPHIC PRINTOUTS     : E
+NUMBER OF PRIVATE ARRAYS            : 4
+MASS-BALANCE                        : YES
+EFFECT OF WAVES                     : NO
+
+/---------------------------------------------------------------------
+/       SEDIMENT TRANSPORT
+/---------------------------------------------------------------------
+/
+BED LOAD FOR ALL SANDS                         : NO
+CLASSES TYPE OF SEDIMENT                       : NCO
+CLASSES SEDIMENT DIAMETERS                     : 0.00025
+D90 SAND DIAMETER FOR ONLY ONE CLASS           : 0.000325
+
+CLASSES SETTLING VELOCITIES  : 0.00
+SUSPENSION FOR ALL SANDS     : YES
+SUSPENSION TRANSPORT FORMULA FOR ALL SANDS : 4
+
+LAYERS INITIAL THICKNESS           : 10.0
+EQUILIBRIUM INFLOW CONCENTRATION   : NO
+
+SETTLING LAG                          : NO
+MORPHOLOGICAL FACTOR ON TIME SCALE    : 1
+CROSS SHORE CURRENT                   : YES
+
+SCHEME FOR ADVECTION OF SUSPENDED SEDIMENTS : 15
+SCHEME OPTION FOR ADVECTION OF SUSPENDED SEDIMENTS : 1
+
+/
+/---------------------------------------------------------------------
+/       SLOPE
+/---------------------------------------------------------------------
+/
+SLOPE EFFECT    : NO
+
+
+
+

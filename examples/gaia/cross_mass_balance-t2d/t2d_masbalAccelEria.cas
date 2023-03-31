@@ -1,0 +1,71 @@
+/DEBUGGER : 1
+/---------------------------------------------------------------------
+/
+/
+/---------------------------------------------------------------------
+/       COMPUTER INFORMATION
+/----------------------------------------------------
+
+BOUNDARY CONDITIONS FILE :  mesh.cli
+GEOMETRY FILE            :  mesh.slf
+RESULTS FILE             :  resHdAccelEria.slf
+FORTRAN FILE             :  userFortranAccel
+
+/----------------------------------------------------------------
+/ COUPLING AND PARALLELISM (9)
+/----------------------------------------------------------------
+COUPLING WITH       :  'GAIA'
+GAIA STEERING FILE  : gaia_masbalEria.cas
+
+
+
+/---------------------------------------------------------------------
+/       GENERAL INFORMATIONS
+/---------------------------------------------------------------------
+
+TITLE : 'TELEMAC 2D : MASS BALANCE GAIA'
+COMPUTATION CONTINUED : NO
+TIME STEP : 10
+NUMBER OF TIME STEPS :    120
+GRAPHIC PRINTOUT PERIOD : 6
+LISTING PRINTOUT PERIOD : 6
+
+VARIABLES FOR GRAPHIC PRINTOUTS	: H,U,V,S,T*
+
+/---------------------------------------------------------------------
+/       PHYSICAL OPTIONS
+/---------------------------------------------------------------------
+
+LAW OF BOTTOM FRICTION : 5
+FRICTION COEFFICIENT : 0.03
+VELOCITY DIFFUSIVITY : 1.0
+
+/---------------------------------------------------------------------
+/       BOUNDARY AND INITIAL
+/---------------------------------------------------------------------
+
+INITIAL CONDITIONS 	    : 'ZERO ELEVATION'
+DIFFUSION OF TRACERS : NO
+
+/---------------------------------------------------------------------
+/       NUMERICS
+/---------------------------------------------------------------------
+MASS-BALANCE : YES
+
+TREATMENT OF NEGATIVE DEPTHS  : 3
+CONTINUITY CORRECTION:YES
+
+MASS-LUMPING ON H : 1
+SUPG OPTION : 2;0;2;2
+
+TREATMENT OF THE LINEAR SYSTEM : 2
+SOLVER : 1
+
+SCHEME FOR ADVECTION OF TRACERS      :   15
+COEFFICIENT FOR DIFFUSION OF TRACERS : 0.0
+
+TURBULENCE MODEL         : 1
+TYPE OF ADVECTION        : 1
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES : 50
+
+
