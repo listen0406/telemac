@@ -322,14 +322,21 @@
         DEALLOCATE(DNUSEDH)
         DEALLOCATE(DNUSEDV)
       ENDIF
-
-
+!
       DEALLOCATE(TYPE_SED)
       DEALLOCATE(NUM_IMUD_ICLA)
       DEALLOCATE(NUM_ICLA_IMUD)
       DEALLOCATE(NUM_ISAND_ICLA)
       DEALLOCATE(NUM_ICLA_ISAND)
       DEALLOCATE(NUM_ISUSP_ICLA)
+!
+      IF (ALLOCATED(EINDATA)) THEN
+        DEALLOCATE(EINDATA)
+        DEALLOCATE(AEIN)
+        DEALLOCATE(LOGAEIN)
+        DEALLOCATE(BEIN)
+        DEALLOCATE(LOGBEIN)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

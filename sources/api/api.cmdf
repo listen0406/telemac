@@ -692,6 +692,7 @@ files: declarations_gaia.f
   bedload_avalanche.f
   bedload_interact_gaia.f
   bedload_bailard_gaia.f
+  get_eindata_gaia.f
   integ_gaia.f
   bedload_bijker_gaia.f
   bedload_calcdw_gaia.f
