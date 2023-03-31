@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+GAIA: coefficients of Swart formula are now equal to the ones of the original
+formula, without any truncation.
+
 GAIA: the keyword MINIMAL VALUE OF THE WATER HEIGHT is now used to set
 the deposition rate at zero (before: only erosion rate was set to zero
 according to this keyword).
