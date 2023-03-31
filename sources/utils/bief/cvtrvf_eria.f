@@ -378,7 +378,7 @@
      &            HPROP,DM1,ZCONV,UDEL,VDEL,VDEL,MESH,MSK,MASKEL)
 !                 T1 AS HUGRADP IS NOT USED AS AN ASSEMBLED VECTOR
 !                 BUT TO GET THE NON ASSEMBLED FORM MESH%W
-      IF(NCSIZE.GT.1) CALL PARCOM(T8,2,MESH)  
+!      IF(NCSIZE.GT.1) CALL PARCOM(T8,2,MESH)
 !     COPYING EBE FLUXES INTO FLOPOINT
       DO I=1,NELEM
         FLOP1(I)=MESH%W%R(I)
@@ -399,13 +399,15 @@
       IF (IOPT_FLUX.GT.0) THEN
           ! DIVIDE VELOCITY GRADIENT BY SURFACE AREA,
           ! TO USE AS EXTRA SOURCE TO MAKE THE CALCULATION CONSERVATIVE
+          !recalculate gradient using a different formula to take properly take the boundary into accounte
+           FORMUL='GRADF          X'
+          CALL VECTOR(T8,'=',FORMUL,UDEL%ELM,1.D0,
+     &              UDEL,UDEL,UDEL,UDEL,UDEL,UDEL,MESH,MSK,MASKEL)
+           FORMUL='GRADF          Y'
+          CALL VECTOR(T8,'+',FORMUL,VDEL%ELM,1.D0,
+     &              VDEL,VDEL,VDEL,VDEL,VDEL,VDEL,MESH,MSK,MASKEL)
+          IF(NCSIZE.GT.1) CALL PARCOM(T8,2,MESH)
           CALL OS('X=XY    ',X=T8,Y=UNSV2D)
-          !SET GRADIENTS AT THE BOUNDARY TO ZERO, AS THE VALUES SEEM WRONG ON THE BOUNDARY
-          ! SOMEONE WHO UNDERSTAND THAN BETTER I DO  SHOULD INVESTIGATE WHY
-          DO IPTFR = 1,NPTFR
-             N=MESH%NBOR%I(IPTFR)
-             T8%R(N) = 0.0D0
-          ENDDO
       ENDIF
 
 
@@ -1298,7 +1300,7 @@
          ! IMPLICIT SCHEME FOR DECREASING TERM
          ! EXPLICITY FOR INCREASING TERM
          DO I=1,NPOIN
-           IF(T1%R(I).GT.0.0D0) THEN
+           IF(T8%R(I).GT.0.0D0) THEN
                F%R(I)=F%R(I)/(1.0D0+DT*T8%R(I))
            ELSE
                F%R(I)=F%R(I)*(1.0D0-DT*T8%R(I))
