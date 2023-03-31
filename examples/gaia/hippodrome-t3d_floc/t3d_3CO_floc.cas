@@ -1,9 +1,9 @@
 /----------------------------------------------------------------------
 /                        INPUT OUTPUT FILES
 /----------------------------------------------------------------------
-PARALLEL PROCESSORS :1
-3D RESULT FILE           = r3d_3CO_floc3.slf
-2D RESULT FILE           = r2d_3CO_floc3.slf
+/PARALLEL PROCESSORS :1
+3D RESULT FILE           = r3d_3CO_floc.slf
+2D RESULT FILE           = r2d_3CO_floc.slf
 FORTRAN FILE             = user_fortran_floc
 GEOMETRY FILE            = geo_hippodrome.slf
 BOUNDARY CONDITIONS FILE = geo_hippodrome.cli
@@ -17,7 +17,7 @@ GAIA STEERING FILE = gai_3CO_floc.cas
 /----------------------------------------------------------------------
 TITLE                              = 'TEST MASS CONSERVATION'
 VARIABLES FOR 3D GRAPHIC PRINTOUTS = Z,U,V,W,TA*
-VARIABLES FOR 2D GRAPHIC PRINTOUTS :  U,V,W,S,X,Y,TA*
+VARIABLES FOR 2D GRAPHIC PRINTOUTS = U,V,W,S,X,Y,TA*
 NUMBER OF HORIZONTAL LEVELS        = 5
 /
 TIME STEP                          = 5.

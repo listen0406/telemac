@@ -3,7 +3,7 @@
 /-----------------------------------------------------------------------
 BOUNDARY CONDITIONS FILE = geo_hippodrome.cli
 GEOMETRY FILE            = geo_hippodrome.slf
-RESULTS FILE             = gai_3CO_floc3.slf
+RESULTS FILE             = gai_3CO_floc.slf
 /-----------------------------------------------------------------------
 / PARAMETRES DE SORTIE
 /-----------------------------------------------------------------------
@@ -17,8 +17,8 @@ ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY = 1
 SOLVER FOR DIFFUSION OF SUSPENSION   = 1
 ACCURACY FOR DIFFUSION OF SUSPENSION = 1.D-12
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER FOR SUSPENSION = 200
-FLOCCULATION=YES
-FLOCCULATION FORMULA=0   /USER DEFINED
+FLOCCULATION = YES
+FLOCCULATION FORMULA = 0   /USER DEFINED
 HINDERED SETTLING = NO
 /WEAK SOIL CONCENTRATION FOR MUD=80.0
 /THRESHOLD CONCENTRATION FOR HINDERED SETTLING=2.0
@@ -51,7 +51,7 @@ SKIN FRICTION CORRECTION = 0
 ACTIVE LAYER THICKNESS = 0.D0
 FORMULA FOR SLOPE EFFECT                 = 0
 FORMULA FOR DEVIATION                    = 0
-SEDIMENT SLIDE                           = NO
+SEDIMENT SLIDE                           = 0
 /---------------------------------------------------------------------
 / BED MODEL
 /---------------------------------------------------------------------
