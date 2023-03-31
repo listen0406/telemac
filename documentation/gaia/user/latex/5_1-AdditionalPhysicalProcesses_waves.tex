@@ -113,14 +113,13 @@ density:
 \begin{equation*}
 f_w = f_w \left( A_0/k_s \right),
 \end{equation*}
-where $A_0= U_w/\omega$ is the semi-orbital excursion and $k_s$ the bed roughness.
-In \gaia{}, the expression proposed by Swart~\cite{Swart} is implemented (\texttt{tobw\_gaia.f}):
+where $A_0= U_w/\omega$ is the semi-orbital excursion and $k_s$ the bed
+roughness.
+In \gaia{}, the expression proposed by Swart~\cite{Swart},\cite{Swart1976} is
+implemented (\texttt{tobw\_gaia.f}):
 \begin{equation*}
-f_w = \left\{\begin{array}{ll}
-\exp \left(-6.0 + 5.2\left( \frac{A_0}{k_s} \right)^{-0.19}\right), & \quad \text{if } \frac{A_0}{k_s} > 1.59\\
-0.30, & \quad \text{otherwise}
-\end{array}
-\right.
+f_w = \max\left[ \exp \left(-5.977 + 5.213\left( \frac{A_0}{k_s} \right)^{-0.194}
+ \right), 0.30 \right]
 \end{equation*}
 
 %-------------------------------------------------------------------------------
