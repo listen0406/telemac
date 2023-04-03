@@ -57,7 +57,11 @@
         AUX=1.D0+KARMAN*SQRT(2.D0/MAX(CF(I),1.D-10))
         KS=30.D0*MAX(HN(I),1.D-8)*EXP(-AUX)
         AW= UW(I)*TW(I) / (2.D0*PI)
-        FW(I)=MAX(EXP(-5.977D0+5.213D0*(AW/KS)**(-0.194D0)),0.30D0)
+        IF(AW/KS.GT.1.59D0) THEN
+          FW(I)=EXP(-5.977D0+5.213D0*(AW/KS)**(-0.194D0))
+        ELSE
+          FW(I)=0.3D0
+        ENDIF
         TOBW(I)=0.5D0 * XMVE * FW(I) * UW(I)*UW(I)
       ENDDO
 !
