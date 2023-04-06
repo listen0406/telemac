@@ -88,6 +88,10 @@
         CALL OS('X=CX    ', X=HIDING, C=DCLA)
         CALL OS('X=Y**C  ', X=HIDING, Y=HIDING, C=K_H_Y)
 !
+!     ***********************************
+!     PARKER-KLINGEMAN FORMULATION (1982)
+!     ***********************************
+!
       ELSEIF(HIDFAC == 5)THEN
         DO J=1,NPOIN
           HIDING%R(J)=(DCLA/ACLADM%R(J))**(-0.8D0)
