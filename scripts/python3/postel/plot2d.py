@@ -200,21 +200,41 @@ def plot2d_annotate_liq_bnd(axe, tri, liq_bnd_info, colors=None, **kwargs):
         # Initialise labels with the solid boundary
         labels = ['Solid Boundary']
         handles = [mpl.lines.Line2D([0], [0], lw=0.,
-                   marker='o', color=colors[0])]
+                   marker='o', color=colors[0],
+                   markersize=1.5)]
     else:
         labels = []
         handles = []
+
+    offset = 50
+    bbox = dict(boxstyle="round", fc="0.8")
+    arrowprops = dict(
+            arrowstyle="->")
 
     # Creating labels/handles for each liquid boundary (They are number from 1)
     for i in range(1, nliq_bnd+1):
         labels.append('Liquid boundary {}'.format(i))
         handles.append(mpl.lines.Line2D([0], [0],
-                       lw=0., marker='o', color=colors[i%len(colors)]))
+                       lw=0., marker='o', color=colors[i%len(colors)],
+                       markersize=4))
+
+        index_rel_anot = numliq[numliq==i].shape[0] // 2
+        index_abs_anot = np.where(numliq==i)[0][index_rel_anot]
+        xdata, ydata = x[nbor[index_abs_anot]], y[nbor[index_abs_anot]]
+        xdisplay, ydisplay = axe.transData.transform((xdata, ydata))
+        axe.annotate(
+                f'Liquid boundary {i}',
+                (xdata, ydata),
+                xytext=(-2*offset, offset), textcoords='offset points',
+                bbox=bbox, arrowprops=arrowprops)
 
     # Plotting each boundary mapping it with its
     for i in range(nbnd_poin):
         x_i, y_i = x[nbor[i]], y[nbor[i]]
-        axe.plot(x_i, y_i, color=colors[numliq[i]%len(colors)], **kwargs)
+        if numliq[i] == 0:
+            axe.plot(x_i, y_i, color=colors[numliq[i]%len(colors)], markersize=1.5, **kwargs)
+        else:
+            axe.plot(x_i, y_i, color=colors[numliq[i]%len(colors)], markersize=4, **kwargs)
 
     axe.legend(handles, labels)
 

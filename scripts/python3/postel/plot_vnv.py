@@ -1078,8 +1078,7 @@ def vnv_plot2d(
     # annotate boundaries
     if annotate_liq_bnd:
         liq_bnd_info = res.get_liq_bnd_info()
-        plot2d_annotate_liq_bnd(ax, mesh, liq_bnd_info, markersize=1.5,
-                                marker='o')
+        plot2d_annotate_liq_bnd(ax, mesh, liq_bnd_info, marker='o')
 
     # colorbar settings
     if cbar_priority == 'scalar':
