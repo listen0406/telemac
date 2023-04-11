@@ -1073,7 +1073,7 @@ def vnv_plot2d(
     # annotate boundaries
     if annotate_bnd:
         bnd_info = res.get_bnd_info()
-        plot2d_annotate_bnd(ax, mesh, bnd_info, markersize=1.5, marker='o')
+        plot2d_annotate_bnd(ax, mesh, bnd_info, marker='o')
 
     # annotate boundaries
     if annotate_liq_bnd:

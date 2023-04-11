@@ -142,21 +142,26 @@ def plot2d_annotate_bnd(axe, tri, bnd_info,
 
     labels = []
     handles = []
+    wall_key = 'Closed boundaries/walls (2,2,2)'
     for i in range(nbnd_poin):
         idx = 0
         bc_type = [lihbor[i], liubor[i], livbor[i]]
         colori = 'k'
         found = False
+        msize = 1.5
         for key in sorted(bnd_types_dict.keys()):
             item = bnd_types_dict[key]
             if bc_type == item:
                 colori = colors[idx%len(colors)]
+                if key != wall_key:
+                    msize = 4
                 # Adding to legends if never added
                 if not label_bool[idx]:
                     label_bool[idx] = True
                     labels.append(key)
                     handles.append(mpl.lines.Line2D([0], [0],
-                                   lw=0., marker='o', color=colori))
+                                   lw=0., marker='o', color=colori,
+                                   markersize=msize))
                 found = True
                 break
             idx += 1
@@ -165,7 +170,7 @@ def plot2d_annotate_bnd(axe, tri, bnd_info,
                   .format(bc_type))
 
         xi, yi = x[nbor[i]], y[nbor[i]]
-        axe.plot(xi, yi, color=colori, **kwargs)
+        axe.plot(xi, yi, color=colori, markersize=msize, **kwargs)
 
     axe.legend(handles, labels)
 
