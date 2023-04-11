@@ -148,7 +148,7 @@
      &              MASS_SAND_TOT,RATIO_MUD_SAND,
      &              NUM_ICLA_IMUD,MASS_MUD,MASS_SAND_ACTIVE_LAYER,
      &              MASS_SAND_MASKED, EVCL_M_TOT_SAND,
-     &              RATIO_EVOL_TOT_SAND,MOFAC_BED,MUDB,F_MUDB,
+     &              RATIO_EVOL_TOT_SAND,MOFAC,MUDB,F_MUDB,
      &              NESTOR,XKV0,VOLU2D,MASSNESTOR,
      &              NMUD,NUM_ISAND_ICLA,NUM_IMUD_ICLA,
      &              SANFRA
@@ -277,12 +277,11 @@
           CALL OS('X=0     ',X=QSCLYC%ADR(I)%P)
         ENDIF
 !
-!       MORPHOLOGICAL FACTOR on evolution bed is applicated
-!       on QSC directly to take in account rigid bed
-!       After evolution of bed, QSC take the good value
+!       MORPHOLOGICAL FACTOR APPLIED ON QSC DIRECTLY TO TAKE INTO
+!       ACCOUNT RIGID BED
+!       AFTER EVOLUTION OF BED, QSC TAKE THE RIGHT VALUE
         DO IPOIN=1,NPOIN
-          QSCL_C%ADR(I)%P%R(IPOIN)=
-     &    QSCL_C%ADR(I)%P%R(IPOIN)*MOFAC_BED
+          QSCL_C%ADR(I)%P%R(IPOIN)=QSCL_C%ADR(I)%P%R(IPOIN)*MOFAC
         ENDDO
 !
       ENDDO
@@ -416,11 +415,11 @@
 !
 !
       DO I=1,NSICLA
-!       After evolution of bed, QSC take the good value
-!       see before for multiplcation by MOFAC_BED
+!
+!       AFTER BED EVOLUTION, QSC TAKE ITS ORIGINAL VALUE
+!       SEE BEFORE FOR MULTIPLICATION BY MOFAC
         DO IPOIN=1,NPOIN
-          QSCL_C%ADR(I)%P%R(IPOIN)=
-     &    QSCL_C%ADR(I)%P%R(IPOIN)/MOFAC_BED
+          QSCL_C%ADR(I)%P%R(IPOIN)=QSCL_C%ADR(I)%P%R(IPOIN)/MOFAC
         ENDDO
 !
         K=NUM_ICLA_ISAND(I)
@@ -474,10 +473,10 @@
             ENDIF
             MASS_MUD(K,1,IPOIN)= MASS_MUD(K,1,IPOIN)+
      &                           MUDB%ADR(I)%P%R(IPOIN)
-            F_MUDB%ADR(I)%P%R(IPOIN)=
-     &                         - MUDB%ADR(I)%P%R(IPOIN)/DT
 !           F_MUDB IS ADDED FOR SUPENSION FLUX AFTER
-!           IN BED1_SUSPENSION_ERODE
+!           IN BED1_SUSPENSION_ERODE WHERE MOFAC IS ALSO
+!           TAKEN INTO ACCOUNT
+            F_MUDB%ADR(I)%P%R(IPOIN)= -MUDB%ADR(I)%P%R(IPOIN)/DT
           ENDDO
         ENDIF
       ENDDO

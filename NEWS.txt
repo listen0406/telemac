@@ -1,6 +1,33 @@
 Latest developments on main
 ===========================
 
+GAIA: update for morphological factor, changes:
+- keyword MORPHOLOGICAL FACTOR ON BED EVOLUTION is replaced by MORPHOLOGICAL
+FACTOR
+- keyword MORPHOLOGICAL FACTOR ON TIME SCALE is removed
+- new keyword OUTPUT TIME FOR MORPHOLOGICAL FACTOR
+
+GAIA: coefficients of Swart formula are now equal to the ones of the original
+formula, without any truncation.
+
+GAIA: the keyword MINIMAL VALUE OF THE WATER HEIGHT is now used to set
+the deposition rate at zero (before: only erosion rate was set to zero
+according to this keyword).
+
+GAIA: add Apsley and Stansby formulation for slope effect as well as for
+sliding. New test case to check sliding. Keyword SEDIMENT SLIDE is now an
+integer.
+
+GAIA: fix index shift for ALIRE array (COMPUTATION CONTINUED)
+
+GAIA: fix bug for FLOCCULATION FORMULA and HINDERED SETTLING FORMULA. These
+keywords were not read in GAIA
+
+GAIA: fix units for CVSM serafin output file.
+
+GAIA: fix the CVSM output period for output of specified nodes in order to
+respect the value set in the steering file.
+
 Python: fix TelemacFile.meshz so that it actually returns the Z coordinates.
 
 TELEMAC-2D: add failure criteria for breach initiation.
