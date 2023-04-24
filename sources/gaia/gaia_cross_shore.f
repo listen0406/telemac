@@ -74,10 +74,10 @@
             USTOKES = (GRAV*HW%R(IPOIN)**2.0D0)
      &          /(16.0D0*MAX(HN%R(IPOIN),HNMIN)*C)
             UCONV%R(IPOIN) = UCONV%R(IPOIN) +
-     &            SIN(DEG2RAD*THETAW%R(IPOIN))*(VV_W - USTOKES)
+     &            COS(DEG2RAD*THETAW%R(IPOIN))*(VV_W - USTOKES)
 
             VCONV%R(IPOIN) = VCONV%R(IPOIN) +
-     &            COS(DEG2RAD*THETAW%R(IPOIN))*(VV_W - USTOKES)
+     &            SIN(DEG2RAD*THETAW%R(IPOIN))*(VV_W - USTOKES)
 
         ENDDO
       ENDIF
