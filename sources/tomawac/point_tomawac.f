@@ -910,7 +910,7 @@
           SINDIR_TEL%R = 0.0D0
           NVARTOM2TEL  = NVARTOM2TEL + 7
           !surface rollers
-          !surface rollers is always send to TELEMAC, 
+          !surface rollers is always send to TELEMAC,
           ! because it can not be checked in point telemac2d whether surface rollers exist in tomawac
           ! as point_telemac2d is called before lecdon_tomawac
           SURFROL_TEL%R = 0.0D0

@@ -381,12 +381,7 @@
           ENDIF
         ENDDO
       ENDIF
-      
-<<<<<<< HEAD
 
-=======
-      
->>>>>>> e8329a0cb (adding surface rollers. copiling version)
 !=====C
 !  5.4 C PREPARATION FOR SURFACE ROLLERS
 !=====C===============================================================
