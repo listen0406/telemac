@@ -1486,6 +1486,11 @@
         TYPE(BIEF_OBJ), POINTER :: V_TEL
         ! Telemac model water depth
         TYPE(BIEF_OBJ), POINTER :: H_TEL
+        
+        !Surface roller energy
+        TYPE(BIEF_OBJ), POINTER :: SURFROL_TEL
+        !Surface roller energy dissipation
+        TYPE(BIEF_OBJ), POINTER :: SURFDIS_TEL                
 
         ! Mean direction of wave
         TYPE(BIEF_OBJ), POINTER :: DIRMOY_TEL
@@ -1544,6 +1549,7 @@
       TYPE(BIEF_OBJ), TARGET :: ORBVEL_TEL
       TYPE(BIEF_OBJ), TARGET :: FX_WAC,FY_WAC
       TYPE(BIEF_OBJ), TARGET :: UV_TEL,VV_TEL
+      TYPE(BIEF_OBJ), TARGET :: SURFROL_TEL,SURFDIS_TEL
 
 !     COUPLING VARS 3D COUPLING
       TYPE (BIEF_OBJ), TARGET :: WIPDX,WIPDY,WIPW,FWXW,FWYW

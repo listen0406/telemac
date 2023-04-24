@@ -213,6 +213,14 @@
 ! WAVE DATA
 ! --------
 !
+!>    Surface roller energy  (m3/s2)
+!
+      TYPE(BIEF_OBJ), TARGET :: SURF_ENG
+!
+!>    Surface roller energy dissipation (m3/s3)
+!
+      TYPE(BIEF_OBJ), TARGET :: SURF_DIS
+!
 !>    Wave direction (deg trigo: wrt ox axis)
 !
       TYPE(BIEF_OBJ), TARGET :: THETAW

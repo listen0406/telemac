@@ -3,7 +3,8 @@
 !                   ****************************
      &(H_TEL, U_TEL, V_TEL, CF_TEL, CHARR_TEL, CODE, DELTAR, DT_TEL,
      & HW_TEL, KS_TEL, LISTCOUNT, LOOPCOUNT, TELNIT, SUSP_TEL,
-     & T_TEL, THETAW_TEL, TW_TEL, UETCAR, UW_TEL, ZF_TEL)
+     & T_TEL, THETAW_TEL, TW_TEL, UETCAR, UW_TEL, ZF_TEL,
+     & SURFROL_TEL,SURFDIS_TEL)
 !
 !***********************************************************************
 ! GAIA
@@ -35,13 +36,16 @@
 !>@param  [in]      V_TEL      V VELOCITY FROM TELEMAC
 !!                             IS DM1*GRAD(ZCONV), SEE SOLSYS.
 !>@param  [in,out]  ZF_TEL     BOTTOM ELEVATION OF THE CALLING TELEMAC
+!>@param[in]     SURFROL_TEL    Surface roller energy
+!>@param[in]     SURFDIS_TEL    Surface roller energy dissipation
+
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA, EX_GAIA_PREPARE_STEP =>
      &                    GAIA_PREPARE_STEP
       USE BIEF
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TOMAWAC, ONLY :TRIGO
+      USE DECLARATIONS_TOMAWAC, ONLY :TRIGO, SURF_ROL
       USE DECLARATIONS_GAIA
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
@@ -61,6 +65,7 @@
       LOGICAL,           INTENT(INOUT) :: CHARR_TEL,SUSP_TEL
       DOUBLE PRECISION,  INTENT(IN)    :: DT_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: THETAW_TEL,HW_TEL,TW_TEL
+      TYPE(BIEF_OBJ),    INTENT(IN)    :: SURFROL_TEL,SURFDIS_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: UW_TEL
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -162,6 +167,14 @@
         TW%TYPR='Q'
         THETAW%TYPR='Q'
         UW%TYPR='Q'
+
+!       Surface roller energy
+        IF (SURF_ROL) THEN
+          CALL OS( 'X=Y     ', SURF_ENG, SURFROL_TEL)
+          CALL OS( 'X=Y     ', SURF_DIS, SURFDIS_TEL)
+          SURF_ENG%TYPR='Q'
+          SURF_DIS%TYPR='Q'
+        ENDIF
       ENDIF
 !
 !     =========================================================================
