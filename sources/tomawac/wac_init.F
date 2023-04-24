@@ -16,7 +16,7 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TOMAWAC
       USE INTERFACE_TOMAWAC, EX_WAC_INIT => WAC_INIT
-      USE SURFACE_ROLLER, ONLY: INIT_SURF_ROL
+      USE SURFACE_ROLLER, ONLY: INIT_SURF_ROL, POSTPROC_SURF_ROL
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -382,7 +382,7 @@
         ENDDO
       ENDIF
       
-      
+
 !=====C
 !  5.4 C PREPARATION FOR SURFACE ROLLERS
 !=====C===============================================================
@@ -519,6 +519,10 @@
         DO IP=1,NPOIN2
           CPL_WAC_DATA%HM0_TEL%R(IP)=4.D0*SQRT(TRA37(IP))
         ENDDO
+        IF (SURF_ROL) THEN
+           CALL POSTPROC_SURF_ROL
+        ENDIF
+
 !       TPR5
         CALL FPREAD(CPL_WAC_DATA%TPR5_TEL%R, F, NF, NDIRE,
      &              NPOIN2, 5.D0)

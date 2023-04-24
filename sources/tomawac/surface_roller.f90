@@ -8,11 +8,11 @@
 
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      
+
       IMPLICIT NONE
-      TYPE(BIEF_OBJ), TARGET :: FROL, FROL_OLD,CROLY,CROLX
+      TYPE(BIEF_OBJ), TARGET :: FROL, FROL_OLD,CROLY,CROLX, DISSIP_ROL
       DOUBLE PRECISION, TARGET, ALLOCATABLE, DIMENSION(:) :: CROL, &
-     & SIN_DIR,COS_DIR, DISSIP_ROL, FREQ_ROL, DIR_ROL
+     & SIN_DIR,COS_DIR, FREQ_ROL, DIR_ROL
 
 
       ! FOR PROPAGATION
@@ -26,15 +26,11 @@
 
 
       LOGICAL :: DEBUG_SR = .FALSE.
-      
-!      DOUBLE PRECISION,PARAMETER :: BETA_S_SURFROL = 0.1D0
-!      DOUBLE PRECISION,PARAMETER :: BETA_2_SURFROL = 1.0D0
-!      INTEGER,PARAMETER :: SUBSTEP_SURFROL   = 1
 
       PRIVATE
 
       PUBLIC :: INIT_SURF_ROL,END_SURF_ROL, CALC_SURF_ROL, &
-       & RAD_STRESS_SURF_ROL, FROL
+       & RAD_STRESS_SURF_ROL, FROL, POSTPROC_SURF_ROL
 
       SAVE
 
@@ -86,11 +82,12 @@
          WRITE (LU,*) 'DEPTH-INDUCED BREAKING DISSIPATION = 10'
          CALL PLANTE(1)
       ENDIF
-      
+
       !STILL THINK WHAT THE CORRECT TIME STEP IS
       DTROL = DT/DBLE(SUBSTEP_SURFROL)
 
       CALL BIEF_ALLVEC(1,FROL ,'FROL  ',IELM2 , 1 , 2 ,MESH)
+      CALL BIEF_ALLVEC(1,DISSIP_ROL ,'DISROL  ',IELM2 , 1 , 2 ,MESH)
       CALL BIEF_ALLVEC(1,FROL_OLD ,'FROLOL',IELM2 , 1 , 2 ,MESH)
       CALL BIEF_ALLVEC(1,CROLX ,'CROLX ',IELM2 , 1 , 2 ,MESH)
       CALL BIEF_ALLVEC(1,CROLY ,'CROLY ',IELM2 , 1 , 2 ,MESH)
@@ -114,8 +111,6 @@
       ALLOCATE(DIR_ROL(NPOIN2),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'INIT_SURF_ROL:DIR_ROL')
 
-      ALLOCATE(DISSIP_ROL(NPOIN2),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'INIT_SURF_ROL:DISSIP_ROL')
       ALLOCATE(CROL(NPOIN2),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'INIT_SURF_ROL:CROL')
       ALLOCATE(COS_DIR(NPOIN2),STAT=IERR)
@@ -354,8 +349,7 @@
               WRITE (LU,*) 'START PREPO_SURF_ROL'
             ENDIF
 
-
-          !CALCULATE WAVE DIRECTIONS AND FREQEUNCY FROM SPECTRUM
+          !CALCULATE WAVE DIRECTIONS AND FREQUENCY FROM SPECTRUM
 
            CALL FPREAD(FREQ_ROL, TSTOT,NF, NDIRE, NPOIN2, 5.D0)
 
@@ -548,11 +542,11 @@
       !IMPLICIT SINK
 
       ! NOTE THAT DISSIP_BREAK IS NEGATIVE. THEREFORE A MINUS SIGN IS NEEDED
-      DO IPOIN2=1,NPOIN2
-         FROL%R(IPOIN2) =  (FROL%R(IPOIN2) - DTROL*GRAVIT*DISSIP_BREAK%R(IPOIN2))/ &
-     &    (1.0D0+COEFDT/MAX(CROL(IPOIN2),VERY_SMALL))
-!         DISSIP_ROL(IPOIN2) = COEF*FROL%R(IPOIN2)/MAX(CROL(IPOIN2),VERY_SMALL)
-      ENDDO
+          DO IPOIN2=1,NPOIN2
+             FROL%R(IPOIN2) =  (FROL%R(IPOIN2) - DTROL*GRAVIT*DISSIP_BREAK%R(IPOIN2))/ &
+         &    (1.0D0+COEFDT/MAX(CROL(IPOIN2),VERY_SMALL))
+             DISSIP_ROL%R(IPOIN2) = COEF*FROL%R(IPOIN2)/MAX(CROL(IPOIN2),VERY_SMALL)
+          ENDDO
 
           IF (DEBUG_SR) THEN
             WRITE (LU,*) 'END SOURCE_SURF_ROL'
@@ -625,9 +619,64 @@
 !
       RETURN
       END
+!***********************************************************************
+
+!                   *****************************
+                    SUBROUTINE POSTPROC_SURF_ROL
+!                   *****************************
+!
+
+!
+!***********************************************************************
+! TOMAWAC
+!***********************************************************************
+!
+!>@brief POSTPROCESSING SURFACE ROLLERS
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE DECLARATIONS_TOMAWAC
+      IMPLICIT NONE
+!
+!!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!
+!
+!!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER :: IPOIN2
+      DOUBLE PRECISION, PARAMETER :: VERY_SMALL = 1.0D-8
+!
+!-----------------------------------------------------------------------
+
+
+      IF (DEBUG_SR) THEN
+        WRITE (LU,*) 'START POSTPROC_SURF_ROL'
+      ENDIF
+
+      DO IPOIN2 = 1,NPOIN2
+         CPL_WAC_DATA%SURFROL_TEL%R(IPOIN2)=FROL%R(IPOIN2)
+      ENDDO
+      DO IPOIN2 = 1,NPOIN2
+         CPL_WAC_DATA%SURFDIS_TEL%R(IPOIN2)=DISSIP_ROL%R(IPOIN2)
+      ENDDO
+
+
+      IF (DEBUG_SR) THEN
+        WRITE (LU,*) 'END POSTPROC_SURF_ROL'
+      ENDIF
+
+
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+      END
 
 
 !***********************************************************************
+
 
 
 
@@ -665,6 +714,7 @@
       CALL  BIEF_DEALLVEC(CROLX)
       CALL  BIEF_DEALLVEC(CROLY)
       CALL  BIEF_DEALLVEC(SHPROL)
+      CALL  BIEF_DEALLVEC(DISSIP_ROL)
 
       DEALLOCATE(ELTROL, STAT=IERR)
       DEALLOCATE(ETAROL, STAT=IERR)
@@ -673,7 +723,6 @@
 
       DEALLOCATE(FREQ_ROL, STAT=IERR)
       DEALLOCATE(DIR_ROL, STAT=IERR)
-      DEALLOCATE(DISSIP_ROL, STAT=IERR)
       DEALLOCATE(CROL, STAT=IERR)
       DEALLOCATE(COS_DIR, STAT=IERR)
       DEALLOCATE(SIN_DIR, STAT=IERR)
