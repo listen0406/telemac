@@ -1,8 +1,8 @@
 &DYN
 / INTEGER INDEX USED: 1-51 OUT OF  51
 / REAL INDEX USED: 1-96 OUT OF  96
-/ LOGICAL INDEX USED: 1-2,4-24 OUT OF  23
-/ STRING INDEX USED: 1-15,17-17,23-26,31-32,34-36,39-47,50-51,100-101 OUT OF  38
+/ LOGICAL INDEX USED: 1-2,5-24 OUT OF 22
+/ STRING INDEX USED: 1-15,17-17,23-27,31-32,34-36,39-47,50-51,100-101 OUT OF 39
 /
 /---SYSTEME-TELEMAC------------------------------TOMAWAC-------------
 /
@@ -3644,11 +3644,13 @@ NIVEAU = 1
 COMPORT = 'DISPLAY %VENT STATIONNAIRE% = OUI'
 AIDE = 'Vitesse du vent suivant X, constante et homogene (en m/s)
 **Mots-cles associes :**
-PRISE EN COMPTE DU VENT'
+PRISE EN COMPTE DU VENT
+VENT STATIONNAIRE'
 AIDE1 = 'Wind velocity along X axis, constant and homogeneous (m/s)
 \\
  \begin{CommentBlock}{Related keywords}
-CONSIDERATION OF A WIND
+CONSIDERATION OF A WIND\\
+STATIONARY WIND
 \end{CommentBlock}'
 
 NOM = 'VITESSE DU VENT SUIVANT Y'
@@ -3665,11 +3667,13 @@ NIVEAU = 1
 COMPORT = 'DISPLAY %VENT STATIONNAIRE% = OUI'
 AIDE = 'Vitesse du vent suivant Y, constante et homogene (en m/s)
 **Mots-cles associes :**
-PRISE EN COMPTE DU VENT'
+PRISE EN COMPTE DU VENT
+VENT STATIONNAIRE'
 AIDE1 = 'Wind velocity along Y axis, constant and homogeneous (m/s)
 \\
  \begin{CommentBlock}{Related keywords}
-CONSIDERATION OF A WIND
+CONSIDERATION OF A WIND\\
+STATIONARY WIND
 \end{CommentBlock}'
 
 NOM = 'COEFFICIENT IMPLICITATION POUR TERMES SOURCES'
@@ -5591,8 +5595,8 @@ TYPE = LOGICAL
 INDEX = 10
 MNEMO = 'VENSTA'
 TAILLE= 0
-DEFAUT = .TRUE.
-DEFAUT1 = .TRUE.
+DEFAUT = .FALSE.
+DEFAUT1 = .FALSE.
 RUBRIQUE = 'PARAMETRES GENERAUX';'METEO'
 RUBRIQUE1 = 'GENERAL PARAMETERS';'METEO'
 NIVEAU = 1
