@@ -1,5 +1,7 @@
 Latest developments on main
 ===========================
+TOMAWAC: Keyword NEXT COMPUTATION was not read and not used it is deleted from
+dictionnary.
 
 GAIA: update for morphological factor, changes:
 - keyword MORPHOLOGICAL FACTOR ON BED EVOLUTION is replaced by MORPHOLOGICAL
