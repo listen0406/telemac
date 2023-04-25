@@ -1,5 +1,8 @@
 Latest developments on main
 ===========================
+TOMAWAC: Stop the calculation if a stationary wind is given in the TOMAWAC
+steering file while coupled with TELEMAC2D/3D.
+
 TOMAWAC: Keyword NEXT COMPUTATION was not read and not used it is deleted from
 dictionnary.
 
