@@ -2069,12 +2069,14 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE POROS(TETA,ZF,HN,MESH)
+        SUBROUTINE POROS(TETA,ZF,HN,MESH,AT,LT)
       USE BIEF_DEF
       IMPLICIT NONE
       TYPE(BIEF_OBJ), INTENT(IN)    :: ZF,HN
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TETA
       TYPE(BIEF_MESH), INTENT(IN)   :: MESH
+      INTEGER          , INTENT(IN) :: LT
+      DOUBLE PRECISION , INTENT(IN) :: AT
         END SUBROUTINE
       END INTERFACE
 !

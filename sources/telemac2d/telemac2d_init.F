@@ -385,9 +385,11 @@
       ENDIF
 !
 !     COMPUTE WALL DISTANCE IF S-A TURBULENCE MODEL IS USED
+!###> SEB@EDF: THIS COMPUTATION SHOULD INCLUDE MASKED ELEMENTS
       IF (ITURB.EQ.6) CALL WALLDIST
      &    (WDIST,T11,T12,T13,T14,T15,FLBOR,TB,AM1,AM2,S,
      &     LIUBOR,IELMNU,NPTFR,MESH)
+!###< SEB@EDF
 !
 !=======================================================================
 !
@@ -1287,7 +1289,7 @@
 !     FIRST COMPUTATION OF POROSITY
 !
       IF(OPTBAN.EQ.3) THEN
-        CALL POROS(TE5,ZF,H,MESH)
+        CALL POROS(TE5,ZF,H,MESH,AT,LT)
         IF(MSK) CALL OS('X=XY    ',X=TE5,Y=MASKEL)
       ENDIF
 !

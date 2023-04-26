@@ -716,7 +716,7 @@
       IF(OPTBAN.EQ.3) THEN
 !
         CALL OS('X=Y     ',X=TE4,Y=TE5)
-        CALL POROS(TE5,ZF,HN,MESH)
+        CALL POROS(TE5,ZF,HN,MESH,AT,LT)
         IF(MSK) CALL OS('X=XY    ',X=TE5,Y=MASKEL)
 !       TEST OF UNDER-RELAXATION
         RELAX = 0.05D0
