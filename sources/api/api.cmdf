@@ -1095,6 +1095,16 @@ files: friction_def.f
   meteo.f
   mixlength.f
   nestor_t2d_interface.f
+  obs_geometry.f
+  obs_breach.f
+  obs_hydraulics.f
+  obs_bridge.f
+  obs_closure.f
+  obs_culvert.f
+  obs_sluice.f
+  obs_turbine.f
+  obs_weir.f
+  obstacles.f
   user_corpor.f
   corpor.f
   poro11.f
