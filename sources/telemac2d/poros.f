@@ -2,7 +2,7 @@
                     SUBROUTINE POROS
 !                   ****************
 !
-     &(TETA,ZF,HN,MESH)
+     &(TETA,ZF,HN,MESH,AT,LT)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -50,6 +50,7 @@
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_POROS => POROS
+      USE OBSTACLES
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -59,6 +60,8 @@
       TYPE(BIEF_OBJ), INTENT(IN)    :: ZF,HN
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TETA
       TYPE(BIEF_MESH), INTENT(IN)   :: MESH
+      INTEGER          , INTENT(IN) :: LT
+      DOUBLE PRECISION , INTENT(IN) :: AT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -85,7 +88,11 @@
 !
       ENDIF
 !
-!     2) CORRECTED BY A USER SUBROUTINE
+!     2) COMPUTES POROSITY THROUGH OBSTACLE
+!
+      CALL GET_OBS_BLOCKAGE( TETA%R,MESH%NELEM,AT,LT )
+!
+!     3) CORRECTED BY A USER SUBROUTINE
 !
       CALL CORPOR(TETA)
 !

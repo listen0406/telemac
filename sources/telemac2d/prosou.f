@@ -202,6 +202,7 @@
       USE INTERFACE_TELEMAC2D, EX_PROSOU => PROSOU
       USE M_COUPLING_ESTEL3D
       USE INTERFACE_HERMES
+      USE OBSTACLES
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -828,6 +829,16 @@
         CALL OS('X=X+Y   ',X=FV,Y=FYWAVE)
 !
       ENDIF
+!
+!=======================================================================
+!
+!
+!=======================================================================
+!
+!    OSBTACLES
+!
+      CALL GET_OBS_SOURCES( SMH%R,FU%R,FV%R,H%R,U%R,V%R,ZF%R,GRAV,
+     &  NPOIN,AT,LT,YASMH,YASMO )
 !
 !=======================================================================
 !
