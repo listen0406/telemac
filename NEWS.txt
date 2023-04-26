@@ -1,5 +1,7 @@
 Latest developments on main
 ===========================
+TOMAWAC: Default value of keyword STATIONARY WIND is changed to .FALSE. 
+
 TOMAWAC: Stop the calculation if a stationary wind is given in the TOMAWAC
 steering file while coupled with TELEMAC2D/3D.
 
