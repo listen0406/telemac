@@ -1,0 +1,74 @@
+!                   *********************
+                    SUBROUTINE OBS_CONDIN
+!                   *********************
+!
+     &( X,Y,IKLE,SURFAC,XNEBOR,YNEBOR,NELEM,NELMAX,NPOIN,NPTFR )
+!
+!***********************************************************************
+! TELEMAC-2D/3D   V8P3
+!***********************************************************************
+!
+!brief    Initialise all there is to do with obstacles, whether
+!+        defined as masked or porous areas through which fluxes are
+!+        computed or controlled.
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        21/08/2021
+!+        V8P3
+!+        Initial implementation.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| IKLE           |-->| CONNECTIVITY TABLE.
+!| NELEM          |-->| NUMBER OF ELEMENTS
+!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
+!| NPOIN          |-->| NUMBER OF POINTS
+!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
+!| Y              |-->| ORDINATES OF POINTS IN THE MESH
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE DECLARATIONS_TELEMAC2D, ONLY: T2D_FILES,
+     &    T2DOBS,T2DOGE,T2DOTS,T2DOHY
+!      USE OBSTACLES
+!      USE OBS_GEOMETRY
+!
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(IN) :: NELEM,NPOIN,NELMAX,NPTFR
+      INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
+!
+      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN),SURFAC(NELEM)
+      DOUBLE PRECISION, INTENT(IN) :: XNEBOR(NPTFR,2),YNEBOR(NPTFR,2)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      IF( T2D_FILES(T2DOBS)%NAME(1:1).NE.' ' .AND.
+     &    T2D_FILES(T2DOGE)%NAME(1:1).NE.' ' ) THEN
+!
+!       READ USER FILES FOR OBSTACLES
+!        CALL READ_FIC_OBS_SETTINGS( T2D_FILES(T2DOBS)%LU )
+!        CALL READ_FIC_OBS_POLYGONS( T2D_FILES(T2DOGE)%LU )
+!
+!       MEMORY ALLCOATION FOR THOSE ARRAYS DEFINED ACROSS DOMAINS
+!        ALLOCATE(MSK_OBS_ID(NELEM))
+!        CALL BIEF_ALLVEC(2,MSK_OBS_SIDE,'MSKOBS',NPOIN,1,0,MESH)
+!        CALL BIEF_ALLVEC(2,MSK_OBS_WAVE,'MSKOBW',NPOIN,1,0,MESH)
+!        CALL BIEF_ALLVEC(2,MSK_OBS_ZERO,'MSKOBZ',NPOIN,1,0,MESH)
+!
+!       EXPAND WAVES AND PAIR UPSTREAM AND DOWNSTREAM NODES
+!        CALL SET_OBS_GEOMETRY( X,Y,IKLE,SURFAC,XNEBOR,YNEBOR,
+!     &    NELEM,NELMAX,NPOIN,NPTFR )
+!
+!       DEALLOCATE ARRAYS DEFINED ACROSS DOMAINS ...
+!
+!        CALL SET_OBS_PROPERTY(
+!     &    T2D_FILES(T2DOTS)%LU,T2D_FILES(T2DOHY)%LU )
+!        CALL WRT_OBS_INFORMATION
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+      END
