@@ -32,6 +32,12 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  S.E.BOURBAN (EDF R&D)
+!+        20/06/2021
+!+        V8P3
+!+   Elements can now be masked automatically to represent obstacles.
+!+   See MODULE OBSTACLE for more information.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
 !| IKLE           |-->| CONNECTIVITY TABLE.
@@ -45,7 +51,12 @@
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE OBSTACLES
+!
       IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -55,8 +66,12 @@
       DOUBLE PRECISION, INTENT(INOUT) :: MASKEL(NELEM)
       DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN),AT
 !
+      INTEGER IELEM,I1,I2,I3
+      DOUBLE PRECISION XP,YP
+!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      CALL GET_OBS_BLOCKAGE( MASKEL,NELEM,AT,LT )
 !
 !-----------------------------------------------------------------------
 !
