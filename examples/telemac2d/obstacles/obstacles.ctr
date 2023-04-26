@@ -1,0 +1,23 @@
+#
+#   TEST THE IMPLEMENTATION OF THE MODULE: OBSTACLES
+#
+#
+ NUMBER OF OBSTACLES DEFINED AS WEIRS :     1
+#_____________________________________________________________
+#   LINEAR LINE ACCROSS FLUME
+#
+ NAME OF THE WEIR   :    SEUIL ANGULAIRE
+    TYPE OF HYDRAULIC LAW    : 1
+    NUMBER OF WEIRS          : 1
+    CREST ELEVATION          : 0.5
+    WIDTH OF CAISSON         : 2.
+    DISCHARGE COEFFICIENT    : 0.4
+#_____________________________________________________________
+#   ANGULAR LINE ACCROSS FLUME
+#
+# NAME OF THE WEIR     :    SEUIL ANGULAIRE
+#    TYPE OF HYDRAULIC LAW    : 3
+#    NUMBER OF WEIRS          : 12
+#    CREST ELEVATION          : 239.0
+#    DISCHARGE COEFFICIENT    : 0.4
+#    WIDTH OF CAISSON         : 19.
