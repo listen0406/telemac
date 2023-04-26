@@ -1000,6 +1000,7 @@ files: friction_def.f
   obs_sluice.f
   obs_turbine.f
   obs_weir.f
+  obs_condin.f
   obstacles.f
   user_corpor.f
   corpor.f
