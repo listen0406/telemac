@@ -12,7 +12,7 @@
  BOUNDARY CONDITIONS FILE        = geo_mersey.cli
  RESULTS FILE                    = r2d_obs-mersey.slf
 /
- FORTRAN FILE    = 'obs_weirs/fortran'
+ FORTRAN FILE    = 'obs'
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
