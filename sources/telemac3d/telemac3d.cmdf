@@ -579,6 +579,8 @@ files: declarations_gaia.f
   bedload_solvs_fe_gaia.f
   bedload_solvs_vf_gaia.f
   bedload_evol_gaia.f
+  nestor_interface_gaia.f
+  bedload_main_nestor.f
   bedload_effpnt_gaia.f
   bedload_interact_gaia.f
   bedload_bailard_gaia.f
@@ -600,7 +602,6 @@ files: declarations_gaia.f
   bedload_formula_gaia.f
   bedload_hiding_factor_gaia.f
   bedload_solidischarge_gaia.f
-  nestor_interface_gaia.f
   bedload_main_gaia.f
   fluxpr_gaia.f
   flusec_gaia.f
