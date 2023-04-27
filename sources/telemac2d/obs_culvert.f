@@ -54,29 +54,21 @@
      &     CHAUT(2),CLOES(2),CLOSS(2),CFRIC
         CHARACTER(LEN=32) NPOND
 !
-        INTEGER :: NWORD = 16
-        CHARACTER(LEN=32) :: KWORD(16) = (/
-     &    'TYPE OF HYDRAULIC LAW           ' ,  !  1: OLAW    (OPTBUSE)
-     &    'SECTIONAL SHAPE                 ' ,  !  2: SHAPE
-!           0:CIRCULAR ; 1:RECTANGULAR/TRAPEZOIDALE ; 2:
-     &    'VALVE OPERATION                 ' ,  !  3: VALVE
-!           0:OPEN ; 1: ONE WAY ; -1 : REVERSE WAY ; 2 : CLOSED
-     &    'ELEVATION OF EACH OPENING       ' ,  !  4: LEVELS
-!    &    '--------------------------------' ,  !   :
-     &    'OPENING DIAMETERS               ' ,  !  5: CHAUT(2)
-     &    'OPENING HEIGHTS                 ' ,  !  6: CHAUT(2)
-     &    'OPENING WIDTHS AT THE BASE      ' ,  !  7: CWDTH(2)
-     &    'OPENING WIDTHS AT THE CEILING   ' ,  !  8: CWDTD(2)
-!    &    '--------------------------------' ,  !   :
-     &    'HEAD LOSS COEFFICIENT AS ENTRY  ' ,  !  9: CLOES(2)
-     &    'HEAD LOSS COEFFICIENT AS EXIT   ' ,  ! 10: CLOSS(2)
-     &    'LINEAR HEAD LOSS COEFFICIENT    ' ,  ! 11: CFRIC
-     &    '                                ' ,  ! 12:
-!    &    '--------------------------------' ,  !   :
-     &    'TIME RELAXATION FACTOR          ' ,  ! 13: GEO%ALAX
-     &    'NUMBER OF RELAXATION STEPS      ' ,  ! 14: GEO%NLAX
-     &    'DISTANCE OF INFLUENCE           ' ,  ! 15: GEO%EINF
-     &    'NAME OF THE PAIRED STORAGE POND ' /) ! 16: NPOND
+        INTEGER :: NWORD = 7
+        CHARACTER(LEN=32) :: KWORD(7) = (/
+     &    'TYPE OF IMPLEMENTATION          ' ,    !  1: GEO%OMSK
+     &    'TYPE OF HYDRAULIC LAW           ' ,    !  2: OLAW
+!     &    'OPEN WIDTH                      ' ,    !  3: GEO%WIDTH
+     &    'CREST ELEVATION                 ' ,    !  3: YSR
+     &    'OTHER CREST ELEVATION           ' ,    !  4: YSL
+!     &    'LAW OF DISCHARGE COEFFICIENT    ' ,    !  5: DLAW
+!     &    'DISCHARGE COEFFICIENT           ' ,    !  6: ALPHA
+!     &    'HEIGHT OF THE WEIR CREST        ' ,    !  7: YP
+!     &    'ANGLE OF V-SHAPED WEIR OPENING  ' ,    !  8: THETA
+!     &    'ANGLE OF TILTATION              ' ,    !  9: GAMMA
+     &    'TIME RELAXATION FACTOR          ' ,    !  5: GEO%ALAX
+     &    'NUMBER OF RELAXATION STEPS      ' ,    !  6: GEO%NLAX
+     &    'DISTANCE OF INFLUENCE           ' /)   !  7: GEO%EINF
 !
         TYPE(OBJ_OBSTACLE) :: GEO
         TYPE(OBJ_VARIABLES) :: VAR
