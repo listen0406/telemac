@@ -12,7 +12,7 @@
  RESULTS FILE                    = r2d_weirs.slf
 / WEIRS DATA FILE                 = fo1_weirs.txt
 /
- FORTRAN FILE    = 'obstacle'
+ FORTRAN FILE    = 'fortran'
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -22,8 +22,8 @@
  VARIABLES FOR GRAPHIC PRINTOUTS              = 'U,V,S,T1,H'
  GRAPHIC PRINTOUT PERIOD                      = 10
  LISTING PRINTOUT PERIOD                      = 10
- TIME STEP                                    = 150.
- NUMBER OF TIME STEPS                         = 40
+ TIME STEP                                    = 15.
+ NUMBER OF TIME STEPS                         = 1000 / 400
  MASS-BALANCE                                 = YES
 /
 /----------------------------------------------
@@ -37,9 +37,8 @@
 /  BOUNDARY CONDITIONS
 /----------------------------------------------
 /
- PRESCRIBED FLOWRATES                         = 600.;0.
- PRESCRIBED ELEVATIONS                        = 0.;1.35
-/ NUMBER OF WEIRS                              = 3
+ PRESCRIBED FLOWRATES                          = 600.;0.
+ PRESCRIBED ELEVATIONS                         = 0.;1.35
 /
 /----------------------------------------------
 /  OBSTACLES
