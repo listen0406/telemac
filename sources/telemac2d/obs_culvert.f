@@ -47,8 +47,8 @@
         INTEGER OLAW
         DOUBLE PRECISION YSR,YSL
 !
-        INTEGER :: NWORD = 5
-        CHARACTER(LEN=32) :: KWORD(5) = (/
+        INTEGER :: NWORD = 7
+        CHARACTER(LEN=32) :: KWORD(7) = (/
      &    'TYPE OF IMPLEMENTATION          ' ,    !  1: GEO%OMSK
      &    'TYPE OF HYDRAULIC LAW           ' ,    !  2: OLAW
 !     &    'OPEN WIDTH                      ' ,    !  3: GEO%WIDTH

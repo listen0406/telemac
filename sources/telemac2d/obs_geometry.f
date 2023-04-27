@@ -225,8 +225,12 @@
       INTEGER IOBS, IELEM,IPOIN
       INTEGER I,J,K, ILR,I1,I2,I3
       INTEGER MINI,MAXI,WAVE
-      LOGICAL CROSS,FOUND,FIOBS
+      INTEGER IFOUND
+      LOGICAL CROSS,FIOBS
       DOUBLE PRECISION XP,YP, XOA,YOA,XOB,YOB, DET,CSQ, DIST, DA,DB
+!
+      INTEGER P_IMAX
+      EXTERNAL P_IMAX
 !
 !-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -391,7 +395,7 @@
 !     ~~~> LOOP OVER SAY 3 MORE WAVES
  100  CONTINUE
       WAVE = WAVE + 1
-      FOUND = .FALSE.
+      IFOUND = 0
 !
 !     ~~~> FOR EACH ELEMENT WITHIN THIS MESH - SEARCH AT LEAST ONE NODE
       DO IELEM = 1,NELEM
@@ -422,14 +426,15 @@
               DIST = MIN( DIST, SQRT(DA*DA+DB*DB) )
             ENDDO
 !     ~~~> IF ELEMENT WITHIN EPAI ZONE ...
-            IF( DIST.LT.O%EINF ) FOUND = .TRUE.
+            IF( DIST.LT.O%EINF ) IFOUND = 1
 !
           ENDIF ! ( FIOBS )
 !
         ENDIF
       ENDDO   ! IELEM = 1,NELEM
 !     ~~~> FOR EACH ELEMENT WITHIN THIS MESH - MARK ALL IF FOUND
-      IF( FOUND ) THEN
+      IFOUND = P_IMAX(IFOUND)
+      IF( IFOUND.EQ.1 ) THEN
         DO IELEM = 1,NELEM
           IF( MSK_OBS_ID(IELEM).EQ.0 ) THEN
 !
@@ -504,7 +509,7 @@
 !
       ENDIF
 !
-      IF( FOUND ) GOTO 100
+      IF( IFOUND.EQ.1 ) GOTO 100
       O%NWAVE = WAVE
 !      WRITE(LU,*) WAVE,O%EINF
 !
