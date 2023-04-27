@@ -365,7 +365,7 @@
         !I2 = ABS(MSK_OBS_SIDE%I(IKLE(IELEM,2)))
         !I3 = ABS(MSK_OBS_SIDE%I(IKLE(IELEM,3)))
         !IF( I1.EQ.I2 .AND. I2.EQ.I3 .AND. I3.NE.0 ) THEN
-          MSK_OBS_ID(IELEM) = I1
+          MSK_OBS_ID(IELEM) = IOBS
           !I1 = IKLE(IELEM,1)
           !I2 = IKLE(IELEM,2)
           !I3 = IKLE(IELEM,3)
