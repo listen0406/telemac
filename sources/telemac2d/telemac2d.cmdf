@@ -986,11 +986,6 @@ files: friction_def.f
   kepscl.f
   kepsil.f
   kepsin.f
-  user_maskob.f
-  maskob.f
-  meteo.f
-  mixlength.f
-  nestor_t2d_interface.f
   obs_geometry.f
   obs_breach.f
   obs_hydraulics.f
@@ -1000,8 +995,12 @@ files: friction_def.f
   obs_sluice.f
   obs_turbine.f
   obs_weir.f
-  obs_condin.f
   obstacles.f
+  user_maskob.f
+  maskob.f
+  meteo.f
+  mixlength.f
+  nestor_t2d_interface.f
   user_corpor.f
   corpor.f
   poro11.f
@@ -1063,6 +1062,7 @@ files: friction_def.f
   lecsng.f
   lecsng2.f
   masbas2d.f
+  obs_condin.f
   read_fic_curves.f
   read_source_data.f
   rescue.f
@@ -1144,8 +1144,6 @@ files: declarations_tomawac.f
   couuti.f
   user_tide.f
   maruti.f
-  user_wind.f
-  venuti.f
   noudon.f
   cormar.f
   dir_spread.f
@@ -1193,6 +1191,8 @@ files: declarations_tomawac.f
   anaven.f
   kmoye2.f
   kmoyen.f
+  user_wind.f
+  venuti.f
   nouven.f
   qbbj78.f
   qbrek1.f
