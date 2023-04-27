@@ -44,10 +44,10 @@
 !
 !-----------------------------------------------------------------------
 !
-      WRITE(LU,*) 'SUBROUTINE USER_MASKOB HAS TO BE MODIFIED'
-      WRITE(LU,*) 'IF ELEMENTS MASKED BY USER = YES'
-      CALL PLANTE(1)
-      STOP
+!      WRITE(LU,*) 'SUBROUTINE USER_MASKOB HAS TO BE MODIFIED'
+!      WRITE(LU,*) 'IF ELEMENTS MASKED BY USER = YES'
+!      CALL PLANTE(1)
+!      STOP
 !
 !-----------------------------------------------------------------------
 !
