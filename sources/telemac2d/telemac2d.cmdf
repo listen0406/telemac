@@ -672,6 +672,7 @@ files: declarations_gaia.f
   ad_get_gaia.F
   predes_gaia.f
   gaia_write_results.f
+  user_utimp_gaia.f
   gaia_step.F
   eqcae_bc_gaia.f
   gaia_cross_shore.f
