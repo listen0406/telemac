@@ -30,7 +30,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, ONLY : IPID
-      USE OBS_GEOMETRY, ONLY : OBS_GEO, OBJ_OBSTACLE, GET_OBS_VAR
+      USE OBS_GEOMETRY, ONLY : OBS_GEO, OBJ_OBSTACLE, OBJ_VARIABLE,
+     &                         GET_OBS_VAR
       USE OBS_HYDRAULICS, ONLY : GET_BDG_HYDRAULICS,SMOOTH
 !
       IMPLICIT NONE
@@ -263,7 +264,7 @@
                         SUBROUTINE GET_BDG_FLOWRATE
 !                       ***************************
 !
-     &( J,SMH,FU,FV,H,U,V,ZF,GRAV,AT,LT,NPOIN,YASMH,YASMO )
+     &( J,SMH,FU,FV,H,U,V,ZF,GRAV,AT,LT,NPOIN )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -295,7 +296,6 @@
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN),V(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
-      LOGICAL, INTENT(INOUT)          :: YASMH,YASMO
 !
       INTEGER JPAIR
       INTEGER JPOIN,KPOIN,WAVE, PU,PD
@@ -322,7 +322,6 @@
         UVU = ( UU**2+VU**2 )/( 2.D0*GRAV )
         UVD = ( UD**2+VD**2 )/( 2.D0*GRAV )
 !
-        YASMH = .TRUE.
         WIDTH = OBS_BDG(J)%GEO%PAIRS(JPAIR)%WIDTH
 !
 !       ~~~> TARGET DISCHARGE

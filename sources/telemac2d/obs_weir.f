@@ -30,7 +30,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, ONLY : IPID
-      USE OBS_GEOMETRY, ONLY : OBS_GEO, OBJ_OBSTACLE, GET_OBS_VAR
+      USE OBS_GEOMETRY, ONLY : OBS_GEO, OBJ_OBSTACLE, OBJ_VARIABLE,
+     &                         GET_OBS_VAR
       USE OBS_HYDRAULICS, ONLY : GET_WEI_HYDRAULICS,SMOOTH
 !
       IMPLICIT NONE
