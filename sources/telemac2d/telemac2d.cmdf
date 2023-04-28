@@ -1128,7 +1128,6 @@ files: friction_def.f
   kepscl.f
   kepsil.f
   kepsin.f
-  obstacles.f
   obs_geometry.f
   obs_breach.f
   obs_hydraulics.f
@@ -1138,6 +1137,7 @@ files: friction_def.f
   obs_sluice.f
   obs_turbine.f
   obs_weir.f
+  obstacles.f
   obs_condin.f
   user_maskob.f
   maskob.f

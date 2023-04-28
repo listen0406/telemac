@@ -919,8 +919,8 @@
           O%UNIQS(I) = P_IMAX( O%UNIQS(I) )
           O%IPOIN(I) = P_IMAX( O%IPOIN(I) )
           O%IPOLY(I) = P_IMAX( O%IPOLY(I) )
-          !O%SURFAC(I) = P_DMAX( O%SURFAC(I) )
-          !O%WIDTHS(I) = P_DMAX( O%WIDTHS(I) )
+          O%SURFAC(I) = P_DMAX( O%SURFAC(I) )
+          O%WIDTHS(I) = P_DMAX( O%WIDTHS(I) )
 !         SPECIAL TREATMENT FOR (+/-)
           DET = O%SOURCX(I)
           DET = P_DMIN( DET )
@@ -1173,11 +1173,11 @@
 !
       TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: O
       TYPE(OBJ_VARIABLE), INTENT(INOUT) :: VAR
-      INTEGER, INTENT(IN) :: NPOIN, J
+      INTEGER, INTENT(IN) :: NPOIN
       DOUBLE PRECISION, INTENT(IN)    :: H(NPOIN),ZF(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN),V(NPOIN)
 !
-      INTEGER I,IP
+      INTEGER I,IP,IPOIN,N1,N2
       DOUBLE PRECISION DET
 !
       DOUBLE PRECISION P_DMAX,P_DMIN,P_DSUM
@@ -1201,29 +1201,31 @@
         VAR%ZF(I) = ZF(IPOIN)
       ENDDO
 !
-      DO I = 1,O%IPIDS(NCSIZE+1)-1
-!        
-        DET = VAR%H(I)
-        DET = P_DMIN( DET )
-        VAR%H(I) = P_DMAX( VAR%H(I) )
-        VAR%H(I) = VAR%H(I) + DET
-!        
-        DET = VAR%U(I)
-        DET = P_DMIN( DET )
-        VAR%U(I) = P_DMAX( VAR%U(I) )
-        VAR%U(I) = VAR%U(I) + DET
-!        
-        DET = VAR%V(I)
-        DET = P_DMIN( DET )
-        VAR%V(I) = P_DMAX( VAR%V(I) )
-        VAR%V(I) = VAR%V(I) + DET
-!
-        DET = VAR%ZF(I)
-        DET = P_DMIN( DET )
-        VAR%ZF(I) = P_DMAX( VAR%ZF(I) )
-        VAR%ZF(I) = VAR%ZF(I) + DET
-!
-      ENDDO
+      IF (NCSIZE.GT.1) THEN
+        DO I = 1,O%IPIDS(NCSIZE+1)-1
+!          
+          DET = VAR%H(I)
+          DET = P_DMIN( DET )
+          VAR%H(I) = P_DMAX( VAR%H(I) )
+          VAR%H(I) = VAR%H(I) + DET
+!          
+          DET = VAR%U(I)
+          DET = P_DMIN( DET )
+          VAR%U(I) = P_DMAX( VAR%U(I) )
+          VAR%U(I) = VAR%U(I) + DET
+!          
+          DET = VAR%V(I)
+          DET = P_DMIN( DET )
+          VAR%V(I) = P_DMAX( VAR%V(I) )
+          VAR%V(I) = VAR%V(I) + DET
+!   
+          DET = VAR%ZF(I)
+          DET = P_DMIN( DET )
+          VAR%ZF(I) = P_DMAX( VAR%ZF(I) )
+          VAR%ZF(I) = VAR%ZF(I) + DET
+!   
+        ENDDO
+      ENDIF
 !
 !----------------------------------------------------------------------
 !
