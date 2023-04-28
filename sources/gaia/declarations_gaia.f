@@ -88,6 +88,11 @@
 !>    Total solid discharge (bedload+suspension)
 !
       TYPE(BIEF_OBJ), TARGET :: QS
+      !
+!>    Suspended solid discharge (suspension only)
+!
+      TYPE(BIEF_OBJ), TARGET :: QSSX,QSSY
+
 !
 !>    Solid discharge, along x and y
 !

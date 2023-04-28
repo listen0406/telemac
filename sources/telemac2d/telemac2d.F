@@ -344,7 +344,8 @@
       USE DECLARATIONS_TELEMAC2D
       USE DECLARATIONS_GAIA, ONLY:CSRATIO,HN_GAI,HOLD,UCONV_GAI,
      &  VCONV_GAI,SOLSYS_GAI,FLUER_ADV,FLUDPT_ADV,SAVE_UCONV,SAVE_VCONV,
-     &  FLUDPT,FLUDP,FLULIM_GAI,YAFLULIM_GAI,NSUSP_TEL, OPTVF_GAI
+     &  FLUDPT,FLUDP,FLULIM_GAI,YAFLULIM_GAI,NSUSP_TEL, OPTVF_GAI,
+     &  QSSX,QSSY
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,IND_SF,IND_CSF,IND_CSF2,
      &                               KIN_MICROPOL
@@ -1498,6 +1499,8 @@
 !     ADVECTION-DIFFUSION OF TRACERS
 !=======================================================================
 !
+
+
       DO ITRAC=1,NTRAC
 !
 !  CALLS THE STANDARD DIFFUSER. (CV1 IS THE SECOND MEMBER)
@@ -1520,6 +1523,13 @@
 !     CASE OF COUPLING WITH GAIA
 !
         ISUSP=ITRAC-IND_SED+1
+        
+        !initialize suspended transport rate
+        IF (ISUSP .EQ.1) THEN
+          CALL OS ('X=0     ',X=QSSX)
+          CALL OS ('X=0     ',X=QSSY)
+        ENDIF
+
         IF(SOLSYS.EQ.1) THEN
           CALL PREP_ADVECTION_GAIA(UCONV,VCONV,ICONVFT(ITRAC),
      &                             SOLSYS,ISUSP,LITBOR%ADR(ITRAC)%P%I,
@@ -1561,6 +1571,12 @@
      &          Y=FLUDPT%ADR(ISUSP)%P,Z=T%ADR(ITRAC)%P)
         CALL OS('X=+(Y,C)',X=FLUDP%ADR(ISUSP)%P,
      &          Y=FLUDP%ADR(ISUSP)%P,C=0.D0)
+
+        !calculate suspended transport rate
+        CALL OS('X=YZ    ',X=T1, Y=T%ADR(ITRAC)%P,Z=HPROP)
+        CALL OS('X=X+YZ  ',X=QSSX, Y=UCONV_GAI, Z=T1)
+        CALL OS('X=X+YZ  ',X=QSSY, Y=VCONV_GAI, Z=T1)
+
 !
       ELSE
 !
