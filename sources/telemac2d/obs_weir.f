@@ -64,6 +64,7 @@
      &    'DISTANCE OF INFLUENCE           ' /)   ! 12: GEO%EINF
 !
         TYPE(OBJ_OBSTACLE) :: GEO
+        TYPE(OBJ_VARIABLE) :: VAR
 !
       END TYPE OBJ_WEIR
 !
@@ -270,7 +271,7 @@
                         SUBROUTINE GET_WEI_FLOWRATE
 !                       ***************************
 !
-     &( J,SMH,FU,FV,H,U,V,ZF,GRAV,AT,LT,NPOIN,YASMH,YASMO )
+     &( J,SMH,FU,FV,H,U,V,ZF,GRAV,AT,LT,NPOIN )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -302,13 +303,13 @@
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN),V(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
-      LOGICAL, INTENT(INOUT)          :: YASMH,YASMO
 !
       INTEGER JPAIR
       INTEGER JPOIN,KPOIN,WAVE, PU,PD
       DOUBLE PRECISION HU,HD,UU,UD,VU,VD,UVU,UVD, QIJ,WIDTH
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
 !
       DO JPAIR = 1,OBS_WEI(J)%GEO%NPAIRS
         WAVE = OBS_WEI(J)%GEO%PAIRS(JPAIR)%WAVE
@@ -317,19 +318,16 @@
 !       ~~~> UPSTREAM AND DOWNSTREAM LEVELS AND DYNAMIC LOADS
         PU = OBS_WEI(J)%GEO%PAIRS(JPAIR)%PU
         PD = OBS_WEI(J)%GEO%PAIRS(JPAIR)%PD
-        JPOIN = OBS_WEI(J)%GEO%IPOIN(PU)
-        KPOIN = OBS_WEI(J)%GEO%IPOIN(PD)
 !
-        HU = GET_OBS_VAR( OBS_WEI(J)%GEO,PU,H,NPOIN ) + ZF(JPOIN)
-        HD = GET_OBS_VAR( OBS_WEI(J)%GEO,PD,H,NPOIN ) + ZF(KPOIN)
-        UU = GET_OBS_VAR( OBS_WEI(J)%GEO,PU,U,NPOIN )
-        VU = GET_OBS_VAR( OBS_WEI(J)%GEO,PU,V,NPOIN )
-        UD = GET_OBS_VAR( OBS_WEI(J)%GEO,PD,U,NPOIN )
-        VD = GET_OBS_VAR( OBS_WEI(J)%GEO,PD,V,NPOIN )
+        HU = OBS_WEI(J)%VAR%H(PU) + OBS_WEI(J)%VAR%ZF(PU)
+        HD = OBS_WEI(J)%VAR%H(PD) + OBS_WEI(J)%VAR%ZF(PD)
+        UU = OBS_WEI(J)%VAR%U(PU)
+        UD = OBS_WEI(J)%VAR%U(PD)
+        VU = OBS_WEI(J)%VAR%V(PU)
+        VD = OBS_WEI(J)%VAR%V(PD)
         UVU = ( UU**2+VU**2 )/( 2.D0*GRAV )
         UVD = ( UD**2+VD**2 )/( 2.D0*GRAV )
 !
-        YASMH = .TRUE.
         WIDTH = OBS_WEI(J)%GEO%PAIRS(JPAIR)%WIDTH
 !
 !       ~~~> TARGET DISCHARGE
@@ -343,11 +341,19 @@
      &            OBS_WEI(J)%GEO%PAIRS(JPAIR)%DIMR,
      &            OBS_WEI(J)%GEO%ALAX )
 !
+!       ~~~> NODE NUMBERS ON THE LOCAL MESH
+        JPOIN = OBS_WEI(J)%GEO%IPOIN(PU)
+        KPOIN = OBS_WEI(J)%GEO%IPOIN(PD)
+!
 !       ~~~> APPLY CHANGES TO THE CONTINUITY SOURCE TERMS
-        SMH(JPOIN) = SMH(JPOIN)
-     &           - QIJ*WIDTH / OBS_WEI(J)%GEO%SURFAC(PU)
-        SMH(KPOIN) = SMH(KPOIN)
-     &           + QIJ*WIDTH / OBS_WEI(J)%GEO%SURFAC(PD)
+        IF( OBS_WEI(J)%GEO%IPID(PU).EQ.IPID ) THEN
+           SMH(JPOIN) = SMH(JPOIN)
+     &              - QIJ*WIDTH / OBS_WEI(J)%GEO%SURFAC(PU)
+        ENDIF
+        IF( OBS_WEI(J)%GEO%IPID(PD).EQ.IPID ) THEN
+           SMH(KPOIN) = SMH(KPOIN)
+     &              + QIJ*WIDTH / OBS_WEI(J)%GEO%SURFAC(PD)
+        ENDIF
 !
 !       ~~~> APPLY CHANGES TO THE MOMENTUM SOURCE TERMS
 !

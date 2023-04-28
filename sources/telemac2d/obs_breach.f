@@ -90,6 +90,7 @@
      &    'DISTANCE OF INFLUENCE           ' /)   ! 12: GEO%EINF
 !
         TYPE(OBJ_OBSTACLE) :: GEO
+        TYPE(OBJ_VARIABLE) :: VAR
 !
       END TYPE OBJ_BREACH
 !

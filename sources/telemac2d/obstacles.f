@@ -24,7 +24,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE OBS_GEOMETRY, ONLY : OBS_GEO,
-     &  SET_OBS_SIDESWAY,SET_OBS_BLOCKAGE,SET_OBS_SURROUND !,
+     &  SET_OBS_SIDESWAY,SET_OBS_BLOCKAGE,SET_OBS_SURROUND,
+     &  ALLOBS_VARIABLE !,
 !     &  ,SET_OBS_ALONGWAY
       USE OBS_BREACH
       USE OBS_SLUICE
@@ -61,7 +62,7 @@
                         SUBROUTINE GET_OBS_SOURCES
 !                       **************************
 !
-     &( SMH,FU,FV,H,U,V,ZF,GRAV,NPOIN,AT,LT,YASMH,YASMO )
+     &( SMH,FU,FV,H,U,V,ZF,GRAV,NPOIN,AT,LT )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -96,7 +97,6 @@
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN),V(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
-      LOGICAL, INTENT(INOUT)          :: YASMH,YASMO
 !
       INTEGER J,I,IELEM,JPAIR
       INTEGER K,JPOIN,KPOIN,WAVE, PU,PD
@@ -111,6 +111,7 @@
 !
       IF( N_BREACHES.GT.0 ) THEN
         DO J = 1,N_BREACHES
+!          CALL SET_BRC_VAR( J,  )
           CALL GET_BRC_SOURCES( J,AT,LT )
 !          OJ = OBS_BRC(J)%GEO%NELMSK
 !          IF( OJ.GT.0 ) THEN
@@ -137,8 +138,10 @@
 !
       IF( N_WEIRS.GT.0 ) THEN
         DO J = 1,N_WEIRS
+          CALL SET_OBS_VARIABLE( OBS_WEI(J)%GEO,OBS_WEI(J)%VAR,
+     &        H,U,V,ZF,NPOIN  )
           CALL GET_WEI_FLOWRATE( J,SMH,FU,FV,H,U,V,ZF,
-     &                           GRAV,AT,LT,NPOIN,YASMH,YASMO )
+     &                           GRAV,AT,LT,NPOIN )
         ENDDO
       ENDIF
 !
@@ -150,8 +153,6 @@
 !          IR = WNODES_PROC(N)%NUM_LOC(I)
 !          K  = WNODES_PROC(N)%LIST_NODES(I)
 !          SMH%R(IR) = SMH%R(IR) + WNODES(K)%QN * UNSV2D%R(IR)
-!      YASMH = .TRUE.
-!      YASMO = .TRUE.
 !        SMH(:) = SMH(:) + FLUX_FROM_ESTEL3D(:)*UNSV2D(:)
 !        FU1(I)=FU1(I)+(1.D0+K2-H2)*(FXL+FXS)
 !        FV1(I)=FV1(I)+(1.D0+K2-H2)*(FYL+FYS)
@@ -167,7 +168,7 @@
       IF( N_BRIDGES.GT.0 ) THEN
         DO J = 1,N_BRIDGES
           CALL GET_BDG_FLOWRATE( J,SMH,FU,FV,H,U,V,ZF,
-     &                           GRAV,AT,LT,NPOIN,YASMH,YASMO )
+     &                           GRAV,AT,LT,NPOIN )
         ENDDO
       ENDIF
 !
@@ -1042,6 +1043,7 @@
       IF( N_WEIRS.GT.0 ) THEN
         DO J = 1,N_WEIRS
           CALL SET_OBS_BLOCKEL( OBS_WEI(J)%GEO )
+          CALL ALLOBS_VARIABLE( OBS_WEI(J)%GEO,OBS_WEI(J)%VAR )
         ENDDO
       ENDIF
 !
