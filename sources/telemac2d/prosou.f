@@ -836,10 +836,11 @@
 !
 !=======================================================================
 !
-!    OSBTACLES
+!    OBSTACLES
 !
+!     TEST ON OBSTACLE DIMENSION TO SET YASMH AND YASMO
       CALL GET_OBS_SOURCES( SMH%R,FU%R,FV%R,H%R,U%R,V%R,ZF%R,GRAV,
-     &  NPOIN,AT,LT,YASMH,YASMO )
+     &  NPOIN,AT,LT )
 !
 !=======================================================================
 !

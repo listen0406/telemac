@@ -143,11 +143,20 @@
         INTEGER NIPIDS
         INTEGER, ALLOCATABLE, DIMENSION(:) :: IPIDS,IPMSK
         INTEGER, ALLOCATABLE, DIMENSION(:) :: UNIQS,IPOIN,IPOLY,IEMSK
-        INTEGER, ALLOCATABLE, DIMENSION(:) :: WAVES,SIMSK
+        INTEGER, ALLOCATABLE, DIMENSION(:) :: WAVES,SIMSK,IPID
         DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) ::
      &    XPOIN,YPOIN,SOURCX,SOURCY,DPOLY,SURFAC,WIDTHS
 !
       END TYPE OBJ_OBSTACLE
+!
+!----------------------------------------------------------------------
+!
+      TYPE OBJ_VARIABLE
+!
+        DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) :: H,U,V,ZF
+! TODO        DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:,:) :: T
+!
+      END TYPE OBJ_VARIABLE
 !
 !======================================================================
 !
@@ -785,6 +794,8 @@
       O%UNIQS = 0
       ALLOCATE( O%IPOIN(NT) )
       O%IPOIN = 0
+      ALLOCATE( O%IPID(NT) )
+      O%IPID = 0
       ALLOCATE( O%IPOLY(NT) )
       O%IPOLY = 0
 !      ALLOCATE( O%SIDES(NT) )
@@ -824,6 +835,7 @@
           XP = X(IPOIN)
           YP = Y(IPOIN)
           O%IPOIN(NG) = IPOIN
+          O%IPID(NG) = IPID
           !O%SIDES(NG) = MSK_OBS_SIDE%I(IPOIN)
           O%WAVES(NG) = MSK_OBS_WAVE%I(IPOIN)
           !WRITE(LU,*) X(IPOIN),Y(IPOIN),O%WAVES(NG)
@@ -1076,6 +1088,147 @@
 !
       RETURN
       END FUNCTION GET_OBS_VAR
+!
+!======================================================================
+!
+!                        **************************
+                         SUBROUTINE ALLOBS_VARIABLE
+!                        **************************
+!
+     &( O,VAR )
+!
+!**********************************************************************
+! BIEF   V8P3
+!**********************************************************************
+!
+!brief
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        02/02/2021
+!+        V8P3
+!+        FIRST IMPLEMENTATION
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: O
+      TYPE(OBJ_VARIABLE), INTENT(INOUT) :: VAR
+!
+      INTEGER NT
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     
+      NT = O%IPIDS(NCSIZE+1)-1
+!
+      ALLOCATE( VAR%H(NT) )
+      VAR%H = 0.D0
+      ALLOCATE( VAR%U(NT) )
+      VAR%U = 0.D0
+      ALLOCATE( VAR%V(NT) )
+      VAR%V = 0.D0
+      ALLOCATE( VAR%ZF(NT) )
+      VAR%ZF = 0.D0
+!      ALLOCATE( VAR%T( number of tracers, NT) )
+!      VAR%T = 0.D0
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE ALLOBS_VARIABLE
+!
+!======================================================================
+!
+!                       ***************************
+                        SUBROUTINE SET_OBS_VARIABLE
+!                       ***************************
+!
+     &( O,VAR,H,U,V,ZF,NPOIN )
+!
+!**********************************************************************
+! BIEF   V8P3
+!**********************************************************************
+!
+!brief
+!
+!history  S.E. BOURBAN (EDF R&D)
+!+        01/02/2021
+!+        V8P3
+!+        Initial implementation.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: O
+      TYPE(OBJ_VARIABLE), INTENT(INOUT) :: VAR
+      INTEGER, INTENT(IN) :: NPOIN, J
+      DOUBLE PRECISION, INTENT(IN)    :: H(NPOIN),ZF(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN),V(NPOIN)
+!
+      INTEGER I,IP
+      DOUBLE PRECISION DET
+!
+      DOUBLE PRECISION P_DMAX,P_DMIN,P_DSUM
+      EXTERNAL P_DMAX,P_DMIN,P_DSUM
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IF( NCSIZE.GT.1 ) THEN
+        IP = IPID+2
+      ELSE
+        IP = 2
+      ENDIF
+!
+      N1 = O%IPIDS(IP-1)
+      N2 = O%IPIDS(IP)-1
+      DO I = N1,N2
+        IPOIN = O%IPOIN(I)
+        VAR%H(I) = H(IPOIN)
+        VAR%U(I) = U(IPOIN)
+        VAR%V(I) = V(IPOIN)
+        VAR%ZF(I) = ZF(IPOIN)
+      ENDDO
+!
+      DO I = 1,O%IPIDS(NCSIZE+1)-1
+!        
+        DET = VAR%H(I)
+        DET = P_DMIN( DET )
+        VAR%H(I) = P_DMAX( VAR%H(I) )
+        VAR%H(I) = VAR%H(I) + DET
+!        
+        DET = VAR%U(I)
+        DET = P_DMIN( DET )
+        VAR%U(I) = P_DMAX( VAR%U(I) )
+        VAR%U(I) = VAR%U(I) + DET
+!        
+        DET = VAR%V(I)
+        DET = P_DMIN( DET )
+        VAR%V(I) = P_DMAX( VAR%V(I) )
+        VAR%V(I) = VAR%V(I) + DET
+!
+        DET = VAR%ZF(I)
+        DET = P_DMIN( DET )
+        VAR%ZF(I) = P_DMAX( VAR%ZF(I) )
+        VAR%ZF(I) = VAR%ZF(I) + DET
+!
+      ENDDO
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE SET_OBS_VARIABLE
 !
 !======================================================================
 !
