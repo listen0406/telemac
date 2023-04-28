@@ -126,7 +126,7 @@
         
 !imdc-abr set constant value for CSRATIO
         IF (CSRATIO_CST.GT.0.0D0) THEN
-            CALL OS('X=C     ',X=CSRATIO,C=CSRATIO_CST)
+            CALL OS('X=C     ',X=CSRATIO%ADR(J)%P,C=CSRATIO_CST)
         ENDIF
 !Todo: change set_lag keyword in .cas file
 ! To think: in XBEACH csratio = MIN(CSRATIO_CST,H/(WS*TMIN))
