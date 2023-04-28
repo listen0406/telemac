@@ -906,13 +906,15 @@
           HM0_TEL%R    = 0.0D0
           COSDIR_TEL%R = 0.0D0
           SINDIR_TEL%R = 0.0D0
-          NVARTOM2TEL  = NVARTOM2TEL + 5
+          NVARTOM2TEL  = NVARTOM2TEL + 7
           !surface rollers
-          IF (SURF_ROL) THEN
-             CALL ADDBLO(TOM2TEL,SURFROL_TEL)
-             CALL ADDBLO(TOM2TEL,SURFDIS_TEL)
-          ENDIF
-          NVARTOM2TEL  = NVARTOM2TEL + 2
+          !surface rollers is always send to TELEMAC, 
+          ! because it can not be checked in point telemac2d whether surface rollers exist in tomawac
+          ! as point_telemac2d is called before lecdon_tomawac
+          SURFROL_TEL%R = 0.0D0
+          SURFDIS_TEL%R = 0.0D0
+          CALL ADDBLO(TOM2TEL,SURFROL_TEL)
+          CALL ADDBLO(TOM2TEL,SURFDIS_TEL)
         ENDIF
         IF (COUROU_TEL) THEN
           CALL ADDBLO(TOM2TEL,FX_WAC)
