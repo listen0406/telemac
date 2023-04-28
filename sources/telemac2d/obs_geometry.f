@@ -795,7 +795,7 @@
       ALLOCATE( O%IPOIN(NT) )
       O%IPOIN = 0
       ALLOCATE( O%IPID(NT) )
-      O%IPID = 0
+      O%IPID = -1
       ALLOCATE( O%IPOLY(NT) )
       O%IPOLY = 0
 !      ALLOCATE( O%SIDES(NT) )
@@ -919,6 +919,7 @@
           O%UNIQS(I) = P_IMAX( O%UNIQS(I) )
           O%IPOIN(I) = P_IMAX( O%IPOIN(I) )
           O%IPOLY(I) = P_IMAX( O%IPOLY(I) )
+          O%IPID(I) = P_IMAX( O%IPID(I) )
           O%SURFAC(I) = P_DMAX( O%SURFAC(I) )
           O%WIDTHS(I) = P_DMAX( O%WIDTHS(I) )
 !         SPECIAL TREATMENT FOR (+/-)
@@ -1184,6 +1185,11 @@
       EXTERNAL P_DMAX,P_DMIN,P_DSUM
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      VAR%H = 0.D0
+      VAR%U = 0.D0
+      VAR%V = 0.D0
+      VAR%ZF = 0.D0
 !
       IF( NCSIZE.GT.1 ) THEN
         IP = IPID+2
