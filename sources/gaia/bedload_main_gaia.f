@@ -207,6 +207,7 @@
 !
       INTEGER I,K,IPOIN,ICLA,IMUD,ISAND
       DOUBLE PRECISION, ALLOCATABLE :: TMP_RATIO(:)
+      LOGICAL :: ONLY_CEQ
 !
 !======================================================================!
 !======================================================================!
@@ -240,6 +241,7 @@
       IF (DEBUG > 0) WRITE(LU,*) 'END_BEDLOAD_DIFFIN'
 !
       ! Memory optimisation (from intel debug)
+      ONLY_CEQ = CEQ_FROM_QBED.AND..NOT.CHARR
       ALLOCATE(TMP_RATIO(NPOIN))
       DO I = 1, NSICLA
         K=NUM_ICLA_ISAND(I)
@@ -279,12 +281,8 @@
         
 !     ONLY CALCULATION OF TOTAL LOAD/BED LOAD IS NEEDED WHEN USING THIS
 !     TO CALCULATE EQUILIBRIUM CONCENTRATION
-        IF (CEQ_FROM_QBED.AND..NOT.CHARR) THEN
-           IF(I.EQ.NSICLA) THEN
-             RETURN
-           ELSE 
-             CYCLE       
-           ENDIF         
+        IF (ONLY_CEQ) THEN
+             CYCLE
         ENDIF
 
 !TODO: ABR: CHECK IF NEEDED TO CHANGE BECAUSE NESTOR IS NOT USED NOW.
@@ -301,32 +299,36 @@
       ENDDO
 !
 !
+
       DO IPOIN=1,NPOIN
         EVCL_M_TOT_SAND(IPOIN)= 0.D0
       ENDDO
+
+
+      IF (.NOT.ONLY_CEQ) THEN
 !
 !     COMPUTES THE EVOLUTION FOR EACH CLASS
 !
-      DO I = 1, NSICLA
+        DO I = 1, NSICLA
 !
-        K=NUM_ICLA_ISAND(I)
+          K=NUM_ICLA_ISAND(I)
 !
-        IF(.NOT.SEDCO(I)) THEN
+          IF(.NOT.SEDCO(I)) THEN
 !
-          DO IPOIN=1,NPOIN
+            DO IPOIN=1,NPOIN
 !           IF MORE THAN 30% OF MUD, BEDLOAD IS NOT ACTIVE
-            IF(RATIO_MUD_SAND(1,IPOIN).LE.0.3D0)THEN
-              MASS_SAND_ACTIVE_LAYER(IPOIN)= MASS_SAND(K,1,IPOIN)
-              MASS_SAND_MASKED(IPOIN)=0.D0
-            ELSE
-              MASS_SAND_ACTIVE_LAYER(IPOIN)= 0.D0
-              MASS_SAND_MASKED(IPOIN)= MASS_SAND(K,1,IPOIN)
-            ENDIF
-          ENDDO
+              IF(RATIO_MUD_SAND(1,IPOIN).LE.0.3D0)THEN
+                MASS_SAND_ACTIVE_LAYER(IPOIN)= MASS_SAND(K,1,IPOIN)
+                MASS_SAND_MASKED(IPOIN)=0.D0
+              ELSE
+                MASS_SAND_ACTIVE_LAYER(IPOIN)= 0.D0
+                MASS_SAND_MASKED(IPOIN)= MASS_SAND(K,1,IPOIN)
+              ENDIF
+            ENDDO
 !
-          IF (DEBUG>0) WRITE(LU,*) 'BEDLOAD_EVOL_GAIA : ',I,'/',NSICLA
-          TMP_RATIO = RATIO_SAND(K,1,1:NPOIN)
-          CALL BEDLOAD_EVOL_GAIA(S,COEFPN,CALFA_CL%ADR(I)%P,
+            IF (DEBUG>0) WRITE(LU,*) 'BEDLOAD_EVOL_GAIA : ',I,'/',NSICLA
+            TMP_RATIO = RATIO_SAND(K,1,1:NPOIN)
+            CALL BEDLOAD_EVOL_GAIA(S,COEFPN,CALFA_CL%ADR(I)%P,
      &                      SALFA_CL%ADR(I)%P, LIMTEC,
      &                      EBOR%ADR(K)%P,MASKEL,MASK,
      &                      V2DPAR,UNSV2D,DEBUG,NPOIN,NPTFR,IELMT,
@@ -339,26 +341,35 @@
      &                      I,FLBCLA,LIQBOR,QBOR%ADR(I)%P,MAXADV,
      &                      MASS_SAND_ACTIVE_LAYER,
      &                      TMP_RATIO,EVCL_MB%ADR(I)%P)
-          IF(DEBUG.GT.0) WRITE(LU,*) 'END_BEDLOAD_EVOL'
+            IF(DEBUG.GT.0) WRITE(LU,*) 'END_BEDLOAD_EVOL'
+  
+            !No evolution during spinup
+            IF (AT0.LE.SPINUP_TIME) THEN
+               CALL OS('X=0     ', EVCL_MB%ADR(K)%P)
+            ENDIF
 
-          !No evolution during spinup
-          IF (AT0.LE.SPINUP_TIME) THEN
+!
+            DO IPOIN=1,NPOIN
+              MASS_SAND(K,1,IPOIN)= MASS_SAND_ACTIVE_LAYER(IPOIN)
+     &                           + MASS_SAND_MASKED(IPOIN)
+            ENDDO
+!
+            DO IPOIN=1,NPOIN
+              EVCL_M_TOT_SAND(IPOIN)= EVCL_M_TOT_SAND(IPOIN)+
+     &                            EVCL_MB%ADR(I)%P%R(IPOIN)
+            ENDDO
+!
+          ENDIF
+        ENDDO
+      ELSE
+        !no evolution when using equilibrium concentration
+        DO I = 1, NSICLA
+          K=NUM_ICLA_ISAND(I)
+          IF(.NOT.SEDCO(I)) THEN
              CALL OS('X=0     ', EVCL_MB%ADR(K)%P)
           ENDIF
-
-!
-          DO IPOIN=1,NPOIN
-            MASS_SAND(K,1,IPOIN)= MASS_SAND_ACTIVE_LAYER(IPOIN)
-     &                           + MASS_SAND_MASKED(IPOIN)
-          ENDDO
-!
-          DO IPOIN=1,NPOIN
-            EVCL_M_TOT_SAND(IPOIN)= EVCL_M_TOT_SAND(IPOIN)+
-     &                            EVCL_MB%ADR(I)%P%R(IPOIN)
-          ENDDO
-!
-        ENDIF
-      ENDDO
+        ENDDO
+      ENDIF
       DEALLOCATE(TMP_RATIO)
 !
 !============  run Nestor ==============================================!
@@ -373,6 +384,10 @@
 !
 !     INITIALISES
 !
+      IF (ONLY_CEQ.AND..NOT.NESTOR) THEN
+          RETURN
+      ENDIF
+
       CALL OS('X=0     ',X=QS_C)
       CALL OS('X=0     ',X=QSXC)
       CALL OS('X=0     ',X=QSYC)
