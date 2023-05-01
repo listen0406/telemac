@@ -108,6 +108,7 @@
 !
       LOGICAL :: COMP
       INTEGER :: GGRCOMP
+      DOUBLE PRECISION :: T_RES
 !=======================================================================
 !------------------------------------------------------------------
 !     CASE 1: SECOND_SUSP_STEP = FALSE: NO SUSPENSION IN THE CALCULATION OR
@@ -195,7 +196,7 @@
 !
 !     MAXIMUM BOTTOM SLOPE : EVOL IN T1
 !
-      IF(SLIDE) THEN
+      IF(SLIDE.EQ.1) THEN
 !
         CALL GAIA_SLIDE()
 !
@@ -231,9 +232,16 @@
         GGRCOMP = 0
         COMP = .FALSE.
       ENDIF
-
+!
+!     CHOICE OF OUTPUT TIME FOR RES FILE
+!
+      IF(OUTPUT_MOFAC) THEN
+        T_RES=T_TEL*MOFAC
+      ELSE
+        T_RES=T_TEL
+      ENDIF
       CALL GAIA_WRITE_RESULTS
-     &  (CODE,GRAFCOUNT,GGRCOMP,COMP,LISTCOUNT,YAGOUT,T_TEL)
+     &  (CODE,GRAFCOUNT,GGRCOMP,COMP,LISTCOUNT,YAGOUT,T_RES)
 !
 !     SENDS THE NEW ZF TO TELEMAC-2D OR 3D
 !

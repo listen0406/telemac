@@ -67,7 +67,7 @@
       LOGICAL                :: INC_TDEW
 !
 !     CLDC: CLOUD COVER
-!     > Measured in tenth
+!     > Measured in tenths for KHIONE or octas for WAQTEL
 !
 !     Clouds produce significant changes in the evolution of the other
 !     meteorological components (the duration of the sun shine, solar

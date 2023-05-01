@@ -13,7 +13,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param[in]     AC      Critical shields parameter
-!>@param[in,out] ACP     Modified shields parameter
 !>@param[in]     COEFCR  Correction of critical Shields for sloping bed effect
 !>@param[in]     DENS    Relative density of sediment
 !>@param[in]     DCLA     Sediment grain diameter
@@ -52,9 +51,9 @@
       CALL CPSTVC(QSC,ACP)
       CALL OS('X=C     ', X=ACP, C=AC)
 !
-!     SLOPE EFFECT: SOULBY FORMULATION
+!     SLOPE EFFECT: SOULBY FORMULATION OR APSLEY & STANSBY
 !
-      IF(SLOPEFF.EQ.2) THEN
+      IF(SLOPEFF.EQ.2.OR.SLOPEFF.EQ.3) THEN
         CALL OS('X=XY    ', X=ACP, Y=COEFCR )
       ENDIF
 !

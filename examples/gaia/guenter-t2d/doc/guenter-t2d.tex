@@ -9,25 +9,24 @@
 The aim of this test case is to evaluate the ability of \gaia{} to represent the sediment distribution in an experimental flume.
 
 \section{Description}
-This test case represents 2 of the 10 flume experiments done in \cite{gunter1971kritische}. The experiments are noted experiment 3 and 5 in the original paper. The experiments represents a straight flume with a constant slope, an imposed discharge at the upstream and an imposed water elevation downstream. The initial sediment distribution is also different between the experiment. The measured data used here are the final bed equilibrium slope, and the final sediment distribution for each experiment.
+This test case represents 2 of the 10 flume experiments done in \cite{gunter1971kritische}. The experiments are noted experiment 3 and 5 in the original paper. The experiments represent a straight flume with a constant slope, an imposed discharge at the upstream and an imposed water elevation downstream. The initial sediment distribution is also different between the experiment. The measured data used here are the final bed equilibrium slope, and the final sediment distribution for each experiment.
 
 \section{Physical parameters}
 
-The experiments last approximatively a month of physical time but the equilibrium is reached within 10 to 30 hours. The duration of the computation is set to 50 hours which semms to be a good compromise between computational time and physical duration. 
+The experiments last approximatively a month of physical time but the equilibrium is reached within 10 to 30 hours. The duration of the computation is set to 50 hours which seems to be a good compromise between computational time and physical duration.
 %
 A Manning-Strickler's friction law is used on the bottom with a coefficient of 55 m$^{1/3}$/s.
 %
 The turbulence model used is the Elder's model, and the velocity diffusivity is set to 10$^{-6}$.
 
-The sediment are non-cohesive and are transported with the Meyer Peter Muller formula. A hiding factor is taken into account in a user fortran and writes:
-%TODO add reference, written Karim, Holly & Yang – KHY – in the report.
+The sediment are non-cohesive and are transported with the Meyer Peter Muller formula. A hiding factor is taken into account in a user fortran and corresponds to the Parker–Klingeman formulation \cite{ParkerKlingeman1982}:
 \begin{equation}
- H=\left(\dfrac{d_i}{d_m}\right)^{0.8},
+ H=\left(\dfrac{d_i}{d_m}\right)^{-0.8},
 \end{equation}
 
-where $d_i$ is the avec layer sediment diameter and $d_m$ the total mean diameter.
+where $d_i$ is the sediment grain diameter and $d_m$ the total mean diameter for the bed material in the active layer.
 
-The sediment distribution is composed of 5 class with an equal distribution of 20\% each. The mean diameter is then modified to respect the disbution given in the experiment. The table \ref{guenter-t2d:tab:distrib} gives the initial distribution measured and the corresponding distribution applied to the model.
+The sediment distribution is composed of 5 class with an equal distribution of 20\% each. The mean diameter is then modified to respect the distribution given in the experiment. The table \ref{guenter-t2d:tab:distrib} gives the initial distribution measured and the corresponding distribution applied to the model.
 
 \begin{table}[h]
 \centering
@@ -74,13 +73,13 @@ The initial condition is set with a previous computation file. This file is gene
 %
 \subsection{Boundary conditions}
 %
-For the experiment 3, the impose discharge at the upstream is 0.056 m$^3$/s and the downstream imposed elevation is 1.098 m, knowing that the initial bottom elevation is 1 m.
+For the experiment 3, the imposed discharge at the upstream is 0.056 m$^3$/s and the downstream imposed elevation is 1.098 m, knowing that the initial bottom elevation is 1 m.
 
-For the experiment 5, the impose discharge at the upstream is 0.031 m$^3$/s and the downstream imposed elevation is 1.0653 m, knowing that the initial bottom elevation is 1 m.
+For the experiment 5, the imposed discharge at the upstream is 0.031 m$^3$/s and the downstream imposed elevation is 1.0653 m, knowing that the initial bottom elevation is 1 m.
 %
 \section{Numerical parameters}
 %
-The SUPG finite element scheme is used to compute hydraulic variables from the shallow water equations and finite volume centred scheme is used to solve Exner equation.
+The SUPG finite element scheme is used to compute hydraulic variables from the shallow water equations and a finite volume centred scheme is used to solve the Exner equation.
 %
 \section{Results}
 %
@@ -94,7 +93,7 @@ Figure \ref{guenter-t2d:fig:evol} shows the bottom evolution at the end of the s
  \label{guenter-t2d:fig:evol}
 \end{figure}
 
-Figure \ref{guenter-t2d:fig:final} shows the bottom elevation at the end of the simulation..
+Figure \ref{guenter-t2d:fig:final} shows the bottom elevation at the end of the simulation.
 
 \begin{figure}[H]
  \centering
@@ -104,7 +103,7 @@ Figure \ref{guenter-t2d:fig:final} shows the bottom elevation at the end of the 
  \label{guenter-t2d:fig:final}
 \end{figure}
 
-Figure \ref{guenter-t2d:fig:profile} shows a longitudinal profile of the initial bed elevation, final bed elevation compared to experimental equilibrium slope. 
+Figure \ref{guenter-t2d:fig:profile} shows a longitudinal profile of the initial bed elevation, final bed elevation compared to experimental equilibrium slope.
 
 \begin{figure}[H]
  \centering

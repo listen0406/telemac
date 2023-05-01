@@ -84,7 +84,7 @@
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_FORMULA => BEDLOAD_FORMULA_GAIA
       USE BIEF
-      USE DECLARATIONS_GAIA, ONLY : SUSP_SAND
+      USE DECLARATIONS_GAIA, ONLY : SUSP_SAND,SLIDE
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -323,7 +323,8 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-!
+
+
 !-----------------------------------------------------------------------
 !
 !     WHEN SUSPENSION IS NOT ASKED SPECIFICALLY, SOME BEDLOAD TRANSPORT
@@ -361,6 +362,15 @@
           QSS%R(I) = 0.D0
         ENDIF
       ENDDO
+
+!RK -- DISCUSSION: There can be avalanching even if water level is lower HMIN
+!     AVALANCHING AFTER APSLEY AND STANSBY 2008
+      IF(SLIDE.EQ.2) THEN
+        CALL BEDLOAD_AVALANCHE(QSC,RATIO_SAND,XMVS,T1,T2,CALFA,SALFA)
+      ENDIF
+
+
+
 !
 !=======================================================================
 !=======================================================================
