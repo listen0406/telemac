@@ -63,6 +63,8 @@ class Telemac2DStudy(object):
                              [default True, the number of processes is adjusted]
         - 'res file'       : name of the members selafin result file (only the basename is relevant)
                              [default 't2d_study.slf']
+        - 'rst file'       : if provided, toggle the full precision restart output in the provided filename
+                             [default None = use selafin result file for restarting]
         - 'user procedure' : python procedure applied to a t2d instance before every timestep
                              [default None = no user action]
         - 'user file'      : full path of the user fortran file
@@ -97,6 +99,7 @@ class Telemac2DStudy(object):
         self.mpi_adjust = True
         self.mpi_align = 'machine'
         self.t2d_resf = 't2d_study.slf'
+        self.t2d_rstf = None
         self.t2d_tune = None
         self.t2d_user = None
         self.t2d_libu = 'libuser_fortran.so'
@@ -121,6 +124,8 @@ class Telemac2DStudy(object):
             self.mpi_align = settings_dict['mpi align']
         if 'res file' in settings_dict:
             self.t2d_resf = os.path.basename(settings_dict['res file'])
+        if 'rst file' in settings_dict:
+            self.t2d_rstf = os.path.basename(settings_dict['rst file'])
         if 'user procedure' in settings_dict:
             self.t2d_tune = settings_dict['user procedure']
             if settings_dict['user procedure'] == 'None':
@@ -301,6 +306,10 @@ class Telemac2DStudy(object):
             shutil.copy2(cas.values['BOUNDARY CONDITIONS FILE'], 'T2DCLI')
             cas.set('BOUNDARY CONDITIONS FILE', 'T2DCLI')
             cas.set('RESULTS FILE', self.t2d_resf)
+            if self.t2d_rstf is not None:
+                cas.set('RESTART MODE', True)
+                cas.set('RESTART FILE', self.t2d_rstf)
+                cas.set('RESTART FILE FORMAT', 'SERAFIND')
             if 'STAGE-DISCHARGE CURVES FILE' in cas.values.keys():
                 shutil.copy2(cas.values['STAGE-DISCHARGE CURVES FILE'], 'T2DMAB')
                 cas.set('STAGE-DISCHARGE CURVES FILE', 'T2DMAB')
@@ -310,6 +319,8 @@ class Telemac2DStudy(object):
             if 'PREVIOUS COMPUTATION FILE' in cas.values.keys():
                 shutil.copy2(cas.values['PREVIOUS COMPUTATION FILE'], 'T2DPRE')
                 cas.set('PREVIOUS COMPUTATION FILE', 'T2DPRE')
+                if self.t2d_rstf is not None:
+                    cas.set('PREVIOUS COMPUTATION FILE FORMAT', 'SERAFIND')
             if 'SOURCES FILE' in cas.values.keys():
                 shutil.copy2(cas.values['SOURCES FILE'], 'T2DVEF')
                 cas.set('SOURCES FILE', 'T2DVEF')
@@ -371,8 +382,8 @@ class Telemac2DStudy(object):
                              [default False i.e. one restart subdirectory per member]
         - 'first member' : global numbering of the first member in this run counting from 0
                            [default 0]
-        - 'restart time' : timestamp in sec. of the restart record in the restart file
-                           [default last record of the restart file]
+        - 'restart time' : timestamp in sec. of the input restart record in the restart file
+                           [default last record of the input restart file]
         - 'slf as fields' : output selafin records at the times of the fields of interest
                             takes priority on the frequency and the timelist
                             [default False i.e. use freq]
@@ -391,6 +402,19 @@ class Telemac2DStudy(object):
                           [default True]
         - 'slf final'   : boolean to store the final state in the selafin output if it is not in the list
                           [default True]
+        - 'rst freq' : frequency for restart output fields
+                       [default use 'RESTART FILE PRINTOUT PERIOD' from the .cas if defined else None]
+        - 'rst timelist' : add specific output restart times (as isodates or in sec. since the 'rst origin')
+                           to the restart output at rst freq.
+                           [default None]
+        - 'rst origin' : only applies to numeric values in 'rst timelist'
+                         can be 'absolute'   i.e. times are taken as they are
+                                'model'      i.e. times are relative to the beginning of
+                                                  the simulation [the default]
+                                int or float i.e. times are shifted of the given amount
+                                                  of seconds
+        - 'rst final'  : boolean to store the final state in the restart output file if it is not in the list
+                         [default True]
         - 'png plots' : overall switch for png plots. Fine tuning in fields dictionary
                         [default False]
         - 'pdf plots' : overall switch for pdf plots. Fine tuning in fields dictionary
@@ -864,7 +888,10 @@ class Telemac2DStudy(object):
                 if self.t2d_resp is not None:
                     inpdir = self.t2d_resp + '_' + inpdir
                 self.t2d_inps = os.path.realpath(os.path.join(self.t2d_inpd, inpdir))
-            inpfile = os.path.join(self.t2d_inps,self.t2d_resf)
+            if self.t2d_rstf is None:
+                inpfile = os.path.join(self.t2d_inps,self.t2d_resf)
+            else:
+                inpfile = os.path.join(self.t2d_inps,self.t2d_rstf)
             if self.t2d_mast:
                 if os.path.exists('T2DPRE'):
                     if os.path.islink('T2DPRE'):
@@ -904,14 +931,14 @@ class Telemac2DStudy(object):
         if 'restart time' in self.settings:
             if self.settings['restart time'] is not None and self.settings['restart time'] >= 0:
                 starttime = self.settings['restart time']
-                resfile = TelemacFile('T2DPRE', log_lvl=self.log_lvl)
-                restimes = resfile.times.tolist()
-                if starttime in restimes:
-                    self.t2d.set('MODEL.START_RECORD',restimes.index(starttime))
+                rstfile = TelemacFile('T2DPRE', log_lvl=self.log_lvl)
+                rsttimes = rstfile.times.tolist()
+                if starttime in rsttimes:
+                    self.t2d.set('MODEL.START_RECORD',rsttimes.index(starttime))
                 else:
                     raise Exception("\nRESTART TIME {} NOT IN RESTART FILE\n".format(starttime))
-                resfile.close()
-                del resfile
+                rstfile.close()
+                del rstfile
         self.t2d.init_state_default()
         mardat = [self.t2d.get('MODEL.MARDAT',i) for i in range(3)]
         martim = [self.t2d.get('MODEL.MARTIM',i) for i in range(3)]
@@ -1616,6 +1643,8 @@ class Telemac2DStudy(object):
         if self.t2d_mast:
             # Move the selafin and standard output
             shutil.move(self.t2d_resf, os.path.join(self.t2d_ress, self.t2d_resf))
+            if self.t2d_rstf is not None:
+                shutil.move(self.t2d_rstf, os.path.join(self.t2d_ress, self.t2d_rstf))
             for f_log in glob.iglob('PE*-00000.LOG'):
                 shutil.move(f_log, os.path.join(self.t2d_ress, f_log))
 
