@@ -30,7 +30,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, ONLY : IPID
-      USE OBS_GEOMETRY, ONLY : OBS_GEO, OBJ_OBSTACLE, OBJ_VARIABLE
+      USE OBS_GEOMETRY, ONLY : OBJ_OBSTACLE, OBJ_VARIABLES
 !
       IMPLICIT NONE
 !
@@ -47,24 +47,17 @@
         INTEGER OLAW
         DOUBLE PRECISION YSR,YSL
 !
-        INTEGER :: NWORD = 7
-        CHARACTER(LEN=32) :: KWORD(7) = (/
-     &    'TYPE OF IMPLEMENTATION          ' ,    !  1: GEO%OMSK
-     &    'TYPE OF HYDRAULIC LAW           ' ,    !  2: OLAW
-!     &    'OPEN WIDTH                      ' ,    !  3: GEO%WIDTH
-     &    'CREST ELEVATION                 ' ,    !  3: YSR
-     &    'OTHER CREST ELEVATION           ' ,    !  4: YSL
-!     &    'LAW OF DISCHARGE COEFFICIENT    ' ,    !  5: DLAW
-!     &    'DISCHARGE COEFFICIENT           ' ,    !  6: ALPHA
-!     &    'HEIGHT OF THE WEIR CREST        ' ,    !  7: YP
-!     &    'ANGLE OF V-SHAPED WEIR OPENING  ' ,    !  8: THETA
-!     &    'ANGLE OF TILTATION              ' ,    !  9: GAMMA
-     &    'TIME RELAXATION FACTOR          ' ,    !  5: GEO%ALAX
-     &    'NUMBER OF RELAXATION STEPS      ' ,    !  6: GEO%NLAX
-     &    'DISTANCE OF INFLUENCE           ' /)   !  7: GEO%EINF
+        INTEGER :: NWORD = 6
+        CHARACTER(LEN=32) :: KWORD(6) = (/
+     &    'TYPE OF HYDRAULIC LAW           ' ,    !  1: OLAW
+     &    'CREST ELEVATION                 ' ,    !  2: YSR
+     &    'OTHER CREST ELEVATION           ' ,    !  3: YSL
+     &    'TIME RELAXATION FACTOR          ' ,    !  4: GEO%ALAX
+     &    'NUMBER OF RELAXATION STEPS      ' ,    !  5: GEO%NLAX
+     &    'DISTANCE OF INFLUENCE           ' /)   !  6: GEO%EINF
 !
         TYPE(OBJ_OBSTACLE) :: GEO
-        TYPE(OBJ_VARIABLE) :: VAR
+        TYPE(OBJ_VARIABLES) :: VAR
 !
       END TYPE OBJ_CULVERT
 !
@@ -110,7 +103,6 @@
 !     _________________________________________________________________
 !     SET DEFAULT VALUES
 !
-      OBS_CVT(I_CVT)%GEO%OMSK = 1
       OBS_CVT(I_CVT)%OLAW = 1
       OBS_CVT(I_CVT)%GEO%ALAX = 0.95D0
       OBS_CVT(I_CVT)%GEO%NLAX = 4
@@ -158,18 +150,16 @@
 !     SET THE VALUE OF THAT KEYWORD
 !
       IF( J.EQ.1 ) THEN
-        READ(STRING(K3:K4),*) OBS_CVT(I_CVT)%GEO%OMSK
-      ELSEIF( J.EQ.2 ) THEN
         READ(STRING(K3:K4),*) OBS_CVT(I_CVT)%OLAW
-      ELSEIF( J.EQ.3 ) THEN
+      ELSEIF( J.EQ.2 ) THEN
         READ(STRING(K3:K4),*) OBS_CVT(I_CVT)%YSR
-      ELSEIF( J.EQ.4 ) THEN
+      ELSEIF( J.EQ.3 ) THEN
         READ(STRING(K3:K4),*) OBS_CVT(I_CVT)%YSL
-      ELSEIF( J.EQ.5 ) THEN
+      ELSEIF( J.EQ.4 ) THEN
         READ(STRING(K3:K4),*) OBS_CVT(I_CVT)%GEO%ALAX
-      ELSEIF( J.EQ.6 ) THEN
+      ELSEIF( J.EQ.5 ) THEN
         READ(STRING(K3:K4),*) OBS_CVT(I_CVT)%GEO%NLAX
-      ELSEIF( J.EQ.7 ) THEN
+      ELSEIF( J.EQ.6 ) THEN
         READ(STRING(K3:K4),*) OBS_CVT(I_CVT)%GEO%EINF
       ELSE
         BACKSPACE(IFIC)
@@ -185,73 +175,6 @@
 !
       RETURN
       END
-!
-!======================================================================
-!
-!                       ***************************
-                        SUBROUTINE GET_CVT_BLOCKAGE
-!                       ***************************
-!
-     &( J,AT,LT )
-!
-!**********************************************************************
-! BIEF   V8P3
-!**********************************************************************
-!
-!brief
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V8P3
-!+        FIRST IMPLEMENTATION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| AT            |-->| CURRENT TIME IN SECOND
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
-      INTEGER, INTENT(IN) :: J,LT
-      DOUBLE PRECISION, INTENT(IN) :: AT
-!
-      INTEGER I, N1,N2, NE, IP
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     OBS_CVT(J)%GEO%OMSK:
-!     1: MASKEL IS MODIFIED ONLY WHERE THE OBSTACLE CROSSES THE MESM
-!     2: POROS IS MODIFIED ONLY WHERE THE OBSTACLE CROSSES THE MESM
-!     3: MASKEL IS MODIFIED WITHIN THE EPAI-ZONE OF THE OBSTACLE
-!     4: POROS IS MODIFIED WITHIN THE EPAI-ZONE OF THE OBSTACLE
-!
-!     _________________________________________________________________
-!     SIMPLEST MASKING / POROSITY
-!
-!     USE OF MASKOB
-      IF( OBS_CVT(J)%GEO%OMSK.EQ.1 .OR.
-     &    OBS_CVT(J)%GEO%OMSK.EQ.3 ) THEN
-        DO I = 1,OBS_CVT(J)%GEO%NELMSK
-          OBS_CVT(J)%GEO%BLOCKAL(I) = 0.D0
-        ENDDO
-!     USE OF POROS
-      ELSEIF( OBS_CVT(J)%GEO%OMSK.EQ.2 .OR.
-     &        OBS_CVT(J)%GEO%OMSK.EQ.4 ) THEN
-        DO I = 1,OBS_CVT(J)%GEO%NELMSK
-          OBS_CVT(J)%GEO%BLOCKAL(I) = 1.D0
-        ENDDO
-      ENDIF
-!
-!----------------------------------------------------------------------
-!
-      RETURN
-      END SUBROUTINE GET_CVT_BLOCKAGE
 !
 !======================================================================
 !
@@ -288,7 +211,7 @@
       INTEGER, INTENT(IN) :: J,LT
       DOUBLE PRECISION, INTENT(IN) :: AT
 !
-      INTEGER I, N1,N2, NE, IP
+!      INTEGER I, N1,N2, NE, IP
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

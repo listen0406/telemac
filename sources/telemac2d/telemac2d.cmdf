@@ -988,7 +988,6 @@ files: friction_def.f
   kepsin.f
   obs_geometry.f
   obs_breach.f
-  obs_hydraulics.f
   obs_bridge.f
   obs_closure.f
   obs_culvert.f

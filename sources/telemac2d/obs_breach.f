@@ -30,7 +30,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, ONLY : IPID
-      USE OBS_GEOMETRY, ONLY : OBS_GEO, OBJ_OBSTACLE, OBJ_VARIABLE
+      USE OBS_GEOMETRY, ONLY : OBJ_OBSTACLE, OBJ_VARIABLES
 !
       IMPLICIT NONE
 !
@@ -74,23 +74,22 @@
         INTEGER OLAW,OINI,OLAT
         DOUBLE PRECISION ATINI,SLINI,POSITION,DURATION,ZFEND
 !
-        INTEGER :: NWORD = 12
-        CHARACTER(LEN=32) :: KWORD(12) = (/
-     &    'TYPE OF IMPLEMENTATION          ' ,    !  1: GEO%OMSK
-     &    'TYPE OF HYDRAULIC LAW           ' ,    !  2: OLAW
-     &    'OPTION FOR BREACH INITIATION    ' ,    !  3: OINI
-     &    'TRIGGER TIME FOR BREACH         ' ,    !  4: ATINI
-     &    'TRIGGER WATER LEVEL FOR BREACH  ' ,    !  5: SLINI
-     &    'POSITION OF BREACH INITIATION   ' ,    !  6: POSITION
-     &    'DURATION OF BREACH PROCESS      ' ,    !  7: DURATION
-     &    'OPTION FOR LATERAL GROWTH       ' ,    !  8: OLAT
-     &    'TARGET DEPTH FOR BREACH         ' ,    !  9: ZFEND
-     &    'TIME RELAXATION FACTOR          ' ,    ! 10: GEO%ALAX
-     &    'NUMBER OF RELAXATION STEPS      ' ,    ! 11: GEO%NLAX
-     &    'DISTANCE OF INFLUENCE           ' /)   ! 12: GEO%EINF
+        INTEGER :: NWORD = 11
+        CHARACTER(LEN=32) :: KWORD(11) = (/
+     &    'TYPE OF HYDRAULIC LAW           ' ,    !  1: OLAW
+     &    'OPTION FOR BREACH INITIATION    ' ,    !  2: OINI
+     &    'TRIGGER TIME FOR BREACH         ' ,    !  3: ATINI
+     &    'TRIGGER WATER LEVEL FOR BREACH  ' ,    !  4: SLINI
+     &    'POSITION OF BREACH INITIATION   ' ,    !  5: POSITION
+     &    'DURATION OF BREACH PROCESS      ' ,    !  6 DURATION
+     &    'OPTION FOR LATERAL GROWTH       ' ,    !  7: OLAT
+     &    'TARGET DEPTH FOR BREACH         ' ,    !  8: ZFEND
+     &    'TIME RELAXATION FACTOR          ' ,    !  9: GEO%ALAX
+     &    'NUMBER OF RELAXATION STEPS      ' ,    ! 10: GEO%NLAX
+     &    'DISTANCE OF INFLUENCE           ' /)   ! 11: GEO%EINF
 !
         TYPE(OBJ_OBSTACLE) :: GEO
-        TYPE(OBJ_VARIABLE) :: VAR
+        TYPE(OBJ_VARIABLES) :: VAR
 !
       END TYPE OBJ_BREACH
 !
@@ -136,7 +135,6 @@
 !     _________________________________________________________________
 !     SET DEFAULT VALUES
 !
-      OBS_BRC(I_BRC)%GEO%OMSK = 1
       OBS_BRC(I_BRC)%OLAW = 1
       OBS_BRC(I_BRC)%OINI = 1
       OBS_BRC(I_BRC)%ATINI = 0.D0
@@ -191,28 +189,26 @@
 !     SET THE VALUE OF THAT KEYWORD
 !
       IF( J.EQ.1 ) THEN
-        READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%GEO%OMSK
-      ELSEIF( J.EQ.2 ) THEN
         READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%OLAW
-      ELSEIF( J.EQ.3 ) THEN
+      ELSEIF( J.EQ.2 ) THEN
         READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%OINI
-      ELSEIF( J.EQ.4 ) THEN
+      ELSEIF( J.EQ.3 ) THEN
         READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%ATINI
-      ELSEIF( J.EQ.5 ) THEN
+      ELSEIF( J.EQ.4 ) THEN
         READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%SLINI
-      ELSEIF( J.EQ.6 ) THEN
+      ELSEIF( J.EQ.5 ) THEN
         READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%POSITION
-      ELSEIF( J.EQ.7 ) THEN
+      ELSEIF( J.EQ.6 ) THEN
         READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%DURATION
-      ELSEIF( J.EQ.8 ) THEN
+      ELSEIF( J.EQ.7 ) THEN
         READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%OLAT
-      ELSEIF( J.EQ.9 ) THEN
+      ELSEIF( J.EQ.8 ) THEN
         READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%ZFEND
-      ELSEIF( J.EQ.10 ) THEN
+      ELSEIF( J.EQ.9 ) THEN
         READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%GEO%ALAX
-      ELSEIF( J.EQ.11 ) THEN
+      ELSEIF( J.EQ.10 ) THEN
         READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%GEO%NLAX
-      ELSEIF( J.EQ.12 ) THEN
+      ELSEIF( J.EQ.11 ) THEN
         READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%GEO%EINF
       ELSE
         BACKSPACE(IFIC)
@@ -228,73 +224,6 @@
 !
       RETURN
       END
-!
-!======================================================================
-!
-!                       ***************************
-                        SUBROUTINE GET_BRC_BLOCKAGE
-!                       ***************************
-!
-     &( J,AT,LT )
-!
-!**********************************************************************
-! BIEF   V8P3
-!**********************************************************************
-!
-!brief
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V8P3
-!+        FIRST IMPLEMENTATION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| AT            |-->| CURRENT TIME IN SECOND
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
-      INTEGER, INTENT(IN) :: J,LT
-      DOUBLE PRECISION, INTENT(IN) :: AT
-!
-      INTEGER I, N1,N2, NE, IP
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     OBS_BRC(J)%GEO%OMSK:
-!     1: MASKEL IS MODIFIED ONLY WHERE THE OBSTACLE CROSSES THE MESM
-!     2: POROS IS MODIFIED ONLY WHERE THE OBSTACLE CROSSES THE MESM
-!     3: MASKEL IS MODIFIED WITHIN THE EPAI-ZONE OF THE OBSTACLE
-!     4: POROS IS MODIFIED WITHIN THE EPAI-ZONE OF THE OBSTACLE
-!
-!     _________________________________________________________________
-!     SIMPLEST MASKING / POROSITY
-!
-!     USE OF MASKOB
-      IF( OBS_BRC(J)%GEO%OMSK.EQ.1 .OR.
-     &    OBS_BRC(J)%GEO%OMSK.EQ.3 ) THEN
-        DO I = 1,OBS_BRC(J)%GEO%NELMSK
-          OBS_BRC(J)%GEO%BLOCKAL(I) = 0.D0
-        ENDDO
-!     USE OF POROS
-      ELSEIF( OBS_BRC(J)%GEO%OMSK.EQ.2 .OR.
-     &        OBS_BRC(J)%GEO%OMSK.EQ.4 ) THEN
-        DO I = 1,OBS_BRC(J)%GEO%NELMSK
-          OBS_BRC(J)%GEO%BLOCKAL(I) = 1.D0
-        ENDDO
-      ENDIF
-!
-!----------------------------------------------------------------------
-!
-      RETURN
-      END SUBROUTINE GET_BRC_BLOCKAGE
 !
 !======================================================================
 !
@@ -331,7 +260,7 @@
       INTEGER, INTENT(IN) :: J,LT
       DOUBLE PRECISION, INTENT(IN) :: AT
 !
-      INTEGER I, N1,N2, NE, IP
+!      INTEGER I, N1,N2, NE, IP
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

@@ -3,12 +3,13 @@
 !                         ***************
 !
 !**********************************************************************
-! BIEF   V8P3
+! BIEF   V8P5
 !**********************************************************************
 !
-!brief    Module containing all subroutines to deal with obstacles
-!+        defined as masked or porous areas through which fluxes
-!+        are computed or controlled.
+!brief    Module containing all subroutines to deal with
+!+        the specifics of obstacles (OBS_) of types weirs (WEI),
+!+        defined as masked areas through which fluxes are
+!+        computed or controlled.
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
@@ -17,6 +18,15 @@
 !+        This work is inspired from work done at HRW by M.S. TURNBULL
 !+        together with S.E. BOURBAN
 !
+!history  S.E. BOURBAN (EDF R&D) M.S. TURNBULL (HRW)
+!+        26/04/2023
+!+        V8P5
+!+        Correction to GET_WEI_FLOWRATE to work on a shared dataset
+!+        acrosss all processors.
+!+        Repatriation of specific hydraulics' laws within their
+!+        own obstable's type, here GET_WEI_HYDRAULICS placed first
+!+        after CONTAINS                            .
+!
 !details
 !+       One polyline can be used by multiple obstacle definitions
 !+         for instance if weirs of different crests are placed
@@ -24,58 +34,48 @@
 !+       Only one polyline can be used to mask an aera.
 !+       The upstream and downstream sides of a polyline depends on
 !+         the orientation of the polyline - upstream is on the right
-!+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, ONLY : IPID
-      USE OBS_GEOMETRY, ONLY : OBS_GEO, OBJ_OBSTACLE, OBJ_VARIABLE,
-     &                         GET_OBS_VAR
-      USE OBS_HYDRAULICS, ONLY : GET_WEI_HYDRAULICS,SMOOTH
+      USE OBS_GEOMETRY, ONLY : 
+     &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
       IMPLICIT NONE
 !
 !======================================================================
 !
-!       1) TYPES OF STRUCTURES
-!
-!     NOTE:
-!
-!----------------------------------------------------------------------
+!     STRUCTURE OBJ_WEIR
+!      > KWORD and parameters, GEO and VAR
 !
       TYPE OBJ_WEIR
 !
         INTEGER OLAW,DLAW
         DOUBLE PRECISION YS,YP, ALPHA,THETA,GAMMA
 !
-        INTEGER :: NWORD = 12
-        CHARACTER(LEN=32) :: KWORD(12) = (/
-     &    'TYPE OF IMPLEMENTATION          ' ,    !  1: GEO%OMSK
-     &    'TYPE OF HYDRAULIC LAW           ' ,    !  2: OLAW
-     &    'OPEN WIDTH                      ' ,    !  3: GEO%WIDTH
-     &    'CREST ELEVATION                 ' ,    !  4: YS
-     &    'LAW OF DISCHARGE COEFFICIENT    ' ,    !  5: DLAW
-     &    'DISCHARGE COEFFICIENT           ' ,    !  6: ALPHA
-     &    'HEIGHT OF THE WEIR CREST        ' ,    !  7: YP
-     &    'ANGLE OF V-SHAPED WEIR OPENING  ' ,    !  8: THETA
-     &    'ANGLE OF TILTATION              ' ,    !  9: GAMMA
-     &    'TIME RELAXATION FACTOR          ' ,    ! 10: GEO%ALAX
-     &    'NUMBER OF RELAXATION STEPS      ' ,    ! 11: GEO%NLAX
-     &    'DISTANCE OF INFLUENCE           ' /)   ! 12: GEO%EINF
+        INTEGER :: NWORD = 11
+        CHARACTER(LEN=32) :: KWORD(11) = (/
+     &    'TYPE OF HYDRAULIC LAW           ' ,    !  1: OLAW
+     &    'OPEN WIDTH                      ' ,    !  2: GEO%WIDTH
+     &    'CREST ELEVATION                 ' ,    !  3: YS
+     &    'LAW OF DISCHARGE COEFFICIENT    ' ,    !  4: DLAW
+     &    'DISCHARGE COEFFICIENT           ' ,    !  5: ALPHA
+     &    'HEIGHT OF THE WEIR CREST        ' ,    !  6: YP
+     &    'ANGLE OF V-SHAPED WEIR OPENING  ' ,    !  7: THETA
+     &    'ANGLE OF TILTATION              ' ,    !  8: GAMMA
+     &    'TIME RELAXATION FACTOR          ' ,    !  9: GEO%ALAX
+     &    'NUMBER OF RELAXATION STEPS      ' ,    ! 10: GEO%NLAX
+     &    'DISTANCE OF INFLUENCE           ' /)   ! 11: GEO%EINF
 !
         TYPE(OBJ_OBSTACLE) :: GEO
-        TYPE(OBJ_VARIABLE) :: VAR
+        TYPE(OBJ_VARIABLES) :: VAR
 !
       END TYPE OBJ_WEIR
 !
 !======================================================================
 !
-!       2) COMMON VARIABLES
-!
-!     NOTE:
-!
-!----------------------------------------------------------------------
+!     SAVED ARRAY OF WEIRS (OBJ_WEIR)
 !
       INTEGER N_WEIRS
       TYPE(OBJ_WEIR), ALLOCATABLE, DIMENSION(:) :: OBS_WEI
@@ -86,16 +86,55 @@
 !
 !======================================================================
 !
-!                    ********************************
-                     SUBROUTINE READ_FIC_WEI_SETTINGS
-!                    ********************************
-!
-     &( IFIC,I_WEI,IERR )
+!                        ***************************
+        DOUBLE PRECISION FUNCTION GET_WEI_HYDRAULICS
+!                        ***************************
+     &( AT,LT,GRAV,J,SL1,SL2,LD1,LD2 )
 !
 !**********************************************************************
 ! BIEF   V8P3
 !**********************************************************************
 !
+!brief    Hydraulics' laws applicable to weirs.
+!
+!history  S.E. BOURBAN (EDF R&D)
+!+        01/02/2021
+!+        V8P3
+!+        Initial implementation.
+!+        This work is inspired from work done at HRW by M.S. TURNBULL
+!+        together with S.E. BOURBAN
+!
+!details
+!+       Hydraulics' laws applicable to weirs. These obstables are
+!+       coded so to be reversible, depending on the level upstream
+!+       and downstream of the obstacle.
+!+       Weirs are defined by :
+!+       - TYPE OF HYDRAULIC LAW and
+!+       - LAW OF DISCHARGE COEFFICIENT
+!
+!reference
+!+        DISCHARGE LAW FOR A SUBMERGED WEIR
+!+        ANCIENNEMENT SUBROUTINE LOINOY AUTHORED BY
+!+        V. GUINOT (LHF) in 1996
+!
+!reference
+!+        DISCHARGE LAW FOR A UNSUBMERGED WEIR
+!+        ANCIENNEMENT SUBROUTINE LOIDEN AUTHORED BY
+!+        V. GUINOT (LHF) in 1996
+!
+!reference
+!+        DISCHARGE LAW FOR AN INCLINATED WEIR
+!+        ANCIENNEMENT SUBROUTINE LOIDEN AUTHORED BY
+!+        C. COULET (ARTELIA), 2013 BASED ON THE CARIMA CODE
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| AT            |-->| CURRENT TIME IN SECOND
+!| J             |-->| OBSTACLE J
+!| GRAV          |-->| GRAVITY
+!| SL1,SL2       |-->| WATER LEVEL ON EITHER SIDE OF THE OBSTACLE
+!| LD1,LD2       |-->| DYNAMIC LOAD ON EITHER SIDE OF THE OBSTACLE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -104,9 +143,201 @@
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      INTEGER, INTENT(IN) ::  IFIC, I_WEI
+      INTEGER, INTENT(IN) :: LT, J
+      DOUBLE PRECISION, INTENT(IN) :: AT,GRAV, SL1,SL2,LD1,LD2
+!
+      INTEGER OLAW,DLAW
+      DOUBLE PRECISION YS,ALPHA,LENGTH,YP,THETA,GAMMA,
+     &  C,Q,SLUP,SLDW,LDUP,LDDW,CD,PI
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      OLAW = OBS_WEI(J)%OLAW
+      DLAW = OBS_WEI(J)%DLAW
+      YS = OBS_WEI(J)%YS
+      YP = OBS_WEI(J)%YP
+      LENGTH = OBS_WEI(J)%GEO%EPAI
+      ALPHA = OBS_WEI(J)%ALPHA
+      THETA = OBS_WEI(J)%THETA
+      GAMMA = OBS_WEI(J)%GAMMA
+!     _________________________________________________________________
+!     CHECK ON THE DIRECTION OF THE FLOW
+!
+      IF( SL1.GE.SL2 ) THEN
+!       SL1 IS UPSTREAM
+        SLUP = SL1-YS
+        SLDW = SL2-YS
+        LDUP = LD1
+        LDDW = LD2
+        C = 1.D0
+      ELSE
+        SLUP = SL2-YS
+        SLDW = SL1-YS
+        LDUP = LD2
+        LDDW = LD1
+        C = -1.D0
+      ENDIF
+!
+!     DEFAULT
+      Q = 0.D0
+!
+      IF( SLUP.GT.0.D0 ) THEN
+!     _________________________________________________________________
+!     DISCHARGE LAWS FOR WEIR
+!
+        SELECT CASE(OLAW)
+!
+!       CLASSIC RECTANGULAR WEIRS ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          CASE(1:3)   ! SHARP-, BROAD- AND TILT-CRESTED WEIR
+!
+!           ~~> SHARP-CRESTED WEIR COEFFICIENT
+!
+            IF( DLAW.EQ.1 ) THEN             ! -> ROUSSE, 1950: CD ~ 0.6
+              SLUP = SLUP + LDUP
+              CD = ALPHA
+!
+            ELSEIF( DLAW.EQ.2 ) THEN         ! -> BAZIN, 1
+              IF( YP.LT.SLUP ) GOTO 501
+              CD = ( 0.6075 + 0.00273375 / SLUP )
+     &             * ( 1.D0 + 0.55*( 1.D0 - YS/(SLUP+YS) )**2 )
+!
+            ELSEIF( DLAW.EQ.3 ) THEN         ! -> BAZIN, 2
+              IF( YP.LT.SLUP ) GOTO 501
+              SLUP = SLUP + LDUP
+              CD = 0.627 + 0.018 * SLUP / YP
+!
+            ELSEIF( DLAW.EQ.4 ) THEN         ! -> REHBOCK,
+              IF( YP.LT.SLUP ) GOTO 501
+              SLUP = SLUP + 0.0011
+              CD = 0.60345 + 0.0813 * SLUP / YP
+!
+            ELSEIF( DLAW.EQ.5 ) THEN         ! -> SWISS SIA
+              IF( YP.LT.SLUP ) GOTO 501
+              CD = 0.615*( 1.D0 + 1.D0 /( 1000*SLUP + 1.6 ) )
+     &             * ( 1.D0 + 0.5*( 1.D0 - YS/(SLUP+YS) )**2 )
+!
+            ENDIF
+!
+!           ~~> BROAD-CRESTED WEIR CORRECTION -
+            IF( OLAW.EQ.2 .AND. LENGTH.GT.SQRT(3.D0) ) THEN
+              CD = CD * LENGTH / SQRT( 3.D0 )
+!
+!           ~~> TILTED WEIR CORRECTION
+            ELSEIF( OLAW.EQ.3 ) THEN
+              CD = CD * ( 1.D0 - 0.3902*( THETA/180.D0 ) )
+!
+            ENDIF
+!           UNSUBMERGED WEIR
+            CD = CD * 2.D0 * SQRT( 2.D0*GRAV ) / 3.D0
+            Q =  CD * ( SLUP )**1.5D0
+!
+!           SUBMERGED WEIR CORRECTION
+            IF( SLDW.GE.0.D0 ) THEN
+              Q = Q * ( 1.D0 - (SLDW/SLUP)**1.5D0 )**0.385
+            ENDIF
+!
+!       CLASSIC V-SHAPED WEIRS ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          CASE(4)
+            PI = 4.D0 * ATAN( 1.D0 )
+!
+            IF( DLAW.EQ.1 ) THEN
+              SLUP = SLUP + LDUP
+              CD = ALPHA
+!
+            ELSEIF( DLAW.EQ.2 ) THEN         ! -> HEYNDRICKX,
+              CD = ( 0.5775 + 0.214/SLUP**1.25 )
+     &             * ( 1.D0 + 0.25D0 /
+     &                ( TAN(GAMMA*PI/360.D0) * (SLUP+YP)**2 ) )
+!
+            ELSEIF( DLAW.EQ.3 ) THEN         ! -> CONE,
+              CD = ( 0.5746875 + 0.0058125/TAN(GAMMA*PI/360.D0) )
+     &        * ( 3.28*SLUP )**( -0.0195/(0.75*TAN(GAMMA*PI/360.D0)) )
+!
+            ELSEIF( DLAW.EQ.4 ) THEN         ! -> HAGER,
+!              CD = ( 1.D0 + 0.66/( TAN(GAMMA*PI/360.D0)*SLUP**1.5 ) )
+!     &        * ( 1.D0 + ( TAN(GAMMA*PI/360.D0)*SLUP**2 /
+!     &           ( 3.D0*WIDTH*(SLUP+YP) ) )**2 ) / SQRT(3.D0)
+!
+!            ELSEIF( DLAW.EQ.5 ) THEN         ! ->
+!              CD = 0.607165052 - 0.000874466963*THETA + 6.10393334D-6*THETA**2
+!     k (ft.) = 0.0144902648 - 0.00033955535 THETA
+!              + 3.29819003x10-6 THETA**2
+!              - 1.06215442x10-8 THETA**3
+!
+            ENDIF
+!
+!           UNSUBMERGED WEIR
+            CD = CD * 8.D0 * SQRT( 2.D0*GRAV )
+     &        * TAN(THETA*PI/360.D0) / 15.D0
+            Q =  CD * ( SLUP )**2.5D0
+!
+!           SUBMERGED WEIR
+!            IF( SLDW.GE.0.D0 ) THEN
+!              Q = Q * ( 1.D0 - (SLDW/SLUP)**1.5D0 )**0.385
+!            ENDIF
+!
+!       CLASSIC TRAPEZOIDAL WEIRS ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!          CASE(4)
+!
+!
+!       LAW UNKNOWN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!        CASE DEFAULT
+        END SELECT
+      ENDIF
+!
+      GET_WEI_HYDRAULICS = C*Q
+      RETURN
+!
+ 501  CONTINUE
+      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE GET_WEI_HYDRAULICS'
+      WRITE(LU,*) '    HEIGHT OF THE WEIR CREST IS TOO SMALL FOR'
+      WRITE(LU,*) '    LAW OF DICHARGE COEFFICIENT: ',DLAW
+      CALL PLANTE(1)
+      STOP
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END FUNCTION GET_WEI_HYDRAULICS
+!
+!======================================================================
+!
+!                    ********************************
+                     SUBROUTINE READ_FIC_WEI_SETTINGS
+!                    ********************************
+!
+     &( IFIC,J,IERR )
+!
+!**********************************************************************
+! BIEF   V8P3
+!**********************************************************************
+!
+!brief    Set a default value for all parameters defining the obstacle
+!+        (see DICO in the module declaration above).
+!+        Then reads and set these with the values read from the user
+!+        file : FILE OF SETTINGS FOR THE OBSTACLES
+!
+!history  S.E. BOURBAN (EDF R&D)
+!+        01/02/2021
+!+        V8P3
+!+        Initial implementation.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| IFIC    |-->| UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
+!| J       |-->| ID NUMBER OF THE OBSTACLE
+!| IERR    |<--| ERROR CODE IN CASE OF TROUBLES
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+      INTEGER, INTENT(IN) ::  IFIC, J
       INTEGER, INTENT(INOUT) :: IERR
-      INTEGER I, J, K0, K1, K2, K3, K4, K5
+      INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
       CHARACTER*2500 STRING
 !
@@ -114,18 +345,17 @@
 !     _________________________________________________________________
 !     SET DEFAULT VALUES
 !
-      OBS_WEI(I_WEI)%GEO%OMSK = 1
-      OBS_WEI(I_WEI)%OLAW = 1
-      OBS_WEI(I_WEI)%GEO%WIDTH = -1.D0  ! USE THE COMPUTED WIDTH IF < 0
-      OBS_WEI(I_WEI)%YS = 0.D0
-      OBS_WEI(I_WEI)%DLAW = 1
-      OBS_WEI(I_WEI)%ALPHA = 0.6D0      ! WILL BE MULTIPLY BY 2/3 `/2g
-      OBS_WEI(I_WEI)%YP = 1.D0          ! IN CASE OLAW.EQ.3
-      OBS_WEI(I_WEI)%THETA = 45.D0      ! V-SHAPED OPEN ANGLE
-      OBS_WEI(I_WEI)%GAMMA = 0.D0       ! TILTATION ANGLE FROM VERTICAL
-      OBS_WEI(I_WEI)%GEO%ALAX = 0.95D0
-      OBS_WEI(I_WEI)%GEO%NLAX = 4
-      OBS_WEI(I_WEI)%GEO%EINF = 2.D0*OBS_WEI(I_WEI)%GEO%EPAI
+      OBS_WEI(J)%OLAW = 1
+      OBS_WEI(J)%GEO%WIDTH = -1.D0  ! USE THE COMPUTED WIDTH IF < 0
+      OBS_WEI(J)%YS = 0.D0
+      OBS_WEI(J)%DLAW = 1
+      OBS_WEI(J)%ALPHA = 0.6D0      ! WILL BE MULTIPLY BY 2/3 `/2g
+      OBS_WEI(J)%YP = 1.D0          ! IN CASE OLAW.EQ.3
+      OBS_WEI(J)%THETA = 45.D0      ! V-SHAPED OPEN ANGLE
+      OBS_WEI(J)%GAMMA = 0.D0       ! TILTATION ANGLE FROM VERTICAL
+      OBS_WEI(J)%GEO%ALAX = 0.95D0
+      OBS_WEI(J)%GEO%NLAX = 4
+      OBS_WEI(J)%GEO%EINF = 2.D0*OBS_WEI(J)%GEO%EPAI
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -158,40 +388,38 @@
 !     _________________________________________________________________
 !     FIND THE ASSOCIATED KEYWORD
 !
-      J = 0
-      DO I = 1,OBS_WEI(I_WEI)%NWORD
-        K5 = VERIFY(OBS_WEI(I_WEI)%KWORD(I), ' ', BACK=.TRUE.)
-        IF (OBS_WEI(I_WEI)%KWORD(I)(1:K5).EQ.STRING(K1:K2) ) THEN
-          J = I
+      K = 0
+      DO I = 1,OBS_WEI(J)%NWORD
+        K5 = VERIFY(OBS_WEI(J)%KWORD(I), ' ', BACK=.TRUE.)
+        IF (OBS_WEI(J)%KWORD(I)(1:K5).EQ.STRING(K1:K2) ) THEN
+          K = I
         ENDIF
       END DO
 !     _________________________________________________________________
 !     SET THE VALUE OF THAT KEYWORD
 !
-      IF( J.EQ.1 ) THEN
-        READ(STRING(K3:K4),*) OBS_WEI(I_WEI)%GEO%OMSK
-      ELSEIF( J.EQ.2 ) THEN
-        READ(STRING(K3:K4),*) OBS_WEI(I_WEI)%OLAW
-      ELSEIF( J.EQ.3 ) THEN
-        READ(STRING(K3:K4),*) OBS_WEI(I_WEI)%GEO%WIDTH
-      ELSEIF( J.EQ.4 ) THEN
-        READ(STRING(K3:K4),*) OBS_WEI(I_WEI)%YS
-      ELSEIF( J.EQ.5 ) THEN
-        READ(STRING(K3:K4),*) OBS_WEI(I_WEI)%DLAW
-      ELSEIF( J.EQ.6 ) THEN
-        READ(STRING(K3:K4),*) OBS_WEI(I_WEI)%ALPHA
-      ELSEIF( J.EQ.7 ) THEN
-        READ(STRING(K3:K4),*) OBS_WEI(I_WEI)%YP
-      ELSEIF( J.EQ.8 ) THEN
-        READ(STRING(K3:K4),*) OBS_WEI(I_WEI)%THETA
-      ELSEIF( J.EQ.9 ) THEN
-        READ(STRING(K3:K4),*) OBS_WEI(I_WEI)%GAMMA
-      ELSEIF( J.EQ.10 ) THEN
-        READ(STRING(K3:K4),*) OBS_WEI(I_WEI)%GEO%ALAX
-      ELSEIF( J.EQ.11 ) THEN
-        READ(STRING(K3:K4),*) OBS_WEI(I_WEI)%GEO%NLAX
-      ELSEIF( J.EQ.12 ) THEN
-        READ(STRING(K3:K4),*) OBS_WEI(I_WEI)%GEO%EINF
+      IF( K.EQ.1 ) THEN
+        READ(STRING(K3:K4),*) OBS_WEI(J)%OLAW
+      ELSEIF( K.EQ.2 ) THEN
+        READ(STRING(K3:K4),*) OBS_WEI(J)%GEO%WIDTH
+      ELSEIF( K.EQ.3 ) THEN
+        READ(STRING(K3:K4),*) OBS_WEI(J)%YS
+      ELSEIF( K.EQ.4 ) THEN
+        READ(STRING(K3:K4),*) OBS_WEI(J)%DLAW
+      ELSEIF( K.EQ.5 ) THEN
+        READ(STRING(K3:K4),*) OBS_WEI(J)%ALPHA
+      ELSEIF( K.EQ.6 ) THEN
+        READ(STRING(K3:K4),*) OBS_WEI(J)%YP
+      ELSEIF( K.EQ.7 ) THEN
+        READ(STRING(K3:K4),*) OBS_WEI(J)%THETA
+      ELSEIF( K.EQ.8 ) THEN
+        READ(STRING(K3:K4),*) OBS_WEI(J)%GAMMA
+      ELSEIF( K.EQ.9 ) THEN
+        READ(STRING(K3:K4),*) OBS_WEI(J)%GEO%ALAX
+      ELSEIF( K.EQ.10 ) THEN
+        READ(STRING(K3:K4),*) OBS_WEI(J)%GEO%NLAX
+      ELSEIF( K.EQ.11 ) THEN
+        READ(STRING(K3:K4),*) OBS_WEI(J)%GEO%EINF
       ELSE
         BACKSPACE(IFIC)
         RETURN
@@ -210,75 +438,17 @@
 !======================================================================
 !
 !                       ***************************
-                        SUBROUTINE GET_WEI_BLOCKAGE
-!                       ***************************
-!
-     &( J,AT,LT )
-!
-!**********************************************************************
-! BIEF   V8P3
-!**********************************************************************
-!
-!brief
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V8P3
-!+        FIRST IMPLEMENTATION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| AT            |-->| CURRENT TIME IN SECOND
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
-      INTEGER, INTENT(IN) :: J,LT
-      DOUBLE PRECISION, INTENT(IN) :: AT
-!
-      INTEGER I, N1,N2, NE, IP
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     OBS_WEI(J)%GEO%OMSK:
-!     1: MASKEL IS MODIFIED ONLY WHERE THE OBSTACLE CROSSES THE MESM
-!     3: MASKEL IS MODIFIED WITHIN THE EPAI-ZONE OF THE OBSTACLE
-!
-!     _________________________________________________________________
-!     SIMPLEST MASKING / POROSITY
-!
-!     USE OF MASKOB
-      IF( OBS_WEI(J)%GEO%OMSK.EQ.1 .OR.
-     &    OBS_WEI(J)%GEO%OMSK.EQ.3 ) THEN
-        DO I = 1,OBS_WEI(J)%GEO%NELMSK
-          OBS_WEI(J)%GEO%BLOCKAL(I) = 0.D0
-        ENDDO
-      ENDIF
-!
-!----------------------------------------------------------------------
-!
-      RETURN
-      END SUBROUTINE GET_WEI_BLOCKAGE
-!
-!======================================================================
-!
-!                       ***************************
                         SUBROUTINE GET_WEI_FLOWRATE
 !                       ***************************
 !
-     &( J,SMH,FU,FV,H,U,V,ZF,GRAV,AT,LT,NPOIN )
+     &( J,SMH,FU,FV,H,U,V,ZF,GRAV,AT,LT,NPOIN,ENTET )
 !
 !**********************************************************************
 ! BIEF   V8P3
 !**********************************************************************
 !
-!brief
+!brief    Set the flow 1D transfer through all PAIRs, calling on 
+!+        GET_WEI_HYDRAULICS multiple times.
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
@@ -299,18 +469,21 @@
       COMMON/INFO/LNG,LU
 !
       INTEGER, INTENT(IN) :: NPOIN,LT, J
+      LOGICAL, INTENT(IN) :: ENTET
       DOUBLE PRECISION, INTENT(IN) :: AT, GRAV
       DOUBLE PRECISION, INTENT(IN)    :: H(NPOIN),ZF(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN),V(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
-      INTEGER JPAIR
+      INTEGER JPAIR,NT
       INTEGER JPOIN,KPOIN,WAVE, PU,PD
-      DOUBLE PRECISION HU,HD,UU,UD,VU,VD,UVU,UVD, QIJ,WIDTH
+      DOUBLE PRECISION HU,HD,UU,UD,VU,VD,UVU,UVD, QIJ,WIDTH,SUMQ
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      NT = OBS_WEI(J)%GEO%NPOIN
+      SUMQ = 0.D0
 !
       DO JPAIR = 1,OBS_WEI(J)%GEO%NPAIRS
         WAVE = OBS_WEI(J)%GEO%PAIRS(JPAIR)%WAVE
@@ -320,25 +493,23 @@
         PU = OBS_WEI(J)%GEO%PAIRS(JPAIR)%PU
         PD = OBS_WEI(J)%GEO%PAIRS(JPAIR)%PD
 !
-        HU = OBS_WEI(J)%VAR%H(PU) + OBS_WEI(J)%VAR%ZF(PU)
-        HD = OBS_WEI(J)%VAR%H(PD) + OBS_WEI(J)%VAR%ZF(PD)
-        UU = OBS_WEI(J)%VAR%U(PU)
-        UD = OBS_WEI(J)%VAR%U(PD)
-        VU = OBS_WEI(J)%VAR%V(PU)
-        VD = OBS_WEI(J)%VAR%V(PD)
+        HU = S_SMOOTH( OBS_WEI(J)%GEO,PU,OBS_WEI(J)%VAR%H,NT )
+     &       + S_SMOOTH( OBS_WEI(J)%GEO,PU,OBS_WEI(J)%VAR%ZF,NT )
+        HD = S_SMOOTH( OBS_WEI(J)%GEO,PD,OBS_WEI(J)%VAR%H,NT )
+     &       + S_SMOOTH( OBS_WEI(J)%GEO,PD,OBS_WEI(J)%VAR%ZF,NT )
+        UU = S_SMOOTH( OBS_WEI(J)%GEO,PU,OBS_WEI(J)%VAR%U,NT )
+        UD = S_SMOOTH( OBS_WEI(J)%GEO,PD,OBS_WEI(J)%VAR%U,NT )
+        VU = S_SMOOTH( OBS_WEI(J)%GEO,PU,OBS_WEI(J)%VAR%V,NT )
+        VD = S_SMOOTH( OBS_WEI(J)%GEO,PD,OBS_WEI(J)%VAR%V,NT )
         UVU = ( UU**2+VU**2 )/( 2.D0*GRAV )
         UVD = ( UD**2+VD**2 )/( 2.D0*GRAV )
 !
         WIDTH = OBS_WEI(J)%GEO%PAIRS(JPAIR)%WIDTH
 !
 !       ~~~> TARGET DISCHARGE
-        QIJ = GET_WEI_HYDRAULICS( AT,LT,GRAV,OBS_WEI(J)%OLAW,
-     &            HU,HD,UVU,UVD,OBS_WEI(J)%YS,
-     &            OBS_WEI(J)%DLAW,OBS_WEI(J)%ALPHA,
-     &            OBS_WEI(J)%GEO%EPAI,OBS_WEI(J)%YP,
-     &            OBS_WEI(J)%THETA,OBS_WEI(J)%GAMMA )
+        QIJ = GET_WEI_HYDRAULICS( AT,LT,GRAV,J,HU,HD,UVU,UVD )
         !WRITE(LU,*) JPAIR,HU,HD,OBS_WEI(J)%YS,QIJ
-        QIJ = SMOOTH( QIJ, OBS_WEI(J)%GEO%PAIRS(JPAIR)%Q,
+        QIJ = T_SMOOTH( QIJ, OBS_WEI(J)%GEO%PAIRS(JPAIR)%Q,
      &            OBS_WEI(J)%GEO%PAIRS(JPAIR)%DIMR,
      &            OBS_WEI(J)%GEO%ALAX )
 !
@@ -358,9 +529,18 @@
 !
 !       ~~~> APPLY CHANGES TO THE MOMENTUM SOURCE TERMS
 !
+!       ~~~> SUMS UP FOR WRITE UP
+!
+        IF( ENTET ) THEN
+          SUMQ = SUMQ + ABS(QIJ)*WIDTH
+        ENDIF
+!
       ENDDO ! JPAIR = 1,NPAIRS
-!      CALL PLANTE(1)
-!      STOP
+!
+      IF( ENTET ) THEN
+        WRITE(LU,4020) OBS_WEI(J)%GEO%NAME(1:8),SUMQ
+      ENDIF
+4020  FORMAT(10X,'DISCHAGE THROUGH ',A12,': ', G16.7 ,' M3/S')
 !
 !----------------------------------------------------------------------
 !

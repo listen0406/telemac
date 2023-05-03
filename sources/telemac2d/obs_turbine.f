@@ -30,7 +30,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, ONLY : IPID
-      USE OBS_GEOMETRY, ONLY : OBS_GEO, OBJ_OBSTACLE, OBJ_VARIABLE
+      USE OBS_GEOMETRY, ONLY : OBJ_OBSTACLE, OBJ_VARIABLES
 !
       IMPLICIT NONE
 !
@@ -67,17 +67,16 @@
 !
         LOGICAL AREACURVE
 !
-        INTEGER :: NWORD = 6
-        CHARACTER(LEN=32) :: KWORD(6) = (/
-     &    'TYPE OF IMPLEMENTATION          ' ,    !  1: GEO%OMSK
-     &    'TYPE OF HYDRAULIC LAW           ' ,    !  2: OLAW
-     &    'NUMBER OF TURBINES WITHIN       ' ,    !  3: NOBS
-     &    'TIME RELAXATION FACTOR          ' ,    !  4: GEO%ALAX
-     &    'NUMBER OF RELAXATION STEPS      ' ,    !  5: GEO%NLAX
-     &    'DISTANCE OF INFLUENCE           ' /)   !  6: GEO%EINF
+        INTEGER :: NWORD = 5
+        CHARACTER(LEN=32) :: KWORD(5) = (/
+     &    'TYPE OF HYDRAULIC LAW           ' ,    !  1: OLAW
+     &    'NUMBER OF TURBINES WITHIN       ' ,    !  2: NOBS
+     &    'TIME RELAXATION FACTOR          ' ,    !  3: GEO%ALAX
+     &    'NUMBER OF RELAXATION STEPS      ' ,    !  4: GEO%NLAX
+     &    'DISTANCE OF INFLUENCE           ' /)   !  5: GEO%EINF
 !
         TYPE(OBJ_OBSTACLE) :: GEO
-        TYPE(OBJ_VARIABLE) :: VAR
+        TYPE(OBJ_VARIABLES) :: VAR
 !
       END TYPE OBJ_TURBINE
 !
@@ -95,73 +94,6 @@
 !======================================================================
 !
       CONTAINS
-!
-!======================================================================
-!
-!                       ***************************
-                        SUBROUTINE GET_TBI_BLOCKAGE
-!                       ***************************
-!
-     &( J,AT,LT )
-!
-!**********************************************************************
-! BIEF   V8P3
-!**********************************************************************
-!
-!brief
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V8P3
-!+        FIRST IMPLEMENTATION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| AT            |-->| CURRENT TIME IN SECOND
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
-      INTEGER, INTENT(IN) :: J,LT
-      DOUBLE PRECISION, INTENT(IN) :: AT
-!
-      INTEGER I, N1,N2, NE, IP
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     OBS_TBI(J)%GEO%OMSK:
-!     1: MASKEL IS MODIFIED ONLY WHERE THE OBSTACLE CROSSES THE MESM
-!     2: POROS IS MODIFIED ONLY WHERE THE OBSTACLE CROSSES THE MESM
-!     3: MASKEL IS MODIFIED WITHIN THE EPAI-ZONE OF THE OBSTACLE
-!     4: POROS IS MODIFIED WITHIN THE EPAI-ZONE OF THE OBSTACLE
-!
-!     _________________________________________________________________
-!     SIMPLEST MASKING / POROSITY
-!
-!     USE OF MASKOB
-      IF( OBS_TBI(J)%GEO%OMSK.EQ.1 .OR.
-     &    OBS_TBI(J)%GEO%OMSK.EQ.3 ) THEN
-        DO I = 1,OBS_TBI(J)%GEO%NELMSK
-          OBS_TBI(J)%GEO%BLOCKAL(I) = 0.D0
-        ENDDO
-!     USE OF POROS
-      ELSEIF( OBS_TBI(J)%GEO%OMSK.EQ.2 .OR.
-     &        OBS_TBI(J)%GEO%OMSK.EQ.4 ) THEN
-        DO I = 1,OBS_TBI(J)%GEO%NELMSK
-          OBS_TBI(J)%GEO%BLOCKAL(I) = 1.D0
-        ENDDO
-      ENDIF
-!
-!----------------------------------------------------------------------
-!
-      RETURN
-      END SUBROUTINE GET_TBI_BLOCKAGE
 !
 !======================================================================
 !
@@ -198,7 +130,7 @@
       INTEGER, INTENT(IN) :: J,LT
       DOUBLE PRECISION, INTENT(IN) :: AT
 !
-      INTEGER I, N1,N2, NE, IP
+!      INTEGER I, N1,N2, NE, IP
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
