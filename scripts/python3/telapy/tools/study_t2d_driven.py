@@ -1643,7 +1643,7 @@ class Telemac2DStudy(object):
                             if has_threshold:
                                 wet_threshold = parse_threshold(var[1:])
                             else:
-                                wet_threshold = wetthr
+                                wet_threshold = self.t2d_wetthr
                             mask_h = np.array(fldh_interp([pt[0] for pt in locs[i]],
                                                           [pt[1] for pt in locs[i]]).tolist(),
                                               dtype=np.float64)
