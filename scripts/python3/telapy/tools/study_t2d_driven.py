@@ -1079,9 +1079,7 @@ class Telemac2DStudy(object):
             if self.t2d_rstf is None:
                 if self.cust_slf:
                     if self.rst_tlist:
-                        for t in self.rst_tlist:
-                            if t not in self.slf_tlist:
-                                self.slf_tlist.append(t)
+                        self.slf_tlist = self.slf_tlist or self.rst_tlist
                         for t in self.rst_fld_freq:
                             if t not in self.slf_fld_freq:
                                 self.slf_fld_freq.append(t)
