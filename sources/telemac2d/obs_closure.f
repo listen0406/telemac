@@ -30,7 +30,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, ONLY : IPID
-      USE OBS_GEOMETRY, ONLY : OBS_GEO, OBJ_OBSTACLE
+      USE OBS_GEOMETRY, ONLY : OBJ_OBSTACLE
 !
       IMPLICIT NONE
 !
@@ -171,75 +171,6 @@
 !
       RETURN
       END
-!
-!======================================================================
-!
-!                       ***************************
-                        SUBROUTINE GET_CLS_BLOCKAGE
-!                       ***************************
-!
-     &( J,AT,LT )
-!
-!**********************************************************************
-! BIEF   V8P3
-!**********************************************************************
-!
-!brief
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V8P3
-!+        FIRST IMPLEMENTATION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| AT            |-->| CURRENT TIME IN SECOND
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
-      INTEGER, INTENT(IN) :: J,LT
-      DOUBLE PRECISION, INTENT(IN) :: AT
-!
-      INTEGER I, N1,N2, NE, IP
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     OBS_CLS(J)%GEO%OMSK:
-!     1: MASKEL IS MODIFIED ONLY WHERE THE OBSTACLE CROSSES THE MESM
-!     2: POROS IS MODIFIED ONLY WHERE THE OBSTACLE CROSSES THE MESM
-!     3: MASKEL IS MODIFIED WITHIN THE EPAI-ZONE OF THE OBSTACLE
-!     4: POROS IS MODIFIED WITHIN THE EPAI-ZONE OF THE OBSTACLE
-!
-!     _________________________________________________________________
-!     SIMPLEST MASKING / POROSITY
-!
-!     USE OF MASKOB
-      IF( OBS_CLS(J)%GEO%OMSK.EQ.1 ) THEN !.OR.
-!     &    OBS_CLS(J)%GEO%OMSK.EQ.3 ) THEN
-!        WRITE(LU,*) J,OBS_CLS(J)%GEO%NELMSK,OBS_CLS(J)%GEO%NAME
-        DO I = 1,OBS_CLS(J)%GEO%NELMSK
-          OBS_CLS(J)%GEO%BLOCKAL(I) = 0.D0
-        ENDDO
-!        WRITE(LU,*) OBS_CLS(J)%GEO%BLOCKAL
-!     USE OF POROS
-      ELSEIF( OBS_CLS(J)%GEO%OMSK.EQ.2 ) THEN !.OR.
-!     &        OBS_CLS(J)%GEO%OMSK.EQ.4 ) THEN
-        DO I = 1,OBS_CLS(J)%GEO%NELMSK
-          OBS_CLS(J)%GEO%BLOCKAL(I) = OBS_CLS(J)%POBS
-        ENDDO
-      ENDIF
-!
-!----------------------------------------------------------------------
-!
-      RETURN
-      END SUBROUTINE GET_CLS_BLOCKAGE
 !
 !======================================================================
 !

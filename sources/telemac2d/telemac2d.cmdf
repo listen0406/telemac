@@ -1130,7 +1130,6 @@ files: friction_def.f
   kepsin.f
   obs_geometry.f
   obs_breach.f
-  obs_hydraulics.f
   obs_bridge.f
   obs_closure.f
   obs_culvert.f
@@ -1138,7 +1137,6 @@ files: friction_def.f
   obs_turbine.f
   obs_weir.f
   obstacles.f
-  obs_condin.f
   user_maskob.f
   maskob.f
   meteo_set_var_names.f
@@ -1207,6 +1205,7 @@ files: friction_def.f
   lecsng.f
   lecsng2.f
   masbas2d.f
+  obs_condin.f
   read_fic_curves.f
   read_source_data.f
   rescue.f

@@ -30,7 +30,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, ONLY : IPID
-      USE OBS_GEOMETRY, ONLY : OBS_GEO, OBJ_OBSTACLE, OBJ_VARIABLE
+      USE OBS_GEOMETRY, ONLY : OBJ_OBSTACLE, OBJ_VARIABLES
 !
       IMPLICIT NONE
 !
@@ -48,22 +48,21 @@
         DOUBLE PRECISION A1SLUICE, A0SLUICE, CWSLUICE
         DOUBLE PRECISION ALPHAEBB, ALPHAFLOOD
 !
-        INTEGER :: NWORD = 11
-        CHARACTER(LEN=32) :: KWORD(11) = (/
-     &    'TYPE OF IMPLEMENTATION          ' ,    !  1: GEO%OMSK
-     &    'TYPE OF HYDRAULIC LAW           ' ,    !  2: OLAW
-     &    'NUMBER OF SLUICES WITHIN        ' ,    !  3: NOBS
-     &    'SLUICE THROAT AREA              ' ,    !  4: A1SLUICE
-     &    'SLUICE EXIT AREA                ' ,    !  5: A0SLUICE
-     &    'WIDTH OF CAISSON                ' ,    !  6: CWSLUICE
-     &    'DISCHARGE COEFFICIENT ON EBB    ' ,    !  7: ALPHAEBB
-     &    'DISCHARGE COEFFICIENT ON FLOOD  ' ,    !  8: ALPHAFLOOD
-     &    'TIME RELAXATION FACTOR          ' ,    !  9: GEO%ALAX
-     &    'NUMBER OF RELAXATION STEPS      ' ,    ! 10: GEO%NLAX
-     &    'DISTANCE OF INFLUENCE           ' /)   ! 11: GEO%EINF
+        INTEGER :: NWORD = 10
+        CHARACTER(LEN=32) :: KWORD(10) = (/
+     &    'TYPE OF HYDRAULIC LAW           ' ,    !  1: OLAW
+     &    'NUMBER OF SLUICES WITHIN        ' ,    !  2: NOBS
+     &    'SLUICE THROAT AREA              ' ,    !  3: A1SLUICE
+     &    'SLUICE EXIT AREA                ' ,    !  4: A0SLUICE
+     &    'WIDTH OF CAISSON                ' ,    !  5: CWSLUICE
+     &    'DISCHARGE COEFFICIENT ON EBB    ' ,    !  6: ALPHAEBB
+     &    'DISCHARGE COEFFICIENT ON FLOOD  ' ,    !  7: ALPHAFLOOD
+     &    'TIME RELAXATION FACTOR          ' ,    !  8: GEO%ALAX
+     &    'NUMBER OF RELAXATION STEPS      ' ,    !  9: GEO%NLAX
+     &    'DISTANCE OF INFLUENCE           ' /)   ! 10: GEO%EINF
 !
         TYPE(OBJ_OBSTACLE) :: GEO
-        TYPE(OBJ_VARIABLE) :: VAR
+        TYPE(OBJ_VARIABLES) :: VAR
 !
       END TYPE OBJ_SLUICE
 !
@@ -109,7 +108,6 @@
 !     _________________________________________________________________
 !     SET DEFAULT VALUES
 !
-      OBS_SLU(I_SLU)%GEO%OMSK = 1
       OBS_SLU(I_SLU)%OLAW = 1
       OBS_SLU(I_SLU)%NOBS = 1
       OBS_SLU(I_SLU)%A1SLUICE = 0.D0
@@ -163,26 +161,24 @@
 !     SET THE VALUE OF THAT KEYWORD
 !
       IF( J.EQ.1 ) THEN
-        READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%GEO%OMSK
-      ELSEIF( J.EQ.2 ) THEN
         READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%OLAW
-      ELSEIF( J.EQ.3 ) THEN
+      ELSEIF( J.EQ.2 ) THEN
         READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%NOBS
-      ELSEIF( J.EQ.4 ) THEN
+      ELSEIF( J.EQ.3 ) THEN
         READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%A1SLUICE
-      ELSEIF( J.EQ.5 ) THEN
+      ELSEIF( J.EQ.4 ) THEN
         READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%A0SLUICE
-      ELSEIF( J.EQ.6 ) THEN
+      ELSEIF( J.EQ.5 ) THEN
         READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%CWSLUICE
-      ELSEIF( J.EQ.7 ) THEN
+      ELSEIF( J.EQ.6 ) THEN
         READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%ALPHAEBB
-      ELSEIF( J.EQ.8 ) THEN
+      ELSEIF( J.EQ.7 ) THEN
         READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%ALPHAFLOOD
-      ELSEIF( J.EQ.9 ) THEN
+      ELSEIF( J.EQ.8 ) THEN
         READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%GEO%ALAX
-      ELSEIF( J.EQ.10 ) THEN
+      ELSEIF( J.EQ.9 ) THEN
         READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%GEO%NLAX
-      ELSEIF( J.EQ.11 ) THEN
+      ELSEIF( J.EQ.10 ) THEN
         READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%GEO%EINF
       ELSE
         BACKSPACE(IFIC)
@@ -198,73 +194,6 @@
 !
       RETURN
       END
-!
-!======================================================================
-!
-!                       ***************************
-                        SUBROUTINE GET_SLU_BLOCKAGE
-!                       ***************************
-!
-     &( J,AT,LT )
-!
-!**********************************************************************
-! BIEF   V8P3
-!**********************************************************************
-!
-!brief
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V8P3
-!+        FIRST IMPLEMENTATION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| AT            |-->| CURRENT TIME IN SECOND
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
-      INTEGER, INTENT(IN) :: J,LT
-      DOUBLE PRECISION, INTENT(IN) :: AT
-!
-      INTEGER I, N1,N2, NE, IP
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     OBS_SLU(J)%GEO%OMSK:
-!     1: MASKEL IS MODIFIED ONLY WHERE THE OBSTACLE CROSSES THE MESM
-!     2: POROS IS MODIFIED ONLY WHERE THE OBSTACLE CROSSES THE MESM
-!     3: MASKEL IS MODIFIED WITHIN THE EPAI-ZONE OF THE OBSTACLE
-!     4: POROS IS MODIFIED WITHIN THE EPAI-ZONE OF THE OBSTACLE
-!
-!     _________________________________________________________________
-!     SIMPLEST MASKING / POROSITY
-!
-!     USE OF MASKOB
-      IF( OBS_SLU(J)%GEO%OMSK.EQ.1 .OR.
-     &    OBS_SLU(J)%GEO%OMSK.EQ.3 ) THEN
-        DO I = 1,OBS_SLU(J)%GEO%NELMSK
-          OBS_SLU(J)%GEO%BLOCKAL(I) = 0.D0
-        ENDDO
-!     USE OF POROS
-      ELSEIF( OBS_SLU(J)%GEO%OMSK.EQ.2 .OR.
-     &        OBS_SLU(J)%GEO%OMSK.EQ.4 ) THEN
-        DO I = 1,OBS_SLU(J)%GEO%NELMSK
-          OBS_SLU(J)%GEO%BLOCKAL(I) = 1.D0
-        ENDDO
-      ENDIF
-!
-!----------------------------------------------------------------------
-!
-      RETURN
-      END SUBROUTINE GET_SLU_BLOCKAGE
 !
 !======================================================================
 !
@@ -301,7 +230,7 @@
       INTEGER, INTENT(IN) :: J,LT
       DOUBLE PRECISION, INTENT(IN) :: AT
 !
-      INTEGER I, N1,N2, NE, IP
+!      INTEGER I, N1,N2, NE, IP
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

@@ -30,9 +30,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, ONLY : IPID
-      USE OBS_GEOMETRY, ONLY : OBS_GEO, OBJ_OBSTACLE, OBJ_VARIABLE,
-     &                         GET_OBS_VAR
-      USE OBS_HYDRAULICS, ONLY : GET_BDG_HYDRAULICS,SMOOTH
+      USE OBS_GEOMETRY, ONLY :
+     &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
       IMPLICIT NONE
 !
@@ -49,21 +48,20 @@
         INTEGER OLAW
         DOUBLE PRECISION YS,YT,YD, ALPHA
 !
-        INTEGER :: NWORD = 10
-        CHARACTER(LEN=32) :: KWORD(10) = (/
-     &    'TYPE OF IMPLEMENTATION          ' ,    !  1: GEO%OMSK
-     &    'TYPE OF HYDRAULIC LAW           ' ,    !  2: OLAW
-     &    'OPEN WIDTH                      ' ,    !  3: GEO%WIDTH
-     &    'CREST ELEVATION                 ' ,    !  4: YS
-     &    'UNDER DECKING ELEVATION         ' ,    !  5: YD
-     &    'ABOVE DECKING ELEVATION         ' ,    !  6: YT
-     &    'DISCHARGE COEFFICIENT           ' ,    !  7: ALPHA
-     &    'TIME RELAXATION FACTOR          ' ,    !  8: GEO%ALAX
-     &    'NUMBER OF RELAXATION STEPS      ' ,    !  9: GEO%NLAX
-     &    'DISTANCE OF INFLUENCE           ' /)   ! 10: GEO%EINF
+        INTEGER :: NWORD = 9
+        CHARACTER(LEN=32) :: KWORD(9) = (/
+     &    'TYPE OF HYDRAULIC LAW           ' ,    !  1: OLAW
+     &    'OPEN WIDTH                      ' ,    !  2: GEO%WIDTH
+     &    'CREST ELEVATION                 ' ,    !  3: YS
+     &    'UNDER DECKING ELEVATION         ' ,    !  4: YD
+     &    'ABOVE DECKING ELEVATION         ' ,    !  5: YT
+     &    'DISCHARGE COEFFICIENT           ' ,    !  6: ALPHA
+     &    'TIME RELAXATION FACTOR          ' ,    !  7: GEO%ALAX
+     &    'NUMBER OF RELAXATION STEPS      ' ,    !  8: GEO%NLAX
+     &    'DISTANCE OF INFLUENCE           ' /)   !  9: GEO%EINF
 !
         TYPE(OBJ_OBSTACLE) :: GEO
-        TYPE(OBJ_VARIABLE) :: VAR
+        TYPE(OBJ_VARIABLES) :: VAR
 !
       END TYPE OBJ_BRIDGE
 !
@@ -81,6 +79,122 @@
 !======================================================================
 !
       CONTAINS
+!
+!======================================================================
+!
+!                        ***************************
+        DOUBLE PRECISION FUNCTION GET_BDG_HYDRAULICS
+!                        ***************************
+!
+     &( AT,LT,GRAV,J,SL1,SL2,LD1,LD2 )
+!
+!**********************************************************************
+! BIEF   V8P3
+!**********************************************************************
+!
+!brief    Hydraulics' laws applicable to brdiges.
+!
+!
+!history  S.E. BOURBAN (EDF R&D)
+!+        01/02/2021
+!+        V8P3
+!+        Initial implementation. Empirical formulations to be added.
+!
+!reference
+!+        DISCHARGE LAW FOR
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| AT            |-->| CURRENT TIME IN SECOND
+!| J             |-->| OBSTACLE J
+!| GRAV          |-->| GRAVITY
+!| SL1,SL2       |-->| WATER LEVEL ON EITHER SIDE OF THE OBSTACLE
+!| LD1,LD2       |-->| DYNAMIC LOAD ON EITHER SIDE OF THE OBSTACLE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+      INTEGER, INTENT(IN) :: LT, J
+      DOUBLE PRECISION, INTENT(IN) :: AT,GRAV
+      DOUBLE PRECISION, INTENT(IN) :: SL1,SL2,LD1,LD2
+!
+      INTEGER OLAW
+      DOUBLE PRECISION YS,YD,YT,ALPHA,LENGTH, C,Q,SLUP,SLDW,LDUP,LDDW
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      OLAW = OBS_BDG(J)%OLAW
+      YS = OBS_BDG(J)%YS
+      YD = OBS_BDG(J)%YD
+      YT = OBS_BDG(J)%YT
+      LENGTH = OBS_BDG(J)%GEO%EPAI
+      ALPHA = OBS_BDG(J)%ALPHA
+!     _________________________________________________________________
+!     CHECK ON THE DIRECTION OF THE FLOW
+!
+      IF( SL1.GE.SL2 ) THEN
+!       SL1 IS UPSTREAM
+        SLUP = SL1-YS
+        SLDW = SL2-YS
+        LDUP = LD1
+        LDDW = LD2
+        C = 1.D0
+      ELSE
+        SLUP = SL2-YS
+        SLDW = SL1-YS
+        LDUP = LD2
+        LDDW = LD1
+        C = -1.D0
+      ENDIF
+!
+!     DEFAULT
+      Q = 0.D0
+!
+      IF( SLUP.GT.0.D0 ) THEN
+!     _________________________________________________________________
+!     DISCHARGE LAWS FOR BRIDGE
+!
+        SELECT CASE(OLAW)
+!
+!       CLASSIC BRIDGE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          CASE(1)
+!
+!     ~~>   BRIDGE WORKS LIKE A WEIR
+            IF( SLUP.LT.YD ) THEN
+!              Q = GET_WEI_HYDRAULICS( AT,LT,GRAV,1,      ! OLAW=1
+!     &                    SL1,SL2,LD1,LD2,YS,ALPHA,LENGTH )
+!
+!     ~~>   BRIDGE WORKS AS A PRESSURED ORIFICE
+            ELSEIF( SLUP.LT.YT ) THEN
+
+!     ~~>   ... BOTH A PRESSURED ORIFICE AND A BROAD CRESTED WEIR
+            ELSE
+!              Q = Q + GET_WEI_HYDRAULICS( AT,LT,GRAV,2,  ! OLAW=2
+!     &                    SL1,SL2,LD1,LD2,YS,ALPHA,LENGTH )
+
+            ENDIF
+!
+!       "INCLINATED" WEIR ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          CASE(2)
+            Q = 0.D0
+!
+!
+!       LAW UNKNOWN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!        CASE DEFAULT
+        END SELECT
+      ENDIF
+!
+      GET_BDG_HYDRAULICS = C*Q
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END FUNCTION GET_BDG_HYDRAULICS
 !
 !======================================================================
 !
@@ -112,7 +226,6 @@
 !     _________________________________________________________________
 !     SET DEFAULT VALUES
 !
-      OBS_BDG(I_BDG)%GEO%OMSK = 1
       OBS_BDG(I_BDG)%OLAW = 1
       OBS_BDG(I_BDG)%GEO%WIDTH = -1.D0  ! USE THE COMPUTED WIDTH IF < 0
       OBS_BDG(I_BDG)%YS = 0.D0
@@ -165,24 +278,22 @@
 !     SET THE VALUE OF THAT KEYWORD
 !
       IF( J.EQ.1 ) THEN
-        READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%GEO%OMSK
-      ELSEIF( J.EQ.2 ) THEN
         READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%OLAW
-      ELSEIF( J.EQ.3 ) THEN
+      ELSEIF( J.EQ.2 ) THEN
         READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%GEO%WIDTH
-      ELSEIF( J.EQ.4 ) THEN
+      ELSEIF( J.EQ.3 ) THEN
         READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%YS
-      ELSEIF( J.EQ.5 ) THEN
+      ELSEIF( J.EQ.4 ) THEN
         READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%YD
-      ELSEIF( J.EQ.6 ) THEN
+      ELSEIF( J.EQ.5 ) THEN
         READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%YT
-      ELSEIF( J.EQ.7 ) THEN
+      ELSEIF( J.EQ.6 ) THEN
         READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%ALPHA
-      ELSEIF( J.EQ.8 ) THEN
+      ELSEIF( J.EQ.7 ) THEN
         READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%GEO%ALAX
-      ELSEIF( J.EQ.9 ) THEN
+      ELSEIF( J.EQ.8 ) THEN
         READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%GEO%NLAX
-      ELSEIF( J.EQ.10 ) THEN
+      ELSEIF( J.EQ.9 ) THEN
         READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%GEO%EINF
       ELSE
         BACKSPACE(IFIC)
@@ -198,65 +309,6 @@
 !
       RETURN
       END
-!
-!======================================================================
-!
-!                       ***************************
-                        SUBROUTINE GET_BDG_BLOCKAGE
-!                       ***************************
-!
-     &( J,AT,LT )
-!
-!**********************************************************************
-! BIEF   V8P3
-!**********************************************************************
-!
-!brief
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V8P3
-!+        FIRST IMPLEMENTATION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| AT            |-->| CURRENT TIME IN SECOND
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
-      INTEGER, INTENT(IN) :: J,LT
-      DOUBLE PRECISION, INTENT(IN) :: AT
-!
-      INTEGER I, N1,N2, NE, IP
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     OBS_BDG(J)%GEO%OMSK:
-!     1: MASKEL IS MODIFIED ONLY WHERE THE OBSTACLE CROSSES THE MESM
-!     3: MASKEL IS MODIFIED WITHIN THE EPAI-ZONE OF THE OBSTACLE
-!
-!     _________________________________________________________________
-!     SIMPLEST MASKING / POROSITY
-!
-!     USE OF MASKOB
-      IF( OBS_BDG(J)%GEO%OMSK.EQ.1 .OR.
-     &    OBS_BDG(J)%GEO%OMSK.EQ.3 ) THEN
-        DO I = 1,OBS_BDG(J)%GEO%NELMSK
-          OBS_BDG(J)%GEO%BLOCKAL(I) = 0.D0
-        ENDDO
-      ENDIF
-!
-!----------------------------------------------------------------------
-!
-      RETURN
-      END SUBROUTINE GET_BDG_BLOCKAGE
 !
 !======================================================================
 !
@@ -313,23 +365,20 @@
         JPOIN = OBS_BDG(J)%GEO%IPOIN(PU)
         KPOIN = OBS_BDG(J)%GEO%IPOIN(PD)
 !
-        HU = GET_OBS_VAR( OBS_BDG(J)%GEO,PU,H,NPOIN ) + ZF(JPOIN)
-        HD = GET_OBS_VAR( OBS_BDG(J)%GEO,PD,H,NPOIN ) + ZF(KPOIN)
-        UU = GET_OBS_VAR( OBS_BDG(J)%GEO,PU,U,NPOIN )
-        VU = GET_OBS_VAR( OBS_BDG(J)%GEO,PU,V,NPOIN )
-        UD = GET_OBS_VAR( OBS_BDG(J)%GEO,PD,U,NPOIN )
-        VD = GET_OBS_VAR( OBS_BDG(J)%GEO,PD,V,NPOIN )
+!        HU = S_SMOOTH( OBS_BDG(J)%GEO,PU,H,NPOIN ) + ZF(JPOIN)
+!        HD = S_SMOOTH( OBS_BDG(J)%GEO,PD,H,NPOIN ) + ZF(KPOIN)
+!        UU = S_SMOOTH( OBS_BDG(J)%GEO,PU,U,NPOIN )
+!        VU = S_SMOOTH( OBS_BDG(J)%GEO,PU,V,NPOIN )
+!        UD = S_SMOOTH( OBS_BDG(J)%GEO,PD,U,NPOIN )
+!        VD = S_SMOOTH( OBS_BDG(J)%GEO,PD,V,NPOIN )
         UVU = ( UU**2+VU**2 )/( 2.D0*GRAV )
         UVD = ( UD**2+VD**2 )/( 2.D0*GRAV )
 !
         WIDTH = OBS_BDG(J)%GEO%PAIRS(JPAIR)%WIDTH
 !
 !       ~~~> TARGET DISCHARGE
-        QIJ = GET_BDG_HYDRAULICS( AT,LT,GRAV,OBS_BDG(J)%OLAW,
-     &            HU,HD,UVU,UVD,OBS_BDG(J)%YS,
-     &            OBS_BDG(J)%YD,OBS_BDG(J)%YT,
-     &            OBS_BDG(J)%ALPHA,OBS_BDG(J)%GEO%EPAI )
-        QIJ = SMOOTH( QIJ, OBS_BDG(J)%GEO%PAIRS(JPAIR)%Q,
+        QIJ = GET_BDG_HYDRAULICS( AT,LT,GRAV,J,HU,HD,UVU,UVD )
+        QIJ = T_SMOOTH( QIJ, OBS_BDG(J)%GEO%PAIRS(JPAIR)%Q,
      &                OBS_BDG(J)%GEO%PAIRS(JPAIR)%DIMR,
      &                OBS_BDG(J)%GEO%ALAX )
 !

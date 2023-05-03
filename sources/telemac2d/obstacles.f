@@ -17,15 +17,23 @@
 !+        This work is inspired from work done at HR Wallingford
 !+        by M.S. TURNBULL together with the author S.E. BOURBAN
 !
+!history  S.E. BOURBAN (EDF R&D) M.S. TURNBULL (HRW)
+!+        26/04/2023
+!+        V8P5
+!+        Correction to OBSTACLES to work on a shared dataset
+!+        acrosss all processors.
+!+        Restructuration of where is what
+!
 !details
 !+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE OBS_GEOMETRY, ONLY : OBS_GEO,
+      USE DECLARATIONS_TELEMAC2D, ONLY: ENTET
+      USE OBS_GEOMETRY, ONLY : OBS_PLY,OBS_VAR,ALLOBS_GEOMERTY,
      &  SET_OBS_SIDESWAY,SET_OBS_BLOCKAGE,SET_OBS_SURROUND,
-     &  ALLOBS_VARIABLE,SET_OBS_VARIABLE
+     &  SET_OBS_COUPLING,ALLOBS_VARIABLE,SET_OBS_VARIABLE
       USE OBS_BREACH
       USE OBS_SLUICE
       USE OBS_WEIR
@@ -115,8 +123,8 @@
 !          OJ = OBS_BRC(J)%GEO%NELMSK
 !          IF( OJ.GT.0 ) THEN
 !            DO I = 1,OJ
-!              IELEM = OBS_BRC(J)%GEO%BLOCKEL(I)
-!              BLOCKAGE(IELEM) = OBS_BRC(J)%GEO%BLOCKAL(I)
+!              IELEM = OBS_BRC(J)%GEO%IEMSK(I)
+!              BLOCKAGE(IELEM) = 
 !            ENDDO
 !          ENDIF
         ENDDO
@@ -128,19 +136,22 @@
 !          OJ = OBS_SLU(J)%GEO%NELMSK
 !          IF( OJ.GT.0 ) THEN
 !            DO I = 1,OJ
-!              IELEM = OBS_SLU(J)%GEO%BLOCKEL(I)
-!              BLOCKAGE(IELEM) = OBS_SLU(J)%GEO%BLOCKAL(I)
+!              IELEM = OBS_SLU(J)%GEO%IEMSK(I)
+!              BLOCKAGE(IELEM) = 
 !            ENDDO
 !          ENDIF
         ENDDO
       ENDIF
 !
       IF( N_WEIRS.GT.0 ) THEN
+        IF( ENTET ) THEN
+          WRITE(LU,*) "     OBSTACLES (WEIRS) :"
+        ENDIF
         DO J = 1,N_WEIRS
           CALL SET_OBS_VARIABLE( OBS_WEI(J)%GEO,OBS_WEI(J)%VAR,
      &        H,U,V,ZF,NPOIN  )
-          CALL GET_WEI_FLOWRATE( J,SMH,FU,FV,H,U,V,ZF,
-     &                           GRAV,AT,LT,NPOIN )
+          CALL GET_WEI_FLOWRATE( J,
+     &      SMH,FU,FV,H,U,V,ZF,GRAV,AT,LT,NPOIN,ENTET )
         ENDDO
       ENDIF
 !
@@ -159,8 +170,8 @@
 !          OJ = OBS_WEI(J)%GEO%NELMSK
 !          IF( OJ.GT.0 ) THEN
 !            DO I = 1,OJ
-!              IELEM = OBS_WEI(J)%GEO%BLOCKEL(I)
-!              BLOCKAGE(IELEM) = OBS_WEI(J)%GEO%BLOCKAL(I)
+!              IELEM = OBS_WEI(J)%GEO%IEMSK(I)
+!              BLOCKAGE(IELEM) = 
 !            ENDDO
 !          ENDIF
 !
@@ -181,8 +192,8 @@
 !          OJ = OBS_TBI(J)%GEO%NELMSK
 !          IF( OJ.GT.0 ) THEN
 !            DO I = 1,OJ
-!              IELEM = OBS_TBI(J)%GEO%BLOCKEL(I)
-!              BLOCKAGE(IELEM) = OBS_TBI(J)%GEO%BLOCKAL(I)
+!              IELEM = OBS_TBI(J)%GEO%IEMSK(I)
+!              BLOCKAGE(IELEM) = 
 !            ENDDO
 !          ENDIF
         ENDDO
@@ -194,8 +205,8 @@
 !          OJ = OBS_CVT(J)%GEO%NELMSK
 !          IF( OJ.GT.0 ) THEN
 !            DO I = 1,OJ
-!              IELEM = OBS_CVT(J)%GEO%BLOCKEL(I)
-!              BLOCKAGE(IELEM) = OBS_CVT(J)%GEO%BLOCKAL(I)
+!              IELEM = OBS_CVT(J)%GEO%IEMSK(I)
+!              BLOCKAGE(IELEM) = 
 !            ENDDO
 !          ENDIF
         ENDDO
@@ -232,6 +243,7 @@
 !
       INTEGER, INTENT(IN) :: IFIC
       INTEGER I,J,NP, K0,K1,K2,K3,K4,K5, N1,N2
+      INTEGER NPOLY,NPOIN
       DOUBLE PRECISION DIST
 !
       CHARACTER*2500 STRING
@@ -240,8 +252,8 @@
 !
 !     FIRST PASS FOR MEMORY ALLOCATION
 !
-      OBS_GEO%NPOLY = 0
-      OBS_GEO%NPOIN = 0
+      NPOLY = 0
+      NPOIN = 0
 !
  100  CONTINUE
 !
@@ -268,8 +280,8 @@
 !     READ A HEADER LINE AND THE REST OF THE POLYGON
 !
       READ(STRING(K1:K2),*) NP
-      OBS_GEO%NPOLY = OBS_GEO%NPOLY + 1
-      OBS_GEO%NPOIN = OBS_GEO%NPOIN + NP
+      NPOLY = NPOLY + 1
+      NPOIN = NPOIN + NP
       DO I = 1,NP
         READ(IFIC,*)
       ENDDO
@@ -283,25 +295,14 @@
 !     _________________________________________________________________
 !     ALLOCATING MEMORY
 !
-      ALLOCATE( OBS_GEO%N(OBS_GEO%NPOLY) )
-      ALLOCATE( OBS_GEO%L(OBS_GEO%NPOLY) )
-      OBS_GEO%L = -1
-      ALLOCATE( OBS_GEO%P(OBS_GEO%NPOLY+1) )
-      ALLOCATE( OBS_GEO%EPAI(OBS_GEO%NPOLY) )
-      OBS_GEO%EPAI = 0.D0
-!      ALLOCATE( OBS_GEO%EINF(OBS_GEO%NPOLY) )
-!      OBS_GEO%EINF = 0.D0
-      ALLOCATE( OBS_GEO%XPOLY(OBS_GEO%NPOIN) )
-      ALLOCATE( OBS_GEO%YPOLY(OBS_GEO%NPOIN) )
-      ALLOCATE( OBS_GEO%LPOLY(OBS_GEO%NPOIN) )
-      OBS_GEO%LPOLY = 0.D0
+      CALL ALLOBS_GEOMERTY( NPOLY,NPOIN )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     SECOND PASS FOR RECORDING
 !
       I = 0
-      OBS_GEO%P(1) = 1
+      OBS_PLY%P(1) = 1
 !
  200  CONTINUE
 !
@@ -338,23 +339,23 @@
       I = I + 1
 !
       READ(STRING(K1:K2),*) NP
-      OBS_GEO%P(I+1) = OBS_GEO%P(I) + NP
-      READ(STRING(K3:K4),*) OBS_GEO%EPAI(I)
-      OBS_GEO%N(I)(1:) = STRING(K0+1:K5-1)
+      OBS_PLY%P(I+1) = OBS_PLY%P(I) + NP
+      READ(STRING(K3:K4),*) OBS_PLY%EPAI(I)
+      OBS_PLY%N(I)(1:) = STRING(K0+1:K5-1)
 !
-      N1 = OBS_GEO%P(I)
-      N2 = OBS_GEO%P(I+1)-1
+      N1 = OBS_PLY%P(I)
+      N2 = OBS_PLY%P(I+1)-1
       DO J = N1,N2
-        READ(IFIC,*) OBS_GEO%XPOLY(J),OBS_GEO%YPOLY(J)
+        READ(IFIC,*) OBS_PLY%XPOLY(J),OBS_PLY%YPOLY(J)
       ENDDO
       DO J = N1+1,N2
-        OBS_GEO%LPOLY(J) = OBS_GEO%LPOLY(J-1) + SQRT(
-     &       ( OBS_GEO%XPOLY(J)-OBS_GEO%XPOLY(J-1) )**2 +
-     &       ( OBS_GEO%YPOLY(J)-OBS_GEO%YPOLY(J-1) )**2 )
+        OBS_PLY%LPOLY(J) = OBS_PLY%LPOLY(J-1) + SQRT(
+     &       ( OBS_PLY%XPOLY(J)-OBS_PLY%XPOLY(J-1) )**2 +
+     &       ( OBS_PLY%YPOLY(J)-OBS_PLY%YPOLY(J-1) )**2 )
       ENDDO
-      IF( ABS(OBS_GEO%XPOLY(N1)-OBS_GEO%XPOLY(N2)).LT.1.D-6 .AND.
-     &    ABS(OBS_GEO%YPOLY(N1)-OBS_GEO%YPOLY(N2)).LT.1.D-6 ) THEN
-        OBS_GEO%L = -2
+      IF( ABS(OBS_PLY%XPOLY(N1)-OBS_PLY%XPOLY(N2)).LT.1.D-6 .AND.
+     &    ABS(OBS_PLY%YPOLY(N1)-OBS_PLY%YPOLY(N2)).LT.1.D-6 ) THEN
+        OBS_PLY%L = -2
       ENDIF
 !
       GOTO 200
@@ -482,12 +483,12 @@
           OBS_BRC(I_BRC)%GEO%OID = 0
           OBS_BRC(I_BRC)%GEO%NAME(1:) = STRING(K3:K4)
 !         LINK A POLYGON TO THIS OBSTACLE
-          DO I = 1,OBS_GEO%NPOLY
-            IF( OBS_GEO%N(I).EQ.OBS_BRC(I_BRC)%GEO%NAME ) THEN
+          DO I = 1,OBS_PLY%NPOLY
+            IF( OBS_PLY%N(I).EQ.OBS_BRC(I_BRC)%GEO%NAME ) THEN
               OBS_BRC(I_BRC)%GEO%OID = I
-              OBS_BRC(I_BRC)%GEO%EPAI = OBS_GEO%EPAI(I)
-              OBS_GEO%L(I) = ABS(OBS_GEO%L(I))
-              IF( OBS_GEO%L(I).NE.1 ) GOTO 503
+              OBS_BRC(I_BRC)%GEO%EPAI = OBS_PLY%EPAI(I)
+              OBS_PLY%L(I) = ABS(OBS_PLY%L(I))
+              IF( OBS_PLY%L(I).NE.1 ) GOTO 503
             ENDIF
           ENDDO
           IF( OBS_BRC(I_BRC)%GEO%OID.EQ.0 ) GOTO 502
@@ -500,12 +501,12 @@
           OBS_SLU(I_SLU)%GEO%OID = 0
           OBS_SLU(I_SLU)%GEO%NAME(1:) = STRING(K3:K4)
 !         LINK A POLYGON TO THIS OBSTACLE
-          DO I = 1,OBS_GEO%NPOLY
-            IF( OBS_GEO%N(I).EQ.OBS_SLU(I_SLU)%GEO%NAME ) THEN
+          DO I = 1,OBS_PLY%NPOLY
+            IF( OBS_PLY%N(I).EQ.OBS_SLU(I_SLU)%GEO%NAME ) THEN
               OBS_SLU(I_SLU)%GEO%OID = I
-              OBS_SLU(I_SLU)%GEO%EPAI = OBS_GEO%EPAI(I)
-              OBS_GEO%L(I) = ABS(OBS_GEO%L(I))
-              IF( OBS_GEO%L(I).NE.1 ) GOTO 503
+              OBS_SLU(I_SLU)%GEO%EPAI = OBS_PLY%EPAI(I)
+              OBS_PLY%L(I) = ABS(OBS_PLY%L(I))
+              IF( OBS_PLY%L(I).NE.1 ) GOTO 503
             ENDIF
           ENDDO
           IF( OBS_SLU(I_SLU)%GEO%OID .EQ. 0 ) GOTO 502
@@ -518,12 +519,12 @@
           OBS_WEI(I_WEI)%GEO%OID = 0
           OBS_WEI(I_WEI)%GEO%NAME(1:) = STRING(K3:K4)
 !         LINK A POLYGON TO THIS OBSTACLE
-          DO I = 1,OBS_GEO%NPOLY
-            IF( OBS_GEO%N(I).EQ.OBS_WEI(I_WEI)%GEO%NAME ) THEN
+          DO I = 1,OBS_PLY%NPOLY
+            IF( OBS_PLY%N(I).EQ.OBS_WEI(I_WEI)%GEO%NAME ) THEN
               OBS_WEI(I_WEI)%GEO%OID = I
-              OBS_WEI(I_WEI)%GEO%EPAI = OBS_GEO%EPAI(I)
-              OBS_GEO%L(I) = ABS(OBS_GEO%L(I))
-              IF( OBS_GEO%L(I).NE.1 ) GOTO 503
+              OBS_WEI(I_WEI)%GEO%EPAI = OBS_PLY%EPAI(I)
+              OBS_PLY%L(I) = ABS(OBS_PLY%L(I))
+              IF( OBS_PLY%L(I).NE.1 ) GOTO 503
             ENDIF
           ENDDO
           IF( OBS_WEI(I_WEI)%GEO%OID .EQ. 0 ) GOTO 502
@@ -536,12 +537,12 @@
           OBS_BDG(I_BDG)%GEO%OID = 0
           OBS_BDG(I_BDG)%GEO%NAME(1:) = STRING(K3:K4)
 !         LINK A POLYGON TO THIS OBSTACLE
-          DO I = 1,OBS_GEO%NPOLY
-            IF( OBS_GEO%N(I).EQ.OBS_BDG(I_BDG)%GEO%NAME ) THEN
+          DO I = 1,OBS_PLY%NPOLY
+            IF( OBS_PLY%N(I).EQ.OBS_BDG(I_BDG)%GEO%NAME ) THEN
               OBS_BDG(I_BDG)%GEO%OID = I
-              OBS_BDG(I_BDG)%GEO%EPAI = OBS_GEO%EPAI(I)
-              OBS_GEO%L(I) = ABS(OBS_GEO%L(I))
-              IF( OBS_GEO%L(I).NE.1 ) GOTO 503
+              OBS_BDG(I_BDG)%GEO%EPAI = OBS_PLY%EPAI(I)
+              OBS_PLY%L(I) = ABS(OBS_PLY%L(I))
+              IF( OBS_PLY%L(I).NE.1 ) GOTO 503
             ENDIF
           ENDDO
           IF( OBS_BDG(I_BDG)%GEO%OID .EQ. 0 ) GOTO 502
@@ -554,11 +555,11 @@
           OBS_CLS(I_CLS)%GEO%OID = 0
           OBS_CLS(I_CLS)%GEO%NAME(1:) = STRING(K3:K4)
 !         LINK A POLYGON TO THIS OBSTACLE
-          DO I = 1,OBS_GEO%NPOLY
-            IF( OBS_GEO%N(I).EQ.OBS_CLS(I_CLS)%GEO%NAME ) THEN
+          DO I = 1,OBS_PLY%NPOLY
+            IF( OBS_PLY%N(I).EQ.OBS_CLS(I_CLS)%GEO%NAME ) THEN
               OBS_CLS(I_CLS)%GEO%OID = I
-              OBS_CLS(I_CLS)%GEO%EPAI = OBS_GEO%EPAI(I)
-              OBS_GEO%L(I) = ABS(OBS_GEO%L(I))
+              OBS_CLS(I_CLS)%GEO%EPAI = OBS_PLY%EPAI(I)
+              OBS_PLY%L(I) = ABS(OBS_PLY%L(I))
             ENDIF
           ENDDO
           IF( OBS_CLS(I_CLS)%GEO%OID .EQ. 0 ) GOTO 502
@@ -571,12 +572,12 @@
           OBS_TBI(I_TBI)%GEO%OID = 0
           OBS_TBI(I_TBI)%GEO%NAME(1:) = STRING(K3:K4)
 !         LINK A POLYGON TO THIS OBSTACLE
-          DO I = 1,OBS_GEO%NPOLY
-            IF( OBS_GEO%N(I).EQ.OBS_TBI(I_TBI)%GEO%NAME ) THEN
+          DO I = 1,OBS_PLY%NPOLY
+            IF( OBS_PLY%N(I).EQ.OBS_TBI(I_TBI)%GEO%NAME ) THEN
               OBS_TBI(I_TBI)%GEO%OID = I
-              OBS_TBI(I_TBI)%GEO%EPAI = OBS_GEO%EPAI(I)
-              OBS_GEO%L(I) = ABS(OBS_GEO%L(I))
-              IF( OBS_GEO%L(I).NE.1 ) GOTO 503
+              OBS_TBI(I_TBI)%GEO%EPAI = OBS_PLY%EPAI(I)
+              OBS_PLY%L(I) = ABS(OBS_PLY%L(I))
+              IF( OBS_PLY%L(I).NE.1 ) GOTO 503
             ENDIF
           ENDDO
           IF( OBS_TBI(I_TBI)%GEO%OID .EQ. 0 ) GOTO 502
@@ -589,12 +590,12 @@
           OBS_CVT(I_CVT)%GEO%OID = 0
           OBS_CVT(I_CVT)%GEO%NAME(1:) = STRING(K3:K4)
 !         LINK A POLYGON TO THIS OBSTACLE
-          DO I = 1,OBS_GEO%NPOLY
-            IF( OBS_GEO%N(I).EQ.OBS_CVT(I_CVT)%GEO%NAME ) THEN
+          DO I = 1,OBS_PLY%NPOLY
+            IF( OBS_PLY%N(I).EQ.OBS_CVT(I_CVT)%GEO%NAME ) THEN
               OBS_CVT(I_CVT)%GEO%OID = I
-              OBS_CVT(I_CVT)%GEO%EPAI = OBS_GEO%EPAI(I)
-              OBS_GEO%L(I) = ABS(OBS_GEO%L(I))
-              IF( OBS_GEO%L(I).NE.1 ) GOTO 503
+              OBS_CVT(I_CVT)%GEO%EPAI = OBS_PLY%EPAI(I)
+              OBS_PLY%L(I) = ABS(OBS_PLY%L(I))
+              IF( OBS_PLY%L(I).NE.1 ) GOTO 503
             ENDIF
           ENDDO
           IF( OBS_CVT(I_CVT)%GEO%OID .EQ. 0 ) GOTO 502
@@ -654,181 +655,6 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     RECONCILIATION OF IDS
-!
-!     _________________________________________________________________
-!     FIRST PASS TO GET ALL POLYGON TO AN OBSTACLE
-!
-!      DO I = 1,OBS_GEO%NPOLY
-!!
-!        IF( N_BREACHES.GT.0 ) THEN
-!          DO J = 1,N_BREACHES
-!            IF( OBS_GEO%N(I).EQ.OBS_BRC(J)%GEO%NAME ) THEN
-!              OBS_BRC(J)%GEO%OID = I
-!              OBS_BRC(J)%GEO%EPAI = OBS_GEO%EPAI(I)
-!              OBS_GEO%L(I) = .TRUE.
-!            ENDIF
-!          ENDDO
-!        ENDIF
-!!
-!        IF( N_SLUICES.GT.0 ) THEN
-!          DO J = 1,N_SLUICES
-!            IF( OBS_GEO%N(I).EQ.OBS_SLU(J)%GEO%NAME ) THEN
-!              OBS_SLU(J)%GEO%OID = I
-!              OBS_SLU(J)%GEO%EPAI = OBS_GEO%EPAI(I)
-!              OBS_GEO%L(I) = .TRUE.
-!            ENDIF
-!          ENDDO
-!        ENDIF
-!!
-!        IF( N_WEIRS.GT.0 ) THEN
-!          DO J = 1,N_WEIRS
-!            IF( OBS_GEO%N(I).EQ.OBS_WEI(J)%GEO%NAME ) THEN
-!              OBS_WEI(J)%GEO%OID = I
-!              OBS_WEI(J)%GEO%EPAI = OBS_GEO%EPAI(I)
-!              OBS_WEI(J)%GEO%WIDTH = OBS_WEI(J)%GEO%WIDTH
-!              OBS_GEO%L(I) = .TRUE.
-!            ENDIF
-!          ENDDO
-!        ENDIF
-!!
-!        IF( N_BRIDGES.GT.0 ) THEN
-!          DO J = 1,N_BRIDGES
-!            IF( OBS_GEO%N(I).EQ.OBS_BDG(J)%GEO%NAME ) THEN
-!              OBS_BDG(J)%GEO%OID = I
-!              OBS_BDG(J)%GEO%EPAI = OBS_GEO%EPAI(I)
-!              OBS_GEO%L(I) = .TRUE.
-!            ENDIF
-!          ENDDO
-!        ENDIF
-!!
-!        IF( N_CLOSURES.GT.0 ) THEN
-!          DO J = 1,N_CLOSURES
-!            IF( OBS_GEO%N(I).EQ.OBS_CLS(J)%GEO%NAME ) THEN
-!              OBS_CLS(J)%GEO%OID = I
-!              OBS_CLS(J)%GEO%EPAI = OBS_GEO%EPAI(I)
-!              OBS_GEO%L(I) = .TRUE.
-!            ENDIF
-!          ENDDO
-!        ENDIF
-!!
-!        IF( N_TURBINES.GT.0 ) THEN
-!          DO J = 1,N_TURBINES
-!            IF( OBS_GEO%N(I).EQ.OBS_TBI(J)%GEO%NAME ) THEN
-!              OBS_TBI(J)%GEO%OID = I
-!              OBS_TBI(J)%GEO%EPAI = OBS_GEO%EPAI(I)
-!              OBS_GEO%L(I) = .TRUE.
-!            ENDIF
-!          ENDDO
-!        ENDIF
-!!
-!        IF( N_CULVERTS.GT.0 ) THEN
-!          DO J = 1,N_CULVERTS
-!            IF( OBS_GEO%N(I).EQ.OBS_CVT(J)%GEO%NAME ) THEN
-!              OBS_CVT(J)%GEO%OID = I
-!              OBS_CVT(J)%GEO%EPAI = OBS_GEO%EPAI(I)
-!              OBS_GEO%L(I) = .TRUE.
-!            ENDIF
-!          ENDDO
-!        ENDIF
-!!
-!      ENDDO
-!
-!     _________________________________________________________________
-!     SECOND PASS TO MAKE SURE EVERY OBSTACLE HAS A POLYGON
-!
-!      IF( N_BREACHES.GT.0 ) THEN
-!        DO J = 1,N_BREACHES
-!          IF( OBS_BRC(J)%GEO%OID.EQ.0 ) THEN
-!      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_POLYGONS'
-!      WRITE(LU,*) '    MISSING POLYGON FOR ',OBS_BRC(J)%GEO%NAME
-!      CALL PLANTE(1)
-!      STOP
-!          ENDIF
-!        ENDDO
-!      ENDIF
-!!
-!      IF( N_SLUICES.GT.0 ) THEN
-!        DO J = 1,N_SLUICES
-!          IF( OBS_SLU(J)%GEO%OID.EQ.0 ) THEN
-!      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_POLYGONS'
-!      WRITE(LU,*) '    MISSING POLYGON DEFINED ',OBS_SLU(J)%GEO%NAME
-!      CALL PLANTE(1)
-!      STOP
-!          ENDIF
-!        ENDDO
-!      ENDIF
-!!
-!      IF( N_WEIRS.GT.0 ) THEN
-!        DO J = 1,N_WEIRS
-!          IF( OBS_WEI(J)%GEO%OID.EQ.0 ) THEN
-!      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_POLYGONS'
-!      WRITE(LU,*) '    MISSING POLYGON DEFINED ',OBS_WEI(J)%GEO%NAME
-!      CALL PLANTE(1)
-!      STOP
-!          ENDIF
-!        ENDDO
-!      ENDIF
-!!
-!      IF( N_BRIDGES.GT.0 ) THEN
-!        DO J = 1,N_BRIDGES
-!          IF( OBS_BDG(J)%GEO%OID.EQ.0 ) THEN
-!      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_POLYGONS'
-!      WRITE(LU,*) '    MISSING POLYGON DEFINED ',OBS_BDG(J)%GEO%NAME
-!      CALL PLANTE(1)
-!      STOP
-!          ENDIF
-!        ENDDO
-!      ENDIF
-!!
-!      IF( N_CLOSURES.GT.0 ) THEN
-!        DO J = 1,N_CLOSURES
-!          IF( OBS_CLS(J)%GEO%OID.EQ.0 ) THEN
-!      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_POLYGONS'
-!      WRITE(LU,*) '    MISSING POLYGON DEFINED ',OBS_CLS(J)%GEO%NAME
-!      CALL PLANTE(1)
-!      STOP
-!          ENDIF
-!        ENDDO
-!      ENDIF
-!!
-!      IF( N_TURBINES.GT.0 ) THEN
-!        DO J = 1,N_TURBINES
-!          IF( OBS_TBI(J)%GEO%OID.EQ.0 ) THEN
-!      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_POLYGONS'
-!      WRITE(LU,*) '    MISSING POLYGON DEFINED ',OBS_TBI(J)%GEO%NAME
-!      CALL PLANTE(1)
-!      STOP
-!          ENDIF
-!        ENDDO
-!      ENDIF
-!!
-!      IF( N_CULVERTS.GT.0 ) THEN
-!        DO J = 1,N_CULVERTS
-!          IF( OBS_CVT(J)%GEO%OID.EQ.0 ) THEN
-!      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_POLYGONS'
-!      WRITE(LU,*) '    MISSING POLYGON DEFINED ',OBS_CVT(J)%GEO%NAME
-!      CALL PLANTE(1)
-!      STOP
-!          ENDIF
-!        ENDDO
-!      ENDIF
-!
-!     _________________________________________________________________
-!     THIRD PASS TO MAKE SURE EVERY POLYGON IS ASSOCIATED TO OBSTACLE
-!
-!      IF( OBS_GEO%NPOLY.GT.0 ) THEN
-!        DO J = 1,OBS_GEO%NPOLY
-!          IF( .NOT.OBS_GEO%L(J) ) THEN
-!      WRITE(LU,*) '/!\ WARNING FROM SUBROUTINE READ_FIC_OBS_POLYGONS'
-!      WRITE(LU,*) '    UNATTRIBUTED POLYGON: ',OBS_GEO%N(J)
-!      WRITE(LU,*) ''
-!          ENDIF
-!        ENDDO
-!      ENDIF
 !
 !----------------------------------------------------------------------
 !
@@ -893,7 +719,8 @@
 !
       IF( N_BREACHES.GT.0 ) THEN
         DO J = 1,N_BREACHES
-          CALL SET_OBS_SIDESWAY( OBS_BRC(J)%GEO,
+          CALL SET_OBS_SIDESWAY( OBS_BRC(J)%GEO%OID,
+     &      OBS_BRC(J)%GEO%EPAI,OBS_BRC(J)%GEO%EINF,
      &      X,Y,IKLE,SURFAC,NELEM,NELMAX,NPOIN )
           CALL SET_OBS_BLOCKAGE( OBS_BRC(J)%GEO,NELEM )
           CALL SET_OBS_SURROUND( OBS_BRC(J)%GEO,
@@ -904,7 +731,8 @@
 !
       IF( N_SLUICES.GT.0 ) THEN
         DO J = 1,N_SLUICES
-          CALL SET_OBS_SIDESWAY( OBS_SLU(J)%GEO,
+          CALL SET_OBS_SIDESWAY( OBS_SLU(J)%GEO%OID,
+     &      OBS_SLU(J)%GEO%EPAI,OBS_SLU(J)%GEO%EINF,
      &      X,Y,IKLE,SURFAC,NELEM,NELMAX,NPOIN )
           CALL SET_OBS_BLOCKAGE( OBS_SLU(J)%GEO,NELEM )
           CALL SET_OBS_SURROUND( OBS_SLU(J)%GEO,
@@ -915,7 +743,8 @@
 !
       IF( N_WEIRS.GT.0 ) THEN
         DO J = 1,N_WEIRS
-          CALL SET_OBS_SIDESWAY( OBS_WEI(J)%GEO,
+          CALL SET_OBS_SIDESWAY( OBS_WEI(J)%GEO%OID,
+     &      OBS_WEI(J)%GEO%EPAI,OBS_WEI(J)%GEO%EINF,
      &      X,Y,IKLE,SURFAC,NELEM,NELMAX,NPOIN )
           CALL SET_OBS_BLOCKAGE( OBS_WEI(J)%GEO,NELEM )
           CALL SET_OBS_SURROUND( OBS_WEI(J)%GEO,
@@ -926,7 +755,8 @@
 !
       IF( N_BRIDGES.GT.0 ) THEN
         DO J = 1,N_BRIDGES
-          CALL SET_OBS_SIDESWAY( OBS_BDG(J)%GEO,
+          CALL SET_OBS_SIDESWAY( OBS_BDG(J)%GEO%OID,
+     &      OBS_BDG(J)%GEO%EPAI,OBS_BDG(J)%GEO%EINF,
      &      X,Y,IKLE,SURFAC,NELEM,NELMAX,NPOIN )
           CALL SET_OBS_BLOCKAGE( OBS_BDG(J)%GEO,NELEM )
           CALL SET_OBS_SURROUND( OBS_BDG(J)%GEO,
@@ -938,21 +768,23 @@
       IF( N_CLOSURES.GT.0 ) THEN
         DO J = 1,N_CLOSURES
 !         POLYLINE
-!!          IF( OBS_GEO%L(OBS_CLS(J)%GEO%OID).EQ.1 ) THEN
-            CALL SET_OBS_SIDESWAY( OBS_CLS(J)%GEO,
+!!          IF( OBS_PLY%L(OBS_CLS(J)%GEO%OID).EQ.1 ) THEN
+            CALL SET_OBS_SIDESWAY( OBS_CLS(J)%GEO%OID,
+     &      OBS_CLS(J)%GEO%EPAI,OBS_CLS(J)%GEO%EINF,
      &        X,Y,IKLE,SURFAC,NELEM,NELMAX,NPOIN )
             CALL SET_OBS_BLOCKAGE( OBS_CLS(J)%GEO,NELEM )
 !           NO NEED FOR SURROUND SOUNDINGS OF A CLOSURE
 !           NO NEED FOR COUPLING THROUGH A CLOSURE
 !         POLYGONE
-!!          ELSEIF( OBS_GEO%L(OBS_CLS(J)%GEO%OID).EQ.2 ) THEN
+!!          ELSEIF( OBS_PLY%L(OBS_CLS(J)%GEO%OID).EQ.2 ) THEN
 !!          ENDIF
         ENDDO
       ENDIF
 !
       IF( N_TURBINES.GT.0 ) THEN
         DO J = 1,N_TURBINES
-          CALL SET_OBS_SIDESWAY( OBS_TBI(J)%GEO,
+          CALL SET_OBS_SIDESWAY( OBS_TBI(J)%GEO%OID,
+     &      OBS_TBI(J)%GEO%EPAI,OBS_TBI(J)%GEO%EINF,
      &      X,Y,IKLE,SURFAC,NELEM,NELMAX,NPOIN )
           CALL SET_OBS_BLOCKAGE( OBS_TBI(J)%GEO,NELEM )
           CALL SET_OBS_SURROUND( OBS_TBI(J)%GEO,
@@ -1029,46 +861,46 @@
 !
       IF( N_BREACHES.GT.0 ) THEN
         DO J = 1,N_BREACHES
-          CALL SET_OBS_BLOCKEL( OBS_BRC(J)%GEO )
+!          CALL SET_OBS_BLOCKEL( OBS_BRC(J)%GEO )
         ENDDO
       ENDIF
 !
       IF( N_SLUICES.GT.0 ) THEN
         DO J = 1,N_SLUICES
-          CALL SET_OBS_BLOCKEL( OBS_SLU(J)%GEO )
+!          CALL SET_OBS_BLOCKEL( OBS_SLU(J)%GEO )
         ENDDO
       ENDIF
 !
       IF( N_WEIRS.GT.0 ) THEN
         DO J = 1,N_WEIRS
-          CALL SET_OBS_BLOCKEL( OBS_WEI(J)%GEO )
+!          CALL SET_OBS_BLOCKEL( OBS_WEI(J)%GEO )
           CALL ALLOBS_VARIABLE( OBS_WEI(J)%GEO,OBS_WEI(J)%VAR )
         ENDDO
       ENDIF
 !
       IF( N_BRIDGES.GT.0 ) THEN
         DO J = 1,N_BRIDGES
-          CALL SET_OBS_BLOCKEL( OBS_BDG(J)%GEO )
+!          CALL SET_OBS_BLOCKEL( OBS_BDG(J)%GEO )
         ENDDO
       ENDIF
 !
       IF( N_CLOSURES.GT.0 ) THEN
         DO J = 1,N_CLOSURES
-          CALL SET_OBS_BLOCKEL( OBS_CLS(J)%GEO )
+!          CALL SET_OBS_BLOCKEL( OBS_CLS(J)%GEO )
           !WRITE(LU,*) J,OBS_CLS(J)%GEO%NELMSK,OBS_CLS(J)%GEO%NAME
-          !WRITE(LU,*) OBS_CLS(J)%GEO%BLOCKEL
+          !WRITE(LU,*) OBS_CLS(J)%GEO%IEMSK
         ENDDO
       ENDIF
 !
       IF( N_TURBINES.GT.0 ) THEN
         DO J = 1,N_TURBINES
-          CALL SET_OBS_BLOCKEL( OBS_TBI(J)%GEO )
+!          CALL SET_OBS_BLOCKEL( OBS_TBI(J)%GEO )
         ENDDO
       ENDIF
 !
       IF( N_CULVERTS.GT.0 ) THEN
         DO J = 1,N_CULVERTS
-          CALL SET_OBS_BLOCKEL( OBS_CVT(J)%GEO )
+!          CALL SET_OBS_BLOCKEL( OBS_CVT(J)%GEO )
         ENDDO
       ENDIF
 !
@@ -1131,12 +963,11 @@
 !
       IF( N_BREACHES.GT.0 ) THEN
         DO J = 1,N_BREACHES
-          CALL GET_BRC_BLOCKAGE( J,AT,LT )
           OJ = OBS_BRC(J)%GEO%NELMSK
           IF( OJ.GT.0 ) THEN
             DO I = 1,OJ
-              IELEM = OBS_BRC(J)%GEO%BLOCKEL(I)
-              BLOCKAGE(IELEM) = OBS_BRC(J)%GEO%BLOCKAL(I)
+              IELEM = OBS_BRC(J)%GEO%IEMSK(I)
+              BLOCKAGE(IELEM) = 0.D0
             ENDDO
           ENDIF
         ENDDO
@@ -1144,12 +975,11 @@
 !
       IF( N_SLUICES.GT.0 ) THEN
         DO J = 1,N_SLUICES
-          CALL GET_SLU_BLOCKAGE( J,AT,LT )
           OJ = OBS_SLU(J)%GEO%NELMSK
           IF( OJ.GT.0 ) THEN
             DO I = 1,OJ
-              IELEM = OBS_SLU(J)%GEO%BLOCKEL(I)
-              BLOCKAGE(IELEM) = OBS_SLU(J)%GEO%BLOCKAL(I)
+              IELEM = OBS_SLU(J)%GEO%IEMSK(I)
+              BLOCKAGE(IELEM) = 0.D0
             ENDDO
           ENDIF
         ENDDO
@@ -1157,12 +987,11 @@
 !
       IF( N_WEIRS.GT.0 ) THEN
         DO J = 1,N_WEIRS
-          CALL GET_WEI_BLOCKAGE( J,AT,LT )
           OJ = OBS_WEI(J)%GEO%NELMSK
           IF( OJ.GT.0 ) THEN
             DO I = 1,OJ
-              IELEM = OBS_WEI(J)%GEO%BLOCKEL(I)
-              BLOCKAGE(IELEM) = OBS_WEI(J)%GEO%BLOCKAL(I)
+              IELEM = OBS_WEI(J)%GEO%IEMSK(I)
+              BLOCKAGE(IELEM) = 0.D0
             ENDDO
           ENDIF
         ENDDO
@@ -1170,12 +999,11 @@
 !
       IF( N_BRIDGES.GT.0 ) THEN
         DO J = 1,N_BRIDGES
-          CALL GET_BDG_BLOCKAGE( J,AT,LT )
           OJ = OBS_BDG(J)%GEO%NELMSK
           IF( OJ.GT.0 ) THEN
             DO I = 1,OJ
-              IELEM = OBS_BDG(J)%GEO%BLOCKEL(I)
-              BLOCKAGE(IELEM) = OBS_BDG(J)%GEO%BLOCKAL(I)
+              IELEM = OBS_BDG(J)%GEO%IEMSK(I)
+              BLOCKAGE(IELEM) = 0.D0
             ENDDO
           ENDIF
         ENDDO
@@ -1183,25 +1011,32 @@
 !
       IF( N_CLOSURES.GT.0 ) THEN
         DO J = 1,N_CLOSURES
-          CALL GET_CLS_BLOCKAGE( J,AT,LT )
           OJ = OBS_CLS(J)%GEO%NELMSK
           IF( OJ.GT.0 ) THEN
-            DO I = 1,OJ
-              IELEM = OBS_CLS(J)%GEO%BLOCKEL(I)
-              BLOCKAGE(IELEM) = OBS_CLS(J)%GEO%BLOCKAL(I)
-            ENDDO
+!           USE OF MASKOB
+            IF( OBS_CLS(J)%GEO%OMSK.EQ.1 ) THEN
+              DO I = 1,OJ
+                IELEM = OBS_CLS(J)%GEO%IEMSK(I)
+                BLOCKAGE(IELEM) = 0.D0
+              ENDDO
+!           USE OF POROS
+            ELSEIF( OBS_CLS(J)%GEO%OMSK.EQ.2 ) THEN
+              DO I = 1,OJ
+                IELEM = OBS_CLS(J)%GEO%IEMSK(I)
+                BLOCKAGE(IELEM) = OBS_CLS(J)%POBS
+              ENDDO
+            ENDIF
           ENDIF
         ENDDO
       ENDIF
 !
       IF( N_TURBINES.GT.0 ) THEN
         DO J = 1,N_TURBINES
-          CALL GET_TBI_BLOCKAGE( J,AT,LT )
           OJ = OBS_TBI(J)%GEO%NELMSK
           IF( OJ.GT.0 ) THEN
             DO I = 1,OJ
-              IELEM = OBS_TBI(J)%GEO%BLOCKEL(I)
-              BLOCKAGE(IELEM) = OBS_TBI(J)%GEO%BLOCKAL(I)
+              IELEM = OBS_TBI(J)%GEO%IEMSK(I)
+              BLOCKAGE(IELEM) = 0.D0
             ENDDO
           ENDIF
         ENDDO
@@ -1209,12 +1044,11 @@
 !
 !      IF( N_CULVERTS.GT.0 ) THEN
 !        DO J = 1,N_CULVERTS
-!          CALL GET_CVT_BLOCKAGE( J,AT,LT )
 !          OJ = OBS_CVT(J)%GEO%NELMSK
 !          IF( OJ.GT.0 ) THEN
 !            DO I = 1,OJ
-!              IELEM = OBS_CVT(J)%GEO%BLOCKEL(I)
-!              BLOCKAGE(IELEM) = OBS_CVT(J)%GEO%BLOCKAL(I)
+!              IELEM = OBS_CVT(J)%GEO%IEMSK(I)
+!              BLOCKAGE(IELEM) = 0.D0
 !            ENDDO
 !          ENDIF
 !        ENDDO
@@ -1228,218 +1062,6 @@
 !
       RETURN
       END SUBROUTINE GET_OBS_BLOCKAGE
-!
-!======================================================================
-!
-!                       ***************************
-                        SUBROUTINE SET_OBS_COUPLING
-!                       ***************************
-!
-     &( O )
-!
-!**********************************************************************
-! BIEF   V8P3
-!**********************************************************************
-!
-!brief    SETTING PAIRS OF UPSTREAM AND DOWNSTREAM NODES ACCORDING
-!+        TO THE PROJECTED DISTANCE OF THE NODES ALONG THE OBSTACLE
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V8P3
-!+        FIRST IMPLEMENTATION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| AT            |-->| CURRENT TIME IN SECOND
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
-      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: O
-!
-      INTEGER I,J,K, NT,NG, WAVE
-      DOUBLE PRECISION DET,DIST,DJST, SUMW
-!
-!----------------------------------------------------------------------
-!
-      NT = O%IPIDS(O%NIPIDS) - 1
-      ALLOCATE( O%ROOTS(NT) )
-      DO I = 1,NT
-        O%ROOTS(I) = 0
-      ENDDO
-!     _________________________________________________________________
-!     COUNTING FOR MEMORY ALLOCATION
-      DO I = 1,NT
-        IF( O%WAVES(I).EQ.0 ) CYCLE
-!
-        DIST = HUGE(1.D0)
-        WAVE = O%WAVES(I)
-!
-!       FIRST, SEARCH THE TARGETTED DISTANCE FOR NODE I
-        DO J = 1,NT
-          IF( O%WAVES(J)+WAVE.EQ.0 ) THEN
-            DIST = MIN( DIST,ABS(O%DPOLY(I)-O%DPOLY(J)) )
-          ENDIF
-        ENDDO
-!
-!       THEN, COUNT PAIRS
-        DO J = 1,NT
-          IF( O%WAVES(J)+WAVE.EQ.0 ) THEN
-            DET = ABS(O%DPOLY(I)-O%DPOLY(J))
-            IF( ABS(DET-DIST).LT.1.D-6 ) THEN
-!
-              IF( I.LT.J ) THEN
-!               PAIR I -> J
-                O%ROOTS(I) = O%ROOTS(I) + 1
-!               PAIR J -> I
-                O%ROOTS(J) = O%ROOTS(J) + 1
-              ELSE
-!               PAIR J -> I ?
-                DJST = HUGE(1.D0)
-                DO K = 1,NT
-                  IF( O%WAVES(J)+O%WAVES(K).EQ.0 ) THEN
-                    DJST = MIN( DJST,ABS(O%DPOLY(J)-O%DPOLY(K)) )
-                  ENDIF
-                ENDDO
-                IF( DJST.LT.DIST ) THEN
-!                 PAIR I -> J
-                  O%ROOTS(I) = O%ROOTS(I) + 1
-!                 PAIR J -> I
-                  O%ROOTS(J) = O%ROOTS(J) + 1
-                ENDIF
-              ENDIF
-!
-            ENDIF
-          ENDIF
-        ENDDO
-!
-      ENDDO
-!     _________________________________________________________________
-!     MEMORY ALLOCATION
-      O%NPAIRS = 0
-      DO I = 1,NT
-        IF( O%WAVES(I).GT.0 ) O%NPAIRS = O%NPAIRS + O%ROOTS(I)
-      ENDDO
-      ALLOCATE( O%PAIRS(O%NPAIRS) )
-!     RELAXATION
-      DO I = 1,O%NPAIRS
-        O%PAIRS(I)%DIMR = O%NLAX
-        ALLOCATE(O%PAIRS(I)%Q(O%PAIRS(I)%DIMR))
-        O%PAIRS(I)%Q = 0.D0
-      ENDDO
-      O%NPAIRS = 0
-!     _________________________________________________________________
-!     MAKING FRIENDS
-      DO I = 1,NT
-        IF( ABS(O%WAVES(I)).EQ.0 ) CYCLE
-!
-        DIST = HUGE(1.D0)
-        WAVE = O%WAVES(I)
-!
-!       FIRST, SEARCH THE TARGETTED DISTANCE FOR NODE I
-        DO J = 1,NT
-          IF( O%WAVES(J)+WAVE.EQ.0 ) THEN
-            DIST = MIN( DIST,ABS(O%DPOLY(I)-O%DPOLY(J)) )
-          ENDIF
-        ENDDO
-!
-!       THEN, COUNT PAIRS
-        DO J = 1,NT
-          IF( O%WAVES(J)+WAVE.EQ.0 ) THEN
-            DET = ABS(O%DPOLY(I)-O%DPOLY(J))
-            IF( ABS(DET-DIST).LT.1.D-6 ) THEN
-!
-              IF( I.LT.J ) THEN
-!               PAIR I <-> J
-                O%NPAIRS = O%NPAIRS + 1
-                IF( WAVE.GT.0 ) THEN
-                  O%PAIRS(O%NPAIRS)%PU = I
-                  O%PAIRS(O%NPAIRS)%PD = J
-                ELSE
-                  O%PAIRS(O%NPAIRS)%PU = J
-                  O%PAIRS(O%NPAIRS)%PD = I
-                ENDIF
-                O%PAIRS(O%NPAIRS)%WAVE = ABS(WAVE)
-              ELSE
-!               PAIR J -> I ?
-                DJST = HUGE(1.D0)
-                DO K = 1,NT
-                  IF( O%WAVES(J)+O%WAVES(K).EQ.0 ) THEN
-                    DJST = MIN( DJST,ABS(O%DPOLY(J)-O%DPOLY(K)) )
-                  ENDIF
-                ENDDO
-                IF( DJST.LT.DIST ) THEN
-!                 PAIR I <-> J
-                  O%NPAIRS = O%NPAIRS + 1
-                  IF( WAVE.GT.0 ) THEN
-                    O%PAIRS(O%NPAIRS)%PU = I
-                    O%PAIRS(O%NPAIRS)%PD = J
-                  ELSE
-                    O%PAIRS(O%NPAIRS)%PU = J
-                    O%PAIRS(O%NPAIRS)%PD = I
-                  ENDIF
-                  O%PAIRS(O%NPAIRS)%WAVE = ABS(WAVE)
-                ENDIF
-              ENDIF
-!
-            ENDIF
-          ENDIF
-        ENDDO
-!
-      ENDDO
-!
-!     _________________________________________________________________
-!     CORRECTION WIDTH
-!
-      IF( O%WIDTH.GT.0.D0 ) THEN
-!
-        SUMW = 0.D0
-        DO I = 1,O%NPAIRS
-          J = O%PAIRS(I)%PU
-          K = O%PAIRS(I)%PD
-          IF( O%WAVES(J).EQ.1 ) THEN
-            SUMW = SUMW +
-     &        ( O%WIDTHS(J)/O%ROOTS(J) + O%WIDTHS(K)/O%ROOTS(K) )
-          ENDIF
-        ENDDO
-        SUMW = O%WIDTH / SUMW
-!
-        DO I = 1,O%NPAIRS
-          J = O%PAIRS(I)%PU
-          K = O%PAIRS(I)%PD
-          IF( O%WAVES(J).EQ.1 ) THEN
-            O%PAIRS(I)%WIDTH = SUMW *
-     &        ( O%WIDTHS(J)/O%ROOTS(J) + O%WIDTHS(K)/O%ROOTS(K) )
-          ENDIF
-        ENDDO
-!
-      ENDIF
-!
-!     _________________________________________________________________
-!     PRINTING
-!      DO I = 1,O%NPAIRS
-!        J = O%PAIRS(I)%PU
-!        K = O%PAIRS(I)%PD
-!        IF( O%WAVES(J).EQ.1 ) THEN
-!          WRITE(LU,*) 2,O%WAVES(J)
-!          WRITE(LU,*) O%XPOIN(J),O%YPOIN(J)
-!          WRITE(LU,*) O%XPOIN(K),O%YPOIN(K)
-!        ENDIF
-!      ENDDO
-!      CALL PLANTE(1)
-!      STOP
-!
-!----------------------------------------------------------------------
-!
-      RETURN
-      END SUBROUTINE SET_OBS_COUPLING
 !
 !======================================================================
 !
@@ -1599,110 +1221,6 @@
 !
 !======================================================================
 !
-!                        **************************
-                         SUBROUTINE SET_OBS_BLOCKEL
-!                        **************************
-!
-     &( O )
-!
-!**********************************************************************
-! BIEF   V8P3
-!**********************************************************************
-!
-!brief
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V8P3
-!+        FIRST IMPLEMENTATION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| AT            |-->| CURRENT TIME IN SECOND
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      IMPLICIT NONE
-!
-      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: O
-!
-      INTEGER I, N1,N2, NE, IP
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     OBS_BRC(J)%GEO%OMSK:
-!     1: MASKEL IS MODIFIED ONLY WHERE THE OBSTACLE CROSSES THE MESM
-!     2: POROS IS MODIFIED ONLY WHERE THE OBSTACLE CROSSES THE MESM
-!     3: MASKEL IS MODIFIED WITHIN THE EPAI-ZONE OF THE OBSTACLE
-!     4: POROS IS MODIFIED WITHIN THE EPAI-ZONE OF THE OBSTACLE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     _________________________________________________________________
-!     COUNTING FOR MEMORY ALLOCATION
-!
-      IP = MAX( 1,IPID+1 )
-      N1 = O%IPMSK(IP)
-      N2 = O%IPMSK(IP+1)-1
-      NE = 0
-      !WRITE(LU,*) IP,N1,N2,O%IPMSK
-      !WRITE(LU,*) O%SIMSK
-      !CALL PLANTE(1)
-      !STOP
-!
-!     CASE WHERE THE MASKING IS FOCUSED ON THE POLYGONS
-      IF( O%OMSK.EQ.1 .OR. O%OMSK.EQ.2 ) THEN
-        DO I = N1,N2
-          IF( O%SIMSK(I).EQ.O%OID ) THEN
-            NE = NE + 1
-          ENDIF
-        ENDDO
-!     CASE WHERE THE MASKING IS SPREAD WITHIN THE EPAI-ZONE
-!      ELSEIF( O%OMSK.EQ.3 .OR. O%OMSK.EQ.4 ) THEN
-!        DO I = N1,N2
-!          IF( ABS(O%SIMSK(I)).EQ.O%OID ) THEN
-!            NE = NE + 1
-!          ENDIF
-!        ENDDO
-      ENDIF
-!     _________________________________________________________________
-!     MEMORY ALLOCATION
-!
-      O%NELMSK = NE
-      !WRITE(LU,*) NE
-      ALLOCATE( O%BLOCKEL(NE) )
-      ALLOCATE( O%BLOCKAL(NE) )
-      NE = 0
-!     _________________________________________________________________
-!     FILL-IN THE BLANKS
-!
-!     CASE WHERE THE MASKING IS FOCUSED ON THE POLYGONS
-      IF( O%OMSK.EQ.1 .OR. O%OMSK.EQ.2 ) THEN
-        DO I = N1,N2
-          IF( O%SIMSK(I).EQ.O%OID ) THEN
-            NE = NE + 1
-            O%BLOCKEL(NE) = O%IEMSK(I)
-          ENDIF
-        ENDDO
-!     CASE WHERE THE MASKING IS SPREAD WITHIN THE EPAI-ZONE
-!      ELSEIF( O%OMSK.EQ.3 .OR. O%OMSK.EQ.4 ) THEN
-!        DO I = N1,N2
-!          IF( ABS(O%SIMSK(I)).EQ.O%OID ) THEN
-!            NE = NE + 1
-!            O%BLOCKEL(NE) = O%IEMSK(I)
-!          ENDIF
-!        ENDDO
-      ENDIF
-!
-!----------------------------------------------------------------------
-!
-      RETURN
-      END SUBROUTINE SET_OBS_BLOCKEL
-!
-!======================================================================
-!
 !                   ******************************
                     SUBROUTINE WRT_OBS_INFORMATION
 !                   ******************************
@@ -1725,8 +1243,8 @@
 !
 !-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!      NT = OBS_GEO%IPIDS(OBS_GEO%NIPIDS) - 1
-!      NE = OBS_GEO%IPMSK(OBS_GEO%NIPIDS) - 1
+!      NT = OBS_GEO%NPOIN
+!      NE = OBS_GEO%NELMSK
 !!
 !      RETURN
 !!
