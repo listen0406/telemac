@@ -512,7 +512,7 @@ class EnKF:
                     'results dir': resdir,
                     'results prefix': 'member',
                     'run length': assim_win.bkg_run_length,
-                    'rst timelist': [assim_win.assim_length],
+                    'rst timelist': [assim_win.analysis_length],
                     'rst final': False,
                     'slf timelist': [],
                     'slf final': False}
