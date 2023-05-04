@@ -120,6 +120,38 @@
           PARTHE%ADR(K)%P%R=PARTHENIADES(K,1:NPOIN)
         ENDDO
       ENDIF
+      ! FOR PROMAX
+      IF(LEO.AND.SOREST(NVAR_PROMAX+1)) THEN
+        DO I=1,NPOIN
+          PROMAX%R(I)=DBLE(PRO_MAX(I))
+        ENDDO
+      ENDIF
+      ! FOR PROF
+      IF(LEO.AND.SOREST(NVAR_PROF+1)) THEN
+        DO K=1,NSICLA
+          DO I=1,NPOIN
+            DO J=1,PRO_MAX(I)
+              PROF%ADR(K+(J-1)*NSICLA)%P%R(I)=PRO_F(I,J,K)
+            ENDDO
+            DO J=PRO_MAX(I)+1,PRO_MAX_MAX
+              PROF%ADR(K+(J-1)*NSICLA)%P%R(I)=0.D0
+            ENDDO
+          ENDDO
+        ENDDO
+      ENDIF
+      ! FOR PROD
+      IF(LEO.AND.SOREST(NVAR_PROD+1)) THEN
+        DO K=1,NSICLA
+          DO I=1,NPOIN
+            DO J=1,PRO_MAX(I)
+              PROD%ADR(K+(J-1)*NSICLA)%P%R(I)=PRO_D(I,J,K)
+            ENDDO
+            DO J=PRO_MAX(I)+1,PRO_MAX_MAX
+              PROD%ADR(K+(J-1)*NSICLA)%P%R(I)=0.D0
+            ENDDO
+          ENDDO
+        ENDDO
+      ENDIF
 !
 !=======================================================================
 ! UPDATE THE POINTERS TO THE DIFFERENTIATED VARIABLES

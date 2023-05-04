@@ -970,6 +970,16 @@
 !
 !-----------------------------------------------------------------------
 !
+      IF(VSMTYPE.EQ.1) THEN
+        SOREST(NVAR_PROMAX+1)=.TRUE.
+        DO I=1,NSICLA*PRO_MAX_MAX
+          SOREST(NVAR_PROD+I)=.TRUE.
+          SOREST(NVAR_PROF+I)=.TRUE.
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 !     INITIALISES MSK (MASKING VARIABLE)
 !     FOR NOW MASKING IS ONLY DONE FOR ONE 'OPTION FOR THE TREATMENT
 !     OF TIDAL FLATS'. SHOULD BE OFFERED AS AN OPTION FOR THE USER TO

@@ -47,6 +47,7 @@
       CP = .TRUE.
       IF(CP) WRITE(LU,*) 'CVSP_INIT_GAIA'
 
+      IF(.NOT.DEBU) THEN
 !       !==== conversion of mass to thickness and fraction =============!                             
         DO ICLA = 1,NSICLA  ! convert for layer-1 for each sand class,                                
           DO K=1,NOMBLAY 
@@ -60,6 +61,7 @@
             ENDDO
           ENDDO
         ENDDO
+      ENDIF
 !
       DO J=1,NPOIN
         DO K=1,NOMBLAY
@@ -67,10 +69,11 @@
         ENDDO
       ENDDO
 !
-      ALLOCATE(PRO_D(NPOIN,PRO_MAX_MAX,NSICLA))
-      ALLOCATE(PRO_F(NPOIN,PRO_MAX_MAX,NSICLA))
-      ALLOCATE(PRO_MAX(NPOIN))
+c$$$      ALLOCATE(PRO_D(NPOIN,PRO_MAX_MAX,NSICLA))
+c$$$      ALLOCATE(PRO_F(NPOIN,PRO_MAX_MAX,NSICLA))
+c$$$      ALLOCATE(PRO_MAX(NPOIN))
 
+      IF(.NOT.DEBU) THEN
       DO J=1,NPOIN
         DO K=1,PRO_MAX_MAX
           DO I=1,NSICLA
@@ -79,9 +82,11 @@
           ENDDO
         ENDDO
       ENDDO
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
+      IF(.NOT.DEBU) THEN
       DO J=1,NPOIN
         DEPTH = 0.D0                 ! INIT DEPTH OF THE VSP
 ! NLAYER IS NOT DEFINED
@@ -142,6 +147,7 @@
         ENDIF
 !
       ENDDO !J=1,NPOIN
+      ENDIF
 !-----------------------------------------------------------------------
       DO J=1,NPOIN
         DO L=1,PRO_MAX(J)

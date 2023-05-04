@@ -596,6 +596,18 @@
 !
       TYPE(BIEF_OBJ), TARGET :: PARTHE
 !
+!>    Vertical sorting profile: fraction (for output variables)
+!
+      TYPE(BIEF_OBJ), TARGET :: PROF
+!
+!>    Vertical sorting profile: depth (for output variables)
+!
+      TYPE(BIEF_OBJ), TARGET :: PROD
+!
+!>    Vertical sorting profile: maximum layer number (for output variables)
+!
+      TYPE(BIEF_OBJ), TARGET :: PROMAX
+!
 !>    Total transport rate for a sediment class : bedload+suspended load
 !
       TYPE(BIEF_OBJ), TARGET :: QSCL
@@ -665,7 +677,7 @@
 !
 !>     Maximum number of output variables
 !
-      INTEGER, PARAMETER :: MAXVAR = 500
+      INTEGER, PARAMETER :: MAXVAR = 1100
 !
 !>    Maximum number of (liquid boundaries, solid boundaries)
 !
@@ -853,7 +865,8 @@
      &   NVAR_QSYC,NVAR_QSCL_C,
      &   NVAR_LAYTHI,NVAR_LAYCONC,NVAR_PRIV,NVAR_RATIOM,
      &   NVAR_VARCL,NVAR_ADVAR,NVAR_MASS_S,NVAR_MASS_M,
-     &   NVAR_MTRANS, NVAR_TOCEMUD, NVAR_PARTHE
+     &   NVAR_MTRANS, NVAR_TOCEMUD, NVAR_PARTHE, NVAR_PROD, NVAR_PROF,
+     &   NVAR_PROMAX
 !
 !>    Hindered settling method linked to floculation effects,
 !!    1:WHITEHOUSE ET AL. (2000), 2:WINTERWERP (1999),

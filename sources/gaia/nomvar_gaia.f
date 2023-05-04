@@ -36,6 +36,7 @@
       CHARACTER(LEN=8)  MNEMO_TOCEMUD(NLAYMAX)
       CHARACTER(LEN=8)  MNEMO_PARTHE(NLAYMAX)
       CHARACTER(LEN=2)  CLA,LAY,NP
+      CHARACTER(LEN=3)  PMX
 !
       CHARACTER(LEN=2) CHAR2
 !
@@ -341,6 +342,83 @@
       NVAR_TOCEMUD= NVAR+NOMBLAY
       NVAR_PARTHE = NVAR+2*NOMBLAY
       NVAR=NVAR+NOMBLAY*3
+!
+      TEXTE(NVAR+1) = 'PROMAX                          '
+      MNEMO(NVAR+1) = 'PROMAX  '
+!
+      NVAR_PROMAX=NVAR
+      NVAR=NVAR+1
+!
+      NVAR_PROF=NVAR
+!
+      DO I=1,PRO_MAX_MAX
+        DO J=1,NSICLA
+          IF(J.LT.10) THEN
+            WRITE(CLA,'(I1)') J
+          ELSEIF(J.LT.100) THEN
+            WRITE(CLA,'(I2)') J
+          ELSE
+            WRITE (LU,*) 'NOMVAR_GAIA: NOT IMPLEMENTED FOR ',NSICLA
+            WRITE (LU,*) '                CLASSES'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          IF(I.LT.10) THEN
+            WRITE(PMX,'(I1)') I
+          ELSEIF(I.LT.100) THEN
+            WRITE(PMX,'(I2)') I
+          ELSEIF(I.LT.1000) THEN
+            WRITE(PMX,'(I3)') I
+          ELSE
+            WRITE (LU,*) 'NOMVAR_GAIA: NOT IMPLEMENTED FOR ',PRO_MAX_MAX
+            WRITE (LU,*) '                SECTIONS'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+!         PRO_F: ALL CLASSES OF SECTION 1, THEN ALL CLASSES OF SECTION 2, ETC.
+!         SAME ORDER AS IN POINT_GAIA
+          TEXTE(NVAR_PROF+(I-1)*NSICLA+J)=
+     &         TRIM('CLA'//CLA//'FRACTION'//PMX)
+          MNEMO(NVAR_PROF+(I-1)*NSICLA+J)=TRIM(CLA)//'F'//PMX
+        ENDDO
+      ENDDO
+      NVAR=NVAR+NSICLA*PRO_MAX_MAX
+!
+      NVAR_PROD=NVAR
+!
+      DO I=1,PRO_MAX_MAX
+        DO J=1,NSICLA
+          IF(J.LT.10) THEN
+            WRITE(CLA,'(I1)') J
+          ELSEIF(J.LT.100) THEN
+            WRITE(CLA,'(I2)') J
+          ELSE
+            WRITE (LU,*) 'NOMVAR_GAIA: NOT IMPLEMENTED FOR ',NSICLA
+            WRITE (LU,*) '                CLASSES'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          IF(I.LT.10) THEN
+            WRITE(PMX,'(I1)') I
+          ELSEIF(I.LT.100) THEN
+            WRITE(PMX,'(I2)') I
+          ELSEIF(I.LT.1000) THEN
+            WRITE(PMX,'(I3)') I
+          ELSE
+            WRITE (LU,*) 'NOMVAR_GAIA: NOT IMPLEMENTED FOR ',PRO_MAX_MAX
+            WRITE (LU,*) '                SECTIONS'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+!         PRO_D: ALL CLASSES OF SECTION 1, THEN ALL CLASSES OF SECTION 2, ETC.
+!         SAME ORDER AS IN POINT_GAIA
+          TEXTE(NVAR_PROD+(I-1)*NSICLA+J)=
+     &         TRIM('CLA'//CLA//'DEPTH'//PMX)
+          MNEMO(NVAR_PROD+(I-1)*NSICLA+J)=TRIM(CLA)//'D'//PMX
+        ENDDO
+      ENDDO
+      NVAR=NVAR+NSICLA*PRO_MAX_MAX
+!
 !
       DO I=1,NVAR
         TEXTPR(I)=TEXTE(I)
