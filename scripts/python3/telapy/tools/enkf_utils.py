@@ -512,7 +512,9 @@ class EnKF:
                     'results dir': resdir,
                     'results prefix': 'member',
                     'run length': assim_win.bkg_run_length,
-                    'slf timelist': [assim_win.assim_length],
+                    'rst timelist': [assim_win.analysis_length],
+                    'rst final': False,
+                    'slf timelist': [],
                     'slf final': False}
         if first_member:
             settings['first member'] = first_member
@@ -537,7 +539,9 @@ class EnKF:
                     'restart dir': inpdir,
                     'results dir': resdir,
                     'run length': assim_win.ana_run_length,
-                    'slf timelist': [assim_win.analysis_length]}
+                    'slf timelist': [],
+                    'rst timelist': [assim_win.analysis_length],
+                    'rst final': False}
 
         if self.out_freq_ana:
             settings['slf freq'] = self.out_freq_ana
@@ -547,7 +551,7 @@ class EnKF:
             settings['results prefix'] =  'member'
 
         if assim_win.forecast_length:
-            settings['slf final'] = True
+            settings['rst final'] = True
 
         if first_member:
             settings['first member'] = first_member
@@ -606,7 +610,8 @@ class EnKF:
                     'restart dir': inpdir,
                     'results dir': resdir,
                     'run length': assim_win.tru_run_length,
-                    'slf timelist': [assim_win.analysis_length]} #AP is it the final state? Otherwise slf final if fct
+                    'slf timelist': [],
+                    'rst timelist': [assim_win.analysis_length]} #AP is it the final state? Otherwise rst final if fct
 
         return settings
 

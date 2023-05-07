@@ -85,6 +85,7 @@ def enkf_window(curr_win=0):
         # Study instanciation settings for all kinds of runs
         settings = {'cas file': os.path.join('.', 'T2DCAS'),
                     'mpi procs': 2,
+                    'rst file': 'restart_2dr.slf',
                     'res file': 'sortie_2dr.slf',
                     'user procedure': None,
                     'workdir prefix': os.path.join('workspace', 'Channel_Enkf')}
