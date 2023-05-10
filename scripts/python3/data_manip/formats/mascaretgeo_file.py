@@ -305,15 +305,23 @@ class MascaretGeoFile():
         self.reaches[reach.id] = reach
 
     def add_constant_layer(self, name, thickness):
+        """
+        Add a sediment layer with a constant thickness on all profiles
+        @param name (str) name of the sediment layer
+        @param thickness (float) layer thickness
+        """
         self.has_layers = True
         self.nlayers += 1
         self.layer_names.append(name)
         for _, reach in self.reaches.items():
             for section in reach:
                 thickness_table = [thickness for i in range(section.nb_points)]
-                section.add_layer(thickness_table)
+                section.add_layer_from_thickness(thickness_table)
 
     def summary(self):
+        """
+        Method to print the summary of the MascaretGeoFile object
+        """
         txt = '~> %s\n' % self
         for _, reach in self.reaches.items():
             txt += '    - %s\n' % reach
