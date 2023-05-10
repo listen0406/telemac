@@ -68,9 +68,6 @@
 !           N.B. WC IS POSITIVE
             WCHU(I) = MAX(WCHU(I)*QRWC**5,0.D0)
           ELSEIF(HIND_TYPE.EQ.2) THEN
-            WRITE(LU,*) 'WINTERWERP HINDRED SETTLING DOES NOT WORK YET'
-            CALL PLANTE(1)
-            STOP
 !           WINTERWERP (1999) HINDERED SETTLING (HIND_TYPE=2)
             PHI      = C%R(I)/CGEL
             PHI_P    = C%R(I)/2650.D0
@@ -79,8 +76,11 @@
             CORR=(1.D0-PHI_STAR)*(1.D0-PHI_P)/(1.D0+2.5D0*PHI)
             CORR= MIN(MAX(CORR, 0.D0),1.D0)
             WCHU(I)  = WCHU(I)*CORR
+          ELSEIF(HIND_TYPE.EQ.0) THEN
+            WRITE(LU,*) 'USER SUBROUTINE FOR HINDERING'
+            CALL USER_HINDERING_FORMULA(WCHU,C,CINI,CGEL)
           ELSE
-            WRITE(LU,*) 'HINDERED SETTLING FORMULA MUST BE 1 OR 2'
+            WRITE(LU,*) 'HINDERED SETTLING FORMULA MUST BE 0, 1 OR 2'
             CALL PLANTE(1)
             STOP
           ENDIF
