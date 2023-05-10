@@ -139,7 +139,7 @@ class Section:
         @param dist_array (float list) section points abscissa
         @param z_array (float list) section points elevations
         @param topo_baths (str float) topo-bath section points definition ("T"
-        if topographic point, "B" if bathymétric points)
+        if topographic point, "B" if bathymetric points)
         """
         if len(dist_array) != len(z_array):
             raise MascaretException(
@@ -175,7 +175,7 @@ class Section:
         @param y_list (float list) section points Y coordinates
         @param z_list (float list) section points elevations
         @param topo_baths (str list) topo-bath section points definition ("T"
-        if topographic point, "B" if bathymétric points)
+        if topographic point, "B" if bathymetric points)
         """
 
         if not len(x_list) == len(y_list) == len(z_list):

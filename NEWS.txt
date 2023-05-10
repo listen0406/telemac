@@ -1,5 +1,11 @@
 Latest developments on main
 ===========================
+Python: Add features to MascaretGeoFile class:
+ - reading topo-bathy information,
+ - reading sediment layers in Courlis geometry files,
+ - new method to generate GIS file formatted for PreCourlis QGIS plugin.
+Modification of Section (class of mascaret_file.py) to store topo-bathy data
+
 GAIA: new user subroutines for settling velocities and hindered formulations.
 
 TOMAWAC: Default value of keyword STATIONARY WIND is changed to .FALSE.
