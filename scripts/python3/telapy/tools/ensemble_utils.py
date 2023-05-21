@@ -1122,7 +1122,7 @@ class EnsObs(EnsDict):
                                 if inter.geom_type == 'Point':
                                     loc.append((inter.x, inter.y))
                                 else:
-                                    loc.extend([(point.x,point.y) for point in inter])
+                                    loc.extend([(point.x,point.y) for point in inter.geoms])
 
                         self[v][t]['loc'].append(loc)
 
