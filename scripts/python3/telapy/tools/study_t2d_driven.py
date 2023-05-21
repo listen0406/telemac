@@ -1443,6 +1443,8 @@ class Telemac2DStudy(object):
                                 del slot['Hx']
                             if 'Hx mean' in slot:
                                 del slot['Hx mean']
+                            if 'Hx anom' in slot:
+                                del slot['Hx anom']
                             if 'Hx std' in slot:
                                 del slot['Hx std']
                             if 'Misfit' in slot:
@@ -1717,6 +1719,7 @@ class Telemac2DStudy(object):
                         if 'instr' not in self.obs[v][t]:
                             self.obs[v][t]['instr'] = ['in situ' for p in self.obs[v][t]['pos']]
                         self.obs[v][t]['Hx mean'] = self.obs[v][t]['Hx'].mean(0)
+                        self.obs[v][t]['Hx anom'] = self.obs[v][t]['Hx'] - self.obs[v][t]['Hx mean']
                         self.obs[v][t]['Hx std'] = self.obs[v][t]['Hx'].std(0,ddof=1)
                         if 'val' in self.obs[v][t]:
                             self.obs[v][t]['Misfit'] = np.zeros(self.obs[v][t]['Hx'].shape,

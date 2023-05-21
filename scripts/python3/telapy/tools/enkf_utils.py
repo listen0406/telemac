@@ -654,6 +654,9 @@ class EnKF:
             for t in in_obs.times_list(v):
                 has_loc = has_loc or 'loc' in in_obs[v][t]
                 if ana_mean:
+                    if 'Hx anom' in in_obs[v][t]:
+                        del in_obs[v][t]['Hx anom']
+                if ana_mean:
                     if 'Hx mean' in in_obs[v][t]:
                         del in_obs[v][t]['Hx mean']
                     if 'Misfit mean' in in_obs[v][t]:
@@ -1090,8 +1093,9 @@ class EnKF:
                 print('x_a inflation factor {}'.format(self.infl_ana))
 
             xb = ens_obs['Properties']['Pert']
-            Hxb = ens_obs.flatten('Hx',flag='assim')
-            yo = ens_obs.flatten('val',flag='assim')
+            Hx_anom = ens_obs.flatten('Hx anom',flag='assim')
+            dY = ens_obs.flatten('Misfit',flag='assim')
+            dy = ens_obs.flatten('Misfit mean',flag='assim')
             y_rms = ens_obs.flatten('std',flag='assim')
             y_pert = ens_obs.flatten('pert',flag='assim')
             if y_pert is None:
@@ -1101,7 +1105,9 @@ class EnKF:
                 printopt = np.get_printoptions()
                 np.set_printoptions(threshold=np.inf)
                 print('flattened yo\n',yo)
-                print('flattened Hxb\n',Hxb)
+                print('flattened Hx_anom\n',Hx_anom)
+                print('flattened dY\n',dY)
+                print('flattened dy\n',dy)
                 np.set_printoptions(**printopt)
 
             obserr = GaussRV(C=y_rms**2)
@@ -1130,8 +1136,12 @@ class EnKF:
             if self.random_seed == 'any':
                 set_seed((self.assim_win.cycle+1)*3000)
 
-            xa = EnKF_analysis(xb, Hxb, obserr, obspert, yo, self.upd_ana, hbht_loc, bht_loc)
+            xa = EnKF_analysis(xb, Hx_anom, obserr, obspert, dY, dy, self.upd_ana, hbht_loc, bht_loc)
 
+            del Hx_anom
+            del dY
+            del dy
+            
             if self.infl_ana:
                 xa = post_process(xa, self.infl_ana, rot=None)
 

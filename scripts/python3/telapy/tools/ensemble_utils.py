@@ -1230,6 +1230,8 @@ class EnsObs(EnsDict):
                     del self[v][t]['Hx']
                 if 'Hx mean' in self[v][t]:
                     del self[v][t]['Hx mean']
+                if 'Hx anom' in self[v][t]:
+                    del self[v][t]['Hx anom']
                 if 'Misfit' in self[v][t]:
                     del self[v][t]['Misfit']
                 if 'Misfit mean' in self[v][t]:

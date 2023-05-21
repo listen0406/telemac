@@ -967,7 +967,7 @@ class UniParallelRV(RV_with_mean_and_cov):
 # ----------------------
 
 #AP def EnKF_analysis(E, Eo, hnoise, y, upd_a, stats, kObs):
-def EnKF_analysis(E, Eo, hnoise, hpert, y, upd_a, hbht_loc=None, bht_loc=None, stats=None, kObs=None):
+def EnKF_analysis(E, Y, hnoise, hpert, dY, dy, upd_a, hbht_loc=None, bht_loc=None, stats=None, kObs=None):
     """Perform the EnKF analysis update.
 
     This implementation includes several flavours and forms,
@@ -975,6 +975,22 @@ def EnKF_analysis(E, Eo, hnoise, hpert, y, upd_a, hbht_loc=None, bht_loc=None, s
 
     Main references: `bib.sakov2008deterministic`,
     `bib.sakov2008implications`, `bib.hoteit2015mitigating`
+
+    Arguments:
+    - mandatory:
+      E:      control ensemble
+      Y:      Hx ens anomalies (N.B. it replaces DAPPER original Eo argument and the Eo-xo computing)
+      hnoise: Obs noise std err
+      hpert:  Obs perturbation sigma (Relevant only in PertObs upd_a)
+      dY:     Ensemble misfit (N.B. it replaces DAPPER y - Eo computing in PertObs upd_a. Not relevant for other upd_a)
+      dy:     Mean misfit (N.B. it replaces DAPPER y - xo computing. Not relevant for PertObs upd_a)
+      upd_a:  Analysis update method
+    - optional:
+      hbht_loc: localisation in observation space
+      bht_loc:  observation to control localisation
+      stats:    statistics trigger
+      kObs:     sensitivity to observation estimate trigger
+    
     """
     R     = hnoise.C     # Obs noise cov
     N, Nx = E.shape      # Dimensionality
@@ -983,9 +999,9 @@ def EnKF_analysis(E, Eo, hnoise, hpert, y, upd_a, hbht_loc=None, bht_loc=None, s
     mu = np.mean(E, 0)   # Ens mean
     A  = E - mu          # Ens anomalies
 
-    xo = np.mean(Eo, 0)  # Obs ens mean
-    Y  = Eo-xo           # Obs ens anomalies
-    dy = y - xo          # Mean "innovation"
+    #AP xo = np.mean(Eo, 0)  # Obs ens mean      #AP superseeded by Y argument
+    #AP Y  = Eo-xo           # Obs ens anomalies #AP superseeded by Y argument
+    #AP dy = y - xo          # Mean "innovation" #AP superseeded by dy argument
 
     if 'PertObs' in upd_a:
         # Uses classic, perturbed observations (Burgers'98) possibly localised
@@ -1000,7 +1016,8 @@ def EnKF_analysis(E, Eo, hnoise, hpert, y, upd_a, hbht_loc=None, bht_loc=None, s
             KG *= bht_loc
         if stats:
             HK = Y.T @ YC
-        dE = (KG @ (y - D - Eo).T).T
+        #AP dE = (KG @ (y - D - Eo).T).T #AP superseeded by dY argument
+        dE = (KG @ (dY - D).T).T
         E  = E + dE
 
     elif 'Sqrt' in upd_a:
