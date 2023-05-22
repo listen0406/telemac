@@ -335,7 +335,8 @@
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER :: IPOIN2
-      DOUBLE PRECISION :: K
+      DOUBLE PRECISION :: K,TMP
+      DOUBLE PRECISION, PARAMETER :: ALPHA_HEDGES = 0.5D0
 
       !EMPTY DATA TYPES
 
@@ -350,17 +351,32 @@
             ENDIF
 
           !CALCULATE WAVE DIRECTIONS AND FREQUENCY FROM SPECTRUM
+          !note that no transfer to absoulte frequency is done. So wave-current interaction mayb not be taken into account correctly
 
-           CALL FPREAD(FREQ_ROL, TSTOT,NF, NDIRE, NPOIN2, 5.D0)
+!           CALL FPREAD(FREQ_ROL, F,NF, NDIRE, NPOIN2, 5.D0)
+!           CALL FREM01(FREQ_ROL, F,NF, NDIRE, NPOIN2)
+           CALL FREMOY(FREQ_ROL, F,NF, NDIRE, NPOIN2)
+!it seems that this does not matter much!
+!so maybe best to be consistent
+! or add a keyword
 
            !TODO CHCK CONVENTION (CARTESIAN OR NAUTICAL)
-           CALL TETMOY(DIR_ROL, TSTOT, NDIRE,NF,NPOIN2)
+           CALL TETMOY(DIR_ROL, F, NDIRE,NF,NPOIN2)
 
 
-          !CALCULATE WAVE VELOCITIES (C=K/F)
+!To substitute H, the dependency of the shallow water wave propagation speed on the wave height
+!(amplitude dispersion) is exploited using an empirical predictor similar to the one proposed by Hedges (1976) for the nonlinear shallow water phase speed
+!assumed that relation works on Hrms.
+
+          CALL TOTNRJ(VARIAN, F, NF, NDIRE, NPOIN2)
+
+          !CALCULATE WAVE VELOCITIES (C=F/K)
           DO IPOIN2=1,NPOIN2
-             CALL WNSCOU(K  , FREQ_ROL(IPOIN2)  , DEPTH(IPOIN2) )
-             CROL(IPOIN2) =  K/FREQ_ROL(IPOIN2)
+             TMP = 2.0D0*ALPHA_HEDGES*SQRT(2.0D0*MAX(VARIAN(IPOIN2),0.0D0))
+             CALL WNSCOU(K  , FREQ_ROL(IPOIN2)  , DEPTH(IPOIN2)+TMP)
+             CROL(IPOIN2) =  FREQ_ROL(IPOIN2)/K
+!             write (lu,*) ipoin2, crol(ipoin2), DEPTH(IPOIN2), TMP, &
+!               &COS(DIR_ROL(IPOIN2)),SIN(DIR_ROL(IPOIN2)),mesh%x%r(ipoin2)
           ENDDO
 
           !APPLY WAVE DIRECTIONS
