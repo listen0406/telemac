@@ -949,7 +949,7 @@
 !
       CHARACTER(LEN=PATH_LEN) :: SORT2D
 !
-      INTEGER, PARAMETER :: MAXVAR = 38
+      INTEGER, PARAMETER :: MAXVAR = 39
 !
 !     EQUATION SOLVED
 !
@@ -1036,7 +1036,7 @@
 !     BE ABSOLUTLY SURE THAT ALIRE IS SIZE MAXVAR
       PARAMETER ( ALIRE = (/
      &    0,1,1,1,0,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,
-     &    0,0,0,0,0,0,0,0,0,0,0  /) )
+     &    0,0,0,0,0,0,0,0,0,0,0,0  /) )
 !
 !-----------------------------------------------------------------------
 !   DECLARES POINTERS FOR ALIASES

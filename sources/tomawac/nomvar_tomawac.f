@@ -92,7 +92,8 @@
         TEXTE (35) = 'BREAKING RAT                    '
         TEXTE (36) = 'WHITE CAPING                    '
         TEXTE (37) = 'SURFACE ROLLER EM3/S2           '
-        TEXTE (38) = 'BREAKER DISSIP  M2/S            '       
+        TEXTE (38) = 'BREAKER DISSIP  M2/S            '
+        TEXTE (39) = 'ROLLER DISSIP   M3/S3           '
 !-----------------------------------------------------------------------
 !
 !  FRENCH OR OTHER
@@ -136,7 +137,8 @@
         TEXTE (35) = 'TAUX DEFERLEMENT                '
         TEXTE (36) = 'TAUX MOUTONEMENT                '
         TEXTE (37) = 'ROLLER SURFACE EM3/S2           '
-        TEXTE (38) = 'DISSIP BREAKER  M2/S           '
+        TEXTE (38) = 'BREAKER DISSIP  M2/S            '
+        TEXTE (39) = 'ROLLER DISSIP   M3/S3           '
       ENDIF
 !-----------------------------------------------------------------------
 !
@@ -180,6 +182,7 @@
       MNEMO(36)   = 'BETAWC  '
       MNEMO(37)   = 'SRE     '
       MNEMO(38)   = 'DBR     '
+      MNEMO(39)   = 'DSR     '
 !
 !-----------------------------------------------------------------------
 !
