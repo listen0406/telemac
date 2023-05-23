@@ -31,8 +31,9 @@
                     SUBROUTINE THERMAL_FLUXES
 !                   *************************
 !
-     &(TAIR,TWAT,TFRZ,TDEW,CC,VISB,WIND,PLUIE,SUMPH,PHCL,PHRI,PHPS,
-     & PHIB,PHIE,PHIH,PHIP,ANFEM,DT,AT,MARDAT,MARTIM,LAMBD0,CICE)
+     &(TAIR,TWAT,TFRZ,TDEW,CC,VISB,WIND,PLUIE,SNOW,INC_SNOW,SUMPH,PHCL,
+     & PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,ANFEM,DT,AT,MARDAT,MARTIM,LAMBD0,
+     & CICE)
 !
 !***********************************************************************
 ! RICE-2D    V7P2                                          11/11/2016
@@ -79,11 +80,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      LOGICAL, INTENT(IN)             :: INC_SNOW
       INTEGER, INTENT(IN)             :: MARDAT(3),MARTIM(3),CICE
 !
       DOUBLE PRECISION, INTENT(IN)    :: TWAT,ANFEM,TFRZ
       DOUBLE PRECISION, INTENT(IN)    :: TAIR,TDEW,CC,VISB,WIND,PLUIE
-      DOUBLE PRECISION, INTENT(IN)    :: DT,AT
+      DOUBLE PRECISION, INTENT(IN)    :: DT,AT,SNOW
       DOUBLE PRECISION, INTENT(INOUT) :: SUMPH,PHCL,PHRI
       DOUBLE PRECISION, INTENT(INOUT) :: PHPS,PHIB,PHIE,PHIH,PHIP
       DOUBLE PRECISION, INTENT(IN)    :: LAMBD0
@@ -276,17 +278,21 @@
 !       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !       HEAT TRANSFER DUE TO PRECIPITATION
 !       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        IF (VISB.GE.0.D0.AND.VISB.LT.1.D0) THEN
-!         MIN VALUE = 1.0 KM, PHIP = 380.28 W/M^2
-          ASV = 78.5D0 / 86400.D0
+        IF(INC_SNOW) THEN
+          ASV = SNOW / 3600.D0
         ELSE
-!         AT VISB = 10 KM, PHIP = 1.604 W/M^2
-          ASV = (78.5D0 / 86400.D0) * VISB ** (-2.375D0)
-        ENDIF
+          IF (VISB.GE.0.D0.AND.VISB.LT.1.D0) THEN
+!           MIN VALUE = 1.0 KM, PHIP = 380.28 W/M^2
+            ASV = 78.5D0 / 86400.D0
+          ELSE
+!           AT VISB = 10 KM, PHIP = 1.604 W/M^2
+            ASV = (78.5D0 / 86400.D0) * VISB ** (-2.375D0)
+          ENDIF
 !
-!       NO SNOW
-        IF(VISB.LT.1.D-5) THEN ! NO SNOW
-          ASV = 0.D0
+!         NO SNOW
+          IF(VISB.LT.1.D-5) THEN ! NO SNOW
+            ASV = 0.D0
+          ENDIF
         ENDIF
 !
 !       SNOW FALL
@@ -605,7 +611,7 @@
       ENDIF
 !
 !     LAMINAR FLOW
-!     TODO: REMOVE ICETYPE CONDITION WHEN U IS 
+!     TODO: REMOVE ICETYPE CONDITION WHEN U IS
 !           REPLACED BY |U_WATER - U_ICE|
       IF((RE.LT.2200.D0).OR.(ICETYPE.LE.1)) THEN
         WATERICE_HEAT_COEF = ATA*TC_WT/DH

@@ -1,5 +1,9 @@
 Latest developments on main
 ===========================
+
+KHIONE: If snow is given in the meteo file, it is used directly in the
+thermal module, instead of being computed after the visibility value
+
 Python: Add features to MascaretGeoFile class:
  - reading topo-bathy information,
  - reading sediment layers in Courlis geometry files,

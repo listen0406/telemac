@@ -371,12 +371,15 @@ An example of atmospheric data file is given below.
 # RAIN : Rain (in m)
 #
 T         TAIR     CLDC      TDEW      VISBI     SNOW      RAINI     WINDS
-s         degC     tenths    degree               mm        mm        m/s
+s         degC     tenths    degree     km       mm/h      mm/h      m/s
 0.        -10.       0.        0.       1000.      0         0         0.
 3600.     -11.       1.        0.       1000.      0         0         0.
 7200.      -9.       2.        0.       1000.      0         0         0.
 10800.     -8.       0.        0.       1000.      0         0         0.
 \end{lstlisting}
+
+One can note that the rain and the snow must be expressed as intensities,
+and not as cumulative values.
 
 %TODO
 %\subsection{Output files}
