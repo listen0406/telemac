@@ -1,7 +1,10 @@
 ! ASUMPPTIONS:
-!  MEAN WAVE DIRETION NEEDS TO BE AVAILABLE FORM TOMAWAC (DIRMOY_TEL)
-!  MEAN? WAV EPERIOD NEEDS TO BE AVAILABLE FORM TOMAWAC    (FOR NOW PEAK PERIOD: TPR5_TEL)
-! DISSIPATION (ONLY DUE TO DEPH INDUCED BREAKING NEEDSA TO BE AVAILABLE
+!  MEAN WAVE DIRETION NEEDS TO BE AVAILABLE FROM TOMAWAC (DIRMOY_TEL)
+!  MEAN? WAVE PERIOD NEEDS TO BE AVAILABLE FROM TOMAWAC
+! DISSIPATION (ONLY DUE TO DEPH INDUCED BREAKING NEEDS TO BE AVAILABLE\
+! Wave current interaction is not yet taken into account
+! Note that we calculate the "kinematic surface roller energy" (so energy divided by RHO). Unit is m3/s2
+
 
 
       MODULE SURFACE_ROLLER
@@ -64,7 +67,7 @@
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER :: IERR
+      INTEGER :: IERR, I, ip
 !
 !-----------------------------------------------------------------------
 
@@ -83,7 +86,6 @@
          CALL PLANTE(1)
       ENDIF
 
-      !STILL THINK WHAT THE CORRECT TIME STEP IS
       DTROL = DT/DBLE(SUBSTEP_SURFROL)
 
       CALL BIEF_ALLVEC(1,FROL ,'FROL  ',IELM2 , 1 , 2 ,MESH)
@@ -121,7 +123,7 @@
       !INITIAL CONDITIONS
       CALL OS('X=0     ',X=FROL)
       CALL OS('X=0     ',X=FROL_OLD)
-
+      
       IF (DEBUG_SR) THEN
          WRITE (LU,*) 'END INIT_SURF_ROL'
       ENDIF
@@ -174,6 +176,7 @@
           DO I = 1, SUBSTEP_SURFROL
               CALL PROPA_SURF_ROL
               CALL SOURCE_SURF_ROL
+              CALL OS('X=Y     ',X=FROL_OLD,Y=FROL)
           ENDDO
 
 
@@ -237,7 +240,7 @@
     
 
           !CALCULATE WAVE DIRECTIONS AND FREQUENCY FROM SPECTRUM
-          !note that no transfer to absoulte frequency is done. So wave-current interaction mayb not be taken into account correctly
+          !note that no transfer to absoulte frequency is done. So wave-current interaction may not be taken into account correctly
 
 !           CALL FPREAD(FREQ_ROL, F,NF, NDIRE, NPOIN2, 5.D0)
 !           CALL FREM01(FREQ_ROL, F,NF, NDIRE, NPOIN2)
@@ -246,9 +249,7 @@
 !so maybe best to be consistent
 ! or add a keyword
 
-           !TODO CHCK CONVENTION (CARTESIAN OR NAUTICAL)
            CALL TETMOY(DIR_ROL, F, NDIRE,NF,NPOIN2)
-
 
 !To substitute H, the dependency of the shallow water wave propagation speed on the wave height
 !(amplitude dispersion) is exploited using an empirical predictor similar to the one proposed by Hedges (1976) for the nonlinear shallow water phase speed
@@ -256,13 +257,11 @@
 
           CALL TOTNRJ(VARIAN, F, NF, NDIRE, NPOIN2)
 
-          !CALCULATE WAVE VELOCITIES (C=F/K)
+          !CALCULATE WAVE VELOCITIES (C=OMEGA/K)
           DO IPOIN2=1,NPOIN2
              TMP = 2.0D0*ALPHA_HEDGES*SQRT(2.0D0*MAX(VARIAN(IPOIN2),0.0D0))
              CALL WNSCOU(K  , FREQ_ROL(IPOIN2)  , DEPTH(IPOIN2)+TMP)
-             CROL(IPOIN2) =  FREQ_ROL(IPOIN2)/K
-!             write (lu,*) ipoin2, crol(ipoin2), DEPTH(IPOIN2), TMP, &
-!               &COS(DIR_ROL(IPOIN2)),SIN(DIR_ROL(IPOIN2)),mesh%x%r(ipoin2)
+             CROL(IPOIN2) =  DEUPI*FREQ_ROL(IPOIN2)/K
           ENDDO
     
           !APPLY WAVE DIRECTIONS
@@ -272,14 +271,24 @@
           DO IPOIN2=1,NPOIN2
               SIN_DIR(IPOIN2) = SIN(DIR_ROL(IPOIN2))
           ENDDO
-    
+
+          !note that the sin and cos, are chosen such that there is an implicit convertion
+          ! from the nautical directions in TOMAWAC to cartesian ones for the surface rolles
           DO IPOIN2=1,NPOIN2
-              CROLX%R(IPOIN2) = CROL(IPOIN2)*COS_DIR(IPOIN2)
+              CROLX%R(IPOIN2) = CROL(IPOIN2)*SIN_DIR(IPOIN2)
           ENDDO
           DO IPOIN2=1,NPOIN2
-              CROLY%R(IPOIN2) = CROL(IPOIN2)*SIN_DIR(IPOIN2)
+              CROLY%R(IPOIN2) = CROL(IPOIN2)*COS_DIR(IPOIN2)
           ENDDO
-    
+
+          !wetting drying
+          DO IPOIN2=1,NPOIN2
+              IF(DEPTH(IPOIN2).LT.PROMIN) THEN
+                  CROLX%R(IPOIN2)=0.0D0
+                  CROLY%R(IPOIN2)=0.0D0
+              ENDIF
+          ENDDO
+
           IF (DEBUG_SR) THEN
             WRITE (LU,*) 'END PREPO_SURF_ROL'
           ENDIF
@@ -311,7 +320,7 @@
 !>@brief ADVECTION OF SURFACE ROLLERS
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] CF     Quadratic friction coefficient
+
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC
@@ -346,7 +355,7 @@
 
        CALL CHARAC(                                 &
           ! ZERO VARIABLES TOP ADVECT
-     &            FROL,FROL_OLD,1,  &
+     &            FROL_OLD,FROL,1,  &
                   !ADVECTION VELOCITIES; NEW NUMBERING
      &            CROLX,CROLY,                        &
                   !NOT USED
