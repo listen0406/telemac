@@ -74,3 +74,26 @@ This validates the developpements done for all the coupling.
 \label{hm03dcoupling}
 \end{figure}
 
+
+\section{Coupling \telemac{2D} and \tomawac with a wind and a hotstart}
+We give here an example of a coupling between \telemac{2D} and \tomawac with a constant
+wind in space varying linearly in time. The aim is to ensure that the wind is the same
+on both side at every time step. After a hot start we also ensure that it is still the case
+(see Figure \ref{windcouplinghotstart}).
+A first run is done during 500s, then we do a hot start and simulate during 500s. The solution
+is then compared to a solution we call reference solution, i.e. a simulation done during 1000s
+without any hotstart (see Figure \ref{hm0couplinghotstart}).   
+\begin{figure} [!h]
+\centering
+\includegraphicsmaybe{[width=0.85\textwidth]}{../img/wind.png}
+ \caption{Wind in \tomawac before and after hotstart compared to the wind in the reference \telemac{2D} result file}
+\label{windcouplinghotstart}
+\end{figure}
+
+\begin{figure} [!h]
+\centering
+\includegraphicsmaybe{[width=0.85\textwidth]}{../img/waveheight.png}
+\caption{Comparison of the  wave height between the hot start calculation and the reference
+  calculated during 1000s}
+\label{hm0couplinghotstart}
+\end{figure}
