@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TOMAWAC: Continue to make a linear temporal interpolation for the wind or
+the tidal informations, even when you continue a computation. 
+
 KHIONE: If snow is given in the meteo file, it is used directly in the
 thermal module, instead of being computed after the visibility value
 
