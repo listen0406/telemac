@@ -11,7 +11,7 @@
 # RAIN : Rain (in m)
 #tim0,    tair0,  cld0(NEBU), tdew0,    visb0,   snow0,     rain0,    wind0
 T         TAIR     CLDC      TDEW      VISBI     SNOW      RAINI     WINDS
-s         degC     octa      degree               mm        mm        m/s
+s         degC     tenth      degree      km      mm/h      mm/h      m/s
 0         5.6       10        1.1       16.1      0         0         5.1
 300       5.6       10        1.1       16.1      0         0         5.275
 600       5.6       10        1.1       16.1      0         0         5.45
