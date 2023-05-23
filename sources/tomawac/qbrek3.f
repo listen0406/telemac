@@ -2,7 +2,7 @@
                     SUBROUTINE QBREK3
 !                   *****************
 !
-     &( TSTOT , F     , FCAR  , VARIAN, NF    , NDIRE, NPOIN2)
+     &( TSTOT , F     , FCAR  , VARIAN, NF    , NDIRE, NPOIN2,DT)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   23/06/2011
@@ -60,7 +60,7 @@
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)   ::  NF    , NDIRE , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NDIRE,NF),DT
       DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2), FCAR(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: TSTOT(NPOIN2,NDIRE,NF)
 !
@@ -109,7 +109,7 @@
 !....CALCULATE BREAKING DISSPATION (ignoring effect of high frequency tale)
 !
           DO IFF = 1,NF
-            AUX=DFREQ(IFF)*DEUPI/FLOAT(NDIRE)
+            AUX=DFREQ(IFF)*DEUPI/FLOAT(NDIRE)*DT
             DO JP = 1,NDIRE
               DISSIP_BREAK%R(IP) = DISSIP_BREAK%R(IP) +
      &            AUX*BETABR(IP)*F(IP,JP,IFF)
@@ -138,7 +138,7 @@
 !....CALCULATE BREAKING DISSPATION (ignoring effect of high frequency tale)
 !
           DO IFF = 1,NF
-            AUX=DFREQ(IFF)*DEUPI/FLOAT(NDIRE)
+            AUX=DFREQ(IFF)*DEUPI/FLOAT(NDIRE)*DT
             DO JP = 1,NDIRE
               DISSIP_BREAK%R(IP) = DISSIP_BREAK%R(IP) +
      &            AUX*BETABR(IP)*F(IP,JP,IFF)

@@ -696,7 +696,7 @@
           CALL SMALLSCALEBWC(F,NF, NDIRE, NPOIN2, TAUX3, DTSI)
         ENDIF
 
-!
+
 !       8. TRANSFERS DATA FROM NEW TO OLD FOR THE NEXT TIME STEP
 !       ==============================================================
         IF(VENT) THEN
