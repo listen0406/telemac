@@ -1955,10 +1955,10 @@ RUBRIQUE1 =
 'THERMAL BUDGET';'METEOROLOGICAL PROCESSES';'AIR'
 NIVEAU = 1
 AIDE =
-'En metres, visibilite lorsque celle-ci n est pas deja donnee
+'En km, visibilite lorsque celle-ci n est pas deja donnee
 dans un des fichiers meteo.'
 AIDE1 =
-'In meters, visibility used when it is not already provided
+'In km, visibility used when it is not already provided
 within one of the meteo files.'
 
 /NOM = 'PLUIE'
