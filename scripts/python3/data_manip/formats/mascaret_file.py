@@ -1122,6 +1122,7 @@ class Rubens(MascaretFileParent):
             vars_indexes = self.varnames_dict['id']
 
         res = OrderedDict()
+        requested_time = self.times[record]
         self._file.seek(self._times_pos[record])
 
         values = []
@@ -1389,6 +1390,7 @@ class ListingCourlis(MascaretFileParent):
             vars_indexes = self.varnames_dict['id']
 
         res = OrderedDict()
+        requested_time = self.times[record]
         self._file.seek(self._times_pos[record])
 
         values = []
@@ -1988,6 +1990,7 @@ class ptravers(MascaretFileParent):
             all_section_values = []
 
         res = OrderedDict()
+        requested_time = self.times[record]
         all_values = []
 
         self._file.seek(self._times_pos[record])
