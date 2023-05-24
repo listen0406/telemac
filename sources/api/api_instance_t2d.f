@@ -95,6 +95,7 @@
         TYPE(BIEF_OBJ), POINTER :: TE5
         TYPE(BIEF_OBJ), POINTER :: ZF
         TYPE(BIEF_OBJ), POINTER :: H
+        TYPE(BIEF_OBJ), POINTER :: HN
         TYPE(BIEF_OBJ), POINTER :: DH
         TYPE(BIEF_OBJ), POINTER :: DU
         TYPE(BIEF_OBJ), POINTER :: DV
@@ -332,6 +333,7 @@
         INSTANCE_LIST_T2D(ID)%TE5    => TE5
         INSTANCE_LIST_T2D(ID)%ZF     => ZF
         INSTANCE_LIST_T2D(ID)%H      => H
+        INSTANCE_LIST_T2D(ID)%HN      => HN
 !
         INSTANCE_LIST_T2D(ID)%DEBUG  => DEBUG
         IF(ALLOCATED(DEBIT)) THEN

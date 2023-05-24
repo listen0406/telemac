@@ -7,8 +7,7 @@ In \textsc{Gaia}, the bed evolution is computed by solving the mass conservation
 \begin{align}
   (1-\lambda)\frac{\partial (\rho\,z_b)}{\partial t} + \nabla\cdot\mathbf{Q}_{mb}=0
 \end{align}
-with $\mathbf Q_{mb}$ is the vector of mass transport rate per unit width without pores (kg/(m~s)), $\lambda$ is the sediment porosity (keyword \telkey{LAYERS NON COHESIVE BED POROSITY} with default value equal to $0.4$ per layer, and $z_b$ the bed elevation above datum.
-In \textsc{Gaia}, two different morphological accelerators are proposed: ($i$) a morphological factor on the hydrodynamics, which distorts the evolution of the hydrodynamics with respect to the morphodynamics; and ($ii$) a morphological factor on the bed, which distorts the evolution of the morphodynamics with respect to the hydrodynamics. The first option is suitable for river applications accounting for bedload transport whereas the second option is suitable for coastal and estuarine applications as it is compatible with suspended sediment transport processes.
+with $\mathbf Q_{mb}$ is the vector of mass transport rate per unit width without pores (kg/(m~s)), $\lambda$ is the sediment porosity (keyword \telkey{LAYERS NON COHESIVE BED POROSITY}, real value with default value equal to $0.4$ per layer), and $z_b$ the bed elevation above datum.
 
 The solution of the conservative law equation for sediment mass (or Exner equation) can be written with respect to the bottom elevation, as follows:
 
@@ -26,7 +25,7 @@ The deviation of the bed load direction from the flow direction is mainly influe
 
 \gaia{} does not solve equation \eqref{eq:Exner} but solves the Exner equation which has mass as main variable. The equation is obtained writing the conservative law equation for sediment and integrating along the vertical, keeping density in the equation:
 \begin{align}
-(1-\lambda)\frac{\partial \left(\rho z_b\right)}{\partial t} + \nabla\cdot \left(\mathbf Q_{mb} z_b\right) = 0
+(1-\lambda)\frac{\partial \left(\rho z_b\right)}{\partial t} + \nabla\cdot \left(\mathbf Q_{mb}\right) = 0
 \label{eq:Exner_mass}
 \end{align}
 where $\mathbf Q_{mb}=\rho \mathbf Q_b$ is the vector of mass transport rate per unit width without pores (kg/(m~s)).
@@ -36,4 +35,24 @@ where $\mathbf Q_{mb}=\rho \mathbf Q_b$ is the vector of mass transport rate per
 %-------------------------------------------------------------------------------
 The Exner equation can be solved in \gaia{} using a finite element or a finite volume scheme. A property which needs to be satisfied is the layer thickness positivity or the rigid bed condition. \\
 When using the finite element scheme (default option), the equation is solved using the subroutine \texttt{positive\_depths} and in particular the \texttt{NERD} algorithm (\texttt{positive\_depths\_nerd}). This is also one of the scheme used to preserve the water depth positivity when solving the shallow water equations. \\
-To use finite volumes, the following keyword must be activated in the \gaia{}'s steering file: \telkey{FINITE VOLUMES = YES}. Then the scheme will be by default a centred one but an upwind scheme can be chosen setting \telkey{UPWINDING FOR BEDLOAD = 1}.
+To use finite volumes, the following keyword must be activated in the \gaia{}'s steering file: \telkey{FINITE VOLUMES} {\ttfamily = 1}. Then the scheme will be by default a centred one but an upwind scheme can be chosen setting \telkey{UPWINDING FOR BEDLOAD} {\ttfamily = 1}.
+
+%-------------------------------------------------------------------------------
+\subsection{Morphological factor}
+%-------------------------------------------------------------------------------
+The morphological factor is automatically activated setting the coefficient to
+apply to the bed evolution equation through the keyword \telkey{MORPHOLOGICAL
+FACTOR} (real type variable, {\ttfamily = 1}  by default). This factor allows
+to accelerate a morphological simulation by modifying the values of sediment
+flux for bedload transport and the erosion and deposition fluxes for suspended
+transport. This accelerator is based on a constant scale factor applied to the
+divergence operator of the Exner equation for the case of bedload transport
+~\citep{MORGAN2020107088,ROELVINK2006277}. When suspended transport processes
+are considered, the constant scale factor is applied to the net exchange flux
+term at the bed-water interface. It is thus available for all the transport
+modes included in \gaia (suspended, bedload and both simultaneously). \\
+The keyword \telkey{OUTPUT TIME ACCORDING TO MORPHOLOGICAL FACTOR} (logical type
+ variable, {\ttfamily = NO} by default) allows to modify the output time in the
+\gaia result file. When the keyword is set to yes, the output time will be equal
+ to the hydrodynamic time multiplied by the morphological factor while it will
+be equal to the hydrodynamic time in the default case.

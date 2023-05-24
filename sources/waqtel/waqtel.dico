@@ -1855,10 +1855,12 @@ RUBRIQUE1 =
 'WAQ PARAMETERS';'THERMIC';''
 NIVEAU = 1
 AIDE =
-'Variable $e_{\rm{air}}$ dans la documentation.
+'Variable $e_{\rm{air}}$ en 2D or (1-$alb_{lw}$) en 3D dans la
+documentation.
 Pour THERMIC seulement.'
 AIDE1 =
-'Variable $e_{\rm{air}}$ in the documentation.
+'Variable $e_{\rm{air}}$ in 2D or (1-$alb_{lw}$) in 3D in the
+documentation.
 For THERMIC only.'
 /
 NOM = 'COEFFICIENT REPRESENTATIF DE LA COUVERTURE NUAGEUSE'

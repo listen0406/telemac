@@ -1,5 +1,70 @@
 Latest developments on main
 ===========================
+TOMAWAC: Default value of keyword STATIONARY WIND is changed to .FALSE. 
+
+TOMAWAC: Stop the calculation if a stationary wind is given in the TOMAWAC
+steering file while coupled with TELEMAC2D/3D.
+
+TOMAWAC: Keyword NEXT COMPUTATION was not read and not used it is deleted from
+dictionnary.
+
+GAIA: update for morphological factor, changes:
+- keyword MORPHOLOGICAL FACTOR ON BED EVOLUTION is replaced by MORPHOLOGICAL
+FACTOR
+- keyword MORPHOLOGICAL FACTOR ON TIME SCALE is removed
+- new keyword OUTPUT TIME FOR MORPHOLOGICAL FACTOR
+
+GAIA: coefficients of Swart formula are now equal to the ones of the original
+formula, without any truncation.
+
+GAIA: the keyword MINIMAL VALUE OF THE WATER HEIGHT is now used to set
+the deposition rate at zero (before: only erosion rate was set to zero
+according to this keyword).
+
+GAIA: add Apsley and Stansby formulation for slope effect as well as for
+sliding. New test case to check sliding. Keyword SEDIMENT SLIDE is now an
+integer.
+
+GAIA: fix index shift for ALIRE array (COMPUTATION CONTINUED)
+
+GAIA: fix bug for FLOCCULATION FORMULA and HINDERED SETTLING FORMULA. These
+keywords were not read in GAIA
+
+GAIA: fix units for CVSM serafin output file.
+
+GAIA: fix the CVSM output period for output of specified nodes in order to
+respect the value set in the steering file.
+
+Python: fix TelemacFile.meshz so that it actually returns the Z coordinates.
+
+TELEMAC-2D: add failure criteria for breach initiation.
+
+STBTEL: fix an issue when interpolating with 4 bathymetry files.
+
+GAIA: fix a coefficient in the bedload formulas of Engelund-Hansen
+according to the value given by the literature.
+
+Python: Telapy for TELEMAC-2D RESTART MODE
+
+TELEMAC-2D: Fortran API for RESTART MODE for perfect restart
+
+TOMAWAC: add frequential ratio, number of frequencies and directions,
+energyspectrum and variables to deal with white capping in api.
+
+Python: Matrix dimension problem fixed for TELEMAC-2D matrices in TelApy.
+
+TELEMAC-2D/TELEMAC-3D: fix bug with MOD if RESTART FILE PRINTOUT PERIOD = 0
+for gfortran 10.2.1 with debug options
+
+TELEMAC-2D/TELEMAC-3D: fix bug when adding particles (no need to compute
+if through an open boundary)
+
+TELEMAC-3D: fix bug when computing ZFLOT in sequential for drogues
+
+TELEMAC-3D: wrong computation of global number index of node in BORD3D
+in parallel
+
+GAIA: fix bug for bed model with consolidation when computation continued
 
 TELEMAC-3D: enable stochastic diffusion model to be activated by keyword
 STOCHASTIC DIFFUSION MODEL for particle tracking with drogues
@@ -1060,4 +1125,3 @@ Documentation
 
 - New developer guide in documentation/Misc/developer_guide.
 - LaTeX documentation in folder documentation.
-

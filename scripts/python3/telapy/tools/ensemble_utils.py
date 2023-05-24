@@ -1122,7 +1122,7 @@ class EnsObs(EnsDict):
                                 if inter.geom_type == 'Point':
                                     loc.append((inter.x, inter.y))
                                 else:
-                                    loc.extend([(point.x,point.y) for point in inter])
+                                    loc.extend([(point.x,point.y) for point in inter.geoms])
 
                         self[v][t]['loc'].append(loc)
 
@@ -1230,6 +1230,8 @@ class EnsObs(EnsDict):
                     del self[v][t]['Hx']
                 if 'Hx mean' in self[v][t]:
                     del self[v][t]['Hx mean']
+                if 'Hx anom' in self[v][t]:
+                    del self[v][t]['Hx anom']
                 if 'Misfit' in self[v][t]:
                     del self[v][t]['Misfit']
                 if 'Misfit mean' in self[v][t]:

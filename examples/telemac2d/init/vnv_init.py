@@ -150,7 +150,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_seq:T2DRES',
                             'vnv_par:T2DRES',
-                            eps=[4.E-4, 2.E-4, 2.E-5, 4.E-5, 1.E-15, 1.E-6, 1.E-9, 2.E-5])
+                            eps=[4.E-4, 3.E-4, 2.E-5, 4.E-5, 1.E-15, 1.E-6, 1.E-9, 2.E-5])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_no_water_seq:T2DRES',

@@ -46,7 +46,8 @@
       USE INTERFACE_GAIA_BEDLOAD, EX => CVSP_MAIN_GAIA
       USE DECLARATIONS_GAIA, ONLY: CVSMOUTPUT,CVSM_OUT,CVSM_OUT_FULL,
      &                                PRO_D,PRO_MAX,PRO_MAX_MAX,PERCOU,
-     &                                HN,LT,DT,MESH,Z,PRO_F,ZR
+     &                                HN,LT,DT,MESH,Z,PRO_F,ZR,
+     &                                CVSMPPERIOD
 !
       USE DECLARATIONS_SPECIAL
       USE CVSP_OUTPUTFILES_GAIA, ONLY: CP
@@ -245,6 +246,8 @@
 !-----------------------------------------------------------------------
 ! PRINT OUT SORTING PROFILE FOR SELECTED GLOBAL POINT NUMBERS!INSERT
 !-----------------------------------------------------------------------
+      CVSM_OUT  = .FALSE.
+      IF(CVSMPPERIOD*(LT/CVSMPPERIOD).EQ.LT) CVSM_OUT = .TRUE.  
 !
       IF((CVSM_OUT).OR.(CVSP_DB_GAIA(-1,-1).EQV..TRUE.)) THEN
 ! WRITES THE FULL VSP AS SERAFIN

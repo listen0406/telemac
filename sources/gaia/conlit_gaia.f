@@ -106,12 +106,12 @@
 !
 !         READING BOUNDARY CONDITION FILE WITH SOLID DISCHARGE
 !
-      IF(CHARR) THEN
-!     AVOID OVERRIDING WITH SUSPENDED SEDIMENT TRANSPORT
-          IF(GAI_FILES(GAILIQ)%NAME(1:1).NE.' ') THEN
+            IF(CHARR) THEN
+!           AVOID OVERRIDING WITH SUSPENDED SEDIMENT TRANSPORT
+              IF(GAI_FILES(GAILIQ)%NAME(1:1).NE.' ') THEN
                 SOLDIS(IFRLIQ)=QGL_GAIA(IFRLIQ,AT0)
-          ENDIF
-      ENDIF
+              ENDIF
+            ENDIF
 
             CALL DISIMP_GAIA(SOLDIS(IFRLIQ),Q2BOR,NUMLIQ%I,IFRLIQ,
      &                  NSOLDIS,T5,T1,
@@ -128,11 +128,10 @@
 ! --TEMPORARY!!-- RATIO_SAND NEED TO BE REPLACED BY A GENERAL VARIABLE
 ! (NOT RELATED TO ONLY SANDS)
                       IF(NPROP.EQ.0) THEN
-                  QBOR%ADR(I)%P%R(K)= RATIO_SAND(ISAND,1,MESH%NBOR%I(K))
-     &                                * T1%R(K)
+                        QBOR%ADR(I)%P%R(K)=
+     &                        RATIO_SAND(ISAND,1,MESH%NBOR%I(K))*T1%R(K)
                       ELSE
-                  QBOR%ADR(I)%P%R(K)= RATIO_DEBIMP(ISAND)
-     &                                * T1%R(K)
+                        QBOR%ADR(I)%P%R(K)=RATIO_DEBIMP(ISAND)*T1%R(K)
                       ENDIF
                     ENDIF
                   ENDDO
@@ -142,8 +141,7 @@
               DO K=1,NPTFR
                 IF(NUMLIQ%I(K).EQ.IFRLIQ.AND.
      &             LIQBOR%I(K).EQ.KENT) THEN
-                  IF(.NOT.SEDCO(1))
-     &               QBOR%ADR(1)%P%R(K)=T1%R(K)
+                  IF(.NOT.SEDCO(1)) QBOR%ADR(1)%P%R(K)=T1%R(K)
                 ENDIF
               ENDDO
             ENDIF

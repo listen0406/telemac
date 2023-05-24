@@ -136,6 +136,7 @@ def enkf_bkg_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
 
     settings = {'cas file': os.path.join('.', 'T2DCAS'),
                 'mpi procs': 2,
+                'rst file': 'restart_2dr.slf',
                 'res file': 'sortie_2dr.slf',
                 'user procedure': None,
                 'workdir prefix': os.path.join('workspace', 'Channel_Enkf')}
@@ -301,6 +302,7 @@ def enkf_ana_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
 
     settings = {'cas file': os.path.join('.', 'T2DCAS'),
                 'mpi procs': 2,
+                'rst file': 'restart_2dr.slf',
                 'res file': 'sortie_2dr.slf',
                 'user procedure': None,
                 'workdir prefix': os.path.join('workspace', 'Channel_Enkf')}
@@ -417,6 +419,7 @@ def enkf_fct_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
 
     settings = {'cas file': os.path.join('.', 'T2DCAS'),
                 'mpi procs': 2,
+                'rst file': 'restart_2dr.slf',
                 'res file': 'sortie_2dr.slf',
                 'user procedure': None,
                 'workdir prefix': os.path.join('workspace', 'Channel_Enkf')}

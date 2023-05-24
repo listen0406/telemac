@@ -18,6 +18,7 @@
       USE COUPLE_MOD
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
+      USE DECLARATIONS_GAIA, ONLY: KSCALC
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
       USE INTERFACE_TELEMAC2D
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
@@ -1139,9 +1140,11 @@
             CALL OS('X=0     ',X=DHN)
           ENDIF
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART MODE'
+          COMPRST = 0
           CALL BIEF_DESIMP(T2D_FILES(T2DRST)%FMT,VARSOR,NPOIN,
      &                     T2D_FILES(T2DRST)%LU,AT,LT,
-     &                     1,NIT,SOREST,SORIS2,MAXVAR,TEXTE,0,0)
+     &                     1,NIT,SOREST,SORIS2,MAXVAR,TEXTE,0,0,
+     &                     IIMP=.FALSE., COMPGRAPH=COMPRST)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
         ENDIF
 !
@@ -1458,6 +1461,31 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA_INIT'
           CALL CONFIG_CODE(1)
           LEOPRD_CHARR=LEOPRD
+!
+!         CHECKS ROUGHNESS LAWS IN CASE OF DUNE PREDICTOR
+          IF(KSCALC) THEN
+            IF(FRICTB) THEN
+              DO I=1,NPOIN
+                IF(NKFROT%I(I).NE.5) THEN
+                  WRITE(LU,*) 'IN CASE OF DUNE PREDICTOR, '//
+     &                        'LAW OF BOTTOM FRICTION MUST BE '//
+     &                        'NIKURADSE IN TELEMAC'
+                  WRITE(LU,*) '(= 5)'
+                  CALL PLANTE(1)
+                  STOP
+                ENDIF
+              ENDDO
+            ELSE
+              IF(KFROT.NE.5) THEN
+                WRITE(LU,*) 'IN CASE OF DUNE PREDICTOR, '//
+     &                      'LAW OF BOTTOM FRICTION MUST BE '//
+     &                      'NIKURADSE IN TELEMAC'
+                WRITE(LU,*) '(= 5)'
+                CALL PLANTE(1)
+                STOP
+              ENDIF
+            ENDIF
+          ENDIF
 !
         ENDIF
 !

@@ -24,9 +24,9 @@
 /---SYSTEME-TELEMAC--------------------------------------GAIA-----------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 1-3,7-9,11-12,14-16,23-30,33-34,39-47,51-52,54-54,58-67,251 OUT OF  44
-/ REAL INDEX USED: 3-13,16-16,18-18,21-22,24-29,32-38,40-45,51-53,258-263 OUT OF  43
-/ LOGICAL INDEX USED: 1-5,7-11,14-16,18-18,20-20,22-22,25-27,29-32,34-34,59-59,61 OUT OF  26
+/ INTEGER INDEX USED: 1-3,7-9,11-12,14-16,20-20,23-30,33-34,39-47,51-52,54-54,58-67,251 OUT OF  45
+/ REAL INDEX USED: 3-13,16-16,18-18,21-22,24-29,32-38,40-45,51-53,258-262 OUT OF  42
+/ LOGICAL INDEX USED: 1-11,14-16,18-18,22-22,25-27,29-32,34-34,59-59,61 OUT OF  26
 / STRING INDEX USED: 1-3,6-9,11-13,16-16,22-22,27-27,30-31,33-42,53-53,55-55,59-60,64-64,69-70,100 OUT OF  33
 /
 /-----------------------------------------------------------------------
@@ -3236,17 +3236,35 @@ COMPORT =
 'DISPLAY %EFFET DE PENTE% = OUI'
 NIVEAU = 2
 AIDE =
-'1 : formule de Koch et Flokstra, modifie le transport solide
-            mot cle associe : BETA
-        2 : formule de Soulsby, modifie la contrainte seuil, ne peut
-            donc etre utilisee que avec une formule a seuil.
-            mot cle associe : ANGLE DE REPOS DU SEDIMENT'
+'Choix possible:
+\begin{itemize}
+\item 1 : formule de Koch et Flokstra, modifie le transport solide.
+ Mot cle associe : \telkey{BETA}.
+\item 2 : formule de Soulsby, modifie la contrainte seuil, ne peut
+ donc etre utilisee que avec une formule a seuil.
+ Mot cle associe : \telkey{ANGLE DE FROTTEMENT DU SEDIMENT}.
+\item 3 : formule de Apsley and Stansby, modifie la contrainte seuil,
+ne peut donc etre utilisee que avec une formule a seuil.
+Mot cle associe : \telkey{ANGLE DE FROTTEMENT DU SEDIMENT}.
+\item 4 : formule de Apsley and Stansby, modifie la contrainte seuil,
+ne peut donc etre utilisee que avec une formule a seuil et avalanche
+effect. Mot cle associe : \telkey{ANGLE DE FROTTEMENT DU SEDIMENT}
+\end{itemize}'
 AIDE1 =
-'1 : formula of Koch et Flokstra, modification of bed load
-             linked keyword : BETA
-         2 : formula of Soulsby, modification critical shear stress,
-             can only be used with a threshold fomula
-             linked keyword : FRICTION ANGLE OF THE SEDIMENT'
+'Possible choices:
+\begin{itemize}
+\item 1: formula of Koch et Flokstra, modification of bed load
+linked keyword : \telkey{BETA}.
+\item 2 : formula of Soulsby, modification critical shear stress,
+can only be used with a threshold fomula.
+Linked keyword : \telkey{FRICTION ANGLE OF THE SEDIMENT}
+\item 3 : formula of Apsley and Stansby, modification of critical
+shear stress and the bed load.
+Linked keyword: \telkey{FRICTION ANGLE OF THE SEDIMENT}
+\item 4 : formula of Apsley and Stansby, modification of critical
+shear stress and the bed load and additionally avalanching.
+Linked keyword: ANGLE DE FROTTEMENT DU SEDIMENT
+\end{itemize}'
 /
 NOM = 'ANGLE DE FROTTEMENT DU SEDIMENT'
 NOM1 = 'FRICTION ANGLE OF THE SEDIMENT'
@@ -3314,11 +3332,11 @@ AIDE1 =
 /
 NOM = 'GLISSEMENT DU SEDIMENT'
 NOM1 = 'SEDIMENT SLIDE'
-TYPE = LOGICAL
+TYPE = INTEGER
 INDEX = 20
-TAILLE = 0
-DEFAUT = NON
-DEFAUT1 = NO
+TAILLE = 1
+DEFAUT = 0
+DEFAUT1 = 0
 MNEMO = 'SLIDE'
 RUBRIQUE =
 'NON COHESIF';'STRUCTURE DU LIT';'AVANCE'
@@ -3326,11 +3344,21 @@ RUBRIQUE1 =
 'NON COHESIVE';'BED STRUCTURE';'ADVANCED'
 NIVEAU = 2
 AIDE =
-'Prise en compte de la pente d''equilibre du sable donnee par le
-mot-cle ANGLE DE FROTTEMENT DU SEDIMENT'
+'two choices of formulas, both take \telkey{FRICTION ANGLE OF THE
+SEDIMENT} into account:
+\begin{itemize}
+\item 0: No sliding
+\item 1: Sliding classic
+\item 2: Avalanching according Apsley & Stansby
+\end{itemize}'
 AIDE1 =
-'If yes, the key-word FRICTION ANGLE OF THE SEDIMENT is taken
-into account for slope stability'
+'Two choices of formulas, both take \telkey{FRICTION ANGLE OF THE
+SEDIMENT} into account:
+\begin{itemize}
+\item 0: No sliding
+\item 1: Sliding classic
+\item 2: Avalanching according Apsley and Stansby
+\end{itemize}'
 /
 NOM = 'EFFET DE PENTE'
 NOM1 = 'SLOPE EFFECT'
@@ -3441,8 +3469,8 @@ Should be chosen between 0.75 (rough bottom) and 1 (smooth bottom)'
 ////////////////////////////////////////////////////////////////////////
 ///// 22.1-GENERAL
 ////////////////////////////////////////////////////////////////////////
-NOM = 'FACTEUR MORPHOLOGIQUE SUR L''ECHELLE DES TEMPS'
-NOM1 = 'MORPHOLOGICAL FACTOR ON TIME SCALE'
+NOM = 'FACTEUR MORPHOLOGIQUE'
+NOM1 = 'MORPHOLOGICAL FACTOR'
 TYPE = REAL
 INDEX = 262
 TAILLE = 1
@@ -3455,27 +3483,29 @@ RUBRIQUE1 =
 'NON COHESIVE';'BEDLOAD';''
 NIVEAU = 1
 AIDE =
-'Coefficient d''amplification de l''echelle des temps'
+'Coefficient d''amplification de l''evolution du lit'
 AIDE1 =
-'amplification coefficient of time scale'
+'Amplification coefficient for bed evolution'
 /
-NOM = 'FACTEUR MORPHOLOGIQUE SUR L''EVOLUTION DU LIT'
-NOM1 = 'MORPHOLOGICAL FACTOR ON BED EVOLUTION'
-TYPE = REAL
-INDEX = 263
+NOM = 'TEMPS DE SORTIE CORRESPONDANT AU FACTEUR MORPHOLOGIQUE'
+NOM1 = 'OUTPUT TIME ACCORDING TO MORPHOLOGICAL FACTOR'
+TYPE = LOGICAL
+INDEX = 6
 TAILLE = 1
-DEFAUT = 1.
-DEFAUT1 = 1.
-MNEMO = 'MOFAC\_BED'
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'OUTPUT\_MOFAC'
 RUBRIQUE =
 'NON COHESIF';'CHARRIAGE';''
 RUBRIQUE1 =
 'NON COHESIVE';'BEDLOAD';''
 NIVEAU = 1
 AIDE =
-'Coefficient d''amplification de l''evolution du lit'
+'Si oui le temps ecrit dans le fichier resultat de \gaia correspond
+au temps de l''hydrodynamique multiplié par le facteur morphologique.'
 AIDE1 =
-'amplification coefficient of bed evolution'
+'If yes the output time in the \gaia result file will be equal
+to the hydrodynamic time multiplied by the morphological factor.'
 /
 NOM = 'PROFONDEUR MINIMUM POUR LE CHARRIAGE'
 NOM1 = 'MINIMUM DEPTH FOR BEDLOAD'

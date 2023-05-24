@@ -129,12 +129,12 @@
       TYPE(BIEF_OBJ), TARGET :: EBOR
 !
 !>    Imposed solid transport at the boundary
-!!    In m3/s, for every class
+!!    In kg/s, for every class
 !
       TYPE(BIEF_OBJ), TARGET :: QBOR
 !
 !>    Imposed solid transport at the boundary
-!!    In m2/s, total, read in the boundary conditions file
+!!    In kg/m/s, total, read in the boundary conditions file
 !
       TYPE(BIEF_OBJ), TARGET :: Q2BOR
 !
@@ -260,7 +260,7 @@
 !>    Correction of critical Shields for sloping bed effect
 !
       TYPE(BIEF_OBJ), TARGET :: COEFCR
-!      
+!
 !>    Liquid boundary numbering
 !
       TYPE(BIEF_OBJ), TARGET :: NUMLIQ
@@ -305,6 +305,10 @@
 !>    Ripple bed roughness
 !
       TYPE(BIEF_OBJ), TARGET :: KSR
+
+!>    Bed roughness from telemac at first time step
+!
+      TYPE(BIEF_OBJ), TARGET :: KS_T0
 !
 !>    Mean diameter of active-layer
 !
@@ -747,6 +751,11 @@
 !
       INTEGER SLOPEFF
 !
+!>    Sediment slide
+!
+      INTEGER SLIDE
+!
+!
 ! NON-EQUILIBRIUM BEDLOAD AND NON-UNIFORM BED MATERIA (BMD AND MGDL)
 ! --------
 !
@@ -1024,10 +1033,6 @@
 !
       LOGICAL :: DEBU
 !
-!>    Sediment slide
-!
-      LOGICAL :: SLIDE
-!
 !>    Cohesive sediments (for each class)
 !
       LOGICAL :: SEDCO(NSICLM)
@@ -1091,6 +1096,10 @@
 !>    Logical for trigonometrical convention in wave file
 !
       LOGICAL :: CONV_WAVES
+!
+!>    Logical for output time according to morphological factor
+!
+      LOGICAL :: OUTPUT_MOFAC
 !
 !-----------------------------------------------------------------------
 !
@@ -1260,7 +1269,7 @@
 !
       DOUBLE PRECISION :: PI
 !
-!>    Meyer Peter Mueller-Coefficient
+!>    Meyer-Peter and Mueller coefficient
 !
       DOUBLE PRECISION, TARGET :: MPM
 !
@@ -1268,29 +1277,23 @@
 !
       DOUBLE PRECISION, TARGET :: ALPHA
 !
-!>    Morphological factor on the hydrodynamics: distorts
-!!    the evolution of the hydrodynamics with respect to
-!!    the morphodynamics: the end time of the simulation is
-!!    going to be MOFAC times the end time asked for by the
-!!    user. One hydrodynamics step is done every MOFAC
-!!    morphodynamic step. Its use is recommended in fluvial
-!!    cases to decrease computational times. Beware that it
-!!    requires to distort the hydrodynamics forcing
+!     >    Morphological factor: classical approach as
+!!    described by Warner et al (2008), based on the
+!!    multiplication of bedload fluxes (bedload),
+!!    and erosion and deposition rates (suspension).
+!!    When activated, the final simulation time
+!!    will be equal to MOFAC x total simulation time
+!!    provided by the user. In other words, one
+!!    hydrodynamics step is done every MOFAC
+!!    morphodynamic step.
+!!    Special attention must be put as the application of
+!!    the morphodynamics factor requires to distort
+!!    the hydrodynamics forcing
 !!    (for example the hydrograph at the entrance of
-!!    the domain) with the same factor - this is up to the user.
-!!    Beware with the use of suspension because erosion/
-!!    deposition is distorted but not the bedload...
+!!    the domain) with the same factor: accounting for
+!!    this requirement is responsability of the end user.
 !
       DOUBLE PRECISION :: MOFAC
-!
-!>    Morphological factor on the bed: distorts the
-!!    evolution of the morphodynamics with respect to the
-!!    hydrodynamics: the morphodynamics time step size is
-!!    MOFAC times the hydrodynamics time step size.
-!!    Its use is recommended in maritime cases to decrease
-!!    computational times. It is compatible with the use of
-!!    suspension
-      DOUBLE PRECISION :: MOFAC_BED
 !
 !>    Parameter used for clipping variables or testing
 !!    values against zero

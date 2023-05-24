@@ -8,6 +8,7 @@
 """
 
 import os
+
 import numpy as np
 from telapy.api.api_module import ApiModule
 from utils.exceptions import TelemacException
@@ -58,52 +59,72 @@ class Telemac2d(ApiModule):
         super(Telemac2d, self).__init__("t2d", casfile, user_fortran,
                                         dicofile, lang, stdout,
                                         comm, recompile, log_lvl=log_lvl)
-        self.hsave = None
-        self.usave = None
-        self.vsave = None
-        self.depth = None
-        self.u_vel = None
-        self.v_vel = None
 
-        self.itrub = None
-        self.nbTrac = None
-        self.aksave = None
-        self.epsave = None
-        self.tracsave = None
+        self._saved = {}
+
+    def _save_variable(self, variable, block_len=1):
+        """
+        Save a variable in an instance dictionary.
+        
+        @param variable (string) The variable name.
+        @param block_len (int) The number of elements of a block variable.
+        """
+        self._saved[variable] = []
+        for i in range(block_len):
+            value = self.get_array(f'MODEL.{variable}', i)
+            self._saved[variable].append(value)
 
     def save_state(self):
         """
-        Save the hydraulic state
+        Save the hydraulic state and variables required for a complete restart.
         """
-        self.itrub = self.get('MODEL.ITURB')
-        self.nbTrac = self.get('MODEL.NTRAC')
-        self.hsave = self.get_array('MODEL.WATERDEPTH')
-        self.usave = self.get_array('MODEL.VELOCITYU')
-        self.vsave = self.get_array('MODEL.VELOCITYV')
-        if self.itrub == 3:
-            self.aksave = self.get_array('MODEL.AK')
-            self.epsave = self.get_array('MODEL.EP')
+        # Prepare the description of the saved state
+        iturb = self.get('MODEL.ITURB')
+        ntrac = self.get('MODEL.NTRAC')
+        iordrh = self.get('MODEL.IORDRH')
+        iordru = self.get('MODEL.IORDRU')
+        seccurrents = self.get('MODEL.SECCURRENTS')
+        nestor = self.get('MODEL.NESTOR')
 
-        if self.nbTrac > 0:
-            for k in range(self.nbTrac):
-                self.tracsave[k] = self.get_array('MODEL.TRACER')
+        self._saved = {}
+
+        # Basic hydraulic state
+        self._save_variable('WATERDEPTH')
+        self._save_variable('VELOCITYU')
+        self._save_variable('VELOCITYV')
+        # Mutable parameters for controlled friction
+        self._save_variable('CHESTR')
+        # Turbulence scheme
+        if iturb == 3:
+            self._save_variable('AK')
+            self._save_variable('EP')
+        if iturb == 6:
+            self._save_variable('VISCSA')
+        # Increments
+        if iordrh in (1,2):
+            self._save_variable('INCWATERDEPTH')
+            if iordrh == 2:
+                self._save_variable('INCWATERDEPTHN')
+        if iordru == 2:
+            self._save_variable('INCVELOCITYU')
+            self._save_variable('INCVELOCITYV')
+        # Secondary currents
+        if seccurrents:
+            self._save_variable('SEC_R')
+        # Reference level for NESTOR
+        if nestor:
+            self._save_variable('ZREFLEVEL')
+        # Tracers
+        if ntrac > 0:
+            self._save_variable('TRACER', ntrac)
 
     def restore_state(self):
         """
-        Restore the hydraulic state
+        Restore the hydraulic state.
         """
-        if self.hsave is None:
-            raise Exception('Error: unable to restore the hydraulic state.'
-                            '\nNo saved state found')
-        self.set_array('MODEL.WATERDEPTH', self.hsave)
-        self.set_array('MODEL.VELOCITYU', self.usave)
-        self.set_array('MODEL.VELOCITYV', self.vsave)
-        if self.itrub == 3:
-            self.set_array('MODEL.AK', self.aksave)
-            self.set_array('MODEL.EP', self.epsave)
-        if self.nbTrac > 0:
-            for k in range(self.nbTrac):
-                self.set_array('MODEL.TRACER', self.tracsave[k])
+        for variable, array in self._saved.items():
+            for index, value in enumerate(array):
+                self.set_array(f'MODEL.{variable}', value, index)
 
     def get_state(self):
         """
@@ -111,10 +132,10 @@ class Telemac2d(ApiModule):
 
         @returns the hydraulic state: depth (m) .. u_vel (m/s) .. v_vel (m/s)
         """
-        self.depth = self.get_array('MODEL.WATERDEPTH')
-        self.u_vel = self.get_array('MODEL.VELOCITYU')
-        self.v_vel = self.get_array('MODEL.VELOCITYV')
-        return self.depth, self.u_vel, self.v_vel
+        depth = self.get_array('MODEL.WATERDEPTH')
+        u_vel = self.get_array('MODEL.VELOCITYU')
+        v_vel = self.get_array('MODEL.VELOCITYV')
+        return depth, u_vel, v_vel
 
     def set_state(self, hval, uval, vval):
         """

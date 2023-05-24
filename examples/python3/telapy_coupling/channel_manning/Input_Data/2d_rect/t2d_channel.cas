@@ -2,8 +2,8 @@
 //                        OPTIONS GENERALES
 //----------------------------------------------------------------------
 TITRE : 'TELEMAC-2D - CAS SIMPLE1 - Initiation - Calcul numero 1'
-FICHIER DES CONDITIONS AUX LIMITES = T2DCLI
-FICHIER DE GEOMETRIE = T2DGEO
+FICHIER DES CONDITIONS AUX LIMITES = t2d_channel.cli
+FICHIER DE GEOMETRIE = geo_channel.slf
 FICHIER DES RESULTATS = T2D_Resultats.slf
 VARIABLES POUR LES SORTIES GRAPHIQUES             = 'U,V,S,B,H,Q'
 VARIABLES A IMPRIMER                              = ''

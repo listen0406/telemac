@@ -171,12 +171,12 @@
       IF (MOTCAR(ADRES(4,17)).NE.' ') THEN
         NBFOND = NBFOND + 1
         FOND(NBFOND) = MOTCAR(ADRES(4,17))
-        NOMFRC = MOTCAR(ADRES(4,17))
+        NOMSOU = MOTCAR(ADRES(4,17))
       ENDIF
       IF (MOTCAR(ADRES(4,18)).NE.' ') THEN
         NBFOND = NBFOND + 1
         FOND(NBFOND) = MOTCAR(ADRES(4,18))
-        NOMSOU = MOTCAR(ADRES(4,18))
+        NOMFRC = MOTCAR(ADRES(4,18))
       ENDIF
 !
       NOMGEO = MOTCAR( ADRES(4, 5) )

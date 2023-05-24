@@ -104,10 +104,10 @@
         WRITE(UNIT=VLABEL, FMT='(A5,I2,A25)') 'FRACTION_CLASS_',I-3
         UR3D_FILES_LABELS(I) = VLABEL
       ENDDO
-! EXAMPLE FOR MANUALLY OVERWRITTING LEN=32
-      UR3D_FILES_LABELS(1)= 'Z [M] ' !'PROFILE_ELEVATION               '
-      UR3D_FILES_LABELS(2)= 'PROFILE_D50 [M]                 '
-      UR3D_FILES_LABELS(3)= 'PROFILE_ERROR [-]               '
+! EXAMPLE FOR MANUALLY OVERWRITING LEN=32
+      UR3D_FILES_LABELS(1)= 'Z               M               '
+      UR3D_FILES_LABELS(2)= 'PROFILE_D50     M               '
+      UR3D_FILES_LABELS(3)= 'PROFILE_ERROR                   '
 !
 !-----------------------------------------------------------------------
 ! SET HERE THE NAMES OF THE PRINTOUT VARIABLES FOR THE USER FILE VSPHYD
@@ -117,12 +117,12 @@
 !        UR2DHYD_FILES_OUTVAR(I) = .TRUE.
 !      ENDDO
 !      !'Z [M] AND ZF [M]                '
-!      UR2DHYD_FILES_LABELS(1)= 'Z [M]                           '
-!      UR2DHYD_FILES_LABELS(2)= 'U [M/S]                         '
-!      UR2DHYD_FILES_LABELS(3)= 'V [M/S]                         '
-!      UR2DHYD_FILES_LABELS(4)= 'W [M/S]                         '
-!      UR2DHYD_FILES_LABELS(5)= 'SCALAR VELOCITY [M/S]           '
-!      UR2DHYD_FILES_LABELS(6)= 'TAU [N/M**2]                    '
+!      UR2DHYD_FILES_LABELS(1)= 'Z               M               '
+!      UR2DHYD_FILES_LABELS(2)= 'U               M/S             '
+!      UR2DHYD_FILES_LABELS(3)= 'V               M/S             '
+!      UR2DHYD_FILES_LABELS(4)= 'W               M/S             '
+!      UR2DHYD_FILES_LABELS(5)= 'SCALAR VELOCITY M/S             '
+!      UR2DHYD_FILES_LABELS(6)= 'TAU             N/M**2          '
 !
 !-----------------------------------------------------------------------
 ! ALLOCATES THE BLOCK CONNECTING A VARIABLE NAME TO ITS ARRAY
