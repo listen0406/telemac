@@ -513,25 +513,9 @@ class Telemac2DStudy(object):
         if self.t2d_inpd:
             self.t2d_inpd = os.path.realpath(self.t2d_inpd)
 
-        # Fields of interest
-        self.has_fields = False
-        if self.wmast:
-            self.out_fields = EnsFields()
-            self.has_fields = fields is not None and len(fields) > 0
-        self.has_fields = self.wcomm.bcast(self.has_fields, root=0)
-        if self.has_fields:
-            self.fld_t_init = False
-            self.in_fields = self.wcomm.bcast(EnsFields(fields), root=0)
-            if self.wmast:
-                if self.sgl_run:
-                    self.out_fields['Properties'] = {'Run': 'Single'}
-                else:
-                    self.out_fields['Properties'] = {'Run': 'Ensemble'}
-                for v in self.in_fields.vars:
-                    self.out_fields[v] = {}
-
         # Observations
         self.has_obs = False
+        self.has_obs_fields = False
         if self.wmast:
             self.obs = EnsObs()
             self.has_obs = obs is not None and len(obs) > 0
@@ -547,7 +531,23 @@ class Telemac2DStudy(object):
                         if 'std' in obs[v][t]:
                             if not isinstance(obs[v][t]['std'], np.ndarray):
                                 obs[v][t]['std'] = np.array(obs[v][t]['std'], dtype=np.float64)
+                        if 'instr' in obs[v][t]:
+                            instrs = [' '.join(k.lower().split()) for k in obs[v][t]['instr']]
+                            chv_id = [i for i in range(len(obs[v][t]['pos'])) if 'chan' in instrs[i]]
+                            if len(chv_id) > 0:
+                                if not self.has_obs_fields:
+                                    obs_fields = EnsFields()
+                                    if 'Properties' in self.obs:
+                                        obs_fields['Properties'] = deepcopy(self.obs['Properties'])
+                                    else:
+                                        obs_fields['Properties'] = {'time origin': 'absolute'}
+                                    self.has_obs_fields = True
+                                if v.upper()[0] not in obs_fields:
+                                    obs_fields[v.upper()[0]] = {'timelist':[]}
+                                obs_fields[v.upper()[0]]['timelist'].append(t)
+
         self.has_obs = self.wcomm.bcast(self.has_obs, root=0)
+        self.has_obs_fields = self.wcomm.bcast(self.has_obs_fields, root=0)
         if self.has_obs:
             self.obs_t_init = False
             if self.wmast:
@@ -560,6 +560,35 @@ class Telemac2DStudy(object):
                     self.obs['Properties'].update(prun)
                 else:
                     self.obs['Properties'] = prun
+
+        # Fields of interest
+        self.has_fields = False
+        self.treat_fields = False
+        if self.wmast:
+            self.out_fields = EnsFields()
+            self.has_fields = fields is not None and len(fields) > 0
+            self.treat_fields = self.has_fields or self.has_obs_fields
+        self.has_fields = self.wcomm.bcast(self.has_fields, root=0)
+        self.treat_fields = self.wcomm.bcast(self.treat_fields, root=0)
+        if self.treat_fields:
+            self.fld_t_init = False
+            self.in_fields = {}
+            if self.wmast:
+                if self.has_fields:
+                    self.in_fields = EnsFields(fields)
+                    if self.has_obs_fields:
+                        self.in_fields = self.in_fields.join(obs_fields)
+                else:
+                    if self.has_obs_fields:
+                        self.in_fields = obs_fields
+            self.in_fields = self.wcomm.bcast(EnsFields(self.in_fields), root=0)
+            if self.wmast:
+                if self.sgl_run:
+                    self.out_fields['Properties'] = {'Run': 'Single'}
+                else:
+                    self.out_fields['Properties'] = {'Run': 'Ensemble'}
+                for v in self.in_fields.vars:
+                    self.out_fields[v] = {}
 
         # Selafin output
         self.cust_slf = False
@@ -679,7 +708,7 @@ class Telemac2DStudy(object):
                 self.t2d_comm.Barrier()
 
                 # Order the fields in a dictionary for gathering
-                if self.has_fields and self.t2d_mast and not self.sgl_run:
+                if self.treat_fields and self.t2d_mast and not self.sgl_run:
                     self.fld_gath[self.pidx[self.t2d_inst]] = self.fld_inst
 
                 # Order the observations in a dictionary for gathering
@@ -692,7 +721,7 @@ class Telemac2DStudy(object):
             # Synchro the ressources upon termination of a batch
             self.wcomm.Barrier()
             # Collect and update the fields of interest on the overall master
-            if self.has_fields:
+            if self.treat_fields:
                 self.gather_fld()
             # Collect and update the observed values on the overall master
             if self.has_obs:
@@ -702,6 +731,9 @@ class Telemac2DStudy(object):
             if self.wmast and not self.sgl_run:
                 self.logger.info(' Completed batch {} up to sample {} in {:.3f} sec.'
                                  .format(batch, self.pidx[-1], time.time() - start_ti))
+
+        # Complete the observation operator output with observation depending on the ensemble
+        self.apply_final_H()
 
         # Write out the statistics Selafin file
         if self.has_fields:
@@ -771,13 +803,25 @@ class Telemac2DStudy(object):
 
         # Fields of interest
         self.has_fields = False
+        self.treat_fields = False
         if self.wmast:
             self.out_fields = EnsFields()
             self.has_fields = fields is not None and len(fields) > 0
+            self.treat_fields = self.has_fields or self.has_obs_fields
         self.has_fields = self.wcomm.bcast(self.has_fields, root=0)
-        if self.has_fields:
+        self.treat_fields = self.wcomm.bcast(self.treat_fields, root=0)
+        if self.treat_fields:
             self.fld_t_init = False
-            self.in_fields = self.wcomm.bcast(EnsFields(fields), root=0)
+            self.in_fields = {}
+            if self.wmast:
+                if self.has_fields:
+                    self.in_fields = EnsFields(fields)
+                    if self.has_obs_fields:
+                        self.in_fields = self.in_fields.join(obs_fields)
+                else:
+                    if self.has_obs_fields:
+                        self.in_fields = obs_fields
+            self.in_fields = self.wcomm.bcast(EnsFields(self.in_fields), root=0)
             if self.wmast:
                 self.out_fields['Properties'] = {'Run': 'Unperturbed'}
                 for v in self.in_fields.vars:
@@ -854,12 +898,15 @@ class Telemac2DStudy(object):
             self.store_output()
 
         # Collect and update the fields of interest on the overall master
-        if self.has_fields:
+        if self.treat_fields:
             self.gather_fld()
 
         # Collect and update the observed values on the overall master
         if self.has_obs:
             self.gather_obs()
+
+        # Complete the observation operator output with observation depending on fields
+        self.apply_final_H()
 
         # Reset default run mode is for ensembles
         self.sgl_run = False
@@ -1108,7 +1155,7 @@ class Telemac2DStudy(object):
                                      int(float(self.slf_freq) / self.dt))
 
         # Pretreat the fields of interest if needed
-        if self.has_fields:
+        if self.treat_fields:
             if self.t2d_size > 1:
                 self.npoin = self.t2d.mpi_get_npoin()
             else:
@@ -1120,7 +1167,7 @@ class Telemac2DStudy(object):
             self.pretreat_obs()
 
         # Initial field treatment
-        if self.has_fields:
+        if self.treat_fields:
             self.store_field(self.at0, initial=True)
         if self.has_obs and self.at0 in self.obs_tv:
             self.apply_H(self.at0)
@@ -1186,14 +1233,15 @@ class Telemac2DStudy(object):
                             self.t2d.run_one_time_step_rst()
 
             # Collect and plot fields:
-            if self.has_fields:
+            if self.treat_fields:
                 self.store_field(curr_time)
             # Collect observations
             if self.has_obs and curr_time in self.obs_tv:
                 self.apply_H(curr_time)
 
         # Final field treatment
-        if self.has_fields:
+        self.atf = curr_time
+        if self.treat_fields:
             self.store_field(curr_time, final=True)
         if not std_out_slf:
             if curr_time not in self.slf_times:
@@ -1601,7 +1649,8 @@ class Telemac2DStudy(object):
                     ave_id = [i for i in range(len(points)) if 'swot' in instrs[i] or 'avg' in instrs[i]]
                     med_id = [i for i in range(len(points)) if 's6' in instrs[i] or 'median' in instrs[i]]
                     flo_id = [i for i in range(len(points)) if 'flood' in instrs[i]]
-                    if len(ins_id) + len(ave_id) + len(med_id) + len(flo_id) != len(points):
+                    chv_id = [i for i in range(len(points)) if 'chan' in instrs[i] or 'front' in instrs[i]]
+                    if len(ins_id) + len(ave_id) + len(med_id) + len(flo_id) + len(chv_id) != len(points):
                         raise ValueError("Detected non valid instrument type at time "+str(curr_time))
                     # Interpolate in situ observations
                     if ins_id:
@@ -1762,6 +1811,87 @@ class Telemac2DStudy(object):
                             self.obs[v][t]['Nature misfit'] = np.array(self.obs[v][t]['tru'],
                                                                        dtype=np.float64) - \
                                                               self.obs[v][t]['Hx']
+
+    def apply_final_H(self):
+        """
+        Complete the observation operator output with instruments that need the information
+        from the whole ensemble. It acts at the end on the run on stored fields.
+        """
+        if self.wmast and self.has_obs_fields:
+            for var in self.obs.var_list():
+                for t in self.obs[var]:
+                    if t < self.at0 or t > self.atf:
+                        continue
+                    slot = self.obs[var][t]
+                    instrs = [' '.join(k.lower().split()) for k in slot['instr']]
+                    points = slot['pos']
+                    if 'loc' in slot:
+                        locs   = slot['loc']
+                    chv_id = [i for i in range(len(points)) if 'chan' in instrs[i] or 'front' in instrs[i]]
+                    if len(chv_id) > 0:
+                        trnd = self.dt * round(t / self.dt)
+                        v = var.upper()[0]
+                        if v not in self.out_fields:
+                            raise ValueError("Variable not stored in fields for final_H "+v)
+                        if trnd not in self.out_fields[v]:
+                            raise ValueError("Time not stored in fields for final_H "+
+                                             v+" "+str(t)+" rounded to "+str(trnd))
+                        # AP Here fake WSR operator for real size test
+                        # AP Final step, real Chan Vese
+                        if var.upper()[0] == 'H':
+                            has_threshold, _, _ = detect_threshold(var[1:])
+                        if has_threshold:
+                            wet_threshold = parse_threshold(var[1:])
+                        else:
+                            wet_threshold = self.t2d_wetthr
+                        if self.sgl_run:
+                            field = self.out_fields[v][trnd]['Values']
+                            fld_interp = mtri.LinearTriInterpolator(self.t2d_mtri, field)
+                            for i in chv_id:
+                                mask_h = np.array(fld_interp([pt[0] for pt in locs[i]],
+                                                             [pt[1] for pt in locs[i]]).tolist(),
+                                                  dtype=np.float64)
+                                slot['Hx'][i] = \
+                                    np.logical_and(~np.isnan(mask_h),mask_h > wet_threshold).sum() / \
+                                    float(len(locs[i]))
+                            del mask_h
+                            if 'val' in slot:
+                                slot['Misfit'][chv_id] = np.array(slot['val'][chv_id],
+                                                                  dtype=np.float64) -\
+                                                         slot['Hx'][chv_id]
+                            if 'tru' in slot:
+                                slot['Nature misfit'][chv_id] = np.array(slot['tru'][chv_id],
+                                                                         dtype=np.float64) -\
+                                                                slot['Hx'][chv_id]
+                        else:
+                            ens_field = self.out_fields[v][trnd]['Ensemble']
+
+                            for s in range(ens_field.shape[0]):
+                                fld_interp = mtri.LinearTriInterpolator(self.t2d_mtri, ens_field[s,:])
+                                for i in chv_id:
+                                    mask_h = np.array(fld_interp([pt[0] for pt in locs[i]],
+                                                                 [pt[1] for pt in locs[i]]).tolist(),
+                                                      dtype=np.float64)
+                                    slot['Hx'][s,i] = \
+                                        np.logical_and(~np.isnan(mask_h),mask_h > wet_threshold).sum() / \
+                                        float(len(locs[i]))
+                            del mask_h
+                            slot['Hx mean'][chv_id] = slot['Hx'][:,chv_id].mean(0)
+                            slot['Hx anom'][:,chv_id] = slot['Hx'][:,chv_id] - slot['Hx mean'][chv_id]
+                            if 'val' in slot:
+                                slot['Misfit'][:,chv_id] = np.array(slot['val'][chv_id],
+                                                                    dtype=np.float64) -\
+                                                           slot['Hx'][:,chv_id]
+                                slot['Misfit mean'][chv_id] = slot['Misfit'][:,chv_id].mean(0)
+                                slot['Misfit std'][chv_id] = slot['Misfit'][:,chv_id].std(0,ddof=1)
+                            if 'tru' in slot:
+                                slot['Nature misfit'][:,chv_id] = np.array(slot['tru'][chv_id],
+                                                                           dtype=np.float64) -\
+                                                                  slot['Hx'][:,chv_id]
+                                slot['Nature misfit mean'][chv_id] = slot['Nature misfit'][:,chv_id].mean(0)
+                                slot['Nature misfit std'][chv_id] = slot['Nature misfit'][:,chv_id].std(0,ddof=1)
+
+        # AP here
 
         if self.wmast and self.log_lvl == 'DEBUG':
             print('DEBUG:Telemac2DStudy: Output observations')
