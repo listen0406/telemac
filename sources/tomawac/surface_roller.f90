@@ -123,6 +123,7 @@
       !INITIAL CONDITIONS
       CALL OS('X=0     ',X=FROL)
       CALL OS('X=0     ',X=FROL_OLD)
+      CALL OS('X=0     ',X=DISSIP_ROL)      
       
       IF (DEBUG_SR) THEN
          WRITE (LU,*) 'END INIT_SURF_ROL'
