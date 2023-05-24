@@ -123,7 +123,7 @@
       !INITIAL CONDITIONS
       CALL OS('X=0     ',X=FROL)
       CALL OS('X=0     ',X=FROL_OLD)
-      CALL OS('X=0     ',X=DISSIP_ROL)      
+      CALL OS('X=0     ',X=DISSIP_ROL)
       
       IF (DEBUG_SR) THEN
          WRITE (LU,*) 'END INIT_SURF_ROL'
@@ -448,11 +448,13 @@
       !IMPLICIT SINK
 
       ! NOTE THAT DISSIP_BREAK IS NEGATIVE. THEREFORE A MINUS SIGN IS NEEDED
+      ! Also note that (due to roundoff error?), the maxz is needed to prevent very small negative values (1e-19)      
           DO IPOIN2=1,NPOIN2
-             FROL%R(IPOIN2) =  (FROL%R(IPOIN2) - DTROL*GRAVIT*DISSIP_BREAK%R(IPOIN2))/ &
-         &    (1.0D0+COEFDT/MAX(CROL(IPOIN2),VERY_SMALL))
+             FROL%R(IPOIN2) =  MAX((FROL%R(IPOIN2) - DTROL*GRAVIT*DISSIP_BREAK%R(IPOIN2))/ &
+         &    (1.0D0+COEFDT/MAX(CROL(IPOIN2),VERY_SMALL)),0.0D0)
              DISSIP_ROL%R(IPOIN2) = COEF*FROL%R(IPOIN2)/MAX(CROL(IPOIN2),VERY_SMALL)
           ENDDO
+
 
           IF (DEBUG_SR) THEN
             WRITE (LU,*) 'END SOURCE_SURF_ROL'
