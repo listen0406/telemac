@@ -150,7 +150,7 @@
 !
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK1'
           CALL QBREK1
-     & ( TSTOT , F     , TAUX3 , VARIAN, NF    , NDIRE , NPOIN2)
+     & ( TSTOT , F     , TAUX3 , VARIAN, NF    , NDIRE , NPOIN2, DTN)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK1'
 !
 !
@@ -162,7 +162,7 @@
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK2'
           CALL QBREK2
      & ( TSTOT , F     , TAUX3 , VARIAN, NF    , NDIRE ,
-     &   NPOIN2)
+     &   NPOIN2, DTN)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK2'
 !
 !
@@ -174,7 +174,7 @@
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK3'
           CALL QBREK3
      &( TSTOT , F     , TAUX3 , VARIAN, NF    , NDIRE ,
-     &  NPOIN2)
+     &  NPOIN2, DTN)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK3'
 !
 !
@@ -185,7 +185,7 @@
 !
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK4'
           CALL QBREK4
-     &( TSTOT , F     ,TAUX3,VARIAN, NF    , NDIRE , NPOIN2)
+     &( TSTOT , F     ,TAUX3,VARIAN, NF    , NDIRE , NPOIN2, DTN)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK4'
 !
           ELSEIF((SBREK.NE.0).AND.(SBREK.NE.10)) THEN
@@ -266,6 +266,10 @@
 !
         DTN=DTN*XDTBRK
 !
+        ENDDO
+        !update breaking dissipation
+        DO IP=1,NPOIN2
+           DISSIP_BREAK%R(IP) = DISSIP_BREAK%R(IP)/DT
         ENDDO
 
 !======================================================================
