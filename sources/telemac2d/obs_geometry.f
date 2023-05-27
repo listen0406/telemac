@@ -1029,7 +1029,7 @@
 !     _________________________________________________________________
 !     COUNTING FOR MEMORY ALLOCATION
       DO I = 1,O%NPOIN
-        IF( O%WAVES(I).EQ.0 ) CYCLE
+        IF( ABS(O%WAVES(I)).NE.1 ) CYCLE
 !
         DIST = HUGE(1.D0)
         WAVE = O%WAVES(I)
@@ -1090,7 +1090,7 @@
 !     _________________________________________________________________
 !     MAKING FRIENDS
       DO I = 1,O%NPOIN
-        IF( ABS(O%WAVES(I)).EQ.0 ) CYCLE
+        IF( ABS(O%WAVES(I)).NE.1 ) CYCLE
 !
         DIST = HUGE(1.D0)
         WAVE = O%WAVES(I)
