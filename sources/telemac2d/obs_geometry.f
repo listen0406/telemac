@@ -371,11 +371,8 @@
           ENDDO
 !     ~~~> IF NODE WITHIN EPAI ZONE ...
           IF( DIST.LT.EPAI/2.D0 ) THEN
-!            MSK_OBS_SIDE%I(IPOIN) = ILR*OID
             MSK_OBS_WAVE%I(IPOIN) = ILR*WAVE
             MSK_OBS_ZERO%I(IPOIN) = 1
-            !WRITE(LU,*) WAVE,OID,OBS_PLY%EPAI(OID)/2.D0,DIST
-            !WRITE(LU,*) X(IPOIN),Y(IPOIN),ILR*WAVE
           ENDIF
 !
         ENDIF
@@ -439,7 +436,7 @@
               DIST = MIN( DIST, SQRT(DA*DA+DB*DB) )
             ENDDO
 !     ~~~> IF ELEMENT WITHIN EPAI ZONE ...
-            IF( DIST.LT.EINF ) IFOUND = 1
+            IF( DIST.LT.EINF/2.D0 ) IFOUND = 1
 !
           ENDIF ! ( FIOBS )
 !
@@ -459,12 +456,6 @@
             ENDDO
             IF( FIOBS ) THEN
               MSK_OBS_ID(IELEM) = -OID
-              !I1 = IKLE(IELEM,1)
-              !I2 = IKLE(IELEM,2)
-              !I3 = IKLE(IELEM,3)
-              !XP = ( X(I1) + X(I2) + X(I3) )/3.D0
-              !YP = ( Y(I1) + Y(I2) + Y(I3) )/3.D0
-              !WRITE(LU,*) XP,YP,WAVE
             ENDIF
 !
           ENDIF
@@ -523,16 +514,12 @@
       ENDIF
 !
       IF( IFOUND.EQ.1 ) GOTO 100
-!      WRITE(LU,*) WAVE,EINF
 !
 !     FINAL COVERING OF POINTS SET FOR WAVE = 0
       DO IPOIN = 1,NPOIN
         IF( MSK_OBS_ZERO%I(IPOIN).EQ.1 ) THEN
           MSK_OBS_WAVE%I(IPOIN) = 0
         ENDIF
-!        IF( MSK_OBS_WAVE%I(IPOIN).NE.0 ) THEN
-!          WRITE(LU,*) X(IPOIN),Y(IPOIN),MSK_OBS_WAVE%I(IPOIN)
-!        ENDIF
         MSK_OBS_SURF%R(IPOIN) = 0.D0
       ENDDO   ! IPOIN = 1,NPOIN
 !
@@ -541,12 +528,6 @@
           K = IKLE(IELEM,J)
           MSK_OBS_SURF%R(K) = MSK_OBS_SURF%R(K) + SURFAC(IELEM)/3.D0
         ENDDO
-!          I1 = IKLE(IELEM,1)
-!          I2 = IKLE(IELEM,2)
-!          I3 = IKLE(IELEM,3)
-!          XP = ( X(I1) + X(I2) + X(I3) )/3.D0
-!          YP = ( Y(I1) + Y(I2) + Y(I3) )/3.D0
-!          WRITE(LU,*) XP,YP,0.
       ENDDO   ! IELEM = 1,NELEM
 !
 !     EXCHANGE MAXIMUMS (IN ABSOLUTE VALUE) AND SUM THE SURFACE
@@ -850,8 +831,8 @@
             O%DPOLY(NG) = O%DPOLY(NG) / ( 1.D0*ILR )
           ENDIF
 !          WRITE(LU,*) X(IPOIN),Y(IPOIN),
-!     &       O%SURFAC(NG)
-!     &      O%DPOLY(NG)
+!     &       O%SURFAC(NG),
+!     &      O%DPOLY(NG),
 !     &      O%SOURCX(NG),O%SOURCY(NG)
           NG = NG + 1
         ENDIF
@@ -1302,7 +1283,7 @@
       INTEGER, INTENT(IN) ::  IPOIN,NPOIN
       DOUBLE PRECISION, INTENT(IN) ::  VAR(NPOIN)
 !
-      INTEGER KPOIN
+      INTEGER KPOIN,IMATE
       DOUBLE PRECISION V,A
 !
 !-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -1311,8 +1292,9 @@
         V = VAR(IPOIN)*O%SURFAC(IPOIN)
         A = O%SURFAC(IPOIN)
         DO KPOIN = 1,O%MATES(IPOIN)%DIMS
-          V = V + VAR(KPOIN)*O%SURFAC(KPOIN)
-          A = A + O%SURFAC(KPOIN)
+          IMATE = O%MATES(IPOIN)%S(KPOIN)
+          V = V + VAR(IMATE)*O%SURFAC(IMATE)
+          A = A + O%SURFAC(IMATE)
         ENDDO
         S_SMOOTH = V / A
       ELSE
