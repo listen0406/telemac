@@ -663,9 +663,6 @@
 !
 !======================================================================
 !
-!
-!======================================================================
-!
 !                       ***************************
                         SUBROUTINE SET_OBS_GEOMETRY
 !                       ***************************
@@ -830,8 +827,8 @@
 !+        FIRST IMPLEMENTATION
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| NPOIN         |-->| NUMBER OF NODE IN THE 2D MESH
+!| LUOTS      |-->| TEMPORAL CONTROL FILE FOR THE OBSTACLES
+!| LUOHY      |-->| FILE OF VARIABLE SETTINGS FOR THE OBSTACLES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -861,32 +858,32 @@
 !
       IF( N_BREACHES.GT.0 ) THEN
         DO J = 1,N_BREACHES
-!          CALL SET_OBS_BLOCKEL( OBS_BRC(J)%GEO )
+!          CALL 
         ENDDO
       ENDIF
 !
       IF( N_SLUICES.GT.0 ) THEN
         DO J = 1,N_SLUICES
-!          CALL SET_OBS_BLOCKEL( OBS_SLU(J)%GEO )
+!          CALL 
         ENDDO
       ENDIF
 !
       IF( N_WEIRS.GT.0 ) THEN
         DO J = 1,N_WEIRS
-!          CALL SET_OBS_BLOCKEL( OBS_WEI(J)%GEO )
+!          CALL 
           CALL ALLOBS_VARIABLE( OBS_WEI(J)%GEO,OBS_WEI(J)%VAR )
         ENDDO
       ENDIF
 !
       IF( N_BRIDGES.GT.0 ) THEN
         DO J = 1,N_BRIDGES
-!          CALL SET_OBS_BLOCKEL( OBS_BDG(J)%GEO )
+!          CALL 
         ENDDO
       ENDIF
 !
       IF( N_CLOSURES.GT.0 ) THEN
         DO J = 1,N_CLOSURES
-!          CALL SET_OBS_BLOCKEL( OBS_CLS(J)%GEO )
+!          CALL 
           !WRITE(LU,*) J,OBS_CLS(J)%GEO%NELMSK,OBS_CLS(J)%GEO%NAME
           !WRITE(LU,*) OBS_CLS(J)%GEO%IEMSK
         ENDDO
@@ -894,13 +891,13 @@
 !
       IF( N_TURBINES.GT.0 ) THEN
         DO J = 1,N_TURBINES
-!          CALL SET_OBS_BLOCKEL( OBS_TBI(J)%GEO )
+!          CALL 
         ENDDO
       ENDIF
 !
       IF( N_CULVERTS.GT.0 ) THEN
         DO J = 1,N_CULVERTS
-!          CALL SET_OBS_BLOCKEL( OBS_CVT(J)%GEO )
+!          CALL 
         ENDDO
       ENDIF
 !
@@ -914,7 +911,286 @@
       END SUBROUTINE SET_OBS_PROPERTY
 !
 !======================================================================
+!     
+!                    ********************************
+                     SUBROUTINE READ_FIC_OBS_TIMECTRL
+!                    ********************************
 !
+     &( IFIC )
+!
+!**********************************************************************
+! BIEF   V8P3
+!**********************************************************************
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+      INTEGER, INTENT(IN) :: IFIC
+!
+      INTEGER I,J, K0,K1,K2,K3,K4, IERR
+      INTEGER I_BRC,I_WEI,I_BDG,I_CLS,I_SLU,I_TBI,I_CVT
+      CHARACTER*2500 STRING
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!      NCOL = 0
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     _________________________________________________________________
+!     COUNT COLUMNS AND ROWS FOR MEMORY ALLOCATION
+!
+!      IERR = 0
+! 100  CONTINUE
+!
+!      READ(IFIC,'(A)',END=201) STRING
+!      CALL MAJUS(STRING)
+!     _________________________________________________________________
+!     SKIP BLANCK LINE AND COMMENTS STARTING WITH '#'
+!      K1 = VERIFY(STRING, ' ')
+!      IF( K1.EQ.0 ) THEN
+!        GO TO 100
+!      ELSEIF( STRING(K1:K1).EQ.'#' ) THEN
+!        GO TO 100
+!      ENDIF
+!     _________________________________________________________________
+!     PARSE SIZES OF ( KEYWORD : VALUE )
+!
+!     STRIP SPACES
+!      K4 = VERIFY(STRING, ' ', BACK=.TRUE.)
+!     MOVE TO THE COLUMN SYMBOL
+!      K0 =  MAX( INDEX(STRING(K1:K4), ':'),
+!     &           INDEX(STRING(K1:K4), '=') ) + K1-1
+!     STRIP TO THE END OF THE FIRST KEYWORD
+!      K2 = VERIFY(STRING(K1:K0-1), ' ',BACK=.TRUE.) + K1-1
+!     MOVE AFTER THE COLUMN SYMBOL
+!      K3 = VERIFY(STRING(K0+1:K4), ' ') + K0
+!     _________________________________________________________________
+!     READ NUMBER OF OBSTACLES FOR MEMORY ALLOCATION
+!
+!      IF( STRING(K1:K1+30).EQ.'NUMBER OF OBSTACLES DEFINED AS' ) THEN
+!        IF( STRING(K1+31:K2).EQ.'BREACHES' ) THEN
+!          READ(STRING(K3:K4),*) N_BREACHES
+!          ALLOCATE( OBS_BRC(N_BREACHES) )
+!        ELSEIF( STRING(K1+31:K2).EQ.'SLUICES' ) THEN
+!          READ(STRING(K3:K4),*) N_SLUICES
+!          ALLOCATE( OBS_SLU(N_SLUICES) )
+!        ELSEIF( STRING(K1+31:K2).EQ.'WEIRS' ) THEN
+!          READ(STRING(K3:K4),*) N_WEIRS
+!          ALLOCATE( OBS_WEI(N_WEIRS) )
+!        ELSEIF( STRING(K1+31:K2).EQ.'BRIDGES' ) THEN
+!          READ(STRING(K3:K4),*) N_BRIDGES
+!          ALLOCATE( OBS_BDG(N_BRIDGES) )
+!        ELSEIF( STRING(K1+31:K2).EQ.'CLOSURES' ) THEN
+!          READ(STRING(K3:K4),*) N_CLOSURES
+!          ALLOCATE( OBS_CLS(N_CLOSURES) )
+!        ELSEIF( STRING(K1+31:K2).EQ.'TURBINES' ) THEN
+!          READ(STRING(K3:K4),*) N_TURBINES
+!          ALLOCATE( OBS_TBI(N_TURBINES) )
+!        ELSEIF( STRING(K1+31:K2).EQ.'CULVERTS' ) THEN
+!          READ(STRING(K3:K4),*) N_CULVERTS
+!          ALLOCATE( OBS_CVT(N_CULVERTS) )
+!        ELSE
+!          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_SETTINGS'
+!          WRITE(LU,*) '    COULD NOT RECOGNISE THE TYPE OF THIS'
+!          WRITE(LU,*) '    OBSTACLE: ',STRING(K1:K2)
+!          CALL PLANTE(1)
+!          STOP
+!        ENDIF
+!
+!     _________________________________________________________________
+!     READ NAME OF OBSTACLES AS THE START OF THE BLOCK
+!
+!      ELSEIF( STRING(K1:K1+11).EQ.'NAME OF THE' ) THEN
+!
+!        IF( STRING(K1+12:K2).EQ.'BREACH' ) THEN
+!          IF( N_BREACHES.EQ.0 .OR. I_BRC.GT.N_BREACHES ) GOTO 501
+!          I_BRC = I_BRC + 1
+!          OBS_BRC(I_BRC)%GEO%OID = 0
+!          OBS_BRC(I_BRC)%GEO%NAME(1:) = STRING(K3:K4)
+!         LINK A POLYGON TO THIS OBSTACLE
+!          DO I = 1,OBS_PLY%NPOLY
+!            IF( OBS_PLY%N(I).EQ.OBS_BRC(I_BRC)%GEO%NAME ) THEN
+!              OBS_BRC(I_BRC)%GEO%OID = I
+!              OBS_BRC(I_BRC)%GEO%EPAI = OBS_PLY%EPAI(I)
+!              OBS_PLY%L(I) = ABS(OBS_PLY%L(I))
+!              IF( OBS_PLY%L(I).NE.1 ) GOTO 503
+!            ENDIF
+!          ENDDO
+!          IF( OBS_BRC(I_BRC)%GEO%OID.EQ.0 ) GOTO 502
+!         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
+!          CALL READ_FIC_BRC_SETTINGS(IFIC,I_BRC,IERR)
+!
+!        ELSEIF( STRING(K1+12:K2).EQ.'SLUICE' ) THEN
+!          IF( N_SLUICES.EQ.0 .OR. I_SLU.GT.N_SLUICES ) GOTO 501
+!          I_SLU = I_SLU + 1
+!          OBS_SLU(I_SLU)%GEO%OID = 0
+!          OBS_SLU(I_SLU)%GEO%NAME(1:) = STRING(K3:K4)
+!         LINK A POLYGON TO THIS OBSTACLE
+!          DO I = 1,OBS_PLY%NPOLY
+!            IF( OBS_PLY%N(I).EQ.OBS_SLU(I_SLU)%GEO%NAME ) THEN
+!              OBS_SLU(I_SLU)%GEO%OID = I
+!              OBS_SLU(I_SLU)%GEO%EPAI = OBS_PLY%EPAI(I)
+!              OBS_PLY%L(I) = ABS(OBS_PLY%L(I))
+!              IF( OBS_PLY%L(I).NE.1 ) GOTO 503
+!            ENDIF
+!          ENDDO
+!          IF( OBS_SLU(I_SLU)%GEO%OID .EQ. 0 ) GOTO 502
+!         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
+!          CALL READ_FIC_SLU_SETTINGS(IFIC,I_SLU,IERR)
+!
+!        ELSEIF( STRING(K1+12:K2).EQ.'WEIR' ) THEN
+!          IF( N_WEIRS.EQ.0 .OR. I_WEI.GT.N_WEIRS ) GOTO 501
+!          I_WEI = I_WEI + 1
+!          OBS_WEI(I_WEI)%GEO%OID = 0
+!          OBS_WEI(I_WEI)%GEO%NAME(1:) = STRING(K3:K4)
+!         LINK A POLYGON TO THIS OBSTACLE
+!          DO I = 1,OBS_PLY%NPOLY
+!            IF( OBS_PLY%N(I).EQ.OBS_WEI(I_WEI)%GEO%NAME ) THEN
+!              OBS_WEI(I_WEI)%GEO%OID = I
+!              OBS_WEI(I_WEI)%GEO%EPAI = OBS_PLY%EPAI(I)
+!              OBS_PLY%L(I) = ABS(OBS_PLY%L(I))
+!              IF( OBS_PLY%L(I).NE.1 ) GOTO 503
+!            ENDIF
+!          ENDDO
+!          IF( OBS_WEI(I_WEI)%GEO%OID .EQ. 0 ) GOTO 502
+!         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
+!          CALL READ_FIC_WEI_SETTINGS(IFIC,I_WEI,IERR)
+!
+!        ELSEIF( STRING(K1+12:K2).EQ.'BRIDGE' ) THEN
+!          IF( N_BRIDGES.EQ.0 .OR. I_BDG.GT.N_BRIDGES ) GOTO 501
+!          I_BDG = I_BDG + 1
+!          OBS_BDG(I_BDG)%GEO%OID = 0
+!          OBS_BDG(I_BDG)%GEO%NAME(1:) = STRING(K3:K4)
+!         LINK A POLYGON TO THIS OBSTACLE
+!          DO I = 1,OBS_PLY%NPOLY
+!            IF( OBS_PLY%N(I).EQ.OBS_BDG(I_BDG)%GEO%NAME ) THEN
+!              OBS_BDG(I_BDG)%GEO%OID = I
+!              OBS_BDG(I_BDG)%GEO%EPAI = OBS_PLY%EPAI(I)
+!              OBS_PLY%L(I) = ABS(OBS_PLY%L(I))
+!              IF( OBS_PLY%L(I).NE.1 ) GOTO 503
+!            ENDIF
+!          ENDDO
+!          IF( OBS_BDG(I_BDG)%GEO%OID .EQ. 0 ) GOTO 502
+!         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
+!          CALL READ_FIC_BDG_SETTINGS(IFIC,I_BDG,IERR)
+!
+!        ELSEIF( STRING(K1+12:K2).EQ.'CLOSURE' ) THEN
+!          IF( N_CLOSURES.EQ.0 .OR. I_CLS.GT.N_CLOSURES ) GOTO 501
+!          I_CLS = I_CLS + 1
+!          OBS_CLS(I_CLS)%GEO%OID = 0
+!          OBS_CLS(I_CLS)%GEO%NAME(1:) = STRING(K3:K4)
+!         LINK A POLYGON TO THIS OBSTACLE
+!          DO I = 1,OBS_PLY%NPOLY
+!            IF( OBS_PLY%N(I).EQ.OBS_CLS(I_CLS)%GEO%NAME ) THEN
+!              OBS_CLS(I_CLS)%GEO%OID = I
+!              OBS_CLS(I_CLS)%GEO%EPAI = OBS_PLY%EPAI(I)
+!              OBS_PLY%L(I) = ABS(OBS_PLY%L(I))
+!            ENDIF
+!          ENDDO
+!          IF( OBS_CLS(I_CLS)%GEO%OID .EQ. 0 ) GOTO 502
+!         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
+!          CALL READ_FIC_CLS_SETTINGS(IFIC,I_CLS,IERR)
+!
+!        ELSEIF( STRING(K1+12:K2).EQ.'TURBINE' ) THEN
+!          IF( N_TURBINES.EQ.0 .OR. I_TBI.GT.N_TURBINES ) GOTO 501
+!          I_TBI = I_TBI + 1
+!          OBS_TBI(I_TBI)%GEO%OID = 0
+!          OBS_TBI(I_TBI)%GEO%NAME(1:) = STRING(K3:K4)
+!         LINK A POLYGON TO THIS OBSTACLE
+!          DO I = 1,OBS_PLY%NPOLY
+!            IF( OBS_PLY%N(I).EQ.OBS_TBI(I_TBI)%GEO%NAME ) THEN
+!              OBS_TBI(I_TBI)%GEO%OID = I
+!              OBS_TBI(I_TBI)%GEO%EPAI = OBS_PLY%EPAI(I)
+!              OBS_PLY%L(I) = ABS(OBS_PLY%L(I))
+!              IF( OBS_PLY%L(I).NE.1 ) GOTO 503
+!            ENDIF
+!          ENDDO
+!          IF( OBS_TBI(I_TBI)%GEO%OID .EQ. 0 ) GOTO 502
+!         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
+!          CALL READ_FIC_TBI_SETTINGS(IFIC,I_TBI,IERR)
+!
+!        ELSEIF( STRING(K1+12:K2).EQ.'CULVERT' ) THEN
+!          IF( N_CULVERTS.EQ.0 .OR. I_TBI.GT.N_CULVERTS ) GOTO 501
+!          I_CVT = I_CVT + 1
+!          OBS_CVT(I_CVT)%GEO%OID = 0
+!          OBS_CVT(I_CVT)%GEO%NAME(1:) = STRING(K3:K4)
+!         LINK A POLYGON TO THIS OBSTACLE
+!          DO I = 1,OBS_PLY%NPOLY
+!            IF( OBS_PLY%N(I).EQ.OBS_CVT(I_CVT)%GEO%NAME ) THEN
+!              OBS_CVT(I_CVT)%GEO%OID = I
+!              OBS_CVT(I_CVT)%GEO%EPAI = OBS_PLY%EPAI(I)
+!              OBS_PLY%L(I) = ABS(OBS_PLY%L(I))
+!              IF( OBS_PLY%L(I).NE.1 ) GOTO 503
+!            ENDIF
+!          ENDDO
+!          IF( OBS_CVT(I_CVT)%GEO%OID .EQ. 0 ) GOTO 502
+!         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
+!          CALL READ_FIC_TBI_SETTINGS(IFIC,I_TBI,IERR)
+!        ELSE
+!          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_SETTINGS'
+!          WRITE(LU,*) '    COULD NOT RECOGNISE THE NAME OF THIS'
+!          WRITE(LU,*) '    OBSTACLE: ',STRING(K1:K2)
+!          CALL PLANTE(1)
+!          STOP
+!        ENDIF
+!      ELSE
+!        RETURN
+!      ENDIF
+!
+!      IF( IERR.LT.0 ) THEN
+!        GOTO 201
+!      ENDIF
+!      GOTO 100
+!
+! 501  CONTINUE
+!      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_SETTINGS'
+!      WRITE(LU,*) '    DEFINITION OF AN OBSTACLE FOUND WITH'
+!      WRITE(LU,*) '    INSUFFICIENT NUMBERS SET FOR ',STRING(K1+12:K2)
+!      CALL PLANTE(1)
+!      STOP
+! 502  CONTINUE
+!      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_SETTINGS'
+!      WRITE(LU,*) '    MISSING POLYGON FOR ',STRING(K3:K4)
+!      CALL PLANTE(1)
+!      STOP
+! 503  CONTINUE
+!      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_SETTINGS'
+!      WRITE(LU,*) '    A CLOSED POLYGON CANNOT BE USED AS SUPPORT'
+!      WRITE(LU,*) '    TO AN OBSTACLE OF TYPE ',STRING(K1+12:K2)
+!      CALL PLANTE(1)
+!      STOP
+!
+!     _________________________________________________________________
+!     THIS IS THE END ... OF THE FILE
+!
+! 201  CONTINUE
+!     _________________________________________________________________
+!     REMAINING CHECKS IN ONE BUNDLE ...
+!
+!      IF( I_BRC.NE.N_BREACHES .OR.
+!     &    I_SLU.NE.N_SLUICES .OR.
+!     &    I_WEI.NE.N_WEIRS .OR.
+!     &    I_BDG.NE.N_BRIDGES .OR.
+!     &    I_CLS.NE.N_CLOSURES .OR.
+!     &    I_TBI.NE.N_TURBINES .OR.
+!     &    I_CVT.NE.N_CULVERTS ) THEN
+!        WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_SETTINGS'
+!        WRITE(LU,*) '    NOT ENOUGH OBSTACLE FOUND FOR WHAT WAS'
+!        WRITE(LU,*) '    DECLARED'
+!        CALL PLANTE(1)
+!        STOP
+!      ENDIF
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END
+!
+!======================================================================
+!      
 !                       ***************************
                         SUBROUTINE GET_OBS_BLOCKAGE
 !                       ***************************
@@ -1239,29 +1515,102 @@
 !
 !-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I, NE,NT
+      INTEGER I,J,K,M, PU,PD
 !
 !-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!      NT = OBS_GEO%NPOIN
-!      NE = OBS_GEO%NELMSK
-!!
-!      RETURN
-!!
-!      WRITE(LU,*) '##############'
-!      WRITE(LU,*) NT
-!      DO I = 1,NT
-!         WRITE(LU,*) OBS_GEO%XPOIN(I),OBS_GEO%YPOIN(I),OBS_GEO%WAVES(I)
-!      ENDDO
-!      WRITE(LU,*) '##############'
 !
-!      WRITE(LU,*) '##############'
-!      WRITE(LU,*) NE
-!      DO I = 1,NE
-!         WRITE(LU,*) OBS_GEO%SIMSK(I),OBS_GEO%IEMSK(I)
-!      ENDDO
-!      WRITE(LU,*) '##############'
-!!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!      IF( ENTET ) THEN
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     _________________________________________________________________
+!     WRITE the i2s STRUCTURE OF THE OBSTACLE (PAIRS)
+!
+      IF( N_WEIRS.GT.0 ) THEN
+        WRITE(LU,*) "###################################"
+        WRITE(LU,*) ":FileType i2s  ASCII  EnSim 1.0"
+        WRITE(LU,*) ":EndHeader"
+!
+        DO J = 1,N_WEIRS
+!
+        DO I = 1,OBS_WEI(J)%GEO%NPAIRS
+          PU = OBS_WEI(J)%GEO%PAIRS(I)%PU
+          PD = OBS_WEI(J)%GEO%PAIRS(I)%PD
+          IF( ABS(OBS_WEI(J)%GEO%PAIRS(I)%WAVE).EQ.1 ) THEN
+      WRITE(LU,*) 2,OBS_WEI(J)%GEO%PAIRS(I)%WAVE,J
+      WRITE(LU,*) OBS_WEI(J)%GEO%XPOIN(PU),OBS_WEI(J)%GEO%YPOIN(PU)
+      WRITE(LU,*) OBS_WEI(J)%GEO%XPOIN(PD),OBS_WEI(J)%GEO%YPOIN(PD)
+          ENDIF
+        ENDDO
+!
+        ENDDO
+      ENDIF
+!     _________________________________________________________________
+!     WRITE the xyz STRUCTURE OF THE OBSTACLE
+!
+      IF( N_WEIRS.GT.0 ) THEN
+        WRITE(LU,*) "###################################"
+        DO J = 1,N_WEIRS
+!
+        DO I = 1,OBS_WEI(J)%GEO%NPOIN
+          WRITE(LU,*) OBS_WEI(J)%GEO%XPOIN(I),OBS_WEI(J)%GEO%YPOIN(I),
+     &      OBS_WEI(J)%GEO%WAVES(I)
+        ENDDO
+!
+        ENDDO
+      ENDIF
+!     _________________________________________________________________
+!     WRITE the t3v STRUCTURE OF THE OBSTACLE
+!
+      IF( N_WEIRS.GT.0 ) THEN
+        WRITE(LU,*) "###################################"
+        WRITE(LU,*) ":FileType t3v  ASCII  EnSim 1.0"
+        K = 0
+        DO J = 1,N_WEIRS
+          K = K + OBS_WEI(J)%GEO%NPOIN
+        ENDDO
+        WRITE(LU,*) ":NodeCount ",K
+        WRITE(LU,*) ":ElementCount 1"
+        WRITE(LU,*) ":ElementType  T3"
+        WRITE(LU,*) ":EndHeader"
+        DO J = 1,N_WEIRS
+!
+        DO I = 1,OBS_WEI(J)%GEO%NPOIN
+          WRITE(LU,*) OBS_WEI(J)%GEO%XPOIN(I),OBS_WEI(J)%GEO%YPOIN(I),
+     &      OBS_WEI(J)%GEO%SOURCX(I),OBS_WEI(J)%GEO%SOURCY(I)
+        ENDDO
+!
+        ENDDO
+        WRITE(LU,*) "1 2 3"
+      ENDIF
+!     _________________________________________________________________
+!     WRITE the i2s STRUCTURE OF THE OBSTACLE (MATES)
+!
+      IF( N_WEIRS.GT.0 ) THEN
+        WRITE(LU,*) "###################################"
+        WRITE(LU,*) ":FileType i2s  ASCII  EnSim 1.0"
+        WRITE(LU,*) ":EndHeader"
+!
+        DO J = 1,N_WEIRS
+!
+        DO I = 1,OBS_WEI(J)%GEO%NPOIN
+          IF( OBS_WEI(J)%GEO%MATES(I)%DIMS.GT.0 ) THEN
+            DO K = 1,OBS_WEI(J)%GEO%MATES(I)%DIMS
+              M = OBS_WEI(J)%GEO%MATES(I)%S(K)
+      WRITE(LU,*) 2,I
+      WRITE(LU,*) OBS_WEI(J)%GEO%XPOIN(I),OBS_WEI(J)%GEO%YPOIN(I)
+      WRITE(LU,*) OBS_WEI(J)%GEO%XPOIN(M),OBS_WEI(J)%GEO%YPOIN(M)
+            ENDDO
+          ENDIF
+        ENDDO
+!
+        ENDDO
+      ENDIF
+!
+!      ENDIF
+!
 !----------------------------------------------------------------------
 !
       RETURN

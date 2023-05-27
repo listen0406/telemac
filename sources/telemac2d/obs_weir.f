@@ -355,7 +355,7 @@
       OBS_WEI(J)%GAMMA = 0.D0       ! TILTATION ANGLE FROM VERTICAL
       OBS_WEI(J)%GEO%ALAX = 0.95D0
       OBS_WEI(J)%GEO%NLAX = 4
-      OBS_WEI(J)%GEO%EINF = 2.D0*OBS_WEI(J)%GEO%EPAI
+      OBS_WEI(J)%GEO%EINF = OBS_WEI(J)%GEO%EPAI
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
