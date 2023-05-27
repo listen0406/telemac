@@ -12,7 +12,7 @@
  RESULTS FILE                    = r2d_weirs.slf
 / WEIRS DATA FILE                 = fo1_weirs.txt
 /
- FORTRAN FILE    = 'fortran'
+ FORTRAN FILE    = 'obs-weir'
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -23,7 +23,7 @@
  GRAPHIC PRINTOUT PERIOD                      = 10
  LISTING PRINTOUT PERIOD                      = 10
  TIME STEP                                    = 15.
- NUMBER OF TIME STEPS                         = 1000 / 400
+ NUMBER OF TIME STEPS                         = 2000
  MASS-BALANCE                                 = YES
 /
 /----------------------------------------------
