@@ -273,7 +273,7 @@ class MascaretGeoFile():
                                 raise e
 
                     elif ref and layers:
-                        for i, (dist, x, y, z, topo_bat) in enumerate(zip(sec.distances,
+                        for i, (dist, x, y, z, topo_bath) in enumerate(zip(sec.distances,
                             sec.x,
                             sec.y,
                             sec.z,
