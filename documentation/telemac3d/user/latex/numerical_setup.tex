@@ -400,6 +400,13 @@ Once that pressure is computed, all the velocity components are updated with
 the dynamic pressure gradient which will ensure the zero divergence condition.
 Updating that "solenoidal" velocity does not require that a linear system be
 solved.
+\\
+
+When activating the keyword \telkey{CONTINUITY CORRECTION ON OPEN BOUNDARIES} to
+YES (default value = NO), the free horizontal velocity components are modified
+on open boundaries in order to get a better divergence-free field
+during the final velocity projection step.
+This option is only possible if \telkey{NON-HYDROSTATIC VERSION} = YES.
 
 \section{Implicitation}
 
