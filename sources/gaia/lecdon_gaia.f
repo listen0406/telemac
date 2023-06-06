@@ -218,7 +218,6 @@
 
       OPTBAN        = MOTINT( ADRESS(1, 11) )
       LVMAC         = MOTINT( ADRESS(1, 12) )
-      NSOUS         = MOTINT( ADRESS(1, 14) )
 !
       MARDAT(1)     = MOTINT( ADRESS(1, 15) )
       MARDAT(2)     = MOTINT( ADRESS(1, 15) + 1 )
