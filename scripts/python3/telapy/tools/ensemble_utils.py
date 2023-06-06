@@ -702,7 +702,42 @@ class EnsObs(EnsDict):
     Overloading of dictionaries with save/read/merge functions for storing an
     ensemble of observed values
     """
-
+    def __str__(self):
+        """ String representation of the object """
+        string = "EnsObs({\n"
+        for k, data in self.items():
+            if isinstance(data, dict):
+                for t, subdata in data.items():
+                    string += f"\t {k}: " + "{ \n"
+                    if isinstance(subdata, dict):
+                        string += f"\t\t {t}: "+ "{ \n"
+                        for k2, val2 in subdata.items():
+                            v = np.asarray(val2)
+                            if v.ndim > 1:
+                                if len(v[0].tolist()) == 2:
+                                    if len(val2) > 6:
+                                        string += f"\t\t\t{k2:10}: [{val2[0]} {val2[1]} {val2[2]} ... {val2[-3]} {val2[-2]} {val2[-1]}]\n"
+                                    else:
+                                        tmp = f"\t\t\t{k2:10}: ["
+                                        for i in range(len(val2)):
+                                            tmp += f"{val2[i]} "
+                                        string += tmp[:-1] + "]\n"
+                                        del tmp
+                                else: 
+                                    string += f"\t\t\t{k2:10}: {v}\n"
+                            else:
+                                string += f"\t\t\t{k2:10}: {v}\n"
+                    elif isinstance(subdata, list):
+                        string += f"\t\t{t:10}: {np.array(subdata)}\n"
+                    else:
+                        string += f"\t\t{t:10}: {subdata}\n"
+                    string += "\t\t}\n"
+            elif isinstance(data, list):
+                string += f"{k:10} | {np.array(data)}\n"
+            string += "\t}\n"
+        string += ")"
+        return string
+                     
     def save(self, pathfile='EnsObs.pkl', var=None, time=None, compress=False):
         """
         Store the contents of the observations dict in a pickle binary file
@@ -1182,7 +1217,7 @@ class EnsObs(EnsDict):
                             else:
                                 properties = {"var":v,"time":t}
                         for field in self[v][t]:
-                            if isEns and (field == 'Hx' or field == 'Misfit' or field == 'Nature misfit'):
+                            if isEns and (field == 'Hx' or field == 'Misfit' or field == 'Nature misfit' or field == 'Hx anom'):
                                 continue
                             if not self[v][t]['flag'][i]:
                                 self[v][t]['flag'][i] = 'assim'
@@ -1192,7 +1227,7 @@ class EnsObs(EnsDict):
                                 if self[v][t][field][i] is not None:
                                     if not isinstance(self[v][t][field][i],str):
                                         if isinstance(self[v][t][field],np.ndarray) and \
-                                                      self[v][t][field].ndim == 2:
+                                                    self[v][t][field].ndim == 2:
                                             for j in range(self[v][t][field].shape[0]):
                                                 if not np.isnan(self[v][t][field][j,i]):
                                                     properties[field+'_'+str(j).zfill(5)] = \
@@ -1202,6 +1237,7 @@ class EnsObs(EnsDict):
                                                 properties[field] = self[v][t][field][i]
                                     else:
                                         properties[field] = self[v][t][field][i]
+                                    
                         Featlist.append(gj.Feature(geometry=point, properties=properties))
 
             gjFeat=gj.FeatureCollection(Featlist,crs=crs)

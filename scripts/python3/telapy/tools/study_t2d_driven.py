@@ -1016,6 +1016,8 @@ class Telemac2DStudy(object):
                     raise Exception("\nRESTART TIME {} NOT IN RESTART FILE\n".format(starttime))
                 rstfile.close()
                 del rstfile
+        if 'reset initial time' in self.settings:
+            self.t2d.set('MODEL.RAZTIM',self.settings['reset initial time'])
         self.t2d.init_state_default()
         mardat = [self.t2d.get('MODEL.MARDAT',i) for i in range(3)]
         martim = [self.t2d.get('MODEL.MARTIM',i) for i in range(3)]
@@ -2037,3 +2039,18 @@ class Telemac2DStudy(object):
                     fig.savefig(filename, bbox_inches='tight')
                     self.t2d_mtri.set_mask(None)
                     plt.close('all')
+
+
+    def soft_Barrier(self, max_test=1000000, sleep_microsec=100):
+        """
+        Provide a soft synchronisation for freeing CPUs while waiting longtime
+        """
+        req = self.wcomm.Ibarrier()
+        done = False
+        il_count = 0
+        sleep_us = sleep_microsec * 1.e-6
+        while not done:
+            done = req.Test()
+            il_count += 1
+            if (il_count >= max_test):
+                time.sleep(sleep_us)
