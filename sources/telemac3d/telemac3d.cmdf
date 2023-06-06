@@ -1072,6 +1072,8 @@ files: declarations_telemac3d.f
   floc_wchu_3cpbe_var1.f
   floc_wchu_3cpbe_var2.f
   soulsbyfloc3d.f
+  user_compute_settling_vel.f
+  user_hindering_formula.f
   wchind.f
   calcg.f
   wcturb.f
@@ -1206,8 +1208,6 @@ files: declarations_telemac3d.f
   wave_equation.F
   telemac3d.F
   homere_telemac3d.f
-  user_compute_settling_vel.f
-  user_hindering_formula.f
 
 [tomawac]
 path: <root>|sources|tomawac
