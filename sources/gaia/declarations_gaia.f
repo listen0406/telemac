@@ -870,6 +870,18 @@
 !
       INTEGER FLOC_TYPE
 !
+!>    MCPBE Floculation model: 
+!!    1: 2-class 3-equation model; 2: 3-class 4-equation model;3: 3-class 5-equation model
+      INTEGER MCPBE_VER
+!
+!>    PRINT POINT INFO for MCPBE Floculation model: 
+!!    print info at given point, no printout if 0
+      INTEGER DBPOIN_MCPBE
+!
+!>    Select the treatment of sink and source terms for MCPBE Floculation model: 
+!!    1 - semi-implicit; 2 - explicit.
+      INTEGER TSS_MCPBE
+!
 !>    Type of waves (regular or irregular)
 !
       INTEGER TYPE_HOULE
@@ -932,6 +944,9 @@
 !
 !>    LISTING PRINTOUT PERIOD
       INTEGER LISPR
+!
+!>    Index used in MCPBE flocculation model
+      INTEGER IMICFLC,IMACFLC,IMEGFLC,IMICF_MACF,IMICF_MEGF
 !
 !-----------------------------------------------------------------------
 !
@@ -1363,6 +1378,62 @@
 !>    Coefficient for vertical diffusion of suspended sediments in 3D
 !
       DOUBLE PRECISION, ALLOCATABLE :: DNUSEDV(:)
+!
+!>    MCPBE, Fractal dimension of macroflocs and megaflocs
+!
+      DOUBLE PRECISION :: FRACDIM_MAC, FRACDIM_MEG
+!
+!>    Size of microflocs and megaflocs
+!
+      DOUBLE PRECISION :: FLOCMIC_DIAFIX, FLOCMEG_DIAFIX
+!
+!>    Density of microflocs
+!
+      DOUBLE PRECISION :: FLOCMIC_DEN
+!
+!>    Fraction of created microflocs by macrofloc breakup, and by megafloc breakup
+!
+      DOUBLE PRECISION :: BRKFRAC_P1, BRKFRAC_P2
+!
+!>    Fraction of remaining megaflocs during a larger megafloc breakup
+!
+      DOUBLE PRECISION :: BRKFRAC_F2
+!
+!>    Number of created macroflocs by macrofloc breakup, and by megafloc breakup
+!
+      DOUBLE PRECISION :: BRK_K1, BRK_K2
+!
+!>    Number of created megaflocs by a larger megafloc breakup
+!
+      DOUBLE PRECISION :: BRK_K3
+!
+!>    Collision efficiency, breakup efficiency
+!
+      DOUBLE PRECISION :: AGG_ALPHA, BRK_EFF
+!
+!>    Floc yield strength
+!
+      DOUBLE PRECISION :: BRK_FY
+!
+!>    Floc breakup frequency coefficient
+!
+      DOUBLE PRECISION :: BRK_Q, BRK_QC
+!
+!>    Boltzmann constant
+!
+      DOUBLE PRECISION :: KBOLZ
+!
+!>    Temperature used in mcpbe model
+!
+      DOUBLE PRECISION :: TEMPSTD
+!
+!>    initial number microflocs bounded in macroflocs and megaflocs
+!
+      DOUBLE PRECISION :: NC1_INI,NC2_INI
+!
+!>    maximum number microflocs bounded in macroflocs and megaflocs
+!
+      DOUBLE PRECISION :: NC1_MAX,NC2_MAX
 !
 !-----------------------------------------------------------------------
 !
