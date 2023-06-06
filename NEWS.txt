@@ -1,11 +1,16 @@
 Latest developments on main
 ===========================
 
+GAIA: the following keywords are deleted since not used:
+NUMBER OF SUB-ITERATIONS, THETA IMPLICITATIONS FOR SUSPENSION.
+Remove choice 2 for keyword SCHEME FOR DIFFUSION OF SUSPENDED SEDIMENTS IN 3D
+("VERTICAL DIFFUSION ONLY").
+
 TELEMAC-3D: remove choice 2 for keyword SCHEME FOR DIFFUSION OF TRACERS
 as useless ("VERTICAL DIFFUSION ONLY")
 
 TOMAWAC: Continue to make a linear temporal interpolation for the wind or
-the tidal informations, even when you continue a computation. 
+the tidal informations, even when you continue a computation.
 
 KHIONE: If snow is given in the meteo file, it is used directly in the
 thermal module, instead of being computed after the visibility value

@@ -22,9 +22,12 @@ Underneath the wave surface, there is a fluid motion associated with the motion 
 \end{center}
 \end{figure}
 
-As in \textsc{Sisyphe}, the bottom shear stress due to the effect of waves and by the combined action of currents and waves are computed according to~\cite{doi:10.1061/9780872620834.066} and~\cite{soulsby1997dynamics}, respectively.
+As in \textsc{Sisyphe}, the bottom shear stress due to the effect of waves and by the combined action of currents and waves are computed according to~\cite{Swart1976} and~\cite{soulsby1997dynamics}, respectively.
 
-In \textsc{Gaia}, the computation of the maximum wave orbital velocity $U_w$ can be performed according to the waves characteristics: ($i$) regular (monochromatic) or ($ii$) irregular (JONSWAP spectrum)~\cite{soulsby1986direct} cases. The latter method calculates the r.m.s. orbital velocity $U_{rms}$ and then converts it to a monochromatic orbital velocity $U_w = \sqrt{2}U_{rms}$, as required by many sediment transport formulae.
+In \gaia, the computation of the maximum wave orbital velocity $U_w$ can be performed according to the waves characteristics: ($i$) regular (monochromatic) or ($ii$) irregular (JONSWAP spectrum)~\cite{soulsby1986direct} cases. The latter method calculates the r.m.s. orbital velocity $U_{rms}$ and then converts it to a monochromatic orbital velocity $U_w = \sqrt{2}U_{rms}$, as required by many sediment transport formulae.
+Regular or irregular waves can be selected through the keyword \telkey{TYPE OF
+WAVES} (integer type, set to \texttt{= 2} by default). In case of internal
+coupling with \tomawac, option 2 must be used.
 
 
 %-------------------------------------------------------------------------------
@@ -172,8 +175,12 @@ U_{cr} = \left\{\begin{array}{ll}
 \end{array}
 \right.
 \end{equation*}
-\item The diameter $d_{90}$, characteristic of the coarser grains, can be specified with the keyword {\ttfamily D90} (real list type, if the keyword is not in the steering file, the default value
-is the value of the mean diameter of the sediment) %The validity range for the Soulsby-van Rijn formula is $h = 1-20$ m, $U = 0.5-5$ms$^{-1}$, and $d_{50}=0.1-2$mm.
+\item The diameter $d_{90}$, characteristic of the coarser grains, can be
+specified with the keyword \telkey{D90 SAND DIAMETER FOR ONLY ONE CLASS}
+(real type, default value {\ttfamily = 0.01}). If several classes of
+non-cohesive sediments are present, $d_{90}$ will be considered as the ratio
+between the skin friction and the mean diameter $d_{50}$.
+%The validity range for the Soulsby-van Rijn formula is $h = 1-20$ m, $U = 0.5-5$ms$^{-1}$, and $d_{50}=0.1-2$mm.
 \item Fortran file \texttt{bedload\_soulsby\_gaia.f}
 \end{itemize}
 
@@ -231,7 +238,6 @@ In \gaia{}, the effect of waves can be incorporated into the numerical simulatio
 \end{itemize}
 
  This information can be provided from a Fortran file (subroutine \texttt{user\_forcing\_gaia.f}) which reads a file containing those variables previously computed by the wave module (e.g. \tomawac{}), or by internal coupling with the wave module.
-
 %-------------------------------------------------------------------------------
 \subsection{Procedure for external coupling waves-currents and sediment transport}
 %-------------------------------------------------------------------------------
