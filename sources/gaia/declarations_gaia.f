@@ -711,10 +711,6 @@
 !
       INTEGER OPTASS
 !
-!>    Number of sub-iterations
-!
-      INTEGER NSOUS
-!
 !>    Orginal date of time
 !
       INTEGER MARDAT(3)
