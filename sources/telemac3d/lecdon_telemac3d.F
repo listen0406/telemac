@@ -2273,7 +2273,6 @@
       OPDVIT = 1
 !     OPTSOU : TREATMENT OF SOURCES, NORMAL (1) OR DIRAC (2)
       OPTSOU    = MOTINT( ADRESS(1,55) )
-      TETAD  = 1.D0
 !
 !-----------------------------------------------------------------------
 ! SETS VARIABLES WHEN THE ADVECTION STEP IS NOT REQUIRED
