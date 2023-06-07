@@ -1,6 +1,6 @@
-!                  *********************************
-                   SUBROUTINE USER_HINDERING_FORMULA
-!                  *********************************
+!                   *********************************
+                    SUBROUTINE USER_HINDERING_FORMULA
+!                   *********************************
 !
      &(WCHU,C,CINI,CGEL,NPOIN3)
 !
