@@ -5272,15 +5272,11 @@ RUBRIQUE1 =
 'HYDRODYNAMICS';'NUMERICAL PARAMETERS';'DIFFUSION'
 NIVEAU = 0
 AIDE =
-'Fixe la valeur du coefficient d''implication pour l''etape de
-diffusion.
-Dans le cas de \telkey{OPTION POUR LA DIFFUSION} = 2, cette valeur est
-ecrasee a 0 et un traitement particulier est fait pour la diffusion.'
+'Fixe la valeur du coefficient d implicitation pour l etape de
+diffusion.'
 AIDE1 =
 'Sets the value of the implicitation coefficient for the
-diffusion step.
-When \telkey{OPTION FOR THE DIFFUSION} = 2, this value is changed at 0
-and a specific treatment is done for the diffusion.'
+diffusion step.'
 /
 ////////////////////////////////////////////////////////////////////////
 /////// 5.4.5-NON HYDROSTATIC
