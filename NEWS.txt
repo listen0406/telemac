@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D: remove choice 2 for keyword SCHEME FOR DIFFUSION OF TRACERS
+as useless ("VERTICAL DIFFUSION ONLY")
+
 TOMAWAC: Continue to make a linear temporal interpolation for the wind or
 the tidal informations, even when you continue a computation. 
 
