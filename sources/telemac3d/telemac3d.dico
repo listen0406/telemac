@@ -7994,12 +7994,10 @@ DEFAUT1 = 1
 MNEMO = 'SCHDTA'
 CHOIX =
 '0="PAS DE DIFFUSION"';
-'1="IMPLICITE"';
-'2 ="VERTICAL DIFFUSION ONLY"'
+'1="IMPLICITE"'
 CHOIX1 =
 '0="NO DIFFUSION"';
-'1="IMPLICIT"';
-'2 ="VERTICAL DIFFUSION ONLY"'
+'1="IMPLICIT"'
 RUBRIQUE =
 'TRACEURS';'PARAMETRES NUMERIQUES';'DIFFUSION'
 RUBRIQUE1 =
@@ -8009,13 +8007,12 @@ COMPORT =
 IS BRUT (blue)'
 NIVEAU = 1
 AIDE =
-'Permet de specifier si l''on utilise ou non la diffusion
+'Permet de specifier si l on utilise ou non la diffusion
 des traceurs
 Les choix possibles sont :
 \begin{itemize}
-\item 0 : pas de diffusion,
-\item 1 : implicite;
-\item 2 : diffusion verticale seulement.
+\item 0 : pas de diffusion ;
+\item 1 : implicite.
 \end{itemize}'
 AIDE1 =
 'Monitors the choice of the diffusion scheme
@@ -8023,8 +8020,7 @@ for tracers.
 Possible choices are:
 \begin{itemize}
 \item 0: no diffusion,
-\item 1: implicit,
-\item 2: vertical diffusion only.
+\item 1: implicit.
 \end{itemize}'
 /
 NOM = 'SOLVEUR POUR LA DIFFUSION DES TRACEURS'
