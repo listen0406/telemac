@@ -314,10 +314,10 @@
      &      ,"        needs in the telemac2D geometry or restart file"
      &      ,"        values for the variable ZRL ('RFERENCE LEVEL')."
      &      ,"occured in Action: ", m, SRname, ipid      )
-         ELSE    ! called by sisyphe
+         ELSE    ! called by GAIA
           IF( A(m)%ReferenceLevel(1:4) == 'GRID') Call ErrMsgAndStop
      &     ( "reason: You set 'ReferenceLevel = GRID' therefore Nestor"
-     &      ,"      needs in the sisyphe/gaia geometry or restart file"
+     &      ,"      needs in the GAIA geometry or restart file"
      &      ,"      values for the variable ZRL ('RFERENCE LEVEL')."
      &      ,"occured in Action: ", m, SRname, ipid      )
          ENDIF

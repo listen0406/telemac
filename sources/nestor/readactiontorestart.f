@@ -41,7 +41,7 @@
      &   "while try to read the Nestor restart file        "
      &  ,"reason:  I am reading a wrong file!              "
      &  ,"         Check setting for NESTOR RESTART FILE   "
-     &  ,"         in the telemac2d or sisyphe cas-file    "
+     &  ,"         in the TELEMAC-2 or GAIA cas-file       "
      &  , -1, SRname, ipid     )
 !
       fu = LuRstF  ! LuRstF: Logical Unit ReSTart File

@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+The SISYPHE module has been removed from the system.
+
 GAIA: the following keywords are deleted since not used:
 NUMBER OF SUB-ITERATIONS, THETA IMPLICITATIONS FOR SUSPENSION.
 Remove choice 2 for keyword SCHEME FOR DIFFUSION OF SUSPENDED SEDIMENTS IN 3D

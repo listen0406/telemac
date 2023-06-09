@@ -88,7 +88,7 @@ If multiple actions are defined the internal numbering of the actions follows th
 \textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
 
 % *********  Nestor Graphic  ***********************
-During the first telemac (or sisyphe/gaia) time step, after Nestor finished the initialisation step,
+During the first telemac (or gaia) time step, after Nestor finished the initialisation step,
 the file \texttt{NestorGraphic\_data.dat} will be written in the work directory.\\
 Executing \texttt{NestorGraphic\_show.py} will show a timetable of the actions (fig.\,\ref{TiTa})
 to evaluate the content of the action file
@@ -167,7 +167,7 @@ The specification is done in the action file.\\
   \item \texttt{ReferenceLevel = GRID}:~~~use the variable \texttt{REFERENCE LEVEL} in the \textsc{Geometry File}
         or \textsc{Previous Computation File} to specify a surface
         which is used as reference level (see grey surface in fig.\,\ref{refl3D}).
-        (If coupled with sisyphe/gaia use \textsc{Previous Sedimentological Computation File}.)
+        (If coupled with gaia use \textsc{Previous Sedimentological Computation File}.)
   \item \texttt{ReferenceLevel = WATERLVL1}:~~~use a water level as reference level.
         \\The water level must be saved sometime before, before it can be used as reference level.
         Executing the action \texttt{Save\_water\_level} will save thels water level
