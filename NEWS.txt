@@ -1,6 +1,9 @@
 Release V8P4R1 (10/11/2023)
 ===========================
 
+Python: Fix url of Corine Land Cover (CLC) database and possibility to use
+latest CLC data from 2018 (as default now) instead of 2012.
+
 GAIA: coefficients of Swart formula are now equal to the ones of the original
 formula, without any truncation.
 
