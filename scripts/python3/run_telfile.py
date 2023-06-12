@@ -96,8 +96,8 @@ def clc_parser(subparser):
         "-v", dest="varname", default="FRICTION",
         help="Name of the variable containing Corinne Land Cover data "
              "(default: FRICTION)")
-    parser.add_argument("--year", default=2012,
-                        choices=[2012],
+    parser.add_argument("--year",default=2018,type=int,
+                        choices=[2012,2018],
                         help="Year to extract data from")
     parser.add_argument("-o", dest="res_file", metavar="Telemac File",
                         help="Output file if not given will write in mesh_file")
