@@ -1,6 +1,9 @@
 Release V8P4R1 (10/11/2023)
 ===========================
 
+TELEMAC3D: TELEMAC3D was not correctly giving the wind to TOMAWAC.
+It was using TOM2TEL instead of TEL2TOM.
+
 Python: Fix url of Corine Land Cover (CLC) database and possibility to use
 latest CLC data from 2018 (as default now) instead of 2012.
 
