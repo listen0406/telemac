@@ -132,7 +132,7 @@
 !     OF THE PREVIOUS SISYPHE ONES
       CALL BIEF_ALLVEC(1, RATIO_TOCE, 'RATIO_TOCE', IELM2H, 1, 1,
      &                 MESH2D)
-      RATIO_TOCE%R(:) = 1
+      RATIO_TOCE%R(:) = 1.D0
 !
       IF(S3D_ICQ.EQ.1) THEN
         CALL OS('X=CY    ', X=ZREF, Y=S3D_DMOY, C=2.D0)
@@ -175,37 +175,26 @@
 !  ------------------------------------------------------------
 !
       IF(S3D_MIXTE) THEN
-
         DO I=1,NPOIN2
-!
-        S3D_FLUER(I)= S3D_WCS(I)*S3D_CREF%R(I)
-        QS=S3D_CFDEP*S3D_EPAINCO(I)
-        S3D_FLUER(I)=MIN(S3D_FLUER(I),QS/DT)
-!
+          S3D_FLUER(I)=S3D_WCS(I)*S3D_CREF%R(I)
+          QS=S3D_CFDEP*S3D_EPAINCO(I)
+          S3D_FLUER(I)=MIN(S3D_FLUER(I),QS/DT)
         ENDDO
-
       ELSE
+        DO I=1,NPOIN2
+!         COMPUTES THE EROSION FLUX
+          S3D_FLUER(I)=S3D_WCS(I)*S3D_CREF%R(I)
 !
-      DO I=1,NPOIN2
+!         QUANTITY OF SOLID IN THE LAYER BEFORE EROSION
+!         S3D_CFDEPIN KG/M3 ( ~ 0.65 S3D_RHOS)
+          QS=S3D_CFDEP*S3D_HDEP(I)
 !
-!       COMPUTES THE EROSION FLUX
-!
-        S3D_FLUER(I)= S3D_WCS(I)*S3D_CREF%R(I)
-!
-!       QUANTITY OF SOLID IN THE LAYER BEFORE EROSION
-!
-!       S3D_CFDEPIN KG/M3 ( ~ 0.65 S3D_RHOS)
-        QS=S3D_CFDEP*S3D_HDEP(I)
-!
-!       LIMITS THE EROSION FLUX
-!
-!       BEGINNING OF SPECIFIC TO THIS CASE
-!       S3D_FLUER(I)=MIN(S3D_FLUER(I),QS/DT)
-        S3D_FLUER(I)=0.D0
-!       END OF SPECIFIC TO THIS CASE
-!
-      ENDDO
-!
+!         LIMITS THE EROSION FLUX
+!         BEGINNING OF SPECIFIC TO THIS CASE
+!         S3D_FLUER(I)=MIN(S3D_FLUER(I),QS/DT)
+          S3D_FLUER(I)=0.D0
+!         END OF SPECIFIC TO THIS CASE
+        ENDDO
       ENDIF
 !-----------------------------------------------------------------------
 !
