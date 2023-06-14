@@ -46,7 +46,7 @@ def get_file_format(key, cas):
 
 def get_dico(name):
     """
-    Returns path to the dictionary associated with the short_name (t2d,t3,...)
+    Returns path to the dictionary associated with the short name (t2d, t3d...)
     If HOMETEL is set the full path otherwise just the name
 
     @param name (str) Short name of the module

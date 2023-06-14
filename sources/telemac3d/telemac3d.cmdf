@@ -434,6 +434,7 @@ files: bief_def.f
   write_mesh.f
   asseg_3d.f
   na_flux3d_lim.f
+  parcom_bord.f
   crosfr.f
   fasp.f
   fond.f
@@ -466,7 +467,6 @@ files: bief_def.f
   longitu.f
   parcom2i_seg.f
   make_eltcar.f
-  parcom_bord.f
   normab.f
   parini.f
   ptel11.f
@@ -483,42 +483,16 @@ files: bief_def.f
   voisin.f
   voisin31.f
   inbief.f
-  dots.f
   read_partel_info.f
   leclim.f
-  cflvf.f
-  flux_ef_vf_2.f
-  flux_ef_vf_3.f
-  flux_mask.f
-  hvf.f
-  tvf.f
-  tracvf.f
-  tvf_2.f
-  tvf_imp.F
-  cvtrvf.f
-  cvtrvf_eria.f
-  cvtrvf_nerd.f
-  diri04.f
-  diri09.f
-  dirich.f
-  kspg11.f
-  ksupg.f
-  cvdftr.F
-  diffin.f
-  osbd.f
-  bief_gammln.f
-  bief_gcf.f
-  bief_gser.f
-  bief_gammp.f
-  bief_erf.f
-  cflp11.f
-  cflp12.f
-  cflpsi.f
   proxim.f
   topogr.f
   build_ikle_ext.f
   lubksb.f
   ludcmp.f
+  diri04.f
+  diri09.f
+  dirich.f
   walldist.f
   dmo.f
   tsloc.f
@@ -526,6 +500,7 @@ files: bief_def.f
   gettriebe.f
   gettriseg.f
   gettri.f
+  osbd.f
   slop10.f
   slopes.f
 
@@ -554,6 +529,7 @@ files: declarations_damocles.f
 path: <root>|sources|gaia
 files: declarations_gaia.f
   deall_gaia.f
+  lecdon_split_outputpoints.f
   nomvar_gaia.f
   lecdon_gaia.f
   ad_get_gaia.F
@@ -562,6 +538,8 @@ files: declarations_gaia.f
   interface_gaia_bedload.f
   interface_gaia_suspension.f
   interface_gaia.f
+  suspension_fredsoe_gaia.f
+  suspension_vanrijn_gaia.f
   bed1_update.f
   bedload_diffin_gaia.f
   bedload_nerbed_vf_gaia.f
@@ -646,9 +624,7 @@ files: declarations_gaia.f
   bed1_suspension_deposit.f
   gaia_suspension_deposit.f
   suspension_bijker_gaia.f
-  suspension_fredsoe_gaia.f
   suspension_sandflow_gaia.f
-  suspension_vanrijn_gaia.f
   user_suspension_cae_gaia.f
   suspension_compute_cae.f
   bed1_suspension_erode.f
@@ -668,7 +644,6 @@ files: declarations_gaia.f
   settling_vel.f
   shields.f
   gaia_init.F
-  lecdon_split_outputpoints.f
 
 [hermes]
 path: <root>|sources|utils|hermes
@@ -925,6 +900,8 @@ files: declarations_telemac3d.f
   clsedi.f
   compute_bc_sedi.f
   soulsbyfloc3d.f
+  user_compute_settling_vel.f
+  user_hindering_formula.f
   wchind.f
   calcg.f
   wcturb.f
@@ -1008,6 +985,8 @@ files: declarations_telemac3d.f
   user_condi3d_uvw.f
   user_mesh_transf.f
   condim.f
+  user_noerod.f
+  noerod.f
   condis.f
   cstkep.f
   cstsa.f
@@ -1055,10 +1034,6 @@ files: declarations_telemac3d.f
   wave_equation.F
   telemac3d.F
   homere_telemac3d.f
-  user_compute_settling_vel.f
-  user_hindering_formula.f
-  user_noerod.f
-  noerod.f
 
 [tomawac]
 path: <root>|sources|tomawac
