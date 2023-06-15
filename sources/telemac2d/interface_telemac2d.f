@@ -1885,6 +1885,15 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: VISC,T1,T2,T3,T4
         END SUBROUTINE
       END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        DOUBLE PRECISION FUNCTION MSL_T
+        IMPLICIT NONE
+        END FUNCTION
+      END INTERFACE
+!
 !-----------------------------------------------------------------------
 !
       INTERFACE
@@ -3221,6 +3230,15 @@
       INTERFACE
         SUBROUTINE USER_HREF
       IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_MSL
+     &(MSL_T)
+      DOUBLE PRECISION, INTENT(INOUT) :: MSL_T
         END SUBROUTINE
       END INTERFACE
 !
