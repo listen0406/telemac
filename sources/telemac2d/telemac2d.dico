@@ -9477,6 +9477,30 @@ velocities are computed.
 Otherwise, the velocity components are equal to 0.
 For tidal solutions coming from OSU only (e.g. TPXO).'
 /
+NOM = 'PRESSION ATMOSPHERIQUE AUX FRONTIERES A MAREE'
+NOM1 = 'ATMOSPHERIC PRESSURE AT TIDAL BOUNDARY'
+TYPE = LOGICAL
+INDEX = 67
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'PRESSBC\_TPXO'
+RUBRIQUE =
+'MAREES';'';''
+RUBRIQUE1 =
+'TIDES';'';''
+NIVEAU = 1
+AIDE =
+'Prise en compte de la pression atmospherique au niveau de l imposition 
+de maree de l OSU (ex TPXO).
+Methode du barometre inverse pour le calcul du decalage.
+Pour les solutions de marees provenant de l OSU uniquement (ex TPXO).'
+AIDE1 =
+'Take in account atmospheric pressure at tidal boundary condition from
+OSU (e.g. TPXO).
+Inverse barometric method used to compute the shift.
+For tidal solutions coming from OSU only (e.g. TPXO).'
+/
 ////////////////////////////////////////////////////////////////////////
 ///// 10.1-BOUNDARY CONDITIONS
 ////////////////////////////////////////////////////////////////////////

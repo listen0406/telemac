@@ -31,6 +31,7 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
       USE INTERFACE_TELEMAC2D
+      USE METEO_TELEMAC, ONLY: PATMOS
       USE TPXO
 !
       USE DECLARATIONS_SPECIAL
@@ -156,7 +157,8 @@
      &                 NPOIN,NPTFR,AT,DT,
      &                 NUMLIQ%I,KENT,KENTU,
      &                 TIDALTYPE,
-     &                 CTIDE,MSL,CTIDEV,NODALCORR,T2D_FILES(T2DHAR)%LU,
+     &                 CTIDE,MSL_T(),CTIDEV,NODALCORR,
+     &                 T2D_FILES(T2DHAR)%LU,
      &                 BOUNDARY_COLOUR,
      &                 HBTIDE,UBTIDE,VBTIDE,NUMTIDE,ICALHWB,
      &                 MARDAT,MARTIM,TM2S2N2EQUAL)
@@ -165,13 +167,14 @@
      &                      NPOIN,NPTFR,AT,
      &                      NUMLIQ%I,KENT,KENTU,
      &                      TIDALTYPE,
-     &                      CTIDE,MSL,CTIDEV,
+     &                      CTIDE,MSL_T(),CTIDEV,
      &                      BOUNDARY_COLOUR,
      &                      HBTIDE,UBTIDE,VBTIDE,ICALHWG,
      &                      MARDAT,MARTIM,T2D_FILES,T2DBB1,T2DBB2,
      &                      X,Y,GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,
      &                      I_ORIG,J_ORIG,INTMICON,HMIN_VIT_BC,
-     &                      VIT_IN_T2DBB2)
+     &                      VIT_IN_T2DBB2,PRESSBC_TPXO,PATMOS%R,GRAV,
+     &                      ROEAU)
       ELSEIF(TIDALDB.EQ.3) THEN
         IF(T2D_FILES(T2DHAR)%NAME(1:1).EQ.' ') THEN
           WRITE(LU,*) 'PLEASE GIVE THE HARMONIC CONTANTS FILE.'
@@ -182,7 +185,7 @@
      &                      NPOIN,NPTFR,AT,DT,
      &                      NUMLIQ%I,KENT,KENTU,
      &                      TIDALTYPE,
-     &                      CTIDE,MSL,CTIDEV,NODALCORR,
+     &                      CTIDE,MSL_T(),CTIDEV,NODALCORR,
      &                      T2D_FILES(T2DHAR)%LU,BOUNDARY_COLOUR,
      &                      HBTIDE,UBTIDE,VBTIDE,NUMTIDE,ICALHWB,
      &                      MARDAT,MARTIM)
