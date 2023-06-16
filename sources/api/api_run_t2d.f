@@ -22,9 +22,8 @@
       DOUBLE PRECISION :: DT_ORI
 !
       CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC2D               '
-      CHARACTER(LEN=24), PARAMETER :: CODE2='SISYPHE                 '
-      CHARACTER(LEN=24), PARAMETER :: CODE3='TOMAWAC                 '
-      CHARACTER(LEN=24), PARAMETER :: CODE6='GAIA                    '
+      CHARACTER(LEN=24), PARAMETER :: CODE2='TOMAWAC                 '
+      CHARACTER(LEN=24), PARAMETER :: CODE5='GAIA                    '
 !
       CHARACTER(LEN=MAXLENTMPDIR) PATH
       LOGICAL CPL_GAIA
@@ -128,7 +127,7 @@
 
         IF(CPL_GAIA) THEN
 !
-          CALL PRINT_HEADER(CODE6,CODE1)
+          CALL PRINT_HEADER(CODE5,CODE1)
 !
           CALL LECDON_GAIA(MOTCAR,FILE_DESC,PATH,NCAR,CODE1,
      &                     GAIA_CAS,GAIA_DICO)
@@ -162,10 +161,10 @@
 !-----------------------------------------------------------------------
 !
         IF(CPL_GAIA) THEN
-          CALL BIEF_OPEN_FILES(CODE6,INST%GAI_FILES,
+          CALL BIEF_OPEN_FILES(CODE5,INST%GAI_FILES,
      &                         INST%MAXLU_GAI,
      &                         PATH,NCAR,
-     &                         2,.TRUE.)
+     &                         5,.TRUE.)
 !
 !         RESETS TELEMAC2D CONFIGURATION
 !

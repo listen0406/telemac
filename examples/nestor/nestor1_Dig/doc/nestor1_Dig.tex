@@ -21,7 +21,7 @@
 %x\\
 %x\\
 \fcolorbox{green}{yellow}{
-  \parbox{1.0\linewidth}{Nestor settings in the \textsc{Sisyphe/Gaia/Telemac2d Steering File}:\\
+  \parbox{1.0\linewidth}{Nestor settings in the \textsc{Gaia/Telemac2d Steering File}:\\
   \\ \hspace*{3mm} \texttt{\small{NESTOR~~~~~~~~~~~~~~~~~~~~~~~~=~YES}}
   \\ \hspace*{3mm} \texttt{\small{NESTOR~ACTION~FILE~~~~~~~~~~~~=~name of the Action file}}
   \\ \hspace*{3mm} \texttt{\small{NESTOR~POLYGON~FILE~~~~~~~~~~~=~name of the polygon file}}
@@ -111,9 +111,9 @@ The flow length coordinates are required to print the NodeInfo line (chpt.\,\ref
   \parbox{1.0\linewidth}{Convention for definition of the supply material:
   \begin{itemize}
   \item{The sum of the fractions of the grain classes must be 1.}
-  \item{The number of the grain classes must be the same as set in the \textsc{Sisyphe/Gaia Steering File}.}
+  \item{The number of the grain classes must be the same as set in the \textsc{Gaia Steering File}.}
   \item{The order of the grain classes must appear in the Action block in the same order as
-        they are set in the \textsc{Sisyphe/Gaia Steering File}.}
+        they are set in the \textsc{Gaia Steering File}.}
   \end{itemize}
 }}
 %x\\
@@ -402,8 +402,8 @@ Excerpt from the Action file \texttt{\_DigActions.dat} where the Action is defin
 The polygons are defined (chpt.\,\ref{ssec:E1Poly}) in the file \texttt{\_DigPolys.dat}.\\
 This dredging field is located between meter 100.5 and meter 300.5 of a flume. The area of the field is 200 x 5
 = 1000\,m$^2$. In this part of the flume only coarse material (d\,=\,2\,mm) is present (fig.~\ref{E1iniDm}).
-The date when the simulation starts
-is set in the sisyphe steering file \texttt{~sis\_nestor1.cas~} through the keywords:\\
+The date when the simulation starts is set in the GAIA steering file
+\texttt{~gai\_nestor1.cas~} through the keywords:\\
 \texttt{ORIGINAL DATE OF TIME = 2000;01;01}\\
 \texttt{ORIGINAL HOUR OF TIME = 0;0;0}\\
 The total simulation period of 250\,s is computed in 1\,s time steps.

@@ -116,7 +116,7 @@
             USTAR=MAX(SQRT(UETCAR%R(IPOIN2)),1.D-6)
             ROUSE= XWC0(NUM_ISUSP_ICLA(ISUSP))*PRANDTL/KARMAN/USTAR
             B=ZREFE/HH
-!           CMEAN : Mean value (cf Sisyphe User Manual,
+!           CMEAN : Mean value (cf GAIA User Manual,
 !                   subroutine suspension_Rouse)
             IF(ABS(ROUSE-1.D0).LE.1.D-04)THEN
               CMEAN= -LOG(B)
@@ -207,7 +207,7 @@
             ROUSE= S3D_WCHU0*PRANDTL/KARMAN/USTAR
             ZREFE=ZREF%R(IPOIN2)
             B=ZREFE/HH
-!           CMEAN : Mean value (cf Sisyphe User Manual,
+!           CMEAN : Mean value (cf GAIA User Manual,
 !                   subroutine suspension_Rouse)
             IF(ABS(ROUSE-1.D0).LE.1.D-04)THEN
               CMEAN= -LOG(B)

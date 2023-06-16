@@ -38,7 +38,8 @@
      &                PHIP,PHIW,ANFEM,TMELT,TCR,BCH,ICETYPE,
      &                CP_EAU,RO0,IND_DCI,DYN_ICOVER,HWI
       USE METEO_TELEMAC, ONLY : SYNC_METEO,RAINFALL,
-     &                          WINDS,TAIR,TDEW,CLDC,VISBI
+     &                          WINDS,TAIR,TDEW,CLDC,VISBI,
+     &                          SNOW,INC_SNOW
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
      &                           WATERICE_HEAT_COEF
       USE FREEZEUP_KHIONE, ONLY : THERMAL_GROWTH,MELTING_POINT,
@@ -150,9 +151,10 @@
             IF(ANFEM%R(I).GT. 0.D0) THEN
               CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I+K),
      &          TMELT%R(I),TDEW%R(I),CLDC%R(I),VISBI%R(I),WINDS%R(I),
-     &          RAINFALL%R(I),SUMPH_ICE%R(I),PHCL%R(I),PHRI%R(I),
-     &          PHPS%R(I),PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),
-     &          ANFEM%R(I),DT,AT,MARDAT,MARTIM,LAMBD0,1)
+     &          RAINFALL%R(I),SNOW%R(I),INC_SNOW,SUMPH_ICE%R(I),
+     &          PHCL%R(I),PHRI%R(I),PHPS%R(I),PHIB%R(I),PHIE%R(I),
+     &          PHIH%R(I),PHIP%R(I),ANFEM%R(I),DT,AT,MARDAT,MARTIM,
+     &          LAMBD0,1)
             ELSE
               SUMPH_ICE%R(I) = 0.D0
             ENDIF
@@ -165,9 +167,9 @@
 !           COMPUTATION OF HEAT FLUXES BETWEEN ATMO AND OPEN WATER
             CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I+K),
      &        TMELT%R(I),TDEW%R(I),CLDC%R(I),VISBI%R(I),WINDS%R(I),
-     &        RAINFALL%R(I),SUMPH%R(I),PHCL%R(I),PHRI%R(I),PHPS%R(I),
-     &        PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),ANFEM%R(I),
-     &        DT,AT,MARDAT,MARTIM,LAMBD0,0)
+     &        RAINFALL%R(I),SNOW%R(I),INC_SNOW,SUMPH%R(I),PHCL%R(I),
+     &        PHRI%R(I),PHPS%R(I),PHIB%R(I),PHIE%R(I),PHIH%R(I),
+     &        PHIP%R(I),ANFEM%R(I),DT,AT,MARDAT,MARTIM,LAMBD0,0)
 !
 !           RADIATIVE FLUX REMOVED FROM THE BALANCE IF COUPLING WITH 3D
             IF(PRESENT(NPOIN3)) THEN
@@ -185,7 +187,7 @@
 ! ~~>       SOURCE TERM FOR EXCHANGES AT THE SURFACE
 !           (HEAT EXCHANGES WITH THE ATMOSPHERE AND ICE COVER)
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            SRCT = CONSTSS*( SUMPH%R(I)*(1.D0-ANFEM%R(I)) 
+            SRCT = CONSTSS*( SUMPH%R(I)*(1.D0-ANFEM%R(I))
      &           + (PHIW%R(I)+SUMPH_ICE%R(I))*ANFEM%R(I) )/HN(I)
             TEXP(I) = TEXP(I) + SRCT
 !

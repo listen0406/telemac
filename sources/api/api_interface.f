@@ -10,16 +10,12 @@
       USE API_HANDLE_VAR_T3D
       USE API_INSTANCE_T3D
       USE API_RUN_T3D
-      USE API_HANDLE_VAR_SIS
-      USE API_INSTANCE_SIS
-      USE API_RUN_SIS
       USE API_HANDLE_VAR_ART
       USE API_INSTANCE_ART
       USE API_RUN_ART
       USE API_HANDLE_VAR_WAC
       USE API_INSTANCE_WAC
       USE API_RUN_WAC
-      USE API_COUPLING
       USE DECLARATIONS_PARTEL, PAR_CODE => CODE
       USE BIEF_DEF,ONLY:EX_NCSIZE=>NCSIZE
       USE DECLARATIONS_SPECIAL, ONLY: STD_OUTPUT, LU, PARTEL_CONCAT
@@ -188,7 +184,7 @@
       !>@brief Check that the instance exist
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] TAG Short of the module to use (t2d,t3d...)
       !>@param[out] IERR 0 if subroutine successfull,
       !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -201,8 +197,6 @@
           CALL CHECK_INSTANCE_T2D(ID,IERR)
         ELSE IF (TAG == 'T3D') THEN
           CALL CHECK_INSTANCE_T3D(ID,IERR)
-        ELSE IF (TAG == 'SIS') THEN
-          CALL CHECK_INSTANCE_SIS(ID,IERR)
         ELSE IF (TAG == 'ART') THEN
           CALL CHECK_INSTANCE_ART(ID,IERR)
         ELSE IF (TAG == 'WAC') THEN
@@ -221,7 +215,7 @@
       !>@brief Get a double array
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
       !>@param[in] VARNAME Name of the variable to read
       !>@param[in,out] VALEUR Contaings the read value
       !>@param[in] DIM1 Dimension of the array
@@ -265,16 +259,6 @@
      &           INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
      &           IERR)
           ENDIF
-        ELSE IF (TAG == 'SIS') THEN
-          IF(PRESENT(BLOCK_INDEX))THEN
-            CALL GET_DOUBLE_ARRAY_SIS_D(
-     &           INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
-     &           IERR, BLOCK_INDEX)
-          ELSE
-            CALL GET_DOUBLE_ARRAY_SIS_D(
-     &           INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
-     &           IERR)
-          ENDIF
         ELSE IF (TAG == 'ART') THEN
           IF(PRESENT(BLOCK_INDEX))THEN
             CALL GET_DOUBLE_ARRAY_ART_D(
@@ -305,7 +289,7 @@
       !>@brief Set a double array
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
       !>@param[in] VARNAME Name of the variable to read
       !>@param[in,out] VALEUR Containis the read value
       !>@param[in] DIM1 Dimension of the array
@@ -348,16 +332,6 @@
      &           INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
      &           IERR)
           END IF
-        ELSE IF (TAG == 'SIS') THEN
-          IF(PRESENT(BLOCK_INDEX))THEN
-            CALL SET_DOUBLE_ARRAY_SIS_D(
-     &           INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
-     &           IERR, BLOCK_INDEX)
-          ELSE
-            CALL SET_DOUBLE_ARRAY_SIS_D(
-     &           INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
-     &           IERR)
-          END IF
         ELSE IF (TAG == 'ART') THEN
           IF(PRESENT(BLOCK_INDEX))THEN
             CALL SET_DOUBLE_ARRAY_ART_D(
@@ -388,7 +362,7 @@
       !>@brief Get a integer array
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
       !>@param[in] VARNAME Name of the variable to read
       !>@param[in,out] VALEUR Containis the read value
       !>@param[in] DIM1 Dimension of the array
@@ -416,10 +390,6 @@
           CALL GET_INTEGER_ARRAY_T3D_D(
      &            INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
      &            IERR)
-        ELSE IF (TAG == 'SIS') THEN
-          CALL GET_INTEGER_ARRAY_SIS_D(
-     &            INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
-     &            IERR)
         ELSE IF (TAG == 'ART') THEN
           CALL GET_INTEGER_ARRAY_ART_D(
      &            INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
@@ -438,7 +408,7 @@
       !>@brief Set a integer array
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
       !>@param[in] VARNAME Name of the variable to read
       !>@param[in,out] VALEUR Containis the read value
       !>@param[in] DIM1 Dimension of the array
@@ -466,10 +436,6 @@
           CALL SET_INTEGER_ARRAY_T3D_D(
      &            INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
      &            IERR)
-        ELSE IF (TAG == 'SIS') THEN
-          CALL SET_INTEGER_ARRAY_SIS_D(
-     &            INSTANCE_LIST_SIS(ID), VARNAME, VALEUR, DIM1,
-     &            IERR)
         ELSE IF (TAG == 'ART') THEN
           CALL SET_INTEGER_ARRAY_ART_D(
      &            INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
@@ -488,7 +454,7 @@
       !>@brief Get a double variable
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
       !>@param[in] VARNAME Name of the variable to read
       !>@param[out] VALEUR Containis the read value
       !>@param[in] INDEX1 Index on the first dimension
@@ -519,9 +485,6 @@
         ELSE IF (TAG == 'T3D') THEN
           CALL GET_DOUBLE_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
      &                         INDEX1, INDEX2, INDEX3, IERR)
-        ELSE IF (TAG == 'SIS') THEN
-          CALL GET_DOUBLE_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                         INDEX1, INDEX2, INDEX3, IERR)
         ELSE IF (TAG == 'ART') THEN
           CALL GET_DOUBLE_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
      &                         INDEX1, INDEX2, INDEX3, IERR)
@@ -539,7 +502,7 @@
       !>@brief Defines the value of a double variable
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
       !>@param[in] VARNAME Name of the variable to write
       !>@param[in] VALEUR The value to write in the variable
       !>@param[in] INDEX1 Index on the first dimension
@@ -569,9 +532,6 @@
         ELSE IF (TAG == 'T3D') THEN
           CALL SET_DOUBLE_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
      &                         INDEX1,INDEX2, INDEX3, IERR)
-        ELSE IF (TAG == 'SIS') THEN
-          CALL SET_DOUBLE_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                         INDEX1,INDEX2, INDEX3, IERR)
         ELSE IF (TAG == 'ART') THEN
           CALL SET_DOUBLE_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
      &                         INDEX1,INDEX2, INDEX3, IERR)
@@ -589,7 +549,7 @@
       !>@brief Get an integer variable
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
       !>@param[in] VARNAME Name of the variable to read
       !>@param[out] VALEUR Containis the read value
       !>@param[in] INDEX1 Index on the first dimension
@@ -619,9 +579,6 @@
         ELSE IF (TAG == 'T3D') THEN
           CALL GET_INTEGER_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
      &                       INDEX1, INDEX2, INDEX3, IERR)
-        ELSE IF (TAG == 'SIS') THEN
-          CALL GET_INTEGER_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                       INDEX1, INDEX2, INDEX3, IERR)
         ELSE IF (TAG == 'ART') THEN
           CALL GET_INTEGER_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
      &                       INDEX1, INDEX2, INDEX3, IERR)
@@ -639,7 +596,7 @@
       !>@brief Defines the value of an integer variable
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
       !>@param[in] VARNAME Name of the variable to write
       !>@param[in] VALEUR The value to write in the variable
       !>@param[in] INDEX1 Index on the first dimension
@@ -669,9 +626,6 @@
         ELSE IF (TAG == 'T3D') THEN
           CALL SET_INTEGER_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
      &                        INDEX1, INDEX2, INDEX3, IERR)
-        ELSE IF (TAG == 'SIS') THEN
-          CALL SET_INTEGER_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                        INDEX1, INDEX2, INDEX3, IERR)
         ELSE IF (TAG == 'ART') THEN
           CALL SET_INTEGER_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
      &                        INDEX1, INDEX2, INDEX3, IERR)
@@ -689,7 +643,7 @@
       !>@brief Get a string variable
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
       !>@param[in] VARNAME Name of the variable to read
       !>@param[out] VALEUR Containis the read value
       !>@param[in] VALUELEN Length of the string
@@ -726,9 +680,6 @@
         ELSE IF (TAG == 'T3D') THEN
           CALL GET_STRING_T3D_D(INSTANCE_LIST_T3D(ID),VARNAME, TMP,
      &                          VALUELEN, INDEX1, INDEX2, IERR)
-        ELSE IF (TAG == 'SIS') THEN
-          CALL GET_STRING_SIS_D(INSTANCE_LIST_SIS(ID),VARNAME, TMP,
-     &                          VALUELEN, INDEX1, INDEX2, IERR)
         ELSE IF (TAG == 'ART') THEN
           CALL GET_STRING_ART_D(INSTANCE_LIST_ART(ID),VARNAME, TMP,
      &                          VALUELEN, INDEX1, INDEX2, IERR)
@@ -749,7 +700,7 @@
       !>@brief Defines the value of a string variable
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
       !>@param[in] VARNAME Name of the variable to write
       !>@param[in] VALEUR The value to write in the variable
       !>@param[in] VALUELEN Length of the string
@@ -779,9 +730,6 @@
         ELSE IF (TAG == 'T3D') THEN
           CALL SET_STRING_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
      &                          VALUELEN, INDEX1, INDEX2, IERR)
-        ELSE IF (TAG == 'SIS') THEN
-          CALL SET_STRING_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                          VALUELEN, INDEX1, INDEX2, IERR)
         ELSE IF (TAG == 'ART') THEN
           CALL SET_STRING_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
      &                          VALUELEN, INDEX1, INDEX2, IERR)
@@ -799,7 +747,7 @@
       !>@brief Get a boolean variable
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
       !>@param[in] VARNAME Name of the variable to read
       !>@param[out] VALEUR Containis the read value
       !>@param[in] INDEX1 Index on the first dimension
@@ -829,9 +777,6 @@
         ELSE IF (TAG == 'T3D') THEN
           CALL GET_BOOLEAN_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
      &                        INDEX1, INDEX2, INDEX3, IERR)
-        ELSE IF (TAG == 'SIS') THEN
-          CALL GET_BOOLEAN_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                        INDEX1, INDEX2, INDEX3, IERR)
         ELSE IF (TAG == 'ART') THEN
           CALL GET_BOOLEAN_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
      &                        INDEX1, INDEX2, INDEX3, IERR)
@@ -849,7 +794,7 @@
       !>@brief Defines the value of a boolean variable
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
       !>@param[in] VARNAME Name of the variable to write
       !>@param[in] VALEUR The value to write in the variable
       !>@param[in] INDEX1 Index on the first dimension
@@ -879,9 +824,6 @@
         ELSE IF (TAG == 'T3D') THEN
           CALL SET_BOOLEAN_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
      &                        INDEX1, INDEX2, INDEX3, IERR)
-        ELSE IF (TAG == 'SIS') THEN
-          CALL SET_BOOLEAN_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                        INDEX1, INDEX2, INDEX3, IERR)
         ELSE IF (TAG == 'ART') THEN
           CALL SET_BOOLEAN_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
      &                        INDEX1, INDEX2, INDEX3, IERR)
@@ -898,7 +840,7 @@
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@brief Get informations on a variable
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
       !>@param[in] VARNAME Name of the variable
       !>@param[out] VARTYPE Type of the variable
       !!                        (INTEGER, DOUBLE, STRING, BOOLEAN)
@@ -937,10 +879,6 @@
           CALL GET_VAR_TYPE_T3D_D
      &          (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
      &           GETPOS, SETPOS, IERR)
-        ELSE IF (TAG == 'SIS') THEN
-          CALL GET_VAR_TYPE_SIS_D
-     &          (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
-     &           GETPOS, SETPOS, IERR)
         ELSE IF (TAG == 'ART') THEN
           CALL GET_VAR_TYPE_ART_D
      &          (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
@@ -959,7 +897,7 @@
       !>@brief Get the size of each dimension of a varaible
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
       !>@param[in] VARNAME Name of the varaible
       !>@param[out] DIM1 Size of the first dimension
       !>@param[out] DIM2 Size of the second dimension
@@ -985,9 +923,6 @@
         ELSE IF (TAG == 'T3D') THEN
           CALL GET_VAR_SIZE_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME,
      &                            DIM1, DIM2, DIM3, IERR)
-        ELSE IF (TAG == 'SIS') THEN
-          CALL GET_VAR_SIZE_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME,
-     &                            DIM1, DIM2, DIM3, IERR)
         ELSE IF (TAG == 'ART') THEN
           CALL GET_VAR_SIZE_ART_D(INSTANCE_LIST_ART(ID), VARNAME,
      &                            DIM1, DIM2, DIM3, IERR)
@@ -1004,7 +939,7 @@
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@brief Get a description of each variable
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
       !>@param[out] VARNAME List of all the variables
       !>@param[out] VARINFO List of all the descriptions
       !>@param[out] IERR 0 if subroutine successfull,
@@ -1030,11 +965,6 @@
             VARNAME(I) = VNAME_T3D(I)
             VARINFO(I) = VINFO_T3D(I)
           ENDDO
-        ELSE IF (TAG == 'SIS') THEN
-          DO I=1,NB_VAR_SIS
-            VARNAME(I) = VNAME_SIS(I)
-            VARINFO(I) = VINFO_SIS(I)
-          ENDDO
         ELSE IF (TAG == 'ART') THEN
           DO I=1,NB_VAR_ART
             VARNAME(I) = VNAME_ART(I)
@@ -1056,7 +986,7 @@
       !>@brief Returns the error message of the instance
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use (t2d,sis...)
+      !>@param[in] TAG Short of the module to use (t2d,t3d...)
       !>@param[in] IERR Error code
       !>@param[out] MESS The error message
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1078,8 +1008,6 @@
             CALL GET_INSTANCE_ERROR_T2D(ID,INST_MESS)
           ELSE IF (TAG == 'T3D') THEN
             CALL GET_INSTANCE_ERROR_T3D(ID,INST_MESS)
-          ELSE IF (TAG == 'SIS') THEN
-            CALL GET_INSTANCE_ERROR_SIS(ID,INST_MESS)
           ELSE IF (TAG == 'ART') THEN
             CALL GET_INSTANCE_ERROR_ART(ID,INST_MESS)
           ELSE IF (TAG == 'WAC') THEN
@@ -1137,25 +1065,6 @@
 !
       END SUBROUTINE RUN_SET_CONFIG_T2D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Initializes variables for TELEMAC2D in case of coupling
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the telemac2d instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE CPL_INIT(ID,IERR)
-!
-        INTEGER,  INTENT(IN) :: ID
-        INTEGER, INTENT(OUT) :: IERR
-!
-        IERR = 0
-        CALL CHECK_INSTANCE_T2D(ID,IERR)
-        IF(IERR.NE.0) RETURN
-
-        CALL CPL_INIT_T2D(ID,IERR)
-
-      END SUBROUTINE CPL_INIT
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@brief Reads the case file
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1585,316 +1494,6 @@
       END SUBROUTINE RUN_FINALIZE_T3D
 !
 !***********************************************************************
-!     SISYPHE
-!***********************************************************************
-!
-! EXECUTION FUNCTIONS
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Initialise the instance and set the output
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[out] ID Id of the instance
-      !>@param[in] LU Output stream id
-      !>@param[in] LNG Output language 2 english 1 french
-      !>@param[in] COMM Mpi communicator
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_SET_CONFIG_SIS(ID,LU,LNG,COMM,IERR)
-!
-        INTEGER,  INTENT(OUT) :: ID
-        INTEGER,  INTENT(IN) :: LU, LNG,COMM
-        INTEGER, INTENT(OUT) :: IERR
-!
-        INTEGER :: EXEC_POS
-!
-        CALL CREATE_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        EXEC_POS = INSTANCE_LIST_SIS(ID)%MYPOSITION
-        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_SET_CONFIG_SIS',
-     &                      NO_POSITION,
-     &                      RUN_READ_CASE_POS,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        INSTANCE_LIST_SIS(ID)%MYPOSITION = RUN_SET_CONFIG_POS
-!
-        CALL RUN_SET_CONFIG_SIS_D(INSTANCE_LIST_SIS(ID),LU,LNG,COMM,
-     &                            LU.NE.0,IERR)
-        CALL SET_VAR_LIST_SIS_D(IERR)
-!
-      END SUBROUTINE RUN_SET_CONFIG_SIS
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Reads the case file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] CODE Code for coupled call
-      !>@param[in] CAS_FILE Path to the case file
-      !>@param[in] DICO_FILE Path to the dictionary file
-      !>@param[in] INIT If true p_init is called
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_READ_CASE_SIS(ID,CODE,CAS_FILE, DICO_FILE, INIT,
-     &                             IERR)
-!
-        INTEGER,            INTENT(IN) :: ID
-        CHARACTER(LEN=24),  INTENT(IN) :: CODE
-        CHARACTER(LEN=250), INTENT(IN) :: CAS_FILE
-        CHARACTER(LEN=250), INTENT(IN) :: DICO_FILE
-        LOGICAL,            INTENT(IN) :: INIT
-        INTEGER,            INTENT(OUT) :: IERR
-!
-        INTEGER :: EXEC_POS
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        EXEC_POS = INSTANCE_LIST_SIS(ID)%MYPOSITION
-        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_READ_CASE_SIS',
-     &                      RUN_SET_CONFIG_POS,
-     &                      RUN_ALLOCATION_POS,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        INSTANCE_LIST_SIS(ID)%MYPOSITION = RUN_READ_CASE_POS
-!
-        CALL RUN_READ_CASE_SIS_D(INSTANCE_LIST_SIS(ID),CODE,CAS_FILE,
-     &                           DICO_FILE, INIT, IERR)
-!
-      END SUBROUTINE RUN_READ_CASE_SIS
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Allocate all of sisyphe variables
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_ALLOCATION_SIS(ID,IERR)
-!
-        INTEGER,            INTENT(IN) :: ID
-        INTEGER,            INTENT(OUT) :: IERR
-!
-        INTEGER :: EXEC_POS
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        EXEC_POS = INSTANCE_LIST_SIS(ID)%MYPOSITION
-        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_ALLOCATION_SIS',
-     &                           RUN_READ_CASE_POS,
-     &                           RUN_INIT_POS,IERR)
-        IF(IERR.NE.0) RETURN
-        INSTANCE_LIST_SIS(ID)%MYPOSITION = RUN_ALLOCATION_POS
-!
-        CALL RUN_ALLOCATION_SIS_D(INSTANCE_LIST_SIS(ID),IERR)
-!
-      END SUBROUTINE RUN_ALLOCATION_SIS
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Initialise the sisyphe variables
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_INIT_SIS(ID,IERR)
-!
-        INTEGER,            INTENT(IN) :: ID
-        INTEGER,            INTENT(OUT) :: IERR
-!
-        INTEGER :: EXEC_POS
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        EXEC_POS = INSTANCE_LIST_SIS(ID)%MYPOSITION
-        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_INIT_SIS',
-     &                           RUN_ALLOCATION_POS,
-     &                           RUN_TIMESTEP_POS,IERR)
-        INSTANCE_LIST_SIS(ID)%MYPOSITION = RUN_INIT_POS
-!
-        CALL RUN_INIT_SIS_D(INSTANCE_LIST_SIS(ID),IERR)
-      END SUBROUTINE RUN_INIT_SIS
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Run a timestep in sisyphe
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_TIMESTEP_SIS(ID,IERR)
-!
-        INTEGER,            INTENT(IN) :: ID
-        INTEGER,            INTENT(OUT) :: IERR
-!
-        INTEGER :: EXEC_POS
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        EXEC_POS = INSTANCE_LIST_SIS(ID)%MYPOSITION
-        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_TIMESTEP_SIS',
-     &          RUN_INIT_POS,RUN_FINALIZE_POS,IERR)
-        IF(IERR.NE.0) RETURN
-        INSTANCE_LIST_SIS(ID)%MYPOSITION = RUN_TIMESTEP_POS
-!
-        CALL RUN_TIMESTEP_SIS_D(INSTANCE_LIST_SIS(ID),IERR)
-!
-      END SUBROUTINE RUN_TIMESTEP_SIS
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Finalize a sisyphe run
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_FINALIZE_SIS(ID,IERR)
-!
-        INTEGER :: EXEC_POS
-!
-        INTEGER,            INTENT(IN) :: ID
-        INTEGER,            INTENT(OUT) :: IERR
-!
-        CALL CHECK_INSTANCE_SIS(ID,IERR)
-        IF(IERR.NE.0) RETURN
-!
-        EXEC_POS = INSTANCE_LIST_SIS(ID)%MYPOSITION
-        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_FINALIZE_SIS',
-     &        RUN_TIMESTEP_POS,NO_POSITION,IERR)
-        IF(IERR.NE.0) RETURN
-        INSTANCE_LIST_SIS(ID)%MYPOSITION = RUN_FINALIZE_POS
-!
-        CALL RUN_FINALIZE_SIS_D(INSTANCE_LIST_SIS(ID),IERR)
-        IF(IERR.NE.0) RETURN
-        CALL DELETE_INSTANCE_SIS(ID,IERR)
-!
-      END SUBROUTINE RUN_FINALIZE_SIS
-!
-!***********************************************************************
-!     COUPLING T2D_SIS
-!***********************************************************************
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Saves original charr and susp values after first sisyphe call
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID_T2D Id of the telemac2d instance
-      !>@param[in] ID_SIS Id of the sisyphe instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      SUBROUTINE SAVE_CHARR_SUSP(ID_T2D, ID_SIS,IERR)
-!
-        INTEGER,  INTENT(IN) :: ID_T2D
-        INTEGER,  INTENT(IN) :: ID_SIS
-        INTEGER, INTENT(OUT) :: IERR
-!
-        IERR = 0
-        CALL CHECK_INSTANCE_T2D(ID_T2D,IERR)
-        IF(IERR.NE.0) RETURN
-        CALL CHECK_INSTANCE_SIS(ID_SIS,IERR)
-        IF(IERR.NE.0) RETURN
-
-        CALL SAVE_CHARR_SUSP_CPL(INSTANCE_LIST_SIS(ID_SIS),
-     &                           INSTANCE_LIST_T2D(ID_T2D), IERR)
-
-      END SUBROUTINE SAVE_CHARR_SUSP
-
-
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Deals with cases : BEDLOAD OF SUSPENSION
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID_T2D Id of the telemac2d instance
-      !>@param[in] ID_SIS Id of the sisyphe instance
-      !>@param[out] CHARR_SUSP Defines which sisyphe call
-      !!                             = 1 Means Bedload
-      !!                             = 2 Means Suspension
-      !!                             = 3 Means Both
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      SUBROUTINE CHARR_OR_SUSP(ID_T2D, ID_SIS, CHARR_SUSP, IERR)
-!
-        INTEGER,  INTENT(IN) :: ID_T2D
-        INTEGER,  INTENT(IN) :: ID_SIS
-        INTEGER, INTENT(OUT) :: CHARR_SUSP
-        INTEGER, INTENT(OUT) :: IERR
-!
-        IERR = 0
-        CALL CHECK_INSTANCE_T2D(ID_T2D,IERR)
-        IF(IERR.NE.0) RETURN
-        CALL CHECK_INSTANCE_SIS(ID_SIS,IERR)
-        IF(IERR.NE.0) RETURN
-
-        CALL CHARR_OR_SUSP_CPL(INSTANCE_LIST_SIS(ID_SIS),
-     &                         INSTANCE_LIST_T2D(ID_T2D),
-     &                         CHARR_SUSP,IERR)
-
-      END SUBROUTINE CHARR_OR_SUSP
-
-
-
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Sets loop variables for sisyphe in case of coupling
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID_T2D Id of the telemac2d instance
-      !>@param[in] ID_SIS Id of the sisyphe instance
-      !>@param[in] CALL_TYPE Defines which sisyphe call
-      !!                             = 0 Means Initializing
-      !!                             = 1 Means Bedload CALL
-      !!                             = 2 Means Suspension CALL
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                             error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_VAR_SIS(ID_T2D,ID_SIS, CALL_TYPE,IERR)
-!
-        INTEGER,  INTENT(IN) :: ID_T2D
-        INTEGER,  INTENT(IN) :: ID_SIS
-        INTEGER, INTENT(IN) :: CALL_TYPE
-        INTEGER, INTENT(OUT) :: IERR
-!
-        IERR = 0
-        CALL CHECK_INSTANCE_T2D(ID_T2D,IERR)
-        IF(IERR.NE.0) RETURN
-        CALL CHECK_INSTANCE_SIS(ID_SIS,IERR)
-        IF(IERR.NE.0) RETURN
-
-        CALL SET_VAR_SIS_CPL(INSTANCE_LIST_T2D(ID_T2D), CALL_TYPE,
-     &                                  INSTANCE_LIST_SIS(ID_SIS),IERR)
-
-      END SUBROUTINE SET_VAR_SIS
-
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Sends variables to telemac2d after sisyphe call
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID_T2D Id of the telemac2d instance
-      !>@param[in] ID_SIS Id of the sisyphe instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                             error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE SET_VAR_T2D(ID_T2D, ID_SIS, IERR)
-!
-        INTEGER,  INTENT(IN) :: ID_T2D
-        INTEGER,  INTENT(IN) :: ID_SIS
-        INTEGER, INTENT(OUT) :: IERR
-!
-        IERR = 0
-        CALL CHECK_INSTANCE_T2D(ID_T2D,IERR)
-        IF(IERR.NE.0) RETURN
-        CALL CHECK_INSTANCE_SIS(ID_SIS,IERR)
-        IF(IERR.NE.0) RETURN
-
-        CALL SET_VAR_T2D_CPL(INSTANCE_LIST_SIS(ID_SIS),
-     &                                INSTANCE_LIST_T2D(ID_T2D),IERR)
-
-      END SUBROUTINE SET_VAR_T2D
-!
-!***********************************************************************
 !     ARTEMIS
 !***********************************************************************
 !
@@ -2275,52 +1874,6 @@
         DEALLOCATE(VINFO_WAC)
 !
       END SUBROUTINE RUN_FINALIZE_WAC
-!
-!***********************************************************************
-!     T2D/SIS
-!***********************************************************************
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Run sisyphe in case of coupling : bedload vs suspension
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID_T2D The instance
-      !>@param[in] ID_SIS The instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                      error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_TIMESTEP_SIS_CPL(ID_T2D, ID_SIS, IERR)
-        INTEGER,             INTENT(IN) :: ID_T2D, ID_SIS
-        INTEGER,             INTENT(OUT) :: IERR
-
-        INTEGER CHARR_SUSP
-        TYPE(INSTANCE_T2D) :: T2D
-
-
-        IERR = 0
-        CALL CHECK_INSTANCE_T2D(ID_T2D,IERR)
-        IF(IERR.NE.0) RETURN
-        CALL CHECK_INSTANCE_SIS(ID_SIS,IERR)
-        IF(IERR.NE.0) RETURN
-
-        T2D = INSTANCE_LIST_T2D(ID_T2D)
-
-        CALL PRERES_TELEMAC2D()
-        IF(T2D%LEO.AND.T2D%EQUA(1:15).NE.'SAINT-VENANT VF') THEN
-          T2D%COMPLEO = T2D%COMPLEO-1
-        ENDIF
-
-        CALL CHARR_OR_SUSP(ID_T2D, ID_SIS, CHARR_SUSP, IERR)
-        IF(CHARR_SUSP.EQ.1.OR.CHARR_SUSP.EQ.3) THEN
-          CALL SET_VAR_SIS(ID_T2D, ID_SIS, 1, IERR)
-          CALL RUN_TIMESTEP_SIS(ID_SIS,IERR)
-        END IF
-        IF(CHARR_SUSP.EQ.2.OR.CHARR_SUSP.EQ.3) THEN
-          CALL SET_VAR_SIS(ID_T2D, ID_SIS, 2, IERR)
-          CALL RUN_TIMESTEP_SIS(ID_SIS,IERR)
-        END IF
-        CALL SET_VAR_T2D(ID_T2D, ID_SIS, IERR)
-
-      END SUBROUTINE RUN_TIMESTEP_SIS_CPL
 !
 !***********************************************************************
 ! TOOLS

@@ -44,6 +44,9 @@
 !======================================================================!
 !
       C1 = 1.D0/(DENS*XMVE*GRAV*DCLA)
+!     WARNING: THE COEFFICIENT 0.1 (AND NOT 0.05) IN CENGEL IS RELATED 
+!     TO THE FORMULATION USED FOR CF IN TELEMAC WHICH ALLOWS TO RECOVER
+!     RIGHT VALUES FOR QSC FORMULA
       CENGEL = 0.1D0*SQRT(DENS*GRAV*DCLA**3)
 !     CALL OS('X=CY    ', X=TETA, Y=TOB , C=C1)
 !     CALL OS('X=Y**C  ', X=TETA, Y=TETA, C=5.D0/2.D0)

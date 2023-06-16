@@ -268,7 +268,7 @@
      &                                   +(V_1-V_0)*(C_1-C_0)/3.D0)
           ENDDO
         ENDDO
-!       SOLID DISCHARGE IN M2/S (AS IN SISYPHE, FOR COMPARISON)
+!       SOLID DISCHARGE IN M2/S
         CALL OS('X=CX    ',X=T2_12,C=1.D0/S3D_RHOS)
         CALL OS('X=CX    ',X=T2_13,C=1.D0/S3D_RHOS)
 !       QS AS NORM OF QSX AND QSY

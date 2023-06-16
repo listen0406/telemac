@@ -1,5 +1,5 @@
 /-----------------------------------------------------------------------
-/     FICHIER DES PARAMETRES DE SISYPHE
+/     FICHIER DES PARAMETRES DE GAIA
 /-----------------------------------------------------------------------
 BOUNDARY CONDITIONS FILE = geo_hippodrome.cli
 GEOMETRY FILE            = geo_hippodrome.slf

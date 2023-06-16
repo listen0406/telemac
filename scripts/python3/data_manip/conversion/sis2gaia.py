@@ -117,8 +117,8 @@ def sis2gaia(sis_cas_file, gaia_cas_file):
       'TETA'
                    ]
 
-    sis_dico = path.join(environ['HOMETEL'], 'sources',
-                         'sisyphe', 'sisyphe.dico')
+    sis_dico = path.join(environ['HOMETEL'], 'scripts', 'pythons3',
+                         'data_manip', 'conversion', 'sisyphe.dico')
     gaia_dico = path.join(environ['HOMETEL'], 'sources', 'gaia', 'gaia.dico')
 
     print(sis_cas_file, gaia_cas_file)

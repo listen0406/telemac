@@ -74,7 +74,7 @@
         WRITE(*,*)'?> error        '
         WRITE(*,*)'?> error        '
         WRITE(*,*)'?> error Nestor should not open files to read.' 
-        WRITE(*,*)'?> error This should be done by telemac or sysiphe.'
+        WRITE(*,*)'?> error This should be done by TELEMAC-2D or GAIA.'
         WRITE(*,*)'?> error        '
         STOP
 !
