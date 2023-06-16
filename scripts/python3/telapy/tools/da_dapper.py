@@ -9,6 +9,7 @@ import numpy as np
 import numpy.random as rnd
 from numpy import diag, eye, ones, sqrt, zeros
 import scipy.linalg as sla
+import math
 #AP from struct_tools import NicePrint
 
 
@@ -194,7 +195,7 @@ def tsvd(A, threshold=0.99999, avoid_pathological=True):
     return U, s, VT
 
 
-def svd0(A):
+def svd0(A, overwrite_a=False, check_finite=True):
     """Similar to Matlab's `svd(A,0)`.
 
     Compute the
@@ -214,8 +215,10 @@ def svd0(A):
     """
     M, N = A.shape
     if M > N:
-        return sla.svd(A, full_matrices=True)
-    return sla.svd(A, full_matrices=False)
+        return sla.svd(A, full_matrices=True,
+                       overwrite_a=overwrite_a, check_finite=check_finite)
+    return sla.svd(A, full_matrices=False,
+                   overwrite_a=overwrite_a, check_finite=check_finite)
 
 
 def pad0(x, N):
@@ -491,6 +494,27 @@ class CovMat():
                     # Make rectangular V that un-sorts d
                     V = zeros((M, rk))
                     V[idx[:rk], np.arange(rk)] = 1
+                self._assign_EVD(M, rk, d, V)
+            elif kind == 'diag_only':
+                # With diagonal input, it would be great to use a sparse
+                # (or non-existant) representation of V,
+                # but that would require so much other adaption of other code.
+                d         = np.atleast_1d(data)
+                assert d.ndim == 1
+                self.diag = d
+                M         = len(d)
+                if np.all(d == d[0]):
+                    V   = zeros((1, 1))
+                    rk  = M
+                else:
+                    # Clip and sort diag
+                    d   = CovMat._clip(d)
+                    idx = np.argsort(d)[::-1]
+                    rk  = (d > 0).sum()
+                    # Sort d
+                    d = d[idx][:rk]
+                    # Make rectangular V that un-sorts d
+                    V = zeros((1, 1))
                 self._assign_EVD(M, rk, d, V)
             else:
                 raise KeyError
@@ -814,7 +838,7 @@ class RV_with_mean_and_cov(RV):
     i.e. its main purpose is provide a common convenience constructor.
     """
 
-    def __init__(self, mu=0, C=0, M=None):
+    def __init__(self, mu=0, C=0, M=None, kind='full_or_diag'):
         """Init allowing for shortcut notation."""
         if isinstance(mu, CovMat):
             raise TypeError("Got a covariance paramter as mu. "
@@ -844,7 +868,7 @@ class RV_with_mean_and_cov(RV):
                     M = len(mu)
                     C = CovMat(C*np.ones(M), 'diag')
                 else:
-                    C = CovMat(C)
+                    C = CovMat(C, kind=kind)
                     if M is None:
                         M = C.M
 
@@ -996,7 +1020,7 @@ def EnKF_analysis(E, Y, hnoise, hpert, dY, dy, upd_a, hbht_loc=None, bht_loc=Non
       bht_loc:  observation to control localisation
       stats:    statistics trigger
       kObs:     sensitivity to observation estimate trigger
-    
+
     """
     R     = hnoise.C     # Obs noise cov
     N, Nx = E.shape      # Dimensionality
@@ -1015,15 +1039,13 @@ def EnKF_analysis(E, Y, hnoise, hpert, dY, dy, upd_a, hbht_loc=None, bht_loc=Non
         if 'Loc' in upd_a and hbht_loc is not None:
             C *= hbht_loc
         #AP R.full is a heavy operation, too heavy for diagonal R
-        if R.kind == 'diag':
+        if R.kind == 'diag_only':
             C += np.eye(R.M)*R.diag*N1
         else:
             C += R.full*N1
-        print('APAP added R in {} sec.'.format(time.time() - startti))
         D  = mean0(hpert.sample(N))
         #AP YC = mrdiv(Y, C)
         YC = mrdiv(Y, C, overwrite_a=True, overwrite_b=True, check_finite=False, assume_a='pos')
-        print('APAP computed YC matrix of shape {} in {} sec.'.format(YC.shape,time.time() - startti))
         KG = A.T @ YC
         if 'Loc' in upd_a and bht_loc is not None:
             KG *= bht_loc
@@ -1052,10 +1074,34 @@ def EnKF_analysis(E, Y, hnoise, hpert, dY, dy, upd_a, hbht_loc=None, bht_loc=Non
             # KG = R.inv @ Y.T @ Pw @ A
         elif 'svd' in upd_a:
             # Implementation using svd of Y R^{-1/2}.
-            V, s, _ = svd0(Y @ R.sym_sqrt_inv.T)
+            startti = time.time()
+            print('APAP R.kind ',R.kind)
+            if R.kind == 'diag_only':
+                Rdiag = R.diag
+                sqrtRinvdiag = np.zeros_like(Rdiag)
+                for j in range(Rdiag.shape[0]):
+                    if Rdiag[j] > 0:
+                        sqrtRinvdiag[j] = 1/math.sqrt(Rdiag[j])
+                YsqrtRinvT = np.zeros_like(Y)
+                for j in range(Y.shape[0]):
+                    YsqrtRinvT[j,:]=Y[j,:]*sqrtRinvdiag[:]
+            else:
+                YsqrtRinvT = Y @ R.sym_sqrt_inv.T
+            print('APAP sym_sqrt_inv took {} sec.'.format(time.time() - startti))
+            startti = time.time()
+            V, s, _ = svd0(YsqrtRinvT, overwrite_a=False, check_finite=False)
+            print('APAP svd took {} sec.'.format(time.time() - startti))
             d       = pad0(s**2, N) + N1
-            Pw      = (V * d**(-1.0)) @ V.T
-            T       = (V * d**(-0.5)) @ V.T * sqrt(N1)
+            dm1 = np.zeros_like(d)
+            for j in range(d.shape[0]):
+                if d[j] != 0:
+                    dm1[j] = 1/d[j]
+            dm05 = np.zeros_like(d)
+            for j in range(d.shape[0]):
+                if d[j] > 0:
+                    dm05[j] = 1/math.sqrt(d[j])
+            Pw      = (V * dm1) @ V.T
+            T       = (V * dm05) @ V.T * sqrt(N1)
             # docs/snippets/trHK.jpg
             if stats:
                 trHK    = np.sum((s**2+N1)**(-1.0) * s**2)
@@ -1077,7 +1123,18 @@ def EnKF_analysis(E, Y, hnoise, hpert, dY, dy, upd_a, hbht_loc=None, bht_loc=Non
             Pw     = V@diag(d**(-1.0))@V.T
             if stats:
                 HK     = R.inv @ Y.T @ (V @ diag(d**(-1)) @ V.T) @ Y
-        w = dy @ R.inv @ Y.T @ Pw
+        if R.kind == 'diag_only':
+            Rdiag = R.diag
+            Rinvdiag = np.zeros_like(Rdiag)
+            for j in range(Rdiag.shape[0]):
+                if Rdiag[j] > 0:
+                    Rinvdiag[j] = 1/Rdiag[j]
+            RinvYT = Y.T
+            for j in range(RinvYT.shape[1]):
+                RinvYT[:,j] = RinvYT[:,j]*Rinvdiag[:]
+        else:
+            RinvYT = R.inv @ Y.T
+        w = dy @ RinvYT @ Pw
         E = mu + w@A + T@A
 
     elif 'Serial' in upd_a:
@@ -1329,4 +1386,3 @@ def serial_inds(upd_a, y, cvR, A):
     else:  # Default: random ordering
         inds = rnd.permutation(len(y))
     return inds
-

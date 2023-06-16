@@ -1117,7 +1117,7 @@ class EnKF:
                 print('flattened dy\n',dy)
                 np.set_printoptions(**printopt)
 
-            obserr = GaussRV(C=y_rms**2)
+            obserr = GaussRV(C=y_rms**2,kind='diag_only')
             if self.verbose:
                 printopt = np.get_printoptions()
                 np.set_printoptions(threshold=np.inf)
@@ -1125,7 +1125,7 @@ class EnKF:
                 np.set_printoptions(**printopt)
                 print ('R matrix\n', obserr.C)
 
-            obspert = GaussRV(C=y_pert**2)
+            obspert = GaussRV(C=y_pert**2,kind='diag_only')
             if self.verbose:
                 print ('Obs pert matrix\n', obspert.C)
 
@@ -1148,7 +1148,7 @@ class EnKF:
             del Hx_anom
             del dY
             del dy
-            
+
             if self.infl_ana:
                 xa = post_process(xa, self.infl_ana, rot=None)
 

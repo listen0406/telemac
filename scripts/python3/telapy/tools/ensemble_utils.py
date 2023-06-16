@@ -541,7 +541,7 @@ class EnsDict(dict):
                         print("        Positions: inside E: {} W: {} S: {} N: {}".format(
                             np.amin(px), np.amax(px), np.amin(py), np.amax(py)))
                     for f in self[v][t]:
-                        if f == 'Members' or f == 'pos' or f == 'instr' or f == 'id' or f == 'geom' or f == 'loc' or f == 'flag' or f == 'mod bias'\
+                        if f == 'Members' or f == 'pos' or f == 'instr' or f == 'id' or f == 'geom' or f == 'loc' or f == 'CV epsi' or f == 'flag' or f == 'mod bias'\
                            or not isinstance(self[v][t][f],np.ndarray):
                             continue
                         if shapes and minmax:
@@ -716,19 +716,19 @@ class EnsObs(EnsDict):
                             if v.ndim > 1:
                                 if len(v[0].tolist()) == 2:
                                     if len(val2) > 6:
-                                        string += f"\t\t\t{k2:10}: [{val2[0]} {val2[1]} {val2[2]} ... {val2[-3]} {val2[-2]} {val2[-1]}]\n"
+                                        string += f"\t\t\t{k2:10} | shape({v.shape}): [{val2[0]} {val2[1]} {val2[2]} ... {val2[-3]} {val2[-2]} {val2[-1]}]\n"
                                     else:
                                         tmp = f"\t\t\t{k2:10}: ["
                                         for i in range(len(val2)):
                                             tmp += f"{val2[i]} "
                                         string += tmp[:-1] + "]\n"
                                         del tmp
-                                else: 
-                                    string += f"\t\t\t{k2:10}: {v}\n"
+                                else:
+                                    string += f"\t\t\t{k2:10} | shape({v.shape}): {v}\n"
                             else:
-                                string += f"\t\t\t{k2:10}: {v}\n"
+                                string += f"\t\t\t{k2:10} | shape({v.shape}): {v}\n"
                     elif isinstance(subdata, list):
-                        string += f"\t\t{t:10}: {np.array(subdata)}\n"
+                        string += f"\t\t{t:10} | shape({np.array(subdata).shape}): {np.array(subdata)}\n"
                     else:
                         string += f"\t\t{t:10}: {subdata}\n"
                     string += "\t\t}\n"
@@ -737,7 +737,7 @@ class EnsObs(EnsDict):
             string += "\t}\n"
         string += ")"
         return string
-                     
+
     def save(self, pathfile='EnsObs.pkl', var=None, time=None, compress=False):
         """
         Store the contents of the observations dict in a pickle binary file
@@ -1223,7 +1223,7 @@ class EnsObs(EnsDict):
                                 self[v][t]['flag'][i] = 'assim'
                             if not self[v][t]['instr'][i]:
                                 self[v][t]['instr'][i] = 'in situ'
-                            if field != 'pos' and field != 'loc' and field != 'geom':
+                            if field != 'pos' and field != 'loc' and field != 'geom' and field != 'CV epsi':
                                 if self[v][t][field][i] is not None:
                                     if not isinstance(self[v][t][field][i],str):
                                         if isinstance(self[v][t][field],np.ndarray) and \
@@ -1237,7 +1237,7 @@ class EnsObs(EnsDict):
                                                 properties[field] = self[v][t][field][i]
                                     else:
                                         properties[field] = self[v][t][field][i]
-                                    
+
                         Featlist.append(gj.Feature(geometry=point, properties=properties))
 
             gjFeat=gj.FeatureCollection(Featlist,crs=crs)
@@ -1306,3 +1306,5 @@ class EnsObs(EnsDict):
                     if t in in_obs.times_list(v):
                         if 'flag' in in_obs[v][t]:
                             self[v][t]['flag'] = in_obs[v][t]['flag']
+                        if 'CV epsi' in in_obs[v][t]:
+                            self[v][t]['CV epsi'] = in_obs[v][t]['CV epsi']
