@@ -32,6 +32,11 @@
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      !not needed to take deposition into account during deposition
+      IF (AT0.LE.SPINUP_TIME) THEN
+        RETURN
+      ENDIF
+
       LAYER_DEPOSIT_SAND = 1
       LAYER_DEPOSIT_MUD = 1
       ISAND = 0
