@@ -1932,7 +1932,7 @@ class Telemac2DStudy(object):
                             epsi = slot['CV epsi']
 
                         # Arbitrary smoothing parameter in Chan Vese arctan. Needs tuning
-                        epsilon = 1 / (float(len(chv_id)) ** 2)
+                        epsilon = 0.00000001
 
                         if self.sgl_run:
                             field = self.out_fields[v][trnd]['Values']

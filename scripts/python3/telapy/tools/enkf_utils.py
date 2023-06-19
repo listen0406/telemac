@@ -737,11 +737,19 @@ class EnKF:
                         instr = ' '.join(instr.lower().split())
                         if instr in obs_err.R_rms:
                             if obs_err.R_rms[instr][v]['kind'].lower() == 'proportional':
-                                if not obs_err.R_rms[instr][v]['fixed min']:
+                                if 'fixed min' not in obs_err.R_rms[instr][v]:
+                                    obs_err.R_rms[instr][v]['fixed min'] = 0.0
+                                if obs_err.R_rms[instr][v]['fixed min'] is None:
                                     obs_err.R_rms[instr][v]['fixed min'] = 0.0
                                 ens_obs[v][t]['std'][i] = max(obs_err.R_rms[instr][v]['coeff']*
                                                               abs(ens_obs[v][t]['val'][i]),
                                                               obs_err.R_rms[instr][v]['fixed min'])
+                            elif obs_err.R_rms[instr][v]['kind'].lower() == 'misfit fraction':
+                                if 'Misfit mean' in ens_obs[v][t]:
+                                    msf = abs(ens_obs[v][t]['Misfit mean'][i])
+                                else:
+                                    msf = abs(ens_obs[v][t]['Misfit'][i])
+                                ens_obs[v][t]['std'][i] = obs_err.R_rms[instr][v]['coeff'] * msf
                             elif obs_err.R_rms[instr][v]['kind'].lower() == 'fixed':
                                 ens_obs[v][t]['std'][i] = obs_err.R_rms[instr][v]['fixed val']
                             if 'increase on subwindows up to' in obs_err.R_rms[instr][v]:
