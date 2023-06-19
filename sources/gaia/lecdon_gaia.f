@@ -415,6 +415,7 @@
       BETA2       = MOTREA( ADRESS(2, 26) )
       BIJK        = MOTREA( ADRESS(2, 27) )
       D90         = MOTREA( ADRESS(2, 28) )
+      SPINUP_TIME = MOTREA( ADRESS(2, 54) )
 !
 !     COHESIVE SEDIMENT
 !     +++++++++++++++++

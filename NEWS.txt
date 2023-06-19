@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+GAIA: Add a feature to skip bed updates in a first period of the simulation.
+New keyword: SPINUP TIME FOR BED UPDATING.
+
 TELEMAC3D: TELEMAC3D was not correctly giving the wind to TOMAWAC.
 It was using TOM2TEL instead of TEL2TOM.
 
