@@ -44,6 +44,8 @@
 !     MASS_SAND (BUT ONLY THE FIRST LAYER) IS UPDATED IN BEDLOAD_MAIN
 !     to do for all the layers if masses are updated/computed somewhere before
 !     VARIOUS MASSES ARE STILL IN [kg/m2]
+
+
       DO IPOIN = 1,NPOIN
 !
         DO ILAYER = 1,NOMBLAY
