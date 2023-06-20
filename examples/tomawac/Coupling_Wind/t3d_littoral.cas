@@ -52,6 +52,8 @@ MASS-LUMPING FOR DIFFUSION = 1.
 IMPLICITATION FOR DIFFUSION = 1.
 /
 HORIZONTAL TURBULENCE MODEL = 4
+/ This choice of vertical turbulence is chosen to be simple
+/ but not recommanded for use.
 VERTICAL TURBULENCE MODEL = 1
 
 /----------------------------/
