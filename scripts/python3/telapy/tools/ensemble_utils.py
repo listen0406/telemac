@@ -541,7 +541,7 @@ class EnsDict(dict):
                         print("        Positions: inside E: {} W: {} S: {} N: {}".format(
                             np.amin(px), np.amax(px), np.amin(py), np.amax(py)))
                     for f in self[v][t]:
-                        if f == 'Members' or f == 'pos' or f == 'instr' or f == 'id' or f == 'geom' or f == 'loc' or f == 'CV epsi' or f == 'flag' or f == 'mod bias'\
+                        if f == 'Members' or f == 'pos' or f == 'instr' or f == 'id' or f == 'geom' or f == 'loc' or f == 'flag' or f == 'mod bias'\
                            or not isinstance(self[v][t][f],np.ndarray):
                             continue
                         if shapes and minmax:
@@ -1223,7 +1223,7 @@ class EnsObs(EnsDict):
                                 self[v][t]['flag'][i] = 'assim'
                             if not self[v][t]['instr'][i]:
                                 self[v][t]['instr'][i] = 'in situ'
-                            if field != 'pos' and field != 'loc' and field != 'geom' and field != 'CV epsi':
+                            if field != 'pos' and field != 'loc' and field != 'geom':
                                 if self[v][t][field][i] is not None:
                                     if not isinstance(self[v][t][field][i],str):
                                         if isinstance(self[v][t][field],np.ndarray) and \
@@ -1300,11 +1300,11 @@ class EnsObs(EnsDict):
         Inherit the observation flags from an EnsObs object
         @param in_obs
         """
+        if 'Chan Vese' in in_obs['Properties']:
+            self['Properties']['Chan Vese'] = in_obs['Properties']['Chan Vese']
         for v in self.vars:
             if v in in_obs.vars:
                 for t in self.times_list(v):
                     if t in in_obs.times_list(v):
                         if 'flag' in in_obs[v][t]:
                             self[v][t]['flag'] = in_obs[v][t]['flag']
-                        if 'CV epsi' in in_obs[v][t]:
-                            self[v][t]['CV epsi'] = in_obs[v][t]['CV epsi']

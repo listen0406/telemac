@@ -1074,8 +1074,6 @@ def EnKF_analysis(E, Y, hnoise, hpert, dY, dy, upd_a, hbht_loc=None, bht_loc=Non
             # KG = R.inv @ Y.T @ Pw @ A
         elif 'svd' in upd_a:
             # Implementation using svd of Y R^{-1/2}.
-            startti = time.time()
-            print('APAP R.kind ',R.kind)
             if R.kind == 'diag_only':
                 Rdiag = R.diag
                 sqrtRinvdiag = np.zeros_like(Rdiag)
@@ -1087,10 +1085,7 @@ def EnKF_analysis(E, Y, hnoise, hpert, dY, dy, upd_a, hbht_loc=None, bht_loc=Non
                     YsqrtRinvT[j,:]=Y[j,:]*sqrtRinvdiag[:]
             else:
                 YsqrtRinvT = Y @ R.sym_sqrt_inv.T
-            print('APAP sym_sqrt_inv took {} sec.'.format(time.time() - startti))
-            startti = time.time()
             V, s, _ = svd0(YsqrtRinvT, overwrite_a=False, check_finite=False)
-            print('APAP svd took {} sec.'.format(time.time() - startti))
             d       = pad0(s**2, N) + N1
             dm1 = np.zeros_like(d)
             for j in range(d.shape[0]):

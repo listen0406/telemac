@@ -1873,6 +1873,23 @@ class Telemac2DStudy(object):
         from the whole ensemble. It acts at the end on the run on stored fields.
         """
         if self.wmast and self.has_obs_fields:
+            if 'Chan Vese' in self.obs['Properties']:
+                if 'buffer' in self.obs['Properties']['Chan Vese']:
+                    do_shrink = self.obs['Properties']['Chan Vese']['buffer'].lower() == 'to do'
+                    if self.obs['Properties']['Chan Vese']['buffer'].lower() != 'not':
+                        self.obs['Properties']['Chan Vese']['buffer'] = 'done'
+                else:
+                    do_shrink = True
+                    self.obs['Properties']['Chan Vese']['buffer'] = 'done'
+                if 'epsilon' in self.obs['Properties']['Chan Vese']:
+                    epsilon = self.obs['Properties']['Chan Vese']['epsilon']
+                else:
+                    self.obs['Properties']['Chan Vese']['epsilon'] = None
+                    epsilon = None
+            else:
+                do_shrink = True
+                epsilon = None
+                self.obs['Properties']['Chan Vese'] = {'buffer': 'done', 'epsilon': None}
             for var in self.obs.var_list():
                 for t in self.obs[var]:
                     if t < self.at0 or t > self.atf:
@@ -1907,17 +1924,13 @@ class Telemac2DStudy(object):
                         # Get grid and mesh information
                         xx = [p[0] for p in np.array(points)[chv_id]]
                         yy = [p[1] for p in np.array(points)[chv_id]]
-                        do_shrink = 'CV epsi' not in slot
-                        if not do_shrink:
-                            do_shrink = not (slot['CV epsi'] != 0)
                         if do_shrink:
                             shape_grid = (len(list(set(yy))), len(list(set(xx))))
                             x_step = int((max(xx) - min(xx)) / shape_grid[1]) + 1
                             y_step = int((max(yy) - min(yy)) / shape_grid[0]) + 1
                             epsi = (x_step + y_step) / 2
-                            slot['CV epsi'] = epsi
                             grid = (xx, yy)
-                            reshaped_xx = np.array(xx).reshape(shape_grid)
+                            reshaped_xx  = np.array(xx).reshape(shape_grid)
                             reshaped_yy  = np.array(yy).reshape(shape_grid)
                             reshaped_obs = np.array(slot['val'][chv_id]).reshape(shape_grid)
 
@@ -1928,11 +1941,6 @@ class Telemac2DStudy(object):
                                 self.mesh_y
                                 )
                             bounds_buffer = poly_bounds.exterior.buffer(epsi*2)
-                        else:
-                            epsi = slot['CV epsi']
-
-                        # Arbitrary smoothing parameter in Chan Vese arctan. Needs tuning
-                        epsilon = 0.00000001
 
                         if self.sgl_run:
                             field = self.out_fields[v][trnd]['Values']
@@ -2026,11 +2034,11 @@ class Telemac2DStudy(object):
                             #######################
                             # Chan-Vese computation
 
-                            slot['Hx'][chv_id] = np.heaviside(levelset[selection],0)
+                            slot['Hx'][chv_id] = levelset[selection]
                             if 'val' in slot:
                                 # Compute Chan-Vese discrepancy
                                 dp, dn, _, _ = calc_discrepancy(
-                                    levelset[selection], #AP slot['Hx'][chv_id],
+                                    levelset[selection],
                                     np.array(slot['val'][chv_id], dtype=np.int8), # Need to be binary
                                     epsilon
                                     )
@@ -2038,7 +2046,7 @@ class Telemac2DStudy(object):
 
                             if 'tru' in slot:
                                 dp, dn, _, _ = calc_discrepancy(
-                                    levelset[selection], #AP slot['Hx'][chv_id],
+                                    levelset[selection],
                                     np.array(slot['tru'][chv_id], dtype=np.int8), # Need to be binary
                                     epsilon
                                     )
@@ -2048,7 +2056,9 @@ class Telemac2DStudy(object):
                             if do_shrink:
                                 del list_fronts, front_geoms, true_linestrings, multi_line
                                 del glob_buff, multi_buffer, bounds_buffer
-                            del selected_pts, selection, dn, dp
+                            del selected_pts, selection
+                            if 'val' in slot or 'tru' in slot:
+                                del dn, dp
                             del levelset
                             # END sgl_run
                             #+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -2139,7 +2149,7 @@ class Telemac2DStudy(object):
                                         else:
                                             slot[f] = np.append(slot[f], tmp[selection], axis=0)
                                         del tmp
-                                    elif 'CV epsi' not in f:
+                                    else:
                                         # For ensemble data, we need to shrink the data for each member
                                         tmp = np.array(slot[f])[:, chv_id]
                                         slot[f] = np.delete(slot[f], chv_id, axis=1)
@@ -2154,7 +2164,6 @@ class Telemac2DStudy(object):
                             instrs = [' '.join(k.lower().split()) for k in slot['instr']]
                             points = slot['pos']
                             chv_id = [i for i in range(len(points)) if 'chan' in instrs[i] or 'front' in instrs[i]]
-
                             #######################
                             # Chan-Vese computation
 
@@ -2197,8 +2206,9 @@ class Telemac2DStudy(object):
                             if do_shrink:
                                 del list_fronts, front_geoms, true_linestrings, multi_line
                                 del glob_buff, multi_buffer, bounds_buffer
-                            del selected_pts, Hx_selected, ens_levelset
-                            del selection, dn, dp
+                            del selected_pts, Hx_selected, ens_levelset, selection
+                            if 'val' in slot or 'tru' in slot:
+                                del dn, dp
                             # end ensemble_run
                     # QBS | END
                     #+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
