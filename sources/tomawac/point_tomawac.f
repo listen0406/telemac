@@ -62,7 +62,7 @@
       USE INTERFACE_PARALLEL, ONLY : P_MAX
       IMPLICIT NONE
 !
-      INTEGER IELBT, IELB1, CFG(2), NC, NS, NPLAN_T3D, IPLAN
+      INTEGER IELBT, IELB1, CFG(2), NC, NS, NPLAN_T3D, IPLAN, IERR
 !
 !***********************************************************************
 !
@@ -854,7 +854,10 @@
       NB_CLOSE => SNB_CLOSE%I
       
 !     ENERGY DISSIPATION DUE TO BREAKING WAVES
-      CALL BIEF_ALLVEC(1,DISSIP_BREAK ,'DISBRE',IELM2 , 1 , 2 ,MESH)      
+      CALL BIEF_ALLVEC(1,DISSIP_BREAK ,'DISBRE',IELM2 , 1 , 2 ,MESH)     
+
+      ALLOCATE(CGBN(NPTFR,NDIRE,NF),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR, CGBN)
 
 !-----------------------------------------------------------------------
 !
@@ -908,7 +911,7 @@
           SINDIR_TEL%R = 0.0D0
           NVARTOM2TEL  = NVARTOM2TEL + 7
           !surface rollers
-          !surface rollers is always send to TELEMAC, 
+          !surface rollers is always send to TELEMAC,
           ! because it can not be checked in point telemac2d whether surface rollers exist in tomawac
           ! as point_telemac2d is called before lecdon_tomawac
           SURFROL_TEL%R = 0.0D0

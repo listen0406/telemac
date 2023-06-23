@@ -82,7 +82,7 @@
 !
       USE DECLARATIONS_TOMAWAC, ONLY : PROMIN, DEPTH, DT, STETA, SFR,
      &   SCT,SCF, SSHP1, SSHZ,  SSHF, IELM3, TB, MESH  , MESH3D, SISUB,
-     & NSPROP, NSADV
+     & NSPROP, NSADV, CGBN, B
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -100,15 +100,20 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER JF,IEL,I1,I2,I3
+      INTEGER JF,IEL,I1,I2,I3,IP
       TYPE(BIEF_OBJ) :: BID
       TYPE(SLVCFG) :: SLVBID
       INTEGER :: SIZ_ISUB, SIZ_FRE, JF_ISUB, JF_FRE
       INTEGER, ALLOCATABLE :: TMP_ISUB(:)
       DOUBLE PRECISION :: DTLOC
+      
+!     for action densisty conservation
+      INTEGER :: IPTFR, IDIRE
+      DOUBLE PRECISION, POINTER :: BB(:,:)
 !
 !----------------------------------------------------------------------
 !
+      BB(1:NPOIN2,1:NF)=>B
       DTLOC = DT/DBLE(NSPROP*NSADV)
       IF(.NOT.COURAN) THEN
 !
@@ -125,6 +130,16 @@
 !
           CALL CONWAC
      &( CX%R, CY%R, SCT%R, XK, CG, NPOIN2, NDIRE, JF, NF)
+     
+          DO IPTFR=1,MESH%NPTFR
+            IP = MESH%NBOR%I(IPTFR)
+            DO IDIRE = 1,NDIRE
+               I1 = IP+NPOIN2*(IDIRE-1)
+              CGBN(IPTFR,IDIRE,JF)=BB(IP,JF)*
+     &         ( CX%R(I1)*MESH%XNEBOR%R(IPTFR)
+     &         + CY%R(I1)*MESH%YNEBOR%R(IPTFR))
+            ENDDO
+          ENDDO
 !
 !      ----------------------------------------------------------------
 !
@@ -183,6 +198,16 @@
 !
           CALL CONW4D(CX%R,CY%R,SCT%R,SCF%R, XK,CG,NPOIN2,NDIRE,
      &                JF,NF)
+!action density conservation
+          DO IPTFR=1,MESH%NPTFR
+            IP = MESH%NBOR%I(IPTFR)
+            DO IDIRE = 1,NDIRE
+               I1 = IP+NPOIN2*(IDIRE-1)+(JF-1)*NPOIN3
+              CGBN(IPTFR,IDIRE,JF)=BB(IP,JF)*
+     &         ( CX%R(I1)*MESH%XNEBOR%R(IPTFR)
+     &         + CY%R(I1)*MESH%YNEBOR%R(IPTFR))
+            ENDDO
+          ENDDO
 !
         ENDDO
 !

@@ -70,11 +70,12 @@
 !
       USE BIEF
       USE INTERFACE_TOMAWAC, EX_PROPA => PROPA
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       USE STREAMLINE, ONLY : POST_INTERP
       USE DECLARATIONS_TELEMAC, ONLY : NAMECODE
       USE DECLARATIONS_TOMAWAC, ONLY : SSHP1, SSHZ, SSHF, T3_01, T3_02,
      &     STSTOT, ITR01, IKLE_EXT, ISUB, MESH3D, UPDATE_CHAR,
-     &     DT,TRA39,NSPROP,TSOU, NSADV
+     &     DT,TRA39,NSPROP,TSOU, NSADV, CGBN, MESH
 !     STSTOT IS HERE A WORK TABLE
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -97,6 +98,11 @@
       INTEGER, ALLOCATABLE :: TMP_ISUB(:)
       INTEGER :: ITER,ITER2, UPDATE_MODE
       DOUBLE PRECISION :: DTLOC
+      
+! for action density conservation )fully corrcetive method)
+      DOUBLE PRECISION :: ALPHA, DMPLUS,DMMIN,DMOBC, TMP
+      INTEGER :: IPTFR
+
 !
 !----------------------------------------------------------------------
 !
@@ -105,6 +111,11 @@
 !
       DO ITER =1,NSPROP
         DO ITER2= 1,NSADV
+        
+!Action density conservation. Initialisation
+           DMPLUS = 0.0D0
+           DMMIN  = 0.0D0
+           DMOBC  = 0.0D0
 
           !Determine whether to remote remote streamlines
           IF (UPDATE_CHAR) THEN
@@ -143,6 +154,16 @@
                 ENDDO
               ENDDO
             ENDIF
+
+!Action density conservation. Flux at the boundary. Note that all fluxes (on open and closed boundary) are taken into account.
+!Still think about this.
+            DO IPTFR=1,MESH%NPTFR
+              I = MESH%NBOR%I(IPTFR)
+              DO IDIRE = 1,NDIRE
+                DMOBC  = DMOBC + 
+     &           DTLOC*F(I,IDIRE,IFF)*CGBN(IPTFR,IDIRE,IFF)
+              ENDDO
+            ENDDO
 !
             IF(NCSIZE.GT.1) THEN
               SIZ_ISUB = NPOIN3
@@ -182,14 +203,51 @@
             DEALLOCATE(TMP_ISUB)
 !
             IF(NCSIZE.GT.1) CALL PARCOM(T3_02,1,MESH3D)
+
+!
+!----------------------------------------------------------------------
+!           !action density conservation
+            DO I=1,NPOIN3
+              !max statement for consistency. ststot should also be positive
+              TMP = MAX(T3_02%R(I),0.0D0)-STSTOT%R(I)
+              IF(TMP.GE.0.0D0 )THEN
+                 DMPLUS = DMPLUS + TMP
+              ELSE
+                 !this makes dmmin negative
+                 DMMIN = DMMIN + TMP
+              ENDIF
+            ENDDO
+
+            IF (NCSIZE.GT.1) THEN
+              DMOBC  = P_SUM(DMOBC)
+              DMMIN  = P_SUM(DMMIN)
+              DMPLUS = P_SUM(DMPLUS)
+            ENDIF
+            IF (DMPLUS.GT.0.0D0) THEN
+              TMP = DMOBC/DMPLUS
+              ALPHA  = 0.5D0*TMP + SQRT(0.25D0*TMP**2-DMMIN/DMPLUS)
+            ELSE
+              ALPHA = 1.0D0
+            ENDIF
+            !only for debugging
+            write (lu,*) alpha, dmmin,dmplus,dmobc
+!----------------------------------------------------------------------
+
 !
 !       FINAL COMPUTATION OF F
+!          note that in the implementation as it is done now, transport in f-space is ignored
+!          this is ok for scaldis coast (where it is fixed), but not for the official version!
 !
             DO IDIRE=1,NDIRE
               DO I=1,NPOIN2
                 I3=I+(IDIRE-1)*NPOIN2
 !               MAX(..,0.D0) SEEMS NECESSARY, WHERE F BECOMES < 0 ??
-                F(I,IDIRE,IFF)=MAX(T3_02%R(I3)/B(I,IFF),0.D0)
+!                F(I,IDIRE,IFF)=MAX(T3_02%R(I3)/B(I,IFF),0.D0)
+                 !adapted for action density conservation
+                 !ststot was already checked the time step before, so it could not be negative
+                 TMP = (1.0D0-ALPHA)*STSTOT%R(I3) +
+     &            ALPHA*MAX(T3_02%R(I3),0.0D0)
+                 F(I,IDIRE,IFF)=TMP/B(I,IFF)
               ENDDO
             ENDDO
 !

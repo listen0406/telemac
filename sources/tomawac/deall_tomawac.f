@@ -372,6 +372,7 @@
       DEALLOCATE(NOLEO)
       DEALLOCATE(XLEO)
       DEALLOCATE(YLEO)
+      DEALLOCATE(CGBN)
 !
 !***********************************************************************
 !
