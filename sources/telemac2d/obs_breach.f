@@ -29,8 +29,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, ONLY : IPID
-      USE OBS_GEOMETRY, ONLY : OBJ_OBSTACLE, OBJ_VARIABLES
+      USE BIEF, ONLY : IPID, BIEF_OBJ
+      USE OBS_GEOMETRY, ONLY : 
+     &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
       IMPLICIT NONE
 !
@@ -110,11 +111,58 @@
 !
 !======================================================================
 !
+!                        ***************************
+        DOUBLE PRECISION FUNCTION GET_BRC_HYDRAULICS
+!                        ***************************
+     &( AT,LT,GRAV,J,SL1,SL2,LD1,LD2 )
+!
+!**********************************************************************
+! BIEF   V8P4
+!**********************************************************************
+!
+!brief    Hydraulics' laws applicable to bridges.
+!
+!history  S.E. BOURBAN (EDF R&D)
+!+        20/06/2023
+!+        V8P4
+!+        Initial implementation.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| AT            |-->| CURRENT TIME IN SECOND
+!| J             |-->| OBSTACLE J
+!| GRAV          |-->| GRAVITY
+!| SL1,SL2       |-->| WATER LEVEL ON EITHER SIDE OF THE OBSTACLE
+!| LD1,LD2       |-->| DYNAMIC LOAD ON EITHER SIDE OF THE OBSTACLE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+      INTEGER, INTENT(IN) :: LT, J
+      DOUBLE PRECISION, INTENT(IN) :: AT,GRAV, SL1,SL2,LD1,LD2
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     _________________________________________________________________
+!
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END FUNCTION GET_BRC_HYDRAULICS
+!
+!======================================================================
+!
 !                    ********************************
                      SUBROUTINE READ_FIC_BRC_SETTINGS
 !                    ********************************
 !
-     &( IFIC,I_BRC,IERR )
+     &( IFIC,J,IERR )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -125,9 +173,9 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) ::  IFIC, I_BRC
+      INTEGER, INTENT(IN) ::  IFIC, J
       INTEGER, INTENT(INOUT) :: IERR
-      INTEGER I, J, K0, K1, K2, K3, K4, K5
+      INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
       CHARACTER*2500 STRING
 !
@@ -135,17 +183,18 @@
 !     _________________________________________________________________
 !     SET DEFAULT VALUES
 !
-      OBS_BRC(I_BRC)%OLAW = 1
-      OBS_BRC(I_BRC)%OINI = 1
-      OBS_BRC(I_BRC)%ATINI = 0.D0
-      OBS_BRC(I_BRC)%SLINI = 0.D0
-      OBS_BRC(I_BRC)%POSITION = 0.5D0
-      OBS_BRC(I_BRC)%DURATION = 86400.D0
-      OBS_BRC(I_BRC)%OLAT = 1
-      OBS_BRC(I_BRC)%ZFEND = 0.D0
-      OBS_BRC(I_BRC)%GEO%ALAX = 0.95D0
-      OBS_BRC(I_BRC)%GEO%NLAX = 4
-      OBS_BRC(I_BRC)%GEO%EINF = 2.D0*OBS_BRC(I_BRC)%GEO%EPAI
+      OBS_BRC(J)%OLAW = 1
+      OBS_BRC(J)%OINI = 1
+      OBS_BRC(J)%ATINI = 0.D0
+      OBS_BRC(J)%SLINI = 0.D0
+      OBS_BRC(J)%POSITION = 0.5D0
+      OBS_BRC(J)%DURATION = 86400.D0
+      OBS_BRC(J)%OLAT = 1
+      OBS_BRC(J)%ZFEND = 0.D0
+      OBS_BRC(J)%GEO%ALAX = 0.95D0
+      OBS_BRC(J)%GEO%NLAX = 4
+      OBS_BRC(J)%GEO%EINF = OBS_BRC(J)%GEO%EPAI
+      OBS_BRC(J)%VAR%DEJA = .FALSE.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -178,38 +227,38 @@
 !     _________________________________________________________________
 !     FIND THE ASSOCIATED KEYWORD
 !
-      J = 0
-      DO I = 1,OBS_BRC(I_BRC)%NWORD
-        K5 = VERIFY(OBS_BRC(I_BRC)%KWORD(I), ' ', BACK=.TRUE.)
-        IF (OBS_BRC(I_BRC)%KWORD(I)(1:K5).EQ.STRING(K1:K2) ) THEN
-          J = I
+      K = 0
+      DO I = 1,OBS_BRC(J)%NWORD
+        K5 = VERIFY(OBS_BRC(J)%KWORD(I), ' ', BACK=.TRUE.)
+        IF (OBS_BRC(J)%KWORD(I)(1:K5).EQ.STRING(K1:K2) ) THEN
+          K = I
         ENDIF
       END DO
 !     _________________________________________________________________
 !     SET THE VALUE OF THAT KEYWORD
 !
-      IF( J.EQ.1 ) THEN
-        READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%OLAW
-      ELSEIF( J.EQ.2 ) THEN
-        READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%OINI
-      ELSEIF( J.EQ.3 ) THEN
-        READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%ATINI
-      ELSEIF( J.EQ.4 ) THEN
-        READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%SLINI
-      ELSEIF( J.EQ.5 ) THEN
-        READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%POSITION
-      ELSEIF( J.EQ.6 ) THEN
-        READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%DURATION
-      ELSEIF( J.EQ.7 ) THEN
-        READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%OLAT
-      ELSEIF( J.EQ.8 ) THEN
-        READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%ZFEND
-      ELSEIF( J.EQ.9 ) THEN
-        READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%GEO%ALAX
-      ELSEIF( J.EQ.10 ) THEN
-        READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%GEO%NLAX
-      ELSEIF( J.EQ.11 ) THEN
-        READ(STRING(K3:K4),*) OBS_BRC(I_BRC)%GEO%EINF
+      IF( K.EQ.1 ) THEN
+        READ(STRING(K3:K4),*) OBS_BRC(J)%OLAW
+      ELSEIF( K.EQ.2 ) THEN
+        READ(STRING(K3:K4),*) OBS_BRC(J)%OINI
+      ELSEIF( K.EQ.3 ) THEN
+        READ(STRING(K3:K4),*) OBS_BRC(J)%ATINI
+      ELSEIF( K.EQ.4 ) THEN
+        READ(STRING(K3:K4),*) OBS_BRC(J)%SLINI
+      ELSEIF( K.EQ.5 ) THEN
+        READ(STRING(K3:K4),*) OBS_BRC(J)%POSITION
+      ELSEIF( K.EQ.6 ) THEN
+        READ(STRING(K3:K4),*) OBS_BRC(J)%DURATION
+      ELSEIF( K.EQ.7 ) THEN
+        READ(STRING(K3:K4),*) OBS_BRC(J)%OLAT
+      ELSEIF( K.EQ.8 ) THEN
+        READ(STRING(K3:K4),*) OBS_BRC(J)%ZFEND
+      ELSEIF( K.EQ.9 ) THEN
+        READ(STRING(K3:K4),*) OBS_BRC(J)%GEO%ALAX
+      ELSEIF( K.EQ.10 ) THEN
+        READ(STRING(K3:K4),*) OBS_BRC(J)%GEO%NLAX
+      ELSEIF( K.EQ.11 ) THEN
+        READ(STRING(K3:K4),*) OBS_BRC(J)%GEO%EINF
       ELSE
         BACKSPACE(IFIC)
         RETURN
@@ -227,14 +276,14 @@
 !
 !======================================================================
 !
-!                       **************************
-                        SUBROUTINE GET_BRC_SOURCES
-!                       **************************
+!                       ***************************
+                        SUBROUTINE GET_BRC_FLOWRATE
+!                       ***************************
 !
-     &( J,AT,LT )
+     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,NPOIN,ENTET )
 !
 !**********************************************************************
-! BIEF   V8P3
+! BIEF   V8P4
 !**********************************************************************
 !
 !brief
@@ -257,8 +306,65 @@
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      INTEGER, INTENT(IN) :: J,LT
-      DOUBLE PRECISION, INTENT(IN) :: AT
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
+      TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
+      INTEGER, INTENT(IN) :: NPOIN,LT
+      LOGICAL, INTENT(IN) :: ENTET
+      DOUBLE PRECISION, INTENT(IN) :: AT, GRAV
+      DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
+!
+!      INTEGER I, N1,N2, NE, IP
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     _________________________________________________________________
+!
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE GET_BRC_FLOWRATE
+!
+!======================================================================
+!
+!                       ***************************
+                        SUBROUTINE GET_BRC_TRACRATE
+!                       ***************************
+!
+     &( GEO,VAR,TEXP,TIMP,DT,HPROP,NPOIN,ENTET )
+!
+!**********************************************************************
+! BIEF   V8P4
+!**********************************************************************
+!
+!brief
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        02/02/2021
+!+        V8P3
+!+        FIRST IMPLEMENTATION
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
+!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| AT            |-->| CURRENT TIME IN SECOND
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
+      TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
+      INTEGER, INTENT(IN) :: NPOIN
+      LOGICAL, INTENT(IN) :: ENTET
+      DOUBLE PRECISION, INTENT(IN)  :: DT
+      DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
 !
 !      INTEGER I, N1,N2, NE, IP
 !
@@ -271,7 +377,7 @@
 !----------------------------------------------------------------------
 !
       RETURN
-      END SUBROUTINE GET_BRC_SOURCES
+      END SUBROUTINE GET_BRC_TRACRATE
 !
 !======================================================================
 !

@@ -29,7 +29,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, ONLY : IPID
+      USE BIEF, ONLY : IPID, BIEF_OBJ
       USE OBS_GEOMETRY, ONLY :
      &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
@@ -85,19 +85,17 @@
 !                        ***************************
         DOUBLE PRECISION FUNCTION GET_BDG_HYDRAULICS
 !                        ***************************
-!
      &( AT,LT,GRAV,J,SL1,SL2,LD1,LD2 )
 !
 !**********************************************************************
-! BIEF   V8P3
+! BIEF   V8P4
 !**********************************************************************
 !
-!brief    Hydraulics' laws applicable to brdiges.
-!
+!brief    Hydraulics' laws applicable to bridges.
 !
 !history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
-!+        V8P3
+!+        20/06/2023
+!+        V8P4
 !+        Initial implementation. Empirical formulations to be added.
 !
 !reference
@@ -120,8 +118,7 @@
       COMMON/INFO/LNG,LU
 !
       INTEGER, INTENT(IN) :: LT, J
-      DOUBLE PRECISION, INTENT(IN) :: AT,GRAV
-      DOUBLE PRECISION, INTENT(IN) :: SL1,SL2,LD1,LD2
+      DOUBLE PRECISION, INTENT(IN) :: AT,GRAV, SL1,SL2,LD1,LD2
 !
       INTEGER OLAW
       DOUBLE PRECISION YS,YD,YT,ALPHA,LENGTH, C,Q,SLUP,SLDW,LDUP,LDDW
@@ -202,7 +199,7 @@
                      SUBROUTINE READ_FIC_BDG_SETTINGS
 !                    ********************************
 !
-     &( IFIC,I_BDG,IERR )
+     &( IFIC,J,IERR )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -213,12 +210,9 @@
 !
       IMPLICIT NONE
 !
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
-      INTEGER, INTENT(IN) ::  IFIC, I_BDG
+      INTEGER, INTENT(IN) ::  IFIC, J
       INTEGER, INTENT(INOUT) :: IERR
-      INTEGER I, J, K0, K1, K2, K3, K4, K5
+      INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
       CHARACTER*2500 STRING
 !
@@ -226,15 +220,16 @@
 !     _________________________________________________________________
 !     SET DEFAULT VALUES
 !
-      OBS_BDG(I_BDG)%OLAW = 1
-      OBS_BDG(I_BDG)%GEO%WIDTH = -1.D0  ! USE THE COMPUTED WIDTH IF < 0
-      OBS_BDG(I_BDG)%YS = 0.D0
-      OBS_BDG(I_BDG)%YD = HUGE(1.D0)
-      OBS_BDG(I_BDG)%YT = 2.D0 * OBS_BDG(I_BDG)%YD
-      OBS_BDG(I_BDG)%ALPHA = 0.4D0
-      OBS_BDG(I_BDG)%GEO%ALAX = 0.95D0
-      OBS_BDG(I_BDG)%GEO%NLAX = 4
-      OBS_BDG(I_BDG)%GEO%EINF = 2.D0*OBS_BDG(I_BDG)%GEO%EPAI
+      OBS_BDG(J)%OLAW = 1
+      OBS_BDG(J)%GEO%WIDTH = -1.D0  ! USE THE COMPUTED WIDTH IF < 0
+      OBS_BDG(J)%YS = 0.D0
+      OBS_BDG(J)%YD = HUGE(1.D0)
+      OBS_BDG(J)%YT = 2.D0 * OBS_BDG(J)%YD
+      OBS_BDG(J)%ALPHA = 0.4D0
+      OBS_BDG(J)%GEO%ALAX = 0.95D0
+      OBS_BDG(J)%GEO%NLAX = 4
+      OBS_BDG(J)%GEO%EINF = OBS_BDG(J)%GEO%EPAI
+      OBS_BDG(J)%VAR%DEJA = .FALSE.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -267,34 +262,34 @@
 !     _________________________________________________________________
 !     FIND THE ASSOCIATED KEYWORD
 !
-      J = 0
-      DO I = 1,OBS_BDG(I_BDG)%NWORD
-        K5 = VERIFY(OBS_BDG(I_BDG)%KWORD(I), ' ', BACK=.TRUE.)
-        IF (OBS_BDG(I_BDG)%KWORD(I)(1:K5).EQ.STRING(K1:K2) ) THEN
-          J = I
+      K = 0
+      DO I = 1,OBS_BDG(J)%NWORD
+        K5 = VERIFY(OBS_BDG(J)%KWORD(I), ' ', BACK=.TRUE.)
+        IF (OBS_BDG(J)%KWORD(I)(1:K5).EQ.STRING(K1:K2) ) THEN
+          K = I
         ENDIF
       END DO
 !     _________________________________________________________________
 !     SET THE VALUE OF THAT KEYWORD
 !
-      IF( J.EQ.1 ) THEN
-        READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%OLAW
-      ELSEIF( J.EQ.2 ) THEN
-        READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%GEO%WIDTH
-      ELSEIF( J.EQ.3 ) THEN
-        READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%YS
-      ELSEIF( J.EQ.4 ) THEN
-        READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%YD
-      ELSEIF( J.EQ.5 ) THEN
-        READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%YT
-      ELSEIF( J.EQ.6 ) THEN
-        READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%ALPHA
-      ELSEIF( J.EQ.7 ) THEN
-        READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%GEO%ALAX
-      ELSEIF( J.EQ.8 ) THEN
-        READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%GEO%NLAX
-      ELSEIF( J.EQ.9 ) THEN
-        READ(STRING(K3:K4),*) OBS_BDG(I_BDG)%GEO%EINF
+      IF( K.EQ.1 ) THEN
+        READ(STRING(K3:K4),*) OBS_BDG(J)%OLAW
+      ELSEIF( K.EQ.2 ) THEN
+        READ(STRING(K3:K4),*) OBS_BDG(J)%GEO%WIDTH
+      ELSEIF( K.EQ.3 ) THEN
+        READ(STRING(K3:K4),*) OBS_BDG(J)%YS
+      ELSEIF( K.EQ.4 ) THEN
+        READ(STRING(K3:K4),*) OBS_BDG(J)%YD
+      ELSEIF( K.EQ.5 ) THEN
+        READ(STRING(K3:K4),*) OBS_BDG(J)%YT
+      ELSEIF( K.EQ.6 ) THEN
+        READ(STRING(K3:K4),*) OBS_BDG(J)%ALPHA
+      ELSEIF( K.EQ.7 ) THEN
+        READ(STRING(K3:K4),*) OBS_BDG(J)%GEO%ALAX
+      ELSEIF( K.EQ.8 ) THEN
+        READ(STRING(K3:K4),*) OBS_BDG(J)%GEO%NLAX
+      ELSEIF( K.EQ.9 ) THEN
+        READ(STRING(K3:K4),*) OBS_BDG(J)%GEO%EINF
       ELSE
         BACKSPACE(IFIC)
         RETURN
@@ -316,18 +311,18 @@
                         SUBROUTINE GET_BDG_FLOWRATE
 !                       ***************************
 !
-     &( J,SMH,FU,FV,H,U,V,ZF,GRAV,AT,LT,NPOIN )
+     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,NPOIN,ENTET )
 !
 !**********************************************************************
-! BIEF   V8P3
+! BIEF   V8P4
 !**********************************************************************
 !
 !brief
 !
-!history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
+!history  S.E.BOURBAN (EDF R&D)
+!+        02/02/2021
 !+        V8P3
-!+        Initial implementation.
+!+        FIRST IMPLEMENTATION
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
@@ -342,51 +337,53 @@
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      INTEGER, INTENT(IN) :: NPOIN,LT, J
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
+      TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
+      INTEGER, INTENT(IN) :: NPOIN,LT
+      LOGICAL, INTENT(IN) :: ENTET
       DOUBLE PRECISION, INTENT(IN) :: AT, GRAV
-      DOUBLE PRECISION, INTENT(IN)    :: H(NPOIN),ZF(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN),V(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
       INTEGER JPAIR
-      INTEGER JPOIN,KPOIN,WAVE, PU,PD
+      INTEGER JPOIN,KPOIN,WAVE, PU,PD, N1LAX,N2LAX
       DOUBLE PRECISION HU,HD,UU,UD,VU,VD,UVU,UVD, QIJ,WIDTH
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      DO JPAIR = 1,OBS_BDG(J)%GEO%NPAIRS
-        WAVE = OBS_BDG(J)%GEO%PAIRS(JPAIR)%WAVE
+      N1LAX = GEO%N1LAX
+      N2LAX = GEO%N2LAX
+!
+      DO JPAIR = 1,GEO%NPAIRS
+        WAVE = GEO%PAIRS(JPAIR)%WAVE
         IF( WAVE.NE.1 ) CYCLE
 !
 !       ~~~> UPSTREAM AND DOWNSTREAM LEVELS AND DYNAMIC LOADS
-        PU = OBS_BDG(J)%GEO%PAIRS(JPAIR)%PU
-        PD = OBS_BDG(J)%GEO%PAIRS(JPAIR)%PD
-        JPOIN = OBS_BDG(J)%GEO%IPOIN(PU)
-        KPOIN = OBS_BDG(J)%GEO%IPOIN(PD)
+        PU = GEO%PAIRS(JPAIR)%PU
+        PD = GEO%PAIRS(JPAIR)%PD
+        JPOIN = GEO%IPOIN(PU)
+        KPOIN = GEO%IPOIN(PD)
 !
-!        HU = S_SMOOTH( OBS_BDG(J)%GEO,PU,H,NPOIN ) + ZF(JPOIN)
-!        HD = S_SMOOTH( OBS_BDG(J)%GEO,PD,H,NPOIN ) + ZF(KPOIN)
-!        UU = S_SMOOTH( OBS_BDG(J)%GEO,PU,U,NPOIN )
-!        VU = S_SMOOTH( OBS_BDG(J)%GEO,PU,V,NPOIN )
-!        UD = S_SMOOTH( OBS_BDG(J)%GEO,PD,U,NPOIN )
-!        VD = S_SMOOTH( OBS_BDG(J)%GEO,PD,V,NPOIN )
+!        HU = S_SMOOTH( GEO,PU,H,NPOIN ) + ZF(JPOIN)
+!        HD = S_SMOOTH( GEO,PD,H,NPOIN ) + ZF(KPOIN)
+!        UU = S_SMOOTH( GEO,PU,U,NPOIN )
+!        VU = S_SMOOTH( GEO,PU,V,NPOIN )
+!        UD = S_SMOOTH( GEO,PD,U,NPOIN )
+!        VD = S_SMOOTH( GEO,PD,V,NPOIN )
         UVU = ( UU**2+VU**2 )/( 2.D0*GRAV )
         UVD = ( UD**2+VD**2 )/( 2.D0*GRAV )
 !
-        WIDTH = OBS_BDG(J)%GEO%PAIRS(JPAIR)%WIDTH
+        WIDTH = GEO%PAIRS(JPAIR)%WIDTH
 !
 !       ~~~> TARGET DISCHARGE
-        QIJ = GET_BDG_HYDRAULICS( AT,LT,GRAV,J,HU,HD,UVU,UVD )
-        QIJ = T_SMOOTH( QIJ, OBS_BDG(J)%GEO%PAIRS(JPAIR)%Q,
-     &                OBS_BDG(J)%GEO%PAIRS(JPAIR)%DIMR,
-     &                OBS_BDG(J)%GEO%ALAX )
+        QIJ = GET_BDG_HYDRAULICS( AT,LT,GRAV,GEO%OBJ,HU,HD,UVU,UVD )
+        QIJ = T_SMOOTH( QIJ,JPAIR,'   ',GEO )
 !
 !       ~~~> APPLY CHANGES TO THE CONTINUITY SOURCE TERMS
         SMH(JPOIN) = SMH(JPOIN)
-     &           - QIJ*WIDTH / OBS_BDG(J)%GEO%SURFAC(PU)
+     &           - QIJ*WIDTH / GEO%SURFAC(PU)
         SMH(KPOIN) = SMH(KPOIN)
-     &           + QIJ*WIDTH / OBS_BDG(J)%GEO%SURFAC(PD)
+     &           + QIJ*WIDTH / GEO%SURFAC(PD)
 !
 !       ~~~> APPLY CHANGES TO THE MOMENTUM SOURCE TERMS
 !
@@ -396,6 +393,59 @@
 !
       RETURN
       END SUBROUTINE GET_BDG_FLOWRATE
+!
+!======================================================================
+!
+!                       ***************************
+                        SUBROUTINE GET_BDG_TRACRATE
+!                       ***************************
+!
+     &( GEO,VAR,TEXP,TIMP,DT,HPROP,NPOIN,ENTET )
+!
+!**********************************************************************
+! BIEF   V8P4
+!**********************************************************************
+!
+!brief
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        02/02/2021
+!+        V8P3
+!+        FIRST IMPLEMENTATION
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
+!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| AT            |-->| CURRENT TIME IN SECOND
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
+      TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
+      INTEGER, INTENT(IN) :: NPOIN
+      LOGICAL, INTENT(IN) :: ENTET
+      DOUBLE PRECISION, INTENT(IN)  :: DT
+      DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
+!
+!      INTEGER I, N1,N2, NE, IP
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     _________________________________________________________________
+!
+!
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE GET_BDG_TRACRATE
 !
 !======================================================================
 !

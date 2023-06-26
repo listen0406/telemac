@@ -79,7 +79,7 @@
                      SUBROUTINE READ_FIC_CLS_SETTINGS
 !                    ********************************
 !
-     &( IFIC,I_CLS,IERR )
+     &( IFIC,J,IERR )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -90,9 +90,9 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) ::  IFIC, I_CLS
+      INTEGER, INTENT(IN) ::  IFIC, J
       INTEGER, INTENT(INOUT) :: IERR
-      INTEGER I, J, K0, K1, K2, K3, K4, K5
+      INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
       CHARACTER*2500 STRING
 !
@@ -100,11 +100,11 @@
 !     _________________________________________________________________
 !     SET DEFAULT VALUES
 !
-      OBS_CLS(I_CLS)%GEO%OMSK = 1
-      OBS_CLS(I_CLS)%POBS = 0.D0
-      OBS_CLS(I_CLS)%GEO%ALAX = 0.95D0
-      OBS_CLS(I_CLS)%GEO%NLAX = 4
-      OBS_CLS(I_CLS)%GEO%EINF = 2.D0*OBS_CLS(I_CLS)%GEO%EPAI
+      OBS_CLS(J)%GEO%OMSK = 1
+      OBS_CLS(J)%POBS = 0.D0
+      OBS_CLS(J)%GEO%ALAX = 0.95D0
+      OBS_CLS(J)%GEO%NLAX = 4
+      OBS_CLS(J)%GEO%EINF = OBS_CLS(J)%GEO%EPAI
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -137,26 +137,26 @@
 !     _________________________________________________________________
 !     FIND THE ASSOCIATED KEYWORD
 !
-      J = 0
-      DO I = 1,OBS_CLS(I_CLS)%NWORD
-        K5 = VERIFY(OBS_CLS(I_CLS)%KWORD(I), ' ', BACK=.TRUE.)
-        IF (OBS_CLS(I_CLS)%KWORD(I)(1:K5).EQ.STRING(K1:K2) ) THEN
-          J = I
+      K = 0
+      DO I = 1,OBS_CLS(J)%NWORD
+        K5 = VERIFY(OBS_CLS(J)%KWORD(I), ' ', BACK=.TRUE.)
+        IF (OBS_CLS(J)%KWORD(I)(1:K5).EQ.STRING(K1:K2) ) THEN
+          K = I
         ENDIF
       END DO
 !     _________________________________________________________________
 !     SET THE VALUE OF THAT KEYWORD
 !
-      IF( J.EQ.1 ) THEN
-        READ(STRING(K3:K4),*) OBS_CLS(I_CLS)%GEO%OMSK
-      ELSEIF( J.EQ.2 ) THEN
-        READ(STRING(K3:K4),*) OBS_CLS(I_CLS)%POBS
-      ELSEIF( J.EQ.3 ) THEN
-        READ(STRING(K3:K4),*) OBS_CLS(I_CLS)%GEO%ALAX
-      ELSEIF( J.EQ.4 ) THEN
-        READ(STRING(K3:K4),*) OBS_CLS(I_CLS)%GEO%NLAX
-      ELSEIF( J.EQ.5 ) THEN
-        READ(STRING(K3:K4),*) OBS_CLS(I_CLS)%GEO%EINF
+      IF( K.EQ.1 ) THEN
+        READ(STRING(K3:K4),*) OBS_CLS(J)%GEO%OMSK
+      ELSEIF( K.EQ.2 ) THEN
+        READ(STRING(K3:K4),*) OBS_CLS(J)%POBS
+      ELSEIF( K.EQ.3 ) THEN
+        READ(STRING(K3:K4),*) OBS_CLS(J)%GEO%ALAX
+      ELSEIF( K.EQ.4 ) THEN
+        READ(STRING(K3:K4),*) OBS_CLS(J)%GEO%NLAX
+      ELSEIF( K.EQ.5 ) THEN
+        READ(STRING(K3:K4),*) OBS_CLS(J)%GEO%EINF
       ELSE
         BACKSPACE(IFIC)
         RETURN

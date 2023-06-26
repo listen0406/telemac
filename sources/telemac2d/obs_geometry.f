@@ -31,6 +31,11 @@
 !+        allocation and deallocation.
 !+        Restructuration of where is what
 !
+!history  S.E. BOURBAN (EDF R&D) M.S. TURNBULL (HRW)
+!+        20/06/2023
+!+        V8P5
+!+        Adding control locations and linkages
+!
 !details
 !+       One polyline can be used by multiple obstacle definitions
 !+         for instance if weirs of different crests are placed
@@ -114,11 +119,28 @@
 !
       TYPE OBJ_VARIABLES
 !
-        INTEGER NPOIN
+        INTEGER NPOIN,NTRAC
+        LOGICAL :: DEJA
         DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) :: H,U,V,ZF
-! TODO        DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:,:) :: T
+        DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:,:) :: T
 !
       END TYPE OBJ_VARIABLES
+!
+!----------------------------------------------------------------------
+!
+!     PIPELINES OR PAIRED CONTROL LOCATIONS
+      TYPE OBJ_LINKS
+        INTEGER PA,PB
+        DOUBLE PRECISION :: XA,YA,XB,YB,RA,RB
+      END TYPE OBJ_LINKS
+!
+!----------------------------------------------------------------------
+!
+!     CONTROL LOCATIONS
+      TYPE OBJ_CTRLS
+        INTEGER PC
+        DOUBLE PRECISION :: CTRLX,CTRLY,CTRLR
+      END TYPE OBJ_CTRLS
 !
 !----------------------------------------------------------------------
 !
@@ -126,40 +148,55 @@
       TYPE OBS_PAIRS
         INTEGER :: PU,PD,WAVE
         DOUBLE PRECISION :: WIDTH
-        INTEGER :: DIMR
-        DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) :: Q
       END TYPE OBS_PAIRS
 !
 !----------------------------------------------------------------------
 !
 !     PAIRED NODES, POINTERS TO THE IPIDS NUMBERING
       TYPE OBS_MATES
-        INTEGER :: DIMS
+        INTEGER :: PM,DIMS
         INTEGER, ALLOCATABLE, DIMENSION(:) :: S
         DOUBLE PRECISION :: SUMA
       END TYPE OBS_MATES
 !
 !----------------------------------------------------------------------
 !
+!     TIME RELAXATION OF ARBITRARY VARIABLES
+      TYPE OBS_RELAX
+        INTEGER :: NLAX
+        LOGICAL :: DEJA
+        DOUBLE PRECISION :: ALAX
+        CHARACTER(LEN=3) :: CLAX
+        DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) :: VLAX
+      END TYPE OBS_RELAX
+!
+!----------------------------------------------------------------------
+!
       TYPE OBJ_OBSTACLE
 !
+!       META DATA AND PARAMETERS
         CHARACTER(LEN=32) NAME
-        INTEGER OID
+        INTEGER OID,OBJ
         INTEGER OMSK,NLAX
-        DOUBLE PRECISION EPAI,EINF,WIDTH,MINL,ALAX
+        DOUBLE PRECISION EPAI,EINF,WIDTH,ALAX
 !
 !       MASKING OF ELEMENTS (NUMBER OF ELEMENTS, ELEMENT NUMBERS)
         INTEGER :: NELMSK
         INTEGER, ALLOCATABLE, DIMENSION(:) :: IEMSK
 !
 !       CONNECTIONS BETWEEN NODES AND INFLUENCED AREAS
-        INTEGER :: NPAIRS
         INTEGER, ALLOCATABLE, DIMENSION(:) :: ROOTS
+        TYPE(OBJ_CTRLS) :: CTRLS
+        TYPE(OBJ_LINKS) :: LINKS
+        INTEGER :: NPAIRS
         TYPE(OBS_PAIRS), ALLOCATABLE, DIMENSION(:) :: PAIRS
+        INTEGER :: NMATES
         TYPE(OBS_MATES), ALLOCATABLE, DIMENSION(:) :: MATES
+        INTEGER :: N1LAX,N2LAX
+        TYPE(OBS_RELAX), ALLOCATABLE, DIMENSION(:,:) :: RELAX
 !
 !       GEOMETRY AS INTERPRETED ON OBSTACLES
-        INTEGER NIPIDS,NPOIN
+        INTEGER NIPIDS,NPOIN,NUNIQS
         INTEGER, ALLOCATABLE, DIMENSION(:) :: IPIDS,IPOIN
         INTEGER, ALLOCATABLE, DIMENSION(:) :: UNIQS,IPOLY
         INTEGER, ALLOCATABLE, DIMENSION(:) :: WAVES,IPID
@@ -174,7 +211,7 @@
 !
 !     NOTE:
 !       OBS_PLY STORES ALL POLYGONS SHARED FOR ALL PROCESSORS
-!       OBS_VAR ARE COPIES AT ALL TIME STEPS OF ALL NECESSARY VARIABLES
+!       OBS%VAR ARE COPIES AT ALL TIME STEPS OF ALL NECESSARY VARIABLES
 !         WITHIN THE SUBSET OF THE INFLUED NODES FOR THE COMPUTATION
 !         OF THE HYDRAULIC LAWS AND TRANSPORT EQUATIONS.
 !         ALL PROCESSORS SHARE THE ENTIRE SUBSET FOR ALL OBSTACLES
@@ -184,7 +221,6 @@
 !----------------------------------------------------------------------
 !
       TYPE(OBJ_POLYLINES) :: OBS_PLY
-      TYPE(OBJ_VARIABLES) :: OBS_VAR
 !
 !     GEOMETRY AS INTERPRETED ON THE MESH - ALLOCATED BY OBS_CONDIN
       INTEGER, ALLOCATABLE, DIMENSION(:) :: MSK_OBS_ID
@@ -203,14 +239,15 @@
                      SUBROUTINE SET_OBS_SIDESWAY
 !                    ***************************
 !
-     &( OID,EPAI,EINF, X,Y,IKLE,SURFAC,NELEM,NELMAX,NPOIN )
+     &( O, X,Y,IKLE,SURFAC,NELEM,NELMAX,NPOIN )
 !
 !**********************************************************************
 ! BIEF   V8P3
 !**********************************************************************
 !
-!brief    THIS SUBROUTINE IDENTIFY THE POSSIBLY MASKED ELEMENTS
-!+          ON EITHER SIDE OF THE OBSTACLE, IN TWO WAVES:
+!brief    THIS SUBROUTINE OPERATES ON OBJ_OBSTACLE
+!+        IT IDENTIFIES THE POSSIBLY MASKED ELEMENTS ON EITHER SIDE
+!+          OF THE OBSTACLE, IN TWO WAVES:
 !+        - FIRST IDENTIFY THOSE ELEMENTS THAT ACTUALLY CROSS THE
 !+          POLYLINES, AND AT THE SAME TIME, IDENTIFY THE NODES ON
 !+          THE RIGHT AND LEFT OF THAT POLYLINE.
@@ -243,17 +280,13 @@
 !
 !-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: OID
+      TYPE(OBJ_OBSTACLE), INTENT(IN) :: O
       INTEGER, INTENT(IN) :: NELEM, NPOIN, NELMAX
       INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
 !
-      DOUBLE PRECISION, INTENT(IN) :: EPAI,EINF
       DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN),SURFAC(NELEM)
 !
-      INTEGER IELEM,IPOIN
-      INTEGER I,J,K, ILR,I1,I2,I3
-      INTEGER MINI,MAXI,WAVE
-      INTEGER IFOUND
+      INTEGER IELEM,IPOIN, J,K, ILR,I1,I2,I3, MINI,MAXI,WAVE, IFOUND
       LOGICAL CROSS,FIOBS
       DOUBLE PRECISION XP,YP, XOA,YOA,XOB,YOB, DET,CSQ, DIST, DA,DB
 !
@@ -286,7 +319,7 @@
           CROSS = .FALSE.
 !
 !     ~~~> FOR EACH LINE OF THE POLYLINE
-          DO K = OBS_PLY%P(OID),OBS_PLY%P(OID+1)-2
+          DO K = OBS_PLY%P(O%OID),OBS_PLY%P(O%OID+1)-2
             XOA = OBS_PLY%XPOLY(K)
             YOA = OBS_PLY%YPOLY(K)
             XOB = OBS_PLY%XPOLY(K+1)
@@ -307,7 +340,7 @@
      &                      DA,DB,DET,CSQ )
 !            DIST = DA*DA+DB*DB
             IF( ABS(CSQ).LT.0.5D0 ) THEN
-!              MSK_OBS_SIDE%I(I1) = ILR*OID
+!              MSK_OBS_SIDE%I(I1) = ILR*O%OID
 !              IF( DIST .GT. 1.D-6 ) THEN
               MSK_OBS_WAVE%I(I1) = ILR*WAVE
 !              ENDIF
@@ -319,7 +352,7 @@
      &                      DA,DB,DET,CSQ )
 !           DIST = DA*DA+DB*DB
             IF( ABS(CSQ).LT.0.5D0 ) THEN
-!              MSK_OBS_SIDE%I(I2) = -ILR*OID
+!              MSK_OBS_SIDE%I(I2) = -ILR*O%OID
 !              IF( DIST .GT. 1.D-6 ) THEN
               MSK_OBS_WAVE%I(I2) = -ILR*WAVE
 !              ENDIF
@@ -349,9 +382,9 @@
       DO IPOIN = 1,NPOIN
         IF( MSK_OBS_WAVE%I(IPOIN).EQ.0 ) THEN
 !
-          DIST = HUGE(EPAI)
+          DIST = HUGE(O%EPAI)
 !     ~~~> FOR EACH LINE OF THE POLYLINE
-          DO K = OBS_PLY%P(OID),OBS_PLY%P(OID+1)-2
+          DO K = OBS_PLY%P(O%OID),OBS_PLY%P(O%OID+1)-2
             XOA = OBS_PLY%XPOLY(K)
             YOA = OBS_PLY%YPOLY(K)
             XOB = OBS_PLY%XPOLY(K+1)
@@ -359,9 +392,9 @@
             CALL DIST2LINE( X(IPOIN),Y(IPOIN),XOA,YOA,XOB,YOB,
      &                      DA,DB,DET,CSQ )
             IF( CSQ.LT.-0.5D0 .AND.
-     &          K.NE.OBS_PLY%P(OID) ) CSQ = 0.D0
+     &          K.NE.OBS_PLY%P(O%OID) ) CSQ = 0.D0
             IF( CSQ.GT.0.5D0 .AND.
-     &          K.NE.OBS_PLY%P(OID+1)-2 ) CSQ = 0.D0
+     &          K.NE.OBS_PLY%P(O%OID+1)-2 ) CSQ = 0.D0
             IF( ABS(CSQ).LT.0.5D0 .AND.
      &          SQRT(DA*DA+DB*DB).LT.DIST ) THEN
               DIST = SQRT(DA*DA+DB*DB)
@@ -370,7 +403,7 @@
             ENDIF
           ENDDO
 !     ~~~> IF NODE WITHIN EPAI ZONE ...
-          IF( DIST.LT.EPAI/2.D0 ) THEN
+          IF( DIST.LT.O%EPAI/2.D0 ) THEN
             MSK_OBS_WAVE%I(IPOIN) = ILR*WAVE
             MSK_OBS_ZERO%I(IPOIN) = 1
           ENDIF
@@ -393,7 +426,7 @@
         I2 = MSK_OBS_WAVE%I(IKLE(IELEM,2))
         I3 = MSK_OBS_WAVE%I(IKLE(IELEM,3))
         IF( I1*I2*I3.NE.0 ) THEN
-          MSK_OBS_ID(IELEM) = OID
+          MSK_OBS_ID(IELEM) = O%OID
         ENDIF
 !
       ENDDO   ! IELEM = 1,NELEM
@@ -415,19 +448,19 @@
           DO J = 1,3
             K = IKLE(IELEM,J)
             IF( ABS(MSK_OBS_WAVE%I(K)).NE.0 ) FIOBS = .TRUE.
-            !IF( ABS(MSK_OBS_SIDE%I(K)).EQ.OID ) FIOBS = .TRUE.
+            !IF( ABS(MSK_OBS_SIDE%I(K)).EQ.O%OID ) FIOBS = .TRUE.
             MSK_OBS_ZERO%I(K) = WAVE * MSK_OBS_ZERO%I(K)
           ENDDO
           IF( FIOBS ) THEN
 !
-            DIST = HUGE(EINF)
+            DIST = HUGE(O%EINF)
             I1 = IKLE(IELEM,1)
             I2 = IKLE(IELEM,2)
             I3 = IKLE(IELEM,3)
             XP = ( X(I1) + X(I2) + X(I3) )/3.D0
             YP = ( Y(I1) + Y(I2) + Y(I3) )/3.D0
 !     ~~~> FOR EACH LINE OF THE POLYLINE
-            DO K = OBS_PLY%P(OID),OBS_PLY%P(OID+1)-2
+            DO K = OBS_PLY%P(O%OID),OBS_PLY%P(O%OID+1)-2
               XOA = OBS_PLY%XPOLY(K)
               YOA = OBS_PLY%YPOLY(K)
               XOB = OBS_PLY%XPOLY(K+1)
@@ -436,7 +469,7 @@
               DIST = MIN( DIST, SQRT(DA*DA+DB*DB) )
             ENDDO
 !     ~~~> IF ELEMENT WITHIN EPAI ZONE ...
-            IF( DIST.LT.EINF/2.D0 ) IFOUND = 1
+            IF( DIST.LT.O%EINF/2.D0 ) IFOUND = 1
 !
           ENDIF ! ( FIOBS )
 !
@@ -452,10 +485,10 @@
             DO J = 1,3
               K = IKLE(IELEM,J)
               IF( ABS(MSK_OBS_WAVE%I(K)).NE.0 ) FIOBS = .TRUE.
-              !IF( ABS(MSK_OBS_SIDE%I(K)).EQ.OID ) FIOBS = .TRUE.
+              !IF( ABS(MSK_OBS_SIDE%I(K)).EQ.O%OID ) FIOBS = .TRUE.
             ENDDO
             IF( FIOBS ) THEN
-              MSK_OBS_ID(IELEM) = -OID
+              MSK_OBS_ID(IELEM) = -O%OID
             ENDIF
 !
           ENDIF
@@ -486,7 +519,7 @@
               IF( MSK_OBS_WAVE%I(K).EQ.0 ) THEN
               !IF( MSK_OBS_SIDE%I(K).EQ.0 ) THEN
                 MSK_OBS_WAVE%I(K) = WAVE
-                !MSK_OBS_SIDE%I(K) = OID
+                !MSK_OBS_SIDE%I(K) = O%OID
                 !WRITE(LU,*) X(K),Y(K),WAVE
               ENDIF
             ENDDO
@@ -496,7 +529,7 @@
               IF( MSK_OBS_WAVE%I(K).EQ.0 ) THEN
               !IF( MSK_OBS_SIDE%I(K).EQ.0 ) THEN
                 MSK_OBS_WAVE%I(K) = -WAVE
-                !MSK_OBS_SIDE%I(K) = -OID
+                !MSK_OBS_SIDE%I(K) = -O%OID
                 !WRITE(LU,*) X(K),Y(K),-WAVE
               ENDIF
             ENDDO
@@ -545,6 +578,323 @@
 !
       RETURN
       END SUBROUTINE SET_OBS_SIDESWAY
+!
+!======================================================================
+!
+!                    ***************************
+                     SUBROUTINE SET_CTR_LOCATION
+!                    ***************************
+!
+     &( C, X,Y,IKLE,SURFAC,NELEM,NELMAX,NPOIN )
+!
+!**********************************************************************
+! BIEF   V8P5
+!**********************************************************************
+!
+!brief    THIS SUBROUTINE OPERATES ON THE OBJ_OBSTACLE
+!+        THIS SUBROUTINE IDENTIFY THE NODE NUMBER AND ITS POSSIBLE
+!+          MATES THAT WILL BE USED AS A REFERENCED LOCATION TO GATHER
+!+          FLOW, LEVEL, TOTAL LOAD, ETC. TO CONTROL STRUCTURAL ASPECTS
+!+          OF THE OBSTACLE.
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        20/06/2023
+!+        V8P4
+!+        FIRST IMPLEMENTATION
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| X,Y            |-->| COORDINATES OF THE MESH (SIZE NPOIN)
+!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      TYPE(OBJ_CTRLS), INTENT(INOUT) :: C
+      INTEGER, INTENT(IN) :: NELEM, NPOIN, NELMAX
+      INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
+!
+      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN),SURFAC(NELEM)
+!
+      INTEGER IPOIN,IELEM, J,K, IA,IB
+      DOUBLE PRECISION DIST, DA,DB
+!
+      INTEGER P_IMAX
+      EXTERNAL P_IMAX
+      DOUBLE PRECISION P_DMIN
+      EXTERNAL P_DMIN
+!
+!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!     WORKING ARRAYS, FOR A GIVEN OBSTACLE
+!      MSK_OBS_ID = 0
+      MSK_OBS_ZERO%I = 0
+      C%PC = 0
+      IF( C%CTRLR .LT. 0.D0 ) RETURN
+!
+!     _________________________________________________________________
+!     FIRST PASS:
+!     - IDENTIFY THE NEAREST NODE TO THE CONTROL LOCATION
+!       ( NO USE FOR CTRLR AT THIS STAGE )
+!
+!     ~~~> FOR EACH NODE WITHIN THIS MESH
+      DIST = HUGE(C%CTRLR)
+      IA = 0
+      DO IPOIN = 1,NPOIN
+!
+!       DISTANCE TO THE CONTROL LOCATION
+        DA = SQRT( ( X(IPOIN)-C%CTRLX )**2 +
+     &             ( Y(IPOIN)-C%CTRLY )**2 )
+        IF( DA.LE.DIST ) THEN
+          IA = IPOIN
+          DIST = DA
+        ENDIF
+!
+      ENDDO  ! IPOIN = 1,NPOIN
+!
+!     ~~~> EXCHANGE MINIMUM DISTANCE BETWEEN PROCESSORS
+      DB = DIST
+      IF( NCSIZE.GT.1 ) THEN
+        DB = P_DMIN( DB )
+      ENDIF
+!
+!     ~~~> SELECT THE FEW NODES LEFT THAT MATCH THE MINIMUM DISTANCE
+      IB = 0
+      IF( ABS(DB-DIST).LT.1D-15 ) THEN
+        IB = IA
+      ENDIF
+!
+!     ~~~> USE THE GLOBAL NODE NUMBER TO FIND AND PICK JUST ONE
+      IF( NCSIZE.GT.1 ) THEN
+!
+        IF( IB.NE.0 ) IB = MESH%KNOLG%I(IB)
+        IB = P_IMAX( IB )     !  MAX BECAUSE IB WAS INITIALLY SET TO 0
+        IF( MESH%KNOLG%I(IA).EQ.IB ) THEN
+          MSK_OBS_ZERO%I(IA) = 1
+        ELSE
+          IA = 0
+        ENDIF
+        CALL PARCOM2I( MSK_OBS_ZERO%I,MSK_OBS_WAVE%I,MSK_OBS_SIDE%I,
+     &                 NPOIN,1,1,1,MESH )
+!
+      ELSE
+!       IA = IB AND DB = DIST
+        MSK_OBS_ZERO%I(IA) = 1
+      ENDIF
+!
+!     _________________________________________________________________
+!     SECOND PASS:
+!     - IDENTIFY THE NEAREST NODES AS MATES OF THE CONTROL LOCATION
+!       ( USE OF CTRLR )
+!
+!     ~~~> FOR EACH NODE WITHIN THIS MESH
+      DO IPOIN = 1,NPOIN
+        IF( MSK_OBS_ZERO%I(IPOIN).EQ.1 ) CYCLE
+!
+!       DISTANCE TO THE CONTROL LOCATION
+        DA = SQRT( ( X(IPOIN)-C%CTRLX )**2 +
+     &             ( Y(IPOIN)-C%CTRLY )**2 )
+        IF( DA.LE.C%CTRLR ) THEN
+          MSK_OBS_ZERO%I(IPOIN) = -1
+        ENDIF
+!
+      ENDDO  ! IPOIN = 1,NPOIN
+!
+!     _________________________________________________________________
+!     FINAL COMPUTATION OF SURFACES
+      DO IPOIN = 1,NPOIN
+        MSK_OBS_SURF%R(IPOIN) = 0.D0
+      ENDDO   ! IPOIN = 1,NPOIN
+!
+      DO IELEM = 1,NELEM
+        DO J = 1,3
+          K = IKLE(IELEM,J)
+          MSK_OBS_SURF%R(K) = MSK_OBS_SURF%R(K) + SURFAC(IELEM)/3.D0
+        ENDDO
+      ENDDO   ! IELEM = 1,NELEM
+!
+!     SUMS UP THE SURFACE BETWEEN PROCESSORS AND FINAL EXCHANGE
+!
+      IF( NCSIZE.GT.1 ) THEN
+        CALL PARCOM(MSK_OBS_SURF,2,MESH)
+        CALL PARCOM2I( MSK_OBS_ZERO%I,MSK_OBS_WAVE%I,MSK_OBS_SIDE%I,
+     &                 NPOIN,1,1,1,MESH )
+      ENDIF
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE SET_CTR_LOCATION
+!
+!======================================================================
+!
+!                    ***************************
+                     SUBROUTINE SET_LNK_RELATION
+!                    ***************************
+!
+     &( L, X,Y,IKLE,SURFAC,NELEM,NELMAX,NPOIN )
+!
+!**********************************************************************
+! BIEF   V8P5
+!**********************************************************************
+!
+!brief    THIS SUBROUTINE OPERATES ON THE OBJ_LINK
+!+        THIS SUBROUTINE IDENTIFY THE NODE NUMBER AND ITS POSSIBLE
+!+          MATES THAT WILL BE USED AS A REFERENCED LOCATION TO GATHER
+!+          FLOW, LEVEL, TOTAL LOAD, ETC. TO CONTROL STRUCTURAL ASPECTS
+!+          OF THE OBSTACLE.
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        20/06/2023
+!+        V8P4
+!+        FIRST IMPLEMENTATION
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| X,Y            |-->| COORDINATES OF THE MESH (SIZE NPOIN)
+!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      TYPE(OBJ_LINKS), INTENT(INOUT) :: L
+      INTEGER, INTENT(IN) :: NELEM, NPOIN, NELMAX
+      INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
+!
+      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN),SURFAC(NELEM)
+!
+      INTEGER IPOIN,IELEM, J,K, IA,IB, IAP,IBP
+      DOUBLE PRECISION DA,DB, DAP,DBP, DIST
+!
+      INTEGER P_IMAX
+      EXTERNAL P_IMAX
+      DOUBLE PRECISION P_DMIN
+      EXTERNAL P_DMIN
+!
+!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!     WORKING ARRAYS, FOR A GIVEN OBSTACLE
+      MSK_OBS_ZERO%I = 0
+      L%PA = 0
+      L%PB = 0
+      IF( L%RA.LT.0.D0 .OR. L%RB.LT.0.D0) RETURN
+!
+!     _________________________________________________________________
+!     FIRST PASS :
+!     - IDENTIFY THE NEAREST NODE TO THE EACH PIPE END
+!       ( NO USE FOR RA OR RB AT THIS STAGE )
+!
+!     ~~~> FOR EACH NODE WITHIN THIS MESH
+      DA = HUGE(L%RA)
+      IA = 0
+      DB = HUGE(L%RB)
+      IB = 0
+      DO IPOIN = 1,NPOIN
+!
+!       DISTANCE TO EACH PIPE END
+        DIST = SQRT( ( X(IPOIN)-L%XA )**2 + ( Y(IPOIN)-L%YA )**2 )
+        IF( DIST.LT.DA ) THEN
+          IA = IPOIN
+          DA = DIST
+        ENDIF
+        DIST = SQRT( ( X(IPOIN)-L%XB )**2 + ( Y(IPOIN)-L%YB )**2 )
+        IF( DIST.LT.DB ) THEN
+          IB = IPOIN
+          DB = DIST
+        ENDIF
+!
+      ENDDO  ! IPOIN = 1,NPOIN
+!
+!     ~~~> EXCHANGE MINIMUM DISTANCE BETWEEN PROCESSORS
+      DAP = DA
+      DBP = DB
+      IF( NCSIZE.GT.1 ) THEN
+        DAP = P_DMIN( DAP )
+        DBP = P_DMIN( DBP )
+      ENDIF
+!
+!     ~~~> SELECT THE FEW NODES LEFT THAT MATCH THE MINIMUM DISTANCE
+      IAP = 0
+      IF( ABS(DA-DAP).LT.1D-15 ) IAP = IA
+      IBP = 0
+      IF( ABS(DB-DBP).LT.1D-15 ) IBP = IB
+!
+!     ~~~> USE THE GLOBAL NODE NUMBER TO FIND AND PICK JUST ONE
+      IF( NCSIZE.GT.1 ) THEN
+!
+!       MAX BECAUSE WAS INITIALLY SET TO 0
+        IF( IAP.NE.0 ) IAP = MESH%KNOLG%I(IAP)
+        IAP = P_IMAX( IAP )
+        IF( MESH%KNOLG%I(IA).EQ.IAP ) MSK_OBS_ZERO%I(IA) = 1
+        IF( IBP.NE.0 ) IBP = MESH%KNOLG%I(IBP)
+        IBP = P_IMAX( IBP )
+        IF( MESH%KNOLG%I(IB).EQ.IBP ) MSK_OBS_ZERO%I(IB) = 2
+        IF( IAP.EQ.IBP ) THEN
+          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_LNK_RELATION'
+          WRITE(LU,*) '    THE TWO END OF YOUR LINK SEEM TO BE'
+          WRITE(LU,*) '    ON THE SAME NODE: ',IAP
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        CALL PARCOM2I( MSK_OBS_ZERO%I,MSK_OBS_WAVE%I,MSK_OBS_SIDE%I,
+     &                 NPOIN,1,1,1,MESH )
+!
+      ELSE
+!       IA = IAP AND DA = DAP
+        MSK_OBS_ZERO%I(IA) = 1
+        MSK_OBS_ZERO%I(IB) = 2
+      ENDIF
+!
+!     _________________________________________________________________
+!     SECOND PASS:
+!     - IDENTIFY THE NEAREST NODES AS MATES OF THE CONTROL LOCATION
+!       ( USE OF CTRLR )
+!
+!     ~~~> FOR EACH NODE WITHIN THIS MESH
+      DO IPOIN = 1,NPOIN
+        IF( MSK_OBS_ZERO%I(IPOIN).EQ.1 ) CYCLE
+!
+!       DISTANCE TO THE EACH PIPE END
+        DA = SQRT( ( X(IPOIN)-L%XA )**2 + ( Y(IPOIN)-L%YA )**2 )
+        IF( DA.LE.L%RA ) MSK_OBS_ZERO%I(IPOIN) = -1
+        DB = SQRT( ( X(IPOIN)-L%XB )**2 + ( Y(IPOIN)-L%YB )**2 )
+        IF( DB.LE.L%RB ) MSK_OBS_ZERO%I(IPOIN) = -2
+!
+      ENDDO  ! IPOIN = 1,NPOIN
+!
+!     _________________________________________________________________
+!     FINAL COMPUTATION OF SURFACES
+      DO IPOIN = 1,NPOIN
+        MSK_OBS_SURF%R(IPOIN) = 0.D0
+      ENDDO   ! IPOIN = 1,NPOIN
+!
+      DO IELEM = 1,NELEM
+        DO J = 1,3
+          K = IKLE(IELEM,J)
+          MSK_OBS_SURF%R(K) = MSK_OBS_SURF%R(K) + SURFAC(IELEM)/3.D0
+        ENDDO
+      ENDDO   ! IELEM = 1,NELEM
+!
+!     SUMS UP THE SURFACE BETWEEN PROCESSORS AND FINAL EXCHANGE
+!
+      IF( NCSIZE.GT.1 ) THEN
+        CALL PARCOM(MSK_OBS_SURF,2,MESH)
+        CALL PARCOM2I( MSK_OBS_ZERO%I,MSK_OBS_WAVE%I,MSK_OBS_SIDE%I,
+     &                 NPOIN,1,1,1,MESH )
+      ENDIF
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE SET_LNK_RELATION
 !
 !======================================================================
 !
@@ -671,9 +1021,8 @@
       DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN),
      &  XNEBOR(NPTFR,2),YNEBOR(NPTFR,2)
 !
-      INTEGER IPOIN, MINI,MAXI,WAVE
-      INTEGER I,J,K, ILR,I1,I2,I3, IP,NP,NG,NI,NJ
-      LOGICAL CROSS,FOUND,FLOOP,FIOBS, EXPAND
+      INTEGER IPOIN, WAVE
+      INTEGER I,J,K, ILR, IP,NP,NG,NI,NJ
       DOUBLE PRECISION XP,YP,XOA,YOA,XOB,YOB, DET,CSQ,DIST,DA,DB, MST
       DOUBLE PRECISION XI,YI,XJ,YJ, ALPHA,GAMMA, SOX,SOY,DOST
 !
@@ -683,6 +1032,10 @@
       EXTERNAL P_DMAX,P_DMIN,P_DSUM
 !
 !-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!     TODO : DEAL WITH UNICITY FIRST SO YOU DO NOT CREATE TOO MANY
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     COUNT ALL NODES ON EACH PROCESSOR - MIGHT INCLUDE DUPLICATES
 !     _________________________________________________________________
@@ -734,8 +1087,6 @@
       O%IPID = -1
       ALLOCATE( O%IPOLY(O%NPOIN) )
       O%IPOLY = 0
-!      ALLOCATE( O%SIDES(O%NPOIN) )
-!      O%SIDES = 0
       ALLOCATE( O%WAVES(O%NPOIN) )
       O%WAVES = 0
       ALLOCATE( O%XPOIN(O%NPOIN) )
@@ -760,7 +1111,6 @@
       NG = O%IPIDS(IP-1)
       DO IPOIN = 1,NPOIN
         IF( MSK_OBS_WAVE%I(IPOIN).NE.0 ) THEN
-        !IF( O%OID.NE.0 ) THEN
           IF( NCSIZE.GT.1 ) THEN
             O%UNIQS(NG) = MESH%KNOLG%I(IPOIN)
           ELSE
@@ -770,14 +1120,12 @@
           YP = Y(IPOIN)
           O%IPOIN(NG) = IPOIN
           O%IPID(NG) = IPID
-          !O%SIDES(NG) = MSK_OBS_SIDE%I(IPOIN)
-          O%WAVES(NG) = MSK_OBS_WAVE%I(IPOIN)
-          !WRITE(LU,*) X(IPOIN),Y(IPOIN),O%WAVES(NG)
           O%XPOIN(NG) = XP
           O%YPOIN(NG) = YP
           O%SOURCX(NG) = 0.D0
           O%SOURCY(NG) = 0.D0
           O%SURFAC(NG) = MSK_OBS_SURF%R(IPOIN)
+          O%WAVES(NG) = MSK_OBS_WAVE%I(IPOIN)
           IF( SPHERI ) THEN
             O%WIDTHS(NG) = MESH%COSLAT%R(IPOIN)*MST*SQRT(O%SURFAC(NG))
           ELSE
@@ -899,6 +1247,11 @@
             O%UNIQS(I) = 1
           ENDIF
         ENDDO
+        O%UNIQS(O%NPOIN) = MIN( 1, O%UNIQS(O%NPOIN) )
+        O%NUNIQS = 0
+        DO I = 1,O%NPOIN
+          IF( O%UNIQS(I).GT.0 ) O%NUNIQS = O%NUNIQS + 1
+        ENDDO
 !
       ENDIF
 !
@@ -906,13 +1259,22 @@
 !
 !     FINAL LIST OF NODE NUMBERS THAT ARE UNDER THE INFLUENCE
 !
-      ALLOCATE( O%MATES(O%NPOIN) )
-      ALPHA = 1.D0/4.D0
-!     _________________________________________________________________
-!     COUNTING FOR MEMORY ALLOCATION
+      O%NMATES = 0
       DO I = 1,O%NPOIN
-        O%MATES(I)%DIMS = 0
         IF( ABS(O%WAVES(I)).NE.1 ) CYCLE
+        O%NMATES = O%NMATES + 1
+      ENDDO
+!
+      ALLOCATE( O%MATES(O%NMATES) )
+      ALPHA = 1.D0/4.D0
+!
+!     COUNTING WAVES FOR MEMORY ALLOCATION
+      K = 0
+      DO I = 1,O%NPOIN
+        IF( ABS(O%WAVES(I)).NE.1 ) CYCLE
+        K = K+1
+        O%MATES(K)%PM = I
+        O%MATES(K)%DIMS = 0
 !
         WAVE = O%WAVES(I)
         XI = O%XPOIN(I)
@@ -932,7 +1294,7 @@
             DIST = SQRT( XJ*XJ+YJ*YJ )
             GAMMA = ( SOX*YJ-XJ*SOY )/( DOST*DIST )
             IF( ABS(GAMMA).LE.ALPHA .AND. DIST.LT.O%EINF ) THEN
-              O%MATES(I)%DIMS = O%MATES(I)%DIMS + 1
+              O%MATES(K)%DIMS = O%MATES(K)%DIMS + 1
             ENDIF
           ENDIF
         ENDDO
@@ -940,15 +1302,17 @@
       ENDDO
 !     _________________________________________________________________
 !     MEMORY ALLOCATION
-      DO I = 1,O%NPOIN
-        IF( O%MATES(I)%DIMS.GT.0 ) THEN
-          ALLOCATE(O%MATES(I)%S(O%MATES(I)%DIMS))
+      DO K = 1,O%NMATES
+        IF( O%MATES(K)%DIMS.GT.0 ) THEN
+          ALLOCATE(O%MATES(K)%S(O%MATES(K)%DIMS))
         ENDIF
       ENDDO
 !     _________________________________________________________________
 !     MAKING FRIENDS
+      K = 0
       DO I = 1,O%NPOIN
-        IF( O%MATES(I)%DIMS.EQ.0 ) CYCLE
+        IF( ABS(O%WAVES(I)).NE.1 ) CYCLE
+        K = K+1
 !
         WAVE = O%WAVES(I)
         XI = O%XPOIN(I)
@@ -970,7 +1334,7 @@
             GAMMA = ( SOX*YJ-XJ*SOY )/( DOST*DIST )
             IF( ABS(GAMMA).LE.ALPHA .AND. DIST.LT.O%EINF ) THEN
               NG = NG + 1
-              O%MATES(I)%S(NG) = J
+              O%MATES(K)%S(NG) = J
             ENDIF
           ENDIF
         ENDDO
@@ -981,6 +1345,507 @@
 !
       RETURN
       END SUBROUTINE SET_OBS_SURROUND
+!
+!======================================================================
+!
+!                    ***************************
+                     SUBROUTINE SET_CTR_SURROUND
+!                    ***************************
+!
+     &( O, X,Y,NPOIN )
+!
+!**********************************************************************
+! BIEF   V8P3
+!**********************************************************************
+!
+!brief    THIS SUBROUTINE GATHERS REFERENCES TO CONTROL LOCATIONS
+!+          AND THEIR SUROUNDING FOR EACH OBSTACLE
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        20/06/2023
+!+        V8P4
+!+        ADDING CONTROL LOCATIONS SEPARATELY FORM THE OBSTACLES AS
+!+          CONTROL LOCATION CAN BE USED FOR MORE THAN ONE CONTROL.
+!+        MSK_OBS_ZERO IS USED TO GATHER INFO ON CONTROL LOCATIONS
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| X,Y            |-->| COORDINATES OF THE MESH (SIZE NPOIN)
+!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: O
+      INTEGER, INTENT(IN) :: NPOIN
+!
+      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN)
+!
+      INTEGER IPOIN
+      INTEGER I,J,K, ILR, IP,NP,NG,NI,NJ
+      DOUBLE PRECISION XP,YP,XOA,YOA,XOB,YOB, DET,CSQ,DIST,DA,DB, MST
+      DOUBLE PRECISION XI,YI,XJ,YJ, ALPHA,GAMMA, SOX,SOY,DOST
+!
+      INTEGER P_IMAX,P_IMIN
+      EXTERNAL P_IMAX,P_IMIN
+      DOUBLE PRECISION P_DMAX,P_DMIN,P_DSUM
+      EXTERNAL P_DMAX,P_DMIN,P_DSUM
+!
+!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!     COUNT ALL NODES ON EACH PROCESSOR - MIGHT INCLUDE DUPLICATES
+!     _________________________________________________________________
+!     INITIALISATION TO SHARE INFORMATION BETWEEN PROCESSORS
+!
+      IF( NCSIZE.GT.1 ) THEN
+        O%NIPIDS = NCSIZE+1
+        IP = IPID+2
+      ELSE
+        O%NIPIDS = 2
+        IP = 2
+      ENDIF
+      ALLOCATE( O%IPIDS(O%NIPIDS) )
+      O%IPIDS = 0
+      O%IPIDS(1) = 1
+!     _________________________________________________________________
+!     SEPARATED LOCAL COUNT
+!
+      DO IPOIN = 1,NPOIN
+        IF( MSK_OBS_ZERO%I(IPOIN).NE.0 ) THEN
+          O%IPIDS(IP) = O%IPIDS(IP) + 1
+        ENDIF
+      ENDDO
+!     _________________________________________________________________
+!     SHARED GLOBAL COUNT
+!
+      IF( NCSIZE.GT.1 ) THEN
+        DO I = 2,NCSIZE+1
+          O%IPIDS(I) = P_IMAX( O%IPIDS(I) )
+        ENDDO
+        DO I = 2,NCSIZE+1
+          O%IPIDS(I) = O%IPIDS(I-1) + O%IPIDS(I)
+        END DO
+      ELSE
+        O%IPIDS(2) = O%IPIDS(1) + O%IPIDS(2)
+      ENDIF
+      O%NPOIN = O%IPIDS(O%NIPIDS) - 1
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     SET LIST OF NODE NUMBERS, SORT THEM AND REMOVE DUPLICATES
+!
+      ALLOCATE( O%UNIQS(O%NPOIN) )
+      O%UNIQS = 0
+      ALLOCATE( O%IPOIN(O%NPOIN) )
+      O%IPOIN = 0
+      ALLOCATE( O%IPID(O%NPOIN) )
+      O%IPID = -1
+      ALLOCATE( O%XPOIN(O%NPOIN) )
+      O%XPOIN = 0.D0
+      ALLOCATE( O%YPOIN(O%NPOIN) )
+      O%YPOIN = 0.D0
+      ALLOCATE( O%SURFAC(O%NPOIN) )
+      O%SURFAC = 0.D0
+!     _________________________________________________________________
+!     SEPARATED LOCAL VALUES
+!
+      NG = O%IPIDS(IP-1)
+      DO IPOIN = 1,NPOIN
+        IF( MSK_OBS_ZERO%I(IPOIN).NE.0 ) THEN
+          IF( NCSIZE.GT.1 ) THEN
+            O%UNIQS(NG) = MESH%KNOLG%I(IPOIN)
+          ELSE
+            O%UNIQS(NG) = 1
+          ENDIF
+          IF( MSK_OBS_ZERO%I(IPOIN).GT.0 ) THEN
+            O%CTRLS%PC = NG
+          ENDIF
+          O%IPOIN(NG) = IPOIN
+          O%IPID(NG) = IPID
+          O%XPOIN(NG) = X(IPOIN)
+          O%YPOIN(NG) = Y(IPOIN)
+          O%SURFAC(NG) = MSK_OBS_SURF%R(IPOIN)
+          NG = NG + 1
+        ENDIF
+      ENDDO
+!     _________________________________________________________________
+!     SHARED GLOBAL VALUES AND MASK DUPLICATE NODES
+!
+      IF( NCSIZE.GT.1 ) THEN
+!
+        DO I = 1,O%NPOIN
+!         NORMAL MAX
+          O%UNIQS(I) = P_IMAX( O%UNIQS(I) )
+          O%IPOIN(I) = P_IMAX( O%IPOIN(I) )
+          O%IPID(I) = P_IMAX( O%IPID(I) )
+          O%CTRLS%PC = P_IMAX( O%CTRLS%PC )
+          O%SURFAC(I) = P_DMAX( O%SURFAC(I) )
+!         SPECIAL TREATMENT FOR (+/-)
+          DET = O%XPOIN(I)
+          DET = P_DMIN( DET )
+          O%XPOIN(I) = P_DMAX( O%XPOIN(I) )
+          O%XPOIN(I) = O%XPOIN(I) + DET
+          DET = O%YPOIN(I)
+          DET = P_DMIN( DET )
+          O%YPOIN(I) = P_DMAX( O%YPOIN(I) )
+          O%YPOIN(I) = O%YPOIN(I) + DET
+        END DO
+!
+        DO I = 1,O%NPOIN-1
+          NI = O%UNIQS(I)
+          IF( NI.NE.0 ) THEN
+            DO J = I+1,O%NPOIN
+              NJ = O%UNIQS(J)
+              IF( NI.EQ.NJ ) THEN
+                O%UNIQS(J) = 0
+              ENDIF
+            ENDDO
+            O%UNIQS(I) = 1
+          ENDIF
+        ENDDO
+        O%UNIQS(O%NPOIN) = MIN( 1, O%UNIQS(O%NPOIN) )
+        O%NUNIQS = 0
+        DO I = 1,O%NPOIN
+          IF( O%UNIQS(I).GT.0 ) O%NUNIQS = O%NUNIQS + 1
+        ENDDO
+!
+      ENDIF
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     FINAL LIST OF NODE NUMBERS THAT ARE UNDER THE INFLUENCE
+!
+      O%NMATES = 0
+      DO I = 1,O%NPOIN
+        IPOIN = O%IPOIN(I)
+        IF( MSK_OBS_ZERO%I(IPOIN).LE.0 ) CYCLE
+        O%NMATES = O%NMATES + 1
+        K = I
+      ENDDO
+      IF( O%NMATES.NE.1 ) THEN
+          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_CTR_SURROUND'
+          WRITE(LU,*) '    A CONTROL LOCATION CAN ONLY BE ASSOCIATED'
+          WRITE(LU,*) '    WITH ONE NODE. I FOUND : ',O%NMATES
+          CALL PLANTE(1)
+          STOP
+      ENDIF
+!
+      ALLOCATE( O%MATES(1) )
+      O%MATES(1)%PM = K
+!     _________________________________________________________________
+!     COUNTING MATES FOR MEMORY ALLOCATION
+      O%MATES(1)%DIMS = 0
+      DO I = 1,O%NPOIN
+        IPOIN = O%IPOIN(I)
+        IF( MSK_OBS_ZERO%I(IPOIN).GE.0 ) CYCLE
+        O%MATES(1)%DIMS = O%MATES(1)%DIMS + 1
+      ENDDO
+!     _________________________________________________________________
+!     MEMORY ALLOCATION AND MAKING FRIENDS
+      IF( O%MATES(1)%DIMS.GT.0 ) THEN
+        ALLOCATE(O%MATES(1)%S(O%MATES(1)%DIMS))
+!
+        NG = 0
+        DO I = 1,O%NPOIN
+          IPOIN = O%IPOIN(I)
+          IF( MSK_OBS_ZERO%I(IPOIN).GE.0 ) CYCLE
+          NG = NG + 1
+          O%MATES(1)%S(NG) = I
+        ENDDO
+!
+      ENDIF
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     NOW TO RELAX WITH A QUICK NUMBER 5
+!
+      O%N1LAX = 1
+      O%N2LAX = 5
+      ALLOCATE(O%RELAX(O%N1LAX,O%N2LAX))
+      O%RELAX(1,1)%CLAX = 'Q  '
+      O%RELAX(1,2)%CLAX = 'H  '
+      O%RELAX(1,3)%CLAX = 'U  '
+      O%RELAX(1,4)%CLAX = 'V  '
+      O%RELAX(1,5)%CLAX = 'L  '
+      DO I = 1,O%N2LAX
+        O%RELAX(1,I)%NLAX = MAX( 1,O%NLAX )
+        O%RELAX(1,I)%DEJA = .FALSE.
+        O%RELAX(1,I)%ALAX = O%ALAX
+        ALLOCATE(O%RELAX(1,I)%VLAX(O%RELAX(1,I)%NLAX))
+        O%RELAX(1,I)%VLAX = 0.D0
+      ENDDO
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE SET_CTR_SURROUND
+!
+!======================================================================
+!
+!                    ***************************
+                     SUBROUTINE SET_LNK_SURROUND
+!                    ***************************
+!
+     &( O, X,Y,NPOIN )
+!
+!**********************************************************************
+! BIEF   V8P3
+!**********************************************************************
+!
+!brief    THIS SUBROUTINE GATHERS REFERENCES TO CONTROL LOCATIONS
+!+          AND THEIR SUROUNDING FOR EACH OBSTACLE
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        20/06/2023
+!+        V8P4
+!+        ADDING CONTROL LOCATIONS SEPARATELY FORM THE OBSTACLES AS
+!+          CONTROL LOCATION CAN BE USED FOR MORE THAN ONE CONTROL.
+!+        MSK_OBS_ZERO IS USED TO GATHER INFO ON CONTROL LOCATIONS
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| X,Y            |-->| COORDINATES OF THE MESH (SIZE NPOIN)
+!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: O
+      INTEGER, INTENT(IN) :: NPOIN
+!
+      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN)
+!
+      INTEGER IPOIN
+      INTEGER I,J,K, ILR, IP,NP,NG,NI,NJ
+      DOUBLE PRECISION XP,YP,XOA,YOA,XOB,YOB, DET,CSQ,DIST,DA,DB, MST
+      DOUBLE PRECISION XI,YI,XJ,YJ, ALPHA,GAMMA, SOX,SOY,DOST
+!
+      INTEGER P_IMAX,P_IMIN
+      EXTERNAL P_IMAX,P_IMIN
+      DOUBLE PRECISION P_DMAX,P_DMIN,P_DSUM
+      EXTERNAL P_DMAX,P_DMIN,P_DSUM
+!
+!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!     COUNT ALL NODES ON EACH PROCESSOR - MIGHT INCLUDE DUPLICATES
+!     _________________________________________________________________
+!     INITIALISATION TO SHARE INFORMATION BETWEEN PROCESSORS
+!
+      IF( NCSIZE.GT.1 ) THEN
+        O%NIPIDS = NCSIZE+1
+        IP = IPID+2
+      ELSE
+        O%NIPIDS = 2
+        IP = 2
+      ENDIF
+      ALLOCATE( O%IPIDS(O%NIPIDS) )
+      O%IPIDS = 0
+      O%IPIDS(1) = 1
+!     _________________________________________________________________
+!     SEPARATED LOCAL COUNT
+!
+      DO IPOIN = 1,NPOIN
+        IF( MSK_OBS_ZERO%I(IPOIN).NE.0 ) THEN
+          O%IPIDS(IP) = O%IPIDS(IP) + 1
+        ENDIF
+      ENDDO
+!     _________________________________________________________________
+!     SHARED GLOBAL COUNT
+!
+      IF( NCSIZE.GT.1 ) THEN
+        DO I = 2,NCSIZE+1
+          O%IPIDS(I) = P_IMAX( O%IPIDS(I) )
+        ENDDO
+        DO I = 2,NCSIZE+1
+          O%IPIDS(I) = O%IPIDS(I-1) + O%IPIDS(I)
+        END DO
+      ELSE
+        O%IPIDS(2) = O%IPIDS(1) + O%IPIDS(2)
+      ENDIF
+      O%NPOIN = O%IPIDS(O%NIPIDS) - 1
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     SET LIST OF NODE NUMBERS, SORT THEM AND REMOVE DUPLICATES
+!
+      ALLOCATE( O%UNIQS(O%NPOIN) )
+      O%UNIQS = 0
+      ALLOCATE( O%IPOIN(O%NPOIN) )
+      O%IPOIN = 0
+      ALLOCATE( O%IPID(O%NPOIN) )
+      O%IPID = -1
+      ALLOCATE( O%XPOIN(O%NPOIN) )
+      O%XPOIN = 0.D0
+      ALLOCATE( O%YPOIN(O%NPOIN) )
+      O%YPOIN = 0.D0
+      ALLOCATE( O%SURFAC(O%NPOIN) )
+      O%SURFAC = 0.D0
+!     _________________________________________________________________
+!     SEPARATED LOCAL VALUES
+!
+      NG = O%IPIDS(IP-1)
+      DO IPOIN = 1,NPOIN
+        IF( MSK_OBS_ZERO%I(IPOIN).NE.0 ) THEN
+          IF( NCSIZE.GT.1 ) THEN
+            O%UNIQS(NG) = MESH%KNOLG%I(IPOIN)
+          ELSE
+            O%UNIQS(NG) = 1
+          ENDIF
+          IF( MSK_OBS_ZERO%I(IPOIN).EQ.1 ) THEN
+            O%LINKS%PA = NG
+          ELSEIF( MSK_OBS_ZERO%I(IPOIN).EQ.2 ) THEN
+            O%LINKS%PB = NG
+          ENDIF
+          O%IPOIN(NG) = IPOIN
+          O%IPID(NG) = IPID
+          O%XPOIN(NG) = X(IPOIN)
+          O%YPOIN(NG) = Y(IPOIN)
+          O%SURFAC(NG) = MSK_OBS_SURF%R(IPOIN)
+          NG = NG + 1
+        ENDIF
+      ENDDO
+!     _________________________________________________________________
+!     SHARED GLOBAL VALUES AND MASK DUPLICATE NODES
+!
+      IF( NCSIZE.GT.1 ) THEN
+!
+        DO I = 1,O%NPOIN
+!         NORMAL MAX
+          O%UNIQS(I) = P_IMAX( O%UNIQS(I) )
+          O%IPOIN(I) = P_IMAX( O%IPOIN(I) )
+          O%IPID(I) = P_IMAX( O%IPID(I) )
+          O%LINKS%PA = P_IMAX( O%LINKS%PA )
+          O%LINKS%PB = P_IMAX( O%LINKS%PB )
+          O%SURFAC(I) = P_DMAX( O%SURFAC(I) )
+!         SPECIAL TREATMENT FOR (+/-)
+          DET = O%XPOIN(I)
+          DET = P_DMIN( DET )
+          O%XPOIN(I) = P_DMAX( O%XPOIN(I) )
+          O%XPOIN(I) = O%XPOIN(I) + DET
+          DET = O%YPOIN(I)
+          DET = P_DMIN( DET )
+          O%YPOIN(I) = P_DMAX( O%YPOIN(I) )
+          O%YPOIN(I) = O%YPOIN(I) + DET
+        END DO
+!
+        DO I = 1,O%NPOIN-1
+          NI = O%UNIQS(I)
+          IF( NI.NE.0 ) THEN
+            DO J = I+1,O%NPOIN
+              NJ = O%UNIQS(J)
+              IF( NI.EQ.NJ ) THEN
+                O%UNIQS(J) = 0
+              ENDIF
+            ENDDO
+            O%UNIQS(I) = 1
+          ENDIF
+        ENDDO
+        O%UNIQS(O%NPOIN) = MIN( 1, O%UNIQS(O%NPOIN) )
+        O%NUNIQS = 0
+        DO I = 1,O%NPOIN
+          IF( O%UNIQS(I).GT.0 ) O%NUNIQS = O%NUNIQS + 1
+        ENDDO
+!
+      ENDIF
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     FINAL LIST OF NODE NUMBERS THAT ARE UNDER THE INFLUENCE
+!
+      O%NMATES = 0
+      DO I = 1,O%NPOIN
+        IPOIN = O%IPOIN(I)
+        IF( MSK_OBS_ZERO%I(IPOIN).LE.0 ) CYCLE
+        O%NMATES = O%NMATES + 1
+      ENDDO
+      IF( O%NMATES.NE.2 ) THEN
+          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_LNK_SURROUND'
+          WRITE(LU,*) '    A PIPELINE CAN ONLY BE ASSOCIATED'
+          WRITE(LU,*) '    WITH TWO NODES. I FOUND : ',O%NMATES
+          CALL PLANTE(1)
+          STOP
+      ENDIF
+!
+      ALLOCATE( O%MATES(2) )
+      O%MATES(1)%PM = O%LINKS%PA
+      O%MATES(2)%PM = O%LINKS%PB
+!     _________________________________________________________________
+!     COUNTING MATES FOR MEMORY ALLOCATION
+      O%MATES(1)%DIMS = 0
+      O%MATES(2)%DIMS = 0
+      DO I = 1,O%NPOIN
+        IPOIN = O%IPOIN(I)
+        IF( MSK_OBS_ZERO%I(IPOIN).EQ.-1 ) THEN
+          O%MATES(1)%DIMS = O%MATES(1)%DIMS + 1
+        ELSEIF( MSK_OBS_ZERO%I(IPOIN).EQ.-2 ) THEN
+          O%MATES(2)%DIMS = O%MATES(2)%DIMS + 1
+        ENDIF
+      ENDDO
+!     _________________________________________________________________
+!     MEMORY ALLOCATION AND MAKING FRIENDS
+      IF( O%MATES(1)%DIMS.GT.0 ) THEN
+        ALLOCATE(O%MATES(1)%S(O%MATES(1)%DIMS))
+!
+        NG = 0
+        DO I = 1,O%NPOIN
+          IPOIN = O%IPOIN(I)
+          IF( MSK_OBS_ZERO%I(IPOIN).EQ.-1 ) THEN
+            NG = NG + 1
+            O%MATES(1)%S(NG) = I
+          ENDIF
+        ENDDO
+!
+      ENDIF
+      IF( O%MATES(2)%DIMS.GT.0 ) THEN
+        ALLOCATE(O%MATES(2)%S(O%MATES(2)%DIMS))
+!
+        NG = 0
+        DO I = 1,O%NPOIN
+          IPOIN = O%IPOIN(I)
+          IF( MSK_OBS_ZERO%I(IPOIN).EQ.-2 ) THEN
+            NG = NG + 1
+            O%MATES(2)%S(NG) = I
+          ENDIF
+        ENDDO
+!
+      ENDIF
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     NOW TO RELAX WITH A QUICK NUMBER 5
+!
+      O%N1LAX = 2
+      O%N2LAX = 5
+      ALLOCATE(O%RELAX(O%N1LAX,O%N2LAX))
+      DO J = 1,O%N1LAX
+        O%RELAX(J,1)%CLAX = 'Q  '
+        O%RELAX(J,2)%CLAX = 'H  '
+        O%RELAX(J,3)%CLAX = 'U  '
+        O%RELAX(J,4)%CLAX = 'V  '
+        O%RELAX(J,5)%CLAX = 'L  '
+      ENDDO
+      DO J = 1,O%N1LAX
+        DO I = 1,O%N2LAX
+          O%RELAX(J,I)%NLAX = MAX( J,O%NLAX )
+          O%RELAX(J,I)%DEJA = .FALSE.
+          O%RELAX(J,I)%ALAX = O%ALAX
+          ALLOCATE(O%RELAX(J,I)%VLAX(O%RELAX(J,I)%NLAX))
+          O%RELAX(J,I)%VLAX = 0.D0
+        ENDDO
+      ENDDO
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE SET_LNK_SURROUND
 !
 !======================================================================
 !
@@ -1023,13 +1888,11 @@
 !----------------------------------------------------------------------
 !
       ALLOCATE( O%ROOTS(O%NPOIN) )
-      DO I = 1,O%NPOIN
-        O%ROOTS(I) = 0
-      ENDDO
+      O%ROOTS = 0
 !     _________________________________________________________________
 !     COUNTING FOR MEMORY ALLOCATION
       DO I = 1,O%NPOIN
-        IF( ABS(O%WAVES(I)).NE.1 ) CYCLE
+        IF( ABS(O%WAVES(I)).NE.1 .OR. O%UNIQS(I).EQ.0 ) CYCLE
 !
         DIST = HUGE(1.D0)
         WAVE = O%WAVES(I)
@@ -1041,9 +1904,9 @@
           ENDIF
         ENDDO
 !
-!       THEN, COUNT PAIRS
+!       THEN, COUNT PAIRS, ONLY CONSIDERING UNIQS
         DO J = 1,O%NPOIN
-          IF( O%WAVES(J)+WAVE.EQ.0 ) THEN
+          IF( O%WAVES(J)+WAVE.EQ.0 .AND. O%UNIQS(J).EQ.1 ) THEN
             DET = ABS(O%DPOLY(I)-O%DPOLY(J))
             IF( ABS(DET-DIST).LT.1.D-6 ) THEN
 !
@@ -1080,17 +1943,30 @@
         IF( O%WAVES(I).GT.0 ) O%NPAIRS = O%NPAIRS + O%ROOTS(I)
       ENDDO
       ALLOCATE( O%PAIRS(O%NPAIRS) )
-!     RELAXATION
       DO I = 1,O%NPAIRS
-        O%PAIRS(I)%DIMR = O%NLAX
-        ALLOCATE(O%PAIRS(I)%Q(O%PAIRS(I)%DIMR))
-        O%PAIRS(I)%Q = 0.D0
+        O%PAIRS(I)%PU = 0
+        O%PAIRS(I)%PD = 0
+        O%PAIRS(I)%WAVE = 0
+        O%PAIRS(I)%WIDTH = 0.D0
+      ENDDO
+!     _________________________________________________________________
+!     NOW TO RELAX WITH PEERS
+      O%N1LAX = O%NPAIRS
+      O%N2LAX = 1
+      ALLOCATE(O%RELAX(O%N1LAX,O%N2LAX))
+      DO I = 1,O%N1LAX
+        O%RELAX(I,1)%NLAX = MAX( 1,O%NLAX )
+        O%RELAX(I,1)%CLAX = 'Q  '
+        O%RELAX(I,1)%DEJA = .FALSE.
+        O%RELAX(I,1)%ALAX = O%ALAX
+        ALLOCATE(O%RELAX(I,1)%VLAX(O%RELAX(I,1)%NLAX))
+        O%RELAX(I,1)%VLAX = 0.D0
       ENDDO
       O%NPAIRS = 0
 !     _________________________________________________________________
 !     MAKING FRIENDS
       DO I = 1,O%NPOIN
-        IF( ABS(O%WAVES(I)).NE.1 ) CYCLE
+        IF( ABS(O%WAVES(I)).NE.1 .OR. O%UNIQS(I).EQ.0 ) CYCLE
 !
         DIST = HUGE(1.D0)
         WAVE = O%WAVES(I)
@@ -1104,7 +1980,7 @@
 !
 !       THEN, COUNT PAIRS
         DO J = 1,O%NPOIN
-          IF( O%WAVES(J)+WAVE.EQ.0 ) THEN
+          IF( O%WAVES(J)+WAVE.EQ.0 .AND. O%UNIQS(J).EQ.1 ) THEN
             DET = ABS(O%DPOLY(I)-O%DPOLY(J))
             IF( ABS(DET-DIST).LT.1.D-6 ) THEN
 !
@@ -1156,7 +2032,7 @@
         DO I = 1,O%NPAIRS
           J = O%PAIRS(I)%PU
           K = O%PAIRS(I)%PD
-          IF( O%WAVES(J).EQ.1 ) THEN
+          IF( O%WAVES(J).EQ.1 .AND. O%UNIQS(J).EQ.1 ) THEN
             SUMW = SUMW +
      &        ( O%WIDTHS(J)/O%ROOTS(J) + O%WIDTHS(K)/O%ROOTS(K) )
           ENDIF
@@ -1166,27 +2042,13 @@
         DO I = 1,O%NPAIRS
           J = O%PAIRS(I)%PU
           K = O%PAIRS(I)%PD
-          IF( O%WAVES(J).EQ.1 ) THEN
+          IF( O%WAVES(J).EQ.1 .AND. O%UNIQS(J).EQ.1 ) THEN
             O%PAIRS(I)%WIDTH = SUMW *
      &        ( O%WIDTHS(J)/O%ROOTS(J) + O%WIDTHS(K)/O%ROOTS(K) )
           ENDIF
         ENDDO
 !
       ENDIF
-!
-!     _________________________________________________________________
-!     PRINTING
-!      DO I = 1,O%NPAIRS
-!        J = O%PAIRS(I)%PU
-!        K = O%PAIRS(I)%PD
-!        IF( O%WAVES(J).EQ.1 ) THEN
-!          WRITE(LU,*) 2,O%WAVES(J)
-!          WRITE(LU,*) O%XPOIN(J),O%YPOIN(J)
-!          WRITE(LU,*) O%XPOIN(K),O%YPOIN(K)
-!        ENDIF
-!      ENDDO
-!      CALL PLANTE(1)
-!      STOP
 !
 !----------------------------------------------------------------------
 !
@@ -1199,7 +2061,7 @@
          DOUBLE PRECISION FUNCTION T_SMOOTH
 !                         *****************
 !
-     &( VADD,VLAX,NLAX,ALAX )
+     &( VADD,ILAX,WHAT,GEO )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -1222,39 +2084,72 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: NLAX
-      DOUBLE PRECISION, INTENT(IN)    :: ALAX,VADD
-      DOUBLE PRECISION, INTENT(INOUT) :: VLAX(NLAX)
+      INTEGER, INTENT(IN)             :: ILAX
+      DOUBLE PRECISION, INTENT(INOUT) :: VADD
+      CHARACTER(LEN=3), INTENT(IN)    :: WHAT
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT)  :: GEO
 !
-      INTEGER I
-      DOUBLE PRECISION V,R
+      INTEGER I,J,J1,J2, N1,N2
+      LOGICAL FOUND
+      DOUBLE PRECISION V,A
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!     MOVE ALONG
-      DO I = NLAX-1,1,-1
-        VLAX(I+1) = VLAX(I)
+      N1 = GEO%N1LAX
+      N2 = GEO%N2LAX
+!     _________________________________________________________________
+!     LOOKING FOR WHAT
+      J1 = MAX( 1,ILAX )
+      J2 = 0
+      FOUND = .FALSE.
+      DO I = 1,N2
+        IF( WHAT(1:3).NE.GEO%RELAX(1,I)%CLAX(1:3) ) CYCLE
+        FOUND = .TRUE.
+        J2 = I
       ENDDO
-      VLAX(1) = VADD
+      IF( .NOT.FOUND .AND. ILAX.LE.0 ) THEN
+        WRITE(LU,*) "/!\ ERROR IN SUBROUTINE T_SMOOTH"
+        WRITE(LU,*) "    COULD NOT FIND : ",WHAT
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+      J2 = MAX( 1,J2 )
+!     _________________________________________________________________
+!     0-LEVEL RELAXATION
+      IF( .NOT.GEO%RELAX(J1,J2)%DEJA ) THEN
+        GEO%RELAX(J1,J2)%VLAX = VADD
+        GEO%RELAX(J1,J2)%DEJA = .TRUE.
+      ENDIF
+!     _________________________________________________________________
+!     MOVE ALONG
+      DO I = GEO%RELAX(J1,J2)%NLAX-1,1,-1
+        GEO%RELAX(J1,J2)%VLAX(I+1) = GEO%RELAX(J1,J2)%VLAX(I)
+      ENDDO
+      GEO%RELAX(J1,J2)%VLAX(1) = VADD
 !     _________________________________________________________________
 !     2-LEVEL RELAXATION
-      IF( NLAX.EQ.2 ) THEN
-        VLAX(1) = ( 1.D0 - ALAX )*VLAX(1) + ALAX*VLAX(2)
+      IF( GEO%RELAX(J1,J2)%NLAX.EQ.2 ) THEN
+        GEO%RELAX(J1,J2)%VLAX(1) =
+     &    ( 1.D0 - GEO%RELAX(J1,J2)%ALAX )*GEO%RELAX(J1,J2)%VLAX(1)
+     &        + GEO%RELAX(J1,J2)%ALAX*GEO%RELAX(J1,J2)%VLAX(2)
 !     _________________________________________________________________
 !     N-LEVEL RELAXATION
-      ELSEIF( NLAX.GT.2 ) THEN
+      ELSEIF( GEO%RELAX(J1,J2)%NLAX.GT.2 ) THEN
         V = 0.D0
-        R = 0.D0
-        DO I = 1,NLAX
-          V = V + VLAX(I) * ( ALAX )**( NLAX-I+1 )
-          R = R + ( ALAX )**( NLAX-I+1 )
+        A = 0.D0
+        DO I = 1,GEO%RELAX(J1,J2)%NLAX
+          V = V + GEO%RELAX(J1,J2)%VLAX(I)
+     &      *( GEO%RELAX(J1,J2)%ALAX )**( GEO%RELAX(J1,J2)%NLAX-I+1 )
+          A = A +
+     &      ( GEO%RELAX(J1,J2)%ALAX )**( GEO%RELAX(J1,J2)%NLAX-I+1 )
         ENDDO
-        VLAX(1) = V / R
+        GEO%RELAX(J1,J2)%VLAX(1) = V / A
 !     _________________________________________________________________
-!     ELSE VLAX(1) = VADD
+      ELSE
+        GEO%RELAX(J1,J2)%VLAX(1) = VADD
       ENDIF
 !
-      T_SMOOTH = VLAX(1)
+      T_SMOOTH = GEO%RELAX(J1,J2)%VLAX(1)
 !
 !----------------------------------------------------------------------
 !
@@ -1267,7 +2162,7 @@
           DOUBLE PRECISION FUNCTION S_SMOOTH
 !                          *****************
 !
-     &( O,IPOIN,VAR,NPOIN )
+     &( IPOIN,VAR,NPOIN,O )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -1283,22 +2178,31 @@
       INTEGER, INTENT(IN) ::  IPOIN,NPOIN
       DOUBLE PRECISION, INTENT(IN) ::  VAR(NPOIN)
 !
-      INTEGER KPOIN,IMATE
+      INTEGER KPOIN,KMATE,IMATE
       DOUBLE PRECISION V,A
 !
 !-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      IF( O%MATES(IPOIN)%DIMS.GT.0 ) THEN
+!     THE PRICE OF SAVING MEMORY
+      KMATE = 0
+      DO KPOIN = 1,O%NMATES
+        IF( O%MATES(KPOIN)%PM.EQ.IPOIN ) KMATE = KPOIN
+      ENDDO
+!
+!     GATHERING MATES
+      IF( KMATE.EQ.0 ) THEN
+        S_SMOOTH = VAR(IPOIN)
+      ELSEIF( O%MATES(KMATE)%DIMS.GT.0 ) THEN
+        S_SMOOTH = VAR(IPOIN)
+      ELSE
         V = VAR(IPOIN)*O%SURFAC(IPOIN)
         A = O%SURFAC(IPOIN)
-        DO KPOIN = 1,O%MATES(IPOIN)%DIMS
-          IMATE = O%MATES(IPOIN)%S(KPOIN)
+        DO KPOIN = 1,O%MATES(KMATE)%DIMS
+          IMATE = O%MATES(KMATE)%S(KPOIN)
           V = V + VAR(IMATE)*O%SURFAC(IMATE)
           A = A + O%SURFAC(IMATE)
         ENDDO
         S_SMOOTH = V / A
-      ELSE
-        S_SMOOTH = VAR(IPOIN)
       ENDIF
 !
 !----------------------------------------------------------------------
@@ -1415,7 +2319,7 @@
                          SUBROUTINE ALLOBS_VARIABLE
 !                        **************************
 !
-     &( O,VAR )
+     &( VAR,NPOIN,NTRAC )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -1424,9 +2328,9 @@
 !brief
 !
 !history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
+!+        20/06/2023
 !+        V8P3
-!+        FIRST IMPLEMENTATION
+!+        SECOND IMPLEMENTATION, TO TAKE INTO ACCOUNT TRACERS
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
@@ -1436,21 +2340,37 @@
 !
       IMPLICIT NONE
 !
-      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: O
       TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
+      INTEGER, INTENT(IN) :: NPOIN,NTRAC
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!     
-      ALLOCATE( VAR%H(O%NPOIN) )
+!
+      IF( .NOT.VAR%DEJA ) THEN
+!
+        VAR%DEJA = .TRUE.
+        VAR%NPOIN = NPOIN
+        VAR%NTRAC = NTRAC
+!
+        ALLOCATE( VAR%H(VAR%NPOIN) )
+        VAR%H = 0.D0
+        ALLOCATE( VAR%U(VAR%NPOIN) )
+        VAR%U = 0.D0
+        ALLOCATE( VAR%V(VAR%NPOIN) )
+        VAR%V = 0.D0
+        ALLOCATE( VAR%ZF(VAR%NPOIN) )
+        VAR%ZF = 0.D0
+        ALLOCATE( VAR%T(VAR%NTRAC,VAR%NPOIN) )
+        VAR%T = 0.D0
+!
+      ENDIF
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
       VAR%H = 0.D0
-      ALLOCATE( VAR%U(O%NPOIN) )
       VAR%U = 0.D0
-      ALLOCATE( VAR%V(O%NPOIN) )
       VAR%V = 0.D0
-      ALLOCATE( VAR%ZF(O%NPOIN) )
+      VAR%T = 0.D0
       VAR%ZF = 0.D0
-!      ALLOCATE( VAR%T( number of tracers, O%NPOIN) )
-!      VAR%T = 0.D0
 !
 !----------------------------------------------------------------------
 !
@@ -1497,10 +2417,10 @@
 !======================================================================
 !
 !                       ***************************
-                        SUBROUTINE SET_OBS_VARIABLE
+                        SUBROUTINE SET_OBJ_VARIABLE
 !                       ***************************
 !
-     &( O,VAR,H,U,V,ZF,NPOIN )
+     &( O,VAR,H,U,V,T,ZF )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -1526,11 +2446,9 @@
 !
       TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: O
       TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
-      INTEGER, INTENT(IN) :: NPOIN
-      DOUBLE PRECISION, INTENT(IN)    :: H(NPOIN),ZF(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN),V(NPOIN)
+      TYPE(BIEF_OBJ), INTENT(IN)    :: H,U,V,T,ZF
 !
-      INTEGER I,IP,IPOIN,N1,N2
+      INTEGER I,IP,IPOIN,N1,N2,ITRAC
       DOUBLE PRECISION DET
 !
       DOUBLE PRECISION P_DMAX,P_DMIN,P_DSUM
@@ -1541,6 +2459,7 @@
       VAR%H = 0.D0
       VAR%U = 0.D0
       VAR%V = 0.D0
+      VAR%T = 0.D0
       VAR%ZF = 0.D0
 !
       IF( NCSIZE.GT.1 ) THEN
@@ -1553,14 +2472,17 @@
       N2 = O%IPIDS(IP)-1
       DO I = N1,N2
         IPOIN = O%IPOIN(I)
-        VAR%H(I) = H(IPOIN)
-        VAR%U(I) = U(IPOIN)
-        VAR%V(I) = V(IPOIN)
-        VAR%ZF(I) = ZF(IPOIN)
+        VAR%H(I) = H%R(IPOIN)
+        VAR%U(I) = U%R(IPOIN)
+        VAR%V(I) = V%R(IPOIN)
+        DO ITRAC = 1,VAR%NTRAC
+          VAR%T(ITRAC,I) = T%ADR(ITRAC)%P%R(IPOIN)
+        ENDDO
+        VAR%ZF(I) = ZF%R(IPOIN)
       ENDDO
 !
       IF (NCSIZE.GT.1) THEN
-        DO I = 1,O%NPOIN
+        DO I = 1,VAR%NPOIN
 !          
           DET = VAR%H(I)
           DET = P_DMIN( DET )
@@ -1576,6 +2498,13 @@
           DET = P_DMIN( DET )
           VAR%V(I) = P_DMAX( VAR%V(I) )
           VAR%V(I) = VAR%V(I) + DET
+!
+          DO ITRAC = 1,VAR%NTRAC
+            DET = VAR%T(ITRAC,I)
+            DET = P_DMIN( DET )
+            VAR%T(ITRAC,I) = P_DMAX( VAR%T(ITRAC,I) )
+            VAR%T(ITRAC,I) = VAR%T(ITRAC,I) + DET
+          ENDDO
 !   
           DET = VAR%ZF(I)
           DET = P_DMIN( DET )
@@ -1588,7 +2517,7 @@
 !----------------------------------------------------------------------
 !
       RETURN
-      END SUBROUTINE SET_OBS_VARIABLE
+      END SUBROUTINE SET_OBJ_VARIABLE
 !
 !======================================================================
 !

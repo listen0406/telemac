@@ -29,8 +29,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, ONLY : IPID
-      USE OBS_GEOMETRY, ONLY : OBJ_OBSTACLE, OBJ_VARIABLES
+      USE BIEF, ONLY : IPID, BIEF_OBJ
+      USE OBS_GEOMETRY, ONLY :
+     &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
       IMPLICIT NONE
 !
@@ -44,26 +45,8 @@
 !
       TYPE OBJ_TURBINE
 !
-        INTEGER OLAW,NOBS
-!
-!        INTEGER N9M, N14M
-!        DOUBLE PRECISION D
-!        DOUBLE PRECISION BETAEBB, BETAFLOOD
-!        DOUBLE PRECISION A0TURBINE, CWTURBINE
-!        DOUBLE PRECISION HRATED, PMAX, HMIN, HINT
-!        DOUBLE PRECISION B1, B2, B3, B4, C1, C2, C3, C4
-!        DOUBLE PRECISION E1, E2, E3, E4, F1, F2, F3, F4
-!
-!        DOUBLE PRECISION AT9M, AT14M, K
-!        DOUBLE PRECISION R1, R2, R3, R4, U1, U2, U3, U4
-!        DOUBLE PRECISION S1, S2, S3, S4, V1, V2, V3, V4
-!        DOUBLE PRECISION P9Q1, P9Q2, P9Q3, P9Q4
-!        DOUBLE PRECISION P14Q1, P14Q2, P14Q3, P14Q4
-!        DOUBLE PRECISION P9P1, P9P2, P9P3, P9P4
-!        DOUBLE PRECISION P14P1, P14P2, P14P3, P14P4, PLC
-!
-!        DOUBLE PRECISION TSTART, AREA, WIDTH
-!        DOUBLE PRECISION L(12), H(12), PL(12), PH(12)
+        INTEGER OLAW,DLAW
+        DOUBLE PRECISION YS,YP,YD,YT, ALPHA,THETA,GAMMA
 !
         LOGICAL AREACURVE
 !
@@ -97,14 +80,239 @@
 !
 !======================================================================
 !
-!                       **************************
-                        SUBROUTINE GET_TBI_SOURCES
-!                       **************************
+!                        ***************************
+        DOUBLE PRECISION FUNCTION GET_TBI_HYDRAULICS
+!                        ***************************
+     &( AT,LT,GRAV,J,SL1,SL2,LD1,LD2 )
 !
-     &( J,AT,LT )
+!**********************************************************************
+! BIEF   V8P4
+!**********************************************************************
+!
+!brief    Hydraulics' laws applicable to turbines.
+!
+!history  S.E. BOURBAN (EDF R&D)
+!+        20/06/2023
+!+        V8P4
+!+        Initial implementation. Empirical formulations to be added.
+!
+!reference
+!+        DISCHARGE LAW FOR
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| AT            |-->| CURRENT TIME IN SECOND
+!| J             |-->| OBSTACLE J
+!| GRAV          |-->| GRAVITY
+!| SL1,SL2       |-->| WATER LEVEL ON EITHER SIDE OF THE OBSTACLE
+!| LD1,LD2       |-->| DYNAMIC LOAD ON EITHER SIDE OF THE OBSTACLE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+      INTEGER, INTENT(IN) :: LT, J
+      DOUBLE PRECISION, INTENT(IN) :: AT,GRAV, SL1,SL2,LD1,LD2
+!
+      INTEGER OLAW
+      DOUBLE PRECISION YS,YD,YT,ALPHA,LENGTH, C,Q,SLUP,SLDW,LDUP,LDDW
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      OLAW = OBS_TBI(J)%OLAW
+      YS = OBS_TBI(J)%YS
+      YD = OBS_TBI(J)%YD
+      YT = OBS_TBI(J)%YT
+      LENGTH = OBS_TBI(J)%GEO%EPAI
+      ALPHA = OBS_TBI(J)%ALPHA
+!     _________________________________________________________________
+!     CHECK ON THE DIRECTION OF THE FLOW
+!
+      IF( SL1.GE.SL2 ) THEN
+!       SL1 IS UPSTREAM
+        SLUP = SL1-YS
+        SLDW = SL2-YS
+        LDUP = LD1
+        LDDW = LD2
+        C = 1.D0
+      ELSE
+        SLUP = SL2-YS
+        SLDW = SL1-YS
+        LDUP = LD2
+        LDDW = LD1
+        C = -1.D0
+      ENDIF
+!
+!     DEFAULT
+      Q = 0.D0
+!
+      IF( SLUP.GT.0.D0 ) THEN
+!     _________________________________________________________________
+!     DISCHARGE LAWS FOR BRIDGE
+!
+        SELECT CASE(OLAW)
+!
+!       CLASSIC BRIDGE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          CASE(1)
+!
+!     ~~>   BRIDGE WORKS LIKE A WEIR
+            IF( SLUP.LT.YD ) THEN
+!              Q = GET_WEI_HYDRAULICS( AT,LT,GRAV,1,      ! OLAW=1
+!     &                    SL1,SL2,LD1,LD2,YS,ALPHA,LENGTH )
+!
+!     ~~>   BRIDGE WORKS AS A PRESSURED ORIFICE
+            ELSEIF( SLUP.LT.YT ) THEN
+
+!     ~~>   ... BOTH A PRESSURED ORIFICE AND A BROAD CRESTED WEIR
+            ELSE
+!              Q = Q + GET_WEI_HYDRAULICS( AT,LT,GRAV,2,  ! OLAW=2
+!     &                    SL1,SL2,LD1,LD2,YS,ALPHA,LENGTH )
+
+            ENDIF
+!
+!       "INCLINATED" WEIR ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          CASE(2)
+            Q = 0.D0
+!
+!
+!       LAW UNKNOWN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!        CASE DEFAULT
+        END SELECT
+      ENDIF
+!
+      GET_TBI_HYDRAULICS = C*Q
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END FUNCTION GET_TBI_HYDRAULICS
+!
+!======================================================================
+!
+!                    ********************************
+                     SUBROUTINE READ_FIC_TBI_SETTINGS
+!                    ********************************
+!
+     &( IFIC,J,IERR )
 !
 !**********************************************************************
 ! BIEF   V8P3
+!**********************************************************************
+!
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER, INTENT(IN) ::  IFIC, J
+      INTEGER, INTENT(INOUT) :: IERR
+      INTEGER I, K, K0, K1, K2, K3, K4, K5
+!
+      CHARACTER*2500 STRING
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     _________________________________________________________________
+!     SET DEFAULT VALUES
+!
+      OBS_TBI(J)%OLAW = 1
+      OBS_TBI(J)%GEO%WIDTH = -1.D0  ! USE THE COMPUTED WIDTH IF < 0
+      OBS_TBI(J)%YS = 0.D0
+      OBS_TBI(J)%YD = HUGE(1.D0)
+      OBS_TBI(J)%YT = 2.D0 * OBS_TBI(J)%YD
+      OBS_TBI(J)%ALPHA = 0.4D0
+      OBS_TBI(J)%GEO%ALAX = 0.95D0
+      OBS_TBI(J)%GEO%NLAX = 4
+      OBS_TBI(J)%GEO%EINF = OBS_TBI(J)%GEO%EPAI
+      OBS_TBI(J)%VAR%DEJA = .FALSE.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     _________________________________________________________________
+!     READ NUMBER OF OBSTACLES FOR MEMORY ALLOCATION
+!
+ 100  CONTINUE
+!
+      READ(IFIC,'(A)',END=201) STRING
+      CALL MAJUS(STRING)
+!
+      K1 = VERIFY(STRING, ' ')
+      IF( K1.EQ.0 ) THEN
+        GO TO 100
+      ELSEIF( STRING(K1:K1).EQ.'#' ) THEN
+        GO TO 100
+      ENDIF
+!     _________________________________________________________________
+!     PARSE SIZES OF ( KEYWORD : VALUE )
+!
+!     STRIP SPACES
+      K4 = VERIFY(STRING, ' ', BACK=.TRUE.)
+!     MOVE TO THE COLUMN SYMBOL
+      K0 =  MAX( INDEX(STRING(K1:K4), ':'),
+     &           INDEX(STRING(K1:K4), '=') ) + K1-1
+!     STRIP TO THE END OF THE FIRST KEYWORD
+      K2 = VERIFY(STRING(K1:K0-1), ' ',BACK=.TRUE.) + K1-1
+!     MOVE AFTER THE COLUMN SYMBOL
+      K3 = VERIFY(STRING(K0+1:K4), ' ') + K0
+!     _________________________________________________________________
+!     FIND THE ASSOCIATED KEYWORD
+!
+      K = 0
+      DO I = 1,OBS_TBI(J)%NWORD
+        K5 = VERIFY(OBS_TBI(J)%KWORD(I), ' ', BACK=.TRUE.)
+        IF (OBS_TBI(J)%KWORD(I)(1:K5).EQ.STRING(K1:K2) ) THEN
+          K = I
+        ENDIF
+      END DO
+!     _________________________________________________________________
+!     SET THE VALUE OF THAT KEYWORD
+!
+      IF( K.EQ.1 ) THEN
+        READ(STRING(K3:K4),*) OBS_TBI(J)%OLAW
+      ELSEIF( K.EQ.2 ) THEN
+        READ(STRING(K3:K4),*) OBS_TBI(J)%GEO%WIDTH
+      ELSEIF( K.EQ.3 ) THEN
+        READ(STRING(K3:K4),*) OBS_TBI(J)%YS
+      ELSEIF( K.EQ.4 ) THEN
+        READ(STRING(K3:K4),*) OBS_TBI(J)%YD
+      ELSEIF( K.EQ.5 ) THEN
+        READ(STRING(K3:K4),*) OBS_TBI(J)%YT
+      ELSEIF( K.EQ.6 ) THEN
+        READ(STRING(K3:K4),*) OBS_TBI(J)%ALPHA
+      ELSEIF( K.EQ.7 ) THEN
+        READ(STRING(K3:K4),*) OBS_TBI(J)%GEO%ALAX
+      ELSEIF( K.EQ.8 ) THEN
+        READ(STRING(K3:K4),*) OBS_TBI(J)%GEO%NLAX
+      ELSEIF( K.EQ.9 ) THEN
+        READ(STRING(K3:K4),*) OBS_TBI(J)%GEO%EINF
+      ELSE
+        BACKSPACE(IFIC)
+        RETURN
+      ENDIF
+!
+      GOTO 100
+!
+ 201  CONTINUE
+      IERR = -1
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END
+!
+!======================================================================
+!
+!                    **************************
+                     SUBROUTINE GET_TBI_FLOWSRCE
+!                    **************************
+!
+     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,NPOIN,ENTET )
+!
+!**********************************************************************
+! BIEF   V8P4
 !**********************************************************************
 !
 !brief
@@ -127,8 +335,13 @@
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      INTEGER, INTENT(IN) :: J,LT
-      DOUBLE PRECISION, INTENT(IN) :: AT
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
+      TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
+      INTEGER, INTENT(IN) :: NPOIN,LT
+      LOGICAL, INTENT(IN) :: ENTET
+      DOUBLE PRECISION, INTENT(IN) :: AT, GRAV
+      DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
 !      INTEGER I, N1,N2, NE, IP
 !
@@ -141,7 +354,60 @@
 !----------------------------------------------------------------------
 !
       RETURN
-      END SUBROUTINE GET_TBI_SOURCES
+      END SUBROUTINE GET_TBI_FLOWSRCE
+!
+!======================================================================
+!
+!                       ***************************
+                        SUBROUTINE GET_TBI_TRACSRCE
+!                       ***************************
+!
+     &( GEO,VAR,TEXP,TIMP,DT,HPROP,NPOIN,ENTET )
+!
+!**********************************************************************
+! BIEF   V8P4
+!**********************************************************************
+!
+!brief
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        02/02/2021
+!+        V8P3
+!+        FIRST IMPLEMENTATION
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
+!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| AT            |-->| CURRENT TIME IN SECOND
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
+      TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
+      INTEGER, INTENT(IN) :: NPOIN
+      LOGICAL, INTENT(IN) :: ENTET
+      DOUBLE PRECISION, INTENT(IN)  :: DT
+      DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
+!
+!      INTEGER I, N1,N2, NE, IP
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     _________________________________________________________________
+!
+!
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE GET_TBI_TRACSRCE
 !
 !======================================================================
 !
