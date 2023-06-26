@@ -26,8 +26,8 @@
 
       PRIVATE
 
-      PUBLIC :: INIT_SURF_ROL,END_SURF_ROL, CALC_SURF_ROL, &
-        RAD_STRESS_SURF_ROL, FROL, POSTPROC_SURF_ROL, DISSIP_ROL
+      PUBLIC :: INIT_SURF_ROL,END_SURF_ROL, CALC_SURF_ROL,
+     &   RAD_STRESS_SURF_ROL, FROL, POSTPROC_SURF_ROL, DISSIP_ROL
 
       SAVE
 
@@ -61,7 +61,7 @@
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER :: IERR, I, IP
+      INTEGER :: IERR
 !
 !-----------------------------------------------------------------------
 
@@ -443,7 +443,7 @@
                     SUBROUTINE RAD_STRESS_SURF_ROL
 !                   *****************************
 
-      &                  (SXX,SXY,SYY,NPOIN2)
+     &                  (SXX,SXY,SYY,NPOIN2)
 !
 
 !

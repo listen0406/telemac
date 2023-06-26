@@ -52,7 +52,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : BETAIH, EM2SIH, GRAVIT, DEPTH,
-     &                BETABR, DISSIP_BREAK, DFREQ, DEUPI
+     &                BETABR, DISSIP_BREAK, DFREQ, DEUPI, CALC_DISSIP
       USE INTERFACE_TOMAWAC, EX_QBREK4 => QBREK4
       IMPLICIT NONE
 !
@@ -94,13 +94,15 @@
 !
 !....CALCULATE BREAKING DISSPATION (ignoring effect of high frequency tale)
 !
-        DO IFF = 1,NF
-          AUX=DFREQ(IFF)*DEUPI/FLOAT(NDIRE)*DT
-          DO JP = 1,NDIRE
-            DISSIP_BREAK%R(IP) = DISSIP_BREAK%R(IP) +
+        IF (CALC_DISSIP) THEN
+          DO IFF = 1,NF
+            AUX=DFREQ(IFF)*DEUPI/FLOAT(NDIRE)*DT
+            DO JP = 1,NDIRE
+              DISSIP_BREAK%R(IP) = DISSIP_BREAK%R(IP) +
      &          AUX*BETABR(IP)*F(IP,JP,IFF)
-          ENDDO ! JP
-        ENDDO ! IFF
+            ENDDO ! JP
+          ENDDO ! IFF
+        ENDIF
 
       ENDDO                     ! IP
 !

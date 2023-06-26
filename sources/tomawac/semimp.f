@@ -923,7 +923,7 @@
 !
         ENDDO
         DO IP=1,NPOIN2
-           DISSIP_BREAK%R(IP) = DISSIP_BREAK%R(IP)/DTSI
+          DISSIP_BREAK%R(IP) = DISSIP_BREAK%R(IP)/DTSI
         ENDDO
 !
         ENDIF
