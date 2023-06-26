@@ -964,6 +964,17 @@ files: friction_def.f
   read_fic_sources.f
   user_debsce.f
   debsce.f
+  obs_geometry.f
+  obs_breach.f
+  obs_bridge.f
+  obs_closure.f
+  obs_sluice.f
+  obs_turbine.f
+  obs_weir.f
+  obs_ctrlloc.f
+  obs_culvert.f
+  obstacles.f
+  user_wei_controls.f
   difsou.f
   disper.f
   user_flot.f
