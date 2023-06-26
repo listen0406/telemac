@@ -420,7 +420,7 @@
 !     (HAS TO BE CALLED BEFORE MASKOB AND POROS)
 !
       CALL OBS_CONDIN( MESH%X%R,MESH%Y%R,IKLE%I,MESH%SURFAC%R,
-     &  MESH%XNEBOR%R,MESH%YNEBOR%R,NELEM,NELMAX,NPOIN,NPTFR )
+     &  MESH%XNEBOR%R,MESH%YNEBOR%R,NELEM,NELMAX,NPOIN,NPTFR,NTRAC )
 !
 !=======================================================================
 !

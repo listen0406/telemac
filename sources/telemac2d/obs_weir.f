@@ -38,7 +38,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, ONLY : IPID
+      USE BIEF, ONLY : IPID, BIEF_OBJ
       USE OBS_GEOMETRY, ONLY : 
      &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
@@ -356,6 +356,7 @@
       OBS_WEI(J)%GEO%ALAX = 0.95D0
       OBS_WEI(J)%GEO%NLAX = 4
       OBS_WEI(J)%GEO%EINF = OBS_WEI(J)%GEO%EPAI
+      OBS_WEI(J)%VAR%DEJA = .FALSE.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -441,7 +442,7 @@
                         SUBROUTINE GET_WEI_FLOWRATE
 !                       ***************************
 !
-     &( J,SMH,FU,FV,H,U,V,ZF,GRAV,AT,LT,NPOIN,ENTET )
+     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,NPOIN,ENTET )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -468,63 +469,62 @@
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      INTEGER, INTENT(IN) :: NPOIN,LT, J
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
+      TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
+      INTEGER, INTENT(IN) :: NPOIN,LT
       LOGICAL, INTENT(IN) :: ENTET
       DOUBLE PRECISION, INTENT(IN) :: AT, GRAV
-      DOUBLE PRECISION, INTENT(IN)    :: H(NPOIN),ZF(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN),V(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
       INTEGER JPAIR,NT
-      INTEGER JPOIN,KPOIN,WAVE, PU,PD
+      INTEGER JPOIN,KPOIN,WAVE, PU,PD, N1LAX,N2LAX
       DOUBLE PRECISION HU,HD,UU,UD,VU,VD,UVU,UVD, QIJ,WIDTH,SUMQ
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      NT = OBS_WEI(J)%GEO%NPOIN
+      NT = GEO%NPOIN
+      N1LAX = GEO%N1LAX
+      N2LAX = GEO%N2LAX
       SUMQ = 0.D0
 !
-      DO JPAIR = 1,OBS_WEI(J)%GEO%NPAIRS
-        WAVE = OBS_WEI(J)%GEO%PAIRS(JPAIR)%WAVE
+      DO JPAIR = 1,GEO%NPAIRS
+        WAVE = GEO%PAIRS(JPAIR)%WAVE
         IF( WAVE.NE.1 ) CYCLE
 !
 !       ~~~> UPSTREAM AND DOWNSTREAM LEVELS AND DYNAMIC LOADS
-        PU = OBS_WEI(J)%GEO%PAIRS(JPAIR)%PU
-        PD = OBS_WEI(J)%GEO%PAIRS(JPAIR)%PD
+        PU = GEO%PAIRS(JPAIR)%PU
+        PD = GEO%PAIRS(JPAIR)%PD
 !
-        HU = S_SMOOTH( OBS_WEI(J)%GEO,PU,OBS_WEI(J)%VAR%H,NT )
-     &       + S_SMOOTH( OBS_WEI(J)%GEO,PU,OBS_WEI(J)%VAR%ZF,NT )
-        HD = S_SMOOTH( OBS_WEI(J)%GEO,PD,OBS_WEI(J)%VAR%H,NT )
-     &       + S_SMOOTH( OBS_WEI(J)%GEO,PD,OBS_WEI(J)%VAR%ZF,NT )
-        UU = S_SMOOTH( OBS_WEI(J)%GEO,PU,OBS_WEI(J)%VAR%U,NT )
-        UD = S_SMOOTH( OBS_WEI(J)%GEO,PD,OBS_WEI(J)%VAR%U,NT )
-        VU = S_SMOOTH( OBS_WEI(J)%GEO,PU,OBS_WEI(J)%VAR%V,NT )
-        VD = S_SMOOTH( OBS_WEI(J)%GEO,PD,OBS_WEI(J)%VAR%V,NT )
+        HU = S_SMOOTH( PU,VAR%H,NT,GEO )
+     &       + S_SMOOTH( PU,VAR%ZF,NT,GEO )
+        HD = S_SMOOTH( PD,VAR%H,NT,GEO )
+     &       + S_SMOOTH( PD,VAR%ZF,NT,GEO )
+        UU = S_SMOOTH( PU,VAR%U,NT,GEO )
+        UD = S_SMOOTH( PD,VAR%U,NT,GEO )
+        VU = S_SMOOTH( PU,VAR%V,NT,GEO )
+        VD = S_SMOOTH( PD,VAR%V,NT,GEO )
         UVU = ( UU**2+VU**2 )/( 2.D0*GRAV )
         UVD = ( UD**2+VD**2 )/( 2.D0*GRAV )
 !
-        WIDTH = OBS_WEI(J)%GEO%PAIRS(JPAIR)%WIDTH
+        WIDTH = GEO%PAIRS(JPAIR)%WIDTH
 !
 !       ~~~> TARGET DISCHARGE
-        QIJ = GET_WEI_HYDRAULICS( AT,LT,GRAV,J,HU,HD,UVU,UVD )
-        !WRITE(LU,*) JPAIR,HU,HD,OBS_WEI(J)%YS,QIJ
-        QIJ = T_SMOOTH( QIJ, OBS_WEI(J)%GEO%PAIRS(JPAIR)%Q,
-     &            OBS_WEI(J)%GEO%PAIRS(JPAIR)%DIMR,
-     &            OBS_WEI(J)%GEO%ALAX )
+        QIJ = GET_WEI_HYDRAULICS( AT,LT,GRAV,GEO%OBJ,HU,HD,UVU,UVD )
+        QIJ = T_SMOOTH( QIJ,JPAIR,'   ',GEO )
 !
 !       ~~~> NODE NUMBERS ON THE LOCAL MESH
-        JPOIN = OBS_WEI(J)%GEO%IPOIN(PU)
-        KPOIN = OBS_WEI(J)%GEO%IPOIN(PD)
+        JPOIN = GEO%IPOIN(PU)
+        KPOIN = GEO%IPOIN(PD)
 !
 !       ~~~> APPLY CHANGES TO THE CONTINUITY SOURCE TERMS
-        IF( OBS_WEI(J)%GEO%IPID(PU).EQ.IPID ) THEN
+        IF( GEO%IPID(PU).EQ.IPID ) THEN
            SMH(JPOIN) = SMH(JPOIN)
-     &              - QIJ*WIDTH / OBS_WEI(J)%GEO%SURFAC(PU)
+     &              - QIJ*WIDTH / GEO%SURFAC(PU)
         ENDIF
-        IF( OBS_WEI(J)%GEO%IPID(PD).EQ.IPID ) THEN
+        IF( GEO%IPID(PD).EQ.IPID ) THEN
            SMH(KPOIN) = SMH(KPOIN)
-     &              + QIJ*WIDTH / OBS_WEI(J)%GEO%SURFAC(PD)
+     &              + QIJ*WIDTH / GEO%SURFAC(PD)
         ENDIF
 !
 !       ~~~> APPLY CHANGES TO THE MOMENTUM SOURCE TERMS
@@ -538,7 +538,7 @@
       ENDDO ! JPAIR = 1,NPAIRS
 !
       IF( ENTET ) THEN
-        WRITE(LU,4020) OBS_WEI(J)%GEO%NAME(1:8),SUMQ
+        WRITE(LU,4020) GEO%NAME(1:8),SUMQ
       ENDIF
 4020  FORMAT(10X,'DISCHAGE THROUGH ',A12,': ', G16.7 ,' M3/S')
 !
@@ -546,6 +546,102 @@
 !
       RETURN
       END SUBROUTINE GET_WEI_FLOWRATE
+!
+!======================================================================
+!
+!                       ***************************
+                        SUBROUTINE GET_WEI_TRACRATE
+!                       ***************************
+!
+     &( GEO,VAR,TEXP,TIMP,DT,HPROP,NPOIN,ENTET )
+!
+!**********************************************************************
+! BIEF   V8P4
+!**********************************************************************
+!
+!brief
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        02/02/2021
+!+        V8P3
+!+        FIRST IMPLEMENTATION
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
+!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| AT            |-->| CURRENT TIME IN SECOND
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
+      TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
+      INTEGER, INTENT(IN) :: NPOIN
+      LOGICAL, INTENT(IN) :: ENTET
+      DOUBLE PRECISION, INTENT(IN)  :: DT
+      DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
+!
+      INTEGER JPAIR,NT,ITRAC
+      INTEGER JPOIN,KPOIN,WAVE, PU,PD
+      DOUBLE PRECISION TU,TD,QIJ
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      NT = GEO%NPOIN
+      DO ITRAC = 1,VAR%NTRAC
+        TEXP%ADR(ITRAC)%P%TYPR='Q'
+        TIMP%ADR(ITRAC)%P%TYPR='Q'
+      ENDDO
+!
+      DO JPAIR = 1,GEO%NPAIRS
+        WAVE = GEO%PAIRS(JPAIR)%WAVE
+        IF( WAVE.NE.1 ) CYCLE
+!
+!       ~~~> RECORDED FLOW THROUGH THE PAIR
+        QIJ = GEO%RELAX(JPAIR,1)%VLAX(1)
+!
+!       ~~~> NODE NUMBERS ON THE LOCAL MESH DEPENDING ON THE FLUX
+        IF( QIJ.GE.0.D0 ) THEN
+          PU = GEO%PAIRS(JPAIR)%PU
+          PD = GEO%PAIRS(JPAIR)%PD
+        ELSE
+          PU = GEO%PAIRS(JPAIR)%PD
+          PD = GEO%PAIRS(JPAIR)%PU
+        ENDIF
+        JPOIN = GEO%IPOIN(PU)
+        KPOIN = GEO%IPOIN(PD)
+!       TU = VAR%T(ITRAC,PU)
+!       TD = VAR%T(ITRAC,PD)
+!
+!       ~~~> APPLY CHANGES TO THE MASS CONSERVATION TERMS
+        IF( GEO%IPID(PU).EQ.IPID ) THEN
+          DO ITRAC = 1,VAR%NTRAC
+!            TIMP%ADR(ITRAC)%P%R(JPOIN) =   ! I DO NOT THINK SO !
+!     &        TIMP%ADR(ITRAC)%P%R(JPOIN) + VAR%T(ITRAC,PU)/HPROP(JPOIN))
+          ENDDO
+        ENDIF
+        IF( GEO%IPID(PD).EQ.IPID ) THEN
+          IF( HPROP(KPOIN).LT.1.D-12 ) THEN
+            DO ITRAC = 1,VAR%NTRAC
+              TEXP%ADR(ITRAC)%P%R(KPOIN) = TEXP%ADR(ITRAC)%P%R(KPOIN) +
+     &          VAR%T(ITRAC,PU) * ABS(QIJ)*WIDTH /
+     &            ( HPROP(KPOIN)*GEO%SURFAC(PD) )
+            ENDDO
+          ENDIF
+        ENDIF
+!
+      ENDDO
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE GET_WEI_TRACRATE
 !
 !======================================================================
 !

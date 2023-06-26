@@ -29,8 +29,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, ONLY : IPID
-      USE OBS_GEOMETRY, ONLY : OBJ_OBSTACLE, OBJ_VARIABLES
+      USE BIEF, ONLY : IPID, BIEF_OBJ
+      USE OBS_GEOMETRY, ONLY : 
+     &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
       IMPLICIT NONE
 !
@@ -83,11 +84,58 @@
 !
 !======================================================================
 !
+!                        ***************************
+        DOUBLE PRECISION FUNCTION GET_SLU_HYDRAULICS
+!                        ***************************
+     &( AT,LT,GRAV,J,SL1,SL2,LD1,LD2 )
+!
+!**********************************************************************
+! BIEF   V8P4
+!**********************************************************************
+!
+!brief    Hydraulics' laws applicable to sluice gates.
+!
+!history  S.E. BOURBAN (EDF R&D)
+!+        20/06/2023
+!+        V8P4
+!+        Initial implementation.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| AT            |-->| CURRENT TIME IN SECOND
+!| J             |-->| OBSTACLE J
+!| GRAV          |-->| GRAVITY
+!| SL1,SL2       |-->| WATER LEVEL ON EITHER SIDE OF THE OBSTACLE
+!| LD1,LD2       |-->| DYNAMIC LOAD ON EITHER SIDE OF THE OBSTACLE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+      INTEGER, INTENT(IN) :: LT, J
+      DOUBLE PRECISION, INTENT(IN) :: AT,GRAV, SL1,SL2,LD1,LD2
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     _________________________________________________________________
+!
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END FUNCTION GET_SLU_HYDRAULICS
+!
+!======================================================================
+!
 !                    ********************************
                      SUBROUTINE READ_FIC_SLU_SETTINGS
 !                    ********************************
 !
-     &( IFIC,I_SLU,IERR )
+     &( IFIC,J,IERR )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -98,9 +146,9 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) ::  IFIC, I_SLU
+      INTEGER, INTENT(IN) ::  IFIC, J
       INTEGER, INTENT(INOUT) :: IERR
-      INTEGER I, J, K0, K1, K2, K3, K4, K5
+      INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
       CHARACTER*2500 STRING
 !
@@ -108,16 +156,17 @@
 !     _________________________________________________________________
 !     SET DEFAULT VALUES
 !
-      OBS_SLU(I_SLU)%OLAW = 1
-      OBS_SLU(I_SLU)%NOBS = 1
-      OBS_SLU(I_SLU)%A1SLUICE = 0.D0
-      OBS_SLU(I_SLU)%A0SLUICE = 0.D0
-      OBS_SLU(I_SLU)%CWSLUICE = 0.D0
-      OBS_SLU(I_SLU)%ALPHAEBB = 0.D0
-      OBS_SLU(I_SLU)%ALPHAFLOOD = 0.D0
-      OBS_SLU(I_SLU)%GEO%ALAX = 0.95D0
-      OBS_SLU(I_SLU)%GEO%NLAX = 4
-      OBS_SLU(I_SLU)%GEO%EINF =  2.D0*OBS_SLU(I_SLU)%GEO%EPAI
+      OBS_SLU(J)%OLAW = 1
+      OBS_SLU(J)%NOBS = 1
+      OBS_SLU(J)%A1SLUICE = 0.D0
+      OBS_SLU(J)%A0SLUICE = 0.D0
+      OBS_SLU(J)%CWSLUICE = 0.D0
+      OBS_SLU(J)%ALPHAEBB = 0.D0
+      OBS_SLU(J)%ALPHAFLOOD = 0.D0
+      OBS_SLU(J)%GEO%ALAX = 0.95D0
+      OBS_SLU(J)%GEO%NLAX = 4
+      OBS_SLU(J)%GEO%EINF =  OBS_SLU(J)%GEO%EPAI
+      OBS_SLU(J)%VAR%DEJA = .FALSE.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -150,36 +199,36 @@
 !     _________________________________________________________________
 !     FIND THE ASSOCIATED KEYWORD
 !
-      J = 0
-      DO I = 1,OBS_SLU(I_SLU)%NWORD
-        K5 = VERIFY(OBS_SLU(I_SLU)%KWORD(I), ' ', BACK=.TRUE.)
-        IF (OBS_SLU(I_SLU)%KWORD(I)(1:K5).EQ.STRING(K1:K2) ) THEN
-          J = I
+      K = 0
+      DO I = 1,OBS_SLU(J)%NWORD
+        K5 = VERIFY(OBS_SLU(J)%KWORD(I), ' ', BACK=.TRUE.)
+        IF (OBS_SLU(J)%KWORD(I)(1:K5).EQ.STRING(K1:K2) ) THEN
+          K = I
         ENDIF
       END DO
 !     _________________________________________________________________
 !     SET THE VALUE OF THAT KEYWORD
 !
-      IF( J.EQ.1 ) THEN
-        READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%OLAW
-      ELSEIF( J.EQ.2 ) THEN
-        READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%NOBS
-      ELSEIF( J.EQ.3 ) THEN
-        READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%A1SLUICE
-      ELSEIF( J.EQ.4 ) THEN
-        READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%A0SLUICE
-      ELSEIF( J.EQ.5 ) THEN
-        READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%CWSLUICE
-      ELSEIF( J.EQ.6 ) THEN
-        READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%ALPHAEBB
-      ELSEIF( J.EQ.7 ) THEN
-        READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%ALPHAFLOOD
-      ELSEIF( J.EQ.8 ) THEN
-        READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%GEO%ALAX
-      ELSEIF( J.EQ.9 ) THEN
-        READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%GEO%NLAX
-      ELSEIF( J.EQ.10 ) THEN
-        READ(STRING(K3:K4),*) OBS_SLU(I_SLU)%GEO%EINF
+      IF( K.EQ.1 ) THEN
+        READ(STRING(K3:K4),*) OBS_SLU(J)%OLAW
+      ELSEIF( K.EQ.2 ) THEN
+        READ(STRING(K3:K4),*) OBS_SLU(J)%NOBS
+      ELSEIF( K.EQ.3 ) THEN
+        READ(STRING(K3:K4),*) OBS_SLU(J)%A1SLUICE
+      ELSEIF( K.EQ.4 ) THEN
+        READ(STRING(K3:K4),*) OBS_SLU(J)%A0SLUICE
+      ELSEIF( K.EQ.5 ) THEN
+        READ(STRING(K3:K4),*) OBS_SLU(J)%CWSLUICE
+      ELSEIF( K.EQ.6 ) THEN
+        READ(STRING(K3:K4),*) OBS_SLU(J)%ALPHAEBB
+      ELSEIF( K.EQ.7 ) THEN
+        READ(STRING(K3:K4),*) OBS_SLU(J)%ALPHAFLOOD
+      ELSEIF( K.EQ.8 ) THEN
+        READ(STRING(K3:K4),*) OBS_SLU(J)%GEO%ALAX
+      ELSEIF( K.EQ.9 ) THEN
+        READ(STRING(K3:K4),*) OBS_SLU(J)%GEO%NLAX
+      ELSEIF( K.EQ.10 ) THEN
+        READ(STRING(K3:K4),*) OBS_SLU(J)%GEO%EINF
       ELSE
         BACKSPACE(IFIC)
         RETURN
@@ -197,14 +246,14 @@
 !
 !======================================================================
 !
-!                       **************************
-                        SUBROUTINE GET_SLU_SOURCES
-!                       **************************
+!                       ***************************
+                        SUBROUTINE GET_SLU_FLOWRATE
+!                       ***************************
 !
-     &( J,AT,LT )
+     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,NPOIN,ENTET )
 !
 !**********************************************************************
-! BIEF   V8P3
+! BIEF   V8P4
 !**********************************************************************
 !
 !brief
@@ -227,8 +276,65 @@
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      INTEGER, INTENT(IN) :: J,LT
-      DOUBLE PRECISION, INTENT(IN) :: AT
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
+      TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
+      INTEGER, INTENT(IN) :: NPOIN,LT
+      LOGICAL, INTENT(IN) :: ENTET
+      DOUBLE PRECISION, INTENT(IN) :: AT, GRAV
+      DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
+!
+!      INTEGER I, N1,N2, NE, IP
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     _________________________________________________________________
+!
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE GET_SLU_FLOWRATE
+!
+!======================================================================
+!
+!                       ***************************
+                        SUBROUTINE GET_SLU_TRACRATE
+!                       ***************************
+!
+     &( GEO,VAR,TEXP,TIMP,DT,HPROP,NPOIN,ENTET )
+!
+!**********************************************************************
+! BIEF   V8P4
+!**********************************************************************
+!
+!brief
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        02/02/2021
+!+        V8P3
+!+        FIRST IMPLEMENTATION
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
+!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| AT            |-->| CURRENT TIME IN SECOND
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
+      TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
+      INTEGER, INTENT(IN) :: NPOIN
+      LOGICAL, INTENT(IN) :: ENTET
+      DOUBLE PRECISION, INTENT(IN)  :: DT
+      DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
 !
 !      INTEGER I, N1,N2, NE, IP
 !
@@ -241,7 +347,7 @@
 !----------------------------------------------------------------------
 !
       RETURN
-      END SUBROUTINE GET_SLU_SOURCES
+      END SUBROUTINE GET_SLU_TRACRATE
 !
 !======================================================================
 !

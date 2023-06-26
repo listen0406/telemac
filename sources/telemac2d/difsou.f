@@ -148,6 +148,7 @@
       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS
       USE INTERFACE_WAQTEL
       USE INTERFACE_KHIONE
+      USE OBSTACLES
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -200,6 +201,19 @@
         CALL OS('X=0     ',X=TIMP%ADR(ITRAC)%P)
         MASSOU(ITRAC) = 0.D0
       ENDDO
+!
+!=======================================================================
+!
+!    OBSTACLES
+!
+!     TEST ON OBSTACLE DIMENSION TO SET YASMH AND YASMO
+      CALL GET_OBS_TRACRATE( TEXP,TIMP,NPOIN,DT,HPROP )
+      IF(NCSIZE.GT.1) THEN
+        CALL PARCOM(TEXP,2,MESH)
+        CALL PARCOM(TIMP,2,MESH)
+      ENDIF
+!
+!=======================================================================
 !
 !-----------------------------------------------------------------------
 !

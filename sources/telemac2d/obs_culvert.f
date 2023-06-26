@@ -29,8 +29,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, ONLY : IPID
-      USE OBS_GEOMETRY, ONLY : OBJ_OBSTACLE, OBJ_VARIABLES
+      USE BIEF, ONLY : IPID, BIEF_OBJ
+      USE OBS_GEOMETRY, ONLY :
+     &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
       IMPLICIT NONE
 !
@@ -45,7 +46,7 @@
       TYPE OBJ_CULVERT
 !
         INTEGER OLAW
-        DOUBLE PRECISION YSR,YSL
+        DOUBLE PRECISION YSR,YSL,YS,YD,YT,ALPHA
 !
         INTEGER :: NWORD = 6
         CHARACTER(LEN=32) :: KWORD(6) = (/
@@ -78,11 +79,124 @@
 !
 !======================================================================
 !
+!                        ***************************
+        DOUBLE PRECISION FUNCTION GET_CVT_HYDRAULICS
+!                        ***************************
+     &( AT,LT,GRAV,J,SL1,SL2,LD1,LD2 )
+!
+!**********************************************************************
+! BIEF   V8P4
+!**********************************************************************
+!
+!brief    Hydraulics' laws applicable to culverts.
+!
+!history  S.E. BOURBAN (EDF R&D)
+!+        20/06/2023
+!+        V8P4
+!+        Initial implementation. Empirical formulations to be added.
+!
+!reference
+!+        DISCHARGE LAW FOR
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| AT            |-->| CURRENT TIME IN SECOND
+!| J             |-->| OBSTACLE J
+!| GRAV          |-->| GRAVITY
+!| SL1,SL2       |-->| WATER LEVEL ON EITHER SIDE OF THE OBSTACLE
+!| LD1,LD2       |-->| DYNAMIC LOAD ON EITHER SIDE OF THE OBSTACLE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+      INTEGER, INTENT(IN) :: LT, J
+      DOUBLE PRECISION, INTENT(IN) :: AT,GRAV, SL1,SL2,LD1,LD2
+!
+      INTEGER OLAW
+      DOUBLE PRECISION YS,YD,YT,ALPHA,LENGTH, C,Q,SLUP,SLDW,LDUP,LDDW
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      OLAW = OBS_CVT(J)%OLAW
+      YS = OBS_CVT(J)%YS
+      YD = OBS_CVT(J)%YD
+      YT = OBS_CVT(J)%YT
+      LENGTH = OBS_CVT(J)%GEO%EPAI
+      ALPHA = OBS_CVT(J)%ALPHA
+!     _________________________________________________________________
+!     CHECK ON THE DIRECTION OF THE FLOW
+!
+      IF( SL1.GE.SL2 ) THEN
+!       SL1 IS UPSTREAM
+        SLUP = SL1-YS
+        SLDW = SL2-YS
+        LDUP = LD1
+        LDDW = LD2
+        C = 1.D0
+      ELSE
+        SLUP = SL2-YS
+        SLDW = SL1-YS
+        LDUP = LD2
+        LDDW = LD1
+        C = -1.D0
+      ENDIF
+!
+!     DEFAULT
+      Q = 0.D0
+!
+      IF( SLUP.GT.0.D0 ) THEN
+!     _________________________________________________________________
+!     DISCHARGE LAWS FOR BRIDGE
+!
+        SELECT CASE(OLAW)
+!
+!       CLASSIC BRIDGE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          CASE(1)
+!
+!     ~~>   BRIDGE WORKS LIKE A WEIR
+            IF( SLUP.LT.YD ) THEN
+!              Q = GET_WEI_HYDRAULICS( AT,LT,GRAV,1,      ! OLAW=1
+!     &                    SL1,SL2,LD1,LD2,YS,ALPHA,LENGTH )
+!
+!     ~~>   BRIDGE WORKS AS A PRESSURED ORIFICE
+            ELSEIF( SLUP.LT.YT ) THEN
+
+!     ~~>   ... BOTH A PRESSURED ORIFICE AND A BROAD CRESTED WEIR
+            ELSE
+!              Q = Q + GET_WEI_HYDRAULICS( AT,LT,GRAV,2,  ! OLAW=2
+!     &                    SL1,SL2,LD1,LD2,YS,ALPHA,LENGTH )
+
+            ENDIF
+!
+!       "INCLINATED" WEIR ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          CASE(2)
+            Q = 0.D0
+!
+!
+!       LAW UNKNOWN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!        CASE DEFAULT
+        END SELECT
+      ENDIF
+!
+      GET_CVT_HYDRAULICS = C*Q
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END FUNCTION GET_CVT_HYDRAULICS
+!
+!======================================================================
+!
 !                    ********************************
                      SUBROUTINE READ_FIC_CVT_SETTINGS
 !                    ********************************
 !
-     &( IFIC,I_CVT,IERR )
+     &( IFIC,J,IERR )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -93,9 +207,9 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) ::  IFIC, I_CVT
+      INTEGER, INTENT(IN) ::  IFIC, J
       INTEGER, INTENT(INOUT) :: IERR
-      INTEGER I, J, K0, K1, K2, K3, K4, K5
+      INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
       CHARACTER*2500 STRING
 !
@@ -103,10 +217,11 @@
 !     _________________________________________________________________
 !     SET DEFAULT VALUES
 !
-      OBS_CVT(I_CVT)%OLAW = 1
-      OBS_CVT(I_CVT)%GEO%ALAX = 0.95D0
-      OBS_CVT(I_CVT)%GEO%NLAX = 4
-      OBS_CVT(I_CVT)%GEO%EINF = 2.D0*OBS_CVT(I_CVT)%GEO%EPAI
+      OBS_CVT(J)%OLAW = 1
+      OBS_CVT(J)%GEO%ALAX = 0.95D0
+      OBS_CVT(J)%GEO%NLAX = 4
+      OBS_CVT(J)%GEO%EINF = OBS_CVT(J)%GEO%EPAI
+      OBS_CVT(J)%VAR%DEJA = .FALSE.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -139,28 +254,28 @@
 !     _________________________________________________________________
 !     FIND THE ASSOCIATED KEYWORD
 !
-      J = 0
-      DO I = 1,OBS_CVT(I_CVT)%NWORD
-        K5 = VERIFY(OBS_CVT(I_CVT)%KWORD(I), ' ', BACK=.TRUE.)
-        IF (OBS_CVT(I_CVT)%KWORD(I)(1:K5).EQ.STRING(K1:K2) ) THEN
-          J = I
+      K = 0
+      DO I = 1,OBS_CVT(J)%NWORD
+        K5 = VERIFY(OBS_CVT(J)%KWORD(I), ' ', BACK=.TRUE.)
+        IF (OBS_CVT(J)%KWORD(I)(1:K5).EQ.STRING(K1:K2) ) THEN
+          K = I
         ENDIF
       END DO
 !     _________________________________________________________________
 !     SET THE VALUE OF THAT KEYWORD
 !
-      IF( J.EQ.1 ) THEN
-        READ(STRING(K3:K4),*) OBS_CVT(I_CVT)%OLAW
-      ELSEIF( J.EQ.2 ) THEN
-        READ(STRING(K3:K4),*) OBS_CVT(I_CVT)%YSR
-      ELSEIF( J.EQ.3 ) THEN
-        READ(STRING(K3:K4),*) OBS_CVT(I_CVT)%YSL
-      ELSEIF( J.EQ.4 ) THEN
-        READ(STRING(K3:K4),*) OBS_CVT(I_CVT)%GEO%ALAX
-      ELSEIF( J.EQ.5 ) THEN
-        READ(STRING(K3:K4),*) OBS_CVT(I_CVT)%GEO%NLAX
-      ELSEIF( J.EQ.6 ) THEN
-        READ(STRING(K3:K4),*) OBS_CVT(I_CVT)%GEO%EINF
+      IF( K.EQ.1 ) THEN
+        READ(STRING(K3:K4),*) OBS_CVT(J)%OLAW
+      ELSEIF( K.EQ.2 ) THEN
+        READ(STRING(K3:K4),*) OBS_CVT(J)%YSR
+      ELSEIF( K.EQ.3 ) THEN
+        READ(STRING(K3:K4),*) OBS_CVT(J)%YSL
+      ELSEIF( K.EQ.4 ) THEN
+        READ(STRING(K3:K4),*) OBS_CVT(J)%GEO%ALAX
+      ELSEIF( K.EQ.5 ) THEN
+        READ(STRING(K3:K4),*) OBS_CVT(J)%GEO%NLAX
+      ELSEIF( K.EQ.6 ) THEN
+        READ(STRING(K3:K4),*) OBS_CVT(J)%GEO%EINF
       ELSE
         BACKSPACE(IFIC)
         RETURN
@@ -178,14 +293,14 @@
 !
 !======================================================================
 !
-!                       **************************
-                        SUBROUTINE GET_CVT_SOURCES
-!                       **************************
+!                       ***************************
+                        SUBROUTINE GET_CVT_FLOWSRCE
+!                       ***************************
 !
-     &( J,AT,LT )
+     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,NPOIN,ENTET )
 !
 !**********************************************************************
-! BIEF   V8P3
+! BIEF   V8P4
 !**********************************************************************
 !
 !brief
@@ -208,8 +323,13 @@
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      INTEGER, INTENT(IN) :: J,LT
-      DOUBLE PRECISION, INTENT(IN) :: AT
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
+      TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
+      INTEGER, INTENT(IN) :: NPOIN,LT
+      LOGICAL, INTENT(IN) :: ENTET
+      DOUBLE PRECISION, INTENT(IN) :: AT, GRAV
+      DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
 !      INTEGER I, N1,N2, NE, IP
 !
@@ -222,7 +342,60 @@
 !----------------------------------------------------------------------
 !
       RETURN
-      END SUBROUTINE GET_CVT_SOURCES
+      END SUBROUTINE GET_CVT_FLOWSRCE
+!
+!======================================================================
+!
+!                       ***************************
+                        SUBROUTINE GET_CVT_TRACSRCE
+!                       ***************************
+!
+     &( GEO,VAR,TEXP,TIMP,DT,HPROP,NPOIN,ENTET )
+!
+!**********************************************************************
+! BIEF   V8P4
+!**********************************************************************
+!
+!brief
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        02/02/2021
+!+        V8P3
+!+        FIRST IMPLEMENTATION
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
+!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| AT            |-->| CURRENT TIME IN SECOND
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
+      TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
+      INTEGER, INTENT(IN) :: NPOIN
+      LOGICAL, INTENT(IN) :: ENTET
+      DOUBLE PRECISION, INTENT(IN)  :: DT
+      DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
+!
+!      INTEGER I, N1,N2, NE, IP
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     _________________________________________________________________
+!
+!
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE GET_CVT_TRACSRCE
 !
 !======================================================================
 !

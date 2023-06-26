@@ -833,15 +833,16 @@
 !
 !=======================================================================
 !
-!
-!=======================================================================
-!
 !    OBSTACLES
 !
 !     TEST ON OBSTACLE DIMENSION TO SET YASMH AND YASMO
       YASMH = .TRUE.
-      CALL GET_OBS_SOURCES( SMH%R,FU%R,FV%R,H%R,U%R,V%R,ZF%R,GRAV,
-     &  NPOIN,AT,LT )
+      CALL GET_OBS_FLOWRATE( SMH,FU,FV,GRAV,NPOIN,AT,LT )
+      IF(NCSIZE.GT.1) THEN
+        CALL PARCOM(SMH,2,MESH)
+!       TODO: CALL PARCOM(FU,2,MESH)
+!       TODO: CALL PARCOM(FU,2,MESH)
+      ENDIF
 !
 !=======================================================================
 !
