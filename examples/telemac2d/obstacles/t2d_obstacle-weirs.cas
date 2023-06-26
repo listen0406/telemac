@@ -12,7 +12,7 @@
  RESULTS FILE                    = r2d_weirs.slf
 / WEIRS DATA FILE                 = fo1_weirs.txt
 /
- FORTRAN FILE    = 'obs-weir'
+/ FORTRAN FILE    = 'obs-weir'
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -44,9 +44,9 @@
 /  OBSTACLES
 /----------------------------------------------
 /
- ELEMENTS MASKED BY USER              = YES
- FILE OF SETTINGS FOR THE OBSTACLES   = obs-weirs.ctr
- FILE OF GEOMETRIES FOR THE OBSTACLES = obs-weirs.i2s
+ ELEMENTS MASKED BY USER                  = YES
+ FILE OF SETTINGS FOR THE OBSTACLES       = obs-weirs.ctr
+ FILE OF GEOMETRIES FOR THE OBSTACLES     = obs-weirs.i2s
 /
 /----------------------------------------------
 /  PHYSICAL PARAMETERS
