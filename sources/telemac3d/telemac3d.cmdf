@@ -1043,13 +1043,6 @@ files: declarations_tomawac.f
   nomvar_tomawac.f
   lecdon_tomawac.f
   fremoy.f
-<<<<<<< HEAD
-  tetmoy.f
-  totnrj.f
-  wnscou.f
-  surface_roller.f
-  point_tomawac.f
-  fpread.f
   tetmoy.f
   totnrj.f
   wnscou.f

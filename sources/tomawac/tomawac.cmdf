@@ -26,15 +26,6 @@ files: bief_def.f
   ov.f
   bief_allvec.f
   bief_deallvec.f
-  cmpobj.f
-  cpstvc.f
-  ovd.f
-  ovd_2.f
-  ov_2.f
-  twoprod.f
-  twosum.f
-  ov_comp.f
-  os.f
   streamline.f
   allblo.f
   bief_allvec_in_block.f
@@ -591,6 +582,7 @@ files: declarations_tomawac.f
   noudon.f
   cormar.f
   dir_spread.f
+  fpread.f
   frem01.f
   frem02.f
   frepic.f
