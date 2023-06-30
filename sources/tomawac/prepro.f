@@ -106,14 +106,20 @@
       INTEGER :: SIZ_ISUB, SIZ_FRE, JF_ISUB, JF_FRE
       INTEGER, ALLOCATABLE :: TMP_ISUB(:)
       DOUBLE PRECISION :: DTLOC
-      
+
 !     for action densisty conservation
-      INTEGER :: IPTFR, IDIRE
-      DOUBLE PRECISION, POINTER :: BB(:,:)
+      INTEGER :: IPTFR1, IPTFR2, IDIRE, IFAFR,IP1,IP2
+      DOUBLE PRECISION, POINTER :: BB(:,:),XNEBOR(:),YNEBOR(:),LGSEG(:)
+      INTEGER, POINTER :: IKLBOR(:,:)
 !
 !----------------------------------------------------------------------
 !
       BB(1:NPOIN2,1:NF)=>B
+      IKLBOR(1:MESH%NELEB,1:2) =>MESH%IKLBOR%I
+      XNEBOR=>MESH%XNEBOR%R
+      YNEBOR=>MESH%YNEBOR%R
+      LGSEG=>MESH%LGSEG%R
+
       DTLOC = DT/DBLE(NSPROP*NSADV)
       IF(.NOT.COURAN) THEN
 !
@@ -122,6 +128,7 @@
 !   RELATIVE = ABSOLUTE => ADVECTION IN 3D
 !   SEPARATES OUT THE FREQUENCIES
 !
+        CGBN=0.0D0
         DO JF=1,NF
 !
 !      ---------------------------------------------------------------
@@ -130,14 +137,25 @@
 !
           CALL CONWAC
      &( CX%R, CY%R, SCT%R, XK, CG, NPOIN2, NDIRE, JF, NF)
-     
-          DO IPTFR=1,MESH%NPTFR
-            IP = MESH%NBOR%I(IPTFR)
+
+
+          DO IFAFR=1,MESH%NELEB
+            IPTFR1= IKLBOR(IFAFR,1)
+            IPTFR2= IKLBOR(IFAFR,2)
+            IP1 = MESH%NBOR%I(IPTFR1)
+            IP2 = MESH%NBOR%I(IPTFR2)
+!USE FLUBOR INSTEAD with vector?
             DO IDIRE = 1,NDIRE
-               I1 = IP+NPOIN2*(IDIRE-1)
-              CGBN(IPTFR,IDIRE,JF)=BB(IP,JF)*
-     &         ( CX%R(I1)*MESH%XNEBOR%R(IPTFR)
-     &         + CY%R(I1)*MESH%YNEBOR%R(IPTFR))
+               I1 = IP1+NPOIN2*(IDIRE-1)
+               I2 = IP2+NPOIN2*(IDIRE-1)
+!sign convention. positive means inflow, therefore - is used!
+               CGBN(IPTFR1,IDIRE,JF) = CGBN(IPTFR1,IDIRE,JF) -
+     &          0.5D0*BB(IP1,JF)*LGSEG(IFAFR)*
+     &          (XNEBOR(IPTFR1)*CX%R(I1) + YNEBOR(IPTFR1)*CY%R(I1))
+               CGBN(IPTFR2,IDIRE,JF) = CGBN(IPTFR2,IDIRE,JF) -
+     &          0.5D0*BB(IP2,JF)*LGSEG(IFAFR)*
+     &          (XNEBOR(IPTFR2)*CX%R(I2) + YNEBOR(IPTFR2)*CY%R(I2))
+
             ENDDO
           ENDDO
 !
@@ -199,13 +217,21 @@
           CALL CONW4D(CX%R,CY%R,SCT%R,SCF%R, XK,CG,NPOIN2,NDIRE,
      &                JF,NF)
 !action density conservation
-          DO IPTFR=1,MESH%NPTFR
-            IP = MESH%NBOR%I(IPTFR)
+
+          DO IFAFR=1,MESH%NELEB
+            IPTFR1= IKLBOR(IFAFR,1)
+            IPTFR2= IKLBOR(IFAFR,2)
+            IP1 = MESH%NBOR%I(IPTFR1)
+            IP2 = MESH%NBOR%I(IPTFR2)
             DO IDIRE = 1,NDIRE
-               I1 = IP+NPOIN2*(IDIRE-1)+(JF-1)*NPOIN3
-              CGBN(IPTFR,IDIRE,JF)=BB(IP,JF)*
-     &         ( CX%R(I1)*MESH%XNEBOR%R(IPTFR)
-     &         + CY%R(I1)*MESH%YNEBOR%R(IPTFR))
+               I1 = IP1+NPOIN2*(IDIRE-1)+(JF-1)*NPOIN3
+               I2 = IP2+NPOIN2*(IDIRE-1)+(JF-1)*NPOIN3
+               CGBN(IPTFR1,IDIRE,JF) = CGBN(IPTFR1,IDIRE,JF) -
+     &          0.5D0*BB(IP1,JF)*LGSEG(IFAFR)*
+     &          (XNEBOR(IPTFR1)*CX%R(I1) + YNEBOR(IPTFR1)*CY%R(I1))
+               CGBN(IPTFR2,IDIRE,JF) = CGBN(IPTFR2,IDIRE,JF) -
+     &          0.5D0*BB(IP2,JF)*LGSEG(IFAFR)*
+     &          (XNEBOR(IPTFR2)*CX%R(I2) + YNEBOR(IPTFR2)*CY%R(I2))
             ENDDO
           ENDDO
 !
@@ -253,6 +279,9 @@
         ENDDO
 !
       ENDIF
+      
+      
+
 !
 !----------------------------------------------------------------------
 !

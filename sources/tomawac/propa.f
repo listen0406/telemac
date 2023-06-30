@@ -72,10 +72,11 @@
       USE INTERFACE_TOMAWAC, EX_PROPA => PROPA
       USE INTERFACE_PARALLEL, ONLY : P_SUM
       USE STREAMLINE, ONLY : POST_INTERP
-      USE DECLARATIONS_TELEMAC, ONLY : NAMECODE
+      USE DECLARATIONS_TELEMAC, ONLY : NAMECODE, KENT
       USE DECLARATIONS_TOMAWAC, ONLY : SSHP1, SSHZ, SSHF, T3_01, T3_02,
      &     STSTOT, ITR01, IKLE_EXT, ISUB, MESH3D, UPDATE_CHAR,
-     &     DT,TRA39,NSPROP,TSOU, NSADV, CGBN, MESH
+     &     DT,TRA39,NSPROP,TSOU, NSADV, CGBN, MESH,STRA40, IELM2,
+     &     LIFBOR
 !     STSTOT IS HERE A WORK TABLE
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -102,6 +103,8 @@
 ! for action density conservation )fully corrcetive method)
       DOUBLE PRECISION :: ALPHA, DMPLUS,DMMIN,DMOBC, TMP
       INTEGER :: IPTFR
+      INTEGER, PARAMETER :: KREFL = 8
+      !todo, move to declaratiosn_telemac
 
 !
 !----------------------------------------------------------------------
@@ -109,6 +112,14 @@
 !     WITH CURRENT ALL FUNCTION MUST BE BUILT BEFORE INTERPOLATION
 !     AS ALL FREQUENCIES WILL BE USED TOGETHER
 !
+
+!volume for action balance conservations
+!TODO: store as global variable and use in other subroutines as well
+      CALL VECTOR(STRA40,'=','MASBAS          ',IELM2,1.D0,STRA40,
+     &             STRA40,STRA40,STRA40,STRA40,STRA40,
+     &             MESH,.FALSE.,STRA40,ASSPAR=.FALSE.)
+
+
       DO ITER =1,NSPROP
         DO ITER2= 1,NSADV
         
@@ -143,6 +154,11 @@
 !     NOW FREQUENCY PER FREQUENCY
 !
           DO IFF=1,NF
+           !temporary, because we do not take influence of frequencies into account
+           DMPLUS = 0.0D0
+           DMMIN  = 0.0D0
+           DMOBC  = 0.0D0
+
 !
 !       COPY OF F*B INTO T3_01=TRA02 ?
 !
@@ -159,10 +175,22 @@
 !Still think about this.
             DO IPTFR=1,MESH%NPTFR
               I = MESH%NBOR%I(IPTFR)
-              DO IDIRE = 1,NDIRE
-                DMOBC  = DMOBC + 
-     &           DTLOC*F(I,IDIRE,IFF)*CGBN(IPTFR,IDIRE,IFF)
-              ENDDO
+
+              IF(LIFBOR(IPTFR).EQ.KENT) THEN
+              !open boundary. only take into account incoming waves
+                DO IDIRE = 1,NDIRE
+                  DMOBC  = DMOBC +
+     &           DTLOC*F(I,IDIRE,IFF)*MAX(CGBN(IPTFR,IDIRE,IFF),0.0D0)
+                ENDDO
+              ELSEIF(LIFBOR(IPTFR).EQ.KREFL) THEN
+              !reflection. this is difficult (reflection coeffcient need to be taken into account in some way.) todo
+              ELSE
+              !wall. only take into account outgoing waves
+                DO IDIRE = 1,NDIRE
+                  DMOBC  = DMOBC +
+     &           DTLOC*F(I,IDIRE,IFF)*MIN(CGBN(IPTFR,IDIRE,IFF),0.0D0)
+                ENDDO
+              ENDIF
             ENDDO
 !
             IF(NCSIZE.GT.1) THEN
@@ -206,10 +234,14 @@
 
 !
 !----------------------------------------------------------------------
-!           !action density conservation
+!           !action density conservation (note that a factor DTETA*DF is omitted)
+            ! this is possible here, because we do not have transport in f-space
+            !TODO: add df term when doing full wci
+
             DO I=1,NPOIN3
-              !max statement for consistency. ststot should also be positive
-              TMP = MAX(T3_02%R(I),0.0D0)-STSTOT%R(I)
+              !max statement for consistency. ststot should also be positive (because there was a max statement previously)
+              TMP = STRA40%R(MOD(I-1,NPOIN2)+1)*
+     &           (MAX(T3_02%R(I),0.0D0)-STSTOT%R(I))
               IF(TMP.GE.0.0D0 )THEN
                  DMPLUS = DMPLUS + TMP
               ELSE
@@ -226,11 +258,16 @@
             IF (DMPLUS.GT.0.0D0) THEN
               TMP = DMOBC/DMPLUS
               ALPHA  = 0.5D0*TMP + SQRT(0.25D0*TMP**2-DMMIN/DMPLUS)
-            ELSE
-              ALPHA = 1.0D0
+            ELSEIF (ABS(DMOBC).GT.0.0D0) THEN
+              ALPHA = DMMIN/DMOBC
+            ELSEIF(ABS(DMMIN).LT.0.0D0)THEN
+               WRITE (LU,*) 'UNSOLVABLE MASS BALANCE ISSUE'
+!              CALL PLANTE(1)
             ENDIF
             !only for debugging
-            write (lu,*) alpha, dmmin,dmplus,dmobc
+            alpha = 1.0d0
+!            write (lu,*) iff, alpha, dmmin,dmplus,dmobc
+
 !----------------------------------------------------------------------
 
 !
@@ -245,14 +282,20 @@
 !                F(I,IDIRE,IFF)=MAX(T3_02%R(I3)/B(I,IFF),0.D0)
                  !adapted for action density conservation
                  !ststot was already checked the time step before, so it could not be negative
-                 TMP = (1.0D0-ALPHA)*STSTOT%R(I3) +
-     &            ALPHA*MAX(T3_02%R(I3),0.0D0)
+                 IF (T3_02%R(I3).GE.STSTOT%R(I3)) THEN
+                   TMP = (1.0D0-ALPHA)*STSTOT%R(I3) +
+     &               ALPHA*MAX(T3_02%R(I3),0.0D0)
+                  ELSE
+                   TMP = (1.0D0-1.0D0/ALPHA)*STSTOT%R(I3) +
+     &               MAX(T3_02%R(I3),0.0D0)/ALPHA
+                  ENDIF
                  F(I,IDIRE,IFF)=TMP/B(I,IFF)
               ENDDO
             ENDDO
 !
           ENDDO! iff
         ENDDO !iter nsadv
+
         !only apply here in case multiply substeps are used. 
         !In case only one is used, we dont use it to stay backwar compatible.
         IF (TSOU.AND.NSPROP.GT.1) THEN
