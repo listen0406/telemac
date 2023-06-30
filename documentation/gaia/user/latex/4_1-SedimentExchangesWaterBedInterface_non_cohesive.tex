@@ -99,6 +99,11 @@ U_{cr}=\left\{\begin{array}{ll}
 \right.
 \end{equation*}
 with $d_{90}$ the particle diameter representing the 90\% cummulative percentile value (90\% of the particles in the sediment sample are finer than the $d_{90}$ grain size), in meters.
+The value of $d_{90}$ can be set through the keyword \telkey{D90 SAND DIAMETER
+ FOR ONLY ONE CLASS}
+(real type, default value {\ttfamily = 0.01}). If several classes of
+non-cohesive sediments are present, $d_{90}$ will be considered as the ratio
+between the skin friction and the mean diameter $d_{50}$.
 
 If wave effects are considered, the quadratic drag coefficient $C_D$ is computed as follows:
 \begin{equation*}

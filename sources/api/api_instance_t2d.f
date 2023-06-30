@@ -22,26 +22,7 @@
       PUBLIC :: GET_INSTANCE_ERROR_T2D
       PUBLIC :: INSTANCE_T2D
       PUBLIC :: INSTANCE_LIST_T2D
-      PUBLIC :: CPL_INIT_T2D
 !
-
-      ! TYPE FOR API COUPLED CALL
-      TYPE SISYPHE_CPL
-        INTEGER, POINTER :: LT, LEOPRD, LISPRD, NIT
-        TYPE(BIEF_OBJ), POINTER :: U, V, H, HN, HPROP
-        TYPE(BIEF_OBJ), POINTER :: ZF, CF, CHESTR
-        TYPE(API_CPL), POINTER :: SIS_CPL
-        INTEGER, POINTER :: PERCOU
-        DOUBLE PRECISION, POINTER :: AT
-        TYPE(BIEF_OBJ), POINTER :: VISC
-        DOUBLE PRECISION, POINTER :: DT
-        TYPE(BIEF_OBJ), POINTER :: FLBOR,DM1
-        INTEGER, POINTER :: SOLSYS
-        TYPE(BIEF_OBJ), POINTER :: USIS, VSIS, ZCONV
-        TYPE(BIEF_OBJ), POINTER :: DIRMOY, HM0, TPR5, ORBVEL
-      END TYPE SISYPHE_CPL
-
-
       TYPE INSTANCE_T2D
         ! RUN POSITION
         INTEGER MYPOSITION
@@ -86,12 +67,10 @@
         INTEGER, POINTER :: T2DFO2
         INTEGER, POINTER :: T2DIMP
         INTEGER, POINTER :: T2DPRE
-
 !
         CHARACTER(LEN=PATH_LEN), POINTER :: COUPLING
         CHARACTER(LEN=20), POINTER :: EQUA
 !
-
         TYPE(BIEF_OBJ), POINTER :: TE5
         TYPE(BIEF_OBJ), POINTER :: ZF
         TYPE(BIEF_OBJ), POINTER :: H
@@ -126,13 +105,8 @@
         INTEGER, POINTER :: RSTPRD
         INTEGER, POINTER :: RESTART_RECORD
 
-        !VARIABLES FOR SISYPHE CALL, NECESSARY FOR THE COUPLING
-        TYPE(SISYPHE_CPL) :: SIS
-
-        !TEMPORARY FOR SISYPHE CALL
-        LOGICAL :: SUSP1, CHARR_TEL
-        LOGICAL :: CHARR_SIS, SUSP_SIS
-        INTEGER :: LEOPRD_CHARR
+        INTEGER, POINTER :: LISPRD
+        INTEGER, POINTER :: LEOPRD 
 
         TYPE(BIEF_OBJ), POINTER :: H0
         TYPE(BIEF_OBJ), POINTER :: T
@@ -346,40 +320,8 @@
         INSTANCE_LIST_T2D(ID)%RSTPRD => RSTPRD
         INSTANCE_LIST_T2D(ID)%RESTART_RECORD => RESTART_RECORD
 
-        ! INITIALISATIONS POUR UN CAS SANS COUPLAGE
-        INSTANCE_LIST_T2D(ID)%SIS%LT => LT
-        INSTANCE_LIST_T2D(ID)%SIS%LEOPRD => LEOPRD
-        INSTANCE_LIST_T2D(ID)%SIS%LISPRD => LISPRD
-        INSTANCE_LIST_T2D(ID)%SIS%NIT => NIT
-        INSTANCE_LIST_T2D(ID)%SIS%U => U
-        INSTANCE_LIST_T2D(ID)%SIS%V => V
-        INSTANCE_LIST_T2D(ID)%SIS%H => H
-        INSTANCE_LIST_T2D(ID)%SIS%HN => HN
-        INSTANCE_LIST_T2D(ID)%SIS%HPROP => HPROP
-        INSTANCE_LIST_T2D(ID)%SIS%ZF => ZF
-        INSTANCE_LIST_T2D(ID)%SIS%CF => CF
-        INSTANCE_LIST_T2D(ID)%SIS%CHESTR => CHESTR
-        INSTANCE_LIST_T2D(ID)%SIS%SIS_CPL => SIS_CPL
-        INSTANCE_LIST_T2D(ID)%SIS%PERCOU => PERCOU
-        INSTANCE_LIST_T2D(ID)%SIS%AT => AT
-        INSTANCE_LIST_T2D(ID)%SIS%VISC => VISC
-        INSTANCE_LIST_T2D(ID)%SIS%DT => DT
-        INSTANCE_LIST_T2D(ID)%SIS%FLBOR => FLBOR
-        INSTANCE_LIST_T2D(ID)%SIS%SOLSYS => SOLSYS
-        INSTANCE_LIST_T2D(ID)%SIS%DM1 => DM1
-        !USIS et VSIS modified of SOLSYS.EQ.2 after initialization
-        IF(INSTANCE_LIST_T2D(ID)%SIS%SOLSYS.EQ.2) THEN
-          INSTANCE_LIST_T2D(ID)%SIS%USIS => UDEL
-          INSTANCE_LIST_T2D(ID)%SIS%VSIS => VDEL
-        ELSE
-          INSTANCE_LIST_T2D(ID)%SIS%USIS => UCONV
-          INSTANCE_LIST_T2D(ID)%SIS%VSIS => VCONV
-        END IF
-        INSTANCE_LIST_T2D(ID)%SIS%ZCONV => ZCONV
-        INSTANCE_LIST_T2D(ID)%SIS%DIRMOY => DIRMOY
-        INSTANCE_LIST_T2D(ID)%SIS%HM0 => HM0
-        INSTANCE_LIST_T2D(ID)%SIS%TPR5 => TPR5
-        INSTANCE_LIST_T2D(ID)%SIS%ORBVEL => ORBVEL
+        INSTANCE_LIST_T2D(ID)%LEOPRD => LEOPRD
+        INSTANCE_LIST_T2D(ID)%LISPRD => LISPRD
         INSTANCE_LIST_T2D(ID)%H0 => H0
         INSTANCE_LIST_T2D(ID)%T => T
         INSTANCE_LIST_T2D(ID)%NTRAC => NTRAC
@@ -432,28 +374,6 @@
 
       END SUBROUTINE UPDATE_INSTANCE_T2D
 !
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Initializes variables for TELEMAC2D in case of coupling
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id for telemac2d instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                             ERROR ID OTHERWISE
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE CPL_INIT_T2D(ID,IERR)
-        INTEGER, INTENT(IN) :: ID
-        INTEGER,             INTENT(OUT) :: IERR
-      !
-        IERR = 0
-        IF(INSTANCE_LIST_T2D(ID)%SIS%SOLSYS.EQ.2) THEN
-          INSTANCE_LIST_T2D(ID)%SIS%USIS => UDEL
-          INSTANCE_LIST_T2D(ID)%SIS%VSIS => VDEL
-        ELSE
-          INSTANCE_LIST_T2D(ID)%SIS%USIS => UCONV
-          INSTANCE_LIST_T2D(ID)%SIS%VSIS => VCONV
-        END IF
-      END SUBROUTINE CPL_INIT_T2D
-
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@brief Deletes a telemac2d instance
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

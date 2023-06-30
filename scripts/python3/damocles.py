@@ -290,14 +290,6 @@ def gen_cata(code_name, exe_path, input_dict, input_dep,
                 ("SVYi", "sediment i viscosity along y axis (m2/s) - only 3D"),
                 ("SVZi", "sediment i viscosity along z axis (m2/s) - only 3D"),
                 ]
-    elif code_name == 'SISYPHE':
-        names = [
-                ("kAi", "fraction of sediment of class i in layer k"),
-                ("QSi", "bed load transport rate of sediment of class i"),
-                ("kES", "thickness of the k layer"),
-                ("kCONC", "concentration of bed layer k"),
-                ("CSi", "concentration volumic or mass concentration for class i"),
-                ]
     elif code_name == 'KHIONE':
         names = [
                 ("Fi", "CONCENTRATION OF FRAZIL FOR CLASS i"),
@@ -453,9 +445,8 @@ def main():
 #   <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # Defining which modules to use
     if args.modules == '':
-        module_list = ['artemis', 'postel3d', 'stbtel', 'sisyphe',
-                       'telemac2d', 'telemac3d', 'tomawac', 'waqtel',
-                       'gaia', 'khione']
+        module_list = ['artemis', 'postel3d', 'stbtel', 'telemac2d',
+                       'telemac3d', 'tomawac', 'waqtel', 'gaia', 'khione']
     else:
         module_list = args.modules.split(';')
     # Identify Root value

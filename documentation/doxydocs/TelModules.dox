@@ -16,7 +16,6 @@
             \li TELEMAC3D
             \li ARTEMIS
             \li TOMAWAC
-            \li SISYPHE
             \li GAIA
             \li NESTOR
             \li WAQTEL
@@ -34,8 +33,7 @@
 
     \par Additional physics
             Beside the water flow computation, Telemac provides module for environmental physics
-            \li SISYPHE: sediment transport module, to be replaced by GAIA
-            \li GAIA: new sediment transport module, much improved compared to SISYPHE
+            \li GAIA: sediment transport module
             \li NESTOR: dredging module for morphodynamics studies
             \li WAQTEL: water quality module, can be linked to the AED2 library
             \li KHIONE: frasil module

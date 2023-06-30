@@ -124,7 +124,7 @@
       !__________________________________________________________|
 !
 !
-      ! The point where Nestor is linked in the Sisyphe time loop we have
+      ! The point where Nestor is linked in the GAIA time loop we have
       ! the following situation:
       ! 1.) The active layer respectively the AVAIL array
       !     has the state of the previous time step.

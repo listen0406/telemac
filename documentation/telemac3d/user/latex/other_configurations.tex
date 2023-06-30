@@ -248,14 +248,13 @@ at the next time step, and so on.
 \end{itemize}
 
 Several modules can be coupled in the current release of the code:
-the sediment transport modules \gaia or \sisyphe,
+the sediment transport modules \gaia
 the sea state computational module \tomawac
 with 4 options (see below to see the descriptions of the options)
 and the water quality module \waqtel (and even DELWAQ).
 The time step used for the two calculations is not necessarily the same and is
 managed automatically by the coupling algorithms
-and the keyword \telkey{COUPLING PERIOD FOR SISYPHE} and
-\telkey{COUPLING PERIOD FOR TOMAWAC} with default values 1
+and the keyword \telkey{COUPLING PERIOD FOR TOMAWAC} with the default value 1
 (coupling at every iteration).
 
 This feature requires two keywords.
@@ -265,8 +264,6 @@ The values of this keyword can be:
 
 \begin{itemize}
 \item \telkey{COUPLING WITH} = `GAIA' for coupling with the \gaia module,
-
-\item \telkey{COUPLING WITH} = `SISYPHE' for coupling with the \sisyphe module,
 
 \item \telkey{COUPLING WITH} = `TOMAWAC' for coupling with the \tomawac module,
 forces are constant along the vertical (like with \telemac{2d}),
@@ -283,18 +280,14 @@ module, forces induced by waves are 3D, but using the feature tel2tom,
 the meshes and the domains of \telemac{3d} and \tomawac can be different,
 
 \item \telkey{COUPLING WITH} = `WAQTEL' for coupling with the \waqtel module.
-
-%\item \telkey{COUPLING WITH} = `SISYPHE, TOMAWAC' for coupling with both.
 \end{itemize}
 
 If wanting to couple with 2 modules or more, the differents modules are to
 be written in the \telkey{COUPLING WITH} separated with semicolon.
 
-Depending on the module(s) used, the keywords
-\telkey{GAIA STEERING FILE}, \telkey{SISYPHE STEERING FILE},
-\telkey{TOMAWAC STEERING FILE} and \telkey{WAQTEL STEERING FILE}
-indicate the names of the steering files
-of the coupled modules.\\
+Depending on the module(s) used, the keywords \telkey{GAIA STEERING FILE},
+\telkey{TOMAWAC STEERING FILE} and \telkey{WAQTEL STEERING FILE} indicate the
+names of the steering files of the coupled modules.\\
 
 If coupling with the water quality module \waqtel, the integer keyword
 \telkey{WATER QUALITY PROCESS} must be set to a value different from 1

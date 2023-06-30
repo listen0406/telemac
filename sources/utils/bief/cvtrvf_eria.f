@@ -1275,7 +1275,6 @@
           ENDDO
         ELSEIF(IOPT2.EQ.1) THEN
 !         HERE WE ASSUME THAT SMI WILL PREVENT A DIVISION BY ZERO
-!         THIS IS THE CASE WITH SETTLING VELOCITY IN SISYPHE
           DO I = 1,MESH%NPOIN
           F%R(I)=(F%R(I)*HT%R(I)+DT*SM%R(I)*H%R(I))/
      &           (H%R(I)-DT*SMI%R(I))

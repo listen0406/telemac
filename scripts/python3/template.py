@@ -93,7 +93,6 @@ if __name__ == '__main__':
 SHORT = {'telemac2d':'t2d',
          'telemac3d':'t3d',
          'tomawac':'wac',
-         'sisyphe':'sis',
          'artemis':'art'}
 
 def get_fortran_file(steering_file, module):

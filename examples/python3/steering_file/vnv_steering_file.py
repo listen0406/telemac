@@ -31,7 +31,6 @@ class VnvStudy(AbstractVnvStudy):
         list_modules = ['telemac2d',
                         'telemac3d',
                         'artemis',
-                        'sisyphe',
                         'waqtel',
                         'khione',
                         'tomawac',

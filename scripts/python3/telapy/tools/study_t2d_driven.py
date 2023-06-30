@@ -14,6 +14,7 @@ import os
 import glob
 import time
 import datetime
+import isodate
 
 import numpy as np
 from math import gcd
@@ -801,6 +802,50 @@ class Telemac2DStudy(object):
         self.ens_size = 1
         self.pert_mapper = None
 
+        # Observations
+        self.has_obs = False
+        self.has_obs_fields = False
+        if self.wmast:
+            self.obs = EnsObs()
+            self.has_obs = obs is not None and len(obs) > 0
+            if self.has_obs:
+                for v in EnsObs(obs).vars:
+                    for t in obs[v]:
+                        if 'val' in obs[v][t]:
+                            if not isinstance(obs[v][t]['val'], np.ndarray):
+                                obs[v][t]['val'] = np.array(obs[v][t]['val'], dtype=np.float64)
+                        if 'tru' in obs[v][t]:
+                            if not isinstance(obs[v][t]['tru'], np.ndarray):
+                                obs[v][t]['tru'] = np.array(obs[v][t]['tru'], dtype=np.float64)
+                        if 'std' in obs[v][t]:
+                            if not isinstance(obs[v][t]['std'], np.ndarray):
+                                obs[v][t]['std'] = np.array(obs[v][t]['std'], dtype=np.float64)
+                        if 'instr' in obs[v][t]:
+                            instrs = [' '.join(k.lower().split()) for k in obs[v][t]['instr']]
+                            chv_id = [i for i in range(len(obs[v][t]['pos'])) if 'chan' in instrs[i]]
+                            if len(chv_id) > 0:
+                                if not self.has_obs_fields:
+                                    obs_fields = EnsFields()
+                                    if 'Properties' in self.obs:
+                                        obs_fields['Properties'] = deepcopy(self.obs['Properties'])
+                                    else:
+                                        obs_fields['Properties'] = {'time origin': 'absolute'}
+                                    self.has_obs_fields = True
+                                if v.upper()[0] not in obs_fields:
+                                    obs_fields[v.upper()[0]] = {'timelist':[]}
+                                obs_fields[v.upper()[0]]['timelist'].append(t)
+
+        self.has_obs = self.wcomm.bcast(self.has_obs, root=0)
+        self.has_obs_fields = self.wcomm.bcast(self.has_obs_fields, root=0)
+        if self.has_obs:
+            self.obs_t_init = False
+            if self.wmast:
+                self.obs = EnsObs(obs)
+                if 'Properties' in self.obs:
+                    self.obs['Properties'].update({'Run': 'Unperturbed'})
+                else:
+                    self.obs['Properties'] = {'Run': 'Unperturbed'}
+
         # Fields of interest
         self.has_fields = False
         self.treat_fields = False
@@ -826,20 +871,6 @@ class Telemac2DStudy(object):
                 self.out_fields['Properties'] = {'Run': 'Unperturbed'}
                 for v in self.in_fields.vars:
                     self.out_fields[v] = {}
-        # Observations
-        self.has_obs = False
-        if self.wmast:
-            self.obs = EnsObs()
-            self.has_obs = obs is not None and len(obs) > 0
-        self.has_obs = self.wcomm.bcast(self.has_obs, root=0)
-        if self.has_obs:
-            self.obs_t_init = False
-            if self.wmast:
-                self.obs = EnsObs(obs)
-                if 'Properties' in self.obs:
-                    self.obs['Properties'].update({'Run': 'Unperturbed'})
-                else:
-                    self.obs['Properties'] = {'Run': 'Unperturbed'}
 
         # Selafin output
         self.cust_slf = False
@@ -1177,11 +1208,24 @@ class Telemac2DStudy(object):
         # Main integration loop
         ntstp = self.t2d.get('MODEL.NTIMESTEPS')
         if 'run length' in self.settings:
-            if self.settings['run length'] % self.dt == 0:
-                ntstp = int(self.settings['run length']/self.dt)
+            valid_duration = False
+            run_length = self.settings['run length']
+            if isinstance(run_length, int) or isinstance(run_length, float):
+                run_length = float(run_length)
+                valid_duration = True
+            if isinstance(run_length, str):
+                try:
+                    run_length = isodate.parse_duration(run_length).total_seconds()
+                    valid_duration = True
+                except (isodate.isoerror.ISO8601Error, ValueError):
+                    valid_duration = False
+            if valid_duration:
+                if run_length % self.dt == 0:
+                    ntstp = int(run_length/self.dt)
+                else:
+                    raise Exception("\nRUN LENGTH {} IS NOT A MULTIPLE OF THE TIME STEP {}\n".format(self.settings['run length'],self.dt))
             else:
-                raise Exception("\nRUN LENGTH {} IS NOT A MULTIPLE OF THE TIME STEP {}\n".format(self.settings['run length'],self.dt))
-
+                raise Exception("\nRUN LENGTH {} IS NOT A VALID DURATION FORMAT\n".format(self.settings['run length']))
         # Select the output strategy
         std_out_slf = not (self.slf_as_fld or self.slf_tlist or self.slf_end_only)
         if self.t2d_rstf is None:

@@ -49,7 +49,7 @@
 !| LIMPRO         |-->| TYPE OF BOUNDARY CONDITIONS
 !|                |   | IF EQUAL TO KDIR: PRESCRIBED DEPTH.
 !| MESH           |<->| MESH STRUCTURE
-!| NAMECODE       |-->| NAME OF CALLING CODE (SISYPHE, TELEMEC2D, ETC.)
+!| NAMECODE       |-->| NAME OF CALLING CODE (GAIA, TELEMAC2D, ETC.)
 !| NBOR           |-->| GLOBAL NUMBERS OF BOUNDARY POINTS
 !| NITMAX         |-->| MAXIMUM NUMBER OF ITERATIONS
 !| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
@@ -562,9 +562,7 @@
           IF(HBOR(IPTFR).LT.0.D0) THEN
             WRITE(LU,*) 'NEGATIVE DEPTH PRESCRIBED ON BOUNDARY'
             WRITE(LU,*) 'CHECK YOUR SPECIFIC SUBROUTINE:'
-            IF(NAMECODE(1:7).EQ.'SISYPHE') THEN
-              WRITE(LU,*) 'BEDLOAD_SOLVS_FE'
-            ELSEIF(NAMECODE(1:4).EQ.'GAIA') THEN
+            IF(NAMECODE(1:4).EQ.'GAIA') THEN
               WRITE(LU,*) 'BEDLOAD_SOLVS_FE'
             ELSEIF(NAMECODE(1:9).EQ.'TELEMAC2D') THEN
               WRITE(LU,*) 'BORD'
@@ -665,7 +663,7 @@
 !-----------------------------------------------------------------------
 !
       IF(INFO) THEN
-        IF(NAMECODE(1:7).EQ.'SISYPHE'.OR.NAMECODE(1:4).EQ.'GAIA') THEN
+        IF(NAMECODE(1:4).EQ.'GAIA') THEN
           WRITE(LU,102) NITER
         ELSE
           WRITE(LU,202) NITER
@@ -675,8 +673,6 @@
       IF(NITER.EQ.NITMAX) THEN
         IF(NAMECODE(1:4).EQ.'GAIA') THEN
           WRITE(LU,103) NITER
-        ELSEIF(NAMECODE(1:7).EQ.'SISYPHE') THEN
-          WRITE(LU,303) NITER
         ELSE
           WRITE(LU,203) NITER
         ENDIF

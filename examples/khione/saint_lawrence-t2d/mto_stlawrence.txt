@@ -1,7 +1,7 @@
 # Meteo File
 #
-T TAIR CLDC TDEW VISBI SNOW PLUIE WINDS
-s degC octa degree km mm/h mm/h m/s
+T TAIR CLDC TDEW VISBI SNOW RAINI WINDS
+s degC tenth degree km mm/h mm/h m/s
 0.0,-13.6,0.0,0.0,10.0,0.0,0.0,0.0
 360.0,-13.6,0.0,0.0,10.0,0.0,0.0,0.0
 720.0,-14.0,0.0,0.0,10.0,0.0,0.0,0.0
