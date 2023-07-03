@@ -391,6 +391,10 @@ class EnsDict(dict):
                         d_out[v][t]['Misfit'] = d_out[v][t]['Misfit'][perm, :]
                     d_out[v][t]['Misfit mean'] = d_out[v][t]['Misfit'].mean(0)
                     d_out[v][t]['Misfit std'] = d_out[v][t]['Misfit'].std(0,ddof=1)
+                if 'Hx anom' in d_out[v][t]:
+                    d_out[v][t]['Hx anom'] = d_out[v][t]['Hx'] - d_out[v][t]['Hx mean']
+                    if sort:
+                        d_out[v][t]['Hx anom'] = d_out[v][t]['Hx anom'][perm, :]
                 if 'Nature misfit' in d_out[v][t]:
                     d_out[v][t]['Nature misfit'] = np.concatenate((d_out[v][t]['Nature misfit'],
                                                                    dict[v][t]['Nature misfit']))
@@ -1217,7 +1221,11 @@ class EnsObs(EnsDict):
                             else:
                                 properties = {"var":v,"time":t}
                         for field in self[v][t]:
-                            if isEns and (field == 'Hx' or field == 'Misfit' or field == 'Nature misfit' or field == 'Hx anom'):
+#AP                            if isEns and (field == 'Hx' or field == 'Misfit' or field == 'Nature misfit' or field == 'Hx anom'):
+                            if isEns and (field == 'Hx' or field == 'Misfit' or field == 'Nature misfit' or field == 'Hx anom' or field == 'dp' or field == 'dn' or field == 'C0' or field == 'C1'):
+#AP END
+                                continue
+                            if not isEns and (field == 'dp' or field == 'dn' or field == 'C0' or field == 'C1'):
                                 continue
                             if not self[v][t]['flag'][i]:
                                 self[v][t]['flag'][i] = 'assim'
