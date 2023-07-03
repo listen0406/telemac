@@ -391,6 +391,10 @@ class EnsDict(dict):
                         d_out[v][t]['Misfit'] = d_out[v][t]['Misfit'][perm, :]
                     d_out[v][t]['Misfit mean'] = d_out[v][t]['Misfit'].mean(0)
                     d_out[v][t]['Misfit std'] = d_out[v][t]['Misfit'].std(0,ddof=1)
+                if 'Hx anom' in d_out[v][t]:
+                    d_out[v][t]['Hx anom'] = d_out[v][t]['Hx'] - d_out[v][t]['Hx mean']
+                    if sort:
+                        d_out[v][t]['Hx anom'] = d_out[v][t]['Hx anom'][perm, :]
                 if 'Nature misfit' in d_out[v][t]:
                     d_out[v][t]['Nature misfit'] = np.concatenate((d_out[v][t]['Nature misfit'],
                                                                    dict[v][t]['Nature misfit']))
@@ -723,7 +727,7 @@ class EnsObs(EnsDict):
                                             tmp += f"{val2[i]} "
                                         string += tmp[:-1] + "]\n"
                                         del tmp
-                                else: 
+                                else:
                                     string += f"\t\t\t{k2:10}: {v}\n"
                             else:
                                 string += f"\t\t\t{k2:10}: {v}\n"
@@ -737,7 +741,7 @@ class EnsObs(EnsDict):
             string += "\t}\n"
         string += ")"
         return string
-                     
+
     def save(self, pathfile='EnsObs.pkl', var=None, time=None, compress=False):
         """
         Store the contents of the observations dict in a pickle binary file
@@ -1237,7 +1241,7 @@ class EnsObs(EnsDict):
                                                 properties[field] = self[v][t][field][i]
                                     else:
                                         properties[field] = self[v][t][field][i]
-                                    
+
                         Featlist.append(gj.Feature(geometry=point, properties=properties))
 
             gjFeat=gj.FeatureCollection(Featlist,crs=crs)
