@@ -10,6 +10,7 @@ import isodate
 import copy
 from telapy.tools.da_dapper import EnKF_analysis, GaussRV, UniRV, CovMat, set_seed, mean0, post_process
 from scipy.stats import norm
+from AssimDiags.calc_chanvese_lib_phd import calc_discrepancy
 try:
     import yaml
     has_yaml = True
@@ -384,6 +385,11 @@ class EnKF:
         else:
             self.top_resdir = 'enkf_results'
 
+        if "extra mean background" in sd:
+            self.extra_mean_background = sd["extra mean background"]
+        else:
+            self.extra_mean_background = False
+
         if "ensemble analysis" in sd:
             self.ensemble_analysis = sd["ensemble analysis"]
         else:
@@ -525,6 +531,16 @@ class EnKF:
 
         return settings
 
+    def extra_mean_background_run_settings(self):
+        """
+        Create the run settings dictionary for a mean analysis run
+        @param first_member (int) optional counter of the first member in the current run
+        """
+        settings = self.background_run_settings(first_member=None)
+        settings['single restart'] = True
+
+        return settings
+
     def analysis_run_settings(self,first_member=None):
         """
         Create the run settings dictionary for an analysis run
@@ -565,12 +581,12 @@ class EnKF:
 
         return settings
 
-    def extra_mean_analysis_run_settings(self,first_member=None):
+    def extra_mean_analysis_run_settings(self):
         """
         Create the run settings dictionary for a mean analysis run
         @param first_member (int) optional counter of the first member in the current run
         """
-        settings = self.analysis_run_settings(first_member)
+        settings = self.analysis_run_settings(first_member=None)
         settings['single restart'] = True
 
         return settings
@@ -693,13 +709,14 @@ class EnKF:
 
         return in_obs
 
-    def save_background_obs(self,in_obs,first_member=0,subens_size=0,file_format='geojson'):
+    def save_background_obs(self,in_obs,first_member=0,subens_size=0,bkg_mean=False,file_format='geojson'):
         """
         Set the analysis flag on observations in the analysis range
         and export the observation files
         @params in_obs (EnsObs) ensemble observation dictionary
         @param first_member (int) first member of the ensemble current range
         @param subens_size (int) size of the ensemble current range
+        @param bkg_mean (bool) switch for the extra background run with average parameters
         @param file_format (str) format of the output file ('geojson' or 'shp')
         """
         assim_win = self.assim_win
@@ -709,17 +726,71 @@ class EnKF:
         for v in in_obs.vars:
             for t in in_obs.times_list(v):
                 has_loc = has_loc or 'loc' in in_obs[v][t]
-        resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
-        ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
+                if bkg_mean:
+                    if 'Hx anom' in in_obs[v][t]:
+                        del in_obs[v][t]['Hx anom']
+                if bkg_mean:
+                    if 'Hx mean' in in_obs[v][t]:
+                        del in_obs[v][t]['Hx mean']
+                    if 'Misfit mean' in in_obs[v][t]:
+                        del in_obs[v][t]['Misfit mean']
         if has_loc:
             out_obs = copy.deepcopy(in_obs)
             out_obs.strip_loc()
         else:
             out_obs = in_obs
-        out_obs.save(os.path.join(resdir,'bkg_obs_'+ensstr+'.pkl'))
-        out_obs.export(os.path.join(resdir,'bkg_obs_'+ensstr+'.'+file_format))
+        resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
+        ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
+        if bkg_mean:
+            out_obs.save(os.path.join(resdir,'bkg_mean_obs.pkl'))
+            out_obs.export(os.path.join(resdir,'bkg_mean_obs.geojson'))
+        else:
+            out_obs.save(os.path.join(resdir,'bkg_obs_'+ensstr+'.pkl'))
+            out_obs.export(os.path.join(resdir,'bkg_obs_'+ensstr+'.'+file_format))
 
         return in_obs
+
+    def set_mean_quantities(self,ens_obs,mean_obs):
+        """
+        Replace the mean quantities and the anomalies by what has been computed in
+        an extra background run with mean parameters
+        @params ens_obs (EnsObs) ensemble observation dictionary
+        @params mean_obs (EnsObs) mean run observation dictionary
+        """
+        for v in ens_obs.vars:
+            for t in ens_obs.times_list(v):
+                slot = ens_obs[v][t]
+                instrs = [' '.join(k.lower().split()) for k in slot['instr']]
+                points = slot['pos']
+                chv_id = [i for i in range(len(points)) if 'chan' in instrs[i] or 'front' in instrs[i]]
+                if len(chv_id) > 0:
+                    epsilon = None
+                    if 'Chan Vese' in ens_obs['Properties']:
+                        if 'epsilon' in ens_obs['Properties']['Chan Vese']:
+                            epsilon = ens_obs['Properties']['Chan Vese']['epsilon']
+
+                if 'Hx mean' in slot and 'Hx' in mean_obs[v][t]:
+                    slot['Hx mean'] = copy.deepcopy(mean_obs[v][t]['Hx'])
+                    slot['Hx mean'][chv_id] = np.heaviside(slot['Hx mean'][chv_id],0)
+                if 'Misfit mean' in slot and 'Misfit' in mean_obs[v][t]:
+                    slot['Misfit mean'] = copy.deepcopy(mean_obs[v][t]['Misfit'])
+                if 'Hx mean' in slot:
+                    for i in range(self.ens_size):
+                        slot['Hx anom'][i,:] = slot['Hx'][i,:]-slot['Hx mean']
+                        if len(chv_id) > 0:
+                            dp, dn, _, _ = calc_discrepancy(
+                                slot['Hx'][i,chv_id],
+                                slot['Hx mean'][chv_id],
+                                epsilon
+                            )
+                            slot['Hx anom'][i, chv_id] = dn + dp
+
+                            #AP slot['Hx anom'][i,chv_id] = slot['Misfit'][i,chv_id]-slot['Misfit mean'][chv_id]
+        #AP remove the three following lines
+        resdir = os.path.join(self.top_resdir,'bkg_'+self.assim_win.tstamp)
+        ensstr = '{:05d}_{:05d}'.format(0,self.ens_size-1)
+        ens_obs.save(os.path.join(resdir,'bkg_obs_upd_'+ensstr+'.pkl'))
+        return ens_obs
 
     def set_obs_err(self,ens_obs,obs_err):
         """
@@ -745,11 +816,14 @@ class EnKF:
                                                               abs(ens_obs[v][t]['val'][i]),
                                                               obs_err.R_rms[instr][v]['fixed min'])
                             elif obs_err.R_rms[instr][v]['kind'].lower() == 'misfit fraction':
+                                if 'fixed min' not in obs_err.R_rms[instr][v]:
+                                    obs_err.R_rms[instr][v]['fixed min'] = 0.00000001
                                 if 'Misfit mean' in ens_obs[v][t]:
                                     msf = abs(ens_obs[v][t]['Misfit mean'][i])
                                 else:
                                     msf = abs(ens_obs[v][t]['Misfit'][i])
-                                ens_obs[v][t]['std'][i] = obs_err.R_rms[instr][v]['coeff'] * msf
+                                ens_obs[v][t]['std'][i] = max(obs_err.R_rms[instr][v]['coeff'] * msf,
+                                                              obs_err.R_rms[instr][v]['fixed min'])
                             elif obs_err.R_rms[instr][v]['kind'].lower() == 'fixed':
                                 ens_obs[v][t]['std'][i] = obs_err.R_rms[instr][v]['fixed val']
                             if 'increase on subwindows up to' in obs_err.R_rms[instr][v]:
@@ -945,7 +1019,7 @@ class EnKF:
                         del ens_obs[v][t]['pert ori']
         return ens_obs
 
-    def perturbed_control(self,ctrl,first_member=0,subens_size=0):
+    def perturbed_control(self,ctrl,mean_background=False,first_member=0,subens_size=0):
         """
         Provides the perturbed control for the current window
         @param ctrl (Control) the description of the control and its perturbations
@@ -968,67 +1042,75 @@ class EnKF:
             if ctrl.has_reset_bkg:
                 xb = np.where(ctrl.reset_bkg, ctrl.xb, xb)
 
-        if bkg_anomalies_from == 'file':
-            if os.path.isfile(ctrl.in_pert_file):
-                ens_pert = np.load(ctrl.in_pert_file)[first_member:first_member+subens_size,:]
-            else:
-                bkg_anomalies_from = 'random'
+        if mean_background:
+            ens_pert = xb
+            test_pert = ens_pert
+        else:
+            pass
+            if bkg_anomalies_from == 'file':
+                if os.path.isfile(ctrl.in_pert_file):
+                    ens_pert = np.load(ctrl.in_pert_file)[first_member:first_member+subens_size,:]
+                else:
+                    bkg_anomalies_from = 'random'
 
-        if bkg_anomalies_from == 'analysis':
-            if assim_win.ini_cycle:
-                bkg_anomalies_from = 'random'
-            else:
-                ens_pert = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy'))
-                ens_pert = ens_pert[first_member:first_member+subens_size,:]
+            if bkg_anomalies_from == 'analysis':
+                if assim_win.ini_cycle:
+                    bkg_anomalies_from = 'random'
+                else:
+                    ens_pert = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy'))
+                    ens_pert = ens_pert[first_member:first_member+subens_size,:]
 
-        if bkg_anomalies_from == 'persist':
-            if assim_win.ini_cycle:
-                bkg_anomalies_from = 'random'
-            else:
-                ens_pert = np.load(os.path.join(inpdir,'bkg_anomalies_'+ensstr+'.npy'))
-                ens_pert = ens_pert[first_member:first_member+subens_size,:]
+            if bkg_anomalies_from == 'persist':
+                if assim_win.ini_cycle:
+                    bkg_anomalies_from = 'random'
+                else:
+                    ens_pert = np.load(os.path.join(inpdir,'bkg_anomalies_'+ensstr+'.npy'))
+                    ens_pert = ens_pert[first_member:first_member+subens_size,:]
 
-        if bkg_anomalies_from == 'random':
-            if assim_win.ini_cycle:
-                xa_anom_wgt = 0.
-                xa_anom = np.zeros(len(ctrl.xb),dtype=np.float64)
-            else:
-                xa_anom_wgt = self.xa_anom_wgt
-                xa_anom = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy')).std(axis=0,ddof=1)
+            if bkg_anomalies_from == 'random':
+                if assim_win.ini_cycle:
+                    xa_anom_wgt = 0.
+                    xa_anom = np.zeros(len(ctrl.xb),dtype=np.float64)
+                else:
+                    xa_anom_wgt = self.xa_anom_wgt
+                    xa_anom = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy')).std(axis=0,ddof=1)
 
-            # Create the perturbation set for the ensemble run
-            mask_uni = np.where(ctrl.pert_law=='Uniform')[0]
-            nb_uni = len(mask_uni)
-            mask_norm = np.where(ctrl.pert_law=='Normal')[0]
-            nb_norm = len(mask_norm)
-            ens_pert = np.zeros((self.ens_size,nb_uni+nb_norm))
-            if nb_uni > 0:
-                uni_sigma = (1.-xa_anom_wgt) * ctrl.pert_sigma[mask_uni] + \
-                            xa_anom_wgt * xa_anom[mask_uni]
-                ens_pert[:,mask_uni] = UniRV(C=uni_sigma**2).sample(self.ens_size)
-            if nb_norm > 0:
-                norm_sigma = (1.-xa_anom_wgt) * ctrl.pert_sigma[mask_norm] + \
-                             xa_anom_wgt * xa_anom[mask_norm]
-                ens_pert[:,mask_norm] = GaussRV(C=norm_sigma**2).sample(self.ens_size)
-            # Recenter anomalies around 0 and account for N/(N-1) var. reduction
-            ens_pert = mean0(ens_pert)
+                # Create the perturbation set for the ensemble run
+                mask_uni = np.where(ctrl.pert_law=='Uniform')[0]
+                nb_uni = len(mask_uni)
+                mask_norm = np.where(ctrl.pert_law=='Normal')[0]
+                nb_norm = len(mask_norm)
+                ens_pert = np.zeros((self.ens_size,nb_uni+nb_norm))
+                if nb_uni > 0:
+                    uni_sigma = (1.-xa_anom_wgt) * ctrl.pert_sigma[mask_uni] + \
+                                xa_anom_wgt * xa_anom[mask_uni]
+                    ens_pert[:,mask_uni] = UniRV(C=uni_sigma**2).sample(self.ens_size)
+                if nb_norm > 0:
+                    norm_sigma = (1.-xa_anom_wgt) * ctrl.pert_sigma[mask_norm] + \
+                                 xa_anom_wgt * xa_anom[mask_norm]
+                    ens_pert[:,mask_norm] = GaussRV(C=norm_sigma**2).sample(self.ens_size)
+                # Recenter anomalies around 0 and account for N/(N-1) var. reduction
+                ens_pert = mean0(ens_pert)
 
-        # Store the anomalies in the bkg result directory
-        resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
-        if not os.path.exists(resdir):
-            os.makedirs(resdir)
-        outfile = os.path.join(resdir,'ensemble_anomalies_{}_members.npy'.format(self.ens_size))
-        np.save(outfile, ens_pert)
+            # Store the anomalies in the bkg result directory
+            resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
+            if not os.path.exists(resdir):
+                os.makedirs(resdir)
+            outfile = os.path.join(resdir,'ensemble_anomalies_{}_members.npy'.format(self.ens_size))
+            np.save(outfile, ens_pert)
 
-        # Add 0 centered anomalies to background state
-        ens_pert = xb + ens_pert
-        if hasattr(ctrl.pert_config, "enforce_range"):
-            ens_pert = ctrl.pert_config.enforce_range(ens_pert)
+            # Add 0 centered anomalies to background state
+            ens_pert = xb + ens_pert
+            if hasattr(ctrl.pert_config, "enforce_range"):
+                ens_pert = ctrl.pert_config.enforce_range(ens_pert)
+
+            test_pert = ens_pert[0]
+
         if self.debug:
             print ('ens_pert=', ens_pert)
         # Validate the pertubation
-        if not ctrl.pert_mapper(None, ens_pert[0], validate=True):
-            raise Exception("Perturbation sample {}\n".format(ens_pert[0]),
+        if not ctrl.pert_mapper(None, test_pert, validate=True):
+            raise Exception("Perturbation sample {}\n".format(test_pert),
                             "does not comply with mapper config",
                             ctrl.pert_mapper(None, None, descr=True),
                             " STOP")

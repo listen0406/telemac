@@ -2174,10 +2174,11 @@ class Telemac2DStudy(object):
                             for s, member_levelset in enumerate(ens_levelset):
                                 Hx_selected[s, :] = member_levelset[selection]
 
-                            slot['Hx'][:, chv_id] = Hx_selected
-                            slot['Hx mean'][chv_id] = np.heaviside(Hx_selected.mean(axis = 0),0)
+                            slot['Hx'][:, chv_id] = Hx_selected                            #AP slot['Hx mean'][chv_id] = np.heaviside(Hx_selected.mean(axis = 0),0)
+                            slot['Hx mean'][chv_id] = np.heaviside(
+                                np.heaviside(Hx_selected,0).mean(axis = 0)-0.5,0)
                             for s, Hx_member in enumerate(Hx_selected):
-                                dn, dp, _, _ = calc_discrepancy(
+                                dp, dn, _, _ = calc_discrepancy(
                                     Hx_member,
                                     slot['Hx mean'][chv_id],
                                     epsilon
@@ -2186,16 +2187,17 @@ class Telemac2DStudy(object):
 
                                 if 'val' in slot:
                                     val_selected = np.array(slot['val'][chv_id], dtype=np.int8)
-                                    dn, dp, _, _ = calc_discrepancy(Hx_member, val_selected, epsilon)
+                                    dp, dn, c1, c0 = calc_discrepancy(Hx_member, val_selected, epsilon)
                                     slot['Misfit'][s, chv_id] = dn + dp
 
                                 if 'tru' in slot:
                                     tru_selected = np.array(slot['tru'][chv_id], dtype=np.int8)
-                                    dn, dp, _, _ = calc_discrepancy(Hx_member, tru_selected, epsilon)
+                                    dp, dn, _, _ = calc_discrepancy(Hx_member, tru_selected, epsilon)
                                     slot['Nature misfit'][s, chv_id] = dn + dp
 
                             if 'val' in slot:
-                                slot['Misfit mean'][chv_id] = slot['Misfit'][:,chv_id].mean(0)
+                                dp, dn, _, _ = calc_discrepancy(slot['Hx mean'][chv_id], val_selected, epsilon)
+                                slot['Misfit mean'][chv_id] = dn + dp
                                 slot['Misfit std'][chv_id] = slot['Misfit'][:,chv_id].std(0,ddof=1)
 
                             if 'tru' in slot:
@@ -2221,6 +2223,7 @@ class Telemac2DStudy(object):
                     print("   {:4.0f}:".format(t))
                     for f in self.obs[v][t]:
                         print("          {}:".format(f), self.obs[v][t][f])
+        self.soft_Barrier()
 
     def store_output(self):
         """
