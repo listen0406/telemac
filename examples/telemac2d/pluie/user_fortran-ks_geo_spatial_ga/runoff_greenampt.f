@@ -25,6 +25,10 @@
 !+        20/05/2022
 !+        V8P4
 !+        First version
+!history  NABIL HOCINI (CEREMA)
+!+        07/07/2023
+!+        V8P4
+!+        RAINDEF=4 for spatial rain 
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ACCINF         |<->| ACCUMULATED INFILTRATION AT TIME AT

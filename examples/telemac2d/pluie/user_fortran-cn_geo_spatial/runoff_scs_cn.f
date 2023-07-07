@@ -24,6 +24,10 @@
 !+        24/07/2016
 !+        V7P2
 !+        First version
+!history  NABIL HOCINI (CEREMA)
+!+        07/07/2023
+!+        V8P4
+!+        RAINDEF=4 for spatial rain 
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ACCFA          |<->| ACCUMULATED CONTINUING ABSTRACTION
