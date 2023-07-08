@@ -5272,15 +5272,11 @@ RUBRIQUE1 =
 'HYDRODYNAMICS';'NUMERICAL PARAMETERS';'DIFFUSION'
 NIVEAU = 0
 AIDE =
-'Fixe la valeur du coefficient d''implication pour l''etape de
-diffusion.
-Dans le cas de \telkey{OPTION POUR LA DIFFUSION} = 2, cette valeur est
-ecrasee a 0 et un traitement particulier est fait pour la diffusion.'
+'Fixe la valeur du coefficient d implicitation pour l etape de
+diffusion.'
 AIDE1 =
 'Sets the value of the implicitation coefficient for the
-diffusion step.
-When \telkey{OPTION FOR THE DIFFUSION} = 2, this value is changed at 0
-and a specific treatment is done for the diffusion.'
+diffusion step.'
 /
 ////////////////////////////////////////////////////////////////////////
 /////// 5.4.5-NON HYDROSTATIC
@@ -7998,12 +7994,10 @@ DEFAUT1 = 1
 MNEMO = 'SCHDTA'
 CHOIX =
 '0="PAS DE DIFFUSION"';
-'1="IMPLICITE"';
-'2 ="VERTICAL DIFFUSION ONLY"'
+'1="IMPLICITE"'
 CHOIX1 =
 '0="NO DIFFUSION"';
-'1="IMPLICIT"';
-'2 ="VERTICAL DIFFUSION ONLY"'
+'1="IMPLICIT"'
 RUBRIQUE =
 'TRACEURS';'PARAMETRES NUMERIQUES';'DIFFUSION'
 RUBRIQUE1 =
@@ -8013,13 +8007,12 @@ COMPORT =
 IS BRUT (blue)'
 NIVEAU = 1
 AIDE =
-'Permet de specifier si l''on utilise ou non la diffusion
+'Permet de specifier si l on utilise ou non la diffusion
 des traceurs
 Les choix possibles sont :
 \begin{itemize}
-\item 0 : pas de diffusion,
-\item 1 : implicite;
-\item 2 : diffusion verticale seulement.
+\item 0 : pas de diffusion ;
+\item 1 : implicite.
 \end{itemize}'
 AIDE1 =
 'Monitors the choice of the diffusion scheme
@@ -8027,8 +8020,7 @@ for tracers.
 Possible choices are:
 \begin{itemize}
 \item 0: no diffusion,
-\item 1: implicit,
-\item 2: vertical diffusion only.
+\item 1: implicit.
 \end{itemize}'
 /
 NOM = 'SOLVEUR POUR LA DIFFUSION DES TRACEURS'
@@ -9531,7 +9523,6 @@ DEFAUT1 = ''
 MNEMO = 'COUPLING, IN BIEF'
 CHOIX =
 '';
-'SISYPHE';
 'TOMAWAC';
 'TOMAWACT3D';
 'TOMAWAC2';
@@ -9542,7 +9533,6 @@ CHOIX =
 'KHIONE'
 CHOIX1 =
 '';
-'SISYPHE';
 'TOMAWAC';
 'TOMAWACT3D';
 'TOMAWAC2';
@@ -9559,7 +9549,6 @@ NIVEAU = 0
 AIDE =
 'Liste des codes avec lesquels on couple \telemac{3d} :
 \begin{itemize}
-\item \sisyphe : couplage interne avec \sisyphe ;
 \item \tomawac : couplage interne avec \tomawac les forces
 induites par les vagues sont constantes sur la hauteur ;
 \item TOMAWACT3D : couplage interne avec \tomawac les forces
@@ -9577,7 +9566,6 @@ eventuellement differents ;
 AIDE1 =
 'List of codes to be coupled with \telemac{3d}:
 \begin{itemize}
-\item \sisyphe: internal coupling with \sisyphe,
 \item \tomawac: internal coupling with \tomawac, forces are constant
 along the depth,
 \item TOMAWACT3D: internal coupling with \tomawac, forces are 3D,
@@ -9590,49 +9578,6 @@ meshes and domains can be different,
 \item \gaia: internal coupling with \gaia,
 \item \khione: internal coupling with \khione.
 \end{itemize}'
-/
-////////////////////////////////////////////////////////////////////////
-///// 9.1-SISYPHE
-////////////////////////////////////////////////////////////////////////
-NOM = 'FICHIER DES PARAMETRES DE SISYPHE'
-NOM1 = 'SISYPHE STEERING FILE'
-TYPE = STRING
-INDEX = 61
-TAILLE = 1
-DEFAUT = ''
-DEFAUT1 = ''
-MNEMO = 'PAS DE MNEMO'
-RUBRIQUE =
-'COUPLAGE';'SISYPHE';''
-RUBRIQUE1 =
-'COUPLING';'SISYPHE';''
-NIVEAU = 0
-AIDE =
-'Fichier des parametres de \sisyphe en cas de couplage
-interne.'
-AIDE1 =
-'\sisyphe parameter file in case of internal coupling.'
-/
-NOM = 'PERIODE DE COUPLAGE POUR SISYPHE'
-NOM1 = 'COUPLING PERIOD FOR SISYPHE'
-TYPE = INTEGER
-INDEX = 41
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'PERCOU\_SIS'
-RUBRIQUE =
-'COUPLAGE';'SISYPHE';''
-RUBRIQUE1 =
-'COUPLING';'SISYPHE';''
-NIVEAU = 0
-AIDE =
-'Fixe la periode de couplage avec le module \sisyphe,
-en nombre de pas de temps.
-Par defaut, il est couple a chaque pas de temps.'
-AIDE1 =
-'Sets the coupling period with the \sisyphe module, in number
-of time steps. By default, it is coupled at every time step.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 9.2-TOMAWAC

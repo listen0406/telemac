@@ -59,7 +59,6 @@ UNDERLINE = '\033[4m'
 PREFIX = {'telemac2d':'t2d',
           'telemac3d':'t3d',
           'tomawac':'tom',
-          'sisyphe':'sis',
           'artemis':'art',
           'waqtel':'waq'}
 

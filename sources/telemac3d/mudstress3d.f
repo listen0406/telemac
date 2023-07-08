@@ -5,7 +5,7 @@
      &(NGEO,FFORMAT,S3D_LAYTOCE,S3D_NCOUCH,MESH)
 !
 !***********************************************************************
-! SISYPHE   V7P0                                   21/08/2010
+! TELEMAC3D   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    LOOKS IN GEOMETRY FILE FOR EROSION STRESSES (FOR MUD)

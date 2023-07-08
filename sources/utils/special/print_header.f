@@ -147,55 +147,6 @@
      &16X,'        ^^^^^^^^^\         /                   ',/,
      &16X,'                  ^^^^^^^^^                    ',/,
      &16X,/////)
-      ELSE IF(CODE(1:7).EQ."SISYPHE") THEN
-      WRITE(LU,9) VERSION
-      WRITE(LU,10)
-9     FORMAT(/////,
-     &16X,'   SSSS I   SSSS Y   Y PPPP  H   H EEEEE  ',/,
-     &16X,'  S     I  S      Y Y  P   P H   H E      ',/,
-     &16X,'   SSS  I   SSS    Y   PPPP  HHHHH EEEE   ',/,
-     &16X,'      S I      S   Y   P     H   H E      ',/,
-     &16X,'  SSSS  I  SSSS    Y   P     H   H EEEEE  ',/,
-     &16X,'                                          ',/,
-     &16X,'       VERSION ',A,' FORTRAN 2003  ',/,
-     &16X,/////)
-10    FORMAT(/,
-     &16X,'                            ____             ',/,
-     &16X,'                     /^\   / -- )            ',/,
-     &16X,'                    / | \ (____/             ',/,
-     &16X,'                   / | | \ / /               ',/,
-     &16X,'                  /_|_|_|_/ /                ',/,
-     &16X,'                   |     / /                 ',/,
-     &16X,'    __    __    __ |    / /__    __    __    ',/,
-     &16X,'   [  ]__[  ]__[  ].   / /[  ]__[  ]__[  ]   ',/,
-     &16X,'   |__            ____/ /___           __|   ',/,
-     &16X,'      |          / .------  )         |      ',/,
-     &16X,'      |         / /        /          |      ',/,
-     &16X,'      |        / /        /           |      ',/,
-     &16X,'   ~~~~~~~~~~~~-----------~~~~~~~~~~~~~~~~~~ ',/,
-     &16X,/////)
-      ELSE IF(CODE(1:6).EQ."WAQTEL") THEN
-        WRITE(LU,11) VERSION
-        WRITE(LU,12)
-11      FORMAT(/////,
-     &16X,'W   W  AAAAA  QQQQQ  TTTTT  EEEEE  L     ',/,
-     &16X,'W   W  A   A  Q   Q    T    E      L     ',/,
-     &16X,'W W W  AAAAA  Q Q Q    T    EEE    L     ',/,
-     &16X,'WW WW  A   A  Q  QQ    T    E      L     ',/,
-     &16X,'W   W  A   A  QQQQQ    T    EEEEE  LLLLL ',/,
-     &16X,'                                       ',/,
-     &16X,'     VERSION ',A,' FORTRAN 2003 ',/,
-     &16X,/////)
-12    FORMAT(/,
-     &15X,"                                           ",/,
-     &15X,"                                           ",/,
-     &15X,"         ,      ,      ,      ,            ",/,
-     &15X,"         )\     )\     )\     )\           ",/,
-     &15X,"        /  \   /  \   /  \   /  \          ",/,
-     &15X,"       '    ' '    ' '    ' '    '         ",/,
-     &15X,"       ',  ,' ',  ,' ',  ,' ',  ,'         ",/,
-     &15X,"         `'     `'     `'     `'           ",/,
-     &15X,/////)
       ELSE IF(CODE(1:6).EQ."KHIONE") THEN
       WRITE(LU,13) VERSION
       WRITE(LU,14)

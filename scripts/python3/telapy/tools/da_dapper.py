@@ -119,9 +119,15 @@ def mean0(E, axis=0, rescale=True):
 # linalg.py
 # ---------
 
-def mrdiv(b, A):
+def mrdiv(b, A,
+          overwrite_a=False, overwrite_b=False,
+          check_finite=True,
+          assume_a='gen'):
     """b/A."""
-    return sla.solve(A.T, b.T).T
+    return sla.solve(A, b.T,
+                     overwrite_a=overwrite_a, overwrite_b=overwrite_b,
+                     check_finite=check_finite,
+                     assume_a=assume_a, transposed=True).T
 
 
 def mldiv(A, b):
@@ -1008,9 +1014,16 @@ def EnKF_analysis(E, Y, hnoise, hpert, dY, dy, upd_a, hbht_loc=None, bht_loc=Non
         C  = Y.T @ Y
         if 'Loc' in upd_a and hbht_loc is not None:
             C *= hbht_loc
-        C  += R.full*N1
+        #AP R.full is a heavy operation, too heavy for diagonal R
+        if R.kind == 'diag':
+            C += np.eye(R.M)*R.diag*N1
+        else:
+            C += R.full*N1
+        print('APAP added R in {} sec.'.format(time.time() - startti))
         D  = mean0(hpert.sample(N))
-        YC = mrdiv(Y, C)
+        #AP YC = mrdiv(Y, C)
+        YC = mrdiv(Y, C, overwrite_a=True, overwrite_b=True, check_finite=False, assume_a='pos')
+        print('APAP computed YC matrix of shape {} in {} sec.'.format(YC.shape,time.time() - startti))
         KG = A.T @ YC
         if 'Loc' in upd_a and bht_loc is not None:
             KG *= bht_loc

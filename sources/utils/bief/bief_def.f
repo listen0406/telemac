@@ -580,7 +580,7 @@
 !  STRUCTURE OF CONTROL SECTION
 !
 !  ADDED BY JACEK JANKOWSKI, BAW KARLSRUHE,
-!  USED BY TELEMAC-2D AND SISYPHE
+!  USED BY TELEMAC-2D AND GAIA
 !
 !=======================================================================
 !
@@ -729,15 +729,6 @@
 !
       TYPE(SPECTRUM) :: S_TOM
 !
-!=======================================================================
-!
-!  STRUCTURES FOR API COUPLING
-      TYPE API_CPL
-        INTEGER::NSIS_CFD
-        LOGICAL::SISYPHE_CFD,CONSTFLOW
-        LOGICAL::CHARR,SUSP
-      END TYPE API_CPL
-
       SAVE
-
+!
       END MODULE BIEF_DEF

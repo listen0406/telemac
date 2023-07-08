@@ -1075,8 +1075,6 @@
           LCODE_NAME = 'tomawac   '
         ELSE IF(CODE_NAME(1:9).EQ.'ARTEMIS  ') THEN
           LCODE_NAME = 'artemis   '
-        ELSE IF(CODE_NAME(1:9).EQ.'SISYPHE  ') THEN
-          LCODE_NAME = 'sisyphe   '
         ELSE IF(CODE_NAME(1:9).EQ.'WAQTEL   ') THEN
           LCODE_NAME = 'waqtel    '
         ELSE IF(CODE_NAME(1:9).EQ.'STBTEL   ') THEN

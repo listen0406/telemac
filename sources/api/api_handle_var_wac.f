@@ -291,7 +291,7 @@
           VALEUR = INST%CMOUT5
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CMOUT6') THEN
           VALEUR = INST%CMOUT6
-       ! <get_double_array>
+        ! <get_double_array>
 
         ! <get_double>
         ELSE
@@ -496,7 +496,7 @@
           INST%IQBBJ = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SMOUT') THEN
           INST%SMOUT = VALEUR
-       ! <set_integer>
+        ! <set_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -1266,7 +1266,7 @@
           I = I + 1
           VNAME_WAC(I) = 'MODEL.CMOUT1'
           VINFO_WAC(I) = 'WHITE CAPPING DISSIPATION COEFFICIENT'
-           I = I + 1
+          I = I + 1
           VNAME_WAC(I) = 'MODEL.CMOUT2'
           VINFO_WAC(I) = 'WHITE CAPPING WEIGHTING COEFFICIENT'
           I = I + 1
@@ -1281,7 +1281,7 @@
           I = I + 1
           VNAME_WAC(I) = 'MODEL.CMOUT6'
           VINFO_WAC(I) = 'WESTHUYSEN WEIGHTING COEFFICIENT'
-         ! <set_var_list>
+          ! <set_var_list>
           IF(I.NE.NB_VAR_WAC) THEN
             IERR = INCREASE_NB_VAR_WAC_ERROR
             RETURN

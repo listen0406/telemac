@@ -24,8 +24,8 @@
 /---SYSTEME-TELEMAC--------------------------------------GAIA-----------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 1-3,7-9,11-12,14-16,20-20,23-30,33-34,39-47,51-52,54-54,58-67,251 OUT OF  45
-/ REAL INDEX USED: 3-13,16-16,18-18,21-22,24-29,32-38,40-45,51-53,258-262 OUT OF  42
+/ INTEGER INDEX USED: 1-3,7-9,11-12,15-16,20-20,23-30,33-34,39-47,51-52,54-54,58-67,251 OUT OF  44
+/ REAL INDEX USED: 3-13,16-16,21-22,24-29,32-38,40-45,51-53,258-262 OUT OF  41
 / LOGICAL INDEX USED: 1-11,14-16,18-18,22-22,25-27,29-32,34-34,59-59,61 OUT OF  26
 / STRING INDEX USED: 1-3,6-9,11-13,16-16,22-22,27-27,30-31,33-42,53-53,55-55,59-60,64-64,69-70,100 OUT OF  33
 /
@@ -1520,33 +1520,6 @@ Each variable is represented by a letter. See CHOIX1 above.
 ////////////////////////////////////////////////////////////////////////
 /// 10-TIME
 ////////////////////////////////////////////////////////////////////////
-NOM = 'NOMBRE DE SOUS-ITERATIONS'
-NOM1 = 'NUMBER OF SUB-ITERATIONS'
-TYPE = INTEGER
-INDEX = 14
-TAILLE = 0
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'NSOUS'
-RUBRIQUE =
-'TEMPS';'';''
-RUBRIQUE1 =
-'TIME';'';''
-NIVEAU = 1
-AIDE =
-'permet de realiser des sous iterations au sein de la
-boucle en temps (En mode non permananet).
-Peut etre utile en non permanent lorsque le
-pas de temps qui est donne par le pas de sortie graphique du
-FICHIER DE CALCUL PRECEDENT est trop grand.'
-AIDE1 =
-'enable to realize sub-iteration inside a time step
-(this key word is not used if the key word VARIABLE TIME-STEP
-is set equal to yes). It could be useful for a non steady case
-be useful for a non steady case when the time step which is fixed
-by the graphic printout period of the HYDRODYNAMIC FILE
-is too large.'
-/
 NOM = 'HEURE DE L''ORIGINE DES TEMPS'
 NOM1 = 'ORIGINAL HOUR OF TIME'
 TYPE = INTEGER
@@ -1803,7 +1776,7 @@ ERIA fonctionne uniquement en 2D. A donner en suivant l''ordre
 des sediments en suspension'
 AIDE1 =
 'Choice of the advection scheme for the suspended sediments,
-ERIA works only in 3D. The order of the chosen scheme must follow
+ERIA works only in 2D. The order of the chosen scheme must follow
 the order of the suspended sediments.'
 /
 NOM = 'OPTION DU SCHEMA POUR LA CONVECTION DES SEDIMENTS EN SUSPENSION'
@@ -1842,12 +1815,10 @@ DEFAUT1 = 1
 MNEMO = 'SCHDSED'
 CHOIX =
 '0="PAS DE DIFFUSION"';
-'1="IMPLICITE"';
-'2 ="VERTICAL DIFFUSION ONLY"'
+'1="IMPLICITE"'
 CHOIX1 =
 '0="NO DIFFUSION"';
-'1="IMPLICIT"';
-'2 ="VERTICAL DIFFUSION ONLY"'
+'1="IMPLICIT"'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'SOLVEUR';'SUSPENSION'
 RUBRIQUE1 =
@@ -1862,8 +1833,7 @@ des sediments pour des simulations 3d.
 Les choix possibles sont :
 \begin{itemize}
 \item 0 : pas de diffusion,
-\item 1 : implicite;
-\item 2 : diffusion verticale seulement.
+\item 1 : implicite.
 \end{itemize}'
 AIDE1 =
 'Monitors the choice of the diffusion scheme
@@ -1871,8 +1841,7 @@ for sediments in 3D simulations.
 Possible choices are:
 \begin{itemize}
 \item 0: no diffusion,
-\item 1: implicit,
-\item 2: vertical diffusion only.
+\item 1: implicit.
 \end{itemize}'
 /
 NOM = 'SOLVEUR POUR LA DIFFUSION DE LA SUSPENSION'
@@ -2139,6 +2108,9 @@ sediment (only in 3D):
 \item 2: \telfile{set\_fall.f}
 \end{itemize}'
 /
+/////////////////////////////////////////////////////////////////////////
+//// 12.4 HINDERED SETTLING
+/////////////////////////////////////////////////////////////////////////
 NOM = 'VITESSE DE CHUTE ENTRAVEE'
 NOM1 = 'HINDERED SETTLING'
 TYPE = LOGICAL
@@ -2175,14 +2147,16 @@ NIVEAU = 1
 AIDE =
 'Type de vitesse de chute entravee :
 \begin{itemize}
-\item 1 : Whitehouse et al. (2000) - fonctionne ;
-\item 2 : Winterwerp (1999) - ne fonctionne pas actuellement.
+\item 0 : Formule définie par l''utilisateur
+\item 1 : Whitehouse et al. (2000)
+\item 2 : Winterwerp (1999)
 \end{itemize}'
 AIDE1 =
 'Type of hindered settling:
 \begin{itemize}
-\item 1: Whitehouse et al. (2000) - working,
-\item 2: Winterwerp (1999) - not currently working.
+\item 0 : User defined formula
+\item 1 : Whitehouse et al. (2000)
+\item 2 : Winterwerp (1999)
 \end{itemize}'
 /
 NOM = 'CONCENTRATION LIMITE FLUIDE-SOLIDE'
@@ -2231,7 +2205,7 @@ initiated. These values are needed when
 \telkey{HINDERED SETTLING} = YES.'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 8.12-FLOCCULATION INFO
+///// 12.5-FLOCCULATION INFO
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FLOCULATION'
 NOM1 = 'FLOCCULATION'
@@ -2247,11 +2221,11 @@ RUBRIQUE1 =
 'COHESIVE';'SETTLING VELOCITY';''
 NIVEAU = 1
 AIDE =
-'Decide si la formulation entravee doit etre utilisee
+'Decide si la formulation entravee doit etre utilisee. Uniquement en 3D.
 pour calculer la vitesse de chute pour la vase.'
 AIDE1 =
 'Decides if hindered formulation is to be used to
-compute settling velocity for mud.'
+compute settling velocity for mud. Only in 3D.'
 /
 NOM = 'FORMULE POUR FLOCULATION'
 NOM1 = 'FLOCCULATION FORMULA'
@@ -2269,14 +2243,17 @@ NIVEAU = 1
 AIDE =
 'Formule pour floculation :
 \begin{itemize}
+\item 0: Formule définie par l''utilisateur ;
 \item 1: Van Leussen ;
 \item 2: Soulsby et  al. (2013).
 \end{itemize}'
 AIDE1 =
 'Type of flocculation formula:
 \begin{itemize}
-\item 1: Van Leussen,
-\item 2: Soulsby et  al. (2013).
+\item 0: User defined formula ;
+\item 1: Van Leussen ;
+\item 2: Soulsby et al. (2013).
+
 \end{itemize}'
 /
 NOM = 'COEFFICIENT TRADUISANT LA FORMATION DES FLOCS'
@@ -2297,9 +2274,7 @@ AIDE =
 la turbulence sur la floculation, il intervient plus precisement dans
 le terme de formation des flocs par les contraintes turbulentes
 (coefficient $a$ de la formule de Van Leussen).
-Valeur a imposer si
-\telkey{INFLUENCE DE LA TURBULENCE SUR LA VITESSE DE CHUTE}
-= OUI.'
+'
 AIDE1 =
 'When the influence of turbulence on the settling velocity
 is modelled, this coefficient traduces the formation of flocs by
@@ -2325,9 +2300,7 @@ AIDE =
 la turbulence sur la floculation, il intervient plus precisement dans
 le terme de destruction des flocs par les contraintes turbulentes
 (coefficient $b$ de la formulede Van Leussen).
-Valeur a imposer si
-\telkey{INFLUENCE DE LA TURBULENCE SUR LA VITESSE DE CHUTE}
-= OUI.'
+'
 AIDE1 =
 'When the influence of turbulence on the settling velocity
 is modelled, this coefficient traduces the breaking of flocs by
@@ -2823,32 +2796,8 @@ AIDE =
 'Modification du champ convecteur 2D pour prise en compte du
 gradient vertical de vitesse et concentration'
 AIDE1 =
-'Modification of 2D convection velocities  to account for
+'Modification of 2D convection velocities to account for
 velocity and concentration profiles'
-/
-NOM = 'THETA IMPLICITATION POUR SUSPENSION'
-NOM1 = 'THETA IMPLICITATION FOR SUSPENSION'
-TYPE = REAL
-INDEX = 18
-TAILLE = 0
-DEFAUT = 1.
-DEFAUT1 = 1.
-MNEMO = 'TETA\_SUSP'
-RUBRIQUE =
-'SUSPENSION';'';''
-RUBRIQUE1 =
-'SUSPENSION';'';''
-COMPORT =
-'DISPLAY %SUSPENSION% = OUI'
-NIVEAU = 2
-AIDE =
-'facteur implicitation du terme de depot et de la diffusion.
- si teta =0, tout le terme de depot est traite de maniere explicite.
- Valide seulement pour le modèle 2D.'
-AIDE1 =
-' implicitation factor for the deposition flux and the diffusion.
- for teta =0, the deposition flux is only explicit.
- Only valid for the 2D model.'
 /
 NOM = 'CONTRAINTE CRITIQUE DE DEPOT DE LA VASE PAR CLASSE'
 NOM1 = 'CLASSES CRITICAL SHEAR STRESS FOR MUD DEPOSITION'

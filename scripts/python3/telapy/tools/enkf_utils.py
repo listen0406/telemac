@@ -516,6 +516,10 @@ class EnKF:
                     'rst final': False,
                     'slf timelist': [],
                     'slf final': False}
+
+        if not assim_win.ini_cycle:
+            settings['reset initial time'] = False
+
         if first_member:
             settings['first member'] = first_member
 
@@ -542,6 +546,9 @@ class EnKF:
                     'slf timelist': [],
                     'rst timelist': [assim_win.analysis_length],
                     'rst final': False}
+
+        if not assim_win.ini_cycle:
+            settings['reset initial time'] = False
 
         if self.out_freq_ana:
             settings['slf freq'] = self.out_freq_ana

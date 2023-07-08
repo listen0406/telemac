@@ -64,7 +64,6 @@
 
 \DeclareOption{Telemac2D}{\colorlet{ColorBase1}{EdfBlue}}
 \DeclareOption{Telemac3D}{\colorlet{ColorBase1}{T3D}}
-\DeclareOption{Sisyphe}{\colorlet{ColorBase1}{Sand}}
 \DeclareOption{Gaia}{\colorlet{ColorBase1}{Sand}}
 \DeclareOption{Nestor}{\colorlet{ColorBase1}{Sand}}
 \DeclareOption{Tomawac}{\colorlet{ColorBase1}{OceanWaveBlue}}

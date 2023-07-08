@@ -771,7 +771,7 @@
      &                       ERR, RECORD=IREC,TIME_RECORD=ATH)
               OKY = ERR.EQ.0
             ENDIF
-!           CLANDESTINE VARIABLES FROM TOMAWAC TO SISYPHE
+!           CLANDESTINE VARIABLES FROM TOMAWAC TO GAIA
             IF(NVARCL.GT.0) THEN
               DO I=1,NVARCL
                 CALL FIND_VARIABLE(FFORMAT, FILE_ID,

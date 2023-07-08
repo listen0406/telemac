@@ -416,7 +416,7 @@ def main():
     from utils.files import recursive_glob
     import os
 
-    modules = ["telemac2d", "telemac3d", "sisyphe", "gaia", "tomawac"]
+    modules = ['telemac2d', 'telemac3d', 'gaia', 'tomawac']
 
     for module in modules:
         med_files = recursive_glob(

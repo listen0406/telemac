@@ -19,7 +19,6 @@ from config import add_config_argument, update_config, CFGS
 
 MODULE_LIST = ['artemis',
                'stbtel',
-               'sisyphe',
                'postel3d',
                'telemac2d',
                'telemac3d',
@@ -87,7 +86,7 @@ $content
 \caption{Accessible variables through the API for $mod}
 \end{longtable}""")
 
-    for module in ['t2d', 't3d', 'sis', 'art', 'wac']:
+    for module in ['t2d', 't3d', 'art', 'wac']:
 
         content = ''
         if api_avail:

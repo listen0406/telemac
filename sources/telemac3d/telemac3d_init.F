@@ -25,7 +25,6 @@
       USE OILSPILL
       USE INTERFACE_TELEMAC3D, EX_TELEMAC3D_INIT => TELEMAC3D_INIT
       USE INTERFACE_TELEMAC2D
-      USE INTERFACE_SISYPHE, ONLY: SISYPHE
       USE INTERFACE_GAIA, ONLY: GAIA_INIT
       USE INTERFACE_TOMAWAC, ONLY: WAC
       USE TEL4DEL, ONLY: TEL4DELWAQ
@@ -693,7 +692,7 @@
 !
 !-----------------------------------------------------------------------
 !
-! INITIALISES U* FOR OUTPUT OF INITIAL CONDITIONS AND SISYPHE
+! INITIALISES U* FOR OUTPUT OF INITIAL CONDITIONS
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE COEFRO'
       CALL COEFRO(CF,H,U2D,V2D,KARMAN,KFROT,RUGOF,GRAV,MESH2D,T2_01,
@@ -1298,7 +1297,7 @@
       ENDIF
 !
 !=======================================================================
-!     COUPLING WITH GAIA OR SISYPHE
+!     COUPLING WITH GAIA
 !=======================================================================
 !
 !     WRITES THE INITIAL CONDITIONS FOR U(Z=0), V(Z=0) AND H
@@ -1342,37 +1341,6 @@
             STOP
           ENDIF
         ENDIF
-      ENDIF
-!
-!     COUPLING WITH SISYPHE
-!
-      IF(INCLUS(COUPLING,'SISYPHE')) THEN
-!
-!       U AND V WITH 2D STRUCTURE : BOTTOM VELOCITY AS A 2D VARIABLE
-        CALL CPSTVC(U2D,U)
-        CALL CPSTVC(V2D,V)
-!
-        CALL CONFIG_CODE(2)
-!       INOUT VARIABLES IN SISYPHE CANNOT BE HARDCODED
-        IBID=1
-        LBID=.FALSE.
-        LBID2=.FALSE.
-        IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE SISYPHE'
-        CALL SISYPHE(0,LT,GRAPRD,LISPRD,NIT,U2D,V2D,H,H,ZF,UETCAR,
-     &               CF,RUGOF,
-     &               LBID,IBID,LBID2,CODE1,PERCOU_SIS,
-     &               U,V,AT,VISCVI,DT,S3D_CHARR,S3D_SUSP,
-!                          1 PRECLUDES THE USE OF THE FOLLOWING ARGUMENTS
-     &               FLBOR,1,DM1,UCONV,VCONV,ZCONV,DIRMOY,HM0,TPR5,
-     &               ORBVEL,.TRUE.)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DU PREMIER APPEL DE SISYPHE'
-        CALL CONFIG_CODE(1)
-!
-!       RETRIEVES ORIGINAL U AND V STRUCTURE
-!
-        CALL CPSTVC(UN,U)
-        CALL CPSTVC(VN,V)
-!
       ENDIF
 !
 !=======================================================================

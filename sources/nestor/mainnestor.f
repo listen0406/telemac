@@ -12,7 +12,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !      ________________________________________________________________
 !     |                                                                |
-!     |        we assume that the sisyphe time step is constant  !     |
+!     |        we assume that the GAIA time step is constant!          |
 !     |_______________ ________________________________________________|
       USE m_TypeDefs_InterFace
       USE m_TypeDefs_Nestor

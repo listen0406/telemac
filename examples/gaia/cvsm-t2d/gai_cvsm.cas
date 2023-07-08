@@ -1,6 +1,6 @@
 /DEBUGGER = 1
 /======================================================================
-/ Sisyphe: Wesel-Xanten minimalistic nw97 Q(Wesel)
+/ GAIA: Wesel-Xanten minimalistic nw97 Q(Wesel)
 / The Rhine River, Rhein-km 812.5 - 821.5
 /======================================================================
 SECONDARY CURRENTS = YES
@@ -18,7 +18,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS =
 'U,V,S,E,H,B,KS,TOB,M,N,P,1A*,2A*,*ES,D50'
 /
 /----------------------------------------------
-/ SISYPHE NUMERICAL ALGORITHMS
+/ GAIA NUMERICAL ALGORITHMS
 /----------------------------------------------
 /
 MASS-BALANCE                             = YES
