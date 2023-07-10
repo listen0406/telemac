@@ -90,7 +90,7 @@ MASS-BALANCE                              = YES
 \begin{itemize}
 \item Sediment diameters, defined by the keyword \telkey{CLASSES SEDIMENT DIAMETERS} (real list, {\ttfamily = 0.01} m by default)
 \item Sediment density, defined by the keyword \telkey{CLASSES SEDIMENT DENSITY} (real type, {\ttfamily = 2650.0} kg$/$m$^3$ by default)
-\item Shields parameter $\tau_c$ [N\,m$^{-2}$], defined by the keyword \telkey{CLASSES SHIELDS PARAMETERS} (real list, = -9 by default). If it is not known, it is necessary to give a negative value to let \gaia{} compute it as a function of the non-dimensional grain diameter $D_*=d_{50}[(\rho_s/\rho-1)g/\nu^2]^{1/3}$ in the subroutine \texttt{shields.f}:
+\item Critical Shields parameter, $\theta_{cr}$ ($-$), defined by the keyword \telkey{CLASSES SHIELDS PARAMETERS} (real list, = -9 by default). If it is not known, it is necessary to give a negative value to let \gaia{} compute it as a function of the non-dimensional grain diameter $D_*=d_{50}[(\rho_s/\rho-1)g/\nu^2]^{1/3}$ in the subroutine \texttt{shields.f}:
 \begin{equation*}
 \frac{\tau_c}{g(\rho_s -\rho)d_{50}}=\left\{\begin{array}{ll}
 0.24 D_*^{-1}, & D_* \leq 4 \\
@@ -101,7 +101,8 @@ MASS-BALANCE                              = YES
 \end{array}
 \right.
 \end{equation*}
-with $d_{50}$ the median sand grain diameter (m), $\rho$ the water density $=1000$ kg$/$m$^3$ by default, $\rho_s$ the sediment density $=2650$kg$/$m$^3$ by default, and $\nu$ the kinematic viscosity $=1.0\times 10^{-6}$m$^2$s$^{-1}$ by default.
+with $d_{50}$ the median sand grain diameter (m), $\rho$ the water density =1000~kg/m$^3$ by default
+in \telemac{2D} and =1025~kg/m$^3$, $\rho_s$ the sediment density =2650~kg/m$^3$ by default, and $\nu$ the kinematic viscosity $=1.0\times 10^{-6}$m$^2$s$^{-1}$ by default.
 
 \item Settling velocity, it can be specified by the user or calculated by the model as a function of grain diameter, keyword \telkey{SETTLING VELOCITIES } (real list, =-9 by default). If a negative value is given, \gaia{} will compute it as function of grain diameter (cf. chapter \ref{Chap:Sed:Ex:cohesive}):
   \begin{equation*}
@@ -115,7 +116,7 @@ w_{s} = \left\{\begin{array}{ll}
 \end{array}
 \right.
 \end{equation*}
-with $s=\rho_{s}/\rho_0$ is the relative density and $g$ is the acceleration of the gravity.%
+with $s=\rho_{s}/\rho$ is the relative density and $g$ is the acceleration of the gravity.%
 \item Bed porosity, keyword \telkey{LAYERS NON COHESIVE BED POROSITY} (real type, {\ttfamily = 0.40} by default)
 \end{itemize}
 
