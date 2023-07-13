@@ -25,6 +25,10 @@
 !+        20/05/2022
 !+        V8P4
 !+        First version based on runoff_scs_cn.f
+!history  N.HOCINI, F.PONS (CEREMA)
+!+        07/07/2023
+!+        V8P4
+!+        RAINDEF=4 for spatial rain 
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ACCINF         |<->| ACCUMULATED INFILTRATION AT TIME AT
@@ -50,7 +54,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY: DT,LT,AT,HN,ACCR,ENTET,
-     &                                  T2DFO1,KDECAY
+     &                                  T2DFO1,KDECAY,PRIVE
 !
       IMPLICIT NONE
 !
@@ -69,13 +73,19 @@
 !
       INTEGER I,UL
 !     TO CHANGE TO KEYWORD, IF NECESSARY
+!********** SPECIFIC TO THIS CASE
       INTEGER, PARAMETER ::RAINDEF=1
+!********** END OF SPECIFIC TO THIS CASE
 !
       DOUBLE PRECISION RAIN_MPS_GEO,PEAK_TIME
       DOUBLE PRECISION, PARAMETER::EPS=1.E-6
       DOUBLE PRECISION A,B,C,R,RELT,IMMH,RF_HDUR,RFMPOIN
       DOUBLE PRECISION AT1,AT2,MM_AT2
+	  DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE, SAVE :: MM_AT2_S ! N.HOCINI : VECTOR OF RAINFALL READ FROM FILE AT AT2
 !
+!
+!      
+      SAVE AT1,AT2 ! N.HOCINI : SAVING AT1 AND AT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -152,7 +162,7 @@
 !         FORCE RAINFALL = 0 FOR AT>RAIN_HDUR, IDF RELATIONSHIP NO MORE VALID
           IMMH = 0.D0
         ENDIF
-!       RAINFALL AT TIME AT OVER ONE TIME-STEP T8, M
+!       RAINFALL AT TIME AT OVER ONE TIME-STEP RFM, M
         RFMPOIN=(IMMH / 1000.D0 / 3600.D0) * DT
         CALL OV('X=C     ', X=RFM, C=RFMPOIN, DIM1=NPOIN)
 !
@@ -201,7 +211,7 @@
 !
 10      CONTINUE
         IF(AT.GE.AT1.AND.AT.LE.AT2) THEN
-!         RAINFALL AT TIME AT OVER ONE TIME-STEP T8, M
+!         RAINFALL AT TIME AT OVER ONE TIME-STEP RFM, M
           RFMPOIN=(MM_AT2 / 1000.D0 / MAX((AT2-AT1),EPS)) * DT
           CALL OV('X=C     ', X=RFM, C=RFMPOIN, DIM1=NPOIN)
         ELSE
@@ -222,7 +232,32 @@
           STOP
 !
         ENDIF
+      ELSEIF(RAINDEF.EQ.4) THEN  ! N.HOCINI : OPTION 4 FOR RAINDEF SPATIAL RAINFALL FILE
+!		CALLING RAIN_INTERPOL SUBROUTINE AT FIRST TIMESTEP 		
+        IF(AT.EQ.DT) THEN
+          ALLOCATE(MM_AT2_S(NPOIN))
+	      CALL RAIN_INTERPOL(NPOIN,MM_AT2_S,AT1,AT2,FILES)		
+	    ENDIF
 !
+        IF(AT.LT.AT1) THEN
+          WRITE(LU,*)' '
+          WRITE(LU,*)'RUNOFF_SCS_CN : LATE BEGINNING OF HYETOGRAPH'
+          WRITE(LU,*)'                FILE'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+		
+!
+11      CONTINUE
+        IF(AT.GE.AT1.AND.AT.LE.AT2) THEN
+!         RAINFALL AT TIME AT OVER ONE TIME-STEP RFM_S, M
+          RFM = (MM_AT2_S / 1000.D0 / MAX((AT2-AT1),EPS)) * DT
+        ELSE
+		  AT1=AT2	
+		  CALL RAIN_INTERPOL(NPOIN,MM_AT2_S,AT1,AT2,FILES)		
+          GO TO 11
+
+        ENDIF
 !     RAINFALL DEFINITION OPTION NOT IMPLEMENTED
       ELSE
         WRITE(LU,*) ' '
@@ -254,10 +289,12 @@
 !       IN FORMATED FILE 2, HEREAFTER AN INTERPOLATION OF THESE FC
 !       ON THE MESH IS ACHIEVED
 !
-      IF(LT.EQ.1)THEN
-        CALL HYDROMAP(FC%R,MESH%X%R,MESH%Y%R,MESH%NPOIN,FILES(FO2)%LU,
-     &                MESH%NBOR%I,MESH%KP1BOR%I,MESH%NPTFR)
-      ENDIF
+!********** SPECIFIC TO THIS CASE
+!      IF(LT.EQ.1)THEN
+!        CALL HYDROMAP(FC%R,MESH%X%R,MESH%Y%R,MESH%NPOIN,FILES(FO2)%LU,
+!     &                MESH%NBOR%I,MESH%KP1BOR%I,MESH%NPTFR)
+!      ENDIF
+!********** END SPECIFIC TO THIS CASE
 !
 !       NOTE: FC VALUE
 !       ****  CAN ALSO BE READ FROM A USER VARIABLE STORED IN THE
@@ -266,9 +303,11 @@
 !              +>  NAMES OF PRIVATE VARIABLES
 !             IN THE EXAMPLE BELOW FC IS READ FROM PRIVE%ADR(1)%P%R:
 !
-!      IF(LT.EQ.1) THEN
-!        CALL OV('X=Y     ', X=FC%R, Y=PRIVE%ADR(1)%P%R, DIM1=NPOIN)
-!      ENDIF
+!********** SPECIFIC TO THIS CASE
+      IF(LT.EQ.1) THEN
+        CALL OV('X=Y     ', X=FC%R, Y=PRIVE%ADR(1)%P%R, DIM1=NPOIN)
+      ENDIF
+!********** END OF SPECIFIC TO THIS CASE
 !
 !     CHECK THAT FC IS NOT NEGATIVE
       DO I=1,NPOIN
@@ -353,6 +392,16 @@
 !
 !-----------------------------------------------------------------------
 !
+!*****VALIDATION: SAVING PARAMETERS TO RESULTS FILE**********
+      DO I=1,NPOIN
+!       COEFFICIENT FC        => USER VARIABLE 'O' (NO. 24)
+        PRIVE%ADR(2)%P%R(I)=FC%R(I)
+!       ACCUMULATED RAINFALL  => USER VARIABLE 'R' (NO. 25)
+        PRIVE%ADR(3)%P%R(I)=ACCR%R(I)
+!       ACCUMULATED RUNOFF    => USER VARIABLE 'Z' (NO. 26)
+        PRIVE%ADR(4)%P%R(I)=ACCROFF(I)
+      ENDDO
+!************************************************************
 !     KEEP ACCROFF IN ACCROF_OLD
       CALL OV('X=Y     ', X=ACCROF_OLD%R, Y=ACCROFF, DIM1=NPOIN)
 !

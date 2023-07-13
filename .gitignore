@@ -43,3 +43,4 @@ documentation/*/*/*.toc
 
 # Jupyter notebook checkpoints
 .ipynb_checkpoints/
+/compile_telemac_SCALAIRE.bat

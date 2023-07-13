@@ -25,6 +25,10 @@
 !+        20/05/2022
 !+        V8P4
 !+        First version
+!history  N.HOCINI, F.PONS (CEREMA)
+!+        07/07/2023
+!+        V8P4
+!+        RAINDEF=4 for spatial rain 
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ACCINF         |<->| ACCUMULATED INFILTRATION AT TIME AT
@@ -44,7 +48,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY: DT,LT,AT,HN,ACCR,ENTET,
-     &                                  T2DFO1,THETAI,THETAS,HF
+     &                                  T2DFO1,THETAI,THETAS,HF,PRIVE
 !
       IMPLICIT NONE
 !
@@ -61,14 +65,20 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,UL
+      INTEGER I,AA,UL     ! N.HOCINI : AA LOOP ON 1:NPOIN
 !     TO CHANGE TO KEYWORD, IF NECESSARY
+!********** SPECIFIC TO THIS CASE
       INTEGER, PARAMETER ::RAINDEF=1
-!
+!********** END OF SPECIFIC TO THIS CASE
       DOUBLE PRECISION RAIN_MPS_GEO,PEAK_TIME,CC
       DOUBLE PRECISION, PARAMETER::EPS=1.E-6
       DOUBLE PRECISION A,B,C,R,RELT,IMMH,RF_HDUR,RFMPOIN
       DOUBLE PRECISION AT1,AT2,MM_AT2
+	  DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE, SAVE :: MM_AT2_S ! N.HOCINI : VECTOR OF RAINFALL READ FROM FILE AT AT2
+!
+!
+!      
+      SAVE AT1,AT2 ! N.HOCINI : SAVING AT1 AND AT2
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -153,6 +163,7 @@
 !     3. EXAMPLE B: BLOCK-TYPE HYETOGRAPH READ IN A FORMATTED DATA FILE
 !     =================================================================
       ELSEIF(RAINDEF.EQ.3) THEN
+	  
 !
 !       THE HYETOGRAPH IS DEFINED IN A FORMATTED DATA FILE WITH THE
 !       FOLLOWING STRUCTURE:
@@ -217,6 +228,32 @@
         ENDIF
 !
 !     RAINFALL DEFINITION OPTION NOT IMPLEMENTED
+      ELSEIF(RAINDEF.EQ.4) THEN  ! N.HOCINI : OPTION 4 FOR RAINDEF SPATIAL RAINFALL FILE
+!		CALLING RAIN_INTERPOL SUBROUTINE AT FIRST TIMESTEP 		
+        IF(AT.EQ.DT) THEN
+          ALLOCATE(MM_AT2_S(NPOIN))
+	      CALL RAIN_INTERPOL(NPOIN,MM_AT2_S,AT1,AT2,FILES)		
+	    ENDIF
+!
+        IF(AT.LT.AT1) THEN
+          WRITE(LU,*)' '
+          WRITE(LU,*)'RUNOFF_SCS_CN : LATE BEGINNING OF HYETOGRAPH'
+          WRITE(LU,*)'                FILE'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+		
+!
+11      CONTINUE
+        IF(AT.GE.AT1.AND.AT.LE.AT2) THEN
+!         RAINFALL AT TIME AT OVER ONE TIME-STEP RFM_S, M
+          RFM = (MM_AT2_S / 1000.D0 / MAX((AT2-AT1),EPS)) * DT
+        ELSE
+		  AT1=AT2	
+		  CALL RAIN_INTERPOL(NPOIN,MM_AT2_S,AT1,AT2,FILES)		
+          GO TO 11
+
+        ENDIF		
       ELSE
         WRITE(LU,*) ' '
         WRITE(LU,*)'RUNOFF_GREENAMPT: OPTION OF RAIN DEFINITION NOT'
@@ -225,14 +262,13 @@
         STOP
       ENDIF
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
 !     CHECK THAT RAINFALL IS POSITIVE (EVAPORATION NOT SUPPORTED)
       DO I=1,NPOIN
         IF(RFM(I).LT.0.D0) THEN
           WRITE(LU,*) ' '
-          WRITE(LU,*)'RUNOFF_GREENAMPT: NEGATIVE RAINFALL FOUND'
-          WRITE(LU,*)'                  AT TIME', AT
-          WRITE(LU,*)'                  EVAPORATION NOT SUPPORTED'
+          WRITE(LU,*)'RUNOFF_SCS_CN : NEGATIVE RAINFALL FOUND'
+          WRITE(LU,*)'                AT TIME', AT
+          WRITE(LU,*)'                EVAPORATION NOT SUPPORTED'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -247,20 +283,25 @@
 !       IN FORMATED FILE 2, HEREAFTER AN INTERPOLATION OF THESE KS
 !       ON THE MESH IS ACHIEVED
 !
-      IF(LT.EQ.1)THEN
-        CALL HYDROMAP(KS%R,MESH%X%R,MESH%Y%R,MESH%NPOIN,FILES(FO2)%LU,
-     &                MESH%NBOR%I,MESH%KP1BOR%I,MESH%NPTFR)
-      ENDIF
+!********** SPECIFIC TO THIS CASE
+!      IF(LT.EQ.1)THEN
+!        CALL HYDROMAP(KS%R,MESH%X%R,MESH%Y%R,MESH%NPOIN,FILES(FO2)%LU,
+!     &                MESH%NBOR%I,MESH%KP1BOR%I,MESH%NPTFR)
+!      ENDIF
+!********** END SPECIFIC TO THIS CASE
 !
-!       NOTE: FC VALUE
+!       NOTE: KS VALUE
 !       ****  CAN ALSO BE READ FROM A USER VARIABLE STORED IN THE
 !             GEOMETRY FILE USING THE FOLLOWING KEYWORDS:
 !              +>  NUMBER OF PRIVATE VARIABLES
 !              +>  NAMES OF PRIVATE VARIABLES
-!             IN THE EXAMPLE BELOW CN IS READ FROM PRIVE%ADR(1)%P%R:
-!      IF(LT.EQ.1) THEN
-!        CALL OV('X=Y     ', X=KS%R, Y=PRIVE%ADR(1)%P%R, DIM1=NPOIN)
-!      ENDIF
+!             IN THE EXAMPLE BELOW KS IS READ FROM PRIVE%ADR(1)%P%R:
+!
+!********** SPECIFIC TO THIS CASE
+      IF(LT.EQ.1) THEN
+        CALL OV('X=Y     ', X=KS%R, Y=PRIVE%ADR(1)%P%R, DIM1=NPOIN)
+      ENDIF
+!********** END OF SPECIFIC TO THIS CASE
 !
 !     CHECK THAT KS IS NOT NEGATIVE
       DO I=1,NPOIN
@@ -279,23 +320,6 @@
 !
 !     ABSTRACTION CALCULATION
 !     =======================
-!
-!     Description of the abstraction calculation (see reference)
-!     ----------------------------------------------------------
-!     The capacity of infiltration is calculated and if the
-!     While ACCRF =< , all the rainfall volume is stored in the ground
-!     (in ACCIA) and there is no runoff.
-!     In a second step, ie. when the accumulated rainfall ACCRF has
-!     become larger than the initial abstraction IA, the rainfall volume
-!     is divided in two parts:
-!       1. A first part stored in the ground in a second abstraction
-!          step called continuing abstraction (FA). Its accumulated
-!          value, ACCFA, tends towards POTMAXRET when ACCRF tends to
-!          infinity.
-!       2. The remaining volume is not infiltrated and becomes direct
-!          runoff (ACCROFF = ACCRF - ACCIA - ACCFA).
-!
-!
 !     INFILTRATION CAPACITY OF SOIL AT TIME AT (FCAPA)
 
       DO I=1,NPOIN
@@ -319,7 +343,7 @@
         ENDIF
       ENDDO
 !
-!     ACCUMULATED RUNOFF AT TIME AT (ACCROFF), M
+!     ACCUMULATED RUNOFF AT TIME AT (ACCROFF)
 !     ACCROFF = ACCR- ACCINF
       CALL OV('X=Y-Z   ', X=ACCROFF, Y=ACCR%R, Z=ACCINF%R, DIM1=NPOIN)
 !
@@ -337,6 +361,16 @@
 !
 !-----------------------------------------------------------------------
 !
+!*****VALIDATION: SAVING PARAMETERS TO RESULTS FILE**********
+      DO I=1,NPOIN
+!       COEFFICIENT KS        => USER VARIABLE 'O' (NO. 24)
+        PRIVE%ADR(2)%P%R(I)=KS%R(I)
+!       ACCUMULATED RAINFALL  => USER VARIABLE 'R' (NO. 25)
+        PRIVE%ADR(3)%P%R(I)=ACCR%R(I)
+!       ACCUMULATED RUNOFF    => USER VARIABLE 'Z' (NO. 26)
+        PRIVE%ADR(4)%P%R(I)=ACCROFF(I)
+      ENDDO
+!************************************************************
 !     KEEP ACCROFF IN ACCROF_OLD
       CALL OV('X=Y     ', X=ACCROF_OLD%R, Y=ACCROFF, DIM1=NPOIN)
 !
