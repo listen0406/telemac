@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+GAIA: RESTART MODE for GAIA like in TELEMAC-2D and TELEMAC-3D
+
 GAIA: Add a feature to skip bed updates in a first period of the simulation.
 New keyword: SPINUP TIME FOR BED UPDATING.
 
