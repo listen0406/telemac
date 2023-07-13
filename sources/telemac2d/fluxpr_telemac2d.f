@@ -37,6 +37,12 @@
 !+        V7P2
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
+!history  N.HOCINI, F.PONS (CEREMA)
+!+        12/07/2023
+!+        V8P4
+!+   Adding new output variables : mean, max, min Waterline elevation,
+!+   Max water depth, total hydraulic head + new format for output file
+!+   Works for both scalar and parallel computing
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CTRLSC         |-->| NUMBERS OF POINTS IN THE CONTROL SECTIONS
@@ -53,8 +59,9 @@
 !
       USE BIEF_DEF, ONLY: IPID
       USE DECLARATIONS_TELEMAC2D, ONLY: T2D_FILES,T2DSEO,CHAIN,TITCAS,
-     &                                  WORK_FPR, OLD_METHOD_FPR,
-     &                                  INIT_FPR, NSEO_FPR
+     &                                  WORK_FPR, OLD_METHOD_FPR,ZF,
+     &                                  INIT_FPR, NSEO_FPR,H,U,V,
+     &                                  LISTE_FS,GRAV
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN,P_SUM
       IMPLICIT NONE
@@ -72,11 +79,31 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
-      INTEGER ISEC,II,ERR
-      CHARACTER(LEN=16), PARAMETER :: FMTZON='(4(1X,1PG21.14))'
+      INTEGER ISEC,II,I1,I2,ISEG,nan,nan1,nan2,ERR
+      CHARACTER(LEN=34) :: FMTZON                  
       DOUBLE PRECISION :: DTMP1,DTMP2,DTMP3,DTMP4
-!
+	  DOUBLE PRECISION :: Hmax1,Hmax2,Hmin1,Hmin2
+	  DOUBLE PRECISION :: Zmax1,Zmax2,Zmin1,Zmin2
+	  DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: H11,H22,Z11,Z22
+	  DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: Z1, Z2, H1, H2
+	  DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: Zmin,Zmax, Zmoy
+	  DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: Hmin,Hmax, Hmoy
+	  DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: ZZmin,ZZmax,HT1
+	  DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: HHmin,HHmax,HT2
+	  DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: HHmoy,ZZmoy,HHtot
+	  DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: vel1,vel2,HV1,HV2
+	  DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: Htot1,Htot2,Htot
+	  INTEGER, DIMENSION(:), ALLOCATABLE :: SIZENC_SEC,SEC_NC
+	  DOUBLE PRECISION, PARAMETER :: Hlim=0.05D0
 !-----------------------------------------------------------------------
+!     NEW VARIABLES AND FORMAT FOR OUTPUT FILE
+	  FMTZON='(A30,4X,I3,4X,F8.2,4X,6(F8.2,4X))' 
+	  ALLOCATE(Hmin(NSEC),Hmax(NSEC),Hmoy(NSEC),Zmin(NSEC),Zmax(NSEC),
+     &         Zmoy(NSEC),H11(NSEC),H22(NSEC),Z11(NSEC),Z22(NSEC),
+     &         SIZENC_SEC(NSEC),SEC_NC(NSEC),HHmin(NSEC),HHmax(NSEC),
+     &         HHmoy(NSEC),ZZmin(NSEC),ZZmax(NSEC),ZZmoy(NSEC),
+     &         Htot(NSEC),HHtot(NSEC),HT1(NSEC),HT2(NSEC))
+
 !
       IF (.NOT.ALLOCATED(CHAIN)) OLD_METHOD_FPR=.TRUE.
 !
@@ -85,8 +112,11 @@
       IF (OLD_METHOD_FPR) THEN ! FOLLOW FLUXPR.F OF BIEF BLINDLY
 !
       IF(NCSIZE.LE.1) THEN
+	  
+
 !
       DO ISEC = 1,NSEC
+ 
 !
       IF(CUMFLO) THEN
       WRITE(LU,131) ISEC,CTRLSC(1+2*(ISEC-1)),
@@ -153,6 +183,88 @@
       ELSE
         IF(NCSIZE.LE.1) THEN ! SERIAL
           DO ISEC = 1,NSEC
+		  	ALLOCATE(Z1(NSEG(ISEC)))
+			ALLOCATE(Z2,H1,H2,vel1,vel2,HV1,HV2,Htot1,Htot2,mold=Z1)
+			nan1 = NSEG(ISEC)
+			nan2 = NSEG(ISEC)
+		    DO ISEG = 1 , NSEG(ISEC)
+				I1 = LISTE_FS(ISEC,ISEG,1)
+				I2 = LISTE_FS(ISEC,ISEG,2)		
+				vel1(ISEG)=sqrt(U%R(I1)**2+V%R(I1)**2)
+				HV1(ISEG)= vel1(ISEG)**2/(2.0d0*GRAV)
+				H1(ISEG) = H%R(I1)
+				IF(H1(ISEG).LT.Hlim) THEN
+				   HV1(ISEG)=0
+				   H1(ISEG)= 0
+				   Z1(ISEG) = 0
+				   Htot1(ISEG)=0
+				   nan1 = nan1-1
+				ELSE
+				   Z1(ISEG) = H1(ISEG) + ZF%R(I1)
+				   Htot1(ISEG) = Z1(ISEG)+HV1(ISEG)
+				   
+				ENDIF
+				vel2(ISEG)=sqrt(U%R(I2)**2+V%R(I2)**2)
+				HV2(ISEG)= vel2(ISEG)**2/(2.0d0*GRAV)
+				H2(ISEG) = H%R(I2)
+				IF(H2(ISEG).LT.Hlim) THEN
+				   HV2(ISEG)=0
+				   H2(ISEG)= 0
+				   Z2(ISEG) = 0
+				   Htot2(ISEG) = 0
+				   nan2 = nan2-1
+				ELSE
+				   Z2(ISEG) = H2(ISEG) + ZF%R(I2)
+				   Htot2(ISEG)=Z2(ISEG)+HV2(ISEG)
+				ENDIF
+			ENDDO
+			
+			nan=nan1+nan2
+			IF(nan.EQ.0) THEN 
+			   nan = 1
+			ENDIF
+			Hmax1 = maxval(H1,MASK = H1.GT.0)
+			Hmax2 = maxval(H2,MASK = H2.GT.0)
+			Hmax(ISEC) = max(Hmax1,Hmax2)
+		   
+    		Hmin1 = minval(H1,MASK = H1.GT.0.D0)
+			Hmin2 = minval(H2,MASK = H2.GT.0.D0)
+			
+			
+			Hmin(ISEC) = min(Hmin1,Hmin2)
+			H11(ISEC) = sum(H1,MASK = H1.GT.0.D0)
+			H22(ISEC) = sum(H2,MASK = H2.GT.0.D0)
+			
+			Hmoy(ISEC) = (H11(ISEC)+H22(ISEC))/nan
+			IF(isnan(Hmoy(ISEC))) THEN
+			   Hmoy(ISEC)=0.D0
+			ENDIF
+			
+		    Zmax1 = maxval(Z1,MASK = Z1.GT.0.D0)
+			Zmax2 = maxval(Z2,MASK = Z2.GT.0.D0)
+			Zmax(ISEC) = max(Zmax1,Zmax2)
+			
+			Zmin1 = minval(Z1,MASK = Z1.GT.0.D0)
+			Zmin2 = minval(Z2,MASK = Z2.GT.0.D0)
+			Zmin(ISEC) = min(Zmin1,Zmin2)
+			Z11(ISEC) = sum(Z1,MASK = Z1.GT.0.D0)
+			Z22(ISEC) = sum(Z2,MASK = Z2.GT.0.D0)
+			Zmoy(ISEC) = (Z11(ISEC)+Z22(ISEC))/nan
+			SIZENC_SEC(ISEC) = 1
+			IF(isnan(Zmoy(ISEC)).OR.Zmoy(ISEC).EQ.0.D0) THEN
+			   Zmoy(ISEC)=0.D0
+			   Zmin(ISEC)=0.D0
+			   Zmax(ISEC)=0.D0
+			   Hmax(ISEC)=0.D0
+			   SIZENC_SEC(ISEC) = 0
+			ENDIF
+			HT1(ISEC)=sum(Htot1,MASK = Htot1.GT.0.D0)
+			HT2(ISEC)=sum(Htot2,MASK = Htot2.GT.0.D0)
+			Htot(ISEC)=(HT1(ISEC)+HT2(ISEC))/nan
+			IF(isnan(Htot(ISEC))) THEN
+			   Htot(ISEC)=0.D0
+			ENDIF
+			DEALLOCATE(Z1,Z2,H1,H2,vel1,vel2,HV1,HV2,Htot1,Htot2)
             IF(CUMFLO) THEN
               WRITE(LU,231) ISEC,TRIM(CHAIN(ISEC)%DESCR),
      &                      FLX(ISEC),VOLNEG(ISEC),VOLPOS(ISEC)
@@ -171,8 +283,95 @@
           ENDDO
 !
         ELSE
-!
           DO ISEC = 1,NSEC
+		  	ALLOCATE(Z1(NSEG(ISEC)))
+			ALLOCATE(Z2,H1,H2,vel1,vel2,HV1,HV2,Htot1,Htot2,mold=Z1)
+			nan1 = NSEG(ISEC)
+			nan2 = NSEG(ISEC)
+			DO ISEG = 1 , NSEG(ISEC)
+				I1 = CHAIN(ISEC)%LISTE(ISEG,1)
+				I2 = CHAIN(ISEC)%LISTE(ISEG,2)
+				vel1(ISEG)=sqrt(U%R(I1)**2+V%R(I1)**2)
+				HV1(ISEG)= vel1(ISEG)**2/(2.0d0*GRAV)
+				H1(ISEG) = H%R(I1)
+				IF(H1(ISEG).LT.Hlim) THEN
+				   HV1(ISEG)=0
+				   H1(ISEG)= 0
+				   Z1(ISEG) = 0
+				   Htot1(ISEG)=0
+				   nan1 = nan1-1
+				ELSE
+				   Z1(ISEG) = H1(ISEG) + ZF%R(I1)
+				   Htot1(ISEG) = Z1(ISEG)+HV1(ISEG)
+				ENDIF
+				vel2(ISEG)=sqrt(U%R(I2)**2+V%R(I2)**2)
+				HV2(ISEG)= vel2(ISEG)**2/(2.0d0*GRAV)
+				H2(ISEG) = H%R(I2)
+				IF(H2(ISEG).LT.Hlim) THEN
+				   HV2(ISEG)=0
+				   H2(ISEG)= 0
+				   Z2(ISEG) = 0
+				   Htot2(ISEG) = 0
+				   nan2 = nan2-1
+				ELSE
+				   Z2(ISEG) = H2(ISEG) + ZF%R(I2)
+				   Htot2(ISEG)=Z2(ISEG)+HV2(ISEG)
+				   
+				ENDIF
+
+				
+			ENDDO
+			nan=nan1+nan2
+			IF(nan.EQ.0) THEN 
+			   nan = 1
+			ENDIF
+			Hmax1 = maxval(H1,MASK = H1.GT.0.D0)
+			Hmax2 = maxval(H2,MASK = H2.GT.0.D0)
+			Hmax(ISEC) = max(Hmax1,Hmax2)
+		   
+    		Hmin1 = minval(H1,MASK = H1.GT.0.D0)
+			Hmin2 = minval(H2,MASK = H2.GT.0.D0)
+			
+			
+			Hmin(ISEC) = min(Hmin1,Hmin2)
+			H11(ISEC) = sum(H1,MASK = H1.GT.0.D0)
+			H22(ISEC) = sum(H2,MASK = H2.GT.0.D0)
+			
+			Hmoy(ISEC) = (H11(ISEC)+H22(ISEC))/nan
+			IF(isnan(Hmoy(ISEC))) THEN
+			   Hmoy(ISEC)=0.D0
+			ENDIF
+			
+		    Zmax1 = maxval(Z1,MASK = Z1.GT.0.D0)
+			Zmax2 = maxval(Z2,MASK = Z2.GT.0.D0)
+			Zmax(ISEC) = max(Zmax1,Zmax2)
+			
+			Zmin1 = minval(Z1,MASK = Z1.GT.0.D0)
+			Zmin2 = minval(Z2,MASK = Z2.GT.0.D0)
+			Zmin(ISEC) = min(Zmin1,Zmin2)
+			Z11(ISEC) = sum(Z1,MASK = Z1.GT.0.D0)
+			Z22(ISEC) = sum(Z2,MASK = Z2.GT.0.D0)
+			Zmoy(ISEC) = (Z11(ISEC)+Z22(ISEC))/nan
+			SIZENC_SEC(ISEC) = 1
+			IF(isnan(Zmoy(ISEC)).OR.Zmoy(ISEC).EQ.0.D0) THEN
+			   Zmoy(ISEC)=0.D0
+			   Zmin(ISEC)=0.D0
+			   Zmax(ISEC)=0.D0
+			   Hmax(ISEC)=0.D0
+			   SIZENC_SEC(ISEC) = 0
+			ENDIF
+			
+			HT1(ISEC)=sum(Htot1,MASK = Htot1.GT.0.D0)
+			HT2(ISEC)=sum(Htot2,MASK = Htot2.GT.0.D0)
+
+			
+			Htot(ISEC)=(HT1(ISEC)+HT2(ISEC))/nan
+
+			IF(isnan(Htot(ISEC))) THEN
+			   Htot(ISEC)=0.D0
+			ENDIF
+!		
+			DEALLOCATE(Z1,Z2,H1,H2,vel1,vel2,HV1,HV2,Htot1,Htot2)
 !
             DTMP1 = P_SUM(FLX(ISEC))
             DTMP2 = P_SUM(VOLNEG(ISEC))
@@ -202,12 +401,16 @@
           IF ((NCSIZE.GT.1 .AND. IPID.EQ.0).OR.(NCSIZE.LE.1)) THEN
             NSEO_FPR=T2D_FILES(T2DSEO)%LU
             IF(LNG.EQ.LNG_FR) THEN
-              WRITE(NSEO_FPR,*) 'TITRE = "FLUX POUR ',TRIM(TITCAS),'"'
+              WRITE(NSEO_FPR,*) 'TITRE = "FLUX ET HAUTEURS POUR ',
+     &         TRIM(TITCAS),'"'
             ELSEIF(LNG.EQ.LNG_EN) THEN
-              WRITE(NSEO_FPR,*) 'TITLE = "FLUXES FOR ',TRIM(TITCAS),'"'
+              WRITE(NSEO_FPR,*) 'TITLE = "FLUXES AND HEIGHTS FOR ',
+     &         TRIM(TITCAS),'"'
             ENDIF
-            WRITE(NSEO_FPR,*) 'VARIABLES = TIME',
-     &         (' '//TRIM(CHAIN(ISEC)%DESCR),ISEC=1,NSEC)
+			WRITE(NSEO_FPR,*) 'VARIABLES =           NAME ', 
+     &         '       ID       TIME    ',
+     &         '  DISCHARGE      WL_MEAN     WL_MAX    ',	 
+     &         '  WL_MIN     MAX_DEPTH   HYDRAULIC HEAD'
           ENDIF
           IF (NCSIZE.GT.1) THEN
             ALLOCATE (WORK_FPR(NSEC), STAT=ERR)
@@ -224,12 +427,39 @@
         IF (NCSIZE.GT.1) THEN
           DO ISEC=1,NSEC
             WORK_FPR(ISEC) = P_SUM(FLX(ISEC))
+			SEC_NC(ISEC) = P_SUM(SIZENC_SEC(ISEC))
+			IF(SEC_NC(ISEC).EQ.0) THEN 
+			  SEC_NC(ISEC)=1
+			ENDIF
+			ZZmoy(ISEC) = P_SUM(Zmoy(ISEC))/SEC_NC(ISEC)
+			ZZmax(ISEC) = P_MAX(Zmax(ISEC))
+			ZZmin(ISEC) = P_MIN(Zmin(ISEC))
+			HHtot(ISEC) = P_SUM(Htot(ISEC))/SEC_NC(ISEC)
+			HHmax(ISEC) = P_MAX(Hmax(ISEC))
+
+			
           END DO
-          IF (IPID.EQ.0)
-     &      WRITE (NSEO_FPR, FMT=FMTZON) TPS,
-     &                     (WORK_FPR(ISEC), ISEC=1,NSEC)
+		  
+!2000    FORMAT(A30,4X,I3,4X,F8.2,4X,6(F8.2,4X))
+
+        IF (IPID.EQ.0) THEN
+			DO ISEC=1,NSEC
+				WRITE(NSEO_FPR,FMT=FMTZON) TRIM(CHAIN(ISEC)%DESCR),ISEC,
+     &                      TPS,WORK_FPR(ISEC),
+     &                      ZZmoy(ISEC),ZZmax(ISEC),ZZmin(ISEC),	 
+     &                      HHmax(ISEC),HHtot(ISEC)
+			END DO	
+		ENDIF		
+
+
+
         ELSE
-          WRITE (NSEO_FPR, FMT=FMTZON) TPS, (FLX(ISEC), ISEC=1,NSEC)
+			DO ISEC=1,NSEC
+				WRITE(NSEO_FPR,FMT=FMTZON) TRIM(CHAIN(ISEC)%DESCR),ISEC,
+     &                      TPS,FLX(ISEC),
+     &                      Zmoy(ISEC),Zmax(ISEC),Zmin(ISEC),	 
+     &                      Hmax(ISEC),Htot(ISEC)
+			END DO	
         ENDIF
       ENDIF
 !
