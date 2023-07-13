@@ -929,6 +929,22 @@
 !>    LISTING PRINTOUT PERIOD
       INTEGER LISPR
 !
+!>    RESTART FILE
+!
+      INTEGER GAIRST
+!
+!>    RECORD NUMBER FOR RESTART
+!
+      INTEGER, TARGET :: START_RECORD
+!
+!>    PRINTOUT PERIOD FOR RESTART FILE
+!
+      INTEGER, TARGET :: RSTPRD
+!
+!>    RECORD NUMBER IN RESTART FILE
+!
+      INTEGER, TARGET :: RESTART_RECORD
+!
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES
@@ -950,6 +966,11 @@
 !>    Listing output
 !
       LOGICAL :: SORIMP(MAXVAR)
+!
+!>    ARRAYS SAYING IF A VARIABLE IS TO BE PRINTED IN RESTART FILE
+!     OR LISTING
+!
+      LOGICAL SOREST(MAXVAR),SORIS2(MAXVAR)
 !
 !>    Include masking
 !
@@ -1096,6 +1117,10 @@
 !>    Logical for output time according to morphological factor
 !
       LOGICAL :: OUTPUT_MOFAC
+!
+!>    RESTART MODE (TO GENERATE A RESTART FILE)
+!
+      LOGICAL RESTART_MODE_GAI
 !
 !-----------------------------------------------------------------------
 !
@@ -1778,13 +1803,13 @@
 !!    0 : DISCARD
 !!    1 : READ  (SEE SUBROUTINE NOMVAR)
 !!
-!!    BED EVOLUTION
-      INTEGER :: ALIRE(MAXVAR) =
-     &         (/ (0,KKK=1,9),(0,KKK=10,MAXVAR) /)
+!!    BED EVOLUTION                         B
+      INTEGER :: ALIRE(MAXVAR) = (/ 0,0,0,0,1,(0,KKK=6,MAXVAR) /)
 !
 !     WAVES ONLY
       INTEGER :: ALIRH(MAXVAR) =
-     &         (/ (0,KKK=1,10),(1,KKK=11,13),(0,KKK=14,MAXVAR) /)
+     &         (/ (0,KKK=1,10),(1,KKK=11,13),(0,KKK=14,20),1,
+     &         (0,KKK=22,MAXVAR) /)
 !
 !>    For validation, each variable in the file is compared
 !

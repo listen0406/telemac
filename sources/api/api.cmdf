@@ -759,6 +759,7 @@ files: declarations_gaia.f
   gaia_suspension_erode.f
   predes_gaia.f
   gaia_write_results.f
+  predes_restart_gaia.f
   gaia_step.F
   eqcae_bc_gaia.f
   gaia_suspension_conv.f

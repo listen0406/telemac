@@ -2137,6 +2137,10 @@
       SOREST(2)=.TRUE.
 !     H
       SOREST(4)=.TRUE.
+!     B
+      IF(INCLUS(COUPLING,'GAIA')) THEN
+        SOREST(6)=.TRUE.
+      ENDIF
 !     K AND EPSILON
       IF(ITURB.EQ.3) THEN
         SOREST(10)=.TRUE.
