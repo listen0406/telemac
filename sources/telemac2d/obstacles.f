@@ -46,9 +46,10 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY: ENTET
+      USE OBS_POND
       USE OBS_GEOMETRY, ONLY : OBS_PLY,ALLOBS_GEOMERTY,
      &  SET_OBS_SIDESWAY,SET_CTR_LOCATION,SET_LNK_RELATION,
-     &  SET_OBS_BLOCKAGE,SET_OBS_COUPLING,
+     &  SET_OBS_PONDSWAY,SET_OBS_BLOCKAGE,SET_OBS_COUPLING,
      &  SET_OBS_SURROUND,SET_CTR_SURROUND,SET_LNK_SURROUND,
      &  ALLOBS_VARIABLE,SET_OBJ_VARIABLE
       USE OBS_BREACH
@@ -64,10 +65,10 @@
 !
       PRIVATE
       PUBLIC :: READ_FIC_OBS_SETTINGS,READ_FIC_OBS_POLYGONS,
-     &          SET_OBS_GEOMETRY,SET_OBS_VARIABLE,
+     &          SET_OBS_GEOMETRY,SET_OBS_VARIABLE,GET_OBS_VARIABLE,
      &          GET_OBS_BLOCKAGE,GET_OBS_FLOWRATE,GET_OBS_TRACRATE,
-     &          READ_FIC_OBS_TIMECTRL,WRT_OBS_INFORMATION,
-     &          OBS_FTS,OBS_FHY,GET_OBS_TIMECTRL
+     &          READ_FIC_OBS_CONTROLS,WRT_OBS_INFORMATION,
+     &          OBS_FTS,OBS_FHY,GET_OBS_CONTROLS,SET_OBS_CONNECTION
 !
 !======================================================================
 !
@@ -78,12 +79,12 @@
 !----------------------------------------------------------------------
 !
       TYPE OBS_FILECTRLS
-        INTEGER :: NCOL,NROW,NCAR, IFIC, IAT
+        INTEGER :: NCOL,NROW,NCAR, IFIC, IDR
         LOGICAL :: DEJA = .FALSE.
         INTEGER :: MCAR = 9
         CHARACTER(LEN=9), DIMENSION(:), ALLOCATABLE :: CHOIX
         DOUBLE PRECISION, DIMENSION(:,:), ALLOCATABLE :: VALUES
-        DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: TIMES
+        DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: DRIVE
       END TYPE OBS_FILECTRLS
 !
 !======================================================================
@@ -150,6 +151,17 @@
         DO J = 1,N_CTRLLOCS
           CALL SET_OBJ_VARIABLE( OBS_CTR(J)%GEO,OBS_CTR(J)%VAR,
      &      H,U,V,T,ZF  )
+        ENDDO
+      ENDIF
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     STORAGE PONDS ARE SECOND
+!
+      IF( N_PONDS.GT.0 ) THEN
+        DO J = 1,N_PONDS
+          CALL SET_OBJ_PONDWLVL( OBS_PND(J)%NLVEL,
+     &      OBS_PND(J)%SUMV,OBS_PND(J)%V,OBS_PND(J)%WLVL,OBS_PND(J)%H )
         ENDDO
       ENDIF
 !
@@ -229,10 +241,94 @@
 !======================================================================
 !
 !                      ***************************
+                       SUBROUTINE GET_OBS_VARIABLE
+!                      ***************************
+!
+     &( H,T, IKLE,NELMAX )
+!
+!**********************************************************************
+! BIEF   V8P3
+!**********************************************************************
+!
+!brief
+!
+!note
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        02/02/2021
+!+        V8P3
+!+        FIRST IMPLEMENTATION
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
+!| NPOIN         |-->| NUMBER OF NODE IN THE 2D MESH
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      TYPE(BIEF_OBJ), INTENT(INOUT)    :: H,T
+      INTEGER, INTENT(IN) :: NELMAX
+      INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
+!
+      INTEGER J,I,K,IELEM,OJ,IPOIN,ITRAC
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     STORAGE PONDS ARE CORRECTED FOR VISUALS
+!
+      IF( N_PONDS.GT.0 ) THEN
+        DO J = 1,N_PONDS
+          OJ = OBS_PND(J)%NELMSK
+          IF( OJ.GT.0 ) THEN
+!
+            DO I = 1,OJ
+              IELEM = OBS_PND(J)%IEMSK(I)
+              DO K = 1,3
+                IPOIN = IKLE(IELEM,K)
+                H%R(IPOIN) = OBS_PND(J)%WLVL
+              ENDDO
+            ENDDO
+            IF( OBS_PND(J)%NTRAC.NE.0 ) THEN
+              DO I = 1,OJ
+                IELEM = OBS_PND(J)%IEMSK(I)
+                DO K = 1,3
+                  IPOIN = IKLE(IELEM,K)
+                  DO ITRAC = 1,OBS_PND(J)%NTRAC
+                    T%ADR(ITRAC)%P%R(IPOIN) = OBS_PND(J)%T(ITRAC)
+                  ENDDO
+                ENDDO
+              ENDDO
+            ENDIF
+!
+          ENDIF
+!
+          IF( ENTET ) THEN
+            WRITE(LU,4020) OBS_PND(J)%NAME(1:8),OBS_PND(J)%WLVL
+4020        FORMAT(10X,'STORAGE LEVEL IN ',A12,': ', G16.7 ,' M')
+            IF( OBS_PND(J)%NTRAC.NE.0 ) THEN
+              DO ITRAC = 1,OBS_PND(J)%NTRAC
+      WRITE(LU,4021) ITRAC,OBS_PND(J)%NAME(1:8),OBS_PND(J)%T(ITRAC)
+              ENDDO
+4021  FORMAT(11X,'+ TRACER ',I3,' IN ',A12,': ', G16.7 ,' UNIT')
+            ENDIF
+          ENDIF
+!
+        ENDDO
+      ENDIF
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE GET_OBS_VARIABLE
+!
+!======================================================================
+!
+!                      ***************************
                        SUBROUTINE GET_OBS_FLOWRATE
 !                      ***************************
 !
-     &( SMH,FU,FV,GRAV,NPOIN,AT,LT )
+     &( SMH,FU,FV,GRAV,NPOIN,AT,LT,DT )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -262,7 +358,7 @@
       COMMON/INFO/LNG,LU
 !
       INTEGER, INTENT(IN) :: NPOIN,LT
-      DOUBLE PRECISION, INTENT(IN)  :: AT, GRAV
+      DOUBLE PRECISION, INTENT(IN)  :: AT,DT, GRAV
       TYPE(BIEF_OBJ), INTENT(INOUT) :: SMH,FU,FV
 !
       INTEGER J
@@ -292,7 +388,7 @@
         ENDIF
         DO J = 1,N_BREACHES
           CALL GET_BRC_FLOWRATE( OBS_BRC(J)%GEO,OBS_BRC(J)%VAR,
-     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,NPOIN,ENTET )
+     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,DT,NPOIN,ENTET )
         ENDDO
       ENDIF
 !
@@ -302,7 +398,7 @@
         ENDIF
         DO J = 1,N_SLUICES
           CALL GET_SLU_FLOWRATE( OBS_SLU(J)%GEO,OBS_SLU(J)%VAR,
-     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,NPOIN,ENTET )
+     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,DT,NPOIN,ENTET )
         ENDDO
       ENDIF
 !
@@ -316,7 +412,7 @@
 !     &        OBS_WEI(J)%VAR,GRAV,AT,LT,ENTET )
 !          ENDIF
           CALL GET_WEI_FLOWRATE( OBS_WEI(J)%GEO,OBS_WEI(J)%VAR,
-     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,NPOIN,ENTET )
+     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,DT,NPOIN,ENTET )
         ENDDO
       ENDIF
 !
@@ -326,7 +422,7 @@
         ENDIF
         DO J = 1,N_BRIDGES
           CALL GET_BDG_FLOWRATE( OBS_BDG(J)%GEO,OBS_BDG(J)%VAR,
-     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,NPOIN,ENTET )
+     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,DT,NPOIN,ENTET )
         ENDDO
       ENDIF
 !
@@ -336,7 +432,7 @@
 !        ENDIF
 !        DO J = 1,N_TIDALBARS
 !          CALL GET_TBA_FLOWRATE( OBS_TBA(J)%GEO,OBS_TBA(J)%VAR,
-!     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,NPOIN,ENTET )
+!     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,DT,NPOIN,ENTET )
 !        ENDDO
 !      ENDIF
 !
@@ -354,7 +450,7 @@
         ENDIF
         DO J = 1,N_CULVERTS
           CALL GET_CVT_FLOWSRCE( OBS_CVT(J)%GEO,OBS_CVT(J)%VAR,
-     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,NPOIN,ENTET )
+     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,DT,NPOIN,ENTET )
         ENDDO
       ENDIF
 !
@@ -364,7 +460,7 @@
 !        ENDIF
 !        DO J = 1,N_BYPASSES
 !          CALL GET_BPS_FLOWSRCE( OBS_BPS(J)%GEO,OBS_BPS(J)%VAR,
-!     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,NPOIN,ENTET )
+!     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,DT,NPOIN,ENTET )
 !        ENDDO
 !      ENDIF
 !
@@ -374,7 +470,7 @@
         ENDIF
         DO J = 1,N_TURBINES
           CALL GET_TBI_FLOWSRCE( OBS_TBI(J)%GEO,OBS_TBI(J)%VAR,
-     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,NPOIN,ENTET )
+     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,DT,NPOIN,ENTET )
         ENDDO
       ENDIF
 !
@@ -389,7 +485,7 @@
                        SUBROUTINE GET_OBS_TRACRATE
 !                      ***************************
 !
-     &( TEXP,TIMP,NPOIN,DT,HPROP )
+     &( TSCEXP,NPOIN,DT,HPROP )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -423,7 +519,7 @@
       INTEGER, INTENT(IN) :: NPOIN
       DOUBLE PRECISION, INTENT(IN)  :: DT
       TYPE(BIEF_OBJ), INTENT(IN)    :: HPROP
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TSCEXP
 !
       INTEGER J,ITRAC
       DOUBLE PRECISION QIJ
@@ -451,7 +547,7 @@
 !        ENDIF
         DO J = 1,N_BREACHES
           CALL GET_BRC_TRACRATE( OBS_BRC(J)%GEO,OBS_BRC(J)%VAR,
-     &      TEXP,TIMP,DT,HPROP%R,NPOIN,ENTET )
+     &      TSCEXP,DT,HPROP%R,NPOIN,ENTET )
         ENDDO
       ENDIF
 !
@@ -460,7 +556,7 @@
 !        ENDIF
         DO J = 1,N_SLUICES
           CALL GET_SLU_TRACRATE( OBS_SLU(J)%GEO,OBS_SLU(J)%VAR,
-     &      TEXP,TIMP,DT,HPROP%R,NPOIN,ENTET )
+     &      TSCEXP,DT,HPROP%R,NPOIN,ENTET )
         ENDDO
       ENDIF
 !
@@ -469,7 +565,7 @@
 !        ENDIF
         DO J = 1,N_WEIRS
           CALL GET_WEI_TRACRATE( OBS_WEI(J)%GEO,OBS_WEI(J)%VAR,
-     &      TEXP,TIMP,DT,HPROP%R,NPOIN,ENTET )
+     &      TSCEXP,DT,HPROP%R,NPOIN,ENTET )
         ENDDO
       ENDIF
 !
@@ -478,7 +574,7 @@
 !        ENDIF
         DO J = 1,N_BRIDGES
           CALL GET_BDG_TRACRATE( OBS_BDG(J)%GEO,OBS_BDG(J)%VAR,
-     &      TEXP,TIMP,DT,HPROP%R,NPOIN,ENTET )
+     &      TSCEXP,DT,HPROP%R,NPOIN,ENTET )
         ENDDO
       ENDIF
 !
@@ -487,7 +583,7 @@
 !        ENDIF
 !        DO J = 1,N_TIDALBARS
 !          CALL GET_TBA_TRACRATE( OBS_TBA(J)%GEO,OBS_TBA(J)%VAR,
-!     &      TEXP,TIMP,DT,HPROP%R,NPOIN,ENTET )
+!     &      TSCEXP,DT,HPROP%R,NPOIN,ENTET )
 !        ENDDO
 !      ENDIF
 !
@@ -504,7 +600,7 @@
 !        ENDIF
         DO J = 1,N_CULVERTS
           CALL GET_CVT_TRACSRCE( OBS_CVT(J)%GEO,OBS_CVT(J)%VAR,
-     &      TEXP,TIMP,DT,HPROP%R,NPOIN,ENTET )
+     &      TSCEXP,DT,HPROP%R,NPOIN,ENTET )
         ENDDO
       ENDIF
 !
@@ -513,7 +609,7 @@
 !        ENDIF
 !        DO J = 1,N_BYPASSES
 !          CALL GET_BPS_TRACSRCE( OBS_BPS(J)%GEO,OBS_BPS(J)%VAR,
-!     &      TEXP%ADR(ITRAC)%P%R,TIMP%ADR(ITRAC)%P%R,
+!     &      TSCEXP,
 !     &      DT,HPROP%R,NPOIN,ENTET )
 !        ENDDO
 !      ENDIF
@@ -523,7 +619,7 @@
 !        ENDIF
         DO J = 1,N_TURBINES
           CALL GET_TBI_TRACSRCE( OBS_TBI(J)%GEO,OBS_TBI(J)%VAR,
-     &      TEXP,TIMP,DT,HPROP%R,NPOIN,ENTET )
+     &      TSCEXP,DT,HPROP%R,NPOIN,ENTET )
         ENDDO
       ENDIF
 !
@@ -666,7 +762,7 @@
       ENDDO
       IF( ABS(OBS_PLY%XPOLY(N1)-OBS_PLY%XPOLY(N2)).LT.1.D-6 .AND.
      &    ABS(OBS_PLY%YPOLY(N1)-OBS_PLY%YPOLY(N2)).LT.1.D-6 ) THEN
-        OBS_PLY%L = -2
+        OBS_PLY%L(I) = -2
       ENDIF
 !
       GOTO 200
@@ -702,7 +798,7 @@
 !
       INTEGER I,J, K0,K1,K2,K3,K4, IERR
       INTEGER I_BRC,I_SLU,I_WEI,I_BDG,I_CLS,I_TBA,
-     &        I_CTR, I_CVT,I_BPS,I_TBI
+     &        I_CTR,I_PND, I_CVT,I_BPS,I_TBI
       CHARACTER*2500 STRING
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -724,6 +820,9 @@
 !     CONTROL LOCATIONS
       N_CTRLLOCS = 0
       I_CTR = 0
+!     STORAGE PONDS
+      N_PONDS = 0
+      I_PND = 0
 !
 !     LINKAGES
       N_CULVERTS = 0
@@ -798,6 +897,12 @@
       ELSEIF( STRING(K1:K1+27).EQ.'NUMBER OF CONTROL LOCATIONS' ) THEN
         READ(STRING(K3:K4),*) N_CTRLLOCS
         ALLOCATE( OBS_CTR(N_CTRLLOCS) )
+!     _________________________________________________________________
+!     READ NUMBER OF STORAGE PONDS FOR MEMORY ALLOCATION
+!
+      ELSEIF( STRING(K1:K1+23).EQ.'NUMBER OF STORAGE PONDS' ) THEN
+        READ(STRING(K3:K4),*) N_PONDS
+        ALLOCATE( OBS_PND(N_PONDS) )
 !     _________________________________________________________________
 !     READ NUMBER OF LINKAGES FOR MEMORY ALLOCATION
 !
@@ -946,6 +1051,20 @@
 !         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
           CALL READ_FIC_CTR_SETTINGS(IFIC,I_CTR,IERR)
 !
+        ELSEIF( STRING(K1+12:K2).EQ.'POND' ) THEN
+          IF( N_PONDS.EQ.0 .OR. I_PND.GT.N_PONDS ) GOTO 501
+          I_PND = I_PND + 1
+          OBS_PND(I_PND)%OID = 0
+          OBS_PND(I_PND)%NAME(1:) = STRING(K3:K4)
+!         LINK A POLYGON TO THIS OBSTACLE IF ANY
+          DO I = 1,OBS_PLY%NPOLY
+            IF( OBS_PLY%N(I).EQ.OBS_PND(I_PND)%NAME ) THEN
+              OBS_PND(I_PND)%OID = I
+            ENDIF
+          ENDDO
+!         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
+          CALL READ_FIC_PND_SETTINGS(IFIC,I_PND,IERR)
+!
         ELSEIF( STRING(K1+12:K2).EQ.'CULVERT' ) THEN
           IF( N_CULVERTS.EQ.0 .OR. I_TBI.GT.N_CULVERTS ) GOTO 501
           I_CVT = I_CVT + 1
@@ -1050,6 +1169,7 @@
      &    I_CLS.NE.N_CLOSURES .OR.
 !     &    I_TBA.NE.N_TIDALBARS .OR.
      &    I_CTR.NE.N_CTRLLOCS .OR.
+     &    I_PND.NE.N_PONDS .OR.
      &    I_CVT.NE.N_CULVERTS .OR.
 !     &    I_BPS.NE.N_BYPASSES .OR.
      &    I_TBI.NE.N_TURBINES ) THEN
@@ -1106,13 +1226,29 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+!     MASKS PONDS FIRST
+!
+      IF( N_PONDS.GT.0 ) THEN
+        DO J = 1,N_PONDS
+          IF( OBS_PND(J)%OID.NE.0 ) THEN
+            CALL SET_OBS_PONDSWAY( OBS_PND(J)%OID,
+     &        X,Y,IKLE,NELEM,NELMAX,NPOIN )
+            CALL SET_OBS_BLOCKAGE( NELEM,
+     &        OBS_PND(J)%NELMSK,OBS_PND(J)%IEMSK )
+          ENDIF
+        ENDDO
+      ENDIF
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
 !      COPY INFLUENCED LOCATIONS ONTO EACH OBSTACLE
 !
       IF( N_BREACHES.GT.0 ) THEN
         DO J = 1,N_BREACHES
           CALL SET_OBS_SIDESWAY( OBS_BRC(J)%GEO,
      &      X,Y,IKLE,SURFAC,NELEM,NELMAX,NPOIN )
-          CALL SET_OBS_BLOCKAGE( OBS_BRC(J)%GEO,NELEM )
+          CALL SET_OBS_BLOCKAGE( NELEM,
+     &      OBS_BRC(J)%GEO%NELMSK,OBS_BRC(J)%GEO%IEMSK )
           CALL SET_OBS_SURROUND( OBS_BRC(J)%GEO,
      &      X,Y,XNEBOR,YNEBOR,NELEM,NPOIN,NPTFR )
           CALL SET_OBS_COUPLING( OBS_BRC(J)%GEO )
@@ -1125,7 +1261,8 @@
         DO J = 1,N_SLUICES
           CALL SET_OBS_SIDESWAY( OBS_SLU(J)%GEO,
      &      X,Y,IKLE,SURFAC,NELEM,NELMAX,NPOIN )
-          CALL SET_OBS_BLOCKAGE( OBS_SLU(J)%GEO,NELEM )
+          CALL SET_OBS_BLOCKAGE( NELEM,
+     &      OBS_SLU(J)%GEO%NELMSK,OBS_SLU(J)%GEO%IEMSK )
           CALL SET_OBS_SURROUND( OBS_SLU(J)%GEO,
      &      X,Y,XNEBOR,YNEBOR,NELEM,NPOIN,NPTFR )
           CALL SET_OBS_COUPLING( OBS_SLU(J)%GEO )
@@ -1138,7 +1275,8 @@
         DO J = 1,N_WEIRS
           CALL SET_OBS_SIDESWAY( OBS_WEI(J)%GEO,
      &      X,Y,IKLE,SURFAC,NELEM,NELMAX,NPOIN )
-          CALL SET_OBS_BLOCKAGE( OBS_WEI(J)%GEO,NELEM )
+          CALL SET_OBS_BLOCKAGE( NELEM,
+     &      OBS_WEI(J)%GEO%NELMSK,OBS_WEI(J)%GEO%IEMSK )
           CALL SET_OBS_SURROUND( OBS_WEI(J)%GEO,
      &      X,Y,XNEBOR,YNEBOR,NELEM,NPOIN,NPTFR )
           CALL SET_OBS_COUPLING( OBS_WEI(J)%GEO )
@@ -1151,7 +1289,8 @@
         DO J = 1,N_BRIDGES
           CALL SET_OBS_SIDESWAY( OBS_BDG(J)%GEO,
      &      X,Y,IKLE,SURFAC,NELEM,NELMAX,NPOIN )
-          CALL SET_OBS_BLOCKAGE( OBS_BDG(J)%GEO,NELEM )
+          CALL SET_OBS_BLOCKAGE( NELEM,
+     &      OBS_BDG(J)%GEO%NELMSK,OBS_BDG(J)%GEO%IEMSK )
           CALL SET_OBS_SURROUND( OBS_BDG(J)%GEO,
      &      X,Y,XNEBOR,YNEBOR,NELEM,NPOIN,NPTFR )
           CALL SET_OBS_COUPLING( OBS_BDG(J)%GEO )
@@ -1166,7 +1305,8 @@
 !!          IF( OBS_PLY%L(OBS_CLS(J)%GEO%OID).EQ.1 ) THEN
             CALL SET_OBS_SIDESWAY( OBS_CLS(J)%GEO,
      &        X,Y,IKLE,SURFAC,NELEM,NELMAX,NPOIN )
-            CALL SET_OBS_BLOCKAGE( OBS_CLS(J)%GEO,NELEM )
+            CALL SET_OBS_BLOCKAGE( NELEM,
+     &        OBS_CLS(J)%GEO%NELMSK,OBS_CLS(J)%GEO%IEMSK )
 !           NO NEED FOR SURROUND SOUNDINGS OF A CLOSURE
 !           NO NEED FOR COUPLING THROUGH A CLOSURE
 !           NO NEED FOR ALLOCATING VARIABLES
@@ -1180,7 +1320,8 @@
 !        DO J = 1,N_TIDALBARS
 !          CALL SET_OBS_SIDESWAY( OBS_TBA(J)%GEO,
 !     &      X,Y,IKLE,SURFAC,NELEM,NELMAX,NPOIN )
-!          CALL SET_OBS_BLOCKAGE( OBS_TBA(J)%GEO,NELEM )
+!          CALL SET_OBS_BLOCKAGE( NELEM,
+!     &      OBS_TBA(J)%GEO%NELMSK,OBS_TBA(J)%GEO%IEMSK )
 !          CALL SET_OBS_SURROUND( OBS_TBA(J)%GEO,
 !     &      X,Y,XNEBOR,YNEBOR,NELEM,NPOIN,NPTFR )
 !          CALL SET_OBS_COUPLING( OBS_TBA(J)%GEO )
@@ -1239,9 +1380,9 @@
       END SUBROUTINE SET_OBS_GEOMETRY
 !
 !======================================================================
-!     
+!
 !                    ********************************
-                     SUBROUTINE READ_FIC_OBS_TIMECTRL
+                     SUBROUTINE READ_FIC_OBS_CONTROLS
 !                    ********************************
 !
      &( IFIC,F )
@@ -1288,7 +1429,7 @@
       K4 = VERIFY(STRING, ' ', BACK=.TRUE.)
 !     _________________________________________________________________
 !     PARSE NUMBER OF COLUMN HEADINGS
- 101  CONTINUE     
+ 101  CONTINUE
 !     MOVE TO THE NEXT COLUMN
       K0 =  MAX( INDEX(STRING(K1:K4+2), ' '),
      &           INDEX(STRING(K1:K4+2), CHAR(9)) ) + K1-1
@@ -1316,7 +1457,7 @@
       GOTO 102
  103  CONTINUE
       IF( F%NROW.LE.1 ) THEN
-        WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_TIMECTRL'
+        WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_CONTROLS'
         WRITE(LU,*) '    DEFINITION OF A TIME PROFILE REQUIRES'
         WRITE(LU,*) '    AT LEAST TWO TIME FRAMES '
         CALL PLANTE(1)
@@ -1326,8 +1467,8 @@
 !     ALLOCATE
       F%NCOL = F%NCOL - 1
       ALLOCATE( F%CHOIX(F%NCOL) )
-      ALLOCATE( F%TIMES(F%NROW) )
-      F%TIMES = 0.D0
+      ALLOCATE( F%DRIVE(F%NROW) )
+      F%DRIVE = 0.D0
       ALLOCATE( F%VALUES(F%NCOL,F%NROW) )
       F%VALUES = 0.D0
 !
@@ -1382,26 +1523,26 @@
       ENDIF
       K4 = VERIFY(STRING, ' ', BACK=.TRUE.)
       J = J + 1
-      READ(STRING(K1:K4),*) F%TIMES(J),( F%VALUES(I,J), I=1,F%NCOL )
+      READ(STRING(K1:K4),*) F%DRIVE(J),( F%VALUES(I,J), I=1,F%NCOL )
 !
       GOTO 202
  203  CONTINUE
-      F%IAT = 1
+      F%IDR = 1
 !
       ENDIF
 !
 !----------------------------------------------------------------------
 !
       RETURN
-      END SUBROUTINE READ_FIC_OBS_TIMECTRL
+      END SUBROUTINE READ_FIC_OBS_CONTROLS
 !
 !======================================================================
-!     
+!
 !                      ***************************
-                       SUBROUTINE GET_OBS_TIMECTRL
+                       SUBROUTINE GET_OBS_CONTROLS
 !                      ***************************
 !
-     &( V,WHAT,AT,F )
+     &( V,WHAT,DR,F )
 !
 !**********************************************************************
 ! BIEF   V8P4
@@ -1413,7 +1554,7 @@
       COMMON/INFO/LNG,LU
 !
       CHARACTER(LEN=9),       INTENT(IN) :: WHAT
-      DOUBLE PRECISION,       INTENT(IN) :: AT
+      DOUBLE PRECISION,       INTENT(IN) :: DR
       DOUBLE PRECISION,       INTENT(INOUT) :: V
       TYPE(OBS_FILECTRLS), INTENT(INOUT) :: F
 !
@@ -1426,12 +1567,12 @@
 !     _________________________________________________________________
 !     LOOKING FOR MORE TIME
  300  CONTINUE
-      IF( AT.GE.F%TIMES(F%IAT) .AND. AT.LT.F%TIMES(F%IAT+1) ) GOTO 301
-      F%IAT = F%IAT + 1
+      IF( DR.GE.F%DRIVE(F%IDR) .AND. DR.LT.F%DRIVE(F%IDR+1) ) GOTO 301
+      F%IDR = F%IDR + 1
       GOTO 300
  301  CONTINUE
-      ALPHA = ( AT-F%TIMES(F%IAT) )
-     &  / ( F%TIMES(F%IAT)-F%TIMES(F%IAT+1) )
+      ALPHA = ( DR-F%DRIVE(F%IDR) )
+     &  / ( F%DRIVE(F%IDR)-F%DRIVE(F%IDR+1) )
 !
 !     _________________________________________________________________
 !     LOOKING FOR MORE CHOICES
@@ -1440,7 +1581,7 @@
         IF( WHAT(1:9).EQ.F%CHOIX(J)(1:9) ) I = J
       ENDDO
       IF( I.EQ.0 ) THEN
-        WRITE(LU,*) '/!\ ERROR IN SUBROUTINE GET_OBS_TIMECTRL'
+        WRITE(LU,*) '/!\ ERROR IN SUBROUTINE GET_OBS_CONTROLS'
         WRITE(LU,*) '    COULD NOT FIND THE COLUMN HEADING ',WHAT(1:9)
         CALL PLANTE(1)
         STOP
@@ -1448,15 +1589,15 @@
 !
 !     _________________________________________________________________
 !     INTERPOLATING VALUES
-      V = (1.D0-ALPHA)*F%VALUES(I,F%IAT) + ALPHA*F%VALUES(I,F%IAT+1)
+      V = (1.D0-ALPHA)*F%VALUES(I,F%IDR) + ALPHA*F%VALUES(I,F%IDR+1)
 !
 !----------------------------------------------------------------------
 !
       RETURN
-      END SUBROUTINE GET_OBS_TIMECTRL
+      END SUBROUTINE GET_OBS_CONTROLS
 !
 !======================================================================
-!      
+!
 !                       ***************************
                         SUBROUTINE GET_OBS_BLOCKAGE
 !                       ***************************
@@ -1562,6 +1703,19 @@
         ENDDO
       ENDIF
 !
+      IF( N_PONDS.GT.0 ) THEN
+        DO J = 1,N_PONDS
+          OJ = OBS_PND(J)%NELMSK
+          IF( OJ.GT.0 ) THEN
+!           USE OF MASKOB
+            DO I = 1,OJ
+              IELEM = OBS_PND(J)%IEMSK(I)
+              BLOCKAGE(IELEM) = 0.D0
+            ENDDO
+          ENDIF
+        ENDDO
+      ENDIF
+!
 !      IF( N_TIDALBARS.GT.0 ) THEN
 !        DO J = 1,N_TIDALBARS
 !          OJ = OBS_TBA(J)%GEO%NELMSK
@@ -1580,6 +1734,238 @@
 !
       RETURN
       END SUBROUTINE GET_OBS_BLOCKAGE
+!
+!======================================================================
+!
+!                      *****************************
+                       SUBROUTINE SET_OBS_CONNECTION
+!                      *****************************
+!
+     &( NTRAC )
+!
+!**********************************************************************
+! BIEF   V8P5
+!**********************************************************************
+!
+!brief
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        13/07/2023
+!+        V8P5
+!+        FIRST IMPLEMENTATION
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER, INTENT(IN) :: NTRAC
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+      INTEGER J,I,IP
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     LAST MINUTE CHECK ON PREPAREDNESS OF STORAGE PONDS
+!
+      IF( N_PONDS.EQ.0 ) RETURN
+!
+      DO I = 1,N_PONDS
+!       VERIFY MEMORY ALLOCATION
+        IF( OBS_PND(I)%NTRAC.EQ.0 ) THEN
+          OBS_PND(I)%NTRAC = NTRAC
+          ALLOCATE( OBS_PND(I)%T(NTRAC) )
+          OBS_PND(I)%T = 0.D0
+        ELSEIF( OBS_PND(I)%NTRAC.NE.NTRAC ) THEN
+          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_CONNECTION'
+          WRITE(LU,*) '    ',OBS_PND(I)%NAME
+          WRITE(LU,*) '    SEEMS TO HAVE BEEN INITIALISE WITH'
+          WRITE(LU,*) '    THE WRONG NUMBER OF TRACERS'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ENDDO
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     CONNECTING PONDS TO OBSTACLES
+!
+      IF( N_BREACHES.GT.0 ) THEN
+        DO J = 1,N_BREACHES
+          IF( OBS_BRC(J)%GEO%ISPOND ) THEN
+            IP = 0
+            DO I = 1,N_PONDS
+              IF( OBS_BRC(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP = I
+            ENDDO
+            IF( IP.NE.0 ) THEN
+              OBS_BRC(J)%GEO%POND => OBS_PND(IP)
+            ELSE
+      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_CONNECTION'
+      WRITE(LU,*) '    ',OBS_BRC(J)%GEO%NAME
+      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO A POND'
+      WRITE(LU,*) '    BUT I COULD NOT REFER TO IT'
+      CALL PLANTE(1)
+      STOP
+            ENDIF
+          ENDIF
+        ENDDO
+      ENDIF
+!
+      IF( N_SLUICES.GT.0 ) THEN
+        DO J = 1,N_SLUICES
+          IF( OBS_SLU(J)%GEO%ISPOND ) THEN
+            IP = 0
+            DO I = 1,N_PONDS
+              IF( OBS_SLU(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP = I
+            ENDDO
+            IF( IP.NE.0 ) THEN
+              OBS_SLU(J)%GEO%POND => OBS_PND(IP)
+            ELSE
+      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_CONNECTION'
+      WRITE(LU,*) '    ',OBS_SLU(J)%GEO%NAME
+      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO A POND'
+      WRITE(LU,*) '    BUT I COULD NOT REFER TO IT'
+      CALL PLANTE(1)
+      STOP
+            ENDIF
+          ENDIF
+        ENDDO
+      ENDIF
+!
+      IF( N_WEIRS.GT.0 ) THEN
+        DO J = 1,N_WEIRS
+          IF( OBS_WEI(J)%GEO%ISPOND ) THEN
+            IP = 0
+            DO I = 1,N_PONDS
+              IF( OBS_WEI(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP = I
+            ENDDO
+            IF( IP.NE.0 ) THEN
+              OBS_WEI(J)%GEO%POND => OBS_PND(IP)
+            ELSE
+      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_CONNECTION'
+      WRITE(LU,*) '    ',OBS_WEI(J)%GEO%NAME
+      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO A POND'
+      WRITE(LU,*) '    BUT I COULD NOT REFER TO IT'
+      CALL PLANTE(1)
+      STOP
+            ENDIF
+          ENDIF
+        ENDDO
+      ENDIF
+!
+      IF( N_BRIDGES.GT.0 ) THEN
+        DO J = 1,N_BRIDGES
+          IF( OBS_BDG(J)%GEO%ISPOND ) THEN
+            IP = 0
+            DO I = 1,N_PONDS
+              IF( OBS_BDG(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP = I
+            ENDDO
+            IF( IP.NE.0 ) THEN
+              OBS_BDG(J)%GEO%POND => OBS_PND(IP)
+            ELSE
+      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_CONNECTION'
+      WRITE(LU,*) '    ',OBS_BDG(J)%GEO%NAME
+      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO A POND'
+      WRITE(LU,*) '    BUT I COULD NOT REFER TO IT'
+      CALL PLANTE(1)
+      STOP
+            ENDIF
+          ENDIF
+        ENDDO
+      ENDIF
+!
+!      IF( N_TIDALBARS.GT.0 ) THEN
+!        DO J = 1,N_TIDALBARS
+!          IF( OBS_TBA(J)%GEO%ISPOND ) THEN
+!            IP = 0
+!            DO I = 1,N_PONDS
+!              IF( OBS_TBA(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP = I
+!            ENDDO
+!            IF( IP.NE.0 ) THEN
+!              OBS_TBA(J)%GEO%POND => OBS_PND(IP)
+!            ELSE
+!      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_CONNECTION'
+!      WRITE(LU,*) '    ',OBS_TBA(J)%GEO%NAME
+!      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO A POND'
+!      WRITE(LU,*) '    BUT I COULD NOT REFER TO IT'
+!      CALL PLANTE(1)
+!      STOP
+!            ENDIF
+!          ENDIF
+!        ENDDO
+!      ENDIF
+!
+      IF( N_CULVERTS.GT.0 ) THEN
+        DO J = 1,N_CULVERTS
+          IF( OBS_CVT(J)%GEO%ISPOND ) THEN
+            IP = 0
+            DO I = 1,N_PONDS
+              IF( OBS_CVT(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP = I
+            ENDDO
+            IF( IP.NE.0 ) THEN
+              OBS_CVT(J)%GEO%POND => OBS_PND(IP)
+            ELSE
+      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_CONNECTION'
+      WRITE(LU,*) '    ',OBS_CVT(J)%GEO%NAME
+      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO A POND'
+      WRITE(LU,*) '    BUT I COULD NOT REFER TO IT'
+      CALL PLANTE(1)
+      STOP
+            ENDIF
+          ENDIF
+        ENDDO
+      ENDIF
+!
+!      IF( N_BYPASSES.GT.0 ) THEN
+!        DO J = 1,N_BYPASSES
+!          IF( OBS_BPS(J)%GEO%ISPOND ) THEN
+!            IP = 0
+!            DO I = 1,N_PONDS
+!              IF( OBS_BPS(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP = I
+!            ENDDO
+!            IF( IP.NE.0 ) THEN
+!              OBS_BPS(J)%GEO%POND => OBS_PND(IP)
+!            ELSE
+!      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_CONNECTION'
+!      WRITE(LU,*) '    ',OBS_BPS(J)%GEO%NAME
+!      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO A POND'
+!      WRITE(LU,*) '    BUT I COULD NOT REFER TO IT'
+!      CALL PLANTE(1)
+!      STOP
+!            ENDIF
+!          ENDIF
+!        ENDDO
+!      ENDIF
+!
+!      IF( N_TURBINES.GT.0 ) THEN
+!        DO J = 1,N_TURBINES
+!          IF( OBS_TBI(J)%GEO%ISPOND ) THEN
+!            IP = 0
+!            DO I = 1,N_PONDS
+!              IF( OBS_TBI(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP = I
+!            ENDDO
+!            IF( IP.NE.0 ) THEN
+!              OBS_TBI(J)%GEO%POND => OBS_PND(IP)
+!            ELSE
+!      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_CONNECTION'
+!      WRITE(LU,*) '    ',OBS_TBI(J)%GEO%NAME
+!      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO A POND'
+!      WRITE(LU,*) '    BUT I COULD NOT REFER TO IT'
+!      CALL PLANTE(1)
+!      STOP
+!            ENDIF
+!          ENDIF
+!        ENDDO
+!      ENDIF
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE SET_OBS_CONNECTION
 !
 !======================================================================
 !

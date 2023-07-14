@@ -26,16 +26,16 @@ class VnvStudy(AbstractVnvStudy):
         # weirs scalar mode
         self.add_study('vnv_1',
                        'telemac2d',
-                       't2d_obstacle-weirs.cas')
+                       't2d_obstacle-weirs_v01.cas')
 
 
         # weirs parallel mode
-        cas = TelemacCas('t2d_obstacle-weirs.cas', get_dico('telemac2d'))
+        cas = TelemacCas('t2d_obstacle-weirs_v01.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
         self.add_study('vnv_2',
                        'telemac2d',
-                       't2d_obstacle-weirs.cas',
+                       't2d_obstacle-weirs_v01.cas',
                        cas=cas)
 
         del cas
@@ -49,12 +49,12 @@ class VnvStudy(AbstractVnvStudy):
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
-                            'f2d_weirs.slf',
+                            'f2d_weirs_v01.slf',
                             eps=[1.E-12])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
-                            'f2d_weirs.slf',
+                            'f2d_weirs_v01.slf',
                             eps=[1.E-12])
 
         # Comparison between sequential and parallel run.

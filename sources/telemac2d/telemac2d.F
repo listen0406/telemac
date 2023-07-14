@@ -1615,6 +1615,17 @@
 !
       ENDIF
 !
+!     UPDATE VARIABLES, ESSENTIALLY FOR STORAGE POND
+!
+      CALL GET_OBS_VARIABLE( H,T, MESH%IKLE%I,MESH%NELMAX )
+      IF(NCSIZE.GT.1) THEN
+!        TODO : TO BE DEBUGGED /!\ CRASHES FOR NO GOOD REASON
+!        CALL PARCOM(H,2,MESH)
+!        DO ITRAC=1,NTRAC
+!          CALL PARCOM(T%ADR(ITRAC)%P,2,MESH)
+!        ENDDO
+      ENDIF
+!
 !=======================================================================
 !                    END OF DIFFUSION OF THE TRACER
 !=======================================================================

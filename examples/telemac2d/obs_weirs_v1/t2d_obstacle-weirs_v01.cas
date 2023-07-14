@@ -7,9 +7,10 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
- GEOMETRY FILE                   = geo_weirs.slf
- BOUNDARY CONDITIONS FILE        = geo_weirs.cli
- RESULTS FILE                    = r2d_weirs.slf
+ GEOMETRY FILE                   = geo_weirs_v01.slf
+ BOUNDARY CONDITIONS FILE        = geo_weirs_v01.cli
+ RESULTS FILE                    = r2d_weirs_v01.slf
+/ FORTRAN FILE                    = fortran
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -17,10 +18,10 @@
 /
  TITLE                                        = 'WEIRS IN A CHANNEL'
  VARIABLES FOR GRAPHIC PRINTOUTS              = 'U,V,S,T1,T2,H'
- GRAPHIC PRINTOUT PERIOD                      = 1
- LISTING PRINTOUT PERIOD                      = 1
+ GRAPHIC PRINTOUT PERIOD                      = 10
+ LISTING PRINTOUT PERIOD                      = 10
  TIME STEP                                    = 15.
- NUMBER OF TIME STEPS                         = 400
+ NUMBER OF TIME STEPS                         = 1000
  MASS-BALANCE                                 = YES
 /
 /----------------------------------------------
@@ -28,7 +29,7 @@
 /----------------------------------------------
 /
  INITIAL CONDITIONS                           = 'CONSTANT ELEVATION'
- INITIAL ELEVATION                            = 1.35
+ INITIAL ELEVATION                            = 1.8
 /
 /----------------------------------------------
 /  BOUNDARY CONDITIONS
@@ -42,8 +43,8 @@
 /----------------------------------------------
 /
  ELEMENTS MASKED BY USER                  = YES
- FILE OF SETTINGS FOR THE OBSTACLES       = obs-weirs.ctr
- FILE OF GEOMETRIES FOR THE OBSTACLES     = obs-weirs.i2s
+ FILE OF SETTINGS FOR THE OBSTACLES       = obs-weirs_v01.ctr
+ FILE OF GEOMETRIES FOR THE OBSTACLES     = obs-weirs_v01.i2s
 /
 /----------------------------------------------
 /  PHYSICAL PARAMETERS

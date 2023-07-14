@@ -47,16 +47,18 @@
 !
         INTEGER OLAW,DLAW
         DOUBLE PRECISION YS,YP,YD,YT, ALPHA,THETA,GAMMA
+        CHARACTER(LEN=32) NPOND
 !
         LOGICAL AREACURVE
 !
-        INTEGER :: NWORD = 5
-        CHARACTER(LEN=32) :: KWORD(5) = (/
+        INTEGER :: NWORD = 6
+        CHARACTER(LEN=32) :: KWORD(6) = (/
      &    'TYPE OF HYDRAULIC LAW           ' ,    !  1: OLAW
      &    'NUMBER OF TURBINES WITHIN       ' ,    !  2: NOBS
      &    'TIME RELAXATION FACTOR          ' ,    !  3: GEO%ALAX
      &    'NUMBER OF RELAXATION STEPS      ' ,    !  4: GEO%NLAX
-     &    'DISTANCE OF INFLUENCE           ' /)   !  5: GEO%EINF
+     &    'DISTANCE OF INFLUENCE           ' ,    !  5: GEO%EINF
+     &    'NAME OF THE PAIRED STORAGE POND ' /)   !  6: NPOND
 !
         TYPE(OBJ_OBSTACLE) :: GEO
         TYPE(OBJ_VARIABLES) :: VAR
@@ -227,6 +229,7 @@
       OBS_TBI(J)%GEO%ALAX = 0.95D0
       OBS_TBI(J)%GEO%NLAX = 4
       OBS_TBI(J)%GEO%EINF = OBS_TBI(J)%GEO%EPAI
+      OBS_TBI(J)%NPOND = ''
       OBS_TBI(J)%VAR%DEJA = .FALSE.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -288,6 +291,8 @@
         READ(STRING(K3:K4),*) OBS_TBI(J)%GEO%NLAX
       ELSEIF( K.EQ.9 ) THEN
         READ(STRING(K3:K4),*) OBS_TBI(J)%GEO%EINF
+      ELSEIF( K.EQ.10 ) THEN
+        READ(STRING(K3:K4),*) OBS_TBI(J)%NPOND
       ELSE
         BACKSPACE(IFIC)
         RETURN
@@ -309,7 +314,7 @@
                      SUBROUTINE GET_TBI_FLOWSRCE
 !                    **************************
 !
-     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,NPOIN,ENTET )
+     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,DT,NPOIN,ENTET )
 !
 !**********************************************************************
 ! BIEF   V8P4
@@ -339,7 +344,7 @@
       TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
       INTEGER, INTENT(IN) :: NPOIN,LT
       LOGICAL, INTENT(IN) :: ENTET
-      DOUBLE PRECISION, INTENT(IN) :: AT, GRAV
+      DOUBLE PRECISION, INTENT(IN) :: AT,DT, GRAV
       DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
@@ -362,7 +367,7 @@
                         SUBROUTINE GET_TBI_TRACSRCE
 !                       ***************************
 !
-     &( GEO,VAR,TEXP,TIMP,DT,HPROP,NPOIN,ENTET )
+     &( GEO,VAR,TSCEXP,DT,HPROP,NPOIN,ENTET )
 !
 !**********************************************************************
 ! BIEF   V8P4
@@ -394,7 +399,7 @@
       LOGICAL, INTENT(IN) :: ENTET
       DOUBLE PRECISION, INTENT(IN)  :: DT
       DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TSCEXP
 !
 !      INTEGER I, N1,N2, NE, IP
 !

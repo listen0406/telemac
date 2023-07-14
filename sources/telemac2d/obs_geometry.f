@@ -1,5 +1,4 @@
 !
-! /!\   TODO : CHECK ON USEFULLNESS OF UNIQS AND IPOLY
 ! /!\   TODO : DEALLOCATE MEMORY
 ! /!\   TODO : YOU COUD SPREAD THE SMH LOAD (+/-) OVER THE MATES
 !
@@ -53,6 +52,7 @@
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D, ONLY: SPHERI,MESH
+      USE OBS_POND
 !
       IMPLICIT NONE
 !
@@ -184,6 +184,14 @@
         INTEGER :: NELMSK
         INTEGER, ALLOCATABLE, DIMENSION(:) :: IEMSK
 !
+!       CONNECTIONS POINTING TO ONE STORAGE POND
+        LOGICAL :: ISPOND
+        TYPE(OBJ_POND), POINTER :: POND
+!
+!       CONNECTIONS POINTING TO ONE CONTROL LOCATION
+!        LOGICAL :: ISCTRL
+!        TYPE(OBJ_CTRL), POINTER :: CTRL
+!
 !       CONNECTIONS BETWEEN NODES AND INFLUENCED AREAS
         INTEGER, ALLOCATABLE, DIMENSION(:) :: ROOTS
         TYPE(OBJ_CTRLS) :: CTRLS
@@ -224,7 +232,7 @@
 !
 !     GEOMETRY AS INTERPRETED ON THE MESH - ALLOCATED BY OBS_CONDIN
       INTEGER, ALLOCATABLE, DIMENSION(:) :: MSK_OBS_ID
-      TYPE(BIEF_OBJ) :: MSK_OBS_SIDE, MSK_OBS_WAVE, MSK_OBS_ZERO
+      TYPE(BIEF_OBJ) :: MSK_OBS_SIDE,MSK_OBS_WAVE,MSK_OBS_ZERO,MSK_PND
       TYPE(BIEF_OBJ) :: MSK_OBS_SURF
 !
       SAVE
@@ -232,6 +240,107 @@
 !======================================================================
 !
       CONTAINS
+!
+!======================================================================
+!
+!                    ***************************
+                     SUBROUTINE SET_OBS_PONDSWAY
+!                    ***************************
+!
+     &( OID, X,Y,IKLE,NELEM,NELMAX,NPOIN )
+!
+!**********************************************************************
+! BIEF   V8P3
+!**********************************************************************
+!
+!brief    THIS SUBROUTINE OPERATES ON OBJ_POND
+!+        IT IDENTIFIES THE ELEMENTS WITHIN THE MESH THAT ARE WITHIN
+!+          THE POND, MORE PRECISELY THOSE ELEMENT WITH ALL THREE
+!+          NODES WITHIN THE POND
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        13/07/2023
+!+        V8P5
+!+        FIRST IMPLEMENTATION
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| X,Y            |-->| COORDINATES OF THE MESH (SIZE NPOIN)
+!| IKLE           |-->| CONNECTIVITY MATRIX OF THE MESH (SIZE NELEMx3)
+!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
+!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(IN) :: OID,NELEM, NPOIN, NELMAX
+      INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
+!
+      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN)
+!
+      INTEGER IELEM,IPOIN,J,NP
+      LOGICAL INSIDE
+      DOUBLE PRECISION XOA,YOA,XOB,YOB
+!
+      LOGICAL INPOLY
+      EXTERNAL INPOLY
+!
+!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!     WORKING ARRAYS, FOR A GIVEN POND
+      MSK_OBS_ID = 0
+!
+!     _________________________________________________________________
+!     - DEFINES THE POND
+!
+      NP = OBS_PLY%P(OID+1)-OBS_PLY%P(OID)
+!     ~~~> CHECK FOR DUPLICATE NODES
+      XOA = OBS_PLY%XPOLY(OBS_PLY%P(OID))
+      YOA = OBS_PLY%YPOLY(OBS_PLY%P(OID))
+      XOB = OBS_PLY%XPOLY(OBS_PLY%P(OID+1)-1)
+      YOB = OBS_PLY%YPOLY(OBS_PLY%P(OID+1)-1)
+      IF( ((XOA-XOB)*(XOA-XOB)+(YOA-YOB)*(YOA-YOB)).LT.1.D-6 ) THEN
+        NP = NP - 1
+      ENDIF
+!     _________________________________________________________________
+!     - IDENTIFY ALL ELEMENTS WITHIN THE POND
+!
+!     ~~~> FOR EACH ELEMENT WITHIN THIS MESH
+      DO IELEM = 1,NELEM
+!
+!     ~~~> FOR EACH SEGMENT AROUND THIS ELEMENT
+        INSIDE = .TRUE.
+        DO J = 1,3
+          IPOIN = IKLE(IELEM,J)
+          INSIDE = INSIDE .AND. INPOLY( X(IPOIN),Y(IPOIN),
+     &      OBS_PLY%XPOLY(OBS_PLY%P(OID):),
+     &      OBS_PLY%YPOLY(OBS_PLY%P(OID):), NP )
+        ENDDO
+!
+!     ~~~> FOUND AN ELEMENT WITHIN THE POND, TAG THE NODES
+        IF( INSIDE ) THEN
+          MSK_OBS_ID(IELEM) = OID
+          DO J = 1,3
+            MSK_PND%I(IKLE(IELEM,J)) = OID
+          ENDDO
+        ENDIF
+!
+      ENDDO   ! IELEM = 1,NELEM
+!
+!     EXCHANGE MAXIMUMS BETWEEN PROCESSORS
+      IF( NCSIZE.GT.1 ) THEN
+        CALL PARCOM2I( MSK_PND%I,MSK_PND%I,MSK_PND%I,
+     &                 NPOIN,1,3,1,MESH )
+      ENDIF
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE SET_OBS_PONDSWAY
 !
 !======================================================================
 !
@@ -316,6 +425,7 @@
         DO J = 1,3
           I1 = IKLE(IELEM,J)
           I2 = IKLE(IELEM,MOD(J,3)+1)
+          IF( (MSK_PND%I(I1)*MSK_PND%I(I2)).NE.0 ) CYCLE
           CROSS = .FALSE.
 !
 !     ~~~> FOR EACH LINE OF THE POLYLINE
@@ -380,6 +490,8 @@
 !
 !     ~~~> FOR EACH NODE WITHIN THIS MESH
       DO IPOIN = 1,NPOIN
+        IF( MSK_PND%I(IPOIN).NE.0 ) CYCLE
+!
         IF( MSK_OBS_WAVE%I(IPOIN).EQ.0 ) THEN
 !
           DIST = HUGE(O%EPAI)
@@ -550,7 +662,7 @@
 !
 !     FINAL COVERING OF POINTS SET FOR WAVE = 0
       DO IPOIN = 1,NPOIN
-        IF( MSK_OBS_ZERO%I(IPOIN).EQ.1 ) THEN
+        IF( MSK_OBS_ZERO%I(IPOIN).EQ.1 .OR. MSK_PND%I(IPOIN).NE.0 ) THEN
           MSK_OBS_WAVE%I(IPOIN) = 0
         ENDIF
         MSK_OBS_SURF%R(IPOIN) = 0.D0
@@ -902,7 +1014,7 @@
                      SUBROUTINE SET_OBS_BLOCKAGE
 !                    ***************************
 !
-     &( O,NELEM )
+     &( NELEM,NELMSK,IEMSK )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -918,7 +1030,6 @@
 !+        FIRST IMPLEMENTATION
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O          |-->| OBSTACLE
 !| NELEM      |-->| NUMBER OF ELEMENTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -929,14 +1040,11 @@
 !
 !-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: O
       INTEGER, INTENT(IN) :: NELEM
+      INTEGER, INTENT(INOUT) :: NELMSK
+      INTEGER, ALLOCATABLE, DIMENSION(:) :: IEMSK
 !
       INTEGER IELEM,NE
-!      INTEGER I,J, IP,NE,NG
-!
-!      INTEGER P_IMAX,P_IMIN
-!      EXTERNAL P_IMAX,P_IMIN
 !
 !-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -952,8 +1060,8 @@
 !     _________________________________________________________________
 !     MEMORY ALLOCATION
 !
-      O%NELMSK = NE
-      ALLOCATE( O%IEMSK(NE) )
+      NELMSK = NE
+      ALLOCATE( IEMSK(NE) )
 !     _________________________________________________________________
 !     FILL-IN THE BLANKS
 !
@@ -961,7 +1069,7 @@
       DO IELEM = 1,NELEM
         IF( MSK_OBS_ID(IELEM).GT.0 ) THEN
           NE = NE + 1
-          O%IEMSK(NE) = IELEM
+          IEMSK(NE) = IELEM
         ENDIF
       ENDDO
 !
@@ -1340,6 +1448,36 @@
         ENDDO
 !
       ENDDO
+!
+!----------------------------------------------------------------------
+!
+!     CHECK FOR STORAGE POND
+!
+      IF( O%ISPOND ) THEN
+!       _______________________________________________________________
+!       MIN AND MAX WAVES
+        NI = 0
+        NJ = 0
+        DO I = 1,O%NPOIN
+          IF( ABS(O%WAVES(I)).NE.1 ) CYCLE
+          NI = MAX( NI,O%WAVES(I) )
+          NJ = MIN( NJ,O%WAVES(I) )
+        ENDDO
+        IF( NCSIZE.GT.1 ) THEN
+          NI = P_IMAX(NI)
+          NJ = P_IMIN(NJ)
+        ENDIF
+!       _______________________________________________________________
+!       SIDE CHECKS
+        IF( NI*NJ.NE.0 ) THEN
+          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_SURROUND'
+          WRITE(LU,*) '    YOU HAVE A CONNECTION TO A POND BUT NODES'
+          WRITE(LU,*) '    ARE PRESENT ON BOTH SIDE OF : ',O%NAME
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+!
+      ENDIF
 !
 !----------------------------------------------------------------------
 !
@@ -1888,60 +2026,76 @@
 !----------------------------------------------------------------------
 !
       ALLOCATE( O%ROOTS(O%NPOIN) )
-      O%ROOTS = 0
-!     _________________________________________________________________
-!     COUNTING FOR MEMORY ALLOCATION
-      DO I = 1,O%NPOIN
-        IF( ABS(O%WAVES(I)).NE.1 .OR. O%UNIQS(I).EQ.0 ) CYCLE
+      O%NPAIRS = 0
 !
-        DIST = HUGE(1.D0)
-        WAVE = O%WAVES(I)
+      IF( O%ISPOND ) THEN
 !
-!       FIRST, SEARCH THE TARGETTED DISTANCE FOR NODE I
-        DO J = 1,O%NPOIN
-          IF( O%WAVES(J)+WAVE.EQ.0 ) THEN
-            DIST = MIN( DIST,ABS(O%DPOLY(I)-O%DPOLY(J)) )
-          ENDIF
+        O%ROOTS = 1
+!       _______________________________________________________________
+!       COUNT PAIRS ON THE ABS, THERE SHOULD ONLY BE ONE SIGN VALID
+        DO I = 1,O%NPOIN
+          IF( ABS(O%WAVES(I)).EQ.1 ) O%NPAIRS = O%NPAIRS + 1
         ENDDO
 !
-!       THEN, COUNT PAIRS, ONLY CONSIDERING UNIQS
-        DO J = 1,O%NPOIN
-          IF( O%WAVES(J)+WAVE.EQ.0 .AND. O%UNIQS(J).EQ.1 ) THEN
-            DET = ABS(O%DPOLY(I)-O%DPOLY(J))
-            IF( ABS(DET-DIST).LT.1.D-6 ) THEN
+      ELSE
 !
-              IF( I.LT.J ) THEN
-!               PAIR I -> J
-                O%ROOTS(I) = O%ROOTS(I) + 1
-!               PAIR J -> I
-                O%ROOTS(J) = O%ROOTS(J) + 1
-              ELSE
-!               PAIR J -> I ?
-                DJST = HUGE(1.D0)
-                DO K = 1,O%NPOIN
-                  IF( O%WAVES(J)+O%WAVES(K).EQ.0 ) THEN
-                    DJST = MIN( DJST,ABS(O%DPOLY(J)-O%DPOLY(K)) )
-                  ENDIF
-                ENDDO
-                IF( DJST.LT.DIST ) THEN
+        O%ROOTS = 0
+!       _______________________________________________________________
+!       COUNTING FOR MEMORY ALLOCATION
+        DO I = 1,O%NPOIN
+          IF( ABS(O%WAVES(I)).NE.1 .OR. O%UNIQS(I).EQ.0 ) CYCLE
+!
+          DIST = HUGE(1.D0)
+          WAVE = O%WAVES(I)
+!
+!         FIRST, SEARCH THE TARGETTED DISTANCE FOR NODE I
+          DO J = 1,O%NPOIN
+            IF( O%WAVES(J)+WAVE.EQ.0 ) THEN
+              DIST = MIN( DIST,ABS(O%DPOLY(I)-O%DPOLY(J)) )
+            ENDIF
+          ENDDO
+!
+!         THEN, COUNT PAIRS, ONLY CONSIDERING UNIQS
+          DO J = 1,O%NPOIN
+            IF( O%WAVES(J)+WAVE.EQ.0 .AND. O%UNIQS(J).EQ.1 ) THEN
+              DET = ABS(O%DPOLY(I)-O%DPOLY(J))
+              IF( ABS(DET-DIST).LT.1.D-6 ) THEN
+!
+                IF( I.LT.J ) THEN
 !                 PAIR I -> J
                   O%ROOTS(I) = O%ROOTS(I) + 1
 !                 PAIR J -> I
                   O%ROOTS(J) = O%ROOTS(J) + 1
+                ELSE
+!                 PAIR J -> I ?
+                  DJST = HUGE(1.D0)
+                  DO K = 1,O%NPOIN
+                    IF( O%WAVES(J)+O%WAVES(K).EQ.0 ) THEN
+                      DJST = MIN( DJST,ABS(O%DPOLY(J)-O%DPOLY(K)) )
+                    ENDIF
+                  ENDDO
+                  IF( DJST.LT.DIST ) THEN
+!                   PAIR I -> J
+                    O%ROOTS(I) = O%ROOTS(I) + 1
+!                   PAIR J -> I
+                    O%ROOTS(J) = O%ROOTS(J) + 1
+                  ENDIF
                 ENDIF
-              ENDIF
 !
+              ENDIF
             ENDIF
-          ENDIF
+          ENDDO
+!
+        ENDDO
+!       _______________________________________________________________
+!       COUNT PAIRS
+        DO I = 1,O%NPOIN
+          IF( O%WAVES(I).GT.0 ) O%NPAIRS = O%NPAIRS + O%ROOTS(I)
         ENDDO
 !
-      ENDDO
+      ENDIF ! ( O%ISPOND )
 !     _________________________________________________________________
 !     MEMORY ALLOCATION
-      O%NPAIRS = 0
-      DO I = 1,O%NPOIN
-        IF( O%WAVES(I).GT.0 ) O%NPAIRS = O%NPAIRS + O%ROOTS(I)
-      ENDDO
       ALLOCATE( O%PAIRS(O%NPAIRS) )
       DO I = 1,O%NPAIRS
         O%PAIRS(I)%PU = 0
@@ -1964,46 +2118,49 @@
       ENDDO
       O%NPAIRS = 0
 !     _________________________________________________________________
-!     MAKING FRIENDS
-      DO I = 1,O%NPOIN
-        IF( ABS(O%WAVES(I)).NE.1 .OR. O%UNIQS(I).EQ.0 ) CYCLE
+!     MAKING FRIENDS (OR JUMPING INTO THE POND)
 !
-        DIST = HUGE(1.D0)
-        WAVE = O%WAVES(I)
+      IF( O%ISPOND ) THEN
 !
-!       FIRST, SEARCH THE TARGETTED DISTANCE FOR NODE I
-        DO J = 1,O%NPOIN
-          IF( O%WAVES(J)+WAVE.EQ.0 ) THEN
-            DIST = MIN( DIST,ABS(O%DPOLY(I)-O%DPOLY(J)) )
+        DO I = 1,O%NPOIN
+          IF( ABS(O%WAVES(I)).EQ.1 ) THEN
+!
+            O%NPAIRS = O%NPAIRS + 1
+            O%PAIRS(O%NPAIRS)%WAVE = ABS(O%WAVES(I))
+!           YOU KEEP THE ORIENTATION OF THE OBSTACLE
+            IF( O%WAVES(I).GT.0 ) THEN
+              O%PAIRS(O%NPAIRS)%PU = I
+              O%PAIRS(O%NPAIRS)%PD = 0
+            ELSE
+              O%PAIRS(O%NPAIRS)%PU = 0
+              O%PAIRS(O%NPAIRS)%PD = I
+            ENDIF
+!
           ENDIF
         ENDDO
 !
-!       THEN, COUNT PAIRS
-        DO J = 1,O%NPOIN
-          IF( O%WAVES(J)+WAVE.EQ.0 .AND. O%UNIQS(J).EQ.1 ) THEN
-            DET = ABS(O%DPOLY(I)-O%DPOLY(J))
-            IF( ABS(DET-DIST).LT.1.D-6 ) THEN
+      ELSE
 !
-              IF( I.LT.J ) THEN
-!               PAIR I <-> J
-                O%NPAIRS = O%NPAIRS + 1
-                IF( WAVE.GT.0 ) THEN
-                  O%PAIRS(O%NPAIRS)%PU = I
-                  O%PAIRS(O%NPAIRS)%PD = J
-                ELSE
-                  O%PAIRS(O%NPAIRS)%PU = J
-                  O%PAIRS(O%NPAIRS)%PD = I
-                ENDIF
-                O%PAIRS(O%NPAIRS)%WAVE = ABS(WAVE)
-              ELSE
-!               PAIR J -> I ?
-                DJST = HUGE(1.D0)
-                DO K = 1,O%NPOIN
-                  IF( O%WAVES(J)+O%WAVES(K).EQ.0 ) THEN
-                    DJST = MIN( DJST,ABS(O%DPOLY(J)-O%DPOLY(K)) )
-                  ENDIF
-                ENDDO
-                IF( DJST.LT.DIST ) THEN
+        DO I = 1,O%NPOIN
+          IF( ABS(O%WAVES(I)).NE.1 .OR. O%UNIQS(I).EQ.0 ) CYCLE
+!
+          DIST = HUGE(1.D0)
+          WAVE = O%WAVES(I)
+!
+!         FIRST, SEARCH THE TARGETTED DISTANCE FOR NODE I
+          DO J = 1,O%NPOIN
+            IF( O%WAVES(J)+WAVE.EQ.0 ) THEN
+              DIST = MIN( DIST,ABS(O%DPOLY(I)-O%DPOLY(J)) )
+            ENDIF
+          ENDDO
+!
+!         THEN, COUNT PAIRS
+          DO J = 1,O%NPOIN
+            IF( O%WAVES(J)+WAVE.EQ.0 .AND. O%UNIQS(J).EQ.1 ) THEN
+              DET = ABS(O%DPOLY(I)-O%DPOLY(J))
+              IF( ABS(DET-DIST).LT.1.D-6 ) THEN
+!
+                IF( I.LT.J ) THEN
 !                 PAIR I <-> J
                   O%NPAIRS = O%NPAIRS + 1
                   IF( WAVE.GT.0 ) THEN
@@ -2014,38 +2171,74 @@
                     O%PAIRS(O%NPAIRS)%PD = I
                   ENDIF
                   O%PAIRS(O%NPAIRS)%WAVE = ABS(WAVE)
+                ELSE
+!                 PAIR J -> I ?
+                  DJST = HUGE(1.D0)
+                  DO K = 1,O%NPOIN
+                    IF( O%WAVES(J)+O%WAVES(K).EQ.0 ) THEN
+                      DJST = MIN( DJST,ABS(O%DPOLY(J)-O%DPOLY(K)) )
+                    ENDIF
+                  ENDDO
+                  IF( DJST.LT.DIST ) THEN
+!                   PAIR I <-> J
+                    O%NPAIRS = O%NPAIRS + 1
+                    IF( WAVE.GT.0 ) THEN
+                      O%PAIRS(O%NPAIRS)%PU = I
+                      O%PAIRS(O%NPAIRS)%PD = J
+                    ELSE
+                      O%PAIRS(O%NPAIRS)%PU = J
+                      O%PAIRS(O%NPAIRS)%PD = I
+                    ENDIF
+                    O%PAIRS(O%NPAIRS)%WAVE = ABS(WAVE)
+                  ENDIF
                 ENDIF
-              ENDIF
 !
+              ENDIF
             ENDIF
-          ENDIF
+          ENDDO
+!
         ENDDO
 !
-      ENDDO
+      ENDIF ! ( O%ISPOND )
 !
 !     _________________________________________________________________
-!     CORRECTION WIDTH
+!     CORRECTION WIDTH - ALL PROCESSORS ARE EQUALS
 !
       IF( O%WIDTH.GT.0.D0 ) THEN
 !
         SUMW = 0.D0
         DO I = 1,O%NPAIRS
           J = O%PAIRS(I)%PU
+          IF( J.NE.0 ) THEN
+            IF( ABS(O%WAVES(J)).EQ.1 .AND. O%UNIQS(J).EQ.1 ) THEN
+              SUMW = SUMW + O%WIDTHS(J)/O%ROOTS(J)
+            ENDIF
+          ENDIF
           K = O%PAIRS(I)%PD
-          IF( O%WAVES(J).EQ.1 .AND. O%UNIQS(J).EQ.1 ) THEN
-            SUMW = SUMW +
-     &        ( O%WIDTHS(J)/O%ROOTS(J) + O%WIDTHS(K)/O%ROOTS(K) )
+          IF( K.NE.0 ) THEN
+            IF( ABS(O%WAVES(K)).EQ.1 .AND. O%UNIQS(K).EQ.1 ) THEN
+              SUMW = SUMW + O%WIDTHS(K)/O%ROOTS(K)
+            ENDIF
           ENDIF
         ENDDO
         SUMW = O%WIDTH / SUMW
 !
         DO I = 1,O%NPAIRS
+          DET = 0.D0
           J = O%PAIRS(I)%PU
-          K = O%PAIRS(I)%PD
-          IF( O%WAVES(J).EQ.1 .AND. O%UNIQS(J).EQ.1 ) THEN
-            O%PAIRS(I)%WIDTH = SUMW *
-     &        ( O%WIDTHS(J)/O%ROOTS(J) + O%WIDTHS(K)/O%ROOTS(K) )
+          IF( J.NE.0 ) THEN
+            IF( ABS(O%WAVES(J)).EQ.1 .AND. O%UNIQS(J).EQ.1 ) THEN
+              DET = DET + O%WIDTHS(J)/O%ROOTS(J)
+            ENDIF
           ENDIF
+!          DET = DET + O%WIDTHS(J)/O%ROOTS(J)
+          K = O%PAIRS(I)%PD
+          IF( K.NE.0 ) THEN
+            IF( ABS(O%WAVES(K)).EQ.1 .AND. O%UNIQS(K).EQ.1 ) THEN
+              DET = DET + O%WIDTHS(K)/O%ROOTS(K)
+            ENDIF
+          ENDIF
+          O%PAIRS(I)%WIDTH = SUMW * DET
         ENDDO
 !
       ENDIF
@@ -2183,27 +2376,36 @@
 !
 !-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!     THE PRICE OF SAVING MEMORY
-      KMATE = 0
-      DO KPOIN = 1,O%NMATES
-        IF( O%MATES(KPOIN)%PM.EQ.IPOIN ) KMATE = KPOIN
-      ENDDO
+!     CASE WITHOUT MATES, VALID ONLY FOR WATER LEVEL
+      IF( IPOIN.EQ.0 .AND. O%ISPOND ) THEN
+        S_SMOOTH = O%POND%WLVL
 !
-!     GATHERING MATES
-      IF( KMATE.EQ.0 ) THEN
-        S_SMOOTH = VAR(IPOIN)
-      ELSEIF( O%MATES(KMATE)%DIMS.GT.0 ) THEN
-        S_SMOOTH = VAR(IPOIN)
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ELSE
-        V = VAR(IPOIN)*O%SURFAC(IPOIN)
-        A = O%SURFAC(IPOIN)
-        DO KPOIN = 1,O%MATES(KMATE)%DIMS
-          IMATE = O%MATES(KMATE)%S(KPOIN)
-          V = V + VAR(IMATE)*O%SURFAC(IMATE)
-          A = A + O%SURFAC(IMATE)
+!
+!       THE PRICE OF SAVING MEMORY
+        KMATE = 0
+        DO KPOIN = 1,O%NMATES
+          IF( O%MATES(KPOIN)%PM.EQ.IPOIN ) KMATE = KPOIN
         ENDDO
-        S_SMOOTH = V / A
-      ENDIF
+!
+!       GATHERING MATES
+        IF( KMATE.EQ.0 ) THEN
+          S_SMOOTH = VAR(IPOIN)
+        ELSEIF( O%MATES(KMATE)%DIMS.GT.0 ) THEN
+          S_SMOOTH = VAR(IPOIN)
+        ELSE
+          V = VAR(IPOIN)*O%SURFAC(IPOIN)
+          A = O%SURFAC(IPOIN)
+          DO KPOIN = 1,O%MATES(KMATE)%DIMS
+            IMATE = O%MATES(KMATE)%S(KPOIN)
+            V = V + VAR(IMATE)*O%SURFAC(IMATE)
+            A = A + O%SURFAC(IMATE)
+          ENDDO
+          S_SMOOTH = V / A
+        ENDIF
+!
+      ENDIF ! ( IPPOIN.EQ.0 )
 !
 !----------------------------------------------------------------------
 !
@@ -2241,7 +2443,7 @@
       INTEGER NPOLY,NPOIN
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!     
+!
       OBS_PLY%NPOLY = NPOLY
       OBS_PLY%NPOIN = NPOIN
 !
@@ -2292,7 +2494,7 @@
       INTEGER NPOLY,NPOIN
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!     
+!
       OBS_PLY%NPOLY = NPOLY
       OBS_PLY%NPOIN = NPOIN
 !
@@ -2407,7 +2609,7 @@
       TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: O
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!     
+!
 !
 !----------------------------------------------------------------------
 !
@@ -2483,17 +2685,17 @@
 !
       IF (NCSIZE.GT.1) THEN
         DO I = 1,VAR%NPOIN
-!          
+!
           DET = VAR%H(I)
           DET = P_DMIN( DET )
           VAR%H(I) = P_DMAX( VAR%H(I) )
           VAR%H(I) = VAR%H(I) + DET
-!          
+!
           DET = VAR%U(I)
           DET = P_DMIN( DET )
           VAR%U(I) = P_DMAX( VAR%U(I) )
           VAR%U(I) = VAR%U(I) + DET
-!          
+!
           DET = VAR%V(I)
           DET = P_DMIN( DET )
           VAR%V(I) = P_DMAX( VAR%V(I) )
@@ -2505,12 +2707,12 @@
             VAR%T(ITRAC,I) = P_DMAX( VAR%T(ITRAC,I) )
             VAR%T(ITRAC,I) = VAR%T(ITRAC,I) + DET
           ENDDO
-!   
+!
           DET = VAR%ZF(I)
           DET = P_DMIN( DET )
           VAR%ZF(I) = P_DMAX( VAR%ZF(I) )
           VAR%ZF(I) = VAR%ZF(I) + DET
-!   
+!
         ENDDO
       ENDIF
 !

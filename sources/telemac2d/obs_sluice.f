@@ -30,7 +30,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, ONLY : IPID, BIEF_OBJ
-      USE OBS_GEOMETRY, ONLY : 
+      USE OBS_GEOMETRY, ONLY :
      &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
       IMPLICIT NONE
@@ -48,9 +48,10 @@
         INTEGER OLAW,NOBS
         DOUBLE PRECISION A1SLUICE, A0SLUICE, CWSLUICE
         DOUBLE PRECISION ALPHAEBB, ALPHAFLOOD
+        CHARACTER(LEN=32) NPOND
 !
-        INTEGER :: NWORD = 10
-        CHARACTER(LEN=32) :: KWORD(10) = (/
+        INTEGER :: NWORD = 11
+        CHARACTER(LEN=32) :: KWORD(11) = (/
      &    'TYPE OF HYDRAULIC LAW           ' ,    !  1: OLAW
      &    'NUMBER OF SLUICES WITHIN        ' ,    !  2: NOBS
      &    'SLUICE THROAT AREA              ' ,    !  3: A1SLUICE
@@ -60,7 +61,8 @@
      &    'DISCHARGE COEFFICIENT ON FLOOD  ' ,    !  7: ALPHAFLOOD
      &    'TIME RELAXATION FACTOR          ' ,    !  8: GEO%ALAX
      &    'NUMBER OF RELAXATION STEPS      ' ,    !  9: GEO%NLAX
-     &    'DISTANCE OF INFLUENCE           ' /)   ! 10: GEO%EINF
+     &    'DISTANCE OF INFLUENCE           ' ,    ! 10: GEO%EINF
+     &    'NAME OF THE PAIRED STORAGE POND ' /)   ! 11: NPOND
 !
         TYPE(OBJ_OBSTACLE) :: GEO
         TYPE(OBJ_VARIABLES) :: VAR
@@ -166,6 +168,7 @@
       OBS_SLU(J)%GEO%ALAX = 0.95D0
       OBS_SLU(J)%GEO%NLAX = 4
       OBS_SLU(J)%GEO%EINF =  OBS_SLU(J)%GEO%EPAI
+      OBS_SLU(J)%NPOND = ''
       OBS_SLU(J)%VAR%DEJA = .FALSE.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -229,6 +232,8 @@
         READ(STRING(K3:K4),*) OBS_SLU(J)%GEO%NLAX
       ELSEIF( K.EQ.10 ) THEN
         READ(STRING(K3:K4),*) OBS_SLU(J)%GEO%EINF
+      ELSEIF( K.EQ.11 ) THEN
+        READ(STRING(K3:K4),*) OBS_SLU(J)%NPOND
       ELSE
         BACKSPACE(IFIC)
         RETURN
@@ -250,7 +255,7 @@
                         SUBROUTINE GET_SLU_FLOWRATE
 !                       ***************************
 !
-     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,NPOIN,ENTET )
+     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,DT,NPOIN,ENTET )
 !
 !**********************************************************************
 ! BIEF   V8P4
@@ -280,7 +285,7 @@
       TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
       INTEGER, INTENT(IN) :: NPOIN,LT
       LOGICAL, INTENT(IN) :: ENTET
-      DOUBLE PRECISION, INTENT(IN) :: AT, GRAV
+      DOUBLE PRECISION, INTENT(IN) :: AT,DT, GRAV
       DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
@@ -302,7 +307,7 @@
                         SUBROUTINE GET_SLU_TRACRATE
 !                       ***************************
 !
-     &( GEO,VAR,TEXP,TIMP,DT,HPROP,NPOIN,ENTET )
+     &( GEO,VAR,TSCEXP,DT,HPROP,NPOIN,ENTET )
 !
 !**********************************************************************
 ! BIEF   V8P4
@@ -334,7 +339,7 @@
       LOGICAL, INTENT(IN) :: ENTET
       DOUBLE PRECISION, INTENT(IN)  :: DT
       DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TSCEXP
 !
 !      INTEGER I, N1,N2, NE, IP
 !

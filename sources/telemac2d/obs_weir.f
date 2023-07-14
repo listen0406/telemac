@@ -39,7 +39,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, ONLY : IPID, BIEF_OBJ
-      USE OBS_GEOMETRY, ONLY : 
+      USE OBS_GEOMETRY, ONLY :
      &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
       IMPLICIT NONE
@@ -53,9 +53,10 @@
 !
         INTEGER OLAW,DLAW
         DOUBLE PRECISION YS,YP, ALPHA,THETA,GAMMA
+        CHARACTER(LEN=32) NPOND
 !
-        INTEGER :: NWORD = 11
-        CHARACTER(LEN=32) :: KWORD(11) = (/
+        INTEGER :: NWORD = 12
+        CHARACTER(LEN=32) :: KWORD(12) = (/
      &    'TYPE OF HYDRAULIC LAW           ' ,    !  1: OLAW
      &    'OPEN WIDTH                      ' ,    !  2: GEO%WIDTH
      &    'CREST ELEVATION                 ' ,    !  3: YS
@@ -66,7 +67,8 @@
      &    'ANGLE OF TILTATION              ' ,    !  8: GAMMA
      &    'TIME RELAXATION FACTOR          ' ,    !  9: GEO%ALAX
      &    'NUMBER OF RELAXATION STEPS      ' ,    ! 10: GEO%NLAX
-     &    'DISTANCE OF INFLUENCE           ' /)   ! 11: GEO%EINF
+     &    'DISTANCE OF INFLUENCE           ' ,    ! 11: GEO%EINF
+     &    'NAME OF THE PAIRED STORAGE POND ' /)   ! 12: NPOND
 !
         TYPE(OBJ_OBSTACLE) :: GEO
         TYPE(OBJ_VARIABLES) :: VAR
@@ -356,6 +358,8 @@
       OBS_WEI(J)%GEO%ALAX = 0.95D0
       OBS_WEI(J)%GEO%NLAX = 4
       OBS_WEI(J)%GEO%EINF = OBS_WEI(J)%GEO%EPAI
+      OBS_WEI(J)%NPOND = ''
+      OBS_WEI(J)%GEO%ISPOND = .FALSE.
       OBS_WEI(J)%VAR%DEJA = .FALSE.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -421,6 +425,9 @@
         READ(STRING(K3:K4),*) OBS_WEI(J)%GEO%NLAX
       ELSEIF( K.EQ.11 ) THEN
         READ(STRING(K3:K4),*) OBS_WEI(J)%GEO%EINF
+      ELSEIF( K.EQ.12 ) THEN
+        OBS_WEI(J)%NPOND(1:) = STRING(K3:K4)
+        OBS_WEI(J)%GEO%ISPOND = .TRUE.
       ELSE
         BACKSPACE(IFIC)
         RETURN
@@ -442,13 +449,13 @@
                         SUBROUTINE GET_WEI_FLOWRATE
 !                       ***************************
 !
-     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,NPOIN,ENTET )
+     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,DT,NPOIN,ENTET )
 !
 !**********************************************************************
 ! BIEF   V8P3
 !**********************************************************************
 !
-!brief    Set the flow 1D transfer through all PAIRs, calling on 
+!brief    Set the flow 1D transfer through all PAIRs, calling on
 !+        GET_WEI_HYDRAULICS multiple times.
 !
 !history  S.E. BOURBAN (EDF R&D)
@@ -473,7 +480,7 @@
       TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
       INTEGER, INTENT(IN) :: NPOIN,LT
       LOGICAL, INTENT(IN) :: ENTET
-      DOUBLE PRECISION, INTENT(IN) :: AT, GRAV
+      DOUBLE PRECISION, INTENT(IN) :: AT,DT, GRAV
       DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
@@ -494,16 +501,29 @@
 !
 !       ~~~> UPSTREAM AND DOWNSTREAM LEVELS AND DYNAMIC LOADS
         PU = GEO%PAIRS(JPAIR)%PU
-        PD = GEO%PAIRS(JPAIR)%PD
+        IF( PU.EQ.0 ) THEN
+          HU = S_SMOOTH( 0,VAR%H,NT,GEO )
+          UU = 0.D0
+          VU = 0.D0
+        ELSE
+          HU = S_SMOOTH( PU,VAR%H,NT,GEO )
+     &         + S_SMOOTH( PU,VAR%ZF,NT,GEO )
+          UU = S_SMOOTH( PU,VAR%U,NT,GEO )
+          VU = S_SMOOTH( PU,VAR%V,NT,GEO )
+        ENDIF
 !
-        HU = S_SMOOTH( PU,VAR%H,NT,GEO )
-     &       + S_SMOOTH( PU,VAR%ZF,NT,GEO )
+        PD = GEO%PAIRS(JPAIR)%PD
+        IF( PD.EQ.0 ) THEN
+          HD = S_SMOOTH( 0,VAR%H,NT,GEO )
+          UD = 0.D0
+          VD = 0.D0
+        ELSE
         HD = S_SMOOTH( PD,VAR%H,NT,GEO )
-     &       + S_SMOOTH( PD,VAR%ZF,NT,GEO )
-        UU = S_SMOOTH( PU,VAR%U,NT,GEO )
+     &         + S_SMOOTH( PD,VAR%ZF,NT,GEO )
         UD = S_SMOOTH( PD,VAR%U,NT,GEO )
-        VU = S_SMOOTH( PU,VAR%V,NT,GEO )
         VD = S_SMOOTH( PD,VAR%V,NT,GEO )
+        ENDIF
+!
         UVU = ( UU**2+VU**2 )/( 2.D0*GRAV )
         UVD = ( UD**2+VD**2 )/( 2.D0*GRAV )
 !
@@ -513,18 +533,24 @@
         QIJ = GET_WEI_HYDRAULICS( AT,LT,GRAV,GEO%OBJ,HU,HD,UVU,UVD )
         QIJ = T_SMOOTH( QIJ,JPAIR,'   ',GEO )
 !
-!       ~~~> NODE NUMBERS ON THE LOCAL MESH
-        JPOIN = GEO%IPOIN(PU)
-        KPOIN = GEO%IPOIN(PD)
-!
 !       ~~~> APPLY CHANGES TO THE CONTINUITY SOURCE TERMS
+        IF( PU.EQ.0 ) THEN
+          GEO%POND%SUMV = GEO%POND%SUMV - QIJ*WIDTH*DT
+        ELSE
+        JPOIN = GEO%IPOIN(PU)
         IF( GEO%IPID(PU).EQ.IPID ) THEN
            SMH(JPOIN) = SMH(JPOIN)
-     &              - QIJ*WIDTH / GEO%SURFAC(PU)
+     &                - QIJ*WIDTH / GEO%SURFAC(PU)
         ENDIF
+        ENDIF
+        IF( PD.EQ.0 ) THEN
+          GEO%POND%SUMV = GEO%POND%SUMV + QIJ*WIDTH*DT
+        ELSE
+          KPOIN = GEO%IPOIN(PD)
         IF( GEO%IPID(PD).EQ.IPID ) THEN
            SMH(KPOIN) = SMH(KPOIN)
-     &              + QIJ*WIDTH / GEO%SURFAC(PD)
+     &                + QIJ*WIDTH / GEO%SURFAC(PD)
+        ENDIF
         ENDIF
 !
 !       ~~~> APPLY CHANGES TO THE MOMENTUM SOURCE TERMS
@@ -532,7 +558,7 @@
 !       ~~~> SUMS UP FOR WRITE UP
 !
         IF( ENTET ) THEN
-          SUMQ = SUMQ + ABS(QIJ)*WIDTH
+          SUMQ = SUMQ + QIJ*WIDTH ! NO ABS HERE = NET FLUX
         ENDIF
 !
       ENDDO ! JPAIR = 1,NPAIRS
@@ -553,7 +579,7 @@
                         SUBROUTINE GET_WEI_TRACRATE
 !                       ***************************
 !
-     &( GEO,VAR,TEXP,TIMP,DT,HPROP,NPOIN,ENTET )
+     &( GEO,VAR,TSCEXP,DT,HPROP,NPOIN,ENTET )
 !
 !**********************************************************************
 ! BIEF   V8P4
@@ -585,19 +611,19 @@
       LOGICAL, INTENT(IN) :: ENTET
       DOUBLE PRECISION, INTENT(IN)  :: DT
       DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TSCEXP
 !
-      INTEGER JPAIR,NT,ITRAC
+      INTEGER JPAIR,ITRAC
       INTEGER JPOIN,KPOIN,WAVE, PU,PD
-      DOUBLE PRECISION TU,TD,QIJ
+      DOUBLE PRECISION TU,TD,QIJ,WIDTH
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      NT = GEO%NPOIN
-      DO ITRAC = 1,VAR%NTRAC
-        TEXP%ADR(ITRAC)%P%TYPR='Q'
-        TIMP%ADR(ITRAC)%P%TYPR='Q'
-      ENDDO
+!      NT = GEO%NPOIN
+!      DO ITRAC = 1,VAR%NTRAC
+!        TEXP%ADR(ITRAC)%P%TYPR='Q'
+!        TIMP%ADR(ITRAC)%P%TYPR='Q'
+!      ENDDO
 !
       DO JPAIR = 1,GEO%NPAIRS
         WAVE = GEO%PAIRS(JPAIR)%WAVE
@@ -605,6 +631,7 @@
 !
 !       ~~~> RECORDED FLOW THROUGH THE PAIR
         QIJ = GEO%RELAX(JPAIR,1)%VLAX(1)
+        WIDTH = GEO%PAIRS(JPAIR)%WIDTH
 !
 !       ~~~> NODE NUMBERS ON THE LOCAL MESH DEPENDING ON THE FLUX
         IF( QIJ.GE.0.D0 ) THEN
@@ -614,24 +641,29 @@
           PU = GEO%PAIRS(JPAIR)%PD
           PD = GEO%PAIRS(JPAIR)%PU
         ENDIF
-        JPOIN = GEO%IPOIN(PU)
-        KPOIN = GEO%IPOIN(PD)
-!       TU = VAR%T(ITRAC,PU)
-!       TD = VAR%T(ITRAC,PD)
 !
-!       ~~~> APPLY CHANGES TO THE MASS CONSERVATION TERMS
-        IF( GEO%IPID(PU).EQ.IPID ) THEN
-          DO ITRAC = 1,VAR%NTRAC
-!            TIMP%ADR(ITRAC)%P%R(JPOIN) =   ! I DO NOT THINK SO !
-!     &        TIMP%ADR(ITRAC)%P%R(JPOIN) + VAR%T(ITRAC,PU)/HPROP(JPOIN))
-          ENDDO
-        ENDIF
-        IF( GEO%IPID(PD).EQ.IPID ) THEN
-          IF( HPROP(KPOIN).LT.1.D-12 ) THEN
+!       ~~~> APPLY CHANGES TO THE DOWNSTREAM MASS CONSERVATION TERMS
+        IF( PD.EQ.0 ) THEN
+          IF( GEO%POND%SUMV.GT.1.D-6 ) THEN
+!           GEO%POND%SUMV != 0 ALLWAYS AT THIS STAGE
             DO ITRAC = 1,VAR%NTRAC
-              TEXP%ADR(ITRAC)%P%R(KPOIN) = TEXP%ADR(ITRAC)%P%R(KPOIN) +
-     &          VAR%T(ITRAC,PU) * ABS(QIJ)*WIDTH /
-     &            ( HPROP(KPOIN)*GEO%SURFAC(PD) )
+              GEO%POND%T(ITRAC) = ( GEO%POND%T(ITRAC)*GEO%POND%SUMV +
+     &          VAR%T(ITRAC,PU) * ABS(QIJ)*WIDTH*DT ) /
+     &          ( GEO%POND%SUMV + ABS(QIJ)*WIDTH*DT )
+            ENDDO
+          ENDIF
+        ELSEIF( GEO%IPID(PD).EQ.IPID ) THEN
+          KPOIN = GEO%IPOIN(PD)
+          IF( PU.EQ.0 ) THEN
+            DO ITRAC = 1,VAR%NTRAC
+              TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &          TSCEXP%ADR(ITRAC)%P%R(KPOIN) + GEO%POND%T(ITRAC)
+!              * ABS(QIJ)*WIDTH / ( HPROP(KPOIN)*GEO%SURFAC(PD) )
+            ENDDO
+          ELSE
+            DO ITRAC = 1,VAR%NTRAC
+              TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &          TSCEXP%ADR(ITRAC)%P%R(KPOIN) + VAR%T(ITRAC,PU)
             ENDDO
           ENDIF
         ENDIF
