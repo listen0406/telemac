@@ -206,10 +206,9 @@
 !    OBSTACLES
 !
 !     TEST ON OBSTACLE DIMENSION TO SET YASMH AND YASMO
-      CALL GET_OBS_TRACRATE( TEXP,TIMP,NPOIN,DT,HPROP )
+      CALL GET_OBS_TRACRATE( TSCEXP,NPOIN,DT,HPROP )
       IF(NCSIZE.GT.1) THEN
-        CALL PARCOM(TEXP,2,MESH)
-        CALL PARCOM(TIMP,2,MESH)
+        CALL PARCOM(TSCEXP,2,MESH)
       ENDIF
 !
 !=======================================================================

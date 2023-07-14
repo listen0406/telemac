@@ -47,9 +47,10 @@
 !
         INTEGER OLAW
         DOUBLE PRECISION YS,YT,YD, ALPHA
+        CHARACTER(LEN=32) NPOND
 !
-        INTEGER :: NWORD = 9
-        CHARACTER(LEN=32) :: KWORD(9) = (/
+        INTEGER :: NWORD = 10
+        CHARACTER(LEN=32) :: KWORD(10) = (/
      &    'TYPE OF HYDRAULIC LAW           ' ,    !  1: OLAW
      &    'OPEN WIDTH                      ' ,    !  2: GEO%WIDTH
      &    'CREST ELEVATION                 ' ,    !  3: YS
@@ -58,7 +59,8 @@
      &    'DISCHARGE COEFFICIENT           ' ,    !  6: ALPHA
      &    'TIME RELAXATION FACTOR          ' ,    !  7: GEO%ALAX
      &    'NUMBER OF RELAXATION STEPS      ' ,    !  8: GEO%NLAX
-     &    'DISTANCE OF INFLUENCE           ' /)   !  9: GEO%EINF
+     &    'DISTANCE OF INFLUENCE           ' ,    !  9: GEO%EINF
+     &    'NAME OF THE PAIRED STORAGE POND ' /)   ! 10: NPOND
 !
         TYPE(OBJ_OBSTACLE) :: GEO
         TYPE(OBJ_VARIABLES) :: VAR
@@ -229,6 +231,7 @@
       OBS_BDG(J)%GEO%ALAX = 0.95D0
       OBS_BDG(J)%GEO%NLAX = 4
       OBS_BDG(J)%GEO%EINF = OBS_BDG(J)%GEO%EPAI
+      OBS_BDG(J)%NPOND = ''
       OBS_BDG(J)%VAR%DEJA = .FALSE.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -290,6 +293,8 @@
         READ(STRING(K3:K4),*) OBS_BDG(J)%GEO%NLAX
       ELSEIF( K.EQ.9 ) THEN
         READ(STRING(K3:K4),*) OBS_BDG(J)%GEO%EINF
+      ELSEIF( K.EQ.10 ) THEN
+        READ(STRING(K3:K4),*) OBS_BDG(J)%NPOND
       ELSE
         BACKSPACE(IFIC)
         RETURN
@@ -311,7 +316,7 @@
                         SUBROUTINE GET_BDG_FLOWRATE
 !                       ***************************
 !
-     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,NPOIN,ENTET )
+     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,DT,NPOIN,ENTET )
 !
 !**********************************************************************
 ! BIEF   V8P4
@@ -341,7 +346,7 @@
       TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
       INTEGER, INTENT(IN) :: NPOIN,LT
       LOGICAL, INTENT(IN) :: ENTET
-      DOUBLE PRECISION, INTENT(IN) :: AT, GRAV
+      DOUBLE PRECISION, INTENT(IN) :: AT,DT, GRAV
       DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
@@ -400,7 +405,7 @@
                         SUBROUTINE GET_BDG_TRACRATE
 !                       ***************************
 !
-     &( GEO,VAR,TEXP,TIMP,DT,HPROP,NPOIN,ENTET )
+     &( GEO,VAR,TSCEXP,DT,HPROP,NPOIN,ENTET )
 !
 !**********************************************************************
 ! BIEF   V8P4
@@ -432,7 +437,7 @@
       LOGICAL, INTENT(IN) :: ENTET
       DOUBLE PRECISION, INTENT(IN)  :: DT
       DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TSCEXP
 !
 !      INTEGER I, N1,N2, NE, IP
 !

@@ -30,7 +30,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, ONLY : IPID, BIEF_OBJ
-      USE OBS_GEOMETRY, ONLY : 
+      USE OBS_GEOMETRY, ONLY :
      &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
       IMPLICIT NONE
@@ -74,9 +74,10 @@
 !
         INTEGER OLAW,OINI,OLAT
         DOUBLE PRECISION ATINI,SLINI,POSITION,DURATION,ZFEND
+        CHARACTER(LEN=32) NPOND
 !
-        INTEGER :: NWORD = 11
-        CHARACTER(LEN=32) :: KWORD(11) = (/
+        INTEGER :: NWORD = 12
+        CHARACTER(LEN=32) :: KWORD(12) = (/
      &    'TYPE OF HYDRAULIC LAW           ' ,    !  1: OLAW
      &    'OPTION FOR BREACH INITIATION    ' ,    !  2: OINI
      &    'TRIGGER TIME FOR BREACH         ' ,    !  3: ATINI
@@ -87,7 +88,8 @@
      &    'TARGET DEPTH FOR BREACH         ' ,    !  8: ZFEND
      &    'TIME RELAXATION FACTOR          ' ,    !  9: GEO%ALAX
      &    'NUMBER OF RELAXATION STEPS      ' ,    ! 10: GEO%NLAX
-     &    'DISTANCE OF INFLUENCE           ' /)   ! 11: GEO%EINF
+     &    'DISTANCE OF INFLUENCE           ' ,    ! 11: GEO%EINF
+     &    'NAME OF THE PAIRED STORAGE POND ' /)   ! 12: NPOND
 !
         TYPE(OBJ_OBSTACLE) :: GEO
         TYPE(OBJ_VARIABLES) :: VAR
@@ -194,6 +196,7 @@
       OBS_BRC(J)%GEO%ALAX = 0.95D0
       OBS_BRC(J)%GEO%NLAX = 4
       OBS_BRC(J)%GEO%EINF = OBS_BRC(J)%GEO%EPAI
+      OBS_BRC(J)%NPOND = ''
       OBS_BRC(J)%VAR%DEJA = .FALSE.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -259,6 +262,8 @@
         READ(STRING(K3:K4),*) OBS_BRC(J)%GEO%NLAX
       ELSEIF( K.EQ.11 ) THEN
         READ(STRING(K3:K4),*) OBS_BRC(J)%GEO%EINF
+      ELSEIF( K.EQ.12 ) THEN
+        READ(STRING(K3:K4),*) OBS_BRC(J)%NPOND
       ELSE
         BACKSPACE(IFIC)
         RETURN
@@ -280,7 +285,7 @@
                         SUBROUTINE GET_BRC_FLOWRATE
 !                       ***************************
 !
-     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,NPOIN,ENTET )
+     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,DT,NPOIN,ENTET )
 !
 !**********************************************************************
 ! BIEF   V8P4
@@ -310,7 +315,7 @@
       TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
       INTEGER, INTENT(IN) :: NPOIN,LT
       LOGICAL, INTENT(IN) :: ENTET
-      DOUBLE PRECISION, INTENT(IN) :: AT, GRAV
+      DOUBLE PRECISION, INTENT(IN) :: AT,DT, GRAV
       DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
@@ -332,7 +337,7 @@
                         SUBROUTINE GET_BRC_TRACRATE
 !                       ***************************
 !
-     &( GEO,VAR,TEXP,TIMP,DT,HPROP,NPOIN,ENTET )
+     &( GEO,VAR,TSCEXP,DT,HPROP,NPOIN,ENTET )
 !
 !**********************************************************************
 ! BIEF   V8P4
@@ -364,7 +369,7 @@
       LOGICAL, INTENT(IN) :: ENTET
       DOUBLE PRECISION, INTENT(IN)  :: DT
       DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TSCEXP
 !
 !      INTEGER I, N1,N2, NE, IP
 !
