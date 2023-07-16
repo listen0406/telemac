@@ -5,7 +5,7 @@
      &(NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V8P4
+! TELEMAC3D   V8P5
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -650,6 +650,7 @@
               VBORL%R(IJK) = VBORL%R(IJK)+YNEBOR2%R(K)*VS2D%R(IPOIN2)
             ENDDO
             HBOR%R(K) = HBOR%R(K)-WIP%R(NBOR2%I(K))/GRAV
+            HBOR%R(K) = MAX(0.D0,HBOR%R(K))
           ENDIF
         ENDDO
 
