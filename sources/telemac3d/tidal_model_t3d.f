@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P2
+! TELEMAC3D   V8P5
 !***********************************************************************
 !
 !brief    FINDS TIDAL BOUNDARY CONDITIONS AT THE OPEN SEA BOUNDARIES
@@ -227,7 +227,7 @@
               ENDDO
             ENDIF
             IF(LIHBOR%I(K).EQ.KENT) THEN
-              HBOR%R(K) = HBTIDE%R(K)
+              HBOR%R(K) = MAX(0.D0,HBTIDE%R(K))
             ENDIF
           ENDIF
         ENDIF
