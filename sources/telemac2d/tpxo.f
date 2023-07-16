@@ -3,7 +3,7 @@
 !                     ***********
 !
 !***********************************************************************
-! TELEMAC2D   V8P4
+! TELEMAC2D   V8P5
 !***********************************************************************
 !
 !brief    Module containing TPXO variables and subroutines
@@ -4024,13 +4024,17 @@
      &                           NCON,CCIND,
      &                           STIME_MJD+TEMPS/86400.D0,INTMICON)
      &        + MSL
-            HBTIDE%R(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
+            HBTIDE%R(K) = Z-ZF(NBOR(K))
+!           HBTIDE%R(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
+!           DONE IN TIDAL_MODEL_T2D/T3D FROM V8P5
           ELSEIF(TIDALTYPE.GE.2.AND.TIDALTYPE.LE.6) THEN
             Z = CTIDE*TPXO_PTIDE_SCHEM(1,NBOR(K),TPXO_NFR,
      &                                 TPXO_BOR2_R,TPXO_BOR2_I,
      &                                 C_ID2,NCON2,CCIND2,TEMPS)
      &        + MSL
-            HBTIDE%R(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
+            HBTIDE%R(K) = Z-ZF(NBOR(K))
+!           HBTIDE%R(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
+!           DONE IN TIDAL_MODEL_T2D/T3D FROM V8P5
           ENDIF
 !         ELSE HBOR TAKEN IN BOUNDARY CONDITIONS FILE
 !$$$          ENDIF
