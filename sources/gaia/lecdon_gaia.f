@@ -339,6 +339,10 @@
       PRO_MAX_MAX = MOTINT( ADRESS(1,65))
       CVSMPPERIOD = MOTINT( ADRESS(1,66))
       ALT_MODEL = MOTINT( ADRESS(1,67))
+!
+!     PARAMETER FOR VEGETATION
+      M_VEG0 = MOTINT( ADRESS(1,4) )
+
 ! As long as there is no coupling period from telemac...
       PERCOU = 1
 
@@ -837,6 +841,11 @@
         ENDDO
       ENDIF
 !
+!     PARAMETERS FOR VEGETATION
+      H_VEG0=MOTREA(ADRESS(2,46))
+      D_VEG0=MOTREA(ADRESS(2,47))
+      DEN_VEG0=MOTREA(ADRESS(2,48))
+      ALPHA_VEG0=MOTREA(ADRESS(2,49))
 !
       N_NAMES_ADVAR = DIMENS(4,70)
       NADVAR = MAX( NADVAR,N_NAMES_ADVAR ) ! WARNING HERE ?

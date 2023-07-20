@@ -512,6 +512,143 @@ d_{50}/(1.5d_{sand}) & \text{for\,} d_{50}\leq 1.5d_{sand}\\
 and the general expression for dune roughness $k_d=0.00008\,f_{ts}\,h\,(1-\exp^{-0.02\Psi})\,(600-\Psi)$.
 
 \end{itemize}
+%-------------------------------------------------------------------------------
+\subsection{Influence of vegetation on sediment transport}\label{sec:vegetation}
+%-------------------------------------------------------------------------------
+To consider the direct effects of vegetation on sediment transport, two main
+modifications are proposed in \gaia{}:
+\begin{enumerate}
+\item The Shields parameter is modified according to the flow intensity
+parameter for both emergent and submerged vegetation and it is expressed
+as~\cite{li2020implementation, https://doi.org/10.1029/2021JF006529}:
+\begin{equation}
+\theta=1/\Psi_v
+\end{equation}
+where $\Psi_v$ is the flow intensity parameter, defined as follows
+~\cite{bonilla2021}:
+\begin{equation}
+  \Psi_v=\Psi_{tot}\left(\varepsilon_v+ K_v\Omega_v\frac{h}{D_v}\left(\frac{h}{d}
+  \right)^{2b}\right)
+  \label{eq:bonilla-porras:psi}
+\end{equation}
+$\Psi_{tot}$ is the original Einstein’s flow intensity parameter related
+to the total flow resistance of the channel, including the effects of vegetation
+if present,
+ $h$ is the water depth (m), $D_v$ is the plant stem diameter
+(m),
+$\varepsilon_v$ and exponent $b$ are calibrated to 1 and 0 on
+ the basis of experimental data, respectively, $\Omega_v$ is the areal density
+ of plant ($-$) and $K_v$ is mainly a function of
+ submergence ratio and stem Reynolds number $Re_d$, as follows:
+\begin{equation}
+  K_v = \frac{57.25}{Re_d^{0.041}}\left(\frac{h_v}{h}\right)^{0.91}
+  \label{eq:kv}
+\end{equation}
+with $Re_d = U\sqrt{h_v/h}D_v/\nu$, where $U$ is the depth-averaged flow
+velocity (m/s), $\nu$ is the kinematic viscosity of water (m$^2$/s) and $h_v$
+ is the effective plant height (m), equaling to water depth for emergent
+vegetation.
+The total flow intensity parameter $\Psi_{tot}$ is computed from the total shear
+velocity $u^2_{*tot}$ as follows:
+\begin{equation}
+\Psi_{tot}=\frac{g\Delta d}{u^2_{*tot}}
+\end{equation}
+where $\Delta$ ($-$) is equal to $(\rho_s-\rho)/\rho$, the submerged relative
+density and $d$ (m) is the representative diameter of the particles.
+The total shear velocity is in turn a function of the total shear stress
+$\tau_{tot}$:
+\begin{equation}
+u^2_{*tot}=\frac{\tau_{tot}}{\rho}
+\end{equation}
+where $\tau_{tot}$ (N/m$^2$) is equal to the sum of the bed shear stress $\tau_b$
+(including the skin friction factor) and
+the drag shear stress of vegetation exerted on the fluid $\tau_v$
+(see \cite{li2020implementation}).
+\begin{equation}
+\tau_{tot}=\mu \tau_b+\tau_v=\left\{
+\begin{array}{l}
+\mu \tau_b=\mu \dfrac{1}{2}\rho_w C_f |U|^2 \\
+\tau_v=m_vF_d=m_v\dfrac{1}{2}C_d\rho_w\alpha_vD_v\min(h_v,h)|U_v|U_v
+\end{array}
+\right.
+\label{eq:drag:f}
+\end{equation}
+where $\mu$ ($-$) is the skin friction factor,
+$F_d$ is the drag force (N), $C_d$ is the drag coefficient ($-$),
+$\rho_w$ is the water density (kg/m$^3$ ), $\alpha_v$ is a shape factor equal to
+ 1 for rigid cylinders ($-$), $U_v$ is the flow velocity acting on vegetation
+(m/s), $m_v$ is the number of stems per unit area (m$^{-2}$),
+$D_v$ is the stem diameter (m), and $h_v$ is the plant height (m). \\
+For emergent vegetation, $U_v$ is equal to the depth-averaged velocity.
+For submerged vegetation, $U_v$ is determined by the formula of
+Stone and Shen (2002) \cite{stone2002} as follows:
+\begin{equation}
+  U_v=\eta_vU\left(\frac{h_v}{h}\right)^{0.5}
+  \label{eq:Uv}
+\end{equation}
+where $\eta_v$ is a coefficient and $\eta_v ={(1-D_vm_v^{0.5})}/{(1-{h_v}/
+{h}D_vm_v^{0.5})}$.
+\item The dimensionless sediment transport rate in vegetated beds is defined
+as follows~\cite{armanini2019}:
+\begin{equation}
+  \Phi_v=\frac{q_s}{d\sqrt{g\Delta d}}\left(1-\alpha_{\Omega}\Omega_v\right)
+  \label{eq:armanini:Phi}
+\end{equation}
+where $\Omega_v$ is the areal density of plant ($-$) and $\alpha_\Omega$ is a
+calibration coefficient ($-$) which is calibrated on the basis of experimental
+data. This coefficient is used to increase the extent of the plants’ cross section
+in order to represent the area in which an excavation similar to those found at
+bridge piers will form around each plant and which participates in the exchange
+process of sediments between river-bed and stream (see \cite{armanini2019} for
+more details). \\
+This modification takes account of the reduction of the active exchange
+surface between the bed and the flow.
+\end{enumerate}
+%-------------------------------------------------------------------------------
+\subsubsection{Keywords for account the influence of vegetation on sediment
+transport}
+\label{sec:key:vegetation}
+%-------------------------------------------------------------------------------
+The vegetation effects on sediment transport by modification of the
+Shields parameter can be included by setting the keyword
+\telkey{VEGETATION = YES} (logical type variable, set to {\ttfamily NO} by
+default).
+The following keywords describe the vegetation parameters introduced in
+formulas of section \ref{sec:vegetation}:
+\begin{itemize}
+\item \telkey{EFFECTIVE PLANTS HEIGHT}: real number, default value equal to 1~m.
+It represents $h_v$ used in formula \eqref{eq:kv} and \eqref{eq:drag:f}.
+\item \telkey{PLANTS STEM DIAMETER}: real number, default value equal to 0.01~m.
+It represents $d_v$ used in formula \eqref{eq:kv} and \eqref{eq:drag:f}.
+\item \telkey{NUMBER OF STEMS PER UNIT AREA}: integer number, default value
+equal to 100. It represents $m_v$ used in formula \eqref{eq:drag:f}.
+\item \telkey{AREAL DENSITY OF PLANTS}: real number, default value equal to
+0.01. It represents $\Omega_v$ used in formula \eqref{eq:bonilla-porras:psi}
+and \eqref{eq:armanini:Phi}.
+\item \telkey{CALIBRATION COEFFICIENT FOR VEGETATION}: real number, default
+value equal to 5, based on \cite{armanini2019}. It is used in formula
+\eqref{eq:armanini:Phi} and it should be of the order of some
+units.
+\end{itemize}
+Vegetation parameters can also be set by zones using the subroutine
+\texttt{user\_vege\_init} (cf. \ref{sec:vege:init}).
+
+\begin{WarningBlock}{Note:}
+To be consistent with the modelling of vegetation influence proposed in this
+chapter, the drag shear stress
+$m_vF_d$ must be taken into account in the shallow water
+equations too. In this way the drag force is included into the momentum
+equations inducing a modification of the flow field. To achieve this, the
+keyword \telkey{VERTICAL STRUCTURES} has to be activated in the hydrodynamic
+steering file.
+The drag shear stress will be then computed by \telemac{2D} by the following
+formula:
+\begin{equation*}
+\tau_v=m_vF_d=m_v\left(-\dfrac{1}{2}C_d\rho_w\alpha_c D_{v}min(h_v,h)|U_v|U_v\right)
+\end{equation*}
+(see the user manual of \telemac{2D} for more details about drag forces and the
+ vegetation example included in the folder examples of the \gaia{}'s module).
+\end{WarningBlock}
 
 %-------------------------------------------------------------------------------
 \subsection{Boundary conditions for bedload}

@@ -420,6 +420,12 @@
 !
       TYPE(BIEF_OBJ), TARGET :: MS_SABLE,MS_VASE
 !
+!>    For vegetation: effective plants height, plants stem diameter,
+!!    number of stems per unit area, areal density of plants, calibration
+!!    coefficient
+!
+      TYPE(BIEF_OBJ), TARGET :: H_VEG,D_VEG,M_VEG,DEN_VEG,ALPHA_VEG
+!
 !>    Surface mass of mud (kg/m2), for imud,ilayer,ipoin
 !
       DOUBLE PRECISION,DIMENSION(:,:,:),TARGET,ALLOCATABLE :: MASS_MUD
@@ -945,6 +951,10 @@
 !
       INTEGER, TARGET :: RESTART_RECORD
 !
+!>    Number of stems per unit area (from steering file)
+!
+      INTEGER M_VEG0
+!
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES
@@ -1121,6 +1131,10 @@
 !>    RESTART MODE (TO GENERATE A RESTART FILE)
 !
       LOGICAL RESTART_MODE_GAI
+!
+!>    Vegetation
+!
+      LOGICAL :: VEG_SHIELDS
 !
 !-----------------------------------------------------------------------
 !
@@ -1388,7 +1402,22 @@
 !>    Time after which bed updating becomes active
 !
       DOUBLE PRECISION :: SPINUP_TIME
-
+!
+!>    Effective plants height (from steering file)
+!
+      DOUBLE PRECISION H_VEG0
+!
+!>    Plants stem diameter (from steering file)
+!
+      DOUBLE PRECISION D_VEG0
+!
+!>    Areal density of plants (from steering file)
+!
+      DOUBLE PRECISION DEN_VEG0
+!
+!>    Calibration coefficient for vegetation (from steering file)
+!
+      DOUBLE PRECISION ALPHA_VEG0
 !
 !-----------------------------------------------------------------------
 !

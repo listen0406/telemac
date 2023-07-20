@@ -735,6 +735,22 @@
      &              DELTAR, H_TEL)
       IF(DEBUG.GT.0) WRITE(LU,*) 'END TOB_GAIA'
 !
+!     INITIALISATION FOR VEGETATION
+!
+      IF(DEBUG.GT.0) WRITE(LU,*) 'USER_VEGE_INIT'
+      IF(VEG_SHIELDS) THEN
+        CALL OS('X=C     ', X=D_VEG, C=D_VEG0)
+        CALL OS('X=C     ', X=H_VEG, C=H_VEG0)
+!        CALL OS('X=C     ', X=M_VEG, C=M_VEG0)
+        CALL OS('X=C     ', X=DEN_VEG, C=DEN_VEG0)
+        CALL OS('X=C     ', X=ALPHA_VEG, C=ALPHA_VEG0)
+        DO I=1,NPOIN
+          M_VEG%I(I)=M_VEG0
+        ENDDO
+        CALL USER_VEGE_INIT
+      ENDIF
+      IF(DEBUG.GT.0) WRITE(LU,*) 'END USER_VEGE_INIT'
+!
 !     INITIALISATION FOR TRANSPORT
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'INIT_TRANSPORT_GAIA'

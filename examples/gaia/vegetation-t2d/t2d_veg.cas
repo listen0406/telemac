@@ -1,0 +1,73 @@
+/-----------------------------------------------------------------------
+/                     TITLE EXPERIMENT ARMANINI
+/-----------------------------------------------------------------------
+/                        INPUT-OUTPUT
+/-----------------------------------------------------------------------
+/
+GEOMETRY FILE            : 'geo_veg-t2d.slf'
+BOUNDARY CONDITIONS FILE : 'geo_veg-t2d.cli'
+RESULTS FILE             : 'r2d_veg-t2d.slf'
+FORTRAN FILE             : 'user_fortran'
+GAIA STEERING FILE       : 'gai_veg-t2d.cas'
+/-----------------------------------------------------------------------
+/                        COUPLING WITH GAIA
+/-----------------------------------------------------------------------
+/
+COUPLING WITH 	         : 'GAIA'
+/----------------------------------------------------------------------
+/                         OPTIONS GENERALES
+/----------------------------------------------------------------------
+/
+VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H,S,F,B,W,I,J,L'
+TIME STEP               : 0.05
+/for restart: only 7 hours
+DURATION                : 25200. / 7 hours
+GRAPHIC PRINTOUT PERIOD : 36000 /30min
+LISTING PRINTOUT PERIOD : 36000 /30min
+
+/---------------------------------------------------------------------
+/                         RESTART
+/---------------------------------------------------------------------
+/
+COMPUTATION CONTINUED     : YES
+PREVIOUS COMPUTATION FILE : 'r2d_veg_init.slf'
+INITIAL TIME SET TO ZERO  : YES
+/
+/----------------------------------------------------------------------
+/                         BOUNDARY CONDITIONS
+/----------------------------------------------------------------------
+/ The upstream boundary condition corresponds to the experimental
+/ constant flow of 0.020 m3/s
+/ The imposed downstream water level is estimated from the measured
+/ water surface slope
+PRESCRIBED FLOWRATES  : 0; 0.020
+PRESCRIBED ELEVATIONS : 10.0306; 0.0   /9.928647+0.102
+/
+/----------------------------------------------------------------------
+/                         PHYSICAL OPTIONS
+/----------------------------------------------------------------------
+LAW OF BOTTOM FRICTION : 3
+FRICTION COEFFICIENT   : 61.
+/
+TURBULENCE MODEL       : 3
+VELOCITY DIFFUSIVITY   : 1.E-6
+/----------------------------------------------------------------------
+/                         NUMERICAL OPTIONS
+/----------------------------------------------------------------------
+/ To compute drag force due to vegetation
+VERTICAL STRUCTURES : YES
+/----------------------------------------------------------------------
+TIDAL FLATS                         : YES
+TREATMENT OF NEGATIVE DEPTHS        : 2
+MASS-BALANCE                        : YES
+FREE SURFACE GRADIENT COMPATIBILITY : 0.9
+CONTINUITY CORRECTION               : YES
+IMPLICITATION FOR DEPTH             : 1.
+IMPLICITATION FOR VELOCITY          : 1.
+MASS-LUMPING ON H                   : 1.
+TYPE OF ADVECTION                   : 14;5
+SUPG OPTION                         : 0;0;0;0
+SOLVER                                             : 1
+SOLVER ACCURACY                                    : 1.E-8
+MAXIMUM NUMBER OF ITERATIONS FOR SOLVER            : 1000
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES : 100

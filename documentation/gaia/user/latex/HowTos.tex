@@ -636,7 +636,41 @@ It is essential to start a morphological computation using fully developed hydro
 \item Perform a separate hydrodynamic computation (without \gaia), for an initial spin up period. Use the results of this computation using the \telkey{PREVIOUS COMPUTATION FILE} in \telemac{2D} or \telemac{3D} as \textit{hotstart}.
 \item Use the keyword  \telkey{SPINUP TIME FOR BED UPDATING} (real value equal to 0. by default). With this keyword, no bed level changes are taken into account during the first period of the calculation, specified with this keyword (in seconds). In this way, it is possible to perform the hydrodynamic spin-up in the morphological run, such that a second run is not needed.  In case of suspended sediment transport calculations, no bed changes due to erosion and deposition are taken into account in this period. However, the sediment concentration in the water column adapts to the hydrodynamic conditions including the erosion and deposition flux. In this way the suspended sediment concentration at the start of the morphological calculation can be in equilibrium with the hydrodynamic conditions, thus preventing rapid erosion at the initial period, typically found when starting with a water column without any suspended sediment. The keyword can thus be used for bedload, suspended load and both. An example of the use of this keyword can be found in the Yen test case.
 \end{enumerate}
+%-------------------------------------------------------------------------------
+\section{Define the vegetation parameters (\texttt{user\_vege\_init})}
+\label{sec:vege:init}
+%-------------------------------------------------------------------------------
+In case of several zones with different vegetation parameters, the subroutine
+\texttt{user\_vege\_init} must be used. \\
+Here different vegetations parameters for each zone can be set.
+Note that vegetations parameters need to be set equal to zero in zones
+without vegetation. \\
+For example for 2 vegetation zones:
+\begin{lstlisting}[frame=trBL]
+!     2 VEGETATION ZONES
+      DO IPOIN=1,NPOIN
+        IF(X(IPOIN).LT.2.D0) THEN
+          H_VEG%R(IPOIN) = 10.D0
+          D_VEG%R(IPOIN) = 0.03D0
+          M_VEG%I(IPOIN) = 200
+          DEN_VEG%R(IPOIN) = 0.007D0
+          ALPHA_VEG%R(IPOIN) = 4.D0
+        ELSEIF(X(IPOIN).GE.2.D0.AND.X(IPOIN).LT.8.D0) THEN
+          H_VEG%R(IPOIN) = 0.5D0
+          D_VEG%R(IPOIN) = 0.01D0
+          M_VEG%I(IPOIN) = 100
+          DEN_VEG%R(IPOIN) = 0.015D0
+          ALPHA_VEG%R(IPOIN) = 3.D0
+        ELSE
+          H_VEG%R(IPOIN) = 0.D0
+          D_VEG%R(IPOIN) = 0.D0
+          M_VEG%I(IPOIN) = 0
+          DEN_VEG%R(IPOIN) = 0.D0
+          ALPHA_VEG%R(IPOIN) = 0.D0
+        ENDIF
+      ENDDO
 
+\end{lstlisting}
 %-------------------------------------------------------------------------------
 %\section{Set-up a graded sediment problem with only one layer}
 %-----------------------------------------------------------------------------
