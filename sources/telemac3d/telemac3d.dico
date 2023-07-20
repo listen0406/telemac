@@ -2312,6 +2312,7 @@ RUBRIQUE =
 'VERTICALE';'';''
 RUBRIQUE1 =
 'VERTICAL';'';''
+NIVEAU = 0
 AIDE =
 'Volume minimal des elements 3D exprime en m$^3$.'
 AIDE1 =
@@ -2329,6 +2330,7 @@ RUBRIQUE =
 'VERTICALE';'';''
 RUBRIQUE1 =
 'VERTICAL';'';''
+NIVEAU = 1
 AIDE =
 'Distance minimale entre plans pres du fond.
 Seulement pour les plans de type \telfile{TRANSF\_PLANE\%I(...)} = 3.'
@@ -2348,6 +2350,7 @@ RUBRIQUE =
 'VERTICALE';'';''
 RUBRIQUE1 =
 'VERTICAL';'';''
+NIVEAU = 1
 AIDE =
 'Distance minimale entre plans pres de la surface libre.
 Seulement pour les plans de type \telfile{TRANSF\_PLANE\%I(...)} = 3.'
@@ -2367,6 +2370,7 @@ RUBRIQUE =
 'VERTICALE';'';''
 RUBRIQUE1 =
 'VERTICAL';'';''
+NIVEAU = 1
 AIDE =
 'Hauteur minimale sous laquelle les elements 3D sont traites comme
 ecrases.
@@ -3322,9 +3326,9 @@ DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = 'FREE\_ATMO'
 RUBRIQUE =
-'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'METEOROLOGIE'
 RUBRIQUE1 =
-'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+'HYDRODYNAMICS';'PHYSICAL PARAMETERS';'METEOROLOGY'
 NIVEAU = 1
 AIDE =
 'Indique si le fichier de donnees atmospheriques (ASCII ou binaire)
@@ -4769,8 +4773,6 @@ TAILLE = 1
 DEFAUT = 5
 DEFAUT1 = 5
 MNEMO = 'SCHCVI'
-APPARENCE =
-'DYNLIST'
 CHOIX =
 '0="PAS DE CONVECTION"';
 '1="CARACTERISTIQUES"';
@@ -4789,6 +4791,8 @@ CHOIX1 =
 '5="EXPLICIT + MURD SCHEME PSI"';
 '13="LEO POSTMA FOR TIDAL FLATS"';
 '14="N-SCHEME FOR TIDAL FLATS"'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'CONVECTION'
 RUBRIQUE1 =
@@ -8140,8 +8144,6 @@ NOM1 = 'PRECONDITIONING FOR DIFFUSION OF TRACERS'
 TYPE = INTEGER
 INDEX = 28
 TAILLE = 2
-APPARENCE =
-'DYNLIST'
 MNEMO = 'SLVDTA(ITRAC)\%PRECON'
 CHOIX =
 '0="AUCUN"';
@@ -9580,7 +9582,7 @@ meshes and domains can be different,
 \end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.2-TOMAWAC
+///// 9.1-TOMAWAC
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FICHIER DES PARAMETRES DE TOMAWAC'
 NOM1 = 'TOMAWAC STEERING FILE'
@@ -9645,7 +9647,7 @@ bottom friction. You need a fine mesh around the bottom to
 be precise.'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.3-WAQTEL
+///// 9.2-WAQTEL
 ////////////////////////////////////////////////////////////////////////
 NOM = 'PROCESSUS DE QUALITE D''EAU'
 NOM1 = 'WATER QUALITY PROCESS'
@@ -9722,7 +9724,7 @@ AIDE1 =
 (local ones of \telemac{3d}-\waqtel not those of DELWAQ).'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.4-DELWAQ
+///// 9.3-DELWAQ
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FICHIER DE COMMANDE DELWAQ'
 NOM1 = 'DELWAQ STEERING FILE'
@@ -10046,7 +10048,7 @@ AIDE1 =
 'Triggers the output of salinity for DELWAQ.'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.5-GAIA
+///// 9.4-GAIA
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FICHIER DES PARAMETRES DE GAIA'
 NOM1 = 'GAIA STEERING FILE'
@@ -10068,7 +10070,7 @@ AIDE1 =
 '\gaia parameter file in case of internal coupling.'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.6-KHIONE
+///// 9.5-KHIONE
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FICHIER DES PARAMETRES DE KHIONE'
 NOM1 = 'KHIONE STEERING FILE'
