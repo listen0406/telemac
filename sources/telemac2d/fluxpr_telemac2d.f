@@ -97,7 +97,7 @@
 	  DOUBLE PRECISION, PARAMETER :: Hlim=0.05D0
 !-----------------------------------------------------------------------
 !     NEW VARIABLES AND FORMAT FOR OUTPUT FILE
-	  FMTZON='(A30,4X,I3,4X,F8.2,4X,6(F8.2,4X))' 
+	  FMTZON='(A30,4X,I3,4X,F16.2,4X,6(F8.2,4X))' 
 	  ALLOCATE(Hmin(NSEC),Hmax(NSEC),Hmoy(NSEC),Zmin(NSEC),Zmax(NSEC),
      &         Zmoy(NSEC),H11(NSEC),H22(NSEC),Z11(NSEC),Z22(NSEC),
      &         SIZENC_SEC(NSEC),SEC_NC(NSEC),HHmin(NSEC),HHmax(NSEC),
