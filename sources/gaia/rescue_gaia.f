@@ -89,12 +89,12 @@
 !  -------------
       IF((ALIRE(3).EQ.1).AND.(TROUVE(3).NE.1)) THEN
         IF(TROUVE(4).EQ.1.AND.TROUVE(5).EQ.1) THEN
-          IF (LISTI) THEN
+          IF(LISTI) THEN
             WRITE(LU,401)
           ENDIF
           CALL OV('X=Y-Z   ', X=H, Y=S, Z=ZF, DIM1=NPOIN)
         ELSE
-          IF (LISTI) THEN
+          IF(LISTI) THEN
             WRITE(LU,421)
           ENDIF
           CALL PLANTE(1)
@@ -179,7 +179,7 @@
       IF(ALIRE(5).EQ.1.AND.TROUVE(5).EQ.0) THEN
 !
         IF(TROUVE(4).EQ.1.AND.TROUVE(3).EQ.1) THEN
-          IF (LISTI) THEN
+          IF(LISTI) THEN
           WRITE(LU,411)
 411       FORMAT(1X,'BATHYMETRY COMPUTED FROM WATER DEPTH',
      &         /,1X,'AND SURFACE ELEVATION')
@@ -256,7 +256,7 @@
 !         XKV READ IN THE STEERING FILE
           DEBU_MASS=.FALSE.
           WRITE(LU,*)'MASSES COMPUTED USING RATIOS,POROSITY AND '//
-     &     'THICKNESS RETREIVED IN THE PREVIOUS FILE'
+     &     'THICKNESS RETRIEVED IN THE PREVIOUS FILE'
         ELSE
 !         NOT ENOUGH DATA TO RESTART COMPUTATION
           WRITE(LU,1111)
@@ -272,7 +272,7 @@
 !
 !     CHECK ALL THE NECESSARY VARIABLES FOR SUSPENSION ARE HERE
 !
-      IF (NMUD.NE.0) THEN
+      IF(NMUD.NE.0) THEN
         CHECK_CONC=0
         CHECK_TOCEMUD=0
         CHECK_PARTHENIADES=0
@@ -305,23 +305,23 @@
           PARTHENIADES_FOUND = .TRUE.
           WRITE(LU,*)'PARTHENIADES READ FROM PREVIOUS FILE'
         ENDIF
-        IF (BED_MODEL.EQ.2) THEN
+        IF(BED_MODEL.EQ.2) THEN
           CHECK_MTRANS=0
           DO I=1,NOMBLAY
-            IF(TROUVE(NVAR_MTRANS+1).EQ.1) THEN
+            IF(TROUVE(NVAR_MTRANS+I).EQ.1) THEN
               ! Updating mtransfer with what was read in file
               TRANS_MASS(I,1:NPOIN)=MTRANSFER%ADR(I)%P%R
               CHECK_MTRANS=CHECK_MTRANS+1
-              WRITE(LU,*)'MASS TRANSFER READ FROM PREVIOUS FILE'
             ENDIF
           ENDDO
           IF(CHECK_MTRANS.EQ.NOMBLAY) THEN
             MTRANS_FOUND = .TRUE.
+            WRITE(LU,*)'MASS TRANSFER READ FROM PREVIOUS FILE'
           ENDIF
         ENDIF
       ENDIF
 !
-      IF (PASS.AND.LISTI) THEN
+      IF(PASS.AND.LISTI) THEN
         WRITE(LU,970)
 970     FORMAT(80('-'))
       ENDIF

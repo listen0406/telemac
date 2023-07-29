@@ -349,7 +349,6 @@
       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,IND_SF,IND_CSF,IND_CSF2,
      &                               KIN_MICROPOL
       USE INTERFACE_TELEMAC2D, EX_TELEMAC2D => TELEMAC2D
-      USE INTERFACE_SISYPHE, ONLY: SISYPHE
       USE INTERFACE_GAIA,    ONLY: GAIA_STEP
       USE INTERFACE_TOMAWAC, ONLY: WAC
       USE INTERFACE_KHIONE
@@ -414,8 +413,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!     FOR SISYPHE : GRAIN FEEDING AND CONSTANT FLOW DISCHARGE
-      INTEGER :: ISIS_CFD
 !
       INTEGER :: OLD_LEOPRD
 !
@@ -446,8 +443,6 @@
         TOTAL_ITER = NIT
       ENDIF
       CHARR_TEL=.FALSE.
-      SIS_CPL%CHARR=.FALSE.
-      SIS_CPL%SUSP=.FALSE.
       DISCLIN=11
 !!      NFLOT=0
 !
@@ -673,14 +668,6 @@
       ELSE
         CALL OS('X=Y     ',X=FN,Y=F)
       ENDIF
-!
-!=======================================================================
-!
-! NEW COUPLING WITH SISYPHE FOR CONSTANT FLOW DISCHARGE
-!
-      IF(SIS_CPL%SISYPHE_CFD.AND.SIS_CPL%CONSTFLOW) GOTO 999
-!
-      DO ISIS_CFD=1,SIS_CPL%NSIS_CFD
 !
 !=======================================================================
 !
@@ -1256,13 +1243,13 @@
 !
         CALL CONFIG_CODE(6)
 !
-        SUSP1=GAI_CPL%SUSP
+        SUSP1=GAIA_SUSP
 !
 !=======================================================================
-!       LEO IS COMMON FOR THE OUTPUT OF SISYPHE AND T2D
+!       LEO IS COMMON FOR THE OUTPUT OF GAIA AND T2D
         CALL PRERES_TELEMAC2D()
-!       KEEP THE SAME GRAPHIC COUNTER FOR T2D ANS SIS
-        IF(LEO)COMPLEO=COMPLEO-1
+!       KEEP THE SAME GRAPHIC COUNTER FOR T2D AND GAIA
+        IF(LEO) COMPLEO=COMPLEO-1
 !
 !       MANAGE COUPLING PERIOD CALLS
 !
@@ -1275,18 +1262,18 @@
           CALL GAIA_STEP(
      &         LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
      &         CF,CF,CF,CHESTR,CODE1,
-     &         U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &         U,V,AT,VISC,DT,GAIA_CHARR,SUSP1,
      &         ROEAU,GRAV,
      &         DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, SUSPENSION'
 !
-        ELSEIF(GAI_CPL%CHARR.AND.YAGAI) THEN
+        ELSEIF(GAIA_CHARR.AND.YAGAI) THEN
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, BEDLOAD'
           CALL GAIA_STEP(
      &         LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
      &         CF,CF,CF,CHESTR,CODE1,
-     &         U,V,AT+DT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &         U,V,AT+DT,VISC,DT,GAIA_CHARR,SUSP1,
      &         ROEAU,GRAV,
      &         DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
 !
@@ -1313,7 +1300,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN 2'
 !
 !       COMPATIBLE VELOCITY FIELD IN CONTINUITY EQUATION
-!       USED BY SISYPHE AND DELWAQ
+!       USED BY GAIA AND DELWAQ
         CALL OV ('X=Y     ', X=UDEL%R, Y=U%R, DIM1=NPOIN)
         CALL OV ('X=Y     ', X=VDEL%R, Y=V%R, DIM1=NPOIN)
 !
@@ -1406,13 +1393,13 @@
 !
         CALL CONFIG_CODE(6)
 !
-        SUSP1=GAI_CPL%SUSP
+        SUSP1=GAIA_SUSP
 !
 !=======================================================================
-!       LEO IS COMMON FOR THE OUTPUT OF SISYPHE AND T2D
+!       LEO IS COMMON FOR THE OUTPUT OF GAIA AND T2D
         CALL PRERES_TELEMAC2D()
-!       KEEP THE SAME GRAPHIC COUNTER FOR T2D ANS SIS
-        IF(LEO)COMPLEO=COMPLEO-1
+!       KEEP THE SAME GRAPHIC COUNTER FOR T2D AND GAIA
+        IF(LEO) COMPLEO=COMPLEO-1
 !
 !       MANAGE COUPLING PERIOD CALLS
 !
@@ -1425,18 +1412,18 @@
           CALL GAIA_STEP(
      &         LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
      &         CF,CF,CF,CHESTR,CODE1,
-     &         U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &         U,V,AT,VISC,DT,GAIA_CHARR,SUSP1,
      &         ROEAU,GRAV,
      &         DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, SUSPENSION'
 !
-        ELSEIF(GAI_CPL%CHARR.AND.YAGAI) THEN
+        ELSEIF(GAIA_CHARR.AND.YAGAI) THEN
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, BEDLOAD'
           CALL GAIA_STEP(
      &         LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
      &         CF,CF,CF,CHESTR,CODE1,
-     &         U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &         U,V,AT,VISC,DT,GAIA_CHARR,SUSP1,
      &         ROEAU,GRAV,
      &         DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
 !
@@ -1632,7 +1619,7 @@
         CALL GAIA_STEP(
      &       LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
      &       CF,CF,CF,CHESTR,CODE1,
-     &       U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &       U,V,AT,VISC,DT,GAIA_CHARR,SUSP1,
      &       ROEAU,GRAV,
      &       DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, STEP 2'
@@ -1860,66 +1847,12 @@
       ENDIF
 !
 ! FH-BMD
-!=============================================
-!     FOR NEW COUPLING
-      ENDDO ! ISIS_CFD
-      IF (SIS_CPL%SISYPHE_CFD) SIS_CPL%CONSTFLOW = .TRUE.
 999   CONTINUE
 !
 !=======================================================================
 !     BGL @ BAW     COUPLING WITH NESTOR
 !
       IF(NESTOR) CALL NESTOR_T2D_INTERFACE(2)
-!
-!=======================================================================
-!
-!     COUPLING WITH SISYPHE
-!
-      IF(INCLUS(COUPLING,'SISYPHE')) THEN
-!
-        CALL CONFIG_CODE(2)
-!
-        SUSP1=SIS_CPL%SUSP.AND.PERCOU.EQ.1
-!
-!=======================================================================
-!       LEO IS COMMON FOR THE OUTPUT OF SISYPHE AND T2D
-        CALL PRERES_TELEMAC2D()
-!       KEEP THE SAME GRAPHIC COUNTER FOR T2D ANS SIS
-        IF(LEO)COMPLEO=COMPLEO-1
-!       MANAGE COUPLING PERIOD CALLS
-!
-        YASIS = .FALSE.
-        YASIS = PERCOU*(LT/PERCOU).EQ.LT
-!
-        IF(SUSP1.OR.(SIS_CPL%CHARR.AND.YASIS))THEN
-!
-          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING SISYPHE, CHARRIAGE'
-          CALL SISYPHE(1,LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,HN,ZF,
-     &                 CF,CF,CHESTR,SIS_CPL%CONSTFLOW,SIS_CPL%NSIS_CFD,
-     &                 SIS_CPL%SISYPHE_CFD,CODE1,
-     &                 PERCOU,U,V,AT,VISC,DT*PERCOU,SIS_CPL%CHARR,SUSP1,
-     &                 FLBOR,SOLSYS,DM1,USIS,VSIS,ZCONV,
-     &                 DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
-          IF(DEBUG.GT.0) WRITE(LU,*) 'FIN APPEL SISYPHE, CHARRIAGE'
-!
-        ENDIF
-!
-        IF(SIS_CPL%SUSP.AND.PERCOU.NE.1) THEN
-!
-          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING SISYPHE, SUSPENSION'
-          CALL SISYPHE(1,LT,LEOPRD,LISPRD,NIT,U,V,H,HN,ZF,
-     &                 CF,CF,CHESTR,SIS_CPL%CONSTFLOW,SIS_CPL%NSIS_CFD,
-     &                 SIS_CPL%SISYPHE_CFD,
-     &                 CODE1,1,U,V,AT,VISC,DT,CHARR_TEL,SIS_CPL%SUSP,
-     &                 FLBOR,SOLSYS,DM1,USIS,VSIS,ZCONV,
-     &                 DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
-          IF(DEBUG.GT.0) WRITE(LU,*) 'FIN APPEL DE SISYPHE, SUSPENSION'
-!
-        ENDIF
-!
-        CALL CONFIG_CODE(1)
-!
-      ENDIF
 !
 !=======================================================================
 !              REDEFINING THE ALGAE VARIABLES FOR THE NEXT

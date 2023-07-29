@@ -299,7 +299,7 @@ Using subroutine $OS$ is meant for simple operations like $X(I)=Y(I)+Z(I)$. Do
 not combine long lists of successive calls of $OS$ to compute a complex formula,
 do it in a simple loop.
 
-Thus the following sequence taken from bedload\_seccurrent.f in \sisyphe:
+Thus the following sequence:
 \begin{lstlisting}
 CALL OS('X=YZ    ', X=T2, Y=QU, Z=QU) ! QU**2
 CALL OS('X=Y/Z   ', X=T2, Y=T2, Z=HN) ! QU**2/HN

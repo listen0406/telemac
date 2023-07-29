@@ -151,7 +151,7 @@
      &              RATIO_EVOL_TOT_SAND,MOFAC,MUDB,F_MUDB,
      &              NESTOR,XKV0,VOLU2D,MASSNESTOR,
      &              NMUD,NUM_ISAND_ICLA,NUM_IMUD_ICLA,
-     &              SANFRA
+     &              SANFRA, AT0, SPINUP_TIME
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY: P_SUM
       IMPLICIT NONE
@@ -326,6 +326,12 @@
      &                      MASS_SAND_ACTIVE_LAYER,
      &                      TMP_RATIO,EVCL_MB%ADR(I)%P)
           IF(DEBUG.GT.0) WRITE(LU,*) 'END_BEDLOAD_EVOL'
+
+          !No evolution during spinup
+          IF (AT0.LE.SPINUP_TIME) THEN
+            CALL OS('X=0     ', EVCL_MB%ADR(K)%P)
+          ENDIF
+
 !
           DO IPOIN=1,NPOIN
             MASS_SAND(K,1,IPOIN)= MASS_SAND_ACTIVE_LAYER(IPOIN)

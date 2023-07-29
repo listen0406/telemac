@@ -49,7 +49,7 @@
       INTEGER                    ::   maxIndex
 !
       REAL (KIND=R8),INTENT(IN)
-     &        ,DIMENSION (NPOIN) ::   ZF        ! bottom (at first call of Sisyphe)    Itera
+     &        ,DIMENSION (NPOIN) ::   ZF        ! bottom (at first call of GAIA)    Itera
 !
       INTEGER, INTENT(IN)        ::  Lu_outp            ! Logical Unit for standard output
       INTEGER, INTENT(IN)        ::  LuAct_F, LuPol_F   ! Logical Unit of nestor input files:  ACTion, POLygon

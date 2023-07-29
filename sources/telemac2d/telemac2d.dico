@@ -24,13 +24,12 @@
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 1-120 OUT OF 120
+/ INTEGER INDEX USED: 1-60,62-120 OUT OF 119
 / REAL INDEX USED: 1-96 OUT OF  96
 / LOGICAL INDEX USED: 1-66 OUT OF  66
-/ STRING INDEX USED: 1-3,6-11,13-43,48-56,58-98,100-103 OUT OF  94
+/ STRING INDEX USED: 1-3,6-11,13-43,48-56,58-61,63-98,100-103 OUT OF  93
 /
 /-------------------------------------------------------------------------------
-/
 ////////////////////////////////////////////////////////////////////////
 /// 1-COMPUTATION ENVIRONMENT
 ////////////////////////////////////////////////////////////////////////
@@ -2640,7 +2639,6 @@ AIDE =
 AIDE1 =
 'Friction calculation of the non-submerged vegetation.'
 /
-/
 NOM = 'LOI DE FROTTEMENT SUR LES PAROIS LATERALES'
 NOM1 = 'LAW OF FRICTION ON LATERAL BOUNDARIES'
 TYPE = INTEGER
@@ -2778,6 +2776,9 @@ AIDE1 =
 'Zones file, with on every line:\\
 point number   zone number.'
 /
+////////////////////////////////////////////////////////////////////////
+/////// 2.3.2-NON-NEWTONIAN
+////////////////////////////////////////////////////////////////////////
 NOM = 'MODELE NON-NEWTONIEN'
 NOM1 = 'NON-NEWTONIAN MODEL'
 TYPE = INTEGER
@@ -2946,7 +2947,7 @@ AIDE1 =
 'Herschel-Bulkley power law index $n$.'
 /
 ////////////////////////////////////////////////////////////////////////
-/////// 2.3.2-METEOROLOGY
+/////// 2.3.3-METEOROLOGY
 ////////////////////////////////////////////////////////////////////////
 NOM = 'VENT'
 NOM1 = 'WIND'
@@ -3615,7 +3616,7 @@ AIDE1 =
 in time and space. In Pa.'
 /
 ////////////////////////////////////////////////////////////////////////
-/////// 2.3.3-WAVE
+/////// 2.3.4-WAVE
 ////////////////////////////////////////////////////////////////////////
 NOM = 'COURANTS DE HOULE'
 NOM1 = 'WAVE DRIVEN CURRENTS'
@@ -3675,7 +3676,7 @@ AIDE1 =
 longshore current (cf OConnor and Yoo, 1988, Coast Eng.12.).'
 /
 ////////////////////////////////////////////////////////////////////////
-/////// 2.3.4-ESTIMATION
+/////// 2.3.5-ESTIMATION
 ////////////////////////////////////////////////////////////////////////
 NOM = 'ESTIMATION DE PARAMETRE'
 NOM1 = 'PARAMETER ESTIMATION'
@@ -3824,7 +3825,7 @@ AIDE1 =
 an adjoint computation.'
 /
 ////////////////////////////////////////////////////////////////////////
-/////// 2.3.5-SOURCES
+/////// 2.3.6-SOURCES
 ////////////////////////////////////////////////////////////////////////
 NOM = 'ABSCISSES DES SOURCES'
 NOM1 = 'ABSCISSAE OF SOURCES'
@@ -4048,7 +4049,7 @@ AIDE1 =
 Used for dimensioning arrays. It can be increased if needed.'
 /
 ////////////////////////////////////////////////////////////////////////
-/////// 2.3.6-WATER QUALITY INFO
+/////// 2.3.7-WATER QUALITY INFO
 ////////////////////////////////////////////////////////////////////////
 NOM = 'PROCESSUS QUALITE D''EAU'
 NOM1 = 'WATER QUALITY PROCESS'
@@ -4099,7 +4100,7 @@ Example: 110 = 2x5x11 activate O2, EUTRO and THERMIC together.
 It is noted that AED2 is not available in 2D, for the time being.'
 /
 ////////////////////////////////////////////////////////////////////////
-/////// 2.3.7-ADVANCED-PHY
+/////// 2.3.8-ADVANCED-PHY
 ////////////////////////////////////////////////////////////////////////
 NOM = 'MASSE VOLUMIQUE DE L''EAU'
 NOM1 = 'WATER DENSITY'
@@ -4277,174 +4278,6 @@ AIDE1 =
 \item 4: Tchamen scheme,
 \item 5: HLLC,
 \item 6: WAF.
-\end{itemize}'
-/
-NOM = 'ORDRE EN ESPACE DU SCHEMA VOLUME FINIS'
-NOM1 = 'FINITE VOLUME SCHEME SPACE ORDER'
-TYPE = INTEGER
-INDEX = 114
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'SORDER'
-RUBRIQUE =
-'PARAMETRES NUMERIQUES';'AVANCEE';''
-RUBRIQUE1 =
-'NUMERICAL PARAMETERS';'ADVANCED';''
-NIVEAU = 0
-AIDE =
-'Choix possibles :
-\begin{itemize}
-\item 1 : ordre 1 en espace ;
-\item 2 : ordre 2 en espace.
-\end{itemize}'
-AIDE1 =
-'Possible choices:
-\begin{itemize}
-\item 1: first order in space,
-\item 2: second order in space.
-\end{itemize}'
-/
-NOM = 'ORDRE EN TEMPS DU SCHEMA VOLUME FINIS'
-NOM1 = 'FINITE VOLUME SCHEME TIME ORDER'
-TYPE = INTEGER
-INDEX = 115
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'TORDER'
-RUBRIQUE =
-'PARAMETRES NUMERIQUES';'AVANCEE';''
-RUBRIQUE1 =
-'NUMERICAL PARAMETERS';'ADVANCED';''
-NIVEAU = 0
-AIDE =
-'Choix possibles :
-\begin{itemize}
-\item 1 : ordre 1 en temps ;
-\item 2 : ordre 2 en temps.
-\end{itemize}'
-AIDE1 =
-'Possible choices:
-\begin{itemize}
-\item 1: first order in time,
-\item 2: second order in time.
-\end{itemize}'
-/
-NOM = 'LIMITEUR DE FLUX POUR H PLUS Z'
-NOM1 = 'FLUX LIMITOR FOR H PLUS Z'
-TYPE = INTEGER
-INDEX = 116
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'ILIMHZ'
-RUBRIQUE =
-'PARAMETRES NUMERIQUES';'AVANCEE';''
-RUBRIQUE1 =
-'NUMERICAL PARAMETERS';'ADVANCED';''
-NIVEAU = 0
-AIDE =
-'Choix possibles :
-\begin{itemize}
-\item 1 : Minmod ;
-\item 2 : Van Albada ;
-\item 3 : MC (Monotonized Central-difference) ;
-\item 4 : GenMinmod.
-\end{itemize}'
-AIDE1 =
-'Possible choices:
-\begin{itemize}
-\item 1 : Minmod,
-\item 2 : Van Albada,
-\item 3 : MC (Monotonized Central-difference),
-\item 4 : GenMinmod.
-\end{itemize}'
-/
-NOM = 'LIMITEUR DE FLUX POUR U ET V'
-NOM1 = 'FLUX LIMITOR FOR U AND V'
-TYPE = INTEGER
-INDEX = 117
-TAILLE = 1
-DEFAUT = 2
-DEFAUT1 = 2
-MNEMO = 'ILIMUV'
-RUBRIQUE =
-'PARAMETRES NUMERIQUES';'AVANCEE';''
-RUBRIQUE1 =
-'NUMERICAL PARAMETERS';'ADVANCED';''
-NIVEAU = 0
-AIDE =
-'Choix possibles :
-\begin{itemize}
-\item 1 : Minmod ;
-\item 2 : Van Albada ;
-\item 3 : MC (Monotonized Central-difference) ;
-\item 4 : GenMinmod.
-\end{itemize}'
-AIDE1 =
-'Possible choices:
-\begin{itemize}
-\item 1 : Minmod,
-\item 2 : Van Albada,
-\item 3 : MC (Monotonized Central-difference),
-\item 4 : GenMinmod.
-\end{itemize}'
-/
-NOM = 'LIMITEUR DE FLUX POUR LES TRACEURS'
-NOM1 = 'FLUX LIMITOR FOR TRACERS'
-TYPE = INTEGER
-INDEX = 118
-TAILLE = 1
-DEFAUT = 2
-DEFAUT1 = 2
-MNEMO = 'ILIMT'
-RUBRIQUE =
-'PARAMETRES NUMERIQUES';'AVANCEE';''
-RUBRIQUE1 =
-'NUMERICAL PARAMETERS';'ADVANCED';''
-NIVEAU = 0
-AIDE =
-'Choix possibles :
-\begin{itemize}
-\item 1 : Minmod ;
-\item 2 : Van Albada ;
-\item 3 : MC (Monotonized Central-difference) ;
-\item 4 : GenMinmod.
-\end{itemize}'
-AIDE1 =
-'Possible choices:
-\begin{itemize}
-\item 1 : Minmod,
-\item 2 : Van Albada,
-\item 3 : MC (Monotonized Central-difference),
-\item 4 : GenMinmod.
-\end{itemize}'
-/
-NOM = 'TYPE DE CONDITION A LA LIMITE POUR LE SCHEMA CINETIQUE'
-NOM1 = 'TYPE OF BOUNDARY CONDITION FOR KINETIC SCHEME'
-TYPE = INTEGER
-INDEX = 119
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'BNDCIN'
-RUBRIQUE =
-'PARAMETRES NUMERIQUES';'AVANCEE';''
-RUBRIQUE1 =
-'NUMERICAL PARAMETERS';'ADVANCED';''
-NIVEAU = 0
-AIDE =
-'Choix possibles :
-\begin{itemize}
-\item 1 : Imposition faible ;
-\item 2 : Imposition forte.
-\end{itemize}'
-AIDE1 =
-'Possible choices:
-\begin{itemize}
-\item 1: Weak imposition,
-\item 2: Strong imposition.
 \end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////
@@ -6375,8 +6208,6 @@ TAILLE = 2
 DEFAUT = 1;1
 DEFAUT1 = 1;1
 MNEMO = 'MVIST'
-APPARENCE =
-'DYNLIST'
 CHOIX =
 '1="elements finis P1 explicites"';
 '2="flux a deux points"';
@@ -6385,6 +6216,8 @@ CHOIX1 =
 '1="explicit P1 finite element"';
 '2="two points flux"';
 '3="reconstructed two points flux"'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'DIFFUSION';''
 RUBRIQUE1 =
@@ -6707,7 +6540,175 @@ AIDE1 =
 \item 1: Audusse et al. option ;
 \item 2: Chen and Noelle option.
 \end{itemize}'
-
+/
+NOM = 'ORDRE EN ESPACE DU SCHEMA VOLUME FINIS'
+NOM1 = 'FINITE VOLUME SCHEME SPACE ORDER'
+TYPE = INTEGER
+INDEX = 114
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'SORDER'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'Choix possibles :
+\begin{itemize}
+\item 1 : ordre 1 en espace ;
+\item 2 : ordre 2 en espace.
+\end{itemize}'
+AIDE1 =
+'Possible choices:
+\begin{itemize}
+\item 1: first order in space,
+\item 2: second order in space.
+\end{itemize}'
+/
+NOM = 'ORDRE EN TEMPS DU SCHEMA VOLUME FINIS'
+NOM1 = 'FINITE VOLUME SCHEME TIME ORDER'
+TYPE = INTEGER
+INDEX = 115
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'TORDER'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'Choix possibles :
+\begin{itemize}
+\item 1 : ordre 1 en temps ;
+\item 2 : ordre 2 en temps.
+\end{itemize}'
+AIDE1 =
+'Possible choices:
+\begin{itemize}
+\item 1: first order in time,
+\item 2: second order in time.
+\end{itemize}'
+/
+NOM = 'LIMITEUR DE FLUX POUR H PLUS Z'
+NOM1 = 'FLUX LIMITOR FOR H PLUS Z'
+TYPE = INTEGER
+INDEX = 116
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'ILIMHZ'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'Choix possibles :
+\begin{itemize}
+\item 1 : Minmod ;
+\item 2 : Van Albada ;
+\item 3 : MC (Monotonized Central-difference) ;
+\item 4 : GenMinmod.
+\end{itemize}'
+AIDE1 =
+'Possible choices:
+\begin{itemize}
+\item 1 : Minmod,
+\item 2 : Van Albada,
+\item 3 : MC (Monotonized Central-difference),
+\item 4 : GenMinmod.
+\end{itemize}'
+/
+NOM = 'LIMITEUR DE FLUX POUR U ET V'
+NOM1 = 'FLUX LIMITOR FOR U AND V'
+TYPE = INTEGER
+INDEX = 117
+TAILLE = 1
+DEFAUT = 2
+DEFAUT1 = 2
+MNEMO = 'ILIMUV'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'Choix possibles :
+\begin{itemize}
+\item 1 : Minmod ;
+\item 2 : Van Albada ;
+\item 3 : MC (Monotonized Central-difference) ;
+\item 4 : GenMinmod.
+\end{itemize}'
+AIDE1 =
+'Possible choices:
+\begin{itemize}
+\item 1 : Minmod,
+\item 2 : Van Albada,
+\item 3 : MC (Monotonized Central-difference),
+\item 4 : GenMinmod.
+\end{itemize}'
+/
+NOM = 'LIMITEUR DE FLUX POUR LES TRACEURS'
+NOM1 = 'FLUX LIMITOR FOR TRACERS'
+TYPE = INTEGER
+INDEX = 118
+TAILLE = 1
+DEFAUT = 2
+DEFAUT1 = 2
+MNEMO = 'ILIMT'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'Choix possibles :
+\begin{itemize}
+\item 1 : Minmod ;
+\item 2 : Van Albada ;
+\item 3 : MC (Monotonized Central-difference) ;
+\item 4 : GenMinmod.
+\end{itemize}'
+AIDE1 =
+'Possible choices:
+\begin{itemize}
+\item 1 : Minmod,
+\item 2 : Van Albada,
+\item 3 : MC (Monotonized Central-difference),
+\item 4 : GenMinmod.
+\end{itemize}'
+/
+NOM = 'TYPE DE CONDITION A LA LIMITE POUR LE SCHEMA CINETIQUE'
+NOM1 = 'TYPE OF BOUNDARY CONDITION FOR KINETIC SCHEME'
+TYPE = INTEGER
+INDEX = 119
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'BNDCIN'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 0
+AIDE =
+'Choix possibles :
+\begin{itemize}
+\item 1 : Imposition faible ;
+\item 2 : Imposition forte.
+\end{itemize}'
+AIDE1 =
+'Possible choices:
+\begin{itemize}
+\item 1: Weak imposition,
+\item 2: Strong imposition.
+\end{itemize}'
+/
 NOM = 'ETUDE DE CONVERGENCE'
 NOM1 = 'CONVERGENCE STUDY'
 TYPE = LOGICAL
@@ -7226,10 +7227,10 @@ NOM = 'COEFFICIENTS DU MODELE DE LONGUEUR DE MELANGE'
 NOM1 = 'MIXING LENGTH MODEL COEFFICIENTS'
 TYPE = REAL
 INDEX = 40
-MNEMO = 'CALMIXLENGTH'
 TAILLE = 2
-DEFAUT = 0.1066667 ; 0.0666667
-DEFAUT1= 0.1066667 ; 0.0666667
+DEFAUT = 0.1066667;0.0666667
+DEFAUT1 = 0.1066667;0.0666667
+MNEMO = 'CALMIXLENGTH'
 RUBRIQUE =
 'TURBULENCE';'AVANCEE';''
 RUBRIQUE1 =
@@ -8355,10 +8356,6 @@ TAILLE = 1
 DEFAUT = 'BKASCI2S'
 DEFAUT1 = 'BKASCI2S'
 MNEMO = 'T2D\_FILES(T2DPLY)\%FMT'
-CHOIX =
-'BKASCI2S'
-CHOIX1 =
-'BKASCI2S'
 RUBRIQUE =
 'TRANSPORT DE PARTICULE';'FLOTTEURS';''
 RUBRIQUE1 =
@@ -8985,7 +8982,7 @@ Ancien nom en version 8.3 : \telkey{LONGUEURS INITIALES DES BRECHES}'
 AIDE1 =
 'Logical to state if the initial widths of breaches are known.
 If yes, values must be given in the \telkey{BREACHES DATA FILE}.
-Old name in release 8.3: \telkey{INITIAL LENGTHS OF BREACHES}. '
+Old name in release 8.3: \telkey{INITIAL LENGTHS OF BREACHES}.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 10-TIDES
@@ -9564,9 +9561,9 @@ DEFAUT = 0.1
 DEFAUT1 = 0.1
 MNEMO = 'HMIN\_VIT\_BC'
 RUBRIQUE =
-'MAREES';'';''
+'MAREES';'CONDITIONS AUX LIMITES';''
 RUBRIQUE1 =
-'TIDES';'';''
+'TIDES';'BOUNDARY CONDITIONS';''
 NIVEAU = 1
 AIDE =
 'Valeur minimale de hauteur d eau utilisee pour le calcul des conditions
@@ -9616,7 +9613,6 @@ DEFAUT = ''
 DEFAUT1 = ''
 MNEMO = 'COUPLING, IN BIEF'
 CHOIX =
-'SISYPHE';
 'TOMAWAC';
 'TOMAWAC2';
 'WAQTEL';
@@ -9625,7 +9621,6 @@ CHOIX =
 'DELWAQ';
 ''
 CHOIX1 =
-'SISYPHE';
 'TOMAWAC';
 'TOMAWAC2';
 'WAQTEL';
@@ -9643,7 +9638,6 @@ NIVEAU = 1
 AIDE =
 'Liste des codes avec lesquels on couple \telemac{2d} :
 \begin{itemize}
-\item \sisyphe : couplage interne avec \sisyphe ;
 \item \tomawac : couplage interne avec \tomawac ;
 \item \waqtel : couplage interne avec \waqtel ;
 \item \khione : couplage interne avec \khione ;
@@ -9653,7 +9647,6 @@ AIDE =
 AIDE1 =
 'List of codes to be coupled with \telemac{2d}:
 \begin{itemize}
-\item \sisyphe: internal coupling with \sisyphe,
 \item \tomawac: internal coupling with \tomawac,
 \item \waqtel: internal coupling with \waqtel,
 \item \khione: internal coupling with \khione,
@@ -9989,50 +9982,7 @@ AIDE1 =
 'Triggers the output of salinity for DELWAQ.'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 11.2-SISYPHE
-////////////////////////////////////////////////////////////////////////
-NOM = 'FICHIER DES PARAMETRES DE SISYPHE'
-NOM1 = 'SISYPHE STEERING FILE'
-TYPE = STRING
-INDEX = 62
-TAILLE = 1
-DEFAUT = ''
-DEFAUT1 = ''
-MNEMO = 'PAS DE MNEMO'
-RUBRIQUE =
-'COUPLAGE';'SISYPHE';''
-RUBRIQUE1 =
-'COUPLING';'SISYPHE';''
-NIVEAU = 1
-AIDE =
-'Fichier des parametres de \sisyphe en cas de couplage
-interne.'
-AIDE1 =
-'\sisyphe parameter file in case of internal coupling.'
-/
-NOM = 'PERIODE DE COUPLAGE POUR SISYPHE'
-NOM1 = 'COUPLING PERIOD FOR SISYPHE'
-TYPE = INTEGER
-INDEX = 61
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'PERCOU'
-RUBRIQUE =
-'COUPLAGE';'SISYPHE';''
-RUBRIQUE1 =
-'COUPLING';'SISYPHE';''
-NIVEAU = 1
-AIDE =
-'Fixe la periode de couplage avec le module \sisyphe,
-en nombre de pas de temps.
-Par defaut, il est couple a chaque pas de temps.'
-AIDE1 =
-'Sets the coupling period with the \sisyphe module, in number
-of time steps. By default, it is coupled at every time step.'
-/
-////////////////////////////////////////////////////////////////////////
-///// 11.3-GAIA
+///// 11.2-GAIA
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FICHIER DES PARAMETRES DE GAIA'
 NOM1 = 'GAIA STEERING FILE'
@@ -10054,7 +10004,7 @@ AIDE1 =
 '\gaia parameter file in case of internal coupling.'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 11.4-TOMAWAC
+///// 11.3-TOMAWAC
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FICHIER DES PARAMETRES DE TOMAWAC'
 NOM1 = 'TOMAWAC STEERING FILE'
@@ -10097,7 +10047,7 @@ AIDE1 =
 of time steps. By default, it is coupled at every time step.'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 11.5-WAQTEL
+///// 11.4-WAQTEL
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FICHIER DES PARAMETRES DE WAQTEL'
 NOM1 = 'WAQTEL STEERING FILE'
@@ -10120,7 +10070,7 @@ AIDE1 =
 (local ones of \telemac{2d}-\waqtel not those of DELWAQ).'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 11.6-KHIONE
+///// 11.5-KHIONE
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FICHIER DES PARAMETRES DE KHIONE'
 NOM1 = 'KHIONE STEERING FILE'
@@ -10141,7 +10091,7 @@ AIDE1 =
 'Steering file for physical parameters of ice processes.'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 11.7-NESTOR INFO
+///// 11.6-NESTOR INFO
 ////////////////////////////////////////////////////////////////////////
 NOM = 'NESTOR'
 NOM1 = 'NESTOR'

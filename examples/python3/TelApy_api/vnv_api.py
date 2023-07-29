@@ -21,7 +21,6 @@ class VnvStudy(AbstractVnvStudy):
                      'python3',
                      'telemac2d',
                      'telemac3d',
-                     'sisyphe',
                      'gaia',
                      'waqtel',
                      'tomawac',
@@ -118,11 +117,6 @@ class VnvStudy(AbstractVnvStudy):
         # Artemis api run of bj78
         self.add_command('vnv_art',
                          f'{python} art.py',
-                         hpc=True)
-
-        # Telemac2d-sisyphe api run of conservation
-        self.add_command('vnv_t2d-sis',
-                         f'{python} t2d_sis_cpl.py',
                          hpc=True)
 
     def _check_results(self):

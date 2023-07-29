@@ -75,7 +75,7 @@ def wfs2xml(xml_file, year, bbox):
 
     from owslib.wfs import WebFeatureService
 
-    wfs11 = WebFeatureService('http://wxs.ign.fr/corinelandcover/geoportail/' +
+    wfs11 = WebFeatureService('http://wxs.ign.fr/clc/geoportail/' +
                               'wfs?service=WFS&request=GetCapabilities')
     response = wfs11.getfeature(typename=[typename], bbox=bbox)
 
@@ -95,8 +95,10 @@ def get_typename(year):
     """
     if year == 2012:
         typename = "LANDCOVER.CLC12_FR:clc12_fr"
+    elif year == 2018:
+        typename = "LANDCOVER.CLC18_FR:clc18_fr"
     else:
-        raise Exception("Unknown year: {}\nYear handled: 2012".format(year))
+        raise Exception(f'Unknown year: {year}\nHandled years: 2012 and 2018')
 
     return typename
 
@@ -122,8 +124,10 @@ def build_clc_struct(xml_file, year):
             for zone_elem in zone:
                 # Here we are in a new strickler zone
                 # print(zone_elem.tag)
-                if zone_elem.tag == \
-                        '{https://datastore.wxs.ign.fr/datastore/'+tag+'}code_12':
+                if re.match(
+                    r'{https://datastore.wxs.ign.fr/datastore/' + tag +
+                    r'}code_\d+', zone_elem.tag
+            	):
                     # Saving code for that zone
                     code = zone_elem.text
                     if code not in struct:
@@ -158,9 +162,9 @@ def read_corresp_table(year, table_name=None):
     @param year (int) Year to extract
     @parma table (str) Overwrites the table used
     """
-    if year == 2012:
+    if year == 2012 or year==2018:
         tab_file = path.join(environ['HOMETEL'], 'notebooks', 'data',
-                             'def_strickler_table_12.txt')
+                             'def_strickler_table.txt')
     else:
         raise Exception("Year not handled")
 
@@ -171,7 +175,10 @@ def read_corresp_table(year, table_name=None):
     with open(tab_file, 'r') as f:
         f.readline()
         for line in f.readlines():
-            match = re.match(r'"(?P<name>[^"]+)"\s+(?P<value>[^ ]+)\s+(?P<ref>[^ ]+)\s+(?P<code>[^ ]+)', line)
+            match = re.match(
+            	r'"(?P<name>[^"]+)"\s+(?P<value>[^ ]+)\s+(?P<ref>[^ ]+)\s+(?P<code>[^ ]+)',
+            	line
+            )
             corresp[int(match.group('code'))] = {\
                     'name':match.group('name'),
                     'ref':match.group('ref'),

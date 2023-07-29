@@ -58,6 +58,38 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
         del cas
 
+        # tel2tom T3D+TOM scalar mode 2D coupling same mesh
+        self.add_study('vnv_5',
+                       'telemac3d',
+                       't3d_tel2tom_same.cas')
+
+
+        # teltotom T3D+TOM parallel mode 2D coupling same mesh
+        cas = TelemacCas('t3d_tel2tom_same.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_6',
+                       'telemac3d',
+                       't3d_tel2tom_same_par.cas',
+                       cas=cas)
+        del cas
+        
+        # tel2tom T3D+TOM scalar mode 2D coupling mesh different
+        self.add_study('vnv_7',
+                       'telemac3d',
+                       't3d_tel2tom_different.cas')
+
+
+        # tel2tom T3D+TOM parallel mode 2D coupling mesh different
+        cas = TelemacCas('t3d_tel2tom_different.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_8',
+                       'telemac3d',
+                       't3d_tel2tom_different_par.cas',
+                       cas=cas)
+        del cas
+
     def _check_results(self):
         """
         Post-treatment processes
@@ -111,6 +143,66 @@ class VnvStudy(AbstractVnvStudy):
         # NEW COUPLING Comparison between sequential and parallel for WAC.
         self.check_epsilons('vnv_3:WACRES',
                             'vnv_4:WACRES',
+                            eps=[1e-8])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_5:T3DRES',
+                            'f3d_3Dcoupling.slf',
+                            eps=[1e-8, 2e-7, 1e-7, 1e-7, 1e-8, 1e-8, 1e-8])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_6:T3DRES',
+                            'f3d_3Dcoupling.slf',
+                            eps=[1e-8, 2e-7, 1e-7, 1e-7, 1e-8, 1e-8, 1e-8])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_5:T3DRES',
+                            'vnv_6:T3DRES',
+                            eps=[1e-8])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_5:WACRES',
+                            'fom_3Dcoupling.slf',
+                            eps=[1e-8])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_6:WACRES',
+                            'fom_3Dcoupling.slf',
+                            eps=[1e-8])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_5:WACRES',
+                            'vnv_6:WACRES',
+                            eps=[1e-8])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_7:T3DRES',
+                            'f3d_3Dcoupling_diff.slf',
+                            eps=[1e-8])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_8:T3DRES',
+                            'f3d_3Dcoupling_diff.slf',
+                            eps=[1e-8])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_7:T3DRES',
+                            'vnv_8:T3DRES',
+                            eps=[1e-8])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_7:WACRES',
+                            'fom_3Dcouplittoral_diff.slf',
+                            eps=[1e-8])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_8:WACRES',
+                            'fom_3Dcouplittoral_diff.slf',
+                            eps=[1e-8])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_7:WACRES',
+                            'vnv_8:WACRES',
                             eps=[1e-8])
 
 

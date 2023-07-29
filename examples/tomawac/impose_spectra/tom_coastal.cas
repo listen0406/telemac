@@ -44,7 +44,7 @@ NUMBER OF FREQUENCIES = 32
 /* WIND                                                             */
 /*------------------------------------------------------------------*/
 CONSIDERATION OF A WIND = OUI
-/STATIONARY WIND = TRUE
+STATIONARY WIND = TRUE
 WIND VELOCITY ALONG X = 20.
 WIND VELOCITY ALONG Y = 0.
 /*------------------------------------------------------------------*/

@@ -152,7 +152,7 @@ For a \textit{hotstart} from a fully developed hydrodynamic, the following infor
 \end{itemize}
 The file name is provided with the keyword \telkey{PREVIOUS COMPUTATION FILE}. Optionally, \telkey{INITIAL TIME SET TO ZERO} (logical type, set to {\ttfamily = NO} by default).
 
-The time step used for morphodynamic computation is the same used for hydrodynamics. It is specified in the \telemac{2D} or \telemac{3D} steering file. For suspended load, the advection-diffusion equation obeys the same Courant number criteria on the time step as the hydrodynamics, and therefore needs to be solved at each time-step. Typically the morphodynamic scale induced by bed load is much smaller, than the hydrodynamic scale. This leads to very small bed level changes in a hydrodynamic time step. The use of a coupling period $>1$ is  very useful in this case. It allows the bed load transport rates and resulting bed evolution not to be re-calculated at every time step.
+The time step used for morphodynamic computation is the same used for hydrodynamics. It is specified in the \telemac{2D} or \telemac{3D} steering file. For suspended load, the advection-diffusion equation obeys the same Courant number criteria on the time step as the hydrodynamics, and therefore needs to be solved at each time-step. Typically the morphodynamic scale induced by bed load is much smaller, than the hydrodynamic scale. This leads to very small bed level changes in a hydrodynamic time step.
 
 %...............................................................................
 \subsection{Equivalence between \gaia{} and \sisyphe{}}
@@ -171,6 +171,16 @@ Mandatory keywords to be included in \gaia{}'s steering files are:
 
 
 \begin{WarningBlock}{Note:}
-  Documenting a module such as \gaia{} is a time-consuming, never-ending activity that we will try to improve for each new release. Nevertheless,
-  the avid reader is referred to the examples folders located at \texttt{examples/gaia} and/or the ``dico'' file, found at \texttt{sources/gaia/gaia.dico}, for a glimpse of new developments and improvements.
+  Documenting a module such as \gaia{} is a time-consuming, never-ending
+  activity that we will try to improve for each new release. Nevertheless,
+  the avid reader is referred to the examples folders located at
+  \texttt{examples/gaia}, the ``dico'' file, found at
+  \texttt{sources/gaia/gaia.dico}, as well as the ``NEWS.txt'' located in
+  the folder containing the TELEMAC-MASCARET system, for a glimpse of
+   new developments and improvements.
+
+  Any remarks, suggestions, corrections, etc. are welcome and can be
+  submitted to the TELEMAC developing team through the forum in the
+  Documentation category:
+  http://www.opentelemac.org/index.php/kunena/10-documentation.
 \end{WarningBlock}

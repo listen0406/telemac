@@ -65,7 +65,12 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TOMAWAC, ONLY : NAMVEB, NAMVEF,
      & AT, TV1, TV2, TC1, TC2, TM1, TM2, ZM1 ,ZM2, DEPTH, DZHDT,
-     & UC, VC, UV, VV,  UV1, VV1, UV2, VV2, UC1, VC1, UC2, VC2
+     & UC, VC, UV, VV, UV1, VV1, UV2, VV2, UC1, VC1, UC2, VC2,
+     & NAMEWX, NAMEWY, TEXVEB, UNITVEB, PHASVEB, FMTVEB, FMTVEF, LUVEB,
+     &     LUVEF, INDIV, VENSTA, NVWIN,
+     & NAMEU, NAMEV, NAMEH, TEXCOB, UNITCOB, PHASCOB, FMTCOB, LUCOB, 
+     &     NAMCOB, NVCOU,  INDIC,
+     & NAMMAB, LUMAB, FMTMAB, TEXMAB, UNITMAB, PHASMAB, NVHMA, INDIM
       USE INTERFACE_TOMAWAC, EX_LECSUI => LECSUI
       IMPLICIT NONE
 !
@@ -87,6 +92,9 @@
 !
       INTEGER NVA3
       CHARACTER(LEN=16),ALLOCATABLE :: VAR_NAME(:),VAR_UNIT(:)
+      INTEGER UL
+      CHARACTER(LEN=8) :: FILEFORMAT
+      LOGICAL TROUVE(3)
 !
 !***********************************************************************
 !
@@ -180,6 +188,15 @@
      &                 ISTAT,RECORD=-1)
         CALL CHECK_CALL(ISTAT,'LECSUI:FIND_VARIABLE')
       ENDIF
+
+      IF(NAMMAB(1:1).NE.' ') THEN
+        CALL LECDOI(UC,NAMEU,0,VC,NAMEV,0,DEPTH,NAMEH,2,
+     &              NPOIN2, LUMAB, FMTMAB, AT,TM1,TM2,
+     &              UC1,UC2,VC1,VC2,ZM1,ZM2,
+     &              INDIM,'HAUTEUR',NVHMA,TEXMAB,TROUVE,
+     &              UNITMAB,PHASMAB)
+      ENDIF
+ 
 !
 !     READS UC,VC,UV,VV IF HAS TO
 !
@@ -207,6 +224,13 @@
         CALL OV('X=Y     ', X=UC2, Y=UC, DIM1=NPOIN2)
         CALL OV('X=Y     ', X=VC1, Y=VC, DIM1=NPOIN2)
         CALL OV('X=Y     ', X=VC2, Y=VC, DIM1=NPOIN2)
+        IF(NAMCOB(1:1).NE.' ') THEN
+          CALL LECDOI(UC,NAMEU,2,VC,NAMEV,2,DEPTH,NAMEH,1,
+     &                NPOIN2, LUCOB, FMTCOB, AT,TC1,TC2,
+     &                UC1,UC2,VC1,VC2,ZM1,ZM2,
+     &                INDIC,'COURANT',NVCOU,TEXCOB,TROUVE,
+     &                UNITCOB,PHASCOB)
+        ENDIF
       ENDIF
 !
       IF(VENT) THEN
@@ -222,6 +246,28 @@
           CALL OV('X=Y     ', X=UV2, Y=UV, DIM1=NPOIN2)
           CALL OV('X=Y     ', X=VV1, Y=VV, DIM1=NPOIN2)
           CALL OV('X=Y     ', X=VV2, Y=VV, DIM1=NPOIN2)
+          IF(NAMVEF(1:1).NE.' ') THEN
+            UL=LUVEF
+            FILEFORMAT=FMTVEF
+          ELSE
+            UL=LUVEB
+            FILEFORMAT=FMTVEB
+          ENDIF
+          IF(VENSTA) THEN
+            CALL LECDON(UV, NAMEWX,2,
+     &                  VV, NAMEWY,2,
+     &                  VV,'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
+     &                  NPOIN2,UL, FILEFORMAT,
+     &                  INDIV,'WIND   ',TEXVEB,TROUVE)
+          ELSE
+            CALL LECDOI(UV, NAMEWX,2,
+     &                  VV, NAMEWY,2,
+     &                  VV, 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
+     &                  NPOIN2, UL, FILEFORMAT,
+     &                  AT,TV1,TV2, UV1, UV2, VV1, VV2,
+     &                  VV1, VV2, INDIV, 'VENT   ', NVWIN, TEXVEB,
+     &                  TROUVE, UNITVEB, PHASVEB)
+          ENDIF
         ENDIF
       ENDIF
 !

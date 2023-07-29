@@ -158,13 +158,22 @@ All files in the Serafin format may now be built in 3 different formats (given i
 
  IFLOT: in case of coupling, will be the last logical unit taken by a file
 
- ICODE: code number in a coupling. For example in a coupling between Telemac-2D and Sisyphe, Telemac-2D will be code 1 and Sisyphe will be code 2.
+ ICODE: code number in a coupling. For example in a coupling between TELEMAC-2D
+ and GAIA, TELEMAC-2D will be code 1 and GAIA will be code 5.
 
  \textbf{2) using files:}
 
- Most operations on files consist on reading and writing, which always uses the logical unit. Every file has a name in the temporary folder where the program is executed, e.g. WACRES. The associated file number is an integer with the same name. The logical unit of this file will be equal to WACRES if there is no coupling, but more generally it is stored into WAC\_FILES(WACRES)\%LU. The logical unit of the geometry file in Sisyphe will be SIS\_FILES(SISGEO)\%LU.
+ Most operations on files consist on reading and writing, which always uses the
+ logical unit. Every file has a name in the temporary folder where the program
+ is executed, e.g. WACRES. The associated file number is an integer with the
+ same name. The logical unit of this file will be equal to WACRES if there is
+ no coupling, but more generally it is stored into WAC\_FILES(WACRES)\%LU.
+ The logical unit of the geometry file in GAIA will be GAI\_FILES(GAIGEO)\%LU.
 
- Sometimes the real name of files in the original is also used, for example to know if it exists (= has been given in the parameter file). This name is retrieved in the component NAME. For example the name of the geometry file in Sisyphe will be SIS\_FILES(SISGEO)\%NAME.
+ Sometimes the real name of files in the original is also used, for example to
+ know if it exists (= has been given in the parameter file). This name is
+ retrieved in the component NAME. For example the name of the geometry file
+ in GAIA will be GAI\_FILES(GAIGEO)\%NAME.
 
  \textbf{3) closing files:}
 

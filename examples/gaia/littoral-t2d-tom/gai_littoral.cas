@@ -3,7 +3,7 @@ TITLE = 'LITTORAL'
 /
 / FILES (1)
 / ______________
-/mode sisyphe seul
+/mode GAIA seul
 GEOMETRY FILE = 'geo_littoral.slf'
 BOUNDARY CONDITIONS FILE = 'geo_gai_littoral.cli'
 RESULTS FILE ='gai_littoral.slf'
