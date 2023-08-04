@@ -563,6 +563,15 @@
      &        DIM1=NPOIN2)
 !
 !-----------------------------------------------------------------------
+!
+!     SETUP OBSTACLE GEOMETRIES AND PROPERTIES, IF PRESENT
+!     (HAS TO BE CALLED BEFORE MASK3D)
+!
+      CALL OBS3D_CONDIN( MESH2D%X%R,MESH2D%Y%R,IKLE2%I,MESH2D%SURFAC%R,
+     &  MESH2D%XNEBOR%R,MESH2D%YNEBOR%R,NELEM2,NELMAX2,NPOIN2,NPTFR2,
+     &  NTRAC )
+!
+!-----------------------------------------------------------------------
 ! MASKING:
 !
       IF(MSK) THEN

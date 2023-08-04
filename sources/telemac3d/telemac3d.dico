@@ -7025,6 +7025,121 @@ AIDE1 =
 'Option for the treatment of culverts. There are two options in
 \telemac{3d} based on Bodhaine (1968) and Carlier (1976) formulae.
 Read the \telemac{3d} theory guide for more informations.'
+////////////////////////////////////////////////////////////////////////
+/////// 5.8.2-OBSTACLES
+////////////////////////////////////////////////////////////////////////
+/
+NOM = 'FICHIER DE DONNEES DES OBSTACLES'
+NOM1 = 'FILE OF SETTINGS FOR THE OBSTACLES'
+TYPE = STRING
+INDEX = 104
+TAILLE = 1
+SUBMIT = 'T3DOBS-READ;T3DOBS;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DOBS)\%NAME'
+RUBRIQUE =
+'OUVRAGES HYDRAULIQUES';'SEUILS';'TURBINES';
+'BUSES';'BRECHES';'PONTS';'MURS';''
+RUBRIQUE1 =
+'HYDRAULIC STRUCTURES';'WEIRS';'TURBINES';
+'SLUICES';'BREACHES';'BRIDGES';'CLOSURES';''
+NIVEAU = 0
+AIDE =
+'Fichier de description des obstacles presents dans le modele.'
+AIDE1 =
+'File of settings for various types of obstacles in the model.'
+/
+NOM = 'FICHIER DE RESULTATS DES OBSTACLES'
+NOM1 = 'RESULT FILE FOR THE OBSTACLES'
+TYPE = STRING
+INDEX = 105
+TAILLE = 1
+SUBMIT = 'T3DOUT-WRITE;T3DOUT;FACUL;ASC;ECR;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DOUT)\%NAME'
+RUBRIQUE =
+'OUVRAGES HYDRAULIQUES';'SEUILS';'TURBINES';
+'BUSES';'BRECHES';'PONTS';'MURS';''
+RUBRIQUE1 =
+'HYDRAULIC STRUCTURES';'WEIRS';'TURBINES';
+'SLUICES';'BREACHES';'BRIDGES';'CLOSURES';''
+NIVEAU = 0
+AIDE =
+'Fichier de resltats pour les obstacles presents dans
+ le modele.'
+AIDE1 =
+'Result file for various types of obstacles in the model.'
+/
+NOM = 'FICHIER DE GEOMETRIE DES OBSTACLES'
+NOM1 = 'FILE OF GEOMETRIES FOR THE OBSTACLES'
+TYPE = STRING
+INDEX = 106
+TAILLE = 1
+SUBMIT = 'T3DOGE-READ;T3DOGE;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DOGE)\%NAME'
+RUBRIQUE =
+'OUVRAGES HYDRAULIQUES';'SEUILS';'TURBINES';
+'BUSES';'BRECHES';'PONTS';'MURS';''
+RUBRIQUE1 =
+'HYDRAULIC STRUCTURES';'WEIRS';'TURBINES';
+'SLUICES';'BREACHES';'BRIDGES';'CLOSURES';''
+NIVEAU = 0
+AIDE =
+'Fichier de definition des geometries des obstacles presents
+ dans le modele.'
+AIDE1 =
+'File of geometries defining the various types of obstacles
+ in the model.'
+/
+NOM = 'FICHIER DE CONTROLE TEMPOREL DES OBSTACLES'
+NOM1 = 'TEMPORAL CONTROL FILE FOR THE OBSTACLES'
+TYPE = STRING
+INDEX = 107
+TAILLE = 1
+SUBMIT = 'T3DOTS-READ;T3DOTS;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DOTS)\%NAME'
+RUBRIQUE =
+'OUVRAGES HYDRAULIQUES';'SEUILS';'TURBINES';
+'BUSES';'BRECHES';'PONTS';'MURS';''
+RUBRIQUE1 =
+'HYDRAULIC STRUCTURES';'WEIRS';'TURBINES';
+'SLUICES';'BREACHES';'BRIDGES';'CLOSURES';''
+NIVEAU = 0
+AIDE =
+'Fichier des courbes de variations temporels de controle des
+ operations des obstacles presents dans le modele.'
+AIDE1 =
+'File of time series for to control the operations of the various
+ types of obstacles in the model.'
+/
+NOM = 'FICHIER DE DONNEES VARIABLES DES OBSTACLES'
+NOM1 = 'FILE OF VARIABLE SETTINGS FOR THE OBSTACLES'
+TYPE = STRING
+INDEX = 108
+TAILLE = 1
+SUBMIT = 'T3DOHY-READ;T3DOHY;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DOHY)\%NAME'
+RUBRIQUE =
+'OUVRAGES HYDRAULIQUES';'SEUILS';'TURBINES';
+'BUSES';'BRECHES';'PONTS';'MURS';''
+RUBRIQUE1 =
+'HYDRAULIC STRUCTURES';'WEIRS';'TURBINES';
+'SLUICES';'BREACHES';'BRIDGES';'CLOSURES';''
+NIVEAU = 0
+AIDE =
+'Fichier des courbes de variations geometriques en fonction de la
+ hauteur d eau en reference aux obstacles presents dans le modele.'
+AIDE1 =
+'File of variable geometric characteristics as a function of the
+ water depth in reference to the various obstacles in the model.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 6-TURBULENCE

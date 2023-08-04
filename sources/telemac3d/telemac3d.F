@@ -251,6 +251,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE COUPLE_MOD
+      USE OBSTACLES
       IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
@@ -965,6 +966,10 @@
       ENDIF
 !
 !     SOURCES AND SINKS OF WATER
+!
+!     INITIATE VARIABLES FOR FLOW THROUGH OBSTACLES
+!
+      CALL SET_OBS_VARIABLE( HN,UN2D,VN2D,TA,ZF )
 !
 !     TEMPORARILY PUTS ZPROP IN MESH3D%Z
       SAVEZ     =>MESH3D%Z%R

@@ -89,6 +89,7 @@
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS,TAIR,HREL,RAINFALL
       USE EXCHANGE_WITH_ATMOSPHERE
       USE DECLARATIONS_SPECIAL
+      USE OBSTACLES
 !
       IMPLICIT NONE
 !
@@ -258,6 +259,17 @@
             ENDDO
           ENDIF
         ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!    OBSTACLES
+!
+      CALL GET_OBS_FLOWRATE( SMH,T2_01,T2_02,GRAV,NPOIN2,AT,LT,DT )
+      IF(NCSIZE.GT.1) THEN
+        CALL PARCOM(SMH,2,MESH2D)
+!       TODO: CALL PARCOM(FU,2,MESH)
+!       TODO: CALL PARCOM(FU,2,MESH)
       ENDIF
 !
 !-----------------------------------------------------------------------
