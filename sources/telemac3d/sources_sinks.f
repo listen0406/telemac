@@ -263,14 +263,26 @@
 !
 !-----------------------------------------------------------------------
 !
-!    OBSTACLES
+!     OBSTACLES
 !
-      CALL GET_OBS_FLOWRATE( SMH,T2_01,T2_02,GRAV,NPOIN2,AT,LT,DT )
+      CALL OS ('X=0     ',X=T2_01)
+!
+      CALL GET_OBS_FLOWRATE(T2_01,T2_03,T2_04,GRAV,NPOIN2,AT,LT,DT )
+!
+      CALL VECTOR(T2_02,'=','MASVEC          ',
+     &            IELM2H,1.D0,T2_01,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
+     &            MESH2D,MSK,MASKEL)
+!
       IF(NCSIZE.GT.1) THEN
-        CALL PARCOM(SMH,2,MESH2D)
-!       TODO: CALL PARCOM(FU,2,MESH)
-!       TODO: CALL PARCOM(FU,2,MESH)
+        CALL PARCOM(T2_02,2,MESH2D)
       ENDIF
+!
+      CALL OS('X=X+Y   ',X=SMH,Y=T2_02)
+!
+!      IF(NCSIZE.GT.1) THEN
+!        TODO: CALL PARCOM(FU,2,MESH)
+!        TODO: CALL PARCOM(FU,2,MESH)
+!      ENDIF
 !
 !-----------------------------------------------------------------------
 !
