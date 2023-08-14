@@ -302,33 +302,6 @@
       CALL AD_TELEMAC3D_BEGIN
 #endif
 !
-!     READS TRACERS IN PREVIOUS FILES
-!
-      IF(NTRAC.GT.0) THEN
-        DO I=ADR_TRAC,ADR_TRAC+NTRAC-1
-          ALIRE3D(I)=1
-        ENDDO
-        DO I=ADR_TRAC_2D,ADR_TRAC_2D+NTRAC-1
-          ALIRE2D(I)=1
-        ENDDO
-!
-!       THIS IS S3D_ESOMT...
-!       IF(S3D_SEDI) ALIRE2D(37)=1
-!
-      ENDIF
-!
-!     DO NOT READ K AND EPSILON IF NOT NECESSARY
-!
-      IF(ITURBH.NE.3.AND.ITURBV.NE.3.AND.ITURBV.NE.6.AND.
-     &   ITURBH.NE.7.AND.ITURBV.NE.7) THEN
-        ALIRE3D(8)=0
-        ALIRE3D(9)=0
-      ENDIF
-!
-!     DO NOT READ DYNAMIC PRESSURE IF NOT NECESSARY
-!
-      IF(.NOT.NONHYD) ALIRE3D(12)=0
-!
 !=======================================================================
 ! FOR DROGUES (CALLS TO FLOT3D WILL INCREASE OR DECREASE NFLOT)
 !=======================================================================
