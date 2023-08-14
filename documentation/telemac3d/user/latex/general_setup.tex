@@ -420,6 +420,7 @@ the start time of the second simulation. By default, the start time of the
 second calculation is equal to the value of the last time step of restart file.
 This can be changed by using the logical keyword \telkey{INITIAL TIME SET TO
 ZERO} if the user wants to start from zero (default value is NO).
+\\
 
 It is also possible to resume a computation from a 2D results file. This is
 generally useful in river hydraulic offering the possibility to initialise the
@@ -432,6 +433,10 @@ possibility is activated using the \telkey{2D CONTINUATION} logical keyword
 the format of the file and can takes the following values: `SERAFIN ' (default
 value), `SERAFIND' and `MED'.
 
+Since release 8.5, if \telkey{2D CONTINUATION} = YES and the
+\telkey{FILE FOR 2D CONTINUATION} contains bottom friction data, these values
+are taken into account rather than the potential ones in the
+\telkey{GEOMETRY FILE}.
 
 \section{Prescribing the boundary conditions}
 \label{sec:prescr_BC}
