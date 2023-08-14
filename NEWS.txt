@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D: read bottom friction from the FILE FOR 2D CONTINUATION rather than
+from the GEOMETRY FILE if 2D CONTINUATION = YES
+
 TELEMAC-2D/TELEMAC-3D: fix securing HBOR to be positive (tide + TOMAWACT3D)
 
 GAIA: RESTART MODE for GAIA like in TELEMAC-2D and TELEMAC-3D
