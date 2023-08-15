@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+BIEF: new formulation U.grad(psi) U.grad(F) for vector in Finite Elements in 2D
+
 TELEMAC-3D: read bottom friction from the FILE FOR 2D CONTINUATION rather than
 from the GEOMETRY FILE if 2D CONTINUATION = YES
 
