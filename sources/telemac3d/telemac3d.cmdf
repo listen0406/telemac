@@ -175,6 +175,7 @@ files: bief_def.f
   vc20pp.f
   vc21aa.f
   vc21pp.f
+  vc22aa.f
   vectos.f
   vector.f
   impvec.f
