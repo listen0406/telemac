@@ -36,7 +36,7 @@
 !
       INTEGER IPOIN,IPLAN,IPOIN2
       DOUBLE PRECISION, DIMENSION(NPOIN3) :: NC1,NC2,CVOL,PHI_HS
-      DOUBLE PRECISION, DIMENSION(NPOIN3) :: REP_MAC,REP_MEG
+!     DOUBLE PRECISION, DIMENSION(NPOIN3) :: REP_MAC,REP_MEG
       DOUBLE PRECISION, PARAMETER :: DVISC_W = 1.02D-3
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -82,10 +82,10 @@
           PHI_HS(IPOIN) = 1.D0
         ENDIF
 
-        REP_MAC(IPOIN) = FLOCMAC_DIA%R(IPOIN)
-     &                      *WCHU%ADR(IMACFLC)%P%R(IPOIN)*RHO0/DVISC_W
-        REP_MEG(IPOIN) = FLOCMEG_DIA%R(IPOIN)
-     &                      *WCHU%ADR(IMEGFLC)%P%R(IPOIN)*RHO0/DVISC_W
+!       REP_MAC(IPOIN) = FLOCMAC_DIA%R(IPOIN)
+!    &                      *WCHU%ADR(IMACFLC)%P%R(IPOIN)*RHO0/DVISC_W
+!       REP_MEG(IPOIN) = FLOCMEG_DIA%R(IPOIN)
+!    &                      *WCHU%ADR(IMEGFLC)%P%R(IPOIN)*RHO0/DVISC_W
 
         WCHU%ADR(IMICFLC)%P%R(IPOIN) = 
      &                  1.D0/18.D0*9.81*(FLOCMIC_DEN-RHO0)/DVISC_W
@@ -94,12 +94,12 @@
      &                  1.D0/18.D0*9.81*(FLOCMIC_DEN-RHO0)/DVISC_W
      &                      *FLOCMIC_DIA%R(IPOIN)**(3.D0-FRACDIM_MAC)
      &                      *FLOCMAC_DIA%R(IPOIN)**(FRACDIM_MAC-1.D0)
-     &                      /(1.D0+0.15D0*REP_MAC(IPOIN)**0.687D0)
+!    &                      /(1.D0+0.15D0*REP_MAC(IPOIN)**0.687D0)
         WCHU%ADR(IMEGFLC)%P%R(IPOIN) = 
      &                  1.D0/18.D0*9.81*(FLOCMIC_DEN-RHO0)/DVISC_W
      &                      *FLOCMIC_DIA%R(IPOIN)**(3.D0-FRACDIM_MEG)
      &                      *FLOCMEG_DIA%R(IPOIN)**(FRACDIM_MEG-1.D0)
-     &                      /(1.D0+0.15D0*REP_MEG(IPOIN)**0.687D0)
+!    &                      /(1.D0+0.15D0*REP_MEG(IPOIN)**0.687D0)
 
         WCHU%ADR(IMICFLC)%P%R(IPOIN) = PHI_HS(IPOIN)*
      &                                    WCHU%ADR(IMICFLC)%P%R(IPOIN)

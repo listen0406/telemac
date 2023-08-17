@@ -33,7 +33,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IPOIN2,IPLAN,IPOIN
-      DOUBLE PRECISION, DIMENSION(NPOIN3) :: NC, CVOL, REP
+      DOUBLE PRECISION, DIMENSION(NPOIN3) :: NC, CVOL !, REP
       DOUBLE PRECISION, DIMENSION(NPOIN3) :: PHI_HSP, PHI_HSF
       DOUBLE PRECISION, PARAMETER :: DVISC_W = 1.02D-3
 !
@@ -84,13 +84,13 @@
             PHI_HSF(IPOIN) = 1.D0
          ENDIF
   
-         REP(IPOIN) = FLOCMAC_DIA%R(IPOIN)
+!        REP(IPOIN) = FLOCMAC_DIA%R(IPOIN)
      &                      *WCHU%ADR(IMACFLC)%P%R(IPOIN)*RHO0/DVISC_W
          WCHU%ADR(IMACFLC)%P%R(IPOIN) = 
      &                      1.D0/18.D0*9.81*(FLOCMIC_DEN-RHO0)/DVISC_W
      &                      *FLOCMIC_DIAFIX**(3.D0-FRACDIM_MAC)
      &                      *FLOCMAC_DIA%R(IPOIN)**(FRACDIM_MAC-1.D0)
-     &                      /(1.D0+0.15D0*REP(IPOIN)**0.687D0)
+!    &                      /(1.D0+0.15D0*REP(IPOIN)**0.687D0)
 
          WCHU%ADR(IMACFLC)%P%R(IPOIN) = 
      &                    PHI_HSF(IPOIN)*WCHU%ADR(IMACFLC)%P%R(IPOIN)
