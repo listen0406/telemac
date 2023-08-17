@@ -154,7 +154,12 @@
       USE DECLARATIONS_GAIA, ONLY: SCHADVSED,OPTADV_SED,SLVSED,SCHDSED,
      &                             SED0,DNUSEDH,DNUSEDV,NPRESED,
      &                             NVERPROSED,VERPROSED,PRESED,SORTIS,
-     &                             NSEDSCE,SEDSCE,KSCALC
+     &                             NSEDSCE,SEDSCE,KSCALC,FLOC,
+     &                             FLOC_TYPE,MCPBE_VER,IMEGFLC,IMACFLC,
+     &                             NC1_INI,IMICF_MACF,FLOCMIC_DIAFIX,
+     &                             NC2_INI,IMICF_MEGF,FLOCMEG_DIAFIX,
+     &                             FRACDIM_MEG
+
       USE DECLARATIONS_KHIONE, ONLY: NC_FRA,FRZL0,IND_FRA,IND_DTI,
      &                               IND_DCI,CONC0,THI0,DYN_ICOVER,
      &                               NPREFRZL,PREFRZL,SCHDFRZL,
@@ -1287,6 +1292,20 @@
           ISUSP=ITRAC-IND_SED+1
           TRAC0(ITRAC)=SED0(ISUSP)
         ENDDO
+!       COMPUTED CONCENTRATION FOR MICFLOCS IN MACFLOCS AND MICFLOCS IN MEGAFLOCS
+        IF(FLOC .AND. FLOC_TYPE.EQ.3) THEN
+          TRAC0(IMICF_MACF) = NC1_INI*TRAC0(IMACFLC)
+!         FOR MCPBE.EQ.2, THE INIT. CONC. OF IMICF_MEGF IS GIVEN IN KEYWORDS
+          IF(MCPBE_VER.EQ.3) THEN
+            TRAC0(IMICF_MACF) = NC1_INI*TRAC0(IMACFLC)
+            TRAC0(IMICF_MEGF) = NC2_INI*TRAC0(IMEGFLC)
+          ENDIF
+          DO ITRAC=IND_SED,IND_SED+LOCAL_NSUSP_TEL-1
+            WRITE(LU,*) 'INITIAL CONC. OF ',
+     &                  NAMETRAC(ITRAC)(1:16),'=',TRAC0(ITRAC)
+          ENDDO
+
+        ENDIF
       ENDIF
 !
 !     ADDING VALUES FOR FRAZIL AFTER TRACERS IN TRAC0
