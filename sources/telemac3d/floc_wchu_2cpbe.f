@@ -85,7 +85,7 @@
          ENDIF
   
 !        REP(IPOIN) = FLOCMAC_DIA%R(IPOIN)
-     &                      *WCHU%ADR(IMACFLC)%P%R(IPOIN)*RHO0/DVISC_W
+!    &                      *WCHU%ADR(IMACFLC)%P%R(IPOIN)*RHO0/DVISC_W
          WCHU%ADR(IMACFLC)%P%R(IPOIN) = 
      &                      1.D0/18.D0*9.81*(FLOCMIC_DEN-RHO0)/DVISC_W
      &                      *FLOCMIC_DIAFIX**(3.D0-FRACDIM_MAC)
@@ -111,7 +111,8 @@
         WRITE(LU,*) 'WCHU_MICFLC',WCHU%ADR(IMICFLC)%P%R(DBPOIN_MCPBE),
      &              'WCHU_MACFLC',WCHU%ADR(IMACFLC)%P%R(DBPOIN_MCPBE),
      &       'WCHU_MIC_IN_MAC',WCHU%ADR(IMICF_MACF)%P%R(DBPOIN_MCPBE),
-     &              'NC',NC_MAC%R(DBPOIN_MCPBE),'REP',REP(IPOIN),
+     &              'NC',NC_MAC%R(DBPOIN_MCPBE),
+!    &              'REP',REP(IPOIN),
      &              'TA_MICFLC',TA%ADR(IMICFLC)%P%R(DBPOIN_MCPBE),
      &              'TA_MACFLC',TA%ADR(IMACFLC)%P%R(DBPOIN_MCPBE),
      &              'TA_MICMAC',TA%ADR(IMICF_MACF)%P%R(DBPOIN_MCPBE),
