@@ -20,7 +20,7 @@ class Newop(object):
     The base class for the SciPy Opimization
     """
 
-    def __init__(self, d_x=1.e-6, maxfun=2000, verbose=True):
+    def __init__(self, d_x=1.e-6, maxfun=2000, ftol=1.e-6, gtol=1.e-6, verbose=True):
         """
         Initialize some algorithmic parameters to default values
         :return: a new object from Newop
@@ -40,6 +40,9 @@ class Newop(object):
         self.maxfun = maxfun
         # lower and upper bounds of optimization variables
         self.bounds = []
+        # tolerance for termination
+        self.ftol = ftol
+        self.gtol = gtol
         # intialization is not done
         self.__ready = False
 
@@ -94,6 +97,8 @@ class Newop(object):
                        jac=True,
                        options={'maxiter': niter,
                                 'maxfun': self.maxfun,
+                                'ftol': self.ftol,
+                                'gtol': self.gtol,
                                 'disp': self.verbose}
                        )
         if res.success is True:
