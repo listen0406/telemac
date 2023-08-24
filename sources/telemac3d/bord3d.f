@@ -458,6 +458,12 @@
               VBORL%R(IBORD)=-MESH2D%YNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
               WBORL%R(IBORD)=0.D0
             ENDIF
+!           CASE OF A VERTICAL PROFILE
+            IF(VERPROVEL(IVIT).NE.1) THEN
+              PROFZ = VEL_PROF_Z(IVIT,NBOR2%I(K),NP,VERPROVEL(IVIT))
+              UBORL%R(IBORD) = UBORL%R(IBORD)*PROFZ
+              VBORL%R(IBORD) = VBORL%R(IBORD)*PROFZ
+            ENDIF
           ENDDO
         ELSE
           WRITE(LU,201) NUMLIQ%I(K)
