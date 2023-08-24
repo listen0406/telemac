@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D: keyword VELOCITY VERTICAL PROFILES available when prescribing
+velocities at open boundaries (and not only flow rates)
+
 BIEF: new formulation U.grad(psi) U.grad(F) for vector in Finite Elements in 2D
 
 TELEMAC-3D: read bottom friction from the FILE FOR 2D CONTINUATION rather than

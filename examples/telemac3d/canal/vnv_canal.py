@@ -158,6 +158,23 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
 
+        # canal prescribed velocity with velocity vertical profile 2 scalar mode
+        self.add_study('vnv_16',
+                       'telemac3d',
+                       't3d_canal-nonhydro_vit.cas')
+
+
+        # canal prescribed velocity with velocity vertical profile 2 parallel mode
+        cas = TelemacCas('t3d_canal-nonhydro_vit.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_17',
+                       'telemac3d',
+                       't3d_canal-nonhydro_vit_par.cas',
+                       cas=cas)
+
+        del cas
+
+
         # post-treatment
         self.add_study('p3d',
                        'postel3d',
@@ -254,6 +271,24 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_15:T3DRES',
                             eps=[1.E-6])
 
+        # Comparison with the last time frame of the reference file, sequential run
+        # (prescribed velocity + velocity vertical profiles = 2).
+        self.check_epsilons('vnv_16:T3DRES',
+                            'f3d_canal_nonhydro_vit.slf',
+                            eps=[1.E-11])
+
+        # Comparison with the last time frame of the reference file, parallel run
+        # (prescribed velocity + velocity vertical profiles = 2).
+        self.check_epsilons('vnv_17:T3DRES',
+                            'f3d_canal_nonhydro_vit.slf',
+                            eps=[1.E-7])
+
+        # Comparison between sequential and parallel run
+        # (prescribed velocity + velocity vertical profiles = 2).
+        self.check_epsilons('vnv_16:T3DRES',
+                            'vnv_17:T3DRES',
+                            eps=[1.E-7])
+
 
     def _post(self):
         """
@@ -273,6 +308,8 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_5_t2dres = TelemacFile(vnv_5_t2dres)
         vnv_14_t3dres = self.get_study_file('vnv_14:T3DRES')
         res_vnv_14_t3dres = TelemacFile(vnv_14_t3dres)
+        vnv_16_t3dres = self.get_study_file('vnv_16:T3DRES')
+        res_vnv_16_t3dres = TelemacFile(vnv_16_t3dres)
 
         fig, ax = plt.subplots(1, 1, figsize=(12, 4))
 
@@ -335,6 +372,35 @@ class VnvStudy(AbstractVnvStudy):
         ax.set_ylabel('Surface elevation (m)', fontsize=14)
 
         fig_name = "img/free_surface_sta_dis"
+        print(" "*8+"~> Plotting "+fig_name)
+        plt.savefig(fig_name)
+        plt.close('all')
+
+
+        # Telemac 3d Non hydro static comparison with prescribed velocity
+        fig, ax = plt.subplots(1, 1, figsize=(12, 4))
+
+        # Telemac 3d Non hydro static data + prescribed flowrate
+        _, abs_curv, poly_z = res_vnv_3_t3dres.get_data_on_vertical_plane(\
+                'ELEVATION Z', -1, poly)
+
+        plot1d(ax, abs_curv, poly_z[:, -1],
+               plot_label='Prescribed flowrate')
+
+        # Telemac 3d Non hydro static data + prescribed velocity
+        _, abs_curv, poly_z = res_vnv_16_t3dres.get_data_on_vertical_plane(\
+                'ELEVATION Z', -1, poly)
+
+        plot1d(ax, abs_curv, poly_z[:, -1],
+               plot_label='Prescribed velocity')
+
+        ax.legend()
+        ax.set_xlim(0.,500.)
+        ax.set_ylim(0.5,0.75)
+        ax.set_xlabel('x (m)', fontsize=14)
+        ax.set_ylabel('Surface elevation (m)', fontsize=14)
+
+        fig_name = "img/free_surface_vit"
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name)
         plt.close('all')
