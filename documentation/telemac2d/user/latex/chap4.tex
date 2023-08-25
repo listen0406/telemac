@@ -50,6 +50,7 @@ supplied by the keyword \telkey{INITIAL DEPTH} (default value = 0.),
 
 \item `TPXO SATELLITE ALTIMETRY': The initial conditions are set using
 information provided by the OSU harmonic constants database (TPXO for instance)
+or HAMTIDE model
 in the case of the use of this database for the imposition of maritime boundary
 conditions (see subsection \ref{subs:tidal:harm:datab}),
 
@@ -877,7 +878,7 @@ this phenomenon (harmonic constants).
 One of the most common cases is to use the information provided by large scale
 models.
 
-4 databases of harmonic constants are interfaced with \telemac{2D}:
+5 databases of harmonic constants are interfaced with \telemac{2D}:
 
 \begin{itemize}
 \item the JMJ database resulting from the LNHE Atlantic coast TELEMAC model by
@@ -885,6 +886,8 @@ Jean-Marc JANIN \cite{Janin1992},
 
 \item the global TPXO database and its regional and local variants from the OSU
 (Oregon State University) \cite{Egbert2022},
+
+\item the HAMTIDE global model \cite{Taguchi2014} since release 8.5,
 
 \item the regional North-East Atlantic atlas (NEA) \cite{Pairaud2008,Pairaud2010}
 and the global atlas FES
@@ -916,10 +919,15 @@ which can take the values:
 \begin{itemize}
 \item 1: JMJ,
 
-\item 2: TPXO,
+\item 2: TPXO or HAMTIDE,
 
 \item 3: Miscellaneous (LEGOS-NEA, FES20XX, PREVIMER...).
 \end{itemize}
+
+If using HAMTIDE model, the keyword
+\telkey{VELOCITIES IN BINARY DATABASE 2 FOR TIDE} has to be set to YES
+(default = NO, e.g. if using OSU tidal solution like TPXO), see below.
+\\
 
 Depending on the database used, some keywords have to be specified:
 
@@ -928,13 +936,18 @@ Depending on the database used, some keywords have to be specified:
 is given by the keyword \telkey{ASCII DATABASE FOR TIDE} and the corresponding
 mesh file is specified using the keyword \telkey{TIDAL MODEL FILE},
 
-\item if using TPXO database, the name of the water level database is given
+\item if using TPXO database or HAMTIDE model, the name of the water level
+database is given
 by the keyword \telkey{BINARY DATABASE 1 FOR TIDE} (for example h\_tpxo7.2)
 and the name of the velocity database is given by the keyword
 \telkey{BINARY DATABASE 2 FOR TIDE} (for example u\_tpxo7.2).
 Moreover, it is possible to activate an interpolation algorithm of minor
 constituents from data read in the database using the logical keyword
 \telkey{MINOR CONSTITUENTS INFERENCE}, activation not done by default.
+If using HAMTIDE model, as input data are velocity components rather than
+transports (water depth times velocity components), the keyword
+\telkey{VELOCITIES IN BINARY DATABASE 2 FOR TIDE} has to be set to YES
+(default = NO).
 \end{itemize}
 
 The keyword \telkey{OPTION FOR TIDAL BOUNDARY CONDITIONS} allows specifying
@@ -945,7 +958,7 @@ Value 1 corresponds to prescribing a real tide considering the time calibration
 given by the keywords \telkey{ORIGINAL DATE OF TIME} (YYYY~; MM~; DD format) and
 \telkey{ORIGINAL HOUR OF TIME} (HH~; MM~; SS format).
 Other options are the following, available for every tidal database (JMJ,
-TPXO-type from OSU, LEGOS-NEA, FES, PREVIMER \ldots).
+TPXO-type from OSU, HAMTIDE, LEGOS-NEA, FES, PREVIMER \ldots).
 They are called “schematic tide” for values from 2 to 6:
 
 \begin{itemize}
@@ -971,7 +984,8 @@ In the case of options 2 to 6 (schematic tides), the boundary conditions are
 imposed so that the reference tide is approximately respected.
 In order to shift the phases of the waves of the tidal constituents so that
 the computation starts close to a High Water, two keywords are available.
-If using a TPXO-type tidal database from Oregon State University, the keyword
+If using a TPXO-type tidal database from Oregon State University
+or HAMTIDE model, the keyword
 \telkey{GLOBAL NUMBER OF THE POINT TO CALIBRATE HIGH WATER} has to be filled
 with the global number of the point (between 1 and the number of boundary
 nodes in the 2D mesh) with respect to which the phases are shifted
@@ -1007,7 +1021,8 @@ calculation, and an input file in subsequent calculations.
 
 If using tidal solutions coming from OSU (e.g. TPXO), to get velocity
 components, it is necessary to divide the transports terms
-(water depth times velocity components) by water depth.
+(water depth times velocity components) by water depth,
+contrary to HAMTIDE model which directly provides velocity components.
 A minimum value of water depth to get them is taken to avoid divisions by 0.
 Since release 8.2, it is possible to change this old hard coded value of 0.1~m,
 both for boundary conditions and initial conditions, with the keywords
@@ -1091,7 +1106,7 @@ available in the SERAFIN format expected this type for these 2 variables.
 The tidal computations automatically take into account this offset for
 UTM + Lambert projections when generating the \telkey{HARMONIC CONSTANTS FILE}
 for JMJ database or when interpolating harmonic constants to compute boundary
-or initial conditions for solutions coming from OSU (e.g. TPXO).
+or initial conditions for solutions coming from OSU (e.g. TPXO) or HAMTIDE.
 In particular for the operations to locate the nodes correctly (a simple
 translation) but \telemac{2D} still continues to compute other steps in a local
 coordinate system.

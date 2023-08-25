@@ -170,7 +170,8 @@
      &                      HBTIDE,UBTIDE,VBTIDE,ICALHWG,
      &                      MARDAT,MARTIM,T3D_FILES,T3DBB1,T3DBB2,
      &                      X,Y,GEOSYST,NUMZONE,T3DL93,LATIT,LONGIT,
-     &                      I_ORIG,J_ORIG,INTMICON,HMIN_VIT_BC)
+     &                      I_ORIG,J_ORIG,INTMICON,HMIN_VIT_BC,
+     &                      VIT_IN_T3DBB2)
       ELSEIF(TIDALDB.EQ.3) THEN
         IF(T3D_FILES(T3DHAR)%NAME(1:1).EQ.' ') THEN
           WRITE(LU,*) 'PLEASE GIVE THE HARMONIC CONTANTS FILE.'
