@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P4
+! TELEMAC3D   V8P5
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL TELEMAC3D VARIABLES
@@ -1940,6 +1940,13 @@
 !     NOT THE MANDATORY ONES IN METEO_TELEMAC MODULE
 !
       LOGICAL FREE_ATMO
+!
+!     IF YES, VARIABLES OF BINARY DATABASE 2 FOR TIDE ARE VELOCITIES
+!     (E.G. HAMTIDE)
+!     OTHERWISE, VARIABLES ARE CIRCULATIONS I.E. H TIMES VELOCITIES
+!     (E.G. TPXO)
+!
+      LOGICAL VIT_IN_T3DBB2
 !
 !-----------------------------------------------------------------------
 ! (6) REALS

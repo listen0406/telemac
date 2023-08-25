@@ -7,7 +7,7 @@
      & GAIA_CAS_FILE,GAIA_DICO_FILE)
 !
 !***********************************************************************
-! TELEMAC3D   V8P4
+! TELEMAC3D   V8P5
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE USING DAMOCLES.
@@ -1739,6 +1739,7 @@
       CHECK_MESH   = MOTLOG(ADRESS(3,21))
       FAIRACCU     = MOTLOG(ADRESS(3,22))
       VITINI_TPXO  = MOTLOG(ADRESS(3,23))
+      VIT_IN_T3DBB2= MOTLOG(ADRESS(3,24))
       KEEP_LONLAT  = MOTLOG(ADRESS(3,31))
       S3D_TASSE    = MOTLOG(ADRESS(3,51))
       FREE_ATMO    = MOTLOG(ADRESS(3,59))

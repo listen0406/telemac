@@ -7,7 +7,7 @@
      & CAS_FILE_GAIA,DICO_FILE_GAIA)
 !
 !***********************************************************************
-! TELEMAC2D   V8P4
+! TELEMAC2D   V8P5
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
@@ -1770,6 +1770,8 @@
 !     TO TAKE INTO ACCOUNT PREVIOUS COMPUTATION FILE OR NOT
 !     WHEN COMPUTING MAXZ, TMXZ, MAXV, TMXV
       MAX_PREV = MOTLOG(ADRESS(3,66))
+!     VELOCITIES IN BINARY DATABASE 2 FOR TIDE
+      VIT_IN_T2DBB2 = MOTLOG(ADRESS(3,67))
 !
       IF(.NOT.DEFZON) NZONE=0
 !

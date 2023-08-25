@@ -1832,6 +1832,13 @@
 !
       LOGICAL MAX_PREV
 !
+!     IF YES, VARIABLES OF BINARY DATABASE 2 FOR TIDE ARE VELOCITIES
+!     (E.G. HAMTIDE)
+!     OTHERWISE, VARIABLES ARE CIRCULATIONS I.E. H TIMES VELOCITIES
+!     (E.G. TPXO)
+!
+      LOGICAL VIT_IN_T2DBB2
+!
 !-----------------------------------------------------------------------
 !
 !       6) REALS
