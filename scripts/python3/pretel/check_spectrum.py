@@ -6,43 +6,12 @@
           This spectrum is typically the imposed spectrum at the boundary of TOMAWAC.
 """
 import argparse
-import os
+
 import numpy as np
-from execution.telemac_cas import TelemacCas
 
-def create_frequencies_discretization(min_frequency, ratio, num_frequencies):
-    """
-    Create a set of frequencies as a geometric progression of ratio with minimal
-    frequency min_frequency.
-    @param min_frequency Minimal frequency.
-    @param ratio Ratio of the geometric progression.
-    @param num_frequencies Number of frequencies.
-    """
-    frequencies = np.array([min_frequency * ratio**i for i in range(num_frequencies)])
-    return frequencies
-
-def jonswap(frequencies, frequency_peak, gamma, alpha=0.0081):
-    """
-    Calculate the JONSWAP spectrum for a set of frequencies.
-    @param frequencies The table of frequencies.
-    @param frequency_peak The peak frequency.
-    @param gamma A parameter of the JONSWAP function.
-    @param alpha The Phillips constant.
-    """
-    gravity = 9.81
-    deupi = 2*np.pi
-    coefficient = alpha*gravity**2/(deupi**4)
-    spectrum = np.zeros(len(frequencies))
-    arg1 = np.zeros(len(frequencies))
-    mask = frequencies < frequency_peak
-    # arg1 arg2 and arg3 are temporary results.
-    arg1[mask] = gamma**np.exp(-0.5*((frequencies[mask]-frequency_peak)/(0.07*frequency_peak))**2)
-    mask = frequencies >= frequency_peak
-    arg1[mask] = gamma**np.exp(-0.5*((frequencies[mask]-frequency_peak)/(0.09*frequency_peak))**2)
-    arg2 = np.exp(-1.25*(frequency_peak/frequencies)**4)
-    arg3 = coefficient/(frequencies**5)
-    spectrum = arg1*arg2*arg3
-    return spectrum
+from config import add_config_argument, update_config
+from execution.telemac_cas import TelemacCas, get_dico
+from pretel.spectrum import jonswap, get_spectrum_data
 
 def plot(frequencies, spectrum, file_output=None):
     """
@@ -52,7 +21,7 @@ def plot(frequencies, spectrum, file_output=None):
     @param file_output The name of the exported PNG file.
     """
     import matplotlib.pyplot as plt
-    __, axe = plt.subplots(figsize=(12, 10))
+    _, axe = plt.subplots(figsize=(12, 10))
     axe.plot(frequencies, spectrum)
     axe.set_xlabel("frequencies")
     axe.set_ylabel("spectrum")
@@ -70,6 +39,7 @@ def main():
     """
     parser = argparse.ArgumentParser(description='Check spectral discretization')
 
+# ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     parser.add_argument("cas_file",
                         default=None,
                         help="The TOMAWAC cas file")
@@ -79,22 +49,22 @@ def main():
                         default=None,
                         help="Export the plot output to a PNG file.")
 
+    parser = add_config_argument(parser)
     args = parser.parse_args()
+    update_config(args)
     png_file = args.png_file
     cas_file = args.cas_file
-    hometel = os.getenv("HOMETEL")
-    dico = hometel+'/sources/tomawac/tomawac.dico'
-    cas = TelemacCas(cas_file, dico)
-    min_frequency = cas.get("MINIMAL FREQUENCY")
-    ratio = cas.get("FREQUENTIAL RATIO")
-    num_frequencies = cas.get("NUMBER OF FREQUENCIES")
-    frequencies = create_frequencies_discretization(min_frequency, ratio, num_frequencies)
+    cas = TelemacCas(cas_file, get_dico('tomawac'), check_files=False)
+    [frequencies, _, peak_factor, _, _] = get_spectrum_data(cas)
 
     peak_frequency = cas.get("BOUNDARY PEAK FREQUENCY")
-    peak_factor = cas.get("BOUNDARY PEAK FACTOR")
     alpha = cas.get("BOUNDARY PHILLIPS CONSTANT")
+    hm0 = cas.get("BOUNDARY SIGNIFICANT WAVE HEIGHT")
+    gravit = 9.81
+    deupi = 2*np.pi
+    alpha = 0.0624/(0.230+0.0336*peak_factor-0.185/(1.9+peak_factor)) \
+              *(deupi*peak_frequency)**4*hm0**2/gravit**2
     spectrum = jonswap(frequencies, peak_frequency, peak_factor, alpha=alpha)
-
     plot(frequencies, spectrum, file_output=png_file)
 
 if __name__ == "__main__":
