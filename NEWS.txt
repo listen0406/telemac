@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+Python: Add a pretel script to construct the spectrum on the boundary
+of a domain for a TOMAWAC calculation
+
 COURLIS: add 3 new test-cases and complete VnV with epsilons and a new VnV
 documentation
 
