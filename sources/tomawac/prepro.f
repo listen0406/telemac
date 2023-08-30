@@ -173,7 +173,7 @@
      &         IFABOR(IEL,3).GT.0) IFABOR(IEL,3)=-1
           ENDDO
 !
-          WRITE(LU,*) 'FREQUENCE :',JF
+!          WRITE(LU,*) 'FREQUENCE :',JF
 !
           IF(NCSIZE.GT.1) THEN
             SIZ_ISUB = NPOIN3
