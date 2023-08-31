@@ -24,7 +24,7 @@
 /---SYSTEME-TELEMAC--------------------------------------GAIA-----------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 1-3,7-9,11-12,15-20,23-30,33-34,39-47,51-52,54-54,58-67,251 OUT OF  47
+/ INTEGER INDEX USED: 1-3,7-9,11-12,17-20,23-30,33-34,39-47,51-52,54-54,58-67,251 OUT OF  45
 / REAL INDEX USED: 3-13,16-16,21-22,24-29,32-38,40-45,51-54,258-262 OUT OF  42
 / LOGICAL INDEX USED: 1-11,14-18,22-22,25-27,29-32,34-34,59-59,61 OUT OF  27
 / STRING INDEX USED: 1-9,11-13,16-16,22-22,27-27,30-31,33-42,53-53,55-55,59-60,64-64,69-70,100 OUT OF  35
@@ -1714,49 +1714,6 @@ AIDE1 =
 into the graphic results file.
 Each variable is represented by a letter. See CHOIX1 above.
  One can use *, *A* means all fractions'
-/
-////////////////////////////////////////////////////////////////////////
-/// 10-TIME
-////////////////////////////////////////////////////////////////////////
-NOM = 'HEURE DE L''ORIGINE DES TEMPS'
-NOM1 = 'ORIGINAL HOUR OF TIME'
-TYPE = INTEGER
-INDEX = 16
-TAILLE = 3
-DEFAUT = 0;0;0
-DEFAUT1 = 0;0;0
-MNEMO = 'MARTIM'
-RUBRIQUE =
-'TEMPS';'';''
-RUBRIQUE1 =
-'TIME';'';''
-NIVEAU = 1
-AIDE =
-'Permet de fixer l''heure d''origine des temps du modele lors
-de la prise en compte de la force generatrice de la maree.'
-AIDE1 =
-'Give the time of the time origin of the model when taking into
-account of the tide generator force.'
-/
-NOM = 'DATE DE L''ORIGINE DES TEMPS'
-NOM1 = 'ORIGINAL DATE OF TIME'
-TYPE = INTEGER
-INDEX = 15
-TAILLE = 3
-DEFAUT = 0;0;0
-DEFAUT1 = 0;0;0
-MNEMO = 'MARDAT'
-RUBRIQUE =
-'TEMPS';'';''
-RUBRIQUE1 =
-'TIME';'';''
-NIVEAU = 1
-AIDE =
-'Permet de fixer la date d''origine des temps du modele lors
-de la prise en compte de la force generatrice de la maree.'
-AIDE1 =
-'Give the date of the time origin of the model when taking into
-account the tide generating force.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 11-EQUATIONS, BOUNDARY CONDITIONS
