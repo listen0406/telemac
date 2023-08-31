@@ -1,6 +1,11 @@
 Latest developments on main
 ===========================
 
+GAIA: original date and hour of time now come from TELEMAC.
+Deleted GAIA keywords:
+- ORIGINAL DATE OF TIME
+- ORIGINAL HOUR OF TIME
+
 Python: Add a pretel script to construct the spectrum on the boundary
 of a domain for a TOMAWAC calculation
 

@@ -221,13 +221,6 @@
       OPTBAN        = MOTINT( ADRESS(1, 11) )
       LVMAC         = MOTINT( ADRESS(1, 12) )
 !
-      MARDAT(1)     = MOTINT( ADRESS(1, 15) )
-      MARDAT(2)     = MOTINT( ADRESS(1, 15) + 1 )
-      MARDAT(3)     = MOTINT( ADRESS(1, 15) + 2 )
-      MARTIM(1)     = MOTINT( ADRESS(1, 16) )
-      MARTIM(2)     = MOTINT( ADRESS(1, 16) + 1 )
-      MARTIM(3)     = MOTINT( ADRESS(1, 16) + 2 )
-!
       SLIDE         = MOTINT( ADRESS(1, 20) )
 !
       START_RECORD  = MOTINT( ADRESS(1, 17) )
