@@ -5,7 +5,7 @@
      &(GRAFCOUNT,LISTCOUNT,TELNIT,U_TEL,V_TEL,H_TEL,ZF_TEL,UETCAR,
      & DELTAR,CF_TEL,KS_TEL,CODE,U3D,V3D,T_TEL,DT_TEL,CHARR_TEL,
      & SUSP_TEL,THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,YAGOUT,XMVE_TEL,
-     & GRAV_TEL)
+     & GRAV_TEL,DAT_TEL,TIM_TEL)
 !
 !***********************************************************************
 ! GAIA
@@ -39,6 +39,8 @@
 !>@param[in]     YAGOUT    Logical: if yes graphic output (steered by t2d)
 !>@param[in]     XMVE_TEL  Water density from telemac
 !>@param[in]     GRAV_TEL  Gravity acceleration from telemac
+!>@param[in]     DAT_TEL   Original date of time in calling program
+!>@param[in]     TIM_TEL   Original hour of time in calling program
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -69,6 +71,7 @@
       TYPE(BIEF_OBJ),    INTENT(IN)    :: THETAW_TEL,HW_TEL,TW_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: UW_TEL
       LOGICAL,           INTENT(IN)    :: YAGOUT
+      INTEGER,           INTENT(IN)    :: DAT_TEL(3),TIM_TEL(3)
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
       INTEGER                       :: I,K,IELEB,KP1,IVAR
@@ -88,6 +91,15 @@
 !     INITIALISES THE CONSTANTS
 !
       CALL INIT_CONSTANT_GAIA(KARIM_HOLLY_YANG,KARMAN,PI)
+!
+!     DATE AND TIME TAKEN FROM KEYWORDS MARTIM AND MARDAT OF TELEMAC
+!
+      MARDAT(1) = DAT_TEL(1)
+      MARDAT(2) = DAT_TEL(2)
+      MARDAT(3) = DAT_TEL(3)
+      MARTIM(1) = TIM_TEL(1)
+      MARTIM(2) = TIM_TEL(2)
+      MARTIM(3) = TIM_TEL(3)
 !
 !     READS THE WAVE DATA IN THE HYDRODYNAMIC FILE
 !
