@@ -35,9 +35,15 @@
       IF(DEBUG.GT.0) WRITE(LU,*) 'QS_RESULT'
 !
       DO I = 1, NSICLA
-      CALL OS('X=Y     ',X=T1,Y=QSCLXC%ADR(I)%P)
-      CALL OS('X=Y     ',X=T2,Y=QSCLYC%ADR(I)%P)
-      CALL OS('X=N(Y,Z)', X=QSCL%ADR(I)%P,Y=T1,Z=T2)
+        CALL OS('X=Y     ',X=T1,Y=QSCLXC%ADR(I)%P)
+        CALL OS('X=Y     ',X=T2,Y=QSCLYC%ADR(I)%P)
+        IF (CEQ_FROM_QBED) THEN
+          !Just a copy of the bedload.
+          !Note that this is just to have output
+          CALL OS('X=Y     ',X=QSCL%ADR(I)%P,Y=QSCL_C%ADR(I)%P)
+        ELSE
+          CALL OS('X=N(Y,Z)', X=QSCL%ADR(I)%P,Y=T1,Z=T2)
+        ENDIF
         IF(I.EQ.1) THEN
           CALL OS('X=Y     ', X=QSX, Y=T1)
           CALL OS('X=Y     ', X=QSY, Y=T2)

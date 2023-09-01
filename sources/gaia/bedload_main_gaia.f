@@ -401,10 +401,12 @@
       DO I=1,NSICLA
 !       After evolution of bed, QSC take the good value
 !       see before for multiplcation by MOFAC_BED
-        DO IPOIN=1,NPOIN
-          QSCL_C%ADR(I)%P%R(IPOIN)=
-     &    QSCL_C%ADR(I)%P%R(IPOIN)/MOFAC_BED
-        ENDDO
+        IF (.NOT. ONLY_CEQ) THEN
+          DO IPOIN=1,NPOIN
+            QSCL_C%ADR(I)%P%R(IPOIN)=
+     &      QSCL_C%ADR(I)%P%R(IPOIN)/MOFAC_BED
+          ENDDO
+        ENDIF
 !
         K=NUM_ICLA_ISAND(I)
         IF(.NOT.SEDCO(I)) THEN
