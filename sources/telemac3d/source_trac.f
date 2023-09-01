@@ -3,7 +3,7 @@
 !                   **********************
 !
 !***********************************************************************
-! TELEMAC3D   V8P4
+! TELEMAC3D   V8P5
 !***********************************************************************
 !
 !brief    PREPARES SOURCE TERMS FOR DIFFUSION OF TRACERS.
@@ -52,6 +52,7 @@
       USE DECLARATIONS_TELEMAC3D
       USE DECLARATIONS_GAIA, ONLY: FLOC,FLOC_TYPE,MCPBE_VER
       USE METEO_TELEMAC !, ONLY: PATMOS
+      USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS
       USE INTERFACE_WAQTEL
       USE INTERFACE_KHIONE
       USE INTERFACE_TELEMAC3D,EX_SOURCE_TRAC =>SOURCE_TRAC
@@ -109,6 +110,10 @@
      &   T2_01,T2_02,T2_03,
      &   PATMOS,3,NPLAN,
      &   LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,DT,RHO)
+        IF((2*INT(WAQPROCESS/2).EQ.WAQPROCESS).OR.
+     &     (5*INT(WAQPROCESS/5).EQ.WAQPROCESS)) THEN
+          CALL OS('X=Y     ', X=CSO2, Y=T3_01)
+        ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_WAQ'
 !
       ENDIF

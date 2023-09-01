@@ -6,7 +6,7 @@
      & NAMETRAC,N_NAMES_PRIV2D,NAMES_PRIVE2D)
 !
 !***********************************************************************
-! TELEMAC3D   V8P2
+! TELEMAC3D   V8P5
 !***********************************************************************
 !
 !brief    GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
@@ -115,6 +115,8 @@
       TEXTE (40) = 'V SURFACE       M/S             '
       TEXTE (41) = 'W SURFACE       M/S             '
       TEXTE (42) = 'M SURFACE       M/S             '
+      TEXTE (43) = 'O2 SAT CONC     MGO2/L          '
+      TEXTE (44) = 'O2 SAT PERC     PERCENT         '
 !
 ! TEXTPR IS USED TO READ PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -163,6 +165,8 @@
       TEXTPR (40) = 'V SURFACE       M/S             '
       TEXTPR (41) = 'W SURFACE       M/S             '
       TEXTPR (42) = 'M SURFACE       M/S             '
+      TEXTPR (43) = 'O2 SAT CONC     MGO2/L          '
+      TEXTPR (44) = 'O2 SAT PERC     PERCENT         '
 !
 !-----------------------------------------------------------------------
 !
@@ -212,6 +216,8 @@
       TEXTE (40) = 'V SURFACE       M/S             '
       TEXTE (41) = 'W SURFACE       M/S             '
       TEXTE (42) = 'M SURFACE       M/S             '
+      TEXTE (43) = 'CONC SAT O2     MGO2/L          '
+      TEXTE (44) = 'POURCENT SAT O2 PERCENT         '
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -259,6 +265,8 @@
       TEXTPR (40) = 'V SURFACE       M/S             '
       TEXTPR (41) = 'W SURFACE       M/S             '
       TEXTPR (42) = 'M SURFACE       M/S             '
+      TEXTPR (43) = 'CONC SAT O2     MGO2/L          '
+      TEXTPR (44) = 'POURCENT SAT O2 PERCENT         '
 !
 !-----------------------------------------------------------------------
 !
@@ -362,12 +370,16 @@
       MNEMO(41)   = 'WSURF   '
 !     VELOCITY MAGNITUDE AT THE FREE SURFACE
       MNEMO(42)   = 'MSURF   '
+!     OXYGEN SATURATION CONCENTRATION
+      MNEMO(43)   = 'CSO2    '
+!     PERCENTAGE OF OXYGEN SATURATION
+      MNEMO(44)   = 'O2SAT   '
 !
 !-----------------------------------------------------------------------
 !
 !     TRACERS
 !
-      NVAR_HYD = 42
+      NVAR_HYD = 44
       ADR_TRAC_2D = NVAR_HYD + 1
       NEXT = ADR_TRAC_2D
 !

@@ -6,7 +6,7 @@
      &  PHOTO,RESP,TN,TEXP,TIMP,T31,T32,T21,HPROP,ZPROP,UN,VN)
 !
 !***********************************************************************
-! WAQTEL   V8P4
+! WAQTEL   V8P5
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR O2 WAQ PROCESS FOR 3D CASE
@@ -147,9 +147,6 @@
      &                          + PMOINR
       ENDDO
 !
-!
-!
-!
 !     THE REMAINING TERMS
 !
       CALL OS('X=X+CY  ',X=TEXP%ADR(IND_O2)%P,Y=TN%ADR(IND_OL)%P,
@@ -173,6 +170,19 @@
 !
 !     MASS BALANCE: MASS ADDED BY EXPLICIT TERMS (TO CHECK)
 !
+!-----------------------------------------------------------------------
+!
+!     COMPUTE O2 SATURATION CONCENTRATION CS FOR POST-PROCESSING
+!     AND SAVE IT IN T31 FOR WRITING IN 3D OR 2D RESULT FILE
+!
+      IF(IND_T.EQ.0) THEN
+        CALL SATUR_O2(O2SATU,FORMCS,WATTEMP,EPS)
+        CALL OS('X=C     ',X=T31,C=O2SATU       )
+      ELSE
+        DO I=1,NPOIN3
+          CALL SATUR_O2(T31%R(I),FORMCS,TN%ADR(IND_T)%P%R(I),EPS)
+        ENDDO
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

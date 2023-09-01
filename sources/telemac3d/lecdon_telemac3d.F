@@ -2703,6 +2703,12 @@
         SORG2D(16) = .FALSE.
         SORG2D(17) = .FALSE.
       ENDIF
+      IF(.NOT.(INCLUS(COUPLING,'WAQTEL').AND.
+     &   (2*INT(WAQPROCESS/2).EQ.WAQPROCESS.OR.
+     &    5*INT(WAQPROCESS/5).EQ.WAQPROCESS))) THEN
+        SORG2D(43) = .FALSE.
+        SORG2D(44) = .FALSE.
+      ENDIF
 !
 !     DIFFERENT HERE FROM TELEMAC-2D
 !     CALL SORTIE(VARIMP , MNEMO , MAXVAR , SORIMP )
@@ -2816,6 +2822,18 @@
         SORG3D(29)=.FALSE.
         SORG3D(30)=.FALSE.
         SORG3D(31)=.FALSE.
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     NO O2 SATURATION CONCENTRATION OR PERCENTAGE
+!     IF NOT (3D COUPLING WITH WAQTEL + EUTRO OR O2)
+!
+      IF(.NOT.(INCLUS(COUPLING,'WAQTEL').AND.
+     &   (2*INT(WAQPROCESS/2).EQ.WAQPROCESS.OR.
+     &    5*INT(WAQPROCESS/5).EQ.WAQPROCESS))) THEN
+        SORG3D(32) = .FALSE.
+        SORG3D(33) = .FALSE.
       ENDIF
 !
 !-----------------------------------------------------------------------
