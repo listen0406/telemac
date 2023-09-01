@@ -1166,7 +1166,9 @@ CHOIX =
 '1/R="inverse du rayon de courbure local (1/m)"';
 'OMEGA="vorticite (1/s)"';
 'WDIST="distance au mur le plus proche (m)"';
-'ZRL="niveau de reference pour Nestor (m)"'
+'ZRL="niveau de reference pour Nestor (m)"';
+'CSO2="concentration de saturation en oxygene (mgO2/l)"';
+'O2SAT="pourcentage de saturation en oxygene (\%)"'
 CHOIX1 =
 'U="velocity along x axis (m/s)"';
 'V="velocity along y axis (m/s)"';
@@ -1206,7 +1208,9 @@ CHOIX1 =
 '1/R="reverse of local radius of curvature (1/m)"';
 'OMEGA="vorticity (1/s)"';
 'WDIST="distance to the closest wall (m)"';
-'ZRL="reference level for Nestor (m)"'
+'ZRL="reference level for Nestor (m)"';
+'CSO2="oxygen saturation concentration (mgO2/l)"';
+'O2SAT="percentage of oxygen saturation (\%)"'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -1253,7 +1257,9 @@ gradient ;
 \item 1/R : inverse du rayon de courbure local (1/m) ;
 \item OMEGA : vorticite (1/s) ;
 \item WDIST : distance au mur le plus proche (m) ;
-\item ZRL : niveau de reference pour Nestor.
+\item ZRL : niveau de reference pour Nestor (m) ;
+\item CSO2 : concentration de saturation en oxygene (mgO2/l) ;
+\item O2SAT : pourcentage de saturation en oxygene (\%).
 \end{itemize}
 4 champs libres sont utilisables pour ecrire des variables creees
 dans le fichier des resultats.
@@ -1313,7 +1319,9 @@ The possible choices are:
 \item 1/R: reverse of local radius of curvature (1/m),
 \item OMEGA: vorticity (1/s),
 \item WDIST: distance to the closest wall (m),
-\item ZRL: reference level for Nestor (m).
+\item ZRL: reference level for Nestor (m),
+\item CSO2: oxygen saturation concentration (mgO2/l),
+\item O2SAT: percentage of oxygen saturation (\%).
 \end{itemize}
 4 other variables are also available to the user
 to write created variables results.
@@ -1946,7 +1954,9 @@ CHOIX =
 '1/R="inverse du rayon de courbure local (1/m)"';
 'OMEGA="vorticite (1/s)"';
 'WDIST="distance au mur le plus proche (m)"';
-'ZRL="niveau de reference pour Nestor (m)"'
+'ZRL="niveau de reference pour Nestor (m)"';
+'CSO2="concentration de saturation en oxygene (mgO2/l)"';
+'O2SAT="pourcentage de saturation en oxygene (\%)"'
 CHOIX1 =
 'U="velocity along x axis (m/s)"';
 'V="velocity along y axis (m/s)"';
@@ -1984,7 +1994,9 @@ CHOIX1 =
 '1/R="reverse of local radius of curvature (1/m)"';
 'OMEGA="vorticity (1/s)"';
 'WDIST="distance to the closest wall (m)"';
-'ZRL="reference level for Nestor (m)"'
+'ZRL="reference level for Nestor (m)"';
+'CSO2="oxygen saturation concentration (mgO2/l)"';
+'O2SAT="percentage of oxygen saturation (\%)"'
 APPARENCE =
 'DYNLIST2'
 RUBRIQUE =

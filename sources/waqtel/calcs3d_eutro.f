@@ -7,7 +7,7 @@
      &   UN,VN,DT)
 !
 !***********************************************************************
-! WAQTEL   V8P4
+! WAQTEL   V8P5
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR EUTRO WAQ 3d PROCESS
@@ -393,6 +393,20 @@
       ENDDO
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN EUTRO, STEP 14'
+!
+!-----------------------------------------------------------------------
+!
+!     COMPUTE O2 SATURATION CONCENTRATION CS FOR POST-PROCESSING
+!     AND SAVE IT IN T1 FOR WRITING IN 3D OR 2D RESULT FILE
+!
+      IF(IND_T.EQ.0) THEN
+        CALL SATUR_O2(O2SATU,FORMCS,WATTEMP,EPS)
+        CALL OS('X=C     ',X=T1,C=O2SATU       )
+      ELSE
+        DO I=1,NPOIN3
+          CALL SATUR_O2(T1%R(I),FORMCS,TN%ADR(IND_T)%P%R(I),EPS)
+        ENDDO
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

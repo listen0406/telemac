@@ -28,7 +28,7 @@
       USE INTERFACE_GAIA, ONLY: GAIA_INIT
       USE INTERFACE_TOMAWAC, ONLY: WAC
       USE TEL4DEL, ONLY: TEL4DELWAQ
-      USE DECLARATIONS_WAQTEL,ONLY: WAQPROCESS,RAYAED2
+      USE DECLARATIONS_WAQTEL,ONLY: WAQPROCESS,RAYAED2,O2SATU
       USE EXCHANGE_WITH_ATMOSPHERE, ONLY: SOLRAD
       USE GOTM_COUPLING
       USE COUPLE_MOD
@@ -678,6 +678,14 @@
             WINDSPD%R(I) = SQRT(WINDX%R(I)**2+WINDY%R(I)**2)
           ENDDO
         ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      IF(INCLUS(COUPLING,'WAQTEL').AND.
+     &   (2*INT(WAQPROCESS/2).EQ.WAQPROCESS.OR.
+     &    5*INT(WAQPROCESS/5).EQ.WAQPROCESS)) THEN
+        CALL OS('X=C     ', X=CSO2, C=O2SATU)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1496,6 +1504,7 @@
         CALL PLANTE(1)
 #endif
       ENDIF
+!
 !-----------------------------------------------------------------------
 !
 !     PREPARES THE RESULTS FILE FOR KHIONE (OPTIONAL)

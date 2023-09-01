@@ -2219,6 +2219,14 @@
         SORLEO(11) = .FALSE.
         SORIMP(11) = .FALSE.
       ENDIF
+      IF(.NOT.(INCLUS(COUPLING,'WAQTEL').AND.
+     &   (2*INT(WAQPROCESS/2).EQ.WAQPROCESS.OR.
+     &    5*INT(WAQPROCESS/5).EQ.WAQPROCESS))) THEN
+        SORLEO(41) = .FALSE.
+        SORIMP(41) = .FALSE.
+        SORLEO(42) = .FALSE.
+        SORIMP(42) = .FALSE.
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

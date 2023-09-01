@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+WAQTEL: new variables oxygen saturation concentration (CSO2) and percentage
+of oxygen saturation (O2SAT) in result files (TELEMAC-2D and TELEMAC-3D)
+
 GAIA: original date and hour of time now come from TELEMAC.
 Deleted GAIA keywords:
 - ORIGINAL DATE OF TIME

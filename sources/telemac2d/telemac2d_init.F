@@ -20,6 +20,7 @@
       USE DECLARATIONS_TELEMAC2D
       USE DECLARATIONS_GAIA, ONLY: KSCALC
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
+      USE DECLARATIONS_WAQTEL,ONLY: WAQPROCESS,O2SATU
       USE INTERFACE_TELEMAC2D
       USE INTERFACE_GAIA,    ONLY: GAIA_INIT
       USE INTERFACE_TOMAWAC, ONLY: WAC
@@ -1107,6 +1108,14 @@
      &          MESH%IKLE%I,MESH%NELEM,MESH%NELMAX,MESH%NPOIN,
      &          TAGFLO%I,CLSFLO%I,SHPFLO%R,ELTFLO%I,MESH,LT,NIT,AT)
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM FLOT'
+!
+!-----------------------------------------------------------------------
+!
+      IF(INCLUS(COUPLING,'WAQTEL').AND.
+     &   (2*INT(WAQPROCESS/2).EQ.WAQPROCESS.OR.
+     &    5*INT(WAQPROCESS/5).EQ.WAQPROCESS)) THEN
+        CALL OS('X=C     ', X=CSO2, C=O2SATU)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

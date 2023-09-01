@@ -825,7 +825,9 @@ CHOIX =
 'P4="variable privee 4"';
 'US="vitesse de Stokes suivant l axe des x (m/s)"';
 'VS="vitesse de Stokes suivant l axe des y (m/s)"';
-'WS="vitesse de Stokes suivant l axe des z (m/s)"'
+'WS="vitesse de Stokes suivant l axe des z (m/s)"';
+'CSO2="concentration de saturation en oxygene (mgO2/l)"';
+'O2SAT="pourcentage de saturation en oxygene (\%)"'
 CHOIX1 =
 'U="velocity along x axis (m/s)"';
 'V="velocity along y axis (m/s)"';
@@ -853,7 +855,9 @@ CHOIX1 =
 'P4="private variable 4"';
 'US="Stokes velocity along x axis (m/s)"';
 'VS="Stokes velocity along y axis (m/s)"';
-'WS="Stokes velocity along z axis (m/s)"'
+'WS="Stokes velocity along z axis (m/s)"';
+'CSO2="oxygen saturation concentration (mgO2/l)"';
+'O2SAT="percentage of oxygen saturation (\%)"'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -895,7 +899,9 @@ melange ;
 \item P4  : variable privee 4 ;
 \item US  : vitesse de Stokes suivant l''axe des $x$ (m/s) ;
 \item VS  : vitesse de Stokes suivant l''axe des $y$ (m/s) ;
-\item WS  : vitesse de Stokes suivant l''axe des $z$ (m/s).
+\item WS  : vitesse de Stokes suivant l''axe des $z$ (m/s) ;
+\item CSO2 : concentration de saturation en oxygene (mgO2/l) ;
+\item O2SAT : pourcentage de saturation en oxygene (\%).
 \end{itemize}'
 AIDE1 =
 'Names of variables to be written in the
@@ -924,7 +930,9 @@ AIDE1 =
 \item P4 : private variable 4,
 \item US : Stokes velocity along $x$ axis (m/s),
 \item VS : Stokes velocity along $y$ axis (m/s),
-\item WS : Stokes velocity along $z$ axis (m/s).
+\item WS : Stokes velocity along $z$ axis (m/s),
+\item CSO2: oxygen saturation concentration (mgO2/l),
+\item O2SAT: percentage of oxygen saturation (\%).
 \end{itemize}'
 /
 NOM = 'VARIABLES POUR LES SORTIES GRAPHIQUES 2D'
@@ -976,7 +984,9 @@ CHOIX =
 'MSURF="norme de la vitesse en surface (m/s)"';
 'TASURFi="TAi conc des traceurs en surface, i numero du traceur"';
 'TASURF*="TA concentrations des traceurs en surface de 1 a 9"';
-'TASURF**="TA concentrations des traceurs en surface de 10 a 99"'
+'TASURF**="TA concentrations des traceurs en surface de 10 a 99"';
+'CSO2="concentration de saturation en oxygene moyenne (mgO2/l)"';
+'O2SAT="pourcentage de saturation en oxygene moyen (\%)"'
 CHOIX1 =
 'U="depth averaged velocity along x axis (m/s)"';
 'V="depth averaged velocity along y axis (m/s)"';
@@ -1018,7 +1028,9 @@ CHOIX1 =
 'MSURF="magnitude of velocity at the surface (m/s)"';
 'TASURFi="TAi conc for tracers at the surface, i is the tracer number"';
 'TASURF*="TA concentrations for tracers at the surface from 1 to 9"';
-'TASURF**="TA concentrations for tracers at the surface from 10 to 99"'
+'TASURF**="TA concentrations for tracers at the surface from 10 to 99"';
+'CSO2="depth averaged oxygen saturation concentration (mgO2/l)"';
+'O2SAT="depth averaged percentage of oxygen saturation (\%)"'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -1074,7 +1086,9 @@ Les possibilites offertes sont les suivantes :
 \item MSURF : norme de la vitesse en surface (m/s) ;
 \item TASURFi : TAi conc des traceurs en surface, i numero du traceur ;
 \item TASURF* : TA concentrations des traceurs en surface de 1 a 9 ;
-\item TASURF** : TA concentrations des traceurs en surface de 10 a 99.
+\item TASURF** : TA concentrations des traceurs en surface de 10 a 99 ;
+\item CSO2 : concentration de saturation en oxygene moyenne (mgO2/l) ;
+\item O2SAT : pourcentage de saturation en oxygene moyen (\%).
 \end{itemize}'
 AIDE1 =
 'Names of variables that may be written in the
@@ -1125,7 +1139,9 @@ elevation during the computation (m),
 \item TASURFi: TAi conc for tracers at the surface, i is the tracer
 number,
 \item TASURF*: TA conc for tracers at the surface from 1 to 9,
-\item TASURF**: TA conc for tracers at the surface from 10 to 99.
+\item TASURF**: TA conc for tracers at the surface from 10 to 99,
+\item CSO2: depth averaged oxygen saturation concentration (mgO2/l),
+\item O2SAT: depth averaged percentage of oxygen saturation (\%).
 \end{itemize}'
 /
 NOM = 'PERIODE POUR LES SORTIES GRAPHIQUES'
