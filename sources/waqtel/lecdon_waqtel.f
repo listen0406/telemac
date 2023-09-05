@@ -239,6 +239,7 @@
       K44    = MOTREA( ADRESS(2, 93) )
       PHOTO  = MOTREA( ADRESS(2, 95) )
       RESP   = MOTREA( ADRESS(2, 97) )
+      WATSAL = MOTREA( ADRESS(2, 98) )
       WATTEMP= MOTREA( ADRESS(2, 99) )
       ERO    = MOTREA( ADRESS(2,104) )
       TAUR   = MOTREA( ADRESS(2,106) )

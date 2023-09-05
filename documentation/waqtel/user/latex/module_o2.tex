@@ -241,10 +241,14 @@ $C_s$ can be estimated with different ways using the keyword
 \begin{itemize}
 \item 0: constant value (default) given by
   \telkey{O2 SATURATION DENSITY OF WATER (CS)} (default = 11~mgO$_2$/l),
-\item 1: formula of Elmore \& Hayes,
+\item 1: Elmore \& Hayes formula,
 %\[C_s = 14.652-0.41022T+0.00799T^2-7.7774.{10}^{-5}T^3\]
-\item  2: formula of Montgomery.
+\item 2: Montgomery formula,
 %\[C_s = 468/(31.6+T)\]
+\item 3: Benson and Krause formula (1984) \cite{BensonKrause1984}
+with dependence on both temperature and salinity (available since release 8.5).
+Warning: this 3rd formula is only valid for 0$^\circ$C < $T$ < 40$^\circ$C
+and 0~g/l < $S$ < 40~g/l.
 \end{itemize}
 
 Since release 8.5, oxygen saturation concentration $C_s$ can be written in the
