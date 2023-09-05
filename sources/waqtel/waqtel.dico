@@ -23,7 +23,7 @@
 / AIDE1 : Help in English (LaTeX syntax)
 /
 / INTEGER INDEX USED: 1-1,3-6,8-14 OUT OF  12
-/ REAL INDEX USED: 2-2,8-8,11-12,21-22,25-26,29-29,31-34,36-36,39-39,42-42,45-46,51-51,54-54,57-57,60-60,63-63,66-66,69-69,71-71,73-73,75-75,77-79,81-81,85-85,90-90,93-93,95-95,97-97,99-99,104-104,106-106,109-109,111-111,113-113,115-119,121-121,125-125,127-127,129-129, OUT OF  56
+/ REAL INDEX USED: 2-2,8-8,11-12,21-22,25-26,29-29,31-34,36-36,39-39,42-42,45-46,51-51,54-54,57-57,60-60,63-63,66-66,69-69,71-71,73-73,75-75,77-79,81-81,85-85,90-90,93-93,95-95,97-99,104-104,106-106,109-109,111-111,113-113,115-119,121-121,125-125,127-127,129-129,131-131,133-133,135-135,137-137 OUT OF  57
 / LOGICAL INDEX USED: 1-3 OUT OF   3
 / STRING INDEX USED: 1-4,6-8,10-12,14-23 OUT OF  20
 /
@@ -850,6 +850,25 @@ AIDE1 =
 'In $^{\circ}$C, mean temperature necessary for
 computing different values of $C_s$.'
 /
+NOM = 'SALINITE DE L''EAU'
+NOM1 = 'WATER SALINITY'
+TYPE = REAL
+INDEX = 98
+TAILLE = 0
+DEFAUT = 35.
+DEFAUT1 = 35.
+MNEMO = 'WATSAL'
+RUBRIQUE =
+'PARAMETRES QE';'EUTROPHISATION';''
+RUBRIQUE1 =
+'WAQ PARAMETERS';'EUTROPHICATION';''
+NIVEAU = 1
+AIDE =
+'Salinite moyenne de l eau necessaire pour calculer les valeurs
+de $C_s$.'
+AIDE1 =
+'Mean salinity necessary for computing different values of $C_s$.'
+/
 ////////////////////////////////////////////////////////////////////////
 /////// 5.1.1-O2
 ////////////////////////////////////////////////////////////////////////
@@ -1042,6 +1061,16 @@ TAILLE = 0
 DEFAUT = 0
 DEFAUT1 = 0
 MNEMO = 'FORMCS'
+CHOIX =
+'0="CONSTANTE"';
+'1="ELMORE ET HAYES"';
+'2="MONTGOMERY"';
+'3="BENSON ET KRAUSE (1984)"'
+CHOIX1 =
+'0="CONSTANT"';
+'1="ELMORE AND HAYES"';
+'2="MONTGOMERY"';
+'3="BENSON AND KRAUSE (1984)"'
 RUBRIQUE =
 'PARAMETRES QE';'EUTROPHISATION';'EUTRO ET O2'
 RUBRIQUE1 =
@@ -1052,7 +1081,8 @@ AIDE =
 \begin{itemize}
 \item 0 : constante ;
 \item 1 : formule de Elmore \& Hayes ;
-\item 2 : formule de Montgomery.
+\item 2 : formule de Montgomery ;
+\item 3 : formule de Benson \& Krause (1984).
 \end{itemize}
 Pour EUTRO+O2.'
 AIDE1 =
@@ -1060,7 +1090,8 @@ AIDE1 =
 \begin{itemize}
 \item 0: constant,
 \item 1: Elmore \& Hayes formula,
-\item 2: Montgomery formula.
+\item 2: Montgomery formula,
+\item 3: Benson \& Krause formula (1984).
 \end{itemize}
 For EUTRO+O2.'
 /
