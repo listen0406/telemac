@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+WAQTEL: new law to compute oxygen saturation concentration (Benson and Krause)
+depending on water temperature and salinity
+
 WAQTEL: new variables oxygen saturation concentration (CSO2) and percentage
 of oxygen saturation (O2SAT) in result files (TELEMAC-2D and TELEMAC-3D)
 
