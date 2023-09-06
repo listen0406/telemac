@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+COURLIS: for suspension transport, new option for effective shear stress
+formula (with or without approximation H ~ Rh).
+
 BIEF: fix shift index when reading BINARY ATMOSPHERIC DATA FILE and using
 GET_DATA_VALUE subroutine from METEO_TELEMAC module
 
