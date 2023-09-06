@@ -16,6 +16,8 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 1
+        # here, we are not testing this test-case in Mascaret validation because simulations are during only one
+        # time-step and only Courlis' bedload transport formulae results are checked
         self.tags = ['courlis']
 
     def _pre(self):
