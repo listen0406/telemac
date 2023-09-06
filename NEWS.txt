@@ -1,6 +1,9 @@
 Release V8P4R1 (10/11/2023)
 ===========================
 
+BIEF: fix shift index when reading BINARY ATMOSPHERIC DATA FILE and using
+GET_DATA_VALUE subroutine from METEO_TELEMAC module
+
 TELEMAC-2D/TELEMAC-3D: fix securing HBOR to be positive (tide + TOMAWACT3D)
 
 TELEMAC-3D: TELEMAC3D was not correctly giving the wind to TOMAWAC.
