@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+BIEF: fix shift index when reading BINARY ATMOSPHERIC DATA FILE and using
+GET_DATA_VALUE subroutine from METEO_TELEMAC module
+
 WAQTEL: new law to compute oxygen saturation concentration (Benson and Krause)
 depending on water temperature and salinity
 
