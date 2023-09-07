@@ -996,7 +996,7 @@ def EnKF_analysis(E, Y, hnoise, hpert, dY, dy, upd_a, hbht_loc=None, bht_loc=Non
       bht_loc:  observation to control localisation
       stats:    statistics trigger
       kObs:     sensitivity to observation estimate trigger
-    
+
     """
     R     = hnoise.C     # Obs noise cov
     N, Nx = E.shape      # Dimensionality
@@ -1019,11 +1019,9 @@ def EnKF_analysis(E, Y, hnoise, hpert, dY, dy, upd_a, hbht_loc=None, bht_loc=Non
             C += np.eye(R.M)*R.diag*N1
         else:
             C += R.full*N1
-        print('APAP added R in {} sec.'.format(time.time() - startti))
         D  = mean0(hpert.sample(N))
         #AP YC = mrdiv(Y, C)
         YC = mrdiv(Y, C, overwrite_a=True, overwrite_b=True, check_finite=False, assume_a='pos')
-        print('APAP computed YC matrix of shape {} in {} sec.'.format(YC.shape,time.time() - startti))
         KG = A.T @ YC
         if 'Loc' in upd_a and bht_loc is not None:
             KG *= bht_loc
@@ -1329,4 +1327,3 @@ def serial_inds(upd_a, y, cvR, A):
     else:  # Default: random ordering
         inds = rnd.permutation(len(y))
     return inds
-
