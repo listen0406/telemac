@@ -1747,7 +1747,21 @@ case the velocity is not only $\vec{U}$ of components (U,V), but $\vec{U}+G
 of the free surface elevation as a piecewise constant function, which it is in
 reality when the depth is linear.
 
-The existing subroutines building vectors in version 6.2 are the following,
+\underbar{FORMUL = 'VGRADPVGRADF    '}
+
+(subroutines with names which start with \telkey{VC22})
+
+\[VEC(i)=XMUL
+\int _{\Omega }
+\vec{U} \overrightarrow{grad} ( \Psi _{i}  )
+\vec{U} \overrightarrow{grad} ( F ) d\Omega  \]
+
+$\vec{U}$ is a vector with the components U, V and W.
+
+Currently only available in 2D.
+\\
+
+The existing subroutines building vectors are the following,
 their function can be deduced from the explanations above:
 
 \begin{verbatim}
@@ -1760,7 +1774,7 @@ vc08aa.f     vc08bb.f      vc08cc.f      vc08pp.f      vc08tt.f
 vc09aa.f     vc10oo.f      vc11aa.f      vc11aa2.f     vc11bb.f
 vc11pp.f     vc11tt.f      vc11tt0.f     vc13aa.f      vc13bb.f
 vc13cc.f     vc13pp.f      vc13pp2.f     vc13tt.f      vc14aa.f
-vc15aa.f     vc16aa.f      vc18pp.f      vc19aa.f
+vc15aa.f     vc16aa.f      vc18pp.f      vc19aa.f      vc22aa.f
 \end{verbatim}
 
 \section{Operations on matrices and vectors}

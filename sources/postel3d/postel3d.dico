@@ -28,22 +28,28 @@
 / STRING INDEX USED: 1-5,16-16,18-21,100 OUT OF  11
 /
 ////////////////////////////////////////////////////////////////////////
-/// 1-GENERAL
+/// 1-COMPUTATION ENVIRONMENT
+////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////
+///// 1.1-INPUT
+////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////
+/////// 1.1.1-DATA
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FORMAT DU FICHIER DES RESULTATS 3D'
 NOM1 = '3D RESULT FILE FORMAT'
 TYPE = STRING
 INDEX = 19
 TAILLE = 1
-DEFAUT = 'SERAFIN '
-DEFAUT1 = 'SERAFIN '
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
 MNEMO = 'POS\_FILES(POSPRE)\%FMT'
 CHOIX =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -92,15 +98,15 @@ NOM1 = 'GEOMETRY FILE FORMAT'
 TYPE = STRING
 INDEX = 18
 TAILLE = 1
-DEFAUT = 'SERAFIN '
-DEFAUT1 = 'SERAFIN '
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
 MNEMO = 'POS\_FILES(POSGEO)\%FMT'
 CHOIX =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -169,6 +175,37 @@ It is supposed to be used only to dimension the array used by \postel
 but can also contain subroutines modified by the user.'
 /
 ////////////////////////////////////////////////////////////////////////
+///// 1.2-GLOBAL
+////////////////////////////////////////////////////////////////////////
+NOM = 'PROCESSEURS PARALLELES'
+NOM1 = 'PARALLEL PROCESSORS'
+TYPE = INTEGER
+INDEX = 49
+TAILLE = 1
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'NCSIZE'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'GLOBAL';''
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'GLOBAL';''
+NIVEAU = 1
+AIDE =
+'Nombre de processeurs pour la decomposition en parallele:
+\begin{itemize}
+\item 0 : 1 machine, compilation sans bibliotheque de parallelisme ;
+\item 1 : 1 machine, compilation avec bibliotheque de parallelisme ;
+\item 2 : 2 processeurs ou machines en parallele etc...
+\end{itemize}'
+AIDE1 =
+'Number of processors for domain partition.
+\begin{itemize}
+\item 0: 1 machine, compiling without parallel library,
+\item 1: 1 machine, compiling with a parallel library,
+\item 2: 2 processors or machines in parallel etc...
+\end{itemize}'
+/
+////////////////////////////////////////////////////////////////////////
 /// 2-GENERAL
 ////////////////////////////////////////////////////////////////////////
 NOM = 'NUMERO DU PREMIER ENREGISTREMENT POUR LES COUPES'
@@ -235,15 +272,15 @@ NOM1 = 'HORIZONTAL CROSS SECTION FILE FORMAT'
 TYPE = STRING
 INDEX = 20
 TAILLE = 1
-DEFAUT = 'SERAFIN '
-DEFAUT1 = 'SERAFIN '
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
 MNEMO = 'POS\_FILES(POSHOR)\%FMT'
 CHOIX =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -373,15 +410,15 @@ NOM1 = 'VERTICAL CROSS SECTION FILE FORMAT'
 TYPE = STRING
 INDEX = 21
 TAILLE = 1
-DEFAUT = 'SERAFIN '
-DEFAUT1 = 'SERAFIN '
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
 MNEMO = 'POS\_FILES(POSVER)\%FMT'
 CHOIX =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -834,32 +871,4 @@ AIDE =
 'Dictionnaire des mots cles.'
 AIDE1 =
 'Key word dictionary.'
-/
-NOM = 'PROCESSEURS PARALLELES'
-NOM1 = 'PARALLEL PROCESSORS'
-TYPE = INTEGER
-INDEX = 49
-TAILLE = 1
-DEFAUT = 0
-DEFAUT1 = 0
-MNEMO = 'NCSIZE'
-RUBRIQUE =
-'ENVIRONNEMENT DE CALCUL';'GLOBAL';''
-RUBRIQUE1 =
-'COMPUTATION ENVIRONMENT';'GLOBAL';''
-NIVEAU = 1
-AIDE =
-'Nombre de processeurs pour la decomposition en parallele:
-\begin{itemize}
-\item 0 : 1 machine, compilation sans bibliotheque de parallelisme ;
-\item 1 : 1 machine, compilation avec bibliotheque de parallelisme ;
-\item 2 : 2 processeurs ou machines en parallele etc...
-\end{itemize}'
-AIDE1 =
-'Number of processors for domain partition.
-\begin{itemize}
-\item 0: 1 machine, compiling without parallel library,
-\item 1: 1 machine, compiling with a parallel library,
-\item 2: 2 processors or machines in parallel etc...
-\end{itemize}'
 /

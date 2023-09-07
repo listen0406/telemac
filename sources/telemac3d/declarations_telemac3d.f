@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P4
+! TELEMAC3D   V8P5
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL TELEMAC3D VARIABLES
@@ -434,6 +434,11 @@
 !     NUMBER OF THE BENTHIC LAYER FOR COUPLING WITH AED2
 !
       TYPE(BIEF_OBJ), TARGET :: BENTH4AED2
+!
+!     OXYGEN SATURATION CONCENTRATION AT FREE SURFACE
+!     (WITH O2 OR EUTRO ONLY)
+!
+      TYPE(BIEF_OBJ),TARGET :: CSO2
 !
 !     ATMOSPHERIC PRESSURE
 !
@@ -1055,7 +1060,7 @@
 !
 !     ADDRESS OF LAST 2D WORK ARRAY BEFORE TRACERS
 !
-      INTEGER, PARAMETER :: ADR_TRAV2 = 17
+      INTEGER, PARAMETER :: ADR_TRAV2 = 19
 !
 !     NUMBER OF TIME STEPS
 !
@@ -1916,6 +1921,13 @@
 !     NOT THE MANDATORY ONES IN METEO_TELEMAC MODULE
 !
       LOGICAL FREE_ATMO
+!
+!     IF YES, VARIABLES OF BINARY DATABASE 2 FOR TIDE ARE VELOCITIES
+!     (E.G. HAMTIDE)
+!     OTHERWISE, VARIABLES ARE CIRCULATIONS I.E. H TIMES VELOCITIES
+!     (E.G. TPXO)
+!
+      LOGICAL VIT_IN_T3DBB2
 !
 !-----------------------------------------------------------------------
 ! (6) REALS

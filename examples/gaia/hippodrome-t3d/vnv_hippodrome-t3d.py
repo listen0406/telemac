@@ -247,7 +247,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_1:GAIRES',
                             'gai_ref_1COs.slf',
                             eps=[1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.1,
-                                 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5])
+                                 1.E-5, 1.E-5, 1.E-5])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:GAIRES',
@@ -258,7 +258,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_1:GAIRES',
                             'vnv_2:GAIRES',
                             eps=[1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.1,
-                                 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5])
+                                 1.E-5, 1.E-5, 1.E-5])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DRES',
@@ -308,7 +308,6 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_5:GAIRES',
                             'gai_ref_1NCObs_1CO.slf',
                             eps=[1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.6E-2,
-                                 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5,
                                  1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5])
 
         # Comparison with the last time frame of the reference file.

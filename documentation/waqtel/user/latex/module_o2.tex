@@ -15,7 +15,7 @@ O$_2$ module uses 3 tracers:
 \begin{enumerate}
 \item dissolved oxygen O$_2$ (mgO$_2$/l),
 \item organic load L (mgO$_2$/l),
-\item ammoniacal load NH$_4$ (mgO$_2$/l).
+\item ammoniacal load NH$_4$ (mgNH$_4$/l).
 \end{enumerate}
 
 These tracers are hence, advected and dispersed in the whole water mass
@@ -137,12 +137,12 @@ It can be seen at a macroscopic level
 as a term which is linearly dependent on ($C_s-[O_2]$),
 where $C_s$ is O$_2$ saturation density of water
 (given through keyword \telkey{O2 SATURATION DENSITY OF WATER (CS)},
-default = 11~mg/l) and [O$_2$] is the O$_2$ density.
-For instance $C_S$ = 9~mg/l at 20$^\circ$C.
+default = 11~mgO$_2$/l) and [O$_2$] is the O$_2$ density.
+For instance $C_s$ = 9~mgO$_2$/l at 20$^\circ$C.
 We get finally:
 
 \begin{equation*}
-Natural~reaeration = k_2(C_S-[O_2]),
+Natural~reaeration = k_2(C_s-[O_2]),
 \end{equation*}
 
 where $k_2$ (given in d$^{-1}$) is an empirical parameter
@@ -231,21 +231,42 @@ the value of $k_2$ is corrected like:
 \end{equation*}
 
 
-The oxygen density at saturation $C_S$ can be estimated
-using the temperature of water (at 20$^\circ$C, $C_S$ = 9~mg/l).
+The oxygen density at saturation $C_s$ can be estimated
+using the temperature of water (at 20$^\circ$C, $C_s$ = 9~mgO$_2$/l).
 Hence if the temperature in the model is varying with time
 (for example when THERMIC module is activated),
-$C_S$ can be estimated with different ways using the keyword
+$C_s$ can be estimated with different ways using the keyword
 \telkey{FORMULA FOR COMPUTING CS} (default = 0) which can have the following values:
 
 \begin{itemize}
 \item 0: constant value (default) given by
-  \telkey{O2 SATURATION DENSITY OF WATER (CS)} (default = 11~mg/l),
-\item 1: formula of Elmore \& Hayes,
-%\[C_S = 14.652-0.41022T+0.00799T^2-7.7774.{10}^{-5}T^3\]
-\item  2: formula of Montgomery.
-%\[C_S = 468/(31.6+T)\]
+  \telkey{O2 SATURATION DENSITY OF WATER (CS)} (default = 11~mgO$_2$/l),
+\item 1: Elmore \& Hayes formula,
+%\[C_s = 14.652-0.41022T+0.00799T^2-7.7774.{10}^{-5}T^3\]
+\item 2: Montgomery formula,
+%\[C_s = 468/(31.6+T)\]
+\item 3: Benson and Krause formula (1984) \cite{BensonKrause1984}
+with dependence on both temperature and salinity (available since release 8.5).
+Warning: this 3rd formula is only valid for 0$^\circ$C < $T$ < 40$^\circ$C
+and 0~g/l < $S$ < 40~g/l.
 \end{itemize}
+
+Since release 8.5, oxygen saturation concentration $C_s$ can be written in the
+\telemac{2D} \telkey{RESULTS FILE}, the \telemac{3D} \telkey{2D RESULT FILE}
+or the \telemac{3D} \telkey{3D RESULT FILE}.
+CSO2 is to be written in the list of \telkey{VARIABLES FOR GRAPHIC PRINTOUTS}
+in the \telemac{2D} steering file.
+It is to be written in the list of \telkey{VARIABLES FOR 2D GRAPHIC PRINTOUTS}
+(with values averaged along the vertical) and/or
+\telkey{VARIABLES FOR 3D GRAPHIC PRINTOUTS} (with values computed at every
+3D node) in the \telemac{3D} steering file.
+
+In addition to the concentration of oxygen saturation in water $C_s$, the
+percentage of oxygen saturation defined as the ratio concentration of oxygen over
+concentration of oxygen saturation can be written in the previous result file:
+O2SAT is to be written in the list of variables of the dedicated \tel steering
+file.
+It is expressed in \%.
 
 \subsubsection{Reaeration at weirs (not used at the moment in \waqtel)}
 For the O$_2$ process, a reaeration of the water due to the existence of weirs is implemented.
@@ -294,5 +315,5 @@ In this module, $k_4$ is assumed to be constant and independent of remaining var
 
 % The oxygen density is varying under the influence of sources with respect to the following law:
 %\begin{equation*}
-%F\left([O_2]\right)= k_2\left(C_S-[O_2]\right)-k_1\left[L\right]-k_4\left[NH_4\right]+P-R-\frac{BEN}{h}.
+%F\left([O_2]\right)= k_2\left(C_s-[O_2]\right)-k_1\left[L\right]-k_4\left[NH_4\right]+P-R-\frac{BEN}{h}.
 %\end{equation*}

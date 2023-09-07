@@ -255,8 +255,10 @@
      &                 MIN(MASS_MUD(IMUD,ILAYER,IPOIN),
      &                 CHECK_POSITIF_MUD_TOT1
      &                *RATIO_MUD(IMUD,ILAYER,IPOIN))
-                  MASS_MUD(IMUD,ILAYER,IPOIN) =
+                  IF (AT0.GT.SPINUP_TIME) THEN
+                    MASS_MUD(IMUD,ILAYER,IPOIN) =
      &                 MASS_MUD(IMUD,ILAYER,IPOIN) - CHECK_POSITIF_MUD
+                  ENDIF
                   QER_MUD(IMUD) = QER_MUD(IMUD) + CHECK_POSITIF_MUD
                   CHECK_POSITIF_MUD_TOT2 =
      &                 CHECK_POSITIF_MUD_TOT2 + CHECK_POSITIF_MUD
@@ -267,8 +269,10 @@
      &               (1.D0-RATIO_MUD_SAND(ILAYER,IPOIN))*QE_MOY(ISAND))
 
                 QER_SAND(ISAND) = QER_SAND(ISAND) + CHECK_POSITIF_SAND
-                MASS_SAND(ISAND,ILAYER,IPOIN) =
+                IF (AT0.GT.SPINUP_TIME) THEN
+                  MASS_SAND(ISAND,ILAYER,IPOIN) =
      &               MASS_SAND(ISAND,ILAYER,IPOIN) - CHECK_POSITIF_SAND
+                ENDIF
                 TIME(ISAND) = 0.D0
                 !
               ELSE
@@ -288,10 +292,10 @@
      &                 MIN(MASS_MUD(IMUD,ILAYER,IPOIN),
      &                 CHECK_POSITIF_MUD_TOT1
      &                 *RATIO_MUD(IMUD,ILAYER,IPOIN))
-!
-                  MASS_MUD(IMUD,ILAYER,IPOIN)=
+                  IF (AT0.GT.SPINUP_TIME) THEN
+                    MASS_MUD(IMUD,ILAYER,IPOIN)=
      &                 MASS_MUD(IMUD,ILAYER,IPOIN) - CHECK_POSITIF_MUD
-!
+                  ENDIF
                   QER_MUD(IMUD) = QER_MUD(IMUD) + CHECK_POSITIF_MUD
 !
                   CHECK_POSITIF_MUD_TOT2 =
@@ -300,8 +304,10 @@
 !             QUANTITY OF SAND ERODED
                 CHECK_POSITIF_SAND =
      &               MAX(MASS_SAND(ISAND,ILAYER,IPOIN),0.D0)
-                MASS_SAND(ISAND,ILAYER,IPOIN) =
+                IF (AT0.GT.SPINUP_TIME) THEN
+                  MASS_SAND(ISAND,ILAYER,IPOIN) =
      &               MASS_SAND(ISAND,ILAYER,IPOIN) - CHECK_POSITIF_SAND
+                ENDIF
                 QER_SAND(ISAND) = QER_SAND(ISAND) + CHECK_POSITIF_SAND
 !
 !             TIME REMAINING FOR EROSION OF NEXT LAYER IS COMPUTED
@@ -348,12 +354,16 @@
       ENDDO ! END LOOP NPOIN
 !
 !     MASS EVOLUTION DUE TO SUSPENSION: NEGATIVE SINCE EROSION
-      DO IPOIN=1,NPOIN
-        DO ICLA=1,NSICLA
-          EVCL_MS%ADR(ICLA)%P%R(IPOIN)=
-     &      -FLUER%ADR(ICLA)%P%R(IPOIN)*DT
+
+      IF (AT0.GT.SPINUP_TIME) THEN
+      !prevent updating of the bed during spinup
+        DO IPOIN=1,NPOIN
+          DO ICLA=1,NSICLA
+            EVCL_MS%ADR(ICLA)%P%R(IPOIN)=
+     &        -FLUER%ADR(ICLA)%P%R(IPOIN)*DT
+          ENDDO
         ENDDO
-      ENDDO
+      ENDIF
 !
       RETURN
       END SUBROUTINE BED1_SUSPENSION_ERODE

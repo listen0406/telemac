@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V7P3
+! TELEMAC3D   V8P5
 !***********************************************************************
 !
 !brief    FINDS TIDAL BOUNDARY CONDITIONS AT THE OPEN SEA BOUNDARIES
@@ -170,7 +170,8 @@
      &                      HBTIDE,UBTIDE,VBTIDE,ICALHWG,
      &                      MARDAT,MARTIM,T3D_FILES,T3DBB1,T3DBB2,
      &                      X,Y,GEOSYST,NUMZONE,T3DL93,LATIT,LONGIT,
-     &                      I_ORIG,J_ORIG,INTMICON,HMIN_VIT_BC)
+     &                      I_ORIG,J_ORIG,INTMICON,HMIN_VIT_BC,
+     &                      VIT_IN_T3DBB2)
       ELSEIF(TIDALDB.EQ.3) THEN
         IF(T3D_FILES(T3DHAR)%NAME(1:1).EQ.' ') THEN
           WRITE(LU,*) 'PLEASE GIVE THE HARMONIC CONTANTS FILE.'
@@ -227,7 +228,7 @@
               ENDDO
             ENDIF
             IF(LIHBOR%I(K).EQ.KENT) THEN
-              HBOR%R(K) = HBTIDE%R(K)
+              HBOR%R(K) = MAX(0.D0,HBTIDE%R(K))
             ENDIF
           ENDIF
         ENDIF
