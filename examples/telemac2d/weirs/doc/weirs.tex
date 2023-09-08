@@ -132,15 +132,15 @@ They are:
 \begin{equation*}
 q=\mu \sqrt{2g}\left( z_{up}-z_{sill} \right)^{3/2},
 \end{equation*}
-\item Drowned weir :
- 	\begin{equation*}
+\item Drowned weir:
+\begin{equation*}
 q=\frac{2}{3\sqrt{3}}C_{d} \sqrt{2g}\left( z_{down}-z_{sill} \right)\sqrt{\left( z_{up}-z_{down} \right)}.
 \end{equation*}
 \end{itemize}
 The transition from free overflow to drowned condition is defined by:
 \begin{equation}
-  	z_{down} \leq z_{sill}+ \frac{2}{3}\left( z_{up}-z_{sill} \right),
-  	\label{t2d:weirs:eq:1}
+z_{down} \leq z_{sill}+ \frac{2}{3}\left( z_{up}-z_{sill} \right),
+\label{t2d:weirs:eq:1}
 \end{equation}
 Where $z_{up}$, $z_{down}$ and $z_{sill}$ are respectively
 water level upstream (m), water level downstream (m) and
@@ -208,31 +208,24 @@ that leads to a longer weir, %(see Figure \ref{t2d:weirs2:fig:w2}).
 \end{itemize}
 
 \begin{figure}[!htbp]
-\begin{minipage}[t]{0.50\textwidth}
+ \subfloat[Profile of weirs between 1 and 2]{%
+  \includegraphicsmaybe{[width=0.50\textwidth]}{img/weir_1-2.png}%
+ }
+ \subfloat[Profile of weirs between 2 and 3]{%
+  \includegraphicsmaybe{[width=0.50\textwidth]}{img/weir_2-3.png}%
+ }
+ \hfill
+ \subfloat[Profile of weirs between 3 and 4]{%
+  \includegraphicsmaybe{[width=0.50\textwidth]}{img/weir_3-4.png}%
+ }
+ \subfloat[Profile of weirs between 4 and 5]{%
+  \includegraphicsmaybe{[width=0.50\textwidth]}{img/weir_4-5.png}%
+ }
+ \hfill
  \centering
- \includegraphicsmaybe{[width=\textwidth]}{img/weir_1-2.png}
- \captionof{subfigure}{Profile of weirs between 1 and 2}
-\end{minipage}
-\begin{minipage}[t]{0.50\textwidth}
- \centering
- \includegraphicsmaybe{[width=\textwidth]}{img/weir_2-3.png}
- \captionof{subfigure}{Profile of weirs between 2 and 3}
-\end{minipage}
-\begin{minipage}[t]{0.50\textwidth}
- \centering
- \includegraphicsmaybe{[width=\textwidth]}{img/weir_3-4.png}
- \captionof{subfigure}{Profile of weirs between 3 and 4}
-\end{minipage}
-\begin{minipage}[t]{0.50\textwidth}
- \centering
- \includegraphicsmaybe{[width=\textwidth]}{img/weir_4-5.png}
- \captionof{subfigure}{Profile of weirs between 4 and 5}
-\end{minipage}
-\begin{minipage}[t]{\textwidth}
- \centering
- \includegraphicsmaybe{[width=0.50\textwidth]}{img/weir_5-6.png}
- \captionof{subfigure}{Profile of weirs between 5 and 6}
-\end{minipage}
+ \subfloat[Profile of weirs between 5 and 6]{%
+  \includegraphicsmaybe{[width=0.50\textwidth]}{img/weir_5-6.png}%
+ }
  \caption{Profile of weirs.}
  \label{t2d:weirs2:fig:weirsprofile}
 \end{figure}
@@ -338,31 +331,24 @@ the weir) can be seen in Figure \ref{t2d:weirs2:fig:weirsdischarge}.
 \end{itemize}
 
 \begin{figure}[!htbp]
-\begin{minipage}[t]{0.50\textwidth}
+ \subfloat[Elemental discharge of weir 1]{%
+  \includegraphicsmaybe{[width=0.50\textwidth]}{../img/q_weir1.png}%
+ }
+ \subfloat[Elemental discharge of weir 2]{%
+  \includegraphicsmaybe{[width=0.50\textwidth]}{../img/q_weir2.png}%
+ }
+ \hfill 
+ \subfloat[Elemental discharge of weir 3]{%
+  \includegraphicsmaybe{[width=0.50\textwidth]}{../img/q_weir3.png}%
+ }
+ \subfloat[Elemental discharge of weir 4]{%
+  \includegraphicsmaybe{[width=0.50\textwidth]}{../img/q_weir4.png}%
+ }
+ \hfill
  \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/q_weir1.png}
- \captionof{subfigure}{Elemental discharge of weir 1}
-\end{minipage}
-\begin{minipage}[t]{0.50\textwidth}
- \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/q_weir2.png}
- \captionof{subfigure}{Elemental discharge of weir 2}
-\end{minipage}
-\begin{minipage}[t]{0.50\textwidth}
- \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/q_weir3.png}
- \captionof{subfigure}{Elemental discharge of weir 3}
-\end{minipage}
-\begin{minipage}[t]{0.50\textwidth}
- \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/q_weir4.png}
- \captionof{subfigure}{Elemental discharge of weir 4}
-\end{minipage}
-\begin{minipage}[t]{\textwidth}
- \centering
- \includegraphicsmaybe{[width=0.50\textwidth]}{../img/q_weir5.png}
- \captionof{subfigure}{Elemental discharge of weir 5}
-\end{minipage}
+ \subfloat[Elemental discharge of weir 5]{%
+  \includegraphicsmaybe{[width=0.50\textwidth]}{../img/q_weir5.png}%
+ }
  \caption{Evolution of discharge per elemental part of each weir.}
  \label{t2d:weirs2:fig:weirsdischarge}
 \end{figure}
