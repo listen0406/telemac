@@ -2039,6 +2039,27 @@
 !
 !-----------------------------------------------------------------------
 !
+!     AS DONE IN 2D, IF REQUIRED, WE READ HERE THE INPUT SECTIONS FILE
+!     AND MODIFY NCP AND CTRLSC(1:NCP) ACCORDINGLY IN READ_SECTIONS
+!
+!     IN 3D, METHOD WITH SECTIONS DEFINED IN THE STEERING FILE
+!     IS NOT IMPLEMENTED
+!
+      IF(TRIM(T3D_FILES(T3DSEC)%NAME).NE.'') THEN
+        CALL READ_SECTIONS_TELEMAC3D
+      ENDIF
+!
+!     BLOCK OF MASKS FOR THE COMPUTATION OF FLUXES ACCROSS SECTIONS
+!     ONLY WITH COMPATIBLE FLUXES
+!
+      CALL ALLBLO(MSKSEC,'MSKSEC')
+      IF(NCP.GT.1.AND.COMFLU) THEN
+        CALL BIEF_ALLVEC_IN_BLOCK(MSKSEC,NCP/2,1,'MSKS  ',IELM0,1,1,
+     &                            MESH2D)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
       IF(LISTIN) THEN
         WRITE(LU,42)
       ENDIF

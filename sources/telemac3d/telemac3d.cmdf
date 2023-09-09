@@ -885,6 +885,7 @@ files: declarations_telemac3d.f
   nomvar_2d_in_3d.f
   nomvar_telemac3d.f
   lecdon_telemac3d.F
+  read_sections_telemac3d.f
   point_telemac3d.f
   t3d_wac_cpl_update.f
   airwik2.f
@@ -941,6 +942,8 @@ files: declarations_telemac3d.f
   findksce.f
   user_flot3d.f
   flot3d.f
+  fluxpr_telemac3d.f
+  flusec_telemac3d.f
   fonvas.f
   fsgrad.f
   grad2d.f

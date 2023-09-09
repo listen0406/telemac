@@ -1100,6 +1100,20 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF_DESIMP POUR 2D'
       ENDIF
 !
+!     CONTROL SECTIONS
+!
+      IF(NCP.NE.0.AND.(INFOGR.OR.CUMFLO)) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING FLUSEC_TELEMAC3D'
+        CALL FLUSEC_TELEMAC3D(U2D,V2D,H,MESH2D%IKLE%I,
+     &                        MESH2D%NELMAX,MESH2D%NELEM,
+     &                        MESH2D%X%R,MESH2D%Y%R,DT,NCP,
+     &                        CTRLSC,INFOGR,AT,
+     &                        MSKSEC,MAT2D%ADR(2)%P,MAT2D%ADR(3)%P,
+     &                        HPROP,MESH2D,SVIDE,T2_01,
+     &                        MESH2D%IFABOR%I,COMFLU,CUMFLO)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM FLUSEC_TELEMAC3D'
+      ENDIF
+!
 !-----------------------------------------------------------------------
 ! INITIALISES MASS BALANCE AND CUMULATIVE FLUXES
 !

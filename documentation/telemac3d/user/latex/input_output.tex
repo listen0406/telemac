@@ -44,7 +44,10 @@ varying in time and space,
 
 \item The time series coordinates file which contains coordinates and periods of
 time where time series are extracted and written in the 2D and 3D time series
-files.
+files,
+
+\item The sections input file, which contains the description of the control
+sections of the model (sections across which the flowrate is computed).
 \end{itemize}
 
 The output files are:
@@ -70,7 +73,10 @@ critical computation crash to identify the responsible subroutine,
 information loss,
 
 \item The 2D and 3D time series files which contain time series at locations
-defined in the time series coordinates file.
+defined in the time series coordinates file,
+
+\item The sections output file, which contains the results of the
+``control sections'' computation.
 \end{itemize}
 
 In addition, the user may have to manage additional files:
@@ -421,6 +427,16 @@ See subsection \ref{sec:discharge} for a complete description of this file.
 
 The name of this file is specified with the keyword: \telkey{STAGE-DISCHARGE
 CURVES FILE}.
+
+
+\section{The sections input file}
+
+This ASCII file enables the user to configure the control sections used
+during the simulation.
+
+See section \ref{sec:ctrlsc} for a complete description of this file.
+
+The file name is specified with the keyword: \telkey{SECTIONS INPUT FILE}.
 
 
 \section{The sources file}
@@ -841,6 +857,13 @@ file and the number of the processors used in the computation, followed by the
 suffix "\telfile{.sortie}".
 
 \end{itemize}
+
+\section{The sections output file}
+
+Rather than reading the flowrates computed on control section(s) in the listing,
+the user can store these results in a file with the keyword
+\telkey{SECTIONS OUTPUT FILE}.
+It is an ASCII file, written by the master in case of parallel run.
 
 %\section{The file for scope}
 %
