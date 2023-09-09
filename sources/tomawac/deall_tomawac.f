@@ -15,6 +15,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
+      USE OUT_HISTORY, ONLY : OUTHIST_END
       USE DECLARATIONS_TOMAWAC
 !
       USE DECLARATIONS_SPECIAL
@@ -374,6 +375,10 @@
       DEALLOCATE(NOLEO)
       DEALLOCATE(XLEO)
       DEALLOCATE(YLEO)
+!
+!     OUT_HISTORY
+!
+      CALL OUTHIST_END()
 !
 !***********************************************************************
 !

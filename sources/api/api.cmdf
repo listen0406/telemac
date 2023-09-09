@@ -545,6 +545,7 @@ files: bief_def.f
   bief_allvec_in_block.f
   config_code.f
   outbief.f
+  out_history.F90
   gregtim.f
   jultim.f
   addtracer.f

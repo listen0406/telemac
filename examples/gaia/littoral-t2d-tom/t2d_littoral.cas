@@ -19,6 +19,10 @@ FORTRAN FILE              = 'T2D_user_fortran'
 BOUNDARY CONDITIONS FILE  = 'geo_t2d_littoral.cli'
 GEOMETRY FILE             = 'geo_littoral.slf'
 RESULTS FILE              = 't2d_littoral.slf'
+/
+TIME SERIES FILE 1             = 't2d_littoral_hist.slf'
+TIME SERIES COORDINATES FILE 1 = 'coordinate_t2d.txt'
+/
 /----------------------------------------------------------------------
 / INITIAL CONDITIONS
 /----------------------------------------------------------------------

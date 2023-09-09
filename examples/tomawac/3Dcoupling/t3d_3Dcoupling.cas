@@ -12,6 +12,10 @@ BOUNDARY CONDITIONS FILE : geo_t3d_littoral.cli
 GEOMETRY FILE          : geo_littoral.slf
 3D RESULT FILE : r3d_littoralcoup.slf
 2D RESULT FILE : r2d_littoralcoup.slf
+
+TIME SERIES COORDINATES FILE : coordinate_t3d.txt
+2D TIME SERIES FILE : r2d_hist.slf
+3D TIME SERIES FILE : r3d_hist.slf
 /
 /----------------------------------------------------------------------/
 /     OPTIONS GENERALES

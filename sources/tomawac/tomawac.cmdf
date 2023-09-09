@@ -47,6 +47,7 @@ files: bief_def.f
   os.f
   algae_transp.f
   deall_bief.f
+  out_history.F90
   dealmesh.f
   elapse.f
   inclus.f
@@ -475,6 +476,9 @@ files: interface_hermes.f
   close_mesh.f
   open_bnd.f
   open_mesh.f
+  add_data.f
+  set_header.f
+  set_mesh.f
   get_mesh_l2g_numbering.f
   get_bnd_ipobo.f
   get_mesh_connectivity.f
@@ -495,13 +499,10 @@ files: interface_hermes.f
   get_data_value.f
   get_data_var_list.f
   get_mesh_date.f
-  add_data.f
   update_data_mesh.f
   ecri2.f
   lit.F
-  set_header.f
   get_bnd_connectivity.f
-  set_mesh.f
   transfer_group_info.f
   get_bnd_color.f
   get_bnd_numbering.f

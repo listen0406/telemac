@@ -93,6 +93,44 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2:WACRES',
                             eps=[1.E-9, 361., 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9])
 
+        # Comparison of time series files
+        self.check_epsilons('vnv_1:WACHI2',
+                            'ref_tom_hist.slf',
+                            eps=[1.E-9])
+
+        self.check_epsilons('vnv_2:WACHI2',
+                            'ref_tom_hist.slf',
+                            eps=[1.E-9])
+
+        self.check_epsilons('vnv_1:T2DHI1',
+                            'ref_t2d_hist.slf',
+                            eps=[1.E-9])
+
+        self.check_epsilons('vnv_2:T2DHI1',
+                            'ref_t2d_hist.slf',
+                            eps=[1.E-9])
+
+        self.check_epsilons('vnv_1:GAIHI2',
+                            'ref_gai_hist.slf',
+                            eps=[1.E-9])
+
+        self.check_epsilons('vnv_2:GAIHI2',
+                            'ref_gai_hist.slf',
+                            eps=[1.E-9])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_1:WACHI2',
+                            'vnv_2:WACHI2',
+                            eps=[1.E-9])
+
+        self.check_epsilons('vnv_1:T2DHI1',
+                            'vnv_2:T2DHI1',
+                            eps=[1.E-9])
+
+        self.check_epsilons('vnv_1:GAIHI2',
+                            'vnv_2:GAIHI2',
+                            eps=[1.E-9])
+
 
     def _post(self):
         """
