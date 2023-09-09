@@ -13,6 +13,10 @@ GLOBAL RESULT FILE = 'glob.slf'
 PUNCTUAL RESULTS FILE ='littoral2D.spe'
 ABSCISSAE OF SPECTRUM PRINTOUT POINTS= 500
 ORDINATES OF SPECTRUM PRINTOUT POINTS= 100
+
+TIME SERIES FILE             = 'tom_littoral_hist.slf'
+TIME SERIES COORDINATES FILE = 'coordinate_tom.txt'
+
 FORTRAN FILE = 'Tom_user_fortran'
 /--------------------------------------------------------------------
 / INPUTS - OUTPUTS

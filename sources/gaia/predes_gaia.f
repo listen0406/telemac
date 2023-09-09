@@ -21,6 +21,7 @@
 !
       USE BIEF
       USE DECLARATIONS_GAIA
+      USE OUT_HISTORY
       IMPLICIT NONE
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -33,7 +34,7 @@
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER LTT,I,J,K
-      LOGICAL IMP,LEO
+      LOGICAL IMP,LEO,LEOHIS
 !
 !-----------------------------------------------------------------------
 !
@@ -46,6 +47,15 @@
       IF(LLT.EQ.LTT.AND.LLT.GE.PTINIL) IMP=.TRUE.
 !     IF CODE =TELEMAC2D OUTOUT IS MANAGED BY T2D
       IF(CODE(8:9).EQ.'2D'.OR.CODE(8:9).EQ.'3D') LEO=YAGOUT
+      
+!     CHECK IF TIME SERIES OUTPUT IS NEEDED
+      IF(YAHIST) THEN
+        CALL HISTPERIOD('T2D   ',AAT,LEOHIS)
+      ELSE
+        LEOHIS = .FALSE.
+      ENDIF
+      LEO = LEO.OR.LEOHIS
+!      
 !
 !     NO PRINTOUTS REUIRED: LEAVING
       IF (.NOT.(LEO.OR.IMP)) GO TO 1000

@@ -28,6 +28,7 @@
 !     MODULE SPECIFIC TO COUPLING WITH ESTEL-3D
       USE M_COUPLING_ESTEL3D, ONLY : INFILTRATION_INIT, DEPTH_FILL
       USE INITIAL_DROGUES, ONLY : NDRG_CLSS
+      USE OUT_HISTORY
 
 !     ALGAE MODEL
       USE ALGAE_TRANSP
@@ -1207,6 +1208,27 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
         ENDIF
 !
+      ENDIF
+!
+!=======================================================================
+!
+!     TIME SERIES FILES
+!
+      CALL OUTHIST_INIT
+
+      CALL OUTHIST_PREPARE('T2D001',T2D_FILES(T2DCO1),
+     &                     T2D_FILES(T2DHI1),MESH,NELEM,NPOIN,
+     &                     MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,1)
+
+      CALL OUTHIST_PREPARE('T2D002', T2D_FILES(T2DCO2),
+     &                     T2D_FILES(T2DHI2),MESH,NELEM,NPOIN,
+     &                     MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,1)
+
+      IF(YAHIST) THEN
+        CALL OUTHIST('T2D001',T2D_FILES(T2DHI1),AT,NPOIN,1,MAXVAR,
+     &               SORLEO,VARSOR)
+        CALL OUTHIST('T2D002',T2D_FILES(T2DHI2),AT,NPOIN,1,MAXVAR,
+     &               SORLEO,VARSOR)
       ENDIF
 !
 !=======================================================================

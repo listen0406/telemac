@@ -853,8 +853,9 @@
 !     28/11/2017: 52   coupling with Nestor
 !     09/10/2020: 53   output weirs discharge
 !     20/01/2023: +3  to account for SWMM coupling
+!     19/11/2020: 64   time series files
 !
-      INTEGER, PARAMETER :: MAXLU_T2D = 68
+      INTEGER, PARAMETER :: MAXLU_T2D = 72
 !
 !     GEOMETRY FILE NUMBER
 !
@@ -1064,6 +1065,22 @@
 !     RESTART FILE
 !
       INTEGER T2DRST
+!
+!     COORDINATES OF POINTS FOR TIME SERIES FILE NUMBER 1
+!
+      INTEGER, TARGET :: T2DCO1
+!
+!     COORDINATES OF POINTS FOR TIME SERIES FILE NUMBER 2
+!
+      INTEGER, TARGET :: T2DCO2
+!
+!     TIME SERIES FILE NUMBER 1
+!
+      INTEGER, TARGET :: T2DHI1
+!
+!     TIME SERIES FILE NUMBER 2
+!
+      INTEGER, TARGET :: T2DHI2
 !
 !     GRAPHIC PRINTOUT PERIOD
 !
