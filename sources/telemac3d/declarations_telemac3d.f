@@ -1014,6 +1014,10 @@
 !
       TYPE(BIEF_OBJ), TARGET :: FWX, FWY
 !
+!     FOR FLUXES ACCROSS SECTIONS
+!
+      TYPE(BIEF_OBJ), TARGET :: MSKSEC
+!
 !     BOTTOM MOMENTUM SWITCH
 !
       LOGICAL BOT_MOMENT
@@ -1679,6 +1683,22 @@
 !
       INTEGER STOCHA
 !
+!     SECTIONS INPUT FILE NUMBER
+!
+      INTEGER T3DSEC
+!
+!     SECTIONS OUTPUT FILE NUMBER
+!
+      INTEGER T3DSEO
+!
+!     NUMBER OF NODES FOR THE CONTROL SECTIONS (TWO TIMES THE NUMBER OF CONTROL SECTIONS)
+!
+      INTEGER NCP
+!
+!     ARRAY CONTAINING THE GLOBAL NUMBER OF POINTS IN THE CONTROL SECTIONS
+!
+      INTEGER, ALLOCATABLE :: CTRLSC(:)
+!
 !-----------------------------------------------------------------------
 ! (5) LOGICAL VALUES
 !-----------------------------------------------------------------------
@@ -1940,6 +1960,14 @@
 !     (E.G. TPXO)
 !
       LOGICAL VIT_IN_T3DBB2
+!
+!     IF YES, COMPATIBLE COMPUTATION OF FLUXES (RELATED TO FLUXES THROUGH SECTIONS)
+!
+      LOGICAL COMFLU
+!
+!     IF YES, PRINTS CUMULATED FLOWRATES
+!
+      LOGICAL CUMFLO
 !
 !-----------------------------------------------------------------------
 ! (6) REALS
@@ -2737,16 +2765,26 @@
 !
 !     MAXIMUM NUMBER OF FILES
 !
-      INTEGER, PARAMETER :: MAXLU_T3D = 62
+      INTEGER, PARAMETER :: MAXLU_T3D = 64
 !
 !     DATA STRUCTURE WITH DATA ON FILES
 !
       TYPE(BIEF_FILE), TARGET :: T3D_FILES(MAXLU_T3D)
 !
+!-----------------------------------------------------------------------
+!
+!      13) SECTIONS
 !
 !-----------------------------------------------------------------------
 !
-!      12) SAVED VALUES
+!     FOR CONTROL SECTIONS
+!     ALLOCATED AND INITIALISED IN READ_SECTIONS_TELEMAC2D
+!
+      TYPE (CHAIN_TYPE), ALLOCATABLE :: CHAIN(:)
+!
+!-----------------------------------------------------------------------
+!
+!      14) SAVED VALUES
 !
 !-----------------------------------------------------------------------
 !
@@ -2788,6 +2826,15 @@
       INTEGER SIZEINDIC_MURD3D_POS
 !     TRISOU WAVE DRIVEN CURRENT
       LOGICAL :: DEJALU_TRISOU = .FALSE.
+!     FLUSEC_TELEMAC3D
+      LOGICAL :: DEJA_FS = .FALSE.
+      DOUBLE PRECISION, ALLOCATABLE :: VLX_FS(:),VOLNEG_FS(:)
+      DOUBLE PRECISION, ALLOCATABLE :: VOLPOS_FS(:)
+      INTEGER, ALLOCATABLE :: NSEG_FS(:),LISTE_FS(:,:,:)
+!     FLUXPR_TELEMAC3D
+      DOUBLE PRECISION, ALLOCATABLE :: WORK_FPR(:)
+      LOGICAL :: INIT_FPR=.TRUE.
+      INTEGER :: NSEO_FPR
 !
       SAVE
 !

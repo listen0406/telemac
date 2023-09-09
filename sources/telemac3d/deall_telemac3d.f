@@ -737,6 +737,17 @@
         CALL BIEF_DEALLOBJ(TOM2TEL)
       ENDIF      
 !
+!     CONTROL SECTIONS
+!
+      IF(DEJA_FS) THEN
+        DEALLOCATE(VLX_FS)
+        DEALLOCATE(VOLNEG_FS)
+        DEALLOCATE(VOLPOS_FS)
+        DEALLOCATE(NSEG_FS)
+        DEALLOCATE(LISTE_FS)
+        DEJA_FS = .FALSE.
+      ENDIF
+!
 !=======================================================================
 !
 ! WRITES OUT TO LISTING :

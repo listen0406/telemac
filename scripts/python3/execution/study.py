@@ -422,6 +422,15 @@ class Study():
                 weir_name = submit.split(';')[1]
             else:
                 weir_name = ''
+        elif self.code_name == 'telemac3d':
+            # section file
+            if 'SECTIONS INPUT FILE' in self.cas.in_files:
+                submit = self.cas.in_files['SECTIONS INPUT FILE']
+                section_name = submit.split(';')[1]
+            else:
+                section_name = ''
+            zone_name = ''
+            weir_name = ''
         else:
             section_name = ''
             zone_name = ''
