@@ -15,6 +15,7 @@
       USE COUPLE_MOD
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TOMAWAC
+      USE OUT_HISTORY
       USE INTERFACE_TOMAWAC, EX_WAC_INIT => WAC_INIT
       USE SURFACE_ROLLER, ONLY: INIT_SURF_ROL, POSTPROC_SURF_ROL
 !
@@ -32,6 +33,10 @@
       INTEGER IREC, K, IDIRE, IFREQ, IP
       DOUBLE PRECISION :: LAMBD0
       DOUBLE PRECISION VITVEN,VITMIN
+      LOGICAL :: IMPRES_HIS
+      
+!     FOR DATE AND TIME
+      INTEGER ADC,MDC,JDC,HDC      
 !
 !-----------------------------------------------------------------------
 !
@@ -141,6 +146,21 @@
         ENDDO
 !     DO NOT UNDERSTAND 0.9
       ENDIF
+      
+!
+!-----------------------------------------------------------------------
+!       SET DATE AND TIME
+!
+        ADC=INT(DDC*1.D-8)
+        MDC=INT(DDC*1.D-6)
+        JDC=INT(DDC*1.D-4)
+        HDC=INT(DDC*1.D-2)
+        DATE(1)=ADC
+        DATE(2)=MDC-100*ADC
+        DATE(3)=JDC-100*MDC
+        TIME(1)=HDC-100*JDC
+        TIME(2)=INT(DDC-100.D0*HDC)
+        TIME(3)=0
 !
 !-----------------------------------------------------------------------
 !
@@ -459,8 +479,23 @@
         IMPRES=.TRUE.
         DEBRES=.TRUE.
       ENDIF
+      
 !
-      IF(IMPRES) THEN
+!     TIME SERIES FILES
+!
+      CALL OUTHIST_INIT
+
+      CALL OUTHIST_PREPARE('WAC   ',WAC_FILES(WACCOO),
+     &                     WAC_FILES(WACHI2),MESH,NELEM2,NPOIN2,
+     &                     DATE,TIME,MAXVAR,SORLEO,TEXTE,VARSOR,1)
+
+      IF(YAHIST) THEN
+        CALL OUTHIST('WAC   ',WAC_FILES(WACHI2),AT,NPOIN2,1,MAXVAR,
+     &               SORLEO,VARSOR)
+      ENDIF      
+!
+      CALL HISTPERIOD('WAC   ',AT,IMPRES_HIS)
+      IF(IMPRES.OR.IMPRES_HIS) THEN
 !
 !.....9.3 IMPRESSION (EVENTUELLE) DES VARIABLES SUR LE MAILLAGE 2D.
 !
@@ -472,6 +507,10 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE DUMP2D'
         CALL DUMP2D(F, NPOIN3*NF)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DUMP2D'
+      ENDIF
+
+! ---------------------------------------------------------------------
+      IF(IMPRES) THEN
 !
         IF(NAMRES(1:1).NE.' ') THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP'

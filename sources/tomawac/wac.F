@@ -77,6 +77,7 @@
 !
       USE BIEF
       USE COUPLE_MOD
+      USE OUT_HISTORY
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TOMAWAC
       USE INTERFACE_TOMAWAC, EX_WAC => WAC
@@ -100,7 +101,7 @@
 !
       INTEGER ADC,MDC,JDC
       INTEGER(KIND=K8) HDC
-      LOGICAL IMPRES, DEBRES
+      LOGICAL IMPRES, DEBRES, IMPRES_HIS
       INTEGER TOTAL_ITER
 !-----------------------------------------------------------------------
 !
@@ -460,14 +461,20 @@
           IF(LT.GE.GRADEB.AND.MOD(LT-GRADEB,GRAPRD).EQ.0) IMPRES=.TRUE.
           IF(LT.EQ.GRADEB) DEBRES=.TRUE.
 !
-          IF(IMPRES) THEN
+          IF(YAHIST) THEN
+            CALL HISTPERIOD('WAC   ',AT,IMPRES_HIS)
+          ELSE
+            IMPRES_HIS = .FALSE.
+          ENDIF
+          IF(IMPRES.OR.IMPRES_HIS) THEN
 !
 !.....11.7 PASSAGE EN FREQUENCE ABSOLUE.
 !     """""""""""""""""""""""""""""""""""""""""""""
 !
             IF(COURAN.OR.PART.EQ.WAC_CPL_RUN) THEN
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TRANSF'
-              IF(LT.GE.GRADEB.AND.MOD(LT-GRADEB,GRAPRD).EQ.0) THEN
+              IF(LT.GE.GRADEB.AND.MOD(LT-GRADEB,GRAPRD).EQ.0 .OR.
+     &              IMPRES_HIS ) THEN
                 CALL TRANSF(TSTOT, F,   XK, ITR11, ITR12,ITR13, TRA40,
      &               TRA41, NPOIN2, NDIRE,NF)
               ENDIF
@@ -483,6 +490,14 @@
               CALL DUMP2D(F, NPOIN3*NF)
             ENDIF
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DUMP2D'
+          ENDIF
+!
+!         TIME SERIES FILE
+          IF(YAHIST) THEN
+            CALL OUTHIST('WAC   ',WAC_FILES(WACHI2),AT,NPOIN2,1,MAXVAR,
+     &                   SORLEO,VARSOR)
+          ENDIF
+          IF(IMPRES) THEN
 !
             IF(NAMRES.NE.' ') THEN
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP'

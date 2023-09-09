@@ -28,6 +28,7 @@
 !     MODULE SPECIFIC TO COUPLING WITH ESTEL-3D
       USE M_COUPLING_ESTEL3D, ONLY : INFILTRATION_INIT, DEPTH_FILL
       USE INITIAL_DROGUES, ONLY : NDRG_CLSS
+      USE OUT_HISTORY
 
 !     ALGAE MODEL
       USE ALGAE_TRANSP
@@ -1110,6 +1111,26 @@
      &                          MSKSEC,BM1,BM2,H,MESH,S,CV1,
      &                          MESH%IFABOR%I,COMFLU,CUMFLO)
         ENDIF
+
+!
+!=======================================================================
+!
+!     TIME SERIES FILES
+!
+      CALL OUTHIST_INIT
+
+      CALL OUTHIST_PREPARE('T2D001',T2D_FILES(T2DCO1),
+     &                     T2D_FILES(T2DHI1),MESH,NELEM,NPOIN,
+     &                     MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,1)
+
+      CALL OUTHIST_PREPARE('T2D002', T2D_FILES(T2DCO2),
+     &                     T2D_FILES(T2DHI2),MESH,NELEM,NPOIN,
+     &                     MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,1)
+
+!
+!=======================================================================
+!
+
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING PRERES_TELEMAC2D'
         CALL PRERES_TELEMAC2D
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM PRERES_TELEMAC2D'
@@ -1165,6 +1186,19 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
         ENDIF
 !
+      ENDIF
+
+!
+!=======================================================================
+!
+!     TIME SERIES FILES
+
+
+      IF(YAHIST) THEN
+        CALL OUTHIST('T2D001',T2D_FILES(T2DHI1),AT,NPOIN,1,MAXVAR,
+     &               SORLEO,VARSOR)
+        CALL OUTHIST('T2D002',T2D_FILES(T2DHI2),AT,NPOIN,1,MAXVAR,
+     &               SORLEO,VARSOR)
       ENDIF
 !
 !=======================================================================

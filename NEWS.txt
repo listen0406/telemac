@@ -1,6 +1,127 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D/TELEMAC-3D/TOMAWAC/GAIA: time series files to save results
+at selected points and periods of time with different frequencies
+from classical graphic printout period
+
+COURLIS: for suspension transport, new option for effective shear stress
+formula (with or without approximation H ~ Rh).
+
+BIEF: fix shift index when reading BINARY ATMOSPHERIC DATA FILE and using
+GET_DATA_VALUE subroutine from METEO_TELEMAC module
+
+WAQTEL: new law to compute oxygen saturation concentration (Benson and Krause)
+depending on water temperature and salinity
+
+WAQTEL: new variables oxygen saturation concentration (CSO2) and percentage
+of oxygen saturation (O2SAT) in result files (TELEMAC-2D and TELEMAC-3D)
+
+GAIA: original date and hour of time now come from TELEMAC.
+Deleted GAIA keywords:
+- ORIGINAL DATE OF TIME
+- ORIGINAL HOUR OF TIME
+
+Python: Add a pretel script to construct the spectrum on the boundary
+of a domain for a TOMAWAC calculation
+
+COURLIS: add 3 new test-cases and complete VnV with epsilons and a new VnV
+documentation
+
+TELEMAC-2D/TELEMAC-3D: new harmonic constants database HAMTIDE model available
+to compute tidal boundary conditions and initial conditions
+New keyword: VELOCITIES IN BINARY DATABASE 2 FOR TIDE
+
+TELEMAC-3D: keyword VELOCITY VERTICAL PROFILES available when prescribing
+velocities at open boundaries (and not only flow rates)
+
+BIEF: new formulation U.grad(psi) U.grad(F) for vector in Finite Elements in 2D
+
+TELEMAC-3D: read bottom friction from the FILE FOR 2D CONTINUATION rather than
+from the GEOMETRY FILE if 2D CONTINUATION = YES
+
+TELEMAC-2D/TELEMAC-3D: fix securing HBOR to be positive (tide + TOMAWACT3D)
+
+GAIA: RESTART MODE for GAIA like in TELEMAC-2D and TELEMAC-3D
+
+GAIA: Add a feature to skip bed updates in a first period of the simulation.
+New keyword: SPINUP TIME FOR BED UPDATING.
+
+TELEMAC3D: TELEMAC-3D was not correctly giving the wind to TOMAWAC.
+It was using TOM2TEL instead of TEL2TOM.
+
+Python: Fix url of Corine Land Cover (CLC) database and possibility to use
+latest CLC data from 2018 (as default now) instead of 2012.
+
+The SISYPHE module has been removed from the system.
+
+GAIA: the following keywords are deleted since not used:
+NUMBER OF SUB-ITERATIONS, THETA IMPLICITATIONS FOR SUSPENSION.
+Remove choice 2 for keyword SCHEME FOR DIFFUSION OF SUSPENDED SEDIMENTS IN 3D
+("VERTICAL DIFFUSION ONLY").
+
+TELEMAC-3D: remove choice 2 for keyword SCHEME FOR DIFFUSION OF TRACERS
+as useless ("VERTICAL DIFFUSION ONLY")
+
+TOMAWAC: Continue to make a linear temporal interpolation for the wind or
+the tidal informations, even when you continue a computation.
+
+KHIONE: If snow is given in the meteo file, it is used directly in the
+thermal module, instead of being computed after the visibility value
+
+Python: Add features to MascaretGeoFile class:
+ - reading topo-bathy information,
+ - reading sediment layers in Courlis geometry files,
+ - new method to generate GIS file formatted for PreCourlis QGIS plugin.
+Modification of Section (class of mascaret_file.py) to store topo-bathy data
+
+GAIA: new user subroutines for settling velocities and hindered formulations.
+
+TOMAWAC: Default value of keyword STATIONARY WIND is changed to .FALSE.
+
+TOMAWAC: Stop the calculation if a stationary wind is given in the TOMAWAC
+steering file while coupled with TELEMAC2D/3D.
+
+TOMAWAC: Keyword NEXT COMPUTATION was not read and not used it is deleted from
+dictionnary.
+
+GAIA: update for morphological factor, changes:
+- keyword MORPHOLOGICAL FACTOR ON BED EVOLUTION is replaced by MORPHOLOGICAL
+FACTOR
+- keyword MORPHOLOGICAL FACTOR ON TIME SCALE is removed
+- new keyword OUTPUT TIME FOR MORPHOLOGICAL FACTOR
+
+GAIA: coefficients of Swart formula are now equal to the ones of the original
+formula, without any truncation.
+
+GAIA: the keyword MINIMAL VALUE OF THE WATER HEIGHT is now used to set
+the deposition rate at zero (before: only erosion rate was set to zero
+according to this keyword).
+
+GAIA: add Apsley and Stansby formulation for slope effect as well as for
+sliding. New test case to check sliding. Keyword SEDIMENT SLIDE is now an
+integer.
+
+GAIA: fix index shift for ALIRE array (COMPUTATION CONTINUED)
+
+GAIA: fix bug for FLOCCULATION FORMULA and HINDERED SETTLING FORMULA. These
+keywords were not read in GAIA
+
+GAIA: fix units for CVSM serafin output file.
+
+GAIA: fix the CVSM output period for output of specified nodes in order to
+respect the value set in the steering file.
+
+Python: fix TelemacFile.meshz so that it actually returns the Z coordinates.
+
+TELEMAC-2D: add failure criteria for breach initiation.
+
+STBTEL: fix an issue when interpolating with 4 bathymetry files.
+
+GAIA: fix a coefficient in the bedload formulas of Engelund-Hansen
+according to the value given by the literature.
+
+>>>>>>> 2e822490e (Merge branch 'imdcHistoryFiles' into 'main')
 Python: Telapy for TELEMAC-2D RESTART MODE
 
 TELEMAC-2D: Fortran API for RESTART MODE for perfect restart

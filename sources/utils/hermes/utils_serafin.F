@@ -122,7 +122,9 @@
         TYP_ELT = 0
         ! Returns the element type by checking the couple
         ! (dimension, number of point per element)
-        IF(NDIM.EQ.3) THEN
+        IF(NDP.EQ.1) THEN
+          TYP_ELT = POINT_ELT_TYPE
+        ELSEIF(NDIM.EQ.3) THEN
           IF(NDP.EQ.4) TYP_ELT = TETRAHEDRON_ELT_TYPE
           IF(NDP.EQ.6) TYP_ELT = PRISM_ELT_TYPE
         ELSE
@@ -2798,6 +2800,8 @@
         SRF_OBJ_TAB(SRF_ID)%TYP_ELT = (TYPELT/10)*10
         SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT = 0
         SELECT CASE (SRF_OBJ_TAB(SRF_ID)%TYP_ELT)
+          CASE (POINT_ELT_TYPE) ! POINTS
+            SRF_OBJ_TAB(SRF_ID)%NDP = 1
           CASE (TRIANGLE_ELT_TYPE) ! TRIANGLES
             SRF_OBJ_TAB(SRF_ID)%NDP = 3
           CASE (QUADRANGLE_ELT_TYPE) ! QUADRANGLES

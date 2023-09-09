@@ -1,8 +1,8 @@
 &DYN
-/ INTEGER INDEX USED: 1-52 OUT OF  52
+/ INTEGER INDEX USED: 1-56 OUT OF  56
 / REAL INDEX USED: 1-98 OUT OF  98
-/ LOGICAL INDEX USED: 1-2,4-24 OUT OF  23
-/ STRING INDEX USED: 1-15,17-17,23-26,31-32,34-36,39-47,50-51,100-101 OUT OF  38
+/ LOGICAL INDEX USED: 1-2,4-25,97 OUT OF  25
+/ STRING INDEX USED: 1-15,17-17,23-32,34-36,39-47,50-51,100-101 OUT OF  42
 /
 /---SYSTEME-TELEMAC------------------------------TOMAWAC-------------
 /
@@ -594,7 +594,7 @@ CHOIX = '0="Pas de wave-blocking"';
 CHOIX1 = '0="No wave-blocking"';
 '1="Spectrum limitation by a Phillips shape"';
 '2="Dissipation in accordance with Van der Westhuysen(2012)"';
-'20="Linearized dissipation in accordance with Van der Westhuysen(2012)"'
+'20="Linearized dissipation Van der Westhuysen(2012)"'
 RUBRIQUE =
 'TERMES SOURCES';'COURANT FORT'
 RUBRIQUE1 =
@@ -1267,9 +1267,9 @@ TAILLE= 1
 DEFAUT = 1
 DEFAUT1 = 1
 RUBRIQUE =
-'TERMES SOURCES';'SURFACE ROLLERS'
+'TERMES SOURCES';'SURFACE ROLLER'
 RUBRIQUE1 =
-'SOURCE TERMS';'SURFACE ROLLERS'
+'SOURCE TERMS';'SURFACE ROLLER'
 NIVEAU = 0
 AIDE = 'please translate'
 AIDE1 = 'Number of time steps for surface rollers.'
@@ -1993,9 +1993,9 @@ TAILLE= 1
 DEFAUT = 0.1D0
 DEFAUT1 = 0.1D0
 RUBRIQUE =
-'TERMES SOURCES';'SURFACE ROLLERS'
+'TERMES SOURCES';'SURFACE ROLLER'
 RUBRIQUE1 =
-'SOURCE TERMS';'SURFACE ROLLERS'
+'SOURCE TERMS';'SURFACE ROLLER'
 NIVEAU = 0
 AIDE = 'PLease translate'
 AIDE1 = 'Beta_s parameter to influence the
@@ -2010,9 +2010,9 @@ TAILLE= 1
 DEFAUT = 1.0D0
 DEFAUT1 = 1.0D0
 RUBRIQUE =
-'TERMES SOURCES';'SURFACE ROLLERS'
+'TERMES SOURCES';'SURFACE ROLLER'
 RUBRIQUE1 =
-'SOURCE TERMS';'SURFACE ROLLERS'
+'SOURCE TERMS';'SURFACE ROLLER'
 NIVEAU = 0
 AIDE = 'PLease translate'
 AIDE1 = 'Beta_2 parameter to influence the
@@ -4808,7 +4808,7 @@ ORDINATES OF SPECTRUM PRINTOUT POINTS\\
 2D RESULTS FILE\\
 PUNCTUAL RESULTS FILE
 \end{CommentBlock}'
-
+/
 NOM = 'FICHIER DES RESULTATS 2D'
 NOM1 = '2D RESULTS FILE'
 TYPE = STRING
@@ -6171,6 +6171,87 @@ TIME UNIT OF IMPOSED SPECTRA FILE
 TIME SHIFT OF IMPOSED SPECTRA FILE
 FILE WITH COORDINATES OF SPECTRA TO IMPOSE
 \end{CommentBlock}'
+
+NOM = 'FICHIER DE COORDONNEES DES SERIES TEMPORELLES'
+NOM1 = 'TIME SERIES COORDINATES FILE'
+TYPE = STRING
+INDEX = 28
+TAILLE = 1
+SUBMIT = 'WACCOO-READ;WACCOO;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'WAC\_FILES(WACCOO)\%NAME'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
+NIVEAU = 0
+AIDE =
+'Nom du fichier contenant les coordonnees des points et les intervalles
+de temps ou les series temporelles sont extraites dans le
+\telkey{FICHIER DES SERIES TEMPORELLES}.'
+AIDE1 =
+'Name of the file containing points coordinates and periods of time
+where time series are extracted in the \telkey{TIME SERIES FILE}.'
+/
+NOM = 'FICHIER DES SERIES TEMPORELLES'
+NOM1 = 'TIME SERIES FILE'
+TYPE = STRING
+INDEX = 29
+TAILLE = 1
+SUBMIT = 'WACHI2-WRITE;WACHI2;FACUL;BIN;ECR;HISTORY'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'WAC\_FILES(WACHI2)\%NAME'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 0
+AIDE =
+'Nom du fichier dans lequel les series temporelles 2D sont ecrites
+aux points definis dans le
+\telkey{FICHIER DE COORDONNEES DES SERIES TEMPORELLES}.'
+AIDE1 =
+'Name of the file into which 2D time series are written at the points
+defined in the \telkey{TIME SERIES COORDINATES FILE}.'
+/
+NOM = 'FORMAT DU FICHIER DES SERIES TEMPORELLES'
+NOM1 = 'TIME SERIES FILE FORMAT'
+TYPE = STRING
+INDEX = 30
+TAILLE = 1
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
+MNEMO = 'WAC\_FILES(WACHI2)\%FMT'
+CHOIX =
+'SERAFIN';
+'SERAFIND';
+'MED'
+CHOIX1 =
+'SERAFIN';
+'SERAFIND';
+'MED'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 0
+AIDE =
+'Format du \telkey{FICHIER DES SERIES TEMPORELLES}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}'
+AIDE1 =
+'Format of the \telkey{TIME SERIES FILE}. Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}'
 
 NOM = 'UNITE DE TEMPS DU FICHIER DES SPECTRES IMPOSES'
 NOM1 = 'TIME UNIT OF IMPOSED SPECTRA FILE'

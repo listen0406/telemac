@@ -1552,7 +1552,7 @@
 !
 !>    Maximum rank of logical units as declared in submit strings in the dictionary
 !
-      INTEGER, PARAMETER :: MAXLU_GAI = 46
+      INTEGER, PARAMETER :: MAXLU_GAI = 48
 !
 !>    For storing information on files
 !
@@ -1560,6 +1560,7 @@
 !
 !>    Various files ranks, which are also logical units if no coupling
 !
+      INTEGER, TARGET :: GAIHI2,GAICOO
       INTEGER, TARGET :: GAIRES,GAIREF,GAIPRE
       INTEGER, TARGET :: GAICOU,GAIGEO,GAICLI,GAICAS
       INTEGER GAIFON,GAISEC,GAISEO,GAILIQ,GAIFLX

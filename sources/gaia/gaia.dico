@@ -25,9 +25,9 @@
 /
 / INDICES IN USE SO FAR:
 / INTEGER INDEX USED: 1-3,7-9,11-12,14-16,23-30,33-34,39-47,51-52,54-54,58-67,251 OUT OF  44
-/ REAL INDEX USED: 3-13,16-16,18-18,21-22,24-29,32-38,40-45,51-53,258-263 OUT OF  43
-/ LOGICAL INDEX USED: 1-5,7-11,14-16,18-18,20-20,22-22,25-27,29-32,34-34,59-59,61 OUT OF  26
-/ STRING INDEX USED: 1-3,6-9,11-13,16-16,22-22,27-27,30-31,33-42,53-53,55-55,59-60,64-64,69-70,100 OUT OF  33
+/ REAL INDEX USED: 3-13,16-16,18-18,21-22,24-29,32-38,40-45,51-57,258-263 OUT OF  47
+/ LOGICAL INDEX USED: 1-5,7-11,14-16,18-18,20-20,22-22,25-27,29-32,34-34,59-59,61-61,264 OUT OF  27
+/ STRING INDEX USED: 1-3,6-9,11-13,16-16,22-22,24-27,30-31,33-42,53-53,55-55,59-60,64-64,69-70,100 OUT OF  36
 /
 /-----------------------------------------------------------------------
 ////////////////////////////////////////////////////////////////////////
@@ -1063,6 +1063,65 @@ AIDE1 =
 \item MED     : MED double precision format based on HDF5.
 \end{itemize}'
 /
+NOM = 'FICHIER DES SERIES TEMPORELLES'
+NOM1 = 'TIME SERIES FILE'
+TYPE = STRING
+INDEX = 25
+TAILLE = 1
+SUBMIT = 'GAIHI2-WRITE;GAIHI2;FACUL;BIN;ECR;HISTORY'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'GAI\_FILES(GAIHI2)\%NAME'
+RUBRIQUE =
+'RESULTATS';'';''
+RUBRIQUE1 =
+'RESULTS';'';''
+NIVEAU = 0
+AIDE =
+'Nom du fichier dans lequel les series temporelles 2D sont ecrites
+aux points definis dans le
+\telkey{FICHIER DE COORDONNEES DES SERIES TEMPORELLES}.'
+AIDE1 =
+'Name of the file into which 2D time series are written at the points
+defined in the \telkey{TIME SERIES COORDINATES FILE}.'
+/
+NOM = 'FORMAT DU FICHIER DES SERIES TEMPORELLES'
+NOM1 = 'TIME SERIES FILE FORMAT'
+TYPE = STRING
+INDEX = 26
+TAILLE = 1
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
+MNEMO = 'GAI\_FILES(GAIHI2)\%FMT'
+CHOIX =
+'SERAFIN';
+'SERAFIND';
+'MED'
+CHOIX1 =
+'SERAFIN';
+'SERAFIND';
+'MED'
+RUBRIQUE =
+'RESULTATS';'';''
+RUBRIQUE1 =
+'RESULTS';'';''
+NIVEAU = 0
+AIDE =
+'Format du \telkey{FICHIER DES SERIES TEMPORELLES}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}'
+AIDE1 =
+'Format of the \telkey{TIME SERIES FILE}. Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}'
+/
 ////////////////////////////////////////////////////////////////////////
 /// 7-DATA FILES
 ////////////////////////////////////////////////////////////////////////
@@ -1290,6 +1349,28 @@ AIDE =
 'sections input file, partitioned'
 AIDE1 =
 'sections input file, partitioned'
+/
+NOM = 'FICHIER DE COORDONNEES DES SERIES TEMPORELLES'
+NOM1 = 'TIME SERIES COORDINATES FILE'
+TYPE = STRING
+INDEX = 24
+TAILLE = 1
+SUBMIT = 'GAICOO-READ;GAICOO;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'GAI\_FILES(GAICOO)\%NAME'
+RUBRIQUE =
+'FICHIERS DONNEES';'';''
+RUBRIQUE1 =
+'DATA FILES';'';''
+NIVEAU = 0
+AIDE =
+'Nom du fichier contenant les coordonnees des points et les intervalles
+de temps ou les series temporelles sont extraites dans le
+\telkey{FICHIER DES SERIES TEMPORELLES}.'
+AIDE1 =
+'Name of the file containing points coordinates and periods of time
+where time series are extracted in the \telkey{TIME SERIES FILE}.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 8-INITIAL CONDITIONS
