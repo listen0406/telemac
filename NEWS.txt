@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D: control sections in 3D from bottom to free surface
+using depth averaged velocity components
+
 TELEMAC-2D/TELEMAC-3D/TOMAWAC/GAIA: time series files to save results
 at selected points and periods of time with different frequencies
 from classical graphic printout period
