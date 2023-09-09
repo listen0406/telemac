@@ -40,7 +40,11 @@ imposed values at liquid boundaries in case of height / flow rate law,
 \item The sources file, which contains the information regarding the sources,
 
 \item The binary boundary data file, which contains boundary conditions data
-varying in time and space.
+varying in time and space,
+
+\item The time series coordinates file which contains coordinates and periods of
+time where time series are extracted and written in the 2D and 3D time series
+files.
 \end{itemize}
 
 The output files are:
@@ -63,7 +67,10 @@ critical computation crash to identify the responsible subroutine,
 %user,
 %
 \item The restart file, allowing to perform a restart computation without
-information loss.
+information loss,
+
+\item The 2D and 3D time series files which contain time series at locations
+defined in the time series coordinates file.
 \end{itemize}
 
 In addition, the user may have to manage additional files:
@@ -116,7 +123,11 @@ The keywords involved are:
 \begin{itemize}
 \item \telkey{2D RESULT FILE FORMAT},
 
+\item \telkey{2D TIME SERIES FILE FORMAT},
+
 \item \telkey{3D RESULT FILE FORMAT},
+
+\item \telkey{3D TIME SERIES FILE FORMAT},
 
 \item \telkey{BINARY ATMOSPHERIC DATA FILE FORMAT},
 
@@ -697,6 +708,83 @@ tracer values at the surface rather than the whole 3D domain,
 he/she can save them in the \telkey{2D RESULT FILE} with the dedicated variables
 with SURF suffix.
 That enables to save memory in the \telkey{3D RESULT FILE}.
+
+\section{The time series files}
+Time series files are files (in SERAFIN or MED format), in which time series are
+written for certain points in the domain of the simulation.
+This feature has been introduced since release 8.5.
+In this way, one can obtain results with a high time frequency, without using
+a large amount of disk space.
+The time series file module interpolates data (using linear interpolation)
+to the required output coordinates.
+\begin{itemize}
+\item \telkey{2D TIME SERIES FILE} The name of the output file to write
+2D results.
+The time and coordinates correspond to those given in
+\telkey{TIME SERIES COORDINATES FILE},
+\item \telkey{3D TIME SERIES FILE} The name of the output file to write
+3D results for time and
+coordinates given in \telkey{TIME SERIES COORDINATES FILE},
+\item \telkey{2D TIME SERIES FILE FORMAT} The file format of
+\telkey{2D TIME SERIES FILE} (single or double precision SERAFIN, or MED,
+default = SERAFIN),
+\item \telkey{3D TIME SERIES FILE FORMAT} The file format of
+\telkey{3D TIME SERIES FILE} (single or double precision SERAFIN, or MED,
+default = SERAFIN),
+\item \telkey{TIME SERIES COORDINATES FILE} The file which contains the output
+times and output coordinates for 2D and 3D \telkey{TIME SERIES FILE}.
+The format is described next.
+\end{itemize}
+
+The \telkey{TIME SERIES COORDINATES FILE} has following format:
+\begin {itemize}
+\item On the first line, there are two numbers indicating:
+\begin{itemize}
+\item The number of time periods for which data is written to the
+\telkey{TIME SERIES FILE},
+\item The number of coordinates for which output is generated.
+\end {itemize}
+\item On the next lines, for each output period, there are three numbers
+indicating:
+\begin{itemize}
+\item Start of the output period (in seconds since the start of the computation),
+\item End of the output period (in seconds since the start of the computation),
+\item Output time interval (in seconds).
+\end {itemize}
+\item For each coordinate, three numbers and a string, containing respectively:
+\begin{itemize}
+\item $x$-coordinate of the output point,
+\item $y$-coordinate of the output point,
+\item Unique ID of each station (in order to easily encounter the output
+data in the output files).
+This ID will be written to the IKLE array in the output file, which has a size
+[NPOINTS $\times$ 1].
+Note that the time series file consists of a list of points.
+There is no mesh information in a time series file.
+Therefore, the length of the IKLE array is the same as the number of points in
+the time series file,
+\item The name of the station (for better readability of the coordinate file).
+\end{itemize}
+\item Anything after the list of coordinates is considered comment and ignored
+by \tel.
+\end {itemize}
+
+An example of a \telkey{TIME SERIES COORDINATES FILE} is given below.
+
+\begin{verbatim}
+2 3
+0 100 10
+500 1000 20
+250  175     01 output_point_01
+500  175     02 output_point_01
+750  175     03 output_point_02
+
+Description of the file
+1st line: number of periods and number of points
+2nd line: period 1: start time, end time and interval (in seconds)
+3rd line: period 2: start time, end time and interval (in seconds)
+4th-6th line: output points; x and y coordinates, unique ID, and station name
+\end{verbatim}
 
 \section{Results in longitude-latitude}
 If the geometry file is given in longitude-latitude, the result files

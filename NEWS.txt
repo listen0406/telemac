@@ -1,6 +1,10 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D/TELEMAC-3D/TOMAWAC/GAIA: time series files to save results
+at selected points and periods of time with different frequencies
+from classical graphic printout period
+
 COURLIS: for suspension transport, new option for effective shear stress
 formula (with or without approximation H ~ Rh).
 

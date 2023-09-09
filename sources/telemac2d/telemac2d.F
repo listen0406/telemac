@@ -342,6 +342,7 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
+      USE OUT_HISTORY
       USE DECLARATIONS_GAIA, ONLY:CSRATIO,HN_GAI,HOLD,UCONV_GAI,
      &  VCONV_GAI,SOLSYS_GAI,FLUER_ADV,FLUDPT_ADV,SAVE_UCONV,SAVE_VCONV,
      &  FLUDPT,FLUDP,FLULIM_GAI,YAFLULIM_GAI,NSUSP_TEL
@@ -1964,6 +1965,14 @@
           ! Keeping in memory the value of leoprd as it will be
           ! set to 1 by preres_telemac2d on the last time step
           OLD_LEOPRD = LEOPRD
+!
+!         TIME SERIES FILES
+          IF(YAHIST) THEN
+            CALL OUTHIST('T2D001',T2D_FILES(T2DHI1),AT,NPOIN,1,MAXVAR,
+     &                   SORLEO,VARSOR)
+            CALL OUTHIST('T2D002',T2D_FILES(T2DHI2),AT,NPOIN,1,MAXVAR,
+     &                   SORLEO,VARSOR)
+          ENDIF
 !
 !          CALL PRERES_TELEMAC2D()
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP',LEO, LT, AT
