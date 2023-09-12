@@ -1,0 +1,90 @@
+/----------------------------------------------------------------------
+/
+/           STEERING FILE
+/
+/           TELEMAC
+/----------------------------------------------------------------------
+/                    SETTINGS
+/----------------------------------------------------------------------
+/
+COUPLING WITH : 'TOMAWAC2'
+/
+WAVE DRIVEN CURRENTS      = YES
+TOMAWAC STEERING FILE     = 'tom_littoral.cas'
+COUPLING PERIOD FOR TOMAWAC = 10
+/
+/
+BOUNDARY CONDITIONS FILE  = 'geo_t2d_littoral_neumann.cli'
+LIQUID BOUNDARIES FILE    = 'littoralNeumann.liq'
+GEOMETRY FILE             = 'geo_littoral.slf'
+RESULTS FILE              = 'res2d_littoral.slf'
+FORTRAN FILE              = 'userFortran'
+/----------------------------------------------------------------------
+/ INITIAL CONDITIONS
+/----------------------------------------------------------------------
+INITIAL CONDITIONS = 'ZERO ELEVATION'
+/
+/----------------------------------------------------------------------
+/                         GENERAL OPTIONS
+/----------------------------------------------------------------------
+/
+TITLE = 'LITTORAL'
+/
+VARIABLES FOR GRAPHIC PRINTOUTS = H,S,B,U,V
+/
+/ total period is four hours
+/ tidal period is two hours
+TIME STEP               = 10.
+NUMBER OF TIME STEPS    = 1440
+GRAPHIC PRINTOUT PERIOD = 60
+LISTING PRINTOUT PERIOD = 60
+
+ORIGINAL DATE OF TIME   = 2020;1;1
+ORIGINAL HOUR OF TIME   = 00;00;00
+
+/----------------------------------------------------------------------
+DIFFUSION OF VELOCITY              = YES
+TURBULENCE MODEL                   = 4
+VELOCITY DIFFUSIVITY               = 1.D-6
+CORIOLIS                           = NO
+/
+/------------------------------------------------
+/         BOUNDARY CONDITIONS
+/------------------------------------------------
+/
+BOTTOM SMOOTHINGS            = 0
+LAW OF BOTTOM FRICTION       = 5
+FRICTION COEFFICIENT         = 0.05
+/
+PRESCRIBED ELEVATIONS        = 0.;0.;0.
+OPTION FOR LIQUID BOUNDARIES = 1;3;3
+
+
+
+/-------------------------------------------
+/          NUMERICAL OPTIONS
+/-------------------------------------------
+/
+DISCRETIZATIONS IN SPACE = 11;11
+/
+TIDAL FLATS   = NO
+/OPTION FOR THE TREATMENT OF TIDAL FLATS = 1
+H CLIPPING    = NO
+/
+MASS-BALANCE  = YES
+/
+SOLVER ACCURACY                         = 1D-05
+MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 100
+/
+TYPE OF ADVECTION                            = 1;5
+NUMBER OF SUB-ITERATIONS FOR NON-LINEARITIES = 1
+/
+IMPLICITATION FOR DEPTH       = 0.6
+IMPLICITATION FOR VELOCITY    = 0.6
+/
+SOLVER                     = 7
+SOLVER OPTION              = 4
+MASS-LUMPING ON H          = 1.
+/
+/ DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
+
