@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|telemac3d
 module: telemac3d
-liborder: special damocles hermes parallel ad bief tomawac nestor khione waqtel telemac2d gaia telemac3d
+liborder: special damocles hermes parallel ad bief tomawac nestor waqtel telemac2d khione gaia telemac3d
 name: telemac3d
 
 [ad]
@@ -426,7 +426,6 @@ files: bief_def.f
   maskto.f
   maskbd.f
   ovbd.f
-  read_bin_2d.f
   write_header.f
   write_mesh.f
   char_gauss.f
@@ -848,8 +847,6 @@ files: friction_def.f
   masbas2d.f
   user_maskob.f
   maskob.f
-  meteo_set_var_names.f
-  meteo_from_binary_file.f
   meteo.f
   prebor.f
   read_fic_sources.f
