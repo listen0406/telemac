@@ -82,6 +82,7 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
       USE BIEF
+      USE METEO_TELEMAC, ONLY: PATMOS
       USE TPXO
 !
 !     USE DECLARATIONS_SPECIAL
@@ -93,6 +94,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 !
       INTEGER IPLAN,I,J
+!!! TEMPORARY FOR DEBUG BRANCH PRESSUREBC
+      LOGICAL PRESSBC_TPXO
+!!! TEMPORARY FOR DEBUG BRANCH PRESSUREBC
 !
 !-----------------------------------------------------------------------
 !
@@ -121,6 +125,9 @@
         ELSEIF(CDTINI(1:25).EQ.'ALTIMETRIE SATELLITE TPXO'.OR.
      &         CDTINI(1:24).EQ.'TPXO SATELLITE ALTIMETRY') THEN
           CALL OS('X=-Y    ', X=H, Y=ZF)
+!!! TEMPORARY FOR DEBUG BRANCH PRESSUREBC
+          PRESSBC_TPXO = .FALSE.
+!!! TEMPORARY FOR DEBUG BRANCH PRESSUREBC
           CALL CONDI_TPXO(NPOIN2,MESH2D%NPTFR,MESH2D%NBOR%I,
      &                    X2%R,Y2%R,H%R,U2D%R,V2D%R,
      &                    LIHBOR%I,LIUBOL%I,KENT,KENTU,
@@ -129,7 +136,7 @@
      &                    MARDAT,MARTIM,INTMICON,MSL,
      &                    TIDALTYPE,BOUNDARY_COLOUR,ICALHWG,
      &                    I_ORIG,J_ORIG,HMIN_VIT_IC,VITINI_TPXO,
-     &                    VIT_IN_T3DBB2)
+     &                    VIT_IN_T3DBB2,PRESSBC_TPXO,PATMOS%R,GRAV,RHO0)
         ELSEIF(CDTINI(1:13).EQ.'PARTICULIERES'.OR.
      &         CDTINI(1:10).EQ.'PARTICULAR'.OR.
      &         CDTINI(1:07).EQ.'SPECIAL') THEN
