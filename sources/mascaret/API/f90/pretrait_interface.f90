@@ -286,7 +286,9 @@ use M_XCAS_S
 
   integer                       , intent(  out) :: OptionStockage
   integer, dimension(:)         , pointer       :: SectionStockage
-
+  integer, dimension(:)         , pointer       :: SectionStoTmp => null() 
+  integer, dimension(:)         , pointer       :: SectionStoSing => null() 
+ 
 
 ! Lois hydrauliques
 
@@ -346,6 +348,8 @@ use M_XCAS_S
   integer           :: iprof           ! Compteur sur les profils
   integer           :: iprof_inf       ! borne inf de boucle
   integer           :: isect           ! Compteur sur les sections
+  integer           :: ising           ! Compteur sur les singularites
+  integer           :: isto            ! Compteur sur les stockage
   integer           :: retour          ! code de retour des fonctions intrinseques
   character(LEN=33) :: chaine_date     ! Chaine renvoyee par DATE_S
   integer           :: nb_site         ! Nombre de sites ou stocker
@@ -356,6 +360,9 @@ use M_XCAS_S
   integer           :: iliaison, icasier, ull, ulc
   integer           :: num_casier_origine, num_casier_fin, ilcc, nb_liaisonCC, nb_liaisonRC, jcasier
   integer, dimension(:,:), allocatable :: connect_casier
+  integer           :: NbProf        ! Nombre de profil stocker
+  integer           :: NbSectEff     ! Nombre de Section stocker
+  integer           :: NbSectSing    
 
 ! Erreur
 
@@ -1117,113 +1124,7 @@ read(unit=line, fmt=*) ModeleLit
       IDT(isect) = iprof
       iprof_inf = iprof
   end do
-  !
-  !==============================================================
-  !               IMPRESSIONS - RESULTATS  annexe
-  !==============================================================
-  ! Option de stockage
-  !-------------------
-  pathNode = 'parametresImpressionResultats/stockage/option'
-  line = xcasReader(unitNum, pathNode)
-  read(unit=line, fmt=*) OptionStockage
-  if( OptionStockage /= STOCKAGE_TOUTES_SECTION .and. &
-      OptionStockage /= STOCKAGE_LISTE_SECTION) then
-     Erreur%Numero = 305
-     Erreur%ft     = err_305
-     Erreur%ft_c   = err_305c
-     call TRAITER_ERREUR( Erreur , 'Option de stockage' , '1 ou 2' )
-     return
-  end if
-
-  pathNode = 'parametresImpressionResultats/stockage/nbSite'
-  line = xcasReader(unitNum, pathNode)
-  read(unit=line, fmt=*) nb_site
-  if( OptionStockage == STOCKAGE_LISTE_SECTION .and. nb_site <= 0 ) then
-     Erreur%Numero = 306
-     Erreur%ft     = err_306
-     Erreur%ft_c   = err_306c
-     call TRAITER_ERREUR( Erreur , 'Nombre de sites' )
-     return
-  end if
-
-  if (OptionStockage == STOCKAGE_LISTE_SECTION) then
-    retour = 0
-    if(.not.associated(SectionStockage)) allocate(SectionStockage(nb_site), STAT = retour)
-    if (retour /= 0) then
-      Erreur%Numero = 5
-      Erreur%ft   = err_5
-      Erreur%ft_c = err_5c
-      call TRAITER_ERREUR  (Erreur, 'SectionStockage')
-      return
-    end if
-
-    allocate( itab(nb_site) , STAT = retour )
-    if( retour /= 0 ) then
-       Erreur%Numero = 5
-       Erreur%ft     = err_5
-       Erreur%ft_c   = err_5c
-       call TRAITER_ERREUR( Erreur , 'itab' )
-       return
-    end if
-    allocate( rtab(nb_site) , STAT = retour )
-    if( retour /= 0 ) then
-       Erreur%Numero = 5
-       Erreur%ft     = err_5
-       Erreur%ft_c   = err_5c
-       call TRAITER_ERREUR( Erreur , 'rtab' )
-       return
-    end if
-
-    pathNode = 'parametresImpressionResultats/stockage/branche'
-    line = xcasReader(unitNum, pathNode)
-    read(unit=line, fmt=*) itab
-
-    pathNode = 'parametresImpressionResultats/stockage/abscisse'
-    line = xcasReader(unitNum, pathNode)
-    read(unit=line, fmt=*) rtab
-
-    do isect = 1,nb_site
-      num_branche = itab(isect)
-      if (num_branche < 1) then
-        Erreur%Numero = 372
-        Erreur%ft   = err_372
-        Erreur%ft_c = err_372c
-        call TRAITER_ERREUR  (Erreur, isect)
-        return
-      end if
-
-      abscisse_rel = rtab(isect)
-      if (Impression) then
-          write(UniteListing,10436) isect, num_branche, abscisse_rel
-      end if
-
-      absc_abs = ABS_ABS_S    ( &
-                 num_branche  , &
-                 abscisse_rel , &
-                 Profil       , &
-                 ProfDebBief  , &
-                 ProfFinBief  , &
-                 Erreur         &
-                              )
-      if (Erreur%Numero /= 0) then
-        return
-      endif
-
-      call XINDIC_S (SectionStockage(isect), &
-                     absc_abs              , &
-                     X                     , &
-                     Erreur                )
-
-      if (Erreur%Numero /= 0) then
-        return
-      endif
-
-    end do
-
-    deallocate(itab)
-    deallocate(rtab)
-
-  endif
+  
   !=============================================================
   !                      CAS D'UN ARRET DU CALCUL
   !           AVEC COTE MAXIMALE ATTEINTE A UN POINT DE CONTROLE
@@ -1547,6 +1448,214 @@ read(unit=line, fmt=*) ModeleLit
      if (Erreur%numero /= 0) then
        return
      endif
+
+!
+  !==============================================================
+  !               IMPRESSIONS - RESULTATS  annexe
+  !==============================================================
+  ! Option de stockage
+  !-------------------
+    pathNode = 'parametresImpressionResultats/stockage/option'
+    line = xcasReader(unitNum, pathNode)
+    read(unit=line, fmt=*) OptionStockage
+    if( OptionStockage /= STOCKAGE_TOUTES_SECTION .and. &
+        OptionStockage /= STOCKAGE_LISTE_SECTION .and. &
+        OptionStockage /= STOCKAGE_SECTION_AV_AM_SING) then
+      Erreur%Numero = 305
+      Erreur%ft     = err_305
+      Erreur%ft_c   = err_305c
+      call TRAITER_ERREUR( Erreur , 'Option de stockage' , '1 ou 2 ou 3' )
+      return
+    end if
+  
+    pathNode = 'parametresImpressionResultats/stockage/nbSite'
+    line = xcasReader(unitNum, pathNode)
+    read(unit=line, fmt=*) nb_site
+    if( OptionStockage == STOCKAGE_LISTE_SECTION .and. nb_site <= 0 ) then
+      Erreur%Numero = 306
+      Erreur%ft     = err_306
+      Erreur%ft_c   = err_306c
+      call TRAITER_ERREUR( Erreur , 'Nombre de sites' )
+      return
+    end if
+  
+    if (OptionStockage == STOCKAGE_LISTE_SECTION) then
+      retour = 0
+      if(.not.associated(SectionStockage)) allocate(SectionStockage(nb_site), STAT = retour)
+      if (retour /= 0) then
+        Erreur%Numero = 5
+        Erreur%ft   = err_5
+        Erreur%ft_c = err_5c
+        call TRAITER_ERREUR  (Erreur, 'SectionStockage')
+        return
+      end if
+  
+      allocate( itab(nb_site) , STAT = retour )
+      if( retour /= 0 ) then
+        Erreur%Numero = 5
+        Erreur%ft     = err_5
+        Erreur%ft_c   = err_5c
+        call TRAITER_ERREUR( Erreur , 'itab' )
+        return
+      end if
+      allocate( rtab(nb_site) , STAT = retour )
+      if( retour /= 0 ) then
+        Erreur%Numero = 5
+        Erreur%ft     = err_5
+        Erreur%ft_c   = err_5c
+        call TRAITER_ERREUR( Erreur , 'rtab' )
+        return
+      end if
+  
+      pathNode = 'parametresImpressionResultats/stockage/branche'
+      line = xcasReader(unitNum, pathNode)
+      read(unit=line, fmt=*) itab
+  
+      pathNode = 'parametresImpressionResultats/stockage/abscisse'
+      line = xcasReader(unitNum, pathNode)
+      read(unit=line, fmt=*) rtab
+  
+      do isect = 1,nb_site
+        num_branche = itab(isect)
+        if (num_branche < 1) then
+          Erreur%Numero = 372
+          Erreur%ft   = err_372
+          Erreur%ft_c = err_372c
+          call TRAITER_ERREUR  (Erreur, isect)
+          return
+        end if
+  
+        abscisse_rel = rtab(isect)
+        if (Impression) then
+            write(UniteListing,10436) isect, num_branche, abscisse_rel
+        end if
+  
+        absc_abs = ABS_ABS_S    ( &
+                  num_branche  , &
+                  abscisse_rel , &
+                  Profil       , &
+                  ProfDebBief  , &
+                  ProfFinBief  , &
+                  Erreur         &
+                                )
+        if (Erreur%Numero /= 0) then
+          return
+        endif
+  
+        call XINDIC_S (SectionStockage(isect), &
+                      absc_abs              , &
+                      X                     , &
+                      Erreur                )
+  
+        if (Erreur%Numero /= 0) then
+          return
+        endif
+  
+      end do
+  
+      deallocate(itab)
+      deallocate(rtab)
+  
+    endif
+  
+    if( OptionStockage == STOCKAGE_SECTION_AV_AM_SING ) then
+      ! Profil section
+      NbProf = size(Profil)
+      allocate(SectionStoTmp(NbProf) , STAT = retour)
+      if( retour /= 0 ) then
+          Erreur%Numero = 5
+          Erreur%ft     = err_5
+          Erreur%ft_c   = err_5c
+          call TRAITER_ERREUR( Erreur , 'SectionStoTmp' )
+          return
+      end if
+      
+      do isect = 1 , NbProf
+          num_branche = profil(isect)%NumBief
+          
+          if(  num_branche < 1 ) then
+            Erreur%Numero = 372
+            Erreur%ft     = err_372
+            Erreur%ft_c   = err_372c
+            call TRAITER_ERREUR( Erreur , isect )
+            return
+          end if
+  
+          absc_abs = profil(isect)%AbsAbs
+  
+          call XINDIC_S( SectionStoTmp(isect), &
+                        absc_abs              , &
+                        X                     , &
+                        Erreur                )
+          if( Erreur%Numero /= 0 ) then
+            return
+          endif
+      end do
+
+      ! Singularity section
+      NbSectSing = size(Singularite) * 2
+      allocate(SectionStoSing(NbSectSing),STAT = retour)
+      if( retour /= 0 ) then
+        Erreur%Numero = 5
+        Erreur%ft     = err_5
+        Erreur%ft_c   = err_5c
+        call TRAITER_ERREUR( Erreur , 'SectionStoSing' )
+        return
+      end if
+      do ising = 1 , size(Singularite)
+        SectionStoSing((ising-1)*2+1) = Singularite(ising)%Section
+        SectionStoSing((ising-1)*2+2) = Singularite(ising)%Section +1
+      end do 
+  
+      ! Totality section
+      NbSectEff = NbSectSing + NbProf
+      ! removing duplicate sections
+      do isect = 1, NbProf
+        do ising = 1,  size(SectionStoSing)
+          if(SectionStoTmp(isect) == SectionStoSing(ising)) then
+              NbSectEff = NbSectEff - 1
+          end if 
+        end do
+      end do 
+
+      ! allocation de la table
+      allocate(SectionStockage(NbSectEff) , STAT = retour)
+      if( retour /= 0 ) then
+          Erreur%Numero = 5
+          Erreur%ft     = err_5
+          Erreur%ft_c   = err_5c
+          call TRAITER_ERREUR( Erreur , 'SectionStockage' )
+          return
+      end if
+      !Fill the section in SectionStockage
+      isto = 1
+      ising = 1
+      do isect = 1 , NbSectEff
+          if(ising > NbSectSing .and. isto <= NbProf) then
+            SectionStockage(isect) = SectionStoTmp(isto)
+            isto = isto + 1
+          elseif(isto > NbProf .and. ising <= NbSectSing) then
+            SectionStockage(isect) = SectionStoSing(ising)
+            ising = ising + 1
+          else 
+            if(SectionStoTmp(isto) < SectionStoSing(ising)) Then
+              SectionStockage(isect) = SectionStoTmp(isto)
+              isto = isto + 1
+            elseif(SectionStoSing(ising) < SectionStoTmp(isto)) Then
+              SectionStockage(isect) = SectionStoSing(ising)
+              ising = ising + 1
+            else !(SectionStoTmp(isto)==SectionStoSing(ising))
+              SectionStockage(isect) = SectionStoTmp(isto)
+              isto = isto + 1
+              ising = ising + 1
+            end if
+          end if
+      end do 
+
+      deallocate(SectionStoTmp)
+      deallocate(SectionStoSing)
+      
+    endif   
 
     if (OptionCasier) then
 

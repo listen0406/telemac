@@ -1,5 +1,6 @@
 Latest developments on main
 ===========================
+MASCARET : New option for storing results
 
 TELEMAC-2D/TELEMAC-3D: time optimisation when using BINARY ATMOSPHERIC DATA FILE
 provided that it follows the format expected by METEO_TELEMAC module
