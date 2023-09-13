@@ -1,5 +1,6 @@
 Latest developments on main
 ===========================
+MASCARET : New option for storing results
 
 COURLIS: Add a new option for bottom evolution with uniform erosion and uniform
 deposition with:

@@ -145,8 +145,8 @@ subroutine STOCK_TRACER( X , &
                                )
 
    ! Traitement du probleme spatial
-   ! ------------------------------
-   if( OptionSto == STOCKAGE_LISTE_SECTION ) then
+   ! ------------------------------                             
+   if( OptionSto == STOCKAGE_LISTE_SECTION .or. OptionSto == STOCKAGE_SECTION_AV_AM_SING) then
       ! les sections a considerer sont celles du tableau donne en entree
       NbSectEff = size(SectionSto)
       SectionStoEff => SectionSto
@@ -212,7 +212,7 @@ subroutine STOCK_TRACER( X , &
       end select
 
       ! liberation des allocations internes
-      if( OptionSto /= STOCKAGE_LISTE_SECTION ) then
+      if( OptionSto /= STOCKAGE_LISTE_SECTION .and. OptionSto /= STOCKAGE_SECTION_AV_AM_SING ) then
 
          deallocate( SectionStoEff ,STAT = retour )
 
