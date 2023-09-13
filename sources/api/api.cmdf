@@ -603,7 +603,6 @@ files: bief_def.f
   inclu2.f
   cvtrvf_nerd_2.f
   maskbd.f
-  read_bin_2d.f
   bief_gammln.f
   bief_gcf.f
   bief_gser.f
@@ -799,6 +798,7 @@ files: interface_hermes.f
   get_data_time.f
   get_data_value.f
   get_data_var_list.f
+  get_mesh_date.f
   get_mesh_npoin.f
   get_data_timestep.f
   lib_vtk_io.F
@@ -807,7 +807,6 @@ files: interface_hermes.f
   update_data_mesh.f
   get_mesh_nplan.f
   get_mesh_title.f
-  get_mesh_date.f
   get_mesh_coord.f
   get_bnd_color.f
   get_bnd_nelem.f
@@ -1092,8 +1091,6 @@ files: friction_def.f
   kepsin.f
   user_maskob.f
   maskob.f
-  meteo_set_var_names.f
-  meteo_from_binary_file.f
   meteo.f
   mixlength.f
   nestor_t2d_interface.f

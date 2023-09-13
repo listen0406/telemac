@@ -6,13 +6,16 @@ This test case presents the hydrodynamics study resulting from wind set-up in a
 closed rectangular basin or channel.
 Contrary to the wind example, here the wind depends on time and space
 (\telkey{OPTION FOR WIND} = 3).
-2 examples are given:
+3 examples are given:
 \begin{itemize}
 \item the first one uses an atmospheric data file written in ASCII,
-\item the second one uses an atmospheric data file written in binary.
+\item the second one uses an atmospheric data file written in binary
+with recommended method (generic + time-optimised),
+\item the third one uses an atmospheric data file written in binary
+which used to be the former method.
 \end{itemize}
 These are examples on how to manage wind or meteo data if depending on time
-and space and not standardly done by \telemac{2D}.
+and space and not standardly done by \telemac{2D} (for 1st and 3rd methods).
 
 \section{Description}
 
@@ -58,15 +61,27 @@ The wind conditions allowing to compute the wind stress are :
 
 The turbulent viscosity is constant with velocity 
 diffusivity equal to 0~m$^2$/s.
+\\
 
 As the wind depends on time and space and there is no unique way to manage it,
 the treatment of wind conditions is done by changing the standard \telfile{METEO}
-subroutine and adding a new subroutine called \telfile{IDWM\_T2D}.
-Moreover, as the formats of the \telkey{BINARY ATMOSPHERIC DATA FILE} or the
-\telkey{ASCII ATMOSPHERIC DATA FILE} are not the one managed by the
+subroutine and adding a new subroutine called \telfile{IDWM\_T2D}
+in the example using \telkey{ASCII ATMOSPHERIC DATA FILE}.
+Moreover, as the format of this last file is not the one managed by the
 \telfile{METEO\_TELEMAC} module, the keyword
-\telkey{FREE FORMAT FOR ATMOSPHERIC DATA FILE} is activated.
-In the case of the \telkey{BINARY ATMOSPHERIC DATA FILE}, the two keywords
+\telkey{FREE FORMAT FOR ATMOSPHERIC DATA FILE} is activated.\\
+
+Since release 8.5, it is recommended to use the
+\telkey{BINARY ATMOSPHERIC DATA FILE} with the \telfile{METEO\_TELEMAC} module.
+That is done for the 2nd example with compatible names of variables
+(WINDX, WINDY in that case).
+Read the \telemac{2D} user manual for more information.
+
+Old method is still possible by adding every additional subroutine located
+in the user\_fortran-bin\_old folder except \telfile{USER\_CORFON} subroutine
+and keyword \telkey{FREE FORMAT FOR ATMOSPHERIC DATA FILE} activated.
+
+In both cases of \telkey{BINARY ATMOSPHERIC DATA FILE}, the two keywords
 \telkey{ORIGINAL DATE OF TIME} and \telkey{ORIGINAL HOUR OF TIME} have to be
 filled in.
 
@@ -79,6 +94,10 @@ The characteristics scheme (scheme 1) is used to solve the advection of velociti
 The implicitation coefficients for depth and velocities are equal to 0.5.
 
 \section{Results}
+
+The results for the 2 methods handling \telkey{BINARY ATMOSPHERIC DATA FILE}
+are exactly the same.
+Figures and comments are only done once.
 
 Figures \ref{t2d:windtxy:fig:FreeSurf0}, \ref{t2d:windtxy:fig:FreeSurf50s},
 \ref{t2d:windtxy:fig:FreeSurftf} show the free surface field at initial time,

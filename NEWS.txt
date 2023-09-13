@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D/TELEMAC-3D: time optimisation when using BINARY ATMOSPHERIC DATA FILE
+provided that it follows the format expected by METEO_TELEMAC module
+
 TELEMAC-3D: control sections in 3D from bottom to free surface
 using depth averaged velocity components
 
