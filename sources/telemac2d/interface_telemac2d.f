@@ -1889,7 +1889,7 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        DOUBLE PRECISION FUNCTION MSL_T
+        DOUBLE PRECISION FUNCTION MSL_T()
         IMPLICIT NONE
         END FUNCTION
       END INTERFACE
