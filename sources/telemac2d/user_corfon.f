@@ -27,6 +27,14 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!     REMOVE OR COMMENT THE FOLLOWING LINES IF YOU MODIFY SOMETHING
+!
+      WRITE(LU,*)
+      WRITE(LU,*) 'USER_CORFON (TELEMAC2D): NO MODIFICATION OF BOTTOM'
+      WRITE(LU,*)
+!
 !-----------------------------------------------------------------------
 !
       RETURN
