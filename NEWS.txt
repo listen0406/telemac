@@ -1,5 +1,9 @@
 Latest developments on main
 ===========================
+
+TELEMAC-3D/TOMAWAC: faster three-dimensional coupling between TELEMAC and TOMAWAC
+(30% speed up of Rip test case)
+
 MASCARET : New option for storing results
 
 COURLIS: Add a new option for bottom evolution with uniform erosion and uniform
