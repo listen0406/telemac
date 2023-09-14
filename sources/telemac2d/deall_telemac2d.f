@@ -5,7 +5,7 @@
      & (FULL_DEALL)
 !
 !***********************************************************************
-! TELEMAC2D   V8P4
+! TELEMAC2D   V8P5
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -688,6 +688,8 @@
 !
       IF(FULL_DEALL) THEN
         DEALLOCATE(FRTYPE)
+        DEALLOCATE(OPT_SOFT)
+        DEALLOCATE(COEF_SOFT)
         DEALLOCATE(PROVEL)
         DEALLOCATE(PTS_CURVES)
         DEALLOCATE(STA_DIS_CURVES)
