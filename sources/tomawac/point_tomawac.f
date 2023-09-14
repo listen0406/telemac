@@ -385,6 +385,12 @@
       TRA39   => STRA39%R
       TRA40   => STRA40%R
       TRA41   => STRA41%R
+
+      IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+        NPLAN_T3D = CPL_WAC_DATA%NZW
+        CALL BIEF_ALLVEC(1, STRA42, 'STRA42', NPOIN2*(NPLAN_T3D+1)*NF,
+     &                   1, 0, MESH)
+      ENDIF
 !
 !     VARIOUS TEMPORARY ARRAY
 !      
