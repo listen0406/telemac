@@ -6712,3 +6712,58 @@ PATHNODE =
 'parametresCas/parametresSedimentaires/charriage/recking2015
 /calculContrainteDebitRecking2015'
 /
+NOM = 'OPTION D''EVOLUTION DE PROFIL'
+NOM1 = 'OPTION FOR PROFILE EVOLUTION'
+TYPE = INTEGER
+INDEX = 842
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'PROFIL'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'BEDLOAD';'PROFILE'
+AIDE = 'Modele pour l''evolution de profils en travers
+(1: depot plat et erosion uniforme; 2: depot uniforme et erosion
+uniforme)'
+AIDE1 = 'Model for evolution of the tranversal profiles
+(1: flat deposit et uniform erosion; 2: uniform deposit et uniform
+erosion)'
+PATHNODE =
+'parametresCas/parametresSedimentaires/charriage/profil/evolOpt'
+/
+NOM = 'FICHIER POUR LES COTES D''EROSION IMPOSEES'
+NOM1 = 'FILE FOR IMPOSED ELEVATIONS FOR EROSION'
+TYPE = STRING
+INDEX = 637
+TAILLE = 1
+DEFAUT = ' '
+DEFAUT1 = ' '
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'PROFIL'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'BEDLOAD';'PROFILE'
+AIDE =
+'Fichier contenant les cotes d''erosion imposee pour le choix 2
+ de l''evolution de profils'
+AIDE1 =
+'File containing elevations imposed for erosion with option 2
+ of profile evolution'
+PATHNODE =
+'parametresCas/parametresSedimentaires/charriage/profil/eroLim'
+/
+NOM = 'COTE D''EROSION IMPOSEE'
+NOM1 = 'IMPOSED ELEVATION FOR EROSION'
+TYPE = REAL
+INDEX = 34
+TAILLE = 1
+DEFAUT = 0.0
+DEFAUT1 = 0.0
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'PROFIL'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'BEDLOAD';'PROFILE'
+AIDE =
+'Cote d''erosion imposee pour le choix 2 de l''evolution de profils'
+AIDE1 =
+'Elevation imposed for erosion with option 2 of profile evolution'
+PATHNODE =
+'parametresCas/parametresSedimentaires/charriage/profil/eroLim'
+/
