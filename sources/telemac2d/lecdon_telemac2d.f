@@ -488,6 +488,8 @@
 !     ALLOCATING
 !
       ALLOCATE(FRTYPE(MAXFRO))
+      ALLOCATE(OPT_SOFT(MAXFRO))
+      ALLOCATE(COEF_SOFT(MAXFRO))
       ALLOCATE(PROVEL(MAXFRO))
       ALLOCATE(PTS_CURVES(MAXFRO))
       ALLOCATE(STA_DIS_CURVES(MAXFRO))
@@ -526,6 +528,8 @@
 !
       DO K=1,MAXFRO
         FRTYPE(K)=1
+        OPT_SOFT(K)=0
+        COEF_SOFT(K)=0.D0
         PROVEL(K)=1
         STA_DIS_CURVES(K)=0
         BND_TIDE(K)=0
@@ -658,6 +662,14 @@
           FRTYPE(K) = MOTINT( ADRESS(1,47) + K-1 )
           IF(FRTYPE(K).EQ.2) THOMFR=.TRUE.
         ENDDO
+      ENDIF
+      NSOFT = DIMEN(1,121)
+      SOFTFR =.FALSE.
+      IF(NSOFT.NE.0) THEN
+        DO K=1,NSOFT
+          OPT_SOFT(K) = MOTINT( ADRESS(1,121) + K-1 )
+          IF(OPT_SOFT(K).NE.0) SOFTFR=.TRUE.
+        END DO
       ENDIF
       SOLSYS    = MOTINT( ADRESS(1,48) )
 !
@@ -1187,6 +1199,12 @@
 !
 !  ARRAYS OF REALS
 !
+      NSOFT=DIMEN(2,97)
+      IF(NSOFT.NE.0) THEN
+        DO K=1,NSOFT
+          COEF_SOFT(K) = MOTREA( ADRESS(2,97) + K-1 )
+        ENDDO
+      ENDIF
       NDEBIT = DIMEN(2,30)
       IF(NDEBIT.NE.0) THEN
         DO K=1,NDEBIT

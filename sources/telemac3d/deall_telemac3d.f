@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V7P2                                   02/08/2017
+! TELEMAC3D   V8P5
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -658,6 +658,8 @@
 !     Deallocating arrays allocated in lecdon_TELEMAC3D
 !
       DEALLOCATE(FRTYPE)
+      DEALLOCATE(OPT_SOFT)
+      DEALLOCATE(COEF_SOFT)
       DEALLOCATE(DEBIMP)
       DEALLOCATE(COTIMP)
       DEALLOCATE(VITIMP)
