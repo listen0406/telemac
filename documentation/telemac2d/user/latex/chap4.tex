@@ -835,6 +835,28 @@ in order to get informations from inside the domain.
 \end{enumerate}
 \end{WarningBlock}
 
+\subsection{Soft boundary conditions}
+
+Jetting flows can occur on liquid boundaries where the elevation is prescribed.
+To prevent this, a so called soft boundary can be used since release 8.5.
+On a soft boundary, the prescribed level is modified by a multiple of the speed
+normal to the boundary or the speed squared. \newline
+
+The keyword to set soft boundaries is \telkey{OPTION FOR SOFT BOUNDARIES}. The user
+should give one integer for each open boundary:
+
+\begin{itemize}
+\item 0: Not a soft boundary (default value for all boundaries),
+
+\item 1: Method 1. Proportional to speed,
+
+\item 2: Method 2. Proportional to speed squared.
+\end{itemize}
+
+Each soft boundary needs a coefficient.
+These coefficients are specified by the keyword
+\telkey{COEFFICIENT FOR SOFT BOUNDARIES} (default = 0.). \newline
+
 \subsection{Elements Masking}
 
 \telemac{2D} offers the possibility of masking some elements.
