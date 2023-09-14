@@ -20,6 +20,7 @@
       USE DECLARATIONS_TELEMAC2D
       USE DECLARATIONS_GAIA, ONLY: KSCALC
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
+      USE DECLARATIONS_WAQTEL,ONLY: WAQPROCESS,O2SATU
       USE INTERFACE_TELEMAC2D
       USE INTERFACE_GAIA,    ONLY: GAIA_INIT
       USE INTERFACE_TOMAWAC, ONLY: WAC
@@ -27,6 +28,7 @@
 !     MODULE SPECIFIC TO COUPLING WITH ESTEL-3D
       USE M_COUPLING_ESTEL3D, ONLY : INFILTRATION_INIT, DEPTH_FILL
       USE INITIAL_DROGUES, ONLY : NDRG_CLSS
+      USE OUT_HISTORY
 
 !     ALGAE MODEL
       USE ALGAE_TRANSP
@@ -1069,6 +1071,14 @@
 !
 !-----------------------------------------------------------------------
 !
+      IF(INCLUS(COUPLING,'WAQTEL').AND.
+     &   (2*INT(WAQPROCESS/2).EQ.WAQPROCESS.OR.
+     &    5*INT(WAQPROCESS/5).EQ.WAQPROCESS)) THEN
+        CALL OS('X=C     ', X=CSO2, C=O2SATU)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 #if defined COMPAD
       CALL AD_TELEMAC2D_INITIALISATION_END
 #endif
@@ -1157,6 +1167,27 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
         ENDIF
 !
+      ENDIF
+!
+!=======================================================================
+!
+!     TIME SERIES FILES
+!
+      CALL OUTHIST_INIT
+
+      CALL OUTHIST_PREPARE('T2D001',T2D_FILES(T2DCO1),
+     &                     T2D_FILES(T2DHI1),MESH,NELEM,NPOIN,
+     &                     MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,1)
+
+      CALL OUTHIST_PREPARE('T2D002', T2D_FILES(T2DCO2),
+     &                     T2D_FILES(T2DHI2),MESH,NELEM,NPOIN,
+     &                     MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,1)
+
+      IF(YAHIST) THEN
+        CALL OUTHIST('T2D001',T2D_FILES(T2DHI1),AT,NPOIN,1,MAXVAR,
+     &               SORLEO,VARSOR)
+        CALL OUTHIST('T2D002',T2D_FILES(T2DHI2),AT,NPOIN,1,MAXVAR,
+     &               SORLEO,VARSOR)
       ENDIF
 !
 !=======================================================================
@@ -1388,7 +1419,7 @@
      &      LEOPRD,LISPRD,NIT,U,V,H,ZF,CF,CF,CF,CHESTR,CODE1,
      &      U,V,AT,DT,GAIA_CHARR,GAIA_SUSP,
      &      DIRMOY,HM0,TPR5,ORBVEL,.TRUE.,
-     &      ROEAU,GRAV)
+     &      ROEAU,GRAV,MARDAT,MARTIM)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA_INIT'
           CALL CONFIG_CODE(1)
           LEOPRD_CHARR=LEOPRD

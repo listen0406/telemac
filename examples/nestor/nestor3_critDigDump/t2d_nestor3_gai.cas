@@ -8,6 +8,9 @@ BOUNDARY CONDITIONS FILE   = geo_nestor3_hyd.cli
 /
 RESULTS FILE               = r2d_nestor3.slf
 /
+ORIGINAL DATE OF TIME      = 2000;1;1    / year , month  , day
+ORIGINAL HOUR OF TIME      = 0;0;0       / hours, minutes, seconds
+/
 COMPUTATION CONTINUED      = YES
 INITIAL TIME SET TO ZERO   = YES
 PREVIOUS COMPUTATION FILE  = t2d_init_nestor3.slf

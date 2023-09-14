@@ -76,6 +76,11 @@
 !+        V8P4
 !+        2Q1 and M3 are now taken into account (for TPXO9v5)
 !
+!history  D. KELLY (JBA)
+!+        17/05/2023
+!+        V8P5
+!+        Compatibility with HAMTIDE from Hamburg University
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !note     THIS FILE IS ORGANISED IN SEVERAL PARTS:
@@ -111,6 +116,9 @@
      &             'm4  ','ms4 ','mn4 ','m6  ',
      &             'm8  ','mk3 ','s6  ','2sm2',
      &             '2mk3','s1  ','2q1 ','m3  '/) )
+!
+! Hamtide order
+! 2n2 k1  k2  m2  n2  o1  p1  q1  s2
 !
 !brief  FOR EACH CONSTITUENT, THE FOLLOWING PARAMETERS ARE GIVEN:
 !+  - ALPHA = CORRECTION FACTOR FOR FIRST ORDER LOAD TIDES
@@ -422,6 +430,7 @@
         DO JC = 1,TPXO_NCMX
           IF( CID(IC).EQ.TPXO_CONSTID(JC) ) THEN
             IND(K) = JC
+!           WRITE(LU,*) JC,IC,CID(IC),TPXO_CONSTID(JC),NC0 ! DKAF
             EXIT
           ENDIF
         ENDDO
@@ -2268,10 +2277,10 @@
      &(NPOIN,NPTFR,NBOR,X,Y,H,U,V,LIHBOR,LIUBOR,KENT,KENTU,
      & GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,T2D_FILES,T2DBB1,T2DBB2,
      & MARDAT,MARTIM,INTMICON,MSL,TIDALTYPE,BOUNDARY_COLOUR,ICALHW,
-     & I_ORIG,J_ORIG,HMIN_VIT_IC,VITINI_TPXO)
+     & I_ORIG,J_ORIG,HMIN_VIT_IC,VITINI_TPXO,VIT_IN_T2DBB2)
 !
 !***********************************************************************
-! TELEMAC2D   V8P2
+! TELEMAC2D   V8P5
 !***********************************************************************
 !
 !brief    Prepare a level boundary filter to store the TPXO constituents
@@ -2353,6 +2362,8 @@
 !|  V             |<--| 2D DEPTH-AVERAGED VELOCITY COMPONENT V
 !|  VITINI_TPXO   |-->| IF YES, INITIAL VELOCITIES ARE COMPUTED FROM OSU
 !|                |   | TIDAL SOLUTIONS, E.G. TPXO. OTHERWISE = 0.
+!|  VIT_IN_T2DBB2 |-->| IF YES, VELOCITIES ARE GIVEN IN TIDAL DATA BASE 2
+!|                |   | NOT CIRCULATIONS
 !|  X             |-->| COORDINATES X OF THE NODES OF THE MESH
 !|  Y             |-->| COORDINATES Y OF THE NODES OF THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2380,6 +2391,7 @@
       TYPE(BIEF_FILE), INTENT(IN)     :: T2D_FILES(*)
       TYPE(BIEF_OBJ), INTENT(IN)      :: BOUNDARY_COLOUR
       LOGICAL, INTENT(INOUT)          :: INTMICON,VITINI_TPXO
+      LOGICAL, INTENT(IN)             :: VIT_IN_T2DBB2
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -2807,6 +2819,9 @@
 !        READ(T2D_FILES(T2DBB1)%LU) ( ( ZT(IC,I,J), I=1,N ), J=1,M )
         READ(T2D_FILES(T2DBB1)%LU)
      &    ( ( ZT_R(IC,I,J), ZT_I(IC,I,J), I=1,N ), J=1,M )
+!       FOLLOWING LINE NOT NEEDED FOR HAMTIDE IF BINARY FILE CORRECTLY
+!       GENERATED:
+!       ZT_I(IC,1:N,1:M) = -ZT_I(IC,1:N,1:M)
 !        WHERE( ZT(IC,:,:).NE.CMPLX(0.D0,0.D0) ) MASKT = 1
         DO J=1,M
           DO I=1,N
@@ -3078,13 +3093,15 @@
 !
 !     VELOCITY READ IN M/S
           IF( H(IPOIN).GT.HMIN_VIT_IC .AND. VITINI_TPXO ) THEN
-            U(IPOIN) = U(IPOIN) / H(IPOIN)
-            V(IPOIN) = V(IPOIN) / H(IPOIN)
-            SPEED = SQRT( U(IPOIN)**2+V(IPOIN)**2 )
-            MAXSP = 2.D0
-            IF( SPEED.GT.2.D0 ) THEN
-              U(IPOIN) = MAXSP*U(IPOIN)/SPEED
-              V(IPOIN) = MAXSP*V(IPOIN)/SPEED
+            IF(.NOT.VIT_IN_T2DBB2) THEN
+              U(IPOIN) = U(IPOIN) / H(IPOIN)
+              V(IPOIN) = V(IPOIN) / H(IPOIN)
+              SPEED = SQRT( U(IPOIN)**2+V(IPOIN)**2 )
+              MAXSP = 2.D0
+              IF( SPEED.GT.2.D0 ) THEN
+                U(IPOIN) = MAXSP*U(IPOIN)/SPEED
+                V(IPOIN) = MAXSP*V(IPOIN)/SPEED
+              ENDIF
             ENDIF
           ELSE
             U(IPOIN) = 0.D0
@@ -3167,14 +3184,16 @@
      &        PTIDE_SCHEM(ZCON3_R,ZCON3_I,C_ID2,NCON2,CCIND2,0.D0)
 !
 !     VELOCITY READ IN M/S
-          IF( H(IPOIN).GT.HMIN_VIT_IC  .AND. VITINI_TPXO ) THEN
-            U(IPOIN) = U(IPOIN) / H(IPOIN)
-            V(IPOIN) = V(IPOIN) / H(IPOIN)
-            SPEED = SQRT( U(IPOIN)**2+V(IPOIN)**2 )
-            MAXSP = 2.D0
-            IF( SPEED.GT.2.D0 ) THEN
-              U(IPOIN) = MAXSP*U(IPOIN)/SPEED
-              V(IPOIN) = MAXSP*V(IPOIN)/SPEED
+          IF( H(IPOIN).GT.HMIN_VIT_IC .AND. VITINI_TPXO ) THEN
+            IF(.NOT.VIT_IN_T2DBB2) THEN
+              U(IPOIN) = U(IPOIN) / H(IPOIN)
+              V(IPOIN) = V(IPOIN) / H(IPOIN)
+              SPEED = SQRT( U(IPOIN)**2+V(IPOIN)**2 )
+              MAXSP = 2.D0
+              IF( SPEED.GT.2.D0 ) THEN
+                U(IPOIN) = MAXSP*U(IPOIN)/SPEED
+                V(IPOIN) = MAXSP*V(IPOIN)/SPEED
+              ENDIF
             ENDIF
           ELSE
             U(IPOIN) = 0.D0
@@ -3208,10 +3227,10 @@
      & BOUNDARY_COLOUR,HBTIDE,UBTIDE,VBTIDE,
      & ICALHW,MARDAT,MARTIM,
      & T2D_FILES,T2DBB1,T2DBB2,X,Y,GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,
-     & I_ORIG,J_ORIG,INTMICON,HMIN_VIT_BC)
+     & I_ORIG,J_ORIG,INTMICON,HMIN_VIT_BC,VIT_IN_T2DBB2)
 !
 !***********************************************************************
-! TELEMAC2D   V8P2
+! TELEMAC2D   V8P5
 !***********************************************************************
 !
 !brief    MODIFIES THE BOUNDARY CONDITIONS ARRAYS FOR TIDES
@@ -3281,6 +3300,8 @@
 !| TIDALTYPE      |-->| TYPE OF TIDE TO MODEL
 !| UBTIDE         |<->| VELOCITY ON TIDAL BOUNDARY CONDITIONS
 !| VBTIDE         |<->| VELOCITY ON TIDAL BOUNDARY CONDITIONS
+!| VIT_IN_T2DBB2  |-->| IF YES, VELOCITIES ARE GIVEN IN TIDAL DATA BASE 2
+!|                |   | NOT CIRCULATIONS
 !| X              |-->| COORDINATES X OF THE NODES OF THE MESH
 !| Y              |-->| COORDINATES Y OF THE NODES OF THE MESH
 !| ZF             |-->| BOTTOM TOPOGRAPHY
@@ -3310,6 +3331,7 @@
       TYPE(BIEF_OBJ), INTENT(IN)      :: BOUNDARY_COLOUR
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: UBTIDE,VBTIDE,HBTIDE
       LOGICAL, INTENT(INOUT)          :: INTMICON
+      LOGICAL, INTENT(IN)             :: VIT_IN_T2DBB2
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -3748,6 +3770,9 @@
 !        READ(T2D_FILES(T2DBB1)%LU) ( ( ZT(IC,I,J), I=1,N ), J=1,M )
         READ(T2D_FILES(T2DBB1)%LU)
      &    ( ( ZT_R(IC,I,J), ZT_I(IC,I,J), I=1,N ), J=1,M )
+!       FOLLOWING LINE NOT NEEDED FOR HAMTIDE IF BINARY FILE CORRECTLY
+!       GENERATED:
+!       ZT_I(IC,1:N,1:M) = -ZT_I(IC,1:N,1:M)
 !        /!\ handle with care /!\
 !        WHERE( ZT(IC,:,:).NE.CMPLX(0.D0,0.D0) ) MASKT = 1
         DO J=1,M
@@ -4068,18 +4093,31 @@
      &                           STIME_MJD+TEMPS/86400.D0,INTMICON)
      &        + MSL
 !$$$           IF(PROVEL(NUMLIQ(K)).EQ.1) THEN
-            UBTIDE%R(K) =
+            IF(.NOT.VIT_IN_T2DBB2) THEN
+              UBTIDE%R(K) =
      &              CTIDEV*TPXO_PTIDE(2,NBOR(K),TPXO_NFR,
      &                                TPXO_BOR_R,TPXO_BOR_I,C_ID,
      &                                NCON,CCIND,
      &                                STIME_MJD+TEMPS/86400.D0,INTMICON)
      &              / MAX( HMIN_VIT_BC , Z-ZF(NBOR(K)) )
-            VBTIDE%R(K) =
+              VBTIDE%R(K) =
      &              CTIDEV*TPXO_PTIDE(3,NBOR(K),TPXO_NFR,
      &                                TPXO_BOR_R,TPXO_BOR_I,C_ID,
      &                                NCON,CCIND,
      &                                STIME_MJD+TEMPS/86400.D0,INTMICON)
      &              / MAX( HMIN_VIT_BC , Z-ZF(NBOR(K)) )
+            ELSE
+              UBTIDE%R(K) =
+     &              CTIDEV*TPXO_PTIDE(2,NBOR(K),TPXO_NFR,
+     &                                TPXO_BOR_R,TPXO_BOR_I,C_ID,
+     &                                NCON,CCIND,
+     &                                STIME_MJD+TEMPS/86400.D0,INTMICON)
+              VBTIDE%R(K) =
+     &              CTIDEV*TPXO_PTIDE(3,NBOR(K),TPXO_NFR,
+     &                                TPXO_BOR_R,TPXO_BOR_I,C_ID,
+     &                                NCON,CCIND,
+     &                                STIME_MJD+TEMPS/86400.D0,INTMICON)
+            ENDIF
 !$$$           ENDIF
           ELSEIF(TIDALTYPE.GE.2.AND.TIDALTYPE.LE.6) THEN
 !  IF LIHBOR(K).EQ.4, Z IS NOT CALCULATED BEFORE
@@ -4088,16 +4126,27 @@
      &                                 C_ID2,NCON2,CCIND2,TEMPS)
      &        + MSL
 !$$$           IF(PROVEL(NUMLIQ(K)).EQ.1) THEN
-            UBTIDE%R(K) =
+            IF(.NOT.VIT_IN_T2DBB2) THEN
+              UBTIDE%R(K) =
      &         CTIDEV*TPXO_PTIDE_SCHEM(2,NBOR(K),TPXO_NFR,
      &                                 TPXO_BOR2_R,TPXO_BOR2_I,
      &                                 C_ID2,NCON2,CCIND2,TEMPS)
      &               / MAX( HMIN_VIT_BC , Z-ZF(NBOR(K)) )
-            VBTIDE%R(K) =
+              VBTIDE%R(K) =
      &         CTIDEV*TPXO_PTIDE_SCHEM(3,NBOR(K),TPXO_NFR,
      &                                 TPXO_BOR2_R,TPXO_BOR2_I,
      &                                 C_ID2,NCON2,CCIND2,TEMPS)
      &               / MAX( HMIN_VIT_BC , Z-ZF(NBOR(K)) )
+            ELSE
+              UBTIDE%R(K) =
+     &         CTIDEV*TPXO_PTIDE_SCHEM(2,NBOR(K),TPXO_NFR,
+     &                                 TPXO_BOR2_R,TPXO_BOR2_I,
+     &                                 C_ID2,NCON2,CCIND2,TEMPS)
+              VBTIDE%R(K) =
+     &         CTIDEV*TPXO_PTIDE_SCHEM(3,NBOR(K),TPXO_NFR,
+     &                                 TPXO_BOR2_R,TPXO_BOR2_I,
+     &                                 C_ID2,NCON2,CCIND2,TEMPS)
+            ENDIF
 !$$$           ENDIF
           ENDIF
 !

@@ -95,6 +95,12 @@ subroutine  PLANIM         ( &
    use M_PAPY_I                 ! Interface de sous-programme
    use M_PLADEB_I               ! Interface de sous-programme
    use M_PLANMA_I               ! Interface de sous-programme
+   ! Module for evolution of the river's profiles
+   USE M_PROFIL_UTILS, ONLY:&
+        PROF_EVOL_UNIF, &  ! flat deposit - uniform erosion
+        PROF_EVOL_SIMP     ! uniform deposit and erosion
+   USE M_PROFIL_EVOLUTION,  &
+        PROF_EVOL => PROFIL_EVOLUTION ! rename
 
    !.. Implicit Declarations ..
    implicit none
@@ -295,7 +301,14 @@ subroutine  PLANIM         ( &
         condition_courlis = abs(varsed(iprof)) > absolute_clip
       else
         condition_courlis = .false.
-      endif
+     endif;
+
+     IF(PROF_EVOL%OPT == PROF_EVOL_SIMP &
+        .AND. Temps > TempsInitial .AND. condition_courlis) THEN
+        CALL PROF_EVOL%PLANIM(IPROF, PROFILPLAN)
+        varsed(iprof) = 0.0
+        CYCLE Boucle_profil
+     END IF
 
 
       nb_point = size( Profil(iprof)%X )
@@ -310,8 +323,6 @@ subroutine  PLANIM         ( &
         if(associated(varsed)) then
           varsed(iprof) = 0.0
         endif
-
-        my_cpt_planim = my_cpt_planim + 1  ! PU2017: Incrementation de la variable globale pour compter le nombre d'etapes de planimetrage
 
 
         !----------------------------------------------------------
@@ -626,6 +637,9 @@ subroutine  PLANIM         ( &
                        + ProfilPlan%B1(iprof,J) + ProfilPlan%B2(iprof,J)) * ( J - 1 ) * pas * pas / 2.0D0
       enddo
    enddo
+
+   my_cpt_planim = my_cpt_planim + 1  ! Increment of global variable to count number of "planimetrage" steps
+
 
    ! Fin des traitements
    ! -------------------

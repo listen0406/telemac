@@ -1252,7 +1252,7 @@
      &( FILES,ATMFILEB )
 !
 !***********************************************************************
-! BIEF   V8P2
+! BIEF   V8P5
 !***********************************************************************
 !
 !brief    Scan the ASCII file and prepare skeleton for future calls
@@ -1296,6 +1296,12 @@
       UNITS =>   METEO_UNITS(2,1:METEO_MAXVALUE)
       CHOIX =>   METEO_CHOIX(2,1:METEO_MAXVALUE)
 !
+      METEO_REF_DATE(1) = 0
+      METEO_REF_DATE(2) = 0
+      METEO_REF_DATE(3) = 0
+      METEO_REF_DATE(4) = 0
+      METEO_REF_DATE(5) = 0
+      METEO_REF_DATE(6) = 0
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -1324,6 +1330,20 @@
       CALL CHECK_CALL
      &  (IERR,'METEO,INIT_FIC_BINARY:GET_DATA_NTIMESTEP')
 !
+      CALL GET_MESH_DATE(NFMT,NFIC,METEO_REF_DATE,IERR)
+      IF(ANY(METEO_REF_DATE.NE.0)) THEN
+        METEO_OFFSET = DATE_MJD2SEC(METEO_REF_DATE(1:3),
+     &                              METEO_REF_DATE(4:6))
+        TEL_OFFSET2 = TEL_OFFSET
+        WRITE(LU,*) 'USING REFERENCE DATE FOR METEO:'
+        WRITE(LU,667) METEO_REF_DATE
+667     FORMAT(5X,1I4,'-',1I0.2,'-',1I0.2,' ',
+     &         1I0.2,':',1I0.2,':',1I0.2)
+      ELSE
+        METEO_OFFSET = 0.D0
+        TEL_OFFSET2  = 0.D0
+      ENDIF
+!
       ALLOCATE(TIMEB(NTIMEB))
       DO I = 1,NTIMEB
         CALL GET_DATA_TIME(NFMT,NFIC,I-1,TIMEB(I),IERR)
@@ -1331,6 +1351,12 @@
      &    (IERR,'METEO,INIT_FIC_BINARY:GET_DATA_TIME:I')
         TIMEB(I) = TIMEB(I) + METEO_OFFSET
       ENDDO
+!
+      IF(METEO_OFFSET.LE.1.D-16) THEN
+        TEL_OFFSET2 = 0.D0
+      ELSE
+        TEL_OFFSET2 = TEL_OFFSET
+      ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -1344,7 +1370,7 @@
       ITIMEB2 = 1
       DO I = 1,NVALUEB
         CALL GET_DATA_VALUE
-     &    (NFMT,NFIC,ITIMEB1,CHOIX(I),VALUEB0,NPOINB,IERR)
+     &    (NFMT,NFIC,ITIMEB1-1,CHOIX(I),VALUEB0,NPOINB,IERR)
         CALL CHECK_CALL
      &    (IERR,'METEO,INIT_FIC_BINARY:GET_DATA_VALUE:CHOIX')
         DO J = 1,NPOINB
@@ -1358,7 +1384,7 @@
         ITIMEB2 = 1
         DO I = 1,NVALUEB
           CALL GET_DATA_VALUE
-     &      (NFMT,NFIC,ITIMEB2,CHOIX(I),VALUEB0,NPOINB,IERR)
+     &      (NFMT,NFIC,ITIMEB2-1,CHOIX(I),VALUEB0,NPOINB,IERR)
           CALL CHECK_CALL
      &      (IERR,'METEO,INIT_FIC_BINARY:GET_DATA_VALUE:CHOIX')
           DO J = 1,NPOINB
@@ -1717,7 +1743,7 @@
      &( WHEN )
 !
 !***********************************************************************
-! BIEF   V8P2
+! BIEF   V8P5
 !***********************************************************************
 !
 !brief    Synchronise the BINARY file for spatial and temporal
@@ -1769,7 +1795,7 @@
       ENDIF
 !     __________________________________________________________________
 !     FIND WHEN
-      IF( WHEN+TEL_OFFSET2.GT.TIMEB(ITIMEB2) )THEN
+      IF( WHEN+TEL_OFFSET2.GE.TIMEB(ITIMEB2) )THEN
  132    ITIMEB1 = ITIMEB2
         DO I = 1,NVALUEB
           DO J = 1,NPOINB
@@ -1777,16 +1803,29 @@
           ENDDO
         ENDDO
         ITIMEB2 = ITIMEB2 + 1
+        IF(ITIMEB1.EQ.NTIMEB.AND.
+     &     (WHEN+TEL_OFFSET2-TIMEB(ITIMEB1))/MAX(TIMEB(ITIMEB1),1.D-7)
+     &        .LT.1.D-7) THEN
+          ITIMEB1 = NTIMEB-1
+          ITIMEB2 = NTIMEB
+        ENDIF
         DO I = 1,NVALUEB
           CALL GET_DATA_VALUE
-     &      (NFMT,NFIC,ITIMEB2,CHOIX(I),VALUEB0,NPOINB,IERR)
+     &      (NFMT,NFIC,ITIMEB2-1,CHOIX(I),VALUEB0,NPOINB,IERR)
           CALL CHECK_CALL
      &      (IERR,'METEO,INIT_FIC_BINARY:GET_DATA_VALUE:CHOIX')
           DO J = 1,NPOINB
             VALUEB2(I,J) = VALUEB0(J)
           ENDDO
         ENDDO
-        IF( WHEN+TEL_OFFSET2.GT.TIMEB(ITIMEB2) ) GOTO 132
+        IF(ITIMEB2.EQ.NTIMEB.AND.
+     &     (WHEN+TEL_OFFSET2-TIMEB(ITIMEB2))/MAX(TIMEB(ITIMEB2),1.D-7)
+     &        .LT.1.D-7) THEN
+          GOTO 133
+        ENDIF
+        IF( WHEN+TEL_OFFSET2.GE.TIMEB(ITIMEB2) ) GOTO 132
+!
+ 133    CONTINUE
 !
       ENDIF
 !

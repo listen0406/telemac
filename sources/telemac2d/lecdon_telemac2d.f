@@ -7,7 +7,7 @@
      & CAS_FILE_GAIA,DICO_FILE_GAIA)
 !
 !***********************************************************************
-! TELEMAC2D   V8P4
+! TELEMAC2D   V8P5
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
@@ -448,6 +448,15 @@
           T2NRST = I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DRST') THEN
           T2DRST = I
+!       TIME SERIES FILES
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DHI1') THEN
+          T2DHI1=I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DHI2') THEN
+          T2DHI2=I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DCO1') THEN
+          T2DCO1=I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DCO2') THEN
+          T2DCO2=I
 !
         ENDIF
       ENDDO
@@ -1754,6 +1763,8 @@
 !     TO TAKE INTO ACCOUNT PREVIOUS COMPUTATION FILE OR NOT
 !     WHEN COMPUTING MAXZ, TMXZ, MAXV, TMXV
       MAX_PREV = MOTLOG(ADRESS(3,66))
+!     VELOCITIES IN BINARY DATABASE 2 FOR TIDE
+      VIT_IN_T2DBB2 = MOTLOG(ADRESS(3,67))
 !
       IF(.NOT.DEFZON) NZONE=0
 !
@@ -1970,6 +1981,18 @@
 !     NESTOR RESTART FILE
       T2D_FILES(T2NRST)%NAME=MOTCAR( ADRESS(4,53) )
 !
+!     TIME SERIES COORDINATES FILES
+      T2D_FILES(T2DCO1)%NAME=MOTCAR( ADRESS(4,104) )
+      T2D_FILES(T2DCO2)%NAME=MOTCAR( ADRESS(4,105) )
+!     TIME SERIES FILES
+      T2D_FILES(T2DHI1)%NAME=MOTCAR( ADRESS(4,106) )
+      T2D_FILES(T2DHI2)%NAME=MOTCAR( ADRESS(4,108) )
+ !    FORMAT OF THE TIME SERIES FILE
+      T2D_FILES(T2DHI1)%FMT = MOTCAR( ADRESS(4,107) )(1:8)
+      CALL MAJUS(T2D_FILES(T2DHI1)%FMT)
+      T2D_FILES(T2DHI2)%FMT = MOTCAR( ADRESS(4,109) )(1:8)
+      CALL MAJUS(T2D_FILES(T2DHI2)%FMT)
+!
 !    ===========================================================
 !
 !     NAMES OF PRIVATE VARIABLES
@@ -2182,6 +2205,14 @@
         SORIMP(10) = .FALSE.
         SORLEO(11) = .FALSE.
         SORIMP(11) = .FALSE.
+      ENDIF
+      IF(.NOT.(INCLUS(COUPLING,'WAQTEL').AND.
+     &   (2*INT(WAQPROCESS/2).EQ.WAQPROCESS.OR.
+     &    5*INT(WAQPROCESS/5).EQ.WAQPROCESS))) THEN
+        SORLEO(41) = .FALSE.
+        SORIMP(41) = .FALSE.
+        SORLEO(42) = .FALSE.
+        SORIMP(42) = .FALSE.
       ENDIF
 !
 !-----------------------------------------------------------------------

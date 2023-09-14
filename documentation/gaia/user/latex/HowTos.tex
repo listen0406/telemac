@@ -104,7 +104,7 @@ MASS-BALANCE                              = YES
 with $d_{50}$ the median sand grain diameter (m), $\rho$ the water density =1000~kg/m$^3$ by default
 in \telemac{2D} and =1025~kg/m$^3$, $\rho_s$ the sediment density =2650~kg/m$^3$ by default, and $\nu$ the kinematic viscosity $=1.0\times 10^{-6}$m$^2$s$^{-1}$ by default.
 
-\item Settling velocity, it can be specified by the user or calculated by the model as a function of grain diameter, keyword \telkey{SETTLING VELOCITIES } (real list, =-9 by default). If a negative value is given, \gaia{} will compute it as function of grain diameter (cf. chapter \ref{Chap:Sed:Ex:cohesive}):
+\item Settling velocity, it can be specified by the user or calculated by the model as a function of grain diameter, keyword \telkey{CLASSES SETTLING VELOCITIES} (real list, =-9 by default). If a negative value is given, \gaia{} will compute it as function of grain diameter (cf. chapter \ref{Chap:Sed:Ex:cohesive}):
   \begin{equation*}
 w_{s} = \left\{\begin{array}{ll}
 \displaystyle
@@ -824,7 +824,7 @@ should be investigated:
 \item sandpit-t2d,
 \item wilcock\_crowe-t2d,
 \end{itemize}
-  
+
 There are also differences when coupling \telemac{3D} and \gaia.
 Investigation would start by resolving such an issue (loss of accuracy)
 when using \telemac{3D} only.

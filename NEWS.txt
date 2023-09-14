@@ -1,5 +1,63 @@
 Latest developments on main
 ===========================
+MASCARET : New option for storing results
+
+COURLIS: Add a new option for bottom evolution with uniform erosion and uniform
+deposition with:
+ - New keywords:
+   - to activate it: OPTION FOR PROFILE EVOLUTION = 2 (historic
+option is 1 and is kept by default)
+   - to define width of erosion on the cross-section by imposing an "elevation
+for erosion":
+     IMPOSED ELEVATION FOR EROSION or FILE FOR IMPOSED ELEVATIONS FOR EROSION
+ - specific "planimetrage" functions have been developped for this option in
+order to optimize calculation time
+ - Documentation and VnV with 2 test-cases
+
+TELEMAC-2D/TELEMAC-3D: time optimisation when using BINARY ATMOSPHERIC DATA FILE
+provided that it follows the format expected by METEO_TELEMAC module
+
+TELEMAC-3D: control sections in 3D from bottom to free surface
+using depth averaged velocity components
+
+TELEMAC-2D/TELEMAC-3D/TOMAWAC/GAIA: time series files to save results
+at selected points and periods of time with different frequencies
+from classical graphic printout period
+
+COURLIS: for suspension transport, new option for effective shear stress
+formula (with or without approximation H ~ Rh).
+
+BIEF: fix shift index when reading BINARY ATMOSPHERIC DATA FILE and using
+GET_DATA_VALUE subroutine from METEO_TELEMAC module
+
+WAQTEL: new law to compute oxygen saturation concentration (Benson and Krause)
+depending on water temperature and salinity
+
+WAQTEL: new variables oxygen saturation concentration (CSO2) and percentage
+of oxygen saturation (O2SAT) in result files (TELEMAC-2D and TELEMAC-3D)
+
+GAIA: original date and hour of time now come from TELEMAC.
+Deleted GAIA keywords:
+- ORIGINAL DATE OF TIME
+- ORIGINAL HOUR OF TIME
+
+Python: Add a pretel script to construct the spectrum on the boundary
+of a domain for a TOMAWAC calculation
+
+COURLIS: add 3 new test-cases and complete VnV with epsilons and a new VnV
+documentation
+
+TELEMAC-2D/TELEMAC-3D: new harmonic constants database HAMTIDE model available
+to compute tidal boundary conditions and initial conditions
+New keyword: VELOCITIES IN BINARY DATABASE 2 FOR TIDE
+
+TELEMAC-3D: keyword VELOCITY VERTICAL PROFILES available when prescribing
+velocities at open boundaries (and not only flow rates)
+
+BIEF: new formulation U.grad(psi) U.grad(F) for vector in Finite Elements in 2D
+
+TELEMAC-3D: read bottom friction from the FILE FOR 2D CONTINUATION rather than
+from the GEOMETRY FILE if 2D CONTINUATION = YES
 
 TELEMAC-2D/TELEMAC-3D: fix securing HBOR to be positive (tide + TOMAWACT3D)
 

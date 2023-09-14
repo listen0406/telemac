@@ -12,13 +12,14 @@ Module M_MY_GLOBAL_VAR_SED
   real(DOUBLE) :: dm, d16, d84, porosite           ! MS2018 diametre moyen, d16 et d84 pour lefort et recking
   logical      :: bedload_option                   ! bedload option
   logical      :: suspension_option                ! bedload option
+  logical      :: tau_option                       ! shear stress computation option
   logical      :: sediment_slide_option            ! sediment slide option
   logical      :: clipping_option                  ! planim clipping option
   logical      :: without_voids                    ! prise en compte de la porosite
   logical      :: debug_bedload                    ! debug bedload
   logical      :: qstar_option                     ! option for Lefort2014 (Ks over Krwith qstar or not)
   integer      :: bedload_transport_law            ! bedload transport law
-
+  
   integer      :: recking_morpho                   ! option for type of morphology river (1 for pool-riffle, 2 for others)
   logical      :: recking_q_star_option            ! option to use expression of Tau with Q (True) or with Rh (false)
 

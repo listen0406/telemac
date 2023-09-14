@@ -114,6 +114,13 @@ class Study():
                                            dico_file=self.dico_file,
                                            check_files=False)
                 self.cas.cas_filename = cas_filename
+            else:
+                val = self.cas.get('parametresGeneraux/optionCourlis')
+                if val is not None:
+                    casfile = self.cas.get('parametresGeneraux/fichierMotCleCourlis')
+                    dicofile = path.join(CFGS.get_root(), "sources", "mascaret", "data",
+                                     "dico_Courlis.txt")
+                    self.cpl_cases['courlis'] = TelemacCas(casfile,dicofile)
 
             chdir(pwd)
             return
@@ -415,6 +422,15 @@ class Study():
                 weir_name = submit.split(';')[1]
             else:
                 weir_name = ''
+        elif self.code_name == 'telemac3d':
+            # section file
+            if 'SECTIONS INPUT FILE' in self.cas.in_files:
+                submit = self.cas.in_files['SECTIONS INPUT FILE']
+                section_name = submit.split(';')[1]
+            else:
+                section_name = ''
+            zone_name = ''
+            weir_name = ''
         else:
             section_name = ''
             zone_name = ''

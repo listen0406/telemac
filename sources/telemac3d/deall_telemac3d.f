@@ -39,6 +39,7 @@
      &     LON_BTM,LAT_BTM,UPV_BTM,FF_BTM,OMEGA_BTM,PHCALHW_BTM
       USE DECLARATIONS_GAIA, ONLY : NUM_ISUSP_ICLA,FLUDP,FLUDPT,FLUER
       USE DECLARATIONS_WAQTEL, ONLY : WAQPROCESS
+      USE OUT_HISTORY, ONLY : OUTHIST_END
 #if defined HAVE_AED2
       USE T3D_AED2, ONLY : CLEAN_AED2_MODELS
 #endif
@@ -725,12 +726,27 @@
 #endif
         ENDIF
       ENDIF
-      
+!
+!     OUT_HISTORY
+!
+      CALL OUTHIST_END()
+
       IF(INCLUS(COUPLING,'TOMAWAC2').OR.
      &    INCLUS(COUPLING,'TOMAWACT3D2')) THEN
         CALL BIEF_DEALLOBJ(TEL2TOM)
         CALL BIEF_DEALLOBJ(TOM2TEL)
       ENDIF      
+!
+!     CONTROL SECTIONS
+!
+      IF(DEJA_FS) THEN
+        DEALLOCATE(VLX_FS)
+        DEALLOCATE(VOLNEG_FS)
+        DEALLOCATE(VOLPOS_FS)
+        DEALLOCATE(NSEG_FS)
+        DEALLOCATE(LISTE_FS)
+        DEJA_FS = .FALSE.
+      ENDIF
 !
 !=======================================================================
 !
