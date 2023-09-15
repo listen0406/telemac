@@ -119,7 +119,7 @@ f_w = f_w \left( A_0/k_s \right),
 where $A_0= U_w/\omega$ is the semi-orbital excursion and $k_s$ the bed
 roughness.
 In \gaia{}, the expression proposed by Swart~\cite{Swart},\cite{Swart1976} is
-implemented (\texttt{tobw\_gaia.f}):
+implemented in (\texttt{tobw\_gaia.f}):
 \begin{equation*}
 f_w = \max\left[ \exp \left(-5.977 + 5.213\left( \frac{A_0}{k_s} \right)^{-0.194}
  \right), 0.30 \right]
@@ -138,7 +138,7 @@ stress due to waves only $\tau_w$. Following Bijker~\cite{Bijker}:
 \tau_{cw} = \tau_c + \frac{1}{2} \tau_w.
 \end{equation}
 %{\tiny In non-dimensional form, $\theta_c=\tau_c/\rho$, $\theta_w=\tau_w/\rho$}
-See e.g. the soubroutine \texttt{bedload\_bijker\_gaia.f}.
+See e.g. the soubroutine \texttt{bedload\_bijker.f}.
 
 %-------------------------------------------------------------------------------
 \subsection{Wave-induced sediment transport formulas}
@@ -181,7 +181,7 @@ specified with the keyword \telkey{D90 SAND DIAMETER FOR ONLY ONE CLASS}
 non-cohesive sediments are present, $d_{90}$ will be considered as the ratio
 between the skin friction and the mean diameter $d_{50}$.
 %The validity range for the Soulsby-van Rijn formula is $h = 1-20$ m, $U = 0.5-5$ms$^{-1}$, and $d_{50}=0.1-2$mm.
-\item Fortran file \texttt{bedload\_soulsby\_gaia.f}
+\item Fortran file \texttt{bedload\_soulsby.f}
 \end{itemize}
 
 
@@ -215,7 +215,7 @@ with
 \begin{equation*}
 A = \frac{w_s}{\kappa u_*},\quad u_*=\sqrt{\frac{\tau_{cw}}{\rho}},\quad B = k_s/h.
 \end{equation*}
-\item Fortran file \texttt{bedload\_bijker\_gaia.f}
+\item Fortran file \texttt{bedload\_bijker.f}
 \end{itemize}
 
 Details of Bailard and Dibajnia and Watanabe wave-induced sediment transport formulas can be found in~\cite{Bailard} and \cite{Dibajnia}, respectively.
@@ -237,7 +237,7 @@ In \gaia{}, the effect of waves can be incorporated into the numerical simulatio
 \item Mean wave direction ($\theta_w =$ \texttt{DMOY}, relative to the $x-$axis) [deg.]
 \end{itemize}
 
- This information can be provided from a Fortran file (subroutine \texttt{user\_forcing\_gaia.f}) which reads a file containing those variables previously computed by the wave module (e.g. \tomawac{}), or by internal coupling with the wave module.
+ This information can be provided from a Fortran file (subroutine \texttt{user\_forcing.f}) which reads a file containing those variables previously computed by the wave module (e.g. \tomawac{}), or by internal coupling with the wave module.
 %-------------------------------------------------------------------------------
 \subsection{Procedure for external coupling waves-currents and sediment transport}
 %-------------------------------------------------------------------------------
