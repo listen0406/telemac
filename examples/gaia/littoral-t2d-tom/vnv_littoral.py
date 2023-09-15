@@ -41,6 +41,21 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
+        # littoral T2D+TOM+GAI scalar mode
+        self.add_study('vnv_3',
+                       'telemac2d',
+                       't2d_littoral_surfRol.cas')
+
+        # littoral T2D+TOM+GAI scalar mode
+        cas = TelemacCas('t2d_littoral_surfRol.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_4',
+                       'telemac2d',
+                       't2d_littoral_surfRol_par.cas',
+                       cas=cas)
+
+        del cas
 
 
     def _check_results(self):
@@ -131,6 +146,51 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2:GAIHI2',
                             eps=[1.E-9])
 
+        #  SURFACE ROLLER                    
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_3:GAIRES',
+                            'fai_littoral_surfRol.slf',
+                            eps=[1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 2.e-9])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_4:GAIRES',
+                            'fai_littoral_surfRol.slf',
+                            eps=[1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 2.e-9])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_3:GAIRES',
+                            'vnv_4:GAIRES',
+                            eps=[1.E-9])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_3:T2DRES',
+                            'f2d_littoral_surfRol.slf',
+                            eps=[1.E-9])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_4:T2DRES',
+                            'f2d_littoral_surfRol.slf',
+                            eps=[1.E-9])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_3:T2DRES',
+                            'vnv_4:T2DRES',
+                            eps=[1.E-9])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_3:WACRES',
+                            'fom_littoral_surfRol.slf',
+                            eps=[1.E-9, 361., 1.E-9, 1.E-9, 1.E-9, 1.E-9, 2.E-9, 4.E-9, 1.E-9, 1.E-9, 1.E-9])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_4:WACRES',
+                            'fom_littoral_surfRol.slf',
+                            eps=[1.E-9, 361., 1.E-9, 1.E-9, 1.E-9, 1.E-9, 2.E-9, 4.E-9, 1.E-9, 1.E-9, 1.E-9])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_3:WACRES',
+                            'vnv_4:WACRES',
+                            eps=[1.E-9, 361., 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9])
 
     def _post(self):
         """
