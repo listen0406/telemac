@@ -134,15 +134,15 @@
       RATIO_TOCE%R(:) = 1.D0
 !
       IF(S3D_ICQ.EQ.1) THEN
-            CALL OS('X=CY    ', X=ZREF, Y=S3D_DMOY, C=2.D0)
-            CALL SUSPENSION_FREDSOE(S3D_DMOY%R(1), TOB, NPOIN2, GRAV, RHO0,
-         &                          S3D_RHOS, S3D_AC, S3D_CREF, RATIO_TOCE)
-            CALL OS('X=CY    ', X=ZREF, Y=S3D_DMOY, C=2.D0)
-          ELSEIF(S3D_ICQ.EQ.3) THEN
-            CALL OS('X=CY    ', X=ZREF, Y=RUGOF, C=0.5D0)
-            CALL SUSPENSION_VANRIJN(S3D_DMOY%R(1), TOB, NPOIN2, GRAV, RHO0,
-         &                          S3D_RHOS, 1.D-06, 1.D-06, S3D_AC,
-         &                          S3D_CREF, ZREF, RATIO_TOCE)
+        CALL OS('X=CY    ', X=ZREF, Y=S3D_DMOY, C=2.D0)
+        CALL SUSPENSION_FREDSOE(S3D_DMOY%R(1), TOB, NPOIN2, GRAV, RHO0,
+     &                          S3D_RHOS, S3D_AC, S3D_CREF, RATIO_TOCE)
+        CALL OS('X=CY    ', X=ZREF, Y=S3D_DMOY, C=2.D0)
+      ELSEIF(S3D_ICQ.EQ.3) THEN
+        CALL OS('X=CY    ', X=ZREF, Y=RUGOF, C=0.5D0)
+        CALL SUSPENSION_VANRIJN(S3D_DMOY%R(1), TOB, NPOIN2, GRAV, RHO0,
+     &                          S3D_RHOS, 1.D-06, 1.D-06, S3D_AC,
+     &                          S3D_CREF, ZREF, RATIO_TOCE)
       ENDIF
 !
 !     Following lines put under condition of S3D_SETDEP=1, they change a
