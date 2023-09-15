@@ -1794,13 +1794,13 @@ $\tau$ the porosity rate and $C_a$ the damping mass coefficient, $f$ the
 linear friction coefficient and $\beta=1-\alpha$.  If $\Gamma$, $\Phi$ and
 $\alpha$ are known, it can be shown that the solution of equation
 \ref{eq:disipdipersion} gives the sink term of the equations used by
-\tomawac under the form.  
+\tomawac under the form.
 \bequ
 \label{eq:sinkporous}
 Q_{porous} = -2 K_{i}\tilde{C}_g F(f,\theta )
 \eequ
 where $K_{i}$ is the imaginary part of the complex solution of the equation
-\ref{eq:disipdipersion} and $\tilde{C}_g$ is the group velocity. 
+\ref{eq:disipdipersion} and $\tilde{C}_g$ is the group velocity.
 
 Solving \ref{eq:disipdipersion} is not so easy but in \cite{Chang2006}, the
 authors proposed a method based on taylor developpements that solves it. That
@@ -1811,5 +1811,50 @@ case, we calculate it considering that the depth is $\beta h$. which is in
 between the velocity for a depth of $h$ and the real velocity of a porous
 media which would be difficult to calculate.
 
-The area can be defines through a list of polygons using a files. 
+The area can be defines through a list of polygons using a files.
 {\it FILE WITH DEFINITION OF POLYGONS}
+
+\section{ Surface rollers}
+
+\subsection{Theoretical background}
+When waves break, a part of the wave energy is transferred to surface rollers. These propagate shoreward, thus causing a delay between the point, where the waves begin to break and the point, where wave setup and longshore currents develop. In additional the surface rollers transfer mass towards the coast, thus influencing the return current that occurs. Finally, they can influence the stirring up of sediment. In the current implementation, only the effect of surface rollers on the longshore current is taken into account.
+
+The surface rollers can be switched on by setting \textit{ SURFACE ROLLERS} to \textit{TRUE}. In the implementation, we follow the work by \cite{roelvink2010xbeach}. According to this reference, the surface roller energy $E_r$  per unit of volume, integrated over the water column is given by:
+\bequ
+\label{eq:surfrol}
+E_r=\frac{1}{2} A \frac{\overline{U_{roller}^2+W_{roller}^2 }}{L}
+\eequ
+
+Here, $L$ is the wave length, $A$ is cross-sectional area of the surface roller, and $U_{roller}$ and $W_{roller}$ the velocity components in the horizontal and vertical direction respectively. The evolution of the surface roller energy is given by the following differential equation:
+
+\bequ
+\label{eq:surfrolbal}
+\frac{\partial E}{\partial t} +\frac{\partial c_x E}{\partial x}+ \frac{\partial c_y E}{\partial y} = D_w -D_r
+\eequ
+Here $c_x$ and $c_y$ are the x and y components of the phase velocity of the waves. Using this formulation, effects of wave current interaction are not taken into account. $D_w$ is the energy dissipation due to breaking of the waves, and $D_r$ is the energy dissipation of the surface rollers, which is parametrized  as:
+\bequ
+\label{eq:surfroldis}
+D_r = 2\frac{\beta_s}{\beta_2}\frac{g}{c}E_r
+\eequ
+
+Here,  $\beta_s$ and  $\beta_2$  are calibration parameters, and $g$ is the gravitational acceleration.  The parameters are set with the keywords \textit{BETA S SURFACE ROLLERS} and \textit{BETA 2 SURFACE ROLLERS}.
+The effect of the surface rollers of the current comes from its effect on the radiation  stresses, which are given by:
+\bequ
+\label{eq:surfrolrsxx}
+S_{xx}=S_{xx,waves}+E_r \cos^2 \theta
+\eequ
+\bequ
+\label{eq:surfrolrsxy}
+S_{xy}=S_{xy,waves}+E_r \cos \theta \sin \theta
+\eequ
+\bequ
+\label{eq:surfrolrsyy}
+S_{yy}=S_{yy,waves}+E_r \sin^2 \theta
+\eequ
+Here, $S_{xx}$, $S_{xy}$ and $S_{yy}$ are the different components of the radiation stress tensor, $S_{xx,waves}$, $S_{xy,waves}$ and $S_{yy,waves}$  the radiation stress components from the surface waves (as calculated in \tomawac), and  $\theta$ the mean wave direction.
+
+In \tomawac, the surface roller energy $E_r$, breaking wave dissipation $D_w$, and roller wave dissipation $D_r$ can all be exported to an output file by adding respectively \textit {SRE}, \textit {DBR}, and \textit {DSR} to the keyword \textit{VARIABLES FOR 2D GRAPHIC PRINTOUTS}.
+
+\subsection{Implementation}
+The surface roller energy balance is calculated after each time step in \tomawac. It is possible to perform multiple substeps for the calculation of the surface roller energy balance by setting the keyword \textit{NUMBER OF SURFACE ROLLER TIME STEPS}.  The surface roller energy balance is calculated in  using a fractional step method. The advection step is solved first using the method of characteristics. The velocity field is determined every time step from the peak period, water depth and mean wave direction calculated by \tomawac (for the moment ignoring the effect of wave-current interaction). After the advection step, the source and sink terms are applied. Here, $D_r$ is calculated using an implicit numerical discretisation while $D_w$ uses an explicit discretisation. $D_w$ is exported directly from the calculation of the depth induced breaking source term in \tomawac.
+

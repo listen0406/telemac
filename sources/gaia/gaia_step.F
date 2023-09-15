@@ -7,7 +7,8 @@
      & CF_TEL,KS_TEL,
      & CODE,U3D,V3D,T_TEL,VISC_TEL,DT_TEL,CHARR_TEL,SUSP_TEL,
      & XMVE_TEL,GRAV_TEL,
-     & THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,YAGOUT,API_ITER,GRCOMP)
+     & THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,
+     & YAGOUT,SURFROL_TEL,SURFDIS_TEL,API_ITER,GRCOMP)
 !
 !***********************************************************************
 ! GAIA
@@ -63,6 +64,8 @@
 !>@param  [in]      T_TEL      CURRENT TIME IN CALLING PROGRAMME
 !>@param  [in]      THETAW_TEL WAVE DURECTION (DEG WRT OX AXIS)
 !>@param  [in]      TW_TEL     MEAN WAVE PERIOD
+!>@param  [in]     SURFROL_TEL    Surface roller energy
+!>@param  [in]     SURFDIS_TEL    Surface roller energy dissipation
 !>@param  [in]      U3D, V3D   3D VELOCITY SENT BY TELEMAC 3D
 !>@param  [in,out]  UETCAR     SQUARE OF THE FRICTION VELOCITY
 !!                             (COUPLING WITH TEL 3D)
@@ -100,6 +103,7 @@
       LOGICAL,           INTENT(INOUT) :: CHARR_TEL,SUSP_TEL
       DOUBLE PRECISION,  INTENT(IN)    :: DT_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: THETAW_TEL,HW_TEL,TW_TEL
+      TYPE(BIEF_OBJ),    INTENT(IN)    :: SURFROL_TEL,SURFDIS_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: UW_TEL
       LOGICAL,           INTENT(IN)    :: YAGOUT
       INTEGER, OPTIONAL, INTENT(IN)    :: API_ITER,GRCOMP
@@ -119,7 +123,8 @@
         CALL GAIA_PREPARE_STEP
      &  (H_TEL, U_TEL, V_TEL, CF_TEL, CHARR_TEL, CODE, DELTAR, DT_TEL,
      &   HW_TEL, KS_TEL, LISTCOUNT, LOOPCOUNT, TELNIT, SUSP_TEL,
-     &   T_TEL, THETAW_TEL, TW_TEL, UETCAR, UW_TEL, ZF_TEL)
+     &   T_TEL, THETAW_TEL, TW_TEL, UETCAR, UW_TEL, ZF_TEL,
+     &   SURFROL_TEL,SURFDIS_TEL)
 !
 !       BEDLOAD COMPUTATION
 !
