@@ -951,11 +951,11 @@
 !
 !-----------------------------------------------------------------------
 !
-!>    Used in function cgl_gaia
+!>    Used in function cgl
 !
       LOGICAL, ALLOCATABLE :: OKCGL(:)
 !
-!>    Used in function qgl_gaia!
+!>    Used in function qgl
 !
       LOGICAL, ALLOCATABLE :: OKQGL(:)
 !
@@ -1565,7 +1565,7 @@
       ! fluxpr_gaia
       DOUBLE PRECISION, ALLOCATABLE :: WORK(:),WORKB(:)
       LOGICAL :: INIT_FLUXPR=.TRUE.
-      ! READ_FIC_CONC_GAIA
+      ! READ_FIC_CONC
       INTEGER, PARAMETER :: MAXVAL_RFC=50
       INTEGER NVALUE_RFC,NLIG_RFC,IL1_RFC,IL2_RFC
       DOUBLE PRECISION TL1_RFC,TL2_RFC,LASTAT_RFC
@@ -1584,7 +1584,7 @@
 !     CURRENT TIME
 !
       DOUBLE PRECISION :: AT0
-! flusec_gaia
+!     flusec_gaia
       LOGICAL :: DEJA_FLUSEC = .FALSE.
       INTEGER, ALLOCATABLE :: NSEG(:),LISTE(:,:,:)
       DOUBLE PRECISION, ALLOCATABLE :: VOLNEGS(:),VOLPOSS(:)

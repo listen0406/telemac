@@ -91,7 +91,7 @@ with $\alpha_{mpm}$ a coefficient and $\theta_{cr}$ the critical Shields paramet
 
 
 
-\item Fortran subroutine {\ttfamily bedload\_meyer\_gaia.f}.
+\item Fortran subroutine {\ttfamily bedload\_meyer.f}.
 
 \end{itemize}
 
@@ -122,7 +122,7 @@ $\rho$ the water density (keyword \telkey{WATER DENSITY}, equal to 1000~kg/m$^3$
 \telemac{2D} or \telkey{AVERAGE WATER DENSITY}, equal to 1025~kg/m$^3$ by default in
 \telemac{3D}),
 $\nu$ the water viscosity (keyword \telkey{WATER VISCOSITY}, equal to $10^{-6}$ m/s$^2$ by default).
-\item Fortran subroutine {\ttfamily bedload\_einst\_gaia.f}.
+\item Fortran subroutine {\ttfamily bedload\_einst.f}.
 \end{itemize}
 
 \subsubsection{Engelund-Hansen modified by Chollet \& Cunge}
@@ -143,7 +143,7 @@ $\nu$ the water viscosity (keyword \telkey{WATER VISCOSITY}, equal to $10^{-6}$ 
 \right.
 \end{equation*}
 with $\theta$ the Shields parameters including the skin ratio coefficient, defined in \eqref{eq:shieldsp}.
-\item Fortran subroutine {\ttfamily bedload\_engel\_cc\_gaia.f}.
+\item Fortran subroutine {\ttfamily bedload\_engel\_cc.f}.
 \end{itemize}
 
 \subsubsection{van Rijn's}
@@ -154,7 +154,7 @@ with $\theta$ the Shields parameters including the skin ratio coefficient, defin
 \Phi_b = 0.053 D_*^{-0.3} \left( \frac{\theta-\theta_{cr}}{\theta_{cr}} \right)^{2.1}.
 \end{equation*}
 
-\item Fortran subroutine {\ttfamily bedload\_vanrijn\_gaia.f}.
+\item Fortran subroutine {\ttfamily bedload\_vanrijn.f}.
 \end{itemize}
 
 \subsubsection{Wilcock and Crowe}
@@ -169,7 +169,7 @@ The Wilcock and Crowe model~\cite{Wilcock2003}:
      \item[{\it iv})] the hiding function has been designed to resolve discrepancies observed from previous experiments \cite{Proffitt1983,Parker1990} including the hiding-exposure effect of sand content on gravel transport for weak to high values of sand content in the bulk.
 \end{itemize}
 
-\item Fortran subroutine {\ttfamily bedload\_wilcock\_crowe\_gaia.f}.
+\item Fortran subroutine {\ttfamily bedload\_wilcock\_crowe.f}.
 \end{itemize}
 
 For each $i^{th}$ size fraction, the magnitude of the fractional transport rate without gravitational effects $q_{b0,i}=|\vec{q_{b0,i}}|$ [m$^2$/s] is estimated using the bedload capacity formula of Wilcock and Crowe (WC-2003) \cite{Wilcock2003}:
@@ -221,7 +221,7 @@ Further details on the WC-2003 formula and applications can be found in~\cite{Co
   \Phi_b=0.1 \frac{\theta^{\frac{5}{2}}}{c_f}
   \end{equation*}
  with $c_f$ the adimensional friction coefficient and $\theta$ the Shields number without the correction factor for skin friction ($\theta=\frac{\tau_b}{(\rho_s-\rho)gd}$).
- \item Fortran subroutine {\ttfamily bedload\_engel\_gaia.f}.
+ \item Fortran subroutine {\ttfamily bedload\_engel.f}.
 \end{itemize}
 An exhaustive revision of some common bedload transport formulas and associated information presented in chronological order of development can be found in Table D-2 of~\cite{GarciaBook2006}.
 %...............................................................................
@@ -542,7 +542,7 @@ For this case, boundary condition files are needed for both \telemac{2D} and \ga
 4 (*@\color{PantoneRed}5@*) 5 (*@\color{PantoneRed}1.0@*) 0.0 0.0 0.0 (*@\color{PantoneRed}4@*) 0.0 0.0 0.0 565 1
 \end{lstlisting}
 
-Particular cases of \texttt{Q2BOR} can be programmed in the subroutine \texttt{conlit\_gaia.f}.
+Particular cases of \texttt{Q2BOR} can be programmed in the subroutine \texttt{conlit.f}.
 
 \item A value of the total solid discharge (without pores) [kg/s] given through the keyword \telkey{PRESCRIBED SOLID DISCHARGES} (sequence of real values separated by semi-colons, one value per liquid boundary, no default value) in the steering file, as shown in the example below for an imposed total discharge equal to $10.0$~kg/s:
 \begin{lstlisting}[frame=trBL]

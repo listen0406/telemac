@@ -46,7 +46,7 @@
       END SUBROUTINE SUSPENSION_COMPUTE_CAE
       !================================================================!
       !----------------------------------------------------------------!
-      SUBROUTINE SUSPENSION_FREDSOE_GAIA
+      SUBROUTINE SUSPENSION_FREDSOE
       !----------------------------------------------------------------!
      &  (DCLA, TAUP, NPOIN, GRAV, XMVE, XMVS, AC,  CSTAEQ, RATIO_TOCE)
       USE BIEF
@@ -59,10 +59,10 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: CSTAEQ
       TYPE(BIEF_OBJ),   INTENT(IN)    :: RATIO_TOCE
       !----------------------------------------------------------------!
-      END SUBROUTINE SUSPENSION_FREDSOE_GAIA
+      END SUBROUTINE SUSPENSION_FREDSOE
       !================================================================!
       !----------------------------------------------------------------!
-        SUBROUTINE SUSPENSION_BIJKER_GAIA
+        SUBROUTINE SUSPENSION_BIJKER
       !----------------------------------------------------------------!
 
      &  (TAUP, NPOIN, CHARR, QSC, ZREF, ZERO, CSTAEQ, XMVE,RATIO_TOCE)
@@ -77,10 +77,10 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: CSTAEQ
       TYPE(BIEF_OBJ),   INTENT(IN)    :: RATIO_TOCE
       !----------------------------------------------------------------!
-      END SUBROUTINE SUSPENSION_BIJKER_GAIA
+      END SUBROUTINE SUSPENSION_BIJKER
       !================================================================!
       !----------------------------------------------------------------!
-      SUBROUTINE SUSPENSION_VANRIJN_GAIA ! (_IMP_)
+      SUBROUTINE SUSPENSION_VANRIJN ! (_IMP_)
       !----------------------------------------------------------------!
 
      &  (DCLA, TAUP, NPOIN, GRAV,
@@ -95,10 +95,10 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: CSTAEQ
       TYPE(BIEF_OBJ),   INTENT(IN)    :: RATIO_TOCE
 
-      END SUBROUTINE SUSPENSION_VANRIJN_GAIA
+      END SUBROUTINE SUSPENSION_VANRIJN
       !================================================================!
       !----------------------------------------------------------------!
-      SUBROUTINE SUSPENSION_SANDFLOW_GAIA
+      SUBROUTINE SUSPENSION_SANDFLOW
       !----------------------------------------------------------------!
 !
      &  (DCLA, NPOIN, GRAV, XMVE, XMVS, ZERO, CSTAEQ, HN,
@@ -113,10 +113,10 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT)    :: CSTAEQ
       TYPE(BIEF_OBJ),   INTENT(IN)    :: RATIO_TOCE
 !
-      END SUBROUTINE SUSPENSION_SANDFLOW_GAIA
+      END SUBROUTINE SUSPENSION_SANDFLOW
       !================================================================!
       !----------------------------------------------------------------!
-      SUBROUTINE EQCAE_BC_GAIA
+      SUBROUTINE EQCAE_BC
       !----------------------------------------------------------------!
 !
      &(LITBOR,TBOR,TN,J,KENT)
@@ -128,7 +128,7 @@
       INTEGER, INTENT(IN) :: LITBOR(NPTFR),J,KENT
       DOUBLE PRECISION, INTENT(INOUT) :: TBOR(NPTFR),TN(NPOIN)
 !
-      END SUBROUTINE EQCAE_BC_GAIA
+      END SUBROUTINE EQCAE_BC
       !================================================================!
       !----------------------------------------------------------------!
       SUBROUTINE PREP_ADVECTION_GAIA
@@ -151,7 +151,7 @@
       END SUBROUTINE PREP_ADVECTION_GAIA
       !================================================================!
       !----------------------------------------------------------------!
-      SUBROUTINE SUSPENSION_MILES_GAIA
+      SUBROUTINE SUSPENSION_MILES
       !----------------------------------------------------------------!
 
      &(HN,NPOIN,HMIN,FDM,FD90,XWC,CSRATIO)
@@ -163,10 +163,10 @@
       INTEGER,          INTENT(IN)    :: NPOIN
       DOUBLE PRECISION, INTENT(IN)    :: FDM,FD90,XWC,HMIN
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: CSRATIO
-      END SUBROUTINE SUSPENSION_MILES_GAIA
+      END SUBROUTINE SUSPENSION_MILES
       !================================================================!
       !----------------------------------------------------------------!
-      SUBROUTINE SUSPENSION_ROUSE_GAIA
+      SUBROUTINE SUSPENSION_ROUSE
       !----------------------------------------------------------------!
 
      &(USTAR,HN,NPOIN,KARMAN,ZERO,XWC,ZREF,CSRATIO)
@@ -179,7 +179,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: KARMAN,XWC,ZERO
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: CSRATIO
 
-      END SUBROUTINE SUSPENSION_ROUSE_GAIA
+      END SUBROUTINE SUSPENSION_ROUSE
       !================================================================!
 !
 !======================================================================!

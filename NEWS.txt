@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+GAIA: remove "_GAIA" suffixes from most subroutines and functions, especially
+those originally imported from SISYPHE.
+
 TELEMAC-2D/TELEMAC-3D: soft boundaries to prevent unrealistic jetting flows
 at open boundaries
 

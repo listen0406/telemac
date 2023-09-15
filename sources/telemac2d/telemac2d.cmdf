@@ -567,35 +567,35 @@ files: declarations_gaia.f
   interface_gaia_suspension.f
   interface_gaia.f
   bed1_update.f
-  bedload_diffin_gaia.f
-  bedload_nerbed_vf_gaia.f
+  bedload_diffin.f
+  bedload_nerbed_vf.f
   flusec_gai.f
-  bedload_solvs_fe_gaia.f
-  bedload_solvs_vf_gaia.f
-  bedload_evol_gaia.f
-  bedload_effpnt_gaia.f
+  bedload_solvs_fe.f
+  bedload_solvs_vf.f
+  bedload_evol.f
+  bedload_effpnt.f
   bedload_avalanche.f
-  bedload_interact_gaia.f
-  bedload_bailard_gaia.f
-  integ_gaia.f
-  bedload_bijker_gaia.f
-  bedload_calcdw_gaia.f
-  bedload_dibwat_gaia.f
-  bedload_einst_gaia.f
-  bedload_engel_cc_gaia.f
-  bedload_engel_gaia.f
-  bedload_hunz_meyer_gaia.f
-  bedload_meyer_gaia.f
-  bedload_seccurrent_gaia.f
-  bedload_soulsby_gaia.f
-  bedload_vanrijn_gaia.f
-  bedload_wilcock_crowe_gaia.f
+  bedload_interact.f
+  bedload_bailard.f
+  integ.f
+  bedload_bijker.f
+  bedload_calcdw.f
+  bedload_dibwat.f
+  bedload_einst.f
+  bedload_engel.f
+  bedload_engel_cc.f
+  bedload_hunz_meyer.f
+  bedload_meyer.f
+  bedload_seccurrent.f
+  bedload_soulsby.f
+  bedload_vanrijn.f
+  bedload_wilcock_crowe.f
   user_bedload_qb.f
-  bedload_formula_gaia.f
-  bedload_hiding_factor_gaia.f
-  bedload_solidischarge_gaia.f
-  nestor_interface_gaia.f
-  bedload_main_gaia.f
+  bedload_formula.f
+  bedload_hiding_factor.f
+  bedload_solidischarge.f
+  nestor_interface.f
+  bedload_main.f
   fluxpr_gaia.f
   flusec_gaia.f
   mass_balance.f
@@ -603,78 +603,78 @@ files: declarations_gaia.f
   gaia_bedload_update.f
   bed1_consolidation_layer.f
   gaia_consolidation.f
-  mean_grain_size_gaia.f
+  mean_grain_size.f
   activelayer.f
   bed1_update_activelayer_hirano.f
-  cvsp_outputfiles_gaia.f
-  cvsp_add_fraction_gaia.f
-  cvsp_add_section_gaia.f
-  cvsp_p_gaia.f
-  cvsp_check_f_gaia.f
-  layers_p_gaia.f
-  cvsp_check_steady_gaia.f
-  cvsp_integrate_volume_gaia.f
-  cvsp_compress_brut_gaia.f
-  cvsp_compress_dp_gaia.f
-  cvsp_db_gaia.f
-  cvsp_alt_gaia.f
-  cvsp_check_anything_gaia.f
-  cvsp_check_mass_bilan_gaia.f
-  cvsp_make_actlay_gaia.f
-  cvsp_compress_clean_gaia.f
-  cvsp_rm_fraction_gaia.f
-  cvsp_write_profile_gaia.f
-  cvsp_main_gaia.f
+  cvsp_outputfiles.f
+  cvsp_add_fraction.f
+  cvsp_add_section.f
+  cvsp_p.f
+  cvsp_check_f.f
+  layers_p.f
+  cvsp_check_steady.f
+  cvsp_integrate_volume.f
+  cvsp_compress_brut.f
+  cvsp_compress_dp.f
+  cvsp_db.f
+  cvsp_alt.f
+  cvsp_check_anything.f
+  cvsp_check_mass_bilan.f
+  cvsp_make_actlay.f
+  cvsp_compress_clean.f
+  cvsp_rm_fraction.f
+  cvsp_write_profile.f
+  cvsp_main.f
   cvsp_interface.f
   gaia_evolutions.f
-  bedload_direction_gaia.f
-  calcuw_gaia.f
-  disimp_gaia.f
-  read_fic_conc_gaia.f
-  qgl_gaia.f
-  conlit_gaia.f
+  bedload_direction.f
+  calcuw.f
+  disimp.f
+  read_fic_conc.f
+  qgl.f
+  conlit.f
   corstr_gaia.f
   entete_gaia.f
   coefro_gaia.f
-  ride_gaia.f
-  ride_vr_gaia.f
+  ride.f
+  ride_vr.f
   ks_gaia.f
   tobcw_gaia.f
   tobw_gaia.f
   tob_gaia.f
-  user_forcing_gaia.f
+  user_forcing.f
   zref_gaia.f
   gaia_prepare_step.f
-  maxslope_gaia.f
+  maxslope.f
   gaia_slide.f
   bed1_suspension_deposit.f
   gaia_suspension_deposit.f
-  suspension_bijker_gaia.f
-  suspension_fredsoe_gaia.f
-  suspension_sandflow_gaia.f
-  suspension_vanrijn_gaia.f
-  user_suspension_cae_gaia.f
+  suspension_bijker.f
+  suspension_fredsoe.f
+  suspension_sandflow.f
+  suspension_vanrijn.f
+  user_suspension_cae.f
   suspension_compute_cae.f
   bed1_suspension_erode.f
   gaia_suspension_erode.f
   ad_get_gaia.F
-  predes_gaia.f
+  predes.f
   gaia_write_results.f
-  predes_restart_gaia.f
+  predes_restart.f
   gaia_step.F
-  eqcae_bc_gaia.f
+  eqcae_bc.f
   gaia_suspension_conv.f
-  suspension_miles_gaia.f
-  suspension_rouse_gaia.f
+  suspension_miles.f
+  suspension_rouse.f
   prep_advection_gaia.f
   user_bed_init.f
-  bed1_init_sediment_gaia.f
-  cvsp_check_l_gaia.f
-  cvsp_output_init_gaia.f
-  cvsp_init_gaia.f
-  init_constant_gaia.F
-  init_transport_gaia.f
-  init_zero_gaia.f
+  bed1_init_sediment.f
+  cvsp_check_l.f
+  cvsp_output_init.f
+  cvsp_init.f
+  init_constant.f
+  init_transport.f
+  init_zero.f
   rescue_gaia.f
   settling_vel.f
   shields.f

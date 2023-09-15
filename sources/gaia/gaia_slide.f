@@ -26,9 +26,9 @@
 !
       IF(ENTET) CALL ENTETE_GAIA(14,AT0,LT)
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE MAXSLOPE_GAIA'
-      CALL MAXSLOPE_GAIA
-      IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE MAXSLOPE_GAIA'
+      IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE MAXSLOPE'
+      CALL MAXSLOPE
+      IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE MAXSLOPE'
 !
 !-----------------------------------------------------------------------
 !

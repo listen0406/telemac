@@ -92,7 +92,7 @@
 !-----------------------------------------------------------------------
 !
       CASE (3)
-        CALL MEAN_GRAIN_SIZE_GAIA
+        CALL MEAN_GRAIN_SIZE
 ! CRICITAL SHEAR STRESS AND DENSITY AND DIAMETER FOR THE FINEST CLASS
         DMIN = MINVAL(DCLA(1:NSICLA))
         DMIN_I = MINLOC(DCLA(1:NSICLA))
@@ -117,7 +117,7 @@
 ! FINE SEDIMENTS
 !-----------------------------------------------------------------------
       CASE (4)
-        CALL MEAN_GRAIN_SIZE_GAIA
+        CALL MEAN_GRAIN_SIZE
         DMIN = MINVAL(DCLA(1:NSICLA))
         DO IPOIN=1,NPOIN
           IF((TOB%R(IPOIN)/(XMVS0(1)-XMVE)/GRAV/
@@ -182,7 +182,7 @@
 ! SISYPHE
 !-----------------------------------------------------------------------
         CASE(6)
-          CALL MEAN_GRAIN_SIZE_GAIA
+          CALL MEAN_GRAIN_SIZE
           DO IPOIN=1,NPOIN
             ELAY%R(IPOIN)=3*ACLADM%R(IPOIN)
           ENDDO
