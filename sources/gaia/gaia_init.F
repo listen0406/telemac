@@ -4,8 +4,8 @@
 !
      &(GRAFCOUNT,LISTCOUNT,TELNIT,U_TEL,V_TEL,H_TEL,ZF_TEL,UETCAR,
      & DELTAR,CF_TEL,KS_TEL,CODE,U3D,V3D,T_TEL,DT_TEL,CHARR_TEL,
-     & SUSP_TEL,THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,YAGOUT,XMVE_TEL,
-     & GRAV_TEL,DAT_TEL,TIM_TEL)
+     & SUSP_TEL,THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,SURFROL_TEL,SURFDIS_TEL,
+     & YAGOUT,XMVE_TEL,GRAV_TEL,DAT_TEL,TIM_TEL)
 !
 !***********************************************************************
 ! GAIA
@@ -36,6 +36,8 @@
 !>@param[in]     HW_TEL    Significant wave height (from tomawac)
 !>@param[in]     TW_TEL    Peak period order 5th (from tomawac)
 !>@param[in]     UW_TEL    Orbital velocity
+!>@param[in]     SURFROL_TEL    Surface roller energy
+!>@param[in]     SURFDIS_TEL    Surface roller energy dissipation
 !>@param[in]     YAGOUT    Logical: if yes graphic output (steered by t2d)
 !>@param[in]     XMVE_TEL  Water density from telemac
 !>@param[in]     GRAV_TEL  Gravity acceleration from telemac
@@ -46,7 +48,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TOMAWAC, ONLY :TRIGO
+      USE DECLARATIONS_TOMAWAC, ONLY :TRIGO, SURF_ROL
       USE DECLARATIONS_GAIA
       USE INTERFACE_GAIA, EX_GAIA_INIT => GAIA_INIT
       USE INTERFACE_HERMES
@@ -70,6 +72,7 @@
       LOGICAL,           INTENT(INOUT) :: CHARR_TEL,SUSP_TEL
       DOUBLE PRECISION,  INTENT(IN)    :: DT_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: THETAW_TEL,HW_TEL,TW_TEL
+      TYPE(BIEF_OBJ),    INTENT(IN)    :: SURFROL_TEL,SURFDIS_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: UW_TEL
       LOGICAL,           INTENT(IN)    :: YAGOUT
       INTEGER,           INTENT(IN)    :: DAT_TEL(3),TIM_TEL(3)
@@ -510,6 +513,14 @@
         TW%TYPR='Q'
         THETAW%TYPR='Q'
         UW%TYPR='Q'
+!       Surface roller energy
+!       Note that reading surface rollers from a restrat file is not implemented
+        IF (SURF_ROL) THEN
+          CALL OS( 'X=Y     ', SURF_ENG, SURFROL_TEL)
+          CALL OS( 'X=Y     ', SURF_DIS, SURFDIS_TEL)
+          SURF_ENG%TYPR='Q'
+          SURF_DIS%TYPR='Q'
+        ENDIF
       ENDIF
 !
 !     END COUPLING

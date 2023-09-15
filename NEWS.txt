@@ -1,6 +1,13 @@
 Latest developments on main
 ===========================
 
+TOMAWAC: add surface rollers energy balance
+New keywords:
+ - SURFACE ROLLERS
+ - NUMBER OF SURFACE ROLLER TIME STEPS
+ - BETA S SURFACE ROLLERS
+ - BETA 2 SURFACE ROLLERS
+
 TELEMAC-2D/TELEMAC-3D: new keyword ATMOSPHERIC PRESSURE AT TIDAL BOUNDARIES
 (Inverted barometer effect)
 

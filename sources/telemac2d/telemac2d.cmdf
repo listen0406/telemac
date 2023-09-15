@@ -1136,6 +1136,11 @@ path: <root>|sources|tomawac
 files: declarations_tomawac.f
   interface_tomawac.f
   deall_tomawac.f
+  fremoy.f
+  tetmoy.f
+  totnrj.f
+  wnscou.f
+  surface_roller.f
   user_anamar.f
   anamar.f
   user_current.f
@@ -1150,11 +1155,8 @@ files: declarations_tomawac.f
   fpread.f
   frem01.f
   frem02.f
-  fremoy.f
   frepic.f
   radiat.f
-  tetmoy.f
-  totnrj.f
   user_dump2d.f
   vitfon.f
   wpower.f
@@ -1166,7 +1168,6 @@ files: declarations_tomawac.f
   fdissk.f
   fric3d.f
   impr.f
-  wnscou.f
   iniphy.f
   limite.f
   bnd_spectra.f
