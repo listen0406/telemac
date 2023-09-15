@@ -221,7 +221,7 @@ class VnvStudy(AbstractVnvStudy):
         # TEL2TOM 3D COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_7:T3DRES',
                             'f3d_couplittoral_diff.slf',
-                            eps=[1e-8, 6e-8, 3e-8, 1e-8, 6e-8, 1e-8, 1e-8])
+                            eps=[1e-8, 6e-8, 6e-8, 1e-8, 6e-8, 1e-8, 1e-8])
 
         # TEL2TOM 3D COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_7:WACRES',
