@@ -178,7 +178,7 @@
 !
 !     FOR THE REMAINING TIME STEPS
 !
-      IF(VENT.OR.WATER_QUALITY) THEN
+      IF(VENT.OR.ATMOS.OR.WATER_QUALITY) THEN
 !       WATER QUALITY
         IF(FILES(ATMFILEA)%NAME(1:1).NE.' ') THEN
           IF(WATER_QUALITY) THEN
@@ -205,6 +205,8 @@
               CALL PLANTE(1)
               STOP
             ENDIF
+          ELSEIF(ATMOS) THEN
+            CALL SYNC_METEO(AT)
           ENDIF
         ENDIF
 !
