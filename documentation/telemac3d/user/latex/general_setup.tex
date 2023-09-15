@@ -1604,3 +1604,12 @@ Headers and printouts on control sections may be modified in
 
 The printouts can be written in the file named by the keyword
 \telkey{SECTIONS OUTPUT FILE} if a name is given to this keyword.
+
+\subparagraph{Inverted barometer effect}
+
+Atmospheric pressure can be taken into account at tidal boundaries by using
+inverted barometer method (adding a head loss computed from the difference of
+pressures divided by water density and gravity acceleration)
+when modelling storm surges e.g. (with wind and atmospheric pressure fields).
+From release 8.5, the keyword \telkey{ATMOSPHERIC PRESSURE AT TIDAL BOUNDARIES}
+is to be activated (default = NO) to do so.

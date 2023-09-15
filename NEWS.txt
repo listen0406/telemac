@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D/TELEMAC-3D: new keyword ATMOSPHERIC PRESSURE AT TIDAL BOUNDARIES
+(Inverted barometer effect)
+
 GAIA: remove "_GAIA" suffixes from most subroutines and functions, especially
 those originally imported from SISYPHE.
 

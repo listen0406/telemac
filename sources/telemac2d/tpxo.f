@@ -81,6 +81,11 @@
 !+        V8P5
 !+        Compatibility with HAMTIDE from Hamburg University
 !
+!history  C. COULET (BRGM)
+!+        13/06/2023
+!+        V8P5
+!+        Pressure effect at tidal boundaries (+ initial conditions)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !note     THIS FILE IS ORGANISED IN SEVERAL PARTS:
@@ -2277,7 +2282,8 @@
      &(NPOIN,NPTFR,NBOR,X,Y,H,U,V,LIHBOR,LIUBOR,KENT,KENTU,
      & GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,T2D_FILES,T2DBB1,T2DBB2,
      & MARDAT,MARTIM,INTMICON,MSL,TIDALTYPE,BOUNDARY_COLOUR,ICALHW,
-     & I_ORIG,J_ORIG,HMIN_VIT_IC,VITINI_TPXO,VIT_IN_T2DBB2)
+     & I_ORIG,J_ORIG,HMIN_VIT_IC,VITINI_TPXO,VIT_IN_T2DBB2,
+     & PRESSBC,PATMOS,GRAV,ROEAU)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P5
@@ -2328,6 +2334,7 @@
 !|                |   | FILE, HENCE THE GLOBAL BOUNDARY NUMBER, BUT CAN
 !|                |   | BE CHANGED BY USER.
 !|  GEOSYST       |-->| TYPE OF GEOGRAPHIC SYSTEM (WGS84 LONG/LAT, UTM OR LAMBERT)
+!|  GRAV          |-->| GRAVITY ACCELERATION
 !|  H             |<->| COMES IN AS -ZF, TO WHICH THE TPXO FREE SURFACE
 !|                |   | WILL BE ADDED TO PRODUCE WATER DEPTH
 !|  HMIN_VIT_IC   |-->| MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES
@@ -2351,7 +2358,10 @@
 !|  NPOIN         |-->| NUMBER OF 2D NODES IN THE MESH
 !|  NPTFR         |-->| NUMBER OF BOUNDARY POINTS
 !|  NUMZONE       |-->| NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
+!|  PATMOS        |-->| ATMOSPHERIC PRESSURE
 !|  PHI0          |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!|  PRESSBC       |-->| LOGICAL TO ADD ATMOSPHERIC PRESSURE ON BOUNDARY OR NOT
+!|  ROEAU         |-->| WATER DENSITY
 !|  T2DBB1        |-->| ADDRESS OF DATA BASE 1 IN T2D_FILES
 !|  T2DBB2        |-->| ADDRESS OF DATA BASE 2 IN T2D_FILES
 !|  T2DL93        |-->| ADDRESS OF GRID CONVERSION FOR LAMBERT 93
@@ -2386,10 +2396,13 @@
       INTEGER, INTENT(INOUT)          :: ICALHW,MARDAT(3)
       DOUBLE PRECISION, INTENT(IN)    :: LAMBD0,PHI0,MSL,HMIN_VIT_IC
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: GRAV,ROEAU
+      DOUBLE PRECISION, INTENT(IN)    :: PATMOS(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: H(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: U(NPOIN),V(NPOIN)
       TYPE(BIEF_FILE), INTENT(IN)     :: T2D_FILES(*)
       TYPE(BIEF_OBJ), INTENT(IN)      :: BOUNDARY_COLOUR
+      LOGICAL, INTENT(IN)             :: PRESSBC
       LOGICAL, INTENT(INOUT)          :: INTMICON,VITINI_TPXO
       LOGICAL, INTENT(IN)             :: VIT_IN_T2DBB2
 !
@@ -2419,6 +2432,7 @@
       CHARACTER(LEN=4) C_ID_MOD(TPXO_NCMX)
       DOUBLE PRECISION SPEED,MAXSP
       DOUBLE PRECISION TMP_R,TMP_I
+      DOUBLE PRECISION HREF0
 #if !defined NO_CONVERT_ENDIAN
       CHARACTER(LEN=PATH_LEN) :: FILE_NAME
 #endif
@@ -2855,10 +2869,17 @@
 !         H(IPOIN) = MAX(H(IPOIN),0.D0)
 !         CASE WHEN BOTTOM IS REFERENCED WITH RESPECT TO CD
 !               ALSO TAKEN INTO ACCOUNT
-          IF(H(IPOIN).LE.-MSL) THEN
+          IF(PRESSBC) THEN
+            HREF0 = MSL - (PATMOS(IPOIN) - 101325.D0) / (ROEAU * GRAV)
+          ELSE
+            HREF0 = MSL
+          ENDIF
+!          IF(H(IPOIN).LE.-MSL) THEN
+          IF(H(IPOIN).LE.-HREF0) THEN
             H(IPOIN) = 0.D0
           ELSE
-            H(IPOIN) = H(IPOIN) + MSL
+!            H(IPOIN) = H(IPOIN) + MSL
+            H(IPOIN) = H(IPOIN) + HREF0
           ENDIF
 !
         ENDDO
@@ -2979,10 +3000,17 @@
 !         CHECKING DRY LANDS
 !         CASE WHEN BOTTOM IS REFERENCED WITH RESPECT TO CD
 !         ALSO TAKEN INTO ACCOUNT
-          IF(H(IPOIN).LE.-MSL) THEN
+          IF(PRESSBC) THEN
+            HREF0 = MSL - (PATMOS(IPOIN) - 101325.D0) / (ROEAU * GRAV)
+          ELSE
+            HREF0 = MSL
+          ENDIF
+!          IF(H(IPOIN).LE.-MSL) THEN
+          IF(H(IPOIN).LE.-HREF0) THEN
             H(IPOIN) = 0.D0
           ELSE
-            H(IPOIN) = H(IPOIN) + MSL
+!            H(IPOIN) = H(IPOIN) + MSL
+            H(IPOIN) = H(IPOIN) + HREF0
           ENDIF
 !
         ENDDO
@@ -3227,7 +3255,8 @@
      & BOUNDARY_COLOUR,HBTIDE,UBTIDE,VBTIDE,
      & ICALHW,MARDAT,MARTIM,
      & T2D_FILES,T2DBB1,T2DBB2,X,Y,GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,
-     & I_ORIG,J_ORIG,INTMICON,HMIN_VIT_BC,VIT_IN_T2DBB2)
+     & I_ORIG,J_ORIG,INTMICON,HMIN_VIT_BC,VIT_IN_T2DBB2,
+     & PRESSBC,PATMOS,GRAV,ROEAU)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P5
@@ -3268,6 +3297,7 @@
 !| CTIDE          |-->| COEFFICIENT TO CALIBRATE THE TIDAL RANGE
 !| CTIDEV         |-->| COEFFICIENT TO CALIBRATE THE VELOCITIES
 !| GEOSYST        |-->| TYPE OF GEOGRAPHIC SYSTEM (WGS84 LONG/LAT, UTM OR LAMBERT)
+!| GRAV           |-->| GRAVITY ACCELERATION
 !| HBTIDE         |<->| WATER DEPTH ON TIDAL BOUNDARY CONDITIONS
 !| HMIN_VIT_BC    |-->| MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES
 !|                |   | BOUNDARY CONDITIONS
@@ -3290,7 +3320,10 @@
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
 !| NUMZONE        |-->| NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
+!| PATMOS         |-->| ATMOSPHERIC PRESSURE
 !| PHI0           |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!| PRESSBC        |-->| LOGICAL TO ADD ATMOSPHERIC PRESSURE ON BOUNDARY OR NOT
+!| ROEAU          |-->| WATER DENSITY
 !| T2DBB1         |-->| ADDRESS OF DATA BASE 1 IN T2D_FILES
 !| T2DBB2         |-->| ADDRESS OF DATA BASE 2 IN T2D_FILES
 !| T2DL93         |-->| ADDRESS OF GRID CONVERSION FOR LAMBERT 93
@@ -3327,9 +3360,12 @@
       DOUBLE PRECISION, INTENT(IN)    :: LAMBD0,PHI0,HMIN_VIT_BC
       DOUBLE PRECISION, INTENT(IN)    :: ZF(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: GRAV,ROEAU
+      DOUBLE PRECISION, INTENT(IN)    :: PATMOS(NPOIN)
       TYPE(BIEF_FILE), INTENT(IN)     :: T2D_FILES(*)
       TYPE(BIEF_OBJ), INTENT(IN)      :: BOUNDARY_COLOUR
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: UBTIDE,VBTIDE,HBTIDE
+      LOGICAL, INTENT(IN)             :: PRESSBC
       LOGICAL, INTENT(INOUT)          :: INTMICON
       LOGICAL, INTENT(IN)             :: VIT_IN_T2DBB2
 !
@@ -4049,6 +4085,7 @@
      &                           NCON,CCIND,
      &                           STIME_MJD+TEMPS/86400.D0,INTMICON)
      &        + MSL
+!           PRESSURE EFFECT IS DONE OUTSIDE IN TIDAL_MODEL_T2D/T3D
             HBTIDE%R(K) = Z-ZF(NBOR(K))
 !           HBTIDE%R(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
 !           DONE IN TIDAL_MODEL_T2D/T3D FROM V8P5
@@ -4057,6 +4094,7 @@
      &                                 TPXO_BOR2_R,TPXO_BOR2_I,
      &                                 C_ID2,NCON2,CCIND2,TEMPS)
      &        + MSL
+!           PRESSURE EFFECT IS DONE OUTSIDE IN TIDAL_MODEL_T2D/T3D
             HBTIDE%R(K) = Z-ZF(NBOR(K))
 !           HBTIDE%R(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
 !           DONE IN TIDAL_MODEL_T2D/T3D FROM V8P5
@@ -4092,6 +4130,9 @@
      &                           NCON,CCIND,
      &                           STIME_MJD+TEMPS/86400.D0,INTMICON)
      &        + MSL
+            IF(PRESSBC) THEN
+              Z = Z - (PATMOS(NBOR(K)) - 101325.D0) / (ROEAU * GRAV)
+            ENDIF
 !$$$           IF(PROVEL(NUMLIQ(K)).EQ.1) THEN
             IF(.NOT.VIT_IN_T2DBB2) THEN
               UBTIDE%R(K) =
@@ -4125,6 +4166,9 @@
      &                                 TPXO_BOR2_R,TPXO_BOR2_I,
      &                                 C_ID2,NCON2,CCIND2,TEMPS)
      &        + MSL
+            IF(PRESSBC) THEN
+              Z = Z - (PATMOS(NBOR(K)) - 101325.D0) / (ROEAU * GRAV)
+            ENDIF
 !$$$           IF(PROVEL(NUMLIQ(K)).EQ.1) THEN
             IF(.NOT.VIT_IN_T2DBB2) THEN
               UBTIDE%R(K) =

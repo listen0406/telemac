@@ -32,6 +32,7 @@
       USE DECLARATIONS_TELEMAC3D
       USE INTERFACE_TELEMAC2D
       USE TPXO
+      USE METEO_TELEMAC, ONLY: PATMOS
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -171,7 +172,7 @@
      &                      MARDAT,MARTIM,T3D_FILES,T3DBB1,T3DBB2,
      &                      X,Y,GEOSYST,NUMZONE,T3DL93,LATIT,LONGIT,
      &                      I_ORIG,J_ORIG,INTMICON,HMIN_VIT_BC,
-     &                      VIT_IN_T3DBB2)
+     &                      VIT_IN_T3DBB2,PRESSBC,PATMOS%R,GRAV,RHO0)
       ELSEIF(TIDALDB.EQ.3) THEN
         IF(T3D_FILES(T3DHAR)%NAME(1:1).EQ.' ') THEN
           WRITE(LU,*) 'PLEASE GIVE THE HARMONIC CONTANTS FILE.'
@@ -228,6 +229,10 @@
               ENDDO
             ENDIF
             IF(LIHBOR%I(K).EQ.KENT) THEN
+              IF(PRESSBC) THEN
+                HBTIDE%R(K) = HBTIDE%R(K)
+     &                    - (PATMOS%R(NBOR2%I(K))-101325.D0)/(RHO0*GRAV)
+              ENDIF
               HBOR%R(K) = MAX(0.D0,HBTIDE%R(K))
             ENDIF
           ENDIF
