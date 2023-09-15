@@ -6060,9 +6060,16 @@ RUBRIQUE1 =
 'HYDRODYNAMICS';'TIDAL FLATS INFO';''
 NIVEAU = 0
 AIDE =
-'Fixe la valeur minimale de $H$.'
+'Fixe la valeur minimale de $H$.
+Seulement utilise avec
+\telkey{OPTION DE TRAITEMENT DES BANCS DECOUVRANTS} = 2 i.e.
+gel des elements decouvrants (zones de bancs decouvrants sont masquees)
+ou avec \telkey{ELEMENTS MASQUES PAR L''UTILISATEUR} = OUI.'
 AIDE1 =
-'Sets the minimum water depth value $H$.'
+'Sets the minimum water depth value $H$.
+Only used with \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 2
+i.e. dry elements are frozen (tidal flats area are masked)
+or with \telkey{ELEMENTS MASKED BY USER} = YES.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 5.6-TIDES
