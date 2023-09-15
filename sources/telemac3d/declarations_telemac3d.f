@@ -1981,6 +1981,10 @@
 !
       LOGICAL CUMFLO
 !
+!     IF YES, THE PRESSURE IS TAKEN IN ACCOUNT AT TIDAL BOUDARIES
+!
+      LOGICAL PRESSBC
+!
 !-----------------------------------------------------------------------
 ! (6) REALS
 !-----------------------------------------------------------------------

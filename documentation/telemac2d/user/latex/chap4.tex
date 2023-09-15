@@ -1163,3 +1163,12 @@ by the keyword \telkey{COEFFICIENT TO CALIBRATE TIDAL RANGE} tidal is used.
 
 For more information, the reader may refer to the methodological guide
 for tide simulation with version 6.2 \cite{Pham2012}.
+
+\subparagraph{Inverted barometer effect}
+
+Atmospheric pressure can be taken into account at tidal boundaries by using
+inverted barometer method (adding a head loss computed from the difference of
+pressures divided by water density and gravity acceleration)
+when modelling storm surges e.g. (with wind and atmospheric pressure fields).
+From release 8.5, the keyword \telkey{ATMOSPHERIC PRESSURE AT TIDAL BOUNDARIES}
+is to be activated (default = NO) to do so.
