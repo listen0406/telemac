@@ -80,12 +80,12 @@
         IF(HOULE) THEN
 !         WIBERG AND HARRIS: KSR (RIPPLES)
 !                    KS (RIPPLES + SKIN)
-          CALL RIDE_GAIA(KSR%R, TW%R, UW%R, UNORM%R, GRAV, XMVE,
+          CALL RIDE(KSR%R, TW%R, UW%R, UNORM%R, GRAV, XMVE,
      &              XMVS, VCE, NPOIN, KSPRATIO, ACLADM%R)
           CALL OS('X=Y+Z   ', X=KS, Y=KSP, Z=KSR)
         ELSE
 !         VR PREDICTOR : KSR (RIPPLES)
-          CALL RIDE_VR_GAIA(KSR%R,KS%R,UNORM%R,HN%R,GRAV,XMVE,
+          CALL RIDE_VR(KSR%R,KS%R,UNORM%R,HN%R,GRAV,XMVE,
      &                 XMVS,NPOIN,ACLADM%R)
           CALL OS('X=Y+Z   ', X=KS, Y=KSP, Z=KSR)
         ENDIF
@@ -94,7 +94,7 @@
 !
 !       VR PREDICTOR : KSR (RIPPLES)
 !
-        CALL RIDE_VR_GAIA(KSR%R,KS%R,UNORM%R,HN%R,GRAV,XMVE,
+        CALL RIDE_VR(KSR%R,KS%R,UNORM%R,HN%R,GRAV,XMVE,
      &               XMVS,NPOIN,ACLADM%R)
         CALL OS('X=X+Y   ', X=KS, Y=KSP)
 !

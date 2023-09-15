@@ -1,6 +1,6 @@
-!                   *************************
+!                   **********************
                     SUBROUTINE FLUXPR_GAIA
-!                   *************************
+!                   **********************
 !
      &(NSEC,CTRLSC,FLX,VOLNEG,VOLPOS,INFO,TPS,NSEG,NCSIZE,
      & FLXS,VOLNEGS,VOLPOSS,SUSP,FLXC,VOLNEGC,VOLPOSC,CHARR)
