@@ -509,16 +509,18 @@
       !>@brief Set a double array from telemac2d
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_DOUBLE_ARRAY_T2D_D
-     &     (INST, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
+     &     (INST, VARNAME, VALEUR, IERR, BLOCK_INDEX)
 !
-        TYPE(INSTANCE_T2D),         INTENT(INOUT) :: INST
-        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN) :: VARNAME
-        INTEGER,                    INTENT(IN) :: DIM1
-        DOUBLE PRECISION,           INTENT(IN):: VALEUR(DIM1)
-        INTEGER,                    INTENT(OUT):: IERR
-        INTEGER, OPTIONAL,          INTENT(IN) :: BLOCK_INDEX
+        TYPE(INSTANCE_T2D),             INTENT(INOUT) :: INST
+        CHARACTER(LEN=T2D_VAR_LEN),     INTENT(IN)    :: VARNAME
+        DOUBLE PRECISION, DIMENSION(:), INTENT(IN)    :: VALEUR
+        INTEGER,                        INTENT(OUT)   :: IERR
+        INTEGER, OPTIONAL,              INTENT(IN)    :: BLOCK_INDEX
+        INTEGER                                       :: DIM1
 !
         IERR = 0
+
+        DIM1 = SIZE(VALEUR)
 !
         IF(TRIM(VARNAME).EQ.'MODEL.HBOR') THEN
           INST%HBOR%R(1:INST%HBOR%DIM1) = VALEUR(1:INST%HBOR%DIM1)

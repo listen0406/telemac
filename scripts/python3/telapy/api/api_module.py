@@ -987,10 +987,10 @@ class ApiModule():
                     % (str(values.shape), str((dim1,))))
             if b"DOUBLE" in var_type:
                 self.api_inter.set_double_array(
-                    self.my_id, self.name.upper(), varname, values, dim1)
+                    self.my_id, self.name.upper(), varname, values)
             else:
                 self.api_inter.set_integer_array(
-                    self.my_id, self.name.upper(), varname, values, dim1)
+                    self.my_id, self.name.upper(), varname, values)
         elif ndim == 2:
             if b"DOUBLE_BLOCK" in var_type:
                 # Checking shape
@@ -999,7 +999,7 @@ class ApiModule():
                         "Error in shape of values is %s should be %s"
                         % (str(values.shape), str((dim2, ))))
                 self.api_inter.set_double_array(
-                    self.my_id, self.name.upper(), varname, values, dim2,
+                    self.my_id, self.name.upper(), varname, values,
                     block_index=block_index+1)
             else:
                 # Checking shape
@@ -1010,10 +1010,10 @@ class ApiModule():
                 tmp = values.reshape(dim1*dim2)
                 if b"DOUBLE" in var_type:
                     self.api_inter.set_double_array(
-                        self.my_id, self.name.upper(), varname, tmp, dim1*dim2)
+                        self.my_id, self.name.upper(), varname, tmp)
                 else:
                     self.api_inter.set_integer_array(
-                        self.my_id, self.name.upper(), varname, tmp, dim1*dim2)
+                        self.my_id, self.name.upper(), varname, tmp)
         elif ndim == 3:
             # Checking shape
             if values.shape != (dim1, dim2, dim3):
@@ -1023,12 +1023,10 @@ class ApiModule():
             tmp = values.reshape(dim1*dim2*dim3)
             if b"DOUBLE" in var_type:
                 self.api_inter.set_double_array(
-                    self.my_id, self.name.upper(), varname, tmp,
-                    dim1*dim2*dim3)
+                    self.my_id, self.name.upper(), varname, tmp)
             else:
                 self.api_inter.set_integer_array(
-                    self.my_id, self.name.upper(), varname, tmp,
-                    dim1*dim2*dim3)
+                    self.my_id, self.name.upper(), varname, tmp)
         else:
             raise TelemacException(
                 "Setting array of a 0d variable!!\n\

@@ -57,14 +57,16 @@
       !>@brief Defines the value of a double array of artemis
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_DOUBLE_ARRAY_ART_D
-     &     (INST, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
+     &     (INST, VARNAME, VALEUR, IERR, BLOCK_INDEX)
 !
-        TYPE(INSTANCE_ART),    INTENT(INOUT) :: INST
-        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: DIM1
-        DOUBLE PRECISION,      INTENT(IN) :: VALEUR(DIM1)
-        INTEGER,               INTENT(OUT) :: IERR
-        INTEGER, OPTIONAL,          INTENT(IN) :: BLOCK_INDEX
+        TYPE(INSTANCE_ART),             INTENT(INOUT) :: INST
+        CHARACTER(LEN=ART_VAR_LEN),     INTENT(IN)    :: VARNAME
+        DOUBLE PRECISION, DIMENSION(:), INTENT(IN)    :: VALEUR
+        INTEGER,                        INTENT(OUT)   :: IERR
+        INTEGER, OPTIONAL,              INTENT(IN)    :: BLOCK_INDEX
+        INTEGER                                       :: DIM1
+!
+        DIM1 = SIZE(VALEUR)
 !
         IERR = 0
         IF(TRIM(VARNAME).EQ.'MODEL.X') THEN

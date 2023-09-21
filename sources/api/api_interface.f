@@ -231,14 +231,13 @@
         CHARACTER(LEN=3),           INTENT(IN)    :: TAG
         CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
         INTEGER,                    INTENT(IN)    :: DIM1
-        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(INOUT)   :: VALEUR
+        DOUBLE PRECISION,           INTENT(INOUT) :: VALEUR(DIM1)
         INTEGER,                    INTENT(OUT)   :: IERR
         INTEGER, OPTIONAL,           INTENT(IN) :: BLOCK_INDEX
 !
         CALL CHECK_INSTANCE(ID,TAG,IERR)
         IF(IERR.NE.0) RETURN
 !
-
         IF (TAG == 'T2D') THEN
           IF(PRESENT(BLOCK_INDEX))THEN
             CALL GET_DOUBLE_ARRAY_T2D_D(
@@ -299,15 +298,14 @@
       !!                      array in the bloc to extract
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_DOUBLE_ARRAY
-     &   (ID, TAG, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
+     &   (ID, TAG, VARNAME, VALEUR, IERR, BLOCK_INDEX)
 !
-        INTEGER,                    INTENT(IN)    :: ID
-        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
-        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
-        INTEGER,                    INTENT(IN)    :: DIM1
-        DOUBLE PRECISION, DIMENSION(DIM1), INTENT(IN)   :: VALEUR
-        INTEGER,                    INTENT(OUT)   :: IERR
-        INTEGER, OPTIONAL,          INTENT(IN)    :: BLOCK_INDEX
+        INTEGER,                    INTENT(IN)     :: ID
+        CHARACTER(LEN=3),           INTENT(IN)     :: TAG
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)     :: VARNAME
+        DOUBLE PRECISION, DIMENSION(:), INTENT(IN) :: VALEUR
+        INTEGER,                    INTENT(OUT)    :: IERR
+        INTEGER, OPTIONAL,          INTENT(IN)     :: BLOCK_INDEX
 !
         CALL CHECK_INSTANCE(ID,TAG,IERR)
         IF(IERR.NE.0) RETURN
@@ -315,42 +313,38 @@
         IF (TAG == 'T2D') THEN
           IF(PRESENT(BLOCK_INDEX))THEN
             CALL SET_DOUBLE_ARRAY_T2D_D(
-     &           INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
-     &           IERR, BLOCK_INDEX)
+     &           INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, IERR,
+     &           BLOCK_INDEX)
           ELSE
             CALL SET_DOUBLE_ARRAY_T2D_D(
-     &           INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, DIM1,
-     &           IERR)
+     &           INSTANCE_LIST_T2D(ID), VARNAME, VALEUR, IERR)
           END IF
         ELSE IF (TAG == 'T3D') THEN
           IF(PRESENT(BLOCK_INDEX))THEN
             CALL SET_DOUBLE_ARRAY_T3D_D(
-     &           INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
-     &           IERR, BLOCK_INDEX)
+     &           INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, IERR,
+     &           BLOCK_INDEX)
           ELSE
             CALL SET_DOUBLE_ARRAY_T3D_D(
-     &           INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, DIM1,
-     &           IERR)
+     &           INSTANCE_LIST_T3D(ID), VARNAME, VALEUR, IERR)
           END IF
         ELSE IF (TAG == 'ART') THEN
           IF(PRESENT(BLOCK_INDEX))THEN
             CALL SET_DOUBLE_ARRAY_ART_D(
-     &           INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
-     &           IERR, BLOCK_INDEX)
+     &           INSTANCE_LIST_ART(ID), VARNAME, VALEUR, IERR,
+     &           BLOCK_INDEX)
           ELSE
             CALL SET_DOUBLE_ARRAY_ART_D(
-     &           INSTANCE_LIST_ART(ID), VARNAME, VALEUR, DIM1,
-     &           IERR)
+     &           INSTANCE_LIST_ART(ID), VARNAME, VALEUR, IERR)
           END IF
         ELSE IF (TAG == 'WAC') THEN
           IF(PRESENT(BLOCK_INDEX))THEN
             CALL SET_DOUBLE_ARRAY_WAC_D(
-     &           INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
-     &           IERR, BLOCK_INDEX)
+     &           INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, IERR,
+     &           BLOCK_INDEX)
           ELSE
             CALL SET_DOUBLE_ARRAY_WAC_D(
-     &           INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, DIM1,
-     &           IERR)
+     &           INSTANCE_LIST_WAC(ID), VARNAME, VALEUR, IERR)
           END IF
         ELSE
           IERR = UNKNOWN_MODULE
@@ -710,20 +704,21 @@
       !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_STRING(ID, TAG, VARNAME, VALEUR,
-     &             VALUELEN, INDEX1, INDEX2, IERR)
+     &                      INDEX1, INDEX2, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        CHARACTER(LEN=3),           INTENT(IN)  :: TAG
         CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER                :: VALUELEN
         INTEGER,               INTENT(IN) :: INDEX1
         INTEGER,               INTENT(IN) :: INDEX2
-        CHARACTER,             INTENT(IN) :: VALEUR(VALUELEN)
+        CHARACTER(*),          INTENT(IN) :: VALEUR
         INTEGER,               INTENT(OUT) :: IERR
 !
         CALL CHECK_INSTANCE(ID,TAG,IERR)
         IF(IERR.NE.0) RETURN
-!
+
+        VALUELEN = LEN(VALEUR)
         IF (TAG == 'T2D') THEN
           CALL SET_STRING_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
      &                          VALUELEN, INDEX1, INDEX2, IERR)
