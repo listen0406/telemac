@@ -113,6 +113,7 @@
       TEXT3(31) = 'WSTOKES         M/S             '
       TEXT3(32) = 'O2 SAT CONC     MGO2/L          '
       TEXT3(33) = 'O2 SAT PERC     PERCENT         '
+      TEXT3(34) = 'NUTILD SA       M2/S            '
 !
 ! TEXTPR IS USED FOR READING PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -152,6 +153,7 @@
       TEXTP3(31) = 'WSTOKES         M/S             '
       TEXTP3(32) = 'O2 SAT CONC     MGO2/L          '
       TEXTP3(33) = 'O2 SAT PERC     PERCENT         '
+      TEXTP3(34) = 'NUTILD SA       M2/S            '
 !
 !-----------------------------------------------------------------------
 !
@@ -192,6 +194,7 @@
       TEXT3(31) = 'WSTOKES         M/S             '
       TEXT3(32) = 'CONC SAT O2     MGO2/L          '
       TEXT3(33) = 'POURCENT SAT O2 PERCENT         '
+      TEXT3(34) = 'NUTILD SA       M2/S            '
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -230,12 +233,13 @@
       TEXTP3(31) = 'WSTOKES         M/S             '
       TEXTP3(32) = 'CONC SAT O2     MGO2/L          '
       TEXTP3(33) = 'POURCENT SAT O2 PERCENT         '
+      TEXTP3(34) = 'NUTILD SA       M2/S            '
 !
       ENDIF
 !
 ! WHATEVER THE LANGUAGE: TRACERS
 !
-      NVAR_T3D = 33
+      NVAR_T3D = 34
       ADR_TRAC = NVAR_T3D + 1
       NEXT = ADR_TRAC
 !
@@ -305,6 +309,7 @@
       MNEMO(31)  = 'WS      '
       MNEMO(32)  = 'CSO2    '
       MNEMO(33)  = 'O2SAT   '
+      MNEMO(34)  = 'NUTILD  '
 !
 !     MNEMO FOR TRACERS IS DONE ABOVE
 !
