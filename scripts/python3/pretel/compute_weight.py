@@ -119,7 +119,7 @@ def connect_tel2tom(tel_file, tom_file,
         poly_tom = import_poly_from_i2sfile(contour_tom)
         maskzone = np.logical_not(points_in_poly(xy_tom, poly_tom))
     else:
-        maskzone = np.zeros(len(x_tom), dtype=np.bool)
+        maskzone = np.zeros(len(x_tom), dtype=bool)
         maskzone[:] = False
     root, ext = path.splitext(tom_file)
     bnd_ext = ".cli" if ext == ".slf" else ".bnd"
@@ -148,7 +148,7 @@ def connect_tel2tom(tel_file, tom_file,
         poly_tel = import_poly_from_i2sfile(contour_tel)
         maskzone = points_in_poly(xy_t2d, poly_tel)
     else:
-        maskzone = np.zeros(len(x_t2d), dtype=np.bool)
+        maskzone = np.zeros(len(x_t2d), dtype=bool)
         maskzone[:] = False
     root, ext = path.splitext(tel_file)
     bnd_ext = ".cli" if ext == ".slf" else ".bnd"
