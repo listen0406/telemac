@@ -161,8 +161,8 @@ def vnv_plotbar(
     # Setting y scale
     plt.yscale(y_scale)
     if y_scale == 'log':
-        plt.grid(b=True, which='major', color='grey', linestyle='--')
-        plt.grid(b=True, which='minor', color='grey', linestyle=':')
+        plt.grid(True, which='major', color='grey', linestyle='--')
+        plt.grid(True, which='minor', color='grey', linestyle=':')
 
     # plot options
     if ylim is not None:
@@ -782,8 +782,8 @@ def vnv_plot1d_convergence(
 
     # Fancy grid
     if fancy_grid:
-        plt.grid(b=True, which='major', color='grey', linestyle='--')
-        plt.grid(b=True, which='minor', color='grey', linestyle=':')
+        plt.grid(True, which='major', color='grey', linestyle='--')
+        plt.grid(True, which='minor', color='grey', linestyle=':')
 
     # Setting x,y scale
     plt.xscale(x_scale)

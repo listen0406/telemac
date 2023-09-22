@@ -245,7 +245,7 @@ class HYCOM(object):
         ielem = 0
         pbar = ProgressBar(maxval=self.slf3d.nelem3).start()
         self.slf3d.ikle3 = np.zeros((self.slf3d.nelem3, self.slf3d.ndp3),
-                                    dtype=np.int)
+                                    dtype=int)
         for k in range(1, self.slf3d.nplan):
             for i in range(1, nx1d):
                 for j in range(1, ny1d):
@@ -280,7 +280,7 @@ class HYCOM(object):
         # ~~~~ Boundaries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         print('     +> Set Selafin ipobO')
         pbar = ProgressBar(maxval=nx1d+ny1d).start()
-        self.slf3d.ipob3 = np.zeros(self.slf3d.npoin3, dtype=np.int)
+        self.slf3d.ipob3 = np.zeros(self.slf3d.npoin3, dtype=int)
         # ~~> along the x-axis (lon)
         for i in range(nx1d):
             for k in range(1, self.slf3d.nplan+1):
@@ -336,8 +336,8 @@ class HYCOM(object):
         self.slf2d.fole.update({'float': ('f', 4)})  # single precision
         self.slf2d.append_header_slf()
         # ~~~~ Time loop(s) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        var3d = np.zeros(self.slf3d.npoin3, dtype=np.float)
-        var2d = np.zeros(self.slf2d.npoin3, dtype=np.float)
+        var3d = np.zeros(self.slf3d.npoin3, dtype=float)
+        var2d = np.zeros(self.slf2d.npoin3, dtype=float)
         print('     +> Write Selafin cores')
         ibar = 0
         pbar = ProgressBar(maxval=10*nbar).start()

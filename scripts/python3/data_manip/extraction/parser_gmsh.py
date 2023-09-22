@@ -190,16 +190,16 @@ class MSH(Selafin):
                     meshy = np.zeros(npoin, dtype=np.float64)
                     meshz = np.zeros(npoin, dtype=np.float64)
                 else:
-                    meshx = np.zeros(npoin, dtype=np.float)
-                    meshy = np.zeros(npoin, dtype=np.float)
-                    meshz = np.zeros(npoin, dtype=np.float)
+                    meshx = np.zeros(npoin, dtype=float)
+                    meshy = np.zeros(npoin, dtype=float)
+                    meshz = np.zeros(npoin, dtype=float)
                 # map_nodes = []
                 for i in range(npoin):
                     line = fle.next().split()
                     # map_nodes.append(int(line[0]))
-                    meshx[i] = np.float(line[1])
-                    meshy[i] = np.float(line[2])
-                    meshz[i] = np.float(line[3])
+                    meshx[i] = float(line[1])
+                    meshy[i] = float(line[2])
+                    meshz[i] = float(line[3])
                 # TODO: renumbering nodes according to map_nodes ?
                 # map_nodes = np.asarray(map_nodes)
                 self.npoin2 = npoin
@@ -213,14 +213,13 @@ class MSH(Selafin):
             elif proc.group('key') == "Elements":
                 print('     +> renumbered connectivity')
                 nelem = int(fle.next())
-                ikle2 = - np.ones((nelem, 3), dtype=np.int)
+                ikle2 = - np.ones((nelem, 3), dtype=int)
                 for i in range(nelem):
                     line = fle.next().split()
                     if int(line[1]) != 2:
                         continue
                     expr = line[int(line[2])+3:]
-                    ikle2[i] = [np.int(expr[0]), np.int(expr[1]),
-                                np.int(expr[2])]
+                    ikle2[i] = [int(expr[0]), int(expr[1]), int(expr[2])]
 
                 self.ikle2 = ikle2[np.not_equal(*(np.sort(ikle2).T[0::2]))] - 1
                 self.nelem2 = len(self.ikle2)
@@ -258,7 +257,7 @@ class MSH(Selafin):
             .get_cpp_triangulation().get_neighbors()
         # ~~> build the enssemble of boundary segments
         # ~~> define ipobO from an arbitrary start point
-        self.ipob3 = np.ones(self.npoin3, dtype=np.int)
+        self.ipob3 = np.ones(self.npoin3, dtype=int)
         self.ipob2 = self.ipob3
 
     def put_content(self, file_name, showbar=True):

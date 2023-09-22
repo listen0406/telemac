@@ -1,14 +1,13 @@
 """
 Contains functions to plot scalar and vectors in 2d
 """
-from collections import OrderedDict
-from data_manip.formats.regular_grid import interpolate_on_grid
-from postel.deco_cbar import deco_cbar
 import numpy as np
 import matplotlib.cm as cm
 import matplotlib.tri as mtri
 import matplotlib as mpl
-import matplotlib.pyplot as plt
+
+from data_manip.formats.regular_grid import interpolate_on_grid
+from postel.deco_cbar import deco_cbar
 
 
 def set_frame_limits(mesh, margin=0.02):

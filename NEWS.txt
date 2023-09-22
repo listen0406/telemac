@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+Python: fix errors with latest versions of NumPy and Matplotlib
+
 TELEMAC-3D: fix the loss of accuracy when continuing computation with
 Spalart-Allmaras turbulence model
 

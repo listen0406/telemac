@@ -56,8 +56,8 @@ class ClassCpl2D:
         self.id_fr_co_2d = id_fr_co_2d.astype(int)
         self.nb_fr_co = len(self.id_fr_co_2d)
         self.tab_frliq = []
-        self.nb_node_loc = np.zeros(self.nb_fr_co, dtype=np.int)
-        self.nb_node_glo = np.zeros(self.nb_fr_co, dtype=np.int)
+        self.nb_node_loc = np.zeros(self.nb_fr_co, dtype=int)
+        self.nb_node_glo = np.zeros(self.nb_fr_co, dtype=int)
         nptfr = self.t2d.get('MODEL.NPTFR')
         nbor_numliq = self.t2d.get_array('MODEL.NBOR')
         numliq = self.t2d.get_array('MODEL.NUMLIQ')

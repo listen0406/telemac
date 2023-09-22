@@ -47,7 +47,7 @@ def get_tif_data_on_triangular_mesh(res, tif, translation_xy=[0, 0]):
     meshy2d = res.meshy[0:res.npoin2]
     src = rasterio.open(tif)
     ndvi = src.read(1)
-    tif_data = np.zeros(res.npoin2, dtype=np.float)
+    tif_data = np.zeros(res.npoin2, dtype=float)
 
     for j, (x_coord, y_coord) in enumerate(zip(meshx2d, meshy2d)):
         # Checking that mesh node is within tif boundary if not setting to zero
@@ -83,7 +83,7 @@ def tif_to_slf(geo_file, tif_file, tif_slf_file,
     ndvi = src.read(1)
 
     # project tif data on mesh node
-    tif_data = np.zeros(res.npoin2, dtype=np.float)
+    tif_data = np.zeros(res.npoin2, dtype=float)
 
     for j, (x_coord, y_coord) in enumerate(zip(res.meshx, res.meshy)):
         x_coord += translation_xy[0]

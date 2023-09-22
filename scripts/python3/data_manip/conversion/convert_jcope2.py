@@ -191,7 +191,7 @@ class Jcope2(object):
         ielem = 0
         pbar = ProgressBar(maxval=self.slf3d.nelem3).start()
         self.slf3d.ikle3 = np.zeros((self.slf3d.nelem3, self.slf3d.ndp3),
-                                    dtype=np.int)
+                                    dtype=int)
         npoin2 = self.slf3d.npoin2
         for k in range(1, self.slf3d.nplan):
             for i in range(1, nx1d):
@@ -223,7 +223,7 @@ class Jcope2(object):
         # ~~~~ Boundaries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         print('     +> Set Selafin ipobO')
         pbar = ProgressBar(maxval=nx1d+ny1d).start()
-        ipob2 = np.zeros(self.slf3d.npoin2, dtype=np.int)
+        ipob2 = np.zeros(self.slf3d.npoin2, dtype=int)
         # ~~> along the x-axis (lon)
         for i in range(nx1d):
             ipoin = i*ny1d
@@ -267,7 +267,7 @@ class Jcope2(object):
         knogl = dict(list(zip(knolg, list(range(len(knolg))))))
         self.mask2 = np.in1d(np.arange(len(var)), knolg)
         self.mask3 = np.tile(self.mask2, self.slf3d.nplan)
-        self.slf2d.ikle2 = - np.ones_like(mask2, dtype=np.int)
+        self.slf2d.ikle2 = - np.ones_like(mask2, dtype=int)
         for k in range(len(mask2)):
             self.slf2d.ikle2[k] = [knogl[mask2[k][0]],
                                    knogl[mask2[k][1]],
