@@ -39,7 +39,7 @@ class Conlim(object):
             self.kfrgl = dict(zip(self.bor['n']-1, range(self.nptfr)))
 
             # ~~> Filtering indices
-            self.index = np.array(range(self.nptfr), dtype=np.int)
+            self.index = np.array(range(self.nptfr), dtype=int)
         else:
             self.nptfr = 0
             self.bor = None

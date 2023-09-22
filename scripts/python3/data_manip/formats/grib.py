@@ -194,7 +194,7 @@ class Grib(object):
         ielem = 0
         pbar = ProgressBar(maxval=self.slf2d.nelem3).start()
         self.slf2d.ikle3 = np.zeros((self.slf2d.nelem3, self.slf2d.ndp3),
-                                    dtype=np.int)
+                                    dtype=int)
         if self.byrowdown:
             for j in range(1, self.ny1d):
                 for i in range(1, self.nx1d):
@@ -230,7 +230,7 @@ class Grib(object):
         pbar.finish()
 
         # ~~> Boundaries
-        self.slf2d.ipob3 = np.zeros(self.slf2d.npoin3, dtype=np.int)
+        self.slf2d.ipob3 = np.zeros(self.slf2d.npoin3, dtype=int)
 
         if self.byrowdown:
             # ~~> around the box
@@ -294,8 +294,8 @@ class Grib(object):
             break
         grbs.close()
         spec = np.zeros((nb_direct, nb_freq, self.nx1d, self.ny1d),
-                        dtype=np.float)
-        var = np.zeros((self.nx1d, self.ny1d), dtype=np.float)
+                        dtype=float)
+        var = np.zeros((self.nx1d, self.ny1d), dtype=float)
 
         print('       - Write Selafin core')
         ibar = 0
@@ -339,10 +339,10 @@ class Grib(object):
         for grb in grbs:
             self.nb_direct = grb.numberOfDirections
             self.nb_freq = grb.nb_freq
-            self.freq = np.asarray(grb.scaledFrequencies, dtype=np.float) / \
+            self.freq = np.asarray(grb.scaledFrequencies, dtype=float) / \
                 grb.frequencyScalingFactor
             #  /!? only so that TOMAWAC works
-            self.dirc = np.asarray(grb.scaledDirections, dtype=np.float) / \
+            self.dirc = np.asarray(grb.scaledDirections, dtype=float) / \
                 grb.directionScalingFactor - 7.5
             break
         grbs.close()
@@ -359,8 +359,8 @@ class Grib(object):
         self.slf2d.iparam = [0, 0, 0, 0, 0, 0, 0, 2*self.nb_direct, 0, 1]
 
         # ~~> 2D grid (spectral grid) - TODO: use numpy here !
-        self.slf2d.meshx = np.zeros(self.slf2d.npoin2, dtype=np.float)
-        self.slf2d.meshy = np.zeros(self.slf2d.npoin2, dtype=np.float)
+        self.slf2d.meshx = np.zeros(self.slf2d.npoin2, dtype=float)
+        self.slf2d.meshy = np.zeros(self.slf2d.npoin2, dtype=float)
         print('      - set the mesh')
         ipoin = 0
         pbar = ProgressBar(maxval=self.slf2d.npoin2).start()
@@ -379,7 +379,7 @@ class Grib(object):
         ielem = 0
         pbar = ProgressBar(maxval=self.slf2d.nelem3).start()
         self.slf2d.ikle3 = np.zeros((self.slf2d.nelem3, self.slf2d.ndp3),
-                                    dtype=np.int)
+                                    dtype=int)
         for j_f in range(self.nb_freq-1):
             for i_i in range(self.nb_direct):
                 self.slf2d.ikle3[ielem][0] = (i_i+1) % self.nb_direct + \
@@ -395,7 +395,7 @@ class Grib(object):
 
         # ~~> Boundaries - TODO: use numpy here !
         pbar = ProgressBar(maxval=self.nx1d+self.ny1d).start()
-        self.slf2d.ipob3 = np.zeros(self.slf2d.npoin3, dtype=np.int)
+        self.slf2d.ipob3 = np.zeros(self.slf2d.npoin3, dtype=int)
         # ~~> along the ?-axis
         for i_i in range(self.nb_direct):
             self.slf2d.ipob3[i_i] = i_i
@@ -458,7 +458,7 @@ class Grib(object):
 
         elif self.typ == 'oper':
             var2d = np.zeros((self.slf2d.nvar, self.slf2d.npoin2),
-                             dtype=np.float)
+                             dtype=float)
             grbs = pygrib.open(self.dataset[itime])
             for grb in grbs:
                 if grb.indicatorOfParameter in self.variables:
@@ -472,7 +472,7 @@ class Grib(object):
 
             spec = np.zeros((self.nb_direct, self.nb_freq,
                              self.nx1d, self.ny1d),
-                            dtype=np.float)
+                            dtype=float)
             grbs = pygrib.open(self.dataset[itime])
             ibar = 0
             maxval = self.nb_direct*self.nb_freq

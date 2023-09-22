@@ -448,7 +448,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
             if self.boundary_file is not None:
                 self._ipob3 = self.get_bnd_ipobo()
             else:
-                self._ipob3 = np.zeros((self.npoin3), dtype=np.int)
+                self._ipob3 = np.zeros((self.npoin3), dtype=int)
 
         return self._ipob3
 
@@ -779,7 +779,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         # Switching to fortran numbering
         nbor += 1
 
-        coords = np.zeros((2, self.npoin2), dtype=np.float)
+        coords = np.zeros((2, self.npoin2), dtype=float)
         coords[0, :] = self.meshx
         coords[1, :] = self.meshy
         coord = coords.reshape(self.npoin2*2)
@@ -1562,8 +1562,8 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         # variable initialised to 0 so that the class is valid for a write
         self._nptfr = 0
         self._nptir = 0
-        self._ipob3 = np.zeros((self._npoin3), dtype=np.int)
-        self._knolg = np.zeros((self._npoin3), dtype=np.int)
+        self._ipob3 = np.zeros((self._npoin3), dtype=int)
+        self._knolg = np.zeros((self._npoin3), dtype=int)
 
     def add_bnd(self, ikle, lihbor=None, liubor=None, livbor=None,
                 hbor=None, ubor=None, vbor=None, chbord=None,
@@ -1593,11 +1593,11 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         self._ipob3[self._nbor] = self._nbor+1
 
         if lihbor is None:
-            lihbor = np.ones((self._nelebd), dtype=np.int) * 2
+            lihbor = np.ones((self._nelebd), dtype=int) * 2
         if liubor is None:
-            liubor = np.ones((self._nelebd), dtype=np.int) * 2
+            liubor = np.ones((self._nelebd), dtype=int) * 2
         if livbor is None:
-            livbor = np.ones((self._nelebd), dtype=np.int) * 2
+            livbor = np.ones((self._nelebd), dtype=int) * 2
         if hbor is None:
             hbor = np.zeros((self._nelebd), dtype=np.float64)
         if ubor is None:
@@ -1607,7 +1607,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         if chbord is None:
             chbord = np.zeros((self._nelebd), dtype=np.float64)
         if litbor is None:
-            litbor = np.ones((self._nelebd), dtype=np.int) * 2
+            litbor = np.ones((self._nelebd), dtype=int) * 2
         if tbor is None:
             tbor = np.zeros((self._nelebd), dtype=np.float64)
         if atbor is None:
@@ -1615,7 +1615,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         if btbor is None:
             btbor = np.zeros((self._nelebd), dtype=np.float64)
         if color is None:
-            color = np.array([i+1 for i in range(self._nelebd)], dtype=np.int)
+            color = np.array([i+1 for i in range(self._nelebd)], dtype=int)
 
         self._bnd_info = lihbor, liubor, livbor, hbor, ubor, vbor, chbord, \
             litbor, tbor, atbor, btbor, color
