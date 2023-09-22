@@ -398,6 +398,13 @@
         ALIRE3D(9)=0
       ENDIF
 !
+!     DO NOT READ NUTILD FOR SPALART-ALLMARAS IF NOT NECESSARY
+!
+      IF(ITURBH.NE.5.AND.ITURBV.NE.5.AND.
+     &   ITURBH.NE.9.AND.ITURBV.NE.9) THEN
+        ALIRE3D(34)=0
+      ENDIF
+!
 !     DO NOT READ DYNAMIC PRESSURE IF NOT NECESSARY
 !
       IF(.NOT.NONHYD) ALIRE3D(12)=0
@@ -428,12 +435,15 @@
         IF(TROUVE(8).EQ.1.AND.TROUVE(9).EQ.1) THEN
           AKEP=.FALSE.
           AKOM=.FALSE.
-          AKSA=.FALSE.
           IF(ITURBV.NE.6) THEN
 !           WILL BE USED BY FIRST CALL TO PREADV
             CALL OS('X=Y     ',X=AKN,Y=AK)
             CALL OS('X=Y     ',X=EPN,Y=EP)
           ENDIF
+        ENDIF
+!
+        IF(TROUVE(34).EQ.1) THEN
+          AKSA=.FALSE.
           CALL OS('X=Y     ',X=NUN,Y=NU)
         ENDIF
 !

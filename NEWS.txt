@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D: fix the loss of accuracy when continuing computation with
+Spalart-Allmaras turbulence model
+
 TOMAWAC: add surface rollers energy balance
 New keywords:
  - SURFACE ROLLERS
