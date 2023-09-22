@@ -248,7 +248,7 @@ class Polygons(object):
         if select == None:
             select = range(self.npoly)
         # TODO: take sperical coordinate into account
-        areas = np.zeros(len(select), dtype=np.float)
+        areas = np.zeros(len(select), dtype=float)
         for i, ipoly in enumerate(select):
             # ~~> compute the area only for closed polygons
             if self.object.type[ipoly] in [1, 2]:

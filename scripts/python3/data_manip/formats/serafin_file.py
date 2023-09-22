@@ -261,19 +261,19 @@ class SerafinFile():
         f = self.__file_bnd
         lines = f.readlines()
         self.__nptfr = len(lines)
-        self.__lihbor = np.zeros((self.__nptfr), dtype=np.int)
-        self.__liubor = np.zeros((self.__nptfr), dtype=np.int)
-        self.__livbor = np.zeros((self.__nptfr), dtype=np.int)
+        self.__lihbor = np.zeros((self.__nptfr), dtype=int)
+        self.__liubor = np.zeros((self.__nptfr), dtype=int)
+        self.__livbor = np.zeros((self.__nptfr), dtype=int)
         self.__hbor = np.zeros((self.__nptfr), dtype=np.float64)
         self.__ubor = np.zeros((self.__nptfr), dtype=np.float64)
         self.__vbor = np.zeros((self.__nptfr), dtype=np.float64)
         self.__chbord = np.zeros((self.__nptfr), dtype=np.float64)
-        self.__litbor = np.zeros((self.__nptfr), dtype=np.int)
+        self.__litbor = np.zeros((self.__nptfr), dtype=int)
         self.__tbor = np.zeros((self.__nptfr), dtype=np.float64)
         self.__atbor = np.zeros((self.__nptfr), dtype=np.float64)
         self.__btbor = np.zeros((self.__nptfr), dtype=np.float64)
-        self.__nbor = np.zeros((self.__nptfr), dtype=np.int)
-        self.__color = np.zeros((self.__nptfr), dtype=np.int)
+        self.__nbor = np.zeros((self.__nptfr), dtype=int)
+        self.__color = np.zeros((self.__nptfr), dtype=int)
 
         for i, line in enumerate(lines):
             if line == '\n':
@@ -562,7 +562,7 @@ class SerafinFile():
 
         @returns The connectivity array for the boundary elements
         """
-        ikle_bnd = np.zeros((self.__nptfr, 1), dtype=np.int)
+        ikle_bnd = np.zeros((self.__nptfr, 1), dtype=int)
         ikle_bnd[:, 0] = self.__nbor
         return ikle_bnd
 
