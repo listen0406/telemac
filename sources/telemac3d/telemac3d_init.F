@@ -399,11 +399,16 @@
         ALIRE3D(9)=0
       ENDIF
 !
-!     DO NOT READ NUTILD FOR SPALART-ALLMARAS IF NOT NECESSARY
+!     READ NUTILD FOR SPALART-ALLMARAS
 !
-      IF(ITURBH.NE.5.AND.ITURBV.NE.5.AND.
-     &   ITURBH.NE.9.AND.ITURBV.NE.9) THEN
-        ALIRE3D(34)=0
+      IF(ITURBH.EQ.5.OR.ITURBV.EQ.5.OR.ITURBH.EQ.9.OR.ITURBV.EQ.9) THEN
+        ALIRE3D(34)=1
+      ENDIF
+!
+!     READ ROTAT FOR K-OMEGA
+!
+      IF(ITURBH.EQ.7.OR.ITURBV.EQ.7) THEN
+        ALIRE3D(35)=1
       ENDIF
 !
 !     DO NOT READ DYNAMIC PRESSURE IF NOT NECESSARY
@@ -749,9 +754,17 @@
       ENDIF
 !
       IF((ITURBV.EQ.7.OR.ITURBH.EQ.7).AND.AKOM) THEN
-        CALL OS('X=C     ',X=AK,C=KMIN)
-        CALL OS('X=C     ',X=EP,C=EMIN)
-        CALL OS('X=0     ',X=ROTAT)
+        IF(DEBU.OR.(.NOT.DEBU.AND.TROUVE(8).NE.1)) THEN
+          CALL OS('X=C     ',X=AK,C=KMIN)
+        ENDIF
+        IF(DEBU.OR.(.NOT.DEBU.AND.TROUVE(9).NE.1)) THEN
+          CALL OS('X=C     ',X=EP,C=EMIN)
+        ENDIF
+        IF(DEBU.OR.(.NOT.DEBU.AND.TROUVE(35).NE.1)) THEN
+          CALL OS('X=0     ',X=ROTAT)
+        ENDIF
+        CALL OS('X=Y     ',X=AKN,Y=AK)
+        CALL OS('X=Y     ',X=EPN,Y=EP)
       ENDIF
 !
 !-----------------------------------------------------------------------
