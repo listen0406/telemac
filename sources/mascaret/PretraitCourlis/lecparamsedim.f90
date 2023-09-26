@@ -354,11 +354,12 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     ConsConv%ParamW               = MOTREA(ADRESS(2,701))
     ConsConv%LimiteurPente        = MOTLOG(ADRESS(3,703))
 
-    if (ConsConv%Scheconv > 4) Then
+    if (ConsConv%Scheconv > 5) Then
+      ! ML: Scheconv = 5 pour le cas du passage torrentiel
       Erreur%Numero = 508
       Erreur%ft   = err_508
       Erreur%ft_c = err_508c
-      call TRAITER_ERREUR  (Erreur, 'Schema de convection', '< ou egal a 4')
+      call TRAITER_ERREUR  (Erreur, 'Schema de convection', '< ou egal a 5')
       return
     endif
 

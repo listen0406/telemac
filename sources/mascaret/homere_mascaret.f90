@@ -2749,6 +2749,13 @@ program HOMERE_MASCARET
     If (suspension_option) Then
       CVase(:)                  = CVaseIni(:)
       CSable(:)                 = CSableIni(:)
+      ! ML: passage torrentiel
+      IF (ConsConv%Scheconv == 5 .AND. Noyau /= NOYAU_MASCARET) THEN
+         PRINT *, "ERREUR: l'option 5 du schéma de convection dans Courlis" 
+         PRINT *, "   ne peut être utilisée qu'avec le noyau transcritique"
+         STOP
+      END IF
+      !
     else
       CVase(:)                  = W0
       CSable(:)                 = W0

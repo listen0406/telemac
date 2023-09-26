@@ -107,6 +107,10 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
 use M_CalcApport_I
 use M_Convec_I
 use M_Sedimento_I
+! ML: passage torrentiel
+use M_Convec_Transcritic_I
+use M_Sedimento_Transcritic_I
+!
 use M_Diffu_I
 
 !=========================================================================
