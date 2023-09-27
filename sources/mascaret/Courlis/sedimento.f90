@@ -288,71 +288,137 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
 
     ! Traitement du depot
     ! -------------------
+    IF (depot_implicite) THEN ! ML: schema implicite
+       ! Cas des sables
+       if (CalcSable) then
+          Do j = LimiteDepotG(i), LimiteDepotD(i)
+             Depo  = W0 !chb
+             HDepo = W0 !chb
+             If (Cs > Ceq(j,i)) Then
+                If (j == 1) Then
+                   dxj = (Xj(2) - Xj(1)) / W2
+                Else If (j == NPt) Then
+                   dxj = (Xj(NPt) - Xj(NPt-1)) / W2
+                Else
+                   dxj = (Xj(j+1) - Xj(j-1)) / W2
+                Endif
+                
+                Cf = CoucheSed(2)%Cfond
+                W  = CoucheSed(2)%Wc
+                
+                Flux   = W * (Cs - Ceq(j,i))
+                Depo   = -Flux * dxj
+                VolDep = -Depo * Dt / Cf
+                HDepo  = VolDep / dxj
+                
+                ProfilCourlis(i)%Z(2,j) = ProfilCourlis(i)%Z(2,j) + HDepo
+                ProfilCourlis(i)%Z(1,j) = ProfilCourlis(i)%Z(1,j) + HDepo
+                DeltaH(j,i) = DeltaH(j,i) + HDepo
+                QSableCouche(2,i) = QSableCouche(2,i) + Depo
+                
+             Endif
+             ! fin boucle cas des sables
+          Enddo
+       Endif
 
-    ! Cas des sables
-    if (CalcSable) then
-      Do j = LimiteDepotG(i), LimiteDepotD(i)
-        Depo  = W0 !chb
-        HDepo = W0 !chb
-        If (Cs > Ceq(j,i)) Then
-          If (j == 1) Then
-            dxj = (Xj(2) - Xj(1)) / W2
-          Else If (j == NPt) Then
-            dxj = (Xj(NPt) - Xj(NPt-1)) / W2
-          Else
-            dxj = (Xj(j+1) - Xj(j-1)) / W2
+       ! Cas des vases
+       Do j = LimiteDepotG(i), LimiteDepotD(i)
+          
+          Depo  = W0 !chb
+          HDepo = W0 !chb
+
+          If (TauH(j,i) <= Tcd) Then
+
+             If (j == 1) Then
+                dxj = (Xj(2) - Xj(1)) / W2
+             Else If (j == NPt) Then
+                dxj = (Xj(NPt) - Xj(NPt-1)) / W2
+             Else
+                dxj = (Xj(j+1) - Xj(j-1)) / W2
+             Endif
+             
+             Cf = CoucheSed(1)%Cfond
+             W  = CoucheSed(1)%Wc
+             
+             Flux   = W * Cv * (W1 - (TauH(j,i) / Tcd))
+             Depo   = - max(W0, Flux * dxj)
+             VolDep = -Depo * Dt / Cf
+             HDepo  = VolDep / dxj
+             
+             ProfilCourlis(i)%Z(1,j) = ProfilCourlis(i)%Z(1,j) + HDepo
+             DeltaH(j,i) = DeltaH(j,i) + HDepo
+             QVaseCouche(1,i) = QVaseCouche(1,i) + Depo
+
           Endif
+          ! Fin boucle - cas des vases
+       Enddo
+    ELSE ! schema explicite
 
-          Cf = CoucheSed(2)%Cfond
-          W  = CoucheSed(2)%Wc
+       ! Cas des sables
+       if (CalcSable) then
+          Do j = LimiteDepotG(i), LimiteDepotD(i)
+             Depo  = W0 !chb
+             HDepo = W0 !chb
+             If (Cs > Ceq(j,i)) Then
+                If (j == 1) Then
+                   dxj = (Xj(2) - Xj(1)) / W2
+                Else If (j == NPt) Then
+                   dxj = (Xj(NPt) - Xj(NPt-1)) / W2
+                Else
+                   dxj = (Xj(j+1) - Xj(j-1)) / W2
+                Endif
+                
+                Cf = CoucheSed(2)%Cfond
+                W  = CoucheSed(2)%Wc
+                
+                Flux   = W * (Cs - Ceq(j,i))
+                Depo   = -Flux * dxj
+                VolDep = -Depo * Dt / Cf
+                HDepo  = VolDep / dxj
+                
+                ProfilCourlis(i)%Z(2,j) = ProfilCourlis(i)%Z(2,j) + HDepo
+                ProfilCourlis(i)%Z(1,j) = ProfilCourlis(i)%Z(1,j) + HDepo
+                DeltaH(j,i) = DeltaH(j,i) + HDepo
+                QSableCouche(2,i) = QSableCouche(2,i) + Depo
+                
+             Endif
+             ! fin boucle cas des sables
+          Enddo
+       Endif
 
-          Flux   = W * (Cs - Ceq(j,i))
-          Depo   = -Flux * dxj
-          VolDep = -Depo * Dt / Cf
-          HDepo  = VolDep / dxj
+       ! Cas des vases
+       Do j = LimiteDepotG(i), LimiteDepotD(i)
+          
+          Depo  = W0 !chb
+          HDepo = W0 !chb
 
-          ProfilCourlis(i)%Z(2,j) = ProfilCourlis(i)%Z(2,j) + HDepo
-          ProfilCourlis(i)%Z(1,j) = ProfilCourlis(i)%Z(1,j) + HDepo
-          DeltaH(j,i) = DeltaH(j,i) + HDepo
-          QSableCouche(2,i) = QSableCouche(2,i) + Depo
+          If (TauH(j,i) <= Tcd) Then
 
-        Endif
-      ! fin boucle cas des sables
-      Enddo
-    Endif
+             If (j == 1) Then
+                dxj = (Xj(2) - Xj(1)) / W2
+             Else If (j == NPt) Then
+                dxj = (Xj(NPt) - Xj(NPt-1)) / W2
+             Else
+                dxj = (Xj(j+1) - Xj(j-1)) / W2
+             Endif
+             
+             Cf = CoucheSed(1)%Cfond
+             W  = CoucheSed(1)%Wc
+             
+             Flux   = W * Cv * (W1 - (TauH(j,i) / Tcd))
+             Depo   = - max(W0, Flux * dxj)
+             VolDep = -Depo * Dt / Cf
+             HDepo  = VolDep / dxj
+             
+             ProfilCourlis(i)%Z(1,j) = ProfilCourlis(i)%Z(1,j) + HDepo
+             DeltaH(j,i) = DeltaH(j,i) + HDepo
+             QVaseCouche(1,i) = QVaseCouche(1,i) + Depo
 
-    ! Cas des vases
-    Do j = LimiteDepotG(i), LimiteDepotD(i)
-
-      Depo  = W0 !chb
-      HDepo = W0 !chb
-
-      If (TauH(j,i) <= Tcd) Then
-
-        If (j == 1) Then
-          dxj = (Xj(2) - Xj(1)) / W2
-        Else If (j == NPt) Then
-          dxj = (Xj(NPt) - Xj(NPt-1)) / W2
-        Else
-          dxj = (Xj(j+1) - Xj(j-1)) / W2
-        Endif
-
-        Cf = CoucheSed(1)%Cfond
-        W  = CoucheSed(1)%Wc
-
-        Flux   = W * Cv * (W1 - (TauH(j,i) / Tcd))
-        Depo   = - max(W0, Flux * dxj)
-        VolDep = -Depo * Dt / Cf
-        HDepo  = VolDep / dxj
-
-        ProfilCourlis(i)%Z(1,j) = ProfilCourlis(i)%Z(1,j) + HDepo
-        DeltaH(j,i) = DeltaH(j,i) + HDepo
-        QVaseCouche(1,i) = QVaseCouche(1,i) + Depo
-
-      Endif
-    ! Fin boucle - cas des vases
-    Enddo
-
+          Endif
+          ! Fin boucle - cas des vases
+       Enddo
+    END IF
+    
     ! Traitement de l'erosion - determination de l'erosion potentielle
     ! ----------------------------------------------------------------
     Do j = LimiteDepotG(i), LimiteDepotD(i)

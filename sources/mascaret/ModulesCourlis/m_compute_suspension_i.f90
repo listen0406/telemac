@@ -35,6 +35,9 @@ Subroutine compute_suspension (  &
     Sm0            ,  & ! Surface mouillee a t
     Sm1            ,  & ! Surface mouillee a t+dt
     Vit1           ,  & ! Vitesse moyenne par section a t+dt
+    ! ML: passage torrentiel
+    DebitFlux      ,  & ! Flux de masse aux interface calculé par Mascaret
+    !
     Pm1            ,  & ! Perimetre mouille a t+dt
     CnuxV          ,  & ! Coefficient de diffusion vases
     CnuxS          ,  & ! Coefficient de diffusion Sables
@@ -88,10 +91,6 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
 use M_CalcApport_I
 use M_Convec_I
 use M_Sedimento_I
-! ML: passage torrentiel
-use M_Convec_Transcritic_I
-use M_Sedimento_Transcritic_I
-!
 use M_Diffu_I
 
 !=========================================================================
@@ -133,7 +132,8 @@ use M_Diffu_I
   real(DOUBLE)             , dimension(:,:), intent(inout) :: DeltaH
   type(CONSTANTES_TRACER_T), intent(inout)                 :: ConsConv
   real(DOUBLE)             , dimension(:)  , intent(inout) :: Vit1
-
+  real(DOUBLE)             , dimension(:)  , intent(in   ) :: DebitFlux
+  
 ! Variables locales
   integer :: i, k   ! Compteurs
   integer :: NbProfil   ! Nombre de profils

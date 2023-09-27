@@ -2933,6 +2933,9 @@ program HOMERE_MASCARET
         Sm0Courlis       ,  & ! Surface mouillee a t
         Sm1Courlis       ,  & ! Surface mouillee a t+Dt
         Vit1Courlis      ,  & ! Vitesse moyenne par section
+        ! ML: passage torrentiel
+        DebitFlux        ,  & ! Flux de masse aux interface calculé par Mascaret
+        !
         Zsl1Courlis      ,  & ! Cote de la surface libre
         Pm1Courlis       ,  & ! Perimetre mouille
         CnuxV            ,  & ! Coefficient de diffusion vase

@@ -7,6 +7,9 @@ Subroutine Convec       (  &
     Sm0             ,  & ! Surface mouillee a t
     Sm1             ,  & ! Surface mouillee a t+dt
     V1              ,  & ! Vitesse a t+dt
+    ! ML: passage torrentiel
+    DebitFlux       ,  & ! Flux de masse aux interface calculé par Mascaret
+    !
     Dt              ,  & ! Pas de temps
     ConsConv        ,  & ! constantes de la convection
     Erreur          )    ! Erreur
@@ -38,6 +41,10 @@ use M_HYP1FA_I
 use M_GODUNOV_I
 use M_MUSCL_HANCOCK_I
 
+! ML: passage torrentiel
+use M_CONVEC_TRANSCRITIC_I
+!
+
 use M_ERREUR_T            ! Type ERREUR_T
 use M_MESSAGE_C           ! Messages d'erreur
 use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
@@ -59,6 +66,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
   real(DOUBLE)              , intent(in   ) :: CL_amont
 
   real(DOUBLE), dimension(:) , intent(inout)::  V1
+  real(DOUBLE), dimension(:) , intent(in  ) :: DebitFlux
 
 ! Variables de sortie
   real(DOUBLE), dimension(:), intent(  out) :: T2
@@ -186,8 +194,16 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
             call GODUNOV(T2,T1,V1,CG,CD,Absc,DT,IM,FLUENT,FLUSOR,Erreur)
           elseif ((ConsConv%ordreVF == 2) .OR. (ConsConv%ordreVF == 3)) then
         call MUSCL_HANCOCK(T2,T1,V1,ConsConv,CG,CD,Absc,DT,IM,FLUENT,FLUSOR,Erreur)
-      endif
-    end if
+     endif
+
+  elseif (ConsConv%Scheconv == 5) then ! ML: passage torrentiel
+     CG = CL_amont * Sm1(1) ! cond lim amont
+     CD = W0                ! cond lim aval nulle
+     do i = 1,IM
+        T1(i) = Sm0(i) * Conc(i)
+     end do
+     ! call CONVEC_TRANSCRITIC ( )
+  end if
 
   end if
 
