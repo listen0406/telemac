@@ -332,6 +332,7 @@ use M_MY_GLOBAL_VAR_SED
       LimiteSable   ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
       CalcSable     ,  & ! choix du calcul avec sable
       tau_option    ,  & ! formule de calcul de la contrainte
+      depot_implicite, & ! ML: schema implicite pour le depot
       Erreur        )
     If (Erreur%Numero /= 0) Then
       return

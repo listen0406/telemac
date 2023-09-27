@@ -45,6 +45,7 @@ Subroutine compute_suspension (  &
     LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
     CalcSable      ,  & ! choix du calcul avec sable
     tau_option     ,  & ! formule de calcul de la contrainte
+    depot_implicite,  & ! ML: schema implicite pour le depot
     Erreur         )
 
 !*************************************************************************
@@ -104,7 +105,7 @@ use M_Diffu_I
   real(DOUBLE)             :: TempsCourlis, DtCourlis
   real(DOUBLE), intent(in) :: CnuxV
   real(DOUBLE), intent(in) :: CnuxS
-  logical                  :: CalcSable, tau_option
+  logical                  :: CalcSable, tau_option, depot_implicite
 
   real(DOUBLE)    , dimension(:) , intent(in   ) :: Zsurf1, Sm0, Sm1, Pm1
   real(DOUBLE)                   , intent(in   ) :: LimiteSable
