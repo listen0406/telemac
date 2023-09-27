@@ -77,7 +77,7 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   logical             :: CalcSable, tau_option, depot_implicite
 
   type(COUCHE_T),         dimension(:) , intent(in   )  :: CoucheSed
-  real(DOUBLE),           dimension(:) , intent(in   )  :: CVase, CSable
+  real(DOUBLE),           dimension(:) , intent(inout)  :: CVase, CSable
   real(DOUBLE),           dimension(:) , intent(in   )  :: Zsurf, Vitesse
   real(DOUBLE),           dimension(:) , intent(in   )  :: SurfMouil
   real(DOUBLE),           dimension(:) , intent(in   )  :: PerimMouil
