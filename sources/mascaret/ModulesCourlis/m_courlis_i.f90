@@ -35,6 +35,9 @@ Subroutine Courlis  (  &
   Sm0             ,  & ! Surface mouillee a t
   Sm1             ,  & ! Surface mouillee a t+DtCourlis
   Vit1            ,  & ! Vitesse moyenne par section a t+DtCourlis
+  ! ML: passage torrentiel
+  DebitFlux       ,  & ! Flux de masse aux interface calculé par Mascaret
+  !
   Zsurf1          ,  & ! Cote de la surface libre a t+DtCourlis
   Pm1             ,  & ! Perimetre mouille a t+DtCourlis
   CnuxV           ,  & ! Coefficient de diffusion vases
@@ -148,6 +151,7 @@ use M_MY_GLOBAL_VAR_SED
   real(DOUBLE)          , dimension(:)  , intent(  out) :: CeqMoy
 !  real(DOUBLE)          , dimension(:,:), intent(inout) :: DeltaH
   real(DOUBLE)          , dimension(:)  , intent(inout) :: Vit1
+  real(DOUBLE)          , dimension(:)  , intent(in   ) :: DebitFlux
 
   integer               , dimension(:,:), intent(inout) :: SurPl
 
