@@ -98,7 +98,7 @@ Subroutine Sedimento (  &
   real(DOUBLE)                            :: V, Sm, Rh, Rh43, Rh13, Zsl, H            ! variables hydrauliques du profil
   real(DOUBLE)                            :: Cv, Cs                                   ! concentrations en suspension au profil i
   real(DOUBLE)                            :: dxj                                      ! pas d'abscisse angulaire du profil
-  real(DOUBLE)                            :: ldv, lds                                 ! sommes des dxj  
+  real(DOUBLE)                            :: ldv, lds                                 ! sommes des dxj
   real(DOUBLE), dimension(:), allocatable :: dx                                       ! tableau des dxj
   real(DOUBLE)                            :: Kp, Kt, Tce, M, d50, Cf, W, Tcd, Ps      ! parametres sedimentaires de la couche affleurante
   real(DOUBLE)                            :: TaH, TauHMa, TauHMo                      ! variables intermediaires de calcul
@@ -115,13 +115,11 @@ Subroutine Sedimento (  &
   real(DOUBLE), dimension(:), allocatable :: Xj                                       ! abscisse transversale du profil en cours et nombre de Froude
   integer     , dimension(:), allocatable :: Couche                                   ! numero de la 1ere couche non vide en chaque point de profil
   real(DOUBLE), dimension(:), allocatable :: ErosPot                                  ! flux d'erosion potentiel en chaque pt du profil
-  
+
   ! Traitement des erreurs
   type(ERREUR_T), intent(inout) :: Erreur
   integer                       :: retour            ! Code de retour de la fonction read, allocate
   character(132)                :: arbredappel_old   ! Ancien arbre d'appel
-
-  integer, parameter :: lissage = 1
 
   !=========================================================================
 
@@ -528,6 +526,7 @@ Subroutine Sedimento (  &
                     Tce = 1.e+6_DOUBLE
                     M   = W0
                  End If
+
               Else
                  Tce = 1.e+6_DOUBLE
                  M   = W0
