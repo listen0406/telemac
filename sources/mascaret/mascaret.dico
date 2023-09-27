@@ -5563,6 +5563,22 @@ AIDE = 'Choix de la formule pour le calcul de la contrainte'
 AIDE1 = 'Choice of the formula for shear stress computation'
 PATHNODE = 'parametresCas/parametresSedimentaires/shearformula'
 /
+NOM = 'OPTION DE DEPOT IMPLICITE'
+NOM1 = 'OPTION DE DEPOT IMPLICITE'
+TYPE = LOGICAL
+INDEX = 609
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'depot\_implicite'
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';''
+NIVEAU = 0
+AIDE = 'Choix du schema implicite pour le depot'
+AIDE1 = 'Choice of an implicit scheme for deposition'
+PATHNODE = 'parametresCas/parametresSedimentaires/couchesSedimentaires/
+shearformula'
+/
 NOM = 'STRICKLER DE PEAU'
 NOM1 = 'SKIN FRICTION COEFFICIENT'
 TYPE = REAL

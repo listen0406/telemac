@@ -265,6 +265,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     round_precision = MOTINT(ADRESS(1,680))
 
     tau_option = MOTLOG(ADRESS(3,608))
+    depot_implicite = MOTLOG(ADRESS(3,609)) ! ML: schema implicite pour le depot
 
     WRITE(*,*)
 
