@@ -1,6 +1,9 @@
 Release V8P4R1 (10/11/2023)
 ===========================
 
+TELEMAC-3D: fix the loss of accuracy when continuing computation with
+k-epsilon or k-omega turbulence model + hydrostatic version
+
 BIEF: fix shift index when reading BINARY ATMOSPHERIC DATA FILE and using
 GET_DATA_VALUE subroutine from METEO_TELEMAC module
 
