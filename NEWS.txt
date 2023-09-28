@@ -2,6 +2,9 @@ Latest developments on main
 ===========================
 
 TELEMAC-3D: fix the loss of accuracy when continuing computation with
+k-epsilon or k-omega turbulence model + hydrostatic version
+
+TELEMAC-3D: fix the loss of accuracy when continuing computation with
 k-omega turbulence model
 
 Python: fix errors with latest versions of NumPy and Matplotlib
