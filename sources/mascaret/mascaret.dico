@@ -5563,8 +5563,8 @@ AIDE = 'Choix de la formule pour le calcul de la contrainte'
 AIDE1 = 'Choice of the formula for shear stress computation'
 PATHNODE = 'parametresCas/parametresSedimentaires/shearformula'
 /
-NOM = 'OPTION DE DEPOT IMPLICITE'
-NOM1 = 'OPTION DE DEPOT IMPLICITE'
+NOM = 'TRAITEMENT IMPLICITE DE DEPOT'
+NOM1 = 'TRAITEMENT IMPLICITE DE DEPOT'
 TYPE = LOGICAL
 INDEX = 609
 TAILLE = 1

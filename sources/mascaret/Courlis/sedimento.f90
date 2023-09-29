@@ -1,5 +1,5 @@
 Subroutine Sedimento (  &
-
+     
      QVaseCouche    ,  & ! Flux de depot des vases par couche (> 0 depot, < 0 erosion)
      QSableCouche   ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
      TauH           ,  & ! Contrainte hydraulique locale (depend du tirant d'eau local)
@@ -100,7 +100,7 @@ Subroutine Sedimento (  &
   real(DOUBLE)                            :: V, Sm, Rh, Rh43, Rh13, Zsl, H            ! variables hydrauliques du profil
   real(DOUBLE)                            :: Cv, Cs                                   ! concentrations en suspension au profil i
   real(DOUBLE)                            :: dxj                                      ! pas d'abscisse angulaire du profil
-  real(DOUBLE)                            :: ldv, lds                                 ! sommes des dxj
+  real(DOUBLE)                            :: ldv, lds                                 ! sommes des dxj  
   real(DOUBLE), dimension(:), allocatable :: dx                                       ! tableau des dxj
   real(DOUBLE)                            :: Kp, Kt, Tce, M, d50, Cf, W, Tcd, Ps      ! parametres sedimentaires de la couche affleurante
   real(DOUBLE)                            :: TaH, TauHMa, TauHMo                      ! variables intermediaires de calcul
@@ -261,13 +261,16 @@ Subroutine Sedimento (  &
         !chb_27-02-2008 Engelund-Hansen prend en compte une contrainte totale et non efficace
         !MS2018 ==> alpha = 0 dans ce cas (? a confirmer)
         ! ML: le traitement implicite du depot de sable necessite une Ce constant
-        ! sur la section, donc une contrainte TaE constante
+        ! sur la section, donc une contrainte TaE constante 
         TaE = Rho * Gpes * V*V / (Kt*Kt * Rh13) ! OK pour traitement implicite
         !MS2019 glute pour le cas d50 = 0, probleme lecture d50 dans fichier cas ?
         If (d50.GT.0.0) Then
-           Qv  = 0.05_DOUBLE * sqrt(d50 / Gpes / 1.6_DOUBLE) * &
-                Kt * Kt * Rh13 / (Rho*Gpes) * &
-                (TaE**W52) / (((RhoS-Rho) * Gpes * d50)**W32)
+           !Qv  = 0.05_DOUBLE * sqrt(d50 / Gpes / 1.6_DOUBLE) * &
+           !     Kt * Kt * Rh13 / (Rho*Gpes) * &
+           !     (TaE**W52) / (((RhoS-Rho) * Gpes * d50)**W32)
+           ! ML: la formule simplifiée ci-dessus est faute par rapport à Engelund-Hansen !
+           Qv  = 0.05_DOUBLE * sqrt((RhoS-Rho) * d50**3 / Gpes) * &
+                Kt * Kt * Rh13 * (TaE / ( (RhoS-Rho) * Gpes * d50) )**W52
         Else
            !WRITE(*,*) j, d50, k, couche(j)
            Qv  = 0.0
@@ -303,7 +306,7 @@ Subroutine Sedimento (  &
 
      ! Traitement du depot
      ! -------------------
-     IF (depot_implicite .AND. Sm > EPS8) THEN ! ML: schema implicite
+     IF (depot_implicite) THEN ! ML: schema implicite
         ! Cas des sables
         if (CalcSable) then
            ! 1- calcul de dx seulement sur les mailles où le depot a lieu
@@ -335,10 +338,10 @@ Subroutine Sedimento (  &
               ! 2- implicitation du depot de
               CeqMo = CeqMo / lds ! concentration critique en moyenne
               ! schema implicite
-              CSable(i) = ( Cs + Dt*W*lds*CeqMo ) / ( W1 + Dt*W*lds )
+              CSable(i) = ( Sm*Cs + Dt*W*lds*CeqMo ) / ( Sm + Dt*W*lds )
 
               ! 3- calcul du flux de depot sur les points du profil
-              Cs = CSable(i) ! mise à jour Cv après implicitation
+              Cs = CSable(i) ! mise à jour de Cs après implicitation
               Do j = LimiteDepotG(i), LimiteDepotD(i)
                  dxj = dx(j) ! restaurer dxj
                  If (dxj > W0) Then ! depot sur ce point
@@ -383,10 +386,10 @@ Subroutine Sedimento (  &
 
         If (ldv > W0) Then
            ! 2- implicitation du depot de vases
-           CVase(i) = Cv / (W1 + Dt*W*ldv/Sm) ! schema implicite
+           CVase(i) = Sm*Cv / (Sm + Dt*W*ldv) ! schema implicite
 
            ! 3- calcul du flux de depot sur les points du profil
-           Cv = CVase(i) ! mise à jour Cv après implicitation
+           Cv = CVase(i) ! mise à jour de Cv après implicitation
            Do j = LimiteDepotG(i), LimiteDepotD(i)
               dxj = dx(j) ! restaurer dxj
               If (dxj > W0) Then ! depot sur ce point
@@ -495,12 +498,24 @@ Subroutine Sedimento (  &
 
            Else
 
-              If ((j > 1 ) .and. (Couche(j-1) /= 0)) Then
-                 Tce = CoucheSed(Couche(j-1))%TauCE
-                 M   = CoucheSed(Couche(j-1))%Mpart
-              Else If ((j < NPt) .and. (Couche(j+1) /= 0)) Then
-                 Tce = CoucheSed(Couche(j+1))%TauCE
-                 M   = CoucheSed(Couche(j+1))%Mpart
+              !If ((j > 1 ) .and. (Couche(j-1) /= 0)) Then ! ML bug quand j=1
+              !   Tce = CoucheSed(Couche(j-1))%TauCE
+              !   M   = CoucheSed(Couche(j-1))%Mpart
+              !Else If ((j < NPt) .and. (Couche(j+1) /= 0)) Then ! bug quand j=NPt
+              !   Tce = CoucheSed(Couche(j+1))%TauCE
+              !   M   = CoucheSed(Couche(j+1))%Mpart
+              ! ML
+              If (j > 1 .and. j < NPt) Then
+                 If (Couche(j-1) /= 0) Then
+                    Tce = CoucheSed(Couche(j-1))%TauCE
+                    M   = CoucheSed(Couche(j-1))%Mpart
+                 Else If (Couche(j+1) /= 0) Then
+                    Tce = CoucheSed(Couche(j+1))%TauCE
+                    M   = CoucheSed(Couche(j+1))%Mpart
+                 Else
+                    Tce = 1.e+6_DOUBLE
+                    M   = W0
+                 End If
               Else
                  Tce = 1.e+6_DOUBLE
                  M   = W0

@@ -135,7 +135,8 @@ use M_TRAITER_ERREUR_I ! Traitement de l'errreur
     ! Rive Droite
     ! -----------
     PtRiveD(i)=ProfilCourlis(i)%X(NbPts)
-
+    ! ML: faut-il parcourir au sens inverse, de Nbts à 2 car dans le cas des
+    ! chenaux, le boucle ci-dessous donne PtRiveD = le bord droit du 1er chenal 
     Do j = 1, NbPts-1
 
       If ((Zsurf(i) >  ProfilCourlis(i)%Z(1,j  )).AND. &
@@ -167,6 +168,8 @@ use M_TRAITER_ERREUR_I ! Traitement de l'errreur
     ! TEST POUR SAVOIR SI LES POINTS PtRiveG ET PtRiveD NE CORRESPONDENT PAS A
     ! DES NOEUDS EXISTANTS. (PROBLEME POUR LE FICHIER RUBENS)
     !
+    ! ML: comment justifier la valeur de EpsI ? (Car pour une résolution fine
+    ! des profils en travers ( < EpsI) PtRiveG n'est plus bon.
     Do j = 1, NbPts
       If (PtRiveG(i) == ProfilCourlis(i)%X(j)) PtRiveG(i) = PtRiveG(i) + EpsI
       If (PtRiveD(i) == ProfilCourlis(i)%X(j)) PtRiveD(i) = PtRiveD(i) - EpsI
