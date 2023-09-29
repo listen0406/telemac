@@ -98,7 +98,7 @@ Subroutine Sedimento (  &
   real(DOUBLE)                            :: V, Sm, Rh, Rh43, Rh13, Zsl, H            ! variables hydrauliques du profil
   real(DOUBLE)                            :: Cv, Cs                                   ! concentrations en suspension au profil i
   real(DOUBLE)                            :: dxj                                      ! pas d'abscisse angulaire du profil
-  real(DOUBLE)                            :: ldv, lds                                 ! sommes des dxj
+  real(DOUBLE)                            :: ldv, lds                                 ! sommes des dxj  
   real(DOUBLE), dimension(:), allocatable :: dx                                       ! tableau des dxj
   real(DOUBLE)                            :: Kp, Kt, Tce, M, d50, Cf, W, Tcd, Ps      ! parametres sedimentaires de la couche affleurante
   real(DOUBLE)                            :: TaH, TauHMa, TauHMo                      ! variables intermediaires de calcul
@@ -295,6 +295,7 @@ Subroutine Sedimento (  &
         else
           Ce = RhoS * Qv * (Xj(LimiteDepotD(i))-Xj(LimiteDepotG(i))) / (Sm*V)
         end if
+
         Ceq(j,i) = Ce
         CeqMo = CeqMo + Ce
         ! Effective friction stress for section/maximum/average
