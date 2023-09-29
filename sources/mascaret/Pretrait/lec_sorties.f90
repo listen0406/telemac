@@ -165,7 +165,7 @@ subroutine LEC_SORTIES( &
 
    VarSto(VAR_QDEV) = .true.
    VarSto(VAR_Q)    = .true.
-   VarSto(VAR_Debi) = .false.
+   VarSto(VAR_Debi) = .true. ! ML .false.
    VarSto(VAR_YVRAI) = .false.
    VarSto(VAR_QVRAI) = .false.
 
