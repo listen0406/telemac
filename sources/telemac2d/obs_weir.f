@@ -485,12 +485,14 @@
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
       INTEGER JPAIR,NT
-      INTEGER JPOIN,KPOIN,WAVE, PU,PD
+      INTEGER JPOIN,KPOIN,WAVE, PU,PD, N1LAX,N2LAX
       DOUBLE PRECISION HU,HD,UU,UD,VU,VD,UVU,UVD, QIJ,WIDTH,SUMQ
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       NT = GEO%NPOIN
+      N1LAX = GEO%N1LAX
+      N2LAX = GEO%N2LAX
       SUMQ = 0.D0
 !
       DO JPAIR = 1,GEO%NPAIRS
