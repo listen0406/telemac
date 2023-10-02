@@ -74,16 +74,16 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo)
         res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
 
-        # Plotting FREE SURFACE over polyline over records [0, 1, 2, 3, 4]
+        # Plotting FREE SURFACE over polyline over records [0, 10, 20, 30, 40]
         vnv_plot1d_polylines(\
             'FREE SURFACE',
             res_vnv_1_t2dres, 'Elevation',
             fig_size=(8, 4),
             poly=[[0, 0], [3000., 3000.0]],
             record=[0, 10, 20, 30, 40],
-            fig_name='img/free_surface')
+            fig_name='img/free_surface_v01')
 
-        # Plotting TRACER 1 over polyline over records [0, 1, 2, 3, 4]
+        # Plotting TRACER 1 over polyline over records [0, 10, 20, 30, 40]
         vnv_plot1d_polylines(\
             'TRACER 1',
             res_vnv_1_t2dres, 'Tracer 1',
@@ -91,7 +91,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=(8, 4),
             poly=[[0, 0], [3000., 3000.0]],
             record=[0, 10, 20, 30, 40],
-            fig_name='img/tracer')
+            fig_name='img/tracer_v01')
 
         # Plotting BOTTOM
         vnv_plot2d(\
@@ -104,10 +104,10 @@ class VnvStudy(AbstractVnvStudy):
 
         # Plotting VELOCITY
         records = [0, 10, 20, 30]
-        fig_names = ['img/figure_velo1500s', \
-                     'img/figure_velo3000s', \
-                     'img/figure_velo4500s', \
-                     'img/figure_velo6000s']
+        fig_names = ['img/figure_v01_velo1500s', \
+                     'img/figure_v01_velo3000s', \
+                     'img/figure_v01_velo4500s', \
+                     'img/figure_v01_velo6000s']
 
         for idx, record in enumerate(records):
             vnv_plot2d(\
