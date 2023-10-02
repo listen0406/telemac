@@ -323,7 +323,7 @@ files:
   ModulesCourlis|m_init_var_sortie_courlis_s.f90
   ModulesCourlis|m_lecapportcourlis_i.f90
   ModulesCourlis|m_calcapport_i.f90
-  ModulesCourlis|m_convec_transcritic_i.f90
+  ModulesCourlis|m_convec_transc_i.f90
   ModulesCourlis|m_convec_i.f90
   ModulesCourlis|m_lecficconcini_i.f90
   ModulesCourlis|m_lecconcini_i.f90
@@ -551,7 +551,7 @@ files:
   PretraitCourlis|testgeom.f90
   Courlis|bilan_courlis.f90
   Courlis|calcapport.f90
-  Courlis|convec_transcritic.f90
+  Courlis|convec_transc.f90
   Courlis|convec_vf.f90
   Courlis|courlis.f90
   Courlis|limitedepot.f90
