@@ -130,7 +130,7 @@
 !
 !     PIPELINES OR PAIRED CONTROL LOCATIONS
       TYPE OBJ_LINKS
-        INTEGER PA,PB
+        INTEGER PA,PB,LID
         DOUBLE PRECISION :: XA,YA,XB,YB,RA,RB
       END TYPE OBJ_LINKS
 !
@@ -518,6 +518,7 @@
           IF( DIST.LT.O%EPAI/2.D0 ) THEN
             MSK_OBS_WAVE%I(IPOIN) = ILR*WAVE
             MSK_OBS_ZERO%I(IPOIN) = 1
+            !WRITE(LU,*) X(IPOIN),Y(IPOIN),ILR*WAVE
           ENDIF
 !
         ENDIF
@@ -900,6 +901,15 @@
       IF( L%RA.LT.0.D0 .OR. L%RB.LT.0.D0) RETURN
 !
 !     _________________________________________________________________
+!     - DEFINES THE ENDS OF THE LINKAGE
+      L%XA = OBS_PLY%XPOLY(OBS_PLY%P(L%LID))
+      L%YA = OBS_PLY%YPOLY(OBS_PLY%P(L%LID))
+      L%XB = OBS_PLY%XPOLY(OBS_PLY%P(L%LID+1)-1)
+      L%YB = OBS_PLY%YPOLY(OBS_PLY%P(L%LID+1)-1)
+!     _________________________________________________________________
+!     - DEFINES THE MOMENTUM DIRECTIONS AT THE ENDS OF THE LINKAGE
+!
+!     _________________________________________________________________
 !     FIRST PASS :
 !     - IDENTIFY THE NEAREST NODE TO THE EACH PIPE END
 !       ( NO USE FOR RA OR RB AT THIS STAGE )
@@ -910,6 +920,7 @@
       DB = HUGE(L%RB)
       IB = 0
       DO IPOIN = 1,NPOIN
+        IF( MSK_PND%I(IPOIN).NE.0 ) CYCLE
 !
 !       DISTANCE TO EACH PIPE END
         DIST = SQRT( ( X(IPOIN)-L%XA )**2 + ( Y(IPOIN)-L%YA )**2 )
@@ -935,9 +946,9 @@
 !
 !     ~~~> SELECT THE FEW NODES LEFT THAT MATCH THE MINIMUM DISTANCE
       IAP = 0
-      IF( ABS(DA-DAP).LT.1D-15 ) IAP = IA
+      IF( ABS(DA-DAP).LT.1D-15 .AND. DAP.LE.L%RA ) IAP = IA
       IBP = 0
-      IF( ABS(DB-DBP).LT.1D-15 ) IBP = IB
+      IF( ABS(DB-DBP).LT.1D-15 .AND. DBP.LE.L%RB ) IBP = IB
 !
 !     ~~~> USE THE GLOBAL NODE NUMBER TO FIND AND PICK JUST ONE
       IF( NCSIZE.GT.1 ) THEN
@@ -949,20 +960,20 @@
         IF( IBP.NE.0 ) IBP = MESH%KNOLG%I(IBP)
         IBP = P_IMAX( IBP )
         IF( MESH%KNOLG%I(IB).EQ.IBP ) MSK_OBS_ZERO%I(IB) = 2
-        IF( IAP.EQ.IBP ) THEN
-          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_LNK_RELATION'
-          WRITE(LU,*) '    THE TWO END OF YOUR LINK SEEM TO BE'
-          WRITE(LU,*) '    ON THE SAME NODE: ',IAP
-          CALL PLANTE(1)
-          STOP
-        ENDIF
         CALL PARCOM2I( MSK_OBS_ZERO%I,MSK_OBS_WAVE%I,MSK_OBS_SIDE%I,
      &                 NPOIN,1,1,1,MESH )
 !
       ELSE
-!       IA = IAP AND DA = DAP
-        MSK_OBS_ZERO%I(IA) = 1
-        MSK_OBS_ZERO%I(IB) = 2
+        IF( IAP.NE.0 ) MSK_OBS_ZERO%I(IAP) = 1
+        IF( IBP.NE.0 ) MSK_OBS_ZERO%I(IBP) = 2
+      ENDIF
+!
+      IF( IAP.EQ.IBP ) THEN
+        WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_LNK_RELATION'
+        WRITE(LU,*) '    THE TWO END OF YOUR LINK SEEM TO BE ON'
+        WRITE(LU,*) '    THE SAME NODE OR OUTSIDE THE MESH: ',IAP
+        CALL PLANTE(1)
+        STOP
       ENDIF
 !
 !     _________________________________________________________________
@@ -972,13 +983,18 @@
 !
 !     ~~~> FOR EACH NODE WITHIN THIS MESH
       DO IPOIN = 1,NPOIN
-        IF( MSK_OBS_ZERO%I(IPOIN).EQ.1 ) CYCLE
+        IF( MSK_PND%I(IPOIN).NE.0 ) CYCLE
+        IF( MSK_OBS_ZERO%I(IPOIN).NE.0 ) CYCLE
 !
-!       DISTANCE TO THE EACH PIPE END
-        DA = SQRT( ( X(IPOIN)-L%XA )**2 + ( Y(IPOIN)-L%YA )**2 )
-        IF( DA.LE.L%RA ) MSK_OBS_ZERO%I(IPOIN) = -1
-        DB = SQRT( ( X(IPOIN)-L%XB )**2 + ( Y(IPOIN)-L%YB )**2 )
-        IF( DB.LE.L%RB ) MSK_OBS_ZERO%I(IPOIN) = -2
+!       DISTANCE TO BETWEEN EACH PIPE END
+        IF( IAP.NE.0 ) THEN
+          DA = SQRT( ( X(IPOIN)-L%XA )**2 + ( Y(IPOIN)-L%YA )**2 )
+          IF( DA.LE.L%RA ) MSK_OBS_ZERO%I(IPOIN) = -1
+        ENDIF
+        IF( IBP.NE.0 ) THEN
+          DB = SQRT( ( X(IPOIN)-L%XB )**2 + ( Y(IPOIN)-L%YB )**2 )
+          IF( DB.LE.L%RB ) MSK_OBS_ZERO%I(IPOIN) = -2
+        ENDIF
 !
       ENDDO  ! IPOIN = 1,NPOIN
 !
@@ -1898,21 +1914,8 @@
 !
 !     FINAL LIST OF NODE NUMBERS THAT ARE UNDER THE INFLUENCE
 !
-      O%NMATES = 0
-      DO I = 1,O%NPOIN
-        IPOIN = O%IPOIN(I)
-        IF( MSK_OBS_ZERO%I(IPOIN).LE.0 ) CYCLE
-        O%NMATES = O%NMATES + 1
-      ENDDO
-      IF( O%NMATES.NE.2 ) THEN
-          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_LNK_SURROUND'
-          WRITE(LU,*) '    A PIPELINE CAN ONLY BE ASSOCIATED'
-          WRITE(LU,*) '    WITH TWO NODES. I FOUND : ',O%NMATES
-          CALL PLANTE(1)
-          STOP
-      ENDIF
-!
-      ALLOCATE( O%MATES(2) )
+      O%NMATES = 2
+      ALLOCATE( O%MATES(O%NMATES) )
       O%MATES(1)%PM = O%LINKS%PA
       O%MATES(2)%PM = O%LINKS%PB
 !     _________________________________________________________________
@@ -1979,6 +1982,23 @@
           O%RELAX(J,I)%VLAX = 0.D0
         ENDDO
       ENDDO
+!
+!----------------------------------------------------------------------
+!
+!     CHECK FOR STORAGE POND
+!
+      IF( O%ISPOND ) THEN
+!       _______________________________________________________________
+!       SIDE CHECKS
+        IF( O%LINKS%PA*O%LINKS%PB.NE.0 ) THEN
+          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_LNK_SURROUND'
+          WRITE(LU,*) '    YOU HAVE A CONNECTION TO A POND BUT NODES'
+          WRITE(LU,*) '    ARE PRESENT ON BOTH SIDE OF : ',O%NAME
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+!
+      ENDIF
 !
 !----------------------------------------------------------------------
 !
@@ -2393,8 +2413,8 @@
         IF( KMATE.EQ.0 ) THEN
           S_SMOOTH = VAR(IPOIN)
         ELSEIF( O%MATES(KMATE)%DIMS.GT.0 ) THEN
-          S_SMOOTH = VAR(IPOIN)
-        ELSE
+!          S_SMOOTH = VAR(IPOIN)
+!        ELSE
           V = VAR(IPOIN)*O%SURFAC(IPOIN)
           A = O%SURFAC(IPOIN)
           DO KPOIN = 1,O%MATES(KMATE)%DIMS
@@ -2686,28 +2706,34 @@
       IF (NCSIZE.GT.1) THEN
         DO I = 1,VAR%NPOIN
 !
+!          VAR%H(I) = P_DMAX(VAR%H(I)) + P_DMIN(VAR%H(I))
           DET = VAR%H(I)
           DET = P_DMIN( DET )
           VAR%H(I) = P_DMAX( VAR%H(I) )
           VAR%H(I) = VAR%H(I) + DET
 !
+!          VAR%U(I) = P_DMAX(VAR%U(I)) + P_DMIN(VAR%U(I))
           DET = VAR%U(I)
           DET = P_DMIN( DET )
           VAR%U(I) = P_DMAX( VAR%U(I) )
           VAR%U(I) = VAR%U(I) + DET
 !
+!          VAR%V(I) = P_DMAX(VAR%V(I)) + P_DMIN(VAR%V(I))
           DET = VAR%V(I)
           DET = P_DMIN( DET )
           VAR%V(I) = P_DMAX( VAR%V(I) )
           VAR%V(I) = VAR%V(I) + DET
 !
           DO ITRAC = 1,VAR%NTRAC
+!            VAR%T(ITRAC,I) = P_DMAX(VAR%T(ITRAC,I)) +
+!     &                       P_DMIN(VAR%T(ITRAC,I))
             DET = VAR%T(ITRAC,I)
             DET = P_DMIN( DET )
             VAR%T(ITRAC,I) = P_DMAX( VAR%T(ITRAC,I) )
             VAR%T(ITRAC,I) = VAR%T(ITRAC,I) + DET
           ENDDO
 !
+!          VAR%ZF(I) = P_DMAX(VAR%ZF(I)) + P_DMIN(VAR%ZF(I))
           DET = VAR%ZF(I)
           DET = P_DMIN( DET )
           VAR%ZF(I) = P_DMAX( VAR%ZF(I) )
