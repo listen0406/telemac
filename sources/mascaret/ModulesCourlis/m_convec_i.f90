@@ -46,7 +46,7 @@ use M_GODUNOV_I
 use M_MUSCL_HANCOCK_I
 
 ! ML: passage torrentiel
-use M_CONVEC_TRANSCRITIC_I
+use M_CONVEC_TRANSC_I
 !
 
 use M_ERREUR_T            ! Type ERREUR_T
