@@ -80,7 +80,7 @@ class VnvStudy(AbstractVnvStudy):
             res_vnv_1_t2dres, 'Elevation',
             fig_size=(8, 4),
             poly=[[0, 0], [3000., 3000.0]],
-            record=[0, 1, 2, 3, 4],
+            record=[0, 10, 20, 30, 40],
             fig_name='img/free_surface')
 
         # Plotting TRACER 1 over polyline over records [0, 1, 2, 3, 4]
@@ -90,7 +90,7 @@ class VnvStudy(AbstractVnvStudy):
             y_label='Concentration (-)',
             fig_size=(8, 4),
             poly=[[0, 0], [3000., 3000.0]],
-            record=[0, 1, 2, 3, 4],
+            record=[0, 10, 20, 30, 40],
             fig_name='img/tracer')
 
         # Plotting BOTTOM
@@ -103,7 +103,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_name='img/geo')
 
         # Plotting VELOCITY
-        records = [0, 1, 2, 3]
+        records = [0, 10, 20, 30]
         fig_names = ['img/figure_velo1500s', \
                      'img/figure_velo3000s', \
                      'img/figure_velo4500s', \
