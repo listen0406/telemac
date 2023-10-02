@@ -20,7 +20,7 @@ subroutine Convec_Transc ( &
   use M_ERREUR_T
   use M_MESSAGE_C           ! Messages d'erreur
   use M_TRAITER_ERREUR_I
-  
+
   implicit none
 
   ! Variables Globales
@@ -53,10 +53,8 @@ subroutine Convec_Transc ( &
   real(DOUBLE), dimension(:), allocatable :: Flux    ! Flux aux interfaces
   real(DOUBLE)  :: pente_amont, pente_aval, pente, CFL
 
-
   ! Initialisations
   ! ---------------
-
   NbProf=size(X)
 
   Allocate(XI(NbProf), STAT=retour)
@@ -77,7 +75,7 @@ subroutine Convec_Transc ( &
      call TRAITER_ERREUR (Erreur, 'DX')
      return
   End if
-   DX(:) = W0
+  DX(:) = W0
 
   Allocate(XD(NbProf), STAT=retour)
   If (retour /= 0) Then
@@ -193,7 +191,7 @@ subroutine Convec_Transc ( &
      Flux(i) = MAX (W0, Q(i)) * CR(i) + MIN (W0, Q(i)) * CL(i+1)
   enddo
   Flux(NbProf) = MAX (W0, Q(NbProf)) * CR(NbProf) + MIN (W0, Q(NbProf)) * CLAV
-  
+
   ! Mise à jour la grandeur convectée
   do i = 1 , NbProf
      T2(i) = T1(i) - DT * ( Flux(i) - Flux(i-1) ) / DX(i)
@@ -203,7 +201,7 @@ subroutine Convec_Transc ( &
   Deallocate(XI, XD, DX, CL, CR, Flux)
 
   return
-  
+
   !---------------------------------------------------------------------
 contains
   !---------------------------------------------------------------------
@@ -211,12 +209,11 @@ contains
     real (DOUBLE), intent(in) :: pente_amont, pente_aval
     real (DOUBLE) :: pente
     !
+    pente = W0
     If (pente_amont > W0 .and. pente_aval > W0) Then
        pente = MIN(pente_amont, pente_aval)
     Else If (pente_amont < W0 .and. pente_aval < W0) Then
        pente = MAX(pente_amont, pente_aval)
-    Else
-       pente = W0
     End If
   end function minmod
   !---------------------------------------------------------------------
