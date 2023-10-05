@@ -13,6 +13,7 @@
 !
       USE BIEF
       USE COUPLE_MOD
+      USE ST4TOOL, ONLY : TABU_FW
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TOMAWAC
       USE OUT_HISTORY
@@ -386,6 +387,12 @@
         CALL OS('X=0     ',X=SUSOLD)
 !       USNEW
         CALL OS('X=0     ',X=SUSNEW)
+      ENDIF
+!     Calculation of friction coefficients table for QDISWELL (ST4 param)
+      IF(SMOUT.EQ.3) THEN
+        IF(DEBUG.EQ.2) WRITE(LU,*) 'APPEL DE TABU_FW'
+        CALL TABU_FW
+        IF(DEBUG.EQ.2) WRITE(LU,*) 'RETOUR DE TABU_FW'
       ENDIF
 !
 !.....5.3 CALCUL DE LA DIRECTION DU VENT

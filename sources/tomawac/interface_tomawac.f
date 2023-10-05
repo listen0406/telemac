@@ -1020,6 +1020,25 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE QDISWELL
+     &( TSTOT , TSDER , F     , XK    ,  NF    , NDIRE , NPOIN2,
+     &  COSWD , USTAR , Z0M   , F_INT , UORB   , CTTAB , CVTAB ,
+     &  FWUORB)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)   ::  NF    , NDIRE , NPOIN2
+      DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NDIRE,NF),
+     & XK(NPOIN2,NF), USTAR(NPOIN2), Z0M(NPOIN2),
+     & COSWD(NPOIN2,NDIRE)
+      DOUBLE PRECISION, INTENT(INOUT):: TSTOT(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT):: TSDER(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT):: F_INT(NPOIN2),UORB(NPOIN2),
+     & CTTAB(NPOIN2),CVTAB(NPOIN2), FWUORB(NPOIN2)
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE QNLIN1
      &( TSTOT , TSDER , IANGNL, NF    , NDIRE , NPOIN2, F     ,
      &  XKMOY , TAUX1 , TAUX2 , TAUX3 , TAUX4 , TAUX5 , DFINI )
