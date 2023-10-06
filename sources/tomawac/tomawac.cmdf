@@ -571,12 +571,8 @@ files: declarations_tomawac.f
   surface_roller.f
   deall_tomawac.f
   nomvar_tomawac.f
-<<<<<<< HEAD
-=======
   declarations_param.f
   setparam.f
-  tomawac_constants.f
->>>>>>> 264de13a4 ([src] set parametrisation T471F)
   lecdon_tomawac.f
   point_tomawac.f
   user_anamar.f

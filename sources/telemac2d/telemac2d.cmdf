@@ -1250,11 +1250,7 @@ files: declarations_tomawac.f
   wipj.f
   wac.F
   nomvar_tomawac.f
-<<<<<<< HEAD
-=======
   setparam.f
-  tomawac_constants.f
->>>>>>> 264de13a4 ([src] set parametrisation T471F)
   lecdon_tomawac.f
   point_tomawac.f
 
