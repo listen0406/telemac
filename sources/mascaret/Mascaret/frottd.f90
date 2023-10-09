@@ -103,7 +103,7 @@ subroutine FROTTD( &
    DEBD = DEBGED(NOEUD,JD)
    SG   = SGEOD(NOEUD,JG)
    SD   = SGEOD(NOEUD,JD)
-
+   
    ! INTERPOLATION DE LA DEBITANCE
    ! -----------------------------
    DEB  = ( DEBD * ( SURF - SG ) + DEBG * ( SD - SURF ) ) / ( SD - SG )

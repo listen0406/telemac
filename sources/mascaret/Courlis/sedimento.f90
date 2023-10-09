@@ -22,12 +22,14 @@ Subroutine Sedimento (  &
      Vitesse        ,  & ! Vitesse moyenne par section
      SurfMouil      ,  & ! Surface mouillee
      PerimMouil     ,  & ! Perimetre mouille
+     FrottFlux      ,  & ! ML
      LimiteDepotG   ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
      LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
      LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
      CalcSable      ,  & ! choix calcul avec sable
      tau_option     ,  & ! formule de calcul de la contraintec
      depot_implicite,  & ! ML: schema implicite pour le depot
+     ConsConv       ,  & ! constantes de la convection
      Erreur         )
 
   !*************************************************************************
@@ -57,6 +59,7 @@ Subroutine Sedimento (  &
   use M_PARAMETRE_C       ! Definition des constante tq EPS*, W0, ...
   use M_PROFIL_COURLIS_T  ! Definition du type PROFIL_COURLIS
   use M_COUCHE_T          ! Definition du type COUCHE_T
+  use M_CONSTANTES_TRACER_T !
 
   use M_ERREUR_T          ! Type ERREUR_T
   use M_MESSAGE_C         ! Messages d'erreur
@@ -80,10 +83,13 @@ Subroutine Sedimento (  &
   real(DOUBLE),           dimension(:) , intent(in   )  :: Zsurf, Vitesse
   real(DOUBLE),           dimension(:) , intent(in   )  :: SurfMouil
   real(DOUBLE),           dimension(:) , intent(in   )  :: PerimMouil
+  real(DOUBLE),           dimension(:) , intent(in   )  :: FrottFlux ! ML
   real(DOUBLE)                         , intent(in   )  :: LimiteSable
   integer,                dimension(:) , intent(in   )  :: LimiteDepotG
   integer,                dimension(:) , intent(in   )  :: LimiteDepotD
   type(PROFIL_COURLIS_T), dimension(:) , intent(inout)  :: ProfilCourlis
+
+  type (CONSTANTES_TRACER_T), intent(inout) :: ConsConv
 
   ! Variables de sortie
   real(DOUBLE), dimension(:,:), intent(inout) :: QVaseCouche, QSableCouche
@@ -105,6 +111,7 @@ Subroutine Sedimento (  &
   real(DOUBLE)                            :: Kp, Kt, Tce, M, d50, Cf, W, Tcd, Ps      ! parametres sedimentaires de la couche affleurante
   real(DOUBLE)                            :: TaH, TauHMa, TauHMo                      ! variables intermediaires de calcul
   real(DOUBLE)                            :: TaE, TauEMo, TauEMa                      ! variables intermediaires de calcul
+  real(DOUBLE)                            :: B1, FR2, TAUFD ! froude et contrainte décalée
   real(DOUBLE)                            :: Qv, Ce, CeqMo                            ! variables intermediaires de calcul
   real(DOUBLE)                            :: Flux                                     ! variables intermediaires de calcul
   real(DOUBLE)                            :: Depo, HDepo, VolDep                      ! variables intermediaires de calcul (flux, volume, hauteur de depot)
@@ -116,11 +123,13 @@ Subroutine Sedimento (  &
   real(DOUBLE), dimension(:), allocatable :: Xj                                       ! abscisse transversale du profil en cours et nombre de Froude
   integer     , dimension(:), allocatable :: Couche                                   ! numero de la 1ere couche non vide en chaque point de profil
   real(DOUBLE), dimension(:), allocatable :: ErosPot                                  ! flux d'erosion potentiel en chaque pt du profil
-
+  
   ! Traitement des erreurs
   type(ERREUR_T), intent(inout) :: Erreur
   integer                       :: retour            ! Code de retour de la fonction read, allocate
   character(132)                :: arbredappel_old   ! Ancien arbre d'appel
+
+  integer, parameter :: lissage = 1
 
   !=========================================================================
 
@@ -230,6 +239,28 @@ Subroutine Sedimento (  &
         Xj(j) = ProfilCourlis(i)%X(j)
      Enddo
 
+     ! ML
+     B1 = Xj(LimiteDepotD(i)) - Xj(LimiteDepotG(i)) ! largeur au miroir
+     FR2 = V**2 / (Gpes * (Sm / B1)) ! Froude au carré
+     IF (FR2 > W1) THEN ! super-critique, décentrer à droite
+        TAUFD = FrottFlux(i)
+        kk = 0
+        lissage_a_droite: DO k = 1, lissage
+           IF(i+k > NbProfil) EXIT lissage_a_droite
+           kk = kk+1
+           TAUFD = TAUFD + FrottFlux(i+kk)
+        END DO lissage_a_droite
+     ELSE ! sous-critique, décentrer à gauche
+        TAUFD = FrottFlux(i)
+        kk = 0
+        lissage_a_gauche: DO k = 1, lissage
+           IF(i-k < 1) EXIT lissage_a_gauche
+           kk = kk+1
+           TAUFD = TAUFD + FrottFlux(i-kk)
+        END DO lissage_a_gauche
+     END IF
+     TAUFD = Rho * Gpes * Rh * TAUFD /  dble(1 + kk)
+     
      ! Calcul des contraintes de frottement
      ! ------------------------------------
      Do j = LimiteDepotG(i), LimiteDepotD(i)
@@ -261,16 +292,20 @@ Subroutine Sedimento (  &
         !chb_27-02-2008 Engelund-Hansen prend en compte une contrainte totale et non efficace
         !MS2018 ==> alpha = 0 dans ce cas (? a confirmer)
         ! ML: le traitement implicite du depot de sable necessite une Ce constant
-        ! sur la section, donc une contrainte TaE constante 
-        TaE = Rho * Gpes * V*V / (Kt*Kt * Rh13) ! OK pour traitement implicite
+        ! sur la section, donc une contrainte TaE constante
+        if (ConsConv%Scheconv == 5) then ! ML: passage torrentiel
+           TaE = TAUFD
+        else
+           TaE = Rho * Gpes * V*V / (Kt*Kt * Rh13) ! OK pour traitement implicite
+        end if
         !MS2019 glute pour le cas d50 = 0, probleme lecture d50 dans fichier cas ?
         If (d50.GT.0.0) Then
-           !Qv  = 0.05_DOUBLE * sqrt(d50 / Gpes / 1.6_DOUBLE) * &
-           !     Kt * Kt * Rh13 / (Rho*Gpes) * &
-           !     (TaE**W52) / (((RhoS-Rho) * Gpes * d50)**W32)
+           Qv  = 0.05_DOUBLE * sqrt(d50 / Gpes / 1.6_DOUBLE) * &
+                Kt * Kt * Rh13 / (Rho*Gpes) * &
+                (TaE**W52) / (((RhoS-Rho) * Gpes * d50)**W32)
            ! ML: la formule simplifiée ci-dessus est faute par rapport à Engelund-Hansen !
-           Qv  = 0.05_DOUBLE * sqrt((RhoS-Rho) * d50**3 / Gpes) * &
-                Kt * Kt * Rh13 * (TaE / ( (RhoS-Rho) * Gpes * d50) )**W52
+           !Qv  = 0.05_DOUBLE * sqrt((RhoS-Rho) * d50**3 / Gpes) * &
+           !     Kt * Kt * Rh13 * (TaE / ( (RhoS-Rho) * Gpes * d50) )**W52
         Else
            !WRITE(*,*) j, d50, k, couche(j)
            Qv  = 0.0
@@ -299,6 +334,7 @@ Subroutine Sedimento (  &
      TauHMax(i) = TauHMa
      ! MS2020: a changer si developpement
      TauHMoy(i) = TauHMo / dble(LimiteDepotD(i)-LimiteDepotG(i)+1)
+     !TauHMoy(i) = TAUFD ! ML
      ! Fin MS2020
      TauEMax(i) = TauEMa
      TauEMoy(i) = TauEMo / dble(LimiteDepotD(i)-LimiteDepotG(i)+1)
@@ -529,14 +565,14 @@ Subroutine Sedimento (  &
            Endif
 
         Else ! Erosion des sables
-
+           If (CalcSable) then ! ML
            W = CoucheSed(k)%Wc
 
            If (Cs < Ceq(j,i)) Then
               Flux = W * (Ceq(j,i) - Cs)
               ErosPot(j) = Flux * dxj
            Endif
-
+           Endif ! ML
         Endif
         ! fin boucle sur les points du profil - erosion potentielle
      Enddo

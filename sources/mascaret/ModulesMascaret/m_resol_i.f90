@@ -35,6 +35,7 @@ module M_RESOL_I
         CNODE       , &
         FLUX        , &
         DebitFlux   , &
+        FrottFlux   , & ! ML
  JGNODE,JDNODE,IFIGE, &
         BETA        , &
         SDROIT      , &
@@ -149,6 +150,7 @@ module M_RESOL_I
    integer     , dimension(:)    , intent(in)    :: JGNODE,JDNODE,IFIGE
    real(DOUBLE), dimension(:,:)  , intent(inout) :: FLUX
    real(DOUBLE), dimension(:)    , intent(inout) :: DebitFlux
+   real(DOUBLE), dimension(:)    , intent(inout) :: FrottFlux ! ML
    real(DOUBLE), dimension(:)    , intent(inout) :: SPREC,QPREC
    real(DOUBLE), dimension(:)    , intent(in)    :: BETA
    real(DOUBLE),                   intent(in)    :: SDROIT,QDROIT,SGAUCH,QGAUCH

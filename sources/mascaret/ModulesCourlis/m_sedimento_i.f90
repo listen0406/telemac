@@ -26,12 +26,14 @@ Subroutine Sedimento  (  &
   Vitesse        ,  & ! Vitesse moyenne par section
   SurfMouil      ,  & ! Surface mouillee
   PerimMouil     ,  & ! Perimetre mouille
+  FrottFlux      ,  & ! ML
   LimiteDepotG   ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
   LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
   LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
   CalcSable      ,  & ! choix calcul avec sable
   tau_option     ,  & ! formule de calcul de la contrainte
   depot_implicite,  & ! ML: schema implicite pour le depot
+  ConsConv       ,  & ! constantes de la convection
   Erreur         )
 
 !*************************************************************************
@@ -58,6 +60,7 @@ use M_PRECISION         ! Definition de la precision DOUBLE ou SIMPLE
 use M_PARAMETRE_C       ! Definition des constante tq EPS*, W0, ...
 use M_PROFIL_COURLIS_T  ! Definition du type PROFIL_COURLIS
 use M_COUCHE_T          ! Definition du type COUCHE_T
+use M_CONSTANTES_TRACER_T !
 
 use M_ERREUR_T          ! Type ERREUR_T
 use M_MESSAGE_C         ! Messages d'erreur
@@ -81,10 +84,13 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   real(DOUBLE),           dimension(:) , intent(in   )  :: Zsurf, Vitesse
   real(DOUBLE),           dimension(:) , intent(in   )  :: SurfMouil
   real(DOUBLE),           dimension(:) , intent(in   )  :: PerimMouil
+  real(DOUBLE),           dimension(:) , intent(in   )  :: FrottFlux ! ML
   real(DOUBLE)                         , intent(in   )  :: LimiteSable
   integer,                dimension(:) , intent(in   )  :: LimiteDepotG
   integer,                dimension(:) , intent(in   )  :: LimiteDepotD
   type(PROFIL_COURLIS_T), dimension(:) , intent(inout)  :: ProfilCourlis
+
+  type (CONSTANTES_TRACER_T), intent(inout) :: ConsConv
 
 ! Variables de sortie
   real(DOUBLE), dimension(:,:), intent(inout) :: QVaseCouche, QSableCouche

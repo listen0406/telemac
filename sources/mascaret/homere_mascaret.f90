@@ -220,6 +220,7 @@ program HOMERE_MASCARET
    integer         , dimension(:), pointer :: IFIGE => null()
    real(DOUBLE)    , dimension(:,:), pointer :: FLUX => null()
    real(DOUBLE)    , dimension(:)  , pointer :: DebitFlux => null()
+   real(DOUBLE)    , dimension(:)  , pointer :: FrottFlux => null() ! ML
    real(DOUBLE)    , dimension(:,:,:), pointer :: W => null()   ! Etat 2D confluents
    real(DOUBLE)    , dimension(:,:),  pointer  :: AIRS => null() ! Etat 2D confluents
    ! Variables specifiques a LIDO
@@ -840,6 +841,11 @@ program HOMERE_MASCARET
    allocate( DebitFlux(nb_sect) , STAT = retour )
    if( retour /= 0 ) call err_alloc('DebitFlux')
    DebitFlux (:) = W0   ! W0 = 0._DOUBLE
+
+   ! ML
+   allocate( FrottFlux(nb_sect) , STAT = retour )
+   if( retour /= 0 ) call err_alloc('FrottFlux')
+   FrottFlux (:) = W0   ! W0 = 0._DOUBLE
 
    !--------------------------------------------
    ! Allocation des variables specifiques a LIDO
@@ -2264,6 +2270,7 @@ program HOMERE_MASCARET
                     YNODE,UNODE,CNODE   , & ! Etats pour Mascaret
                     FLUX                , & ! Flux pour solveur de Roe
                     DebitFlux           , & ! Flux de masse
+                    FrottFlux           , & ! ML
                  JGNODE, JDNODE ,IFIGE  , & ! Indices de planimetrage
                     BETA                , & ! Coefficient de repartition mineur/majeur
                     Froude              , & ! Nombre de Froude
@@ -2935,6 +2942,7 @@ program HOMERE_MASCARET
         Vit1Courlis      ,  & ! Vitesse moyenne par section
         ! ML: passage torrentiel
         DebitFlux        ,  & ! Flux de masse aux interface calculé par Mascaret
+        FrottFlux        ,  & ! Frottement décalé
         !
         Zsl1Courlis      ,  & ! Cote de la surface libre
         Pm1Courlis       ,  & ! Perimetre mouille
@@ -3286,6 +3294,7 @@ program HOMERE_MASCARET
    deallocate(Froude)
    deallocate(FLUX)
    deallocate(DebitFlux)
+   deallocate(FrottFlux) ! ML
    deallocate(P1)
    deallocate(P2)
    deallocate(B1)

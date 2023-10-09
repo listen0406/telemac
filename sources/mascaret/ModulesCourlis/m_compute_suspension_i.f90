@@ -37,6 +37,7 @@ Subroutine compute_suspension (  &
     Vit1           ,  & ! Vitesse moyenne par section a t+dt
     ! ML: passage torrentiel
     DebitFlux      ,  & ! Flux de masse aux interface calculé par Mascaret
+    FrottFlux      ,  &
     !
     Pm1            ,  & ! Perimetre mouille a t+dt
     CnuxV          ,  & ! Coefficient de diffusion vases
@@ -133,6 +134,7 @@ use M_Diffu_I
   type(CONSTANTES_TRACER_T), intent(inout)                 :: ConsConv
   real(DOUBLE)             , dimension(:)  , intent(inout) :: Vit1
   real(DOUBLE)             , dimension(:)  , intent(in   ) :: DebitFlux
+  real(DOUBLE)             , dimension(:)  , intent(in   ) :: FrottFlux
   
 ! Variables locales
   integer :: i, k   ! Compteurs
