@@ -29,6 +29,7 @@ module M_SOURCE_I
              SOTILD  , &
              SOPRIM  , &
              SOFROT  , &
+            FrottFlux, & ! ML
              ZG      , &
              ZD      , &
              PRG     , &
@@ -127,6 +128,7 @@ module M_SOURCE_I
    !---------------
    ! 1ere dimension 2
    real(DOUBLE), dimension(:)    , intent(  out) :: SOTILD,SOPRIM,SOFROT
+   real(DOUBLE),                   intent(  out) :: FrottFlux
    real(DOUBLE),                   intent(in)    :: ZG,ZD,PRG,PRD
    real(DOUBLE),                   intent(in)    :: CTILD
    real(DOUBLE),                   intent (in)   :: BETA

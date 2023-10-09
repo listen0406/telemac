@@ -33,6 +33,7 @@ Subroutine compute_suspension (  &
      Vit1           ,  & ! Vitesse moyenne par section a t+dt
                                 ! ML: passage torrentiel
      DebitFlux      ,  & ! Flux de masse aux interface calculé par Mascaret
+     FrottFlux      ,  &
                                 !
      Pm1            ,  & ! Perimetre mouille a t+dt
      CnuxV          ,  & ! Coefficient de diffusion vases
@@ -153,6 +154,7 @@ Subroutine compute_suspension (  &
   type(CONSTANTES_TRACER_T), intent(inout)                 :: ConsConv
   real(DOUBLE)             , dimension(:)  , intent(inout) :: Vit1
   real(DOUBLE)             , dimension(:)  , intent(in   ) :: DebitFlux
+  real(DOUBLE)             , dimension(:)  , intent(in   ) :: FrottFlux
 
   ! Variables locales
   integer :: i, k   ! Compteurs
@@ -320,12 +322,14 @@ Subroutine compute_suspension (  &
        Vit1          ,  & ! Vitesse moyenne par section
        Sm1           ,  & ! Surface mouillee
        Pm1           ,  & ! Perimetre mouille
+       FrottFlux     ,  & ! ML
        LimiteDepotG  ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
        LimiteDepotD  ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
        LimiteSable   ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
        CalcSable     ,  & ! choix calcul avec sable
        tau_option    ,  & ! formule de calcul de la contrainte
        depot_implicite, & ! ML: schema implicite pour le depot
+       ConsConv      ,  & ! constantes de la convection
        Erreur        )
 
   If (Erreur%Numero /= 0) Then

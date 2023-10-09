@@ -296,7 +296,7 @@ module M_INIT_VAR_SORTIE_S
    logical        , dimension(:)        , intent(in) :: VarASortir
    integer        , dimension(:)        , intent(in) :: VarPrecision
    integer                              , intent(in) :: PhaseSimulation
-   
+
 
    !.. Constantes ..
    !----------------
@@ -307,6 +307,61 @@ module M_INIT_VAR_SORTIE_S
    !============================ Initialisations ===========================
    label_initialisation : if( PhaseSimulation == PHASE_INITIALISATION ) then
       !.....................     initialisation du tableau de structure Var_nom ........................
+      !Var_nom(VAR_X    )=VAR_NOM_T(.true. ,"Maillage                       ","X   ","m     ",2,.false.)!
+      Var_nom(VAR_X    )=VAR_NOM_T(.true. ,"Maillage                       ","X   ","m     ",3,.false.) ! ML
+      Var_nom(VAR_ZREF )=VAR_NOM_T(.true.,"Cote du fond                   ","ZREF","m     ",4, .false.)!
+      Var_nom(VAR_RGC  )=VAR_NOM_T(.false.,"Cote de la rive gauche         ","RGC ","m     ",4,.false.)!
+      Var_nom(VAR_RDC  )=VAR_NOM_T(.false.,"Cote de la rive droite         ","RDC ","m     ",4,.false.)!
+      !Var_nom(VAR_CF1  )=VAR_NOM_T(.true.,"Coefficient de frottement mineur","KMIN","m1/3/s",0,.false.)!
+      Var_nom(VAR_CF1  )=VAR_NOM_T(.true.,"Coefficient de frottement mineur","KMIN","m1/3/s",2,.false.) ! ML
+      !Var_nom(VAR_CF2  )=VAR_NOM_T(.true.,"Coefficient de frottement majeur","KMAJ","m1/3/s",0,.false.)!
+      Var_nom(VAR_CF2  )=VAR_NOM_T(.true.,"Coefficient de frottement majeur","KMAJ","m1/3/s",2,.false.) ! ML
+      !Var_nom(VAR_Z    )=VAR_NOM_T(.true. ,"Cote de l eau                  ","Z   ","m     ",3,.true. )!
+      Var_nom(VAR_Z    )=VAR_NOM_T(.true. ,"Cote de l eau                  ","Z   ","m     ",4,.true. ) ! ML
+      !Var_nom(VAR_Q    )=VAR_NOM_T(.true. ,"Debit total                    ","Q   ","m3/s  ",3,.true.) !
+      Var_nom(VAR_Q    )=VAR_NOM_T(.true. ,"Debit total                    ","Q   ","m3/s  ",4,.true.) ! ML
+      Var_nom(VAR_Q1   )=VAR_NOM_T(.true.,"Debit mineur                    ","QMIN","m3/s  ",3,.true. )!
+      Var_nom(VAR_Q2   )=VAR_NOM_T(.true.,"Debit majeur                    ","QMAJ","m3/s  ",3,.true. )!
+      Var_nom(VAR_S1   )=VAR_NOM_T(.false.,"Section mouillee mineure       ","S1  ","m2    ",2,.true. )!
+      Var_nom(VAR_S2   )=VAR_NOM_T(.false.,"Section mouillee majeure       ","S2  ","m2    ",2,.true. )!
+      Var_nom(VAR_B1   )=VAR_NOM_T(.false.,"Largeur au miroir mineure      ","B1  ","m     ",2,.true. )!
+      Var_nom(VAR_B2   )=VAR_NOM_T(.false.,"Largeur au miroir majeure      ","B2  ","m     ",2,.true. )!
+      Var_nom(VAR_BS   )=VAR_NOM_T(.false.,"Largeur au miroir du stockage  ","BS  ","m     ",2,.true. )!
+      Var_nom(VAR_P1   )=VAR_NOM_T(.false.,"Perimetre mouille mineur       ","P1  ","m     ",2,.true. )!
+      Var_nom(VAR_P2   )=VAR_NOM_T(.false.,"Perimetre mouille majeur       ","P2  ","m     ",2,.true. )!
+      Var_nom(VAR_RH1  )=VAR_NOM_T(.false.,"Rayon hydraulique mineur       ","RH1 ","m     ",2,.true. )!
+      Var_nom(VAR_RH2  )=VAR_NOM_T(.false.,"Rayon hydraulique majeur       ","RH2 ","m     ",2,.true. )!
+      Var_nom(VAR_FR   )=VAR_NOM_T(.true.,"Nombre de Froude                ","FR  ","      ",5,.true. )!
+      Var_nom(VAR_BETA )=VAR_NOM_T(.false.,"Coefficient beta modele DEBORD ","BETA","      ",2,.true. )!
+      Var_nom(VAR_TAUF )=VAR_NOM_T(.false.,"Contrainte au fond             ","TAUF","Pa    ",6,.true. )!
+      !Var_nom(VAR_Y    )=VAR_NOM_T(.false.,"Hauteur d'eau                  ","Y   ","m     ",3,.true. )!
+      Var_nom(VAR_Y    )=VAR_NOM_T(.false.,"Hauteur d'eau                  ","Y   ","m     ",4,.true. )! ML
+      Var_nom(VAR_HMOY )=VAR_NOM_T(.false.,"Hauteur d'eau moyenne          ","HMOY","m     ",3,.true. )!
+      Var_nom(VAR_Q2G  )=VAR_NOM_T(.false.,"Debit majeur gauche            ","Q2G ","m3/s  ",2,.true. )!
+      Var_nom(VAR_Q2D  )=VAR_NOM_T(.false.,"Debit majeur droit             ","Q2D ","m3/s  ",2,.true. )!
+      Var_nom(VAR_VOL  )=VAR_NOM_T(.false.,"Volume du lit actif            ","VOL ","m3    ",0,.true. )!
+      Var_nom(VAR_VOLS )=VAR_NOM_T(.false.,"Volume de stockage             ","VOLS","m3    ",0,.true. )!
+      Var_nom(VAR_CHARG)=VAR_NOM_T(.false.,"Charge                         ","CHAR","m     ",2,.true. )!
+      Var_nom(VAR_SS   )=VAR_NOM_T(.false.,"Section mouillee du stockage   ","SS  ","m2    ",2,.true. )!
+      Var_nom(VAR_V1   )=VAR_NOM_T(.false.,"Vitesse mineure                ","VMIN","m/s   ",4,.true. )!
+      Var_nom(VAR_V2   )=VAR_NOM_T(.false.,"Vitesse majeure                ","VMAJ","m/s   ",4,.true. )!
+      Var_nom(VAR_ZMAX )=VAR_NOM_T(.false.,"Cote maximale atteinte         ","ZMAX","m     ",2,.true. )!
+      Var_nom(VAR_TZMAX)=VAR_NOM_T(.false.,"Instant de cote maximale       ","TZMA","s     ",1,.true. )!
+      Var_nom(VAR_VZMAX)=VAR_NOM_T(.false.,"Vitesse a la cote maximale     ","VZMX","m/s   ",4,.true. )!
+      Var_nom(VAR_ZMIN )=VAR_NOM_T(.false.,"Cote minimale atteinte         ","ZMIN","m     ",2,.true. )!
+      Var_nom(VAR_TZMIN)=VAR_NOM_T(.false.,"Instant de cote minimale       ","TZMI","s     ",1,.true. )!
+      Var_nom(VAR_V1MIN)=VAR_NOM_T(.false.,"Vitesse mineure minimale       ","VINF","m/s   ",4,.true. )!
+      Var_nom(VAR_V1MAX)=VAR_NOM_T(.false.,"Vitesse mineure maximale       ","VSUP","m/s   ",4,.true. )!
+      Var_nom(VAR_BMAX )=VAR_NOM_T(.false.,"Largeur au miroir maximale     ","BMAX","m     ",2,.true. )!
+      Var_nom(VAR_TOND )=VAR_NOM_T(.false.,"Instant d'arrivee d'onde       ","TOND","s     ",1,.true. )!
+      Var_nom(VAR_QMAX )=VAR_NOM_T(.false.,"Debit maximal                  ","QMAX","m3/s  ",2,.true. )!
+      Var_nom(VAR_TQMAX)=VAR_NOM_T(.false.,"Instant de debit maximal       ","TQMA","s     ",1,.true. )!
+      Var_nom(VAR_EMAX )=VAR_NOM_T(.false.,"Energie maximale               ","EMAX","J     ",3,.true. )!
+      Var_nom(VAR_YVRAI )=VAR_NOM_T(.false.,"Hauteur d eau analy           ","YVRAI","m    ",3,.true. )!!..................... fin initialisation du tableau de structure Var_nom .......................!
+      Var_nom(VAR_QVRAI )=VAR_NOM_T(.false.,"Debit         analy           ","QVRAI","m    ",3,.true. )!!.
+      Var_nom(VAR_QDEV  )=VAR_NOM_T(.false.,"Debit deverse                 ","QDEV","m3/s  ",3,.true. )!!
+      !Var_nom(VAR_Debi )=VAR_NOM_T(.false.,"Flux de masse            ","Debi","m3/s  ",3,.true. )!!..
+      Var_nom(VAR_Debi )=VAR_NOM_T(.false.,"Flux de masse            ","Debi","m3/s  ",4,.true. ) ! ML
       Var_nom(VAR_X    )=VAR_NOM_T(.true. ,"Maillage                       ","X   ","m     ",VarPrecision(VAR_X    ),.false.)!
       Var_nom(VAR_ZREF )=VAR_NOM_T(.true.,"Cote du fond                    ","ZREF","m     ",VarPrecision(VAR_ZREF ), .false.)!
       Var_nom(VAR_RGC  )=VAR_NOM_T(.false.,"Cote de la rive gauche         ","RGC ","m     ",VarPrecision(VAR_RGC  ),.false.)!
@@ -358,7 +413,7 @@ module M_INIT_VAR_SORTIE_S
    end if label_initialisation
 
 
-   !============================ Instructions ============================== 
+   !============================ Instructions ==============================
    ! Une variable a sortir est :
    ! - soit une variable     obligatoire `Var_nom(:)%Obligatoire == .true.'
    ! - soit une variable non obligatoire mais qui a ete choisie comme etant a

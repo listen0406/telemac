@@ -20,6 +20,7 @@ subroutine SOURCE(          &
                        SOTILD , &
                        SOPRIM , &
                        SOFROT , &
+                     FrottFlux, &
                            ZG , &
                            ZD , &
                           PRG , &
@@ -123,6 +124,7 @@ subroutine SOURCE(          &
    !---------------
    ! 1ere dimension 2
    real(DOUBLE), dimension(:)    , intent(  out) :: SOTILD,SOPRIM,SOFROT
+   real(DOUBLE),                   intent(  out) :: FrottFlux
    real(DOUBLE),                   intent(in)    :: ZG,ZD,PRG,PRD
    real(DOUBLE),                   intent(in)    :: CTILD
    real(DOUBLE),                  intent(in)     :: BETA
@@ -247,9 +249,13 @@ subroutine SOURCE(          &
           NMLARG , &
           Erreur   &
           )
-
+ 
       SOFROT(1) = 0._DOUBLE
       SOFROT(2) = 2._DOUBLE * GPES * SMIL * FROT
+
+      ! ML
+      FrottFlux = FROT
+      !
 
       if (Erreur%Numero /= 0) then
          !arbredappel_old    = trim(!Erreur%arbredappel)
@@ -257,7 +263,7 @@ subroutine SOURCE(          &
          return
       endif
    endif
-
+ 
    !   PRISE EN COMPTE DES PERTES DE CHARGE SINGULIERES
    SMIL  = ( SNODE(NOEUD) + SNODE(NOEUD+1) ) / 2._DOUBLE
    UMIL  = BETA * ( UNODE(NOEUD) + UNODE(NOEUD+1) ) / 2._DOUBLE

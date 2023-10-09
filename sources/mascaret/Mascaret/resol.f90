@@ -25,7 +25,8 @@ subroutine RESOL( &
               FROUD , &
               CNODE , &
                FLUX , &
-           DebitFlux, &
+               DebitFlux, &
+               FrottFlux, & ! ML
     JGNODE , JDNODE , &
               IFIGE , &
                BETA , &
@@ -174,6 +175,7 @@ subroutine RESOL( &
    real(DOUBLE), dimension(:,:)  ,intent(in)     :: ALGEO
    real(DOUBLE), dimension(:,:)  ,intent(inout)  :: FLUX
    real(DOUBLE), dimension (:)   , intent(inout) :: DebitFlux
+   real(DOUBLE), dimension (:)   , intent(inout) :: FrottFlux ! ML
    ! 1ere dimension IM-1, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  ,intent(in)   :: PRGEOD,SGEOD
    ! 1ere dimension IM
@@ -217,7 +219,8 @@ subroutine RESOL( &
                      FROUD  , &
                      CNODE  , &
                      FLUX   , &
-                   DebitFlux, &
+                     DebitFlux, &
+                     FrottFlux, & ! ML
    JGNODE,JDNODE , IFIGE , K, &
                      BETA   , &
                      QIN    , &
@@ -264,6 +267,10 @@ subroutine RESOL( &
    SNODE(NSECD)     = SDROIT
    QNODE(NSECD)     = QDROIT
    DebitFlux(NSECD) = QDROIT
+
+   ! ML
+   FrottFlux(NSECG) = FrottFlux(NSECG+1)
+   FrottFlux(NSECD) = FrottFlux(NSECD-1)
 
    ! PRISE EN COMPTE DES SURFACES MOUILLES NEGATIVES EVENTUELLES
    ! ===========================================================

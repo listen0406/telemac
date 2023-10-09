@@ -33,7 +33,8 @@ module M_SOLVRO_I
               YNODE  , &
               FROUD  , &
        CNODE  , FLUX , &
-            DebitFlux, &
+       DebitFlux, &
+       FrottFlux, & ! ML
        JGNODE,JDNODE , &
         IFIGE,KTEMPS , &
               BETA   , &
@@ -192,6 +193,7 @@ module M_SOLVRO_I
    real(DOUBLE), dimension(:)    , intent(in)    :: FROUD,CNODE,BETA
    real(DOUBLE), dimension(:,:)  , intent(inout) :: FLUX
    real(DOUBLE), dimension(:)    , intent(inout) :: DebitFlux
+   real(DOUBLE), dimension(:)    , intent(inout) :: FrottFlux
    real(DOUBLE), dimension(:)    , intent(inout) :: SPREC,QPREC
    real(DOUBLE), dimension(:)    , intent(in)    :: QIN
    real(DOUBLE), dimension(:)    , intent(in)    :: PCSing

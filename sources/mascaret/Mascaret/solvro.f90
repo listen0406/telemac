@@ -25,7 +25,8 @@ subroutine SOLVRO(                   &
                              FROUD , &
                              CNODE , &
                              FLUX  , &
-                         DebitFlux , &
+                             DebitFlux , &
+                             FrottFlux , & ! ML
   JGNODE , JDNODE , IFIGE , KTEMPS , &
                               BETA , &
                                QIN , &
@@ -191,6 +192,7 @@ subroutine SOLVRO(                   &
    real(DOUBLE), dimension(:)    , intent(inout)     :: SPREC,QPREC
    real(DOUBLE), dimension(:,:)  , intent(inout)     :: FLUX
    real(DOUBLE), dimension(:)    , intent(inout)     :: DebitFlux
+   real(DOUBLE), dimension(:)    , intent(inout)     :: FrottFlux ! ML
    real(DOUBLE), dimension(:)    , intent(in)        :: QIN
    real(DOUBLE), dimension(:)    , intent(in)        :: PCSing
    real(DOUBLE), dimension(:)    , intent(in)        :: X
@@ -442,6 +444,7 @@ subroutine SOLVRO(                   &
                  SOTILD  , &
                  SOPRIM  , &
                  SOFROT  , &
+             FrottFlux(I), & ! ML
                  ZG      , &
                  ZD      , &
                  PRG     , &
@@ -467,7 +470,8 @@ subroutine SOLVRO(                   &
  PerteElargissementTrans , &
                  CQMV    , &
                  ERREUR    &
-                         )
+                 )
+      
             !
             ! CALCUL DES VECTEURS PROPRES ET DES VALEURS PROPRES DE LA MATRICE DE ROE
             ! -----------------------------------------------------------------------

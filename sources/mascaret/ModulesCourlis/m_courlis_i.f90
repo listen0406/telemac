@@ -37,6 +37,7 @@ Subroutine Courlis  (  &
   Vit1            ,  & ! Vitesse moyenne par section a t+DtCourlis
   ! ML: passage torrentiel
   DebitFlux       ,  & ! Flux de masse aux interface calculé par Mascaret
+  FrottFlux       ,  &
   !
   Zsurf1          ,  & ! Cote de la surface libre a t+DtCourlis
   Pm1             ,  & ! Perimetre mouille a t+DtCourlis
@@ -152,6 +153,7 @@ use M_MY_GLOBAL_VAR_SED
 !  real(DOUBLE)          , dimension(:,:), intent(inout) :: DeltaH
   real(DOUBLE)          , dimension(:)  , intent(inout) :: Vit1
   real(DOUBLE)          , dimension(:)  , intent(in   ) :: DebitFlux
+  real(DOUBLE)          , dimension(:)  , intent(in   ) :: FrottFlux
 
   integer               , dimension(:,:), intent(inout) :: SurPl
 
