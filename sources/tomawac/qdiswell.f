@@ -72,7 +72,8 @@
      & RE, RE_C, NU_AIR, Z0VIS, Z0NOZ, ZORB, XI, DELI1,
      & DELI2, SWELLF1, SWELLF2, SWELLF3, ZZ0RAT, FW,
      & SWELLF4, SWELLF5, SWELLF6, SWELLF7, DTURB,FREQ2,
-     & HFTSWELLF6, FAC_NU_AIR, BETAF, SMOOTH, SQRTVIS
+     & HFTSWELLF6, FACM1_NU_AIR, BETAF, SMOOTH, SQRTVIS,
+     & FAC_NU_AIR
 !
       SWELLF1 = 0.66D0    ! s_1
       SWELLF2 = -0.018D0  ! s_2
@@ -88,7 +89,8 @@
 !
       DTETAR= DEUPI/DBLE(NDIRE)
       HFTSWELLF6 = 1.D0-SWELLF6
-      FAC_NU_AIR = 2.D0/NU_AIR
+      FACM1_NU_AIR = 2.D0/NU_AIR
+      FAC_NU_AIR = 0.1D0*NU_AIR
 !
       !
       ! Estimation of surface orbital velocity and displacement
@@ -113,7 +115,7 @@
       DO IP=1,NPOIN2
         UORB(IP)  = 2.D0*SQRT(UORB(IP))                          ! significant orbital amplitude
         F_INT(IP) = 4.D0*SQRT(F_INT(IP))                         ! significant wave height (Hs=H_m0)
-        RE = FAC_NU_AIR*UORB(IP)*F_INT(IP)                       ! Reynold number
+        RE = FACM1_NU_AIR*UORB(IP)*F_INT(IP)                       ! Reynold number
         RE_C = SWELLF4*(4.D0/MAX(F_INT(IP),0.001D0))**HFTSWELLF6 ! Reynold critical number
         SMOOTH=0.5D0*TANH((RE-RE_C)/SWELLF7)                     ! Weight param for swell damping between viscous and turbulent boundary layer
         CTTAB(IP)=(0.5D0+SMOOTH)*CT                              ! Weight times coef for turbulent boundary layer
@@ -122,7 +124,7 @@
         Z0VIS = FAC_NU_AIR/MAX(USTAR(IP),0.0001D0)
         Z0NOZ = MAX(Z0VIS,ZZ0RAT*Z0M(IP))
         ZORB  = F_INT(IP)/Z0NOZ/2.D0 ! because AORB = F_INT/2.D0
-        XI=(DLOG10(MAX(ZORB,3.0D0))-ABMIN)*DELAB
+        XI=(DLOG10(MAX(ZORB,3.0D0))-ABMIN)/DELAB
         IND  = MIN (SIZEFWTABLE-1, INT(XI))
         DELI1= MIN (1. ,XI-FLOAT(IND))
         DELI2= 1.D0 - DELI1
