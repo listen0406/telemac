@@ -71,7 +71,7 @@
       DOUBLE PRECISION AUX1, AUX2, DTETAR, CV, CT,
      & RE, RE_C, NU_AIR, Z0VIS, Z0NOZ, ZORB, XI, DELI1,
      & DELI2, SWELLF1, SWELLF2, SWELLF3, ZZ0RAT, FW,
-     & SWELLF4, SWELLF5, SWELLF6, SWELLF7, DTURB,FREQ2,
+     & SWELLF4, SWELLF5, SWELLF6, SWELLF7, DTURB,SIG2,
      & HFTSWELLF6, FACM1_NU_AIR, BETAF, SMOOTH, SQRTVIS,
      & FAC_NU_AIR
 !
@@ -115,7 +115,7 @@
       DO IP=1,NPOIN2
         UORB(IP)  = 2.D0*SQRT(UORB(IP))                          ! significant orbital amplitude
         F_INT(IP) = 4.D0*SQRT(F_INT(IP))                         ! significant wave height (Hs=H_m0)
-        RE = FACM1_NU_AIR*UORB(IP)*F_INT(IP)                       ! Reynold number
+        RE = FACM1_NU_AIR*UORB(IP)*F_INT(IP)                     ! Reynold number
         RE_C = SWELLF4*(4.D0/MAX(F_INT(IP),0.001D0))**HFTSWELLF6 ! Reynold critical number
         SMOOTH=0.5D0*TANH((RE-RE_C)/SWELLF7)                     ! Weight param for swell damping between viscous and turbulent boundary layer
         CTTAB(IP)=(0.5D0+SMOOTH)*CT                              ! Weight times coef for turbulent boundary layer
@@ -137,13 +137,13 @@
 !     so USTAR=USTAR_PRIME for these wavelengths.
       DO JF=1,NF
         SQRTVIS=SQRT(2*NU_AIR*FREQ(JF)*DEUPI)
-        FREQ2=FREQ(JF)**2
+        SIG2=(DEUPI*FREQ(JF))**2
         DO JP=1,NDIRE
           DO IP=1,NPOIN2
             DTURB = FWUORB(IP)+(SWELLF3
      &      + SWELLF2*COSWD(IP,JP))*USTAR(IP)
             BETAF = - CVTAB(IP)*XK(IP,JF)*SQRTVIS
-     &      - CTTAB(IP)*DTURB*FREQ2
+     &      - CTTAB(IP)*DTURB*SIG2
             TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF) + BETAF*F(IP,JP,JF)
             TSDER(IP,JP,JF) = TSDER(IP,JP,JF) + BETAF
           END DO
