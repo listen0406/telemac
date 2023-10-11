@@ -184,8 +184,8 @@
                 CPHAS=XK(IP,IFF)/DEUPIFREQ
                 CPHASP=XK(IP,IFF2)/DEUPIFREQ2
                 KD = MIN(XK(IP,IFF2)*DEPTH(IP),350.D0)
-                YB = TANH(KD)
-                BR = CMOUT8*YB*(M4*YB**3 + M3*YB*YB + M2*YB + M1)
+                YB = TANH(MIN(KD,10.D0))
+                BR = CMOUT8*(YB*(((M4*YB + M3)*YB + M2)*YB + M1))**2
                 CG1=( 0.5D0+XK(IP,IFF2)*DEPTH(IP)/SINH(KD+KD) )/CPHAS
                 DK=DEUPI*(FREQ(IFF2+1)-FREQ(IFF2))/CG1
                 DBLESOM(IP)=DBLESOM(IP)
