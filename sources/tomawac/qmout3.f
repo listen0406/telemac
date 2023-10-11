@@ -111,8 +111,8 @@
             TAUX3(IP) = CG1*XK(IP,IFF)**3/CMOUT8
           ELSE
             KD = MIN(XK(IP,IFF)*DEPTH(IP),350.D0)
-            YB = TANH(KD)
-            BR = CMOUT8*YB*(M4*YB**3 + M3*YB*YB + M2*YB + M1)
+            YB = TANH(MIN(KD),10.D0)
+            BR = CMOUT8*(YB*(((M4*YB + M3)*YB + M2)*YB + M1))**2
             CPHAS = XK(IP,IFF)/DEUPIFREQ
             CG1=(0.5D0+XK(IP,IFF)*DEPTH(IP)/SINH(KD+KD))/CPHAS
             TAUX3(IP)= CG1*XK(IP,IFF)**3/BR
