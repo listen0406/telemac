@@ -17,31 +17,11 @@ from importlib import reload
 
 import numpy as np
 
+from execution.get import get_file_format
 from execution.telemac_cas import TelemacCas
 from telapy.tools.decode_range import decode_range
 from utils.exceptions import TelemacException
 from utils.polygon import is_in_polygon
-
-
-def get_file_format(key, cas):
-    """
-    Get the format of the file of keyword key
-
-    @param key Name of the keyword
-    @param cas Steering file structure
-    """
-
-    i = 0
-    # Loop on all the keywords in the cas file
-    for k in cas.values:
-        # The keyword we are searching for contains both the keyword 'keyword'
-        # and the word FORMAT (same word in french and english)
-        if key in k and ('FORMAT ' in k or ' FORMAT' in k):
-            return cas.values[k]
-        i = i + 1
-    # By default if there is no format keyword the file is SERAFIN
-
-    return 'SERAFIN'
 
 
 def get_dico(name):
@@ -342,7 +322,7 @@ class ApiModule():
 
         # Partionning the geometry file first
         geo_file = cas.get('GEOMETRY FILE')
-        geo_fmt = get_file_format('GEOMETRY FILE', cas)
+        geo_fmt = self._get_file_format(cas, 'GEOMETRY FILE')
         self.logger.debug('%d: starting partel for %s', self.rank, geo_file)
         self._error = self.api_inter.run_partel(
             code, geo_file, cli_file,
@@ -357,7 +337,7 @@ class ApiModule():
                 if key == 'GEOMETRY FILE':
                     continue
                 if submit[5][0:7] == 'SELAFIN':
-                    file_fmt = get_file_format(key, cas)
+                    file_fmt = self._get_file_format(cas, key)
                     self.logger.debug('%d: starting parres for %s',
                                       self.rank, ffile)
                     self._error = self.api_inter.run_parres(
@@ -386,7 +366,7 @@ class ApiModule():
 
         # Get name of the geometry file
         geo_file = cas.get('GEOMETRY FILE')
-        geo_fmt = get_file_format('GEOMETRY FILE', cas)
+        geo_fmt = self._get_file_format(cas, 'GEOMETRY FILE')
 
         # Get the name of the boundary conditions file
         cli_file = cas.get('BOUNDARY CONDITIONS FILE')
@@ -400,7 +380,7 @@ class ApiModule():
             if ffile != '':
                 submit = cas.out_files[key].split(';')
                 if submit[5][0:7] == 'SELAFIN':
-                    file_fmt = get_file_format(key, cas)
+                    file_fmt = self._get_file_format(cas, key)
                     self.logger.debug('%d: starting gretel for %s',
                                       self.rank, ffile)
                     part_file = ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1,
@@ -1640,3 +1620,18 @@ class ApiModule():
         lvalues[:] = values[self._knolg[:npoin]]
 
         self.set_array(varname, lvalues)
+
+    def _get_file_format(self, cas, file_kind):
+        """
+        Get the file format corresponfing to a given file kind (geometry,
+        results...). The result is an numpy array containing an 8 character
+        byte string, suitable to be passed to FORTRAN subroutines expecting
+        an intent(inout) argument.
+
+        @param cas (TelemacCas) A steering file
+        @param file_kind (str) A file type ('GEOMETRY FILE', 'RESULTS FILE'...)
+
+        @return numpy.ndarray The file format. Defaults to SERAFIN.
+        """
+        format = get_file_format(cas, file_kind).encode('utf-8').ljust(8, b'\0')
+        return np.array(format)
