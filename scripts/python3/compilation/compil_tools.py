@@ -642,16 +642,6 @@ def create_pyd_files(yname, yfile, ymdul, yprog, mes, bypass, homeres, verbose):
 
     return False
 
-def mycopy(src, dst):
-    """
-    Custom copy that will remove the destination first if it is there
-    @param src The file to copy
-    @param dst The destiantion where to copy the file
-    """
-    if path.exists(dst):
-        remove(dst)
-    shutil.copy(src, dst)
-
 def get_api_incs_flags():
     """
     Retuns the string for incs_flags for api
@@ -750,33 +740,81 @@ def compile_princi_lib(princi_file, incs_flags, ld_flags):
             'Could not compile your FORTRAN \
             (runcode='+str(code)+').\n        '+tail)
 
+def f77_to_f90(input_file, output_file):
+    """
+    Convert a fixed-format Fortran 77 file into a free-format Fortran 90 file.
+    This moves only the continuation line characters and removes the F77 style
+    indentation.
+
+    @param input_file (str) The Fortran 77 file path.
+    @param output_file (str) The Fortran 90 file path.
+    """
+    with open(input_file, 'r') as f77_file, open(output_file, 'w') as f90_file:
+        cont_char_added = False
+        for line_num, line in enumerate(f77_file):
+            # Check if the line contains a continuation character '&'
+            if line[5:6] == '&':
+                if cont_char_added == False:
+                    f90_file.write(' &')
+                else:
+                    cont_char_added = False
+
+            if line_num > 0:
+                f90_file.write('\n')
+
+            # Keep comments and preprocessor directives
+            if line[0] == '!' or line[0] == '#':
+                f90_file.write(line[:-1])
+            # Keep labels (just remove the trailing spaces after the label)
+            elif line[0].isdigit():
+                label = line[:6].rstrip()
+                instruction = line[6:-1]
+                indentation = re.match(r'^\s*', instruction).group(0)
+                f90_file.write(f'{indentation}{label} {instruction.lstrip()}')
+            # Check if the line contains a subroutine not followed by parentheses
+            # In this case, we need to add the continuation character immediately
+            # since the subroutine is sometimes followed by comments
+            elif re.search( r'^\s*SUBROUTINE\s+(\S+)\s*', line) and \
+               ')' not in line:
+                if line[6] == 'S':
+                    # Remove the first 6 columns for API subroutines
+                    f90_file.write(f'{line[6:-1]} &')
+                else:
+                    # Don't do this for usual subroutines
+                    f90_file.write(f'{line[:-1]} &')
+                cont_char_added = True
+            # Remove the first 6 columns in other cases
+            else:
+                f90_file.write(line[6:-1])
+
+        f90_file.write('\n')
+
 def copy_src_api(api_dir, src_list, src_dir):
     """
-    Copying sources in src_list from src_dir in api folder renaming them in .f90
-    And build a string containing list of names
+    Copy sources in src_list from src_dir in api folder and convert them to F90
+    Also build a string containing the list of names.
 
     @param api_dir Path to the api directory
     @param src_list List of files to copy
     @param src_dir Path of the sources
 
-    @returns String containing list of new names for f2py
+    @returns A string containing the list of new names for f2py
     """
 
     cfgname = CFGS.cfgname
     cfg = CFGS.configs[cfgname]
     lib_dir = path.join(cfg['root'], 'builds', cfgname, 'lib')
 
-    source = ''
+    sources = ''
     for src in src_list:
         root, _ = path.splitext(src)
-        # Copying source in wrap_api folder and
-        # changin extension into .f90
-        mycopy(path.join(src_dir, src), \
-            path.join(api_dir, 'src', root+'.f90'))
-        # Building list of sources
-        source += path.join(api_dir, 'src', root+'.f90') + ' '
+        # Convert sources in wrap_api folder to Fortran 90
+        f90_file = path.join(api_dir, 'src', f'{root}.f90')
+        f77_to_f90(path.join(src_dir, src), f90_file)
+        # Build list of sources
+        sources += path.join(f90_file) + ' '
 
-    # Copying libraries
+    # Copy libraries
     dyn_ext = cfg['sfx_lib']
     for lib in LIST_LIBS['api']:
         lib_name = lib.split('|')[-1]
@@ -788,10 +826,10 @@ def copy_src_api(api_dir, src_list, src_dir):
                 continue
         if lib == 'api':
             lib_name_tel = 'libapi'+dyn_ext
-        mycopy(path.join(lib_dir, lib_name_tel), \
-            path.join(api_dir, 'lib', lib_name_tel))
+        shutil.copy(path.join(lib_dir, lib_name_tel),
+                    path.join(api_dir, 'lib', lib_name_tel))
 
-    return source
+    return sources
 
 def generate_api():
     """
@@ -814,8 +852,8 @@ def generate_api():
     for root, _, files in walk(obj_dir):
         for ffile in files:
             if ffile.endswith("mod"):
-                mycopy(path.join(root, ffile), \
-                    path.join(api_dir, 'include', ffile))
+                shutil.copy(path.join(root, ffile),
+                            path.join(api_dir, 'include', ffile))
 
     # Copying sources for t3d, t2d, art and wac
     src_list = []
@@ -874,49 +912,56 @@ def generate_api():
 def compile_api_f2py(name, api_dir, source_list, skip_source, \
     ld_flags, f2py_name, fcompiler, compiler, silent, f2py_opt=''):
     """
-    Running f2py to generate Python wrapper
+    Run F2PY to generate a Python wrapper
 
     @param name Name of the wrapper
     @param api_dir Path to the api folder
     @param source_list List of source for the api
     @param skip_source List of function to skip
     @param ld_flags Linking flags
-    @param f2py_name Name of the f2py executable (f2py by default)
+    @param f2py_name Name of the F2PY executable (f2py by default)
     @param fcompiler Name of the fortran compiler
     @param compiler Name of the c compiler
-    @param silent If True f2py is run in silent mode and commad are not
+    @param silent If True F2PY is run in silent mode and commands are not
     displayed
-    @param f2py_opt Addtional options passed to f2py (option --opt)
+    @param f2py_opt Addtional options passed to F2PY (option --opt)
     """
+    # Disable Hermes wrapping with with F2PY 1.22.x and 1.23.x
+    # See https://github.com/numpy/numpy/issues/21893
+    if name == 'hermes':
+        import numpy as np
+        numpy_version = tuple(map(int, np.__version__.split('.')[:2]))
+        if numpy_version == (1, 22) or numpy_version == (1, 23):
+            print(f'\tDue to an issue in F2PY {np.__version__}, Hermes Python '
+                  'wrapping has been disabled.\n\tTo fix this, please upgrade '
+                  'to NumPy 1.24.0 or above.\n'
+                  '\tSee https://github.com/numpy/numpy/issues/21893 for '
+                  'further information.')
+            return
 
-    # Generating Py wrapper using f2py
+    # Generate Python wrapper using F2PY
     pyf_file = path.join(api_dir, 'lib', name+'.pyf')
     if path.exists(pyf_file):
         remove(pyf_file)
     if skip_source != '':
         skip_source = 'skip: ' + skip_source + ' :'
     quiet = '--quiet' if silent else ''
-    # First step of call to f2py
-    cmd = '{f2py_name} {quiet} -h {pyf_file} -m _{name} '\
-          '{source_list} {skip_source}' \
-        .format(f2py_name=f2py_name,
-                quiet=quiet,
-                pyf_file=pyf_file,
-                name=name,
-                source_list=source_list,
-                skip_source=skip_source)
+
+    # First step of call to F2PY
+    cmd = f'{f2py_name} {quiet} -h {pyf_file} -m _{name} '\
+          f'{source_list} {skip_source}'
     if not silent:
         print(cmd)
     try:
         output = check_output(cmd, shell=True, stderr=STDOUT)
     except CalledProcessError as execpt:
         raise TelemacException(\
-                'Error during first part of f2py for {} {} \n'
-                '{}'.format(name, execpt.returncode,
-                            execpt.output.decode('utf-8')))
+            f'Error during the first part of F2PY: {execpt.returncode}\n'
+            f'{execpt.output.decode("utf-8")}')
+
     if not silent:
         print(output.decode('utf-8'))
-    print("    ~> First part of f2py for {} passed".format(name))
+    print(f"        ~> First part of F2PY passed")
 
     pwd = getcwd()
     chdir(path.join(api_dir, 'lib'))
@@ -927,34 +972,26 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
 
     f2py_build_dir = 'tmp_f2py'
 
-    # Second step of call to f2py
-    cmd = '{f2py_name} {quiet} -c {pyf_file} --fcompiler={fcompiler} '\
-          '{compile_cmd} --opt="{f2py_opt}" -I{include} {ld_flags} ' \
-          '--build-dir {build_dir}' \
-        .format(f2py_name=f2py_name,
-                pyf_file=pyf_file,
-                quiet=quiet,
-                fcompiler=fcompiler,
-                compile_cmd=compile_cmd,
-                include=path.join(api_dir, 'include'),
-                ld_flags=ld_flags,
-                f2py_opt=f2py_opt,
-                build_dir=f2py_build_dir)
+    # Second step of call to F2PY
+    cmd = f'{f2py_name} {quiet} -c {pyf_file} --fcompiler={fcompiler} '\
+          f'{compile_cmd} --opt="{f2py_opt}" -I{path.join(api_dir, "include")}'\
+          f'{ld_flags} --build-dir {f2py_build_dir}'
     if not silent:
         print(cmd)
     try:
         output = check_output(cmd, shell=True, stderr=STDOUT)
     except CalledProcessError as execpt:
         raise TelemacException(\
-                'Error during second part of f2py for {} {} \n'
-                '{}'.format(name, execpt.returncode,
-                            execpt.output.decode('utf-8')))
+            f'Error during the second part of F2PY: {execpt.returncode}\n'
+            f'{execpt.output.decode("utf-8")}')
+
     if not silent:
         print(output.decode('utf-8'))
-    # Removing build directory
+
+    # Remove the build directory
     if path.exists(f2py_build_dir):
         shutil.rmtree(f2py_build_dir)
-    print("    ~> Second part of f2py of %s passed"%name)
+    print(f"        ~> Second part of F2PY passed")
     chdir(pwd)
 
 def compile_api_files(silent, hermes_only=False):
@@ -994,16 +1031,15 @@ def compile_api_files(silent, hermes_only=False):
     f2py_opt = cfg.get("f2py_opt", '')
 
     if not hermes_only:
-        print("    ~> Compiling Modules api")
+        print("    ~> Generating the API Python wrapper")
         ld_flags = get_api_ld_flags('api')
         compile_api_f2py('api', api_dir, source_api, skip_source, ld_flags,
-                         f2py_name, fcompiler, compiler, silent,
-                         f2py_opt=f2py_opt)
+                         f2py_name, fcompiler, compiler, silent, f2py_opt)
 
-    print("    ~> Compiling hermes api")
+    print("    ~> Generating the Hermes Python wrapper")
     ld_flags = get_api_ld_flags('hermes')
-    compile_api_f2py('hermes', api_dir, source_hermes, '',
-                     ld_flags, f2py_name, fcompiler, compiler, silent)
+    compile_api_f2py('hermes', api_dir, source_hermes, '', ld_flags, f2py_name,
+                     fcompiler, compiler, silent)
 
 def update_cmdf(bypass, cleanup, verbose):
     """

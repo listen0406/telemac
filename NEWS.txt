@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+PYTHON: fix the generation of the API and Hermes Python wrappers when using the
+latest versions of F2PY (1.24.x and above).
+
 PYTHON: New option for compile_telemac.py --check that checks the coding
 convention (replacing check_code.sh)
 

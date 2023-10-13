@@ -189,18 +189,26 @@ def get_glogeo(cas):
     return glogeo, fmtgeo, globnd
 
 
-def get_file_format(cas, keyword):
+def get_file_format(cas, file_kind):
     """
-    Search in a cas object for the format key word
-    associated with the keyword in argument
+    Get the file format corresponfing to a given file kind (geometry,
+    results...)
+
+    @param cas (TelemacCas) A steering file
+    @param file_kind (str) A file type ('GEOMETRY FILE', 'RESULTS FILE'...)
+
+    @return str The file format. Defaults to SERAFIN.
     """
-    # Loop on all the keywords in the cas file
-    for k in cas.values:
-        # The keyword we are searching for contains both the keyword 'keyword'
-        # and the word FORMAT (same word in french and english)
-        if keyword in k and ('FORMAT ' in k or ' FORMAT' in k):
-            return cas.values[k]
-    # By default if there is no format keyword the file is SERAFIN
+
+    # Loop on all the keywords in the steering file
+    for keyword in cas.values:
+        # The keyword we are looking for contains both the file kind
+        # and the word FORMAT (same word in French and English)
+        if file_kind in keyword and ('FORMAT ' in keyword or
+                                     ' FORMAT' in keyword):
+            return cas.values[keyword]
+
+    # Default to SERAFIN if there is no format keyword
     return 'SERAFIN'
 
 
