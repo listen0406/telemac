@@ -58,7 +58,7 @@
       DOUBLE PRECISION, ALLOCATABLE :: VARVALUE(:)
 
       
-      LOGICAL :: ISOBC
+      LOGICAL :: ISOBC, VAR_EXIST
 
       LOGICAL, SAVE :: DEJA  = .FALSE.
       CHARACTER(LEN=8)       :: FFORMAT
@@ -100,6 +100,21 @@
 !
       ALLOCATE(VARVALUE(NPOINBND),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,"READ_BIN_FRILQ2D: VARVALUE")
+      
+      
+!
+!-----------------------------------------------------------------------
+!
+! chck that the requiered variable exists
+
+      CALL CHECK_VAR_EXIST(FFORMAT,NFIC,VAR_EXIST,VARNAME,IERR)
+      IF (VAR_EXIST) THEN
+        FOUND = .TRUE.
+      ELSE
+        FOUND = .FALSE.
+        DEALLOCATE(VARVALUE)
+        RETURN
+      ENDIF
 
 !-----------------------------------------------------------------------
 !
@@ -107,19 +122,7 @@
 !
       CALL FIND_VARIABLE(FFORMAT,NFIC,VARNAME,VARVALUE,NPOINBND,IERR,
      &                   TIME=AT,EPS_TIME=1.D-6,
-     &                   FILEOBJ=THEFILE,OFFSET=TEL_OFFSET)
-      IF(IERR.EQ.HERMES_VAR_UNKNOWN_ERR) THEN
-!        WRITE(LU,103) VARNAME
-!103     FORMAT(1X,'WARNING:',/,
-!     &    1X,'   READ_BIN_FRLIQ2D: THE VARIABLE ',A16,/,
-!     &    1X,'   IS MISSING IN THE BINARY BOUNDARY DATA FILE.',/,
-!     &    1X,'   ITS VALUE IS TAKEN IN THE ASCII FILE')
-        FOUND = .FALSE.
-        DEALLOCATE(VARVALUE)
-        RETURN
-      ELSE
-        FOUND = .TRUE.
-      ENDIF
+     &                   OFFSET=TEL_OFFSET)
       CALL CHECK_CALL(IERR,"READ_BIN_FRILQ2D: FIND_VARIABLE")
 
 !

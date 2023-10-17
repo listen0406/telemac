@@ -830,6 +830,7 @@ files: interface_hermes.f
   get_mesh_npoin_per_element.f
   get_mesh_nptir.f
   get_mesh_orig.f
+  check_var_exist.f
   ecri2.f
   lit.F
   set_bnd.f
