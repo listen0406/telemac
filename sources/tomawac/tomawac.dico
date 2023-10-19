@@ -4316,9 +4316,9 @@ CHOIX = 'M0="variance totale  (m2)"';
 'PRI="tableau prive  (?)"';
 'BETA="taux de deferlement  (-)"';
 'BETAWC="taux de moutonnement  (-)"';
-'SRE="Energie de rouleau (-)"';
-'DBR="dissipation par deferlement  (-)"';
-'DSR="Surface roller dissipation  (-)"'
+'SRE="Energie de rouleau (m3/s2)"';
+'DBR="Dissipation par deferlement (m2/s)"';
+'DSR="Surface roller dissipation  (m3/s3)"'
 CHOIX1 = 'M0="Total variance  (m2)"';
 'HM0="Spectral significant wave height  (m)"';
 'DMOY="Mean wave direction  (deg)"';
@@ -4355,9 +4355,9 @@ CHOIX1 = 'M0="Total variance  (m2)"';
 'PRI="Private table  (?)"';
 'BETA="Breaking waves rate (-)"';
 'BETAWC="White capping rate  (-)"';
-'SRE="Surface roller energy  (-)"';
-'DBR="Wave breaking dissipation  (-)"';
-'DSR="Surface roller dissipation  (-)"'
+'SRE="Surface roller energy  (m3/s2)"';
+'DBR="Wave breaking dissipation  (m2/s)"';
+'DSR="Surface roller dissipation  (m3/s3)"'
 
 COMPOSE=','
 /APPARENCE = 'packing IS XmPACK_COLUMN';
@@ -4405,8 +4405,11 @@ TPD  : Periode de pic discrete
 TPR5 : Periode de pic de Read ordre 5
 TPR8 : Periode de pic de Read ordre 8
 PRI  : tableau prive
-BETA : coefficient de deferlement
-BETAWC : coefficient de moutonnement
+BETA : taux de deferlement
+BETAWC : taux de moutonnement
+SRE  : Energie de rouleau
+DBR  : Dissipation par deferlement 
+DSR  : Dissipation par rouleau
 **Mots-cles associes :**
 FICHIER DES RESULTATS 2D
 NUMERO DE LA PREMIERE ITERATION POUR LES SORTIES GRAPHIQUES
@@ -4448,8 +4451,11 @@ RESULTS FILE. The available variables are as follows
 \item TPR5 : Peak period by Read method of order 5
 \item TPR8 : Peak period by Read method of order 8
 \item PRI  : Private table
-\item BETA : Breaking waves coefficient
-\item BETAWC : White Capping coefficient
+\item BETA : Breaking waves rate
+\item BETAWC : White Capping rate
+\item SRE  : Surface roller Energy
+\item DBR  : Wave breaking dissipation
+\item DSR  : Surface roller dissipation
 \end{itemize}
  \begin{CommentBlock}{Related keywords}
 2D RESULTS FILE\\
