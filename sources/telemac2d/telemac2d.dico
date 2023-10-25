@@ -10034,6 +10034,8 @@ AIDE =
 'Liste des codes avec lesquels on couple \telemac{2d} :
 \begin{itemize}
 \item \tomawac : couplage interne avec \tomawac ;
+\item TOMAWAC2 : couplage interne avec \tomawac sur maillages et
+domaines eventuellement differents ;
 \item \waqtel : couplage interne avec \waqtel ;
 \item \khione : couplage interne avec \khione ;
 \item DELWAQ : sortie de fichiers de resultats pour Delwaq ;
@@ -10044,6 +10046,8 @@ AIDE1 =
 'List of codes to be coupled with \telemac{2d}:
 \begin{itemize}
 \item \tomawac: internal coupling with \tomawac,
+\item TOMAWAC2: internal coupling with \tomawac, meshes and domains can
+be different,
 \item \waqtel: internal coupling with \waqtel,
 \item \khione: internal coupling with \khione,
 \item DELWAQ: will yield results file for DELWAQ,
