@@ -91,7 +91,7 @@ A stationary current can be taken into account in the \tomawac. The relevant log
  \tomawac can also take into account a current provided in a binary or formatted file. The keyword \textit{BINARY CURRENTS FILE} or
  \textit{FORMATTED CURRENTS FILE} should then be given a value (the name of the file). Three different formats are available to read
  this data. The value corresponds to the keyword \textit{CURRENTS FILE FORMAT} (see \ref{se:currentfile}). When the currents file is
- taken from TELEMACTELEMAC-2D, then an additional keyword should be specified, namely the \textit{TIME INCREMENT NUMBER IN TELEMAC FILE.}
+ taken from TELEMAC-2D, then an additional keyword should be specified, namely the \textit{TIME INCREMENT NUMBER IN TELEMAC FILE.}
  This locates the desired record.
 
  If the predefined formats cannot be used, the USER\_CURRENT.f subroutine can be included in the FORTRAN and modified accordingly,
@@ -172,7 +172,7 @@ model TIME STEPS\textit{.}
 
 \subsection{ Waves-current interactions: direct coupling with Telemac (2D or 3D) flow simulation}
 
-It is possible to directly couple a \tomawac and a TELEMAC simulation (either TELEMAC-2D or TELEMAC-3D) to represent the wave-current
+It is possible to directly couple a \tomawac and a \telemac{} simulation (either TELEMAC-2D or TELEMAC-3D) to represent the wave-current
 interactions more precisely.
 
 In \tomawac, when the keywords \textit{CONSIDERATION OF A TIDE} or \textit{CONSIDERATION OF A STATIONARY CURRENT} are used, the current
@@ -182,13 +182,12 @@ with the waves.
 
 By using a direct coupling TELEMAC-\tomawac it is possible to represent wave current interactions in both directions: TELEMAC transfers
 to \tomawac the updated values of current velocities and water depths, while \tomawac solves the wave action density conservation
-equation with reference to those current and water depth values and returns to TELEMAC the updated values of the wave driving forces
+equation with reference to those current and water depth values and returns to \telemac the updated values of the wave driving forces
 FX and FY acting on the current.
 
- To directly couple a TELEMAC model with a \tomawac model, the following conditions must be satisfied:
+To directly couple a TELEMAC model with a \tomawac model, the following conditions must be satisfied:
 
 \begin{itemize}
-\item  the TELEMAC and \tomawac models must have the same horizontal mesh
 
 \item  the TELEMAC and \tomawac simulations must have the same simulation time length (given by the time step multiplied by the number
   of time steps)
@@ -200,14 +199,19 @@ FX and FY acting on the current.
 \item  the driving force along X and Y (\textit{FX}, \textit{FY}) must be set among the 2D output variables in the steering file
 \end{itemize}
 
+There are two kinds of coupling, in the first one the \telemac{} and \tomawac models must have the same horizontal mesh. Using tel2tom
+you are allowed to have different meshes with interpolation of variables between the 2 meshes. In that case the weight of
+interpolations must have been calculated before the simulation and must be recorded in the meshes. This can be done using the command
+{\it run\_telfile.py tel2tom}. An example of use of this command is done in the notebook : {\it pretel/tel2tom.ipynb}
+
 In case of direct coupling TELEMAC-\tomawac, TELEMAC is the main programme and calls the \tomawac subroutine WAC, which is the main
 subroutine of \tomawac and solves the equation of generation and propagation of the directional wave spectrum.
 
- The TELEMAC-\tomawac coupling is set via four keywords in the TELEMAC steering file:
+The TELEMAC-\tomawac coupling is set via four keywords in the TELEMAC steering file:
 
 \begin{itemize}
-\item  \textit{COUPLING WITH}, to which the value '\tomawac' must be assigned
-
+\item  \textit{COUPLING WITH}, to which the value '\tomawac' must be assigned for the first kind of coupling. If you want to use
+  tel2tom and have different meshes for \tomawac and \telemac{} the value TOMAWAC2 must be assigned. 
 \item  \textit{WAVE DRIVEN CURRENT} must be set to 1
 
 \item  \textit{\tomawac STEERING FILE}, which specifies the name of the \tomawac steering file: its path must be specified with
@@ -223,10 +227,17 @@ subroutine of \tomawac and solves the equation of generation and propagation of 
 \end{itemize}
 \end{itemize}
 
-All the file names specified in the \tomawac steering file (geometry file, boundary conditions file, Fortran file, wind file,
-\dots ) must be given as paths relative to the working directory of the TELEMAC steering file.
+Different examples are given in {\it gaia/littoral-t2d-tom} and {\it Coupling\_Wind}.
 
- For more information concerning the modelling options in TELEMAC, please refer to the TELEMAC documentation.
+In the case of coupling with \telemac{3D}, you can also make the difference between a 2D coupling and a real 3D coupling.
+To specify that you want a 3D coupling you have to add {\it T3D} after coupling with tomawac (see the documentation of \telemac{3D}).
+Some examples of this 3D coupling are given in the test cases ({\it Rip} and {\it 3Dcoupling}).
+
+All the file names specified in the \tomawac steering file (geometry file, boundary conditions file, Fortran file, 
+\dots ) must be given as paths relative to the working directory of the TELEMAC steering file. Note that, when you
+use direct coupling, you are not allowed to read a wind in \tomawac: wind must be transmitted by \telemac{2D} or \telemac{3D}
+
+For more information concerning the modelling options in \telemac{}, please refer to the \telemac{} documentation.
 
 \subsection{ Convection step}
 
