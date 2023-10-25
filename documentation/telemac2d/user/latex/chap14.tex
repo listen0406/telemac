@@ -359,8 +359,17 @@ for the third one: 2, 3, 4 with the weights 0.33, 0.33, 0.34
 and for the fourth one: 4, 5, 6 with the weights 0.5, 0., 0.5.
 Obviously for each triplet, the sum of weights has to be equal to 1.
 
-An example can be found in the littoral \gaia example with the two
-geometry files geo\_tom\_tom2tel\_diff.slf and
+The weights of interpolation have to be calculated before the simulation and
+have to be recorded in the meshes.
+This can be done using the command:
+\begin{lstlisting}[language=bash]
+run_telfile.py tel2tom
+\end{lstlisting}
+An example of use of this command is done in the notebook
+\$HOMETEL/pretel/tel2tom.ipynb
+
+An example of such a coupling can be found in the littoral \gaia example with
+the two geometry files geo\_tom\_tom2tel\_diff.slf and
 geo\_t2d\_tel2tom\_diff.slf.
 
 In the future, this feature could be extended to the coupling of other modules.
