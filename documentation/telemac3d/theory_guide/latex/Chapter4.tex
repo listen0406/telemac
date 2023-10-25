@@ -447,10 +447,17 @@ hydraulically rough flow):%
 \index{rough flow}%
 %
 \begin{equation}
-u_*=\dfrac{\kappa u_{plane\,1}}{\ln\left(\dfrac{33\Delta z}{k_{s}}\right)}%
+%u_*=\dfrac{\kappa u_{plane\,1}}{\ln\left(\dfrac{33\Delta z}{k_{s}}\right)}%
+u_*=\dfrac{\kappa u_{plane\,1}}{\ln\left(\dfrac{30\Delta z}{k_{s}}\right)}%
 \end{equation}
 where $u_{plane\,1}$ is the velocity at the first point above the bed and
 $\Delta z$ the altitude of this point above the bed.
+
+\begin{CommentBlock}{Remark:}
+Coefficient 30 is used rather than more classical value 33 in the litterature
+due to the default value of Karman constant $\kappa$ = 40 chosen in
+\telemac{3D}.
+\end{CommentBlock}
 
 \subsection{\label{calcul termes sources 3D}Other source terms}
 
