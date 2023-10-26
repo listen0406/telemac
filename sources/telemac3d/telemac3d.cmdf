@@ -869,6 +869,7 @@ files: friction_def.f
   thomps.f
   astro.f
   marast.f
+  obs_condin.f
 
 [telemac3d]
 path: <root>|sources|telemac3d
