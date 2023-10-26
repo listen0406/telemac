@@ -23,7 +23,7 @@
  GRAPHIC PRINTOUT PERIOD         = 6
  LISTING PRINTOUT PERIOD         = 20
  TIME STEP                       = 50.
- NUMBER OF TIME STEPS            = 894
+ NUMBER OF TIME STEPS            = 1782 / 894
 /
  MASS-BALANCE                    = YES
 /
