@@ -875,6 +875,8 @@ files: friction_def.f
   obs_turbine.f
   obs_weir.f
   obstacles.f
+  obs_pond.f
+  obs_ctrlloc.f
 
 [telemac3d]
 path: <root>|sources|telemac3d
@@ -1056,6 +1058,7 @@ files: declarations_telemac3d.f
   wave_equation.F
   telemac3d.F
   homere_telemac3d.f
+  obs3d_condin.f
 
 [tomawac]
 path: <root>|sources|tomawac
