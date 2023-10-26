@@ -308,7 +308,7 @@
                      SUBROUTINE READ_FIC_WEI_SETTINGS
 !                    ********************************
 !
-     &( IFIC,J,IERR )
+     &( IFIC,J,IERR,NTRAC )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -337,7 +337,7 @@
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      INTEGER, INTENT(IN) ::  IFIC, J
+      INTEGER, INTENT(IN) ::  IFIC, J, NTRAC
       INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
@@ -361,6 +361,7 @@
       OBS_WEI(J)%NPOND = ''
       OBS_WEI(J)%GEO%ISPOND = .FALSE.
       OBS_WEI(J)%VAR%DEJA = .FALSE.
+      OBS_WEI(J)%VAR%NTRAC = MAX( 1,NTRAC )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -503,6 +504,7 @@
         PU = GEO%PAIRS(JPAIR)%PU
         IF( PU.EQ.0 ) THEN
           HU = S_SMOOTH( 0,VAR%H,NT,GEO )
+     &         + S_SMOOTH( 0,VAR%ZF,NT,GEO )
           UU = 0.D0
           VU = 0.D0
         ELSE
@@ -515,13 +517,14 @@
         PD = GEO%PAIRS(JPAIR)%PD
         IF( PD.EQ.0 ) THEN
           HD = S_SMOOTH( 0,VAR%H,NT,GEO )
+     &           + S_SMOOTH( 0,VAR%ZF,NT,GEO )
           UD = 0.D0
           VD = 0.D0
         ELSE
-        HD = S_SMOOTH( PD,VAR%H,NT,GEO )
-     &         + S_SMOOTH( PD,VAR%ZF,NT,GEO )
-        UD = S_SMOOTH( PD,VAR%U,NT,GEO )
-        VD = S_SMOOTH( PD,VAR%V,NT,GEO )
+          HD = S_SMOOTH( PD,VAR%H,NT,GEO )
+     &           + S_SMOOTH( PD,VAR%ZF,NT,GEO )
+          UD = S_SMOOTH( PD,VAR%U,NT,GEO )
+          VD = S_SMOOTH( PD,VAR%V,NT,GEO )
         ENDIF
 !
         UVU = ( UU**2+VU**2 )/( 2.D0*GRAV )
@@ -537,20 +540,18 @@
         IF( PU.EQ.0 ) THEN
           GEO%POND%SUMV = GEO%POND%SUMV - QIJ*WIDTH*DT
         ELSE
-        JPOIN = GEO%IPOIN(PU)
-        IF( GEO%IPID(PU).EQ.IPID ) THEN
-           SMH(JPOIN) = SMH(JPOIN)
-     &                - QIJ*WIDTH / GEO%SURFAC(PU)
-        ENDIF
+          JPOIN = GEO%IPOIN(PU)
+          IF( GEO%IPID(PU).EQ.IPID ) THEN
+            SMH(JPOIN) = SMH(JPOIN) - QIJ*WIDTH / GEO%SURFAC(PU)
+          ENDIF
         ENDIF
         IF( PD.EQ.0 ) THEN
           GEO%POND%SUMV = GEO%POND%SUMV + QIJ*WIDTH*DT
         ELSE
           KPOIN = GEO%IPOIN(PD)
-        IF( GEO%IPID(PD).EQ.IPID ) THEN
-           SMH(KPOIN) = SMH(KPOIN)
-     &                + QIJ*WIDTH / GEO%SURFAC(PD)
-        ENDIF
+          IF( GEO%IPID(PD).EQ.IPID ) THEN
+            SMH(KPOIN) = SMH(KPOIN) + QIJ*WIDTH / GEO%SURFAC(PD)
+          ENDIF
         ENDIF
 !
 !       ~~~> APPLY CHANGES TO THE MOMENTUM SOURCE TERMS
@@ -619,11 +620,9 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!      NT = GEO%NPOIN
-!      DO ITRAC = 1,VAR%NTRAC
-!        TEXP%ADR(ITRAC)%P%TYPR='Q'
-!        TIMP%ADR(ITRAC)%P%TYPR='Q'
-!      ENDDO
+      DO ITRAC = 1,VAR%NTRAC
+        TSCEXP%ADR(ITRAC)%P%TYPR='Q'
+      ENDDO
 !
       DO JPAIR = 1,GEO%NPAIRS
         WAVE = GEO%PAIRS(JPAIR)%WAVE
@@ -644,21 +643,17 @@
 !
 !       ~~~> APPLY CHANGES TO THE DOWNSTREAM MASS CONSERVATION TERMS
         IF( PD.EQ.0 ) THEN
-          IF( GEO%POND%SUMV.GT.1.D-6 ) THEN
-!           GEO%POND%SUMV != 0 ALLWAYS AT THIS STAGE
-            DO ITRAC = 1,VAR%NTRAC
-              GEO%POND%T(ITRAC) = ( GEO%POND%T(ITRAC)*GEO%POND%SUMV +
-     &          VAR%T(ITRAC,PU) * ABS(QIJ)*WIDTH*DT ) /
-     &          ( GEO%POND%SUMV + ABS(QIJ)*WIDTH*DT )
-            ENDDO
-          ENDIF
+!         ADDING THE MASS OF TRACER TO THE POND
+          DO ITRAC = 1,VAR%NTRAC
+            GEO%POND%SUMT(ITRAC) = GEO%POND%SUMT(ITRAC) +
+     &        VAR%T(ITRAC,PU)*ABS(QIJ)*WIDTH*DT
+          ENDDO
         ELSEIF( GEO%IPID(PD).EQ.IPID ) THEN
           KPOIN = GEO%IPOIN(PD)
           IF( PU.EQ.0 ) THEN
             DO ITRAC = 1,VAR%NTRAC
               TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
      &          TSCEXP%ADR(ITRAC)%P%R(KPOIN) + GEO%POND%T(ITRAC)
-!              * ABS(QIJ)*WIDTH / ( HPROP(KPOIN)*GEO%SURFAC(PD) )
             ENDDO
           ELSE
             DO ITRAC = 1,VAR%NTRAC
@@ -666,6 +661,12 @@
      &          TSCEXP%ADR(ITRAC)%P%R(KPOIN) + VAR%T(ITRAC,PU)
             ENDDO
           ENDIF
+        ENDIF
+        IF( PU.EQ.0 ) THEN
+          DO ITRAC = 1,VAR%NTRAC
+            GEO%POND%SUMT(ITRAC) = GEO%POND%SUMT(ITRAC) -
+     &        GEO%POND%T(ITRAC)*ABS(QIJ)*WIDTH*DT
+          ENDDO
         ENDIF
 !
       ENDDO

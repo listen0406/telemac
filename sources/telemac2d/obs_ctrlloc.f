@@ -22,7 +22,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, ONLY : IPID
-      USE OBS_GEOMETRY, ONLY : 
+      USE OBS_GEOMETRY, ONLY :
      &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
       IMPLICIT NONE
@@ -64,7 +64,7 @@
                      SUBROUTINE READ_FIC_CTR_SETTINGS
 !                    ********************************
 !
-     &( IFIC,J,IERR )
+     &( IFIC,J,IERR,NTRAC )
 !
 !**********************************************************************
 ! BIEF   V8P5
@@ -93,7 +93,7 @@
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      INTEGER, INTENT(IN) ::  IFIC, J
+      INTEGER, INTENT(IN) ::  IFIC, J, NTRAC
       INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
@@ -109,6 +109,7 @@
       OBS_CTR(J)%GEO%CTRLS%CTRLY = 0.D0
       OBS_CTR(J)%GEO%CTRLS%CTRLR = -1.D0  ! CTRL IGNORED IF (-)
       OBS_CTR(J)%VAR%DEJA = .FALSE.
+      OBS_CTR(J)%VAR%NTRAC = MAX( 1,NTRAC )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
