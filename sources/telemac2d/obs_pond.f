@@ -46,7 +46,7 @@
         INTEGER NLVEL,NTRAC,OID
         CHARACTER(LEN=32) NAME
         DOUBLE PRECISION WLVL,SUMV
-        DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) :: H,V,T
+        DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) :: H,V,T,SUMT
 !
 !       MASKING OF ELEMENTS (NUMBER OF ELEMENTS, ELEMENT NUMBERS)
         INTEGER :: NELMSK
@@ -71,7 +71,7 @@
                      SUBROUTINE READ_FIC_PND_SETTINGS
 !                    ********************************
 !
-     &( IFIC,J,IERR )
+     &( IFIC,J,IERR,NTRAC )
 !
 !**********************************************************************
 ! BIEF   V8P5
@@ -100,7 +100,7 @@
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      INTEGER, INTENT(IN) ::  IFIC, J
+      INTEGER, INTENT(IN) ::  IFIC, J, NTRAC
       INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
@@ -108,13 +108,17 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     _________________________________________________________________
-!     SET DEFAULT VALUES
+!     SET DEFAULT VALUES (AND ALLOCATED ARRAYS)
 !
       OBS_PND(J)%WLVL = 0.D0
       OBS_PND(J)%SUMV = 0.D0
       OBS_PND(J)%NLVEL = 0
-      OBS_PND(J)%NTRAC = 0
+      OBS_PND(J)%NTRAC = MAX( 1,NTRAC )
       OBS_PND(J)%NELMSK = 0
+      ALLOCATE(OBS_PND(J)%SUMT(OBS_PND(J)%NTRAC))
+      OBS_PND(J)%SUMT = 0.D0
+      ALLOCATE(OBS_PND(J)%T(OBS_PND(J)%NTRAC))
+      OBS_PND(J)%T = 0.D0
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -170,11 +174,8 @@
           STRING(K1:K1) = ' '
           K1 = INDEX(STRING(K1+1:K4), ';') + K1
         ENDDO
-        IF( OBS_PND(J)%NTRAC.NE.0 .AND.
-     &      OBS_PND(J)%NTRAC .NE. I+1 ) GOTO 101
-        OBS_PND(J)%NTRAC = I + 1
-!       2. ALLOCATE AND PARSE ARRAY
-        ALLOCATE(OBS_PND(J)%T(OBS_PND(J)%NTRAC))
+        IF( OBS_PND(J)%NTRAC .NE. I+1 ) GOTO 101
+!       2. PARSE ARRAY
         READ(STRING(K3:K4),*) OBS_PND(J)%T(:)
       ELSEIF( K.EQ.3 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
@@ -228,12 +229,29 @@
 !     _________________________________________________________________
 !     SET THE INITIAL STORAGE VALUE
       IF( ALLOCATED(OBS_PND(J)%V) .AND. ALLOCATED(OBS_PND(J)%H) ) THEN
-        CALL SET_OBJ_PONDWLVL( OBS_PND(J)%NLVEL,
-     &    OBS_PND(J)%WLVL,OBS_PND(J)%H,OBS_PND(J)%SUMV,OBS_PND(J)%V )
+!
+! /!\ YOU CHECK THAT THE VALUES PROVIDED ARE IN ORDER
+!
+!       ~~~> LOOKING FOR MORE TIME
+        K = 0
+        DO K = 1,OBS_PND(J)%NLVEL-1
+          IF( OBS_PND(J)%WLVL.GE.OBS_PND(J)%H(K) .AND.
+     &        OBS_PND(J)%WLVL.LT.OBS_PND(J)%H(K+1) ) EXIT
+        ENDDO
+!     ~~~> FILLING THE POND
+        OBS_PND(J)%SUMV = OBS_PND(J)%V(K) +
+     &     ( OBS_PND(J)%WLVL - OBS_PND(J)%H(K) ) *
+     &       ( OBS_PND(J)%V(K+1) - OBS_PND(J)%V(K) ) /
+     &         ( OBS_PND(J)%H(K+1) - OBS_PND(J)%H(K) )
+!     ~~~> TRACING THE POND
+        DO I = 1,OBS_PND(J)%NTRAC
+          OBS_PND(J)%SUMT(I) = OBS_PND(J)%SUMV * OBS_PND(J)%T(I)
+        ENDDO
+!
       ELSE
         WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_PND_SETTINGS'
-        WRITE(LU,*) '    THE POND H AND V CHARACTERISTICS DO NOT'
-        WRITE(LU,*) '    SEEM TO BE COMPLETE FOR: ',OBS_PND(J)%NAME
+        WRITE(LU,*) '    THE POND H: AND V: CHARACTERISTICS DO NOT'
+        WRITE(LU,*) '    SEEM TO BE PRESENT FOR: ',OBS_PND(J)%NAME
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -248,10 +266,10 @@
 !======================================================================
 !
 !                       ***************************
-                        SUBROUTINE SET_OBJ_PONDWLVL
+                        SUBROUTINE GET_PND_VARIABLE
 !                       ***************************
 !
-     &( NL,XA,YA,XB,YB )
+     &( POND )
 !
 !**********************************************************************
 ! BIEF   V8P5
@@ -276,29 +294,44 @@
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      INTEGER, INTENT(IN) :: NL
-      DOUBLE PRECISION, INTENT(IN) :: XA,YA(NL),YB(NL)
-      DOUBLE PRECISION, INTENT(INOUT) :: XB
+      TYPE(OBJ_POND), INTENT(INOUT) :: POND
 !
       INTEGER IDR
-      DOUBLE PRECISION ALPHA
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     _________________________________________________________________
-!     LOOKING FOR MORE TIME
+!     HYDRODYNAMIC OF THE POND
+!
+!     ~~~> LOOKING FOR MORE TIME
       IDR = 0
-      DO IDR = 1,NL-1
-        IF( XA.GE.YA(IDR) .AND. XA.LT.YA(IDR+1) ) EXIT
+      DO IDR = 1,POND%NLVEL-1
+        IF( POND%SUMV.GE.POND%V(IDR) .AND.
+     &      POND%SUMV.LT.POND%V(IDR+1) ) EXIT
       ENDDO
-      ALPHA = ( YA(IDR)-XA ) / ( YA(IDR)-YA(IDR+1) )
+!
+!     ~~~> INTERPOLATING VALUES
+      POND%WLVL = POND%H(IDR) + ( POND%SUMV - POND%V(IDR) ) *
+     &             ( POND%H(IDR+1) - POND%H(IDR) ) /
+     &              ( POND%V(IDR+1) - POND%V(IDR) )
+!
 !     _________________________________________________________________
-!     INTERPOLATING VALUES
-      XB = (1.D0-ALPHA)*YB(IDR) + ALPHA*YB(IDR+1)
+!     CONCENTRATION OF THE POND
+!
+!     ~~~>
+      IF( POND%SUMV.GT.1.D-9 ) THEN
+        DO IDR = 1,POND%NTRAC
+          POND%T(IDR) = POND%SUMT(IDR) / POND%SUMV
+        ENDDO
+      ELSE
+!       RESET TO ZERO THE TRACERS WITHIN A DRIED POND
+        POND%T = 0.D0
+!       CAN YOU MAKE THIS CHOICE USER DEPENDANT ?
+      ENDIF
 !
 !----------------------------------------------------------------------
 !
       RETURN
-      END SUBROUTINE SET_OBJ_PONDWLVL
+      END SUBROUTINE GET_PND_VARIABLE
 !
 !======================================================================
 !

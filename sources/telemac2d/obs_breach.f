@@ -164,7 +164,7 @@
                      SUBROUTINE READ_FIC_BRC_SETTINGS
 !                    ********************************
 !
-     &( IFIC,J,IERR )
+     &( IFIC,J,IERR,NTRAC )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -175,7 +175,7 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) ::  IFIC, J
+      INTEGER, INTENT(IN) ::  IFIC, J, NTRAC
       INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
@@ -197,7 +197,9 @@
       OBS_BRC(J)%GEO%NLAX = 4
       OBS_BRC(J)%GEO%EINF = OBS_BRC(J)%GEO%EPAI
       OBS_BRC(J)%NPOND = ''
+      OBS_BRC(J)%GEO%ISPOND = .FALSE.
       OBS_BRC(J)%VAR%DEJA = .FALSE.
+      OBS_BRC(J)%VAR%NTRAC = MAX( 1,NTRAC )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

@@ -582,7 +582,7 @@
                      SUBROUTINE READ_FIC_CVT_SETTINGS
 !                    ********************************
 !
-     &( IFIC,J,IERR )
+     &( IFIC,J,IERR,NTRAC )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -596,7 +596,7 @@
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      INTEGER, INTENT(IN) ::  IFIC, J
+      INTEGER, INTENT(IN) ::  IFIC, J, NTRAC
       INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
@@ -613,7 +613,9 @@
       OBS_CVT(J)%GEO%LINKS%RA = OBS_CVT(J)%GEO%EPAI
       OBS_CVT(J)%GEO%LINKS%RB = OBS_CVT(J)%GEO%EPAI
       OBS_CVT(J)%NPOND = ''
+      OBS_CVT(J)%GEO%ISPOND = .FALSE.
       OBS_CVT(J)%VAR%DEJA = .FALSE.
+      OBS_CVT(J)%VAR%NTRAC = MAX( 1,NTRAC )
       OBS_CVT(J)%SHAPE = 0
       OBS_CVT(J)%VALVE = 0
       OBS_CVT(J)%CFRIC = 0.D0
@@ -892,13 +894,15 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       NT = GEO%NPOIN
+      JPOIN = 0
+      KPOIN = 0
 !
 !     _________________________________________________________________
 !
 !     ~~~> UPSTREAM AND DOWNSTREAM LEVELS AND DYNAMIC LOADS
       PA = GEO%LINKS%PA
       IF( PA.EQ.0 ) THEN
-        HU = S_SMOOTH( 0,VAR%H,NT,GEO )
+        HU = S_SMOOTH( 0,VAR%H,NT,GEO ) + S_SMOOTH( 0,VAR%ZF,NT,GEO )
         UU = 0.D0
         VU = 0.D0
       ELSE
@@ -909,7 +913,7 @@
 !
       PB = GEO%LINKS%PB
       IF( PB.EQ.0 ) THEN
-        HD = S_SMOOTH( 0,VAR%H,NT,GEO )
+        HD = S_SMOOTH( 0,VAR%H,NT,GEO ) + S_SMOOTH( 0,VAR%ZF,NT,GEO )
         UD = 0.D0
         VD = 0.D0
       ELSE
@@ -929,16 +933,16 @@
       IF( PA.EQ.0 ) THEN
         GEO%POND%SUMV = GEO%POND%SUMV - QIJ*DT
       ELSE
-        JPOIN = GEO%IPOIN(PA)
         IF( GEO%IPID(PA).EQ.IPID ) THEN
+          JPOIN = GEO%IPOIN(PA)
           SMH(JPOIN) = SMH(JPOIN) - QIJ / GEO%SURFAC(PA)
         ENDIF
       ENDIF
       IF( PB.EQ.0 ) THEN
         GEO%POND%SUMV = GEO%POND%SUMV + QIJ*DT
       ELSE
-        KPOIN = GEO%IPOIN(PB)
         IF( GEO%IPID(PB).EQ.IPID ) THEN
+          KPOIN = GEO%IPOIN(PB)
           SMH(KPOIN) = SMH(KPOIN) + QIJ / GEO%SURFAC(PB)
         ENDIF
       ENDIF
@@ -1021,14 +1025,10 @@
 !
 !     ~~~> APPLY CHANGES TO THE DOWNSTREAM MASS CONSERVATION TERMS
       IF( PB.EQ.0 ) THEN
-        IF( GEO%POND%SUMV.GT.1.D-6 ) THEN
-!         GEO%POND%SUMV != 0 ALLWAYS AT THIS STAGE
-          DO ITRAC = 1,VAR%NTRAC
-            GEO%POND%T(ITRAC) = ( GEO%POND%T(ITRAC)*GEO%POND%SUMV +
-     &        VAR%T(ITRAC,PA) * ABS(QIJ)*DT ) /
-     &        ( GEO%POND%SUMV + ABS(QIJ)*DT )
-          ENDDO
-        ENDIF
+        DO ITRAC = 1,VAR%NTRAC
+          GEO%POND%SUMT(ITRAC) = GEO%POND%SUMT(ITRAC) +
+     &      VAR%T(ITRAC,PA)*ABS(QIJ)*DT
+        ENDDO
       ELSEIF( GEO%IPID(PB).EQ.IPID ) THEN
         KPOIN = GEO%IPOIN(PB)
         IF( PA.EQ.0 ) THEN
@@ -1042,6 +1042,12 @@
      &        TSCEXP%ADR(ITRAC)%P%R(KPOIN) + VAR%T(ITRAC,PA)
           ENDDO
         ENDIF
+      ENDIF
+      IF( PA.EQ.0 ) THEN
+        DO ITRAC = 1,VAR%NTRAC
+          GEO%POND%SUMT(ITRAC) = GEO%POND%SUMT(ITRAC) -
+     &      GEO%POND%T(ITRAC)*ABS(QIJ)*DT
+        ENDDO
       ENDIF
 !
 !----------------------------------------------------------------------

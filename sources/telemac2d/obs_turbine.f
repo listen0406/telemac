@@ -199,7 +199,7 @@
                      SUBROUTINE READ_FIC_TBI_SETTINGS
 !                    ********************************
 !
-     &( IFIC,J,IERR )
+     &( IFIC,J,IERR,NTRAC )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -210,7 +210,7 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) ::  IFIC, J
+      INTEGER, INTENT(IN) ::  IFIC, J, NTRAC
       INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
@@ -230,7 +230,9 @@
       OBS_TBI(J)%GEO%NLAX = 4
       OBS_TBI(J)%GEO%EINF = OBS_TBI(J)%GEO%EPAI
       OBS_TBI(J)%NPOND = ''
+      OBS_TBI(J)%GEO%ISPOND = .FALSE.
       OBS_TBI(J)%VAR%DEJA = .FALSE.
+      OBS_TBI(J)%VAR%NTRAC = MAX( 1,NTRAC )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
