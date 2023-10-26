@@ -518,6 +518,7 @@
           IF( DIST.LT.O%EPAI/2.D0 ) THEN
             MSK_OBS_WAVE%I(IPOIN) = ILR*WAVE
             MSK_OBS_ZERO%I(IPOIN) = 1
+            !WRITE(LU,*) X(IPOIN),Y(IPOIN),ILR*WAVE
           ENDIF
 !
         ENDIF
@@ -743,7 +744,6 @@
 !-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     WORKING ARRAYS, FOR A GIVEN OBSTACLE
-!      MSK_OBS_ID = 0
       MSK_OBS_ZERO%I = 0
       C%PC = 0
       IF( C%CTRLR .LT. 0.D0 ) RETURN
@@ -1478,10 +1478,11 @@
           NI = MAX( NI,O%WAVES(I) )
           NJ = MIN( NJ,O%WAVES(I) )
         ENDDO
-        IF( NCSIZE.GT.1 ) THEN
-          NI = P_IMAX(NI)
-          NJ = P_IMIN(NJ)
-        ENDIF
+!        O% ALREADY SHARED ACROSS ALL PROCESSORS
+!        IF( NCSIZE.GT.1 ) THEN
+!          NI = P_IMAX(NI)
+!          NJ = P_IMIN(NJ)
+!        ENDIF
 !       _______________________________________________________________
 !       SIDE CHECKS
         IF( NI*NJ.NE.0 ) THEN
@@ -2411,9 +2412,9 @@
 !       GATHERING MATES
         IF( KMATE.EQ.0 ) THEN
           S_SMOOTH = VAR(IPOIN)
-        ELSEIF( O%MATES(KMATE)%DIMS.GT.0 ) THEN
-!          S_SMOOTH = VAR(IPOIN)
-!        ELSE
+        ELSEIF( O%MATES(KMATE)%DIMS.EQ.0 ) THEN
+          S_SMOOTH = VAR(IPOIN)
+        ELSE
           V = VAR(IPOIN)*O%SURFAC(IPOIN)
           A = O%SURFAC(IPOIN)
           DO KPOIN = 1,O%MATES(KMATE)%DIMS
@@ -2540,7 +2541,7 @@
                          SUBROUTINE ALLOBS_VARIABLE
 !                        **************************
 !
-     &( VAR,NPOIN,NTRAC )
+     &( VAR,NPOIN )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -2562,7 +2563,7 @@
       IMPLICIT NONE
 !
       TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
-      INTEGER, INTENT(IN) :: NPOIN,NTRAC
+      INTEGER, INTENT(IN) :: NPOIN
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -2570,7 +2571,6 @@
 !
         VAR%DEJA = .TRUE.
         VAR%NPOIN = NPOIN
-        VAR%NTRAC = NTRAC
 !
         ALLOCATE( VAR%H(VAR%NPOIN) )
         VAR%H = 0.D0
