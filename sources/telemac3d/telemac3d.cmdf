@@ -332,6 +332,8 @@ files: bief_def.f
   read_mesh_info.f
   segbor.f
   almesh.f
+  paracoi.f
+  parcom2i.f
   assve1i8.f
   maxi.f
   mini.f
@@ -405,8 +407,6 @@ files: bief_def.f
   bief_valida.f
   somme.f
   bief_sum.f
-  paracoi.f
-  parcom2i.f
   global_to_local_point.f
   clip.f
   filter.f
@@ -832,6 +832,17 @@ files: friction_def.f
   conv_lambert_to_degdec.f
   conv_mercator_to_degdec.f
   tpxo.f
+  obs_pond.f
+  obs_geometry.f
+  obs_breach.f
+  obs_bridge.f
+  obs_closure.f
+  obs_ctrlloc.f
+  obs_culvert.f
+  obs_sluice.f
+  obs_turbine.f
+  obs_weir.f
+  obstacles.f
   read_fic_frliq.f
   sta_dis_cur.f
   bord_tidal_bc.f
@@ -846,15 +857,6 @@ files: friction_def.f
   user_corstr.f
   corstr.f
   masbas2d.f
-  obs_geometry.f
-  obs_breach.f
-  obs_bridge.f
-  obs_closure.f
-  obs_culvert.f
-  obs_sluice.f
-  obs_turbine.f
-  obs_weir.f
-  obstacles.f
   user_maskob.f
   maskob.f
   meteo.f
@@ -863,20 +865,10 @@ files: friction_def.f
   cornor.f
   lecbus.f
   grad_zconv.f
+  obs_condin.f
   thomps.f
   astro.f
   marast.f
-  obs_geometry.f
-  obs_breach.f
-  obs_bridge.f
-  obs_closure.f
-  obs_culvert.f
-  obs_sluice.f
-  obs_turbine.f
-  obs_weir.f
-  obstacles.f
-  obs_pond.f
-  obs_ctrlloc.f
 
 [telemac3d]
 path: <root>|sources|telemac3d
@@ -1058,7 +1050,6 @@ files: declarations_telemac3d.f
   wave_equation.F
   telemac3d.F
   homere_telemac3d.f
-  obs3d_condin.f
 
 [tomawac]
 path: <root>|sources|tomawac
@@ -1079,8 +1070,6 @@ files: declarations_tomawac.f
   couuti.f
   user_tide.f
   maruti.f
-  user_wind.f
-  venuti.f
   noudon.f
   cormar.f
   dir_spread.f
@@ -1128,6 +1117,8 @@ files: declarations_tomawac.f
   anaven.f
   kmoye2.f
   kmoyen.f
+  user_wind.f
+  venuti.f
   nouven.f
   qbbj78.f
   qbrek1.f
