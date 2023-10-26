@@ -1036,6 +1036,7 @@ files: friction_def.f
   thomps.f
   astro.f
   marast.f
+  obs_condin.f
 
 [telemac3d]
 path: <root>|sources|telemac3d
@@ -1175,7 +1176,6 @@ files: declarations_telemac3d.f
   make_zconv.f
   mudstress3d.f
   numliq_3d.f
-  obs3d_condin.f
   saini.f
   suised.f
   user_t3d_corfon.f
