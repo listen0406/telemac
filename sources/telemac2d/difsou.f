@@ -208,7 +208,10 @@
 !     TEST ON OBSTACLE DIMENSION TO SET YASMH AND YASMO
       CALL GET_OBS_TRACRATE( TSCEXP,NPOIN,DT,HPROP )
       IF(NCSIZE.GT.1) THEN
-        CALL PARCOM(TSCEXP,2,MESH)
+!       DID YOU KNOW PARCOM WAS LIMITED TO 3 BLOCKS ? .. HENCE THE LOOP
+        DO ITRAC = 1,NTRA
+          CALL PARCOM(TSCEXP%ADR(ITRAC)%P,2,MESH)
+        ENDDO
       ENDIF
 !
 !=======================================================================
