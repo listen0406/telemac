@@ -77,6 +77,7 @@ Type ETAT_MASCARET_T
     integer     , dimension(:), pointer        :: IFIGE     => null() ! indice de planimetrage Fige
     real(DOUBLE), dimension(:,:), pointer      :: FLUX      => null() ! Flux pour le solveur de Roe
     real(DOUBLE), dimension(:)  , pointer      :: DebitFlux => null() ! Flux de masse
+    real(DOUBLE), dimension(:)  , pointer      :: FrottFlux => null() ! ML: Frottement aux interfaces
     real(DOUBLE)                               :: DTRezo = 0.     ! Pas de temps REZO
     type(REZOMAT_T)                            :: MatriceRezo ! Matrice du reseau
     integer                                    :: NBARAD   = 0  ! NBARAD
@@ -1620,6 +1621,16 @@ contains
                  return
               endif
            endif
+           ! ML
+           if (ASSOCIATED(Instance%FrottFlux)) then
+              DEALLOCATE(Instance%FrottFlux, STAT=err)
+              if (err /= 0) then
+                 SET_TAILLE_VAR_ETAT_MASCARET = err
+                 MessageErreur = 'SET_TAILLE_VAR_ETAT_MASCARET : Unable to deallocate ETAT_MASCARET_T.FrottFlux'
+                 return
+              endif
+           endif
+           !
         endif
         if (.not.ASSOCIATED(Instance%DebitFlux) .OR. (t1 /= NewT1)) then
            ALLOCATE(Instance%DebitFlux(NewT1), STAT=err)
@@ -1628,8 +1639,18 @@ contains
               MessageErreur = 'SET_TAILLE_VAR_ETAT_MASCARET : Unable to allocate ETAT_MASCARET_T.DebitFlux'
               return
            endif
+           ! ML
+           if (.not.ASSOCIATED(Instance%FrottFlux) ) then
+              ALLOCATE(Instance%FrottFlux(NewT1), STAT=err)
+              if (err /= 0) then
+                 SET_TAILLE_VAR_ETAT_MASCARET = err
+                 MessageErreur = 'SET_TAILLE_VAR_ETAT_MASCARET : Unable to allocate ETAT_MASCARET_T.FrottFlux'
+                 return
+              endif
+           endif
+           !
         endif
-      else if ( index(NomVar,'State.IDEB') > 0) then
+     else if ( index(NomVar,'State.IDEB') > 0) then
         if (ASSOCIATED(Instance%IDEB)) then
            t1 = size(Instance%IDEB)
            if (t1 /= NewT1) then
@@ -2601,6 +2622,20 @@ contains
           endif
       endif
       NULLIFY(Instance%DebitFlux)
+      ! ML
+       if (ASSOCIATED(Instance%FrottFlux)) then
+          taille = SIZE(Instance%FrottFlux)
+          if (taille > 0) then
+              DEALLOCATE(Instance%FrottFlux, STAT=err)
+              if (err /= 0) then
+                  DESALLOUE_ETAT_MASCARET = err
+                  MessageErreur = 'Unable to deallocate ETAT_MASCARET_T.FrottFlux'
+                  return
+              endif
+          endif
+      endif
+      NULLIFY(Instance%FrottFlux)
+      !
       if (ASSOCIATED(Instance%IDEB)) then
           taille = SIZE(Instance%IDEB)
           if (taille > 0) then
@@ -2767,6 +2802,7 @@ contains
       NULLIFY(Instance%IFIGE)
       NULLIFY(Instance%FLUX)
       NULLIFY(Instance%DebitFlux)
+      NULLIFY(Instance%FrottFlux) ! ML
       NULLIFY(Instance%IDEB)
       NULLIFY(Instance%IFIN)
       NULLIFY(Instance%ITEM0)

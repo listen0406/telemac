@@ -33,7 +33,8 @@ module M_MASCARET_INTERFACE_I
               SMIN , SMAJ , & ! section mineur, majeur
                  W , AIRS , & ! Etats 2D  pour le confluent
   YNODE,UNODE,CNODE ,FLUX , & ! Etats 1D pour Mascaret
-           DebitFlux      , & ! Flux de masse
+  DebitFlux      , & ! Flux de masse
+  FrottFlux      , & ! ML: Frottement aux interfaces
      JGNODE,JDNODE ,IFIGE , & ! Indices de planimetrage mascaret
             BETA , Froude , & ! Coefficient de repartition mineur/majeur
                     XFRON , & ! Abscisse du front d'onde
@@ -185,6 +186,7 @@ NBARAD, IDEB, IFIN, ITEM0 , & ! variables remanentes de Mascaret passer en argum
    integer,      dimension(:), intent(inout) :: JGNODE,JDNODE,IFIGE
    real(DOUBLE) ,dimension(:,:),intent(inout):: FLUX
    real(DOUBLE) ,dimension(:)  ,intent(inout):: DebitFlux
+   real(DOUBLE) ,dimension(:)  ,intent(inout):: FrottFlux ! ML
    real(DOUBLE), dimension(:), intent(inout) :: UNODE
    ! 1ere dimension nb_bief
    real(DOUBLE), dimension(:), intent(inout) :: XFRON

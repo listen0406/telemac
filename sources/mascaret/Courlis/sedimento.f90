@@ -318,15 +318,14 @@ Subroutine Sedimento (  &
         Endif
 
         TauH(j,i) = TaH
-        !If (TaH > TauHMa) TauHMa = TaH
-        !TauHMo = TauHMo + TaH
+        If (TaH > TauHMa) TauHMa = TaH
+        TauHMo = TauHMo + TaH
 
         TauE(j,i) = TaE
-        Ceq(j,i) = Ce
-
         If (TaE > TauEMa) TauEMa = TaE
-
-        TauEMo = TauEMo + TaH
+        TauEMo = TauEMo + TaE
+        
+        Ceq(j,i) = Ce
         CeqMo = CeqMo + Ce
         ! fin boucle sur les points du profil - calcul des contraintes
      Enddo
@@ -334,8 +333,8 @@ Subroutine Sedimento (  &
      TauHMax(i) = TauHMa
      ! MS2020: a changer si developpement
      TauHMoy(i) = TauHMo / dble(LimiteDepotD(i)-LimiteDepotG(i)+1)
-     !TauHMoy(i) = TAUFD ! ML
      ! Fin MS2020
+
      TauEMax(i) = TauEMa
      TauEMoy(i) = TauEMo / dble(LimiteDepotD(i)-LimiteDepotG(i)+1)
      CeqMoy(i)  = CeqMo  / dble(LimiteDepotD(i)-LimiteDepotG(i)+1)
