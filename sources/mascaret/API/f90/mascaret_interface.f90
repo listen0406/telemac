@@ -26,6 +26,7 @@ subroutine MASCARET_INTERFACE( &
                      YNODE , UNODE ,CNODE ,      & ! Etats pour Mascaret
                      FLUX ,                      & ! Flux pour le schema de Roe
                      DebitFlux ,                 & ! Flux de debit
+                     FrottFlux ,                 & ! ML: Frottement aux interfaces
                      JGNODE , JDNODE , IFIGE ,   & ! indice de planimetrage
                      BETA ,                      & ! Coefficient de repartition mineur/majeur
                      FROUD ,                     & ! Nombre de Froude
@@ -181,6 +182,7 @@ subroutine MASCARET_INTERFACE( &
    real(DOUBLE), dimension(:), intent(inout) :: CNODE
    real(DOUBLE), dimension(:,:),intent(inout) :: FLUX
    real(DOUBLE), dimension(:), intent(inout)  :: DebitFlux
+   real(DOUBLE), dimension(:), intent(inout)  :: FrottFlux ! ML
    integer     , dimension(:),intent(inout)  :: JGNODE,JDNODE,IFIGE
    ! 1ere dimension nb_bief
    real(DOUBLE), dimension(:), intent(  out) :: XFRON
@@ -969,6 +971,7 @@ subroutine MASCARET_INTERFACE( &
           CNODE                    , &
           FLUX                     , &
           DebitFlux                , &
+          FrottFlux                , & ! ML
           JGNODE, JDNODE ,IFIGE    , &
           BETA                     , &
           S1(IFI)                  , &

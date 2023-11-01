@@ -905,6 +905,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
                   Etat%YNODE,Etat%UNODE,Etat%CNODE   , & ! Etats pour Mascaret
                   Etat%FLUX,                 & ! Flux pour le solveur de Roe
                   Etat%DebitFlux,            & ! Flux de Masse
+                  Etat%FrottFlux,            & ! ML: Frottement aux interfaces
                   Etat%JGNODE,Etat%JDNODE,Etat%IFIGE,& ! indices de planimetrage
                   Etat%BETA                , & ! Coefficient de repartition mineur/majeur
                   Etat%Froude              , & ! Nombre de Froude
