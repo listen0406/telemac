@@ -160,7 +160,7 @@ class HermesFile():
                               self._fformat,
                               self.file_name,
                               self.openmode)
-            self._errror = \
+            self._error = \
                 HermesFile._hermes.open_bnd(self._fformat,
                                             self.boundary_file,
                                             self.my_id,
