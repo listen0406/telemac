@@ -562,8 +562,9 @@ files: declarations_special.F
 path: <root>|sources|tomawac
 files: declarations_tomawac.f
   interface_tomawac.f
-  fpread.f
+  fremoy.f
   tetmoy.f
+  totnrj.f
   wnscou.f
   surface_roller.f90
   deall_tomawac.f
@@ -581,12 +582,11 @@ files: declarations_tomawac.f
   noudon.f
   cormar.f
   dir_spread.f
+  fpread.f
   frem01.f
   frem02.f
-  fremoy.f
   frepic.f
   radiat.f
-  totnrj.f
   user_dump2d.f
   vitfon.f
   wpower.f

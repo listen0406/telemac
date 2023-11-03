@@ -269,7 +269,6 @@
 !  VELOCITY IMPOSED: ONE USES THE OUTGOING DIRECTION
 !                    PROVIDED BY THE USER.
 !
-      DO K=1,NPTFR
       IF(LIUBOR(K).EQ.KENTU.AND.
      &  (NVITES.NE.0.OR.NOMIMP(1:1).NE.' ')) THEN
 !       POINTS ON WEIRS HAVE NUMLIQ(K)=0
@@ -312,7 +311,6 @@
             IF(NCSIZE.GT.1) N = MESH%KNOLG%I(N)
             DEDXBOR%R(K)      = DEDX(IFRLIQ,N)
       ENDIF
-      ENDDO
 
 !
 !  IMPOSED TRACER
@@ -336,31 +334,10 @@
                 Z = TR(NUMLIQ(K),ITRAC,N,IERR)
                 IF(IERR.EQ.0) TBOR%ADR(ITRAC)%P%R(K) = Z
               ENDIF
-<<<<<<< HEAD
-=======
-           ELSE
-              READ_BIN = .FALSE.
-           ENDIF
-        DO K=1,NPTFR
-          IF(LITBOR%ADR(ITRAC)%P%I(K).EQ.KENT.AND.
-     &      (NTRACE.GT.0)) THEN
-  !         THE CASE NUMLIQ(K)=0 CORRESPONDS TO A SINGULARITY INITIALLY
-  !         DECLARED AS A SOLID BOUNDARY AND FOR WHICH
-  !         TBOR IS FILLED IN CLHUVT
-              IF (READ_BIN(K)) THEN
-                 TBOR%ADR(ITRAC)%P%R(K) = T1%R(K)
-              ELSEIF (NOMIMP(1:1).NE.' ') THEN
-                IF(NUMLIQ(K).GT.0) THEN
-                  N=NBOR(K)
-                  IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
-                  Z = TR(NUMLIQ(K),ITRAC,N,IERR)
-                  IF(IERR.EQ.0) TBOR%ADR(ITRAC)%P%R(K) = Z
-                ENDIF
             ENDIF
           ENDDO
         ENDIF
       ENDIF
-!
       ENDDO ! K
 
 !
@@ -375,7 +352,7 @@
      & T2D_FILES(T2DFO1)%LU,DEBUG,NIT*DT)
       ENDIF
 
-      DEJA_WARN = .TRUE.
+
 !
 !-----------------------------------------------------------------------
 !
