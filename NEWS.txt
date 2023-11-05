@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+WAQTEL: fix computation of air density in thermal exchange formula in 3D
+(exchange_with_atmosphere.f)
+
 TELEMAC-3D: fix tracers not initialised correctly if continuing a 2D computation
 
 TELEMAC-3D: fix the loss of accuracy when continuing computation with
