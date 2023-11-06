@@ -306,10 +306,12 @@ endif
 !=========================================================================
 
   Do i = 1, NbProfil
-    CVase(i)  = max(TV2(i) / Sm1(i), EPS8)
-    if (calcsable) then
-      CSable(i) = max(TS2(i) / Sm1(i), EPS8)
-    endif
+     !CVase(i)  = max(TV2(i) / Sm1(i), EPS8)
+     CVase(i)  = TV2(i) / max(Sm1(i), EPS8) ! ML
+     if (calcsable) then
+        !CSable(i) = max(TS2(i) / Sm1(i), EPS8)
+        CSable(i) = TS2(i) / max(Sm1(i), EPS8) ! ML
+     endif
   Enddo
 
   call Sedimento  (  &

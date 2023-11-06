@@ -197,12 +197,13 @@ Subroutine Convec       (  &
         endif
 
      elseif (ConsConv%Scheconv == 5) then ! ML: passage torrentiel
-        CG = CL_amont * Sm1(1) ! cond lim amont
-        CD = W0                ! cond lim aval nulle
+        CG = CL_amont ! cond lim amont
+        CD = W0       ! cond lim aval nulle
         do i = 1,IM
-           T1(i) = Sm0(i) * Conc(i)
+           T1(i) = Conc(i)
         end do
-        call convec_transc(T2,T1,V1,DebitFlux,Conc, CG,CD,Absc,DT,Erreur)
+        call convec_transc(T2,T1,Sm0,Sm1,V1,DebitFlux, CG,CD,Absc,DT,Erreur)
+        ! remarque: T2 = Sm1 * Conc
      end if
 
   end if
