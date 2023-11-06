@@ -1,12 +1,13 @@
 subroutine Convec_Transc ( &
                                 ! Donnees Initiales et Resultat
-     T2 , & ! Grandeur (AC) apres convection
-     T1 , & ! Grandeur (AC) donnee a t
+     T2 , & ! Grandeur convecté a t+1
+     Conc , & ! Concentration en suspension a t
                                 ! Donnees hydrauliques
+     Sm0, & ! Surface mouillée à t
+     Sm1, & ! Surface mouillée à t+1
      U ,  & ! Vitesse a t+dt
      Q ,  & ! Flux de masse aux interfaces donné par Mascaret
                                 ! Donnees TRACER
-     Conc , &   ! Concentration en suspension a t
      CLAM , &   ! Condition Limite Amont
      CLAV , &   ! Condition Limite Aval
                                 ! Modele
@@ -17,22 +18,26 @@ subroutine Convec_Transc ( &
   !*****************************************************************************
   use M_PRECISION
   use M_PARAMETRE_C
+
   use M_ERREUR_T
   use M_MESSAGE_C           ! Messages d'erreur
   use M_TRAITER_ERREUR_I
+
+  use M_BISSDL_I
 
   implicit none
 
   ! Variables Globales
   ! ------------------
   !.. Donnees Initiales et Resultats
-  real (DOUBLE), dimension(:)             , intent(out) :: T2
-  real (DOUBLE), dimension(:)             , intent(in) :: T1
+  real (DOUBLE), dimension(:)             , intent(out)   :: T2
+  real (DOUBLE), dimension(:)             , intent(inout) :: Conc 
   !.. Donnees hydrauliques
+  real (DOUBLE), dimension(:)             , intent(in) :: Sm0
+  real (DOUBLE), dimension(:)             , intent(in) :: Sm1
   real (DOUBLE), dimension(:)             , intent(in) :: U
   real (DOUBLE), dimension(:)             , intent(in) :: Q
   !.. Donnees TRACER
-  real (DOUBLE), dimension(:)             , intent(in) :: Conc 
   real (DOUBLE)                           , intent(in) :: CLAM
   real (DOUBLE)                           , intent(in) :: CLAV
   !.. Modele
@@ -49,6 +54,15 @@ subroutine Convec_Transc ( &
   real(DOUBLE), dimension(:), allocatable :: XI      ! Abscisses des interfaces
   real(DOUBLE), dimension(:), allocatable :: DX      ! Taille des mailles VF
   real(DOUBLE), dimension(:), allocatable :: XD      ! centre des mailles VF (maillage décalé)
+  ! schéma
+  !logical, parameter :: schema_implicite = .false.
+  logical, parameter :: schema_implicite = .true.
+  ! implicite
+  real(DOUBLE), parameter :: theta = 1.D0
+  real(DOUBLE), parameter :: W1_theta = W1 - theta ! 1 - theta
+  real(DOUBLE) :: DTDX, QLP, QLM, QRP, QRM, AN, BN, CN
+  real(DOUBLE), dimension(:), allocatable :: A, B, C, D         ! coefficients de la matrice
+  ! explicite
   real(DOUBLE), dimension(:), allocatable :: CL , CR   ! concentration aux interfaces
   real(DOUBLE), dimension(:), allocatable :: Flux    ! Flux aux interfaces
   real(DOUBLE)  :: pente_amont, pente_aval, pente, CFL
@@ -87,6 +101,133 @@ subroutine Convec_Transc ( &
   End if
   XD(:) = W0
 
+  !.. Maillages: Nx = NbProf
+  ! Profils:  X(1)------|------X(2)-----|-----X(NX-1)-----|----------X(NX)
+  ! interface         XI(1)-----------XI(2)-------------XI(NX-1)----------------XI(NX)
+  !           XD(1) -----------XD(2)----------D(NX-1)----------------XD(N)
+  ! Remarque: en général, X(i) n'est pas XD(i)
+
+  ! première maille, pas besoin de définir XI(0)
+  XI(1)  = ( X(2)  + X(1) ) / W2
+  XD(1)  =   X(1)
+  DX(1)  = ( XI(1) - XD(1) ) * W2
+
+  ! mailles internes
+  do i = 2 , NbProf - 1
+     XI(i) = ( X(i)  + X(i+1) )  / W2
+     XD(i) = ( XI(i) + XI(i-1) ) / W2
+     DX(i) =   XI(i) - XI(i-1)
+  end do
+
+  ! dernière maille, pas besoin de définir XI(NX)
+  XD(NbProf) = X(NbProf)
+  DX(NbProf) = (XD(NbProf) - XI(NbProf-1)) * W2
+
+  ! schéma implicite
+  if (schema_implicite) then
+
+     Allocate(A(NbProf),STAT=retour)
+     If (retour /= 0) Then
+        Erreur%Numero = 5
+        Erreur%ft   = err_5
+        Erreur%ft_c = err_5c
+        call TRAITER_ERREUR (Erreur, 'A')
+        return
+     End if
+
+     Allocate(B(NbProf),STAT=retour)
+     If (retour /= 0) Then
+        Erreur%Numero = 5
+        Erreur%ft   = err_5
+        Erreur%ft_c = err_5c
+        call TRAITER_ERREUR (Erreur, 'B')
+        return
+     End if
+
+     Allocate(C(NbProf),STAT=retour)
+     If (retour /= 0) Then
+        Erreur%Numero = 5
+        Erreur%ft   = err_5
+        Erreur%ft_c = err_5c
+        call TRAITER_ERREUR (Erreur, 'C')
+        return
+     End if
+
+     Allocate(D(NbProf),STAT=retour)
+     If (retour /= 0) Then
+        Erreur%Numero = 5
+        Erreur%ft   = err_5
+        Erreur%ft_c = err_5c
+        call TRAITER_ERREUR (Erreur, 'D')
+        return
+     End if
+
+     ! assemblage de la matrice tri-diagonale
+     ! condition limites amont C_1 = CLAM
+     A(1) = W0
+     B(1) = W1
+     C(1) = W0
+     D(1) = CLAM
+
+     ! condition limites aval 
+     If (Q(NbProf) > W0) Then ! C_N = C_N-1
+        A(NbProf) = -W1
+        B(NbProf) =  W1
+        C(NbProf) =  W0
+        D(NbProf) =  W0
+     Else ! C_N = CLAV
+        A(NbProf) =  W0
+        B(NbProf) =  W1
+        C(NbProf) =  W0
+        D(NbProf) =  CLAV
+     Endif
+
+     ! mailles internes
+     do i = 2 , NbProf - 1
+
+        ! DT/DX
+        DTDX = DT/DX(i)
+        ! Q_i-1/2
+        QLP = max(W0, Q(i-1))
+        QLM = Q(i-1) - QLP
+        ! Q_i+1/2
+        QRP = max(W0, Q(i))
+        QRM = Q(i) - QRP
+        ! (A,B,C)_i^n+1
+        A(i) = -theta * DTDX * QLP
+        B(i) =  Sm1(i) + theta * DTDX * ( QRP - QLM )
+        C(i) =  theta * DTDX * QRM
+        ! (A,B,C)_i^n
+        AN =  W1_theta * DTDX * QLP
+        BN =  Sm0(i) - W1_theta * DTDX * ( QRP - QLM )
+        CN = -W1_theta * DTDX * QRM
+        ! D
+        D(i) = AN*Conc(i-1) + BN*Conc(i) + CN*Conc(i+1)
+
+     end do
+
+     ! Resolution du systeme tri-diagonal
+     call Bissdl  (  &
+          T2     ,  & ! Solution C_n+1
+          A      ,  & ! ! Coefficient
+          B      ,  & ! ! de la
+          C      ,  & ! ! matrice de
+          D      ,  & ! ! diffusion
+          NbProf ,  & ! Nombre de point des tableaux
+          Erreur   )
+
+     ! on retourne T2 sous la forme conservative
+     do i = 1 , NbProf
+        T2(i) = T2(i) * Sm1(i)
+     end do
+
+     Deallocate(XI, XD, DX, A, B, C, D)
+
+     return
+
+  end if
+
+  ! schéma explicite
   Allocate(CL(NbProf), STAT=retour)
   If (retour /= 0) Then
      Erreur%Numero = 5
@@ -116,28 +257,6 @@ subroutine Convec_Transc ( &
      return
   End if
   Flux(:) = W0
-
-  !.. Maillages: Nx = NbProf
-  ! Profils:  X(1)------|------X(2)-----|-----X(NX-1)-----|----------X(NX)
-  ! interface         XI(1)-----------XI(2)-------------XI(NX-1)----------------XI(NX)
-  !           XD(1) -----------XD(2)----------D(NX-1)----------------XD(N)
-  ! Remarque: en général, X(i) n'est pas XD(i)
-
-  ! première maille, pas besoin de définir XI(0)
-  XI(1)  = ( X(2)  + X(1) ) / W2
-  XD(1)  =   X(1)
-  DX(1)  = ( XI(1) - XD(1) ) * W2
-
-  ! mailles internes
-  do i = 2 , NbProf - 1
-     XI(i) = ( X(i)  + X(i+1) )  / W2
-     XD(i) = ( XI(i) + XI(i-1) ) / W2
-     DX(i) =   XI(i) - XI(i-1)
-  end do
-
-  ! dernière maille, pas besoin de définir XI(NX)
-  XD(NbProf) = X(NbProf)
-  DX(NbProf) = (XD(NbProf) - XI(NbProf-1)) * W2
 
   !.. Critere de CFL sur les mailles
   do i = 1 , NbProf
@@ -194,7 +313,8 @@ subroutine Convec_Transc ( &
 
   ! Mise à jour la grandeur convectée
   do i = 1 , NbProf
-     T2(i) = T1(i) - DT * ( Flux(i) - Flux(i-1) ) / DX(i)
+     ! T2- = A*C (conservative)
+     T2(i) =  Sm0(i) * Conc(i) - DT * ( Flux(i) - Flux(i-1) ) / DX(i)
   enddo
 
   ! 

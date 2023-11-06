@@ -111,7 +111,7 @@ Subroutine Sedimento (  &
   real(DOUBLE)                            :: Kp, Kt, Tce, M, d50, Cf, W, Tcd, Ps      ! parametres sedimentaires de la couche affleurante
   real(DOUBLE)                            :: TaH, TauHMa, TauHMo                      ! variables intermediaires de calcul
   real(DOUBLE)                            :: TaE, TauEMo, TauEMa                      ! variables intermediaires de calcul
-  real(DOUBLE)                            :: B1, FR2, TAUFD ! froude et contrainte décalée
+  real(DOUBLE)                            :: V2, F2, TAUFD ! froude et contrainte décalée
   real(DOUBLE)                            :: Qv, Ce, CeqMo                            ! variables intermediaires de calcul
   real(DOUBLE)                            :: Flux                                     ! variables intermediaires de calcul
   real(DOUBLE)                            :: Depo, HDepo, VolDep                      ! variables intermediaires de calcul (flux, volume, hauteur de depot)
@@ -240,9 +240,9 @@ Subroutine Sedimento (  &
      Enddo
 
      ! ML
-     B1 = Xj(LimiteDepotD(i)) - Xj(LimiteDepotG(i)) ! largeur au miroir
-     FR2 = V**2 / (Gpes * (Sm / B1)) ! Froude au carré
-     IF (FR2 > W1) THEN ! super-critique, décentrer à droite
+     V2 = V*V ! vitesse au carré
+     F2 = V2 / (Gpes * Rh) ! Froude au carré
+     IF (F2 > W1) THEN ! super-critique, décentrer à droite
         TAUFD = FrottFlux(i)
         kk = 0
         lissage_a_droite: DO k = 1, lissage
@@ -299,7 +299,7 @@ Subroutine Sedimento (  &
            TaE = Rho * Gpes * V*V / (Kt*Kt * Rh13) ! OK pour traitement implicite
         end if
         !MS2019 glute pour le cas d50 = 0, probleme lecture d50 dans fichier cas ?
-        If (d50.GT.0.0) Then
+        If (d50.GT.0.0 .and. TaE > EPS8) Then
            Qv  = 0.05_DOUBLE * sqrt(d50 / Gpes / 1.6_DOUBLE) * &
                 Kt * Kt * Rh13 / (Rho*Gpes) * &
                 (TaE**W52) / (((RhoS-Rho) * Gpes * d50)**W32)

@@ -323,6 +323,8 @@ files:
   ModulesCourlis|m_init_var_sortie_courlis_s.f90
   ModulesCourlis|m_lecapportcourlis_i.f90
   ModulesCourlis|m_calcapport_i.f90
+  ModulesCourlis|m_bissdl_i.f90
+  ModulesCourlis|m_diffu_i.f90
   ModulesCourlis|m_convec_transc_i.f90
   ModulesCourlis|m_convec_i.f90
   ModulesCourlis|m_lecficconcini_i.f90
@@ -344,9 +346,7 @@ files:
   ModulesCourlis|m_stabilitetalus_i.f90
   ModulesCourlis|m_surfacelibre_i.f90
   ModulesCourlis|m_stockplongcourlis_i.f90
-  ModulesCourlis|m_stockptranscourlis_i.f90
-  ModulesCourlis|m_bissdl_i.f90
-  ModulesCourlis|m_diffu_i.f90
+  ModulesCourlis|m_stockptranscourlis_i.f90  
   ModulesCourlis|m_calcul_pente_energie_i.f90
   ModulesCourlis|m_compute_bedload_i.f90
   ModulesCourlis|m_compute_suspension_i.f90
