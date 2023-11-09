@@ -779,6 +779,8 @@
 !     DEPTH BREAKING = 0
         SBREK = 0
         SORLEO(35) = .FALSE.
+!     BOTTOM FRICTION = 0
+        SFROT= 0
       ENDIF
       IF (SMOUT.EQ.0) SORLEO(36) = .FALSE.
 !     
