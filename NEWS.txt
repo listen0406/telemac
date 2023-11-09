@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+TOMAWAC : There mustn't be bottom friction for infinite depth. 
+
 WAQTEL: fix computation of air density in thermal exchange formula in 3D
 (exchange_with_atmosphere.f)
 
