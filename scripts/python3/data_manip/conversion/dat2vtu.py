@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 r"""@author TELEMAC-MASCARET Consortium
 
     @brief Handling .vtu and .pvd ASCII data files for

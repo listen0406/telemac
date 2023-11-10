@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 r"""@author Juliette C.E. Parisi and Sebastien E. Bourban
 
     @note ... this work is based on a collaborative effort between
