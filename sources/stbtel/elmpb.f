@@ -107,6 +107,9 @@
       ENDDO
 !
       DO IEL = 1, NELEM
+        ISDRY(IKLE(IEL,1)) = IKLE(IEL,1)
+        ISDRY(IKLE(IEL,2)) = IKLE(IEL,2)
+        ISDRY(IKLE(IEL,3)) = IKLE(IEL,3)
       ENDDO
 !
       NELI = 0
