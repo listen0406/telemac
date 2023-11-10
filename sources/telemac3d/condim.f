@@ -97,9 +97,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!     ORIGIN OF TIME
+!     ORIGIN OF TIME USING THE KEYWORD INITIAL TIME FROM V8P5
 !
-      IF(.NOT.SUIT2) AT = 0.D0
+      IF(.NOT.SUIT2) AT = AT0
 !
 !     INITIALISES H, THE WATER DEPTH
 !
