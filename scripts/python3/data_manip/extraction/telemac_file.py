@@ -468,7 +468,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
     @property
     def meshx(self):
         """
-        Returns x coordinates value
+        Returns the X coordinate of all mesh nodes.
         """
         if self._meshx is None:
             self._meshx = self.get_mesh_coord(1)
@@ -478,7 +478,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
     @property
     def meshy(self):
         """
-        Returns y coordinates value
+        Returns the Y coordinate of all mesh nodes.
         """
         if self._meshy is None:
             self._meshy = self.get_mesh_coord(2)
@@ -488,20 +488,17 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
     @property
     def meshz(self):
         """
-        Returns y coordinates value
+        Returns the Z coordinate of all mesh nodes.
         """
-        if self._meshz is None:
-            if self.ndim == 3:
-                self._meshz = self.get_mesh_coord(3)
-            else:
-                self._meshz = None
+        if self._meshz is None and self.ndim == 3:
+            self._meshz = self.get_mesh_coord(3)
 
-        return self._meshy
+        return self._meshz
 
     @property
     def x_orig(self):
         """
-        Returns y coordinates value
+        Returns the X coordinate of the mesh origin.
         """
         if self._x_orig is None:
             self._x_orig, self._y_orig = self.get_mesh_orig()
@@ -511,7 +508,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
     @property
     def y_orig(self):
         """
-        Returns y coordinates value
+        Returns the Y coordinate of the mesh origin.
         """
         if self._y_orig is None:
             self._x_orig, self._y_orig = self.get_mesh_orig()

@@ -139,12 +139,12 @@ def compiletex(texfile, version, verbose):
     """
 
     if verbose:
-        tex_cmd = "pdflatex --jobname={tex}_{version} {tex}.tex"\
+        tex_cmd = "openout_any=a pdflatex --jobname={tex}_{version} {tex}.tex"\
                   .format(tex=texfile, version=version)
         bib_cmd = "bibtex {}_{}.aux".format(texfile, version)
     else:
         tex_cmd = \
-           "pdflatex --jobname={tex}_{version} {tex}.tex >latex_run.log 2>&1"\
+           "openout_any=a pdflatex --jobname={tex}_{version} {tex}.tex >latex_run.log 2>&1"\
                   .format(tex=texfile, version=version)
         bib_cmd = "bibtex {}_{}.aux >bib_run.log 2>&1".format(texfile, version)
 

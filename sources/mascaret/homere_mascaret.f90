@@ -1140,6 +1140,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'VitCourlis')
       stop
     Endif
+    VitCourlis(:) = W0
 
 !    Allocate(DebCourlis(NbProfCourlis), STAT = retour)  !! nicole
 !    If (retour /= 0) Then
@@ -1158,6 +1159,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'SmCourlis')
       stop
     Endif
+    SmCourlis(:) = W0
 
     Allocate(PmCourlis(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1167,6 +1169,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'PmCourlis')
       stop
     Endif
+    PmCourlis(:) = W0
 
     Allocate(ZsurfCourlis(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1176,6 +1179,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'ZsurfCourlis')
       stop
     Endif
+    ZsurfCourlis(:) = W0
 
     Allocate(VitPrecCourlis(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1185,6 +1189,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'VitPrecCourlis')
       stop
     End if
+    VitPrecCourlis(:) = W0
 
     Allocate(SmPrecCourlis(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1194,6 +1199,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'SmPrecCourlis')
       stop
     Endif
+    SmPrecCourlis(:) = W0
 
     Allocate(PmPrecCourlis(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1203,6 +1209,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'PmPrecCourlis')
       stop
     Endif
+    PmPrecCourlis(:) = W0
 
     Allocate(ZsurfPrecCourlis(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1212,6 +1219,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'ZsurfPrecCourlis')
       stop
     Endif
+    ZsurfPrecCourlis(:) = W0
 
     Allocate(Vit1Courlis(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1221,6 +1229,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'Vit1Courlis')
       stop
     Endif
+    Vit1Courlis(:) = W0
 
     Allocate(Sm1Courlis(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1230,6 +1239,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'Sm1Courlis')
       stop
     Endif
+    Sm1Courlis(:) = W0
 
     Allocate(Sm0Courlis(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1239,6 +1249,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'Sm0Courlis')
       stop
     Endif
+    Sm0Courlis(:) = W0
 
     Allocate(Pm1Courlis(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1248,6 +1259,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'Pm1Courlis')
       stop
     Endif
+    Pm1Courlis(:) = W0
 
     Allocate(Zsl1Courlis(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1257,6 +1269,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'Zsl1Courlis')
       stop
     Endif
+    Zsl1Courlis(:) = W0
 
     Allocate(ZrefC(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1266,7 +1279,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'ZrefC')
       stop
     Endif
-
+    ZrefC(:) = W0
 
     Allocate(CVase(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1276,6 +1289,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'CVase')
       stop
     Endif
+    CVase(:) = W0
 
     Allocate(CSable(NbProfCourlis), STAT =  retour)
     If (retour /= 0) Then
@@ -1285,6 +1299,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'CSable')
       stop
     Endif
+    CSable(:) = W0
 
     Allocate(QVase(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1294,6 +1309,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'QVase')
       stop
     Endif
+    QVase(:) = W0
 
     Allocate(QSable(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1303,6 +1319,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'QSable')
       stop
     Endif
+    QSable(:) = W0
 
     Allocate(QVaseCouche(NbCouche,NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1312,6 +1329,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'QVaseCouche')
       stop
     Endif
+    QVaseCouche(:, :) = W0
 
     Allocate(QSableCouche(NbCouche,NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1321,6 +1339,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'QSableCouche')
       stop
     Endif
+    QSableCouche(:, :) = W0
 
     Allocate(QApportVase(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1330,6 +1349,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'QApportVase')
       stop
     Endif
+    QApportVase(:) = W0
 
     Allocate(QApportSable(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1339,6 +1359,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'QApportSable')
       stop
     Endif
+    QApportSable(:) = W0
 
     Allocate(TauH(NbPtmax,NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1348,6 +1369,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'TauH')
       stop
     Endif
+    TauH(:, :) = W0
 
     Allocate(TauE(NbPtmax,NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1357,6 +1379,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'TauE')
       stop
     Endif
+    TauE(:, :) = W0
 
     Allocate(Ceq(NbPtmax,NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1366,6 +1389,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'Ceq')
       stop
     Endif
+    Ceq(:, :) = W0
 
     Allocate(TauHMoy(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1375,6 +1399,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'TauHMoy')
       stop
     Endif
+    TauHMoy(:) = W0
 
     Allocate(TauEMoy(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1384,6 +1409,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'TauEMoy')
       stop
     Endif
+    TauEMoy(:) = W0
 
     Allocate(CeqMoy(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1393,6 +1419,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'CeqMoy')
       stop
     Endif
+    CeqMoy(:) = W0
 
     Allocate(TauHMax(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1402,6 +1429,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'TauHMax')
       stop
     End if
+    TauHMax(:) = W0
 
     Allocate(TauEMax(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1411,6 +1439,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'TauEMax')
       stop
     Endif
+    TauEMax(:) = W0
 
     Allocate(DepotCumulCouche(NbCouche,NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1420,6 +1449,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'DepotCumulCouche')
       stop
     Endif
+    DepotCumulCouche(:, :) = W0
 
     Allocate(DeltaSurfaceSed(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1429,6 +1459,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'DeltaSurfaceSed')
       stop
     Endif
+    DeltaSurfaceSed(:) = W0
 
     Allocate(DeltaH(NbPtmax,NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1438,8 +1469,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'DeltaH')
       stop
     Endif
-
-    DeltaH(:,:)=W1
+    DeltaH(:, :)=W1
 
     Allocate(MasseVase%DepotCouche(NbCouche), STAT = retour)
     If (retour /= 0) Then
@@ -1449,6 +1479,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'MasseVase%DepotCouche')
       stop
     Endif
+    MasseVase%DepotCouche(:) = W0
 
     Allocate(MasseSable%DepotCouche(NbCouche), STAT = retour)
     If (retour /= 0) Then
@@ -1458,6 +1489,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'MasseSable%DepotCouche')
       stop
     Endif
+    MasseSable%DepotCouche(:) = W0
 
     Allocate(ResIni(NbPtmax,NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1467,6 +1499,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'ResIni')
       stop
     Endif
+    ResIni(:, :) = W0
 
     Allocate(SurPl(NbPtmax,NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1476,6 +1509,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'SurPl')
       stop
     Endif
+    SurPl(:, :) = W0
 
     Allocate(varsed(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1485,6 +1519,7 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'varsed')
       stop
     Endif
+    varsed(:) = W0
 
   Else ! PU2016 : A declarer pour eviter erreur de segmentation quand OptionCourlis est faux
     NbProfCourlis = nb_sect

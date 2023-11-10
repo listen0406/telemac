@@ -2183,7 +2183,7 @@ subroutine  PRETRAIT                                       ( &
 
       ul = FichierModele%Unite
       open(unit=ul, file=FichierModele%Nom, access='SEQUENTIAL'  , &
-           action='WRITE'    , form='UNFORMATTED', iostat=RETOUR , &
+           action='WRITE'    , form='FORMATTED', iostat=RETOUR , &
            position='rewind' , status='REPLACE'  )
 
       if( RETOUR /= 0 ) then

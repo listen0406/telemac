@@ -39,7 +39,7 @@ The dimensionless current-induced sediment transport rate $\Phi_b$ is expressed 
 \end{align}
 with $s=\rho_s/\rho$ the relative density ($-$); $\rho_s$ the sediment density (kg$/$m$^3$), with corresponding keyword \telkey{CLASSES SEDIMENT DENSITY} and default value equal to $2650$ kg/m$^3$; $\rho$ the water density (kg$/$m$^3$); $d$ the sand grain diameter ($=d_{50}$ for uniform sediment distribution (m)) and $g$ the gravity acceleration constant (m$/$s$^2$). The keyword \telkey{CLASSES SEDIMENT DIAMETERS} allows the user to introduce the mean sand grain diameter per class.
 
-Different choices of $\Phi_b$ can be selected with the keyword \telkey{BED-LOAD TRANSPORT FORMULA FOR ALL SANDS} (integer type variable, set to {\ttfamily = 1} by default corresponding to the Meyer-Peter and M\"uller formula). This keyword explicitly stated that all non-cohesive sediments considered in the computation (see also \S{sec:nonuniform}) will account for the same sediment transport capacity formula. %\textcolor{blue}{As the keyword explicitly says, it can be used exclusively for non cohesive sediments and in case of non uniform sediment transport, user can choose only one formula that will be applied to all sediments. If there are non cohesive sediments, the transport formula is automatically chosen by \gaia{}. EXPLAIN BETTER?}
+Different choices of $\Phi_b$ can be selected with the keyword \telkey{BED-LOAD TRANSPORT FORMULA FOR ALL SANDS} (integer type variable, set to {\ttfamily = 1} by default corresponding to the Meyer-Peter and M\"uller formula). This keyword explicitly stated that all non-cohesive sediments considered in the computation will account for the same sediment transport capacity formula. %\textcolor{blue}{As the keyword explicitly says, it can be used exclusively for non cohesive sediments and in case of non uniform sediment transport, user can choose only one formula that will be applied to all sediments. If there are non cohesive sediments, the transport formula is automatically chosen by \gaia{}. EXPLAIN BETTER?}
 
 %...............................................................................
 \subsubsection{Bedload transport formulas}
@@ -124,7 +124,7 @@ where the non-dimensional diameter $D_*=d[(\rho_s/\rho-1)g/\nu^2]^{1/3}$, with $
  \item \telkey{BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 3}
  \item The dimensionless current-induced sediment transport rate is given by:
   \begin{equation*}
-  \Phi_b=0.05 \frac{\theta_*^{\frac{5}{2}}}{c_f}
+  \Phi_b=0.1 \frac{\theta_*^{\frac{5}{2}}}{c_f}
   \end{equation*}
  with $c_f$ the adimensional friction coefficient and $\theta_*$ depending on the transport regime:
 \begin{equation*}
@@ -212,7 +212,7 @@ Further details on the WC-2003 formula and applications can be found in~\cite{Co
  \item \telkey{BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 30}
  \item The dimensionless current-induced sediment transport rate is given by:
   \begin{equation*}
-  \Phi_b=0.05 \frac{\theta^{\frac{5}{2}}}{c_f}
+  \Phi_b=0.1 \frac{\theta^{\frac{5}{2}}}{c_f}
   \end{equation*}
  with $c_f$ the adimensional friction coefficient and $\theta$ the Shields number without the correction factor for skin friction ($\theta=\frac{\tau_b}{(\rho_s-\rho)gd}$).
  \item Fortran subroutine {\ttfamily bedload\_engel\_gaia.f}.

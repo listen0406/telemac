@@ -567,10 +567,28 @@ Then the following alias can be declared:
 
 %\pagebreak
 %-------------------------------------------------------------------------------
-\section{Prevent erosion when water depth is smaller than a threshold value}
+\section{Deal with wetting and drying zones - use of
+\telkey{MINIMAL VALUE OF THE WATER HEIGHT}}
 %-------------------------------------------------------------------------------
-At for example intertidal wetlands with flooding and drying or tidal areas, the bottom friction could be very high when the water depth is very small, even for small velocities, leading to high and unphysical erosion rates. To prevent that, the keyword \telkey{MINIMAL VALUE OF THE WATER HEIGHT} can be used (the value by default is $1.0 \times 10^{-3}$m). This keyword is activated when \telkey{TIDAL FLATS = YES}.
-
+At for example intertidal wetlands with flooding and drying or tidal areas, the
+bottom friction could be very high when the water depth is very small, even for
+small velocities, leading to high and unphysical erosion rates. To prevent that,
+the keyword \telkey{MINIMAL VALUE OF THE WATER HEIGHT} can be used (real value,
+by default equal to $1.0 \times 10^{-3}$m): the erosion rate will be set to zero
+in nodes where h$<$h$_{min}$.
+At the same time, in order to guarantee a balance between erosion and
+deposition, even the deposition flux will be set to zero in the same nodes.\\
+This keyword is activated when \telkey{TIDAL FLATS = YES} (default value). \\
+In case of bedload, when using the keyword
+\telkey{MINIMAL VALUE OF THE WATER HEIGHT},
+the bedload fluxes (variable called QSC in \gaia) are also set to
+zero if h$<$h$_{min}$. This is also applied when using total sediment transport
+formulas (e.g. \telkey{BED-LOAD TRANSPORT FORMULA FOR ALL SANDS}
+{\ttfamily= 30}). \\
+Finally, the use of the keyword \telkey{MINIMAL VALUE OF THE WATER HEIGHT}
+implies that the shear stress is set to zero to prevent unphysical values, if
+h$<$h$_{min}$.
+%@to do: describe how to use MINIMUM DEPTH FOR BEDLOAD
 %\pagebreak
 %-------------------------------------------------------------------------------
 \section{Set a non-erodible bottom}

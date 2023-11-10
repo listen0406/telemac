@@ -1,3 +1,64 @@
+Release V8P4R1 (10/11/2023)
+===========================
+
+TELEMAC-3D: fix tracers not initialised correctly if continuing a 2D computation
+
+TELEMAC-3D: fix the loss of accuracy when continuing computation with
+k-epsilon or k-omega turbulence model + hydrostatic version
+
+BIEF: fix shift index when reading BINARY ATMOSPHERIC DATA FILE and using
+GET_DATA_VALUE subroutine from METEO_TELEMAC module
+
+TELEMAC-2D/TELEMAC-3D: fix securing HBOR to be positive (tide + TOMAWACT3D)
+
+TELEMAC-3D: TELEMAC3D was not correctly giving the wind to TOMAWAC.
+It was using TOM2TEL instead of TEL2TOM.
+
+Python: Fix url of Corine Land Cover (CLC) database and possibility to use
+latest CLC data from 2018 (as default now) instead of 2012.
+
+GAIA: coefficients of Swart formula are now equal to the ones of the original
+formula, without any truncation.
+
+GAIA: the keyword MINIMAL VALUE OF THE WATER HEIGHT is now used to set
+the deposition rate at zero (before: only erosion rate was set to zero
+according to this keyword).
+
+GAIA: fix index shift for ALIRE array (COMPUTATION CONTINUED)
+
+GAIA: fix bug for FLOCCULATION FORMULA and HINDERED SETTLING FORMULA. These
+keywords were not read in GAIA
+
+GAIA: fix units for CVSM serafin output file.
+
+GAIA: fix the CVSM output period for output of specified nodes in order to
+respect the value set in the steering file.
+
+Python: fix TelemacFile.meshz so that it actually returns the Z coordinates.
+
+STBTEL: fix an issue when interpolating with 4 bathymetry files.
+
+GAIA: fix a coefficient in the bedload formulas of Engelund-Hansen
+according to the value given by the literature.
+
+Python: Matrix dimension problem fixed for TELEMAC-2D matrices in TelApy.
+
+TELEMAC-2D/TELEMAC-3D: fix bug with MOD if RESTART FILE PRINTOUT PERIOD = 0
+for gfortran 10.2.1 with debug options
+
+TELEMAC-2D/TELEMAC-3D: fix bug when adding particles (no need to compute
+if through an open boundary)
+
+TELEMAC-3D: fix bug when computing ZFLOT in sequential for drogues
+
+TELEMAC-3D: wrong computation of global number index of node in BORD3D
+in parallel
+
+GAIA: fix bug for bed model with consolidation when computation continued
+
+Python: missing argument in the call to set, in the function mpi_set from
+TelApy.
+
 Release V8P4R0 (01/12/2022)
 ===========================
 

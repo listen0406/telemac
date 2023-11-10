@@ -8,8 +8,12 @@
 ! GAIA
 !***********************************************************************
 !
-!>@brief Computes the wave friction stress. the friction
+!>@brief Computes the wave friction stress. The friction
 !!       coefficient is computed using SWART formulation (1976).
+!!       (1.Offshore sediment transport and equilibrium beach profiles.
+!!       Technical report, Delft University, 1976. See pg.211.
+!!       2.Predictive equations regarding coastal transports.
+!!       Coastal Engineering, 1976. See 2.4.4)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param[in]     CF    Quadratic friction coefficient
@@ -48,13 +52,13 @@
 !
 !-----------------------------------------------------------------------
 !
-      DO  I=1,NPOIN
+      DO I=1,NPOIN
 !       KS : NIKURADSE COEFFICIENT (TOTAL FRICTION)
         AUX=1.D0+KARMAN*SQRT(2.D0/MAX(CF(I),1.D-10))
         KS=30.D0*MAX(HN(I),1.D-8)*EXP(-AUX)
         AW= UW(I)*TW(I) / (2.D0*PI)
         IF(AW/KS.GT.1.59D0) THEN
-          FW(I)=EXP( -6.D0 + 5.2D0 * (AW/KS)**(-0.19D0) )
+          FW(I)=EXP(-5.977D0+5.213D0*(AW/KS)**(-0.194D0))
         ELSE
           FW(I)=0.3D0
         ENDIF

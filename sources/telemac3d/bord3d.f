@@ -5,7 +5,7 @@
      &(NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V8P4
+! TELEMAC3D   V8P5
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -450,7 +450,7 @@
                 DEJA = .TRUE.
               ENDIF
               IF(NCSIZE.GT.1) THEN
-                N=MESH2D%KNOLG%I(NBOR2%I(K))+(NP-1)*NPOIN2
+                N=MESH3D%KNOLG%I(NBOR2%I(K)+(NP-1)*NPOIN2)
               ELSE
                 N=NBOR3%I(IBORD)
               ENDIF
@@ -544,7 +544,7 @@
                   DEJA = .TRUE.
                 ENDIF
                 IF(NCSIZE.GT.1) THEN
-                  N=MESH2D%KNOLG%I(NBOR2%I(K))+(NP-1)*NPOIN2
+                  N=MESH3D%KNOLG%I(NBOR2%I(K)+(NP-1)*NPOIN2)
                 ELSE
                   N=NBOR3%I(IBORD)
                 ENDIF
@@ -650,6 +650,7 @@
               VBORL%R(IJK) = VBORL%R(IJK)+YNEBOR2%R(K)*VS2D%R(IPOIN2)
             ENDDO
             HBOR%R(K) = HBOR%R(K)-WIP%R(NBOR2%I(K))/GRAV
+            HBOR%R(K) = MAX(0.D0,HBOR%R(K))
           ENDIF
         ENDDO
 
