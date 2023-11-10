@@ -1036,7 +1036,6 @@ files: friction_def.f
   condin_adj.f
   read_fic_points.f
   read_fic_polygon.f
-  condin_drogues.f
   user_corfon.f
   corfon.f
   cornor.f

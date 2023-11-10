@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|tomawac
 module: tomawac
-liborder: special damocles hermes parallel ad bief tomawac
+liborder: special damocles parallel hermes ad bief tomawac
 name: tomawac
 
 [ad]
