@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+STBTEL: fix a long-standing regression that prevented dry elements from being
+suppressed since V7P0
+
 TELEMAC-2D/TELEMAC-3D: new keyword INITIAL TIME (default = 0.)
 to enable to change it outside CONDIN and CONDIM subroutines
 
