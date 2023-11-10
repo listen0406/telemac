@@ -12,6 +12,13 @@ OF TIME STEPS}, set at 1 by default) or a duration in seconds (keyword
 \telkey{DURATION}, set at 0. by default). If both are given, \telemac{3D} follows
 the instruction leading to the longest computation.
 
+By default the initial time is equal to 0.~s.
+Since release v8p5, it can be changed by setting the keyword
+\telkey{INITIAL TIME} (default = 0.~s).
+It avoids to change previous hard-coded value 0. in \telfile{CONDIM} subroutine.
+If input data is defined from a specific time and the user wants to start the
+computation from another time, it is a way to do it without changing input data.
+
 Both date and hour corresponding to the initial time of the computations can be
 specified using the keywords \telkey{ORIGINAL DATE OF TIME}
 (AAAA, MM, JJ format; default value = 1900; 1; 1) and \telkey{ORIGINAL

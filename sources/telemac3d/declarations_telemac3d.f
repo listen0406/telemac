@@ -2014,9 +2014,9 @@
 ! (6) REALS
 !-----------------------------------------------------------------------
 !
-!     TIME
+!     CURRENT TIME, INITIAL TIME
 !
-      DOUBLE PRECISION, TARGET :: AT
+      DOUBLE PRECISION, TARGET :: AT,AT0
 !
 !     TIMESTEP
 !
