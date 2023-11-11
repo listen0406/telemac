@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D/WAQTEL: fix call to METEO at initial time step when coupling
+TELEMAC-2D with WAQTEL
+
 STBTEL: fix a long-standing regression that prevented dry elements from being
 suppressed since V7P0
 
