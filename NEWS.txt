@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+KHIONE: seeding deactivated when water temperature is higher than 0
+
 TELEMAC-2D/WAQTEL: fix call to METEO at initial time step when coupling
 TELEMAC-2D with WAQTEL
 
