@@ -75,17 +75,17 @@
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_EXP(NC_FRA)
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_IMP(NC_FRA)
       DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRC(NC_FRA)
-      DOUBLE PRECISION, PARAMETER      :: EPS0 = 1.D-8
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                          :: K,J,KP1,KM1
-      INTEGER, PARAMETER               :: LKOPT = 0
-      DOUBLE PRECISION                 :: TW,QK,LK
-      DOUBLE PRECISION                 :: CF(NC_FRA)
-      DOUBLE PRECISION                 :: SRCGM(NC_FRA)
-      DOUBLE PRECISION                 :: RM1,RP1,FACT
-      DOUBLE PRECISION                 :: MAXDT0,MINSRC,SRGMSTB
+      INTEGER K,J,KP1,KM1
+      INTEGER, PARAMETER :: LKOPT = 0
+      DOUBLE PRECISION, PARAMETER :: EPS0 = 1.D-8
+      DOUBLE PRECISION TW,QK,LK
+      DOUBLE PRECISION CF(NC_FRA)
+      DOUBLE PRECISION SRCGM(NC_FRA)
+      DOUBLE PRECISION RM1,RP1,FACT
+      DOUBLE PRECISION MAXDT0,MINSRC,SRGMSTB
 !
 !-----------------------------------------------------------------------
 !
@@ -359,13 +359,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                          :: K,J,FROZNB
+      INTEGER K,J,FROZNB
+      DOUBLE PRECISION TW
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     ~~~~~~~~~~
 !     NO SEEDING
 !     ~~~~~~~~~~
+      TW = TN%ADR(IND_T)%P%R(I)
       IF(ISEED.EQ.0) THEN
         DO K=1,NC_FRA
           SRCSE(K) = 0.D0
@@ -382,7 +384,9 @@
 !
 !         RMK: TRACER VALUES NEED TO BE MODIFIED DIRECTLY OTHERWISE
 !         SEMI-IMPLICIT THERMAL GROWTH WOULD NOT WORK AS INTENDED
-          TN%ADR(J)%P%R(I) = MAX(MINCK(K), TN%ADR(J)%P%R(I))
+          IF(TW.LT.TFRZ) THEN
+            TN%ADR(J)%P%R(I) = MAX(MINCK(K), TN%ADR(J)%P%R(I))
+          ENDIF
 !
 !         IN CASE OF MELTING SECONDARY NUCLEATION AND FLOCCULATION
 !         ARE NOT COMPUTED IF ALL FRAZIL CLASS CONC. ARE LE MIN CONC.
@@ -403,7 +407,11 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ELSE IF((ISEED.EQ.2).OR.(ISEED.EQ.3)) THEN
         DO K=1,NC_FRA
-          SRCSE(K) = VK_FRZL(K)*SEEDR(K)/HN
+          IF(TW.LT.TFRZ) THEN
+            SRCSE(K) = VK_FRZL(K)*SEEDR(K)/HN
+          ELSE
+            SRCSE(K) = 0.D0
+          ENDIF
           SUM_SRC(K) = SUM_SRC(K) + SRCSE(K)
         ENDDO
 !
@@ -459,10 +467,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                          :: K,J
-      DOUBLE PRECISION                 :: SUMSN,WTSQ,CF,WRK,NTILDE
-      DOUBLE PRECISION                 :: MINSRC
-      DOUBLE PRECISION, PARAMETER      :: PI = 4.D0*ATAN(1.D0)
+      INTEGER K,J
+      DOUBLE PRECISION SUMSN,WTSQ,CF,WRK,NTILDE
+      DOUBLE PRECISION MINSRC
+      DOUBLE PRECISION, PARAMETER :: PI = 4.D0*ATAN(1.D0)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -624,10 +632,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                          :: K,J
-      DOUBLE PRECISION                 :: CF,CF0
-      DOUBLE PRECISION                 :: BETA,BETA0
-      DOUBLE PRECISION                 :: MAXBETA
+      INTEGER K,J
+      DOUBLE PRECISION CF,CF0
+      DOUBLE PRECISION BETA,BETA0
+      DOUBLE PRECISION MAXBETA
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -739,10 +747,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                          :: K,J
-      DOUBLE PRECISION                 :: AUXD,AUXE,HE
-      DOUBLE PRECISION                 :: THETA0,THETA1
-      DOUBLE PRECISION                 :: MINSRC
+      INTEGER K,J
+      DOUBLE PRECISION AUXD,AUXE,HE
+      DOUBLE PRECISION THETA0,THETA1
+      DOUBLE PRECISION MINSRC
 !
 !-----------------------------------------------------------------------
 !
@@ -766,8 +774,7 @@
 !
 !         DEPOSITION NOT COMPUTED IF NO FRAZIL
 !         (DUE TO PREVIOUS SOURCES)
-          IF ((LIMFLAG.EQ.0).AND.
-     &        (MINFLAG.EQV..FALSE.)) THEN
+          IF(LIMFLAG.EQ.0.AND..NOT.MINFLAG) THEN
 !           LIMITOR TO PREVENT THE SINK TERM TO BE GREATER THAN THE
 !           FRAZIL VOLUME AVAILABLE IN THE WATER COLUMN AT THAT TIME
             SRCP(K) = -DEPK(K)*VBK(K)*TN%ADR(J)%P%R(I)
@@ -798,8 +805,7 @@
 !
 !         DEPOSITION NOT COMPUTED IF NO FRAZIL
 !         (DUE TO PREVIOUS SOURCES)
-          IF ((LIMFLAG.EQ.0).AND.
-     &        (MINFLAG.EQV..FALSE.)) THEN
+          IF(LIMFLAG.EQ.0.AND..NOT.MINFLAG) THEN
 !           DEPOSITION PROBABILITY UNDER WATER SURFACE
             THETA0 = DEPK(K)
 !           DEPOSITION PROBABILITY UNDER ICE COVERED SURFACE
@@ -887,10 +893,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, PARAMETER      :: KARMAN_CONST = 0.4D0
-      DOUBLE PRECISION, PARAMETER      :: HEPS = 1.D-3
-      DOUBLE PRECISION, PARAMETER      :: UEPS = 1.D-6
-      DOUBLE PRECISION                 :: USTAR,FACT0,FACT1,HTEMP
+      DOUBLE PRECISION, PARAMETER :: KARMAN_CONST = 0.4D0
+      DOUBLE PRECISION, PARAMETER :: HEPS = 1.D-3
+      DOUBLE PRECISION, PARAMETER :: UEPS = 1.D-6
+      DOUBLE PRECISION USTAR,FACT0,FACT1,HTEMP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -981,8 +987,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(IN)     :: RADIUS, ALPHA, EPS
-      DOUBLE PRECISION                 :: MSTAR, KOLML, PR, PR12, PR13
-      DOUBLE PRECISION, PARAMETER      :: NUZDEG = 1.792E-6
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      DOUBLE PRECISION MSTAR, KOLML, PR, PR12, PR13
+      DOUBLE PRECISION, PARAMETER :: NUZDEG = 1.792E-6
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1039,14 +1048,15 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(IN)     :: RADIUS, THICKNESS
-      DOUBLE PRECISION, PARAMETER      :: CKD = 0.47D0
-      DOUBLE PRECISION, PARAMETER      :: GRAV = 9.81D0
-      DOUBLE PRECISION                 :: KV,GP,PI,DMM
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-
-
+      DOUBLE PRECISION, PARAMETER :: CKD = 0.47D0
+      DOUBLE PRECISION, PARAMETER :: GRAV = 9.81D0
+      DOUBLE PRECISION KV,GP,PI,DMM
+!
+!-----------------------------------------------------------------------
+!
       IF(IBUOY.EQ.1) THEN
 !       DALY (1984)
         PI = 4.D0*ATAN(1.D0)
@@ -1083,7 +1093,7 @@
         IF (DMM .LE. 1.27D0) THEN
             BUOYANCY_VELOCITY = 2.025D0*(DMM**1.621D0)
         ELSE
-            BUOYANCY_VELOCITY = -0.103D0*(DMM**2.D0) 
+            BUOYANCY_VELOCITY = -0.103D0*(DMM**2.D0)
      &                        + 4.069D0*DMM - 2.024D0
         ENDIF
         BUOYANCY_VELOCITY = BUOYANCY_VELOCITY*1.E-3
@@ -1176,7 +1186,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION :: RB,DR,AMNU,ASH,RATIO,ADONT,AICE
+      DOUBLE PRECISION RB,DR,AMNU,ASH,RATIO,ADONT,AICE
 !
 !-----------------------------------------------------------------------
 !
