@@ -132,7 +132,7 @@ There is no friction on the solid walls.
 
 %In the simulations, the Coriolis force and the wind effect are not taken into account.
 The molecular viscosity is set as constant and equal to 0~m$^2$/s
-(\telkey{VELOCITY DIFFUSION} = 0.) and no friction is set to the bottom.
+(\telkey{VELOCITY DIFFUSIVITY} = 0.) and no friction is set to the bottom.
 
 \subsection{Numerical parameters}
 
@@ -149,15 +149,16 @@ Table~\ref{tab:thacker:cases}.
     \begin{tabular}{|c|c|c|c|c|}
       \hline Case & Name & Equations & Advection scheme for velocities & Time-step / Desired Courant number \\
       \hline 1 & CHAR & Wave Eq. FE & Characteristics & 0.005~s / - \\
-      \hline 2 & NERD & Wave Eq. FE & Edge-based n-scheme & 0.005~s / - \\
+      \hline 2 & NERD & Wave Eq. FE & Edge-based N-scheme & 0.005~s / - \\
       \hline 3 & ERIA & Wave Eq. FE & ERIA scheme & 0.005~s / - \\
-      \hline 4 & HLLC & Saint-Venant FV & HLLC order 1 & - /0.8 \\
-      \hline 5 & KIN1 & Saint-Venant FV & Kinetic order 1 & - /0.8 \\
-      \hline 6 & WAF & Saint-Venant FV & WAF & - /0.8 \\
+      \hline 4 & LIPS & Wave Eq. FE & LIPS scheme & 0.005~s / - \\
+      \hline 5 & HLLC & Saint-Venant FV & HLLC order 1 & - /0.8 \\
+      \hline 6 & KIN1 & Saint-Venant FV & Kinetic order 1 & - /0.8 \\
+      \hline 7 & WAF & Saint-Venant FV & WAF & - /0.8 \\
       \hline
     \end{tabular}
   }
-  \caption{List of the simulation parameters used for the six cases tested in the Thacker example.}
+  \caption{List of the simulation parameters used for the seven cases tested in the Thacker example.}
   \label{tab:thacker:cases}
 \end{table}
 
@@ -230,12 +231,14 @@ implemented yet.
 
 In general, the finite-volume schemes are much faster than the finite-element
 ones with the chosen parameters.
-This is to be put in perspective with the better accuracy of the NERD and ERIA
+This is to be put in perspective with the better accuracy of the NERD, ERIA
+and LIPS
 schemes, which actually perform sub-iterations during each time-step.
 This performace comparison is thus biased and should be interpreted carefully.
 In the example we did not seek the best accuracy for each scheme,
 which would have provided us with a different performance result.
-The NERD scheme is faster than the ERIA scheme, which is expected since ERIA is
+The NERD scheme is faster than the ERIA and LIPS schemes, which is expected
+since ERIA and LIPS are
 a more elaborate version of NERD that provides better accuracy.
 
 %Further more, the sequential and parallel simulations results are compared for cases in the Table~\ref{tab:thacker:SeqPar}.
@@ -320,17 +323,25 @@ Elements where water depth is lower than 1~mm have been masked.
 \end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
- \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_thacker_kin1_seq_depth_9.png}
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_thacker_lips_seq_depth_9.png}
 \end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
- \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_thacker_kin1_seq_velocity_9.png}
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_thacker_lips_seq_velocity_9.png}
 \end{minipage}
   \caption{Comparison of water depth and velocity after one rotation.}
   \label{fig:thacker:SLU_comparison}
 \end{figure}
 
 \begin{figure}[H]
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_thacker_kin1_seq_depth_9.png}
+\end{minipage}
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_thacker_kin1_seq_velocity_9.png}
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_thacker_hllc1_seq_depth_9.png}
@@ -394,19 +405,19 @@ and \ref{fig:thacker:ErrNumV} for $H$, $U$ and $V$ respectively.
 CHAR scheme is the least accurate for this example with the chosen time step size.
 Numerical diffusion is also noticeable for WAF, HLLC and KIN1 schemes, and a
 phase difference appears between their results and the analytical solution.
-NERD and ERIA are in good agreement with the analytical solution, keeping in
-mind that to reach that accuracy they actually perform sub-iterations.
+NERD, ERIA and LIPS are in good agreement with the analytical solution, keeping
+in mind that to reach that accuracy they actually perform sub-iterations.
 
 \subsection{Positivity of water depth}
 
 The minimum value of the water depth are checked after one rotation.
 Results are shown in Figure \ref{t2d:thacker:minmax}.
 No negative values are recorded, which shows that the positivity is fulfilled.
-In the case of finite volume schemes, positivity is ensured withouth additionnal
+In the case of finite volume schemes, positivity is ensured without additionnal
 treatment.
 With finite element schemes the positivity is ensured with a treatment of
 negative depths during simulation (\telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 for
-characteristics and NERD and 3 for ERIA scheme).
+characteristics, NERD and LIPS and 3 for ERIA scheme).
 
 \begin{figure}[H]
 \centering
@@ -474,7 +485,7 @@ The following quantities are studied:
 \label{fig:thacker:Em}
 \end{figure}
 
-The ERIA and NERD schemes seem to provide the best results.
+The LIPS, ERIA and NERD schemes seem to provide the best results.
 In fact, the mean energy (also called integrated, total, mechanical) is almost
 stable in time.
 But overall, all schemes included, no energy creation is observed and the mean
@@ -536,6 +547,7 @@ are plotted for each numerical scheme in Figure \ref{t2d:thacker:mesh_convergenc
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_thacker_CHARAC_errors_tf_finemesh_H.png}
 \end{minipage}
+\newline
 \begin{minipage}[t]{0.50\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_thacker_LEOP_errors_tf_finemesh_H.png}
@@ -547,6 +559,10 @@ are plotted for each numerical scheme in Figure \ref{t2d:thacker:mesh_convergenc
 \begin{minipage}[t]{0.50\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_thacker_ERIA_errors_tf_finemesh_H.png}
+\end{minipage}
+\begin{minipage}[t]{0.50\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_thacker_LIPS_errors_tf_finemesh_H.png}
 \end{minipage}
 \begin{minipage}[t]{0.50\textwidth}
  \centering
@@ -572,7 +588,7 @@ Finite volume schemes converge with a order of convergence near one for
 first order kinetic, HLLC and WAF and slightly steeper than one for second order
 kinetic scheme.
 For finite element schemes, CHAR scheme does not convergence whereas LEOP, NERD
-and ERIA schemes exibit a slope of convergence comprised between one and two.
+ERIA and LIPS schemes exibit a slope of convergence comprised between one and two.
 
 %\newpage
 %\begin{figure}[H]
@@ -740,7 +756,7 @@ Elements where water depth is inferior to 1~mm have been masked.
  \centering
  \includegraphicsmaybe{[width=0.9\textwidth]}{../img/t2d_thacker2_schemes_comparison_9.png}
 \end{minipage}
-  \caption{Comparison of free surface with analytical values on the Thacker case.}
+  \caption{Comparison of free surface with analytical values on the Thacker2 case.}
   \label{fig:thacker2:SLTime}
 \end{figure}
 
@@ -771,17 +787,25 @@ Elements where water depth is inferior to 1~mm have been masked.
 \end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
- \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_thacker2_kin1_seq_depth_9.png}
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_thacker2_lips_seq_depth_9.png}
 \end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
- \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_thacker2_kin1_seq_velocity_9.png}
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_thacker2_lips_seq_velocity_9.png}
 \end{minipage}
   \caption{Comparison of water depth and velocity after one oscillation.}
   \label{fig:thacker2:SLU_comparison}
 \end{figure}
 
 \begin{figure}[H]
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_thacker2_kin1_seq_depth_9.png}
+\end{minipage}
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_thacker2_kin1_seq_velocity_9.png}
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_thacker2_hllc1_seq_depth_9.png}
