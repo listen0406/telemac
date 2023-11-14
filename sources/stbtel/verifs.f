@@ -5,48 +5,30 @@
      &(IFABOR,IKLE,TRAV1,NPTFR,NUMPB,NBPB)
 !
 !***********************************************************************
-!  PROGICIEL : STBTEL V5.2        10/02/93    J.M. JANIN   (LNH)
-!                                 25/02/99    P. LANG      (SOGREAH)
+! STBTEL  V5P2
 !***********************************************************************
 !
-!brief    REPERAGE DES POINTS APPARTENANT A PLUS DE TROIS
-!               SEGMENTS FRONTIERES APRES ELIMINATION DES ELEMENTS SECS
+!brief    Removing gaps in the node numbering and re-ordering elements
 !
-!history  S.E.BOURBAN (HRW)
-!+        21/03/2017
-!+        V7P3
-!+   Replacement of the DATA declarations by the PARAMETER associates
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |    NBOR        |<-- | TABLEAU DES POINTS DE BORD                   |
-! |    IFABOR      | -->| TABLEAU DES VOISINS DES FACES.               |
-! |    IKLE        | -->| NUMEROS GLOBAUX DES POINTS DE CHAQUE ELEMENT |
-! |    TRAV1       |<-->| TABLEAU DE TRAVAIL                           |
-! |    NPTFR       |<-- | NOMBRE DE POINTS DE BORD                     |
-! |    X,Y         |--> | COORDONNEES DES POINTS DU MAILLAGE           |
-! |    NUMPB       |<-- | NUMEROS DES POINTS POSANT PROBLEME           |
-! |    NBPB        |<-- | NOMBRE DE POINTS POSANT PROBLEME             |
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        | -->| TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       | -->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       | -->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |________________|____|______________________________________________|
-!  MODE: -->(DONNEE NON MODIFIEE),<--(RESULTAT),<-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR : STBTEL
-! APPEL DE : -
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| X,Y       |<--| Node coordinates
+!| IKLE      |<->| Connectivity
+!| TRAV1     |<->| Working array
+!| NBOR      |-->| Boundary node number
+!| NPTFR     |-->| Array of boundary nodes
+!| NCOLOR    |<--| Array of node colours
+!| IFABOR    |<->| Array of neighbouring elements for each side
+!| NUMPB     |<--| Node numbers that cause trouble
+!| NBPB      |<--| Number of nodes that cause trouble
+!| MESH      |-->| Mesh
+!| NDP       |-->| Number of nodes per element
+!| NPOIN     |-->| Total number of nodes in the mesh
+!| NELEM     |-->| Total number of elements in the mesh
+!| NPMAX     |-->| Actual size of the node-based x and y arrays
+!|           |   | (npmax = npoin + 0.1*nelem)
+!| NELMAX    |-->| Actual size of the element6based arrays
+!|           |   | (nelmax = nelem + 0.2*nelem)
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL
@@ -66,7 +48,7 @@
       INTEGER :: SOMSUI(4) = (/ 2 , 3 , 4 , 0 /)
 !
 !=======================================================================
-! INITIALISATION
+!     INITIALISATION
 !=======================================================================
 !
       WRITE(LU,1020)
@@ -80,7 +62,7 @@
       ENDIF
 !
 !=======================================================================
-! RECHERCHE DES ARETES DE BORD,NUMEROTEES DE 1 A NPTFR
+!     FIND BOUNDARY SEGMENTS NUMBERED FROM 1 TO NPTFR
 !=======================================================================
 !
       NPTFR = 0
@@ -95,8 +77,8 @@
       ENDDO
 !
 !=======================================================================
-! ON VERIFIE QUE CHAQUE POINT N'APPARAIT QUE DEUX FOIS
-! ( UNE FOIS COMME NOEUD 1 , UNE FOIS COMME NOEUD 2 )
+!     CHECKING THAT NODE ARE LISTED ONLY TWICE
+!     ( ONCE AS NODE 1 , ONCE AS NODE 2 )
 !=======================================================================
 !
       DO I=1,NPTFR

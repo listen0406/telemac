@@ -5,49 +5,29 @@
      &( X , Y , ZF , IKLE , NGEO )
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2         13/08/01    J-M HERVOUET  (LNH)
-!
+! STBTEL V5P2
 !***********************************************************************
 !
-!     FONCTION  :  LECTURE DU FICHIER DE LA GEOMETRIE CREE PAR ADCIRC
+!brief    Reading the geometry file created by ADCIRC
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   X,Y          |<-- | COORDONNEES DU MAILLAGE .
-! |   X1,Y1        |<-- | COORDONNEES DU MAILLAGE LUES EN SIMPLE
-! |                |    | PRECISION DANS LE FICHIER SIMAIL
-! |   IKLE         |<-- | LISTE DES POINTS DE CHAQUE ELEMENT
-! |   TITRE        |<-- | TITRE DU MAILLAGE
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        | -->| TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       | -->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       | -->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |  FICH:         |    |
-! |    NRES        | -->| NUMERO DU CANAL DU FICHIER DE SERAFIN
-! |    NGEO        | -->| NUMERO DU CANAL DU FICHIER MAILLEUR
-! |    NLIM        | -->| NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
-! |    NFO1        |--> | NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
-! APPELE PAR : STBTEL
-! APPEL DE : -
-!***********************************************************************
-!
-!    LISTE DES ENREGISTREMENTS DU FICHIER GEOMETRIQUE:
-!             (DOCUMENTION: NOTICE SIMAIL)
-!
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| X,Y      |-->| Mesh coordinates
+!| X1,Y1    |-->| Mesh coordinates read as single precision
+!| IKLE     |<->| Connectivity
+!| TITRE    |<->| Title of the study
+!| MESH     |<--| Mesh
+!| NDP      |-->| Number of nodes per element
+!| NPOIN    |<--| Total number of nodes in the mesh
+!| NELEM    |<--| Total number of element in the mesh
+!| NPMAX    |-->| Actual size of the node-based x and y arrays
+!|          |   | (npmax = npoin + 0.1*nelem)
+!| NELMAX   |-->| Actual size of the element6based arrays
+!|          |   | (nelmax = nelem + 0.2*nelem)
+!| NRES     |-->| Index refering to the serafin file
+!| NGEO     |-->| Index refering to the mesh generator file
+!| NLIM     |-->| Index refering to the dynam file
+!| NFO1     |-->| Index refering to the triangle trigrid file
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX
@@ -62,14 +42,14 @@
 !
 !
 !=======================================================================
-!   INITIALISATION
+!     INITIALISATION
 !=======================================================================
 !
 !     REWIND NGEO
 !
 !
 !=======================================================================
-! LECTURE SEQUENTIELLE DES COORDONNEES
+!    READING COORDINATES
 !=======================================================================
 !
       DO I=1,NPOIN
@@ -82,7 +62,7 @@
       ENDDO
 !
 !=======================================================================
-! LECTURE SEQUENTIELLE DU TABLEAU IKLE
+!     READING THE CONNECTIVITY ARRAY IKLE
 !=======================================================================
 !
       DO I=1,NELEM

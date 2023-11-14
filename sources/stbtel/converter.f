@@ -1,25 +1,21 @@
-!                       *****************
+!                       ********************
                         SUBROUTINE CONVERTER
-!                       *****************
+!                       ********************
+!
      &(LOC_INPFILE,LOC_BNDFILE,
      & LOC_OUTFILE,LOC_OUTBNDFILE)
 !
 !***********************************************************************
-! STBTEL   V6P1                                   11/07/2011
+! STBTEL   V6P1
 !***********************************************************************
 !
-!BRIEF    WRITE A FILE OF MED FORMAT WITH THE MESH OBJECT
-!+        INFORMATIONS
-!
-!HISTORY  Y.AUDOUIN (EDF)
-!+        11/07/2011
-!+        V6P1
-!+   CREATION OF THE FILE
+!brief    Write a file of med format with the mesh object
+!+        informations
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LOC_INPFILE        |-->| NAME OF THE INPUT FILE
-!| LOC_LOGFILE        |-->| NAME OF THE LOG FILE
-!| LOC_BNDFILE        |-->| NAME OF THE BOUNDARY FILE
+!| LOC_INPFILE        |-->| Name of the input file
+!| LOC_LOGFILE        |-->| Name of the log file
+!| LOC_BNDFILE        |-->| Name of the boundary file
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
@@ -29,12 +25,12 @@
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      ! LANGAE AND OUTPUT VALUE
+!     LANGAE AND OUTPUT VALUE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      ! NAME IN THE TEMPORARY FOLDER OF THE FILES :
-      ! EQUAL ' ' IF FILE NOT AVAILABLE
+!     NAME IN THE TEMPORARY FOLDER OF THE FILES :
+!      EQUAL ' ' IF FILE NOT AVAILABLE
       CHARACTER(LEN=MAXLENFILE), INTENT(IN) :: LOC_INPFILE
       CHARACTER(LEN=MAXLENFILE), INTENT(IN) :: LOC_BNDFILE
       CHARACTER(LEN=MAXLENFILE), INTENT(IN) :: LOC_OUTFILE

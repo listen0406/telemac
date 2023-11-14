@@ -5,45 +5,25 @@
      &(NBPB,NUMPB,X,Y,IKLE,NCOLOR,ISDRY,NEW)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL  V5.2                    A. CABAL / P. LANG SOGREAH
+! STBTEL V5P2
 !***********************************************************************
 !
-!     FONCTION  :  ELIMINATION DES ELEMENTS APPARTENANT A PLUSIEURS
-!                  SEGMENTS FRONTIERES
+!brief    Removing elements contained within more than one element
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   NBPB         |--> | NB DE POINTS A SUPPRIMER
-! |   NUMPB        |--> | NUMERO DES POINTS A SUPPRIMER
-! |   X,Y          |<-->| COORDONNEES DU MAILLAGE .
-! |   IKLE         |<-->| NUMEROS GLOBAUX DES NOEUDS DE CHAQUE ELEMENT
-! |   NCOLOR       |<-->| TABLEAU DES COULEURS DES POINTS DU MAILLAGE
-! | ELPSEC         | -->| INDICATEUR ELIMIN. DES ELEMENTS PARTIELLEMENT SECS
-! | ISDRY(NELMAX)  |<-- | TAB INDICATEUR ELEMENTS SECS
-! |                |    | = 1 POINT TOUJOURS SEC,
-! |                |    | = 0 SOUS SEUSEC M D'EAU AU MOINS POUR 1 PAS DE TEMPS
-! | IHAUT          | -->| NUM D'ORDRE DE LA VARIABLE HAUT D'EAU DANS FICH TEL2D
-! | NVAR           | -->| NB DE VAR STOCKEES DANS LE FICHIER TEL2D
-! | H              | -->| TABLEAU DES HAUTEURS D'EAU
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |
-! |    MESH        | -->| TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       |<-->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       |<-->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
-! APPELE PAR : STBTEL
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| NBPB          |<--| Number of nodes to be deleted
+!| NUMPB         |-->| Node numbers to be deleted
+!| X,Y           |<--| Coordinates
+!| IKLE          |-->| Connectivity matrix
+!| NCOLOR        |<--| Array of node colours
+!| ELPSEC        |<--| Elimin marker for virtually dried up elements
+!| ISDRY(NELMAX) |-->| MARKER FOR VIRTUALLY DRIED UP ELEMENTS
+!|               |    | = 1 node always dry,
+!|               |    | = 0 below seusec at least for 1 time step
+!| IHAUT         |-->| Index for the variable water depth in the selafin
+!| NVAR          |-->| Number of variables in the selafin
+!| H             |-->| Water depth
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL
@@ -59,7 +39,7 @@
 !
 !
 !     -------------------------------------------------------------
-!     ELIMINATION DES ELEMENTS COMPORTANT DES POINTS A PROBLEME
+!     REMOVING ELEMENTS HAVING TROUBLING NODES
 !     -------------------------------------------------------------
 !
       DO I=1,NBPB
@@ -73,12 +53,12 @@
         ENDDO
       ENDDO
 !
-!     ELIMINATION DES ELEMENTS
+!     REMOVING ELEMENTS
 !     ------------------------
 !
       NELI = 0
       IEL = 1
-!     POUR CHAQUE ELEMENT FAIRE
+!     FOR EACH ELEMENT - DO
  20   CONTINUE
         IF ((IKLE(IEL, 1).EQ.0).AND.(IKLE(IEL, 2).EQ.0).AND.
      &     (IKLE(IEL, 3).EQ.0)) THEN
@@ -92,14 +72,14 @@
           IEL = IEL + 1
         ENDIF
       IF (IEL .LE. NELEM-NELI) GOTO 20
-!     FIN POUR CHAQUE ELEMENT
+!     END LOOP FOR EACH ELEMENT
 !
       WRITE(LU,2009) NELI
 !
       NELEM = NELEM - NELI
 !
-!      ELIMINATION DES POINTS NE FAISANT PLUS PARTIE DU MAILLAGE
-!      REUTILISATION DE ISDRY POUR MARQUER LES POINTS NON UTILISEES
+!      REMOVING NODES NOT IN THE MESH ANYMORE
+!      REUSE OF ISDRY TO MARK UNUSED NODES
 !      ---------------------------------------------
       DO I = 1, NPOIN
         ISDRY(I) = 0
@@ -114,7 +94,7 @@
 !
       NELI = 0
       I = 1
-!     POUR CHAQUE POINT FAIRE
+!     FOR EACH NODE DO
       DO I = 1, NPOIN
         IF (ISDRY(I) .EQ.0) THEN
           NELI = NELI + 1
@@ -123,16 +103,16 @@
           NEW(I) = I - NELI
         ENDIF
       ENDDO
-!     FIN POUR CHAQUE POINT
+!     END LOOP FOR EACH NODE
 !
       NELI = 0
       I = 1
-!     POUR CHAQUE POINT FAIRE
+!     FOR EACH NODE - DO
  30   CONTINUE
         IF (ISDRY(I) .EQ.0) THEN
-!         POINT I  A ELIMINER
+!         NODE I TO BE DELETED
           NELI = NELI + 1
-!         DECALAGE DANS LE TABLEAU DES POINTS
+!         SLIDING NODE RECORDS IN THE ARRAY
           DO J = I, NPOIN - NELI
             X(J) = X(J+1)
             Y(J) = Y(J+1)
@@ -147,11 +127,11 @@
           I = I + 1
         ENDIF
       IF (I .LE. NPOIN - NELI) GOTO 30
-!     FIN POUR CHAQUE POINT
+!     END LOOP FOR EACH NODE
       WRITE(LU,2011) NELI
       NPOIN = NPOIN - NELI
 !
-!     ON REPERCUTE LA RENUMEROTATION DANS IKLE
+!     RETRACE NUMBERING IN IKLE
 !     ----------------------------------------
       DO IEL = 1, NELEM
         J = IKLE(IEL,1)

@@ -5,34 +5,22 @@
      &(ISURC,X,Y,IKLE,NCOLOR,IFABOR, NELEM2,NPOIN2,COLOR)
 !
 !***********************************************************************
-! PROGICIEL: STBTEL V5.2        19/04/91  J-C GALLAND  (LNH)
-!                               19/02/93  J-M JANIN    (LNH)
+!  STBTEL V6P2
 !***********************************************************************
 !
-! FONCTION : DECOUPAGE DES TRIANGLES SURCONTRAINTS :
-!            ILS SONT COUPES EN TROIS PAR AJOUT D'UN POINT A
-!            LEUR BARYCENTRE
+!brief    Split over-constrained triangles in 3 triangles
+!+           by adding a extra node at the barycentric location
 !
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |   ISURC        | -->| NUMERO DE L'ELEMENT SURCONTRAINT A TRAITER
-! |   X,Y          |<-->| COORDONNEES DU MAILLAGE .
-! |   IKLE         |<-->| LISTE DES POINTS DE CHAQUE ELEMENT
-! |   NCOLOR       |<-->| TABLEAU DES COULEURS DES POINTS
-! |   IFABOR       |<-->| TABLEAU DES VOISINS DES ELEMENTS
-! |   NELEM2       |<-->| NOUVEAU NOMBRE D'ELEMENTS APRES DECOUP
-! |   NPOIN2       |<-->| NOUVEAU NOMBRE DE POINTS APRES DECOUP
-! |    COLOR       |<-->| STOCKAGE COULEURS DES NOEUDS SUR FICHIER GEO
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR : SURCON
-! APPEL DE : -
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| ISURC          |-->| To-be-split over-constrained element number
+!| X,Y            |<->| Mesh coordinates
+!| IKLE           |<->| Connectivity table
+!| NCOLOR         |<->| Array of node colours
+!| IFABOR         |<->| Array of neighbouring elements
+!| NELEM2         |<->| New number of elements after split
+!| NPOIN2         |<->| New number of nodes after split
+!| COLOR          |<->| Colours by node from the geo file
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELMAX
@@ -51,7 +39,7 @@
 !
 !
 !=======================================================================
-! CALCUL DES COORDONNEES DU NOUVEAU NOEUD 4 (DE NUMERO NPOIN2)
+!     COMPUTE THE ADDED NODE COORDINATES (NODE NUMBER NPOIN2)
 !=======================================================================
 !
       NPOIN2 = NPOIN2 + 1
@@ -63,8 +51,8 @@
       Y(NPOIN2) = (Y(I1) + Y(I2) + Y(I3))/3.D0
 !
 !=======================================================================
-! DEFINITION DE LA COULEUR DU NOEUD CREE (C'EST CELLE DU NOEUD NON POINT
-! DE BORD DE L'ELEMENT VOISIN)
+!     DEFINE THE COLOUR OF THE ADDED NODE (C'EST CELLE DU NOEUD NON POINT
+!     ( = TO THE COLOUR OF THE NEIGHBOURING INTERIOR NODE )
 !=======================================================================
 !
       IF (COLOR) THEN
@@ -80,9 +68,9 @@
       ENDIF
 !
 !=======================================================================
-! CALCUL DES NOUVEAUX IKLE : L'ELEMENT (1,2,4) CONSERVE LE NUMERO ISURC
-!                            L'ELEMENT (2,3,4) PREND LE NUMERO NELEM2+1
-!                            L'ELEMENT (3,1,4) PREND LE NUMERO NELEM2+2
+!     UPDATED IKLE : ELEMENT (1,2,4) KEEPS THE ELEMENT NUMBER  ISURC
+!                    ELEMENT (2,3,4) TAKES THE ELEMENT NUMBER NELEM2+1
+!                    ELEMENT (3,1,4) TAKES THE ELEMENT NUMBER NELEM2+2
 !=======================================================================
 !
       IKLE(ISURC,3) = NPOIN2

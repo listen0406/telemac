@@ -6,26 +6,23 @@
      & NSFOND,NVARIN,NVAROU,MAILLE)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2    07/12/88    J-M HERVOUET (LNH) 30 87 80 18
-!                            19/02/93    J-M JANIN    (LNH) 30 87 72 84
-!                                        A   WATRIN
+! STBTEL V5P2
 !***********************************************************************
 !
-!  FONCTION  :  PREPARATION DE DONNEES AVANT L'APPEL DE FMTSEL
+!brief    Preprocess parameters and data before calling FMTSEL
+!+           TRIGRID file
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!
-! APPELE PAR : PREDON
-! APPEL DE : -
-!
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| IKLE      |<->| Connectivity
+!| TRAV1     |<->| Working arrays
+!| NELEM     |-->| Total number of elements in the mesh
+!| NPMAX     |-->| Actual siwe of the x and y arrays
+!|           |   | (npmax = npoin + 0.1*nelem)
+!| NDP       |-->| Number of node per element
+!| TEXTE     |<->| Names and units of the variables
+!| NBFOND    |-->| Number of bathymetric files (5 maxi)
+!| SORLEO    |-->| Variables that we wish to write to (26 bools)
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -42,8 +39,8 @@
 !
 !-----------------------------------------------------------------------
 !
-!  IKLE EST REFAIT EN FONCTION DU NOMBRE DEFINITIF D'ELEMENTS
-!  LE RESULTAT EST MIS DANS TRAV1.
+!     IKLE IS REBUILD DEPENDING ON THE TOTAL NUMBER OF ELEMENTS
+!     THE RESULT IS SET TO THE WORKIGN ARRAY TRAV1
 !
       DO IELEM = 1 , NELEM
         DO IDP = 1 , NDP
@@ -53,8 +50,8 @@
 !
 !-----------------------------------------------------------------------
 !
-!  NOMS DES VARIABLES QUI SERONT DANS LE FICHIER DE GEOMETRIE
-!  TABLEAUX INDIQUANT SI ELLES SERONT ECRITES.
+!     VARIABLE NAMES TAKEN FROM THE GEOMETRIE FILE
+!     ARRAY MARKING THOSE THAT WILL BE EVENTUALLY WRITTEN
 !
       DO I = 1 , 26
         SORLEO(I) = .FALSE.
@@ -69,8 +66,8 @@
 !
 !-----------------------------------------------------------------------
 !
-!  RAJOUT DU FOND PUIS DE LA COULEUR DES NOEUDS PUIS D'UNE VARIABLE
-!  BIDON SI NECESSAIRE DANS LES VARIABLES DE SORTIE
+!     ADDING BATHYMETRY THEN NODE COLOUR THEN A DUMMY VARIABLE
+!     IF NECESSARY AS OUTPUT VARIABLES
 !
       IF (NBFOND.GT.0.AND.NSFOND.EQ.0.AND.NVAROU.LT.26) THEN
         NVAROU = NVAROU + 1
