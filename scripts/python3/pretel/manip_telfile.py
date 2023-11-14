@@ -555,11 +555,21 @@ def alter(input_file, output_file,
         out_itime = 0
         in_name, _ = in_vars[i]
         for itime in out_records:
+            if rotate is not None and 'VELOCITY' in out_name: 
+                vitx = inres.get_data_value("VELOCITY U", itime)
+                vity = inres.get_data_value("VELOCITY V", itime)
+                vitrotx = np.cos(angle)*vitx - np.sin(angle)*vity
+                vitroty = np.sin(angle)*vitx + np.cos(angle)*vity
             value = inres.get_data_value(in_name, itime)
             if out_name == modif_var:
                 print(" ~> Modifying {} at {:.2f}s: {}*val+{}"\
                       .format(out_name, out_times[out_itime], mul_var, add_var))
                 value = value*mul_var + add_var
+            if rotate is not None and out_name == "VELOCITY U":
+                value = vitrotx
+            if rotate is not None and out_name == "VELOCITY V":
+                value = vitroty
+                    
             outres.add_data_value(out_name, out_itime, value)
             out_itime += 1
 

@@ -293,7 +293,8 @@ def alter_parser(subparser):
             "--rotate",
             dest="rotate", type=float,
             default=None,
-            help="Angle of rotation (counter clockwise) to apply in degree")
+            help="Angle of rotation (counter clockwise) to apply in degree\
+                  If VELOCITY is present it will be rotated too")
     group.add_argument(\
             "--rotation-point",
             dest="rot_pt", type=float, nargs=2,
