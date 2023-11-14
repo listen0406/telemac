@@ -1434,13 +1434,26 @@ class ApiModule():
         local_i = self.g2l(i)
 
         if local_i != -1:
-            tmp, self._error = \
-                self.api_inter.get_double(
-                    self.my_id, self.name.upper(), varname,
-                    local_i+1, 0, 0)
+            # Checking if we have an interface point
+            # in that case we are only fetching the value for the one with the
+            # lowest rank
+            fetch = True
+            if local_i in self._nachb[:, 0]:
+                for val in self._nachb:
+                    if val[0] == local_i:
+                        fetch = val[1] > self.rank
+
+            if fetch:
+                tmp, self._error = \
+                    self.api_inter.get_double(
+                        self.my_id, self.name.upper(), varname,
+                        local_i+1, 0, 0)
+            else:
+                tmp = 0.0
             local_value = np.array(tmp, dtype=np.float64)
         else:
             local_value = np.zeros(1, dtype=np.float64)
+
         value = np.zeros((1), dtype=np.float64)
 
         # Gathering data back
