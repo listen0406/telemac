@@ -392,19 +392,19 @@ def alter(input_file, output_file,
 
     if proj is not None:
         try:
-            import pyproj
+            from pyproj import Transformer
         except ImportError:
-            raise TelemacException("Pyproj is mandatory to do projection")
+            raise TelemacException("pyproj is mandatory to perform geographic "
+                                   "coordinate conversions")
 
         projs = proj.split("/")
         if len(projs) != 2:
-            raise TelemacException("Wrong format for projection "
-                                   "it should de CRS1/CRS2")
-        in_proj = pyproj.CRS(projs[0])
-        out_proj = pyproj.CRS(projs[1])
-        print(" ~> Projecting from {} to {}".format(in_proj.name,
-                                                    out_proj.name))
-        meshx, meshy = pyproj.transform(in_proj, out_proj, meshx, meshy)
+            raise TelemacException("Wrong coordinate systems format. It "
+                                   "should be written as follows: CRS1/CRS2")
+        transformer = Transformer.from_crs(projs[0], projs[1])
+        print(f" ~> Converting from {transformer.source_crs.name} to "
+              f"{transformer.target_crs.name}")
+        meshx, meshy = transformer.transform(meshx, meshy)
         coord_modif = True
 
     # converter mesh coordinates
@@ -668,7 +668,7 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
                         order)
                       - 'var' All files must have the same times ands it will
                         merge the variables
-    @param force (bool) Will remove output file if it already exist
+    @param force (bool) Remove the output file if it already exists
     """
 
     # First check that the mesh are identical
