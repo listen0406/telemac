@@ -1068,7 +1068,8 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
 
         @param varname (string) Name of variable for which to extract data
         @param record (int) Number of desired record
-        @param zslices (numpy.array/list/int) Elevation of the slice or
+        @param zslices (numpy.array/list/float) Elevation of the slice or list
+        of elevations
         @param nplanref (int) Number of reference plane
 
         @returns (numpy.array)
@@ -1083,11 +1084,11 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                                            'must be 1d')
             res = np.zeros(((self.npoin2), len(zslices)), dtype=np.float64)
             zslices_list = zslices
-        elif isinstance(zslices, int):
-            res = np.zeros(((self.npoin2), zslices), dtype=np.float64)
+        elif isinstance(zslices, float):
+            res = np.zeros(((self.npoin2), 1), dtype=np.float64)
             zslices_list = [zslices]
         else:
-            raise TelemacException('Unknown zslices type')
+            raise TelemacException(f'Unknown zslices type: {type(zslices)}')
 
         zref = np.zeros((self.npoin2), dtype=np.float64)
 
@@ -1112,7 +1113,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                 for i in range(self.nplan-1):
                     if values_elevation[i, j] <= zslice[j] and \
                        zslice[j] <= values_elevation[i+1, j]:
-                        shz = (zslice[i]-values_elevation[i, j]) /\
+                        shz = (zslice[j]-values_elevation[i, j]) /\
                               max((values_elevation[i+1, j]
                                    - values_elevation[i, j]), 1.0e-6)
                         res[j, izs] = (1.0-shz)*values_var[i, j]+shz *\
@@ -1121,7 +1122,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
 
         if isinstance(zslices, (list, np.ndarray)):
             return res
-        if isinstance(zslices, int):
+        if isinstance(zslices, float):
             return res[:, 0]
 
         return None

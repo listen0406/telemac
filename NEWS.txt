@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+PYTHON: Correctiong telemac_file.get_horizontal_slices was not working with
+float + issue in code
+
 KHIONE: Kills wrong thermal term from ice cover to water
 
 TELAPY: Correcting issue for mpi_get when on interface point
