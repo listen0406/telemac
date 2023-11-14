@@ -71,9 +71,9 @@ def tel2tom_parser(subparser):
                         help="Second file boundary file")
 
     parser.add_argument("--t2d-contour", default=None,
-                        help="Polygon to apply to Telemac2d file")
+                        help="Polygonal zone to keep in Telemac2d")
     parser.add_argument("--tom-contour", default=None,
-                        help="Polygon to apply to Tomawac file")
+                        help="Polygonal zone to exclude in Tomawac")
 
     return subparser
 
