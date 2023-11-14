@@ -181,7 +181,7 @@
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             HWI%R(I) = WATERICE_HEAT_COEF(
      &        HN(I),VMAG,TN%ADR(IND_T)%P%R(I+K),TMELT%R(I),ICETYPE%I(I))
-            PHIW%R(I) = - HWI%R(I)*(TN%ADR(IND_T)%P%R(I+K) - TMELT%R(I))
+            PHIW%R(I) = 0.D0
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       SOURCE TERM FOR EXCHANGES AT THE SURFACE
