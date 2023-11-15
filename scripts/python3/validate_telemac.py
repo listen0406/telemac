@@ -424,7 +424,8 @@ def clean_vnv_working_dir(py_file, full=False):
 
     vnv_study_dir, _ = path.splitext(py_file)
     if full:
-        rmtree(vnv_study_dir)
+        if path.exists(vnv_study_dir):
+            rmtree(vnv_study_dir)
     else:
         for dirpath, dirnames, _ in walk(vnv_study_dir):
             for dirname in dirnames:
