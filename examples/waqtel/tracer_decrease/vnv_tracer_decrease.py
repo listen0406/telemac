@@ -6,6 +6,8 @@ from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
 
+import numpy as np
+
 class VnvStudy(AbstractVnvStudy):
     """
     Class for validation
@@ -97,7 +99,7 @@ class VnvStudy(AbstractVnvStudy):
         #----------------------------------------------------------------------
         # Comparison of tracers (1D slice):
 
-        # Getting array of time values from file 
+        # Getting array of time values from file
         times = res.times/3600.
 
         # List of points we what to display
@@ -109,46 +111,47 @@ class VnvStudy(AbstractVnvStudy):
         data4 = res.get_timeseries_on_points('Traceur 4', points)
         data5 = res.get_timeseries_on_points('Traceur 5', points)
 
-        # Computing theory values for degradation law over time for each point of extraction
-        theory = data2[0,:]
-        for i in range(len(times)):
-            theory[i] = 200.*math.exp(-2.3/6.*times[i])
+        # Computing theory values for degradation law over time for each point
+        # of extraction
+        theory = np.zeros(len(times))
+        for itime, time in enumerate(times):
+            theory[itime] = 200.*math.exp(-2.3/6.*time)
 
         #Initialising figure
-        fig, ax = plt.subplots(figsize=(10,5))
+        _, axe = plt.subplots(figsize=(10,5))
 
         # for each plot adding a history plot with a label node_(node_number)
-        plot1d(ax, times, theory, marker='o',
+        plot1d(axe, times, theory, marker='o',
                x_label='$t$ (h)',
                y_label='tracer concentration',
                plot_label='theory')
 
         # for each plot adding a history plot with a label node_(law)
-        plot1d(ax, times, data2[0, :],
+        plot1d(axe, times, data2[0, :],
                x_label='$t$ (h)',
                y_label='tracer concentration',
                plot_label='$T_{90}$ in h')
 
         # for each plot adding a history plot with a label node_(law)
-        plot1d(ax, times, data3[0, :],
+        plot1d(axe, times, data3[0, :],
                x_label='$t$ (h)',
                y_label='tracer concentration',
                plot_label='$k_1$ in h$^{-1}$')
 
         # for each plot adding a history plot with a label node_(law)
-        plot1d(ax, times, data4[0, :],
+        plot1d(axe, times, data4[0, :],
                x_label='$t$ (h)',
                y_label='tracer concentration',
                plot_label='$k_1$ in day$^{-1}$')
 
         # for each plot adding a history plot with a label node_(law)
-        plot1d(ax, times, data5[0, :],
+        plot1d(axe, times, data5[0, :],
                x_label='$t$ (h)',
                y_label='tracer concentration',
                plot_label='$k_1$ in s$^{-1}$ (user defined)')
 
         # Displaying legend
-        ax.legend()
+        axe.legend()
 
         fig_name = 'img/diff_tracer'
         print(" "*8+'~> Plotting '+fig_name)
