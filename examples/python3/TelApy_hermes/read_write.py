@@ -23,7 +23,7 @@ def read_write(fformat, mesh_file, bnd_file=None, compare=True):
     @param bnd_file Name of the boundary file
     """
 
-    print("Opening Serafin file {}".format(mesh_file))
+    print(f'Opening {fformat} file {mesh_file}')
     myfile = HermesFile(mesh_file, fformat, 'r', bnd_file)
 
     mesh_file2 = 'hermes-'+mesh_file
