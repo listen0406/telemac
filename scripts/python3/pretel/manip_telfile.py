@@ -392,7 +392,7 @@ def alter(input_file, output_file,
 
     if proj is not None:
         try:
-            from pyproj import Transformer
+            from pyproj import crs, Transformer
         except ImportError:
             raise TelemacException("pyproj is mandatory to perform geographic "
                                    "coordinate conversions")
@@ -401,9 +401,10 @@ def alter(input_file, output_file,
         if len(projs) != 2:
             raise TelemacException("Wrong coordinate systems format. It "
                                    "should be written as follows: CRS1/CRS2")
-        transformer = Transformer.from_crs(projs[0], projs[1])
-        print(f" ~> Converting from {transformer.source_crs.name} to "
-              f"{transformer.target_crs.name}")
+        crs_from = crs.CRS(projs[0])
+        crs_to = crs.CRS(projs[1])
+        print(f" ~> Converting from {crs_from.name} to {crs_to.name}")
+        transformer = Transformer.from_crs(crs_from, crs_to)
         meshx, meshy = transformer.transform(meshx, meshy)
         coord_modif = True
 
