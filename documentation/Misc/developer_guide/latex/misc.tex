@@ -5,33 +5,11 @@
 %
 \section{Little script to check part of the coding conventions}
 %
-In the main branch or after (V7.0), you can find a script called
-\verb!check_code.sh! that will scan your source code and check for a few points
-of the coding conventions. You should run this script before submitting your
-development. Below is the description that the script will give you if you
-launch it with the \verb!-h! option. This script is located under the
-\verb!scripts! folder in the \telemacsystem directory.
-\begin{lstlisting}
-Script checking some points of the coding conventions
-for all the ".f" and ".F" in the folder given in parameter
-It will generate those files:
--- cc_0-invalid-char.log: checks that there are no tabs
-                          or CLRF (Windows \n)
--- cc_1-indent.log: contains the line where the
-                    indentation is not a 6 + x*2
--- cc_2-comment.log: checks that the character used
-                     for comments is '!'
--- cc_3-continuation.log: checks that the character
-                          for continuation is '&'
--- cc_4-lower-case.log: checks that there are
-                        no lowercase code
--- cc_5-line-too-long.log: checks that there are no
-                           line wider than 72
-                           character (expect comments)
--- cc_6-encoding.log: checks that there are no files
-                      which encoding does not
-                      support utf8
-\end{lstlisting}
+In the main branch or after (V7.0), you can sue the command
+\verb!compile_telemac.py --check! that will scan your source code and check for
+a few points of the coding conventions. You should run this script before
+submitting your development. The lines with issue are written in the
+\verb!check_code.log! file
 
 \section{Adding a new test case}
 %
