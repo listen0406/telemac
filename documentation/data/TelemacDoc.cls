@@ -665,6 +665,7 @@
 % Citing a file name
 \newcommand{\telfile}[1]{\textbf{#1}}
 % Citing a telmac-mascaret keyword
+\usepackage[straightquotes]{newtxtt}
 \newcommand{\telkey}[1]{\texttt{#1}}
 
 % Sets for listings package
