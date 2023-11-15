@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+PYTHON: New option for compile_telemac.py --check that checks the coding
+convention (replacing check_code.sh)
+
 PYTHON: Correctiong telemac_file.get_horizontal_slices was not working with
 float + issue in code
 

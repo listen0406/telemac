@@ -118,14 +118,10 @@ DOUBLE PRECISION, INTENT(INOUT) :: DEPTH(N)
 INTEGER, INTENT(IN) :: N
 \end{lstlisting}
 is not correct.
-\item Error messages: they must be given in French and English, using logical
-unit LU taken in COMMON block INFO. LNG = 1 is French, LNG = 2 is English.
-Parameterising the listing logical unit is necessary because it is not always 6
-in parallel, as the listing of slave processors does not appear on the screen
-but is redirected to files.
 \item Lines must be limited to a size of 72 characters, and only in UPPERCASE.
-Spaces must be only one blank, for example, between a CALL and the name of a
-subroutine. This is to facilitate research of character string in source code,
+  Spaces must be only one blank, for example, between a CALL and the name of a
+  subroutine. This is to facilitate research of character string in source
+  code (deprecated concept...). Comments can be in lower case.
 \item Indents in IF statements and nested loops are of 2 blanks,
 \item Tabs for indenting are forbidden. The reason is that depending on
 compilers they represent a random number of blanks (6, 8, etc.) and that it is
@@ -141,6 +137,8 @@ generic form of intrinsic functions, e.g., MAX(1.D0,2.D0) and not
 DMAX(1.D0,2.D0). It is actually the generic function MAX that will call the
 function DMAX in view of your arguments, you are not supposed to do the job of
 the compiler.
+\item The only encoding authorized are us-ascii,en-ascii,utf-8.
+\item Windows newline character are not allowed.
 \end{itemize}
 
 \section{Defensive programming}
