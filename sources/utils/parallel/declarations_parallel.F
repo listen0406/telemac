@@ -53,6 +53,7 @@
         INTEGER :: COMM = MPI_COMM_WORLD
         CHARACTER(LEN=MPI_MAX_ERROR_STRING):: MPI_ERROR_MSG
         INTEGER MPI_ERROR_LEN
+        INTEGER(KIND=MY_ADDRESS_KIND) :: MAX_TAG_VALUE
 #else
         IMPLICIT NONE
         INTEGER, PARAMETER :: MY_ADDRESS_KIND = SELECTED_INT_KIND(16)
@@ -62,6 +63,7 @@
         INTEGER, PARAMETER :: MPI_COMM_WORLD = -1
         INTEGER, PARAMETER :: MPI_SUCCESS =0
         INTEGER :: COMM=0
+        INTEGER :: MAX_TAG_VALUE = 1000000
 !
 !   Define AMPI_TYPE parameter for non-MPI compilation,
 !     only required for oil_org_charac_type.F (there is
