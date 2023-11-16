@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+GAIA: Add a new test case to check the cohesive erosion and deposition
+fluxes with an analytical solution
+
 BIEF: fix the overflow of paraco message tags
 
 PYTHON: fix the generation of the API and Hermes Python wrappers when using the
