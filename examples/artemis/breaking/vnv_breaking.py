@@ -108,9 +108,11 @@ class VnvStudy(AbstractVnvStudy):
                 poly=[[34, 0.5], [42.5, 0.5]],
                 fig_size=(10, 7),
                 fig_name='img/SectionY0_5')
-
+        # Beware the values set here are not the real measurements
+        # they were read from an old figure.
         xmes=[34.2, 35.2,  36.1,  36.9, 37.8, 38.8,  39.7, 40.6]
         ymes=[0.18, 0.12, 0.085, 0.065, 0.06, 0.05, 0.045, 0.025]
+
         poly=[[34, 0.5], [42, 0.5]]
 
         polyj, abscjan, janssen = res_vnv_3_artres.get_data_on_polyline('WAVE HEIGHT', -1, poly)
@@ -127,8 +129,7 @@ class VnvStudy(AbstractVnvStudy):
         axe.legend()
         fig_name = 'img/profile'
         plt.savefig(fig_name)
-        plt.close('all')
-       
+        plt.close('all')     
         
         #Plotting mesh
         vnv_plot2d('',
