@@ -46,7 +46,7 @@
       ! VERSION THAT IS DISPLAYED everywhere in the system
       CHARACTER(LEN=6), PARAMETER :: VERSION = 'MAIN  '
       ! Max number of keywords
-      INTEGER, PARAMETER :: MAXKEYWORD = 300
+      INTEGER, PARAMETER :: MAXKEYWORD = 3000
       ! Max lenght of the path of the temporary folder
       INTEGER, PARAMETER :: MAXLENTMPDIR = 250
       ! Max lenght for the name of a file
