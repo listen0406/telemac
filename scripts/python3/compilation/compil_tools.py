@@ -1031,9 +1031,11 @@ def update_cmdf(bypass, cleanup, verbose):
     # of the lib
     # the main program depends upon (e.g. ['splitsel'], ['partel']...)
     for item in top:
+        print("item",item) # ATTODO
         # TODO: check whether you can expect more than one
         # element in top[item]
         for ones in top[item]:
+            print("ones", ones) # ATTODO
             mod = ones.split('.')[0]
             # ~~> filtering unwanted modules
             if mod not in cfg['COMPILER']['MODULES']:

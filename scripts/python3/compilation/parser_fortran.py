@@ -1848,7 +1848,53 @@ def parse_doxy_wrap(lines):
 
     return doxy
 
+# ATTODO start
+outLstFound = False
+def outLst( lst, tab = "  ", name0 = None  ):
+    global outLstFound
 
+    if isinstance( lst , list ) :
+        for el in lst :
+            outLst( el, tab = tab + "  " )
+    elif isinstance( lst , str ) :
+        if outLstFound :
+            txt = lst.strip()
+            if txt != '':
+                print( lst, end=' ')
+    else :
+        for name0, val in lst.items() :
+            if name0 == "lagrangian" : # lagrangian
+                outLstFound = True
+            name = "\n"+tab+name0
+            #---------------------------------------------------------------
+            #leave
+            if isinstance( val , str ) :
+                if outLstFound : print(name, val.strip(), end=' ' )
+
+            elif  isinstance( val , int ) or isinstance( val , float ) :
+                if outLstFound : print(name, val, end=' ' )
+
+            elif isinstance( val , dict ) :
+            #---------------------------------------------------------------
+            # dict
+                if outLstFound : print(name , end=' ')
+                outLst( val, tab = tab + "  "  )
+            elif isinstance( val , list ) :
+            #---------------------------------------------------------------
+            # list
+                if outLstFound : print(name, end=' ')
+                outLst( val, tab = tab + "  " , name0=name0 )
+            elif  val is None :
+            #---------------------------------------------------------------
+            # None
+                if outLstFound : print(name, "None", end=' ')
+            else :
+                if outLstFound : print(name, type(val), end=' ' )
+            #---------------------------------------------------------------
+            if name0 == "lagrangian" :
+                outLstFound = False
+
+# aTTODO end
 def trim_tree(name, lname, lst, rebuild, maksystel):
     """
     Scan the trre of FORTRAN calls to populate who is "up" and who is "dw"
@@ -1876,6 +1922,8 @@ def trim_tree(name, lname, lst, rebuild, maksystel):
     #  >  lrank['special']['dw'] is probably empty []
     #  >  lrank[lname]['up'] should also be empty []
     lrank = {}
+    #print("get_tree (", name, lname, lst, [], lrank, rebuild, maksystel,")") # ATTODO
+    outLst( lst ) # ATTODO
     _ = get_tree(name, lname, lst, [], lrank, rebuild, maksystel)
     #
     # ~~: libdws
@@ -1884,6 +1932,10 @@ def trim_tree(name, lname, lst, rebuild, maksystel):
     libdws = [lrank.keys()]
     #
     # gradually emptying lrank until none are left, sorting out ups and downs
+    # ATTODO start
+    #print(name, lname, lst, [], lrank, rebuild, maksystel)
+    #input("Enter")
+    # ATTODO end
     while lrank != {}:
         for libdw in libdws:
             for lib in libdw:

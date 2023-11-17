@@ -140,7 +140,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC2D
+!      USE DECLARATIONS_TELEMAC2D ATTODO
       USE METEO_TELEMAC, ONLY: WINDX,WINDY
       USE STREAMLINE
 !

@@ -1,6 +1,9 @@
 !               *************************
                 SUBROUTINE CONDIN_DROGUES
 !               *************************
+     & ( T2D_FILES,T2DGEO, MESH,
+     &  NFLOT,NFLOT_MAX,XFLOT,YFLOT, TAGFLO,CLSFLO,ELTFLO,SHPFLO,
+     &  T2DPLY, NPLY,NPOIN_PLY,VALUE_PLY,X_PLY,Y_PLY)
 !
 !
 !***********************************************************************
@@ -16,14 +19,20 @@
 !+        New subroutine created to let users define initial layout of
 !+        drogues.
 !
+!history A. TOROSSIAN (EDF LAB, LNHE)
+!+       14/11/2023
+!+       from v8p4r0
+!+ Refactorisaion of all langragian parts
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TELEMAC2D, ONLY : T2D_FILES,T2DGEO, MESH,
-     &  NFLOT,NFLOT_MAX,XFLOT,YFLOT, TAGFLO,CLSFLO,ELTFLO,SHPFLO,
-     &  T2DPLY, NPLY,NPOIN_PLY,VALUE_PLY,X_PLY,Y_PLY
+      USE DECLARATIONS_TELEMAC ! belongs to BIEF
+!      USE DECLARATIONS_TELEMAC2D, ONLY : T2D_FILES,T2DGEO, MESH,
+!     &  NFLOT,NFLOT_MAX,XFLOT,YFLOT, TAGFLO,CLSFLO,ELTFLO,SHPFLO,
+!     &  T2DPLY, NPLY,NPOIN_PLY,VALUE_PLY,X_PLY,Y_PLY
+
       USE INITIAL_DROGUES, ONLY: NDRG_CLSS,NODCLSS,NDRG_TAGS,
      &  DRG_DENSITY,SAMPLE_WPOIN,SAMPLE_POLYLINE,SAMPLE_POINTS
 !
