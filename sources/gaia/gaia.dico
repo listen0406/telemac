@@ -24,10 +24,10 @@
 /---SYSTEME-TELEMAC--------------------------------------GAIA-----------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 1-3,7-9,11-12,15-16,20-20,23-30,33-34,39-47,51-52,54-54,58-67,251 OUT OF  44
-/ REAL INDEX USED: 3-13,16-16,21-22,24-29,32-38,40-45,51-53,258-262 OUT OF  41
-/ LOGICAL INDEX USED: 1-11,14-16,18-18,22-22,25-27,29-32,34-34,59-59,61 OUT OF  26
-/ STRING INDEX USED: 1-3,6-9,11-13,16-16,22-22,27-27,30-31,33-42,53-53,55-55,59-60,64-64,69-70,100 OUT OF  33
+/ INTEGER INDEX USED: 1-3,7-9,11-12,17-20,23-30,33-34,39-47,51-52,54-54,58-67,251 OUT OF  45
+/ REAL INDEX USED: 3-13,16-16,21-22,24-29,32-38,40-45,51-54,258-262 OUT OF  42
+/ LOGICAL INDEX USED: 1-11,14-18,22-22,25-27,29-32,34-34,59-59,61 OUT OF  27
+/ STRING INDEX USED: 1-9,11-13,16-16,22-22,27-27,30-31,33-42,53-53,55-55,59-60,64-64,69-70,100 OUT OF  35
 /
 /-----------------------------------------------------------------------
 ////////////////////////////////////////////////////////////////////////
@@ -1359,6 +1359,9 @@ earlier  sedimentological computation which was made
 on the same mesh. The last recorded time step will provide
 the initial conditions for the new computation.'
 /
+////////////////////////////////////////////////////////////////////////
+///// 8.1-RESTART
+////////////////////////////////////////////////////////////////////////
 NOM = 'SUITE DE CALCUL'
 NOM1 = 'COMPUTATION CONTINUED'
 TYPE = LOGICAL
@@ -1368,9 +1371,9 @@ DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = 'DEBU'
 RUBRIQUE =
-'CONDITIONS INITIALES';'';''
+'CONDITIONS INITIALES';'REPRISE DE CALCUL';''
 RUBRIQUE1 =
-'INITIAL CONDITIONS';'';''
+'INITIAL CONDITIONS';'RESTART';''
 NIVEAU = 1
 AIDE =
 'Determine si le calcul en cours est independant de tout autre
@@ -1380,8 +1383,8 @@ NON : Il s''agit du premier passage pour ce calcul et il est necessaire
 de definir un jeu complet de conditions initiales
 OUI : Il s''agit d''une reprise de calcul :
 les conditions initiales sont constituees par le dernier pas de temps du
-FICHIER PRECEDENT SEDIMENTOLOGIQUE du fichier des parametres utilise
-pour soumettre le calcul.
+\telkey{FICHIER PRECEDENT SEDIMENTOLOGIQUE} du fichier des parametres
+utilise pour soumettre le calcul.
 Par contre, l''ensemble des donnees du fichier des parametres
 peuvent etre redefinies
 De meme, il est necessaire de definir des conditions aux limites'
@@ -1392,11 +1395,206 @@ NO: It is the first run for this computation and a whole set of
 initial conditions should be defined.
 YES: It follows a former computation:
 the initial conditions consist in the last time step of the
-PREVIOUS COMPUTATION FILE
+\telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE}
 in the steering file used for submitting the computation.
 All the data from the steering file may be defined once again, which
 provides an opportunity to change, for example, the time step.
 It is also possible to define new boundary conditions.'
+
+NOM = 'TEMPS DE SPINUP POUR LA MISE A JOUR DU LIT'
+NOM1 = 'SPINUP TIME FOR BED UPDATING'
+TYPE = REAL
+INDEX = 54
+TAILLE = 1
+DEFAUT = 0.
+DEFAUT1 = 0.
+APPARENCE =
+'DYNLIST'
+MNEMO = 'SPINUP\_TIME'
+RUBRIQUE =
+'CONDITIONS INITIALES';'';''
+RUBRIQUE1 =
+'INITIAL CONDITIONS';'';''
+NIVEAU = 2
+AIDE =
+'Temps à partir duquel se font les mises à jour du lit'
+AIDE1 =
+'Time in seconds after which bed updates are taken into account'
+
+/
+NOM = 'ENREGISTREMENT POUR SUITE DE CALCUL'
+NOM1 = 'RECORD NUMBER FOR RESTART'
+TYPE = INTEGER
+INDEX = 17
+TAILLE = 1
+DEFAUT = -1
+DEFAUT1 = -1
+MNEMO = 'START\_RECORD'
+RUBRIQUE =
+'CONDITIONS INITIALES';'REPRISE DE CALCUL';''
+RUBRIQUE1 =
+'INITIAL CONDITIONS';'RESTART';''
+NIVEAU = 0
+AIDE =
+'En cas de suite de calcul, numero de l enregistrement
+de depart dans le \telkey{FICHIER PRECEDENT SEDIMENTOLOGIQUE}.
+-1 signifie que l on prend le dernier enregistrement.'
+AIDE1 =
+'In case of \telkey{COMPUTATION CONTINUED} = YES, record number
+to start from in the
+\telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE}.
+-1 means the last record is taken.'
+/
+NOM = 'MODE SUITE'
+NOM1 = 'RESTART MODE'
+TYPE = LOGICAL
+INDEX = 17
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'RESTART\_MODE\_GAI'
+RUBRIQUE =
+'CONDITIONS INITIALES';'REPRISE DE CALCUL';''
+RUBRIQUE1 =
+'INITIAL CONDITIONS';'RESTART';''
+NIVEAU = 1
+AIDE =
+'Declenche le remplissage du
+\telkey{FICHIER POUR SUITE}, qui permet une suite de calcul
+parfaite, contrairement au \telkey{FICHIER DES RESULTATS}.'
+AIDE1 =
+'Triggers the filling of the \telkey{RESTART FILE},
+which ensures a perfect restart of a computation,
+unlike using the \telkey{RESULTS FILE}.'
+/
+NOM = 'FICHIER POUR SUITE'
+NOM1 = 'RESTART FILE'
+TYPE = STRING
+INDEX = 4
+TAILLE = 1
+SUBMIT = 'GAIRST-WRITE;GAIRST;FACUL;BIN;ECR;SELAFIN'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'GAI\_FILES(GAIRST)\%NAME'
+RUBRIQUE =
+'CONDITIONS INITIALES';'REPRISE DE CALCUL';''
+RUBRIQUE1 =
+'INITIAL CONDITIONS';'RESTART';''
+NIVEAU = 1
+AIDE =
+'Nom du fichier dans lequel seront ecrits les resultats du
+calcul pour obtenir une suite de calcul parfaite.
+C est donc un fichier de sortie pour le calcul en cours,
+qui servira de fichier d entree lors de la suite de calcul que l on
+souhaite parfaite (le mot-cle
+\telkey{FICHIER PRECEDENT SEDIMENTOLOGIQUE} est alors utilise).
+Le \telkey{FORMAT DU FICHIER POUR SUITE} et le
+\telkey{FORMAT DU FICHIER PRECEDENT SEDIMENTOLOGIQUE} doivent alors etre
+mis a ''SERAFIND'' ou ''MED''.'
+AIDE1 =
+'Name of the file into which the computation results shall
+be written in order to get a perfect continued computation.
+It is then an output file for the current computation,
+which will be used as an input file when a continued computation
+is expected to be perfect (the keyword
+\telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE} is then used).
+The \telkey{RESTART FILE FORMAT} and the
+\telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE FORMAT} have to be
+set with ''SERAFIND'' or ''MED''.'
+/
+NOM = 'FORMAT DU FICHIER POUR SUITE'
+NOM1 = 'RESTART FILE FORMAT'
+TYPE = STRING
+INDEX = 5
+TAILLE = 1
+DEFAUT = 'SERAFIND'
+DEFAUT1 = 'SERAFIND'
+MNEMO = 'GAI\_FILES(GAIRST)\%FMT'
+CHOIX =
+'SERAFIN';
+'SERAFIND';
+'MED'
+CHOIX1 =
+'SERAFIN';
+'SERAFIND';
+'MED'
+RUBRIQUE =
+'CONDITIONS INITIALES';'REPRISE DE CALCUL';''
+RUBRIQUE1 =
+'INITIAL CONDITIONS';'RESTART';''
+NIVEAU = 2
+AIDE =
+'Format du \telkey{FICHIER POUR SUITE}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}
+Seul les formats double precision assurent une suite parfaite.'
+AIDE1 =
+'Format of the \telkey{RESTART FILE}.
+Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}
+Only double precision formats ensure a perfect restart.'
+/
+NOM = 'PERIODE POUR LES SORTIES DU FICHIER POUR SUITE'
+NOM1 = 'RESTART FILE PRINTOUT PERIOD'
+TYPE = INTEGER
+INDEX = 18
+TAILLE = 1
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'RSTPRD'
+RUBRIQUE =
+'CONDITIONS INITIALES';'REPRISE DE CALCUL';''
+RUBRIQUE1 =
+'INITIAL CONDITIONS';'RESTART';''
+NIVEAU = 2
+AIDE =
+'Determine la periode en nombre de pas de temps d''impression des
+variables a sauver pour une reprise parfaite
+dans le \telkey{FICHIER POUR SUITE}.
+La valeur par defaut 0 signifie que le \telkey{FICHIER POUR SUITE}
+est seulement ecrit au dernier pas de temps ou au
+\telkey{NUMERO DE L''ENREGISTREMENT DANS LE FICHIER POUR SUITE}.'
+AIDE1 =
+'Determines, in number of time steps, the printout period for the
+variables to be saved for a perfect restart in the
+\telkey{RESTART FILE}.
+Default = 0 means the \telkey{RESTART FILE} is only written at the last
+time step or at the \telkey{RECORD NUMBER IN RESTART FILE}.'
+/
+NOM = 'NUMERO DE L''ENREGISTREMENT DANS LE FICHIER POUR SUITE'
+NOM1 = 'RECORD NUMBER IN RESTART FILE'
+TYPE = INTEGER
+INDEX = 19
+TAILLE = 1
+DEFAUT = -1
+DEFAUT1 = -1
+MNEMO = 'RESTART\_RECORD'
+RUBRIQUE =
+'CONDITIONS INITIALES';'REPRISE DE CALCUL';''
+RUBRIQUE1 =
+'INITIAL CONDITIONS';'RESTART';''
+NIVEAU = 2
+AIDE =
+'Determine le numero de pas de temps d''impression des
+variables a sauver pour une reprise parfaite
+dans le \telkey{FICHIER POUR SUITE}.
+La valeur par defaut -1 signifie que le \telkey{FICHIER POUR SUITE}
+est seulement ecrit au dernier pas de temps et/ou periodiquement a la
+periode \telkey{PERIODE POUR LES SORTIES DU FICHIER POUR SUITE}.'
+AIDE1 =
+'Determines the number of time step when printing the variables to be
+saved for a perfect restart in the \telkey{RESTART FILE}.
+Default = -1 means the \telkey{RESTART FILE} is only written at the last
+time step and/or periodically at the period
+\telkey{RESTART FILE PRINTOUT PERIOD}.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 9-INPUT-OUTPUT, GRAPHICS AND LISTING
@@ -1516,49 +1714,6 @@ AIDE1 =
 into the graphic results file.
 Each variable is represented by a letter. See CHOIX1 above.
  One can use *, *A* means all fractions'
-/
-////////////////////////////////////////////////////////////////////////
-/// 10-TIME
-////////////////////////////////////////////////////////////////////////
-NOM = 'HEURE DE L''ORIGINE DES TEMPS'
-NOM1 = 'ORIGINAL HOUR OF TIME'
-TYPE = INTEGER
-INDEX = 16
-TAILLE = 3
-DEFAUT = 0;0;0
-DEFAUT1 = 0;0;0
-MNEMO = 'MARTIM'
-RUBRIQUE =
-'TEMPS';'';''
-RUBRIQUE1 =
-'TIME';'';''
-NIVEAU = 1
-AIDE =
-'Permet de fixer l''heure d''origine des temps du modele lors
-de la prise en compte de la force generatrice de la maree.'
-AIDE1 =
-'Give the time of the time origin of the model when taking into
-account of the tide generator force.'
-/
-NOM = 'DATE DE L''ORIGINE DES TEMPS'
-NOM1 = 'ORIGINAL DATE OF TIME'
-TYPE = INTEGER
-INDEX = 15
-TAILLE = 3
-DEFAUT = 0;0;0
-DEFAUT1 = 0;0;0
-MNEMO = 'MARDAT'
-RUBRIQUE =
-'TEMPS';'';''
-RUBRIQUE1 =
-'TIME';'';''
-NIVEAU = 1
-AIDE =
-'Permet de fixer la date d''origine des temps du modele lors
-de la prise en compte de la force generatrice de la maree.'
-AIDE1 =
-'Give the date of the time origin of the model when taking into
-account the tide generating force.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 11-EQUATIONS, BOUNDARY CONDITIONS

@@ -1252,7 +1252,7 @@
      &( FILES,ATMFILEB )
 !
 !***********************************************************************
-! BIEF   V8P2
+! BIEF   V8P5
 !***********************************************************************
 !
 !brief    Scan the ASCII file and prepare skeleton for future calls
@@ -1344,7 +1344,7 @@
       ITIMEB2 = 1
       DO I = 1,NVALUEB
         CALL GET_DATA_VALUE
-     &    (NFMT,NFIC,ITIMEB1,CHOIX(I),VALUEB0,NPOINB,IERR)
+     &    (NFMT,NFIC,ITIMEB1-1,CHOIX(I),VALUEB0,NPOINB,IERR)
         CALL CHECK_CALL
      &    (IERR,'METEO,INIT_FIC_BINARY:GET_DATA_VALUE:CHOIX')
         DO J = 1,NPOINB
@@ -1358,7 +1358,7 @@
         ITIMEB2 = 1
         DO I = 1,NVALUEB
           CALL GET_DATA_VALUE
-     &      (NFMT,NFIC,ITIMEB2,CHOIX(I),VALUEB0,NPOINB,IERR)
+     &      (NFMT,NFIC,ITIMEB2-1,CHOIX(I),VALUEB0,NPOINB,IERR)
           CALL CHECK_CALL
      &      (IERR,'METEO,INIT_FIC_BINARY:GET_DATA_VALUE:CHOIX')
           DO J = 1,NPOINB
@@ -1717,7 +1717,7 @@
      &( WHEN )
 !
 !***********************************************************************
-! BIEF   V8P2
+! BIEF   V8P5
 !***********************************************************************
 !
 !brief    Synchronise the BINARY file for spatial and temporal
@@ -1779,7 +1779,7 @@
         ITIMEB2 = ITIMEB2 + 1
         DO I = 1,NVALUEB
           CALL GET_DATA_VALUE
-     &      (NFMT,NFIC,ITIMEB2,CHOIX(I),VALUEB0,NPOINB,IERR)
+     &      (NFMT,NFIC,ITIMEB2-1,CHOIX(I),VALUEB0,NPOINB,IERR)
           CALL CHECK_CALL
      &      (IERR,'METEO,INIT_FIC_BINARY:GET_DATA_VALUE:CHOIX')
           DO J = 1,NPOINB

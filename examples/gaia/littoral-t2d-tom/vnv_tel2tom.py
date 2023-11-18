@@ -299,8 +299,8 @@ class VnvStudy(AbstractVnvStudy):
         # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
         res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
-        vnv_1_sisres = self.get_study_file('vnv_1:GAIRES')
-        res_vnv_1_sisres = TelemacFile(vnv_1_sisres)
+        vnv_1_gaires = self.get_study_file('vnv_1:GAIRES')
+        res_vnv_1_gaires = TelemacFile(vnv_1_gaires)
         vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
         res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo)
         vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
@@ -312,8 +312,8 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_3_tomgeo = TelemacFile(vnv_3_tomgeo)
         vnv_3_wacres = self.get_study_file('vnv_3:WACRES')
         res_vnv_3_wacres = TelemacFile(vnv_3_wacres)
-        vnv_3_sisres = self.get_study_file('vnv_3:GAIRES')
-        res_vnv_3_sisres = TelemacFile(vnv_3_sisres)
+        vnv_3_gaires = self.get_study_file('vnv_3:GAIRES')
+        res_vnv_3_gaires = TelemacFile(vnv_3_gaires)
         vnv_3_t2dres = self.get_study_file('vnv_3:T2DRES')
         res_vnv_3_t2dres = TelemacFile(vnv_3_t2dres)
 
@@ -334,7 +334,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Plotting BED SHEAR STRESS at -1
         vnv_plot2d('BED SHEAR STRESS',
-                   res_vnv_1_sisres,
+                   res_vnv_1_gaires,
                    record=-1,
                    filled_contours=True,
                    fig_size=(12, 7),
@@ -375,7 +375,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Plotting BED SHEAR STRESS at -1
         vnv_plot2d('BED SHEAR STRESS',
-                   res_vnv_1_sisres,
+                   res_vnv_1_gaires,
                    record=-1,
                    filled_contours=True,
                    fig_size=(12, 7),
@@ -399,7 +399,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Plotting BED SHEAR STRESS at -1
         vnv_plot2d('BED SHEAR STRESS',
-                   res_vnv_3_sisres,
+                   res_vnv_3_gaires,
                    record=-1,
                    filled_contours=True,
                    fig_size=(12, 7),
@@ -415,5 +415,5 @@ class VnvStudy(AbstractVnvStudy):
 
         # Closing files
         res_vnv_1_wacres.close()
-        res_vnv_1_sisres.close()
+        res_vnv_1_gaires.close()
         res_vnv_1_t2dres.close()

@@ -20,7 +20,7 @@ Typically, these files are contained in a folder, for example in the folder simu
 simulation\bc_bifurcation_tel.cli
 simulation\geo_bifurcation.slf
 simulation\res_bifurcation_hotstart_tel.slf
-simulation\run_bifurcation_sis.cas
+simulation\run_bifurcation_gai.cas
 simulation\run_bifurcation_tel.cas
 \end{verbatim}
 \end{footnotesize}
@@ -90,7 +90,7 @@ MASS-BALANCE                              = YES
 \begin{itemize}
 \item Sediment diameters, defined by the keyword \telkey{CLASSES SEDIMENT DIAMETERS} (real list, {\ttfamily = 0.01} m by default)
 \item Sediment density, defined by the keyword \telkey{CLASSES SEDIMENT DENSITY} (real type, {\ttfamily = 2650.0} kg$/$m$^3$ by default)
-\item Shields parameter $\tau_c$ [N\,m$^{-2}$], defined by the keyword \telkey{CLASSES SHIELDS PARAMETERS} (real list, = -9 by default). If it is not known, it is necessary to give a negative value to let \gaia{} compute it as a function of the non-dimensional grain diameter $D_*=d_{50}[(\rho_s/\rho-1)g/\nu^2]^{1/3}$ in the subroutine \texttt{shields.f}:
+\item Critical Shields parameter, $\theta_{cr}$ ($-$), defined by the keyword \telkey{CLASSES SHIELDS PARAMETERS} (real list, = -9 by default). If it is not known, it is necessary to give a negative value to let \gaia{} compute it as a function of the non-dimensional grain diameter $D_*=d_{50}[(\rho_s/\rho-1)g/\nu^2]^{1/3}$ in the subroutine \texttt{shields.f}:
 \begin{equation*}
 \frac{\tau_c}{g(\rho_s -\rho)d_{50}}=\left\{\begin{array}{ll}
 0.24 D_*^{-1}, & D_* \leq 4 \\
@@ -101,7 +101,8 @@ MASS-BALANCE                              = YES
 \end{array}
 \right.
 \end{equation*}
-with $d_{50}$ the median sand grain diameter (m), $\rho$ the water density $=1000$ kg$/$m$^3$ by default, $\rho_s$ the sediment density $=2650$kg$/$m$^3$ by default, and $\nu$ the kinematic viscosity $=1.0\times 10^{-6}$m$^2$s$^{-1}$ by default.
+with $d_{50}$ the median sand grain diameter (m), $\rho$ the water density =1000~kg/m$^3$ by default
+in \telemac{2D} and =1025~kg/m$^3$, $\rho_s$ the sediment density =2650~kg/m$^3$ by default, and $\nu$ the kinematic viscosity $=1.0\times 10^{-6}$m$^2$s$^{-1}$ by default.
 
 \item Settling velocity, it can be specified by the user or calculated by the model as a function of grain diameter, keyword \telkey{SETTLING VELOCITIES } (real list, =-9 by default). If a negative value is given, \gaia{} will compute it as function of grain diameter (cf. chapter \ref{Chap:Sed:Ex:cohesive}):
   \begin{equation*}
@@ -115,7 +116,7 @@ w_{s} = \left\{\begin{array}{ll}
 \end{array}
 \right.
 \end{equation*}
-with $s=\rho_{s}/\rho_0$ is the relative density and $g$ is the acceleration of the gravity.%
+with $s=\rho_{s}/\rho$ is the relative density and $g$ is the acceleration of the gravity.%
 \item Bed porosity, keyword \telkey{LAYERS NON COHESIVE BED POROSITY} (real type, {\ttfamily = 0.40} by default)
 \end{itemize}
 
@@ -627,11 +628,203 @@ specify the action, location, geometry and the last status. The keywords identif
 
 These files are described in detail in the \nestor User Manual.
 
+%-------------------------------------------------------------------------------
+\section{Morphological spin-up}
+%-------------------------------------------------------------------------------
+It is essential to start a morphological computation using fully developed hydrodynamic conditions. In an initial hydrodynamic computation, large velocities may occur, which lead to unphysical changes in the bed. There are two methods to achieve this:
+\begin{enumerate}
+\item Perform a separate hydrodynamic computation (without \gaia), for an initial spin up period. Use the results of this computation using the \telkey{PREVIOUS COMPUTATION FILE} in \telemac{2D} or \telemac{3D} as \textit{hotstart}.
+\item Use the keyword  \telkey{SPINUP TIME FOR BED UPDATING} (real value equal to 0. by default). With this keyword, no bed level changes are taken into account during the first period of the calculation, specified with this keyword (in seconds). In this way, it is possible to perform the hydrodynamic spin-up in the morphological run, such that a second run is not needed.  In case of suspended sediment transport calculations, no bed changes due to erosion and deposition are taken into account in this period. However, the sediment concentration in the water column adapts to the hydrodynamic conditions including the erosion and deposition flux. In this way the suspended sediment concentration at the start of the morphological calculation can be in equilibrium with the hydrodynamic conditions, thus preventing rapid erosion at the initial period, typically found when starting with a water column without any suspended sediment. The keyword can thus be used for bedload, suspended load and both. An example of the use of this keyword can be found in the Yen test case.
+\end{enumerate}
 
 %-------------------------------------------------------------------------------
 %\section{Set-up a graded sediment problem with only one layer}
 %-----------------------------------------------------------------------------
 
 
+%-------------------------------------------------------------------------------
+\section{Continuing a computation}
+%-------------------------------------------------------------------------------
+\label{sec-restart}
+Like \telemac{2D} or \telemac{3D}, \gaia enables the user to resume a
+computation taking a time step
+of a previous computation on the same mesh as initial state.
 
+From v8p5, two methods are possible to continue a computation:
+\begin{itemize}
+\item continuing a computation using a restart file manually generated
+by users from a previous computation (single solution up to v8p4),
+\item continuing a computation using a restart file automatically generated
+by \gaia (and \telemac{2D} or \telemac{3D}) (new method introduced in v8p5).
+Advantages of this last approach are:
+\begin{itemize}
+  \item the result file only contains variables of interest for users
+(and not variables necessary to restart, as for the first approach) which
+allows files of smaller size.
+In particular less variables are saved at every graphic printout
+and no extra variables are needed for sediments of type CO,
+  \item users do not have to think and select variables necessary for restart
+as they are automatically chosen by the code during the first simulation,
+  \item the restart is done without information losses for two reasons:
+first, variables necessary for restart are grabbed from the restart file without
+recomputing them by means of other variables;
+second, the default option uses a double precision format to generate the
+restart file.
+The only drawback in this case is that this file is larger compared to the
+single precision format.
+\end{itemize}
+\end{itemize}
 
+The first approach is described here below.
+By default, as for \telemac{2D} or \telemac{3D}, \gaia reads the last record of
+the previous computation result file.
+Using the keyword \telkey{RECORD NUMBER FOR RESTART} allows specifying
+the number of the iteration to be read (default = -1 means the last record is
+taken).
+This keyword has been introduced in release v8.5
+(before, it was only possible to continue a computation from the last record
+of the \telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE}).
+
+In this case, it is essential that the continuation file contains
+all the information required by \gaia{}.
+However, in some cases, the software is capable of recomputing some
+variables from others provided.
+If some variables are missing from the continuation file,
+they are then fixed automatically at zero.
+
+In order to use the continuation file, it is necessary to enter
+two keywords in the steering file:
+
+\begin{itemize}
+\item The keyword \telkey{COMPUTATION CONTINUED} must have the value YES
+(default value = NO),
+
+\item The keyword \telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE} must
+provide the name of the file that will supply the initial state.
+\end{itemize}
+
+N.B.: the mesh for which the results are computed must be exactly the same
+as the one to be used in continuing the computation.
+
+If necessary, the keyword
+\telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE FORMAT}
+can be used to select a specific format.
+For example, in order to increase the accuracy of the initial state,
+it is possible to use double precision SERAFIN format ('SERAFIND') or
+MED format ('MED').
+Obviously, this configuration is possible only if the previous computation
+was correctly configured in terms of results file format.
+\\
+
+The second approach is described here below.
+Resuming the computation usually leads to small differences in results
+compared to the same calculation without interruption.
+To correct this, the user has a specific recovery procedure
+to improve the accuracy of calculations, using double precision format SERAFIN
+files (or MED format) for the keyword \telkey{RESTART FILE FORMAT}
+(default = SERAFIND):
+
+\begin{itemize}
+\item In the first computation, the keyword \telkey{RESTART MODE} is set to
+YES (default = NO),
+which generates a specific file containing the full information at one or a
+few time step(s) of the simulation.
+The name of this file is given by the keyword \telkey{RESTART FILE},
+
+\item In the second computation, this specific file must be used as
+\telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE} specifying the
+\telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE FORMAT} is 'SERAFIND'
+(SERAFIN double precision).
+If the restart should be done from the last time step saved in the
+\telkey{RESTART FILE}, the keyword \telkey{RECORD NUMBER FOR RESTART} is to be
+let to default value (= -1), otherwise it should be changed.
+\end{itemize}
+
+In the first computation, there are 2 keywords which can enable to tune the
+resuming of the computation:
+\begin{itemize}
+\item If wanting to generate a \telkey{RESTART FILE} at a specific number of
+time step different from the last one, the keyword
+\telkey{RECORD NUMBER IN RESTART FILE} is to be used
+(default = -1 means the \telkey{RESTART FILE} is only written at the last
+time step or periodically at the period \telkey{RESTART FILE PRINTOUT PERIOD}),
+\item If wanting to generate a \telkey{RESTART FILE} periodically to secure a
+file to resume computation in case of crash e.g., the keyword
+\telkey{RESTART FILE PRINTOUT PERIOD} defines the printout period in number of
+time steps.
+Default = 0 means no periodic writing and variables are only written at the last
+time step of the computation or at the time step number
+\telkey{RECORD NUMBER IN RESTART FILE} if not equal to -1.
+\end{itemize}
+
+However, it has to be mentioned that even if it is not advisable, the creation
+of specific restart file can be done not only SERAFIND format, but also with
+any other available format in the TELEMAC system, especially in single
+precision. In this case, the keyword \telkey{RESTART FILE FORMAT} (by default
+set at 'SERAFIND') must be set to the proper value.
+\\
+
+When continuing a computation, it is necessary to specify the value of
+the start time of the second computation via the keyword
+\telkey{INITIAL TIME SET TO ZERO} in the \telemac{2D} or \telemac{3D} steering
+file.
+
+At the beginning of a simulation, the launcher creates a temporary directory
+where all input files are copied.
+This is also the case for the previous computation file which can be quite huge.
+In this situation and to avoid copying too large a file,
+it is recommended to extract the time step used for the continuation
+(the only one used by \telemac{2D} or \telemac{3D} and \gaia{}).
+\\
+
+2 examples are provided to show how to handle this feature in the steering
+files:
+\begin{itemize}
+\item mud\_conservation-t2d,
+\item yen-t2d multi 1.
+\end{itemize}
+
+A triple coupling (\telemac{2D}, \gaia{} and \tomawac{}) is also provided
+as an example to show how to handle this feature in the steering files.
+It can be found in littoral-t2d-tom folder.
+In particular for the \tomawac steering file:
+\begin{itemize}
+\item In the first computation, the name of the file to store wave information
+to resume is given by the keyword \telkey{GLOBAL RESULT FILE} and its format
+is given by the keyword \telkey{GLOBAL RESULT FILE FORMAT} (double precision
+with SERAFIND or MED are welcome in order not to have loss of accuracy),
+
+\item In the second computation, this specific file must be used as
+\telkey{PREVIOUS COMPUTATION FILE} specifying the
+\telkey{PREVIOUS COMPUTATION FILE FORMAT} is 'SERAFIND'
+(SERAFIN double precision).
+%No keyword \telkey{RECORD NUMBER FOR RESTART} in \tomawac at the moment
+%If the restart should be done from the last time step saved in the
+%\telkey{RESTART FILE}, the keyword \telkey{RECORD NUMBER FOR RESTART} is to be
+%let to default value (= -1), otherwise it should be changed.
+\end{itemize}
+
+Currently, no loss of accuracy has been observed for some examples:
+\begin{itemize}
+\item bosse-t2d (FE+FV),
+\item bump-t2d,
+\item guenter-t2d,
+\item hippodrome-t2d (all except  1COs\_vf),
+\item littoral-t2d-tom,
+\item mud\_conservation-t2d,
+\item sliding-t2d,
+\item yen-t2d (FE + FV + multi-layers).
+\end{itemize}
+
+Some differences have been observed when coupling \telemac{2D} and \gaia{} and
+should be investigated:
+\begin{itemize}
+\item cvsm-t2d,
+\item flume\_bc-t2d,
+\item sandpit-t2d,
+\item wilcock\_crowe-t2d,
+\end{itemize}
+  
+There are also differences when coupling \telemac{3D} and \gaia.
+Investigation would start by resolving such an issue (loss of accuracy)
+when using \telemac{3D} only.

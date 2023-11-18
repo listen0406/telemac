@@ -1,7 +1,49 @@
 Latest developments on main
 ===========================
 
-TELEMAC3D: TELEMAC3D was not correctly giving the wind to TOMAWAC.
+COURLIS: for suspension transport, new option for effective shear stress
+formula (with or without approximation H ~ Rh).
+
+BIEF: fix shift index when reading BINARY ATMOSPHERIC DATA FILE and using
+GET_DATA_VALUE subroutine from METEO_TELEMAC module
+
+WAQTEL: new law to compute oxygen saturation concentration (Benson and Krause)
+depending on water temperature and salinity
+
+WAQTEL: new variables oxygen saturation concentration (CSO2) and percentage
+of oxygen saturation (O2SAT) in result files (TELEMAC-2D and TELEMAC-3D)
+
+GAIA: original date and hour of time now come from TELEMAC.
+Deleted GAIA keywords:
+- ORIGINAL DATE OF TIME
+- ORIGINAL HOUR OF TIME
+
+Python: Add a pretel script to construct the spectrum on the boundary
+of a domain for a TOMAWAC calculation
+
+COURLIS: add 3 new test-cases and complete VnV with epsilons and a new VnV
+documentation
+
+TELEMAC-2D/TELEMAC-3D: new harmonic constants database HAMTIDE model available
+to compute tidal boundary conditions and initial conditions
+New keyword: VELOCITIES IN BINARY DATABASE 2 FOR TIDE
+
+TELEMAC-3D: keyword VELOCITY VERTICAL PROFILES available when prescribing
+velocities at open boundaries (and not only flow rates)
+
+BIEF: new formulation U.grad(psi) U.grad(F) for vector in Finite Elements in 2D
+
+TELEMAC-3D: read bottom friction from the FILE FOR 2D CONTINUATION rather than
+from the GEOMETRY FILE if 2D CONTINUATION = YES
+
+TELEMAC-2D/TELEMAC-3D: fix securing HBOR to be positive (tide + TOMAWACT3D)
+
+GAIA: RESTART MODE for GAIA like in TELEMAC-2D and TELEMAC-3D
+
+GAIA: Add a feature to skip bed updates in a first period of the simulation.
+New keyword: SPINUP TIME FOR BED UPDATING.
+
+TELEMAC3D: TELEMAC-3D was not correctly giving the wind to TOMAWAC.
 It was using TOM2TEL instead of TEL2TOM.
 
 Python: Fix url of Corine Land Cover (CLC) database and possibility to use

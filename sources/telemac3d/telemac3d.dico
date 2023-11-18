@@ -23,10 +23,10 @@
 / AIDE1 : Help in English (LaTeX syntax)
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
-/ INTEGER INDEX USED: 1-37,39-43,45-77,79-82,84-87,89-92,95-101,103-127 OUT OF 119
+/ INTEGER INDEX USED: 1-37,39-40,42-43,45-77,79-82,84-87,89-92,95-101,103-127 OUT OF 118
 / REAL INDEX USED: 1-6,8-26,28-42,51-69,71-107 OUT OF  96
-/ LOGICAL INDEX USED: 1-2,5-23,31-34,51-51,58-61,68-72,75-87,90-93 OUT OF  52
-/ STRING INDEX USED: 1-4,6-11,13-14,16-23,28-35,41-47,50-53,55-79,83-95,98-98,100-103 OUT OF  82
+/ LOGICAL INDEX USED: 1-2,5-24,31-34,51-51,58-61,68-72,75-87,90-93 OUT OF  53
+/ STRING INDEX USED: 1-4,6-11,13-14,16-23,28-35,41-47,50-53,55-60,62-79,83-95,98-98,100-103 OUT OF  81
 /
 /-------------------------------------------------------------------------------
 ////////////////////////////////////////////////////////////////////////
@@ -825,7 +825,9 @@ CHOIX =
 'P4="variable privee 4"';
 'US="vitesse de Stokes suivant l axe des x (m/s)"';
 'VS="vitesse de Stokes suivant l axe des y (m/s)"';
-'WS="vitesse de Stokes suivant l axe des z (m/s)"'
+'WS="vitesse de Stokes suivant l axe des z (m/s)"';
+'CSO2="concentration de saturation en oxygene (mgO2/l)"';
+'O2SAT="pourcentage de saturation en oxygene (\%)"'
 CHOIX1 =
 'U="velocity along x axis (m/s)"';
 'V="velocity along y axis (m/s)"';
@@ -853,7 +855,9 @@ CHOIX1 =
 'P4="private variable 4"';
 'US="Stokes velocity along x axis (m/s)"';
 'VS="Stokes velocity along y axis (m/s)"';
-'WS="Stokes velocity along z axis (m/s)"'
+'WS="Stokes velocity along z axis (m/s)"';
+'CSO2="oxygen saturation concentration (mgO2/l)"';
+'O2SAT="percentage of oxygen saturation (\%)"'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -895,7 +899,9 @@ melange ;
 \item P4  : variable privee 4 ;
 \item US  : vitesse de Stokes suivant l''axe des $x$ (m/s) ;
 \item VS  : vitesse de Stokes suivant l''axe des $y$ (m/s) ;
-\item WS  : vitesse de Stokes suivant l''axe des $z$ (m/s).
+\item WS  : vitesse de Stokes suivant l''axe des $z$ (m/s) ;
+\item CSO2 : concentration de saturation en oxygene (mgO2/l) ;
+\item O2SAT : pourcentage de saturation en oxygene (\%).
 \end{itemize}'
 AIDE1 =
 'Names of variables to be written in the
@@ -924,7 +930,9 @@ AIDE1 =
 \item P4 : private variable 4,
 \item US : Stokes velocity along $x$ axis (m/s),
 \item VS : Stokes velocity along $y$ axis (m/s),
-\item WS : Stokes velocity along $z$ axis (m/s).
+\item WS : Stokes velocity along $z$ axis (m/s),
+\item CSO2: oxygen saturation concentration (mgO2/l),
+\item O2SAT: percentage of oxygen saturation (\%).
 \end{itemize}'
 /
 NOM = 'VARIABLES POUR LES SORTIES GRAPHIQUES 2D'
@@ -976,7 +984,9 @@ CHOIX =
 'MSURF="norme de la vitesse en surface (m/s)"';
 'TASURFi="TAi conc des traceurs en surface, i numero du traceur"';
 'TASURF*="TA concentrations des traceurs en surface de 1 a 9"';
-'TASURF**="TA concentrations des traceurs en surface de 10 a 99"'
+'TASURF**="TA concentrations des traceurs en surface de 10 a 99"';
+'CSO2="concentration de saturation en oxygene moyenne (mgO2/l)"';
+'O2SAT="pourcentage de saturation en oxygene moyen (\%)"'
 CHOIX1 =
 'U="depth averaged velocity along x axis (m/s)"';
 'V="depth averaged velocity along y axis (m/s)"';
@@ -1018,7 +1028,9 @@ CHOIX1 =
 'MSURF="magnitude of velocity at the surface (m/s)"';
 'TASURFi="TAi conc for tracers at the surface, i is the tracer number"';
 'TASURF*="TA concentrations for tracers at the surface from 1 to 9"';
-'TASURF**="TA concentrations for tracers at the surface from 10 to 99"'
+'TASURF**="TA concentrations for tracers at the surface from 10 to 99"';
+'CSO2="depth averaged oxygen saturation concentration (mgO2/l)"';
+'O2SAT="depth averaged percentage of oxygen saturation (\%)"'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -1074,7 +1086,9 @@ Les possibilites offertes sont les suivantes :
 \item MSURF : norme de la vitesse en surface (m/s) ;
 \item TASURFi : TAi conc des traceurs en surface, i numero du traceur ;
 \item TASURF* : TA concentrations des traceurs en surface de 1 a 9 ;
-\item TASURF** : TA concentrations des traceurs en surface de 10 a 99.
+\item TASURF** : TA concentrations des traceurs en surface de 10 a 99 ;
+\item CSO2 : concentration de saturation en oxygene moyenne (mgO2/l) ;
+\item O2SAT : pourcentage de saturation en oxygene moyen (\%).
 \end{itemize}'
 AIDE1 =
 'Names of variables that may be written in the
@@ -1125,7 +1139,9 @@ elevation during the computation (m),
 \item TASURFi: TAi conc for tracers at the surface, i is the tracer
 number,
 \item TASURF*: TA conc for tracers at the surface from 1 to 9,
-\item TASURF**: TA conc for tracers at the surface from 10 to 99.
+\item TASURF**: TA conc for tracers at the surface from 10 to 99,
+\item CSO2: depth averaged oxygen saturation concentration (mgO2/l),
+\item O2SAT: depth averaged percentage of oxygen saturation (\%).
 \end{itemize}'
 /
 NOM = 'PERIODE POUR LES SORTIES GRAPHIQUES'
@@ -2312,6 +2328,7 @@ RUBRIQUE =
 'VERTICALE';'';''
 RUBRIQUE1 =
 'VERTICAL';'';''
+NIVEAU = 0
 AIDE =
 'Volume minimal des elements 3D exprime en m$^3$.'
 AIDE1 =
@@ -2329,6 +2346,7 @@ RUBRIQUE =
 'VERTICALE';'';''
 RUBRIQUE1 =
 'VERTICAL';'';''
+NIVEAU = 1
 AIDE =
 'Distance minimale entre plans pres du fond.
 Seulement pour les plans de type \telfile{TRANSF\_PLANE\%I(...)} = 3.'
@@ -2348,6 +2366,7 @@ RUBRIQUE =
 'VERTICALE';'';''
 RUBRIQUE1 =
 'VERTICAL';'';''
+NIVEAU = 1
 AIDE =
 'Distance minimale entre plans pres de la surface libre.
 Seulement pour les plans de type \telfile{TRANSF\_PLANE\%I(...)} = 3.'
@@ -2367,6 +2386,7 @@ RUBRIQUE =
 'VERTICALE';'';''
 RUBRIQUE1 =
 'VERTICAL';'';''
+NIVEAU = 1
 AIDE =
 'Hauteur minimale sous laquelle les elements 3D sont traites comme
 ecrases.
@@ -3322,9 +3342,9 @@ DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = 'FREE\_ATMO'
 RUBRIQUE =
-'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'METEOROLOGIE'
 RUBRIQUE1 =
-'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+'HYDRODYNAMICS';'PHYSICAL PARAMETERS';'METEOROLOGY'
 NIVEAU = 1
 AIDE =
 'Indique si le fichier de donnees atmospheriques (ASCII ou binaire)
@@ -4769,8 +4789,6 @@ TAILLE = 1
 DEFAUT = 5
 DEFAUT1 = 5
 MNEMO = 'SCHCVI'
-APPARENCE =
-'DYNLIST'
 CHOIX =
 '0="PAS DE CONVECTION"';
 '1="CARACTERISTIQUES"';
@@ -4789,6 +4807,8 @@ CHOIX1 =
 '5="EXPLICIT + MURD SCHEME PSI"';
 '13="LEO POSTMA FOR TIDAL FLATS"';
 '14="N-SCHEME FOR TIDAL FLATS"'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'CONVECTION'
 RUBRIQUE1 =
@@ -5817,6 +5837,31 @@ AIDE1 =
 constants. In the case of the OSU satellite altimetry model (TPXO type),
 this file should be for tidal velocities, for instance u\_tpxo7.2.'
 /
+NOM = 'VITESSES DANS BASE BINAIRE 2 DE DONNEES DE MAREE'
+NOM1 = 'VELOCITIES IN BINARY DATABASE 2 FOR TIDE'
+TYPE = LOGICAL
+INDEX = 24
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'VIT\_IN\_T3DBB2'
+RUBRIQUE =
+'MAREES';'';''
+RUBRIQUE1 =
+'TIDES';'';''
+NIVEAU = 1
+AIDE =
+'Indique si la \telkey{BASE BINAIRE 2 DE DONNEES DE MAREE} contient
+des vitesses ou circulations (h fois vitesses).
+Pour les solutions de l OSU, laisser a la valeur par defaut NON
+(circulation).
+Pour HAMTIDE, choisir OUI.'
+AIDE1 =
+'Indicates if \telkey{BINARY DATABASE 2 FOR TIDE} contains
+velocities or circulations (h times velocities).
+For OSU solutions, let default value NO (circulation).
+For HAMTIDE, choose YES.'
+/
 NOM = 'SYSTEME GEOGRAPHIQUE'
 NOM1 = 'GEOGRAPHIC SYSTEM'
 TYPE = INTEGER
@@ -6027,15 +6072,16 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'Composantes de vitesses initiales calculees a partir des
-solutions de maree de l OSU (ex TPXO).
+solutions de maree de l OSU (ex TPXO) ou HAMTIDE.
 Prendre NON pour eviter une initialisation avec des vitesses de maree
 trop grandes.
-Pour les solutions de marees provenant de l OSU uniquement (ex TPXO).'
+Pour les solutions de marees provenant de l OSU (ex TPXO) ou
+HAMTIDE uniquement.'
 AIDE1 =
 'Initial velocity components computed from a tidal solution from
-OSU (e.g. TPXO).
+OSU (e.g. TPXO) or HAMTIDE.
 NO to prevent from an initialisation with too big tidal velocities.
-For tidal solutions coming from OSU only (e.g. TPXO).'
+For tidal solutions coming from OSU (e.g. TPXO) or HAMTIDE only.'
 /
 NOM = 'HAUTEUR MINIMALE POUR LES CONDITIONS INITIALES DE COURANTS'
 NOM1 = 'MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES INITIAL CONDITIONS'
@@ -8140,8 +8186,6 @@ NOM1 = 'PRECONDITIONING FOR DIFFUSION OF TRACERS'
 TYPE = INTEGER
 INDEX = 28
 TAILLE = 2
-APPARENCE =
-'DYNLIST'
 MNEMO = 'SLVDTA(ITRAC)\%PRECON'
 CHOIX =
 '0="AUCUN"';
@@ -9580,7 +9624,7 @@ meshes and domains can be different,
 \end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.2-TOMAWAC
+///// 9.1-TOMAWAC
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FICHIER DES PARAMETRES DE TOMAWAC'
 NOM1 = 'TOMAWAC STEERING FILE'
@@ -9645,7 +9689,7 @@ bottom friction. You need a fine mesh around the bottom to
 be precise.'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.3-WAQTEL
+///// 9.2-WAQTEL
 ////////////////////////////////////////////////////////////////////////
 NOM = 'PROCESSUS DE QUALITE D''EAU'
 NOM1 = 'WATER QUALITY PROCESS'
@@ -9722,7 +9766,7 @@ AIDE1 =
 (local ones of \telemac{3d}-\waqtel not those of DELWAQ).'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.4-DELWAQ
+///// 9.3-DELWAQ
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FICHIER DE COMMANDE DELWAQ'
 NOM1 = 'DELWAQ STEERING FILE'
@@ -10046,7 +10090,7 @@ AIDE1 =
 'Triggers the output of salinity for DELWAQ.'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.5-GAIA
+///// 9.4-GAIA
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FICHIER DES PARAMETRES DE GAIA'
 NOM1 = 'GAIA STEERING FILE'
@@ -10068,7 +10112,7 @@ AIDE1 =
 '\gaia parameter file in case of internal coupling.'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.6-KHIONE
+///// 9.5-KHIONE
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FICHIER DES PARAMETRES DE KHIONE'
 NOM1 = 'KHIONE STEERING FILE'

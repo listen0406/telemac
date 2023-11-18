@@ -15,7 +15,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 1
+        self.rank = 2
         self.tags = ['telemac2d', 'fv']
         self.nu = 0.5
         self.mesh_type = 3

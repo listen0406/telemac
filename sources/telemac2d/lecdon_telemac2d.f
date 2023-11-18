@@ -7,7 +7,7 @@
      & CAS_FILE_GAIA,DICO_FILE_GAIA)
 !
 !***********************************************************************
-! TELEMAC2D   V8P4
+! TELEMAC2D   V8P5
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
@@ -1754,6 +1754,8 @@
 !     TO TAKE INTO ACCOUNT PREVIOUS COMPUTATION FILE OR NOT
 !     WHEN COMPUTING MAXZ, TMXZ, MAXV, TMXV
       MAX_PREV = MOTLOG(ADRESS(3,66))
+!     VELOCITIES IN BINARY DATABASE 2 FOR TIDE
+      VIT_IN_T2DBB2 = MOTLOG(ADRESS(3,67))
 !
       IF(.NOT.DEFZON) NZONE=0
 !
@@ -2103,6 +2105,10 @@
       SOREST(2)=.TRUE.
 !     H
       SOREST(4)=.TRUE.
+!     B
+      IF(INCLUS(COUPLING,'GAIA')) THEN
+        SOREST(6)=.TRUE.
+      ENDIF
 !     K AND EPSILON
       IF(ITURB.EQ.3) THEN
         SOREST(10)=.TRUE.
@@ -2178,6 +2184,14 @@
         SORIMP(10) = .FALSE.
         SORLEO(11) = .FALSE.
         SORIMP(11) = .FALSE.
+      ENDIF
+      IF(.NOT.(INCLUS(COUPLING,'WAQTEL').AND.
+     &   (2*INT(WAQPROCESS/2).EQ.WAQPROCESS.OR.
+     &    5*INT(WAQPROCESS/5).EQ.WAQPROCESS))) THEN
+        SORLEO(41) = .FALSE.
+        SORIMP(41) = .FALSE.
+        SORLEO(42) = .FALSE.
+        SORIMP(42) = .FALSE.
       ENDIF
 !
 !-----------------------------------------------------------------------

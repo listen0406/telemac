@@ -742,6 +742,19 @@ class EnKF:
                                 ens_obs[v][t]['std'][i] = max(obs_err.R_rms[instr][v]['coeff']*
                                                               abs(ens_obs[v][t]['val'][i]),
                                                               obs_err.R_rms[instr][v]['fixed min'])
+                            if obs_err.R_rms[instr][v]['kind'].lower() == 'inflate std':
+                                if not obs_err.R_rms[instr][v]['coeff']:
+                                    obs_err.R_rms[instr][v]['coeff'] = 1.0
+                                ens_obs[v][t]['std'][i] *= obs_err.R_rms[instr][v]['coeff']
+                            elif obs_err.R_rms[instr][v]['kind'].lower() == 'misfit fraction':
+                                if 'fixed min' not in obs_err.R_rms[instr][v]:
+                                    obs_err.R_rms[instr][v]['fixed min'] = 0.00000001
+                                if 'Misfit mean' in ens_obs[v][t]:
+                                    msf = abs(ens_obs[v][t]['Misfit mean'][i])
+                                else:
+                                    msf = abs(ens_obs[v][t]['Misfit'][i])
+                                ens_obs[v][t]['std'][i] = max(obs_err.R_rms[instr][v]['coeff'] * msf,
+                                                              obs_err.R_rms[instr][v]['fixed min'])
                             elif obs_err.R_rms[instr][v]['kind'].lower() == 'fixed':
                                 ens_obs[v][t]['std'][i] = obs_err.R_rms[instr][v]['fixed val']
                             if 'increase on subwindows up to' in obs_err.R_rms[instr][v]:
@@ -754,19 +767,33 @@ class EnKF:
                                         ens_obs[v][t]['std'][i] = coeff * ens_obs[v][t]['std'][i]
                             if 'misfit threshold' in obs_err.R_rms[instr][v]:
                                 thr = obs_err.R_rms[instr][v]['misfit threshold']
-                                if 'Misfit mean' in ens_obs[v][t]:
-                                    msf = abs(ens_obs[v][t]['Misfit mean'][i])
-                                else:
-                                    msf = abs(ens_obs[v][t]['Misfit'][i])
-                                if thr and thr != 0.0:
-                                    if msf > thr*ens_obs[v][t]['std'][i]:
-                                        if 'id' in ens_obs[v][t]:
-                                            obsid = ens_obs[v][t]['id'][i]
+                                if thr is not None:
+                                    if not isinstance(thr, dict):
+                                        thr_kind = 'proportional'
+                                        thr_coeff = thr
+                                    else:
+                                        thr_kind = thr['kind'].lower()
+                                    if thr_kind == 'proportional':
+                                        thr_coeff = thr['coeff']
+                                    elif thr_kind == 'fixed':
+                                        thr_coeff = thr['fixed val']
+                                    if thr_coeff != 0.0:
+                                        if 'Misfit mean' in ens_obs[v][t]:
+                                            msf = abs(ens_obs[v][t]['Misfit mean'][i])
                                         else:
-                                            obsid = 'of var {} nr {}'.format(v, i)
-                                        print('Obs selection: discarding obs {} at time {} Misfit {} rms {}'.format(obsid,
-                                               t,msf,ens_obs[v][t]['std'][i]))
-                                        ens_obs[v][t]['flag'][i] = 'discard'
+                                            msf = abs(ens_obs[v][t]['Misfit'][i])
+                                        if thr_kind == 'proportional':
+                                            condition = msf > thr_coeff*ens_obs[v][t]['std'][i]
+                                        elif thr_kind == 'fixed':
+                                            condition = msf > thr_coeff
+                                        if condition:
+                                            if 'id' in ens_obs[v][t]:
+                                                obsid = ens_obs[v][t]['id'][i]
+                                            else:
+                                                obsid = 'of var {} nr {}'.format(v, i)
+                                            print('Obs selection: discarding obs {} at time {} Misfit {} rms {}'.format(obsid,
+                                                  t,msf,ens_obs[v][t]['std'][i]))
+                                            ens_obs[v][t]['flag'][i] = 'discard'
                         # Check that water depth observations can be represented by the model
                         # i.e. they are nonnegative once accounted for bias and uncertainty
                         if v.lower() == 'h':
@@ -793,7 +820,7 @@ class EnKF:
         for v in ens_obs.vars:
             for t in ens_obs.times_list(v):
                 if 'pert' not in ens_obs[v][t]:
-                    ens_obs[v][t]['pert'] = np.full(len(ens_obs[v][t]['pos']),0.,dtype=np.float64)
+                    ens_obs[v][t]['pert'] = copy.deepcopy(ens_obs[v][t]['std'])
                 for i, (flag,instr) in enumerate(zip(ens_obs[v][t]['flag'],ens_obs[v][t]['instr'])):
                     if flag == 'assim':
                         instr = ' '.join(instr.lower().split())
@@ -804,6 +831,10 @@ class EnKF:
                                 ens_obs[v][t]['pert'][i] = max(obs_pert.R_rms[instr][v]['coeff']*
                                                               abs(ens_obs[v][t]['val'][i]),
                                                               obs_pert.R_rms[instr][v]['fixed min'])
+                            if obs_pert.R_rms[instr][v]['kind'].lower() == 'inflate std':
+                                if not obs_pert.R_rms[instr][v]['coeff']:
+                                    obs_pert.R_rms[instr][v]['coeff'] = 1.0
+                                ens_obs[v][t]['pert'][i] = ens_obs[v][t]['std'][i]*obs_pert.R_rms[instr][v]['coeff']
                             elif obs_pert.R_rms[instr][v]['kind'].lower() == 'fixed':
                                 ens_obs[v][t]['pert'][i] = obs_pert.R_rms[instr][v]['fixed val']
         return ens_obs
@@ -1148,7 +1179,7 @@ class EnKF:
             del Hx_anom
             del dY
             del dy
-            
+
             if self.infl_ana:
                 xa = post_process(xa, self.infl_ana, rot=None)
 

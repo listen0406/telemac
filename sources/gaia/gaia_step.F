@@ -192,33 +192,38 @@
 
       CALL GAIA_BEDLOAD_UPDATE()
 !
+
+      !otake into account spinup
+      IF (AT0.GT.SPINUP_TIME) THEN
 !=======================================================================
 !
 !     MAXIMUM BOTTOM SLOPE : EVOL IN T1
 !
-      IF(SLIDE.EQ.1) THEN
+        IF(SLIDE.EQ.1) THEN
 !
-        CALL GAIA_SLIDE()
+          CALL GAIA_SLIDE()
 !
-        CALL BED1_UPDATE(ZR,ZF,VOLU2D)
+          CALL BED1_UPDATE(ZR,ZF,VOLU2D)
 !
-      ENDIF !ENDIF (SLIDE)
+        ENDIF !ENDIF (SLIDE)
 !
 !========================================================================
 !
-!     CONSOLIDATION
+!       CONSOLIDATION
 !
-      CALL GAIA_CONSOLIDATION()
+        CALL GAIA_CONSOLIDATION()
 !
-!     BED EVOLUTION
+!       BED EVOLUTION
 !
-      CALL GAIA_EVOLUTIONS()
+        CALL GAIA_EVOLUTIONS()
 !=====================================================================
 !          COMPUTES THE EVOLUTIONS FOR THIS CYCLE OF TIMESTEP
 !          AND UPDATES AFTER THIS COMPUTATION
 !=====================================================================
 
-      CALL GAIA_BALANCE(ZF_TEL,TELNIT)
+        CALL GAIA_BALANCE(ZF_TEL,TELNIT)
+
+      ENDIF
 !
 !=====================================================================
 !            PRINTS OUT RESULTS AT THIS TIMESTEP
@@ -244,6 +249,38 @@
      &  (CODE,GRAFCOUNT,GGRCOMP,COMP,LISTCOUNT,YAGOUT,T_RES)
 !
 !     SENDS THE NEW ZF TO TELEMAC-2D OR 3D
+!
+!     OUTPUT FOR RESTART
+!
+      IF(RESTART_MODE_GAI.AND.GAI_FILES(GAIRST)%NAME(1:1).NE.' ') THEN
+!       PREPARES AND COMPUTES VARIABLES FOR RESTART FILE
+        CALL PREDES_RESTART_GAIA(LT,T_RES,YAGOUT,CODE)
+        IF(RSTPRD.NE.0) THEN
+          IF(MOD(LT,RSTPRD).EQ.0) THEN
+            IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART'
+            CALL BIEF_DESIMP(GAI_FILES(GAIRST)%FMT,VARSOR,NPOIN,
+     &                       GAI_FILES(GAIRST)%LU,T_RES,LT,1,RSTPRD,
+     &                       SOREST,SORIS2,MAXVAR,TEXTE,0,0)
+            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
+          ELSEIF(RESTART_RECORD.EQ.-1.AND.LT.EQ.TELNIT
+     &       .OR.RESTART_RECORD.NE.-1.AND.LT.EQ.RESTART_RECORD) THEN
+            IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART'
+            CALL BIEF_DESIMP(GAI_FILES(GAIRST)%FMT,VARSOR,NPOIN,
+     &                       GAI_FILES(GAIRST)%LU,T_RES,LT,1,LT,
+     &                       SOREST,SORIS2,MAXVAR,TEXTE,0,0)
+            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
+          ENDIF
+        ELSE
+          IF(RESTART_RECORD.EQ.-1.AND.LT.EQ.TELNIT
+     &   .OR.RESTART_RECORD.NE.-1.AND.LT.EQ.RESTART_RECORD) THEN
+            IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART'
+            CALL BIEF_DESIMP(GAI_FILES(GAIRST)%FMT,VARSOR,NPOIN,
+     &                       GAI_FILES(GAIRST)%LU,T_RES,LT,1,LT,
+     &                       SOREST,SORIS2,MAXVAR,TEXTE,0,0)
+            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
+          ENDIF
+        ENDIF
+      ENDIF
 !
       CALL OV ('X=Y     ', X=ZF_TEL%R, Y=ZF%R, DIM1=NPOIN)
 !
