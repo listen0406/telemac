@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+PYTHON: fix sequential computations (multiple cas files provided)
+
 GAIA: Add a new test case to check the cohesive erosion and deposition
 fluxes with an analytical solution
 

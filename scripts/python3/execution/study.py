@@ -272,6 +272,7 @@ class Study():
         @param use_link (boolean) If True making link instead of copy
         """
         # >>> Placing yourself where the CAS File is
+        pwd = getcwd()
         chdir(self.case_dir)
         if self.code_name == 'mascaret':
             # Creating files missing for execution
@@ -298,6 +299,7 @@ class Study():
         chdir(self.working_dir)
         # >>> Creating LNG file
         process_config(self.lang)
+        chdir(pwd)
 
     def build_mpi_cmd(self, hosts):
         """
@@ -349,6 +351,7 @@ class Study():
             # Nothing to do
             return
         # >>> Placing yourself in the temporary folder
+        pwd = getcwd()
         chdir(self.working_dir)
 
         self.exe_name = process_executable(
@@ -356,6 +359,7 @@ class Study():
             self.bin_path, self.lib_path,
             self.obj_path, self.cfg['SYSTEM'],
             self.cfg['TRACE'], self.code_name)
+        chdir(pwd)
 
     def generate_mpi_files(self):
         """
@@ -373,6 +377,7 @@ class Study():
                     n += 1
                     if n == self.ncsize:
                         break
+            pwd = getcwd()
             chdir(self.working_dir)
             # ~~> Creating the HOST file
             put_file_content(hostfile, hosts)
@@ -381,6 +386,7 @@ class Study():
                              [str(self.ncsize),
                               str(len(self.working_dir+sep)),
                               self.working_dir+sep, ''])
+            chdir(pwd)
 
     def partionning(self, use_link):
         """
@@ -390,6 +396,7 @@ class Study():
 
         if self.ncsize <= 1:
             return
+        pwd = getcwd()
         chdir(self.working_dir)
         # ~~> Path
         bin_path = path.join(self.cfg['root'], 'builds', self.cfgname, 'bin')
@@ -453,6 +460,7 @@ class Study():
                           g_conlim,
                           self.ncsize, '', '',
                           '', use_link, i_part, s_concat)
+        chdir(pwd)
 
     def set_sortie(self, sortie_file, merge):
         """
@@ -475,10 +483,12 @@ class Study():
         """
         Local run of the study (sequential or parallel)
         """
+        pwd = getcwd()
         chdir(self.working_dir)
         print('\n\nIn {}:\n{}\n\n'.format(self.working_dir, self.run_cmd))
         # ~~> here you go run
         run_code(self.run_cmd, self.sortie_file)
+        chdir(pwd)
 
     def run_hpc_exe(self, options, job_id=''):
         """
@@ -488,6 +498,7 @@ class Study():
         """
         # /!\ This is being done in parallel when multiple cas_files
         # if not hpcpass:
+        pwd = getcwd()
         chdir(self.working_dir)
         # ~~> HPC Command line launching runcode
         hpccmd = get_hpc_cmd(self.cfg['HPC']).replace('<root>',
@@ -527,6 +538,7 @@ class Study():
               ') has been launched through the queue.\n')
         print('   +> You need to wait for completion before re-collecting'
               'files using the option --merge\n')
+        chdir(pwd)
 
         return job_id
 
@@ -569,6 +581,7 @@ class Study():
 
         @return job_id (integer) Id of the job that was launched
         """
+        pwd = getcwd()
         chdir(self.working_dir)
         # ~~> HPC Command line launching runcode
         hpccmd = get_hpc_cmd(self.cfg['HPC']).replace('<root>',
@@ -634,6 +647,7 @@ class Study():
               ') has been launched through the queue.\n')
         print('    +> You need to wait for completion '
               'before checking on results.\n')
+        chdir(pwd)
 
         return job_id
 
@@ -696,6 +710,7 @@ class Study():
         execmd = get_gretel_cmd(bin_path, self.cfg)\
             .replace('<root>', self.cfg['root'])
         # ~~> Run GRETEL
+        pwd = getcwd()
         chdir(self.working_dir)
         # Global GEO file
         cas = self.cas
@@ -710,6 +725,7 @@ class Study():
             run_recollection(
                 execmd, cas_cpl, g_geo, g_fmt_geo, g_bnd,
                 self.ncsize, method)
+        chdir(pwd)
 
     def gather(self, sortie_file, nozip):
         """
@@ -722,6 +738,7 @@ class Study():
             # Nothing to do
             return
         sortiefiles = []
+        pwd = getcwd()
         chdir(self.working_dir)
         # ~~> copying all primary result files
         cas = self.cas
@@ -747,6 +764,7 @@ class Study():
             value = self.cas.get('FREE SURFACE FILE')
             if value.strip() != '':
                 files = process_artnim(cas, self.case_dir)
+        chdir(pwd)
 
     def delete_working_dir(self):
         """
@@ -755,5 +773,7 @@ class Study():
         if self.code_name == 'mascaret':
             # No working dir
             return
+        pwd = getcwd()
         chdir(self.case_dir)
         remove_directories(self.working_dir)
+        chdir(pwd)
