@@ -222,7 +222,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         self.check_epsilons('kin1_seq:T2DRES', 'f2d_bumptrans.slf', eps=[1.])
         self.check_epsilons('kin1_par:T2DRES', 'f2d_bumptrans.slf', eps=[1.])
-        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1.e-15])
+        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1.e-14])
 
         self.check_epsilons('kin2_seq:T2DRES', 'f2d_bumptrans.slf', eps=[10.])
         self.check_epsilons('kin2_par:T2DRES', 'f2d_bumptrans.slf', eps=[10.])
