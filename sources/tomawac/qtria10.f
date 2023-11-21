@@ -71,8 +71,7 @@
 !     """"""""""""""""
 !
       COEF = GRAVIT*SQRT(2.D0)
-      SOMME=(XDTBRK**NSTRI-1.D0)/(NSTRI-1.D0)
-      DTN=DT/SOMME
+      SOMME=(XDTBRK**NSTRI-1.D0)/(XDTBRK-1.D0)
       TMP(1:NDIRE,1:NF)=> STSTOT%R(1:NDIRE*NF)
 !
       DO IPO=1,NPOIN2
@@ -107,7 +106,12 @@
           FMAX = RFMLTA*MAX(FMOY(IPO),FREQ(1))
           RIND = 1.D0 + LOG(FMAX/FREQ(1))/LOG(RAISF)
           IFMA = MIN(INT(RIND),NF)
-!
+
+          !initialization, with values that prevent calling this in the if statements for S- and S+ in the time loop
+          IIND1 = 0
+          IIND2 = NF+1
+          RPS2 = 0.0D0
+          RP = 0.0D0
 
           DO IFF=1,IFMA
             FP  = FREQ(IFF)
@@ -162,10 +166,14 @@
      &                )**2
 
             ENDIF
-!
           ENDDO! iff
+!          do iff=1,nf
+!            write (lu,*) ipo,ifma,iff, iind1(iff),iind2(iff),
+!     &       rind1(iff),rind2(iff),rps2(iff),rp(iff)
+!          enddo
 
           !Time loop starts here
+          DTN=DT/SOMME
           DO ITER =1,NSTRI
             TMP = 0.0D0
             DO IFF = 1,NF
@@ -177,7 +185,7 @@
                   SPLUS = ALFLTA*RPS2(IFF)*BIF*
      &                 (EPS2-2.D0*F(IPO,IPL,IFF))*EPS2
                   IF(SPLUS.LT.0.D0) SPLUS = 0.D0
-                  TMP(IPL,IFF) = SPLUS
+                  TMP(IPL,IFF) = TMP(IPL,IFF) + SPLUS
                 ENDDO
               ENDIF
               !S- contribution
