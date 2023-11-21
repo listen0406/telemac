@@ -91,10 +91,7 @@
 ! !Linearisation. we do not take into account the chane of f_int during the sub time steps
 ! this means that the coeffcient are constant during the time step
       DO IFF=1,NF
-!
         SURDEUPIFREQ=1.D0/(DEUPI*FREQ(IFF))
-!
-
         DO IP=1,NPOIN2
           F_INT(IP)=F(IP,1,IFF)
         ENDDO
@@ -138,7 +135,6 @@
             SQBSCMOUT4=SQRT(B*SURCMOUT4)
             AA(IP)=-CDSCUR*SQBSCMOUT4**(P0O/2)
           ENDDO
-          !ABR
           DO JP=1,NDIRE
             DO IP=1,NPOIN2
               CC=MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
@@ -152,13 +148,14 @@
 !     TAKES THE SOURCE TERM INTO ACCOUNT
 !----------------------------------------------------------------------
 
-      SOMME=(XDTBRK**NSCUR-1.D0)/(NSCUR-1.D0)
+      SOMME=(XDTBRK**NSCUR-1.D0)/(XDTBRK-1.D0)
       DTN=DT/SOMME
       DO ITER =1,NSCUR
         DO IFF=1,NF
           DO JP=1,NDIRE
             DO IP=1,NPOIN2
-              F(IP,JP,IFF) = F(IP,JP,IFF)*(1.0D0+DTN*TSTOT(IP,JP,IFF))
+              F(IP,JP,IFF) = MAX(F(IP,JP,IFF)*
+     &          (1.0D0+DTN*TSTOT(IP,JP,IFF)),0.D0)
             ENDDO
           ENDDO
         ENDDO
