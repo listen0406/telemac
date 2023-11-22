@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+WAQTEL: fix wrong implementation of 3D equations in MICROPOL
+
 GAIA: Add a new test case to check the cohesive erosion and deposition
 fluxes with an analytical solution
 
