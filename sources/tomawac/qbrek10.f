@@ -86,7 +86,6 @@
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       LOGICAL          UPDATE
-      INTEGER          NR_UPDATE, MEAN_ITER
       INTEGER          JP   , IFF , IP
       DOUBLE PRECISION COEF , HM  , XK8 , XKCAR , B , QB , SEUIL
       DOUBLE PRECISION VARLOC, D
@@ -94,24 +93,15 @@
       DOUBLE PRECISION :: SOMME,DTN
       INTEGER :: IDT
 
-      !TODO DETERMINE OPTIMAL VALUE ADD TO .CAS FILE
-      ! papameter ro decide whether solver converged
-      DOUBLE PRECISION, PARAMETER :: RES_THRES = 1.0D-6
+      !SHOULD THIS BE ADDED TO  THE.CAS FILE?
       !minimum percentage of breaking waves
-      DOUBLE PRECISION, PARAMETER :: QB_MIN    = 1.0D-2
-      !maximum number of iterations
-      INTEGER, PARAMETER :: MAX_ITER = 1
-      DOUBLE PRECISION, PARAMETER :: EPS = 1.0D-9
+      DOUBLE PRECISION, PARAMETER :: QB_MIN  = 1.0D-3! 
 
 
 !***********************************************************************
 
       SEUIL=1.D-6
       COEF =-.25D0*ALFABJ
-      NR_UPDATE = 0
-      MEAN_ITER = 0
-!
-
 
 !.....COMPUTES THE LINEAR COEFFICIENT BETABR: QBREK1 = BETABR * F
 !     """""""""""""""""""""""""""""""""""""""""""""""""""""""
@@ -136,17 +126,17 @@
           B   = SQRT(8.D0*VARIAN(IP))/HM
           QB  = QBBJ78(B,IQBBJ)
           IF (QB.GT.QB_MIN) THEN
-              UPDATE = .TRUE.
-              VARLOC = VARIAN(IP)
-              DTN=DT/SOMME
-              DO IDT=1,NDTBRK
-                 B   = SQRT(8.D0*VARLOC)/HM
-                 QB  = QBBJ78(B,IQBBJ)
-                 D   = MIN(COEF*QB*FCAR(IP)*HM**2,0.0D0)
-                 VARLOC =  VARLOC/(1.0D0-DTN*D/VARLOC)
-                 DTN=DTN*XDTBRK
-              ENDDO
-              BETABR(IP) = VARLOC/VARIAN(IP)
+            UPDATE = .TRUE.
+            VARLOC = VARIAN(IP)
+            DTN=DT/SOMME
+            DO IDT=1,NDTBRK
+              B  = SQRT(8.D0*VARLOC)/HM
+              QB = QBBJ78(B,IQBBJ)
+              D  = MIN(COEF*QB*FCAR(IP)*HM**2,0.0D0)
+              VARLOC = MAX(VARLOC+DTN*D,0.0D0)
+              DTN=DTN*XDTBRK
+            ENDDO
+            BETABR(IP) = VARLOC/VARIAN(IP)
           ELSE
               BETABR(IP) = 1.D0
           ENDIF
@@ -157,15 +147,19 @@
 !.....TAKES THE SOURCE TERM INTO ACCOUNT
 !     """"""""""""""""""""""""""""""""
         IF (UPDATE) THEN
-        NR_UPDATE = NR_UPDATE + 1
-         DO IFF = 1,NF
-          DO JP = 1,NPLAN
-             F(IP,JP,IFF) = F(IP,JP,IFF)*BETABR(IP)
-          ENDDO ! JP
-         ENDDO ! IFF
+            DO IFF = 1,NF
+              DO JP = 1,NPLAN
+                F(IP,JP,IFF) = F(IP,JP,IFF)*BETABR(IP)
+              ENDDO ! JP
+            ENDDO ! IFF
+
 !         DISSIP_BREAK%R(IP) = (VARLOC-VARIAN(IP))/DT
-!        ELSE
+          !update definition for output to be the same as previous runs
+          BETABR(IP) = -(1.D0-BETABR(IP))/DT
+        ELSE
 !         DISSIP_BREAK%R(IP) = 0.0D0
+          !update definition for output to be the same as previous runs
+          BETABR(IP) = 0.0D0
         ENDIF
       ENDDO!IP
 
