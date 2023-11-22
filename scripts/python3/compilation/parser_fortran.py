@@ -43,23 +43,15 @@ Move of the compilation to new python3 structure
 
 @brief
 """
-
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
 import re
-import sys
-from optparse import Values
 from copy import deepcopy
+from optparse import Values
 from os import path, sep
 
-# ~~> dependencies towards other pytel/modules
-from utils.files import is_newer, add_to_list, \
-    get_file_content, put_file_content, diff_text_files
 from utils.exceptions import TelemacException
+from utils.files import (diff_text_files, get_file_content, is_newer,
+                         put_file_content)
 from utils.progressbar import ProgressBar
-#from config import add_config_argument, update_config, CFGS
 
 DEBUG = False
 
@@ -202,6 +194,24 @@ PCL_CLOSE = re.compile(r'\bEND\b(|\s(?P<object>(PROGRAM|FUNCTION|RECURSIVE FUNCT
 # _____                         ____________________________________
 # ____/ FORTRAN Parser Toolbox /___________________________________/
 #
+
+def add_to_list(lst, name, value):
+    """
+    Add item to dictionary
+
+    @param lst (dictionnary) list
+    @param name (any) key
+    @param value (any) adding value
+
+    @return (dictionary) updating lst
+    """
+    if lst.get(name) is not None:
+        if value not in lst[name]:
+            lst[name].append(value)
+    else:
+        lst.update({name: [value]})
+    return lst
+
 
 def clean_spaces(istr):
     """
@@ -1267,10 +1277,10 @@ def scan_sources(cfgdir, cfg, bypass, verbose):
                     who['time'] = 0
                 else:
                     who['time'] = is_newer(
-                        fle,
                         path.join(o_dir,
                                   path.splitext(path.basename(fle))[0] +
-                                  cfg['SYSTEM']['sfx_obj'].lower()))
+                                  cfg['SYSTEM']['sfx_obj'].lower()),
+                        fle)
 
             if verbose:
                 print("Parsing: ", fle)
@@ -1509,7 +1519,7 @@ def sort_functions(ifcts, iuses, llist, mods, xuses):
     return ifcts, iuses
 
 
-# _____                     _____________________________________________
+# _____                _____________________________________________
 # ____/ Coding Rules  /____________________________________________/
 #
 def scan_enunciation(name):
@@ -1554,7 +1564,7 @@ def scan_enunciation(name):
 
     return name
 
-# _____                      ____________________________________________
+# _____                 ____________________________________________
 # ____/ DOXYGEN parse  /___________________________________________/
 #
 
@@ -1617,7 +1627,7 @@ def parse_doxy_tags(core):
     return tags
 
 
-# _____                      ____________________________________________
+# _____                 ____________________________________________
 # ____/ FORTRAN parse  /___________________________________________/
 #
 
@@ -1903,7 +1913,7 @@ def trim_tree(name, lname, lst, rebuild, maksystel):
     return liborder
 
 
-# _____                         __________________________________________
+# _____                   __________________________________________
 # ____/ TOP OF THE TREE  /_________________________________________/
 #
 
