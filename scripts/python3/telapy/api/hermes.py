@@ -107,21 +107,16 @@ class HermesFile():
         self.boundary_file = boundary_file
 
         try:
-            self.logger.debug("Loading hermes f2py module")
+            self.logger.debug("Loading Hermes extension module")
             import _hermes
         except Exception as execpt:
-            if sys.platform.startswith('linux'):
-                ext = 'so'
-            elif sys.platform.startswith('win'):
-                ext = 'dll'
-            else:
-                raise TelemacException('Error: unsupported Operating System!')
+            from importlib import machinery
             raise TelemacException(
-                'Error: unable to load the dynamic library '
-                + '_hermes.' + ext
-                + '\nYou can check the environment variable:'
-                + ' PYTHONPATH'
-                + '\n'+str(execpt))
+                f'{str(execpt)}\n'
+                'Error: unable to load the extension module '
+                f'_hermes{machinery.EXTENSION_SUFFIXES[0]}\n'
+                'You can check the environment variable PYTHONPATH')
+
         HermesFile._hermes = sys.modules['_hermes']
 
         if 'r' in access:
