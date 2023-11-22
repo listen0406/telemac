@@ -4,7 +4,7 @@
      & (NPOIN2,BTABOF,TN,CF,UN,VN,T2_1)
 !
 !***********************************************************************
-! WAQTEL   V8P4
+! WAQTEL   V8P5
 !***********************************************************************
 !
 !brief    COMPUTES SURFACIC SOURCE TERMS FOR MICROPOL WAQ PROCESS IN 3D
@@ -65,11 +65,9 @@
 !     FIRST TRACER: SUSPENDED LOAD [SS] (IND_SS)
 !
 !     BED SOURCES
-!      DO I=1,NPOIN2
-!        TEXP%ADR(IND_SS)%P%R(I)=T2_3%R(I)-SED%R(I)
-!      ENDDO
 !      CALL OVD('X=Y/Z   ',TEXP%ADR(IND_SS)%P%R,TEXP%ADR(IND_SS)%P%R,
-!     &         ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS                      )
+!     &         ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS           )
+!
       DO I=1,NPOIN2
         BTABOF%ADR(IND_SS)%P%R(I)=RS%R(I)
       ENDDO
