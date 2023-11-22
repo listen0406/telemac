@@ -59,28 +59,28 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(LT.EQ.1) THEN
-        NRFO = T3D_FILES(T3DRFO)%LU
-        WRITE(NRFO,*) "VOLUMES"
-        WRITE(NRFO,1003) 'TIME',INT(0),'  CREATED ',
-     &        DT*FLUXTOTCUM,' S = ',MASINI_WATER,' M3'
-      ENDIF
-      IF(MOD(LT,GRAPRD).EQ.0) THEN
-        NRFO = T3D_FILES(T3DRFO)%LU
-        IF(LT.NE.0) THEN
-          WRITE(NRFO,1003) 'TIME',INT(AT),'  CREATED ',
-     &          DT*FLUXTOTCUM,' S = ',MASSE_WATER,' M3'
-        ENDIF
-      ENDIF
-      IF(LT.EQ.NIT) THEN
-        NRFO = T3D_FILES(T3DRFO)%LU
-        PERDUE = MASINI_WATER-MASSE_WATER-DT*FLUXTOTCUM
-        WRITE(NRFO,*) "VOLUME LOST = ", PERDUE
-        RELATI = PERDUE/(MASINI_WATER)
-        WRITE(NRFO,*) "RELATIVE ERROR = ", RELATI
-      ENDIF
-
       IF(IPID.EQ.0) THEN
+        IF(LT.EQ.1) THEN
+          NRFO = T3D_FILES(T3DRFO)%LU
+          WRITE(NRFO,*) "VOLUMES"
+          WRITE(NRFO,1003) 'TIME',INT(0),'  CREATED ',
+     &          DT*FLUXTOTCUM,' S = ',MASINI_WATER,' M3'
+        ENDIF
+        IF(MOD(LT,GRAPRD).EQ.0) THEN
+          NRFO = T3D_FILES(T3DRFO)%LU
+          IF(LT.NE.0) THEN
+            WRITE(NRFO,1003) 'TIME',INT(AT),'  CREATED ',
+     &            DT*FLUXTOTCUM,' S = ',MASSE_WATER,' M3'
+          ENDIF
+        ENDIF
+        IF(LT.EQ.NIT) THEN
+          NRFO = T3D_FILES(T3DRFO)%LU
+          PERDUE = MASINI_WATER-MASSE_WATER-DT*FLUXTOTCUM
+          WRITE(NRFO,*) "VOLUME LOST = ", PERDUE
+          RELATI = PERDUE/(MASINI_WATER)
+          WRITE(NRFO,*) "RELATIVE ERROR = ", RELATI
+        ENDIF
+
         IF(LT.EQ.1) THEN
           ID = T3D_FILES(T3DRF1)%LU
           WRITE(ID,*) 'MASS'
@@ -99,10 +99,8 @@
           !RELATI_T = PERDUE_T/(MASS_T_0)
           !WRITE(1846986,*) "RELATIVE ERROR = ", RELATI_T
         ENDIF
-      ENDIF
 
-      IF(LT.EQ.NIT) THEN
-        IF(IPID.EQ.0) THEN
+        IF(LT.EQ.NIT) THEN
 !     MASS FILE
           ID = T3D_FILES(T3DRF2)%LU
         !MASS MATRIX CALCULATION
