@@ -580,7 +580,7 @@ def run_validation_notebooks(options, report, xcpts):
 
 def set_parser():
     """
-    Defining parser for validateTELEMAC.py
+    Defining parser for validate_telemac.py
 
     @return (Namespace) Arguments values
     """
@@ -762,7 +762,7 @@ def config_corrections(options, cfgname):
 
 def main():
     """
-     @brief Main function of validateTELEMAC.
+     @brief Main function of validate_telemac.py
     """
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~ Handles input arguments

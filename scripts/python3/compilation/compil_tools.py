@@ -2,31 +2,23 @@
 
    @brief All the functions around the compilation
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
 import re
 import shutil
+from multiprocessing.sharedctypes import Array, Value
+from os import chdir, getcwd, listdir, mkdir, path, remove, sep, walk
+from subprocess import STDOUT, CalledProcessError, check_output
 from time import sleep
-from os import path, sep, walk, chdir, remove, mkdir, \
-    listdir, getcwd
-from subprocess import STDOUT, check_output, CalledProcessError
-from multiprocessing.sharedctypes import Value, Array
-# ~~> dependencies towards other pytel/modules
-from utils.files import create_directories, put_file_content, is_newer
-from utils.messages import Messages
-from utils.progressbar import ProgressBar
-from utils.exceptions import TelemacException
-from compilation.parser_fortran import get_principal_wrap_names, \
-                                       refactor_sources, \
-                                       trim_tree, scan_sources
+
+from compilation.parser_fortran import (get_principal_wrap_names,
+                                        refactor_sources, scan_sources,
+                                        trim_tree)
 from compilation.scan_tools import get_scan_content, put_scan_content
 from config import CFGS
+from utils.exceptions import TelemacException
+from utils.files import create_directories, is_newer, put_file_content
+from utils.messages import Messages
+from utils.progressbar import ProgressBar
 
-# _____                  ___________________________________________
-# ____/ General Toolbox /__________________________________________/
-#
 LIST_LIBS = {'api':['api', \
     'telemac3d', \
     'telemac2d', \
@@ -50,7 +42,6 @@ LIST_LIBS = {'api':['api', \
     'utils|special', \
     ]
             }
-
 
 
 def compile_mascaret_dependencies(rebuild, homeres, verbose):
@@ -95,7 +86,7 @@ def compile_mascaret_dependencies(rebuild, homeres, verbose):
                 '... so it may have to be removed from the '\
                 'following cmdf file: mascaret.cmdf' \
                                   )
-        if (is_newer(src_path, obj_path) == 1) and rebuild < 2:
+        if is_newer(obj_path, src_path) and rebuild < 2:
             print('        +> There is no need to compile C object')
         else:
             if verbose:
@@ -283,20 +274,18 @@ def create_lib_files(lname, lmdul, lprog, mprog, mes, tasks,
             obj_files = obj_files + obj + ' '
 
     # ~~ is linkage necessary ? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    if cfg['COMPILER']['REBUILD'] > 0 and \
-        cfg['COMPILER']['REBUILD'] < 2 \
-        and path.exists(lib_file):
-        remove(lib_file)
-
     if path.exists(lib_file):
-        refresh = False
-        for obj in obj_files.split():
-            refresh = refresh or (is_newer(obj, lib_file) == 0) \
-                or (not path.exists(obj))
-        if refresh:
+        if 0 < cfg['COMPILER']['REBUILD'] < 2:
             remove(lib_file)
-    if path.exists(lib_file):
-        return True
+        else:
+            refresh = False
+            for obj in obj_files.split():
+                refresh = refresh or is_newer(obj, lib_file) or \
+                    not path.exists(obj)
+            if refresh:
+                remove(lib_file)
+            else:
+                return True
 
     # ~~ creation of the librairies
     cmd = cmd.replace('<libs>', lib_files)
@@ -378,13 +367,13 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres, verbose):
                 l = path.join(cfg['root'], 'builds', cfgname, 'lib', \
                     one+'4'+ones+cfg['SYSTEM']['sfx_lib'])
                 if not path.exists(l):
-                    raise TelemacException(\
-                        '\nAdded library missing:\n        '+l)
+                    raise TelemacException(
+                        f'\nAdded library missing:\n        {l}')
                 lib_files = l + ' ' + lib_files
-            l = path.join(cfg['root'], 'builds', cfgname, 'lib', \
-                ones+cfg['SYSTEM']['sfx_lib'])
+            l = path.join(cfg['root'], 'builds', cfgname, 'lib',
+                          ones + cfg['SYSTEM']['sfx_lib'])
             if not path.exists(l):
-                raise TelemacException('\nLibrary missing:\n        '+l)
+                raise TelemacException(f'\nLibrary missing:\n        {l}')
             lib_files = l + ' ' + lib_files
     lib = homeres[ename]['deps'][len(homeres[ename]['deps'])-1]
     prefix = ''
@@ -393,7 +382,7 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres, verbose):
     lib_name = prefix+eprog
     lib_file = path.join(cfg['root'], 'builds', cfgname, 'lib', 'lib'+lib_name+cfg['SYSTEM']['sfx_lib'])
     if not path.exists(lib_file):
-        raise TelemacException('\nLibrary missing:\n        '+lib_file)
+        raise TelemacException(f'\nLibrary missing:\n        {lib_file}')
     lib_file = '-l' + lib_name
 
     # ~~ Add external libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -408,7 +397,7 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres, verbose):
         if lib == emdul and obj_name  not in obj_files.split():
             obj_file = root.lower()+cfg['SYSTEM']['sfx_obj']
             if not path.exists(obj_file):
-                raise TelemacException('Object missing:\n        '+obj_file)
+                raise TelemacException(f'Object missing:\n        {obj_file}')
             obj_files = obj_files + obj_file + ' '
 
     for pth, obj, lib in homeres[ename]['tag']:
@@ -417,27 +406,26 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres, verbose):
         if lib == emdul and obj_name not in obj_files.split():
             obj_file = root.lower()+cfg['SYSTEM']['sfx_obj']
             if not path.exists(obj_file):
-                raise TelemacException('Object missing:\n        '+obj_file)
+                raise TelemacException(f'Object missing:\n        {obj_file}')
             obj_files = obj_files + obj_file +' '
 
-    # ~~ is executable necessary ? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # ~~ is executable necessary? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if path.exists(exe_file):
-        if cfg['COMPILER']['REBUILD'] > 0 and cfg['COMPILER']['REBUILD'] < 3:
+        if 0 < cfg['COMPILER']['REBUILD'] < 3:
             remove(exe_file)
-    if path.exists(exe_file):
-        if cfg['COMPILER']['REBUILD'] > 2 or cfg['COMPILER']['REBUILD'] == 0:
+        else:
             refresh = False
             for obj_file in obj_files.split():
-                refresh = refresh or (is_newer(obj_file, exe_file) == 0)
-            for l in lib_files.split():
+                refresh = refresh or is_newer(obj_file, exe_file)
+            for lib in lib_files.split():
                 # Only checks the telemac libraries
-                if l.find(path.join(cfg['root'], 'builds',
-                                    cfgname, 'lib')) != -1:
-                    refresh = refresh or (is_newer(l, exe_file) == 0)
+                if lib.find(path.join(cfg['root'], 'builds',
+                                      cfgname, 'lib')) != -1:
+                    refresh = refresh or is_newer(lib, exe_file)
             if refresh:
                 remove(exe_file)
-    if path.exists(exe_file):
-        return True
+            else:
+                return True
 
     # ~~ creation of the exe (according to makefile.wnt + systel.ini):
     cmd = cmd.replace('<libs>', lib_files)
@@ -596,22 +584,21 @@ def create_pyd_files(yname, yfile, ymdul, yprog, mes, bypass, homeres, verbose):
 
     # ~~ is executable necessary ? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if path.exists(pyd_file):
-        if cfg['COMPILER']['REBUILD'] > 0 and cfg['COMPILER']['REBUILD'] < 3:
+        if 0 < cfg['COMPILER']['REBUILD'] < 3:
             remove(pyd_file)
-    if path.exists(pyd_file):
-        if cfg['COMPILER']['REBUILD'] > 2 or cfg['COMPILER']['REBUILD'] == 0:
+        else:
             refresh = False
             for obj_file in obj_files.split():
-                refresh = refresh or (is_newer(obj_file, pyd_file) == 0)
-            for l in lib_files.split():
+                refresh = refresh or is_newer(obj_file, pyd_file)
+            for lib in lib_files.split():
                 # Only checks the telemac libraries
                 if l.find(path.join(cfg['root'], 'builds',
                                     cfgname, 'lib')) != -1:
-                    refresh = refresh or (is_newer(l, pyd_file) == 0)
+                    refresh = refresh or is_newer(lib, pyd_file)
             if refresh:
                 remove(pyd_file)
-    if path.exists(pyd_file):
-        return True
+            else:
+                return True
 
     # ~~ creation of the exe
     cmd = cmd.replace('<libs>', lib_files.strip())
@@ -1245,8 +1232,7 @@ def compile_cmdf(ncsize, modules, verbose):
                                 + path.basename(src_name)
                                 + '\n            ... so it may have to be '
                                 'removed from the following cmdf file ')
-                    if (is_newer(src_name, obj_name) == 1) \
-                         and rebuild < 2:
+                    if is_newer(obj_name, src_name) and rebuild < 2:
                         homeres[item]['tag'].append((for_dir, fle, lib))
                     else:
                         if mod in cfg['ADDONES']:
@@ -1335,7 +1321,7 @@ def compile_cmdf(ncsize, modules, verbose):
                                                  bypass, homeres, verbose)
                     if found_exe:
                         print('        +> There is no need to create '
-                              'the associate executable')
+                              'the associated executable')
             # ~~ Creates a python module ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if cfg['MODULES'][mod]['xpyd'] != '':
                 found_pyd = True

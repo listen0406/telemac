@@ -1,17 +1,16 @@
 """
 Class for Telemac steering file manipulation
 """
-
 import re
-from os import path
 import shutil
+from collections import OrderedDict
+from os import path
 
-from execution.tools import KEY_COMMENT, EMPTY_LINE, KEY_EQUALS, VAL_EQUALS, \
-                            KEY_NONE, convert_to_type, check_type, format72
-from execution.telemac_dico import TelemacDico, DICOS
+from execution.telemac_dico import DICOS, TelemacDico
+from execution.tools import (EMPTY_LINE, KEY_COMMENT, KEY_EQUALS, KEY_NONE,
+                             VAL_EQUALS, check_type, convert_to_type, format72)
 from utils.exceptions import TelemacException
 from utils.files import is_newer
-from collections import OrderedDict
 
 SPECIAL = ['VARIABLES FOR GRAPHIC PRINTOUTS',
            'VARIABLES FOR 3D GRAPHIC PRINTOUTS',
@@ -706,7 +705,7 @@ class TelemacCas():
                 dest = path.join(dir_path, ffile)
                 # TODO: Issue with a folder as it is always copied because the
                 # check is going to be on the folder itself and not its content
-                if is_newer(dest, src):
+                if is_newer(src, dest):
                     if path.isdir(src):
                         if path.exists(dest):
                             shutil.rmtree(dest)
@@ -720,7 +719,7 @@ class TelemacCas():
             # Copying steering file
             src = self.file_name
             dest = path.join(dir_path, path.basename(self.file_name))
-            if is_newer(dest, src):
+            if is_newer(src, dest):
                 shutil.copy2(src, dest)
                 if verbose:
                     print("Copying {} -> {}".format(src, dir_path))

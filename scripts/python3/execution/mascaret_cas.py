@@ -10,22 +10,18 @@ r"""@author Christophe Coulet, Matthieu Secher
 
     @brief
 """
-# _____             ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
-import xml.etree.ElementTree as ET
-from os import path, sep
 import re
 import shutil
+import xml.etree.ElementTree as ET
 from collections import OrderedDict
-# ~~> dependencies towards other pytel/modules
-from config import update_config, CFGS
+from os import path, sep
+from xml.dom import minidom
+
+from config import CFGS
 from execution.telemac_cas import TelemacCas, get_dico
 from execution.telemac_dico import TelemacDico
 from utils.exceptions import TelemacException
 from utils.files import is_newer
-from xml.dom import minidom
 
 PATHNODE_EXCEPTION = \
         ['parametresCas/parametresGeometrieReseau/extrLibres/num']
@@ -574,7 +570,7 @@ class MascaretCas():
                     continue
                 src = path.join(path.dirname(self.file_name), ffile)
                 dest = path.join(dir_path, ffile)
-                if is_newer(dest, src):
+                if is_newer(src, dest):
                     shutil.copy2(src, dest)
                     if verbose:
                         print("Copying {} -> {}".format(ffile, dir_path))
@@ -583,17 +579,17 @@ class MascaretCas():
                 # Copying steering file
                 src = self.file_name
                 dest = path.join(dir_path, path.basename(self.file_name))
-                if is_newer(dest, src):
+                if is_newer(src, dest):
                     shutil.copy2(src, dest)
                     if verbose:
-                        print("Copying {} -> {}".format(src, dir_path))
+                        print(f"Copying {src} -> {dir_path}")
                 if self.cas_filename is not None:
                     src = self.cas_filename
                     dest = path.join(dir_path, path.basename(self.cas_filename))
-                    if is_newer(dest, src):
+                    if is_newer(src, dest):
                         shutil.copy2(src, dest)
                         if verbose:
-                            print("Copying {} -> {}".format(src, dir_path))
+                            print(f"Copying {src} -> {dir_path}")
 
         else:
 

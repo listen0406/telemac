@@ -2,14 +2,14 @@ r""" @brief collection of processing methods for runcode.py
 """
 
 import shutil
-from os import path, chdir, listdir, getcwd, mkdir, remove
-from data_manip.computation.amp2wave import amp2wave
-from utils.files import symlink_file, get_file_content,\
-                        put_file_content,\
-                        is_newer
-from utils.messages import Messages
-from utils.exceptions import TelemacException
+from os import chdir, getcwd, listdir, mkdir, path, remove
+
 from config import CFGS
+from data_manip.computation.amp2wave import amp2wave
+from utils.exceptions import TelemacException
+from utils.files import (get_file_content, is_newer, put_file_content,
+                         symlink_file)
+from utils.messages import Messages
 
 
 def check_para_tilling(in_tile, in_node, in_size, ncruns, cas_ncsize):
@@ -190,7 +190,7 @@ def process_lit(cas, cas_dir, ncsize, tmp_dir, use_link):
         #  if file_name is newer than tmp_file_name then file_name is copied as
         #  tmp_file_name again
         if path.exists(tmp_file_name):
-            if not is_newer(tmp_file_name, file_name) == 1:
+            if is_newer(tmp_file_name, file_name):
                 # ~~> further check are necessary depending on file type
                 if file_type[0:7] == 'SELAFIN' or \
                         file_type[0:5] == 'PARAL':
@@ -203,7 +203,7 @@ def process_lit(cas, cas_dir, ncsize, tmp_dir, use_link):
                                                                      npsize)
                         if not path.isfile(pll):
                             found = False
-                        elif not is_newer(pll, file_name) == 1:
+                        elif is_newer(pll, file_name):
                             found = False
                     if found:
                         #    > no partioning is required and no re-copying
