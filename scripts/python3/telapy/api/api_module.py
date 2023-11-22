@@ -150,20 +150,13 @@ class ApiModule():
             else:
                 reload(ApiModule._api)
         except Exception as execpt:
-            if sys.platform.startswith('linux'):
-                ext = 'so'
-            elif sys.platform.startswith('darwin'):
-                ext = 'dylib'
-            elif sys.platform.startswith('win'):
-                ext = 'dll'
-            else:
-                raise TelemacException('Error: unsupported Operating System!')
+            from importlib import machinery
             raise TelemacException(
-                'Error: unable to load the dynamic library '
-                + '_api.' + ext
-                + '\nYou can check the environment variable:'
-                + ' PYTHONPATH'
-                + '\n'+str(execpt))
+                f'{str(execpt)}\n'
+                'Error: unable to load the extension module '
+                f'_api{machinery.EXTENSION_SUFFIXES[0]}\n'
+                'You can check the environment variable PYTHONPATH')
+
         ApiModule._api = sys.modules['_api']
         self.api_inter = ApiModule._api.api_interface
 
