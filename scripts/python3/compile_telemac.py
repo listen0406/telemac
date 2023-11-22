@@ -31,7 +31,7 @@ __date__ = "$19-Jul-2010 08:51:29$"
 
 def compute_config(rescan, bypass):
     """
-    Update the configuration with the information needed by compileTELEMAC
+    Update the configuration with the information needed by compile_telemac.py
 
     @param rescan (boolean) If true run rescan
     @param bypass (boolean) If True bypass error
@@ -41,7 +41,7 @@ def compute_config(rescan, bypass):
                     bypass=bypass)
 
 def main():
-    """ Main function of compileTELEMAC """
+    """ Main function of compile_telemac.py """
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

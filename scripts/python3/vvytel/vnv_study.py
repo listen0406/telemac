@@ -16,7 +16,6 @@ from execution.run_cas import run_hpc_cas, run_local_cas
 from execution.study import Study
 from utils.exceptions import TelemacException
 from utils.files import is_newer, put_file_content
-
 from vvytel.vnv_tools import check_compatibility, compute_diff, compute_norm
 
 
@@ -201,20 +200,20 @@ class AbstractVnvStudy(ABC):
 
             out_file = path.join(vnv_working_dir, study.cas.get(out_key))
             run = not path.exists(out_file)
-            # checks if the steering file is newer than a result
-            if path.exists(ori_cas_file) and is_newer(out_file, cas_file):
+            # Checks if the steering file is newer than the output file
+            if path.exists(ori_cas_file) and is_newer(cas_file, out_file):
                 run = True
             else:
-                # Checks if any input files is newer than the output file
+                # Checks if any input file is newer than the output file
                 for key in study.cas.in_files:
                     ffile = study.cas.get(key)
                     vnv_file = path.join(vnv_working_dir, ffile)
-                    if is_newer(out_file, vnv_file):
+                    if is_newer(vnv_file, out_file):
                         run = True
                         break
 
         if run:
-            print("  ~> {}: running on {} cores".format(name, study.ncsize))
+            print(f"  ~> {name}: running on {study.ncsize} cores")
             if self.listing:
                 self.options.sortie_file = True
             # Forcing ncsize
