@@ -264,7 +264,8 @@ Tracer $\#$2: assimilable mineral phosphorus
 Tracer $\#$3: non-assimilable phosphorus
 
 \begin{equation}
-  F([POR]) = fp(1-dtp) DP [PHY] - k_{320} g_2 [POR] - F_{POR}.
+%  F([POR]) = fp(1-dtp) DP [PHY] - k_{320} g_2 [POR] - F_{POR}.
+  F([POR]) = fp(1-dtp) DP [PHY] - k_{320} g_2 [POR].
 \end{equation}
 
 Tracer $\#$4: assimilable mineral nitrogen
@@ -276,7 +277,8 @@ Tracer $\#$4: assimilable mineral nitrogen
 Tracer $\#$5: non-assimilable nitrogen
 
 \begin{equation}
-  F([NOR]) = fn (1- dtn) DP [PHY] - k_{620} g_2 [NOR] - F_{NOR}.
+%  F([NOR]) = fn (1- dtn) DP [PHY] - k_{620} g_2 [NOR] - F_{NOR}.
+  F([NOR]) = fn (1- dtn) DP [PHY] - k_{620} g_2 [NOR].
 \end{equation}
 
 Tracer $\#$6: ammonia load
@@ -288,14 +290,17 @@ Tracer $\#$6: ammonia load
 Tracer $\#$7: organic load
 
 \begin{equation}
-  F([L]) = f.MP [PHY] - k_{120} g_3 [L] - F_{LOR}.
+%  F([L]) = f.MP [PHY] - k_{120} g_3 [L] - F_{LOR}.
+  F([L]) = f.MP [PHY] - k_{120} g_3 [L].
 \end{equation}
 
 Tracer $\#$8: dissolved oxygen
 
 \begin{equation}
-  F([O_2]) = f (CP - RP.g_1) [PHY] - n k_{520} g_2 [NH_4] - k_{120} g_3 [L] + k_2 g_4 (C_s - [O_2]) - BEN.
+  F([O_2]) = f (CP - RP.g_1) [PHY] - n k_{520} g_2 [NH_4] - k_{120} g_3 [L] + k_2 g_4 (C_s - [O_2]) - \frac{BEN_T}{\Delta z}.
 \end{equation}
+
+with $\Delta z$ half height of the bottom layer cells.
 
 Using the terminology and notations of section \ref{waq_models} and setting
 $C_1$ = [PHY], $C_2$  = [PO$_4$], $C_3$ = [POR], $C_4$ = [NO$_3$], $C_5$ = [NOR],
@@ -309,11 +314,14 @@ $$  \lambda_i^j =
   \begin{pmatrix}
     CP-DP               & 0 &            0 & 0 & 0 & 0 & 0 & 0 \\
     fp (dtp DP -CP)     & 0 &  k_{320} g_2  & 0 & 0 & 0 & 0 & 0 \\
-    fp (1-dtp) DP       & 0 & -k_{320} g_2 - W_{POR} & 0 & 0 & 0 & 0 & 0 \\
+%    fp (1-dtp) DP       & 0 & -k_{320} g_2 - W_{POR} & 0 & 0 & 0 & 0 & 0 \\
+    fp (1-dtp) DP       & 0 & -k_{320} g_2  & 0 & 0 & 0 & 0 & 0 \\
    -fn (1 -Rn) CP       & 0 &        0 & 0 & 0 &  k_{520} g_2 & 0 & 0 \\
-    fn (1-dtn) DP       & 0 &        0 & 0 & -k_{620} g_2 - W_{NOR} & 0 & 0 & 0 \\
+%    fn (1-dtn) DP       & 0 &        0 & 0 & -k_{620} g_2 - W_{NOR} & 0 & 0 & 0 \\
+    fn (1-dtn) DP       & 0 &        0 & 0 & -k_{620} g_2 & 0 & 0 & 0 \\
     fn (dtn DP - Rn CP) & 0 &        0 & 0 &  k_{620} g_2 & -k_{520} g_2 & 0 & 0 \\
-    f . MP              & 0 &        0 & 0 & 0 & 0 & -k_{120} g_3 - W_{LOR} & 0 \\
+%    f . MP              & 0 &        0 & 0 & 0 & 0 & -k_{120} g_3 - W_{LOR} & 0 \\
+    f . MP              & 0 &        0 & 0 & 0 & 0 & -k_{120} g_3 & 0 \\
     f (CP - RP .  g_1 ) & 0 &        0 & 0 & 0 & -n.k_{520} g_2 & -k_{120} g_3 & - k_2 g_4
   \end{pmatrix}
   }{86400}
@@ -335,6 +343,13 @@ $$
 
 The only non-zero terms $\lambda_i^0$ and $\mu_i^0$ are:\\
 
-$\lambda_8^0 = \frac{k_2 g_4 C_s - BEN}{86400}$ ; $\mu_8^0 = 0$.
+$\lambda_8^0 = \frac{k_2 g_4 C_s - BEN/\Delta z}{86400}$ ; $\mu_8^0 = 0$.
 
 Divisions by 86,400 are performed to scale down time to one second.
+
+\begin{WarningBlock}{Warning:}
+Since release 8.5 and as long as no good solution to implement the treatment of
+sedimentation velocities (N, P and organic load) is found, this treatment has
+been commented in the source code so that it is not possible to take them into
+account \emph{in 3D}.
+\end{WarningBlock}
