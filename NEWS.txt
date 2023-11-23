@@ -1,6 +1,16 @@
 Latest developments on main
 ===========================
 
+COURLIS: fix wrong integration of historical numerical scheme for bedload from
+now named adaptative scheme, add a new one "Finite Volume Upwind scheme" and a
+new option to define control cells of the scheme chosen (colocated with
+hydraulic or staggered).
+New keywords for COURLIS:
+ - SCHEMA NUMERIQUE POUR LE CHARRIAGE to choose the numerical scheme for
+bedload
+ - DEFINITION DES VOLUMES DE CONTROLE POUR LE CHARRIAGE to choose the
+definition of control cells
+
 WAQTEL: fix reaeration + degassing enabled for O2 in 2D
 
 WAQTEL: fix wrong implementation of 3D equations in EUTRO, BIOMASS and O2:
