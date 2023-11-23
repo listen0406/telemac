@@ -184,6 +184,13 @@ USE M_PROFIL_EVOLUTION,  &
   real(DOUBLE)                              :: B1
   integer                                   :: nb_pas
 
+  ! Numerical scheme options
+  real(DOUBLE), dimension(:)  , allocatable :: flux_cell                                ! sum of numerical flux on cells (for VF schemes)
+  real(DOUBLE)                              :: flux_qs                                  ! numerical sediment flux (for VF schemes)
+  real(DOUBLE)                              :: flux_qsl, flux_qsr                       ! numerical sediment flux at boundaries
+  real(DOUBLE)                              :: cellsize
+
+
   integer , parameter :: ORDRE_INTERPOLATION = 1
   integer             :: num_loi            ! Numero de la loi utilisee
 
@@ -236,10 +243,12 @@ USE M_PROFIL_EVOLUTION,  &
   Allocate(Qsed(NbProfil+2),STAT=retour)
   Allocate(Yi(NbProfil+2),STAT=retour)
   Allocate(Yj(NbProfil),STAT=retour)
+  Allocate(flux_cell(NbProfil),STAT=retour)
 
   Yj = ProfilCourlis%Abs
 
   Do i = 1, NbProfil
+    flux_cell(i)  = W0
     QVase(i)  = W0
     QSable(i) = W0
     Do k = 1, NbCouche
@@ -267,7 +276,6 @@ USE M_PROFIL_EVOLUTION,  &
                nb_pas                               , &
                Erreur1                              )
     dxj(i) = 1.D0 / B1 ! inverse de la Largeur au miroir (pour simplifier les formules de transport ??)
-    !write(*,*) Sm1(i), Vit1(i)
     Q(i) = Sm1(i) * Vit1(i)
   Enddo
 
@@ -548,10 +556,8 @@ USE M_PROFIL_EVOLUTION,  &
     Deallocate ( Couche )
   Enddo
 
-
   Yi(1)          = Yi(2) - (Yi(3)-Yi(2))
   Yi(NbProfil+2) = Yi(NbProfil+1) + (Yi(NbProfil+1)-Yi(NbProfil))
-
 
   ! Conditions limites
   !-------------------
@@ -640,7 +646,6 @@ USE M_PROFIL_EVOLUTION,  &
 
   Qsed(NbProfil+2) = Qsed(NbProfil+1)
 
-
   ! Construction des etats de Roe et Calcul du nombre de Froude aux interfaces
   !---------------------------------------------------------------------------
   Do i=2,NbProfil
@@ -659,21 +664,101 @@ USE M_PROFIL_EVOLUTION,  &
   Uroe(NbProfil+1) = Vit1(NbProfil)
   Fr(NbProfil+1)   = Uroe(NbProfil+1) / sqrt(Gpes*Hroe(NbProfil+1))
 
-  ! Maj des cotes de fond: Application du schema VF
-  !------------------------------------------------
-  Do i = 1,NbProfil
+  ! Maj des cotes de fond:
+  !-----------------------
 
-    if ( (Fr(i)>1._DOUBLE).AND.(Fr(i+1)>1._DOUBLE) ) then
-      dAz(i) = - DtCourlis * (Qsed(i+2) - Qsed(i+1)) / (Yi(i+1)-Yi(i))
-    else if ( (Fr(i)<1._DOUBLE).AND.(Fr(i+1)<1._DOUBLE) ) then
-      dAz(i) = - DtCourlis * (Qsed(i+1) - Qsed(i)) / (Yi(i+1)-Yi(i))
-    else if ( (Fr(i)<1._DOUBLE).AND.(Fr(i+1)>1._DOUBLE) ) then
-      dAz(i) = - DtCourlis * 0.5D0 * (Qsed(i+2) - Qsed(i)) / (Yi(i+1)-Yi(i))
+  ! ******************
+  ! Schema VF décentré
+  ! ******************
+  if (bedload_scheme.eq.1) then
+    ! compute numerical flux (loop on interfaces)
+    do i = 1, NbProfil-1
+        ! upwind scheme
+        if (Fr(i+1)<1._DOUBLE) then
+          flux_qs = Qsed(i+1)
+        else
+          flux_qs = Qsed(i+2)
+        endif
+        ! centered
+        !flux_qs = 0.5d0*(Qsed(i+1) + Qsed(i+2))
+
+        ! update flux cells
+        flux_cell(i)   = flux_cell(i)   + flux_qs
+        flux_cell(i+1) = flux_cell(i+1) - flux_qs
+    enddo
+
+    ! compute numerical flux at left boundary
+    if (Fr(1)<1._DOUBLE) then
+      flux_qsl = Qsed(1)
     else
-      dAz(i) = w0
-   endif
+      flux_qsl = Qsed(2)
+    endif
+    flux_cell(1) = flux_cell(1) - flux_qsl
 
-  Enddo
+    ! compute numerical flux at right boundary
+    if (Fr(NbProfil+1)<1._DOUBLE) then
+      flux_qsr = Qsed(NbProfil+1)
+    else
+      flux_qsr = Qsed(NbProfil+2)
+    endif
+    flux_cell(NbProfil) = flux_cell(NbProfil) + flux_qsr
+
+    ! update (loop on cells)
+    do i = 1, NbProfil
+        ! collocated control cells
+        if (fvcell.eq.1) then
+          if (i.eq.1) then
+            cellsize = (Yj(2)-Yj(1)) / W2
+          else if (i.eq.NbProfil) then
+            cellsize = (Yj(NbProfil)-Yj(NbProfil-1)) / W2
+          else
+            cellsize = (Yj(i+1)-Yj(i-1)) / W2
+          endif
+
+        ! stagered control cells
+        else if (fvcell.eq.2) then
+          cellsize = (Yi(i+2)-Yi(i+1))
+        endif
+
+        ! update
+        dAz(i) = - DtCourlis * flux_cell(i) / cellsize
+    enddo
+
+  ! *************
+  ! Schema PU2017
+  ! *************
+  else if (bedload_scheme.eq.2) then
+
+    Do i = 1,NbProfil
+      ! collocated control cells
+      if (fvcell.eq.1) then
+        if (i.eq.1) then
+          cellsize = (Yj(2)-Yj(1)) / W2
+        else if (i.eq.NbProfil) then
+          cellsize = (Yj(NbProfil)-Yj(NbProfil-1)) / W2
+        else
+          cellsize = (Yj(i+1)-Yj(i-1)) / W2
+        endif
+
+      ! stagered control cells
+      else if (fvcell.eq.2) then
+        cellsize = (Yi(i+2)-Yi(i+1))
+      endif
+
+      ! finite difference scheme
+      if ( (Fr(i)>=1._DOUBLE).AND.(Fr(i+1)>=1._DOUBLE) ) then
+        dAz(i) = - DtCourlis * (Qsed(i+2) - Qsed(i+1)) / cellsize
+      else if ( (Fr(i)<1._DOUBLE).AND.(Fr(i+1)<1._DOUBLE) ) then
+        dAz(i) = - DtCourlis * (Qsed(i+1) - Qsed(i)) / cellsize
+      else if ( (Fr(i)<1._DOUBLE).AND.(Fr(i+1)>=1._DOUBLE) ) then
+        dAz(i) = - DtCourlis * 0.5D0 * (Qsed(i+2) - Qsed(i)) / cellsize
+      else
+        dAz(i) = w0
+      endif
+    enddo
+
+  endif
+
 
   PROFIL_EVOLUTION: SELECT CASE(PROF_EVOL%OPT)
   CASE(PROF_EVOL_UNIF) ! flat deposit - uniform erosion (PU2017)
@@ -686,38 +771,38 @@ USE M_PROFIL_EVOLUTION,  &
         else
            HDepo = dAz(i) * dxj(i)
         endif
-        
+
         Vsed(i) = dAz(i)
-        
+
         NPt = ProfilCourlis(i)%NbPoint
         Zsl = Zsurf1(i)
-        
+
         !Deposit Case
         If (dAz(i) > 0.D0) then
            !Height of sediment deposit calculate with planim curve of wet section
            !Deposit mode : flat deposit
            Tiro = CSURM1( dAz(i), Profil(i)%Pas, ProfilPlan%S1(i,:), Erreur1 )
-           
+
            If (Tiro < 0.D0)  Then
               Tiro    = 0.D0
               Vsed(i) = 0.D0
            Endif
-           
+
            Do j = 1, NPt
               Z2 = ProfilCourlis(i)%ZRef(1) + Tiro
-              
+
               !flat deposit (only profile points below deposit height are modified)
               if (ProfilCourlis(i)%Z(1,j)<Z2) then
                  ProfilCourlis(i)%Z(1,j) = Z2
               endif
-              
+
               minZb1 = min(ProfilCourlis(i)%Z(1,j),minZb1)
-              
+
            Enddo
-           
+
            DeltaH(1,i) = HDepo
            Hsed(i) = Tiro
-           
+
            ! Erosion Case
         Else If (dAz(i) < 0.D0) then
            SedWidth = 0.D0
@@ -726,7 +811,7 @@ USE M_PROFIL_EVOLUTION,  &
               !sediment vertical thickness at the profile point (lateral profile discretization)
               LayerThick = Abs(ProfilCourlis(i)%Z(1,j) - &
                    ProfilCourlis(i)%Z(NbCouche+1,j))
-              
+
               !geometrical width around one profile point (lateral profile discretization)
               If (j == 1) Then
                  NodeWidth  = (ProfilCourlis(i)%X(2) - &
@@ -738,7 +823,7 @@ USE M_PROFIL_EVOLUTION,  &
                  NodeWidth  = (ProfilCourlis(i)%X(j+1) - &
                       ProfilCourlis(i)%X(j-1)) / W2
               Endif
-              
+
               !for check of available sediment and to calculate ratio between
               If(LayerThick > EPS5)Then
                  SedWidth = SedWidth + NodeWidth
@@ -750,10 +835,10 @@ USE M_PROFIL_EVOLUTION,  &
            ELSE
               HErosPot = 0
            ENDIF
-           
-           
+
+
            Do j = LimiteDepotG(i), LimiteDepotD(i)
-              
+
               !geometrical width around one profile point (lateral profile discretization)
               If (j == 1) Then
                  NodeWidth  = (ProfilCourlis(i)%X(2) - &
@@ -767,43 +852,43 @@ USE M_PROFIL_EVOLUTION,  &
               Endif
               !transform erosion height into surface
               EroPot = HErosPot * NodeWidth
-              
+
               !surface available of sediment
               LayerThick = Abs(ProfilCourlis(i)%Z(1,j) - &
                    ProfilCourlis(i)%Z(NbCouche+1,j))
               VolAvail = LayerThick * NodeWidth
-              
+
               !If there is not enough sediment on the profile point, the erosion is limited
               !by the sediment available
               If (EroPot > VolAvail)  EroPot = VolAvail
               !TODO: check HEros equal thickness of the layer
-              
+
               !Actual height of erosion (taking account of available sediment)
               HEros = EroPot / NodeWidth
-              
+
               if (ProfilCourlis(i)%Z(1,j)<Zsl) then
                  ProfilCourlis(i)%Z(1,j) = ProfilCourlis(i)%Z(1,j) - HEros
               endif
-              
+
               minZb1 = min(ProfilCourlis(i)%Z(1,j),minZb1)
-              
+
            Enddo
-           
+
            !Erosion height regarding surface width
            DeltaH(1,i) = dAz(i) * dxj(i)
            !Actual erosion height
            Hsed(i) = HEros
-           
+
         Else
-           
+
            minZb1 = ProfilCourlis(i)%Zref(1)
            Hsed(i) = 0.0D0
-           
+
         Endif
-        
+
         ProfilCourlis(i)%Zref(1) = minZb1
      Enddo
-              
+
   CASE(PROF_EVOL_SIMP) ! uniform deposit - erosion
      CALL PROF_EVOL%UPDATE(DAZ)
   END SELECT PROFIL_EVOLUTION
@@ -818,7 +903,7 @@ USE M_PROFIL_EVOLUTION,  &
         QSable(i) = Qsed(i+1)
      Endif
   Enddo
-  
+
   NIteSed = NIteSed + 1  ! PU2017: Incrementation du compteur de calcul de mise a jour du fond
 
 !=========================================================================
