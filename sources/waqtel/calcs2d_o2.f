@@ -6,7 +6,7 @@
      &  PHOTO,RESP,TN,TEXP,TIMP,T2,T3,T4,HPROP,UN,VN,DEBUG)
 !
 !***********************************************************************
-! WAQTEL   V8P1
+! WAQTEL   V8P5
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR O2 WAQ PROCESS
@@ -140,8 +140,8 @@
 !     SURFACE SOURCES
       DO I=1,NPOIN
         TEXP%ADR(IND_O2)%P%R(I) = TEXP%ADR(IND_O2)%P%R(I)
-     &    + T3%R(I)*K2%R(I) * MAX((T2%R(I)-TN%ADR(IND_O2)%P%R(I)),0.D0)
-!                    O2 CONCENTRATION CAN NOT BE GREATER THAN SATURATED
+!       REAERATION ([O2]<CS) & DEGASSING ([O2]>CS) ALLOWED
+     &    + T3%R(I)*K2%R(I) * (T2%R(I)-TN%ADR(IND_O2)%P%R(I))
      &    - T4%R(I)/MAX(EPS,HPROP%R(I))
       ENDDO
 !

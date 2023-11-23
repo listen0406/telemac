@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+WAQTEL: fix reaeration + degassing enabled for O2 in 2D
+
 WAQTEL: fix wrong implementation of 3D equations in EUTRO, BIOMASS and O2:
 - benthic flux applied at the bottom layer (EUTRO+O2)
 - reaeration + degassing enabled (EUTRO+O2)
