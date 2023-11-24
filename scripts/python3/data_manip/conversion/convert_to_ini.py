@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 r"""@author Juliette C.E. Parisi, Michael S. Turnbull and Sebastien E. Bourban
 
    @note ... this work is based on a collaborative effort between
@@ -179,7 +179,7 @@ A script to map 2D or 3D outter model results stored in a SELAFIN file,\
                                ";SALINITY: ;TEMPERATURE: ", slf.varnames)
 
     # Read / Write data for first time step
-    zeros = np.zeros((ini.npoin3, 1), dtype=np.float)
+    zeros = np.zeros((ini.npoin3, 1), dtype=float)
 
     print('   +> extracting variables')
     data = get_value_history_slf(slf.file, slf.tags, [0], support3d, slf.nvar,

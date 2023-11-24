@@ -15,7 +15,7 @@ from utils.exceptions import TelemacException
 # Template for the Python script of a study
 STUDY_TEMPLATE =\
     """
-    #!/usr/bin/env python
+    #!/usr/bin/env python3
     # -*- coding: utf-8 -*-
     # Class {module} import
     from telapy.api.t2d import {module}

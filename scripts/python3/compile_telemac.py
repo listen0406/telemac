@@ -13,6 +13,7 @@ from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from utils.messages import banner, git_banner
 from compilation.compil_tools import compile_api_files, \
     update_cmdf, compile_cmdf
+from compilation.check_code import check_code
 from config import add_config_argument, update_config, CFGS
 
 # _____                   __________________________________________
@@ -30,7 +31,7 @@ __date__ = "$19-Jul-2010 08:51:29$"
 
 def compute_config(rescan, bypass):
     """
-    Update the configuration with the information needed by compileTELEMAC
+    Update the configuration with the information needed by compile_telemac.py
 
     @param rescan (boolean) If true run rescan
     @param bypass (boolean) If True bypass error
@@ -40,7 +41,7 @@ def compute_config(rescan, bypass):
                     bypass=bypass)
 
 def main():
-    """ Main function of compileTELEMAC """
+    """ Main function of compile_telemac.py """
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -60,7 +61,8 @@ Work with all active configurations.
     parser.add_argument(
         "-m", "--modules", metavar="modules",
         dest="modules", default='',
-        help="specify the list modules . separated, default is taken from config file")
+        help="specify the list modules . separated, "
+             "default is taken from config file")
     parser.add_argument(
         "-b", "--bypass", action="store_true",
         dest="bypass", default=False,
@@ -85,6 +87,10 @@ Work with all active configurations.
         "-v", "--verbose", action="store_true",
         dest="verbose", default=False,
         help="If given will print every command")
+    parser.add_argument(
+        "--check", action="store_true",
+        dest="check", default=False,
+        help="Check the syntax of Fortran code ")
     options = parser.parse_args()
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -126,13 +132,17 @@ Work with all active configurations.
             modules = []
         else:
             modules = options.modules.split(".")
-        compile_cmdf(options.ncsize, modules, options.verbose)
 
-        # Compiling api if asked for
-        cfg_opt = cfg.get('options', [])
-        if 'api' in cfg_opt:
-            compile_api_files(silent=not options.verbose,
-                              hermes_only='hermes_only' in cfg_opt)
+        if options.check:
+            check_code()
+        else:
+            compile_cmdf(options.ncsize, modules, options.verbose)
+
+            # Compiling api if asked for
+            cfg_opt = cfg.get('options', [])
+            if 'api' in cfg_opt:
+                compile_api_files(silent=not options.verbose,
+                                  hermes_only='hermes_only' in cfg_opt)
 
     print('\n\nMy work is done\n\n')
     sys.exit(0)

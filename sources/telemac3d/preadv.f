@@ -137,7 +137,7 @@
      &                                   SLVPRO,S3D_AGGLOW,NGAUSS,
      &                                   OPTCHA,
      &                                   U,UN,V,VN,WN,NSOUSI,OPTSOU,
-     &                                   ITURBH
+     &                                   ITURBH,DEBU
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -421,9 +421,14 @@
 !        HOWEVER IT IS ALWAYS USED WITH THE K-EPSILON OR K-OMEGA MODELS
 !
       IF(.NOT.NONHYD) THEN
-        IF(((LT/GRAPRD)*GRAPRD.EQ.LT.AND.LT.GE.GRADEB).OR.
-     &      (ITURBV.EQ.3.OR.ITURBH.EQ.3.OR.
-     &       ITURBV.EQ.7.OR.ITURBH.EQ.7)) THEN
+        IF( LT.EQ.0.AND..NOT.DEBU.AND.
+     &     (ITURBV.EQ.3.OR.ITURBH.EQ.3.OR.ITURBV.EQ.7.OR.ITURBH.EQ.7))
+     &    THEN
+!         NOTHING DONE AS W READ IN PREVIOUS COMPUTATION FILE
+!         IF W NOT PRESENT, CALL TO WSTARW DONE JUST AFTER PREADV
+        ELSEIF(((LT/GRAPRD)*GRAPRD.EQ.LT.AND.LT.GE.GRADEB).OR.
+     &         (ITURBV.EQ.3.OR.ITURBH.EQ.3.OR.
+     &          ITURBV.EQ.7.OR.ITURBH.EQ.7)) THEN
           CALL WSTARW(W,WSCONV,T3_03%R,T3_04%R,T3_05%R)
         ENDIF
       ENDIF

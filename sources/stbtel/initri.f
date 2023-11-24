@@ -5,36 +5,30 @@
      &( NPOIN1,TYPELE,NGEO,NFO1)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2      07.04.1993  P. LANG     (LHF)
+! STBTEL V5P2
 !***********************************************************************
 !
-!     FONCTION  : INITIALISATION DES INFORMATIONS DANS LE CAS DE TRIGRID
+!brief    Count the actual number of nodes and elemnts of a
+!+           TRIGRID file
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! !      NOM       |MODE!                   ROLE
-! !________________|____!______________________________________________
-! ! NPOIN1         !<-- ! NOMBRE DE POINTS DU MAILLAGE
-! ! TYPELE         !<-- ! TYPE D'ELEMENT DU MAILLAGE (ICI TRIAGLES)
-! !________________!____!______________________________________________
-! ! COMMON:        !    !
-! !  GEO:          !    !
-! !    MESH        !<-- ! TYPE DES ELEMENTS DU MAILLAGE
-! !    NDP         !<-- ! NOMBRE DE NOEUDS PAR ELEMENTS ( ICI FORCEMENT
-! !    NPOIN       !<-- ! NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! !    NELEM       !<-- ! NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! !  FICH:         !    !
-! !    NRES        ! -->! NUMERO DU CANAL DU FICHIER DE SERAFIN
-! !    NGEO       ! -->! NUMERO DU CANAL DU FICHIER MAILLEUR
-! !    NLIM      ! -->! NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
-! !    NFO1      ! -->! NUMERO DU CANAL DU FICHIER TRIANGLE DE TRIGRID
-! !________________!____!______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR : HOMERE
-! APPEL DE :
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| NPOIN1   |<--| Actual number of nodes in the mesh
+!|          |   | (npoin is the max node index because supertab
+!|          |   |  keeps holes in its node numbering
+!| TYPELE   |-->| Element types
+!| MESH     |<--| Mesh
+!| NDP      |-->| Number of nodes per element
+!| NPOIN    |<--| Total number of nodes in the mesh
+!| NELEM    |<--| Total number of element in the mesh
+!| NPMAX    |-->| Actual size of the node-based x and y arrays
+!|          |   | (npmax = npoin + 0.1*nelem)
+!| NELMAX   |-->| Actual size of the element6based arrays
+!|          |   | (nelmax = nelem + 0.2*nelem)
+!| NRES     |-->| Index refering to the serafin file
+!| NGEO     |-->| Index refering to the mesh generator file
+!| NLIM     |-->| Index refering to the dynam file
+!| NFO1     |-->| Index refering to the triangle trigrid file
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN
       IMPLICIT NONE
@@ -44,9 +38,6 @@
       CHARACTER(LEN=*), INTENT(INOUT) :: TYPELE
 !
       CHARACTER(LEN=1)   ZDUMMY
-!
-! COMMON
-!
 !
       REWIND (NGEO)
       REWIND (NFO1)

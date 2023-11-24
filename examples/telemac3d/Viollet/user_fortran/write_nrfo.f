@@ -146,14 +146,15 @@
         ENDDO
       ENDIF
 !
-      DO IPLAN=1,NPLAN
-        Z_RED = (IPLAN-1)
-        Z_RED = 2.D0*DBLE(IPLAN-1)/DBLE(NPLAN-1)
-        WRITE(NRFO,1001)Z_RED,
-     &                   VITU1(IPLAN),VITU2(IPLAN),VITU3(IPLAN),
-     &                   TEMP1(IPLAN),TEMP2(IPLAN),TEMP3(IPLAN)
-      ENDDO
-
+      IF(IPID.EQ.0) THEN
+        DO IPLAN=1,NPLAN
+          Z_RED = (IPLAN-1)
+          Z_RED = 2.D0*DBLE(IPLAN-1)/DBLE(NPLAN-1)
+          WRITE(NRFO,1001) Z_RED,
+     &                     VITU1(IPLAN),VITU2(IPLAN),VITU3(IPLAN),
+     &                     TEMP1(IPLAN),TEMP2(IPLAN),TEMP3(IPLAN)
+        ENDDO
+      ENDIF
 
  1001 FORMAT(F7.4,F7.4,F7.4,F7.4,F7.4,F7.4,F7.4)
 !

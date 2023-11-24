@@ -22,20 +22,20 @@ def read_write(mesh_file, fformat, outformat, compare=True):
     @param fformat Format of mesh_file
     @param outformat Output format
     """
-    print("Opening MED file {}".format(mesh_file))
+    print(f'Opening {fformat} file {mesh_file}')
     myfile = HermesFile(mesh_file, fformat, 'r')
+    str_file = str(myfile)
 
-    root, ext = path.splitext(mesh_file)
-    mesh_file2 = 'hermes-'+root+'-from-'+fformat.lower()+ext
+    root, _ = path.splitext(mesh_file)
+    ext = '.med' if outformat == 'MED' else '.slf'
+    mesh_file2 = f'hermes-{root}-from-{fformat.lower()}{ext}'
     if path.exists(mesh_file2):
         remove(mesh_file2)
-    print("Opening Serafin file {}".format(mesh_file2))
+    print(f'Opening {outformat} file {mesh_file2}')
     myfile2 = HermesFile(mesh_file2, outformat, 'w')
 
     print("Importing data")
     myfile2.import_from(myfile)
-
-    str_file = str(myfile)
 
     myfile.close()
     myfile2.close()

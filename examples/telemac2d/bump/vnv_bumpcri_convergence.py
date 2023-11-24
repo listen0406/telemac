@@ -63,7 +63,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Numerical schemes tested:
         self.treatment_of_the_linear_system = 2
-        self.FE_schemes = ['CHARAC', 'N', 'PSI', 'LIPS', 'NERD', 'ERIA']
+        self.FE_schemes = ['CHARAC', 'N', 'PSI', 'LIPS', 'PC1', 'PC2', 'NERD', 'ERIA']
         self.FV_schemes = ['ROE', 'KIN1', 'KIN2', 'HLLC1', 'HLLC2', 'WAF']
         self.schemes = self.FE_schemes + self.FV_schemes
 
@@ -80,6 +80,12 @@ class VnvStudy(AbstractVnvStudy):
         elif scheme == 'LIPS':
             cas.set('TYPE OF ADVECTION', [5, 5])
             cas.set('SCHEME OPTION FOR ADVECTION OF VELOCITIES', 4)
+        elif scheme == 'PC1':
+            cas.set('TYPE OF ADVECTION', [5, 5])
+            cas.set('SCHEME OPTION FOR ADVECTION OF VELOCITIES', 2)
+        elif scheme == 'PC2':
+            cas.set('TYPE OF ADVECTION', [5, 5])
+            cas.set('SCHEME OPTION FOR ADVECTION OF VELOCITIES', 3)
         elif scheme == 'NERD':
             cas.set('TYPE OF ADVECTION', [14, 5])
             cas.set('TREATMENT OF THE LINEAR SYSTEM', 2)

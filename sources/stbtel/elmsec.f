@@ -6,49 +6,37 @@
      &  IHAUT, NVAR, H, WORK, NEW, STD, NGEO, TEXTE )
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2                     A. CABAL / P. LANG SOGREAH
+! STBTEL V5P2
 !***********************************************************************
 !
-!     FONCTION  :  ELIMINATION DES ELEMENTS SECS DU MAILLAGE
+!brief    Removing dried-up elements
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   X,Y          |<-->| COORDONNEES DU MAILLAGE .
-! |   IKLE         |<-->| NUMEROS GLOBAUX DES NOEUDS DE CHAQUE ELEMENT
-! |   NCOLOR       |<-->| TABLEAU DES COULEURS DES POINTS DU MAILLAGE
-! | ELPSEC         | -->| INDICATEUR ELIMIN. DES ELEMENTS PARTIELLEMENT SECS
-! | SEUSEC         | -->| VALEUR POUR LA DEFINITION SECHERESSE
-! | ISDRY(NELMAX)  |<-- | TAB INDICATEUR ELEMENTS SECS
-! |                |    | = 1 POINT TOUJOURS SEC,
-! |                |    | = 0 SOUS SEUSEC M D'EAU AU MOINS POUR 1 PAS DE TEMPS
-! | IHAUT          | -->| NUM D'ORDRE DE LA VARIABLE HAUT D'EAU DANS FICH TEL2D
-! | NVAR           | -->| NB DE VAR STOCKEES DANS LE FICHIER TEL2D
-! | H              | -->| TABLEAU DES HAUTEURS D'EAU
-! | WORK           | -->| TABLEAU (REAL) DE TRAVAIL
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |
-! |    MESH        | -->| TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       |<-->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       |<-->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |  FICH:         |    |
-! |    NRES        |--> | NUMERO DU CANAL DU FICHIER DE SERAFIN
-! |    NGEO       |--> | NUMERO DU CANAL DU FICHIER MAILLEUR
-! |    NLIM      |--> | NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
-! |    NFO1      |--> | NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
-! APPELE PAR : STBTEL
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| NBPB          |<--| Number of nodes to be deleted
+!| NUMPB         |-->| Node numbers to be deleted
+!| X,Y           |<--| Coordinates
+!| IKLE          |-->| Connectivity matrix
+!| MESH          |<--| Mesh
+!| NDP           |-->| Number of nodes per element
+!| NPOIN         |<--| Total number of nodes in the mesh
+!| NELEM         |<--| Total number of element in the mesh
+!| NPMAX         |-->| Actual size of the node-based x and y arrays
+!|               |   | (NPMAX = NPOIN + 0.1*NELEM)
+!| NCOLOR        |<--| Array of node colours
+!| ELPSEC        |<--| Elimin marker for virtually dried up elements
+!| SEUSEC        |-->| Threshold defining wet/dry values
+!| ISDRY(NELMAX) |-->| Marker for virtually dried up elements
+!|               |   | = 1 node always dry,
+!|               |   | = 0 below seusec at least for 1 time step
+!| IHAUT         |-->| Index for the variable water depth in the selafin
+!| NVAR          |-->| Number of variables in the selfin
+!| H             |-->| Water depth
+!| WORK          |-->| Working array
+!| NRES          |-->| Index refering to the serafin file
+!| NGEO          |-->| Index refering to the mesh generator file
+!| NLIM          |-->| Index refering to the dynam file
+!| NFO1          |-->| Index refering to the triangle trigrid file
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX,NPMAX,FFORMAT
@@ -69,7 +57,7 @@
       CHARACTER(LEN=32), INTENT(IN) :: TEXTE(NVAR)
 !
 !
-!     VARIABLES LOCALES
+!     LOCAL VARIABLES
 !
       INTEGER I, IEL, NPDT, NPSEC, NSEC
       INTEGER J, NELI, IERR
@@ -83,15 +71,15 @@
         WRITE(LU,2013)
         RETURN
       ENDIF
-!     INITIALISATION DU TABLEAU ISDRY : PAS DEFAUT TOUS SECS
+!     INITIALISATION OF ISDRY : EVERYTHING DRY BY DEFAULT
       DO I = 1, NPOIN
         ISDRY(I) = 1
       ENDDO
-!     LECTURE DES RESULTATS TELEMAC ET REMPLISSAGE DU TABLEAU ISDRY
+!     LOADING SELFIN VALUE INTO ISDRY
 !     -------------------------------------------------------------
 
 !     -----------------------
-!     ON RESSORT SI LE FICHIER NE CONTENAIT AUCUN PAS DE TEMPS
+!     GETTING OUT IF NO TIME STEP
       CALL GET_DATA_NTIMESTEP(FFORMAT, NGEO, NPDT, IERR)
       CALL CHECK_CALL(IERR, 'ELMSEC:GET_DATA_NTIMESTEP')
 
@@ -118,41 +106,41 @@
       ENDDO
       WRITE(LU,2000) TPSFIN(1), NPSEC, SEUSEC
 !
-!     TEST DES ELEMENTS SECS OU PARTIELLEMENTS SECS
+!     TESTING DRY/WET ELEMENTS
 !     ---------------------------------------------
       NPSEC = 0
       NSEC = 0
 !
-!     PARCOURS DES ELEMENTS
+!     LOOP OVER ELEMENTS
       DO IEL = 1, NELEM
         NP1 = IKLE(IEL, 1)
         NP2 = IKLE(IEL, 2)
         NP3 = IKLE(IEL, 3)
         ISECH = ISDRY(NP1) * ISDRY(NP2) * ISDRY(NP3)
-!       SI ISECH (PRODUIT) = 1 ELEMENT IEL TOUJOURS SEC
+!       IF ISECH (PRODUCT) = 1 ELEMENT IEL ALWAYS DRY
         IF (ISECH.EQ.1) THEN
-!         POSITIONNE A 0 TOUS LES NUMEROS DES POINTS DE L'ELEMENT
+!         SET TO 0 ALL NODES OF THE ELEMENT
           NSEC = NSEC + 1
           IKLE(IEL, 1) = 0
           IKLE(IEL, 2) = 0
           IKLE(IEL, 3) = 0
         ELSE
           IF (ELPSEC) THEN
-!         TEST SI ELEMENT PARTIELLEMENT SEC
+!         TEST IF THE ELEMENT PARTLY DRY
             ISECH =  ISDRY(NP1) + ISDRY(NP2) + ISDRY(NP3)
             IF (ISECH.GE.1) THEN
-!             ELEMENT PARTIELLEMENT SEC A ELIMINER
-!             POSITIONNE A 0 TOUS LES NUMEROS DES POINTS DE L'ELEMENT
+!             PARTLY DRY ELEMENT TO BE REMOVED
+!             SET TO ZERO ALL NODES OF THE ELEMENTS
               IKLE(IEL, 1) = 0
               IKLE(IEL, 2) = 0
               IKLE(IEL, 3) = 0
               NPSEC = NPSEC + 1
             ENDIF
-!           FIN SI ELIMINATION PART. SECS
+!           END LOOP REMOVING PARTLY DRIED ELEMENTS
           ENDIF
         ENDIF
       ENDDO !IEL
-!     FIN PARCOURS DE TOUS LES ELEMENTS
+!     END LOOP OVER ALL ELEMENTS
       IF (NSEC.EQ.0) THEN
         WRITE(LU,2002)
       ELSE IF (NSEC.EQ.1) THEN
@@ -171,14 +159,14 @@
         ENDIF
       ENDIF
 !
-!     S'IL N'Y A PAS D'ELEMENTS SECS OU P.SECS ON S'EN VA
+!     EXIT IF THERE ARE NO DRIED OR PARTLY DRIED ELEMENT
       IF ((NSEC.EQ.0) .AND. (NPSEC.EQ.0)) RETURN
 !
-!     ELIMINATION DES ELEMENTS SECS ET PARTIELLLEMENT SECS
+!     REMOVAL OF DRIED OR PARTLY DRIED ELEMENTS
 !     ---------------------------------------------
       NELI = 0
       IEL = 1
-!     POUR CHAQUE ELEMENT FAIRE
+!     FOR EACH ELEMENT DO
  20   CONTINUE
         IF ((IKLE(IEL, 1).EQ.0).AND.(IKLE(IEL, 2).EQ.0).AND.
      &     (IKLE(IEL, 3).EQ.0)) THEN
@@ -192,7 +180,7 @@
           IEL = IEL + 1
         ENDIF
       IF (IEL .LE. NELEM-NELI) GOTO 20
-!     FIN POUR CHAQUE ELEMENT
+!     END LOOP FOR EACH ELEMENT
 !
       IF (NELI .LE. 0) THEN
         WRITE(LU,2008)
@@ -202,8 +190,8 @@
 !
       NELEM = NELEM - NELI
 !
-!     ELIMINATION DES POINTS NE FAISANT PLUS PARTIE DU MAILLAGE
-!     REUTILISATION DE ISDRY POUR MARQUER LES POINTS NON UTILISEES
+!      REMOVING NODES NOT IN THE MESH ANYMORE
+!      REUSE OF ISDRY TO MARK UNUSED NODES
 !     ---------------------------------------------
       DO I = 1, NPOIN
         ISDRY(I) = 0
@@ -218,7 +206,7 @@
 !
       NELI = 0
       I = 1
-!     POUR CHAQUE POINT FAIRE
+!     FOR EACH NODE - DO
       DO I = 1, NPOIN
         IF (ISDRY(I) .EQ.0) THEN
           NELI = NELI + 1
@@ -227,17 +215,16 @@
           NEW(I) = I - NELI
         ENDIF
       ENDDO
-!     FIN POUR CHAQUE POINT
+!     END LOOP FOR EACH NODE
 !
       NELI = 0
       I = 1
-!     POUR CHAQUE POINT FAIRE
+!     FOR EACH NODE - DO
  30   CONTINUE
       IF (ISDRY(I).EQ.0) THEN
-!       POINT I  A ELIMINER
-!       WRITE(LU,*) 'POINT A ELIMINER',I,':',X(I),Y(I),NCOLOR(I)
+!       NODE I TO BE REMOVED
         NELI = NELI + 1
-!       DECALAGE DANS LE TABLEAU DES POINTS
+!       SLIDING NODE RECORDS
         DO J = I, NPOIN - NELI
           X(J) = X(J+1)
           Y(J) = Y(J+1)
@@ -252,7 +239,7 @@
         I = I + 1
       ENDIF
       IF (I .LE. NPOIN - NELI) GOTO 30
-!     FIN POUR CHAQUE POINT
+!     END LOOP FOR EACH NODE
       IF (NELI .LE. 0) THEN
         WRITE(LU,2010)
       ELSE
@@ -260,7 +247,7 @@
       ENDIF
       NPOIN = NPOIN - NELI
 !
-!     ON REPERCUTE LA RENUMEROTATION DANS IKLE
+!     RETRACE NUMBERING IN IKLE
 !     ----------------------------------------
       DO IEL = 1, NELEM
         J = IKLE(IEL,1)

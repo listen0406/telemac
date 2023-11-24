@@ -5,27 +5,24 @@
      &(X,Y,W,IKLE,NBOR,TRAV1,TRAV2,TAB,NCOLOR,COLOR,NPTFR)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2                   19/04/91  J-C GALLAND  (LNH)
-!                                           19/02/93  J-M JANIN    (LNH)
+! STBTEL  V5P2
 !***********************************************************************
 !
-! FONCTION : DECOUPAGE DES TRIANGLES SURCONTRAINTS :
-!            ILS SONT COUPES EN TROIS PAR AJOUT D'UN POINT A
-!            LEUR BARYCENTRE
+!brief    Splitting over-constrained triangles in 3 trinagles
+!+           adding a node at its barycentre location
 !
-!
-!-----------------------------------------------------------------------
-!| X,Y         |<->| COORDONNEES DU MAILLAGE .
-!| IKLE        |<->| LISTE DES POINTS DE CHAQUE ELEMENT
-!| TRAV1,2     |<->| TABLEAUX DE TRAVAIL
-!| TAB         |<->| TABLEAU DE TRAVAIL
-!| NCOLOR      |<->| TABLEAU DES COULEURS DES POINTS
-!| COLOR       |<->| STOCKAGE COULEURS DES NOEUDS SUR FICHIER GEO
-!| NPOIN       |-->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-!| NELEM       |-->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-!| NELMAX      |-->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-!|             |   | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-!-----------------------------------------------------------------------
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| X,Y       |-->| Mesh coordinates
+!| IKLE      |<->| Connectivity
+!| TRAV1,2   |<->| Working arrays
+!| TAB       |<->| Working arrays
+!| NCOLOR    |<--| Array of node colours
+!| COLOR     |<->| Whether node colours are stored within the geo
+!| NPOIN     |<--| Total number of nodes in the mesh
+!| NELEM     |<--| Total number of element in the mesh
+!| NPMAX     |-->| Actual size of the node-based x and y arrays
+!|           |   | (npmax = npoin + 0.2*nelem)
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX
@@ -43,7 +40,7 @@
 !
 !
 !=======================================================================
-! CALCUL DU NOMBRE DE POINTS ET ELEMENTS VOISINS
+!     COMPUTE THE NUMBER OF NEIGHBOURING NODES AND ELEMENTS
 !=======================================================================
 !
       DO IPOIN = 1,NPOIN
@@ -61,7 +58,7 @@
       ENDDO
 !
 !=======================================================================
-! RENUMEROTATIONS DES POINTS SUIVANT ORDRE CROISSANT DE VOISINS
+!     RENUMBER NODES FOLLOWING THE INCREASING ORDER OF ITS NEIGHBOURS
 !=======================================================================
 !
       TABMAX = 0
@@ -92,7 +89,7 @@
       ENDDO
 !
 !=======================================================================
-! MODIFICATIONS CORRESPONDANTES DANS LES DIFFERENTES VARIABLES
+!     ASSOCIATED MODIFICATIONS TO VARIOUS VARIABLES
 !=======================================================================
 !
       DO IPOIN = 1,NPOIN

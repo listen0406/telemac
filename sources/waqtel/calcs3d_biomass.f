@@ -6,7 +6,7 @@
      &   T1,T2,T3,T4,T5,T6)
 !
 !***********************************************************************
-! WAQTEL   V8P4
+! WAQTEL   V8P5
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR PHYTOPLANKTONIC BIOMASS WAQ PROCESS
@@ -169,12 +169,16 @@
 !      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_POR)%P,Y=T1,Z=T2          )
       CALL OS( 'X=X-Y   ' ,X=T1,Y=T2                                )
       CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_POR)%P,Y=T1   ,C=SECTODAY )
-!     SURFACE SOURCES
-      DO I=1,NPOIN2
-        J=(NPLAN-1)*NPOIN2+I
-        TEXP%ADR(IND_POR)%P%R(J) = TEXP%ADR(IND_POR)%P%R(J) -
-     &          SECTODAY * WPOR
-      ENDDO
+!     FROM V8P5:
+!     5 FOLLOWING LINES TEMPORARILY COMMENTED IN 3D AS LONG AS A CORRECT
+!     SOLUTION HAS NOT BEEN FOUND (SEDIMENTATION MAY HAVE BEEN DONE
+!     LAYER BY LAYER OR SOMETHING ELSE BUT NOT FOR 1 SINGLE LAYER,
+!     TO BE INVESTIGATED)
+!      DO I=1,NPOIN2
+!        J=(NPLAN-1)*NPOIN2+I
+!        TEXP%ADR(IND_POR)%P%R(J) = TEXP%ADR(IND_POR)%P%R(J)
+!     &                           - SECTODAY*WPOR*TN%ADR(IND_POR)%P%R(J)
+!      ENDDO
 !
 !     FOURTH TRACER [NO3] (IND_NO3)
 !
@@ -194,11 +198,16 @@
 !      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_NOR)%P,Y=T1,Z=T2          )
       CALL OS( 'X=X-Y   ' ,X=T1,Y=T2                                )
       CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_NOR)%P,Y=T1   ,C=SECTODAY )
-      DO I=1,NPOIN2
-        J=(NPLAN-1)*NPOIN2+I
-        TEXP%ADR(IND_NOR)%P%R(J) = TEXP%ADR(IND_NOR)%P%R(J) -
-     &          SECTODAY * WNOR
-      ENDDO
+!     FROM V8P5:
+!     5 FOLLOWING LINES TEMPORARILY COMMENTED IN 3D AS LONG AS A CORRECT
+!     SOLUTION HAS NOT BEEN FOUND (SEDIMENTATION MAY HAVE BEEN DONE
+!     LAYER BY LAYER OR SOMETHING ELSE BUT NOT FOR 1 SINGLE LAYER,
+!     TO BE INVESTIGATED)
+!      DO I=1,NPOIN2
+!        J=(NPLAN-1)*NPOIN2+I
+!        TEXP%ADR(IND_NOR)%P%R(J) = TEXP%ADR(IND_NOR)%P%R(J)
+!     &                           - SECTODAY*WNOR*TN%ADR(IND_NOR)%P%R(J)
+!      ENDDO
 !
 !     MASS BALANCE: MASS ADDED BY EXPLICIT TERMS
 !                   (IMPLICIT PART IS ADDED IN CVDFTR)

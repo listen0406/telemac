@@ -24,7 +24,7 @@
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
 / INTEGER INDEX USED: 1-40,42-43,45-77,79-82,84-87,89-92,95-101,103-127 OUT OF 119
-/ REAL INDEX USED: 1-6,8-42,51-69,71-107 OUT OF  97
+/ REAL INDEX USED: 1-6,8-42,51-107 OUT OF  98
 / LOGICAL INDEX USED: 1-2,5-27,31-34,51-51,58-61,68-72,75-87,90-93 OUT OF  56
 / STRING INDEX USED: 1-4,6-11,13-14,16-23,28-53,55-60,62-79,83-95,98-98,100-103 OUT OF  88
 /
@@ -1280,7 +1280,7 @@ NOM1 = 'FORMATTED RESULTS FILE'
 TYPE = STRING
 INDEX = 75
 TAILLE = 1
-SUBMIT = 'T3DRFO-WRITE;T3DRFO;FACUL;ASC;ECR;PARAL'
+SUBMIT = 'T3DRFO-WRITE;T3DRFO;FACUL;ASC;ECR;SCAL'
 DEFAUT = ''
 DEFAUT1 = ''
 MNEMO = 'T3D\_FILES(T3DRFO)\%NAME'
@@ -2323,6 +2323,24 @@ taking into account of the tide (tide generator force and/or the tidal
 boundary conditions).
 Also used with drogues, heat exchange with atmosphere,
 chaining with DELWAQ.'
+/
+NOM = 'TEMPS INITIAL'
+NOM1 = 'INITIAL TIME'
+TYPE = REAL
+INDEX = 70
+TAILLE = 1
+DEFAUT = 0.
+DEFAUT1 = 0.
+MNEMO = 'AT0'
+RUBRIQUE =
+'PARAMETRES GENERAUX';'TEMPS';''
+RUBRIQUE1 =
+'GENERAL PARAMETERS';'TIME';''
+NIVEAU = 0
+AIDE =
+'Temps initial de la simulation (en secondes).'
+AIDE1 =
+'Initial time of the computation (in seconds).'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 2.2-LOCATION

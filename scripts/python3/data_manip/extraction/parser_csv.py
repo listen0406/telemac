@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 r"""@author TELEMAC-MASCARET Consortium
 
     @brief Tools for handling ASCII data files (such as CSV) in python.

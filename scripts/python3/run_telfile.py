@@ -71,9 +71,9 @@ def tel2tom_parser(subparser):
                         help="Second file boundary file")
 
     parser.add_argument("--t2d-contour", default=None,
-                        help="Polygon to apply to Telemac2d file")
+                        help="Polygonal zone to keep in Telemac2d")
     parser.add_argument("--tom-contour", default=None,
-                        help="Polygon to apply to Tomawac file")
+                        help="Polygonal zone to exclude in Tomawac")
 
     return subparser
 
@@ -293,7 +293,8 @@ def alter_parser(subparser):
             "--rotate",
             dest="rotate", type=float,
             default=None,
-            help="Angle of rotation (counter clockwise) to apply in degree")
+            help="Angle of rotation (counter clockwise) to apply in degree\
+                  If VELOCITY is present it will be rotated too")
     group.add_argument(\
             "--rotation-point",
             dest="rot_pt", type=float, nargs=2,

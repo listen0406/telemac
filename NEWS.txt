@@ -1,6 +1,76 @@
 Latest developments on main
 ===========================
 
+COURLIS: fix wrong integration of historical numerical scheme for bedload from
+now named adaptative scheme, add a new one "Finite Volume Upwind scheme" and a
+new option to define control cells of the scheme chosen (colocated with
+hydraulic or staggered).
+New keywords for COURLIS:
+ - SCHEMA NUMERIQUE POUR LE CHARRIAGE to choose the numerical scheme for
+bedload
+ - DEFINITION DES VOLUMES DE CONTROLE POUR LE CHARRIAGE to choose the
+definition of control cells
+
+WAQTEL: fix reaeration + degassing enabled for O2 in 2D
+
+WAQTEL: fix wrong implementation of 3D equations in EUTRO, BIOMASS and O2:
+- benthic flux applied at the bottom layer (EUTRO+O2)
+- reaeration + degassing enabled (EUTRO+O2)
+- unit consistency (EUTRO+O2)
+- temporary disabling of sedimentation velocities for N, P (EUTRO+BIOMASS)
++ Organic Load (EUTRO)
+
+WAQTEL: fix wrong implementation of 3D equations in MICROPOL
+
+GAIA: Add a new test case to check the cohesive erosion and deposition
+fluxes with an analytical solution
+
+BIEF: fix the overflow of paraco message tags
+
+PYTHON: fix the generation of the API and Hermes Python wrappers when using the
+latest versions of F2PY (1.24.x and above).
+
+PYTHON: New option for compile_telemac.py --check that checks the coding
+convention (replacing check_code.sh)
+
+PYTHON: Correctiong telemac_file.get_horizontal_slices was not working with
+float + issue in code
+
+KHIONE: Kills wrong thermal term from ice cover to water
+
+TELAPY: Correcting issue for mpi_get when on interface point
+
+PYTHON: If a rotation is asked with run_telfile.py alter the velocity is rotated
+
+KHIONE: seeding deactivated when water temperature is higher than 0
+
+TELEMAC-2D/WAQTEL: fix call to METEO at initial time step when coupling
+TELEMAC-2D with WAQTEL
+
+STBTEL: fix a long-standing regression that prevented dry elements from being
+suppressed since V7P0
+
+TELEMAC-2D/TELEMAC-3D: new keyword INITIAL TIME (default = 0.)
+to enable to change it outside CONDIN and CONDIM subroutines
+
+TOMAWAC : There mustn't be bottom friction for infinite depth.
+
+WAQTEL: fix computation of air density in thermal exchange formula in 3D
+(exchange_with_atmosphere.f)
+
+TELEMAC-3D: fix tracers not initialised correctly if continuing a 2D computation
+
+TELEMAC-3D: fix the loss of accuracy when continuing computation with
+k-epsilon or k-omega turbulence model + hydrostatic version
+
+TELEMAC-3D: fix the loss of accuracy when continuing computation with
+k-omega turbulence model
+
+Python: fix errors with latest versions of NumPy and Matplotlib
+
+TELEMAC-3D: fix the loss of accuracy when continuing computation with
+Spalart-Allmaras turbulence model
+
 TOMAWAC: add surface rollers energy balance
 New keywords:
  - SURFACE ROLLERS
@@ -86,8 +156,7 @@ GAIA: RESTART MODE for GAIA like in TELEMAC-2D and TELEMAC-3D
 GAIA: Add a feature to skip bed updates in a first period of the simulation.
 New keyword: SPINUP TIME FOR BED UPDATING.
 
-TELEMAC3D: TELEMAC-3D was not correctly giving the wind to TOMAWAC.
-
+TELEMAC-3D: TELEMAC3D was not correctly giving the wind to TOMAWAC.
 It was using TOM2TEL instead of TEL2TOM.
 
 Python: Fix url of Corine Land Cover (CLC) database and possibility to use

@@ -6,43 +6,19 @@
      & SHP,ELT,NPMAX,CORR,LEVEL)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL  V7.2                 J-M JANIN   (LNH) 30 87 72 84
-! ORIGINE   : TELEMAC
+! STBTEL    V7P2
 !***********************************************************************
 !
-!     FONCTION  :  DIVISION PAR 4 DE TOUTES LES MAILLES
-!
-!
-!
-!
-!
-!history  J-M HERVOUET (JUBILADO)
-!+        24/10/2016
-!+        V7P2
-!+   Optimisation in the case of splitting of all elements.
-!
-!history  A. LEROY (EDF LAB, LNHE)
-!+        27/10/2016
-!+        V7P2
-!+   Adding optional variables CORR and LEVEL for the automatic
-!+   refinement procedure.
+!brief    dividing all elements in 4 elements
 !
 !-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   X,Y          |<-->| COORDONNEES DU MAILLAGE .
-! |   IKLE         |<-->| NUMEROS GLOBAUX DES NOEUDS DE CHAQUE ELEMENT
-! |   NCOLOR       |<-->| TABLEAU DES COULEURS DES POINTS DU MAILLAGE
-! |   NPOIN        |<-->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |   NELEM        |<-->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |   NELMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
-! APPELE PAR : STBTEL
-!***********************************************************************
+!| X,Y            |<->| Mesh coordinates
+!| IKLE           |<->| Connectivity table
+!| NCOLOR         |<->| Array of node colours
+!| NPOIN          |<->| New number of nodes after split
+!| NELEM          |<->| New number of elements after split
+!| NELMAX         |<->| Effective sizes of relevant arrays
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -464,7 +440,7 @@
       ENDIF
 !
 !=======================================================================
-!  SORTIE LISTING
+!     LISTING PRINTOUT
 !=======================================================================
 !
       WRITE(LU,50) NPOIN,NELEM

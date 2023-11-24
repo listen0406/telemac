@@ -204,11 +204,11 @@ def subdivide_mesh4(ikle, meshx, meshy):
     ipoin = len(meshx)
     iedge = len(edges)
     # you subdivide every elements b_y 4
-    jkle = np.zeros((ielem*4, 3), dtype=np.int)
+    jkle = np.zeros((ielem*4, 3), dtype=int)
     # you add one point on every edges
-    meshj = np.zeros((iedge, 2), dtype=np.int)
+    meshj = np.zeros((iedge, 2), dtype=int)
     # n_o 3-node interpolation not necessary
-    meshk = np.array([], dtype=np.int)
+    meshk = np.array([], dtype=int)
 
     # ~~> Lookup tables for node numbering on common edges
     p_a, p_b = edges.T
@@ -246,7 +246,7 @@ def subdivide_mesh4(ikle, meshx, meshy):
     meshy[ipoin:] = np.sum(meshy[meshj], axis=1)/2.
     neighbours = Triangulation(meshx, meshy, jkle).get_cpp_triangulation()\
                                                   .get_neighbors()
-    jpobo = np.zeros(ipoin+iedge, np.int)
+    jpobo = np.zeros(ipoin+iedge, int)
     for n in range(ielem*4):
         s_1, s_2, s_3 = neighbours[n]
         e_1, e_2, e_3 = jkle[n]
@@ -281,11 +281,11 @@ def subdivide_mesh3(ikle, meshx, meshy):
     _ = len(edges)
     isbnd = 3*ielem - np.count_nonzero(neighbours+1)
     # you subdivide every elements b_y 3 swap + boundary edges
-    jkle = np.zeros((ielem*3+isbnd, 3), dtype=np.int)
+    jkle = np.zeros((ielem*3+isbnd, 3), dtype=int)
     # you add one point in the middle of every triangle
-    meshk = np.zeros((ielem, 3), dtype=np.int)
+    meshk = np.zeros((ielem, 3), dtype=int)
     # you add one point on every boundary edges
-    meshj = np.zeros((isbnd, 2), dtype=np.int)
+    meshj = np.zeros((isbnd, 2), dtype=int)
 
     # ~~> Lookup tables for node numbering on common edges
     p_a, _ = edges.T
@@ -385,7 +385,7 @@ def subdivide_mesh3(ikle, meshx, meshy):
     neighbours = Triangulation(meshx, meshy, jkle).get_cpp_triangulation()\
                                                   .get_neighbors()
     # ~~> Reset ipobo while you are at it
-    jpobo = np.zeros(ipoin+ielem+isbnd, np.int)
+    jpobo = np.zeros(ipoin+ielem+isbnd, int)
 
     for n in range(ipoin+ielem+isbnd):
         s_1, s_2, s_3 = neighbours[n]
@@ -601,7 +601,7 @@ def slice_mesh(polyline, ikle, meshx, meshy, tree=None):
         nbneighs = min(8, len(ikle))
         # ~~> Filter closest 8 elements (please create a good mesh) a_s a halo
         # around the polyline
-        halo = np.zeros((nbpoints, nbneighs), dtype=np.int)
+        halo = np.zeros((nbpoints, nbneighs), dtype=int)
         for i in range(nbpoints):
             _, elem = tree.query(rsmpline[i], nbneighs)
             halo[i] = elem
@@ -661,7 +661,7 @@ def tessellate_poly(i2s, debug=True):
         print('     +> Ensuring clockwisiness of input polygons')
     if debug:
         print('        - Distinguishing the outter polygon')
-    pol_areas = np.zeros(len(i2s.poly), dtype=np.float)
+    pol_areas = np.zeros(len(i2s.poly), dtype=float)
     if debug:
         pbar = ProgressBar(maxval=i2s.npoin).start()
     for ipoly in range(len(i2s.poly)):
@@ -695,11 +695,11 @@ def tessellate_poly(i2s, debug=True):
     meshx = np.zeros(i2s.npoin)
     meshy = np.zeros(i2s.npoin)
     pol_edges = []
-    pol_nbres = np.zeros(i2s.npoin, dtype=np.int)
+    pol_nbres = np.zeros(i2s.npoin, dtype=int)
     cpt = 0
     if debug:
         pbar = ProgressBar(maxval=i2s.npoin).start()
-    values = np.arange(len(i2s.poly), dtype=np.int)[np.argsort(pol_areas)][::-1]
+    values = np.arange(len(i2s.poly), dtype=int)[np.argsort(pol_areas)][::-1]
     for ipoly in values:
         edges = []
         # number the edges
@@ -708,9 +708,9 @@ def tessellate_poly(i2s, debug=True):
         meshy[cpt:cpt+lpt] = i2s.poly[ipoly].T[1][:lpt]
         pol_nbres[cpt:cpt+lpt] = ipoly
         if i2s.type[ipoly] == 0:
-            edges = np.arange(len(i2s.poly[ipoly]), dtype=np.int) + cpt
+            edges = np.arange(len(i2s.poly[ipoly]), dtype=int) + cpt
         elif i2s.type[ipoly] == 1:
-            edges = np.arange(len(i2s.poly[ipoly])+1, dtype=np.int) + cpt
+            edges = np.arange(len(i2s.poly[ipoly])+1, dtype=int) + cpt
             edges[-1] = edges[0]
         cpt += len(i2s.poly[ipoly])
         if debug:
@@ -948,13 +948,13 @@ def tessellate_poly(i2s, debug=True):
         print('        - Identifying and removing who is out')
     # pol_main is the domain boundary. The others are islands
     tri_inside = np.ones(len(ikle2), dtype=bool)
-    tri_mask = np.arange(len(ikle2), dtype=np.int)\
+    tri_mask = np.arange(len(ikle2), dtype=int)\
               [np.equal(*pol_nbres[np.sort(ikle2).T[0::2]])]
     pkle2 = pol_nbres[ikle2.T[0]]
     cpt = 0
     if debug:
         pbar = ProgressBar(maxval=len(i2s.poly)).start()
-    values = np.arange(len(i2s.poly), dtype=np.int)[np.argsort(pol_areas)][::-1]
+    values = np.arange(len(i2s.poly), dtype=int)[np.argsort(pol_areas)][::-1]
     for ipoly in values:
         poly_path = mplPath.Path(i2s.poly[ipoly])
         pol_mask = np.equal(ipoly, pkle2[tri_mask])
@@ -974,7 +974,7 @@ def tessellate_poly(i2s, debug=True):
 
     if debug:
         print('     +> set ipobo')
-    ipob2 = np.arange(i2s.npoin, dtype=np.int) + 1
+    ipob2 = np.arange(i2s.npoin, dtype=int) + 1
 
     return ikle2, ipob2, meshx, meshy
 
@@ -1030,7 +1030,7 @@ def cross_check_boundaries(meshx, meshy, ikle2, ipob0, debug=True):
     _ = Triangulation(meshx, meshy, ikle2).get_cpp_triangulation()\
                                                   .get_neighbors()
     crosspts = np.where(ipob0 == 4)[0]
-    sout = - np.ones(len(crosspts), dtype=np.int)
+    sout = - np.ones(len(crosspts), dtype=int)
     eout = np.extract(np.any(ipob0[ikle2] == 4, axis=1), np.arange(len(ikle2)))
     for i in range(len(crosspts)):
         if debug:
@@ -1048,7 +1048,7 @@ def cross_check_boundaries(meshx, meshy, ikle2, ipob0, debug=True):
                 kout = 1
         sout[i] = eout[np.where(ikle2[eout] == crosspts[i])[0][kout]]
         # removing only one of the elements
-    mask = np.ones(len(ikle2), dtype=np.bool)
+    mask = np.ones(len(ikle2), dtype=bool)
     mask[sout] = False
 
     return ikle2[mask]
@@ -1080,7 +1080,7 @@ def get_ipobo(meshx, meshy, ikle2, debug=True):
     # ~~> define ipobo from a_n arbitrary start point
     if debug:
         print('        - set')
-    ipob2 = np.zeros(len(meshx), dtype=np.int)
+    ipob2 = np.zeros(len(meshx), dtype=int)
     iptfr = 0
     for point in pbounds:
         for n in point[1:]:
@@ -1097,7 +1097,7 @@ def show_boundary_nodes(meshx, meshy, ikle2, debug=True):
     tri_neigh = Triangulation(meshx, meshy, ikle2).get_cpp_triangulation()\
                                                   .get_neighbors()
     # ~~> check boundary nodes
-    ipob0 = np.zeros(len(meshx), dtype=np.int)
+    ipob0 = np.zeros(len(meshx), dtype=int)
     pbar = ProgressBar(maxval=len(ikle2)).start()
     for i in range(len(ikle2)):
         if tri_neigh[i, 0] < 0:
@@ -1122,7 +1122,7 @@ def show_node_connections(meshx, meshy, ikle2, debug=True):
     tri_edges = Triangulation(meshx, meshy, ikle2).get_cpp_triangulation()\
                                                   .get_edges()
     # ~~> count node connections
-    ipob1 = np.zeros(len(meshx), dtype=np.int)
+    ipob1 = np.zeros(len(meshx), dtype=int)
     for edge in tri_edges:
         ipob1[edge] += 1
 
@@ -1236,7 +1236,7 @@ def remove_extra_nodes(meshx, meshy, ikle2, debug=True):
     #   for i = 1,npoin3: Fwrite(i) = Fread(knolg(i)) and is ordered
     knolg = np.sort(np.unique(np.ravel(ikle2), return_index=True)[0])
     knogl = dict(zip(knolg, range(len(knolg))))
-    likle = - np.ones_like(ikle2, dtype=np.int)
+    likle = - np.ones_like(ikle2, dtype=int)
     if debug:
         print('        - renumbering connectivity')
         pbar = ProgressBar(maxval=len(ikle2)).start()
@@ -1267,15 +1267,15 @@ def map_thin_plate_spline(meshx, meshy, bathx, bathy, bathz, npoin,
         print('     +> creating a proximity tree')
     tree = cKDTree(np.column_stack((bathx, bathy)))
     # ~~> mask for the proximity points
-    mask = np.zeros(npoin, dtype=np.int)
+    mask = np.zeros(npoin, dtype=int)
 
-    varsor = np.zeros(len(meshx), dtype=np.float)
+    varsor = np.zeros(len(meshx), dtype=float)
 
     if debug:
         print('     +> thin plate spline mapping')
         pbar = ProgressBar(maxval=len(meshx)).start()
-    mat_a = np.zeros((npoin+3, npoin+3), dtype=np.float)
-    row = np.zeros(npoin+3, dtype=np.float)
+    mat_a = np.zeros((npoin+3, npoin+3), dtype=float)
+    row = np.zeros(npoin+3, dtype=float)
     for j in range(len(meshx)): # TODO: parallel implementation
         # ~~> subset of points
         mask = tree.query([meshx[j], meshy[j]], npoin)[1]   # indices
@@ -1475,7 +1475,7 @@ Tools for editing, sampling and interpolating through triangular meshes.
                                  debug=True)
         slf.ipob3 = slf.ipob2
 
-    varsor = np.zeros(len(slf.meshx), dtype=np.float)
+    varsor = np.zeros(len(slf.meshx), dtype=float)
     if options.mappping:
         mapp = Selafin(options.mapping)
         npoin = min(20, mapp.npoin2)
