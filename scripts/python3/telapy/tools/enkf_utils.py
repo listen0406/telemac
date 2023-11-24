@@ -757,6 +757,7 @@ class EnKF:
         @params ens_obs (EnsObs) ensemble observation dictionary
         @params mean_obs (EnsObs) mean run observation dictionary
         """
+        # print('>>>>>>>>>> START - set_mean_quantities() <<<<<<<<<<<<')
         for v in ens_obs.vars:
             for t in ens_obs.times_list(v):
                 slot = ens_obs[v][t]
@@ -770,6 +771,9 @@ class EnKF:
                             epsilon = ens_obs['Properties']['Chan Vese']['epsilon']
 
                 if 'Hx mean' in slot and 'Hx' in mean_obs[v][t]:
+                    # print('>>>>>>>>>> True { Hx mean in slot and Hx in mean_obs[v][t] } True <<<<<<<<<<<<')
+                    # print(t, ' - Hx mean from slot:', slot['Hx mean'].shape, np.unique(slot['Hx mean']))
+                    # print(t, ' - Hx mean from mean_obs:', mean_obs[v][t]['Hx'].shape, np.unique(mean_obs[v][t]['Hx']))
                     slot['Hx mean'] = copy.deepcopy(mean_obs[v][t]['Hx'])
                     slot['Hx mean'][chv_id] = np.heaviside(slot['Hx mean'][chv_id],0)
                 if 'Misfit mean' in slot and 'Misfit' in mean_obs[v][t]:
@@ -784,12 +788,23 @@ class EnKF:
                                 epsilon
                             )
                             slot['Hx anom'][i, chv_id] = dn + dp
-
                             #AP slot['Hx anom'][i,chv_id] = slot['Misfit'][i,chv_id]-slot['Misfit mean'][chv_id]
         #AP remove the three following lines
         resdir = os.path.join(self.top_resdir,'bkg_'+self.assim_win.tstamp)
         ensstr = '{:05d}_{:05d}'.format(0,self.ens_size-1)
         ens_obs.save(os.path.join(resdir,'bkg_obs_upd_'+ensstr+'.pkl'))
+        
+        # print('>>>>>>>>>> END - set_mean_quantities() <<<<<<<<<<<<')
+        # for v in ens_obs.vars:
+        #     for t in ens_obs.times_list(v):
+        #         slot = ens_obs[v][t]
+        #         if 'Hx anom' in slot.keys():
+        #             print(t, ' - Hx anom:', slot['Hx anom'].shape, np.unique(slot['Hx anom']))
+        #         if 'Hx' in slot.keys():
+        #             print(t, ' - Hx:', slot['Hx'].shape, np.unique(slot['Hx']))
+        #         if 'Hx mean' in slot.keys():
+        #             print(t, ' - Hx mean:', slot['Hx mean'].shape, np.unique(slot['Hx mean']))
+        # print('>>>>>>>>>> END set_mean_quantities() <<<<<<<<<<<<')
         return ens_obs
 
     def set_obs_err(self,ens_obs,obs_err):
@@ -1176,6 +1191,11 @@ class EnKF:
         print('Ensemble size is {}'.format(Ne))
         Nobs = ens_obs.get_flagged_size(flag='assim')
         print('Total obs vector size is {}'.format(Nobs))
+
+        resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
+        ensstr = '{:05d}_{:05d}'.format(0,self.ens_size - 1)
+        if not os.path.exists(resdir):
+            os.makedirs(resdir)
         if Nobs == 0:
             print('No valid observations on current window: xa will be a copy of xb')
             xb = ens_obs['Properties']['Pert']
@@ -1232,9 +1252,9 @@ class EnKF:
                 set_seed(3000)
             if self.random_seed == 'any':
                 set_seed((self.assim_win.cycle+1)*3000)
-
-            xa = EnKF_analysis(xb, Hx_anom, obserr, obspert, dY, dy, self.upd_ana, hbht_loc, bht_loc)
-
+            
+            xa = EnKF_analysis(xb, Hx_anom, obserr, obspert, dY, dy, self.upd_ana, hbht_loc, bht_loc, resdir=resdir)
+            
             del Hx_anom
             del dY
             del dy
@@ -1258,10 +1278,10 @@ class EnKF:
         print('x_a std\n',xa.std(axis=0,ddof=1))
         print('')
 
-        resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
-        ensstr = '{:05d}_{:05d}'.format(0,self.ens_size - 1)
-        if not os.path.exists(resdir):
-            os.makedirs(resdir)
+        # resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
+        # ensstr = '{:05d}_{:05d}'.format(0,self.ens_size - 1)
+        # if not os.path.exists(resdir):
+        #     os.makedirs(resdir)
         np.save(os.path.join(resdir,'bkg_mean_xb_'+ensstr+'.npy'),xb.mean(0))
         np.save(os.path.join(resdir,'bkg_anomalies_'+ensstr+'.npy'),xb-xb.mean(0))
         np.save(os.path.join(resdir,'ana_mean_xa_'+ensstr+'.npy'),xa.mean(0))

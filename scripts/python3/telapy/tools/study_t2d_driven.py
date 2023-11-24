@@ -38,9 +38,10 @@ from postel.plot2d import *
 import itertools
 from shapely import geometry, ops, affinity
 from AssimDiags.calc_chanvese_lib_phd import \
-    interpolate_on_grid, calc_discrepancy,\
+    calc_discrepancy,\
     points_within_poly, delineation_res2d_bounds,\
     get_linestring_from_contour
+import gc
 # QBS | END
 
 class Telemac2DStudy(object):
@@ -1290,7 +1291,7 @@ class Telemac2DStudy(object):
             # Collect and plot fields:
             if self.treat_fields:
                 self.store_field(curr_time)
-            # Collect observations
+            # Collect observations                    
             if self.has_obs and curr_time in self.obs_tv:
                 self.apply_H(curr_time)
 
@@ -1562,6 +1563,14 @@ class Telemac2DStudy(object):
                                 del slot['Nature misfit mean']
                             if 'Nature misfit std' in slot:
                                 del slot['Nature misfit std']
+                            if 'C0' in slot:
+                                del slot['C0']
+                            if 'C1' in slot:
+                                del slot['C1']
+                            if 'dn' in slot:
+                                del slot['dn']
+                            if 'dp' in slot:
+                                del slot['dp']
 
                 # Next neighbour time interpolation : cluster the observations to the
                 # closest model timestep and keep track of the original time
@@ -1584,7 +1593,7 @@ class Telemac2DStudy(object):
                                     self.obs_tori = self.at0
                                     self.obs['Properties']['time origin'] = \
                                         (self.ori_date+datetime.timedelta(seconds=self.at0)).isoformat()
-
+                
                 self.tobs = {}
                 for v in self.obs.var_list():
                     self.tobs[v] = {}
@@ -1619,6 +1628,18 @@ class Telemac2DStudy(object):
                         if 'Hx' not in self.obs[v][t_in]:
                             shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
                             self.obs[v][t_in]['Hx'] = np.zeros(shape, dtype=np.float64)
+                        if 'C0' not in self.obs[v][t_in]:
+                            shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
+                            self.obs[v][t_in]['C0'] = np.zeros(shape, dtype=np.float64)
+                        if 'C1' not in self.obs[v][t_in]:
+                            shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
+                            self.obs[v][t_in]['C1'] = np.zeros(shape, dtype=np.float64)
+                        if 'dn' not in self.obs[v][t_in]:
+                            shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
+                            self.obs[v][t_in]['dn'] = np.zeros(shape, dtype=np.float64)
+                        if 'dp' not in self.obs[v][t_in]:
+                            shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
+                            self.obs[v][t_in]['dp'] = np.zeros(shape, dtype=np.float64)
 
                 # Store the observations in a time based dictionary
                 tset = []
@@ -1872,202 +1893,331 @@ class Telemac2DStudy(object):
         Complete the observation operator output with instruments that need the information
         from the whole ensemble. It acts at the end on the run on stored fields.
         """
-        if self.wmast and self.has_obs_fields:
-            if 'Chan Vese' in self.obs['Properties']:
-                if 'buffer' in self.obs['Properties']['Chan Vese']:
-                    do_shrink = self.obs['Properties']['Chan Vese']['buffer'].lower() == 'to do'
-                    if self.obs['Properties']['Chan Vese']['buffer'].lower() != 'not':
+        if self.wmast:
+            currtime = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            print(f"{currtime} | START apply_final_H()")
+                
+        # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        # Si l'on veut utiliser moins de proc pour la triangulation
+        # une solution pour le faire est :
+        # if self.fcomm == None:
+        # 1: construire un outil de passage
+        #   On grp les comm par noeuds: création du ncomm
+        #   ncomm = self.wcomm.Split_type(MPI.COMM_TYPE_SHARED, self.wcomm.rank, MPI.INFO_NULL)
+        #   nrank = ncomm.Get_rank() #to be check
+        # 2: Cb on veut de proc par noeuds
+        #   if nrank < 4: # on choisi 4 proc
+        #       color = 1
+        #   else:
+        #       color = MPI.UNDEFINED
+        #   ncomm = self.wcomm.Split(color, self.wcomm.rank) # On a des COMM et COMM_NULL
+        #   nrank = ncomm.Get_rank() #to be check
+        #   if nrank < self.ens_size :
+        #       color = 1
+        #   else:
+        #       color = MPI.UNDEFINED
+        #   self.fcomm = ncomm.Split(color, nrank)
+        #   self.frank = self.fcomm.Get_rank()
+        #   if self.fcomm != MPI.COMM_NULL:
+        #       ...
+        #       do_shrink = self.fcomm.bcast(do_shrink, root=0)
+        #       ...
+        #       
+        # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                
+        # QBS | 8 nov. 2023 | Test Parallelization
+        # if self.wmast and self.has_obs_fields:
+        if self.has_obs_fields:
+            # QBS | 8 nov. 2023 | Test Parallelization
+            #initialize variables for parallelization
+            do_shrink = None
+            epsilon = None
+            # obs_data infos
+            obs_var_list= None
+            obs_t_list = None
+
+            # QBS | 8 nov. 2023 | Test Parallelization
+            # First initialize variables and compute the buffer for the Chan-Vese algorithm
+            if self.wmast:
+                if 'Chan Vese' in self.obs['Properties']:
+                    if 'buffer' in self.obs['Properties']['Chan Vese']:
+                        do_shrink = self.obs['Properties']['Chan Vese']['buffer'].lower() == 'to do'
+                        if self.obs['Properties']['Chan Vese']['buffer'].lower() != 'not':
+                            self.obs['Properties']['Chan Vese']['buffer'] = 'done'
+                    else:
+                        do_shrink = True
                         self.obs['Properties']['Chan Vese']['buffer'] = 'done'
+                    if 'epsilon' in self.obs['Properties']['Chan Vese']:
+                        epsilon = self.obs['Properties']['Chan Vese']['epsilon']
+                    else:
+                        self.obs['Properties']['Chan Vese']['epsilon'] = None
+                        epsilon = None
                 else:
                     do_shrink = True
-                    self.obs['Properties']['Chan Vese']['buffer'] = 'done'
-                if 'epsilon' in self.obs['Properties']['Chan Vese']:
-                    epsilon = self.obs['Properties']['Chan Vese']['epsilon']
-                else:
-                    self.obs['Properties']['Chan Vese']['epsilon'] = None
                     epsilon = None
-            else:
-                do_shrink = True
-                epsilon = None
-                self.obs['Properties']['Chan Vese'] = {'buffer': 'done', 'epsilon': None}
-            for var in self.obs.var_list():
-                for t in self.obs[var]:
+                    self.obs['Properties']['Chan Vese'] = {'buffer': 'done', 'epsilon': None}
+
+
+                obs_var_list = self.obs.var_list()
+                obs_t_list = [self.obs.times_list(var) for var in obs_var_list]
+
+            # QBS | 8 nov. 2023 | Test Parallelization
+            # Update other processes
+            do_shrink = self.wcomm.bcast(do_shrink, root=0)
+            epsilon = self.wcomm.bcast(epsilon, root=0)
+            # for obs loop
+            obs_var_list = self.wcomm.bcast(obs_var_list, root=0)
+            obs_t_list = self.wcomm.bcast(obs_t_list, root=0)
+
+
+            # QBS | 8 nov. 2023 | Test Parallelization
+            # Loop over all variables and times without using self.obs
+            # for var in self.obs.var_list():
+            #     for t in self.obs[var]:
+            for vidx, var in enumerate(obs_var_list):
+                for t in obs_t_list[vidx]:
                     if t < self.at0 or t > self.atf:
                         continue
-                    slot = self.obs[var][t]
-                    instrs = [' '.join(k.lower().split()) for k in slot['instr']]
-                    points = slot['pos']
-                    #+-+-+-+-+-+-+-+-+-+-+-+-+-
-                    # QBS | START
-                    # if 'loc' in slot:
-                    #     locs   = slot['loc']
-                    # QBS | END
-                    #+-+-+-+-+-+-+-+-+-+-+-+-+-
-                    chv_id = [i for i in range(len(points)) if 'chan' in instrs[i] or 'front' in instrs[i]]
-                    if len(chv_id) > 0:
-                        trnd = self.dt * round(t / self.dt)
-                        v = var.upper()[0]
-                        if v not in self.out_fields:
-                            raise ValueError("Variable not stored in fields for final_H "+v)
-                        if trnd not in self.out_fields[v]:
-                            raise ValueError("Time not stored in fields for final_H "+
-                                             v+" "+str(t)+" rounded to "+str(trnd))
-                        if var.upper()[0] == 'H':
-                            has_threshold, _, _ = detect_threshold(var[1:])
-                        if has_threshold:
-                            wet_threshold = parse_threshold(var[1:])
-                        else:
-                            wet_threshold = self.t2d_wetthr
+                    
+                    # QBS | 8 nov. 2023 | Test Parallelization
+                    # initialize variables for parallelization
+                    bounds_buffer = None
+                    xx = None
+                    yy = None
+                    reshaped_xx = None
+                    reshaped_yy = None
+                    reshaped_obs = None
+                    shape_grid = None
+                    grid = None
+                    epsi = None
+                    # obs_data variables 
+                    instrs = None
+                    points = None
+                    chv_id = None
+                    wet_threshold = None
 
+                    # QBS | 8 nov. 2023 | Test Parallelization
+                    # Compute wet_threshold and data for self.obs
+                    if self.wmast:
+                        slot = self.obs[var][t]
+                        instrs = [' '.join(k.lower().split()) for k in slot['instr']]
+                        points = slot['pos']
+                        #+-+-+-+-+-+-+-+-+-+-+-+-+-
+                        # QBS | START
+                        # if 'loc' in slot:
+                        #     locs   = slot['loc']
+                        # QBS | END
+                        #+-+-+-+-+-+-+-+-+-+-+-+-+-
+                        chv_id = [i for i in range(len(points)) if 'chan' in instrs[i] or 'front' in instrs[i]]
+                        if len(chv_id) > 0:
+                            trnd = self.dt * round(t / self.dt)
+                            v = var.upper()[0]
+                            if v not in self.out_fields:
+                                raise ValueError("Variable not stored in fields for final_H "+v)
+                            if trnd not in self.out_fields[v]:
+                                raise ValueError("Time not stored in fields for final_H "+
+                                                v+" "+str(t)+" rounded to "+str(trnd))
+                            if var.upper()[0] == 'H':
+                                has_threshold, _, _ = detect_threshold(var[1:])
+                            if has_threshold:
+                                wet_threshold = parse_threshold(var[1:])
+                            else:
+                                wet_threshold = self.t2d_wetthr
+                                
+                            # QBS | 8 nov. 2023 | Test Parallelization
+                            # Create boundary buffer used in buffer computation
+
+                            # Get grid and mesh information
+                            xx = [p[0] for p in np.array(points)[chv_id]]
+                            yy = [p[1] for p in np.array(points)[chv_id]]
+                            if do_shrink:
+                                shape_grid = (len(list(set(yy))), len(list(set(xx))))
+                                x_step = int((max(xx) - min(xx)) / shape_grid[1]) + 1
+                                y_step = int((max(yy) - min(yy)) / shape_grid[0]) + 1
+                                epsi = (x_step + y_step) / 2
+                                grid = (xx, yy)
+                                reshaped_xx  = np.array(xx).reshape(shape_grid)
+                                reshaped_yy  = np.array(yy).reshape(shape_grid)
+                                reshaped_obs = np.array(slot['val'][chv_id]).reshape(shape_grid)
+
+                                #Get mesh delineation for buffering filter
+                                poly_bounds, _, _ = delineation_res2d_bounds(
+                                    self.t2d_mtri,
+                                    self.mesh_x,
+                                    self.mesh_y
+                                    )
+                                bounds_buffer = poly_bounds.exterior.buffer(epsi*2)
+                    
+                    # QBS | 8 nov. 2023 | Test Parallelization
+                    # Update other processes
+                    instrs = self.wcomm.bcast(instrs, root=0)
+                    points = self.wcomm.bcast(points, root=0)
+                    wet_threshold = self.wcomm.bcast(wet_threshold, root=0)
+                    chv_id = self.wcomm.bcast(chv_id, root=0)
+                    # for buffer
+                    bounds_buffer = self.wcomm.bcast(bounds_buffer, root=0)
+                    grid = self.wcomm.bcast(grid, root=0)
+                    epsi = self.wcomm.bcast(epsi, root=0)
+                    shape_grid = self.wcomm.bcast(shape_grid, root=0)                    
+                    xx = self.wcomm.bcast(xx, root=0)
+                    yy = self.wcomm.bcast(yy, root=0)
+                    reshaped_xx = self.wcomm.bcast(reshaped_xx, root=0)
+                    reshaped_yy = self.wcomm.bcast(reshaped_yy, root=0)
+                    reshaped_obs = self.wcomm.bcast(reshaped_obs, root=0)
+                    grid = self.wcomm.bcast(grid, root=0)
+                    self.mesh_x = self.wcomm.bcast(self.mesh_x, root=0)
+                    self.mesh_y = self.wcomm.bcast(self.mesh_y, root=0)
+                    self.mesh_tri = self.wcomm.bcast(self.mesh_tri, root=0)
+                    
+                    self.t2d_mtri = mtri.Triangulation(self.mesh_x, self.mesh_y, self.mesh_tri)
+                    
+                    
+                    if len(chv_id) > 0:
                         #+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
                         # QBS | START
-                        # Get grid and mesh information
-                        xx = [p[0] for p in np.array(points)[chv_id]]
-                        yy = [p[1] for p in np.array(points)[chv_id]]
-                        if do_shrink:
-                            shape_grid = (len(list(set(yy))), len(list(set(xx))))
-                            x_step = int((max(xx) - min(xx)) / shape_grid[1]) + 1
-                            y_step = int((max(yy) - min(yy)) / shape_grid[0]) + 1
-                            epsi = (x_step + y_step) / 2
-                            grid = (xx, yy)
-                            reshaped_xx  = np.array(xx).reshape(shape_grid)
-                            reshaped_yy  = np.array(yy).reshape(shape_grid)
-                            reshaped_obs = np.array(slot['val'][chv_id]).reshape(shape_grid)
-
-                            #Get mesh delineation for buffering filter
-                            poly_bounds, _, _ = delineation_res2d_bounds(
-                                self.t2d_mtri,
-                                self.mesh_x,
-                                self.mesh_y
-                                )
-                            bounds_buffer = poly_bounds.exterior.buffer(epsi*2)
-
                         if self.sgl_run:
-                            field = self.out_fields[v][trnd]['Values']
-                            fld_interp = mtri.LinearTriInterpolator(self.t2d_mtri, field)
+                            # QBS | 8 nov. 2023 | Test Parallelization
+                            # add condition on wmast, only wmast is doing the job for a single run
+                            if self.wmast:
+                                field = self.out_fields[v][trnd]['Values']
+                                fld_interp = mtri.LinearTriInterpolator(self.t2d_mtri, field)
 
-                            #+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-                            # START | CHAN-VESE IMPLEMENTATION sgl_run
-                            # Maybe to be added in a function with call
-                            # (to shrink size of this function)
-                            levelset = np.array(fld_interp(xx, yy).tolist(),
-                                                dtype=np.float64) - wet_threshold # equivalent with mask_h
-                            if do_shrink:
-                                # Compute floodextent front from models output
-                                front_geoms = []
-                                cont = plt.contour(reshaped_xx, reshaped_yy, levelset, levels=[0])
-                                front_geoms.append(get_linestring_from_contour(cont, min_length=3))
-                                plt.close()
-                                del cont
+                                #+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+                                # START | CHAN-VESE IMPLEMENTATION sgl_run
+                                # Maybe to be added in a function with call
+                                # (to shrink size of this function)
+                                levelset = np.array(fld_interp(xx, yy).tolist(),
+                                                    dtype=np.float64) - wet_threshold # equivalent with mask_h
+                                if do_shrink:
+                                    # Compute floodextent front from models output
+                                    front_geoms = []
+                                    cont = plt.contour(reshaped_xx, reshaped_yy, levelset, levels=[0])
+                                    front_geoms.append(get_linestring_from_contour(cont, min_length=3))
+                                    plt.close()
+                                    del cont
 
-                                # Compute true floodextent front
-                                true_cont = plt.contour(reshaped_xx, reshaped_yy,
-                                                        reshaped_obs, levels=[0])
-                                true_linestrings = get_linestring_from_contour(true_cont, min_length=3)
-                                plt.close()
-                                del true_cont
-                                front_geoms.append(true_linestrings)
+                                    # Compute true floodextent front
+                                    true_cont = plt.contour(reshaped_xx, reshaped_yy,
+                                                            reshaped_obs, levels=[0])
+                                    true_linestrings = get_linestring_from_contour(true_cont, min_length=3)
+                                    plt.close()
+                                    del true_cont
+                                    front_geoms.append(true_linestrings)
 
-                                # Merge all linearRing to do the buffer
-                                list_fronts = list(itertools.chain(*front_geoms))
-                                multi_line = geometry.MultiLineString(list_fronts)
+                                    # Merge all linearRing to do the buffer
+                                    list_fronts = list(itertools.chain(*front_geoms))
+                                    multi_line = geometry.MultiLineString(list_fronts)
 
-                                # Buffer computation
-                                multi_buffer = []
-                                for line in multi_line.geoms:
-                                    try:
-                                        #split line with buffer from mesh delineation
-                                        split_line = ops.split(line, bounds_buffer)
-                                        #Keep only lines outside buffer
-                                        for line in split_line.geoms:
-                                            if line.within(bounds_buffer):
-                                                continue
-                                            multi_buffer.append(line.buffer(epsi*2))
-                                    #old:
-                                    # except ValueError as e:
-                                    #    print(e)
-                                    except ValueError as e:
-                                        # Error : Input geometry segment overlaps with the splitter.
-                                        # Solution pas très propre et temporaire...
-                                        print('Before translation ', e)
-                                        lline = affinity.translate(line, yoff = 0.0001, xoff = 0.0001)
+                                    # Buffer computation
+                                    multi_buffer = []
+                                    for line in multi_line.geoms:
                                         try:
-                                            split_line = ops.split(lline, bounds_buffer)
-                                            for l in split_line.geoms:
-                                                ll = affinity.translate(l, yoff = -0.0001, xoff = -0.0001)
+                                            #split line with buffer from mesh delineation
+                                            split_line = ops.split(line, bounds_buffer)
+                                            #Keep only lines outside buffer
+                                            for ll in split_line.geoms:
                                                 if ll.within(bounds_buffer):
                                                     continue
                                                 multi_buffer.append(ll.buffer(epsi*2))
+                                        #old:
+                                        # except ValueError as e:
+                                        #    print(e)
                                         except ValueError as e:
-                                            print('after translation ', e)
+                                            # Error : Input geometry segment overlaps with the splitter.
+                                            # Solution pas très propre et temporaire...
+                                            print('Before translation ', e)
+                                            lline = affinity.translate(line, yoff = 0.0001, xoff = 0.0001)
+                                            try:
+                                                split_line = ops.split(lline, bounds_buffer)
+                                                for l in split_line.geoms:
+                                                    ll = affinity.translate(l, yoff = -0.0001, xoff = -0.0001)
+                                                    if ll.within(bounds_buffer):
+                                                        continue
+                                                    multi_buffer.append(ll.buffer(epsi*2))
+                                            except ValueError as e:
+                                                print('after translation ', e)
 
-                                #Merge all buffered lines
-                                glob_buff = ops.unary_union(multi_buffer)
+                                    #Merge all buffered lines
+                                    glob_buff = ops.unary_union(multi_buffer)
 
-                                # Select point within buffered front
-                                selected_pts = points_within_poly(glob_buff, grid).flatten()
-                                selection = selected_pts == 1
-                                print('number of point selected within buffer: ', \
-                                      np.unique(selected_pts, return_counts=True))
+                                    # Select point within buffered front
+                                    selected_pts = points_within_poly(glob_buff, grid).flatten()
+                                    selection = selected_pts == 1
+                                    print('number of point selected within buffer: ', \
+                                        np.unique(selected_pts, return_counts=True))
 
-                                # Shrinking to the buffer size chan-vese data in EnsObs object
-                                lst_to_shrink = list(slot.keys())
-                                for f in lst_to_shrink:
-                                    v = np.asarray(slot[f])
-                                    if len(v.shape) == 2: #pos ou loc
-                                        tmp = v[chv_id, :]
-                                    else:
-                                        tmp = v[chv_id]
-                                    slot[f] = np.delete(slot[f], chv_id)
-                                    if slot[f].shape[0] == 0:
-                                        slot[f] = tmp[selection]
-                                    else:
-                                        slot[f] = np.append(slot[f], tmp[selection])
-                                    del tmp
-                            else:
-                                selected_pts = np.ones((len(chv_id)),dtype=np.int32)
-                                selection = np.full_like(selected_pts,True,dtype=np.bool)
-                            instrs = [' '.join(k.lower().split()) for k in slot['instr']]
-                            points = slot['pos']
-                            chv_id = [i for i in range(len(points)) if 'chan' in instrs[i] or 'front' in instrs[i]]
+                                    # Shrinking to the buffer size chan-vese data in EnsObs object
+                                    lst_to_shrink = list(slot.keys())
+                                    for f in lst_to_shrink:
+                                        v = np.asarray(slot[f])
+                                        if len(v.shape) == 2: #pos ou loc
+                                            tmp = v[chv_id, :]
+                                        else:
+                                            tmp = v[chv_id]
+                                        slot[f] = np.delete(slot[f], chv_id)
+                                        if slot[f].shape[0] == 0:
+                                            slot[f] = tmp[selection]
+                                        else:
+                                            slot[f] = np.append(slot[f], tmp[selection])
+                                        del tmp
+                                else:
+                                    selected_pts = np.ones((len(chv_id)),dtype=np.int32)
+                                    selection = np.full_like(selected_pts,True,dtype=np.bool)
+                                    
+                                instrs = [' '.join(k.lower().split()) for k in slot['instr']]
+                                points = slot['pos']
+                                chv_id = [i for i in range(len(points)) if 'chan' in instrs[i] or 'front' in instrs[i]]
+                                
+                                #######################
+                                # Chan-Vese computation
+                                
+                                slot['Hx'][chv_id] = deepcopy(levelset[selection])
+                                if 'val' in slot:
+                                    # Compute Chan-Vese discrepancy
+                                    dp, dn, _, _ = calc_discrepancy(
+                                        levelset[selection],
+                                        np.array(slot['val'][chv_id], dtype=np.int8), # Need to be binary
+                                        epsilon
+                                        )
+                                    slot['Misfit'][chv_id] = dp + dn
 
-                            #######################
-                            # Chan-Vese computation
+                                if 'tru' in slot:
+                                    dp, dn, _, _ = calc_discrepancy(
+                                        levelset[selection],
+                                        np.array(slot['tru'][chv_id], dtype=np.int8), # Need to be binary
+                                        epsilon
+                                        )
+                                    slot['Nature misfit'][chv_id] = dp + dn
+                                
+                                # Some cleaning
+                                if do_shrink:
+                                    del list_fronts, front_geoms, true_linestrings, multi_line
+                                    del glob_buff, multi_buffer, bounds_buffer
+                                del selected_pts, selection
+                                if 'val' in slot or 'tru' in slot:
+                                    del dn, dp
+                                del levelset
+                                # END sgl_run
+                                #+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-                            slot['Hx'][chv_id] = levelset[selection]
-                            if 'val' in slot:
-                                # Compute Chan-Vese discrepancy
-                                dp, dn, _, _ = calc_discrepancy(
-                                    levelset[selection],
-                                    np.array(slot['val'][chv_id], dtype=np.int8), # Need to be binary
-                                    epsilon
-                                    )
-                                slot['Misfit'][chv_id] = dp + dn
-
-                            if 'tru' in slot:
-                                dp, dn, _, _ = calc_discrepancy(
-                                    levelset[selection],
-                                    np.array(slot['tru'][chv_id], dtype=np.int8), # Need to be binary
-                                    epsilon
-                                    )
-                                slot['Nature misfit'][chv_id] = dp + dn
-
-                            # Some cleaning
-                            if do_shrink:
-                                del list_fronts, front_geoms, true_linestrings, multi_line
-                                del glob_buff, multi_buffer, bounds_buffer
-                            del selected_pts, selection
-                            if 'val' in slot or 'tru' in slot:
-                                del dn, dp
-                            del levelset
-                            # END sgl_run
-                            #+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+                        # QBS | 8 nov. 2023 | Test Parallelization
+                        # Ici tout est parallelisé jusqu'à l'étape finale de la création du buffer, ensuite c'est le master qui reprend la main
                         else:
-                            ens_field = self.out_fields[v][trnd]['Ensemble']
+                            # QBS + AP | 8 nov. 2023 | Test Parallelization
+                            ens_field_split = None
+                            ens_field = None
+                            if self.wmast:
+                                ## ens_field = self.out_fields[v][trnd]['Ensemble'] #découper ens_field de manière logique
+                                ens_field_split = np.array_split(self.out_fields[v][trnd]['Ensemble'], self.wsize, axis=0)
+                            ens_field = self.wcomm.scatter(ens_field_split, root=0)
+                            #ens_field_loc est rempli par le scatter_v
 
                             #+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
                             # START | CHAN-VESE IMPLEMENTATION ensemble_run
-                            ens_levelset = np.empty((self.ens_size, len(xx)), dtype=np.float64)
+                            # QBS + AP | 8 nov. 2023 | Test Parallelization
+                            ens_loc_size = ens_field.shape[0] # Work on a local section of the ensemble
+                            # ens_levelset = np.empty((self.ens_size, len(xx)), dtype=np.float64)
+                            ens_levelset = np.empty((ens_loc_size, len(xx)), dtype=np.float64)
                             if do_shrink:
                                 front_geoms = [] # will contains all front linestrings
                             for s, member_field in enumerate(ens_field):
@@ -2079,7 +2229,7 @@ class Telemac2DStudy(object):
                                     reshaped_levelset = ens_levelset[s, :].reshape(shape_grid)
                                     mb_cont = plt.contour(reshaped_xx, reshaped_yy,
                                                           reshaped_levelset, levels=[0])
-                                    front_geoms.append(get_linestring_from_contour(mb_cont))
+                                    front_geoms.append(get_linestring_from_contour(mb_cont)) #front_geom_loc
                                     plt.close()
                                     del mb_cont
 
@@ -2097,20 +2247,20 @@ class Telemac2DStudy(object):
                                 multi_line = geometry.MultiLineString(list_fronts)
 
                                 # Buffer computation
-                                multi_buffer = []
+                                multi_buffer = [] #list of shapely polygones
                                 for line in multi_line.geoms:
                                     try:
                                         #split line with buffer from mesh delineation
                                         split_line = ops.split(line, bounds_buffer)
                                         #Keep only lines outside the boundary buffer
-                                        for line in split_line.geoms:
-                                            if line.within(bounds_buffer):
+                                        for ll in split_line.geoms:
+                                            if ll.within(bounds_buffer):
                                                 continue
-                                            multi_buffer.append(line.buffer(epsi*2))
+                                            multi_buffer.append(ll.buffer(epsi*2))
                                     except ValueError as e: #if line is not splitable
                                         # Error : Input geometry segment overlaps with the splitter.
                                         # Solution pas très propre et temporaire...
-                                        print('Before translation ', e)
+                                        # print('Before translation ', e)
                                         lline = affinity.translate(line, yoff = 0.0001, xoff = 0.0001)
                                         try:
                                             split_line = ops.split(lline, bounds_buffer)
@@ -2120,101 +2270,171 @@ class Telemac2DStudy(object):
                                                     continue
                                                 multi_buffer.append(ll.buffer(epsi*2))
                                         except ValueError as e:
-                                            print('after translation ', e)
+                                            pass
+                                            # print('after translation ', e)
 
-                                #Merge all buffered lines
-                                glob_buff = ops.unary_union(multi_buffer)
+                                # QBS + AP | 8 nov. 2023 | Test Parallelization
+                                # gather du multi_buffer
+                                multi_buffer = self.wcomm.gather(multi_buffer, root=0)
+                                ens_levelset = self.wcomm.gather(ens_levelset, root=0)
 
-                                # Select point within buffered front
-                                selected_pts = points_within_poly(glob_buff, grid).flatten()
-                                selection = selected_pts == 1
-                                print('number of point selected within buffer: ', \
-                                    np.unique(selected_pts, return_counts=True))
+                                # QBS | 8 nov. 2023 | Test Parallelization
+                                # seul le master travail maintenant et jusqu'a la fin
+                                if self.wmast:
+                                    #remove empty list
+                                    multi_buffer = [x for x in multi_buffer if len(x) > 0]
+                                    ens_levelset = [x for x in ens_levelset if len(x) > 0]
+                                    
+                                    #flatten list
+                                    multi_buffer = deepcopy(list(itertools.chain(*multi_buffer)))
+                                    ens_levelset = deepcopy(list(itertools.chain(*ens_levelset)))
+                                    
+                                    #Merge all buffered lines
+                                    glob_buff = ops.unary_union(multi_buffer)
 
-                                # Shrinking to the buffer size chan-vese data in EnsObs object
-                                lst_to_shrink = list(slot.keys())
-                                for f in lst_to_shrink:
-                                    # For single data, we need to shrink the data
-                                    if f in ['pos', 'instr', 'val', 'tru', 'flag'] or 'mean' in f or 'std' in f:
-                                        v = np.asarray(slot[f])
-                                        if len(v.shape) == 2:
-                                            tmp = v[chv_id, :]
+                                    #QBS: Test pour un buffer contraint dans une zone d'analyse
+                                    # analysis_area = geometry.Polygon([(0,11000),(0,12000),(500,12000),(500,11000)])
+                                    # glob_buff = glob_buff.intersection(analysis_area)
+                                    # if isinstance(glob_buff, geometry.Polygon):
+                                    #     glob_buff = geometry.MultiPolygon([glob_buff])
+
+                                    # Select point within buffered front
+                                    selected_pts = points_within_poly(glob_buff, grid).flatten()
+                                    selection = selected_pts == 1
+                                    print('number of point selected within buffer: ', \
+                                        np.unique(selected_pts, return_counts=True))
+
+                                    # Shrinking to the buffer size chan-vese data in EnsObs object
+                                    lst_to_shrink = list(slot.keys())
+                                    for f in lst_to_shrink:
+                                        # For single data, we need to shrink the data
+                                        if f in ['pos', 'instr', 'val', 'tru', 'flag'] or 'mean' in f or 'std' in f:
+                                            v = np.asarray(slot[f])
+                                            if len(v.shape) == 2:
+                                                tmp = v[chv_id, :]
+                                            else:
+                                                tmp = v[chv_id]
+                                            del v
+
+                                            slot[f] = np.delete(slot[f], chv_id, axis=0)
+                                            if slot[f].shape[0] == 0: #if empty
+                                                slot[f] = deepcopy(tmp[selection])
+                                            else:
+                                                slot[f] = np.append(slot[f], deepcopy(tmp[selection]), axis=0)
+                                            del tmp
                                         else:
-                                            tmp = v[chv_id]
-                                        del v
-
-                                        slot[f] = np.delete(slot[f], chv_id, axis=0)
-                                        if slot[f].shape[0] == 0: #if empty
-                                            slot[f] = tmp[selection]
-                                        else:
-                                            slot[f] = np.append(slot[f], tmp[selection], axis=0)
-                                        del tmp
-                                    else:
-                                        # For ensemble data, we need to shrink the data for each member
-                                        tmp = np.array(slot[f])[:, chv_id]
-                                        slot[f] = np.delete(slot[f], chv_id, axis=1)
-                                        if slot[f].shape[1] == 0: #if empty
-                                            slot[f] = tmp[:, selection]
-                                        else:
-                                            slot[f] = np.append(slot[f], tmp[selection], axis=1)
-                                        del tmp
+                                            # For ensemble data, we need to shrink the data for each member
+                                            tmp = np.array(slot[f])[:, chv_id]
+                                            slot[f] = np.delete(slot[f], chv_id, axis=1)
+                                            if slot[f].shape[1] == 0: #if empty
+                                                slot[f] = deepcopy(tmp[:, selection])
+                                            else:
+                                                slot[f] = np.append(slot[f], deepcopy(tmp[selection]), axis=1)
+                                            del tmp   
+                                
                             else:
-                                selected_pts = np.ones((len(chv_id)),dtype=np.int32)
-                                selection = np.full_like(selected_pts,True,dtype=np.bool)
-                            instrs = [' '.join(k.lower().split()) for k in slot['instr']]
-                            points = slot['pos']
-                            chv_id = [i for i in range(len(points)) if 'chan' in instrs[i] or 'front' in instrs[i]]
-                            #######################
-                            # Chan-Vese computation
+                                # QBS + AP | 8 nov. 2023 | Test Parallelization
+                                # gather du multi_buffer
+                                ens_levelset = self.wcomm.gather(ens_levelset, root=0)
+                                
+                                if self.wmast:
+                                    #remove empty list
+                                    ens_levelset = [x for x in ens_levelset if len(x) > 0]
+                                    
+                                    #flatten list
+                                    ens_levelset = deepcopy(list(itertools.chain(*ens_levelset)))
+                                    
+                                    selected_pts = np.ones((len(chv_id)),dtype=np.int32)
+                                    selection = np.full_like(selected_pts,True,dtype=np.bool)
+                                    
+                            # QBS | 8 nov. 2023 | Test Parallelization
+                            if self.wmast:
+                                instrs = [' '.join(k.lower().split()) for k in slot['instr']]
+                                points = slot['pos']
+                                chv_id = [i for i in range(len(points)) if 'chan' in instrs[i] or 'front' in instrs[i]]
 
-                            Hx_selected = np.empty(
-                                (self.ens_size, selected_pts[selection].shape[0]),
-                                dtype=np.float64
-                                )
-                            for s, member_levelset in enumerate(ens_levelset):
-                                Hx_selected[s, :] = member_levelset[selection]
-
-                            slot['Hx'][:, chv_id] = Hx_selected                            #AP slot['Hx mean'][chv_id] = np.heaviside(Hx_selected.mean(axis = 0),0)
-                            slot['Hx mean'][chv_id] = np.heaviside(
-                                np.heaviside(Hx_selected,0).mean(axis = 0)-0.5,0)
-                            for s, Hx_member in enumerate(Hx_selected):
-                                dp, dn, _, _ = calc_discrepancy(
-                                    Hx_member,
-                                    slot['Hx mean'][chv_id],
-                                    epsilon
+                                #######################
+                                # Chan-Vese computation
+                                Hx_selected = np.empty(
+                                    (self.ens_size, selected_pts[selection].shape[0]),
+                                    dtype=np.float64
                                     )
-                                slot['Hx anom'][s, chv_id] = dn + dp
+                                for s, member_levelset in enumerate(ens_levelset):
+                                    Hx_selected[s, :] = deepcopy(member_levelset[selection])
+
+                                slot['Hx'][:, chv_id] = deepcopy(Hx_selected)
+                                #AP slot['Hx mean'][chv_id] = np.heaviside(Hx_selected.mean(axis = 0),0)
+                                slot['Hx mean'][chv_id] = deepcopy(
+                                    np.heaviside(
+                                        np.heaviside(Hx_selected,0).mean(axis = 0)-0.5,0
+                                        )
+                                    )
+                                for s, Hx_member in enumerate(Hx_selected):
+                                    dp, dn, _, _ = calc_discrepancy(
+                                        Hx_member,
+                                        slot['Hx mean'][chv_id],
+                                        epsilon
+                                        )
+                                    slot['Hx anom'][s, chv_id] = deepcopy(dn + dp)
+                                    
+                                    
+                                    if 'val' in slot:
+                                        val_selected = np.array(slot['val'][chv_id], dtype=np.int8)
+                                        dp, dn, c1, c0 = calc_discrepancy(Hx_member, val_selected, epsilon)
+                                        slot['Misfit'][s, chv_id] = deepcopy(dn + dp)
+                                        slot['C0'][s, chv_id] = deepcopy(c0)
+                                        slot['C1'][s, chv_id] = deepcopy(c1)
+                                        slot['dn'][s, chv_id] = deepcopy(dn)
+                                        slot['dp'][s, chv_id] = deepcopy(dp)
+                                        
+                                    if 'tru' in slot:
+                                        tru_selected = np.array(slot['tru'][chv_id], dtype=np.int8)
+                                        dp, dn, _, _ = calc_discrepancy(Hx_member, tru_selected, epsilon)
+                                        slot['Nature misfit'][s, chv_id] = deepcopy(dn + dp)
 
                                 if 'val' in slot:
-                                    val_selected = np.array(slot['val'][chv_id], dtype=np.int8)
-                                    dp, dn, c1, c0 = calc_discrepancy(Hx_member, val_selected, epsilon)
-                                    slot['Misfit'][s, chv_id] = dn + dp
+                                    dp, dn, _, _ = calc_discrepancy(slot['Hx mean'][chv_id], val_selected, epsilon)
+                                    slot['Misfit mean'][chv_id] = deepcopy(dn + dp)
+                                    slot['Misfit std'][chv_id] =  deepcopy(slot['Misfit'][:,chv_id].std(0,ddof=1))
 
                                 if 'tru' in slot:
-                                    tru_selected = np.array(slot['tru'][chv_id], dtype=np.int8)
-                                    dp, dn, _, _ = calc_discrepancy(Hx_member, tru_selected, epsilon)
-                                    slot['Nature misfit'][s, chv_id] = dn + dp
-
-                            if 'val' in slot:
-                                dp, dn, _, _ = calc_discrepancy(slot['Hx mean'][chv_id], val_selected, epsilon)
-                                slot['Misfit mean'][chv_id] = dn + dp
-                                slot['Misfit std'][chv_id] = slot['Misfit'][:,chv_id].std(0,ddof=1)
-
-                            if 'tru' in slot:
-                                slot['Nature misfit mean'][chv_id] = slot['Nature misfit'][:,chv_id].mean(0)
-                                slot['Nature misfit std'][chv_id] = slot['Nature misfit'][:,chv_id].std(0,ddof=1)
-
-                            # Some cleaning
-                            if do_shrink:
-                                del list_fronts, front_geoms, true_linestrings, multi_line
-                                del glob_buff, multi_buffer, bounds_buffer
-                            del selected_pts, Hx_selected, ens_levelset, selection
-                            if 'val' in slot or 'tru' in slot:
-                                del dn, dp
-                            # end ensemble_run
-                    # QBS | END
-                    #+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-
+                                    slot['Nature misfit mean'][chv_id] = deepcopy(slot['Nature misfit'][:,chv_id].mean(0))
+                                    slot['Nature misfit std'][chv_id] =  deepcopy(slot['Nature misfit'][:,chv_id].std(0,ddof=1))
+                                
+                                # Some cleaning
+                                if do_shrink:
+                                    del list_fronts, front_geoms, true_linestrings, multi_line
+                                    del glob_buff, multi_buffer, bounds_buffer
+                                del Hx_selected, ens_levelset
+                                if 'val' in slot or 'tru' in slot:
+                                    del dn, dp
+                                # end ensemble_run
+                                
+                            # QBS | 8 nov. 2023 | Test Parallelization                            
+                            if not self.wmast:
+                                if not self.t2d_mast:
+                                    del self.mesh_x, self.mesh_y, self.mesh_tri
+                                    del self.t2d_mtri
+                                    gc.collect()
+                                    self.mesh_x = None
+                                    self.mesh_y = None
+                                    self.mesh_tri = None
+                                    self.t2d_mtri = -1
+                                # obs_data variables 
+                                del ens_field
+                                del instrs, points, chv_id, wet_threshold
+                                del bounds_buffer, xx, yy
+                                del reshaped_xx, reshaped_yy, reshaped_obs, shape_grid
+                                del grid, epsi
+                            gc.collect()
+                        # QBS | END
+                        #+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-  
+                        
+            if not self.wmast:            
+                # obs_data infos
+                del obs_var_list, obs_t_list, do_shrink, epsilon
+        
+            
         if self.wmast and self.log_lvl == 'DEBUG':
             print('DEBUG:Telemac2DStudy: Output observations')
             for v in self.obs.var_list():
@@ -2223,6 +2443,15 @@ class Telemac2DStudy(object):
                     print("   {:4.0f}:".format(t))
                     for f in self.obs[v][t]:
                         print("          {}:".format(f), self.obs[v][t][f])
+        
+        # QBS | 8 nov. 2023 | Test Parallelization
+        # Clean the memory
+        gc.collect()
+        
+        if self.wmast:
+            currtime = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            print(f"{currtime} | END apply_final_H()")
+        
         self.soft_Barrier()
 
     def store_output(self):

@@ -12,6 +12,10 @@ import scipy.linalg as sla
 import math
 #AP from struct_tools import NicePrint
 
+#QB: for plotting analysis
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
 
 # Dapper tools
 # ============
@@ -997,7 +1001,7 @@ class UniParallelRV(RV_with_mean_and_cov):
 # ----------------------
 
 #AP def EnKF_analysis(E, Eo, hnoise, y, upd_a, stats, kObs):
-def EnKF_analysis(E, Y, hnoise, hpert, dY, dy, upd_a, hbht_loc=None, bht_loc=None, stats=None, kObs=None):
+def EnKF_analysis(E, Y, hnoise, hpert, dY, dy, upd_a, hbht_loc=None, bht_loc=None, stats=None, kObs=None, resdir=None):
     """Perform the EnKF analysis update.
 
     This implementation includes several flavours and forms,
@@ -1072,6 +1076,7 @@ def EnKF_analysis(E, Y, hnoise, hpert, dY, dy, upd_a, hbht_loc=None, bht_loc=Non
             if stats:
                 HK = R.inv @ Y.T @ Pw @ Y
             # KG = R.inv @ Y.T @ Pw @ A
+        
         elif 'svd' in upd_a:
             # Implementation using svd of Y R^{-1/2}.
             if R.kind == 'diag_only':
@@ -1086,7 +1091,7 @@ def EnKF_analysis(E, Y, hnoise, hpert, dY, dy, upd_a, hbht_loc=None, bht_loc=Non
             else:
                 YsqrtRinvT = Y @ R.sym_sqrt_inv.T
             V, s, _ = svd0(YsqrtRinvT, overwrite_a=False, check_finite=False)
-            d       = pad0(s**2, N) + N1
+            d       = pad0(s**2, N) + N1 # On prend s^2 > C'est le carré des valeurs singulières
             dm1 = np.zeros_like(d)
             for j in range(d.shape[0]):
                 if d[j] != 0:
@@ -1131,6 +1136,72 @@ def EnKF_analysis(E, Y, hnoise, hpert, dY, dy, upd_a, hbht_loc=None, bht_loc=Non
             RinvYT = R.inv @ Y.T
         w = dy @ RinvYT @ Pw
         E = mu + w@A + T@A
+        
+        fig, axs = plt.subplots(3, 3, figsize=(15, 15), tight_layout=True)
+        
+        import os
+        if resdir is None:
+            resdir = os.getcwd()
+        im = axs[0,0].matshow(Pw)
+        np.save(os.path.join(resdir,'Pw.npy'), Pw)
+        axs[0,0].set_title('Pw')
+        plt.colorbar(im, ax=axs[0,0])
+        
+        im = axs[0,1].matshow([w@A])
+        np.save(os.path.join(resdir,'w@A.npy'), [w@A])
+        axs[0,1].set_title(f'w@A: {w@A}')
+        plt.colorbar(im, ax=axs[0,1])
+        
+        im = axs[0,2].matshow([dy@RinvYT])
+        np.save(os.path.join(resdir,'dy@RinvYT.npy'), [dy@RinvYT])
+        axs[0,2].set_title('dy@RinvYT')
+        plt.colorbar(im, ax=axs[0,2])
+        
+        im = axs[1,0].matshow(RinvYT)
+        np.save(os.path.join(resdir,'RinvYT.npy'), RinvYT)
+        axs[1,0].set_title('RinvYT')
+        plt.colorbar(im, ax=axs[1,0])
+        
+        TnA = T@A
+        if TnA.ndim == 1:
+            im = axs[1,1].matshow([TnA])
+            np.save(os.path.join(resdir,'T@A.npy'), [TnA])
+        else:
+            im = axs[1,1].matshow(TnA)  
+            np.save(os.path.join(resdir,'T@A.npy'), TnA)
+        axs[1,1].set_title('T@A')
+        plt.colorbar(im, ax=axs[1,1])
+        
+        im = axs[1,2].matshow(T)
+        np.save(os.path.join(resdir,'T.npy'), T)
+        axs[1,2].set_title('T')
+        plt.colorbar(im, ax=axs[1,2])
+        
+        im = axs[2,0].matshow(YsqrtRinvT)
+        np.save(os.path.join(resdir,'YsqrtRinvT.npy'), YsqrtRinvT)
+        axs[2,0].set_title('YsqrtRinvT')
+        plt.colorbar(im, ax=axs[2,0])
+        
+        im = axs[2,1].matshow([w])
+        np.save(os.path.join(resdir,'w.npy'), [w])
+        axs[2,1].set_title('w')
+        plt.colorbar(im, ax=axs[2,1])
+        
+        im = axs[2,2].matshow(E)
+        np.save(os.path.join(resdir,'E.npy'), E)
+        axs[2,2].set_title('E: xa')
+        plt.colorbar(im, ax=axs[2,2])
+        
+        for axx in axs:
+            for ax in axx:
+                ratio = 1.0
+                x_left, x_right = ax.get_xlim()
+                y_low, y_high = ax.get_ylim()
+                ax.set_aspect(abs((x_right-x_left)/(y_low-y_high))*ratio)
+        
+        fig.suptitle('Method : Dapper SQRT SVD')
+        fig.savefig(os.path.join(resdir,'Method_SQRT_SVD.png'), dpi=300)
+        plt.close('all')
 
     elif 'Serial' in upd_a:
         # Observations assimilated one-at-a-time:
