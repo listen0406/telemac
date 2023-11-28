@@ -770,7 +770,7 @@ class EnKF:
                                 if thr is not None:
                                     if not isinstance(thr, dict):
                                         thr_kind = 'proportional'
-                                        thr_coeff = thr
+                                        thr = {'coeff':thr}
                                     else:
                                         thr_kind = thr['kind'].lower()
                                     if thr_kind == 'proportional':
