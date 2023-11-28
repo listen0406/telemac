@@ -820,11 +820,11 @@ def copy_lib_api(api_dir):
             lib_name_tel = f'libapi{dyn_ext}'
 
         # Remove the file if its exists to avoid potential race conditions
-        if path.exists(path.join(api_dir, 'lib', lib_name_tel)):
-            remove(path.join(api_dir, 'lib', lib_name_tel))
+        api_lib_path = path.join(api_dir, 'lib', lib_name_tel)
+        if path.exists(api_lib_path):
+            remove(api_lib_path)
 
-        shutil.copy(path.join(lib_dir, lib_name_tel),
-                    path.join(api_dir, 'lib', lib_name_tel))
+        shutil.copy(path.join(lib_dir, lib_name_tel), api_lib_path)
 
 def generate_api():
     """
