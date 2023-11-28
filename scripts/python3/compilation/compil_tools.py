@@ -778,45 +778,53 @@ def f77_to_f90(input_file, output_file):
 
 def copy_src_api(api_dir, src_list, src_dir):
     """
-    Copy sources in src_list from src_dir in api folder and convert them to F90
-    Also build a string containing the list of names.
+    Copy sources in src_list from src_dir to the API folder and convert them to
+    Fortran 90. Return the list of sources as a string.
 
-    @param api_dir Path to the api directory
-    @param src_list List of files to copy
-    @param src_dir Path of the sources
+    @param api_dir (str) Path to the API directory
+    @param src_list (str) List of files to copy
+    @param src_dir (str) Path of the sources
 
-    @returns A string containing the list of new names for f2py
+    @return (str) The list of sources for F2PY
     """
-
-    cfgname = CFGS.cfgname
-    cfg = CFGS.configs[cfgname]
-    lib_dir = path.join(cfg['root'], 'builds', cfgname, 'lib')
-
     sources = ''
     for src in src_list:
         root, _ = path.splitext(src)
         # Convert sources in wrap_api folder to Fortran 90
         f90_file = path.join(api_dir, 'src', f'{root}.f90')
         f77_to_f90(path.join(src_dir, src), f90_file)
-        # Build list of sources
+        # Build the list of sources
         sources += path.join(f90_file) + ' '
 
-    # Copy libraries
+    return sources
+
+def copy_lib_api(api_dir):
+    """
+    Copy libraries to the API folder.
+
+    @param api_dir (str) Path to the API directory
+    """
+    cfg = CFGS.configs[CFGS.cfgname]
+    lib_dir = path.join(cfg['root'], 'builds', CFGS.cfgname, 'lib')
     dyn_ext = cfg['sfx_lib']
+
     for lib in LIST_LIBS['api']:
         lib_name = lib.split('|')[-1]
-        lib_name_tel = 'lib'+lib_name+'4api'+dyn_ext
+        lib_name_tel = f'lib{lib_name}4api{dyn_ext}'
         # Mascaret is not named the same
         if lib == 'mascaret':
-            lib_name_tel = 'lib'+lib_name+dyn_ext
+            lib_name_tel = f'lib{lib_name}{dyn_ext}'
             if not path.exists(path.join(lib_dir, lib_name_tel)):
                 continue
         if lib == 'api':
-            lib_name_tel = 'libapi'+dyn_ext
+            lib_name_tel = f'libapi{dyn_ext}'
+
+        # Remove the file if its exists to avoid potential race conditions
+        if path.exists(path.join(api_dir, 'lib', lib_name_tel)):
+            remove(path.join(api_dir, 'lib', lib_name_tel))
+
         shutil.copy(path.join(lib_dir, lib_name_tel),
                     path.join(api_dir, 'lib', lib_name_tel))
-
-    return sources
 
 def generate_api():
     """
@@ -893,6 +901,9 @@ def generate_api():
     src_list.append("get_error_message.f")
     src_dir = path.join(cfg['root'], 'sources', 'utils', 'hermes')
     source_hermes = copy_src_api(api_dir, src_list, src_dir)
+
+    # Copy the libraries
+    copy_lib_api(api_dir)
 
     return source_api, source_hermes
 
