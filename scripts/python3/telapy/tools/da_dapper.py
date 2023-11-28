@@ -1281,7 +1281,11 @@ def EnKF_analysis(E, Y, hnoise, hpert, dY, dy, upd_a, hbht_loc=None, bht_loc=Non
 
     elif 'DEnKF' == upd_a:
         # Uses "Deterministic EnKF" (sakov'08)
-        C  = Y.T @ Y + R.full*N1
+        C  = Y.T @ Y
+        if R.kind == 'diag_only':
+            C += np.eye(R.M)*R.diag*N1
+        else:
+            C += R.full*N1
         YC = mrdiv(Y, C)
         KG = A.T @ YC
         if stats:
@@ -1291,7 +1295,11 @@ def EnKF_analysis(E, Y, hnoise, hpert, dY, dy, upd_a, hbht_loc=None, bht_loc=Non
     elif 'Persist' in upd_a:
         # Reuse previously computed anomalies (laborie)
         A, mu = center(E)
-        C  = Y.T @ Y + R.full*N1
+        C  = Y.T @ Y
+        if R.kind == 'diag_only':
+            C += np.eye(R.M)*R.diag*N1
+        else:
+            C += R.full*N1
         YC = mrdiv(Y, C)
         KG = A.T @ YC
         if stats:
