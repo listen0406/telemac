@@ -1221,9 +1221,7 @@ class EnsObs(EnsDict):
                             else:
                                 properties = {"var":v,"time":t}
                         for field in self[v][t]:
-#AP                            if isEns and (field == 'Hx' or field == 'Misfit' or field == 'Nature misfit' or field == 'Hx anom'):
                             if isEns and (field == 'Hx' or field == 'Misfit' or field == 'Nature misfit' or field == 'Hx anom' or field == 'dp' or field == 'dn' or field == 'C0' or field == 'C1'):
-#AP END
                                 continue
                             if not isEns and (field == 'dp' or field == 'dn' or field == 'C0' or field == 'C1'):
                                 continue

@@ -5,7 +5,7 @@
      &(NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V8P4
+! TELEMAC3D   V8P5
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -458,6 +458,12 @@
               VBORL%R(IBORD)=-MESH2D%YNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
               WBORL%R(IBORD)=0.D0
             ENDIF
+!           CASE OF A VERTICAL PROFILE
+            IF(VERPROVEL(IVIT).NE.1) THEN
+              PROFZ = VEL_PROF_Z(IVIT,NBOR2%I(K),NP,VERPROVEL(IVIT))
+              UBORL%R(IBORD) = UBORL%R(IBORD)*PROFZ
+              VBORL%R(IBORD) = VBORL%R(IBORD)*PROFZ
+            ENDIF
           ENDDO
         ELSE
           WRITE(LU,201) NUMLIQ%I(K)
@@ -650,6 +656,7 @@
               VBORL%R(IJK) = VBORL%R(IJK)+YNEBOR2%R(K)*VS2D%R(IPOIN2)
             ENDDO
             HBOR%R(K) = HBOR%R(K)-WIP%R(NBOR2%I(K))/GRAV
+            HBOR%R(K) = MAX(0.D0,HBOR%R(K))
           ENDIF
         ENDDO
 

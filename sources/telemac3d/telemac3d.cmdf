@@ -175,6 +175,7 @@ files: bief_def.f
   vc20pp.f
   vc21aa.f
   vc21pp.f
+  vc22aa.f
   vectos.f
   vector.f
   impvec.f
@@ -631,6 +632,7 @@ files: declarations_gaia.f
   gaia_suspension_erode.f
   predes_gaia.f
   gaia_write_results.f
+  predes_restart_gaia.f
   gaia_step.F
   user_bed_init.f
   bed1_init_sediment_gaia.f

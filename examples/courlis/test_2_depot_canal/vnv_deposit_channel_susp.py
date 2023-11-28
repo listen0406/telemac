@@ -31,6 +31,12 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
 
+        # Comparison with reference file
+        self.check_epsilons('vnv_1:listing_courlis',
+                            'ref.listingcourlis',
+                            eps=[1.E-8],
+                            masc=True)
+
 
     def _post(self):
         """

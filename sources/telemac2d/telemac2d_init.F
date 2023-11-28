@@ -20,6 +20,7 @@
       USE DECLARATIONS_TELEMAC2D
       USE DECLARATIONS_GAIA, ONLY: KSCALC
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
+      USE DECLARATIONS_WAQTEL,ONLY: WAQPROCESS,O2SATU
       USE INTERFACE_TELEMAC2D
       USE INTERFACE_GAIA,    ONLY: GAIA_INIT
       USE INTERFACE_TOMAWAC, ONLY: WAC
@@ -1069,6 +1070,14 @@
 !
 !-----------------------------------------------------------------------
 !
+      IF(INCLUS(COUPLING,'WAQTEL').AND.
+     &   (2*INT(WAQPROCESS/2).EQ.WAQPROCESS.OR.
+     &    5*INT(WAQPROCESS/5).EQ.WAQPROCESS)) THEN
+        CALL OS('X=C     ', X=CSO2, C=O2SATU)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 #if defined COMPAD
       CALL AD_TELEMAC2D_INITIALISATION_END
 #endif
@@ -1388,7 +1397,7 @@
      &      LEOPRD,LISPRD,NIT,U,V,H,ZF,CF,CF,CF,CHESTR,CODE1,
      &      U,V,AT,DT,GAIA_CHARR,GAIA_SUSP,
      &      DIRMOY,HM0,TPR5,ORBVEL,.TRUE.,
-     &      ROEAU,GRAV)
+     &      ROEAU,GRAV,MARDAT,MARTIM)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA_INIT'
           CALL CONFIG_CODE(1)
           LEOPRD_CHARR=LEOPRD

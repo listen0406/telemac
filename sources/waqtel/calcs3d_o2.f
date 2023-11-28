@@ -6,7 +6,7 @@
      &  PHOTO,RESP,TN,TEXP,TIMP,T31,T32,T21,HPROP,ZPROP,UN,VN)
 !
 !***********************************************************************
-! WAQTEL   V8P4
+! WAQTEL   V8P5
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR O2 WAQ PROCESS FOR 3D CASE
@@ -54,7 +54,7 @@
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_WAQTEL,ONLY: FORMCS,K2,SECTODAY,
-     &  IND_T,IND_O2,IND_OL,IND_NH4
+     &  IND_T,IND_O2,IND_OL,IND_NH4,IND_S,WATSAL
       USE INTERFACE_PARALLEL
       USE INTERFACE_WAQTEL, EX_CALCS3D_O2 => CALCS3D_O2
 !
@@ -97,13 +97,20 @@
 !
 !     COMPUTE CS (O2SATU, STOCKED IN T21)
 !
-      IF( IND_T.EQ.0 )THEN
-        CALL SATUR_O2(O2SATU,FORMCS,WATTEMP,EPS)
-        CALL OS('X=C     ',X=T21,C=O2SATU       )
+      IF(IND_T.EQ.0.AND.IND_S.EQ.0) THEN
+        CALL SATUR_O2(O2SATU,FORMCS,WATTEMP,WATSAL,EPS)
+        CALL OS('X=C     ',X=T21,C=O2SATU)
+      ELSEIF(IND_S.EQ.0) THEN
+        DO I=1,NPOIN2
+          J=(NPLAN-1)*NPOIN2+I
+          CALL SATUR_O2(T21%R(I),FORMCS,TN%ADR(IND_T)%P%R(J),WATSAL,
+     &                  EPS)
+        ENDDO
       ELSE
         DO I=1,NPOIN2
           J=(NPLAN-1)*NPOIN2+I
-          CALL SATUR_O2(T21%R(I),FORMCS,TN%ADR(IND_T)%P%R(J),EPS)
+          CALL SATUR_O2(T21%R(I),FORMCS,TN%ADR(IND_T)%P%R(J),
+     &                  TN%ADR(IND_S)%P%R(J),EPS)
         ENDDO
       ENDIF
 !
@@ -147,9 +154,6 @@
      &                          + PMOINR
       ENDDO
 !
-!
-!
-!
 !     THE REMAINING TERMS
 !
       CALL OS('X=X+CY  ',X=TEXP%ADR(IND_O2)%P,Y=TN%ADR(IND_OL)%P,
@@ -173,6 +177,24 @@
 !
 !     MASS BALANCE: MASS ADDED BY EXPLICIT TERMS (TO CHECK)
 !
+!-----------------------------------------------------------------------
+!
+!     COMPUTE O2 SATURATION CONCENTRATION CS FOR POST-PROCESSING
+!     AND SAVE IT IN T31 FOR WRITING IN 3D OR 2D RESULT FILE
+!
+      IF(IND_T.EQ.0.AND.IND_S.EQ.0) THEN
+        CALL SATUR_O2(O2SATU,FORMCS,WATTEMP,WATSAL,EPS)
+        CALL OS('X=C     ',X=T31,C=O2SATU)
+      ELSEIF (IND_S.EQ.0) THEN
+        DO I=1,NPOIN3
+          CALL SATUR_O2(T31%R(I),FORMCS,TN%ADR(IND_T)%P%R(I),WATSAL,EPS)
+        ENDDO
+      ELSE
+        DO I=1,NPOIN3
+          CALL SATUR_O2(T31%R(I),FORMCS,TN%ADR(IND_T)%P%R(I),
+     &                  TN%ADR(IND_S)%P%R(I),EPS)
+        ENDDO
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

@@ -1752,7 +1752,10 @@ class Telemac2DStudy(object):
                             mask_h = np.array(fldh_interp([pt[0] for pt in locs[i]],
                                                           [pt[1] for pt in locs[i]]).tolist(),
                                               dtype=np.float64)
-                            self.Hx_inst[curr_time][var][i] = \
+                            if np.logical_and(~np.isnan(mask_h),mask_h > wet_threshold).sum() == 0:
+                                self.Hx_inst[curr_time][var][i] = np.nan
+                            else:
+                                self.Hx_inst[curr_time][var][i] = \
                                     np.ma.array(fld_interp([pt[0] for pt in locs[i]],
                                                            [pt[1] for pt in locs[i]]).tolist(),
                                                 mask=np.logical_or(np.isnan(mask_h), mask_h <= wet_threshold),
@@ -1855,6 +1858,8 @@ class Telemac2DStudy(object):
                                                                  self.obs[v][t]['Hx'][s, :]
                             self.obs[v][t]['Misfit mean'] = self.obs[v][t]['Misfit'].mean(0)
                             self.obs[v][t]['Misfit std'] = self.obs[v][t]['Misfit'].std(0,ddof=1)
+                            self.obs[v][t]['flag'] = np.where(np.isnan(self.obs[v][t]['Misfit mean']),
+                                                              'discard', self.obs[v][t]['flag'])
                         if 'tru' in self.obs[v][t]:
                             self.obs[v][t]['Nature misfit'] = np.zeros(self.obs[v][t]['Hx'].shape,
                                                                        dtype=np.float64)
@@ -1883,6 +1888,8 @@ class Telemac2DStudy(object):
                             self.obs[v][t]['Misfit'] = np.array(self.obs[v][t]['val'],
                                                                 dtype=np.float64) - \
                                                        self.obs[v][t]['Hx']
+                            self.obs[v][t]['flag'] = np.where(np.isnan(self.obs[v][t]['Misfit']),
+                                                              'discard', self.obs[v][t]['flag'])
                         if 'tru' in self.obs[v][t]:
                             self.obs[v][t]['Nature misfit'] = np.array(self.obs[v][t]['tru'],
                                                                        dtype=np.float64) - \
