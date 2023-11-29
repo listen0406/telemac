@@ -1,6 +1,6 @@
 
 """
-Validation script for api
+Validation script for the Python API
 """
 from sys import platform
 

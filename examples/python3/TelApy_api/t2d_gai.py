@@ -1,20 +1,15 @@
 #!/usr/bin/env python3
 """
-Example of a telapy telemac2d run (test case gouttedo)
+Example of a TelApy TELEMAC-2D run with GAIA  (test case hippodrome-t2d)
 """
-import sys
-from os import path, chdir, environ, getcwd, makedirs
-if(not path.exists(path.join(environ.get('HOMETEL', ''),
-                             'builds',
-                             environ.get('USETELCFG', ''),
-                             'wrap_api', 'lib', 'api.pyf'))):
-    print("  -> telapy not available doing nothing")
-    sys.exit(0)
+from os import chdir, environ, getcwd, makedirs, path
 
-from telapy.api.t2d import Telemac2d
-from execution.telemac_cas import TelemacCas
-from mpi4py import MPI
 import numpy as np
+from mpi4py import MPI
+
+from execution.telemac_cas import TelemacCas
+from telapy.api.t2d import Telemac2d
+
 
 def vnv_copy_files(module, cas_file, par, cpl_mod=None, cpl_cas=None):
     """

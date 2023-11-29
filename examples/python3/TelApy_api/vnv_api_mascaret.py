@@ -1,6 +1,6 @@
 
 """
-Validation script for api
+Validation script for the MASCARET Python API
 """
 from sys import platform
 
