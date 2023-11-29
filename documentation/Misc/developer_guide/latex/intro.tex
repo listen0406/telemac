@@ -6,15 +6,15 @@
 %
 \section{Why a finite element library?}
 %
-Many finite element software programs have been developed over the last
-few years at the Laboratoire National d'Hydraulique et Environnement. These
-have been based on a single data structure, initiated by the development of
+Many finite element software programs had been developed a few decades ago
+at the Laboratoire National d'Hydraulique et Environnement. These
+had been based on a single data structure, initiated by the development of
 \telemac{2D}. Algorithms used by one program, for example to process a diffusion
-operator, can also be used by another. It was therefore felt to be quite
+operator, could also be used by another. It was therefore felt to be quite
 natural to group together all the numerical developments of the various codes
 in a single library, distinguishing them from the physical aspects.
 \\
-This finite element library (called \bief in the rest of this document. \bief
+This finite element library (called \bief in the rest of this document)
 stands for the French expression \textbf{BI}blioth\`{e}que d'\textbf{E}lements
 \textbf{F}inis, meaning Finite Element Library, but ``bief'' in French is a
 river reach in English) is designed so that it can be used as a toolbox in the
@@ -38,10 +38,13 @@ strict quality control procedure.
 %
 \section{Brief description of \bief}
 
-The data structure and programming of \bief are described in details in Part~B of
+The data structure and programming of \bief are described in details in
+chapter \ref{ref:internalbief} of
 this document. One of the important features of this structure is that matrices
-are stored either in elementary form or in an edge-by-edge storage. Compared
-with compact storage, this type of storage saves in memory space for numerous
+are stored either
+%in elementary form,
+in an edge-by-edge storage or edge-based storage. Compared
+with compact storage, these types of storage save in memory space for numerous
 types of elements and also enables resolution algorithms to be obtained quickly
 and efficiently. In fact, one of the essential features of \bief is to offer
 methods with very low computing costs.
