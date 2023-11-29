@@ -729,7 +729,6 @@ class EnKF:
                 if bkg_mean:
                     if 'Hx anom' in in_obs[v][t]:
                         del in_obs[v][t]['Hx anom']
-                if bkg_mean:
                     if 'Hx mean' in in_obs[v][t]:
                         del in_obs[v][t]['Hx mean']
                     if 'Misfit mean' in in_obs[v][t]:
@@ -757,7 +756,6 @@ class EnKF:
         @params ens_obs (EnsObs) ensemble observation dictionary
         @params mean_obs (EnsObs) mean run observation dictionary
         """
-        # print('>>>>>>>>>> START - set_mean_quantities() <<<<<<<<<<<<')
         for v in ens_obs.vars:
             for t in ens_obs.times_list(v):
                 slot = ens_obs[v][t]
@@ -771,16 +769,13 @@ class EnKF:
                             epsilon = ens_obs['Properties']['Chan Vese']['epsilon']
 
                 if 'Hx mean' in slot and 'Hx' in mean_obs[v][t]:
-                    # print('>>>>>>>>>> True { Hx mean in slot and Hx in mean_obs[v][t] } True <<<<<<<<<<<<')
-                    # print(t, ' - Hx mean from slot:', slot['Hx mean'].shape, np.unique(slot['Hx mean']))
-                    # print(t, ' - Hx mean from mean_obs:', mean_obs[v][t]['Hx'].shape, np.unique(mean_obs[v][t]['Hx']))
                     slot['Hx mean'] = copy.deepcopy(mean_obs[v][t]['Hx'])
                     slot['Hx mean'][chv_id] = np.heaviside(slot['Hx mean'][chv_id],0)
                 if 'Misfit mean' in slot and 'Misfit' in mean_obs[v][t]:
                     slot['Misfit mean'] = copy.deepcopy(mean_obs[v][t]['Misfit'])
                 if 'Hx mean' in slot:
                     for i in range(self.ens_size):
-                        slot['Hx anom'][i,:] = slot['Hx'][i,:]-slot['Hx mean']
+                        slot['Hx anom'][i,:] = slot['Hx'][i,:] - slot['Hx mean']
                         if len(chv_id) > 0:
                             dp, dn, _, _ = calc_discrepancy(
                                 slot['Hx'][i,chv_id],
@@ -794,17 +789,6 @@ class EnKF:
         ensstr = '{:05d}_{:05d}'.format(0,self.ens_size-1)
         ens_obs.save(os.path.join(resdir,'bkg_obs_upd_'+ensstr+'.pkl'))
         
-        # print('>>>>>>>>>> END - set_mean_quantities() <<<<<<<<<<<<')
-        # for v in ens_obs.vars:
-        #     for t in ens_obs.times_list(v):
-        #         slot = ens_obs[v][t]
-        #         if 'Hx anom' in slot.keys():
-        #             print(t, ' - Hx anom:', slot['Hx anom'].shape, np.unique(slot['Hx anom']))
-        #         if 'Hx' in slot.keys():
-        #             print(t, ' - Hx:', slot['Hx'].shape, np.unique(slot['Hx']))
-        #         if 'Hx mean' in slot.keys():
-        #             print(t, ' - Hx mean:', slot['Hx mean'].shape, np.unique(slot['Hx mean']))
-        # print('>>>>>>>>>> END set_mean_quantities() <<<<<<<<<<<<')
         return ens_obs
 
     def set_obs_err(self,ens_obs,obs_err):
@@ -1249,6 +1233,7 @@ class EnKF:
                 np.set_printoptions(**printopt)
 
             obserr = GaussRV(C=y_rms**2,kind='diag_only')
+            print(obserr.C)
             if self.verbose:
                 printopt = np.get_printoptions()
                 np.set_printoptions(threshold=np.inf)

@@ -35,7 +35,9 @@ def enkf_window(curr_win=0):
     run_analysis = True
     # Run forecast
     run_forecast = True
-
+    #QBS - extra_mean_background
+    run_extra_mean_background = True
+    
     # ------------------------------------------------
     # EnKF
     # ----
@@ -47,13 +49,20 @@ def enkf_window(curr_win=0):
                               "Analysis length" : 'PT1H',
                               "Forecast length" : 'PT3H',
                               "Balance length" : 'PT30M'},
-                 "Analysis anomalies update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
-                 "Analysis anomalies inflation factor" : 1.75,
+                #  "Analysis anomalies update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
+                #  "Analysis anomalies inflation factor" : 1.75,
+                #  "Analysis anomalies update method" : 'Sqrt svd', # OK | cf the tools/da_dapper.py documentation
+                #  "Analysis anomalies update method" : 'Sqrt', # OK | d'après les if, equivalent a sqrt svd ici   # cf the tools/da_dapper.py documentation
+                #  "Analysis anomalies update method" : 'Sqrt explicit', # OK | cf the tools/da_dapper.py documentation
+                #  "Analysis anomalies update method" : 'Sqrt sS', # cf the tools/da_dapper.py documentation
+                 "Analysis anomalies update method" : 'Sqrt eig', # cf the tools/da_dapper.py documentation
+                 "Analysis anomalies inflation factor" : None,
                  "Background anomalies from" : 'analysis',
                  #Irrelevant "Fraction of analysis anomalies in background" : 1.0,
                  "Random seed prescribed" : 'every window',
                  "Results directory" : 'res_Channel',
                  "Ensemble analysis" : True,
+                 "Extra mean background" : run_extra_mean_background,   # if True, run an extra background with the mean parameters member
                  "Extra mean analysis" : True,
                  "Analysis output frequency" : 900.,
                  "Forecast output frequency" : 1800.,
@@ -188,8 +197,18 @@ def enkf_window(curr_win=0):
 
         if study.master:
             print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
-            bkg_ens_obs = enkf.save_background_obs(study.Hx)
+            bkg_ens_obs = copy.deepcopy(enkf.save_background_obs(study.Hx)) # QBS - DEBUG
             bkg_ens_obs.summary('Ensemble obs', shapes=False)
+        if enkf.extra_mean_background:
+            settings = enkf.extra_mean_background_run_settings()
+            bkg_mean_pert = [] # Prepared empty on other processors (could be set to None)
+            if study.master:
+                print("Running an extra background with mean parameters")
+                bkg_mean_pert = enkf.perturbed_control(ctrl,mean_background=True)
+            study.single_run(settings, bkg_mean_pert, ctrl.pert_mapper, obs=obs)
+            if study.master:
+                bkg_mean_obs = copy.deepcopy(enkf.save_background_obs(study.Hx, bkg_mean=True))
+
     else:
         # Load a previously computed ensemble
         bkg_ens_obs = {}
@@ -197,6 +216,9 @@ def enkf_window(curr_win=0):
             resdir = os.path.join(enkf.top_resdir,'bkg_'+assim_win.tstamp)
             ensstr = '{:05d}_{:05d}'.format(0,enkf.ens_size - 1)
             bkg_ens_obs = EnsObs.load(os.path.join(resdir,'bkg_obs_'+ensstr+'.pkl'))
+            # QBS - extra_mean_background
+            if enkf.extra_mean_background:
+                bkg_mean_obs = EnsObs.load(os.path.join(resdir,'bkg_mean_obs.pkl'))
             if run_analysis:
                 obs.values_from(bkg_ens_obs)
 
@@ -209,6 +231,10 @@ def enkf_window(curr_win=0):
             print('')
 
     if master_proc:
+        # QBS - extra_mean_background
+        # If required replace the mean quantities by the results of the extra background run
+        if enkf.extra_mean_background:
+            bkg_ens_obs = enkf.set_mean_quantities(bkg_ens_obs,bkg_mean_obs)
         # Update the obs rms if prescribed and discard observations if required
         bkg_ens_obs = enkf.set_obs_err(bkg_ens_obs,obs_err)
         # Compute the analysis

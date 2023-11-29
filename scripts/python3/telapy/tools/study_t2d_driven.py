@@ -1628,18 +1628,23 @@ class Telemac2DStudy(object):
                         if 'Hx' not in self.obs[v][t_in]:
                             shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
                             self.obs[v][t_in]['Hx'] = np.zeros(shape, dtype=np.float64)
-                        if 'C0' not in self.obs[v][t_in]:
-                            shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
-                            self.obs[v][t_in]['C0'] = np.zeros(shape, dtype=np.float64)
-                        if 'C1' not in self.obs[v][t_in]:
-                            shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
-                            self.obs[v][t_in]['C1'] = np.zeros(shape, dtype=np.float64)
-                        if 'dn' not in self.obs[v][t_in]:
-                            shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
-                            self.obs[v][t_in]['dn'] = np.zeros(shape, dtype=np.float64)
-                        if 'dp' not in self.obs[v][t_in]:
-                            shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
-                            self.obs[v][t_in]['dp'] = np.zeros(shape, dtype=np.float64)
+                        
+                        instrs = [' '.join(k.lower().split()) for k in self.tobs[v][trnd]['instr']]
+                        points = self.tobs[v][trnd]['pos']
+                        chv_id = [i for i in range(len(points)) if 'chan' in instrs[i] or 'front' in instrs[i]]
+                        if len(chv_id) > 0:
+                            if 'C0' not in self.obs[v][t_in]:
+                                shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
+                                self.obs[v][t_in]['C0'] = np.zeros(shape, dtype=np.float64)
+                            if 'C1' not in self.obs[v][t_in]:
+                                shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
+                                self.obs[v][t_in]['C1'] = np.zeros(shape, dtype=np.float64)
+                            if 'dn' not in self.obs[v][t_in]:
+                                shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
+                                self.obs[v][t_in]['dn'] = np.zeros(shape, dtype=np.float64)
+                            if 'dp' not in self.obs[v][t_in]:
+                                shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
+                                self.obs[v][t_in]['dp'] = np.zeros(shape, dtype=np.float64)
 
                 # Store the observations in a time based dictionary
                 tset = []
