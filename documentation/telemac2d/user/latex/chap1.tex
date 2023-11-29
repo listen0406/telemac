@@ -4,9 +4,9 @@
 
 \section{Presentation of the \telemac{2D} software}
 
-The \telemac{2D} code solves depth-averaged free surface flow equations
-as derived first by Barr\'{e} de Saint-Venant in 1871
-(also known as Shallow Water Equations).
+The \telemac{2D} code solves depth-averaged free surface flow equations as
+derived first by Barr\'{e} de Saint-Venant in 1871 (also known as shallow-water
+equations).
 The main results at each node of the computational mesh are the water depth
 and the depth-averaged velocity components.
 The main application of \telemac{2D} is in free-surface maritime
@@ -42,21 +42,22 @@ The software has many fields of application.
 In the maritime sphere, particular mention may be given of the sizing of port
 structures, the study of the effects of building submersible dykes or dredging,
 the impact of waste discharged from a coastal outfall or the study of thermal
-plumes.
+plumes.\\
 In river applications, mention may also be given of studies relating to the impact
 of construction works (bridges, weirs, tubes), dam breaks,
 flooding or the transport of decaying or non-decaying tracers.
 \telemac{2D} has also been used for a number of special applications,
 such as the bursting of industrial reservoirs, avalanches falling
-into a reservoir, etc.
+into a reservoir, etc.\\
 
-\telemac{2D} was developed initially by the National Hydraulics and Environment
+\telemac{2D} was initially developed by the National Hydraulics and Environment
 Laboratory (Laboratoire National d'Hydraulique et Environnement - LNHE)
-of the Research and Development Directorate of the French Electricity Board
-(EDF R\&D), and is now managed by a consortium
-of other consultants and research institutes, more informations can be found
-on the website www.opentelemac.org.
-Like previous releases of the program, release 8.1 complies with EDF-R\&D's
+of the Research and Development division of the French Electricity Board
+(EDF R\&D), and is now managed by a consortium of other consultants and
+research institutes. Further information can be found on the software official
+website, \url{www.opentelemac.org}.\\
+
+Like previous releases of the program, the current one complies with EDF R\&D's
 Quality Assurance procedures for scientific and technical programs.
 This sets out rules for developing and checking product quality at all stages.
 In particular, a program covered by Quality Assurance procedures is accompanied
@@ -132,15 +133,14 @@ The name for the file or directory is given by the \telkey{FORTRAN FILE} keyword
 
 During this programming phase, users must access the various software variables.
 By using the structures of FORTRAN 90 gathered into a "module" type component,
-access is possible from any subroutine.
+access is possible from any subroutine.\\
 
 The set of data structures is gathered in FORTRAN files referred to as modules.
 In the case of \telemac{2D}, the file is called \telfile{DECLARATION\_TELEMAC2D}
 and is provided with the software.
 To access \telemac{2D} data, simply insert the command
 \telfile{USE DECLARATIONS\_TELEMAC2D} at the beginning of the subroutine.
-It may also be necessary to add the command \telfile{USE BIEF}.
-
+It may also be necessary to add the command \telfile{USE BIEF}.\\
 
 Almost all the arrays used by \telemac{2D} are declared in the form of
 a structure with pointers.
