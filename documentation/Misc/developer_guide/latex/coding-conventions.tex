@@ -17,21 +17,22 @@ be”.
 \section{Subroutine header}
 
 \begin{lstlisting}
-!                    ****************
-                     SUBROUTINE METEO
-!                    ****************
+!                   ****************
+                    SUBROUTINE METEO
+!                   ****************
 !
-     &(PATMOS,WINDX,WINDY,FUAIR,FVAIR,X,Y,AT,LT,NPOIN,VENT,ATMOS,
-     & HN,TRA01,GRAV,ROEAU,NORD,PRIVE)
+     &(PATMOS,WINDX,WINDY,FUAIR,FVAIR,AT,LT,NPOIN,VENT,ATMOS,
+     & ATMFILEA,ATMFILEB,FILES,LISTIN,
+     & PATMOS_VALUE,AWATER_QUALITY,PLUIE,AOPTWIND,AWIND_SPD)
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   27/07/2012
+! TELEMAC2D   V8P2
 !***********************************************************************
 !
 !brief    COMPUTES ATMOSPHERIC PRESSURE AND WIND VELOCITY FIELDS
 !+               (IN GENERAL FROM INPUT DATA FILES).
 !
-!warning  MUST BE ADAPTED BY USER
+!warning  CAN BE ADAPTED BY USER
 !
 !history  J-M HERVOUET (LNHE)
 !+        02/01/2004
@@ -50,46 +51,94 @@ be”.
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        30/01/2013
+!+        V6P3
+!+   Now 2 options with an example for reading a file. Extra arguments.
+!
+!history  C.-T. PHAM (LNHE)
+!+        09/07/2014
+!+        V7P0
+!+   Reading a file of meteo data for exchange with atmosphere
+!+   Only the wind is used here
+!
+!history R.ATA (LNHE)
+!+        09/11/2014
+!+        V7P0
+!+  introducion of water quality option + pluie is introduced as
+!+   an optional parameter + remove of my_option which is replaced
+!+   by a new keyword + value of patmos managed also with a new keyword
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        07/01/2015
+!+        V7P0
+!+  Adding optional arguments to remove USE DECLARATIONS_TELEMAC2D.
+!
+!history R.ATA (LNHE)
+!+        16/11/2015
+!+        V7P0
+!+  Adding USE WAQTEL...
+!
+!history A. LEROY (LNHE)
+!+        25/11/2015
+!+        V7P1
+!+  INTERPMETEO now writes directly in variables of WAQTEL which
+!+  can be used by the other modules. This makes it possible to
+!+  remove subsequent calls to INTERPMETEO in TELEMAC3D
+!
+!history J.-M. HERVOUET (RETIRED)
+!+        01/07/2017
+!+        V7P2
+!+  Setting of UL moved outside the test IF(LT.EQ.0)... After a post by
+!+  Qilong Bi (thanks Qilong...).
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT,LT          |-->| TIME, ITERATION NUMBER
+!| AT             |-->| TIME
+!| ATMFILEA       |-->| LOGICAL UNIT OF THE ASCII ATMOSPHERIC FILE
+!| ATMFILEB       |-->| LOGICAL UNIT OF THE BINARY ATMOSPHERIC FILE
 !| ATMOS          |-->| YES IF PRESSURE TAKEN INTO ACCOUNT
-!| FUAIR          |-->| VELOCITY OF WIND ALONG X, IF CONSTANT
-!| FVAIR          |-->| VELOCITY OF WIND ALONG Y, IF CONSTANT
-!| GRAV           |-->| GRAVITY ACCELERATION
-!| HN             |-->| DEPTH
-!| NORD           |-->| DIRECTION OF NORTH, COUNTER-CLOCK-WISE
-!|                |   | STARTING FROM VERTICAL AXIS
+!| FILES          |-->| BIEF_FILES STRUCTURES OF ALL FILES
+!| FUAIR          |<->| VELOCITY OF WIND ALONG X, IF CONSTANT
+!| FVAIR          |<->| VELOCITY OF WIND ALONG Y, IF CONSTANT
+!| LISTIN         |-->| IF YES, PRINTS INFORMATION
+!| LT             |-->| ITERATION NUMBER
 !| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
 !| PATMOS         |<--| ATMOSPHERIC PRESSURE
-!| PRIVE          |-->| USER WORKING ARRAYS (BIEF_OBJ BLOCK)
-!| ROEAU          |-->| WATER DENSITY
-!| TRA01          |-->| WORKING ARRAY
+!| PATMOS_VALUE   |-->| VALUE OF ATMOSPHERIC PRESSURE IS CONSTANT
 !| VENT           |-->| YES IF WIND TAKEN INTO ACCOUNT
 !| WINDX          |<--| FIRST COMPONENT OF WIND VELOCITY
 !| WINDY          |<--| SECOND COMPONENT OF WIND VELOCITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE DECLARATIONS_WAQTEL,ONLY: TAIR_VALUE,ATMOSEXCH,RAYAED2
+      USE METEO_TELEMAC, ONLY: TAIR,SYNC_METEO,RAY3,RAINFALL
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: LT,NPOIN
-      LOGICAL, INTENT(IN)             :: ATMOS,VENT
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN),HN(NPOIN)
+      INTEGER, INTENT(IN)             :: LT,NPOIN,ATMFILEA,ATMFILEB
+      LOGICAL, INTENT(IN)             :: ATMOS,VENT,LISTIN
       DOUBLE PRECISION, INTENT(INOUT) :: WINDX(NPOIN),WINDY(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: PATMOS(NPOIN),TRA01(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: FUAIR,FVAIR,AT,GRAV,ROEAU,NORD
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: PRIVE
+      DOUBLE PRECISION, INTENT(INOUT) :: PATMOS(*)
+      DOUBLE PRECISION, INTENT(IN)    :: AT,PATMOS_VALUE
+      DOUBLE PRECISION, INTENT(INOUT) :: FUAIR,FVAIR
+      TYPE(BIEF_FILE), INTENT(IN)     :: FILES(*)
+!     OPTIONAL
+      LOGICAL, INTENT(IN)          ,OPTIONAL :: AWATER_QUALITY
+      TYPE(BIEF_OBJ), INTENT(INOUT),OPTIONAL :: PLUIE
+      INTEGER, INTENT(IN)          ,OPTIONAL :: AOPTWIND
+      DOUBLE PRECISION, INTENT(IN) ,OPTIONAL :: AWIND_SPD(2)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     LOCAL DECLARATIONS
 !
-      DOUBLE PRECISION P0,Z(1)
+      LOGICAL WATER_QUALITY
+      INTEGER OPTWIND
+      DOUBLE PRECISION WIND_SPD(2)
 !
 \end{lstlisting}
 
@@ -137,7 +186,7 @@ generic form of intrinsic functions, e.g., MAX(1.D0,2.D0) and not
 DMAX(1.D0,2.D0). It is actually the generic function MAX that will call the
 function DMAX in view of your arguments, you are not supposed to do the job of
 the compiler.
-\item The only encoding authorized are us-ascii,en-ascii,utf-8.
+\item The only encodings authorized are us-ascii, en-ascii, utf-8.
 \item Windows newline character are not allowed.
 \end{itemize}
 
@@ -154,12 +203,7 @@ ELSEIF(OPT.EQ.2) THEN
   ! here option 2 is applied
 ELSE
   ! here something wrong happened, it is dangerous to go further, we stop.
-  IF(LNG.EQ.1) THEN
-    WRITE(LU,*) 'OPT=',OPT,' OPTION INCONNUE DANS LE SOUS-PROGRAMME...'
-  ENDIF
-  IF(LNG.EQ.2) THEN
-    WRITE(LU,*) 'OPT=',OPT,' IS AN UNKNOWN OPTION IN SUBROUTINE...'
-  ENDIF
+  WRITE(LU,*) 'OPT=',OPT,' IS AN UNKNOWN OPTION IN SUBROUTINE...'
   CALL PLANTE(1)
   STOP
 ENDIF
@@ -184,8 +228,8 @@ subroutines in BIEF would deserve inclusion in modules).
 
 For optimisation, no important array should be allocated at every time step, it
 is better to use the work arrays allocated once for all in the \telemacsystem
-programs, like $T1$, $T2$, etc., in \telemac{2D} (note that they are $BIEF_OBJ$
-structures, which brings some protection against misuses).  If it cannot be
+programs, like $T1$, $T2$, etc., in \telemac{2D} (note that they are BIEF\_OBJ
+structures, which bring some protections against misuses).  If it cannot be
 avoided, an array allocated locally should be clearly visible and:
 \begin{itemize}
 \item Either allocated once and declared with a command SAVE,
@@ -194,10 +238,16 @@ avoided, an array allocated locally should be clearly visible and:
 
 \section{Test on small numbers}
 
-Always think that computers do truncation errors. Tests like: $IF(X.EQ.0.D0)
-THEN…$ are very risky if $X$ is the result of a computation. Allow some
-tolerance, like: $IF(ABS(X).LT.1.D-10) THEN…$, especially if divisions are
-involved.
+Always think that computers do truncation errors. Tests like:
+\begin{lstlisting}
+IF(X.EQ.0.D0) THEN...
+\end{lstlisting}
+are very risky if X is the result of a computation.
+Allow some tolerance, like:
+\begin{lstlisting}
+IF(ABS(X).LT.1.D-10) THEN...
+\end{lstlisting}
+especially if divisions are involved.
 
 \section{Optimisation}
 
@@ -249,7 +299,7 @@ IF(OPTION.EQ.1) THEN
     X(I)=Y(I)+2.D0
   ENDDO
 ELSE
-DO I=1,NPOIN
+  DO I=1,NPOIN
     X(I)=Y(I)+Z(I)
   ENDDO
 ENDIF
@@ -330,26 +380,26 @@ flats or, in 3D, cases where elements are crushed.
 
 In most of the modules you can find the keyword \telkey{VARIABLES FOR GRAPHIC
 PRINTOUTS} or something alike.  This defines the variable to write in the module
-output file. Here we will describe what need to be done to add a new one. The
-example below is made for telemac2d but all the modules follow the same
+output file. Here we will describe what needs to be done to add a new one. The
+example below is made for \telemac{2D} but all the modules follow the same
 behaviour.\\
 
 To be added to the output variables the variable must validate the following
 points:
 \begin{itemize}
-  \item It must be stored in a bief\_obj.
-  \item It must be disctretized on the number of points.
+  \item It must be stored in a BIEF\_OBJ.
+  \item It must be discretised on the number of points.
 \end{itemize}
 
 \begin{itemize}
   \item Add the variable in the dictionary for the keywords for graphical and
-    listing outputes. Add them in both CHOIX and CHOIX1. Also do not forget to
+    listing outputs. Add them in both CHOIX and CHOIX1. Also do not forget to
     add them in AIDE and AIDE1 as well. The short name of the variable must not
     exceed 8 characters. The short name must also be the name of the bief\_obj
     containing the variable.
-  \item Add the variable to the bief\_obj varsor (in \telemac{3D} varsor is for 2d output
-    varso3 is for 3d output) in \verb!point_telemac2d.f!.
+  \item Add the variable to the BIEF\_OBJ VARSOR (in \telemac{3D} VARSOR is
+    for 2D output, VARSO3 is for 3D output) in \verb!point_telemac2d.f!.
   \item Add the variable names and unit in TEXT and TEXTPR in
-    \verb!nomvar_telemac2d.f!. Also fill the mnemo with the short name you used
+    \verb!nomvar_telemac2d.f!. Also fill the MNEMO with the short name you used
     in the ditionary. Increase the variable NVAR\_T2D.
 \end{itemize}
