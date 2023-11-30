@@ -260,7 +260,7 @@ class LongCplDriver:
                 if orislf.fformat != 'SERAFIND':
                     print(f'Update precision of initial restart file {os.path.basename(path_ori)}')
                     alter(os.path.join(folder_cas, path_ori), path_tmp,
-                          toogle_precision=True)
+                          toggle_precision=True)
                     print('')
                 else:
                     if platform == 'win32':

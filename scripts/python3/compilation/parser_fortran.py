@@ -199,7 +199,7 @@ def add_to_list(lst, name, value):
     """
     Add item to dictionary
 
-    @param lst (dictionnary) list
+    @param lst (dict) list
     @param name (any) key
     @param value (any) adding value
 
@@ -215,7 +215,7 @@ def add_to_list(lst, name, value):
 
 def clean_spaces(istr):
     """
-    Remove double-spaces, trailing spaces and spaces at the begining of a line
+    Remove double-spaces, trailing spaces and spaces at the beginning of a line
     @param istr (string) line to be processed
     @return a modified (string) line processed
     """
@@ -390,14 +390,14 @@ def clean_quotes(istr):
             istr = istr.replace(quote, "''")
         if ostr == istr:
             break
-    # ~~> Deal with double quotes (replace by sigle quotes)
+    # ~~> Deal with double quotes (replace by single quotes)
     while 1:
         ostr = istr
         for quote in re.findall(VAR_DQUOTS, ostr):
             istr = istr.replace(quote, "''")
         if ostr == istr:
             break
-    # ~~> Remove the internal apostrophies
+    # ~~> Remove the internal apostrophes
     ostr = ostr.replace("''''", "''").replace("''''", "''")
     return ostr
 
@@ -537,7 +537,7 @@ def parse_declarations(lines):
             if proc:
                 ignoreblock = False
                 if proc.group('name') and DEBUG:
-                    print('No mane at TYPE END of TYPE ' + name)
+                    print('No name at TYPE END of TYPE ' + name)
             core.pop(0)
             headline = True
             continue
@@ -719,11 +719,11 @@ def parse_functions(lines):
 
 def parse_principal_wrap(lines):
     """
-    Parse the principal / high level structure of a Fotran file
+    Parse the principal / high level structure of a Fortran file
     @param lines (string) of Fortran code to be processed
     @return (list of string) as a split of the top level of the Fortran
-        file (excluding decalrations), the main name, its arguments and return,
-        the interfaces if present na dthe main care
+        file (excluding declarations), the main name, its arguments and return,
+        the interfaces if present and the main code
     """
     # you could be parsing the INTERFACE / END INTERFACE as well
     # and in the case of a module ... declarations / definitions
@@ -804,7 +804,7 @@ def parse_principal_wrap(lines):
                     return core[1:count + ctain], \
                            [objt[0:1], name, args, resu], \
                            face, core[count + ctain + 1:count], core[count + 1:]
-            # ~~> Acount for empty MODULE (including only INTERFACE and
+            # ~~> Account for empty MODULE (including only INTERFACE and
             # CONTAINS)
             if ltain and block == 0 and count + 1 >= len(core) - 1:
                 if proc.group('name') != name:
@@ -834,8 +834,8 @@ def parse_principal_main(lines, who, typ, name, args, resu):
     @param args (string) of Fortran code to be processed
     @param resu (string) of Fortran code to be processed
     @return (list of string) as a split between the top part of the Fortran
-        file (including decalrations), the main name, its arguments and return,
-        the interfaces if present na dthe main care
+        file (including declarations), the main name, its arguments and return,
+        the interfaces if present and the main code
     """
     core = []
     core.extend(lines)
@@ -1332,7 +1332,7 @@ def scan_sources(cfgdir, cfg, bypass, verbose):
                                                           c_what[1], c_what[2],
                                                           c_what[3])
                     whoi['contains'].append(cname)
-                    # ~~> not unkown anymore
+                    # ~~> not unknown anymore
                     if cname in whoi['functions']:
                         whoi['functions'].remove(cname)
                     if cname in whoi['calls']:
@@ -1524,7 +1524,7 @@ def sort_functions(ifcts, iuses, llist, mods, xuses):
 #
 def scan_enunciation(name):
     """
-    Display differenciating between name and name.cmdf
+    Display differentiating between name and name.cmdf
 
     @param name (string) name file
 
@@ -1699,7 +1699,7 @@ def get_principal_wrap_names(dif_file):
 
     @return pFiles (list) list of [file_name , function_name]
     """
-    # Filter most unuseful
+    # Filter most useless
     src_file = open(dif_file, 'r', encoding='utf-8')
     if path.splitext(path.basename(dif_file))[1].lower() in ['.f90', '.f95']:
         # Strips the F90+ commented lines
@@ -1718,7 +1718,7 @@ def get_principal_wrap_names(dif_file):
 
 def filter_principal_wrap_names(u_names, s_files):
     """
-    Idenfy the name of function associated with files
+    Identify the name of function associated with files
 
     @param u_names (list) list to check ???? todo
     @param s_files (list) file names list
@@ -1862,7 +1862,7 @@ def parse_doxy_wrap(lines):
 def trim_tree(name, lname, lst, rebuild, maksystel):
     """
     Scan the trre of FORTRAN calls to populate who is "up" and who is "dw"
-        (calle and called). Create the order of dependency of the libraries.
+        (caller and called). Create the order of dependency of the libraries.
 
     @param name (string) Name of the subroutine or function or module as read
         in the FORTRAN file (in upper case)
@@ -1889,7 +1889,7 @@ def trim_tree(name, lname, lst, rebuild, maksystel):
     _ = get_tree(name, lname, lst, [], lrank, rebuild, maksystel)
     #
     # ~~: libdws
-    #  the list of libs touced by name, incuding lname, but not necessarily
+    #  the list of libs touched by name, including lname, but not necessarily
     #  in order of dependencies
     libdws = [lrank.keys()]
     #

@@ -4,12 +4,11 @@
    @brief Check syntax of Fortran code
 """
 
-from collections import OrderedDict
 import re
-from os import walk, path
-import sys
 import subprocess
-
+import sys
+from collections import OrderedDict
+from os import path, walk
 
 from config import CFGS
 
@@ -33,7 +32,7 @@ IGNORES_MODULES = ["mascaret", "nestor"]
 
 def check_regex(regex, content):
     """
-    Check for invalid charcaters
+    Check for invalid characters
 
     @params regex Regular expression to check for
     @params content Content of the file to check
@@ -84,9 +83,9 @@ def check_encoding(ffile):
 
 def check_file(root, ffiles, code_errors):
     """
-    Check coding covention for a file
+    Check coding convention for a file
 
-    @params root path of fiel directory
+    @params root path of file directory
     @params ffile name of the file
 
     """

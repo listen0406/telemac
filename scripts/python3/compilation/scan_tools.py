@@ -30,9 +30,9 @@ def get_scan_content(fle, root, bypass):
          the ordered list of dependencies, which will be used to compile and
          link all libraries together in order of dependencies
      - name: not so useful at the n=moment (?)
-    Optionaly, the [general] section can also include reference to other
+    Optionally, the [general] section can also include reference to other
     cmdf file, considered as external, with their own compilation options.
-     - extrenal: passive.solve, or the name of a module defined in the cfg
+     - external: passive.solve, or the name of a module defined in the cfg
          or cmdf dictionaries.
     The [general] section is then followed by other section taking their
     names in liborder [special], [hemes], [parallel], ... [module]. Each of
@@ -43,7 +43,7 @@ def get_scan_content(fle, root, bypass):
      - files: bief_def.f
          bief.f
          ...
-         the list of files included in the tree fo calls that are in the path,
+         the list of files included in the tree for calls that are in the path,
          noting the indent with one file per line, and that file names could
          also include subdirectory path, relative to the common path location
 
@@ -62,11 +62,11 @@ def get_scan_content(fle, root, bypass):
     # ~~ Parse CMDF file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     try:
         cfgfile.read(fle)
-    except configparser.Error as excpt:
-        raise TelemacException(\
-             'Could not read the required parameters in the'
-             ' cmdf-scan file: ' + fle +
-             '\n     ... you may have to use the --rescan option'+str(excpt))
+    except configparser.Error as exception:
+        raise TelemacException(
+            'Could not read the required parameters in the'
+            f' cmdf-scan file: {fle}\n'
+            f'     ... you may have to use the --rescan option\n{exception}')
 
     # ~~ Interpret [general] ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if 'general' not in cfgfile:
@@ -136,7 +136,7 @@ def get_scan_content(fle, root, bypass):
                  ' in the [general] liborder key is not '
                  'defined in your cmdf-scan file:' + fle)
 
-    # ~~ retrun ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # ~~ return ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     return content
 
 
@@ -146,7 +146,7 @@ def put_scan_content(fle, root, content):
     See format description at get_scan_content()
 
     @param fle (string) name of the cmdf file (with its path) to be saved as
-    @param root (sting)  root of the system to replace reference to <root>
+    @param root (string)  root of the system to replace reference to <root>
     @param content (dict) dictionary containing scan information
     """
 
