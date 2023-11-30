@@ -21,7 +21,7 @@ def main():
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nLoading Options and Configurations\n'+72*'~'+'\n')
     parser = argparse.ArgumentParser(
-        description='Run the partitionning step (partel)')
+        description='Run the partitioning step (partel)')
     parser = add_config_argument(parser)
     parser.add_argument(
         "--input-file",
@@ -33,7 +33,7 @@ def main():
         "--file",
         dest="geo_file",
         default='T2DGEO',
-        help="Name of the file to be partitionned")
+        help="Name of the file to be partitioned")
     parser.add_argument(
         "--file-format",
         dest="geo_file_fmt",
@@ -71,7 +71,7 @@ def main():
         "--partitioning-method",
         dest="part_method",
         default=1,
-        help="Method used for the partitionning (1:metis, 2:scotch)")
+        help="Method used for the partitioning (1:METIS, 2:SCOTCH)")
     parser.add_argument(
         "--concat",
         dest="concat",

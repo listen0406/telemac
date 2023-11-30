@@ -50,7 +50,7 @@ def compile_mascaret_dependencies(rebuild, homeres, verbose):
 
     @param rebuild (boolean) If true force to recompile
     @param homeres (dict) Tree dependencies of main program
-    @param verbose (boolean) If true print the compilation commmand
+    @param verbose (boolean) If true print the compilation command
     """
     cfgname = CFGS.cfgname
     cfg = CFGS.configs[cfgname]
@@ -115,7 +115,7 @@ def create_obj_files(oname, oprog, odict, mes, tasks, bypass, homeres, verbose):
     @param homeres (dict) Tree dependencies of the main program
     @param verbose (bool) If true display command
 
-    @returns True if nothign was done (i.e. file up to date)
+    @returns True if nothing was done (i.e. file up to date)
     """
     cfgname = CFGS.cfgname
     cfg = CFGS.configs[cfgname]
@@ -246,7 +246,7 @@ def create_lib_files(lname, lmdul, lprog, mprog, mes, tasks,
         lib_files = lib_files + cfg['MODULES'][lmdul]['libs']
 
     # lib_file is now created directly within prg[0]'s directory
-    # - /!\ hopefuly, the directory exists
+    # - /!\ hopefully, the directory exists
     if lmdul == lib_name:
         lib_file = path.join(cfg['root'], 'builds', cfgname, 'lib', \
             'lib'+mprog + cfg['SYSTEM']['sfx_lib'])
@@ -287,7 +287,7 @@ def create_lib_files(lname, lmdul, lprog, mprog, mes, tasks,
             else:
                 return True
 
-    # ~~ creation of the librairies
+    # ~~ creation of the libraries
     cmd = cmd.replace('<libs>', lib_files)
     if lprog == 'HOMERE_MASCARET':
         cmd = cmd.replace('<objs>', '*.o')
@@ -314,7 +314,7 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres, verbose):
     @param homeres (dict) Tree dependencies of the main program
     @param verbose (bool) If true display command
 
-    @returns True if nothign was done (i.e. file up to date)
+    @returns True if nothing was done (i.e. file up to date)
     """
 
     cfgname = CFGS.cfgname
@@ -631,7 +631,7 @@ def create_pyd_files(yname, yfile, ymdul, yprog, mes, bypass, homeres, verbose):
 
 def get_api_incs_flags():
     """
-    Retuns the string for incs_flags for api
+    Returns the string for incs_flags for api
 
     @returns the string
     """
@@ -648,9 +648,9 @@ def get_api_incs_flags():
 
 def get_api_ld_flags(api_name):
     """
-    Retuns the string for ld_flags for api
+    Returns the string for ld_flags for api
 
-    @param api_name Name of api (hermes ot api)
+    @param api_name Name of the API (hermes or api)
 
     @returns the string
     """
@@ -922,7 +922,7 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
     @param compiler Name of the c compiler
     @param silent If True F2PY is run in silent mode and commands are not
     displayed
-    @param f2py_opt Addtional options passed to F2PY (option --opt)
+    @param f2py_opt Additional options passed to F2PY (option --opt)
     """
     # Disable Hermes wrapping with with F2PY 1.22.x and 1.23.x
     # See https://github.com/numpy/numpy/issues/21893
@@ -952,10 +952,10 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
         print(cmd)
     try:
         output = check_output(cmd, shell=True, stderr=STDOUT)
-    except CalledProcessError as execpt:
+    except CalledProcessError as exception:
         raise TelemacException(\
-            f'Error during the first part of F2PY: {execpt.returncode}\n'
-            f'{execpt.output.decode("utf-8")}')
+            f'Error during the first part of F2PY: {exception.returncode}\n'
+            f'{exception.output.decode("utf-8")}')
 
     if not silent:
         print(output.decode('utf-8'))
@@ -978,10 +978,10 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
         print(cmd)
     try:
         output = check_output(cmd, shell=True, stderr=STDOUT)
-    except CalledProcessError as execpt:
+    except CalledProcessError as exception:
         raise TelemacException(\
-            f'Error during the second part of F2PY: {execpt.returncode}\n'
-            f'{execpt.output.decode("utf-8")}')
+            f'Error during the second part of F2PY: {exception.returncode}\n'
+            f'{exception.output.decode("utf-8")}')
 
     if not silent:
         print(output.decode('utf-8'))
@@ -1106,7 +1106,7 @@ def update_cmdf(bypass, cleanup, verbose):
                 fic = whocallswho[lib].get(obj_name.upper(), None)
                 if fic is None:
                     raise TelemacException(\
-                                 '+> missmatch between Fortran name '
+                                 '+> mismatch between Fortran name '
                                  'and file name for: '
                                  + obj_name.upper())
                 if lib not in file_list:
@@ -1153,7 +1153,7 @@ def update_cmdf(bypass, cleanup, verbose):
                 if mes != '':
                     print(' ' * 9 + 'The following have been added to'
                                     ' the CMDF file: ' + for_cmd + mes)
-                # ~~> remove inexistant files
+                # ~~> remove inexistent files
                 mes = ''
                 for lib in fixe_list:
                     if lib == 'general':

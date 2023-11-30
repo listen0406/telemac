@@ -33,7 +33,7 @@ def sort(cas, keep_comments):
 
     @param cas (TelemacCas) steering file
 
-    @parma keep_comments (bool) If true sort will append comments from original
+    @param keep_comments (bool) If true sort will append comments from original
     file at the end of the file
     """
 
