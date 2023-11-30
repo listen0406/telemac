@@ -82,7 +82,7 @@ following 4 methods:
     \item rank: defines the importance of the test case. The rule for the rank
       is described below.
     \item tags: the list of modules which will be used by the case. The list
-      of allowed tags can be found using \verb!validate_telemac.py! help.
+      of allowed tags can be found using \verb!validate_telemac.py! - -help.
     \item listing: if set to True, force the -s option on the execution, in
       order to write the listing to a file. This is necessary if there is a
       need to do some post-treatment on the listing.
@@ -120,14 +120,14 @@ small list of where to find examples on how to do specific actions:
 \begin{itemize}
 \item For a basic validation case (steering file run in sequential and parallel
   and comparison of sequential vs reference, parallel vs reference and
-  sequential vs parallle) as well as a couple examples of post-treatment have a
+  sequential vs parallel) as well as a couple examples of post-treatment have a
   look at \verb!examples/telemac2d/gouttedo/vnv_thompson.py!
-\item For an example of a validation against an analytical solutions and the
+\item For an example of a validation against analytical solutions and the
   post-treatment to go with that have a look at
     \verb!examples/telemac2d/thacker/vnv_thacker.py!
-\item For an example of the generation of multiple steering file to test a
+\item For an example of the generation of multiple steering files to test a
   range of options have a look at
-    \verb!examples/telemac3d/lock-exchange/vnv_lock_exchange_sensibility.py!
+    \verb!examples/telemac3d/lock-exchange/vnv_lock_exchange_sensitivity.py!
 \end{itemize}
 
 Examples of extractions and post-treatment can also be found in notebooks
@@ -231,8 +231,8 @@ been shortened to be easier to find in the documentation):
 
 The procedure to run is the following:
 \begin{enumerate}
-  \item Run '\verb!validate\_telemac.py! \textit{valid\_options} \verb!--clean!'.
-  \item Run '\verb!validate\_telemac.py! \textit{valid\_options}
+  \item Run '\verb!validate_telemac.py! \textit{valid\_options} \verb!--clean!'.
+  \item Run '\verb!validate_telemac.py! \textit{valid\_options}
     \textit{hpc\_options}\verb! --vnv-mode=slurm!'.
 \end{enumerate}
 
@@ -241,5 +241,5 @@ Replacing:
   \item \textit{valid\_options} by the options for your validation (--tag, -k,
     --bypass\ldots).
   \item \textit{hpc\_options} by the options you would give an HPC \tel run on
-    your cluster (--queue, --nctile, --walltime, --jobname, --project\ldots).
+    your cluster (--queue, --nctile, --ncnode, --walltime, --jobname, --project\ldots).
 \end{itemize}
