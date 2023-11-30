@@ -248,8 +248,8 @@ def diff_ascii(tel_file1, tel_file2, epsilon):
 def alter(input_file, output_file,
           bnd_file=None,
           title=None, in_datetime=None,
-          toogle_precision=False,
-          toogle_endian=False,
+          toggle_precision=False,
+          toggle_endian=False,
           add_x=0., mul_x=1., add_y=0., mul_y=1.,
           orig=[0, 0],
           rotate=None, rot_pt=[0, 0], center=False,
@@ -274,8 +274,8 @@ def alter(input_file, output_file,
     @param title (str) Title to set
     @param in_datetime (str) Date and time to set (format: YYYY-MM-DD HH:MM:SS)
     @param input_file (str) Input file
-    @param toogle_precision (bool) If True will invert precision
-    @param toogle_endian (bool) If True will invert endianess
+    @param toggle_precision (bool) If True will invert precision
+    @param toggle_endian (bool) If True will invert endianess
     @param add_x (float) Value added to X coordinates (X=mul_x*X+add_x)
     @param mul_x (float) Value multiplicated to X coordinates (X=mul_x*X+add_x)
     @param add_y (float) Value added to Y coordinates (Y=mul_y*Y+add_y)
@@ -313,7 +313,7 @@ def alter(input_file, output_file,
     inres = TelemacFile(input_file, bnd_file=bnd_file)
 
     fformat = inres.fformat
-    if toogle_precision:
+    if toggle_precision:
         if inres.fformat == 'SERAFIN':
             print(" ~> Switching to double precision")
             fformat = 'SERAFIND'
@@ -324,7 +324,7 @@ def alter(input_file, output_file,
             print("Precision can only be switched if the file "
                   "is in SERAFIN or SERAFIND")
 
-    if toogle_endian:
+    if toggle_endian:
         if inres.fformat not in ['SERAFIN', 'SERAFIND']:
             print("Endianess can only be switched if the file "
                   "is in SERAFIN or SERAFIND")
