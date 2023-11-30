@@ -21,7 +21,7 @@ We start describing in Section~\ref{sec:methodology} the methodology to
 track the computation of the concerned problem. This process
 aims to identify the sources which produce the non-reproducibility.
 Then, we detail the modifications introduced in the code.
-As already mentioned, openTelemac relies on its finite element library BIEF.
+As already mentioned, openTelemac relies on its finite element library \bief.
 This one includes many Fortran~90 subroutines
 which provide the data structure, the building and
 the solving phases of the simulation.
@@ -34,15 +34,17 @@ the listings proposed along the chapter.\\
 %
 %
 The users choose between the original computation or a reproducible one,
-in the test case file (where all the parameters of the simulation are defined)
-via the keyword "FINITE ELEMENT ASSEMBLY"
-(or "ASSEMBLAGE EN ELEMENTS FINIS" in French).
+in the steering file
+%(where all the parameters of the simulation are defined)
+via the keyword \telkey{FINITE ELEMENT ASSEMBLY}.
+%(or "ASSEMBLAGE EN ELEMENTS FINIS" in French).
 It corresponds to the Fortran variable \texttt{MODASS}
-that takes the values 1,2 and 3 respectively for the original,
+that takes the values 1, 2 and 3 respectively for the original,
 the integer and the compensated mode.
 %
 In this chapter we only consider the implementation of
 the compensated computation.
+Only \telemac{2D} can handle this choice at the moment.
 %
 \section{Methodology}
 \label{sec:methodology}
@@ -51,7 +53,7 @@ We describe how to identify the source of
 non-reproducibility in a computation sequence.
 The strategy is to observe the components
 of the linear system as the computation is progressing.
-For that, we introduce the subroutine \texttt{glob\_vec}
+For that, we introduce the subroutine \telfile{GLOB\_VEC}
 to observe the reproducibility of a concerned vector after each computation,
 see Listing~\ref{lst:GlobVec}.
 This process allows us to detect if a computation is reproducible or not.\\
@@ -71,8 +73,9 @@ the interface points are different for one
 decomposition to another.\\
 For that, in our observation we identify if the interface point assembly
 has been already performed in lines \ref{ln:test_IPass1} and \ref{ln:test_IPass2}
-of Listing~\ref{lst:GlobVec}. If it is not the case, we call the assembly processing \texttt{parcom}
-or \texttt{parcom\_comp}, corresponding to the computation mode.
+of Listing~\ref{lst:GlobVec}. If it is not the case, we call the assembly
+processing \telfile{PARCOM} or \telfile{PARCOM\_COMP}, corresponding to the
+computation mode.
 (we note that the test are realized on a copy of the component, line \ref{ln:test_copy}).
 In the compensated mode (\texttt{MODASS}=3), the sequential and
 the parallel cases both benefit from the compensation, lines~\ref{ln:comp_seq} and \ref{ln:comp_par} respectively .
@@ -136,9 +139,10 @@ END IF
 \section{Modifications in the data structure }
 \label{sec:imple_data}
 %
-The main data type in the BIEF library is
+The main data type in the \bief library is
 \texttt{BIEF\_OBJ} which may be a vector, a matrix or a block.
-The part of the subroutine \texttt{bief\_def} in Listing~\ref{lst:BIEF_OBJ_struct}
+The part of the subroutine \telfile{BIEF\_DEF} in
+Listing~\ref{lst:BIEF_OBJ_struct}
 illustrates some of the vector and matrix structure types.\\
 %
 We write \texttt{V\%R} the $R$ component of the vector $V$
@@ -154,7 +158,9 @@ we write \texttt{M\%D\%R} for the data and \texttt{M\%D\%E} for the errors.
 The component $E$ accumulates the generated rounding errors in each computation with
 $R$, this latter will be corrected by a compensation $R+E$.
 %
-\begin{lstlisting}[language=TelFortran,caption={The BIEF\_OBJ structure in \texttt{bief\_def}},label={lst:BIEF_OBJ_struct},escapechar=\$]
+\begin{lstlisting}[language=TelFortran,
+caption={The BIEF\_OBJ structure in \telfile{BIEF\_DEF}},
+label={lst:BIEF_OBJ_struct},escapechar=\$]
 ! Structures in the object BIEF_OBJ:
 TYPE BIEF_OBJ
   INTEGER TYPE         ! 2: vector,  3: matrix,  4: block
@@ -182,7 +188,7 @@ END TYPE BIEF_OBJ
 %
 \begin{description}
 \item \textbf{Note 1.} The new component \texttt{V\%E} is allocated in the
-subroutine \texttt{bief\_allvec}.
+subroutine \telfile{BIEF\_ALLVEC}.
 %
 \item \textbf{Note 2.} When the routine parameters only include \texttt{BIEF\_OBJ} type,
 our modifications are automatically available in the body of the subroutine:
@@ -200,20 +206,22 @@ In \cite{LaND16}, we explain how the
 rounding errors \texttt{V\%E} must be updated for each
 algebraic operation on \texttt{V\%R}.
 Every operation on a block or a vector is called by
-the subroutine \texttt{os}, which only verifies the structure
-before calling the subroutine \texttt{ov}.
-This latter computes the required operation $op$
+the subroutine \telfile{OS}, which only verifies the structure
+before calling the subroutine \telfile{OV}.
+This latter computes the required operation \texttt{OP}
 on the passed vectors \texttt{X\%R}, \texttt{Y\%R}, \texttt{Z\%R},
 for instance it computes \texttt{X\%R = Y\%R + Z\%R}.\\
 %
 In the compensated mode, the new subroutine
-\texttt{ov\_comp} is called, and the passed vectors
+\telfile{OV\_COMP} is called, and the passed vectors
 are associated with their own error vectors
 \texttt{X\%E}, \texttt{Y\%E}, \texttt{Z\%E}, to also update them.
 Listing~\ref{lst:ov_comp} illustrates the modified vector add and
 the Hadamard product, for instance.
 %
-\begin{lstlisting}[language=TelFortran, caption={The algebraic operations in \texttt{ov\_comp} },label={lst:ov_comp},escapechar=\$]
+\begin{lstlisting}[language=TelFortran,
+caption={The algebraic operations in \telfile{OV\_COMP} },
+label={lst:ov_comp},escapechar=\$]
 !X,Y and Z represent the values
 !!X_ERR,Y_ERR and Z_ERR represent the errors
 !For initialization
@@ -248,16 +256,16 @@ All these operations are also applied to the diagonal and
 the extra-diagonal terms of the EBE matrix structure,
 respectively stored as vectors in \texttt{M\%D} and \texttt{M\%X}.
 The difference is in the sequence of the calls, which begin
-by the subroutine \texttt{om} for matrix instead of \texttt{os}
+by the subroutine \telfile{OM} for matrix instead of \telfile{OS}
 for other structures.
-In \texttt{om}, the storage and the type of the
-element are verified to call the subroutine \texttt{om1111}
+In \telfile{OM}, the storage and the type of the
+element are verified to call the subroutine \telfile{OM1111}
 for triangular elements and EBE storage.
 In this subroutine, several tests are verified to then
 pass the corresponding component vector of the matrix
-to the subroutines \texttt{ov} or \texttt{ov\_comp}.
+to the subroutines \telfile{OV} or \telfile{OV\_COMP}.
 In the compensated version, the only modification in
-\texttt{om} and \texttt{om1111} is at the subroutine parameter
+\telfile{OM} and \telfile{OM1111} is at the subroutine parameter
 level to pass the error vectors.
 %
 \begin{figure} [H]
@@ -265,11 +273,11 @@ level to pass the error vectors.
 \label{fig:ov_vs_ov_comp}
 \centering
 \begin{tikzpicture}[align=center]
-	\node[draw] (n1) at (0,11) {\texttt{os} \\ \tiny operations on structure};
-	\node[draw] (n2) at (5,11) {\texttt{om} \\ \tiny operations on matrix};
-	\node[draw] (n3) at (5,9) {\texttt{om1111}};
-	\node[draw] (n5) at (0.5,6) {\texttt{ov} \\ \tiny operations on vectors};
-	\node[draw] (n6) at (5.2,6) {\texttt{ov\_comp}\\ \tiny operations on vectors and their errors};
+	\node[draw] (n1) at (0,11) {\telfile{OS} \\ \tiny operations on structure};
+	\node[draw] (n2) at (5,11) {\telfile{OM} \\ \tiny operations on matrix};
+	\node[draw] (n3) at (5,9) {\telfile{OM1111}};
+	\node[draw] (n5) at (0.5,6) {\telfile{OV} \\ \tiny operations on vectors};
+	\node[draw] (n6) at (5.2,6) {\telfile{OV\_COMP}\\ \tiny operations on vectors and their errors};
 	\draw [angle 45-]  (n3.north) -- node[sloped, below=0.1mm] {\tiny Triangular \\  \tiny + EBE} (n2.south);
 	\draw [angle 45-]  (n5.north) -- node[sloped, below=0.1mm, pos=0.75] {\tiny \red MODASS = 1} (n1.south);
 	\draw [angle 45-]  (n5.north) -- node[sloped, above=0.1mm, pos=0.75] {\tiny \red MODASS = 1}(n3.south);
@@ -286,13 +294,15 @@ phase which condition the reproducibility
 are the finite element assembly and its complement in parallel,
 the interface node assembly.
 In the compensated mode, the generated rounding errors of an elementary
-addition are calculated by the subroutine \texttt{2sum} which is added in BIEF.
+addition are calculated by the subroutine \telfile{TWOSUM} which is added in \bief.
 In practice, the computation of any vector
-is realised in the subroutine \texttt{vectos}.
+is realised in the subroutine \telfile{VECTOS}.
 Listing~\ref{lst:call_ass_FE} is a part of this subroutine and
 we detail it in three steps.
 %
-\begin{lstlisting}[language=TelFortran, caption={The call of the FE assembly under the two modes of the computation in \texttt{vectos}},label={lst:call_ass_FE},escapechar=\$]
+\begin{lstlisting}[language=TelFortran,
+caption={The call of the FE assembly under the two modes of the computation in
+\telfile{VECTOS}},label={lst:call_ass_FE},escapechar=\$]
 ! Note: VEC is a reference to SVEC%R
 IF(MODASS.EQ.1) THEN $\label{lst:begin_FE_ass}$
    CALL ASSVEC(VEC, IKLE, NPT ,NELEM,NELMAX,IELM1,
@@ -312,21 +322,22 @@ $\Hilight$ENDIF$\label{lst:end_comp}$
 \end{lstlisting}
 %
 \begin{enumerate}
-\item  \texttt{vectos} calls the subroutine \texttt{assvec} that computes
+\item  \telfile{VECTOS} calls the subroutine \telfile{ASSVEC} that computes
 the finite element assembly process corresponding to the computation mode,
 from line \ref{lst:begin_FE_ass} to \ref{lst:end_FE_ass}.
-In the original mode, only the vector \texttt{VEC} is passed into the \texttt{assvec} call,
+In the original mode, only the vector \texttt{VEC} is passed into the \telfile{ASSVEC} call,
 while in the compensated mode, we also pass the
 vector of errors \texttt{SVEC\%E}.
 %
-\begin{lstlisting}[language=TelFortran, caption={The FE assembly in \texttt{assvec}},label={lst:ass_FE},escapechar=\$]
+\begin{lstlisting}[language=TelFortran,
+caption={The FE assembly in \telfile{ASSVEC}},label={lst:ass_FE},escapechar=\$]
 !X refers to VEC and ERRX refers to SVEC%E
 DO IDP = 1 , NDP
   DO IELEM = 1 , NELEM
     IF (MODASS.EQ.1)
  &   X(IKLE(IELEM,IDP)=X(IKLE(IELEM,IDP)+W(IELEM,IDP)$\label{ln:ass_ori}$
 $\Hilight$    ELSEIF (MODASS.EQ.3) THEN
-$\Hilight$      CALL 2SUM(X(IKLE(IELEM,IDP)),$\label{ln:ass_2sum1}$
+$\Hilight$      CALL TWOSUM(X(IKLE(IELEM,IDP)),$\label{ln:ass_2sum1}$
 $\Hilight$    &   W(IELEM,IDP),X(IKLE(IELEM,IDP)),ERROR)$\label{ln:ass_2sum2}$
 $\Hilight$      ERRX(IKLE(IELEM,IDP))=ERRX(IKLE(IELEM,IDP))+ERROR
     ENDIF
@@ -337,37 +348,37 @@ ENDDO
 As shown in Listing~\ref{lst:ass_FE},
 only the vector \texttt{VEC} is assembled in the original computation (line~\ref{ln:ass_ori}).
 In the compensated mode, \texttt{VEC} is assembled by the
-subroutine \texttt{2sum} (lines~\ref{ln:ass_2sum1} and~\ref{ln:ass_2sum2})
+subroutine \telfile{TWOSUM} (lines~\ref{ln:ass_2sum1} and~\ref{ln:ass_2sum2})
 that also computes the rounding error \texttt{ERROR}
 for each node \texttt{IKLE(IELEM,IDP)}. The vector \texttt{SVEC\%E} accumulates
 the generated errors \texttt{ERROR} of each node.
 %
 \item \label{item:2IPmodif} The second implicit modification in Listing~\ref{lst:call_ass_FE} (line \ref{lst:call_IP_ass})
-is the interface node assembly that is launched by the subroutine \texttt{parcom}.
-This later calls \texttt{parcom2}, which then calls \texttt{paraco} twice
+is the interface node assembly that is launched by the subroutine \telfile{PARCOM}.
+This later calls \telfile{PARCOM2}, which then calls \telfile{PARACO} twice
 in the original mode. We recall that the first call is to assemble
 the subdomain contributions and the second is to recover the solution of continuity
 between the subdomains by sharing their maximum value
 (this choice is justified by physical reasons in \cite{Hervouet2007}). \\
 %
 In the compensated mode,
-\texttt{parcom2\_comp} and \texttt{paraco\_comp} replace
-\texttt{parcom2} and \texttt{paraco}, respectively.\\
+\telfile{PARCOM2\_COMP} and \telfile{PARACO\_COMP} replace
+\telfile{PARCOM2} and \telfile{PARACO}, respectively.\\
 %
-The modifications of \texttt{parcom\_comp} are the addition of the
+The modifications of \telfile{PARCOM\_COMP} are the addition of the
 error component parameter and  the suppression of the second call of
-\texttt{paraco} which is no more need because our corrections
+\telfile{PARACO} which is no more needed because our corrections
 recover the solution of continuity between the subdomains.
 \\
 %
-The main modifications occur in \texttt{paraco\_comp} and are presented in Listing~\ref{lst:ass_IP}.
-The Fortran subroutines \texttt{p\_iread}, \texttt{p\_iwrit} and  \texttt{p\_wait\_paraco}
+The main modifications occur in \telfile{PARACO\_COMP} and are presented in Listing~\ref{lst:ass_IP}.
+The Fortran subroutines \telfile{P\_IREAD}, \telfile{P\_IWRIT} and \telfile{P\_WAIT\_PARACO}
 call respectively the MPI operations:
-\texttt{ mpi\_irecv}, \texttt{ mpi\_isend} and \\ \texttt{mpi\_waitall}.
+\telfile{MPI\_IRECV}, \telfile{MPI\_ISEND} and \telfile{MPI\_WAITALL}.\\
 The communication corresponds to a non-blocking receive
 with a blocking send.
 The \texttt{BIEF\_MESH} structures, \texttt{BUF\_RECV} and \texttt{BUF\_SEND},
-are declared in \texttt{bief\_def} to receive and send the
+are declared in \telfile{BIEF\_DEF} to receive and send the
 exchanged data between the subdomains.
 The assembly of the subdomain contributions
 is a simple accumulation of these received data,
@@ -376,13 +387,15 @@ see Listing~\ref{lst:ass_IP} (line \ref{lst:ori_IP_ass}).
 In the compensated computation, two new structures
 \texttt{BUF\_RECV\_ERR} and  \texttt{BUF\_SEND\_ERR} are added
 to also exchange the computed errors.
-Here the assembly is realised with the \texttt{2sum} subroutine
+Here the assembly is realised with the \telfile{TWOSUM} subroutine
 that computes the rounding error \texttt{ERROR1} of the data accumulation
 (line \ref{ln:paraco_err1}) and \texttt{ERROR2} for the error accumulation
 (line \ref{ln:paraco_err2}).
 These two values are added with the
 error contributions in each iteration (line \ref{ln:paraco_err1_err2}).
-\begin{lstlisting}[language=TelFortran,caption={The IP assembly in \texttt{paraco\_comp}},label={lst:ass_IP},escapechar=\$]
+\begin{lstlisting}[language=TelFortran,
+caption={The IP assembly in \telfile{PARACO\_COMP}},
+label={lst:ass_IP},escapechar=\$]
 ! Receive step
 DO IL=1,NB_NEIGHB
   IKA = NB_NEIGHB_PT(IL)
@@ -421,9 +434,9 @@ DO IL=1,NB_NEIGHB
      DO I=1,IKA
        II=NH_COM(I,IL)
 ! Original version: V1(II,J)=V1(II,J)+ BUF_RECV(K,IL)$\label{lst:ori_IP_ass}$
-$\Hilight$       CALL 2SUM(V1(II,J),BUF_RECV(K,IL)
+$\Hilight$       CALL TWOSUM(V1(II,J),BUF_RECV(K,IL)
 $\Hilight$   &       ,V1(II,J),ERROR1) $\label{ln:paraco_err1}$
-$\Hilight$       CALL 2SUM(ERRV(II),BUF_RECV_ERR(K,IL)
+$\Hilight$       CALL TWOSUM(ERRV(II),BUF_RECV_ERR(K,IL)
 $\Hilight$   &       ,ERRV(II),ERROR2) $\label{ln:paraco_err2}$
 $\Hilight$       ERROR=ERROR1+ERROR2
 $\Hilight$	      ERRV(II)=ERRV(II)+ERROR  $\label{ln:paraco_err1_err2}$
@@ -447,8 +460,9 @@ After this step this vector becomes reproducible.
 and EBE matrix. The diagonal \texttt{M\%D\%R} is a vector
 and its accompanying vector error term \texttt{M\%D\%E} is calculated in a similar way.
 %
-\item \textbf{Note 4.} For the studied \textit{gouttedo} test case, the other calls of \texttt{parcom} are
-in the subroutines \texttt{propag, masbas2d, matrbl}. In the compensation mode,
+\item \textbf{Note 4.} For the studied \textit{gouttedo} test case, the other
+calls of \telfile{PARCOM} are
+in the subroutines \telfile{PROPAG, MASBAS2D, MATRBL}. In the compensation mode,
 these subroutines apply the previously modifications
 (items \ref{item:2IPmodif} and~\ref{item:3IPmodif}).
 \end{description}
@@ -457,17 +471,19 @@ these subroutines apply the previously modifications
 \label{sec:imple_solve}
 %
 The resolution phase applies the conjugate gradient method
-provided by the subroutine \texttt{gracjg}.
+provided by the subroutine \telfile{GRACJG}.
 The modifications impact the computations of the dot product
-in function \texttt{p\_dots}, and the EBE
-matrix-vector product in subroutine \texttt{matrbl},
-which are called by \texttt{gracjg}.\\
+in function \telfile{P\_DOTS}, and the EBE
+matrix-vector product in subroutine \telfile{MATRBL},
+which are called by \telfile{GRACJG}.\\
 %
 \textbf{i) The dot product $X \cdot Y$}\\
-Subroutine \texttt{p\_dots} calls the corresponding dot product according to the computation mode,
+Subroutine \telfile{P\_DOTS} calls the corresponding dot product according to the computation mode,
 as showed in Listing~\ref{lst:p_dots}.
 %
-\begin{lstlisting}[language=TelFortran, caption={The calls of the corresponding dot product in \texttt{p\_dots}},label={lst:p_dots},escapechar=\$]
+\begin{lstlisting}[language=TelFortran,
+caption={The calls of the corresponding dot product in \telfile{P\_DOTS}},
+label={lst:p_dots},escapechar=\$]
 !Declaration of a pair of double precision
 $\Hilight$ DOUBLE PRECISION PAIR(2)
 !The computation of the corresponding dot product
@@ -497,7 +513,7 @@ $\Hilight$ENDIF
 \end{lstlisting}
 %
 In the sequential original mode (\texttt{NCSIZE}$<1$ and \texttt{MODASS}$=1$),
-the dot product is computed with the function \texttt{dot} as:
+the dot product is computed with the function \telfile{DOT} as:
 \begin{lstlisting}[language=TelFortran,numbers=none,frame=none,escapechar=\$]
 DO I = 1 , NPOIN
    DOT= DOT + X%R(I)*Y%R(I)
@@ -505,7 +521,7 @@ END DO
 \end{lstlisting}
 %
 In the parallel original mode, the dot product of the whole domain
-is computed partially by each subdomain, in function \texttt{p\_dot}, as:
+is computed partially by each subdomain, in function \telfile{P\_DOT}, as:
 
 \begin{lstlisting}[language=TelFortran,numbers=none,frame=none,escapechar=\$]
 DO I = 1 , NPOIN
@@ -515,22 +531,23 @@ END DO
 %
 where IFAC is the weight used to avoid computing several times the interface nodes.
 These partial contributions are summed over all the subdomains to compute
-the global dot product by the MPI dynamic reduction in \texttt{p\_dsum}.\\
+the global dot product by the MPI dynamic reduction in \telfile{P\_DSUM}.\\
 %
 In the compensated mode, a twice more accurate scalar product is
 computed.
-In sequential, function \texttt{dot\_comp} computes such
+In sequential, function \telfile{DOT\_COMP} computes such
 accurate sequential dot product.
 It accumulates both the dot product and the generated rounding
 errors (addition and multiplication) and finally compensates them together. \\
 Note: in Fortran the name of the function is the
 output of this function.
-\begin{lstlisting}[language=TelFortran,caption={The sequential Dot2 in the subroutine \texttt{DOT\_COMP}}
+\begin{lstlisting}[language=TelFortran,
+caption={The sequential Dot2 in the subroutine \telfile{DOT\_COMP}}
 ,label={lst:dotcomp},escapechar=\$]
-CALL 2PROD(X(1),Y(1),P,EP)
+CALL TWOPROD(X(1),Y(1),P,EP)
 DO I = 2 , NPOIN
-  CALL 2PROD(X(I),Y(I),PP,EPP)
-  CALL 2SUM(P,PP,P,E)
+  CALL TWOPROD(X(I),Y(I),PP,EPP)
+  CALL TWOSUM(P,PP,P,E)
   EP=EP+(E+EPP)
 END DO
 DOT_COMP = P+EP
@@ -538,18 +555,19 @@ DOT_COMP = P+EP
 %
 In the parallel implementation, each subdomain computes its
 local scalar product and the corresponding generated rounding
-errors, to return a pair [data, error] in subroutine \texttt{p\_dotpair}.
+errors, to return a pair [data, error] in subroutine \telfile{P\_DOTPAIR}.
 %
-\begin{lstlisting}[language=TelFortran,caption={The parallel Dot2 in the subroutine \texttt{p\_dotpair}}
+\begin{lstlisting}[language=TelFortran,
+caption={The parallel Dot2 in the subroutine \telfile{P\_DOTPAIR}}
 ,label={lst:p_dotpair},escapechar=\$]
 !Input: X(NPOIN),Y(NPOIN). Output: PAIR(2)
-CALL 2PROD(X(1),Y(1)*IFAC(1),P,EP)
+CALL TWOPROD(X(1),Y(1)*IFAC(1),P,EP)
 DO I = 2 , NPOIN
-  CALL 2PROD(X(I),Y(I)*IFAC(I),PP,EPP)
-  CALL 2SUM(P,PP,P,E)
+  CALL TWOPROD(X(I),Y(I)*IFAC(I),PP,EPP)
+  CALL TWOSUM(P,PP,P,E)
   EP=EP+(E+EPP)
 END DO
-CALL 2SUM(P,EP,PAIR(1),PAIR(2))
+CALL TWOSUM(P,EP,PAIR(1),PAIR(2))
 \end{lstlisting}
 %
 These local pairs are exchanged between processors
@@ -581,17 +599,17 @@ for its diagonal terms and \texttt{M\%X} for its extra-diagonal ones
 of size \texttt{NPOIN*(NPOIN-1)}
 in each element \texttt{IELEM}.\\
 %
-The $M \times V$ product is launched by subroutine \texttt{matrbl}
+The $M \times V$ product is launched by subroutine \telfile{MATRBL}
 called in the conjugate gradient.
-Three subroutines are then called: \texttt{matvec}, \texttt{matvct}
-and  \texttt{mv0303}.\\
+Three subroutines are then called: \telfile{MATVEC}, \telfile{MATVCT}
+and \telfile{MV0303}.\\
 In the compensated version, the subroutine parameters of
 the two later ones are modified
 to pass the associated errors \texttt{M\%D\%E}, \texttt{V\%E}.
-In \texttt{mv0303}, the Hadmard product $DA \times Y$ computed
-by \texttt{ov\_comp} is modified to update the associated errors.
+In \telfile{MV0303}, the Hadamard product $DA \times Y$ computed
+by \telfile{OV\_COMP} is modified to update the associated errors.
 %
-\begin{lstlisting}[language=TelFortran,caption={EBE matrix-vector product: the multiplication of the extra-diagonal elementary terms and the diagonal terms of the matrix with the corresponding elements of the vector in \texttt{mv0303}.}
+\begin{lstlisting}[language=TelFortran,caption={EBE matrix-vector product: the multiplication of the extra-diagonal elementary terms and the diagonal terms of the matrix with the corresponding elements of the vector in \telfile{MV0303}.}
 ,label={lst:mv0303},escapechar=\$]
 ! Here Y refers to V%R, DA refers to M%D%R and XA refers to M%X
 !Contribution of extra-diagonal terms XA * Y
@@ -617,10 +635,10 @@ Listing~\ref{lst:mv0303} (from lines \ref{ln:begin_XA_contributions} to
 elementary contribution computations.
 These latter proceed to a finite element assembly.
 In the compensation mode, this assembly is performed as we detailed
-in subroutine \texttt{assvec} (Listing~\ref{lst:ass_FE}).
+in subroutine \telfile{ASSVEC} (Listing~\ref{lst:ass_FE}).
 %
 The final step assembles the matrix-vector product
-at the interface point in \texttt{matrbl} with a \texttt{parcom} call
+at the interface point in \telfile{MATRBL} with a \telfile{PARCOM} call
 and finishes with a compensation operation.
 %
 \section{Conclusion}
@@ -637,10 +655,10 @@ the sequential and the parallel simulations, and to distinguish
 their implementations in (again) this huge code.
 %
 It was inevitable to manipulate three openTelemac components:
-the BIEF library, the parallel library and Telemac-2D module
-which include respectively 493, 46 and 192 subroutines.
+the \bief library, the parallel library and \telemac{2D} module
+which included respectively 493, 46 and 192 subroutines at that time.
 The modifications to obtain reproducibility were restricted to
-about 30 subroutines, mostly in BIEF.
+about 30 subroutines, mostly in \bief.
 We list these modified subroutines at the end of this section.
 
 The first source is the non-deterministic error propagation at the interfaces nodes.
@@ -673,27 +691,28 @@ a careful merge between all these modifications.
 \begin{description}
 
 %
-\item \textbf{BIEF library.}
+\item \textbf{\bief library.}
 \begin{itemize}
 \item \textbf{\textit{Modified:}}
-\texttt{almesh}, \texttt{assvec}, \texttt{bief}, \texttt{bief\_allvec}, \texttt{bief\_def}, \texttt{matrbl}, \texttt{matrix},
-\texttt{matvec}, \texttt{om}, \texttt{mv\_0303}, \texttt{om\_1111}, \texttt{os}, \texttt{p\_dots}, \texttt{parini}, \texttt{precd1},
-\texttt{solve}, \texttt{vectos}.
+\telfile{ALMESH}, \telfile{ASSVEC}, \telfile{BIEF}, \telfile{BIEF\_ALLVEC},
+\telfile{BIEF\_DEF}, \telfile{MATRBL}, \telfile{MATRIX},
+\telfile{MATVEC}, \telfile{OM}, \telfile{MV\_0303}, \telfile{OM\_1111}, \telfile{OS}, \telfile{P\_DOTS}, \telfile{PARINI}, \telfile{PRECD1},
+\telfile{SOLVE}, \telfile{VECTOS}.
 \item \textbf{\textit{Added:}}
-\texttt{ov\_comp}, \texttt{dot\_comp}, \texttt{p\_dot\_comp}, \texttt{parcom\_comp}, \texttt{parcom2\_comp},
-\texttt{paraco\_comp},\texttt{twosum}, \texttt{twoprod}.
+\telfile{OV\_COMP}, \telfile{DOT\_COMP}, \telfile{P\_DOT\_COMP}, \telfile{PARCOM\_COMP}, \telfile{PARCOM2\_COMP},
+\telfile{PARACO\_COMP},\telfile{TWOSUM}, \telfile{TWOPROD}.
 \end{itemize}
 %
 \item \textbf{Parallel library.}
 \begin{itemize}
-\item \textbf{\textit{Modified:}} \texttt{interface\_parallel}.
-\item \textbf{\textit{Added:}} \texttt{p\_dsum\_err}.
+\item \textbf{\textit{Modified:}} \telfile{INTERFACE\_PARALLEL}.
+\item \textbf{\textit{Added:}} \telfile{P\_DSUM\_ERR}.
 \end{itemize}
 %
-\item \textbf{Telemac-2D module.}
+\item \textbf{\telemac{2D} module.}
 \begin{itemize}
 \item \textbf{\textit{Modified:}}
-\texttt{lecdon\_telemac}, \texttt{masbas2d}, \texttt{propag}, \texttt{telemac2d.dico}.
+\telfile{LECDON\_TELEMAC}, \telfile{MASBAS2D}, \telfile{PROPAG}, \texttt{telemac2d.dico}.
 \end{itemize}
 %
 \end{description}
