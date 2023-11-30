@@ -98,7 +98,7 @@ following 4 methods:
   will be executed by the shell.
 \item \_check\_results: this is were the results are checked against
   measurements, analytical solutions, reference files\ldots
-\item \_post: this were the post-treatment is done. We recommand to use
+\item \_post: this were the post-treatment is done. We recommend to use
   functions from the Postel Python module, but you can use any Python code.
 \end{itemize}
 
@@ -150,11 +150,11 @@ only those steps (you can have more than). Just beware that some are necessary
 for the others (for example you can not do post treatment if you have not run
 the case first). The pre-treatment phase is always run.
 \item if you add --report-name=toto it will generate a csv file at the root of
-  your \telemacsystem{} containing time informations for each step (pre,
-    check\_results) and the run of each study.
+  your local \tel repository, containing time information for each step (pre,
+  check\_results) and the run of each study.
 \item if you add --clean or --full-clean instead of running it will delete the
   files created by the validation script (this will delete the results of the
-    runs).
+  runs).
 \item all the options from \verb!runcode.py!. Those will be passed to each run.
 \end{itemize}
 
@@ -173,7 +173,7 @@ Validation can also run on a cluster for more efficiency.
 It will follow this pattern:
 \begin{enumerate}
   \item Clean up of the examples folder
-  \item Launch all the \telma runs via the job scheduler
+  \item Launch all \tel runs via the job scheduler
   \item Wait for the jobs to be finished
   \item Launch the epsilons check and the post-treatment
 \end{enumerate}
@@ -185,15 +185,14 @@ It will follow this pattern:
 Running a validation on a cluster requires to have a configuration with the
 following points:
 \begin{itemize}
-  \item An HPC configuration (chech the website for more information).
+  \item An HPC configuration (check the website for more information).
   \item The batch submission command must write in a file for each submission
     the id of the submission and the case folder, separated by a ';'.
 \end{itemize}
 
-The procedure below will submit each of the \telma{} studies to the cluster
-scheduler. This means that in the best of case your whole validation will be as
-long as your longest \telma{} run.
-The "commands" with the argument hpc=True will be submetted as well.
+The procedure below will submit each \tel study to the cluster scheduler. This
+means that, in the best of cases, your whole validation will be as long as your
+longest \tel run. Commands with the argument hpc=True will be submitted too.\\
 
 Here is an example for a cluster using SLURM (split in several lines for better
 readability, however it should be a one-liner):
@@ -211,7 +210,7 @@ echo $ret
 \verb!validate_telemac.py! if given.
 
 \verb!<id_log>! will be replaced by the \verb!--id-log! option from
-\verb!validate_telemac.py! if given, otherwise it we be replaced by 'id.log'.
+\verb!validate_telemac.py! if given, otherwise it we be replaced by 'id.log'.\\
 
 Here is an extract of what the file containing the id looks like (paths have
 been shortened to be easier to find in the documentation):
@@ -241,7 +240,6 @@ Replacing:
 \begin{itemize}
   \item \textit{valid\_options} by the options for your validation (--tag, -k,
     --bypass\ldots).
-  \item \textit{hpc\_options} by the options you would give an HPC \telma{} run
-    on your cluster (--queue, --nctile, --walltime, --jobname,
-    --project\ldots).
+  \item \textit{hpc\_options} by the options you would give an HPC \tel run on
+    your cluster (--queue, --nctile, --walltime, --jobname, --project\ldots).
 \end{itemize}
