@@ -51,7 +51,7 @@ stability problems raised by the Ladyzhenskaya-Babu\v{s}ka-Brezzi condition in
 Navier--Stokes equations (also called discrete inf-sup condition). The pressure
 (or the depth in Shallow Water equations) remains linear. For quadratic
 interpolation, we add 3 degrees of freedom, numbered 4, 5 and 6 on Figure
-quadratic.
+\ref{fig:quadratic-triangle}.
 
 \begin{figure}[H]%
 \begin{center}
@@ -130,8 +130,10 @@ $P4(\xi,\eta) = ( 1 - \xi+ \eta - \xi\eta)/4$
 
 \paragraph{Tetrahedron}
 
-So far real there is no module in the Telemac system which fully uses this
-element. In \telemac{3D}, tetrahedrons are not accepted.
+So far real there is no module in the \telemacsystem which fully uses this
+element.
+In \telemac{3D}, natural tetrahedra are not accepted,
+but prisms cut into 2 tetrahedra are.
 
 The reference tetrahedron is comprised of the coordinate points:
 
@@ -172,7 +174,7 @@ The reference element is as follows:
 \label{fig:prism}
 \end{figure}
 
-The basis functions $\Psi _{j}$ corresponding to the nodes j of the reference
+The basis functions $\Psi _{j}$ corresponding to the nodes $j$ of the reference
 element are:
 \[\Psi _{1} =(1-\alpha -\beta )\left(\frac{1-\gamma }{2} \right)\]
 \[\Psi _{2} =\alpha \left(\frac{1-\gamma }{2} \right)\]
@@ -182,27 +184,28 @@ element are:
 \[\Psi _{6} =\beta \left(\frac{1+\gamma }{2} \right)\]
 
 The basis functions $\phi _{i}$ on any prism in the $\omega$ mesh are obtained
-by creating the $\Psi _{i}$ functions with the isoparametric transformation F,
+by creating the $\Psi _{i}$ functions with the isoparametric transformation $F$,
 transforming the reference prism into this prism of any type.
 
-For a prism in the $\omega$ mesh with vertex coordinates (xi,yi,zi), F makes
-any point M0 with coordinates ($\alpha$,$\beta$,$\gamma$) of the reference
-element correspond to any point M with coordinates (x,y,z) of this prism by:
+For a prism in the $\omega$ mesh with vertex coordinates ($x_i$, $y_i$, $z_i$),
+$F$ makes any point M0 with coordinates ($\alpha$, $\beta$, $\gamma$) of the
+reference element correspond to any point M with coordinates ($x$, $y$, $z$) of
+this prism by:
 \[\left\{\begin{array}{c} {x=\sum _{i=1}^{6}x_{i} \Psi _{i} (\alpha ,\beta
   ,\gamma ) } \\ {y=\sum _{i=1}^{6}y_{i} \Psi _{i} (\alpha ,\beta ,\gamma ) }
   \\ {z=\sum _{i=1}^{6}z_{i} \Psi _{i} (\alpha ,\beta ,\gamma ) }
   \end{array}\right. \]
-The $\Psi _{i}$ functions which appear in the definition of F are the same as
+The $\Psi_i$ functions which appear in the definition of $F$ are the same as
 the basis functions defined on the reference element since the reference
 element chosen is isoparametric (the interpolation nodes are also the geometric
-nodes). In our case, the expressions of F can be simplified since:
+nodes). In our case, the expressions of $F$ can be simplified since:
 \begin{verbatim}
  x1 = x4 ; y1 = y4
  x2 = x5 ; y2 = y5
  x3 = x6 ; y3 = y6
 \end{verbatim}
 
-The following is therefore obtained for F :
+The following is therefore obtained for $F$:
 \[\left\{\begin{array}{c} {x=(1-\alpha -\beta )x_{1} +\alpha x_{2} +\beta x_{3}
   } \\ {y=(1-\alpha -\beta )y_{1} +\alpha y_{2} +\beta y_{3} } \\
   {z=\left[(1-\alpha -\beta )z_{1} +\alpha z_{2} +\beta z_{3}
@@ -223,7 +226,7 @@ NELEM.
 A mesh is composed of NELEM elements (MESH\%NELEM) and NPOIN nodes
 (MESH\%NPOIN) known by their coordinates X, Y, Z (respectively MESH\%X, Y and
 Z). Each type of element (triangle P1, prism P0,...) is linked to a code and
-includes NDP nodes. (MESH\%NDP) On an element, the nodes are numbered from 1 to
+includes NDP nodes (MESH\%NDP). On an element, the nodes are numbered from 1 to
 NDP. The connection between this element numbering (local numbering) and the
 numbering of the mesh nodes from 1 to NPOIN (general numbering) is made through
 the connectivity table IKLE (MESH\%IKLE). The global number of the node with
@@ -252,12 +255,12 @@ IELM & NDP(IELM) \\ \hline
 41 (prism P1 = linear) & 6 \\ \hline
 50 (tetrahedron T0 from split prism) & 1 \\ \hline
 51 (tetrahedron T1 from split prism) & 4 \\ \hline
-60 (triangle P0 in a lateral boundary\newline of a mesh of prisms split into\newline tetrahedrons) & 1 \\ \hline
-61 (triangle P1 in a lateral boundary\newline of a mesh of prisms split into\newline tetrahedrons) & 3 \\ \hline
+60 (triangle P0 in a lateral boundary\newline of a mesh of prisms split into\newline tetrahedra) & 1 \\ \hline
+61 (triangle P1 in a lateral boundary\newline of a mesh of prisms split into\newline tetrahedra) & 3 \\ \hline
 70 (quadrilateral Q0 in a lateral\newline boundary of a mesh of prisms) & 1 \\ \hline
 71 (quadrilateral Q1 in a lateral\newline boundary of a mesh of prisms) & 4 \\ \hline
-80 (triangle P0 in a boundary\newline of a mesh of tetrahedrons) & 1 \\ \hline
-81 (triangle P1 in a boundary\newline of a mesh of tetrahedrons) & 3 \\ \hline
+80 (triangle P0 in a boundary\newline of a mesh of tetrahedra) & 1 \\ \hline
+81 (triangle P1 in a boundary\newline of a mesh of tetrahedra) & 3 \\ \hline
 \end{tabular}
 \end{center}
 \end{table}
@@ -324,9 +327,9 @@ type of face in question.
 To know the types of boundary faces (segment P1, triangle P1...) for example to
 calculate boundary matrices, a function IELBOR is used. IELBOR(IELM,1) gives
 the code of the first type of face of the type IELM element (bottom and top of
-prisms), IELBOR(IELM,2).gives the type of vertical sides of boundary prisms,
+prisms), IELBOR(IELM,2) gives the type of vertical sides of boundary prisms,
 which may be triangles or quadrilaterals depending on the fact that the prisms
-are split into tetrahedrons or not.
+are split into tetrahedra or not.
 
 The adaptive mesh is simply specified by dimensioning with the maximum possible
 number of NELMAX elements or the maximum possible number of NELBRX boundary
@@ -341,21 +344,23 @@ discussed below. The resulting conventions are given in appendix 1.
 
 In a finite element code using iterative resolution methods, a matrix is
 essentially used to multiply it by a vector. Other operations with a matrix are
-less frequent, and, as will be seen in Chapter IV, these operations can be
+less frequent, and, as will be seen in \ref{ref:matrixoperations}, these
+operations can be
 constructed on the architecture of a matrix-vector product. The storage mode of
 a matrix has thus been motivated in order to make its vector product as
 effective as possible.
 
 It is well known that it is not necessary to assemble a finite element matrix
-to multiply it by a vector. On a mesh of NELEM elements, a matrix M is written
+to multiply it by a vector. On a mesh of NELEM elements, a matrix $M$ is written
 as a function of the elementary matrices $M_{e}$ on each of the elements according
 to the following:
 \[M=\sum _{e=1}^{NELEM}P_{e} M_{e} P_{e}^{t}  \]
 where $P_{e}$ is a transfer matrix between the element and the general mesh.
 $P_{e}$ is constructed using the connectivity table. For example, for a
 triangle P1 with element number IELEM and vertices with general numbers NG1,
-NG2 and NG3, MIELEM is a matrix 3*3 and PIELEM is a matrix NPOIN*3 such that
-the coefficient of PIELEM situated at the intersection of row I and column J is
+NG2 and NG3, $M_{IELEM}$ is a matrix 3 $\times$ 3 and $P_{IELEM}$ is a matrix
+NPOIN $\times$ 3 such that the coefficient of $P_{IELEM}$ situated at the
+intersection of row I and column J is
 1 if I = IKLE(IELEM,J) and otherwise it is 0.
 
 $P_{IELEME}=\left(
@@ -385,16 +390,16 @@ $P_{IELEME}=\left(
 $
 
 
-If X is a vector, the product M.X becomes:$MX=\sum _{e=1}^{NELEM}(P_{e} M_{e}
-P_{e}^{t} )X $
+If $X$ is a vector, the product $M.X$ becomes:
+$MX=\sum _{e=1}^{NELEM}(P_e M_e P_{e}^{t} )X $
 
-which is the same as multiplying $M_{e}$ by the components of X associated with the
-nodes of the element e (elementary products), then calculating the sum for all
+which is the same as multiplying $M_{e}$ by the components of $X$ associated with the
+nodes of the element $e$ (elementary products), then calculating the sum for all
 the mesh elements (assembly). It is of course never necessary to construct the
 matrix $P_{e}$ which is no other than the connectivity table IKLE.
 
-A matrix M can be stored in the form of NELEM matrices Me. For a mesh of
-triangles P1, this gives 9*NELEM coefficients. This number can be reduced by
+A matrix $M$ can be stored in the form of NELEM matrices $M_e$. For a mesh of
+triangles P1, this gives 9 $\times$ NELEM coefficients. This number can be reduced by
 retaining only the off-diagonal terms for each elementary matrix and assembling
 the diagonal terms as shown below.
 
@@ -403,13 +408,13 @@ Let $D_{e}$ and $E_{e}$ the diagonal and off-diagonal parts of $M_{e}$ ($M_{e}
 \[MX=\sum _{e=1}^{NELEM}(P_{e} D_{e} P_{e}^{t} )X+\sum _{e=1}^{NELEM}(P_{e}
 E_{e} P_{e}^{t} )X  =DX+\sum _{e=1}^{NELEM}(P_{e} E_{e} P_{e}^{t} )X \]
 
-where D is the diagonal of M, obtained by assembling the diagonals De.
+where $D$ is the diagonal of $M$, obtained by assembling the diagonals $D_e$.
 
 In \bief, a matrix MAT is therefore stored in two arrays, one being DMAT,
 containing the diagonal of the assembled matrix, and the other XMAT, containing
 the off-diagonal terms of the elementary matrices. For a matrix constructed on
-a mesh of triangles P1, all that has to be stored is 6*NELEM + NPOIN
-coefficients, which represents a saving in space of about 2.5*NELEM
+a mesh of triangles P1, all that has to be stored is 6$\times$NELEM + NPOIN
+coefficients, which represents a saving in space of about 2.5$\times$NELEM
 coefficients compared with complete storage of the element matrices.
 
 In addition, by using elementary matrices, it is possible to obtain a
@@ -417,13 +422,13 @@ vectorisable matrix-vector product on a vector computer. The loop on the
 elementary products is vectorisable and the assembly loop for these elementary
 products may also be vectorisable provided a few precautions are taken
 concerning the numbering of the mesh. We shall look in greater detail at the
-matrix-vector product and assembly in Chapter~IV, which deals with matrix
-operations.
+matrix-vector product and assembly in \ref{ref:matrixoperations}, which deals
+with matrix operations.
 
 For storage of off-diagonal elements, the convention adopted in \bief is as
 follows. Let us take the case of an element IELEM constructed on NLOC nodes. An
-elementary matrix Me includes in this case NLOC*(NLOC-1) off-diagonal terms
-Ei,j, situated in row i and column j of Me.
+elementary matrix $M_e$ includes in this case NLOC$\times$(NLOC-1) off-diagonal
+terms Ei, j, situated in row $i$ and column $j$ of $M_e$.
 
 Let:
 \begin{lstlisting}[language=TelFortran]
@@ -439,9 +444,9 @@ XMAT(IELEM,NLOC-1) = E1,NLOC
 XMAT(IELEM,NLOC*(NLOC-1)/2) = ENLOC-1,NLOC
 \end{lstlisting}
 
-For the terms in the upper triangular part of Me. If Me is symmetrical, the
-array XMAT is complete. Otherwise, the lower triangular part of Me must also be
-stored, which is achieved in the following way:
+For the terms in the upper triangular part of $M_e$. If $M_e$ is symmetrical,
+the array XMAT is complete. Otherwise, the lower triangular part of $M_e$ must
+also be stored, which is achieved in the following way:
 \begin{lstlisting}[language=TelFortran]
 
 XMAT(IELEM,NLOC*(NLOC-1)/2 + 1) = E2,1
@@ -457,7 +462,7 @@ XMAT(IELEM,NLOC*(NLOC-1)/2+ NLOC - 1) = ENLOC,1
 XMAT(IELEM,NLOC*(NLOC-1)) = ENLOC,NLOC-1
 \end{lstlisting}
 
-A matrix MIELEM constructed on a triangle P1 is thus written as a function of
+A matrix $M_{IELEM}$ constructed on a triangle P1 is thus written as a function of
 XMAT as follows (the * indicate the diagonal terms which are stored elsewhere
 since they are assembled):
 $M_{IELEM}=
@@ -484,9 +489,9 @@ Prism \telemac{3D} & NPOIN+30 NELEM=61 NPOIN & 43 NPOIN \\ \hline
 \paragraph{EDGE-BASED storage}
 
 Edge-based storage is a recent technique which enables to store a matrix in an
-optimal and easy way. The idea is that the element of the matrix, let's say
-e.g. $\int _{\Omega }\Psi _{i}  \Psi _{j} d\Omega $, with i different from j,
-is not equal to 0 only if points I and j are linked by a segment of the mesh.
+optimal and easy way. The idea is that the element of the matrix, let us say
+e.g. $\int _{\Omega }\Psi _{i}  \Psi _{j} d\Omega $, with $i$ different from $j$,
+is not equal to 0 only if points $i$ and $j$ are linked by a segment of the mesh.
 Every segment is thus the best location to store these off-diagonal terms. For
 a non symmetrical matrix, there will be two coefficients to store on every
 segment, for a symmetrical matrix, only one will be necessary. This can be
@@ -537,7 +542,9 @@ Segment 1 goes from point 1 to point 2 or from point 2 to point 1 (depending of 
 Segment 2 goes from point 2 to point 3 or from point 3 to point 2 (depending of ORISEG)
 Segment 3 goes from point 3 to point 1 or from point 1 to point 3 (depending of ORISEG)
 Segment 4 goes from point 1 to point 4
+
 Segment 5 goes from point 2 to point 4
+
 Segment 6 goes from point 3 to point 4
 
 Segments 4 to 6 need no value of ORISEG, they always go from a linear point to
@@ -550,16 +557,27 @@ Segment 1 goes from point 1 to point 2 or from point 2 to point 1 (depending of 
 Segment 2 goes from point 2 to point 3 or from point 3 to point 2 (depending of ORISEG)
 Segment 3 goes from point 3 to point 1 or from point 1 to point 3 (depending of ORISEG)
 Segment 4 goes from point 1 to point 4
+
 Segment 5 goes from point 2 to point 5
+
 Segment 6 goes from point 3 to point 6
+
 Segment 7 goes from point 2 to point 4
+
 Segment 8 goes from point 3 to point 5
+
 Segment 9 goes from point 1 to point 6
+
 Segment 10 goes from point 1 to point 5
+
 Segment 11 goes from point 2 to point 6
+
 Segment 12 goes from point 3 to point 4
+
 Segment 13 goes from point 4 to point 5
+
 Segment 14 goes from point 5 to point 6
+
 Segment 15 goes from point 6 to point 4
 
 ORISEG is not useful for segments 4 to 15. For segments 4 to 12 the principle
@@ -578,7 +596,7 @@ The total number of segments 10 to 11 is 3 NELEM
 The total number of segments 13 to 15 is 3 NELEM
 
 Quadratic boundary segments have also a local numbering. Point 1 and point 2
-are defined as in lilnear segments, point 3 is in the middle.
+are defined as in linear segments, point 3 is in the middle.
 
 \textbf{Linear prism:}
 
@@ -594,16 +612,23 @@ Segment 6 goes from point 6 to point 4 or from point 4 to point 6 (depending of 
 Vertical segments:
 
 Segment 7 goes from point 1 to point 4
+
 Segment 8 goes from point 2 to point 5
+
 Segment 9 goes from point 3 to point 6
 
 Crossed segments (for their global numbering see subroutine STOSEG41):
 
 Segment 10 goes from point 1 to point 5
+
 Segment 11 goes from point 2 to point 4
+
 Segment 12 goes from point 2 to point 6
+
 Segment 13 goes from point 3 to point 5
+
 Segment 14 goes from point 3 to point 4
+
 Segment 15 goes from point 1 to point 6
 
 \section{Construction of matrices}
@@ -617,7 +642,7 @@ formal calculation with a software program like MAPLE V, which can give in FORTR
 the exact result of an integral calculation.
 
 An example is given below of a matrix calculation as it can be carried out with
-MAPLE V. The full description is given in the reference \citet{HervouetMaple}.
+MAPLE V. The full description is given in the reference \cite{HervouetMaple}.
 
 \subsection{Example of a mass-matrix calculation}
 
@@ -627,17 +652,18 @@ will show that the Jacobian of isoparametric transformations is not always a
 constant.
 
 It is sufficient to conduct the calculation on a quadrangle Q with vertices P1,
-P2, P3, P4 with coordinates (x1,y1), (x2,y2), (x3,y3) and (x4,y4). The element
-Mi,j of the elementary mass matrix is written as follows:$M_{i,j} =\int
-_{Q}\Psi _{i}  \Psi _{j} dQ$.
+P2, P3, P4 with coordinates ($x_1$, $y_1$), ($x_2$, $y_2$), ($x_3$, $y_3$) and
+($x_4$, $y_4$). The element
+$M_{i,j}$ of the elementary mass matrix is written as follows:
+$M_{i,j} =\int _{Q}\Psi _{i}  \Psi _{j} dQ$.
 
-where $\Psi _{i}$ is the base function associated with the node i (i=1,2,3 or
-4).
+where $\Psi _{i}$ is the base function associated with the node $i$ ($i$=1, 2, 3
+or 4).
 
 We thus calculate the integral on a reference element thanks to an
 isoparametric transform T. Any point of the reference element Q0 with
-coordinates ($\xi$,$\eta$) is associated with a point on the quadrilateral Q
-with coordinates (x,y) such that:
+coordinates ($\xi$, $\eta$) is associated with a point on the quadrilateral Q
+with coordinates ($x$, $y$) such that:
 $\left\{
   \begin{array}{l}
 x(\xi,\eta) = t_{1} + t_{2}\xi + t_{3}\eta + t_{4}\xi\eta \\
@@ -656,9 +682,9 @@ indicate local numbering)}
 \end{figure}
 
 The image by T of each vertex of the reference element thus gives a vertex of
-the quadrilateral, which, by identification, provides the coefficients t1, t2,
-... of the transformation, as a function of the coordinates x1,y1    x2,y2
-x3,y3    x4,y4    of the vertices:
+the quadrilateral, which, by identification, provides the coefficients $t_1$,
+$t_2$... of the transformation, as a function of the coordinates $x_1$, $y_1$
+$x_2$, $y_2$    $x_3$, $y_3$    $x_4$, $y_4$    of the vertices:
 
 $t_{1} = ( +x1 + x2 + x3 + x4 ) / 4$
 
@@ -698,22 +724,24 @@ In the reference element, the integral being sought takes the value:
 where J is the Jacobian of the transformation T , equal to the determinant of the Jacobian matrix:
 
 \[
+\left(
 \begin{array}{cc}
   \frac{\partial{x}}{\partial{\xi}} & \frac{\partial{x}}{\partial{\eta}} \\
   \\
   \frac{\partial{y}}{\partial{\xi}} & \frac{\partial{y}}{\partial{\eta}}
 \end{array}
+\right)
 \]
 
 Let:
 
 $J = (t_{2}+t_{4}\eta) (t'_{3}+t'_{4}\xi) - (t'_{2}+t'_{4}\eta) (t_{2}+t_{4}\xi)$
 
-J is assumed to be positive, which is obtained with local numbering of the
+$J$ is assumed to be positive, which is obtained with local numbering of the
 points which run along the boundary of the element in the counter-clockwise
-sense. J is not constant (it is with linear triangles).
+sense. $J$ is not constant (it is with linear triangles).
 
-Since J is a polynomial, then we have the integral of a polynomial (of which
+Since $J$ is a polynomial, then we have the integral of a polynomial (of which
 the term with the highest degree is in $\xi _{3}\eta _{3}$).
 
 This information is sufficient for MAPLE V to successfully carry out the
@@ -756,7 +784,7 @@ The matrices to be calculated are of the type:
 
 In these matrices, the test functions $\varphi$ and the basis functions $\Psi$
 could be of two different types (P1 or Quasi-Bubble), as well as the
-discretisation functions of the variables F,U,V...
+discretisation functions of the variables F, U, V...
 
 Three cases are possible:
 
@@ -805,7 +833,7 @@ numbering within the sub-triangles.}
 It can thus be observed that only the function $\Psi _{4}$ has a support which
 coincides with the triangle T.
 
-\underbar{e.g.}: calculation of the term M${}_{1,1}$:
+\underbar{e.g.}: calculation of the term ${M}_{1,1}$:
 
 we have:
 
@@ -816,7 +844,7 @@ M_{1,1} & = & \int _{T1}f(\Psi _{1}^{T1} ,\varphi _{1}^{T1} ,F,...)d\Omega & + &
 \end{array}
 \]
 
-m1, m2, or m3 designating the matrix P1 calculated on the sub-triangle Pi. In
+$m1$, $m2$, or $m3$ designating the matrix P1 calculated on the sub-triangle Pi. In
 fact,  is the base function assigned to the first point of the sub-triangle T1,
 and  is the basis function assigned to the second point of the sub-triangle T3.
 
@@ -883,7 +911,7 @@ $\varphi_{i}(P_{4})=\frac{1}{3}$
 since P${}_{4}$ is the centre of gravity of the triangle T.
 
 In the internal numbering of the sub-triangles Ti , P${}_{4}$ always
-corresponds to the point n${}^\circ$3, so that we have the following basis
+corresponds to the point \#3, so that we have the following basis
 functions in the reference triangle:
 
 
@@ -960,6 +988,7 @@ $M_{4,2} = m1_{3,2} + m2_{3,1} + m3_{3,3}$
 $M_{4,3} = m1_{3,3} + m2_{3,2} + m3_{3,1}$
 
 \section{Matrix operations:}
+\label{ref:matrixoperations}
 
 It was shown above that matrix operations in \bief are carried out at the elementary
 level, first of all, and then assembled.
@@ -984,7 +1013,7 @@ an edge-based storage.
 
 \subsection{Assembly of an elementary vector}
 
-With a known vector We of dimension NLOC for each element, a general vector R
+With a known vector $W_e$ of dimension NLOC for each element, a general vector $R$
 of dimension NPOIN must be defined. Using the notation of chapter I, this is
 written as follows:
 \[R=\sum _{e=1}^{NELEM}(P_{e} W_{e} ) \]
@@ -993,7 +1022,7 @@ Taking the example of the triangle P1, if the components of the vector WIELEM
 are designated W1, W2, and W3 , then W1(IELEM) is the vector component at the
 node with local number 1 of element IELEM, etc.
 
-In FORTRAN, R is defined as follows:
+In FORTRAN, $R$ is defined as follows:
 
 \begin{lstlisting}[language=TelFortran]
 DO IELEM=1,NELEM
@@ -1156,16 +1185,17 @@ overall amount of time saved is also appreciable (up to a factor of 3).
 
 \subsection{Product non symmetrical matrix by vector}
 
-The problem involves calculating the vector R, which is the product of the
-matrix M and the vector V. It will be recalled that:
+The problem involves calculating the vector $R$, which is the product of the
+matrix $M$ and the vector $V$. It will be recalled that:
 \[R=MV=DV+\sum _{e=1}^{NELEM}(P_{e} E_{e} P_{e}^{t} ) .V\]
 
-The example of quadrilaterals Q1 is discussed below. The matrix M is stored in
+The example of quadrilaterals Q1 is discussed below. The matrix $M$ is stored in
 the form of two arrays DM(NPOIN) and XM(NELEM,12).
 
 The FORTRAN instructions are as follows:
 
-Contribution of the diagonal: product of D and V (loop that can be expressed in vector form):
+Contribution of the diagonal: product of $D$ and $V$ (loop that can be expressed
+in vector form):
 
 \begin{lstlisting}[language=TelFortran]
 DO I=1,NPOIN
@@ -1222,7 +1252,7 @@ via working array W1.
 
 To summarise the method, it may be said that the vectors, and no longer the
 matrices, are assembled. In a method involving classical compacting,
-vectorisation of the product matrix x vector is broken by an internal loop on
+vectorisation of the product matrix $\times$ vector is broken by an internal loop on
 the surrounding points.
 
 \subsection{Product symmetrical matrix by vector}
@@ -1298,12 +1328,12 @@ no data structure for quickly finding elements to which a single point belongs.
 It is thus apparently impossible to cancel the related off-diagonal terms if
 these have been stored by element. In spite of this, they may be cancelled with
 the loop described below, which again uses the principle of the product matrix
-x vector.
+$\times$ vector.
 
 In the following, the vector V has a value of 1 for a normal point and 0 for a
 Dirichlet point. Thus any element of the matrix that would "touch" a Dirichlet
-point in a matrix x vector product is cancelled and the other elements remain
-unchanged, which is the desired effect. For a matrix constructed on
+point in a matrix $\times$ vector product is cancelled and the other elements
+remain unchanged, which is the desired effect. For a matrix constructed on
 quadrilaterals Q1, this gives:
 
 \begin{lstlisting}[language=TelFortran]
@@ -1441,21 +1471,21 @@ diagonal terms, so some terms in X have to be previously set to 0.
 
 \section{Solvers and preconditioning operations}
 
-\bief offers several iterative methods for solving a linear system M.X=B. This
-can be done with preconditioning. A single solving subroutine SOLVE (see
-section A.IV) processes both cases in which M is a matrix and those in which it
+\bief offers several iterative methods for solving a linear system $M.X = B$.
+This can be done with preconditioning. A single solving subroutine SOLVE (see
+section A.IV) processes both cases in which $M$ is a matrix and those in which it
 is a block consisting of 4 or 9 matrices. In the subroutine SOLVE,
 preconditioning and method are specified by the arguments PRECON and METHOD.
 
 The integer PRECON may have the following values at present:
 
 \begin{description}
-  \item [0 or 1] no preconditioning
+  \item [0 or 1]: no preconditioning
 
-  \item [2] preconditioning with the matrix diagonal
-  \item [3] block-diagonal preconditioning
-  \item [5] diagonal preconditioning with absolute value of matrix diagonal
-  \item [7] Crout preconditioning
+  \item [2]: preconditioning with the matrix diagonal
+  \item [3]: block-diagonal preconditioning
+  \item [5]: diagonal preconditioning with absolute value of matrix diagonal
+  \item [7]: Crout preconditioning
   \item [11]: Gauss-Seidel EBE preconditioning
   \item [13]: Preconditioning matrix given by the user
   \item [17]: 3-diagonal solution on points on a vertical in 3D (specific to
@@ -1466,7 +1496,7 @@ or a combination of these values. As the basic preconditioning operations are
 designated by a prime number, it can be split into PRECON prime factors in
 order to determine the various preconditioning operations required by the user.
 For example, PRECON=14 corresponds to combined diagonal preconditioning and
-Crout preconditioning.
+Crout preconditioning.\\
 
 METHOD in an array of two integers.
 
@@ -1477,9 +1507,10 @@ The integer METHOD(1) may have the following values at present:
   \item [3] for the normal equation conjugate gradient method
   \item [4] for the minimum error method
   \item [5] for the squared conjugate gradient method
-  \item [6] for the stabilised squared conjugate gradient method
+  \item [6] for the stabilised squared conjugate gradient method (CGSTAB)
   \item [7] for the GMRES method
   \item [8] for a direct solution
+  \item [9] for MUMPS direct solution in parallel (for \artemis only)
 \end{description}
 
 The integer METHOD(2) designates an option or alternative of the selected
@@ -1496,7 +1527,7 @@ number 8). As it may be changed in the near future (replaced by the software
 called MUMPS) it will not be described here. Only iterative solvers are
 referred to hereafter.
 
-These are used to solve a linear system of the form A.X = B. It will be
+These are used to solve a linear system of the form $A.X = B$. It will be
 recalled that the different methods are chosen by assigning a certain value to
 the integer METHOD. All the  methods are iterative. Starting with an estimate
 of the solution X0, they construct a series of vectors Xm that converge towards
@@ -1510,16 +1541,18 @@ or 3 may be combined with another preconditioning like 7, 11 and 13. In this
 case the choice is the product of both, e.g. 14 for a combination of diagonal
 and Crout preconditioning.
 
-Note: preconditioning 7, 11 and 13 may behave differently in parallel, and are
-thus not recommended with domain decomposition
+\begin{WarningBlock}{Warning:}
+Preconditioning 7, 11 and 13 may behave differently in parallel, and are
+thus not recommended with domain decomposition.
+\end{WarningBlock}
 
 The algorithms for the various methods available in \bief are listed below.
-(X,Y) designates the scalar product of the vectors X and Y and C is either the
+$(X,Y)$ designates the scalar product of the vectors $X$ and $Y$ and $C$ is either the
 identity (no preconditioning) or the Crout preconditioning matrix.
 
 \paragraph{Conjugate gradient method (METHOD=1)}
 
-Convergence is ensured if A is a positive symmetrical matrix.
+Convergence is ensured if $A$ is a positive symmetrical matrix.
 
 \underbar{Initialisation operations:}
 
@@ -1547,7 +1580,7 @@ $X^{m+1}  =  X^{m}  -  \rho ^{m} d^{m}$
 
 \paragraph{Conjugate residual method (METHOD=2)}
 
-Convergence is ensured if A is a positive symmetrical matrix.
+Convergence is ensured if $A$ is a positive symmetrical matrix.
 
 \underbar{Initialisation operations:}
 
@@ -1581,7 +1614,7 @@ $X^{m+1}  =  X^{m}  -  \rho ^{m} d^{m}$
 
 \paragraph{Normal equation conjugate gradient method (METHOD=3)}
 
-Convergence is ensured if A is a regular matrix.
+Convergence is ensured if $A$ is a regular matrix.
 
 \underbar{Initialisation operations:}
 
@@ -1619,7 +1652,7 @@ $X^{m+1}  =  X^{m}  -  \rho ^{m} d^{m}$
 
 \paragraph{Minimum error method (METHOD=4)}
 
-Convergence is ensured if A is a regular matrix.
+Convergence is ensured if $A$ is a regular matrix.
 
 \underbar{Initialisation operations:}
 
@@ -1656,7 +1689,7 @@ $X^{m+1} =  X^{m}  -  \rho ^{m} d^{m}$
 The algorithm is presented without preconditioning, as it is implemented in
 \bief.
 
-Convergence is ensured if A is a regular matrix.
+Convergence is ensured if $A$ is a regular matrix.
 
 \underbar{Initialisation operations:}
 
@@ -1703,34 +1736,35 @@ non-symmetrical complex linear systems. We shall only give here the basic idea,
 to explain what is the dimension of KRYLOV space. As a matter of fact, this
 dimension is the component KRYLOV of SLVCFG structures in \bief.
 
-At every iteration n of the algorithm, we try to minimise $\left|AX-B\right|$.
-This would give the exact solution if X were sought in the whole space, but
+At every iteration $n$ of the algorithm, we try to minimise $\left|AX-B\right|$.
+This would give the exact solution if $X$ were sought in the whole space, but
 here we restrict the investigation to the so-called Krylov subspace generated
-by $r = AX^{n} - B, Ar, A^{2}r, ..., A^{k-1}r$. k is the dimension of this space.
+by $r = AX^{n} - B, Ar, A^{2}r, ..., A^{k-1}r$.
+$k$ is the dimension of this space.
 
 How to minimise $AX-B$ in such a space will not be detailed here. We shall just
 consider 2 consequences of the method:
 
 \begin{enumerate}
-  \item At every iteration, we have k matrix-vector to build, compared to 1
+  \item At every iteration, we have $k$ matrix-vector to build, compared to 1
     with the conjugate gradient method, and 2 with the Normal
     equation technique.
-  \item If A is a diagonal, the Krylov space will degenerate and the method
+  \item If $A$ is a diagonal, the Krylov space will degenerate and the method
     will fail.
 \end{enumerate}
 
 \subsection{Diagonal preconditioning}
 
-The problem here involves solving a linear system of the form MX=B.
+The problem here involves solving a linear system of the form $MX = B$.
 
 "Point diagonal" preconditioning means preconditioning in the etymological
 sense of the term, as it really applies before the system is solved. The
-diagonal matrix D is formed, such that:
+diagonal matrix $D$ is formed, such that:
 
 $D(i,i)=\frac{1}{\sqrt{M(i,i)} } $ (PRECON = 2 or 3)
 $D(i,i)=\frac{1}{\sqrt{\left|M(i,i)\right|} } $   (PRECON = 5)
 
-M(i,i) must therefore be non-zero or even positive, as appropriate.
+$M(i,i)$ must therefore be non-zero or even positive, as appropriate.
 
 The following equation is then solved:
 
@@ -1744,44 +1778,42 @@ a new unknown vector: $X' = D^{-1}X$
 
 a new right hand side: $B' = DB$
 
-By construction in cases where M(i,i) is always positive, the diagonal of M'
+By construction in cases where $M(i,i)$ is always positive, the diagonal of $M'$
 consists of only 1 (this fact may be exploited by SOLVE for optimisation
 purposes). The effect of preconditioning is thus to assign a comparable
 importance to all the equations.
 
-Once the system M'X' = B' has been solved, it is easy to find X, which is equal
-to DX'.
+Once the system $M'X' = B'$ has been solved, it is easy to find $X$, which is
+equal to $DX'$.
 
 This illustrates the advantage, with the EBE storage system, of having
-assembled the matrix diagonal, which makes it easy to calculate D.
+assembled the matrix diagonal, which makes it easy to calculate $D$.
 
-N.B. Other choices could be made for the diagonal D. This possibility is
+N.B. Other choices could be made for the diagonal $D$. This possibility is
 exploited internally in \bief, for example for block-diagonal preconditioning.
 
 \subsection{Block-diagonal preconditioning}
 
-This type of preconditioning is only meaningful when the matrix M is a block of
-squared matrices. Detailed explanations are given below for an example with a
+This type of preconditioning is only meaningful when the matrix $M$ is a block
+of squared matrices. Detailed explanations are given below for an example with a
 block of 4 matrices:
-
-
 
 
 \paragraph{Case of a block of 4 matrices}
 
-The problem is to solve a system MX=B, in which:
+The problem is to solve a system $MX=B$, in which:
 
 \[M =
 \begin{array}{|cc|}
   M_{11} & M_{12} \\
   M_{21} & M_{22} \\
 \end{array}
-, X =
+,~X =
 \begin{array}{|c|}
   X_{1} \\
   X_{2} \\
 \end{array}
-and B
+~\textrm{ and }~ B =
 \begin{array}{|c|}
   B_{1} \\
   B_{2} \\
@@ -1792,15 +1824,14 @@ $D_{11}$, $D_{12}$, $D_{21}$, and $D_{22}$ will be used to designate the
 respective diagonals of $M_{11}$, $M_{12}$, $M_{21}$, and $M_{22}$.
 
 
-
-The basic idea is to obtain an approximate solution for M using the matrix:
+The basic idea is to obtain an approximate solution for $M$ using the matrix:
 $\tilde{M} =
 \left|\begin{array}{cc}
   {D_{11} } & {D_{12} } \\
   {D_{21} } & {D_{22}
 } \end{array}\right|$
 and an LDU decomposition of  in the form $L\sqrt{D} \sqrt{D} U$. The initial
-system MX=B is thus changed into:
+system $MX=B$ is thus changed into:
 $\left(L\sqrt{D} \right)^{-1} M\left(\sqrt{D}  U\right)^{-1} \sqrt{D}  U
 X=\left(L\sqrt{D} \right)^{-1}  B$
 
@@ -1809,7 +1840,7 @@ By expansion, this system can also be written as:
 $\frac{1}{\sqrt{D}} L^{-1}MU^{-1} \frac{1}{\sqrt{D}} \sqrt{D} UX = \frac{1}{\sqrt{D}} L^{-1}$
 
 In this form, the system appears as a diagonal preconditioning of the system
-AX' = B', with a given preconditioning diagonal D and assuming:
+$AX' = B'$, with a given preconditioning diagonal D and assuming:
 
 $A = L^{-1} M U^{-1}$
 
@@ -1817,18 +1848,18 @@ $X' = U X$
 
 $B' = L^{-1} B$
 
-Having solved the system, the unknown X can be obtained by the formula $X =
-U^{-1} X'$.
+Having solved the system, the unknown $X$ can be obtained by the formula
+$X =U^{-1} X'$.
 
 The following operations must therefore be carried out in sequence:
 \begin{enumerate}
-  \item Calculation of L, D and U by LDU decomposition of
+  \item Calculation of $L$, $D$ and $U$ by LDU decomposition of
   $\tilde{M}=\left|\begin{array}{cc} {D_{11} } & {D_{12} } \\ {D_{21} } &
   {D_{22} } \end{array}\right|$
-  \item Calculation of A, X' and B'
-  \item Solution of the system A X' = B' with simple diagonal preconditioning,
-    in which the diagonal D is specified (see previous section).
-  \item Calculation of X as a function of X'.
+  \item Calculation of $A$, $X'$ and $B'$
+  \item Solution of the system $A X' = B'$ with simple diagonal preconditioning,
+    in which the diagonal $D$ is specified (see previous section).
+  \item Calculation of $X$ as a function of $X'$.
 \end{enumerate}
 
 Operations 1, 2 and 4 will now be described in detail:
@@ -1875,8 +1906,13 @@ $D'_{22} =  D_{22} - L_{21}D_{11}U_{12}$
 In practice, programming will be done by combining the following diagonals in
 the memory:
 
-$D'_{11}$ and $D_{11}$ $D'_{22}$ and $D_{22}$ $L_{21}$ and $D_{21}$ $U_{12}$
-and $D_{12}$
+$D'_{11}$ and $D_{11}$
+
+$D'_{22}$ and $D_{22}$
+
+$L_{21}$ and $D_{21}$
+
+$U_{12}$ and $D_{12}$
 
 This is done with the successive operations:
 
@@ -1911,7 +1947,7 @@ The diagonals $D_{11}$ and $D_{22}$ are inverted and the square root extracted.
 They are then kept for subsequent diagonal preconditioning (operation 3). They
 are no longer used for operations 2 and 4.
 
-\item Calculation of A, X' and B'
+\item Calculation of $A$, $X'$ and $B'$
 
 The following formulae are used:
 
@@ -1966,7 +2002,7 @@ $\left|
 \end{array}
 \right|$
 
-As for LDU decomposition, A will be calculated "in situ" by using M.
+As for LDU decomposition, $A$ will be calculated "in situ" by using $M$.
 
 The following operations are therefore performed first of all:
 
@@ -1977,16 +2013,16 @@ Right-hand multiplication by $U^{-1}$ is then done by the following operations:
 
 $M_{12} = M_{12} - M_{11}U_{12}$ and $M_{22} = M_{22} - M_{21}U_{12}$
 
-On completion of these operations, the matrix A takes the place of M.
+On completion of these operations, the matrix $A$ takes the place of $M$.
 
-X' is also calculated in situ by the operation: $X_{1} = X_{1} + D_{12} X_{2}$
+$X'$ is also calculated in situ by the operation: $X_{1} = X_{1} + D_{12} X_{2}$
 ($X_{2}$ remains unchanged).
 
-B' is calculated by the operation: $B_{2} = B_{2} - D_{21} B_{1}$  ($B_{1}$
+$B'$ is calculated by the operation: $B_{2} = B_{2} - D_{21} B_{1}$  ($B_{1}$
 remains unchanged).
 
 \setcounter{enumi}{3}
-\item Calculation of X
+\item Calculation of $X$
 
 This is done by the single operation: $X_{1} = X_{1} - D_{12} X_{2}$  ($X_{2}$
 remains unchanged).
@@ -1994,7 +2030,7 @@ remains unchanged).
 
 \paragraph{Case of a block of 9 matrices}
 
-The problem is to solve the system MX=B, in which:
+The problem is to solve the system $MX = B$, in which:
 
 $M =
 \left|
@@ -2004,7 +2040,7 @@ $M =
   M_{31} & M_{32} & M_{33}
 \end{array}
 \right|,
-X =
+~X =
 \left|
 \begin{array}{ccc}
   X_{1}  \\
@@ -2012,7 +2048,7 @@ X =
   X_{3}  \\
 \end{array}
 \right|
-and~B =
+~\textrm{ and }~B =
 \left|
 \begin{array}{ccc}
   B_{1}  \\
@@ -2029,17 +2065,17 @@ The preconditioning principle is exactly the same as for a block of 4 matrices.
 The following operations must therefore be carried out in sequence:
 
 \begin{enumerate}
-  \item  Calculation of L, D and U by LDU decomposition of:
+  \item  Calculation of $L$, $D$ and $U$ by LDU decomposition of:
     $\tilde{M}=\left|
      \begin{array}{ccc}
        {D_{11} } & {D_{12} } & {D_{13} } \\
        {D_{21} } & {D_{22} } & {D_{23} } \\
        {D_{31} } & {D_{32} } & {D_{33} }
     \end{array}\right|$
-  \item Calculation of A, X' and B'
-  \item Solution of the system A X' = B' with a single preconditioning
-    diagonal, in which the diagonal D is specified (see previous section).
-  \item Calculation of X as a function of X'.
+  \item Calculation of $A$, $X'$ and $B'$
+  \item Solution of the system $A X' = B'$ with a single preconditioning
+    diagonal, in which the diagonal $D$ is specified (see previous section).
+  \item Calculation of $X$ as a function of $X'$.
 
 \end{enumerate}
 
@@ -2072,7 +2108,7 @@ Operations 1, 2 and 4 will now be described in detail:
      0 & 0 & I \\
    \end{array}\right|$
 
-\textit{In situ} decomposition, in which the values D' and D are combined,
+\textit{In situ} decomposition, in which the values $D'$ and $D$ are combined,
 involves the following operations:
 
 $D_{11}$ is unchanged.
@@ -2102,7 +2138,7 @@ diagonals $D_{11}$, $D_{22}$ and $D_{33}$, which will only be used in this form
 afterwards.  The square root is then extracted after inversion and they are
 kept for diagonal preconditioning.
 
-\item Calculation of A, X' and B'
+\item Calculation of $A$, $X'$ and $B'$
 
 The following formulae are used:
 
@@ -2148,7 +2184,7 @@ $
 \end{array}\right|
 $
 
-These two breakdown operations are used to calculate A, bearing in mind that M
+These two breakdown operations are used to calculate $A$, bearing in mind that $M$
 is multiplied on the left by the lower part and on the right by the upper part.
 \textit{In situ} modifications are made to the matrix:
 
@@ -2197,7 +2233,7 @@ $B_{2} = B_{2} - D_{21} B_{1}$
 
 $B_{3} = B_{3} - D_{31} B_{1} - D_{32} B_{2}$
 
-\item Calculation of X
+\item Calculation of $X$
 
 This is done by the operations:
 
@@ -2212,20 +2248,16 @@ $X_{1} = X_{1} - D_{12} X_{2} - D_{13} X_{3}$
 
 \subsection{LU preconditioning}
 
-Two matrices L and U (lower and upper) are chosen so that the product LU is
-close to A. The choice of L and U of course determines the efficiency of
+Two matrices $L$ and $U$ (lower and upper) are chosen so that the product $LU$ is
+close to $A$. The choice of $L$ and $U$ of course determines the efficiency of
 preconditioning and examples will be given in the following sections. For the
-moment, L and U will be assumed to have known values.
+moment, $L$ and $U$ will be assumed to have known values.
 
-In place of the system M X = B, the following equivalent system is solved:
+In place of the system $M X = B$, the following equivalent system is solved:
 
 $L^{-1} M U^{-1} U X  =  L^{-1} B$
 
-
-
 This produces:
-
-
 
 a new matrix: $M' = L^{-1} M U^{-1}$
 
@@ -2234,14 +2266,13 @@ a new unknown vector: $X' = U X$
 a new second member: $B' = L^{-1} B$
 
 
-
 After solving this system, $X$ is obtained by the formula $X = U^{-1} X'$
 
 When $M$ is symmetrical, it is preferable to choose an $LU$ breakdown in which
 $L$ and $U$ are each transposed from the other. In the case of $LU = L^{t}L$
 iterative methods such as that of the conjugate gradient (see
 Solvers may be adapted to produce only one inversion by
-$(L^{t}L)^{-1}$ . See \citet{Hervouet1991} on this subject.
+$(L^{t}L)^{-1}$ . See \cite{Hervouet1991} on this subject.
 
 \subsection{CROUT preconditioning}
 
@@ -2256,30 +2287,30 @@ simply a question of applying a diagonal preconditioning before Crout
 preconditioning, provided that the diagonal of $M$ allows this). $M$ is then
 written as a function of the elementary matrices $E_{e}$:
 \[M=I+\sum _{e=1}^{NELEM}P_{e} E_{e} P_{e}^{t}  \]
-To obtain an approximation of M, the aim is to apply the identity:
+To obtain an approximation of $M$, the aim is to apply the identity:
 $1+\sum _{i}\varepsilon _{i}  \approx \prod _{i}(1+\varepsilon _{i} ) $ with
 small values of $\epsilon _{i}$. This gives: $M=\prod _{e=1}^{NELEM}(I+P_{e} E_{e} P_{e}^{t}
 ) $
 
 $E_{e}$ is a zero-diagonal matrix. Introducing:
 
-$\overline{E}_{e}$ with the diagonal as identity, equal to the matrix Ee for
+$\overline{E}_{e}$ with the diagonal as identity, equal to the matrix $E_e$ for
 the off-diagonal terms.
 
-$\overline{E}_{e} =E_{e} +I_{e}$ (Ie elementary-level identity).
+$\overline{E}_{e} =E_{e} +I_{e}$ ($I_e$ elementary-level identity).
 
-$\overline{I}_{e}$ equal to I with zeros on the diagonal at positions
-corresponding to the nodes of element e. $\overline{I}_{e} =I-P_{e} L_{e}
-P_{e}^{t} $.
+$\overline{I}_{e}$ equal to $I$ with zeros on the diagonal at positions
+corresponding to the nodes of element $e$.
+$\overline{I}_{e} =I-P_{e} L_{e} P_{e}^{t} $.
 
 Crout's decomposition is then applied to $\overline{E}_{e} $,
-hence:$\overline{E}_{e} =L_{e} D_{e} E_{e} $.
+hence: $\overline{E}_{e} =L_{e} D_{e} E_{e} $.
 
-in which $L_{e}$ is a lower triangular matrix with  the identity as diagonal, De a
-diagonal matrix and Ue an upper triangular matrix with the identity as
-diagonal. The approximate expression for $M$ becomes:
+in which $L_{e}$ is a lower triangular matrix with  the identity as diagonal,
+$D_e$ a diagonal matrix and $U_e$ an upper triangular matrix with the identity
+as diagonal. The approximate expression for $M$ becomes:
 \[M=\prod _{e=1}^{NELEM}(\tilde{I}_{e} +P_{e} (L_{e} D_{e} U_{e} )P_{e}^{t} ) \]
-Lastly, a similar expression, written symmetrically, is used for N:
+Lastly, a similar expression, written symmetrically, is used for $N$:
 
 \[N=\prod _{e=1}^{NELEM}(\tilde{I}_{e} +P_{e} (L_{e} )P_{e}^{t} ) \prod _{e=1}^{NELEM}(\tilde{I}_{e} +P_{e} (D_{e} )P_{e}^{t} ) \prod _{e=NELEM}^{1}(\tilde{I}_{e} +P_{e} (U_{e} )P_{e}^{t} ) \]
 
@@ -2287,43 +2318,45 @@ The product $\prod _{e=1}^{NELEM}(\tilde{I}_{e} +P_{e} (D_{e} )P_{e}^{t} ) $
 which is a diagonal matrix that will by designated $D$, is easy to calculate.
 
 A linear system of the form $N.X = B$ is thus solved by a succession of forward
-and backward sweeps, firstly on the upper triangular matrices Ue and then,
+and backward sweeps, firstly on the upper triangular matrices $U_e$ and then,
 having inverted the diagonal matrix $D$, on the lower triangular matrices $L_{e}$.
 
 \paragraph{Example with triangles P1}
 
-The matrix M is given by its diagonal DM(NPOIN), which is the identity, and its
-off-diagonal terms XM(NELEM,6) (M is not assumed to be symmetrical).
+The matrix $M$ is given by its diagonal DM(NPOIN), which is the identity, and
+its off-diagonal terms XM(NELEM,6) ($M$ is not assumed to be symmetrical).
 
 \underbar{LDU breakdown}
 
 The elementary matrices are broken down into LDU products by applying Crout's
-algorithm. The result is stored for the matrices De in DN(NPOIN) after assembly
-by multiplication and for Le and Ue in XN(NELEM,6).
+algorithm.
+The result is stored for the matrices $D_e$ in DN(NPOIN) after assembly
+by multiplication and for $L_e$ and $U_e$ in XN(NELEM,6).
 
-Crout's algorithm applied to a matrix (aij) (1$\mathrm{\le}$i,j$\mathrm{\le}$n)
+Crout's algorithm applied to a matrix ($a_{ij}$)
+($1 \mathrm{\le} i, j \mathrm{\le} n$)
 is then written as follows:
 \begin{itemize}
-  \item If j=1,n then:
+  \item If $j=1,n$ then:
 
     \begin{itemize}
-      \item If i=1,j then:
+      \item If $i=1,j$ then:
 
-$\beta _{ij} =a_{ij} -\sum _{k=1}^{i-1}\alpha _{ik} \beta _{kj}  $ (if i=1, the
+$\beta _{ij} =a_{ij} -\sum _{k=1}^{i-1}\alpha _{ik} \beta _{kj}  $ (if $i$=1, the
 summation is 0)
 \end{itemize}
 
 \item and
 
   \begin{itemize}
-    \item If i=j+1,n then:
+    \item If $i=j+1,n$ then:
 
 $\alpha _{ij} =\frac{1}{\beta _{jj} } (a_{ij} -\sum _{k=1}^{j-1}\alpha _{ik}
-\beta _{kj} ) $  (if i=1, the summation is 0)
+\beta _{kj} ) $  (if $i$=1, the summation is 0)
 \end{itemize}
 \end{itemize}
 
-An LU breakdown is thus obtained (L consisting of the $\alpha _{ij}$ and $U$ of
+An LU breakdown is thus obtained ($L$ consisting of the $\alpha _{ij}$ and $U$ of
 the $\beta _{ij}$ values). LDU breakdown is then obtained by dividing each
 $\beta _{ij}$ by $\beta _{ii}$:
 
@@ -2388,7 +2421,7 @@ In FORTRAN, this gives:
 !
 \end{lstlisting}
 
-The matrix L is stored in XN(IELEM,4), XN(IELEM,5) and XN(IELEM,6), matrix U in
+The matrix $L$ is stored in XN(IELEM,4), XN(IELEM,5) and XN(IELEM,6), matrix $U$ in
 XN(IELEM,1), XN(IELEM,2) and XN(IELEM,3) and arrays W2 and W3 are assembled by
 multiplication in DN (previously initialised at 1) as follows:
 
@@ -2472,9 +2505,9 @@ $\mathrm{\neq}$ IKLE(IELEM2,J) for I,J = 1,2,3 for all different elements
 IELEM1, IELEM2 taken in a cluster of, e.g., 64 elements , and this condition is
 only achieved for I=J in the grids used here. Nevertheless, forced
 vectorisation may be considered. The result obtained in this way will certainly
-not be a solution of N.X = B, but it should not be forgotten that the aim of
-constructing N was to obtain an approximation of M, i.e., an approximate
-solution of M.X = B. It is therefore quite acceptable to take the result of
+not be a solution of $N.X = B$, but it should not be forgotten that the aim of
+constructing $N$ was to obtain an approximation of $M$, i.e., an approximate
+solution of $M.X = B$. It is therefore quite acceptable to take the result of
 forced vectorisation for this purpose. In any case, as will be seen below,
 there is a stop test at the end of any iterative method, ensuring that a good
 solution has been obtained. Tests show that Crout's preconditioner is
@@ -2485,8 +2518,8 @@ constructing the preconditioner.
 \subsection{GAUSS-SEIDEL EBE PRECONDITIONING}
 
 The principle is similar to that of Crout preconditioning. Assuming that the
-diagonal of M is the identity, L is chosen equal to the lower part of M and
-with an identity diagonal, and U equal to the upper part of M, with an identity
+diagonal of $M$ is the identity, $L$ is chosen equal to the lower part of $M$ and
+with an identity diagonal, and $U$ equal to the upper part of $M$, with an identity
 diagonal. Thus:
 
 $L + U = M + I$
