@@ -114,8 +114,7 @@
 
 \newcommand{\telmaversion}{main}
 
-\newcommand{\telma}{{\scshape Telemac-Mascaret}\xspace}
-\newcommand{\telemacsystem}{{\scshape Telemac-Mascaret system}\xspace}
+\newcommand{\telemacsystem}{{\scshape Telemac system}\xspace}
 \newcommand{\telemac}[1]{{\scshape Telemac-#1}\xspace}
 \newcommand{\sisyphe}{{\scshape Sisyphe}\xspace}
 \newcommand{\stbtel}{{\scshape Stbtel}\xspace}
@@ -381,10 +380,10 @@
 		\node[node distance= 1cm,
 			anchor=south east]
 			[above left = of TitleBox.south east,]
-			{\includegraphics[width=2cm,angle=-90]{../../data/TelemacLogoWhite.pdf}
+			{\includegraphics[width=2cm]{../../data/telemac_logo_white.png}
 			};
 	\end{tikzpicture}
-	\end{titlepage}%
+	\end{titlepage}
 }
 
 \makeatother
@@ -544,14 +543,7 @@
 		(ChapterBox)
 		{\huge\sffamily\bfseries
 			\thechapter. #1
-%			\\
-%			\vspace*{1cm}\mbox{}
 		};
-%		\node[node distance= 0.1cm,
-%			anchor=south east]
-%			[above left = of ChapterBox.south east,]
-%			{\includegraphics[width=1cm,angle=-90]{TelemacLogoWhite.pdf}
-%			};
 	\end{tikzpicture}
 	};
 \end{tikzpicture}}
@@ -587,18 +579,10 @@
 		(ChapterBox)
 		{\huge\sffamily\bfseries
 			#1
-%			\\
-%			\vspace*{1cm}\mbox{}
 		};
-%		\node[node distance= 0.1cm,
-%			anchor=south east]
-%			[above left = of ChapterBox.south east,]
-%			{\includegraphics[width=1cm,angle=-90]{TelemacLogoWhite.pdf}
-%			};
 	\end{tikzpicture}
 	};
 \end{tikzpicture}}
-%\par\vspace*{100\p@}
 \par\vspace*{150\p@}
 \fi
 \fi

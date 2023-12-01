@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """@author TELEMAC-MASCARET Consortium
 
-   @brief Genration of compacted file from sources, configuration, examples
+   @brief Generation of compacted file from sources, configuration, examples
 """
 import shutil
 import sys
@@ -95,7 +95,7 @@ Compact the TELEMAC system files, into various archived:\n
             output_path = input_path.replace(root_dir, tmp_dir)
             shutil.copy2(input_path, output_path)
             print('    +> '+input_path)
-        # ~~> prepare an empty diretory for future builds
+        # ~~> prepare an empty directory for future builds
         pid = path.join(root_dir, 'builds')
         output_path = pid.replace(root_dir, tmp_dir)
         create_directories(output_path)

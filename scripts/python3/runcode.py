@@ -77,7 +77,7 @@ def add_hpc_argument(parser, module=None):
     parser.add_argument(
         "--email",
         dest="email", default='',
-        help="specify an e-mail adress to warn when HPC job is finished")
+        help="specify an e-mail address to notify when an HPC job is finished")
     parser.add_argument(
         "--project",
         dest="project", default='',
@@ -270,7 +270,7 @@ where module can be:\n
         print('     +> directory        ' + options.w_dir)
     print('\n\n'+'~'*72+'\n')
 
-# >>> Check wether the config has been compiled for the runcode
+# >>> Check whether the config has been compiled for the runcode
     if options.compileonly:
         cfg['REBUILD'] = 1
     if code_name not in cfg['MODULES']:

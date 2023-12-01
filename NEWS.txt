@@ -1,4 +1,4 @@
-Latest developments on main
+Release V8P5R0 (01/12/2023)
 ===========================
 
 COURLIS: fix wrong integration of historical numerical scheme for bedload from
