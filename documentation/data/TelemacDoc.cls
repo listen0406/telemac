@@ -112,7 +112,7 @@
 %	DEFINE CODE NAMES
 %----------------------------------------------------------------------------------------
 
-\newcommand{\telmaversion}{main}
+\newcommand{\telmaversion}{v8p5}
 
 \newcommand{\telemacsystem}{{\scshape Telemac system}\xspace}
 \newcommand{\telemac}[1]{{\scshape Telemac-#1}\xspace}
