@@ -241,7 +241,7 @@
         ENDDO
 !
 !     ===========================
-!     IV(7) - VAN RIJN FORMULATION
+!     IV(7) - VAN RIJN 1984 FORMULATION
 !             FOR BEDLOAD ONLY
 !     ===========================
       ELSEIF (ICF == 7) THEN
@@ -253,6 +253,20 @@
         DO I=1,NPOIN
           QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
         ENDDO
+
+!     ===========================
+!     IV(70) - VAN RIJN 1993 FORMULATION
+!             FOR BEDLOAD ONLY
+!     ===========================
+      ELSEIF (ICF == 70) THEN
+!
+        CALL BEDLOAD_VANRIJN1993
+     &   (NPOIN,DCLA,DENS,GRAV,XMVS,HN,U2D,V2D,QSC,QSS,XWC,
+     &    T1, COEFCR, SLOPEFF)
+        DO I=1,NPOIN
+          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
+        ENDDO
+
 !
 !     ==============================
 !     IV(8) - BAILARD FORMULATON

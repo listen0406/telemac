@@ -31,6 +31,7 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_GAIA, ONLY : HOULE, HW, HN, TOBW,TOBCW_MEAN, MU
       IMPLICIT NONE
 !
       ! 2/ GLOBAL VARIABLES
@@ -41,11 +42,12 @@
       DOUBLE PRECISION, INTENT(IN)    :: ZERO,AC,DCLA
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: CSTAEQ
       TYPE(BIEF_OBJ),   INTENT(IN)    :: RATIO_TOCE
+
 !
       ! 3/ LOCAL VARIABLES
       ! ------------------
       INTEGER            :: I
-      DOUBLE PRECISION   ::  TAUC,AUX,DSTAR,DENS
+      DOUBLE PRECISION   ::  TAUC,AUX,DSTAR,DENS,MU_W,TMP
 !
 !======================================================================!
 !======================================================================!
@@ -84,7 +86,17 @@
           CALL PLANTE(1)
           STOP
         ENDIF
-        AUX=(TAUP%R(I)-TAUC)/TAUC
+        IF (HOULE) THEN
+          !shear stress due to waves and currents
+          !note that taup is already corrected for the skin friction
+          !hn is already corrected for hmin
+          MU_W =  MAX(0.0630D0,0.125D0*(1.5D0-HW%R(I)/HN%R(I))**2)
+          TMP = MU_W*TOBW%R(i) + MU%R(I)*TOBCW_MEAN%R(I)
+          AUX=(TMP-TAUC)/TAUC
+        ELSE
+          !current only shear stress
+          AUX=(TAUP%R(I)-TAUC)/TAUC
+        ENDIF
         IF(AUX.GT.ZERO) THEN
           CSTAEQ%R(I)=0.015*DCLA*SQRT(AUX**3)/(ZREF%R(I)*DSTAR**0.3D0)
         ELSE

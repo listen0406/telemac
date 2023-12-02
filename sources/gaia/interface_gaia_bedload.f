@@ -676,14 +676,33 @@
       TYPE(BIEF_OBJ),   INTENT(IN)  :: TETAP, COEFCR
       INTEGER,          INTENT(IN)  :: NPOIN, SLOPEFF
       DOUBLE PRECISION, INTENT(IN)  :: DCLA, DENS, GRAV, DSTAR, AC,XMVS
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP ! WORK ARRAY T1      
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP ! WORK ARRAY T1
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
 !
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_VANRIJN
       !================================================================!
+
+      !================================================================!
+      SUBROUTINE BEDLOAD_VANRIJN1993
+     & (NPOIN,DM,DENS,GRAV,XMVS,HN,U2D,V2D,QSC,QSS,XWC,
+     &  UCRP, COEFCR, SLOPEFF)
 !
+      USE BIEF
+      USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_GAIA , ONLY : HOULE,D90,UW
+      IMPLICIT NONE
+      TYPE(BIEF_OBJ),   INTENT(IN)  :: U2D,V2D,HN, COEFCR
+      INTEGER,          INTENT(IN)  :: NPOIN,SLOPEFF
+      DOUBLE PRECISION, INTENT(IN)  :: DENS, GRAV, DM
+      DOUBLE PRECISION, INTENT(IN)  :: XMVS,XWC
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC,QSS
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: UCRP
 !
+      !----------------------------------------------------------------!
+      END SUBROUTINE BEDLOAD_VANRIJN1993
+      !================================================================!
+
       !================================================================!
         SUBROUTINE BEDLOAD_WILCOCK_CROWE
      &(TOB, MU, ACLADM, DCLA, RATIO_SAND, GRAV, XMVE, XMVS, SANFRA, QSC,
