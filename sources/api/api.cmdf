@@ -705,6 +705,7 @@ files: declarations_gaia.f
   bedload_meyer_gaia.f
   bedload_seccurrent_gaia.f
   bedload_soulsby_gaia.f
+  bedload_vanrijn1993.f
   bedload_vanrijn_gaia.f
   bedload_wilcock_crowe_gaia.f
   user_bedload_qb.f
