@@ -25,6 +25,7 @@
       USE INTERFACE_GAIA, EX_BEDLOAD_ENGEL => BEDLOAD_ENGEL_GAIA
       USE BIEF
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_GAIA, ONLY : HOULE,T4,TOBW
       IMPLICIT NONE
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -51,11 +52,22 @@
 !     CALL OS('X=+(Y,C)', X=QSC , Y=CF  , C=1.D-06)
 !     CALL OS('X=1/Y   ', X=QSC , Y=QSC)
 !     CALL OS('X=CXY   ', X=QSC , Y=TETA, C=CENGEL)
-      DO I=1,QSC%DIM1
+      IF (HOULE) THEN
+        !combined shear stress in T4.
+        !according to adaptation of Swart, use Bijkers equation
+        CALL OS('X=CY    ', X=T4, Y=TOBW, C= 0.5D0)
+        CALL OS('X=X+Y   ', X=T4, Y=TOB)
+        DO I=1,QSC%DIM1
+          QSC%R(I)=CENGEL*(C1**2.5)*(T4%R(I)**2)*
+     &     SQRT(TOB%R(I))/MAX(CF%R(I),1.D-6)
+        ENDDO
+      ELSE
+        DO I=1,QSC%DIM1
 !       TOTAL NON DIMENSIONAL STRESS = SQRT(C1*TOB%R(I))**5
 !       BEDLOAD TRANSPORT
-        QSC%R(I)=CENGEL*SQRT(C1*TOB%R(I))**5/MAX(CF%R(I),1.D-6)
-      ENDDO
+          QSC%R(I)=CENGEL*SQRT(C1*TOB%R(I))**5/MAX(CF%R(I),1.D-6)
+        ENDDO
+      ENDIF
 !
 !     SOLID DISCHARGE IS TRANSFORMED IN [kg/(m*s)]
 !

@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|tomawac
 module: tomawac
-liborder: special damocles hermes parallel ad bief tomawac
+liborder: special damocles parallel hermes ad bief tomawac
 name: tomawac
 
 [ad]
@@ -21,11 +21,21 @@ path: <root>|sources|utils|bief
 files: bief_def.f
   bief.f
   declarations_telemac.f
+  bief_close_files.f
+  inpoly.f
+  read_config.f
+  bief_init.f
+  bief_open_files.f
+  initial_drogues.f
+  streamline.f
   bief_nbmpts.f
   bief_nbpts.f
   ov.f
   bief_allvec.f
   bief_deallvec.f
+  bief_deallmat.f
+  deallblo.f
+  bief_deallobj.f
   cmpobj.f
   cpstvc.f
   ovd.f
@@ -36,6 +46,9 @@ files: bief_def.f
   ov_comp.f
   os.f
   streamline.f
+  algae_transp.f
+  deall_bief.f
+  out_history.F90
   allblo.f
   bief_allvec_in_block.f
   char_gauss.f
@@ -509,6 +522,8 @@ files: interface_hermes.f
 [parallel]
 path: <root>|sources|utils|parallel
 files: declarations_parallel.F
+  p_exit.F
+  p_init.F
   p_dmax.F
   p_dmax_array.F
   p_dmin.F
@@ -541,21 +556,19 @@ files: declarations_parallel.F
   p_sync.F
   p_wait_paraco.F
   p_dsumerr.F
-  p_exit.F
-  p_init.F
 
 [special]
 path: <root>|sources|utils|special
 files: declarations_special.F
   plante.F
-  check_allocate.f
-  sumtwo.f
   write_error.f
   check_call.f
   get_free_id.f
   get_nodes_per_element.f
   blanc2uscore.f
   extens.f
+  check_allocate.f
+  sumtwo.f
   print_header.f
 
 [tomawac]
