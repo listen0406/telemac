@@ -44,11 +44,18 @@ This subroutine is empty by default and gives an example of programming
 a change of scale and origin, within commented statements.
 
 It is also possible to specify the coordinates of the origin point of the mesh.
-This is done using the keyword \telkey{ORIGIN COORDINATES}
-which specify 2 integers (default = (0;0)).
-These 2 integers will be transmitted to the results file in the SERAFIN format,
+%This is done using the keyword \telkey{ORIGIN COORDINATES}
+%which specify 2 integers (default = (0;0)).
+It can be done by running Python script:
+\begin{lstlisting}
+run_telfile.py alter --orig I J old_geo.slf new_geo.slf
+\end{lstlisting}
+
+These 2 integers are then written in the 2nd file,
 for a use by post-processors for superimposition of results with digital maps
-(coordinates in meshes may be reduced to avoid large real numbers).
+(coordinates in meshes may be reduced to avoid large real numbers) e.g.
+or when interpoling data for tide needing to know the real coordinates without
+any truncation (see subsection \ref{subs:tidal:harm:datab}).
 These 2 integers may also be used in subroutines under the names
 \telfile{I\_ORIG} and \telfile{J\_ORIG}.
 Otherwise they do not have a use yet.
