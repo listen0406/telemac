@@ -1233,7 +1233,6 @@ class EnKF:
                 np.set_printoptions(**printopt)
 
             obserr = GaussRV(C=y_rms**2,kind='diag_only')
-            print(obserr.C)
             if self.verbose:
                 printopt = np.get_printoptions()
                 np.set_printoptions(threshold=np.inf)

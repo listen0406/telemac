@@ -1668,7 +1668,6 @@ class Telemac2DStudy(object):
                                     del self.obs_srt[t][v]['tru']
                             if not self.obs_srt[t][v]['std']:
                                 del self.obs_srt[t][v]['std']
-
                 if self.wmast and self.log_lvl == 'DEBUG':
                     print('DEBUG:Telemac2DStudy: Sorted observations locations')
                     for t in sorted(self.obs_srt.keys()):
