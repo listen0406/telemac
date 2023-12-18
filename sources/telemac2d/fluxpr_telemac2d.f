@@ -183,8 +183,10 @@
       ELSE
         IF(NCSIZE.LE.1) THEN ! SERIAL
           DO ISEC = 1,NSEC
-		  	ALLOCATE(Z1(NSEG(ISEC)))
-			ALLOCATE(Z2,H1,H2,vel1,vel2,HV1,HV2,Htot1,Htot2,mold=Z1)
+			ALLOCATE(Z1(NSEG(ISEC)),Z2(NSEG(ISEC)),H1(NSEG(ISEC)),
+     &         H2(NSEG(ISEC)),vel1(NSEG(ISEC)),vel2(NSEG(ISEC)),
+     &         HV1(NSEG(ISEC)),HV2(NSEG(ISEC)),Htot1(NSEG(ISEC)),	
+     &         Htot2(NSEG(ISEC)))
 			nan1 = NSEG(ISEC)
 			nan2 = NSEG(ISEC)
 		    DO ISEG = 1 , NSEG(ISEC)
@@ -284,8 +286,10 @@
 !
         ELSE
           DO ISEC = 1,NSEC
-		  	ALLOCATE(Z1(NSEG(ISEC)))
-			ALLOCATE(Z2,H1,H2,vel1,vel2,HV1,HV2,Htot1,Htot2,mold=Z1)
+			ALLOCATE(Z1(NSEG(ISEC)),Z2(NSEG(ISEC)),H1(NSEG(ISEC)),
+     &         H2(NSEG(ISEC)),vel1(NSEG(ISEC)),vel2(NSEG(ISEC)),
+     &         HV1(NSEG(ISEC)),HV2(NSEG(ISEC)),Htot1(NSEG(ISEC)),	
+     &         Htot2(NSEG(ISEC)))
 			nan1 = NSEG(ISEC)
 			nan2 = NSEG(ISEC)
 			DO ISEG = 1 , NSEG(ISEC)
