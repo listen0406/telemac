@@ -21,6 +21,13 @@
         <translation>Fichier fortran</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>PARALLEL_PROCESSORS</source>
+        <translation>Processeurs paralleles</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>NUMBER_OF_FIRST_RECORD_FOR_CROSS_SECTIONS</source>
         <translation>Numero du premier enregistrement pour les coupes</translation>
     </message>
@@ -149,10 +156,13 @@
         <translation>Dictionnaire</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>PARALLEL_PROCESSORS</source>
         <translation>Processeurs paralleles</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>SERAFIN</source>
         <translation>SERAFIN</translation>
     </message>

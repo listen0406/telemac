@@ -3,12 +3,12 @@
 !                 **********************
 !
      &(NPOIN3,NPOIN2,TEXP,TIMP,TN,HPROP,U,V,CF,
-     & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T2_1,T2_2,T2_3,
+     & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T2_1,T2_2,T2_3,T2_4,
      & PATMOS,DIMM,NPLAN,
      & LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,DT,RHO)
 !
 !***********************************************************************
-! WAQTEL      V8P4
+! WAQTEL      V8P5
 !***********************************************************************
 !
 !brief    GIVES CONTRIBUTION OF WAQ PROCESSES TO SOURCE TERMS
@@ -78,7 +78,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
       TYPE(BIEF_OBJ), INTENT(INOUT) :: T1,T2,T3,T4,T5,T6
       TYPE(BIEF_OBJ), INTENT(INOUT) :: T7,T8,T9,T10,T11,T12
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: T2_1,T2_2,T2_3
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: T2_1,T2_2,T2_3,T2_4
 !     OPTIONAL
       TYPE(BIEF_OBJ), INTENT(IN),OPTIONAL :: RHO
 !
@@ -109,7 +109,7 @@
           CALL CALCS3D_O2
      &         (NPOIN3,NPOIN2,NPLAN,WATTEMP,O2SATU,DEMBEN,
      &          FORMK2,K1,K44,K22,PHOTO,RESP,TN,TEXP,TIMP,
-     &          T1,T2,T2_1,HPROP,ZPROP,U,V)
+     &          T1,T2,T2_1,T2_2,T2_3,HPROP,ZPROP,U,V)
 !
           TEXP%ADR(IND_O2)%P%TYPR='Q'
           TIMP%ADR(IND_OL)%P%TYPR='Q'
@@ -175,8 +175,8 @@
 !
         ELSEIF(DIMM.EQ.3)THEN
           CALL CALCS3D_EUTRO(NPOIN3,NPOIN2,NPLAN,WATTEMP,TN,TEXP,
-     &                       TIMP,RAYEFF,HPROP,ZPROP,T1,T2_1,T2_2,T3,T4,
-     &                       T5,T6,T7,T8,T9,T10,T11,T12,DEBUG,U,V,DT)
+     &                       TIMP,RAYEFF,HPROP,ZPROP,T1,T2_1,T2_2,T2_3,
+     &                       T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,U,V,DT)
 !
           TEXP%ADR(IND_PHY)%P%TYPR='Q'
           TEXP%ADR(IND_PO4)%P%TYPR='Q'
@@ -212,8 +212,8 @@
 !          YASMI(IND_CSF) = YASMI(IND_CSF) .OR. .FALSE.
 !
         ELSEIF(DIMM.EQ.3)THEN
-          CALL CALCS3D_MICROPOLV(NPOIN2,TN,TEXP,TIMP,ZPROP,CF,U,V,
-     &                           T2_1,T2_2,T2_3,T1,T2,T3)
+          CALL CALCS3D_MICROPOLV(NPOIN2,NPLAN,TN,TEXP,TIMP,ZPROP,CF,U,V,
+     &                           T2_1,T2_2,T2_3,T2_4,T1,T2,T3)
 !
           TEXP%ADR(IND_SS)%P%TYPR='Q'
           TEXP%ADR(IND_SF)%P%TYPR='Q'

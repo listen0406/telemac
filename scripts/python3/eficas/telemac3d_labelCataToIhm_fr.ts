@@ -101,6 +101,13 @@
         <translation>Format du fichier de reference</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>TIME_SERIES_COORDINATES_FILE</source>
+        <translation>Fichier de coordonnees des series temporelles</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>RD_RESULT_FILE</source>
         <translation>Fichier des resultats 3d</translation>
     </message>
@@ -181,6 +188,25 @@
         <translation>Fichier de resultats formate 6</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>ED_TIME_SERIES_FILE</source>
+        <translation>Fichier des series temporelles 2d</translation>
+    </message>
+    <message>
+        <source>ED_TIME_SERIES_FILE_FORMAT</source>
+        <translation>Format du fichier des series temporelles 2d</translation>
+    </message>
+    <message>
+        <source>RD_TIME_SERIES_FILE</source>
+        <translation>Fichier des series temporelles 3d</translation>
+    </message>
+    <message>
+        <source>RD_TIME_SERIES_FILE_FORMAT</source>
+        <translation>Format du fichier des series temporelles 3d</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>LISTING_PRINTOUT</source>
         <translation>Sortie listing</translation>
     </message>
@@ -201,6 +227,25 @@
         <translation>Numero du premier pas de temps pour les sorties listing</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>SECTIONS_INPUT_FILE</source>
+        <translation>Fichier des sections de controle</translation>
+    </message>
+    <message>
+        <source>SECTIONS_OUTPUT_FILE</source>
+        <translation>Fichier de sortie des sections de controle</translation>
+    </message>
+    <message>
+        <source>PRINTING_CUMULATED_FLOWRATES</source>
+        <translation>Impression du cumul des flux</translation>
+    </message>
+    <message>
+        <source>COMPATIBLE_COMPUTATION_OF_FLUXES</source>
+        <translation>Calcul compatible des flux</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>COMPUTATION_CONTINUED</source>
         <translation>Suite de calcul</translation>
     </message>
@@ -277,6 +322,13 @@
         <translation>Heure de l'origine des temps</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>INITIAL_TIME</source>
+        <translation>Temps initial</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>SPHERICAL_COORDINATES</source>
         <translation>Coordonnees spheriques</translation>
     </message>
@@ -593,6 +645,17 @@
         <translation>Debits imposes sur le fond</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>OPTION_FOR_SOFT_BOUNDARIES</source>
+        <translation>Option pour les frontieres douces</translation>
+    </message>
+    <message>
+        <source>COEFFICIENT_FOR_SOFT_BOUNDARIES</source>
+        <translation>Coefficient pour les frontieres douces</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>INITIAL_CONDITIONS</source>
         <translation>Conditions initiales</translation>
     </message>
@@ -789,6 +852,13 @@
         <translation>Base binaire 2 de donnees de maree</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>VELOCITIES_IN_BINARY_DATABASE_2_FOR_TIDE</source>
+        <translation>Vitesses dans base binaire 2 de donnees de maree</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>GEOGRAPHIC_SYSTEM</source>
         <translation>Systeme geographique</translation>
     </message>
@@ -821,6 +891,13 @@
         <translation>Hauteur minimale pour les conditions initiales de courants</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>ATMOSPHERIC_PRESSURE_AT_TIDAL_BOUNDARIES</source>
+        <translation>Pression atmospherique aux frontieres a maree</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>TIDE_GENERATING_FORCE</source>
         <translation>Force generatrice de la maree</translation>
     </message>
@@ -893,6 +970,13 @@
         <translation>Fichier de commandes hydrocarbures</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>STOCHASTIC_DIFFUSION_MODEL</source>
+        <translation>Modele de diffusion stochastique</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>NUMBER_OF_CULVERTS</source>
         <translation>Nombre de buses</translation>
     </message>
@@ -1253,6 +1337,7 @@
         <translation>Couplage avec</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>SISYPHE_STEERING_FILE</source>
         <translation>Fichier des parametres de sisyphe</translation>
     </message>
@@ -1261,6 +1346,8 @@
         <translation>Periode de couplage pour sisyphe</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>TOMAWAC_STEERING_FILE</source>
         <translation>Fichier des parametres de TOMAWAC</translation>
     </message>
@@ -1453,10 +1540,13 @@
         <translation>I3E</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>SISYPHE</source>
         <translation>Sisyphe</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>TOMAWAC</source>
         <translation>TOMAWAC</translation>
     </message>
@@ -1525,8 +1615,13 @@
         <translation>Hydrodynamique</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>HYDRO</source>
         <translation>Hydro</translation>
+=======
+        <source>TIDES</source>
+        <translation>Marees</translation>
+>>>>>>> origin/v8p5
     </message>
     <message>
         <source>TURBULENCE</source>
@@ -1589,10 +1684,13 @@
         <translation>Parametres physiques</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>PHYSICAL_PARAMETERS_HYDRO</source>
         <translation>Parametres physiques hydro</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>BOUNDARY_CONDITIONS</source>
         <translation>Conditions aux limites</translation>
     </message>
@@ -1605,10 +1703,13 @@
         <translation>Info bancs decouvrants</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>TIDES</source>
         <translation>Marees</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>PARTICLES_TRANSPORT</source>
         <translation>Transport de particules</translation>
     </message>
@@ -1653,6 +1754,13 @@
         <translation>Listing</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>CONTROL_SECTION</source>
+        <translation>Section de controle</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>FRICTION</source>
         <translation>Frottement</translation>
     </message>
@@ -1697,6 +1805,13 @@
         <translation>Nappes d hydrocarbures</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>BROWNIAN_MOTION</source>
+        <translation>Mouvement brownien</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>CULVERTS</source>
         <translation>Buses</translation>
     </message>

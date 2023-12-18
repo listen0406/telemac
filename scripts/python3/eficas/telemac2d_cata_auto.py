@@ -44,7 +44,11 @@ JdC = JDC_CATA (code = 'TELEMAC2D',
 # Catalog entry for the MAP function : c_pre_interfaceBody_mesh
 # =======================================================================
 
+<<<<<<< HEAD
 VERSION_CATALOGUE="V8P4"
+=======
+VERSION_CATALOGUE="V8P5"
+>>>>>>> origin/v8p5
 # -----------------------------------------------------------------------
 COMPUTATION_ENVIRONMENT = PROC(nom= "COMPUTATION_ENVIRONMENT",op = None,
 # -----------------------------------------------------------------------
@@ -358,6 +362,31 @@ Possible values are:
                 fr = """Fichier de resultats de reference pour la validation.""",
                 ang = """Binary-coded result file for validation.""",
             ),
+<<<<<<< HEAD
+=======
+#           -----------------------------------
+            TIME_SERIES_COORDINATES_FILE_1 = SIMP(statut ='o',
+#           -----------------------------------
+                typ = ('Fichier','All Files (*)'),
+                defaut = '',
+                fr = """Nom du fichier contenant les coordonnees des points et les intervalles
+de temps ou les series temporelles sont extraites dans le
+\telkey{FICHIER DES SERIES TEMPORELLES 1}.""",
+                ang = """Name of the file containing points coordinates and periods of time
+where time series are extracted in the \telkey{TIME SERIES FILE 1}.""",
+            ),
+#           -----------------------------------
+            TIME_SERIES_COORDINATES_FILE_2 = SIMP(statut ='o',
+#           -----------------------------------
+                typ = ('Fichier','All Files (*)'),
+                defaut = '',
+                fr = """Nom du fichier contenant les coordonnees des points et les intervalles
+de temps ou les series temporelles sont extraites dans le
+\telkey{FICHIER DES SERIES TEMPORELLES 2}.""",
+                ang = """Name of the file containing points coordinates and periods of time
+where time series are extracted in the \telkey{TIME SERIES FILE 2}.""",
+            ),
+>>>>>>> origin/v8p5
         ),
 #       -----------------------------------
         GLOBAL = FACT(statut='o',
@@ -680,7 +709,11 @@ in the \telkey{RESULTS FILE}.""",
             VARIABLES_FOR_GRAPHIC_PRINTOUTS = SIMP(statut ='o',
 #           -----------------------------------
                 typ = 'TXM', min=0, max='**',
+<<<<<<< HEAD
                 into = ["velocity along x axis (m/s)","velocity along y axis (m/s)","wave celerity (m/s)","water depth (m)","free surface elevation (m)","bottom elevation (m)","Froude number","scalar flowrate of fluid (m2/s)","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","All the tracers 1 to 9.","All the tracers 10 to 19.","turbulent kinetic energy in k-epsilon model (J/kg)","dissipation of turbulent energy (W/kg)","turbulent viscosity (m2/s)","flowrate along x axis (m2/s)","flowrate along y axis (m2/s)","scalar velocity (m/s)","wind along x axis (m/s)","wind along y axis (m/s)","air pressure (Pa)","friction coefficient","drift along x (m)","drift along y (m)","Courant number","supplementary variable N","supplementary variable O","supplementary variable R","supplementary variable Z","maximum elevation (m)","time of maximum elevation (s)","maximum velocity (m/s)","time of maximum velocity (s)","friction velocity (m/s)","gradient 1, etc.","TAU_S","1/R (1/m)","OMEGA","distance to the closest wall (m)","reference level for Nestor (m)"],
+=======
+                into = ["velocity along x axis (m/s)","velocity along y axis (m/s)","wave celerity (m/s)","water depth (m)","free surface elevation (m)","bottom elevation (m)","Froude number","scalar flowrate of fluid (m2/s)","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","All the tracers 1 to 9.","All the tracers 10 to 19.","turbulent kinetic energy in k-epsilon model (J/kg)","dissipation of turbulent energy (W/kg)","turbulent viscosity (m2/s)","flowrate along x axis (m2/s)","flowrate along y axis (m2/s)","scalar velocity (m/s)","wind along x axis (m/s)","wind along y axis (m/s)","air pressure (Pa)","friction coefficient","drift along x (m)","drift along y (m)","Courant number","supplementary variable N","supplementary variable O","supplementary variable R","supplementary variable Z","maximum elevation (m)","time of maximum elevation (s)","maximum velocity (m/s)","time of maximum velocity (s)","friction velocity (m/s)","gradient 1, etc.","streamwise stress (N/m2)","reverse of local radius of curvature (1/m)","vorticity (1/s)","distance to the closest wall (m)","reference level for Nestor (m)","oxygen saturation concentration (mgO2/l)","percentage of oxygen saturation (\%)"],
+>>>>>>> origin/v8p5
                 defaut = ["velocity along x axis (m/s)","velocity along y axis (m/s)","water depth (m)","bottom elevation (m)"],
                 fr = """Noms des variables ecrites dans FICHIER DES RESULTATS.
 Chaque variable est representee par une lettre (choix des
@@ -715,11 +748,21 @@ separateurs libre). Les possibilites sont :
 \item US : vitesse de frottement (m/s) ;
 \item Gn: gradient differencie, avec n le numero de reference du
 gradient ;
+<<<<<<< HEAD
 \item TAU\_S : TAU\_S ;
 \item 1/R : 1/R (1/m) ;
 \item OMEGA : OMEGA ;
 \item WDIST : distance au mur le plus proche (m) ;
 \item ZRL : niveau de reference pour Nestor.
+=======
+\item TAU\_S : contrainte dans le sens du courant (N/m$^2$) ;
+\item 1/R : inverse du rayon de courbure local (1/m) ;
+\item OMEGA : vorticite (1/s) ;
+\item WDIST : distance au mur le plus proche (m) ;
+\item ZRL : niveau de reference pour Nestor (m) ;
+\item CSO2 : concentration de saturation en oxygene (mgO2/l) ;
+\item O2SAT : pourcentage de saturation en oxygene (\%).
+>>>>>>> origin/v8p5
 \end{itemize}
 4 champs libres sont utilisables pour ecrire des variables creees
 dans le fichier des resultats.
@@ -768,6 +811,7 @@ The possible choices are:
 \item A: drift along $x$ (m),
 \item G: drift along $y$ (m),
 \item L: Courant number,
+<<<<<<< HEAD
 \item MAXZ : maximum elevation (m),
 \item TMXZ : time of maximum elevation (s),
 \item MAXV : maximum velocity (m/s),
@@ -779,6 +823,21 @@ The possible choices are:
 \item OMEGA : OMEGA,
 \item WDIST : distance to the closest wall (m),
 \item ZRL : reference level for Nestor (m).
+=======
+\item MAXZ: maximum elevation (m),
+\item TMXZ: time of maximum elevation (s),
+\item MAXV: maximum velocity (m/s),
+\item TMXV: time of maximum velocity (s),
+\item US: friction velocity (m/s),
+\item Gn: differentiated gradient, with n the gradient reference number,
+\item TAU\_S: streamwise stress (N/m$^2$),
+\item 1/R: reverse of local radius of curvature (1/m),
+\item OMEGA: vorticity (1/s),
+\item WDIST: distance to the closest wall (m),
+\item ZRL: reference level for Nestor (m),
+\item CSO2: oxygen saturation concentration (mgO2/l),
+\item O2SAT: percentage of oxygen saturation (\%).
+>>>>>>> origin/v8p5
 \end{itemize}
 4 other variables are also available to the user
 to write created variables results.
@@ -962,6 +1021,71 @@ l''utilisateur.""",
 l''utilisateur.""",
                 ang = """Formatted file of results 6 available to the user.""",
             ),
+<<<<<<< HEAD
+=======
+#           -----------------------------------
+            TIME_SERIES_FILE_1 = SIMP(statut ='o',
+#           -----------------------------------
+                typ = ('Fichier','All Files (*)','Sauvegarde'),
+                defaut = '',
+                fr = """Nom du fichier dans lequel les series temporelles 2D sont ecrites
+aux points definis dans le
+\telkey{FICHIER DE COORDONNEES DES SERIES TEMPORELLES 1}.""",
+                ang = """Name of the file into which 2D time series are written at the points
+defined in the \telkey{TIME SERIES COORDINATES FILE 1}.""",
+            ),
+#           -----------------------------------
+            TIME_SERIES_FILE_1_FORMAT = SIMP(statut ='o',
+#           -----------------------------------
+                typ = 'TXM',
+                into = ['SERAFIN','SERAFIND','MED'],
+                defaut = 'SERAFIN',
+                fr = """Format du \telkey{FICHIER DES SERIES TEMPORELLES 1}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}""",
+                ang = """Format of the \telkey{TIME SERIES FILE 1}. Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}""",
+            ),
+#           -----------------------------------
+            TIME_SERIES_FILE_2 = SIMP(statut ='o',
+#           -----------------------------------
+                typ = ('Fichier','All Files (*)','Sauvegarde'),
+                defaut = '',
+                fr = """Nom du fichier dans lequel les series temporelles 2D sont ecrites
+aux points definis dans le
+\telkey{FICHIER DE COORDONNEES DES SERIES TEMPORELLES 2}.""",
+                ang = """Name of the file into which 2D time series are written at the points
+defined in the \telkey{TIME SERIES COORDINATES FILE 2}.""",
+            ),
+#           -----------------------------------
+            TIME_SERIES_FILE_2_FORMAT = SIMP(statut ='o',
+#           -----------------------------------
+                typ = 'TXM',
+                into = ['SERAFIN','SERAFIND','MED'],
+                defaut = 'SERAFIN',
+                fr = """Format du \telkey{FICHIER DES SERIES TEMPORELLES 2}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}""",
+                ang = """Format of the \telkey{TIME SERIES FILE 2}. Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}""",
+            ),
+>>>>>>> origin/v8p5
         ),
 #       -----------------------------------
         CONTROL_SECTION = FACT(statut='f',
@@ -1092,7 +1216,11 @@ In addition, the options \telkey{MASS-BALANCE} and
             VARIABLES_TO_BE_PRINTED = SIMP(statut ='f',
 #           -----------------------------------
                 typ = 'TXM', min=0, max='**',
+<<<<<<< HEAD
                 intoSug = ["velocity along x axis (m/s)","velocity along y axis (m/s)","wave celerity (m/s)","water depth (m)","free surface elevation (m)","bottom elevation (m)","Froude number","scalar flowrate of fluid (m2/s)","tracer 1, etc.","turbulent kinetic energy in k-epsilon model (J/kg)","dissipation of turbulent energy (W/kg)","turbulent viscosity (m2/s)","flowrate along x axis (m2/s)","flowrate along y axis (m2/s)","scalar velocity (m/s)","wind along x axis (m/s)","wind along y axis (m/s)","air pressure (Pa)","friction coefficient","drift along x (m)","drift along y (m)","Courant number","supplementary variable N","supplementary variable O","supplementary variable R","supplementary variable Z","maximum elevation (m)","time of maximum elevation (s)","maximum velocity (m/s)","time of maximum velocity (s)","friction velocity (m/s)","gradient 1, etc.","TAU_S","1/R (1/m)","OMEGA","distance to the closest wall (m)","reference level for Nestor (m)"],
+=======
+                intoSug = ["velocity along x axis (m/s)","velocity along y axis (m/s)","wave celerity (m/s)","water depth (m)","free surface elevation (m)","bottom elevation (m)","Froude number","scalar flowrate of fluid (m2/s)","tracer 1, etc.","turbulent kinetic energy in k-epsilon model (J/kg)","dissipation of turbulent energy (W/kg)","turbulent viscosity (m2/s)","flowrate along x axis (m2/s)","flowrate along y axis (m2/s)","scalar velocity (m/s)","wind along x axis (m/s)","wind along y axis (m/s)","air pressure (Pa)","friction coefficient","drift along x (m)","drift along y (m)","Courant number","supplementary variable N","supplementary variable O","supplementary variable R","supplementary variable Z","maximum elevation (m)","time of maximum elevation (s)","maximum velocity (m/s)","time of maximum velocity (s)","friction velocity (m/s)","gradient 1, etc.","streamwise stress (N/m2)","reverse of local radius of curvature (1/m)","vorticity (1/s)","distance to the closest wall (m)","reference level for Nestor (m)","oxygen saturation concentration (mgO2/l)","percentage of oxygen saturation (\%)"],
+>>>>>>> origin/v8p5
                 defaut = '',
                 fr = """Nom des variables que l''utilisateur desire ecrire a l''ecran. Memes
 possibilites que pour les sorties graphiques.""",
@@ -1340,6 +1468,36 @@ Possible choices are:
 #           -----------------------------------
                 defaut = "Rewrite subroutine maskob"),
         ),
+<<<<<<< HEAD
+=======
+#       -----------------------------------
+        OPTION_FOR_SOFT_BOUNDARIES = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM', max='**',
+            into = ["Not a soft boundary","Method 1. Proportional to the speed","Method 2. Proportional to the square of speed"],
+            fr = """On donne un entier par frontiere liquide.
+Les choix possibles sont :
+\begin{itemize}
+\item 0 : Pas une frontiere douce ;
+\item 1 : Methode 1. Proportionnel a la vitesse ;
+\item 2 : Methode 2. Proportionnel au carre de la vitesse.
+\end{itemize}""",
+            ang = """One integer per liquid boundary is given.
+Possible choices are:
+\begin{itemize}
+\item 0: Not a soft boundary ,
+\item 1: Method 1. Proportional to the speed,
+\item 2: Method 2. Proportional to the square of speed.
+\end{itemize}""",
+        ),
+#       -----------------------------------
+        COEFFICIENT_FOR_SOFT_BOUNDARIES = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'R', max='**',
+            fr = """Valeurs des coefficients pour chaque frontiere douce.""",
+            ang = """Values of the coefficients for each soft boundary.""",
+        ),
+>>>>>>> origin/v8p5
     ),
 #   -----------------------------------
     PHYSICAL_PARAMETERS_HYDRO = FACT(statut='o',
@@ -1997,9 +2155,17 @@ in time and space. In $^{\circ}$C.""",
                 typ = 'R',
                 defaut = 5.,
                 fr = """Donne la valeur de la nebulosite lorsqu elle est
+<<<<<<< HEAD
 constante en temps et en espace. En Octas ou dizieme.""",
                 ang = """Gives the value of cloud cover when it is constant
 in time and space. In Octas or tenth.""",
+=======
+constante en temps et en espace.
+En octas dans \waqtel ou diziemes dans \khione.""",
+                ang = """Gives the value of cloud cover when it is constant
+in time and space.
+In octas for \waqtel or tenths for \khione.""",
+>>>>>>> origin/v8p5
             ),
 #           -----------------------------------
             SOLAR_RADIATION = SIMP(statut ='o',
@@ -2533,6 +2699,7 @@ There are 10 of them:
     ),
 )
 # -----------------------------------------------------------------------
+<<<<<<< HEAD
 NUMERICAL_PARAMETERS = PROC(nom= "NUMERICAL_PARAMETERS",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
@@ -2757,6 +2924,304 @@ Each level multiplies the number of elements by 4.""",
         ),
     ),
 #   -----------------------------------
+=======
+GENERAL_PARAMETERS = PROC(nom= "GENERAL_PARAMETERS",op = None,
+# -----------------------------------------------------------------------
+#   -----------------------------------
+    DEBUGGER = SIMP(statut ='o',
+#   -----------------------------------
+        typ = 'I',
+        defaut = 0,
+        fr = """Pour imprimer la sequence des appels, mettre 1.""",
+        ang = """If 1, calls of subroutines will be printed in the listing.""",
+    ),
+#   -----------------------------------
+    TIME = FACT(statut='o',
+#   -----------------------------------
+#       -----------------------------------
+        TIME_STEP = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'R',
+            defaut = 1.,
+            fr = """Definit le pas de temps en secondes. Remarque : Pour une bonne
+precision; il est souhaitable de choisir le pas de temps de telle sorte
+que le nombre de Courant de propagation soit inferieur a 2 ; voir 3.
+Ceci peut etre realisable en hydraulique fluviale ; mais ne l''est
+pratiquement jamais en hydraulique maritime ou l''on peut atteindre des
+valeurs de 50.""",
+            ang = """Specifies the time step in seconds.""",
+        ),
+#       -----------------------------------
+        NUMBER_OF_TIME_STEPS = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'I',
+            defaut = 1,
+            fr = """ Definit le nombre de pas de temps effectues lors de l''execution du
+code.""",
+            ang = """ Specifies the number of time steps performed when running the code.""",
+        ),
+#       -----------------------------------
+        DURATION = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'R',
+            defaut = 0.,
+            fr = """Duree de la simulation. Alternative au parametre
+\telkey{NOMBRE DE PAS DE TEMPS}.
+On en deduit le nombre de pas de temps en prenant l''entier le
+plus proche de (duree du calcul/pas de temps).
+Si le \telkey{NOMBRE DE PAS DE TEMPS} est aussi donne,
+on prend la plus grande valeur.""",
+            ang = """Sets the duration of simulation in seconds.
+May be used instead of the parameter \telkey{NUMBER OF TIME STEPS}.
+The nearest integer to (duration/time step) is taken.
+If \telkey{NUMBER OF TIME STEPS} is also given,
+the greater value is taken.""",
+        ),
+#       -----------------------------------
+        ORIGINAL_DATE_OF_TIME = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'I', min= 3, max= 3,
+            defaut = [1900,1,1],
+            fr = """Permet de fixer la date d''origine des temps du modele lorsque
+la maree est prise en compte (force generatrice de la maree et/ou les
+conditions aux limites de maritimes).
+Egalement utilise pour les flotteurs,
+les echanges thermiques avec l atmosphere, le frazil,
+le chainage avec DELWAQ.""",
+            ang = """Enables to set the date of the time origin of the model when
+taking into account of the tide (tide generator force and/or the tidal
+boundary conditions).
+Also used with drogues, heat exchange with atmosphere, frazil,
+chaining with DELWAQ.""",
+        ),
+#       -----------------------------------
+        ORIGINAL_HOUR_OF_TIME = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'I', min= 3, max= 3,
+            defaut = [0,0,0],
+            fr = """Permet de fixer l''heure d''origine des temps du modele lorsque
+la maree est prise en compte (force generatrice de la maree et/ou les
+conditions aux limites de maritimes.
+Egalement utilise pour les flotteurs,
+les echanges thermiques avec l atmosphere, le frazil,
+le chainage avec DELWAQ.""",
+            ang = """Enables to set the time of the time origin of the model when
+taking into account of the tide (tide generator force and/or the tidal
+boundary conditions).
+Also used with drogues, heat exchange with atmosphere, frazil,
+chaining with DELWAQ.""",
+        ),
+#       -----------------------------------
+        INITIAL_TIME = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'R',
+            defaut = 0.,
+            fr = """Temps initial de la simulation (en secondes).""",
+            ang = """Initial time of the computation (in seconds).""",
+        ),
+#       -----------------------------------
+        STOP_IF_A_STEADY_STATE_IS_REACHED = SIMP(statut ='o',
+#       -----------------------------------
+            typ = bool,
+            defaut = False,
+            fr = """A utiliser avec le mot-cle : \telkey{CRITERES D''ARRET}.""",
+            ang = """To be used with the keyword: \telkey{STOP CRITERIA}.""",
+        ),
+#       -----------------------------------
+        b_STOP_IF_A_STEADY_STATE_IS_REACHEDG = BLOC(condition="STOP_IF_A_STEADY_STATE_IS_REACHED == True",
+#       -----------------------------------
+#           -----------------------------------
+            STOP_CRITERIA = SIMP(statut ='o',
+#           -----------------------------------
+                typ = 'R', min= 3, max= 3,
+                defaut = [1.E-4,1.E-4,1.E-4],
+                fr = """Criteres d''arret pour un ecoulement permanent.
+Ces coefficients sont respectivement appliques a:
+\begin{itemize}
+\item $U$ et $V$ ;
+\item $H$ ;
+\item Tracers.
+\end{itemize}
+A utiliser avec le mot-cle
+\telkey{ARRET SI UN ETAT PERMANENT EST ATTEINT}.""",
+                ang = """Stop criteria for a steady state.
+These coefficients are applied respectively to:
+\begin{itemize}
+\item $U$ and $V$,
+\item $H$,
+\item Tracers.
+\end{itemize}
+To be used with the keyword
+\telkey{STOP IF A STEADY STATE IS REACHED}.""",
+            ),
+        ),
+#       -----------------------------------
+        CONTROL_OF_LIMITS = SIMP(statut ='o',
+#       -----------------------------------
+            typ = bool,
+            defaut = False,
+            fr = """Utiliser avec le mot-cle : \telkey{VALEURS LIMITES}.
+Le programme s''arrete si les limites sur
+$U$, $V$, $H$ ou traceurs sont depassees.""",
+            ang = """Use with the key-word: \telkey{LIMIT VALUES}.
+The program is stopped if
+the limits on $U$, $V$, $H$ or tracers are trepassed.""",
+        ),
+#       -----------------------------------
+        b_CONTROL_OF_LIMITSG = BLOC(condition="CONTROL_OF_LIMITS == True",
+#       -----------------------------------
+#           -----------------------------------
+            LIMIT_VALUES = SIMP(statut ='o',
+#           -----------------------------------
+                typ = 'R', min= 8, max= 8,
+                defaut = [-1000.,9000.,-1000.,1000.,-1000.,1000.,-1000.,1000.],
+                fr = """Utilise avec le mot-cle \telkey{CONTROLE DES LIMITES}.
+Valeurs minimales et maximales acceptables pour
+$H$, $U$ ,$V$ et traceurs dans l''ordre suivant :
+min(H) max(H) min(U) max(U) min(V) max(V) min(T) max(T).""",
+                ang = """To be used with the key-word \telkey{CONTROL OF LIMITS}.
+Min and max acceptable values for
+$H$, $U$, $V$ and tracers in the following order:
+min(H) max(H) min(U) max(U) min(V) max(V) min(T) max(T).""",
+            ),
+        ),
+#       -----------------------------------
+        VARIABLE_TIME_STEP = SIMP(statut ='o',
+#       -----------------------------------
+            typ = bool,
+            defaut = False,
+            fr = """Pas de temps variable pour avoir un nombre de Courant souhaite.""",
+            ang = """Variable time-step to get a given Courant number.""",
+        ),
+#       -----------------------------------
+        b_VARIABLE_TIME_STEPG = BLOC(condition="VARIABLE_TIME_STEP == True",
+#       -----------------------------------
+#           -----------------------------------
+            DESIRED_COURANT_NUMBER = SIMP(statut ='o',
+#           -----------------------------------
+                typ = 'R',
+                defaut = 1.,
+                fr = """Nombre de Courant souhaite en cas de pas de temps variable.""",
+                ang = """Desired Courant number when \telkey{VARIABLE TIME-STEP} is set to YES.""",
+            ),
+        ),
+#       -----------------------------------
+        DESIRED_FOURIER_NUMBER = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'R',
+            defaut = 1.,
+            fr = """Nombre de Fourier souhaite en cas de pas de temps variable.""",
+            ang = """Desired Fourier number when \telkey{VARIABLE TIME-STEP} is set to YES.""",
+        ),
+    ),
+#   -----------------------------------
+    LOCATION = FACT(statut='o',
+#   -----------------------------------
+#       -----------------------------------
+        SPHERICAL_COORDINATES = SIMP(statut ='o',
+#       -----------------------------------
+            typ = bool,
+            defaut = False,
+            fr = """Choix des coordonnees spheriques pour la realisation du calcul
+(pour les grands domaines de calcul).
+Attention : cette option est etroitement liee au
+maillage qui doit avoir
+ete saisi sur une carte marine en projection de Mercator.
+Il faut de plus relever sur la carte la
+\telkey{LATITUDE DU POINT ORIGINE}
+qui correspond dans le maillage a l''ordonnee $y$ = 0.""",
+            ang = """Selection of spherical coordinates to perform the computation
+(for large computation domains).
+Warning: this option is closely related to the mesh that should have
+been entered onto a nautical chart drawn as per Mercator projection
+The \telkey{LATITUDE OF ORIGIN POINT}, which corresponds to
+ordinate $y$ = 0 in the mesh, must moreover be given.""",
+        ),
+#       -----------------------------------
+        LATITUDE_OF_ORIGIN_POINT = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'R',
+            defaut = 48.,
+            fr = """Determine l''origine utilisee pour le calcul de latitudes
+lorsque l''on effectue un calcul en coordonnees spheriques.
+Egalement utilise pour les echanges thermiques avec l atmosphere,
+le modele d Okada pour les tsunamis, le frazil.""",
+            ang = """Determines the origin used for computing latitudes when
+a computation is made in spherical coordinates.
+This latitude is in particular used to compute the Coriolis force.
+In cartesian coordinates, Coriolis coefficient is considered constant.
+Also used for heat exchange with atmosphere, Okada model for tsunamis,
+frazil.""",
+        ),
+#       -----------------------------------
+        LONGITUDE_OF_ORIGIN_POINT = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'R',
+            defaut = 0.,
+            fr = """Fixe la valeur de la longitude du point origine du modele,
+lors de l''utilisation de la force generatrice de la maree.
+Pour la projection de Mercator, voir le mot cle
+\telkey{SYSTEME GEOGRAPHIQUE}.
+Egalement utilise pour la force generatrice de la maree,
+les echanges thermiques avec l atmosphere,
+le modele d Okada pour les tsunamis.""",
+            ang = """Give the value of the longitude of the origin point
+of the model, when taking into account of the tide generator force.
+For the Mercator projection, see the keyword
+\telkey{GEOGRAPHIC SYSTEM}.
+Also used for tide generating force, heat exchange with atmosphere,
+Okada model for tsunamis.""",
+        ),
+#       -----------------------------------
+        NORTH = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'R',
+            defaut = 0.,
+            fr = """Angle que fait le nord en degres, par rapport a l''axe des $y$
+dans le sens trigonometrique. Notation decimale 10.5 signifie 10 degres
+et 30 minutes.
+Lu mais non utilise.""",
+            ang = """Angle of the North with the $y$ axis, counted counter-clockwise,
+in degrees. 10.5 means 10 degrees and 30 minutes. Read but not used.""",
+        ),
+#       -----------------------------------
+        SPATIAL_PROJECTION_TYPE = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'TXM',
+            into = ["CARTESIAN, NOT GEOREFERENCED","MERCATOR","LATITUDE LONGITUDE"],
+            defaut = "CARTESIAN, NOT GEOREFERENCED",
+            fr = """Permet de specifier le type de projection spatiale utilisee dans
+le cas de l''utilisation des coordonnees spheriques par exemple.
+Les choix possibles sont :
+\begin{itemize}
+\item 1 : Lambert Cartesien non georeference ;
+\item 2 : Mercator ;
+\item 3 : Latitude/longitude (exprimees en degres).
+\end{itemize}
+Option 2 ou 3 obligatoire pour les coordonnees spheriques.
+Option 3 : latitude et longitude en degres !
+Dans le cas de l''option 3, \telemac{2d} convertit les informations
+latitude/longitude a l''aide de la projection de Mercator.""",
+            ang = """Specifies the type of spatial projection used
+(for example when using spherical coordinates).
+Possible choices are:
+\begin{itemize}
+\item 1: Cartesian, not georeferenced,
+\item 2: Mercator,
+\item 3: latitude/longitude (in degrees).
+\end{itemize}
+Option 2 or 3 mandatory for spherical coordinates. Option 3: latitude
+and longitude in degrees! When using option 3, the coordinates are
+automatically
+treated by \telemac{2d} using Mercator projection.""",
+        ),
+    ),
+)
+# -----------------------------------------------------------------------
+NUMERICAL_PARAMETERS = PROC(nom= "NUMERICAL_PARAMETERS",op = None,
+# -----------------------------------------------------------------------
+#   -----------------------------------
+>>>>>>> origin/v8p5
     SOLVER_INFO = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
@@ -3659,6 +4124,7 @@ pour l AD.""",
             ang = """Iterative linear solvers: derivative convergence test for AD.""",
         ),
     ),
+<<<<<<< HEAD
 )
 # -----------------------------------------------------------------------
 GENERAL_PARAMETERS = PROC(nom= "GENERAL_PARAMETERS",op = None,
@@ -3942,6 +4408,227 @@ Option 2 or 3 mandatory for spherical coordinates. Option 3: latitude
 and longitude in degrees! When using option 3, the coordinates are
 automatically
 treated by \telemac{2d} using Mercator projection.""",
+=======
+#   -----------------------------------
+    ADVANCED = FACT(statut='o',
+#   -----------------------------------
+#       -----------------------------------
+        MATRIX_STORAGE = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'TXM',
+            into = ["classical EBE","Edge-based storage"],
+            defaut = "Edge-based storage",
+            fr = """Permet de definir la methode de stockage des matrices.
+Les choix possibles sont :
+\begin{itemize}
+\item 1 : EBE classique ;
+\item 3 : stockage par segments.
+\end{itemize}
+L option 3 est obligatoire avec un schema distributif pour la convection
+(= 3, 4, 5, 13, 14 ou 15).""",
+            ang = """Defines the method to store matrices. The possible choices are:
+\begin{itemize}
+\item 1: classical EBE,
+\item 3: edge-based storage.
+\end{itemize}
+Option 3 is mandatory with a distributive scheme for advection
+(= 3, 4, 5, 13, 14 or 15).""",
+        ),
+#       -----------------------------------
+        MATRIX_VECTOR_PRODUCT = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'I',
+            defaut = 1,
+            fr = """Choix possibles :
+\begin{itemize}
+\item 1 : classique ;
+\item 2 : frontal.
+Attention, avec 2, il faut une numerotation speciale des points.
+\end{itemize}""",
+            ang = """Possible choices are:
+\begin{itemize}
+\item 1: classic,
+\item 2: frontal.
+Beware, with option 2, a special numbering of points is required.
+\end{itemize}""",
+        ),
+#       -----------------------------------
+        NEWMARK_TIME_INTEGRATION_COEFFICIENT = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'R',
+            defaut = 0.5,
+            fr = """Choix possibles :
+\begin{itemize}
+\item 1. : Euler explicite ;
+\item 0.5 : ordre 2 en temps.
+\end{itemize}
+Seulement pour Volumes Finis.""",
+            ang = """Possible choices are:
+\begin{itemize}
+\item 1.: Euler explicit,
+\item 0.5: order 2 in time.
+\end{itemize}
+Only for Finite Volumes.""",
+        ),
+#       -----------------------------------
+        ZERO = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'R',
+            defaut = 1.E-10,
+            fr = """Non active pour l''instant.""",
+            ang = """Not yet implemented""",
+        ),
+#       -----------------------------------
+        OPTION_OF_THE_HYDROSTATIC_RECONSTRUCTION = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'I',
+            defaut = 1,
+            fr = """Donne l option de la reconstruction hydrostatique
+(option utile uniquement pour les Volumes Finis,
+pour les schemas cinetique, HLLC et WAF) :
+\begin{itemize}
+\item 1 : option d Audusse et al. ;
+\item 2 : option de Chen et Noelle.
+\end{itemize}""",
+            ang = """Gives the option for hydrostatic reconstruction
+(only used for Finite Volumes with kinetic, HLLC and WAF schemes):
+\begin{itemize}
+\item 1: Audusse et al. option ;
+\item 2: Chen and Noelle option.
+\end{itemize}""",
+        ),
+#       -----------------------------------
+        FINITE_VOLUME_SCHEME_SPACE_ORDER = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'I',
+            defaut = 1,
+            fr = """Choix possibles :
+\begin{itemize}
+\item 1 : ordre 1 en espace ;
+\item 2 : ordre 2 en espace.
+\end{itemize}""",
+            ang = """Possible choices:
+\begin{itemize}
+\item 1: first order in space,
+\item 2: second order in space.
+\end{itemize}""",
+        ),
+#       -----------------------------------
+        FINITE_VOLUME_SCHEME_TIME_ORDER = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'I',
+            defaut = 1,
+            fr = """Choix possibles :
+\begin{itemize}
+\item 1 : ordre 1 en temps ;
+\item 2 : ordre 2 en temps.
+\end{itemize}""",
+            ang = """Possible choices:
+\begin{itemize}
+\item 1: first order in time,
+\item 2: second order in time.
+\end{itemize}""",
+        ),
+#       -----------------------------------
+        FLUX_LIMITOR_FOR_H_PLUS_Z = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'I',
+            defaut = 1,
+            fr = """Choix possibles :
+\begin{itemize}
+\item 1 : Minmod ;
+\item 2 : Van Albada ;
+\item 3 : MC (Monotonized Central-difference) ;
+\item 4 : GenMinmod.
+\end{itemize}""",
+            ang = """Possible choices:
+\begin{itemize}
+\item 1 : Minmod,
+\item 2 : Van Albada,
+\item 3 : MC (Monotonized Central-difference),
+\item 4 : GenMinmod.
+\end{itemize}""",
+        ),
+#       -----------------------------------
+        FLUX_LIMITOR_FOR_U_AND_V = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'I',
+            defaut = 2,
+            fr = """Choix possibles :
+\begin{itemize}
+\item 1 : Minmod ;
+\item 2 : Van Albada ;
+\item 3 : MC (Monotonized Central-difference) ;
+\item 4 : GenMinmod.
+\end{itemize}""",
+            ang = """Possible choices:
+\begin{itemize}
+\item 1 : Minmod,
+\item 2 : Van Albada,
+\item 3 : MC (Monotonized Central-difference),
+\item 4 : GenMinmod.
+\end{itemize}""",
+        ),
+#       -----------------------------------
+        FLUX_LIMITOR_FOR_TRACERS = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'I',
+            defaut = 2,
+            fr = """Choix possibles :
+\begin{itemize}
+\item 1 : Minmod ;
+\item 2 : Van Albada ;
+\item 3 : MC (Monotonized Central-difference) ;
+\item 4 : GenMinmod.
+\end{itemize}""",
+            ang = """Possible choices:
+\begin{itemize}
+\item 1 : Minmod,
+\item 2 : Van Albada,
+\item 3 : MC (Monotonized Central-difference),
+\item 4 : GenMinmod.
+\end{itemize}""",
+        ),
+#       -----------------------------------
+        TYPE_OF_BOUNDARY_CONDITION_FOR_KINETIC_SCHEME = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'I',
+            defaut = 1,
+            fr = """Choix possibles :
+\begin{itemize}
+\item 1 : Imposition faible ;
+\item 2 : Imposition forte.
+\end{itemize}""",
+            ang = """Possible choices:
+\begin{itemize}
+\item 1: Weak imposition,
+\item 2: Strong imposition.
+\end{itemize}""",
+        ),
+#       -----------------------------------
+        CONVERGENCE_STUDY = SIMP(statut ='f',
+#       -----------------------------------
+            typ = bool,
+            defaut = False,
+            fr = """Active une etude de convergence par rapport a une
+solution analytique sur un maillage fin.""",
+            ang = """Activates a convergence study compared
+to an analytical solution on a fine mesh.""",
+        ),
+#       -----------------------------------
+        REFINEMENT_LEVELS = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'I',
+            defaut = 0,
+            fr = """Donne le nombre de raffinements que l''utilisateur
+veut utiliser pour l''etude de convergence
+(en activant \telkey{ETUDE DE CONVERGENCE} = OUI).
+Chaque niveau multiplie par 4 le nombre d''elements.""",
+            ang = """Gives the number of refinement levels that the
+user wants to use in the convergence study (when activating
+\telkey{CONVERGENCE STUDY} = YES).
+Each level multiplies the number of elements by 4.""",
+>>>>>>> origin/v8p5
         ),
     ),
 )
@@ -4042,6 +4729,101 @@ sont imprimees.""",
 are printed to the listing.""",
     ),
 #   -----------------------------------
+<<<<<<< HEAD
+=======
+    SOLVER_INFO = FACT(statut='o',
+#   -----------------------------------
+#       -----------------------------------
+        SOLVER_FOR_K_EPSILON_MODEL = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'TXM',
+            into = ["conjugate gradient","conjugate residual","conjugate gradient on normal equation","minimum error","squared conjugate gradient","conjugate gradient squared stabilised (cgstab)","gmres (see option for the solver for k-epsilon model)","direct"],
+            defaut = "conjugate gradient",
+            fr = """Permet de choisir le solveur utilise pour la resolution
+du systeme de diffusion de $k$, $\epsilon$ (pour modele $k-\epsilon$)
+ou $\tilde{\nu}$ (pour modele de Spalart-Allmaras).
+Les choix possibles sont :
+\begin{itemize}
+\item 1 : gradient conjugue,
+\item 2 : residu conjugue,
+\item 3 : gradient conjugue sur equation normale,
+\item 4 : erreur minimale,
+\item 5 : gradient conjugue carre (non programme),
+\item 6 : gradient conjugue carre stabilise (cgstab),
+\item 7 : GMRES (voir aussi \telkey{OPTION DU SOLVEUR}
+pour le modele $k$-$\epsilon$),
+\item 8 : direct.
+\end{itemize}""",
+            ang = """Makes it possible to select the solver used for solving
+the system of the diffusion of $k$, $\epsilon$ (for $k-\epsilon$ model)
+or $\tilde{\nu}$ (for Spalart-Allmaras model).
+Possible choices are:
+\begin{itemize}
+\item 1: conjugate gradient,
+\item 2: conjugate residual,
+\item 3: conjugate gradient on a normal equation,
+\item 4: minimum error,
+\item 5: squared conjugate gradient (not implemented),
+\item 6: conjugate gradient squared stabilised (cgstab),
+\item 7: GMRES (see \telkey{OPTION FOR THE SOLVER FOR K-EPSILON MODEL}),
+\item 8: direct.
+\end{itemize}""",
+        ),
+#       -----------------------------------
+        OPTION_FOR_THE_SOLVER_FOR_K_EPSILON_MODEL = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'I',
+            defaut = 2,
+            fr = """Si le solveur est GMRES (7), le mot cle est la dimension de
+l''espace de Krylov (valeurs conseillees entre 2 et 15).
+Mot-cle commun pour les variables $k$, $\epsilon$
+(pour modele $k-\epsilon$)
+et $\tilde{\nu}$ (pour modele de Spalart-Allmaras).""",
+            ang = """When GMRES (7) is chosen for solver, dimension of the Krylov space.
+Try values between 2 and 15.
+Common keyword for variables $k$, $\epsilon$ (for $k-\epsilon$ model)
+and $\tilde{\nu}$ (for Spalart-Allmaras model).""",
+        ),
+#       -----------------------------------
+        PRECONDITIONING_FOR_K_EPSILON_MODEL = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'TXM',
+            into = ["diagonal","no preconditioning","Crout","diagonal and Crout"],
+            defaut = "diagonal",
+            fr = """Permet de preconditionner le systeme relatif a la diffusion de
+$k$, $\epsilon$ (pour modele $k-\epsilon$) ou $\tilde{\nu}$
+(pour modele de Spalart-Allmaras)
+afin d''accelerer la convergence lors de sa resolution.
+\begin{itemize}
+\item 0 : pas de preconditionnement ;
+\item 2 : preconditionnement diagonal ;
+\item 7 : preconditionnement de Crout par element ou segment
+(ne marche pas en parallele).
+\end{itemize}
+Certains preconditionnements sont cumulables
+(les diagonaux 2 ou 3 avec les autres)
+Pour cette raison on ne retient que les nombres premiers pour
+designer les preconditionnements. Si l''on souhaite en cumuler
+plusieurs on formera le produit des options correspondantes.""",
+            ang = """Choice of the preconditioning of the linear system in the diffusion
+step of $k$, $\epsilon$ (for $k-\epsilon$ model) or $\tilde{\nu}$
+(for Spalart-Allmaras model) so that the convergence is speeded up
+when it is being solved.
+\begin{itemize}
+\item 0: no preconditioning,
+\item 2: diagonal preconditioning,
+\item 7: Crout''s preconditioning per element or segment
+(does not work in parallel).
+\end{itemize}
+Some operations (either 2 or 3 diagonal preconditioning) can be
+performed concurrently with the others.
+Only prime numbers are therefore kept to denote the preconditioning
+operations. When several of them are to be performed concurrently,
+the product of relevant options shall be made.""",
+        ),
+    ),
+#   -----------------------------------
+>>>>>>> origin/v8p5
     ADVANCED = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
@@ -4156,6 +4938,7 @@ Only used with \telkey{TURBULENCE MODEL} = 5.""",
         ),
     ),
 #   -----------------------------------
+<<<<<<< HEAD
     SOLVER_INFO = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
@@ -4248,6 +5031,8 @@ the product of relevant options shall be made.""",
         ),
     ),
 #   -----------------------------------
+=======
+>>>>>>> origin/v8p5
     ACCURACY = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
@@ -4896,7 +5681,10 @@ au depart de la simulation.""",
         FORMAT_OF_THE_DROGUES_POSITIONING_DATA_FILE = SIMP(statut ='f',
 #       -----------------------------------
             typ = 'TXM',
+<<<<<<< HEAD
             into = ['BKASCI2S'],
+=======
+>>>>>>> origin/v8p5
             defaut = 'BKASCI2S',
             fr = """Format du
  \telkey{FICHIER POSITIONNANT LES DROGUES INITIALES}.
@@ -5288,6 +6076,24 @@ TIDES = PROC(nom= "TIDES",op = None,
  be for tidal velocities, for instance u\_tpxo7.2""",
     ),
 #   -----------------------------------
+<<<<<<< HEAD
+=======
+    VELOCITIES_IN_BINARY_DATABASE_2_FOR_TIDE = SIMP(statut ='f',
+#   -----------------------------------
+        typ = bool,
+        defaut = False,
+        fr = """Indique si la \telkey{BASE BINAIRE 2 DE DONNEES DE MAREE} contient
+des vitesses ou circulations (h fois vitesses).
+Pour les solutions de l OSU, laisser a la valeur par defaut NON
+(circulation).
+Pour HAMTIDE, choisir OUI.""",
+        ang = """Indicates if \telkey{BINARY DATABASE 2 FOR TIDE} contains
+velocities or circulations (h times velocities).
+For OSU solutions, let default value NO (circulation).
+For HAMTIDE, choose YES.""",
+    ),
+#   -----------------------------------
+>>>>>>> origin/v8p5
     GEOGRAPHIC_SYSTEM = SIMP(statut ='o',
 #   -----------------------------------
         typ = 'TXM',
@@ -5416,6 +6222,7 @@ and \telkey{BINARY DATABASE 2 FOR TIDE}.""",
         typ = bool,
         defaut = True,
         fr = """Composantes de vitesses initiales calculees a partir des
+<<<<<<< HEAD
 solutions de maree de l OSU (ex TPXO).
 Prendre NON pour eviter une initialisation avec des vitesses de maree
 trop grandes.
@@ -5424,6 +6231,17 @@ Pour les solutions de marees provenant de l OSU uniquement (ex TPXO).""",
 OSU (e.g. TPXO).
 NO to prevent from an initialisation with too big tidal velocities.
 For tidal solutions coming from OSU only (e.g. TPXO).""",
+=======
+solutions de maree de l OSU (ex TPXO) ou HAMTIDE.
+Prendre NON pour eviter une initialisation avec des vitesses de maree
+trop grandes.
+Pour les solutions de marees provenant de l OSU (ex TPXO) ou
+HAMTIDE uniquement.""",
+        ang = """Initial velocity components computed from a tidal solution from
+OSU (e.g. TPXO) or HAMTIDE.
+NO to prevent from an initialisation with too big tidal velocities.
+For tidal solutions coming from OSU (e.g. TPXO) or HAMTIDE only.""",
+>>>>>>> origin/v8p5
     ),
 #   -----------------------------------
     MINIMUM_DEPTH_TO_COMPUTE_TIDAL_VELOCITIES_INITIAL_CONDITIONS = SIMP(statut ='f',
@@ -5440,6 +6258,7 @@ Otherwise, the velocity components are equal to 0.
 For tidal solutions coming from OSU only (e.g. TPXO).""",
     ),
 #   -----------------------------------
+<<<<<<< HEAD
     MINIMUM_DEPTH_TO_COMPUTE_TIDAL_VELOCITIES_BOUNDARY_CONDITIONS = SIMP(statut ='f',
 #   -----------------------------------
         typ = 'R',
@@ -5450,6 +6269,17 @@ Pour les solutions de marees provenant de l OSU uniquement (ex TPXO).""",
         ang = """Minimum value of water depth used to compute tidal boundary conditions
 for velocities if the water depths are too small.
 For tidal solutions coming from OSU only (e.g. TPXO).""",
+=======
+    ATMOSPHERIC_PRESSURE_AT_TIDAL_BOUNDARIES = SIMP(statut ='f',
+#   -----------------------------------
+        typ = bool,
+        defaut = False,
+        fr = """Prise en compte de la pression atmospherique au niveau de l imposition
+de maree.
+Methode du barometre inverse pour le calcul du decalage.""",
+        ang = """Take in account atmospheric pressure at tidal boundary conditions.
+Inverted barometer method used to compute the shift.""",
+>>>>>>> origin/v8p5
     ),
 #   -----------------------------------
     BOUNDARY_CONDITIONS = FACT(statut='o',
@@ -5603,6 +6433,21 @@ databases). The tidal constituents have their phase shifted with respect
 to this point to start the simulation with a high water (for schematic
 tides only).""",
         ),
+<<<<<<< HEAD
+=======
+#       -----------------------------------
+        MINIMUM_DEPTH_TO_COMPUTE_TIDAL_VELOCITIES_BOUNDARY_CONDITIONS = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'R',
+            defaut = 0.1,
+            fr = """Valeur minimale de hauteur d eau utilisee pour le calcul des conditions
+aux limites de courants de maree si les profondeurs sont trop petites.
+Pour les solutions de marees provenant de l OSU uniquement (ex TPXO).""",
+            ang = """Minimum value of water depth used to compute tidal boundary conditions
+for velocities if the water depths are too small.
+For tidal solutions coming from OSU only (e.g. TPXO).""",
+        ),
+>>>>>>> origin/v8p5
     ),
 #   -----------------------------------
     PHYSICAL_PARAMETERS = FACT(statut='o',
@@ -5634,12 +6479,22 @@ COUPLING = PROC(nom= "COUPLING",op = None,
     COUPLING_WITH = SIMP(statut ='f',
 #   -----------------------------------
         typ = 'TXM', min=0, max='**',
+<<<<<<< HEAD
         into = ['SISYPHE','TOMAWAC','TOMAWAC2','WAQTEL','KHIONE','GAIA','DELWAQ',''],
         defaut = '',
         fr = """Liste des codes avec lesquels on couple \telemac{2d} :
 \begin{itemize}
 \item \sisyphe : couplage interne avec \sisyphe ;
 \item \tomawac : couplage interne avec \tomawac ;
+=======
+        into = ['TOMAWAC','TOMAWAC2','WAQTEL','KHIONE','GAIA','DELWAQ',''],
+        defaut = '',
+        fr = """Liste des codes avec lesquels on couple \telemac{2d} :
+\begin{itemize}
+\item \tomawac : couplage interne avec \tomawac ;
+\item TOMAWAC2 : couplage interne avec \tomawac sur maillages et
+domaines eventuellement differents ;
+>>>>>>> origin/v8p5
 \item \waqtel : couplage interne avec \waqtel ;
 \item \khione : couplage interne avec \khione ;
 \item DELWAQ : sortie de fichiers de resultats pour Delwaq ;
@@ -5647,8 +6502,14 @@ COUPLING = PROC(nom= "COUPLING",op = None,
 \end{itemize}""",
         ang = """List of codes to be coupled with \telemac{2d}:
 \begin{itemize}
+<<<<<<< HEAD
 \item \sisyphe: internal coupling with \sisyphe,
 \item \tomawac: internal coupling with \tomawac,
+=======
+\item \tomawac: internal coupling with \tomawac,
+\item TOMAWAC2: internal coupling with \tomawac, meshes and domains can
+be different,
+>>>>>>> origin/v8p5
 \item \waqtel: internal coupling with \waqtel,
 \item \khione: internal coupling with \khione,
 \item DELWAQ: will yield results file for DELWAQ,
@@ -5804,6 +6665,7 @@ file.""",
         ),
     ),
 #   -----------------------------------
+<<<<<<< HEAD
     SISYPHE = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
@@ -5828,6 +6690,8 @@ of time steps. By default, it is coupled at every time step.""",
         ),
     ),
 #   -----------------------------------
+=======
+>>>>>>> origin/v8p5
     GAIA = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
@@ -6004,15 +6868,25 @@ generates 6 files.""",
 TEXTE_NEW_JDC = "\
 COMPUTATION_ENVIRONMENT();\
 HYDRO();\
+<<<<<<< HEAD
 NUMERICAL_PARAMETERS();\
 GENERAL_PARAMETERS();\
+=======
+GENERAL_PARAMETERS();\
+NUMERICAL_PARAMETERS();\
+>>>>>>> origin/v8p5
 TURBULENCE();\
 "
 Ordre_Des_Commandes = (
 'COMPUTATION_ENVIRONMENT',
 'HYDRO',
+<<<<<<< HEAD
 'NUMERICAL_PARAMETERS',
 'GENERAL_PARAMETERS',
+=======
+'GENERAL_PARAMETERS',
+'NUMERICAL_PARAMETERS',
+>>>>>>> origin/v8p5
 'TURBULENCE',
 'TIDAL_FLATS_INFO',
 'TRACERS',

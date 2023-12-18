@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P2
+! TELEMAC3D   V8P5
 !***********************************************************************
 !
 !brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
@@ -68,6 +68,8 @@
       USE INTERFACE_TELEMAC3D, EX_PRERES_TELEMAC3D => PRERES_TELEMAC3D
       USE DECLARATIONS_TELEMAC3D
       USE DECLARATIONS_TELEMAC, ONLY : COUPLING
+      USE DECLARATIONS_WAQTEL, ONLY : IND_O2
+      USE OUT_HISTORY, ONLY : HISTPERIOD,YAHIST
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -77,7 +79,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL LEO
+      LOGICAL LEO,LEOHIS
 !
       INTEGER LTT,I,IPLAN,I3,J
       DOUBLE PRECISION DELTAZ,U_0,U_1,V_0,V_1,C_0,C_1,XMAX
@@ -141,6 +143,14 @@
      &   (LT.GE.GRADEB.OR.LT.EQ.0)) THEN
         LEO=.TRUE.
       ENDIF
+      
+!     CHECK IF TIME SERIES OUTPUT IS NEEDED
+      IF(YAHIST) THEN
+        CALL HISTPERIOD('T3D   ',AT,LEOHIS)
+      ELSE
+        LEOHIS = .FALSE.
+      ENDIF
+      LEO = LEO.OR.LEOHIS
 !
 !     NO PRINT OUT, NO OUTPUT TO FILE: EXITS
       IF(.NOT.LEO) GO TO 1000
@@ -344,6 +354,15 @@
         ENDDO
       ENDIF
 !
+!=======================================================================
+! DEPTH-AVERAGED CSO2
+!=======================================================================
+!
+      IF(LEO.AND.SORG2D(43)) THEN
+        CALL VERMOY(T2_18%R,T2_18%R,CSO2%R,CSO2%R,1,Z,
+     &              T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN2,NPLAN,OPTBAN)
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
 ! VARIABLES FOR 3D OUTPUTS
@@ -379,6 +398,21 @@
       ENDIF
 !
 !=======================================================================
+! COMPUTES PERCENTAGE OF OXYGEN SATURATION (3D AND/OR VERTICAL AVERAGE)
+!=======================================================================
+!
+      IF(LEO.AND.(SORG3D(33).OR.SORG2D(44))) THEN
+        DO I=1,NPOIN3
+          T3_04%R(I) = TA%ADR(IND_O2)%P%R(I)/CSO2%R(I)*100.D0
+        ENDDO
+        IF(SORG2D(44)) THEN
+          CALL VERMOY(T2_19%R,T2_19%R,T3_04%R,T3_04%R,1,Z,
+     &                T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN2,NPLAN,
+     &                OPTBAN)
+        ENDIF
+      ENDIF
+!
+!=======================================================================
 !
       ! USER FUNCTION
       CALL USER_PRERES_TELEMAC3D(LEO)
@@ -388,4 +422,3 @@
 !
       RETURN
       END
-

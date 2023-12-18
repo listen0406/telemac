@@ -268,7 +268,7 @@ available:
 
 \item when the water level above the dyke
 (the averaged value of water depth is computed for all points inside the
-polygone defining the dyke) reaches a given value.
+polygon defining the dyke) reaches a given value.
 This option can be chosen filling the \telkey{BREACHES DATA FILE} with:
 \begin{lstlisting}[language=bash]
 # Option for breaching initiation
@@ -619,19 +619,19 @@ This law can be selected filling the \telkey{BREACHES DATA FILE} with
 10
 \end{lstlisting}
 \subsection{Breaches data file}
-In order to give all informations about the breach process, the user has to
+In order to give all information about the breach process, the user has to
 complete the \telkey{BREACHES DATA FILE}.
 When the initial widths of breaches are known, the keyword
 \telkey{INITIAL WIDTHS OF BREACHES} must be set to TRUE in the steering file
 (default value = NO). Note that in release 8.3 this keyword was in fact
-\telkey{INITIAL LENGTHS OF BREACHES} (later lenghts has been replaced by widths).
-If the initial widths are unknwown, \telemac{2D} will automatically compute the
+\telkey{INITIAL LENGTHS OF BREACHES} (lengths was later replaced by widths).
+If the initial widths are unknown, \telemac{2D} will automatically compute the
 initial width for the breaching process. First, the initial width is estimated
 as a tenth of the final breach width;
 then it is computed as the maximum value between the estimated initial width
-and the distance betweeen the central points of the polyline defining the breach.
-Indeed in \telemac{2D} we assume that the breaching process will start at the
-middle of the polyline.
+and the distance between the central points of the polyline defining the
+breach. Indeed in \telemac{2D} we assume that the breaching process will start
+at the middle of the polyline.
 The breaching zone is thus defined by a polyline of several points associated
 to a bandwidth.
 The final situation is characterized by a bottom altitude that will be reached

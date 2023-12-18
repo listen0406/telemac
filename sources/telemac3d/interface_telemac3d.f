@@ -878,6 +878,28 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE FLUSEC_TELEMAC3D
+     &(U,V,H,IKLE,NELMAX,NELEM,X,Y,DT,NCP,CTRLSC,INFO,TPS,
+     & MSKSEC,BM1,BM2,HPROP,MESH,S,CV1,IFABOR,COMFLU,CUMFLO)
+      USE BIEF_DEF
+      USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
+      INTEGER, INTENT(IN) :: NELMAX,NELEM
+      INTEGER, INTENT(INOUT) :: NCP
+      INTEGER, INTENT(INOUT) :: CTRLSC(NCP)
+      INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
+      INTEGER, INTENT(IN) :: IFABOR(NELMAX,*)
+      DOUBLE PRECISION, INTENT(IN) :: X(*),Y(*),TPS,DT
+      LOGICAL, INTENT(IN) :: INFO,COMFLU,CUMFLO
+      TYPE(BIEF_OBJ), INTENT(IN)    :: HPROP,S,U,V,H
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: BM1,BM2,MSKSEC,CV1
+      TYPE(BIEF_MESH) :: MESH
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE FLUSED
      &(ATABOF , BTABOF ,
      & LITABF , WC     ,
@@ -1009,6 +1031,23 @@
       TYPE(BIEF_MESH), INTENT(INOUT):: MESH3, MESH2
       DOUBLE PRECISION, INTENT(IN)  :: DT
       LOGICAL, INTENT(IN)           :: MSK,SIGMAG,RAIN,YACVVF,BYPASS
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE FLUXPR_TELEMAC3D
+     &(NSEC,CTRLSC,FLX,VOLNEG,VOLPOS,INFO,TPS,NSEG,NCSIZE,CUMFLO)
+      USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)          :: NSEC,NCSIZE
+      INTEGER, INTENT(IN)          :: CTRLSC(*)
+      INTEGER, INTENT(IN)          :: NSEG(NSEC)
+      LOGICAL, INTENT(IN)          :: INFO,CUMFLO
+      DOUBLE PRECISION, INTENT(IN) :: FLX(NSEC)
+      DOUBLE PRECISION, INTENT(IN) :: VOLNEG(NSEC),VOLPOS(NSEC)
+      DOUBLE PRECISION, INTENT(IN) :: TPS
         END SUBROUTINE
       END INTERFACE
 !
@@ -1883,6 +1922,15 @@
       INTEGER          , INTENT(IN)    :: I
       DOUBLE PRECISION , INTENT(IN)    :: AT
       LOGICAL          , INTENT(IN)    :: INFOGR
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE READ_SECTIONS_TELEMAC3D
+      USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
         END SUBROUTINE
       END INTERFACE
 !

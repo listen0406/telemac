@@ -6,7 +6,7 @@
      &  PHOTO,RESP,TN,TEXP,TIMP,T2,T3,T4,HPROP,UN,VN,DEBUG)
 !
 !***********************************************************************
-! WAQTEL   V8P1
+! WAQTEL   V8P5
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR O2 WAQ PROCESS
@@ -52,7 +52,7 @@
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_WAQTEL,ONLY: FORMCS,K2,SECTODAY,
-     &  IND_T,IND_O2,IND_OL,IND_NH4
+     &  IND_T,IND_O2,IND_OL,IND_NH4,IND_S,WATSAL
       USE INTERFACE_PARALLEL
       USE INTERFACE_WAQTEL, EX_CALCS2D_O2 => CALCS2D_O2
 !
@@ -99,12 +99,18 @@
 !
 !     COMPUTE CS (O2SATU, STOCKED IN T2)
 !
-      IF( IND_T.EQ.0 )THEN
-        CALL SATUR_O2(O2SATU,FORMCS,WATTEMP,EPS)
-        CALL OS('X=C     ',X=T2,C=O2SATU       )
+      IF(IND_T.EQ.0.AND.IND_S.EQ.0) THEN
+        CALL SATUR_O2(O2SATU,FORMCS,WATTEMP,WATSAL,EPS)
+        CALL OS('X=C     ',X=T2,C=O2SATU)
+      ELSEIF(IND_S.EQ.0) THEN
+        DO I=1,NPOIN
+          CALL SATUR_O2(T2%R(I),FORMCS,TN%ADR(IND_T)%P%R(I),WATSAL,
+     &                  EPS)
+        ENDDO
       ELSE
         DO I=1,NPOIN
-          CALL SATUR_O2(T2%R(I),FORMCS,TN%ADR(IND_T)%P%R(I),EPS)
+          CALL SATUR_O2(T2%R(I),FORMCS,TN%ADR(IND_T)%P%R(I),
+     &                  TN%ADR(IND_S)%P%R(I),EPS)
         ENDDO
       ENDIF
 !
@@ -134,8 +140,8 @@
 !     SURFACE SOURCES
       DO I=1,NPOIN
         TEXP%ADR(IND_O2)%P%R(I) = TEXP%ADR(IND_O2)%P%R(I)
-     &    + T3%R(I)*K2%R(I) * MAX((T2%R(I)-TN%ADR(IND_O2)%P%R(I)),0.D0)
-!                    O2 CONCENTRATION CAN NOT BE GREATER THAN SATURATED
+!       REAERATION ([O2]<CS) & DEGASSING ([O2]>CS) ALLOWED
+     &    + T3%R(I)*K2%R(I) * (T2%R(I)-TN%ADR(IND_O2)%P%R(I))
      &    - T4%R(I)/MAX(EPS,HPROP%R(I))
       ENDDO
 !

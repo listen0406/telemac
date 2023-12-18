@@ -44,7 +44,11 @@ JdC = JDC_CATA (code = 'TOMAWAC',
 # Catalog entry for the MAP function : c_pre_interfaceBody_mesh
 # =======================================================================
 
+<<<<<<< HEAD
 VERSION_CATALOGUE="V8P4"
+=======
+VERSION_CATALOGUE="V8P5"
+>>>>>>> origin/v8p5
 # -----------------------------------------------------------------------
 COMPUTATION_ENVIRONMENT = PROC(nom= "COMPUTATION_ENVIRONMENT",op = None,
 # -----------------------------------------------------------------------
@@ -74,7 +78,11 @@ of the software messages in the listing file.""",
             VARIABLES_FOR_2D_GRAPHIC_PRINTOUTS = SIMP(statut ='o',
 #           -----------------------------------
                 typ = 'TXM', min=0, max='**',
+<<<<<<< HEAD
                 into = ["Total variance  (m2)","Spectral significant wave height  (m)","Mean wave direction  (deg)","Mean directional spreading  (deg)","Sea bottom level  (m)","Water depth  (m)","Current along X  (m/s)","Current along Y  (m/s)","Wind along X  (m/s)","Wind along Y  (m/s)","Driving force along X  (m/s2)","Driving force along Y  (m/s2)","Radiation stress along xx  (m3/s2)","Radiation stress along yy  (m3/s2)","Radiation stress along xy  (m3/s2)","Bottom celerity  (m/s)","Wave power (per meter along wave crest)  (kW/m)","Mean frequency FMOY  (Hz)","Mean frequency FM01  (Hz)","Mean frequency FM02  (Hz)","Discrete peak frequency  (Hz)","Peak frequency by Read method of order 5  (Hz)","Peak frequency by Read method of order 8  (Hz)","Surface friction velocity u*  (m/s)","Surface drag coefficient CD  (-)","Surface roughness length Z0  (m)","Surface wave stress  (kg/(m.s2))","Mean period Tmoy  (s)","Mean period Tm01  (s)","Mean period Tm02  (s)","Discrete peak period  (s)","Peak period by Read method of order 5  (s)","Peak period by Read method of order 8  (s)","Private table  (?)","Breaking waves rate (-)","White capping rate  (-)"],
+=======
+                into = ["Total variance  (m2)","Spectral significant wave height  (m)","Mean wave direction  (deg)","Mean directional spreading  (deg)","Sea bottom level  (m)","Water depth  (m)","Current along X  (m/s)","Current along Y  (m/s)","Wind along X  (m/s)","Wind along Y  (m/s)","Driving force along X  (m/s2)","Driving force along Y  (m/s2)","Radiation stress along xx  (m3/s2)","Radiation stress along yy  (m3/s2)","Radiation stress along xy  (m3/s2)","Bottom celerity  (m/s)","Wave power (per meter along wave crest)  (kW/m)","Mean frequency FMOY  (Hz)","Mean frequency FM01  (Hz)","Mean frequency FM02  (Hz)","Discrete peak frequency  (Hz)","Peak frequency by Read method of order 5  (Hz)","Peak frequency by Read method of order 8  (Hz)","Surface friction velocity u*  (m/s)","Surface drag coefficient CD  (-)","Surface roughness length Z0  (m)","Surface wave stress  (kg/(m.s2))","Mean period Tmoy  (s)","Mean period Tm01  (s)","Mean period Tm02  (s)","Discrete peak period  (s)","Peak period by Read method of order 5  (s)","Peak period by Read method of order 8  (s)","Private table  (?)","Breaking waves rate (-)","White capping rate  (-)","Surface roller energy  (m3/s2)","Wave breaking dissipation  (m2/s)","Surface roller dissipation  (m3/s3)"],
+>>>>>>> origin/v8p5
                 defaut = ["Spectral significant wave height  (m)","Mean wave direction  (deg)"],
                 fr = """Noms des variables que l''utilisateur veut ecrire dans
 le FICHIER DES RESULTATS 2D. Les variables disponibles sont :
@@ -112,8 +120,16 @@ TPD  : Periode de pic discrete
 TPR5 : Periode de pic de Read ordre 5
 TPR8 : Periode de pic de Read ordre 8
 PRI  : tableau prive
+<<<<<<< HEAD
 BETA : coefficient de deferlement
 BETAWC : coefficient de moutonnement
+=======
+BETA : taux de deferlement
+BETAWC : taux de moutonnement
+SRE  : Energie de rouleau
+DBR  : Dissipation par deferlement
+DSR  : Dissipation par rouleau
+>>>>>>> origin/v8p5
 **Mots-cles associes :**
 FICHIER DES RESULTATS 2D
 NUMERO DE LA PREMIERE ITERATION POUR LES SORTIES GRAPHIQUES
@@ -155,8 +171,16 @@ RESULTS FILE. The available variables are as follows
 \item TPR5 : Peak period by Read method of order 5
 \item TPR8 : Peak period by Read method of order 8
 \item PRI  : Private table
+<<<<<<< HEAD
 \item BETA : Breaking waves coefficient
 \item BETAWC : White Capping coefficient
+=======
+\item BETA : Breaking waves rate
+\item BETAWC : White Capping rate
+\item SRE  : Surface roller Energy
+\item DBR  : Wave breaking dissipation
+\item DSR  : Surface roller dissipation
+>>>>>>> origin/v8p5
 \end{itemize}
  \begin{CommentBlock}{Related keywords}
 2D RESULTS FILE\\
@@ -413,6 +437,40 @@ des spectres a ecrire.""",
                 ang = """Text file following the DAT format of Salome with the
 coordinates of the spectra to output.""",
             ),
+<<<<<<< HEAD
+=======
+#           -----------------------------------
+            TIME_SERIES_FILE = SIMP(statut ='o',
+#           -----------------------------------
+                typ = ('Fichier','All Files (*)','Sauvegarde'),
+                defaut = '',
+                fr = """Nom du fichier dans lequel les series temporelles 2D sont ecrites
+aux points definis dans le
+\telkey{FICHIER DE COORDONNEES DES SERIES TEMPORELLES}.""",
+                ang = """Name of the file into which 2D time series are written at the points
+defined in the \telkey{TIME SERIES COORDINATES FILE}.""",
+            ),
+#           -----------------------------------
+            TIME_SERIES_FILE_FORMAT = SIMP(statut ='o',
+#           -----------------------------------
+                typ = 'TXM',
+                into = ['SERAFIN','SERAFIND','MED'],
+                defaut = 'SERAFIN',
+                fr = """Format du \telkey{FICHIER DES SERIES TEMPORELLES}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}""",
+                ang = """Format of the \telkey{TIME SERIES FILE}. Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}""",
+            ),
+>>>>>>> origin/v8p5
         ),
     ),
 #   -----------------------------------
@@ -894,6 +952,7 @@ the bathymetric data yield too irregular data after interpolation.
 Also refer to the CORFON subroutine.""",
             ),
 #           -----------------------------------
+<<<<<<< HEAD
             NEXT_COMPUTATION = SIMP(statut ='f',
 #           -----------------------------------
                 typ = bool,
@@ -916,17 +975,29 @@ PREVIOUS COMPUTATION FILE
                     typ = ('Fichier','All Files (*)'),
                     defaut = '',
                     fr = """Nom d''un fichier contenant les resultats d''un calcul precedent
+=======
+            PREVIOUS_COMPUTATION_FILE = SIMP(statut ='o',
+#           -----------------------------------
+                typ = ('Fichier','All Files (*)'),
+                defaut = '',
+                fr = """Nom d''un fichier contenant les resultats d''un calcul precedent
+>>>>>>> origin/v8p5
 realise sur le meme maillage et qui va fournir les conditions
 initiales pour une suite de calcul.
 **Mots-cles associes :**
 BINAIRE DU FICHIER DU CALCUL PRECEDENT""",
+<<<<<<< HEAD
                     ang = """Name of the file containing the global results of a previous
+=======
+                ang = """Name of the file containing the global results of a previous
+>>>>>>> origin/v8p5
 computation realised with the same mesh. This file gives the initial
 conditions for a next computation.
 \\
  \begin{CommentBlock}{Related keywords}
 BINARY OF THE PREVIOUS COMPUTATION FILE
 \end{CommentBlock}""",
+<<<<<<< HEAD
                 ),
 #               -----------------------------------
                 PREVIOUS_COMPUTATION_FILE_FORMAT = SIMP(statut ='o',
@@ -935,18 +1006,35 @@ BINARY OF THE PREVIOUS COMPUTATION FILE
                     into = ['SERAFIN','SERAFIND','MED'],
                     defaut = 'SERAFIN',
                     fr = """Format du fichier de resultats du calcul precedent.
+=======
+            ),
+#           -----------------------------------
+            PREVIOUS_COMPUTATION_FILE_FORMAT = SIMP(statut ='o',
+#           -----------------------------------
+                typ = 'TXM',
+                into = ['SERAFIN','SERAFIND','MED'],
+                defaut = 'SERAFIN',
+                fr = """Format du fichier de resultats du calcul precedent.
+>>>>>>> origin/v8p5
 Les valeurs possibles sont seulement:
 - SERAFIN : format standard simple precision pour Telemac;
 - SERAFIND: format standard double precision pour Telemac;
 - MED     : format MED base sur HDF5""",
+<<<<<<< HEAD
                     ang = """Previous computation results file format.
+=======
+                ang = """Previous computation results file format.
+>>>>>>> origin/v8p5
 Possible values are only:
 \begin{itemize}
 \item SERAFIN : classical single precision format in Telemac;
 \item SERAFIND: classical double precision format in Telemac;
 \item MED     : MED format based on HDF5
 \end{itemize}""",
+<<<<<<< HEAD
                 ),
+=======
+>>>>>>> origin/v8p5
             ),
 #           -----------------------------------
             REFERENCE_FILE = SIMP(statut ='f',
@@ -1018,6 +1106,20 @@ Possible values are:
 de l''utilisateur.""",
                 ang = """Formatted data file made available to the user.""",
             ),
+<<<<<<< HEAD
+=======
+#           -----------------------------------
+            TIME_SERIES_COORDINATES_FILE = SIMP(statut ='o',
+#           -----------------------------------
+                typ = ('Fichier','All Files (*)'),
+                defaut = '',
+                fr = """Nom du fichier contenant les coordonnees des points et les intervalles
+de temps ou les series temporelles sont extraites dans le
+\telkey{FICHIER DES SERIES TEMPORELLES}.""",
+                ang = """Name of the file containing points coordinates and periods of time
+where time series are extracted in the \telkey{TIME SERIES FILE}.""",
+            ),
+>>>>>>> origin/v8p5
         ),
 #       -----------------------------------
         BOUNDARY_CONDITION_FILE = FACT(statut='o',
@@ -1351,11 +1453,21 @@ FORMAT DU FICHIER DU NIVEAU DE LA MAREE\\
             defaut = 0.,
             fr = """Vitesse du vent suivant X, constante et homogene (en m/s)
 **Mots-cles associes :**
+<<<<<<< HEAD
 PRISE EN COMPTE DU VENT""",
             ang = """Wind velocity along X axis, constant and homogeneous (m/s)
 \\
  \begin{CommentBlock}{Related keywords}
 CONSIDERATION OF A WIND
+=======
+PRISE EN COMPTE DU VENT
+VENT STATIONNAIRE""",
+            ang = """Wind velocity along X axis, constant and homogeneous (m/s)
+\\
+ \begin{CommentBlock}{Related keywords}
+CONSIDERATION OF A WIND\\
+STATIONARY WIND
+>>>>>>> origin/v8p5
 \end{CommentBlock}""",
         ),
 #       -----------------------------------
@@ -1365,11 +1477,21 @@ CONSIDERATION OF A WIND
             defaut = 0.,
             fr = """Vitesse du vent suivant Y, constante et homogene (en m/s)
 **Mots-cles associes :**
+<<<<<<< HEAD
 PRISE EN COMPTE DU VENT""",
             ang = """Wind velocity along Y axis, constant and homogeneous (m/s)
 \\
  \begin{CommentBlock}{Related keywords}
 CONSIDERATION OF A WIND
+=======
+PRISE EN COMPTE DU VENT
+VENT STATIONNAIRE""",
+            ang = """Wind velocity along Y axis, constant and homogeneous (m/s)
+\\
+ \begin{CommentBlock}{Related keywords}
+CONSIDERATION OF A WIND\\
+STATIONARY WIND
+>>>>>>> origin/v8p5
 \end{CommentBlock}""",
         ),
 #       -----------------------------------
@@ -1408,7 +1530,11 @@ WINDS FILE
         STATIONARY_WIND = SIMP(statut ='f',
 #       -----------------------------------
             typ = bool,
+<<<<<<< HEAD
             defaut = [True ],
+=======
+            defaut = [False],
+>>>>>>> origin/v8p5
             fr = """Indique si le vent evolue dans le temps et doit etre mis a jour
 **Mots-cles associes :**
 PRISE EN COMPTE DU VENT""",
@@ -1488,6 +1614,17 @@ etc....""",
             ang = """1: normal 2: with I8 integers""",
         ),
 #       -----------------------------------
+<<<<<<< HEAD
+=======
+        SURFACE_ROLLERS = SIMP(statut ='f',
+#       -----------------------------------
+            typ = bool,
+            defaut = False,
+            fr = """Translate to the laguange of Moliere""",
+            ang = """Switches surface rollers on""",
+        ),
+#       -----------------------------------
+>>>>>>> origin/v8p5
         TITLE = SIMP(statut ='f',
 #       -----------------------------------
             typ = 'TXM',
@@ -3172,6 +3309,39 @@ NUMBER OF BREAKING TIME STEPS
         ),
     ),
 #   -----------------------------------
+<<<<<<< HEAD
+=======
+    SURFACE_ROLLER = FACT(statut='o',
+#   -----------------------------------
+#       -----------------------------------
+        NUMBER_OF_SURFACE_ROLLER_TIME_STEPS = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'I',
+            defaut = 1,
+            fr = """Nombre de sous pas de temps pour l energie de rouleau""",
+            ang = """Number of time steps for surface rollers.""",
+        ),
+#       -----------------------------------
+        BETA_S_SURFACE_ROLLERS = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'R',
+            defaut = 0.1D0,
+            fr = """Parametre beta\_s pour le calcul de la dissipation par rouleau""",
+            ang = """Beta\_s parameter to influence the
+dissipation of surface rollers""",
+        ),
+#       -----------------------------------
+        BETA_2_SURFACE_ROLLERS = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'R',
+            defaut = 1.0D0,
+            fr = """Parametre Beta\_2 pour le calcul de la dissipation par rouleau""",
+            ang = """Beta\_2 parameter to influence the
+dissipation of surface rollers""",
+        ),
+    ),
+#   -----------------------------------
+>>>>>>> origin/v8p5
     LIMITER = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------

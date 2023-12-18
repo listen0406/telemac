@@ -4,8 +4,8 @@
 !
      &(GRAFCOUNT,LISTCOUNT,TELNIT,U_TEL,V_TEL,H_TEL,ZF_TEL,UETCAR,
      & DELTAR,CF_TEL,KS_TEL,CODE,U3D,V3D,T_TEL,DT_TEL,CHARR_TEL,
-     & SUSP_TEL,THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,YAGOUT,XMVE_TEL,
-     & GRAV_TEL)
+     & SUSP_TEL,THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,SURFROL_TEL,SURFDIS_TEL,
+     & YAGOUT,XMVE_TEL,GRAV_TEL,DAT_TEL,TIM_TEL)
 !
 !***********************************************************************
 ! GAIA
@@ -36,19 +36,24 @@
 !>@param[in]     HW_TEL    Significant wave height (from tomawac)
 !>@param[in]     TW_TEL    Peak period order 5th (from tomawac)
 !>@param[in]     UW_TEL    Orbital velocity
+!>@param[in]     SURFROL_TEL    Surface roller energy
+!>@param[in]     SURFDIS_TEL    Surface roller energy dissipation
 !>@param[in]     YAGOUT    Logical: if yes graphic output (steered by t2d)
 !>@param[in]     XMVE_TEL  Water density from telemac
 !>@param[in]     GRAV_TEL  Gravity acceleration from telemac
+!>@param[in]     DAT_TEL   Original date of time in calling program
+!>@param[in]     TIM_TEL   Original hour of time in calling program
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TOMAWAC, ONLY :TRIGO
+      USE DECLARATIONS_TOMAWAC, ONLY :TRIGO, SURF_ROL
       USE DECLARATIONS_GAIA
       USE INTERFACE_GAIA, EX_GAIA_INIT => GAIA_INIT
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
+      USE OUT_HISTORY
 !
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_SUM
       IMPLICIT NONE
@@ -67,8 +72,10 @@
       LOGICAL,           INTENT(INOUT) :: CHARR_TEL,SUSP_TEL
       DOUBLE PRECISION,  INTENT(IN)    :: DT_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: THETAW_TEL,HW_TEL,TW_TEL
+      TYPE(BIEF_OBJ),    INTENT(IN)    :: SURFROL_TEL,SURFDIS_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: UW_TEL
       LOGICAL,           INTENT(IN)    :: YAGOUT
+      INTEGER,           INTENT(IN)    :: DAT_TEL(3),TIM_TEL(3)
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
       INTEGER                       :: I,K,IELEB,KP1,IVAR
@@ -87,7 +94,16 @@
 #endif
 !     INITIALISES THE CONSTANTS
 !
-      CALL INIT_CONSTANT_GAIA(KARIM_HOLLY_YANG,KARMAN,PI)
+      CALL INIT_CONSTANT(KARIM_HOLLY_YANG,KARMAN,PI)
+!
+!     DATE AND TIME TAKEN FROM KEYWORDS MARTIM AND MARDAT OF TELEMAC
+!
+      MARDAT(1) = DAT_TEL(1)
+      MARDAT(2) = DAT_TEL(2)
+      MARDAT(3) = DAT_TEL(3)
+      MARTIM(1) = TIM_TEL(1)
+      MARTIM(2) = TIM_TEL(2)
+      MARTIM(3) = TIM_TEL(3)
 !
 !     READS THE WAVE DATA IN THE HYDRODYNAMIC FILE
 !
@@ -114,34 +130,38 @@
 !       READS REFERENCE LEVEL FOR NESTOR
         IF(NESTOR) ALIRE(22)=1           ! Nestor
 !       READS RATIO_SAND FROM THE PREVIOUS COMPUTATION FILE
-        DO I=1,NSAND*NOMBLAY
-          ALIRE(NVAR_RATIOS+I)=1
-        ENDDO
+!       READS MASS_S FROM THE PREVIOUS COMPUTATION FILE
+        IF(NSAND.GT.0) THEN
+          DO I=1,NSAND*NOMBLAY
+            ALIRE(NVAR_RATIOS+I)=1
+            ALIRE(NVAR_MASS_S+I)=1
+          ENDDO
+        ENDIF
 !       READS RATIO_MUD FROM THE PREVIOUS COMPUTATION FILE
-        DO I=1,NMUD*NOMBLAY
-          ALIRE(NVAR_RATIOM+I)=1
-        ENDDO
+!       READS MASS_M FROM THE PREVIOUS COMPUTATION FILE
+        IF(NMUD.GT.0) THEN
+          DO I=1,NMUD*NOMBLAY
+            ALIRE(NVAR_RATIOM+I)=1
+            ALIRE(NVAR_MASS_M+I)=1
+          ENDDO
+        ENDIF
 !       READS THE LAYER THICKNESSES
         DO I=1,NOMBLAY
           ALIRE(NVAR_LAYTHI+I)=1
         ENDDO
-!       READS MASS_S FROM THE PREVIOUS COMPUTATION FILE
-        DO I=1,NSAND*NOMBLAY
-          ALIRE(NVAR_MASS_S+I)=1
-        ENDDO
-!       READS MASS_M FROM THE PREVIOUS COMPUTATION FILE
-        DO I=1,NMUD*NOMBLAY
-          ALIRE(NVAR_MASS_M+I)=1
-        ENDDO
 !       READS LAYER CONCENTRATION, CRITICAL SHEAR STRESS,
 !       PARTHENIADES CONSTANT EROSION RATE, MASS TRANSFER RATE FROM
 !       THE PREVIOUS COMPUTATION FILE
-        DO I=1,NOMBLAY
-          ALIRE(NVAR_LAYCONC+I)=1
-          ALIRE(NVAR_TOCEMUD+I)=1
-          ALIRE(NVAR_PARTHE+I)=1
-          ALIRE(NVAR_MTRANS+I)=1
-        ENDDO
+        IF(NMUD.GT.0) THEN
+          DO I=1,NOMBLAY
+            ALIRE(NVAR_LAYCONC+I)=1
+            ALIRE(NVAR_TOCEMUD+I)=1
+            ALIRE(NVAR_PARTHE+I)=1
+            IF(BED_MODEL.EQ.2) THEN
+              ALIRE(NVAR_MTRANS+I)=1
+            ENDIF
+          ENDDO
+        ENDIF
 !       DIFFERENTIATED VARIABLES
 !       FOR READING GRADIENTS IN SELAFIN FILES
 !
@@ -156,7 +176,7 @@
 !
 !     INITIALISES (SETS TO 0) THE ARRAYS
 !
-      CALL INIT_ZERO_GAIA
+      CALL INIT_ZERO
 
 !       -- INITIALISES THE REFERENCE LEVEL ZRL FOR NESTOR
 !          IT MUST BE EXACLY 123456789.0D0
@@ -178,7 +198,7 @@
 !
 !     READS THE BOUNDARY CONDITIONS AND INDICES FOR THE BOUNDARY NODES
 !     EBOR IS READ HERE FOR THE FIRST CLASS ONLY
-!     SEE CONLIT_GAIA FOR OTHER CLASSES
+!     SEE CONLIT FOR OTHER CLASSES
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LECLIM'
       ALLOCATE(NULLT(NPTFR),STAT=IERR)
@@ -310,6 +330,32 @@
      &                GEOFORMAT=GAI_FILES(GAIGEO)%FMT)
       IF(DEBUG.GT.0) WRITE(LU,*) 'END_WRITE_MESH'
 !
+!     OUTPUT FOR RESTART
+!
+      IF(RESTART_MODE_GAI.AND.GAI_FILES(GAIRST)%NAME(1:1).NE.' ') THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING WRITE_HEADER EN RESTART'
+        CALL WRITE_HEADER(GAI_FILES(GAIRST)%FMT, ! RESULT FILE FORMAT
+     &                    GAI_FILES(GAIRST)%LU,  ! RESULT FILE LU
+     &                    TITCA,      ! TITLE
+     &                    MAXVAR,     ! MAX NUMBER OF OUTPUT VARIABLES
+     &                    TEXTE,      ! NAMES OF OUTPUT VARIABLES
+     &                    SOREST)     ! OUTPUT OR NOT
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM WRITE_HEADER EN RESTART'
+!
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING WRITE_MESH EN RESTART'
+        CALL WRITE_MESH(GAI_FILES(GAIRST)%FMT, ! RESULT FILE FORMAT
+     &                  GAI_FILES(GAIRST)%LU,  ! RESULT FILE LU
+     &                  MESH,
+     &                  1,               ! NUMBER OF PLANES /NA/
+     &                  MARDAT,          ! START DATE
+     &                  MARTIM,          ! START HOUR
+     &                  T1,T2,           ! WORKING ARRAYS
+     &                  NCSIZE.GT.1, NPTIR,
+     &                  NGEO=GAI_FILES(GAIGEO)%LU,
+     &                  GEOFORMAT=GAI_FILES(GAIGEO)%FMT)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM WRITE_MESH EN RESTART'
+      ENDIF
+!
 !     FILLS IN MASKEL BY DEFAULT
 !
       IF(MSK) CALL OS ('X=C     ', X=MASKEL, C=1.D0)
@@ -377,8 +423,9 @@
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'READ_DATASET'
         CALL READ_DATASET(GAI_FILES(GAIPRE)%FMT,GAI_FILES(GAIPRE)%LU,
-     &                    VARSOR,NPOIN,NUMENX,AT0,TEXTPR,TROUVE,ALIRE,
-     &                    .TRUE.,.TRUE.,MAXVAR)
+     &                    VARSOR,NPOIN,START_RECORD,AT0,TEXTPR,TROUVE,
+     &                    ALIRE,.TRUE.,START_RECORD.EQ.-1,MAXVAR)
+
         IF(DEBUG.GT.0) WRITE(LU,*) 'END_READ_DATASET'
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'RESCUE_GAIA'
@@ -466,18 +513,26 @@
         TW%TYPR='Q'
         THETAW%TYPR='Q'
         UW%TYPR='Q'
+!       Surface roller energy
+!       Note that reading surface rollers from a restrat file is not implemented
+        IF (SURF_ROL) THEN
+          CALL OS( 'X=Y     ', SURF_ENG, SURFROL_TEL)
+          CALL OS( 'X=Y     ', SURF_DIS, SURFDIS_TEL)
+          SURF_ENG%TYPR='Q'
+          SURF_DIS%TYPR='Q'
+        ENDIF
       ENDIF
 !
 !     END COUPLING
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) 'USER_FORCING_GAIA'
+      IF(DEBUG.GT.0) WRITE(LU,*) 'USER_FORCING'
       IF(.NOT.DEBU) THEN
-        CALL USER_FORCING_GAIA
+        CALL USER_FORCING
       ENDIF
-      IF(DEBUG.GT.0) WRITE(LU,*) 'END_USER_FORCING_GAIA'
+      IF(DEBUG.GT.0) WRITE(LU,*) 'END_USER_FORCING'
 !
 !     AT THIS LEVEL U2D,V2D,H AND ZF MUST HAVE BEEN DEFINED
-!     EITHER BY READ_DATASET, USER_FORCING_GAIA OR CALLING PROGRAM
+!     EITHER BY READ_DATASET, USER_FORCING OR CALLING PROGRAM
 !
 !     NOW COMPUTES FUNCTIONS OF U2D,V2D,HN AND ZF
 !
@@ -535,11 +590,11 @@
 !
       IF (BED_MODEL.EQ.1.OR.BED_MODEL.EQ.2)THEN
 !       model multilayer or multilayer with consolidation
-        IF(DEBUG.GT.0) WRITE(LU,*) 'BED1_INIT_SEDIMENT_GAIA'
-        CALL BED1_INIT_SEDIMENT_GAIA(NSICLA,ELAY,ZF,ZR,NPOIN,
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BED1_INIT_SEDIMENT'
+        CALL BED1_INIT_SEDIMENT(NSICLA,ELAY,ZF,ZR,NPOIN,
      &                   XMVS0,ES,NOMBLAY,DEBU,VOLU2D,NUMSTRAT,
      &                   MAXVAR)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'END BED1_INIT_SEDIMENT_GAIA'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'END BED1_INIT_SEDIMENT'
 
 
 !    CONVERSION MASS TO THICKNESS
@@ -558,18 +613,20 @@
         ENDDO
       ENDIF
 !
-        IF(HIRANO) THEN
-          IF(DEBUG.GT.0) WRITE(LU,*)'BED1_UPDATE 1'
-            CALL BED1_UPDATE(ZR,ZF,VOLU2D)
-          IF(DEBUG.GT.0) WRITE(LU,*)'END BED1_UPDATE 1'
+      IF(HIRANO) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*)'BED1_UPDATE 1'
+        CALL BED1_UPDATE(ZR,ZF,VOLU2D)
+        IF(DEBUG.GT.0) WRITE(LU,*)'END BED1_UPDATE 1'
+        IF(.NOT.DEBU) THEN
           IF(DEBUG.GT.0) WRITE(LU,*)'BED1_UPDATE_ACTIVELAYER_HIRANO'
-            CALL BED1_UPDATE_ACTIVELAYER_HIRANO
+          CALL BED1_UPDATE_ACTIVELAYER_HIRANO
           IF(DEBUG.GT.0) THEN
             WRITE(LU,*)'END BED1_UPDATE_ACTIVELAYER_HIRANO'
-        ENDIF
-        IF(DEBUG.GT.0) WRITE(LU,*)'BED1_UPDATE 2'
+          ENDIF
+          IF(DEBUG.GT.0) WRITE(LU,*)'BED1_UPDATE 2'
           CALL BED1_UPDATE(ZR,ZF,VOLU2D)
-        IF(DEBUG.GT.0) WRITE(LU,*)'END BED1_UPDATE 2'
+          IF(DEBUG.GT.0) WRITE(LU,*)'END BED1_UPDATE 2'
+        ENDIF
 !
 !     INITIALIZATION OF CVSM MODEL
         IF(VSMTYPE.EQ.1) THEN
@@ -607,7 +664,7 @@
           ENDIF
 !
           WRITE(LU,*) ' '
-          CALL CVSP_INIT_GAIA()
+          CALL CVSP_INIT()
           WRITE(LU,*)'CVSM INITIALISED!'
           WRITE(LU,*) '------------------------------------------------'
           ENDIF
@@ -619,7 +676,7 @@
 
 !     INITIALIZATION OF ACLADM AND UNLADM
       IF(NSAND.GT.0) THEN
-        CALL MEAN_GRAIN_SIZE_GAIA
+        CALL MEAN_GRAIN_SIZE
       ENDIF!
 !
 !     CALUCLATION INITIAL MASS IN ACTIVE LAYER
@@ -659,7 +716,7 @@
 !
 !     DIRECTION OF CURRENT THETAC (° and trigo )
 !                                 (same convention as THETAW in GAIA)
-      CALL BEDLOAD_DIRECTION_GAIA(U2D,V2D,NPOIN,PI,THETAC)
+      CALL BEDLOAD_DIRECTION(U2D,V2D,NPOIN,PI,THETAC)
 !     radians to  degres
       DO I=1,NPOIN
         THETAC%R(I)=THETAC%R(I)*180/PI
@@ -669,9 +726,9 @@
 !     WAVE ORBITAL VELOCITY
 !
       IF(HOULE) THEN
-!       directly if found in hydro file; otherwise compute with CALCUW_GAIA
+!       directly if found in hydro file; otherwise compute with CALCUW
         IF(UW%TYPR.NE.'Q') THEN
-          CALL CALCUW_GAIA(UW%R,HN%R,HW%R,TW%R,GRAV,NPOIN, TYPE_HOULE)
+          CALL CALCUW(UW%R,HN%R,HW%R,TW%R,GRAV,NPOIN, TYPE_HOULE)
         ELSE
             IF(TYPE_HOULE==1)THEN
 !             UW is OK!
@@ -693,19 +750,19 @@
 !
 !     TOTAL STRESS AT THE BOTTOM
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) 'TOB_GAIA'
+      IF(DEBUG.GT.0) WRITE(LU,*) 'TOB'
       CALL TOB_GAIA(TOB,TOBW,TOBCW_MEAN,TOBCW_MAX,THETAC, THETAW,MU,
      &              KS,KSP,KSR,CF,FW,
      &              UETCAR,CF_TEL,KS_TEL,CODE,ICR,KSPRATIO,HOULE,
      &              GRAV,XMVE,XMVS0(1),VCE,KARMAN,ZERO,
      &              HMIN,HN,ACLADM,UNORM,UW,TW,NPOIN,KSCALC,IKS,
      &              DELTAR, H_TEL)
-      IF(DEBUG.GT.0) WRITE(LU,*) 'END TOB_GAIA'
+      IF(DEBUG.GT.0) WRITE(LU,*) 'END TOB'
 !
 !     INITIALISATION FOR TRANSPORT
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) 'INIT_TRANSPORT_GAIA'
-      CALL INIT_TRANSPORT_GAIA(HIDING,NSICLA,NPOIN,
+      IF(DEBUG.GT.0) WRITE(LU,*) 'INIT_TRANSPORT'
+      CALL INIT_TRANSPORT(HIDING,NSICLA,NPOIN,
      &   T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T13,T14,
      &   CHARR,QS_C,QSXC,QSYC,CALFA_CL,SALFA_CL,COEFPN,COEFCR,
      &   SLOPEFF,SUSP,QS,QSCL,QSCL_C,QSCL_S,
@@ -715,13 +772,24 @@
      &   ZERO,PI,AC,CSTAEQ,SECCURRENT,BIJK,IELMT,MESH,DCLA,XWC,SEDCO,
      &   U3D,V3D,CODE,H_TEL,
      &   HW,THETAC,TOBCW_MEAN,TOBCW_MAX)
-      IF(DEBUG.GT.0) WRITE(LU,*) 'END INIT_TRANSPORT_GAIA'
+      IF(DEBUG.GT.0) WRITE(LU,*) 'END INIT_TRANSPORT'
 !
 !     PRINT OF INITIAL CONDITION
 !
       CALL ENTETE_GAIA(1,AT0,0)
+!
+!     TIME SERIES FILE
+!
+      CALL OUTHIST_PREPARE('GAI   ',GAI_FILES(GAICOO),
+     &                     GAI_FILES(GAIHI2),MESH,NELEM,NPOIN,
+     &                     MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,1)
+
 !     PREPARES RESULTS
-      CALL PREDES_GAIA(0,AT0,.TRUE.,CODE,LISTCOUNT)
+      CALL PREDES(0,AT0,.TRUE.,CODE,LISTCOUNT)
+      IF(YAHIST) THEN
+        CALL OUTHIST('GAI   ',GAI_FILES(GAIHI2),AT0,NPOIN,1,MAXVAR,
+     &               SORLEO,VARSOR)
+      ENDIF
 !
 !     PRINTS OUT THE RESULTS
 !
@@ -733,12 +801,24 @@
      &                 ILEO=YAGOUT)
       IF(DEBUG.GT.0) WRITE(LU,*) 'END BIEF_DESIMP'
 !
+!     INITIAL CONDITIONS OF GAI OUTPUT FOR RESTART (NOT USED BY NOW MANDATORY)
+!
+      IF(RESTART_MODE_GAI.AND.GAI_FILES(GAIRST)%NAME(1:1).NE.' ') THEN
+!       PREPARES AND COMPUTES VARIABLES FOR RESTART FILE
+        CALL PREDES_RESTART(0,AT0,.TRUE.,CODE)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART MODE'
+        CALL BIEF_DESIMP(GAI_FILES(GAIRST)%FMT,VARSOR,NPOIN,
+     &                   GAI_FILES(GAIRST)%LU,AT0,0,
+     &                   1,NIT,SOREST,SORIS2,MAXVAR,TEXTE,0,0)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
+      ENDIF
+!
 
 !     COUPLING
 !
 !     INITIALISING NESTOR
       IF(NESTOR) THEN
-        CALL NESTOR_INTERFACE_GAIA(1,GRAFCOUNT,XMVS0,XKV0(1),VOLU2D)
+        CALL NESTOR_INTERFACE(1,GRAFCOUNT,XMVS0,XKV0(1),VOLU2D)
         IF(LNG.EQ.1) WRITE(LU,*) 'GAIA COUPLE AVEC NESTOR'
         IF(LNG.EQ.2) WRITE(LU,*) 'GAIA COUPLED WITH NESTOR'
       ENDIF

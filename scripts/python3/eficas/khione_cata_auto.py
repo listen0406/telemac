@@ -44,7 +44,11 @@ JdC = JDC_CATA (code = 'KHIONE',
 # Catalog entry for the MAP function : c_pre_interfaceBody_mesh
 # =======================================================================
 
+<<<<<<< HEAD
 VERSION_CATALOGUE="V8P4"
+=======
+VERSION_CATALOGUE="V8P5"
+>>>>>>> origin/v8p5
 # -----------------------------------------------------------------------
 COMPUTATION_ENVIRONMENT = PROC(nom= "COMPUTATION_ENVIRONMENT",op = None,
 # -----------------------------------------------------------------------
@@ -493,7 +497,11 @@ de croissance thermique de frasil.""",
 #   -----------------------------------
         typ = 'TXM',
         into = ["NO SECONDARY NUCLEATION","SVENSSON AND OMSTEDT 1994","WANG AND DOERING 2005"],
+<<<<<<< HEAD
         defaut = ["SVENSSON AND OMSTEDT 1994"],
+=======
+        defaut = ["WANG AND DOERING 2005"],
+>>>>>>> origin/v8p5
         fr = """Choix du modele de nucleation secondaire,
 valable uniquement pour le modele multi-classes.""",
         ang = """Choice of the model for secondary nucleation,
@@ -503,7 +511,11 @@ only for multi-class model.""",
     SECONDARY_NUCLEATION_NMAX_PARAMETER = SIMP(statut ='o',
 #   -----------------------------------
         typ = 'R',
+<<<<<<< HEAD
         defaut = [1.E3],
+=======
+        defaut = [6.E6],
+>>>>>>> origin/v8p5
         fr = """Choix du parametre NMAX pour la nucleation secondaire.""",
         ang = """Choice of secondary nucleation NMAX parameter.""",
     ),
@@ -734,7 +746,11 @@ It is an array, with one value per class, separated by
         FRAZIL_CRYSTALS_RADIUS = SIMP(statut ='f',
 #       -----------------------------------
             typ = 'R', min=0, max='**',
+<<<<<<< HEAD
             defaut = [1.2E-4],
+=======
+            defaut = [4.1E-4],
+>>>>>>> origin/v8p5
             fr = """""",
             ang = """""",
         ),
@@ -750,8 +766,13 @@ It is an array, with one value per class, separated by
         MODEL_FOR_THE_BUOYANCY_VELOCITY = SIMP(statut ='f',
 #       -----------------------------------
             typ = 'TXM',
+<<<<<<< HEAD
             into = ["DALY (1984)","DALY INTERMEDIATE (1984)","MATOUSEK (1992)","GOSIK & OSTERKAMP (1983)"],
             defaut = ["DALY (1984)"],
+=======
+            into = ["DALY (1984)","SVENSSON & OMSTEDT (1994)","MATOUSEK (1992)","GOSIK & OSTERKAMP (1983)","MORSE & RICHARD (2009)"],
+            defaut = ["SVENSSON & OMSTEDT (1994)"],
+>>>>>>> origin/v8p5
             fr = """""",
             ang = """""",
         ),
@@ -783,7 +804,11 @@ It is an array, with one value per class, separated by
         MINIMUM_NUMBER_OF_FRAZIL_CRYSTALS = SIMP(statut ='f',
 #       -----------------------------------
             typ = 'R',
+<<<<<<< HEAD
             defaut = [1.5E4],
+=======
+            defaut = [7.1586E4],
+>>>>>>> origin/v8p5
             fr = """Nombre minimum de cristaux par unite de volume.""",
             ang = """Minimum number of crystals per unit volume.""",
         ),
@@ -858,12 +883,21 @@ model,
 #       -----------------------------------
         CONSTANT_TURBULENCE_PARAMETERS = SIMP(statut ='o',
 #       -----------------------------------
+<<<<<<< HEAD
             typ = 'R', min= 4, max= 4,
             defaut = [9.6E-4,12.E-4,6.9E-5,8.7E-2],
             fr = """Parametres turbulents constants utilises pour calculer le nusselt
 lorsqu''aucun modele n''est utilise i.e. k, eps, nut, alpha""",
             ang = """Constant turbulence parameters used to compute nusselt when no
 turbulence model is used i.e. k, eps, nut, alpha""",
+=======
+            typ = 'R', min= 3, max= 3,
+            defaut = [9.6E-4,12.E-4,8.7E-2],
+            fr = """Parametres turbulents constants utilises pour calculer le nusselt
+lorsqu''aucun modele n''est utilise i.e. k, eps, alpha""",
+            ang = """Constant turbulence parameters used to compute nusselt when no
+turbulence model is used i.e. k, eps, alpha""",
+>>>>>>> origin/v8p5
         ),
     ),
 #   -----------------------------------
@@ -1277,7 +1311,11 @@ fonction.""",
         WATER_DENSITY = SIMP(statut ='f',
 #       -----------------------------------
             typ = 'R',
+<<<<<<< HEAD
             defaut = 999.972,
+=======
+            defaut = 999.82,
+>>>>>>> origin/v8p5
             fr = """Fixe la valeur de la masse volumique de l''eau, en kg/m$^3$.""",
             ang = """Sets the value of water density, in kg/m$^3$.""",
         ),
@@ -1309,7 +1347,11 @@ THERMAL_BUDGET = PROC(nom= "THERMAL_BUDGET",op = None,
         WATER_SPECIFIC_HEAT = SIMP(statut ='f',
 #       -----------------------------------
             typ = 'R',
+<<<<<<< HEAD
             defaut = [4180.],
+=======
+            defaut = [4185.5],
+>>>>>>> origin/v8p5
             fr = """Fixe la valeur de la chaleur specifique de l eau, en J/kg/K.""",
             ang = """Sets the value of the specific heat of water, in J/kg/K.""",
         ),
@@ -1585,9 +1627,15 @@ provided within one of the meteo files.""",
 #           -----------------------------------
                 typ = 'R',
                 defaut = [1.E13],
+<<<<<<< HEAD
                 fr = """En metres, visibilite lorsque celle-ci n est pas deja donnee
 dans un des fichiers meteo.""",
                 ang = """In meters, visibility used when it is not already provided
+=======
+                fr = """En km, visibilite lorsque celle-ci n est pas deja donnee
+dans un des fichiers meteo.""",
+                ang = """In km, visibility used when it is not already provided
+>>>>>>> origin/v8p5
 within one of the meteo files.""",
             ),
         ),

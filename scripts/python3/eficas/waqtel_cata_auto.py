@@ -44,7 +44,11 @@ JdC = JDC_CATA (code = 'WAQTEL',
 # Catalog entry for the MAP function : c_pre_interfaceBody_mesh
 # =======================================================================
 
+<<<<<<< HEAD
 VERSION_CATALOGUE="V8P4"
+=======
+VERSION_CATALOGUE="V8P5"
+>>>>>>> origin/v8p5
 # -----------------------------------------------------------------------
 COMPUTATION_ENVIRONMENT = PROC(nom= "COMPUTATION_ENVIRONMENT",op = None,
 # -----------------------------------------------------------------------
@@ -495,6 +499,18 @@ necessaire pour calculer les valeurs de $C_s$.""",
 computing different values of $C_s$.""",
         ),
 #       -----------------------------------
+<<<<<<< HEAD
+=======
+        WATER_SALINITY = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'R',
+            defaut = [35.],
+            fr = """Salinite moyenne de l eau necessaire pour calculer les valeurs
+de $C_s$.""",
+            ang = """Mean salinity necessary for computing different values of $C_s$.""",
+        ),
+#       -----------------------------------
+>>>>>>> origin/v8p5
         O2 = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
@@ -602,20 +618,36 @@ Variable $k_2$ in the documentation. For EUTRO+O2.""",
 #           -----------------------------------
             FORMULA_FOR_COMPUTING_CS = SIMP(statut ='f',
 #           -----------------------------------
+<<<<<<< HEAD
                 typ = 'I',
                 defaut = [0],
+=======
+                typ = 'TXM',
+                into = ["CONSTANT","ELMORE AND HAYES","MONTGOMERY","BENSON AND KRAUSE (1984)"],
+                defaut = ["CONSTANT"],
+>>>>>>> origin/v8p5
                 fr = """En j$^{-1}$, les options sont les suivantes :
 \begin{itemize}
 \item 0 : constante ;
 \item 1 : formule de Elmore \& Hayes ;
+<<<<<<< HEAD
 \item 2 : formule de Montgomery.
+=======
+\item 2 : formule de Montgomery ;
+\item 3 : formule de Benson \& Krause (1984).
+>>>>>>> origin/v8p5
 \end{itemize}
 Pour EUTRO+O2.""",
                 ang = """In d$^{-1}$, here are the available options:
 \begin{itemize}
 \item 0: constant,
 \item 1: Elmore \& Hayes formula,
+<<<<<<< HEAD
 \item 2: Montgomery formula.
+=======
+\item 2: Montgomery formula,
+\item 3: Benson \& Krause formula (1984).
+>>>>>>> origin/v8p5
 \end{itemize}
 For EUTRO+O2.""",
             ),
@@ -1042,9 +1074,17 @@ For MICROPOL only.""",
 #       -----------------------------------
             typ = 'R',
             defaut = 0.97,
+<<<<<<< HEAD
             fr = """Variable $e_{\rm{air}}$ dans la documentation.
 Pour THERMIC seulement.""",
             ang = """Variable $e_{\rm{air}}$ in the documentation.
+=======
+            fr = """Variable $e_{\rm{air}}$ en 2D or (1-$alb_{lw}$) en 3D dans la
+documentation.
+Pour THERMIC seulement.""",
+            ang = """Variable $e_{\rm{air}}$ in 2D or (1-$alb_{lw}$) in 3D in the
+documentation.
+>>>>>>> origin/v8p5
 For THERMIC only.""",
         ),
 #       -----------------------------------

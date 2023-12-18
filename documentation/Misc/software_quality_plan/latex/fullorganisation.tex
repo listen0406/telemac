@@ -14,7 +14,7 @@ Figure~\ref{figOrga}.
   % Defining nodes
   \node (PM) [task]{PM};
   \node (CH) [task, below of=PM] {CHs};
-  \node (TDT) [task, below of=CH]{\telemacsystem{} Developing team};
+  \node (TDT) [task, below of=CH]{\telemacsystem{} development team};
   \node (SPA) [below of=TDT] {};
   \node (DA) [task, below of=SPA]{\minibox{Development activities\\(See development plan)}};
   \node (WP) [task, left of=DA, node distance=6cm] {Work project};
@@ -23,7 +23,7 @@ Figure~\ref{figOrga}.
   \node (UNIT) [task, below of=TUC, node distance=2cm]
                {\minibox{EDF units\\Partners\\Work project\\Open-source}};
   \node (USA) [below of=UNIT, node distance=2cm]{Usage};
-  % box arounf development
+  % box around development
   \node (BOX) [bigbox, fit= (TDT) (DA) (DIS)] {};
 
   \draw[-] (PM) -- (CH);

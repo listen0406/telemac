@@ -16,9 +16,9 @@ Above, $Q_b$ is the bedload transport rate per unit width, computed as a functio
 
 As presented and discussed in \S~\ref{sec:bedevol}, \gaia{} solves the Exner equation as a function of the mass transport flux rate and not in terms of volumetric transport rate, as follows:
 \begin{equation}
-\mathbf Q_{mb}=\rho \mathbf Q_b,
+\mathbf Q_{mb}=\rho_s \mathbf Q_b,
 \end{equation}
-where $\mathbf Q_{mb}$ is the vector of mass transport rate per unit width without pores (kg/(m~s)), with $\rho$ the density.
+where $\mathbf Q_{mb}$ is the vector of mass transport rate per unit width without pores (kg/(m~s)), with $\rho_s$ the sediment density.
 
 %The equation is obtained writing the conservative law equation for sediment and integrating along the vertical, keeping density in the equation:
 %\begin{align}
@@ -91,7 +91,7 @@ with $\alpha_{mpm}$ a coefficient and $\theta_{cr}$ the critical Shields paramet
 
 
 
-\item Fortran subroutine {\ttfamily bedload\_meyer\_gaia.f}.
+\item Fortran subroutine {\ttfamily bedload\_meyer.f}.
 
 \end{itemize}
 
@@ -115,8 +115,14 @@ f(\theta)=\left\{\begin{array}{ll}
 \end{array}
 \right.
 \end{equation*}
-where the non-dimensional diameter $D_*=d[(\rho_s/\rho-1)g/\nu^2]^{1/3}$, with $\nu$ the water viscosity (keyword \telkey{WATER VISCOSITY}, equal to $10^{-6}$ m/s$^2$ by default).
-\item Fortran subroutine {\ttfamily bedload\_einst\_gaia.f}.
+where $D_*=d[(\rho_s/\rho-1)g/\nu^2]^{1/3}$ is the non-dimensional diameter,
+with $\rho_s$ the sediment density (keyword \telkey{CLASSES SEDIMENT DENSITY}, equal to
+2650~kg/m$^3$ by default),
+$\rho$ the water density (keyword \telkey{WATER DENSITY}, equal to 1000~kg/m$^3$ by default in
+\telemac{2D} or \telkey{AVERAGE WATER DENSITY}, equal to 1025~kg/m$^3$ by default in
+\telemac{3D}),
+$\nu$ the water viscosity (keyword \telkey{WATER VISCOSITY}, equal to $10^{-6}$ m/s$^2$ by default).
+\item Fortran subroutine {\ttfamily bedload\_einst.f}.
 \end{itemize}
 
 \subsubsection{Engelund-Hansen modified by Chollet \& Cunge}
@@ -137,7 +143,7 @@ where the non-dimensional diameter $D_*=d[(\rho_s/\rho-1)g/\nu^2]^{1/3}$, with $
 \right.
 \end{equation*}
 with $\theta$ the Shields parameters including the skin ratio coefficient, defined in \eqref{eq:shieldsp}.
-\item Fortran subroutine {\ttfamily bedload\_engel\_cc\_gaia.f}.
+\item Fortran subroutine {\ttfamily bedload\_engel\_cc.f}.
 \end{itemize}
 
 \subsubsection{van Rijn's}
@@ -148,7 +154,7 @@ with $\theta$ the Shields parameters including the skin ratio coefficient, defin
 \Phi_b = 0.053 D_*^{-0.3} \left( \frac{\theta-\theta_{cr}}{\theta_{cr}} \right)^{2.1}.
 \end{equation*}
 
-\item Fortran subroutine {\ttfamily bedload\_vanrijn\_gaia.f}.
+\item Fortran subroutine {\ttfamily bedload\_vanrijn.f}.
 \end{itemize}
 
 \subsubsection{Wilcock and Crowe}
@@ -163,7 +169,7 @@ The Wilcock and Crowe model~\cite{Wilcock2003}:
      \item[{\it iv})] the hiding function has been designed to resolve discrepancies observed from previous experiments \cite{Proffitt1983,Parker1990} including the hiding-exposure effect of sand content on gravel transport for weak to high values of sand content in the bulk.
 \end{itemize}
 
-\item Fortran subroutine {\ttfamily bedload\_wilcock\_crowe\_gaia.f}.
+\item Fortran subroutine {\ttfamily bedload\_wilcock\_crowe.f}.
 \end{itemize}
 
 For each $i^{th}$ size fraction, the magnitude of the fractional transport rate without gravitational effects $q_{b0,i}=|\vec{q_{b0,i}}|$ [m$^2$/s] is estimated using the bedload capacity formula of Wilcock and Crowe (WC-2003) \cite{Wilcock2003}:
@@ -215,7 +221,7 @@ Further details on the WC-2003 formula and applications can be found in~\cite{Co
   \Phi_b=0.1 \frac{\theta^{\frac{5}{2}}}{c_f}
   \end{equation*}
  with $c_f$ the adimensional friction coefficient and $\theta$ the Shields number without the correction factor for skin friction ($\theta=\frac{\tau_b}{(\rho_s-\rho)gd}$).
- \item Fortran subroutine {\ttfamily bedload\_engel\_gaia.f}.
+ \item Fortran subroutine {\ttfamily bedload\_engel.f}.
 \end{itemize}
 An exhaustive revision of some common bedload transport formulas and associated information presented in chronological order of development can be found in Table D-2 of~\cite{GarciaBook2006}.
 %...............................................................................
@@ -324,7 +330,7 @@ where $\theta_{\beta cr}$ is the corrected  Shields number for a sloping bed, $\
 \medskip
 
 \item  Apsely and Stansby~\cite{ApsleyStansby2008} which is  based on the modification of the critical Shields parameter $\theta_{\beta cr}$ and on the calculation of a effective dimensionless shear stress $\theta_{beta}$.
-The modification of the critical shear stress can only be done for threshold bedload formulas. The modification of the Shields parameter $\theta_{\beta}$ could be done for all bedload formulas which are using the shear stress and accordingly the Shields parameter. But it is not recommended.  
+The modification of the critical shear stress can only be done for threshold bedload formulas. The modification of the Shields parameter $\theta_{\beta}$ could be done for all bedload formulas which are using the shear stress and accordingly the Shields parameter. But it is not recommended.
 \begin{equation*}
 \frac{\theta_{\beta cr}}{\theta_{cr}} = \cos\chi = 1 / \sqrt{1 + (\partial z /\partial x)^2 + (\partial z/ \partial y)^2 }
 \end{equation*}
@@ -341,7 +347,7 @@ where $\gamma$ is the direction of the bed shear stress.
 %-------------------------------------------------------------------------------
 \subsubsection{Sediment sliding}
 %-------------------------------------------------------------------------------
-If the bottom slope is higher than a critical slope (typically the angle of repose) sediments can be moved due to geomechanical processes. In \gaia{} two formulas are implemented to calculate sediment displacement in down-slope direction only driven by the bottom slope. 
+If the bottom slope is higher than a critical slope (typically the angle of repose) sediments can be moved due to geomechanical processes. In \gaia{} two formulas are implemented to calculate sediment displacement in down-slope direction only driven by the bottom slope.
 \begin{itemize}
 
 \item The first method is a simple and mass conservative smoothing of the bottom slopes. The changed masses are balanced separately in the mass-balance (MASS EVOLUTION DUE TO SLIDING FORMULA 1).
@@ -374,7 +380,7 @@ The correction of the intensity of bedload transport rate can be done by :
 \begin{itemize}
 \item the Koch and Flokstra formulation \telkey{FORMULA FOR SLOPE EFFECT} (integer type variable, set to {\ttfamily = 1} by default). This keyword has the associated keyword \telkey{BETA} (real type variable, set to {\ttfamily = 1.30} by default)
 \item the Soulsby formulation \telkey{FORMULA FOR SLOPE EFFECT = 2}. This keyword has the associated keyword \telkey{FRICTION ANGLE OF THE SEDIMENT} (real type variable, set to {\ttfamily = 40.} by default) and the critical Shields parameter which is calculated by default or can be set with the keyword \telkey{CLASSES SHIELDS PARAMETERS}.
-\item the Apsley and Stansby formulation \telkey{FORMULA FOR SLOPE EFFECT = 3}. This keyword has the associated keyword \telkey{FRICTION ANGLE OF THE SEDIMENT} (real type variable, set to {\ttfamily = 40} by default) and the critical Shields parameter which is calculated by default or can be set with the keyword \telkey{CLASSES SHIELDS PARAMETERS}. 
+\item the Apsley and Stansby formulation \telkey{FORMULA FOR SLOPE EFFECT = 3}. This keyword has the associated keyword \telkey{FRICTION ANGLE OF THE SEDIMENT} (real type variable, set to {\ttfamily = 40} by default) and the critical Shields parameter which is calculated by default or can be set with the keyword \telkey{CLASSES SHIELDS PARAMETERS}.
 \end{itemize}
 
 %-------------------------------------------------------------------------------
@@ -385,10 +391,10 @@ The keyword \telkey{SECONDARY CURRENTS} (logical type variable, set to {\ttfamil
 %-------------------------------------------------------------------------------
 \subsubsection{Correction due to sediment sliding}
 %-------------------------------------------------------------------------------
-Sediment sliding will be taken into account if the keyword \telkey{SEDIMENT SLIDE} 
+Sediment sliding will be taken into account if the keyword \telkey{SEDIMENT SLIDE}
 (integer type variable, set to {\ttfamily = 0} by default) is higher zero:
 \begin{itemize}
-\item  \telkey{SEDIMENT SLIDE = 1} smoothes the bottom slopes up to the angle of repose. 
+\item  \telkey{SEDIMENT SLIDE = 1} smoothes the bottom slopes up to the angle of repose.
 \item  \telkey{SEDIMENT SLIDE = 2} calculates the sediment sliding with the avalanching formula from Apsley and Stansby.
 \end{itemize}
 This keyword has the associated keyword \telkey{FRICTION ANGLE OF THE SEDIMENT} (real type variable, set to {\ttfamily = 40} by default)
@@ -536,7 +542,7 @@ For this case, boundary condition files are needed for both \telemac{2D} and \ga
 4 (*@\color{PantoneRed}5@*) 5 (*@\color{PantoneRed}1.0@*) 0.0 0.0 0.0 (*@\color{PantoneRed}4@*) 0.0 0.0 0.0 565 1
 \end{lstlisting}
 
-Particular cases of \texttt{Q2BOR} can be programmed in the subroutine \texttt{conlit\_gaia.f}.
+Particular cases of \texttt{Q2BOR} can be programmed in the subroutine \texttt{conlit.f}.
 
 \item A value of the total solid discharge (without pores) [kg/s] given through the keyword \telkey{PRESCRIBED SOLID DISCHARGES} (sequence of real values separated by semi-colons, one value per liquid boundary, no default value) in the steering file, as shown in the example below for an imposed total discharge equal to $10.0$~kg/s:
 \begin{lstlisting}[frame=trBL]
@@ -616,6 +622,14 @@ When continuing a computation it is important that the previous sedimentological
 \end{itemize}
 \end{itemize}
 \end{WarningBlock}
+
+These suggestions are necessary only when the
+\telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE} is manually generated by
+users (as result file of a previous computation).
+Indeed, since release v8.5, the new feature \telkey{RESTART MODE} for \gaia{}
+has been introduced and described in \ref{sec-restart} to facilitate computation
+continuing when using \gaia{}.
+
 %
 %the following is to do
 %-------------------------------------------------------------------------------

@@ -26,6 +26,7 @@ Subroutine Sedimento (  &
   LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
   LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
   CalcSable      ,  & ! choix calcul avec sable
+  tau_option     ,  & ! formule de calcul de la contrainte
   Erreur         )
 
 !*************************************************************************
@@ -71,7 +72,7 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   real(DOUBLE)        :: Dt
   integer, intent(in) :: NbProfil
   integer, intent(in) :: NbCouche
-  logical             :: CalcSable
+  logical             :: CalcSable, tau_option
 
   type(COUCHE_T),         dimension(:) , intent(in   )  :: CoucheSed
   real(DOUBLE),           dimension(:) , intent(in   )  :: CVase, CSable
@@ -233,19 +234,22 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
       Endif
 
       ! Contrainte de frottement pour les vase
-      ! MS2018 ==> contrainte efficace avec un alpha = 2 (? a confirmer)
+      ! contrainte efficace avec un alpha = 2 (? a confirmer)
       H = max(W0, Zsl - ProfilCourlis(i)%Z(1,j))
-      !TaH = Rho * Gpes * H * V*V / (Kp*Kp * Rh43)
-      TaH = Rho * Gpes  * V*V / (Kp*Kp * Rh13)
+      if(tau_option) then
+        TaH = Rho * Gpes  * V*V / (Kp*Kp * Rh13)
+      else
+        TaH = Rho * Gpes * H * V*V / (Kp*Kp * Rh43)
+      endif
 
       ! Contrainte et concentration d'equilibre pour les sables
-      !chb_27-02-2008   TaE = Rho * Gpes * V*V / (Kt*Kt * Rh13) * (Kt/Kp)
-      !chb_27-02-2008 Engelund-Hansen prend en compte une contrainte totale et non efficace
-      !MS2018 ==> alpha = 0 dans ce cas (? a confirmer)
+      ! TaE = Rho * Gpes * V*V / (Kt*Kt * Rh13) * (Kt/Kp)
+      ! Engelund-Hansen prend en compte une contrainte totale et non efficace
+      ! alpha = 0 dans ce cas (? a confirmer)
       TaE = Rho * Gpes * V*V / (Kt*Kt * Rh13)
-      !MS2019 glute pour le cas d50 = 0, probleme lecture d50 dans fichier cas ?
+      ! glute pour le cas d50 = 0, probleme lecture d50 dans fichier cas ?
       If (d50.GT.0.0) Then
-        Qv  = 0.05_DOUBLE * sqrt(d50 / Gpes / 1.6_DOUBLE) * &
+        Qv  = 0.05_DOUBLE * sqrt(d50 / (Gpes * (RhoS / Rho - 1))) * &
               Kt * Kt * Rh13 / (Rho*Gpes) * &
               (TaE**W52) / (((RhoS-Rho) * Gpes * d50)**W32)
       Else

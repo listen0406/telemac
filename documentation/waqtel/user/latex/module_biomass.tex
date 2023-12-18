@@ -159,3 +159,13 @@ to describe the processes influencing the evolution of nitric and phosphoric nut
   given by the keyword \telkey{SEDIMENTATION VELOCITY OF NON ALGAL NITROGEN}
   (default = 0~m/s).
 \end{itemize}
+
+\begin{WarningBlock}{Warning:}
+Since release 8.5 and as long as no good solution to implement the treatment of
+sedimentation velocities (N and P) is found, this treatment has
+been commented in the source code so that it is not possible to take them into
+account \emph{in 3D}.
+Thus keywords \telkey{SEDIMENTATION VELOCITY OF ORGANIC PHOSPHORUS} and
+\telkey{SEDIMENTATION VELOCITY OF NON ALGAL NITROGEN} are not taken into account.
+The behaviour is as they would be let to default value = 0~m/s.
+\end{WarningBlock}

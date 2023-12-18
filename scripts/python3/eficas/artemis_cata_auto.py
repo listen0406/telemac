@@ -44,7 +44,11 @@ JdC = JDC_CATA (code = 'ARTEMIS',
 # Catalog entry for the MAP function : c_pre_interfaceBody_mesh
 # =======================================================================
 
+<<<<<<< HEAD
 VERSION_CATALOGUE="V8P4"
+=======
+VERSION_CATALOGUE="V8P5"
+>>>>>>> origin/v8p5
 # -----------------------------------------------------------------------
 COMPUTATION_ENVIRONMENT = PROC(nom= "COMPUTATION_ENVIRONMENT",op = None,
 # -----------------------------------------------------------------------

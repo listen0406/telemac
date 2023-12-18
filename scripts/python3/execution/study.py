@@ -1,25 +1,24 @@
 """
 File containing the Study class that is used to run a steering file
 """
-from os import path, mkdir, sep, chdir, getcwd
+from os import chdir, getcwd, mkdir, path, sep
+from shutil import rmtree
 from time import localtime, strftime
 
 from config import CFGS
-
-from execution.telemac_cas import TelemacCas
-from execution.process import process_lit, process_config, \
-                              process_executable, check_para_tilling, \
-                              process_ecr, process_artnim
-from execution.get import get_mpi_cmd, get_glogeo, get_partel_cmd, \
-                          get_hpc_cmd, get_hpc_depend, get_gretel_cmd, \
-                          get_partitionner
-from execution.run import run_partition, run_code, run_recollection
+from execution.get import (get_glogeo, get_gretel_cmd, get_hpc_cmd,
+                           get_hpc_depend, get_mpi_cmd, get_partel_cmd,
+                           get_partitionner)
 from execution.mascaret_cas import MascaretCas
+from execution.process import (check_para_tilling, process_artnim,
+                               process_config, process_ecr, process_executable,
+                               process_lit)
+from execution.run import run_code, run_partition, run_recollection
 from execution.run_mascaret import create_mascaret_files
-from utils.files import put_file_content, get_file_content, zipsortie, \
-                        remove_directories
-from utils.exceptions import TelemacException
+from execution.telemac_cas import TelemacCas
 from postel.parser_output import get_latest_output_files
+from utils.exceptions import TelemacException
+from utils.files import get_file_content, put_file_content, zipsortie
 
 
 class StudyException(TelemacException):
@@ -114,6 +113,13 @@ class Study():
                                            dico_file=self.dico_file,
                                            check_files=False)
                 self.cas.cas_filename = cas_filename
+            else:
+                val = self.cas.get('parametresGeneraux/optionCourlis')
+                if val is not None:
+                    casfile = self.cas.get('parametresGeneraux/fichierMotCleCourlis')
+                    dicofile = path.join(CFGS.get_root(), "sources", "mascaret", "data",
+                                     "dico_Courlis.txt")
+                    self.cpl_cases['courlis'] = TelemacCas(casfile,dicofile)
 
             chdir(pwd)
             return
@@ -415,6 +421,15 @@ class Study():
                 weir_name = submit.split(';')[1]
             else:
                 weir_name = ''
+        elif self.code_name == 'telemac3d':
+            # section file
+            if 'SECTIONS INPUT FILE' in self.cas.in_files:
+                submit = self.cas.in_files['SECTIONS INPUT FILE']
+                section_name = submit.split(';')[1]
+            else:
+                section_name = ''
+            zone_name = ''
+            weir_name = ''
         else:
             section_name = ''
             zone_name = ''
@@ -740,4 +755,4 @@ class Study():
             # No working dir
             return
         chdir(self.case_dir)
-        remove_directories(self.working_dir)
+        rmtree(self.working_dir)

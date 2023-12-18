@@ -105,6 +105,13 @@
         <translation>Number of breaking time steps</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>NUMBER_OF_SURFACE_ROLLER_TIME_STEPS</source>
+        <translation>Number of surface roller time steps</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>WAVE_GROWTH_LIMITER</source>
         <translation>Wave growth limiter</translation>
     </message>
@@ -185,6 +192,21 @@
         <translation>Baj modeling</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>SURFACE_ROLLERS</source>
+        <translation>Surface rollers</translation>
+    </message>
+    <message>
+        <source>BETA_S_SURFACE_ROLLERS</source>
+        <translation>Beta s surface rollers</translation>
+    </message>
+    <message>
+        <source>BETA_2_SURFACE_ROLLERS</source>
+        <translation>Beta 2 surface rollers</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>TIME_STEP</source>
         <translation>Time step</translation>
     </message>
@@ -621,10 +643,13 @@
         <translation>Ordinates of spectrum printout points</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>NEXT_COMPUTATION</source>
         <translation>Next computation</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>PREVIOUS_COMPUTATION_FILE</source>
         <translation>Previous computation file</translation>
     </message>
@@ -813,6 +838,21 @@
         <translation>Imposed spectra file format</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>TIME_SERIES_COORDINATES_FILE</source>
+        <translation>Time series coordinates file</translation>
+    </message>
+    <message>
+        <source>TIME_SERIES_FILE</source>
+        <translation>Time series file</translation>
+    </message>
+    <message>
+        <source>TIME_SERIES_FILE_FORMAT</source>
+        <translation>Time series file format</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>TIME_UNIT_OF_IMPOSED_SPECTRA_FILE</source>
         <translation>Time unit of imposed spectra file</translation>
     </message>
@@ -909,6 +949,13 @@
         <translation>Breaking</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>SURFACE_ROLLER</source>
+        <translation>Surface roller</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>LIMITER</source>
         <translation>Limiter</translation>
     </message>

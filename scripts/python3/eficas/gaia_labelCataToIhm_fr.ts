@@ -169,6 +169,17 @@
         <translation>Format du fichier des c-vsm resultats</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>TIME_SERIES_FILE</source>
+        <translation>Fichier des series temporelles</translation>
+    </message>
+    <message>
+        <source>TIME_SERIES_FILE_FORMAT</source>
+        <translation>Format du fichier des series temporelles</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>REFERENCE_FILE_FORMAT</source>
         <translation>Format du fichier de reference</translation>
     </message>
@@ -201,6 +212,13 @@
         <translation>Fichier des sections de controle</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>TIME_SERIES_COORDINATES_FILE</source>
+        <translation>Fichier de coordonnees des series temporelles</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>PREVIOUS_SEDIMENTOLOGICAL_COMPUTATION_FILE_FORMAT</source>
         <translation>Format du fichier precedent sedimentologique</translation>
     </message>
@@ -213,10 +231,42 @@
         <translation>Suite de calcul</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>SPINUP_TIME_FOR_BED_UPDATING</source>
+        <translation>Temps de spinup pour la mise a jour du lit</translation>
+    </message>
+    <message>
+        <source>RECORD_NUMBER_FOR_RESTART</source>
+        <translation>Enregistrement pour suite de calcul</translation>
+    </message>
+    <message>
+        <source>RESTART_MODE</source>
+        <translation>Mode suite</translation>
+    </message>
+    <message>
+        <source>RESTART_FILE</source>
+        <translation>Fichier pour suite</translation>
+    </message>
+    <message>
+        <source>RESTART_FILE_FORMAT</source>
+        <translation>Format du fichier pour suite</translation>
+    </message>
+    <message>
+        <source>RESTART_FILE_PRINTOUT_PERIOD</source>
+        <translation>Periode pour les sorties du fichier pour suite</translation>
+    </message>
+    <message>
+        <source>RECORD_NUMBER_IN_RESTART_FILE</source>
+        <translation>Numero de l'enregistrement dans le fichier pour suite</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>VARIABLES_FOR_GRAPHIC_PRINTOUTS</source>
         <translation>Variables pour les sorties graphiques</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>NUMBER_OF_SUB_ITERATIONS</source>
         <translation>Nombre de sous-iterations</translation>
     </message>
@@ -229,6 +279,8 @@
         <translation>Date de l'origine des temps</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>PRESCRIBED_SOLID_DISCHARGES</source>
         <translation>Debits solides imposes</translation>
     </message>
@@ -413,10 +465,13 @@
         <translation>Correction du champ convecteur</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>THETA_IMPLICITATION_FOR_SUSPENSION</source>
         <translation>Theta implicitation pour suspension</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>CLASSES_CRITICAL_SHEAR_STRESS_FOR_MUD_DEPOSITION</source>
         <translation>Contrainte critique de depot de la vase par classe</translation>
     </message>
@@ -513,12 +568,21 @@
         <translation>Secondary currents alpha coefficient</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>MORPHOLOGICAL_FACTOR_ON_TIME_SCALE</source>
         <translation>Facteur morphologique sur l'echelle des temps</translation>
     </message>
     <message>
         <source>MORPHOLOGICAL_FACTOR_ON_BED_EVOLUTION</source>
         <translation>Facteur morphologique sur l'evolution du lit</translation>
+=======
+        <source>MORPHOLOGICAL_FACTOR</source>
+        <translation>Facteur morphologique</translation>
+    </message>
+    <message>
+        <source>OUTPUT_TIME_ACCORDING_TO_MORPHOLOGICAL_FACTOR</source>
+        <translation>Temps de sortie correspondant au facteur morphologique</translation>
+>>>>>>> origin/v8p5
     </message>
     <message>
         <source>MINIMUM_DEPTH_FOR_BEDLOAD</source>
@@ -653,10 +717,13 @@
         <translation>Entrees-sorties, graphiques et listing</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>TIME</source>
         <translation>Temps</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>NON_COHESIVE</source>
         <translation>Non cohesif</translation>
     </message>
@@ -737,6 +804,13 @@
         <translation>Noms</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>RESTART</source>
+        <translation>Reprise de calcul</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>BEDLOAD</source>
         <translation>Charriage</translation>
     </message>

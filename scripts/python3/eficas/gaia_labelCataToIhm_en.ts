@@ -169,6 +169,17 @@
         <translation>C-vsm results file format</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>TIME_SERIES_FILE</source>
+        <translation>Time series file</translation>
+    </message>
+    <message>
+        <source>TIME_SERIES_FILE_FORMAT</source>
+        <translation>Time series file format</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>REFERENCE_FILE_FORMAT</source>
         <translation>Reference file format</translation>
     </message>
@@ -201,6 +212,13 @@
         <translation>Sections input file</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>TIME_SERIES_COORDINATES_FILE</source>
+        <translation>Time series coordinates file</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>PREVIOUS_SEDIMENTOLOGICAL_COMPUTATION_FILE_FORMAT</source>
         <translation>Previous sedimentological computation file format</translation>
     </message>
@@ -213,10 +231,42 @@
         <translation>Computation continued</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>SPINUP_TIME_FOR_BED_UPDATING</source>
+        <translation>Spinup time for bed updating</translation>
+    </message>
+    <message>
+        <source>RECORD_NUMBER_FOR_RESTART</source>
+        <translation>Record number for restart</translation>
+    </message>
+    <message>
+        <source>RESTART_MODE</source>
+        <translation>Restart mode</translation>
+    </message>
+    <message>
+        <source>RESTART_FILE</source>
+        <translation>Restart file</translation>
+    </message>
+    <message>
+        <source>RESTART_FILE_FORMAT</source>
+        <translation>Restart file format</translation>
+    </message>
+    <message>
+        <source>RESTART_FILE_PRINTOUT_PERIOD</source>
+        <translation>Restart file printout period</translation>
+    </message>
+    <message>
+        <source>RECORD_NUMBER_IN_RESTART_FILE</source>
+        <translation>Record number in restart file</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>VARIABLES_FOR_GRAPHIC_PRINTOUTS</source>
         <translation>Variables for graphic printouts</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>NUMBER_OF_SUB_ITERATIONS</source>
         <translation>Number of sub-iterations</translation>
     </message>
@@ -229,6 +279,8 @@
         <translation>Original date of time</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>PRESCRIBED_SOLID_DISCHARGES</source>
         <translation>Prescribed solid discharges</translation>
     </message>
@@ -413,10 +465,13 @@
         <translation>Correction on convection velocity</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>THETA_IMPLICITATION_FOR_SUSPENSION</source>
         <translation>Theta implicitation for suspension</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>CLASSES_CRITICAL_SHEAR_STRESS_FOR_MUD_DEPOSITION</source>
         <translation>Classes critical shear stress for mud deposition</translation>
     </message>
@@ -513,12 +568,21 @@
         <translation>Secondary currents alpha coefficient</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>MORPHOLOGICAL_FACTOR_ON_TIME_SCALE</source>
         <translation>Morphological factor on time scale</translation>
     </message>
     <message>
         <source>MORPHOLOGICAL_FACTOR_ON_BED_EVOLUTION</source>
         <translation>Morphological factor on bed evolution</translation>
+=======
+        <source>MORPHOLOGICAL_FACTOR</source>
+        <translation>Morphological factor</translation>
+    </message>
+    <message>
+        <source>OUTPUT_TIME_ACCORDING_TO_MORPHOLOGICAL_FACTOR</source>
+        <translation>Output time according to morphological factor</translation>
+>>>>>>> origin/v8p5
     </message>
     <message>
         <source>MINIMUM_DEPTH_FOR_BEDLOAD</source>
@@ -641,10 +705,13 @@
         <translation>Input-output, graphics and listing</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>TIME</source>
         <translation>Time</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>NON_COHESIVE</source>
         <translation>Non cohesive</translation>
     </message>
@@ -725,6 +792,13 @@
         <translation>Names</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>RESTART</source>
+        <translation>Restart</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>BEDLOAD</source>
         <translation>Bedload</translation>
     </message>

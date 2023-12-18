@@ -67,6 +67,15 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('eria_par', 'telemac2d', 't2d_thacker-eria_par.cas', cas=cas)
         del cas
 
+        #======================================================================
+        # LIPS run
+        self.add_study('lips_seq', 'telemac2d', 't2d_thacker-lips.cas')
+        # LIPS run in parallel
+        cas = TelemacCas('t2d_thacker-lips.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('lips_par', 'telemac2d', 't2d_thacker-lips_par.cas', cas=cas)
+        del cas
+
 
     def _check_results(self):
         """
@@ -90,6 +99,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('nerd_seq:T2DRES', 'f2d_thacker.slf', eps=[1e-15])
         self.check_epsilons('eria_seq:T2DRES' , 'eria_par:T2DRES',
                             eps=[1e-10])
+        self.check_epsilons('lips_seq:T2DRES' , 'lips_par:T2DRES', eps=[1e-8])
 
         # verification of epsilon with analytic solution
         for name, study in self.studies.items():
@@ -176,10 +186,10 @@ class VnvStudy(AbstractVnvStudy):
 
         # One record every 0.5s i.e. record=9 ~ t=T
         records = [0, 1, 3, 6, 9]
-        time_labels = ['0', 'T/9', 'T/3', '2T/3', 'T']
+        time_labels = ['0', '$T$/9', '$T$/3', '2$T$/3', '$T$']
 
         for idx, record in enumerate(records):
-            time_label = 't='+ time_labels[idx]
+            time_label = '$t$ = '+ time_labels[idx]
 
             # Plot water depth at different times.
             vnv_plot2d(\
@@ -251,7 +261,7 @@ class VnvStudy(AbstractVnvStudy):
         #----------------------------------------------------------------------
         # Accuracy of free surface (1D slice):
         for idx, record in enumerate(records):
-            time_label = 't='+ time_labels[idx]
+            time_label = '$t$ = '+ time_labels[idx]
             vnv_plot1d_polylines(\
                 'FREE SURFACE',
                 res_list,
@@ -565,7 +575,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=size,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_{\\infty}$ on H',
+            y_label='Error $L^{\\infty}$ on $H$',
             fig_name='img/t2d_thacker_error_Linf_H')
 
         vnv_plot1d(\
@@ -575,7 +585,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=size,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_{\\infty}$ on U',
+            y_label='Error $L^{\\infty}$ on $U$',
             fig_name='img/t2d_thacker_error_Linf_U')
 
         vnv_plot1d(\
@@ -585,7 +595,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=size,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_{\\infty}$ on V',
+            y_label='Error $L^{\\infty}$ on $V$',
             fig_name='img/t2d_thacker_error_Linf_V')
 
         # Error L1 timeseries from file:
@@ -596,7 +606,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=size,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_1$ on H',
+            y_label='Error $L^1$ on $H$',
             fig_name='img/t2d_thacker_error_L1_H')
 
         vnv_plot1d(\
@@ -606,7 +616,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=size,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_1$ on U',
+            y_label='Error $L^1$ on $U$',
             fig_name='img/t2d_thacker_error_L1_U')
 
         vnv_plot1d(\
@@ -616,7 +626,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=size,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_1$ on V',
+            y_label='Error $L^1$ on $V$',
             fig_name='img/t2d_thacker_error_L1_V')
 
         # Error L2 timeseries from file:
@@ -627,7 +637,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=size,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_2$ on H',
+            y_label='Error $L^2$ on $H$',
             fig_name='img/t2d_thacker_error_L2_H')
 
         vnv_plot1d(\
@@ -637,7 +647,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=size,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_2$ on U',
+            y_label='Error $L^2$ on $U$',
             fig_name='img/t2d_thacker_error_L2_U')
 
         vnv_plot1d(\
@@ -647,7 +657,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=size,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_2$ on V',
+            y_label='Error $L^2$ on $V$',
             fig_name='img/t2d_thacker_error_L2_V')
 
         # Bar plots of time integrated errors
@@ -659,9 +669,9 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar(\
             errors_H_tf,
             fig_size=size,
-            legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+            legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
             x_labels=res_labels,
-            fig_title='Errors on H integrated in time',
+            fig_title='Errors on $H$ integrated in time',
             y_scale='log',
             fig_name="img/t2d_thacker_errors_timeintegral_H",
             annotate=True)
@@ -669,9 +679,9 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar(\
             errors_U_tf,
             fig_size=size,
-            legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+            legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
             x_labels=res_labels,
-            fig_title='Errors on U integrated in time',
+            fig_title='Errors on $U$ integrated in time',
             y_scale='log',
             fig_name="img/t2d_thacker_errors_timeintegral_U",
             annotate=True)
@@ -679,9 +689,9 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar(\
             errors_V_tf,
             fig_size=size,
-            legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+            legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
             x_labels=res_labels,
-            fig_title='Errors on V integrated in time',
+            fig_title='Errors on $V$ integrated in time',
             y_scale='log',
             fig_name="img/t2d_thacker_errors_timeintegral_V",
             annotate=True)
@@ -791,9 +801,9 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar(\
             errors_H_tf,
             fig_size=(10, 4),
-            legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+            legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
             x_labels=res_labels,
-            fig_title='Errors on H at $t=T$',
+            fig_title='Errors on $H$ at $t = T$',
             y_scale='log',
             fig_name="img/t2d_thacker_errors_H_tf",
             annotate=True)
@@ -801,9 +811,9 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar(\
             errors_U_tf,
             fig_size=(10, 4),
-            legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+            legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
             x_labels=res_labels,
-            fig_title='Errors on U at $t=T$',
+            fig_title='Errors on $U$ at $t = T$',
             y_scale='log',
             fig_name="img/t2d_thacker_errors_U_tf",
             annotate=True)
@@ -811,9 +821,9 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar(\
             errors_V_tf,
             fig_size=(10, 4),
-            legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+            legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
             x_labels=res_labels,
-            fig_title='Errors on V at $t=T$',
+            fig_title='Errors on $V$ at $t = T$',
             y_scale='log',
             fig_name="img/t2d_thacker_errors_V_tf",
             annotate=True)

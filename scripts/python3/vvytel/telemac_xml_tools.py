@@ -13,10 +13,12 @@ r"""@author TELEMAC-MASCARET Consortium
 #    Global dictionnaries to avoid having to read these more than once
 #    The keys are the full path to the dictionnaries and therefore
 #        allows for <root> and <version> to change
-from os import path, mkdir, listdir, environ, utime
-from utils.files import copy_file
-from utils.exceptions import TelemacException
+import shutil
+from os import environ, listdir, mkdir, path, utime
+
 from postel.parser_output import get_latest_output_files
+from utils.exceptions import TelemacException
+
 
 def copy_cas(cas_file, new_cas_file, module, modifs):
     """
@@ -29,9 +31,10 @@ def copy_cas(cas_file, new_cas_file, module, modifs):
     @param modifs (dict) dict where the key is the keyword
                   to modify and value the one to apply
     """
-    from execution.telemac_cas import TelemacCas
-    from datetime import datetime
     import time
+    from datetime import datetime
+
+    from execution.telemac_cas import TelemacCas
     dico_file = path.join(environ['HOMETEL'],
                           'sources',
                           module,
@@ -110,10 +113,10 @@ def copy_file_to_valid_dir(cas, valid_dir):
             for fle in listdir(path.join(cas_dir, val)):
                 if fle == val:
                     continue
-                copy_file(path.join(cas_dir, val, fle),
-                          path.join(valid_dir, val))
+                shutil.copy2(path.join(cas_dir, val, fle),
+                             path.join(valid_dir, val))
         else:
-            copy_file(path.join(cas_dir, val), valid_dir)
+            shutil.copy2(path.join(cas_dir, val), valid_dir)
 
     return sortie_files
 ###############################################################################

@@ -74,7 +74,9 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
+      USE DECLARATIONS_WAQTEL, ONLY : IND_O2
       USE INTERFACE_TELEMAC2D
+      USE OUT_HISTORY, ONLY : HISTPERIOD,YAHIST
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
@@ -87,6 +89,8 @@
       DOUBLE PRECISION HHH,HIH,HAH,XMAX
       DOUBLE PRECISION, PARAMETER :: EPSS=1.E-10
       DOUBLE PRECISION LPRDTIME,RESTE,SEUIL
+      
+      LOGICAL LEOHIS,LEOCALC
 !
       INTRINSIC MAX,SQRT,CEILING
 !
@@ -138,6 +142,14 @@
           IF(LEO)COMPLEO=COMPLEO+1
         ENDIF
       ENDIF
+      
+!     CHECK IF TIME SERIES OUTPUT IS NEEDED
+      IF(YAHIST) THEN
+        CALL HISTPERIOD('T2D   ',AT,LEOHIS)
+      ELSE
+        LEOHIS = .FALSE.
+      ENDIF
+      LEOCALC = LEO.OR.LEOHIS
 !
 !-----------------------------------------------------------------------
 !
@@ -230,14 +242,14 @@
 !-----------------------------------------------------------------------
 !
 !     NO PRINTOUT REQUIRED (LISTING OR RESULT FILE): EXITS
-      IF(.NOT.(LEO.OR.IMP)) GO TO 1000
+      IF(.NOT.(LEOCALC.OR.IMP)) GO TO 1000
 !
 !
 !=======================================================================
 ! COMPUTES CELERITY (IN FU, SEE BLOCK: VARSOR)
 !=======================================================================
 !
-      IF((LEO.AND.SORLEO(3)).OR.(IMP.AND.SORIMP(3))) THEN
+      IF((LEOCALC.AND.SORLEO(3)).OR.(IMP.AND.SORIMP(3))) THEN
         CALL CPSTVC(ZF,FU)
         DO N=1,NPOIN
           FU%R(N) = SQRT ( GRAV * MAX(H%R(N),0.D0) )
@@ -248,7 +260,7 @@
 ! COMPUTES FREE SURFACE ELEVATION (= H + ZF, IN FV)
 !=======================================================================
 !
-      IF((LEO.AND.SORLEO(5)).OR.(IMP.AND.SORIMP(5))) THEN
+      IF((LEOCALC.AND.SORLEO(5)).OR.(IMP.AND.SORIMP(5))) THEN
         CALL CPSTVC(ZF,FV)
         DO N=1,NPOIN
           FV%R(N) = H%R(N)+ZF%R(N)
@@ -259,7 +271,7 @@
 ! COMPUTES FROUDE NUMBER
 !=======================================================================
 !
-      IF((LEO.AND.SORLEO(7)).OR.(IMP.AND.SORIMP(7))) THEN
+      IF((LEOCALC.AND.SORLEO(7)).OR.(IMP.AND.SORIMP(7))) THEN
         CALL CPSTVC(ZF,T2)
         DO N=1,NPOIN
           HHH = MAX( H%R(N) , 1.D-8 )
@@ -271,7 +283,7 @@
 ! COMPUTES FLOWRATE
 !=======================================================================
 !
-      IF((LEO.AND.SORLEO(8)).OR.(IMP.AND.SORIMP(8))) THEN
+      IF((LEOCALC.AND.SORLEO(8)).OR.(IMP.AND.SORIMP(8))) THEN
         CALL CPSTVC(ZF,T3)
         DO N=1,NPOIN
           T3%R(N) = SQRT (U%R(N)**2 + V%R(N)**2) * H%R(N)
@@ -282,7 +294,7 @@
 ! RETRIEVING LONGITUDINAL DISPERSION
 !=======================================================================
 !
-      IF(((LEO.AND.SORLEO(12)).OR.(IMP.AND.SORIMP(12)))
+      IF(((LEOCALC.AND.SORLEO(12)).OR.(IMP.AND.SORIMP(12)))
      &   .AND.ITURB.EQ.2) THEN
         DO N=1,NPOIN
 !         RETRIEVING KL (SEE SUBROUTINE DISPER) AND ADDING PROPNU.
@@ -295,7 +307,7 @@
 ! COMPUTES FLOWRATE ALONG X
 !=======================================================================
 !
-      IF((LEO.AND.SORLEO(13)).OR.(IMP.AND.SORIMP(13))) THEN
+      IF((LEOCALC.AND.SORLEO(13)).OR.(IMP.AND.SORIMP(13))) THEN
         CALL CPSTVC(ZF,T4)
         DO N=1,NPOIN
           T4%R(N)=H%R(N)*U%R(N)
@@ -306,7 +318,7 @@
 ! COMPUTES FLOWRATE ALONG Y
 !=======================================================================
 !
-      IF((LEO.AND.SORLEO(14)).OR.(IMP.AND.SORIMP(14))) THEN
+      IF((LEOCALC.AND.SORLEO(14)).OR.(IMP.AND.SORIMP(14))) THEN
         CALL CPSTVC(ZF,T5)
         DO N=1,NPOIN
           T5%R(N)=H%R(N)*V%R(N)
@@ -317,7 +329,7 @@
 ! COMPUTES SPEED
 !=======================================================================
 !
-      IF((LEO.AND.SORLEO(15)).OR.(IMP.AND.SORIMP(15))) THEN
+      IF((LEOCALC.AND.SORLEO(15)).OR.(IMP.AND.SORIMP(15))) THEN
         CALL OS( 'X=N(Y,Z)' , X=T6 , Y=U , Z=V )
       ENDIF
 !
@@ -325,10 +337,10 @@
 ! LAGRANGIAN DRIFTS
 !=======================================================================
 !
-      IF((LEO.AND.SORLEO(20)).OR.(IMP.AND.SORIMP(20))) THEN
+      IF((LEOCALC.AND.SORLEO(20)).OR.(IMP.AND.SORIMP(20))) THEN
         IF(LT.EQ.0) CALL OS('X=0     ',X=T7)
       ENDIF
-      IF((LEO.AND.SORLEO(21)).OR.(IMP.AND.SORIMP(21))) THEN
+      IF((LEOCALC.AND.SORLEO(21)).OR.(IMP.AND.SORIMP(21))) THEN
         IF(LT.EQ.0) CALL OS('X=0     ',X=T8)
       ENDIF
 !
@@ -336,7 +348,7 @@
 ! COMPUTES COURANT NUMBER
 !=======================================================================
 !
-      IF((LEO.AND.SORLEO(22)).OR.(IMP.AND.SORIMP(22))) THEN
+      IF((LEOCALC.AND.SORLEO(22)).OR.(IMP.AND.SORIMP(22))) THEN
 !                             IELM
         CALL CFLPSI(T9,U,V,DT,11,MESH,MSK,MASKEL)
         CALL MAXI(XMAX,IMAX,T9%R,NPOIN)
@@ -349,7 +361,7 @@
 ! COMPUTES FRICTION SPEED
 !=======================================================================
 !
-      IF((LEO.AND.SORLEO(31)).OR.(IMP.AND.SORIMP(31))) THEN
+      IF((LEOCALC.AND.SORLEO(31)).OR.(IMP.AND.SORIMP(31))) THEN
         CALL CPSTVC(CF,T7)
         DO N=1,NPOIN
           T7%R(N) = SQRT(0.5D0*CF%R(N)*(U%R(N)**2+V%R(N)**2))
@@ -379,11 +391,22 @@
 !
       J = ADR_TRAC+NTRAC+2*NPERIAF+VARCL%N
       DO I = 1,NADVAR
-        IF((LEO.AND.SORLEO(J)).OR.(IMP.AND.SORIMP(J))) THEN
+        IF((LEOCALC.AND.SORLEO(J)).OR.(IMP.AND.SORIMP(J))) THEN
           CALL AD_GET_TELEMAC2D(I,ADVAR%ADR(I)%P)
           J = J + 1
         ENDIF
       ENDDO
+!
+!=======================================================================
+! COMPUTES PERCENTAGE OF OXYGEN SATURATION
+!=======================================================================
+!
+      IF((LEO.AND.SORLEO(42)).OR.(IMP.AND.SORIMP(42))) THEN
+        CALL CPSTVC(ZF,T12)
+        DO N=1,NPOIN
+          T12%R(N) = T%ADR(IND_O2)%P%R(N)/CSO2%R(N)*100.D0
+        ENDDO
+      ENDIF
 !
 !=======================================================================
 !

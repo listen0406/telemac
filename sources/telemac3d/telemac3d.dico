@@ -23,10 +23,10 @@
 / AIDE1 : Help in English (LaTeX syntax)
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
-/ INTEGER INDEX USED: 1-37,39-43,45-77,79-82,84-87,89-92,95-101,103-127 OUT OF 119
-/ REAL INDEX USED: 1-6,8-26,28-42,51-69,71-107 OUT OF  96
-/ LOGICAL INDEX USED: 1-2,5-23,31-34,51-51,58-61,68-72,75-87,90-93 OUT OF  52
-/ STRING INDEX USED: 1-4,6-11,13-14,16-23,28-35,41-47,50-53,55-79,83-95,98-98,100-103 OUT OF  82
+/ INTEGER INDEX USED: 1-40,42-43,45-77,79-82,84-87,89-92,95-101,103-127 OUT OF 119
+/ REAL INDEX USED: 1-6,8-42,51-107 OUT OF  98
+/ LOGICAL INDEX USED: 1-2,5-27,31-34,51-51,58-61,68-72,75-87,90-93 OUT OF  56
+/ STRING INDEX USED: 1-4,6-11,13-14,16-23,28-53,55-60,62-79,83-95,98-98,100-103 OUT OF  88
 /
 /-------------------------------------------------------------------------------
 ////////////////////////////////////////////////////////////////////////
@@ -644,6 +644,29 @@ Possible choices are:
 \item MED     : MED double precision format based on HDF5.
 \end{itemize}'
 /
+NOM = 'FICHIER DE COORDONNEES DES SERIES TEMPORELLES'
+NOM1 = 'TIME SERIES COORDINATES FILE'
+TYPE = STRING
+INDEX = 36
+TAILLE = 1
+SUBMIT = 'T3DCOO-READ;T3DCOO;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DCOO)\%NAME'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
+NIVEAU = 0
+AIDE =
+'Nom du fichier contenant les coordonnees des points et les intervalles
+de temps ou les series temporelles sont extraites dans le
+\telkey{FICHIER DES SERIES TEMPORELLES} (2D ou 3D).'
+AIDE1 =
+'Name of the file containing points coordinates and periods of time
+where time series are extracted in the \telkey{TIME SERIES FILE}
+(2D or 3D).'
+/
 ////////////////////////////////////////////////////////////////////////
 ///// 1.3-OUTPUT
 ////////////////////////////////////////////////////////////////////////
@@ -825,7 +848,9 @@ CHOIX =
 'P4="variable privee 4"';
 'US="vitesse de Stokes suivant l axe des x (m/s)"';
 'VS="vitesse de Stokes suivant l axe des y (m/s)"';
-'WS="vitesse de Stokes suivant l axe des z (m/s)"'
+'WS="vitesse de Stokes suivant l axe des z (m/s)"';
+'CSO2="concentration de saturation en oxygene (mgO2/l)"';
+'O2SAT="pourcentage de saturation en oxygene (\%)"'
 CHOIX1 =
 'U="velocity along x axis (m/s)"';
 'V="velocity along y axis (m/s)"';
@@ -853,7 +878,9 @@ CHOIX1 =
 'P4="private variable 4"';
 'US="Stokes velocity along x axis (m/s)"';
 'VS="Stokes velocity along y axis (m/s)"';
-'WS="Stokes velocity along z axis (m/s)"'
+'WS="Stokes velocity along z axis (m/s)"';
+'CSO2="oxygen saturation concentration (mgO2/l)"';
+'O2SAT="percentage of oxygen saturation (\%)"'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -895,7 +922,9 @@ melange ;
 \item P4  : variable privee 4 ;
 \item US  : vitesse de Stokes suivant l''axe des $x$ (m/s) ;
 \item VS  : vitesse de Stokes suivant l''axe des $y$ (m/s) ;
-\item WS  : vitesse de Stokes suivant l''axe des $z$ (m/s).
+\item WS  : vitesse de Stokes suivant l''axe des $z$ (m/s) ;
+\item CSO2 : concentration de saturation en oxygene (mgO2/l) ;
+\item O2SAT : pourcentage de saturation en oxygene (\%).
 \end{itemize}'
 AIDE1 =
 'Names of variables to be written in the
@@ -924,7 +953,9 @@ AIDE1 =
 \item P4 : private variable 4,
 \item US : Stokes velocity along $x$ axis (m/s),
 \item VS : Stokes velocity along $y$ axis (m/s),
-\item WS : Stokes velocity along $z$ axis (m/s).
+\item WS : Stokes velocity along $z$ axis (m/s),
+\item CSO2: oxygen saturation concentration (mgO2/l),
+\item O2SAT: percentage of oxygen saturation (\%).
 \end{itemize}'
 /
 NOM = 'VARIABLES POUR LES SORTIES GRAPHIQUES 2D'
@@ -976,7 +1007,9 @@ CHOIX =
 'MSURF="norme de la vitesse en surface (m/s)"';
 'TASURFi="TAi conc des traceurs en surface, i numero du traceur"';
 'TASURF*="TA concentrations des traceurs en surface de 1 a 9"';
-'TASURF**="TA concentrations des traceurs en surface de 10 a 99"'
+'TASURF**="TA concentrations des traceurs en surface de 10 a 99"';
+'CSO2="concentration de saturation en oxygene moyenne (mgO2/l)"';
+'O2SAT="pourcentage de saturation en oxygene moyen (\%)"'
 CHOIX1 =
 'U="depth averaged velocity along x axis (m/s)"';
 'V="depth averaged velocity along y axis (m/s)"';
@@ -1018,7 +1051,9 @@ CHOIX1 =
 'MSURF="magnitude of velocity at the surface (m/s)"';
 'TASURFi="TAi conc for tracers at the surface, i is the tracer number"';
 'TASURF*="TA concentrations for tracers at the surface from 1 to 9"';
-'TASURF**="TA concentrations for tracers at the surface from 10 to 99"'
+'TASURF**="TA concentrations for tracers at the surface from 10 to 99"';
+'CSO2="depth averaged oxygen saturation concentration (mgO2/l)"';
+'O2SAT="depth averaged percentage of oxygen saturation (\%)"'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -1074,7 +1109,9 @@ Les possibilites offertes sont les suivantes :
 \item MSURF : norme de la vitesse en surface (m/s) ;
 \item TASURFi : TAi conc des traceurs en surface, i numero du traceur ;
 \item TASURF* : TA concentrations des traceurs en surface de 1 a 9 ;
-\item TASURF** : TA concentrations des traceurs en surface de 10 a 99.
+\item TASURF** : TA concentrations des traceurs en surface de 10 a 99 ;
+\item CSO2 : concentration de saturation en oxygene moyenne (mgO2/l) ;
+\item O2SAT : pourcentage de saturation en oxygene moyen (\%).
 \end{itemize}'
 AIDE1 =
 'Names of variables that may be written in the
@@ -1125,7 +1162,9 @@ elevation during the computation (m),
 \item TASURFi: TAi conc for tracers at the surface, i is the tracer
 number,
 \item TASURF*: TA conc for tracers at the surface from 1 to 9,
-\item TASURF**: TA conc for tracers at the surface from 10 to 99.
+\item TASURF**: TA conc for tracers at the surface from 10 to 99,
+\item CSO2: depth averaged oxygen saturation concentration (mgO2/l),
+\item O2SAT: depth averaged percentage of oxygen saturation (\%).
 \end{itemize}'
 /
 NOM = 'PERIODE POUR LES SORTIES GRAPHIQUES'
@@ -1241,7 +1280,7 @@ NOM1 = 'FORMATTED RESULTS FILE'
 TYPE = STRING
 INDEX = 75
 TAILLE = 1
-SUBMIT = 'T3DRFO-WRITE;T3DRFO;FACUL;ASC;ECR;PARAL'
+SUBMIT = 'T3DRFO-WRITE;T3DRFO;FACUL;ASC;ECR;SCAL'
 DEFAUT = ''
 DEFAUT1 = ''
 MNEMO = 'T3D\_FILES(T3DRFO)\%NAME'
@@ -1400,6 +1439,124 @@ l''utilisateur.'
 AIDE1 =
 'Formatted file of results 6 available to the user.'
 /
+NOM = 'FICHIER DES SERIES TEMPORELLES 2D'
+NOM1 = '2D TIME SERIES FILE'
+TYPE = STRING
+INDEX = 37
+TAILLE = 1
+SUBMIT = 'T3DHI2-WRITE;T3DHI2;FACUL;BIN;ECR;HISTORY'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DHI2)\%NAME'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 0
+AIDE =
+'Nom du fichier dans lequel les series temporelles 2D sont ecrites
+aux points definis dans le
+\telkey{FICHIER DE COORDONNEES DES SERIES TEMPORELLES}.'
+AIDE1 =
+'Name of the file into which 2D time series are written at the points
+defined in the \telkey{TIME SERIES COORDINATES FILE}.'
+/
+NOM = 'FORMAT DU FICHIER DES SERIES TEMPORELLES 2D'
+NOM1 = '2D TIME SERIES FILE FORMAT'
+TYPE = STRING
+INDEX = 39
+TAILLE = 1
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
+MNEMO = 'T3D\_FILES(T3DHI2)\%FMT'
+CHOIX =
+'SERAFIN';
+'SERAFIND';
+'MED'
+CHOIX1 =
+'SERAFIN';
+'SERAFIND';
+'MED'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 0
+AIDE =
+'Format du \telkey{FICHIER DES SERIES TEMPORELLES 2D}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}'
+AIDE1 =
+'Format of the \telkey{2D TIME SERIES FILE}. Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}'
+/
+NOM = 'FICHIER DES SERIES TEMPORELLES 3D'
+NOM1 = '3D TIME SERIES FILE'
+TYPE = STRING
+INDEX = 38
+TAILLE = 1
+SUBMIT = 'T3DHI3-WRITE;T3DHI3;FACUL;BIN;ECR;HISTORY'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DHI3)\%NAME'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 0
+AIDE =
+'Nom du fichier dans lequel les series temporelles 3D sont ecrites
+aux points definis dans le
+\telkey{FICHIER DE COORDONNEES DES SERIES TEMPORELLES}.'
+AIDE1 =
+'Name of the file into which 3D time series are written at the points
+defined in the \telkey{TIME SERIES COORDINATES FILE}.'
+/
+NOM = 'FORMAT DU FICHIER DES SERIES TEMPORELLES 3D'
+NOM1 = '3D TIME SERIES FILE FORMAT'
+TYPE = STRING
+INDEX = 40
+TAILLE = 1
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
+MNEMO = 'T3D\_FILES(T3DHI3)\%FMT'
+CHOIX =
+'SERAFIN';
+'SERAFIND';
+'MED'
+CHOIX1 =
+'SERAFIN';
+'SERAFIND';
+'MED'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 0
+AIDE =
+'Format du \telkey{FICHIER DES SERIES TEMPORELLES 3D}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}'
+AIDE1 =
+'Format of the \telkey{3D TIME SERIES FILE}. Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}'
+/
 ////////////////////////////////////////////////////////////////////////
 /////// 1.3.2-LISTING
 ////////////////////////////////////////////////////////////////////////
@@ -1528,6 +1685,85 @@ l''ecriture des resultats dans le listing.'
 AIDE1 =
 'Determines the number of time steps after which the results
 are first written into the listing.'
+/
+////////////////////////////////////////////////////////////////////////
+/////// 1.3.3-CONTROL SECTION
+////////////////////////////////////////////////////////////////////////
+NOM = 'FICHIER DES SECTIONS DE CONTROLE'
+NOM1 = 'SECTIONS INPUT FILE'
+TYPE = STRING
+INDEX = 48
+TAILLE = 1
+SUBMIT = 'NSCS-READ;T3DSEC;FACUL;ASC;LIT;SECTION'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES\%ADR(T3DSEC)'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'SECTION DE CONTROLE'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'CONTROL SECTION'
+NIVEAU = 1
+AIDE =
+'Fichier des sections de controle, partitionne.'
+AIDE1 =
+'Sections input file, partitioned.'
+/
+NOM = 'FICHIER DE SORTIE DES SECTIONS DE CONTROLE'
+NOM1 = 'SECTIONS OUTPUT FILE'
+TYPE = STRING
+INDEX = 49
+TAILLE = 1
+SUBMIT = 'NSEO-WRITE;T3DSEO;FACUL;ASC;ECR;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES\%ADR(T3DSEO)'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'SECTION DE CONTROLE'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'CONTROL SECTION'
+NIVEAU = 1
+AIDE =
+'Fichier de sortie des sections de controle, ecrit par le maitre.'
+AIDE1 =
+'Sections output file, written by the master.'
+/
+NOM = 'IMPRESSION DU CUMUL DES FLUX'
+NOM1 = 'PRINTING CUMULATED FLOWRATES'
+TYPE = LOGICAL
+INDEX = 25
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'CUMFLO'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'SECTION DE CONTROLE'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'CONTROL SECTION'
+NIVEAU = 0
+AIDE =
+'Impression du flux cumule a travers les sections de controle.'
+AIDE1 =
+'Printing the cumulated flowrates through control sections.'
+/
+NOM = 'CALCUL COMPATIBLE DES FLUX'
+NOM1 = 'COMPATIBLE COMPUTATION OF FLUXES'
+TYPE = LOGICAL
+INDEX = 26
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'COMFLU'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'SECTION DE CONTROLE'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'CONTROL SECTION'
+NIVEAU = 0
+AIDE =
+'Flux a travers les sections de controle, calcul compatible
+avec l impermeabilite sous forme faible.'
+AIDE1 =
+'Flowrates through control sections, computation compatible
+with the weak formulation of no-flux boundary condition.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 1.4-RESTART
@@ -2088,6 +2324,24 @@ boundary conditions).
 Also used with drogues, heat exchange with atmosphere,
 chaining with DELWAQ.'
 /
+NOM = 'TEMPS INITIAL'
+NOM1 = 'INITIAL TIME'
+TYPE = REAL
+INDEX = 70
+TAILLE = 1
+DEFAUT = 0.
+DEFAUT1 = 0.
+MNEMO = 'AT0'
+RUBRIQUE =
+'PARAMETRES GENERAUX';'TEMPS';''
+RUBRIQUE1 =
+'GENERAL PARAMETERS';'TIME';''
+NIVEAU = 0
+AIDE =
+'Temps initial de la simulation (en secondes).'
+AIDE1 =
+'Initial time of the computation (in seconds).'
+/
 ////////////////////////////////////////////////////////////////////////
 ///// 2.2-LOCATION
 ////////////////////////////////////////////////////////////////////////
@@ -2312,6 +2566,7 @@ RUBRIQUE =
 'VERTICALE';'';''
 RUBRIQUE1 =
 'VERTICAL';'';''
+NIVEAU = 0
 AIDE =
 'Volume minimal des elements 3D exprime en m$^3$.'
 AIDE1 =
@@ -2329,6 +2584,7 @@ RUBRIQUE =
 'VERTICALE';'';''
 RUBRIQUE1 =
 'VERTICAL';'';''
+NIVEAU = 1
 AIDE =
 'Distance minimale entre plans pres du fond.
 Seulement pour les plans de type \telfile{TRANSF\_PLANE\%I(...)} = 3.'
@@ -2348,6 +2604,7 @@ RUBRIQUE =
 'VERTICALE';'';''
 RUBRIQUE1 =
 'VERTICAL';'';''
+NIVEAU = 1
 AIDE =
 'Distance minimale entre plans pres de la surface libre.
 Seulement pour les plans de type \telfile{TRANSF\_PLANE\%I(...)} = 3.'
@@ -2367,6 +2624,7 @@ RUBRIQUE =
 'VERTICALE';'';''
 RUBRIQUE1 =
 'VERTICAL';'';''
+NIVEAU = 1
 AIDE =
 'Hauteur minimale sous laquelle les elements 3D sont traites comme
 ecrases.
@@ -3322,9 +3580,9 @@ DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = 'FREE\_ATMO'
 RUBRIQUE =
-'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'METEOROLOGIE'
 RUBRIQUE1 =
-'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+'HYDRODYNAMICS';'PHYSICAL PARAMETERS';'METEOROLOGY'
 NIVEAU = 1
 AIDE =
 'Indique si le fichier de donnees atmospheriques (ASCII ou binaire)
@@ -4179,6 +4437,62 @@ AIDE1 =
 'Sets the value for flow rate on flow
 rate-imposed bed boundaries.'
 /
+NOM = 'OPTION POUR LES FRONTIERES DOUCES'
+NOM1 = 'OPTION FOR SOFT BOUNDARIES'
+TYPE = INTEGER
+INDEX = 38
+TAILLE = 2
+MNEMO = 'OPT\_SOFT'
+CHOIX =
+'0="Pas une frontiere douce"';
+'1="Methode 1. Proportionnel a la vitesse"';
+'2="Methode 2. Proportionnel au carre de la vitesse"'
+CHOIX1 =
+'0="Not a soft boundary"';
+'1="Method 1. Proportional to the speed"';
+'2="Method 2. Proportional to the square of speed"'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'HYDRODYNAMIQUE';'CONDITIONS AUX LIMITES';''
+RUBRIQUE1 =
+'HYDRODYNAMICS';'BOUNDARY CONDITIONS';''
+NIVEAU = 1
+AIDE =
+'On donne un entier par frontiere liquide.
+Les choix possibles sont :
+\begin{itemize}
+\item 0 : Pas une frontiere douce ;
+\item 1 : Methode 1. Proportionnel a la vitesse ;
+\item 2 : Methode 2. Proportionnel au carre de la vitesse.
+\end{itemize}'
+AIDE1 =
+'One integer per liquid boundary is given.
+Possible choices are:
+\begin{itemize}
+\item 0: Not a soft boundary ,
+\item 1: Method 1. Proportional to the speed,
+\item 2: Method 2. Proportional to the square of speed.
+\end{itemize}'
+/
+NOM = 'COEFFICIENT POUR LES FRONTIERES DOUCES'
+NOM1 = 'COEFFICIENT FOR SOFT BOUNDARIES'
+TYPE = REAL
+INDEX = 27
+TAILLE = 2
+MNEMO = 'COEF\_SOFT'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'HYDRODYNAMIQUE';'CONDITIONS AUX LIMITES';''
+RUBRIQUE1 =
+'HYDRODYNAMICS';'BOUNDARY CONDITIONS';''
+NIVEAU = 1
+AIDE =
+'Valeurs des coefficients pour chaque frontiere douce.'
+AIDE1 =
+'Values of the coefficients for each soft boundary.'
+/
 ////////////////////////////////////////////////////////////////////////
 ///// 5.3-INITIALIZATION
 ////////////////////////////////////////////////////////////////////////
@@ -4769,8 +5083,6 @@ TAILLE = 1
 DEFAUT = 5
 DEFAUT1 = 5
 MNEMO = 'SCHCVI'
-APPARENCE =
-'DYNLIST'
 CHOIX =
 '0="PAS DE CONVECTION"';
 '1="CARACTERISTIQUES"';
@@ -4789,6 +5101,8 @@ CHOIX1 =
 '5="EXPLICIT + MURD SCHEME PSI"';
 '13="LEO POSTMA FOR TIDAL FLATS"';
 '14="N-SCHEME FOR TIDAL FLATS"'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'CONVECTION'
 RUBRIQUE1 =
@@ -5764,9 +6078,16 @@ RUBRIQUE1 =
 'HYDRODYNAMICS';'TIDAL FLATS INFO';''
 NIVEAU = 0
 AIDE =
-'Fixe la valeur minimale de $H$.'
+'Fixe la valeur minimale de $H$.
+Seulement utilise avec
+\telkey{OPTION DE TRAITEMENT DES BANCS DECOUVRANTS} = 2 i.e.
+gel des elements decouvrants (zones de bancs decouvrants sont masquees)
+ou avec \telkey{ELEMENTS MASQUES PAR L''UTILISATEUR} = OUI.'
 AIDE1 =
-'Sets the minimum water depth value $H$.'
+'Sets the minimum water depth value $H$.
+Only used with \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 2
+i.e. dry elements are frozen (tidal flats area are masked)
+or with \telkey{ELEMENTS MASKED BY USER} = YES.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 5.6-TIDES
@@ -5816,6 +6137,31 @@ AIDE1 =
 'File name for the binary database 2 of tidal harmonic
 constants. In the case of the OSU satellite altimetry model (TPXO type),
 this file should be for tidal velocities, for instance u\_tpxo7.2.'
+/
+NOM = 'VITESSES DANS BASE BINAIRE 2 DE DONNEES DE MAREE'
+NOM1 = 'VELOCITIES IN BINARY DATABASE 2 FOR TIDE'
+TYPE = LOGICAL
+INDEX = 24
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'VIT\_IN\_T3DBB2'
+RUBRIQUE =
+'MAREES';'';''
+RUBRIQUE1 =
+'TIDES';'';''
+NIVEAU = 1
+AIDE =
+'Indique si la \telkey{BASE BINAIRE 2 DE DONNEES DE MAREE} contient
+des vitesses ou circulations (h fois vitesses).
+Pour les solutions de l OSU, laisser a la valeur par defaut NON
+(circulation).
+Pour HAMTIDE, choisir OUI.'
+AIDE1 =
+'Indicates if \telkey{BINARY DATABASE 2 FOR TIDE} contains
+velocities or circulations (h times velocities).
+For OSU solutions, let default value NO (circulation).
+For HAMTIDE, choose YES.'
 /
 NOM = 'SYSTEME GEOGRAPHIQUE'
 NOM1 = 'GEOGRAPHIC SYSTEM'
@@ -6027,15 +6373,16 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'Composantes de vitesses initiales calculees a partir des
-solutions de maree de l OSU (ex TPXO).
+solutions de maree de l OSU (ex TPXO) ou HAMTIDE.
 Prendre NON pour eviter une initialisation avec des vitesses de maree
 trop grandes.
-Pour les solutions de marees provenant de l OSU uniquement (ex TPXO).'
+Pour les solutions de marees provenant de l OSU (ex TPXO) ou
+HAMTIDE uniquement.'
 AIDE1 =
 'Initial velocity components computed from a tidal solution from
-OSU (e.g. TPXO).
+OSU (e.g. TPXO) or HAMTIDE.
 NO to prevent from an initialisation with too big tidal velocities.
-For tidal solutions coming from OSU only (e.g. TPXO).'
+For tidal solutions coming from OSU (e.g. TPXO) or HAMTIDE only.'
 /
 NOM = 'HAUTEUR MINIMALE POUR LES CONDITIONS INITIALES DE COURANTS'
 NOM1 = 'MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES INITIAL CONDITIONS'
@@ -6060,6 +6407,27 @@ AIDE1 =
 velocities are computed.
 Otherwise, the velocity components are equal to 0.
 For tidal solutions coming from OSU only (e.g. TPXO).'
+/
+NOM = 'PRESSION ATMOSPHERIQUE AUX FRONTIERES A MAREE'
+NOM1 = 'ATMOSPHERIC PRESSURE AT TIDAL BOUNDARIES'
+TYPE = LOGICAL
+INDEX = 27
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'PRESSBC'
+RUBRIQUE =
+'MAREES';'';''
+RUBRIQUE1 =
+'TIDES';'';''
+NIVEAU = 1
+AIDE =
+'Prise en compte de la pression atmospherique au niveau de l imposition
+de maree.
+Methode du barometre inverse pour le calcul du decalage.'
+AIDE1 =
+'Take in account atmospheric pressure at tidal boundary conditions.
+Inverted barometer method used to compute the shift.'
 /
 ////////////////////////////////////////////////////////////////////////
 /////// 5.6.1-PHYSICAL PARAMETERS
@@ -8140,8 +8508,6 @@ NOM1 = 'PRECONDITIONING FOR DIFFUSION OF TRACERS'
 TYPE = INTEGER
 INDEX = 28
 TAILLE = 2
-APPARENCE =
-'DYNLIST'
 MNEMO = 'SLVDTA(ITRAC)\%PRECON'
 CHOIX =
 '0="AUCUN"';
@@ -9580,7 +9946,7 @@ meshes and domains can be different,
 \end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.2-TOMAWAC
+///// 9.1-TOMAWAC
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FICHIER DES PARAMETRES DE TOMAWAC'
 NOM1 = 'TOMAWAC STEERING FILE'
@@ -9645,7 +10011,7 @@ bottom friction. You need a fine mesh around the bottom to
 be precise.'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.3-WAQTEL
+///// 9.2-WAQTEL
 ////////////////////////////////////////////////////////////////////////
 NOM = 'PROCESSUS DE QUALITE D''EAU'
 NOM1 = 'WATER QUALITY PROCESS'
@@ -9722,7 +10088,7 @@ AIDE1 =
 (local ones of \telemac{3d}-\waqtel not those of DELWAQ).'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.4-DELWAQ
+///// 9.3-DELWAQ
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FICHIER DE COMMANDE DELWAQ'
 NOM1 = 'DELWAQ STEERING FILE'
@@ -10046,7 +10412,7 @@ AIDE1 =
 'Triggers the output of salinity for DELWAQ.'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.5-GAIA
+///// 9.4-GAIA
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FICHIER DES PARAMETRES DE GAIA'
 NOM1 = 'GAIA STEERING FILE'
@@ -10068,7 +10434,7 @@ AIDE1 =
 '\gaia parameter file in case of internal coupling.'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.6-KHIONE
+///// 9.5-KHIONE
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FICHIER DES PARAMETRES DE KHIONE'
 NOM1 = 'KHIONE STEERING FILE'

@@ -1,6 +1,6 @@
-!                  ****************************
-                   SUBROUTINE BEDLOAD_AVALANCHE
-!                  ****************************
+!                   ****************************
+                    SUBROUTINE BEDLOAD_AVALANCHE
+!                   ****************************
 !
      & (QSC,RATIO_SAND,XMVS,DZFDX,DZFDY,CALFA,SALFA)
 !

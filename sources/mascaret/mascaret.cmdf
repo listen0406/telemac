@@ -306,6 +306,9 @@ files:
   ModulesTracer|m_stock_tracer_i.f90
   ModulesTracer|m_tracer_i.f90
   ModulesCourlis|m_profil_courlis_t.f90
+  ModulesCourlis|m_profil_utils.f90
+  ModulesCourlis|m_profil_simple.f90
+  ModulesCourlis|m_profil_evolution.f90
   ModulesCourlis|m_couche_t.f90
   ModulesCourlis|m_bilan_flux_t.f90
   ModulesCourlis|m_bilan_masse_t.f90

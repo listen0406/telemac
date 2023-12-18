@@ -129,6 +129,13 @@
         <translation>Temperature de l'eau</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>WATER_SALINITY</source>
+        <translation>Salinite de l'eau</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>VEGETAL_RESPIRATION_R</source>
         <translation>Respiration vegetale r</translation>
     </message>

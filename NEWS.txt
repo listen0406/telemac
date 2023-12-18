@@ -1,11 +1,169 @@
+<<<<<<< HEAD
 Release V8P4R0 (01/12/2022)
 ===========================
 
 <<<<<<< HEAD
+=======
+Release V8P5R0 (01/12/2023)
+===========================
+
+COURLIS: fix wrong integration of historical numerical scheme for bedload from
+now named adaptative scheme, add a new one "Finite Volume Upwind scheme" and a
+new option to define control cells of the scheme chosen (colocated with
+hydraulic or staggered).
+New keywords for COURLIS:
+ - SCHEMA NUMERIQUE POUR LE CHARRIAGE to choose the numerical scheme for
+bedload
+ - DEFINITION DES VOLUMES DE CONTROLE POUR LE CHARRIAGE to choose the
+definition of control cells
+
+WAQTEL: fix reaeration + degassing enabled for O2 in 2D
+
+WAQTEL: fix wrong implementation of 3D equations in EUTRO, BIOMASS and O2:
+- benthic flux applied at the bottom layer (EUTRO+O2)
+- reaeration + degassing enabled (EUTRO+O2)
+- unit consistency (EUTRO+O2)
+- temporary disabling of sedimentation velocities for N, P (EUTRO+BIOMASS)
++ Organic Load (EUTRO)
+
+WAQTEL: fix wrong implementation of 3D equations in MICROPOL
+
+GAIA: Add a new test case to check the cohesive erosion and deposition
+fluxes with an analytical solution
+
+BIEF: fix the overflow of paraco message tags
+
+PYTHON: fix the generation of the API and Hermes Python wrappers when using the
+latest versions of F2PY (1.24.x and above).
+
+PYTHON: New option for compile_telemac.py --check that checks the coding
+convention (replacing check_code.sh)
+
+PYTHON: Correctiong telemac_file.get_horizontal_slices was not working with
+float + issue in code
+
+KHIONE: Kills wrong thermal term from ice cover to water
+
+TELAPY: Correcting issue for mpi_get when on interface point
+
+PYTHON: If a rotation is asked with run_telfile.py alter the velocity is rotated
+
+KHIONE: seeding deactivated when water temperature is higher than 0
+
+TELEMAC-2D/WAQTEL: fix call to METEO at initial time step when coupling
+TELEMAC-2D with WAQTEL
+
+STBTEL: fix a long-standing regression that prevented dry elements from being
+suppressed since V7P0
+
+TELEMAC-2D/TELEMAC-3D: new keyword INITIAL TIME (default = 0.)
+to enable to change it outside CONDIN and CONDIM subroutines
+
+TOMAWAC : There mustn't be bottom friction for infinite depth.
+
+WAQTEL: fix computation of air density in thermal exchange formula in 3D
+(exchange_with_atmosphere.f)
+
+TELEMAC-3D: fix tracers not initialised correctly if continuing a 2D computation
+
+TELEMAC-3D: fix the loss of accuracy when continuing computation with
+k-epsilon or k-omega turbulence model + hydrostatic version
+
+TELEMAC-3D: fix the loss of accuracy when continuing computation with
+k-omega turbulence model
+
+Python: fix errors with latest versions of NumPy and Matplotlib
+
+TELEMAC-3D: fix the loss of accuracy when continuing computation with
+Spalart-Allmaras turbulence model
+
+TOMAWAC: add surface rollers energy balance
+New keywords:
+ - SURFACE ROLLERS
+ - NUMBER OF SURFACE ROLLER TIME STEPS
+ - BETA S SURFACE ROLLERS
+ - BETA 2 SURFACE ROLLERS
+
+TELEMAC-2D/TELEMAC-3D: new keyword ATMOSPHERIC PRESSURE AT TIDAL BOUNDARIES
+(Inverted barometer effect)
+
+GAIA: remove "_GAIA" suffixes from most subroutines and functions, especially
+those originally imported from SISYPHE.
+
+TELEMAC-2D/TELEMAC-3D: soft boundaries to prevent unrealistic jetting flows
+at open boundaries
+
+TELEMAC-3D/TOMAWAC: faster three-dimensional coupling between TELEMAC and TOMAWAC
+(30% speed up of Rip test case)
+
+MASCARET: New option for storing results
+
+COURLIS: Add a new option for bottom evolution with uniform erosion and uniform
+deposition with:
+ - New keywords:
+   - to activate it: OPTION FOR PROFILE EVOLUTION = 2 (historic
+option is 1 and is kept by default)
+   - to define width of erosion on the cross-section by imposing an "elevation
+for erosion":
+     IMPOSED ELEVATION FOR EROSION or FILE FOR IMPOSED ELEVATIONS FOR EROSION
+ - specific "planimetrage" functions have been developped for this option in
+order to optimize calculation time
+ - Documentation and VnV with 2 test-cases
+
+TELEMAC-2D/TELEMAC-3D: time optimisation when using BINARY ATMOSPHERIC DATA FILE
+provided that it follows the format expected by METEO_TELEMAC module
+
+TELEMAC-3D: control sections in 3D from bottom to free surface
+using depth averaged velocity components
+
+TELEMAC-2D/TELEMAC-3D/TOMAWAC/GAIA: time series files to save results
+at selected points and periods of time with different frequencies
+from classical graphic printout period
+
+COURLIS: for suspension transport, new option for effective shear stress
+formula (with or without approximation H ~ Rh).
+
+BIEF: fix shift index when reading BINARY ATMOSPHERIC DATA FILE and using
+GET_DATA_VALUE subroutine from METEO_TELEMAC module
+
+WAQTEL: new law to compute oxygen saturation concentration (Benson and Krause)
+depending on water temperature and salinity
+
+WAQTEL: new variables oxygen saturation concentration (CSO2) and percentage
+of oxygen saturation (O2SAT) in result files (TELEMAC-2D and TELEMAC-3D)
+
+GAIA: original date and hour of time now come from TELEMAC.
+Deleted GAIA keywords:
+- ORIGINAL DATE OF TIME
+- ORIGINAL HOUR OF TIME
+
+Python: Add a pretel script to construct the spectrum on the boundary
+of a domain for a TOMAWAC calculation
+
+COURLIS: add 3 new test-cases and complete VnV with epsilons and a new VnV
+documentation
+
+TELEMAC-2D/TELEMAC-3D: new harmonic constants database HAMTIDE model available
+to compute tidal boundary conditions and initial conditions
+New keyword: VELOCITIES IN BINARY DATABASE 2 FOR TIDE
+
+TELEMAC-3D: keyword VELOCITY VERTICAL PROFILES available when prescribing
+velocities at open boundaries (and not only flow rates)
+
+BIEF: new formulation U.grad(psi) U.grad(F) for vector in Finite Elements in 2D
+
+TELEMAC-3D: read bottom friction from the FILE FOR 2D CONTINUATION rather than
+from the GEOMETRY FILE if 2D CONTINUATION = YES
+
+TELEMAC-2D/TELEMAC-3D: fix securing HBOR to be positive (tide + TOMAWACT3D)
+
+GAIA: RESTART MODE for GAIA like in TELEMAC-2D and TELEMAC-3D
+
+>>>>>>> origin/v8p5
 GAIA: Add a feature to skip bed updates in a first period of the simulation.
 New keyword: SPINUP TIME FOR BED UPDATING.
 
-TELEMAC3D: TELEMAC-3D was not correctly giving the wind to TOMAWAC.
+TELEMAC-3D: TELEMAC3D was not correctly giving the wind to TOMAWAC.
 It was using TOM2TEL instead of TEL2TOM.
 
 Python: Fix url of Corine Land Cover (CLC) database and possibility to use

@@ -383,8 +383,8 @@ subroutine PLANMA         ( &
         condition_courlis = abs(varsed(isec)) > absolute_clip
       else
         condition_courlis = .false.
-      endif
-
+     endif
+     !
       if ( Temps .EQ. TempsInitial .OR. condition_courlis ) then ! PU2017: Changement du critere sur le planimetrage
 
 
@@ -472,7 +472,7 @@ subroutine PLANMA         ( &
          else
            condition_courlis = .false.
          endif
-
+         !
          if ( Temps .EQ. TempsInitial .OR. condition_courlis ) then ! PU2017: Changement du critere sur le planimetrage
            profil_gauche = IDT(isec)
            profil_droit  = IDT(isec) + 1
@@ -561,8 +561,8 @@ subroutine PLANMA         ( &
            condition_courlis = abs(varsed(isec)) > absolute_clip
          else
            condition_courlis = .false.
-         endif
-
+        endif
+        !
          if ( Temps .EQ. TempsInitial .OR. condition_courlis ) then ! PU2017: Changement du critere sur le planimetrage
 
            XD(isec) = ( X(isec+1) + X(isec) ) / 2._DOUBLE

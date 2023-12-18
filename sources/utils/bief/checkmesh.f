@@ -136,7 +136,7 @@
 !-----------------------------------------------------------------------
 !
       IF(STOP_ERROR) THEN
-        WRITE(LU,*) 'ISSUE DETECTED WHILE CHECING THE MESH'
+        WRITE(LU,*) 'ISSUE DETECTED WHILE CHECKING THE MESH'
         CALL PLANTE(1)
         STOP
       ENDIF

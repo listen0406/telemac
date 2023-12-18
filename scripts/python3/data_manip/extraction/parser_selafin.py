@@ -257,7 +257,7 @@ def get_neighbours_slf(ikle, meshx, meshy, showbar=True):
                     insiders.update({(elem[k], elem[(k+1) % 3]): [i, j]})
                     del bounders[(elem[k], elem[(k+1) % 3])]
         ibar = 0
-        neighbours = - np.ones((len(ikle), 3), dtype=np.int)
+        neighbours = - np.ones((len(ikle), 3), dtype=int)
         for elem, i in zip(ikle, range(len(ikle))):
             for k in [0, 1, 2]:
                 ibar += 1

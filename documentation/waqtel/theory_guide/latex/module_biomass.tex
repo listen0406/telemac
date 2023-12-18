@@ -228,7 +228,8 @@ Tracer $\#$2: assimilable mineral phosphorus
 Tracer $\#$3: non-assimilable phosphorus
 
 \begin{equation}
-  F([POR]) = fp(1-dtp) DP [PHY] - k_1 g_2 [POR] - F_{POR}.
+%  F([POR]) = fp(1-dtp) DP [PHY] - k_1 g_2 [POR] - F_{POR}.
+  F([POR]) = fp(1-dtp) DP [PHY] - k_1 g_2 [POR].
 \end{equation}
 
 Tracer $\#$4: assimilable mineral nitrogen
@@ -240,7 +241,8 @@ Tracer $\#$4: assimilable mineral nitrogen
 Tracer $\#$5: non-assimilable nitrogen
 
 \begin{equation}
-  F([NOR]) = fn (1- dtn) DP [PHY] - k_2 g_2 [NOR] - F_{NOR},
+%  F([NOR]) = fn (1- dtn) DP [PHY] - k_2 g_2 [NOR] - F_{NOR},
+  F([NOR]) = fn (1- dtn) DP [PHY] - k_2 g_2 [NOR],
 \end{equation}
 
 with $C_1$ = [PHY], $C_2$ = [PO$_4$], $C_3$ = [POR], $C_4$ = [NO$_3$] and $C_5$ = [NOR],
@@ -255,9 +257,11 @@ are written as (only non-zero terms are included):
   \begin{array}{ccccc}
     CP-DP & 0 & 0 & 0 & 0 \\ %\hdashline[2pt/2pt]
     fp (dtp DP -CP) & 0 &  k_1 g_2 & 0 & 0 \\ %\hdashline[2pt/2pt]
-    fp (1-dtp) DP   & 0 & -k_1 g_2 -W_{POR} & 0 & 0 \\ %\hdashline[2pt/2pt]
+%    fp (1-dtp) DP   & 0 & -k_1 g_2 -W_{POR} & 0 & 0 \\ %\hdashline[2pt/2pt]
+    fp (1-dtp) DP   & 0 & -k_1 g_2 & 0 & 0 \\ %\hdashline[2pt/2pt]
     fn (dtn DP -CP) & 0 &        0 & 0 &  k_2 g_2 \\ %\hdashline[2pt/2pt]
-    fn (1-dtn) DP   & 0 &        0 & 0 & -k_2 g_2 - W_{NOR}
+%    fn (1-dtn) DP   & 0 &        0 & 0 & -k_2 g_2 - W_{NOR}
+    fn (1-dtn) DP   & 0 &        0 & 0 & -k_2 g_2
   \end{array}
 \right)
 \end{equation}
@@ -276,3 +280,10 @@ $$
 The terms $\lambda_i^0$ and $\mu_i^0$ are zero for every $i$.\\
 
 Divisions by 86,400 are performed to scale down time to one second.
+
+\begin{WarningBlock}{Warning:}
+Since release 8.5 and as long as no good solution to implement the treatment of
+sedimentation velocities (N and P) is found, this treatment has been commented
+in the source code so that it is not possible to take them into account
+\emph{in 3D}.
+\end{WarningBlock}

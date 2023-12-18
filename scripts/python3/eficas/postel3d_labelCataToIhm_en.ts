@@ -21,6 +21,13 @@
         <translation>Fortran file</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>PARALLEL_PROCESSORS</source>
+        <translation>Parallel processors</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>NUMBER_OF_FIRST_RECORD_FOR_CROSS_SECTIONS</source>
         <translation>Number of first record for cross sections</translation>
     </message>
@@ -149,10 +156,13 @@
         <translation>Dictionary</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>PARALLEL_PROCESSORS</source>
         <translation>Parallel processors</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>COMPUTATION_ENVIRONMENT</source>
         <translation>Computation environment</translation>
     </message>

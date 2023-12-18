@@ -6,56 +6,34 @@
      &  NGEO , NSEC2,NSEC3,NSEC11,NSEC12)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2         09/08/89    J-C GALLAND  (LNH)
+!   STBTEL V5P2
 !***********************************************************************
 !
-!     FONCTION  :  LECTURE DU FICHIER DE LA GEOMETRIE CREE PAR SUPERTAB
+!brief    Parsing geometry file created by the SUPERTAB mesh generator
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   X,Y          |<-- | COORDONNEES DU MAILLAGE .
-! |   IKLE         |<-- | LISTE DES POINTS DE CHAQUE ELEMENT
-! |   NCOLOR       |<-- | TABLEAU DES COULEURS DES POINTS DU MAILLAGE
-! |   TITRE        |<-- | TITRE DU MAILLAGE
-! |   TRAV1,2      |<-->| TABLEAUX DE TRAVAIL
-! |   NPOIN1       | -->| NOMBRE TOTAL DE POINTS
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        | -->| TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       | -->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       | -->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |  FICH:         |    |
-! |    NRES        |--> | NUMERO DU CANAL DU FICHIER DE SERAFIN
-! |    NGEO       |--> | NUMERO DU CANAL DU FICHIER MAILLEUR
-! |    NLIM      |--> | NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
-! |    NFO1      |--> | NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
-! |  SECT:         |    |
-! |    NSEC11      |--> | INDICATEUR DU SECTEUR CONTENANT LES NOEUDS
-! |                |    | (LECTURE EN SIMPLE PRECISION)
-! |    NSEC12      |--> | INDICATEUR DU SECTEUR CONTENANT LES NOEUDS
-! |                |    | (LECTURE EN DOUBLE PRECISION)
-! |    NSEC2       |--> | INDICATEUR DU SECTEUR CONTENANT LES ELEMENTS
-! |    NSEC3       |--> | INDICATEUR DU SECTEUR CONTENANT LE TITRE
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
-! APPELE PAR : STBTEL
-! APPEL DE : -
-!***********************************************************************
-!
-!    LISTE DES ENREGISTREMENTS DU FICHIER GEOMETRIQUE:
-!             (DOCUMENTION: NOTICE SUPERTAB)
-!
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| X,Y       |-->| Mesh coordinates
+!| IKLE      |<->| Connectivity
+!| NCOLOR    |<--| Array of node colours
+!| TITRE     |<->| Title of the study
+!| TRAV1,2   |<->| Working arrays
+!| MESH      |<--| Mesh
+!| NDP       |-->| Number of nodes per element
+!| NPOIN     |<--| Total number of nodes in the mesh
+!| NELEM     |<--| Total number of element in the mesh
+!| NPMAX     |-->| Actual size of the node-based x and y arrays
+!|           |   | (npmax = npoin + 0.1*nelem)
+!| NELMAX    |-->| Actual size of the element6based arrays
+!|           |   | (nelmax = nelem + 0.2*nelem)
+!| NRES      |-->| Index refering to the serafin file
+!| NGEO      |-->| Index refering to the mesh generator file
+!| NLIM      |-->| Index refering to the dynam file
+!| NFO1      |-->| Index refering to the triangle trigrid file
+!| NSEC11    |-->| File pointer to nodes (single precision)
+!| NSEC12    |-->| File pointer to nodes (double precision)
+!| NSEC2     |-->| File pointer to elements
+!| NSEC3     |-->| File pointers to the title
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NPOIN,NELMAX
@@ -80,7 +58,7 @@
       INTRINSIC DBLE
 !
 !=======================================================================
-!   INITIALISATION
+!     INITIALISATION
 !=======================================================================
 !
       INDIC1 = 0
@@ -95,8 +73,7 @@
       ENDDO
 !
 !=======================================================================
-! LECTURE SEQUENTIELLE DU FICHIER ET RECHERCHE DES INDICATEURS
-! NSEC1 , NSEC2 ET NSEC3
+!     SEQUENTIAL PARSING IN PARTICULAR INDICES NSEC1, NSEC2 AND NSEC3
 !=======================================================================
 !
  10   READ(NGEO,1000,ERR=110,END=120) BLANC,MOINS1
@@ -108,7 +85,7 @@
         GOTO 20
 !
 !=======================================================================
-! LECTURE DU TITRE DU MAILLAGE
+!     PARSING OF THE TITLE
 !=======================================================================
 !
       ELSE IF (NSEC.EQ.NSEC3) THEN
@@ -117,10 +94,10 @@
  25     FORMAT(A80)
 !
 !=======================================================================
-! LECTURE DES COORDONNEES ET DE LA COULEUR DES POINTS
+!     PARSING OF THE COORDINATES AND OF NODE COLOURS
 !=======================================================================
 !
-! LECTURE EN SIMPLE PRECISION
+!     PARSING IN SINGLE PRECISION
 !
       ELSE IF (NSEC.EQ.NSEC11) THEN
         INDIC1 = 1
@@ -128,7 +105,7 @@
         DO I=1,NPOIN1
           READ(NGEO,35,ERR=110,END=120) NSEC,N1,N2,NCOLOI,X1,Y1
 !
-! PASSAGE EN DOUBLE PRECISION
+!     PARSING IN DOUBLE PRECISION
 !
           X(NSEC) = DBLE(X1)
           Y(NSEC) = DBLE(Y1)
@@ -139,7 +116,7 @@
 !
         GOTO 50
 !
-! LECTURE EN DOUBLE PRECISION
+!     PARSING DOUBLE PRECISION
 !
       ELSE IF (NSEC.EQ.NSEC12) THEN
         INDIC1 = 1
@@ -158,7 +135,7 @@
         GOTO 50
 !
 !=======================================================================
-! LECTURE DE IKLE
+!       PARSING OF THE IKLE
 !=======================================================================
 !
       ELSE IF (NSEC.EQ.NSEC2) THEN

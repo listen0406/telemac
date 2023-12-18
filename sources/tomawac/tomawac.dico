@@ -1,8 +1,8 @@
 &DYN
-/ INTEGER INDEX USED: 1-51 OUT OF  51
-/ REAL INDEX USED: 1-96 OUT OF  96
-/ LOGICAL INDEX USED: 1-2,5-24 OUT OF 22
-/ STRING INDEX USED: 1-15,17-17,23-27,31-32,34-36,39-47,50-51,100-101 OUT OF 39
+/ INTEGER INDEX USED: 1-52 OUT OF  52
+/ REAL INDEX USED: 1-98 OUT OF  98
+/ LOGICAL INDEX USED: 1-2,5-24,97 OUT OF  23
+/ STRING INDEX USED: 1-15,17-17,23-32,34-36,39-47,50-51,100-101 OUT OF  42
 /
 /---SYSTEME-TELEMAC------------------------------TOMAWAC-------------
 /
@@ -1164,6 +1164,22 @@ DEPTH-INDUCED BREAKING DISSIPATION\\
 COEFFICIENT FOR THE BREAKING TIME STEPS
 \end{CommentBlock}'
 
+NOM = 'NOMBRE DE SOUS-PAS DE TEMPS POUR LE ROULEAU'
+NOM1 = 'NUMBER OF SURFACE ROLLER TIME STEPS'
+TYPE = INTEGER
+INDEX = 52
+MNEMO = 'SUBSTEP\_SURFROL'
+TAILLE= 1
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE =
+'TERMES SOURCES';'SURFACE ROLLER'
+RUBRIQUE1 =
+'SOURCE TERMS';'SURFACE ROLLER'
+NIVEAU = 0
+AIDE = 'Nombre de sous pas de temps pour l energie de rouleau'
+AIDE1 = 'Number of time steps for surface rollers.'
+
 NOM = 'LIMITEUR DE CROISSANCE'
 NOM1 = 'WAVE GROWTH LIMITER'
 TYPE = INTEGER
@@ -1830,6 +1846,55 @@ if its value is 1, BAJ choice proposed by Laugel (2013).
  \begin{CommentBlock}{Related keywords}
 CONSIDERATION OF SOURCE TERMS
 \end{CommentBlock}'
+
+
+NOM = 'ROLLERS SURFACE'
+NOM1 = 'SURFACE ROLLERS'
+TYPE = LOGICAL
+INDEX = 97
+MNEMO = 'SURF\_ROL'
+TAILLE= 1
+DEFAUT = .FALSE.
+DEFAUT1 = .FALSE.
+RUBRIQUE = 'PARAMETRES GENERAUX';'DIVERS'
+RUBRIQUE1 = 'GENERAL PARAMETERS';'MISCELLANEOUS'
+NIVEAU = 1
+AIDE = 'Translate to the laguange of Moliere'
+AIDE1 = 'Switches surface rollers on'
+
+NOM = 'BETA S ROLLERS SURFACE'
+NOM1 = 'BETA S SURFACE ROLLERS'
+TYPE = REAL
+INDEX = 97
+MNEMO = 'BETA\_S\_SURFROL'
+TAILLE= 1
+DEFAUT = 0.1D0
+DEFAUT1 = 0.1D0
+RUBRIQUE =
+'TERMES SOURCES';'SURFACE ROLLER'
+RUBRIQUE1 =
+'SOURCE TERMS';'SURFACE ROLLER'
+NIVEAU = 0
+AIDE = 'Parametre beta\_s pour le calcul de la dissipation par rouleau'
+AIDE1 = 'Beta\_s parameter to influence the
+dissipation of surface rollers '
+
+NOM = 'BETA 2 ROLLERS SURFACE'
+NOM1 = 'BETA 2 SURFACE ROLLERS'
+TYPE = REAL
+INDEX = 98
+MNEMO = 'BETA\_2\_SURFROL'
+TAILLE= 1
+DEFAUT = 1.0D0
+DEFAUT1 = 1.0D0
+RUBRIQUE =
+'TERMES SOURCES';'SURFACE ROLLER'
+RUBRIQUE1 =
+'SOURCE TERMS';'SURFACE ROLLER'
+NIVEAU = 0
+AIDE = 'Parametre Beta\_2 pour le calcul de la dissipation par rouleau'
+AIDE1 = 'Beta\_2 parameter to influence the
+dissipation of surface rollers '
 
 NOM = 'PAS DE TEMPS'
 NOM1 = 'TIME STEP'
@@ -4250,7 +4315,10 @@ CHOIX = 'M0="variance totale  (m2)"';
 'TPR8="Periode de pic de Read ordre 8  (s)"';
 'PRI="tableau prive  (?)"';
 'BETA="taux de deferlement  (-)"';
-'BETAWC="taux de moutonnement  (-)"'
+'BETAWC="taux de moutonnement  (-)"';
+'SRE="Energie de rouleau (m3/s2)"';
+'DBR="Dissipation par deferlement (m2/s)"';
+'DSR="Surface roller dissipation  (m3/s3)"'
 CHOIX1 = 'M0="Total variance  (m2)"';
 'HM0="Spectral significant wave height  (m)"';
 'DMOY="Mean wave direction  (deg)"';
@@ -4286,7 +4354,11 @@ CHOIX1 = 'M0="Total variance  (m2)"';
 'TPR8="Peak period by Read method of order 8  (s)"';
 'PRI="Private table  (?)"';
 'BETA="Breaking waves rate (-)"';
-'BETAWC="White capping rate  (-)"'
+'BETAWC="White capping rate  (-)"';
+'SRE="Surface roller energy  (m3/s2)"';
+'DBR="Wave breaking dissipation  (m2/s)"';
+'DSR="Surface roller dissipation  (m3/s3)"'
+
 COMPOSE=','
 /APPARENCE = 'packing IS XmPACK_COLUMN';
 /    'numColumns IS 26';'LISTE IS EDITABLE'
@@ -4333,8 +4405,11 @@ TPD  : Periode de pic discrete
 TPR5 : Periode de pic de Read ordre 5
 TPR8 : Periode de pic de Read ordre 8
 PRI  : tableau prive
-BETA : coefficient de deferlement
-BETAWC : coefficient de moutonnement
+BETA : taux de deferlement
+BETAWC : taux de moutonnement
+SRE  : Energie de rouleau
+DBR  : Dissipation par deferlement 
+DSR  : Dissipation par rouleau
 **Mots-cles associes :**
 FICHIER DES RESULTATS 2D
 NUMERO DE LA PREMIERE ITERATION POUR LES SORTIES GRAPHIQUES
@@ -4376,8 +4451,11 @@ RESULTS FILE. The available variables are as follows
 \item TPR5 : Peak period by Read method of order 5
 \item TPR8 : Peak period by Read method of order 8
 \item PRI  : Private table
-\item BETA : Breaking waves coefficient
-\item BETAWC : White Capping coefficient
+\item BETA : Breaking waves rate
+\item BETAWC : White Capping rate
+\item SRE  : Surface roller Energy
+\item DBR  : Wave breaking dissipation
+\item DSR  : Surface roller dissipation
 \end{itemize}
  \begin{CommentBlock}{Related keywords}
 2D RESULTS FILE\\
@@ -4618,7 +4696,7 @@ ORDINATES OF SPECTRUM PRINTOUT POINTS\\
 2D RESULTS FILE\\
 PUNCTUAL RESULTS FILE
 \end{CommentBlock}'
-
+/
 NOM = 'FICHIER DES RESULTATS 2D'
 NOM1 = '2D RESULTS FILE'
 TYPE = STRING
@@ -5945,6 +6023,87 @@ TIME UNIT OF IMPOSED SPECTRA FILE
 TIME SHIFT OF IMPOSED SPECTRA FILE
 FILE WITH COORDINATES OF SPECTRA TO IMPOSE
 \end{CommentBlock}'
+
+NOM = 'FICHIER DE COORDONNEES DES SERIES TEMPORELLES'
+NOM1 = 'TIME SERIES COORDINATES FILE'
+TYPE = STRING
+INDEX = 28
+TAILLE = 1
+SUBMIT = 'WACCOO-READ;WACCOO;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'WAC\_FILES(WACCOO)\%NAME'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
+NIVEAU = 0
+AIDE =
+'Nom du fichier contenant les coordonnees des points et les intervalles
+de temps ou les series temporelles sont extraites dans le
+\telkey{FICHIER DES SERIES TEMPORELLES}.'
+AIDE1 =
+'Name of the file containing points coordinates and periods of time
+where time series are extracted in the \telkey{TIME SERIES FILE}.'
+/
+NOM = 'FICHIER DES SERIES TEMPORELLES'
+NOM1 = 'TIME SERIES FILE'
+TYPE = STRING
+INDEX = 29
+TAILLE = 1
+SUBMIT = 'WACHI2-WRITE;WACHI2;FACUL;BIN;ECR;HISTORY'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'WAC\_FILES(WACHI2)\%NAME'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 0
+AIDE =
+'Nom du fichier dans lequel les series temporelles 2D sont ecrites
+aux points definis dans le
+\telkey{FICHIER DE COORDONNEES DES SERIES TEMPORELLES}.'
+AIDE1 =
+'Name of the file into which 2D time series are written at the points
+defined in the \telkey{TIME SERIES COORDINATES FILE}.'
+/
+NOM = 'FORMAT DU FICHIER DES SERIES TEMPORELLES'
+NOM1 = 'TIME SERIES FILE FORMAT'
+TYPE = STRING
+INDEX = 30
+TAILLE = 1
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
+MNEMO = 'WAC\_FILES(WACHI2)\%FMT'
+CHOIX =
+'SERAFIN';
+'SERAFIND';
+'MED'
+CHOIX1 =
+'SERAFIN';
+'SERAFIND';
+'MED'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 0
+AIDE =
+'Format du \telkey{FICHIER DES SERIES TEMPORELLES}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}'
+AIDE1 =
+'Format of the \telkey{TIME SERIES FILE}. Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}'
 
 NOM = 'UNITE DE TEMPS DU FICHIER DES SPECTRES IMPOSES'
 NOM1 = 'TIME UNIT OF IMPOSED SPECTRA FILE'

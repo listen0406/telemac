@@ -102,26 +102,21 @@ class HermesFile():
         logging.basicConfig(level=i_log)
         self.logger.setLevel(i_log)
 
-        self._fformat = fformat.encode('utf-8') + b' '*(8 - len(fformat))
+        self._fformat = fformat.ljust(8).encode('utf-8')
         self.file_name = file_name
         self.boundary_file = boundary_file
 
         try:
-            self.logger.debug("Loading hermes f2py module")
+            self.logger.debug("Loading Hermes extension module")
             import _hermes
         except Exception as execpt:
-            if sys.platform.startswith('linux'):
-                ext = 'so'
-            elif sys.platform.startswith('win'):
-                ext = 'dll'
-            else:
-                raise TelemacException('Error: unsupported Operating System!')
+            from importlib import machinery
             raise TelemacException(
-                'Error: unable to load the dynamic library '
-                + '_hermes.' + ext
-                + '\nYou can check the environment variable:'
-                + ' PYTHONPATH'
-                + '\n'+str(execpt))
+                f'{str(execpt)}\n'
+                'Error: unable to load the extension module '
+                f'_hermes{machinery.EXTENSION_SUFFIXES[0]}\n'
+                'You can check the environment variable PYTHONPATH')
+
         HermesFile._hermes = sys.modules['_hermes']
 
         if 'r' in access:
@@ -148,7 +143,7 @@ class HermesFile():
                           self._fformat,
                           self.openmode)
         self.my_id, self.error = \
-            HermesFile._hermes.open_mesh(self._fformat,
+            HermesFile._hermes.open_mesh(np.array(self._fformat),
                                          self.file_name,
                                          self.openmode)
         if fformat in ['SERAFIN', 'SERAFIND']:
@@ -160,7 +155,7 @@ class HermesFile():
                               self._fformat,
                               self.file_name,
                               self.openmode)
-            self._errror = \
+            self._error = \
                 HermesFile._hermes.open_bnd(self._fformat,
                                             self.boundary_file,
                                             self.my_id,
@@ -263,7 +258,7 @@ class HermesFile():
         title, self.error = HermesFile._hermes.get_mesh_title(self._fformat,
                                                               self.my_id)
 
-        return title.decode('utf-8')
+        return title.ljust(80).decode('utf-8')
 
     def get_mesh_date(self):
         """
@@ -708,21 +703,22 @@ class HermesFile():
         @param var_name Name for each variable
         @param var_unit Unit for each variable
         """
-        if len(title) > 80:
-            tmp_title = title[:80].encode('utf-8')
+        mesh_title = title[:80].ljust(80).encode('utf-8')
+
+        numpy_version = tuple(map(int, np.__version__.split('.')[:3]))
+        vars = None
+        if numpy_version < (1, 22, 0):
+            vars = ''
+            for var, unit in zip(var_name, var_unit):
+                vars += f'{var.ljust(16)}{unit.ljust(16)}'
         else:
-            tmp_title = title.encode('utf-8') + b' '*(80-len(title))
-        tmp_var_name = [b' ']*32*nvar
-        for i, (var, unit) in enumerate(zip(var_name, var_unit)):
-            for j, varj in enumerate(var):
-                tmp_var_name[i*32+j] = varj.encode('utf-8')
-            for j, unitj in enumerate(unit):
-                tmp_var_name[i*32+16+j] = unitj.encode('utf-8')
+            vars = []
+            for var, unit in zip(var_name, var_unit):
+                vars.append(f'{var.ljust(16)}{unit.ljust(16)}')
 
         self.logger.debug("Writing header information")
-        self.error = HermesFile._hermes.set_header(
-            self._fformat, self.my_id,
-            tmp_title, tmp_var_name, nvar)
+        self.error = HermesFile._hermes.set_header(self._fformat, self.my_id,
+                                                   mesh_title, vars, nvar)
 
     def set_mesh(self, mesh_dim, typ_elem, ndp, nptfr, nptir, nelem, npoin,
                  ikles, ipobo, knolg, coordx, coordy, nplan, date,
@@ -949,7 +945,7 @@ class HermesFile():
         string += 'Generic info' + '\n'
         string += '*'*32 + '\n'
 
-        string += "Title: %s\n" % self.get_mesh_title()[1:72]
+        string += "Title: %s\n" % self.get_mesh_title()[0:72]
         date = self.get_mesh_date()
         string += "Date: %d/%d/%d %dH%dM%dS\n" % (date[2], date[1], date[0],
                                                   date[3], date[4], date[5])

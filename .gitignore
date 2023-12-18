@@ -43,8 +43,12 @@ documentation/*/*/*.toc
 
 # Jupyter notebook checkpoints
 <<<<<<< HEAD
+<<<<<<< HEAD
 .ipynb_checkpoints/
 /compile_telemac_SCALAIRE.bat
 =======
 .ipynb_checkpoints/
 >>>>>>> origin/v8p4
+=======
+.ipynb_checkpoints/
+>>>>>>> origin/v8p5

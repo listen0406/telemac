@@ -248,8 +248,8 @@ def diff_ascii(tel_file1, tel_file2, epsilon):
 def alter(input_file, output_file,
           bnd_file=None,
           title=None, in_datetime=None,
-          toogle_precision=False,
-          toogle_endian=False,
+          toggle_precision=False,
+          toggle_endian=False,
           add_x=0., mul_x=1., add_y=0., mul_y=1.,
           orig=[0, 0],
           rotate=None, rot_pt=[0, 0], center=False,
@@ -274,8 +274,8 @@ def alter(input_file, output_file,
     @param title (str) Title to set
     @param in_datetime (str) Date and time to set (format: YYYY-MM-DD HH:MM:SS)
     @param input_file (str) Input file
-    @param toogle_precision (bool) If True will invert precision
-    @param toogle_endian (bool) If True will invert endianess
+    @param toggle_precision (bool) If True will invert precision
+    @param toggle_endian (bool) If True will invert endianess
     @param add_x (float) Value added to X coordinates (X=mul_x*X+add_x)
     @param mul_x (float) Value multiplicated to X coordinates (X=mul_x*X+add_x)
     @param add_y (float) Value added to Y coordinates (Y=mul_y*Y+add_y)
@@ -313,7 +313,7 @@ def alter(input_file, output_file,
     inres = TelemacFile(input_file, bnd_file=bnd_file)
 
     fformat = inres.fformat
-    if toogle_precision:
+    if toggle_precision:
         if inres.fformat == 'SERAFIN':
             print(" ~> Switching to double precision")
             fformat = 'SERAFIND'
@@ -324,7 +324,7 @@ def alter(input_file, output_file,
             print("Precision can only be switched if the file "
                   "is in SERAFIN or SERAFIND")
 
-    if toogle_endian:
+    if toggle_endian:
         if inres.fformat not in ['SERAFIN', 'SERAFIND']:
             print("Endianess can only be switched if the file "
                   "is in SERAFIN or SERAFIND")
@@ -392,19 +392,20 @@ def alter(input_file, output_file,
 
     if proj is not None:
         try:
-            import pyproj
+            from pyproj import crs, Transformer
         except ImportError:
-            raise TelemacException("Pyproj is mandatory to do projection")
+            raise TelemacException("pyproj is mandatory to perform geographic "
+                                   "coordinate conversions")
 
         projs = proj.split("/")
         if len(projs) != 2:
-            raise TelemacException("Wrong format for projection "
-                                   "it should de CRS1/CRS2")
-        in_proj = pyproj.CRS(projs[0])
-        out_proj = pyproj.CRS(projs[1])
-        print(" ~> Projecting from {} to {}".format(in_proj.name,
-                                                    out_proj.name))
-        meshx, meshy = pyproj.transform(in_proj, out_proj, meshx, meshy)
+            raise TelemacException("Wrong coordinate systems format. It "
+                                   "should be written as follows: CRS1/CRS2")
+        crs_from = crs.CRS(projs[0])
+        crs_to = crs.CRS(projs[1])
+        print(f" ~> Converting from {crs_from.name} to {crs_to.name}")
+        transformer = Transformer.from_crs(crs_from, crs_to)
+        meshx, meshy = transformer.transform(meshx, meshy)
         coord_modif = True
 
     # converter mesh coordinates
@@ -555,11 +556,21 @@ def alter(input_file, output_file,
         out_itime = 0
         in_name, _ = in_vars[i]
         for itime in out_records:
+            if rotate is not None and 'VELOCITY' in out_name: 
+                vitx = inres.get_data_value("VELOCITY U", itime)
+                vity = inres.get_data_value("VELOCITY V", itime)
+                vitrotx = np.cos(angle)*vitx - np.sin(angle)*vity
+                vitroty = np.sin(angle)*vitx + np.cos(angle)*vity
             value = inres.get_data_value(in_name, itime)
             if out_name == modif_var:
                 print(" ~> Modifying {} at {:.2f}s: {}*val+{}"\
                       .format(out_name, out_times[out_itime], mul_var, add_var))
                 value = value*mul_var + add_var
+            if rotate is not None and out_name == "VELOCITY U":
+                value = vitrotx
+            if rotate is not None and out_name == "VELOCITY V":
+                value = vitroty
+                    
             outres.add_data_value(out_name, out_itime, value)
             out_itime += 1
 
@@ -658,7 +669,7 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
                         order)
                       - 'var' All files must have the same times ands it will
                         merge the variables
-    @param force (bool) Will remove output file if it already exist
+    @param force (bool) Remove the output file if it already exists
     """
 
     # First check that the mesh are identical

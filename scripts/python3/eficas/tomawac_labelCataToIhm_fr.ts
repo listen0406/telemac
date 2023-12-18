@@ -105,6 +105,13 @@
         <translation>Nombre de sous-pas de temps pour le deferlement</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>NUMBER_OF_SURFACE_ROLLER_TIME_STEPS</source>
+        <translation>Nombre de sous-pas de temps pour le rouleau</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>WAVE_GROWTH_LIMITER</source>
         <translation>Limiteur de croissance</translation>
     </message>
@@ -185,6 +192,21 @@
         <translation>Modelisation baj</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>SURFACE_ROLLERS</source>
+        <translation>Rollers surface</translation>
+    </message>
+    <message>
+        <source>BETA_S_SURFACE_ROLLERS</source>
+        <translation>Beta s rollers surface</translation>
+    </message>
+    <message>
+        <source>BETA_2_SURFACE_ROLLERS</source>
+        <translation>Beta 2 rollers surface</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>TIME_STEP</source>
         <translation>Pas de temps</translation>
     </message>
@@ -621,10 +643,13 @@
         <translation>Ordonnees des points de sortie du spectre</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>NEXT_COMPUTATION</source>
         <translation>Suite de calcul</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>PREVIOUS_COMPUTATION_FILE</source>
         <translation>Fichier du calcul precedent</translation>
     </message>
@@ -813,6 +838,21 @@
         <translation>Format du fichier des spectres imposes</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>TIME_SERIES_COORDINATES_FILE</source>
+        <translation>Fichier de coordonnees des series temporelles</translation>
+    </message>
+    <message>
+        <source>TIME_SERIES_FILE</source>
+        <translation>Fichier des series temporelles</translation>
+    </message>
+    <message>
+        <source>TIME_SERIES_FILE_FORMAT</source>
+        <translation>Format du fichier des series temporelles</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>TIME_UNIT_OF_IMPOSED_SPECTRA_FILE</source>
         <translation>Unite de temps du fichier des spectres imposes</translation>
     </message>
@@ -937,6 +977,13 @@
         <translation>Deferlement</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>SURFACE_ROLLER</source>
+        <translation>Surface roller</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>LIMITER</source>
         <translation>Limiteur</translation>
     </message>

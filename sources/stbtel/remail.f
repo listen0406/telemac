@@ -5,38 +5,25 @@
      &(IKLE,NCOLOR,NEW,X,Y,EPSI,NDP,NPOIN,NELEM,NELMAX)
 !
 !***********************************************************************
-!  PROGICIEL : STBTEL V5.2  17/08/89   J.M. JANIN    (LNH)
-!
+! STBTEL V5P2
 !***********************************************************************
 !
-!    FONCTION : ELIMINATION DES POINTS COINCIDENTS ET DES TROUS DU
-!               MAILLAGE , RECONSTRUCTION DES TABLEAUX IKLE ET NCOLOR
+!brief    Remove duplicate nodes and mesh holes
+!+        Rebuilding array IKLE NCOLOR
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |    IKLE        |<-->| NUMEROS GLOBAUX DES POINTS DE CHAQUE ELEMENT |
-! |    NCOLOR      |<-->| TABLEAU DES COULEURS DES POINTS              |
-! |    PTELI       |<-->| TABLEAU DE TRAVAIL ENTIER.                   |
-! |    NEW         |<-->| TABLEAU DE TRAVAIL ENTIER.                   |
-! |    X,Y         |<-->| COORDONNEES DES POINTS                       |
-! |    EPSI        | -->| DISTANCE MINIMALE ENTRE 2 NOEUDS DU MAILLAGE |
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       | -->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       | -->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |________________|____|______________________________________________|
-!  MODE: -->(DONNEE NON MODIFIEE),<--(RESULTAT),<-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR : LECSTB
-! APPEL DE : -
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| IKLE      |<-->| MESH CONNECTOVITY
+!| NCOLOR    |<-->| ARRAY OF NODE COLOURS
+!| PTELI     |<-->| WORKING ARRAY (INTEGER)
+!| NEW       |<-->| WORKING ARRAY (INTEGER)
+!| X,Y       |<-->| NODE COORDINATES
+!| EPSI      | -->| MINIMUM DISTANCE BETWEEN 2 NODES
+!| NDP       | -->| NUMBER OF NODES PER ELEMENT
+!| NPOIN     | -->| TOTAL NUMBER OF NODES
+!| NELEM     | -->| TOTAL NUMBER OF ELEMENTS
+!| NELMAX    | -->| ACTUAL ARRAY SIZE ASSOCIATED TO ELEMENTS
+!|           |    | (NELMAX = NELEM + 0.2*NELEM)
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -52,9 +39,8 @@
 !
       LOGICAL PTPRO , PTELI , ELELI
 !
-!
 !=======================================================================
-! RECHERCHE DES POINTS N'APPARTENANT A AUCUN ELEMENT
+!     LOOKING FOR NODE THAT ARE NOT PART OF ANY ELEEMNT
 !=======================================================================
 !
       DO I=1,NPOIN
@@ -69,7 +55,7 @@
       ENDDO
 !
 !=======================================================================
-! RECHERCHE DES POINTS TROP PROCHES
+!     LOOKING FOR NODES THAT ARE TOO CLOSE TO EACH OTHERS
 !=======================================================================
 !
       EPSI   = EPSI * EPSI
@@ -92,13 +78,13 @@
       ENDDO
 !
 !=======================================================================
-! SEUL LE DERNIER POINT EST A ELIMINER
+!     ONLY THE LAST NODE IS TO BE REMOVED
 !=======================================================================
 !
       IF(.NOT.PTELI.AND.NEW(NPOIN).NE.NPOIN) NPTELI = 1
 !
 !=======================================================================
-! MODIFICATION DES IKLE SI DETECTION DE POINTS TROP PROCHES
+!     MODIFICATION OF IKLE IF NODES TOO CLOSE TO ONE ANOTHER
 !=======================================================================
 !
       IF(PTPRO) THEN
@@ -111,7 +97,7 @@
       ENDIF
 !
 !=======================================================================
-! REMPLISSAGE DES TROUS LAISSES PAR L'ELIMINATION DE POINTS
+!     FILLING IN HOLES LEFT BY NODE REMOVAL
 !=======================================================================
 !
       IF(PTELI) THEN
@@ -127,7 +113,7 @@
         ENDDO
 !
 !=======================================================================
-! MODIFICATION DES IKLE DUE AU REMPLISSAGE DES TROUS
+!     MODIFYING IKLE AFTER FILLING IN HOLES
 !=======================================================================
 !
         DO I=1,NELEM
@@ -141,8 +127,8 @@
       NPOIN = NPOIN - NPTELI
 !
 !=======================================================================
-! RECHERCHE ET ELIMINATION DES ELEMENTS DEGENERES
-! RECHERCHE ET ELIMINATION DES ELEMENTS SUPERPOSES
+!     LOOKING FOR AND REMOVING DEGENERATED ELEMENTS
+!     LOOKING FOR AND REMOVING OVER CONSTRAINED ELEMENTS
 !=======================================================================
 !
       ELELI  = .FALSE.
@@ -216,13 +202,13 @@
       ENDIF
 !
 !=======================================================================
-! SEUL LE DERNIER ELEMENT EST A ELIMINER
+!     ONLY THE LAST ELEMENT IS TO BE REMOVED
 !=======================================================================
 !
       IF(.NOT.ELELI.AND.NEW(NELEM).EQ.1) NELELI = 1
 !
 !=======================================================================
-! REMPLISSAGE DES TROUS LAISSES PAR L'ELIMINATION D'ELEMENTS
+!     FILLING IN THE HOLES LEST BY THE REMOVAL OF ELEMENTS
 !=======================================================================
 !
       IF(ELELI) THEN
@@ -241,7 +227,7 @@
       NELEM = NELEM - NELELI
 !
 !=======================================================================
-!  SORTIE LISTING
+!     LISTING PRINTOUT
 !=======================================================================
 !
       WRITE(LU,3130) NPTELI,NELELI,NPOIN,NELEM

@@ -91,7 +91,7 @@ $content
         content = ''
         if api_avail:
             print(" ~> Getting var for", module)
-            # Using direct acces to api (no need to instanciate)
+            # Using direct access to the API (no need to instantiate)
             mod_handle_var = getattr(api, "api_handle_var_"+module)
             nb_var = getattr(mod_handle_var, "nb_var_"+module)
             var_len = getattr(mod_handle_var, module+"_var_len")
@@ -138,12 +138,12 @@ def compiletex(texfile, version, verbose):
     """
 
     if verbose:
-        tex_cmd = "pdflatex --jobname={tex}_{version} {tex}.tex"\
+        tex_cmd = "openout_any=a pdflatex --jobname={tex}_{version} {tex}.tex"\
                   .format(tex=texfile, version=version)
         bib_cmd = "bibtex {}_{}.aux".format(texfile, version)
     else:
         tex_cmd = \
-           "pdflatex --jobname={tex}_{version} {tex}.tex >latex_run.log 2>&1"\
+           "openout_any=a pdflatex --jobname={tex}_{version} {tex}.tex >latex_run.log 2>&1"\
                   .format(tex=texfile, version=version)
         bib_cmd = "bibtex {}_{}.aux >bib_run.log 2>&1".format(texfile, version)
 
@@ -213,7 +213,7 @@ def create_case_list_file(doc_dir, val_dir, cfg_val, cleanup):
     @param doc_dir Path to directory containing the main LaTeX file
     @param val_dir Path to directory containing validation test cases
     @param cfg_val list of path for the examples
-    @param cleanup If yes clean up the temporay files instead
+    @param cleanup If yes clean up the temporary files instead
                    of creating the CASELIST.Tex file
 
     @return the list of cases that where missing the .tex file
@@ -255,12 +255,12 @@ def generate_ref_from_dict(exe_path, dictionary, latex_file, lng,
 
     @param exe_path (string) Path to homere_damocles executable
     @param dictionary (string) Path to the dictionary to read
-    @param latex_file (string) Name of the outpu latex file that will
+    @param latex_file (string) Name of the output latex file that will
                          contain the reference manual
     @param lng (int) Language for the reference manual
                  1: French
                  2: English
-    @param cleanup (boolean) If True removing genrated files
+    @param cleanup (boolean) If True removing generated files
     @param verbose (boolean) If True display command
     """
     # Building input parameter file
@@ -341,7 +341,7 @@ def generate_notebook_html(doc_dir, notebook_dir, verbose):
     if not path.exists(doc_dir):
         mkdir(doc_dir)
 
-    # Running convertion in notebook folder
+    # Running conversion in notebook folder
     # Gathering all html files
     for root, subdirs, files in walk(notebook_dir):
         # Creating subfolders in advance
@@ -371,7 +371,7 @@ def generate_notebook_html(doc_dir, notebook_dir, verbose):
                         path.join(root.replace(notebook_dir, '')[1:], ffile))
                 if verbose:
                     print(cmd)
-                # Running convertion
+                # Running conversion
                 mes = Messages(size=10)
                 tail, code = mes.run_cmd(cmd, bypass=False)
 
@@ -407,7 +407,7 @@ def compile_doxygen(doxy_file, verbose):
         cmd = "doxygen {} >Doxygen_run.log 2>&1 ".format(doxy_file)
 
     print("   ~> Generating doxygen documentation for " + doxy_file)
-    # Running convertion
+    # Running conversion
     mes = Messages(size=10)
     tail, code = mes.run_cmd(cmd, bypass=False)
 
@@ -527,7 +527,7 @@ use the options --validation/reference/user/release/theory to compile only one
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Compile the valiation documentation
+# ~~~~ Compile the validation documentation
     doall = not (options.validation or options.user or options.reference
                  or options.release_note or options.theory_guide)
     cfg = CFGS.configs[CFGS.cfgname]
@@ -571,7 +571,7 @@ use the options --validation/reference/user/release/theory to compile only one
         # list of what to do for the module
         todo = []
         if options.validation or doall:
-            if code_name not in ['telapy', 'coupling', 'courlis']:
+            if code_name not in ['telapy', 'coupling']:
                 # Building Validation LaTeX file
                 doc_dir = path.join(root, 'documentation',
                                     code_name, 'validation')

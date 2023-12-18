@@ -5,7 +5,7 @@
      &(NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V8P4
+! TELEMAC3D   V8P5
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -79,6 +79,11 @@
 !+        V7P3
 !+   Keyword to compute the wind drag coefficient more accurately
 !
+!history  M.S.TURNBULL (HRW)
+!+        14/09/2023
+!+        V8P5
+!+   Soft boundary is implemented
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -106,6 +111,7 @@
       LOGICAL READ_BIN_Z,READ_BIN_U,READ_BIN_V,READ_BIN_TR
       LOGICAL YAZMIN,DEJA
       DOUBLE PRECISION ROAIR,VITV,PROFZ,WINDRELX,WINDRELY
+      DOUBLE PRECISION VNORM
       DOUBLE PRECISION STA_DIS_CUR
       EXTERNAL STA_DIS_CUR
 !
@@ -458,6 +464,12 @@
               VBORL%R(IBORD)=-MESH2D%YNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
               WBORL%R(IBORD)=0.D0
             ENDIF
+!           CASE OF A VERTICAL PROFILE
+            IF(VERPROVEL(IVIT).NE.1) THEN
+              PROFZ = VEL_PROF_Z(IVIT,NBOR2%I(K),NP,VERPROVEL(IVIT))
+              UBORL%R(IBORD) = UBORL%R(IBORD)*PROFZ
+              VBORL%R(IBORD) = VBORL%R(IBORD)*PROFZ
+            ENDIF
           ENDDO
         ELSE
           WRITE(LU,201) NUMLIQ%I(K)
@@ -636,6 +648,35 @@
 !
       IF(TIDALTYPE.GE.1) CALL TIDAL_MODEL_T3D()
 !
+!-----------------------------------------------------------------------
+!
+!  SOFT BOUNDARIES
+!
+!  LOOP ON ALL BOUNDARY POINTS
+!
+      IF(SOFTFR) THEN
+!
+        DO K=1,NPTFR2
+          IF(LIHBOR%I(K).EQ.KENT) THEN
+            IFRLIQ=NUMLIQ%I(K)
+            IF(OPT_SOFT(IFRLIQ).NE.0) THEN
+              VNORM = U2D%R(NBOR2%I(K)) * XNEBOR2%R(K)
+     &              + V2D%R(NBOR2%I(K)) * YNEBOR2%R(K)
+              IF(OPT_SOFT(IFRLIQ).EQ.1) THEN
+                HBOR%R(K) = HBOR%R(K) + COEF_SOFT(IFRLIQ) * VNORM
+              ELSEIF (OPT_SOFT(IFRLIQ).EQ.2) THEN
+                HBOR%R(K) = HBOR%R(K)
+     &          + COEF_SOFT(IFRLIQ) * VNORM * ABS(VNORM) / (2.D0*GRAV)
+              ENDIF
+              HBOR%R(K) = MAX(0.D0,HBOR%R(K))
+            ENDIF
+          ENDIF
+        ENDDO
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 !     PRESCRIBED VELOCITIES AND WATER LEVEL AT OPEN BOUNDARIES
 !     FOR VORTEX FORCE FORMALISM
 !
@@ -650,6 +691,7 @@
               VBORL%R(IJK) = VBORL%R(IJK)+YNEBOR2%R(K)*VS2D%R(IPOIN2)
             ENDDO
             HBOR%R(K) = HBOR%R(K)-WIP%R(NBOR2%I(K))/GRAV
+            HBOR%R(K) = MAX(0.D0,HBOR%R(K))
           ENDIF
         ENDDO
 

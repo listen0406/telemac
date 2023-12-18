@@ -5,19 +5,14 @@
      &(IKLE,NDEPAR,LGVEC)
 !
 !***********************************************************************
-! STBTEL    V5P2                                   28/08/89
+! STBTEL    V5P2
 !***********************************************************************
 !
-!brief    DETECTION OF BACKWARD DEPENDENCIES
-!
-!history  J-M HERVOUET (LNH)
-!+        28/08/89
-!+        V5P2
-!+
+!brief    detection of backward dependencies
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE      |<--| GLOBAL NUMBERING OF ALL NODES BY ELEMENT
-!| NDEPAR    |<--| NUMBER OF BACKWARD DEPENDENCIES
+!| IKLE      |<--| Global numbering of all nodes by element
+!| NDEPAR    |<--| Number of backward dependencies
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL

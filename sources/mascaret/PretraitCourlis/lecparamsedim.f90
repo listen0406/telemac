@@ -266,6 +266,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     round_slope_option = MOTLOG(ADRESS(3,679))
     round_precision = MOTINT(ADRESS(1,680))
 
+    tau_option = MOTLOG(ADRESS(3,608))
+
     WRITE(*,*)
 
     IF (warning == 1) THEN
@@ -324,6 +326,9 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
       WRITE(*,*)
       WRITE(*,"(A)")" bedload transport law is Recking 2015 "
     ENDIF
+
+    bedload_scheme = MOTINT(ADRESS(1,683))
+    fvcell = MOTINT(ADRESS(1,684))
 
     recking_morpho = MOTINT(ADRESS(1,681))
     recking_q_star_option = MOTLOG(ADRESS(3,682))

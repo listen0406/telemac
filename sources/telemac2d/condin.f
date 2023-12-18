@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V8P2
+! TELEMAC2D   V8P5
 !***********************************************************************
 !
 !brief    INITIALISES THE PHYSICAL PARAMETERS H, U, V ETC.
@@ -54,6 +54,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
+      USE METEO_TELEMAC, ONLY: PATMOS
       USE TPXO
       USE OKADA
 !
@@ -69,9 +70,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!   INITIALISES THE TIME
+!   INITIALISES THE TIME WITH THE KEYWORD INITIAL TIME FROM V8P5
 !
-      AT = 0.D0
+      AT = AT0
 !
 !-----------------------------------------------------------------------
 !
@@ -110,7 +111,8 @@
      &                  T2D_FILES,T2DBB1,T2DBB2,
      &                  MARDAT,MARTIM,INTMICON,MSL,
      &                  TIDALTYPE,BOUNDARY_COLOUR,ICALHWG,
-     &                  I_ORIG,J_ORIG,HMIN_VIT_IC,VITINI_TPXO)
+     &                  I_ORIG,J_ORIG,HMIN_VIT_IC,VITINI_TPXO,
+     &                  VIT_IN_T2DBB2,PRESSBC,PATMOS%R,GRAV,ROEAU)
       ELSEIF(CDTINI(1:13).EQ.'PARTICULIERES'.OR.
      &       CDTINI(1:10).EQ.'PARTICULAR'.OR.
      &       CDTINI(1:07).EQ.'SPECIAL') THEN

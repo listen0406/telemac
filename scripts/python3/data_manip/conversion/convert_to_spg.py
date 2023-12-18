@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 r"""@author Sebastien E. Bourban
 
     @note ... this work is based on a collaborative effort between
@@ -150,7 +150,7 @@ Creates a binary sponge file from a global model (SLF form)
     # ~~> re-numbering ikle2 as a local connectivity matrix
     knolg, _ = np.unique(np.ravel(ikle2), return_index=True)
     knogl = dict(zip(knolg, range(len(knolg))))
-    bnd.ikle2 = - np.ones_like(ikle2, dtype=np.int)
+    bnd.ikle2 = - np.ones_like(ikle2, dtype=int)
     for k in range(len(ikle2)):
         # /!\ bnd.ikle2 has a local numbering, fit to the boundary elements
         bnd.ikle2[k] = [knogl[ikle2[k][0]],
@@ -198,7 +198,7 @@ Creates a binary sponge file from a global model (SLF form)
     # Read / Write data, one time step at a time to support large files
     print('   +> reading / writing variables')
     pbar = ProgressBar(maxval=len(slf.tags['times'])).start()
-    zeros = np.zeros((bnd.npoin3, 1), dtype=np.float)
+    zeros = np.zeros((bnd.npoin3, 1), dtype=float)
     for time in range(len(slf.tags['times'])):
         data = get_value_history_slf(slf.file, slf.tags, [time], support3d,
                                      slf.nvar, slf.npoin3, slf.nplan, vrs)

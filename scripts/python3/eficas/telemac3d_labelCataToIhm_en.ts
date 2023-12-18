@@ -101,6 +101,13 @@
         <translation>Reference file format</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>TIME_SERIES_COORDINATES_FILE</source>
+        <translation>Time series coordinates file</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>RD_RESULT_FILE</source>
         <translation>3d result file</translation>
     </message>
@@ -181,6 +188,25 @@
         <translation>Formatted results file 6</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>ED_TIME_SERIES_FILE</source>
+        <translation>2d time series file</translation>
+    </message>
+    <message>
+        <source>ED_TIME_SERIES_FILE_FORMAT</source>
+        <translation>2d time series file format</translation>
+    </message>
+    <message>
+        <source>RD_TIME_SERIES_FILE</source>
+        <translation>3d time series file</translation>
+    </message>
+    <message>
+        <source>RD_TIME_SERIES_FILE_FORMAT</source>
+        <translation>3d time series file format</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>LISTING_PRINTOUT</source>
         <translation>Listing printout</translation>
     </message>
@@ -201,6 +227,25 @@
         <translation>Number of first time step for listing printouts</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>SECTIONS_INPUT_FILE</source>
+        <translation>Sections input file</translation>
+    </message>
+    <message>
+        <source>SECTIONS_OUTPUT_FILE</source>
+        <translation>Sections output file</translation>
+    </message>
+    <message>
+        <source>PRINTING_CUMULATED_FLOWRATES</source>
+        <translation>Printing cumulated flowrates</translation>
+    </message>
+    <message>
+        <source>COMPATIBLE_COMPUTATION_OF_FLUXES</source>
+        <translation>Compatible computation of fluxes</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>COMPUTATION_CONTINUED</source>
         <translation>Computation continued</translation>
     </message>
@@ -277,6 +322,13 @@
         <translation>Original hour of time</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>INITIAL_TIME</source>
+        <translation>Initial time</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>SPHERICAL_COORDINATES</source>
         <translation>Spherical coordinates</translation>
     </message>
@@ -593,6 +645,17 @@
         <translation>Prescribed flowrates on the bed</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>OPTION_FOR_SOFT_BOUNDARIES</source>
+        <translation>Option for soft boundaries</translation>
+    </message>
+    <message>
+        <source>COEFFICIENT_FOR_SOFT_BOUNDARIES</source>
+        <translation>Coefficient for soft boundaries</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>INITIAL_CONDITIONS</source>
         <translation>Initial conditions</translation>
     </message>
@@ -789,6 +852,13 @@
         <translation>Binary database 2 for tide</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>VELOCITIES_IN_BINARY_DATABASE_2_FOR_TIDE</source>
+        <translation>Velocities in binary database 2 for tide</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>GEOGRAPHIC_SYSTEM</source>
         <translation>Geographic system</translation>
     </message>
@@ -821,6 +891,13 @@
         <translation>Minimum depth to compute tidal velocities initial conditions</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>ATMOSPHERIC_PRESSURE_AT_TIDAL_BOUNDARIES</source>
+        <translation>Atmospheric pressure at tidal boundaries</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>TIDE_GENERATING_FORCE</source>
         <translation>Tide generating force</translation>
     </message>
@@ -893,6 +970,13 @@
         <translation>Oil spill steering file</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>STOCHASTIC_DIFFUSION_MODEL</source>
+        <translation>Stochastic diffusion model</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>NUMBER_OF_CULVERTS</source>
         <translation>Number of culverts</translation>
     </message>
@@ -1253,6 +1337,7 @@
         <translation>Coupling with</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>SISYPHE_STEERING_FILE</source>
         <translation>Sisyphe steering file</translation>
     </message>
@@ -1261,6 +1346,8 @@
         <translation>Coupling period for sisyphe</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>TOMAWAC_STEERING_FILE</source>
         <translation>TOMAWAC steering file</translation>
     </message>
@@ -1413,8 +1500,13 @@
         <translation>Hydrodynamics</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>HYDRO</source>
         <translation>Hydro</translation>
+=======
+        <source>TIDES</source>
+        <translation>Tides</translation>
+>>>>>>> origin/v8p5
     </message>
     <message>
         <source>TURBULENCE</source>
@@ -1477,10 +1569,13 @@
         <translation>Physical parameters</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>PHYSICAL_PARAMETERS_HYDRO</source>
         <translation>Physical parameters hydro</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>BOUNDARY_CONDITIONS</source>
         <translation>Boundary conditions</translation>
     </message>
@@ -1493,10 +1588,13 @@
         <translation>Tidal flats info</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>TIDES</source>
         <translation>Tides</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>PARTICLES_TRANSPORT</source>
         <translation>Particles transport</translation>
     </message>
@@ -1529,10 +1627,13 @@
         <translation>Deprecated</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>SISYPHE</source>
         <translation>Sisyphe</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>TOMAWAC</source>
         <translation>TOMAWAC</translation>
     </message>
@@ -1565,6 +1666,13 @@
         <translation>Listing</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>CONTROL_SECTION</source>
+        <translation>Control section</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>FRICTION</source>
         <translation>Friction</translation>
     </message>
@@ -1609,6 +1717,13 @@
         <translation>Oil spill</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>BROWNIAN_MOTION</source>
+        <translation>Brownian motion</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>CULVERTS</source>
         <translation>Culverts</translation>
     </message>

@@ -232,6 +232,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
+      USE OUT_HISTORY
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS,TAIR
       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,IND_SF,IND_CSF,IND_SS,
      &                               IND_CSS,IND_CSS2,IND_CSF2,
@@ -290,7 +291,6 @@
 !
 !=======================================================================
 !
-!
       ISUSP=0
       IF(.NOT.INCLUS(COUPLING,'GAIA  ').AND.PASS.LE.0) THEN
         SETDEP=-1
@@ -301,33 +301,6 @@
 #if defined COMPAD
       CALL AD_TELEMAC3D_BEGIN
 #endif
-!
-!     READS TRACERS IN PREVIOUS FILES
-!
-      IF(NTRAC.GT.0) THEN
-        DO I=ADR_TRAC,ADR_TRAC+NTRAC-1
-          ALIRE3D(I)=1
-        ENDDO
-        DO I=ADR_TRAC_2D,ADR_TRAC_2D+NTRAC-1
-          ALIRE2D(I)=1
-        ENDDO
-!
-!       THIS IS S3D_ESOMT...
-!       IF(S3D_SEDI) ALIRE2D(37)=1
-!
-      ENDIF
-!
-!     DO NOT READ K AND EPSILON IF NOT NECESSARY
-!
-      IF(ITURBH.NE.3.AND.ITURBV.NE.3.AND.ITURBV.NE.6.AND.
-     &   ITURBH.NE.7.AND.ITURBV.NE.7) THEN
-        ALIRE3D(8)=0
-        ALIRE3D(9)=0
-      ENDIF
-!
-!     DO NOT READ DYNAMIC PRESSURE IF NOT NECESSARY
-!
-      IF(.NOT.NONHYD) ALIRE3D(12)=0
 !
 !=======================================================================
 ! FOR DROGUES (CALLS TO FLOT3D WILL INCREASE OR DECREASE NFLOT)
@@ -1417,7 +1390,7 @@
      &       U,V,AT,VISCVI,DT,CHARR_TEL,SUSP_TEL,
      &       RHO0,GRAV,
 !            VARIABLES TRANSMITTED FROM TOMAWAC
-     &       DIRMOY,HM0,TPR5,ORBVEL,.TRUE.)
+     &       DIRMOY,HM0,TPR5,ORBVEL,.TRUE.,SURFROL,SURFDIS)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK GAIA_STEP'
         CALL CONFIG_CODE(1)
 !
@@ -2021,7 +1994,7 @@
      &       U,V,AT,VISCVI,DT,CHARR_TEL,SUSP_TEL,
      &       RHO0,GRAV,
 !            VARIABLES TRANSMITTED FROM TOMAWAC
-     &       DIRMOY,HM0,TPR5,ORBVEL,.TRUE.)
+     &       DIRMOY,HM0,TPR5,ORBVEL,.TRUE.,SURFROL,SURFDIS)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK GAIA_STEP 2'
         CALL CONFIG_CODE(1)
 !
@@ -2081,6 +2054,14 @@
 !     ALWAYS CALLED (SEE E.G. OUTPUT MAXZ)
 !
       CALL PRERES_TELEMAC3D
+      
+!     TIME SERIES FILES
+      IF(YAHIST) THEN
+        CALL OUTHIST('T3D2DH',T3D_FILES(T3DHI2),AT,NPOIN2,1,MAXVAR,
+     &               SORG2D,VARSOR)
+        CALL OUTHIST('T3D3DH',T3D_FILES(T3DHI3),AT,NPOIN2,NPLAN,MAXVA3,
+     &               SORG3D,VARSO3)
+      ENDIF
 !
 !     CALLED IF OUTPUTS REQUESTED
 !
@@ -2255,6 +2236,20 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
+!
+! CONTROL SECTIONS
+!
+      IF(NCP.NE.0.AND.(INFOGR.OR.CUMFLO)) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING FLUSEC_TELEMAC3D'
+        CALL FLUSEC_TELEMAC3D(U2D,V2D,H,MESH2D%IKLE%I,
+     &                        MESH2D%NELMAX,MESH2D%NELEM,
+     &                        MESH2D%X%R,MESH2D%Y%R,DT,NCP,
+     &                        CTRLSC,INFOGR,AT,
+     &                        MSKSEC,MAT2D%ADR(2)%P,MAT2D%ADR(3)%P,
+     &                        HPROP,MESH2D,SVIDE,T2_01,
+     &                        MESH2D%IFABOR%I,COMFLU,CUMFLO)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM FLUSEC_TELEMAC3D'
+      ENDIF
 !
 ! MASS BALANCE FOR THE CURRENT TIMESTEP
 !

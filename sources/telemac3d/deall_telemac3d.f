@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V7P2                                   02/08/2017
+! TELEMAC3D   V8P5
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -39,6 +39,7 @@
      &     LON_BTM,LAT_BTM,UPV_BTM,FF_BTM,OMEGA_BTM,PHCALHW_BTM
       USE DECLARATIONS_GAIA, ONLY : NUM_ISUSP_ICLA,FLUDP,FLUDPT,FLUER
       USE DECLARATIONS_WAQTEL, ONLY : WAQPROCESS
+      USE OUT_HISTORY, ONLY : OUTHIST_END
 #if defined HAVE_AED2
       USE T3D_AED2, ONLY : CLEAN_AED2_MODELS
 #endif
@@ -335,7 +336,12 @@
       CALL BIEF_DEALLOBJ(FXH   )
       CALL BIEF_DEALLOBJ(FYH   )
 
+      CALL BIEF_DEALLOBJ(SURFROL)
+      CALL BIEF_DEALLOBJ(SURFDIS)
+
       CALL BIEF_DEALLOBJ(DIRMOY )
+      CALL BIEF_DEALLOBJ(COSDIR )
+      CALL BIEF_DEALLOBJ(SINDIR )
       CALL BIEF_DEALLOBJ(HM0    )
       CALL BIEF_DEALLOBJ(TPR5   )
       CALL BIEF_DEALLOBJ(ORBVEL )
@@ -390,6 +396,8 @@
       CALL BIEF_DEALLOBJ(SALI4AED2)
       CALL BIEF_DEALLOBJ(THICK4AED2)
       CALL BIEF_DEALLOBJ(BENTH4AED2)
+
+      CALL BIEF_DEALLOBJ(CSO2  )
 
       CALL DEALLOC_METEO()
 
@@ -657,6 +665,8 @@
 !     Deallocating arrays allocated in lecdon_TELEMAC3D
 !
       DEALLOCATE(FRTYPE)
+      DEALLOCATE(OPT_SOFT)
+      DEALLOCATE(COEF_SOFT)
       DEALLOCATE(DEBIMP)
       DEALLOCATE(COTIMP)
       DEALLOCATE(VITIMP)
@@ -725,12 +735,35 @@
 #endif
         ENDIF
       ENDIF
-      
+!
+!     OUT_HISTORY
+!
+      CALL OUTHIST_END()
+
       IF(INCLUS(COUPLING,'TOMAWAC2').OR.
      &    INCLUS(COUPLING,'TOMAWACT3D2')) THEN
         CALL BIEF_DEALLOBJ(TEL2TOM)
         CALL BIEF_DEALLOBJ(TOM2TEL)
       ENDIF      
+!
+!     CONTROL SECTIONS
+!
+      IF(DEJA_FS) THEN
+        DEALLOCATE(VLX_FS)
+        DEALLOCATE(VOLNEG_FS)
+        DEALLOCATE(VOLPOS_FS)
+        DEALLOCATE(NSEG_FS)
+        DEALLOCATE(LISTE_FS)
+        DEJA_FS = .FALSE.
+      ENDIF
+!     FLUXPR_TELEMAC3D
+      IF(.NOT.INIT_FPR.AND.NCSIZE.GT.1) THEN
+        DEALLOCATE(WORK_FPR)
+        INIT_FPR=.TRUE.
+      ENDIF
+!
+      IF(ALLOCATED(CHAIN)) DEALLOCATE(CHAIN)
+      IF(ALLOCATED(CTRLSC)) DEALLOCATE(CTRLSC)
 !
 !=======================================================================
 !

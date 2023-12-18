@@ -165,6 +165,13 @@
 !       ===
         ELSEIF(GAI_FILES(I)%TELNAME.EQ.'VSPRES') THEN
           VSPRES=I
+        ELSEIF(GAI_FILES(I)%TELNAME.EQ.'GAIRST') THEN
+          GAIRST=I
+!       TIME SERIES FILES
+        ELSEIF(GAI_FILES(I)%TELNAME.EQ.'GAICOO') THEN
+          GAICOO=I
+        ELSEIF(GAI_FILES(I)%TELNAME.EQ.'GAIHI2') THEN
+          GAIHI2=I
 !
         ENDIF
       ENDDO
@@ -219,15 +226,12 @@
       OPTBAN        = MOTINT( ADRESS(1, 11) )
       LVMAC         = MOTINT( ADRESS(1, 12) )
 !
-      MARDAT(1)     = MOTINT( ADRESS(1, 15) )
-      MARDAT(2)     = MOTINT( ADRESS(1, 15) + 1 )
-      MARDAT(3)     = MOTINT( ADRESS(1, 15) + 2 )
-      MARTIM(1)     = MOTINT( ADRESS(1, 16) )
-      MARTIM(2)     = MOTINT( ADRESS(1, 16) + 1 )
-      MARTIM(3)     = MOTINT( ADRESS(1, 16) + 2 )
-!
       SLIDE         = MOTINT( ADRESS(1, 20) )
-
+!
+      START_RECORD  = MOTINT( ADRESS(1, 17) )
+      RSTPRD        = MOTINT( ADRESS(1, 18) )
+      RESTART_RECORD = MOTINT( ADRESS(1, 19) )
+!
       NPRIV         = MOTINT( ADRESS(1, 23) )
       NADVAR    = MOTINT( ADRESS(1,30) )
 !     NUMBER OF DIRECTIONS FOR DIFFERENTIATED VARIABLES
@@ -661,6 +665,8 @@
       HINDER=  MOTLOG( ADRESS(3,9))
       FLOC =  MOTLOG( ADRESS(3,34))
 !
+      RESTART_MODE_GAI = MOTLOG( ADRESS(3,17))
+!
 ! ################################### !
 ! CHARACTER STRING KEYWORDS           !
 ! ################################### !
@@ -668,6 +674,9 @@
       TITCA            = MOTCAR( ADRESS(4, 1) )(1:72)
       SORTIS           = MOTCAR( ADRESS(4, 2) )(1:72)
       VARIM            = MOTCAR( ADRESS(4, 3) )(1:72)
+      GAI_FILES(GAIRST)%NAME=MOTCAR( ADRESS(4,4) )
+      GAI_FILES(GAIRST)%FMT = MOTCAR( ADRESS(4,5) )(1:8)
+      CALL MAJUS(GAI_FILES(GAIRST)%FMT)
       GAI_FILES(GAIGEO)%NAME=MOTCAR( ADRESS(4,6) )
       GAI_FILES(GAICLI)%NAME=MOTCAR( ADRESS(4,9) )
       GAI_FILES(GAIPRE)%NAME=MOTCAR( ADRESS(4,11) )
@@ -675,6 +684,13 @@
       GAI_FILES(GAIFON)%NAME=MOTCAR( ADRESS(4,16) )
       GAI_FILES(GAIRES)%FMT = MOTCAR( ADRESS(4,31) )(1:8)
       CALL MAJUS(GAI_FILES(GAIRES)%FMT)
+!     TIME SERIES COORDINATES FILE
+      GAI_FILES(GAICOO)%NAME=MOTCAR( ADRESS(4,24) )
+!     TIME SERIES FILES
+      GAI_FILES(GAIHI2)%NAME=MOTCAR( ADRESS(4,25) )
+      GAI_FILES(GAIHI2)%FMT = MOTCAR( ADRESS(4,26) )(1:8)
+      CALL MAJUS(GAI_FILES(GAIHI2)%FMT)
+
 !     RESULT FILE FORMAT FOR PREVIOUS SEDIMENTOLOGICAL
 !     COMPUTATION...
       GAI_FILES(GAIPRE)%FMT = MOTCAR( ADRESS(4,34) )(1:8)
@@ -878,6 +894,15 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
+!
+!     FOR RESTART FILE
+!
+      DO I=1,MAXVAR
+        SORIS2(I)=.FALSE.
+        SOREST(I)=.FALSE.
+      ENDDO
+!
+!-----------------------------------------------------------------------
 !     DISABLE OUTPUT OF BEDLOAD SEDIMENT FLOWRATES QS_C, QSCX, QSCY
 !     IN CASE THERE IS NO BEDLOAD
 !     THE SEDIMENT FLOWRATES SPECIFIC TO SUSPENSION ARE NOT IN THE
@@ -893,18 +918,58 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     FORCE THE VARIABLES NECESSARY FOR RESTARTING TO BE IN THE OUTPUT
+!      LIST OF NECESSARY VARIABLES FOR RESTART FILE
+!
+!     B
+      SOREST(5)=.TRUE.
+!     R: RIGID BED
+      SOREST(9)=.TRUE.
+!     M: SOLID DISCHARGE
+      SOREST(14)=.TRUE.
+!     N: SOLID DISCHARGE X
+      SOREST(15)=.TRUE.
+!     P: SOLID DISCHARGE Y
+      SOREST(16)=.TRUE.
+!     E: EVOLUTION
+      SOREST(17)=.TRUE.
+!     KS
+      SOREST(18)=.TRUE.
+!     MU
+      SOREST(19)=.TRUE.
+!     D50
+      SOREST(20)=.TRUE.
+!     READS REFERENCE LEVEL FOR NESTOR
+      IF(NESTOR) SOREST(22)=.TRUE.           ! Nestor
+!
+      DO I=1,NOMBLAY
+        SOREST(NVAR_LAYTHI+I)=.TRUE.
+      ENDDO
+!
+      IF(NSAND.GT.0) THEN
+        DO I=1,NOMBLAY*NSAND
+          SOREST(NVAR_MASS_S+I)=.TRUE.
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     FORCE THE VARIABLES NECESSARY FOR RESTARTING TO BE IN THE RESTART
+!     FILE
 !     WITH MUD THE MUD CONCENTRATION, TOCE_MUD, PARTHENIADES AND
 !     TRANS_MASS (IF BED_MODEL.EQ.2) ARE REQUIRED
 !     COEFFICIENT IN THE LAYERS
+!
       IF(NMUD.GT.0) THEN
         DO I=1,NOMBLAY
-          SORLEO(NVAR_LAYCONC+I)=.TRUE.
-          SORLEO(NVAR_TOCEMUD+I)=.TRUE.
-          SORLEO(NVAR_PARTHE+I)=.TRUE.
+          SOREST(NVAR_LAYCONC+I)=.TRUE.
+          SOREST(NVAR_TOCEMUD+I)=.TRUE.
+          SOREST(NVAR_PARTHE+I)=.TRUE.
           IF(BED_MODEL.EQ.2) THEN
-            SORLEO(NVAR_MTRANS+I)=.TRUE.
+            SOREST(NVAR_MTRANS+I)=.TRUE.
           ENDIF
+        ENDDO
+        DO I=1,NOMBLAY*NMUD
+          SOREST(NVAR_MASS_M+I)=.TRUE.
         ENDDO
       ENDIF
 !

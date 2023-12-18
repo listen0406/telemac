@@ -2757,9 +2757,16 @@ TelemacdicoEn = {
   },
 'MODEL_FOR_THE_BUOYANCY_VELOCITY' : {
     1:"DALY (1984)",
+<<<<<<< HEAD
     2:"DALY INTERMEDIATE (1984)",
     3:"MATOUSEK (1992)",
     4:"GOSIK & OSTERKAMP (1983)",
+=======
+    2:"SVENSSON & OMSTEDT (1994)",
+    3:"MATOUSEK (1992)",
+    4:"GOSIK & OSTERKAMP (1983)",
+    5:"MORSE & RICHARD (2009)",
+>>>>>>> origin/v8p5
   },
 'ENERGY_BALANCE_VERSION' : {
     1:"SIMPLIFIED ENERGY BALANCE",
@@ -5556,9 +5563,16 @@ TelemacdicoFr = {
   },
 'MODEL_FOR_THE_BUOYANCY_VELOCITY' : {
     1:"DALY (1984)",
+<<<<<<< HEAD
     2:"DALY INTERMEDIATE (1984)",
     3:"MATOUSEK (1992)",
     4:"GOSIK & OSTERKAMP (1983)",
+=======
+    2:"SVENSSON & OMSTEDT (1994)",
+    3:"MATOUSEK (1992)",
+    4:"GOSIK & OSTERKAMP (1983)",
+    5:"MORSE & RICHARD (2009)",
+>>>>>>> origin/v8p5
   },
 'ENERGY_BALANCE_VERSION' : {
     1:"SIMPLIFIED ENERGY BALANCE",

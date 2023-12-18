@@ -10,22 +10,18 @@ r"""@author Christophe Coulet, Matthieu Secher
 
     @brief
 """
-# _____             ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
-import xml.etree.ElementTree as ET
-from os import path, sep
 import re
 import shutil
+import xml.etree.ElementTree as ET
 from collections import OrderedDict
-# ~~> dependencies towards other pytel/modules
-from config import update_config, CFGS
+from os import path, sep
+from xml.dom import minidom
+
+from config import CFGS
 from execution.telemac_cas import TelemacCas, get_dico
 from execution.telemac_dico import TelemacDico
 from utils.exceptions import TelemacException
 from utils.files import is_newer
-from xml.dom import minidom
 
 PATHNODE_EXCEPTION = \
         ['parametresCas/parametresGeometrieReseau/extrLibres/num']
@@ -96,6 +92,12 @@ class MascaretCas():
         self.check_files = check_files
 
         self.file_type = self.file_name.split('.')[-1].strip()
+        self.root_file = ''
+        if len(self.file_name.split(sep)) > 1:
+            for i in range(len(self.file_name.split(sep))-1):
+                self.root_file += self.file_name.split(sep)[i] + sep
+        else:
+            self.root_file = '.' + sep
 
         if self.file_type == 'xcas':
             self.xcas_filename = self.file_name
@@ -118,6 +120,9 @@ class MascaretCas():
                 raise TelemacException(
                     "Mascaret dictionnary file does not exists")
 
+            # Identify input and ouput files
+            self._set_io_files_xcas_cas()
+
         elif self.file_type == 'cas':
             self.cas_filename = self.file_name
             self.case = TelemacCas(
@@ -125,9 +130,6 @@ class MascaretCas():
                     self.dico_filename,
                     access='r',
                     check_files=False)
-
-        # Identify input and ouput files
-        self._set_io_files_xcas_cas()
 
     def _parse_xcas(self):
         """
@@ -467,6 +469,9 @@ class MascaretCas():
 		#TODO: inversed key comparing above ==> change
                 self.out_files['listing_courlis'] = listing_courlis
 
+                xlim_courlis = cas.get("FICHIER POUR LES COTES D'EROSION IMPOSEES")
+                self.in_files[xlim_courlis] = 'xlim'
+
             if self.check_files:
                 for ffile in self.in_files:
                     if not path.exists(ffile):
@@ -496,6 +501,16 @@ class MascaretCas():
 
             self.in_files = self.case.in_files
             self.out_files = self.case.out_files
+            if len(self.out_files) != 0:
+                val = self.get('parametresGeneraux/optionCourlis')
+                if val is not None:
+                    casfile = self.get('parametresGeneraux/fichierMotCleCourlis')
+                    dicofile = path.join(CFGS.get_root(), "sources", "mascaret", "data",
+                                     "dico_Courlis.txt")
+                    casfile = self.root_file + casfile
+                    cas = TelemacCas(casfile, dicofile)
+                    self.in_files['FICHIER DE GEOMETRIE COURLIS'] = cas.get('FICHIER DE GEOMETRIE COURLIS')
+                    self.out_files['listing_courlis'] = cas.get('FICHIER LISTING COURLIS')
 
     def get(self, key, convert=True):
         """
@@ -555,7 +570,7 @@ class MascaretCas():
                     continue
                 src = path.join(path.dirname(self.file_name), ffile)
                 dest = path.join(dir_path, ffile)
-                if is_newer(dest, src):
+                if is_newer(src, dest):
                     shutil.copy2(src, dest)
                     if verbose:
                         print("Copying {} -> {}".format(ffile, dir_path))
@@ -564,17 +579,17 @@ class MascaretCas():
                 # Copying steering file
                 src = self.file_name
                 dest = path.join(dir_path, path.basename(self.file_name))
-                if is_newer(dest, src):
+                if is_newer(src, dest):
                     shutil.copy2(src, dest)
                     if verbose:
-                        print("Copying {} -> {}".format(src, dir_path))
+                        print(f"Copying {src} -> {dir_path}")
                 if self.cas_filename is not None:
                     src = self.cas_filename
                     dest = path.join(dir_path, path.basename(self.cas_filename))
-                    if is_newer(dest, src):
+                    if is_newer(src, dest):
                         shutil.copy2(src, dest)
                         if verbose:
-                            print("Copying {} -> {}".format(src, dir_path))
+                            print(f"Copying {src} -> {dir_path}")
 
         else:
 

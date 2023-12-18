@@ -81,6 +81,17 @@
         <translation>Fichier de reference</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>TIME_SERIES_COORDINATES_FILE_1</source>
+        <translation>Fichier de coordonnees des series temporelles 1</translation>
+    </message>
+    <message>
+        <source>TIME_SERIES_COORDINATES_FILE_2</source>
+        <translation>Fichier de coordonnees des series temporelles 2</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>PARALLEL_PROCESSORS</source>
         <translation>Processeurs paralleles</translation>
     </message>
@@ -221,6 +232,25 @@
         <translation>Fichier de resultats formate 6</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>TIME_SERIES_FILE_1</source>
+        <translation>Fichier des series temporelles 1</translation>
+    </message>
+    <message>
+        <source>TIME_SERIES_FILE_1_FORMAT</source>
+        <translation>Format du fichier des series temporelles 1</translation>
+    </message>
+    <message>
+        <source>TIME_SERIES_FILE_2</source>
+        <translation>Fichier des series temporelles 2</translation>
+    </message>
+    <message>
+        <source>TIME_SERIES_FILE_2_FORMAT</source>
+        <translation>Format du fichier des series temporelles 2</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>CONTROL_SECTIONS</source>
         <translation>Sections de controle</translation>
     </message>
@@ -333,6 +363,17 @@
         <translation>Elements masques par l'utilisateur</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>OPTION_FOR_SOFT_BOUNDARIES</source>
+        <translation>Option pour les frontieres douces</translation>
+    </message>
+    <message>
+        <source>COEFFICIENT_FOR_SOFT_BOUNDARIES</source>
+        <translation>Coefficient pour les frontieres douces</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>MAXIMUM_NUMBER_OF_FRICTION_DOMAINS</source>
         <translation>Nombre maximum de domaines de frottement</translation>
     </message>
@@ -625,6 +666,7 @@
         <translation>Schema en volumes finis</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>FINITE_VOLUME_SCHEME_SPACE_ORDER</source>
         <translation>Ordre en espace du schema volume finis</translation>
     </message>
@@ -649,6 +691,8 @@
         <translation>Type de condition a la limite pour le schema cinetique</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>CORIOLIS</source>
         <translation>Coriolis</translation>
     </message>
@@ -701,6 +745,13 @@
         <translation>Heure de l'origine des temps</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>INITIAL_TIME</source>
+        <translation>Temps initial</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>STOP_IF_A_STEADY_STATE_IS_REACHED</source>
         <translation>Arret si un etat permanent est atteint</translation>
     </message>
@@ -953,6 +1004,33 @@
         <translation>Option de la reconstruction Hydrostatique</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>FINITE_VOLUME_SCHEME_SPACE_ORDER</source>
+        <translation>Ordre en espace du schema volume finis</translation>
+    </message>
+    <message>
+        <source>FINITE_VOLUME_SCHEME_TIME_ORDER</source>
+        <translation>Ordre en temps du schema volume finis</translation>
+    </message>
+    <message>
+        <source>FLUX_LIMITOR_FOR_H_PLUS_Z</source>
+        <translation>Limiteur de flux pour H plus z</translation>
+    </message>
+    <message>
+        <source>FLUX_LIMITOR_FOR_U_AND_V</source>
+        <translation>Limiteur de flux pour U et v</translation>
+    </message>
+    <message>
+        <source>FLUX_LIMITOR_FOR_TRACERS</source>
+        <translation>Limiteur de flux pour les traceurs</translation>
+    </message>
+    <message>
+        <source>TYPE_OF_BOUNDARY_CONDITION_FOR_KINETIC_SCHEME</source>
+        <translation>Type de condition a la limite pour le schema cinetique</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>CONVERGENCE_STUDY</source>
         <translation>Etude de convergence</translation>
     </message>
@@ -1289,6 +1367,13 @@
         <translation>Base binaire 2 de donnees de maree</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>VELOCITIES_IN_BINARY_DATABASE_2_FOR_TIDE</source>
+        <translation>Vitesses dans base binaire 2 de donnees de maree</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>GEOGRAPHIC_SYSTEM</source>
         <translation>Systeme geographique</translation>
     </message>
@@ -1321,6 +1406,13 @@
         <translation>Hauteur minimale pour les conditions initiales de courants</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>ATMOSPHERIC_PRESSURE_AT_TIDAL_BOUNDARIES</source>
+        <translation>Pression atmospherique aux frontieres a maree</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>OPTION_FOR_TIDAL_BOUNDARY_CONDITIONS</source>
         <translation>Option pour les conditions aux limites de maree</translation>
     </message>
@@ -1437,6 +1529,7 @@
         <translation>Salinite pour DELWAQ</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>SISYPHE_STEERING_FILE</source>
         <translation>Fichier des parametres de sisyphe</translation>
     </message>
@@ -1445,6 +1538,8 @@
         <translation>Periode de couplage pour sisyphe</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>GAIA_STEERING_FILE</source>
         <translation>Fichier des parametres de gaia</translation>
     </message>
@@ -1585,6 +1680,7 @@
         <translation>BKASCPCL</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>BKASCI2S</source>
         <translation>BKASCI2S</translation>
     </message>
@@ -1593,6 +1689,8 @@
         <translation>Sisyphe</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>TOMAWAC</source>
         <translation>TOMAWAC</translation>
     </message>
@@ -1645,14 +1743,24 @@
         <translation>Hydro</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>NUMERICAL_PARAMETERS</source>
         <translation>Parametres numeriques</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>GENERAL_PARAMETERS</source>
         <translation>Parametres generaux</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>NUMERICAL_PARAMETERS</source>
+        <translation>Parametres numeriques</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>TURBULENCE</source>
         <translation>Turbulence</translation>
     </message>
@@ -1713,10 +1821,13 @@
         <translation>Parametres numeriques hydro</translation>
     </message>
     <message>
+<<<<<<< HEAD
         <source>ADVANCED</source>
         <translation>Avancee</translation>
     </message>
     <message>
+=======
+>>>>>>> origin/v8p5
         <source>FLUID</source>
         <translation>Fluide</translation>
     </message>
@@ -1753,6 +1864,13 @@
         <translation>Differentiation automatique</translation>
     </message>
     <message>
+<<<<<<< HEAD
+=======
+        <source>ADVANCED</source>
+        <translation>Avancee</translation>
+    </message>
+    <message>
+>>>>>>> origin/v8p5
         <source>ACCURACY</source>
         <translation>Precision</translation>
     </message>
