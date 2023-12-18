@@ -36,7 +36,10 @@ NUMBER OF FREQUENCIES = 32
 /* WIND                                                             */
 /*------------------------------------------------------------------*/
 CONSIDERATION OF A WIND = OUI
+<<<<<<< HEAD
 STATIONARY WIND = TRUE
+=======
+>>>>>>> origin/v8p4
 WIND VELOCITY ALONG X = 20.
 WIND VELOCITY ALONG Y = 0.
 /*------------------------------------------------------------------*/

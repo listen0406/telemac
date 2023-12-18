@@ -16,8 +16,13 @@ BOUNDARY CONDITIONS FILE = 'geo_tom_different.cli'
 TITLE = 'LITTORAL'
 PERIOD FOR GRAPHIC PRINTOUTS = 10
 VARIABLES FOR 2D GRAPHIC PRINTOUTS =
+<<<<<<< HEAD:examples/tomawac/Coupling_Wind/tom_3Dcouplittoral_diff.cas
 HM0,DMOY,TPR5,ZF,WD,FX,FY,UX,UY,VX,VY
 PERIOD FOR LISTING PRINTOUTS = 10
+=======
+HM0,DMOY,TPR5,ZF,WD,FX,FY,UX,UY
+PERIOD FOR LISTING PRINTOUTS = 20
+>>>>>>> origin/v8p4:examples/sisyphe/littoral/tom_tom2tel_same.cas
 /--------------------------------------------------------------------
 / DISCRETISATION
 /--------------------------------------------------------------------

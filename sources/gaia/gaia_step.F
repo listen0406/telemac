@@ -203,9 +203,15 @@
 !
           CALL GAIA_SLIDE()
 !
+<<<<<<< HEAD
           CALL BED1_UPDATE(ZR,ZF,VOLU2D)
 !
         ENDIF !ENDIF (SLIDE)
+=======
+        CALL BED1_UPDATE(ZR,ZF,VOLU2D)
+!
+      ENDIF !ENDIF (SLIDE)
+>>>>>>> origin/v8p4
 !
 !========================================================================
 !
@@ -213,9 +219,15 @@
 !
         CALL GAIA_CONSOLIDATION()
 !
+<<<<<<< HEAD
 !       BED EVOLUTION
 !
         CALL GAIA_EVOLUTIONS()
+=======
+!     BED EVOLUTION
+!
+      CALL GAIA_EVOLUTIONS()
+>>>>>>> origin/v8p4
 !=====================================================================
 !          COMPUTES THE EVOLUTIONS FOR THIS CYCLE OF TIMESTEP
 !          AND UPDATES AFTER THIS COMPUTATION

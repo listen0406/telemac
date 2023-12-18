@@ -254,6 +254,7 @@ class LongCplDriver:
                                 " STOP.")
             else:
                 path_tmp = os.path.join(folder_cas, "WaterLineInit_in.slf")
+<<<<<<< HEAD
                 if os.path.exists(path_tmp):
                     os.remove(path_tmp)
                 path_ori = f'WaterLineInit_{tstart}.slf'
@@ -269,6 +270,14 @@ class LongCplDriver:
                     else:
                         os.symlink(path_ori, path_tmp)
                 del orislf
+=======
+                if platform == 'win32':
+                    copy2(file_tmp, path_tmp)
+                else:
+                    if os.path.exists(path_tmp):
+                        os.remove(path_tmp)
+                    os.symlink(f'WaterLineInit_{tstart}.slf', path_tmp)
+>>>>>>> origin/v8p4
 
         #
         i_b = 0

@@ -1,6 +1,7 @@
-Latest developments on main
+Release V8P4R0 (01/12/2022)
 ===========================
 
+<<<<<<< HEAD
 GAIA: Add a feature to skip bed updates in a first period of the simulation.
 New keyword: SPINUP TIME FOR BED UPDATING.
 
@@ -109,14 +110,19 @@ TelApy.
 Release V8P4R0 (01/12/2022)
 ===========================
 
+=======
+>>>>>>> origin/v8p4
 Python: all Python MASCARET and COURLIS cases now run properly on Windows.
 
 COURLIS: fix for SARAP kernel that is doing a first timestep with zero
 duration for its initialization that was problematic for COURLIS (the call
 of COURLIS is now deactivated in this case)
 
+<<<<<<< HEAD
 TOMAWAC/API: added new TOMAWAC API variables.
 
+=======
+>>>>>>> origin/v8p4
 GAIA: in case of active layer+consolidation no sliding is possible for
 active layer. Sliding will be possible from layer 2.
 
@@ -145,6 +151,7 @@ Courlis: fix inconsistencies on keywords between dico_courlis.txt
 
 GAIA: fix update of thickness and bottom after suspension and sliding.
 
+<<<<<<< HEAD
 KHIONE: Change thermal growth boundary layer to thickness instead of radius,
 and updated thermal growth default calibrated parameters accordingly.
 Fix heat budget in presence of ice cover.
@@ -153,6 +160,8 @@ Add porosity of surface ice in mass exchanges between frazil and ice cover.
 Add buoyancy velocity and static ice cover implementations for coupling
 with TELEMAC-3D.
 
+=======
+>>>>>>> origin/v8p4
 Python: add tif processing and tif to slf fonctionnality
 
 Python: fix bug with interpolation.

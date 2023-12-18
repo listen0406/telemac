@@ -124,10 +124,15 @@ def build_clc_struct(xml_file, year):
             for zone_elem in zone:
                 # Here we are in a new strickler zone
                 # print(zone_elem.tag)
+<<<<<<< HEAD
                 if re.match(
                     r'{https://datastore.wxs.ign.fr/datastore/' + tag +
                     r'}code_\d+', zone_elem.tag
             	):
+=======
+                if zone_elem.tag == \
+                        '{https://datastore.wxs.ign.fr/datastore/'+tag+'}code_12':
+>>>>>>> origin/v8p4
                     # Saving code for that zone
                     code = zone_elem.text
                     if code not in struct:

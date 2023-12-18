@@ -17,11 +17,19 @@ PREVIOUS COMPUTATION FILE FORMAT = 'SERAFIND'
 /--------------------------------------------------------------------
 / INPUTS - OUTPUTS
 /--------------------------------------------------------------------
+<<<<<<< HEAD:examples/tomawac/Coupling_Wind/tom_next.cas
 TITLE = 'LITTORAL REPRISE'
 PERIOD FOR GRAPHIC PRINTOUTS = 2
 VARIABLES FOR 2D GRAPHIC PRINTOUTS = 'HM0,DMOY,TPR5,ZF,WD,FX,FY,
 UX,UY,VX,VY'
 PERIOD FOR LISTING PRINTOUTS = 10
+=======
+TITLE = 'LITTORAL'
+PERIOD FOR GRAPHIC PRINTOUTS = 10
+VARIABLES FOR 2D GRAPHIC PRINTOUTS =
+HM0,DMOY,TPR5,ZF,WD,FX,FY,UX,UY
+PERIOD FOR LISTING PRINTOUTS = 20
+>>>>>>> origin/v8p4:examples/sisyphe/littoral/tom_tom2tel_contTom.cas
 /--------------------------------------------------------------------
 / DISCRETISATION
 /--------------------------------------------------------------------
@@ -51,6 +59,7 @@ BOTTOM FRICTION DISSIPATION = 1
 NUMBER OF BREAKING TIME STEPS = 5
 /=========== 1 : Battjes et Janssen (1978)
 DEPTH-INDUCED BREAKING DISSIPATION = 1
+<<<<<<< HEAD:examples/tomawac/Coupling_Wind/tom_next.cas
 LIMIT SPECTRUM MODIFIED BY USER = YES
 /
 CONSIDERATION OF A WIND = YES
@@ -58,3 +67,6 @@ WIND GENERATION = 1
 WHITE CAPPING DISSIPATION = 1
 LINEAR WAVE GROWTH = 1
 STATIONARY WIND = FALSE
+=======
+BOUNDARY CONDITION BEFORE TIME STEP=TRUE
+>>>>>>> origin/v8p4:examples/sisyphe/littoral/tom_tom2tel_contTom.cas

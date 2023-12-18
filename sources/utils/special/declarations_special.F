@@ -44,7 +44,11 @@
       INTEGER :: LU=6 ! Output id
       INTEGER :: LI=5 ! Input id
       ! VERSION THAT IS DISPLAYED everywhere in the system
+<<<<<<< HEAD
       CHARACTER(LEN=6), PARAMETER :: VERSION = 'MAIN  '
+=======
+      CHARACTER(LEN=6), PARAMETER :: VERSION = 'V8P4  '
+>>>>>>> origin/v8p4
       ! Max number of keywords
       INTEGER, PARAMETER :: MAXKEYWORD = 3000
       ! Max lenght of the path of the temporary folder

@@ -54,6 +54,7 @@ class VnvStudy(AbstractVnvStudy):
                          f'mpiexec -n 4 {python} t2d_cin.py',
                          hpc=True)
 
+<<<<<<< HEAD
         # Telemac2d api run of gouttedo with restart capabilities
         self.add_command('vnv_t2d_rst',
                          f'{python} t2d_restart.py',
@@ -64,6 +65,8 @@ class VnvStudy(AbstractVnvStudy):
                          f'mpiexec -n 4 {python} t2d_restart.py',
                          hpc=True)
 
+=======
+>>>>>>> origin/v8p4
         # Tomawac api run of dean
         self.add_command('vnv_wac',
                          f'{python} wac.py',
@@ -119,6 +122,14 @@ class VnvStudy(AbstractVnvStudy):
                          f'{python} art.py',
                          hpc=True)
 
+<<<<<<< HEAD
+=======
+        # Telemac2d-sisyphe api run of conservation
+        self.add_command('vnv_t2d-sis',
+                         f'{python} t2d_sis_cpl.py',
+                         hpc=True)
+
+>>>>>>> origin/v8p4
     def _check_results(self):
         """
         Post-treatment processes

@@ -13,7 +13,13 @@ WAVE DRIVEN CURRENTS      = YES
 TOMAWAC STEERING FILE     = 'tom_next.cas'
 COUPLING PERIOD FOR TOMAWAC = 1
 /
+<<<<<<< HEAD:examples/tomawac/Coupling_Wind/t2d_next.cas
 FORTRAN FILE              = 'T2D_user_fortran'
+=======
+SISYPHE STEERING FILE     = 'sis_littoral.cas'
+COUPLING PERIOD FOR SISYPHE = 10
+/
+>>>>>>> origin/v8p4:examples/sisyphe/Littoral_reprise/t2d_littoral.cas
 BOUNDARY CONDITIONS FILE  = 'geo_t2d_littoral.cli'
 GEOMETRY FILE             = 'geo_littoral.slf'
 RESULTS FILE              = 't2d_next.slf'
@@ -41,9 +47,15 @@ TITLE = 'LITTORAL'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'H,S,B,U,V,X,Y'
 /
 TIME STEP               = 10.
+<<<<<<< HEAD:examples/tomawac/Coupling_Wind/t2d_next.cas
 NUMBER OF TIME STEPS    = 50
 GRAPHIC PRINTOUT PERIOD = 2
 LISTING PRINTOUT PERIOD = 10
+=======
+NUMBER OF TIME STEPS    = 100
+GRAPHIC PRINTOUT PERIOD = 100
+LISTING PRINTOUT PERIOD = 20
+>>>>>>> origin/v8p4:examples/sisyphe/Littoral_reprise/t2d_littoral.cas
 /----------------------------------------------------------------------
 TURBULENCE MODEL                   = 4
 /

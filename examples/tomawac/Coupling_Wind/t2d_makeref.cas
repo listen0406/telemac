@@ -39,8 +39,13 @@ VARIABLES FOR GRAPHIC PRINTOUTS = 'H,S,B,U,V,X,Y'
 /
 TIME STEP               = 10.
 NUMBER OF TIME STEPS    = 100
+<<<<<<< HEAD:examples/tomawac/Coupling_Wind/t2d_makeref.cas
 GRAPHIC PRINTOUT PERIOD = 2
 LISTING PRINTOUT PERIOD = 10
+=======
+GRAPHIC PRINTOUT PERIOD = 100
+LISTING PRINTOUT PERIOD = 20
+>>>>>>> origin/v8p4:examples/sisyphe/littoral/t2d_littoral.cas
 /----------------------------------------------------------------------
 TURBULENCE MODEL                   = 4
 /

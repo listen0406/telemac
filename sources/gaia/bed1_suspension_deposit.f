@@ -57,7 +57,11 @@
                   CONC_MUD(1,IPOIN)=
      &               MAX(CONC_MUD(1,IPOIN),CONC_MUD(2,IPOIN))
 !
+<<<<<<< HEAD
                   CONC_MUD(1,IPOIN)=
+=======
+                  CONC_MUD(1,IPOIN)= 
+>>>>>>> origin/v8p4
      &                MIN(CONC_MUD(1,IPOIN),CONC_MUD(NOMBLAY,IPOIN))
 !
                   CONC_MUD_ACTIV_TEMPO(IPOIN)= CONC_MUD(1,IPOIN)
@@ -88,17 +92,28 @@
 !               UPDATE CONCENTRATION OF MUD IN THE ACTIVE LAYER
               IF(HIRANO)THEN
                 IF(MASS_MUD_ACTIV_TEMPO(IPOIN)+
+<<<<<<< HEAD
      &             FLUDP%ADR(ICLA)%P%R(IPOIN)*DT*MOFAC.GE.
+=======
+     &             FLUDP%ADR(ICLA)%P%R(IPOIN)*DT*MOFAC_BED.GE.
+>>>>>>> origin/v8p4
      &             MIN_SED_MASS_COMP) THEN
 !
                   CONC_MUD_ACTIV_TEMPO(IPOIN)=
 ! DEPOSIT IS   MADE WITH THE LOWER CONCENTRATION OF LAYERS CONC_MUD(2,*)
      &            ( ( CONC_MUD_ACTIV_TEMPO(IPOIN)
      &              * MASS_MUD_ACTIV_TEMPO(IPOIN))
+<<<<<<< HEAD
      &            + ( FLUDP%ADR(ICLA)%P%R(IPOIN)*DT*MOFAC
      &                * CONC_MUD(2,IPOIN)))
      &            / ( MASS_MUD_ACTIV_TEMPO(IPOIN)+
      &                FLUDP%ADR(ICLA)%P%R(IPOIN)*DT*MOFAC)
+=======
+     &            + ( FLUDP%ADR(ICLA)%P%R(IPOIN)*DT*MOFAC_BED
+     &                * CONC_MUD(2,IPOIN)))
+     &            / ( MASS_MUD_ACTIV_TEMPO(IPOIN)+
+     &                FLUDP%ADR(ICLA)%P%R(IPOIN)*DT*MOFAC_BED)
+>>>>>>> origin/v8p4
 ! UPDATE CRIT  ICAL SHEAR STRESS OF MUD IN ACTIV LAYER IN FUNCTION OF CONCENTRATION OF MUD IN THE ACTIVE LAYER
 ! SIMPLE INTE  RPOLATION BETWEEN TOCE_MUD DISCRETIZATION GIVEN BY USER
                   IF(CONC_MUD_ACTIV_TEMPO(IPOIN)

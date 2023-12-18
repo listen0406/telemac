@@ -41,9 +41,15 @@ TITLE = 'LITTORAL REPRISE'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'H,S,B,U,V,X,Y'
 /
 TIME STEP               = 10.
+<<<<<<< HEAD:examples/tomawac/Coupling_Wind/t2d_makeini.cas
 NUMBER OF TIME STEPS    = 50
 GRAPHIC PRINTOUT PERIOD = 2
 LISTING PRINTOUT PERIOD = 10
+=======
+NUMBER OF TIME STEPS    = 100
+GRAPHIC PRINTOUT PERIOD = 100
+LISTING PRINTOUT PERIOD = 20
+>>>>>>> origin/v8p4:examples/sisyphe/littoral/t2d_tel2tom_same.cas
 /----------------------------------------------------------------------
 TURBULENCE MODEL                   = 4
 /

@@ -1891,8 +1891,13 @@
 !                      WRITES OUT THE RESTART FILE
 !=======================================================================
 !
+<<<<<<< HEAD
       IF(.NOT.ADJO.AND.CODE(1:7).NE.'ESTEL3D'.AND.
      &    (PASS.EQ.-1.OR.PASS.EQ.3)) THEN
+=======
+      IF(.NOT.ADJO.AND.CODE(1:7).NE.'ESTEL3D') THEN
+        CALL PRERES_TELEMAC2D()
+>>>>>>> origin/v8p4
 !
 !       OUTPUT FOR RESTART
 !

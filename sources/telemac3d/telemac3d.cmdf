@@ -1,7 +1,11 @@
 [general]
 path: <root>|sources|telemac3d
 module: telemac3d
+<<<<<<< HEAD
 liborder: special damocles hermes parallel ad bief tomawac nestor khione waqtel telemac2d gaia telemac3d
+=======
+liborder: special damocles hermes parallel bief nestor ad tomawac sisyphe khione waqtel telemac2d gaia telemac3d
+>>>>>>> origin/v8p4
 name: telemac3d
 
 [ad]
@@ -184,9 +188,32 @@ files: bief_def.f
   bief_valida.f
   somme.f
   bief_sum.f
+<<<<<<< HEAD
   paracoi.f
   parcom2i.f
   global_to_local_point.f
+=======
+  clip.f
+  cg1112.f
+  cg1113.f
+  chgdis.f
+  mv0202.f
+  mv0303.f
+  mv0304.f
+  mv0306.f
+  mv0403.f
+  mv0404.f
+  mv0404_2.f
+  mv0603.f
+  mv0606.f
+  mv0606_2.f
+  mvseg.f
+  opass.f
+  mw0303.f
+  matvct.f
+  matvec.f
+  lump.f
+>>>>>>> origin/v8p4
   as3_1111_q.f
   as3_1111_s.f
   as3_1112.f
