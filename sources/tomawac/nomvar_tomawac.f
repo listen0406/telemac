@@ -136,9 +136,9 @@
         TEXTE (34) = 'PUISSANCE HOULE KW/M            '
         TEXTE (35) = 'TAUX DEFERLEMENT                '
         TEXTE (36) = 'TAUX MOUTONEMENT                '
-        TEXTE (37) = 'ROLLER SURFACE EM3/S2           '
+        TEXTE (37) = 'ENERGIE ROULEAU M3/S2           '
         TEXTE (38) = 'DISSIP DEFERL   M2/S            '
-        TEXTE (39) = 'ROLLER DISSIP   M3/S3           '
+        TEXTE (39) = 'DISSIP ROULEAU  M3/S3           '
       ENDIF
 !-----------------------------------------------------------------------
 !

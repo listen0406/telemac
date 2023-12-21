@@ -1173,7 +1173,7 @@ TAILLE= 1
 DEFAUT = 1
 DEFAUT1 = 1
 RUBRIQUE =
-'TERMES SOURCES';'SURFACE ROLLER'
+'TERMES SOURCES';'ROULEAUX'
 RUBRIQUE1 =
 'SOURCE TERMS';'SURFACE ROLLER'
 NIVEAU = 0
@@ -1848,7 +1848,7 @@ CONSIDERATION OF SOURCE TERMS
 \end{CommentBlock}'
 
 
-NOM = 'ROLLERS SURFACE'
+NOM = 'ACTIVATION ROULEAUX'
 NOM1 = 'SURFACE ROLLERS'
 TYPE = LOGICAL
 INDEX = 97
@@ -1859,10 +1859,10 @@ DEFAUT1 = .FALSE.
 RUBRIQUE = 'PARAMETRES GENERAUX';'DIVERS'
 RUBRIQUE1 = 'GENERAL PARAMETERS';'MISCELLANEOUS'
 NIVEAU = 1
-AIDE = 'Translate to the laguange of Moliere'
+AIDE = 'Calcul des rouleaux'
 AIDE1 = 'Switches surface rollers on'
 
-NOM = 'BETA S ROLLERS SURFACE'
+NOM = 'BETA S DE ROULEAU'
 NOM1 = 'BETA S SURFACE ROLLERS'
 TYPE = REAL
 INDEX = 97
@@ -1871,7 +1871,7 @@ TAILLE= 1
 DEFAUT = 0.1D0
 DEFAUT1 = 0.1D0
 RUBRIQUE =
-'TERMES SOURCES';'SURFACE ROLLER'
+'TERMES SOURCES';'ROULEAUX'
 RUBRIQUE1 =
 'SOURCE TERMS';'SURFACE ROLLER'
 NIVEAU = 0
@@ -1879,7 +1879,7 @@ AIDE = 'Parametre beta\_s pour le calcul de la dissipation par rouleau'
 AIDE1 = 'Beta\_s parameter to influence the
 dissipation of surface rollers '
 
-NOM = 'BETA 2 ROLLERS SURFACE'
+NOM = 'BETA 2 DE ROULEAUX'
 NOM1 = 'BETA 2 SURFACE ROLLERS'
 TYPE = REAL
 INDEX = 98
@@ -1888,7 +1888,7 @@ TAILLE= 1
 DEFAUT = 1.0D0
 DEFAUT1 = 1.0D0
 RUBRIQUE =
-'TERMES SOURCES';'SURFACE ROLLER'
+'TERMES SOURCES';'ROULEAUX'
 RUBRIQUE1 =
 'SOURCE TERMS';'SURFACE ROLLER'
 NIVEAU = 0
@@ -4316,7 +4316,7 @@ CHOIX = 'M0="variance totale  (m2)"';
 'PRI="tableau prive  (?)"';
 'BETA="taux de deferlement  (-)"';
 'BETAWC="taux de moutonnement  (-)"';
-'SRE="Energie de rouleau (m3/s2)"';
+'SRE="Energie de rouleaux (m3/s2)"';
 'DBR="Dissipation par deferlement (m2/s)"';
 'DSR="Surface roller dissipation  (m3/s3)"'
 CHOIX1 = 'M0="Total variance  (m2)"';
@@ -4407,7 +4407,7 @@ TPR8 : Periode de pic de Read ordre 8
 PRI  : tableau prive
 BETA : taux de deferlement
 BETAWC : taux de moutonnement
-SRE  : Energie de rouleau
+SRE  : Energie de rouleaux
 DBR  : Dissipation par deferlement 
 DSR  : Dissipation par rouleau
 **Mots-cles associes :**
