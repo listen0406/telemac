@@ -32,6 +32,7 @@ r"""
 # ~~> dependencies towards standard python
 import math
 import numpy as np
+from scipy.spatial import Delaunay
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/
@@ -40,6 +41,21 @@ import numpy as np
 # _____                  ___________________________________________
 # ____/ General Toolbox /__________________________________________/
 #
+
+def get_weights(unst, grid, d=2):
+    t = Delaunay(unst)
+    s = t.find_simplex(grid)
+    vert = np.take(t.simplices, s, axis=0)
+    t_ = np.take(t.transform, s, axis=0)
+    delta = grid - t_[:, d]
+    bary = np.einsum('njk,nk->nj', t_[:, :d, :], delta)
+    wgts = np.hstack((bary, 1 - bary.sum(axis=1, keepdims=True)))
+    return vert, wgts
+
+
+def interp(values, vtx, wts, fill_value=np.nan):
+    res = np.einsum('nj,nj->n', np.take(values, vtx), wts)
+    return res
 
 
 def is_ccw(t_1, t_2, t_3):

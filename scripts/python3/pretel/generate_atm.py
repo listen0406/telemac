@@ -32,6 +32,7 @@ from data_manip.formats.selafin import Selafin
 from data_manip.extraction.parser_selafin import \
                   subset_variables_slf, get_value_history_slf
 from pretel.meshes import xys_locate_mesh
+from utils.geometry import get_weights, interp
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
@@ -181,6 +182,10 @@ def generate_atm(geo_file, slf_file, atm_file, ll2utm):
     atm.meshx = geo.meshx
     atm.meshy = geo.meshy
 
+    print('   +> getting barycentric wts..')
+    unst_xy = np.vstack((slf.meshx,slf.meshy)).T
+    grid_xy = np.vstack((atm.meshx,atm.meshy)).T
+    vert, wgts = get_weights(unst_xy, grid_xy)
     print('   +> writing header')
     # Write header
     atm.datetime = slf.datetime
@@ -199,10 +204,10 @@ def generate_atm(geo_file, slf_file, atm_file, ll2utm):
     # Read / Write data, one time step at a time to support large files
     pbar = ProgressBar(maxval=len(slf.tags['times'])).start()
     for time in range(len(slf.tags['times'])):
-
-        data = get_value_history_slf(slf.file, slf.tags, [time], support3d,
-                                     slf.nvar, slf.npoin3, slf.nplan, vrs)
-        # special cases ?
+        z = slf.get_values(time)
+        data = []
+        for i, v in zip(*vrs) : 
+            data = np.append(data,[interp(z[i], vert, wgts)])        # special cases ?
         atm.append_core_time_slf(time)
         atm.append_core_vars_slf(np.reshape(np.transpose(\
                   np.reshape(np.ravel(data),
