@@ -4314,8 +4314,8 @@ CHOIX = 'M0="variance totale  (m2)"';
 'TPR5="Periode de pic de Read ordre 5  (s)"';
 'TPR8="Periode de pic de Read ordre 8  (s)"';
 'PRI="tableau prive  (?)"';
-'BETA="taux de deferlement  (-)"';
-'BETAWC="taux de moutonnement  (-)"';
+'BETA="taux de deferlement  (1/s)"';
+'BETAWC="taux de moutonnement  (1/s)"';
 'SRE="Energie de rouleaux (m3/s2)"';
 'DBR="Dissipation par deferlement (m2/s)"';
 'DSR="Surface roller dissipation  (m3/s3)"'
@@ -4353,8 +4353,8 @@ CHOIX1 = 'M0="Total variance  (m2)"';
 'TPR5="Peak period by Read method of order 5  (s)"';
 'TPR8="Peak period by Read method of order 8  (s)"';
 'PRI="Private table  (?)"';
-'BETA="Breaking waves rate (-)"';
-'BETAWC="White capping rate  (-)"';
+'BETA="Breaking waves rate (1/s)"';
+'BETAWC="White capping rate  (1/s)"';
 'SRE="Surface roller energy  (m3/s2)"';
 'DBR="Wave breaking dissipation  (m2/s)"';
 'DSR="Surface roller dissipation  (m3/s3)"'
