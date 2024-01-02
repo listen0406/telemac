@@ -54,6 +54,21 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
         del cas
 
+        # linear thermal budget (serial)
+        self.add_study('vnv_5',
+                       'telemac2d',
+                       't2d_thermic_bulk.cas')
+
+        # linear thermal budget (parallel)
+        cas = TelemacCas('t2d_thermic_bulk.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_6',
+                       'telemac2d',
+                       't2d_thermic_bulk_par.cas',
+                       cas=cas)
+        del cas
+
 
     def _check_results(self):
         """
@@ -70,6 +85,18 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between serial and parallel run.
         self.check_epsilons('vnv_1:T2DRES', 'vnv_2:T2DRES', eps=[1.E-6])
         self.check_epsilons('vnv_1:ICERES', 'vnv_2:ICERES', eps=[1.E-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_5:T2DRES', 'f2d_thermic_bulk.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_5:ICERES', 'fce_thermic_bulk.slf', eps=[1.E-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_6:T2DRES', 'f2d_thermic_bulk.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_6:ICERES', 'fce_thermic_bulk.slf', eps=[1.E-6])
+
+        # Comparison between serial and parallel run.
+        self.check_epsilons('vnv_5:T2DRES', 'vnv_6:T2DRES', eps=[1.E-6])
+        self.check_epsilons('vnv_5:ICERES', 'vnv_6:ICERES', eps=[1.E-6])
 
     def _post(self):
         """
@@ -92,7 +119,10 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_3 = TelemacFile(self.get_study_file('vnv_3:T2DRES'))
         res_ice_3 = TelemacFile(self.get_study_file('vnv_3:ICERES'))
 
-        res_ice = [res_ice_1, res_ice_3]
+        res_vnv_5 = TelemacFile(self.get_study_file('vnv_5:T2DRES'))
+        res_ice_5 = TelemacFile(self.get_study_file('vnv_5:ICERES'))
+
+        res_ice = [res_ice_1, res_ice_3, res_ice_5]
 
         #======================================================================
         # DESCRIPTION PLOTS:

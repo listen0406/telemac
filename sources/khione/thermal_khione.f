@@ -32,7 +32,7 @@
 !                   *************************
 !
      &(TAIR,TWAT,TFRZ,TDEW,CC,VISB,WIND,PLUIE,SNOW,INC_SNOW,SUMPH,PHCL,
-     & PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,ANFEM,DT,AT,MARDAT,MARTIM,LAMBD0,
+     & PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,DT,AT,MARDAT,MARTIM,LAMBD0,
      & CICE)
 !
 !***********************************************************************
@@ -73,8 +73,9 @@
       USE DECLARATIONS_KHIONE,      ONLY: LH_ICE,CP_ICE,
      &  LIN_WATAIR,CST_WATAIR,LIN_ICEAIR,CST_ICEAIR,
      &  COEF_PHIB,COEF_PHIE,COEF_PHIH,COEF_PHIP,SGMA,
-     &  CP_EAU, ATMOEXCH
+     &  CP_EAU, ATMOEXCH, BULKF
       USE METEO_TELEMAC,            ONLY: WINDZ
+      USE MODZ_AEROBULKS, ONLY : AEROBULK_MODEL
 !
       IMPLICIT NONE
 !
@@ -83,7 +84,7 @@
       LOGICAL, INTENT(IN)             :: INC_SNOW
       INTEGER, INTENT(IN)             :: MARDAT(3),MARTIM(3),CICE
 !
-      DOUBLE PRECISION, INTENT(IN)    :: TWAT,ANFEM,TFRZ
+      DOUBLE PRECISION, INTENT(IN)    :: TWAT,TFRZ
       DOUBLE PRECISION, INTENT(IN)    :: TAIR,TDEW,CC,VISB,WIND,PLUIE
       DOUBLE PRECISION, INTENT(IN)    :: DT,AT,SNOW
       DOUBLE PRECISION, INTENT(INOUT) :: SUMPH,PHCL,PHRI
@@ -102,6 +103,11 @@
       DOUBLE PRECISION ES1,EA1,EPINA,AKN,VA,ASV
       DOUBLE PRECISION PCL,PRI,PPS,TAK,TSK,TDK
       DOUBLE PRECISION T1,T2,T10,T20
+      DOUBLE PRECISION ZT,ZU
+      DOUBLE PRECISION T_ZT(1,1), SST(1,1), HUM_ZT(1,1)
+      DOUBLE PRECISION U_ZU(1,1),V_ZU(1,1), SLP(1,1)
+      DOUBLE PRECISION QL(1,1), QH(1,1), TAU_X(1,1), TAU_Y(1,1)
+      DOUBLE PRECISION EVAP(1,1), T_SS(1,1),RAD_SW(1,1), RAD_LW(1,1)
 !
 !-----------------------------------------------------------------------
 !
@@ -141,6 +147,9 @@
       PHIE = 0.D0
       PHIH = 0.D0
       PHIP = 0.D0
+
+      ZT = 2.D0
+      ZU = 10.D0
 
 !     MSEC = NDAYS * 86400 + IHOUR * 3600 + IMIN * 60 + ISEC
 !
@@ -258,22 +267,43 @@
 !       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !       EVAPORATIVE HEAT FLUX AND CONVECTIVE HEAT FLUX
 !       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        IF (CICE.EQ.0) THEN
-          AKN = 8.D0 + 0.35D0 * (TWAT - TAIR)
-          VA = (2.D0/WINDZ) ** 0.15D0 * WIND
-!         WINDZ = HEIGHT WIND VELOCITY IS MEASURED (*.PAR)
-!
-!         EVAPORATION
-          PHIE = -(1.56D0*AKN + 6.08D0 * VA) * (ES1-EA1)*4.1855D0/8.64D0
-          PHIE = COEF_PHIE*PHIE
+
+        IF(BULKF) THEN
+          U_ZU(1,1) = WIND
+          V_ZU(1,1) = 0.D0
+          T_ZT(1,1) = TAK
+          HUM_ZT(1,1) = TDK
+          IF(CICE.EQ.0) THEN
+            SST(1,1) = TSK
+          ELSE
+            SST(1,1) = 0.D0
+          ENDIF
+          SLP(1,1) = 101325.D0
+          RAD_SW(1,1) = PHPS
+          RAD_LW(1,1) = PHBA
+          CALL AEROBULK_MODEL(1,2,ZT,ZU,SST,T_ZT,
+     &         HUM_ZT,U_ZU,V_ZU, SLP,QL,QH,TAU_X,TAU_Y,EVAP,
+     &         10,.FALSE.,RAD_SW,RAD_LW,T_SS)
+          PHIE = QL(1,1)
+          PHIH = QH(1,1)
         ELSE
-          AKN = 8.D0 + 0.35D0 * (0.D0 - TAIR)
-          VA = (2.D0/WINDZ) ** 0.15D0 * WIND
-        ENDIF
+          IF(CICE.EQ.0) THEN
+            AKN = 8.D0 + 0.35D0 * (TWAT - TAIR)
+            VA = (2.D0/WINDZ) ** 0.15D0 * WIND
+!           WINDZ = HEIGHT WIND VELOCITY IS MEASURED (*.PAR)
 !
-!       CONDUCTIVE HEAT TRANSFER
-        PHIH = (AKN + 3.9D0*VA) * (TAK-TSK)*4.1855D0/8.64D0
-        PHIH = COEF_PHIH*PHIH
+!           EVAPORATION
+            PHIE = -(1.56D0*AKN+6.08D0*VA) * (ES1-EA1)*4.1855D0/8.64D0
+            PHIE = COEF_PHIE*PHIE
+          ELSE
+            AKN = 8.D0 + 0.35D0 * (0.D0 - TAIR)
+            VA = (2.D0/WINDZ) ** 0.15D0 * WIND
+          ENDIF
+!
+!         CONDUCTIVE HEAT TRANSFER
+          PHIH = (AKN + 3.9D0*VA) * (TAK-TSK)*4.1855D0/8.64D0
+          PHIH = COEF_PHIH*PHIH
+        ENDIF
 !
 !       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !       HEAT TRANSFER DUE TO PRECIPITATION
@@ -339,7 +369,7 @@
                     SUBROUTINE ICOVER_GROWTH
 !                   ************************
 !
-     &(SRCTI,TWAT,TMELT,SUMPH,THIFEM,HWI,DT)
+     &(SRCTI,TWAT,TMELT,SUMPH,THIFEM,HWI)
 !
 !***********************************************************************
 ! RICE-2D    V7P3                                          11/11/2016
@@ -349,7 +379,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| SRCTI   |<->| ICE COVER THICKNESS SOURCE TERM
-!| DT      |-->| TIME STEP
 !| HWI     |-->| WATERICE HEAT COEFFICIENT
 !| SUMPH   |-->| NET HEAT EXCHANGE FLUX WITH THE ATMOSPHERE
 !| ANFEM   |-->| CONCENTRATION OF SURFACE ICE PARTICLES
@@ -366,7 +395,6 @@
 !
       DOUBLE PRECISION, INTENT(IN)    :: HWI
       DOUBLE PRECISION, INTENT(IN)    :: TWAT,TMELT,SUMPH
-      DOUBLE PRECISION, INTENT(IN)    :: DT
       DOUBLE PRECISION, INTENT(IN)    :: THIFEM
       DOUBLE PRECISION, INTENT(INOUT) :: SRCTI
 !

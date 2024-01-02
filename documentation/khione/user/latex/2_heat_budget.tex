@@ -376,8 +376,28 @@ in which,
 	\item $T_s$ is the surface temperature (water or ice) in $^{\circ}$C,
 	\item $e_{so}$ is the saturated vapor pressure corresponding to the surface temperature, in mbar,
 	\item $e_a$ is the vapor pressure corresponding to air temperature at 2 m above the surface, in mbar,
-	\item $\nu_{a2}$ is the wind velocity at $2$ m above the surface.
+	\item $\nu_{az}$ is the wind velocity at $z$ m above the surface.
 \end{itemize}
+
+In oceanic simulations, it is recommanded to use the Bulk formula which
+can be activated using the keyword
+\telkey{FORMULA FOR OCEAN HEAT EXCHANGES}. The evaporative flux then
+becomes:
+
+\begin{equation}
+  \phi_E = \rho L_v c_E (e_{so} - e_a) \nu_{az}
+\end{equation}
+
+in which,
+\begin{itemize}
+  \item $\rho$ is the water density,
+  \item $L_v$ is the latent heat of vaporization (J/kg/K),
+  \item $e_{so}$ is the saturated vapor pressure corresponding to the surface temperature, in mbar,
+  \item $e_a$ is the vapor pressure corresponding to air temperature at 2 m above the surface, in mbar,
+  \item $\nu_{az}$ is the wind velocity at $z$ m above the surface,
+  \item $c_E$ is the evaporation coefficient estimated with the ECMWF algorithm \cite{ECMWF}.
+\end{itemize}
+
 
 %===============================================================================
 ~\newline
@@ -386,9 +406,27 @@ in which,
 The sensible heat transfer, $\phi_H$, is proportional to the difference between the surface temperature and the air temperature, and is related to $\phi_E$ by the Bowen ratio. Based on the Rimsha-Donchenko formula above, $\phi_H$ is
 
 \begin{equation} \label{eq:phih}
-\phi_H = \frac{4.1855}{8.64}\ ( K_n+3.9\nu_{a2} ) (T_{ak}-T_{sk} )
+\phi_H = \frac{4.1855}{8.64}\ ( K_n+3.9\nu_{az} ) (T_{ak}-T_{sk} )
 \end{equation}
 
+In oceanic simulations, it is recommanded to use the Bulk formula which
+can be activated using the keyword
+\telkey{FORMULA FOR OCEAN HEAT EXCHANGES}. The conductive flux then
+becomes:
+
+\begin{equation}
+  \phi_H = \rho c_p c_H (T_{s} - T_{a}) \nu_{az}
+\end{equation}
+
+in which,
+\begin{itemize}
+  \item $\rho$ is the water density,
+  \item $c_p$ is the specific heat capacity of air (J/kg/K),
+  \item $T_{s}$ is the surface temperature (water or ice) in $^{\circ}$C,
+  \item $T_a$ is the air temperature at 2 m above the surface, in $^{\circ}$C,
+  \item $\nu_{az}$ is the wind velocity at $z$ m above the surface,
+  \item $c_H$ is the conductive coefficient estimated with the ECMWF algorithm \cite{ECMWF}.
+\end{itemize}
 %===============================================================================
 ~\newline
 \subsection{Heat exchanges due to precipitation}

@@ -739,6 +739,7 @@ files: declarations_khione.f
   freezeup_khione.f
   section_khione.f
   borice.f
+  modz_aerobulks.f90
   thermal_khione.f
   source_frazil.f
   source_icover.f
