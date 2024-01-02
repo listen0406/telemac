@@ -704,6 +704,7 @@ files: declarations_khione.f
   nametrac_khione.f
   ad_get_khione.F
   point_khione.f
+  modz_aerobulks.f90
   thermal_khione.f
   source_thermal.f
   border_icover.f

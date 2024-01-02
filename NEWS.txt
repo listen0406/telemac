@@ -1,6 +1,9 @@
 Release V8P5R0 (01/12/2023)
 ===========================
 
+KHIONE: Adding Bulk formula to better represent thermal exchanges between
+oceanic water and air.
+
 COURLIS: fix wrong integration of historical numerical scheme for bedload from
 now named adaptative scheme, add a new one "Finite Volume Upwind scheme" and a
 new option to define control cells of the scheme chosen (colocated with
