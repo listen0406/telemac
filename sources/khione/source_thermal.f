@@ -153,7 +153,7 @@
      &          TMELT%R(I),TDEW%R(I),CLDC%R(I),VISBI%R(I),WINDS%R(I),
      &          RAINFALL%R(I),SNOW%R(I),INC_SNOW,SUMPH_ICE%R(I),
      &          PHCL%R(I),PHRI%R(I),PHPS%R(I),PHIB%R(I),PHIE%R(I),
-     &          PHIH%R(I),PHIP%R(I),ANFEM%R(I),DT,AT,MARDAT,MARTIM,
+     &          PHIH%R(I),PHIP%R(I),DT,AT,MARDAT,MARTIM,
      &          LAMBD0,1)
             ELSE
               SUMPH_ICE%R(I) = 0.D0
@@ -169,7 +169,7 @@
      &        TMELT%R(I),TDEW%R(I),CLDC%R(I),VISBI%R(I),WINDS%R(I),
      &        RAINFALL%R(I),SNOW%R(I),INC_SNOW,SUMPH%R(I),PHCL%R(I),
      &        PHRI%R(I),PHPS%R(I),PHIB%R(I),PHIE%R(I),PHIH%R(I),
-     &        PHIP%R(I),ANFEM%R(I),DT,AT,MARDAT,MARTIM,LAMBD0,0)
+     &        PHIP%R(I),DT,AT,MARDAT,MARTIM,LAMBD0,0)
 !
 !           RADIATIVE FLUX REMOVED FROM THE BALANCE IF COUPLING WITH 3D
             IF(PRESENT(NPOIN3)) THEN

@@ -114,7 +114,7 @@
               CONSTSS = (RHO_ICE*LH_ICE)/(RO0*CP_EAU)
 !
               CALL ICOVER_GROWTH( SRCTI_TMP,TN%ADR(IND_T)%P%R(I),
-     &          TMELT%R(I),SUMPH_ICE%R(I),THIFEM%R(I),HWI%R(I),DT)
+     &          TMELT%R(I),SUMPH_ICE%R(I),THIFEM%R(I),HWI%R(I))
 !
 !             WATER TEMPERATURE SOURCE DUE TO MELTING/FREEZING
               SRCT = CONSTSS*SRCTI_TMP/HN%R(I)
@@ -184,11 +184,11 @@
               ELSE
 !               IF SOURCE GIVES LOWER THICKNESS THAN PRE_MIN
 !               > SPLIT SOURCE AND UPDATE BOTH FRACTION AND THICKNESS
-                IF(MAX(TN%ADR(IND_DTI)%P%R(I),PRE_MIN) + 
-     &             DT*SRCTI.LT.PRE_MIN) THEN 
+                IF(MAX(TN%ADR(IND_DTI)%P%R(I),PRE_MIN) +
+     &             DT*SRCTI.LT.PRE_MIN) THEN
                   TIDIFF = PRE_MIN - MAX(TN%ADR(IND_DTI)%P%R(I),PRE_MIN)
                   ! HERE SRCTI<0 AND -TIDIFF>0
-                  SRCCI = (SRCTI - TIDIFF/DT)/PRE_MIN 
+                  SRCCI = (SRCTI - TIDIFF/DT)/PRE_MIN
                   SRCTI = TIDIFF/DT
 !               IF SOURCE GIVES GREATER THICKNESS THAN PRE_MIN
 !               > UPDATE OF THICKNESS AT MAXIMAL SURFACE FRACTION
