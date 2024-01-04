@@ -527,20 +527,36 @@ by means of a name from the list below.
 
 \item W velocity along $z$ axis (m/s),
 
-\item TA concentrations for tracers (TA1 for the ${1}^{\rm{st}}$ one, TA2 for the
-${2}^{\rm{nd}}$ one\dots ),
+\item TAi concentration of tracer $i$ (TA1 for the ${1}^{\rm{st}}$ one,
+TA2 for the ${2}^{\rm{nd}}$ one\dots ),
 
-\item NUX viscosity for U and V along $x$ axis (m${}^{2}$/s),
+\item TA* concentration of every tracer,
 
-\item NUY viscosity for U and V along $y$ axis (m${}^{2}$/s),
+\item TA1* concentration of tracers from 10 to 19,
 
-\item NUZ viscosity for U and V along $z$ axis (m${}^{2}$/s),
+\item NUX viscosity for velocities along $x$ axis (m$^2$/s),
 
-\item NAX viscosity for tracers along $x$ axis (m${}^{2}$/s),
+\item NUY viscosity for velocities along $y$ axis (m$^2$/s),
 
-\item NAY viscosity for tracers along $y$ axis (m${}^{2}$/s),
+\item NUZ viscosity for velocities along $z$ axis (m$^2$/s),
 
-\item NAZ viscosity for tracers along $z$ axis (m${}^{2}$/s),
+\item NAXi viscosity for tracer $i$ along $x$ axis (m$^2$/s),
+
+\item NAYi viscosity for tracer $i$ along $y$ axis (m$^2$/s),
+
+\item NAZi viscosity for tracer $i$ along $z$ axis (m$^2$/s),
+
+\item NAX* viscosity for every tracer along $x$ axis (m$^2$/s),
+
+\item NAY* viscosity for every tracer along $y$ axis (m$^2$/s),
+
+\item NAZ* viscosity for every tracer along $z$ axis (m$^2$/s),
+
+\item NAX1* viscosity for tracers from 10 to 19 along $x$ axis (m$^2$/s),
+
+\item NAY1* viscosity for tracers from 10 to 19 along $y$ axis (m$^2$/s),
+
+\item NAZ1* viscosity for tracers from 10 to 19 along $z$ axis (m$^2$/s),
 
 \item RI Richardson number in case of a mixing length model,
 
@@ -620,8 +636,12 @@ by means of a name from the list below.
 
 \item B bottom elevation (m),
 
-\item TA averaged concentrations for tracers (TA1 for the ${1}^{\rm{st}}$ one, TA2 for the
-${2}^{\rm{nd}}$ one\dots ),
+\item TAi averaged concentration of tracer $i$ (TA1 for the $1^{\rm{st}}$
+one, TA2 for the $2^{\rm{nd}}$ one\dots ),
+
+\item TA* averaged concentration of every tracer,
+
+\item TA1* averaged concentration of tracers from 10 to 19,
 
 \item F Froude number,
 
@@ -696,12 +716,10 @@ ${2}^{\rm{nd}}$ one\dots ),
 
 \item MSURF magnitude of surface velocity (m/s),
 
-\item TASURFi concentrations for tracers at the surface,
+\item TASURFi concentration of tracer $i$ at the surface,
 $i$ is the tracer number,
 
-\item TASURF* concentrations for tracers at the surface from 1 to 9,
-
-\item TASURF** concentrations for tracers at the surface from 10 to 99,
+\item TASURF* concentration of tracers at the surface from 1 to 9,
 
 \item CSO2 average oxygen saturation concentration (mgO2/l) if coupling with
 \waqtel and using O2 or EUTRO model,
