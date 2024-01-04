@@ -826,15 +826,18 @@ CHOIX =
 'V="vitesse suivant l axe des y (m/s)"';
 'W="vitesse suivant l axe des z (m/s)"';
 'Z="cote z (m)"';
-'TAi="concentrations du traceur i"';
-'TA*="concentrations des traceurs de 1 a 9"';
-'TA**="concentrations des traceurs de 10 a 99"';
-'NUX="viscosite pour U et V suivant l axe des x (m2/s)"';
-'NUY="viscosite pour U et V suivant l axe des y (m2/s)"';
-'NUZ="viscosite pour U et V suivant l axe des z (m2/s)"';
-'NAXi="viscosites pour le tr. i suivant l axe des x (m2/s)"';
-'NAYi="viscosites pour le tr. i suivant l axe des y (m2/s)"';
-'NAZi="viscosites pour le tr. i suivant l axe des z (m2/s)"';
+'TAi="concentration du traceur i, i numero du traceur"';
+'TA*="concentration de tous les traceurs"';
+'TA1*="concentration des traceurs de 10 a 19"';
+'NUX="viscosite pour les vitesses suivant l axe des x (m2/s)"';
+'NUY="viscosite pour les vitesses suivant l axe des y (m2/s)"';
+'NUZ="viscosite pour les vitesses suivant l axe des z (m2/s)"';
+'NAXi="viscosite pour le tr. i suivant l axe des x (m2/s)"';
+'NAYi="viscosite pour le tr. i suivant l axe des y (m2/s)"';
+'NAZi="viscosite pour le tr. i suivant l axe des z (m2/s)"';
+'NAX*="viscosite pour tous les tr. suivant l axe des x (m2/s)"';
+'NAY*="viscosite pour tous les tr. suivant l axe des y (m2/s)"';
+'NAZ*="viscosite pour tous les tr. suivant l axe des z (m2/s)"';
 'RI="nombre de Richardson en cas de modele de longueur de melange"';
 'K="energie turbulente du modele k-epsilon (J/kg)"';
 'EPS="dissipation de l energie turbulente (W/kg)"';
@@ -856,15 +859,18 @@ CHOIX1 =
 'V="velocity along y axis (m/s)"';
 'W="velocity along z axis (m/s)"';
 'Z="elevation z (m)"';
-'TAi="concentrations for tracer i"';
-'TA*="concentrations for tracers from 1 to 9"';
-'TA**="concentrations for tracers from 10 to 99"';
-'NUX="viscosity for U and V along x axis (m2/s)"';
-'NUY="viscosity for U and V along y axis (m2/s)"';
-'NUZ="viscosity for U and V along z axis (m2/s)"';
+'TAi="concentration of tracer i, i is the tracer number"';
+'TA*="concentration of every tracer"';
+'TA1*="concentration of tracers from 10 to 19"';
+'NUX="viscosity for velocities along x axis (m2/s)"';
+'NUY="viscosity for velocities along y axis (m2/s)"';
+'NUZ="viscosity for velocities along z axis (m2/s)"';
 'NAXi="viscosity for tracer i along x axis (m2/s)"';
 'NAYi="viscosity for tracer i along y axis (m2/s)"';
 'NAZi="viscosity for tracer i along z axis (m2/s)"';
+'NAX*="viscosity for every tracer along x axis (m2/s)"';
+'NAY*="viscosity for every tracer along y axis (m2/s)"';
+'NAZ*="viscosity for every tracer along z axis (m2/s)"';
 'RI="Richardson number in case of mixing length model"';
 'K="turbulent energie for k-epsilon model (J/kg)"';
 'EPS="dissipation of turbulent energie (W/kg)"';
@@ -899,15 +905,26 @@ Les possibilites offertes sont les suivantes :
 \item V   : vitesse suivant l''axe des $y$ (m/s) ;
 \item W   : vitesse suivant l''axe des $z$ (m/s) ;
 \item Z   : cote $z$ (m) ;
-\item TAx : concentrations des traceurs ;
-\item NUX : viscosite pour $U$ et $V$ suivant l''axe des $x$ (m$^2$/s) ;
-\item NUY : viscosite pour $U$ et $V$ suivant l''axe des $y$ (m$^2$/s) ;
-\item NUZ : viscosite pour $U$ et $V$ suivant l''axe des $z$ (m$^2$/s) ;
-\item NAX : viscosites pour les traceurs suivant l''axe des $x$
+\item TAi : concentration du traceur $i$, $i$ numero du traceur ;
+\item TA* : concentration de tous les traceurs ;
+\item TA1* : concentration des traceurs de 10 a 19 ;
+\item NUX : viscosite pour les vitesses suivant l axe des $x$
 (m$^2$/s) ;
-\item NAY : viscosites pour les traceurs suivant l''axe des $y$
+\item NUY : viscosite pour les vitesses suivant l axe des $y$
 (m$^2$/s) ;
-\item NAZ : viscosites pour les traceurs suivant l''axe des $z$
+\item NUZ : viscosite pour les vitesses suivant l axe des $z$
+(m$^2$/s) ;
+\item NAXi : viscosite pour le traceur $i$ suivant l axe des $x$
+(m$^2$/s) ;
+\item NAYi : viscosite pour le traceur $i$ suivant l axe des $y$
+(m$^2$/s) ;
+\item NAZi : viscosite pour le traceur $i$ suivant l axe des $z$
+(m$^2$/s) ;
+\item NAX* : viscosite pour tous les traceurs suivant l axe des $x$
+(m$^2$/s) ;
+\item NAY* : viscosite pour tous les traceurs suivant l axe des $y$
+(m$^2$/s) ;
+\item NAZ* : viscosite pour tous les traceurs suivant l axe des $z$
 (m$^2$/s) ;
 \item RI  : nombre de Richardson en cas de modele de longueur de
 melange ;
@@ -934,13 +951,18 @@ AIDE1 =
 \item V  : velocity along $y$ (m/s),
 \item W  : velocity along $z$ (m/s),
 \item Z  : elevation $z$ (m),
-\item TAx: concentration of tracers,
-\item NUX: viscosity for $U$ and $V$ along $x$ (m$^2$/s),
-\item NUY: viscosity for $U$ and $V$ along $y$ (m$^2$/s),
-\item NUZ: viscosity for $U$ and $V$ along $z$ (m$^2$/s),
-\item NAX: viscosity for tracers along $x$ (m$^2$/s),
-\item NAY: viscosity for tracers along $y$ (m$^2$/s),
-\item NAZ: viscosity for tracers along $z$ (m$^2$/s),
+\item TAi: concentration of tracer $i$, $i$ is the tracer number,
+\item TA*: concentration of every tracer,
+\item TA1*: concentration of tracers from 10 to 19,
+\item NUX: viscosity for velocities along $x$ (m$^2$/s),
+\item NUY: viscosity for velocities along $y$ (m$^2$/s),
+\item NUZ: viscosity for velocities along $z$ (m$^2$/s),
+\item NAXi: viscosity for tracer $i$ along $x$ (m$^2$/s),
+\item NAYi: viscosity for tracer $i$ along $y$ (m$^2$/s),
+\item NAZi: viscosity for tracer $i$ along $z$ (m$^2$/s),
+\item NAX*: viscosity for every tracer along $x$ (m$^2$/s),
+\item NAY*: viscosity for every tracer along $y$ (m$^2$/s),
+\item NAZ*: viscosity for every tracer along $z$ (m$^2$/s),
 \item RI : Richardson number for mixing length model,
 \item K  : turbulent kinetic energy for $k$-$\epsilon$ model (J/kg),
 \item EPS: dissipation of turbulent kinetic energy (W/kg),
@@ -973,9 +995,9 @@ CHOIX =
 'H="hauteur d eau (m)"';
 'S="cote de surface libre (m)"';
 'B="cote du fond (m)"';
-'TAi="concentrations du traceur i"';
-'TA*="concentrations des traceurs de 1 a 9"';
-'TA**="concentrations des traceurs de 10 a 99"';
+'TAi="concentration du traceur i, i numero du traceur"';
+'TA*="concentration de tous les traceurs"';
+'TA1*="concentration des traceurs de 10 a 19"';
 'F="nombre de Froude"';
 'Q="debit scalaire (m2/s)"';
 'I="debit suivant x (m2/s)"';
@@ -1005,9 +1027,8 @@ CHOIX =
 'VSURF="vitesse en surface suivant l axe des y (m/s)"';
 'WSURF="vitesse en surface suivant l axe des z (m/s)"';
 'MSURF="norme de la vitesse en surface (m/s)"';
-'TASURFi="TAi conc des traceurs en surface, i numero du traceur"';
-'TASURF*="TA concentrations des traceurs en surface de 1 a 9"';
-'TASURF**="TA concentrations des traceurs en surface de 10 a 99"';
+'TASURFi="concentration du traceur i en surface, i numero du traceur"';
+'TASURF*="concentration des traceurs en surface de 1 a 9"';
 'CSO2="concentration de saturation en oxygene moyenne (mgO2/l)"';
 'O2SAT="pourcentage de saturation en oxygene moyen (\%)"'
 CHOIX1 =
@@ -1017,9 +1038,9 @@ CHOIX1 =
 'H="water depth (m)"';
 'S="free surface elevation (m)"';
 'B="bottom elevation (m)"';
-'TAi="concentrations for tracer i"';
-'TA*="concentrations for tracers from 1 to 9"';
-'TA**="concentrations for tracers from 10 to 99"';
+'TAi="concentration of tracer i, i is the tracer number"';
+'TA*="concentration of every tracer"';
+'TA1*="concentration of tracers from 10 to 19"';
 'F="Froude number"';
 'Q="scalar discharge (m2/s)"';
 'I="discharge along x (m2/s)"';
@@ -1049,9 +1070,8 @@ CHOIX1 =
 'VSURF="surface velocity along y axis (m/s)"';
 'WSURF="surface velocity along z axis (m/s)"';
 'MSURF="magnitude of velocity at the surface (m/s)"';
-'TASURFi="TAi conc for tracers at the surface, i is the tracer number"';
-'TASURF*="TA concentrations for tracers at the surface from 1 to 9"';
-'TASURF**="TA concentrations for tracers at the surface from 10 to 99"';
+'TASURFi="conc of tracer i at the surface, i is the tracer number"';
+'TASURF*="concentration of tracers at the surface from 1 to 9"';
 'CSO2="depth averaged oxygen saturation concentration (mgO2/l)"';
 'O2SAT="depth averaged percentage of oxygen saturation (\%)"'
 APPARENCE =
@@ -1075,9 +1095,9 @@ Les possibilites offertes sont les suivantes :
 \item H : hauteur d''eau (m) ;
 \item S : cote de surface libre (m) ;
 \item B : cote du fond (m) ;
-\item TAi : TAi concentrations des traceurs, i numero du traceur ;
-\item TA* : TA concentrations des traceurs de 1 a 9 ;
-\item TA** : TA concentrations des traceurs de 10 a 99 ;
+\item TAi : concentration du traceur $i$, $i$ numero du traceur ;
+\item TA* : concentration de tous les traceurs ;
+\item TA1* : concentration des traceurs de 10 a 19 ;
 \item F : nombre de Froude ;
 \item Q : debit scalaire (m$^2$/s) ;
 \item I : debit suivant x (m$^2$/s) ;
@@ -1107,9 +1127,8 @@ Les possibilites offertes sont les suivantes :
 \item VSURF : vitesse en surface suivant l''axe des y (m/s) ;
 \item WSURF : vitesse en surface suivant l''axe des z (m/s) ;
 \item MSURF : norme de la vitesse en surface (m/s) ;
-\item TASURFi : TAi conc des traceurs en surface, i numero du traceur ;
-\item TASURF* : TA concentrations des traceurs en surface de 1 a 9 ;
-\item TASURF** : TA concentrations des traceurs en surface de 10 a 99 ;
+\item TASURFi : conc du traceur $i$ en surface, $i$ numero du traceur ;
+\item TASURF* : concentration des traceurs en surface de 1 a 9 ;
 \item CSO2 : concentration de saturation en oxygene moyenne (mgO2/l) ;
 \item O2SAT : pourcentage de saturation en oxygene moyen (\%).
 \end{itemize}'
@@ -1126,9 +1145,9 @@ possibilities are the following:
 \item H: water depth (m),
 \item S: free surface elevation (m),
 \item B: bottom elevation (m),
-\item TAi: TAi concentrations for tracers, i is the tracer number,
-\item TA*: TA concentrations for tracers from 1 to 9,
-\item TA**: TA concentrations for tracers from 10 to 99,
+\item TAi: concentration of tracer $i$, $i$ is the tracer number,
+\item TA*: concentration of every tracer,
+\item TA1*: concentration of tracers from 10 to 19,
 \item F: Froude number,
 \item Q: scalar discharge (m$^2$/s),
 \item I: discharge along x (m$^2$/s),
@@ -1159,10 +1178,9 @@ elevation during the computation (m),
 \item VSURF: velocity along y axis at the surface (m/s),
 \item WSURF: velocity along z axis at the surface (m/s),
 \item MSURF: magnitude of velocity at the surface (m/s),
-\item TASURFi: TAi conc for tracers at the surface, i is the tracer
+\item TASURFi: conc of tracer $i$ at the surface, $i$ is the tracer
 number,
-\item TASURF*: TA conc for tracers at the surface from 1 to 9,
-\item TASURF**: TA conc for tracers at the surface from 10 to 99,
+\item TASURF*: concentration of tracers at the surface from 1 to 9,
 \item CSO2: depth averaged oxygen saturation concentration (mgO2/l),
 \item O2SAT: depth averaged percentage of oxygen saturation (\%).
 \end{itemize}'

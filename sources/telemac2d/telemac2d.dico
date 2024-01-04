@@ -1181,8 +1181,8 @@ CHOIX =
 'F="nombre de Froude"';
 'Q="debit scalaire du fluide (m2/s)"';
 'Ti="traceur i etc."';
-'T*="Tous les traceurs de 1 a 9."';
-'T1*="Tous les traceurs 10 a 19."';
+'T*="tous les traceurs."';
+'T1*="tous les traceurs 10 a 19."';
 'K="energie turbulente du modele k-epsilon (J/kg)"';
 'E="dissipation de l energie turbulente (W/kg)"';
 'D="viscosite turbulente (m2/s)"';
@@ -1223,8 +1223,8 @@ CHOIX1 =
 'F="Froude number"';
 'Q="scalar flowrate of fluid (m2/s)"';
 'Ti="tracer i etc."';
-'T*="All the tracers 1 to 9."';
-'T1*="All the tracers 10 to 19."';
+'T*="all the tracers."';
+'T1*="all the tracers 10 to 19."';
 'K="turbulent kinetic energy in k-epsilon model (J/kg)"';
 'E="dissipation of turbulent energy (W/kg)"';
 'D="turbulent viscosity (m2/s)"';
@@ -1276,7 +1276,9 @@ separateurs libre). Les possibilites sont :
 \item B : cote du fond (m) ;
 \item F : nombre de Froude ;
 \item Q : debit scalaire du fluide (m$^2$/s) ;
-\item Tn: traceur, avec n le numero du traceur ;
+\item Ti: traceur $i$, avec $i$ le numero du traceur ;
+\item T*: tous les traceurs ;
+\item T1*: traceurs de 10 a 19 ;
 \item K : energie turbulente du modele $k-\epsilon$ (J/kg) ;
 \item E : dissipation de l energie turbulente (W/kg) ;
 \item D : viscosite turbulente (m$^2$/s) ;
@@ -1339,7 +1341,9 @@ The possible choices are:
 \item B: bottom elevation (m),
 \item F: Froude number,
 \item Q: scalar flowrate of fluid (m$^2$/s),
-\item Tn: tracer, with n the tracer number,
+\item Ti: tracer $i$, with $i$ the tracer number,
+\item T*: every tracer,
+\item T1*: tracers from 10 to 19,
 \item K: turbulent kinetic energy in $k-\epsilon$ model (J/kg),
 \item E: dissipation of turbulent energy (W/kg),
 \item D: turbulent viscosity (m$^2$/s),
