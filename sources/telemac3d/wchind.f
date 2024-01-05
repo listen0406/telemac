@@ -5,7 +5,7 @@
      &(WCHU,C,CINI,CGEL,NPOIN3,HIND_TYPE)
 !
 !***********************************************************************
-! TELEMAC3D   V7P0                                   21/08/2010
+! TELEMAC3D   V9P0
 !***********************************************************************
 !
 !brief    MODELS HINDERED CONCENTRATION DEPENDENT SETTLING VELOCITY IN 3D
@@ -77,7 +77,6 @@
             CORR= MIN(MAX(CORR, 0.D0),1.D0)
             WCHU(I)  = WCHU(I)*CORR
           ELSEIF(HIND_TYPE.EQ.0) THEN
-            WRITE(LU,*) 'USER SUBROUTINE FOR HINDERING'
             CALL USER_HINDERING_FORMULA(WCHU,C,CINI,CGEL)
           ELSE
             WRITE(LU,*) 'HINDERED SETTLING FORMULA MUST BE 0, 1 OR 2'
