@@ -1,3 +1,8 @@
+Release V8P5R1 (14/11/2024)
+===========================
+
+TELEMAC-2D: fix initialization of YASMO variable in prosou
+
 Release V8P5R0 (01/12/2023)
 ===========================
 
