@@ -1,10 +1,10 @@
-Release V8P5R0 (01/12/2023)
-===========================
-
 TELEMAC-2D: fix initialization of YASMO variable in prosou
 
 KHIONE: Adding Bulk formula to better represent thermal exchanges between
 oceanic water and air.
+
+Release V8P5R0 (01/12/2023)
+===========================
 
 COURLIS: fix wrong integration of historical numerical scheme for bedload from
 now named adaptative scheme, add a new one "Finite Volume Upwind scheme" and a
