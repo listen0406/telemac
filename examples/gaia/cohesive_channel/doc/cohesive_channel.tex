@@ -118,14 +118,19 @@ times lower than the case without diffusion.
 
 \subsection{Numerical parameters}
 
-The duration is set to 30 000 s and the time step is 1 s.
-The mesh size is 10 m.
+For finite elements simulations
+the duration is set to 30 000 s and the time step is 1 s and
+the mesh size is 10 m.
+
+For finite volume simulations the duration is set to 10 000 s
+and the time step is variable respecting a 0.9 CFL value and
+the mesh size is 5 m.
 
 \subsection{Results}
 
 Figure \ref{fig:gaia:erosion:nodiff} and \ref{fig:gaia:erosion:diff} show the
 suspended sediment concentration along the channel simulated, in
-comparison with the analytical solution.
+comparison with the analytical solution for finite element simulation.
 
 \begin{figure}[h]
  \centering
@@ -141,6 +146,18 @@ comparison with the analytical solution.
  \caption{Concentration along the channel with diffusion,
   simulation vs analytical solution.}
  \label{fig:gaia:erosion:diff}
+\end{figure}
+
+Figure \ref{fig:gaia:erosion:fv} shows the
+suspended sediment concentration along the channel simulated, in
+comparison with the analytical solution for finite volume simulation.
+
+\begin{figure}[h]
+ \centering
+ \includegraphicsmaybe{[width=0.7\textwidth]}{../img/profile_conc_fv.png}
+ \caption{Concentration along the channel without diffusion,
+  simulation vs analytical solution.}
+ \label{fig:gaia:erosion:fv}
 \end{figure}
 
 \subsection{Conclusion}
@@ -283,6 +300,10 @@ m$^2$/s), an infinite Peclet number is also tested ($k_x=0$ m$^2$/s).
 The duration is set to 80 000 s and the time step is 1 s.
 The mesh size is 10 m.
 
+For finite volume simulations the duration is set to 45 000 s
+and the time step is variable respecting a 0.9 CFL value and
+the mesh size is 5 m.
+
 \subsection{Results}
 
 Figure \ref{fig:gaia:depot:nodiff} and \ref{fig:gaia:depot:diff} show the
@@ -303,6 +324,18 @@ comparison with the analytical solution.
  \caption{Concentration along the channel with diffusion,
   simulation vs analytical solution.}
  \label{fig:gaia:depot:diff}
+\end{figure}
+
+Figure \ref{fig:gaia:depot:fv} shows the
+suspended sediment concentration along the channel simulated, in
+comparison with the analytical solution for finite volume simulation.
+
+\begin{figure}[h]
+ \centering
+ \includegraphicsmaybe{[width=0.7\textwidth]}{../img/profile_conc_depot_fv.png}
+ \caption{Concentration along the channel without diffusion,
+  simulation vs analytical solution.}
+ \label{fig:gaia:depot:fv}
 \end{figure}
 
 \subsection{Conclusion}
