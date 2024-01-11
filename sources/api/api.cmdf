@@ -1206,9 +1206,9 @@ files: friction_def.f
   diffusion_flux_fv.f
   gradnodt.f
   diffusion_fv.f
+  flux_kin.f
   cdl_cin.f
   flux_hllc.f
-  flux_kin.f
   flux_roe.f
   flux_tchamen.f
   limiter.f
