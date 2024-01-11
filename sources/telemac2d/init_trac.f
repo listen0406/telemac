@@ -146,8 +146,8 @@
 
           DO IS=1,NPOIN
             SMTR%ADR(ITRAC)%P%R(IS)=
-     &      (FLUER_ADV%R(IS)+FLUDPT_ADV%R(IS)*TN%ADR(ITRAC)%P%R(IS))*
-     &                              H%R(IS)
+     &      FLUER_ADV%R(IS)*HN%R(IS)*V2DPAR%R(IS)+
+     &      FLUDPT_ADV%R(IS)*TN%ADR(ITRAC)%P%R(IS)*V2DPAR%R(IS)
           ENDDO
         ENDIF
 !
