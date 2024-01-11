@@ -10,15 +10,15 @@ GEOMETRY FILE                   = geo_channel.slf
 BOUNDARY CONDITIONS FILE        = geo_channel.cli
 RESULTS FILE                    = r2d_erosion.slf
 GAIA STEERING FILE : gai_erosion.cas
-FORTRAN FILE = user_fortran
+FORTRAN FILE = user_fortran_erosion
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 /
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,T1'
 /
-GRAPHIC PRINTOUT PERIOD         = 13800
-LISTING PRINTOUT PERIOD         = 5400
+GRAPHIC PRINTOUT PERIOD         = 10000
+LISTING PRINTOUT PERIOD         = 10000
 /
 DURATION                        = 30000
 TIME STEP                       = 1
