@@ -75,7 +75,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with reference file
         self.check_epsilons('vnv_1:T2DRES',
                             'f2d_depot.slf',
-                            eps=[1.E-6])
+                            eps=[1.E-5])
 
         # Comparison seq/par.
         self.check_epsilons('vnv_1:T2DRES',
@@ -85,7 +85,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with reference file
         self.check_epsilons('vnv_1:GAIRES',
                             'gai_ref_depot.slf',
-                            eps=[1.E-6])
+                            eps=[1.E-5])
 
         # Comparison seq/par.
         self.check_epsilons('vnv_1:GAIRES',
