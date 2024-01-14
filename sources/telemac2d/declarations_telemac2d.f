@@ -1590,6 +1590,10 @@
 !
       INTEGER INTERPM
 !
+!     METHOD FOR EFFECT OF WITH WIND SPEED ON WIND DRAG
+!
+      INTEGER FAIRACCU
+
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES
@@ -1849,10 +1853,6 @@
 !     IF YES, USE NESTOR
 !
       LOGICAL , TARGET :: NESTOR
-!
-!     IF YES, COEFFICIENT OF WIND INFLUENCE VARIES WITH WIND SPEED
-!
-      LOGICAL FAIRACCU
 !
 !     IF YES, BOTTOM SMOOTHINGS ARE DONE AFTER MODIFICATIONS BY THE USER
 !
@@ -2318,6 +2318,10 @@
 !     TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
 !
       DOUBLE PRECISION GPRDTIME
+!
+!     CHARNOCK BETA COEFFCIENT IN WIND DRAG CALCULATIONS
+!
+      DOUBLE PRECISION BETA_CHAR      
 !
 !-----------------------------------------------------------------------
 !

@@ -3284,13 +3284,13 @@ AIDE1 =
 See the User Manual or the principle note
 for the value to give.'
 /
-NOM = 'COEFFICIENT D''INFLUENCE DU VENT DEPENDANT DE LA VITESSE DU VENT'
-NOM1 = 'COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED'
-TYPE = LOGICAL
-INDEX = 59
+NOM = 'METHOD D''INFLUENCE DU VENT DEPENDANT DE LA VITESSE DU VENT'
+NOM1 = 'METHOD FOR WIND INFLUENCE VARYING WITH WIND SPEED'
+TYPE = INTEGER
+INDEX = 125
 TAILLE = 1
-DEFAUT = OUI
-DEFAUT1 = YES
+DEFAUT = 1
+DEFAUT1 = 1
 MNEMO = 'FAIRACCU'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
@@ -3298,15 +3298,39 @@ RUBRIQUE1 =
 'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
 NIVEAU = 0
 AIDE =
-'Si OUI, la valeur du coefficient d''entrainement du vent est
-calculee en fonction de la vitesse du vent.
-La valeur de \telkey{COEFFICIENT D''INFLUENCE DU VENT} est ecrasee.
-Ancienne valeur par defaut = NON jusqu a la version V8P1.'
+'Please translate'
 AIDE1 =
-'If YES, the value of the wind driving coefficient is computed
-with respect to the wind velocity.
-The value of \telkey{COEFFICIENT OF WIND INFLUENCE} is overwritten.
-Old default value = NO until V8P1.'
+'Gives the option for the wind drag:
+\begin{itemize}
+\item 0: constant in time and space, given by the keyword
+\telkey{COEFFICIENT OF WIND INFLUENCE}. Default until V8p1,
+\item 1: Flather''s equation,
+\item 2: Charnock''s method,
+\item 3: Simplified Charnock''s equation
+\end{itemize}'
+/
+NOM = 'COEFFICIENT DE CHARNOCK'
+NOM1 = 'CHARNOCK COEFFICIENT'
+TYPE = REAL
+INDEX = 99
+TAILLE = 1
+DEFAUT = 0.04
+DEFAUT1 = 0.04
+MNEMO = 'BETA_CHAR'
+RUBRIQUE =
+'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRODYNAMICS';'PHYSICAL PARAMETERS';'METEOROLOGY'
+COMPORT =
+'Foreground ("EQUATIONS*VENT*VALEURS NUMERIQUES")
+IS BRUT (brown)'
+NIVEAU = 0
+AIDE =
+'Please translate'
+AIDE1 =
+'Beta coeffcient in Charnocks equation when
+\telkey{METHOD FOR WIND INFLUENCE VARYING WITH WIND SPEED}
+equals 2 or 3.'
 /
 NOM = 'VITESSE DU VENT SUIVANT X'
 NOM1 = 'WIND VELOCITY ALONG X'

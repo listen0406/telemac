@@ -808,7 +808,7 @@
 !
 !     ROTATION NORM
 !
-      TYPE(BIEF_OBJ), TARGET :: ROTAN
+      TYPE(BIEF_OBJ), TARGET :: ROTAN   
 !
 !-----------------------------------------------------------------------
 ! (2) MATRICES
@@ -1765,6 +1765,10 @@
 !
       INTEGER T3DREC
 !
+!     METHOD FOR EFFECT OF WITH WIND SPEED ON WIND DRAG
+!
+      INTEGER FAIRACCU
+!
 !-----------------------------------------------------------------------
 ! (5) LOGICAL VALUES
 !-----------------------------------------------------------------------
@@ -2091,11 +2095,6 @@
 !
       DOUBLE PRECISION FAIR
 !
-!     IF YES, THE DRAG COEFFICIENT OF WIND IS COMPUTED
-!     WITH THE WIND VELOCITY
-!
-      LOGICAL FAIRACCU
-!
 !     WIND VELOCITY ALONG X, AND Y REPLACED BY CST_WINDX,CST_WINDY
 !     IN METEO_TELEMAC MODULE
 !
@@ -2420,6 +2419,10 @@
 !     TEMPORARY STORAGE FOR READING Z LAYERS FROM THE STEERING FILE
 !
       DOUBLE PRECISION, ALLOCATABLE :: ZPLANE_TMP(:)
+!
+!     CHARNOCK BETA COEFFCIENT IN WIND DRAG CALCULATIONS
+!
+      DOUBLE PRECISION BETA_CHAR
 !
 !-----------------------------------------------------------------------
 ! (7) STRINGS

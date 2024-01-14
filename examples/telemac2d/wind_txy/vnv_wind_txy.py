@@ -78,7 +78,18 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         del cas
+        
+        #changed windddrag
+        # winddrags in the previous examples are very unrelaistic (factor 1000 to high)
+        # therefore, the results in this case are very different form those 
+        
+        self.add_study('vnv_7',
+                       'telemac2d',
+                       't2d_wind_txy1.cas')
 
+        self.add_study('vnv_8',
+                       'telemac2d',
+                       't2d_wind_txy2.cas')
 
 
     def _check_results(self):
@@ -142,6 +153,18 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_4:T2DRES',
                             'vnv_6:T2DRES',
                             eps=[1.e-15])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_7:T2DRES',
+                            'f2d_wind_txy1.slf',
+                            eps=[1.e-5])
+                            
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_8:T2DRES',
+                            'f2d_wind_txy2.slf',
+                            eps=[1.e-5])
+                            
+                            
 
 
     def _post(self):
