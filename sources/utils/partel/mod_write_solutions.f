@@ -172,7 +172,7 @@
 ! INSTEAD OF IRAND, KNOLG IS WRITTEN !!!
 ! I.E. THE TABLE PROCESSOR-LOCAL -> PROCESSOR-GLOBAL NODE NUMBERS
 !
-          IF(NPLAN.EQ.0) THEN
+          IF(NPLAN.LE.1) THEN
             ALLOCATE(KNOLG_P(NPOIN_P(I)),STAT=IERR)
             CALL CHECK_CALL(IERR,'PARTEL:KNOLG_P:2D')
             DO J=1,NPOIN_P(I)
@@ -189,7 +189,7 @@
 !
 ! NODE COORDINATES X AND Y
 !
-          IF(NPLAN.EQ.0) THEN
+          IF(NPLAN.LE.1) THEN
             ALLOCATE(X(NPOIN_P(I)),STAT=IERR)
             CALL CHECK_ALLOCATE(IERR,'PARTEL:X')
             ALLOCATE(Y(NPOIN_P(I)),STAT=IERR)
@@ -210,7 +210,7 @@
               ENDDO
             ENDDO
           ENDIF
-          IF(NPLAN.EQ.0) THEN
+          IF(NPLAN.LE.1) THEN
             CALL SET_MESH(FFORMAT,NOUT,2,TYP_ELEM,NDP,NPTFR_P(I),
      &                    NPTIR_P(I),NELEM_P(I),NPOIN_P(I),IKLE_P,
      &                    KNOLG_P,KNOLG_P,X,Y,NPLAN,DATE,TIME,
