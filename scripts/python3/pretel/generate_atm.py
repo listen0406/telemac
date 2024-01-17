@@ -78,7 +78,6 @@ def generate_atm(geo_file, slf_file, atm_file, ll2utm):
             'seem to exist: {}\n\n'.format(geo_file))
 
 # Find corresponding (x,y) in corresponding new mesh
-    print('   +> getting hold of the GEO file')
     geo = Selafin(geo_file)
     if ll2utm is not None:
         zone = int(ll2utm[:-1])
@@ -99,7 +98,6 @@ def generate_atm(geo_file, slf_file, atm_file, ll2utm):
     slf.set_kd_tree()
     slf.set_mpl_tri()
 
-    print('   +> support extraction')
     # Extract triangles and weights in 2D
     support2d = []
     ibar = 0
@@ -154,7 +152,6 @@ def generate_atm(geo_file, slf_file, atm_file, ll2utm):
     atm.npoin3 = geo.npoin2*atm.nplan
     atm.nelem2 = geo.nelem2
 
-    print('   +> setting connectivity')
     if atm.nplan > 1:
         atm.nelem3 = geo.nelem2*(atm.nplan-1)
         atm.ikle2 = geo.ikle2
@@ -182,11 +179,9 @@ def generate_atm(geo_file, slf_file, atm_file, ll2utm):
     atm.meshx = geo.meshx
     atm.meshy = geo.meshy
 
-    print('   +> getting barycentric wts..')
-    unst_xy = np.vstack((slf.meshx,slf.meshy)).T
-    grid_xy = np.vstack((atm.meshx,atm.meshy)).T
-    vert, wgts = get_weights(unst_xy, grid_xy)
-    print('   +> writing header')
+    in_xy = np.vstack((slf.meshx,slf.meshy)).T
+    out_xy = np.vstack((atm.meshx,atm.meshy)).T
+    vert, wgts, u_x, g_x = get_weights(in_xy, out_xy)
     # Write header
     atm.datetime = slf.datetime
     atm.append_header_slf()
@@ -194,7 +189,6 @@ def generate_atm(geo_file, slf_file, atm_file, ll2utm):
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ writes ATM core ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-    print('   +> setting variables')
     # TIME and DATE extraction
     atm.tags['times'] = slf.tags['times']
     # VARIABLE extraction
@@ -207,7 +201,7 @@ def generate_atm(geo_file, slf_file, atm_file, ll2utm):
         z = slf.get_values(time)
         data = []
         for i, v in zip(*vrs) : 
-            data = np.append(data,[interp(z[i], vert, wgts)])        # special cases ?
+            data = np.append(data,[interp(z[i], vert, wgts, u_x, g_x)])        # special cases ?
         atm.append_core_time_slf(time)
         atm.append_core_vars_slf(np.reshape(np.transpose(\
                   np.reshape(np.ravel(data),

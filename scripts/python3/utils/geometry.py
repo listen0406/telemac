@@ -33,6 +33,7 @@ r"""
 import math
 import numpy as np
 from scipy.spatial import Delaunay
+from scipy.spatial import cKDTree
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/
@@ -42,19 +43,29 @@ from scipy.spatial import Delaunay
 # ____/ General Toolbox /__________________________________________/
 #
 
-def get_weights(unst, grid, d=2):
-    t = Delaunay(unst)
-    s = t.find_simplex(grid)
-    vert = np.take(t.simplices, s, axis=0)
-    t_ = np.take(t.transform, s, axis=0)
-    delta = grid - t_[:, d]
+def get_weights(in_xy, out_xy, d=2):
+    t = Delaunay(in_xy) # triangulate output mesh
+    s = t.find_simplex(out_xy) 
+    vert = np.take(t.simplices, np.maximum(s, 0), axis=0)  # Use max to avoid negative indices
+    t_ = np.take(t.transform, np.maximum(s, 0), axis=0)
+    delta = out_xy - t_[:, d]
     bary = np.einsum('njk,nk->nj', t_[:, :d, :], delta)
     wgts = np.hstack((bary, 1 - bary.sum(axis=1, keepdims=True)))
-    return vert, wgts
+    # Points outside the out_xy
+    out_idx_out = s < 0  
+    if np.any(out_idx_out):
+        # For points outside, find nearest neighbors
+        tree = cKDTree(in_xy)
+        _, in_idx_out = tree.query(out_xy[out_idx_out])
+    else : 
+        in_idx_out = None
+    return vert, wgts, out_idx_out, in_idx_out
 
 
-def interp(values, vtx, wts, fill_value=np.nan):
+def interp(values, vtx, wts, out_idx_out, in_idx_out):
     res = np.einsum('nj,nj->n', np.take(values, vtx), wts)
+    if in_idx_out is not None:
+        res[out_idx_out] = values[in_idx_out]
     return res
 
 
