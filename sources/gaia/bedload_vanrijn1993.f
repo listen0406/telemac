@@ -75,7 +75,6 @@
         ! I - TRANSPORT STAGE PARAMETER  !
         ! ****************************** !
 	UMAG = SQRT(U2D%R(I)**2+V2D%R(I)**2)
-	UWAV = SQRT(2.0D0)*UW%R(I)
         IF (DCLA < 0.0005D0) THEN
           UCR = 0.19D0*(DCLA**0.1D0)*LOG10(4.D0*MAX(HN%R(I),D90)/D90)
         ELSE
@@ -85,6 +84,7 @@
 	IF (HOULE) THEN
 	  !note that factor 2.0d0 is to calculate urms to upeak
 	  !it should be the offshore velocity in case wave non-linearity is taken into account
+          UWAV = SQRT(2.0D0)*UW%R(I)
   	  UEFF = SQRT(UMAG**2+UWAV**2)
 	ELSE
           UEFF = UMAG
@@ -97,7 +97,7 @@
         ! II - BEDLOAD TRANSPORT RATE   !
         ! ***************************** !
 
-        QB = XWC*DCLA*SQRT(MR)*ME**0.7D0
+        QB = 0.006D0*XWC*DCLA*SQRT(MR)*ME**0.7D0
 
         !separation between wave and current directions
         R = MAX((UWAV-UCR)**3,0.0D0)/MAX((UMAG-UCR)**3,ZERO)
