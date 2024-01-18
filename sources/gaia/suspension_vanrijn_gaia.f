@@ -91,7 +91,7 @@
           !note that taup is already corrected for the skin friction
           !hn is already corrected for hmin
           MU_W =  MAX(0.0630D0,0.125D0*(1.5D0-HW%R(I)/HN%R(I))**2)
-          TMP = MU_W*TOBW%R(i) + MU%R(I)*TOBCW_MEAN%R(I)
+          TMP = MU_W*TOBW%R(I) + MU%R(I)*TOBCW_MEAN%R(I)
           AUX=(TMP-TAUC)/TAUC
         ELSE
           !current only shear stress
