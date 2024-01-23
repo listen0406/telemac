@@ -1041,7 +1041,6 @@
 !
       INTEGER T2DL93
 !
-<<<<<<< HEAD
 !     RESTART FILE
 !
       INTEGER T2DRST

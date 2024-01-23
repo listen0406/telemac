@@ -686,6 +686,7 @@ files: interface_hermes.f
   get_mesh_orig.f
   get_mesh_title.f
   update_data_mesh.f
+  check_var_exist.f
   get_bnd_connectivity.f
   transfer_group_info.f
   get_bnd_color.f
@@ -838,6 +839,7 @@ files: friction_def.f
   conv_mercator_to_degdec.f
   tpxo.f
   read_fic_frliq.f
+  read_bin_frliq2d.f
   sta_dis_cur.f
   bord_tidal_bc.f
   nodalf_pugh.f
@@ -896,8 +898,6 @@ files: declarations_telemac3d.f
   user_bord3d.f
   user_vel_prof_z.f
   vel_prof_z.f
-  user_vit3.f
-  vit3.f
   bord3d.f
   amr_plan.f
   calcot.f

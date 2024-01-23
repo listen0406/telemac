@@ -107,13 +107,17 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IPOIN2,NP,IBORD,IVIT,ICOT,IFRLIQ,IPROF,K,N
-      INTEGER IPTFR,ITRAC,IPLAN,I3D
-      LOGICAL READ_BIN_Z,READ_BIN_U,READ_BIN_V,READ_BIN_TR
-      LOGICAL YAZMIN,DEJA
+      INTEGER IPTFR,ITRAC,IPLAN,I3D,ISHIFT2
+      LOGICAL, DIMENSION(:), ALLOCATABLE, SAVE :: READ_BIN_Z,READ_BIN_U,
+     &       READ_BIN_V,READ_BIN_TR
+      LOGICAL YAZMIN,DEJA,BIN_3D
       DOUBLE PRECISION ROAIR,VITV,PROFZ,WINDRELX,WINDRELY
       DOUBLE PRECISION VNORM
       DOUBLE PRECISION STA_DIS_CUR
       EXTERNAL STA_DIS_CUR
+      LOGICAL, SAVE :: DEJA_WARNING
+      
+      INTEGER :: NPOINBND,NPLANBND,NPOIN2BND, IERR
 !
 !-----------------------------------------------------------------------
 !
@@ -153,6 +157,8 @@
 !     SECURES NO SLIP BOUNDARY CONDITIONS
 !
       IF(LT.EQ.1) THEN
+
+      DEJA_WARNING = .FALSE.
 !
 !     VELOCITIES
 !
@@ -174,6 +180,22 @@
         IF(LIVBOS%I(IPOIN2).EQ.KADH) VBORS%R(IPOIN2) = 0.D0
         IF(LIWBOS%I(IPOIN2).EQ.KADH) WBORS%R(IPOIN2) = 0.D0
       ENDDO
+
+!     ALLOCATE MEMORY FOR MASKS
+      !todo ceck allocate. probably not allowed like this so move to point
+      IF (ALLOCATED(READ_BIN_Z)) DEALLOCATE(READ_BIN_Z)
+      ALLOCATE(READ_BIN_Z(NPTFR2),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'BORD3D:READ_BIN_Z')
+      IF (ALLOCATED(READ_BIN_U)) DEALLOCATE(READ_BIN_U)
+      ALLOCATE(READ_BIN_U(NPTFR2),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'BORD3D:READ_BIN_U')
+      IF (ALLOCATED(READ_BIN_V)) DEALLOCATE(READ_BIN_V)
+      ALLOCATE(READ_BIN_V(NPTFR2),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'BORD3D:READ_BIN_V')
+      IF (ALLOCATED(READ_BIN_TR)) DEALLOCATE(READ_BIN_TR)
+      ALLOCATE(READ_BIN_TR(NPTFR2),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'BORD3D:READ_BIN_TR')
+
 !
 !     IMPORTANT OPTION:
 !     VERTICAL VELOCITIES ARE SET AS HORIZONTAL VELOCITIES
@@ -265,6 +287,16 @@
      &   (T3_01%R,'ELEVATION Z     ',
      &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
      &    READ_BIN_Z)
+         BIN_3D = .TRUE.
+         !check why calls are needed
+         NPOIN2BND = NPOINBND/NPLANBND
+         ISHIFT2   = (NPLANBND-1)*NPOIN2BND
+      ELSEIF (T3D_FILES(T3DBN2)%NAME(1:1).NE.' ') THEN
+        CALL READ_BIN_FRLIQ2D
+     &   (T3_01%R,'FREE SURFACE    ',
+     &    AT,READ_BIN_Z,MESH2D,T3D_FILES(T3DBN2),NPOIN2,NPTFR2,NUMLIQ%I)
+          ISHIFT2  = 0
+        BIN_3D = .FALSE.
       ELSE
         READ_BIN_Z = .FALSE.
       ENDIF
@@ -292,15 +324,24 @@
         ELSEIF(NCOTE.GE.NUMLIQ%I(K)) THEN
           N=IPOIN2
           IF(NCSIZE.GT.1) N=MESH2D%KNOLG%I(IPOIN2)
-          IF(READ_BIN_Z) THEN
+          IF(READ_BIN_Z(K)) THEN
             ! GET THE ELEVATION Z FROM THE LIQUID BOUNDARY BINARY FILE
             IF(INFOGR.AND..NOT.DEJA) THEN
               WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ'//
      &                    'IN THE BINARY FILE'
               DEJA = .TRUE.
             ENDIF
-!           SIZE OF T3_01 ARRAY = NPOIN3 WITH LOCAL INDEX NOT GLOBAL
-            HBOR%R(K) = T3_01%R(IPOIN2+(NPLAN-1)*NPOIN2)-ZF%R(IPOIN2)
+            !DIFFERENT DATA STORAGE (TO CORRECT)
+            !ON MESH
+            IF (BIN_3D) THEN
+              HBOR%R(K) = T3_01%R(IPOIN2+ISHIFT2)
+     &         -ZF%R(IPOIN2)
+            ELSE
+            ! ON BOUNDARY POINTS
+              HBOR%R(K) = T3_01%R(K+ISHIFT2)
+     &         -ZF%R(IPOIN2)
+
+            ENDIF
           ELSE
             ! GET THE ELEVATION Z FROM THE ASCII FILE
             IF(INFOGR.AND..NOT.DEJA) THEN
@@ -396,7 +437,7 @@
 !     READ VELOCITIES GIVEN IN THE BINARY BOUNDARY DATA FILE IF PRESENT
 !     WE ONLY READ THE HORIZONTAL COMPONENTS
 !     ------------------------------------------------------------------
-      IF(T3D_FILES(T3DBND)%NAME(1:1).NE.' ') THEN
+      IF(NPTFR2.GT.0.AND.T3D_FILES(T3DBND)%NAME(1:1).NE.' ') THEN
         ! GET U FROM THE BINARY BOUNDARY DATA FILE
         CALL READ_BIN_FRLIQ
      &   (T3_01%R,'VELOCITY U      ',
@@ -407,12 +448,45 @@
      &   (T3_02%R,'VELOCITY V      ',
      &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
      &    READ_BIN_V)
-        IF(.NOT.READ_BIN_U.OR..NOT.READ_BIN_V) THEN
+        BIN_3D = .TRUE.
+        IF(.NOT.ANY(READ_BIN_U).OR..NOT.ANY(READ_BIN_V)) THEN
           WRITE(LU,*) "BORD3D: ",
      &                 "VELOCITY U OR V IS MISSING",
      &                 "IN THE FILE T3DBND"
           CALL PLANTE(1)
           STOP
+        ENDIF
+      ELSEIF(T3D_FILES(T3DBN2)%NAME(1:1).NE.' ') THEN
+        BIN_3D = .FALSE.
+        ! GET U FROM THE BINARY BOUNDARY DATA FILE
+        CALL READ_BIN_FRLIQ2D
+     &   (T3_01%R(1:NPTFR2),'VELOCITY U      ',
+     &    AT,READ_BIN_U,MESH2D,T3D_FILES(T3DBN2),
+     &    NPOIN2,NPTFR2,NUMLIQ%I)
+          !COPY DATA VERTICALLY
+          DO IPLAN=2,NPLAN
+            DO IPTFR=1,NPTFR2
+             T3_01%R((IPLAN-1)*NPTFR2+IPTFR) = T3_01%R(IPTFR)
+            ENDDO
+          ENDDO
+        ! GET V FROM THE BINARY BOUNDARY DATA FILE
+        CALL READ_BIN_FRLIQ2D
+          !TODO: CHANGE  INDEX TO POINTER
+     &   (T3_02%R(1:NPTFR2),'VELOCITY V      ',
+     &    AT,READ_BIN_V,MESH2D,T3D_FILES(T3DBN2),
+     &    NPOIN2,NPTFR2,NUMLIQ%I)
+          !COPY DATA VERTICALLY
+          DO IPLAN=2,NPLAN
+            DO IPTFR=1,NPTFR2
+             T3_02%R((IPLAN-1)*NPTFR2+IPTFR) = T3_02%R(IPTFR)
+            ENDDO
+          ENDDO
+        IF((.NOT.ANY(READ_BIN_U).OR..NOT.ANY(READ_BIN_V)).AND.
+     &                   .NOT.DEJA_WARNING) THEN
+          WRITE(LU,*) "WARNING BORD3D: ",
+     &                 "VELOCITY U OR V IS MISSING",
+     &                 "IN THE FILE T3DBND"
+          WRITE(LU,*) "USING VALUES FROM .CAS OR .LIC FILE INSTEAD"
         ENDIF
       ELSE
         READ_BIN_U = .FALSE.
@@ -431,7 +505,7 @@
         IF(NVIT.GE.IVIT) THEN
           DO NP=1,NPLAN
             IBORD = (NP-1)*NPTFR2+K
-            IF(READ_BIN_U.AND.READ_BIN_V) THEN
+            IF(READ_BIN_U(K).AND.READ_BIN_V(K)) THEN
               ! GET U AND V FROM THE BINARY BOUNDARY DATA FILE
               IF(INFOGR.AND..NOT.DEJA) THEN
                 WRITE(LU,*) 'U,V AT THE BOUNDARIES READ'//
@@ -460,8 +534,15 @@
               ELSE
                 N=NBOR3%I(IBORD)
               ENDIF
-              UBORL%R(IBORD)=-MESH2D%XNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
-              VBORL%R(IBORD)=-MESH2D%YNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
+              IF (BIN_3D) THEN
+                !USING ALL POINTS IN THE MESH
+                UBORL%R(IBORD)=T3_01%R(NBOR3%I(IBORD))
+                VBORL%R(IBORD)=T3_02%R(NBOR3%I(IBORD))
+              ELSE
+                !USING ONLY BOUNDARY POINTS
+                UBORL%R(IBORD)=T3_01%R(IBORD)
+                VBORL%R(IBORD)=T3_02%R(IBORD)
+              ENDIF
               WBORL%R(IBORD)=0.D0
             ENDIF
 !           CASE OF A VERTICAL PROFILE
@@ -498,20 +579,43 @@
 !     (SEE FUNCTION TR3)
 !     -------------------------------------------------------
 !
-      IF(NTRAC.GT.0.AND.NTRACER.GT.0) THEN
+      IF(NTRAC.GT.0.AND.NTRACER.GT.0.AND.NPTFR2.GT.0) THEN
         DEJA = .FALSE.
         DO ITRAC=1,NTRAC
 !       READ TRACER VALUES GIVEN IN THE BINARY BOUNDARY DATA FILE
         IF(T3D_FILES(T3DBND)%NAME(1:1).NE.' ') THEN
+          BIN_3D = .TRUE.
           CALL READ_BIN_FRLIQ
      &    (T3_01%R,NAMETRAC(ITRAC)(1:16),
      &     AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
      &     READ_BIN_TR)
-          IF(.NOT.READ_BIN_TR) THEN
+          IF(ALL(.NOT.READ_BIN_TR).AND..NOT.DEJA_WARNING) THEN
             WRITE(LU,911) ITRAC
 911         FORMAT(1X,'BORD3D: THE TRACER ',1I6,' IS MISSING ',/,
      &             1X,'        IN THE BINARY BOUNDARY DATA FILE.',/,
      &             1X,'        ITS VALUE IS TAKEN IN THE ASCII FILE')
+          ENDIF
+        ELSEIF(T3D_FILES(T3DBN2)%NAME(1:1).NE.' ') THEN
+          BIN_3D = .FALSE.
+          CALL READ_BIN_FRLIQ2D
+     &    (T3_01%R(1:NPTFR2),NAMETRAC(ITRAC)(1:16),
+     &     AT,READ_BIN_TR,MESH2D,T3D_FILES(T3DBN2),
+     &     NPOIN2,NPTFR2,NUMLIQ%I)
+          !COPY DATA VERTICALLY
+          DO IPLAN=2,NPLAN
+            DO IPTFR=1,NPTFR2
+             T3_01%R((IPLAN-1)*NPTFR2+IPTFR) = T3_01%R(IPTFR)
+            ENDDO
+          ENDDO
+
+          IF(.NOT.DEJA_WARNING) THEN
+            DO K=1,NPTFR2
+              IF(LITABL%ADR(ITRAC)%P%I(K).EQ.KENT.AND.
+     &              .NOT.READ_BIN_TR(K)) THEN
+                WRITE(LU,911) ITRAC
+                EXIT
+              ENDIF
+            ENDDO
           ENDIF
         ELSE
           READ_BIN_TR = .FALSE.
@@ -531,7 +635,7 @@
               STOP
             ENDIF
             IF(NTRACER.GE.IFRLIQ*NTRAC) THEN
-              IF(READ_BIN_TR) THEN
+              IF(READ_BIN_TR(K)) THEN
                 ! GET ITRAC VALUES FROM THE BINARY BOUNDARY DATA FILE
                 IF(INFOGR.AND..NOT.DEJA) THEN
                   WRITE(LU,*) 'VALUE OF THE TRACER', ITRAC,

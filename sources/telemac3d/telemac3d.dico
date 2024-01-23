@@ -343,6 +343,66 @@ Possible values are:
 \item MED     : MED format based on HDF5.
 \end{itemize}'
 /
+NOM = '2D FICHIER BINAIRE DE DONNEES DE FRONTIERE'
+NOM1 = '2D BINARY BOUNDARY DATA FILE'
+TYPE = STRING
+INDEX = 24
+TAILLE = 1
+SUBMIT = 'T3DBN2-READ;T3DBN2;FACUL;BIN;LIT;PARAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DBN2)\%NAME'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
+NIVEAU = 1
+AIDE =
+'Fichier de donnees code en binaire contenant les informations
+de conditions aux limites variables en temps et en espace
+provenant de jeux de donnees externes par exemple.'
+AIDE1 =
+'Binary-coded data file containing the boundary conditions data
+varying in time and space.'
+/
+NOM = '2D FORMAT DU FICHIER BINAIRE DE DONNEES DE FRONTIERE'
+NOM1 = '2D BINARY BOUNDARY DATA FILE FORMAT'
+TYPE = STRING
+INDEX = 25
+TAILLE = 1
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
+MNEMO = 'T3D\_FILES(T3DBN2)\%FMT'
+CHOIX =
+'SERAFIN ';
+'SERAFIND';
+'MED'
+CHOIX1 =
+'SERAFIN ';
+'SERAFIND';
+'MED'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
+NIVEAU = 2
+AIDE =
+'Format du \telkey{2D FICHIER BINAIRE DE DONNEES DE FRONTIERE}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED base sur HDF5.
+\end{itemize}'
+AIDE1 =
+'Format of the \telkey{2D BINARY BOUNDARY DATA FILE}.
+Possible values are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED format based on HDF5.
+\end{itemize}'
+/
 NOM = 'FICHIER FORTRAN'
 NOM1 = 'FORTRAN FILE'
 TYPE = STRING
