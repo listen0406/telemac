@@ -572,9 +572,9 @@
         NRCOORGLB = NRCELLLOC
       ENDIF
       IF(NRCOORGLB.LT.NRCOOR) THEN
-        WRITE (LU,*) 'WARNING! ',NRCOOR-NRCOORGLB, &
+        WRITE (LU,*) 'ERROR! ',NRCOOR-NRCOORGLB, &
              ' OUTPUT POINTS ARE OUTSIDE THE MODEL DOMAIN.'
-        WRITE (LU,*) 'NO HISTORY FILE WILL BE GENERATED FOR THESE POINTS.'
+       CALL PLANTE(1)     
       ENDIF
 
       ! Look for point numbers in parallel (to use in gretel afterward)
