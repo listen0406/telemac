@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE QBREK10
-!                    ********************
+!     ******************
+      SUBROUTINE QBREK10
+!     ******************
 !
      & (F     , FCAR  , VARIAN, NF    , NPLAN , NPOIN2, DT)
 !
@@ -70,7 +70,7 @@
       USE INTERFACE_TOMAWAC, ONLY : QBBJ78
       USE INTERFACE_PARALLEL, ONLY: P_ISUM
       USE DECLARATIONS_TOMAWAC, ONLY : ALFABJ, GAMBJ1, GAMBJ2, IQBBJ,
-     &                 IHMBJ, DEPTH, BETABR, ! DISSIP_BREAK,
+     &                 IHMBJ, DEPTH, BETABR, DISSIP_BREAK,
      &                 NDTBRK, XDTBRK
 
 !      USE INTERFACE_TOMAWAC, EX_QBREK1 => QBREK1
@@ -138,7 +138,7 @@
             ENDDO
             BETABR(IP) = VARLOC/VARIAN(IP)
           ELSE
-              BETABR(IP) = 1.D0
+            BETABR(IP) = 1.D0
           ENDIF
         ENDIF
 
@@ -147,26 +147,22 @@
 !.....TAKES THE SOURCE TERM INTO ACCOUNT
 !     """"""""""""""""""""""""""""""""
         IF (UPDATE) THEN
-            DO IFF = 1,NF
-              DO JP = 1,NPLAN
-                F(IP,JP,IFF) = F(IP,JP,IFF)*BETABR(IP)
-              ENDDO ! JP
-            ENDDO ! IFF
-
-!         DISSIP_BREAK%R(IP) = (VARLOC-VARIAN(IP))/DT
+          DO IFF = 1,NF
+            DO JP = 1,NPLAN
+              F(IP,JP,IFF) = F(IP,JP,IFF)*BETABR(IP)
+            ENDDO ! JP
+          ENDDO ! IFF
+          DISSIP_BREAK%R(IP) = (VARLOC-VARIAN(IP))/DT
           !update definition for output to be the same as previous runs
           BETABR(IP) = -(1.D0-BETABR(IP))/DT
         ELSE
-!         DISSIP_BREAK%R(IP) = 0.0D0
+          DISSIP_BREAK%R(IP) = 0.0D0
           !update definition for output to be the same as previous runs
           BETABR(IP) = 0.0D0
         ENDIF
       ENDDO!IP
 
 
-!WRITE WARNING ON CONVERGENCE
-
-!
       RETURN
       END SUBROUTINE
 
