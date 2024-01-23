@@ -55,6 +55,7 @@
       DOUBLE PRECISION :: SOMME, DTN
       DOUBLE PRECISION, DIMENSION(:,:,:), POINTER :: TSTOT
       
+      LOGICAL :: FIRST_LOOP, SECOND_LOOP
       DOUBLE PRECISION :: HM0MAX,HM0
 !
 !-----------------------------------------------------------------------
@@ -105,9 +106,13 @@
 !     1.0 SMALL SCALE PROCESSES IN ONE LOOP
 !     --------------------------
 !
+      FIRST_LOOP  = (((SBREK.GT.0 .AND. SBREK.LT.10).OR.
+     & (STRIA.GT.0.AND.STRIA.LT.10).OR.
+     &  VEGETATION.OR.POROUS).AND..NOT.PROINF).OR.(SDSCU.EQ.2)
+      SECOND_LOOP = .NOT.PROINF.AND.
+     &  (SBREK.GE.10.OR.STRIA.GE.10.OR.SDSCU.EQ.20)
 
-      IF(((SBREK.GT.0.OR.STRIA.GT.0.OR.VEGETATION.OR.POROUS).AND.
-     &     .NOT.PROINF).OR.SDSCU.EQ.2.OR.SDSCU.EQ.20) THEN
+      IF(FIRST_LOOP) THEN
 !
 !       1.1 COMPUTES A REPRESENTATIVE FREQUENCY
 !       ------------------------------------------
@@ -271,6 +276,7 @@
         DO IP=1,NPOIN2
            DISSIP_BREAK%R(IP) = DISSIP_BREAK%R(IP)/DT
         ENDDO
+      ENDIF
 
 !======================================================================
 !IMDC-ABR: processes with their own internal time step
@@ -283,11 +289,15 @@
 
 
 
-
+      IF (SECOND_LOOP) THEN
         IF(STRIA.EQ.10) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREMOY'
             CALL FREMOY( FMOY, F, NF, NDIRE, NPOIN2)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
+
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE TOTNRJ'
+            CALL TOTNRJ(VARIAN, F, NF, NDIRE, NPOIN2)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE TOTNRJ'
 
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QTRIA10'
             CALL QTRIA10(F ,XK, NF, NDIRE, NPOIN2, VARIAN, FMOY, DT)
@@ -314,7 +324,7 @@
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE TOTNRJ'
             CALL TOTNRJ(VARIAN, F, NF, NDIRE, NPOIN2)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE TOTNRJ'
-            
+
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK10'
             CALL QBREK10 (F, TAUX3 ,VARIAN,
      &           NF , NDIRE , NPOIN2, DT)

@@ -158,8 +158,6 @@
         DO IFF=1,NF
           DO JP=1,NDIRE
             DO IP=1,NPOIN2
-!              TSTOT(IP,JP,IFF)=TSTOT(IP,JP,IFF)
-!     &      + BETOTO(IP,JP)*F(IP,JP,IFF)
               F(IP,JP,IFF) = F(IP,JP,IFF)*(1.0D0+DTN*TSTOT(IP,JP,IFF))
             ENDDO
           ENDDO
