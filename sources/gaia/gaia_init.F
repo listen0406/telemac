@@ -453,6 +453,7 @@
 !
 !     CASE OF TRIPLE COUPLING
 !
+      SURFROL_GAIA = .FALSE.
       IF(INCLUS(COUPLING,'TOMAWAC')) THEN
 !       incident wave direction
         CALL OS( 'X=Y     ',THETAW,THETAW_TEL)
@@ -477,6 +478,7 @@
 !       Surface roller energy
 !       Note that reading surface rollers from a restrat file is not implemented
         IF (SURF_ROL) THEN
+          SURFROL_GAIA = .TRUE.
           CALL OS( 'X=Y     ', SURF_ENG, SURFROL_TEL)
           CALL OS( 'X=Y     ', SURF_DIS, SURFDIS_TEL)
           SURF_ENG%TYPR='Q'

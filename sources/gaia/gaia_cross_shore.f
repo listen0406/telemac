@@ -31,7 +31,7 @@
 
       TYPE(BIEF_OBJ),POINTER :: DZFDX,DZFDY
 
-      DOUBLE PRECISION :: URMS,URSELL,BETA1,PSI,SKEW,ASYM,VV_W
+      DOUBLE PRECISION :: URMS,URSELL,BETA1,PSI,SKEW,ASYM,VV_W,VV_R
       DOUBLE PRECISION :: KAPPA,C,USTOKES
 
       ! Parameters for computing skewness and asymmetry
@@ -51,16 +51,16 @@
 
 
       IF (HOULE) THEN
-          DO IPOIN=1,NPOIN
-
-          ! STOKES DRIFT ADDITION
-          !in gaia_prepare_step for irregular waves they multiply by sqrt(2)
-            ! so we do that to get again the rms
+        DO IPOIN=1,NPOIN
+          IF(TW%R(IPOIN).GT.ZERO.AND.HN%R(IPOIN).GE.HNMIN) THEN
+          ! Stokes drift addition
+          ! In gaia_prepare_step for irregular waves they multiply by sqrt(2)
+          ! so we do that to get again the rms
             URMS = UW%R(IPOIN)/SQRT(2.0D0)
             CALL WNSCOU(KAPPA,(1.0D0/TW%R(IPOIN)),HN%R(IPOIN))
-
+  
             C = 2.*PI/(KAPPA*TW%R(IPOIN))
-
+  
             URSELL = 0.375D0*HW%R(IPOIN)*KAPPA/
      &            (KAPPA*HN%R(IPOIN))**3.0D0
             BETA1 = P1 + (P2 - P1)/
@@ -70,15 +70,29 @@
             ASYM = BETA1*SIN(DEG2RAD*PSI)
             VV_W = (F_SK*SKEW - F_AS*ASYM)*URMS
 
-            ! ASSYMETRY/SKEWNESS EFFECT --> NONLINEARITY, RETURN FLOW
-            USTOKES = (GRAV*HW%R(IPOIN)**2.0D0)
-     &          /(16.0D0*MAX(HN%R(IPOIN),HNMIN)*C)
+            ! Assymetry/skewness effect --> nonlinearity, return flow
+            USTOKES = GRAV*HW%R(IPOIN)**2.0D0
+     &          /(16.0D0*MAX(HN%R(IPOIN),HNMIN)*
+     &            MAX(C,SQRT(GRAV*HNMIN)))
+
+
+           ! Surface roller contribution
+            IF (SURFROL_GAIA) THEN
+              VV_R = 2.0D0*SURF_ENG%R(IPOIN)/MAX(C,SQRT(GRAV*HNMIN))/
+     &                MAX(HN%R(IPOIN),HNMIN)
+            ELSE
+              VV_R = 0.D0
+            ENDIF
+
             UCONV%R(IPOIN) = UCONV%R(IPOIN) +
-     &            COS(DEG2RAD*THETAW%R(IPOIN))*(VV_W - USTOKES)
-
+     &            COS(DEG2RAD*THETAW%R(IPOIN))*(VV_W-VV_R-USTOKES)
+  
             VCONV%R(IPOIN) = VCONV%R(IPOIN) +
-     &            SIN(DEG2RAD*THETAW%R(IPOIN))*(VV_W - USTOKES)
-
+     &            SIN(DEG2RAD*THETAW%R(IPOIN))*(VV_W-VV_R-USTOKES)
+          ELSE
+            UCONV%R(IPOIN)=0.0D0
+            VCONV%R(IPOIN)=0.0D0
+          ENDIF
         ENDDO
       ENDIF
 !======================================================================
@@ -113,7 +127,7 @@
 !-----------------------------------------------------------------------
 
       IF (SLOPEFF.EQ.1) THEN
-       !ADD EFFECT OF SLOPES TO FLOW FIELD
+       !Add effect of slopes to flow field
        DO IPOIN=1,NPOIN
          UMAG = BETA*SQRT(UCONV%R(IPOIN)**2+VCONV%R(IPOIN)**2)
          UCONV%R(IPOIN) = UCONV%R(IPOIN) + UMAG*DZFDX%R(IPOIN)

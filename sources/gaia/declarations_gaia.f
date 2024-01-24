@@ -1116,7 +1116,10 @@
 !    Logical for calculating equilibrium concentration from total load
 !
       LOGICAL :: CEQ_FROM_QBED
-
+!
+!     Logical for taking into account the effect of surface rollers
+!
+      LOGICAL :: SURFROL_GAIA
 !
 !-----------------------------------------------------------------------
 !
