@@ -187,6 +187,10 @@
 !
       TYPE(BIEF_OBJ), TARGET :: RADSEC
 !
+!>    Wave induced turbulence
+!
+      TYPE(BIEF_OBJ), TARGET :: KB
+!
 !>    Void structure
 !
       TYPE(BIEF_OBJ), TARGET :: S
@@ -763,6 +767,11 @@
 !>    Formula for slope effect
 !
       INTEGER SLOPEFF
+!
+!>    Formula for wave induced turbulence
+!
+      INTEGER WTURB
+
 !
 ! NON-EQUILIBRIUM BEDLOAD AND NON-UNIFORM BED MATERIA (BMD AND MGDL)
 ! --------

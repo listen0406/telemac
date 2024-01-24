@@ -753,6 +753,7 @@ files: declarations_gaia.f
   conlit_gaia.f
   corstr_gaia.f
   entete_gaia.f
+  gaia_wave_turbulence.f
   coefro_gaia.f
   ride_gaia.f
   ride_vr_gaia.f

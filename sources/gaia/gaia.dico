@@ -596,6 +596,27 @@ AIDE =
 AIDE1 =
 'Takes into account the effect of waves'
 /
+NOM = 'TURBULENCE DES HOULES'
+NOM1 = 'WAVE INDUCED TURBULENCE'
+TYPE = INTEGER
+INDEX = 4
+TAILLE = 1
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'WTURB'
+RUBRIQUE =
+'GENERAL';'';''
+RUBRIQUE1 =
+'GENERAL';'';''
+NIVEAU = 2
+AIDE =
+'Please translate'
+AIDE1 =
+'Effect of waves on turbulence:
+ 0= no effect
+ 1= Roelvink and Stive (1989)
+ Note: Surface rollers must be switched on in TOMAWAC'
+/
 NOM = 'TYPE DE HOULE'
 NOM1 = 'TYPE OF WAVES'
 TYPE = INTEGER

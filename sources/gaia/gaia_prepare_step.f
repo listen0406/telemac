@@ -176,6 +176,7 @@
           SURF_DIS%TYPR='Q'
         ENDIF
       ENDIF
+      CALL GAIA_WAVE_TURBULENCE
 !
 !     =========================================================================
 !     TREATMENT OF TIDAL FLATS, DEFINITION OF THE MASKS
