@@ -485,6 +485,11 @@
           SURF_DIS%TYPR='Q'
         ENDIF
       ENDIF
+      CALL GAIA_WAVE_TURBULENCE
+      IF (CROSS_SHORE) THEN
+        CALL OS('X=0     ',X=UCONV_GAI)
+        CALL OS('X=0     ',X=VCONV_GAI)
+      ENDIF
 !
 !     END COUPLING
 !
