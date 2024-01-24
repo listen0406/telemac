@@ -508,7 +508,10 @@
       CALL ADDBLO(VARSOR, ACLADM)             ! 20
       CALL ADDBLO(VARSOR, UW  )               ! 21
       CALL ADDBLO(VARSOR, ZRL   )             ! 22
-      CHECK_NVAR=22
+      CALL ADDBLO(VARSOR, UCONV_GAI)          ! 23
+      CALL ADDBLO(VARSOR, VCONV_GAI)          ! 24
+      CALL ADDBLO(VARSOR, KB)                 ! 25
+      CHECK_NVAR=25
 !     RATIOS: FROM NVAR_RATIOS+1 TO NVAR_QSCL
 !
       DO I = 1,NOMBLAY*NSAND
