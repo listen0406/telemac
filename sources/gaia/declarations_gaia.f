@@ -172,6 +172,10 @@
 !
       TYPE(BIEF_OBJ), TARGET :: RADSEC
 !
+!>    Wave induced turbulence
+!
+      TYPE(BIEF_OBJ), TARGET :: KB
+!
 !>    Void structure
 !
       TYPE(BIEF_OBJ), TARGET :: S
@@ -768,6 +772,11 @@
 !>    BEDLOAD FLUX SCHEME FOR EXNER EQUATION
 !
       INTEGER BEDFLUX_SCHEME
+!
+!>    Formula for wave induced turbulence
+!
+      INTEGER WTURB
+
 !
 ! NON-EQUILIBRIUM BEDLOAD AND NON-UNIFORM BED MATERIA (BMD AND MGDL)
 ! --------
