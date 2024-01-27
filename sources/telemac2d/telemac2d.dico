@@ -6270,7 +6270,10 @@ AIDE =
 \item 1 : Priorite aux valeurs imposees ;
 \item 2 : Priorite aux flux.
 \end{itemize}
-Utilise pour les schemas SUPG, PSI et N, avec option 2, on ne retrouve
+Utilise uniquement pour les schemas d advection de type distributif et
+seulement pour les variables traceurs (ex : Leo Postma, N, PSI, NERD 13
+et 14, ERIA et variantes Predicteur-Correcteur et LIPS).
+Avec option 2, on ne retrouve
 pas exactement les valeurs imposees des traceurs, mais le flux est
 correct. Une seule meme valeur pour toutes les frontieres liquides.'
 AIDE1 =
@@ -6279,8 +6282,11 @@ AIDE1 =
 \item 1: Priority to prescribed values,
 \item 2: Priority to fluxes.
 \end{itemize}
-Used so far only with the SUPG, PSI and N schemes. With option 2,
-Dirichlet prescribed values are not obeyed, but the fluxes are correct.
+Used so far only with distributive type advection schemes and only for
+tracers variables (e.g.: Leo Postma, N, PSI, NERD 13 and 14, ERIA and
+variants Predictor-Corrector and LIPS).
+With option 2, Dirichlet prescribed values of tracers are not obeyed,
+but the fluxes are correct.
 One single and same value for every liquid boundary.'
 /
 NOM = 'NOMBRE DE CORRECTIONS DES SCHEMAS DISTRIBUTIFS'
@@ -6718,6 +6724,7 @@ AIDE =
 \begin{itemize}
 \item 1 : classique ;
 \item 2 : frontal.
+Ne fonctionne pas en parallele, ni pour des elements quasi-bulle.
 Attention, avec 2, il faut une numerotation speciale des points.
 \end{itemize}'
 AIDE1 =
@@ -6725,6 +6732,8 @@ AIDE1 =
 \begin{itemize}
 \item 1: classic,
 \item 2: frontal.
+It does not work in parallel mode,
+neither does it with quasi-bubble elements.
 Beware, with option 2, a special numbering of points is required.
 \end{itemize}'
 /
