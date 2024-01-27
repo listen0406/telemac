@@ -108,7 +108,9 @@ in the part concerning the tracer (see \ref{subs:pres:compl:val}).
 \end{itemize}
 
 The keyword \telkey{TREATMENT OF FLUXES AT THE BOUNDARIES} enables,
-during the convection step (with the SUPG, PSI and N schemes), to set a
+during the advection step (with distributive type advection schemes
+such as Leo Postma = N, PSI, NERD 13 and 14, ERIA and their variants
+like Predictor-Corrector and LIPS), to set a
 priority among the tracer flux across the boundary and tracer value at that wall.
 Option 2 ("Priority to fluxes") will then induce a change in the tracer
 prescribed value, so that the flux is correct.
