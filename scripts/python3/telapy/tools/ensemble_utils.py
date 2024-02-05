@@ -545,7 +545,7 @@ class EnsDict(dict):
                         print("        Positions: inside E: {} W: {} S: {} N: {}".format(
                             np.amin(px), np.amax(px), np.amin(py), np.amax(py)))
                     for f in self[v][t]:
-                        if f == 'Members' or f == 'pos' or f == 'instr' or f == 'id' or f == 'geom' or f == 'loc' or f == 'flag' or f == 'mod bias'\
+                        if f == 'Members' or f == 'pos' or f == 'instr' or f == 'id' or f == 'geom' or f == 'loc' or f == 'noise' or f == 'flag' or f == 'mod bias'\
                            or not isinstance(self[v][t][f],np.ndarray):
                             continue
                         if shapes and minmax:
@@ -1168,12 +1168,14 @@ class EnsObs(EnsDict):
 
     def strip_loc(self):
         """
-        Strips the 'loc' field from an observation object
+        Strips the 'loc' and 'noise' fields from an observation object
         """
         for v in self.vars:
             for t in self.times_list(v):
                 if 'loc' in self[v][t]:
                     del self[v][t]['loc']
+                if 'noise' in self[v][t]:
+                    del self[v][t]['noise']
 
 
     def export(self,filename,epsg=27563):
@@ -1227,7 +1229,7 @@ class EnsObs(EnsDict):
                                 self[v][t]['flag'][i] = 'assim'
                             if not self[v][t]['instr'][i]:
                                 self[v][t]['instr'][i] = 'in situ'
-                            if field != 'pos' and field != 'loc' and field != 'geom':
+                            if field != 'pos' and field != 'loc' and field != 'noise' and field != 'geom':
                                 if self[v][t][field][i] is not None:
                                     if not isinstance(self[v][t][field][i],str):
                                         if isinstance(self[v][t][field],np.ndarray) and \

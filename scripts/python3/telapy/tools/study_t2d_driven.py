@@ -1685,18 +1685,25 @@ class Telemac2DStudy(object):
                 if self.t2d_mast:
                     fld_interp = mtri.LinearTriInterpolator(self.t2d_mtri, field)
                     if var.upper()[0] == 'Z':
+                        has_threshold, _, _ = detect_threshold(var[1:])
+                        if has_threshold:
+                            field_h = np.where(field_h > 1.e-3, field_h, np.nan)
                         fldh_interp = mtri.LinearTriInterpolator(self.t2d_mtri, fieldh)
                     instrs = [' '.join(k.lower().split()) for k in slot[var]['instr']]
                     points = slot[var]['pos']
-                    locs   = slot[var]['loc']
+                    if 'loc' in slot[var]:
+                        locs   = slot[var]['loc']
+                    if 'noise' in slot[var]:
+                        noise = slot[var]['noise']
                     self.Hx_inst[curr_time][var] = np.zeros(len(points),dtype=np.float64)
                     # Distinguish in situ observations from averaged observations
                     ins_id = [i for i in range(len(points)) if 'in situ' in instrs[i]]
-                    ave_id = [i for i in range(len(points)) if 'swot' in instrs[i] or 'avg' in instrs[i]]
+                    ave_id = [i for i in range(len(points)) if 'avg' in instrs[i]]
+                    swo_id = [i for i in range(len(points)) if 'swot' in instrs[i]]
                     med_id = [i for i in range(len(points)) if 's6' in instrs[i] or 'median' in instrs[i]]
                     flo_id = [i for i in range(len(points)) if 'flood' in instrs[i]]
                     chv_id = [i for i in range(len(points)) if 'chan' in instrs[i] or 'front' in instrs[i]]
-                    if len(ins_id) + len(ave_id) + len(med_id) + len(flo_id) + len(chv_id) != len(points):
+                    if len(ins_id) + len(ave_id) + len(swo_id) + len(med_id) + len(flo_id) + len(chv_id) != len(points):
                         raise ValueError("Detected non valid instrument type at time "+str(curr_time))
                     # Interpolate in situ observations
                     if ins_id:
@@ -1736,6 +1743,38 @@ class Telemac2DStudy(object):
                                     np.nanmean(np.array(fld_interp([pt[0] for pt in locs[i]],
                                                                    [pt[1] for pt in locs[i]]).tolist(),
                                                         dtype=np.float64))
+                    # Interpolate SWOT observations averaged by noise fraction
+                    for i in swo_id:
+                        if var.upper()[0] == 'Z':
+                            has_threshold, _, _ = detect_threshold(var[1:])
+                            if has_threshold:
+                                wet_threshold = parse_threshold(var[1:])
+                            else:
+                                wet_threshold = wetthr
+                            mask_h = np.array(fldh_interp([pt[0] for pt in locs[i]],
+                                                          [pt[1] for pt in locs[i]]).tolist(),
+                                              dtype=np.float64)
+                            if np.logical_and(~np.isnan(mask_h),mask_h > wet_threshold).sum() == 0:
+                                self.Hx_inst[curr_time][var][i] = np.nan
+                            else:
+                                z_interp = np.ma.array(fld_interp([pt[0] for pt in locs[i]],
+                                                                  [pt[1] for pt in locs[i]]).tolist(),
+                                                       mask=np.logical_or(np.isnan(mask_h), mask_h <= wet_threshold),
+                                                       dtype=np.float64)
+                                if 'noise' in inobs[var][t]:
+                                    z_weight = np.ma.array(noise[i],mask=np.logical_or(np.isnan(mask_h), mask_h <= wet_threshold),
+                                                           dtype=np.float64) ** (-2.0)
+                                    z_den = np.nansum(z_weight)
+                                    z_partsum = z_interp * z_weight / z_den
+                                    self.Hx_inst[curr_time][var][i] = np.nansum(z_partsum)
+                                else:
+                                    self.Hx_inst[curr_time][var][i] = z_interp.mean()
+                            del mask_h
+                        else:
+                            self.Hx_inst[curr_time][var][i] = \
+                               np.nanmean(np.array(fld_interp([pt[0] for pt in locs[i]],
+                                                              [pt[1] for pt in locs[i]]).tolist(),
+                                                   dtype=np.float64))
                     # Interpolate median observations
                     for i in med_id:
                         if var.upper()[0] == 'Z':
@@ -1859,7 +1898,7 @@ class Telemac2DStudy(object):
                             self.obs[v][t]['Misfit'] = np.array(self.obs[v][t]['val'],
                                                                 dtype=np.float64) - \
                                                        self.obs[v][t]['Hx']
-                            if 'flag' in self.obs[v][t]:                           
+                            if 'flag' in self.obs[v][t]:
                                 self.obs[v][t]['flag'] = np.where(np.isnan(self.obs[v][t]['Misfit']),
                                                                   'discard', self.obs[v][t]['flag'])
                         if 'tru' in self.obs[v][t]:
