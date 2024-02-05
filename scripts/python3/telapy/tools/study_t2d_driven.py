@@ -1754,15 +1754,15 @@ class Telemac2DStudy(object):
                             mask_h = np.array(fldh_interp([pt[0] for pt in locs[i]],
                                                           [pt[1] for pt in locs[i]]).tolist(),
                                               dtype=np.float64)
-                            if np.logical_and(~np.isnan(mask_h),mask_h > wet_threshold).sum() == 0:
+                            if np.logical_and(~np.isnan(mask_h),np.greater(mask_h, wet_threshold, where=np.isnan(mask_h)==False)).sum() == 0:
                                 self.Hx_inst[curr_time][var][i] = np.nan
                             else:
                                 z_interp = np.ma.array(fld_interp([pt[0] for pt in locs[i]],
                                                                   [pt[1] for pt in locs[i]]).tolist(),
-                                                       mask=np.logical_or(np.isnan(mask_h), mask_h <= wet_threshold),
+                                                       mask=np.logical_or(np.isnan(mask_h), np.less_equal(mask_h, wet_threshold, where=np.isnan(mask_h)==False)),
                                                        dtype=np.float64)
                                 if 'noise' in inobs[var][t]:
-                                    z_weight = np.ma.array(noise[i],mask=np.logical_or(np.isnan(mask_h), mask_h <= wet_threshold),
+                                    z_weight = np.ma.array(noise[i],mask=np.logical_or(np.isnan(mask_h), np.less_equal(mask_h, wet_threshold, where=np.isnan(mask_h)==False)),
                                                            dtype=np.float64) ** (-2.0)
                                     z_den = np.nansum(z_weight)
                                     z_partsum = z_interp * z_weight / z_den
