@@ -825,6 +825,16 @@
 !           +++++++++++++++++++++++++++++++++++++++++++++++
 !
 !
+      IF (T3D_FILES(T3DFO1)%NAME(1:1).NE.' ') THEN
+        CALL BORD_GEN
+        !note dummy value for nfrliq. it is not used in bord_gen
+     &(AT,1,NPLAN,NPTFR2,NPTFR2*NPLAN,MESH2D,NTRAC,ZF%R,
+     & MESH2D%NPOIN,UBORL%R,VBORL%R, HBOR%R, TABORL,
+     & T3D_FILES(T3DFO1)%LU, DEBUG, NIT*DT)
+      ENDIF
+
+
+
 !
 !
 !           +++++++++++++++++++++++++++++++++++++++++++++++

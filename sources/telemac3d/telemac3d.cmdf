@@ -1004,6 +1004,7 @@ files: friction_def.f
   conv_lambert_to_degdec.f
   conv_mercator_to_degdec.f
   tpxo.f
+  bord_gen.f
   read_fic_frliq.f
   sta_dis_cur.f
   bord_tidal_bc.f
