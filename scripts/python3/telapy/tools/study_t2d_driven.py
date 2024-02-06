@@ -1687,7 +1687,7 @@ class Telemac2DStudy(object):
                     if var.upper()[0] == 'Z':
                         has_threshold, _, _ = detect_threshold(var[1:])
                         if has_threshold:
-                            field_h = np.where(field_h > 1.e-3, field_h, np.nan)
+                            fieldh = np.where(fieldh > 1.e-3, fieldh, np.nan)
                         fldh_interp = mtri.LinearTriInterpolator(self.t2d_mtri, fieldh)
                     instrs = [' '.join(k.lower().split()) for k in slot[var]['instr']]
                     points = slot[var]['pos']
@@ -1761,7 +1761,7 @@ class Telemac2DStudy(object):
                                                                   [pt[1] for pt in locs[i]]).tolist(),
                                                        mask=np.logical_or(np.isnan(mask_h), np.less_equal(mask_h, wet_threshold, where=np.isnan(mask_h)==False)),
                                                        dtype=np.float64)
-                                if 'noise' in inobs[var][t]:
+                                if 'noise' in slot[var]:
                                     z_weight = np.ma.array(noise[i],mask=np.logical_or(np.isnan(mask_h), np.less_equal(mask_h, wet_threshold, where=np.isnan(mask_h)==False)),
                                                            dtype=np.float64) ** (-2.0)
                                     z_den = np.nansum(z_weight)
