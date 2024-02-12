@@ -36,6 +36,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MAX
+      USE OBSTACLES, ONLY : SET_OBS_PROPERTY
       IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
@@ -485,14 +486,26 @@
 !
 !-----------------------------------------------------------------------
 !
-!     SETUP OBSTACLE GEOMETRIES AND PROPERTIES, IF PRESENT
-!     (HAS TO BE CALLED BEFORE MASK3D)
+!     TEMPRORAY : SETUP OBSTACLE GEOMETRIES AND PROPERTIES, IF PRESENT
+!     (HAS TO BE CALLED BEFORE MASKOB AND POROS,
+!      BUT AFTER LECLIM AND PARINI)
 !
-      CALL OBS_CONDIN( T3D_FILES(T3DOBS),T3D_FILES(T3DOGE),
-     &  T3D_FILES(T3DOUT),T3D_FILES(T3DOTS),T3D_FILES(T3DOHY),
-     &  MESH2D%X%R,MESH2D%Y%R,IKLE2%I,MESH2D%SURFAC%R,
-     &  MESH2D%XNEBOR%R,MESH2D%YNEBOR%R,NELEM2,NELMAX2,NPOIN2,NPTFR2,
-     &  NTRAC )
+      NOBSCE = 0
+!
+      IF(  T3D_FILES(T3DOBS)%NAME(1:1).NE.' ' .AND.
+     &     T3D_FILES(T3DOGE)%NAME(1:1).NE.' ' ) THEN
+!
+        CALL POINT_OBSTACLE( NOBSCE,
+     &    T3D_FILES(T3DOBS),T3D_FILES(T3DOGE),
+     &    T3D_FILES(T3DOTS),T3D_FILES(T3DOHY),
+     &    MESH2D,NTRAC )
+!
+!        IF(  T2D_FILES(T2DOUT)%NAME(1:1).NE.' ' ) THEN
+!          CALL WRT_OBS_INFORMATION
+!          .. T2D_FILES(T2DOUT)%NAME, T2D_FILES(T2DOUT)%LU
+!        ENDIF
+!
+      ENDIF
 !
 !-----------------------------------------------------------------------
 ! MASKING:
@@ -601,7 +614,13 @@
      &              IELM2H,MESH2D,MSK,MASKEL,T2_01,SVIDE)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE MASBAS2D'
 !
-!-----------------------------------------------------------------------
+!=======================================================================
+!
+!     SETUP OBSTACLE NODE SURFACES (ADDED CONTRIBUTION IN PARALLEL)
+!
+      CALL SET_OBS_PROPERTY(V2DPAR,MESH2D,NPLAN,NTRAC)
+!
+!=======================================================================
 !
 ! INITIALISES THE METEOROLOGICAL VARIABLES
 !

@@ -1017,6 +1017,7 @@ path: <root>|sources|telemac2d
 files: friction_def.f
   declarations_telemac2d.f
   interface_telemac2d.f
+  interface_swmm.f
   oil_flot.f
   oilspill.f
   fdnrst.f
@@ -1055,6 +1056,8 @@ files: friction_def.f
   obs_sluice.f
   obs_turbine.f
   obs_weir.f
+  obs_swmm.f
+  point_swmm.f
   obstacles.f
   entete.f
   bilan.f
@@ -1207,7 +1210,7 @@ files: friction_def.f
   lecsng.f
   lecsng2.f
   masbas2d.f
-  obs_condin.f
+  point_obstacle.f
   read_fic_curves.f
   read_source_data.f
   rescue.f

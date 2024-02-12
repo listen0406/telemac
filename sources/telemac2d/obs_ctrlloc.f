@@ -30,7 +30,6 @@
 !======================================================================
 !
 !     STRUCTURE OBJ_CTRL
-!      > KWORD and parameters, GEO and VAR
 !
       TYPE OBJ_CTRL
 !
@@ -64,7 +63,7 @@
                      SUBROUTINE READ_FIC_CTR_SETTINGS
 !                    ********************************
 !
-     &( IFIC,J,IERR,NTRAC )
+     &( IFIC,J,IERR )
 !
 !**********************************************************************
 ! BIEF   V8P5
@@ -93,7 +92,7 @@
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      INTEGER, INTENT(IN) ::  IFIC, J, NTRAC
+      INTEGER, INTENT(IN) ::  IFIC, J
       INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
@@ -108,8 +107,6 @@
       OBS_CTR(J)%GEO%CTRLS%CTRLX = 0.D0
       OBS_CTR(J)%GEO%CTRLS%CTRLY = 0.D0
       OBS_CTR(J)%GEO%CTRLS%CTRLR = -1.D0  ! CTRL IGNORED IF (-)
-      OBS_CTR(J)%VAR%DEJA = .FALSE.
-      OBS_CTR(J)%VAR%NTRAC = MAX( 1,NTRAC )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

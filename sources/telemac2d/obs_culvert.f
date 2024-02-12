@@ -18,7 +18,7 @@
 !+        together with S.E. BOURBAN
 !
 !history  S.E. BOURBAN (EDF R&D), L. MESQUITA AND M. SECHER (EDF HYDRO)
-!+        01/02/2021
+!+        01/02/2023
 !+        V8P5
 !+        Corrected implementation of the hydraulic laws.
 !+        This work is inspired from the orginal subroutine BUSE,
@@ -582,7 +582,7 @@
                      SUBROUTINE READ_FIC_CVT_SETTINGS
 !                    ********************************
 !
-     &( IFIC,J,IERR,NTRAC )
+     &( IFIC,J,IERR )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -596,7 +596,7 @@
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      INTEGER, INTENT(IN) ::  IFIC, J, NTRAC
+      INTEGER, INTENT(IN) ::  IFIC, J
       INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
@@ -614,8 +614,6 @@
       OBS_CVT(J)%GEO%LINKS%RB = OBS_CVT(J)%GEO%EPAI
       OBS_CVT(J)%NPOND = ''
       OBS_CVT(J)%GEO%ISPOND = .FALSE.
-      OBS_CVT(J)%VAR%DEJA = .FALSE.
-      OBS_CVT(J)%VAR%NTRAC = MAX( 1,NTRAC )
       OBS_CVT(J)%SHAPE = 0
       OBS_CVT(J)%VALVE = 0
       OBS_CVT(J)%CFRIC = 0.D0
@@ -1002,7 +1000,7 @@
       DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TSCEXP
 !
-      INTEGER PA,PB, ITRAC, KPOIN, IP
+      INTEGER PA,PB,PC, ITRAC, KPOIN, IP
       DOUBLE PRECISION QIJ
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1023,11 +1021,13 @@
         PA = GEO%LINKS%PB
       ENDIF
 !
+      PC = (PA-1)*VAR%NTRAC
+!
 !     ~~~> APPLY CHANGES TO THE DOWNSTREAM MASS CONSERVATION TERMS
       IF( PB.EQ.0 ) THEN
         DO ITRAC = 1,VAR%NTRAC
           GEO%POND%SUMT(ITRAC) = GEO%POND%SUMT(ITRAC) +
-     &      VAR%T(ITRAC,PA)*ABS(QIJ)*DT
+     &      VAR%T(PC+ITRAC)*ABS(QIJ)*DT
         ENDDO
       ELSEIF( GEO%IPID(PB).EQ.IPID ) THEN
         KPOIN = GEO%IPOIN(PB)
@@ -1039,7 +1039,7 @@
         ELSE
           DO ITRAC = 1,VAR%NTRAC
             TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &        TSCEXP%ADR(ITRAC)%P%R(KPOIN) + VAR%T(ITRAC,PA)
+     &        TSCEXP%ADR(ITRAC)%P%R(KPOIN) + VAR%T(PC+ITRAC)
           ENDDO
         ENDIF
       ENDIF

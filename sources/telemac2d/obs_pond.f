@@ -30,8 +30,7 @@
 !
 !======================================================================
 !
-!     STRUCTURE OBJ_CTRL
-!      > KWORD and parameters, GEO and VAR
+!     STRUCTURE OBJ_POND
 !
       TYPE OBJ_POND
 !
@@ -71,7 +70,7 @@
                      SUBROUTINE READ_FIC_PND_SETTINGS
 !                    ********************************
 !
-     &( IFIC,J,IERR,NTRAC )
+     &( IFIC,J,IERR )
 !
 !**********************************************************************
 ! BIEF   V8P5
@@ -100,7 +99,7 @@
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      INTEGER, INTENT(IN) ::  IFIC, J, NTRAC
+      INTEGER, INTENT(IN) ::  IFIC, J
       INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
@@ -113,12 +112,7 @@
       OBS_PND(J)%WLVL = 0.D0
       OBS_PND(J)%SUMV = 0.D0
       OBS_PND(J)%NLVEL = 0
-      OBS_PND(J)%NTRAC = MAX( 1,NTRAC )
       OBS_PND(J)%NELMSK = 0
-      ALLOCATE(OBS_PND(J)%SUMT(OBS_PND(J)%NTRAC))
-      OBS_PND(J)%SUMT = 0.D0
-      ALLOCATE(OBS_PND(J)%T(OBS_PND(J)%NTRAC))
-      OBS_PND(J)%T = 0.D0
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -174,8 +168,13 @@
           STRING(K1:K1) = ' '
           K1 = INDEX(STRING(K1+1:K4), ';') + K1
         ENDDO
-        IF( OBS_PND(J)%NTRAC .NE. I+1 ) GOTO 101
-!       2. PARSE ARRAY
+        IF( OBS_PND(J)%NTRAC .NE. 0 ) GOTO 102
+!       1. ALLOCATE
+        OBS_PND(J)%NTRAC = I + 1
+        ALLOCATE(OBS_PND(J)%SUMT(OBS_PND(J)%NTRAC))
+        ALLOCATE(OBS_PND(J)%T(OBS_PND(J)%NTRAC))
+!       2. RESET AND PARSE ARRAY
+        OBS_PND(J)%SUMT = 0.D0
         READ(STRING(K3:K4),*) OBS_PND(J)%T(:)
       ELSEIF( K.EQ.3 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
@@ -222,6 +221,13 @@
       WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_PND_SETTINGS'
       WRITE(LU,*) '    THE POND H AND V CHARACTERISTICS DO NOT'
       WRITE(LU,*) '    SEEM TO MATCH IN SIZE: ',OBS_PND(J)%NAME
+      CALL PLANTE(1)
+      STOP
+!
+ 102  CONTINUE
+      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_PND_SETTINGS'
+      WRITE(LU,*) '    YOU SEEM TO HAVE MULTIPLE DEFINITIONS OF TRACERS'
+      WRITE(LU,*) '    FOR YOUR POND: ',OBS_PND(J)%NAME
       CALL PLANTE(1)
       STOP
 !

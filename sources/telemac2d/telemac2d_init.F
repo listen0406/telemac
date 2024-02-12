@@ -34,6 +34,7 @@
 !     DELWAQ
       USE TEL4DEL, ONLY: TEL4DELWAQ
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_SUM
+      USE OBSTACLES, ONLY : SET_OBS_PROPERTY
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -415,13 +416,33 @@
 !
 !=======================================================================
 !
-!     SETUP OBSTACLE GEOMETRIES AND PROPERTIES, IF PRESENT
-!     (HAS TO BE CALLED BEFORE MASKOB AND POROS)
+!     TEMPRORAY : SETUP OBSTACLE GEOMETRIES AND PROPERTIES, IF PRESENT
+!     (HAS TO BE CALLED BEFORE MASKOB AND POROS,
+!      BUT AFTER LECLIM AND PARINI)
+!     SIMILARLY, THIS IS TRUE FOR OBSTACLES DEFINED BY SWMM
 !
-      CALL OBS_CONDIN( T2D_FILES(T2DOBS),T2D_FILES(T2DOGE),
-     &  T2D_FILES(T2DOUT),T2D_FILES(T2DOTS),T2D_FILES(T2DOHY),
-     &  MESH%X%R,MESH%Y%R,IKLE%I,MESH%SURFAC%R,
-     &  MESH%XNEBOR%R,MESH%YNEBOR%R,NELEM,NELMAX,NPOIN,NPTFR,NTRAC )
+      NOBSCE = 0
+!
+      IF( INCLUS(COUPLING,'SWMM') ) THEN
+!
+        CALL POINT_SWMM( NOBSCE,
+     &    T2D_FILES(T2DSWI),T2D_FILES(T2DSWO),T2D_FILES(T2DSWR) )
+!
+      ENDIF
+!
+      IF( T2D_FILES(T2DOBS)%NAME(1:1).NE.' ' ) THEN
+!
+        CALL POINT_OBSTACLE( NOBSCE,
+     &    T2D_FILES(T2DOBS),T2D_FILES(T2DOGE),
+     &    T2D_FILES(T2DOTS),T2D_FILES(T2DOHY),
+     &    MESH,1,NTRAC )
+!
+!        IF(  T2D_FILES(T2DOUT)%NAME(1:1).NE.' ' ) THEN
+!          CALL WRT_OBS_INFORMATION
+!          .. T2D_FILES(T2DOUT)%NAME, T2D_FILES(T2DOUT)%LU
+!        ENDIF
+!
+      ENDIF
 !
 !=======================================================================
 !
@@ -445,6 +466,14 @@
       CALL MASBAS2D(VOLU2D,V2DPAR,UNSV2D,IELM1,MESH,.FALSE.,
      &              MASKEL,T2,T2)
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM MASBAS2D'
+!
+!=======================================================================
+!
+!     SETUP OBSTACLE PROPERTIES INCLUDING
+!       - NODE SURFACES (ADDED CONTRIBUTION IN PARALLEL)
+!       - CONNECTION OF OBSTACLES WITH PONDS
+!       - OTHER REMAINING MEMORY ALLOCATION
+      CALL SET_OBS_PROPERTY( V2DPAR,MESH,1,NTRAC )
 !
 !=======================================================================
 !

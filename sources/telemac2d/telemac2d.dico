@@ -27,7 +27,7 @@
 / INTEGER INDEX USED: 1-120 OUT OF 120
 / REAL INDEX USED: 1-96 OUT OF  96
 / LOGICAL INDEX USED: 1-66 OUT OF  66
-/ STRING INDEX USED: 1-3,6-11,13-43,48-56,58-98,100-103 OUT OF  94
+/ STRING INDEX USED: 1-3,6-11,13-43,44-46,48-56,58-98,100-103 OUT OF  97
 /
 /-------------------------------------------------------------------------------
 /
@@ -9739,6 +9739,7 @@ CHOIX =
 'KHIONE';
 'GAIA';
 'DELWAQ';
+'SWMM';
 ''
 CHOIX1 =
 'SISYPHE';
@@ -9748,6 +9749,7 @@ CHOIX1 =
 'KHIONE';
 'GAIA';
 'DELWAQ';
+'SWMM';
 ''
 APPARENCE =
 'DYNLIST'
@@ -9764,6 +9766,7 @@ AIDE =
 \item \waqtel : couplage interne avec \waqtel ;
 \item \khione : couplage interne avec \khione ;
 \item DELWAQ : sortie de fichiers de resultats pour Delwaq ;
+\item SWMM : couplage interne avec  SWMM ;
 \item \gaia : couplage interne avec \gaia.
 \end{itemize}'
 AIDE1 =
@@ -9774,6 +9777,7 @@ AIDE1 =
 \item \waqtel: internal coupling with \waqtel,
 \item \khione: internal coupling with \khione,
 \item DELWAQ: will yield results file for DELWAQ,
+\item SWMM: internal coupling with SWMM,
 \item \gaia: internal coupling with \gaia.
 \end{itemize}'
 /
@@ -10360,6 +10364,68 @@ AIDE =
 'Nom du fichier de reprise de \nestor.'
 AIDE1 =
 'Name of the \nestor restart file.'
+/
+////////////////////////////////////////////////////////////////////////
+///// 11.8-SWMM
+////////////////////////////////////////////////////////////////////////
+/
+NOM = 'FICHIER DES PARAMETRES DE SWMM'
+NOM1 = 'SWMM STEERING FILE'
+TYPE = STRING
+INDEX = 44
+TAILLE = 1
+SUBMIT = 'T2DSWI-READ;T2DSWI;FACUL;ASC;LIT;PARAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T2D\_FILES(T2DSWI)\%NAME'
+RUBRIQUE =
+'COUPLAGE';'SWMM';''
+RUBRIQUE1 =
+'COUPLING';'SWMM';''
+NIVEAU = 1
+AIDE =
+'Fichier de parametres SWMM dans le cas d'un couplage dynamique interne.'
+AIDE1 =
+'Steering file for SWMM in case of dynamic coupling with SWMM.'
+/
+NOM = 'FICHIER DES RESULTATS DE SWMM'
+NOM1 = 'SWMM RESULT FILE'
+TYPE = STRING
+INDEX = 45
+TAILLE = 1
+SUBMIT = 'T2DSWO-READ;T2DSWO;FACUL;ASC;LIT;PARAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T2D\_FILES(T2DSWO)\%NAME'
+RUBRIQUE =
+'COUPLAGE';'SWMM';''
+RUBRIQUE1 =
+'COUPLING';'SWMM';''
+NIVEAU = 1
+AIDE =
+'Fichier de resultats SWMM dans le cas d'un couplage dynamique interne.'
+AIDE1 =
+'Result file for SWMM in case of dynamic coupling with SWMM.'
+/
+NOM = 'FICHIER DE RAPPORT DE SWMM'
+NOM1 = 'SWMM REPORTING FILE'
+TYPE = STRING
+INDEX = 46
+TAILLE = 1
+SUBMIT = 'T2DSWR-READ;T2DSWR;FACUL;ASC;LIT;PARAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T2D\_FILES(T2DSWR)\%NAME'
+RUBRIQUE =
+'COUPLAGE';'SWMM';''
+RUBRIQUE1 =
+'COUPLING';'SWMM';''
+NIVEAU = 1
+AIDE =
+'Fichier de rapport SWMM dans le cas d'un couplage dynamique interne.'
+AIDE1 =
+'Reporting file for SWMM in case of dynamic coupling with SWMM.'
+/
 /
 ////////////////////////////////////////////////////////////////////////
 /// 12-INTERNAL
