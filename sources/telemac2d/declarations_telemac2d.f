@@ -854,6 +854,7 @@
 !     09/10/2020: 53   output weirs discharge
 !     20/01/2023: +3  to account for SWMM coupling
 !     19/11/2020: 64   time series files
+!     20/01/2023: +3  to account for SWMM coupling
 !
       INTEGER, PARAMETER :: MAXLU_T2D = 72
 !
