@@ -81,6 +81,13 @@
 !+        V7P2
 !+   Allowing k-epsilon model on a direction and not on the other.
 !
+!history  S.E.BOURBAN (EDF R&D), M.S.TURNBULL (HRW)
+!+        11/11/2023
+!+        V8P4
+!+        ToDo : Allowing POINT_OBSTACLE to be integrated within the
+!+        NSCE number, called from both POINT_TELEMAC2D
+!+        and POINT_TELEMAC3D
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -371,6 +378,36 @@
       CALL BIEF_ALLVEC(1, MASKBR, 'MASKBR',10*(IELM2V/10), 1, 1,MESH3D)
 !     USED AS WORK ARRAY IN DEBIMP_3D
       CALL BIEF_ALLVEC(1, MASKTR, 'MASKTR',10*(IELM2V/10), 1, 1,MESH3D)
+!
+!=======================================================================
+!
+!     ALLOCATION OF OBSTACLES AND RETURNS NOBSCE
+!
+! /!\ UNFORTUNATELY, THIS DOES NOT WORK YET BECAUSE LECLIM AND PARINI
+!       HAVE NOT BEEN CALLED YET. MAKING THIS WORK WOULD IMPLY
+!       REORGANISING PARINI CALL WITHIN POINT AND LECLIM AFTER OR
+!       TOGETHER WITH READGEO.
+!     FOR NOW, POINT_OBSTACLE IS CALLED AFTER LECLIM WITHIN TEL_INI.
+!       AS A CONSEQUENCE, NSCE REQUIRES A USER-DEFINED MAX OF SOURCES
+!
+!      NOBSCE = 0
+!
+!      IF(  T3D_FILES(T3DOBS)%NAME(1:1).NE.' ' .AND.
+!     &     T3D_FILES(T3DOGE)%NAME(1:1).NE.' ' ) THEN
+!
+!        CALL POINT_OBSTACLE( NOBSCE,
+!     &    T3D_FILES(T3DOBS),T3D_FILES(T3DOGE),
+!     &    T3D_FILES(T3DOTS),T3D_FILES(T3DOHY),
+!     &    MESH2D,NTRAC )
+!
+!        IF(  T3D_FILES(T3DOUT)%NAME(1:1).NE.' ' ) THEN
+!          CALL WRT_OBS_INFORMATION
+!          .. T3D_FILES(T3DOUT)%NAME, T3D_FILES(T3DOUT)%LU
+!        ENDIF
+!
+!      ENDIF
+!
+!      NSCE = NCSE + NOBSCE
 !
 !=======================================================================
 !                     ********************

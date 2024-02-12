@@ -1233,6 +1233,7 @@ files: friction_def.f
   grad_zconv.f
   obs_pond.f
   obs_ctrlloc.f
+  point_obstacle.f
 
 [telemac3d]
 path: <root>|sources|telemac3d
@@ -1413,7 +1414,6 @@ files: declarations_telemac3d.f
   sumver.f
   wave_equation.F
   telemac3d.F
-  obs3d_condin.f
 
 [tomawac]
 path: <root>|sources|tomawac

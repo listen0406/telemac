@@ -137,7 +137,7 @@
                      SUBROUTINE READ_FIC_SLU_SETTINGS
 !                    ********************************
 !
-     &( IFIC,J,IERR,NTRAC )
+     &( IFIC,J,IERR )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -148,7 +148,7 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) ::  IFIC, J, NTRAC
+      INTEGER, INTENT(IN) ::  IFIC, J
       INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
@@ -170,8 +170,8 @@
       OBS_SLU(J)%GEO%EINF =  OBS_SLU(J)%GEO%EPAI
       OBS_SLU(J)%NPOND = ''
       OBS_SLU(J)%GEO%ISPOND = .FALSE.
-      OBS_SLU(J)%VAR%DEJA = .FALSE.
-      OBS_SLU(J)%VAR%NTRAC = MAX( 1,NTRAC )
+!      OBS_SLU(J)%VAR%DEJA = .FALSE.
+!      OBS_SLU(J)%VAR%NTRAC = MAX( 1,NTRAC )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

@@ -1063,7 +1063,7 @@ files: friction_def.f
   lecsng.f
   lecsng2.f
   masbas2d.f
-  obs_condin.f
+  point_obstacle.f
   read_fic_curves.f
   read_source_data.f
   rescue.f

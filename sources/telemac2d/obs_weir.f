@@ -47,7 +47,6 @@
 !======================================================================
 !
 !     STRUCTURE OBJ_WEIR
-!      > KWORD and parameters, GEO and VAR
 !
       TYPE OBJ_WEIR
 !
@@ -308,7 +307,7 @@
                      SUBROUTINE READ_FIC_WEI_SETTINGS
 !                    ********************************
 !
-     &( IFIC,J,IERR,NTRAC )
+     &( IFIC,J,IERR )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -337,7 +336,7 @@
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      INTEGER, INTENT(IN) ::  IFIC, J, NTRAC
+      INTEGER, INTENT(IN) ::  IFIC, J
       INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
@@ -360,8 +359,6 @@
       OBS_WEI(J)%GEO%EINF = OBS_WEI(J)%GEO%EPAI
       OBS_WEI(J)%NPOND = ''
       OBS_WEI(J)%GEO%ISPOND = .FALSE.
-      OBS_WEI(J)%VAR%DEJA = .FALSE.
-      OBS_WEI(J)%VAR%NTRAC = MAX( 1,NTRAC )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -615,7 +612,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TSCEXP
 !
       INTEGER JPAIR,ITRAC
-      INTEGER JPOIN,KPOIN,WAVE, PU,PD
+      INTEGER JPOIN,KPOIN,WAVE, PU,PD,PC
       DOUBLE PRECISION TU,TD,QIJ,WIDTH
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -641,12 +638,14 @@
           PD = GEO%PAIRS(JPAIR)%PU
         ENDIF
 !
+        PC = (PU-1)*VAR%NTRAC
+!
 !       ~~~> APPLY CHANGES TO THE DOWNSTREAM MASS CONSERVATION TERMS
         IF( PD.EQ.0 ) THEN
 !         ADDING THE MASS OF TRACER TO THE POND
           DO ITRAC = 1,VAR%NTRAC
             GEO%POND%SUMT(ITRAC) = GEO%POND%SUMT(ITRAC) +
-     &        VAR%T(ITRAC,PU)*ABS(QIJ)*WIDTH*DT
+     &        VAR%T(PC+ITRAC)*ABS(QIJ)*WIDTH*DT
           ENDDO
         ELSEIF( GEO%IPID(PD).EQ.IPID ) THEN
           KPOIN = GEO%IPOIN(PD)
@@ -658,7 +657,7 @@
           ELSE
             DO ITRAC = 1,VAR%NTRAC
               TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &          TSCEXP%ADR(ITRAC)%P%R(KPOIN) + VAR%T(ITRAC,PU)
+     &          TSCEXP%ADR(ITRAC)%P%R(KPOIN) + VAR%T(PC+ITRAC)
             ENDDO
           ENDIF
         ENDIF
