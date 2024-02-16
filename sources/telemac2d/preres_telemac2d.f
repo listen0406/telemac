@@ -246,24 +246,24 @@
 !
 !
 !=======================================================================
-! COMPUTES CELERITY (IN FU, SEE BLOCK: VARSOR)
+! COMPUTES CELERITY (IN T13, SEE BLOCK: VARSOR)
 !=======================================================================
 !
       IF((LEOCALC.AND.SORLEO(3)).OR.(IMP.AND.SORIMP(3))) THEN
-        CALL CPSTVC(ZF,FU)
+        CALL CPSTVC(ZF,T13)
         DO N=1,NPOIN
-          FU%R(N) = SQRT ( GRAV * MAX(H%R(N),0.D0) )
+          T13%R(N) = SQRT ( GRAV * MAX(H%R(N),0.D0) )
         ENDDO
       ENDIF
 !
 !=======================================================================
-! COMPUTES FREE SURFACE ELEVATION (= H + ZF, IN FV)
+! COMPUTES FREE SURFACE ELEVATION (= H + ZF, IN T14)
 !=======================================================================
 !
       IF((LEOCALC.AND.SORLEO(5)).OR.(IMP.AND.SORIMP(5))) THEN
-        CALL CPSTVC(ZF,FV)
+        CALL CPSTVC(ZF,T14)
         DO N=1,NPOIN
-          FV%R(N) = H%R(N)+ZF%R(N)
+          T14%R(N) = H%R(N)+ZF%R(N)
         ENDDO
       ENDIF
 !
