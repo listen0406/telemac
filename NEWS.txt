@@ -1,5 +1,7 @@
 Release V8P5R1 (14/11/2024)
 ===========================
+ 
+TELEMAC-3D: wrong tests when coupling with GAIA with a 3rd module
 
 TELEMAC-2D FV / GAIA: fix erosion and deposition source terms
 

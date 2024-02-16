@@ -3329,7 +3329,7 @@
 !-----------------------------------------------------------------------
 !
 !     COMPATIBILITY BETWEEN VARIABLES FOR GAIA AND S3D_SEDI
-      IF(INCLUS(COUPLING,'GAIA  ')) THEN
+      IF(INCLUS(COUPLING,'GAIA')) THEN
         S3D_SETDEP=-1
       ENDIF
 !

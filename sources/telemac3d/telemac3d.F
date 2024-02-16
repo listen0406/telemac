@@ -292,7 +292,7 @@
 !=======================================================================
 !
       ISUSP=0
-      IF(.NOT.INCLUS(COUPLING,'GAIA  ').AND.PASS.LE.0) THEN
+      IF(.NOT.INCLUS(COUPLING,'GAIA').AND.PASS.LE.0) THEN
         SETDEP=-1
         NSUSP_TEL=0
         NUM_ISUSP_ICLA(1)=0
@@ -1367,7 +1367,7 @@
 ! INTERNAL COUPLING WITH GAIA
 !=======================================================================
 !
-      IF( INCLUS(COUPLING,'GAIA  ')) THEN
+      IF( INCLUS(COUPLING,'GAIA')) THEN
 !
 !       U AND V WITH 2D STRUCTURE : BOTTOM VELOCITY AS A
 !       2D VARIABLE
@@ -1977,7 +1977,7 @@
       ENDIF
 !
 !
-      IF(INCLUS(COUPLING,'GAIA  ').AND.NSUSP_TEL.GT.0) THEN
+      IF(INCLUS(COUPLING,'GAIA').AND.NSUSP_TEL.GT.0) THEN
 !
 !       U AND V WITH 2D STRUCTURE : BOTTOM VELOCITY AS A 2D
 !       VARIABLE
@@ -2007,7 +2007,7 @@
 !
 ! UPDATES GEOMETRY IF THE BOTTOM HAS EVOLVED
 !
-      IF(INCLUS(COUPLING,'GAIA  ').OR.S3D_SEDI) THEN
+      IF(INCLUS(COUPLING,'GAIA').OR.S3D_SEDI) THEN
 !
 !       COPIES MODIFIED BOTTOM TOPOGRAPHY INTO Z AND ZPROP
         CALL OV('X=Y     ', X=Z(1:NPOIN2), Y=ZF%R, DIM1=NPOIN2)
