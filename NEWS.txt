@@ -1,3 +1,6 @@
+Latest developments on main
+===========================
+ 
 TELEMAC-2D FV / GAIA: fix erosion and deposition source terms
 
 TELEMAC-2D: fix initialization of YASMO variable in prosou
