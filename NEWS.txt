@@ -1,6 +1,10 @@
 Latest developments on main
 ===========================
  
+TELEMAC-2D: fix use of work arrays in preres_telemac2d to store celerity and
+free surface rather than FU and FV as preres_telemac2d is called early in the
+time loop when coupling with GAIA
+
 TELEMAC-3D: wrong tests when coupling with GAIA with a 3rd module
 
 TELEMAC-2D FV / GAIA: fix erosion and deposition source terms
