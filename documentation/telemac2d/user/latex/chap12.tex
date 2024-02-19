@@ -380,12 +380,14 @@ This file contains all information on oil calculation based on the composition
 considered by the user:
 
 \begin{itemize}
-\item The number of non-soluble components in oil,
+\item The number of non-soluble components in oil (by default, the maximum
+number allowed is 10),
 
 \item The parameters of these components such as the mass fraction (\%)
 and boiling point of each component (K),
 
-\item The number of soluble components in oil,
+\item The number of soluble components in oil (by default, the maximum number
+allowed is 10),
 
 \item The parameters of these components such as the mass fraction (\%),
 boiling point of each component (K), solubility (kg.m$^{-3}$) and the
@@ -421,6 +423,15 @@ interrupted and an error message is displayed:
  ''WARNING::THE SUM OF EACH COMPONENT MASS FRACTION IS NOT EQUAL TO 1.''
 
  ''PLEASE, MODIFY THE INPUT STEERING FILE''
+
+\item If wanting to use more than 10 unsoluble components or 10 soluble
+components, the hard-coded 10 size in subroutine
+\telfile{\$HOMETEL/sources/utils/parallel/declarations\_parallel.F}
+has to be increased for several arrays
+\telfile{MASS\_COMPO}, \telfile{TB\_COMPO}, \telfile{SOL\_COMPO},
+\telfile{MASS\_HAP}, \telfile{TB\_HAP}, \telfile{SOL\_HAP}
+in the TYPE \telfile{OIL\_TYPE}.
+A full recompilation is then required (compile\_telemac.py --clean).
 \end{itemize}
 \end{WarningBlock}
 
