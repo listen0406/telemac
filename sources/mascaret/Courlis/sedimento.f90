@@ -303,9 +303,6 @@ Subroutine Sedimento (  &
            Qv  = 0.05_DOUBLE * sqrt(d50 / Gpes / 1.6_DOUBLE) * &
                 Kt * Kt * Rh13 / (Rho*Gpes) * &
                 (TaE**W52) / (((RhoS-Rho) * Gpes * d50)**W32)
-           ! ML: la formule simplifiée ci-dessus est faute par rapport à Engelund-Hansen !
-           !Qv  = 0.05_DOUBLE * sqrt((RhoS-Rho) * d50**3 / Gpes) * &
-           !     Kt * Kt * Rh13 * (TaE / ( (RhoS-Rho) * Gpes * d50) )**W52
         Else
            !WRITE(*,*) j, d50, k, couche(j)
            Qv  = 0.0
