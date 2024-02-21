@@ -624,43 +624,43 @@
 !     MEAN DIRECTION
               CALL TETMOY(CPL_WAC_DATA%DIRMOY_TEL%R, TSTOT, NDIRE,NF,
      &         NPOIN2)
-            IF(TRIGO) THEN
-              DO IP=1,NPOIN2
-                CPL_WAC_DATA%DIRMOY_TEL%R(IP) =
-     &               (PISUR2-CPL_WAC_DATA%DIRMOY_TEL%R(IP))*RADDEG
-              ENDDO
-            ELSE
-              DO IP=1,NPOIN2
-                CPL_WAC_DATA%DIRMOY_TEL%R(IP) =
-     &               CPL_WAC_DATA%DIRMOY_TEL%R(IP)*RADDEG
-              ENDDO
-            ENDIF
+              IF(TRIGO) THEN
+                DO IP=1,NPOIN2
+                  CPL_WAC_DATA%DIRMOY_TEL%R(IP) =
+     &                 (PISUR2-CPL_WAC_DATA%DIRMOY_TEL%R(IP))*RADDEG
+                ENDDO
+              ELSE
+                DO IP=1,NPOIN2
+                  CPL_WAC_DATA%DIRMOY_TEL%R(IP) =
+     &                 CPL_WAC_DATA%DIRMOY_TEL%R(IP)*RADDEG
+                ENDDO
+              ENDIF
 !     SIGNIFICANT WAVE HEIGHT
-            CALL TOTNRJ(TRA37, TSTOT, NF, NDIRE, NPOIN2)
-            DO IP=1,NPOIN2
-              CPL_WAC_DATA%HM0_TEL%R(IP)=4.D0*SQRT(TRA37(IP))
-            ENDDO
+              CALL TOTNRJ(TRA37, TSTOT, NF, NDIRE, NPOIN2)
+              DO IP=1,NPOIN2
+                CPL_WAC_DATA%HM0_TEL%R(IP)=4.D0*SQRT(TRA37(IP))
+              ENDDO
 !     SURFACE ROLLERS
-            IF (SURF_ROL) THEN
-              CALL POSTPROC_SURF_ROL
-            ENDIF
+              IF (SURF_ROL) THEN
+                CALL POSTPROC_SURF_ROL
+              ENDIF
 !     TPR5
-            CALL FPREAD(CPL_WAC_DATA%TPR5_TEL%R, TSTOT,
-     &           NF, NDIRE, NPOIN2, 5.D0)
-            DO IP=1,NPOIN2
-              CPL_WAC_DATA%TPR5_TEL%R(IP)=
-     &      1.D0/MIN(MAX(CPL_WAC_DATA%TPR5_TEL%R(IP),FREQ(1)),FREQ(NF))
-            ENDDO
+              CALL FPREAD(CPL_WAC_DATA%TPR5_TEL%R, TSTOT,
+     &             NF, NDIRE, NPOIN2, 5.D0)
+              DO IP=1,NPOIN2
+                CPL_WAC_DATA%TPR5_TEL%R(IP)=
+     &       1.D0/MIN(MAX(CPL_WAC_DATA%TPR5_TEL%R(IP),FREQ(1)),FREQ(NF))
+              ENDDO
 !     NEAR BED ORBITAL VELOCITY
-            CALL VITFON(CPL_WAC_DATA%ORBVEL_TEL%R, TSTOT, XK,  NF,
-     &           NPOIN2,NDIRE)
-          ENDIF
+              CALL VITFON(CPL_WAC_DATA%ORBVEL_TEL%R, TSTOT, XK,  NF,
+     &             NPOIN2,NDIRE)
+            ENDIF !IF(INCLUS(COUPLING,'GAIA'))
           IF (ALG_DISLODGE) THEN
             CALL VITFON(CPL_WAC_DATA%ORBVEL_TEL%R, TSTOT, XK,  NF,
      &           NPOIN2,NDIRE)
           ENDIF
 !
-        ENDIF
+        ENDIF!IF(PART.EQ.WAC_CPL_RUN.AND.LT_WAC.EQ.NIT)
 !
 !------------------------------------------------------------------
 !
