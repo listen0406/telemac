@@ -153,6 +153,7 @@ Sediment in \Csuspension are considered as a passive tracer (no influence on the
 The conservative form of the advection-diffusion equation for suspended sediment transport transport links the averaged concentration $C$ of the sediment with the erosion and deposition source terms $E$ and $D$.
 
 \bequ
+\label{eq:convection_diffusion}
     \frac{\partial SC}{\partial t} + \frac{\partial QC }{\partial x}=\frac{\partial}{\partial x} \left (k_x S \frac{\partial C}{\partial x} \right) + E - D + q_{confluence}
 \eequ
 
@@ -183,7 +184,7 @@ where $\tau$ is the bed shear stress, $\tau_{cr, deposition}$ the critical bed s
 Similarly, erosion flux is computed with the empirical Partheniades law \cite{partheniades} :
 
 \bequ
-    \label{eq:parth}
+  \label{eq:parth}
     E = \left\{
         \begin{array}{ll}
             M \left(\frac{\tau}{\tau_{c, erosion}} - 1 \right)  \  \textrm{if}\  \tau > \tau_{c, erosion} , \\
@@ -211,7 +212,8 @@ with $\theta$ the Shields number defined in Equation \ref{eq:shields}.
 An equilibrium concentration is then defined as $C_{eq}=\frac{q_s \rho_s}{Q}$. 
 When the solid discharge becomes higher than the transport capacity $C > C_{eq}$, the sediment flux becomes a deposition flux. Similarly, when the solid discharge is lower than the transport capacity $C < C_{eq}$, the flux becomes an erosion flux as described in the following equation :
 \bequ
-    q_s = \left\{
+  \label{eq:sand_flux}
+    E-D = \left\{
         \begin{array}{ll}
             \alpha w_s (C_{eq} - C)  \  \textrm{if}\  C > C_{eq} , \\
             \alpha w_s (C - C_{eq})  \  \textrm{otherwise}\\
@@ -231,6 +233,88 @@ The sand settling velocity $w_s$ can be estimated thanks to the Stokes law (1851
 \nomenclature{$k_x$}{Longitudinal dispersion coefficient along the $x$ axis \nomunit{$m^2.s^{-1}$}}
 \nomenclature{$w_s$}{Settling velocity \nomunit{$m.s^{-1}$}}
 \nomenclature{M}{Partheniades constant \nomunit{$kg.m^{-2}.s^{-1}$}}
+
+%%%%%%%%% FINITE VOLUME SOLVERS %%%%%%%%%
+\subsubsection{Finite volume discretizations}
+
+Providing the updated {\em hydrodynamic} state $(S,Q)^{n+1}$ at time $t+\Delta t$, \courlis solves the advection-diffusion equation in order to evolve the concentration $C^n$ from time $t$ to time $t+\Delta t$. Numerical solver uses finite volume discretization which can be made into 2 steps:
+\begin{enumerate}
+\item {\bf Pure advection:} the concentration $C^n$ is first evolved by solving the following homogeneous advection equation
+  \begin{equation}\label{eq:suspension:advection}
+\frac{\partial SC}{\partial t} + \frac{\partial QC}{\partial x} = 0.
+\end{equation}
+The numerical scheme writes
+  \begin{equation}\label{eq:suspension:advection_schema}
+(S^{n+1}C^{n1})_i = (SC)_i^n - \frac{\Delta t}{\Delta x}\Big( (QC)_{i+1/2} - (QC)_{i-1/2}\Big)
+  \end{equation}
+  where $C_i^{n1}$ is the updated concentration on the cell $i$. By using the keyword
+\begin{itemize}
+\item \verb|OPTION DE CONVECTION POUR LES TRACEURS POUR COURLIS = 4|
+\end{itemize}
+one can define numerical fluxes $(QC)_{i \pm 1/2}$ at the cell's interfaces $i \pm 1/2$ as function of the provided discharges $Q_{i,i+1}^{n+1}$ in an upwind maner:
+  \begin{equation}\label{eq:suspension:advection_flux}
+(QC)_{i+1/2} = \left\{
+\begin{aligned}
+Q_i^{n+1}C_{i+1/2}^L & \quad \text{if} ~ Q_i^{n+1} > 0, \\
+Q_{i+1}^{n+1}C_{i+1/2}^R & \quad \text{otherwise}.
+\end{aligned}
+\right.
+  \end{equation}
+The concentrations $C_{i+1/2}^{L,R}$ at the left and right side of the interface $i+1/2$ are obtained from  cell-centered values $C_i^{n}$ by a polynomial reconstruction of second or third order (e.g. the Van-Leer method).
+
+Over a hydraulic jump, i.e. when the hydrodynamic state presents discontinuity, numerical solver is often inaccurate and \mascaret is not an exception. So, it would be better to replace the cell-centered discharge $Q_i^{n+1}$ in equation \eqref{eq:suspension:advection_flux} by the mass flux $Q_{i+1/2}^n$ when evaluating the flux of sediments. The resulting {\em transcritical} numerical flux writes
+\begin{equation}\label{eq:suspension:advection_transcritique}
+(QC)_{i+1/2} = \left\{
+\begin{aligned}
+Q_{i+1/2}^nC_{i+1/2}^L & \quad \text{if} ~ Q_{i+1/2}^n > 0, \\
+Q_{i+1/2}^nC_{i+1/2}^R & \quad \text{otherwise}.
+\end{aligned}
+\right.
+\end{equation}
+This option is made by imposing the value 5 on the keyword of advection scheme:
+\begin{itemize}
+\item \verb|OPTION DE CONVECTION POUR LES TRACEURS POUR COURLIS = 5|
+\end{itemize}
+Recall that the mass flux $Q_{i+1/2}^n$ is computed by \mascaret when solving the mass conservation equation by the finite volume scheme
+\begin{equation}
+S_i^{n+1} = S_i^n - \frac{\Delta t}{\Delta x}\Big( Q_{i+1/2}^n - Q_{i-1/2}^n\Big).
+\end{equation} 
+
+\item {\bf Source terms and diffusion:} next, \courlis computes the local shear stress $\tau_{tot}$ in order to evaluate the rate of erosion and deposition. Classically, one can evaluate this stress by equation \ref{eq:contrainte_totale} using cell-centered value of the velocity $U_i^{n+1} = (Q/S)_i^{n+1}$. But for the case of hydraulic jumps, this cell-centered value is no longer accurate as we have noticed before. The use of interface-centered friction $J_{i+1/2}^n$ computed by \mascaret is preferred. In addition, this later allows us to take into account at numerical level the upstream-propagating behaviour (anti-dune) on the river bed when the flow becomes torrential, i.e. for Froude number ${\rm Fr} > 1$. So the following uncentered formular for local shear stress has been implemented with the same key word of transcritical flux \ref{eq:suspension:advection_transcritique}:
+\begin{equation}\label{eq:suspension:contrainte_decentree}
+\tau_{tot} = \tau_i^{n+1} = \rho_w g (R_h)_i^{n+1} \times \left\{
+\begin{aligned}
+J_{i+1/2}^n & \quad \text{if} ~ {\rm Fr}_i^{n+1} > 1 \quad \text{(torrential)}, \\
+J_{i-1/2}^n & \quad \text{otherwise (fluvial flows)}.
+\end{aligned}
+\right.
+\end{equation}
+
+Now, the erosion -- deposition fluxes of sediments $E-D$ can be explicitly evaluated. We can write formally equations \ref{eq:krone}--\ref{eq:parth} or \ref{eq:sand_flux} as function of the concentration $C_i^{n1}$ and $\tau_i^{n+1}$ under the form
+\begin{equation}\label{eq:erosion_deposion_fluxes}
+  (E-D)_i^{n+1} = (E-D)(C_i^{n1},\tau_i^{n+1}).
+  \end{equation}
+These source terms are then assembled together with the remaining diffusion term of equation \ref{eq:convection_diffusion} in order to solve the final concentration $C^{n+1}$ at time $t+\Delta t$. Implicit discretization for the diffusion operator is privileged as it is unconditionally stable. Such scheme writes
+\begin{equation}\label{eq:suspension:diffusion_schema}
+\frac{S^{n+1}(C^{n+1} - C^{n1})}{\Delta t} - \frac{\partial}{\partial x}\left(k_xS^{n+1}\frac{\partial C^{n+1}}{\partial x}\right) = (E - D)_i^{n+1}.
+\end{equation}
+
+However, such a solver results sometimes in negative values of concentration, especially for the case of  sedimentation dominated of sands (non-cohesive sediments). A better way is to solve separately the deposition term $D$ by an implicit scheme which updates $C^{n1}$ to an intermediate concentration $C^{n2}$, and finally solve the diffusion equation \ref{eq:suspension:diffusion_schema} with only the erosion flux. This option can be used by the keyword
+\begin{itemize}
+\item \verb|TRAITEMENT IMPLICITE DE DEPOT = VRAI|
+\end{itemize}
+This implicit discretization writes:
+\begin{equation}\label{eq:suspension:depot_implicite}
+\frac{S_i^{n+1}(C_i^{n2} - C_i^{n1})}{\Delta t} = - D(C_i^{n2}, \tau_i^{n+1})
+  \end{equation}
+in which we notice that the deposition flux $D$ is {\em implicitly} evaluated with the intermediate concentration $C^{n2}$. For the case of cohesive sediments, positivity of concentration is guaranteed $C_i^{n2}\geq 0$. For non-cohesive sediments, scheme \ref{eq:suspension:depot_implicite} preserves in addition the transport capacity border $C_{eq}\leq C^{n2}$. Finally, diffusion equation \ref{eq:suspension:diffusion_schema} becomes
+\begin{equation}
+\frac{S^{n+1}(C^{n+1} - C^{n2})}{\Delta t} - \frac{\partial}{\partial x}\left(k_xS^{n+1}\frac{\partial C^{n+1}}{\partial x}\right) = E_i^{n+1}.
+\end{equation}
+
+\end{enumerate}
+
+
 
 %%%%%%%%% EVOLUTION DES FONDS %%%%%%%%%
 \subsubsection{Bed evolution}
@@ -447,7 +531,7 @@ This model, based on a single threshold, remains simple and can still be improve
 	The user should also be aware that initial states can be unstable (initial geometry slopes higher than the stability slope) and therefore generate high, non-physical, sediment transport rates at the beginning of the simulation (mainly with \Csuspension). 
 \end{WarningBlock}
 %%%%%%%%%%%%%%%%%%%%%%% Coupling %%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Coupling between \courlis and \mascaret}
+\section{Coupling between \courlis and \mascaret}
 \label{coupling}
 \begin{figure}[hbt!]
 	\centering
