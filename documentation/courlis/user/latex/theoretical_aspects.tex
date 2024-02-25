@@ -249,7 +249,7 @@ The numerical scheme writes
   \end{equation}
   where $C_i^{n1}$ is the updated concentration on the cell $i$. By using the keyword
 \begin{itemize}
-\item \verb|OPTION DE CONVECTION POUR LES TRACEURS POUR COURLIS = 4|
+\item \telkey{OPTION DE CONVECTION POUR LES TRACEURS POUR COURLIS = 4}
 \end{itemize}
 one can define numerical fluxes $(QC)_{i \pm 1/2}$ at the cell's interfaces $i \pm 1/2$ as function of the provided discharges $Q_{i,i+1}^{n+1}$ in an upwind maner:
   \begin{equation}\label{eq:suspension:advection_flux}
@@ -273,7 +273,7 @@ Q_{i+1/2}^nC_{i+1/2}^R & \quad \text{otherwise}.
 \end{equation}
 This option is made by imposing the value 5 on the keyword of advection scheme:
 \begin{itemize}
-\item \verb|OPTION DE CONVECTION POUR LES TRACEURS POUR COURLIS = 5|
+\item \telkey{OPTION DE CONVECTION POUR LES TRACEURS POUR COURLIS = 5}
 \end{itemize}
 Recall that the mass flux $Q_{i+1/2}^n$ is computed by \mascaret when solving the mass conservation equation by the finite volume scheme
 \begin{equation}
@@ -301,7 +301,7 @@ These source terms are then assembled together with the remaining diffusion term
 
 However, such a solver results sometimes in negative values of concentration, especially for the case of  sedimentation dominated of sands (non-cohesive sediments). A better way is to solve separately the deposition term $D$ by an implicit scheme which updates $C^{n1}$ to an intermediate concentration $C^{n2}$, and finally solve the diffusion equation \ref{eq:suspension:diffusion_schema} with only the erosion flux. This option can be used by the keyword
 \begin{itemize}
-\item \verb|TRAITEMENT IMPLICITE DE DEPOT = VRAI|
+\item \telkey{TRAITEMENT IMPLICITE DE DEPOT = VRAI}
 \end{itemize}
 This implicit discretization writes:
 \begin{equation}\label{eq:suspension:depot_implicite}
