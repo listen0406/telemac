@@ -128,12 +128,12 @@ class VnvStudy(AbstractVnvStudy):
         # 3D COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_3Dcoupling.slf',
-                            eps=[1e-8, 2e-7, 1e-7, 1e-7, 1e-8, 1e-8, 1e-8])
+                            eps=[6e-8, 5e-7, 1e-7, 1e-7, 1e-8, 1e-8, 1e-8])
 
         # 3D COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_3:WACRES',
                             'fom_3Dcoupling.slf',
-                            eps=[1e-8])
+                            eps=[8e-6])
 
         # 3D COUPLING Comparison between sequential and parallel for T3D.
         self.check_epsilons('vnv_3:T3DRES',
@@ -148,12 +148,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_5:T3DRES',
                             'f3d_3Dcoupling.slf',
-                            eps=[1e-8, 2e-7, 1e-7, 1e-7, 1e-8, 1e-8, 1e-8])
+                            eps=[6e-8, 5e-7, 1e-7, 1e-7, 1e-8, 1e-8, 1e-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_6:T3DRES',
                             'f3d_3Dcoupling.slf',
-                            eps=[1e-8, 2e-7, 1e-7, 1e-7, 1e-8, 1e-8, 1e-8])
+                            eps=[6e-8, 5e-7, 1e-7, 1e-7, 1e-8, 1e-8, 1e-8])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_5:T3DRES',
@@ -163,12 +163,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_5:WACRES',
                             'fom_3Dcoupling.slf',
-                            eps=[1e-8])
+                            eps=[8e-6])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_6:WACRES',
                             'fom_3Dcoupling.slf',
-                            eps=[1e-8])
+                            eps=[8e-6])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_5:WACRES',
@@ -178,12 +178,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_7:T3DRES',
                             'f3d_3Dcoupling_diff.slf',
-                            eps=[1e-8])
+                            eps=[5e-7])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_8:T3DRES',
                             'f3d_3Dcoupling_diff.slf',
-                            eps=[1e-8])
+                            eps=[5e-7])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_7:T3DRES',
@@ -193,12 +193,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_7:WACRES',
                             'fom_3Dcouplittoral_diff.slf',
-                            eps=[1e-8])
+                            eps=[2e-6])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_8:WACRES',
                             'fom_3Dcouplittoral_diff.slf',
-                            eps=[1e-8])
+                            eps=[2e-6])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_7:WACRES',

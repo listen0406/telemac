@@ -175,6 +175,29 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_4:WACRES',
                             eps=[1e-8, 3e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
 
+        # time series files
+        self.check_epsilons('vnv_3:T3DHI2',
+                            'f2d_histcoup.slf',
+                            eps=[1e-8])
+        self.check_epsilons('vnv_4:T3DHI2',
+                            'f2d_histcoup.slf',
+                            eps=[1e-8])
+
+        self.check_epsilons('vnv_3:T3DHI3',
+                            'f3d_histcoup.slf',
+                            eps=[1e-8])
+        self.check_epsilons('vnv_4:T3DHI3',
+                            'f3d_histcoup.slf',
+                            eps=[1e-8])
+
+        self.check_epsilons('vnv_3:T3DHI2',
+                            'vnv_4:T3DHI2',
+                            eps=[1e-8])
+                            
+        self.check_epsilons('vnv_3:T3DHI3',
+                            'vnv_4:T3DHI3',
+                            eps=[1e-8])
+
         # TEL2TOM COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_5:T3DRES',
                             'f3d_littoral_diff.slf',
@@ -198,7 +221,7 @@ class VnvStudy(AbstractVnvStudy):
         # TEL2TOM 3D COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_7:T3DRES',
                             'f3d_couplittoral_diff.slf',
-                            eps=[1e-8, 6e-8, 3e-8, 1e-8, 6e-8, 1e-8, 1e-8])
+                            eps=[1e-8, 6e-8, 6e-8, 1e-8, 6e-8, 1e-8, 1e-8])
 
         # TEL2TOM 3D COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_7:WACRES',

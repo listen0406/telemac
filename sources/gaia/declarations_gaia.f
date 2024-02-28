@@ -213,6 +213,14 @@
 ! WAVE DATA
 ! --------
 !
+!>    Surface roller energy  (m3/s2)
+!
+      TYPE(BIEF_OBJ), TARGET :: SURF_ENG
+!
+!>    Surface roller energy dissipation (m3/s3)
+!
+      TYPE(BIEF_OBJ), TARGET :: SURF_DIS
+!
 !>    Wave direction (deg trigo: wrt ox axis)
 !
       TYPE(BIEF_OBJ), TARGET :: THETAW
@@ -951,11 +959,11 @@
 !
 !-----------------------------------------------------------------------
 !
-!>    Used in function cgl_gaia
+!>    Used in function cgl
 !
       LOGICAL, ALLOCATABLE :: OKCGL(:)
 !
-!>    Used in function qgl_gaia!
+!>    Used in function qgl
 !
       LOGICAL, ALLOCATABLE :: OKQGL(:)
 !
@@ -1537,7 +1545,7 @@
 !
 !>    Maximum rank of logical units as declared in submit strings in the dictionary
 !
-      INTEGER, PARAMETER :: MAXLU_GAI = 46
+      INTEGER, PARAMETER :: MAXLU_GAI = 48
 !
 !>    For storing information on files
 !
@@ -1545,6 +1553,7 @@
 !
 !>    Various files ranks, which are also logical units if no coupling
 !
+      INTEGER, TARGET :: GAIHI2,GAICOO
       INTEGER, TARGET :: GAIRES,GAIREF,GAIPRE
       INTEGER, TARGET :: GAICOU,GAIGEO,GAICLI,GAICAS
       INTEGER GAIFON,GAISEC,GAISEO,GAILIQ,GAIFLX
@@ -1564,7 +1573,7 @@
       ! fluxpr_gaia
       DOUBLE PRECISION, ALLOCATABLE :: WORK(:),WORKB(:)
       LOGICAL :: INIT_FLUXPR=.TRUE.
-      ! READ_FIC_CONC_GAIA
+      ! READ_FIC_CONC
       INTEGER, PARAMETER :: MAXVAL_RFC=50
       INTEGER NVALUE_RFC,NLIG_RFC,IL1_RFC,IL2_RFC
       DOUBLE PRECISION TL1_RFC,TL2_RFC,LASTAT_RFC
@@ -1583,7 +1592,7 @@
 !     CURRENT TIME
 !
       DOUBLE PRECISION :: AT0
-! flusec_gaia
+!     flusec_gaia
       LOGICAL :: DEJA_FLUSEC = .FALSE.
       INTEGER, ALLOCATABLE :: NSEG(:),LISTE(:,:,:)
       DOUBLE PRECISION, ALLOCATABLE :: VOLNEGS(:),VOLPOSS(:)

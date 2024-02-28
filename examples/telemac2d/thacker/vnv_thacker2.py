@@ -67,6 +67,15 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('eria_par', 'telemac2d', 't2d_thacker2-eria_par.cas', cas=cas)
         del cas
 
+        #======================================================================
+        # LIPS run
+        self.add_study('lips_seq', 'telemac2d', 't2d_thacker2-lips.cas')
+        # LIPS run in parallel
+        cas = TelemacCas('t2d_thacker2-lips.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('lips_par', 'telemac2d', 't2d_thacker2-lips_par.cas', cas=cas)
+        del cas
+
 
     def _check_results(self):
         """
@@ -82,6 +91,8 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES',
                             eps=[1e-15])
         self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES',
+                            eps=[1e-8])
+        self.check_epsilons('lips_seq:T2DRES', 'lips_par:T2DRES',
                             eps=[1e-8])
         self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES',
                             eps=[0.097, 0.098, 3e-4, 3e-4, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
@@ -175,7 +186,11 @@ class VnvStudy(AbstractVnvStudy):
         #----------------------------------------------------------------------
         # Accuracy of free surface (1D slice):
         records = [i for i in range(10)]
+        time_labels = ['0', '$T$/9', '2$T$/9', '$T$/3', '4$T$/9', '5$T$/9',
+                       '2$T$/3', '7$T$/9', '8$T$/9', '$T$']
         for idx, record in enumerate(records):
+            time_label = '$t$ = '+ time_labels[idx]
+
             vnv_plot1d_polylines(\
                 'FREE SURFACE',
                 res_list,
@@ -189,6 +204,7 @@ class VnvStudy(AbstractVnvStudy):
                 y_label='z/H0',
                 x_label='x/a',
                 fig_name='img/t2d_thacker2_schemes_comparison_{}'.format(record),
+                fig_title=time_label,
                 plot_bottom=True)
 
         #----------------------------------------------------------------------
@@ -404,7 +420,7 @@ class VnvStudy(AbstractVnvStudy):
             res_labels,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_{\\infty}$',
+            y_label='Error $L^{\\infty}$',
             fig_name='img/t2d_thacker2_error_Linf_H')
 
         vnv_plot1d(\
@@ -413,7 +429,7 @@ class VnvStudy(AbstractVnvStudy):
             res_labels,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_{\\infty}$',
+            y_label='Error $L^{\\infty}$',
             fig_name='img/t2d_thacker2_error_Linf_U')
 
         vnv_plot1d(\
@@ -422,7 +438,7 @@ class VnvStudy(AbstractVnvStudy):
             res_labels,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_{\\infty}$',
+            y_label='Error $L^{\\infty}$',
             fig_name='img/t2d_thacker2_error_Linf_V')
 
         # Error L1 timeseries from file:
@@ -432,7 +448,7 @@ class VnvStudy(AbstractVnvStudy):
             res_labels,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_1$',
+            y_label='Error $L^1$',
             fig_name='img/t2d_thacker2_error_L1_H')
 
         vnv_plot1d(\
@@ -441,7 +457,7 @@ class VnvStudy(AbstractVnvStudy):
             res_labels,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_1$',
+            y_label='Error $L^1$',
             fig_name='img/t2d_thacker2_error_L1_U')
 
         vnv_plot1d(\
@@ -450,7 +466,7 @@ class VnvStudy(AbstractVnvStudy):
             res_labels,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_1$',
+            y_label='Error $L^1$',
             fig_name='img/t2d_thacker2_error_L1_V')
 
         # Error L2 timeseries from file:
@@ -460,7 +476,7 @@ class VnvStudy(AbstractVnvStudy):
             res_labels,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_2$',
+            y_label='Error $L^2$',
             fig_name='img/t2d_thacker2_error_L2_H')
 
         vnv_plot1d(\
@@ -469,7 +485,7 @@ class VnvStudy(AbstractVnvStudy):
             res_labels,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_2$',
+            y_label='Error $L^2$',
             fig_name='img/t2d_thacker2_error_L2_U')
 
         vnv_plot1d(\
@@ -478,7 +494,7 @@ class VnvStudy(AbstractVnvStudy):
             res_labels,
             x_factor=1./T,
             x_label='t/T',
-            y_label='Error $L_2$',
+            y_label='Error $L^2$',
             fig_name='img/t2d_thacker2_error_L2_V')
 
         #----------------------------------------------------------------------
@@ -587,27 +603,27 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar(\
             errors_H_tf,
             fig_size=(8, 4),
-            legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+            legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
             x_labels=res_labels,
-            fig_title='Errors on H at $t=t_f$',
+            fig_title='Errors on $H$ at $t = t_f$',
             y_scale='log',
             fig_name="img/t2d_thacker2_errors_H_tf")
 
         vnv_plotbar(\
             errors_U_tf,
             fig_size=(8, 4),
-            legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+            legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
             x_labels=res_labels,
-            fig_title='Errors on U at $t=t_f$',
+            fig_title='Errors on $U$ at $t = t_f$',
             y_scale='log',
             fig_name="img/t2d_thacker2_errors_U_tf")
 
         vnv_plotbar(\
             errors_V_tf,
             fig_size=(8, 4),
-            legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+            legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
             x_labels=res_labels,
-            fig_title='Errors on V at $t=t_f$',
+            fig_title='Errors on $V$ at $t = t_f$',
             y_scale='log',
             fig_name="img/t2d_thacker2_errors_V_tf")
 

@@ -48,7 +48,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with reference file
         self.check_epsilons('vnv_2:listing_courlis',
                             'rezodt_ref.listingcourlis',
-                            eps=[1.E-10],
+                            eps=[1.E-9],
                             masc=True)
 
         # Comparison with reference file

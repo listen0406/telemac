@@ -10,6 +10,7 @@ from os import remove, path
 
 import numpy as np
 
+from utils.exceptions import TelemacException
 from config import add_config_argument, update_config
 from data_manip.extraction.telemac_file import TelemacFile
 from execution.telemac_cas import TelemacCas, get_dico
@@ -228,6 +229,7 @@ def initiate_spectrumfile(spectre, file_mesh, bnd_file, coortxt):
            spectrum_var : the list of variables name.
     """
     mesh = TelemacFile(file_mesh, bnd_file=bnd_file, access='r')
+    print('bnd_file',bnd_file)
     mesh.read(mesh)
     nptfr = mesh.get_bnd_npoin()
     [_, lihbor, _, _, _] = mesh.get_bnd_info()
@@ -288,8 +290,14 @@ def get_data_res(res_file, listvar, coor):
     res.read(res)
     var_res = []
     for var in listvar:
-        data = res.get_timeseries_on_points(var, coor)
-        var_res.append(data)
+        if var in res.varnames:
+            data = res.get_timeseries_on_points(var, coor)
+            var_res.append(data)
+        elif var == "PEAK FREQ FPR5" and "PEAK PERIOD TPR5" in res.varnames:
+            data = res.get_timeseries_on_points("PEAK PERIOD TPR5", coor)
+            var_res.append(1./data)
+        else:
+            raise TelemacException("{} is not in {}".format(var, res.varnames))
     return  res.times, var_res
 
 def calculate_spectrum_in_time(spectre, spectrum_var, var, itermax, time_res,\

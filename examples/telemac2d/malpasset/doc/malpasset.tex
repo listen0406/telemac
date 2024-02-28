@@ -164,6 +164,15 @@ linear for velocities and water depth whereas when using primitive equations the
 type of Element are quasi-bubble for velocities and linear for water depth.
 Quasi-bubble elements are used to avoid oscillations due to a violated inf-sup
 condition.
+To get the current results with LIPS, 2 specific parameters have to be tuned
+with a value different from the default one:
+\telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES} = 3 (default = 1) and
+\telkey{NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES} = 3 (default = 1).
+Results are a little bit worse with the 2 keywords equal to 2.
+If using 1 or 2 keywords let to the default value = 1 or 1 keyword equal to 2
+and the other one equal to 3 (or vice-versa), results are worse than
+the pairs (2;2) or (3;3) for LIPS.
+
 The simulation parameters specific to each case are summed up in Table
 \ref{tab:malpasset:cases}.
 \begin{table}[H]
@@ -171,7 +180,8 @@ The simulation parameters specific to each case are summed up in Table
     \begin{tabular}{|c|c|c|c|c|c|c|}
       \hline Name & Mesh & Equations & Advection scheme for velocities & Time-step / Desired CFL \\
       \hline ERIA & Regular & Wave Eq. FE & ERIA scheme & 0.5~s / - \\
-      \hline NERD & Regular & Wave Eq. FE & Edge-based n-scheme & 0.5~s / - \\
+      \hline NERD & Regular & Wave Eq. FE & Edge-based N-scheme & 0.5~s / - \\
+      \hline LIPS & Regular & Wave Eq. FE & LIPS scheme & 0.5~s / - \\
       \hline CHAR & Regular & Wave Eq. FE & Characteristics & 0.5~s / - \\
       \hline PRIM & Regular & Saint-Venant FE & Characteristics & 0.5~s / - \\
       \hline KIN1 & Regular & Saint-Venant FV & Kinetic order 1 & - / 0.9 \\
@@ -248,6 +258,7 @@ propagates at different speeds.
 
 \begin{figure}[H]
   \centering
+  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/WD400_lips.png}
   \includegraphicsmaybe{[width=0.95\textwidth]}{../img/WD400_char.png}\\
   \includegraphicsmaybe{[width=0.95\textwidth]}{../img/WD400_prim.png}\\
   \includegraphicsmaybe{[width=0.95\textwidth]}{../img/WD400_kin1.png}\\
@@ -338,12 +349,17 @@ schemes and compared to reference data in Figure \ref{tab:malpasset:max}.
 \end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/WD_vs_observations_LIPS.png}
+\end{minipage}
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/WD_vs_observations_CHAR.png}
 \end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/WD_vs_observations_PRIM.png}
 \end{minipage}
+\newline
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/WD_vs_observations_KIN1.png}
@@ -385,7 +401,7 @@ Globally, the estimated propagation time is lower than the observed one.
 Further more, be it for the A-C or the A-B transit, the differences remain low.
 The most satisfiying results are the ones observed for the KIN1, HLLC and ERIA
 schemes.
-But characteristics and NERD results are OK.
+But characteristics, NERD and LIPS results are OK.
 
 \begin{figure}[H]
 \begin{minipage}[t]{\textwidth}
@@ -439,7 +455,7 @@ In the case of finite volume schemes, positivity is ensured without additionnal
 treatment.
 With finite element schemes, the positivity is ensured with a treatment of
 negative depths during simulation (\telkey{TREATMENT OF NEGATIVE DEPTHS} = 2
-for characteristics + NERD schemes and 3 for ERIA scheme).
+for characteristics + NERD + LIPS schemes and 3 for ERIA scheme).
 
 \begin{figure}[H]
 \centering

@@ -2,7 +2,7 @@
                     SUBROUTINE QBREK4
 !                   *****************
 !
-     &( TSTOT , F     , FCAR  , VARIAN, NF    , NDIRE , NPOIN2)
+     &( TSTOT , F     , FCAR  , VARIAN, NF    , NDIRE , NPOIN2,DT)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   23/06/2011
@@ -52,21 +52,21 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : BETAIH, EM2SIH, GRAVIT, DEPTH,
-     &                BETABR
+     &                BETABR, DISSIP_BREAK, DFREQ, DEUPI, CALC_DISSIP
       USE INTERFACE_TOMAWAC, EX_QBREK4 => QBREK4
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)   ::          NF    , NDIRE , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NDIRE,NF),DT
       DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2),FCAR(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: TSTOT(NPOIN2,NDIRE,NF)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  JP    , IFF   , IP
-      DOUBLE PRECISION COEF  , XKCAR , DEUKD , GG1   , GG2
+      DOUBLE PRECISION COEF  , XKCAR , DEUKD , GG1   , GG2, AUX
 !
 !
       COEF   = -SQRT(GRAVIT)*BETAIH
@@ -91,6 +91,18 @@
             TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETABR(IP)*F(IP,JP,IFF)
           ENDDO                 ! JP
         ENDDO                   ! IFF
+!
+!....CALCULATE BREAKING DISSPATION (ignoring effect of high frequency tale)
+!
+        IF (CALC_DISSIP) THEN
+          DO IFF = 1,NF
+            AUX=DFREQ(IFF)*DEUPI/FLOAT(NDIRE)*DT
+            DO JP = 1,NDIRE
+              DISSIP_BREAK%R(IP) = DISSIP_BREAK%R(IP) +
+     &          AUX*BETABR(IP)*F(IP,JP,IFF)
+            ENDDO ! JP
+          ENDDO ! IFF
+        ENDIF
       ENDDO                     ! IP
 !
       RETURN

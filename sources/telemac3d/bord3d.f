@@ -79,6 +79,11 @@
 !+        V7P3
 !+   Keyword to compute the wind drag coefficient more accurately
 !
+!history  M.S.TURNBULL (HRW)
+!+        14/09/2023
+!+        V8P5
+!+   Soft boundary is implemented
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -106,6 +111,7 @@
       LOGICAL READ_BIN_Z,READ_BIN_U,READ_BIN_V,READ_BIN_TR
       LOGICAL YAZMIN,DEJA
       DOUBLE PRECISION ROAIR,VITV,PROFZ,WINDRELX,WINDRELY
+      DOUBLE PRECISION VNORM
       DOUBLE PRECISION STA_DIS_CUR
       EXTERNAL STA_DIS_CUR
 !
@@ -641,6 +647,35 @@
 !     AUTOMATIC TIDAL BOUNDARY CONDITIONS
 !
       IF(TIDALTYPE.GE.1) CALL TIDAL_MODEL_T3D()
+!
+!-----------------------------------------------------------------------
+!
+!  SOFT BOUNDARIES
+!
+!  LOOP ON ALL BOUNDARY POINTS
+!
+      IF(SOFTFR) THEN
+!
+        DO K=1,NPTFR2
+          IF(LIHBOR%I(K).EQ.KENT) THEN
+            IFRLIQ=NUMLIQ%I(K)
+            IF(OPT_SOFT(IFRLIQ).NE.0) THEN
+              VNORM = U2D%R(NBOR2%I(K)) * XNEBOR2%R(K)
+     &              + V2D%R(NBOR2%I(K)) * YNEBOR2%R(K)
+              IF(OPT_SOFT(IFRLIQ).EQ.1) THEN
+                HBOR%R(K) = HBOR%R(K) + COEF_SOFT(IFRLIQ) * VNORM
+              ELSEIF (OPT_SOFT(IFRLIQ).EQ.2) THEN
+                HBOR%R(K) = HBOR%R(K)
+     &          + COEF_SOFT(IFRLIQ) * VNORM * ABS(VNORM) / (2.D0*GRAV)
+              ENDIF
+              HBOR%R(K) = MAX(0.D0,HBOR%R(K))
+            ENDIF
+          ENDIF
+        ENDDO
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
 !
 !     PRESCRIBED VELOCITIES AND WATER LEVEL AT OPEN BOUNDARIES
 !     FOR VORTEX FORCE FORMALISM

@@ -58,6 +58,28 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
 
+        # binary wind varying in t and x - scalar mode
+        # old method with METEO_FROM_BINARY_FILE, METEO_SET_VAR_NAMES,
+        # READ_BIN_2D and METEO subroutines
+        self.add_study('vnv_5',
+                       'telemac2d',
+                       't2d_wind_txy_bin_old.cas')
+
+
+        # binary wind varying in t and x - parallel mode
+        # old method with METEO_FROM_BINARY_FILE, METEO_SET_VAR_NAMES,
+        # READ_BIN_2D and METEO subroutines
+        cas = TelemacCas('t2d_wind_txy_bin_old.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_6',
+                       'telemac2d',
+                       't2d_wind_txy_bin_old_par.cas',
+                       cas=cas)
+
+        del cas
+
+
 
     def _check_results(self):
         """
@@ -93,6 +115,33 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_3:T2DRES',
                             'vnv_4:T2DRES',
                             eps=[1.e-5])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_5:T2DRES',
+                            'f2d_wind_txy_bin.slf',
+                            eps=[1.e-5])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_6:T2DRES',
+                            'f2d_wind_txy_bin.slf',
+                            eps=[1.e-5])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_5:T2DRES',
+                            'vnv_6:T2DRES',
+                            eps=[1.e-5])
+
+        # Comparison between new and old method to interpolate
+        # binary atmospheric data file
+        self.check_epsilons('vnv_3:T2DRES',
+                            'vnv_5:T2DRES',
+                            eps=[1.e-15])
+
+        # Comparison between new and old method to interpolate
+        # binary atmospheric data file
+        self.check_epsilons('vnv_4:T2DRES',
+                            'vnv_6:T2DRES',
+                            eps=[1.e-15])
 
 
     def _post(self):

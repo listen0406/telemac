@@ -5,24 +5,15 @@
      &(TYPELE,NGEO)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2      09.07.1996  P. CHAILLET  (LHF) - FASTTABS
+!   STBTEL V5P2
 !***********************************************************************
 !
-!     FONCTION  : INITIALISATION DES INFORMATIONS DANS LE CAS DE FASTTAB
+!brief    Initialisation of variables in the case of FASTAB
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! !      NOM       |MODE!                   ROLE
-! !________________|____!______________________________________________
-! ! TYPELE         !<-- ! TYPE D'ELEMENT DU MAILLAGE (ICI TRIANGLES)
-! ! NGEO           ! -->! NUMERO DU CANAL DU FICHIER MAILLEUR
-! !________________!____!______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR : HOMERE
-! APPEL DE :
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| TYPELE        | <->| Type of elements (triangles)
+!| NGEO          |<-->| Unit number of the mesh generator file
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN
@@ -41,19 +32,18 @@
       NPOIN = 0
       NELEM = 0
 !
-!  - BOUCLE DE LECTURE DU FICHIER DE MAILLAGE
-!  - TANT QUE NON FIN DE FICHIER
+!  - LOOP OVER THE FILE RECORDS AS LONG AS END NOT REACHED
 !
  1    CONTINUE
         READ (NGEO, '(A80)', END=9000, ERR=8000) LIGNE
 !
-! - LA LIGNE COMMENCE PAR "GNN" - DEINITION D'UN POINT
+! - THE LINE START WITH "GNN" - NODE DEFINITION
 !
         IF (LIGNE(1:3).EQ.'GNN') THEN
           NPOIN = NPOIN + 1
         ENDIF
 !
-! - LA LIGNE COMMENCE PAR "GE" - DEINITION D'UN ELEMENT
+! - THE LINE START WITH "GE" - ELEMENT DEFINITION
 !
         IF (LIGNE(1:2).EQ.'GE') THEN
           NELEM = NELEM + 1
@@ -62,7 +52,7 @@
           IF (ELMLOC(8).NE.0.OR.
      &         (ELMLOC(4).NE.0.AND.ELMLOC(6).EQ.0) ) THEN
 !
-! - ON RAJOUTERA DES ELEMENTS
+! - ADDING ELEMENTS
 !
             NELEM = NELEM + 1
           ENDIF
@@ -76,7 +66,7 @@
 !
       RETURN
 !
-! - TRAITEMENT ERREUR DE FICHIER
+! - PROCESSING FILE ERRORS
 !
  8000 CONTINUE
       WRITE (LU,4001)

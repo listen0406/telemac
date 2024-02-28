@@ -7,7 +7,7 @@
 %
 We briefly explain hereafter features of FORTRAN 90 that are used in \bief. For
 more detailed explanations please refer to a real Fortran 90 book, such as
-\citet{Metcalf1990}.
+\cite{Metcalf1990}.
 
 \subsection{Structures}
 
@@ -97,7 +97,7 @@ USE EXAMPLE, ONLY : EX1,EX2
 This will enable to avoid name conflicts and secures programming.
 \\
 Modules are also used to store interfaces that will be shared between several
-subroutines (see paragraph below)
+subroutines (see paragraph below).
 
 \subsection{Interfaces}
 
@@ -169,7 +169,7 @@ Or:
 \begin{lstlisting}[language=TelFortran]
 CALL OS('X=Y     ',X=TAB1,Y=TAB2)
 \end{lstlisting}
-Parameters Y,Z and C are used only for specific operations and otherwise are
+Parameters Y, Z and C are used only for specific operations and otherwise are
 not necessary. When a parameter is missing and to avoid ambiguity, the
 parameters must be named, hence the \telkey{X=TRA01} in the example above.
 
@@ -204,8 +204,10 @@ way are, for the time being, as follows:
 \item BIEF\_FILE (Description of a data file)
 \end{itemize}
 The notions of \telkey{VECTOR}, \telkey{MATRIX} and \telkey{BLOCK} that were
-pre-programd in \bief 6.2 have been gathered in a single structure called
-\telkey{BIEF\_OBJ}. This will enable what is called "polymorphism" in Object-Oriented Languages, i.e. the fact that arguments of subroutines may be of
+pre-programmed in \bief 6.2 have been gathered in a single structure called
+\telkey{BIEF\_OBJ}.
+This will enable what is called "polymorphism" in Object-Oriented Languages,
+i.e. the fact that arguments of subroutines may be of
 different types. As a matter of fact, many subroutines in \bief are able to
 treat in the same way vectors or blocks of vectors (see for example OS),
 matrices or blocks of matrices (see e.g. \telkey{SOLVE} and \telkey{DIRICH}).
@@ -263,7 +265,7 @@ A block is a set of structures. This notion has proved of particular importance 
 
 This structure includes all information concerning the mesh (connectivity
 tables, boundary points, point coordinates, etc.). It replaces a large number
-of arrays used in releases of \bief prior to 3.2
+of arrays used in releases of \bief prior to 3.2.
 
 \paragraph{SLVCFG}
 
@@ -280,22 +282,21 @@ components for every structure and a short description.
 
 \begin{lstlisting}[language=TelFortran]
 !
-!====================================================================
+!=======================================================================
 !
 !  STRUCTURE OF POINTER TO A BIEF_OBJ, TO HAVE ARRAYS OF POINTERS
 !  IN THE BIEF_OBJ STRUCTURE FOR BLOCKS
 !
-!  BIEF VERSION 6.0
+!  BIEF RELEASE 6.0
 !
-!====================================================================
+!=======================================================================
 !
 !       THIS IS NECESSARY IN FORTRAN 90 TO HAVE ARRAYS OF POINTERS
 !       LIKE THE COMPONENT ADR BELOW, WHICH ENABLES TO BUILD BLOCKS
 !       WHICH ARE ARRAYS OF POINTERS TO BIEF_OBJ STRUCTURES
 !
         TYPE POINTER_TO_BIEF_OBJ
-          SEQUENCE
-          TYPE(BIEF_OBJ), POINTER :: P
+          TYPE(BIEF_OBJ), POINTER :: P => NULL()
         END TYPE POINTER_TO_BIEF_OBJ
 \end{lstlisting}
 
@@ -305,7 +306,7 @@ components for every structure and a short description.
 \begin{lstlisting}[language=TelFortran]
         TYPE BIEF_OBJ
 !
-!--------------------------------------------------------------------
+!-----------------------------------------------------------------------
 !
 !       HEADER COMMON TO ALL OBJECTS
 !
@@ -315,12 +316,17 @@ components for every structure and a short description.
 !         TYPE: 2: VECTOR,  3: MATRIX,  4: BLOCK
           INTEGER TYPE
 !
+!         Contains the name of its father (i.e the bloc that created it)
+!         If father is XXXXXX the bief_obj was created on its own
+          CHARACTER(LEN=6) FATHER
+!
 !         NAME: FORTRAN NAME OF OBJECT IN 6 CHARACTERS
           CHARACTER(LEN=6) NAME
 !
-!--------------------------------------------------------------------
+!-----------------------------------------------------------------------
 !
 !       FOR VECTORS
+!
 !
 !         NAT: NATURE (1:DOUBLE PRECISION  2:INTEGER)
           INTEGER NAT
@@ -347,75 +353,82 @@ components for every structure and a short description.
 !         STATUS:
 !         0: ANY ARRAY
 !         1: VECTOR DEFINED ON A MESH, NO CHANGE OF DISCRETISATION
-!         2: VECTOR DEFINED ON A MESH, CHANGE
-!                         OF DISCRETISATION ALLOWED
+!         2: VECTOR DEFINED ON A MESH, CHANGE OF DISCRETISATION ALLOWED
           INTEGER STATUS
 !
 !         TYPR: TYPE OF VECTOR OF REALS
 !         '0' : NIL   '1' : EQUAL TO 1  'Q' : NO SPECIFIC PROPERTY
-          CHARACTER*1 TYPR
+          CHARACTER(LEN=1) TYPR
 !
-!         TYPR: TYPE OF VECTOR OF REALS
+!         TYPI: TYPE OF VECTOR OF INTEGERS
 !         '0' : NIL   '1' : EQUAL TO 1  'Q' : NO SPECIFIC PROPERTY
-          CHARACTER*1 TYPI
+          CHARACTER(LEN=1) TYPI
 !
 !         POINTER TO DOUBLE PRECISION 1-DIMENSION ARRAY
 !         DATA ARE STORED HERE FOR A DOUBLE PRECISION VECTOR
-          DOUBLE PRECISION, POINTER,DIMENSION(:)::R
+          DOUBLE PRECISION, POINTER,DIMENSION(:)::R => NULL()
+
+!         POINTER TO DOUBLE PRECISION 1-DIMENSION ARRAY
+!         DATA ARE STORED HERE FOR A DOUBLE PRECISION VECTOR
+          DOUBLE PRECISION, POINTER,DIMENSION(:)::E => NULL()
 !
 !         POINTER TO INTEGER 1-DIMENSION ARRAY
 !         DATA ARE STORED HERE FOR AN INTEGER VECTOR
-          INTEGER, POINTER,DIMENSION(:)::I
+          INTEGER, POINTER,DIMENSION(:)::I => NULL()
 !
-!--------------------------------------------------------------------
+!-----------------------------------------------------------------------
 !
 !       FOR MATRICES
 !
-!         STO: TYPE OF STORAGE 1: CLASSICAL EBE 3: EDGE-BASED STORAGE
+!         STO: TYPE OF STORAGE  1: CLASSICAL EBE   3: EDGE-BASED STORAGE
           INTEGER STO
 !
-!         ELMLIN: TYPE OF ELEMENT OF LINE
+!         STOX: ORDER OF STORAGE OF OFF-DIAGONAL TERMS
+!         FOR EBE: 1=(NELMAX,NDP)  2=(NDP,NELMAX)
+          INTEGER STOX
+!
+!         ELMLIN: TYPE OF ELEMENT OF ROW
           INTEGER ELMLIN
 !
-!         ELMCOL: TYPE OF ELEMENT OF COLON
+!         ELMCOL: TYPE OF ELEMENT OF COLUMN
           INTEGER ELMCOL
 !
 !         TYPDIA: TYPE OF DIAGONAL
 !         '0' : NIL   'I' : IDENTITY  'Q' : NO SPECIFIC PROPERTY
-          CHARACTER*1 TYPDIA
+          CHARACTER(LEN=1) TYPDIA
 !
 !         TYPEXT: TYPE OF EXTRA-DIAGONAL TERMS
 !         '0' : NIL   'S' : SYMMETRY  'Q' : NO SPECIFIC PROPERTY
-          CHARACTER*1 TYPEXT
+          CHARACTER(LEN=1) TYPEXT
 !
 !         POINTER TO A BIEF_OBJ FOR DIAGONAL
-          TYPE(BIEF_OBJ), POINTER :: D
+          TYPE(BIEF_OBJ), POINTER :: D => NULL()
 !
 !         POINTER TO A BIEF_OBJ FOR EXTRA-DIAGONAL TERMS
-          TYPE(BIEF_OBJ), POINTER :: X
+          TYPE(BIEF_OBJ), POINTER :: X => NULL()
 !
 !         PRO: TYPE OF MATRIX-VECTOR PRODUCT
           INTEGER PRO
 !
-!--------------------------------------------------------------------
+!-----------------------------------------------------------------------
 !
-!      FOR BLOCKS
+!       FOR BLOCKS
 !
-!        BLOCKS ARE IN FACT ARRAYS OF POINTERS TO BIEF_OBJ
-!        STRUCTURES ADR(I)\%P WILL BE THE I-TH BIEF_OBJ OBJECT
+!         BLOCKS ARE IN FACT ARRAYS OF POINTERS TO BIEF_OBJ STRUCTURES
+!         ADR(I)%P WILL BE THE I-TH BIEF_OBJ OBJECT
 !
-!        N: NUMBER OF OBJECTS IN THE BLOCK
-         INTEGER N
-!        MAXBLOCK: MAXIMUM NUMBER OF OBJECTS IN THE BLOCK
-         INTEGER MAXBLOCK
-!        ADR: ARRAY OF POINTERS TO OBJECTS (WILL BE OF SIZE MAXBLOCK)
-         TYPE(POINTER_TO_BIEF_OBJ), POINTER, DIMENSION(:) :: ADR
+!         N: NUMBER OF OBJECTS IN THE BLOCK
+          INTEGER N
+!         MAXBLOCK: MAXIMUM NUMBER OF OBJECTS IN THE BLOCK
+          INTEGER MAXBLOCK
+!         ADR: ARRAY OF POINTERS TO OBJECTS (WILL BE OF SIZE MAXBLOCK)
+          TYPE(POINTER_TO_BIEF_OBJ), POINTER :: ADR(:) => NULL()
 !
-!--------------------------------------------------------------------
+!-----------------------------------------------------------------------
 !
         END TYPE BIEF_OBJ
 !
-!====================================================================
+!=======================================================================
 !
 \end{lstlisting}
 
@@ -423,282 +436,315 @@ components for every structure and a short description.
 
 \begin{lstlisting}[language=TelFortran]
 !
-!====================================================================
+!=======================================================================
 !
 !  STRUCTURE OF MESH : BIEF_MESH
 !
-!====================================================================
+!=======================================================================
 !
-      TYPE BIEF_MESH
+        TYPE BIEF_MESH
 !
-!       1) A HEADER
+!         1) A HEADER
 !
-!       NAME: NAME OF MESH IN 6 CHARACTERS
-        CHARACTER(LEN=6) NAME
+!         NAME: NAME OF MESH IN 6 CHARACTERS
+          CHARACTER(LEN=6) NAME
 !
-!       2) A SERIES OF INTEGER VALUES (DECLARED AS POINTERS TO ENABLE
-!                                      ALIASES)
+!         2) A SERIES OF INTEGER VALUES (DECLARED AS POINTERS TO ENABLE
+!                                        ALIASES)
 !
-!       NELEM: NUMBER OF ELEMENTS IN MESH
-        INTEGER, POINTER :: NELEM
+!         NELEM: NUMBER OF ELEMENTS IN MESH
+          INTEGER, POINTER :: NELEM
 !
-!       NELMAX: MAXIMUM NUMBER OF ELEMENTS ENVISAGED
-        INTEGER, POINTER :: NELMAX
+!         NELMAX: MAXIMUM NUMBER OF ELEMENTS ENVISAGED
+          INTEGER, POINTER :: NELMAX
 !
-!       NPTFR: NUMBER OF 1D BOUNDARY NODES, EVEN IN 3D
-        INTEGER, POINTER :: NPTFR
+!         NPTFR: NUMBER OF 1D BOUNDARY NODES, EVEN IN 3D
+          INTEGER, POINTER :: NPTFR
 !
-!       NPTFRX: NUMBER OF 1D BOUNDARY NODES, EVEN IN 3D
-        INTEGER, POINTER :: NPTFRX
+!         NPTFRX: NUMBER OF 1D BOUNDARY NODES, EVEN IN 3D
+          INTEGER, POINTER :: NPTFRX
 !
-!       NELEB: NUMBER OF BOUNDARY ELEMENTS (SEGMENTS IN 2D)
-!       IN 3D WITH PRISMS:
-!       number of LATERAL boundary elements for sigma mesh
-        INTEGER, POINTER :: NELEB
+!         NELEB: NUMBER OF BOUNDARY ELEMENTS (SEGMENTS IN 2D)
+!         IN 3D WITH PRISMS:
+!         NUMBER OF LATERAL BOUNDARY ELEMENTS FOR SIGMA MESH
+          INTEGER, POINTER :: NELEB
 !
-!       NELEBX: MAXIMUM NELEB
-        INTEGER, POINTER :: NELEBX
+!         NELEBX: MAXIMUM NELEB
+          INTEGER, POINTER :: NELEBX
 !
-!       NSEG: NUMBER OF SEGMENTS IN THE MESH
-        INTEGER, POINTER :: NSEG
+!         NSEG: NUMBER OF SEGMENTS IN THE MESH
+          INTEGER, POINTER :: NSEG
 !
-!       DIM: DIMENSION OF DOMAIN (2 OR 3)
-        INTEGER, POINTER :: DIM
+!         NSEGBOR: NUMBER OF BORDER SEGMENTS IN THE MESH
+          INTEGER, POINTER :: NSEGBOR
 !
-!       TYPELM: TYPE OF ELEMENT (10 FOR TRIANGLES, 40 FOR PRISMS)
-        INTEGER, POINTER :: TYPELM
+!         DIM1: DIMENSION OF DOMAIN (2 OR 3)
+          INTEGER, POINTER :: DIM1
 !
-!       NPOIN: NUMBER OF VERTICES (OR LINEAR NODES) IN THE MESH
-        INTEGER, POINTER :: NPOIN
+!         TYPELM: TYPE OF ELEMENT (10 FOR TRIANGLES, 40 FOR PRISMS)
+          INTEGER, POINTER :: TYPELM
 !
-!       NPMAX: MAXIMUM NUMBER OF VERTICES IN THE MESH
-        INTEGER, POINTER :: NPMAX
+!         TYPELM: TYPE OF ELEMENT (10 FOR TRIANGLES, 40 FOR PRISMS)
+          INTEGER, POINTER :: TYPELMBND
 !
-!       MXPTVS: MAXIMUM NUMBER OF POINTS ADJACENT TO 1 POINT
-        INTEGER, POINTER :: MXPTVS
+!         NPOIN: NUMBER OF VERTICES (OR LINEAR NODES) IN THE MESH
+          INTEGER, POINTER :: NPOIN
 !
-!       MXELVS: MAXIMUM NUMBER OF ELEMENTS ADJACENT TO 1 POINT
-        INTEGER, POINTER :: MXELVS
+!         NPMAX: MAXIMUM NUMBER OF VERTICES IN THE MESH
+          INTEGER, POINTER :: NPMAX
 !
-!       LV: MAXIMUM VECTOR LENGTH ALLOWED ON VECTOR COMPUTERS,
-!           DUE TO ELEMENT NUMBERING
-        INTEGER, POINTER :: LV
+!         MXPTVS: MAXIMUM NUMBER OF POINTS ADJACENT TO 1 POINT
+          INTEGER, POINTER :: MXPTVS
 !
+!         MXELVS: MAXIMUM NUMBER OF ELEMENTS ADJACENT TO 1 POINT
+          INTEGER, POINTER :: MXELVS
 !
-!       3) A SERIES OF BIEF_OBJ FOR STORING INTEGER ARRAYS
+!         LV: MAXIMUM VECTOR LENGTH ALLOWED ON VECTOR COMPUTERS,
+!             DUE TO ELEMENT NUMBERING
+          INTEGER, POINTER :: LV
 !
-!       IKLE: CONNECTIVITY TABLE IKLE(NELMAX,NDP)
-!             AND KLEI(NDP,NELMAX)
-        TYPE(BIEF_OBJ), POINTER :: IKLE,KLEI
+!         NDS: NUMBERS OF NODES, ELEMENTS, SEGMENTS, OF DIFFERENT
+!              TYPES OF DISCRETISATION
+          INTEGER, POINTER :: NDS(:,:) => NULL()
+
+!         X,Y ORIGIN
+          INTEGER, POINTER :: X_ORIG, Y_ORIG
 !
-!       IFABOR: TABLE GIVING ELEMENTS BEHIND FACES OF A TRIANGLE
-        TYPE(BIEF_OBJ), POINTER :: IFABOR
 !
-!       NELBOR: ELEMENTS OF THE BORDER
-        TYPE(BIEF_OBJ), POINTER :: NELBOR
+!         3) A SERIES OF BIEF_OBJ TO STORE INTEGER ARRAYS
 !
-!       NULONE: LOCAL NUMBER OF BOUNDARY POINTS FOR BORDER ELEMENTS
-        TYPE(BIEF_OBJ), POINTER :: NULONE
+!         IKLE: CONNECTIVITY TABLE IKLE(NELMAX,NDP) AND KLEI(NDP,NELMAX)
+          TYPE(BIEF_OBJ), POINTER :: IKLE => NULL(), KLEI => NULL()
 !
-!       KP1BOR: POINTS FOLLOWING AND PRECEDING A BOUNDARY POINT
-        TYPE(BIEF_OBJ), POINTER :: KP1BOR
+!         IFABOR: TABLE GIVING ELEMENTS BEHIND FACES OF A TRIANGLE
+          TYPE(BIEF_OBJ), POINTER :: IFABOR => NULL()
 !
-!       NBOR: GLOBAL NUMBER OF BOUNDARY POINTS
-        TYPE(BIEF_OBJ), POINTER :: NBOR
+!         NELBOR: ELEMENTS OF THE BOUNDARY
+          TYPE(BIEF_OBJ), POINTER :: NELBOR => NULL()
 !
-!       IKLBOR: CONNECTIVITY TABLE FOR BOUNDARY POINTS
-        TYPE(BIEF_OBJ), POINTER :: IKLBOR
+!         NULONE: LOCAL NUMBER OF BOUNDARY POINTS FOR BOUNDARY ELEMENTS
+          TYPE(BIEF_OBJ), POINTER :: NULONE => NULL()
 !
-!       IFANUM: FOR STORAGE 2, NUMBER OF SEGMENT IN ADJACENT ELEMENT
-!       OF A TRIANGLE
-        TYPE(BIEF_OBJ), POINTER :: IFANUM
+!         KP1BOR: POINTS FOLLOWING AND PRECEDING A BOUNDARY POINT
+          TYPE(BIEF_OBJ), POINTER :: KP1BOR => NULL()
 !
-!       IKLEM1: ADRESSES OF NEIGHBOURS OF POINTS FOR FRONTAL
-!       MATRIX-VECTOR PRODUCT
-        TYPE(BIEF_OBJ), POINTER :: IKLEM1
+!         NBOR: GLOBAL NUMBER OF BOUNDARY POINTS
+          TYPE(BIEF_OBJ), POINTER :: NBOR => NULL()
 !
-!       LIMVOI: FOR FRONTAL MATRIX-VECTOR PRODUCT.
-!       ADDRESSES OF POINTS WITH A GIVEN NUMBER OF NEIGHBOURS.
-        TYPE(BIEF_OBJ), POINTER :: LIMVOI
+!         IKLBOR: CONNECTIVITY TABLE FOR BOUNDARY POINTS
+          TYPE(BIEF_OBJ), POINTER :: IKLBOR => NULL()
 !
-!       NUBO: FOR FINITE VOLUMES,
-!             GLOBAL NUMBERS OF VERTICES OF SEGMENTS
-        TYPE(BIEF_OBJ), POINTER :: NUBO
+!         IFANUM: FOR STORAGE 2, NUMBER OF SEGMENT IN ADJACENT ELEMENT
+!         OF A TRIANGLE
+          TYPE(BIEF_OBJ), POINTER :: IFANUM => NULL()
 !
-!       FOR SEGMENT-BASED STORAGE
+!         IKLEM1: ADRESSES OF NEIGHBOURS OF POINTS FOR FRONTAL
+!         MATRIX-VECTOR PRODUCT
+          TYPE(BIEF_OBJ), POINTER :: IKLEM1 => NULL()
+!
+!         LIMVOI: FOR FRONTAL MATRIX-VECTOR PRODUCT, ADDRESSES OF POINTS
+!         WITH A GIVEN NUMBER OF NEIGHBOURS
+          TYPE(BIEF_OBJ), POINTER :: LIMVOI => NULL()
+!
+!         NUBO: FOR FINITE VOLUMES, GLOBAL NUMBERS OF VERTICES OF SEGMENTS
+          TYPE(BIEF_OBJ), POINTER :: NUBO => NULL()
 !
-!       GLOSEG: GLOBAL NUMBERS OF VERTICES OF SEGMENTS
-        TYPE(BIEF_OBJ), POINTER :: GLOSEG
-!       ELTSEG: SEGMENTS FORMING AN ELEMENT
-        TYPE(BIEF_OBJ), POINTER :: ELTSEG
-!       ORISEG: ORIENTATION OF SEGMENTS FORMING AN ELEMENT
-!               1:TRIGO 2:CLOCKWISE
-        TYPE(BIEF_OBJ), POINTER :: ORISEG
-!
-!
-!       SERIES OF ARRAYS FOR PARALLELISM
-!       HERE GLOBAL MEANS NUMBER IN THE WHOLE DOMAIN
-!            LOCAL  MEANS NUMBER IN THE SUB-DOMAIN
-!
-!       KNOLG: GIVES THE INITIAL GLOBAL NUMBER OF A LOCAL POINT
-        TYPE(BIEF_OBJ), POINTER :: KNOLG
-!       NACHB: NUMBERS OF PROCESSORS CONTAINING A GIVEN POINT
-        TYPE(BIEF_OBJ), POINTER :: NACHB
-!       ISEG: GLOBAL NUMBER OF FOLLOWING OR PRECEDING POINT
-!             IN THE BOUNDARY
-!       IF IT IS IN ANOTHER SUB-DOMAIN.
-        TYPE(BIEF_OBJ), POINTER :: ISEG
-!       KNOGL: INVERSE OF KNOLG, KNOGL(KNOLG(I))=I. LOCAL NUMBER OF A
-!       POINT WITH GIVEN GLOBAL NUMBER
-        TYPE(BIEF_OBJ), POINTER :: KNOGL
-!       ADDRESSES IN ARRAYS SENT BETWEEN PROCESSORS
-        TYPE(BIEF_OBJ), POINTER :: INDPU
-!
-!       DIMENSION NHP(NBMAXNSHARE,NPTIR).
-!       NHP(IZH,IR) IS THE GLOBAL NUMBER
-!       IN THE SUB-DOMAIN OF A POINT WHOSE NUMBER IS IR
-!       IN THE INTERFACE
-!       WITH THE IZ-TH HIGHER RANK PROCESSOR
-        TYPE(BIEF_OBJ), POINTER :: NHP
-!       NHM IS LIKE NHP, BUT WITH LOWER RANK PROCESSORS
-        TYPE(BIEF_OBJ), POINTER :: NHM
+!         FOR SEGMENT-BASED STORAGE
+!
+!         GLOSEG: GLOBAL NUMBERS OF VERTICES OF SEGMENTS
+          TYPE(BIEF_OBJ), POINTER :: GLOSEG => NULL()
+!         ELTSEG: SEGMENTS FORMING AN ELEMENT
+          TYPE(BIEF_OBJ), POINTER :: ELTSEG => NULL()
+!         ORISEG: ORIENTATION OF SEGMENTS FORMING AN ELEMENT 1:ANTI 2:CLOCKWISE
+          TYPE(BIEF_OBJ), POINTER :: ORISEG => NULL()
+
+!         FOR UNSTRUCTURED 3D (IELM = 31 SO FAR)
+!         GLOSEGBOR: GLOBAL NUMBERS OF VERTICES OF SEGMENTS
+          TYPE(BIEF_OBJ), POINTER :: GLOSEGBOR => NULL()
+!         ELTSEGBOR: SEGMENTS FORMING AN ELEMENT
+          TYPE(BIEF_OBJ), POINTER :: ELTSEGBOR => NULL()
+!         ORISEGBOR: ORIENTATION OF SEGMENTS FORMING AN ELEMENT 1:ANTI 2:CLOCKWISE
+          TYPE(BIEF_OBJ), POINTER :: ORISEGBOR => NULL()
 !
-!       FOR FINITE VOLUMES AND KINETIC SCHEMES
-        TYPE(BIEF_OBJ), POINTER :: JMI
-!       ELEMENTAL HALO NEIGHBOURHOOD DESCRIPTION IN PARALLEL
-!       IFAPAR(6,NELEM2)
-!       IFAPAR(1:3,IELEM):
-!                 PROCESSOR NUMBERS BEHIND THE 3 ELEMENT EDGES
-!                 NUMBER FROM 0 TO NCSIZE-1
-!       IFAPAR(4:6,IELEM):
-                  -LOCAL- ELEMENT NUMBERS BEHIND THE 3 EDGES
-!                IN THE NUMBERING OF PARTITIONS THEY BELONG TO
-        TYPE(BIEF_OBJ), POINTER :: IFAPAR
-!
-!       4) A SERIES OF BIEF_OBJ FOR STORING REAL ARRAYS
-!
-!       XEL: COORDONNEES X PAR ELEMENTS
-        TYPE(BIEF_OBJ), POINTER :: XEL
-!
-!       YEL: COORDONNEES Y PAR ELEMENTS
-        TYPE(BIEF_OBJ), POINTER :: YEL
-!
-!       ZEL: COORDONNEES Z PAR ELEMENTS
-        TYPE(BIEF_OBJ), POINTER :: ZEL
-!
-!       SURFAC: AREAS OF ELEMENTS
-        TYPE(BIEF_OBJ), POINTER :: SURFAC
-!
-!       SURDET: 1/DET OF ISOPARAMETRIC TRANSFORMATION
-        TYPE(BIEF_OBJ), POINTER :: SURDET
-!
-!       LGSEG: LENGTH OF 2D BOUNDARY SEGMENTS
-        TYPE(BIEF_OBJ), POINTER :: LGSEG
-!
-!       XSGBOR: NORMAL X TO 1D BOUNDARY SEGMENTS
-        TYPE(BIEF_OBJ), POINTER :: XSGBOR
-!
-!       YSGBOR: NORMAL Y TO 1D BOUNDARY SEGMENTS
-        TYPE(BIEF_OBJ), POINTER :: YSGBOR
-!
-!       ZSGBOR: NORMAL Z TO 1D BOUNDARY SEGMENTS
-        TYPE(BIEF_OBJ), POINTER :: ZSGBOR
-!
-!       XNEBOR: NORMAL X TO 1D BOUNDARY POINTS
-        TYPE(BIEF_OBJ), POINTER :: XNEBOR
-!
-!       YNEBOR: NORMAL Y TO 1D BOUNDARY POINTS
-        TYPE(BIEF_OBJ), POINTER :: YNEBOR
-!
-!       ZNEBOR: NORMAL Z TO 1D BOUNDARY POINTS
-        TYPE(BIEF_OBJ), POINTER :: ZNEBOR
-!
-!       X: COORDINATES OF POINTS
-        TYPE(BIEF_OBJ), POINTER :: X
-!
-!       Y: COORDINATES OF POINTS
-        TYPE(BIEF_OBJ), POINTER :: Y
-!
-!       Z: COORDINATES OF POINTS
-        TYPE(BIEF_OBJ), POINTER :: Z
-!
-!       COSLAT: LATITUDE COSINE
-        TYPE(BIEF_OBJ), POINTER :: COSLAT
-!
-!       SINLAT: LATITUDE SINE
-        TYPE(BIEF_OBJ), POINTER :: SINLAT
-!
-!       DISBOR: DISTANCE TO 1D BOUNDARIES
-        TYPE(BIEF_OBJ), POINTER :: DISBOR
-!
-!       M: WORKING MATRIX
-        TYPE(BIEF_OBJ), POINTER :: M
-!
-!       MSEG: WORKING MATRIX FOR SEGMENT-BASED STORAGE
-        TYPE(BIEF_OBJ), POINTER :: MSEG
-!
-!       W: WORKING ARRAY FOR A NON-ASSEMBLED VECTOR
-        TYPE(BIEF_OBJ), POINTER :: W
-!
-!       T: WORKING ARRAY FOR AN ASSEMBLED VECTOR
-        TYPE(BIEF_OBJ), POINTER :: T
-!
-!       VNOIN: FOR FINITE VOLUMES
-        TYPE(BIEF_OBJ), POINTER :: VNOIN
-!
-!       XSEG: X COORDINATE OF FOLLOWING
-!             OR PRECEDING POINT IN THE BOUNDARY
-!       IF IT IS IN ANOTHER SUB-DOMAIN.
-        TYPE(BIEF_OBJ), POINTER :: XSEG
-!
-!       YSEG: Y COORDINATE OF FOLLOWING
-!             OR PRECEDING POINT IN THE BOUNDARY
-!       IF IT IS IN ANOTHER SUB-DOMAIN.
-        TYPE(BIEF_OBJ), POINTER :: YSEG
-!
-!       FAC: MULTIPLICATION FACTOR FOR POINTS IN THE BOUNDARY FOR
-!            DOT PRODUCT.
-        TYPE(BIEF_OBJ), POINTER :: FAC
-!
-!       FOR PARALLELISM AND NON BLOCKING COMMUNICATION (SEE PARINI.F)
-!
-!       NUMBER OF NEIGHBOURING PROCESSORS (SEEN BY POINTS)
-        INTEGER       , POINTER :: NB_NEIGHB
-!       FOR ANY NEIGHBOURING PROCESSOR, NUMBER OF POINTS
-!       SHARED WITH IT
-        TYPE(BIEF_OBJ), POINTER :: NB_NEIGHB_PT
-!       RANK OF PROCESSORS WITH WHICH TO COMMUNICATE FOR POINTS
-        TYPE(BIEF_OBJ), POINTER :: LIST_SEND
-!       NH_COM(DIM1NHCOM,NB_NEIGHB)
-!       WITH DIM1NHCOM IS THE MAXIMUM NUMBER OF POINTS SHARED
-!       WITH ANOTHER PROCESSOR
-!       (OR SLIGHTLY MORE FOR 16 BYTES ALIGNMENT)
-!       NH_COM(I,J) IS THE GLOBAL NUMBER IN THE SUB-DOMAIN OF I-TH
-!       POINT SHARED WITH J-TH NEIGHBOURING PROCESSOR
-        TYPE(BIEF_OBJ), POINTER :: NH_COM
-!
-!       NUMBER OF NEIGHBOURING PROCESSORS (SEEN BY EDGES)
-        INTEGER       , POINTER :: NB_NEIGHB_SEG
-!       FOR ANY NEIGHBOURING PROCESSOR, NUMBER OF EDGES
-!       SHARED WITH IT
-        TYPE(BIEF_OBJ), POINTER :: NB_NEIGHB_PT_SEG
-!       RANK OF PROCESSORS WITH WHICH TO COMMUNICATE FOR EDGES
-        TYPE(BIEF_OBJ), POINTER :: LIST_SEND_SEG
-!       LIKE NH_COM BUT FOR EDGES
-        TYPE(BIEF_OBJ), POINTER :: NH_COM_SEG
-!
-!       WILL BE USED AS BUFFER BY MPI IN PARALLEL
-!
-        TYPE(BIEF_OBJ), POINTER :: BUF_SEND
-        TYPE(BIEF_OBJ), POINTER :: BUF_RECVC
-!       FOR FINITE VOLUMES AND KINETIC SCHEMES
-!
-        TYPE(BIEF_OBJ), POINTER :: CMI,DPX,DPY
-        TYPE(BIEF_OBJ), POINTER :: DTHAUT,AIRST
-!
-      END TYPE BIEF_MESH
-!
-!====================================================================
+!         FOR THE METHOD OF CHARACTERISTICS
+!
+!         ELTCAR: STARTING ELEMENT FOR TREATING A POINT
+!         IF 0, IT IS IN ANOTHER SUBDOMAIN
+!
+          TYPE(BIEF_OBJ), POINTER :: ELTCAR => NULL()
+!
+!         SERIES OF ARRAYS FOR PARALLEL MODE
+!         HERE GLOBAL MEANS NUMBER IN THE WHOLE DOMAIN
+!              LOCAL  MEANS NUMBER IN THE SUB-DOMAIN
+!
+!         KNOLG: GIVES THE INITIAL GLOBAL NUMBER OF A LOCAL POINT
+          TYPE(BIEF_OBJ), POINTER :: KNOLG => NULL()
+!         NACHB: NUMBERS OF PROCESSORS CONTAINING A GIVEN POINT
+          TYPE(BIEF_OBJ), POINTER :: NACHB => NULL()
+!         ISEG: GLOBAL NUMBER OF FOLLOWING OR PRECEDING POINT IN THE BOUNDARY
+!         IF IT IS IN ANOTHER SUB-DOMAIN.
+          TYPE(BIEF_OBJ), POINTER :: ISEG => NULL()
+!         ADDRESSES IN ARRAYS SENT BETWEEN PROCESSORS
+          TYPE(BIEF_OBJ), POINTER :: INDPU => NULL()
+!
+!         DIMENSION NHP(NBMAXNSHARE,NPTIR)
+!         NHP(IZH,IR) IS THE GLOBAL NUMBER IN THE SUB-DOMAIN OF A POINT
+!         WHOSE NUMBER IS IR IN THE INTERFACE WITH THE IZ-TH HIGHER RANK PROCESSOR
+          TYPE(BIEF_OBJ), POINTER :: NHP => NULL()
+!         NHM IS LIKE NHP, BUT WITH LOWER RANK PROCESSORS
+          TYPE(BIEF_OBJ), POINTER :: NHM => NULL()
+!
+!         FOR FINITE VOLUMES AND KINETIC SCHEMES
+          TYPE(BIEF_OBJ), POINTER :: JMI => NULL()
+!         ELEMENTAL HALO NEIGHBOURHOOD DESCRIPTION IN PARALLEL
+!         IFAPAR(6,NELEM2)
+!         IFAPAR(1:3,IELEM): PROCESSOR NUMBERS BEHIND THE 3 ELEMENT EDGES
+!                            NUMBER FROM 0 TO NCSIZE-1
+!         IFAPAR(4:6,IELEM): -LOCAL- ELEMENT NUMBERS BEHIND THE 3 EDGES
+!                            IN THE NUMBERING OF PARTITIONS THEY BELONG TO
+          TYPE(BIEF_OBJ), POINTER :: IFAPAR => NULL()
+!
+!         4) A SERIES OF BIEF_OBJ TO STORE REAL ARRAYS
+!
+!         XEL: COORDINATES X PER ELEMENT
+          TYPE(BIEF_OBJ), POINTER :: XEL => NULL()
+!
+!         YEL: COORDINATES Y PER ELEMENT
+          TYPE(BIEF_OBJ), POINTER :: YEL => NULL()
+!
+!         ZEL: COORDINATES Z PER ELEMENT
+          TYPE(BIEF_OBJ), POINTER :: ZEL => NULL()
+!
+!         SURFAC: AREAS OF ELEMENTS (IN 2D)
+          TYPE(BIEF_OBJ), POINTER :: SURFAC => NULL()
+!
+!         SURDET: 1/DET OF ISOPARAMETRIC TRANSFORMATION
+          TYPE(BIEF_OBJ), POINTER :: SURDET => NULL()
+!
+!         LGSEG: LENGTH OF 2D BOUNDARY SEGMENTS
+          TYPE(BIEF_OBJ), POINTER :: LGSEG => NULL()
+!
+!         XSGBOR: NORMAL X TO 1D BOUNDARY SEGMENTS
+          TYPE(BIEF_OBJ), POINTER :: XSGBOR => NULL()
+!
+!         YSGBOR: NORMAL Y TO 1D BOUNDARY SEGMENTS
+          TYPE(BIEF_OBJ), POINTER :: YSGBOR => NULL()
+!
+!         ZSGBOR: NORMAL Z TO 1D BOUNDARY SEGMENTS
+          TYPE(BIEF_OBJ), POINTER :: ZSGBOR => NULL()
+!
+!         XNEBOR: NORMAL X TO 1D BOUNDARY POINTS
+          TYPE(BIEF_OBJ), POINTER :: XNEBOR => NULL()
+!
+!         YNEBOR: NORMAL Y TO 1D BOUNDARY POINTS
+          TYPE(BIEF_OBJ), POINTER :: YNEBOR => NULL()
+!
+!         ZNEBOR: NORMAL Z TO 1D BOUNDARY POINTS
+          TYPE(BIEF_OBJ), POINTER :: ZNEBOR => NULL()
+!
+!         X: COORDINATES OF POINTS
+          TYPE(BIEF_OBJ), POINTER :: X => NULL()
+!
+!         Y: COORDINATES OF POINTS
+          TYPE(BIEF_OBJ), POINTER :: Y => NULL()
+!
+!         Z: COORDINATES OF POINTS
+          TYPE(BIEF_OBJ), POINTER :: Z => NULL()
+!
+!         COSLAT: LATITUDE COSINE
+          TYPE(BIEF_OBJ), POINTER :: COSLAT => NULL()
+!
+!         SINLAT: LATITUDE SINE
+          TYPE(BIEF_OBJ), POINTER :: SINLAT => NULL()
+!
+!         DISBOR: DISTANCE TO 1D BOUNDARIES
+          TYPE(BIEF_OBJ), POINTER :: DISBOR => NULL()
+!
+!         M: WORKING MATRIX
+          TYPE(BIEF_OBJ), POINTER :: M => NULL()
+!
+!         MSEG: WORKING MATRIX FOR SEGMENT-BASED STORAGE
+          TYPE(BIEF_OBJ), POINTER :: MSEG => NULL()
+!
+!         W: WORKING ARRAY FOR A NON-ASSEMBLED VECTOR
+          TYPE(BIEF_OBJ), POINTER :: W => NULL()
+!
+!         WI8: WORKING ARRAY FOR A NON-ASSEMBLED VECTOR STORED IN INTEGERS
+          INTEGER(KIND=K8), POINTER :: WI8(:) => NULL()
+!
+!         T: WORKING ARRAY FOR AN ASSEMBLED VECTOR
+          TYPE(BIEF_OBJ), POINTER :: T => NULL()
+!
+!         TI8: WORKING ARRAY FOR AN ASSEMBLED VECTOR STORED IN INTEGERS
+          INTEGER(KIND=K8), POINTER :: TI8(:) => NULL()
+!
+!         VNOIN: FOR FINITE VOLUMES
+          TYPE(BIEF_OBJ), POINTER :: VNOIN => NULL()
+!
+!         XSEG: X COORDINATE OF FOLLOWING OR PRECEDING POINT IN THE BOUNDARY
+!         IF IT IS IN ANOTHER SUB-DOMAIN
+          TYPE(BIEF_OBJ), POINTER :: XSEG => NULL()
+!
+!         YSEG: Y COORDINATE OF FOLLOWING OR PRECEDING POINT IN THE BOUNDARY
+!         IF IT IS IN ANOTHER SUB-DOMAIN
+          TYPE(BIEF_OBJ), POINTER :: YSEG => NULL()
+!
+!         IFAC: MULTIPLICATION FACTOR FOR POINTS IN THE BOUNDARY FOR
+!               DOT PRODUCT. FAC=1 ON 1 SUBDOMAIN AND 0 FOR OTHERS
+          TYPE(BIEF_OBJ), POINTER :: IFAC => NULL()
+!
+!         FOR PARALLEL MODE AND NON BLOCKING COMMUNICATION (SEE PARINI.F)
+!
+!         NUMBER OF PROCESSORS WITH POINTS IN COMMON WITH THE SUB-DOMAIN
+          INTEGER       , POINTER :: NB_NEIGHB
+!         FOR ANY NEIGHBOURING PROCESSOR, NUMBER OF POINTS
+!         SHARED WITH IT
+          TYPE(BIEF_OBJ), POINTER :: NB_NEIGHB_PT
+!         RANK OF PROCESSORS WITH WHICH TO COMMUNICATE FOR POINTS
+          TYPE(BIEF_OBJ), POINTER :: LIST_SEND
+!         NH_COM(DIM1NHCOM,NB_NEIGHB)
+!         WHERE DIM1NHCOM IS THE MAXIMUM NUMBER OF POINTS SHARED
+!         WITH ANOTHER PROCESSOR (OR SLIGHTLY MORE FOR 16 BYTES ALIGNMENT)
+!         NH_COM(I,J) IS THE GLOBAL NUMBER IN THE SUB-DOMAIN OF I-TH
+!         POINT SHARED WITH J-TH NEIGHBOURING PROCESSOR
+          TYPE(BIEF_OBJ), POINTER :: NH_COM
+!
+!         NUMBER OF NEIGHBOURING PROCESSORS WITH EDGES
+!         IN COMMON WITH THE SUB-DOMAIN
+          INTEGER       , POINTER :: NB_NEIGHB_SEG
+!         FOR ANY NEIGHBOURING PROCESSOR, NUMBER OF EDGES
+!         SHARED WITH IT
+          TYPE(BIEF_OBJ), POINTER :: NB_NEIGHB_PT_SEG
+!         RANK OF PROCESSORS WITH WHICH TO COMMUNICATE FOR EDGES
+          TYPE(BIEF_OBJ), POINTER :: LIST_SEND_SEG
+!         LIKE NH_COM BUT FOR EDGES
+          TYPE(BIEF_OBJ), POINTER :: NH_COM_SEG
+!
+!         WILL BE USED AS BUFFER BY MPI IN PARALLEL
+!
+          TYPE(BIEF_OBJ), POINTER :: BUF_SEND
+          TYPE(BIEF_OBJ), POINTER :: BUF_RECV
+          TYPE(BIEF_OBJ), POINTER :: BUF_SEND_ERR
+          TYPE(BIEF_OBJ), POINTER :: BUF_RECV_ERR
+          INTEGER(KIND=K8), POINTER :: BUF_SENDI8(:)
+          INTEGER(KIND=K8), POINTER :: BUF_RECVI8(:)
+!
+!         FOR FINITE VOLUMES AND KINETIC SCHEMES
+!
+          TYPE(BIEF_OBJ), POINTER :: CMI,DPX,DPY
+          TYPE(BIEF_OBJ), POINTER :: DTHAUT,AIRST
+!
+!         CENTER OF MASS OF ELEMENTS NEIGHBORING AN EDGE
+!
+          TYPE(BIEF_OBJ), POINTER :: COORDG,COORDS
+!
+!         FIELD RECONSTRUCTION PARAMETERS FOR VF DIFFUSION RTPF SCHEME
+!
+          TYPE(BIEF_OBJ), POINTER :: COORDR,ALRTPF
+!
+        END TYPE BIEF_MESH
+!
+!=======================================================================
 !
 \end{lstlisting}
 
@@ -706,11 +752,11 @@ components for every structure and a short description.
 
 \begin{lstlisting}[language=TelFortran]
 !
-!====================================================================
+!=======================================================================
 !
 !  STRUCTURE OF SOLVER CONFIGURATION
 !
-!====================================================================
+!=======================================================================
 !
         TYPE SLVCFG
 !
@@ -729,7 +775,7 @@ components for every structure and a short description.
 !         EPS: ACCURACY
           DOUBLE PRECISION EPS
 !
-!         ZERO: FOR CHECKING DIVISIONS BY ZERO
+!         ZERO: TO CHECK DIVISIONS BY ZERO
           DOUBLE PRECISION ZERO
 !
 !         OK: IF PRECISION EPS HAS BEEN REACHED
@@ -740,7 +786,7 @@ components for every structure and a short description.
 !
         END TYPE SLVCFG
 !
-!====================================================================
+!=======================================================================
 !
 \end{lstlisting}
 
@@ -748,11 +794,11 @@ components for every structure and a short description.
 
 \begin{lstlisting}[language=TelFortran]
 !
-!====================================================================
+!=======================================================================
 !
 !  STRUCTURE OF FILE
 !
-!====================================================================
+!=======================================================================
 !
         TYPE BIEF_FILE
 !
@@ -760,7 +806,7 @@ components for every structure and a short description.
           INTEGER LU
 !
 !         NAME: NAME OF FILE
-          CHARACTER(LEN=144) NAME
+          CHARACTER(LEN=PATH_LEN) NAME
 !
 !         TELNAME: NAME OF FILE IN TEMPORARY DIRECTORY
           CHARACTER(LEN=6) TELNAME
@@ -800,8 +846,8 @@ A mesh must be declared previously as a \telkey{BIEF\_MESH} structure
 
 \underbar{Syntax}:
 \begin{lstlisting}[language=TelFortran]
-CALL ALMESH( MESH, NOM, IELM, SPHERI,CFG,NFIC,
-             EQUA,NPLAN,NPMAX,NPTFRX,NELMAX,I3,I4)
+CALL ALMESH( MESH, NOM, IELM, SPHERI,CFG,NFIC,FFORMAT,
+             EQUA,0)
 \end{lstlisting}
 
 \telkey{ALMESH} prepares the \telkey{BIEF\_MESH} structures and fills some of
@@ -819,7 +865,9 @@ necessary data have been logged.
   \begin{description}
   \item [11] only linear interpolation in 2D
   \item [12] quasi-bubble in 2D
+  \item [13] quadratic in 2D
   \item [41] linear in 3D with prisms
+  \item [51] linear in 3D with prisms cut into tetrahedra
   \end{description}
 \item [SPHERI] Logical. If true, coordinates will be spherical, if not, Cartesian.
 \item [CFG] Configuration. So far 2 integer values:
@@ -829,13 +877,15 @@ necessary data have been logged.
   \end{description}
    These data will be used to build specific data structures relevant to
    every option.
+\item [FFORMAT] Format of the geometry file (e.g. SERAFIN or MED).
 \item [NFIC] Logical unit where the geometry file has been opened.
 \item [EQUA] Equations to solve or call program in 20 characters. Up to
   now is only used to allocate specific arrays for Finite volumes if
   \telkey{EQUA='SAINT-VENANT VF'} is used to optimise memory requirements.
+\item [REFINE] Number of refinement levels for convergence.
 \end{description}
 
-Next 6 arguments are optional:
+Next 9 arguments are optional:
 \begin{description}
 \item [NPLAN] Number of horizontal planes in 3D meshes of prisms.
 \item [NPMAX] Maximum number of vertices in the mesh, in case of adaptive
@@ -843,12 +893,17 @@ Next 6 arguments are optional:
 \item [NPTFRX] Maximum number of boundary points in the mesh, in case of
   adaptive meshing (not implemented yet).
 \item [NELMAX] Maximum number of elements in the mesh, in case of adaptive
-  meshing (not implemented yet).
-\item [I3, I4] When present, it means that the X and Y coordinates of the mesh
-  are in reality X+I3 and Y+I4, I3 and I4 (integers representing a number of
-  metres, have been removed to minimize truncation errors (see also the Selafin
-  format where these two numbers are included for a georeferenced
-  post-processing.
+  meshing (not implemented yet). 
+\item [PROJECTION] Spatial projection type.
+\item [LATI0] Latitude of origin point.
+\item [LONGI0] Lontitude of origin point.
+\item [CONVERGENCE] If YES, refinement procedure is asked.
+\item [RLEVEL] Refinement level for convergence.
+%\item [I3, I4] When present, it means that the X and Y coordinates of the mesh
+%  are in reality X+I3 and Y+I4, I3 and I4 (integers representing a number of
+%  metres, have been removed to minimize truncation errors (see also the Selafin
+%  format where these two numbers are included for a georeferenced
+%  post-processing.
 \end{description}
 
 \paragraph{Vector : \telkey{BIEF\_ALLVEC} , \telkey{BIEF\_ALLVEC\_IN\_BLOCK}}
@@ -862,7 +917,7 @@ CALL BIEF_ALLVEC(NAT,VEC,NOM,IELM,DIM2,STATUT,MESH)
 
 \underbar{Arguments:}
 \begin{description}
-\item [NAT] Nature (1=real, 2=integer).
+\item [NAT] Nature (1=real, 2=integer, 3=both integer and real arrays allocated).
 \item [VEC] The BIEF\_OBJ structure to be allocated as a vector.
 \item [NOM] Fortran name of vector in 6 characters.
 \item [IELM] Vector discretisation type (\textbf{or dimension depending on
@@ -873,8 +928,10 @@ CALL BIEF_ALLVEC(NAT,VEC,NOM,IELM,DIM2,STATUT,MESH)
   \item [10] triangles, constant discretisation per element.
   \item [11] triangles, linear discretisation.
   \item [12] triangles, quasi-bubble discretisation.
+  \item [13] triangles, quadratic discretisation.
   \item [40] prism, constant discretisation per element.
   \item [41] prism, linear discretisation.
+  \item [41] prism cut in 2 tetrahedra, linear discretisation.
 \end{description}
 \item [DIM2] Second dimension of vector.
 \item [STATUT]
@@ -883,19 +940,19 @@ CALL BIEF_ALLVEC(NAT,VEC,NOM,IELM,DIM2,STATUT,MESH)
    \item [1] Vector defined on a mesh, with no possibility of changing
      discretisation.
    \item [2] Vector defined on a mesh, with possibility of changing
-     discretisation within   the limits of the memory space.
+     discretisation within the limits of the memory space.
 \end{description}
 \item [MESH] the BIEF\_MESH structure with data on the mesh.
 \end{description}
 
 \underbar{Syntax:}
 \begin{lstlisting}[language=TelFortran]
-CALL BIEF_ALLVEC_IN_BLOCK( BLO,N,NAT,NOM,IELM,DIM2,STATUT)
+CALL BIEF_ALLVEC_IN_BLOCK( BLO,N,NAT,NOMGEN,IELM,NDIM,STATUT,MESH)
 \end{lstlisting}
 
 With \telkey{BIEF\_ALLVEC\_IN\_BLOCK}, N vectors with the same characteristics
-are put directly into the block BLO. NOM is then only a generic name, for
-example if NOM is 'T     ', the names of the vectors will be T1, T2, etc. Only
+are put directly into the block BLO. NOMGEN is then only a generic name, for
+example if NOMGEN is 'T     ', the names of the vectors will be T1, T2, etc. Only
 the block BLO must be declared. T2 will be in fact BLO\%ADR(2)\%P but can be
 named also T2 if T2 is declared as a \telkey{BIEF\_OBJ} pointer and pointed to
 BLO\%ADR(2)\%P:
@@ -950,8 +1007,8 @@ CALL ALLBLO(BLO,NOM)
 \end{description}
 In this case, we have an empty shell where we do not specify which objects have
 been placed in the block. A block structure can thus be used again. To fill the
-block, the subroutine ADDBLO must then be called (see paragraph A.I.4.4). The
-syntax will be:
+block, the subroutine \telkey{ADDBLO} must then be called (see paragraph A.I.4.4).
+The syntax will be:
 
 \begin{lstlisting}[language=TelFortran]
 CALL ADDBLO(BLOCK,OBJ)
@@ -1009,7 +1066,7 @@ for operations on structures.
 The functions and subroutines described below are used for manipulating
 structures without having to know how they are arranged. This paragraph will be
 limited to the functions related to the notion of structure itself. The
-traditional operations on matrices and vectors will be dealt with in Chapter
+traditional operations on matrices and vectors will be dealt with in Section
 \ref{ref:matvec}.
 
 All the functions described hereafter will be naturally declared by a USE BIEF
@@ -1061,7 +1118,7 @@ discretisation, or the reverse. In the first case, the missing values are found
 by linear interpolation, while in the second case the superfluous values are
 forgotten. There are certain restrictions on the use of this subroutine:
 \begin{itemize}
-  \item a vector cannot be extended if the required memory space is not
+  \item A vector cannot be extended if the required memory space is not
     provided for during allocation.
   \item Certain changes are impossible, for obvious reasons: changing a
     triangle to a quadrilateral, etc.
@@ -1228,12 +1285,21 @@ modified according to the operation indicated:
 
 \begin{itemize}
   \item OP = 'M=N     ' : COPY OF N ON TO M
+  \item OP = 'M=0     ' : EVERY ELEMENT OF MATRIX X IS NULLIFIED
   \item OP = 'M=TN    ' : COPY OF TRANSPOSED OF N ON TO M
   \item OP = 'M=M+N   ' : N IS ADDED TO M
   \item OP = 'M=M+TN  ' : TRANSPOSED OF N IS ADDED TO M
+  \item OP = 'M=MD    ' : MULTIPLICATION OF M TIMES DIAGONAL MATRIX D ON TO M
+  \item OP = 'M=DM    ' : MULTIPLICATION OF DIAGONAL MATRIX D TIMES M ON TO M
+  \item OP = 'M=DMD   ' : D TIMES M TIMES D ON TO M ON TO M
+  \item OP = 'M=M+D   ' : DIAGONAL MATRIX D IS ADDED TO M
+  \item OP = 'M=X(M)  ' : NOT SYMMETRICAL FORM OF M ON TO M
+  \item OP = 'M=MSK(M)' : MASKED EXTRADIAGONAL TERMS OF M ON TO M, MASK TAKEN
+FROM D
 \end{itemize}
 
-The operations with the form M=M+CN can be carried out through the multiplying
+The operations with the form M=M+CN, M=CN, M=CM, M=M+CTN
+can be carried out through the multiplying
 factor XMUL which applies to N.
 
 \paragraph{Available formulae}
@@ -1246,10 +1312,10 @@ derivatives and may then contain the characters X, Y or Z.
 \paragraph{Available elements}
 
 All the possible formulae are given below. However, all the discretisation
-combinations are not programd. If a matrix or a given discretisation has not
-been programd, an error message will appear to this effect.
+combinations are not programmed. If a matrix or a given discretisation has not
+been programmed, an error message will appear to this effect.
 
-In the next part of the text,$\Psi _{i} $ is the base corresponding to the
+In the next part of the text, $\Psi _{i} $ is the base corresponding to the
 element IELM1 (row) and $\Psi _{j} $ the base corresponding to the element
 IELM2 (column). The example of dimension 3 is given. For the other dimensions,
 some terms would, of course, have to be removed. The beginning of names of the
@@ -1259,7 +1325,7 @@ row and the second letter to the column. Letter O stands for a linear segment,
 A for a linear triangle, B for a quasi-bubble triangle, C for a quadratic
 triangle, P for a prism, T for a tetrahedron. More specifically F stands for a
 vertical linear triangle which is part of the vertical border of a mesh of
-prisms split into tetrahedrons. Example : subroutine MT01AA will compute the
+prisms split into tetrahedra. Example : subroutine MT01AA will compute the
 mass-matrix of a linear triangle.
 
 \underbar{FORMUL = 'MATMAS          ' }
@@ -1274,8 +1340,8 @@ Mass-matrix.
 
 (in library \bief subroutines with names which start with \telkey{MT02})
 
-Diffusion matrix with different coefficients according to the directions x, y
-and z.
+Diffusion matrix with different coefficients according to the directions $x$,
+$y$ and $z$.
 
 \textbf{In 2 dimensions:}
 \[N(i,j)=XMUL \int _{\Omega }
@@ -1399,7 +1465,9 @@ $\vec{U}$ is a vector with the components U, V and W.
 
 (subroutines with names which start with \telkey{MT05})
 
-Matrix used for the convection term with centred discretisation.
+Matrix used for the convection term with centred discretisation
+(currently only used with SUPG in \telemac{2D} and \telemac{3D}
+or in particular for boundary conditions but not only in \artemis).
 
 \[
 N(i,j)=XMUL \int _{\Omega }
@@ -1414,6 +1482,8 @@ $\vec{U}$ is a vector with the components U, V and W.
 (subroutines with names which start with \telkey{MT06})
 
 Matrix used for conservative smoothing.
+It is currently used to take into account diffusion matrix at the boundaries
+in \telemac{2D} and in \artemis
 
 \[N(i,j)=XMUL \int _{\Omega }F \Psi _{i} \Psi _{j} d\Omega  \]
 
@@ -1432,45 +1502,55 @@ of F is locally 0, the mass-matrix will be locally lumped into a diagonal.
 
 (subroutines with names which start with \telkey{MT08})
 
-$N(i,j)=-XMUL \int _{\Omega }
-\Psi _{j}  F \frac{\partial \Psi _{i} }{\partial x} d\Omega$
+It is currently used in \telfile{PROPAG} subroutine to compute gradient matrices
+for the continuity equation in \telemac{2D} + control sections for every code
+when the feature is available.
 
-Beware the minus sign~!!!!!!
+\[N(i,j)=-XMUL \int _{\Omega }
+\Psi _{j}  F \frac{\partial \Psi _{i} }{\partial x} d\Omega  \]
+
+Beware the minus sign~!!!
 
 If FORMUL(16:16) is equal to 'Y' or 'Z' instead of 'X', the derivative will be
-obtained according to y or z.
+obtained according to $y$ or $z$.
 
 \underbar{FORMUL = 'MATQGR          '}
 
 (subroutines with names which start with \telkey{MT09})
 
+It seems not to be currently used in \tel.
+It is only implemented for linear segments.
+
 \[N(i,j)=XMUL \int _{\Omega }\Psi _{i}  F\vec{U} . \overrightarrow{grad} (\Psi _{j} )d\Omega  \]
 
-Subroutines with names which start with \telkey{MT10} are not yet programd.
+Subroutines with names which start with \telkey{MT10} are not yet programmed.
 
 \underbar{FORMUL = 'MATGRF         X'}
 
 (subroutines with names which start with \telkey{MT11})
 
-$N(i,j)=-XMUL \int _{\Omega }\Psi _{j} \frac{\partial (F \Psi _{i} )}{\partial x} d\Omega  $
+It may have been used with adjoint version of \telemac{2D} but it is not
+currently used any more.
 
-Beware the minus sign !!!!
+\[N(i,j)=-XMUL \int _{\Omega }\Psi _{j} \frac{\partial (F \Psi _{i} )}{\partial x} d\Omega  \]
+
+Beware the minus sign~!!!
 
 If FORMUL(16:16) is equal to 'Y' or 'Z' instead of 'X', the derivatives will be
-obtained according to y or z.
+obtained according to $y$ or $z$.
 
 \underbar{FORMUL = 'MATUGH         X'}
 
 (subroutines with names which start with \telkey{MT12})
 
-Matrix used for the method SUPG, options 1 and 2.
+Matrix used for the method SUPG, options 1 and 2 only in \telemac{2D}.
 
 \[N(i,j)=XMUL \int _{\Omega }
 \Psi _{j} \frac{\partial F}{\partial x}
 \vec{U} . \overrightarrow{grad} (\Psi _{i} )d\Omega \]
 
 If FORMUL(16:16) is equal to 'Y' or 'Z' instead of 'X', the derivatives will be
-obtained according to y or z.
+obtained according to $y$ or $z$.
 
 $\vec{U}$ is a vector with the components U, V and W.
 
@@ -1478,22 +1558,39 @@ $\vec{U}$ is a vector with the components U, V and W.
 
 (subroutines with names which start with \telkey{MT13})
 
+% WARNING!!! TO BE CHECKED!
+% In the comment of the MT13AA subroutine, it seems that it is the transpose which
+% is computed
+
 Gradient matrix.
 
 \[N(i,j)=XMUL \int _{\Omega } \frac{\partial \Psi _{j} }{\partial x} \Psi _{i} d\Omega  \]
 
 If FORMUL(16:16) is equal to 'Y' or 'Z' instead of 'X', the derivatives will be
-obtained according to y or z.
+obtained according to $y$ or $z$.
 
-\underbar{FORMUL = 'MAMURD       PSI'} or \underbar{FORMUL = 'MAMURD2      PSI'}
+%\underbar{FORMUL = 'MAMURD       PSI'} or \underbar{FORMUL = 'MAMURD2      PSI'}
+\underbar{FORMUL = 'MAMURD 2        '}
 
 (subroutines with names which start with \telkey{MT14})
 
-Distribution matrix in case of use of the Multidimensional Upwind Residual
-Distribution scheme in 3D. See reference \citet{Janin1996} for more details.
+Distribution matrix in case of use of the Multidimensional Upwind Residual.
+Distribution scheme in 3D.
+It concerns N-type MURD, PSI-type MURD, NERD-type \#14 MURD schemes
+to compute $\lambda_{ij}$ coefficients.
+See reference \cite{Janin1996} for more details.
 
-If FORMUL(14:16) is equal to '   N' instead of 'PSI' the matrix will be
-assembled.
+%If FORMUL(14:16) is equal to '   N' instead of 'PSI' the matrix will be
+%assembled.
+
+\underbar{FORMUL = 'MATWC           '}
+
+(subroutines with names which start with \telkey{MT15})
+
+Matrix corresponding to the advection with a settling velocity.
+
+Here, component F is the vertical velocity WC and is positive when going
+downwards.
 
 \underbar{FORMUL = 'FFBT            '}
 
@@ -1516,13 +1613,14 @@ If the first character is Y, the first term will be $\frac{\partial F}{\partial 
 Then we proceed to second character and again function F, to third character
 and function $\Psi _{j} $, to fourth character and function $\Psi _{i} $.
 
-Up to now the combinations 0XX0, 0YY0, XX00, 0X0Y, XY00, YY00, 0Y0X are
+Up to now the combinations 0XX0, 0YY0, XX00, 0X0Y, XY00, YY00, 0Y0X,
+00XX, 00YY, 00XY are
 implemented. The formula FORMUL(8:16)='00XX+00YY' is also available. Note that
 missing combinations can be obtained because the first two characters can be
 exchanged. Moreover exchanging the last two characters gives the transposed
 matrix of the previous formula.
 
-The existing subroutines building matrices in version 6.2 are the following,
+The existing subroutines building matrices in version 8.5 are the following,
 their function can be deduced from the explanations above:
 \begin{verbatim}
 mt01aa.f     mt01bb.f      mt01cc.f      mt01oo.f     mt01pp.f
@@ -1531,13 +1629,14 @@ mt02pp.f     mt02pt.f      mt02tt.f      mt03aa.f     mt03bb.f
 mt03cc.f     mt04aa.f      mt04bb.f      mt04cc.f     mt04pp.f
 mt04tt.f     mt05aa.f      mt05bb.f      mt05cc.f     mt05pp.f
 mt05tt.f     mt06aa.f      mt06bb.f      mt06cc.f     mt06ff.f
-mt06ft.f     mt06ft2.f     mt06oo.f      mt06oc.f     mt06pp.f
+mt06ft.f     mt06ft2.f     mt06oc.f      mt06oo.f     mt06pp.f
 mt06tt.f     mt07aa.f      mt07bb.f      mt07cc.f     mt08aa.f
 mt08ab.f     mt08ac.f      mt08ba.f      mt08bb.f     mt08pp.f
 mt08tt.f     mt11aa.f      mt11ab.f      mt11ac.f     mt11ba.f
 mt11bb.f     mt12aa.f      mt12ab.f      mt12ac.f     mt12ba.f
 mt12bb.f     mt13aa.f      mt13ab.f      mt13ba.f     mt13bb.f
-mt13cc.f     mt13ca.f      mt14pp.f      mt99aa.f
+mt13ca.f     mt13cc.f      mt14pp.f      mt14tt.f     mt15pp.f
+mt99aa.f     mt99bb.f      mt02pp_star.f 
 \end{verbatim}
 
 \subsection{Construction of vectors}
@@ -1545,16 +1644,21 @@ mt13cc.f     mt13ca.f      mt14pp.f      mt99aa.f
 \begin{lstlisting}[language=TelFortran]
 SUBROUTINE VECTOR( VEC,OP,FORMUL,IELM1,
    XMUL,F,G,H,U,V,W,
-   MESH,MSK,MASKEL )
+   MESH,MSK,MASKEL,
+   LEGO,ASSPAR)
 \end{lstlisting}
 
 The principle is the same as for MATRIX. The result is the vector VEC, with
 discretisation IELM1, constructed according to FORMUL and the operation OP (see
 below).
 
-XMUL, F ,G ,H ,U ,V ,W are respectively a constant and six vector structures
+XMUL, F, G, H, U, V, W are respectively a constant and six vector structures
 used in the definition of the new vector. The discretisation of F, G, H, U, V
 and W is checked and is taken into account for the calculations.
+LEGO and ASSPAR are optional.
+By default LEGO is TRUE if vector discretisation is P1.
+By default ASSPAR is FALSE.
+It is set to TRUE if parallel assembly of the vector is to be done.
 
 Other arguments are the same as for MATRIX:
 
@@ -1574,7 +1678,7 @@ meaning has been changed). The sixteenth character is sometimes used to specify
 the derivatives and may then contain the characters X, Y or Z.
 
 All the possible formulae are given below. However, all the discretisation
-combinations are not programd. If a vector has not been programd, an error
+combinations are not programmed. If a vector has not been programmed, an error
 message will appear to this effect.
 
 In the next part of the text, $\Psi _{i} $ is the base corresponding to the
@@ -1596,6 +1700,18 @@ of 1 everywhere.
 (subroutines with names which start with \telkey{VC01})
 
 Product of a mass matrix by a vector F.
+
+\[VEC(i)=XMUL \int _{\Omega }F \Psi _{i} d\Omega  \]
+
+\underbar{FORMUL = 'VECDIF          '}
+
+(subroutines with names which start with \telkey{VC02})
+
+Product of the diffusion matrix by function U corresponding to matrix computed
+in mt02pp\_star, f, g and h are the diffusion coefficients along $x$, $y$ and $z$.
+If the last 3 characters are HOR, it is done for horizontal terms.
+%whereas if the last 3 characters are VER, it is done for vertical terms.
+% Currently not used.
 
 \[VEC(i)=XMUL \int _{\Omega }F \Psi _{i} d\Omega  \]
 
@@ -1635,6 +1751,12 @@ $\vec{U}$ is a vector with the components U, V and W.
 
 $\vec{n}$ is the normal outer vector.
 
+WARNING!!! In 2D, this is not the same formula which is implemented, but:
+
+\[VEC(i)=XMUL \int _{\Omega } \Psi _{i} F d\Omega  \]
+
+with F which is a vector.
+
 \underbar{FORMUL = 'FLUBOR2           '}
 
 In 3D only, FLUBOR2 is like FLUBOR, but in the case of a generalised sigma transformation.
@@ -1651,6 +1773,8 @@ $\vec{U}$ is a vector with the components U, V and W.
 
 (subroutines with names which start with \telkey{VC09})
 
+Currently not used in \tel.
+
 \[VEC(i)=XMUL \int _{\Omega }\Psi _{i}  G \vec{U} \overrightarrow{grad} ( F )  d\Omega  \]
 
 $\vec{U}$ is a vector with the components U, V and W.
@@ -1658,6 +1782,9 @@ $\vec{U}$ is a vector with the components U, V and W.
 \underbar{FORMUL = 'FLUBDF          '}
 
 (subroutines with names which start with \telkey{VC10})
+
+In particular, this is used for the computation of mass-balance at the
+boundaries.
 
 \[VEC(i)=XMUL \int _{\Gamma } \Psi _{i}   F \vec{U} \vec{n} d\Gamma  \]
 
@@ -1668,10 +1795,13 @@ $\vec{n}$ is the normal vector external to the domain.
 
 (subroutines with names which start with \telkey{VC11})
 
+It is currently used in \telemac{2D} when horizontal gradient of density is taken
+into account and salinity, see subroutine \telfile{PROPAG}.
+
 \[VEC(i)=XMUL \int _{\Omega }\Psi _{i}  G  \overrightarrow{grad} ( F )  d\Omega  \]
 
 If FORMUL(16:16) is equal to 'Y' or 'Z' instead of 'X', the derivative will be
-obtained according to y or z.
+obtained according to $y$ or $z$.
 
 \underbar{FORMUL = 'GRADF          X'}
 
@@ -1680,7 +1810,7 @@ obtained according to y or z.
 \[VEC(i)=XMUL \int _{\Omega }\Psi _{i}    \overrightarrow{grad} ( F )  d\Omega  \]
 
 If FORMUL(16:16) is equal to 'Y' or 'Z' instead of 'X', the derivative will be
-obtained according to y or z.
+obtained according to $y$ or $z$.
 
 In 3 dimensions, variants are available:
 \begin{itemize}
@@ -1693,10 +1823,10 @@ In 3 dimensions, variants are available:
 
 (subroutines with names which start with \telkey{VC14})
 
-\[VEC(i)=XMUL \int _{\Omega }\Psi _{i}  F   (2 (\frac{\partial U}{\partial x} )^{2} +2 (\frac{\partial V}{\partial y} )^{2} +(\frac{\partial U}{\partial y} +\frac{\partial V}{\partial x} )^{2} )    d\Omega  \]
+\[VEC(i)=XMUL \int _{\Omega }\Psi _{i}  F   \left(2 \left(\frac{\partial U}{\partial x} \right)^{2} +2 \left(\frac{\partial V}{\partial y} \right)^{2} + \left(\frac{\partial U}{\partial y} +\frac{\partial V}{\partial x} \right)^{2} \right)    d\Omega  \]
 
 This vector is used in the calculation of the turbulent production with the
-model k-epsilon.
+$k$-$\epsilon$ model in \telemac{2D}.
 
 \underbar{FORMUL = 'DIVQ            '}
 
@@ -1705,6 +1835,8 @@ model k-epsilon.
 \[VEC(i)=XMUL \int _{\Omega }\Psi _{i}  div(F \vec{U})  d\Omega  \]
 
 $\vec{U}$ is a vector with the components U, V and W.
+
+Currently not used in \tel.
 
 \underbar{FORMUL = 'SUPGDIVU        '}
 
@@ -1715,13 +1847,24 @@ $\vec{U}$ is a vector with the components U, V and W.
 $\vec{U}$ is a vector with the components U, V and W.
 $\vec{K}$ is a vector with the components F, G and H.
 
-\underbar{FORMUL = 'FLUDIF          '}
+Currently not used in \tel.
+
+%\underbar{FORMUL = 'FLUDIF          '}
+
+%(subroutines with names which start with \telkey{VC17})
+
+%\[VEC(i)=XMUL \int _{\Omega }\Psi _{i}  U . \overrightarrow{grad} ( F ).\vec{n}  d\Omega  \]
+
+%This is not currently used nor implemented.
+
+\underbar{FORMUL = 'PRSAF           '}
 
 (subroutines with names which start with \telkey{VC17})
 
-\[VEC(i)=XMUL \int _{\Omega }\Psi _{i}  U . \overrightarrow{grad} ( F ).\vec{n}  d\Omega  \]
+\[VEC(i)=XMUL \int _{\Omega }\Psi _{i}  \left(\frac{\partial U}{\partial y} -\frac{\partial V}{\partial x}  \right)^2 d\Omega  \]
 
-This is not currently used nor implemented.
+This vector is used in the calculation of the turbulent production with the
+Spalart-Allmaras model in \telemac{2D} and \telemac{3D}.
 
 \underbar{FORMUL = 'VGRADF2          '}
 
@@ -1747,6 +1890,26 @@ case the velocity is not only $\vec{U}$ of components (U,V), but $\vec{U}+G
 of the free surface elevation as a piecewise constant function, which it is in
 reality when the depth is linear.
 
+\underbar{FORMUL = 'STRAIN          '}
+
+(subroutines with names which start with \telkey{VC20})
+
+\[VEC(i)=XMUL \int _{\Omega }\Psi _{i}  \left(2 \left(\frac{\partial U}{\partial x} \right)^{2} +2 \left(\frac{\partial V}{\partial y} \right)^{2} + \left(\frac{\partial U}{\partial y} +\frac{\partial V}{\partial x} \right)^{2} \right)    d\Omega  \]
+
+\[VEC(i)=XMUL \int _{\Omega }\Psi _{i}  \left(\frac{\partial F}{\partial x} \right)^2 + \left(\frac{\partial F}{\partial y} \right)^2 d\Omega  \]
+
+This vector is used in the calculation of the strain rate tensor magnitude for
+the Spalart-Allmaras model in \telemac{2D} and \telemac{3D}.
+
+\underbar{FORMUL = 'TRSAF           '}
+
+(subroutines with names which start with \telkey{VC21})
+
+\[VEC(i)=XMUL \int _{\Omega }\Psi _{i}  \left(\frac{\partial F}{\partial x} \right)^2 + \left(\frac{\partial F}{\partial y} \right)^2 d\Omega  \]
+
+This vector is used in the calculation of the turbulent production with the
+Spalart-Allmaras model in \telemac{2D} and \telemac{3D}.
+
 \underbar{FORMUL = 'VGRADPVGRADF    '}
 
 (subroutines with names which start with \telkey{VC22})
@@ -1765,16 +1928,18 @@ The existing subroutines building vectors are the following,
 their function can be deduced from the explanations above:
 
 \begin{verbatim}
-vc00aa.f     vc00bb.f      vc00cc.f      vc00pp.f      vc00pp2.f
-vc00ft.f     vc00ff.f      vc00tt.f      vc01aa.f      vc01bb.f
-vc01ff.f     vc01ft.f      vc01oo.f      vc01pp.f      vc01tt.f
+vc00aa.f     vc00bb.f      vc00cc.f      vc00ff.f      vc00ft.f
+vc00pp.f     vc00tt.f      vc01aa.f      vc01bb.f      vc01ff.f
+vc01ft.f     vc01ft2.f     vc01oo.f      vc01pp.f      vc01tt.f
 vc01tt0.f    vc03aa.f      vc03bb.f      vc04aa.f      vc04pp.f
-vc05oo.f     vc05aa.f      vc04tt.f      vc05ff.f      vc05ft.f
+vc04tt.f     vc05aa.f      vc05ff.f      vc05ft.f      vc05oo.f
 vc08aa.f     vc08bb.f      vc08cc.f      vc08pp.f      vc08tt.f
 vc09aa.f     vc10oo.f      vc11aa.f      vc11aa2.f     vc11bb.f
 vc11pp.f     vc11tt.f      vc11tt0.f     vc13aa.f      vc13bb.f
 vc13cc.f     vc13pp.f      vc13pp2.f     vc13tt.f      vc14aa.f
-vc15aa.f     vc16aa.f      vc18pp.f      vc19aa.f      vc22aa.f
+vc15aa.f     vc16aa.f      vc17aa.f      vc17pp.f      vc18pp.f
+vc19aa.f     vc20aa.f      vc20pp.f      vc21aa.f      vc21pp.f
+vc22aa.f     vc02pp_star.f
 \end{verbatim}
 
 \section{Operations on matrices and vectors}
@@ -1791,16 +1956,18 @@ SUBROUTINE OS(OP,X,Y,Z,C,[IOPT,INFINI,ZERO])
 
 \underbar{Arguments}:
 \begin{description}
-  \item [OP] is a string of 8 characters describing an operation between X,Y,Z
+  \item [OP] is a string of 8 characters describing an operation between X, Y, Z
   and C.
   \item [X] is a vector or a working array which will contain the result of the
     operation.
   \item [Y and Z] are vector structures. Y and Z can be dummy arguments if they
     do not appear in the operation, but they must be declared as BIEF\_OBJ
-    structures. C is a double precision real number.
+    structures.
 
-  \item [X,Y,Z,C,IOPT, INFINI and ZERO] are optional, the last 3 are used only
-    when a division is implied in the operation asked, for example if OP =
+  \item [C] is a double precision real number.
+
+  \item [X,Y,Z,C,IOPT, INFINI and ZERO] are optional, the last 3 ones are used
+    only when a division is implied in the operation asked, for example if OP =
     'X=Y/Z   '. When they are present, it is better to name them as is done in
     the following line:
 \end{description}
@@ -1836,7 +2003,7 @@ change of their discretisation is tried.
 The operation OP may be :
 \begin{itemize}
   \item OP = 'X=C     ' :  C VALUE ASSIGNED TO ALL COMPONENTS OF X
-  \item OP = 'X=0     ' :  C VALUE ASSIGNED TO ALL COMPONENTS OF X
+  \item OP = 'X=0     ' :  0 VALUE ASSIGNED TO ALL COMPONENTS OF X
   \item OP = 'X=Y     ' :  Y COPIED ON TO X
   \item OP = 'X=+Y    ' :  IDEM
   \item OP = 'X=-Y    ' : -Y COPIED ON TO X
@@ -1844,17 +2011,17 @@ The operation OP may be :
   \item OP = 'X=Y+Z   ' :  SUM OF Y AND Z COPIED ON TO X
   \item OP = 'X=Y-Z   ' :  DIFFERENCE OF Y AND Z COPIED ON TO X
   \item OP = 'X=YZ    ' :  PRODUCT Y BY Z COPIED ON TO X
-  \item OP = 'X=-YZ   ' :  PRODUCT Y BY Z COPIED ON TO X
+  \item OP = 'X=-YZ   ' :  PRODUCT -Y BY Z COPIED ON TO X
   \item OP = 'X=XY    ' :  PRODUCT Y BY X COPIED ON TO X
   \item OP = 'X=X+YZ  ' :  PRODUCT Y BY Z ADDED TO X
   \item OP = 'X=X-YZ  ' :  PRODUCT Y BY Z SUBSTRACTED FROM X
-  \item OP = 'X=CXY   ' :  PRODUCT OF C X AND Y COPIED ON TO X
+  \item OP = 'X=CXY   ' :  PRODUCT OF C, X AND Y COPIED ON TO X
   \item OP = 'X=CYZ   ' :  PRODUCT OF C, Y AND Z COPIED ON TO X
   \item OP = 'X=CXYZ  ' :  PRODUCT OF C, X, Y AND Z COPIED ON TO X
   \item OP = 'X=X+CYZ ' :  PRODUCT OF C, Y AND Z ADDED TO X
   \item OP = 'X=Y/Z   ' :  DIVISION OF Y BY Z COPIED ON TO X
   \item OP = 'X=CY/Z  ' :  PRODUCT OF C BY Y DIVIDED BY Z ET COPIED ONTO X
-  \item OP = 'X=CXY/Z ' :  PRODUCT C X Y DIVIDED BY Z AND COPIED ON X
+  \item OP = 'X=CXY/Z ' :  PRODUCT C, X, Y DIVIDED BY Z AND COPIED ON X
   \item OP = 'X=X+CY/Z' :  PRODUCT OF C BY Y DIVIDED BY Z ADDED TO X
   \item OP = 'X=X+Y   ' :  Y ADDED TO X
   \item OP = 'X=X-Y   ' :  Y SUBSTRACTED FROM X
@@ -1900,29 +2067,30 @@ no ambiguity.
 
 \underbar{syntax}:
 \begin{lstlisting}[language=TelFortran]
-SUBROUTINE OV(OP,X,Y,Z,C,NPOIN)
+SUBROUTINE OV(OP,X,Y,Z,C,DIM1)
 \end{lstlisting}
 
 OV carries out the same operations as OS (it is called by OS), but directly on
 double precision arrays and without consistency checks or structure updating.
-The argument NPOIN indicates the number of values on which the operation must
+The argument DIM1 indicates the number of values on which the operation must
 be conducted.
 
 \underbar{syntax}:
 \begin{lstlisting}[language=TelFortran]
-SUBROUTINE OV_2(OP,X,IX,Y,IY,Z,IZ,C,NPOIN)
+SUBROUTINE OV_2(OP,X,DIMX,Y,DIMY,Z,DIMZ,C,DIM1,NPOIN)
 \end{lstlisting}
 
 \telkey{OV\_2} carries out the same operations as OV, but it is possible to choose the
 vector dimension concerned by the operation. These dimension numbers are
-indicated by IX, IY and IZ.
+indicated by DIMX, DIMY and DIMZ.
+DIM1 is the 1st dimension of X, Y and Z and NPOIN is the size of vectors.
 
 The instruction:
 
 \begin{lstlisting}[language=TelFortran]
-CALL OV_2(OP,X,2,Y,5,Z,3,C,NPOIN)
+CALL OV_2(OP,X,2,Y,5,Z,3,C,DIM1,NPOIN)
 \end{lstlisting}
-thus replaces the former instruction:
+thus replaces the very former instruction:
 
 \begin{lstlisting}[language=TelFortran]
 CALL OV(OP,X(1,2),Y(1,5),Z(1,3),C,NPOIN)
@@ -1932,7 +2100,7 @@ where X, Y and Z were declared as two-dimensional arrays.
 
 \underbar{syntax}:
 \begin{lstlisting}[language=TelFortran]
-SUBROUTINE OVD(OP,X,Y,Z,C,IOPT,INFINI,ZERO,NPOIN)
+SUBROUTINE OVD(OP,X,Y,Z,C,NPOIN,IOPT,D,EPS)
 \end{lstlisting}
 
 \telkey{OVD} carries out the same operations as OS (it is called by OS), but directly on
@@ -2010,7 +2178,7 @@ The following operations are possible:
 
 \underbar{syntax}:
 \begin{lstlisting}[language=TelFortran]
-SUBROUTINE OSDBIF(OP,X,Y,Z,C,INDIC,CRITER,MESH)
+SUBROUTINE OSDBIF(OP,X,Y,INDIC,CRITER,MESH)
 \end{lstlisting}
 
 Same principle as for \telkey{OSDB} but a test is done. If INDIC(K)=CRITER, the
@@ -2046,12 +2214,14 @@ SUBROUTINE OM(OP,M,N,D,C,MESH)
 \telkey{OP} is the operation to be carried out. M and N are two matrices, D a diagonal
 and C a constant. N, D and C are only used when they are part of the operation.
 MESH is the integer block of the mesh.
+The last 5 arguments are optional since release 8.0.
 
 The following operations are possible:
 \begin{itemize}
   \item OP = 'M=N     ' : COPY OF N ON TO M
   \item OP = 'M=TN    ' : COPY OF TRANSPOSED OF N ON TO M
   \item OP = 'M=CN    ' : PRODUCT OF N BY THE C CONSTANT
+  \item OP = 'M=CM    ' : PRODUCT OF M BY THE C CONSTANT ON TO M
   \item OP = 'M=M+CN  ' : CN ADDED TO M
   \item OP = 'M=M+CTN ' : C TIMES TRANSPOSED OF N ADDED TO M
   \item OP = 'M=M+N   ' : N ADDED TO M
@@ -2065,13 +2235,18 @@ The following operations are possible:
   \item OP = 'M=M-DN  ' : REMOVING DN FROM M
   \item OP = 'M=M-ND  ' : REMOVING ND FROM M
   \item OP = 'M=M+D   ' : Diagonal D added to M
+%  \item OP = 'M=M+NF  ' : 
+%  \item OP = 'M=M+TNF ' : 
+%  \item OP = 'M=M+NS  ' : 
+%  \item OP = 'M=M+TNS ' :
+% See OM4111 and OM5111
 \end{itemize}
 
 When the operation only concerns M, it is advisable to repeat M instead of the
 argument N. In all cases N should be a matrix-structure, or it may generate
 inexplicable crashes.
 
-It is possible that a few of these operations are not yet programd with all
+It is possible that a few of these operations are not yet programmed with all
 the matrix-storage.
 
 \underbar{syntax}:
@@ -2218,19 +2393,21 @@ Here is the meaning of options stored in the SLVCFG structure called above CFG:
       \item [5] Conjugate gradient squared
       \item [6] Conjugate gradient squared stabilised
       \item [7] Gmres
+      \item [8] Direct solver (only working in sequential)
+      \item [9] MUMPS (currently not working in sequential)
     \end{description}
 
   \item [CFG\%KRYLOV] Only used by GMRES. The option is the dimension of
-      Krylov's space (see ref. \citet{Hervouet1991}).
+      Krylov's space (see ref. \cite{Hervouet1991}).
 
   \item [CFG\%PRECON] Preconditioning choice.
     \begin{description}
-      \item [1] Nothing
+      \item [0] Nothing
       \item [2] Diagonal preconditioning
       \item [3] Block-diagonal preconditioning
       \item [5] Diagonal preconditioning with absolute values of diagonal
       \item [7] Crout preconditioning
-      \item [11] Gauss-seidel ebe preconditioning
+      \item [11] Gauss-seidel EBE preconditioning
       \item [13] Matrix given by the user
       \item [17] Specific to \telemac{3D}. Direct solution on verticals are
         used as preconditioning.
@@ -2295,7 +2472,7 @@ implementation is more complex, though possible. In fact, we can guarantee that
 the results of a parallel computation will be the same as a scalar computation,
 except for truncation errors because computations will not be performed in the
 same order. Parallelism (initially implemented on our algorithms by Reinhard
-Hinkelmann at the University of Hanover can be limited to the following
+Hinkelmann at the University of Hanover) can be limited to the following
 problems:
 \begin{itemize}
   \item Partition of the domain,
@@ -2367,7 +2544,7 @@ Some additional information has to be defined on the actual boundary nodes of a
       \item If ISEG = -999999: the node verifies the two conditions above (this
         pathological case is not considered by the software).
     \end{itemize}
-    The latest algorithms designed in Telemac replaced the use of XSEG and YSEG
+    The latest algorithms designed in \tel replaced the use of XSEG and YSEG
     by parallel communications, thus these arrays could be removed in a near
     future.
 \item The integer array NUMLIQ is a specific numbering of the liquid
@@ -2504,9 +2681,9 @@ processor 2 and processor 2 sends the value 5 to processor 1. Although it
 appears simple, this operation is quite complex to achieve because it can lead
 to a fatal risk: both processors waiting endlessly for the contribution of the
 other before sending their own. We describe hereafter the series of operations
-required, known as ``blocking communication''. More recently, a non-blocking
-communication scheme has been implemented by Pascal Vezolles from IBM Europe.
-, this second approach consists of providing MPI with the list of
+required, known as ``blocking communication''. A non-blocking
+communication scheme was implemented by Pascal Vezolles from IBM Europe.
+This second approach consists of providing MPI with the list of
 communications to perform, and MPI internal routines will organise the work
 of their own algorithms.
 
@@ -2744,7 +2921,7 @@ See also \telkey{P\_DOTS}
 
 \underbar{syntax}:
 \begin{lstlisting}[language=TelFortran]
-LOGICAL FUNCTION EOF(LUNIT)
+LOGICAL FUNCTION BIEF_EOF(LUNIT)
 \end{lstlisting}
 
 LUNIT is the logical function of a file. EOF says if we are at the end of this
@@ -2778,7 +2955,7 @@ of the mesh.
 
 \underbar{syntax}:
 \begin{lstlisting}[language=TelFortran]
-INTEGER FUNCTION BIEF\_NBMPTS(IELM,MESH)
+INTEGER FUNCTION BIEF_NBMPTS(IELM,MESH)
 \end{lstlisting}
 
 Returns the maximum number of points in the domain for a given discretisation,
@@ -2850,15 +3027,15 @@ computer, generally every 24 hours.
 
 \underbar{syntax}:
 \begin{lstlisting}[language=TelFortran]
-SUBROUTINE BIEF\_CLOSE\_FILES(CODE,FILES,NFILES,PEXIT
+SUBROUTINE BIEF_CLOSE_FILES(FILES,NFILES,PEXIT)
 \end{lstlisting}
 
 Replaces the old \telkey{CLOSE\_FILES} or \telkey{CLOSE\_FILES2}
 
 \underbar{arguments}:
 \begin{description}
-  \item [CODE] is a 20 characters string saying which program calls the
-    subroutine, for example 'ARTEMIS'.
+%  \item [CODE] is a 20 characters string saying which program calls the
+%    subroutine, for example 'ARTEMIS'.
   \item [FILES] is an array of \telkey{BIEF\_FILE} structures containing a
     description of all files used by the program.
   \item [NFILES] is the number of files (and dimension of FILES)
@@ -2871,7 +3048,7 @@ module, are closed by this subroutine.
 
 \underbar{syntax}:
 \begin{lstlisting}[language=TelFortran]
-SUBROUTINE CLIP(VEC,XMIN,CLPMIN,XMAX,CLPMAX,NPOIN)
+SUBROUTINE CLIP(F,XMIN,CLPMIN,XMAX,CLPMAX,NPOIN)
 \end{lstlisting}
 
 \underbar{arguments}:
@@ -2916,6 +3093,7 @@ obtained, with its integral in the domain (the 'mass') preserved.
 If FORMUL = 'FMATMA          ', a smoothed vector VEC is obtained, with
 preservation of the integral of the function F VEC.
 
+% BIEF_OPEN_FILES TO BE READ AGAIN LATER
 \underbar{syntax}:
 \begin{lstlisting}[language=TelFortran]
 SUBROUTINE BIEF_OPEN_FILES(CODE,FILES,NFILES,PATH,FLOT,IFLOT,ICODE)
@@ -3005,19 +3183,20 @@ a subroutine \telkey{PARCOM2} and a subroutine \telkey{PARCOM2\_SEG} which act
 directly on real vectors. The call to PARCOM may be bypassed in specific cases,
 e.g., when a parallel communication of segments is required.
 
-\underbar{syntax}:
-\begin{lstlisting}[language=TelFortran]
-SUBROUTINE PARMOY(X,MESH)
-\end{lstlisting}
-
-\telkey{PARMOY} is used in parallelism to give the mean value of a vector X at
-the interface between 2 sub-domains. MESH is the \telkey{BIEF\_MESH} structure
-of the mesh.
+%\underbar{syntax}:
+%\begin{lstlisting}[language=TelFortran]
+%SUBROUTINE PARMOY(X,MESH)
+%\end{lstlisting}
+%
+%\telkey{PARMOY} is used in parallelism to give the mean value of a vector X at
+%the interface between 2 sub-domains. MESH is the \telkey{BIEF\_MESH} structure
+%of the mesh.
 
 \subsection{Subroutines dealing with the selafin format file}
-\begin{WarningBlock}
+\begin{WarningBlock}{Warning:}
   This section is obsolete since v7p1 due to the introduction of hermes. See Chapter \ref{ref:hermes} for information on Hermes.
 \end{WarningBlock}
+
 The SELAFIN format is used in 2D and 3D for the results files and for the
 geometry files. It is given in appendix 3. Several routines are offered for
 writing or reading such files. Others remain internal routines in \bief and will
@@ -3074,25 +3253,25 @@ SUBROUTINE FILPOL(F,C,XSOM,YSOM,NSOM,MESH)
   \item [MESH] is the BIEF\_MESH structure of the mesh.
 \end{description}
 
+%\underbar{syntax}:
+%\begin{lstlisting}[language=TelFortran]
+%SUBROUTINE FIND\_IN\_SEL(RES,NAME,NFIC,W,OK)
+%\end{lstlisting}
+%
+%FIND\_IN\_SEL will find in a SELAFIN format file a variable with a given name.
+%
+%\underbar{arguments}:
+%\begin{description}
+%  \item [RES] is a BIEF\_OBJ structure to put the result in.
+%  \item [NAME] is the name of the variable (16 characters).
+%  \item [NFIC] is the logical unit of the file
+%  \item [W] is a working real (real, not double precision) array of size the number of points in the m%esh.
+%  \item [OK] is a logical value saying if the variable has been found.
+%\end{description}
+
 \underbar{syntax}:
 \begin{lstlisting}[language=TelFortran]
-SUBROUTINE FIND\_IN\_SEL(RES,NAME,NFIC,W,OK)
-\end{lstlisting}
-
-FIND\_IN\_SEL will find in a SELAFIN format file a variable with a given name.
-
-\underbar{arguments}:
-\begin{description}
-  \item [RES] is a BIEF\_OBJ structure to put the result in.
-  \item [NAME] is the name of the variable (16 characters).
-  \item [NFIC] is the logical unit of the file
-  \item [W] is a working real (real, not double precision) array of size the number of points in the mesh.
-  \item [OK] is a logical value saying if the variable has been found.
-\end{description}
-
-\underbar{syntax}:
-\begin{lstlisting}[language=TelFortran]
-SUBROUTINE FONSTR( H,ZF,Z,CHESTR,NGEO,NFON,NOMFON,MESH,FFON,LISTIN)
+SUBROUTINE FONSTR( H,ZF,Z,CHESTR,NGEO,FFORMAT,NFON,NOMFON,MESH,FFON,LISTIN)
 \end{lstlisting}
 
 FONSTR can find the bottom topography and the bottom friction in a geometry
@@ -3119,6 +3298,7 @@ The arguments of FONSTR are:
     and the free surface (if present) will be stored.
   \item [CHESTR] is the BIEF\_OBJ structure for the friction coefficient.
   \item [NGEO] is the logical unit of the geometry file.
+  \item [FFORMAT] is the format of the geometry file.
   \item [NFON] is the logical unit of the bottom file.
   \item [NOMFON] is the name of the bottom file.
   \item [MESH] is the BIEF\_MESH structure of the mesh.
@@ -3126,53 +3306,54 @@ The arguments of FONSTR are:
   \item [LISTIN] is a logical value. If yes, information will be printed.
 \end{description}
 
-The bottom friction can then be changed with the user subroutine STRCHE.
+The bottom friction can then be changed with the user subroutine STRCHE
+or USER\_STRCHE.
 
-\underbar{syntax}:
-\begin{lstlisting}[language=TelFortran]
-SUBROUTINE LITENR(VARSOR,CLAND,NPRE,STD,HIST,NHIST,NPOIN,
-                  AT, TEXTPR, TEXTLU, NVAR, VARCLA, NVARCL,
-                  TROUVE, ALIRE, W, LISTIN, MAXVAR)
-\end{lstlisting}
-
-LITENR will read a time record in a selafin file. It assumes that the heading
-with geometry data has been read, and that a number of time records may also
-have been read. Some variables of the next time record are read by LITENR. As
-in ECRGEO, the name of variables is in TEXTPR, but in this list, only the
-variables given by the logical array ALIRE will be read. The result will be put
-in a block called VARSOR. If there are clandestine variables (their number is
-NVARCL), their name is given in VARCL and they will be put into the block
-CLAND. Other arguments are:
-\begin{description}
-  \item [NPRE] logical unit of the file.
-  \item [STD] binary standard of the file (3 characters STD, IBM or I3E).
-    Obsolescent, use 'STD'.
-  \item [HIST] sometimes an array of real values may be put after the time in
-    the same record.
-  \item [NHIST] size of NHIST. So far 0 because it is not implemented in
-    RUBENS.
-  \item [NPOIN] number of points in the mesh.
-  \item [AT] time of the record read by LITENR.
-  \item [TEXTLU] is a working array of character*32 strings to store the names
-    of variables in the file.
-  \item [NVAR] is the number of normal variables
-  \item [TROUVE] is an integer array saying if the variables asked have been
-    found.
-  \item [W] is a working real (real, not double precision) array of size the
-    number of points in the mesh.
-  \item [LISTIN] is a logical saying if information on what is read must be
-    printed.
-\end{description}
-
-\underbar{syntax}:
-\begin{lstlisting}[language=TelFortran]
-SUBROUTINE SKIPGEO(NFIC,TITFIC,NPOIN,NVAR,TEXTLU
-\end{lstlisting}
-
-SKIPGEO reads a SELAFIN file with logical unit NFIC up the time records. It
-returns the title of the file: TITFIC, the number of points in the mesh: NPOIN,
-the number of variables stored: NVAR, and their names and units: TEXTLU (an
-array of CHARACTER*32 strings).
+%\underbar{syntax}:
+%\begin{lstlisting}[language=TelFortran]
+%SUBROUTINE LITENR(VARSOR,CLAND,NPRE,STD,HIST,NHIST,NPOIN,
+%                  AT, TEXTPR, TEXTLU, NVAR, VARCLA, NVARCL,
+%                  TROUVE, ALIRE, W, LISTIN, MAXVAR)
+%\end{lstlisting}
+%
+%LITENR will read a time record in a selafin file. It assumes that the heading
+%with geometry data has been read, and that a number of time records may also
+%have been read. Some variables of the next time record are read by LITENR. As
+%in ECRGEO, the name of variables is in TEXTPR, but in this list, only the
+%variables given by the logical array ALIRE will be read. The result will be put
+%in a block called VARSOR. If there are clandestine variables (their number is
+%NVARCL), their name is given in VARCL and they will be put into the block
+%CLAND. Other arguments are:
+%\begin{description}
+%  \item [NPRE] logical unit of the file.
+%  \item [STD] binary standard of the file (3 characters STD, IBM or I3E).
+%    Obsolescent, use 'STD'.
+%  \item [HIST] sometimes an array of real values may be put after the time in
+%    the same record.
+%  \item [NHIST] size of NHIST. So far 0 because it is not implemented in
+%    RUBENS.
+%  \item [NPOIN] number of points in the mesh.
+%  \item [AT] time of the record read by LITENR.
+%  \item [TEXTLU] is a working array of character*32 strings to store the names
+%    of variables in the file.
+%  \item [NVAR] is the number of normal variables
+%  \item [TROUVE] is an integer array saying if the variables asked have been
+%    found.
+%  \item [W] is a working real (real, not double precision) array of size the
+%    number of points in the mesh.
+%  \item [LISTIN] is a logical saying if information on what is read must be
+%    printed.
+%\end{description}
+%
+%\underbar{syntax}:
+%\begin{lstlisting}[language=TelFortran]
+%SUBROUTINE SKIPGEO(NFIC,TITFIC,NPOIN,NVAR,TEXTLU
+%\end{lstlisting}
+%
+%SKIPGEO reads a SELAFIN file with logical unit NFIC up the time records. It
+%returns the title of the file: TITFIC, the number of points in the mesh: NPOIN,
+%the number of variables stored: NVAR, and their names and units: TEXTLU (an
+%array of CHARACTER*32 strings).
 
 \subsection{Subroutines dealing with all formats}
 
@@ -3218,29 +3399,29 @@ SUBROUTINE BIEF_DESIMP( FORMAT_RES, VARSOR, HIST, NHIST,
     \telemac{2D} and \telemac{3D}.
 \end{description}
 
-\underbar{syntax}:
-\begin{lstlisting}[language=TelFortran]
-SUBROUTINE BIEF_SUITE(VARSOR, CLAND, NUMDE, NPRE, STD,
-                      HIST, NHIST, NPOIN, AT, TEXTPR,
-                      VARCLA, NVARCL, TROUVE, ALIRE,
-                      LISTIN, FIN, MAXVAR, NPLAN, DT)
-\end{lstlisting}
-
-\telkey{BIEF\_SUITE} is used to start a new computation from previous results.
-The time record to start with is the last one if FIN=.TRUE., and is NUMDEB if
-FIN=.FALSE. Otherwise the principle and arguments are the same as LITENR, see
-above. For Selafin format \telkey{BIEF\_SUITE} is a combination of SKIPGEO and
-LITENR.
-
-NPLAN and DT are optional parameters.
-
-If NPLAN is present (case of \telemac{3D} with prisms) and if the number of
-planes is different, the data will be interpolated to cope with the number of
-planes asked, i.e. NPLAN.
-
-If DT is present, the time step of records in the file will be returned. This
-assumes that there are at least 2 records in the file, otherwise an error
-message will be issued.
+%\underbar{syntax}:
+%\begin{lstlisting}[language=TelFortran]
+%SUBROUTINE BIEF_SUITE(VARSOR, CLAND, NUMDE, NPRE, STD,
+%                      HIST, NHIST, NPOIN, AT, TEXTPR,
+%                      VARCLA, NVARCL, TROUVE, ALIRE,
+%                      LISTIN, FIN, MAXVAR, NPLAN, DT)
+%\end{lstlisting}
+%
+%\telkey{BIEF\_SUITE} is used to start a new computation from previous results.
+%The time record to start with is the last one if FIN=.TRUE., and is NUMDEB if
+%FIN=.FALSE. Otherwise the principle and arguments are the same as LITENR, see
+%above. For Selafin format \telkey{BIEF\_SUITE} is a combination of SKIPGEO and
+%LITENR.
+%
+%NPLAN and DT are optional parameters.
+%
+%If NPLAN is present (case of \telemac{3D} with prisms) and if the number of
+%planes is different, the data will be interpolated to cope with the number of
+%planes asked, i.e. NPLAN.
+%
+%If DT is present, the time step of records in the file will be returned. This
+%assumes that there are at least 2 records in the file, otherwise an error
+%message will be issued.
 
 \underbar{syntax}:
 \begin{lstlisting}[language=TelFortran]
@@ -3274,33 +3455,33 @@ last time-step is checked.
 ACOMPARER is an integer array saying if a variable must be checked
 (1) or not (0).
 
+%\underbar{syntax}:
+%\begin{lstlisting}[language=TelFortran]
+%SUBROUTINE CREATE_DATASET(FORMAT,NRES,TITLE,MAXVAR,NOMVAR,OUTVAR)
+%\end{lstlisting}
+%
+%FORMAT: a 8-character string. Possible values are 'SELAFIN ', 'SELAFIND' and
+%'MED     '. SELAFIN is the classical format in the Telemac system. SELAFIND is
+%the same but with real numbers saved in double precision (so far not supported
+%by post processors). MED is an EDF format that is recognised by all tools of
+%the Salome platform.
+%
+%NRES: the logical unit
+%
+%In \telemac{2D} for example and for the results file, these first two arguments
+%will be:\\
+%T2D\_FILES(T2DRES)\%FMT and T2D\_FILES(T2DRES)\%LU.
+%
+%TITLE is the title of the case, in 80 characters.
+%
+%MAXVAR is the maximum number
+%
+%This subroutine will only store in the file the information of the title and
+%the names and units of variables.
+
 \underbar{syntax}:
 \begin{lstlisting}[language=TelFortran]
-SUBROUTINE CREATE_DATASET(FORMAT,NRES,TITLE,MAXVAR,NOMVAR,OUTVAR)
-\end{lstlisting}
-
-FORMAT: a 8-character string. Possible values are 'SELAFIN ', 'SELAFIND' and
-'MED     '. SELAFIN is the classical format in the Telemac system. SELAFIND is
-the same but with real numbers saved in double precision (so far not supported
-by post processors). MED is an EDF format that is recognised by all tools of
-the Salome platform.
-
-NRES: the logical unit
-
-In \telemac{2D} for example and for the results file, these first two arguments
-will be:\\
-T2D\_FILES(T2DRES)\%FMT and T2D\_FILES(T2DRES)\%LU.
-
-TITLE is the title of the case, in 80 characters.
-
-MAXVAR is the maximum number
-
-This subroutine will only store in the file the information of the title and
-the names and units of variables.
-
-\underbar{syntax}:
-\begin{lstlisting}[language=TelFortran]
-SUBROUTINE WRITE\_DATA(FORMAT_RES, NRES, MAXVAR, AT,
+SUBROUTINE WRITE_DATA(FORMAT_RES, NRES, MAXVAR, AT,
                        LT, SORLEO, NOMVAR, VARSOR, N)
 \end{lstlisting}
 
@@ -3343,12 +3524,12 @@ SUBROUTINE WRITE_MESH(FORMAT, NRES, MESH, NPLAN, MARDAT,
 
 Some scientific functions have been included in \bief for convenience:
 
-\underbar{syntax}:
-\begin{lstlisting}[language=TelFortran]
-DOUBLE PRECISION FUNCTION ATANC(A,B)
-\end{lstlisting}
-
-ATANC returns the Arc tangent of A.
+%\underbar{syntax}:
+%\begin{lstlisting}[language=TelFortran]
+%DOUBLE PRECISION FUNCTION ATANC(A,B)
+%\end{lstlisting}
+%
+%ATANC returns the Arc tangent of A.
 
 \underbar{syntax}:
 \begin{lstlisting}[language=TelFortran]
@@ -3364,7 +3545,8 @@ starting time of a computation is given by YEAR,MONTH,DAY,HOUR,MIN,SEC, and AT
 DOUBLE PRECISION FUNCTION TSLOC(YEAR,MONTH,DAY,HOUR,MIN,SEC,AT)
 \end{lstlisting}
 
-TSLOC returns the local sidereal time.
+TSLOC returns the local sidereal time in radian for the given date in
+universal time.
 
 \subsection{Higher order subroutines in \bief}
 
@@ -3477,7 +3659,8 @@ below:
 !
 !----------------------------------------------------------------------
 !
-! 1./ INTEGER VALUES FOR DESCRIBING BOUNDARY CONDITIONS:
+! 1./ INTEGER VALUES TO DESCRIBE BOUNDARY CONDITIONS:
+!
 !
 !     FOR THE BOUNDARY CONDITIONS FILE:
 !
@@ -3499,14 +3682,14 @@ below:
 !     OPEN BOUNDARY WITH INCIDENT WAVE
       INTEGER, PARAMETER :: KINC  =  1
 !
-!     ESTEL-2D : DRAINAGE LIBRE
+!     ESTEL-2D : FREE DRAINAGE
       INTEGER, PARAMETER :: KDRAIN  =  3
 !
-!     ESTEL-2D : CONDITION MIXTE
+!     ESTEL-2D : MIXED CONDITION
       INTEGER, PARAMETER :: KMIX  =  4
 !
-!     DEPENDING ON ALGORITHMS AND CASES, THESE VALUES WILL BE TRANSFORMED
-!     INTO:
+!     DEPENDING ON ALGORITHMS AND CASES, THESE VALUES WILL BE
+!     TRANSFORMED INTO:
 !
 !     TECHNICAL BOUNDARY CONDITIONS
 !
@@ -3522,31 +3705,54 @@ below:
 !     INCIDENT WAVE
       INTEGER, PARAMETER :: KOND  =  4
 !
+!----------------------------------------------------------------------
+!
+! 2./ INTEGER VALUES TO DESCRIBE ADVECTION SCHEMES:
+!
+!     NO ADVECTION
+      INTEGER, PARAMETER :: ADV_VOID    =  0
+!     CHARACTERISTICS
+      INTEGER, PARAMETER :: ADV_CAR     =  1
+!     SUPG
+      INTEGER, PARAMETER :: ADV_SUP     =  2
+!     LEO POSTMA
+      INTEGER, PARAMETER :: ADV_LPO     =  3
+!     DISTRIBUTIVE N-SCHEME
+      INTEGER, PARAMETER :: ADV_NSC     =  4
+!     DISTRIBUTIVE PSI SCHEME
+      INTEGER, PARAMETER :: ADV_PSI     =  5
+!     LEO POSTMA, EDGE-BASED FOR TIDAL FLATS
+      INTEGER, PARAMETER :: ADV_LPO_TF  = 13
+!     DISTRIBUTIVE N SCHEME, EDGE-BASED FOR TIDAL FLATS
+      INTEGER, PARAMETER :: ADV_NSC_TF  = 14
+!     DISTRIBUTIVE PSI SCHEME, EDGE-BASED FOR TIDAL FLATS
+      INTEGER, PARAMETER :: ADV_PSI_TF  = 15
+!
 !-----------------------------------------------------------------------
 !
-! 2./ CODE COUPLING
+! 3./ CODE COUPLING
 !
-      CHARACTER*144 COUPLING
+      CHARACTER(LEN=PATH_LEN), TARGET :: COUPLING
 !
-! 3./ NAME OF CURRENT CODE (SEE BIEF_OPEN_FILES AND CONFIG_CODE)
+! 4./ NAME OF CURRENT CODE (SEE BIEF_OPEN_FILES AND CONFIG_CODE)
 !
-      CHARACTER(LEN=24) :: NNAMECODE(3)
+      CHARACTER(LEN=24) :: NAMECODE,NNAMECODE(6)
 !
 !-----------------------------------------------------------------------
 !
-      END MODULE DECLARATIONS\_TELEMAC
+      END MODULE DECLARATIONS_TELEMAC
 \end{lstlisting}
 
 To use these values, it is only necessary to write:
 \begin{lstlisting}[language=TelFortran]
-USE DECLARATIONS\_TELEMAC
+USE DECLARATIONS_TELEMAC
 \end{lstlisting}
 as the first statement of every program or subroutine using them.
 
 It is recommended to do a module of global declarations of your program,
 containing the data read in the parameter file, the BIEF\_OBJ structures, etc.
 However this module must not be used in subroutines that would be called by
-another program in the Telemac system, which has no such declarations.
+another program in the \telemacsystem, which has no such declarations.
 
 \subsection{General structure of a program based on \bief 6.1 and above}
 
@@ -3697,7 +3903,7 @@ code coupling.
 !-----------------------------------------------------------------------
 !
       CALL BIEF_OPEN_FILES(CODE5,GAI_FILES,MAXLU_GAI,PATH,NCAR,
-     &                     2,.FALSE.)
+     &                     5,.FALSE.)
 !
 !     RESETS TELEMAC2D CONFIGURATION
 !
@@ -3731,7 +3937,7 @@ code coupling.
 !-----------------------------------------------------------------------
 !
         CALL BIEF_OPEN_FILES(CODE2,WAC_FILES,MAXLU_WAC,PATH,NCAR,
-     &                     3,.FALSE.)
+     &                       2,.FALSE.)
 !
 !     RESETS TELEMAC2D CONFIGURATION
 !
@@ -3772,7 +3978,7 @@ code coupling.
         CALL LECDON_WAQTEL(FILE_DESC,PATH,NCAR,DUMMY,DUMMY)
 !
         CALL BIEF_OPEN_FILES(CODE3,WAQ_FILES,MAXLU_WAQ,PATH,NCAR,
-     &                       4,.FALSE.)
+     &                       3,.FALSE.)
 !
 !       RESETS TELEMAC2D CONFIGURATION
 !
@@ -3794,7 +4000,7 @@ code coupling.
 !
         CALL LECDON_KHIONE(FILE_DESC,PATH,NCAR)
         CALL BIEF_OPEN_FILES(CODE4,ICE_FILES,MAXLU_ICE,PATH,NCAR,
-     &                       5,.FALSE.)
+     &                       4,.FALSE.)
 !
 !       MEMORY ORGANISATION
 !
@@ -3978,49 +4184,56 @@ dictionary file and in the user parameter file. We give hereafter parts of
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
-      INTEGER I,K,NCSIZE,ERR,NCAR
-      INTEGER NREJEX,NREJEY,NCOSUP,NREJEV,NCRITE
+      INTEGER I,K,ERR,ITRAC,NFR,NTRACE1,NTRACET
+      INTEGER NREJEX,NREJEY,NREJEV,NCRITE
 !
-      CHARACTER*8 MNEMO(MAXVAR)
-      CHARACTER(LEN=250) PATH,NOM_CAS,NOM_DIC
-      CHARACTER(LEN=144) FILE_DESC(4,300)
+      CHARACTER(LEN=8) MNEMO(MAXVAR)
+      CHARACTER(LEN=PATH_LEN) NOM_CAS,NOM_DIC
+      CHARACTER(LEN=PATH_LEN) DUMMY, DUMMY2
+      CHARACTER(LEN=PATH_LEN) MOTCAR_GAIA(MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) MOTCAR_KHIONE(MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) MOTCAR_WAQTEL(MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) FILE_DESC_GAIA(4,MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) FILE_DESC_KHIONE(4,MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) FILE_DESC_WAQTEL(4,MAXKEYWORD)
 !
 !-----------------------------------------------------------------------
 !
-!     DECLARATION OF ARRAYS FOR CALLING DAMOCLES
+!     ARRAYS USED IN THE DAMOCLES CALL
 !
-      INTEGER, PARAMETER :: NMAX = 300
-!
-      INTEGER              ADRESS(4,NMAX),DIMENS(4,NMAX)
-      DOUBLE PRECISION     MOTREA(NMAX)
-      INTEGER              MOTINT(NMAX)
-      LOGICAL              MOTLOG(NMAX)
-      CHARACTER(LEN=144)   MOTCAR(NMAX)
-      CHARACTER*72         MOTCLE(4,NMAX,2)
-      INTEGER              TROUVE(4,NMAX)
-      LOGICAL DOC
+      INTEGER              ADRESS(4,MAXKEYWORD),DIMEN(4,MAXKEYWORD)
+      DOUBLE PRECISION     MOTREA(MAXKEYWORD)
+      INTEGER              MOTINT(MAXKEYWORD)
+      LOGICAL              MOTLOG(MAXKEYWORD)
+      CHARACTER(LEN=72)    MOTCLE(4,MAXKEYWORD,2)
+      INTEGER              TROUVE_KEY(4,MAXKEYWORD)
+      LOGICAL DOC,YES2D
+      INTEGER :: ID_DICO,ID_CAS
 !
 !
 ..........
 !
-!     INITIALISATIONS FOR CALLING DAMOCLES :
+! INITIALISES THE VARIABLES FOR DAMOCLES CALL :
 !
-      DO 10 K=1,NMAX
+      DO K=1,MAXKEYWORD
+!       A FILENAME NOT GIVEN BY DAMOCLES WILL BE RECOGNIZED AS A WHITE SPACE
+!       (IT MAY BE THAT NOT ALL COMPILERS WILL INITIALISE LIKE THAT)
         MOTCAR(K)(1:1)=' '
-        DIMENS(1,K) = 0
-        DIMENS(2,K) = 0
-        DIMENS(3,K) = 0
-        DIMENS(4,K) = 0
-10    CONTINUE
-!     IF YES WILL PRINT ALL DOCUMENTATION IN DICTIONARY
+!
+        DIMEN(1,K) = 0
+        DIMEN(2,K) = 0
+        DIMEN(3,K) = 0
+        DIMEN(4,K) = 0
+!
+      ENDDO
+!     WRITES OUT INFO
       DOC = .FALSE.
 !
 !-----------------------------------------------------------------------
-!     OPENING PARAMETER FILE AND DICTIONARY
+!     OPENS DICTIONNARY AND STEERING FILES
 !-----------------------------------------------------------------------
 !
       IF(NCAR.GT.0) THEN
@@ -4034,27 +4247,30 @@ dictionary file and in the user parameter file. We give hereafter parts of
         NOM_CAS='T2DCAS'
 !
       ENDIF
-!
-      OPEN(2,FILE=NOM_DIC,FORM='FORMATTED',ACTION='READ')
-      OPEN(3,FILE=NOM_CAS,FORM='FORMATTED',ACTION='READ')
-!
-!-----------------------------------------------------------------------
-!
-      CALL DAMOCLE( ADRESS , DIMENS , NMAX   , DOC     , LNG    , LU ,
-     &              MOTINT , MOTREA , MOTLOG , MOTCAR  , MOTCLE ,
-     &              TROUVE , 2      , 3      , .FALSE. , FILE_DESC )
-!
-!-----------------------------------------------------------------------
-!     FERMETURE DES FICHIERS DICTIONNAIRE ET CAS
-!-----------------------------------------------------------------------
-!
-      CLOSE(2)
-      CLOSE(3)
-\end{lstlisting}
+      IF((CAS_FILE(1:1).NE.' ').AND.(DICO_FILE(1:1).NE.' ')) THEN
+        NOM_DIC=DICO_FILE
+        NOM_CAS=CAS_FILE
+      ENDIF
 
-Remark: the names of the steering file and the dictionary, their logical units
-are here hard-coded. As they are closed after, logical units 2 and 3 may be
-re-used.
+!
+      CALL GET_FREE_ID(ID_DICO)
+      OPEN(ID_DICO,FILE=NOM_DIC,FORM='FORMATTED',ACTION='READ')
+      CALL GET_FREE_ID(ID_CAS)
+      OPEN(ID_CAS,FILE=NOM_CAS,FORM='FORMATTED',ACTION='READ')
+!
+!-----------------------------------------------------------------------
+!
+      CALL DAMOCLE( ADRESS, DIMEN , MAXKEYWORD , DOC     , LNG    , LU ,
+     &              MOTINT, MOTREA, MOTLOG , MOTCAR  , MOTCLE ,
+     &              TROUVE_KEY, ID_DICO, ID_CAS, .FALSE. , FILE_DESC )
+!
+!-----------------------------------------------------------------------
+!     CLOSES DICTIONNARY AND STEERING FILES
+!-----------------------------------------------------------------------
+!
+      CLOSE(ID_DICO)
+      CLOSE(ID_CAS)
+\end{lstlisting}
 
 After calling \telkey{DAMOCLES}, the parameters are in the arrays MOTINT,
 MOTREA, MOTLOG and MOTCAR if they are (respectively) integers, double precision
@@ -4075,11 +4291,11 @@ the dictionary. It is initialised as follows:
 ITURB            = MOTINT( ADRESS(1, 7) )
 \end{lstlisting}
 
-The size of arrays is given by \telkey{DIMENS}, for example the array of
+The size of arrays is given by \telkey{DIMEN}, for example the array of
 prescribed free surfaces (index 31 of double precision  numbers in the
 dictionary) in \telemac{2D} is initialised by:
 \begin{lstlisting}[language=TelFortran]
-NCOTE  = DIMENS(2,31)
+NCOTE  = DIMEN(2,31)
 IF(NCOTE.NE.0) THEN
   DO K=1,NCOTE
    COTE(K) = MOTREA( ADRESS(2,31) + K-1 )
@@ -4087,7 +4303,7 @@ IF(NCOTE.NE.0) THEN
 ENDIF
 \end{lstlisting}
 
-As MOTCAR is declared as an array of \telkey{CHARACTER(LEN=144)} strings, it
+As MOTCAR is declared as an array of \telkey{CHARACTER(LEN=250)} strings, it
 may be necessary to take only a part of them, as below:
 \begin{lstlisting}[language=TelFortran]
 TITCAS    = MOTCAR( ADRESS(4, 1) )(1:72)
@@ -4112,7 +4328,7 @@ and comment hereafter parts of \telkey{POINT\_TELEMAC2D}:
 .  (Declarations and printing skipped), then:
 .
 !
-!     DISCRETISATIONS TYPES
+!     TYPES OF DISCRETISATIONS
 !
 !     P0 and P1 discretisation
 !
@@ -4122,31 +4338,62 @@ and comment hereafter parts of \telkey{POINT\_TELEMAC2D}:
 ! P1 Discretisation of boundaries
 !
       IELB1 = IELBOR(IELM1,1)
+      IELBU = IELBOR(IELMU,1)
+      IELBH = IELBOR(IELMH,1)
+      IELBT = IELBOR(IELMT,1)
+      IELBK = IELBOR(IELMK,1)
+      IELBE = IELBOR(IELME,1)
+      IELBNU= IELBOR(IELMNU,1)
 !     Element with the greatest number of degrees of freedom
-      IELMX=MAX(IELMU,IELMH,IELMT,IELMK,IELME)
+      IELMX=MAX(IELMU,IELMH,IELMT,IELMK,IELME,IELBNU)
 !
 !     TYPE OF STORAGE AND MATRIX-VECTOR PRODUCT
 !
       CFG(1) = OPTASS
       CFG(2) = PRODUC
+!     CFG FOR THE BOUNDARY MATRICES
+      CFGBOR(1) = 1
+      CFGBOR(2) = 1
 !
 !=======================================================================
 !
-!     ALLOCATING THE MESH
+!     ALLOCATES THE MESH STRUCTURE
 !
-      CALL ALMESH(MESH,'MESH  ',IELMX,SPHERI,CFG,T2D_FILES(T2DGEO)%LU,
-     &            EQUA,I3=I3,I4=I4)
-!     IF ORIGIN COORDINATES IN GEOMETRY FILE AND NOT IN PARAMETER FILE,
-!     VALUES OF GEOMETRY FILE ARE TAKEN
-      IF(I3.NE.0.AND.I_ORIG.EQ.0) I_ORIG=I3
-      IF(I4.NE.0.AND.J_ORIG.EQ.0) J_ORIG=I4
+      REF = RLEVELS
+      CALL ALMESH(MESH,'MESH  ',IELMX,SPHERI,CFG,
+     &            T2D_FILES(T2DGEO)%FMT,T2D_FILES(T2DGEO)%LU,
+     &            EQUA,RLEVELS,PROJECTION=PROTYP,LATI0=LAMBD0,
+     &            LONGI0=PHI0,CONVERGENCE=CONVERGENCE,RLEVEL=RLEVEL)
 !
-!     EXAMPLE OF CREATION OF ALIASES
+!     FINEMESH ALLOCATED ONLY ONCE, WITH OVERDIMENSIONING ALLOWING
+!     FURTHER REFINEMENT
+!
+      IF(CONVERGENCE.AND.RLEVEL.EQ.0) THEN
+        WRITE(LU,*) 'ALLOCATE FINEMESH FOR CONVERGENCE STUDY'
+        WRITE(LU,*) 'RLEVELS=',RLEVELS
+        CALL ALMESH(FINEMESH,'FMESH ',IELMX,SPHERI,CFG,
+     &              T2D_FILES(T2DGEO)%FMT,T2D_FILES(T2DGEO)%LU,
+     &              EQUA,RLEVELS,PROJECTION=PROTYP,LATI0=LAMBD0,
+     &              LONGI0=PHI0,CONVERGENCE=CONVERGENCE,RLEVEL=RLEVEL)
+      ENDIF
+!
+!     ALIAS FOR CERTAIN COMPONENTS OF MESH
 !
       IKLE  => MESH%IKLE
       X     => MESH%X%R
       Y     => MESH%Y%R
+!
       NELEM => MESH%NELEM
+      NELMAX=> MESH%NELMAX
+      NPTFR => MESH%NPTFR
+      NPTFRX=> MESH%NPTFRX
+      TYPELM=> MESH%TYPELM
+      NPOIN => MESH%NPOIN
+      NPMAX => MESH%NPMAX
+      MXPTVS=> MESH%MXPTVS
+      MXELVS=> MESH%MXELVS
+      LV    => MESH%LV
+      NSEG  => MESH%NSEG
 !
 !=======================================================================
 !
@@ -4164,7 +4411,7 @@ and comment hereafter parts of \telkey{POINT\_TELEMAC2D}:
 
 !     EXAMPLE OF ALLOCATION OF A MATRIX
 !
-      CALL BIEF_ALLMAT(AM2,'AM2   ',IELM1,IELM1,CFG,'Q',TYP,MESH)
+      CALL BIEF_ALLMAT(AM2,'AM2   ',IELMUT,IELMUT,CFG,'Q',TYP,MESH)
 !
 !     ALLOCATING A BLOCK TB WITH 3 VECTORS CALLED T1, T2 AND T3
 !
@@ -4195,36 +4442,37 @@ is done by a call to \telkey{INBIEF}:
 
 \paragraph{Inputs and outputs: opening and closing files}
 
-The various data and results files of every Telemac program are described in
+The various data and results files of every \tel program are described in
 its dictionary. The information relevant to files will be read with the
 subroutine \telkey{READ\_SUBMIT}, which is called in subroutine
 \telkey{LECDON\_TELEMAC2D} (for example), and stored in an array of file
-structures (called, depending of the Telemac module: \telkey{T2D\_FILES},
-\telkey{T3D\_FILES}, \telkey{SIS\_FILES}, \telkey{WAC\_FILES},
+structures (called, depending on the \tel module: \telkey{T2D\_FILES},
+\telkey{T3D\_FILES}, \telkey{GAI\_FILES}, \telkey{WAC\_FILES},
 \telkey{ART\_FILES}). Hereafter is given an excerpt of \telemac{2D} dictionary
 regarding the results file:
 
 \begin{lstlisting}[language=TelemacCas]
 NOM = 'FICHIER DES RESULTATS'
 NOM1 = 'RESULTS FILE'
-TYPE = CARACTERE
+TYPE = STRING
 INDEX = 11
-MNEMO = `T2D\_FILES\%ADR(T2DRES)'
-SUBMIT = 'T2DRES-READWRITE;T2DRES;OBLIG;BIN;ECR;SELAFIN'
-DEFAUT = ' '
-DEFAUT1 = ' '
+TAILLE = 1
+SUBMIT = 'T2DRES-WRITE;T2DRES;OBLIG;BIN;ECR;SELAFIN'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = `T2D_FILES%ADR(T2DRES)'
 \end{lstlisting}
 
-The character string called SUBMIT is used through Damocles by the Fortran program. It is composed of 6 character
-strings.
+The character string called SUBMIT is used through \damocles by the Fortran program.
+It is composed of 6 character strings.
 
-The \textbf{first string}, here T2DRES-READWRITE, is made of:
+The \textbf{first string}, here T2DRES-WRITE, is made of:
 
 \begin{enumerate}
 \item  the Fortran integer for storing the file number: T2DRES (which is
   declared in declarations\_telemac2d.f)
 \item  the argument ACTION in the Fortran Open statement that will be used to
-  open the file. ACTION may be READ, WRITE, or READWRITE. Here it is READWRITE
+  open the file. ACTION may be READ, WRITE, or READWRITE. Here it is READ
   because the results file is written, and in case of validation it is read at
   the end of the computation. It will be stored into
   T2D\_FILES\%ADR(T2DRES)\%ACTION
@@ -4239,7 +4487,7 @@ given), or FACUL (this file is not mandatory).
 The \textbf{fourth string} (here BIN) says if it is a binary (BIN) or ASCII
 (ASC) file.
 
-The \textbf{fifth string} is just like the READWRITE statement.
+The \textbf{fifth string} is just like the READ statement.
 
 The \textbf{sixth string} gives
 information on how the file must be treated. 'SELAFIN' means that the file is a
@@ -4267,20 +4515,17 @@ from version 6.0 on and has from now on nothing to see with files.
   \item{Opening files}
 
 \begin{lstlisting}[language=TelFortran]
-IFLOT=0
-CALL BIEF_OPEN_FILES(CODE,T2D_FILES,44,PATH,NCAR,COUPLAGE,IFLOT,ICODE)
+CALL BIEF_OPEN_FILES(CODE,T2D_FILES,MAXLU_T2D,PATH,NCAR,ICODE,.FALSE.)
 \end{lstlisting}
 \begin{description}
   \item [CODE] name of calling program in 24 characters
   \item [T2D\_FILES] the array of BIEF\_FILE structures
-  \item [44] the size of the previous array
+  \item [MAXLU\_T2D] the size of the previous array
   \item [PATH] full name of the path leading to the directory the case is
   \item [NCAR] number of characters of the string PATH
-  \item [COUPLAGE] logical stating if there is a coupling between several programs.
-  \item [IFLOT] in case of coupling, will be the last logical unit taken by a file
   \item [ICODE] code number in a coupling. For example in a coupling between
-    \telemac{2D} and \tomawac, \telemac{2D} will be code 1 and \tomawac will be
-    code 2.
+\telemac{2D} and \tomawac, \telemac{2D} will be code 1 and \tomawac will be
+code 2.
 \end{description}
 \item Using files
 
@@ -4297,18 +4542,17 @@ retrieved in the component NAME. For example the name of the geometry file in
 in the temporary folder is GAI\_FILES(GAIGEO)\%TELNAME. We have in fact:
 
 \begin{lstlisting}[language=TelFortran]
-GAI\_FILES(GAIGEO)\%TELNAME='GAIGEO'.
+GAI_FILES(GAIGEO)%TELNAME='GAIGEO'.
 \end{lstlisting}
 
 \item Closing files
 
 \begin{lstlisting}[language=TelFortran]
-CALL BIEF\_CLOSE\_FILES(CODE,T2D\_FILES,44,PEXIT)
+CALL BIEF_CLOSE_FILES(T2D_FILES,MAXLU_T2D,PEXIT)
 \end{lstlisting}
 \begin{description}
-  \item [CODE] name of calling program in 24 characters
   \item [T2D\_FILES] the array of BIEF\_FILE structures
-  \item [44] the size of the previous array
+  \item [MAXLU\_T2D] the size of the previous array
   \item [PEXIT] logical, if yes will stop parallelism (in a coupling the last
     program calling \telkey{BIEF\_CLOSE\_FILES} will also stop parallelism).
 \end{description}

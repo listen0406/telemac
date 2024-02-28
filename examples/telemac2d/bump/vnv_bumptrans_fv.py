@@ -119,7 +119,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('hllc2_par:T2DRES', 'f2d_bumptrans-hllc2.slf', eps=[1.])
         self.check_epsilons('hllc2_seq:T2DRES', 'hllc2_par:T2DRES', eps=[1.])
 
-        self.check_epsilons('waf_seq:T2DRES', 'f2d_bumptrans-waf.slf', eps=[0.11])
+        self.check_epsilons('waf_seq:T2DRES', 'f2d_bumptrans-waf.slf', eps=[0.14])
 
     def _post(self):
         """

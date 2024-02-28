@@ -6,48 +6,28 @@
      &  NPT , FONTRI , CORTRI , MAILLE, NGEO )
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2         25/03/92    J-C GALLAND  (LNH)
-!                                 09/11/94    P. LANG / LHF (TRIGRID)
-!                                  07/96    P. CHAILLET / LHF (FASTTABS)
+! STBTEL V5P2
 !***********************************************************************
 !
-! FONCTION : LECTURE DES FICHIERS DE BATHYMETRIE
+!brief    Parsing bathymetric files
 !
-!----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |    XRELV,YRELV | -->|  COORDONNEES DES POINTS DE BATHY
-! |    ZRELV       | -->|  COTES DES POINTS DE BATHY
-! |    NBAT        | -->|  NOMBRE DE POINTS DE BATHY
-! |    NFOND       | -->|  CANAUX DES FICHIERS DES FONDS
-! |    NBFOND      | -->|  NOMBRE DE FICHIERS FONDS DONNES PAR
-! |                |    |  L'UTILISATEUR (5 MAXI)
-! |    FOND        | -->|  NOM DES FICHIERS DES FONDS
-! |    NP          | -->|  NOMBRES DE POINTS LUS PAR LECFON DANS LES
-! |                |    |  FICHIERS DES FONDS
-! |    NPT         | -->|  NOMBRE TOTAL DE POINTS DE BATHYMETRIE
-! |    FONTRI      | -->|  INDICATEUR DE LECTURE DES FONDS DANS TRIGRID
-! |    CORTRI      | -->|  VALEUR DE LA CORRECTION DES FONDS DE TRIGRID
-! |    MAILLE      | -->| NOM DU MAILLEUR UTILISE
-! |________________|____|______________________________________________
-! | COMMON :       |    |
-! |                |    |
-! |  FICH:         |    |
-! |    NRES        | -->|  NUMERO DU CANAL DU FICHIER GEOMETRIE
-! |    NGEO        | -->|  NUMERO DU CANAL DU FICHIER UNIVERSEL
-! |    NLIM        | -->|  NUMERO DU CANAL DU FICHIER DYNAM
-! |    NFO1        | -->|  NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
-! |________________|____|______________________________________________
-!
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
-!
-! APPELE PAR : INTERP
-! APPEL DE : -
-!
-!**********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!|  XRELV,YRELV | -->| bathymetric coordinates
+!|  ZRELV       | -->| Bathymetric values
+!|  NBAT        | -->| Number of bathymetric values
+!|  NFOND       | -->| Logical units of the bathymetric files
+!|  NBFOND      | -->| Number of bathymetric files (5 maxi)
+!|  FOND        | -->| Names of the bathymetric files
+!|  NP          | -->| Number of bathymetric values read by lecfon
+!|  NPT         | -->| Total number of bathymetric values
+!|  FONTRI      | -->| File pointer to the trigrid bathyemtric values
+!|  CORTRI      | -->| Corrective values for trigrid bathymetric values
+!|  MAILLE      | -->| Name of the mesh generator
+!|  NRES        | -->| Index for the geometrie file
+!|  NGEO        | -->| Index for the universal file
+!|  NLIM        | -->| Index for the dynam file
+!|  NFO1        | -->| Index for the trigrid triangl file
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -63,20 +43,19 @@
       INTEGER I
       INTEGER IDUMMY , ITRI
 !
-!     REELS DECLARES SIMPLES PRECISION POUR LECTURE FICHIER SINUSX
+!     SIMGLE PRECISION (USE TO LOAD SINUSX FILE DATA)
 !
       REAL   XSP , YSP , ZSP
 !
       CHARACTER(LEN=1)  C
 !
-! Ajout PCt - 11/07/96
       CHARACTER(LEN=80) LIGNE
 !
 !
       INTRINSIC DBLE
 !
 !=======================================================================
-!  INITIALISATION
+!     INITIALISATION
 !=======================================================================
 !
       DO I=1,NBAT
@@ -86,7 +65,7 @@
       ENDDO
 !
 !=======================================================================
-! LECTURE DES FICHIERS FOND
+!     PARSING BATHYMETRIC FILES
 !=======================================================================
 !
       NP(1) = 0
@@ -96,12 +75,8 @@
       NP(5) = 0
       NPT   = 0
 !
-! DANS LE CAS DU MAILLEUR TRIGRID, SI FONTRI=VRAI ON LIT LA BATHY
-! DIRECTEMENT DANS LE FICHIER UNIVERSEL, SINON ON EFFECTUE LE TRAITEMENT
-! NORMAL.
-!
-! Modification PCt le 11/07/96
-! ajout du cas FASTTABS
+!     IN CASE OF TRIGRID, IF FONTRI=TRUE BATHY IS READ DIRECTLY FROM
+!     THE UNIVERSAL FILE, OTHERWISE COMMON PROCESSING APPLIES.
 !
       IF (FONTRI) THEN
         IF (MAILLE.EQ.'TRIGRID') THEN
@@ -120,8 +95,6 @@
           WRITE (LU,4050) NPT
         ELSEIF (MAILLE.EQ.'FASTTABS') THEN
 !
-! Ajout PCt - FASTTABS - le 11/07/1996
-!
           WRITE (LU,4070)
           REWIND (NGEO)
 2         CONTINUE
@@ -136,7 +109,7 @@
             GOTO 2
 9010      CONTINUE
         ENDIF
-! temporaire
+!
       ELSE
 !
         DO I = 1,NBFOND
@@ -153,7 +126,7 @@
               STOP
             ENDIF
 !
-! LECTURE FICHIER SINUSX SIMPLE PRECISION PUIS -> DOUBLE PRECISION
+!     PARSING THE SINUSX SINGLE PRECISION THEN -> DOUBLE PRECISION
 !
             READ (NFOND(I),*) XSP,YSP,ZSP
             XRELV(NPT) = DBLE(XSP)
@@ -172,7 +145,6 @@
         ENDDO! I
       ENDIF
 !
-! Ajout PCt - FASTTABS - le 11/07/1996
 !
       RETURN
  8000 CONTINUE

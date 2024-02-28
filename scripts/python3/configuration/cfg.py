@@ -1,20 +1,22 @@
 """
-Contains the class for configuration
+Provide a class to manage a build configuration.
 """
-
-import re
-from os import environ, walk, path, remove
-from socket import gethostname
 import configparser
-from utils.files import remove_directories
+import re
+import shutil
+from os import environ, path, remove, walk
+from socket import gethostname
+
+from configuration.config_tools import (add_externals, get_externals,
+                                        get_files_validation_telemac,
+                                        get_folders_modules_telemac, get_tags,
+                                        parse_user_modules)
 from utils.exceptions import TelemacException
-from configuration.config_tools import get_folders_modules_telemac, \
-    get_tags, add_externals, get_externals, parse_user_modules, \
-    get_files_validation_telemac
+
 
 class Config():
     """
-    Class containing all information on a configuration
+    Class used to manage all information related to a build configuration
     """
     def __init__(self):
         self.general = None
@@ -451,7 +453,7 @@ class Config():
         """
         cfg_dir = path.join(self.configs[cfgname]['root'], 'builds', cfgname)
         if path.exists(cfg_dir):
-            remove_directories(cfg_dir)
+            shutil.rmtree(cfg_dir)
             print('\n    +> build deleted!')
         else:
             print('\n ... Found no build to delete!')

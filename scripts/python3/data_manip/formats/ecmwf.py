@@ -483,7 +483,7 @@ class Ecmwf(object):
         ielem = 0
         pbar = ProgressBar(maxval=self.slf2d.nelem3).start()
         self.slf2d.ikle3 = np.zeros((self.slf2d.nelem3, self.slf2d.ndp3),
-                                    dtype=np.int)
+                                    dtype=int)
         for i in range(1, self.nx1d):
             for j in range(1, self.ny1d):
                 ipoin = (i-1)*self.ny1d + j - 1
@@ -503,7 +503,7 @@ class Ecmwf(object):
 
         # ~~> Boundaries
         pbar = ProgressBar(maxval=self.nx1d+self.ny1d).start()
-        self.slf2d.ipob3 = np.zeros(self.slf2d.npoin3, dtype=np.int)
+        self.slf2d.ipob3 = np.zeros(self.slf2d.npoin3, dtype=int)
         # ~~> along the x-axis (lon)
         for i in range(self.nx1d):
             ipoin = i*self.ny1d
@@ -546,7 +546,7 @@ class Ecmwf(object):
         print('       - Write Selafin core')
         varof = self.ecmwfdata.variables['d2fd'].add_offset
         varsf = self.ecmwfdata.variables['d2fd'].scale_factor
-        var2d = np.zeros((self.nx1d, self.ny1d), dtype=np.float)
+        var2d = np.zeros((self.nx1d, self.ny1d), dtype=float)
         ibar = 0
         pbar = ProgressBar(maxval=len(self.slf2d.tags['times'])).start()
         for itime in range(len(self.slf2d.tags['times'])):
@@ -590,8 +590,8 @@ class Ecmwf(object):
         self.slf2d.iparam = [0, 0, 0, 0, 0, 0, 0, 2*self.nb_direct, 0, 1]
 
         # ~~> 2D grid (spectral grid) - TODO: use numpy here !
-        self.slf2d.meshx = np.zeros(self.slf2d.npoin2, dtype=np.float)
-        self.slf2d.meshy = np.zeros(self.slf2d.npoin2, dtype=np.float)
+        self.slf2d.meshx = np.zeros(self.slf2d.npoin2, dtype=float)
+        self.slf2d.meshy = np.zeros(self.slf2d.npoin2, dtype=float)
         print('      - set the mesh')
         ipoin = 0
         pbar = ProgressBar(maxval=self.slf2d.npoin2).start()
@@ -610,7 +610,7 @@ class Ecmwf(object):
         ielem = 0
         pbar = ProgressBar(maxval=self.slf2d.nelem3).start()
         self.slf2d.ikle3 = np.zeros((self.slf2d.nelem3, self.slf2d.ndp3),
-                                    dtype=np.int)
+                                    dtype=int)
         for j_f in range(self.nb_freq-1):
             for j_d in range(self.nb_direct):
                 self.slf2d.ikle3[ielem][0] = (j_d+1) % self.nb_direct + \
@@ -625,7 +625,7 @@ class Ecmwf(object):
         pbar.finish()
 
         # ~~> Boundaries - TODO: use numpy here !
-        self.slf2d.ipob3 = np.zeros(self.slf2d.npoin3, dtype=np.int)
+        self.slf2d.ipob3 = np.zeros(self.slf2d.npoin3, dtype=int)
         # ~~> along the ?-axis
         for j_d in range(self.nb_direct):
             self.slf2d.ipob3[j_d] = j_d

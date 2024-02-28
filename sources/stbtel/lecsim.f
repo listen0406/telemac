@@ -5,50 +5,31 @@
      &( X , Y , IKLE , NCOLOR , TITRE , NOP5 , NGEO )
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2         25/02/92    J-C GALLAND  (LNH)
+!   STBTEL V5P2
 !***********************************************************************
 !
-!     FONCTION  :  LECTURE DU FICHIER DE LA GEOMETRIE CREE PAR SIMAIL
+!brief    Parsing geometry file created by the SIMAIL mesh generator
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   X,Y          |<-- | COORDONNEES DU MAILLAGE .
-! |   X1,Y1        |<-- | COORDONNEES DU MAILLAGE LUES EN SIMPLE
-! |                |    | PRECISION DANS LE FICHIER SIMAIL
-! |   IKLE         |<-- | LISTE DES POINTS DE CHAQUE ELEMENT
-! |   NCOLOR       |<-- | TABLEAU DES COULEURS DES POINTS DU MAILLAGE
-! |   TITRE        |<-- | TITRE DU MAILLAGE
-! |   NOP5         | -->| TABLEAU DE TRAVAIL POUR LA LECTURE DE LA SD
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        | -->| TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       | -->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       | -->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |  FICH:         |    |
-! |    NRES        | -->| NUMERO DU CANAL DU FICHIER DE SERAFIN
-! |    NGEO       | -->| NUMERO DU CANAL DU FICHIER MAILLEUR
-! |    NLIM      | -->| NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
-! |    NFO1      |--> | NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
-! APPELE PAR : STBTEL
-! APPEL DE : -
-!***********************************************************************
-!
-!    LISTE DES ENREGISTREMENTS DU FICHIER GEOMETRIQUE:
-!             (DOCUMENTION: NOTICE SIMAIL)
-!
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| X,Y           |-->| Mesh coordinates
+!| X1,Y1         |-->| Mesh coordinates read as single precision
+!| IKLE          |<->| Connectivity
+!| NCOLOR        |<--| Array of node colours
+!| TITRE         |<->| Title of the study
+!| NOP5          |-->| Working array for the parsing of sd
+!| MESH          |<--| Mesh
+!| NDP           |-->| Number of nodes per element
+!| NPOIN         |<--| Total number of nodes in the mesh
+!| NELEM         |<--| Total number of element in the mesh
+!| NPMAX         |-->| Actual size of the node-based x and y arrays
+!|               |   | (npmax = npoin + 0.1*nelem)
+!| NELMAX        |-->| Actual size of the element6based arrays
+!|               |   | (nelmax = nelem + 0.2*nelem)
+!| NRES          |-->| Index refering to the serafin file
+!| NGEO          |-->| Index refering to the mesh generator file
+!| NLIM          |-->| Index refering to the dynam file
+!| NFO1          |-->| Index refering to the triangle trigrid file
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NPOIN,NELMAX
@@ -83,7 +64,7 @@
       ENDIF
 !
 !=======================================================================
-!   INITIALISATION
+!     INITIALISATION
 !=======================================================================
 !
       REWIND NGEO
@@ -95,22 +76,22 @@
       ENDDO
 !
 !=======================================================================
-! LECTURE SEQUENTIELLE DU FICHIER (1ER ENRGISTREMENT DE LA SD)
-! POUR LES LECTURES BIDON, ON UTILISE NOP5
+!     SEQUENTIAL FILE PARSING (1ST RECORD FOR SD)
+!     FOR DUMMY RECORD, WE USE NOP5
 !=======================================================================
 !
       READ(NGEO,ERR=110,END=120) LONG,(NOP5(I),I=1,LONG)
 !
 !=======================================================================
-! LECTURE SEQUENTIELLE DU FICHIER (TABLEAU NOP0) . LECTURE DU TITRE
-! POUR LES LECTURES BIDON, ON UTILISE NOP5
+!     SEQUENTIAL PARSING (NOP0 ARRAY). PARSING THE TITLE
+!     FOR DUMMY RECORD, WE USE NOP5
 !=======================================================================
 !
       READ(NGEO,ERR=110,END=120) LONG,TITRE,(NOP5(I),I=1,11),NTASD
 !
 !=======================================================================
-! LECTURE SEQUENTIELLE DU FICHIER (TABLEAUX NOP1 ET ASSOCIES)
-! POUR LES LECTURES BIDON, ON UTILISE NOP5
+!     SEQUENTIAL PARSING (NOP1 ARRAY AND ASSOCIATED)
+!     FOR DUMMY RECORD, WE USE NOP5
 !=======================================================================
 !
       IF (NTASD.GT.0) THEN
@@ -121,8 +102,8 @@
       ENDIF
 !
 !=======================================================================
-! LECTURE SEQUENTIELLE DU FICHIER (TABLEAU NOP2)
-! POUR LES LECTURES BIDON, ON UTILISE NOP5
+!     SEQUENTIAL PARSING (NOP2 ARRAY)
+!     FOR DUMMY RECORD, WE USE NOP5
 !=======================================================================
 !
       READ(NGEO,ERR=110,END=120) LONG,(NOP5(I),I=1,LONG)
@@ -130,8 +111,8 @@
       NBEGM  = NOP5(25)
 !
 !=======================================================================
-! LECTURE SEQUENTIELLE DU FICHIER (TABLEAU NOP3)
-! POUR LES LECTURES BIDON, ON UTILISE NOP5
+!     SEQUENTIAL PARSING (NOP3 ARRAY)
+!     FOR DUMMY RECORD, WE USE NOP5
 !=======================================================================
 !
       IF (NBEGM.NE.0) THEN
@@ -139,7 +120,7 @@
       ENDIF
 !
 !=======================================================================
-! LECTURE SEQUENTIELLE DES COORDONNEES DES NOEUDS (TABLEAU NOP4)
+!     SEQUENTIAL PARSING OF THE NODE COORDINATES(NOP4 ARRAY)
 !=======================================================================
 !
       READ(NGEO,ERR=110,END=120) LONG,(X1(I),Y1(I),I=1,NPOIN)
@@ -149,8 +130,8 @@
       ENDDO
 !
 !=======================================================================
-! LECTURE SEQUENTIELLE DES IKLE (TABLEAU NOP5)
-! POUR LES LECTURE BIDON, ON UTILISE NOP5 ET LONG
+!     SEQUENTIAL PARSING OF IKLE (NOP5 ARRAY)
+!     FOR DUMMY RECORD, WE USE NOP5 AND LONG
 !=======================================================================
 !
       INDIC = 0
@@ -164,7 +145,7 @@
         NDSDE = NOP5(INDIC)
         INDIC = INDIC +1
         NNO   = NOP5(INDIC)
-! NNO : NOMBRE DE NOEUDS PAR ELEMENT
+! NNO : NUMBER OF NODES PER ELEMENT
         IF ( (NNO.EQ.4.AND.MESH.NE.2) .OR. (NNO.EQ.3.AND.MESH.NE.3) )
      &  THEN
           WRITE(LU,4000)

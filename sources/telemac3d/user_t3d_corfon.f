@@ -64,6 +64,11 @@
 !
 !-----------------------------------------------------------------------
 !
+!     REMOVE OR COMMENT THE FOLLOWING LINES IF YOU MODIFY SOMETHING
+!
+      WRITE(LU,*)
+      WRITE(LU,*) 'USER_T3D_CORFON: NO MODIFICATION OF BOTTOM'
+      WRITE(LU,*)
 !
 !-----------------------------------------------------------------------
 !

@@ -2,31 +2,23 @@
 
    @brief All the functions around the compilation
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
 import re
 import shutil
+from multiprocessing.sharedctypes import Array, Value
+from os import chdir, getcwd, listdir, mkdir, path, remove, sep, walk
+from subprocess import STDOUT, CalledProcessError, check_output
 from time import sleep
-from os import path, sep, walk, chdir, remove, mkdir, \
-    listdir, getcwd
-from subprocess import STDOUT, check_output, CalledProcessError
-from multiprocessing.sharedctypes import Value, Array
-# ~~> dependencies towards other pytel/modules
-from utils.files import create_directories, put_file_content, is_newer
-from utils.messages import Messages
-from utils.progressbar import ProgressBar
-from utils.exceptions import TelemacException
-from compilation.parser_fortran import get_principal_wrap_names, \
-                                       refactor_sources, \
-                                       trim_tree, scan_sources
+
+from compilation.parser_fortran import (get_principal_wrap_names,
+                                        refactor_sources, scan_sources,
+                                        trim_tree)
 from compilation.scan_tools import get_scan_content, put_scan_content
 from config import CFGS
+from utils.exceptions import TelemacException
+from utils.files import create_directories, is_newer, put_file_content
+from utils.messages import Messages
+from utils.progressbar import ProgressBar
 
-# _____                  ___________________________________________
-# ____/ General Toolbox /__________________________________________/
-#
 LIST_LIBS = {'api':['api', \
     'telemac3d', \
     'telemac2d', \
@@ -52,14 +44,13 @@ LIST_LIBS = {'api':['api', \
             }
 
 
-
 def compile_mascaret_dependencies(rebuild, homeres, verbose):
     """
     Compile the c files needed by mascaret
 
     @param rebuild (boolean) If true force to recompile
     @param homeres (dict) Tree dependencies of main program
-    @param verbose (boolean) If true print the compilation commmand
+    @param verbose (boolean) If true print the compilation command
     """
     cfgname = CFGS.cfgname
     cfg = CFGS.configs[cfgname]
@@ -95,7 +86,7 @@ def compile_mascaret_dependencies(rebuild, homeres, verbose):
                 '... so it may have to be removed from the '\
                 'following cmdf file: mascaret.cmdf' \
                                   )
-        if (is_newer(src_path, obj_path) == 1) and rebuild < 2:
+        if is_newer(obj_path, src_path) and rebuild < 2:
             print('        +> There is no need to compile C object')
         else:
             if verbose:
@@ -124,7 +115,7 @@ def create_obj_files(oname, oprog, odict, mes, tasks, bypass, homeres, verbose):
     @param homeres (dict) Tree dependencies of the main program
     @param verbose (bool) If true display command
 
-    @returns True if nothign was done (i.e. file up to date)
+    @returns True if nothing was done (i.e. file up to date)
     """
     cfgname = CFGS.cfgname
     cfg = CFGS.configs[cfgname]
@@ -255,7 +246,7 @@ def create_lib_files(lname, lmdul, lprog, mprog, mes, tasks,
         lib_files = lib_files + cfg['MODULES'][lmdul]['libs']
 
     # lib_file is now created directly within prg[0]'s directory
-    # - /!\ hopefuly, the directory exists
+    # - /!\ hopefully, the directory exists
     if lmdul == lib_name:
         lib_file = path.join(cfg['root'], 'builds', cfgname, 'lib', \
             'lib'+mprog + cfg['SYSTEM']['sfx_lib'])
@@ -283,22 +274,20 @@ def create_lib_files(lname, lmdul, lprog, mprog, mes, tasks,
             obj_files = obj_files + obj + ' '
 
     # ~~ is linkage necessary ? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    if cfg['COMPILER']['REBUILD'] > 0 and \
-        cfg['COMPILER']['REBUILD'] < 2 \
-        and path.exists(lib_file):
-        remove(lib_file)
-
     if path.exists(lib_file):
-        refresh = False
-        for obj in obj_files.split():
-            refresh = refresh or (is_newer(obj, lib_file) == 0) \
-                or (not path.exists(obj))
-        if refresh:
+        if 0 < cfg['COMPILER']['REBUILD'] < 2:
             remove(lib_file)
-    if path.exists(lib_file):
-        return True
+        else:
+            refresh = False
+            for obj in obj_files.split():
+                refresh = refresh or is_newer(obj, lib_file) or \
+                    not path.exists(obj)
+            if refresh:
+                remove(lib_file)
+            else:
+                return True
 
-    # ~~ creation of the librairies
+    # ~~ creation of the libraries
     cmd = cmd.replace('<libs>', lib_files)
     if lprog == 'HOMERE_MASCARET':
         cmd = cmd.replace('<objs>', '*.o')
@@ -325,7 +314,7 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres, verbose):
     @param homeres (dict) Tree dependencies of the main program
     @param verbose (bool) If true display command
 
-    @returns True if nothign was done (i.e. file up to date)
+    @returns True if nothing was done (i.e. file up to date)
     """
 
     cfgname = CFGS.cfgname
@@ -378,13 +367,13 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres, verbose):
                 l = path.join(cfg['root'], 'builds', cfgname, 'lib', \
                     one+'4'+ones+cfg['SYSTEM']['sfx_lib'])
                 if not path.exists(l):
-                    raise TelemacException(\
-                        '\nAdded library missing:\n        '+l)
+                    raise TelemacException(
+                        f'\nAdded library missing:\n        {l}')
                 lib_files = l + ' ' + lib_files
-            l = path.join(cfg['root'], 'builds', cfgname, 'lib', \
-                ones+cfg['SYSTEM']['sfx_lib'])
+            l = path.join(cfg['root'], 'builds', cfgname, 'lib',
+                          ones + cfg['SYSTEM']['sfx_lib'])
             if not path.exists(l):
-                raise TelemacException('\nLibrary missing:\n        '+l)
+                raise TelemacException(f'\nLibrary missing:\n        {l}')
             lib_files = l + ' ' + lib_files
     lib = homeres[ename]['deps'][len(homeres[ename]['deps'])-1]
     prefix = ''
@@ -393,7 +382,7 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres, verbose):
     lib_name = prefix+eprog
     lib_file = path.join(cfg['root'], 'builds', cfgname, 'lib', 'lib'+lib_name+cfg['SYSTEM']['sfx_lib'])
     if not path.exists(lib_file):
-        raise TelemacException('\nLibrary missing:\n        '+lib_file)
+        raise TelemacException(f'\nLibrary missing:\n        {lib_file}')
     lib_file = '-l' + lib_name
 
     # ~~ Add external libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -408,7 +397,7 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres, verbose):
         if lib == emdul and obj_name  not in obj_files.split():
             obj_file = root.lower()+cfg['SYSTEM']['sfx_obj']
             if not path.exists(obj_file):
-                raise TelemacException('Object missing:\n        '+obj_file)
+                raise TelemacException(f'Object missing:\n        {obj_file}')
             obj_files = obj_files + obj_file + ' '
 
     for pth, obj, lib in homeres[ename]['tag']:
@@ -417,27 +406,26 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres, verbose):
         if lib == emdul and obj_name not in obj_files.split():
             obj_file = root.lower()+cfg['SYSTEM']['sfx_obj']
             if not path.exists(obj_file):
-                raise TelemacException('Object missing:\n        '+obj_file)
+                raise TelemacException(f'Object missing:\n        {obj_file}')
             obj_files = obj_files + obj_file +' '
 
-    # ~~ is executable necessary ? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # ~~ is executable necessary? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if path.exists(exe_file):
-        if cfg['COMPILER']['REBUILD'] > 0 and cfg['COMPILER']['REBUILD'] < 3:
+        if 0 < cfg['COMPILER']['REBUILD'] < 3:
             remove(exe_file)
-    if path.exists(exe_file):
-        if cfg['COMPILER']['REBUILD'] > 2 or cfg['COMPILER']['REBUILD'] == 0:
+        else:
             refresh = False
             for obj_file in obj_files.split():
-                refresh = refresh or (is_newer(obj_file, exe_file) == 0)
-            for l in lib_files.split():
+                refresh = refresh or is_newer(obj_file, exe_file)
+            for lib in lib_files.split():
                 # Only checks the telemac libraries
-                if l.find(path.join(cfg['root'], 'builds',
-                                    cfgname, 'lib')) != -1:
-                    refresh = refresh or (is_newer(l, exe_file) == 0)
+                if lib.find(path.join(cfg['root'], 'builds',
+                                      cfgname, 'lib')) != -1:
+                    refresh = refresh or is_newer(lib, exe_file)
             if refresh:
                 remove(exe_file)
-    if path.exists(exe_file):
-        return True
+            else:
+                return True
 
     # ~~ creation of the exe (according to makefile.wnt + systel.ini):
     cmd = cmd.replace('<libs>', lib_files)
@@ -596,22 +584,21 @@ def create_pyd_files(yname, yfile, ymdul, yprog, mes, bypass, homeres, verbose):
 
     # ~~ is executable necessary ? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if path.exists(pyd_file):
-        if cfg['COMPILER']['REBUILD'] > 0 and cfg['COMPILER']['REBUILD'] < 3:
+        if 0 < cfg['COMPILER']['REBUILD'] < 3:
             remove(pyd_file)
-    if path.exists(pyd_file):
-        if cfg['COMPILER']['REBUILD'] > 2 or cfg['COMPILER']['REBUILD'] == 0:
+        else:
             refresh = False
             for obj_file in obj_files.split():
-                refresh = refresh or (is_newer(obj_file, pyd_file) == 0)
-            for l in lib_files.split():
+                refresh = refresh or is_newer(obj_file, pyd_file)
+            for lib in lib_files.split():
                 # Only checks the telemac libraries
                 if l.find(path.join(cfg['root'], 'builds',
                                     cfgname, 'lib')) != -1:
-                    refresh = refresh or (is_newer(l, pyd_file) == 0)
+                    refresh = refresh or is_newer(lib, pyd_file)
             if refresh:
                 remove(pyd_file)
-    if path.exists(pyd_file):
-        return True
+            else:
+                return True
 
     # ~~ creation of the exe
     cmd = cmd.replace('<libs>', lib_files.strip())
@@ -642,19 +629,9 @@ def create_pyd_files(yname, yfile, ymdul, yprog, mes, bypass, homeres, verbose):
 
     return False
 
-def mycopy(src, dst):
-    """
-    Custom copy that will remove the destination first if it is there
-    @param src The file to copy
-    @param dst The destiantion where to copy the file
-    """
-    if path.exists(dst):
-        remove(dst)
-    shutil.copy(src, dst)
-
 def get_api_incs_flags():
     """
-    Retuns the string for incs_flags for api
+    Returns the string for incs_flags for api
 
     @returns the string
     """
@@ -671,9 +648,9 @@ def get_api_incs_flags():
 
 def get_api_ld_flags(api_name):
     """
-    Retuns the string for ld_flags for api
+    Returns the string for ld_flags for api
 
-    @param api_name Name of api (hermes ot api)
+    @param api_name Name of the API (hermes or api)
 
     @returns the string
     """
@@ -750,48 +727,104 @@ def compile_princi_lib(princi_file, incs_flags, ld_flags):
             'Could not compile your FORTRAN \
             (runcode='+str(code)+').\n        '+tail)
 
+def f77_to_f90(input_file, output_file):
+    """
+    Convert a fixed-format Fortran 77 file into a free-format Fortran 90 file.
+    This moves only the continuation line characters and removes the F77 style
+    indentation.
+
+    @param input_file (str) The Fortran 77 file path.
+    @param output_file (str) The Fortran 90 file path.
+    """
+    with open(input_file, 'r') as f77_file, open(output_file, 'w') as f90_file:
+        cont_char_added = False
+        for line_num, line in enumerate(f77_file):
+            # Check if the line contains a continuation character '&'
+            if line[5:6] == '&':
+                if cont_char_added == False:
+                    f90_file.write(' &')
+                else:
+                    cont_char_added = False
+
+            if line_num > 0:
+                f90_file.write('\n')
+
+            # Keep comments and preprocessor directives
+            if line[0] == '!' or line[0] == '#':
+                f90_file.write(line[:-1])
+            # Keep labels (just remove the trailing spaces after the label)
+            elif line[0].isdigit():
+                label = line[:6].rstrip()
+                instruction = line[6:-1]
+                indentation = re.match(r'^\s*', instruction).group(0)
+                f90_file.write(f'{indentation}{label} {instruction.lstrip()}')
+            # Check if the line contains a subroutine not followed by parentheses
+            # In this case, we need to add the continuation character immediately
+            # since the subroutine is sometimes followed by comments
+            elif re.search( r'^\s*SUBROUTINE\s+(\S+)\s*', line) and \
+               ')' not in line:
+                if line[6] == 'S':
+                    # Remove the first 6 columns for API subroutines
+                    f90_file.write(f'{line[6:-1]} &')
+                else:
+                    # Don't do this for usual subroutines
+                    f90_file.write(f'{line[:-1]} &')
+                cont_char_added = True
+            # Remove the first 6 columns in other cases
+            else:
+                f90_file.write(line[6:-1])
+
+        f90_file.write('\n')
+
 def copy_src_api(api_dir, src_list, src_dir):
     """
-    Copying sources in src_list from src_dir in api folder renaming them in .f90
-    And build a string containing list of names
+    Copy sources in src_list from src_dir to the API folder and convert them to
+    Fortran 90. Return the list of sources as a string.
 
-    @param api_dir Path to the api directory
-    @param src_list List of files to copy
-    @param src_dir Path of the sources
+    @param api_dir (str) Path to the API directory
+    @param src_list (str) List of files to copy
+    @param src_dir (str) Path of the sources
 
-    @returns String containing list of new names for f2py
+    @return (str) The list of sources for F2PY
     """
-
-    cfgname = CFGS.cfgname
-    cfg = CFGS.configs[cfgname]
-    lib_dir = path.join(cfg['root'], 'builds', cfgname, 'lib')
-
-    source = ''
+    sources = ''
     for src in src_list:
         root, _ = path.splitext(src)
-        # Copying source in wrap_api folder and
-        # changin extension into .f90
-        mycopy(path.join(src_dir, src), \
-            path.join(api_dir, 'src', root+'.f90'))
-        # Building list of sources
-        source += path.join(api_dir, 'src', root+'.f90') + ' '
+        # Convert sources in wrap_api folder to Fortran 90
+        f90_file = path.join(api_dir, 'src', f'{root}.f90')
+        f77_to_f90(path.join(src_dir, src), f90_file)
+        # Build the list of sources
+        sources += path.join(f90_file) + ' '
 
-    # Copying libraries
+    return sources
+
+def copy_lib_api(api_dir):
+    """
+    Copy libraries to the API folder.
+
+    @param api_dir (str) Path to the API directory
+    """
+    cfg = CFGS.configs[CFGS.cfgname]
+    lib_dir = path.join(cfg['root'], 'builds', CFGS.cfgname, 'lib')
     dyn_ext = cfg['sfx_lib']
+
     for lib in LIST_LIBS['api']:
         lib_name = lib.split('|')[-1]
-        lib_name_tel = 'lib'+lib_name+'4api'+dyn_ext
+        lib_name_tel = f'lib{lib_name}4api{dyn_ext}'
         # Mascaret is not named the same
         if lib == 'mascaret':
-            lib_name_tel = 'lib'+lib_name+dyn_ext
+            lib_name_tel = f'lib{lib_name}{dyn_ext}'
             if not path.exists(path.join(lib_dir, lib_name_tel)):
                 continue
         if lib == 'api':
-            lib_name_tel = 'libapi'+dyn_ext
-        mycopy(path.join(lib_dir, lib_name_tel), \
-            path.join(api_dir, 'lib', lib_name_tel))
+            lib_name_tel = f'libapi{dyn_ext}'
 
-    return source
+        # Remove the file if its exists to avoid potential race conditions
+        api_lib_path = path.join(api_dir, 'lib', lib_name_tel)
+        if path.exists(api_lib_path):
+            remove(api_lib_path)
+
+        shutil.copy(path.join(lib_dir, lib_name_tel), api_lib_path)
 
 def generate_api():
     """
@@ -814,8 +847,8 @@ def generate_api():
     for root, _, files in walk(obj_dir):
         for ffile in files:
             if ffile.endswith("mod"):
-                mycopy(path.join(root, ffile), \
-                    path.join(api_dir, 'include', ffile))
+                shutil.copy(path.join(root, ffile),
+                            path.join(api_dir, 'include', ffile))
 
     # Copying sources for t3d, t2d, art and wac
     src_list = []
@@ -869,54 +902,64 @@ def generate_api():
     src_dir = path.join(cfg['root'], 'sources', 'utils', 'hermes')
     source_hermes = copy_src_api(api_dir, src_list, src_dir)
 
+    # Copy the libraries
+    copy_lib_api(api_dir)
+
     return source_api, source_hermes
 
 def compile_api_f2py(name, api_dir, source_list, skip_source, \
     ld_flags, f2py_name, fcompiler, compiler, silent, f2py_opt=''):
     """
-    Running f2py to generate Python wrapper
+    Run F2PY to generate a Python wrapper
 
     @param name Name of the wrapper
     @param api_dir Path to the api folder
     @param source_list List of source for the api
     @param skip_source List of function to skip
     @param ld_flags Linking flags
-    @param f2py_name Name of the f2py executable (f2py by default)
+    @param f2py_name Name of the F2PY executable (f2py by default)
     @param fcompiler Name of the fortran compiler
     @param compiler Name of the c compiler
-    @param silent If True f2py is run in silent mode and commad are not
+    @param silent If True F2PY is run in silent mode and commands are not
     displayed
-    @param f2py_opt Addtional options passed to f2py (option --opt)
+    @param f2py_opt Additional options passed to F2PY (option --opt)
     """
+    # Disable Hermes wrapping with with F2PY 1.22.x and 1.23.x
+    # See https://github.com/numpy/numpy/issues/21893
+    if name == 'hermes':
+        import numpy as np
+        numpy_version = tuple(map(int, np.__version__.split('.')[:2]))
+        if numpy_version == (1, 22) or numpy_version == (1, 23):
+            print(f'\tDue to an issue in F2PY {np.__version__}, Hermes Python '
+                  'wrapping has been disabled.\n\tTo fix this, please upgrade '
+                  'to NumPy 1.24.0 or above.\n'
+                  '\tSee https://github.com/numpy/numpy/issues/21893 for '
+                  'further information.')
+            return
 
-    # Generating Py wrapper using f2py
+    # Generate Python wrapper using F2PY
     pyf_file = path.join(api_dir, 'lib', name+'.pyf')
     if path.exists(pyf_file):
         remove(pyf_file)
     if skip_source != '':
         skip_source = 'skip: ' + skip_source + ' :'
     quiet = '--quiet' if silent else ''
-    # First step of call to f2py
-    cmd = '{f2py_name} {quiet} -h {pyf_file} -m _{name} '\
-          '{source_list} {skip_source}' \
-        .format(f2py_name=f2py_name,
-                quiet=quiet,
-                pyf_file=pyf_file,
-                name=name,
-                source_list=source_list,
-                skip_source=skip_source)
+
+    # First step of call to F2PY
+    cmd = f'{f2py_name} {quiet} -h {pyf_file} -m _{name} '\
+          f'{source_list} {skip_source}'
     if not silent:
         print(cmd)
     try:
         output = check_output(cmd, shell=True, stderr=STDOUT)
-    except CalledProcessError as execpt:
+    except CalledProcessError as exception:
         raise TelemacException(\
-                'Error during first part of f2py for {} {} \n'
-                '{}'.format(name, execpt.returncode,
-                            execpt.output.decode('utf-8')))
+            f'Error during the first part of F2PY: {exception.returncode}\n'
+            f'{exception.output.decode("utf-8")}')
+
     if not silent:
         print(output.decode('utf-8'))
-    print("    ~> First part of f2py for {} passed".format(name))
+    print(f"        ~> First part of F2PY passed")
 
     pwd = getcwd()
     chdir(path.join(api_dir, 'lib'))
@@ -927,34 +970,26 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
 
     f2py_build_dir = 'tmp_f2py'
 
-    # Second step of call to f2py
-    cmd = '{f2py_name} {quiet} -c {pyf_file} --fcompiler={fcompiler} '\
-          '{compile_cmd} --opt="{f2py_opt}" -I{include} {ld_flags} ' \
-          '--build-dir {build_dir}' \
-        .format(f2py_name=f2py_name,
-                pyf_file=pyf_file,
-                quiet=quiet,
-                fcompiler=fcompiler,
-                compile_cmd=compile_cmd,
-                include=path.join(api_dir, 'include'),
-                ld_flags=ld_flags,
-                f2py_opt=f2py_opt,
-                build_dir=f2py_build_dir)
+    # Second step of call to F2PY
+    cmd = f'{f2py_name} {quiet} -c {pyf_file} --fcompiler={fcompiler} '\
+          f'{compile_cmd} --opt="{f2py_opt}" -I{path.join(api_dir, "include")}'\
+          f'{ld_flags} --build-dir {f2py_build_dir}'
     if not silent:
         print(cmd)
     try:
         output = check_output(cmd, shell=True, stderr=STDOUT)
-    except CalledProcessError as execpt:
+    except CalledProcessError as exception:
         raise TelemacException(\
-                'Error during second part of f2py for {} {} \n'
-                '{}'.format(name, execpt.returncode,
-                            execpt.output.decode('utf-8')))
+            f'Error during the second part of F2PY: {exception.returncode}\n'
+            f'{exception.output.decode("utf-8")}')
+
     if not silent:
         print(output.decode('utf-8'))
-    # Removing build directory
+
+    # Remove the build directory
     if path.exists(f2py_build_dir):
         shutil.rmtree(f2py_build_dir)
-    print("    ~> Second part of f2py of %s passed"%name)
+    print(f"        ~> Second part of F2PY passed")
     chdir(pwd)
 
 def compile_api_files(silent, hermes_only=False):
@@ -994,16 +1029,15 @@ def compile_api_files(silent, hermes_only=False):
     f2py_opt = cfg.get("f2py_opt", '')
 
     if not hermes_only:
-        print("    ~> Compiling Modules api")
+        print("    ~> Generating the API Python wrapper")
         ld_flags = get_api_ld_flags('api')
         compile_api_f2py('api', api_dir, source_api, skip_source, ld_flags,
-                         f2py_name, fcompiler, compiler, silent,
-                         f2py_opt=f2py_opt)
+                         f2py_name, fcompiler, compiler, silent, f2py_opt)
 
-    print("    ~> Compiling hermes api")
+    print("    ~> Generating the Hermes Python wrapper")
     ld_flags = get_api_ld_flags('hermes')
-    compile_api_f2py('hermes', api_dir, source_hermes, '',
-                     ld_flags, f2py_name, fcompiler, compiler, silent)
+    compile_api_f2py('hermes', api_dir, source_hermes, '', ld_flags, f2py_name,
+                     fcompiler, compiler, silent)
 
 def update_cmdf(bypass, cleanup, verbose):
     """
@@ -1072,7 +1106,7 @@ def update_cmdf(bypass, cleanup, verbose):
                 fic = whocallswho[lib].get(obj_name.upper(), None)
                 if fic is None:
                     raise TelemacException(\
-                                 '+> missmatch between Fortran name '
+                                 '+> mismatch between Fortran name '
                                  'and file name for: '
                                  + obj_name.upper())
                 if lib not in file_list:
@@ -1119,7 +1153,7 @@ def update_cmdf(bypass, cleanup, verbose):
                 if mes != '':
                     print(' ' * 9 + 'The following have been added to'
                                     ' the CMDF file: ' + for_cmd + mes)
-                # ~~> remove inexistant files
+                # ~~> remove inexistent files
                 mes = ''
                 for lib in fixe_list:
                     if lib == 'general':
@@ -1209,8 +1243,7 @@ def compile_cmdf(ncsize, modules, verbose):
                                 + path.basename(src_name)
                                 + '\n            ... so it may have to be '
                                 'removed from the following cmdf file ')
-                    if (is_newer(src_name, obj_name) == 1) \
-                         and rebuild < 2:
+                    if is_newer(obj_name, src_name) and rebuild < 2:
                         homeres[item]['tag'].append((for_dir, fle, lib))
                     else:
                         if mod in cfg['ADDONES']:
@@ -1299,7 +1332,7 @@ def compile_cmdf(ncsize, modules, verbose):
                                                  bypass, homeres, verbose)
                     if found_exe:
                         print('        +> There is no need to create '
-                              'the associate executable')
+                              'the associated executable')
             # ~~ Creates a python module ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if cfg['MODULES'][mod]['xpyd'] != '':
                 found_pyd = True

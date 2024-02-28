@@ -27,7 +27,7 @@ def add_config_argument(parser):
 
     @param parser (ArgumentParser) Parser to update
 
-    @return (ArgumentParser) The udpated parser
+    @return (ArgumentParser) The updated parser
     """
 
     parser.add_argument(
@@ -79,7 +79,7 @@ def update_config(options):
 
 def main():
     """
-        function to display configuration informations
+        function to display configuration information
     """
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

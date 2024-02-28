@@ -7,43 +7,30 @@
      & TIME,X_ORIG,Y_ORIG)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL  V5.2           11/02/93    J.M. JANIN
+! STBTEL V5P2
 !***********************************************************************
 !
-!   FONCTION  : RECHERCHE LES NOMBRES TOTAUX DE NOEUDS ET D'ELEMENTS DU
-!               MAILLAGE DANS LE FICHIER D'ENTREE SELAFIN
+!brief    Looking for the total number of nodes and elements making
+!+           the mesh of the SELAFIN file.
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! | NPOIN1         |<-- | NOMBRE REEL DE POINTS DU MAILLAGE
-! |                |    | (NPOIN REPRESENTE L'INDICE MAX DES NOEUDS CAR
-! |                |    | SUPERTAB LAISSE DES TROUS DANS LA NUMEROTATION
-! | TYPELE         |<-- | TYPE D'ELEMENTS
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        |<-- | TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       |<-- | NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       |<-- | NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |  FICH:         |    |
-! |    NRES        |--> | NUMERO DU CANAL DU FICHIER DE SERAFIN
-! |    NGEO       |--> | NUMERO DU CANAL DU FICHIER MAILLEUR
-! |    NLIM      |--> | NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
-! |    NFO1      |--> | NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR : HOMERE
-! APPEL DE : -
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| NPOIN1        |<--| Actual number of nodes in the mesh
+!|               |   | (npoin is the max node index because supertab
+!|               |   |  keeps holes in its node numbering
+!| TYPELE        |-->| Element types
+!| MESH          |<--| Mesh
+!| NDP           |-->| Number of nodes per element
+!| NPOIN         |<--| Total number of nodes in the mesh
+!| NELEM         |<--| Total number of element in the mesh
+!| NPMAX         |-->| Actual size of the node-based x and y arrays
+!|               |   | (npmax = npoin + 0.1*nelem)
+!| NELMAX        |-->| Actual size of the element6based arrays
+!|               |   | (nelmax = nelem + 0.2*nelem)
+!| NRES          |-->| Index refering to the serafin file
+!| NGEO          |-->| Index refering to the mesh generator file
+!| NLIM          |-->| Index refering to the dynam file
+!| NFO1          |-->| Index refering to the triangle trigrid file
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,NDP,NPOIN,NELMAX,FFORMAT,
@@ -78,7 +65,7 @@
 !
 !
 !=======================================================================
-! LECTURE SEQUENTIELLE DU PREMIER FICHIER
+!     SEQUENTIALLy PARSING FIRST FILE
 !=======================================================================
 !
       CALL GET_MESH_TITLE(FFORMAT, NGEO, FULL_TITLE, IERR)
@@ -130,7 +117,7 @@
       CALL GET_MESH_ORIG(FFORMAT,NGEO,X_ORIG,Y_ORIG,IERR)
 !
 !=======================================================================
-! LECTURE SEQUENTIELLE DU SECOND FICHIER EN CAS DE FUSION
+!     SEQUENTIALLY SECOND FILE IN CASE OF FUSION
 !=======================================================================
 !
       IF (FUSION) THEN
@@ -152,13 +139,13 @@
       ENDIF
 !
 !=======================================================================
-! AFFECTATION DES VALEURS LUES AUX VARIABLES CONCERNEES
+!     SETTING VALUES TO RELEVANT VARIABLES
 !=======================================================================
 !
       NEINIT = NELEM
       NPINIT = NPOIN
 !
-!       INVERSION DE IKLES EN IKLE.
+!     INVERSION OF IKLES IN IKLE.
 !
       DO I = 1,NDP
         DO IELEM = 1,NELEM1

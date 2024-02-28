@@ -145,11 +145,11 @@ class VnvStudy(AbstractVnvStudy):
 
         # Simutime
         vnv_1_t3drfo = self.get_study_file('vnv_1:T3DRFO')
-        vnv_2_t3drfo = self.get_study_file('vnv_2:T3DRFO')[0]
+        vnv_2_t3drfo = self.get_study_file('vnv_2:T3DRFO')
         vnv_3_t3drfo = self.get_study_file('vnv_3:T3DRFO')
-        vnv_4_t3drfo = self.get_study_file('vnv_4:T3DRFO')[0]
+        vnv_4_t3drfo = self.get_study_file('vnv_4:T3DRFO')
         vnv_5_t3drfo = self.get_study_file('vnv_5:T3DRFO')
-        vnv_6_t3drfo = self.get_study_file('vnv_6:T3DRFO')[0]
+        vnv_6_t3drfo = self.get_study_file('vnv_6:T3DRFO')
 
         def simuTime(RFOs,P_RFOs,outFile) :
            import codecs

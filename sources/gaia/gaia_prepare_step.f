@@ -3,7 +3,8 @@
 !                   ****************************
      &(H_TEL, U_TEL, V_TEL, CF_TEL, CHARR_TEL, CODE, DELTAR, DT_TEL,
      & HW_TEL, KS_TEL, LISTCOUNT, LOOPCOUNT, TELNIT, SUSP_TEL,
-     & T_TEL, THETAW_TEL, TW_TEL, UETCAR, UW_TEL, ZF_TEL)
+     & T_TEL, THETAW_TEL, TW_TEL, UETCAR, UW_TEL, ZF_TEL,
+     & SURFROL_TEL,SURFDIS_TEL)
 !
 !***********************************************************************
 ! GAIA
@@ -35,13 +36,16 @@
 !>@param  [in]      V_TEL      V VELOCITY FROM TELEMAC
 !!                             IS DM1*GRAD(ZCONV), SEE SOLSYS.
 !>@param  [in,out]  ZF_TEL     BOTTOM ELEVATION OF THE CALLING TELEMAC
+!>@param  [in]     SURFROL_TEL    Surface roller energy
+!>@param  [in]     SURFDIS_TEL    Surface roller energy dissipation
+
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA, EX_GAIA_PREPARE_STEP =>
      &                    GAIA_PREPARE_STEP
       USE BIEF
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TOMAWAC, ONLY :TRIGO
+      USE DECLARATIONS_TOMAWAC, ONLY :TRIGO, SURF_ROL
       USE DECLARATIONS_GAIA
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
@@ -61,6 +65,7 @@
       LOGICAL,           INTENT(INOUT) :: CHARR_TEL,SUSP_TEL
       DOUBLE PRECISION,  INTENT(IN)    :: DT_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: THETAW_TEL,HW_TEL,TW_TEL
+      TYPE(BIEF_OBJ),    INTENT(IN)    :: SURFROL_TEL,SURFDIS_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: UW_TEL
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -113,9 +118,9 @@
 !
 !     FORCE CUSTOM WAVE CONDITIONS
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) 'USER_FORCING_GAIA'
-      CALL USER_FORCING_GAIA
-      IF(DEBUG.GT.0) WRITE(LU,*) 'END_USER_FORCING_GAIA'
+      IF(DEBUG.GT.0) WRITE(LU,*) 'USER_FORCING'
+      CALL USER_FORCING
+      IF(DEBUG.GT.0) WRITE(LU,*) 'END_USER_FORCING'
 !
 !     OV INSTEAD OF OS IN ORDER TO AVOID PROBLEMS WITH QUASI-BUBBLE ELEMENTS
 !     OPERATES ONLY ON THE (1:NPOIN) RANGE OF THE TELEMAC FIELDS
@@ -162,6 +167,14 @@
         TW%TYPR='Q'
         THETAW%TYPR='Q'
         UW%TYPR='Q'
+
+!       Surface roller energy
+        IF (SURF_ROL) THEN
+          CALL OS( 'X=Y     ', SURF_ENG, SURFROL_TEL)
+          CALL OS( 'X=Y     ', SURF_DIS, SURFDIS_TEL)
+          SURF_ENG%TYPR='Q'
+          SURF_DIS%TYPR='Q'
+        ENDIF
       ENDIF
 !
 !     =========================================================================
@@ -184,7 +197,7 @@
 !      ELSEIF(OPTBAN.EQ.1) THEN
 !
 !        CANCELS Q QU AND QV IF HN.LE.0.D0
-!        CALL MASKAB_GAIA(HN%R,Q%R,QU%R,QV%R,NPOIN)
+!        CALL MASKAB(HN%R,Q%R,QU%R,QV%R,NPOIN)
 !
       ENDIF
 !
@@ -214,16 +227,16 @@
 !
 !     TREATS THE BOUNDARY CONDITIONS
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) 'CONLIT_GAIA'
-      CALL CONLIT_GAIA
-      IF(DEBUG.GT.0) WRITE(LU,*) 'END CONLIT_GAIA'
+      IF(DEBUG.GT.0) WRITE(LU,*) 'CONLIT'
+      CALL CONLIT
+      IF(DEBUG.GT.0) WRITE(LU,*) 'END CONLIT'
 !
 ! =======================================================================
 !
 !     MEAN DIAMETER FOR THE ACTIVE-LAYER AND UNDER-LAYER
 !
       IF(NMUD.EQ.0.AND.NSICLA.GT.1.AND.NSAND.GT.0) THEN
-        CALL MEAN_GRAIN_SIZE_GAIA
+        CALL MEAN_GRAIN_SIZE
       ENDIF
 !
 !     NORM OF THE MEAN VELOCITY: UNORM
@@ -232,7 +245,7 @@
 !
 !     DIRECTION OF CURRENT THETAC (° and trigo )
 !                                 (same convention as THETAW in GAIA)
-      CALL BEDLOAD_DIRECTION_GAIA(U2D,V2D,NPOIN,PI,THETAC)
+      CALL BEDLOAD_DIRECTION(U2D,V2D,NPOIN,PI,THETAC)
 !     radians to  degres
       DO I=1,NPOIN
         THETAC%R(I)=THETAC%R(I)*180/PI
@@ -244,10 +257,10 @@
       IF(HOULE) THEN
 !       Forcing done inside gaia, set through the steering file
         IF(UW%TYPR.NE.'Q') THEN
-        CALL CALCUW_GAIA(UW%R,HN%R,HW%R,TW%R,GRAV,NPOIN,TYPE_HOULE)
+        CALL CALCUW(UW%R,HN%R,HW%R,TW%R,GRAV,NPOIN,TYPE_HOULE)
         ELSE
 !         Monochromatic wave forcing: UW has just been calculated
-!         in CALCUW_GAIA
+!         in CALCUW
           IF(TYPE_HOULE.EQ.1)THEN
             CONTINUE
 !           Coupling with TOMAWAC (irregular waves)

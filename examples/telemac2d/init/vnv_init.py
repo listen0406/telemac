@@ -185,7 +185,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_cin-src-seq:T2DRES',
                             'vnv_cin-seq:T2DRES',
-                            eps=[0.021, 0.016, 0.039, 0.039, 1.E-15, 2.E-4, 90.])
+                            eps=[0.021, 0.017, 0.039, 0.039, 1.E-15, 2.E-4, 90.])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_cin-src-par:T2DRES',

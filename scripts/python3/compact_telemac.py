@@ -1,34 +1,21 @@
 #!/usr/bin/env python3
 """@author TELEMAC-MASCARET Consortium
 
-   @brief Genration of compacted file from sources, configuration, examples
-
+   @brief Generation of compacted file from sources, configuration, examples
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
-from os import path, sep
+import shutil
 import sys
-from shutil import copytree, ignore_patterns
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
-# ~~> dependencies towards other pytel/modules
-from utils.files import create_directories, remove_directories, \
-                        tel_zip, copy_file
-from utils.messages import git_banner
+from os import path, sep
+
+from config import CFGS, add_config_argument, update_config
 from utils.exceptions import TelemacException
-from config import add_config_argument, update_config, CFGS
-
-# _____             ________________________________________________
-# ____/ MAIN CALL  /_______________________________________________/
-#
-
-__author__ = "Sebastien E. Bourban; Noemie Durand"
-__date__ = "$19-Jul-2010 08:51:29$"
+from utils.files import create_directories, tel_zip
+from utils.messages import git_banner
 
 
 def main():
-    """ Main function of compactTELEMAC """
+    """ Main function of compact_telemac.py """
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nLoading Options and Configurations\n'+72*'~'+'\n')
@@ -81,7 +68,7 @@ Compact the TELEMAC system files, into various archived:\n
     zip_ext = cfg['ZIPPER']
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ srcOnlly is independent of config ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# ~~~~ src_only is independent of config ~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if options.src_only:
         # ~~> create the archive directory
         if options.archive_name != '':
@@ -91,24 +78,24 @@ Compact the TELEMAC system files, into various archived:\n
         print('\n\nArchive ' + archive_name + '\n'+'~'*72+'\n')
         tmp_dir = path.join(root_dir, archive_name)
         if path.exists(tmp_dir):
-            remove_directories(tmp_dir)
+            shutil.rmtree(tmp_dir)
         create_directories(tmp_dir)
         # ~~> copy the content of the following dirs into the archive directory
         dirs = ['optionals', 'scripts', 'sources', 'documentation', 'configs']
         for pid in dirs:
             input_path = path.join(root_dir, pid)
             output_path = input_path.replace(root_dir, tmp_dir)
-            copytree(input_path, output_path,
-                     ignore=ignore_patterns('.git', '*.pyc'))
+            shutil.copytree(input_path, output_path,
+                     ignore=shutil.ignore_patterns('.git', '*.pyc'))
             print('    +> '+input_path)
         # ~~> copy the following files into the archive directory
         files = ['NEWS.txt', 'README.txt']
         for pid in files:
             input_path = path.join(root_dir, pid)
             output_path = input_path.replace(root_dir, tmp_dir)
-            copy_file(input_path, output_path)
+            shutil.copy2(input_path, output_path)
             print('    +> '+input_path)
-        # ~~> prepare an empty diretory for future builds
+        # ~~> prepare an empty directory for future builds
         pid = path.join(root_dir, 'builds')
         output_path = pid.replace(root_dir, tmp_dir)
         create_directories(output_path)
@@ -117,7 +104,7 @@ Compact the TELEMAC system files, into various archived:\n
         tel_zip(archive_name, tmp_dir, zip_ext)
         # ~~> cleaning the archive directory
         print('\n... now cleaning ')
-        remove_directories(tmp_dir)
+        shutil.rmtree(tmp_dir)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ examplesOnly is independent of config ~~~~~~~~~~~~~~~~~~~~~~~
@@ -130,22 +117,22 @@ Compact the TELEMAC system files, into various archived:\n
         print('\n\nArchive ' + archive_name + '\n'+'~'*72+'\n')
         tmp_dir = path.join(root_dir, archive_name)
         if path.exists(tmp_dir):
-            remove_directories(tmp_dir)
+            shutil.rmtree(tmp_dir)
         create_directories(tmp_dir)
         # ~~> copy the content of the following dir into the archive directory
         dirs = ['examples']
         for pid in dirs:
             input_path = path.join(root_dir, pid)
             output_path = input_path.replace(root_dir, tmp_dir)
-            copytree(input_path, output_path,
-                     ignore=ignore_patterns('.git', '*.pyc'))
+            shutil.copytree(input_path, output_path,
+                     ignore=shutil.ignore_patterns('.git', '*.pyc'))
             print('    +> '+input_path)
         # ~~> zipping the archive directory
         print('\n... now packaging ' + archive_name)
         tel_zip(archive_name, tmp_dir, zip_ext)
         # ~~> cleaning the archive directory
         print('\n... now cleaning ')
-        remove_directories(tmp_dir)
+        shutil.rmtree(tmp_dir)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
@@ -173,7 +160,7 @@ Compact the TELEMAC system files, into various archived:\n
             print('\n\nArchive ' + archive_name + '\n'+'~'*72+'\n')
             tmp_dir = path.join(root_dir, archive_name)
             if path.exists(tmp_dir):
-                remove_directories(tmp_dir)
+                shutil.rmtree(tmp_dir)
             create_directories(tmp_dir)
             # ~~> copy the content of the following dir
             # into the archive directory
@@ -181,18 +168,18 @@ Compact the TELEMAC system files, into various archived:\n
             for pid in dirs:
                 input_path = path.join(root_dir, pid)
                 output_path = input_path.replace(root_dir, tmp_dir)
-                copytree(input_path, output_path,
-                         ignore=ignore_patterns('.git', '*.pyc'))
+                shutil.copytree(input_path, output_path,
+                         ignore=shutil.ignore_patterns('.git', '*.pyc'))
                 print('    +> '+input_path)
             # ~~> zipping the archive directory
             print('\n... now packaging ' + cfgname)
             tel_zip(cfgname, tmp_dir, cfg['ZIPPER'])
             # ~~> cleaning the archive directory
             print('\n... now cleaning ')
-            remove_directories(tmp_dir)
+            shutil.rmtree(tmp_dir)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# ~~~~ Success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
 
     sys.exit(0)

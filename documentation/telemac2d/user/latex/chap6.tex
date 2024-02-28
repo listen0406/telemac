@@ -275,7 +275,7 @@ wishes to dissipate and the mean angular velocity of the recirculation).
 It should also be noted that a value which results in the dissipation of eddies
 smaller than two mesh cells has virtually no effect on the computation.
 
-\telemac{2D} makes it possibile to have a coefficient that varies in time and
+\telemac{2D} makes it possible to have a coefficient that varies in time and
 space.
 This is defined in the \telfile{CORVIS} subroutine.
 This subroutine gives information on the geometry and basic hydrodynamic
@@ -393,7 +393,7 @@ Some parameters are common with the $k-\epsilon$ model's ones.
 influence of a wind blowing on the water surface.
 The force induced by wind is considered in the same way as the friction effect
 on the bottom.
-The following force is consequentely added to the right handside term of the
+The following force is consequently added to the right handside term of the
 momentum equation:
 \begin{equation}
 F_x = \frac{1}{h} \frac{\rho_{air}}{\rho_{water}}a_{wind}U_{wind}\sqrt{U^2_{wind}+V^2_{wind}},
@@ -435,15 +435,49 @@ WINDX and WINDY (for $x$ and $y$ wind velocity components) are to be written
 in the headline of this file (see the section 3.1 of the \waqtel user manual),
 
 \item 3: wind is variable in time and space, this option is not
-implemented as there are multiple choices of implementation.
+implemented for \telkey{ASCII ATMOSPHERIC DATA FILE}
+as there are multiple choices of implementation.
 In this case, the user must program him/herself the \telfile{METEO} subroutine.
-If the \telkey{ASCII ATMOSPHERIC DATA FILE} or the
-\telkey{BINARY ATMOSPHERIC DATA FILE} does not follow the format expected by the
+If the \telkey{ASCII ATMOSPHERIC DATA FILE}
+does not follow the format expected by the
 \telfile{METEO\_TELEMAC} module and implementation is required to handle them
 outside this module, the keyword \telkey{FREE FORMAT FOR ATMOSPHERIC DATA FILE}
 has to be set to YES (default = NO).
 An example of implementation is given in validation test case ``wind\_txy''
 (in folder examples/telemac2d/wind\_txy).
+
+If using a \telkey{BINARY ATMOSPHERIC DATA FILE} not following the format
+expected by the \telfile{METEO\_TELEMAC} module and implementation is
+required to handle them outside this module, the keyword
+\telkey{FREE FORMAT FOR ATMOSPHERIC DATA FILE} has to be set to YES.
+Until release 8.4, for the validation test case ``wind\_txy'' (in folder
+examples/telemac2d/wind\_txy), it has to be done that way but since release
+8.5, no specific personal implementation is to be done by user provided that
+variables names for wind, pressure and air temperature (+ other meteo data
+common with \waqtel, see \waqtel user manual) are among WINDX, WINDY, WINDS,
+WINDD, PATM, TAIR.
+The name of the variables can be changed in the
+\telkey{BINARY ATMOSPHERIC DATA FILE} by running:\\
+run\_telfile.py alter --rename 'old name var=new name var' name\_bin\_meteo\_file \\
+one variable by one variable e.g.
+Reference times are to be added in the keywords
+\telkey{ORIGINAL DATE OF TIME} and \telkey{ORIGINAL HOUR OF TIME}
+and \telkey{FREE FORMAT FOR ATMOSPHERIC DATA FILE} let to its default value
+(= NO).
+Last, but not least for big files, time of interpolation of
+\telkey{BINARY ATMOSPHERIC DATA FILE} has been optimised since release 8.5
+when using \telfile{METEO\_TELEMAC} module.
+
+For users who still want to use the old way with subroutines
+\telfile{METEO\_FROM\_BINARY\_FILE}, \telfile{METEO\_SET\_VAR\_NAMES} and
+\telfile{READ\_BIN\_2D} in particular who do not want to change the format
+of the \telkey{BINARY ATMOSPHERIC DATA FILE} (e.g. the name of
+the wind and pressure variables), it is still possible by adding these
+3 subroutines + modified \telfile{METEO} subroutine in \telkey{FORTRAN FILE}
+as done for wind\_txy/t2d\_wind\_txy\_bin\_old.cas and
+user\_fortran-bin\_old folder.
+In that case, set the keyword \telkey{FREE FORMAT FOR ATMOSPHERIC DATA FILE}
+to YES.
 \end{itemize}
 
 The coefficient of wind influence hides complex phenomena.

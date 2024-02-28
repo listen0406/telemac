@@ -6,44 +6,26 @@
      & NDP,NPOIN,NELEM,NELMAX,MESH)
 !
 !***********************************************************************
-!  PROGICIEL : STBTEL V5.2   10/02/93    J.M. JANIN   (LNH)
+! STBTEL  V5P2
 !***********************************************************************
 !
 !brief  Building the table of boundary segments
 !
-
-!history  S.E.BOURBAN (HRW)
-!+        21/03/2017
-!+        V7P3
-!+   Replacement of the DATA declarations by the PARAMETER associates
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |    NBOR        |<-- | TABLEAU DES POINTS DE BORD                   |
-! |    IFABOR      | -->| TABLEAU DES VOISINS DES FACES.               |
-! |    IKLE        | -->| NUMEROS GLOBAUX DES POINTS DE CHAQUE ELEMENT |
-! |    NCOLOR      | -->| TABLEAU DES COULEURS DES POINTS              |
-! |    NCOLFR      |<-- | TABLEAU DES COULEURS DES POINTS DE BORD      |
-! |    TRAV1       |<-->| TABLEAU DE TRAVAIL                           |
-! |    NPTFR       |<-- | NOMBRE DE POINTS DE BORD
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        | -->| TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       | -->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       | -->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |________________|____|______________________________________________|
-!  MODE: -->(DONNEE NON MODIFIEE),<--(RESULTAT),<-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR : STBTEL
-! APPEL DE : -
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| NBOR     |<--| Array of boundary node numbers
+!| IFABOR   |-->| Array of neighbouring elements for each side
+!| IKLE     |-->| Connectivity
+!| NCOLOR   |-->| Array of node colours
+!| NCOLFR   |<--| Array of boundary node colours
+!| TRAV1    |<->| Working array
+!| NPTFR    |<--| Number of boundary nodes
+!| MESH     |-->| Elements types
+!| NDP      |-->| Number of nodes per element
+!| NPOIN    |-->| Total number of nodes
+!| NELEM    |-->| Total number of elements
+!| NELMAX   |-->| Actual size of arrays associated to elements
+!|          |   | (nelmax = nelem + 0.2*nelem)
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -71,7 +53,7 @@
       DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-6
 !
 !=======================================================================
-! INITIALISATION
+!     INITIALISATION
 !=======================================================================
 !
       SOMSUI(NDP) = 1
@@ -83,7 +65,7 @@
       ENDIF
 !
 !=======================================================================
-! RECHERCHE DES ARETES DE BORD,NUMEROTEES DE 1 A NPTFR
+!     LOOK FOR BOUNDARY SEGMENTS, NUMBERED FROM 1 TO NPTFR
 !=======================================================================
 !
       NPTFR = 0
@@ -98,8 +80,8 @@
       ENDDO
 !
 !=======================================================================
-! ON VERIFIE QUE CHAQUE POINT N'APPARAIT QUE DEUX FOIS
-! ( UNE FOIS COMME NOEUD 1 , UNE FOIS COMME NOEUD 2 )
+!     CHECKING THAT EACH NODE APPEARES ONLY TWICE
+!     ( ONCE AS NODE 1 , ONCE AS NODE 2 )
 !=======================================================================
 !
       IERROR = 0
@@ -130,10 +112,10 @@
       ENDIF
 !
 !=======================================================================
-! RANGEMENT DES ARETES DE BORD BOUT A BOUT.
-! ON COMMENCE ARBITRAIREMENT PAR LE POINT LE PLUS SUD-OUEST
-! ( PUIS LE PLUS SUD SI CONFLIT ) AFIN D'ETRE SUR DE COMMENCER
-! SUR LE CONTOUR ET NON SUR UNE ILE |||
+!     SORTING BOUNDARY SEGMENTS BOUT A BOUT.
+!     WE START ARBITRARILY BY THE NODE FARTHERS TO THE SOUTH-WEST
+!     ( OR THE SOUTHERLY NODE IF CONFLICT ) TO ENSURE THE START IS ON
+!     THE DOMAINE BOUNDARY AND NOT ON AN ISLAND
 !=======================================================================
 !
       SOM2 = X(1) + Y(1)
@@ -170,8 +152,8 @@
         SWAP = .FALSE.
 !
 !=======================================================================
-! RECHERCHE DE L'ARETE DONT LE PREMIER NOEUD EST IDENTIQUE AU SECOND
-! DE L'ARETE PRECEDENTE
+!     LOOKING OFR THE BOUDNARY SEGMENT HAVING ITS FIRST NODE IDENTICAL
+!     TO THE SECOND NODE OF THE PREVIOUS BOUNDARY SEGMENT
 !=======================================================================
 !
         DO ISUIV=I,NPTFR
@@ -179,7 +161,7 @@
           IF (TRAV1(ISUIV,1).EQ.TRAV1(I-1,2)) THEN
 !
 !=======================================================================
-! PERMUTATION DES ARETES DE NUMEROS I+1 ET ISUIV
+!     SWAPPING SEGMENTS BETWEEN NUMBERS I+1 AND ISUIV
 !=======================================================================
 !
             NOEUD1 = TRAV1(ISUIV,1)
@@ -199,15 +181,15 @@
         IF(SWAP) CYCLE
 !
 !=======================================================================
-! SI ON NE TROUVE PAS DE POINT SUIVANT : ON VERIFIE QUE LE DERNIER POINT
-! TROUVE EST IDENTIQUE AU PREMIER , DANS CE CAS ON EST EN PRESENCE D'UNE
-! ILE ET ON ITERE LE PROCESSUS GLOBAL
+!       IF THE FOLLOWING NODE INDEX IS NOT FOUND WE CHECK THAT THE LAST
+!       FOUND NODE IS IDENTICAL TO THE FIRST, THERFORE CLOSING THE
+!       POLYGON AND CARRYING ON WITH THE NEXT POLYGON
 !=======================================================================
 !
         IF (TRAV1(NILE,1).NE.TRAV1(I-1,2)) THEN
 !
 !=======================================================================
-! SINON IL Y A ERREUR
+!       OTHERWISE THERE IS AN ERROR
 !=======================================================================
 !
           WRITE(LU,4500) TRAV1(I-1,2)
@@ -225,7 +207,7 @@
       ENDDO! ISUIV
 !
 !=======================================================================
-! ON VERIFIE QUE LA DERNIERE ILE EST FERMEE
+!     CHECKING TAHT THE LAST RECORD LINE IS CLOSED
 !=======================================================================
 !
       IF (TRAV1(NILE,1).NE.TRAV1(NPTFR,2)) THEN
@@ -245,8 +227,8 @@
  5600 FORMAT(1X,'NUMBER OF ISLANDS              : ',I5)
 !
 !=======================================================================
-! REMPLISSAGE DU TABLEAU NBOR ET STOCKAGE DE LA COULEUR DES POINTS DE
-! BORD DANS LE TABLEAU NCOLFR
+!     SETTING THE ARRAY NBOR AND
+!     SAVING COLOURS FOR BOUDARY NODES IN NCOLFR
 !=======================================================================
 !
       DO I=1,NPTFR

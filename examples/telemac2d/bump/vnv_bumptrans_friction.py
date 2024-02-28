@@ -72,6 +72,30 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
         #======================================================================
+        # PSI PC1 run
+        cas = TelemacCas('t2d_bumptrans_friction_FE.cas', get_dico('telemac2d'))
+        cas.set('TYPE OF ADVECTION', [5, 5])
+        cas.set('TREATMENT OF THE LINEAR SYSTEM', 2)
+        # SCHEME OPTION FOR ADVECTION OF VELOCITY:
+        # 1: NONE / 2:COR1 / 3:COR2 / 4:LIPS
+        cas.set('SCHEME OPTION FOR ADVECTION OF VELOCITIES', 2)
+        self.add_study('pc1_seq', 'telemac2d',\
+            't2d_bumptrans_friction_FE.cas', cas=cas)
+        del cas
+
+        #======================================================================
+        # PSI PC2 run
+        cas = TelemacCas('t2d_bumptrans_friction_FE.cas', get_dico('telemac2d'))
+        cas.set('TYPE OF ADVECTION', [5, 5])
+        cas.set('TREATMENT OF THE LINEAR SYSTEM', 2)
+        # SCHEME OPTION FOR ADVECTION OF VELOCITY:
+        # 1: NONE / 2:COR1 / 3:COR2 / 4:LIPS
+        cas.set('SCHEME OPTION FOR ADVECTION OF VELOCITIES', 3)
+        self.add_study('pc2_seq', 'telemac2d',\
+            't2d_bumptrans_friction_FE.cas', cas=cas)
+        del cas
+
+        #======================================================================
         # NERD run
         cas = TelemacCas('t2d_bumptrans_friction_FE.cas', get_dico('telemac2d'))
         cas.set('TYPE OF ADVECTION', [14, 5])

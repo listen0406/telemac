@@ -2,7 +2,7 @@
                     SUBROUTINE QBREK3
 !                   *****************
 !
-     &( TSTOT , F     , FCAR  , VARIAN, NF    , NDIRE, NPOIN2)
+     &( TSTOT , F     , FCAR  , VARIAN, NF    , NDIRE, NPOIN2,DT)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   23/06/2011
@@ -52,21 +52,22 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : PISUR2, DEUPI, ALFARO, GAMARO,
-     &  GAM2RO, IEXPRO, IDISRO, DEPTH, BETABR
+     &  GAM2RO, IEXPRO, IDISRO, DEPTH, BETABR, DISSIP_BREAK, DFREQ, 
+     &  DEUPI, CALC_DISSIP
       USE INTERFACE_TOMAWAC, EX_QBREK3 => QBREK3
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)   ::  NF    , NDIRE , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NDIRE,NF),DT
       DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2), FCAR(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: TSTOT(NPOIN2,NDIRE,NF)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  JP    , IFF   , IP
-      DOUBLE PRECISION COEF1 , COEF2 , SEUIL
+      DOUBLE PRECISION COEF1 , COEF2 , SEUIL, AUX
       DOUBLE PRECISION A     , XM    , SIGMA , BX    , FN
 !
 !.....EXTERNAL FUNCTIONS
@@ -104,6 +105,18 @@
      &             +BETABR(IP)*F(IP,JP,IFF)
             ENDDO               ! JP
           ENDDO                 ! IFF
+!
+!....CALCULATE BREAKING DISSPATION (ignoring effect of high frequency tale)
+!
+          IF (CALC_DISSIP) THEN
+            DO IFF = 1,NF
+              AUX=DFREQ(IFF)*DEUPI/FLOAT(NDIRE)*DT
+              DO JP = 1,NDIRE
+                DISSIP_BREAK%R(IP) = DISSIP_BREAK%R(IP) +
+     &            AUX*BETABR(IP)*F(IP,JP,IFF)
+              ENDDO ! JP
+            ENDDO ! IFF
+          ENDIF
         ENDDO ! IP
 !
       ELSE
@@ -122,6 +135,18 @@
      &             +BETABR(IP)*F(IP,JP,IFF)
             ENDDO               ! JP
           ENDDO                 ! IFF
+!
+!....CALCULATE BREAKING DISSPATION (ignoring effect of high frequency tale)
+!
+          IF (CALC_DISSIP) THEN
+            DO IFF = 1,NF
+              AUX=DFREQ(IFF)*DEUPI/FLOAT(NDIRE)*DT
+              DO JP = 1,NDIRE
+                DISSIP_BREAK%R(IP) = DISSIP_BREAK%R(IP) +
+     &            AUX*BETABR(IP)*F(IP,JP,IFF)
+              ENDDO ! JP
+            ENDDO ! IFF
+          ENDIF
         ENDDO ! IP
       ENDIF
 !

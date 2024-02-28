@@ -81,6 +81,7 @@
       USE INTERFACE_TELEMAC3D, EX_CONDIM => CONDIM
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
+      USE METEO_TELEMAC, ONLY: PATMOS
       USE BIEF
       USE TPXO
 !
@@ -96,9 +97,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!     ORIGIN OF TIME
+!     ORIGIN OF TIME USING THE KEYWORD INITIAL TIME FROM V8P5
 !
-      IF(.NOT.SUIT2) AT = 0.D0
+      IF(.NOT.SUIT2) AT = AT0
 !
 !     INITIALISES H, THE WATER DEPTH
 !
@@ -129,7 +130,7 @@
      &                    MARDAT,MARTIM,INTMICON,MSL,
      &                    TIDALTYPE,BOUNDARY_COLOUR,ICALHWG,
      &                    I_ORIG,J_ORIG,HMIN_VIT_IC,VITINI_TPXO,
-     &                    VIT_IN_T3DBB2)
+     &                    VIT_IN_T3DBB2,PRESSBC,PATMOS%R,GRAV,RHO0)
         ELSEIF(CDTINI(1:13).EQ.'PARTICULIERES'.OR.
      &         CDTINI(1:10).EQ.'PARTICULAR'.OR.
      &         CDTINI(1:07).EQ.'SPECIAL') THEN
@@ -208,9 +209,20 @@
 !     INITIALISES TRACERS
 !
       IF(NTRAC.GT.0) THEN
-        DO I=1,NTRAC
-          CALL OS( 'X=C     ', X=TA%ADR(I)%P, C=TRAC0(I))
-        ENDDO
+        IF(SUIT2) THEN
+          DO I=1,NTRAC
+            DO IPLAN=1,NPLAN
+              DO J=1,NPOIN2
+                TA%ADR(I)%P%R((IPLAN-1)*NPOIN2+J) =
+     &          TRAV2%ADR(ADR_TRAV2+I)%P%R(J)
+              ENDDO
+            ENDDO
+          ENDDO
+        ELSE
+          DO I=1,NTRAC
+            CALL OS( 'X=C     ', X=TA%ADR(I)%P, C=TRAC0(I))
+          ENDDO
+        ENDIF
       ENDIF
       ! USER FUNCTION
       CALL USER_CONDI3D_TRAC

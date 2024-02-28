@@ -50,6 +50,20 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
         #======================================================================
+        # LIPS run
+        self.add_study('lips_seq',
+                       'telemac2d',
+                       't2d_malpasset-lips.cas')
+        # parallel mode
+        cas = TelemacCas('t2d_malpasset-lips.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('lips_par',
+                       'telemac2d',
+                       't2d_malpasset-lips_par.cas',
+                       cas=cas)
+        del cas
+
+        #======================================================================
         # charac run
         self.add_study('char_seq',
                        'telemac2d',
@@ -137,6 +151,20 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('eria_seq:T2DRES',
                             'eria_par:T2DRES',
                             eps=[8.8, 3.8, 5.3, 5.3, 1.E-15])
+
+        #======================================================================
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('lips_seq:T2DRES',
+                            'f2d_malpasset-lips.slf',
+                            eps=[1.6, 2.3, 1.3, 1.3, 1.E-15])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('lips_par:T2DRES',
+                            'f2d_malpasset-lips.slf',
+                            eps=[1.7, 2.3, 1.4, 1.4, 1.E-15])
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('lips_seq:T2DRES',
+                            'lips_par:T2DRES',
+                            eps=[1.6, 2.3, 1.4, 1.4, 1.E-15])
 
         #======================================================================
         # Comparison with the last time frame of the reference file.

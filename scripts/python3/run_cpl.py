@@ -13,7 +13,7 @@ def check_json(fichier):
     """
     Read json file
     @param fichier (str) path json file of mascaret
-    @return dico (dict) paramater of json file
+    @return dico (dict) parameter of json file
     """
     dico = {}
     try:

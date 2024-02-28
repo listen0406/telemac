@@ -49,6 +49,15 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
         #======================================================================
+        # LIPS run
+        self.add_study('lips_seq', 'telemac2d', 't2d_stoker-lips.cas')
+        # LIPS run in parallel
+        cas = TelemacCas('t2d_stoker-lips.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('lips_par', 'telemac2d', 't2d_stoker-lips_par.cas', cas=cas)
+        del cas
+
+        #======================================================================
         # kin1 run
         self.add_study('kin1_seq', 'telemac2d', 't2d_stoker-kin1.cas')
         # kin1 run in parallel
@@ -91,6 +100,10 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('eria_seq:T2DRES', 'f2d_stoker-eria.slf', eps=[1e-8])
         self.check_epsilons('eria_par:T2DRES', 'f2d_stoker-eria.slf', eps=[1e-8])
         self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES', eps=[1.e-14])
+
+        self.check_epsilons('lips_seq:T2DRES', 'f2d_stoker-lips.slf', eps=[1e-12])
+        self.check_epsilons('lips_par:T2DRES', 'f2d_stoker-lips.slf', eps=[1e-10])
+        self.check_epsilons('lips_seq:T2DRES', 'lips_par:T2DRES', eps=[1.e-10])
 
         self.check_epsilons('kin1_seq:T2DRES', 'f2d_stoker-kin1.slf', eps=[1e-8])
         self.check_epsilons('kin1_par:T2DRES', 'f2d_stoker-kin1.slf', eps=[1e-8])
@@ -154,7 +167,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=(5, 3),
             record=0,
             ylim=[0., 1.2],
-            y_label='h (m)',
+            y_label='$h$ (m)',
             fig_name='img/t2d_stoker_initial_elevation')
 
         #======================================================================
@@ -163,7 +176,7 @@ class VnvStudy(AbstractVnvStudy):
         records = [0, 50, 100, 150, 200]
 
         for idx, record in enumerate(records):
-            time_label = 't={:.2f}'.format(kin1_res.times[record])
+            time_label = '$t$ = {:.2f} s'.format(kin1_res.times[record])
 
             # Plot water depth at different times.
             vnv_plot1d_polylines(\
@@ -171,7 +184,7 @@ class VnvStudy(AbstractVnvStudy):
                 kin1_res,
                 'KIN1',
                 record=record,
-                y_label='h (m)',
+                y_label='$h$ (m)',
                 fig_size=(6, 5),
                 ref_name='ANALYTIC SOL H',
                 fig_name='img/t2d_stoker_kin1_depth_firstobs{}'.format(record),
@@ -183,7 +196,7 @@ class VnvStudy(AbstractVnvStudy):
                 record=record,
                 fig_size=(10, 3),
                 fig_name="img/t2d_stoker_kin1_depth2d_firstobs{}".format(record),
-                cbar_label='Water depth',
+                cbar_label='Water depth (m)',
                 vmin=0.2,
                 vmax=1.,
                 nv=11,
@@ -197,7 +210,7 @@ class VnvStudy(AbstractVnvStudy):
                 kin1_res,
                 'KIN1',
                 record=record,
-                y_label='u (m/s)',
+                y_label='$u$ (m/s)',
                 fig_size=(6, 5),
                 ref_name='ANALYTIC SOL U',
                 fig_name='img/t2d_stoker_kin1_vel_firstobs{}'.format(record),
@@ -211,7 +224,7 @@ class VnvStudy(AbstractVnvStudy):
                     fig_size=(10, 3),
                     fig_name="img/t2d_stoker_kin1_vel2d_firstobs{}".format(record),
                     fig_title=time_label,
-                    cbar_label='Velocity norm',
+                    cbar_label='Velocity norm (m/s)',
                     vmin=0.,
                     vmax=2.,
                     nv=11,
@@ -231,14 +244,14 @@ class VnvStudy(AbstractVnvStudy):
         #----------------------------------------------------------------------
         # Accuracy of free surface (1D slice):
         for idx, record in enumerate(records):
-            time_label = 't={:.2f}'.format(kin1_res.times[record])
+            time_label = '$t$ = {:.2f} s'.format(kin1_res.times[record])
 
             vnv_plot1d_polylines(\
                 'WATER DEPTH',
                 res_list,
                 res_labels,
                 record=record,
-                y_label='h (m)',
+                y_label='$h$ (m)',
                 fig_size=(6, 5),
                 ref_name='ANALYTIC SOL H',
                 fig_name='img/t2d_stoker_H_schemes_comparison_{}'.format(record),
@@ -249,7 +262,7 @@ class VnvStudy(AbstractVnvStudy):
                 res_list,
                 res_labels,
                 record=record,
-                y_label='u (m/s)',
+                y_label='$u$ (m/s)',
                 fig_size=(6, 5),
                 ref_name='ANALYTIC SOL U',
                 fig_name='img/t2d_stoker_U_schemes_comparison_{}'.format(record),
@@ -340,7 +353,7 @@ class VnvStudy(AbstractVnvStudy):
             times_list,
             ec_list,
             res_labels,
-            x_label='t',
+            x_label='$t$ (s)',
             y_label='$E_c$',
             fig_name='img/t2d_stoker_kinetic_energy')
 
@@ -348,7 +361,7 @@ class VnvStudy(AbstractVnvStudy):
             times_list,
             ep_list,
             res_labels,
-            x_label='t',
+            x_label='$t$ (s)',
             y_label='$E_p$',
             fig_name='img/t2d_stoker_potential_energy')
 
@@ -356,7 +369,7 @@ class VnvStudy(AbstractVnvStudy):
             times_list,
             em_list,
             res_labels,
-            x_label='t',
+            x_label='$t$ (s)',
             y_label='$E_m$',
             fig_name='img/t2d_stoker_total_energy')
 
@@ -376,7 +389,7 @@ class VnvStudy(AbstractVnvStudy):
             times_list,
             mass_loss_list,
             res_labels,
-            x_label='t',
+            x_label='$t$ (s)',
             y_label='$M-M_0$',
             fig_name='img/t2d_stoker_mass_balance')
 
@@ -462,8 +475,8 @@ class VnvStudy(AbstractVnvStudy):
             errLinf_H_list,
             res_labels,
             fig_size=size,
-            x_label='t',
-            y_label='Error $L_{\\infty}$ on H',
+            x_label='$t$ (s)',
+            y_label='Error $L^{\\infty}$ on $H$',
             fig_name='img/t2d_stoker_error_Linf_H')
 
         vnv_plot1d(\
@@ -471,8 +484,8 @@ class VnvStudy(AbstractVnvStudy):
             errLinf_U_list,
             res_labels,
             fig_size=size,
-            x_label='t',
-            y_label='Error $L_{\\infty}$ on U',
+            x_label='$t$ (s)',
+            y_label='Error $L^{\\infty}$ on $U$',
             fig_name='img/t2d_stoker_error_Linf_U')
 
         vnv_plot1d(\
@@ -480,8 +493,8 @@ class VnvStudy(AbstractVnvStudy):
             errLinf_V_list,
             res_labels,
             fig_size=size,
-            x_label='t',
-            y_label='Error $L_{\\infty}$ on V',
+            x_label='$t$ (s)',
+            y_label='Error $L^{\\infty}$ on $V$',
             fig_name='img/t2d_stoker_error_Linf_V')
 
         # Error L1 timeseries from file:
@@ -490,8 +503,8 @@ class VnvStudy(AbstractVnvStudy):
             errL1_H_list,
             res_labels,
             fig_size=size,
-            x_label='t',
-            y_label='Error $L_1$ on H',
+            x_label='$t$ (s)',
+            y_label='Error $L^1$ on $H$',
             fig_name='img/t2d_stoker_error_L1_H')
 
         vnv_plot1d(\
@@ -499,8 +512,8 @@ class VnvStudy(AbstractVnvStudy):
             errL1_U_list,
             res_labels,
             fig_size=size,
-            x_label='t',
-            y_label='Error $L_1$ on U',
+            x_label='$t$ (s)',
+            y_label='Error $L^1$ on $U$',
             fig_name='img/t2d_stoker_error_L1_U')
 
         vnv_plot1d(\
@@ -508,8 +521,8 @@ class VnvStudy(AbstractVnvStudy):
             errL1_V_list,
             res_labels,
             fig_size=size,
-            x_label='t',
-            y_label='Error $L_1$ on V',
+            x_label='$t$ (s)',
+            y_label='Error $L^1$ on $V$',
             fig_name='img/t2d_stoker_error_L1_V')
 
         # Error L2 timeseries from file:
@@ -518,8 +531,8 @@ class VnvStudy(AbstractVnvStudy):
             errL2_H_list,
             res_labels,
             fig_size=size,
-            x_label='t',
-            y_label='Error $L_2$ on H',
+            x_label='$t$ (s)',
+            y_label='Error $L^2$ on $H$',
             fig_name='img/t2d_stoker_error_L2_H')
 
         vnv_plot1d(\
@@ -527,8 +540,8 @@ class VnvStudy(AbstractVnvStudy):
             errL2_U_list,
             res_labels,
             fig_size=size,
-            x_label='t',
-            y_label='Error $L_2$ on U',
+            x_label='$t$ (s)',
+            y_label='Error $L^2$ on $U$',
             fig_name='img/t2d_stoker_error_L2_U')
 
         vnv_plot1d(\
@@ -536,8 +549,8 @@ class VnvStudy(AbstractVnvStudy):
             errL2_V_list,
             res_labels,
             fig_size=size,
-            x_label='t',
-            y_label='Error $L_2$ on V',
+            x_label='$t$ (s)',
+            y_label='Error $L^2$ on $V$',
             fig_name='img/t2d_stoker_error_L2_V')
 
         # Bar plots of time integrated errors
@@ -549,9 +562,9 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar(\
             errors_H_tf,
             fig_size=size,
-            legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+            legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
             x_labels=res_labels,
-            fig_title='Errors on H integrated in time',
+            fig_title='Errors on $H$ integrated in time',
             y_scale='log',
             fig_name="img/t2d_stoker_errors_timeintegral_H",
             annotate=True)
@@ -559,9 +572,9 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar(\
             errors_U_tf,
             fig_size=size,
-            legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+            legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
             x_labels=res_labels,
-            fig_title='Errors on U integrated in time',
+            fig_title='Errors on $U$ integrated in time',
             y_scale='log',
             fig_name="img/t2d_stoker_errors_timeintegral_U",
             annotate=True)
@@ -569,9 +582,9 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar(\
             errors_V_tf,
             fig_size=size,
-            legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+            legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
             x_labels=res_labels,
-            fig_title='Errors on V integrated in time',
+            fig_title='Errors on $V$ integrated in time',
             y_scale='log',
             fig_name="img/t2d_stoker_errors_timeintegral_V",
             annotate=True)
@@ -681,9 +694,9 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar(\
             errors_H_tf,
             fig_size=(10, 4),
-            legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+            legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
             x_labels=res_labels,
-            fig_title='Errors on H at $t=T$',
+            fig_title='Errors on $H$ at $t = T$',
             y_scale='log',
             fig_name="img/t2d_stoker_errors_H_tf",
             annotate=True)
@@ -691,9 +704,9 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar(\
             errors_U_tf,
             fig_size=(10, 4),
-            legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+            legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
             x_labels=res_labels,
-            fig_title='Errors on U at $t=T$',
+            fig_title='Errors on $U$ at $t = T$',
             y_scale='log',
             fig_name="img/t2d_stoker_errors_U_tf",
             annotate=True)
@@ -701,9 +714,9 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar(\
             errors_V_tf,
             fig_size=(10, 4),
-            legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+            legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
             x_labels=res_labels,
-            fig_title='Errors on V at $t=T$',
+            fig_title='Errors on $V$ at $t = T$',
             y_scale='log',
             fig_name="img/t2d_stoker_errors_V_tf",
             annotate=True)
