@@ -1,6 +1,8 @@
 Release V8P5R1 (14/11/2024)
 ===========================
- 
+TOMAWAC: Correct the water depth at the initialisation of a hotstart in
+case TELEMAC-2D would provide a water depth null in its file. 
+
 TELEMAC-2D: fix use of work arrays in preres_telemac2d to store celerity and
 free surface rather than FU and FV as preres_telemac2d is called early in the
 time loop when coupling with GAIA
