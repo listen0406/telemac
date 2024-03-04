@@ -1,5 +1,10 @@
 Latest developments on main
 ===========================
+PYTHON / PRETEL: Optimised time for creation ATM forcing (pretel/generate_atm.py)
+
+PYTHON / PARTEL: added support for global meshes, for CLI creation (pretel/extract_contour.py)
+and PARALLELISATION (utils/partel.F).
+
 TOMAWAC: Correct the water depth at the initialisation of a hotstart in
 case TELEMAC-2D would provide a water depth null in its file. 
 
