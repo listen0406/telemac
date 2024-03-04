@@ -3,13 +3,14 @@
    @brief Refine a SERAFIN mesh
 """
 
-import sys
 import os
 import subprocess as sp
+import sys
 
-from execution.telemac_cas import TelemacCas
-from data_manip.extraction.shapefile_reader import read_shape_data
 import numpy as np
+
+from data_manip.extraction.shapefile_reader import read_shape_data
+from execution.telemac_cas import TelemacCas
 
 
 def run_refine(input_file, output_file, root_dir, bnd_file, zone_gis_file=None):
@@ -72,12 +73,8 @@ def run_refine(input_file, output_file, root_dir, bnd_file, zone_gis_file=None):
     tel_cas.write(cas_name)
     del(tel_cas)
 
-    # Running stbtel
-    path_stbtel = "stbtel.py"
-    if root_dir is not None:
-        path_stbtel = os.path.join(root_dir, "scripts",
-                                   "python3", path_stbtel)
-    stbtel_args = [path_stbtel, cas_name, "--mpi"]
+    # Running STBTEL
+    stbtel_args = ["stbtel.py", cas_name, "--mpi"]
     if root_dir is not None:
         stbtel_args += ["-r", root_dir]
     print("Calling: " + " ".join(stbtel_args))
