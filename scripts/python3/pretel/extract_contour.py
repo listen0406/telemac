@@ -186,7 +186,7 @@ def sorting_boundary(tel, first_pt_idx, connectivity_bnd_elt, clockwise=True):
 
 def create_shifted_paths(path):
     """
-    Function that duplicate paths across the -180/180 meridian.
+    Duplicate paths across the -180/180 meridian.
     This allows to find right inside / outside points in sorting_boundary function
 
     @param path (mpltPath.Path) a mpltPath.Path object
@@ -204,7 +204,7 @@ def create_shifted_paths(path):
     right_path_vertices[:, 0] = np.where(right_path_vertices[:, 0] < -50,
                                          right_path_vertices[:, 0] + 360,
                                          right_path_vertices[:, 0])
-    # -50 because of eurasia: we don't want to ahve path that jump across the -180/180°
+    # -50 because of Eurasia: we don't want to have a path that jumps across the -180/180°
     # so we choose a meridian that does not touch separate the left from the right part
     left_path = mpltPath.Path(left_path_vertices)
     right_path = mpltPath.Path(right_path_vertices)

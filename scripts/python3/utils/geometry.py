@@ -43,7 +43,26 @@ from scipy.spatial import cKDTree
 # ____/ General Toolbox /__________________________________________/
 #
 
-def get_weights(in_xy, out_xy, d=2):
+def get_weights(in_xy, out_xy, d = 2):
+    """
+    Triangulate an output mesh based on a set of input points and return the
+    corresponding barycentric weights.
+
+    Parameters
+    ----------
+    @param in_xy (np.ndarray): Nx2 array of input point coordinates.
+    @param out_xy (np.ndarray): Nx2 array of output point coordinates.
+    @param d (int): Dimension of the input points, by default 2.
+
+    @returns (4-uple): (vert, wgts, out_idx_out, in_idx_out), with:
+        vert (np.ndarray): Nx3 array of triangle vertices.
+        wgts (np.ndarray): Nx3 array of barycentric weights.
+        out_idx_out (np.ndarray): Boolean array indicating which points
+            are outside the input mesh.
+        in_idx_out (np.ndarray): Index array of the nearest input points
+            for points outside the input mesh.
+
+    """
     t = Delaunay(in_xy) # triangulate output mesh
     s = t.find_simplex(out_xy) 
     vert = np.take(t.simplices, np.maximum(s, 0), axis=0)  # Use max to avoid negative indices
@@ -63,6 +82,22 @@ def get_weights(in_xy, out_xy, d=2):
 
 
 def interp(values, vtx, wts, out_idx_out, in_idx_out):
+    """
+    Interpolate values using barycentric coordinates and weights
+
+    Parameters
+    ----------
+    @param values (np.ndarray): Array of values to be interpolated.
+    @param vtx (np.ndarray): Array of vertex indices.
+    @param wts (np.ndarray): Array of barycentric weights.
+    @param out_idx_out (np.ndarray): Boolean array indicating which points
+        are outside the input mesh.
+    @param in_idx_out (np.ndarray): Index array of the nearest input points
+        for points outside the input mesh.
+
+    @return (np.ndarray): Interpolated values
+
+    """
     res = np.einsum('nj,nj->n', np.take(values, vtx), wts)
     if in_idx_out is not None:
         res[out_idx_out] = values[in_idx_out]

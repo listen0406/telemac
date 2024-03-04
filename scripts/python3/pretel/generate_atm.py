@@ -30,7 +30,7 @@ from utils.exceptions import TelemacException
 from data_manip.conversion.convert_utm import to_latlon
 from data_manip.formats.selafin import Selafin
 from data_manip.extraction.parser_selafin import \
-                  subset_variables_slf, get_value_history_slf
+                  subset_variables_slf
 from pretel.meshes import xys_locate_mesh
 from utils.geometry import get_weights, interp
 
@@ -198,10 +198,10 @@ def generate_atm(geo_file, slf_file, atm_file, ll2utm):
     # Read / Write data, one time step at a time to support large files
     pbar = ProgressBar(maxval=len(slf.tags['times'])).start()
     for time in range(len(slf.tags['times'])):
-        z = slf.get_values(time)
+        tmp = slf.get_values(time)
         data = []
-        for i, v in zip(*vrs) : 
-            data = np.append(data,[interp(z[i], vert, wgts, u_x, g_x)])        # special cases ?
+        for i, v in zip(*vrs):
+            data = np.append(data,[interp(tmp[i], vert, wgts, u_x, g_x)])
         atm.append_core_time_slf(time)
         atm.append_core_vars_slf(np.reshape(np.transpose(\
                   np.reshape(np.ravel(data),
