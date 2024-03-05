@@ -1,7 +1,6 @@
-#!/usr/bin/env python3
-r"""@author TELEMAC-MASCARET Consortium
+"""@author TELEMAC-MASCARET Consortium
 
-    @brief Run a converions of mesh files using stbtel
+   @brief Provide mesh conversion functions using STBTEL.
 """
 import os
 import subprocess as sp
@@ -16,12 +15,6 @@ except ImportError:
 from execution.telemac_cas import TelemacCas, get_dico
 from utils.exceptions import TelemacException
 
-# _____             ________________________________________________
-# ____/ MAIN CALL  /_______________________________________________/
-#
-
-__author__ = "Yoann Audouin"
-__date__ = "$21-Sep-2012 16:51:09$"
 
 def add_bnd(input_file):
     """
@@ -171,7 +164,7 @@ def run_converter(action, input_file, output_file, root_dir, bnd_file,
             extens = str(ndomains - 1).zfill(5) + '-' + str(idom).zfill(5)
 
         # Treatment in case we are doing a refinement
-        cas_name = 'stb' + extens + ".cas"
+        cas_name = f"stb{extens}.cas"
         cas = TelemacCas(cas_name, get_dico("stbtel"), access='w')
         cas = build_cas(cas, extens, input_format, input_file,
                         output_format, output_file, srf_bnd, debug,
