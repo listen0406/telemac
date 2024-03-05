@@ -5,6 +5,8 @@ import matplotlib.path as mpltPath
 import numpy as np
 
 from data_manip.extraction.telemac_file import TelemacFile
+from utils.progressbar import ProgressBar
+
 
 
 def detecting_boundaries(connectivity_table, npoints):
@@ -21,45 +23,36 @@ def detecting_boundaries(connectivity_table, npoints):
     @return bnd_points (np.array of shape (number of boundary points, 1)) a
     numpy array wich contains indexes of all boundary points of the mesh
     """
-    # Initialize a neighbours list
-    neighbours_stack = np.vstack([connectivity_table[:, [0, 1, 2]],
-                                  connectivity_table[:, [1, 0, 2]],
-                                  connectivity_table[:, [2, 0, 1]]])
-
-    neighbours = defaultdict(list)
-    for neighbour in neighbours_stack:
-        neighbours[neighbour[0]].extend(neighbour[1:])
+    # Building adjacency list from connectivity table
+    adjacency_list = {i: [] for i in range(npoints)}
+    for row in connectivity_table:
+        for i in range(3):
+            adjacency_list[row[i]].extend(row[np.arange(3) != i])
 
     buf = []
     connectivity_bnd_elt = []
 
-    div = (npoints - npoints % 10) // 10
-    if div == 0:
-        div = 1
-
+    pbar = ProgressBar(npoints)
     for i in range(npoints):
-        if i % div == 0:
-            print(i // div * 10, '%')
+        pbar.update(i)
+        # Directly accessing the connections for each point
+        connections = adjacency_list[i]
 
-        connectivity_rows = neighbours[i]
-
-        uniq, count = np.unique(connectivity_rows, return_counts=True)
+        uniq, count = np.unique(connections, return_counts=True)
         temp = uniq[count == 1].tolist()
         buf.extend(temp)
 
-        if temp != []:
-            # to handle overconstrained element
+        if temp:
             if i in temp:
                 temp.remove(i)
             temp.append(i)
             connectivity_bnd_elt.append(temp)
 
-    buf = np.array(buf)
-    connectivity_bnd_elt = np.array(connectivity_bnd_elt)
-
+    pbar.finish()
     bnd_points = np.unique(buf)
 
-    return connectivity_bnd_elt, bnd_points
+    return np.array(connectivity_bnd_elt), bnd_points
+
 
 def detecting_boundaries_with_bnd_file(connectivity_bnd_table, bnd_points):
     """
@@ -166,7 +159,45 @@ def sorting_boundary(tel, first_pt_idx, connectivity_bnd_elt, clockwise=True):
 
     return bnd
 
-def sorting_boundaries(tel, bnd_points, connectivity_bnd_elt):
+def create_shifted_paths(path):
+    """
+    Duplicate paths across the -180/180 meridian.
+    This allows to find right inside / outside points in sorting_boundary function
+
+    @param path (mpltPath.Path) a mpltPath.Path object
+    @return left_path (mpltPath.Path) a mpltPath.Path object
+    @return right_path (mpltPath.Path) a mpltPath.Path object
+    """
+    left_path_vertices = path.vertices.copy()
+    right_path_vertices = path.vertices.copy()
+
+    # Shift for the left path
+    left_path_vertices[:, 0] = np.where(left_path_vertices[:, 0] >= -50,
+                                        left_path_vertices[:, 0] - 360,
+                                        left_path_vertices[:, 0])
+    # Shift for the right path
+    right_path_vertices[:, 0] = np.where(right_path_vertices[:, 0] < -50,
+                                         right_path_vertices[:, 0] + 360,
+                                         right_path_vertices[:, 0])
+    # -50 because of Eurasia: we don't want to have a path that jumps across the -180/180°
+    # so we choose a meridian that does not touch separate the left from the right part
+    left_path = mpltPath.Path(left_path_vertices)
+    right_path = mpltPath.Path(right_path_vertices)
+
+    return left_path, right_path
+
+def has_meridian_crossing(path):
+    """
+    Check if the path crosses the -180/180 meridian.
+    Returns True if it crosses, False otherwise.
+    """
+    for point1, point2 in zip(path.vertices[:-1], path.vertices[1:]):
+        if abs(point1[0] - point2[0]) > 180:
+            return True
+    return False
+
+
+def sorting_boundaries(tel, bnd_points, connectivity_bnd_elt, global_ = False):
     """
     Sort boundaries in the case there is islands and detect
     the case of separated domains
@@ -193,7 +224,6 @@ def sorting_boundaries(tel, bnd_points, connectivity_bnd_elt):
     first_pt_idx = get_first_point(tel, bnd_points)
     boundaries.append(sorting_boundary(tel, first_pt_idx, connectivity_bnd_elt))
     if len(boundaries[0]) - 1 == len(bnd_points):
-        print("No islands")
         return boundaries, np.array([]), np.array([])
 
     left_bnd_elt = connectivity_bnd_elt
@@ -201,6 +231,7 @@ def sorting_boundaries(tel, bnd_points, connectivity_bnd_elt):
 
     poly = np.column_stack((tel.meshx[boundaries[0]], tel.meshy[boundaries[0]]))
     path = mpltPath.Path(poly)
+
     for i in range(len(boundaries[j])):
         left_bnd_elt = np.delete(left_bnd_elt, np.where(
             (left_bnd_elt[:, 0] == boundaries[0][i]) |
@@ -212,10 +243,23 @@ def sorting_boundaries(tel, bnd_points, connectivity_bnd_elt):
     left_pts = np.column_stack((tel.meshx[left_pts_idx],
                                 tel.meshy[left_pts_idx]))
 
-    left_pts_idx_inside = left_pts_idx[path.contains_points(left_pts)]
+    if global_ and has_meridian_crossing(path):
+        # For inside points: Union of left and right points
+        left_path, right_path = create_shifted_paths(path)
+        left_pts_idx_inside1 = left_pts_idx[left_path.contains_points(left_pts)]
+        left_pts_idx_inside2 = left_pts_idx[right_path.contains_points(left_pts)]
+        left_pts_idx_inside = np.append(left_pts_idx_inside1, left_pts_idx_inside2)
 
-    left_pts_idx_outside = left_pts_idx[
-        np.invert(path.contains_points(left_pts))]
+        # For outside points: Intersection of left and right points
+        left_pts_idx_outside_left = left_pts_idx[~left_path.contains_points(left_pts)]
+        left_pts_idx_outside_right = left_pts_idx[~right_path.contains_points(left_pts)]
+        left_pts_idx_outside = np.intersect1d(left_pts_idx_outside_left, left_pts_idx_outside_right)
+    else:
+        left_pts_idx_inside = left_pts_idx[
+            path.contains_points(left_pts)]
+        left_pts_idx_outside = left_pts_idx[
+            np.invert(path.contains_points(left_pts))]
+
     if left_pts_idx_outside.size > 0:
         left_bnd_elt_outside = left_bnd_elt[
             np.where(left_bnd_elt[:, 2] == left_pts_idx_outside)]
@@ -249,11 +293,8 @@ def sorting_boundaries(tel, bnd_points, connectivity_bnd_elt):
             left_pts_idx_inside = left_bnd_elt_inside[:, 2]
 
 
-
-
         return boundaries, left_pts_idx_outside, left_bnd_elt_outside
 
-    print("No Islands")
 
     return boundaries, left_pts_idx_outside, left_bnd_elt_outside
 
