@@ -1,6 +1,6 @@
-#!/usr/bin/env python3
 """@author TELEMAC-MASCARET Consortium
-   @brief Refine a SERAFIN mesh
+
+   @brief Refine a SELAFIN mesh using STBTEL.
 """
 
 import os
@@ -10,7 +10,7 @@ import sys
 import numpy as np
 
 from data_manip.extraction.shapefile_reader import read_shape_data
-from execution.telemac_cas import TelemacCas
+from execution.telemac_cas import TelemacCas, get_dico
 
 
 def run_refine(input_file, output_file, root_dir, bnd_file, zone_gis_file=None):
@@ -30,21 +30,7 @@ def run_refine(input_file, output_file, root_dir, bnd_file, zone_gis_file=None):
     output_name, _ = os.path.splitext(output_file)
     # Writting the steering file
     cas_name = 'stb.cas'
-    if root_dir == None:
-        root_dir = os.environ.get('HOMETEL')
-        if root_dir == '':
-            # If root dir is in neither HOMETEL or options
-            # It is computed from the path of the script
-            python_dir = os.path.dirname(os.path.realpath(__file__))
-            root_dir = os.path.dirname(
-                os.path.dirname(os.path.dirname(python_dir)))
-
-    tel_cas = TelemacCas(cas_name,
-                         os.path.join(root_dir,
-                                      "sources",
-                                      "stbtel",
-                                      "stbtel.dico"),
-                         access='w')
+    tel_cas = TelemacCas(cas_name, get_dico("stbtel"), access="w")
 
     tel_cas.set("UNIVERSAL FILE", input_file)
     tel_cas.set("BOUNDARY UNIVERSAL FILE", bnd_file)
