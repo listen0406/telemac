@@ -127,7 +127,7 @@
 !
 !     UPDATES THE WATER DEPTH AT TIME 'AT' IF NOT FOUND IN CURRENT FILE
 !
-!      IF(.NOT.TROUVE(3)) THEN
+!      
       IF(NAMMAB(1:1).NE.' '.OR.NAMMAF(1:1).NE.' ') THEN
 !
         IF(NAMMAB(1:1).NE.' ') THEN
@@ -147,7 +147,7 @@
 !
       ELSEIF (PART.EQ.WAC_FULL_RUN.OR.PART.GE.WAC_API_INIT) THEN
 !
-        IF(NAMCOF(1:1).NE.' '.OR.NAMCOB(1:1).NE.' ') THEN
+        IF(.NOT.TROUVE(3)) THEN
           CALL ANAMAR
         ENDIF
 !
