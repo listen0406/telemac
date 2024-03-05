@@ -1,5 +1,8 @@
 Release V8P5R1 (14/11/2024)
 ===========================
+TOMAWAC: Provide a unique file to read water depth AND current.
+This unique file is the one defined by CURRENT FILE keyword.
+
 TOMAWAC: Correct the water depth at the initialisation of a hotstart in
 case TELEMAC-2D would provide a water depth null in its file. 
 
