@@ -1,6 +1,10 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
+GAIA: fix the index of the EBOR%ADR table given as input to the BEDLOAD_EVOL
+subroutine in bedload_main.f because this table is filled with NSICLA and not
+NSAND.
+
 PYTHON: several fixes to TelemacFile
   - The nplan property now uses the same convention as in Fortran and therefore
   returns 0 for a 2D mesh instead of 1.
