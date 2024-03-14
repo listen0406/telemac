@@ -458,8 +458,12 @@ common with \waqtel, see \waqtel user manual) are among WINDX, WINDY, WINDS,
 WINDD, PATM, TAIR.
 The name of the variables can be changed in the
 \telkey{BINARY ATMOSPHERIC DATA FILE} by running:\\
-run\_telfile.py alter --rename 'old name var=new name var' name\_bin\_meteo\_file \\
+run\_telfile.py alter --rename 'old name var=new name var'
+name\_bin\_meteo\_file\_old name\_bin\_meteo\_file\_new \\
 one variable by one variable e.g.
+(WIND VELOCITY U has to be replaced by WINDX, WIND VELOCITY V has to be replaced
+by WINDY, SURFACE PRESSURE has to be replaced by PATM and AIR TEMPERATURE has to
+be replaced by TAIR).
 Reference times are to be added in the keywords
 \telkey{ORIGINAL DATE OF TIME} and \telkey{ORIGINAL HOUR OF TIME}
 and \telkey{FREE FORMAT FOR ATMOSPHERIC DATA FILE} let to its default value
