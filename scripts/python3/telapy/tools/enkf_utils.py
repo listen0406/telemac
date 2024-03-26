@@ -736,13 +736,15 @@ class EnKF:
                     if flag == 'assim':
                         instr = ' '.join(instr.lower().split())
                         if instr in obs_err.R_rms:
+                            if 'kind' not in obs_err.R_rms[instr][v]:
+                                obs_err.R_rms[instr][v]['kind'] = 'from obs file'
                             if obs_err.R_rms[instr][v]['kind'].lower() == 'proportional':
                                 if not obs_err.R_rms[instr][v]['fixed min']:
                                     obs_err.R_rms[instr][v]['fixed min'] = 0.0
                                 ens_obs[v][t]['std'][i] = max(obs_err.R_rms[instr][v]['coeff']*
                                                               abs(ens_obs[v][t]['val'][i]),
                                                               obs_err.R_rms[instr][v]['fixed min'])
-                            if obs_err.R_rms[instr][v]['kind'].lower() == 'inflate std':
+                            elif obs_err.R_rms[instr][v]['kind'].lower() == 'inflate std':
                                 if not obs_err.R_rms[instr][v]['coeff']:
                                     obs_err.R_rms[instr][v]['coeff'] = 1.0
                                 ens_obs[v][t]['std'][i] *= obs_err.R_rms[instr][v]['coeff']
@@ -825,13 +827,15 @@ class EnKF:
                     if flag == 'assim':
                         instr = ' '.join(instr.lower().split())
                         if instr in obs_pert.R_rms:
+                            if 'kind' not in obs_pert.R_rms[instr][v]:
+                                obs_pert.R_rms[instr][v]['kind'] = 'from obs file'
                             if obs_pert.R_rms[instr][v]['kind'].lower() == 'proportional':
                                 if not obs_pert.R_rms[instr][v]['fixed min']:
                                     obs_pert.R_rms[instr][v]['fixed min'] = 0.0
                                 ens_obs[v][t]['pert'][i] = max(obs_pert.R_rms[instr][v]['coeff']*
                                                               abs(ens_obs[v][t]['val'][i]),
                                                               obs_pert.R_rms[instr][v]['fixed min'])
-                            if obs_pert.R_rms[instr][v]['kind'].lower() == 'inflate std':
+                            elif obs_pert.R_rms[instr][v]['kind'].lower() == 'inflate std':
                                 if not obs_pert.R_rms[instr][v]['coeff']:
                                     obs_pert.R_rms[instr][v]['coeff'] = 1.0
                                 ens_obs[v][t]['pert'][i] = ens_obs[v][t]['std'][i]*obs_pert.R_rms[instr][v]['coeff']
@@ -1349,14 +1353,14 @@ class Control:
             if len(sd['reset background']) != self.ctrl_size or \
                len(self.flatten(sd['reset background'])) != self.full_size:
                 raise ValueError("Inconsistent length of control fields")
-            self.reset_bkg = np.asarray(self.flatten(sd['reset background']),dtype=np.bool)
+            self.reset_bkg = np.asarray(self.flatten(sd['reset background']),dtype=bool)
             self.has_reset_bkg = True
 
         if 'mean analysis run' in sd:
             if len(sd['mean analysis run']) != self.ctrl_size or \
                len(self.flatten(sd['mean analysis run'])) != self.full_size:
                 raise ValueError("Inconsistent length of control fields")
-            self.mean_analysis = np.asarray(self.flatten(sd['mean analysis run']),dtype=np.bool)
+            self.mean_analysis = np.asarray(self.flatten(sd['mean analysis run']),dtype=bool)
             self.has_mean_analysis = True
 
         if self.map_switch:
