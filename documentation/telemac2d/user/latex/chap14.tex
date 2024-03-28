@@ -74,7 +74,8 @@ This calculates a set of tables depending on the latitude of each point.
 To do this, it uses the Cartesian coordinates of each point provided
 in the geometry file, and the latitude of origin point of the mesh
 provided by the user in the steering file with the keyword
-\telkey{LATITUDE OF ORIGIN POINT} (default value = 48 degrees).
+\telkey{LATITUDE OF ORIGIN POINT} (default value = 0 degrees since release 9.0,
+like in \telemac{3D}, old default value = 48 degrees until release 8.5).
 
 By default, \telemac{2D} assumes that the mesh coordinates are given
 in Cartesian coordinates.

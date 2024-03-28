@@ -2396,8 +2396,8 @@ NOM1 = 'SPATIAL PROJECTION TYPE'
 TYPE = INTEGER
 INDEX = 86
 TAILLE = 1
-DEFAUT = 2
-DEFAUT1 = 2
+DEFAUT = 1
+DEFAUT1 = 1
 MNEMO = 'PROTYP'
 CHOIX =
 '1="CARTESIEN, NON GEOREFERENCE"';
@@ -2424,7 +2424,8 @@ Les choix possibles sont :
 Option 2 ou 3 obligatoire pour les coordonnees spheriques.
 Option 3 : latitude et longitude en degres !
 Dans le cas de l''option 3, \telemac{3d} convertit les informations
-latitude/longitude a l''aide de la projection de Mercator.'
+latitude/longitude a l''aide de la projection de Mercator.
+Ancienne valeur par defaut = 2 jusqu en version 8.5.'
 AIDE1 =
 'Specifies the type of spatial projection used
 (for example when using spherical coordinates).
@@ -2437,7 +2438,8 @@ Possible choices are:
 Option 2 or 3 mandatory for spherical coordinates. Option 3: latitude
 and longitude in degrees! When using option 3, the coordinates are
 automatically
-treated by \telemac{3d} using Mercator projection.'
+treated by \telemac{3d} using Mercator projection.
+Old default value = 2 until release 8.5.'
 /
 NOM = 'LATITUDE DU POINT ORIGINE'
 NOM1 = 'LATITUDE OF ORIGIN POINT'
