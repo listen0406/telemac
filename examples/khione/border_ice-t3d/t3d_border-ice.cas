@@ -98,3 +98,6 @@ CLOUD COVER = 0.
 /
 /----------------------------------------------------------------------
 /
+/ DEFAULT VALUES UNTIL V8P5 KEPT FOR NON REGRESSION
+/
+VERTICAL TURBULENCE MODEL = 1

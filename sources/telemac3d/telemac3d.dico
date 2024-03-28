@@ -7277,8 +7277,8 @@ NOM1 = 'VERTICAL TURBULENCE MODEL'
 TYPE = INTEGER
 INDEX = 14
 TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 2
+DEFAUT1 = 2
 MNEMO = 'ITURBV'
 CHOIX =
 '1="VISCOSITE CONSTANTE"';
@@ -7323,7 +7323,9 @@ vraie valeur physique car elle est utilisee comme telle dans le modele
 de turbulence.
 Si on choisit l''option 3 ou 7, ce meme parametre doit retrouver sa
 vraie valeur physique, en general environ $10^{-6}$
-car elle est utilisee comme telle dans le modele de turbulence.'
+car elle est utilisee comme telle dans le modele de turbulence.
+Ancienne valeur par defaut = 1 (viscosite constante) jusqu en version
+8.5.'
 AIDE1 =
 'Specifies the vertical turbulence model.
 The available choices are:
@@ -7341,7 +7343,8 @@ Caution: if option 1 is chosen, give the right
 \telkey{COEFFICIENT FOR\ldots\ DIFFUSION OF VELOCITIES}\ldots\
 If option 3 ou 7 is chosen, this parameter must get its real physical
 value of molecular diffusivity, generally about $10^{-6}$
-because it is used as well in the turbulence model.'
+because it is used as well in the turbulence model.
+Old default value = 1 (constant viscosity) until release 8.5.'
 /
 NOM = 'COEFFICIENT DE DIFFUSION HORIZONTAL DES VITESSES'
 NOM1 = 'COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES'
@@ -7404,8 +7407,8 @@ NOM1 = 'MIXING LENGTH MODEL'
 TYPE = INTEGER
 INDEX = 4
 TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 3
+DEFAUT1 = 3
 MNEMO = 'MIXING'
 RUBRIQUE =
 'TURBULENCE';'PARAMETRES PHYSIQUES';''
@@ -7422,7 +7425,8 @@ barotropique comme les courants de maree) ;
 \item 5: Quetin (meilleure representation du vent) ;
 \item 6: Tsanis (meilleure representation du vent).
 \end{itemize}
-4 (jet) a ete supprime.'
+4 (jet) a ete supprime.
+Ancienne valeur par defaut = 1 (Prandtl) jusqu en version 8.5.'
 AIDE1 =
 'Specifies the mixing length model used for vertical turbulence.
 Possible choices are:
@@ -7433,7 +7437,8 @@ as tidal flows),
 \item 5: Quetin (better representation of wind drift),
 \item 6: Tsanis (better representation of wind drift).
 \end{itemize}
-4 (jet) has been suppressed.'
+4 (jet) has been suppressed.
+Old default value = 1 (Prandtl) until release 8.5.'
 /
 NOM = 'FONCTION D''AMORTISSEMENT'
 NOM1 = 'DAMPING FUNCTION'

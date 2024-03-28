@@ -69,3 +69,7 @@ ASCII ATMOSPHERIC DATA FILE  = 't3d_frazil_meltdown_meteo.lqd'
 /
 /----------------------------------------------------------------------
 /
+/
+/ DEFAULT VALUES UNTIL V8P5 KEPT FOR NON REGRESSION
+/
+VERTICAL TURBULENCE MODEL = 1
