@@ -789,8 +789,6 @@
 !
       IF(NCSIZE.GT.1) THEN
 !
-        CALL BIEF_ALLVEC(2,MESH%KNOLG,'KNOLG ',
-     &                   IELM1            ,1,1,MESH)
         CALL BIEF_ALLVEC(2,MESH%NACHB,'NACHB ',
      &                   NBMAXNSHARE*NPTIR,1,0,MESH)
         CALL BIEF_ALLVEC(2,MESH%ISEG ,'ISEG  ',
@@ -809,7 +807,6 @@
 !
       ELSE
 !
-        CALL BIEF_ALLVEC(2,MESH%KNOLG ,'KNOLG ',0,1,0,MESH)
         CALL BIEF_ALLVEC(2,MESH%NACHB ,'NACHB ',0,1,0,MESH)
         CALL BIEF_ALLVEC(2,MESH%ISEG  ,'ISEG  ',0,1,0,MESH)
         CALL BIEF_ALLVEC(2,MESH%INDPU ,'INDPU ',0,1,0,MESH)
@@ -818,6 +815,9 @@
         CALL BIEF_ALLVEC(2,MESH%IFAPAR,'IFAPAR',0,1,0,MESH)
 !
       ENDIF
+!Allocate KNOLG in serial is well, such that MUMPS can be run in serial
+      CALL BIEF_ALLVEC(2,MESH%KNOLG,'KNOLG ',IELM1,1,1,MESH)
+
 !
 !-----------------------------------------------------------------------
 !
@@ -852,6 +852,10 @@
         CALL GET_MESH_L2G_NUMBERING(FFORMAT,NFIC,MESH%KNOLG%I,
      &                              NPOIN,IERR)
         CALL CHECK_CALL(IERR,'ALMESH:GET_MESH_L2G_NUMBERING')
+      ELSE
+        DO I=1,NPOIN
+          MESH%KNOLG%I(I) = I
+        ENDDO
       ENDIF
 !     PRISMS CUT INTO TETRAHEDRONS
 !

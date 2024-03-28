@@ -47,6 +47,12 @@
 !+   MUMPS ... It now works !
 !+   Although letting MUMPS recreate a new split of the mesh is not
 !+   helpful at this stage.
+
+!history  WA BREUGEM (IMDC)
+!+        21/03/2024
+!+        V8P5
+!+        Speedup by not redoing initializations
+!
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CVB1,CVB2      |-->| SECONDS MEMBRES
@@ -72,6 +78,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
+      USE SOLVE_MUMPS_PAR
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -86,6 +93,8 @@
       DOUBLE PRECISION, INTENT(IN)    :: CVB1(NPOIN),CVB2(NPOIN)
       CHARACTER(LEN=1), INTENT(IN)    :: TYPEXT1,TYPEXT2
       CHARACTER(LEN=1), INTENT(IN)    :: TYPEXT3,TYPEXT4
+      
+      LOGICAL, SAVE :: DEJA = .FALSE.
 !
 #if defined HAVE_MUMPS
       INTEGER NPBLK,NSEGBLK,I
@@ -94,6 +103,14 @@
 !
       NPBLK=NPOIN*2
       NSEGBLK=4*NSEGB+NPOIN
+
+      !TODO: find other solutiosn for deja statement
+      IF (.NOT.DEJA) THEN
+         DEJA = .TRUE.
+         CALL SOLVE_MUMPS_INIT(4,NPBLK,NPOIN_TOT,NSEGBLK,'Q',KNOLG)
+      ENDIF
+
+
 !
       IF(SIZE_GLOSEG4_P4M.EQ.0) THEN
         ALLOCATE(GLOSEG4_P4M(2*NSEGBLK))
@@ -159,8 +176,7 @@
 !     =============================
 !
 
-!
-      CALL SOLVE_MUMPS_PAR(NPBLK,NSEGBLK,GLOSEG4_P4M,NSEGBLK,DA_P4M,
+      CALL SOLVE_MUMPS_4(NPBLK,NSEGBLK,GLOSEG4_P4M,NSEGBLK,DA_P4M,
      &                     XA_P4M,XINC_P4M,RHS_P4M,'Q',KNOLG,
      &                     NPOIN_TOT)
 !
