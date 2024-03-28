@@ -29,7 +29,8 @@
      & TRANS_MASS0,TRANS_MASS,PARTHENIADES0,PARTHENIADES,HIRANO,
      & FLUX_NEG_MUD_ACTIV_LAYER,FLUX_POS_MUD_ACTIV_LAYER,SED_THICK,
      & FLUX_NEG_SAND_ACTIV_LAYER,FLUX_POS_SAND_ACTIV_LAYER,BED_MODEL,
-     & CONC_MUD_FOUND,TOCE_MUD_FOUND,PARTHENIADES_FOUND,MTRANS_FOUND
+     & CONC_MUD_FOUND,TOCE_MUD_FOUND,PARTHENIADES_FOUND,MTRANS_FOUND,
+     & GAI_FILES, GAIGEO, TEXTE
 
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY: P_SUM
@@ -55,6 +56,12 @@
       DOUBLE PRECISION   :: XMVS_LAY
       DOUBLE PRECISION, ALLOCATABLE :: ESTRATUM(:,:)
       DOUBLE PRECISION, ALLOCATABLE :: RATIO_INIT(:,:,:)
+      
+      !for reading the rigid bed from the geo file
+      INTEGER            :: NVAR, IVAR
+      CHARACTER(LEN=16), ALLOCATABLE :: BNAMES(:)
+      CHARACTER(LEN=16), ALLOCATABLE :: BUNIT(:)
+      CHARACTER(LEN=16)  :: VARNAME
 !
 !======================================================================!
 !
@@ -96,6 +103,58 @@
             ENDDO
           ENDDO
         ENDDO
+
+!----------------------------------------------------------------------
+!      Read the rigid bed from the variable RIGID BED in the GEOMETRY FILE
+
+      !check whether rigid bed exists
+      CALL GET_DATA_NVAR(GAI_FILES(GAIGEO)%FMT,
+     &     GAI_FILES(GAIGEO)%LU,NVAR,IERR)
+      CALL CHECK_CALL(IERR,"BED1_INIT_SEDIMENT: GET_DATA_NVAR")
+
+      ALLOCATE(BNAMES(NVAR),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,"BED1_INIT_SEDIMENT: BNAMES")
+      ALLOCATE(BUNIT(NVAR),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,"BED1_INIT_SEDIMENT: BUNIT")
+
+      !Set the name of the rigid bed to the one defined in nomvar_gaia.
+      VARNAME  = TEXTE(09)(1:16)
+      CALL GET_DATA_VAR_LIST(GAI_FILES(GAIGEO)%FMT,
+     &     GAI_FILES(GAIGEO)%LU,NVAR,BNAMES,BUNIT,IERR)
+      CALL CHECK_CALL(IERR,"BED1_INIT_SEDIMENT: GET_DATA_VAR_LIST")
+
+
+      !Read the rigid bed
+      DO IVAR = 1,NVAR
+        IF (VARNAME.EQ.BNAMES(IVAR)) THEN
+          WRITE (LU,*) 'READING RIGID BED FROM GAIGEO'
+          CALL FIND_VARIABLE(GAI_FILES(GAIGEO)%FMT,
+     &         GAI_FILES(GAIGEO)%LU,VARNAME,ZR%R,NPOIN,IERR)
+          CALL CHECK_CALL(IERR,"BED1_INIT_SEDIMENT: FIND_VARIABLE")
+          !Calculate the thickness of the stratum, and apply in first layer
+          !Make sure it is positive (otherwise avalanching crashes)
+          DO IPOIN=1,NPOIN
+            SED_THICK(1) = ZF%R(IPOIN)-ZR%R(IPOIN)
+            IF (SED_THICK(1).GE.0.0D0) THEN
+              ESTRATUM(1,IPOIN) = SED_THICK(1)
+              DO ISTRAT=2,NUMSTRAT
+                ESTRATUM(ISTRAT,IPOIN) = 0.0D0
+              ENDDO
+            ELSE
+              WRITE (LU,*) 'NEGATIVE SEDIMENT THICKNESS IN POINT ',IPOIN
+              CALL PLANTE(1)
+            ENDIF
+          ENDDO
+          EXIT  
+        ENDIF
+      ENDDO
+      !Clean memory
+      DEALLOCATE(BNAMES)
+      DEALLOCATE(BUNIT)
+
+
+
+!----------------------------------------------------------------------
 !
 !       USER CAN DO ADVANCED SETUP HERE
         CALL USER_BED_INIT(NUMSTRAT,NPOIN,NSICLA,ESTRATUM,RATIO_INIT)
