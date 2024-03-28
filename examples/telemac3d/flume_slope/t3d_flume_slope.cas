@@ -53,7 +53,6 @@ SCHEME FOR ADVECTION OF VELOCITIES            = 1
 /
 IMPLICITATION FOR DEPTH      = 0.55
 IMPLICITATION FOR VELOCITIES = 0.60
-/SUPG OPTION = 0;0;0;0 / turn off supg
 / to smooth surface levels
 FREE SURFACE GRADIENT COMPATIBILITY = 0.9
 /----------------------------------------------------------------------

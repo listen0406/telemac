@@ -49,7 +49,6 @@ SCHEME FOR ADVECTION OF TRACERS               = 13
 IMPLICITATION FOR DEPTH      = 0.55
 IMPLICITATION FOR VELOCITIES = 0.60
 MASS-LUMPING FOR DEPTH       = 1.0
-/SUPG OPTION = 0;0;0;0 / turn off supg
 FREE SURFACE GRADIENT COMPATIBILITY = 0.9     / to smooth surface levels
 /----------------------------------------------------------------------/
 MASS-BALANCE = YES

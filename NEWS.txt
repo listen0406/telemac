@@ -1,5 +1,10 @@
 Latest developments on main
 ===========================
+
+TELEMAC-3D: change the dimension of keyword SUPG OPTION
+1 single integer replaces the previous 4 integer array (default = 1)
+as only the 1st component was used
+
 TOMAWAC: Provide a unique file to read water depth AND current.
 This unique file is the one defined by CURRENT FILE keyword.
 
