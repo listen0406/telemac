@@ -1,0 +1,80 @@
+\chapter{bump2d}
+%
+
+% - Purpose & Problem description:
+%     These first two parts give reader short details about the test case,
+%     the physical phenomena involved and specify how the numerical solution will be validated
+%
+\section{Purpose}
+Rigid beds are important for many morphodynamic simulations. In this test case, the implementation of the rigid bed in GAIA is verificated. In order to do so, a model is made based on an existing laboratory experiment (Struiksma, 1999).
+%
+
+%
+\section{Description of the problem}
+%
+A rigid bed is present in a laboratory experiment with a conical shape, leading to a thin 
+
+
+\subsection{Reference}
+
+Struiksma N. (1999) \textit{Mathematical modelling of bedload transport over non-erodible layers}. Proceedings of IAHR
+Symposium on River, Coastal and Estuarine Morphodynamics. IAHR: Genova, 6–10.
+
+Rulot, F., Dewals, B. J., Erpicum, S., Archambeau, P., & Pirotton, M. (2012) \textit{Modelling sediment transport over partially non‐erodible bottoms}. International Journal for Numerical Methods in Fluids, 70(2), 186-199.
+
+
+
+\subsection{Physical parameters}
+%
+The bed load transport $QS$ is calculated with the velocities $u$ and $v$
+using the total load formula of Engelund-Hansen (1967). The grain size is set to $450 \mu m$.
+
+rThe friction law of Nikuradse is used, with a bed roughness value of 0.0152 m, which was detemined from the Chezy values used in Rulot et. al. (2011).
+%
+\subsection{Geometry and Mesh}
+%
+The problem is solved in a channel with a length of 11 m and a width of 0.2 m using an unstructured triangle grid with 1368 nodes and
+2266 elements (see figure \ref{init}). The elevation of the rigid bed is shown in figure \ref{rigid} .
+\begin{figure} [!h] %[!ht]
+\centering
+\includegraphicsmaybe{[width=\textwidth]}{../img/bottom.png}
+ \caption{Simulation grid and initial bottom}\label{init}
+\end{figure}
+
+\begin{figure} [!h] %[!ht]
+\centering
+\includegraphicsmaybe{[width=\textwidth]}{../img/rigid.png}
+ \caption{Elevation of the rigid bed}\label{rigid}
+\end{figure}
+
+
+%
+\subsection{Initial and Boundary Conditions}
+%
+The initial bed is determined form the values in the laboratory experiment. 
+For the hydrodynamics, a spin-up calculation is performed without bed updating for the first 720 s of the simulation.
+
+
+At the upstream boundary $x = 0$ a constant discharge of $Q =
+9.2 10^-3 m^3/s$ is prescribed while a free outflow condition with a fixed water level of 0.338 m
+is set at the downstream boundary. For the morphodynamic simulation total load sediment transport is taken into account, using an equilibrium sediment transport at the upstream boundary. 
+
+
+%
+\subsection{Numerical parameters}
+%
+The time step is set to 0.05 s and the simulation is coupled with \gaia{}. 
+The simulation is carried out using the Finite Element Method for determining the bed update, as well as using the Finite Volume Method with an upwinding factor of 1.0.
+
+%
+\section{Results}
+%
+The results of the cases are show in fig. \ref{gai_rigid-t2d}.
+
+\begin{figure} [!ht]
+\centering
+\includegraphicsmaybe{[scale=0.6]}{../img/post_rigid2d.png}
+ \caption{Simulation results at the end of the simulation}\label{gai_rigid-t2d}
+\end{figure}
+
+

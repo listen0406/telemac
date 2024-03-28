@@ -1,0 +1,63 @@
+/DEBUGGER = 1
+/---------------------------------------------------------------------
+/       GAIA TEST CASE
+/---------------------------------------------------------------------/
+/       TELEMAC 2D TEST CASE                                          /
+/       Struiksma test case for rigid bed:                            /
+/
+/---------------------------------------------------------------------/
+/       AUTHORS:  Alexander Breugem (IMDC)                            /
+/       DATE    : 03/11/2022                                          /
+/                                                                     /
+/---------------------------------------------------------------------
+/       COMPUTER INFORMATION
+/---------------------------------------------------------------------
+/
+
+GEOMETRY FILE                     : struiksmaC2.slf
+BOUNDARY CONDITIONS FILE          : struiksma.cli
+RESULTS FILE                      : resGai.slf
+
+
+/
+/---------------------------------------------------------------------
+/       GENERAL INFORMATIONS
+/---------------------------------------------------------------------
+/
+
+VARIABLES FOR GRAPHIC PRINTOUTS                :
+H,U,V,QSBLX,QSBLY,B,R,E,TOB
+MASS-BALANCE                                   : YES
+ZERO                                           : 1e-12
+SPINUP TIME FOR BED UPDATING                   : 720
+
+
+/---------------------------------------------------------------------
+/       BED SEDIMENT TRANSPORT
+/---------------------------------------------------------------------
+/
+CLASSES TYPE OF SEDIMENT                       : NCO
+CLASSES SEDIMENT DIAMETERS                     : 0.45D-3
+MORPHOLOGICAL FACTOR                           : 10
+
+SUSPENSION FOR ALL SANDS                       : NO
+SUSPENSION TRANSPORT FORMULA FOR ALL SANDS     : 1
+BED LOAD FOR ALL SANDS                         : YES
+BED-LOAD TRANSPORT FORMULA FOR ALL SANDS       : 30
+
+SKIN FRICTION CORRECTION                       : 0
+
+/
+/---------------------------------------------------------------------
+/       SLOPE
+/---------------------------------------------------------------------
+/
+SLOPE EFFECT                                   : NO
+FORMULA FOR SLOPE EFFECT                       : 1
+BETA                                           : 1.3
+MAXIMUM NUMBER OF ITERATIONS FOR POSITIVE THICKNESS : 100
+
+FINITE VOLUMES : NO
+
+
+
