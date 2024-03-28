@@ -2795,10 +2795,10 @@ NOM = 'OPTION DE SUPG'
 NOM1 = 'SUPG OPTION'
 TYPE = INTEGER
 INDEX = 100
-TAILLE = 4
-DEFAUT = 1;0;1;1
-DEFAUT1 = 1;0;1;1
-MNEMO = 'OPTSUP'
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'OPTSUP(1)'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -2814,9 +2814,8 @@ Les choix possibles sont :
 \item 1 : SUPG classique ;
 \item 2 : SUPG modifiee.
 \end{itemize}
-Seul le premier coefficient (applique a $U$, $V$ et $W$) est utilise.
-C est aussi ce coefficient qui est applique aux traceurs, $k$
-et $\epsilon$ eventuellement.'
+Le meme choix est applique a $U$, $V$ et $W$ mais aussi aux traceurs,
+$k$ et $\epsilon$ eventuellement.'
 AIDE1 =
 'Specifies the type of upwinding used.
 Possible choices are:
@@ -2825,9 +2824,8 @@ Possible choices are:
 \item 1: classical SUPG,
 \item 2: modified SUPG.
 \end{itemize}
-Only the 1st coefficient is used (and applied to $U$, $V$ and $W$).
-It is also this coefficient which is applied to tracer(s), $k$
-and $\epsilon$ if needed.'
+The same choice is applied to $U$, $V$ and $W$, but also to tracer(s),
+$k$ and $\epsilon$ if needed.'
 /
 NOM = 'MAXIMUM D''ITERATIONS POUR LES SCHEMAS DE CONVECTION'
 NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES'

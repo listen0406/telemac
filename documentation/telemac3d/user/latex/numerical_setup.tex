@@ -215,17 +215,25 @@ The MURD schemes present several options described in \ref{sec:MURD}.
 \subsection{Configuration of the SUPG scheme}
 \label{sec:supg}
 When using the SUPG method, the user has to determine the type of upwinding
-desired with the keyword \telkey{SUPG OPTION} which is an array of 4 integers
+desired with the keyword \telkey{SUPG OPTION} which is 1 single integer
+(default value = 1) since release 9.0.
+The same choice is used and applied to $U$, $V$ and $W$ but also to tracer(s),
+$k$ and $\epsilon$ (or Spalart-Allmaras variable) if needed.
+There is no choice to give to water depth.
+
+Up to release 8.5, it was an array of 4 integers
 related to the velocities, the water depth, tracer(s) and $k$-$\epsilon $ model
 (or Spalart-Allmaras model) respectively.
-Default value = (1;0;1;1).
+%Default value = (1;0;1;1).
+\\
 
 The possible values are:
 
 \begin{itemize}
 \item 0: no upwinding,
 
-\item 1: upwinding with the classical SUPG method, i.e. the upwinding is 1,
+\item 1: upwinding with the classical SUPG method, i.e. the upwinding is 1
+(default value),
 
 \item 2: upwinding with the modified SUPG method, i.e. the upwinding is equal
 to the Courant number.
@@ -237,15 +245,16 @@ Thus, option 2 should be used in models for which the Courant number remains low
 If the Courant number cannot be estimated, it is strongly recommended
 to use option 1 (which can be considered as more ''universal'').
 
-In practice, only the 1$^{\rm{st}}$ coefficient is used
-(and applied to $U$, $V$ and $W$).
-It is also this coefficient which is applied to tracer(s), $k$ and $\epsilon$
-if needed.
-The only possible value for the 2$^{\rm{nd}}$ coefficient is 0,
-so no need to change it.
-
-At the end, the user only needs to give one value to the keyword
-\telkey{SUPG OPTION} with \telemac{3D}.
+%Old remarks valid up to release 8.5 and the change of dimension of the keyword
+%In practice, only the 1$^{\rm{st}}$ coefficient is used
+%(and applied to $U$, $V$ and $W$).
+%It is also this coefficient which is applied to tracer(s), $k$ and $\epsilon$
+%if needed.
+%The only possible value for the 2$^{\rm{nd}}$ coefficient is 0,
+%so no need to change it.
+%
+%At the end, the user only needs to give one value to the keyword
+%\telkey{SUPG OPTION} with \telemac{3D}.
 
 \subsection{Configuration of the MURD schemes}
 \label{sec:MURD}
