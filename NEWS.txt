@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D/TELEMAC-3D: same default values for 2 keywords
+LATITUDE OF ORIGIN POINT and SPATIAL PROJECTION TYPE in 2D and 3D
+
 TELEMAC-3D: change the dimension of keyword SUPG OPTION
 1 single integer replaces the previous 4 integer array (default = 1)
 as only the 1st component was used

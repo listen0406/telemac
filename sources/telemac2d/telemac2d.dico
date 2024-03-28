@@ -5066,8 +5066,8 @@ NOM1 = 'LATITUDE OF ORIGIN POINT'
 TYPE = REAL
 INDEX = 28
 TAILLE = 1
-DEFAUT = 48.
-DEFAUT1 = 48.
+DEFAUT = 0.
+DEFAUT1 = 0.
 MNEMO = 'LAMBD0'
 RUBRIQUE =
 'PARAMETRES GENERAUX';'LOCALISATION';''
@@ -5078,14 +5078,16 @@ AIDE =
 'Determine l''origine utilisee pour le calcul de latitudes
 lorsque l''on effectue un calcul en coordonnees spheriques.
 Egalement utilise pour les echanges thermiques avec l atmosphere,
-le modele d Okada pour les tsunamis, le frazil.'
+le modele d Okada pour les tsunamis, le frazil.
+Ancienne valeur par defaut = 48. jusqu en version 8.5.'
 AIDE1 =
 'Determines the origin used for computing latitudes when
 a computation is made in spherical coordinates.
 This latitude is in particular used to compute the Coriolis force.
 In cartesian coordinates, Coriolis coefficient is considered constant.
 Also used for heat exchange with atmosphere, Okada model for tsunamis,
-frazil.'
+frazil.
+Old default value = 48. until release 8.5.'
 /
 NOM = 'LONGITUDE DU POINT ORIGINE'
 NOM1 = 'LONGITUDE OF ORIGIN POINT'
