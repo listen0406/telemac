@@ -1,6 +1,6 @@
 
 """
-Validation script for mersey
+Validation script for obs_closures, based on the mersey test case
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
@@ -45,6 +45,8 @@ class VnvStudy(AbstractVnvStudy):
     def _check_results(self):
         """
         Post-treatment processes
+        The epsilons defined here are the same as in the original mersey case
+        - i.e. very bad, but that has nothing to do with the obstacles
         """
 
         # Comparison with the last time frame of the reference file.
@@ -90,6 +92,19 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(8, 5),
                    fig_name='img/Bathy')
 
+        # Plotting WATER DEPTH at 22350
+        vnv_plot2d('WATER DEPTH',
+                   res_vnv_1_t2dres,
+                   time=22350,
+                   cbar_label='Water depth (m)',
+                   fig_title='t = 22350 s',
+                   plot_mesh=True,
+                   filled_contours=True,
+                   vmin=0.05,
+                   vmax=24,
+                   nv=11,
+                   fig_size=(8, 5),
+                   fig_name='img/Water_depth22')
 
         # Plotting at points
         vnv_plot1d_history(\
