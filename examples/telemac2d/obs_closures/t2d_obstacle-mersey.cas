@@ -45,7 +45,6 @@
 /  OBSTACLES
 /----------------------------------------------
 /
- ELEMENTS MASKED BY USER              = YES
  FILE OF SETTINGS FOR THE OBSTACLES   = obs-mersey.ctr
  FILE OF GEOMETRIES FOR THE OBSTACLES = obs-mersey.i2s
 /
@@ -63,8 +62,8 @@
 /----------------------------------------------
 /
  TYPE OF ADVECTION                = 1;5
- SOLVER ACCURACY                  = 1.E-3
- DISCRETIZATIONS IN SPACE         = 12 ; 11
+ SOLVER ACCURACY                  = 1.E-6
+ DISCRETIZATIONS IN SPACE         = 11 ; 11
  PROPAGATION                      = YES
  SOLVER                           = 3
  IMPLICITATION FOR DEPTH          = 0.6
@@ -74,4 +73,5 @@
 /
 / DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
  TREATMENT OF THE LINEAR SYSTEM = 1
+ FREE SURFACE GRADIENT COMPATIBILITY = 0.
 
