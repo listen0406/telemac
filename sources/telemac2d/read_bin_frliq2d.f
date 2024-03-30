@@ -100,8 +100,8 @@
 !
       ALLOCATE(VARVALUE(NPOINBND),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,"READ_BIN_FRILQ2D: VARVALUE")
-      
-      
+
+
 !
 !-----------------------------------------------------------------------
 !
@@ -141,47 +141,47 @@
 
       !CHECK THAT POINTS IN IKLE ARE INDEED ON THE BOUNDARY
       IF (.NOT.DEJA) THEN
-          ALLOCATE(IKLE_LOC(NPOINBND),STAT=IERR)
-          IKLE_LOC = 0
-          CALL CHECK_ALLOCATE(IERR,"READ_BIN_FRILQ2D: IKLE_LOC")
-          !LOOK UP THE LOCAL NODE NUMBER
-          IF (NCSIZE.GT.1) THEN
-             DO I=1,NPOINBND
-                DO J=1,NPTFR
-                   ITMP = MESH%KNOLG%I(MESH%NBOR%I(J))
-                   IF (IKLE_LOC(I).EQ.ITMP) THEN
-                      IKLE_LOC(I) = IKLE(I)
-                      EXIT
-                   ENDIF
-                ENDDO
-             ENDDO
-          ELSE
-          !JUST COPY IN SERIAL
-             DO I=1,NPOINBND
+        ALLOCATE(IKLE_LOC(NPOINBND),STAT=IERR)
+        IKLE_LOC = 0
+        CALL CHECK_ALLOCATE(IERR,"READ_BIN_FRILQ2D: IKLE_LOC")
+        !LOOK UP THE LOCAL NODE NUMBER
+        IF (NCSIZE.GT.1) THEN
+          DO I=1,NPOINBND
+            DO J=1,NPTFR
+              ITMP = MESH%KNOLG%I(MESH%NBOR%I(J))
+              IF (IKLE_LOC(I).EQ.ITMP) THEN
                 IKLE_LOC(I) = IKLE(I)
-             ENDDO
-          ENDIF
-
-          ISOBC = .FALSE.
-          DO J= 1,NPOINBND
-             !DO NOT CHECK IKLE ==0; NOT ON THIS PROCESSOR
-             IF (IKLE_LOC(J).EQ.0) THEN
-                CYCLE
-             ENDIF
-             DO I =1,NPTFR
-                !POINTS ARE THE SAME
-                IF (MESH%NBOR%I(I).EQ.IKLE_LOC(J)) THEN
-                   ISOBC = .TRUE.
-                   EXIT
+                EXIT
                 ENDIF
              ENDDO
-             !NO POINT FOUND
-             IF (.NOT.ISOBC) THEN
-                 WRITE(LU,*) 'NODE ',IKLE(J), 'IS NOT ON THE BOUNDARY!'
-                 CALL PLANTE(1)                    
-             ENDIF
           ENDDO
-          DEALLOCATE(IKLE_LOC)
+        ELSE
+          !JUST COPY IN SERIAL
+          DO I=1,NPOINBND
+            IKLE_LOC(I) = IKLE(I)
+          ENDDO
+        ENDIF
+
+        ISOBC = .FALSE.
+        DO J= 1,NPOINBND
+          !DO NOT CHECK IKLE ==0; NOT ON THIS PROCESSOR
+          IF (IKLE_LOC(J).EQ.0) THEN
+            CYCLE
+          ENDIF
+          DO I =1,NPTFR
+            !POINTS ARE THE SAME
+            IF (MESH%NBOR%I(I).EQ.IKLE_LOC(J)) THEN
+              ISOBC = .TRUE.
+              EXIT
+            ENDIF
+          ENDDO
+          !NO POINT FOUND
+          IF (.NOT.ISOBC) THEN
+            WRITE(LU,*) 'NODE ',IKLE(J), 'IS NOT ON THE BOUNDARY!'
+            CALL PLANTE(1)
+          ENDIF
+        ENDDO
+        DEALLOCATE(IKLE_LOC)
       ENDIF
 !
 !-----------------------------------------------------------------------
