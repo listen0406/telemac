@@ -1,0 +1,10 @@
+1 5
+0 864000 600
+    0.01	-6667.86	2	 Bound2
+    0.01	 6667.86	1	 Bound1
+    0.01	 3481.28	290	 Bound290
+    0.01	    0.00	720	 Bound720
+    0.01	-3481.28	289	 Bound289
+
+
+ Note that in this file, the Most extrem points were moves 1 cm inside, to make sure they are inside the mesh.
