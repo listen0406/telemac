@@ -1,0 +1,124 @@
+/DEBUGGER : 1
+/----------------------------------------------------------------------/
+/
+/                        Nesting large mesh
+/
+/----------------------------------------------------------------------/
+/                       INFORMATIC ENVIRONMENT
+/----------------------------------------------------------------------/
+BOUNDARY CONDITIONS FILE          : 'mesh02_smallScale.cli'
+GEOMETRY FILE                     : 'mesh02_smallScale.slf'
+
+2D RESULT FILE                    : 'res_t3d_2d.slf'
+3D RESULT FILE			              : 'res_t3d_3d.slf'
+
+LIQUID BOUNDARIES FILE            : 'discharge02_smallScale.lic'
+BINARY BOUNDARY DATA FILE         : 'obc_t3d_3d.slf'
+
+COMPUTATION CONTINUED             : NO
+
+/
+/----------------------------------------------------------------------/
+/                       GENERAL OPTIONS
+/----------------------------------------------------------------------/
+/
+/ should be equal to the number of classes
+VARIABLES FOR 2D GRAPHIC PRINTOUTS              :
+'U,V,S,H,TA1'
+VARIABLES FOR 3D GRAPHIC PRINTOUTS	            : 
+'Z,U,V,W,TA1'
+TIME STEP                                       : 120
+DURATION                                        : 86400
+GRAPHIC PRINTOUT PERIOD                         : 30
+LISTING PRINTOUT PERIOD                         : 30
+MASS-BALANCE                                    : YES
+NUMBER OF HORIZONTAL LEVELS 		                : 5
+/
+/---------------------------------------------
+/ NON-HYDROSTATIC
+NON-HYDROSTATIC VERSION :  NO
+/----------------------------------------------------------------------/
+/                       BOUNDARY CONDITIONS
+/----------------------------------------------------------------------/
+
+PRESCRIBED FLOWRATES                        : 0;0
+PRESCRIBED ELEVATIONS                       : 0;0
+PRESCRIBED VELOCITIES                       : 0;0
+OPTION FOR LIQUID BOUNDARIES                : 1;1
+TREATMENT OF FLUXES AT THE BOUNDARIES       : 2;2
+/
+/----------------------------------------------------------------------/
+/                       INITIAL CONDITIONS
+/----------------------------------------------------------------------/
+/
+
+ORIGINAL DATE OF TIME                           : 2020;01;01
+ORIGINAL HOUR OF TIME                           : 0;0;0		
+/
+/----------------------------------------------------------------------/
+/                           TRACERS                                    /
+/----------------------------------------------------------------------/
+NUMBER OF TRACERS                               : 1
+NAMES OF TRACERS                                : 'SALINITY'
+INITIAL VALUES OF TRACERS                       : 32
+PRESCRIBED TRACERS VALUES                       : 0;0
+DENSITY LAW                                     : 2
+DAMPING FUNCTION                                : 3
+TRACERS VERTICAL PROFILES                       : 1
+/----------------------------------------------------------------------/
+/                       WIND CONDITIONS
+/----------------------------------------------------------------------/
+/
+WIND                                             : YES
+WIND VELOCITY ALONG X                            : 20
+WIND VELOCITY ALONG Y                            : 0
+/----------------------------------------------------------------------/
+/                       TURBULENCE
+/----------------------------------------------------------------------/
+HORIZONTAL TURBULENCE MODEL                          : 4
+VERTICAL TURBULENCE MODEL                            : 2
+COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES     : 1.E-6
+MIXING LENGTH MODEL                                  : 3
+COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES   : 1.E-2
+MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF VELOCITIES :  200
+CORIOLIS                                             : TRUE
+CORIOLIS COEFFICIENT                                 : 1.13522E-04
+/----------------------------------------------------------------------/
+/                       FRICTION
+/----------------------------------------------------------------------/
+/
+LAW OF BOTTOM FRICTION                          : 5
+FRICTION COEFFICIENT FOR THE BOTTOM             : 0.02
+/
+/----------------------------------------------------------------------/
+/                            ADVECTION                                 /
+/----------------------------------------------------------------------/
+ADVECTION STEP                                    : YES
+SCHEME FOR ADVECTION OF VELOCITIES                : 1
+SCHEME OPTION FOR ADVECTION OF VELOCITIES         : 1
+SCHEME FOR ADVECTION OF TRACERS 		              : 13
+SCHEME OPTION FOR ADVECTION OF TRACERS            : 1
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES : 50
+/----------------------------------------------------------------------/
+/                           DIFFUSION                                  /
+/----------------------------------------------------------------------/
+SCHEME FOR DIFFUSION OF TRACERS                 : 0
+/---------------------------------------------------------------------/
+/                         PROPAGATION                                 /
+/---------------------------------------------------------------------/
+
+SOLVER FOR PROPAGATION                          : 1
+FREE SURFACE GRADIENT COMPATIBILITY             : 0.9
+IMPLICITATION FOR DEPTH                         : 1.0
+INITIAL GUESS FOR DEPTH                         : 1
+OPTION OF SOLVER FOR PROPAGATION                : 7
+/----------------------------------------------------------------------/
+/                       NUMERICAL OPTIONS
+/----------------------------------------------------------------------/
+/
+MATRIX STORAGE                                  : 3
+TREATMENT OF NEGATIVE DEPTHS                    : 2
+MASS-LUMPING FOR DEPTH                          : 1
+
+/
+&FIN
