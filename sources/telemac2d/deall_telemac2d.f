@@ -750,6 +750,9 @@
           DEALLOCATE(TALGAE)
         ENDIF
       ENDIF
+      
+!Binary boundary conditions
+      DEALLOCATE(READ_BIN)
 
       IF(INCLUS(COUPLING,'TOMAWAC2')) THEN
         CALL BIEF_DEALLOBJ(TEL2TOM)

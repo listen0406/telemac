@@ -2916,6 +2916,10 @@
 !
       ! Criteria to stop the computation
       LOGICAL :: ARRET1, ARRET2, ARRET3
+      
+!     Binary boundary conditions
+      LOGICAL, ALLOCATABLE :: READ_BIN(:)
+
 !
       SAVE
 !

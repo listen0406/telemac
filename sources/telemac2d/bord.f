@@ -116,7 +116,7 @@
      &                                  TIDALTYPE,RELAX_STA_DIS,GRAV,
      &                                  SOFTFR,OPT_SOFT,COEF_SOFT,
      &                                  SECCURRENTS, T2D_FILES, T1, T2,
-     &                                  LT, NAMETRAC, T2DBN2
+     &                                  LT, NAMETRAC, T2DBN2, READ_BIN
 
 !
       USE DECLARATIONS_SPECIAL
@@ -151,7 +151,6 @@
 !
       LOGICAL YAZMIN
       
-      LOGICAL, ALLOCATABLE, DIMENSION(:), SAVE :: READ_BIN
       LOGICAL, SAVE :: DEJA_WARN = .FALSE.
 !
       INTRINSIC MAX
@@ -165,13 +164,7 @@
 
       !INITIALIZATION (API PROOF)
       IF (LT.EQ.1) THEN
-         DEJA_WARN = .FALSE.
-         IF (ALLOCATED(READ_BIN)) THEN
-            DEALLOCATE(READ_BIN,STAT=IERR)
-            CALL CHECK_CALL(IERR,'BORD:: DEALLOCATE READ_BIN')
-         ENDIF
-         ALLOCATE(READ_BIN(NPTFR),STAT=IERR)
-         CALL CHECK_ALLOCATE(IERR,'BORD:: READ_BIN')
+        DEJA_WARN = .FALSE.
       ENDIF
 
 
@@ -229,32 +222,32 @@
 !
 !  LEVEL IMPOSED WITH VALUE GIVEN IN THE CAS FILE (NCOTE0)
 !
-      IF(LIHBOR(K).EQ.KENT) THEN
-!
-        IFRLIQ=NUMLIQ(K)
-!
-!          IFRLIQ.EQ.0 MAY HAPPEN WITH WEIRS
-        IF(IFRLIQ.GT.0) THEN
-          IF (READ_BIN(K)) THEN
-            HBOR(K) = MAX( 0.D0 , T1%R(K)-ZF(NBOR(K)) )
-            H%R(NBOR(K))=HBOR(K)
-          ELSEIF(STA_DIS_CURVES(IFRLIQ).EQ.1) THEN
-            Z = STA_DIS_CUR(IFRLIQ,FLUX_BOUNDARIES(IFRLIQ),
+        IF(LIHBOR(K).EQ.KENT) THEN
+!  
+          IFRLIQ=NUMLIQ(K)
+!  
+!         IFRLIQ.EQ.0 MAY HAPPEN WITH WEIRS
+          IF(IFRLIQ.GT.0) THEN
+            IF (READ_BIN(K)) THEN
+              HBOR(K) = MAX( 0.D0 , T1%R(K)-ZF(NBOR(K)) )
+              H%R(NBOR(K))=HBOR(K)
+            ELSEIF(STA_DIS_CURVES(IFRLIQ).EQ.1) THEN
+              Z = STA_DIS_CUR(IFRLIQ,FLUX_BOUNDARIES(IFRLIQ),
      &                      PTS_CURVES(IFRLIQ),QZ,NFRLIQ,
      &                      ZF(NBOR(K))+H%R(NBOR(K)),RELAX_STA_DIS)
-            HBOR(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
-            H%R(NBOR(K))=HBOR(K)
-          ELSEIF(NCOTE.GT.0.OR.NOMIMP(1:1).NE.' ') THEN
-            N=NBOR(K)
-            IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
-            Z = SL(IFRLIQ,N)
-            HBOR(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
-            H%R(NBOR(K))=HBOR(K)
-!         ELSE HBOR TAKEN IN BOUNDARY CONDITIONS FILE
+              HBOR(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
+              H%R(NBOR(K))=HBOR(K)
+            ELSEIF(NCOTE.GT.0.OR.NOMIMP(1:1).NE.' ') THEN
+              N=NBOR(K)
+              IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
+              Z = SL(IFRLIQ,N)
+              HBOR(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
+              H%R(NBOR(K))=HBOR(K)
+!           ELSE HBOR TAKEN IN BOUNDARY CONDITIONS FILE
+            ENDIF
           ENDIF
+
         ENDIF
-!
-      ENDIF
       ENDDO !K
       
 !
@@ -290,8 +283,6 @@
       ENDIF
 
 
-!todo: is check necessary?
-
 !----------------------------------------------------------------------
 !
 !  DISCHARGE IMPOSED: VARIOUS OPTIONS ACCORDING TO PROVEL
@@ -301,88 +292,107 @@
 !                 THE CONLIM FILE, AND ARE CONSERVED.
 !
       DO K=1,NPTFR
-      IF(LIUBOR(K).EQ.KENT.AND.
-     &  (NDEBIT.GT.0.OR.NOMIMP(1:1).NE.' ')) THEN
-        IFR=NUMLIQ(K)
-        IF(READ_BIN(K)) THEN
-          UBOR(K,1) = T1%R(K)
-          VBOR(K,1) = T2%R(K)
-        ELSEIF(PROVEL(IFR).EQ.1) THEN
-!         CONSTANT NORMAL PROFILE
-          UBOR(K,1) = -XNEBOR(K)
-          VBOR(K,1) = -YNEBOR(K)
-        ELSEIF(PROVEL(IFR).EQ.2) THEN
-!         PROFILE PROVIDED BY THE USER
-          UBOR(K,1) = UBOR(K,2)
-          VBOR(K,1) = VBOR(K,2)
-        ELSEIF(PROVEL(IFR).EQ.3) THEN
-!         NORMAL VELOCITY PROVIDED IN UBOR
-          UBOR(K,1) = -XNEBOR(K)*UBOR(K,2)
-          VBOR(K,1) = -YNEBOR(K)*UBOR(K,2)
-        ELSEIF(PROVEL(IFR).EQ.4) THEN
-!         NORMAL PROFILE IN SQUARE ROOT OF H
-          UBOR(K,1) = -XNEBOR(K) * SQRT(MAX(H%R(NBOR(K)),0.D0))
-          VBOR(K,1) = -YNEBOR(K) * SQRT(MAX(H%R(NBOR(K)),0.D0))
-        ELSEIF(PROVEL(IFR).EQ.5) THEN
-!         NORMAL PROFILE IN SQUARE ROOT OF H, BUT VIRTUAL H
-!         DEDUCED FROM LOWEST FREE SURFACE OF THE BOUNDARY
-          UBOR(K,1)=-XNEBOR(K)*SQRT(MAX(ZMIN(IFR)-ZF(NBOR(K)),0.D0))
-          VBOR(K,1)=-YNEBOR(K)*SQRT(MAX(ZMIN(IFR)-ZF(NBOR(K)),0.D0))
-        ELSE
-          WRITE(LU,*) 'BOUNDARY ',IFR
-          WRITE(LU,*) 'VELOCITY PROFILE ',PROVEL(IFR),
-     &                ' NOT IMPLEMENTED YET'
-          WRITE(LU,*) 'PLEASE GIVE A VALUE BETWEEN 1 AND 5'
-          CALL PLANTE(1)
-          STOP
+        IF(LIUBOR(K).EQ.KENT.AND.
+     &    (NDEBIT.GT.0.OR.NOMIMP(1:1).NE.' ')) THEN
+          IFR=NUMLIQ(K)
+          IF(PROVEL(IFR).EQ.1) THEN
+!           CONSTANT NORMAL PROFILE
+            UBOR(K,1) = -XNEBOR(K)
+            VBOR(K,1) = -YNEBOR(K)
+          ELSEIF(PROVEL(IFR).EQ.2) THEN
+!           PROFILE PROVIDED BY THE USER
+            UBOR(K,1) = UBOR(K,2)
+            VBOR(K,1) = VBOR(K,2)
+          ELSEIF(PROVEL(IFR).EQ.3) THEN
+!           NORMAL VELOCITY PROVIDED IN UBOR
+            UBOR(K,1) = -XNEBOR(K)*UBOR(K,2)
+            VBOR(K,1) = -YNEBOR(K)*UBOR(K,2)
+          ELSEIF(PROVEL(IFR).EQ.4) THEN
+!           NORMAL PROFILE IN SQUARE ROOT OF H
+            UBOR(K,1) = -XNEBOR(K) * SQRT(MAX(H%R(NBOR(K)),0.D0))
+            VBOR(K,1) = -YNEBOR(K) * SQRT(MAX(H%R(NBOR(K)),0.D0))
+          ELSEIF(PROVEL(IFR).EQ.5) THEN
+!           NORMAL PROFILE IN SQUARE ROOT OF H, BUT VIRTUAL H
+!           DEDUCED FROM LOWEST FREE SURFACE OF THE BOUNDARY
+            UBOR(K,1)=-XNEBOR(K)*SQRT(MAX(ZMIN(IFR)-ZF(NBOR(K)),0.D0))
+            VBOR(K,1)=-YNEBOR(K)*SQRT(MAX(ZMIN(IFR)-ZF(NBOR(K)),0.D0))
+          ELSE
+            WRITE(LU,*) 'BOUNDARY ',IFR
+            WRITE(LU,*) 'VELOCITY PROFILE ',PROVEL(IFR),
+     &                  ' NOT IMPLEMENTED YET'
+            WRITE(LU,*) 'PLEASE GIVE A VALUE BETWEEN 1 AND 5'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+!         ONE DOES NOT SET VELOCITY IF THERE IS NO WATER.
+          IF(H%R(NBOR(K)).LT.1.D-3) THEN
+            UBOR(K,1) = 0.D0
+            VBOR(K,1) = 0.D0
+          ENDIF
+!         U AND V INITIALISED WITH THE IMPOSED VALUES
+          U%R(NBOR(K)) = UBOR(K,1)
+          V%R(NBOR(K)) = VBOR(K,1)
+          YADEB(NUMLIQ(K))=1
         ENDIF
-!       ONE DOES NOT SET VELOCITY IF THERE IS NO WATER.
-        IF(H%R(NBOR(K)).LT.1.D-3) THEN
-          UBOR(K,1) = 0.D0
-          VBOR(K,1) = 0.D0
-        ENDIF
-!       U AND V INITIALISED WITH THE IMPOSED VALUES
-        U%R(NBOR(K)) = UBOR(K,1)
-        V%R(NBOR(K)) = VBOR(K,1)
-        YADEB(NUMLIQ(K))=1
-      ENDIF
-      ENDDO ! K
+
 !
 !  VELOCITY IMPOSED: ONE USES THE OUTGOING DIRECTION
 !                    PROVIDED BY THE USER.
 !
-      IF(LIUBOR(K).EQ.KENTU.AND.
-     &  (NVITES.NE.0.OR.NOMIMP(1:1).NE.' ')) THEN
-!       POINTS ON WEIRS HAVE NUMLIQ(K)=0
-        IF(NUMLIQ(K).GT.0) THEN
-          IFR=NUMLIQ(K)
-          IF(PROVEL(IFR).EQ.1) THEN
-            N=NBOR(K)
-            IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
-            UBOR(K,1) = - XNEBOR(K) * VIT(NUMLIQ(K),N)
-            VBOR(K,1) = - YNEBOR(K) * VIT(NUMLIQ(K),N)
-          ELSEIF(PROVEL(IFR).EQ.2) THEN
-            UBOR(K,1) = UBOR(K,2)
-            VBOR(K,1) = VBOR(K,2)
-          ELSEIF(PROVEL(IFR).EQ.3) THEN
-            UBOR(K,1) = - XNEBOR(K) * UBOR(K,2)
-            VBOR(K,1) = - YNEBOR(K) * UBOR(K,2)
-          ELSE
-            WRITE(LU,*) 'BOUNDARY ',IFR
-            WRITE(LU,*) 'PROFILE ',PROVEL(IFR),
-     &                  ' ASKED'
-            WRITE(LU,*) 'IMPOSSIBLE COMBINATION'
-            CALL PLANTE(1)
-            STOP
+        IF(LIUBOR(K).EQ.KENTU.AND.
+     &    (NVITES.NE.0.OR.NOMIMP(1:1).NE.' ')) THEN
+!         POINTS ON WEIRS HAVE NUMLIQ(K)=0
+          IF(NUMLIQ(K).GT.0) THEN
+            IFR=NUMLIQ(K)
+            IF(PROVEL(IFR).EQ.1) THEN
+              N=NBOR(K)
+              IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
+              UBOR(K,1) = - XNEBOR(K) * VIT(NUMLIQ(K),N)
+              VBOR(K,1) = - YNEBOR(K) * VIT(NUMLIQ(K),N)
+            ELSEIF(PROVEL(IFR).EQ.2) THEN
+              UBOR(K,1) = UBOR(K,2)
+              VBOR(K,1) = VBOR(K,2)
+            ELSEIF(PROVEL(IFR).EQ.3) THEN
+              UBOR(K,1) = - XNEBOR(K) * UBOR(K,2)
+              VBOR(K,1) = - YNEBOR(K) * UBOR(K,2)
+            ELSE
+              WRITE(LU,*) 'BOUNDARY ',IFR
+              WRITE(LU,*) 'PROFILE ',PROVEL(IFR),
+     &                    ' ASKED'
+              WRITE(LU,*) 'IMPOSSIBLE COMBINATION'
+              CALL PLANTE(1)
+              STOP
+            ENDIF
           ENDIF
-!         U AND V INITIALISED WITH THE IMPOSED VALUES
-!         IF NOT IN THOMPSON MODE
-          IF(FRTYPE(IFR).NE.2) THEN
+        ENDIF
+      ENDDO ! K
+
+!
+!     Overwrite using binary boundary conditions if needed 
+!      (irrespecitve of information in the .cas file
+!
+      DO K=1,NPTFR
+        IF(LIUBOR(K).EQ.KENTU.AND.READ_BIN(K)) THEN
+          UBOR(K,1) = T1%R(K)
+          VBOR(K,1) = T2%R(K)
+        ENDIF
+      ENDDO
+
+!
+!     U AND V INITIALISED WITH THE IMPOSED VALUES
+!     IF NOT IN THOMPSON MODE
+!
+      IF (NVITES.NE.0 .OR. NOMIMP(1:1).NE.' ')THEN
+        DO K=1,NPTFR
+          IFR=NUMLIQ(K)
+          IF(LIUBOR(K).EQ.KENTU.AND.FRTYPE(IFR).NE.2) THEN
             U%R(NBOR(K)) = UBOR(K,1)
             V%R(NBOR(K)) = VBOR(K,1)
           ENDIF
-        ENDIF
+        ENDDO
       ENDIF
+
+
 !
 !  IMPOSED TRACER
 !
@@ -416,9 +426,7 @@
 !         THE CASE NUMLIQ(K)=0 CORRESPONDS TO A SINGULARITY INITIALLY
 !         DECLARED AS A SOLID BOUNDARY AND FOR WHICH
 !         TBOR IS FILLED IN CLHUVT
-              IF (READ_BIN(K)) THEN
-                 TBOR%ADR(ITRAC)%P%R(K) = T1%R(K)
-              ELSEIF (NOMIMP(1:1).NE.' ') THEN
+              IF (NOMIMP(1:1).NE.' ') THEN
                 IF(NUMLIQ(K).GT.0) THEN
                   N=NBOR(K)
                   IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
@@ -428,9 +436,15 @@
               ENDIF
             ENDIF
           ENDDO ! K
+          !Overwrite in case of boundary boundary conditions
+          DO K=1,NPTFR
+            IF(LITBOR%ADR(ITRAC)%P%I(K).EQ.KENT.AND.READ_BIN(K)) THEN
+              TBOR%ADR(ITRAC)%P%R(K) = T1%R(K)
+            ENDIF
+          ENDDO ! K
         ENDDO ! ITRAC
       ENDIF
-      DEJA_WARN = .TRUE.   
+      DEJA_WARN = .TRUE.
 !
 !-----------------------------------------------------------------------
 !
