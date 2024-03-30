@@ -96,7 +96,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      INTEGER CFG(2),CFG2D(2),CFGMURD(2),CFGBOR2D(2),CFGMURD_TF(2)
+      INTEGER CFG(2),CFG2D(2),CFGMURD(2),CFGBOR2D(2),CFGMURD_TF(2),IERR
       INTEGER ITRAC,ITAB,IELM,IELV,IELH,STATUT,NTR,I,NSEG,SIZ,K,IPLAN
       LOGICAL YESWEAK,YESLIPS
       CHARACTER(LEN=1) TYPDIA, TYPEXT
@@ -2041,6 +2041,21 @@
         CALL BIEF_ALLVEC_IN_BLOCK(MSKSEC,NCP/2,1,'MSKS  ',IELM0,1,1,
      &                            MESH2D)
       ENDIF
+
+!
+!-----------------------------------------------------------------------
+!
+!     BINARY BOUNDARY CONDITIONS
+
+      ALLOCATE(READ_BIN_Z(NPTFR2),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'READ_BIN_Z')
+      ALLOCATE(READ_BIN_U(NPTFR2),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'READ_BIN_U')
+      ALLOCATE(READ_BIN_V(NPTFR2),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'READ_BIN_V')
+      ALLOCATE(READ_BIN_TR(NPTFR2),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'READ_BIN_TR')
+
 !
 !-----------------------------------------------------------------------
 !
