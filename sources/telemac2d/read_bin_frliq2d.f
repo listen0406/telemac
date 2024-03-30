@@ -47,18 +47,18 @@
 !
 !     LOCAL VARIABLES RELATIVE TO THE BINARY FILE
       INTEGER :: NPOINBND,NPLANBND,NVAR
-      INTEGER :: I,J,KK,IERR,ITMP
+      INTEGER :: J,KK,IERR
       INTEGER :: IPOIN2,IPOB,IPTFR,N
       INTEGER :: NFIC, NDP
 
       CHARACTER(LEN=16), ALLOCATABLE :: BNAMES(:)
       CHARACTER(LEN=16), ALLOCATABLE :: BUNIT(:)
 !
-      INTEGER, ALLOCATABLE :: IKLE(:), IKLE_LOC(:)
+      INTEGER, ALLOCATABLE :: IKLE(:)
       DOUBLE PRECISION, ALLOCATABLE :: VARVALUE(:)
 
       
-      LOGICAL :: ISOBC, VAR_EXIST
+      LOGICAL :: VAR_EXIST
 
       LOGICAL, SAVE :: DEJA  = .FALSE.
       CHARACTER(LEN=8)       :: FFORMAT
@@ -93,28 +93,28 @@
      &                    NPOINBND,IERR)
       CALL CHECK_CALL(IERR,"READ_BIN_FRILQ2D: GET_MESH_NPOIN")
 
-!-----------------------------------------------------------------------
-!
-!     ALLOCATE TWO ARRAYS TO STORE THE VARIABLE VALUES AND THE
-!     ELEVATION VALUES
-!
-      ALLOCATE(VARVALUE(NPOINBND),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,"READ_BIN_FRILQ2D: VARVALUE")
-
-
 !
 !-----------------------------------------------------------------------
 !
-! chck that the requiered variable exists
+!     Check that the requiered variable exists
 
       CALL CHECK_VAR_EXIST(FFORMAT,NFIC,VAR_EXIST,VARNAME,IERR)
       IF (VAR_EXIST) THEN
         FOUND = .TRUE.
       ELSE
         FOUND = .FALSE.
-        DEALLOCATE(VARVALUE)
         RETURN
       ENDIF
+
+
+
+!-----------------------------------------------------------------------
+!
+!     ALLOCATE ARRAY TO STORE THE VARIABLE VALUES
+!
+      ALLOCATE(VARVALUE(NPOINBND),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,"READ_BIN_FRILQ2D: VARVALUE")
+
 
 !-----------------------------------------------------------------------
 !
@@ -141,47 +141,7 @@
 
       !CHECK THAT POINTS IN IKLE ARE INDEED ON THE BOUNDARY
       IF (.NOT.DEJA) THEN
-        ALLOCATE(IKLE_LOC(NPOINBND),STAT=IERR)
-        IKLE_LOC = 0
-        CALL CHECK_ALLOCATE(IERR,"READ_BIN_FRILQ2D: IKLE_LOC")
-        !LOOK UP THE LOCAL NODE NUMBER
-        IF (NCSIZE.GT.1) THEN
-          DO I=1,NPOINBND
-            DO J=1,NPTFR
-              ITMP = MESH%KNOLG%I(MESH%NBOR%I(J))
-              IF (IKLE_LOC(I).EQ.ITMP) THEN
-                IKLE_LOC(I) = IKLE(I)
-                EXIT
-                ENDIF
-             ENDDO
-          ENDDO
-        ELSE
-          !JUST COPY IN SERIAL
-          DO I=1,NPOINBND
-            IKLE_LOC(I) = IKLE(I)
-          ENDDO
-        ENDIF
-
-        ISOBC = .FALSE.
-        DO J= 1,NPOINBND
-          !DO NOT CHECK IKLE ==0; NOT ON THIS PROCESSOR
-          IF (IKLE_LOC(J).EQ.0) THEN
-            CYCLE
-          ENDIF
-          DO I =1,NPTFR
-            !POINTS ARE THE SAME
-            IF (MESH%NBOR%I(I).EQ.IKLE_LOC(J)) THEN
-              ISOBC = .TRUE.
-              EXIT
-            ENDIF
-          ENDDO
-          !NO POINT FOUND
-          IF (.NOT.ISOBC) THEN
-            WRITE(LU,*) 'NODE ',IKLE(J), 'IS NOT ON THE BOUNDARY!'
-            CALL PLANTE(1)
-          ENDIF
-        ENDDO
-        DEALLOCATE(IKLE_LOC)
+        CALL READ_BIN_CHECK_IKLE(IKLE,NPOINBND,MESH,NPTFR)
       ENDIF
 !
 !-----------------------------------------------------------------------
