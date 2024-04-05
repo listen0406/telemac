@@ -6,7 +6,6 @@ GEOMETRY FILE                                = geo_mud_cons-t2d.slf
 RESULTS FILE                                 = gai_mud_cons-t2d.slf
 DEBUGGER = 0
 /
-COMPUTATION CONTINUED = YES
 PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE = restart_mud_cons_gai.slf
 PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE FORMAT = 'SERAFIND'
 /

@@ -39,7 +39,6 @@ VARIABLES FOR GRAPHIC PRINTOUTS                =
 /	INITIAL CONDITIONS (4)
 /----------------------------------------------------------------
 INITIAL TIME SET TO ZERO                       =  YES
-COMPUTATION CONTINUED                          =  YES
 /INITIAL ELEVATION                              =  2.55
 PREVIOUS COMPUTATION FILE                      =  t2d_init_sandpit.slf
 /----------------------------------------------------------------

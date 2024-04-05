@@ -12,7 +12,6 @@ LIQUID BOUNDARIES FILE   : t3d_canal.qsl
 /----------------------------------------------------------------------
 /     OPTIONS GENERALES
 /----------------------------------------------------------------------
-COMPUTATION CONTINUED = YES
 PREVIOUS COMPUTATION FILE = restart_canal_hydro.slf
 PREVIOUS COMPUTATION FILE FORMAT = 'SERAFIND'
 /

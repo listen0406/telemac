@@ -11,7 +11,6 @@ GEOMETRY FILE               : 'geo_amr.slf'
 PREVIOUS COMPUTATION FILE   : 'steadystate.slf'
 /--------------------------------------------------------------------
 TITLE : 'Source release in channel. Mixing. 21 layers. SIMA.'
-COMPUTATION CONTINUED    : YES
 INITIAL TIME SET TO ZERO : YES
 VARIABLES FOR 2D GRAPHIC PRINTOUTS : 'U,V,H,B'
 VARIABLES FOR 3D GRAPHIC PRINTOUTS : 'Z,U,V,W,TA1'

@@ -14,8 +14,7 @@ PERIODE POUR LES SORTIES GRAPHIQUES               = 100
 //----------------------------------------------------------------------
 //                    CONDITIONS INITIALES
 //----------------------------------------------------------------------
-SUITE DE CALCUL : NON
-FICHIER DU CALCUL PRECEDENT = WaterLineInit_0.slf
+/FICHIER DU CALCUL PRECEDENT = WaterLineInit_0.slf
 CONDITIONS INITIALES = 'COTE CONSTANTE'
 COTE INITIALE = 8.5
 //----------------------------------------------------------------------

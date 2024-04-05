@@ -28,9 +28,6 @@ GEOMETRY FILE               ='geo_weirs2.slf'
 / ENTREES-SORTIES, GENERALITES
 /---------------------------------------------------------------------
 
-COMPUTATION CONTINUED =VRAI
-
-
 /---------------------------------------------------------------------
 / ENTREES-SORTIES, GRAPHIQUES ET LISTING
 /---------------------------------------------------------------------

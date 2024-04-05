@@ -10,7 +10,6 @@ PRESCRIBED SOLID DISCHARGES                  = 0.0;0.0
 GEOMETRY FILE                                = geo_yen-exp.slf
 RESULTS FILE                                 = gaia_yen-exp_multi1.slf
 /
-COMPUTATION CONTINUED = YES
 PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE = restart_yen_multi1_gai.slf
 PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE FORMAT = 'SERAFIND'
 /

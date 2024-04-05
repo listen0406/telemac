@@ -278,7 +278,6 @@
 !*******************************
 !
       WQBILMAS= MOTLOG( ADRESS(3,  1) )
-      WQVALID = MOTLOG( ADRESS(3,  3) )
       SOLRADMETEO = MOTLOG( ADRESS(3,  2) )
 !
 !*******************************

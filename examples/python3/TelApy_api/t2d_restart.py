@@ -95,8 +95,6 @@ def main(recompile=True, restart_write=False, continued=False, restart_online=Fa
         cas.set('LISTING PRINTOUT PERIOD', 300)
         cas.set('INITIAL GUESS FOR H', 2)
         cas.set('INITIAL GUESS FOR U', 2)
-        cas.set('RESTART MODE', restart_write)
-        cas.set('COMPUTATION CONTINUED', continued)
         if restart_write:
             cas.set('RESTART FILE', 't2d_restart_file.slf')
             cas.set('RESTART FILE FORMAT', 'SERAFIND')

@@ -22,7 +22,6 @@ RESULTS FILE              = 't2d_littoral.slf'
 /
 PREVIOUS COMPUTATION FILE = restart_littoral_t2d.slf
 PREVIOUS COMPUTATION FILE FORMAT = 'SERAFIND'
-COMPUTATION CONTINUED     : YES
 /
 /----------------------------------------------------------------------
 / INITIAL CONDITIONS

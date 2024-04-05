@@ -1,6 +1,38 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D: Deleted boolean keywords, features activated by files
+  - COMPUTATION CONTINUED (when PREVIOUS COMPUTATION FILE)
+  - VALIDATION (when REFERENCE FILE)
+  - RESTART MODE (when RESTART FILE)
+  - OIL SPILL MODEL (when OIL SPILL STEERING FILE)
+  - FLUXLINE (when FLUXLINE INPUT FILE)
+  - BREACH (when BREACHES DATA FILE)
+  - VELOCITY FOR DELWAQ (when VELOCITY DELWAQ FILE)
+  - DIFFUSIVITY FOR DELWAQ (when DIFFUSIVITY DELWAQ FILE)
+  - TEMPERATURE FOR DELWAQ (when TEMPERATURE DELWAQ FILE)
+  - SALINITY FOR DELWAQ (when SALINITY DELWAQ FILE)
+
+TELEMAC-3D: Deleted boolean keywords, features activated by files
+  - COMPUTATION CONTINUED (when PREVIOUS COMPUTATION FILE)
+  - 2D CONTINUATION (when FILE FOR 2D CONTINUATION)
+  - VALIDATION (when REFERENCE FILE)
+  - RESTART MODE (when RESTART FILE)
+  - OIL SPILL MODEL (when OIL SPILL STEERING FILE)
+  - VELOCITY FOR DELWAQ (when VELOCITY DELWAQ FILE)
+  - DIFFUSION FOR DELWAQ (when DIFFUSIVITY DELWAQ FILE)
+  - TEMPERATURE FOR DELWAQ (when TEMPERATURE DELWAQ FILE)
+  - SALINITY FOR DELWAQ (when SALINITY DELWAQ FILE)
+
+GAIA: Deleted boolean keywords, features activated by files
+  - COMPUTATION CONTINUED (PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE)
+  - VALIDATION (when REFERENCE FILE)
+  - RESTART MODE (when RESTART FILE)
+  - FLUXLINE (when FLUXLINE INPUT FILE)
+
+WAQTEL/KHIONE: Deleted keyword:
+  - VALIDATION
+
 TELEMAC-3D: new default vertical turbulence model: Nezu & Nakagawa model
 (mixing length) rather than old constant viscosity
 and default mixing length model is Nezu & Nagawa = 3 (old = Prandtl = 1)

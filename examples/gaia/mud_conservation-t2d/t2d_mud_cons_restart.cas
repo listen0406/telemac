@@ -8,7 +8,6 @@ RESULTS FILE             = r2d_mud_cons-t2d.slf
 GAIA STEERING FILE       = gai_mud_cons_restart-t2d.cas
 COUPLING WITH            = 'GAIA'
 /
-RESTART MODE = YES
 RESTART FILE = restart_mud_cons_t2d.slf
 RESTART FILE FORMAT = 'SERAFIND'
 /

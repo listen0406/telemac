@@ -30,7 +30,6 @@ MASS-BALANCE                       = YES
 /----------------------------------------------------------------------
 /INITIAL CONDITIONS = 'CONSTANT DEPTH'
 /INITIAL DEPTH      = 1.
-COMPUTATION CONTINUED      = YES
 PREVIOUS COMPUTATION FILE  = 'f3d_waq3d_micropol_init.slf'
 /----------------------------
 /     SOURCES

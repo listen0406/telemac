@@ -6,7 +6,6 @@ BOUNDARY CONDITIONS FILE  : geo_lyn.cli
 GEOMETRY FILE             : geo_lyn.slf
 3D RESULT FILE            : r3d_lyn_4_classes.slf
 2D RESULT FILE            : r2d_lyn.slf
-COMPUTATION CONTINUED     : YES
 PREVIOUS COMPUTATION FILE : r3d_init.slf
 FORTRAN FILE              : 'user_fortran'
 COUPLING WITH = GAIA

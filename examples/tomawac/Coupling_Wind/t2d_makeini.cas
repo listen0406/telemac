@@ -19,7 +19,6 @@ GEOMETRY FILE             = 'geo_littoral.slf'
 RESULTS FILE              = 't2d_makeini.slf'
 RESULTS FILE FORMAT='SERAFIND'
 ASCII ATMOSPHERIC DATA FILE     = 'fo2_wind'
-RESTART MODE = YES
 RESTART FILE = t2d_ini.slf
 RESTART FILE FORMAT = 'SERAFIND'
 /----------------------------------------------------------------------

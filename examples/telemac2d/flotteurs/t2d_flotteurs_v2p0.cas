@@ -51,7 +51,6 @@ TIME STEP                        : 5.
 NUMBER OF TIME STEPS             : 1440
 GRAPHIC PRINTOUT PERIOD          : 72
 LISTING PRINTOUT PERIOD          : 144
-COMPUTATION CONTINUED            : YES
 /
 /----------------------------------------------------------------------
 /                    CONDITIONS AUX LIMITES

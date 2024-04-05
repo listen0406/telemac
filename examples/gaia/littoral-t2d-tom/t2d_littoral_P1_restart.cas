@@ -20,7 +20,6 @@ BOUNDARY CONDITIONS FILE  = 'geo_t2d_littoral.cli'
 GEOMETRY FILE             = 'geo_littoral.slf'
 RESULTS FILE              = 't2d_littoral.slf'
 /
-RESTART MODE = YES
 RESTART FILE = restart_littoral_t2d.slf
 RESTART FILE FORMAT = 'SERAFIND'
 /

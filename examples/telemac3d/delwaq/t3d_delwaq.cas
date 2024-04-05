@@ -43,13 +43,9 @@ VERTICAL FLUXES DELWAQ FILE         : dwq_delwaq-flow.dwq
 BOTTOM SURFACES DELWAQ FILE         : dwq_delwaq-horsurf.dwq
 EXCHANGES BETWEEN NODES DELWAQ FILE : dwq_delwaq-frmto.dwq
 NODES DISTANCES DELWAQ FILE         : dwq_delwaq-length.dwq
-VELOCITY FOR DELWAQ    : YES
 VELOCITY DELWAQ FILE                : dwq_delwaq-vitesse.dwq
-DIFFUSION FOR DELWAQ   : YES
 DIFFUSIVITY DELWAQ FILE             : dwq_delwaq-diffusion.dwq
-/SALINITY FOR DELWAQ    : YES
 /SALINITY DELWAQ FILE                : dwq_delwaq-salinite.dwq
-TEMPERATURE FOR DELWAQ : YES
 TEMPERATURE DELWAQ FILE             : dwq_delwaq-temperature.dwq
 DELWAQ STEERING FILE                : dwq_delwaq.hyd
 /----------------------------------------------------------------------

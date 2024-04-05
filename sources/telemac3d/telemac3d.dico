@@ -25,7 +25,7 @@
 /
 / INTEGER INDEX USED: 1-40,42-43,45-77,79-82,84-87,89-92,95-101,103-127 OUT OF 119
 / REAL INDEX USED: 1-6,8-42,51-107 OUT OF  98
-/ LOGICAL INDEX USED: 1-2,5-27,31-34,51-51,58-61,68-72,75-87,90-93 OUT OF  56
+/ LOGICAL INDEX USED: 2-2,5-18,21-27,31-34,51-51,58-61,68-72,76-76,81-84,86-87,90-93 OUT OF  47
 / STRING INDEX USED: 1-4,6-11,13-14,16-23,28-53,55-60,62-79,83-95,98-98,100-103 OUT OF  88
 /
 /-------------------------------------------------------------------------------
@@ -558,33 +558,6 @@ de l''utilisateur.'
 AIDE1 =
 'Data file in binary mode available to the user.'
 /
-NOM = 'VALIDATION'
-NOM1 = 'VALIDATION'
-TYPE = LOGICAL
-INDEX = 19
-TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = 'VALID'
-RUBRIQUE =
-'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
-RUBRIQUE1 =
-'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
-NIVEAU = 1
-AIDE =
-'Option utilisee principalement pour le dossier de validation. Le
-\telkey{FICHIER DE REFERENCE} est alors considere comme une
-reference a laquelle on va comparer le calcul. La comparaison est
-effectuee par le sous-programme \telfile{BIEF\_VALIDA}
-qui peut etre une comparaison avec une solution exacte par exemple.'
-AIDE1 =
-'This option is primarily used for the validation documents.
-The \telkey{REFERENCE FILE} is then considered as a reference
-which the computation is going to be compared with.
-The comparison is done by the subroutine \telfile{BIEF\_VALIDA},
-which can be modified so as to include, for example,
-a comparison with an exact solution.'
-/
 NOM = 'FICHIER DE REFERENCE'
 NOM1 = 'REFERENCE FILE'
 TYPE = STRING
@@ -602,9 +575,26 @@ RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
 NIVEAU = 1
 AIDE =
-'Fichier de resultats de reference pour la validation.'
+'Fichier de resultats de reference pour la validation.
+Option utilisee principalement pour le dossier de validation. Le
+fichier de reference est alors considere comme une
+reference a laquelle on va comparer le calcul. La comparaison est
+effectuee par le sous-programme \telfile{BIEF\_VALIDA}
+qui peut etre une comparaison avec une solution exacte par exemple.
+Si present dans le fichier de parametres, declenche l etape de
+validation pendant le calcul depuis la version 9.0 sans mot-cle booleen
+\telkey{VALIDATION}.'
 AIDE1 =
-'Binary-coded result file for validation.'
+'Binary-coded result file for validation.
+This option is primarily used for the validation documents.
+This reference file is then considered as a reference
+which the computation is going to be compared with.
+The comparison is done by the subroutine \telfile{BIEF\_VALIDA},
+which can be modified so as to include, for example,
+a comparison with an exact solution.
+If present in the steering file, triggers the validation step during the
+computation since release 9.0 without boolean keyword
+\telkey{VALIDATION}.'
 /
 NOM = 'FORMAT DU FICHIER DE REFERENCE'
 NOM1 = 'REFERENCE FILE FORMAT'
@@ -1786,64 +1776,6 @@ with the weak formulation of no-flux boundary condition.'
 ////////////////////////////////////////////////////////////////////////
 ///// 1.4-RESTART
 ////////////////////////////////////////////////////////////////////////
-NOM = 'SUITE DE CALCUL'
-NOM1 = 'COMPUTATION CONTINUED'
-TYPE = LOGICAL
-INDEX = 1
-TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = 'DEBU'
-RUBRIQUE =
-'ENVIRONNEMENT DE CALCUL';'REPRISE DE CALCUL';''
-RUBRIQUE1 =
-'COMPUTATION ENVIRONMENT';'RESTART';''
-NIVEAU = 0
-AIDE =
-'Determine si le calcul en cours est independant de tout autre
-resultat ou est une reprise effectuee a partir du resultat d''un calcul
-precedent.
-\begin{itemize}
-\item NON : Il s''agit du premier passage pour ce calcul et il est
-necessaire de definir un jeu complet de conditions initiales
-\item OUI : Il s''agit d''une reprise de calcul :
-les conditions initiales sont constituees par le dernier pas de
-temps du \telkey{FICHIER DU CALCUL PRECEDENT} du fichier des parametres
-utilise pour soumettre le calcul.
-\end{itemize}
-Par contre, l''ensemble des donnees du fichier des parametres
-peuvent etre redefinies, ce qui offre la possibilite de changer
-par exemple, le pas de temps, le modele de turbulence, le
-frottement, d''ajouter ou retirer un traceur\ldots\\
-De meme, il est necessaire de definir des conditions aux limites
-(sous-programme \telfile{BORD3D} ou valeurs placees dans le fichier des
-parametres), qui peuvent egalement etre modifiees.\\
-Afin d''obtenir une suite de calcul parfaite, l''utilisateur doit
-activer le \telkey{MODE SUITE} dans un calcul precedent afin de generer
-le fichier a partir duquel le calcul suivant commence
-(\telkey{FICHIER POUR SUITE}).'
-AIDE1 =
-'Determines whether the computation under way is independent
-or is following an earlier result.
-\begin{itemize}
-\item NO: It is the first run for this computation and a whole set of
-initial conditions should be defined,
-\item YES: It follows a former computation:
-the initial conditions consist in the last time step of the
-\telkey{PREVIOUS COMPUTATION FILE} defined in the steering file
-used for submitting the computation.
-\end{itemize}
-All the data from the steering file may be defined once again, which
-provides an opportunity to change, for example, the time step,
-the turbulence model, the friction, to add or remove a tracer\ldots\\
-It is also possible to define new boundary conditions
-(in the subroutine \telfile{BORD3D} or values defined
-in the steering file).\\
-In order to get a perfect continued computation, the user has to
-activate the \telkey{RESTART MODE} in a previous computation to generate
-the file from which the following computation starts
-(\telkey{RESTART FILE}).'
-/
 NOM = 'FICHIER DU CALCUL PRECEDENT'
 NOM1 = 'PREVIOUS COMPUTATION FILE'
 TYPE = STRING
@@ -1859,10 +1791,20 @@ RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'RESTART';''
 NIVEAU = 0
 AIDE =
-'Nom d''un fichier contenant les resultats d''un calcul precedent
-realise sur le meme maillage et dont le dernier pas de temps enregistre
+'Nom d un fichier contenant les resultats d un calcul precedent
+realise sur le meme maillage et dont un pas de temps enregistre
 va fournir les conditions initiales pour une suite de calcul.
-Dans le cas d''une suite de calcul que l''on souhaite parfaite,
+Si present dans le fichier de parametres, une reprise est effectuee a
+partir du resultat d un calcul precedent defini par ce mot-cle sans le
+mot cle booleen \telkey{SUITE DE CALCUL} depuis la version 9.0.
+Dans ce cas, l ensemble des donnees du fichier des parametres
+peuvent etre redefinies, ce qui offre la possibilite de changer
+par exemple, le pas de temps, le modele de turbulence, le
+frottement, d''ajouter ou retirer un traceur\ldots\\
+De meme, il est necessaire de definir des conditions aux limites
+(sous-programme \telfile{BORD3D} ou valeurs placees dans le fichier des
+parametres), qui peuvent egalement etre modifiees.\\
+Dans le cas d une suite de calcul que l on souhaite parfaite,
 le \telkey{FICHIER DU CALCUL PRECEDENT} doit etre le
 \telkey{FICHIER POUR SUITE} du dernier calcul, ce dernier fichier
 etant alors un fichier de sortie du dernier calcul.
@@ -1871,8 +1813,18 @@ Le \telkey{FORMAT DU FICHIER DU CALCUL PRECEDENT} et le
  ''SERAFIND'' ou ''MED''.'
 AIDE1 =
 'Name of a file containing the results of an earlier computation
-which was made on the same mesh. The last recorded time step will
+which was made on the same mesh. One recorded time step will
 provide the initial conditions for the new computation.
+If present in the steering file, a continuation is done from the result
+of a previous computation defined by this keyword without boolean
+keyword \telkey{COMPUTATION CONTINUED} since release 9.0.
+In that case, all the data from the steering file may be defined once
+again, which
+provides an opportunity to change, for example, the time step,
+the turbulence model, the friction, to add or remove a tracer\ldots\\
+It is also possible to define new boundary conditions
+(in the subroutine \telfile{BORD3D} or values defined
+in the steering file).\\
 In case of a perfect continued computation, the
 \telkey{PREVIOUS COMPUTATION FILE} has to be the \telkey{RESTART FILE}
 of the last computation.
@@ -1937,7 +1889,7 @@ AIDE =
 de depart dans le fichier du calcul precedent. -1 signifie
 que l on prend le dernier enregistrement.'
 AIDE1 =
-'In case of \telkey{COMPUTATION CONTINUED} = YES, record number
+'In case of continuation of computation, record number
 to start from in the \telkey{PREVIOUS COMPUTATION FILE}.
 -1 means that the last record is taken.'
 /
@@ -1959,28 +1911,6 @@ AIDE =
 AIDE1 =
 'Initial time set to zero in case of restart.'
 /
-NOM = 'MODE SUITE'
-NOM1 = 'RESTART MODE'
-TYPE = LOGICAL
-INDEX = 20
-TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = 'RESTART\_MODE'
-RUBRIQUE =
-'ENVIRONNEMENT DE CALCUL';'REPRISE DE CALCUL';''
-RUBRIQUE1 =
-'COMPUTATION ENVIRONMENT';'RESTART';''
-NIVEAU = 1
-AIDE =
-'Declenche le remplissage du
-\telkey{FICHIER POUR SUITE}, qui permet une suite de calcul
-parfaite, contrairement au \telkey{FICHIER DES RESULTATS 3D}.'
-AIDE1 =
-'Triggers the filling of the \telkey{RESTART FILE},
-which ensures a perfect restart of a computation,
-unlike using the \telkey{3D RESULT FILE}.'
-/
 NOM = 'FICHIER POUR SUITE'
 NOM1 = 'RESTART FILE'
 TYPE = STRING
@@ -1997,24 +1927,31 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'Nom du fichier dans lequel seront ecrits les resultats du
-dernier calcul pour obtenir une suite de calcul parfaite.
-C''est donc un fichier de sortie pour le calcul en cours,
-qui servira de fichier d''entree lors de la suite de calcul que l''on
+dernier calcul pour obtenir une suite de calcul parfaite
+contrairement au \telkey{FICHIER DES RESULTATS 3D}.
+C est donc un fichier de sortie pour le calcul en cours,
+qui servira de fichier d''entree lors de la suite de calcul que l on
 souhaite parfaite (le mot-cle \telkey{FICHIER DU CALCUL PRECEDENT}
 est alors utilise).
 Le \telkey{FORMAT DU FICHIER POUR SUITE} et le
 \telkey{FORMAT DU FICHIER DU CALCUL PRECEDENT} doivent alors etre mis a
- ''SERAFIND'' ou ''MED''.'
+ ''SERAFIND'' ou ''MED''.
+Si present dans le fichier de parametres, declenche l ecriture de ce
+fichier pour suite depuis la version 9.0 sans mot-cle booleen
+\telkey{MODE SUITE}.'
 AIDE1 =
 'Name of the file into which the last computation results shall
-be written in order to get a perfect continued computation.
+be written in order to get a perfect continued computation
+unlike using the \telkey{3D RESULT FILE}.
 It is then an output file for the current computation,
 which will be used as an input file when a continued computation
 is expected to be perfect (the keyword
 \telkey{PREVIOUS COMPUTATION FILE} is then used).
 The \telkey{RESTART FILE FORMAT} and the
 \telkey{PREVIOUS COMPUTATION FILE FORMAT} have to be set with
- ''SERAFIND'' or ''MED''.'
+ ''SERAFIND'' or ''MED''.
+If present in the steering file, triggers the writing of this restart
+file since release 9.0 without boolean keyword \telkey{RESTART MODE}.'
 /
 NOM = 'FORMAT DU FICHIER POUR SUITE'
 NOM1 = 'RESTART FILE FORMAT'
@@ -2110,30 +2047,6 @@ Default = -1 means the \telkey{RESTART FILE} is only written at the last
 time step and/or periodically at the period
 \telkey{RESTART FILE PRINTOUT PERIOD}.'
 /
-NOM = 'SUITE 2D'
-NOM1 = '2D CONTINUATION'
-TYPE = LOGICAL
-INDEX = 75
-TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = 'SUIT2'
-RUBRIQUE =
-'ENVIRONNEMENT DE CALCUL';'REPRISE DE CALCUL';''
-RUBRIQUE1 =
-'COMPUTATION ENVIRONMENT';'RESTART';''
-COMPORT =
-'Foreground ("EQUATIONS")
-IS BRUT (brown)'
-NIVEAU = 1
-AIDE =
-'Permet d''utiliser un \telkey{FICHIER DES RESULTATS 2D}
-stocke dans le \telkey{FICHIER POUR SUITE 2D} comme fichier de
-conditions initiales.'
-AIDE1 =
-'Enables to use a \telkey{2D RESULT FILE} in
-\telkey{FILE FOR 2D CONTINUATION} as initial conditions file.'
-/
 NOM = 'FICHIER POUR SUITE 2D'
 NOM1 = 'FILE FOR 2D CONTINUATION'
 TYPE = STRING
@@ -2149,9 +2062,25 @@ RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'RESTART';''
 NIVEAU = 1
 AIDE =
-'Fichier utilise en cas de suite 2D.'
+'Nom du fichier utilise en cas de suite 2D.
+Il contient les resultats d un calcul precedent (calcul 2D ou fichier de
+resultats 2D).
+L enregistrement d un pas de temps va fournir les conditions initiales
+pour le nouveau calcul.
+Si present dans le fichier de parametres, une reprise de calcul 2D est
+effectuee a partir du resultat d un calcul precedent 2D defini par ce
+mot-cle, sans le mot cle booleen \telkey{SUITE 2D} depuis la version
+9.0.'
 AIDE1 =
-'File to be used in case of 2D continuation.'
+'Name of the file to be used in case of 2D continuation.
+It contains results of an earlier computation (a 2D computation or a 2D
+result file).
+One recorded time step will provide the initial conditions for the new
+computation.
+If present in the steering file, a 2D continuation is done from the
+result of a previous 2D computation or a 2D result file, defined by this
+keyword without boolean keyword \telkey{2D CONTINUATION} since release
+9.0.'
 /
 NOM = 'FORMAT DU FICHIER POUR SUITE 2D'
 NOM1 = 'FILE FOR 2D CONTINUATION FORMAT'
@@ -6942,27 +6871,6 @@ It does not disturb the quality of the computation of the trajectory.'
 ////////////////////////////////////////////////////////////////////////
 /////// 5.7.2-OIL SPILL
 ////////////////////////////////////////////////////////////////////////
-NOM = 'MODELE DE NAPPES D''HYDROCARBURES'
-NOM1 = 'OIL SPILL MODEL'
-TYPE = LOGICAL
-INDEX = 85
-TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = 'SPILL\_MODEL'
-RUBRIQUE =
-'HYDRODYNAMIQUE';'TRANSPORT DE PARTICULES';'NAPPES D HYDROCARBURES'
-RUBRIQUE1 =
-'HYDRODYNAMICS';'PARTICLES TRANSPORT';'OIL SPILL'
-NIVEAU = 0
-AIDE =
-'Pour declencher le modele de nappes d''hydrocarbures,
-dans ce cas le
-\telkey{FICHIER DE COMMANDES HYDROCARBURES} est necessaire.'
-AIDE1 =
-'Will trigger the oil spill model, in this case
-the \telkey{OIL SPILL STEERING FILE} is needed.'
-/
 NOM = 'FICHIER DE COMMANDES HYDROCARBURES'
 NOM1 = 'OIL SPILL STEERING FILE'
 TYPE = STRING
@@ -6978,10 +6886,15 @@ RUBRIQUE1 =
 'HYDRODYNAMICS';'PARTICLES TRANSPORT';'OIL SPILL'
 NIVEAU = 0
 AIDE =
-'Contient les donnees pour le
-modele de nappes d''hydrocarbures.'
+'Contient les donnees pour le modele de derive de nappes d
+hydrocarbures.
+Si present dans le fichier de parametres, declenche le modele de derive
+de nappes depuis la version 9.0 sans mot-cle booleen
+\telkey{MODELE DE NAPPES D''HYDROCARBURES}.'
 AIDE1 =
-'Contains data for the oil spill model.'
+'Contains data for the oil spill model.
+If present in the steering file, triggers the oil spill model since
+release 9.0 without boolean keyword \telkey{OIL SPILL MODEL}.'
 /
 ////////////////////////////////////////////////////////////////////////
 /////// 5.7.3-BROWNIAN MOTION
@@ -10410,9 +10323,15 @@ RUBRIQUE1 =
 'COUPLING';'DELWAQ';''
 NIVEAU = 0
 AIDE =
-'Fichier de resultats pour le chainage avec DELWAQ.'
+'Fichier de resultats contenant la vitesse pour le chainage avec DELWAQ.
+Si present dans le fichier de parametres, declenche la sortie de la
+vitesse dans ce fichier depuis la version 9.0 sans mot-cle booleen
+\telkey{VITESSE POUR DELWAQ}.'
 AIDE1 =
-'Results file for chaining with DELWAQ.'
+'Results file containing the velocity for the chaining with DELWAQ.
+If present in the steering file, triggers the output of velocity in this
+file since release 9.0 without boolean keyword
+\telkey{VELOCITY FOR DELWAQ}.'
 /
 NOM = 'FICHIER DELWAQ DE LA DIFFUSION'
 NOM1 = 'DIFFUSIVITY DELWAQ FILE'
@@ -10431,9 +10350,17 @@ RUBRIQUE1 =
 'COUPLING';'DELWAQ';''
 NIVEAU = 0
 AIDE =
-'Fichier de resultats pour le chainage avec DELWAQ.'
+'Fichier de resultats contenant le coefficient de diffusion pour le
+chainage avec DELWAQ.
+Si present dans le fichier de parametres, declenche la sortie du
+coefficient de diffusion dans ce fichier depuis la version 9.0 sans
+mot-cle booleen \telkey{DIFFUSION POUR DELWAQ}.'
 AIDE1 =
-'Results file for chaining with DELWAQ.'
+'Results file containing the diffusion coefficient for the chaining with
+DELWAQ.
+If present in the steering file, triggers the output of diffusion
+coefficient in this file since release 9.0 without boolean keyword
+\telkey{DIFFUSION FOR DELWAQ}.'
 /
 NOM = 'FICHIER DELWAQ DE LA TEMPERATURE'
 NOM1 = 'TEMPERATURE DELWAQ FILE'
@@ -10452,9 +10379,16 @@ RUBRIQUE1 =
 'COUPLING';'DELWAQ';''
 NIVEAU = 0
 AIDE =
-'Fichier de resultats pour le chainage avec DELWAQ.'
+'Fichier de resultats contenant la temperature pour le chainage avec
+DELWAQ.
+Si present dans le fichier de parametres, declenche la sortie de la
+temperature dans ce fichier depuis la version 9.0 sans mot-cle booleen
+\telkey{TEMPERATURE POUR DELWAQ}.'
 AIDE1 =
-'Results file for chaining with DELWAQ.'
+'Results file containing the temperature for the chaining with DELWAQ.
+If present in the steering file, triggers the output of temperature in
+this file since release 9.0 without boolean keyword
+\telkey{TEMPERATURE FOR DELWAQ}.'
 /
 NOM = 'FICHIER DELWAQ DE LA SALINITE'
 NOM1 = 'SALINITY DELWAQ FILE'
@@ -10473,81 +10407,16 @@ RUBRIQUE1 =
 'COUPLING';'DELWAQ';''
 NIVEAU = 0
 AIDE =
-'Fichier de resultats pour le chainage avec DELWAQ.'
+'Fichier de resultats contenant la salinite pour le chainage avec
+DELWAQ.
+Si present dans le fichier de parametres, declenche la sortie de la
+salinite dans ce fichier depuis la version 9.0 sans mot-cle booleen
+\telkey{SALINITE POUR DELWAQ}.'
 AIDE1 =
-'Results file for chaining with DELWAQ.'
-/
-NOM = 'VITESSE POUR DELWAQ'
-NOM1 = 'VELOCITY FOR DELWAQ'
-TYPE = LOGICAL
-INDEX = 79
-TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = 'VELO\_DEL'
-RUBRIQUE =
-'COUPLAGE';'DELWAQ';''
-RUBRIQUE1 =
-'COUPLING';'DELWAQ';''
-NIVEAU = 0
-AIDE =
-'Decide de la sortie de la vitesse pour DELWAQ.'
-AIDE1 =
-'Triggers the output of velocity for DELWAQ.'
-/
-NOM = 'DIFFUSION POUR DELWAQ'
-NOM1 = 'DIFFUSION FOR DELWAQ'
-TYPE = LOGICAL
-INDEX = 80
-TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = 'DIFF\_DEL'
-RUBRIQUE =
-'COUPLAGE';'DELWAQ';''
-RUBRIQUE1 =
-'COUPLING';'DELWAQ';''
-NIVEAU = 0
-AIDE =
-'Decide de la sortie de la diffusion pour DELWAQ.'
-AIDE1 =
-'Triggers the output of diffusion for DELWAQ.'
-/
-NOM = 'TEMPERATURE POUR DELWAQ'
-NOM1 = 'TEMPERATURE FOR DELWAQ'
-TYPE = LOGICAL
-INDEX = 78
-TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = 'TEMP\_DEL'
-RUBRIQUE =
-'COUPLAGE';'DELWAQ';''
-RUBRIQUE1 =
-'COUPLING';'DELWAQ';''
-NIVEAU = 0
-AIDE =
-'Decide de la sortie de la temperature pour DELWAQ.'
-AIDE1 =
-'Triggers the output of temperature for DELWAQ.'
-/
-NOM = 'SALINITE POUR DELWAQ'
-NOM1 = 'SALINITY FOR DELWAQ'
-TYPE = LOGICAL
-INDEX = 77
-TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = 'SALI\_DEL'
-RUBRIQUE =
-'COUPLAGE';'DELWAQ';''
-RUBRIQUE1 =
-'COUPLING';'DELWAQ';''
-NIVEAU = 0
-AIDE =
-'Decide de la sortie de la salinite pour DELWAQ.'
-AIDE1 =
-'Triggers the output of salinity for DELWAQ.'
+'Results file containing the salinity for the chaining with DELWAQ.
+If present in the steering file, triggers the output of salinity in
+this file since release 9.0 without boolean keyword
+\telkey{SALINITY FOR DELWAQ}.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 9.4-GAIA

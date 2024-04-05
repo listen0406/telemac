@@ -31,7 +31,6 @@ SECTIONS OUTPUT FILE     : out_control_section.txt
 /----------------------------------------------------------------------
 /     OPTIONS GENERALES
 /----------------------------------------------------------------------
-2D CONTINUATION = YES
 NUMBER OF TIME STEPS = 1000
 GRAPHIC PRINTOUT PERIOD = 100
 LISTING PRINTOUT PERIOD = 100

@@ -204,10 +204,19 @@ The printouts will be in the file named by the keyword
 
 \section{Computation of fluxes over lines (FLUXLINE)}
 
-It is possible to compute fluxes over lines by using
-\telkey{FLUXLINE} = YES (default = NO).
-The input file with data on cross-sections has to be given
-with the keyword \telkey{FLUXLINE INPUT FILE}.
+%It is possible to compute fluxes over lines by using
+%\telkey{FLUXLINE} = YES (default = NO).
+%The input file with data on cross-sections has to be given
+%with the keyword \telkey{FLUXLINE INPUT FILE}.
+
+To compute fluxes over lines by using the FLUXLINE method, the input file with
+data on cross-sections has to be given with the keyword
+\telkey{FLUXLINE INPUT FILE}.
+
+Since release 9.0, if this file is present in the steering file, the computation
+of fluxes over lines with the FLUXLINE method is automatically done without
+activating the keyword \telkey{FLUXLINE} (which has been deleted).
+
 %The format of this ASCII file is:
 %\begin{itemize}
 %\item the first line contains the number of lines to be read $n$,

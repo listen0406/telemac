@@ -36,7 +36,6 @@ INFORMATION ABOUT SOLVER         = YES
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED           = YES
 INITIAL TIME SET TO ZERO     	= YES
 INITIAL CONDITIONS              = 'CONSTANT ELEVATION'
 INITIAL ELEVATION               = 0.0

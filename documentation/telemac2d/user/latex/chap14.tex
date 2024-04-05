@@ -195,8 +195,12 @@ When using a reference file, the keyword \telkey{REFERENCE FILE FORMAT}
 specifies the format of this binary file ('SERAFIN ' by default).
 
 The \telfile{BIEF\_VALIDA} subroutine is called at each time step
-when the keyword \telkey{VALIDATION} has the value YES,
+%when the keyword \telkey{VALIDATION} has the value YES,
+when the \telkey{REFERENCE FILE} is defined,
 enabling a comparison to be done with the validation solution at each time step.
+Since release 9.0, if this file is present in the steering file, the validation
+step is automatically activated without setting the keyword \telkey{VALIDATION}
+(which has been deleted).
 By default, the \telfile{BIEF\_VALIDA} subroutine only does a comparison
 with the last time step.
 The results of this comparison are given in the output listing.

@@ -13,9 +13,7 @@ FILE FOR 2D CONTINUATION : f2d_canal.slf
 /----------------------------------------------------------------------
 /     OPTIONS GENERALES
 /----------------------------------------------------------------------
-2D CONTINUATION = YES
 /
-RESTART MODE = YES
 RESTART FILE = restart_canal_hydro_half.slf
 RESTART FILE FORMAT = 'SERAFIND'
 /
