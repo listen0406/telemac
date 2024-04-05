@@ -57,8 +57,6 @@ LISTING PRINTOUT PERIOD                     : 6000
 /GRAPHIC PRINTOUT PERIOD                     : 2000
 /LISTING PRINTOUT PERIOD                     : 200
 /
-COMPUTATION CONTINUED                       : YES
-/
 /----------------------------------------------------------------------
 /                    BOUNDARY CONDITIONS
 /----------------------------------------------------------------------

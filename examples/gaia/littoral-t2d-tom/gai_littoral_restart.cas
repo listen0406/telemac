@@ -7,7 +7,6 @@ GEOMETRY FILE = 'geo_littoral.slf'
 BOUNDARY CONDITIONS FILE = 'geo_gai_littoral.cli'
 RESULTS FILE ='gai_littoral.slf'
 /
-RESTART MODE = YES
 RESTART FILE = restart_littoral_gai.slf
 RESTART FILE FORMAT = 'SERAFIND'
 /

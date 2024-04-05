@@ -26,7 +26,7 @@
 / INDICES IN USE SO FAR:
 / INTEGER INDEX USED: 1-3,7-9,11-12,17-20,23-30,33-34,39-47,51-52,54-54,58-67,251 OUT OF  45
 / REAL INDEX USED: 3-13,16-16,21-22,24-29,32-38,40-45,51-54,258-262 OUT OF  42
-/ LOGICAL INDEX USED: 1-11,14-18,22-22,25-27,29-32,34-34,59-59,61 OUT OF  27
+/ LOGICAL INDEX USED: 1-3,5-11,15-16,18-18,22-22,25-27,29-32,34-34,59 OUT OF  23
 / STRING INDEX USED: 1-9,11-13,16-16,22-22,24-27,30-31,33-42,53-53,55-55,59-60,64-64,69-70,100 OUT OF  38
 /
 /-----------------------------------------------------------------------
@@ -127,35 +127,6 @@ AIDE1 =
 1 : 1 machine, compiling with a parallel library
 2 : 2 processors or machines in parallel
 etc....'
-/
-NOM = 'VALIDATION'
-NOM1 = 'VALIDATION'
-TYPE = LOGICAL
-INDEX = 4
-TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = ''
-RUBRIQUE =
-'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
-RUBRIQUE1 =
-'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
-NIVEAU = 1
-AIDE =
-'Option utilisee principalement pour le dossier de validation.
-Si ce mot-cle vaut OUI, les resultats du calcul vont alors etre
-compares aux valeurs du fichier de reference.
-La comparaison est effectuee par le sous-programme VALIDA qui peut
-etre modifie pour realiser, par exemple, une comparaison avec
-une solution exacte.'
-AIDE1 =
-'This option is primarily used for the validation
-documents. If this keyword is equal to YES, the REFERENCE FILE
-is then considered as a reference which the computation is
-going to be compared with.
-The comparison is made by the subroutine VALIDA, which can be
-modified so as to include,for example,a comparison with an
-exact solution.'
 /
 NOM = 'NOMBRE DE TABLEAUX PRIVES'
 NOM1 = 'NUMBER OF PRIVATE ARRAYS'
@@ -410,27 +381,15 @@ RUBRIQUE1 =
 'GENERAL';'';''
 NIVEAU = 1
 AIDE =
-'Nom du fichier de fluxline'
+'Nom du fichier de fluxline, avec des donnees sur les sections.
+Si present dans le fichier de parametres, la fonctionnalite FLUXLINE
+est utilisee pour le calcul des flux sur les lignes sans le mot cle
+booleen \telkey{FLUXLINE} depuis la version 9.0.'
 AIDE1 =
-'Name of the Fluxline file'
-/
-NOM = 'FLUXLINE'
-NOM1 = 'FLUXLINE'
-TYPE = LOGICAL
-INDEX = 61
-TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = 'DOFLUX'
-RUBRIQUE =
-'GENERAL';'';''
-RUBRIQUE1 =
-'GENERAL';'';''
-NIVEAU = 2
-AIDE =
-'FLUXLINE'
-AIDE1 =
-'Use Fluxline to compute flux over lines'
+'Name of the fluxline file, with data on cross-sections.
+If present in the steering file, the feature FLUXLINE is used to compute
+flux over lines without boolean keyword \telkey{FLUXLINE} since release
+9.0.'
 /
 NOM = 'SECTIONS DE CONTROLE'
 NOM1 = 'CONTROL SECTIONS'
@@ -1300,14 +1259,28 @@ RUBRIQUE1 =
 NIVEAU = 2
 AIDE =
 'Nom du fichier servant a valider le calcul.
-Si VALIDATION = OUI, les resultats du calcul vont etre
-comparees aux valeurs contenues dans ce fichier.
-La comparaison est effectuee par le sous-programme VALIDA.'
+Option utilisee principalement pour le dossier de validation.
+Les resultats du calcul vont etre compares aux valeurs contenues dans
+ce fichier.
+La comparaison est effectuee par le sous-programme
+\telfile{BIEF\_VALIDA} qui peut etre modifie pour realiser, par exemple,
+une comparaison avec une solution exacte.
+Si present dans le fichier de parametres, declenche l etape de
+validation pendant le calcul depuis la version 9.0 sans mot-cle booleen
+\telkey{VALIDATION}.'
 AIDE1 =
 'Name of the file used to validate the computation.
-If VALIDATION = YES, the results of the computation will be
-compared with the values of this file. The comparison is
-made by the subroutine VALIDA.'
+This option is primarily used for the validation documents.
+The results of the computation will be compared with the values of this
+file.
+This file is then considered as a reference which the computation is
+going to be compared with.
+The comparison is done by the subroutine \telfile{BIEF\_VALIDA}, which
+can be modified so as to include, for example, a comparison with an
+exact solution.
+If present in the steering file, triggers the validation step during the
+computation since release 9.0 without boolean keyword
+\telkey{VALIDATION}.'
 /
 NOM = 'FICHIER DES FONDS'
 NOM1 = 'BOTTOM TOPOGRAPHY FILE'
@@ -1423,65 +1396,39 @@ MNEMO = 'GAI\_FILES(GAIPRE)%NAME'
 APPARENCE =
 'LISTE IS FICHIER'
 RUBRIQUE =
-'CONDITIONS INITIALES';'';''
+'CONDITIONS INITIALES';'REPRISE DE CALCUL';''
 RUBRIQUE1 =
-'INITIAL CONDITIONS';'';''
+'INITIAL CONDITIONS';'RESTART';''
 COMPORT =
 'DISPLAY %SUITE DE CALCUL% = OUI'
 NIVEAU = 1
 AIDE =
-'Nom d''un fichier contenant les resultats d''un
+'Nom d un fichier contenant les resultats d un
 calcul precedent sedimentologique realise sur le meme maillage
-et dont le dernier pas de temps enregistre va fournir les
-conditions initiales pour une suite de de calcul.'
+et dont un pas de temps enregistre va fournir les
+conditions initiales pour une suite de de calcul.
+Si present dans le fichier de parametres, une reprise est effectuee a
+partir du resultat d un calcul precedent defini par ce mot-cle sans le
+mot cle booleen \telkey{SUITE DE CALCUL} depuis la version 9.0.
+Dans ce cas, l ensemble des donnees du fichier des parametres
+peuvent etre redefinies.
+De meme, il est necessaire de definir des conditions aux limites.'
 AIDE1 =
 'Name of a file containing the results of an
 earlier  sedimentological computation which was made
-on the same mesh. The last recorded time step will provide
-the initial conditions for the new computation.'
+on the same mesh. A recorded time step will provide
+the initial conditions for the new computation.
+If present in the steering file, a continuation is done from the result
+of a previous computation defined by this keyword without boolean
+keyword \telkey{COMPUTATION CONTINUED} since release 9.0.
+In that case, all the data from the steering file may be defined once
+again, which
+provides an opportunity to change, for example, the time step.
+It is also possible to define new boundary conditions.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 8.1-RESTART
 ////////////////////////////////////////////////////////////////////////
-NOM = 'SUITE DE CALCUL'
-NOM1 = 'COMPUTATION CONTINUED'
-TYPE = LOGICAL
-INDEX = 14
-TAILLE = 0
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = 'DEBU'
-RUBRIQUE =
-'CONDITIONS INITIALES';'REPRISE DE CALCUL';''
-RUBRIQUE1 =
-'INITIAL CONDITIONS';'RESTART';''
-NIVEAU = 1
-AIDE =
-'Determine si le calcul en cours est independant de tout autre
-resultat ou est une reprise effectuee a partir du resultat d''un calcul
-precedent.
-NON : Il s''agit du premier passage pour ce calcul et il est necessaire
-de definir un jeu complet de conditions initiales
-OUI : Il s''agit d''une reprise de calcul :
-les conditions initiales sont constituees par le dernier pas de temps du
-\telkey{FICHIER PRECEDENT SEDIMENTOLOGIQUE} du fichier des parametres
-utilise pour soumettre le calcul.
-Par contre, l''ensemble des donnees du fichier des parametres
-peuvent etre redefinies
-De meme, il est necessaire de definir des conditions aux limites'
-AIDE1 =
-'Determines whether the computation under way is an independent
-result or is following an earlier result.
-NO: It is the first run for this computation and a whole set of
-initial conditions should be defined.
-YES: It follows a former computation:
-the initial conditions consist in the last time step of the
-\telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE}
-in the steering file used for submitting the computation.
-All the data from the steering file may be defined once again, which
-provides an opportunity to change, for example, the time step.
-It is also possible to define new boundary conditions.'
-
 NOM = 'TEMPS DE SPINUP POUR LA MISE A JOUR DU LIT'
 NOM1 = 'SPINUP TIME FOR BED UPDATING'
 TYPE = REAL
@@ -1521,32 +1468,10 @@ AIDE =
 de depart dans le \telkey{FICHIER PRECEDENT SEDIMENTOLOGIQUE}.
 -1 signifie que l on prend le dernier enregistrement.'
 AIDE1 =
-'In case of \telkey{COMPUTATION CONTINUED} = YES, record number
+'In case of continuation of computation, record number
 to start from in the
 \telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE}.
 -1 means the last record is taken.'
-/
-NOM = 'MODE SUITE'
-NOM1 = 'RESTART MODE'
-TYPE = LOGICAL
-INDEX = 17
-TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = 'RESTART\_MODE\_GAI'
-RUBRIQUE =
-'CONDITIONS INITIALES';'REPRISE DE CALCUL';''
-RUBRIQUE1 =
-'INITIAL CONDITIONS';'RESTART';''
-NIVEAU = 1
-AIDE =
-'Declenche le remplissage du
-\telkey{FICHIER POUR SUITE}, qui permet une suite de calcul
-parfaite, contrairement au \telkey{FICHIER DES RESULTATS}.'
-AIDE1 =
-'Triggers the filling of the \telkey{RESTART FILE},
-which ensures a perfect restart of a computation,
-unlike using the \telkey{RESULTS FILE}.'
 /
 NOM = 'FICHIER POUR SUITE'
 NOM1 = 'RESTART FILE'
@@ -1564,24 +1489,31 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'Nom du fichier dans lequel seront ecrits les resultats du
-calcul pour obtenir une suite de calcul parfaite.
+calcul pour obtenir une suite de calcul parfaite
+contrairement au \telkey{FICHIER DES RESULTATS}.
 C est donc un fichier de sortie pour le calcul en cours,
 qui servira de fichier d entree lors de la suite de calcul que l on
 souhaite parfaite (le mot-cle
 \telkey{FICHIER PRECEDENT SEDIMENTOLOGIQUE} est alors utilise).
 Le \telkey{FORMAT DU FICHIER POUR SUITE} et le
 \telkey{FORMAT DU FICHIER PRECEDENT SEDIMENTOLOGIQUE} doivent alors etre
-mis a ''SERAFIND'' ou ''MED''.'
+mis a ''SERAFIND'' ou ''MED''.
+Si present dans le fichier de parametres, declenche l ecriture de ce
+fichier pour suite depuis la version 9.0 sans mot-cle booleen
+\telkey{MODE SUITE}.'
 AIDE1 =
 'Name of the file into which the computation results shall
-be written in order to get a perfect continued computation.
+be written in order to get a perfect continued computation
+unlike using the \telkey{RESULTS FILE}.
 It is then an output file for the current computation,
 which will be used as an input file when a continued computation
 is expected to be perfect (the keyword
 \telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE} is then used).
 The \telkey{RESTART FILE FORMAT} and the
 \telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE FORMAT} have to be
-set with ''SERAFIND'' or ''MED''.'
+set with ''SERAFIND'' or ''MED''.
+If present in the steering file, triggers the writing of this restart
+file since release 9.0 without boolean keyword \telkey{RESTART MODE}.'
 /
 NOM = 'FORMAT DU FICHIER POUR SUITE'
 NOM1 = 'RESTART FILE FORMAT'

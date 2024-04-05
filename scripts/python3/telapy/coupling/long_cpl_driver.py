@@ -335,7 +335,6 @@ class LongCplDriver:
         cas.set('GEOMETRY FILE', 'T2DGEO')
         cas.set('BOUNDARY CONDITIONS FILE', 'T2DCLI')
         cas.set('RESULTS FILE', 'T2DRES')
-        cas.set('RESTART MODE', True)
         cas.set('RESTART FILE', 'T2DRST')
         cas.set('RESTART FILE FORMAT', 'SERAFIND')
         cas.set('RESTART FILE PRINTOUT PERIOD', 1)
@@ -344,11 +343,6 @@ class LongCplDriver:
 
         if 'PREVIOUS COMPUTATION FILE' in cas.values.keys():
             cas.set('PREVIOUS COMPUTATION FILE', 'T2DPRE')
-
-        if self.param['reprise']:
-            cas.set('COMPUTATION CONTINUED', True)
-        else:
-            cas.set('COMPUTATION CONTINUED', False)
 
         cas.write(filecas)
 
@@ -496,7 +490,6 @@ class LongCplDriver:
 
             if tdeb > self.param['startTime']:
                 self.param['reprise'] = True
-                cas.set('COMPUTATION CONTINUED', True)
                 cas.set('PREVIOUS COMPUTATION FILE FORMAT', 'SERAFIND')
             cas.write(filename)
 

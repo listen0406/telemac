@@ -35,7 +35,6 @@ COEFFICIENT FOR DIFFUSION OF TRACERS        = 0.
 ORIGINAL DATE OF TIME                       = 2019;1;5
 ORIGINAL HOUR OF TIME                       = 0;0;0
 /
-COMPUTATION CONTINUED                       = YES
 INITIAL TIME SET TO ZERO                    = YES
 PREVIOUS COMPUTATION FILE                   = 'ini_stlawrence.slf'
 /

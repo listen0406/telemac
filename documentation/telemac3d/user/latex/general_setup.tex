@@ -358,14 +358,22 @@ consists in using the result of a hydrodynamic computation in order to perform
 a tracer transport computation. Generally, the \telkey{PREVIOUS COMPUTATION
 FILE} does not include any result for the tracer.
 
-To resume a computation, it is required to use two keywords into the steering
-file.
+%To resume a computation, it is required to use two keywords into the steering
+%file.
+%
+%The keyword \telkey{COMPUTATION CONTINUED} should be set to the YES value
+%(default value = NO).
+%
+%The keyword \telkey{PREVIOUS COMPUTATION FILE} should provide the name of the
+%file which will provide the initial conditions.
 
-The keyword \telkey{COMPUTATION CONTINUED} should be set to the YES value
-(default value = NO).
+To resume a computation, it is required to use the keyword
+\telkey{PREVIOUS COMPUTATION FILE} with the name of the file which will provide
+the initial conditions.
 
-The keyword \telkey{PREVIOUS COMPUTATION FILE} should provide the name of the
-file which will provide the initial conditions.
+Since release 9.0, if this file is present in the steering file, the
+continuation step is automatically activated without setting the keyword
+\telkey{COMPUTATION CONTINUED} (which has been deleted).
 
 Optionally, the keyword \telkey{RECORD NUMBER FOR RESTART} can be used to
 define the record number to read if it is not the last one (defined by a
@@ -385,12 +393,21 @@ to improve the accuracy of calculations, using double precision format SERAFIN
 files:
 
 \begin{itemize}
-\item In the first computation, the keyword \telkey{RESTART MODE} is set to
-YES (default = NO),
-which generates a specific file containing the full information at one or a
+%\item In the first computation, the keyword \telkey{RESTART MODE} is set to
+%YES (default = NO),
+%which generates a specific file containing the full information at one or a
+%few time step(s) of the simulation (in particular information on the
+%advection field of the last time step). The name of this file is specified
+%using the keyword \telkey{RESTART FILE},
+
+\item In the first computation, the name of the \telkey{RESTART FILE} is to be
+given.
+It then generates a specific file containing the full information at one or a
 few time step(s) of the simulation (in particular information on the
-advection field of the last time step). The name of this file is specified
-using the keyword \telkey{RESTART FILE},
+advection field).
+Since release 9.0, if this file is present in the steering file, the writing
+of this file is automatically done without activating the keyword
+\telkey{RESTART MODE} (which has been deleted),
 
 \item In the second computation, this specific file must be used as
 \telkey{PREVIOUS COMPUTATION FILE} specifying the \telkey{PREVIOUS COMPUTATION
@@ -435,15 +452,26 @@ generally useful in river hydraulic offering the possibility to initialise the
 model in 2D before shifting to 3D simulation. In this case, the horizontal
 velocities are considered as constant on the vertical and equal to the 2D
 velocities and the vertical velocities are initialised to zero. This
-possibility is activated using the \telkey{2D CONTINUATION} logical keyword
-(default value = NO). The 2D results file must be given using \telkey{FILE FOR
-2D CONTINUATION}. The keyword \telkey{FILE FOR 2D CONTINUATION FORMAT} gives
+%possibility is activated using the \telkey{2D CONTINUATION} logical keyword
+%(default value = NO). The 2D results file must be given using \telkey{FILE FOR
+%2D CONTINUATION}. The keyword \telkey{FILE FOR 2D CONTINUATION FORMAT} gives
+%the format of the file and can takes the following values: `SERAFIN ' (default
+%value), `SERAFIND' and `MED'.
+possibility is activated by giving a name to \telkey{FILE FOR 2D CONTINUATION}
+which contains the 2D results from which the initial conditions are deduced.
+The keyword \telkey{FILE FOR 2D CONTINUATION FORMAT} gives
 the format of the file and can takes the following values: `SERAFIN ' (default
 value), `SERAFIND' and `MED'.
 
-Since release 8.5, if \telkey{2D CONTINUATION} = YES and the
-\telkey{FILE FOR 2D CONTINUATION} contains bottom friction data, these values
-are taken into account rather than the potential ones in the
+Since release 9.0, if this file is present in the steering file, the
+2D continuation step is automatically activated without setting the keyword
+\telkey{2D CONTINUATION} (which has been deleted).
+
+%Since release 8.5, if \telkey{2D CONTINUATION} = YES and the
+%\telkey{FILE FOR 2D CONTINUATION} contains bottom friction data, these values
+%are taken into account rather than the potential ones in the
+Since release 8.5, if \telkey{FILE FOR 2D CONTINUATION} contains bottom friction
+data, these values are taken into account rather than the potential ones in the
 \telkey{GEOMETRY FILE}.
 
 \section{Prescribing the boundary conditions}

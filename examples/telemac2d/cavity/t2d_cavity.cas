@@ -49,8 +49,6 @@ MASS-BALANCE                    = YES
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED            = YES
-/
 /----------------------------------------------
 /  BOUNDARY CONDITIONS
 /----------------------------------------------

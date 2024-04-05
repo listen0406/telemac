@@ -182,7 +182,13 @@ AA=1 -- automatic angle; AA=0 -- user-set angle.
 \subsection{General overview}
 \telemac{2D} allows simulating dykes breaching by suddenly or gradually
 lowering the altitude of some points.
-This feature is enabled using the logical keyword \telkey{BREACH} (default = NO).
+%This feature is enabled using the logical keyword \telkey{BREACH} (default = NO).
+This feature is enabled by giving a name to the \telkey{BREACHES DATA FILE}.
+
+Since release 9.0, if this file is present in the steering file, the
+breaches modelling is automatically activated without setting the keyword
+\telkey{BREACH} (which has been deleted).
+
 The different kinds of breach developments are completely controlled by user
 via the \telkey{BREACHES DATA FILE}.
 Regardless the kind of breach development, to model this phenomenon,

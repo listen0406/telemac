@@ -24,8 +24,6 @@ NUMBER OF TIME STEPS : 4000
 GRAPHIC PRINTOUT PERIOD                     :  2000
 LISTING PRINTOUT PERIOD                     : 2000
 /
-COMPUTATION CONTINUED                       : YES
-/
 /----------------------------------------------------------------------
 /                    BOUNDARY CONDITIONS
 /----------------------------------------------------------------------

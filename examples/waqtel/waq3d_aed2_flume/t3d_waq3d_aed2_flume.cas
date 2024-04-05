@@ -13,7 +13,6 @@ GEOMETRY FILE             = geo_waq3d_aed2_flume.slf
 BOUNDARY CONDITIONS FILE  = geo_waq3d_aed2_flume.cli
 3D RESULT FILE            = r3d_waq3d_aed2_flume.slf
 2D RESULT FILE            = r2d_waq3d_aed2_flume.slf
-COMPUTATION CONTINUED     = YES
 PREVIOUS COMPUTATION FILE = ini_waq3d_aed2_flume.slf
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS

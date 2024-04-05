@@ -39,7 +39,6 @@ MASS-BALANCE                                 = YES
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED                        = YES
 INITIAL TIME SET TO ZERO                     = YES
 /
 /----------------------------------------------

@@ -27,7 +27,6 @@ COEFFICIENT OF WIND INFLUENCE                = 1.2615E-3
 /----------------------------------------------------------------------
 / INITIAL CONDITIONS
 /----------------------------------------------------------------------
-COMPUTATION CONTINUED = YES
 PREVIOUS COMPUTATION FILE = t2d_ini.slf
 PREVIOUS COMPUTATION FILE FORMAT = 'SERAFIND'
 

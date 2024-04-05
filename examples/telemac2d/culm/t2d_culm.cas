@@ -40,7 +40,6 @@ LIQUID BOUNDARIES FILE            : t2d_culm.qsl
 / GENERAL OPTIONS
 /----------------------------------------------------------------------/
 TITLE = 'TELEMAC 2D : RIVER CULM'
-COMPUTATION CONTINUED :YES
 INITIAL TIME SET TO ZERO : YES
 /TIME STEP = 8.
 TIME STEP = 2.

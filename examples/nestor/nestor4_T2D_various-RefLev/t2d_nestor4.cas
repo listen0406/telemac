@@ -19,7 +19,6 @@ BOUNDARY CONDITIONS FILE      = geo_nestor4.cli
 /
 RESULTS FILE                  = r2d_nestor4.slf
 /
-COMPUTATION CONTINUED         = YES
 INITIAL TIME SET TO ZERO      = YES
 PREVIOUS COMPUTATION FILE     = t2d_init_nestor4.slf
 /

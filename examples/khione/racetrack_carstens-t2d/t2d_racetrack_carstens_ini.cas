@@ -30,7 +30,6 @@ TIME STEP                        = 0.01
 /  INITIAL CONDITIONS
 /----------------------------------------------------------------------
 /
-COMPUTATION CONTINUED      = NO
 INITIAL CONDITIONS         = 'CONSTANT DEPTH'
 INITIAL DEPTH              = 0.2
 /
