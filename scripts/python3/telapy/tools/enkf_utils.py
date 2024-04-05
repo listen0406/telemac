@@ -94,6 +94,11 @@ class AssimWin:
         else:
             raise ValueError("assimilation length missing in AssimWin settings dictionary")
 
+        if "previous assimilation length" in sd:
+            self.prev_assim_length = read_duration_(sd["previous assimilation length"])
+        else:
+            self.prev_assim_length = self.assim_length
+
         if "analysis length" in sd:
             self.analysis_length = min(read_duration_(sd["analysis length"]),self.assim_length)
         else:
@@ -155,7 +160,7 @@ class AssimWin:
             self.prevtstamp = (self.current_date-dt.timedelta(seconds=self.analysis_length)).isoformat()
             if self.balance_length > 0:
                 self.prevtstamp += '-'+isodate.duration_isoformat(dt.timedelta(seconds=self.balance_length))
-            self.prevtstamp += '+'+isodate.duration_isoformat(dt.timedelta(seconds=self.assim_length))
+            self.prevtstamp += '+'+isodate.duration_isoformat(dt.timedelta(seconds=self.prev_assim_length))
         else:
             self.prevtstamp = None
         if self.forecast_length:
@@ -1296,6 +1301,11 @@ class Control:
             self.pert_mapper = sd['perturbations mapper']
         else:
             raise ValueError("Missing 'perturbations mapper' in control settings")
+
+        if 'perturbations mapper forecast' in sd:
+            self.pert_mapper_fct = sd['perturbations mapper forecast']
+        else:
+            self.pert_mapper_fct = self.pert_mapper
 
         if 'perturbations anomalies file' in sd:
             self.in_pert_file = sd['perturbations anomalies file']
