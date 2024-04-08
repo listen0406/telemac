@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D: fix if 3 subdomains join at the same node on a solid boundary
+in parallel
+
 TELEMAC-2D: Deleted boolean keywords, features activated by files
   - COMPUTATION CONTINUED (when PREVIOUS COMPUTATION FILE)
   - VALIDATION (when REFERENCE FILE)
