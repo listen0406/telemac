@@ -1,5 +1,9 @@
 Release V8P5R1 (14/11/2024)
 ===========================
+
+TELEMAC-3D: fix if 3 subdomains join at the same node on a solid boundary
+in parallel
+
 TOMAWAC: Provide a unique file to read water depth AND current.
 This unique file is the one defined by CURRENT FILE keyword.
 
