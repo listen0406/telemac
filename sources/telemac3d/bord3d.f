@@ -156,28 +156,28 @@
 !
       IF(LT.EQ.1) THEN
 
-      DEJA_WARNING = .FALSE.
-!
-!     VELOCITIES
-!
-      DO IPTFR = 1,NPTFR2
-        IPOIN2 = NBOR2%I(IPTFR)
-        DO IPLAN = 1,NPLAN
-          IBORD = (IPLAN-1)*NPTFR2 + IPTFR
-          IF(LIUBOL%I(IBORD).EQ.KADH) UBORL%R(IBORD) = 0.D0
-          IF(LIVBOL%I(IBORD).EQ.KADH) VBORL%R(IBORD) = 0.D0
-          IF(LIWBOL%I(IBORD).EQ.KADH) WBORL%R(IBORD) = 0.D0
+        DEJA_WARNING = .FALSE.
+!  
+!       VELOCITIES
+!  
+        DO IPTFR = 1,NPTFR2
+          IPOIN2 = NBOR2%I(IPTFR)
+          DO IPLAN = 1,NPLAN
+            IBORD = (IPLAN-1)*NPTFR2 + IPTFR
+            IF(LIUBOL%I(IBORD).EQ.KADH) UBORL%R(IBORD) = 0.D0
+            IF(LIVBOL%I(IBORD).EQ.KADH) VBORL%R(IBORD) = 0.D0
+            IF(LIWBOL%I(IBORD).EQ.KADH) WBORL%R(IBORD) = 0.D0
+          ENDDO
         ENDDO
-      ENDDO
-!
-      DO IPOIN2 = 1,NPOIN2
-        IF(LIUBOF%I(IPOIN2).EQ.KADH) UBORF%R(IPOIN2) = 0.D0
-        IF(LIVBOF%I(IPOIN2).EQ.KADH) VBORF%R(IPOIN2) = 0.D0
-        IF(LIWBOF%I(IPOIN2).EQ.KADH) WBORF%R(IPOIN2) = 0.D0
-        IF(LIUBOS%I(IPOIN2).EQ.KADH) UBORS%R(IPOIN2) = 0.D0
-        IF(LIVBOS%I(IPOIN2).EQ.KADH) VBORS%R(IPOIN2) = 0.D0
-        IF(LIWBOS%I(IPOIN2).EQ.KADH) WBORS%R(IPOIN2) = 0.D0
-      ENDDO
+!  
+        DO IPOIN2 = 1,NPOIN2
+          IF(LIUBOF%I(IPOIN2).EQ.KADH) UBORF%R(IPOIN2) = 0.D0
+          IF(LIVBOF%I(IPOIN2).EQ.KADH) VBORF%R(IPOIN2) = 0.D0
+          IF(LIWBOF%I(IPOIN2).EQ.KADH) WBORF%R(IPOIN2) = 0.D0
+          IF(LIUBOS%I(IPOIN2).EQ.KADH) UBORS%R(IPOIN2) = 0.D0
+          IF(LIVBOS%I(IPOIN2).EQ.KADH) VBORS%R(IPOIN2) = 0.D0
+          IF(LIWBOS%I(IPOIN2).EQ.KADH) WBORS%R(IPOIN2) = 0.D0
+        ENDDO
 
 
 !
@@ -272,9 +272,7 @@
      &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
      &    READ_BIN_Z)
          BIN_3D = .TRUE.
-         !check why calls are needed
-         NPOIN2BND = NPOINBND/NPLANBND
-         ISHIFT2   = (NPLANBND-1)*NPOIN2BND
+         ISHIFT2   = (NPLAN-1)*NPTFR2
       ELSEIF (T3D_FILES(T3DBN2)%NAME(1:1).NE.' ') THEN
         CALL READ_BIN_FRLIQ2D
      &   (T3_01%R,'FREE SURFACE    ',
@@ -294,64 +292,58 @@
 !     OR IN BINARY BOUNDARY DATA FILE
 !     -------------------------------------------------------
 !
-      IF(LIHBOR%I(K).EQ.KENT.AND.NCOTE.NE.0) THEN
+        IF(LIHBOR%I(K).EQ.KENT.AND.NCOTE.NE.0) THEN
 !
-        IPOIN2 = NBOR2%I(K)
-        ICOT=NUMLIQ%I(K)
-        IF(STA_DIS_CURVES(ICOT).EQ.1) THEN
-          HBOR%R(K) = STA_DIS_CUR(ICOT,FLUX_BOUNDARIES(ICOT),
+          IPOIN2 = NBOR2%I(K)
+          ICOT=NUMLIQ%I(K)
+          IF(STA_DIS_CURVES(ICOT).EQ.1) THEN
+            HBOR%R(K) = STA_DIS_CUR(ICOT,FLUX_BOUNDARIES(ICOT),
      &                            PTS_CURVES(ICOT),QZ,NFRLIQ,
      &                            ZF%R(IPOIN2)+H%R(IPOIN2),
      &                            RELAX_STA_DIS)
      &                - ZF%R(IPOIN2)
-          HBOR%R(K) = MAX(0.D0,HBOR%R(K))
-        ELSEIF(NCOTE.GE.NUMLIQ%I(K)) THEN
-          N=IPOIN2
-          IF(NCSIZE.GT.1) N=MESH2D%KNOLG%I(IPOIN2)
-          IF(READ_BIN_Z(K)) THEN
-            ! GET THE ELEVATION Z FROM THE LIQUID BOUNDARY BINARY FILE
-            IF(INFOGR.AND..NOT.DEJA) THEN
-              WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ'//
-     &                    'IN THE BINARY FILE'
-              DEJA = .TRUE.
-            ENDIF
-            !DIFFERENT DATA STORAGE (TO CORRECT)
-            !ON MESH
-            IF (BIN_3D) THEN
-              HBOR%R(K) = T3_01%R(IPOIN2+ISHIFT2)
-     &         -ZF%R(IPOIN2)
-            ELSE
-            ! ON BOUNDARY POINTS
+            HBOR%R(K) = MAX(0.D0,HBOR%R(K))
+          ELSEIF(NCOTE.GE.NUMLIQ%I(K)) THEN
+            N=IPOIN2
+            IF(NCSIZE.GT.1) N=MESH2D%KNOLG%I(IPOIN2)
+            IF(READ_BIN_Z(K)) THEN
+              ! GET THE ELEVATION Z FROM THE LIQUID BOUNDARY BINARY FILE
+              IF(INFOGR.AND..NOT.DEJA) THEN
+                WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ'//
+     &                      'IN THE BINARY FILE'
+                DEJA = .TRUE.
+              ENDIF
+              !DIFFERENT DATA STORAGE (TO CORRECT)
+              !ON MESH
               HBOR%R(K) = T3_01%R(K+ISHIFT2)
      &         -ZF%R(IPOIN2)
-
+            ELSE
+              ! GET THE ELEVATION Z FROM THE ASCII FILE
+              IF(INFOGR.AND..NOT.DEJA) THEN
+                WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ'//
+     &                      'IN THE ASCII FILE'
+                DEJA = .TRUE.
+              ENDIF
+              HBOR%R(K) = SL3(ICOT,AT,N,INFOGR)-ZF%R(IPOIN2)
             ENDIF
+            HBOR%R(K) = MAX(0.D0,HBOR%R(K))
           ELSE
-            ! GET THE ELEVATION Z FROM THE ASCII FILE
-            IF(INFOGR.AND..NOT.DEJA) THEN
-              WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ'//
-     &                    'IN THE ASCII FILE'
-              DEJA = .TRUE.
-            ENDIF
-            HBOR%R(K) = SL3(ICOT,AT,N,INFOGR)-ZF%R(IPOIN2)
-          ENDIF
-          HBOR%R(K) = MAX(0.D0,HBOR%R(K))
-        ELSE
-          WRITE(LU,101) NUMLIQ%I(K)
+            WRITE(LU,101) NUMLIQ%I(K)
 101       FORMAT(1X,'BORD3D: MORE PRESCRIBED ELEVATIONS ARE REQUIRED',/,
-     &           1X,'        IN THE PARAMETER FILE',/,
-     &           1X,'        AT LEAST ',1I6,' MUST BE GIVEN',/,
-     &           1X,'        OTHER POSSIBILITY:',/,
-     &           1X,'        STAGE-DISCHARGE CURVES FILE MISSING')
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-!     IF PRESCRIBED ELEVATION GIVEN IN BC FILE (NCOTE = 0) AND COUPLING
-!     WITH TOMAWACT3D, RECALL HBORCLI VALUES AS ADDITIONNAL WAVE EFFECT
-      ELSEIF(LIHBOR%I(K).EQ.KENT.AND.INCLUS(COUPLING,'TOMAWACT3D')) THEN
-        HBOR%R(K) = HBORCLI%R(K)
+     &             1X,'        IN THE PARAMETER FILE',/,
+     &             1X,'        AT LEAST ',1I6,' MUST BE GIVEN',/,
+     &             1X,'        OTHER POSSIBILITY:',/,
+     &             1X,'        STAGE-DISCHARGE CURVES FILE MISSING')
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+!       IF PRESCRIBED ELEVATION GIVEN IN BC FILE (NCOTE = 0) AND COUPLING
+!       WITH TOMAWACT3D, RECALL HBORCLI VALUES AS ADDITIONNAL WAVE EFFECT
+        ELSEIF(LIHBOR%I(K).EQ.KENT.AND.INCLUS(COUPLING,'TOMAWACT3D'))
+     &      THEN
+          HBOR%R(K) = HBORCLI%R(K)
 !
-      ENDIF
+        ENDIF
 !
       ENDDO
 !
@@ -360,61 +352,61 @@
 !
       DO K=1,NPTFR2
 !
-!     A VELOCITY PROFILE IS SET HERE AND WILL BE CORRECTED LATER
-!     TO GET THE CORRECT DISCHARGE (CALL TO DEBIMP3D)
+!       A VELOCITY PROFILE IS SET HERE AND WILL BE CORRECTED LATER
+!       TO GET THE CORRECT DISCHARGE (CALL TO DEBIMP3D)
 !
-      IF(LIUBOL%I(K).EQ.KENT.AND.NDEBIT.NE.0) THEN
+        IF(LIUBOL%I(K).EQ.KENT.AND.NDEBIT.NE.0) THEN
 !
-        IPOIN2 = NBOR2%I(K)
-        DO NP=1,NPLAN
-          IJK=(NP-1)*NPTFR2+K
-          I3D=(NP-1)*NPOIN2+IPOIN2
-          IFRLIQ=NUMLIQ%I(K)
-          IF(PROFVEL(IFRLIQ).EQ.2) THEN
-!           GIVEN BY USER IN BOUNDARY CONDITIONS FILE
-            UBORL%R(IJK) = UBOR2D%R(K+NPTFR2)
-            VBORL%R(IJK) = VBOR2D%R(K+NPTFR2)
-          ELSEIF(PROFVEL(IFRLIQ).EQ.3) THEN
-!           NORMAL AND NORM GIVEN BY UBOR IN BOUNDARY CONDITIONS FILE
-            UBORL%R(IJK) = -XNEBOR2%R(K)*UBOR2D%R(K+NPTFR2)
-            VBORL%R(IJK) = -YNEBOR2%R(K)*UBOR2D%R(K+NPTFR2)
-          ELSEIF(PROFVEL(IFRLIQ).EQ.4) THEN
-!           NORMAL AND PROPORTIONAL TO SQRT(H)
-            UBORL%R(IJK)=-XNEBOR2%R(K) * SQRT(MAX(H%R(IPOIN2),0.D0))
-            VBORL%R(IJK)=-YNEBOR2%R(K) * SQRT(MAX(H%R(IPOIN2),0.D0))
-          ELSEIF(PROFVEL(IFRLIQ).EQ.5) THEN
-!           NORMAL PROFILE IN SQUARE ROOT OF H, BUT VIRTUAL H
-!           DEDUCED FROM LOWEST FREE SURFACE OF THE BOUNDARY
-            UBORL%R(IJK)=-XNEBOR2%R(K) *
-     &                   SQRT(MAX(ZMIN(IFRLIQ)-ZF%R(IPOIN2),0.D0))
-            VBORL%R(IJK)=-YNEBOR2%R(K) *
-     &                   SQRT(MAX(ZMIN(IFRLIQ)-ZF%R(IPOIN2),0.D0))
-          ELSE
-!           NORMAL AND NORM 1
-            UBORL%R(IJK)=-XNEBOR2%R(K)
-            VBORL%R(IJK)=-YNEBOR2%R(K)
-          ENDIF
-!         NO VELOCITY IF NO WATER
-          IF(H%R(IPOIN2).LT.1.D-4) THEN
-            UBORL%R(IJK) = 0.D0
-            VBORL%R(IJK) = 0.D0
-          ENDIF
-!         CASE OF A VERTICAL PROFILE
-          IF(VERPROVEL(IFRLIQ).NE.1) THEN
-            PROFZ=VEL_PROF_Z(IFRLIQ,NBOR2%I(K),
-     &                       NP,VERPROVEL(IFRLIQ))
-            UBORL%R(IJK) = UBORL%R(IJK)*PROFZ
-            VBORL%R(IJK) = VBORL%R(IJK)*PROFZ
-          ENDIF
-!         U AND V INITIALISED WITH PRESCRIBED VALUES (FOR DEBIMP3D)
-!         WILL BE CHANGED AGAIN AFTER DEBIMP3D
-          U%R(I3D)=UBORL%R(IJK)
-          V%R(I3D)=VBORL%R(IJK)
-        ENDDO
-!
-        YADEB(NUMLIQ%I(K))=1
-!
-      ENDIF
+          IPOIN2 = NBOR2%I(K)
+          DO NP=1,NPLAN
+            IJK=(NP-1)*NPTFR2+K
+            I3D=(NP-1)*NPOIN2+IPOIN2
+            IFRLIQ=NUMLIQ%I(K)
+            IF(PROFVEL(IFRLIQ).EQ.2) THEN
+!             GIVEN BY USER IN BOUNDARY CONDITIONS FILE
+              UBORL%R(IJK) = UBOR2D%R(K+NPTFR2)
+              VBORL%R(IJK) = VBOR2D%R(K+NPTFR2)
+            ELSEIF(PROFVEL(IFRLIQ).EQ.3) THEN
+!             NORMAL AND NORM GIVEN BY UBOR IN BOUNDARY CONDITIONS FILE
+              UBORL%R(IJK) = -XNEBOR2%R(K)*UBOR2D%R(K+NPTFR2)
+              VBORL%R(IJK) = -YNEBOR2%R(K)*UBOR2D%R(K+NPTFR2)
+            ELSEIF(PROFVEL(IFRLIQ).EQ.4) THEN
+!             NORMAL AND PROPORTIONAL TO SQRT(H)
+              UBORL%R(IJK)=-XNEBOR2%R(K) * SQRT(MAX(H%R(IPOIN2),0.D0))
+              VBORL%R(IJK)=-YNEBOR2%R(K) * SQRT(MAX(H%R(IPOIN2),0.D0))
+            ELSEIF(PROFVEL(IFRLIQ).EQ.5) THEN
+!             NORMAL PROFILE IN SQUARE ROOT OF H, BUT VIRTUAL H
+!             DEDUCED FROM LOWEST FREE SURFACE OF THE BOUNDARY
+              UBORL%R(IJK)=-XNEBOR2%R(K) *
+     &                     SQRT(MAX(ZMIN(IFRLIQ)-ZF%R(IPOIN2),0.D0))
+              VBORL%R(IJK)=-YNEBOR2%R(K) *
+     &                     SQRT(MAX(ZMIN(IFRLIQ)-ZF%R(IPOIN2),0.D0))
+            ELSE
+!             NORMAL AND NORM 1
+              UBORL%R(IJK)=-XNEBOR2%R(K)
+              VBORL%R(IJK)=-YNEBOR2%R(K)
+            ENDIF
+!           NO VELOCITY IF NO WATER
+            IF(H%R(IPOIN2).LT.1.D-4) THEN
+              UBORL%R(IJK) = 0.D0
+              VBORL%R(IJK) = 0.D0
+            ENDIF
+!           CASE OF A VERTICAL PROFILE
+            IF(VERPROVEL(IFRLIQ).NE.1) THEN
+              PROFZ=VEL_PROF_Z(IFRLIQ,NBOR2%I(K),
+     &                         NP,VERPROVEL(IFRLIQ))
+              UBORL%R(IJK) = UBORL%R(IJK)*PROFZ
+              VBORL%R(IJK) = VBORL%R(IJK)*PROFZ
+            ENDIF
+!           U AND V INITIALISED WITH PRESCRIBED VALUES (FOR DEBIMP3D)
+!           WILL BE CHANGED AGAIN AFTER DEBIMP3D
+            U%R(I3D)=UBORL%R(IJK)
+            V%R(I3D)=VBORL%R(IJK)
+          ENDDO
+!  
+          YADEB(NUMLIQ%I(K))=1
+!  
+        ENDIF
 !
       ENDDO
 !
@@ -433,12 +425,12 @@
      &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
      &    READ_BIN_V)
         BIN_3D = .TRUE.
-        IF(.NOT.ANY(READ_BIN_U).OR..NOT.ANY(READ_BIN_V)) THEN
-          WRITE(LU,*) "BORD3D: ",
+        IF((.NOT.ANY(READ_BIN_U).OR..NOT.ANY(READ_BIN_V)).AND.
+     &                   .NOT.DEJA_WARNING) THEN
+          WRITE(LU,*) "WARNING BORD3D: ",
      &                 "VELOCITY U OR V IS MISSING",
      &                 "IN THE FILE T3DBND"
-          CALL PLANTE(1)
-          STOP
+          WRITE(LU,*) "USING VALUES FROM .CAS OR .LIC FILE INSTEAD"
         ENDIF
       ELSEIF(T3D_FILES(T3DBN2)%NAME(1:1).NE.' ') THEN
         BIN_3D = .FALSE.
@@ -459,12 +451,21 @@
      &   (T3_02%R(1:NPTFR2),'VELOCITY V      ',
      &    AT,READ_BIN_V,MESH2D,T3D_FILES(T3DBN2),
      &    NPOIN2,NPTFR2,NUMLIQ%I)
-          !COPY DATA VERTICALLY
+          !copy data vertically
           DO IPLAN=2,NPLAN
             DO IPTFR=1,NPTFR2
              T3_02%R((IPLAN-1)*NPTFR2+IPTFR) = T3_02%R(IPTFR)
             ENDDO
           ENDDO
+!         CASE OF A VERTICAL PROFILE
+          IF(VERPROVEL(IVIT).NE.1) THEN
+            DO IPLAN=1,NPLAN
+              PROFZ = VEL_PROF_Z(IVIT,NBOR2%I(K),NP,VERPROVEL(IVIT))
+              T3_02%R((IPLAN-1)*NPTFR2+IPTFR) = 
+     &           T3_02%R((IPLAN-1)*NPTFR2+IPTFR)*PROFZ
+            ENDDO
+          ENDIF
+
         IF((.NOT.ANY(READ_BIN_U).OR..NOT.ANY(READ_BIN_V)).AND.
      &                   .NOT.DEJA_WARNING) THEN
           WRITE(LU,*) "WARNING BORD3D: ",
@@ -484,77 +485,67 @@
       DEJA = .FALSE.
       DO K=1,NPTFR2
 !
-      IF(LIUBOL%I(K).EQ.KENTU.AND.NVIT.NE.0) THEN
-        IVIT=NUMLIQ%I(K)
-        IF(NVIT.GE.IVIT) THEN
-          DO NP=1,NPLAN
-            IBORD = (NP-1)*NPTFR2+K
-            IF(READ_BIN_U(K).AND.READ_BIN_V(K)) THEN
-              ! GET U AND V FROM THE BINARY BOUNDARY DATA FILE
-              IF(INFOGR.AND..NOT.DEJA) THEN
-                WRITE(LU,*) 'U,V AT THE BOUNDARIES READ'//
-     &                      ' IN THE BINARY FILE'
-                DEJA = .TRUE.
-              ENDIF
-!             SIZE OF T3_01 ARRAY = NPOIN3 WITH LOCAL INDEX NOT GLOBAL
-              IF(NCSIZE.GT.1) THEN
-                N=NBOR2%I(K)+(NP-1)*NPOIN2
-              ELSE
-                N=NBOR3%I(IBORD)
-              ENDIF
-              UBORL%R(IBORD)=T3_01%R(N)
-              VBORL%R(IBORD)=T3_02%R(N)
-              WBORL%R(IBORD)=0.D0
-            ELSE
-              ! THE NORM OF THE VELOCITY IS SET
-              ! VELOCITY ORIENTED ALONG THE NORMAL TO THE BOUNDARY
-              IF(INFOGR.AND..NOT.DEJA) THEN
-                WRITE(LU,*) 'U,V AT THE BOUNDARIES READ'//
-     &                      ' IN THE ASCII FILE'
-                DEJA = .TRUE.
-              ENDIF
-              IF(NCSIZE.GT.1) THEN
-                N=MESH3D%KNOLG%I(NBOR2%I(K)+(NP-1)*NPOIN2)
-              ELSE
-                N=NBOR3%I(IBORD)
-              ENDIF
-              IF (BIN_3D) THEN
-                !USING ALL POINTS IN THE MESH
-                UBORL%R(IBORD)=T3_01%R(NBOR3%I(IBORD))
-                VBORL%R(IBORD)=T3_02%R(NBOR3%I(IBORD))
-              ELSE
-                !USING ONLY BOUNDARY POINTS
+        IF(LIUBOL%I(K).EQ.KENTU.AND.NVIT.NE.0) THEN
+          IVIT=NUMLIQ%I(K)
+          IF(NVIT.GE.IVIT) THEN
+            DO NP=1,NPLAN
+              IBORD = (NP-1)*NPTFR2+K
+              IF(READ_BIN_U(K).AND.READ_BIN_V(K)) THEN
+                ! GET U AND V FROM THE BINARY BOUNDARY DATA FILE
+                IF(INFOGR.AND..NOT.DEJA) THEN
+                  WRITE(LU,*) 'U,V AT THE BOUNDARIES READ'//
+     &                        ' IN THE BINARY FILE'
+                  DEJA = .TRUE.
+                ENDIF
                 UBORL%R(IBORD)=T3_01%R(IBORD)
                 VBORL%R(IBORD)=T3_02%R(IBORD)
+                WBORL%R(IBORD)=0.D0
+              ELSE
+                ! THE NORM OF THE VELOCITY IS SET
+                ! VELOCITY ORIENTED ALONG THE NORMAL TO THE BOUNDARY
+                IF(INFOGR.AND..NOT.DEJA) THEN
+                  WRITE(LU,*) 'U,V AT THE BOUNDARIES READ'//
+     &                        ' IN THE ASCII FILE'
+                  DEJA = .TRUE.
+                ENDIF
+                IF(NCSIZE.GT.1) THEN
+                  N=MESH3D%KNOLG%I(NBOR2%I(K)+(NP-1)*NPOIN2)
+                ELSE
+                  N=NBOR3%I(IBORD)
+                ENDIF
+                UBORL%R(IBORD)=-MESH2D%XNEBOR%R(K)*
+     &              VIT3(IVIT,AT,N,INFOGR)
+                VBORL%R(IBORD)=-MESH2D%YNEBOR%R(K)*
+     &             VIT3(IVIT,AT,N,INFOGR)
+                WBORL%R(IBORD)=0.D0
               ENDIF
-              WBORL%R(IBORD)=0.D0
-            ENDIF
-!           CASE OF A VERTICAL PROFILE
-            IF(VERPROVEL(IVIT).NE.1) THEN
-              PROFZ = VEL_PROF_Z(IVIT,NBOR2%I(K),NP,VERPROVEL(IVIT))
-              UBORL%R(IBORD) = UBORL%R(IBORD)*PROFZ
-              VBORL%R(IBORD) = VBORL%R(IBORD)*PROFZ
-            ENDIF
-          ENDDO
-        ELSE
-          WRITE(LU,201) NUMLIQ%I(K)
+!             CASE OF A VERTICAL PROFILE
+              IF(VERPROVEL(IVIT).NE.1) THEN
+                PROFZ = VEL_PROF_Z(IVIT,NBOR2%I(K),NP,VERPROVEL(IVIT))
+                UBORL%R(IBORD) = UBORL%R(IBORD)*PROFZ
+                VBORL%R(IBORD) = VBORL%R(IBORD)*PROFZ
+              ENDIF
+            ENDDO
+          ELSE
+            WRITE(LU,201) NUMLIQ%I(K)
 201       FORMAT(1X,'BORD3D : MORE PRESCRIBED VELOCITIES ARE REQUIRED',
-     &           /,1X,'       IN THE PARAMETER FILE',
-     &           /,1X,'       AT LEAST ',1I6,' MUST BE GIVEN')
-          CALL PLANTE(1)
-          STOP
+     &             /,1X,'       IN THE PARAMETER FILE',
+     &             /,1X,'       AT LEAST ',1I6,' MUST BE GIVEN')
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+!       IF PRESCRIBED VELOCITY GIVEN IN BC FILE (NVIT = 0) AND COUPLING
+!       WITH TOMAWACT3D, RECALL UBORCLI AND VBORCLI VALUES AS ADDITIONNAL
+!       WAVE EFFECT
+        ELSEIF(LIUBOL%I(K).EQ.KENTU.AND.INCLUS(COUPLING,'TOMAWACT3D'))
+     &     THEN
+          DO NP=1,NPLAN
+            IBORD = (NP-1)*NPTFR2+K
+            UBORL%R(IBORD) = UBORCLI%R(K)
+            VBORL%R(IBORD) = VBORCLI%R(K)
+            WBORL%R(IBORD) = 0.D0
+          ENDDO
         ENDIF
-!     IF PRESCRIBED VELOCITY GIVEN IN BC FILE (NVIT = 0) AND COUPLING
-!     WITH TOMAWACT3D, RECALL UBORCLI AND VBORCLI VALUES AS ADDITIONNAL
-!     WAVE EFFECT
-      ELSEIF(LIUBOL%I(K).EQ.KENTU.AND.INCLUS(COUPLING,'TOMAWACT3D'))THEN
-        DO NP=1,NPLAN
-          IBORD = (NP-1)*NPTFR2+K
-          UBORL%R(IBORD) = UBORCLI%R(K)
-          VBORL%R(IBORD) = VBORCLI%R(K)
-          WBORL%R(IBORD) = 0.D0
-        ENDDO
-      ENDIF
 !
       ENDDO
 !
@@ -573,7 +564,7 @@
      &    (T3_01%R,NAMETRAC(ITRAC)(1:16),
      &     AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
      &     READ_BIN_TR)
-          IF(ALL(.NOT.READ_BIN_TR).AND..NOT.DEJA_WARNING) THEN
+          IF(.NOT.ANY(READ_BIN_TR).AND..NOT.DEJA_WARNING) THEN
             WRITE(LU,911) ITRAC
 911         FORMAT(1X,'BORD3D: THE TRACER ',1I6,' IS MISSING ',/,
      &             1X,'        IN THE BINARY BOUNDARY DATA FILE.',/,
@@ -627,13 +618,7 @@
      &                         ' BINARY FILE'
                   DEJA = .TRUE.
                 ENDIF
-!               SIZE OF T3_01 ARRAY = NPOIN3 WITH LOCAL INDEX NOT GLOBAL
-                IF(NCSIZE.GT.1) THEN
-                  N=NBOR2%I(K)+(NP-1)*NPOIN2
-                ELSE
-                  N=NBOR3%I(IBORD)
-                ENDIF
-                TABORL%ADR(ITRAC)%P%R(IBORD)= T3_01%R(N)
+                TABORL%ADR(ITRAC)%P%R(IBORD)= T3_01%R(IBORD)
               ELSE
                 ! GET ITRAC VALUES FROM THE STEERING FILE
                 IF(INFOGR.AND..NOT.DEJA) THEN
@@ -808,32 +793,32 @@
 !     LOOP ON LIQUID BOUNDARIES
 !
       IF(NFRLIQ.NE.0) THEN
-      DO IFRLIQ = 1 , NFRLIQ
+        DO IFRLIQ = 1 , NFRLIQ
 !
-      IF(NDEBIT.NE.0) THEN
+          IF(NDEBIT.NE.0) THEN
 !
-        MSK1=1
-        IF(NDEBIT.GE.IFRLIQ) THEN
-          IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_MAX(YADEB(IFRLIQ))
-            IF(YADEB(IFRLIQ).EQ.1) THEN
-            CALL DEBIMP_3D(Q3(IFRLIQ,AT,INFOGR),
-     &                     UBORL%R,VBORL%R,
-     &                     U,V,NUMLIQ%I,NUMLIQ_ELM%I,IFRLIQ,T3_02,
-     &                     NPTFR2,NETAGE,MASK_3D%ADR(MSK1)%P,
-     &                     MESH3D,EQUA,IELM2V,SVIDE,MASKTR,
-     &                     MESH3D%NELEB)
+            MSK1=1
+            IF(NDEBIT.GE.IFRLIQ) THEN
+              IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_MAX(YADEB(IFRLIQ))
+              IF(YADEB(IFRLIQ).EQ.1) THEN
+                CALL DEBIMP_3D(Q3(IFRLIQ,AT,INFOGR),
+     &                   UBORL%R,VBORL%R,
+     &                   U,V,NUMLIQ%I,NUMLIQ_ELM%I,IFRLIQ,T3_02,
+     &                   NPTFR2,NETAGE,MASK_3D%ADR(MSK1)%P,
+     &                   MESH3D,EQUA,IELM2V,SVIDE,MASKTR,
+     &                   MESH3D%NELEB)
+              ENDIF
+            ELSE
+              WRITE(LU,401) IFRLIQ
+401           FORMAT(1X,'BORD3D : MORE PRESCRIBED FLOWRATES',/,
+     &               1X,'       ARE REQUIRED IN THE PARAMETER FILE',/,
+     &               1X,'       AT LEAST ',1I6,' MUST BE GIVEN')
+              CALL PLANTE(1)
+              STOP
             ENDIF
-          ELSE
-          WRITE(LU,401) IFRLIQ
-401       FORMAT(1X,'BORD3D : MORE PRESCRIBED FLOWRATES',/,
-     &           1X,'       ARE REQUIRED IN THE PARAMETER FILE',/,
-     &           1X,'       AT LEAST ',1I6,' MUST BE GIVEN')
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-      ENDIF
+          ENDIF
 !
-      ENDDO ! IFRLIQ
+        ENDDO ! IFRLIQ
       ENDIF
 !
 !     RESETS BOUNDARY CONDITIONS ON U AND V (WILL BE USED BY TFOND

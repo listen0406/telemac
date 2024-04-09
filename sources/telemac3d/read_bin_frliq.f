@@ -12,7 +12,7 @@
 !+        FILE, AS A 2D OR 3D SPECIAL BINARY FILE.
 !+        INTERPOLATION IS BOTH IN TIME AND IN THE VERTICAL
 !+        WHEN REQUIRED (EXCEPT WHEN NAME IS ELEVATION)
-!+        ASSUMES THAT IPOBO (BND) HAS THE GLOBAL NODE NUMBER WHETHER
+!+        ASSUMES THAT IKLE (BND) HAS THE GLOBAL NODE NUMBER WHETHER
 !+        SIMULATION IS IN SERIAL OR PARALLEL MODE
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -29,6 +29,8 @@
       USE DECLARATIONS_SPECIAL
       USE BIEF
       USE INTERFACE_HERMES
+      
+      IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -37,22 +39,26 @@
       DOUBLE PRECISION, INTENT(INOUT)    :: Q(NPOIN3)
       INTEGER         , INTENT(IN)       :: NFIC
       CHARACTER(LEN=8), INTENT(IN)       :: FFORMAT
-      LOGICAL         , INTENT(OUT)      :: FOUND
+      LOGICAL,DIMENSION(NPTFR2), INTENT(INOUT)  ::  FOUND
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     LOCAL VARIABLES RELATIVE TO THE BINARY FILE
-      INTEGER :: NPOINBND,NPOIN2BND,NPLANBND,NVAR,IZ
-      INTEGER :: J,JINF,JSUP,IVAR,KK,IERR
-      INTEGER :: IPOIN2,IPOIN3,IPOB,IPTFR,JSF,JJ,N
+      INTEGER :: NPOINBND,NPOIN2BND,NPLANBND,NVAR,IZ, NDP
+      INTEGER :: J,JINF,JSUP,IVAR,KK,IERR,IPTFR3
+      INTEGER :: IPOIN2,IPOIN3,IPOB,IPTFR2,JSF,JJ,N
       DOUBLE PRECISION ZINF,ZSUP,COEFF,ZSF,ZF
       CHARACTER(LEN=16), ALLOCATABLE :: BNAMES(:)
       CHARACTER(LEN=16), ALLOCATABLE :: BUNIT(:)
       CHARACTER(LEN=16) :: ZNAME
 !
-      INTEGER, ALLOCATABLE :: IPOBO(:)
+      INTEGER, ALLOCATABLE :: IKLE(:)
       DOUBLE PRECISION, ALLOCATABLE :: VARVALUE(:)
       DOUBLE PRECISION, ALLOCATABLE :: ZVALUE(:)
+      LOGICAL :: VAR_EXIST
+
+      LOGICAL, SAVE :: DEJA_CHECK = .FALSE.
+      LOGICAL, SAVE :: DEJA_WARN  = .FALSE.      
 !
 !-----------------------------------------------------------------------
 !
@@ -73,6 +79,19 @@
       CALL GET_MESH_NPOIN(FFORMAT,NFIC,QUADRANGLE_ELT_TYPE,
      &                    NPOINBND,IERR)
       CALL CHECK_CALL(IERR,"READ_BIN_FRILQ: GET_MESH_NPOIN")
+      
+
+!
+!-----------------------------------------------------------------------
+!
+!     Check that the requiered variable exists
+
+      CALL CHECK_VAR_EXIST(FFORMAT,NFIC,VAR_EXIST,VARNAME,IERR)
+      IF (.NOT.VAR_EXIST) THEN
+        FOUND = .FALSE.
+        RETURN
+      ENDIF
+
 
 !-----------------------------------------------------------------------
 !
@@ -90,29 +109,25 @@
 !
       CALL FIND_VARIABLE(FFORMAT,NFIC,VARNAME,VARVALUE,NPOINBND,IERR,
      &                   TIME=AT,EPS_TIME=1.D-6,OFFSET=TEL_OFFSET)
-      IF(IERR.EQ.HERMES_VAR_UNKNOWN_ERR) THEN
-        WRITE(LU,103) VARNAME
-103     FORMAT(1X,'WARNING:',/,
-     &    1X,'   READ_BIN_FRLIQ: THE VARIABLE ',A16,/,
-     &    1X,'   IS MISSING IN THE BINARY BOUNDARY DATA FILE.',/,
-     &    1X,'   ITS VALUE IS TAKEN IN THE ASCII FILE')
-        FOUND = .FALSE.
-      ELSE
-        FOUND = .TRUE.
-      ENDIF
       CALL CHECK_CALL(IERR,"READ_BIN_FRILQ: FIND_VARIABLE")
 !
 !-----------------------------------------------------------------------
 !
-!     GET THE IPOBO VALUES IN THE BOUNDARY FILE
-!     IN THE BOUNDARY FILE, IPOBO IS THE GLOBAL NUMBER OF THE BOTTOM
+!     GET THE IKLE VALUES IN THE BOUNDARY FILE
+!     IN THE BOUNDARY FILE, IKLE IS THE GLOBAL NUMBER OF THE BOTTOM
 !     POINT AT THE SAME 2D LOCATION ON EVERY LAYER
 !
-      ALLOCATE(IPOBO(NPOINBND),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,"READ_BIN_FRILQ: IPOBO")
-      CALL GET_BND_IPOBO(FFORMAT,NFIC,NPOINBND,NPOINBND,
-     &                   POINT_BND_ELT_TYPE,IPOBO,IERR)
-      CALL CHECK_CALL(IERR,"READ_BIN_FRILQ: GET_BND_IPOBO")
+      ALLOCATE(IKLE(NPOINBND),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,"READ_BIN_FRILQ: IKLE")
+
+      CALL GET_MESH_CONNECTIVITY
+     &(FFORMAT,NFIC,POINT_ELT_TYPE,IKLE,NPOINBND,NDP,IERR)
+      CALL CHECK_CALL(IERR,"READ_BIN_FRILQ2D:  GET_MESH_CONNECTIVITY")
+
+      !CHECK THAT POINTS IN IKLE ARE INDEED ON THE BOUNDARY
+      IF (.NOT.DEJA_CHECK) THEN
+        CALL READ_BIN_CHECK_IKLE(IKLE,NPOINBND,MESH2D,NPTFR2)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -178,64 +193,71 @@
 !
       IF(VARNAME(1:11).EQ.'ELEVATION Z'.AND.IZ.NE.0) THEN
         ! LOOP ON THE 2D BOUNDARY POINTS
-        DO IPTFR=1,NPTFR2
-          IF(NUMLIQ%I(IPTFR).EQ.0) CYCLE
-          IPOIN2 = NBOR2%I(IPTFR)
+        DO IPTFR2=1,NPTFR2
+          IF(NUMLIQ%I(IPTFR2).EQ.0) CYCLE
+          IPOIN2 = NBOR2%I(IPTFR2)
           N=IPOIN2
           IF(NCSIZE.GT.1) N=MESH2D%KNOLG%I(IPOIN2) ! 2D NODE NUMBER
           ! FIND THE CORRESPONDING BOTTOM POINT IPOB
-          ! THE BOUNDARY FILE: IT HAS THE FIRST MATCHING IPOBO
+          ! THE BOUNDARY FILE: IT HAS THE FIRST MATCHING IKLE
           IPOB = 0
           DO KK = 1,NPOIN2BND
-            IF(IPOBO(KK).EQ.N) THEN
+            IF(IKLE(KK).EQ.N) THEN
               IPOB = KK
               EXIT
             ENDIF
           ENDDO
-          IF( IPOB.EQ.0 ) THEN
+          IF( IPOB.EQ.0 .AND..NOT.DEJA_WARN ) THEN
             WRITE(LU,105) N
-105         FORMAT(1X,'READ_BIN_FRLIQ: NODE',I8,/,
+105         FORMAT(1X,'WARNING: READ_BIN_FRLIQ: NODE',I8,/,
      &      1X,'   MISSING IN',/,
      &      1X,'   THE BINARY BOUNDARY DATA FILE')
-            CALL PLANTE(1)
-            STOP
+            FOUND(IPTFR2) = .FALSE.
+            CYCLE
+          ELSE
+            FOUND(IPTFR2) = .TRUE.
           ENDIF
           ! STORE THE VALUE OF THE ELEVATION ON THE FREE-SURFACE LAYER
           ! OF THE BOUNDARY POINTS
           IPOIN3 = (NPLAN-1)*NPOIN2+IPOIN2
-          Q(IPOIN3) = VARVALUE(IPOB + (NPLANBND-1)*NPOIN2BND)
+          IPTFR3 = (NPLAN-1)*NPTFR2+IPTFR2
+          Q(IPTFR3) = VARVALUE(IPOB + (NPLANBND-1)*NPOIN2BND)
         ENDDO
       ELSE
 !-----------------------------------------------------------------------
 !
 !     INTERPOLATE THE VARIABLE BETWEEN THE PLANES OF THE BOUNDARY FILE
 !
-        DO IPTFR=1,NPTFR2
-          IF(NUMLIQ%I(IPTFR).EQ.0) CYCLE
-          IPOIN2 = NBOR2%I(IPTFR)
+        DO IPTFR2=1,NPTFR2
+          FOUND(IPTFR2) = .FALSE.
+          IF(NUMLIQ%I(IPTFR2).EQ.0) CYCLE
+          IPOIN2 = NBOR2%I(IPTFR2)
           N=IPOIN2
           IF(NCSIZE.GT.1) N=MESH2D%KNOLG%I(IPOIN2) ! 2D NODE NUMBER
           ! FIND THE CORRESPONDING BOTTOM POINT IPOB
-          ! THE BOUNDARY FILE: IT HAS THE FIRST MATCHING IPOBO
+          ! THE BOUNDARY FILE: IT HAS THE FIRST MATCHING IKLE
           IPOB = 0
           DO KK = 1,NPOIN2BND
-            IF(IPOBO(KK).EQ.N) THEN
+            IF(IKLE(KK).EQ.N) THEN
               IPOB = KK
               EXIT
             ENDIF
           ENDDO
-          IF( IPOB.EQ.0 ) THEN
+          IF( IPOB.EQ.0 .AND..NOT. DEJA_WARN) THEN
             WRITE(LU,107) N
-107         FORMAT(1X,'READ_BIN_FRLIQ: NODE',I8,/,
+107         FORMAT(1X,'WARNING: READ_BIN_FRLIQ: NODE',I8,/,
      &      1X,'   MISSING IN',/,
      &      1X,'   THE BINARY BOUNDARY DATA FILE')
-            CALL PLANTE(1)
-            STOP
+            FOUND(IPTFR2) = .FALSE.
+            CYCLE
+          ELSE
+            FOUND(IPTFR2) = .TRUE.
           ENDIF
           ! STORE THE VALUE OF THE VARIABLE ON ALL THE BOUNDARY POINTS
           DO J = 1,NPLAN
             COEFF = 0.D0
             IPOIN3 = (J-1)*NPOIN2+IPOIN2
+            IPTFR3 = (J-1)*NPTFR2+IPTFR2
             ! THE NUMBER OF PLANES IN THE BINARY FILE
             ! MAY NOT BE THE SAME AS IN OUR MESH
             ! SO WE NEED TO INTERPOLATE ON THE VERTICAL
@@ -245,10 +267,10 @@
               ZSF = ZVALUE(JSF)
               ! CLIP ON THE BOTTOM
               IF( Z(IPOIN3).LE.ZF ) THEN
-                Q(IPOIN3) = VARVALUE(IPOB)
+                Q(IPTFR3) = VARVALUE(IPOB)
               ! CLIP ON THE FREE-SURFACE
               ELSEIF( Z(IPOIN3).GE.ZSF ) THEN
-                Q(IPOIN3) = VARVALUE(JSF)
+                Q(IPTFR3) = VARVALUE(JSF)
               ! INTERPOLATION
               ELSE
                 DO JJ = 1,NPLANBND-1
@@ -258,7 +280,7 @@
                   ZSUP = ZVALUE(JSUP)
                   IF( Z(IPOIN3).LE.ZSUP.AND.Z(IPOIN3).GE.ZINF ) THEN
                     COEFF = ( Z(IPOIN3)-ZINF )/( ZSUP-ZINF )
-                    Q(IPOIN3) = (1.D0-COEFF)*VARVALUE(JINF)
+                    Q(IPTFR3) = (1.D0-COEFF)*VARVALUE(JINF)
      &                        + COEFF*VARVALUE(JSUP)
                   ENDIF
                 ENDDO
@@ -267,12 +289,14 @@
           ENDDO
         ENDDO
       ENDIF
+      DEJA_CHECK = .TRUE.
+      DEJA_WARN  = .TRUE.
 
       DEALLOCATE(VARVALUE)
       DEALLOCATE(ZVALUE)
       DEALLOCATE(BNAMES)
       DEALLOCATE(BUNIT)
-      DEALLOCATE(IPOBO)
+      DEALLOCATE(IKLE)
 !
 !-----------------------------------------------------------------------
 !

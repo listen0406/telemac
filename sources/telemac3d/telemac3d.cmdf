@@ -839,6 +839,7 @@ files: friction_def.f
   conv_mercator_to_degdec.f
   tpxo.f
   read_fic_frliq.f
+  read_bin_check_ikle.f
   read_bin_frliq2d.f
   sta_dis_cur.f
   bord_tidal_bc.f
@@ -898,6 +899,8 @@ files: declarations_telemac3d.f
   user_bord3d.f
   user_vel_prof_z.f
   vel_prof_z.f
+  user_vit3.f
+  vit3.f
   bord3d.f
   amr_plan.f
   calcot.f
