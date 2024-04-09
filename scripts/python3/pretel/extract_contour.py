@@ -181,6 +181,13 @@ def create_shifted_paths(path):
                                          right_path_vertices[:, 0])
     # -50 because of Eurasia: we don't want to have a path that jumps across the -180/180°
     # so we choose a meridian that does not touch separate the left from the right part
+
+    # Antartica case: some islands get cutted by the path 
+    if np.any(path.vertices[:,1] < -84):
+        idx = np.where(np.diff(left_path_vertices[:,0]) > 180)[0][0]
+        right_path_vertices[idx : idx + 2, 1] = -90
+        left_path_vertices[idx : idx + 2, 1] = -90
+
     left_path = mpltPath.Path(left_path_vertices)
     right_path = mpltPath.Path(right_path_vertices)
 
