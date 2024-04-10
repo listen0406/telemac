@@ -1397,7 +1397,7 @@
         ENDIF
 !       RAIN TEMPERATURE SHOULD BE AT LEAST 1 DEGREE
         IF(IND_T.NE.0) THEN
-          TRAIN(IND_T) = MAX(TRAIN(I),1.D0)
+          TRAIN(IND_T) = MAX(TRAIN(IND_T),1.D0)
         ENDIF
       ENDIF
 !
