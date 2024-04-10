@@ -12,7 +12,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IKLE           |-->| NODE NUMBERS ON THE BOUNDARY
-!| NPOINBND       |-->| NUMBER OF POINTS IN BINARY BPOUNDARY FILE
+!| NPOINBND       |-->| NUMBER OF POINTS IN BINARY BOUNDARY FILE
 !| NPFTR          |-->| NUMBER OF BOUNDARY POINTS
 !| MESH           |-->| THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -25,8 +25,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER         , INTENT(IN)       :: NPOINBND,NPTFR
-      INTEGER         , INTENT(IN)       :: IKLE(:)
-      TYPE(BIEF_MESH),  INTENT(IN)        :: MESH
+      INTEGER         , INTENT(IN)       :: IKLE(NPOINBND)
+      TYPE(BIEF_MESH),  INTENT(IN)       :: MESH
 
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
