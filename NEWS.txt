@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D: fix index error to clip rain temperature
+
 TELEMAC-3D: fix if 3 subdomains join at the same node on a solid boundary
 in parallel
 
