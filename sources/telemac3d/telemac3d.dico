@@ -8384,7 +8384,8 @@ Si schema PSI ou N :
 \end{itemize}
 Valeur par defaut = 4.
 Si pas de bancs decouvrants, l option 2 est plus rapide.
-Ancienne valeur par defaut = 1 (explicite) jusqu a la version V8P0.'
+Il est possible d avoir des valeurs differentes par traceur.
+Ancienne valeur par defaut = 1 (explicite) jusqu a la version v8p0.'
 AIDE1 =
 'If present replaces and has priority over:
 \telkey{OPTION FOR CHARACTERISTICS} and
@@ -8398,6 +8399,7 @@ If N or PSI scheme:
 \end{itemize}
 Default value = 4.
 If no tidal flats, option 2 is faster.
+It is possible to have different values per tracer.
 Old default value = 1 (explicit) until version V8P0.'
 /
 ////////////////////////////////////////////////////////////////////////
@@ -8520,12 +8522,15 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'Fixe la precision demandee pour le calcul de la diffusion
-des traceurs. Une seule valeur pour tous les traceurs.
+des traceurs.
+Il est possible d avoir des valeurs differentes par traceur depuis la
+version V8P4.
 Valeur par defaut = 1.E-8.
 Ancienne valeur par defaut = 1.E-6 jusqu a la version V7P3.'
 AIDE1 =
 'Sets the accuracy needed for the computation of
-the diffusion of the tracers. One single value for every tracer.
+the diffusion of the tracers.
+It is possible to have different values per tracer since release V8P4.
 Default value = 1.E-8.
 Old default value = 1.E-6 until version V7P3.'
 /
@@ -8548,10 +8553,13 @@ NIVEAU = 1
 AIDE =
 'Limite le nombre d''iterations du solveur a chaque pas
 de temps pour le calcul de la diffusion du ou des traceurs.
+Il est possible d avoir des valeurs differentes par traceur depuis la
+version V8P4.
 Valeur par defaut = 60.'
 AIDE1 =
 'Limits the number of solver iterations for the diffusion of
 tracer(s).
+It is possible to have different values per tracer since release V8P4.
 Default value = 60.'
 /
 NOM = 'PRECONDITIONNEMENT POUR LA DIFFUSION DES TRACEURS'
@@ -8595,8 +8603,8 @@ COMPORT =
 IS BRUT (brown)'
 NIVEAU = 1
 AIDE =
-'Permet de preconditionner le systeme relatif
-a la diffusion des traceurs. Les choix possibles sont :
+'Permet de preconditionner le systeme relatif a la diffusion des
+traceurs (un entier par traceur). Les choix possibles sont :
 \begin{itemize}
 \item 0 : aucun ;
 \item 2 : diagonal ;
@@ -8611,7 +8619,8 @@ a la diffusion des traceurs. Les choix possibles sont :
 \item 34 : diagonal et solveur direct sur la verticale.
 \end{itemize}'
 AIDE1 =
-'Choice of preconditioning for the diffusion of tracers.
+'Choice of preconditioning for the diffusion of tracers
+(one integer per tracer).
 Possible choices are:
 \begin{itemize}
 \item 0: no preconditioning,
@@ -8642,10 +8651,13 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'Dimension de l''espace de Krylov pour la methode GMRES (7).
+Il est possible d avoir des entiers differents par traceur depuis la
+version V8P4.
 Valeur par defaut = 5.
 Ancienne valeur par defaut = 3 jusqu a la version V8P0.'
 AIDE1 =
 'Dimension of Krylov space for the GMRES method (7).
+It is possible to have different integers per tracer since release V8P4.
 Default value = 5.
 Old default value = 3 until version V8P0.'
 /
