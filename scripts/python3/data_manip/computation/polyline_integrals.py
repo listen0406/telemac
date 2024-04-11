@@ -15,17 +15,10 @@
       only or suspension load)
     - the flux of any tracer through a polygonal chain
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards other modules
-from utils.geometry import get_norm2
-from utils.exceptions import TelemacException
 import numpy as np
 
-# _____             ________________________________________________
-# ____/ MAIN CALL  /_______________________________________________/
-#
+from utils.exceptions import TelemacException
+from utils.geometry import get_norm2
 
 
 def compute_segments_lengthes(polyline_coords):
@@ -61,7 +54,6 @@ def compute_segments_normals(polyline_coords):
     prev_x, prev_y = None, None
     for x, y in polyline_coords:
         if prev_x is None:  # the first point doesn't have a normal vector
-            prev_x, prev_y = x, y
             normals.append([0, 0])
         else:
             normal_length = get_norm2((x, y), (prev_x, prev_y))
@@ -70,6 +62,7 @@ def compute_segments_normals(polyline_coords):
                                        "length is too small,\
                                         check your mesh and polyline\n")
             normals.append([y-prev_y, prev_x-x]/normal_length)
+        prev_x, prev_y = x, y
     return normals
 
 
@@ -85,7 +78,6 @@ def compute_segments_tangents(polyline_coords):
     prev_x, prev_y = None, None
     for x, y in polyline_coords:
         if prev_x is None:  # the first point doesn't have a normal vector
-            prev_x, prev_y = x, y
             tangents.append([0, 0])
         else:
             normal_length = get_norm2((prev_y, x), (y, prev_x))
@@ -94,6 +86,7 @@ def compute_segments_tangents(polyline_coords):
                                        "length is too small,\
                                         check your mesh and polyline\n")
             tangents.append([x-prev_x, y-prev_y]/normal_length)
+        prev_x, prev_y = x, y
     return tangents
 
 
