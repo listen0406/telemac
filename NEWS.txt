@@ -1,6 +1,9 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
+BIEF: MUMPS is no longer limited to versions 4.10 and 5.2.1. The warning
+is now only displayed for versions lower than 4.10.
+
 TELEMAC-3D: fix index error to clip rain temperature
 
 TELEMAC-3D: fix if 3 subdomains join at the same node on a solid boundary
