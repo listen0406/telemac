@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+PYTHON: fix generate_atm.py for v8p5 name conventions
+
 BIEF: MUMPS is no longer limited to versions 4.10 and 5.2.1. The warning
 is now only displayed for versions lower than 4.10.
 
