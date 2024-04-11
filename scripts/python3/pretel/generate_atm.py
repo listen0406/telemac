@@ -126,17 +126,17 @@ def generate_atm(geo_file, slf_file, atm_file, ll2utm):
     atm.title = ''
     atm.varnames = []
     atm.varunits = []
-    if 'WIND VELOCITY U ' in slf.varnames:
-        atm.varnames.append('WIND VELOCITY U ')
+    if ('WIND VELOCITY U ' in slf.varnames) or ('WINDX           ' in slf.varnames):
+        atm.varnames.append('WINDX           ')
         atm.varunits.append('M/S             ')
-    if 'WIND VELOCITY V ' in slf.varnames:
-        atm.varnames.append('WIND VELOCITY V ')
+    if ('WIND VELOCITY V ' in slf.varnames) or ('WINDY           ' in slf.varnames):
+        atm.varnames.append('WINDY           ')
         atm.varunits.append('M/S             ')
-    if 'SURFACE PRESSURE' in slf.varnames:
-        atm.varnames.append('SURFACE PRESSURE')
+    if ('SURFACE PRESSURE' in slf.varnames) or ('PATM            ' in slf.varnames):
+        atm.varnames.append('PATM            ')
         atm.varunits.append('UI              ')
-    if 'AIR TEMPERATURE ' in slf.varnames:
-        atm.varnames.append('AIR TEMPERATURE ')
+    if ('AIR TEMPERATURE ' in slf.varnames) or ('TAIR            ' in slf.varnames):
+        atm.varnames.append('TAIR            ')
         atm.varunits.append('DEGREES         ')
     if not atm.varnames:
         raise TelemacException(
