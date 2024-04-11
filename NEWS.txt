@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+PYTHON: fix the calculation of normals and tangents in polyline_integrals,
+which was not carried out properly for each segment.
+
 PYTHON: fix generate_atm.py for v8p5 name conventions
 
 BIEF: MUMPS is no longer limited to versions 4.10 and 5.2.1. The warning
