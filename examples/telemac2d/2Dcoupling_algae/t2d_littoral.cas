@@ -55,3 +55,6 @@ COUPLING WITH = 'TOMAWAC'
 COUPLING PERIOD FOR TOMAWAC = 10
 TOMAWAC STEERING FILE = 'tom_2Dlittoral.cas'
 /----------------------------------------------------------------------/
+/
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1

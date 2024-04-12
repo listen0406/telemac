@@ -89,6 +89,9 @@ PRECONDITIONING                                =  2
 / 2 : diagonal / 0 : aucun
 / 3 : diagonal condensee / 7 : crout
 / 14 : diagonal et crout / 21 : diagonal condense et crout
+/
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1
 /----------------------------------------------------------------
 /	PHYSICAL PARAMETERS (8)
 /----------------------------------------------------------------

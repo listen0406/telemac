@@ -2281,6 +2281,15 @@
 !
 !-----------------------------------------------------------------------
 !
+      IF(OPT_HNEG.EQ.2) THEN
+        WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS = 2'
+        AGGLOH = 1.D0
+        WRITE(LU,*) 'MASS-LUMPING FOR DEPTH AUTOMATICALLY SET TO 1.D0'
+        WRITE(LU,*)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 !     WITH SOME OTHER TIDAL FLATS VERSIONS OF DISTRIBUTIVE ADVECTION SCHEMES
 !     POSITIVE DEPTHS MUST BE TREATED WITH OPTION 3
 !

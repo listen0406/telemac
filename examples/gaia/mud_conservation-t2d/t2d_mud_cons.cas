@@ -43,3 +43,6 @@ MATRIX STORAGE = 3
 TYPE OF ADVECTION = 1;5
 SUPG OPTION       = 2;0
 /----------------------------------------------------------------------/
+/
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1

@@ -86,5 +86,5 @@ IMPLICITATION FOR VELOCITY            = 1.0
 SOLVER ACCURACY                         = 1.E-8
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 250
 /
-/----------------------------------------------------------------------
-/
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1

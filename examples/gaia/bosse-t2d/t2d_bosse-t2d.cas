@@ -35,6 +35,9 @@ TYPE OF ADVECTION                   = 1;5
 /CONTINUITY CORRECTION = YES
 FREE SURFACE GRADIENT COMPATIBILITY = 0.9 / remove oscillations
 /
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1
+/
 /----------------------------------------------------------------------
 /                    PHYSICAL PARAMETERS
 /----------------------------------------------------------------------/

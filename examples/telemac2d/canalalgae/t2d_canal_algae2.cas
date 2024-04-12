@@ -96,3 +96,6 @@ SOLVER                                          : 7
 SUPG OPTION                                     : 1;2
 SOLVER OPTION                                   : 3
 DISCRETIZATIONS IN SPACE                        : 12 ; 11
+/
+/ DEFAULT VALUES UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1

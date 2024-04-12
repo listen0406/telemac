@@ -2586,6 +2586,19 @@
 !
 !-----------------------------------------------------------------------
 !
+      IF(OPT_HNEG.EQ.2.OR.OPT_HNEG.EQ.3) THEN
+        WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS =', OPT_HNEG
+        AGGLOC = 1.D0
+        CORCON = .TRUE.
+        OPTSUP(2) = 0
+        WRITE(LU,*) 'MASS-LUMPING ON H AUTOMATICALLY SET TO 1.D0'
+        WRITE(LU,*) 'CONTINUITY CORRECTION AUTOMATICALLY SET TO YES'
+        WRITE(LU,*) 'SUPG OPTION AUTOMATICALLY SET TO 0 FOR H'
+        WRITE(LU,*)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 !     CHECKS ADVECTION SOLVERS ON VELOCITY
 !
       IF(ICONVF(1).NE.ADV_CAR.AND.

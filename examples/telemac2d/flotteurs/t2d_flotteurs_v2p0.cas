@@ -77,6 +77,9 @@ MASS-LUMPING ON H                            : 1.
 MASS-LUMPING ON VELOCITY                     : 1.
 TREATMENT OF THE LINEAR SYSTEM               : 2
 /
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1
+/
 /----------------------------------------------------------------------
 / FLOTTEURS ET SECTIONS DE CONTROLE
 /----------------------------------------------------------------------
