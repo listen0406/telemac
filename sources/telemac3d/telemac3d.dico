@@ -5921,8 +5921,8 @@ NOM1 = 'TREATMENT OF NEGATIVE DEPTHS'
 TYPE = INTEGER
 INDEX = 106
 TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 2
+DEFAUT1 = 2
 MNEMO = 'OPT\_HNEG'
 CHOIX =
 '0="PAS DE TRAITEMENT"';
@@ -5946,7 +5946,8 @@ AIDE =
 \item 2 : limitation des flux.
 \end{itemize}
 Si l option 2 avec bancs decouvrants est utilisee,
-il est obligatoire d avoir \telkey{MASS-LUMPING POUR LA HAUTEUR} = 1.'
+il est obligatoire d avoir \telkey{MASS-LUMPING POUR LA HAUTEUR} = 1.
+Ancienne valeur par defaut = 1, i.e. lissage, jusqu en V8P5.'
 AIDE1 =
 'Only with \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS}
 = 1. Possible choices are:
@@ -5956,7 +5957,8 @@ AIDE1 =
 \item 2: flux control.
 \end{itemize}
 If using option 2 with tidal flats, it is mandatory to set
-\telkey{MASS-LUMPING FOR DEPTH} = 1.'
+\telkey{MASS-LUMPING FOR DEPTH} = 1.
+Old default value = 1, i.e. smoothing, until V8P5.'
 /
 NOM = 'TRAITEMENT SUR LES BANCS DECOUVRANTS POUR LES VITESSES'
 NOM1 = 'TREATMENT ON TIDAL FLATS FOR VELOCITIES'

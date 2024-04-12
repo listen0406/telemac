@@ -693,9 +693,12 @@ TREATMENT OF TIDAL FLATS} which can be set either to 1 or 2, the default value
 being 1.
 
 The treatment of negative depths can be specified using the keyword
-\telkey{TREATMENT OF NEGATIVE DEPTHS}. A value of 1 (default), consists in a
+\telkey{TREATMENT OF NEGATIVE DEPTHS}.
+A value of 1 (old default value until release 8.5), consists in a
 conservative smoothing of negative depths. The second option is to limit the
-flux between the elements to ensure strictly positive water depths. This second
+flux between the elements to ensure strictly positive water depths.
+Since release 9.0, 2 (= flux control) is the default choice for keyword
+\telkey{TREATMENT OF NEGATIVE DEPTHS}. This second
 option should be used with advection schemes consistent with tidal flats (+
 \telkey{MASS-LUMPING FOR DEPTH} = 1.). The value 0 means that no special
 treatment is performed.
@@ -791,6 +794,9 @@ any mass-lumping.\\
 If using \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1 (default value)
 and \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 (flux control),
 the keyword \telkey{MASS-LUMPING FOR DEPTH} must be equal to 1.
+Since release 9.0, \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 (flux control) is
+the default option and when chosen to 2, \telkey{MASS-LUMPING FOR DEPTH} is
+automatically set to 1. as warned in the listing.
 
 The keyword \telkey{MASS-LUMPING FOR DIFFUSION} used for the mass-matrix
 in the diffusion step is automatically set to 1. in \telfile{DIFF3D}

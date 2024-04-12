@@ -7588,8 +7588,8 @@ NOM1 = 'TREATMENT OF NEGATIVE DEPTHS'
 TYPE = INTEGER
 INDEX = 70
 TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 2
+DEFAUT1 = 2
 MNEMO = 'OPT\_HNEG'
 CHOIX =
 '0="PAS DE TRAITEMENT"';
@@ -7620,7 +7620,8 @@ Si les options 2 ou 3 avec bancs decouvrants sont utilisees,
 il est obligatoire d avoir \telkey{MASS-LUMPING SUR H} = 1.
 + \telkey{CORRECTION DE CONTINUITE} = OUI
 + \telkey{OPTION DE SUPG} pour hauteur d eau = 0
-(pas de decentrement SUPG sur la hauteur d eau).'
+(pas de decentrement SUPG sur la hauteur d eau).
+Ancienne valeur par defaut = 1, i.e. lissage, jusqu en V8P5.'
 AIDE1 =
 'Only with
 \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1.
@@ -7633,7 +7634,8 @@ Possible choices are:
 \end{itemize}
 If using options 2 or 3 with tidal flats, it is mandatory to set
 \telkey{MASS-LUMPING ON H} = 1. + \telkey{CONTINUITY CORRECTION} = YES +
-\telkey{SUPG OPTION} for water depth = 0 (no SUPG upwinding on depth).'
+\telkey{SUPG OPTION} for water depth = 0 (no SUPG upwinding on depth).
+Old default value = 1, i.e. smoothing, until V8P5.'
 /
 NOM = 'SEUIL POUR LES PROFONDEURS NEGATIVES'
 NOM1 = 'THRESHOLD FOR NEGATIVE DEPTHS'

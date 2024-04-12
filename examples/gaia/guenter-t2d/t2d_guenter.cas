@@ -62,6 +62,9 @@ DISCRETIZATIONS IN SPACE        = 11;11
 MATRIX STORAGE                  = 3
 MATRIX-VECTOR PRODUCT           = 1
 /
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1
+/
 /----------------------------------------------------------------------
 /                       PHYSICAL CONSTANTS
 /----------------------------------------------------------------------

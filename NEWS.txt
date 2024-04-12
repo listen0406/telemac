@@ -1,6 +1,11 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D/TELEMAC-3D: new default value for TREATMENT OF NEGATIVE DEPTHS
+= 2 (flux control) to always have positive depths
+Mandatory options to use this choice are now automatically set with a
+warning message if using this new default choice
+
 PYTHON: fix the calculation of normals and tangents in polyline_integrals,
 which was not carried out properly for each segment.
 

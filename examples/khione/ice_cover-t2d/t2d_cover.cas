@@ -89,6 +89,9 @@ MASS-LUMPING ON H = 1.
 SOLVER ACCURACY                         = 1.E-5
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 250
 /
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1
+/
 /----------------------------------------------------------------------
 /  THERMIC PROCESS
 /----------------------------------------------------------------------

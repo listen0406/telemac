@@ -50,6 +50,10 @@ INFORMATION ABOUT SOLVER                       =  YES
 MASS-BALANCE                                   =  YES
 FREE SURFACE GRADIENT COMPATIBILITY            = 0.D0
 TIDAL FLATS                                    = NO
+/
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1
+/
 /----------------------------------------------------------------
 /	PHYSICAL PARAMETERS (8)
 /----------------------------------------------------------------
