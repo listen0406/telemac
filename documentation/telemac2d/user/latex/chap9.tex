@@ -109,7 +109,7 @@ in the part concerning the tracer (see \ref{subs:pres:compl:val}).
 
 The keyword \telkey{TREATMENT OF FLUXES AT THE BOUNDARIES} enables,
 during the advection step (with distributive type advection schemes
-such as Leo Postma = N, PSI, NERD 13 and 14, ERIA and their variants
+such as Leo Postma = N in 2D, PSI, NERD, ERIA or their variants
 like Predictor-Corrector and LIPS), to set a
 priority among the tracer flux across the boundary and tracer value at that wall.
 Option 2 ("Priority to fluxes") will then induce a change in the tracer
@@ -141,7 +141,8 @@ The user can also use the real keyword
 \telkey{IMPLICITATION COEFFICIENT OF TRACERS} (default value = 0.6) in order to
 configure the implicitation values in the cases of semi-implicit schemes.
 If an advection scheme for tracers is a distributive scheme
-(e.g.: 3, N = 4, PSI = 5, NERD = 13, 14 or ERIA = 15),
+(e.g.: Leo Postma = N in 2D, PSI, NERD or ERIA = 15, or their variants
+like Predictor-Corrector or LIPS),
 \telkey{IMPLICITATION COEFFICIENT OF TRACERS} is prescribed at 0. (explicit).
 
 When solving the tracer transport equations, the user can choose
