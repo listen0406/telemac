@@ -76,3 +76,6 @@ TIME STEP = 1.
 /---------------------------------------------------------------------
 
 SOLVER FOR DIFFUSION OF TRACERS = 1
+/
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1
