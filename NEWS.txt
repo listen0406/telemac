@@ -1,6 +1,11 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D: new default value for SCHEME FOR ADVECTION OF TRACERS = 13 (NERD)
+and 3rd component of TYPE OF ADVECTION (for tracers) to have a mass-conservative
+advection scheme which works with tidal flats
+(old choice = 1 i.e. characteristics)
+
 TELEMAC-2D/TELEMAC-3D: new default value for TREATMENT OF NEGATIVE DEPTHS
 = 2 (flux control) to always have positive depths
 Mandatory options to use this choice are now automatically set with a
