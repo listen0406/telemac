@@ -257,7 +257,12 @@ mandatory for a distributive scheme with tidal flats (13, 14 or 15).
 \end{itemize}
 \end{WarningBlock}
 
-The default value for \telkey{TYPE OF ADVECTION} is 1;5;1;1, which corresponds
+%The default value for \telkey{TYPE OF ADVECTION} is 1;5;1;1, which corresponds
+The default value for \telkey{TYPE OF ADVECTION} is 1;5;13;1 since release 9.0.
+It corresponds to the use of the method of characteristics for velocity
+components + $k-\epsilon$ or Spalart-Allmaras variables, NERD scheme for tracers
+and an appropriate conservative scheme selected by the code for water depth.
+Previous default value was 1;5;1;1 until release 8.5, which corresponded
 to the use of the method of characteristics in all cases, except for the depth
 for which the appropriate conservative scheme is selected by the code.
 Note that the value 5 in second position does not mean
@@ -273,7 +278,8 @@ The keyword \telkey{TYPE OF ADVECTION} will be soon replaced
 by the following keywords (already active):
 \begin{itemize}
 \item \telkey{SCHEME FOR ADVECTION OF VELOCITIES} (default = 1),
-\item \telkey{SCHEME FOR ADVECTION OF TRACERS} (default = 1),
+\item \telkey{SCHEME FOR ADVECTION OF TRACERS} (default = 13 since release 9.0,
+old default = 1 until release 8.5),
 \item \telkey{SCHEME FOR ADVECTION OF K-EPSILON} (default = 1).
 \end{itemize}
 The keyword for advection of water depth is not necessary, since the scheme is
@@ -964,7 +970,8 @@ with tidal flats (+ \telkey{MASS-LUMPING ON H} = 1.
 + \telkey{CONTINUITY CORRECTION} = YES
 + \telkey{SUPG OPTION} for water depth = 0, i.e. no SUPG upwinding on depth).
 This option is however recommended when conservative tracers are modelled
-using distributive schemes (\telkey{SCHEME FOR ADVECTION OF TRACERS} = 4 or 5):
+using distributive schemes (N, PSI, NERD, LIPS, ERIA, i.e.
+\telkey{SCHEME FOR ADVECTION OF TRACERS} = 3, 4, 5, 13, 14 or 15):
 it allows to obtain a perfect mass balance. Value 0 means no treatment.
 
 The numerical advection schemes (keywords \telkey{TYPE OF ADVECTION}

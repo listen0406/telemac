@@ -5733,8 +5733,8 @@ NOM1 = 'TYPE OF ADVECTION'
 TYPE = INTEGER
 INDEX = 5
 TAILLE = 4
-DEFAUT = 1;5;1;1
-DEFAUT1 = 1;5;1;1
+DEFAUT = 1;5;13;1
+DEFAUT1 = 1;5;13;1
 MNEMO = 'ICONVF'
 CHOIX =
 '1="CARACTERISTIQUES"';
@@ -5781,7 +5781,9 @@ Les choix possibles sont :
 \item 14 : Schema N par segment ;
 \item 15 : Schema ERIA.
 \end{itemize}
-Le 2e entier doit etre 5.'
+Le 2e entier doit etre 5.
+Ancienne valeur par defaut du 3e entier pour les traceurs = 1, i.e.
+caracteristiques, jusqu en V8P5.'
 AIDE1 =
 'Choice of advection schemes for every variable.
 These coefficients are applied respectively to
@@ -5802,7 +5804,9 @@ Possible choices are:
 \item 14: Edge-based N-scheme,
 \item 15: ERIA scheme.
 \end{itemize}
-The second integer must be 5.'
+The second integer must be 5.
+Old default value of 3rd integer for tracers = 1, i.e. characteristics,
+until V8P5.'
 /
 NOM = 'OPTION POUR LES CARACTERISTIQUES'
 NOM1 = 'OPTION FOR CHARACTERISTICS'
@@ -8232,8 +8236,8 @@ NOM1 = 'SCHEME FOR ADVECTION OF TRACERS'
 TYPE = INTEGER
 INDEX = 89
 TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 13
+DEFAUT1 = 13
 MNEMO = 'ICONVFT'
 CHOIX =
 '0="PAS DE CONVECTION"';
@@ -8264,10 +8268,12 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'Choix du schema de convection pour les traceurs,
-remplace \telkey{FORME DE LA CONVECTION}.'
+remplace \telkey{FORME DE LA CONVECTION}.
+Ancienne valeur par defaut = 1, i.e. caracteristiques, jusqu en V8P5.'
 AIDE1 =
 'Choice of the advection scheme for the tracers,
-replaces \telkey{TYPE OF ADVECTION}.'
+replaces \telkey{TYPE OF ADVECTION}.
+Old default value = 1, i.e. characteristics, until V8P5.'
 /
 NOM = 'OPTION DU SCHEMA POUR LA CONVECTION DES TRACEURS'
 NOM1 = 'SCHEME OPTION FOR ADVECTION OF TRACERS'

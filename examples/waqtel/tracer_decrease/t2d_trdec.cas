@@ -36,7 +36,7 @@ MASS-BALANCE            = YES
 /---------------------------------------------------------------------
 /
 LAW OF BOTTOM FRICTION : 0
-ADVECTION             = NO
+ADVECTION OF U AND V  = NO
 DIFFUSION OF VELOCITY = NO
 /
 /---------------------------------------------------------------------

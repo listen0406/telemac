@@ -87,9 +87,10 @@ TIME STEP                   =10.0
 
 TYPE OF WEIRS                =2
 /
-/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+/ DEFAULT VALUES UNTIL V8P5 KEPT FOR NON REGRESSION
 TREATMENT OF NEGATIVE DEPTHS = 1
-
+SCHEME FOR ADVECTION OF TRACERS = 1
+/
 /---------------------------------------------------------------------
 / PARAMETRES NUMERIQUES, SOLVEUR
 /---------------------------------------------------------------------
