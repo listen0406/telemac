@@ -7,7 +7,7 @@ advection scheme which works with tidal flats
 (old choice = 1 i.e. characteristics)
 
 TELEMAC-2D/TELEMAC-3D: new default value for TREATMENT OF NEGATIVE DEPTHS
-= 2 (flux control) to always have positive depths
+= 2 (flux control) to always have positive depths, old default = 1 (smoothing)
 Mandatory options to use this choice are now automatically set with a
 warning message if using this new default choice
 
