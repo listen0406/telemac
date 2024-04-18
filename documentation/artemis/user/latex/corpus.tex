@@ -2519,9 +2519,28 @@ trigonometrically and then the islands in the opposite direction.
 
 The following values are given for each point:
 
-LIHBOR, LIUBOR, LIVBOR, HBOR, UBOR, VBOR, AUBOR, LITBOR, TBOR, ATBOR, BTOR, N, K
+LIHBOR, LIUBOR, LIVBOR, HB, TETAP, ALFAP, RP, LITBOR, TBOR, ATBOR, BTOR, N, K
 
 LIHBOR is the code for the type of boundary. It is described in {\S} 6.1.
+
+HB is the incident wave height.
+
+TETAP is the angle of incident wave attack with respect to outward normal,
+expressed in degrees in the clockwise direction. It should be noted that the
+sign of this value is of no importance, since it only appears in the
+calculation in cosine form.
+
+ALFAP is the value of the phase shift produced by the wall (positive if the
+reflected wave is delayed in relation to the incident wave), expressed in
+degrees.
+If ALFAP~=~0., the coefficient RP corresponds exactly to the definition of the
+reflection coefficient, i.e.\ H$_{total}$ = H$_{incident}$ (1 + RP).
+
+RP is the reflection coefficient (between 0. and 1., 1. corresponding to a
+perfectly reflecting wall and 0. to a completely absorbing wall).
+
+If wanting to use TETAP and ALFAP, codes for LIUBOR and LIVBOR have to be set to
+5 (KENT) or 6 (KENTU), i.e. prescribed values, otherwise they are reset to 0.
 
 N represents the general number of the edge point.
 
@@ -2578,7 +2597,11 @@ It must be stressed that in the case of a solid, the user must estimate
 beforehand and as well as possible the angle of incident wave (or of main
 incident wave constituent), even if this value is calculated by \artemis{}.
 
-All the characteristics of the wall are determined in the subroutine BORH\@. The
+All the characteristics of the wall are determined in the subroutine BORH\@.
+Since release 7.3, they can also be directly defined in the
+\telkey{BOUNDARY CONDITIONS FILE}.
+Anyway, modifications in BORH subroutine have priority to information contained
+in the \telkey{BOUNDARY CONDITIONS FILE}. The
 values of the following parameters are specified for each solid boundary
 (identified by the number of the boundary nodes):
 
@@ -2598,7 +2621,12 @@ values of the following parameters are specified for each solid boundary
     H${}_{incidente}$ (1 + RP).
 \end{itemize}
 
-In the absence of any special programming in BORH, solid walls are all
+If only defined in the \telkey{BOUNDARY CONDITIONS FILE}, in order to take TETAP
+and ALFAP into account, codes for LIUBOR and LIVBOR have to be set to 5 (KENT)
+or 6 (KENTU), i.e. prescribed values.
+Otherwise, TETAP and ALFAP values are reset to 0.
+
+Besides, in the absence of any special programming in BORH, solid walls are all
 considered as being perfectly reflecting and do not produce any phase shift
 (RP=1, TETAP=ALFAP=0).
 
