@@ -103,7 +103,8 @@
 !             bug correction CV
               TRA_PROF_Z=(ZREFE/(HH-ZREFE)*(HH-DELTAZ)/DELTAZ)**ROUSE
             ENDIF
-            TRA_PROF_Z=CSTAEQ%R(IPOIN2)*TRA_PROF_Z
+            ISUSP = ITRAC-IND_SED+1
+            TRA_PROF_Z=CSTAEQ%ADR(ISUSP)%P%R(IPOIN2)*TRA_PROF_Z
 !
           ELSEIF(IOPT.EQ.3) THEN
 !
@@ -138,17 +139,22 @@
 !
 !           HERE VALID ONLY FOR SEDIMENT :
 !           MODIFIED ROUSE PROFILE FOR LAMINAR VISCOSITY
-            IPOIN3=IPOIN2+(IPLAN-1)*NPOIN2
-            USTAR=MAX(SQRT(UETCAR%R(IPOIN2)),1.D-6)
-!            ROUSE=-WCHU%R(IPOIN2)/KARMAN/USTAR
-            ROUSE= WCHU%R(IPOIN2)/KARMAN/USTAR
-            HH=MAX( MESH3D%Z%R(IPOIN2+(NPLAN-1)*NPOIN2)
-     &             -MESH3D%Z%R(IPOIN2)      ,1.D-4)
-            DELTAZ=MESH3D%Z%R(IPOIN3)-MESH3D%Z%R(IPOIN2)
-            TRA_PROF_Z=((HH-DELTAZ)/(DELTAZ+DNUTAV(ITRAC)/
-     &                                           KARMAN/USTAR))**ROUSE
-            TRA_PROF_Z= CSTAEQ%R(IPOIN2)*TRA_PROF_Z
-     &       *(DNUTAV(ITRAC)/KARMAN/USTAR/HH)**ROUSE
+            IF (IPLAN.EQ.1) THEN
+              TRA_PROF_Z= 1.0D0
+            ELSE
+              IPOIN3=IPOIN2+(IPLAN-1)*NPOIN2
+              USTAR=MAX(SQRT(UETCAR%R(IPOIN2)),1.D-6)
+!              ROUSE=-WCHU%R(IPOIN2)/KARMAN/USTAR
+              ROUSE= WCHU%ADR(ISUSP)%P%R(IPOIN2)/KARMAN/USTAR
+              HH=MAX( MESH3D%Z%R(IPOIN2+(NPLAN-1)*NPOIN2)
+     &                -MESH3D%Z%R(IPOIN2)      ,1.D-4)
+              DELTAZ=MESH3D%Z%R(IPOIN3)-MESH3D%Z%R(IPOIN2)
+              TRA_PROF_Z=((HH-DELTAZ)/(DELTAZ+DNUTAV(ITRAC)/
+     &                                             KARMAN/USTAR))**ROUSE
+              ISUSP = ITRAC-IND_SED+1
+              TRA_PROF_Z= CSTAEQ%ADR(ISUSP)%P%R(IPOIN2)*TRA_PROF_Z
+     &         *(DNUTAV(ITRAC)/KARMAN/USTAR/HH)**ROUSE
+              ENDIF
 !
           ELSE
             WRITE(LU,*) 'TRA_PROF_Z: UNKNOWN OPTION FOR THE PROFILE'
