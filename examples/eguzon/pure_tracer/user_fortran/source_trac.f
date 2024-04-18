@@ -65,13 +65,12 @@
 !
 !----------------------------------------------------------------------
 !
-      INTEGER ITRAC, IDX
-      INTRINSIC SQRT,ABS,COS,SIN,ATAN,MAX,MIN,ATAN2
+      INTEGER ITRAC
 !
 !----------------------------------------------------------------------
 !
 !     SETS SOURCE TERMS TO ZERO
-!           
+!
       IF(NTRAC.GE.1) THEN
 !
         CALL OS( 'X=0     ' , X=S0TA )
@@ -82,26 +81,14 @@
 !       BEWARE, PUT Q INSTEAD OF 0 IN TYPR IF NOT NIL
 !
         DO ITRAC=1,NTRAC
-          S0TA%ADR(ITRAC)%P%TYPR='1'
+          S0TA%ADR(ITRAC)%P%TYPR='0'
           S1TA%ADR(ITRAC)%P%TYPR='0'
         ENDDO
-!       
-!       Mon terme de source: f(x,y,z) = 3cos(x)sin(y)sin(z)
-!
-!        MY_SOURCE_TERM(S0TA%ADR(1)%P)
-        WRITE(*,*) 'DIM1 DE S0TA%ADR(1)%P =', S0TA%ADR(1)%P%DIM1
-        WRITE(*,*) 'NPOIN3 =', NPOIN3
-        S0TA%ADR(1)%P%R = MYSOURCETERM(NPOIN3)  
-!
-!        DO IDX=1,NPOIN3
-!          S0TA%ADR(ITRAC)%P%R(IDX) = S0TA%ADR(ITRAC)%P%R(IDX) + 3*COS(X3%R(IDX))*SIN(Y3%R(IDX))*SIN(Z3%R(IDX))
-!        ENDDO       
 !
 !       EXAMPLE OF RADIOACTIVE DECAY E**(-KT) ON FIRST TRACER, HERE C=K
 !
-!        S1TA%ADR(1)%P%TYPR='Q'
-!        CALL OS('X=C     ',X=S1TA%ADR(1)%P,C=1.D0)
-
+!       S1TA%ADR(1)%P%TYPR='Q'
+!       CALL OS('X=C     ',X=S1TA%ADR(1)%P,C=1.D0)
 !
       ENDIF
 !***********************************************************************
@@ -119,7 +106,7 @@
      &  (NPOIN3,NPOIN2,S0TA,S1TA,TA,HPROP,U,V,CF,
      &   T3_01,T3_02,T3_03,T3_04,T3_05,T3_07,T3_08,
      &   T3_09,T3_10,T3_11,T3_12,T3_13,
-     &   T2_01,T2_02,T2_03,
+     &   T2_01,T2_02,T2_03,T2_04,
      &   PATMOS,3,NPLAN,
      &   LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,DT,RHO)
         IF((2*INT(WAQPROCESS/2).EQ.WAQPROCESS).OR.
@@ -152,26 +139,4 @@
 !-----------------------------------------------------------------------
 !
       RETURN
-!     
-      CONTAINS 
-!            
-         FUNCTION MYSOURCETERM(N)
-!           FONCTION QUI SERT À PRENDRE EN COMPTE MON TERME DE SOURCE: 
-!           f(x,y,z) = 3cos(x)sin(y)sin(z)
-            IMPLICIT NONE
-            INTEGER :: N
-            REAL, DIMENSION(NPOIN3) :: MYSOURCETERM
-!
-            DO IDX=1,N
-              MYSOURCETERM(IDX)=3*COS(X3%R(IDX))*SIN(Y3%R(IDX))
-              MYSOURCETERM(IDX)=MYSOURCETERM(IDX)*SIN(Z3%R(IDX))
-            ENDDO           
-!           TYPE(BIEF_OBJ) :: NODALE_VALUES
-!           INTEGER :: NBNODE3D
-!
-!           WRITE(*,*) '\nDIM1 DE X =', 'NODALE_VALUES%DIM1', '\n'
-!           NBNODE3D = X%
-!
-!           NODALE_VALUES
-         END FUNCTION MYSOURCETERM
-      END SUBROUTINE       
+      END
