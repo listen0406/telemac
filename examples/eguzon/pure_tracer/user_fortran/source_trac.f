@@ -65,7 +65,8 @@
 !
 !----------------------------------------------------------------------
 !
-      INTEGER ITRAC
+      INTEGER ITRAC, IDX
+      INTRINSIC SQRT,ABS,COS,SIN,ATAN,MAX,MIN,ATAN2
 !
 !----------------------------------------------------------------------
 !
@@ -81,10 +82,14 @@
 !       BEWARE, PUT Q INSTEAD OF 0 IN TYPR IF NOT NIL
 !
         DO ITRAC=1,NTRAC
-          S0TA%ADR(ITRAC)%P%TYPR='0'
+          S0TA%ADR(ITRAC)%P%TYPR='Q'
           S1TA%ADR(ITRAC)%P%TYPR='0'
         ENDDO
 !
+        DO IDX=1,NPOIN3
+          S0TA%ADR(1)%P%R(IDX) = 
+     &    MYSOURCETERM(X3%R(IDX),Y3%R(IDX),Z3%R(IDX))
+        ENDDO 
 !       EXAMPLE OF RADIOACTIVE DECAY E**(-KT) ON FIRST TRACER, HERE C=K
 !
 !       S1TA%ADR(1)%P%TYPR='Q'
@@ -139,4 +144,17 @@
 !-----------------------------------------------------------------------
 !
       RETURN
+!
+      CONTAINS 
+!            
+         FUNCTION MYSOURCETERM(X,Y,Z)
+!           FONCTION QUI SERT À PRENDRE EN COMPTE MON TERME DE SOURCE: 
+!           f(x,y,z) = 3cos(x)sin(y)sin(z)
+            IMPLICIT NONE
+            DOUBLE PRECISION, INTENT(IN) :: X, Y, Z
+            DOUBLE PRECISION :: MYSOURCETERM
+!
+            MYSOURCETERM = 3*COS(X)*SIN(Y)*SIN(Z)
+!
+         END FUNCTION MYSOURCETERM
       END
