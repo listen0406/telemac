@@ -8007,8 +8007,8 @@ NOM1 = 'ACCURACY FOR DIFFUSION OF TRACERS'
 TYPE = REAL
 INDEX = 11
 TAILLE = 1
-DEFAUT = 1.E-6
-DEFAUT1 = 1.E-6
+DEFAUT = 1.E-8
+DEFAUT1 = 1.E-8
 MNEMO = 'SLVTRA(ITRAC)\%EPS'
 RUBRIQUE =
 'TRACEURS';'PRECISION TRA';''
@@ -8017,10 +8017,10 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Fixe la precision demandee pour le calcul de la diffusion
-du traceur.'
+du traceur. Ancienne valeur par defaut = 1.E-6 jusqu en V8P5.'
 AIDE1 =
 'Sets the required accuracy for computing the tracer
-diffusion.'
+diffusion. Old default value = 1.E-6 until V8P5.'
 /
 NOM = 'MAXIMUM D''ITERATIONS POUR LA DIFFUSION DES TRACEURS'
 NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS'
