@@ -403,10 +403,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         Returns the number of boundary points
         """
         if self._nptfr is None:
-            if self.boundary_file is not None:
-                self._nptfr = self.get_bnd_npoin()
-            else:
-                self._nptfr = 0
+            self._nptfr = self.get_bnd_npoin()
 
         return self._nptfr
 
@@ -444,10 +441,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         Returns the ipobo array for 3d points
         """
         if self._ipob3 is None:
-            if self.boundary_file is not None:
-                self._ipob3 = self.get_bnd_ipobo()
-            else:
-                self._ipob3 = np.zeros((self.npoin3), dtype=int)
+            self._ipob3 = self.get_bnd_ipobo()
 
         return self._ipob3
 
