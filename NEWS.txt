@@ -1,6 +1,12 @@
 Latest developments on main
 ===========================
 
+PYTHON: several fixes to TelemacFile
+  - The nplan property now uses the same convention as in Fortran and therefore
+  returns 0 for a 2D mesh instead of 1.
+  - The ipobo array is now correctly read from a SELAFIN file even if no
+  boundary condition file has been given to the constructor.
+
 TELEMAC-2D: new default value for ACCURACY FOR DIFFUSION OF TRACERS = 1.E-8
 like in TELEMAC-3D (old default = 1.E-6)
 
