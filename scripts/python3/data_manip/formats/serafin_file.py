@@ -1,19 +1,14 @@
 """
 Contains the class Selafin
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
-from os import path
 import logging
-from struct import unpack, pack, error
+from os import path
+from struct import error, pack, unpack
 
 import numpy as np
 
-from data_manip.extraction.parser_selafin import get_endian_from_char, \
-                                   get_float_type_from_float
-
+from data_manip.extraction.parser_selafin import (get_endian_from_char,
+                                                  get_float_type_from_float)
 from utils.exceptions import TelemacException
 
 
@@ -167,7 +162,7 @@ class SerafinFile():
         iparam = np.asarray(dummy[1:11])
         self.__x_orig = iparam[2]
         self.__y_orig = iparam[3]
-        self.__nplan = max(iparam[6], 1)
+        self.__nplan = max(iparam[6], 0)
         self.__nptfr = iparam[7]
         self.__nptir = iparam[8]
         # ~~ Read DATE/TIME array ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
