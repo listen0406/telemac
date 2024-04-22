@@ -1,6 +1,12 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
+PYTHON: several fixes to TelemacFile
+  - The nplan property now uses the same convention as in Fortran and therefore
+  returns 0 for a 2D mesh instead of 1.
+  - The ipobo array is now correctly read from a SELAFIN file even if no
+  boundary condition file has been given to the constructor.
+
 PYTHON: fix the calculation of normals and tangents in polyline_integrals,
 which was not carried out properly for each segment.
 
