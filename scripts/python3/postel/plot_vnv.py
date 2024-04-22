@@ -2,26 +2,25 @@
 """
 Contains plot functions wrappers for vnv
 """
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 
-from data_manip.extraction.telemac_file import linspace_poly
 from data_manip.computation.polyline_integrals import compute_segments_tangents
 from data_manip.computation.triangulation import triangulation_from_data
-from postel.plot2d import \
-        plot2d_triangle_mesh, plot2d_annotate_bnd, plot2d_annotate_liq_bnd, \
-        plot2d_scalar_map, \
-        plot2d_scalar_filled_contour, plot2d_scalar_contour, \
-        plot2d_streamlines, plot2d_vectors, mask_triangles, set_extrema
+from data_manip.extraction.telemac_file import linspace_poly
+from postel.deco_vnv import decoVNV, decoVNV_1d, decoVNV_bar, decoVNV_markers
+from postel.plot2d import (mask_triangles, plot2d_annotate_bnd,
+                           plot2d_annotate_liq_bnd, plot2d_scalar_contour,
+                           plot2d_scalar_filled_contour, plot2d_scalar_map,
+                           plot2d_streamlines, plot2d_triangle_mesh,
+                           plot2d_vectors, set_extrema)
 from postel.plot3d import plot3d_scalar_map
-from postel.deco_vnv import decoVNV, decoVNV_bar, decoVNV_1d, decoVNV_markers
 from utils.exceptions import TelemacException
+
 
 # _____             ________________________________________________
 # ____/ BAR PLOTS  /_______________________________________________/
 #
-
-
 def get_data(res, var_name, record,
              zslice=None, poly=None, poly_number=None, plane=0):
     """
@@ -1020,7 +1019,7 @@ def vnv_plot2d(
             # Project horizontal velocity on segments tangents:
             for i, _ in enumerate(velx):
                 # j: index of the polyline number
-                j = i//res.nplan
+                j = i//max(res.nplan, 1)
                 if j == 0:
                     # Skip first tangents (null value)
                     velx[i] = np.dot(np.asarray([velx[i], vely[i]]),

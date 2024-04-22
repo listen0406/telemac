@@ -1,23 +1,22 @@
 """
 Contains the class TelemacFile
 """
-from os import path
 import math
 import re
-import logging
 from datetime import datetime
+from os import path
 
-import numpy as np
-from scipy.spatial import cKDTree
-from scipy import interpolate
 import matplotlib.tri as mtri
+import numpy as np
+from scipy import interpolate
+from scipy.spatial import cKDTree
 
+from data_manip.extraction.linspace import curvilinear_abscissa, linspace_poly
+from data_manip.formats.serafin_file import SerafinFile
+from telapy.api.hermes import HermesFile, elem2str, ndp2elem
 from utils.exceptions import TelemacException
 from utils.polygon import points_in_poly
-from telapy.api.hermes import HermesFile, ndp2elem, elem2str
-from data_manip.extraction.linspace import \
-        linspace_poly, curvilinear_abscissa
-from data_manip.formats.serafin_file import SerafinFile
+
 try:
     import _hermes
     HERMES_AVAIL = True
@@ -331,7 +330,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         Returns the number of horizontal planes
         """
         if self._nplan is None:
-            self._nplan = max(1, self.get_mesh_nplan())
+            self._nplan = max(0, self.get_mesh_nplan())
 
         return self._nplan
 
@@ -863,6 +862,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
             left and right sides of px to overlap on successive blocks.
         """
         from pretel.interpolator import Interp2D, Interp2DChunk
+
         # Mesh coordonate on which to interpolate data
         if poly is not None:
             coord_x = self.meshx
@@ -1812,8 +1812,8 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         self._knolg = src.knolg
 
         # Boundary information
-        # nptfr and ipob3 are read reagrdless of presence of boundary file
-        # As they are need in serafin format
+        # nptfr and ipob3 are read regardless of the presence of a boundary file
+        # as they are needed in the SELAFIN format
         self._nptfr = src.nptfr
         self._ipob3 = src.ipob3
         if self.boundary_file is not None:
