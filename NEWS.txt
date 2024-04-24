@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+GRETEL: fix date and time not written in the 3D result file in parallel
+
 GAIA: fix the index of the EBOR%ADR table given as input to the BEDLOAD_EVOL
 subroutine in bedload_main.f because this table is filled with NSICLA and not
 NSAND.
