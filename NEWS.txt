@@ -1,5 +1,5 @@
-Latest developments on main
-===========================
+Latest changes
+==============
 
 GRETEL: fix date and time not written in the 3D result file in parallel
 
