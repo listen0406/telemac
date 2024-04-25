@@ -48,6 +48,7 @@ TAGS = ["telemac2d",
         "full_valid",
         "med",
         "fv",
+        "mascaret_cas",
         "api"]
 
 
