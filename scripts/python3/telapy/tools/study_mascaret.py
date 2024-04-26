@@ -6,18 +6,19 @@ MascaretAPI class
 Python Wrapper for Mascaret.
 
 """
-import sys
-import os
-import logging
-import json
-from collections import OrderedDict
 import ctypes
-import itertools
 import inspect
-import numpy as np
+import itertools
+import json
+import logging
+import os
+import sys
+from collections import OrderedDict
 from io import BytesIO
+
 import matplotlib.pyplot as plt
 import matplotlib.ticker as tick
+import numpy as np
 
 # logging.basicConfig(level=logging.DEBUG)
 logging.basicConfig(level=logging.INFO)
@@ -78,7 +79,7 @@ class MascaretApi(object):
     def error(self, value):
         """Detect errors.
 
-        Overwright attribute setter to detect API errors.
+        Overwrite attribute setter to detect API errors.
         If :attr:`error` is not set null, an error is raised and the programme
         is terminated.
 

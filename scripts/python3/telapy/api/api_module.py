@@ -272,7 +272,7 @@ class ApiModule():
     def error(self, value):
         """Detect errors
 
-        Overwright attribute setter to detect API errors.
+        Overwrite attribute setter to detect API errors.
         If :attr:`error` is not set null, an error is raised and the programme
         is terminated.
 

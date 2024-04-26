@@ -6,12 +6,12 @@
 
     Copyright EDF 2017
 """
-import logging
 import ctypes
+import logging
 import os
+from datetime import datetime
 
 import numpy as np
-from datetime import datetime
 
 from execution.mascaret_cas import MascaretCas
 from utils.exceptions import TelemacException
@@ -63,7 +63,7 @@ class Mascaret():
     def error(self, value):
         """Detect errors
 
-        Overwright attribute setter to detect API errors.
+        Overwrite attribute setter to detect API errors.
         If :attr:`error` is not set null, an error is raised and the programme
         is terminated.
 
