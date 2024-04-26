@@ -2404,6 +2404,7 @@ class Telemac2DStudy(object):
                                         slot['Nature misfit'][s, chv_id] = deepcopy(dn + dp)
 
                                 if 'val' in slot:
+                                    val_selected = np.array(slot['val'][chv_id], dtype=np.int8)
                                     dp, dn, _, _ = calc_discrepancy(slot['Hx mean'][chv_id], val_selected, epsilon)
                                     slot['Misfit mean'][chv_id] = deepcopy(dn + dp)
                                     slot['Misfit std'][chv_id] =  deepcopy(slot['Misfit'][:,chv_id].std(0,ddof=1))

@@ -829,6 +829,21 @@ class EnKF:
                                                               obs_err.R_rms[instr][v]['fixed min'])
                             elif obs_err.R_rms[instr][v]['kind'].lower() == 'fixed':
                                 ens_obs[v][t]['std'][i] = obs_err.R_rms[instr][v]['fixed val']
+                            elif obs_err.R_rms[instr][v]['kind'].lower() == 'contingency map': # For Binary map
+                                if 'fixed min' not in obs_err.R_rms[instr][v]:
+                                    obs_err.R_rms[instr][v]['fixed min'] = 0.00000001
+                                if 'agreement value' not in obs_err.R_rms[instr][v]: # for TN and TP
+                                    obs_err.R_rms[instr][v]['agreement value'] = 0.005
+                                if 'disagreement value' not in obs_err.R_rms[instr][v]: # for FN and FP
+                                    obs_err.R_rms[instr][v]['disagreement value'] = 0.05
+                                contingency_map = ens_obs[v][t]['val'][i] + ens_obs[v][t]['Hx mean'][i]
+                                msf = np.ndarray(contingency_map.shape, dtype=np.float64)
+                                msf[contingency_map == 0] = obs_err.R_rms[instr][v]['agreement value'] #TN
+                                msf[contingency_map == 2] = obs_err.R_rms[instr][v]['agreement value'] #TP
+                                msf[contingency_map == 1] = obs_err.R_rms[instr][v]['disagreement value']    #FN or FP
+                                ens_obs[v][t]['std'][i] = max(msf,
+                                                              obs_err.R_rms[instr][v]['fixed min'])
+                                
                             if 'increase on subwindows up to' in obs_err.R_rms[instr][v]:
                                 if obs_err.R_rms[instr][v]['increase on subwindows up to']:
                                     subwin = int((t - self.assim_win.assim_time_range[0])/self.assim_win.analysis_length)
