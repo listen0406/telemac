@@ -27,20 +27,30 @@ SPE_NAME = re.compile(r'F(?P<spe>.[0-9]{1,4})[ ]?PT2D(?P<point>[0-9]{6})')
 
 class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
     """
-    Class to extract data from a TelemacFile
+    Class used to wrap read/write access to a TELEMAC mesh file.
+    If the HERMES Python wrapper is available, this class inherits from
+    HermesFile, giving much better performance and access to all the file
+    formats supported by HERMES.
+    If the HERMES wrapper is not available, the class inherits from
+    SerafinFile, which is a pure Python class, much slower and giving access
+    only to the SELAFIN format.
     """
 
     def __init__(self, file_name, bnd_file=None, log_lvl='INFO', fformat=None,
-                 access='r'):
+                 access='r', overwrite=False):
         """
-        Initialisation of a file reader
+        TelemacFile constructor.
 
-        @param file_name (str) Name of the mesh file
-        @param bnd_file (str) Name of the boundary file (default None)
-        @param log_lvl (str) Level of log information
-        @param fformat (str) Format of the file if not given .med -> MED
-        otherwise SERAFIN
-        @param access (str) 'r' for read 'w' for write 'rw' for readwrite
+        @param file_name (str) Mesh file name.
+        @param bnd_file (str) Boundary file name if any.
+        @param log_lvl (str) Level of log information.
+        @param fformat (str) Mesh file format. If not given, the file extension
+        will be used to guess it (e.g. .med -> MED), otherwise defaults to
+        SERAFIN.
+        @param access (string) File access mode ('r' for read, 'w' for write,
+        'rw' for readwrite).
+        @param overwrite (bool) If True, any existing file of the same name
+        will be overwritten if the file is opened for writing.
         """
 
         # Identifying format from file extension if fformat not given
@@ -56,20 +66,23 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                                 boundary_file=bnd_file,
                                 access=access,
                                 fformat=fformat,
-                                log_lvl=log_lvl)
+                                log_lvl=log_lvl, 
+                                overwrite=overwrite)
         else:
-            print("Warning: Using SerafinFile. "
-                  "It is recommended to compile Hermes api")
+            print("Warning: using SerafinFile. It is recommended to build the "
+                  "HERMES extension module for better performance and to "
+                  "enable support for several mesh file formats.")
             if fformat not in ['SERAFIN', 'SERAFIND']:
                 raise TelemacException(
-                    "{} format is not available compile hermes to use it"\
-                    .format(fformat))
+                    f"{fformat} format is not available. The HERMES Python"
+                    "wrapper is required to handle it.")
             SerafinFile.__init__(self,
                                  file_name,
                                  fformat,
                                  boundary_file=bnd_file,
                                  access=access,
-                                 log_lvl=log_lvl)
+                                 log_lvl=log_lvl,
+                                 overwrite=overwrite)
 
         self._endian = None
         self._title = None
