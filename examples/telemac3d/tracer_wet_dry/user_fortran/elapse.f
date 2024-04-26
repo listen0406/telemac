@@ -35,10 +35,9 @@
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC3D, ONLY : T3D_FILES, T3DRFO
-      USE BIEF_DEF, ONLY :IPID, NCSIZE
+      USE BIEF_DEF, ONLY :IPID
       IMPLICIT NONE
 !
-      CHARACTER(LEN=30) :: RFONAME_1,RFONAME_2,RFONAME
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: TDEB(8),TFIN(8)
@@ -117,28 +116,15 @@
         WRITE(LU,*) '                  ',MINUTES,' MINUTES'
       ENDIF
       WRITE(LU,*)   '                  ',INT(TT),' SECONDS'
-!
-      !WRITE IN  RFO FILE
-      NRFO = T3D_FILES(T3DRFO)%LU
-      IF(NCSIZE.GT.1) THEN
-        WRITE(RFONAME_1,*) NCSIZE+100000-1
-        RFONAME_1 =  TRIM(RFONAME_1)
-        RFONAME_1 =  ADJUSTL(RFONAME_1)
 
-        WRITE(RFONAME_2,*) IPID+100000
-        RFONAME_2 =  TRIM(RFONAME_2)
-        RFONAME_2 =  ADJUSTL(RFONAME_2)
-
-        RFONAME = T3D_FILES(T3DRFO)%TELNAME//RFONAME_1(2:6)//
-     &        "-"//RFONAME_2(2:6)
-      ELSE
-        RFONAME = T3D_FILES(T3DRFO)%TELNAME
+      IF(IPID.EQ.0) THEN
+        NRFO = T3D_FILES(T3DRFO)%LU
+        OPEN(NRFO,FILE=T3D_FILES(T3DRFO)%TELNAME,POSITION="APPEND")
+        WRITE(NRFO,*)
+        WRITE(NRFO,*)'ELAPSE TIME :',NDAY,' J',HOURS,' H',MINUTES,
+     &               ' M',INT(TT),' S'
+        CLOSE(NRFO)
       ENDIF
-      OPEN(NRFO,FILE=RFONAME,POSITION="APPEND")
-      WRITE(NRFO,*)
-      WRITE(NRFO,*)'ELAPSE TIME :',NDAY,' J',HOURS,' H',MINUTES,
-     &     ' M',INT(TT),' S'
-      CLOSE(NRFO)
 !
 !---------------------------------------------------------------------
 !

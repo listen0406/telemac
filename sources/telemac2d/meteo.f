@@ -178,7 +178,7 @@
 !
 !     FOR THE REMAINING TIME STEPS
 !
-      IF(VENT.OR.WATER_QUALITY) THEN
+      IF(VENT.OR.ATMOS.OR.WATER_QUALITY) THEN
 !       WATER QUALITY
         IF(FILES(ATMFILEA)%NAME(1:1).NE.' ') THEN
           IF(WATER_QUALITY) THEN
@@ -205,6 +205,8 @@
               CALL PLANTE(1)
               STOP
             ENDIF
+          ELSEIF(ATMOS) THEN
+            CALL SYNC_METEO(AT)
           ENDIF
         ENDIF
 !
@@ -217,10 +219,7 @@
             WRITE(LU,*) 'FILE WILL BE OVERWRITTEN BY THE'
             WRITE(LU,*) 'CORRESPONDING BINARY FILE DATA'
           ENDIF
-          CALL METEO_FROM_BINARY_FILE(PATMOS,WINDX,WINDY,AT,
-     &                                NPOIN,
-     &                                ATMOS,ATMFILEB,FILES,LISTIN,
-     &                                OPTWIND,WIND_SPD)
+          CALL SYNC_METEO(AT)
         ENDIF
       ENDIF
 !

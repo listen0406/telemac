@@ -236,11 +236,11 @@ class VnvStudy(AbstractVnvStudy):
         RFO1 = self.get_study_file('vnv_1:T3DRFO')
         RFO2 = self.get_study_file('vnv_3:T3DRFO')
         RFO3 = self.get_study_file('vnv_5:T3DRFO')
-        RFO4 = self.get_study_file('vnv_8:T3DRFO')[0]
-        P_RFO1 = self.get_study_file('vnv_2:T3DRFO')[0]
-        P_RFO2 = self.get_study_file('vnv_4:T3DRFO')[0]
-        P_RFO3 = self.get_study_file('vnv_6:T3DRFO')[0]
-        P_RFO4 = self.get_study_file('vnv_8:T3DRFO')[0]
+        RFO4 = self.get_study_file('vnv_8:T3DRFO')
+        P_RFO1 = self.get_study_file('vnv_2:T3DRFO')
+        P_RFO2 = self.get_study_file('vnv_4:T3DRFO')
+        P_RFO3 = self.get_study_file('vnv_6:T3DRFO')
+        P_RFO4 = self.get_study_file('vnv_8:T3DRFO')
 
         def TreatObs(RFOs,outFile) :
            import numpy as np

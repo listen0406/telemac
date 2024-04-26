@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """@author TELEMAC-MASCARET Consortium
 
-   @brief Run a converions of mesh files using stbtel
+   @brief Convert mesh files using STBTEL
 """
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
@@ -111,7 +111,7 @@ def shp2i2s_parser(subparser):
         help="path of the i2s file.")
     parser.add_argument(
         "--poly-val", default=None, type=int, nargs="+",
-        help="value for each polygon If only one is given it will be apllied "
+        help="value for each polygon If only one is given it will be applied "
              " to all the polygon.")
 
     return subparser

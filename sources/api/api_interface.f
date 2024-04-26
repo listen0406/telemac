@@ -710,20 +710,21 @@
       !!                        error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_STRING(ID, TAG, VARNAME, VALEUR,
-     &             VALUELEN, INDEX1, INDEX2, IERR)
+     &                      INDEX1, INDEX2, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=3),           INTENT(IN)    :: TAG
+        CHARACTER(LEN=3),           INTENT(IN)  :: TAG
         CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
-        INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER                :: VALUELEN
         INTEGER,               INTENT(IN) :: INDEX1
         INTEGER,               INTENT(IN) :: INDEX2
-        CHARACTER,             INTENT(IN) :: VALEUR(VALUELEN)
+        CHARACTER(*),          INTENT(IN) :: VALEUR
         INTEGER,               INTENT(OUT) :: IERR
 !
         CALL CHECK_INSTANCE(ID,TAG,IERR)
         IF(IERR.NE.0) RETURN
-!
+
+        VALUELEN = LEN(VALEUR)
         IF (TAG == 'T2D') THEN
           CALL SET_STRING_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
      &                          VALUELEN, INDEX1, INDEX2, IERR)

@@ -69,7 +69,7 @@ def check_python_rank_tags(py_file, options):
     name = path.splitext(py_file)[0]
     my_vnv_study = vnv_stuff.VnvStudy(name, abs_py_file, options)
 
-    # Checkcing ranks if will run all ranks <= options.rank
+    # Checking ranks: it will run all ranks <= options.rank
     rank = my_vnv_study.rank
     rank_ok = rank <= options.rank
 
@@ -158,7 +158,7 @@ def get_list_python_files(cfg, options):
 
 def run_validation_python_mpi(cfg, options, report, xcpts):
     """
-    Run validation for vnv Python scripts Normale mode
+    Run validation for vnv Python scripts Normal mode
 
     @param cfg (Dict) Configuration information
     @param options (ArgumentParser) List of arguments
@@ -333,11 +333,8 @@ def run_validation_python_slurm(cfg, options, report, xcpts):
     # Building new list of files (without the ones that crashed)
     new_list_files = []
     for py_file in run_list_files:
-        # Extract folder of validation from script name (minus estension)
-        py_folder, _ = path.splitext(py_file)
+        # Check if the file is in the failed files
         failed_jobs = crashed['timeout'] + crashed['failed']
-
-        # Chekc if the file is in the failed files
         failed = False
         for job in failed_jobs:
             if job['py_file'] == py_file:
@@ -424,7 +421,8 @@ def clean_vnv_working_dir(py_file, full=False):
 
     vnv_study_dir, _ = path.splitext(py_file)
     if full:
-        rmtree(vnv_study_dir)
+        if path.exists(vnv_study_dir):
+            rmtree(vnv_study_dir)
     else:
         for dirpath, dirnames, _ in walk(vnv_study_dir):
             for dirname in dirnames:
@@ -548,7 +546,7 @@ def run_validation_notebooks(options, report, xcpts):
                 if '.ipynb' in ffile:
                     nb_files.append(path.join(dirpath, ffile))
 
-    # Removing exlcuded notebooks
+    # Removing excluded notebooks
     if options.nb_exclude is not None:
         options.nb_exclude = options.nb_exclude.strip("'")
         for nb_file in list(nb_files):
@@ -579,7 +577,7 @@ def run_validation_notebooks(options, report, xcpts):
 
 def set_parser():
     """
-    Defining parser for validateTELEMAC.py
+    Defining parser for validate_telemac.py
 
     @return (Namespace) Arguments values
     """
@@ -660,12 +658,12 @@ a certain rank, and a certain tag'''))
     parser.add_argument(
         "--notebook-timeout",
         dest="nb_timeout", type=int, default=60000,
-        help="Time after whihc the notebook will be killed if still running")
+        help="Time after which the notebook will be killed if still running")
     parser.add_argument(
         "--notebook-update",
         dest="nb_update",
         action="store_true", default=False,
-        help="Update notebook file with the runned one")
+        help="Update notebook file with the run one")
     parser.add_argument(
         "--notebook-exclude",
         dest="nb_exclude",
@@ -705,7 +703,7 @@ a certain rank, and a certain tag'''))
                 ttag = and_tag[1:] if and_tag[0] == '-' else and_tag
                 if ttag not in TAGS:
                     raise TelemacException(\
-                       "Unknow tag: {tag}\nTags available: {tags}"\
+                       "Unknown tag: {tag}\nTags available: {tags}"\
                        .format(tag=ttag, tags=','.join(TAGS)))
         else:
             if tag == 'all':
@@ -714,7 +712,7 @@ a certain rank, and a certain tag'''))
             ttag = tag[1:] if tag[0] == '-' else tag
             if ttag not in TAGS:
                 raise TelemacException(\
-                   "Unknow tag: {tag}\nTags available: {tags}"\
+                   "Unknown tag: {tag}\nTags available: {tags}"\
                    .format(tag=ttag, tags=','.join(TAGS)))
 
     # Replacing all by list of tags
@@ -739,7 +737,7 @@ a certain rank, and a certain tag'''))
 
 def config_corrections(options, cfgname):
     """
-    overwrite configuration wiht options arguments
+    Overwrite configuration with options arguments
 
     @param options (Value) List of argparse options
     @param cfgname (string) Name of the configuration
@@ -761,7 +759,7 @@ def config_corrections(options, cfgname):
 
 def main():
     """
-     @brief Main function of validateTELEMAC.
+     @brief Main function of validate_telemac.py
     """
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~ Handles input arguments
@@ -784,7 +782,7 @@ def main():
                 'Remove the option and try again')
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-    # ~~~~ Forces not to use any Xwindows backend for Jenkins ~~~~~~~~~~
+    # ~~~~ Forces not to use any X Window backend for Jenkins ~~~~~~~~~~
     if options.vnv_post:
         import matplotlib.pyplot as plt
 
@@ -813,7 +811,7 @@ def main():
         else:
             run_validation_python_mpi(cfg, options, report, xcpts)
 
-    # Writting report
+    # Writing report
     if options.report_name != '':
         report.write()
 

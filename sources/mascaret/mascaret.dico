@@ -1641,10 +1641,12 @@ DEFAUT1 = 1
 MNEMO = ''
 CHOIX =
 '1 = "Toutes les sections"';
-'2 = "A certains sites"'
+'2 = "A certains sites"';
+'3 = "Profil de geometrie + Amont-aval singularite"'
 CHOIX1 =
 '1 = "All sections"';
-'2 = "Specific locations"'
+'2 = "Specific locations"';
+'3 = "Geometry profile + Upstream-downstream Singularity"'
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'STOCKAGE';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'STOCKAGE';''
 NIVEAU = 0
@@ -4406,7 +4408,7 @@ PATHNODE = 'parametresCas/parametresTraceur/nbTraceur'
 NOM = 'CONVECTION DES TRACEURS'
 NOM1 = 'TRACERS CONVECTION'
 TYPE = LOGICAL
-INDEX = 701
+INDEX = 801
 TAILLE = 0
 DEFAUT = OUI
 DEFAUT1 = YES
@@ -4425,7 +4427,7 @@ PATHNODE =
 NOM = 'OPTION DE CONVECTION POUR LES TRACEURS'
 NOM1 = 'CONVECTION OPTION FOR TRACERS'
 TYPE = INTEGER
-INDEX = 701
+INDEX = 801
 TAILLE = 1
 DEFAUT = 2
 DEFAUT1 = 2
@@ -4452,7 +4454,7 @@ PATHNODE =
 NOM = 'ORDRE DU SCHEMA DE CONVECTION VOLUMES FINIS'
 NOM1 = 'ORDER FOR THE CONVECTION FINITE VOLUMES SCHEME'
 TYPE = INTEGER
-INDEX = 840
+INDEX = 940
 TAILLE = 1
 DEFAUT = 1
 DEFAUT1 = 1
@@ -5170,21 +5172,6 @@ PATHNODE =
 ////////////////// PARAMETRES SEDIMENTAIRES //////////////////
 /                         (COURLIS)
 /
-NOM = 'CALCUL SEDIMENTAIRE'
-NOM1 = 'SEDIMENT CALCULATION'
-TYPE = LOGICAL
-INDEX = 600
-TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = ''
-RUBRIQUE = 'PARAMETRES GENERAUX';'';''
-RUBRIQUE1 = 'GENERAL PARAMETERS';'';''
-NIVEAU = 0
-AIDE = 'Utilisation du modele sedimentaire Courlis'
-AIDE1 = 'Use of solid transport model (Courlis)'
-PATHNODE = 'parametresCas/parametresGeneraux/calculSedimentaire'
-/
 NOM = 'CALCUL AVEC SABLE'
 NOM1 = 'CALCULATION WITH SAND'
 TYPE = LOGICAL
@@ -5192,12 +5179,12 @@ INDEX = 607
 TAILLE = 1
 DEFAUT = OUI
 DEFAUT1 = YES
-MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'';''
+MNEMO = 'CalcSable'
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'SUSPENSION';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SUSPENSION';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Active les sediments non-cohesifs (sables) pour la suspension'
+AIDE1 = 'Activating non-cohesive sediments for suspension'
 PATHNODE = 'parametresCas/parametresSedimentaires/calculSable'
 /
 NOM = 'MODE D''ENTREE DES CARACTERISTIQUES SEDIMENTAIRES'
@@ -5207,7 +5194,7 @@ INDEX = 600
 TAILLE = 1
 DEFAUT = 1
 DEFAUT1 = 1
-MNEMO = ''
+MNEMO = 'ModeParamSedim'
 CHOIX =
 '1 = "entree par fichier"';
 '2 = "entree par clavier"'
@@ -5230,12 +5217,12 @@ TAILLE = 1
 SUBMIT = ''
 DEFAUT = ' '
 DEFAUT1 = ' '
-MNEMO = ''
+MNEMO = 'FichierSedim%Nom'
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'';''
 NIVEAU = 0
-AIDE = 'Nom du fichier des caracteristiques sedimentaires'
-AIDE1 = 'Name of the file with the sediments properties'
+AIDE = 'Nom du fichier des caracteristiques sedimentaires (obsolete)'
+AIDE1 = 'Name of the file with the sediments properties (obsolete)'
 PATHNODE = 'parametresCas/parametresSedimentaires/fichierCaracSedi'
 /
 NOM = 'NOMBRE DE COUCHES'
@@ -5245,7 +5232,7 @@ INDEX = 601
 TAILLE = 1
 DEFAUT = 3
 DEFAUT1 = 3
-MNEMO = ''
+MNEMO = 'NbCouches'
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'';''
 NIVEAU = 0
@@ -5260,14 +5247,14 @@ INDEX = 601
 TAILLE = 3
 DEFAUT = ' ';' ';' '
 DEFAUT1 = ' ';' ';' '
-MNEMO = ''
+MNEMO = 'CoucheSed(iCouche)%Nom'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';''
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le nom des couches sedimentaires'
+AIDE1 = 'Define sediment layers name'
 PATHNODE =
 'parametresCas/parametresSedimentaires/couchesSedimentaires/nomCouches'
 /
@@ -5278,14 +5265,14 @@ INDEX = 601
 TAILLE = 3
 DEFAUT = 0.0;0.0;0.0
 DEFAUT1 = 0.0;0.0;0.0
-MNEMO = ''
+MNEMO = 'CoucheSed(iCouche)%Cfond'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';''
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit la concentration (kg/m3) des couches sedimentaires'
+AIDE1 = 'Define concentration (kg/m3) of sediment layers'
 PATHNODE =
 'parametresCas/parametresSedimentaires/couchesSedimentaires/
 concentrationCouches'
@@ -5297,14 +5284,17 @@ INDEX = 602
 TAILLE = 3
 DEFAUT = 0.0;0.0;0.0
 DEFAUT1 = 0.0;0.0;0.0
-MNEMO = ''
+MNEMO = 'CoucheSed(iCouche)%Psable'
 APPARENCE =
 'DYNLIST'
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';''
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';''
+RUBRIQUE =
+'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';'SUSPENSION'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';'SUSPENSION'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le pourcentage de sediments non-cohesifs (sables) dans
+ les couches sedimentaires pour la suspension'
+AIDE1 = 'Define non-chesive sediments percentage in the sediment
+layers for suspension'
 PATHNODE =
 'parametresCas/parametresSedimentaires/couchesSedimentaires/
 pourcentageSable'
@@ -5316,14 +5306,16 @@ INDEX = 603
 TAILLE = 3
 DEFAUT = 0.0;0.0;0.0
 DEFAUT1 = 0.0;0.0;0.0
-MNEMO = ''
+MNEMO = 'CoucheSed(iCouche)%D50'
 APPARENCE =
 'DYNLIST'
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';''
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';''
+RUBRIQUE =
+'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';'SUSPENSION'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';'SUSPENSION'
 NIVEAU = 0
-AIDE = 'Diametre median des sables'
-AIDE1 = 'Median diameter for sands'
+AIDE = 'Diametre median des sediments non-cohesifs (sables) pour la
+ suspension'
+AIDE1 = 'Median diameter non-cohesive sediments (sands) for suspension'
 PATHNODE =
 'parametresCas/parametresSedimentaires/couchesSedimentaires/d50Sables'
 /
@@ -5334,14 +5326,15 @@ INDEX = 604
 TAILLE = 3
 DEFAUT = 0.0;0.0;0.0
 DEFAUT1 = 0.0;0.0;0.0
-MNEMO = ''
+MNEMO = 'CoucheSed(iCouche)%Wc'
 APPARENCE =
 'DYNLIST'
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';''
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';''
+RUBRIQUE =
+'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';'SUSPENSION'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';'SUSPENSION'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Vitesse de chute des sediments non-cohesifs pour la suspension'
+AIDE1 = 'Non-cohesive sediment fall velocity for suspension'
 PATHNODE =
 'parametresCas/parametresSedimentaires/couchesSedimentaires/
 vitesseChuteSables'
@@ -5353,14 +5346,17 @@ INDEX = 605
 TAILLE = 3
 DEFAUT = 0.0;0.0;0.0
 DEFAUT1 = 0.0;0.0;0.0
-MNEMO = ''
+MNEMO = 'CoucheSed(iCouche)%TauCE'
 APPARENCE =
 'DYNLIST'
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';''
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';''
+RUBRIQUE =
+'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';'SUSPENSION'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';'SUSPENSION'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Contrainte d''erosion des sediments cohesifs (vases) pour la
+suspension'
+AIDE1 = 'Bottom shear stress for erosion of cohesive sediments (silt)
+ for suspension'
 PATHNODE =
 'parametresCas/parametresSedimentaires/couchesSedimentaires/
 contrainteCritErosionVases'
@@ -5372,14 +5368,15 @@ INDEX = 606
 TAILLE = 3
 DEFAUT = 0.0;0.0;0.0
 DEFAUT1 = 0.0;0.0;0.0
-MNEMO = ''
+MNEMO = 'CoucheSed(iCouche)%MPart'
 APPARENCE =
 'DYNLIST'
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';''
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';''
+RUBRIQUE =
+'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';'SUSPENSION'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';'SUSPENSION'
 NIVEAU = 0
-AIDE = 'Definit le coefficient de Partheniades'
-AIDE1 = 'Define the Partheniades coefficient'
+AIDE = 'Definit le coefficient de Partheniades pour la suspension'
+AIDE1 = 'Define the Partheniades coefficient for suspension'
 PATHNODE = 'parametresCas/parametresSedimentaires/couchesSedimentaires/
 partheniades'
 /
@@ -5391,13 +5388,13 @@ TAILLE = 1
 DEFAUT = OUI
 DEFAUT1 = YES
 MNEMO = 'tau\_option'
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';''
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';''
+RUBRIQUE =
+'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'BEDLOAD';''
 NIVEAU = 0
 AIDE = 'Choix de la formule pour le calcul de la contrainte'
 AIDE1 = 'Choice of the formula for shear stress computation'
-PATHNODE = 'parametresCas/parametresSedimentaires/couchesSedimentaires/
-shearformula'
+PATHNODE = 'parametresCas/parametresSedimentaires/shearformula'
 /
 NOM = 'STRICKLER DE PEAU'
 NOM1 = 'SKIN FRICTION COEFFICIENT'
@@ -5406,7 +5403,7 @@ INDEX = 607
 TAILLE = 3
 DEFAUT = 85.0;85.0;85.0
 DEFAUT1 = 85.0;85.0;85.0
-MNEMO = ''
+MNEMO = 'CoucheSed(iCouche)%Kp'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';''
@@ -5424,7 +5421,7 @@ INDEX = 608
 TAILLE = 3
 DEFAUT = 40.0;40.0;40.0
 DEFAUT1 = 40.0;40.0;40.0
-MNEMO = ''
+MNEMO = 'CoucheSed(iCouche)%Kt'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';''
@@ -5443,12 +5440,14 @@ INDEX = 609
 TAILLE = 1
 DEFAUT = 0.0
 DEFAUT1 = 0.0
-MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';''
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';''
+MNEMO = 'CoucheSed(1)%Wc'
+RUBRIQUE =
+'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';'SUSPENSION'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';'SUSPENSION'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Vitesse de chute des sediments cohesifs (vases) pour la
+ suspension'
+AIDE1 = 'Cohesive sediments (silts) fall velocity for suspension'
 PATHNODE =
 'parametresCas/parametresSedimentaires/couchesSedimentaires/
 vitesseChuteVases'
@@ -5460,12 +5459,15 @@ INDEX = 610
 TAILLE = 1
 DEFAUT = 0.0
 DEFAUT1 = 0.0
-MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';''
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';''
+MNEMO = 'CoucheSed(1)%TauCD'
+RUBRIQUE =
+'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';'SUSPENSION'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';'SUSPENSION'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Contrainte critique de depot des sediments cohesifs (vases)
+ pour la suspension'
+AIDE1 = 'Bottom shear stress for deposition of cohesive sediments
+(silts) for suspension'
 PATHNODE =
 'parametresCas/parametresSedimentaires/couchesSedimentaires/
 contrainteCritDepotVases'
@@ -5477,12 +5479,20 @@ INDEX = 611
 TAILLE = 1
 DEFAUT = 60.0
 DEFAUT1 = 60.0
-MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'TRAITEMENT DES COUCHES';''
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'LAYERS TREATMENT';''
+MNEMO = 'LimiteSable'
+RUBRIQUE =
+'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';'SUSPENSION'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';'SUSPENSION'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Pourcentage limite de sediments non-cohesifs (sables) dans la
+ couche pour considerer les processus d''erosion et de depot definis
+ pour les sediments non-cohesifs (pourcentage superieur a la limite) ou
+ les sediments cohesifs (pourcentage inferieur a la limite) pour la
+ suspension'
+AIDE1 = 'Non-cohesive (sands) percentage limit in the sediment layer to
+ consider erosion and deposition laws for non-cohesive sediments
+ (percentage greater than the limit defined) or for cohesive sediments
+ (percentage lower than the limit defined) for suspension'
 PATHNODE =
 'parametresCas/parametresSedimentaires/traitementCouches/
 pourcentageLimSable'
@@ -5494,13 +5504,13 @@ INDEX = 602
 TAILLE = 1
 DEFAUT = 1
 DEFAUT1 = 1
-MNEMO = ''
+MNEMO = 'Talus%Modele'
 CHOIX =
-'1 = ""';
-'2 = ""'
+'1 = "MODELE DE GLISSEMENT SIMPLE"';
+'2 = "MODELE DE RUPTURE AVANCE"'
 CHOIX1 =
-'1 = ""';
-'2 = ""'
+'1 = "SIMPLE SLIDING MODEL"';
+'2 = "ADVANCED EMBANKMENT BREAK MODEL"'
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'TALUS';''
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SLOPE STABILITY';''
 NIVEAU = 0
@@ -5516,7 +5526,7 @@ INDEX = 612
 TAILLE = 1
 DEFAUT = 0.0
 DEFAUT1 = 0.0
-MNEMO = ''
+MNEMO = 'Talus%PstabI'
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'TALUS';''
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SLOPE STABILITY';''
 NIVEAU = 0
@@ -5533,7 +5543,7 @@ INDEX = 613
 TAILLE = 1
 DEFAUT = 0.0
 DEFAUT1 = 0.0
-MNEMO = ''
+MNEMO = 'Talus%PstabE'
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'TALUS';''
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SLOPE STABILITY';''
 NIVEAU = 0
@@ -5549,7 +5559,7 @@ INDEX = 614
 TAILLE = 1
 DEFAUT = 0.0
 DEFAUT1 = 0.0
-MNEMO = ''
+MNEMO = 'Talus%Lambda'
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'TALUS';''
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SLOPE STABILITY';''
 NIVEAU = 0
@@ -5564,7 +5574,7 @@ INDEX = 615
 TAILLE = 1
 DEFAUT = 0.0
 DEFAUT1 = 0.0
-MNEMO = ''
+MNEMO = 'Talus%ResRed'
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'TALUS';''
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SLOPE STABILITY';''
 NIVEAU = 0
@@ -5580,7 +5590,7 @@ INDEX = 616
 TAILLE = 1
 DEFAUT = 0.0
 DEFAUT1 = 0.0
-MNEMO = ''
+MNEMO = 'Talus%GammaW'
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'TALUS';''
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SLOPE STABILITY';''
 NIVEAU = 0
@@ -5596,7 +5606,7 @@ INDEX = 617
 TAILLE = 3
 DEFAUT = 0.0;0.0;0.0
 DEFAUT1 = 0.0;0.0;0.0
-MNEMO = ''
+MNEMO = 'Talus%Gamma(iCouche)'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'TALUS';''
@@ -5614,12 +5624,15 @@ INDEX = 618
 TAILLE = 1
 DEFAUT = 50.0
 DEFAUT1 = 50.0
-MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+MNEMO = 'CnuxV'
+RUBRIQUE =
+'PARAMETRES SEDIMENTAIRES';'SUSPENSION';'EQUATION DE TRANSPORT'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SUSPENSION';'TRANSPORT EQUATION'
 NIVEAU = 0
-AIDE = 'Definit le coefficient de diffusion des vases'
-AIDE1 = 'Define the diffusion coefficient for silts'
+AIDE = 'Definit le coefficient de diffusion des sediment cohesif
+ (vases) pour la suspension'
+AIDE1 = 'Define the diffusion coefficient for cohesive sediments
+ (silts) for suspension'
 PATHNODE =
 'parametresCas/parametresSedimentaires/equationTransport/
 coefDiffusionVases'
@@ -5631,12 +5644,15 @@ INDEX = 652
 TAILLE = 1
 DEFAUT = 50.0
 DEFAUT1 = 50.0
-MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+MNEMO = 'CnuxS'
+RUBRIQUE =
+'PARAMETRES SEDIMENTAIRES';'SUSPENSION';'EQUATION DE TRANSPORT'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SUSPENSION';'TRANSPORT EQUATION'
 NIVEAU = 0
-AIDE = 'Definit le coefficient de diffusion des sables'
-AIDE1 = 'Define the diffusion coefficient for sands'
+AIDE = 'Definit le coefficient de diffusion des sediments non-cohesifs
+ (sables) pour la suspension'
+AIDE1 = 'Define the diffusion coefficient for non-cohesive sediments
+ (sands) for suspension'
 PATHNODE =
 'parametresCas/parametresSedimentaires/equationTransport/
 coefDiffusionSables'
@@ -5644,13 +5660,14 @@ coefDiffusionSables'
 NOM = 'CONVECTION DES TRACEURS POUR COURLIS'
 NOM1 = 'COURLIS TRACERS CONVECTION'
 TYPE = LOGICAL
-INDEX = 709
+INDEX = 701
 TAILLE = 1
 DEFAUT = OUI
 DEFAUT1 = YES
-MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+MNEMO = 'ConsConv%Conv'
+RUBRIQUE =
+'PARAMETRES SEDIMENTAIRES';'SUSPENSION';'EQUATION DE TRANSPORT'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SUSPENSION';'TRANSPORT EQUATION'
 NIVEAU = 1
 AIDE = 'Active l''equation de convection des traceurs dans Courlis'
 AIDE1 = 'Activate the convection equation for tracers with Courlis'
@@ -5661,26 +5678,25 @@ convTraceursCourlis'
 NOM = 'OPTION DE CONVECTION POUR LES TRACEURS POUR COURLIS'
 NOM1 = 'COURLIS CONVECTION OPTION FOR TRACERS'
 TYPE = INTEGER
-INDEX = 707
+INDEX = 701
 TAILLE = 1
 DEFAUT = 2
 DEFAUT1 = 2
-MNEMO = ''
+MNEMO = 'ConsConv%Scheconv'
 CHOIX =
-'1 = ""';
-'2 = ""';
-'3 = ""';
-'4 = ""'
+'2 = "HYP1FA FNC"';
+'3 = "HYP1FA FC"';
+'4 = "VF FC"'
 CHOIX1 =
-'1 = ""';
-'2 = ""';
-'3 = ""';
-'4 = ""'
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+'2 = "HYP1FA NCF"';
+'3 = "HYP1DA CF"';
+'4 = "FV CF"'
+RUBRIQUE =
+'PARAMETRES SEDIMENTAIRES';'SUSPENSION';'EQUATION DE TRANSPORT'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SUSPENSION';'TRANSPORT EQUATION'
 NIVEAU = 1
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Schema numerique pour la convection pour la suspension'
+AIDE1 = 'Numerical scheme for convection for suspension'
 PATHNODE =
 'parametresCas/parametresSedimentaires/equationTransport/
 optionConvTraceursCourlis'
@@ -5688,13 +5704,22 @@ optionConvTraceursCourlis'
 NOM = 'ORDRE DU SCHEMA DE CONVECTION VOLUMES FINIS POUR COURLIS'
 NOM1 = 'COURLIS CONVECTION FINITE VOLUMES SCHEME ORDER'
 TYPE = INTEGER
-INDEX = 841
+INDEX = 840
 TAILLE = 1
 DEFAUT = 1
 DEFAUT1 = 1
-MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+MNEMO = 'ConsConv%OrdreVF'
+CHOIX =
+'1 = "GODUNOV"';
+'2 = "MUSCL HANCOCK ORDRE 2"';
+'3 = "MUSCL HANCOCK ORDRE 3"'
+CHOIX1 =
+'1 = "GODUNOV"';
+'2 = "MUSCL HANCOCK SECOND ORDER"';
+'2 = "MUSCL HANCOCK THIRD ORDER"'
+RUBRIQUE =
+'PARAMETRES SEDIMENTAIRES';'SUSPENSION';'EQUATION DE TRANSPORT'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SUSPENSION';'TRANSPORT EQUATION'
 NIVEAU = 1
 AIDE = 'Ordre du schema de convection en volumes finis de Courlis'
 AIDE1 = 'Order of the convection schemes (finite volumes) in Courlis'
@@ -5710,8 +5735,9 @@ TAILLE = 1
 DEFAUT = 0.0
 DEFAUT1 = 0.0
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+RUBRIQUE =
+'PARAMETRES SEDIMENTAIRES';'SUSPENSION';'EQUATION DE TRANSPORT'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SUSPENSION';'TRANSPORT EQUATION'
 NIVEAU = 1
 AIDE = 'Valeur du parametre W du schema de convection en volumes finis
 de Courlis'
@@ -5729,8 +5755,9 @@ TAILLE = 1
 DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+RUBRIQUE =
+'PARAMETRES SEDIMENTAIRES';'SUSPENSION';'EQUATION DE TRANSPORT'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SUSPENSION';'TRANSPORT EQUATION'
 NIVEAU = 1
 AIDE = 'Activation du limiteur de pente du schema volumes finis pour
 Courlis'
@@ -6534,6 +6561,54 @@ AIDE1 = 'Choice of the bedload law'
 PATHNODE = 'parametresCas/parametresSedimentaires/charriage/
 loiTransport'
 /
+NOM = 'SCHEMA NUMERIQUE POUR LE CHARRIAGE'
+NOM1 = 'NUMERICAL FOR BEDLOAD SCHEME'
+TYPE = INTEGER
+INDEX = 683
+TAILLE = -1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'bedload\_scheme'
+CHOIX =
+'1="SCHEMA VF ADAPTATIF (UNG, 2017)"';
+'2="SCHEMA VF DECENTRE"'
+CHOIX1 =
+'1="FV ADAPTATIVE SCHEME (UNG, 2017)"';
+'2="FV UPWIND SCHEME"'
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'BEDLOAD';''
+NIVEAU = 0
+AIDE = 'Choix du schema numerique pour le charriage'
+AIDE1 = 'Choice of numerical scheme for bedload'
+PATHNODE =
+'parametresCas/parametresSedimentaires/charriage/
+schemaNumerique'
+/
+NOM = 'DEFINITION DES VOLUMES DE CONTROLE POUR LE CHARRIAGE'
+NOM1 = 'CONTROL CELL DEFINITION FOR BEDLOAD'
+TYPE = INTEGER
+INDEX = 684
+TAILLE = -1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'fvcell'
+CHOIX =
+'1="VOLUMES DE CONTROLE COLOCALISES HYDRAULIQUE TRANSPORT SOLIDE"';
+'2="VOLUMES DE CONTROLE POUR LE TRANSPORT SOLIDE DECALES"'
+CHOIX1 =
+'1="COLOCATED CONTROL CELL HYDRAULIC SEDIMENT TRANSPORT"';
+'2="STAGGERED CONTROL CELL FOR SEDIMENT TRANSPORT"'
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'BEDLOAD';''
+NIVEAU = 0
+AIDE =
+'Choix de la definition des volumes de controle pour le
+charriage (VF)'
+AIDE1 = 'Choice of control cell definition for bedload (FV)'
+PATHNODE =
+'parametresCas/parametresSedimentaires/charriage/
+volumeControle'
+/
 NOM = 'POROSITE'
 NOM1 = 'POROSITY'
 TYPE = REAL
@@ -6711,4 +6786,59 @@ Recking formula (2015)'
 PATHNODE =
 'parametresCas/parametresSedimentaires/charriage/recking2015
 /calculContrainteDebitRecking2015'
+/
+NOM = 'OPTION D''EVOLUTION DE PROFIL'
+NOM1 = 'OPTION FOR PROFILE EVOLUTION'
+TYPE = INTEGER
+INDEX = 842
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'PROFIL'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'BEDLOAD';'PROFILE'
+AIDE = 'Modele pour l''evolution de profils en travers
+(1: depot plat et erosion uniforme; 2: depot uniforme et erosion
+uniforme)'
+AIDE1 = 'Model for evolution of the tranversal profiles
+(1: flat deposit et uniform erosion; 2: uniform deposit et uniform
+erosion)'
+PATHNODE =
+'parametresCas/parametresSedimentaires/charriage/profil/evolOpt'
+/
+NOM = 'FICHIER POUR LES COTES D''EROSION IMPOSEES'
+NOM1 = 'FILE FOR IMPOSED ELEVATIONS FOR EROSION'
+TYPE = STRING
+INDEX = 637
+TAILLE = 1
+DEFAUT = ' '
+DEFAUT1 = ' '
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'PROFIL'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'BEDLOAD';'PROFILE'
+AIDE =
+'Fichier contenant les cotes d''erosion imposee pour le choix 2
+ de l''evolution de profils'
+AIDE1 =
+'File containing elevations imposed for erosion with option 2
+ of profile evolution'
+PATHNODE =
+'parametresCas/parametresSedimentaires/charriage/profil/eroLim'
+/
+NOM = 'COTE D''EROSION IMPOSEE'
+NOM1 = 'IMPOSED ELEVATION FOR EROSION'
+TYPE = REAL
+INDEX = 34
+TAILLE = 1
+DEFAUT = 0.0
+DEFAUT1 = 0.0
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'PROFIL'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'BEDLOAD';'PROFILE'
+AIDE =
+'Cote d''erosion imposee pour le choix 2 de l''evolution de profils'
+AIDE1 =
+'Elevation imposed for erosion with option 2 of profile evolution'
+PATHNODE =
+'parametresCas/parametresSedimentaires/charriage/profil/eroLim'
 /

@@ -65,6 +65,11 @@
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
 !
+!history  M.S.TURNBULL (HRW)
+!+        14/09/2023
+!+        V8P5
+!+   Soft boundary is implemented
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| EQUA           |-->| STRING DESCRIBING THE EQUATIONS SOLVED
 !| H              |-->| DEPTH AT TIME N
@@ -108,7 +113,8 @@
       USE INTERFACE_TELEMAC2D, EX_BORD => BORD
       USE DECLARATIONS_TELEMAC2D, ONLY: STA_DIS_CURVES,PTS_CURVES,QZ,
      &                                  FLUX_BOUNDARIES,MAXFRO,FRTYPE,
-     &                                  TIDALTYPE,RELAX_STA_DIS,
+     &                                  TIDALTYPE,RELAX_STA_DIS,GRAV,
+     &                                  SOFTFR,OPT_SOFT,COEF_SOFT,
      &                                  SECCURRENTS
 !
       USE DECLARATIONS_SPECIAL
@@ -138,6 +144,7 @@
       INTEGER K,MSK8,IFRLIQ,YADEB(MAXFRO),IERR,ITRAC,IFR,N,IELEB,KP1
       INTEGER NTRACB
 !
+      DOUBLE PRECISION VNORM
       DOUBLE PRECISION Z,QIMP,ZMIN(MAXFRO)
 !
       LOGICAL YAZMIN
@@ -333,6 +340,34 @@
 !     AUTOMATIC TIDAL BOUNDARY CONDITIONS
 !
       IF(TIDALTYPE.GE.1) CALL TIDAL_MODEL_T2D()
+!
+!-----------------------------------------------------------------------
+!
+!  SOFT BOUNDARIES
+!
+!  LOOP ON ALL BOUNDARY POINTS
+!
+      IF(SOFTFR) THEN
+!
+        DO K=1,NPTFR
+          IF(LIHBOR(K).EQ.KENT) THEN
+            IFRLIQ=NUMLIQ(K)
+            IF(OPT_SOFT(IFRLIQ).NE.0) THEN
+              VNORM = U%R(NBOR(K)) * XNEBOR(K)
+     &              + V%R(NBOR(K)) * YNEBOR(K)
+              IF(OPT_SOFT(IFRLIQ).EQ.1) THEN
+                HBOR(K) = HBOR(K) + COEF_SOFT(IFRLIQ) * VNORM
+              ELSEIF(OPT_SOFT(IFRLIQ).EQ.2) THEN
+                HBOR(K) = HBOR(K)
+     &          + COEF_SOFT(IFRLIQ) * VNORM * ABS(VNORM) / (2.D0*GRAV)
+              ENDIF
+              HBOR(K) = MAX(0.D0,HBOR(K))
+              H%R(NBOR(K))=HBOR(K)
+            ENDIF
+          ENDIF
+        ENDDO
+!
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

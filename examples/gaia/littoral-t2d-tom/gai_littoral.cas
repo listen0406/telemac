@@ -7,6 +7,8 @@ TITLE = 'LITTORAL'
 GEOMETRY FILE = 'geo_littoral.slf'
 BOUNDARY CONDITIONS FILE = 'geo_gai_littoral.cli'
 RESULTS FILE ='gai_littoral.slf'
+TIME SERIES FILE             = 'gai_littoral_hist.slf'
+TIME SERIES COORDINATES FILE = 'coordinate_gai.txt'
 /
 / FRICTION
 /______________________

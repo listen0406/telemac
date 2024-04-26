@@ -56,6 +56,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TOMAWAC
+      USE SURFACE_ROLLER, ONLY : FROL, DISSIP_ROL
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MAX
@@ -383,6 +384,12 @@
       TRA39   => STRA39%R
       TRA40   => STRA40%R
       TRA41   => STRA41%R
+
+      IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+        NPLAN_T3D = CPL_WAC_DATA%NZW
+        CALL BIEF_ALLVEC(1, STRA42, 'STRA42', NPOIN2*(NPLAN_T3D+1)*NF,
+     &                   1, 0, MESH)
+      ENDIF
 !
 !     VARIOUS TEMPORARY ARRAY
 !      
@@ -599,6 +606,13 @@
       CALL ADDBLO(VARSOR,SBETBR)
 !     36: WHITE CAPPING RATION
       CALL ADDBLO(VARSOR,SBETWC)
+!     37: SURFACE ROLLER ENERGY
+      CALL ADDBLO(VARSOR,FROL)
+!     38: BREAKING DISSIPATION
+      CALL ADDBLO(VARSOR,DISSIP_BREAK)
+!     39: ROLLER DISSIPATION
+      CALL ADDBLO(VARSOR,DISSIP_ROL)
+
 !
 !.....BLOCK FOR VALIDATION
 !
@@ -844,6 +858,11 @@
 !
       NEIGB  => SNEIGB%I
       NB_CLOSE => SNB_CLOSE%I
+      
+!     ENERGY DISSIPATION DUE TO BREAKING WAVES
+      CALL BIEF_ALLVEC(1,DISSIP_BREAK ,'DISBRE',IELM2 , 1 , 2 ,MESH)
+      DISSIP_BREAK%R = 0.D0
+
 
 !-----------------------------------------------------------------------
 !
@@ -867,6 +886,9 @@
         CALL BIEF_ALLVEC(1,SINDIR_TEL ,'SINTEL',IELM2 , 1 , 2 ,MESH)
         CALL BIEF_ALLVEC(1,HM0_TEL ,   'HM0TEL',IELM2 , 1 , 2 ,MESH)
         CALL BIEF_ALLVEC(1,TPR5_TEL ,  'TPRTEL',IELM2 , 1 , 2 ,MESH)
+        
+        CALL BIEF_ALLVEC(1,SURFROL_TEL ,  'SRFTEL',IELM2 , 1 , 2 ,MESH)
+        CALL BIEF_ALLVEC(1,SURFDIS_TEL ,  'SRDTEL',IELM2 , 1 , 2 ,MESH)
         ! SENDING VARIABLES TO TOMAWAC
         CALL ALLBLO(TEL2TOM ,'TEL2TO')
         CALL ADDBLO(TEL2TOM,U_TEL)
@@ -892,7 +914,15 @@
           HM0_TEL%R    = 0.0D0
           COSDIR_TEL%R = 0.0D0
           SINDIR_TEL%R = 0.0D0
-          NVARTOM2TEL  = NVARTOM2TEL + 5
+          NVARTOM2TEL  = NVARTOM2TEL + 7
+          !surface rollers
+          !surface rollers is always send to TELEMAC,
+          ! because it can not be checked in point telemac2d whether surface rollers exist in tomawac
+          ! as point_telemac2d is called before lecdon_tomawac
+          SURFROL_TEL%R = 0.D0
+          SURFDIS_TEL%R = 0.D0
+          CALL ADDBLO(TOM2TEL,SURFROL_TEL)
+          CALL ADDBLO(TOM2TEL,SURFDIS_TEL)
         ENDIF
         IF (COUROU_TEL) THEN
           CALL ADDBLO(TOM2TEL,FX_WAC)

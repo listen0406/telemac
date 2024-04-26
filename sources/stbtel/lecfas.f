@@ -6,32 +6,21 @@
      &  NGEO , NFO1)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2          09/07/96   P. CHAILLET  (LHF)
-!
+!     STBTEL V5P2
 !***********************************************************************
 !
-!     FONCTION  : LECTURE DES INFOS DE GEOMETRIE DANS LES FICHIERS
-!                 ISSUS DU MAILLEUR FASTTABS
+!brief    Reading revlevant information from file created by the
+!+           FASTTABS mesh generator
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! !      NOM       !MODE!                   ROLE
-! !________________!____!______________________________________________
-! ! X,Y            !<-- ! COORDONNEES DES POINTS DU MAILLAGE
-! ! IKLE           !<-- ! NUMEROS GLOBAUX DES NOEUDS DE CHAQUE ELEMENT
-! ! NCOLOR         !<-- ! TABLEAU DES COULEURS DES NOEUDS(POUR LES CL)
-! ! NCOLOR         !<-- ! TABLEAU DES COULEURS DES NOEUDS(POUR LES CL)
-! | TFAST1,2       | -->| TABLEAUX DE TRAVAIL (FASTTABS)
-! | ADDFAS         | -->| INDICATEUR UTILISATION DES C.L. (FASTTABS)
-! ! NGEO           !--> ! NUMERO DU CANAL DU FICHIER MAILLEUR
-! ! NFO1           !--> ! NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
-! !________________!____!______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR :
-! APPEL DE :
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| X,Y           |-->| Mesh coordinates
+!| IKLE          |<->| Connectivity
+!| NCOLOR        |<--| Array of node colours for the boundary conditions
+!| TFAST1,2      |-->| Working array (fasttabs)
+!| ADDFAS        |-->| Use of boundary conditions (fasttabs)
+!| NGEO          |-->| Index refering to the mesh generator file
+!| NFO1          |-->| Index refering to the triangle trigrid file
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX
@@ -44,7 +33,7 @@
       LOGICAL, INTENT(IN) :: ADDFAS
       DOUBLE PRECISION, INTENT(INOUT) :: X(*), Y(*)
 !
-! VARIABLES LOCALES
+!     LOCAL VARIABLES
       INTEGER ITYPND,IPOIN,IELEM,IP,IE, IGC,I,J
       INTEGER ELMLOC(8)
       REAL    U,V
@@ -56,8 +45,8 @@
         TFAST1(I)=  -1
       ENDDO
 !
-! TRAITEMENT DE LA GEOMETRIE
-! PREMIERE PASSE, ON S'OCCUPE DES ELEMENTS
+!     PROCESSING GEOMERTY
+!     FIRST PASS, DEALING WITH ELEMENTS
 !
       REWIND (NGEO)
  10   READ (NGEO, '(A)',ERR=8000, END=1000) LIGNE
@@ -65,23 +54,22 @@
         IELEM=IELEM+1
         READ(LIGNE(4:80),*,ERR=8000,END=9000) IE, (ELMLOC(J),J=1,8)
 !
-! TRAITEMENT EN FONCTION DU TYPE D'ELEMENT
+!     PROCESSING DEPENDING ON THE ELEMENT TYPE
 !
 !
         IF (ELMLOC(8).NE.0) THEN
 !
-! QUADRANGLE QUADRATIQUE
-!- Il faut splitter les elements
-!- on elimine des points
+!       QUADRANGLE QUADRATIQUE
+!-      REQUIRES A SPLIT OF ELEMENTS
+!-      REMOVES NODES
 !
-!
-! - 1er element
+! -     1ST ELEMENT
 !
           IKLE(IELEM,1)=ELMLOC(1)
           IKLE(IELEM,2)=ELMLOC(3)
           IKLE(IELEM,3)=ELMLOC(5)
 !
-! - 2eme element
+! -     2ND ELEMENT
 !
           IELEM=IELEM+1
           IKLE(IELEM,1)=ELMLOC(5)
@@ -89,25 +77,24 @@
           IKLE(IELEM,3)=ELMLOC(1)
         ELSEIF (ELMLOC(6).NE.0) THEN
 !
-! TRIANGLE QUADRATIQUE
-!- on elimine des points
+!       TRIANGLE QUADRATIQUE
+!-      REMOVES NODES
 !
           IKLE(IELEM,1)=ELMLOC(1)
           IKLE(IELEM,2)=ELMLOC(3)
           IKLE(IELEM,3)=ELMLOC(5)
         ELSEIF (ELMLOC(4).NE.0) THEN
 !
-! QUADRANGLE LINEAIRE
-!- Il faut splitter les elements
+!       QUADRANGLE LINEAIRE
+!-      REQUIRES A SPLIT OF ELEMENTS
 !
-!
-! - 1er element
+! -     1ST ELEMENT
 !
           IKLE(IELEM,1)=ELMLOC(1)
           IKLE(IELEM,2)=ELMLOC(2)
           IKLE(IELEM,3)=ELMLOC(3)
 !
-! - 2eme element
+! -     2ND ELEMENT
 !
           IELEM=IELEM+1
           IKLE(IELEM,1)=ELMLOC(3)
@@ -115,8 +102,7 @@
           IKLE(IELEM,3)=ELMLOC(1)
         ELSE
 !
-!  TRIANGLE LINEAIRE
-!- on conserve les elements tels quels
+!       TRIANGLE LINEAIRE
 !
           DO I=1,3
             IKLE(IELEM,I)=ELMLOC(I)
@@ -126,8 +112,8 @@
       ENDIF
       GO TO 10
 !
-! TRAITEMENT DE LA GEOMETRIE
-! DEUXIEME PASSE, ON S'OCCUPE DES POINTS
+!     PROCESSING THE GEOMETRY
+!     SECOND PASS, DEALING WITH NODES
 !
  1000 CONTINUE
       REWIND (NGEO)
@@ -140,7 +126,7 @@
       GO TO 20
  1010 CONTINUE
 !
-! - CONVERTION DES NUMEROS DE POINTS DES ELEMENTS
+! -   CONVERT NODE AND ELEEMNT NUMBERS
 !
       DO I=1,NELEM
         DO J=1,3
@@ -148,8 +134,7 @@
         ENDDO
       ENDDO
 !
-! TRAITEMENT DES CONDITION CONDITIONS LIMITES
-! SI DEMANDE
+!     PROCESSING BOUNDARY CONDITIONS IF REQUIRED
 !
       IF (.NOT.ADDFAS) THEN
         RETURN
@@ -163,34 +148,34 @@
  30   READ (NFO1, '(A)',ERR=8010, END=2000) LIGNE
       IF (LIGNE(1:3).EQ.'BCN') THEN
 !
-! CARTE BCN : NODAL BOUNDARY CONDITION
+!     SECTION BCN : NODAL BOUNDARY CONDITION
 !
         READ(LIGNE(4:70),*,ERR=8010,END=9010)ITYPND
         IF (ITYPND.EQ.200) THEN
 !
-! FASTTABS BOUNDARY CONDITION = EXIT HEAD
+!       FASTTABS BOUNDARY CONDITION = EXIT HEAD
 !
           NCOLOR(IP)=1
         ELSEIF (ITYPND.EQ.1200) THEN
 !
-! FASTTABS BOUNDARY CONDITION = SLIP EXIT HEAD
+!       FASTTABS BOUNDARY CONDITION = SLIP EXIT HEAD
 !
           NCOLOR(IP)=11
         ELSEIF (ITYPND.EQ.1100) THEN
 !
-! FASTTABS BOUNDARY CONDITION = VELOCITY
+!       FASTTABS BOUNDARY CONDITION = VELOCITY
 !
           NCOLOR(IP)=9
         ENDIF
       ELSEIF (LIGNE(1:3).EQ.'BQL') THEN
 !
-! CARTE BQL : NODAL BOUNDARY CONDITION
+!     SECTION BQL : NODAL BOUNDARY CONDITION
 !
         READ(LIGNE(4:70),*,ERR=8010,END=9010) IGC, U, V
         TFAST1(IGC)=8
       ELSEIF (LIGNE(1:3).EQ.'BHL') THEN
 !
-! CARTE BHL : NODAL BOUNDARY CONDITION
+!     SECTION BHL : NODAL BOUNDARY CONDITION
 !
         READ(LIGNE(4:70),*,ERR=8010,END=9010) IGC, U
         TFAST2(IGC)=1
@@ -198,8 +183,7 @@
       GO TO 30
  2000 CONTINUE
 !
-! ON VA RELIRE LE FICHIER NFO1 (BC)
-! POUR LIRE LES CARTES GC
+!     READING THE NFO1 (BC) FILE ONCE MORE TO GET TO SECTIONS GC
 !
       IGC=0
       REWIND (NFO1)

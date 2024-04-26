@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 r"""@author TELEMAC-MASCARET Consortium
 
     @brief Handling .vtu and .pvd ASCII data files for
@@ -136,9 +136,9 @@ def convert_drogues_file_to_vtu(file_name_path,
         time = (float)(line[3].split('=')[1])
         # initialize time_step to 0, time will synchronize results
         time_step = 0
-        position_xyz = np.zeros([3*number_of_particules], dtype=np.float)
-        p_id = np.zeros([number_of_particules], dtype=np.int)
-        state = np.zeros([number_of_particules], dtype=np.int)
+        position_xyz = np.zeros([3*number_of_particules], dtype=float)
+        p_id = np.zeros([number_of_particules], dtype=int)
+        state = np.zeros([number_of_particules], dtype=int)
         is_time_step = True
         while is_time_step:
             for i in range(number_of_particules):

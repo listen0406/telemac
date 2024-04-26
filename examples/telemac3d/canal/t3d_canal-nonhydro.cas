@@ -25,6 +25,9 @@ GEOMETRY FILE            : geo_canal.slf
 3D RESULT FILE           : r3d_canal_nonhydro-t3d.slf
 2D RESULT FILE           : r2d_canal_nonhydro-t3d.slf
 FILE FOR 2D CONTINUATION : f2d_canal.slf
+/
+SECTIONS INPUT FILE      : control_section.txt
+SECTIONS OUTPUT FILE     : out_control_section.txt
 /----------------------------------------------------------------------
 /     OPTIONS GENERALES
 /----------------------------------------------------------------------

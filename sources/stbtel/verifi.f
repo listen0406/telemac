@@ -5,39 +5,27 @@
      &(X,Y,IKLE,NCOLOR,TRAV1,EPSI,MESH,NDP,NPOIN,NELEM,NELMAX)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2         09/08/89    J-C GALLAND  (LNH)
+! STBTEL  V5P2
 !***********************************************************************
 !
-!     FONCTION  :  ELIMINATION DES TROUS DANS LA NUMEROTATION DES NOEUDS
-!                  ET RE-ORIENTATION DES ELEMENTS DU MAILLAGE
+!brief    Removing gaps in the node numbering and re-ordering elements
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   X,Y          |<-->| COORDONNEES DU MAILLAGE .
-! |   IKLE         |<-->| NUMEROS GLOBAUX DES NOEUDS DE CHAQUE ELEMENT
-! |   NCOLOR       |<-->| TABLEAU DES COULEURS DES POINTS DU MAILLAGE
-! |   TRAV1,2      |<-->| TABLEAUX DE TRAVAIL
-! |   EPSI         | -->| DISTANCE MINIMALE ENTRE 2 NOEUDS DU MAILLAGE
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        | -->| TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       |<-->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       |<-->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
-! APPELE PAR : STBTEL
-! APPEL DE : REMAIL, CIRCUL
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| X,Y      |-->| Mesh coordinates
+!| IKLE     |<->| Connectivity
+!| TRAV1,2  |<->| Working arrays
+!| EPSI     |-->| Minimum distance between 2 nodes
+!| NCOLOR   |<--| Array of node colours
+!| COLOR    |<->| Whether node colours are stored within the geo
+!| MESH     |-->| Elements types
+!| NDP      |-->| Number of nodes per element
+!| NPOIN    |<--| Total number of nodes in the mesh
+!| NELEM    |<--| Total number of element in the mesh
+!| NPMAX    |-->| Actual size of the node-based x and y arrays
+!|          |   | (npmax = npoin + 0.2*nelem)
+!| NELMAX   |-->| Actual size of arrays associated to elements
+!|          |   | (nelmax = nelem + 0.2*nelem)
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_STBTEL, EX_VERIFI => VERIFI
@@ -52,23 +40,21 @@
       DOUBLE PRECISION, INTENT(INOUT) :: EPSI
 !
       INTEGER ITEST , ITEST1 , IELEM
-! COMMON
-!
 !
 !=======================================================================
-! ON VERIFIE QUE TOUS LES POINTS SONT DISTINCTS
+!     CHECKING THAT ALL NODES ARE DISTINCT FROM ONE ANOTHER
 !=======================================================================
 !
       CALL REMAIL (IKLE,NCOLOR,TRAV1,X,Y,EPSI,
      &             NDP,NPOIN,NELEM,NELMAX)
 !
 !=======================================================================
-! ON VERIFIE QUE TOUS LES ELEMENTS SONT CORRECTEMENT ORIENTES
+!     CHECKING THAT ALL ELEMENTS ARE CORRECTLY ORIENTED
 !=======================================================================
 !
       ITEST = 0
 !
-! CAS DES QUADRANGLES
+!     QUADRANGLES
 !
       IF (MESH.EQ.2) THEN
 !
@@ -83,7 +69,7 @@
 !
         ENDDO
 !
-! CAS DES TRIANGLES
+!       TRIANGLES
 !
       ELSE IF (MESH.EQ.3) THEN
 !

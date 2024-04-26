@@ -44,7 +44,7 @@ def main():
             header, data = extract_timeseries(options.file_name, var,
                                               nodes=options.nodes,
                                               points=options.points)
-            # Writting csv file
+            # Writing csv file
             csv_name = options.csv_name
             if len(variables) > 1:
                 root, ext = path.splitext(options.csv_name)
@@ -55,7 +55,7 @@ def main():
 
     elif command == "mesh2d":
         header, data = extract_mesh2d(options.file_name)
-        # Writting csv file
+        # Writing csv file
         np.savetxt(options.csv_name, data, header=options.delimiter.join(header),
                    delimiter=options.delimiter)
 
@@ -64,7 +64,7 @@ def main():
                 options.file_name, options.point,
                 radian=options.radian,
                 time=options.time, record=options.record)
-        # Writting csv file
+        # Writing csv file
         np.savetxt(options.csv_name, data, header=options.delimiter.join(header),
                    delimiter=options.delimiter)
     else:

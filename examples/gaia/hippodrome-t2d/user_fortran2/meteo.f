@@ -117,7 +117,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL WATER_QUALITY
-      INTEGER UL,OPTWIND,I
+      INTEGER OPTWIND,I
       DOUBLE PRECISION WIND_SPD(2)
 !
 !-----------------------------------------------------------------------
@@ -137,8 +137,6 @@
 !
 !-----------------------------------------------------------------------
 !
-      UL = FILES(ATMFILEA)%LU
-
 !     AT FIRST TIMESTEP
 !
       IF(LT.EQ.0) THEN
@@ -220,10 +218,7 @@
             WRITE(LU,*) 'FILE WILL BE OVERWRITTEN BY THE'
             WRITE(LU,*) 'CORRESPONDING BINARY FILE DATA'
           ENDIF
-          CALL METEO_FROM_BINARY_FILE(PATMOS,WINDX,WINDY,AT,
-     &                                NPOIN,
-     &                                ATMOS,ATMFILEB,FILES,LISTIN,
-     &                                OPTWIND,WIND_SPD)
+          CALL SYNC_METEO(AT)
         ENDIF
       ENDIF
 !

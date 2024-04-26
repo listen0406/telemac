@@ -401,7 +401,7 @@
             V1_DW =  XNN1*V1_DW
             UG_DW = -YNN1*VG_DW
             VG_DW =  XNN1*VG_DW
-            ENDIF
+          ENDIF
 !
         ENDIF
 !

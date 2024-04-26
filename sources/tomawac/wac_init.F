@@ -15,7 +15,9 @@
       USE COUPLE_MOD
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TOMAWAC
+      USE OUT_HISTORY
       USE INTERFACE_TOMAWAC, EX_WAC_INIT => WAC_INIT
+      USE SURFACE_ROLLER, ONLY: INIT_SURF_ROL, POSTPROC_SURF_ROL
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -31,6 +33,10 @@
       INTEGER IREC, K, IDIRE, IFREQ, IP
       DOUBLE PRECISION :: LAMBD0
       DOUBLE PRECISION VITVEN,VITMIN
+      LOGICAL :: IMPRES_HIS
+      
+!     FOR DATE AND TIME
+      INTEGER ADC,MDC,JDC,HDC      
 !
 !-----------------------------------------------------------------------
 !
@@ -140,6 +146,21 @@
         ENDDO
 !     DO NOT UNDERSTAND 0.9
       ENDIF
+      
+!
+!-----------------------------------------------------------------------
+!       SET DATE AND TIME
+!
+        ADC=INT(DDC*1.D-8)
+        MDC=INT(DDC*1.D-6)
+        JDC=INT(DDC*1.D-4)
+        HDC=INT(DDC*1.D-2)
+        DATE(1)=ADC
+        DATE(2)=MDC-100*ADC
+        DATE(3)=JDC-100*MDC
+        TIME(1)=HDC-100*JDC
+        TIME(2)=INT(DDC-100.D0*HDC)
+        TIME(3)=0
 !
 !-----------------------------------------------------------------------
 !
@@ -380,6 +401,14 @@
           ENDIF
         ENDDO
       ENDIF
+
+!=====C
+!  5.4 C PREPARATION FOR SURFACE ROLLERS
+!=====C===============================================================
+
+      IF (SURF_ROL) THEN
+        CALL INIT_SURF_ROL()
+      ENDIF
 !
 !=====C
 !  6  C INITIALISATION DE CERTAINS TABLEAUX UTILES.
@@ -450,7 +479,16 @@
         DEBRES=.TRUE.
       ENDIF
 !
-      IF(IMPRES) THEN
+!     TIME SERIES FILES
+!
+      CALL OUTHIST_INIT
+
+      CALL OUTHIST_PREPARE('WAC   ',WAC_FILES(WACCOO),
+     &                     WAC_FILES(WACHI2),MESH,NELEM2,NPOIN2,
+     &                     DATE,TIME,MAXVAR,SORLEO,TEXTE,VARSOR,1)
+
+      CALL HISTPERIOD('WAC   ',AT,IMPRES_HIS)
+      IF(IMPRES.OR.IMPRES_HIS.OR.LT.EQ.0) THEN
 !
 !.....9.3 IMPRESSION (EVENTUELLE) DES VARIABLES SUR LE MAILLAGE 2D.
 !
@@ -462,13 +500,24 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE DUMP2D'
         CALL DUMP2D(F, NPOIN3*NF)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DUMP2D'
+      ENDIF
 !
-        IF(NAMRES(1:1).NE.' ') THEN
-          IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP'
-          CALL BIEF_DESIMP(FMTRES,VARSOR, NPOIN2,LURES,AT,
-     &              LT,LISPRD,GRAPRD, SORLEO,SORIMP,MAXVAR,TEXTE,0,0)
-          IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF_DESIMP'
-        ENDIF
+!     TIME SERIES FILES
+!
+      IF(YAHIST) THEN
+        CALL OUTHIST('WAC   ',WAC_FILES(WACHI2),AT,NPOIN2,1,MAXVAR,
+     &               SORLEO,VARSOR)
+      ENDIF
+! ---------------------------------------------------------------------
+!
+      IF(NAMRES(1:1).NE.' '.AND.LT.EQ.0) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP'
+        CALL BIEF_DESIMP(FMTRES,VARSOR, NPOIN2,LURES,AT,
+     &       LT,LISPRD,GRAPRD, SORLEO,SORIMP,MAXVAR,TEXTE,0,0)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF_DESIMP'
+      ENDIF
+!
+      IF(IMPRES) THEN
 !
 !.....9.4 IMPRESSION (EVENTUELLE) DES SPECTRES DIRECTIONNELS.
 !
@@ -508,6 +557,10 @@
         DO IP=1,NPOIN2
           CPL_WAC_DATA%HM0_TEL%R(IP)=4.D0*SQRT(TRA37(IP))
         ENDDO
+        IF (SURF_ROL) THEN
+          CALL POSTPROC_SURF_ROL
+        ENDIF
+
 !       TPR5
         CALL FPREAD(CPL_WAC_DATA%TPR5_TEL%R, F, NF, NDIRE,
      &              NPOIN2, 5.D0)

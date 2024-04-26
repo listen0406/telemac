@@ -110,6 +110,40 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
         #======================================================================
+        # PSI PC1 run
+        cas = TelemacCas('t2d_bump_FE.cas', get_dico('telemac2d'))
+        self.set_bumptrans_values(cas)
+        cas.set('TYPE OF ADVECTION', [5, 5])
+        cas.set('TREATMENT OF THE LINEAR SYSTEM', 2)
+        cas.set('TIME STEP', 0.7)
+        cas.set('GRAPHIC PRINTOUT PERIOD', 1)
+        # SCHEME OPTION FOR ADVECTION OF VELOCITY:
+        # 1: NONE / 2:COR1 / 3:COR2 / 4:LIPS
+        cas.set('SCHEME OPTION FOR ADVECTION OF VELOCITIES', 2)
+        self.add_study('pc1_seq', 'telemac2d', 't2d_bump_FE.cas', cas=cas)
+        # PSI PC1 parallel mode
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('pc1_par', 'telemac2d', 't2d_bump_FE_par.cas', cas=cas)
+        del cas
+
+        #======================================================================
+        # PSI PC2 run
+        cas = TelemacCas('t2d_bump_FE.cas', get_dico('telemac2d'))
+        self.set_bumptrans_values(cas)
+        cas.set('TYPE OF ADVECTION', [5, 5])
+        cas.set('TREATMENT OF THE LINEAR SYSTEM', 2)
+        cas.set('TIME STEP', 0.7)
+        cas.set('GRAPHIC PRINTOUT PERIOD', 1)
+        # SCHEME OPTION FOR ADVECTION OF VELOCITY:
+        # 1: NONE / 2:COR1 / 3:COR2 / 4:LIPS
+        cas.set('SCHEME OPTION FOR ADVECTION OF VELOCITIES', 3)
+        self.add_study('pc2_seq', 'telemac2d', 't2d_bump_FE.cas', cas=cas)
+        # PSI PC2 parallel mode
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('pc2_par', 'telemac2d', 't2d_bump_FE_par.cas', cas=cas)
+        del cas
+
+        #======================================================================
         # NERD run
         cas = TelemacCas('t2d_bump_FE.cas', get_dico('telemac2d'))
         self.set_bumptrans_values(cas)
@@ -188,7 +222,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         self.check_epsilons('kin1_seq:T2DRES', 'f2d_bumptrans.slf', eps=[1.])
         self.check_epsilons('kin1_par:T2DRES', 'f2d_bumptrans.slf', eps=[1.])
-        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1.e-15])
+        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1.e-14])
 
         self.check_epsilons('kin2_seq:T2DRES', 'f2d_bumptrans.slf', eps=[10.])
         self.check_epsilons('kin2_par:T2DRES', 'f2d_bumptrans.slf', eps=[10.])

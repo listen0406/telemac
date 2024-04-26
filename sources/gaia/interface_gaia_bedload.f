@@ -35,7 +35,7 @@
 !
 !      
       !================================================================!
-      SUBROUTINE BEDLOAD_BAILARD_GAIA !
+      SUBROUTINE BEDLOAD_BAILARD !
       !----------------------------------------------------------------!
      &(U2D,V2D,UCMOY,TOB,TOBW,THETAW,UW,FW,CF,NPOIN,PI,
      & XMVE,GRAV,DENS,XWC,ALPHAW,QSCX,QSCY,QSSX,QSSY,
@@ -57,13 +57,13 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT)   :: FCW, T10, T13
       TYPE(BIEF_OBJ),   INTENT(INOUT)   :: QSC, QSS
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_BAILARD_GAIA
+      END SUBROUTINE BEDLOAD_BAILARD
 !
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE BEDLOAD_BIJKER_GAIA
+      SUBROUTINE BEDLOAD_BIJKER
       !----------------------------------------------------------------!
      &  (TOBW,TOB,MU,KSP,KSR,HN,NPOIN,DCLA,DENS,XMVE,GRAV,XWC,
      &   KARMAN,ZERO,T4,T7,T8,T9,QSC,QSS,BIJK,HOULE,XMVS)
@@ -82,12 +82,12 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T7, T8, T9
       TYPE(BIEF_OBJ),   INTENT(INOUT)   :: QSC, QSS
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_BIJKER_GAIA
+      END SUBROUTINE BEDLOAD_BIJKER
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE BEDLOAD_CALCDW_GAIA
+      SUBROUTINE BEDLOAD_CALCDW
       !----------------------------------------------------------------!
      &  (UCW, UW, TW, NPOIN, PI, UW1, UW2, TW1, TW2)
       !----------------------------------------------------------------!
@@ -99,12 +99,12 @@
       DOUBLE PRECISION, INTENT(IN)  :: PI
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: UW1, UW2, TW1, TW2
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_CALCDW_GAIA
+      END SUBROUTINE BEDLOAD_CALCDW
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE BEDLOAD_DIBWAT_GAIA !
+      SUBROUTINE BEDLOAD_DIBWAT !
       !----------------------------------------------------------------!
 !
      &(U2D,V2D,UNORM, CF, TOB, TOBW, UW, TW, FW, THETAW, NPOIN,
@@ -131,12 +131,12 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: TW2, T10, T13
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: FCW, QSC
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_DIBWAT_GAIA
+      END SUBROUTINE BEDLOAD_DIBWAT
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE BEDLOAD_DIFFIN_GAIA
+      SUBROUTINE BEDLOAD_DIFFIN
 !     *************************
 !
      &(U, V, NBOR, XNEBOR, YNEBOR, MASKEL, NELBOR, NPTFR,
@@ -154,12 +154,12 @@
       TYPE(BIEF_OBJ), INTENT(INOUT) :: CLT
       TYPE(BIEF_OBJ), INTENT(INOUT) :: LITBOR, MASKTR, LIMTRA
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_DIFFIN_GAIA
+      END SUBROUTINE BEDLOAD_DIFFIN
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE BEDLOAD_DIRECTION_GAIA
+      SUBROUTINE BEDLOAD_DIRECTION
       !----------------------------------------------------------------!
      &  (U2D, V2D, NPOIN, PI, THETAC)
       !----------------------------------------------------------------!
@@ -171,13 +171,13 @@
       DOUBLE PRECISION, INTENT(IN)  :: PI
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: THETAC
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_DIRECTION_GAIA
+      END SUBROUTINE BEDLOAD_DIRECTION
       !================================================================!
 !
 !
 !
       !================================================================!
-        SUBROUTINE BEDLOAD_EFFPNT_GAIA !
+        SUBROUTINE BEDLOAD_EFFPNT !
       !----------------------------------------------------------------!
 !
      &(MASKEL,LIQBOR,S,ZF,NPOIN,NPTFR,IELMT,
@@ -202,12 +202,12 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: COEF, COEFCR, CALFA, SALFA
 !
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_EFFPNT_GAIA
+      END SUBROUTINE BEDLOAD_EFFPNT
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE BEDLOAD_EINST_GAIA
+      SUBROUTINE BEDLOAD_EINST
       !----------------------------------------------------------------!
      &(TETAP, NPOIN, DENS, GRAV, DCLA, DSTAR, QSC,XMVS)
       !----------------------------------------------------------------!
@@ -219,12 +219,12 @@
       DOUBLE PRECISION, INTENT(IN)    :: DENS, GRAV, DCLA, DSTAR, XMVS
       TYPE(BIEF_OBJ),   INTENT(INOUT)   :: QSC
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_EINST_GAIA
+      END SUBROUTINE BEDLOAD_EINST
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE BEDLOAD_ENGEL_GAIA
+      SUBROUTINE BEDLOAD_ENGEL
       !----------------------------------------------------------------!
      &(TOB,CF,DENS,GRAV,DCLA,XMVE,TETA,QSC,XMVS)
       !----------------------------------------------------------------!
@@ -236,12 +236,12 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: TETA ! WORK ARRAY T1
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_ENGEL_GAIA
+      END SUBROUTINE BEDLOAD_ENGEL
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE BEDLOAD_ENGEL_CC_GAIA
+      SUBROUTINE BEDLOAD_ENGEL_CC
       !----------------------------------------------------------------!
      &(TETAP,CF,NPOIN,GRAV,DCLA,DENS,TETA,QSC,XMVS)
       !----------------------------------------------------------------!
@@ -255,12 +255,12 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: TETA! WORK ARRAY T1
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_ENGEL_CC_GAIA
+      END SUBROUTINE BEDLOAD_ENGEL_CC
       !================================================================!
 !
 !
       !================================================================!
-        SUBROUTINE BEDLOAD_EVOL_GAIA
+        SUBROUTINE BEDLOAD_EVOL
       !----------------------------------------------------------------!
 !
      &(S,COEFPN,CALFA,SALFA,LIMTEC,EBOR,MASKEL,MASK,V2DPAR,
@@ -292,12 +292,12 @@
       DOUBLE PRECISION, INTENT(IN)    :: MASS_SAND(NPOIN)
 !
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_EVOL_GAIA
+      END SUBROUTINE BEDLOAD_EVOL
       !================================================================!
 !
 !
       !============================!
-        SUBROUTINE BEDLOAD_FORMULA_GAIA !
+        SUBROUTINE BEDLOAD_FORMULA !
       !----------------------------------------------------------------!
 !
      &(U2D,V2D,UNORM,HN,CF,MU,TOB,TOBW,UW,TW,THETAW,FW,
@@ -336,12 +336,12 @@
       DOUBLE PRECISION, INTENT(IN)    :: SANFRA(NPOIN)
 !
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_FORMULA_GAIA
+      END SUBROUTINE BEDLOAD_FORMULA
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE BEDLOAD_HIDING_FACTOR_GAIA
+      SUBROUTINE BEDLOAD_HIDING_FACTOR
       !----------------------------------------------------------------!
      &(ACLADM, HIDFAC, NPOIN, HIDI, DCLA, K_H_Y, HIDING)
       !----------------------------------------------------------------!
@@ -353,12 +353,12 @@
       DOUBLE PRECISION, INTENT(IN)    :: HIDI, DCLA, K_H_Y
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: HIDING
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_HIDING_FACTOR_GAIA
+      END SUBROUTINE BEDLOAD_HIDING_FACTOR
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE BEDLOAD_HUNZ_MEYER_GAIA
+      SUBROUTINE BEDLOAD_HUNZ_MEYER
       !----------------------------------------------------------------!
      &  (TOB, MU, ACLADM, UNLADM, NPOIN, DENS, XMVE, GRAV, DCLA, AC,
      &    TETAP, AHUNZI, ACP, HIDING, QSC, XMVS, SLOPEFF, COEFCR)
@@ -373,12 +373,12 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: AHUNZI, ACP ! WORK ARRAY T1, T2
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: HIDING, QSC
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_HUNZ_MEYER_GAIA
+      END SUBROUTINE BEDLOAD_HUNZ_MEYER
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE BEDLOAD_INTERACT_GAIA
+      SUBROUTINE BEDLOAD_INTERACT
       !----------------------------------------------------------------!
      &  (UCMOY, TOBW, TOB, ALPHAW, FW, CF, UW, NPOIN, XMVE, FCW)
       !----------------------------------------------------------------!
@@ -391,12 +391,12 @@
       DOUBLE PRECISION, INTENT(IN)  :: XMVE
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: FCW
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_INTERACT_GAIA
+      END SUBROUTINE BEDLOAD_INTERACT
       !================================================================!
 !
 !
       !================================================================!
-        SUBROUTINE BEDLOAD_MAIN_GAIA !
+        SUBROUTINE BEDLOAD_MAIN !
       !----------------------------------------------------------------!
 !
      &(ACLADM,KSP,KSR, V2DPAR,UNSV2D,CF,EBOR,FW,HN,LIQBOR,
@@ -469,12 +469,12 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: CSTAEQ
 !
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_MAIN_GAIA
+      END SUBROUTINE BEDLOAD_MAIN
       !================================================================!
 !
 !
       !================================================================!
-        SUBROUTINE BEDLOAD_MEYER_GAIA !
+        SUBROUTINE BEDLOAD_MEYER !
       !----------------------------------------------------------------!
      &(TETAP,HIDING,HIDFAC,DENS,GRAV,DCLA,AC,ACP,QSC,SLOPEFF,COEFCR,
      & XMVS)
@@ -489,12 +489,12 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP ! WORK ARRAY T1
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_MEYER_GAIA
+      END SUBROUTINE BEDLOAD_MEYER
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE BEDLOAD_NERBED_VF_GAIA !
+      SUBROUTINE BEDLOAD_NERBED_VF !
      &(MESH,LIEBOR,KSORT,V2DPAR,QSX,QSY,NPOIN,NSEG,NPTFR,
      & DT,QS,T1,T2,T3,BREACH,NUBO,VNOIN,MASS_SAND)
       USE BIEF_DEF
@@ -512,7 +512,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: VNOIN(3,NSEG)
       DOUBLE PRECISION, INTENT(IN)    :: MASS_SAND(NPOIN)
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_NERBED_VF_GAIA
+      END SUBROUTINE BEDLOAD_NERBED_VF
       !================================================================!
 !
 !
@@ -540,7 +540,7 @@
 !
 !
       !================================================================!
-        SUBROUTINE BEDLOAD_SOLIDISCHARGE_GAIA !
+        SUBROUTINE BEDLOAD_SOLIDISCHARGE !
       !----------------------------------------------------------------!
 !
      &(MESH,U2D,V2D,UNORM,HN,TW,UW,MU,TOB,CF,TOBW,FW,THETAW,
@@ -592,12 +592,12 @@
       DOUBLE PRECISION, INTENT(IN)    :: SANFRA(NPOIN)
 !
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_SOLIDISCHARGE_GAIA
+      END SUBROUTINE BEDLOAD_SOLIDISCHARGE
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE BEDLOAD_SOULSBY_GAIA !
+      SUBROUTINE BEDLOAD_SOULSBY !
       !----------------------------------------------------------------!
      &  (UNORM,HN, UW, NPOIN, DENS, GRAV, DCLA, DSTAR, QSC,
      &   QSS,XMVS, UCRP, COEFCR, SLOPEFF)
@@ -610,12 +610,12 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, QSS
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: UCRP ! WORK ARRAY T1      
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_SOULSBY_GAIA
+      END SUBROUTINE BEDLOAD_SOULSBY
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE BEDLOAD_SOLVS_FE_GAIA
+      SUBROUTINE BEDLOAD_SOLVS_FE
       !----------------------------------------------------------------!
      &(MESH,S,EBOR,MASKEL,MASK,
      & QSX,QSY,IELMT,NPOIN,NPTFR,KENT,KDIR,KDDL,LIMTEC,DT,
@@ -638,12 +638,12 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: FLBCLA,EVCL_MB
       TYPE(BIEF_OBJ),   INTENT(IN)    :: HZN,UNSV2D,LIQBOR,QBOR
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_SOLVS_FE_GAIA
+      END SUBROUTINE BEDLOAD_SOLVS_FE
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE BEDLOAD_SOLVS_VF_GAIA
+      SUBROUTINE BEDLOAD_SOLVS_VF
      &(MESH,QSX,QSY,LIMTEC,UNSV2D,EBOR,BREACH,NSEG,NPTFR,NPOIN,
      & KENT,KDIR,KDDL,DT,FLUX,FLBCLA,
      & LIQBOR,QBOR,NUBO,VNOIN,EVCL_MB,RATIO_SAND,XMVS)
@@ -661,12 +661,12 @@
       DOUBLE PRECISION, INTENT(IN)    :: VNOIN(3,NSEG)
       DOUBLE PRECISION, INTENT(IN)    :: RATIO_SAND(NPOIN),XMVS
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_SOLVS_VF_GAIA
+      END SUBROUTINE BEDLOAD_SOLVS_VF
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE BEDLOAD_VANRIJN_GAIA
+      SUBROUTINE BEDLOAD_VANRIJN
      & (TETAP, NPOIN, DCLA, DENS, GRAV, DSTAR, AC, ACP, QSC,
      &  XMVS, SLOPEFF, COEFCR)
 !
@@ -680,12 +680,12 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
 !
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_VANRIJN_GAIA
+      END SUBROUTINE BEDLOAD_VANRIJN
       !================================================================!
 !
 !
       !================================================================!
-        SUBROUTINE BEDLOAD_WILCOCK_CROWE_GAIA
+        SUBROUTINE BEDLOAD_WILCOCK_CROWE
      &(TOB, MU, ACLADM, DCLA, RATIO_SAND, GRAV, XMVE, XMVS, SANFRA, QSC,
      & ACP, SLOPEFF, COEFCR)
 !
@@ -701,174 +701,174 @@
       TYPE(BIEF_OBJ),   INTENT(IN)    :: ACLADM, COEFCR
       TYPE(BIEF_OBJ),   INTENT(IN)    :: TOB, MU
       !----------------------------------------------------------------!
-      END SUBROUTINE BEDLOAD_WILCOCK_CROWE_GAIA
+      END SUBROUTINE BEDLOAD_WILCOCK_CROWE
       !================================================================!
 !
 !> CVSM
 !
       !================================================================!
-      SUBROUTINE CVSP_MAIN_GAIA
+      SUBROUTINE CVSP_MAIN
      &(ZFCL_W,ZF,NSICLA,NPOIN)
       USE BIEF_DEF
       IMPLICIT NONE
       TYPE (BIEF_OBJ),  INTENT(IN)    :: ZFCL_W,ZF
       INTEGER,          INTENT(IN)    :: NSICLA,NPOIN
-      END SUBROUTINE CVSP_MAIN_GAIA
+      END SUBROUTINE CVSP_MAIN
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE CVSP_INIT_GAIA
+      SUBROUTINE CVSP_INIT
       IMPLICIT NONE
-      END SUBROUTINE CVSP_INIT_GAIA
+      END SUBROUTINE CVSP_INIT
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE CVSP_ADD_FRACTION_GAIA
+      SUBROUTINE CVSP_ADD_FRACTION
      &(J, I, DZFCL)
       IMPLICIT NONE
       INTEGER,          INTENT(IN) :: J
       INTEGER,          INTENT(IN) :: I
       DOUBLE PRECISION, INTENT(IN) :: DZFCL
-      END SUBROUTINE CVSP_ADD_FRACTION_GAIA
+      END SUBROUTINE CVSP_ADD_FRACTION
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE CVSP_ADD_SECTION_GAIA
+      SUBROUTINE CVSP_ADD_SECTION
      &(J)
       IMPLICIT NONE
       INTEGER, INTENT(IN) :: J
-      END SUBROUTINE CVSP_ADD_SECTION_GAIA
+      END SUBROUTINE CVSP_ADD_SECTION
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE CVSP_CHECK_ANYTHING_GAIA
-      END SUBROUTINE CVSP_CHECK_ANYTHING_GAIA
+      SUBROUTINE CVSP_CHECK_ANYTHING
+      END SUBROUTINE CVSP_CHECK_ANYTHING
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE CVSP_CHECK_MASS_BILAN_GAIA
-      END SUBROUTINE CVSP_CHECK_MASS_BILAN_GAIA
+      SUBROUTINE CVSP_CHECK_MASS_BILAN
+      END SUBROUTINE CVSP_CHECK_MASS_BILAN
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE CVSP_CHECK_STEADY_GAIA
+      SUBROUTINE CVSP_CHECK_STEADY
      &(J)
       IMPLICIT NONE
       INTEGER, INTENT(IN) :: J
-      END SUBROUTINE CVSP_CHECK_STEADY_GAIA
+      END SUBROUTINE CVSP_CHECK_STEADY
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE CVSP_COMPRESS_BRUT_GAIA(J)
+      SUBROUTINE CVSP_COMPRESS_BRUT(J)
       IMPLICIT NONE
       INTEGER, INTENT(IN) :: J
-      END SUBROUTINE CVSP_COMPRESS_BRUT_GAIA
+      END SUBROUTINE CVSP_COMPRESS_BRUT
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE CVSP_COMPRESS_CLEAN_GAIA
+      SUBROUTINE CVSP_COMPRESS_CLEAN
      &(J)
       IMPLICIT NONE
       INTEGER,           INTENT(IN) :: J
-      END SUBROUTINE CVSP_COMPRESS_CLEAN_GAIA
+      END SUBROUTINE CVSP_COMPRESS_CLEAN
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE CVSP_COMPRESS_DP_GAIA
+      SUBROUTINE CVSP_COMPRESS_DP
      &(J, THRESHOLD)
       IMPLICIT NONE
       INTEGER,           INTENT(IN)    :: J
       DOUBLE PRECISION,  INTENT(IN)    :: THRESHOLD
-      END SUBROUTINE CVSP_COMPRESS_DP_GAIA
+      END SUBROUTINE CVSP_COMPRESS_DP
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE CVSP_INIT_FROM_LAYERS_GAIA
-      END SUBROUTINE CVSP_INIT_FROM_LAYERS_GAIA
+      SUBROUTINE CVSP_INIT_FROM_LAYERS
+      END SUBROUTINE CVSP_INIT_FROM_LAYERS
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE CVSP_MAKE_ACTLAY_GAIA
-      END SUBROUTINE CVSP_MAKE_ACTLAY_GAIA
+      SUBROUTINE CVSP_MAKE_ACTLAY
+      END SUBROUTINE CVSP_MAKE_ACTLAY
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE CVSP_OUTPUT_INIT_GAIA
-      END SUBROUTINE CVSP_OUTPUT_INIT_GAIA
+      SUBROUTINE CVSP_OUTPUT_INIT
+      END SUBROUTINE CVSP_OUTPUT_INIT
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE CVSP_P_GAIA
+      SUBROUTINE CVSP_P
      &(PATH_PRE,FILE_PRE,JG)
       IMPLICIT NONE
       INTEGER     , INTENT(IN)  :: JG
       CHARACTER(*), INTENT(IN) :: PATH_PRE
       CHARACTER(*), INTENT(IN) :: FILE_PRE
-      END SUBROUTINE CVSP_P_GAIA
+      END SUBROUTINE CVSP_P
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE CVSP_RM_FRACTION_GAIA
+      SUBROUTINE CVSP_RM_FRACTION
      &(J,I,DZFCL)
       IMPLICIT NONE
       INTEGER,          INTENT(IN)    :: J
       INTEGER,          INTENT(IN)    :: I
       DOUBLE PRECISION, INTENT(IN)    :: DZFCL
-      END SUBROUTINE CVSP_RM_FRACTION_GAIA
+      END SUBROUTINE CVSP_RM_FRACTION
       !================================================================!
 !
 !
       !================================================================!
-      SUBROUTINE CVSP_WRITE_PROFILE_GAIA
-      END SUBROUTINE CVSP_WRITE_PROFILE_GAIA
+      SUBROUTINE CVSP_WRITE_PROFILE
+      END SUBROUTINE CVSP_WRITE_PROFILE
       !================================================================!
 !
 !
       !================================================================!
-      LOGICAL FUNCTION CVSP_DB_GAIA
+      LOGICAL FUNCTION CVSP_DB
      &(J_GLOBAL, TIMESTAMP)
       INTEGER, INTENT(IN)    :: J_GLOBAL
       INTEGER, INTENT(IN)    :: TIMESTAMP
-      END FUNCTION CVSP_DB_GAIA
+      END FUNCTION CVSP_DB
       !================================================================!
 !
 !
       !================================================================!
-      LOGICAL RECURSIVE FUNCTION CVSP_CHECK_F_GAIA
+      LOGICAL RECURSIVE FUNCTION CVSP_CHECK_F
      &(J,K, SOMETEXT)
       INTEGER,          INTENT(IN) :: J
       INTEGER,          INTENT(IN) :: K
       CHARACTER(LEN=10),INTENT(IN) :: SOMETEXT
-      END FUNCTION CVSP_CHECK_F_GAIA
+      END FUNCTION CVSP_CHECK_F
       !================================================================!
 !
 !
       !================================================================!
-      LOGICAL RECURSIVE FUNCTION CVSP_CHECK_L_GAIA
+      LOGICAL RECURSIVE FUNCTION CVSP_CHECK_L
      &(J,K, SOMETEXT)
       INTEGER,          INTENT(IN) :: J
       INTEGER,          INTENT(IN) :: K
       CHARACTER(LEN=10),INTENT(IN) :: SOMETEXT
-      END FUNCTION CVSP_CHECK_L_GAIA
+      END FUNCTION CVSP_CHECK_L
       !================================================================!
 !
 !
       !================================================================!
-      DOUBLE PRECISION FUNCTION CVSP_ALT_GAIA
+      DOUBLE PRECISION FUNCTION CVSP_ALT
      &(J, FORMULA)
       USE BIEF
       USE DECLARATIONS_GAIA
@@ -876,12 +876,12 @@
       IMPLICIT NONE
       INTEGER, INTENT(IN) :: J
       INTEGER, INTENT(IN) :: FORMULA
-      END FUNCTION CVSP_ALT_GAIA
+      END FUNCTION CVSP_ALT
       !================================================================!
 !
 !
       !================================================================!
-      DOUBLE PRECISION FUNCTION CVSP_INTEGRATE_VOLUME_GAIA
+      DOUBLE PRECISION FUNCTION CVSP_INTEGRATE_VOLUME
      &(J,I,Z_HIGH,Z_LOW,A)
       USE DECLARATIONS_GAIA
       IMPLICIT NONE
@@ -890,7 +890,7 @@
       DOUBLE PRECISION, INTENT(IN)  :: Z_HIGH
       DOUBLE PRECISION, INTENT(IN)  :: Z_LOW
       DOUBLE PRECISION, INTENT(OUT) :: A(NSICLA)
-      END FUNCTION CVSP_INTEGRATE_VOLUME_GAIA
+      END FUNCTION CVSP_INTEGRATE_VOLUME
       !================================================================!
 
 ! ENDFC

@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 r"""@author TELEMAC-MASCARET Consortium
 
     @brief
@@ -188,7 +188,7 @@ def generate_bnd(cli_file, geo_file, slf_file, bnd_file, varnames, varunits,
     # ~~> re-numbering ikle2 as a local connectivity matrix
     knolg, _ = np.unique(np.ravel(ikle2), return_index=True)
     knogl = dict(zip(knolg, range(len(knolg))))
-    bnd.ikle2 = - np.ones_like(ikle2, dtype=np.int)
+    bnd.ikle2 = - np.ones_like(ikle2, dtype=int)
     for k in range(len(ikle2)):
         # /!\ bnd.ikle2 has a local numbering, fit to the boundary elements
         bnd.ikle2[k] = [knogl[ikle2[k][0]], knogl[ikle2[k][1]]]
@@ -240,7 +240,7 @@ def generate_bnd(cli_file, geo_file, slf_file, bnd_file, varnames, varunits,
     print('   +> reading / writing variables')
     if showbar:
         pbar = ProgressBar(maxval=len(slf.tags['times'])).start()
-    zeros = np.zeros((bnd.npoin3, 1), dtype=np.float)
+    zeros = np.zeros((bnd.npoin3, 1), dtype=float)
     for itime in range(len(slf.tags['times'])):
         data = get_value_history_slf(slf.file, slf.tags, [itime], support3d,
                                      slf.nvar, slf.npoin3, slf.nplan, vrs)

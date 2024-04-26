@@ -20,7 +20,7 @@ No line of the dictionary should be longer that 72 characters.
 
 The first line of a dictionary must always be '\&DYN'
 
-Here is a list of those parameters and theirs constraint. Every parameter
+Here is a list of those parameters and their constraints. Every parameter
 containing "(opt)" are optional the others are mandatory. The parameters must
 be added in that order.
 
@@ -67,12 +67,12 @@ be added in that order.
         \item DELWAQHYD, DELWAQSEG ...: files for coupling with Delwaq.
       \end{itemize}
   \end{itemize}
-\item[DEFAUT] French default value of the keyword. It should contains TAILLE
+\item[DEFAUT] French default value of the keyword. It should contain TAILLE
   values.
-\item[DEFAUT1] English default value of the keyword. It should contains TAILLE
+\item[DEFAUT1] English default value of the keyword. It should contain TAILLE
   values.
 \item[MNEMO] Name of the variable in the code containing the value of the keyword.
-\item[(opt) CONTROLE] Two integer that define the min and max of the value of
+\item[(opt) CONTROLE] Two integers that define the min and max of the value of
   the keyword (This is not used yet).
 \item[(opt) CHOIX] List of values available for the keyword (in French). If the
   keyword is a STRING just put the list of values in the following from
@@ -201,11 +201,14 @@ in the dictionary.
 \damocles can be used via the script \verb!damocles.py! and has option for
 three things:
 \begin{itemize}
-\item --dump, Read a dictionary and dump it back reordered and reorganize.
+\item --dump, Read a dictionary and dump it back reordered and reorganize
+  by rubrique.
+\item --dump2 Read a dictionary and dump it back reordered and reorganize
+  by index.
 \item --eficas, Generate the Catalogue for eficas to build the interface.
 \item --latex, Generate a LaTeX file for the reference documentation.
 \end{itemize}
-All those options are to be combine with the option \verb!-m! to specify on
+All those options are to be combined with the option \verb!-m! to specify on
 which module to run the script by default it is run for all of them except
 \mascaret.
 The first one can also be used to get information on the dictionary such as the

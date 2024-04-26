@@ -26,7 +26,7 @@
 / INDICES IN USE SO FAR:
 / INTEGER INDEX USED: 1-26,49-52 OUT OF  30
 / REAL INDEX USED: 1-53,56-65,67-67,69-71,73-75,98 OUT OF  71
-/ LOGICAL INDEX USED: 1-6,9-9,16-17 OUT OF   9
+/ LOGICAL INDEX USED: 1-7,9-9,16-17 OUT OF  10
 / STRING INDEX USED: 1-18,25-26,35-37 OUT OF  23
 /
 /~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
@@ -2283,6 +2283,26 @@ AIDE1 =
 'Sets the values of the vertical diffusion of frazil in 3D.
 It is an array, with one value per class, separated by
  semicolons.'
+/
+NOM = 'FORMULE POUR LES ECHANGES THERMIQUES OCEANIQUES'
+NOM1 = 'FORMULA FOR OCEAN HEAT EXCHANGES'
+TYPE = LOGICAL
+INDEX = 7
+TAILLE = 0
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'BULKF'
+RUBRIQUE =
+'THERMIQUE';'METEO'
+RUBRIQUE1 =
+'THERMAL BUDGET';'METEOROLOGICAL PROCESSES'
+NIVEAU = 1
+AIDE =
+'Si ce mot cle est active, la formule de Bulk est prise
+en compte pour les flux evaporatifs et conductifs.'
+AIDE1 =
+'If the keyword is YES, the evaporative and conductive
+fluxes are computed with the Bulk formula.'
 /
 /~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
 /

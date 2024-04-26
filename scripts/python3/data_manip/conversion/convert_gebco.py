@@ -75,27 +75,27 @@ class Gebco(Selafin):
                     'Key nrows expected here.')
         gline.append(gebcofile.readline().split())
         if gline[-1][0].lower() == "xllcorner":
-            xllcorner = np.float(gline[-1][1])
+            xllcorner = float(gline[-1][1])
         else:
             raise TelemacException(
                     '.. Could not read this file format. '
                     'Key xllcorner expected here.')
         gline.append(gebcofile.readline().split())
         if gline[-1][0].lower() == "yllcorner":
-            yllcorner = np.float(gline[-1][1])
+            yllcorner = float(gline[-1][1])
         else:
             raise TelemacException(
                     '.. Could not read this file format. '
                     'Key yllcorner expected here.')
         gline.append(gebcofile.readline().split())
         if gline[-1][0].lower() == "cellsize":
-            xdim = np.float(gline[-1][1])
+            xdim = float(gline[-1][1])
             ydim = xdim
         elif gline[-1][0].lower() in ["xdim", "dx"]:
-            xdim = np.float(gline[-1][1])
+            xdim = float(gline[-1][1])
             gline.append(gebcofile.readline().split())
             if gline[-1][0].lower() in ["ydim", "dy"]:
-                ydim = np.float(gline[-1][1])
+                ydim = float(gline[-1][1])
             else:
                 raise TelemacException(
                         '.. Could not read this file format.'
@@ -127,7 +127,7 @@ class Gebco(Selafin):
             bval = float(vals[1])
         ielem = 0
         pbar = ProgressBar(maxval=2*(nx1d-1)*(ny1d-1)).start()
-        ikle3 = - np.ones((2*(nx1d-1)*(ny1d-1), 3), dtype=np.int)
+        ikle3 = - np.ones((2*(nx1d-1)*(ny1d-1), 3), dtype=int)
         for i in range(1, nx1d):
             for j in range(1, ny1d):
                 ipoin = (i-1)*ny1d + j - 1
@@ -153,7 +153,7 @@ class Gebco(Selafin):
         knolg = np.unique(np.ravel(gikle))
         knogl = dict(zip(knolg, range(len(knolg))))
         # ~~> final connectivity
-        self.ikle3 = - np.ones_like(gikle, dtype=np.int)
+        self.ikle3 = - np.ones_like(gikle, dtype=int)
         pbar = ProgressBar(maxval=len(gikle)).start()
         for k in range(len(gikle)):
             self.ikle3[k] = [knogl[gikle[k][0]],
@@ -164,8 +164,8 @@ class Gebco(Selafin):
 
         print('     +> mesh x,y,z')
         # ~~> defines grid
-        x = xllcorner + xdim * np.arange(nx1d, dtype=np.float) - xdim / 2.
-        y = yllcorner - ydim * np.arange(ny1d, dtype=np.float) + \
+        x = xllcorner + xdim * np.arange(nx1d, dtype=float) - xdim / 2.
+        y = yllcorner - ydim * np.arange(ny1d, dtype=float) + \
             ydim * ny1d - ydim / 2.
         self.meshx = np.tile(x, ny1d).reshape(ny1d, nx1d).T.ravel()[knolg]
         self.meshy = np.tile(y, nx1d)[knolg]
@@ -204,7 +204,7 @@ class Gebco(Selafin):
         pbounds = polygons.join_segments(ebounds)
         # ~~> define ipobO from an arbitrary start point
         print('        - set')
-        self.ipob3 = np.zeros(self.npoin3, dtype=np.int)
+        self.ipob3 = np.zeros(self.npoin3, dtype=int)
         iptfr = 0
         for bound in pbounds:
             for n in bound[1:]:

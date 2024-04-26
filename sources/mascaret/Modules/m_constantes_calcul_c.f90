@@ -153,6 +153,7 @@ module M_CONSTANTES_CALCUL_C
    !***********************************************************************
    integer     , parameter :: STOCKAGE_TOUTES_SECTION = 1
    integer     , parameter :: STOCKAGE_LISTE_SECTION  = 2
+   integer     , parameter :: STOCKAGE_SECTION_AV_AM_SING = 3
 
    !***********************************************************************
    !

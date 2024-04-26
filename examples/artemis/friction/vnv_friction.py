@@ -41,6 +41,10 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         del cas
+        # friction scalar mode
+        self.add_study('vnv_3',
+                       'artemis',
+                       'art_friction_skin.cas')
 
 
 
@@ -69,22 +73,32 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        import matplotlib.pyplot as plt
         from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
+        from postel.plot1d import plot1d
         # Getting files
         vnv_1_artres = self.get_study_file('vnv_1:ARTRES')
         res_vnv_1_artres = TelemacFile(vnv_1_artres)
         vnv_1_artgeo = self.get_study_file('vnv_1:ARTGEO')
         res_vnv_1_artgeo = TelemacFile(vnv_1_artgeo)
+        vnv_3_artres = self.get_study_file('vnv_3:ARTRES')
+        res_vnv_3_artres = TelemacFile(vnv_3_artres)
 
-        # Plotting WAVE HEIGHT over polyline over records 0
-        vnv_plot1d_polylines(\
-                'WAVE HEIGHT',
-                res_vnv_1_artres,
-                legend_labels="wave hight at t=0.0s",
-                poly=[[0, 0.6], [19.9, 0.6]],
-                fig_size=(10, 7),
-                fig_name='img/Section')
-
+        # Plotting WAVE HEIGHT over polyline
+        poly=[[0, 0.6], [19.9, 0.6]]
+        polydis, absc, skin = res_vnv_3_artres.get_data_on_polyline('WAVE HEIGHT', -1, poly)
+        polydis, absc, full = res_vnv_1_artres.get_data_on_polyline('WAVE HEIGHT', -1, poly)
+        _, axe = plt.subplots()
+        plot1d(axe, polydis[:,0], full,
+               plot_label='Wave height with full roughness')
+        plot1d(axe, polydis[:,0], skin,
+               plot_label='Wave height with skin roughness')
+        axe.set(xlim=[0, 20], ylim=[0.15, 0.18])
+        axe.legend()
+        fig_name = 'img/profile'
+        plt.savefig(fig_name)
+        plt.close('all')
+ 
         #Plotting mesh
         vnv_plot2d('',
                    res_vnv_1_artgeo,

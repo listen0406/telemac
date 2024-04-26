@@ -44,11 +44,18 @@ This subroutine is empty by default and gives an example of programming
 a change of scale and origin, within commented statements.
 
 It is also possible to specify the coordinates of the origin point of the mesh.
-This is done using the keyword \telkey{ORIGIN COORDINATES}
-which specify 2 integers (default = (0;0)).
-These 2 integers will be transmitted to the results file in the SERAFIN format,
+%This is done using the keyword \telkey{ORIGIN COORDINATES}
+%which specify 2 integers (default = (0;0)).
+It can be done by running Python script:
+\begin{lstlisting}
+run_telfile.py alter --orig I J old_geo.slf new_geo.slf
+\end{lstlisting}
+
+These 2 integers are then written in the 2nd file,
 for a use by post-processors for superimposition of results with digital maps
-(coordinates in meshes may be reduced to avoid large real numbers).
+(coordinates in meshes may be reduced to avoid large real numbers) e.g.
+or when interpoling data for tide needing to know the real coordinates without
+any truncation (see subsection \ref{subs:tidal:harm:datab}).
 These 2 integers may also be used in subroutines under the names
 \telfile{I\_ORIG} and \telfile{J\_ORIG}.
 Otherwise they do not have a use yet.
@@ -262,7 +269,7 @@ and possibly different geometry files (see below),
 \item \telkey{COUPLING WITH} = `KHIONE' for coupling with the \khione module.
 \end{itemize}
 
-If wanting to couple with 2 modules or more, the differents modules are to
+If wanting to couple with 2 modules or more, the different modules are to
 be written in the \telkey{COUPLING WITH} separated with semicolon, for example:
 \telkey{COUPLING WITH} = `GAIA, TOMAWAC'.
 
@@ -293,7 +300,7 @@ Note that AED2 is currently not coupled with \telemac{2D} contrary to
 \telemac{3D}.
 %It is noted that AED2 should be used on its own, for the time being,
 %without possible combination with other processes.
-Please refer to the \waqtel documentation for additional informations for
+Please refer to the \waqtel documentation for additional information for
 \waqtel.\\
 
 If coupling with the ice module \khione, the integer keyword
@@ -320,7 +327,7 @@ The keyword \telkey{COUPLING WITH} is also used if the computation
 has to generate the appropriate files necessary to run a water quality
 simulation with DELWAQ.
 In that case, it is necessary to specify \telkey{COUPLING WITH} = 'DELWAQ'.
-Please refer to Appendix \ref{tel2d:app4} for all informations concerning
+Please refer to Appendix \ref{tel2d:app4} for all information concerning
 communications with DELWAQ.\\
 
 In the case of coupling \telemac{2D} with \gaia, the bed roughness can be
@@ -359,8 +366,17 @@ for the third one: 2, 3, 4 with the weights 0.33, 0.33, 0.34
 and for the fourth one: 4, 5, 6 with the weights 0.5, 0., 0.5.
 Obviously for each triplet, the sum of weights has to be equal to 1.
 
-An example can be found in the littoral \gaia example with the two
-geometry files geo\_tom\_tom2tel\_diff.slf and
+The weights of interpolation have to be calculated before the simulation and
+have to be recorded in the meshes.
+This can be done using the command:
+\begin{lstlisting}[language=bash]
+run_telfile.py tel2tom
+\end{lstlisting}
+An example of use of this command is done in the notebook
+\$HOMETEL/pretel/tel2tom.ipynb
+
+An example of such a coupling can be found in the littoral \gaia example with
+the two geometry files geo\_tom\_tom2tel\_diff.slf and
 geo\_t2d\_tel2tom\_diff.slf.
 
 In the future, this feature could be extended to the coupling of other modules.

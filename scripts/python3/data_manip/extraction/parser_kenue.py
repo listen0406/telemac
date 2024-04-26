@@ -192,8 +192,8 @@ class InS(object):
                     xyi.pop(len(xyi)-1)
                     val.pop(len(val)-1)
                     cls = 1
-                self.poly.append(np.asarray(xyi, dtype=np.float))
-                self.vals.append(np.asarray(val, dtype=np.float))
+                self.poly.append(np.asarray(xyi, dtype=float))
+                self.vals.append(np.asarray(val, dtype=float))
                 self.type.append(cls)
             self.npoin += len(xyi)
             icore += nrec

@@ -12,6 +12,13 @@ OF TIME STEPS}, set at 1 by default) or a duration in seconds (keyword
 \telkey{DURATION}, set at 0. by default). If both are given, \telemac{3D} follows
 the instruction leading to the longest computation.
 
+By default the initial time is equal to 0.~s.
+Since release v8p5, it can be changed by setting the keyword
+\telkey{INITIAL TIME} (default = 0.~s).
+It avoids to change previous hard-coded value 0. in \telfile{CONDIM} subroutine.
+If input data is defined from a specific time and the user wants to start the
+computation from another time, it is a way to do it without changing input data.
+
 Both date and hour corresponding to the initial time of the computations can be
 specified using the keywords \telkey{ORIGINAL DATE OF TIME}
 (AAAA, MM, JJ format; default value = 1900; 1; 1) and \telkey{ORIGINAL
@@ -1221,6 +1228,27 @@ in order to get informations from inside the domain.
 \end{enumerate}
 \end{WarningBlock}
 
+\subsection{Soft boundary conditions}
+
+Jetting flows can occur on liquid boundaries where the elevation is prescribed.
+To prevent this, a so called soft boundary can be used since release 8.5.
+On a soft boundary, the prescribed level is modified by a multiple of the speed
+normal to the boundary or the speed squared. \newline
+
+The keyword to set soft boundaries is \telkey{OPTION FOR SOFT BOUNDARIES}. The user
+should give one integer for each open boundary:
+
+\begin{itemize}
+\item 0: Not a soft boundary (default value for all boundaries),
+
+\item 1: Method 1. Proportional to speed,
+
+\item 2: Method 2. Proportional to speed squared.
+\end{itemize}
+
+Each soft boundary needs a coefficient.
+These coefficients are specified by the keyword
+\telkey{COEFFICIENT FOR SOFT BOUNDARIES} (default = 0.). \newline
 
 \subsection{Tidal harmonic constituents databases}
 \label{sec:tide}
@@ -1491,3 +1519,104 @@ used.
 
 For more information, the reader may refer to the methodological guide for tide
 simulation with version 6.2 \cite{Pham2012}.
+
+\section{Control sections}
+\label{sec:ctrlsc}
+A control section offers the possibility of obtaining the instantaneous
+and cumulated flow rates through a specific surface of the domain.
+
+\begin{WarningBlock}{Warning:}
+For this feature in 3D, the flow rates are computed through sections
+from bottom to free surface, not between specific elevations.
+In that case, it is assumed that depth averaged velocities $U_{2D}$ and $V_{2D}$
+are OK to compute flow rates through these control sections.
+\end{WarningBlock}
+
+The weak formulation of the no-flux boundary condition through solid boundaries
+raises a theoretical problem for computing the flow rates.
+Either they are compatible with the results file, or they are compatible
+with the weak formulation.
+To be compatible with the weak formulation, use the keyword
+\telkey{COMPATIBLE COMPUTATION OF FLUXES} (default = NO).
+The difference may reach a few percents.
+
+It is also possible to obtain the cumulated flow rates in the listing
+for each control section
+by activating the logical keyword \telkey{PRINTING CUMULATED FLOWRATES}
+(default value = NO).
+In that case, to improve the quality of results, the treatment of the control
+section is done at each time step and not only at each time step concerned
+by a printing on output listing.
+
+Contrary to \telemac{2D}, the control sections can only be managed using one
+single procedure in \telemac{3D} since release 8.5.
+It is the same as the second procedure in \telemac{2D} (available since release
+6.0).
+It is based on an external configuration file and is compatible with the
+parallel mode.
+TELEMAC-3D uses depth-averaged velocity components to compute control section(s)
+as it is done in 2D.
+
+
+The user must supply the name of the section(s) configuration file
+using the keyword \telkey{SECTIONS INPUT FILE}.
+
+In parallel mode, this file will be modified by the mesh partitioner
+so that it corresponds locally to every sub-domain.
+
+The file format is the following:
+
+\begin{itemize}
+\item one comment line (free but must be here),
+
+\item two integers: number of sections and steering integer.
+For the steering integer, the convention is as follow:
+  \begin{itemize}
+  \item if negative (< 0): node numbers (global numbers) are given,
+  \item if equal to 0: coordinates are given.
+Note that if positive (> 0) and parallel mode, coordinates can also be given,
+BUT the combo positive steering integer (> 0) and serial mode does not work!
+  \end{itemize}
+
+\item two lines per section:
+
+\begin{itemize}
+
+\item 24 characters for a section name, followed by:
+
+\item begin and end node number or begin and end coordinates.
+The line coordinates should be given as follow: x1 y1 x2 y2
+
+\end{itemize}
+\end{itemize}
+
+Example:
+\begin{lstlisting}[language=bash]
+# Control sections definition
+5  -1
+Wesxan_outflow
+46 70
+Wesxan_Middle
+639 263
+Wesxan_Inflow
+480 414
+Wesxan_crazy
+142 147
+Wesxan_even_worse
+144 7864
+\end{lstlisting}
+
+Headers and printouts on control sections may be modified in
+\telfile{FLUXPR\_TELEMAC3D} subroutine (\telemac{3D} library).
+
+The printouts can be written in the file named by the keyword
+\telkey{SECTIONS OUTPUT FILE} if a name is given to this keyword.
+
+\subparagraph{Inverted barometer effect}
+
+Atmospheric pressure can be taken into account at tidal boundaries by using
+inverted barometer method (adding a head loss computed from the difference of
+pressures divided by water density and gravity acceleration)
+when modelling storm surges e.g. (with wind and atmospheric pressure fields).
+From release 8.5, the keyword \telkey{ATMOSPHERIC PRESSURE AT TIDAL BOUNDARIES}
+is to be activated (default = NO) to do so.

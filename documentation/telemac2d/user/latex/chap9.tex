@@ -36,7 +36,8 @@ in the keyword \telkey{VARIABLES FOR GRAPHIC PRINTOUTS}.
 The name of the variables is a letter T followed by the number of tracer.
 For example 'T1,T3' stand for first and third tracer.
 It is possible to use the character * as wildcards (replace any character).
-T* stands for T1 to T9, and T** stands for T10 to T99.
+T* stands for every tracer.
+%T* stands for T1 to T9, and T** stands for T10 to T99.
 
 N.B.: \telemac{2D} offers the possibility of taking into account density effects
 when the 1$^{\rm{st}}$ tracer used is the salinity expressed in kg/m$^3$.
@@ -107,7 +108,9 @@ in the part concerning the tracer (see \ref{subs:pres:compl:val}).
 \end{itemize}
 
 The keyword \telkey{TREATMENT OF FLUXES AT THE BOUNDARIES} enables,
-during the convection step (with the SUPG, PSI and N schemes), to set a
+during the advection step (with distributive type advection schemes
+such as Leo Postma = N, PSI, NERD 13 and 14, ERIA and their variants
+like Predictor-Corrector and LIPS), to set a
 priority among the tracer flux across the boundary and tracer value at that wall.
 Option 2 ("Priority to fluxes") will then induce a change in the tracer
 prescribed value, so that the flux is correct.
@@ -220,7 +223,7 @@ By default, \telemac{2D} tracers are considered as mass-conservative.
 However, it is possible to specify a degradation law
 by coupling \telemac{2D} with the \waqtel water quality module
 (see \ref{sec:coupling}).
-Please refer to the \waqtel documentation for more informations.
+Please refer to the \waqtel documentation for more information.
 
 
 %In the current release, only the exponential degradation law is available.

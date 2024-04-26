@@ -136,7 +136,7 @@ def check_non_ortho_for_dual_mesh(mesh, plot_hist=False, plot_mesh=False):
     if plot_hist:
         fig, ax0 = plt.subplots(figsize=(10, 5))
         ax0.set_xlabel("Orthogonality (-)")
-        ax0.set_ylabel("Occurences")
+        ax0.set_ylabel("Occurrences")
         s_node_ortho.plot.hist(bins=5, alpha=1.0)
         plt.show()
 
@@ -159,7 +159,7 @@ def check_non_ortho_for_dual_mesh(mesh, plot_hist=False, plot_mesh=False):
 
 def check_circle_ratios_num_of_neig(mesh, plot_hist=False, plot_mesh=False):
     """
-    Check the ratios of circle lengh around an elements in a 2D mesh
+    Check the ratios of circle length around an elements in a 2D mesh
     Check the number of elements around one node in a 2D mesh
 
     @param mesh  (TelemacFile) mesh structure
@@ -170,7 +170,7 @@ def check_circle_ratios_num_of_neig(mesh, plot_hist=False, plot_mesh=False):
     """
 
     print("Mesh quality: \n \
-           Check the ratios of circle lengh around an element \n \
+           Check the ratios of circle length around an element \n \
            Check the number of elements around one node in a 2D mesh")
 
     ikle2 = mesh.ikle2
@@ -186,7 +186,7 @@ def check_circle_ratios_num_of_neig(mesh, plot_hist=False, plot_mesh=False):
     if plot_hist:
         fig, ax0 = plt.subplots(figsize=(10, 5))
         ax0.set_xlabel("Circle ratio (0.5 best) (-)")
-        ax0.set_ylabel("Occurences")
+        ax0.set_ylabel("Occurrences")
         s_c_ratio.plot.hist(bins=5, alpha=1.0)
         plt.draw()
 
@@ -208,7 +208,7 @@ def check_circle_ratios_num_of_neig(mesh, plot_hist=False, plot_mesh=False):
     if plot_hist:
         fig, ax0 = plt.subplots(figsize=(10, 5))
         ax0.set_xlabel("Number of triangles around a node (-)")
-        ax0.set_ylabel("Occurences")
+        ax0.set_ylabel("Occurrences")
         s_circle_w.plot.hist(bins=5, alpha=1.0)
         plt.show()
 
@@ -234,7 +234,7 @@ def check_angle_tri(mesh, min_angle=5):
     Check the minimum angle in mesh
 
     @param mesh  (TelemacFile) mesh structure
-    @param min_angle (float) minumum angle
+    @param min_angle (float) minimum angle
 
     @returns
     """
@@ -352,12 +352,12 @@ def check_overconstraint_nodes(mesh):
 def output_mesh_quality_informations(input_res, file_output_name,
                                      data_names, data_values):
     """
-    Create file with check mesh informations
+    Create file with check mesh information
 
     @param input_res  (TelemacFile) mesh structure
     @param file_output_name  (Char) File name for postprocessing data
     @param data_names  (list) Name of check mesh criteria
-    @param data_values  (list) Values of check mesh critera (on nodes)
+    @param data_values  (list) Values of check mesh criteria (on nodes)
 
     """
     res_out = TelemacFile(file_output_name, access='w')
@@ -570,7 +570,7 @@ def main():
 
 def test():
     """
-    Test programm
+    Test program
     @return:
     """
     _file_name = path.join(environ['HOMETEL'],

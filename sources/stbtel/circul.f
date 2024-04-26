@@ -5,39 +5,20 @@
      &(IKLE,ITEST1 ,IELEM,I1,I2,I3,X,Y,NNELMAX)
 !
 !***********************************************************************
-!  STBTEL VERSION 5.2   16/08/89    J.C. GALLAND   (LNH)
+!  STBTEL V5P2
 !***********************************************************************
 !
-!    FONCTION : CALCUL DE L'AIRE FORMEE PAR LES TROIS POINTS I1,I2,I3
-!               ET PERMUTATION DES POINTS I2 ET I3 LORSQU'ELLE EST
-!               NEGATIVE.
+!brief
+!+    Compute the area within the 3 points I1,I2,I3 and swap points
+!+       I2 and I3 when the area is negative.
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |    IKLE        |<-->| NUMEROS GLOBAUX DES POINTS DE CHAQUE ELEMENT |
-! |    ITEST1      | -->| COMPTEUR                                     |
-! |    IELEM       | -->| NUMERO DE L'ELEMENT COURANT                  |
-! |    I1,I2,I3    | -->| PERMUTATION DES IKLE                         |
-! |    X,Y         | -->| COORDONNEES DES POINTS DU MAILLAGE           |
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       | -->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       | -->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NNELMAX     | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NNELMAX = NELEM + 0.2*NELEM)
-! |________________|____|______________________________________________|
-!  MODE: -->(DONNEE NON MODIFIEE),<--(RESULTAT),<-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR : LECSTB
-! APPEL DE :
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| IKLE           |-->| Connectivity table
+!| ITEST1         |-->| Interator
+!| IELEM          |-->| Element number
+!| I1,I2,I3       |-->| Ikle indices
+!| X,Y            |-->| Coordinates
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL

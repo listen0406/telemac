@@ -119,7 +119,7 @@ class Garonne:
             """
             pcount = 0
             for v in self.map_switch:
-                pcount += np.count_nonzero(np.array(self.map_switch[v], dtype=np.bool))
+                pcount += np.count_nonzero(np.array(self.map_switch[v], dtype=bool))
             return len(pert) == pcount
 
         if validate:

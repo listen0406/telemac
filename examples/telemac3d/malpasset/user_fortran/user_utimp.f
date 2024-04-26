@@ -146,39 +146,41 @@
         ENDDO
       ENDIF
 !
-      IF(LT.EQ.1) THEN
-        NRFO = T3D_FILES(T3DRFO)%LU
-        WRITE(NRFO,*) "VOLUMES"
-        WRITE(NRFO,1003) 'TIME',INT(0),' S = ',MASINI_WATER,' M3'
-      ENDIF
-      IF(MOD(LT,GRAPRD).EQ.0) THEN
-        NRFO = T3D_FILES(T3DRFO)%LU
-        IF(LT.NE.0) THEN
-          WRITE(NRFO,1003) 'TIME',INT(AT),' S = ',MASSE_WATER,' M3'
+      IF(IPID.EQ.0) THEN
+        IF(LT.EQ.1) THEN
+          NRFO = T3D_FILES(T3DRFO)%LU
+          WRITE(NRFO,*) "VOLUMES"
+          WRITE(NRFO,1003) 'TIME',INT(0),' S = ',MASINI_WATER,' M3'
         ENDIF
-      ENDIF
-      IF(LT.EQ.NIT) THEN
-        NRFO = T3D_FILES(T3DRFO)%LU
-        LOST = MASINI_WATER-MASSE_WATER-DT*FLUXTOTCUM
-        WRITE(NRFO,*) "VOLUME LOST = ", LOST
-        RELATI = LOST/(MASINI_WATER)
-        WRITE(NRFO,*) "RELATIVE ERROR = ", RELATI
-      ENDIF
+        IF(MOD(LT,GRAPRD).EQ.0) THEN
+          NRFO = T3D_FILES(T3DRFO)%LU
+          IF(LT.NE.0) THEN
+            WRITE(NRFO,1003) 'TIME',INT(AT),' S = ',MASSE_WATER,' M3'
+          ENDIF
+        ENDIF
+        IF(LT.EQ.NIT) THEN
+          NRFO = T3D_FILES(T3DRFO)%LU
+          LOST = MASINI_WATER-MASSE_WATER-DT*FLUXTOTCUM
+          WRITE(NRFO,*) "VOLUME LOST = ", LOST
+          RELATI = LOST/(MASINI_WATER)
+          WRITE(NRFO,*) "RELATIVE ERROR = ", RELATI
+        ENDIF
 
-      IF(LT.EQ.NIT) THEN
-        NRFO = T3D_FILES(T3DRFO)%LU
-        WRITE(NRFO,*)
-        WRITE(NRFO,*) 'MAXIMUM WATER DEPTHS'
-        DO J=6,14
-          WRITE(NRFO,1001) 'MEASUREMENT POINT',J,' = ',HAUT(J),' M'
-        ENDDO
+        IF(LT.EQ.NIT) THEN
+          NRFO = T3D_FILES(T3DRFO)%LU
+          WRITE(NRFO,*)
+          WRITE(NRFO,*) 'MAXIMUM WATER DEPTHS'
+          DO J=6,14
+            WRITE(NRFO,1001) 'MEASUREMENT POINT',J,' = ',HAUT(J),' M'
+          ENDDO
 !
-        WRITE(NRFO,*)
-        WRITE(NRFO,1002)'ARRIVAL TIME AT A :',ARR_TIME(1),' S'
-        WRITE(NRFO,1002)'TIME FROM A TO B  :',ARR_TIME(2)-ARR_TIME(1),
-     &                  ' S'
-        WRITE(NRFO,1002)'TIME FROM A TO C  :',ARR_TIME(3)-ARR_TIME(1),
-     &                  ' S'
+          WRITE(NRFO,*)
+          WRITE(NRFO,1002)'ARRIVAL TIME AT A :',ARR_TIME(1),' S'
+          WRITE(NRFO,1002)'TIME FROM A TO B  :',ARR_TIME(2)-ARR_TIME(1),
+     &                    ' S'
+          WRITE(NRFO,1002)'TIME FROM A TO C  :',ARR_TIME(3)-ARR_TIME(1),
+     &                    ' S'
+        ENDIF
       ENDIF
 
       IF(LT.EQ.NIT) THEN

@@ -77,9 +77,11 @@
 !
       USE BIEF
       USE COUPLE_MOD
+      USE OUT_HISTORY
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TOMAWAC
       USE INTERFACE_TOMAWAC, EX_WAC => WAC
+      USE SURFACE_ROLLER, ONLY: CALC_SURF_ROL, POSTPROC_SURF_ROL
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -99,7 +101,7 @@
 !
       INTEGER ADC,MDC,JDC
       INTEGER(KIND=K8) HDC
-      LOGICAL IMPRES, DEBRES
+      LOGICAL IMPRES, DEBRES, IMPRES_HIS
       INTEGER TOTAL_ITER
 !-----------------------------------------------------------------------
 !
@@ -250,6 +252,10 @@
             CPL_WAC_DATA%UV_TEL => UV_TEL
             CPL_WAC_DATA%VV_TEL => VV_TEL
             CPL_WAC_DATA%DIRMOY_TEL => DIRMOY_TEL
+
+            CPL_WAC_DATA%SURFROL_TEL => SURFROL_TEL
+            CPL_WAC_DATA%SURFDIS_TEL => SURFDIS_TEL
+
             CPL_WAC_DATA%HM0_TEL => HM0_TEL
             CPL_WAC_DATA%TPR5_TEL => TPR5_TEL
             CPL_WAC_DATA%ORBVEL_TEL => ORBVEL_TEL
@@ -430,7 +436,7 @@
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SEMIMP'
           ENDIF
 !
-!     11.8 AFFECTATION DES CONDITIONS AUX LIMITES.
+!     11.6 AFFECTATION DES CONDITIONS AUX LIMITES.
 !
           IF(.NOT.AVANT) THEN
             IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LIMWAC'
@@ -438,6 +444,15 @@
      &      PRIVE, NPRIV,  WAC_FILES(IMPSPE))
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LIMWAC'
           ENDIF
+
+!
+!     11.7 SURFACE ROLLERS
+!
+          IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE CALC_SURF_ROL'
+          IF (SURF_ROL) THEN
+            CALL CALC_SURF_ROL
+          ENDIF
+          IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CALC_SURF_ROL'
 !
 !.....10.6 TEST POUR SAVOIR SI ON IMPRIME OU PAS.
 !     """""""""""""""""""""""""""""""""""""""""""
@@ -446,14 +461,20 @@
           IF(LT.GE.GRADEB.AND.MOD(LT-GRADEB,GRAPRD).EQ.0) IMPRES=.TRUE.
           IF(LT.EQ.GRADEB) DEBRES=.TRUE.
 !
-          IF(IMPRES) THEN
+          IF(YAHIST) THEN
+            CALL HISTPERIOD('WAC   ',AT,IMPRES_HIS)
+          ELSE
+            IMPRES_HIS = .FALSE.
+          ENDIF
+          IF(IMPRES.OR.IMPRES_HIS) THEN
 !
 !.....11.7 PASSAGE EN FREQUENCE ABSOLUE.
 !     """""""""""""""""""""""""""""""""""""""""""""
 !
             IF(COURAN.OR.PART.EQ.WAC_CPL_RUN) THEN
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TRANSF'
-              IF(LT.GE.GRADEB.AND.MOD(LT-GRADEB,GRAPRD).EQ.0) THEN
+              IF(LT.GE.GRADEB.AND.MOD(LT-GRADEB,GRAPRD).EQ.0 .OR.
+     &              IMPRES_HIS ) THEN
                 CALL TRANSF(TSTOT, F,   XK, ITR11, ITR12,ITR13, TRA40,
      &               TRA41, NPOIN2, NDIRE,NF)
               ENDIF
@@ -469,6 +490,14 @@
               CALL DUMP2D(F, NPOIN3*NF)
             ENDIF
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DUMP2D'
+          ENDIF
+!
+!         TIME SERIES FILE
+          IF(YAHIST) THEN
+            CALL OUTHIST('WAC   ',WAC_FILES(WACHI2),AT,NPOIN2,1,MAXVAR,
+     &                   SORLEO,VARSOR)
+          ENDIF
+          IF(IMPRES) THEN
 !
             IF(NAMRES.NE.' ') THEN
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP'
@@ -595,39 +624,43 @@
 !     MEAN DIRECTION
               CALL TETMOY(CPL_WAC_DATA%DIRMOY_TEL%R, TSTOT, NDIRE,NF,
      &         NPOIN2)
-            IF(TRIGO) THEN
-              DO IP=1,NPOIN2
-                CPL_WAC_DATA%DIRMOY_TEL%R(IP) =
-     &               (PISUR2-CPL_WAC_DATA%DIRMOY_TEL%R(IP))*RADDEG
-              ENDDO
-            ELSE
-              DO IP=1,NPOIN2
-                CPL_WAC_DATA%DIRMOY_TEL%R(IP) =
-     &               CPL_WAC_DATA%DIRMOY_TEL%R(IP)*RADDEG
-              ENDDO
-            ENDIF
+              IF(TRIGO) THEN
+                DO IP=1,NPOIN2
+                  CPL_WAC_DATA%DIRMOY_TEL%R(IP) =
+     &                 (PISUR2-CPL_WAC_DATA%DIRMOY_TEL%R(IP))*RADDEG
+                ENDDO
+              ELSE
+                DO IP=1,NPOIN2
+                  CPL_WAC_DATA%DIRMOY_TEL%R(IP) =
+     &                 CPL_WAC_DATA%DIRMOY_TEL%R(IP)*RADDEG
+                ENDDO
+              ENDIF
 !     SIGNIFICANT WAVE HEIGHT
-            CALL TOTNRJ(TRA37, TSTOT, NF, NDIRE, NPOIN2)
-            DO IP=1,NPOIN2
-              CPL_WAC_DATA%HM0_TEL%R(IP)=4.D0*SQRT(TRA37(IP))
-            ENDDO
+              CALL TOTNRJ(TRA37, TSTOT, NF, NDIRE, NPOIN2)
+              DO IP=1,NPOIN2
+                CPL_WAC_DATA%HM0_TEL%R(IP)=4.D0*SQRT(TRA37(IP))
+              ENDDO
+!     SURFACE ROLLERS
+              IF (SURF_ROL) THEN
+                CALL POSTPROC_SURF_ROL
+              ENDIF
 !     TPR5
-            CALL FPREAD(CPL_WAC_DATA%TPR5_TEL%R, TSTOT,
-     &           NF, NDIRE, NPOIN2, 5.D0)
-            DO IP=1,NPOIN2
-              CPL_WAC_DATA%TPR5_TEL%R(IP)=
-     &      1.D0/MIN(MAX(CPL_WAC_DATA%TPR5_TEL%R(IP),FREQ(1)),FREQ(NF))
-            ENDDO
+              CALL FPREAD(CPL_WAC_DATA%TPR5_TEL%R, TSTOT,
+     &             NF, NDIRE, NPOIN2, 5.D0)
+              DO IP=1,NPOIN2
+                CPL_WAC_DATA%TPR5_TEL%R(IP)=
+     &       1.D0/MIN(MAX(CPL_WAC_DATA%TPR5_TEL%R(IP),FREQ(1)),FREQ(NF))
+              ENDDO
 !     NEAR BED ORBITAL VELOCITY
-            CALL VITFON(CPL_WAC_DATA%ORBVEL_TEL%R, TSTOT, XK,  NF,
-     &           NPOIN2,NDIRE)
-          ENDIF
+              CALL VITFON(CPL_WAC_DATA%ORBVEL_TEL%R, TSTOT, XK,  NF,
+     &             NPOIN2,NDIRE)
+            ENDIF !IF(INCLUS(COUPLING,'GAIA'))
           IF (ALG_DISLODGE) THEN
             CALL VITFON(CPL_WAC_DATA%ORBVEL_TEL%R, TSTOT, XK,  NF,
      &           NPOIN2,NDIRE)
           ENDIF
 !
-        ENDIF
+        ENDIF!IF(PART.EQ.WAC_CPL_RUN.AND.LT_WAC.EQ.NIT)
 !
 !------------------------------------------------------------------
 !

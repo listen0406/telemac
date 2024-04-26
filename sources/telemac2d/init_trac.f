@@ -146,8 +146,8 @@
 
           DO IS=1,NPOIN
             SMTR%ADR(ITRAC)%P%R(IS)=
-     &      (FLUER_ADV%R(IS)+FLUDPT_ADV%R(IS)*TN%ADR(ITRAC)%P%R(IS))*
-     &                              H%R(IS)
+     &      FLUER_ADV%R(IS)*HN%R(IS)*V2DPAR%R(IS)+
+     &      FLUDPT_ADV%R(IS)*TN%ADR(ITRAC)%P%R(IS)*V2DPAR%R(IS)
           ENDDO
         ENDIF
 !
@@ -156,7 +156,7 @@
         IF(INCLUS(COUPLING,'WAQTEL')) THEN
           CALL SOURCE_WAQ
      &   (NPOIN,NPOIN,TEXP,TIMP,TN,HN,U,V,CF,
-     &    T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12, T1,T2,T3,
+     &    T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T1,T2,T3,T4,
      &    PATMOS,2,1,
      &    LAMBD0,PHI0,AT,MARDAT,MARTIM,MESH%X)
         ENDIF

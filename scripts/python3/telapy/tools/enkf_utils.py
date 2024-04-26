@@ -95,6 +95,11 @@ class AssimWin:
         else:
             raise ValueError("assimilation length missing in AssimWin settings dictionary")
 
+        if "previous assimilation length" in sd:
+            self.prev_assim_length = read_duration_(sd["previous assimilation length"])
+        else:
+            self.prev_assim_length = self.assim_length
+
         if "analysis length" in sd:
             self.analysis_length = min(read_duration_(sd["analysis length"]),self.assim_length)
         else:
@@ -156,7 +161,7 @@ class AssimWin:
             self.prevtstamp = (self.current_date-dt.timedelta(seconds=self.analysis_length)).isoformat()
             if self.balance_length > 0:
                 self.prevtstamp += '-'+isodate.duration_isoformat(dt.timedelta(seconds=self.balance_length))
-            self.prevtstamp += '+'+isodate.duration_isoformat(dt.timedelta(seconds=self.assim_length))
+            self.prevtstamp += '+'+isodate.duration_isoformat(dt.timedelta(seconds=self.prev_assim_length))
         else:
             self.prevtstamp = None
         if self.forecast_length:
@@ -806,6 +811,8 @@ class EnKF:
                     if flag == 'assim':
                         instr = ' '.join(instr.lower().split())
                         if instr in obs_err.R_rms:
+                            if 'kind' not in obs_err.R_rms[instr][v]:
+                                obs_err.R_rms[instr][v]['kind'] = 'from obs file'
                             if obs_err.R_rms[instr][v]['kind'].lower() == 'proportional':
                                 if 'fixed min' not in obs_err.R_rms[instr][v]:
                                     obs_err.R_rms[instr][v]['fixed min'] = 0.0
@@ -912,6 +919,8 @@ class EnKF:
                     if flag == 'assim':
                         instr = ' '.join(instr.lower().split())
                         if instr in obs_pert.R_rms:
+                            if 'kind' not in obs_pert.R_rms[instr][v]:
+                                obs_pert.R_rms[instr][v]['kind'] = 'from obs file'
                             if obs_pert.R_rms[instr][v]['kind'].lower() == 'proportional':
                                 if not obs_pert.R_rms[instr][v]['fixed min']:
                                     obs_pert.R_rms[instr][v]['fixed min'] = 0.0
@@ -1392,6 +1401,11 @@ class Control:
         else:
             raise ValueError("Missing 'perturbations mapper' in control settings")
 
+        if 'perturbations mapper forecast' in sd:
+            self.pert_mapper_fct = sd['perturbations mapper forecast']
+        else:
+            self.pert_mapper_fct = self.pert_mapper
+
         if 'perturbations anomalies file' in sd:
             self.in_pert_file = sd['perturbations anomalies file']
             if os.path.isfile(self.in_pert_file):
@@ -1448,14 +1462,14 @@ class Control:
             if len(sd['reset background']) != self.ctrl_size or \
                len(self.flatten(sd['reset background'])) != self.full_size:
                 raise ValueError("Inconsistent length of control fields")
-            self.reset_bkg = np.asarray(self.flatten(sd['reset background']),dtype=np.bool)
+            self.reset_bkg = np.asarray(self.flatten(sd['reset background']),dtype=bool)
             self.has_reset_bkg = True
 
         if 'mean analysis run' in sd:
             if len(sd['mean analysis run']) != self.ctrl_size or \
                len(self.flatten(sd['mean analysis run'])) != self.full_size:
                 raise ValueError("Inconsistent length of control fields")
-            self.mean_analysis = np.asarray(self.flatten(sd['mean analysis run']),dtype=np.bool)
+            self.mean_analysis = np.asarray(self.flatten(sd['mean analysis run']),dtype=bool)
             self.has_mean_analysis = True
 
         if self.map_switch:

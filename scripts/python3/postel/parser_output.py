@@ -77,7 +77,7 @@ class OutputFileData():
             if proc:
                 itr.append(int(proc.group('iteration')))
                 time.append(float(proc.group('number')))
-        return ('Iteration #', np.array(itr)), ('Time (s)', np.array(time, dtype=np.float))
+        return ('Iteration #', np.array(itr)), ('Time (s)', np.array(time, dtype=float))
 
     def get_exec_time(self):
         """
@@ -330,9 +330,9 @@ class OutputFileData():
             for ttype in ['total', 'lost', 'cumu_lost', 're_ial']:
                 if ttype in ['total', 're_ial']:
                     # Removing last value as it is the one from the final bilan
-                    array = np.array(mass[iclass][ttype][:-1], dtype=np.float)
+                    array = np.array(mass[iclass][ttype][:-1], dtype=float)
                 else:
-                    array = np.array(mass[iclass][ttype], dtype=np.float)
+                    array = np.array(mass[iclass][ttype], dtype=float)
                 mass[iclass][ttype] = array
 
         return mass
@@ -415,7 +415,7 @@ class OutputFileData():
 
         for iclass in mass:
             for ttype in ['total', 'lost']:
-                array = np.array(mass[iclass][ttype], dtype=np.float)
+                array = np.array(mass[iclass][ttype], dtype=float)
                 mass[iclass][ttype] = array
 
         return mass

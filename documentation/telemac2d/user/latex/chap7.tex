@@ -15,9 +15,9 @@ following values:
 \item 'BOUSSINESQ'.
 \end{itemize}
 
-The first option involves solving the Saint-Venant equations
-(or Shallow Water quations) using the finite-element method.
-This is the "traditional" use of \telemac{2D}.
+The first option involves solving the Saint-Venant equations (or shallow-water
+equations) using the finite-element method. This is the "traditional" use of
+\telemac{2D}.
 
 It should be noted that all the options available when solving the Saint-Venant
 equations using the finite-element method are not necessarily available here.
@@ -584,9 +584,9 @@ The available possibilities are:
 \item 2: strong.
 \end{itemize}
 
-The numerical schemes implemented for the diffusion being all explicit,
-the resolution requires to fullfill a condition on the time step, namely
-the Fourier condition (similar to the CFL condition).
+The numerical schemes implemented for the diffusion being all explicit, the
+resolution requires to fulfill a condition on the time step, namely the Fourier
+condition (similar to the CFL condition).
 As a consequence, the Fourier number must be set
 via the keyword \telkey{DESIRED FOURIER NUMBER}
 to a value inferior or equal to 1 to ensure stability.

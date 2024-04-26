@@ -116,7 +116,7 @@
      &  TETA, TAILF, RAISF, NBOR, NPTFR, LIFBOR,
      &  TV1   ,TV2   , UV1, UV2, VV1, VV2, UV, VV,
      &  TAUWAV,USOLD, USNEW, TWOLD, Z0OLD, AT, DTSI, INDIV, NVWIN,
-     &  WAC_CPL_RUN, APISET
+     &  WAC_CPL_RUN, APISET, DISSIP_BREAK
       
 ! FROM DECLARATION_TOMAWAC :
 ! DIAGHF          OPTION FOR SPECTRUM DIAGNOSTIC TAIL
@@ -768,6 +768,11 @@
 !
 !.........LOOP ON SUB-TIME STEPS FOR BREAKING
 !         = = = = = = = = = = = = = = = = = = = = = = = = = = =
+
+        DO IP=1,NPOIN2
+          DISSIP_BREAK%R(IP) = 0.D0
+        ENDDO
+
         SOMM=(XDTBRK**NDTBRK-1.D0)/(XDTBRK-1.D0)
         DTN=DTSI/SOMM
 !
@@ -800,7 +805,7 @@
 !
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK1'
           CALL QBREK1
-     & ( TSTOT , F     , TAUX3 , VARIAN, NF    , NDIRE , NPOIN2)
+     & ( TSTOT , F     , TAUX3 , VARIAN, NF    , NDIRE , NPOIN2, DTN)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK1'
 !
 !
@@ -812,7 +817,7 @@
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK2'
           CALL QBREK2
      & ( TSTOT , F     , TAUX3 , VARIAN, NF    , NDIRE ,
-     &   NPOIN2)
+     &   NPOIN2, DTN)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK2'
 !
 !
@@ -824,7 +829,7 @@
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK3'
           CALL QBREK3
      &( TSTOT , F     , TAUX3 , VARIAN, NF    , NDIRE ,
-     &  NPOIN2)
+     &  NPOIN2, DTN)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK3'
 !
 !
@@ -835,7 +840,7 @@
 !
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK4'
           CALL QBREK4
-     &( TSTOT , F     ,TAUX3,VARIAN, NF    , NDIRE , NPOIN2)
+     &( TSTOT , F     ,TAUX3,VARIAN, NF    , NDIRE , NPOIN2, DTN)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK4'
 !
           ELSEIF(SBREK.NE.0) THEN
@@ -916,6 +921,9 @@
 !
         DTN=DTN*XDTBRK
 !
+        ENDDO
+        DO IP=1,NPOIN2
+          DISSIP_BREAK%R(IP) = DISSIP_BREAK%R(IP)/DTSI
         ENDDO
 !
         ENDIF

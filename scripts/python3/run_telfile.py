@@ -33,7 +33,7 @@ def amp2wave_parser(subparser):
     """
     parser = subparser.add_parser(\
         'amp2wave',
-        help='Computing wave surface file from amplitude ans phase file')
+        help='Computing wave surface file from amplitude and phase file')
     parser.add_argument(
         "amp_file",
         help="path of the amplitude and phase file.")
@@ -71,9 +71,9 @@ def tel2tom_parser(subparser):
                         help="Second file boundary file")
 
     parser.add_argument("--t2d-contour", default=None,
-                        help="Polygon to apply to Telemac2d file")
+                        help="Polygonal zone to keep in Telemac2d")
     parser.add_argument("--tom-contour", default=None,
-                        help="Polygon to apply to Tomawac file")
+                        help="Polygonal zone to exclude in Tomawac")
 
     return subparser
 
@@ -131,7 +131,7 @@ def diff_parser(subparser):
 def diff_ascii_parser(subparser):
     """ Generate parser for diff """
     parser = subparser.add_parser('diff_ascii',\
-        help="Print comparaison between two files")
+        help="Print the comparison between two files")
     parser.add_argument("tel_file1", help="File1")
     parser.add_argument("tel_file2", help="File2")
 
@@ -155,17 +155,17 @@ def alter_parser(subparser):
                         help="Remove output file if it exists")
 
 
-    # toogle precision
+    # toggle precision
     group = parser.add_argument_group('Format modification')
     group.add_argument(\
         "--float", action="store_true",
-        dest="toogle_precision", default=False,
+        dest="toggle_precision", default=False,
         help="switch between DOUBLE and SINGLE precision float")
 
-    # toogle endianess
+    # toggle endianness
     group.add_argument(\
         "--endian", action="store_true",
-        dest="toogle_endian", default=False,
+        dest="toggle_endian", default=False,
         help="switch between endian encoddings")
 
     # Title
@@ -293,7 +293,8 @@ def alter_parser(subparser):
             "--rotate",
             dest="rotate", type=float,
             default=None,
-            help="Angle of rotation (counter clockwise) to apply in degree")
+            help="Angle of rotation (counter clockwise) to apply in degree\
+                  If VELOCITY is present it will be rotated too")
     group.add_argument(\
             "--rotation-point",
             dest="rot_pt", type=float, nargs=2,
@@ -388,9 +389,8 @@ def main():
     elif options.command == 'diff_ascii':
         is_diff = diff_ascii(options.tel_file1, options.tel_file2,
                              options.epsilon)
-        cmp_str = "differents" if is_diff else "identical"
-        print("\n   The files are {} for eps={}\n"\
-              .format(cmp_str, options.epsilon))
+        cmp_str = "different" if is_diff else "identical"
+        print(f"\n   The files are {cmp_str} for eps={options.epsilon}\n")
     elif options.command == 'alter':
         if options.sph2ll != [None, None]:
             sph2ll = True
@@ -431,8 +431,8 @@ def main():
         alter(options.input_file, options.output_file,
               bnd_file=options.bnd_file,
               title=options.title, in_datetime=options.datetime,
-              toogle_precision=options.toogle_precision,
-              toogle_endian=options.toogle_endian,
+              toggle_precision=options.toggle_precision,
+              toggle_endian=options.toggle_endian,
               add_x=options.add_x, mul_x=options.mul_x,
               add_y=options.add_y, mul_y=options.mul_y,
               orig=options.orig,

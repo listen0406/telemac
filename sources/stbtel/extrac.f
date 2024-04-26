@@ -5,26 +5,21 @@
      &(X,Y,SOM,IKLE,INDIC,NELEM,NELMAX,NPOIN,NSOM,PROJEC)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2    07/12/88    J-M HERVOUET (LNH) 30 87 80 18
-!                            19/02/93    J-M JANIN    (LNH) 30 87 72 84
-!                                        A   WATRIN
+! PSTBTEL V5P2
 !***********************************************************************
 !
-!  FONCTION  :  PREPARATION DE DONNEES AVANT L'APPEL DE FMTSEL
+!brief    Preprocessing information before call to FMTSEL
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! !      NOM       !MODE!                   ROLE
-! !________________!____!______________________________________________
-! !________________!____!______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!
-! APPELE PAR : PREDON
-! APPEL DE : -
-!
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| X,Y      |<--| Coordinates
+!| IKLE     |-->| Connectivity matrix
+!| MESH     |<--| Mesh
+!| NDP      |-->| Number of nodes per element
+!| NPOIN    |<--| Total number of nodes in the mesh
+!| NELEM    |<--| Total number of element in the mesh
+!| NPMAX    |-->| Actual size of the node-based x and y arrays
+!|          |   | (NPMAX = NPOIN + 0.1*NELEM)
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -42,7 +37,7 @@
       DOUBLE PRECISION DX,DY,A1,A2,A3
 !
 !=======================================================================
-! BOUCLE SUR TOUS LES PLANS DE COUPE
+!     LOOP OVER ALL CROSS-SECTIONS
 !=======================================================================
 !
       DO ISOM = 1,NSOM
@@ -51,8 +46,8 @@
         DY = SOM(ISOM+1,2) - SOM(ISOM,2)
 !
 !=======================================================================
-! POUR UN DEMI PLAN DE COUPE DONNE :
-!      RECHERCHE DES POINTS EXT.(=0) , INT.(=1) , SUR LE BORD (=2)
+!      FOR A CROSS-SECTION SEARCH FOR
+!         EXT. NODES(=0) , INT. NODES(=1) , BOUNDARY NODES(=2)
 !=======================================================================
 !
         DO IPOIN = 1,NPOIN
@@ -80,8 +75,7 @@
         IF (IELEM.NE.NELEM+1) GOTO 20
 !
 !=======================================================================
-! POUR UN DEMI PLAN DE COUPE DONNE :
-!      ELIMINATION DES ELEMENTS DEGENERES
+!      FOR A CROSS-SECTIONS REMOVE THE DEGENERATED ELEMENTS
 !=======================================================================
 !
 30      CONTINUE
@@ -124,8 +118,7 @@
         IF (FLAG) GOTO 30
 !
 !=======================================================================
-! POUR UN DEMI PLAN DE COUPE DONNE :
-!      PROJECTION DES NOUVEAUX POINTS DE BORD
+!       FOR A CROSS-SECTION, PROJECT THE NEW BOUNDARY NODES
 !=======================================================================
 !
         IF (PROJEC) THEN

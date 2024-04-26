@@ -5,7 +5,7 @@
      &(WCHU,C,CINI,CGEL,NPOIN3)
 !
 !***********************************************************************
-! TELEMAC3D   V8P5
+! TELEMAC3D   V9P0
 !***********************************************************************
 !
 !brief    USER SUBROUTINE TO CUSTOMIZE THE HINDERING FORMULATIONS
@@ -37,8 +37,11 @@
 !
 !-----------------------------------------------------------------------
 !
-!      ADD HINDERING FORMULA HERE
-!
+      WRITE(LU,*) 'USER_HINDERING_FORMULA HAS TO BE MODIFIED'
+      WRITE(LU,*) 'IF CHOOSING HINDERED SETTLING FORMULA = 0'
+      WRITE(LU,*) '(I.E. USER DEFINED FORMULA)'
+      CALL PLANTE(1)
+      STOP
 !
 !-----------------------------------------------------------------------
 !

@@ -3,11 +3,6 @@ r"""@author TELEMAC-MASCARET Consortium
     @brief
     Tools for handling boundary conditions files
 """
-
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
 import numpy as np
 
 from utils.files import get_file_content, put_file_content
@@ -27,11 +22,11 @@ class Conlim(object):
 
         self.file_name = file_name
         # ~~> Columns of integers and floats
-        dtype = np.dtype = [('lih', '<i4'), ('liu', '<i4'), ('liv', '<i4'),
-                            ('h', '<f4'), ('u', '<f4'), ('v', '<f4'),
-                            ('au', '<f4'), ('lit', '<i4'), ('t', '<f4'),
-                            ('at', '<f4'), ('bt', '<f4'), ('n', '<i4'),
-                            ('line', '<i4')]
+        dtype = np.dtype([('lih', '<i4'), ('liu', '<i4'), ('liv', '<i4'),
+                          ('h', '<f4'), ('u', '<f4'), ('v', '<f4'),
+                          ('au', '<f4'), ('lit', '<i4'), ('t', '<f4'),
+                          ('at', '<f4'), ('bt', '<f4'), ('n', '<i4'),
+                          ('line', '<i4')])
 
         if file_name != '':
             # ~~> Number of boundary points ( tuple() necessary for dtype
@@ -44,7 +39,7 @@ class Conlim(object):
             self.kfrgl = dict(zip(self.bor['n']-1, range(self.nptfr)))
 
             # ~~> Filtering indices
-            self.index = np.array(range(self.nptfr), dtype=np.int)
+            self.index = np.array(range(self.nptfr), dtype=int)
         else:
             self.nptfr = 0
             self.bor = None
@@ -69,8 +64,8 @@ class Conlim(object):
         self.ifapar = {}
 
         # ~~> Extra columns
-        dtype = np.dtype = [('is', '<i4'), ('xs', '<f4'),
-                            ('ys', '<f4'), ('lq', '<i4')]
+        dtype = np.dtype([('is', '<i4'), ('xs', '<f4'),
+                          ('ys', '<f4'), ('lq', '<i4')])
         core = [tuple(' 0 0.0 0.0 0'.split()) for _ in range(self.nptfr)]
         self.por = np.array(core, dtype)
 

@@ -97,7 +97,7 @@ def test_endian():
     file_name = "r2d_bowl_vf_gb_DoublePrecision_LittleEndian.slf"
     out_file = "test-endian.slf"
 
-    alter(file_name, out_file, toogle_endian=True, force=True)
+    alter(file_name, out_file, toggle_endian=True, force=True)
 
     res = TelemacFile(out_file)
 
@@ -116,7 +116,7 @@ def test_precision():
     file_name = "r2d_bowl_vf_gb_DoublePrecision_LittleEndian.slf"
     out_file = "test-precision.slf"
 
-    alter(file_name, out_file, toogle_precision=True, force=True)
+    alter(file_name, out_file, toggle_precision=True, force=True)
 
     res = TelemacFile(out_file)
 
@@ -135,7 +135,7 @@ def test_precision2():
     file_name = "r2d_bowl_vf_gb_SinglePrecision_LittleEndian.slf"
     out_file = "test-precision2.slf"
 
-    alter(file_name, out_file, toogle_precision=True, force=True)
+    alter(file_name, out_file, toggle_precision=True, force=True)
 
     res = TelemacFile(out_file)
 

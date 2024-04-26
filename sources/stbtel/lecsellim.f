@@ -1,6 +1,6 @@
-!                   *****************
+!                   ********************
                     SUBROUTINE LECSELLIM
-!                   *****************
+!                   ********************
 !
      &(NLIM,LIHBOR,LIUBOR,LIVBOR,HBOR,UBOR,VBOR,
      & CHBORD,NBOR,NPMAX,NPTFR,NCOLOR)
@@ -13,16 +13,16 @@
 !+                STORES IN ARRAYS THE DATA READ.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NLIM           |-->| LOGICAL UNIT OF BOUNDARY CONDITIONS FILE
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON U
-!| LIVBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON V
-!| HBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON DEPTH
-!| UBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
-!| VBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!| CHBORD         |<--| FRICTION COEFFICIENT AT BOUNDARY
-!| NBORD          |<--| BOUNDARY NUMBERING
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
+!| NLIM           |-->| Logical unit of boundary conditions file
+!| LIHBOR         |-->| Type of boundary conditions on depth
+!| LIUBOR         |-->| Type of boundary conditions on u
+!| LIVBOR         |-->| Type of boundary conditions on v
+!| HBOR           |<--| Prescribed boundary condition on depth
+!| UBOR           |<--| Prescribed boundary condition on velocity u
+!| VBOR           |<--| Prescribed boundary condition on velocity v
+!| CHBORD         |<--| Friction coefficient at boundary
+!| NBORD          |<--| Boundary numbering
+!| NPTFR          |-->| Number of boundary points
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
