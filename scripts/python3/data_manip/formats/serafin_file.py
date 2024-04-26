@@ -26,12 +26,19 @@ class SerafinFile():
     """
     logger = logging.getLogger(__name__)
 
-    def __init__(self, file_name, fformat, boundary_file=None,
-                 access='r', log_lvl='INFO'):
+    def __init__(self, file_name, fformat, boundary_file=None, access='r',
+                 log_lvl='INFO', overwrite=False):
         """
-        Intialisation of the class
+        SerafinFile constructor.
 
-        @param file_name (string) Name of the file
+        @param file_name (str) Mesh file name.
+        @param fformat (str) Mesh file format.
+        @param boundary_file (str) Boundary file name if any.
+        @param access (str) File access mode ('r' for read, 'w' for write, 'rw'
+        for readwrite).
+        @param log_lvl (str) Level of log information.
+        @param overwrite (bool) If True, any existing file of the same name
+        will be overwritten if the file is opened for writing.
         """
         if log_lvl == 'INFO':
             i_log = logging.INFO
@@ -49,12 +56,15 @@ class SerafinFile():
         if 'r' in access:
             if not path.exists(self.file_name):
                 raise TelemacException(
-                    "Could not find {}".format(self.file_name))
+                    f"Could not find {self.file_name}"
+                )
         elif access == 'w':
-            if path.exists(self.file_name):
+            if path.exists(self.file_name) and not overwrite:
                 raise TelemacException(
-                    "File already exist remove it first:{}"
-                    .format(self.file_name))
+                    f"{self.file_name} already exists. It should either be "
+                    "removed first or overwritten by setting the 'overwrite' "
+                    "flag to True."
+                )
         elif 'r' not in access and 'w' not in access:
             raise TelemacException(
                 "Error in access string '%s' \
