@@ -38,7 +38,7 @@ class SerafinFile():
         for readwrite).
         @param log_lvl (str) Level of log information.
         @param overwrite (bool) If True, any existing file of the same name
-        will be overwritten if the file is opened for writing.
+        will be overwritten if the file is opened for writing only ('w').
         """
         if log_lvl == 'INFO':
             i_log = logging.INFO
@@ -67,19 +67,23 @@ class SerafinFile():
                 )
         elif 'r' not in access and 'w' not in access:
             raise TelemacException(
-                "Error in access string '%s' \
-                should contain r and/or w " % access)
+                f"Invalid file access mode: '{access}'. "
+                "Accepted values are 'r', 'w' or 'rw'"
+            )
 
         if self.boundary_file is not None:
-            if access == 'r':
+            if 'r' in access:
                 if not path.exists(self.boundary_file):
                     raise TelemacException(
-                        "Could not find {}".format(self.boundary_file))
+                        f"Could not find {self.boundary_file}"
+                    )
             elif access == 'w':
-                if path.exists(self.boundary_file):
+                if path.exists(self.boundary_file) and not overwrite:
                     raise TelemacException(
-                        "File already exist remove it first:{}"
-                        .format(self.boundary_file))
+                        f"{self.boundary_file} already exists. It should "
+                        "either be removed first or overwritten by setting "
+                        "the 'overwrite' flag to True."
+                    )
 
         self.__access = access
         # "<" means little-endian, ">" means big-endian

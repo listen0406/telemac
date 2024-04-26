@@ -98,7 +98,7 @@ class HermesFile():
         @param boundary_file (str) Boundary file name if any.
         @param log_lvl (str) Level of log information.
         @param overwrite (bool) If True, any existing file of the same name
-        will be overwritten if the file is opened for writing.
+        will be overwritten if the file is opened for writing only ('w').
         """
 
         if log_lvl == 'INFO':
@@ -128,25 +128,41 @@ class HermesFile():
         HermesFile._hermes = sys.modules['_hermes']
 
         if 'r' in access:
+            if not path.exists(self.file_name):
+                    raise TelemacException(
+                        f"Could not find {self.file_name}"
+                    )
             if 'w' in access:
                 self.openmode = b'READWRITE'
             else:
                 self.openmode = b'READ     '
-                if not path.exists(self.file_name):
-                    raise TelemacException(
-                        "Could not find {}".format(self.file_name))
         elif 'w' in access:
-            self.openmode = b'WRITE    '
             if path.exists(self.file_name) and not overwrite:
                 raise TelemacException(
                     f"{self.file_name} already exists. It should either be "
                     "removed first or overwritten by setting the 'overwrite' "
                     "flag to True."
                 )
+            self.openmode = b'WRITE    '
         else:
             raise TelemacException(
-                "Error in access string '%s' \
-                should contain only r and/or w " % access)
+                f"Invalid file access mode: '{access}'. "
+                "Accepted values are 'r', 'w' or 'rw'"
+            )
+
+        if self.boundary_file is not None:
+            if 'r' in access:
+                if not path.exists(self.boundary_file):
+                    raise TelemacException(
+                        f"Could not find {self.boundary_file}"
+                    )
+            elif access == 'w':
+                if path.exists(self.boundary_file) and not overwrite:
+                    raise TelemacException(
+                        f"{self.boundary_file} already exists. It should "
+                        "either be removed first or overwritten by setting "
+                        "the 'overwrite' flag to True."
+                    )
 
         self.logger.debug("Opening mesh %s in format %s in mode %s",
                           self.file_name,

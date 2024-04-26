@@ -50,7 +50,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         @param access (string) File access mode ('r' for read, 'w' for write,
         'rw' for readwrite).
         @param overwrite (bool) If True, any existing file of the same name
-        will be overwritten if the file is opened for writing.
+        will be overwritten if the file is opened for writing only ('w').
         """
 
         # Identifying format from file extension if fformat not given
