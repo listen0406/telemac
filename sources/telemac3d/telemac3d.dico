@@ -6096,9 +6096,9 @@ DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = 'VIT\_IN\_T3DBB2'
 RUBRIQUE =
-'MAREES';'';''
+'HYDRODYNAMIQUE';'MAREES';''
 RUBRIQUE1 =
-'TIDES';'';''
+'HYDRODYNAMICS';'TIDES';''
 NIVEAU = 1
 AIDE =
 'Indique si la \telkey{BASE BINAIRE 2 DE DONNEES DE MAREE} contient
@@ -6366,9 +6366,9 @@ DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = 'PRESSBC'
 RUBRIQUE =
-'MAREES';'';''
+'HYDRODYNAMIQUE';'MAREES';''
 RUBRIQUE1 =
-'TIDES';'';''
+'HYDRODYNAMICS';'TIDES';''
 NIVEAU = 1
 AIDE =
 'Prise en compte de la pression atmospherique au niveau de l imposition
