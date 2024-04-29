@@ -158,6 +158,7 @@
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
         FLTDIR = DT * FLUENT
       ELSE
+        CALL OS('X=0     ', X=WORK2)
         CALL VECTOR(WORK2,'=','FLUBDF          ',IELBOR(IELMT,1),
      &              1.D0,WORK5,H,H,UCONV,VCONV,VCONV,
      &              MESH,.TRUE.,MASKTR%ADR(DIR)%P)
@@ -176,6 +177,7 @@
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
         FLTDDL = DT * FLUSOR
       ELSE
+        CALL OS('X=0     ', X=WORK2)
         CALL VECTOR(WORK2,'=','FLUBDF          ',IELBOR(IELMT,1),
      &              1.D0,WORK5,H,H,UCONV,VCONV,VCONV,
      &              MESH,.TRUE.,MASKTR%ADR(DDL)%P)
@@ -190,6 +192,7 @@
 !
 !   CALCULATES FLUXES BY INCIDENTAL WAVE
 !
+      CALL OS('X=0     ', X=WORK2)
       CALL VECTOR(WORK2,'=','FLUBDF          ',IELBOR(IELMT,1),
      &            1.D0,WORK5,H,H,UCONV,VCONV,VCONV,
      &            MESH,.TRUE.,MASKTR%ADR(OND)%P)

@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-2D: fix the initialisation of work arrays to 0 before calling VECTOR
+for a few subroutines
+
 TELEMAC-3D: fix the initialisation of work arrays to 0 before calling VECTOR
 for a few subroutines
 

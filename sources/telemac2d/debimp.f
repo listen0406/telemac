@@ -109,6 +109,7 @@
       ENDDO
 !
       IELM=11
+      CALL OS('X=0     ', X=WORK2)
       CALL VECTOR(WORK2,'=','FLUBDF          ',IELBOR(IELM,1),
      &            1.D0,H,H,H,U,V,V,MESH,.TRUE.,WORK1)
 !     SIGN CONVENTION REVERSED BETWEEN USER AND CODE
