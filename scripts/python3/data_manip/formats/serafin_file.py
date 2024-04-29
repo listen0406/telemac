@@ -180,7 +180,7 @@ class SerafinFile():
         self.__nptfr = iparam[7]
         self.__nptir = iparam[8]
         # ~~ Read DATE/TIME array ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        self.__datetime = [1900, 1, 1, 0, 0, 0]
+        self.__datetime = [0, 0, 0, 0, 0, 0]
         if iparam[9] == 1:
             dummy = unpack(endian+'8i', f.read(4+24+4))
             self.__datetime = list(dummy[1:7])
@@ -335,12 +335,13 @@ class SerafinFile():
         # ~~ Write iparam array ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         f.write(pack(endian+'i', 4*10))
         iparam = [0]*10
+        iparam[0] = 1
         iparam[2] = self.__x_orig
         iparam[3] = self.__y_orig
         iparam[6] = self.__nplan
         iparam[7] = self.__nptfr
         iparam[8] = self.__nptir
-        if self.__datetime is not None:
+        if all(element != 0 for element in self.__datetime[0:3]):
             iparam[9] = 1
 
         for val in iparam:
