@@ -1,6 +1,9 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
+TELEMAC-3D: fix the initialisation of work arrays to 0 before calling VECTOR
+for a few subroutines
+
 GRETEL: fix date and time not written in the 3D result file in parallel
 
 GAIA: fix the index of the EBOR%ADR table given as input to the BEDLOAD_EVOL
