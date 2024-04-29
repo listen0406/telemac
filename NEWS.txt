@@ -1,6 +1,9 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
+TELEMAC-2D: fix the initialisation of work arrays to 0 before calling VECTOR
+for a few subroutines
+
 TELEMAC-3D: fix the initialisation of work arrays to 0 before calling VECTOR
 for a few subroutines
 
