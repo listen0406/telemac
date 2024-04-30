@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|telemac3d
 module: telemac3d
-liborder: special damocles hermes parallel ad bief tomawac nestor waqtel telemac2d khione gaia telemac3d
+liborder: special damocles parallel hermes ad bief tomawac nestor waqtel telemac2d khione gaia telemac3d
 name: telemac3d
 
 [ad]
@@ -34,6 +34,7 @@ files: ad_telemac3d_begin.f
 [bief]
 path: <root>|sources|utils|bief
 files: bief_def.f
+  find_variable_routines.f
   bief.f
   date_mjd2sec.f
   find_variable.f

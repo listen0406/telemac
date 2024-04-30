@@ -1,13 +1,14 @@
 [general]
 path: <root>|sources|stbtel
 module: stbtel
-liborder: special parallel damocles bief hermes stbtel
+liborder: special parallel hermes damocles bief stbtel
 name: stbtel
 
 [bief]
 path: <root>|sources|utils|bief
 files: bief_def.f
   declarations_telemac.f
+  find_variable_routines.f
   bief.f
   read_config.f
   inpoly.f

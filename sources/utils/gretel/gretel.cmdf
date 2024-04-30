@@ -7,6 +7,7 @@ name: gretel
 [bief]
 path: <root>|sources|utils|bief
 files: bief_def.f
+  find_variable_routines.f
   bief.f
   read_mesh_conn.f
   read_mesh_info.f

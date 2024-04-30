@@ -1,12 +1,13 @@
 [general]
 path: <root>|sources|utils|gretel
 module: gretel
-liborder: special bief gretel
+liborder: hermes special bief gretel
 name: gredelmet_autop
 
 [bief]
 path: <root>|sources|utils|bief
 files: bief_def.f
+  find_variable_routines.f
   bief.f
   elebd.f
   stoseg.f
@@ -16,6 +17,10 @@ files: bief_def.f
 path: <root>|sources|utils|gretel
 files: gredel_fdnrst.f
   gredelmet_autop.f
+
+[hermes]
+path: <root>|sources|utils|hermes
+files: interface_hermes.f
 
 [special]
 path: <root>|sources|utils|special

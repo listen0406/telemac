@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|artemis
 module: artemis
-liborder: special damocles hermes parallel bief artemis
+liborder: special damocles parallel hermes bief artemis
 name: artemis
 
 [artemis]
@@ -73,6 +73,7 @@ files: declarations_artemis.f
 [bief]
 path: <root>|sources|utils|bief
 files: bief_def.f
+  find_variable_routines.f
   bief.f
   declarations_telemac.f
   cpstvc.f
@@ -514,13 +515,13 @@ files: majus.f
 
 [hermes]
 path: <root>|sources|utils|hermes
-files: hash_table.f
+files: interface_hermes.f
+  hash_table.f
   utils_cgns.F
   hermes_index_file.f
   utils_med.F
   utils_serafin.F
   get_data_nvar.f
-  interface_hermes.f
   get_data_ntimestep.f
   get_data_time.f
   get_data_timestep.f

@@ -19,6 +19,7 @@ files: ad_tomawac_main_after_lecdon_tomawac.f
 [bief]
 path: <root>|sources|utils|bief
 files: bief_def.f
+  find_variable_routines.f
   bief.f
   declarations_telemac.f
   bief_close_files.f
