@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|artemis
 module: artemis
-liborder: special damocles hermes parallel bief artemis
+liborder: special damocles parallel hermes bief artemis
 name: artemis
 
 [artemis]
@@ -73,6 +73,8 @@ files: declarations_artemis.f
 [bief]
 path: <root>|sources|utils|bief
 files: bief_def.f
+  interptri.f90
+  find_variable_routines.f
   bief.f
   declarations_telemac.f
   cpstvc.f
@@ -514,27 +516,30 @@ files: majus.f
 
 [hermes]
 path: <root>|sources|utils|hermes
-files: hash_table.f
+files: interface_hermes.f
+  hash_table.f
   utils_cgns.F
   hermes_index_file.f
   utils_med.F
   utils_serafin.F
+  get_data_value.f
+  get_mesh_connectivity.f
+  get_mesh_coord.f
+  get_mesh_nelem.f
+  get_mesh_nplan.f
+  get_mesh_npoin.f
+  get_mesh_npoin_per_element.f
   get_data_nvar.f
-  interface_hermes.f
   get_data_ntimestep.f
   get_data_time.f
   get_data_timestep.f
-  get_data_value.f
   get_data_var_list.f
-  get_mesh_npoin.f
   lib_vtk_io.F
   utils_vtk.F
   add_data.f
   update_data_mesh.f
-  get_mesh_nplan.f
   get_mesh_title.f
   get_mesh_date.f
-  get_mesh_coord.f
   get_bnd_color.f
   get_bnd_nelem.f
   get_bnd_npoin.f
@@ -550,10 +555,7 @@ files: hash_table.f
   open_mesh.f
   get_mesh_l2g_numbering.f
   get_bnd_ipobo.f
-  get_mesh_connectivity.f
   get_mesh_dimension.f
-  get_mesh_nelem.f
-  get_mesh_npoin_per_element.f
   get_mesh_nptir.f
   get_mesh_orig.f
 
@@ -602,13 +604,13 @@ files: declarations_parallel.F
 [special]
 path: <root>|sources|utils|special
 files: declarations_special.F
-  gracestop.f
   plante.F
   check_allocate.f
   write_error.f
   check_call.f
   get_free_id.f
   get_nodes_per_element.f
+  gracestop.f
   sumtwo.f
   blanc2uscore.f
   extens.f
