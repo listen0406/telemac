@@ -39,6 +39,7 @@ files: ad_telemac2d_main_after_lecdon_gaia.f
 [bief]
 path: <root>|sources|utils|bief
 files: bief_def.f
+  interptri.f90
   find_variable_routines.f
   bief.f
   date_mjd2sec.f
@@ -694,10 +695,16 @@ files: interface_hermes.f
   hermes_index_file.f
   utils_med.F
   utils_serafin.F
+  get_data_value.f
+  get_mesh_connectivity.f
+  get_mesh_coord.f
+  get_mesh_nelem.f
+  get_mesh_nplan.f
+  get_mesh_npoin.f
+  get_mesh_npoin_per_element.f
   get_data_ntimestep.f
   get_data_nvar.f
   get_data_time.f
-  get_data_value.f
   get_data_var_list.f
   get_mesh_date.f
   close_bnd.f
@@ -706,22 +713,16 @@ files: interface_hermes.f
   close_mesh.f
   open_bnd.f
   open_mesh.f
-  get_mesh_npoin.f
   add_data.f
   set_header.f
   set_mesh.f
   update_data_mesh.f
-  get_mesh_nplan.f
   get_mesh_title.f
   get_bnd_nelem.f
   get_bnd_npoin.f
   get_mesh_dimension.f
-  get_mesh_nelem.f
-  get_mesh_npoin_per_element.f
   get_mesh_nptir.f
   get_mesh_orig.f
-  get_mesh_connectivity.f
-  get_mesh_coord.f
   get_bnd_connectivity.f
   transfer_group_info.f
   get_mesh_l2g_numbering.f

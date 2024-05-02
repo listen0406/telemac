@@ -1,12 +1,13 @@
 [general]
 path: <root>|sources|utils|partel
 module: partel
-liborder: hermes special parallel bief partel
+liborder: special parallel hermes bief partel
 name: partel_para
 
 [bief]
 path: <root>|sources|utils|bief
 files: bief_def.f
+  interptri.f90
   find_variable_routines.f
   bief.f
   elebd.f
@@ -16,6 +17,18 @@ files: bief_def.f
 [hermes]
 path: <root>|sources|utils|hermes
 files: interface_hermes.f
+  hash_table.f
+  utils_cgns.F
+  hermes_index_file.f
+  utils_med.F
+  utils_serafin.F
+  get_data_value.f
+  get_mesh_connectivity.f
+  get_mesh_coord.f
+  get_mesh_nelem.f
+  get_mesh_nplan.f
+  get_mesh_npoin.f
+  get_mesh_npoin_per_element.f
 
 [parallel]
 path: <root>|sources|utils|parallel
@@ -58,5 +71,8 @@ path: <root>|sources|utils|special
 files: declarations_special.F
   plante.F
   check_allocate.f
-  extens.f
+  write_error.f
+  check_call.f
   get_free_id.f
+  get_nodes_per_element.f
+  extens.f

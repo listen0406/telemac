@@ -1,8 +1,9 @@
       MODULE FIND_VARIABLE_ROUTINES
 
       USE BIEF_DEF
+!      USE BIEF, EX_FIND_VARIABLE => FIND_VARIABLE
       USE INTERFACE_HERMES
-      USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_SPECIAL     
       IMPLICIT NONE
 
       CONTAINS
@@ -39,12 +40,14 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER :: IERR, I, TYP_ELEM, NDP
+      INTEGER :: IERR, I
+      INTEGER, PARAMETER :: MAXBLOCK = 256
+
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
 
-     !ALLOCATE INTERPOLATION DATA ON FIRST CALL
+      !ALLOCATE INTERPOLATION DATA ON FIRST CALL
 
       FILEOBJ%IS_INITIALIZED = .TRUE.
       ALLOCATE(FILEOBJ%REC_OLD(MAXFILEVAR),STAT=IERR)
@@ -60,12 +63,26 @@
       CALL CHECK_ALLOCATE(IERR,'TIME_NEW')
       FILEOBJ%TIME_NEW = -HUGE(1.0D0)
       ALLOCATE(FILEOBJ%VARNAME(MAXFILEVAR),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'VARNAME')
       DO I=1,MAXFILEVAR
         FILEOBJ%VARNAME(I) = '                '
       ENDDO
-      CALL ALLBLO(FILEOBJ%DATA_OLD ,'DATA_OLD')
-      CALL ALLBLO(FILEOBJ%DATA_NEW ,'DATA_NEW')
-
+      FILEOBJ%DATA_OLD%MAXBLOCK = MAXBLOCK
+      IF(.NOT.ASSOCIATED(FILEOBJ%DATA_OLD%ADR)) THEN
+        ALLOCATE(FILEOBJ%DATA_OLD%ADR(MAXBLOCK),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'DATA_OLD')
+        DO I=1,MAXBLOCK
+          NULLIFY(FILEOBJ%DATA_OLD%ADR(I)%P)
+        ENDDO
+      ENDIF
+      FILEOBJ%DATA_NEW%MAXBLOCK = MAXBLOCK
+      IF(.NOT.ASSOCIATED(FILEOBJ%DATA_NEW%ADR)) THEN
+        ALLOCATE(FILEOBJ%DATA_NEW%ADR(MAXBLOCK),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'DATA_NEW')
+        DO I=1,MAXBLOCK
+          NULLIFY(FILEOBJ%DATA_NEW%ADR(I)%P)
+        ENDDO
+      ENDIF
 
       IF (PRESENT(MESH)) THEN
         CALL FIND_VARIABLE_INTERPW(FILEOBJ,MESH)
@@ -102,7 +119,7 @@
 
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!      USE OUT_HISTORY, ONLY :  INTERP_POINT_PREPARE, INTERPDATA
+      USE INTERPTRI, ONLY :  INTERP_POINT_PREPARE, INTERPDATA
       USE INTERFACE_PARALLEL, ONLY : P_MAX
       IMPLICIT NONE
 !
@@ -116,7 +133,8 @@
       INTEGER  :: FID, I, J,JMIN, NPLAN, IERR, TYP_ELEM, NELEM, NPOIN,
      &  NDP
 
-      INTEGER, ALLOCATABLE  :: TMPIKLE(:), MASKARR(:)
+      INTEGER, ALLOCATABLE  :: TMPIKLE(:)
+      LOGICAL, ALLOCATABLE, TARGET  :: MASKARR(:)
       DOUBLE PRECISION :: MAXDIST,TMPDIST,MINDIST
       DOUBLE PRECISION, PARAMETER  :: EPS = 1.0D-6
 
@@ -174,20 +192,26 @@
 
       ! Read x and y coordinates in the new mesh
       !First allocate data for mesh
-      CALL FIRST_ALL_BIEFOBJ(TMPMESH%X)
-      CALL FIRST_ALL_BIEFOBJ(TMPMESH%Y)
-      CALL FIRST_ALL_BIEFOBJ(TMPMESH%IKLE)
+      ALLOCATE(TMPMESH%X,STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::X')
+      NULLIFY(TMPMESH%X%R)
+      ALLOCATE(TMPMESH%Y,STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::Y')
+      NULLIFY(TMPMESH%Y%R)
+      ALLOCATE(TMPMESH%IKLE,STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::IKLE')
+      NULLIFY(TMPMESH%IKLE%I)
 
       !note, we cannot use bief_allvec here, because then we need the mesh, which we do not have yes
       ALLOCATE(TMPMESH%X%R(TMPMESH%NPOIN),
      &     STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::MESH%X')
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::TMPMESH%X')
       ALLOCATE(TMPMESH%Y%R(TMPMESH%NPOIN),
      &     STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::MESH%Y')
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::TMPMESH%Y')
       ALLOCATE(TMPMESH%IKLE%I(NELEM*NDP),
      &     STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::MESH%IKLE')
+      CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::TMPMESH%IKLE')
 
       !Read x, y and ikle
       CALL GET_MESH_COORD(FFORMAT,FID,1,2,
@@ -303,9 +327,8 @@
 
       RETURN
 
-
-
       END SUBROUTINE
+
 
 !----------------------------------------------------------------------
 
@@ -381,10 +404,9 @@
 
       RETURN
 
-
-
       END SUBROUTINE
-      
+
+
 !----------------------------------------------------------------------
 
 !                   *********************************
@@ -463,6 +485,8 @@
       END SUBROUTINE
       
 !----------------------------------------------------------------------
+
+
 
 
 
@@ -545,7 +569,5 @@
       END SUBROUTINE
 
 !----------------------------------------------------------------------
-
-
 
       END MODULE
