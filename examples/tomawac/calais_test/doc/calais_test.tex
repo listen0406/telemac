@@ -77,3 +77,13 @@ version 7.2.
  \caption{Power for V5P8 version.}
 \label{figcalaispowerv5P8}
 \end{figure}
+
+\section{Boundary conditions vary in time}
+In this test case there is also an example of a user fortran ({\it user\_limwac})
+that shows how to read and use a file that describes an evolution in time of wave height,
+peak frequency and direction. Then from this values the subroutine construct a spectrum
+based on a Jonswap and apply it on the boundary.
+
+The file must contain the number of time steps described, then each line contains the time
+the wave height, the peak frequency and the direction for that time. An example of that file
+is given with {\it cl.txt}
