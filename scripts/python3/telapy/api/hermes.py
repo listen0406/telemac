@@ -9,7 +9,7 @@
 """
 import logging
 import sys
-from os import path
+from os import path, remove
 
 import numpy as np
 
@@ -137,12 +137,15 @@ class HermesFile():
             else:
                 self.openmode = b'READ     '
         elif 'w' in access:
-            if path.exists(self.file_name) and not overwrite:
-                raise TelemacException(
-                    f"{self.file_name} already exists. It should either be "
-                    "removed first or overwritten by setting the 'overwrite' "
-                    "flag to True."
-                )
+            if path.exists(self.file_name):
+                if overwrite:
+                    remove(self.file_name)
+                else:
+                    raise TelemacException(
+                        f"{self.file_name} already exists. It should either "
+                        "be removed first or overwritten by setting the "
+                        "'overwrite' flag to True."
+                    )
             self.openmode = b'WRITE    '
         else:
             raise TelemacException(
