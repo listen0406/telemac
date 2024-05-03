@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+PYTHON: major improvement of the merge functionnality from run_telfile.py
+regarding performance and memory consumption.
+
 HERMES: huge speedup when reading and writing large SELAFIN files.
 
 PYTHON: add a new "timeit" decorator to benchmark a Python function using a
