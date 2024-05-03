@@ -1266,7 +1266,6 @@
         !
         INTEGER :: SRF_ID, ARRAY_SIZE
         INTEGER(KIND=K8) :: MY_POS
-        INTEGER          :: I
         INTEGER(KIND=K4) :: TMP
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
@@ -1283,7 +1282,7 @@
           ! Positioning the file pointer
           READ(FILE_ID,POS=MY_POS-4,IOSTAT=IERR) TMP
           ! WE NEED TO CERTIFY THAT THE INTEGER READ IS ON 4 BYTES
-          READ(FILE_ID,IOSTAT=IERR) (IKLE(I),I=1,ARRAY_SIZE)
+          READ(FILE_ID,IOSTAT=IERR) IKLE
           IF(IERR.NE.0) THEN
             ERROR_MESSAGE = 'ERROR IN '//
      &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
@@ -2491,11 +2490,11 @@
      &           'ALLOCATING TMP'
             RETURN
           ENDIF
-          READ(FILE_ID,IOSTAT=IERR) (TMP(I),I=1,N)
+          READ(FILE_ID,IOSTAT=IERR) TMP
           RES_VALUE = DBLE(TMP)
           DEALLOCATE(TMP)
         ELSE
-          READ(FILE_ID,IOSTAT=IERR) (RES_VALUE(I),I=1,N)
+          READ(FILE_ID,IOSTAT=IERR) RES_VALUE
         ENDIF
         IF(IERR.NE.0) THEN
           ERROR_MESSAGE = 'ERROR IN '//
@@ -2782,6 +2781,7 @@
         INTEGER(KIND=K4) :: TMP(10), TAG
         INTEGER(KIND=K4), ALLOCATABLE :: IKLES(:)
         LOGICAL :: TRANSPOSE_IN_PLACE
+        REAL, ALLOCATABLE :: REAL_COORD(:)
         !
         IF(PRESENT(IN_PLACE)) THEN
           TRANSPOSE_IN_PLACE=IN_PLACE
@@ -2960,9 +2960,9 @@
         !
         TAG = IKLES_SIZE*SRF_OBJ_TAB(SRF_ID)%KS
         IF(.NOT. TRANSPOSE_IN_PLACE) THEN
-          WRITE(FILE_ID,IOSTAT=IERR)TAG,IKLES(1:IKLES_SIZE),TAG
+          WRITE(FILE_ID,IOSTAT=IERR)TAG,IKLES,TAG
         ELSE
-          WRITE(FILE_ID,IOSTAT=IERR)TAG,IKLE(1:IKLES_SIZE),TAG
+          WRITE(FILE_ID,IOSTAT=IERR)TAG,IKLE,TAG
         END IF
         IF(IERR.NE.0) THEN
           ERROR_MESSAGE = 'ERROR IN '//
@@ -3001,7 +3001,9 @@
         ! convert in real if file in single precision
         IF(SRF_OBJ_TAB(SRF_ID)%RS.EQ.4) THEN
           ! X COORDINATES
-          WRITE(FILE_ID,IOSTAT=IERR) TAG,(REAL(X(I)),I=1,NPOIN),TAG
+          ALLOCATE(REAL_COORD(NPOIN))
+          REAL_COORD = REAL(X)
+          WRITE(FILE_ID,IOSTAT=IERR) TAG,REAL_COORD,TAG
           IF(IERR.NE.0) THEN
             ERROR_MESSAGE = 'ERROR IN '//
      &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
@@ -3009,23 +3011,25 @@
             RETURN
           ENDIF
           ! Y COORDINATES
-          WRITE(FILE_ID,IOSTAT=IERR) TAG,(REAL(Y(I)),I=1,NPOIN),TAG
+          REAL_COORD = REAL(Y)
+          WRITE(FILE_ID,IOSTAT=IERR) TAG,REAL_COORD,TAG
           IF(IERR.NE.0) THEN
             ERROR_MESSAGE = 'ERROR IN '//
      &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
      &           'SET_MESH_SRF:WRITE:Y'
             RETURN
           ENDIF
+          DEALLOCATE(REAL_COORD)
         ELSE
           ! X Y COORDINATES
-          WRITE(FILE_ID,IOSTAT=IERR) TAG,(X(I),I=1,NPOIN),TAG
+          WRITE(FILE_ID,IOSTAT=IERR) TAG,X,TAG
           IF(IERR.NE.0) THEN
             ERROR_MESSAGE = 'ERROR IN '//
      &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
      &           'SET_MESH_SRF:WRITE:X'
             RETURN
           ENDIF
-          WRITE(FILE_ID,IOSTAT=IERR) TAG,(Y(I),I=1,NPOIN),TAG
+          WRITE(FILE_ID,IOSTAT=IERR) TAG,Y,TAG
           IF(IERR.NE.0) THEN
             ERROR_MESSAGE = 'ERROR IN '//
      &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
@@ -3086,6 +3090,7 @@
         INTEGER(KIND=K8) :: MY_POS
         INTEGER :: SRF_ID,I,IVAR, IREC
         INTEGER(KIND=K4) :: TAG
+        REAL, ALLOCATABLE :: REAL_VAR_VALUE(:)
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
         IF(IERR.NE.0) THEN
@@ -3156,18 +3161,21 @@
 
         IF(SRF_OBJ_TAB(SRF_ID)%RS.EQ.4) THEN
           TAG = SRF_OBJ_TAB(SRF_ID)%RS*N
-          WRITE(FILE_ID,IOSTAT=IERR) TAG,(REAL(VAR_VALUE(I)),I=1,N),TAG
+          ALLOCATE(REAL_VAR_VALUE(N))
+          REAL_VAR_VALUE = REAL(VAR_VALUE)
+          WRITE(FILE_ID,IOSTAT=IERR) TAG,REAL_VAR_VALUE,TAG
           IF(IERR.NE.0) THEN
             ERROR_MESSAGE = 'ERROR IN '//
      &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
      &           'ADD_DATA_SRF:WRITE:VALUE'
             RETURN
           ENDIF
+          DEALLOCATE(REAL_VAR_VALUE)
         ELSE
           ! write time of the dataset if it is the first variable
           ! write the data for that variable
           TAG = SRF_OBJ_TAB(SRF_ID)%RS*N
-          WRITE(FILE_ID,IOSTAT=IERR) TAG,(VAR_VALUE(I),I=1,N),TAG
+          WRITE(FILE_ID,IOSTAT=IERR) TAG,VAR_VALUE,TAG
           IF(IERR.NE.0) THEN
             ERROR_MESSAGE = 'ERROR IN '//
      &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
