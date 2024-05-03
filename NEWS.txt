@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+PYTHON: add a new "timeit" decorator to benchmark a Python function using a
+performance counter.
+
 TELEMAC-2D: fix the initialisation of work arrays to 0 before calling VECTOR
 for a few subroutines
 
