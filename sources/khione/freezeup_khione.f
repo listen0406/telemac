@@ -1093,7 +1093,7 @@
         IF (DMM .LE. 1.27D0) THEN
             BUOYANCY_VELOCITY = 2.025D0*(DMM**1.621D0)
         ELSE
-            BUOYANCY_VELOCITY = -0.103D0*(DMM**2.D0)
+            BUOYANCY_VELOCITY = -0.103D0*DMM**2
      &                        + 4.069D0*DMM - 2.024D0
         ENDIF
         BUOYANCY_VELOCITY = BUOYANCY_VELOCITY*1.E-3

@@ -140,10 +140,10 @@
       DO N=1,NPOIN3
 !
         CHI=NU%R(N)/PROPNU2
-        CHI3=CHI**3.D0
-        FV1=CHI3/(CHI3+CV1**3.D0)
+        CHI3=CHI**3
+        FV1=CHI3/(CHI3+CV1**3)
         FV2=1.D0-CHI/(1.D0+CHI*FV1)
-        FT2=CT3*EXP(-CT4*CHI**2.D0)
+        FT2=CT3*EXP(-CT4*CHI**2)
         FT2=0.D0
 !       COMPUTE THE REAL DISTANCE TO WALLS (AND BED)
         IPOIN2=MOD(N-1,NPOIN2)+1
@@ -166,8 +166,8 @@
 !                      TURBULENCE DESTRUCTION     -- IMPLICIT
 !-----------------------------------------------------------------------
 !
-        R=MIN(NU%R(N)/MAX((S2(N)*(KAP*DIST)**2.D0),EPSS),10.D0)
-        G=R+CW2*(R**6.D0-R)
+        R=MIN(NU%R(N)/MAX((S2(N)*(KAP*DIST)**2),EPSS),10.D0)
+        G=R+CW2*(R**6-R)
         FW=G*((1+CW3**6)/(G**6+CW3**6))**UNSURSIX
         S1NU(N)=MAX((CW1*FW-CB1*FT2/KAP**2)*NU%R(N)/DIST**2,0.D0)
 !

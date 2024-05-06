@@ -104,8 +104,8 @@
 !
 !         WAVE ORBITAL VELOCITIES:
           IF (HOULE) THEN
-            CD   = (0.4D0/(LOG(MAX(HN%R(I),Z0)/Z0)-1.D0))**2.D0
-            WORB = (0.018D0/CD)*(UW%R(I)**2.D0)
+            CD   = (0.4D0/(LOG(MAX(HN%R(I),Z0)/Z0)-1.D0))**2
+            WORB = (0.018D0/CD)*UW%R(I)**2
           ELSE
             WORB = 0.D0
           ENDIF

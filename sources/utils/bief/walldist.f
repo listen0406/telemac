@@ -127,7 +127,7 @@
 !     CALCULATES THE WALL DISTANCE
 !
       DO IP=1,W_DIST%DIM1
-        GRAD_D = T11%R(IP)**2.D0 + T12%R(IP)**2.D0
+        GRAD_D = T11%R(IP)**2 + T12%R(IP)**2
         IF(GRAD_D + 2.D0*T14%R(IP).GT.0.D0.AND.GRAD_D.GT.0) THEN
           W_DIST%R(IP) = -SQRT(GRAD_D) + SQRT(GRAD_D + 2.D0*T14%R(IP))
         ELSE

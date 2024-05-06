@@ -216,7 +216,7 @@
         ELSE
 !
           SP = MVSED/MVEAU
-          PSI = (UEX**2.D0)/((SP-1.D0)*GRAV*DIAM50)
+          PSI = UEX**2/((SP-1.D0)*GRAV*DIAM50)
 !
           IF (PSI .LT. 250.D0) THEN
             KS1 = 3.D0*DIAM90
@@ -225,7 +225,7 @@
               RH = 0.22D0*AEX
               RS = 0.18D0
             ELSE
-              RH = AEX*(2.4D-13)*((250.D0-PSI)**5.D0)
+              RH = AEX*2.4D-13*((250.D0-PSI)**5)
               RS = (2.D-7)*((250.D0-PSI)**2.5D0)
             ENDIF
 !
@@ -263,16 +263,15 @@
 !
           ELSE
 !
-            DIAMAD = (((MVSED/MVEAU)-1.D0)*GRAV)/(VISCO**2.D0)
-            DIAMAD = DIAMAD**(1/3D0)
+            DIAMAD = (((MVSED/MVEAU)-1.D0)*GRAV)/VISCO**2
+            DIAMAD = DIAMAD**(1/3.D0)
             DIAMAD = DIAMAD * DIAM50
 !
             TETACR = 0.14D0*(DIAMAD**(-0.64D0))
 !
             TAUCR = TETACR*(MVSED-MVEAU)*GRAV*DIAM50
 !
-            KSRUGO = (3.D0*DIAM90)+((3.3D0*VISCO)/
-     &               ((TAUCR/MVEAU)**0.5D0))
+            KSRUGO = 3.D0*DIAM90+(3.3D0*VISCO)/SQRT(TAUCR/MVEAU)
 !
           ENDIF
 !

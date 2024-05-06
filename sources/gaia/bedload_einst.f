@@ -53,7 +53,7 @@
         ELSE IF (TETAP%R(I) < 0.2D0) THEN
           QSC%R(I) = 2.15D0* CEINST * EXP(-0.391D0/TETAP%R(I))
         ELSE
-          QSC%R(I) = 40.D0 * CEINST * (TETAP%R(I)**3.D0)
+          QSC%R(I) = 40.D0 * CEINST * TETAP%R(I)**3
         ENDIF
       ENDDO
 !
