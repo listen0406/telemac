@@ -35,7 +35,7 @@
           ELSEIF (DCLA(ICLA).LT.1D-3) THEN
             XWC0(ICLA) = 10.D0 * VCE / DCLA(ICLA) *
      &       (SQRT( 1.D0 + 0.01D0* DENS * GRAV *
-     &        DCLA(ICLA)**3.D0 / (VCE*VCE) ) -1.D0 )
+     &        DCLA(ICLA)**3 / (VCE*VCE) ) -1.D0 )
           ELSE
             XWC0(ICLA) = 1.1D0 * SQRT( DENS * GRAV * DCLA(ICLA) )
           ENDIF

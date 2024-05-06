@@ -655,10 +655,10 @@
 !
       ANS1 = 6.D0*KYEL*X3*Y2*U2-6.D0*KYEL*X2*Y2*U2-
      &       6.D0*KXEL*Y2*X2*V2+4.D0*KYEL*X2**2*V6+
-     &       4.D0*KXEL*Y3**2.D0*U1+4.D0*KXEL*Y3*Y2*U1-
+     &       4.D0*KXEL*Y3**2*U1+4.D0*KXEL*Y3*Y2*U1-
      &       2.D0*KXEL*Y3*X2*V1+6.D0*KYEL*X2**2*V2-
      &       4.D0*KXEL*Y3*X3*V2+4.D0*KXEL*Y3*X2*V4+
-     &       6.D0*KXEL*Y2**2*U2+8.D0*KXEL*Y3**2.D0*U4-
+     &       6.D0*KXEL*Y2**2*U2+8.D0*KXEL*Y3**2*U4-
      &       8.D0*KXEL*Y3*Y2*U4+4.D0*KXEL*Y2**2*U6-
      &       2.D0*KYEL*X3*Y2*U1-4.D0*KYEL*X3*Y3*U1+
      &       4.D0*KYEL*X3*X2*V1-8.D0*KXEL*Y3*X3*V4-
