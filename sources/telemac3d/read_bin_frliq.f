@@ -207,11 +207,13 @@
               EXIT
             ENDIF
           ENDDO
-          IF( IPOB.EQ.0 .AND..NOT.DEJA_WARN ) THEN
-            WRITE(LU,105) N
-105         FORMAT(1X,'WARNING: READ_BIN_FRLIQ: NODE',I8,/,
-     &      1X,'   MISSING IN',/,
-     &      1X,'   THE BINARY BOUNDARY DATA FILE')
+          IF( IPOB.EQ.0) THEN
+            IF (.NOT.DEJA_WARN) THEN
+              WRITE(LU,105) N
+105           FORMAT(1X,'WARNING: READ_BIN_FRLIQ: NODE',I8,/,
+     &        1X,'   MISSING IN',/,
+     &        1X,'   THE BINARY BOUNDARY DATA FILE')
+            ENDIF
             FOUND(IPTFR2) = .FALSE.
             CYCLE
           ELSE
@@ -243,11 +245,10 @@
               EXIT
             ENDIF
           ENDDO
-          IF( IPOB.EQ.0 .AND..NOT. DEJA_WARN) THEN
-            WRITE(LU,107) N
-107         FORMAT(1X,'WARNING: READ_BIN_FRLIQ: NODE',I8,/,
-     &      1X,'   MISSING IN',/,
-     &      1X,'   THE BINARY BOUNDARY DATA FILE')
+          IF( IPOB.EQ.0) THEN
+            IF (.NOT.DEJA_WARN) THEN
+              WRITE(LU,105) N
+            ENDIF
             FOUND(IPTFR2) = .FALSE.
             CYCLE
           ELSE
