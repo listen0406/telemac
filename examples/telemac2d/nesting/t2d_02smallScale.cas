@@ -8,13 +8,9 @@
 /----------------------------------------------------------------------/
 BOUNDARY CONDITIONS FILE          : mesh02_smallScale.cli
 GEOMETRY FILE                     : mesh02_smallScale.slf
-
-RESULTS FILE                      : 'res_t2d_2d_01.slf'
-
-
+RESULTS FILE                      : 'res_t2d_2d_small2d.slf'
 LIQUID BOUNDARIES FILE            : 'discharge02_smallScale.lic'
 2D BINARY BOUNDARY DATA FILE      : 'obc_t2d_2d.slf'
-
 COMPUTATION CONTINUED             : NO
 
 /
@@ -24,7 +20,7 @@ COMPUTATION CONTINUED             : NO
 /
 
 VARIABLES FOR GRAPHIC PRINTOUTS                 :
-'U,V,S,H,T1'
+'U,V,S,H,T*'
 TIME STEP                                       : 120
 DURATION                                        : 86400
 GRAPHIC PRINTOUT PERIOD                         : 30
@@ -35,7 +31,6 @@ MASS-BALANCE                                    : YES
 /                       BOUNDARY CONDITIONS
 /----------------------------------------------------------------------/
 
-/ dummy values needed for binary boundary conditions
 PRESCRIBED FLOWRATES                        : 0;0
 PRESCRIBED ELEVATIONS                       : 0;0
 PRESCRIBED VELOCITIES                       : 0;0
@@ -53,10 +48,14 @@ ORIGINAL HOUR OF TIME                           : 0;0;0
 /----------------------------------------------------------------------/
 /                           TRACERS                                    /
 /----------------------------------------------------------------------/
-NUMBER OF TRACERS                               : 1
-NAMES OF TRACERS                                : 'SALINITY'
-INITIAL VALUES OF TRACERS                       : 32
-PRESCRIBED TRACERS VALUES                       : 32;0
+NUMBER OF TRACERS                               : 2
+NAMES OF TRACERS                                : 
+'SALINITY';
+'BACTERIA'
+INITIAL VALUES OF TRACERS                       : 32.0;0.0
+PRESCRIBED TRACERS VALUES                       :
+0.0;32.0;
+0.0;0.0
 
 /----------------------------------------------------------------------/
 /                       WIND CONDITIONS
