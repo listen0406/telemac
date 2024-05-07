@@ -9,14 +9,15 @@
 BOUNDARY CONDITIONS FILE          : 'mesh02_smallScale.cli'
 GEOMETRY FILE                     : 'mesh02_smallScale.slf'
 
-2D RESULT FILE                    : 'res_t3d_2d.slf'
-3D RESULT FILE			              : 'res_t3d_3d.slf'
+2D RESULT FILE                    : 'res_t3d_2d_small2d.slf'
+3D RESULT FILE			              : 'res_t3d_3d_small2d.slf'
 
 LIQUID BOUNDARIES FILE            : 'discharge02_smallScale.lic'
 2D BINARY BOUNDARY DATA FILE      : 'obc_t3d_2d.slf'
 
 
 COMPUTATION CONTINUED             : NO
+FORTRAN FILE : userF
 
 /
 /----------------------------------------------------------------------/
@@ -25,9 +26,9 @@ COMPUTATION CONTINUED             : NO
 /
 / should be equal to the number of classes
 VARIABLES FOR 2D GRAPHIC PRINTOUTS              :
-'U,V,S,H,TA1'
-VARIABLES FOR 3D GRAPHIC PRINTOUTS	            : 
-'Z,U,V,W,TA1'
+'U,V,S,H,TA1,TA2'
+VARIABLES FOR 3D GRAPHIC PRINTOUTS	            :
+'Z,U,V,W,TA1,TA2'
 TIME STEP                                       : 120
 DURATION                                        : 86400
 GRAPHIC PRINTOUT PERIOD                         : 30
@@ -59,13 +60,14 @@ ORIGINAL HOUR OF TIME                           : 0;0;0
 /----------------------------------------------------------------------/
 /                           TRACERS                                    /
 /----------------------------------------------------------------------/
-NUMBER OF TRACERS                               : 1
-NAMES OF TRACERS                                : 'SALINITY'
-INITIAL VALUES OF TRACERS                       : 32
-PRESCRIBED TRACERS VALUES                       : 0;0
+NUMBER OF TRACERS                               : 2
+NAMES OF TRACERS                                :
+'SALINITY';
+'BACTERIA'
+INITIAL VALUES OF TRACERS                       : 32;0
+PRESCRIBED TRACERS VALUES                       : 0;0;0;0
 DENSITY LAW                                     : 2
 DAMPING FUNCTION                                : 3
-TRACERS VERTICAL PROFILES                       : 1
 /----------------------------------------------------------------------/
 /                       WIND CONDITIONS
 /----------------------------------------------------------------------/
