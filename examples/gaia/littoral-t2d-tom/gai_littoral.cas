@@ -13,7 +13,7 @@ TIME SERIES COORDINATES FILE = 'coordinate_gai.txt'
 / FRICTION
 /______________________
 /
-RATIO BETWEEN SKIN FRICTION AND MEAN DIAMETER = 3
+D90 SAND DIAMETER FOR ONLY ONE CLASS = 0.01
 /
 / INPUTS - OUTPUTS
 / ________________________________________
