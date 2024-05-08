@@ -1,6 +1,9 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
+TELEMAC-3D: fix chacteristics in spherical coordinates in 3D (UCONVC and VCONVC
+have to be updated with COSLAT only with this combo of 2 options)
+
 TELEMAC-3D: fix spherical coordinates in 3D (LONGITU was called twice)
 
 TELEMAC-2D: fix the initialisation of work arrays to 0 before calling VECTOR
