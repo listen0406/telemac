@@ -49,8 +49,8 @@
             IF (IKLE_LOC(I).EQ.ITMP) THEN
               IKLE_LOC(I) = IKLE(I)
               EXIT
-              ENDIF
-           ENDDO
+            ENDIF
+          ENDDO
         ENDDO
       ELSE
         !JUST COPY IN SERIAL

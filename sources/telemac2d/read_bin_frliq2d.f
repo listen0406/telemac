@@ -213,7 +213,7 @@
         Q(IPTFR) = VARVALUE(IPOB)
       ENDDO
       IF (.NOT.DEJA) THEN
-           DEJA  =.TRUE.
+        DEJA  =.TRUE.
       ENDIF
 
       DEALLOCATE(VARVALUE,STAT=IERR)
