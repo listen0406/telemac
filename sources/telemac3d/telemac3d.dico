@@ -8007,14 +8007,19 @@ AIDE1 =
 active tracers. The sediment is considered active with its own
 law by default. The possible choices are:
 \begin{itemize}
-\item 0: nothing (and sediment if present),
+\item 0: no variation of density with tracers such as temperature or
+salinity, but variation of density with sediment if present,
 \item 1: function of the temperature (and sediment if present),
 \item 2: function of the salinity (and sediment if present),
 \item 3: function of the temperature and salinity
 (and sediment if present),
 \item 4: user-defined BETA coefficients (and effect of the
          sediment with its own behaviour if present),
-\item 5: the sediment and other tracers are forced to be passive,
+\item 5: no variation of density. No tracer is considered to compute
+density (in particular temperature, salinity or sediment).
+Density is then constant, equal to the value given by
+\telkey{AVERAGE WATER DENSITY} (default = 1,025~kg/m$^3$).
+The sediment and other tracers are forced to be passive,
 \item 6: Jackett et al. 2006.
 \end{itemize}'
 /
