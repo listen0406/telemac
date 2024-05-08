@@ -172,7 +172,7 @@
             CALL CHECK_CALL(IERR,'RUN_SET_CONFIG_T2D')
 
             CALL RUN_READ_CASE_T2D(ID,CAS_FILE,DICO_FILE,.TRUE.,
-     &                             IERR,GAI_CAS_FILE,GAI_DICO_FILE)
+     &                   IERR,GAI_CAS_FILE,GAI_DICO_FILE,DUMMY,DUMMY)
             CALL CHECK_CALL(IERR,'RUN_READ_CASE_T2D')
             ! Get the name of the result file
             VARNAME = 'MODEL.RESULTFILE'

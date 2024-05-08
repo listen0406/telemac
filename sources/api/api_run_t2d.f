@@ -14,6 +14,7 @@
       USE DECLARATIONS_PARALLEL, ONLY : COMM
       USE BIEF_DEF, ONLY : IPID
       USE DECLARATIONS_SPECIAL
+      USE COUPLE_MOD
       IMPLICIT NONE
       PRIVATE
       ! COMMON VALUES TO DEFINE OUTPUT + LANGUAGE
@@ -26,7 +27,7 @@
       CHARACTER(LEN=24), PARAMETER :: CODE5='GAIA                    '
 !
       CHARACTER(LEN=MAXLENTMPDIR) PATH
-      LOGICAL CPL_GAIA
+      LOGICAL CPL_GAIA, CPL_WAC, CPL_TEL2TOM
 
 !
 ! List the public subroutines
@@ -86,17 +87,19 @@
       !!                        error id otherwise
       !>@param[in] GAIA_CAS Path to the gaia case file
       !>@param[in] GAIA_DICO Path to the gaia dictionary file
+      !>@param[in] WAC_CAS Path to the tomawac case file
+      !>@param[in] WAC_DICO Path to the tomawac dictionary file
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_READ_CASE_T2D_D(INST,CAS_FILE, DICO_FILE,INIT,
-     &                               IERR,GAIA_CAS,GAIA_DICO)
+     &                               IERR,GAIA_CAS,GAIA_DICO,WAC_CAS,WAC_DICO)
 !
         TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
         CHARACTER(LEN=250), INTENT(IN) :: CAS_FILE
         CHARACTER(LEN=250), INTENT(IN) :: DICO_FILE
         LOGICAL,            INTENT(IN) :: INIT
         INTEGER,            INTENT(OUT) :: IERR
-        CHARACTER(LEN=250), INTENT(IN) :: GAIA_CAS
-        CHARACTER(LEN=250), INTENT(IN) :: GAIA_DICO
+        CHARACTER(LEN=250), INTENT(IN) :: GAIA_CAS, WAC_CAS
+        CHARACTER(LEN=250), INTENT(IN) :: GAIA_DICO, WAC_DICO
 !
         CHARACTER(LEN=250) MOTCAR(INST%MAXKEYWORD)
         CHARACTER(LEN=250) FILE_DESC(4,INST%MAXKEYWORD)
@@ -124,6 +127,8 @@
 !-----------------------------------------------------------------------
 !
         CPL_GAIA = INCLUS(INST%COUPLING, 'GAIA')
+        CPL_WAC  = INCLUS(INST%COUPLING, 'TOMAWAC')
+        CPL_TEL2TOM  = INCLUS(INST%COUPLING, 'TOMAWAC2')
 
         IF(CPL_GAIA) THEN
 !
@@ -132,6 +137,14 @@
           CALL LECDON_GAIA(MOTCAR,FILE_DESC,PATH,NCAR,CODE1,
      &                     GAIA_CAS,GAIA_DICO)
         ENDIF
+        IF(CPL_WAC) THEN
+          CALL PRINT_HEADER(CODE3,CODE1)
+
+          CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,
+     &                     WAC_CAS,WAC_DICO)
+
+        ENDIF
+
       END SUBROUTINE RUN_READ_CASE_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -157,6 +170,40 @@
 !       ALLOCATES MEMORY
 !
         CALL POINT_TELEMAC2D
+
+!-----------------------------------------------------------------------
+
+        IF(CPL_WAC) THEN
+          IF(CPL_TEL2TOM) THEN
+            CALL INIT_COUPLE
+          ENDIF
+          CALL BIEF_OPEN_FILES(CODE3,INST%WAC_FILES,
+     &                         INST%MAXLU_WAC,
+     &                         PATH,NCAR,
+     &                         3,.TRUE.)
+
+!
+!         Resets telemac2d configuration
+!
+          CALL CONFIG_CODE(1)
+!
+!         Memory organisation
+!
+          CALL POINT_TOMAWAC
+          IF(CPL_TEL2TOM) THEN
+            CALL ADD_SENDER(INST%MESH,1)
+            CALL ADD_RECEIVER(INST%MESH_WAC,INST%WAC_FILES(INST%WACGEO),
+     &    'TEL2TOM         ',1,INST%NVARTEL2TOM)
+
+!     Sending data from tomawac to telemac
+            CALL ADD_SENDER(INST%MESH_WAC,2)
+            CALL ADD_RECEIVER(INST%MESH,INST%T2D_FILES(INST%T2DGEO),
+     &         'TOM2TEL         ',2,INST%NVARTOM2TEL)
+
+          ENDIF
+
+        ENDIF
+
 !
 !-----------------------------------------------------------------------
 !
@@ -291,6 +338,14 @@
         CALL BIEF_CLOSE_FILES(INST%T2D_FILES,
      &                        INST%MAXLU_T2D,.FALSE.)
 !
+        IF(CPL_WAC) THEN
+          CALL CONFIG_CODE(3)
+          CALL BIEF_CLOSE_FILES(INST%WAC_FILES,INST%MAXLU_WAC,.FALSE.)
+          IF(CPL_TEL2TOM) THEN
+            CALL END_COUPLE()
+          ENDIF
+          CALL DEALL_TOMAWAC()
+        ENDIF
         IF(CPL_GAIA) THEN
           CALL CONFIG_CODE(6)
           CALL BIEF_CLOSE_FILES(INST%GAI_FILES,INST%MAXLU_GAI,.FALSE.)

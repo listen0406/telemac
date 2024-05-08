@@ -41,6 +41,8 @@ def get_dico(name):
         module = "waqtel"
     elif name == "gaia":
         module = "gaia"
+    elif name == "wac":
+        module = "tomawac"        
     else:
         raise TelemacException("Unknow module short name: "+name)
 
@@ -228,6 +230,17 @@ class ApiModule():
         self.waqdico = get_dico("waq")
         if self.waqfile is not None:
             self.waq_cas = TelemacCas(self.waqfile, self.waqdico)
+            
+        # For tomawac    
+        try:
+            self.tomawac_file = self.cas.get("TOMAWAC STEERING FILE")
+        except TelemacException:
+            self.tomawac_file = None
+        if self.tomawac_file == '':
+            self.tomawac_file = None
+        self.tomawac_dico = get_dico("wac")
+        if self.tomawac_file is not None:
+            self.tomawac_cas = TelemacCas(self.tomawac_file, self.tomawac_dico)                        
 
         # run_set_config
         self.logger.debug('%d: starting run_set_config', self.rank)
@@ -256,6 +269,14 @@ class ApiModule():
                     self.partitionning_step(self.waq_cas, code="WAQ")
                     self.logger.debug("ending partitionning for %s",
                                       self.waqfile)
+                                      
+                # Tomawac partitioning
+                if self.tomawac_file is not None:
+                    self.logger.debug("starting partitionning for %s",
+                                      self.tomawac_file)
+                    self.partitionning_step(self.tomawac_cas, code="WAC")
+                    self.logger.debug("ending partitionning for %s",
+                                      self.tomawac_file)                                                                            
             self.comm.Barrier()
 
         # Array used for numbering in parallel
@@ -408,17 +429,22 @@ class ApiModule():
             waqdico = ' '*250 if self.waqdico is None else self.waqdico
             gaia_file = ' '*250 if self.gaia_file is None else self.gaia_file
             gaia_dico = ' '*250 if self.gaia_dico is None else self.gaia_dico
+            tomawac_file = ' '*250 if self.tomawac_file is None else self.tomawac_file
+            tomawac_dico = ' '*250 if self.tomawac_dico is None else self.tomawac_dico                       
             self._error = self._run_read_case(
                 self.my_id, self.casfile,
                 self.dicofile, init,
                 waqfile, waqdico,
-                gaia_file, gaia_dico)
+                gaia_file, gaia_dico,
+                tomawac_file, tomawac_dico)
         elif self.name == "t2d":
             self._error = self._run_read_case(
                 self.my_id, self.casfile,
                 self.dicofile, init,
                 gaia_cas=self.gaia_file,
-                gaia_dico=self.gaia_dico)
+                gaia_dico=self.gaia_dico,
+                wac_cas=self.tomawac_file,
+                wac_dico=self.tomawac_dico                
 
         else:
             self._error = self._run_read_case(self.my_id, self.casfile,
@@ -1237,6 +1263,13 @@ class ApiModule():
                     self.concatenation_step(self.waq_cas, code="WAQ")
                     self.logger.debug("ending concatenation for %s",
                                       self.waqfile)
+                #Tomawac concatenation
+                if self.tomawac_file is not None:
+                    self.logger.debug("starting concatenation for %s",
+                                      self.tomawac_file)
+                    self.concatenation_step(self.tomawac_cas, code="WAC")
+                    self.logger.debug("ending concatenation for %s",
+                                      self.tomawac_file)                                      
                 # This will remove all partionned files
                 self.cleanup()
             self.comm.Barrier()

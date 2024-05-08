@@ -781,11 +781,11 @@
 !
 !     NR OF VARIBLES SEND TO TOMAWAC
 !
-      INTEGER :: NVARTEL2TOM
+      INTEGER, TARGET :: NVARTEL2TOM
 !
 !     NR OF VARIBLES RECEIVED FROM TOMAWAC
 !
-      INTEGER :: NVARTOM2TEL
+      INTEGER, TARGET :: NVARTOM2TEL
 !
 !-----------------------------------------------------------------------
 !

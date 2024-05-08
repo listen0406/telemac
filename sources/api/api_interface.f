@@ -1077,17 +1077,20 @@
       !!                        error id otherwise
       !>@param[in] GAIA_CAS Path to the gaia case file
       !>@param[in] GAIA_DICO Path to the gaia dictionary file
+      !>@param[in] WAC_CAS Path to the tomawac case file
+      !>@param[in] WAC_DICO Path to the tomawac dictionary file
+
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_READ_CASE_T2D(ID,CAS_FILE, DICO_FILE,INIT,IERR,
-     &                             GAIA_CAS,GAIA_DICO)
+     &                             GAIA_CAS,GAIA_DICO,WAC_CAS,WAC_DICO)
 !
           INTEGER,            INTENT(IN) :: ID
           CHARACTER(LEN=250), INTENT(IN) :: CAS_FILE
           CHARACTER(LEN=250), INTENT(IN) :: DICO_FILE
           LOGICAL,            INTENT(IN) :: INIT
           INTEGER,            INTENT(OUT) :: IERR
-          CHARACTER(LEN=250), INTENT(IN) :: GAIA_CAS
-          CHARACTER(LEN=250), INTENT(IN) :: GAIA_DICO
+          CHARACTER(LEN=250), INTENT(IN) :: GAIA_CAS,WAC_CAS
+          CHARACTER(LEN=250), INTENT(IN) :: GAIA_DICO,WAC_DICO
 !
         INTEGER :: EXEC_POS
 !
@@ -1105,7 +1108,7 @@
         CALL RUN_READ_CASE_T2D_D(INSTANCE_LIST_T2D(ID),CAS_FILE,
      &                           DICO_FILE, INIT, IERR,
      &                           GAIA_CAS,
-     &                           GAIA_DICO)
+     &                           GAIA_DICO,WAC_CAS,WAC_DICO)
 !
       END SUBROUTINE RUN_READ_CASE_T2D
 !
