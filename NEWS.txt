@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+TELEMAC-3D: fix spherical coordinates in 3D (LONGITU was called twice)
+
 PYTHON: major improvement of the merge functionnality from run_telfile.py
 regarding performance and memory consumption.
 
