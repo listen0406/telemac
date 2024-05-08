@@ -1,6 +1,8 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
+TELEMAC-3D: fix spherical coordinates in 3D (LONGITU was called twice)
+
 TELEMAC-2D: fix the initialisation of work arrays to 0 before calling VECTOR
 for a few subroutines
 
