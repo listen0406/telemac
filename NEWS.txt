@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-3D: fix chacteristics in spherical coordinates in 3D (UCONVC and VCONVC
+have to be updated with COSLAT only with this combo of 2 options)
+
 TELEMAC-3D: fix spherical coordinates in 3D (LONGITU was called twice)
 
 PYTHON: major improvement of the merge functionnality from run_telfile.py
