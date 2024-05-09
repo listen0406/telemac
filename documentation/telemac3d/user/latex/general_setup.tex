@@ -445,7 +445,18 @@ the start time of the second simulation. By default, the start time of the
 second calculation is equal to the value of the last time step of restart file.
 This can be changed by using the logical keyword \telkey{INITIAL TIME SET TO
 ZERO} if the user wants to start from zero (default value is NO).
-\\
+
+When resuming a computation, if wanting to find maximum elevation and its
+associated time (with MAXZ, TMXZ for
+\telkey{VARIABLES FOR 2D GRAPHIC PRINTOUTS}), the user can set
+the keyword \telkey{USE MAXIMUM VALUES FROM PREVIOUS COMPUTATION FILE} with
+2 options:
+\begin{itemize}
+\item YES (= default): compute these maximum values from the
+\telkey{PREVIOUS COMPUTATION FILE} and current computation,
+\item NO: compute these maximum values only from the current computation
+(not taking into account the \telkey{PREVIOUS COMPUTATION FILE}).
+\end{itemize}
 
 It is also possible to resume a computation from a 2D results file. This is
 generally useful in river hydraulic offering the possibility to initialise the

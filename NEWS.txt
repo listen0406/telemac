@@ -1,6 +1,11 @@
 Latest changes
 ==============
 
+TELEMAC-3D: new keyword USE MAXIMUM VALUES FROM PREVIOUS COMPUTATION FILE
+to compute maximum values for variables MAXZ and TMXZ from a previous
+computation and the current computation or only from the current computation
+as done in TELEMAC-2D
+
 TELEMAC-3D: fix chacteristics in spherical coordinates in 3D (UCONVC and VCONVC
 have to be updated with COSLAT only with this combo of 2 options)
 

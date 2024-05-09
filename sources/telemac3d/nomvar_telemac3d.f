@@ -5,7 +5,7 @@
      &(TEXT3,TEXTP3,MNEMO,NTRAC,MAXTRA,NAMETRAC)
 !
 !***********************************************************************
-! TELEMAC3D   V8P5
+! TELEMAC3D   V9P0
 !***********************************************************************
 !
 !brief    GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
@@ -115,6 +115,7 @@
       TEXT3(33) = 'O2 SAT PERC     PERCENT         '
       TEXT3(34) = 'NUTILD SA       M2/S            '
       TEXT3(35) = 'VORTICITY       /S              '
+      TEXT3(36) = 'MAXZTMAXZ       M OR S          '
 !
 ! TEXTPR IS USED FOR READING PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -156,6 +157,7 @@
       TEXTP3(33) = 'O2 SAT PERC     PERCENT         '
       TEXTP3(34) = 'NUTILD SA       M2/S            '
       TEXTP3(35) = 'VORTICITY       /S              '
+      TEXTP3(36) = 'MAXZTMAXZ       M OR S          '
 !
 !-----------------------------------------------------------------------
 !
@@ -198,6 +200,7 @@
       TEXT3(33) = 'POURCENT SAT O2 PERCENT         '
       TEXT3(34) = 'NUTILD SA       M2/S            '
       TEXT3(35) = 'VORTICITE       /S              '
+      TEXT3(36) = 'MAXZTMAXZ       M OU S          '
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -238,12 +241,13 @@
       TEXTP3(33) = 'POURCENT SAT O2 PERCENT         '
       TEXTP3(34) = 'NUTILD SA       M2/S            '
       TEXTP3(35) = 'VORTICITE       /S              '
+      TEXTP3(36) = 'MAXZTMAXZ       M OU S          '
 !
       ENDIF
 !
 ! WHATEVER THE LANGUAGE: TRACERS
 !
-      NVAR_T3D = 35
+      NVAR_T3D = 36
       ADR_TRAC = NVAR_T3D + 1
       NEXT = ADR_TRAC
 !
@@ -315,6 +319,7 @@
       MNEMO(33)  = 'O2SAT   '
       MNEMO(34)  = 'NUTILD  '
       MNEMO(35)  = 'ROTAT   '
+      MNEMO(36)  = 'MAXZTMXZ'
 !
 !     MNEMO FOR TRACERS IS DONE ABOVE
 !

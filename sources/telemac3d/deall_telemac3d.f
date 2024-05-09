@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P5
+! TELEMAC3D   V9P0
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -332,6 +332,7 @@
       CALL BIEF_DEALLOBJ(PARAPLUIE)
       CALL BIEF_DEALLOBJ(MAXZ )
       CALL BIEF_DEALLOBJ(TMAXZ)
+      CALL BIEF_DEALLOBJ(MAXZTMAXZ)
 
       CALL BIEF_DEALLOBJ(FXH   )
       CALL BIEF_DEALLOBJ(FYH   )
