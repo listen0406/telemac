@@ -8,7 +8,6 @@ from data_manip.extraction.telemac_file import TelemacFile
 from utils.progressbar import ProgressBar
 
 
-
 def detecting_boundaries(connectivity_table, npoints):
     """
     Detect boundary points with the connectivity table
@@ -23,35 +22,45 @@ def detecting_boundaries(connectivity_table, npoints):
     @return bnd_points (np.array of shape (number of boundary points, 1)) a
     numpy array wich contains indexes of all boundary points of the mesh
     """
-    # Building adjacency list from connectivity table
-    adjacency_list = {i: [] for i in range(npoints)}
-    for row in connectivity_table:
-        for i in range(3):
-            adjacency_list[row[i]].extend(row[np.arange(3) != i])
+    # Initialize a neighbours list
+    neighbours_stack = np.vstack([connectivity_table[:, [0, 1, 2]],
+                                  connectivity_table[:, [1, 0, 2]],
+                                  connectivity_table[:, [2, 0, 1]]])
+
+    neighbours = defaultdict(list)
+    for neighbour in neighbours_stack:
+        neighbours[neighbour[0]].extend(neighbour[1:])
 
     buf = []
     connectivity_bnd_elt = []
 
-    pbar = ProgressBar(npoints)
-    for i in range(npoints):
-        pbar.update(i)
-        # Directly accessing the connections for each point
-        connections = adjacency_list[i]
+    div = (npoints - npoints % 10) // 10
+    if div == 0:
+        div = 1
 
-        uniq, count = np.unique(connections, return_counts=True)
+    for i in range(npoints):
+        if i % div == 0:
+            print(i // div * 10, '%')
+
+        connectivity_rows = neighbours[i]
+
+        uniq, count = np.unique(connectivity_rows, return_counts=True)
         temp = uniq[count == 1].tolist()
         buf.extend(temp)
 
-        if temp:
+        if temp != []:
+            # to handle overconstrained element
             if i in temp:
                 temp.remove(i)
             temp.append(i)
             connectivity_bnd_elt.append(temp)
 
-    pbar.finish()
+    buf = np.array(buf)
+    connectivity_bnd_elt = np.array(connectivity_bnd_elt)
+
     bnd_points = np.unique(buf)
 
-    return np.array(connectivity_bnd_elt), bnd_points
+    return connectivity_bnd_elt, bnd_points
 
 
 def detecting_boundaries_with_bnd_file(connectivity_bnd_table, bnd_points):
@@ -212,6 +221,7 @@ def sorting_boundaries(tel, bnd_points, connectivity_bnd_elt, global_ = False):
     @param tel (TelemacFile) a Telemac file
     @param bnd_points (np.array of shape (number of boundary points, 1)) a numpy
     array wich contains indexes of all boundary points of the mesh
+    @param global_ (bool) generate .cli for global meshes (default is False)
     @return connectivity_bnd_elt (numpy array of shape (number of boundary
     element, 3)) a numpy array which contains indexes of nodes constituting
     boundary elements (left, right and center nodes)
@@ -352,13 +362,15 @@ def write_gis_file(polygons, \
             shp.write(dict_poly)
 
 def extract_contour(tel_file_path, \
-                    bnd_file=None, ):
+                    bnd_file=None,
+                    global_ = False):
     """
     Generic function for extraction of contour from a mesh (with our without
     boundary file)
 
     @param tel_file_path (str) Path to the mesh file
     @param bnd_file (str) Path to the boundary file
+    @param global_ (bool) generate .cli for global meshes (default is False)
 
     @returns (list) List of polygons
     """
@@ -388,7 +400,7 @@ def extract_contour(tel_file_path, \
 
     print("Domain 1")
     boundaries_ordered, bnd_idx_left, bnd_elt_left = \
-        sorting_boundaries(tel, bnd_points, connectivity_bnd_elt)
+        sorting_boundaries(tel, bnd_points, connectivity_bnd_elt, global_=global_)
     domains.append(boundaries_ordered)
 
     i = 1
@@ -397,7 +409,7 @@ def extract_contour(tel_file_path, \
         print("Domain " + str(i))
 
         boundaries_ordered, bnd_idx_left, bnd_elt_left = \
-            sorting_boundaries(tel, bnd_idx_left, bnd_elt_left)
+            sorting_boundaries(tel, bnd_idx_left, bnd_elt_left, global_=global_)
         domains.append(boundaries_ordered)
 
     domains_bnd = []
