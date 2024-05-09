@@ -124,8 +124,7 @@ as only the 1st component was used
 TOMAWAC: Provide a unique file to read water depth AND current.
 This unique file is the one defined by CURRENT FILE keyword.
 
-PYTHON / PARTEL: added support for global meshes, for CLI creation
-(pretel/extract_contour.py) and PARALLELISATION (utils/partel.F).
+PYTHON: added CLI files export for global meshes (pretel/extract_contour.py)
 
 TOMAWAC: Correct the water depth at the initialisation of a hotstart in
 case TELEMAC-2D would provide a water depth null in its file. 

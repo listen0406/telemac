@@ -638,13 +638,6 @@
         ENDIF
       ENDDO
 !
-      DO I = 1, NPOIN
-        IRAND(I) = 0
-      ENDDO
-      DO I = 1, NPTFR
-        IRAND(NBOR(I)) = 1
-      ENDDO!
-!
       CALL COMPUTE_BOUNDARY_AND_INTERFACE(NPARTS,NDP_2D,NPOIN_P,
      &                                    NPTFR_P, ELELG,
      &                                    NELEM_P,IKLES,KNOGL,CUT_P,EF_I
