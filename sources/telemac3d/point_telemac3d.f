@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P5
+! TELEMAC3D   V9P0
 !***********************************************************************
 !
 !brief    ALLOCATES TELEMAC3D STRUCTURES.
@@ -843,6 +843,11 @@
         CALL BIEF_ALLVEC(1,TMAXZ,'TMAXZ ',IELMH,1,1 ,MESH2D)
       ELSE
         CALL BIEF_ALLVEC(1,TMAXZ,'TMAXZ ',0    ,1,0 ,MESH2D)
+      ENDIF
+      IF(SORG2D(35).OR.SORG2D(36)) THEN
+        CALL BIEF_ALLVEC(1, MAXZTMAXZ, 'MXZTMZ', IELM3, 1, 1, MESH3D)
+      ELSE
+        CALL BIEF_ALLVEC(1, MAXZTMAXZ, 'MXZTMZ', 0    , 1, 0, MESH3D)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1865,8 +1870,10 @@
       CALL ADDBLO(VARSO3,NU)
 ! 35 : ROTAT (K-OMEGA)
       CALL ADDBLO(VARSO3,ROTAT)
+! 36 : MAXZ AND TMAXZ
+      CALL ADDBLO(VARSO3,MAXZTMAXZ)
 !
-!     THE FOLLOWING ADDRESS FOR TRACERS IS ADR_TRAC = 35 (+1)
+!     THE FOLLOWING ADDRESS FOR TRACERS IS ADR_TRAC = 36 (+1)
 !     THIS NUMBER IS HARDCODED IN NOMVAR_TELEMAC3D
 !
       IF(NVAR_T3D.NE.VARSO3%N) THEN
