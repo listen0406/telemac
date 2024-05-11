@@ -78,6 +78,37 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         del cas
+        
+        #binary wind using new find variable. different mesh with spatial interpolation
+        self.add_study('vnv_7',
+                       'telemac2d',
+                       't2d_wind_txy-flex1.cas')
+                       
+        cas = TelemacCas('t2d_wind_txy-flex1.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_8',
+                       'telemac2d',
+                       't2d_wind_txy-flex1_par.cas',
+                       cas=cas)
+                       
+        del cas                       
+        
+        #binary wind using new find variable. same mesh
+        self.add_study('vnv_9',
+                       'telemac2d',
+                       't2d_wind_txy-flex2.cas')
+                       
+        cas = TelemacCas('t2d_wind_txy-flex2.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_10',
+                       'telemac2d',
+                       't2d_wind_txy-flex2_par.cas',
+                       cas=cas)
+                       
+        del cas        
+
 
 
 
@@ -142,6 +173,41 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_4:T2DRES',
                             'vnv_6:T2DRES',
                             eps=[1.e-15])
+                            
+        # new find variable method, different mesh with spatial interpolation.                                                 
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_7:T2DRES',
+                            'f2d_wind_txy1.slf',
+                            eps=[1.e-5])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_8:T2DRES',
+                            'f2d_wind_txy1.slf',
+                            eps=[1.e-5])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_7:T2DRES',
+                            'vnv_8:T2DRES',
+                            eps=[1.e-5])                            
+                            
+        # new find variable method, using same mesh.                     
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_9:T2DRES',
+                            'f2d_wind_txy_bin.slf',
+                            eps=[1.e-5])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_10:T2DRES',
+                            'f2d_wind_txy_bin.slf',
+                            eps=[1.e-5])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_9:T2DRES',
+                            'vnv_10:T2DRES',
+                            eps=[1.e-5])
+
+
+
 
 
     def _post(self):
