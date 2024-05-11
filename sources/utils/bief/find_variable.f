@@ -86,8 +86,7 @@
       INTEGER, DIMENSION(6) :: DATE
       DOUBLE PRECISION :: OFFSET_FILE
       DOUBLE PRECISION :: TIME_FULL
-      INTEGER :: FILEIND, I1,I2,I3
-      DOUBLE PRECISION :: W1,W2,WS3
+      INTEGER :: FILEIND
       LOGICAL :: TIME_MATCHES, UPDATE_DATA, GET_TIME_LIMS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -112,7 +111,6 @@
         ENDIF
 
         IF (PRESENT(FILEOBJ)) THEN
-          CALL FIND_VARIABLE_OBJ_PREPARE(FILEOBJ,N,VAR_NAME,FILEIND)
           IF (.NOT.FILEOBJ%IS_INITIALIZED) THEN
             IF (PRESENT(MESH)) THEN
               CALL FIND_VARIABLE_PREPARE(FILEOBJ,MESH)
@@ -123,8 +121,9 @@
           ELSE
             GET_TIME_LIMS = .FALSE.
           ENDIF
+          CALL FIND_VARIABLE_OBJ_PREPARE(FILEOBJ,N,VAR_NAME,FILEIND)
         ELSE
-          GET_TIME_LIMS = .FALSE.
+          GET_TIME_LIMS = .TRUE.
         ENDIF
 
 
@@ -165,11 +164,19 @@
           IF (PRESENT(FILEOBJ)) THEN
             FILEOBJ%TIME_FIRST = TIME1
             FILEOBJ%TIME_LAST  = TIME2
+            FILEOBJ%REC_NEW(FILEIND) =  -1
+            FILEOBJ%TIME_NEW(FILEIND) =-HUGE(0.0D0)
           ENDIF
         ELSE
         ! in this case the file limits are in file_obj
-          TIME1 = FILEOBJ%TIME_FIRST
-          TIME2 = FILEOBJ%TIME_LAST
+          IF (PRESENT(FILEOBJ)) THEN
+            TIME1 = FILEOBJ%TIME_FIRST
+            TIME2 = FILEOBJ%TIME_LAST
+          ELSE
+         !this should newer happen
+           WRITE (LU,*) 'SOMETHING IS SERIOUSLY WRONG'
+           CALL PLANTE(1)
+          ENDIF
         ENDIF
 
 !
@@ -189,7 +196,8 @@
 !----------------------------------------------------------------------
         IF (PRESENT(FILEOBJ)) THEN
           !find the correct record
-          RECORD2 = FILEOBJ%REC_NEW(FILEIND)
+          RECORD2 = FILEOBJ%REC_NEW( FILEIND)
+          TIME2   = FILEOBJ%TIME_NEW(FILEIND)
 
           DO WHILE ((TIME2.LT.TIME_FULL).AND.
      &             (ABS(TIME2-TIME_FULL).GT.EPS))
