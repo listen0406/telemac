@@ -15,6 +15,7 @@
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_GAIA
+      USE FIND_VARIABLE_ROUTINES, ONLY : FIND_VARIABLE_CLEAN
 !
       IMPLICIT NONE
 
@@ -332,6 +333,8 @@
       DEALLOCATE(NUM_ISAND_ICLA)
       DEALLOCATE(NUM_ICLA_ISAND)
       DEALLOCATE(NUM_ISUSP_ICLA)
+      
+      CALL FIND_VARIABLE_CLEAN(GAI_FILES,MAXLU_GAI)
 !
 !-----------------------------------------------------------------------
 !

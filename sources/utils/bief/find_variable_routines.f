@@ -425,7 +425,7 @@
                     SUBROUTINE FIND_VARIABLE_GET_DATA
 !                   *********************************
 !
-     &(FILEOBJ,VAR_NAME,RECORD,RES,NPOIN)
+     &(FILEOBJ,VAR_NAME,RECORD,RES,NPOIN,IERR_OUT)
 !
 !***********************************************************************
 ! HERMES   V7P2
@@ -448,6 +448,7 @@
       INTEGER,  INTENT(IN)              :: NPOIN,RECORD
       CHARACTER(LEN=16), INTENT(IN)     :: VAR_NAME
       DOUBLE PRECISION,  INTENT(INOUT)  :: RES(NPOIN)
+      INTEGER, OPTIONAL,  INTENT(OUT)    :: IERR_OUT
 
 !--------------------------------------------------------------
 
@@ -486,16 +487,20 @@
        !No spatial interpolation
         CALL GET_DATA_VALUE(FFORMAT,FID,RECORD,
      &    VAR_NAME,RES,NPOIN,IERR)
-        CALL CHECK_CALL(IERR,
+        IF (PRESENT(IERR_OUT)) THEN
+          IERR_OUT=IERR
+        ELSE
+          CALL CHECK_CALL(IERR,
      &     'FIND_VARIABLE_GET_DATA:REC')
+        ENDIF
       ENDIF
 
       RETURN
-      
+
 
 
       END SUBROUTINE
-      
+
 !----------------------------------------------------------------------
 
 

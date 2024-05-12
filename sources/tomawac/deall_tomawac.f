@@ -18,6 +18,7 @@
       USE OUT_HISTORY, ONLY : OUTHIST_END
       USE DECLARATIONS_TOMAWAC
       USE SURFACE_ROLLER, ONLY : END_SURF_ROL
+      USE FIND_VARIABLE_ROUTINES, ONLY : FIND_VARIABLE_CLEAN
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -387,6 +388,8 @@
 !     OUT_HISTORY
 !
       CALL OUTHIST_END()
+      
+      CALL FIND_VARIABLE_CLEAN(WAC_FILES,MAXLU_WAC)
 !
 !***********************************************************************
 !
