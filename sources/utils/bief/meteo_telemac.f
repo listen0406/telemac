@@ -336,10 +336,8 @@
       METEO_DEJA(2) = .FALSE.
       NPOINB = 0
       IF( FILES(ATMFILEB)%NAME(1:1).NE.' ' ) THEN
-        IF(.NOT.FREEATMO) theN
-          CALL INIT_FIC_BINARY( FILES,ATMFILEB )
-          !INITIALIZE FOR SPATIAL INTERPOLATION
-          CALL FIND_VARIABLE_PREPARE(FILES(ATMFILEB),MESH,.FALSE.)
+        IF(.NOT.FREEATMO) THEN
+          CALL INIT_FIC_BINARY( FILES,ATMFILEB, MESH)
         ENDIF
         METEO_DEJA(2) = .TRUE.
       ENDIF
@@ -1255,7 +1253,7 @@
                     SUBROUTINE INIT_FIC_BINARY
 !                   **************************
 !
-     &( FILES,ATMFILEB )
+     &( FILES,ATMFILEB,MESH)
 !
 !***********************************************************************
 ! BIEF   V8P5
@@ -1271,12 +1269,14 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ATMFILEA       |-->| LOGICAL UNIT OF ASCII FILE FOR METEO
 !| FILES          |-->| ARRAYS OF ALL FILES
+!| MESH           |-->| THE MESH AT WHICH THE DATA IS NEEDED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
       IMPLICIT NONE
 !
       TYPE(BIEF_FILE),     INTENT(IN) :: FILES(*)
+      TYPE(BIEF_MESH),     INTENT(IN) :: MESH
       INTEGER,             INTENT(IN) :: ATMFILEB
 !
       INTEGER :: I,J, NFIC, IERR
@@ -1318,6 +1318,14 @@
       CALL GET_MESH_NPOIN(NFMT,NFIC,TRIANGLE_ELT_TYPE,NPOINB,IERR)
       CALL CHECK_CALL
      &  (IERR,"METEO,INIT_FIC_BINARY: GET_MESH_NPOIN")
+      !INTERPOLATION IS USED
+      IF (MESH%NPOIN.NE.NPOINB) THEN
+        NPOINB = MESH%NPOIN
+        !INTERPOLATION DATA LATER DEFINED IN FIND_VARIABLE_PREPARE
+      ENDIF
+      !INITIALIZE FOR SPATIAL INTERPOLATION
+      CALL FIND_VARIABLE_PREPARE(METEO_FILES(2),MESH,.FALSE.)
+
 !
 !     __________________________________________________________________
 !     FIND OUT WHAT VARIABLES ARE GIVEN IN THE FILE
@@ -1375,8 +1383,8 @@
       ITIMEB1 = 1
       ITIMEB2 = 1
       DO I = 1,NVALUEB
-        CALL GET_DATA_VALUE
-     &    (NFMT,NFIC,ITIMEB1-1,CHOIX(I),VALUEB0,NPOINB,IERR)
+        CALL FIND_VARIABLE_GET_DATA(METEO_FILES(2),CHOIX(I),ITIMEB1-1,
+     &       VALUEB0,NPOINB,IERR)
         CALL CHECK_CALL
      &    (IERR,'METEO,INIT_FIC_BINARY:GET_DATA_VALUE:CHOIX')
         DO J = 1,NPOINB
@@ -1389,8 +1397,8 @@
       IF( NTIMEB.GT.1 )THEN
         ITIMEB2 = 1
         DO I = 1,NVALUEB
-          CALL GET_DATA_VALUE
-     &      (NFMT,NFIC,ITIMEB2-1,CHOIX(I),VALUEB0,NPOINB,IERR)
+          CALL FIND_VARIABLE_GET_DATA(METEO_FILES(2),CHOIX(I),ITIMEB2-1,
+     &       VALUEB0,NPOINB,IERR)
           CALL CHECK_CALL
      &      (IERR,'METEO,INIT_FIC_BINARY:GET_DATA_VALUE:CHOIX')
           DO J = 1,NPOINB
@@ -1818,8 +1826,6 @@
         DO I = 1,NVALUEB
           CALL FIND_VARIABLE_GET_DATA(METEO_FILES(2),CHOIX(I),ITIMEB2-1,
      &       VALUEB0,NPOINB,IERR)
-!          CALL GET_DATA_VALUE
-!     &      (NFMT,NFIC,ITIMEB2-1,CHOIX(I),VALUEB0,NPOINB,IERR)
           CALL CHECK_CALL
      &      (IERR,'METEO,INIT_FIC_BINARY:GET_DATA_VALUE:CHOIX')
           DO J = 1,NPOINB

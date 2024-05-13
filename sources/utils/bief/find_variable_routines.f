@@ -487,12 +487,12 @@
        !No spatial interpolation
         CALL GET_DATA_VALUE(FFORMAT,FID,RECORD,
      &    VAR_NAME,RES,NPOIN,IERR)
-        IF (PRESENT(IERR_OUT)) THEN
-          IERR_OUT=IERR
-        ELSE
           CALL CHECK_CALL(IERR,
      &     'FIND_VARIABLE_GET_DATA:REC')
-        ENDIF
+      ENDIF
+      !prepare output
+      IF (PRESENT(IERR_OUT)) THEN
+        IERR_OUT=IERR
       ENDIF
 
       RETURN
