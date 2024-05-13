@@ -543,21 +543,27 @@ files: bief_def.f
   segbor.f
   almesh.f
   bief_allvec_in_block.f
+  couple_mod.F
   config_code.f
   outbief.f
   out_history.F90
   gregtim.f
   jultim.f
+  char_gauss.f
+  ad_solve.F
+  char_weak.F
+  cg1112.f
+  cg1113.f
+  chgdis.f
+  gtsh11.f
+  gtsh41.f
+  charac.f
   addtracer.f
   check_sortgai.f
-  couple_mod.F
   somme.f
   bief_sum.f
   dots.f
   bilant.f
-  cg1112.f
-  cg1113.f
-  chgdis.f
   ovbd.f
   osbd.f
   global_to_local_point.f
@@ -565,12 +571,6 @@ files: bief_def.f
   cflp11.f
   cflp12.f
   cflpsi.f
-  char_gauss.f
-  ad_solve.F
-  char_weak.F
-  gtsh11.f
-  gtsh41.f
-  charac.f
   flux_ef_vf.f
   positive_depths_eria.f
   mult_interface_seg.f
@@ -1411,6 +1411,10 @@ files: declarations_tomawac.f
   totnrj.f
   wnscou.f
   surface_roller.f
+  deall_tomawac.f
+  nomvar_tomawac.f
+  lecdon_tomawac.f
+  point_tomawac.f
   user_anamar.f
   anamar.f
   user_current.f
@@ -1530,10 +1534,6 @@ files: declarations_tomawac.f
   windiss3.f
   wipj.f
   wac.F
-  deall_tomawac.f
-  nomvar_tomawac.f
-  lecdon_tomawac.f
-  point_tomawac.f
 
 [waqtel]
 path: <root>|sources|waqtel

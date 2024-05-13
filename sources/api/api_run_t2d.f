@@ -91,7 +91,7 @@
       !>@param[in] WAC_DICO Path to the tomawac dictionary file
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_READ_CASE_T2D_D(INST,CAS_FILE, DICO_FILE,INIT,
-     &                               IERR,GAIA_CAS,GAIA_DICO,WAC_CAS,WAC_DICO)
+     &                        IERR,GAIA_CAS,GAIA_DICO,WAC_CAS,WAC_DICO)
 !
         TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
         CHARACTER(LEN=250), INTENT(IN) :: CAS_FILE
@@ -138,7 +138,7 @@
      &                     GAIA_CAS,GAIA_DICO)
         ENDIF
         IF(CPL_WAC) THEN
-          CALL PRINT_HEADER(CODE3,CODE1)
+          CALL PRINT_HEADER(CODE2,CODE1)
 
           CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,
      &                     WAC_CAS,WAC_DICO)
@@ -177,7 +177,7 @@
           IF(CPL_TEL2TOM) THEN
             CALL INIT_COUPLE
           ENDIF
-          CALL BIEF_OPEN_FILES(CODE3,INST%WAC_FILES,
+          CALL BIEF_OPEN_FILES(CODE2,INST%WAC_FILES,
      &                         INST%MAXLU_WAC,
      &                         PATH,NCAR,
      &                         3,.TRUE.)
