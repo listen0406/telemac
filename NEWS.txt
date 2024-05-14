@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+PYTHON: fix HERMES Python extension module generation with older versions of
+F2PY, such as 1.19 or 1.20.
+
 TELEMAC-3D: new keyword USE MAXIMUM VALUES FROM PREVIOUS COMPUTATION FILE
 to compute maximum values for variables MAXZ and TMXZ from a previous
 computation and the current computation or only from the current computation

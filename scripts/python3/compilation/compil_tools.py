@@ -746,12 +746,20 @@ def f77_to_f90(input_file, output_file):
                 else:
                     cont_char_added = False
 
-            if line_num > 0:
+            if line_num > 1 and not cont_char_added:
                 f90_file.write('\n')
 
-            # Keep comments and preprocessor directives
+            # Keep comments and preprocessor directives, except subroutine
+            # decorators (e.g. "!                *********************"")
             if line[0] == '!' or line[0] == '#':
-                f90_file.write(line[:-1])
+                if (
+                    line_num > 0 or not re.search(r"^!\s*\*", line)
+                ) and not cont_char_added:
+                    f90_file.write(line[:-1])
+                    if line_num == 0:
+                        f90_file.write('\n')
+                else:
+                    continue
             # Keep labels (just remove the trailing spaces after the label)
             elif line[0].isdigit():
                 label = line[:6].rstrip()
@@ -763,12 +771,7 @@ def f77_to_f90(input_file, output_file):
             # since the subroutine is sometimes followed by comments
             elif re.search( r'^\s*SUBROUTINE\s+(\S+)\s*', line) and \
                ')' not in line:
-                if line[6] == 'S':
-                    # Remove the first 6 columns for API subroutines
-                    f90_file.write(f'{line[6:-1]} &')
-                else:
-                    # Don't do this for usual subroutines
-                    f90_file.write(f'{line[:-1]} &')
+                f90_file.write(f'{line[:-1]} &'.lstrip())
                 cont_char_added = True
             # Remove the first 6 columns in other cases
             else:
