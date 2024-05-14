@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+PYTHON: use HOMETEL in get_dico from telemac_cas.py when CFGS is not
+initialised.
+
 PYTHON: fix HERMES Python extension module generation with older versions of
 F2PY, such as 1.19 or 1.20.
 
