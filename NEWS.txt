@@ -1,6 +1,9 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
+PYTHON: fix HERMES Python extension module generation with older versions of
+F2PY, such as 1.19 or 1.20.
+
 TELEMAC-3D: fix chacteristics in spherical coordinates in 3D (UCONVC and VCONVC
 have to be updated with COSLAT only with this combo of 2 options)
 
