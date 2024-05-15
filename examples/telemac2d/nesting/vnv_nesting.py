@@ -28,9 +28,19 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('vnv_0',
                        'telemac2d',
                        't2d_01largeScale.cas')
-        
-        # scalar mode nested run
+
+        # parallel mode generate boundaries
+        cas = TelemacCas('t2d_01largeScale.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
         self.add_study('vnv_1',
+                       'telemac2d',
+                       't2d_01largeScale_par.cas',
+                       cas=cas)
+
+        del cas        
+        # scalar mode nested run
+        self.add_study('vnv_2',
                        'telemac2d',
                        't2d_02smallScale.cas')
 
@@ -39,7 +49,7 @@ class VnvStudy(AbstractVnvStudy):
         cas = TelemacCas('t2d_02smallScale.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
-        self.add_study('vnv_2',
+        self.add_study('vnv_3',
                        'telemac2d',
                        't2d_02smallScale_par.cas',
                        cas=cas)
@@ -52,19 +62,31 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
 
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_1:T2DRES',
-                            'f2d_2d_small2d.slf',
+        # Comparison of time series files
+        self.check_epsilons('vnv_0:T2DHI1',
+                            'obc_t2d_2d.slf',
                             eps=1.E-6)
+        self.check_epsilons('vnv_1:T2DHI1',
+                            'obc_t2d_2d.slf',
+                            eps=1.E-6)
+        self.check_epsilons('vnv_0:T2DHI1',
+                            'vnv_1:T2DHI1',
+                            eps=1.E-6)
+
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_2d_small2d.slf',
                             eps=1.E-6)
 
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_3:T2DRES',
+                            'f2d_2d_small2d.slf',
+                            eps=1.E-6)
+
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_1:T2DRES',
-                            'vnv_2:T2DRES',
+        self.check_epsilons('vnv_2:T2DRES',
+                            'vnv_3:T2DRES',
                             eps=1.E-6)
 
     def _post(self):
