@@ -41,7 +41,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER         , INTENT(IN)    :: NPOIN2,NPLAN,MEXT
-      DOUBLE PRECISION, INTENT(IN)    :: KPE,I0,IK,SECCHI,ZPROP(*)
+      DOUBLE PRECISION, INTENT(IN)    :: KPE,I0,IK,SECCHI(NPOIN2),
+     &  ZPROP(*)
       TYPE(BIEF_OBJ)  , INTENT(IN)    :: TRR
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: EFF,T1,T2,T3
 !   LOCAL VARIABLES
@@ -68,8 +69,9 @@
 !
       IF(MEXT.EQ.1)THEN
 !       ATKINS METHOD
-        CC=1.7D0/MAX(SECCHI,EPS)
-        CALL OS( 'X=C     ' ,X=T1,       C=CC  )
+        DO I=1,NPOIN2
+          T1%R(I)=1.7D0/MAX(SECCHI(I),EPS)
+        ENDDO
       ELSEIF(MEXT.EQ.2)THEN
 !       MOSS METHOD
         CALL OS( 'X=CY     ' ,X=T1,Y=TRR,C=MOSS)

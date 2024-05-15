@@ -29,7 +29,8 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_WAQTEL,ONLY:K2,RAYEFF,WAQPROCESS,RAYAED2,
-     &                             DEJA_SW,DEJA_CA,RS,BTABOF
+     &                             DEJA_SW,DEJA_CA,RS,BTABOF,ZSD_FLD,
+     &                             WAQ_FILES,WAQGEO,ZSD
       USE INTERFACE_WAQTEL, EX_POINT_WAQTEL => POINT_WAQTEL
 !
       IMPLICIT NONE
@@ -40,6 +41,8 @@
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH2D
       TYPE(BIEF_MESH), INTENT(INOUT),OPTIONAL :: MESH3D
       INTEGER,         INTENT(IN   ),OPTIONAL :: IELM3
+      
+      INTEGER :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -105,6 +108,18 @@
         CALL BIEF_ALLVEC(1, RS,    'RS    ', 0,1,0,MESH2D)
         CALL BIEF_ALLVEC(1, BTABOF,'BTABOF', 0,1,0,MESH2D)
       ENDIF
+
+      CALL BIEF_ALLVEC(1,ZSD_FLD   ,'ZSDFLD',IELM1,1,1,MESH2D)
+      !read zsd
+       CALL FIND_VARIABLE(WAQ_FILES(WAQGEO)%FMT,
+     &         WAQ_FILES(WAQGEO)%LU,'SECCHI DEPTH    ',
+     &     ZSD_FLD%R,MESH2D%NPOIN,IERR)
+       IF  (IERR.NE.0) THEN
+         CALL OS('X=C     ',X= ZSD_FLD,C = ZSD)
+         WRITE (LU,*) 'USING SECCHI DEPTH FROM WAQCAS'
+       ELSE
+         WRITE (LU,*) 'USING SECCHI DEPTH FROM WAQGEO'
+       ENDIF
 !
 !-----------------------------------------------------------------------
 !
