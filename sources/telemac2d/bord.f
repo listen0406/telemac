@@ -436,7 +436,7 @@
               ENDIF
             ENDIF
           ENDDO ! K
-          !Overwrite in case of boundary boundary conditions
+          !Overwrite in case of binary boundary conditions
           DO K=1,NPTFR
             IF(LITBOR%ADR(ITRAC)%P%I(K).EQ.KENT.AND.READ_BIN(K)) THEN
               TBOR%ADR(ITRAC)%P%R(K) = T1%R(K)
