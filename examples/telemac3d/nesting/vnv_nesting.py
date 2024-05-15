@@ -28,9 +28,19 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('vnv_0',
                        'telemac3d',
                        't3d_01largeScale.cas')
+
+        cas = TelemacCas('t3d_01largeScale.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_1',
+                       'telemac3d',
+                       't3d_01largeScale_par.cas',
+                       cas=cas)
+        
+        del cas        
         
         # scalar mode nested run 2dd boundaries
-        self.add_study('vnv_1',
+        self.add_study('vnv_2',
                        'telemac3d',
                        't3d_02smallScale_2dObc.cas')
 
@@ -39,7 +49,7 @@ class VnvStudy(AbstractVnvStudy):
         cas = TelemacCas('t3d_02smallScale_2dObc.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
-        self.add_study('vnv_2',
+        self.add_study('vnv_3',
                        'telemac3d',
                        't3d_02smallScale_2dObc_par.cas',
                        cas=cas)
@@ -47,7 +57,7 @@ class VnvStudy(AbstractVnvStudy):
         del cas
         
         # scalar mode nested run 3d boundaries
-        self.add_study('vnv_3',
+        self.add_study('vnv_4',
                        'telemac3d',
                        't3d_02smallScale_3dObc.cas')
 
@@ -56,7 +66,7 @@ class VnvStudy(AbstractVnvStudy):
         cas = TelemacCas('t3d_02smallScale_3dObc.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
-        self.add_study('vnv_4',
+        self.add_study('vnv_5',
                        'telemac3d',
                        't3d_02smallScale_3dObc_par.cas',
                        cas=cas)
@@ -70,34 +80,55 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_1:T3DRES',
-                            'f3d_3d_small2d.slf',
+        self.check_epsilons('vnv_0:T3DHI2',
+                            'obc_t3d_2d.slf',
                             eps=1.E-6)
+        self.check_epsilons('vnv_0:T3DHI3',
+                            'obc_t3d_3d.slf',
+                            eps=1.E-6)
+        self.check_epsilons('vnv_1:T3DHI2',     
+                            'obc_t3d_2d.slf',
+                            eps=1.E-6)
+        self.check_epsilons('vnv_1:T3DHI3',
+                            'obc_t3d_3d.slf',
+                            eps=1.E-6)                            
+        self.check_epsilons('vnv_0:T3DHI2',
+                            'vnv_1:T3DHI2',
+                            eps=1.E-6)
+        self.check_epsilons('vnv_0:T3DHI3',
+                            'vnv_1:T3DHI3',
+                            eps=1.E-6)                            
+
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DRES',
                             'f3d_3d_small2d.slf',
                             eps=1.E-6)
 
-        # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_1:T3DRES',
-                            'vnv_2:T3DRES',
-                            eps=1.E-6)
-                            
-
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T3DRES',
-                            'f3d_3d_small3d.slf',
+                            'f3d_3d_small2d.slf',
                             eps=1.E-6)
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_2:T3DRES',
+                            'vnv_3:T3DRES',
+                            eps=1.E-6)
+                            
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:T3DRES',
                             'f3d_3d_small3d.slf',
                             eps=1.E-6)
 
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_5:T3DRES',
+                            'f3d_3d_small3d.slf',
+                            eps=1.E-6)
+
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_3:T3DRES',
-                            'vnv_4:T3DRES',
+        self.check_epsilons('vnv_4:T3DRES',
+                            'vnv_5:T3DRES',
                             eps=1.E-6)                            
 
     def _post(self):
