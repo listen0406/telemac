@@ -83,12 +83,14 @@
 !
         DO ITRAC=1,NTRAC
           S0TA%ADR(ITRAC)%P%TYPR='Q'
-          S1TA%ADR(ITRAC)%P%TYPR='0'
+          S1TA%ADR(ITRAC)%P%TYPR='Q'
         ENDDO
-!
+!       
         DO IDX=1,NPOIN3
           S0TA%ADR(1)%P%R(IDX) = 
      &    MYSOURCETERM(X3%R(IDX),Y3%R(IDX),Z3%R(IDX))
+!          S1TA%ADR(1)%P%R(IDX) = 
+!     &    MYSOURCETERM(X3%R(IDX),Y3%R(IDX),Z3%R(IDX))
         ENDDO 
 !       EXAMPLE OF RADIOACTIVE DECAY E**(-KT) ON FIRST TRACER, HERE C=K
 !

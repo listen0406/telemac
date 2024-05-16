@@ -7,11 +7,11 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-FORTRAN FILE                    ='user_fortran'
-BOUNDARY CONDITIONS FILE        = geo_carre0.cli
-GEOMETRY FILE                   = geo_carre0.slf
-3D RESULT FILE                  = r3d_carre0.slf
-2D RESULT FILE                  = r2d_carre0.slf
+FORTRAN FILE                    = 'user_fortran'
+BOUNDARY CONDITIONS FILE        = geo_carre3.cli
+GEOMETRY FILE                   = geo_carre3.slf
+3D RESULT FILE                  = r3d_carre3.slf
+2D RESULT FILE                  = r2d_carre3.slf
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS
@@ -29,7 +29,7 @@ VARIABLES FOR 2D GRAPHIC PRINTOUTS : 'U,V,H,S,B,TA*'
 VARIABLES FOR 3D GRAPHIC PRINTOUTS : 'Z,U,V,W,TA*'
 
 TIME STEP = 0.01
-DURATION = 2
+DURATION = 1
 
 GRAPHIC PRINTOUT PERIOD : 1
 LISTING PRINTOUT PERIOD : 1
@@ -72,8 +72,25 @@ SOLVER FOR DIFFUSION OF TRACERS   = 1
 /     PHYSIQUE
 /----------------------------------------------------------------------/
 
-LAW OF BOTTOM FRICTION = 0
-/NON-HYDROSTATIC VERSION = YES
+LAW OF BOTTOM FRICTION     = 0
+/NON-HYDROSTATIC VERSION    = YES
+/DENSITY LAW                = 1
+
+/----------------------------------------------------------------------/
+/     VISCOSITY
+/----------------------------------------------------------------------/
+/ 1 = "CONSTANT VISCOSITY"
+HORIZONTAL TURBULENCE MODEL  = 1
+VERTICAL TURBULENCE MODEL    = 1
+
+/ VALUES OF THE CONSTANT DIFFUSION COEFF ALONG HORIZONTAL AND VERTICAL FOR VELOCITIES:
+COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES = 1.
+COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES   = 1.
+
+/ VALUES OF THE CONSTANT DIFFUSION COEFF ALONG HORIZONTAL AND VERTICAL FOR TRACERS:
+COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACERS  = 1.
+COEFFICIENT FOR VERTICAL DIFFUSION OF TRACERS    = 1.
+
 
 /----------------------------------------------------------------------/
 /     VELOCITY

@@ -1,0 +1,16 @@
+ lc    /  nbLayers  /      2D      /   nbNode 2D    /     3D      / nbNode 3D 
+0.115  /     10     /  Carre0.msh  /      973       /  Cube0.msh  /   10703
+0.1    /     20     /  Carre1.msh  /     1265       /  Cube1.msh  /   26565 
+0.085  /     30     /  Carre2.msh  /     1680       /  Cube2.msh  /   52080
+0.07   /     40     /  Carre3.msh  /     2448       /  Cube3.msh  /  100368
+
+ATTENTION, ici nblayers est la valeur du paramètre dans le fichier ExtrudeCarre.geo
+Il indique le nombre de plan supplémentaire dans le maillage 3D.
+Il y a donc nbLayers + 1 plan 2D dans le maillage 3D, le maillage 2D initiale + les nblayers autres
+Il faut en prendre compte dans l'écriture du fichier.cas pour Telemac-3D
+
+Également on s'est assuré que le maillage 2D correspondent bien au plan le plus élevé suivant l'axe z.
+On a donc extrudé suivant l'axe -z, i.e, vers le bas. 
+
+
+  
