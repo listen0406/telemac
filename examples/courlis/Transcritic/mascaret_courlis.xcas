@@ -187,14 +187,14 @@
         <pasImpression>10</pasImpression>
       </pasStockage>
       <resultats>
-        <fichResultat>mascaret_canal2cm.opt</fichResultat>
+        <fichResultat>canal2cm.opt</fichResultat>
         <postProcesseur>2</postProcesseur>
       </resultats>
       <listing>
-        <fichListing>mascaret_canal2cm.lis</fichListing>
+        <fichListing>canal2cm.lis</fichListing>
       </listing>
       <fichReprise>
-        <fichRepriseEcr>mascaret_canal2cm.rep</fichRepriseEcr>
+        <fichRepriseEcr>canal2cm.rep</fichRepriseEcr>
       </fichReprise>
       <rubens>
         <ecartInterBranch>1.0</ecartInterBranch>
