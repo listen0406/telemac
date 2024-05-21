@@ -1077,6 +1077,7 @@ class Telemac2DStudy(object):
             else:
                 self.mesh_tri = None
                 self.t2d_mtri = -1
+            self.t2d.global_tri_onroot = self.t2d_mtri
             self.t2d_zref = self.t2d.mpi_get_array('MODEL.BOTTOMELEVATION', root=0)
 
         # Selafin output settings
