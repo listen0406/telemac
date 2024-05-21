@@ -1,6 +1,10 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
+TELEMAC-3D: fix vertical diffusion with hydrostatic inconsistencies filter.
+The vertical diffusion must be taken into account in inconsistent elements, 
+otherwise the bottom friction is not taken into account correctly
+
 PYTHON: fix HERMES Python extension module generation with older versions of
 F2PY, such as 1.19 or 1.20.
 
