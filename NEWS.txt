@@ -1,6 +1,10 @@
 Latest changes
 ==============
 
+TELEMAC-3D: fix vertical diffusion with hydrostatic inconsistencies filter.
+The vertical diffusion must be taken into account in inconsistent elements, 
+otherwise the bottom friction is not taken into account correctly
+
 PYTHON: use HOMETEL in get_dico from telemac_cas.py when CFGS is not
 initialised.
 
