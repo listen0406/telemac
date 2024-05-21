@@ -79,6 +79,15 @@
 !+        V7P0
 !+   Now SH%TYPR checked to cancel vertical diffusion.
 !
+!history  WA BREUGEM (IMDC)
+!+        12/01/2024
+!+        V9P0
+!+   Hydrostatic inconsistencies filter not applied to vertical
+!+   diffusivity, otherwise bottom friction is not correctly taken
+!+   into account.
+!+   Application of the filter leads to completely different tidal
+!+   signal with and without
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| F              |-->| FUNCTION USED IN THE FORMULA
 !| FORMUL         |-->| FORMULA DESCRIBING THE RESULTING MATRIX
@@ -269,9 +278,6 @@
           NG4=0.D0
           NG5=0.D0
           NG6=0.D0
-          NH1=0.D0
-          NH2=0.D0
-          NH3=0.D0
         ELSE
           NF1=F(I1)/H1
           NF2=F(I2)/H2
@@ -285,6 +291,14 @@
           NG4=G(I4)/H1
           NG5=G(I5)/H2
           NG6=G(I6)/H3
+        ENDIF
+!       VERTICAL DIFFUSIVITY SHOULD NOT BE SET TO ZERO
+!       OTHERWISE BOTTOM FRICTION IS NOT TAKEN IN TO ACCOUNT CORRECTLY
+        IF(H1.LT.CHOUIA.OR.H2.LT.CHOUIA.OR.H3.LT.CHOUIA) THEN
+          NH1=0.D0
+          NH2=0.D0
+          NH3=0.D0
+        ELSE
 !         DEPENDING ON THE CASE (II4=I1 OR I4, ETC.)
 !         ALTERNATIVE WITH VERTICAL LINEAR VISCOSITY (II4=I4)
 !         ALTERNATIVE WITH P0 VERTICAL VISCOSITY ON THE VERTICAL (II4=I1)
