@@ -14,7 +14,7 @@
         !> Size of the string containing the information about a variable
         INTEGER, PARAMETER :: T2D_INFO_LEN=200
         !> The maximum number of variables
-        INTEGER, PARAMETER :: NB_VAR_T2D=129
+        INTEGER, PARAMETER :: NB_VAR_T2D=130
         !> List of variable names
         CHARACTER(LEN=40),ALLOCATABLE,DIMENSION(:) :: VNAME_T2D
         !> List of variable info
@@ -1208,6 +1208,12 @@
           ELSE
             VALEUR = 0
           ENDIF
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBU') THEN
+          IF(INST%DEBU) THEN
+            VALEUR = 1
+          ELSE
+            VALEUR = 0
+          ENDIF
         ! <get_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -1246,6 +1252,8 @@
           INST%SECCURRENTS = VALEUR.EQ.1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NESTOR') THEN
           INST%NESTOR = VALEUR.EQ.1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBU') THEN
+          INST%DEBU = VALEUR.EQ.1
         ! <set_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -2074,6 +2082,12 @@
           NDIM = 0
           GETPOS = NO_POSITION
           SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBU') THEN
+          VARTYPE = 'BOOLEAN'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.START_RECORD') THEN
           VARTYPE = 'INTEGER'
           READONLY = .FALSE.
@@ -2653,6 +2667,9 @@
           VINFO_T2D(I) = 'A 1 DIMENSIONAL INTEGER ARRAY'
           I = I + 1
           VNAME_T2D(I) = 'MODEL.RAZTIM'
+          VINFO_T2D(I) = 'A SIMPLE BOOLEAN'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.DEBU'
           VINFO_T2D(I) = 'A SIMPLE BOOLEAN'
           I = I + 1
           VNAME_T2D(I) = 'MODEL.START_RECORD'
