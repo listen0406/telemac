@@ -501,6 +501,10 @@
 !
       DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: MCUMUCLA
 !
+!>    morphological nudging factor
+!
+      TYPE(BIEF_OBJ), TARGET :: MORPHNUDGE
+!
 !
 !-----------------------------------------------------------------------
 !

@@ -279,6 +279,23 @@
         WRITE(6,*)'          min value of ZRL = ',MINVAL(ZRL%R)
         WRITE(6,*)'-------------------------------------------'
       ENDIF
+
+!----------------------------------------------------------------------
+      !LOOK FOR NUDGING FACTPR
+      MORPHNUDGE%R=1.D0
+      CALL FIND_VARIABLE(GAI_FILES(GAIGEO)%FMT,GAI_FILES(GAIGEO)%LU,
+     &  'MORPHNUDGE      ', MORPHNUDGE%R,NPOIN,IERR)
+      IF(IERR == 0) THEN
+        WRITE (LU,*)  'FOUND SPATIALLY VARYING NUDGING FACTOR'
+        IF (ANY(MORPHNUDGE%R.GT.1.D0) .OR. 
+     &       ANY(MORPHNUDGE%R.LT.0.D0)) THEN
+          WRITE (LU,*) 'WRONG VALUES FOR MORPHNUDGE'
+          CALL PLANTE(1)
+        ENDIF
+      ENDIF
+
+
+
 !
 !-----------------------------------------------------------------------
 !-----------------------------------------------------------------------

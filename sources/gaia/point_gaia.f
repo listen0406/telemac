@@ -180,6 +180,9 @@
         CALL BIEF_ALLVEC(1,MASKPT,'MASKPT', 0 , 1 , 0 ,MESH)
       ENDIF
 !
+
+      CALL BIEF_ALLVEC(1,MORPHNUDGE,'MORNUD', IELMT, 1, 2,MESH)
+
 !     FOR MIXED SEDIMENTS : chec if ms_sable and ms_vase
 !     are necessary and change condition in cse
 !

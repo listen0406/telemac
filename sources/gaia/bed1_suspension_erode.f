@@ -259,6 +259,7 @@
                   IF (AT0.GT.SPINUP_TIME) THEN
                     MASS_MUD(IMUD,ILAYER,IPOIN) =
      &                 MASS_MUD(IMUD,ILAYER,IPOIN) - CHECK_POSITIF_MUD
+     &                  * MORPHNUDGE%R(IPOIN)     
                   ENDIF
                   QER_MUD(IMUD) = QER_MUD(IMUD) + CHECK_POSITIF_MUD
                   CHECK_POSITIF_MUD_TOT2 =
@@ -273,6 +274,7 @@
                 IF (AT0.GT.SPINUP_TIME) THEN
                   MASS_SAND(ISAND,ILAYER,IPOIN) =
      &               MASS_SAND(ISAND,ILAYER,IPOIN) - CHECK_POSITIF_SAND
+     &                  * MORPHNUDGE%R(IPOIN)
                 ENDIF
                 TIME(ISAND) = 0.D0
                 !
@@ -296,6 +298,7 @@
                   IF (AT0.GT.SPINUP_TIME) THEN
                     MASS_MUD(IMUD,ILAYER,IPOIN)=
      &                 MASS_MUD(IMUD,ILAYER,IPOIN) - CHECK_POSITIF_MUD
+     &                  * MORPHNUDGE%R(IPOIN)
                   ENDIF
                   QER_MUD(IMUD) = QER_MUD(IMUD) + CHECK_POSITIF_MUD
 !
@@ -308,6 +311,7 @@
                 IF (AT0.GT.SPINUP_TIME) THEN
                   MASS_SAND(ISAND,ILAYER,IPOIN) =
      &               MASS_SAND(ISAND,ILAYER,IPOIN) - CHECK_POSITIF_SAND
+     &                  * MORPHNUDGE%R(IPOIN)
                 ENDIF
                 QER_SAND(ISAND) = QER_SAND(ISAND) + CHECK_POSITIF_SAND
 !
