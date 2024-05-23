@@ -1,0 +1,28 @@
+load "gmsh"
+load "msh3";
+load "iovtk";
+
+string TempeValuesFile = "./notebooks/TempeNodalValues.txt"; 
+string MeshFile = "./mesh/cube0.msh";
+
+mesh3 Th = gmshload3(MeshFile);
+
+fespace Vh(Th,P1);
+ 
+Vh Tempe;
+
+// on lit les valeurs nodales de la température:
+ifstream file(TempeValuesFile);
+
+string line;
+
+for(int i=0; i<Th.nv; i++){
+
+    getline(file,line);
+    Tempe[][i] = atof(line);
+
+}
+
+plot(Tempe, Th, cmm="solution", fill=1, value=1);
+savevtk("Tempe.vtu", Th, Tempe, dataname="Tempe");
+cout << "fichier ecrit" << endl;
