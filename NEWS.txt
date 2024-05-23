@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+TELEMAC-2D: fix the filling of MVIST (FV scheme for tracer diffusion) in LECDON
+
 TELEMAC-3D: fix vertical diffusion with hydrostatic inconsistencies filter.
 The vertical diffusion must be taken into account in inconsistent elements, 
 otherwise the bottom friction is not taken into account correctly
