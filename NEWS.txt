@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+PYTHON: huge performance improvement in the extract_contour function from
+pretel.
+
 TELEMAC-2D: fix the filling of MVIST (FV scheme for tracer diffusion) in LECDON
 
 TELEMAC-3D: fix vertical diffusion with hydrostatic inconsistencies filter.

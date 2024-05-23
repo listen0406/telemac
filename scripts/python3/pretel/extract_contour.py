@@ -1,7 +1,11 @@
-""" Function for extraction of contour of mesh """
-import numpy as np
+""" Functions to extract the contour of a mesh """
+from collections import defaultdict
+
 import matplotlib.path as mpltPath
+import numpy as np
+
 from data_manip.extraction.telemac_file import TelemacFile
+
 
 def detecting_boundaries(connectivity_table, npoints):
     """
@@ -17,6 +21,15 @@ def detecting_boundaries(connectivity_table, npoints):
     @return bnd_points (np.array of shape (number of boundary points, 1)) a
     numpy array wich contains indexes of all boundary points of the mesh
     """
+    # Initialize a neighbours list
+    neighbours_stack = np.vstack([connectivity_table[:, [0, 1, 2]],
+                                  connectivity_table[:, [1, 0, 2]],
+                                  connectivity_table[:, [2, 0, 1]]])
+
+    neighbours = defaultdict(list)
+    for neighbour in neighbours_stack:
+        neighbours[neighbour[0]].extend(neighbour[1:])
+
     buf = []
     connectivity_bnd_elt = []
 
@@ -24,55 +37,22 @@ def detecting_boundaries(connectivity_table, npoints):
     if div == 0:
         div = 1
 
-    if np.__version__ < '1.19.0':
-        import collections
+    for i in range(npoints):
+        if i % div == 0:
+            print(i // div * 10, '%')
 
-        for i in range(npoints):
-            if i % div == 0:
-                print(i // div * 10, '%')
+        connectivity_rows = neighbours[i]
 
-            connectivity_rows = collections.Counter(
-                connectivity_table[
-                    np.where((connectivity_table[:, 0] == i)
-                             + (connectivity_table[:, 1] == i)
-                             + (connectivity_table[:, 2] == i))
-                    ].flatten())
+        uniq, count = np.unique(connectivity_rows, return_counts=True)
+        temp = uniq[count == 1].tolist()
+        buf.extend(temp)
 
-
-            temp = np.array(
-                list(connectivity_rows.keys()))[np.where(
-                    np.array(list(connectivity_rows.values())) == 1)].tolist()
-            buf.extend(temp)
-
-            if temp != []:
-                #to handle overconstrained element
-                if i in temp:
-                    temp.remove(i)
-                temp.append(i)
-                connectivity_bnd_elt.append(temp)
-
-    else:
-        for i in range(npoints):
-            if i % div == 0:
-                print(i // div * 10, '%')
-
-            connectivity_rows = connectivity_table[
-                np.where((connectivity_table[:, 0] == i)
-                         + (connectivity_table[:, 1] == i)
-                         + (connectivity_table[:, 2] == i))
-                ].flatten()
-
-            uniq, count = np.unique(connectivity_rows, return_counts=True)
-            temp = uniq[np.where(count == 1)].tolist()
-            buf.extend(temp)
-
-            if temp != []:
-                #to handle overconstrained element
-                if i in temp:
-                    temp.remove(i)
-                temp.append(i)
-                connectivity_bnd_elt.append(temp)
-
+        if temp != []:
+            # to handle overconstrained element
+            if i in temp:
+                temp.remove(i)
+            temp.append(i)
+            connectivity_bnd_elt.append(temp)
 
     buf = np.array(buf)
     connectivity_bnd_elt = np.array(connectivity_bnd_elt)
@@ -93,55 +73,26 @@ def detecting_boundaries_with_bnd_file(connectivity_bnd_table, bnd_points):
     if div == 0:
         div = 1
 
-    if np.__version__ < '1.19.0':
-        import collections
+    for j, i in enumerate(bnd_points):
+        if j % div == 0:
+            print(j // div * 10, '%')
 
-        for i in bnd_points:
-            if i % div == 0:
-                print(i // div * 10, '%')
+        connectivity_rows = connectivity_bnd_table[
+            np.where((connectivity_bnd_table[:, 0] == i)
+                     + (connectivity_bnd_table[:, 1] == i)
+                     + (connectivity_bnd_table[:, 2] == i))
+            ].flatten()
 
-            connectivity_rows = collections.Counter(connectivity_bnd_table[
-                np.where((connectivity_bnd_table[:, 0] == i)
-                         + (connectivity_bnd_table[:, 1] == i)
-                         + (connectivity_bnd_table[:, 2] == i))
-                ].flatten())
+        uniq, count = np.unique(connectivity_rows, return_counts=True)
+        temp = uniq[np.where(count == 1)].tolist()
+        buf.extend(temp)
 
-
-            temp = np.array(
-                list(connectivity_rows.keys()))[np.where(
-                    np.array(list(connectivity_rows.values())) == 1)].tolist()
-
-            if temp != []:
-                #to handle overconstrained element
-                if i in temp:
-                    temp.remove(i)
-                temp.append(i)
-                connectivity_bnd_elt.append(temp)
-
-
-
-    else:
-        for j, i in enumerate(bnd_points):
-            if j % div == 0:
-                print(j // div * 10, '%')
-
-            connectivity_rows = connectivity_bnd_table[
-                np.where((connectivity_bnd_table[:, 0] == i)
-                         + (connectivity_bnd_table[:, 1] == i)
-                         + (connectivity_bnd_table[:, 2] == i))
-                ].flatten()
-
-            uniq, count = np.unique(connectivity_rows, return_counts=True)
-            temp = uniq[np.where(count == 1)].tolist()
-            buf.extend(temp)
-
-            if temp != []:
-                #to handle overconstrained element
-                if i in temp:
-                    temp.remove(i)
-                temp.append(i)
-                connectivity_bnd_elt.append(temp)
-
+        if temp != []:
+            # to handle overconstrained element
+            if i in temp:
+                temp.remove(i)
+            temp.append(i)
+            connectivity_bnd_elt.append(temp)
 
     connectivity_bnd_elt = np.array(connectivity_bnd_elt)
 
@@ -328,6 +279,7 @@ def write_gis_file(polygons, \
     coordinate reference system
     """
     from collections import OrderedDict
+
     import fiona
     schema = {'geometry': 'Polygon',
               'properties': OrderedDict([('name', 'str')])
@@ -413,8 +365,9 @@ def extract_contour(tel_file_path, \
     return domains_bnd
 
 def main():
-    from utils.files import recursive_glob
     import os
+
+    from utils.files import recursive_glob
 
     modules = ['telemac2d', 'telemac3d', 'gaia', 'tomawac']
 
@@ -434,7 +387,7 @@ def main():
             os.mkdir(folder)
 
         exception_prefix = ["f2d", "r2d", "t2d", "ini", "pre", "fsp",
-                            "spe", "f3d", "r3d", "t3d"]
+                            "spe", "f3d", "r3d", "t3d", "ref"]
 
         for geo in geo_files:
             prefix = geo.split(os.sep)[-1].split('.')[-2]
@@ -446,7 +399,10 @@ def main():
 
             geo_folder = os.sep.join(geo.split(os.sep)[:-1])
             geo_name = os.path.join(folder, geo_name)
-            cli_file = os.path.join(geo_folder, prefix + ".cli")
+            if mesh_format == "slf":
+                cli_file = os.path.join(geo_folder, prefix + ".cli")
+            else:
+                cli_file = os.path.join(geo_folder, prefix + ".bnd")
             if os.path.isfile(cli_file):
                 bnd_file = cli_file
             else:
