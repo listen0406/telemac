@@ -445,7 +445,7 @@ class ApiModule():
                 gaia_dico=self.gaia_dico,
                 wac_cas=self.tomawac_file,
                 wac_dico=self.tomawac_dico                
-
+                )
         else:
             self._error = self._run_read_case(self.my_id, self.casfile,
                                               self.dicofile, init)
