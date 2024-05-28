@@ -1,6 +1,3 @@
 [submodule "optionals/libaed2"]
 	path = optionals/libaed2
 	url = https://github.com/AquaticEcoDynamics/libaed2.git
-[submodule "optionals/metis"]
-	path = optionals/metis
-	url = https://github.com/KarypisLab/METIS.git
