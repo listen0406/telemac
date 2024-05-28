@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TOMAWAC: Optimisation of reading telemac file: by saving the record of the
+last read we do not have to read from the beginning at each time step. 
+
 PYTHON: huge performance improvement in the extract_contour function from
 pretel.
 
