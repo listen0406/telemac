@@ -3,7 +3,7 @@
 !**********************************************************************
 !
 !brief calculate the solution after a reflection on boundary 
-!      
+!
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| FBOR           |<--| DIRECTIONAL SPECTRUM ON THE BOUNDARY
 !| KREFL          |<--| INTEGER INDICATES THAT IT IS A REFLECTION POINT

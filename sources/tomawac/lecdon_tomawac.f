@@ -783,7 +783,7 @@
         SFROT= 0
       ENDIF
       IF (SMOUT.EQ.0) SORLEO(36) = .FALSE.
-!     
+!
       DO K=1,MAXVAR
         SORIMP(K)=.FALSE.
       ENDDO

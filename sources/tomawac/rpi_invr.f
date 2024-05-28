@@ -60,10 +60,9 @@
 !     LOCAL VARIABLES
 !
       INTEGER IP, IPOIN, IP1, IPOIN1, NP
-
 !
       DOUBLE PRECISION DC, WZ, WZX1, WZY1, WZX2, WZY2
-!      
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
 ! 
       IF(.NOT.DEJA_RPI)THEN
