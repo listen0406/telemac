@@ -8,31 +8,12 @@
      &     TROUVE,UNITIME,PHASTIME)
 !
 !***********************************************************************
-!     TOMAWAC   V6P3                                  21/06/2011
+!     TOMAWAC   V9P0
 !***********************************************************************
 !
-!     brief    COMPUTES THE CURRENT / WIND VELOCITY
-!     +                FOR THE CURRENT TIME STEP AND ON THE COMPUTATION MESH.
+!     brief    READS THE CURRENT AND WATER DEPTH 
+!     +                FOR THE CURRENT TIME STEP
 !     +
-!     +           (INSPIRED FROM SUBROUTINE FOND IN TELEMAC2D)
-!
-!     history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!     +        13/07/2010
-!     +        V6P0
-!     +   Translation of French comments within the FORTRAN sources into
-!     +   English comments
-!
-!     history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!     +        21/08/2010
-!     +        V6P0
-!     +   Creation of DOXYGEN tags for automated documentation and
-!     +   cross-referencing of the FORTRAN sources
-!
-!     history  G.MATTAROLO (EDF - LNHE)
-!     +        20/06/2011
-!     +        V6P1
-!     +   Translation of French names of the variables in argument
-!
 !     history  J-M HERVOUET (EDF - LNHE)
 !     +        16/11/2012
 !     +        V6P3
@@ -45,44 +26,43 @@
 !     +   however built.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!     | AT             |-->| COMPUTATION TIME
-!     | FFORMAT         |-->| DATA FILE FORMAT
-!     | CHDON          |-->| NAME OF THE VARIABLE READ FROM THE DATA FILE
-!     | F1             |<--| FIRST VARIABLE TO READ
-!     | F2             |<--| SECOND VARIABLE TO READ
-!     | F3             |<--| THIRD VARIABLE TO READ
-!     | F11            |<->| DATA VALUES AT TIME TV1 IN THE DATA FILE FOR F1
-!     | F12            |<->| DATA VALUES AT TIME TV2 IN THE DATA FILE FOR F1
-!     | F21            |<->| DATA VALUES AT TIME TV1 IN THE DATA FILE FOR F2
-!     | F22            |<->| DATA VALUES AT TIME TV2 IN THE DATA FILE FOR F2
-!     | F31            |<->| DATA VALUES AT TIME TV1 IN THE DATA FILE FOR F3
-!     | F32            |<->| DATA VALUES AT TIME TV2 IN THE DATA FILE FOR F3
-!     | INDIC          |-->| FILE FORMAT
-!     | MODE1          |-->| MODE: 0= DO NOT READ
-!     |                |   |       1= READ IF PRESENT
-!     | MODE2          |-->| LIKE MODE1 FOR SECOND VARIABLE
-!     | MODE3          |-->| LIKE MODE1 FOR THIRD VARIABLE
-!     | NAME1          |-->| NAME OF FIRST VARIABLE
-!     | NAME2          |-->| NAME OF SECOND VARIABLE
-!     | NAME3          |-->| NAME OF THIRD VARIABLE
-!     | NDON           |-->| LOGICAL UNIT NUMBER OF THA DATA FILE
-!     | NPOIN          |-->| NUMBER OF POINTS IN 2D MESH
-!     | NVAR           |-->| NUMBER OF VARIABLES TO BE READ
-!     | PHASTIME       |-->| TIME SHIFT IN FILE
-!     | TV1            |<->| TIME T1 IN THE DATA FILE
-!     | TV2            |<->| TIME T2 IN THE DATA FILE
-!     | UNITIME        |-->| UNIT OF TIME IN FILE
-!     | X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!     | Y              |-->| ORDINATES OF POINTS IN THE MESH
+!     | AT         |-->| COMPUTATION TIME
+!     | FFORMAT    |-->| DATA FILE FORMAT
+!     | CHDON      |-->| NAME OF THE VARIABLE READ FROM THE DATA FILE
+!     | F1         |<--| FIRST VARIABLE TO READ
+!     | F2         |<--| SECOND VARIABLE TO READ
+!     | F3         |<--| THIRD VARIABLE TO READ
+!     | F11        |<->| DATA VALUES AT TIME TV1 IN THE DATA FILE FOR F1
+!     | F12        |<->| DATA VALUES AT TIME TV2 IN THE DATA FILE FOR F1
+!     | F21        |<->| DATA VALUES AT TIME TV1 IN THE DATA FILE FOR F2
+!     | F22        |<->| DATA VALUES AT TIME TV2 IN THE DATA FILE FOR F2
+!     | F31        |<->| DATA VALUES AT TIME TV1 IN THE DATA FILE FOR F3
+!     | F32        |<->| DATA VALUES AT TIME TV2 IN THE DATA FILE FOR F3
+!     | INDIC      |-->| FILE FORMAT
+!     | MODE1      |-->| MODE: 0= DO NOT READ
+!     |            |   |       1= READ IF PRESENT
+!     | MODE2      |-->| LIKE MODE1 FOR SECOND VARIABLE
+!     | MODE3      |-->| LIKE MODE1 FOR THIRD VARIABLE
+!     | NAME1      |-->| NAME OF FIRST VARIABLE
+!     | NAME2      |-->| NAME OF SECOND VARIABLE
+!     | NAME3      |-->| NAME OF THIRD VARIABLE
+!     | NDON       |-->| LOGICAL UNIT NUMBER OF THA DATA FILE
+!     | NPOIN      |-->| NUMBER OF POINTS IN 2D MESH
+!     | NVAR       |-->| NUMBER OF VARIABLES TO BE READ
+!     | PHASTIME   |-->| TIME SHIFT IN FILE
+!     | TEXTE      |<->| NAMES OF VARIABLES IN SERAFIN FILE
+!     | TROUVE     |<->| 3 LOGICAL, WILL SAY IF VARIABLES HAVE BEEN FOUND
+!     | TV1        |<->| TIME T1 IN THE DATA FILE
+!     | TV2        |<->| TIME T2 IN THE DATA FILE
+!     | UNITIME    |-->| UNIT OF TIME IN FILE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TOMAWAC,ONLY: DEBUG
+      USE DECLARATIONS_TOMAWAC,ONLY: DEBUG, RECORD_TIDE1, RECORD_TIDE2
       USE INTERFACE_TOMAWAC, EX_NOUDON => NOUDON
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-!
 !
 !     +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -108,8 +88,7 @@
       CHARACTER(LEN=32) NAME(3),FULL_NAME(3)
       CHARACTER(LEN=16), ALLOCATABLE :: VAR_NAME(:), VAR_UNIT(:)
       CHARACTER(LEN=32) COMPONENT
-      LOGICAL :: COUUT=.FALSE., VENUT=.FALSE., MARUT=.FALSE.
-      INTEGER :: RECORD1,RECORD2
+      LOGICAL :: COUUT=.FALSE., MARUT=.FALSE.
       DOUBLE PRECISION :: TIME1,TIME2
       INTEGER :: IERR
 !
@@ -139,8 +118,8 @@
 !     READS A SELAFIN FILE OF TYPE: TELEMAC
 !     ------------------------------------------------------------------
 !
-!
-!     The test is useless as fields have already been checked for the initial value
+!     The test is useless as fields have already been checked for
+!     the initial value
 !
           CALL GET_DATA_NVAR(FFORMAT,NDON,NVAR,IERR)
           CALL CHECK_CALL(IERR,'NOUDON:GET_DATA_NVAR')
@@ -149,12 +128,13 @@
           CALL CHECK_ALLOCATE(IERR,'NOUDON:VAR_NAME')
           ALLOCATE(VAR_UNIT(NVAR),STAT=IERR)
           CALL CHECK_ALLOCATE(IERR,'NOUDON:VAR_UNIT')
-        CALL GET_DATA_VAR_LIST(FFORMAT,NDON,NVAR,VAR_NAME,VAR_UNIT,IERR)
+          CALL GET_DATA_VAR_LIST(FFORMAT,NDON,NVAR,VAR_NAME,VAR_UNIT,
+     &                           IERR)
           CALL CHECK_CALL(IERR,'NOUDON:GET_DATA_VAR_LIST')
           DO I=1,NVAR
             COMPONENT (1:16) = VAR_NAME(I)
             COMPONENT (17:32) = VAR_UNIT(I)
-! CHECK IF THE VARIABLE ARE IN THE FILE
+! CHECK IF THE VARIABLES ARE IN THE FILE
             DO J=1,3
               IF((COMPONENT.EQ.NAME(J)).AND.
      &             MODE(J).GT.0) THEN
@@ -166,22 +146,20 @@
           DEALLOCATE(VAR_NAME)
           DEALLOCATE(VAR_UNIT)
 !
-!     Look for the two record before and after at for the interpolation
-          RECORD1 = 0
-          RECORD2 = 1
-          CALL GET_DATA_TIME(FFORMAT,NDON,RECORD1,TIME1,IERR)
+!     Look for the two records before and after at for the interpolation
+          CALL GET_DATA_TIME(FFORMAT,NDON,RECORD_TIDE1,TIME1,IERR)
           CALL CHECK_CALL(IERR,'NOUDON:GET_DATA_TIME')
           TV1=(TIME1-PHASTIME)*UNITIME
           DO
-            CALL GET_DATA_TIME(FFORMAT,NDON,RECORD2,TIME2,IERR)
+            CALL GET_DATA_TIME(FFORMAT,NDON,RECORD_TIDE2,TIME2,IERR)
             CALL CHECK_CALL(IERR,'NOUDON:GET_DATA_TIME')
             TV2=(TIME2-PHASTIME)*UNITIME
             IF(TV2.LT.AT) THEN
               IF(DEBUG.GT.0) THEN
                 WRITE(LU,*) ' NOUDON: JUMP OF 1 DATA RECORD'
               ENDIF
-              RECORD1 = RECORD2
-              RECORD2 = RECORD2 + 1
+              RECORD_TIDE1 = RECORD_TIDE2
+              RECORD_TIDE2 = RECORD_TIDE2 + 1
               TV1 = TV2
             ELSE
               EXIT
@@ -199,20 +177,20 @@
                 WRITE(LU,*) 'VARIABLE ',J,' READ (',
      &               TRIM(NAME(J)(1:16)),') AT TIME ',TV1
               ENDIF
-!     Read the data for varialbe j on record1
+!     Read the data for variable j on record1
               IF(J.EQ.1) THEN
-                CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD1,
+                CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD_TIDE1,
      &               FULL_NAME(J),F11,NPOIN,IERR)
               ELSEIF(J.EQ.2) THEN
-                CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD1,
+                CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD_TIDE1,
      &               FULL_NAME(J),F21,NPOIN,IERR)
               ELSEIF(J.EQ.3) THEN
-                CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD1,
+                CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD_TIDE1,
      &               FULL_NAME(J),F31,NPOIN,IERR)
               ENDIF
             ENDIF
           ENDDO
-!     Read the variables
+!     Reads the variables
 !
 !     Check if all the variables are found for record2
           DO J=1,3
@@ -226,21 +204,21 @@
                 WRITE(LU,*) 'VARIABLE ',J,' READ (',
      &               TRIM(NAME(J)(1:16)),') AT TIME ',TV2
               ENDIF
-!     Read the data for varialbe j on record2
+!     Reads the data for variable j on record2
               IF(J.EQ.1) THEN
-                CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD2,
+                CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD_TIDE2,
      &               FULL_NAME(J),F12,NPOIN,IERR)
               ELSEIF(J.EQ.2) THEN
-                CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD2,
+                CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD_TIDE2,
      &               FULL_NAME(J),F22,NPOIN,IERR)
               ELSEIF(J.EQ.3) THEN
-                CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD2,
+                CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD_TIDE2,
      &               FULL_NAME(J),F32,NPOIN,IERR)
               ENDIF
             ENDIF
           ENDDO
 !
-        ELSEIF (INDIC.EQ.4) THEN
+        ELSEIF(INDIC.EQ.4) THEN
 !
 !     ---------------------------------------------------------------------
 !     READS A USER-DEFINED FILE FORMAT
@@ -251,11 +229,6 @@
             TROUVE(2)=.TRUE.
             COUUT=.TRUE.
             CALL COUUTI(NDON,FFORMAT)
-          ELSEIF(CHDON(1:1).EQ.'V'.OR.CHDON(1:1).EQ.'W') THEN
-            TROUVE(1)=.TRUE.
-            TROUVE(2)=.TRUE.
-            VENUT=.TRUE.
-            CALL VENUTI(NDON,FFORMAT)
           ELSEIF(CHDON(1:1).EQ.'H') THEN
             TROUVE(3)=.TRUE.
             MARUT=.TRUE.
@@ -275,7 +248,7 @@
         TROUVE(1)=.FALSE.
         TROUVE(2)=.FALSE.
         TROUVE(3)=.FALSE.
-        DO I =1,NVAR
+        DO I=1,NVAR
           DO J=1,3
             IF((TEXTE(I).EQ.NAME(J)).AND.
      &           MODE(J).GT.0) THEN
@@ -283,7 +256,7 @@
             ENDIF
           ENDDO
         ENDDO
-        IF(COUUT.OR.VENUT) THEN
+        IF(COUUT) THEN
           TROUVE(1)=.TRUE.
           TROUVE(2)=.TRUE.
         ENDIF
@@ -295,7 +268,7 @@
 !     INTERPOLATES
 !     --------------------------------------------------------------
 !
-      IF (ABS(TV1-TV2).GT.1.D-30)  THEN
+      IF(ABS(TV1-TV2).GT.1.D-30)  THEN
         COEF=(AT-TV1)/(TV2-TV1)
       ELSE
         COEF=0
@@ -318,19 +291,6 @@
           F3(I)=(F32(I)-F31(I))*COEF+F31(I)
         ENDDO
       ENDIF
-!
-!-----------------------------------------------------------------------
-!
-      RETURN
-!
-!     IF FAILED TO READ THE FILE ...
-!
-      WRITE(LU,*)'*********************************************'
-      WRITE(LU,*)'  ERROR WHILE READING DATA FILE '
-      WRITE(LU,*)'    OR UNEXPECTED END OF FILE           '
-      WRITE(LU,*)'*********************************************'
-      CALL PLANTE(1)
-      STOP
 !
 !-----------------------------------------------------------------------
 !

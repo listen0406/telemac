@@ -260,13 +260,12 @@
      &                  NPOIN2,UL, FILEFORMAT,
      &                  INDIV,'WIND   ',TEXVEB,TROUVE)
           ELSE
-            CALL LECDOI(UV, NAMEWX,2,
-     &                  VV, NAMEWY,2,
-     &                  VV, 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
-     &                  NPOIN2, UL, FILEFORMAT,
-     &                  AT,TV1,TV2, UV1, UV2, VV1, VV2,
-     &                  VV1, VV2, INDIV, 'VENT   ', NVWIN, TEXVEB,
-     &                  TROUVE, UNITVEB, PHASVEB)
+            CALL LECVENTI(UV, NAMEWX,2,
+     &                    VV, NAMEWY,2,
+     &                    NPOIN2, UL, FILEFORMAT,
+     &                    AT,TV1,TV2, UV1, UV2, VV1, VV2,
+     &                    INDIV, NVWIN, TEXVEB,
+     &                    TROUVE, UNITVEB, PHASVEB)
           ENDIF
         ENDIF
       ENDIF

@@ -181,7 +181,7 @@
           ELSEIF(MODE(J).GT.0.AND.TROUVE(J)) THEN
             WRITE(LU,*) 'VARIABLE ',J,' READ (',
      &      TRIM(NAME(J)(1:16)),') AT TIME ',TIME
-            ! Read the data for varialbe j on record1
+            ! Read the data for variable j on record1
             IF(J.EQ.1) THEN
               CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD,
      &                            FULL_NAME(J),F1,NP,IERR)

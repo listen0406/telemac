@@ -1476,6 +1476,7 @@ files: declarations_tomawac.f
   anaven.f
   kmoye2.f
   kmoyen.f
+  nouven.f
   qbbj78.f
   qbrek1.f
   qbrek2.f
@@ -1514,6 +1515,7 @@ files: declarations_tomawac.f
   anacos.f
   lecdoi.f
   lecdon.f
+  lecventi.f
   condiw.f
   invert.f
   rpi_invr.f
