@@ -8,46 +8,12 @@
      & TROUVE,UNITIME,PHASTIME)
 !
 !***********************************************************************
-! TOMAWAC   V6P3                                   20/06/2011
+! TOMAWAC   V9P0
 !***********************************************************************
 !
-!brief    THIS SUBROUTINE PROJECTS THE CURRENTS / WINDS ON THE
-!+                COMPUTATION MESH AND INTERPOLATES TO FIRST TIME STEP.
+!brief    THIS SUBROUTINE READS THE CURRENTS AND WATER DEPTH
+!         IN A TELEMAC FILE AT FIRST TIME STEP.
 !+
-!+           (INSPIRED FROM SUBROUTINE FOND IN TELEMAC2D AMONGST OTHERS)
-!
-!history
-!+
-!+        V5P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  G.MATTAROLO (EDF)
-!+        05/2011
-!+        V6P1
-!+   Bug correction in the reading of the TELEMAC format file
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        20/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
-!history  J-M HERVOUET (EDF - LNHE)
-!+        16/11/2012
-!+        V6P3
-!+   Only SELAFIN format with same mesh kept. A number of arguments
-!+   removed
 !
 !history  J-M HERVOUET (EDF - LNHE)
 !+        24/01/2013
@@ -61,7 +27,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| COMPUTATION TIME
-!| FONFMT         |-->| DATA FILE FORMAT
+!| FFORMAT        |-->| DATA FILE FORMAT
 !| CHDON          |-->| NAME OF THE VARIABLE READ FROM THE DATA FILE
 !| F1             |<--| FIRST VARIABLE TO READ
 !| F2             |<--| SECOND VARIABLE TO READ
@@ -97,6 +63,7 @@
       USE INTERFACE_HERMES
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TOMAWAC,ONLY : RECORD_TIDE1, RECORD_TIDE2
       IMPLICIT NONE
 !
 !
@@ -126,7 +93,6 @@
       CHARACTER(LEN=32) NAME(3),FULL_NAME(3)
       CHARACTER(LEN=16), ALLOCATABLE :: VAR_NAME(:), VAR_UNIT(:)
       DOUBLE PRECISION :: TIME1,TIME2
-      INTEGER :: RECORD1,RECORD2
       INTEGER :: IERR
 !
 !-----------------------------------------------------------------------
@@ -165,7 +131,7 @@
         DO I=1,NVAR
           TEXTE(I)(1:16) = VAR_NAME(I)
           TEXTE(I)(17:32) = VAR_UNIT(I)
-          ! CHECK IF THE VARIABLE ARE IN THE FILE
+          ! CHECK IF THE VARIABLES ARE IN THE FILE
           DO J=1,3
             IF((TEXTE(I).EQ.NAME(J)).AND.
      &        MODE(J).GT.0) THEN
@@ -176,7 +142,7 @@
         ENDDO
         DEALLOCATE(VAR_NAME)
         DEALLOCATE(VAR_UNIT)
-        ! get the number of point
+        ! get the number of points
         CALL GET_MESH_NPOIN(FFORMAT,NDON,POINT_BND_ELT_TYPE,NP,IERR)
         CALL CHECK_CALL(IERR,'LECDOI:GET_MESH_NPOIN')
         WRITE(LU,*) '--------------------------------------------'
@@ -193,9 +159,9 @@
           STOP
         ENDIF
         ! Timesteps
-        RECORD1 = 0
-        RECORD2 = 1
-        CALL GET_DATA_TIME(FFORMAT,NDON,RECORD1,TIME1,IERR)
+        RECORD_TIDE1 = 0
+        RECORD_TIDE2 = 1
+        CALL GET_DATA_TIME(FFORMAT,NDON,RECORD_TIDE1,TIME1,IERR)
         CALL CHECK_CALL(IERR,'LECDOI:GET_DATA_TIME')
         TV1=(TIME1-PHASTIME)*UNITIME
         !
@@ -211,12 +177,12 @@
         !
         ! Get the two records before and after at for the interpolation
         DO
-          CALL GET_DATA_TIME(FFORMAT,NDON,RECORD2,TIME2,IERR)
+          CALL GET_DATA_TIME(FFORMAT,NDON,RECORD_TIDE2,TIME2,IERR)
           CALL CHECK_CALL(IERR,'LECDOI:GET_DATA_TIME')
           TV2=(TIME2-PHASTIME)*UNITIME
           IF(TV2.LT.AT) THEN
-            RECORD1 = RECORD2
-            RECORD2 = RECORD2 + 1
+            RECORD_TIDE1 = RECORD_TIDE2
+            RECORD_TIDE2 = RECORD_TIDE2 + 1
             TV1 = TV2
           ELSE
             EXIT
@@ -232,15 +198,15 @@
           ELSEIF(MODE(J).GT.0.AND.TROUVE(J)) THEN
             WRITE(LU,*) 'VARIABLE ',J,' READ (',
      &      TRIM(NAME(J)(1:16)),') AT TIME ',TV1
-            ! Read the data for varialbe j on record1
+            ! Read the data for variable j on record1
             IF(J.EQ.1) THEN
-              CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD1,
+              CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD_TIDE1,
      &                            FULL_NAME(J),F11,NP,IERR)
             ELSEIF(J.EQ.2) THEN
-              CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD1,
+              CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD_TIDE1,
      &                            FULL_NAME(J),F21,NP,IERR)
             ELSEIF(J.EQ.3) THEN
-              CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD1,
+              CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD_TIDE1,
      &                            FULL_NAME(J),F31,NP,IERR)
             ENDIF
           ENDIF
@@ -257,21 +223,21 @@
           ELSEIF(MODE(J).GT.0.AND.TROUVE(J)) THEN
             WRITE(LU,*) 'VARIABLE ',J,' READ (',
      &      TRIM(NAME(J)(1:16)),') AT TIME ',TV2
-            ! Read the data for varialbe j on record1
+            ! Read the data for variable j on record1
             IF(J.EQ.1) THEN
-              CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD2,
+              CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD_TIDE2,
      &                            FULL_NAME(J),F12,NP,IERR)
             ELSEIF(J.EQ.2) THEN
-              CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD2,
+              CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD_TIDE2,
      &                            FULL_NAME(J),F22,NP,IERR)
             ELSEIF(J.EQ.3) THEN
-              CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD2,
+              CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD_TIDE2,
      &                            FULL_NAME(J),F32,NP,IERR)
             ENDIF
           ENDIF
         ENDDO
 !
-      ELSEIF (INDIC.EQ.4) THEN
+      ELSEIF(INDIC.EQ.4) THEN
 !
 !       READS A USER-DEFINED FORMAT
 !
@@ -281,12 +247,6 @@
           TROUVE(2)=.TRUE.
           NVAR=2
           CALL COUUTI(NDON,FFORMAT)
-        ELSEIF(CHDON(1:1).EQ.'V') THEN
-!         READS A WIND FIELD
-          TROUVE(1)=.TRUE.
-          TROUVE(2)=.TRUE.
-          NVAR=2
-          CALL VENUTI(NDON,FFORMAT)
         ELSEIF(CHDON(1:1).EQ.'H') THEN
 !         READS A DEPTH FIELD
           TROUVE(3)=.TRUE.
@@ -333,4 +293,3 @@
 !
       RETURN
       END
-

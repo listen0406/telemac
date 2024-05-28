@@ -296,13 +296,12 @@
               NVENT=LUVEB
               FMTVEN=FMTVEB
             ENDIF
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE NOUDON'
-            CALL NOUDON(UV,NAMEWX,2, VV,NAMEWY,2,
-     &                  VV,'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE NOUVEN'
+            CALL NOUVEN(UV,NAMEWX,2, VV,NAMEWY,2,
      &                  NPOIN2, NVENT,FMTVEN,TFIN,TV1,TV2,
-     &                  UV1,UV2,VV1,VV2,VV1,VV2,INDIV,
-     &                  'WIND   ',NVWIN,TEXVEB,TROUVE,UNITVEB,PHASVEB)
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE NOUDON'
+     &                  UV1,UV2,VV1,VV2,INDIV,
+     &                  NVWIN,TEXVEB,TROUVE,UNITVEB,PHASVEB)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE NOUVEN'
           ELSEIF (PART.NE.WAC_CPL_RUN) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE ANAVEN'
             CALL ANAVEN
