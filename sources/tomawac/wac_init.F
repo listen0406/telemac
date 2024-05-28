@@ -26,7 +26,7 @@
 !
       LOGICAL, INTENT(INOUT) :: IMPRES, DEBRES
       INTEGER, INTENT(IN) :: PART
-      INTEGER, INTENT(INOUT) :: DATE(3),TIME(3)
+      INTEGER, INTENT(IN) :: DATE(3),TIME(3)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -35,8 +35,6 @@
       DOUBLE PRECISION VITVEN,VITMIN
       LOGICAL :: IMPRES_HIS
       
-!     FOR DATE AND TIME
-      INTEGER ADC,MDC,JDC,HDC      
 !
 !-----------------------------------------------------------------------
 !
@@ -147,20 +145,6 @@
 !     DO NOT UNDERSTAND 0.9
       ENDIF
       
-!
-!-----------------------------------------------------------------------
-!       SET DATE AND TIME
-!
-        ADC=INT(DDC*1.D-8)
-        MDC=INT(DDC*1.D-6)
-        JDC=INT(DDC*1.D-4)
-        HDC=INT(DDC*1.D-2)
-        DATE(1)=ADC
-        DATE(2)=MDC-100*ADC
-        DATE(3)=JDC-100*MDC
-        TIME(1)=HDC-100*JDC
-        TIME(2)=INT(DDC-100.D0*HDC)
-        TIME(3)=0
 !
 !-----------------------------------------------------------------------
 !
