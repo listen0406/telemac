@@ -10,10 +10,10 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-        USE DECLARATIONS_TOMAWAC, ONLY : CPL_WAC_DATA
+        USE DECLARATIONS_TOMAWAC, ONLY : CPL_WAC_DATA,BATHY_FROM_TOM
         USE DECLARATIONS_TELEMAC2D, ONLY : NIT, PERCOU_WAC, U, V, H,
      &         DIRMOY, HM0, TPR5, ORBVEL, FXWAVE, FYWAVE, T1, T2,
-     &         DT, AT, SURFROL, SURFDIS
+     &         DT, AT, SURFROL, SURFDIS, WL
         USE METEO_TELEMAC, ONLY : WINDX, WINDY
         IMPLICIT NONE
         INTEGER,           INTENT(IN)      :: PART
@@ -22,7 +22,11 @@
         CPL_WAC_DATA%PERCOU_WAC = PERCOU_WAC
         CPL_WAC_DATA%U_TEL => U
         CPL_WAC_DATA%V_TEL => V
-        CPL_WAC_DATA%H_TEL => H
+        IF (BATHY_FROM_TOM) THEN
+          CPL_WAC_DATA%H_TEL => WL
+        ELSE
+          CPL_WAC_DATA%H_TEL => H
+        ENDIF
         CPL_WAC_DATA%DIRMOY_TEL => DIRMOY
         CPL_WAC_DATA%SURFROL_TEL => SURFROL
         CPL_WAC_DATA%SURFDIS_TEL => SURFDIS

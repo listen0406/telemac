@@ -280,9 +280,16 @@
       ENDIF
 !     DEPTH MAY BE MODIFIED IN CONDIW OR IN LECSUI BY LECDOI
       IF(.NOT.PROINF) THEN
-        DO IP=1,NPOIN2
-          IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=0.9D0*PROMIN
-        ENDDO
+        IF ((PART.EQ.0).AND.BATHY_FROM_TOM) THEN
+          !now h_tel contains water level data
+          DO IP=1,NPOIN2
+            DEPTH(IP)=MAX(H_TEL%R(IP)-ZF(IP),0.9D0*PROMIN)
+          ENDDO
+        ELSE
+          DO IP=1,NPOIN2
+            IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=0.9D0*PROMIN
+          ENDDO
+        ENDIF  
       ENDIF
 !
       IF(RAZTIM) AT=0.D0

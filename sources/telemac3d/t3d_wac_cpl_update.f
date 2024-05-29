@@ -10,12 +10,12 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-        USE DECLARATIONS_TOMAWAC, ONLY : CPL_WAC_DATA
+        USE DECLARATIONS_TOMAWAC, ONLY : CPL_WAC_DATA,BATHY_FROM_TOM
         USE DECLARATIONS_TELEMAC3D, ONLY : PERCOU_WAC,
      &      U2D, V2D, H, DIRMOY, HM0, TPR5, ORBVEL, FXH, FYH, 
      &      DT, AT, NPLAN, MESH3D, WIPDX, WIPDY,
      &      USTOKES, VSTOKES, WST1, WIP, FDX, FDY, FBX, FBY, CFWC, FDK,
-     &      FWX,FWY, SURFROL, SURFDIS
+     &      FWX,FWY, SURFROL, SURFDIS, WL
         USE DECLARATIONS_TELEMAC, ONLY : COUPLING
         USE METEO_TELEMAC, ONLY : WINDX, WINDY
         USE BIEF
@@ -31,7 +31,12 @@
         CPL_WAC_DATA%PERCOU_WAC = PERCOU_WAC
         CPL_WAC_DATA%U_TEL => U2D
         CPL_WAC_DATA%V_TEL => V2D
-        CPL_WAC_DATA%H_TEL => H
+        IF (BATHY_FROM_TOM) THEN
+          !WATER LEVEL
+          CPL_WAC_DATA%H_TEL => WL
+        ELSE
+          CPL_WAC_DATA%H_TEL => H
+        ENDIF
         CPL_WAC_DATA%DIRMOY_TEL => DIRMOY
         CPL_WAC_DATA%HM0_TEL => HM0
         CPL_WAC_DATA%TPR5_TEL => TPR5

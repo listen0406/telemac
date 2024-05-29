@@ -1847,6 +1847,20 @@ if its value is 1, BAJ choice proposed by Laugel (2013).
 CONSIDERATION OF SOURCE TERMS
 \end{CommentBlock}'
 
+NOM = 'BATHYMETRIE DE TOMAWAC'
+NOM1 = 'BATHYMETRY FROM TOMAWAC'
+TYPE = LOGICAL
+INDEX = 3
+MNEMO = 'SURF\_ROL'
+TAILLE= 1
+DEFAUT = .FALSE.
+DEFAUT1 = .FALSE.
+RUBRIQUE = 'PARAMETRES GENERAUX';'DIVERS'
+RUBRIQUE1 = 'GENERAL PARAMETERS';'MISCELLANEOUS'
+NIVEAU = 1
+AIDE = 'Please translate'
+AIDE1 = 'Uses water levels from Telemac and bathymetry from Tomawac
+in coupled run'
 
 NOM = 'ACTIVATION ROULEAUX'
 NOM1 = 'SURFACE ROLLERS'
