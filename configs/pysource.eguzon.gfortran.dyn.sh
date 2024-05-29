@@ -25,10 +25,10 @@ export PYTHONPATH=$HOMETEL/builds/$USETELCFG/wrap_api/lib:$PYTHONPATH
 ###
 ARCH=S11
 COMP=gnu-10.2.1
-EXTERNAL=$HOME/opt2
+EXTERNAL=/data/rd/work/projets.002/systel.002/LIBRARY
 export OMP_NUM_THREADS=1
 export OMPI_MCA_hwloc_base_binding_policy=none
-
+export F90=gfortran
 ###
 ### EXTERNAL LIBRARIES --------------------------------------------------------
 ###
