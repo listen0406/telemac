@@ -1,6 +1,9 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
+WAQTEL: fix formulae of saturation vapour pressure (Magnus-Tetens equation)
+restoring removed brackets
+
 PYTHON: huge performance improvement in the extract_contour function from
 pretel.
 
