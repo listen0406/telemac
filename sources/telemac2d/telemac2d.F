@@ -42,6 +42,7 @@
       USE TEL4DEL, ONLY: TEL4DELWAQ
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
       USE OBSTACLES
+      USE SPECTRE
 !
       IMPLICIT NONE
 !
@@ -1687,6 +1688,10 @@
 ! :                 /* END OF THE LOOP IN TIME */
 !
 !=======================================================================
+
+!     write out the spectral file
+      CALL SPECTRE_WRITE(MESH,T2D_FILES(T2DSPE),NPERIAF,TEXTE,SORSPE,
+     &   MAXVAR,MARDAT,MARTIM)
 !
       IF(PASS.EQ.-1) THEN
         IF(LISTIN) WRITE(LU,19)

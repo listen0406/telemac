@@ -446,13 +446,6 @@
         DEALLOCATE(TIME_RFF)
         DEJA_RFF = .FALSE.
       ENDIF
-!     SPECTRE
-      IF(DEJA) THEN
-        DEALLOCATE(AM)
-        DEALLOCATE(BM)
-        DEALLOCATE(HA)
-        DEJA = .FALSE.
-      ENDIF
 !     BORD_TIDAL_BC
       IF(DEJA_TBC) THEN
         DEALLOCATE(FIRSTTIDE)
