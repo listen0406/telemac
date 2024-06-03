@@ -79,7 +79,8 @@
       CALL GET_MESH_NPOIN(FFORMAT,NFIC,QUADRANGLE_ELT_TYPE,
      &                    NPOINBND,IERR)
       CALL CHECK_CALL(IERR,"READ_BIN_FRILQ: GET_MESH_NPOIN")
-      
+      NDP = 1
+
 
 !
 !-----------------------------------------------------------------------
