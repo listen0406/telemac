@@ -404,10 +404,6 @@
 !
       TYPE(BIEF_OBJ), TARGET :: ZONE
 !
-!     FOR STORING RESULTS OF FOURIER ANALYSIS (AMPLITUDE AND PHASE)
-!
-      TYPE(BIEF_OBJ), TARGET :: AMPL,PHAS
-!
 !     FRICTION COEFFICIENT FOR BOUNDARY CONDITIONS
 !
       TYPE(BIEF_OBJ),TARGET :: CHBORD
@@ -761,8 +757,9 @@
 !     28/11/2017: 52   coupling with Nestor
 !     09/10/2020: 53   output weirs discharge
 !     19/11/2020: 64   time series files
+!     04/06/2024: 65   spectral file
 !
-      INTEGER, PARAMETER :: MAXLU_T2D = 69
+      INTEGER, PARAMETER :: MAXLU_T2D = 70
 !
 !     GEOMETRY FILE NUMBER
 !
