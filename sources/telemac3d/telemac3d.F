@@ -28,6 +28,8 @@
       USE DECLARATIONS_SPECIAL
       USE COUPLE_MOD
       USE OBSTACLES
+      USE SPECTRE
+
       IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
@@ -2178,6 +2180,18 @@
 ! THE TIME LOOP ENDS HERE
 !=======================================================================
 !
+
+!     write out the spectral file
+      IF (T3D_FILES(T3DSP2)%NAME.NE.' ') THEN
+        CALL SPECTRE_WRITE(MESH2D,T3D_FILES(T3DSP2),NPERIAF,TEXTE,
+     &   SORGSP2,MAXVAR,MARDAT,MARTIM)
+      ENDIF
+      IF (T3D_FILES(T3DSP3)%NAME.NE.' ') THEN
+        CALL SPECTRE_WRITE(MESH3D,T3D_FILES(T3DSP3),NPERIAF,TEXT3,
+     &   SORGSP3,MAXVA3,MARDAT,MARTIM)
+      ENDIF
+
+
       IF(PASS.NE.1) THEN
         IF(LISTIN) WRITE(LU,19)
 19      FORMAT(/,1X,'END OF TIME LOOP',////)

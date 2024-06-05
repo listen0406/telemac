@@ -546,14 +546,14 @@ files: bief_def.f
   config_code.f
   outbief.f
   out_history.F90
+  lubksb.f
+  ludcmp.f
+  invmtx.f
   gregtim.f
   jultim.f
   addtracer.f
   check_sortgai.f
   couple_mod.F
-  lubksb.f
-  ludcmp.f
-  invmtx.f
   somme.f
   bief_sum.f
   dots.f
@@ -989,6 +989,8 @@ files: friction_def.f
   interface_telemac2d.f
   oil_flot.f
   oilspill.f
+  coefmat.f
+  spectre.f
   fdnrst.f
   wrihyd.f
   tel4del.f
@@ -1007,8 +1009,6 @@ files: friction_def.f
   read_sections_telemac2d.f
   point_telemac2d.f
   m_coupling_estel3d.f
-  coefmat.f
-  spectre.f
   entete.f
   bilan.f
   bilant1.f
