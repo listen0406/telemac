@@ -1,0 +1,11 @@
+#!/bin/bash
+#SBATCH --job-name=Test_PON
+#SBATCH --output=Test_PON-2021-11-17-19h10min00s.out
+#SBATCH --time=00:60:00
+#SBATCH --ntasks=1
+#SBATCH --partition=cn
+#SBATCH --exclusive
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+source /projets/systel/old_release/v8p2r1/configs/pysource.gaia.intel.dyn.sh
+runcode.py telemac3d --mpi  -s  -t  -w /gpfsgaia/scratch/C37572/Test_Telemac_AED/V8P2_Gaia/Test_1_PON/t3d_waq3d_aed2.cas_2021-11-17-19h10min00s --nctile 1 --ncnode 1 --ncsize 1 t3d_waq3d_aed2.cas
