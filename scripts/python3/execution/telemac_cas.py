@@ -15,6 +15,7 @@ from utils.files import is_newer
 SPECIAL = ['VARIABLES FOR GRAPHIC PRINTOUTS',
            'VARIABLES FOR 3D GRAPHIC PRINTOUTS',
            'VARIABLES FOR 2D GRAPHIC PRINTOUTS',
+           'VARIABLES FOR SPECTRAL PRINTOUTS',
            'VARIABLES TO BE PRINTED',
            'COUPLING WITH',
            ]
