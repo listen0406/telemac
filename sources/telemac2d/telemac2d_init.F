@@ -1379,6 +1379,10 @@
 !       SEND DATA TO TOMAWAC
 !                                                       WAC2
         IF(INCLUS(COUPLING,'TOMAWAC2')) THEN
+           !communicate water level instead of water depth
+           IF (BATHY_FROM_TOM) THEN
+             TEL2TOM%ADR(3)%P=>WL
+           ENDIF
           CALL SEND_COUPLE(1,NPOIN,NVARTEL2TOM,TEL2TOM)
         ENDIF
 
