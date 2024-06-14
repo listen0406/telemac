@@ -4,3 +4,6 @@
 [submodule "optionals/gotm"]
 	path = optionals/gotm
 	url = https://github.com/gotm-model/code.git
+[submodule "optionals/libaed-water"]
+	path = optionals/libaed-water
+	url = https://github.com/AquaticEcoDynamics/libaed-water.git
