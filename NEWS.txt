@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-2D: fix wrong test to compute CSO2 in PRERES_TELEMAC2D
+(not done for time series file)
+
 WAQTEL: fix formulae of saturation vapour pressure (Magnus-Tetens equation)
 restoring removed brackets
 
