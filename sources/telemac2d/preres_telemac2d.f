@@ -401,7 +401,7 @@
 ! COMPUTES PERCENTAGE OF OXYGEN SATURATION
 !=======================================================================
 !
-      IF((LEO.AND.SORLEO(42)).OR.(IMP.AND.SORIMP(42))) THEN
+      IF((LEOCALC.AND.SORLEO(42)).OR.(IMP.AND.SORIMP(42))) THEN
         CALL CPSTVC(ZF,T12)
         DO N=1,NPOIN
           T12%R(N) = T%ADR(IND_O2)%P%R(N)/CSO2%R(N)*100.D0
