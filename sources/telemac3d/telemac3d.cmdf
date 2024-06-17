@@ -39,21 +39,6 @@ files: bief_def.f
   find_variable.f
   couple_mod.F
   declarations_telemac.f
-  allblo.f
-  first_all_biefobj.f
-  allblo_in_block.f
-  bief_nbmpts.f
-  bief_nbpts.f
-  ov.f
-  bief_allvec.f
-  bief_allvec_in_block.f
-  bief_deallvec.f
-  bief_deallmat.f
-  deallblo.f
-  bief_deallobj.f
-  lubksb.f
-  ludcmp.f
-  invmtx.f
   bief_close_files.f
   inpoly.f
   read_config.f
@@ -62,6 +47,14 @@ files: bief_def.f
   config_code.f
   initial_drogues.f
   streamline.f
+  bief_nbmpts.f
+  bief_nbpts.f
+  ov.f
+  bief_allvec.f
+  bief_deallvec.f
+  bief_deallmat.f
+  deallblo.f
+  bief_deallobj.f
   cmpobj.f
   cpstvc.f
   ovd.f
@@ -82,6 +75,13 @@ files: bief_def.f
   parcom2_seg.f
   parcom.f
   out_history.F90
+  allblo.f
+  first_all_biefobj.f
+  allblo_in_block.f
+  bief_allvec_in_block.f
+  lubksb.f
+  ludcmp.f
+  invmtx.f
   gregtim.f
   jultim.f
   char_gauss.f
@@ -662,16 +662,16 @@ files: interface_hermes.f
   get_data_value.f
   get_data_var_list.f
   get_mesh_date.f
+  close_bnd.f
   lib_vtk_io.F
   utils_vtk.F
-  add_data.f
-  set_header.f
-  set_mesh.f
-  close_bnd.f
   close_mesh.f
   open_bnd.f
   open_mesh.f
   get_mesh_npoin.f
+  add_data.f
+  set_header.f
+  set_mesh.f
   get_mesh_l2g_numbering.f
   get_bnd_ipobo.f
   get_mesh_connectivity.f
@@ -821,13 +821,12 @@ files: declarations_special.F
 
 [telemac2d]
 path: <root>|sources|telemac2d
-files: coefmat.f
-  spectre.f
-  friction_def.f
+files: friction_def.f
   declarations_telemac2d.f
   interface_telemac2d.f
   oil_flot.f
   oilspill.f
+  spectre.f
   fdnrst.f
   wrihyd.f
   tel4del.f

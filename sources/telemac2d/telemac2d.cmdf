@@ -877,7 +877,6 @@ files: friction_def.f
   interface_telemac2d.f
   oil_flot.f
   oilspill.f
-  coefmat.f
   spectre.f
   fdnrst.f
   wrihyd.f
