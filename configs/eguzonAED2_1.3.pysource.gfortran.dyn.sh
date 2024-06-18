@@ -6,12 +6,12 @@ export HOMETEL=$(dirname $(cd $(dirname $BASH_SOURCE) && pwd))
 # Add Telemac Python scripts to PATH
 export PATH=$HOMETEL/scripts/python3:$PATH
 # Configuration file
-export SYSTELCFG=$HOMETEL/configs/eguzon.systel.cfg
+export SYSTELCFG=$HOMETEL/configs/eguzonAED2_1.3.systel.cfg
 # Name of the configuration to use
 #export USETELCFG=S11.gfortran.dyn
 export USETELCFG=eguzon.gfortran.dyn
 # Path to this file
-export SOURCEFILE=$HOMETEL/configs/eguzon.pysource.gfortran.dyn.sh
+export SOURCEFILE=$HOMETEL/configs/eguzonAED2_1.3.pysource.gfortran.dyn.sh
 ### Python
 # Force Python to flush its output
 export PYTHONUNBUFFERED='true'
