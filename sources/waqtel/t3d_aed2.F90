@@ -40,7 +40,7 @@
 !+   by AED2 (from top to bottom, then 2D number) + real wind velocity
 !
 #if defined HAVE_AED2
-#include "aed2.h"
+#include "aed.h"
 #endif
 
 !#define FV_AED_VERS "0.9.21"
@@ -50,7 +50,7 @@
 !#endif
 !#define _NO_ODE_   1
 #if defined HAVE_AED2
-      USE AED2_COMMON
+      USE AED_COMMON
       USE FV_ZONES
       USE FV_AED2_CSV_READER
       USE DECLARATIONS_SPECIAL
@@ -163,7 +163,7 @@
       AED_REAL           :: BASE_PAR_EXTINCTION, TSS_PAR_EXTINCTION
       INTEGER            :: STATUS
       INTEGER            :: N_SD, I, J
-      TYPE(AED2_VARIABLE_T),POINTER :: TVAR
+      TYPE(AED_VARIABLE_T),POINTER :: TVAR
 
       CHARACTER(LEN=64) :: MODELS(64)
       NAMELIST /AED2_MODELS/ MODELS
@@ -201,7 +201,7 @@
       DO_PARTICLE_BGC = .FALSE.
       DTAED2 = 0.D0
 
-      IF ( AED2_INIT_CORE(DNAME).NE.0 ) THEN
+      IF ( AED_INIT_CORE(DNAME).NE.0 ) THEN
         STOP "INITIALISATION OF AED2_CORE FAILED"
       ENDIF
       TNAME = TRIM(DNAME)//'aed2.nml'
@@ -225,14 +225,14 @@
 
       DO I=1,SIZE(MODELS)
         IF (MODELS(I).EQ.'') EXIT
-        CALL AED2_DEFINE_MODEL(MODELS(I), NAMLST)
+        CALL AED_DEFINE_MODEL(MODELS(I), NAMLST)
       ENDDO
 
-      N_AED2_VARS = AED2_CORE_STATUS(NWQ_VAR, NBEN_VAR, NDIAG_VAR, N_SD)
+      N_AED2_VARS = AED_CORE_STATUS(NWQ_VAR, NBEN_VAR, NDIAG_VAR, N_SD)
 
 !#IF DEBUG
       DO I=1,N_AED2_VARS
-        IF ( AED2_GET_VAR(I, TVAR) ) THEN
+        IF ( AED_GET_VAR(I, TVAR) ) THEN
 !         WRITE(LU,*)"AED2 VAR ", I, TVAR%SHEET, TVAR%DIAG, TVAR%EXTERN, TVAR%FOUND, TRIM(TVAR%NAME),'  ', TRIM(TVAR%MODEL_NAME)
         ELSE
           WRITE(LU,*)"AED2 VAR ", I, " IS EMPTY"
@@ -270,7 +270,7 @@
 
       J = 0
       DO I=1,N_AED2_VARS
-        IF ( AED2_GET_VAR(I, TVAR) ) THEN
+        IF ( AED_GET_VAR(I, TVAR) ) THEN
           IF ( .NOT. (TVAR%SHEET .OR. TVAR%DIAG .OR. TVAR%EXTERN) ) THEN
             J = J + 1
             NAMES(J) = TRIM(TVAR%NAME)
@@ -283,7 +283,7 @@
 
       J = 0
       DO I=1,N_AED2_VARS
-        IF ( AED2_GET_VAR(I, TVAR) ) THEN
+        IF ( AED_GET_VAR(I, TVAR) ) THEN
           IF ( TVAR%SHEET .AND. .NOT.(TVAR%DIAG.OR.TVAR%EXTERN) ) THEN
             J = J + 1
             BENNAMES(J) = TRIM(TVAR%NAME)
@@ -296,7 +296,7 @@
 
       J = 0
       DO I=1,N_AED2_VARS
-        IF ( AED2_GET_VAR(I, TVAR) ) THEN
+        IF ( AED_GET_VAR(I, TVAR) ) THEN
           IF ( TVAR%DIAG ) THEN
             J = J + 1
             DIAGNAMES(J) = TRIM(TVAR%NAME)
@@ -364,7 +364,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I, J, STATUS
-      TYPE(AED2_VARIABLE_T),POINTER :: TVAR
+      TYPE(AED_VARIABLE_T),POINTER :: TVAR
 !
 !-----------------------------------------------------------------------
 !
@@ -373,7 +373,7 @@
 
       J = 0
       DO I=1,N_AED2_VARS
-        IF ( AED2_GET_VAR(I, TVAR) ) THEN
+        IF ( AED_GET_VAR(I, TVAR) ) THEN
           IF ( .NOT. (TVAR%SHEET .OR. TVAR%DIAG .OR. TVAR%EXTERN) ) THEN
             J = J + 1
             NAMESAED2(J) = TRIM(TVAR%NAME)
@@ -418,7 +418,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER RC, AV, V, SV, D, SD
-      TYPE(AED2_VARIABLE_T),POINTER :: TV
+      TYPE(AED_VARIABLE_T),POINTER :: TV
 !
 !-----------------------------------------------------------------------
 !
@@ -477,7 +477,7 @@
       V = 0
       SV = 0
       DO AV=1,N_AED2_VARS
-        IF ( .NOT.  AED2_GET_VAR(AV, TV) ) THEN
+        IF ( .NOT.  AED_GET_VAR(AV, TV) ) THEN
           STOP "ERROR GETTING VARIABLE INFO"
         ENDIF
         IF ( .NOT. ( TV%EXTERN .OR. TV%DIAG) ) THEN  !# NEITHER GLOBAL NOR DIAGNOSTIC VARIABLE
@@ -626,7 +626,7 @@
       IF ( IDX_COL.GT.0 ) THEN
         V = 0 ; SV = 0; D = 0; SD = 0
         DO AV=1,N_AED2_VARS
-          IF ( .NOT. AED2_GET_VAR(AV, TV) ) THEN
+          IF ( .NOT. AED_GET_VAR(AV, TV) ) THEN
             STOP "ERROR GETTING VARIABLE INFO"
           ENDIF
           IF ( .NOT. ( TV%EXTERN ) ) THEN  !#  DONT DO ENVIRONMENT VARS
@@ -925,14 +925,14 @@
 !
 !  LOCALS
       INTEGER AV, V, D, SV, SD, EV, ERR_COUNT
-      TYPE(AED2_VARIABLE_T),POINTER :: TVAR
+      TYPE(AED_VARIABLE_T),POINTER :: TVAR
 !-------------------------------------------------------------------------------
 !BEGIN
       V = 0 ; D = 0; SV = 0; SD = 0 ; EV = 0
       ERR_COUNT = 0
 
       DO AV=1,N_AED2_VARS
-        IF ( .NOT. AED2_GET_VAR(AV, TVAR) ) THEN
+        IF ( .NOT. AED_GET_VAR(AV, TVAR) ) THEN
           STOP "ERROR GETTING VARIABLE INFO"
         ENDIF
 
@@ -1020,7 +1020,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
+      TYPE (AED_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       INTEGER, INTENT(IN) :: COL,NPLAN
       AED_REAL, TARGET, INTENT(IN) :: CC(:,:)       !# (N_VARS, N_LAYERS)
       AED_REAL, TARGET, INTENT(IN) :: CC_DIAG(:,:)  !# (N_VARS, N_LAYERS)
@@ -1031,7 +1031,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER AV, TOP, BOT, V, D, SV, SD, EV
-      TYPE(AED2_VARIABLE_T),POINTER :: TVAR
+      TYPE(AED_VARIABLE_T),POINTER :: TVAR
 !
 !-----------------------------------------------------------------------
 !
@@ -1042,7 +1042,7 @@
       V = 0 ; D = 0; SV = 0; SD = 0 ; EV = 0
       DO AV=1,N_AED2_VARS
 
-        IF (.NOT.AED2_GET_VAR(AV,TVAR)) THEN
+        IF (.NOT.AED_GET_VAR(AV,TVAR)) THEN
           STOP "ERROR GETTING VARIABLE INFO"
         ENDIF
 
@@ -1160,7 +1160,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
+      TYPE (AED_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       INTEGER, INTENT(IN) :: COUNT
       AED_REAL, INTENT(INOUT) :: FLUX_PEL(:,:) !# (N_VARS, N_LAYERS)
       AED_REAL, INTENT(INOUT) :: FLUX_ATM(:)   !# (N_VARS)
@@ -1179,7 +1179,7 @@
       FLUX_BEN = ZERO_
 
 !# CALCULATE TEMPORAL DERIVATIVES DUE TO AIR-WATER EXCHANGE.
-      CALL AED2_CALCULATE_SURFACE(COLUMN, 1)
+      CALL AED_CALCULATE_SURFACE(COLUMN, 1)
 
 !# DISTRIBUTE THE FLUXES INTO PELAGIC SURFACE LAYER
       IF ( DO_2D_ATM_FLUX .OR. COUNT.GT.1 ) THEN
@@ -1190,7 +1190,7 @@
 
       IF ( .NOT. DO_ZONE_AVERAGING ) THEN
 !# CALCULATE TEMPORAL DERIVATIVES DUE TO BENTHIC EXCHANGE PROCESSES.
-        CALL AED2_CALCULATE_BENTHIC(COLUMN, COUNT)
+        CALL AED_CALCULATE_BENTHIC(COLUMN, COUNT)
 !# DISTRIBUTE BOTTOM FLUX INTO PELAGIC OVER BOTTOM BOX (I.E., DIVIDE BY LAYER HEIGHT).
         IF (H_AED2(COUNT).GT.EPS_AED2) THEN   !!ajout mj
 !          FLUX_PEL(:,COUNT) = FLUX_PEL(:,COUNT)/H_AED2(COUNT)
@@ -1210,7 +1210,7 @@
 
 !# ADD PELAGIC SINK AND SOURCE TERMS FOR ALL DEPTH LEVELS.
       DO I=1,COUNT
-        CALL AED2_CALCULATE(COLUMN, I)
+        CALL AED_CALCULATE(COLUMN, I)
       ENDDO
 !
 !-----------------------------------------------------------------------
@@ -1241,12 +1241,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE (AED2_COLUMN_T),INTENT(INOUT) :: COLUMN(:)
+      TYPE (AED_COLUMN_T),INTENT(INOUT) :: COLUMN(:)
       INTEGER,INTENT(IN) :: TOP, BOT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE(AED2_VARIABLE_T),POINTER :: TV
+      TYPE(AED_VARIABLE_T),POINTER :: TV
       INTEGER I,V,LEV
 !
 !-----------------------------------------------------------------------
@@ -1256,7 +1256,7 @@
 !CALL AED2_EQUILIBRATE(COLUMN, LEV)
         V = 0
         DO I=1,N_AED2_VARS
-          IF ( AED2_GET_VAR(I, TV) ) THEN
+          IF ( AED_GET_VAR(I, TV) ) THEN
             IF ( .NOT. (TV%DIAG .OR. TV%EXTERN) ) THEN
               V = V + 1
               IF ( DO_LIMITER ) THEN
@@ -1308,11 +1308,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE(AED2_VARIABLE_T),POINTER :: TV
+      TYPE(AED_VARIABLE_T),POINTER :: TV
 
       AED_REAL :: FLUX_BEN(N_VARS+N_VARS_BEN)
       AED_REAL :: FLUX_ATM(N_VARS+N_VARS_BEN)
-      TYPE (AED2_COLUMN_T) :: COLUMN(N_AED2_VARS)
+      TYPE (AED_COLUMN_T) :: COLUMN(N_AED2_VARS)
 
       INTEGER  I, J, COL, LEV, TOP, BOT, V
 !
@@ -1351,7 +1351,7 @@
 !# FIRSTLY RUN THROUGH ALL VARS AND SELECT STATE VARS
         V = 0
         DO I=1,N_AED2_VARS
-          IF ( AED2_GET_VAR(I, TV) ) THEN
+          IF ( AED_GET_VAR(I, TV) ) THEN
             IF ( .NOT. (TV%SHEET .OR. TV%DIAG .OR. TV%EXTERN) ) THEN
               V = V + 1
 !# ONLY FOR STATE_VARS THAT ARE NOT SHEET
@@ -1579,7 +1579,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
+      TYPE (AED_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       INTEGER,  INTENT(IN)    :: COUNT
       AED_REAL, INTENT(IN)    :: IO
       AED_REAL, INTENT(INOUT) :: EXTC(:)
@@ -1736,7 +1736,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
+      TYPE (AED_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       LOGICAL,  INTENT(IN)    :: ACTV
       AED_REAL, INTENT(INOUT) :: SHADE_FRAC, RAIN_LOSS
 !
@@ -1750,11 +1750,11 @@
 !BEGIN
 !# COMPUTE THE METHODS RELEVANT TO EITHER DRY OR WET CELLS
       IF (.NOT. ACTV) THEN
-        CALL AED2_CALCULATE_RIPARIAN(COLUMN, 1, ZERO_);
-        CALL AED2_CALCULATE_DRY(COLUMN, 1);
+        CALL AED_CALCULATE_RIPARIAN(COLUMN, 1, ZERO_);
+        CALL AED_CALCULATE_DRY(COLUMN, 1);
         RIPARIAN = .FALSE.
       ELSE
-        CALL AED2_CALCULATE_RIPARIAN(COLUMN, 1, ONE);
+        CALL AED_CALCULATE_RIPARIAN(COLUMN, 1, ONE);
       ENDIF
 
 !# UPDATE FEEDBACK ARRAYS TO HOST MODEL, TO REDUCE RAIN (OR IF -VE THEN ADD FLOW)
@@ -1785,7 +1785,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
+      TYPE (AED_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       INTEGER,  INTENT(IN)    :: COUNT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -1795,7 +1795,7 @@
 !-----------------------------------------------------------------------
 !BEGIN
       DO LEV=1,COUNT
-        CALL AED2_EQUILIBRATE(COLUMN, LEV)
+        CALL AED_EQUILIBRATE(COLUMN, LEV)
       ENDDO
 !
 !-----------------------------------------------------------------------
@@ -1820,7 +1820,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
+      TYPE (AED_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       INTEGER,  INTENT(IN)    :: COUNT
       AED_REAL, INTENT(INOUT) :: H_(:)
 !
@@ -1863,7 +1863,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
+      TYPE (AED_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       INTEGER,  INTENT(IN)    :: COUNT
       AED_REAL, INTENT(INOUT) :: EXTC(:)
 !
@@ -1877,12 +1877,12 @@
 !BEGIN
       LOCALEXT = ZERO_
 
-      CALL AED2_LIGHT_EXTINCTION(COLUMN, 1, LOCALEXT)
+      CALL AED_LIGHT_EXTINCTION(COLUMN, 1, LOCALEXT)
       IF (LINK_WATER_CLARITY) EXTC(1) = LOCALEXT
       IF (COUNT.LE.1) RETURN
 
       DO I = 2, COUNT
-        CALL AED2_LIGHT_EXTINCTION(COLUMN, I, LOCALEXT)
+        CALL AED_LIGHT_EXTINCTION(COLUMN, I, LOCALEXT)
         IF (LINK_WATER_CLARITY) EXTC(I) = LOCALEXT
       ENDDO
 !
@@ -1908,7 +1908,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
+      TYPE (AED_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       INTEGER,  INTENT(IN)    :: COUNT
       AED_REAL, INTENT(INOUT) :: BDRAG
 !
@@ -1946,7 +1946,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
+      TYPE (AED_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       INTEGER,  INTENT(IN)    :: COUNT
       AED_REAL, INTENT(INOUT) :: BIO_DENSITY(:)
 !

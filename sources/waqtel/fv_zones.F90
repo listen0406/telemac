@@ -25,7 +25,7 @@
 !###############################################################################
 
 #if defined HAVE_AED2
-#include "aed2.h"
+#include "aed.h"
 !#include "aed2_common.h"
 #endif
 
@@ -37,7 +37,7 @@
 MODULE fv_zones
 !-------------------------------------------------------------------------------
 #if defined HAVE_AED2
-   USE aed2_common
+   USE aed_common
    USE DECLARATIONS_SPECIAL
 
    IMPLICIT NONE
@@ -275,20 +275,20 @@ END SUBROUTINE STOPIT
 SUBROUTINE define_column_zone(column, zon, n_aed2_vars)
 !-------------------------------------------------------------------------------
 !ARGUMENTS
-   TYPE (aed2_column_t), INTENT(inout) :: column(:)
+   TYPE (aed_column_t), INTENT(inout) :: column(:)
    INTEGER, INTENT(in) :: zon, n_aed2_vars
 !
 !LOCALS
    INTEGER :: av
    INTEGER :: v, d, sv, sd, ev
-   TYPE(aed2_variable_t),POINTER :: tvar
+   TYPE(aed_variable_t),POINTER :: tvar
 !
 !-------------------------------------------------------------------------------
 !BEGIN
    v = 0 ; d = 0; sv = 0; sd = 0 ; ev = 0
    DO av=1,n_aed2_vars
 
-      IF ( .NOT. aed2_get_var(av, tvar) ) STOP "Error getting variable info"
+      IF ( .NOT. aed_get_var(av, tvar) ) STOP "Error getting variable info"
 
       IF ( tvar%extern ) THEN !# global variable
          ev = ev + 1
@@ -359,14 +359,14 @@ SUBROUTINE compute_zone_benthic_fluxes(n_aed2_vars, dt)
 !
 !LOCALS
    INTEGER :: zon, v
-   TYPE (aed2_column_t) :: column(n_aed2_vars)
+   TYPE (aed_column_t) :: column(n_aed2_vars)
 !
 !-------------------------------------------------------------------------------
 !BEGIN
    DO zon=1, nZones
       CALL define_column_zone(column, zon, n_aed2_vars)!, nwq_var)
 
-      CALL aed2_calculate_benthic(column, 1)
+      CALL aed_calculate_benthic(column, 1)
       DO v=nwq_var+1,nwq_var+nben_var
          zone_cc(v, 1) = zone_cc(v, 1) + dt*flux_benz(v, zon);
       ENDDO
