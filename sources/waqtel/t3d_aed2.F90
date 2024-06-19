@@ -938,6 +938,7 @@
 
         IF ( TVAR%EXTERN ) THEN !# GLOBAL VARIABLE
           EV = EV + 1
+          WRITE(LU,*) 'TVAR%NAME = ', TVAR%NAME  ! MODIF PE , LIGNE RAJOUTÉ
           SELECT CASE (TVAR%NAME)
             CASE ( 'temperature' ) ; TVAR%FOUND = .TRUE.
             CASE ( 'salinity' )    ; TVAR%FOUND = .TRUE.
@@ -959,6 +960,7 @@
             CASE ( 'par_sf' )      ; TVAR%FOUND = .TRUE.
             CASE ( 'taub' )        ; TVAR%FOUND = .TRUE.
             CASE ( 'air_temp' )    ; TVAR%FOUND = .TRUE.
+            CASE ( 'depth' )       ; TVAR%FOUND = .TRUE. !MODIF PE, ligne rajouté
 !            CASE DEFAULT ; CALL STOPIT("ERROR: EXTERNAL VARIABLE "//TRIM(TVAR%NAME)//" NOT FOUND.")
             END SELECT
           ELSEIF ( TVAR%DIAG ) THEN  !# DIAGNOSTIC VARIABLE
@@ -1057,6 +1059,10 @@
               COLUMN(AV)%CELL => RHO_AED2(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN)
             CASE ( 'layer_ht' )
               COLUMN(AV)%CELL => H_AED2(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN)
+!-------MODIF PE rajout de ce case: à l'air de fonctionner mais faire gaffe 
+            CASE ( 'depth' )
+              COLUMN(AV)%CELL => Z_AED2(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN)
+!-------FIN MODIF PE
 !!$            CASE ( 'temperature' )
 !!$              COLUMN(AV)%CELL => TEMP_AED2(TOP:BOT)
 !!$            CASE ( 'salinity' )    ; COLUMN(AV)%CELL => SALT(TOP:BOT)
