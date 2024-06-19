@@ -1,6 +1,9 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
+TELEMAC-2D: steady state message only written when reached for every subdomain
+in parallel
+
 TELEMAC-2D: fix wrong test to compute CSO2 in PRERES_TELEMAC2D
 (not done for time series file)
 
