@@ -147,7 +147,7 @@ class OutputFileData():
             r'\s*(THERE IS)\s+(?P<number>\d+)'
             + r'\s+(LIQUID BOUNDARIES:)\s*\Z', re.I)
         form_liqnumberp = re.compile(
-            r'\s*(NUMBER OF LIQUID BOUNDARIES)'
+            r'\s*(NUMBER OF LIQUID BOUNDARIES:)'
             + r'\s+(?P<number>\d+)\s*\Z', re.I)
         form_volinitial = re.compile(
             r'\s*(INITIAL VOLUME )'
@@ -168,10 +168,9 @@ class OutputFileData():
             + r'\d*[dDeE](\+|\-)?\d+|\d+\.\d+))))(.\s|\s)+'
             + r'(?P<after>.*?)\s*\Z', re.I)
         form_volerror = re.compile(
-            r'\s*(RELATIVE ERROR IN VOLUME AT T '
-            + r'=)\s+'
+            r'\s*(RELATIVE ERROR IN VOLUME AT T =)\s+'
             + r'(?P<at>[+-]*\b((?:(\d+)\b)|(?:(\d+(|\.)'
-            + r'\d*[dDeE](\+|\-)?\d+|\d+\.\d+))))\s+S :\s+'
+            + r'\d*[dDeE](\+|\-)?\d+|\d+\.\d*))))\s+S :\s+'
             + r'(?P<value>[+-]*\b((?:(\d+)\b)|(?:(\d+(|\.)'
             + r'\d*[dDeE](\+|\-)?\d+|\d+\.\d+))))'
             + r'\s*\Z', re.I)
@@ -191,6 +190,7 @@ class OutputFileData():
                     bound_names.append('Boundary ' + str(i+1))
                 break
             iline = iline + 1
+
         # ~~ Initiates profiles ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         volumes_prof = []
         volumes_name = 'Volumes (m3/s)'
@@ -221,7 +221,8 @@ class OutputFileData():
                     iline = iline + 1
                     if iline >= len(self.output):
                         raise TelemacException(
-                            '... Could not parse RELATIVE ERROR IN VOLUME ')
+                            '... Could not parse RELATIVE ERROR IN VOLUME')
+                    proc = re.match(form_volerror, self.output[iline])
                 errors_prof.append(float(proc.group('value')))
 
             iline = iline + 1
