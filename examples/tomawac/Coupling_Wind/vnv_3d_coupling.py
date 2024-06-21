@@ -89,6 +89,22 @@ class VnvStudy(AbstractVnvStudy):
                        't3d_tel2tom_different_par.cas',
                        cas=cas)
         del cas
+        
+# tel2tom T3D+TOM scalar mode 2D coupling mesh different
+        self.add_study('vnv_9',
+                       'telemac3d',
+                       't3d_tel2tom_differentBft.cas')
+
+
+        # tel2tom T3D+TOM parallel mode 2D coupling mesh different
+        cas = TelemacCas('t3d_tel2tom_differentBft.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_10',
+                       'telemac3d',
+                       't3d_tel2tom_differentBft_par.cas',
+                       cas=cas)
+        del cas        
 
     def _check_results(self):
         """
@@ -205,7 +221,35 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_8:WACRES',
                             eps=[1e-8])
 
+# Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_9:T3DRES',
+                            'f3d_3Dcoupling_diff.slf',
+                            eps=[5e-7])
 
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_10:T3DRES',
+                            'f3d_3Dcoupling_diff.slf',
+                            eps=[5e-7])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_9:T3DRES',
+                            'vnv_10:T3DRES',
+                            eps=[1e-8])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_9:WACRES',
+                            'fom_3Dcouplittoral_diff.slf',
+                            eps=[2e-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_10:WACRES',
+                            'fom_3Dcouplittoral_diff.slf',
+                            eps=[2e-6])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_9:WACRES',
+                            'vnv_10:WACRES',
+                            eps=[1e-8])
 
     def _post(self):
         """

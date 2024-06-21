@@ -53,6 +53,22 @@ class VnvStudy(AbstractVnvStudy):
                        't2d_different_par.cas',
                        cas=cas)
         del cas
+        
+        # littoral T2D+TOM+SIS scalar mode
+        self.add_study('vnv_5',
+                       'telemac2d',
+                       't2d_differentBft.cas')
+
+        # littoral T2D+TOM+SIS parallel mode
+        cas = TelemacCas('t2d_differentBft.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_6',
+                       'telemac2d',
+                       't2d_differentBft_par.cas',
+                       cas=cas)
+        del cas        
+        
 
     def _check_results(self):
         """
@@ -118,6 +134,37 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_3:WACRES',
                             'vnv_4:WACRES',
                             eps=[1e-9])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_5:T2DRES',
+                            'f2d_different.slf',
+                            eps=[1e-9])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_6:T2DRES',
+                            'f2d_different.slf',
+                            eps=[1e-9])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_5:T2DRES',
+                            'vnv_6:T2DRES',
+                            eps=[1e-9])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_5:WACRES',
+                            'fom_different.slf',
+                            eps=[1e-8])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_6:WACRES',
+                            'fom_different.slf',
+                            eps=[1e-9])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_5:WACRES',
+                            'vnv_6:WACRES',
+                            eps=[1e-9])
+
 
     def _post(self):
         """
