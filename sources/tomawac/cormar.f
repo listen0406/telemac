@@ -157,11 +157,24 @@
       IF(PART.EQ.WAC_CPL_RUN) THEN
 !       water depth time gradient is updated
 !       SDEPTH has still water depth values of the previous time step)
-        DO IP=1,NPOIN2
-          DZHDT(IP)=(HTEL%R(IP)-DEPTH(IP))/(NIT*DT)
-        ENDDO
+        IF (BATHY_FROM_TOM) THEN
+          DO IP=1,NPOIN2
+            DZHDT(IP)=(HTEL%R(IP)-ZF(IP)-DEPTH(IP))/(NIT*DT)
+          ENDDO
+        ELSE
+          DO IP=1,NPOIN2
+            DZHDT(IP)=(HTEL%R(IP)-DEPTH(IP))/(NIT*DT)
+          ENDDO
+        ENDIF
 !       water depth is updated
-        CALL OV('X=Y     ', X=DEPTH, Y=HTEL%R, DIM1=NPOIN2)
+        IF (BATHY_FROM_TOM) THEN
+          !now h_tel contains water level data
+          DO IP=1,NPOIN2
+            DEPTH(IP)=H_TEL%R(IP)-ZF(IP)
+          ENDDO
+        ELSE
+          CALL OV('X=Y     ', X=DEPTH, Y=HTEL%R, DIM1=NPOIN2)
+        ENDIF
       ENDIF
 !
 !     UPDATES THE CURRENT AND WATER DEPTH GRADIENTS AT TIME 'AT'
