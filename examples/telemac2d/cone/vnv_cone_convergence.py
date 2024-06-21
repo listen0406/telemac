@@ -3,10 +3,12 @@
 Validation script for cone
 """
 import numpy as np
-from vvytel.vnv_study import AbstractVnvStudy
+
+from config import CFGS
 from execution.telemac_cas import TelemacCas, get_dico
 from pretel.stbtel_refine import run_refine
-from config import CFGS
+from vvytel.vnv_study import AbstractVnvStudy
+
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -109,11 +111,14 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        import numpy as np
-        import matplotlib.tri as mtri
         from os import path
-        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_convergence, vnv_plotbar
-        from vvytel.vnv_tools import compute_norm, compute_diff
+
+        import matplotlib.tri as mtri
+        import numpy as np
+
+        from postel.plot_vnv import (vnv_plot1d_convergence, vnv_plot2d,
+                                     vnv_plotbar)
+        from vvytel.vnv_tools import compute_diff, compute_norm
 
         #======================================================================
         # GET TELEMAC RESULT FILES:
@@ -393,7 +398,7 @@ class VnvStudy(AbstractVnvStudy):
                     # Interpolation on fine mesh
                     res_fine = res_list[-1]
                     data = res.get_data_value(var, -1)
-                    data_interp = mtri.LinearTriInterpolator(res.tri, data)
+                    data_interp = res.get_interpolator(data)
                     data_fine = data_interp(res_fine.tri.x, res_fine.tri.y)
                     ref_fine = res_fine.get_data_value('ANALYTIC SOL T', -1)
                     diff = compute_diff(data_fine, ref_fine, relative=False)
