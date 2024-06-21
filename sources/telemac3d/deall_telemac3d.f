@@ -77,6 +77,7 @@
 !     Deallocate the mesh structure
       CALL DEALMESH(MESH2D)
       CALL DEALMESH(MESH3D)
+      NULLIFY(WL%R)
       NULLIFY(IKLE2)
       NULLIFY(IKLE3)
       NULLIFY(X)
