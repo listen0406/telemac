@@ -123,6 +123,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         self._times = None
 
         self._tri = None
+        self._trifinder = None
         self.tree = None
         self.neighbours = None
         self.edges = None
@@ -798,48 +799,70 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         nbor -= 1
 
         return nbor, numliq
+
     #############################################
     #
-    # Interpolation function
+    # Interpolation functions
     #
     #############################################
-    def interpolate_mesh_on_points(self, points, values,
-                                   interp_method="matplotlib.LinearTri"):
+
+    def get_interpolator(self, values, interp_method):
         """
-        Interpolate mesh on points given value
+        Generate a mesh interpolator for the given values, based on
+        the chosen interpolation method:
+        scipy.LinearND
+        matplotlib.LinearTri (default)
 
-        @param points (list) List og points for which to interpolate
-        @param values (np.darray) values for each mesh points
-        @param method (string) Interpolation methof to use
-
+        @param values (np.array) Values for each mesh point.
+        @param interp_method (str) Interpolation method to use.
         """
         if interp_method == "scipy.LinearND":
             grid_pt = np.column_stack((self.meshx[:self.npoin2],
                                        self.meshy[:self.npoin2]))
-            data_interp = interpolate.LinearNDInterpolator(grid_pt, values)
-            pts = np.asarray([(pt[0], pt[1]) for pt in points])
-            res = data_interp(pts)
-
+            return interpolate.LinearNDInterpolator(grid_pt, values)
         elif interp_method == "matplotlib.LinearTri":
-            data_interp = mtri.LinearTriInterpolator(self.tri, values)
-            pt_x = [pt[0] for pt in points]
-            pt_y = [pt[1] for pt in points]
-            res = np.asarray(data_interp(pt_x, pt_y))
-            # Use nearest interpolator if linear returned NaN values
-            if np.isnan(res).any():
-                resisnan = np.isnan(res)
-                grid_pt = np.column_stack((self.meshx[:self.npoin2],
-                                           self.meshy[:self.npoin2]))
-                data_interp_nearest = interpolate.NearestNDInterpolator(\
-                    grid_pt, values, rescale=True)
-                res[resisnan] = data_interp_nearest(\
-                    np.asarray(pt_x)[resisnan],\
-                    np.asarray(pt_y)[resisnan])
+            # Create the trifinder internally to avoid a potential recurring
+            # memory leak, as the underlying C++ instance is never released due
+            # to a circular dependency.
+            if self._trifinder is None:
+                from matplotlib.tri._trifinder import TrapezoidMapTriFinder
+                self._trifinder = TrapezoidMapTriFinder(self.tri)
+            return mtri.LinearTriInterpolator(self.tri, values, self._trifinder)
         else:
-            raise TelemacException(\
-               "Unknown interpolation method: {}\n"
-               "Avaialable methods: matplotlib.LinearTri, scipy.LinearND"\
-               .format(interp_method))
+            raise TelemacException(
+                f"Unknown interpolation method: {interp_method}\n"
+                "Available methods: matplotlib.LinearTri, scipy.LinearND"
+            )
+
+    def interpolate_mesh_on_points(self, points, values,
+                                   interp_method="matplotlib.LinearTri"):
+        """
+        Interpolate mesh on given points for a set of values.
+
+        @param points (list) List of points for which to interpolate
+        @param values (np.darray) Values for each mesh point.
+        @param method (str) Interpolation method to use.
+        """
+        data_interp = self.get_interpolator(values, interp_method)
+
+        if interp_method == "scipy.LinearND":
+            pts = np.asarray([(pt[0], pt[1]) for pt in points])
+            return data_interp(pts)
+
+        # Default to matplolib.LinearTri
+        pt_x = [pt[0] for pt in points]
+        pt_y = [pt[1] for pt in points]
+        res = np.asarray(data_interp(pt_x, pt_y))
+        # Use nearest interpolator if linear returned NaN values
+        if np.isnan(res).any():
+            resisnan = np.isnan(res)
+            grid_pt = np.column_stack((self.meshx[:self.npoin2],
+                                        self.meshy[:self.npoin2]))
+            data_interp_nearest = interpolate.NearestNDInterpolator(\
+                grid_pt, values, rescale=True)
+            res[resisnan] = data_interp_nearest(\
+                np.asarray(pt_x)[resisnan],\
+                np.asarray(pt_y)[resisnan])
 
         return res
 

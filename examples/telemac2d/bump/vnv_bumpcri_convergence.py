@@ -3,12 +3,16 @@
 Validation script for bumpcri
 """
 from os import path, remove
+
 import numpy as np
-from vvytel.vnv_study import AbstractVnvStudy
-from execution.telemac_cas import TelemacCas, get_dico
-from analytic_sol import BumpAnalyticSol
-from pretel.stbtel_refine import run_refine
+
 from config import CFGS
+from execution.telemac_cas import TelemacCas, get_dico
+from pretel.stbtel_refine import run_refine
+from vvytel.vnv_study import AbstractVnvStudy
+
+from analytic_sol import BumpAnalyticSol
+
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -213,14 +217,16 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        import numpy as np
-        import matplotlib.tri as mtri
-        from scipy.interpolate import interp1d
         from os import path
-        from postel.plot_vnv import vnv_plot2d, \
-                vnv_plotbar, vnv_plot1d_convergence
-        from vvytel.vnv_tools import compute_norm, compute_diff
+
+        import matplotlib.tri as mtri
+        import numpy as np
+        from scipy.interpolate import interp1d
+
         from data_manip.computation.volume import compute_fv_cell_area
+        from postel.plot_vnv import (vnv_plot1d_convergence, vnv_plot2d,
+                                     vnv_plotbar)
+        from vvytel.vnv_tools import compute_diff, compute_norm
 
         #======================================================================
         # GET TELEMAC RESULT FILES:
@@ -483,9 +489,9 @@ class VnvStudy(AbstractVnvStudy):
                         U = res.get_data_value('VELOCITY U', -1)
                         V = res.get_data_value('VELOCITY V', -1)
 
-                        H_interp = mtri.LinearTriInterpolator(res.tri, H)
-                        U_interp = mtri.LinearTriInterpolator(res.tri, U)
-                        V_interp = mtri.LinearTriInterpolator(res.tri, V)
+                        H_interp = res.get_interpolator(H)
+                        U_interp = res.get_interpolator(U)
+                        V_interp = res.get_interpolator(V)
 
                         H_fine = H_interp(res_fine.tri.x, res_fine.tri.y)
                         U_fine = U_interp(res_fine.tri.x, res_fine.tri.y)

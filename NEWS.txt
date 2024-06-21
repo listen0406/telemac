@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+PYTHON: fix a memory leak when calling TelemacFile.interpolate_mesh_on_points
+caused by a circular dependency in Matplotlib.LinearTriInterpolator.
+
 TELEMAC-2D: steady state message only written when reached for every subdomain
 in parallel
 
