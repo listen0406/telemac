@@ -1,7 +1,6 @@
       MODULE FIND_VARIABLE_ROUTINES
 
       USE BIEF_DEF
-!      USE BIEF, EX_FIND_VARIABLE => FIND_VARIABLE
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -119,8 +118,8 @@
 !***********************************************************************
 !
 !brief    Determines weight factors for spatial interpolation
-!         Tese are for each point on mesh (with size mesh%npoin)
-!         interpolated from fileobj (on a different mesh fileobj%mesh)
+!         These are for each point on the mesh (with size mesh%npoin)
+!         interpolated from fileobj (on a different mesh: fileobj%mesh)
 !+
 
 
@@ -150,7 +149,7 @@
       DOUBLE PRECISION :: MAXDIST,TMPDIST,MINDIST
       DOUBLE PRECISION, PARAMETER  :: EPS = 1.0D-6
 
-      TYPE (INTERPDATA) :: INVAR   !todo save needed
+      TYPE (INTERPDATA) :: INVAR
       TYPE (BIEF_MESH)  :: TMPMESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -196,13 +195,13 @@
         CALL PLANTE(1)
       ENDIF
 
-      !get number of data
+      !Get number of data
       CALL GET_MESH_NELEM(FFORMAT,FID,TYP_ELEM,
      &      NELEM,IERR)
       TMPMESH%NELEM = NELEM
       CALL CHECK_CALL(IERR,"FIND_VARIABLE: GET_MESH_NELEM")
 
-      ! Read x and y coordinates in the new mesh
+      !Read x and y coordinates in the new mesh
       !First allocate data for mesh
       ALLOCATE(TMPMESH%X,STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::X')
@@ -214,7 +213,8 @@
       CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::IKLE')
       NULLIFY(TMPMESH%IKLE%I)
 
-      !note, we cannot use bief_allvec here, because then we need the mesh, which we do not have yes
+      !Note, we cannot use bief_allvec here, because then we need the mesh, 
+      ! which we do not have yet
       ALLOCATE(TMPMESH%X%R(TMPMESH%NPOIN),
      &     STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::TMPMESH%X')
@@ -235,9 +235,9 @@
       CALL CHECK_CALL(IERR,
      &      "FIND_VARIABLE:GET_MESH_COORD:Y")
 
-      !check whether interpolation is needed
+      !Check whether interpolation is needed
       IF (TMPMESH%NPOIN.EQ.MESH%NPOIN) THEN
-        ! get the distance between all nodes
+        ! Get the distance between all nodes
         MAXDIST = 0.0D0
         DO I = 1,MESH%NPOIN
           TMPDIST = (TMPMESH%X%R(I)-MESH%X%R(I))**2 +
@@ -249,10 +249,10 @@
       ENDIF
       IF (NCSIZE.GT.1) MAXDIST = P_MAX(MAXDIST)
 
-      !no interpolaton needed
+      !No interpolaton needed
       IF (MAXDIST.LT.EPS) THEN
         FILEOBJ%INTERP = .FALSE.
-        !clean memory
+        !Clean memory
         DEALLOCATE(TMPMESH%NPOIN,STAT=IERR)
         CALL CHECK_CALL(IERR,'FIND_VARIABLE_INTERPW:DEALLOCATE:NPOIN')
         DEALLOCATE(TMPMESH%NELEM,STAT=IERR)
@@ -265,7 +265,7 @@
         RETURN
       ENDIF
 
-      !Allocate weights for interrpolation
+      !Allocate weights for interpolation
       ALLOCATE(FILEOBJ%WTS(NPOIN,3),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE::WTS')
       FILEOBJ%WTS = 0.0D0
@@ -299,16 +299,16 @@
       ENDDO
       DEALLOCATE(TMPIKLE)
 
-      !MAKE WEIGHTS FOR LINEAR INTERPOLATION
+      !Make weights for linear interpolation
       CALL INTERP_POINT_PREPARE(MESH%X%R,
      &      MESH%Y%R,NPOIN,INVAR, 1, TMPMESH)
 
-      !USE NEAREST NEIGHBOUR FOR POINTS THAT WERE NOT FOUND
+      !Use nearest neighbour for points that were not found
       IF (ANY(INVAR%POINTLIST.EQ.0)) THEN
         DO I=1,MESH%NPOIN
           IF(INVAR%POINTLIST(I,1).EQ.0) THEN
             MINDIST = HUGE(0.0D0)
-            !NOTE FILEOBJ IS NOT IN PARALLEL
+            !Note fileobj is not in parallel
             DO J=1,TMPMESH%NPOIN
               TMPDIST =
      &             (MESH%X%R(I)-TMPMESH%X%R(J))**2 +
@@ -345,9 +345,9 @@
 !----------------------------------------------------------------------
 
 
-!                   ************************
+!                   ************************************
                     SUBROUTINE FIND_VARIABLE_OBJ_PREPARE
-!                   ************************
+!                   ************************************
 !
      &(FILEOBJ,NPOIN,VAR_NAME,FILEIND)
 !
@@ -355,11 +355,16 @@
 ! HERMES   V7P2
 !***********************************************************************
 !
-!brief    Cleans the memory
+!brief  Allocates arrays used for the interpolation in time 
+!       of the read data
 
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| EPS_TIME       |-->| EPSILON TO DETERMINE IF TWO TIMES ARE EQUAL
+!| FILEOBJ       |-->| The fileobject in which the data is stored
+!| NPOIN         |-->| The number of points in the mesh
+!| VAR_NAME      |-->| The name of the variable
+!| FILEIND       |<--| Id of the variable in fileobj used to store data 
+!                      for variable called var_name
 
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -384,7 +389,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
 
-      !find the variable in the file object
+      !Find the variable in the file object
       FILEIND = 0
       DO I=1,FILEOBJ%NRVAR
         IF (FILEOBJ%VARNAME(I).EQ.VAR_NAME) THEN
@@ -393,7 +398,7 @@
         ENDIF
       ENDDO
 
-      ! VARIABLE NOT YET FOUND. ADD TO THE LIST
+      ! Variable not yet found. Add to the list
       IF (FILEIND.EQ.0) THEN
         FILEOBJ%NRVAR  = FILEOBJ%NRVAR + 1
         FILEIND        = FILEOBJ%NRVAR
@@ -402,8 +407,9 @@
           CALL PLANTE(1)
         ENDIF
         FILEOBJ%VARNAME(FILEIND) = VAR_NAME
-        !ALLOCATE DATA IN STRUCUTRE. NOT SURE HOW TO DO IT USING BIEF_ALLVEC. THIS IS WAY EASIER IN THIS CASE.
-        !NO PROBLEM AS LONG AS VARIABLE IS USED AS  DONE IN HERE
+        !Allocate data in structre. Not sure how to do it using bief_allvec. 
+        !This is way easier in this case.
+        !No problem as long as variable is used as  done in here
         ALLOCATE(FILEOBJ%DATA_OLD%ADR(FILEIND)%P,STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,VAR_NAME//'DATA_OLD_P')
         ALLOCATE(FILEOBJ%DATA_OLD%ADR(FILEIND)%P%R(NPOIN),STAT=IERR)
@@ -425,17 +431,22 @@
                     SUBROUTINE FIND_VARIABLE_GET_DATA
 !                   *********************************
 !
-     &(FILEOBJ,VAR_NAME,RECORD,RES,NPOIN)
+     &(FILEOBJ,VAR_NAME,RECORD,RES,NPOIN,IERR_OUT)
 !
 !***********************************************************************
 ! HERMES   V7P2
 !***********************************************************************
 !
-!brief    Cleans the memory
+!brief    Reads data from a file. Performs spatial interpolation if needed
 
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| EPS_TIME       |-->| EPSILON TO DETERMINE IF TWO TIMES ARE EQUAL
+!| FILEOBJ       |-->| Fileobject, used to store the data
+!| VAR_NAME      |-->| Name of the variabkle to read
+!| RECORD        |-->| Record number of the data to read
+!| RES           |<--| The read data, interpolated to the model mesh
+!| NPOIN         |-->| Number of points in the mesh
+!| IERR_OUT      |<--| Error code. 0 in case of no error
 
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -448,6 +459,7 @@
       INTEGER,  INTENT(IN)              :: NPOIN,RECORD
       CHARACTER(LEN=16), INTENT(IN)     :: VAR_NAME
       DOUBLE PRECISION,  INTENT(INOUT)  :: RES(NPOIN)
+      INTEGER, OPTIONAL,  INTENT(OUT)   :: IERR_OUT
 
 !--------------------------------------------------------------
 
@@ -466,11 +478,11 @@
       FID     = FILEOBJ%LU
 
       IF (FILEOBJ%INTERP) THEN
-        !read data on temporary mesh
+        !Read data on temporary mesh
         CALL GET_DATA_VALUE(FFORMAT,FID,RECORD,
      &      VAR_NAME,FILEOBJ%TMP,FILEOBJ%NPOIN,IERR)
         CALL CHECK_CALL(IERR,'FIND_VARIABLE_GET_DATA:TMP')
-              !spatial interpolation
+        !Spatial interpolation
         DO I=1,NPOIN
           I1 = FILEOBJ%INDEX(I,1)
           I2 = FILEOBJ%INDEX(I,2)
@@ -483,30 +495,29 @@
      &             W3*FILEOBJ%TMP(I3)
         ENDDO
       ELSE
-       !No spatial interpolation
+       !No spatial interpolation. Just read the data
         CALL GET_DATA_VALUE(FFORMAT,FID,RECORD,
      &    VAR_NAME,RES,NPOIN,IERR)
-        CALL CHECK_CALL(IERR,
+          CALL CHECK_CALL(IERR,
      &     'FIND_VARIABLE_GET_DATA:REC')
+      ENDIF
+      !Give the error as output if needed
+      IF (PRESENT(IERR_OUT)) THEN
+        IERR_OUT=IERR
       ENDIF
 
       RETURN
-      
+
 
 
       END SUBROUTINE
-      
-!----------------------------------------------------------------------
-
-
-
 
 
 !----------------------------------------------------------------------
 
-!                   ************************
+!                   ******************************
                     SUBROUTINE FIND_VARIABLE_CLEAN
-!                   ************************
+!                   ******************************
 !
      &(FILEOBJ,MAXVAR)
 !
@@ -518,7 +529,8 @@
 
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| EPS_TIME       |-->| EPSILON TO DETERMINE IF TWO TIMES ARE EQUAL
+!| FILEOBJ       |-->| Fileobject, used to store the data
+!| MAXVAR        |-->| The maximum number of variables
 
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -529,7 +541,6 @@
 
       TYPE (BIEF_FILE),  INTENT(INOUT)  :: FILEOBJ(MAXVAR)
       INTEGER,  INTENT(IN)              :: MAXVAR
-
       INTEGER :: I, IERR, IVAR
 
 !
