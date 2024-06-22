@@ -604,7 +604,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
             self.neighbours = mpltri.get_neighbors()
             self.edges = mpltri.get_edges()
 
-
     def get_z_name(self):
         """
         Return name of the variable containing the Z elevation
@@ -618,7 +617,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
             return "ELEVATION Z"
 
         return None
-
 
     #############################################
     #
@@ -806,7 +804,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
     #
     #############################################
 
-    def get_interpolator(self, values, interp_method):
+    def get_interpolator(self, values, interp_method="matplotlib.LinearTri"):
         """
         Generate a mesh interpolator for the given values, based on
         the chosen interpolation method:
@@ -817,8 +815,9 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         @param interp_method (str) Interpolation method to use.
         """
         if interp_method == "scipy.LinearND":
-            grid_pt = np.column_stack((self.meshx[:self.npoin2],
-                                       self.meshy[:self.npoin2]))
+            grid_pt = np.column_stack(
+                (self.meshx[: self.npoin2], self.meshy[: self.npoin2])
+            )
             return interpolate.LinearNDInterpolator(grid_pt, values)
         elif interp_method == "matplotlib.LinearTri":
             # Create the trifinder internally to avoid a potential recurring
@@ -826,6 +825,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
             # to a circular dependency.
             if self._trifinder is None:
                 from matplotlib.tri._trifinder import TrapezoidMapTriFinder
+
                 self._trifinder = TrapezoidMapTriFinder(self.tri)
             return mtri.LinearTriInterpolator(self.tri, values, self._trifinder)
         else:
@@ -840,7 +840,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         Interpolate mesh on given points for a set of values.
 
         @param points (list) List of points for which to interpolate
-        @param values (np.darray) Values for each mesh point.
+        @param values (np.ndarray) Values for each mesh point.
         @param method (str) Interpolation method to use.
         """
         data_interp = self.get_interpolator(values, interp_method)
@@ -1651,7 +1651,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         self._bnd_info = lihbor, liubor, livbor, hbor, ubor, vbor, chbord, \
             litbor, tbor, atbor, btbor, color
 
-
     def add_data_value(self, varname, record, values):
         """
         Adding values for a given variable and record in the class
@@ -1679,7 +1678,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                                    .format(type(values)))
 
         self._values[record, var_idx, :] = data
-
 
     def set_data_on_polygon(self, varname, record, values,
                             poly, loc='inside', epsilon=0.0):
@@ -1868,7 +1866,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         self.logger.debug("Reading data information from file %s",
                           src.file_name)
 
-
         self._ntimestep = src.get_data_ntimestep()
         self._nvar = src.get_data_nvar()
         if self._nvar > 0:
@@ -1892,7 +1889,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                            src.get_data_value(self._varnames[j], i)
         else:
             self._values = None
-
 
     def write_mesh(self):
         """
@@ -2015,7 +2011,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         self.write_mesh()
         self.write_data()
 
-
     def print_info(self, full=False):
         """
         Printing mesh information
@@ -2107,7 +2102,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
             print("  - Number of bnd points: {}".format(self.nptfr))
             print("  - Number of bnd elements: {}".format(self.nelebd))
 
-            #TODO: display stuff on boundary values ?
+            # TODO: display stuff on boundary values ?
 
         print()
         print("~> Data info")
