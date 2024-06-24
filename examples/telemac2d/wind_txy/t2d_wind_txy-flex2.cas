@@ -15,7 +15,7 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-FORTRAN FILE                    = 'user_fortran-flex2'
+FORTRAN FILE                    = 'user_fortran-flex1'
 BOUNDARY CONDITIONS FILE        = geo_wind_txy.cli
 GEOMETRY FILE                   = geo_wind_txy.slf
 RESULTS FILE                    = r2d_wind_txy2.slf

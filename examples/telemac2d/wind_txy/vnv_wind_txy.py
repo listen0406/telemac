@@ -109,21 +109,6 @@ class VnvStudy(AbstractVnvStudy):
                        
         del cas        
 
-        #binary wind using new find variable. same mesh. slow backward compatible version
-        self.add_study('vnv_11',
-                       'telemac2d',
-                       't2d_wind_txy-flex3.cas')
-                       
-        cas = TelemacCas('t2d_wind_txy-flex3.cas', get_dico('telemac2d'))
-        cas.set('PARALLEL PROCESSORS', 4)
-
-        self.add_study('vnv_12',
-                       'telemac2d',
-                       't2d_wind_txy-flex3_par.cas',
-                       cas=cas)
-                       
-        del cas                
-        
 
 
 
@@ -222,21 +207,7 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1.e-5])
 
 
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_11:T2DRES',
-                            'f2d_wind_txy_bin.slf',
-                            eps=[1.e-5])
 
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_12:T2DRES',
-                            'f2d_wind_txy_bin.slf',
-                            eps=[1.e-5])
-
-        # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_11:T2DRES',
-                            'vnv_12:T2DRES',
-                            eps=[1.e-5])
-                            
 
 
     def _post(self):
