@@ -84,7 +84,7 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac2d',
                        't2d_wind_txy-flex1.cas')
                        
-        cas = TelemacCas('t2d_wind_txy-flex1.cas.cas', get_dico('telemac2d'))
+        cas = TelemacCas('t2d_wind_txy-flex1.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
         self.add_study('vnv_8',
@@ -192,12 +192,12 @@ class VnvStudy(AbstractVnvStudy):
         # new find variable method, different mesh with spatial interpolation.                                                 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_7:T2DRES',
-                            'f2d_wind_txy1.slf.slf',
+                            'f2d_wind_txy1.slf',
                             eps=[1.e-5])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_8:T2DRES',
-                            'f2d_wind_txy1.slf.slf',
+                            'f2d_wind_txy1.slf',
                             eps=[1.e-5])
 
         # Comparison between sequential and parallel run.
