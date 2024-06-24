@@ -110,7 +110,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         self._times = None
 
         self._tri = None
-        self._trifinder = None
         self.tree = None
         self.neighbours = None
         self.edges = None
@@ -807,14 +806,17 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
             )
             return interpolate.LinearNDInterpolator(grid_pt, values)
         elif interp_method == "matplotlib.LinearTri":
-            # Create the trifinder internally to avoid a potential recurring
-            # memory leak, as the underlying C++ instance is never released due
-            # to a circular dependency.
-            if self._trifinder is None:
-                from matplotlib.tri._trifinder import TrapezoidMapTriFinder
+            interpolator = mtri.LinearTriInterpolator(self.tri, values)
+            # Resolve a Matplotlib issue related to a circular dependency
+            # between Matplotlib.Triangulation and Matplotlib.Trifinder. The
+            # easiest way consists in removing a useless reference to the
+            # parent triangulation instance in TriFinder constructor, since
+            # is is never used.
+            trifinder = self.tri.get_trifinder()
+            if hasattr(trifinder, "_triangulation"):
+                delattr(trifinder, "_triangulation")
 
-                self._trifinder = TrapezoidMapTriFinder(self.tri)
-            return mtri.LinearTriInterpolator(self.tri, values, self._trifinder)
+            return interpolator
         else:
             raise TelemacException(
                 f"Unknown interpolation method: {interp_method}\n"
