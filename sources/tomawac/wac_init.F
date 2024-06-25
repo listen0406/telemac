@@ -36,7 +36,7 @@
       LOGICAL :: IMPRES_HIS
       
 !     FOR DATE AND TIME
-      INTEGER ADC,MDC,JDC,HDC      
+      INTEGER ADC,MDC,JDC,HDC, TMP_OFFSET      
 !
 !-----------------------------------------------------------------------
 !
@@ -149,18 +149,33 @@
       
 !
 !-----------------------------------------------------------------------
-!       SET DATE AND TIME
+!     SET DATE AND TIME
 !
-        ADC=INT(DDC*1.D-8)
-        MDC=INT(DDC*1.D-6)
-        JDC=INT(DDC*1.D-4)
-        HDC=INT(DDC*1.D-2)
-        DATE(1)=ADC
-        DATE(2)=MDC-100*ADC
-        DATE(3)=JDC-100*MDC
-        TIME(1)=HDC-100*JDC
-        TIME(2)=INT(DDC-100.D0*HDC)
-        TIME(3)=0
+      ADC=INT(DDC*1.D-8)
+      MDC=INT(DDC*1.D-6)
+      JDC=INT(DDC*1.D-4)
+      HDC=INT(DDC*1.D-2)
+      DATE(1)=ADC
+      DATE(2)=MDC-100*ADC
+      DATE(3)=JDC-100*MDC
+      TIME(1)=HDC-100*JDC
+      TIME(2)=INT(DDC-100.D0*HDC)
+      TIME(3)=0
+
+      IF(ANY(DATE.NE.0).OR.ANY(TIME.NE.0)) THEN
+        TMP_OFFSET = DATE_MJD2SEC(DATE, TIME)
+        !Check whether reference tim in telemac and tomawac is the same
+        IF (TEL_OFFSET.GT.0.0D0) THEN
+          IF (ABS(TMP_OFFSET-TEL_OFFSET).GT.1D-3)THEN
+            WRITE (LU,*) 'DIFFERENT REFERENCE TIME IN TELEMAC: ',
+     &       TEL_OFFSET,' AND TOMAWAC ',TMP_OFFSET
+            CALL PLANTE(1)
+          ENDIF
+        ENDIF
+        TEL_OFFSET = TMP_OFFSET
+      ELSE
+        TMP_OFFSET = 0.D0
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

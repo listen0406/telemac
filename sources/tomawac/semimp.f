@@ -116,7 +116,8 @@
      &  TETA, TAILF, RAISF, NBOR, NPTFR, LIFBOR,
      &  TV1   ,TV2   , UV1, UV2, VV1, VV2, UV, VV,
      &  TAUWAV,USOLD, USNEW, TWOLD, Z0OLD, AT, DTSI, INDIV, NVWIN,
-     &  WAC_CPL_RUN, APISET, DISSIP_BREAK
+     &  WAC_CPL_RUN, APISET, DISSIP_BREAK,
+     &  WAC_FILES, WACVEB,MESH 
       
 ! FROM DECLARATION_TOMAWAC :
 ! DIAGHF          OPTION FOR SPECTRUM DIAGNOSTIC TAIL
@@ -161,6 +162,7 @@
 !
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_SPECIAL
+      USE BIEF, ONLY: FIND_VARIABLE
       IMPLICIT NONE
 !
 !
@@ -188,7 +190,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER ISITS,IFF,IP,JP,K,NVENT,IFCAR,MF1,MF2,MFMAX,IDT
-      INTEGER IPTFR
+      INTEGER IPTFR,IERR
       DOUBLE PRECISION AUX1,AUX2,AUX3,AUX4,COEF
       DOUBLE PRECISION FM1,FM2,TDEB,TFIN,VITVEN
       DOUBLE PRECISION VITMIN,HM0LOC,HM0MAX,DTN,SOMM,AUXI,USMIN
@@ -296,13 +298,27 @@
               NVENT=LUVEB
               FMTVEN=FMTVEB
             ENDIF
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE NOUDON'
-            CALL NOUDON(UV,NAMEWX,2, VV,NAMEWY,2,
+            IF(NAMVEF(1:1).NE.' '.OR.INDIV.EQ.4) THEN
+              IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE NOUDON'
+              CALL NOUDON(UV,NAMEWX,2, VV,NAMEWY,2,
      &                  VV,'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
      &                  NPOIN2, NVENT,FMTVEN,TFIN,TV1,TV2,
      &                  UV1,UV2,VV1,VV2,VV1,VV2,INDIV,
      &                  'WIND   ',NVWIN,TEXVEB,TROUVE,UNITVEB,PHASVEB)
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE NOUDON'
+              IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE NOUDON'
+            ELSE
+              !binary file use find _variable instead
+              !read uwind
+              CALL FIND_VARIABLE(FMTVEB,LUVEB,NAMEWX,UV,NPOIN2,IERR,
+     &         TIME=TFIN,OFFSET=TEL_OFFSET,
+     &         FILEOBJ=WAC_FILES(WACVEB),MESH=MESH) 
+              CALL CHECK_CALL(IERR,'SEMINP:READ UWIND')
+              !read vwind
+              CALL FIND_VARIABLE(FMTVEB,LUVEB,NAMEWY,VV,NPOIN2,IERR,
+     &         TIME=TFIN,OFFSET=TEL_OFFSET,
+     &         FILEOBJ=WAC_FILES(WACVEB),MESH=MESH)
+              CALL CHECK_CALL(IERR,'SEMINP:READ VWIND')
+            ENDIF
           ELSEIF (PART.NE.WAC_CPL_RUN) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE ANAVEN'
             CALL ANAVEN
