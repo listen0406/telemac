@@ -1,6 +1,10 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
+PYTHON: add F2PY support for Python 3.12 onwards. F2PY uses Meson as its
+default backend in this case, which must be installed for proper generation of
+of the API and HERMES Python wrappers.
+
 PYTHON: fix a memory leak when calling TelemacFile.interpolate_mesh_on_points
 caused by a circular dependency in Matplotlib.LinearTriInterpolator.
 
