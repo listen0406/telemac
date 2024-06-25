@@ -49,6 +49,18 @@ class VnvStudy(AbstractVnvStudy):
                        'tom_next_wind_par.cas',
                        cas=cas)
         del cas
+        self.add_study('vnv_5',
+                       'tomawac',
+                       'tom_makeini_windInterp.cas')
+
+        cas =  TelemacCas('tom_makeini_windInterp.cas', get_dico('tomawac'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_5p',
+                       'tomawac',
+                       'tom_makeini_windInterp_par.cas',
+                       cas=cas)
+        del cas
+
 
     def _check_results(self):
         """
@@ -73,6 +85,21 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_4:WACRES',
                             'vnv_4p:WACRES',
                             eps=[1e-9])
+                            
+        # Comparison between files
+        self.check_epsilons('vnv_5:WACRES',
+                            'vnv_3:WACRES',
+                            eps=[1e-9])
+                            
+        self.check_epsilons('vnv_5p:WACRES',
+                            'vnv_3:WACRES',
+                            eps=[1e-9])
+
+        self.check_epsilons('vnv_5:WACRES',
+                            'vnv_5p:WACRES',
+                            eps=[1e-9])
+                            
+
 
     def _post(self):
         """
