@@ -4,8 +4,9 @@
 """
 import re
 import shutil
+import sys
 from multiprocessing.sharedctypes import Array, Value
-from os import chdir, getcwd, listdir, mkdir, path, remove, sep, walk
+from os import chdir, getcwd, listdir, mkdir, path, remove, sep, walk, environ
 from subprocess import STDOUT, CalledProcessError, check_output
 from time import sleep
 
@@ -974,9 +975,18 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
     f2py_build_dir = 'tmp_f2py'
 
     # Second step of call to F2PY
-    cmd = f'{f2py_name} {quiet} -c {pyf_file} --fcompiler={fcompiler} '\
-          f'{compile_cmd} --opt="{f2py_opt}" -I{path.join(api_dir, "include")}'\
-          f'{ld_flags} --build-dir {f2py_build_dir}'
+    if sys.version_info >= (3, 12):
+        # From Python 3.12 onwards, F2PY relies solely on Meson, which requires
+        # the FC environment variable to be set
+        environ["FC"] = fcompiler
+        cmd = f'{f2py_name} {quiet} -c {pyf_file} '\
+              f'{compile_cmd} --opt="{f2py_opt}" -I{path.join(api_dir, "include")}'\
+              f'{ld_flags} --build-dir {f2py_build_dir}'
+    else:
+        cmd = f'{f2py_name} {quiet} -c {pyf_file} --fcompiler={fcompiler} '\
+              f'{compile_cmd} --opt="{f2py_opt}" -I{path.join(api_dir, "include")}'\
+              f'{ld_flags} --build-dir {f2py_build_dir}'
+
     if not silent:
         print(cmd)
     try:
