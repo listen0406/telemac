@@ -25,7 +25,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC3D, ONLY : NPOIN3,NPLAN,NPOIN2,MESH2D,
-     &                                   NBOR2,NPTFR2,Z,NUMLIQ
+     &                                   NBOR2,NPTFR2,Z,NUMLIQ,
+     &                                   DEJA_BORDBIN_CHECK,
+     &                                   DEJA_BORDBIN_WARN  
       USE DECLARATIONS_SPECIAL
       USE BIEF
       USE INTERFACE_HERMES
@@ -57,8 +59,6 @@
       DOUBLE PRECISION, ALLOCATABLE :: ZVALUE(:)
       LOGICAL :: VAR_EXIST
 
-      LOGICAL, SAVE :: DEJA_CHECK = .FALSE.
-      LOGICAL, SAVE :: DEJA_WARN  = .FALSE.      
 !
 !-----------------------------------------------------------------------
 !
@@ -126,7 +126,7 @@
       CALL CHECK_CALL(IERR,"READ_BIN_FRILQ2D:  GET_MESH_CONNECTIVITY")
 
       !CHECK THAT POINTS IN IKLE ARE INDEED ON THE BOUNDARY
-      IF (.NOT.DEJA_CHECK) THEN
+      IF (.NOT.DEJA_BORDBIN_CHECK) THEN
         CALL READ_BIN_CHECK_IKLE(IKLE,NPOINBND,MESH2D,NPTFR2)
       ENDIF
 !
@@ -209,7 +209,7 @@
             ENDIF
           ENDDO
           IF( IPOB.EQ.0) THEN
-            IF (.NOT.DEJA_WARN) THEN
+            IF (.NOT.DEJA_BORDBIN_WARN) THEN
               WRITE(LU,105) N
 105           FORMAT(1X,'WARNING: READ_BIN_FRLIQ: NODE',I8,/,
      &        1X,'   MISSING IN',/,
@@ -247,7 +247,7 @@
             ENDIF
           ENDDO
           IF( IPOB.EQ.0) THEN
-            IF (.NOT.DEJA_WARN) THEN
+            IF (.NOT.DEJA_BORDBIN_WARN) THEN
               WRITE(LU,105) N
             ENDIF
             FOUND(IPTFR2) = .FALSE.
@@ -291,8 +291,8 @@
           ENDDO
         ENDDO
       ENDIF
-      DEJA_CHECK = .TRUE.
-      DEJA_WARN  = .TRUE.
+      DEJA_BORDBIN_CHECK = .TRUE.
+      DEJA_BORDBIN_WARN  = .TRUE.
 
       DEALLOCATE(VARVALUE)
       DEALLOCATE(ZVALUE)

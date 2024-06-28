@@ -771,6 +771,10 @@
       IF (ALLOCATED(READ_BIN_U)) DEALLOCATE(READ_BIN_U)
       IF (ALLOCATED(READ_BIN_V)) DEALLOCATE(READ_BIN_V)
       IF (ALLOCATED(READ_BIN_TR)) DEALLOCATE(READ_BIN_TR)
+      DEJA_BORD_WARN = .FALSE.
+      DEJA_BORDBIN_CHECK = .FALSE.
+      DEJA_BORDBIN_WARN = .FALSE.
+
 
 !
 !=======================================================================

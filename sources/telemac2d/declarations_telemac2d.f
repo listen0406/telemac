@@ -2714,6 +2714,8 @@
       DOUBLE PRECISION,ALLOCATABLE  :: GRADI_MT(:),GRADJ_MT(:)
       DOUBLE PRECISION,ALLOCATABLE  :: GRADIJ_MT(:),GRADJI_MT(:)
       LOGICAL :: DEJA_MT = .FALSE.
+      LOGICAL :: DEJA_BORD = .FALSE.
+      LOGICAL :: DEJA_BORD_WARN = .FALSE.            
       ! read_fic_polygone and read_fic_points
       INTEGER NPLY
       INTEGER, PARAMETER :: MAX_PLY = 21

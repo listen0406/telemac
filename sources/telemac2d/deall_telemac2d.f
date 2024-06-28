@@ -417,6 +417,8 @@
         DEALLOCATE(GRADIJ_MT)
         DEJA_MT = .FALSE.
       ENDIF
+      DEJA_BORD = .FALSE.
+      DEJA_BORD_WARN = .FALSE.            
 !     READ_FIC_SOURCE
       IF(DEJA_RFS) THEN
         DEALLOCATE(INFIC_RFS)

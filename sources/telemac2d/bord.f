@@ -116,7 +116,8 @@
      &                                  TIDALTYPE,RELAX_STA_DIS,GRAV,
      &                                  SOFTFR,OPT_SOFT,COEF_SOFT,
      &                                  SECCURRENTS, T2D_FILES, T1, T2,
-     &                                  LT, NAMETRAC, T2DBN2, READ_BIN
+     &                                  LT, NAMETRAC, T2DBN2, READ_BIN,
+     &                                  DEJA_BORD_WARN 
 
 !
       USE DECLARATIONS_SPECIAL
@@ -151,8 +152,6 @@
 !
       LOGICAL YAZMIN
       
-      LOGICAL, SAVE :: DEJA_WARN = .FALSE.
-!
       INTRINSIC MAX
 !
 !     PROVISOIRE
@@ -164,7 +163,7 @@
 
       !INITIALIZATION (API PROOF)
       IF (LT.EQ.1) THEN
-        DEJA_WARN = .FALSE.
+        DEJA_BORD_WARN = .FALSE.
       ENDIF
 
 
@@ -260,7 +259,7 @@
         CALL READ_BIN_FRLIQ2D
      &   (T1%R,'VELOCITY U      ',
      &    TEMPS,READ_BIN,MESH,T2D_FILES(T2DBN2),NPOIN,NPTFR,NUMLIQ)
-        IF(.NOT.ANY(READ_BIN).AND..NOT.DEJA_WARN) THEN
+        IF(.NOT.ANY(READ_BIN).AND..NOT.DEJA_BORD_WARN) THEN
           WRITE(LU,*) "WARNING BORD: ",
      &                 "VELOCITY U IS MISSING",
      &                 "IN THE FILE T2DBND ON THIS CPU"
@@ -272,7 +271,7 @@
      &   (T2%R,'VELOCITY V      ',
      &    TEMPS,READ_BIN,MESH,T2D_FILES(T2DBN2),NPOIN,NPTFR,NUMLIQ)
         ! GET V FROM THE BINARY BOUNDARY DATA FILE
-        IF(.NOT.ANY(READ_BIN).AND..NOT.DEJA_WARN) THEN
+        IF(.NOT.ANY(READ_BIN).AND..NOT.DEJA_BORD_WARN) THEN
           WRITE(LU,*) "WARNING BORD: ",
      &                 "VELOCITY V IS MISSING",
      &                 "IN THE FILE T2DBND ON THIS CPU"
@@ -410,7 +409,7 @@
      &        (T1%R,NAMETRAC(ITRAC)(1:16),
      &          TEMPS,READ_BIN,MESH,T2D_FILES(T2DBN2),
      &          NPOIN,NPTFR,NUMLIQ)
-            IF(.NOT.ANY(READ_BIN).AND..NOT.DEJA_WARN) THEN
+            IF(.NOT.ANY(READ_BIN).AND..NOT.DEJA_BORD_WARN) THEN
               WRITE(LU,*) "BORD: ",NAMETRAC(ITRAC)(1:16),
      &                    "IS MISSING",
      &                    "IN THE FILE T2DBND"
@@ -444,7 +443,7 @@
           ENDDO ! K
         ENDDO ! ITRAC
       ENDIF
-      DEJA_WARN = .TRUE.
+      DEJA_BORD_WARN = .TRUE.
 !
 !-----------------------------------------------------------------------
 !
