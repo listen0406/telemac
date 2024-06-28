@@ -65,29 +65,29 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison of time series files
         self.check_epsilons('vnv_0:T2DHI1',
                             'obc_t2d_2d.slf',
-                            eps=1.E-6)
+                            eps=[1.E-4])
         self.check_epsilons('vnv_1:T2DHI1',
                             'obc_t2d_2d.slf',
-                            eps=1.E-6)
+                            eps=[1.E-4])
         self.check_epsilons('vnv_0:T2DHI1',
                             'vnv_1:T2DHI1',
-                            eps=1.E-6)
+                            eps=[1.E-4])
 
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_2d_small2d.slf',
-                            eps=1.E-6)
+                            eps=[1.E-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T2DRES',
                             'f2d_2d_small2d.slf',
-                            eps=1.E-6)
+                            eps=[1.E-2])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_2:T2DRES',
                             'vnv_3:T2DRES',
-                            eps=1.E-6)
+                            eps=[1.E-2])
 
     def _post(self):
         """

@@ -16,7 +16,6 @@ TIME SERIES FILE 1	 		          : 'obc_t2d_2d.slf'
 LIQUID BOUNDARIES FILE            : 'discharge01_largeScale.lic'
 
 PREVIOUS COMPUTATION FILE         : 'hotstart01_2d.slf'
-COMPUTATION CONTINUED             : YES
 
 /
 /----------------------------------------------------------------------/

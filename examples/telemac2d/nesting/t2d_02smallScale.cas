@@ -11,7 +11,6 @@ GEOMETRY FILE                     : mesh02_smallScale.slf
 RESULTS FILE                      : 'res_t2d_2d_small2d.slf'
 LIQUID BOUNDARIES FILE            : 'discharge02_smallScale.lic'
 2D BINARY BOUNDARY DATA FILE      : 'obc_t2d_2d.slf'
-COMPUTATION CONTINUED             : NO
 
 /
 /----------------------------------------------------------------------/
