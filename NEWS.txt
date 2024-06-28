@@ -1,9 +1,6 @@
 Latest changes
 ==============
 
-TOMAWAC: bugfix, for a bug  which causes a crash when using spectra boundary
-conditions, when doing multiple runs with TelApy.
-
 PYTHON: add F2PY support for Python 3.12 onwards. F2PY uses Meson as its
 default backend in this case, which must be installed for proper generation of
 of the API and HERMES Python wrappers.
