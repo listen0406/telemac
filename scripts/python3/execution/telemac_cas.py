@@ -110,6 +110,8 @@ class TelemacCas():
                     for key in del_keys:
                         self.values.pop(key)
 
+            # Checking user dictionary
+            self._check_user_dico()
             # Getting language info
             self._identify_lang()
             # Checking that all the keyword are from the dictionary
@@ -242,6 +244,17 @@ class TelemacCas():
                 proc = re.match(VAL_EQUALS, cas_stream)
             # Updating the value with the last one read
             self.values[keyword] = val
+
+    def _check_user_dico(self) -> None:
+        """
+        Checks if DICTIONARY is passed by user in CAS file
+        If so, use it for keyword checks
+        """
+        for key in self.values:
+            if key in ["DICTIONNAIRE", "DICTIONARY"]:
+                dico_file = self.values[key][-1]
+                DICOS[dico_file] = TelemacDico(dico_file)
+                self.dico = DICOS[dico_file]
 
     def _identify_lang(self):
         """

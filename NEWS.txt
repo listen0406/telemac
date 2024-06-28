@@ -1,6 +1,10 @@
 Latest changes
 ==============
 
+PYTHON: fix python error when using DICTIONARY keyword. Now, keyword is
+checked during computation initialisation and dico specified in CAS file
+is used instead of default dico
+
 PYTHON: add F2PY support for Python 3.12 onwards. F2PY uses Meson as its
 default backend in this case, which must be installed for proper generation of
 of the API and HERMES Python wrappers.
