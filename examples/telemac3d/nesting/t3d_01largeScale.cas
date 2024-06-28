@@ -20,7 +20,6 @@ TIME SERIES COORDINATES FILE      : 'coordinateObc.txt'
 LIQUID BOUNDARIES FILE            : 'discharge01_largeScale.lic'
 
 PREVIOUS COMPUTATION FILE         : 'hotstart01_3d.slf'
-COMPUTATION CONTINUED             : YES
 
 /
 /----------------------------------------------------------------------/

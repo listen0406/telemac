@@ -15,9 +15,6 @@ GEOMETRY FILE                     : 'mesh02_smallScale.slf'
 LIQUID BOUNDARIES FILE            : 'discharge02_smallScale.lic'
 BINARY BOUNDARY DATA FILE      : 'obc_t3d_3d.slf'
 
-
-COMPUTATION CONTINUED             : NO
-FORTRAN FILE : userF
 /
 /----------------------------------------------------------------------/
 /                       GENERAL OPTIONS

@@ -16,9 +16,6 @@ LIQUID BOUNDARIES FILE            : 'discharge02_smallScale.lic'
 2D BINARY BOUNDARY DATA FILE      : 'obc_t3d_2d.slf'
 
 
-COMPUTATION CONTINUED             : NO
-FORTRAN FILE : userF
-
 /
 /----------------------------------------------------------------------/
 /                       GENERAL OPTIONS
