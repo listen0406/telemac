@@ -407,7 +407,7 @@ class SerafinFile():
         """
         Closing file
         """
-        # If write before closing writting the file
+        # If write before closing writing the file
         if self.__access == 'w':
             self.__file = open(self.file_name, self.__access+'b')
             if self.boundary_file is not None:

@@ -350,7 +350,7 @@ class Report():
 
         if verbose:
             print("Adding new columns header")
-        # Writting job number
+        # Writing job number
         column_letter1 = get_column_letter((column_index))
         ws['{}3'.format(column_letter1)] = "time (s)"
         ws['{}3'.format(column_letter1)].font = Font(bold=True)

@@ -169,7 +169,7 @@ def run_converter(action, input_file, output_file, root_dir, bnd_file,
         cas = build_cas(cas, extens, input_format, input_file,
                         output_format, output_file, srf_bnd, debug,
                         bnd_file, log_file, auto_pre)
-        # Writting the steering file (removing existing one)
+        # Writing the steering file (removing existing one)
         if os.path.exists(cas_name):
             os.remove(cas_name)
         cas.write(cas_name)

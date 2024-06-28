@@ -76,7 +76,7 @@ def read_write_add_var(file_name):
     for record in range(res.ntimestep):
         res.add_data_value('stuff', record, bathy)
 
-    # Writting class data
+    # Writing class data
     res.write()
 
     res.close()
@@ -99,17 +99,17 @@ def read_write_add_time(file_name):
     for var in res.varnames:
         res.add_data_value(var, -1, bathy)
 
-    # Writting class data
+    # Writing class data
     res.write()
 
     res.close()
 
 def read_write(file_name1, file_name2):
     """
-    Writting info from file1 into file2
+    Writing info from file1 into file2
     """
 
-    print("Reading content and writting it in another file:\n{} -> {}"
+    print("Reading content and writing it in another file:\n{} -> {}"
           .format(file_name1, file_name2))
     res1 = TelemacFile(file_name1, access='r')
     if path.exists(file_name2):
@@ -128,7 +128,7 @@ def read_write_bnd(file_name1, bnd_name1, file_name2, bnd_name2):
     Same as read_write but with a boundary file
     """
 
-    print("Reading content and writting it in another file:\n{} -> {}"
+    print("Reading content and writing it in another file:\n{} -> {}"
           .format(file_name1, file_name2))
     res1 = TelemacFile(file_name1, bnd_file=bnd_name1, access='r')
     if path.exists(file_name2):
