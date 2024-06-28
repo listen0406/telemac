@@ -1931,16 +1931,8 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
 
         self.set_header(self._title, self._nvar, self._varnames,
                         self._varunits)
-        # Mesh part
-        date2 = np.zeros((3), dtype=np.int32)
-        time2 = np.zeros((3), dtype=np.int32)
-        date2[0] = self._datetime[0]
-        date2[1] = self._datetime[1]
-        date2[2] = self._datetime[2]
-        time2[0] = self._datetime[3]
-        time2[1] = self._datetime[4]
-        time2[2] = self._datetime[5]
 
+        # Mesh part
         self.logger.debug("Writing mesh information from class in file %s",
                           self.file_name)
         # Checking that variables are properly sets
@@ -1951,10 +1943,10 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                 raise TelemacException("Missing {} in class".format(variable))
 
         self.set_mesh(self._ndim, self._typ_elem, self._ndp3, self._nptfr,
-                      self._nptir, self._nelem3, self._npoin3,
-                      self._ikle3, self._ipob3, self._knolg,
-                      self._meshx, self._meshy, self._nplan, date2,
-                      time2, self._x_orig, self._y_orig, self._meshz)
+                      self._nptir, self._nelem3, self._npoin3, self._ikle3,
+                      self._ipob3, self._knolg, self._meshx, self._meshy,
+                      self._nplan, self._datetime[:3], self._datetime[3:],
+                      self._x_orig, self._y_orig, self._meshz)
 
         # Boundary part
         if self.boundary_file is not None:
