@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+API: add parameter variables in TOMAWAC API to be able to access to more
+parameters in the modeling (breaking dissipation, strong current, wind input)
+
 PYTHON: add F2PY support for Python 3.12 onwards. F2PY uses Meson as its
 default backend in this case, which must be installed for proper generation of
 of the API and HERMES Python wrappers.
