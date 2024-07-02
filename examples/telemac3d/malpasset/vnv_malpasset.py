@@ -269,7 +269,7 @@ class VnvStudy(AbstractVnvStudy):
 
 
            #Write in Out file
-           print(" "*8+"~> Writting "+outFile)
+           print(" "*8+"~> Writing "+outFile)
            f = codecs.open(outFile,"w",encoding='utf-8')
            for i in range(Nobs):
                #WRITE RELATIVE ERRORS COLORED
@@ -331,7 +331,7 @@ class VnvStudy(AbstractVnvStudy):
                    RelativeErr[ff,1] = (TimeT2D[ff,1] - TimeObs[1])/(TimeObs[1])*100
                fIn[ff].close()
            #Write in Out file
-           print(" "*8+"~> Writting "+outFile)
+           print(" "*8+"~> Writing "+outFile)
            f = codecs.open(outFile,"w",encoding='utf-8')
 
            for i in range(nTimeObs):
@@ -409,7 +409,7 @@ class VnvStudy(AbstractVnvStudy):
            errL2Relative = errL2/errL2Denom
            errLinfRelative = errLinf/errLinfDenom
 
-           print(" "*8+"~> Writting "+ErrFileName)
+           print(" "*8+"~> Writing "+ErrFileName)
            ErrFile = codecs.open(ErrFileName, fileStatus, encoding='utf-8')
            ErrFile.write('%10.3e' % errL1Relative)
            ErrFile.write('& %10.3e' % errL2Relative)
@@ -479,7 +479,7 @@ class VnvStudy(AbstractVnvStudy):
 
 
            #Write in Out file
-           print(" "*8+"~> Writting "+outFile)
+           print(" "*8+"~> Writing "+outFile)
            f = codecs.open(outFile,"w",encoding='utf-8')
 
            f.write(SeqTime[0].split("H")[-1])
@@ -535,7 +535,7 @@ class VnvStudy(AbstractVnvStudy):
                fIn[ff].close()
 
            #Write in Out file
-           print(" "*8+"~> Writting "+outFile)
+           print(" "*8+"~> Writing "+outFile)
            f = codecs.open(outFile,"w",encoding='utf-8')
 
            f.write('%.2E ' % (VolumeLost[0]))
@@ -645,7 +645,7 @@ class VnvStudy(AbstractVnvStudy):
                mins[s] = min(Hs[s][:])
 
            #Write in Out file
-           print(" "*8+"~> Writting "+outFile)
+           print(" "*8+"~> Writing "+outFile)
            f = codecs.open(outFile,"w",encoding='utf-8')
            f.write('%.2E ' % (mins[0]))
            for s in range(1,nschemes-1):

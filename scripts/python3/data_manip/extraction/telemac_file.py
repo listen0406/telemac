@@ -1894,10 +1894,10 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
 
     def write_mesh(self):
         """
-        Writting mesh from class into file
+        Writing mesh from class into file
         """
         # Header part
-        self.logger.debug("Writting header information from class in file %s",
+        self.logger.debug("Writing header information from class in file %s",
                           self.file_name)
         # Case when there are no variables in mesh
         if self._nvar in [None, 0] and \
@@ -1931,17 +1931,9 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
 
         self.set_header(self._title, self._nvar, self._varnames,
                         self._varunits)
-        # Mesh part
-        date2 = np.zeros((3), dtype=np.int32)
-        time2 = np.zeros((3), dtype=np.int32)
-        date2[0] = self._datetime[0]
-        date2[1] = self._datetime[1]
-        date2[2] = self._datetime[2]
-        time2[0] = self._datetime[3]
-        time2[1] = self._datetime[4]
-        time2[2] = self._datetime[5]
 
-        self.logger.debug("Writting mesh information from class in file %s",
+        # Mesh part
+        self.logger.debug("Writing mesh information from class in file %s",
                           self.file_name)
         # Checking that variables are properly sets
         for variable in ['ndim', 'ndp3', 'nptfr', 'nptir', 'nelem3', 'npoin3',
@@ -1951,14 +1943,14 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                 raise TelemacException("Missing {} in class".format(variable))
 
         self.set_mesh(self._ndim, self._typ_elem, self._ndp3, self._nptfr,
-                      self._nptir, self._nelem3, self._npoin3,
-                      self._ikle3, self._ipob3, self._knolg,
-                      self._meshx, self._meshy, self._nplan, date2,
-                      time2, self._x_orig, self._y_orig, self._meshz)
+                      self._nptir, self._nelem3, self._npoin3, self._ikle3,
+                      self._ipob3, self._knolg, self._meshx, self._meshy,
+                      self._nplan, self._datetime[:3], self._datetime[3:],
+                      self._x_orig, self._y_orig, self._meshz)
 
         # Boundary part
         if self.boundary_file is not None:
-            self.logger.debug("Writting bnd information from class in file %s",
+            self.logger.debug("Writing bnd information from class in file %s",
                               self.file_name)
             # Checking that variables are properly sets
             for variable in ['nelebd', 'ikle_bnd', 'bnd_info', 'nbor']:
@@ -1975,10 +1967,10 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
 
     def write_data(self):
         """
-        Writting data from class into file
+        Writing data from class into file
         """
         # Data part
-        self.logger.debug("Writting data information from class in file %s",
+        self.logger.debug("Writing data information from class in file %s",
                           self.file_name)
 
         # Checking that variables are properly sets
@@ -2008,7 +2000,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                               time, i, j == 0, self._values[i, j])
     def write(self):
         """
-        Writting data from class into file
+        Writing data from class into file
         """
         self.write_mesh()
         self.write_data()

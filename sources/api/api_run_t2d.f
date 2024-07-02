@@ -201,7 +201,7 @@
       END SUBROUTINE RUN_INIT_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Run a timestep in telemac2d no writting results
+      !>@brief Run a timestep in telemac2d no writing results
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in,out] INST The instance
       !>@param[out] IERR 0 if subroutine successfull,
@@ -219,7 +219,7 @@
      &                 CODE='       ',NITERORI=NIT_ORI)
       END SUBROUTINE RUN_TIMESTEP_COMPUTE_T2D_D
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Run a timestep in telemac2d only writting results
+      !>@brief Run a timestep in telemac2d only writing results
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[in,out] INST The instance
       !>@param[out] IERR 0 if subroutine successfull,
