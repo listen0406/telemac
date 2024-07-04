@@ -24,7 +24,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, ONLY : IPID
+      USE BIEF_DEF, ONLY : IPID
 !
       IMPLICIT NONE
 !
@@ -113,6 +113,7 @@
       OBS_PND(J)%SUMV = 0.D0
       OBS_PND(J)%NLVEL = 0
       OBS_PND(J)%NELMSK = 0
+      OBS_PND(J)%NTRAC = 0
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -193,6 +194,7 @@
 !       2. ALLOCATE AND PARSE ARRAY
         ALLOCATE(OBS_PND(J)%H(OBS_PND(J)%NLVEL))
         READ(STRING(K3:K4),*) OBS_PND(J)%H(:)
+!       CHECK THE ORDER OF VALUES
       ELSEIF( K.EQ.4 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
@@ -244,7 +246,7 @@
           IF( OBS_PND(J)%WLVL.GE.OBS_PND(J)%H(K) .AND.
      &        OBS_PND(J)%WLVL.LT.OBS_PND(J)%H(K+1) ) EXIT
         ENDDO
-!     ~~~> FILLING THE POND
+!       ~~~> FILLING THE POND
         OBS_PND(J)%SUMV = OBS_PND(J)%V(K) +
      &     ( OBS_PND(J)%WLVL - OBS_PND(J)%H(K) ) *
      &       ( OBS_PND(J)%V(K+1) - OBS_PND(J)%V(K) ) /

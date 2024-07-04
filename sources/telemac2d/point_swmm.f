@@ -2,7 +2,7 @@
                        SUBROUTINE POINT_SWMM
 !                      *********************
 !
-     *( NOBSCE,FILSWI,FILSWO,FILSWR )
+     *( NOBSCE,FILSWI,FILSWO,FILSWR,MESH )
 !
 !***********************************************************************
 !  SWMM V8P5
@@ -18,17 +18,22 @@
 !+      SWMM is written in C++. The TELEMAC module SWMM provides
 !+        Fortran interfaces to the main C++ function of SWMM.
 !
-!history  S.E.BOURBAN (EDF), DYLAN, CELINE, OLIVIA (YUANSUAN)
+!history  S.E.BOURBAN (EDF), D.TINGYU, Z.YUE, Z.LU (YUANSUAN)
 !+        20/01/2024
 !+        V8P5
 !+   First version for testing calls to SWMM in a stand alone mode.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| MESH           |-->| REFERENCE TO THE 2D MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE INTERFACE_SWMM
-      USE BIEF_DEF
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!###>      USE INTERFACE_SWMM
+      USE, INTRINSIC :: ISO_C_BINDING
+      USE BIEF_DEF, ONLY: BIEF_FILE, BIEF_MESH
       USE DECLARATIONS_SPECIAL
+      USE OBS_GEOMETRY, ONLY: MSK_OBS_ZERO
       USE OBS_SWMM
 !
       IMPLICIT NONE
@@ -37,6 +42,7 @@
 !
       INTEGER, INTENT(INOUT) :: NOBSCE
       TYPE(BIEF_FILE), INTENT(IN) :: FILSWI,FILSWO,FILSWR
+      TYPE(BIEF_MESH), INTENT(IN) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -48,137 +54,57 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!     GET THE NUMBER OF SWMM NODES
-!
-!     __________________________________________________________________
-!     READ THE FILE ONE TIME IN FULL TO SIZE UP ITS CONTENT
-!     ( TODO: REPLACE GOTO STATEMENTS BY WHILE STATEMENT )
-      REWIND(FILSWI%LU)
-      IDEB = 0
-!     __________________________________________________________________
-!     SKIP USELESS INFORMATION
-!
- 101  READ(FILSWI%LU,FMT='(A)',ERR=103,END=104) LIGNE
-      IDEB = IDEB + 1
-      GOTO 102
-!
- 103  CONTINUE
-      WRITE(LU,*) 'ERROR WHILE READING THE SWMM INPUT FILE'
-      WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
-      WRITE(LU,*) 'ANY WINDOWS CARRIAGE RETURNS ON UNIX OR LINUX'
-      WRITE(LU,*) 'GUILTY LINE:'
-      WRITE(LU,*) LIGNE
-      CALL PLANTE(1)
-      STOP
-!
- 104  CONTINUE
-      WRITE(LU,*) 'ERROR WHILE READING THE SWMM INPUT FILE'
-      WRITE(LU,*) 'END OF FILE REACHED BEFORE FINDING [COORDINATES]'
-      CALL PLANTE(1)
-      STOP
-!
- 102  CONTINUE
-      IF( LIGNE(1:13).NE.'[COORDINATES]' ) GOTO 101
-!     __________________________________________________________________
-!     SKIP HEQDER LIGNES
-!
- 111  READ(FILSWI%LU,FMT='(A)',ERR=103) LIGNE
-      IDEB = IDEB + 1
-      IF( LIGNE(1:2).EQ.';;' ) GOTO 111
-!     __________________________________________________________________
-!     COUNT NUMBER OF POINTS
-!
-      N_CTRLJCTS = -1
-      IDEB = IDEB - 1
-      IFIN = IDEB
- 121  READ(FILSWI%LU,FMT='(A)',ERR=103) LIGNE
-      IFIN = IFIN + 1
-      IF( LIGNE(1:1).NE.' ' ) GOTO 121    ! /!\ ASSU:PTION
-      N_CTRLJCTS = IFIN - IDEB
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     ALLOCATE MEMORY FOR TELEMAC
-!
-      ALLOCATE(OBS_SWM(N_CTRLJCTS))
-      WRITE(*,*) "NUMBER OF JUNCTIONS FOUND: ",N_CTRLJCTS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     PARSE THE FILE ANOTHER TIME TO STORE ITS COORDIATES
-!     /!\ SHALL BE REPLACED BY A FUNCTION
-!
-!     __________________________________________________________________
-!     SKIP HEADER FILE
-!
-      REWIND(FILSWI%LU)
-      DO ILIN = 1,IDEB
-        READ(FILSWI%LU,*)
-      ENDDO
-!     __________________________________________________________________
-!     PARSE RELEVANT LIGNES
-!
-      DO ILIN = 1,N_CTRLJCTS
-        READ(FILSWI%LU,FMT='(A)') LIGNE
-!     __________________________________________________________________
-!     FOR ONE ENTRY: PARSE NAME AND ASSOCIATED COORDINATES
-!
-        IFIN = 1
-        IDEB = IFIN
-!
-!       IDENTIFY FIRST CHARACTER OF NAME
- 202    IF((LIGNE(IDEB:IDEB).EQ.' '.OR.LIGNE(IDEB:IDEB).EQ.CHAR(9))
-     &     .AND.IDEB.LT.SIZELIGN) THEN
-          IDEB = IDEB + 1
-          GOTO 202
-        ENDIF
-!       IDENTIFY LAST CHARACTER OF NAME ( TODO: USE A WHILE STATEMENT )
-        IFIN = IDEB
- 203    IF( LIGNE(IFIN:IFIN).NE.' '.AND.LIGNE(IFIN:IFIN).NE.CHAR(9)
-     &     .AND.IFIN.LT.SIZELIGN) THEN
-          IFIN = IFIN + 1
-          GOTO 203
-        ENDIF
-!
-        IF( IDEB.EQ.IFIN ) GOTO 240  ! IDEB .EQ. IFIN .EQ. SIZELIGN
-!
-        OBS_SWM(ILIN)%GEO%NAME = '                '
-        OBS_SWM(ILIN)%GEO%NAME(1:IFIN-IDEB+1) = LIGNE(IDEB:IFIN-1)
-        READ(LIGNE(IFIN:SIZELIGN),*,ERR=154)
-     &    OBS_SWM(ILIN)%GEO%CTRLS%CTRLX,OBS_SWM(ILIN)%GEO%CTRLS%CTRLY
-        WRITE(*,*) "  > ",OBS_SWM(ILIN)%GEO%NAME(1:IFIN-IDEB+1),
-     &    OBS_SWM(ILIN)%GEO%CTRLS%CTRLX,OBS_SWM(ILIN)%GEO%CTRLS%CTRLY
-!
-      ENDDO
-!
- 154  CONTINUE    ! /!\ MANAGE ERROR OF FORMAT
-!
- 240  CONTINUE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     READ SWMM NETWORK DEFINITION FILE AND ALLOCATE GEOMETRY
+      CALL READ_FIC_SWM_GEOMETRY( FILSWI%LU )
 !
 !     INITIATE SWMM STARTING WITH ALL 3 FILES
 !
+!###> SEB@EDF: TEMPORARY REMOVAL OF INTERFACE_SWMM!
+!    ===========================================================
+!     SWMM STEERING FILE (WITH C-COMPATIBLE END OF STRING)
+!      T2D_FILES(T2DSWI)%NAME =
+!     &  TRIM(MOTCAR( ADRESS(4,44) ))//C_NULL_CHAR
+!     SWMM RESULT FILE (WITH C-COMPATIBLE END OF STRING)
+!      T2D_FILES(T2DSWO)%NAME =
+!     &  TRIM(MOTCAR( ADRESS(4,45) ))//C_NULL_CHAR
+!     SWMM REPORTING FILE (WITH C-COMPATIBLE END OF STRING)
+!      T2D_FILES(T2DSWR)%NAME =
+!     &  TRIM(MOTCAR( ADRESS(4,46) ))//C_NULL_CHAR
 !     > LETTING SWMM OPEN THESE FILES, SO FIRST CLOSE THEM
-      CLOSE(FILSWI%LU)
-      CLOSE(FILSWO%LU)
-      CLOSE(FILSWR%LU)
-!     > OPEN FILES AND READ INPUT DATA
-!      CALL SWMM_OPEN( FILSWI%NAME,FILSWO%NAME,FILSWR%NAME )
+!      CLOSE(FILSWI%LU)
+!      CLOSE(FILSWO%LU)
+!      CLOSE(FILSWR%LU)
+!     > OPEN FILES AND READ INPUT DATA BY ONE PROCESSOR ONLY
+!      IF( IPID.EQ.0 ) THEN
+!        CALL SWMM_OPEN( FILSWI%NAME,FILSWO%NAME,FILSWR%NAME )
+!      ENDIF
+!###< SEB@EDF
+!!
+!!     > GLOBAL NUMBER OF SOURCES, JUST AS IN 3D
+!      NOBSCE = NOBSCE + N_CTRLJCTS
+!!
+!!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!
+!!     MEMORY ALLCOATION FOR THOSE ARRAYS DEFINED ACROSS DOMAINS
+!      CALL BIEF_ALLVEC(2,MSK_OBS_ZERO,'MSKOBZ',MESH%NPOIN,1,0,MESH)
+!!
+!!     MATCHUP THE NETWORK GEOMERTY WITH THAT OF TELEMAC
+!      IF( N_CTRLJCTS.GT.0 ) THEN
+!        DO J = 1,N_CTRLJCTS
+!          CALL MATCHUP( OBS_SWM(ILIN)%GEO%OID,
+!     &        MESH,MESH%IKLE%I,MESH%NELMAX )
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     FINISH SETTING DEFAULTS FOR ALL JUNCTIONS
-!
-!     > WHAT SHOULD OTHERWISE BE DONE BY READ_FIC_OBS_SETTINGS
-      DO ILIN = 1,N_CTRLJCTS
-        OBS_SWM(ILIN)%GEO%OID = ILIN
-        OBS_SWM(ILIN)%GEO%OBJ = ILIN
-        OBS_SWM(ILIN)%GEO%NLAX = 4
-        OBS_SWM(ILIN)%GEO%ALAX = 0.95D0
-        OBS_SWM(ILIN)%GEO%ISPOND = .FALSE.
-      ENDDO
-!
+!          CALL SET_CTR_LOCATION( OBS_SWM(J)%GEO%CTRLS,
+!     &        MESH,MESH%IKLE%I,MESH%NELMAX )
+!          CALL SET_CTR_SURROUND( OBS_SWM(J)%GEO, MESH )
+!          NOBSCE = NOBSCE + OBS_SWM(J)%GEO%NUNIQS
+!        ENDDO
+!      ENDIF
+!!
+!!     DEALLOCATE ARRAYS DEFINED ACROSS DOMAINS
+!      CALL BIEF_DEALLOBJ(MSK_OBS_ZERO)
+!!     __________________________________________________________________
+!!     MATCH-UP COORDINATES WITH NODE NUMBERS ( OBS_SWM%OID = ILIN )
 !
 !=======================================================================
 !

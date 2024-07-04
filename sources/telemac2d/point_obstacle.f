@@ -2,15 +2,15 @@
                   SUBROUTINE POINT_OBSTACLE
 !                 *************************
 !
-     &( NOBSCE,FILOBS,FILOGE,FILOTS,FILOHY,MESH,NPLAN,NTRAC )
+     &( NOBSCE,FILOBS,FILOGE,FILOTS,FILOHY,MESH )
 !
 !***********************************************************************
 ! TELEMAC-2D/3D   V8P3
 !***********************************************************************
 !
 !brief    Allocate all there is to do with obstacles, whether
-!+        defined as masked or porous areas through which fluxes are
-!+        computed or controlled.
+!+        defined as masked, porous or open areas through which
+!+        fluxes are computed or controlled.
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        21/08/2021
@@ -25,12 +25,14 @@
 !+        sources/sinks in 3D, now called from POINT_TELEMACxD
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
+!| NOBSCE     |-->| NUMBER OF SOURCE/SINK POINTS DUE TO OBSTACLES
+!| FILOBS     |-->| FILE OF SETTINGS FOR THE OBSTACLES
+!| FILOGE     |-->| FILE OF GEOMETRIES FOR THE OBSTACLES
+!| FILOTS     |-->| TEMPORAL CONTROL FILE FOR THE OBSTACLES
+!| FILOHY     |-->| FILE OF VARIABLE SETTINGS FOR THE OBSTACLES
+!| MESH       |-->| REFERENCE TO THE 2D MESH
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF, ONLY: BIEF_FILE, BIEF_MESH
@@ -45,7 +47,6 @@
       INTEGER, INTENT(INOUT) :: NOBSCE
       TYPE(BIEF_FILE), INTENT(IN) :: FILOBS,FILOGE,FILOTS,FILOHY
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
-      INTEGER, INTENT(IN) :: NTRAC,NPLAN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -74,9 +75,6 @@
       CALL BIEF_DEALLOBJ(MSK_OBS_WAVE)
       CALL BIEF_DEALLOBJ(MSK_OBS_ZERO)
       CALL BIEF_DEALLOBJ(MSK_PND)
-!
-!     CONNECT OBSTACLES WITH PONDS AND CONTROL FILES
-!      CALL SET_OBS_CONNECTION( MESH%NPOIN,NPLAN,NTRAC )
 !
 !     ACQUIRE EXTRA FILES
       IF( FILOTS%NAME(1:1).NE.' ' ) THEN

@@ -140,6 +140,7 @@
 !| PATH           |-->| FULL PATH TO CODE DICTIONARY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE, INTRINSIC :: ISO_C_BINDING
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
@@ -2108,11 +2109,26 @@
 !
 !    ===========================================================
 !     SWMM STEERING FILE
-      T2D_FILES(T2DSWI)%NAME=MOTCAR( ADRESS(4,44) )
+      T2D_FILES(T2DSWI)%NAME = MOTCAR( ADRESS(4,44) )
+!     (WITH C-COMPATIBLE END OF STRING)
+      IF( MOTCAR( ADRESS(4,44) )(1:1).NE.' ' ) THEN
+        T2D_FILES(T2DSWI)%NAME =
+     &    TRIM(MOTCAR( ADRESS(4,44) ))//C_NULL_CHAR
+      ENDIF
 !     SWMM RESULT FILE
-      T2D_FILES(T2DSWO)%NAME=MOTCAR( ADRESS(4,45) )
+      T2D_FILES(T2DSWO)%NAME = MOTCAR( ADRESS(4,45) )
+!     (WITH C-COMPATIBLE END OF STRING)
+      IF( MOTCAR( ADRESS(4,45) )(1:1).NE.' ' ) THEN
+        T2D_FILES(T2DSWO)%NAME =
+     &    TRIM(MOTCAR( ADRESS(4,45) ))//C_NULL_CHAR
+      ENDIF
 !     SWMM REPORTING FILE
-      T2D_FILES(T2DSWR)%NAME=MOTCAR( ADRESS(4,46) )
+      T2D_FILES(T2DSWR)%NAME = MOTCAR( ADRESS(4,46) )
+!     (WITH C-COMPATIBLE END OF STRING)
+      IF( MOTCAR( ADRESS(4,46) )(1:1).NE.' ' ) THEN
+        T2D_FILES(T2DSWR)%NAME =
+     &    TRIM(MOTCAR( ADRESS(4,46) ))//C_NULL_CHAR
+      ENDIF
 !
 !    ===========================================================
 !
@@ -3462,31 +3478,13 @@
 !
         IF( ( T2D_FILES(T2DSWO)%NAME(1:1).EQ.' ' ).OR.
      &      ( T2D_FILES(T2DSWR)%NAME(1:1).EQ.' ' ) ) THEN
-          I = 1
-          DO WHILE( ( I.LT.MAXLENFILE ) .AND.
-     &              ( T2D_FILES(T2DSWO)%NAME(I:I).NE.' ') )
-            I = I + 1
-          ENDDO
-          IF( T2D_FILES(T2DSWO)%NAME(I-4:I).EQ.'.INP' ) THEN
-            WRITE(LU,*) ' '
-            WRITE(LU,*) 'I WILL CREATE THE FOLLOWING FILE(S) FOR'
-            WRITE(LU,*) 'SWMM, BASE ON THE NAME OF YOUR INPUT FILE:'
-            IF( T2D_FILES(T2DSWO)%NAME(1:1).EQ.' ' ) THEN
-              T2D_FILES(T2DSWO)%NAME = T2D_FILES(T2DSWI)%NAME
-              T2D_FILES(T2DSWO)%NAME(I-3:) = 'OUT'
-              WRITE(LU,*) ' > ',T2D_FILES(T2DSWO)%NAME(1:I)
-            ENDIF
-            IF( T2D_FILES(T2DSWR)%NAME(1:1).EQ.' ' ) THEN
-              T2D_FILES(T2DSWR)%NAME = T2D_FILES(T2DSWI)%NAME
-              T2D_FILES(T2DSWR)%NAME(I-3:) = 'RPT'
-            ENDIF
-          ELSE
-            WRITE(LU,*) ' '
-            WRITE(LU,*) 'I FOUND AN INCONSISTENCY IN YOUR SWMM SETUP:'
-            WRITE(LU,*) 'YOUR INPUT FILE DOES NOT HAVE AN INP EXTENTION'
-            CALL PLANTE(1)
-            STOP
-          ENDIF
+          WRITE(LU,*) ' '
+          WRITE(LU,*) 'I FOUND AN INCONSISTENCY IN YOUR SWMM SETUP:'
+          WRITE(LU,*) 'YOU ARE COUPLING WITH SWMM, YET NOT PROVIDING'
+          WRITE(LU,*) 'A SWMM REPORT OR RESULT FILE.'
+          WRITE(LU,*) 'I NEED RPT/OUT FILES TO COUPLE TELEMAC AND SWMM.'
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !
       ENDIF

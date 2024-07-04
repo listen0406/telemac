@@ -70,6 +70,8 @@ files: bief_def.f
   outbief.f
   inclus.f
   meteo_telemac.f
+  paracoi.f
+  parcom2i.f
   paraco.f
   parcom2.f
   parcom2_seg.f
@@ -405,8 +407,6 @@ files: bief_def.f
   bief_valida.f
   somme.f
   bief_sum.f
-  paracoi.f
-  parcom2i.f
   global_to_local_point.f
   clip.f
   filter.f
@@ -507,7 +507,8 @@ files: bief_def.f
 
 [damocles]
 path: <root>|sources|utils|damocles
-files: declarations_damocles.f
+files: majus.f
+  declarations_damocles.f
   next.f
   precar.f
   aidelu.f
@@ -517,7 +518,6 @@ files: declarations_damocles.f
   preval.f
   cmd.f
   dico.f
-  majus.f
   influ.f
   intlu.f
   loglu.f
@@ -822,6 +822,18 @@ files: declarations_special.F
 path: <root>|sources|telemac2d
 files: friction_def.f
   declarations_telemac2d.f
+  obs_pond.f
+  obs_geometry.f
+  obs_breach.f
+  obs_bridge.f
+  obs_closure.f
+  obs_ctrlloc.f
+  obs_culvert.f
+  obs_sluice.f
+  obs_swmm.f
+  obs_turbine.f
+  obs_weir.f
+  obstacles.f
   interface_telemac2d.f
   oil_flot.f
   oilspill.f
@@ -832,18 +844,6 @@ files: friction_def.f
   conv_lambert_to_degdec.f
   conv_mercator_to_degdec.f
   tpxo.f
-  obs_pond.f
-  obs_geometry.f
-  obs_breach.f
-  obs_bridge.f
-  obs_closure.f
-  obs_ctrlloc.f
-  obs_culvert.f
-  obs_sluice.f
-  obs_turbine.f
-  obs_weir.f
-  obstacles.f
-  point_obstacle.f
   read_fic_frliq.f
   sta_dis_cur.f
   bord_tidal_bc.f
@@ -858,15 +858,6 @@ files: friction_def.f
   user_corstr.f
   corstr.f
   masbas2d.f
-  obs_geometry.f
-  obs_breach.f
-  obs_bridge.f
-  obs_closure.f
-  obs_culvert.f
-  obs_sluice.f
-  obs_turbine.f
-  obs_weir.f
-  obstacles.f
   user_maskob.f
   maskob.f
   meteo.f
@@ -875,10 +866,10 @@ files: friction_def.f
   cornor.f
   lecbus.f
   grad_zconv.f
+  point_obstacle.f
   thomps.f
   astro.f
   marast.f
-  obs_swmm.f
 
 [telemac3d]
 path: <root>|sources|telemac3d
@@ -1080,8 +1071,6 @@ files: declarations_tomawac.f
   couuti.f
   user_tide.f
   maruti.f
-  user_wind.f
-  venuti.f
   noudon.f
   cormar.f
   dir_spread.f
@@ -1129,6 +1118,8 @@ files: declarations_tomawac.f
   anaven.f
   kmoye2.f
   kmoyen.f
+  user_wind.f
+  venuti.f
   nouven.f
   qbbj78.f
   qbrek1.f

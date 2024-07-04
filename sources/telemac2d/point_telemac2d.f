@@ -145,12 +145,6 @@
 !+   for the memory allocation of implicit arrays.
 !+   This includes water quality processes and secondary currents.
 !
-!history  S.E.BOURBAN (EDF R&D), M.S.TURNBULL (HRW)
-!+        11/11/2023
-!+        V8P4
-!+        ToDo : Allowing POINT_OBSTACLE to be integrated here to be
-!+        coherent with POINT_TELEMAC3D. Works for both 2D and 3D.
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -1429,33 +1423,6 @@
       ELSE
         CALL BIEF_ALLVEC(2,ZONE,'ZONE  ',0    ,1,0,MESH)
       ENDIF
-!
-!=======================================================================
-!
-!     ALLOCATION OF OBSTACLES AND RETURNS NOBSCE
-!
-! /!\ UNFORTUNATELY, THIS DOES NOT WORK YET BECAUSE LECLIM AND PARINI
-!       HAVE NOT BEEN CALLED YET. MAKING THIS WORK WOULD IMPLY
-!       REORGANISING PARINI CALL WITHIN POINT AND LECLIM AFTER OR
-!       TOGETHER WITH READGEO.
-!     FOR NOW, POINT_OBSTACLE IS CALLED AFTER LECLIM WITHIN TEL_INI
-!
-!      NOBSCE = 0
-!
-!      IF(  T2D_FILES(T2DOBS)%NAME(1:1).NE.' ' .AND.
-!     &     T2D_FILES(T2DOGE)%NAME(1:1).NE.' ' ) THEN
-!
-!        CALL POINT_OBSTACLE( NOBSCE,
-!     &    T2D_FILES(T2DOBS),T2D_FILES(T2DOGE),
-!     &    T2D_FILES(T2DOTS),T2D_FILES(T2DOHY),
-!     &    MESH,NTRAC )
-!
-!        IF(  T2D_FILES(T2DOUT)%NAME(1:1).NE.' ' ) THEN
-!          CALL WRT_OBS_INFORMATION
-!          .. T2D_FILES(T2DOUT)%NAME, T2D_FILES(T2DOUT)%LU
-!        ENDIF
-!
-!      ENDIF
 !
 !_______________________________________________________________________
 !

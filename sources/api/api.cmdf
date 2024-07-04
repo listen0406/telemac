@@ -986,6 +986,18 @@ files: declarations_special.F
 path: <root>|sources|telemac2d
 files: friction_def.f
   declarations_telemac2d.f
+  obs_pond.f
+  obs_geometry.f
+  obs_breach.f
+  obs_bridge.f
+  obs_closure.f
+  obs_ctrlloc.f
+  obs_culvert.f
+  obs_sluice.f
+  obs_swmm.f
+  obs_turbine.f
+  obs_weir.f
+  obstacles.f
   interface_telemac2d.f
   oil_flot.f
   oilspill.f
@@ -1090,19 +1102,8 @@ files: friction_def.f
   kepscl.f
   kepsil.f
   kepsin.f
-  obs_geometry.f
-  obs_breach.f
-  obs_bridge.f
-  obs_closure.f
-  obs_culvert.f
-  obs_sluice.f
-  obs_turbine.f
-  obs_weir.f
-  obstacles.f
   user_maskob.f
   maskob.f
-  meteo_set_var_names.f
-  meteo_from_binary_file.f
   meteo.f
   mixlength.f
   nestor_t2d_interface.f
@@ -1176,7 +1177,8 @@ files: friction_def.f
   lecsng.f
   lecsng2.f
   masbas2d.f
-  obs_condin.f
+  point_obstacle.f
+  point_swmm.f
   read_fic_curves.f
   read_source_data.f
   rescue.f
@@ -1418,6 +1420,9 @@ files: declarations_telemac3d.f
 path: <root>|sources|tomawac
 files: declarations_tomawac.f
   interface_tomawac.f
+  foncro.f
+  bornes.f
+  propa.f
   fremoy.f
   tetmoy.f
   totnrj.f
@@ -1429,8 +1434,6 @@ files: declarations_tomawac.f
   couuti.f
   user_tide.f
   maruti.f
-  user_wind.f
-  venuti.f
   noudon.f
   cormar.f
   dir_spread.f
@@ -1472,18 +1475,17 @@ files: declarations_tomawac.f
   predif.f
   conw4d.f
   prepro.f
-  propa.f
   read_spectra_coords.f
   user_anaven.f
   anaven.f
   kmoye2.f
   kmoyen.f
+  user_wind.f
+  venuti.f
   nouven.f
   qbbj78.f
   qbrek1.f
   qbrek2.f
-  foncro.f
-  bornes.f
   qgauss.f
   qbrek3.f
   qbrek4.f

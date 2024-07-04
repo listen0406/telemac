@@ -24,7 +24,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, ONLY : IPID
+      USE BIEF_DEF !, ONLY : IPID, MESH ...
       USE OBS_GEOMETRY, ONLY :
      &  OBJ_OBSTACLE, OBJ_JUNCTION, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
@@ -117,7 +117,6 @@
  100  CONTINUE
 !
       READ(IFIC,'(A)',END=201) STRING
-      CALL MAJUS(STRING)
 !
       K1 = VERIFY(STRING, ' ')
       IF( K1.EQ.0 ) THEN
@@ -125,6 +124,7 @@
       ELSEIF( STRING(K1:K1).EQ.'#' ) THEN
         GO TO 100
       ENDIF
+      CALL MAJUS(STRING)
 !     _________________________________________________________________
 !     PARSE SIZES OF ( KEYWORD : VALUE )
 !
@@ -176,6 +176,173 @@
 !
       RETURN
       END
+!
+!======================================================================
+!
+!                    ********************************
+                     SUBROUTINE READ_FIC_SWM_GEOMETRY
+!                    ********************************
+!
+     &( IFIC )
+!
+!**********************************************************************
+! BIEF   V8P3
+!**********************************************************************
+!
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+      INTEGER, INTENT(IN) :: IFIC
+!
+      INTEGER, PARAMETER :: SIZELIGN = 30000
+      CHARACTER(LEN=SIZELIGN) :: LIGNE
+      INTEGER :: IDEB,IFIN,ILIN
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     GET THE NUMBER OF SWMM NODES
+!
+!     __________________________________________________________________
+!     READ THE FILE ONE TIME IN FULL TO SIZE UP ITS CONTENT
+!     ( TODO: REPLACE GOTO STATEMENTS BY WHILE STATEMENT )
+      REWIND(IFIC)
+      IDEB = 0
+!     __________________________________________________________________
+!     SKIP USELESS INFORMATION
+!
+ 101  READ(IFIC,FMT='(A)',ERR=103,END=104) LIGNE
+      IDEB = IDEB + 1
+      GOTO 102
+!
+ 103  CONTINUE
+      WRITE(LU,*) 'ERROR WHILE READING THE SWMM INPUT FILE'
+      WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
+      WRITE(LU,*) 'ANY WINDOWS CARRIAGE RETURNS ON UNIX OR LINUX'
+      WRITE(LU,*) 'GUILTY LINE:'
+      WRITE(LU,*) LIGNE
+      CALL PLANTE(1)
+      STOP
+!
+ 104  CONTINUE
+      WRITE(LU,*) 'ERROR WHILE READING THE SWMM INPUT FILE'
+      WRITE(LU,*) 'END OF FILE REACHED BEFORE FINDING [COORDINATES]'
+      CALL PLANTE(1)
+      STOP
+!
+ 102  CONTINUE
+      IF( LIGNE(1:13).NE.'[COORDINATES]' ) GOTO 101
+!     __________________________________________________________________
+!     SKIP HEADER LIGNES
+!
+ 111  READ(IFIC,FMT='(A)',ERR=103) LIGNE
+      IDEB = IDEB + 1
+      IF( LIGNE(1:2).EQ.';;' ) GOTO 111
+!     __________________________________________________________________
+!     COUNT NUMBER OF POINTS
+!
+      N_CTRLJCTS = -1
+      IDEB = IDEB - 1
+      IFIN = IDEB
+ 121  READ(IFIC,FMT='(A)',ERR=103) LIGNE
+      IFIN = IFIN + 1
+!     THIS TEST IS EN ASSUMPTION
+      IF( LIGNE(1:1).NE.' ' ) GOTO 121
+      N_CTRLJCTS = IFIN - IDEB
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     ALLOCATE MEMORY FOR TELEMAC
+!
+      ALLOCATE(OBS_SWM(N_CTRLJCTS))
+      WRITE(*,130) N_CTRLJCTS
+ 130  FORMAT(/,1X,'NUMBER OF JUNCTIONS FOUND: ',I8)
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     PARSE THE FILE ANOTHER TIME TO STORE ITS COORDIATES
+!
+!     __________________________________________________________________
+!     SKIP HEADER FILE
+!
+      REWIND(IFIC)
+      DO ILIN = 1,IDEB
+        READ(IFIC,*)
+      ENDDO
+!     __________________________________________________________________
+!     PARSE RELEVANT LIGNES
+!
+      DO ILIN = 1,N_CTRLJCTS
+        READ(IFIC,FMT='(A)') LIGNE
+!     __________________________________________________________________
+!     FOR ONE ENTRY: PARSE NAME AND ASSOCIATED COORDINATES
+!
+        IFIN = 1
+        IDEB = IFIN
+!
+!       IDENTIFY FIRST CHARACTER OF NAME
+ 202    IF((LIGNE(IDEB:IDEB).EQ.' '.OR.LIGNE(IDEB:IDEB).EQ.CHAR(9))
+     &     .AND.IDEB.LT.SIZELIGN) THEN
+          IDEB = IDEB + 1
+          GOTO 202
+        ENDIF
+!       IDENTIFY LAST CHARACTER OF NAME ( TODO: USE A WHILE STATEMENT )
+        IFIN = IDEB
+ 203    IF( LIGNE(IFIN:IFIN).NE.' '.AND.LIGNE(IFIN:IFIN).NE.CHAR(9)
+     &     .AND.IFIN.LT.SIZELIGN) THEN
+          IFIN = IFIN + 1
+          GOTO 203
+        ENDIF
+!
+        IF( IDEB.EQ.IFIN ) GOTO 240  ! IDEB .EQ. IFIN .EQ. SIZELIGN
+!
+!        OBS_SWM(ILIN)%GEO%NAME = '                '
+!        OBS_SWM(ILIN)%GEO%NAME(1:IFIN-IDEB+1) = LIGNE(IDEB:IFIN-1)
+        OBS_SWM(ILIN)%GEO%NAME = LIGNE(IDEB:IFIN-1)
+!###> SEB@EDF: OPTION TO CALL MAJUS(OBS_SWM(ILIN)%GEO%NAME)
+!     BUT BETTER NOT CHANGE THIS NOW, AND JUST COMPARE MAJUS
+!###< SEB@EDF
+        READ(LIGNE(IFIN:SIZELIGN),*,ERR=154)
+     &    OBS_SWM(ILIN)%GEO%CTRLS%CTRLX,OBS_SWM(ILIN)%GEO%CTRLS%CTRLY
+        WRITE(*,131) OBS_SWM(ILIN)%GEO%NAME(1:16),13,
+     &    OBS_SWM(ILIN)%GEO%CTRLS%CTRLX,OBS_SWM(ILIN)%GEO%CTRLS%CTRLY
+!     __________________________________________________________________
+!     WHAT SHOULD OTHERWISE BE DONE BY READ_FIC_OBS_SETTINGS
+!
+        OBS_SWM(ILIN)%GEO%OID = ILIN
+        OBS_SWM(ILIN)%GEO%OBJ = ILIN
+        OBS_SWM(ILIN)%GEO%NLAX = 4
+        OBS_SWM(ILIN)%GEO%ALAX = 0.95D0
+        OBS_SWM(ILIN)%GEO%ISPOND = .FALSE.
+!
+      ENDDO
+!
+ 131  FORMAT(2X,'> ',A16,I8,F13.2,F13.2)
+ 154  CONTINUE    ! MANAGE ERROR OF FORMAT
+!
+ 240  CONTINUE
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     FINISH SETTING DEFAULTS FOR ALL JUNCTIONS
+!
+!     > WHAT SHOULD OTHERWISE BE DONE BY READ_FIC_OBS_SETTINGS
+      DO ILIN = 1,N_CTRLJCTS
+        OBS_SWM(ILIN)%GEO%OID = ILIN
+        OBS_SWM(ILIN)%GEO%OBJ = ILIN
+        OBS_SWM(ILIN)%GEO%NLAX = 4
+        OBS_SWM(ILIN)%GEO%ALAX = 0.95D0
+        OBS_SWM(ILIN)%GEO%ISPOND = .FALSE.
+      ENDDO
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE READ_FIC_SWM_GEOMETRY
 !
 !======================================================================
 !
@@ -236,6 +403,141 @@
       FIND_IN_SWMM_NAMES = I_SWM
 !
 !----------------------------------------------------------------------
+!
+      RETURN
+      END
+!
+!======================================================================
+!
+!                         ******************
+                          SUBROUTINE MATCHUP
+!                         ******************
+!
+     &( OID, MESH,IKLE,NELMAX )
+!
+!**********************************************************************
+! BIEF   V8P5
+!**********************************************************************
+!
+!brief    Check if a junction from SWMM is located within the domain.
+!
+!details
+!+        If it is, it could be within one triangle, or along an edge
+!+        between two traingles, or at a node, between a number of
+!+        triangles. Parallelisation has to pick only one if possible.
+!+        Coordinates of the obstacle are reset to that nearest point.
+!
+!history  S.E. BOURBAN (EDF R&D)
+!+        20/06/2024
+!+        V9P0
+!+        Rewriting subroutine PROXIM, making it more generic for
+!+        OBSTACLEs, in particular for the coupling with SWMM, so that
+!+        nodes outside the domain are not necessarily crashing the
+!+        simulation. This new method is also much simpler in parallel.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| MESH           |-->| 2D MESH, WHETHER IN 2D OR 3D
+!| IKLE           |-->| CONNECTIVITY MATRIX OF THE MESH (SIZE NELEMx3)
+!| NELMAX         |-->| JUST TO DIMENSION IKLE AS A 2D ARRAY
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER, INTENT(IN) :: OID, NELMAX
+      TYPE(BIEF_MESH), INTENT(IN) :: MESH
+      INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
+!
+      INTEGER IELEM,IP,JPID
+      DOUBLE PRECISION X1,X2,X3,Y1,Y2,Y3,A31,A12,A23,DP,DL,XP,YP
+!
+      INTRINSIC SQRT
+!
+      INTEGER P_IMAX
+      DOUBLE PRECISION P_DMAX,P_DMIN
+      EXTERNAL P_IMAX,P_DMAX,P_DMIN
+!
+!-----------------------------------------------------------------------
+!
+      XP = OBS_SWM(OID)%GEO%CTRLS%CTRLX
+      YP = OBS_SWM(OID)%GEO%CTRLS%CTRLY
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     CHECKING JUNCTION WITHIN TRIANGLES
+!
+      DO IELEM = 1,MESH%NELEM
+!
+        X1 = MESH%X%R(IKLE(IELEM,1))
+        X2 = MESH%X%R(IKLE(IELEM,2))
+        X3 = MESH%X%R(IKLE(IELEM,3))
+        Y1 = MESH%Y%R(IKLE(IELEM,1))
+        Y2 = MESH%Y%R(IKLE(IELEM,2))
+        Y3 = MESH%Y%R(IKLE(IELEM,3))
+        A31=XP*Y3-YP*X3+X3*Y1-X1*Y3+X1*YP-XP*Y1
+        A12=XP*Y1-YP*X1+X1*Y2-X2*Y1+X2*YP-XP*Y2
+        A23=XP*Y2-YP*X2+X2*Y3-X3*Y2+X3*YP-XP*Y3
+        IF( A31.GT.-1.D-6.AND.A12.GT.-1.D-6.AND.A23.GT.-1.D-6 ) EXIT
+!
+      ENDDO
+!
+!     IF YOU FOUND ONE SUCH TRIANGLE, PICK ONLY ONE AMONGST PROCESSORS
+!
+      JPID = -1
+      IF( IELEM.LE.MESH%NELEM ) JPID = IPID
+      IF( NCSIZE.GT.1 ) THEN
+        JPID = P_IMAX(JPID)
+        IF( IPID.NE.JPID ) IELEM = MESH%NELEM + 1
+      ENDIF
+!
+!     NOW GET TO THE CLOSEST NODE - ONLY ONE PROCESSOR IS USEFUL HERE
+!
+      IF( IELEM.LE.MESH%NELEM ) THEN
+!
+        DL = (XP-X1)**2 + (YP-Y1)**2
+        IP = 1
+        DP = (XP-X2)**2 + (YP-Y2)**2
+        IF( DP.LT.DL ) THEN
+          IP = 2
+          DL = DP
+        ENDIF
+        DP = (XP-X3)**2 + (YP-Y3)**2
+        IF( DP.LT.DL ) IP = 3
+!
+        OBS_SWM(OID)%GEO%CTRLS%PC = IKLE(IELEM,IP)
+        OBS_SWM(OID)%GEO%CTRLS%PD = .TRUE.
+        XP = MESH%X%R(IKLE(IELEM,IP))
+        YP = MESH%Y%R(IKLE(IELEM,IP))
+!
+      ELSE
+        OBS_SWM(OID)%GEO%CTRLS%PC = 0
+        OBS_SWM(OID)%GEO%CTRLS%PD = .FALSE.
+!
+      ENDIF
+!
+!     SHARE THE INFORMATION ACROSS
+!
+      IF( NCSIZE.GT.1 ) THEN
+        OBS_SWM(OID)%GEO%CTRLS%PC = P_IMAX( OBS_SWM(OID)%GEO%CTRLS%PC )
+        IF( OBS_SWM(OID)%GEO%CTRLS%PC.GT.0 ) THEN
+          OBS_SWM(OID)%GEO%CTRLS%PD = .TRUE.
+          OBS_SWM(OID)%GEO%CTRLS%CTRLX = P_DMAX(XP) + P_DMIN(XP)
+          OBS_SWM(OID)%GEO%CTRLS%CTRLY = P_DMAX(YP) + P_DMIN(YP)
+        ELSE
+          OBS_SWM(OID)%GEO%CTRLS%PD = .FALSE.
+        ENDIF
+      ELSE
+        IF( OBS_SWM(OID)%GEO%CTRLS%PC.GT.0 ) THEN
+          OBS_SWM(OID)%GEO%CTRLS%PD = .TRUE.
+          OBS_SWM(OID)%GEO%CTRLS%CTRLX = XP
+          OBS_SWM(OID)%GEO%CTRLS%CTRLY = YP
+        ELSE
+          OBS_SWM(OID)%GEO%CTRLS%PD = .FALSE.
+        ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
 !
       RETURN
       END

@@ -245,7 +245,7 @@
 ! BIEF   V8P3
 !**********************************************************************
 !
-!brief
+!brief    Finalise the setup and the connections to PONDs.
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        11/11/2023
@@ -253,8 +253,10 @@
 !+        FIRST IMPLEMENTATION
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| NPOIN         |-->| NUMBER OF NODE IN THE 2D MESH
+!| SURF     |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
+!| MESH     |-->| BIEF_MESH 2D MESH OBJECT (INLCUDING X,Y, IKLE, ETC.)
+!| NPALN    |-->| NUMBER OF HORIZONTAL PALNE IN 3D (=1 IN 2D)
+!| NTRAC    |-->| NUMBER OF TRACERS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -271,25 +273,28 @@
 !
 !     LAST MINUTE CHECK ON PREPAREDNESS OF STORAGE PONDS
 !
-      IF( N_PONDS.EQ.0 ) RETURN
 !
-      DO J = 1,N_PONDS
-!       VERIFY MEMORY ALLOCATION
-        IF( OBS_PND(J)%NTRAC.EQ.0 ) THEN
-          OBS_PND(J)%NTRAC = NTRAC
-          ALLOCATE( OBS_PND(J)%SUMT(NTRAC) )
-          ALLOCATE( OBS_PND(J)%T(NTRAC) )
-          OBS_PND(J)%SUMT = 0.D0
-          OBS_PND(J)%T = 0.D0
-        ELSEIF( OBS_PND(J)%NTRAC.NE.NTRAC ) THEN
-          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
-          WRITE(LU,*) '    ',OBS_PND(J)%NAME
-          WRITE(LU,*) '    SEEMS TO HAVE BEEN INITIALISE WITH'
-          WRITE(LU,*) '    THE WRONG NUMBER OF TRACERS'
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-      ENDDO
+      IF( N_PONDS.GT.0 ) THEN
+        DO J = 1,N_PONDS
+!
+!         VERIFY MEMORY ALLOCATION
+          IF( OBS_PND(J)%NTRAC.EQ.0 ) THEN
+            OBS_PND(J)%NTRAC = NTRAC
+            ALLOCATE( OBS_PND(J)%SUMT(NTRAC) )
+            ALLOCATE( OBS_PND(J)%T(NTRAC) )
+            OBS_PND(J)%SUMT = 0.D0
+            OBS_PND(J)%T = 0.D0
+          ELSEIF( OBS_PND(J)%NTRAC.NE.NTRAC ) THEN
+            WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
+            WRITE(LU,*) '    ',OBS_PND(J)%NAME
+            WRITE(LU,*) '    SEEMS TO HAVE BEEN INITIALISE WITH'
+            WRITE(LU,*) '    THE WRONG NUMBER OF TRACERS'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+        ENDDO
+!
+      ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -452,6 +457,7 @@
 !
       IF( N_CTRLLOCS.GT.0 ) THEN
         DO J = 1,N_CTRLLOCS
+          OBS_CTR(J)%VAR%DEJA = .FALSE.
           CALL ALLOBS_VARIABLE( OBS_CTR(J)%VAR,OBS_CTR(J)%GEO%NPOIN,
      &                          MESH%NPOIN,NPLAN,NTRAC )
         ENDDO
@@ -459,6 +465,7 @@
 !
       IF( N_CTRLJCTS.GT.0 ) THEN
         DO J = 1,N_CTRLJCTS
+          OBS_SWM(J)%VAR%DEJA = .FALSE.
           CALL ALLOBS_VARIABLE( OBS_SWM(J)%VAR,OBS_SWM(J)%GEO%NPOIN,
      &                          MESH%NPOIN,NPLAN,NTRAC )
         ENDDO

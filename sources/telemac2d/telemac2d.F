@@ -1617,13 +1617,13 @@
 !
 !     UPDATE VARIABLES, ESSENTIALLY FOR STORAGE POND
 !
-      IF(NCSIZE.GT.1) THEN
-!        TODO : TO BE DEBUGGED /!\ CRASHES FOR NO GOOD REASON
-        CALL PARCOM(H,2,MESH)
-        DO ITRAC=1,NTRAC
-          CALL PARCOM(T%ADR(ITRAC)%P,2,MESH)
-        ENDDO
-      ENDIF
+!      IF(NCSIZE.GT.1) THEN
+!!        TODO : TO BE DEBUGGED /!\ CRASHES FOR NO GOOD REASON
+!        CALL PARCOM(H,2,MESH)
+!        DO ITRAC=1,NTRAC
+!          CALL PARCOM(T%ADR(ITRAC)%P,2,MESH)
+!        ENDDO
+!      ENDIF
       CALL GET_OBS_VARIABLE( H,T,ZF, MESH%IKLE%I,MESH%NELMAX )
 !
 !=======================================================================
