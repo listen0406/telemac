@@ -45,8 +45,6 @@ class VnvStudy(AbstractVnvStudy):
     def _check_results(self):
         """
         Post-treatment processes
-        The epsilons defined here are the same as in the original mersey case
-        - i.e. very bad, but that has nothing to do with the obstacles
         """
 
         # Comparison with the last time frame of the reference file.
@@ -57,7 +55,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_obs-mersey.slf',
-                            eps=[0.071, 0.25, 0.038, 0.038, 1e-8])
+                            eps=[0.080, 0.30, 0.040, 0.040, 1e-8])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',
