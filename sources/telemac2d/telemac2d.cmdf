@@ -44,8 +44,10 @@ files: bief_def.f
   find_variable.f
   couple_mod.F
   declarations_telemac.f
-  bief_close_files.f
   inpoly.f
+  paracoi.f
+  parcom2i.f
+  bief_close_files.f
   read_config.f
   bief_init.f
   bief_open_files.f
@@ -396,8 +398,6 @@ files: bief_def.f
   read_mesh_info.f
   user_strche.f
   strche.f
-  paracoi.f
-  parcom2i.f
   bief_valida.f
   somme.f
   bief_sum.f
@@ -874,6 +874,17 @@ files: declarations_stbtel.F
 path: <root>|sources|telemac2d
 files: friction_def.f
   declarations_telemac2d.f
+  obs_pond.f
+  obs_geometry.f
+  obs_breach.f
+  obs_bridge.f
+  obs_closure.f
+  obs_ctrlloc.f
+  obs_culvert.f
+  obs_sluice.f
+  obs_turbine.f
+  obs_weir.f
+  obstacles.f
   interface_telemac2d.f
   oil_flot.f
   oilspill.f
@@ -903,17 +914,6 @@ files: friction_def.f
   newstr.f
   point_adj_t2d.f
   m_coupling_estel3d.f
-  obs_pond.f
-  obs_geometry.f
-  obs_breach.f
-  obs_bridge.f
-  obs_closure.f
-  obs_ctrlloc.f
-  obs_culvert.f
-  obs_sluice.f
-  obs_turbine.f
-  obs_weir.f
-  obstacles.f
   entete.f
   bilan.f
   bilant1.f
@@ -964,17 +964,6 @@ files: friction_def.f
   read_fic_sources.f
   user_debsce.f
   debsce.f
-  obs_geometry.f
-  obs_breach.f
-  obs_bridge.f
-  obs_closure.f
-  obs_sluice.f
-  obs_turbine.f
-  obs_weir.f
-  obs_ctrlloc.f
-  obs_culvert.f
-  obstacles.f
-  user_wei_controls.f
   difsou.f
   disper.f
   user_flot.f

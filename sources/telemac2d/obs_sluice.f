@@ -29,7 +29,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, ONLY : IPID, BIEF_OBJ
+      USE BIEF_DEF, ONLY : IPID, BIEF_OBJ
       USE OBS_GEOMETRY, ONLY :
      &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
@@ -170,7 +170,6 @@
       OBS_SLU(J)%GEO%EINF =  OBS_SLU(J)%GEO%EPAI
       OBS_SLU(J)%NPOND = ''
       OBS_SLU(J)%GEO%ISPOND = .FALSE.
-!      OBS_SLU(J)%VAR%DEJA = .FALSE.
 !      OBS_SLU(J)%VAR%NTRAC = MAX( 1,NTRAC )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

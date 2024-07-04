@@ -138,6 +138,7 @@
 !     CONTROL LOCATIONS
       TYPE OBJ_CTRLS
         INTEGER PC
+        LOGICAL PD
         DOUBLE PRECISION :: CTRLX,CTRLY,CTRLR
       END TYPE OBJ_CTRLS
 !
@@ -673,8 +674,6 @@
       ENDIF
 !
       IF( IFOUND.EQ.1 ) GOTO 100
-      O%NWAVE = WAVE
-!      WRITE(LU,*) WAVE,O%EINF
 !
 !     FINAL COVERING OF POINTS SET FOR WAVE = 0
       DO IPOIN = 1,MESH%NPOIN
@@ -751,6 +750,7 @@
 !     WORKING ARRAYS, FOR A GIVEN OBSTACLE
       MSK_OBS_ZERO%I = 0
       C%PC = 0
+      C%PD = .FALSE.
       IF( C%CTRLR .LT. 0.D0 ) RETURN
 !
 !     _________________________________________________________________
@@ -970,8 +970,7 @@
 !
 !     _________________________________________________________________
 !     SECOND PASS:
-!     - IDENTIFY THE NEAREST NODES AS MATES OF THE CONTROL LOCATION
-!       ( USE OF CTRLR )
+!     - IDENTIFY THE NEAREST MATES UNDER THE INFLUENCE
 !
 !     ~~~> FOR EACH NODE WITHIN THIS MESH
       DO IPOIN = 1,MESH%NPOIN
@@ -992,7 +991,7 @@
 !
       ENDDO  ! IPOIN = 1,MESH%NPOIN
 !
-!     FINAL EXCHANGE BETWEEN PROCESSORS
+!     FINAL EXCHANGE BETWEEN PROCESSORS, WHICH MIGHT NOT BE NEEDED
 !
       IF( NCSIZE.GT.1 ) THEN
         CALL PARCOM2I( MSK_OBS_ZERO%I,MSK_OBS_WAVE%I,MSK_OBS_SIDE%I,
@@ -1588,6 +1587,7 @@
           ENDIF
           IF( MSK_OBS_ZERO%I(IPOIN).GT.0 ) THEN
             O%CTRLS%PC = NG
+            O%CTRLS%PD = .TRUE.
           ENDIF
           O%IPOIN(NG) = IPOIN
           O%IPID(NG) = IPID
@@ -1607,6 +1607,7 @@
           O%IPOIN(I) = P_IMAX( O%IPOIN(I) )
           O%IPID(I) = P_IMAX( O%IPID(I) )
           O%CTRLS%PC = P_IMAX( O%CTRLS%PC )
+          O%CTRLS%PD = ( O%CTRLS%PC.GT.0 )
 !         SPECIAL TREATMENT FOR (+/-)
           DET = O%XPOIN(I)
           DET = P_DMIN( DET )
@@ -1748,8 +1749,8 @@
       DOUBLE PRECISION XP,YP,XOA,YOA,XOB,YOB, DET,CSQ,DIST,DA,DB
       DOUBLE PRECISION XI,YI,XJ,YJ, ALPHA,GAMMA, SOX,SOY,DOST
 !
-      INTEGER P_IMAX,P_IMIN
-      EXTERNAL P_IMAX,P_IMIN
+      INTEGER P_IMAX,P_IMIN,P_ISUM
+      EXTERNAL P_IMAX,P_IMIN,P_ISUM
       DOUBLE PRECISION P_DMAX,P_DMIN,P_DSUM
       EXTERNAL P_DMAX,P_DMIN,P_DSUM
 !
@@ -1881,41 +1882,61 @@
       O%MATES(1)%PM = O%LINKS%PA
       O%MATES(2)%PM = O%LINKS%PB
 !     _________________________________________________________________
-!     COUNTING MATES FOR MEMORY ALLOCATION
+!     - IDENTIFY THE NEAREST MATES AND COUNTING
+!
       O%MATES(1)%DIMS = 0
       O%MATES(2)%DIMS = 0
-      DO I = 1,O%NPOIN
-        IPOIN = O%IPOIN(I)
-        IF( MSK_OBS_ZERO%I(IPOIN).EQ.-1 ) THEN
-          O%MATES(1)%DIMS = O%MATES(1)%DIMS + 1
-        ELSEIF( MSK_OBS_ZERO%I(IPOIN).EQ.-2 ) THEN
-          O%MATES(2)%DIMS = O%MATES(2)%DIMS + 1
-        ENDIF
-      ENDDO
+!
+!     ~~~> FOR EACH NODE WITHIN THE INFLUENCED NODES
+!
+      IF( O%MATES(1)%PM.NE.0 ) THEN
+        DO I = 1,O%NPOIN
+!         DISTANCE TO EACH PIPE END
+          DA = SQRT( ( O%XPOIN(I)-O%LINKS%XA )**2
+     &             + ( O%YPOIN(I)-O%LINKS%YA )**2 )
+          IF( DA.LE.O%LINKS%RA ) O%MATES(1)%DIMS = O%MATES(1)%DIMS + 1
+        ENDDO
+      ENDIF
+      IF( O%MATES(2)%PM.NE.0 ) THEN
+        DO I = 1,O%NPOIN
+          DB = SQRT( ( O%XPOIN(I)-O%LINKS%XB )**2
+     &             + ( O%YPOIN(I)-O%LINKS%YB )**2 )
+          IF( DB.LE.O%LINKS%RB ) O%MATES(2)%DIMS = O%MATES(2)%DIMS + 1
+        ENDDO
+      ENDIF
 !     _________________________________________________________________
 !     MEMORY ALLOCATION AND MAKING FRIENDS
+!
       IF( O%MATES(1)%DIMS.GT.0 ) THEN
         ALLOCATE(O%MATES(1)%S(O%MATES(1)%DIMS))
+        O%MATES(1)%S = 0
 !
         NG = 0
         DO I = 1,O%NPOIN
-          IPOIN = O%IPOIN(I)
-          IF( MSK_OBS_ZERO%I(IPOIN).EQ.-1 ) THEN
-            NG = NG + 1
-            O%MATES(1)%S(NG) = I
+          IF( O%MATES(1)%PM.NE.0 ) THEN
+            DA = SQRT( ( O%XPOIN(I)-O%LINKS%XA )**2
+     &               + ( O%YPOIN(I)-O%LINKS%YA )**2 )
+            IF( DA.LE.O%LINKS%RA ) THEN
+              NG = NG + 1
+              O%MATES(1)%S(NG) = I
+            ENDIF
           ENDIF
         ENDDO
 !
       ENDIF
       IF( O%MATES(2)%DIMS.GT.0 ) THEN
         ALLOCATE(O%MATES(2)%S(O%MATES(2)%DIMS))
+        O%MATES(2)%S = 0
 !
         NG = 0
         DO I = 1,O%NPOIN
-          IPOIN = O%IPOIN(I)
-          IF( MSK_OBS_ZERO%I(IPOIN).EQ.-2 ) THEN
-            NG = NG + 1
-            O%MATES(2)%S(NG) = I
+          IF( O%MATES(2)%PM.NE.0 ) THEN
+            DB = SQRT( ( O%XPOIN(I)-O%LINKS%XB )**2
+     &               + ( O%YPOIN(I)-O%LINKS%YB )**2 )
+            IF( DB.LE.O%LINKS%RB ) THEN
+              NG = NG + 1
+              O%MATES(2)%S(NG) = I
+            ENDIF
           ENDIF
         ENDDO
 !
@@ -2494,16 +2515,16 @@
         VAR%NGOIN = NGOIN
         VAR%NPOIN = NPOIN
         VAR%NPLAN = NPLAN
-        VAR%NPLAN = NTRAC
+        VAR%NTRAC = NTRAC
 !
+        ALLOCATE( VAR%ZF(VAR%NGOIN) )
+        VAR%ZF = 0.D0
         ALLOCATE( VAR%H(NGOIN) )
         VAR%H = 0.D0
         ALLOCATE( VAR%U(NPLAN*NGOIN) )
         VAR%U = 0.D0
         ALLOCATE( VAR%V(NPLAN*NGOIN) )
         VAR%V = 0.D0
-        ALLOCATE( VAR%ZF(VAR%NGOIN) )
-        VAR%ZF = 0.D0
         ALLOCATE( VAR%T(NTRAC*NPLAN*NGOIN) )
         VAR%T = 0.D0
 !
@@ -2759,11 +2780,11 @@
       DO I = N1,N2
         IPOIN = O%IPOIN(I)
         VAR%H(I) = H%R(IPOIN)
-        DO IPLAN = 1,VAR%NPLAN
+        DO IPLAN = 1,NPLAN
           K = (I-1)*NPLAN+IPLAN
           VAR%U(K) = U%R( IPOIN+(IPLAN-1)*NPOIN )
           VAR%V(K) = V%R( IPOIN+(IPLAN-1)*NPOIN )
-          DO ITRAC = 1,VAR%NTRAC
+          DO ITRAC = 1,NTRAC
             VAR%T((I-1)*NPLAN*NTRAC+IPLAN+(ITRAC-1)*NPLAN) =
      &          T%ADR(ITRAC)%P%R( IPOIN+(IPLAN-1)*NPOIN )
           ENDDO
@@ -2772,7 +2793,7 @@
       ENDDO
 !
       IF (NCSIZE.GT.1) THEN
-        DO I = 1,VAR%NPOIN
+        DO I = 1,O%NPOIN
 !
 !          VAR%H(I) = P_DMAX(VAR%H(I)) + P_DMIN(VAR%H(I))
           DET = VAR%H(I)
@@ -2780,37 +2801,37 @@
           VAR%H(I) = P_DMAX( VAR%H(I) )
           VAR%H(I) = VAR%H(I) + DET
 !
-          DO IPLAN = 1,VAR%NPLAN
+          DO IPLAN = 1,NPLAN
             K = (I-1)*NPLAN+IPLAN
 !
-            VAR%U(K) = P_DMAX(VAR%U(K)) + P_DMIN(VAR%U(K))
-!            DET = VAR%U(I)
-!            DET = P_DMIN( DET )
-!            VAR%U(I) = P_DMAX( VAR%U(I) )
-!            VAR%U(I) = VAR%U(I) + DET
+!            VAR%U(K) = P_DMAX(VAR%U(K)) + P_DMIN(VAR%U(K))
+            DET = VAR%U(I)
+            DET = P_DMIN( DET )
+            VAR%U(I) = P_DMAX( VAR%U(I) )
+            VAR%U(I) = VAR%U(I) + DET
 !
-            VAR%V(K) = P_DMAX(VAR%V(K)) + P_DMIN(VAR%V(K))
-!            DET = VAR%V(I)
-!            DET = P_DMIN( DET )
-!            VAR%V(I) = P_DMAX( VAR%V(I) )
-!            VAR%V(I) = VAR%V(I) + DET
+!            VAR%V(K) = P_DMAX(VAR%V(K)) + P_DMIN(VAR%V(K))
+            DET = VAR%V(I)
+            DET = P_DMIN( DET )
+            VAR%V(I) = P_DMAX( VAR%V(I) )
+            VAR%V(I) = VAR%V(I) + DET
 !
-            DO ITRAC = 1,VAR%NTRAC
+            DO ITRAC = 1,NTRAC
               J = (I-1)*NPLAN*NTRAC+IPLAN+(ITRAC-1)*NPLAN
-              VAR%T(J) = P_DMAX(VAR%T(J)) + P_DMIN(VAR%T(J))
-!              DET = VAR%T(ITRAC,I)
-!              DET = P_DMIN( DET )
-!              VAR%T(ITRAC,I) = P_DMAX( VAR%T(ITRAC,I) )
-!              VAR%T(ITRAC,I) = VAR%T(ITRAC,I) + DET
+!              VAR%T(J) = P_DMAX(VAR%T(J)) + P_DMIN(VAR%T(J))
+              DET = VAR%T(J)
+              DET = P_DMIN( DET )
+              VAR%T(J) = P_DMAX( VAR%T(J) )
+              VAR%T(J) = VAR%T(J) + DET
             ENDDO
 !
           ENDDO
 !
-          VAR%ZF(I) = P_DMAX(VAR%ZF(I)) + P_DMIN(VAR%ZF(I))
-!          DET = VAR%ZF(I)
-!          DET = P_DMIN( DET )
-!          VAR%ZF(I) = P_DMAX( VAR%ZF(I) )
-!          VAR%ZF(I) = VAR%ZF(I) + DET
+!          VAR%ZF(I) = P_DMAX(VAR%ZF(I)) + P_DMIN(VAR%ZF(I))
+          DET = VAR%ZF(I)
+          DET = P_DMIN( DET )
+          VAR%ZF(I) = P_DMAX( VAR%ZF(I) )
+          VAR%ZF(I) = VAR%ZF(I) + DET
 !
         ENDDO
       ENDIF

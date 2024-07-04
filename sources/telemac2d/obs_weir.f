@@ -38,7 +38,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, ONLY : IPID, BIEF_OBJ
+      USE BIEF_DEF, ONLY : IPID, BIEF_OBJ
       USE OBS_GEOMETRY, ONLY :
      &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
@@ -501,7 +501,6 @@
         PU = GEO%PAIRS(JPAIR)%PU
         IF( PU.EQ.0 ) THEN
           HU = S_SMOOTH( 0,VAR%H,NT,GEO )
-     &         + S_SMOOTH( 0,VAR%ZF,NT,GEO )
           UU = 0.D0
           VU = 0.D0
         ELSE
@@ -514,7 +513,6 @@
         PD = GEO%PAIRS(JPAIR)%PD
         IF( PD.EQ.0 ) THEN
           HD = S_SMOOTH( 0,VAR%H,NT,GEO )
-     &           + S_SMOOTH( 0,VAR%ZF,NT,GEO )
           UD = 0.D0
           VD = 0.D0
         ELSE

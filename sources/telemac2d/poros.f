@@ -48,7 +48,7 @@
 !| ZF             |-->| BOTTOM TOPOGRAPHY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF
+      USE BIEF_DEF
       USE INTERFACE_TELEMAC2D, EX_POROS => POROS
       USE OBSTACLES
 !
