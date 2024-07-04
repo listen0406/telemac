@@ -11,9 +11,9 @@
 !**********************************************************************
 !
 !brief    Module containing all type definitions and subroutines
-!+        to do with the geometry of obstacles, defined as masked or
-!+        porous areas through which fluxes are computed or
-!+        controlled.
+!+        to do with the geometry of obstacles, defined as masked,
+!+        porous or passing areas through which fluxes are computed
+!+        or controlled.
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
@@ -36,7 +36,7 @@
 !+        Adding control locations and linkages
 !
 !details
-!+       One polyline can be used by multiple obstacle definitions
+!+       One polyline can be used for multiple obstacle definitions
 !+         for instance if weirs of different crests are placed
 !+         within the same barrier, or if a range of turbines are
 !+         placed within the same length of the obstacle.
@@ -164,7 +164,6 @@
 !     TIME RELAXATION OF ARBITRARY VARIABLES
       TYPE OBS_RELAX
         INTEGER :: NLAX
-        LOGICAL :: DEJA
         DOUBLE PRECISION :: ALAX
         CHARACTER(LEN=3) :: CLAX
         DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) :: VLAX
@@ -1701,7 +1700,6 @@
       O%RELAX(1,5)%CLAX = 'L  '
       DO I = 1,O%N2LAX
         O%RELAX(1,I)%NLAX = MAX( 1,O%NLAX )
-        O%RELAX(1,I)%DEJA = .FALSE.
         O%RELAX(1,I)%ALAX = O%ALAX
         ALLOCATE(O%RELAX(1,I)%VLAX(O%RELAX(1,I)%NLAX))
         O%RELAX(1,I)%VLAX = 0.D0
@@ -1963,7 +1961,6 @@
       DO J = 1,O%N1LAX
         DO I = 1,O%N2LAX
           O%RELAX(J,I)%NLAX = MAX( J,O%NLAX )
-          O%RELAX(J,I)%DEJA = .FALSE.
           O%RELAX(J,I)%ALAX = O%ALAX
           ALLOCATE(O%RELAX(J,I)%VLAX(O%RELAX(J,I)%NLAX))
           O%RELAX(J,I)%VLAX = 0.D0
@@ -2118,7 +2115,6 @@
       DO I = 1,O%N1LAX
         O%RELAX(I,1)%NLAX = MAX( 1,O%NLAX )
         O%RELAX(I,1)%CLAX = 'Q  '
-        O%RELAX(I,1)%DEJA = .FALSE.
         O%RELAX(I,1)%ALAX = O%ALAX
         ALLOCATE(O%RELAX(I,1)%VLAX(O%RELAX(I,1)%NLAX))
         O%RELAX(I,1)%VLAX = 0.D0
@@ -2273,12 +2269,6 @@
         STOP
       ENDIF
       J2 = MAX( 1,J2 )
-!     _________________________________________________________________
-!     0-LEVEL RELAXATION
-      IF( .NOT.GEO%RELAX(J1,J2)%DEJA ) THEN
-        GEO%RELAX(J1,J2)%VLAX = VADD
-        GEO%RELAX(J1,J2)%DEJA = .TRUE.
-      ENDIF
 !     _________________________________________________________________
 !     MOVE ALONG
       DO I = GEO%RELAX(J1,J2)%NLAX-1,1,-1
