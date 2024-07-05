@@ -53,13 +53,15 @@ def loadVtx3D(filename):
 ###############################################################################
 
 # File we are going to use
-res_file_name = path.join(environ['HOMETEL'], 'examples', 'eguzon', 'pure_tracer', 'r3d_carre0.slf')
-cas_file_name = path.join(environ['HOMETEL'], 'examples', 'eguzon', 'pure_tracer', 't3d_carre.cas')
-# user_fortran_rep_name = path.join(environ['HOMETEL'], 'examples', 'eguzon', 'pure_tracer', 'user_fortran/source_trac.f')
+print("\n-------------------------------------------------\n")
+print("ATTENTION, ASSUREZ VOUS QUE VOUS UTILISEZ LES BONS FICHIERs D'ENTRÉS (MAILLAGE, RESULTAT, CAS FILE ET DONNEES TEMPERATURE NODALES")
 
-# Instantiation of a Telemac3d object in order to get mesh coordinate 
-# my_case = Telemac3d(cas_file_name, user_fortran = user_fortran_rep_name, lang=1)
-# my_case
+cas_file_name = path.join(environ['HOMETEL'], 'examples', 'eguzon', 'pure_tracer', 't3d_carre.cas')
+res_file_name = path.join(environ['HOMETEL'], 'examples', 'eguzon', 'pure_tracer', 'r3d_carre3.slf')
+mesh3d_file_name = path.join(environ['HOMETEL'], 'examples', 'eguzon', 'pure_tracer','mesh','cube3.msh')
+filename =path.join(environ['HOMETEL'], 'examples', 'eguzon', 'pure_tracer', 'notebooks','Carre3_tempe.txt')
+
+print(f'fichier utilisés :\n  -> Maillage : {mesh3d_file_name} \n  -> RESULTAT : {res_file_name} \n  -> Cas File {cas_file_name} \n  -> Temperature File {filename}')
 
 # Opening the result file with TelemacFile
 res = TelemacFile(res_file_name)
@@ -77,7 +79,6 @@ meshZ = res.get_mesh_coord(3)
 vtx_t3d = np.stack((meshX, meshY, meshZ), axis=-1)
 
 # On importe le maillage 3D de Gmsh
-mesh3d_file_name = "/home/c87683/Bureau/CasTestDiffusionT3D/mesh/cube0.msh"
 vtx_gmsh = loadVtx3D(mesh3d_file_name)
 
 vtx = np.vstack((vtx_gmsh, vtx_t3d))
@@ -85,7 +86,12 @@ Tree = sp.KDTree(vtx, copy_data=True)
 print("\nArbre construit !")
 
 
-distmax = 8.2240782366287388E-002 # issue de l'option CHECKING THE MESH DE T3D qui nous donne la distance minimale entre 2 noeuds
+#distmax = 8.2240782366287388E-002 # carre0
+#distmax = 6.9326551810956316E-002 # carre1
+#distmax = 6.2391759623085123E-002 # carre2
+distmax = 5.0442104316553577E-002 # carre3
+
+# issue de l'option CHECKING THE MESH DE T3D qui nous donne la distance minimale entre 2 noeuds
 
 pairs = Tree.query_pairs(r=distmax/2) # pour le critère de distance on s'appuie sur la valeur du  paramètre lc 
 
@@ -96,7 +102,7 @@ for i,j in pairs:
     tempe[i] = data[j-len(pairs)]
     liste.remove(i) 
 
-file = open("/home/c87683/Bureau/CasTestDiffusionT3D/TempeNodalValues.txt","w")
+file = open(filename,"w")
 
 for i in range(len(pairs)):
     file.write(f"{tempe[i]}\n")

@@ -1,0 +1,11 @@
+#!/bin/bash
+#SBATCH --job-name=AEDrien_debug
+#SBATCH --output=AEDrien_debug-2020-09-14-15h23min23s.out
+#SBATCH --time=08:00:00
+#SBATCH --ntasks=36
+#SBATCH --partition=cn
+#SBATCH --exclusive
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=36
+source /projets/systel/old_release/v8p1r1/configs/pysource.gaia.gnu.debug.sh
+runcode.py telemac3d --mpi  -s  -t  -w /gpfsgaia/scratch/j54380/AED/ellipse_50m3min_131Z_ctq_AED2_rien_prochehydro.cas_2020-09-14-15h23min23s --nctile 36 --ncnode 1 --ncsize 36 ellipse_50m3min_131Z_ctq_AED2_rien_prochehydro.cas

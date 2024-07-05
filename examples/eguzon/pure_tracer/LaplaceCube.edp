@@ -1,0 +1,87 @@
+load "gmsh";
+load "msh3";
+load "iovtk";
+
+//TERME DE SOURCE ET SOLUTION
+func f = 3*cos(x)*sin(y)*sin(z);
+func sol = cos(x)*sin(y)*sin(z);
+
+// PARAMETRE GLOBAUX
+real tau = 0.01;
+
+// FICHIER DE SORTIE
+string filename = "./ErrorLvlFF3.txt";
+ofstream ErrorLvlFile(filename);
+
+// DECLARATION
+string meshfile;
+real erreurL2;
+mesh3 Th;
+
+// BOUCLE SUR LE NIVEAU DE RAFFINEMENT
+int[int] N = [5,10,20,30];
+
+for(int i = 0; i<4; i++){
+    
+    int n = N[i];
+    // FLAG
+    cout << "\n" << endl;
+    cout << "-------------- Maillage " << i << " ------------\n" << endl; 
+     
+    // IMPORTATION DU MAILLAGE
+    meshfile = "./mesh/cube" + i + ".msh";
+    //Th = gmshload3(meshfile);
+    Th = cube(n,n,n,[(2*x-1)*pi/2,y*pi,(z-1)*pi]);
+    
+    //LE PROBLEME
+    fespace Uh(Th,P1);
+
+    Uh T,v,To,Sol;
+    
+    // ON INTERPOLE LA SOLUTION SUR LE MAILLAGE
+    Sol = sol;
+    
+    // EQ DE POISSON + HOMOGENOUS DIRICHLET
+    problem poisson(T,v) =  int3d(Th)(1*(dx(T)*dx(v) + dy(T)*dy(v) + dz(T)*dz(v)))
+                       - int3d(Th)(f*v)
+                       + on(labels(Th), T=0);
+                       
+    // EQ DE LA CHALEUR + HOMOGENOUS DIRICHLET                 
+    problem heat(T,v) =  int3d(Th,qfV=qfV1lump)(T*v + tau*(dx(T)*dx(v) + dy(T)*dy(v) + dz(T)*dz(v)) )
+                     - int3d(Th,qfV=qfV1lump)((tau*f+To)*v)
+                     + on(labels(Th), T=0);
+    
+    // CALCUL DE L'APPROXIMATION
+    To = 0;
+    
+        // ITERATION EN TEMPS
+    for(int j=0; j<200; j++){
+        heat;
+        To = T;
+        plot(T,Th,cmm="approx",fill=1,value=1);
+        cout << "j = " << j << endl; 
+    }
+    
+    // CALCUL DE L'ERREUR L2 AU TEMPS FINAL
+    erreurL2 = sqrt(int3d(Th,qfV=qfV1lump)((T-sol)^2));
+    
+    cout << "erreur L2 : " << erreurL2 << endl;
+    ErrorLvlFile << Th.nv << " " << erreurL2 <<endl;
+}
+
+
+// solution exacte au problème de Poisson:
+//plot(Sol,Th,cmm="solution",fill=1,value=1,wait=1);
+//plot(T,Th,cmm="approx",fill=1,value=1,wait=1);
+//savevtk("SolExactePoisson.vtu", Th, Sol, dataname="T");
+//savevtk("ApproxPoisson.vtu", Th, T, dataname="T");
+//cout << "fichier ecrit" << endl;
+//plot(T,Th,cmm="approximation",fill=1,value=1);
+
+
+//savevtk("Tfinal.vtu", Th, T, dataname="T");
+//cout << "fichier ecrit" << endl;
+//cout << "file saved" << endl;
+
+
+

@@ -20,8 +20,9 @@ GEOMETRY FILE                   = geo_carre3.slf
 TITLE                           = 'CUBE CLOSED DOMAINE'
 
 CHECKING THE MESH               = 1
-NUMBER OF HORIZONTAL LEVELS     = 11
+NUMBER OF HORIZONTAL LEVELS     = 41
 ELEMENT                         = 'TETRAHEDRON'
+MESH TRANSFORMATION             = 1
 
 / ATTENTION: certaines fonctionalité pas implémenté pour les tetrahèdres :/
 
@@ -29,7 +30,8 @@ VARIABLES FOR 2D GRAPHIC PRINTOUTS : 'U,V,H,S,B,TA*'
 VARIABLES FOR 3D GRAPHIC PRINTOUTS : 'Z,U,V,W,TA*'
 
 TIME STEP = 0.01
-DURATION = 1
+/DURATION = 0.02
+NUMBER OF TIME STEPS = 400
 
 GRAPHIC PRINTOUT PERIOD : 1
 LISTING PRINTOUT PERIOD : 1
@@ -44,6 +46,23 @@ MASS-BALANCE : YES
 
 INITIAL CONDITIONS              = 'CONSTANT DEPTH'
 INITIAL DEPTH                   = 3.14159265359
+
+/
+/----------------------------------------------
+/  BOUNDARIES CONDITIONS
+/----------------------------------------------
+/
+
+PRESCRIBED VELOCITIES = 0.
+PRESCRIBED TRACERS VALUES = 0.
+
+/
+/----------------------------------------------------------------------/
+/     DIFFUSION
+/----------------------------------------------------------------------/
+/
+
+IMPLICITATION FOR DIFFUSION = 1.
 
 /
 /----------------------------------------------------------------------/
@@ -75,6 +94,9 @@ SOLVER FOR DIFFUSION OF TRACERS   = 1
 LAW OF BOTTOM FRICTION     = 0
 /NON-HYDROSTATIC VERSION    = YES
 /DENSITY LAW                = 1
+
+MIXING LENGTH MODEL         = 1 
+/ Specifies the mixing length model used for vertical turbulence
 
 /----------------------------------------------------------------------/
 /     VISCOSITY

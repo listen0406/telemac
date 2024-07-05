@@ -2,27 +2,55 @@ load "gmsh"
 load "msh3";
 load "iovtk";
 
-string TempeValuesFile = "./notebooks/TempeNodalValues.txt"; 
-string MeshFile = "./mesh/cube0.msh";
 
-mesh3 Th = gmshload3(MeshFile);
+// SOLUTION
+func sol = cos(x)*sin(y)*sin(z);
 
-fespace Vh(Th,P1);
+
+// FICHIER DE SORTIE
+string filename = "./ErrorLvl.txt";
+ofstream ErrorLvlFile(filename);
+
+// DECLARATION
+string meshfile;
+real erreurL2;
+mesh3 Th;
+
+// BOUCLE SUR LE NIVEAU DE RAFFINEMENT
+for(int i = 0; i<4; i++){
+    
+    // FLAG
+    cout << "\n" << endl;
+    cout << "-------------- Maillage " << i << " ------------\n" << endl; 
+     
+    // IMPORTATION DU MAILLAGE
+    meshfile = "./mesh/cube" + i + ".msh";
+    Th = gmshload3(meshfile);
  
-Vh Tempe;
+    //LE PROBLEME
+    fespace Uh(Th,P1);
 
-// on lit les valeurs nodales de la température:
-ifstream file(TempeValuesFile);
+    Uh T,Sol;
+    
+    // ON INTERPOLE LA SOLUTION SUR LE MAILLAGE
+    Sol = sol;
+    
+    // ON IMPORTE LES DONNÉES DE TEMPERATURE SUR CHAQUE NOEUDS
+    string TempeValuesFile = "./notebooks/Carre" + i + "_tempe.txt"; 
+    ifstream file(TempeValuesFile);
 
-string line;
+    string line;
 
-for(int i=0; i<Th.nv; i++){
-
-    getline(file,line);
-    Tempe[][i] = atof(line);
-
+    for(int i=0; i<Th.nv; i++){
+        getline(file,line);
+        T[][i] = atof(line);
+    }
+    
+    // CALCUL DE L'ERREUR L2 AU TEMPS FINAL
+    erreurL2 = sqrt(int3d(Th)((T-sol)^2));
+    
+    cout << "erreur L2 : " << erreurL2 << endl;
+    ErrorLvlFile << Th.nv << " " << erreurL2 <<endl;
 }
 
-plot(Tempe, Th, cmm="solution", fill=1, value=1);
-savevtk("Tempe.vtu", Th, Tempe, dataname="Tempe");
-cout << "fichier ecrit" << endl;
+
