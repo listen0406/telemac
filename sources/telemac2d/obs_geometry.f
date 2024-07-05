@@ -1648,6 +1648,7 @@
 !
       O%NMATES = 0
       DO I = 1,O%NPOIN
+        IF( O%UNIQS(I).EQ.0 ) CYCLE
         IPOIN = O%IPOIN(I)
         IF( MSK_OBS_ZERO%I(IPOIN).LE.0 ) CYCLE
         O%NMATES = O%NMATES + 1
@@ -1667,6 +1668,7 @@
 !     COUNTING MATES FOR MEMORY ALLOCATION
       O%MATES(1)%DIMS = 0
       DO I = 1,O%NPOIN
+        IF( O%UNIQS(I).EQ.0 ) CYCLE
         IPOIN = O%IPOIN(I)
         IF( MSK_OBS_ZERO%I(IPOIN).GE.0 ) CYCLE
         O%MATES(1)%DIMS = O%MATES(1)%DIMS + 1
@@ -1678,6 +1680,7 @@
 !
         NG = 0
         DO I = 1,O%NPOIN
+          IF( O%UNIQS(I).EQ.0 ) CYCLE
           IPOIN = O%IPOIN(I)
           IF( MSK_OBS_ZERO%I(IPOIN).GE.0 ) CYCLE
           NG = NG + 1
@@ -1893,6 +1896,7 @@
 !
       IF( O%MATES(1)%PM.NE.0 ) THEN
         DO I = 1,O%NPOIN
+          IF( O%UNIQS(I).EQ.0 ) CYCLE
 !         DISTANCE TO EACH PIPE END
           DA = SQRT( ( O%XPOIN(I)-O%LINKS%XA )**2
      &             + ( O%YPOIN(I)-O%LINKS%YA )**2 )
@@ -1901,6 +1905,7 @@
       ENDIF
       IF( O%MATES(2)%PM.NE.0 ) THEN
         DO I = 1,O%NPOIN
+          IF( O%UNIQS(I).EQ.0 ) CYCLE
           DB = SQRT( ( O%XPOIN(I)-O%LINKS%XB )**2
      &             + ( O%YPOIN(I)-O%LINKS%YB )**2 )
           IF( DB.LE.O%LINKS%RB ) O%MATES(2)%DIMS = O%MATES(2)%DIMS + 1
@@ -1914,16 +1919,17 @@
         O%MATES(1)%S = 0
 !
         NG = 0
-        DO I = 1,O%NPOIN
-          IF( O%MATES(1)%PM.NE.0 ) THEN
+        IF( O%MATES(1)%PM.NE.0 ) THEN
+          DO I = 1,O%NPOIN
+            IF( O%UNIQS(I).EQ.0 ) CYCLE
             DA = SQRT( ( O%XPOIN(I)-O%LINKS%XA )**2
      &               + ( O%YPOIN(I)-O%LINKS%YA )**2 )
             IF( DA.LE.O%LINKS%RA ) THEN
               NG = NG + 1
               O%MATES(1)%S(NG) = I
             ENDIF
-          ENDIF
-        ENDDO
+          ENDDO
+        ENDIF
 !
       ENDIF
       IF( O%MATES(2)%DIMS.GT.0 ) THEN
@@ -1931,16 +1937,17 @@
         O%MATES(2)%S = 0
 !
         NG = 0
-        DO I = 1,O%NPOIN
-          IF( O%MATES(2)%PM.NE.0 ) THEN
+        IF( O%MATES(2)%PM.NE.0 ) THEN
+          DO I = 1,O%NPOIN
+            IF( O%UNIQS(I).EQ.0 ) CYCLE
             DB = SQRT( ( O%XPOIN(I)-O%LINKS%XB )**2
      &               + ( O%YPOIN(I)-O%LINKS%YB )**2 )
             IF( DB.LE.O%LINKS%RB ) THEN
               NG = NG + 1
               O%MATES(2)%S(NG) = I
             ENDIF
-          ENDIF
-        ENDDO
+          ENDDO
+        ENDIF
 !
       ENDIF
 !
