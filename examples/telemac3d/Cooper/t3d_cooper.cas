@@ -52,8 +52,6 @@ MASS-BALANCE : YES
 /----------------------------------------------------------------------/
 IMPLICITATION FOR DEPTH = 1.
 /----------------------------------------------------------------------/
-TIDAL FLATS : NO
-/----------------------------------------------------------------------
 INITIAL CONDITIONS : 'CONSTANT ELEVATION'
 INITIAL ELEVATION : 0.0
 INITIAL VALUES OF TRACERS : 0.

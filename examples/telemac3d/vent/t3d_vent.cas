@@ -32,8 +32,6 @@ NUMBER OF HORIZONTAL LEVELS : 15
 /----------------------------------------------------------------------
 /                       OPTIONS NUMERIQUES
 /----------------------------------------------------------------------
-TIDAL FLATS : NO
-/
 MASS-BALANCE  : YES
 /OPTION 6 : LONGUEUR DE MELANGE 'TSANIS'
 VERTICAL TURBULENCE MODEL : 2
