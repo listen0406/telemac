@@ -51,7 +51,6 @@ LIQUID BOUNDARIES FILE                         =  LBScale.txt
 /	PHYSICAL PARAMETERS (7)
 /----------------------------------------------------------------
 WAVE DRIVEN CURRENTS                           = YES
-TIDAL FLATS                                    =  NO
 MASS-LUMPING ON H                              =  1.
 TYPE OF ADVECTION                              =  1;5
 / H;U

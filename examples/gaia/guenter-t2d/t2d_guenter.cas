@@ -43,7 +43,6 @@ PRESCRIBED ELEVATIONS           = 1.09D0;0.
 /                       NUMERICAL OPTIONS
 /----------------------------------------------------------------------
 /
-TIDAL FLATS                     = NO
 MASS-LUMPING ON H               = 0
 TYPE OF ADVECTION               = 2;2
 SUPG OPTION                     = 1;2
