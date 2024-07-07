@@ -11,7 +11,6 @@ LIQUID BOUNDARIES FILE   : t3d_waq3d_eutro_streeter_phelps.qsl
 3D RESULT FILE           : r3d_waq3d_eutro_streeter_phelps_cst.slf
 2D RESULT FILE           : r2d_waq3d_eutro_streeter_phelps_cst.slf
 /
-TIDAL FLATS = NO
 NUMBER OF HORIZONTAL LEVELS = 10
 /
 TIME STEP = 10.
