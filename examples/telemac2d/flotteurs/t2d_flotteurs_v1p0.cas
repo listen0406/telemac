@@ -69,7 +69,6 @@ VELOCITY PROFILES               : 1 ; 3
 /                       OPTIONS NUMERIQUES
 /----------------------------------------------------------------------
 /
-TIDAL FLATS                     : NO
 TURBULENCE MODEL                : 1
 MASS-BALANCE                    : YES
 SOLVER ACCURACY                 : 1.E-4
