@@ -1071,14 +1071,15 @@ def vnv_plot2d(
 
     # annotate boundaries
     if annotate_bnd:
+        print('yes')
         bnd_info = res.get_bnd_info()
-        plot2d_annotate_bnd(ax, mesh, bnd_info, markersize=1.5, marker='o')
+        plot2d_annotate_bnd(ax, mesh, bnd_info, marker='o') # modif pe remove de markersize=1.5
 
     # annotate boundaries
     if annotate_liq_bnd:
         liq_bnd_info = res.get_liq_bnd_info()
-        plot2d_annotate_liq_bnd(ax, mesh, liq_bnd_info, markersize=1.5,
-                                marker='o')
+        plot2d_annotate_liq_bnd(ax, mesh, liq_bnd_info,
+                                marker='o') # modif pe remove de markersize=1.5
 
     # colorbar settings
     if cbar_priority == 'scalar':
@@ -1243,7 +1244,7 @@ def vnv_plot2d(
         ax.set_title("t = {:.1f} s".format(time))
     if fig_title is not None:
         ax.set_title(fig_title)
-
+    
     # save figure:
     if fig_name != '':
         print(" "*8+"~> Plotting {}".format(fig_name))

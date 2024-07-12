@@ -503,7 +503,7 @@ def plot_mesh2d(res, display_bnd=False,
                annotate_bnd=display_bnd,
                annotate_liq_bnd=display_liq_bnd,
                aspect_ratio="equal",
-               fig_name=fig_name)
+               fig_name=fig_name,xlim=np.array([593000,599000]), ylim=np.array([6587000,6596000])) # modif PE j'ai rajouté des valeurs pour xlim et ylim
 
 
 def plot_timeseries_on_polyline(res, var_name, poly, records=None,

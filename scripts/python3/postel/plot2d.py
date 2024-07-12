@@ -141,6 +141,7 @@ def plot2d_annotate_bnd(axe, tri, bnd_info,
 
     labels = []
     handles = []
+
     for i in range(nbnd_poin):
         idx = 0
         bc_type = [lihbor[i], liubor[i], livbor[i]]
@@ -164,9 +165,12 @@ def plot2d_annotate_bnd(axe, tri, bnd_info,
                   .format(bc_type))
 
         xi, yi = x[nbor[i]], y[nbor[i]]
-        axe.plot(xi, yi, color=colori, **kwargs)
+        if colori != '#002d74': # couleur de la frontière solide Modif pe -> ajout différenciation de cas
+            axe.plot(xi, yi, color=colori,markersize=4, **kwargs)
+        else :
+            axe.plot(xi, yi, color=colori,markersize=1, **kwargs)
 
-    axe.legend(handles, labels)
+    axe.legend(handles, labels,loc = "upper right",bbox_to_anchor=(1.6,1))
 
 
 def plot2d_annotate_liq_bnd(axe, tri, liq_bnd_info, colors=None, **kwargs):
@@ -206,11 +210,17 @@ def plot2d_annotate_liq_bnd(axe, tri, liq_bnd_info, colors=None, **kwargs):
                        lw=0., marker='o', color=colors[i%len(colors)]))
 
     # Plotting each boundary mapping it with its
+    
     for i in range(nbnd_poin):
         x_i, y_i = x[nbor[i]], y[nbor[i]]
-        axe.plot(x_i, y_i, color=colors[numliq[i]%len(colors)], **kwargs)
+        if numliq[i] == 0 : # modif pe ajout de la différenciation de cas
+            axe.plot(x_i, y_i, color=colors[numliq[i]%len(colors)],markersize=1, **kwargs)
+        else :
+            axe.plot(x_i, y_i, color=colors[numliq[i]%len(colors)],markersize=3, **kwargs)
+    
 
-    axe.legend(handles, labels)
+    axe.legend(handles, labels,loc = "upper right",bbox_to_anchor=(1.2,1)) # Modif PE j'ai rajouté loc et bbox
+
 
 
 def plot2d_triangle_mesh(axe, tri, x_label='', y_label='',
@@ -233,6 +243,7 @@ def plot2d_triangle_mesh(axe, tri, x_label='', y_label='',
     axe.set_ylim(ylim[0], ylim[1])
     axe.set_xlabel(x_label)
     axe.set_ylabel(y_label)
+    
 
 
 def plot2d_image(axe, x_label='', y_label='',

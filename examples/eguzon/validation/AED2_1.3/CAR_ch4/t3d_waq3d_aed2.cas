@@ -22,7 +22,7 @@ GRAPHIC PRINTOUT PERIOD = 1
 LISTING PRINTOUT PERIOD = 1
 MASS-BALANCE = YES
 TIME STEP = 1.
-NUMBER OF TIME STEPS = 100
+NUMBER OF TIME STEPS = 200
 /--------------------------------------------------
 /  VERTICAL MESH
 /--------------------------------------------------

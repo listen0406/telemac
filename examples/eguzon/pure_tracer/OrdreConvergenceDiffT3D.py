@@ -9,7 +9,7 @@ Created on Wed Jul  3 14:01:12 2024
 import numpy as np
 import matplotlib.pyplot as plt
 
-# On lit à la main les données du fichier ErrorLvlT3D.txt et ErrorLvlFF.txt
+# On lit à la main les données du fichier ErrorLvl.txt et ErrorLvlFF.txt
 
 # DONNEES T3D
 NbNodesT3D = np.array([10703, 26565, 52080, 100368])
