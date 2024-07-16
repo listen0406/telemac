@@ -31,10 +31,10 @@ MASS-BALANCE                    = YES
 
 
 TIME STEP                       = 30
-DURATION                        = 2592000
+DURATION                        = 2592000 / 1 MONTH
 
-GRAPHIC PRINTOUT PERIOD         = 1    
-LISTING PRINTOUT PERIOD         = 1      
+GRAPHIC PRINTOUT PERIOD         = 86400 / 1 JOUR    
+LISTING PRINTOUT PERIOD         = 86400 / 1 JOUR     
 
 CHECKING THE MESH               = 1
 NUMBER OF HORIZONTAL LEVELS     = 40

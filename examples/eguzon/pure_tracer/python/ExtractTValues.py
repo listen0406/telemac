@@ -54,7 +54,7 @@ def loadVtx3D(filename):
 
 # File we are going to use
 print("\n-------------------------------------------------\n")
-print("ATTENTION, ASSUREZ VOUS QUE VOUS UTILISEZ LES BONS FICHIERs D'ENTRÉS (MAILLAGE, RESULTAT, CAS FILE ET DONNEES TEMPERATURE NODALES")
+print("ATTENTION, ASSUREZ VOUS QUE VOUS UTILISEZ LES BONS FICHIERS D'ENTRÉS (MAILLAGE, RESULTAT, CAS FILE ET DONNEES TEMPERATURE NODALES")
 
 cas_file_name = path.join(environ['HOMETEL'], 'examples', 'eguzon', 'pure_tracer', 't3d_carre.cas')
 res_file_name = path.join(environ['HOMETEL'], 'examples', 'eguzon', 'pure_tracer', 'r3d_carre3.slf')

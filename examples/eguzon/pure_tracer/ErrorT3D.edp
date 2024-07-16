@@ -2,6 +2,7 @@ load "gmsh"
 load "msh3";
 load "iovtk";
 
+// EXECUION  DU SCRIPT : FreeFem++ ErrorT3D.edp
 
 // SOLUTION
 func sol = cos(x)*sin(y)*sin(z);
@@ -36,7 +37,7 @@ for(int i = 0; i<4; i++){
     Sol = sol;
     
     // ON IMPORTE LES DONNÉES DE TEMPERATURE SUR CHAQUE NOEUDS
-    string TempeValuesFile = "./notebooks/Carre" + i + "_tempe.txt"; 
+    string TempeValuesFile = "./python/Carre" + i + "_tempe.txt"; 
     ifstream file(TempeValuesFile);
 
     string line;
