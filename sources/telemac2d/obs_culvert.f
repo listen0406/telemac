@@ -33,6 +33,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       USE BIEF_DEF, ONLY : IPID, BIEF_OBJ
       USE OBS_GEOMETRY, ONLY :
      &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
@@ -75,7 +76,7 @@
 !    &    '--------------------------------' ,  !   :
      &    'TIME RELAXATION FACTOR          ' ,  ! 13: GEO%ALAX
      &    'NUMBER OF RELAXATION STEPS      ' ,  ! 14: GEO%NLAX
-     &    'DISTANCE OF INFLUENCE           ' ,  ! 15: GEO%EINF
+     &    'DISTANCE OF INFLUENCE           ' ,  ! 15: GEO%LINKS%RA,RB
      &    'NAME OF THE PAIRED STORAGE POND ' /) ! 16: NPOND
 !
         TYPE(OBJ_OBSTACLE) :: GEO
@@ -131,9 +132,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       INTEGER, INTENT(IN) :: LT, J
       DOUBLE PRECISION, INTENT(IN) :: AT,GRAV, SL1,SL2,LD1,LD2
@@ -213,19 +211,19 @@
 !
       AREUP = 0.D0
       IF( SHAPE.EQ.0 ) THEN         ! CIRCULAR SECTION
-        GAMMA = MIN( HUP/CHTUP,1.D0 ) - 1.D0/2.D0
+        GAMMA = MIN( HUP/CHTUP,1.D0 ) - 0.5D0
         DELTA = ASIN( GAMMA )
-        AREUP = CHTUP*CHTUP * ( 2*PI - DELTA + GAMMA ) / 8.D0
+        AREUP = CHTUP*CHTUP * ( 2D0*PI - DELTA + GAMMA ) * 0.125D0
       ELSEIF( SHAPE.EQ.1 ) THEN     ! SQUARE OR TRAPEZOIDALE
-        AREUP = MIN( HUP,CHTUP ) * ( CWDHU + CWTHU ) / 2.D0
+        AREUP = MIN( HUP,CHTUP ) * ( CWDHU + CWTHU ) * 0.5D0
       ENDIF
       AREDW = 0.D0
       IF( SHAPE.EQ.0 ) THEN         ! CIRCULAR SECTION
-        GAMMA = MIN( HDW/CHTDW,1.D0 ) - 1.D0/2.D0
+        GAMMA = MIN( HDW/CHTDW,1.D0 ) - 0.5D0
         DELTA = ASIN( GAMMA )
-        AREDW = CHTDW*CHTDW * ( 2*PI - DELTA + GAMMA ) / 8.D0
+        AREDW = CHTDW*CHTDW * ( 2D0*PI - DELTA + GAMMA ) * 0.125D0
       ELSEIF( SHAPE.EQ.1 ) THEN     ! SQUARE OR TRAPEZOIDALE
-        AREDW = MIN( HDW,CHTDW ) * ( CWDHD + CWTHD ) / 2.D0
+        AREDW = MIN( HDW,CHTDW ) * ( CWDHD + CWTHD ) * 0.5D0
       ENDIF
 !
       GAMMA = HUP/CHTUP
@@ -270,7 +268,7 @@
           IF( HUP.LT.1.5D0*HDW ) THEN
 !
             CLOSS = CLEUP + CFRIC + CLSDW
-            Q = AREDW * SQRT( 2*GRAV * ( SLUP - SLDW ) / CLOSS )
+            Q = AREDW * SQRT( 2.D0*GRAV * ( SLUP - SLDW ) / CLOSS )
 !
 !      +> UPSTREAM CONTROL
           ELSE
@@ -278,7 +276,7 @@
             IF( SHAPE.EQ.0 ) THEN         ! CIRCULAR SECTION
             Q = CDUP * KUP * CHTUP**2.5D0
             ELSEIF( SHAPE.EQ.1 ) THEN     ! SQUARE OR TRAPEZOIDALE
-            Q = 0.385D0 * AREUP * SQRT( 2*GRAV * HUP )
+            Q = 0.385D0 * AREUP * SQRT( 2.D0*GRAV * HUP )
             ENDIF
 !
           ENDIF
@@ -291,10 +289,10 @@
 !
             CLOSS = 1.D0 + CLEUP + CFRIC
             IF( SLUP.GE.(CLVDW+CHTDW) ) THEN
-              Q =  AREUP * SQRT( 2*GRAV * ( SLUP-CLVDW-CHTDW ) / CLOSS )
+              Q =  AREUP * SQRT( 2D0*GRAV*( SLUP-CLVDW-CHTDW ) / CLOSS )
 !
             ELSE   ! ONLY POSSIBLE WITH STEEP ADVERSE SLOPE
-              Q =  AREUP * SQRT( 2*GRAV * ( SLUP-SLDW ) / CLOSS )
+              Q =  AREUP * SQRT( 2D0*GRAV*( SLUP-SLDW ) / CLOSS )
 !
             ENDIF
 !
@@ -302,7 +300,7 @@
           ELSE
 !
             CLOSS =  CLEUP + CFRIC + CLSDW
-            Q =  AREUP * SQRT( 2*GRAV * ( SLUP-SLDW ) / CLOSS )
+            Q =  AREUP * SQRT( 2D0*GRAV*( SLUP-SLDW ) / CLOSS )
 !
           ENDIF
 !
@@ -578,9 +576,9 @@
 !
 !======================================================================
 !
-!                    ********************************
-                     SUBROUTINE READ_FIC_CVT_SETTINGS
-!                    ********************************
+!                     ********************************
+                      SUBROUTINE READ_FIC_CVT_SETTINGS
+!                     ********************************
 !
      &( IFIC,J,IERR )
 !
@@ -588,19 +586,31 @@
 ! BIEF   V8P3
 !**********************************************************************
 !
+!brief    Set a default value for all parameters defining the obstacle
+!+        (see DICO in the module declaration above).
+!+        Then reads and set these with the values read from the user
+!+        file : FILE OF SETTINGS FOR THE OBSTACLES
+!
+!history  S.E. BOURBAN (EDF R&D)
+!+        01/02/2021
+!+        V8P3
+!+        Initial implementation.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| IFIC    |-->| UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
+!| J       |-->| ID NUMBER OF THE OBSTACLE
+!| IERR    |<--| ERROR CODE IN CASE OF TROUBLES
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
       INTEGER, INTENT(IN) ::  IFIC, J
       INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
-      CHARACTER*2500 STRING
+      CHARACTER(LEN=2500) :: STRING
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     _________________________________________________________________
@@ -609,7 +619,6 @@
       OBS_CVT(J)%OLAW = 1
       OBS_CVT(J)%GEO%ALAX = 0.5D0
       OBS_CVT(J)%GEO%NLAX = 5
-      OBS_CVT(J)%GEO%EINF = OBS_CVT(J)%GEO%EPAI
       OBS_CVT(J)%GEO%LINKS%RA = OBS_CVT(J)%GEO%EPAI
       OBS_CVT(J)%GEO%LINKS%RB = OBS_CVT(J)%GEO%EPAI
       OBS_CVT(J)%NPOND = ''
@@ -858,25 +867,31 @@
 ! BIEF   V8P4
 !**********************************************************************
 !
-!brief
+!brief    Set the 1D flow transfer through all PAIRs, calling on
+!+        GET_CVT_HYDRAULICS multiple times.
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
 !+        V8P3
-!+        FIRST IMPLEMENTATION
+!+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| AT            |-->| CURRENT TIME IN SECOND
+!| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
+!| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
+!| SMH      |<->| SOURCE TERM FOR THE CONTINUITY EQUATION
+!| FU       |<->| SOURCE TERM FOR THE U-MOMENTUM EQUATION
+!| FV       |<->| SOURCE TERM FOR THE V-MOMENTUM EQUATION
+!| GRAV     |-->| GRAVITATIONAL CONSTANT
+!| AT       |-->| CURRENT TIME IN SECONDS
+!| DT       |-->| TIME STEP IN SECONDS
+!| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
       TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
@@ -886,7 +901,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
-      INTEGER PA,PB, NT,JPOIN,KPOIN
+      INTEGER PA,PB, NT,JPOIN,KPOIN,IMATE
       DOUBLE PRECISION HU,HD,UU,UD,VU,VD,UVU,UVD, QIJ
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -923,27 +938,39 @@
       UVU = ( UU**2+VU**2 )/( 2.D0*GRAV )
       UVD = ( UD**2+VD**2 )/( 2.D0*GRAV )
 !
+!     _________________________________________________________________
+!
 !       ~~~> TARGET DISCHARGE
       QIJ = GET_CVT_HYDRAULICS( AT,LT,GRAV,GEO%OBJ,HU,HD,UVU,UVD )
       QIJ = T_SMOOTH( QIJ,0,'Q  ',GEO )
+!
+!     _________________________________________________________________
 !
 !       ~~~> APPLY CHANGES TO THE CONTINUITY SOURCE TERMS
       IF( PA.EQ.0 ) THEN
         GEO%POND%SUMV = GEO%POND%SUMV - QIJ*DT
       ELSE
-        IF( GEO%IPID(PA).EQ.IPID ) THEN
-          JPOIN = GEO%IPOIN(PA)
-          SMH(JPOIN) = SMH(JPOIN) - QIJ / GEO%SURFAC(PA)
-        ENDIF
+        DO KPOIN = 1,GEO%MATES(1)%DIMS
+          IMATE = GEO%MATES(1)%S(KPOIN)
+          IF( GEO%IPID(IMATE).EQ.IPID ) THEN
+            JPOIN = GEO%IPOIN(IMATE)
+            SMH(JPOIN) = SMH(JPOIN) - QIJ / GEO%MATES(1)%SUMA
+          ENDIF
+        ENDDO
       ENDIF
       IF( PB.EQ.0 ) THEN
         GEO%POND%SUMV = GEO%POND%SUMV + QIJ*DT
       ELSE
-        IF( GEO%IPID(PB).EQ.IPID ) THEN
-          KPOIN = GEO%IPOIN(PB)
-          SMH(KPOIN) = SMH(KPOIN) + QIJ / GEO%SURFAC(PB)
-        ENDIF
+        DO KPOIN = 1,GEO%MATES(2)%DIMS
+          IMATE = GEO%MATES(2)%S(KPOIN)
+          IF( GEO%IPID(IMATE).EQ.IPID ) THEN
+            JPOIN = GEO%IPOIN(IMATE)
+            SMH(JPOIN) = SMH(JPOIN) + QIJ / GEO%MATES(2)%SUMA
+          ENDIF
+        ENDDO
       ENDIF
+!
+!     _________________________________________________________________
 !
 !       ~~~> APPLY CHANGES TO THE MOMENTUM SOURCE TERMS
 !
@@ -972,25 +999,27 @@
 ! BIEF   V8P4
 !**********************************************************************
 !
-!brief
+!brief    Set the 1D tracer transfer through all PAIRs, given a
+!+        computed flow by GET_CVT_FLOWSRCE.
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
 !+        V8P3
-!+        FIRST IMPLEMENTATION
+!+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| AT            |-->| CURRENT TIME IN SECOND
+!| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
+!| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
+!| TSCEXP   |<->| SOURCE TERM FOR THE TRACER CONSERVATION EQUATION
+!| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
+!| DT       |-->| TIME STEP IN SECONDS
+!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
       TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
@@ -1000,8 +1029,8 @@
       DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TSCEXP
 !
-      INTEGER PA,PB,PC, ITRAC, KPOIN, IP
-      DOUBLE PRECISION QIJ
+      INTEGER IA,IB, PA,PB,PC, ITRAC, JPOIN,KPOIN, IP,IMATE
+      DOUBLE PRECISION QIJ,TIJ
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -1009,44 +1038,83 @@
         TSCEXP%ADR(ITRAC)%P%TYPR='Q'
       ENDDO
 !
+!     _________________________________________________________________
+!
 !     ~~~> RECORDED FLOW THROUGH THE CULVERT
       QIJ = GEO%RELAX(1,1)%VLAX(1)
-
+!
+!     _________________________________________________________________
+!
 !     ~~~> NODE NUMBERS ON THE LOCAL MESH DEPENDING ON THE FLUX
       IF( QIJ.GE.0.D0 ) THEN
+        IA = 1
         PA = GEO%LINKS%PA
+        IB = 2
         PB = GEO%LINKS%PB
       ELSE
+        IB = 1
         PB = GEO%LINKS%PA
+        IA = 2
         PA = GEO%LINKS%PB
       ENDIF
 !
-      PC = (PA-1)*VAR%NTRAC
+!     _________________________________________________________________
 !
 !     ~~~> APPLY CHANGES TO THE DOWNSTREAM MASS CONSERVATION TERMS
       IF( PB.EQ.0 ) THEN
+!       > DOWNSTREAM IS A POND
         DO ITRAC = 1,VAR%NTRAC
-          GEO%POND%SUMT(ITRAC) = GEO%POND%SUMT(ITRAC) +
-     &      VAR%T(PC+ITRAC)*ABS(QIJ)*DT
+          DO JPOIN = 1,GEO%MATES(IA)%DIMS
+            IMATE = GEO%MATES(IA)%S(JPOIN)
+            PC = (IMATE-1)*VAR%NTRAC
+            GEO%POND%SUMT(ITRAC) = GEO%POND%SUMT(ITRAC) +
+     &        VAR%T(PC+ITRAC)*DABS(QIJ)*DT *
+     &        GEO%SURFAC(IMATE)/GEO%MATES(IA)%SUMA
+          ENDDO
         ENDDO
-      ELSEIF( GEO%IPID(PB).EQ.IPID ) THEN
-        KPOIN = GEO%IPOIN(PB)
-        IF( PA.EQ.0 ) THEN
-          DO ITRAC = 1,VAR%NTRAC
-            TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &        TSCEXP%ADR(ITRAC)%P%R(KPOIN) + GEO%POND%T(ITRAC)
+      ELSEIF( PA.EQ.0 ) THEN
+!       > DOWNSTREAM IS NOT POND BUT UPSTREAM IS
+        DO ITRAC = 1,VAR%NTRAC
+          DO JPOIN = 1,GEO%MATES(IB)%DIMS
+            IMATE = GEO%MATES(IB)%S(JPOIN)
+            KPOIN = GEO%IPOIN(IMATE)
+            PC = (IMATE-1)*VAR%NTRAC
+            IF( GEO%IPID(IMATE).EQ.IPID ) THEN
+              TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &          TSCEXP%ADR(ITRAC)%P%R(KPOIN) + GEO%POND%T(ITRAC)
+            ENDIF
           ENDDO
-        ELSE
-          DO ITRAC = 1,VAR%NTRAC
-            TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &        TSCEXP%ADR(ITRAC)%P%R(KPOIN) + VAR%T(PC+ITRAC)
+        ENDDO
+      ELSE
+!       > NEITHER DOWNSTREAM NOR UPSTREAM ARE PONDS
+        DO ITRAC = 1,VAR%NTRAC
+!         > COMPUTES THE CONCENTRATION ENTERING THE CULVERT
+          TIJ = 0.D0
+          DO JPOIN = 1,GEO%MATES(IA)%DIMS
+            IMATE = GEO%MATES(IA)%S(JPOIN)
+            PC = (IMATE-1)*VAR%NTRAC
+            TIJ = TIJ + VAR%T(PC+ITRAC) *
+     &        GEO%SURFAC(IMATE)/GEO%MATES(IA)%SUMA
           ENDDO
-        ENDIF
+!         > APPLIES THE CONCENTRATION COMING OUT OF THE CULVERT
+          DO JPOIN = 1,GEO%MATES(IB)%DIMS
+            IMATE = GEO%MATES(IB)%S(JPOIN)
+            KPOIN = GEO%IPOIN(IMATE)
+            IF( GEO%IPID(IMATE).EQ.IPID ) THEN
+              TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &          TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ
+            ENDIF
+          ENDDO
+        ENDDO
       ENDIF
+!     _________________________________________________________________
+!
+!     ~~~> APPLY CHANGES TO THE UPSTREAM MASS CONSERVATION TERMS
+!
       IF( PA.EQ.0 ) THEN
         DO ITRAC = 1,VAR%NTRAC
           GEO%POND%SUMT(ITRAC) = GEO%POND%SUMT(ITRAC) -
-     &      GEO%POND%T(ITRAC)*ABS(QIJ)*DT
+     &      GEO%POND%T(ITRAC)*DABS(QIJ)*DT
         ENDDO
       ENDIF
 !

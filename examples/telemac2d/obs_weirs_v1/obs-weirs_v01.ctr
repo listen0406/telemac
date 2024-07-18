@@ -13,9 +13,11 @@
    CREST ELEVATION       = 1.6
    DISCHARGE COEFFICIENT = 0.4
    OPEN WIDTH            = 848.528137423857
+   DISTANCE OF INFLUENCE      = 30.0
  NAME OF THE WEIR   :    WEIR 3
    CREST ELEVATION       = 1.8
    DISCHARGE COEFFICIENT = 0.4
    OPEN WIDTH            = 848.528137423857
+   DISTANCE OF INFLUENCE      = 280.0
 #_____________________________________________________________
 #

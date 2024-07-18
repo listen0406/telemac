@@ -1,6 +1,6 @@
 /-------------------------------------------------------------------/
 /  TELEMAC-2D     VALIDATION TEST CASE  -  21/08/2023
-/  WATER SIPHON BETWEEN TWO SEPARATED PONDS, ONE OF WHICH VIRTUAL
+/  WATER SIPHON BETWEEN TWO SEPARATED PONDS, ONE OF WHICH IS VIRTUAL
 /-------------------------------------------------------------------/
 /
 /----------------------------------------------
@@ -24,7 +24,7 @@
 /  TEMPORAL INFORMATIONS
 /
  TIME STEP : 2.5
- NUMBER OF TIME STEPS : 240
+ NUMBER OF TIME STEPS : 2400
 /
 /----------------------------------------------
 /  INITIAL CONDITIONS

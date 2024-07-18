@@ -1,8 +1,8 @@
-!                      *********************
-                       SUBROUTINE POINT_SWMM
-!                      *********************
+!                       *********************
+                        SUBROUTINE POINT_SWMM
+!                       *********************
 !
-     *( NOBSCE,FILSWI,FILSWO,FILSWR,MESH )
+     &( NOBSCE,FILSWI,FILSWO,FILSWR,MESH )
 !
 !***********************************************************************
 !  SWMM V8P5

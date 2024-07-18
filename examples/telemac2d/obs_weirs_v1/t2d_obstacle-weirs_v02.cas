@@ -7,78 +7,78 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
- GEOMETRY FILE                   = geo_weirs_v02.slf
- BOUNDARY CONDITIONS FILE        = geo_weirs_v02.cli
- RESULTS FILE                    = r2d_weirs_v02.slf
+GEOMETRY FILE                   = geo_weirs_v02.slf
+BOUNDARY CONDITIONS FILE        = geo_weirs_v02.cli
+RESULTS FILE                    = r2d_weirs_v02.slf
 / FORTRAN FILE                    = fortran
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 /
- TITLE                                        = 'WEIRS IN A CHANNEL'
- VARIABLES FOR GRAPHIC PRINTOUTS              = 'U,V,S,T1,T2,H'
- GRAPHIC PRINTOUT PERIOD                      = 10
- LISTING PRINTOUT PERIOD                      = 10
- TIME STEP                                    = 15.
- NUMBER OF TIME STEPS                         = 1000
- MASS-BALANCE                                 = YES
+TITLE                                        = 'WEIRS IN A CHANNEL'
+VARIABLES FOR GRAPHIC PRINTOUTS              = 'U,V,S,T1,T2,H'
+GRAPHIC PRINTOUT PERIOD                      = 10
+LISTING PRINTOUT PERIOD                      = 10
+TIME STEP                                    = 15.
+NUMBER OF TIME STEPS                         = 1000
+MASS-BALANCE                                 = YES
 /
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
- INITIAL CONDITIONS                           = 'CONSTANT ELEVATION'
- INITIAL ELEVATION                            = 1.8
+INITIAL CONDITIONS                           = 'CONSTANT ELEVATION'
+INITIAL ELEVATION                            = 1.8
 /
 /----------------------------------------------
 /  BOUNDARY CONDITIONS
 /----------------------------------------------
 /
- PRESCRIBED FLOWRATES                          = 600.;0.
- PRESCRIBED ELEVATIONS                         = 0.;1.35
+PRESCRIBED FLOWRATES                          = 600.;0.
+PRESCRIBED ELEVATIONS                         = 0.;1.35
 /
 /----------------------------------------------
 /  OBSTACLES
 /----------------------------------------------
 /
- ELEMENTS MASKED BY USER                  = YES
- FILE OF SETTINGS FOR THE OBSTACLES       = obs-weirs_v02.ctr
- FILE OF GEOMETRIES FOR THE OBSTACLES     = obs-weirs_v01.i2s
+ELEMENTS MASKED BY USER                  = YES
+FILE OF SETTINGS FOR THE OBSTACLES       = obs-weirs_v02.ctr
+FILE OF GEOMETRIES FOR THE OBSTACLES     = obs-weirs_v01.i2s
 /
 /----------------------------------------------
 /  PHYSICAL PARAMETERS
 /----------------------------------------------
 /
- LAW OF BOTTOM FRICTION                       = 3
- FRICTION COEFFICIENT                         = 30.
- TURBULENCE MODEL                             = 1
- VELOCITY DIFFUSIVITY                         = 1.
+LAW OF BOTTOM FRICTION                       = 3
+FRICTION COEFFICIENT                         = 30.
+TURBULENCE MODEL                             = 1
+VELOCITY DIFFUSIVITY                         = 1.
 /
 /----------------------------------------------
 /  NUMERICAL PARAMETERS
 /----------------------------------------------
 /
- TIDAL FLATS                                  = NO
- TYPE OF ADVECTION                            = 1;5;4
- DISCRETIZATIONS IN SPACE                     = 11;11
- SOLVER ACCURACY                              = 1.E-10
- SOLVER                                       = 7
- SOLVER OPTION                                = 5
- CONTINUITY CORRECTION                        = YES
- COMPATIBLE COMPUTATION OF FLUXES             = YES
+TIDAL FLATS                                  = NO
+TYPE OF ADVECTION                            = 1;5;4
+DISCRETIZATIONS IN SPACE                     = 11;11
+SOLVER ACCURACY                              = 1.E-10
+SOLVER                                       = 7
+SOLVER OPTION                                = 5
+CONTINUITY CORRECTION                        = YES
+COMPATIBLE COMPUTATION OF FLUXES             = YES
 /
 /----------------------------------------------
 /   TRACER
 /----------------------------------------------
 /
- NUMBER OF TRACERS : 2
- NAMES OF TRACERS : 'TRACER 1        NO UNIT';'TRACER 2        NO UNIT'
- INITIAL VALUES OF TRACERS  = 50.;1.0
- PRESCRIBED TRACERS VALUES  = 100.;1.;0.0;1.0
+NUMBER OF TRACERS : 2
+NAMES OF TRACERS : 'TRACER 1        NO UNIT';'TRACER 2        NO UNIT'
+INITIAL VALUES OF TRACERS  = 50.;1.0
+PRESCRIBED TRACERS VALUES  = 100.;1.;0.0;1.0
 / direct solver (but will not work in parallel)
 /SOLVER FOR DIFFUSION OF TRACERS : 8
- SOLVER FOR DIFFUSION OF TRACERS : 1
+SOLVER FOR DIFFUSION OF TRACERS : 1
 /
 / DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
- TREATMENT OF THE LINEAR SYSTEM = 1
+TREATMENT OF THE LINEAR SYSTEM = 1

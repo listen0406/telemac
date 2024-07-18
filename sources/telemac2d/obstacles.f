@@ -68,37 +68,7 @@
       PUBLIC :: READ_FIC_OBS_SETTINGS,READ_FIC_OBS_POLYGONS,
      &          SET_OBS_GEOMETRY,SET_OBS_VARIABLE,GET_OBS_VARIABLE,
      &          GET_OBS_BLOCKAGE,GET_OBS_FLOWRATE,GET_OBS_TRACRATE,
-     &          READ_FIC_OBS_CONTROLS,WRT_OBS_INFORMATION,
-     &          OBS_FTS,OBS_FHY,GET_OBS_CONTROLS,
-     &          SET_OBS_PROPERTY
-!
-!======================================================================
-!
-!       1) TYPES OF STRUCTURES
-!
-!     NOTE:
-!
-!----------------------------------------------------------------------
-!
-      TYPE OBS_FILECTRLS
-        INTEGER :: NCOL,NROW,NCAR, IFIC, IDR
-        LOGICAL :: DEJA = .FALSE.
-        INTEGER :: MCAR = 9
-        CHARACTER(LEN=9), DIMENSION(:), ALLOCATABLE :: CHOIX
-        DOUBLE PRECISION, DIMENSION(:,:), ALLOCATABLE :: VALUES
-        DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: DRIVE
-      END TYPE OBS_FILECTRLS
-!
-!======================================================================
-!
-!       2) COMMON VARIABLES
-!
-!     NOTE:
-!       OBS_CTRLFILE CAN BE USED FOR BOTH OBS_FTS AND OBS_FHY
-!
-!----------------------------------------------------------------------
-!
-      TYPE(OBS_FILECTRLS) :: OBS_FTS, OBS_FHY
+     &          WRT_OBS_INFORMATION,SET_OBS_PROPERTY
 !
 !======================================================================
 !
@@ -106,9 +76,9 @@
 !
 !======================================================================
 !
-!                      ***************************
-                       SUBROUTINE SET_OBS_VARIABLE
-!                      ***************************
+!                       ***************************
+                        SUBROUTINE SET_OBS_VARIABLE
+!                       ***************************
 !
      &( H,U,V,T,ZF )
 !
@@ -116,7 +86,8 @@
 ! BIEF   V8P3
 !**********************************************************************
 !
-!brief
+!brief    Copy the values of the local TELEMAC variables
+!+        onto the obstacles.
 !
 !note     THERE ARE LOOPS YOU DO ON ALL PAIRS, BECAUSE THE INFORMATION
 !+          IS SHARED, BUT THE APPLICATION TO THE LOCAL MESH HAS TO GO
@@ -125,11 +96,14 @@
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
 !+        V8P3
-!+        FIRST IMPLEMENTATION
+!+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| NPOIN         |-->| NUMBER OF NODE IN THE 2D MESH
+!| H   |-->| WATER DEPTH (DEFINED ON THE LOCAL TELEMAC MESH)
+!| U   |-->| U-VELOCITY COMPONENT
+!| V   |-->| V-VELOCITY COMPONENT
+!| T   |-->| TRACERS
+!| ZF  |-->| BED LEVEL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -235,9 +209,9 @@
 !
 !======================================================================
 !
-!                      ***************************
-                       SUBROUTINE SET_OBS_PROPERTY
-!                      ***************************
+!                       ***************************
+                        SUBROUTINE SET_OBS_PROPERTY
+!                       ***************************
 !
      &( SURF,MESH,NPLAN,NTRAC )
 !
@@ -254,8 +228,8 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| SURF     |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| MESH     |-->| BIEF_MESH 2D MESH OBJECT (INLCUDING X,Y, IKLE, ETC.)
-!| NPALN    |-->| NUMBER OF HORIZONTAL PALNE IN 3D (=1 IN 2D)
+!| MESH     |-->| BIEF_MESH 2D MESH OBJECT (INCLUDING X,Y, IKLE, ETC.)
+!| NPLAN    |-->| NUMBER OF HORIZONTAL PALNE IN 3D (=1 IN 2D)
 !| NTRAC    |-->| NUMBER OF TRACERS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -457,18 +431,27 @@
 !
       IF( N_CTRLLOCS.GT.0 ) THEN
         DO J = 1,N_CTRLLOCS
+!
+          CALL SET_OBJ_PROPERTY( OBS_CTR(J)%GEO,SURF,MESH,.FALSE. )
+!
           OBS_CTR(J)%VAR%DEJA = .FALSE.
           CALL ALLOBS_VARIABLE( OBS_CTR(J)%VAR,OBS_CTR(J)%GEO%NPOIN,
      &                          MESH%NPOIN,NPLAN,NTRAC )
+!
         ENDDO
       ENDIF
 !
       IF( N_CTRLJCTS.GT.0 ) THEN
+!
         DO J = 1,N_CTRLJCTS
+!
+          CALL SET_OBJ_PROPERTY( OBS_SWM(J)%GEO,SURF,MESH,.FALSE. )
+!
           OBS_SWM(J)%VAR%DEJA = .FALSE.
           CALL ALLOBS_VARIABLE( OBS_SWM(J)%VAR,OBS_SWM(J)%GEO%NPOIN,
      &                          MESH%NPOIN,NPLAN,NTRAC )
         ENDDO
+!
       ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -569,9 +552,9 @@
 !
 !======================================================================
 !
-!                      ***************************
-                       SUBROUTINE GET_OBS_VARIABLE
-!                      ***************************
+!                       ***************************
+                        SUBROUTINE GET_OBS_VARIABLE
+!                       ***************************
 !
      &( H,T,ZF, IKLE,NELMAX )
 !
@@ -579,18 +562,22 @@
 ! BIEF   V8P3
 !**********************************************************************
 !
-!brief
+!brief    Copy the values of the variables held by the obstacles,
+!+        onto the local TELEMAC variables
 !
 !note
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
 !+        V8P3
-!+        FIRST IMPLEMENTATION
+!+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| NPOIN         |-->| NUMBER OF NODE IN THE 2D MESH
+!| H         |-->| WATER DEPTH (DEFINED ON THE LOCAL TELEMAC MESH)
+!| T         |-->| TRACERS
+!| ZF        |-->| BED LEVEL
+!| MESH      |-->| 2D TELEMAC MESH
+!| NELMAX    |-->| MAXIMUM NUMBER OF 2D ELEMENT IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -657,9 +644,9 @@
 !
 !======================================================================
 !
-!                      ***************************
-                       SUBROUTINE GET_OBS_FLOWRATE
-!                      ***************************
+!                       ***************************
+                        SUBROUTINE GET_OBS_FLOWRATE
+!                       ***************************
 !
      &( SMH,FU,FV,GRAV,NPOIN,AT,LT,DT )
 !
@@ -667,7 +654,7 @@
 ! BIEF   V8P3
 !**********************************************************************
 !
-!brief
+!brief    Set the 1D flow transfer through the obstacles.
 !
 !note     THERE ARE LOOPS YOU DO ON ALL PAIRS, BECAUSE THE INFORMATION
 !+          IS SHARED, BUT THE APPLICATION TO THE LOCAL MESH HAS TO GO
@@ -676,19 +663,21 @@
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
 !+        V8P3
-!+        FIRST IMPLEMENTATION
+!+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| NPOIN         |-->| NUMBER OF NODE IN THE 2D MESH
+!| SMH      |<->| SOURCE TERM FOR THE CONTINUITY EQUATION
+!| FU       |<->| SOURCE TERM FOR THE U-MOMENTUM EQUATION
+!| FV       |<->| SOURCE TERM FOR THE V-MOMENTUM EQUATION
+!| GRAV     |-->| GRAVITATIONAL CONSTANT
+!| AT       |-->| CURRENT TIME IN SECONDS
+!| DT       |-->| TIME STEP IN SECONDS
+!| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       INTEGER, INTENT(IN) :: NPOIN,LT
       DOUBLE PRECISION, INTENT(IN)  :: AT,DT, GRAV
@@ -740,10 +729,9 @@
           WRITE(LU,*) "     OBSTACLES (WEIRS) :"
         ENDIF
         DO J = 1,N_WEIRS
-!          IF( N_CTRLLOCS.GT.0 ) THEN
-!            CALL USER_WEI_CONTROLS( OBS_WEI(J),
-!     &        OBS_WEI(J)%VAR,GRAV,AT,LT,ENTET )
-!          ENDIF
+          IF( N_CTRLLOCS.GT.0 ) THEN
+            CALL USER_WEI_CONTROLS( OBS_WEI(J),GRAV,AT,LT,ENTET )
+          ENDIF
           CALL GET_WEI_FLOWRATE( OBS_WEI(J)%GEO,OBS_WEI(J)%VAR,
      &           SMH%R,FU%R,FV%R,GRAV,AT,LT,DT,NPOIN,ENTET )
         ENDDO
@@ -814,9 +802,9 @@
 !
 !======================================================================
 !
-!                      ***************************
-                       SUBROUTINE GET_OBS_TRACRATE
-!                      ***************************
+!                       ***************************
+                        SUBROUTINE GET_OBS_TRACRATE
+!                       ***************************
 !
      &( TSCEXP,NPOIN,DT,HPROP )
 !
@@ -824,7 +812,7 @@
 ! BIEF   V8P3
 !**********************************************************************
 !
-!brief
+!brief    Set the 1D tracer transfer through the obstacles.
 !
 !note     THERE ARE LOOPS YOU DO ON ALL PAIRS, BECAUSE THE INFORMATION
 !+          IS SHARED, BUT THE APPLICATION TO THE LOCAL MESH HAS TO GO
@@ -836,18 +824,15 @@
 !+        FIRST IMPLEMENTATION
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TEXP     |<->| EXPLICIT SOURCE TERM.
-!| TIMP     |<->| IMPLICIT SOURCE TERM.
-!| NPOIN    |-->| NUMBER OF NODE IN THE 2D MESH
+!| TSCEXP   |<->| SOURCE TERM FOR THE TRACER CONSERVATION EQUATION
+!| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
 !| DT       |-->| TIME STEP IN SECONDS
+!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       INTEGER, INTENT(IN) :: NPOIN
       DOUBLE PRECISION, INTENT(IN)  :: DT
@@ -963,9 +948,9 @@
 !
 !======================================================================
 !
-!                    ********************************
-                     SUBROUTINE READ_FIC_OBS_POLYGONS
-!                    ********************************
+!                     ********************************
+                      SUBROUTINE READ_FIC_OBS_POLYGONS
+!                     ********************************
 !
      &( IFIC )
 !
@@ -973,20 +958,28 @@
 ! BIEF   V8P3
 !**********************************************************************
 !
+!brief    Read the geometry of the obstacles, either defined as
+!+        polylines or as polygons.
+!
+!history  S.E. BOURBAN (EDF R&D)
+!+        01/02/2021
+!+        V8P3
+!+        Initial implementation.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| IFIC    |-->| UNIT DEFINING FILE OF GEOMETRIES FOR THE OBSTACLES
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
       INTEGER, INTENT(IN) :: IFIC
-      INTEGER I,J,NP, K0,K1,K2,K3,K4,K5, N1,N2
+      INTEGER I,J,NP, K0,K1,K2,K3,K4,K5, N1,N2, I3D
       INTEGER NPOLY,NPOIN
-      DOUBLE PRECISION DIST
+      DOUBLE PRECISION DIST, AX,AY,AZ
 !
-      CHARACTER*2500 STRING
+      CHARACTER(LEN=2500) :: STRING
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -994,6 +987,7 @@
 !
       NPOLY = 0
       NPOIN = 0
+      I3D = 0
 !
  100  CONTINUE
 !
@@ -1022,8 +1016,27 @@
       READ(STRING(K1:K2),*) NP
       NPOLY = NPOLY + 1
       NPOIN = NPOIN + NP
+      I3D = 1
+!
       DO I = 1,NP
-        READ(IFIC,*)
+!
+        READ(IFIC,'(A)') STRING
+!       > CAN YOU READ 3 VALUES ?
+        READ(STRING,*,ERR=113,END=113) AX,AY,AZ
+        CYCLE
+!       > CAN YOU AT LEAST READ 2 VALUES ?
+ 113    READ(STRING,*,ERR=114,END=114) AX,AY
+        I3D = -1
+        CYCLE
+ 114    CONTINUE
+        WRITE(LU,*) 'ERROR IN THE SUBROUTINE READ_FIC_OBS_POLYGONS'
+        WRITE(LU,*) 'COULD NOT PARSE THE TWO OR THREE VALUES EXPECTED'
+        WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
+        WRITE(LU,*) 'AT POLYLINE NUMBER: ',NPOLY
+        WRITE(LU,*) 'AT LINE NUMBER:',I
+        CALL PLANTE(1)
+        STOP
+!
       ENDDO
 !
       GOTO 100
@@ -1031,6 +1044,18 @@
 !     THIS IS THE END ... OF THE FILE
 !
  101  CONTINUE
+      SELECT CASE(I3D)
+        CASE(0)
+        WRITE(LU,*) 'ERROR IN THE SUBROUTINE READ_FIC_OBS_POLYGONS'
+        WRITE(LU,*) 'COULD NOT FIND ANY POLYLINES IN THE FILE'
+        CALL PLANTE(1)
+        STOP
+        CASE(1)
+        OBS_PLY%ISP3D = .TRUE.
+        CASE(-1)
+        OBS_PLY%ISP3D = .FALSE.
+      END SELECT
+!
       REWIND(IFIC)
 !     _________________________________________________________________
 !     ALLOCATING MEMORY
@@ -1085,16 +1110,22 @@
 !
       N1 = OBS_PLY%P(I)
       N2 = OBS_PLY%P(I+1)-1
-      DO J = N1,N2
-        READ(IFIC,*) OBS_PLY%XPOLY(J),OBS_PLY%YPOLY(J)
-      ENDDO
+      IF( I3D.EQ.1 ) THEN
+        DO J = N1,N2
+      READ(IFIC,*) OBS_PLY%XPOLY(J),OBS_PLY%YPOLY(J),OBS_PLY%ZPOLY(J)
+        ENDDO
+      ELSE
+        DO J = N1,N2
+      READ(IFIC,*) OBS_PLY%XPOLY(J),OBS_PLY%YPOLY(J)
+        ENDDO
+      ENDIF
       DO J = N1+1,N2
         OBS_PLY%LPOLY(J) = OBS_PLY%LPOLY(J-1) + SQRT(
      &       ( OBS_PLY%XPOLY(J)-OBS_PLY%XPOLY(J-1) )**2 +
      &       ( OBS_PLY%YPOLY(J)-OBS_PLY%YPOLY(J-1) )**2 )
       ENDDO
-      IF( ABS(OBS_PLY%XPOLY(N1)-OBS_PLY%XPOLY(N2)).LT.1.D-6 .AND.
-     &    ABS(OBS_PLY%YPOLY(N1)-OBS_PLY%YPOLY(N2)).LT.1.D-6 ) THEN
+      IF( DABS(OBS_PLY%XPOLY(N1)-OBS_PLY%XPOLY(N2)).LT.1.D-6 .AND.
+     &    DABS(OBS_PLY%YPOLY(N1)-OBS_PLY%YPOLY(N2)).LT.1.D-6 ) THEN
         OBS_PLY%L(I) = -2
       ENDIF
 !
@@ -1112,9 +1143,9 @@
 !======================================================================
 !
 !
-!                    ********************************
-                     SUBROUTINE READ_FIC_OBS_SETTINGS
-!                    ********************************
+!                     ********************************
+                      SUBROUTINE READ_FIC_OBS_SETTINGS
+!                     ********************************
 !
      &( IFIC )
 !
@@ -1122,17 +1153,28 @@
 ! BIEF   V8P3
 !**********************************************************************
 !
-      IMPLICIT NONE
+!brief    Set a default value for all parameters defining the obstacle
+!+        Then reads and set these with the values read from the user
+!+        file : FILE OF SETTINGS FOR THE OBSTACLES
 !
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
+!history  S.E. BOURBAN (EDF R&D)
+!+        01/02/2021
+!+        V8P3
+!+        Initial implementation.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| IFIC    |-->| UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!      IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: IFIC
 !
       INTEGER I,J, K0,K1,K2,K3,K4, IERR
       INTEGER I_BRC,I_SLU,I_WEI,I_BDG,I_CLS,I_TBA,
      &        I_CTR,I_PND, I_CVT,I_BPS,I_TBI,I_SWM
-      CHARACTER*2500 STRING
+      CHARACTER(LEN=2500) :: STRING
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -1562,22 +1604,22 @@
 ! BIEF   V8P3
 !**********************************************************************
 !
-!brief
+!brief    Associate information about the TELEMAC MESH and the
+!+        obstacles, in order to match both with one another.
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
 !+        V8P3
-!+        FIRST IMPLEMENTATION
+!+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| NOBSCE         |<->| NUMBER OF SOURCES/SINKS RELATED TO OBSTACLES
 !| MESH           |-->| 2D MESH, WHETHER IN 2D OR 3D
-!| NOBSCE         |-->| NUMBER OF SOURCES/SINKS RELATED TO OBSTACLES
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       INTEGER, INTENT(INOUT) :: NOBSCE
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
@@ -1734,223 +1776,6 @@
 !
 !======================================================================
 !
-!                    ********************************
-                     SUBROUTINE READ_FIC_OBS_CONTROLS
-!                    ********************************
-!
-     &( IFIC,F )
-!
-!**********************************************************************
-! BIEF   V8P4
-!**********************************************************************
-!
-      IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
-      INTEGER,                INTENT(IN) :: IFIC
-      TYPE(OBS_FILECTRLS), INTENT(INOUT) :: F
-!
-      INTEGER I,J, K0,K1,K2,K3,K4, IERR
-      CHARACTER*2500 STRING
-      DOUBLE PRECISION ALPHA
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      IF( .NOT.F%DEJA ) THEN
-!
-      F%NCOL = 0
-      F%NROW = 0
-      F%IFIC = IFIC ! FOR THE FUN OF IT
-      F%DEJA = .TRUE.
-!
-!     _________________________________________________________________
-!     COUNT COLUMNS AND ROWS FOR MEMORY ALLOCATION
-      IERR = 0
- 100  CONTINUE
-      READ(IFIC,'(A)',END=103) STRING
-      CALL MAJUS(STRING)
-!     _________________________________________________________________
-!     SKIP BLANCK LINE AND COMMENTS STARTING WITH '#'
-      K1 = VERIFY(STRING, ' ')
-      IF( K1.EQ.0 ) THEN
-        GO TO 100
-      ELSEIF( STRING(K1:K1).EQ.'#' ) THEN
-        GO TO 100
-      ENDIF
-      K4 = VERIFY(STRING, ' ', BACK=.TRUE.)
-!     _________________________________________________________________
-!     PARSE NUMBER OF COLUMN HEADINGS
- 101  CONTINUE
-!     MOVE TO THE NEXT COLUMN
-      K0 =  MAX( INDEX(STRING(K1:K4+2), ' '),
-     &           INDEX(STRING(K1:K4+2), CHAR(9)) ) + K1-1
-!     STRIP TO THE END OF THE FIRST KEYWORD
-      K1 = VERIFY(STRING(K0:K4), ' ') + K0-1
-      F%NCOL = F%NCOL + 1
-      IF( K1.LT.K4 ) GOTO 101
-!     _________________________________________________________________
-!     DUMMY READ OF UNITS
-      READ(IFIC,'(A)',END=103) STRING
-!     _________________________________________________________________
-!     PARSE NUMBER OF LINES
- 102  CONTINUE
-      READ(IFIC,'(A)',END=103) STRING
-!     _________________________________________________________________
-!     SKIP BLANCK LINE AND COMMENTS STARTING WITH '#'
-      K1 = VERIFY(STRING, ' ')
-      IF( K1.EQ.0 ) THEN
-        GO TO 102
-      ELSEIF( STRING(K1:K1).EQ.'#' ) THEN
-        GO TO 102
-      ENDIF
-      F%NROW = F%NROW + 1
-!
-      GOTO 102
- 103  CONTINUE
-      IF( F%NROW.LE.1 ) THEN
-        WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_CONTROLS'
-        WRITE(LU,*) '    DEFINITION OF A TIME PROFILE REQUIRES'
-        WRITE(LU,*) '    AT LEAST TWO TIME FRAMES '
-        CALL PLANTE(1)
-        STOP
-      ENDIF
-!     _________________________________________________________________
-!     ALLOCATE
-      F%NCOL = F%NCOL - 1
-      ALLOCATE( F%CHOIX(F%NCOL) )
-      ALLOCATE( F%DRIVE(F%NROW) )
-      F%DRIVE = 0.D0
-      ALLOCATE( F%VALUES(F%NCOL,F%NROW) )
-      F%VALUES = 0.D0
-!
-      REWIND(IFIC)
-!     _________________________________________________________________
-!     READ CHOIX
-      IERR = 0
- 200  CONTINUE
-      READ(IFIC,'(A)',END=203) STRING
-      CALL MAJUS(STRING)
-!     _________________________________________________________________
-!     SKIP BLANCK LINE AND COMMENTS STARTING WITH '#'
-      K1 = VERIFY(STRING, ' ')
-      IF( K1.EQ.0 ) THEN
-        GO TO 200
-      ELSEIF( STRING(K1:K1).EQ.'#' ) THEN
-        GO TO 200
-      ENDIF
-      K4 = VERIFY(STRING, ' ', BACK=.TRUE.)
-!     _________________________________________________________________
-!     PARSE EADINGS INTO CHOIX
-      I = 0
-!     IGNORE THE TIME
-      K0 =  MAX( INDEX(STRING(K1:K4+2), ' '),
-     &           INDEX(STRING(K1:K4+2), CHAR(9)) ) + K1-1
-      K2 = VERIFY(STRING(K0:K4), ' ') + K0-1
- 201  CONTINUE
-      K1 = K2
-!     MOVE TO THE NEXT COLUMN
-      K0 =  MAX( INDEX(STRING(K1:K4+2), ' '),
-     &           INDEX(STRING(K1:K4+2), CHAR(9)) ) + K1-1
-!     STRIP TO THE END OF THE FIRST KEYWORD
-      K2 = VERIFY(STRING(K0:K4), ' ') + K0-1
-      I = I + 1
-      F%CHOIX(I)(1:) = STRING(K1:K0-1)
-      IF( K2.LT.K4 ) GOTO 201
-!     _________________________________________________________________
-!     DUMMY READ OF UNITS
-      READ(IFIC,'(A)',END=203) STRING
-!     _________________________________________________________________
-!     PARSE NUMBER OF LINES HEADINGS
-      J = 0
- 202  CONTINUE
-      READ(IFIC,'(A)',END=203) STRING
-!     _________________________________________________________________
-!     SKIP BLANCK LINE AND COMMENTS STARTING WITH '#'
-      K1 = VERIFY(STRING, ' ')
-      IF( K1.EQ.0 ) THEN
-        GO TO 202
-      ELSEIF( STRING(K1:K1).EQ.'#' ) THEN
-        GO TO 202
-      ENDIF
-      K4 = VERIFY(STRING, ' ', BACK=.TRUE.)
-      J = J + 1
-      READ(STRING(K1:K4),*) F%DRIVE(J),( F%VALUES(I,J), I=1,F%NCOL )
-!
-      GOTO 202
- 203  CONTINUE
-      F%IDR = 1
-!
-      ENDIF
-!
-!----------------------------------------------------------------------
-!
-      RETURN
-      END SUBROUTINE READ_FIC_OBS_CONTROLS
-!
-!======================================================================
-!
-!                      ***************************
-                       SUBROUTINE GET_OBS_CONTROLS
-!                      ***************************
-!
-     &( V,WHAT,DR,F )
-!
-!**********************************************************************
-! BIEF   V8P4
-!**********************************************************************
-!
-      IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
-      CHARACTER(LEN=9),       INTENT(IN) :: WHAT
-      DOUBLE PRECISION,       INTENT(IN) :: DR
-      DOUBLE PRECISION,       INTENT(INOUT) :: V
-      TYPE(OBS_FILECTRLS), INTENT(INOUT) :: F
-!
-      INTEGER I,J, K0,K1,K2,K3,K4, IERR
-      CHARACTER*2500 STRING
-      DOUBLE PRECISION ALPHA
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     _________________________________________________________________
-!     LOOKING FOR MORE TIME
- 300  CONTINUE
-      IF( DR.GE.F%DRIVE(F%IDR) .AND. DR.LT.F%DRIVE(F%IDR+1) ) GOTO 301
-      F%IDR = F%IDR + 1
-      GOTO 300
- 301  CONTINUE
-      ALPHA = ( DR-F%DRIVE(F%IDR) )
-     &  / ( F%DRIVE(F%IDR)-F%DRIVE(F%IDR+1) )
-!
-!     _________________________________________________________________
-!     LOOKING FOR MORE CHOICES
-      I = 0
-      DO J = 1,F%NCOL
-        IF( WHAT(1:9).EQ.F%CHOIX(J)(1:9) ) I = J
-      ENDDO
-      IF( I.EQ.0 ) THEN
-        WRITE(LU,*) '/!\ ERROR IN SUBROUTINE GET_OBS_CONTROLS'
-        WRITE(LU,*) '    COULD NOT FIND THE COLUMN HEADING ',WHAT(1:9)
-        CALL PLANTE(1)
-        STOP
-      ENDIF
-!
-!     _________________________________________________________________
-!     INTERPOLATING VALUES
-      V = (1.D0-ALPHA)*F%VALUES(I,F%IDR) + ALPHA*F%VALUES(I,F%IDR+1)
-!
-!----------------------------------------------------------------------
-!
-      RETURN
-      END SUBROUTINE GET_OBS_CONTROLS
-!
-!======================================================================
-!
 !                       ***************************
                         SUBROUTINE GET_OBS_BLOCKAGE
 !                       ***************************
@@ -1961,16 +1786,18 @@
 ! BIEF   V8P3
 !**********************************************************************
 !
-!brief
+!brief    Set the closure coefficient, either as MASK or POROUS
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
 !+        V8P3
-!+        FIRST IMPLEMENTATION
+!+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| NPOIN         |-->| NUMBER OF NODE IN THE 2D MESH
+!| BLOCKAGE    |<->| BLOCKAGE VARIABLES DEFINED ON THE LOCAL MESH
+!| NELEM       |-->| NUMBER OF ELEMENTS IN THE 2D MESH
+!| AT          |-->| CURRENT TIME IN SECONDS
+!| LT          |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2100,11 +1927,22 @@
 ! BIEF   V8P3
 !**********************************************************************
 !
+!brief   Writes out geometrical information about the obstacle,
+!+       its pairs, its mates, its connectivity, etc.
+!+       Called only once, at the begining.
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        02/02/2021
+!+        V8P3
+!+        Initial implementation.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!|     |-->|
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

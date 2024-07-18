@@ -75,9 +75,9 @@
 !
 !======================================================================
 !
-!                    ********************************
-                     SUBROUTINE READ_FIC_CLS_SETTINGS
-!                    ********************************
+!                     ********************************
+                      SUBROUTINE READ_FIC_CLS_SETTINGS
+!                     ********************************
 !
      &( IFIC,J,IERR )
 !
@@ -85,6 +85,21 @@
 ! BIEF   V8P3
 !**********************************************************************
 !
+!brief    Set a default value for all parameters defining the obstacle
+!+        (see DICO in the module declaration above).
+!+        Then reads and set these with the values read from the user
+!+        file : FILE OF SETTINGS FOR THE OBSTACLES
+!
+!history  S.E. BOURBAN (EDF R&D)
+!+        01/02/2021
+!+        V8P3
+!+        Initial implementation.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| IFIC    |-->| UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
+!| J       |-->| ID NUMBER OF THE OBSTACLE
+!| IERR    |<--| ERROR CODE IN CASE OF TROUBLES
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -94,7 +109,7 @@
       INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
-      CHARACTER*2500 STRING
+      CHARACTER(LEN=2500) :: STRING
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     _________________________________________________________________

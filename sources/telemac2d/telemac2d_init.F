@@ -425,13 +425,16 @@
       NOBSCE = 0
 !
       IF( INCLUS(COUPLING,'SWMM') ) THEN
+      IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING POINT_SWMM'
 !
         CALL POINT_SWMM( NOBSCE,
      &    T2D_FILES(T2DSWI),T2D_FILES(T2DSWO),T2D_FILES(T2DSWR), MESH )
 !
+      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM POINT_SWMM'
       ENDIF
 !
       IF( T2D_FILES(T2DOBS)%NAME(1:1).NE.' ' ) THEN
+      IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING POINT_OBSTACLE'
 !
         CALL POINT_OBSTACLE( NOBSCE,
      &    T2D_FILES(T2DOBS),T2D_FILES(T2DOGE),
@@ -442,6 +445,7 @@
 !          .. T2D_FILES(T2DOUT)%NAME, T2D_FILES(T2DOUT)%LU
 !        ENDIF
 !
+      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM POINT_OBSTACLE'
       ENDIF
 !
 !=======================================================================

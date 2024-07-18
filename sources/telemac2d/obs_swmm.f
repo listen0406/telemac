@@ -1,6 +1,6 @@
-!                          ***************
-                           MODULE OBS_SWMM
-!                          ***************
+!                         ***************
+                          MODULE OBS_SWMM
+!                         ***************
 !
 !**********************************************************************
 ! BIEF   V8P5
@@ -24,6 +24,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
+      USE INTERFACE_PARALLEL, ONLY: P_MAX, P_MIN
       USE BIEF_DEF !, ONLY : IPID, MESH ...
       USE OBS_GEOMETRY, ONLY :
      &  OBJ_OBSTACLE, OBJ_JUNCTION, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
@@ -70,9 +72,9 @@
 !
 !======================================================================
 !
-!                    ********************************
-                     SUBROUTINE READ_FIC_SWM_SETTINGS
-!                    ********************************
+!                     ********************************
+                      SUBROUTINE READ_FIC_SWM_SETTINGS
+!                     ********************************
 !
      &( IFIC,J,IERR )
 !
@@ -104,7 +106,7 @@
       INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
-      CHARACTER*2500 STRING
+      CHARACTER(LEN=2500) :: STRING
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     _________________________________________________________________
@@ -179,9 +181,9 @@
 !
 !======================================================================
 !
-!                    ********************************
-                     SUBROUTINE READ_FIC_SWM_GEOMETRY
-!                    ********************************
+!                     ********************************
+                      SUBROUTINE READ_FIC_SWM_GEOMETRY
+!                     ********************************
 !
      &( IFIC )
 !
@@ -193,9 +195,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       INTEGER, INTENT(IN) :: IFIC
 !
@@ -346,9 +345,9 @@
 !
 !======================================================================
 !
-!                      ***************************
-               INTEGER FUNCTION FIND_IN_SWMM_NAMES
-!                      ***************************
+!                       ***************************
+                INTEGER FUNCTION FIND_IN_SWMM_NAMES
+!                       ***************************
 !
      &( NAME )
 !
@@ -374,9 +373,6 @@
 !
       IMPLICIT NONE
 !
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!!
       CHARACTER(LEN=32) :: NAME
 !
       INTEGER I_SWM,J
@@ -454,10 +450,6 @@
 !
       INTRINSIC SQRT
 !
-      INTEGER P_IMAX
-      DOUBLE PRECISION P_DMAX,P_DMIN
-      EXTERNAL P_IMAX,P_DMAX,P_DMIN
-!
 !-----------------------------------------------------------------------
 !
       XP = OBS_SWM(OID)%GEO%CTRLS%CTRLX
@@ -487,7 +479,7 @@
       JPID = -1
       IF( IELEM.LE.MESH%NELEM ) JPID = IPID
       IF( NCSIZE.GT.1 ) THEN
-        JPID = P_IMAX(JPID)
+        JPID = P_MAX(JPID)
         IF( IPID.NE.JPID ) IELEM = MESH%NELEM + 1
       ENDIF
 !
@@ -519,11 +511,11 @@
 !     SHARE THE INFORMATION ACROSS
 !
       IF( NCSIZE.GT.1 ) THEN
-        OBS_SWM(OID)%GEO%CTRLS%PC = P_IMAX( OBS_SWM(OID)%GEO%CTRLS%PC )
+        OBS_SWM(OID)%GEO%CTRLS%PC = P_MAX( OBS_SWM(OID)%GEO%CTRLS%PC )
         IF( OBS_SWM(OID)%GEO%CTRLS%PC.GT.0 ) THEN
           OBS_SWM(OID)%GEO%CTRLS%PD = .TRUE.
-          OBS_SWM(OID)%GEO%CTRLS%CTRLX = P_DMAX(XP) + P_DMIN(XP)
-          OBS_SWM(OID)%GEO%CTRLS%CTRLY = P_DMAX(YP) + P_DMIN(YP)
+          OBS_SWM(OID)%GEO%CTRLS%CTRLX = P_MAX(XP) + P_MIN(XP)
+          OBS_SWM(OID)%GEO%CTRLS%CTRLY = P_MAX(YP) + P_MIN(YP)
         ELSE
           OBS_SWM(OID)%GEO%CTRLS%PD = .FALSE.
         ENDIF
