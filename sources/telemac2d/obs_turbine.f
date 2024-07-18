@@ -29,6 +29,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       USE BIEF_DEF, ONLY : IPID, BIEF_OBJ
       USE OBS_GEOMETRY, ONLY :
      &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
@@ -114,9 +115,6 @@
 !
       IMPLICIT NONE
 !
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
       INTEGER, INTENT(IN) :: LT, J
       DOUBLE PRECISION, INTENT(IN) :: AT,GRAV, SL1,SL2,LD1,LD2
 !
@@ -195,9 +193,9 @@
 !
 !======================================================================
 !
-!                    ********************************
-                     SUBROUTINE READ_FIC_TBI_SETTINGS
-!                    ********************************
+!                     ********************************
+                      SUBROUTINE READ_FIC_TBI_SETTINGS
+!                     ********************************
 !
      &( IFIC,J,IERR )
 !
@@ -205,6 +203,21 @@
 ! BIEF   V8P3
 !**********************************************************************
 !
+!brief    Set a default value for all parameters defining the obstacle
+!+        (see DICO in the module declaration above).
+!+        Then reads and set these with the values read from the user
+!+        file : FILE OF SETTINGS FOR THE OBSTACLES
+!
+!history  S.E. BOURBAN (EDF R&D)
+!+        01/02/2021
+!+        V8P3
+!+        Initial implementation.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| IFIC    |-->| UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
+!| J       |-->| ID NUMBER OF THE OBSTACLE
+!| IERR    |<--| ERROR CODE IN CASE OF TROUBLES
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -214,7 +227,7 @@
       INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
-      CHARACTER*2500 STRING
+      CHARACTER(LEN=2500) :: STRING
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     _________________________________________________________________
@@ -310,9 +323,9 @@
 !
 !======================================================================
 !
-!                    **************************
-                     SUBROUTINE GET_TBI_FLOWSRCE
-!                    **************************
+!                     ***************************
+                      SUBROUTINE GET_TBI_FLOWSRCE
+!                     ***************************
 !
      &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,DT,NPOIN,ENTET )
 !
@@ -320,25 +333,31 @@
 ! BIEF   V8P4
 !**********************************************************************
 !
-!brief
+!brief    Set the 1D flow transfer through all PAIRs, calling on
+!+        GET_TBI_HYDRAULICS multiple times.
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
 !+        V8P3
-!+        FIRST IMPLEMENTATION
+!+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| AT            |-->| CURRENT TIME IN SECOND
+!| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
+!| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
+!| SMH      |<->| SOURCE TERM FOR THE CONTINUITY EQUATION
+!| FU       |<->| SOURCE TERM FOR THE U-MOMENTUM EQUATION
+!| FV       |<->| SOURCE TERM FOR THE V-MOMENTUM EQUATION
+!| GRAV     |-->| GRAVITATIONAL CONSTANT
+!| AT       |-->| CURRENT TIME IN SECONDS
+!| DT       |-->| TIME STEP IN SECONDS
+!| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
       TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
@@ -373,25 +392,27 @@
 ! BIEF   V8P4
 !**********************************************************************
 !
-!brief
+!brief    Set the 1D tracer transfer through all PAIRs, given a
+!+        computed flow by GET_TBI_FLOWSRCE.
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
 !+        V8P3
-!+        FIRST IMPLEMENTATION
+!+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| AT            |-->| CURRENT TIME IN SECOND
+!| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
+!| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
+!| TSCEXP   |<->| SOURCE TERM FOR THE TRACER CONSERVATION EQUATION
+!| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
+!| DT       |-->| TIME STEP IN SECONDS
+!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
       TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR

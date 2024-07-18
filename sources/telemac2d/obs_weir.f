@@ -27,6 +27,11 @@
 !+        own obstable's type, here GET_WEI_HYDRAULICS placed first
 !+        after CONTAINS                            .
 !
+!history  S.E. BOURBAN (EDF R&D)
+!+        13/07/2024
+!+        V9P0
+!+        Correction to GET_WEI_TRACRATE to work mates.
+!
 !details
 !+       One polyline can be used by multiple obstacle definitions
 !+         for instance if weirs of different crests are placed
@@ -38,6 +43,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       USE BIEF_DEF, ONLY : IPID, BIEF_OBJ
       USE OBS_GEOMETRY, ONLY :
      &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
@@ -141,9 +147,6 @@
 !
       IMPLICIT NONE
 !
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
       INTEGER, INTENT(IN) :: LT, J
       DOUBLE PRECISION, INTENT(IN) :: AT,GRAV, SL1,SL2,LD1,LD2
 !
@@ -199,23 +202,23 @@
 !
             ELSEIF( DLAW.EQ.2 ) THEN         ! -> BAZIN, 1
               IF( YP.LT.SLUP ) GOTO 501
-              CD = ( 0.6075 + 0.00273375 / SLUP )
-     &             * ( 1.D0 + 0.55*( 1.D0 - YS/(SLUP+YS) )**2 )
+              CD = ( 0.6075D0 + 0.00273375D0 / SLUP )
+     &             * ( 1.D0 + 0.55D0*( 1.D0 - YS/(SLUP+YS) )**2 )
 !
             ELSEIF( DLAW.EQ.3 ) THEN         ! -> BAZIN, 2
               IF( YP.LT.SLUP ) GOTO 501
               SLUP = SLUP + LDUP
-              CD = 0.627 + 0.018 * SLUP / YP
+              CD = 0.627D0 + 0.018D0 * SLUP / YP
 !
             ELSEIF( DLAW.EQ.4 ) THEN         ! -> REHBOCK,
               IF( YP.LT.SLUP ) GOTO 501
-              SLUP = SLUP + 0.0011
-              CD = 0.60345 + 0.0813 * SLUP / YP
+              SLUP = SLUP + 0.0011D0
+              CD = 0.60345D0 + 0.0813D0 * SLUP / YP
 !
             ELSEIF( DLAW.EQ.5 ) THEN         ! -> SWISS SIA
               IF( YP.LT.SLUP ) GOTO 501
-              CD = 0.615*( 1.D0 + 1.D0 /( 1000*SLUP + 1.6 ) )
-     &             * ( 1.D0 + 0.5*( 1.D0 - YS/(SLUP+YS) )**2 )
+              CD = 0.615*( 1.D0 + 1.D0 /( 1000D0*SLUP + 1.6D0 ) )
+     &             * ( 1.D0 + 0.5D0*( 1.D0 - YS/(SLUP+YS) )**2 )
 !
             ENDIF
 !
@@ -225,7 +228,7 @@
 !
 !           ~~> TILTED WEIR CORRECTION
             ELSEIF( OLAW.EQ.3 ) THEN
-              CD = CD * ( 1.D0 - 0.3902*( THETA/180.D0 ) )
+              CD = CD * ( 1.D0 - 0.3902D0*( THETA/180.D0 ) )
 !
             ENDIF
 !           UNSUBMERGED WEIR
@@ -234,7 +237,7 @@
 !
 !           SUBMERGED WEIR CORRECTION
             IF( SLDW.GE.0.D0 ) THEN
-              Q = Q * ( 1.D0 - (SLDW/SLUP)**1.5D0 )**0.385
+              Q = Q * ( 1.D0 - (SLDW/SLUP)**1.5D0 )**0.385D0
             ENDIF
 !
 !       CLASSIC V-SHAPED WEIRS ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -246,24 +249,25 @@
               CD = ALPHA
 !
             ELSEIF( DLAW.EQ.2 ) THEN         ! -> HEYNDRICKX,
-              CD = ( 0.5775 + 0.214/SLUP**1.25 )
+              CD = ( 0.5775D0 + 0.214D0/SLUP**1.25D0 )
      &             * ( 1.D0 + 0.25D0 /
      &                ( TAN(GAMMA*PI/360.D0) * (SLUP+YP)**2 ) )
 !
             ELSEIF( DLAW.EQ.3 ) THEN         ! -> CONE,
-              CD = ( 0.5746875 + 0.0058125/TAN(GAMMA*PI/360.D0) )
-     &        * ( 3.28*SLUP )**( -0.0195/(0.75*TAN(GAMMA*PI/360.D0)) )
+              CD = ( 0.5746875D0 + 0.0058125D0/TAN(GAMMA*PI/360.D0) )
+     &        * ( 3.28D0*SLUP )
+     &        **( -0.0195D0/(0.75D0*TAN(GAMMA*PI/360.D0)) )
 !
             ELSEIF( DLAW.EQ.4 ) THEN         ! -> HAGER,
-!              CD = ( 1.D0 + 0.66/( TAN(GAMMA*PI/360.D0)*SLUP**1.5 ) )
+!              CD = ( 1.D0 + 0.66D0/( TAN(GAMMA*PI/360.D0)*SLUP**1.5D0 ) )
 !     &        * ( 1.D0 + ( TAN(GAMMA*PI/360.D0)*SLUP**2 /
 !     &           ( 3.D0*WIDTH*(SLUP+YP) ) )**2 ) / SQRT(3.D0)
 !
 !            ELSEIF( DLAW.EQ.5 ) THEN         ! ->
-!              CD = 0.607165052 - 0.000874466963*THETA + 6.10393334D-6*THETA**2
-!     k (ft.) = 0.0144902648 - 0.00033955535 THETA
-!              + 3.29819003x10-6 THETA**2
-!              - 1.06215442x10-8 THETA**3
+!              CD = 0.607165052D0 - 0.000874466963D0*THETA + 6.10393334D-6*THETA**2
+!     k (ft.) = 0.0144902648D0 - 0.00033955535D0 THETA
+!              + 3.29819003D0-6 THETA**2
+!              - 1.06215442D0-8 THETA**3
 !
             ENDIF
 !
@@ -274,7 +278,7 @@
 !
 !           SUBMERGED WEIR
 !            IF( SLDW.GE.0.D0 ) THEN
-!              Q = Q * ( 1.D0 - (SLDW/SLUP)**1.5D0 )**0.385
+!              Q = Q * ( 1.D0 - (SLDW/SLUP)**1.5D0 )**0.385D0
 !            ENDIF
 !
 !       CLASSIC TRAPEZOIDAL WEIRS ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -303,9 +307,9 @@
 !
 !======================================================================
 !
-!                    ********************************
-                     SUBROUTINE READ_FIC_WEI_SETTINGS
-!                    ********************************
+!                     ********************************
+                      SUBROUTINE READ_FIC_WEI_SETTINGS
+!                     ********************************
 !
      &( IFIC,J,IERR )
 !
@@ -333,14 +337,11 @@
 !
       IMPLICIT NONE
 !
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
       INTEGER, INTENT(IN) ::  IFIC, J
       INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
-      CHARACTER*2500 STRING
+      CHARACTER(LEN=2500) :: STRING
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     _________________________________________________________________
@@ -453,7 +454,7 @@
 ! BIEF   V8P3
 !**********************************************************************
 !
-!brief    Set the flow 1D transfer through all PAIRs, calling on
+!brief    Set the 1D flow transfer through all PAIRs, calling on
 !+        GET_WEI_HYDRAULICS multiple times.
 !
 !history  S.E. BOURBAN (EDF R&D)
@@ -462,17 +463,22 @@
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| AT            |-->| CURRENT TIME IN SECOND
+!| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
+!| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
+!| SMH      |<->| SOURCE TERM FOR THE CONTINUITY EQUATION
+!| FU       |<->| SOURCE TERM FOR THE U-MOMENTUM EQUATION
+!| FV       |<->| SOURCE TERM FOR THE V-MOMENTUM EQUATION
+!| GRAV     |-->| GRAVITATIONAL CONSTANT
+!| AT       |-->| CURRENT TIME IN SECONDS
+!| DT       |-->| TIME STEP IN SECONDS
+!| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
       TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
@@ -482,7 +488,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
-      INTEGER JPAIR,NT
+      INTEGER JPAIR,NT, K, IMATE
       INTEGER JPOIN,KPOIN,WAVE, PU,PD, N1LAX,N2LAX
       DOUBLE PRECISION HU,HD,UU,UD,VU,VD,UVU,UVD, QIJ,WIDTH,SUMQ
 !
@@ -535,17 +541,36 @@
         IF( PU.EQ.0 ) THEN
           GEO%POND%SUMV = GEO%POND%SUMV - QIJ*WIDTH*DT
         ELSE
-          JPOIN = GEO%IPOIN(PU)
-          IF( GEO%IPID(PU).EQ.IPID ) THEN
-            SMH(JPOIN) = SMH(JPOIN) - QIJ*WIDTH / GEO%SURFAC(PU)
+!          IF( GEO%NMATES.GT.0 ) THEN
+          IMATE = 0
+          DO K = 1,GEO%NMATES
+            IF( GEO%MATES(K)%PM.EQ.PU ) IMATE = K
+          ENDDO
+          IF( IMATE.NE.0 ) THEN
+            DO K = 1,GEO%MATES(IMATE)%DIMS
+              KPOIN = GEO%MATES(IMATE)%S(K)
+              IF( GEO%IPID(KPOIN).EQ.IPID ) THEN
+                JPOIN = GEO%IPOIN(KPOIN)
+      SMH(JPOIN) = SMH(JPOIN) - QIJ*WIDTH / GEO%MATES(IMATE)%SUMA
+              ENDIF
+            ENDDO
           ENDIF
         ENDIF
         IF( PD.EQ.0 ) THEN
           GEO%POND%SUMV = GEO%POND%SUMV + QIJ*WIDTH*DT
         ELSE
-          KPOIN = GEO%IPOIN(PD)
-          IF( GEO%IPID(PD).EQ.IPID ) THEN
-            SMH(KPOIN) = SMH(KPOIN) + QIJ*WIDTH / GEO%SURFAC(PD)
+          IMATE = 0
+          DO K = 1,GEO%NMATES
+            IF( GEO%MATES(K)%PM.EQ.PD ) IMATE = K
+          ENDDO
+          IF( IMATE.NE.0 ) THEN
+            DO K = 1,GEO%MATES(IMATE)%DIMS
+              KPOIN = GEO%MATES(IMATE)%S(K)
+              IF( GEO%IPID(KPOIN).EQ.IPID ) THEN
+                JPOIN = GEO%IPOIN(KPOIN)
+      SMH(JPOIN) = SMH(JPOIN) + QIJ*WIDTH / GEO%MATES(IMATE)%SUMA
+              ENDIF
+            ENDDO
           ENDIF
         ENDIF
 !
@@ -581,25 +606,27 @@
 ! BIEF   V8P4
 !**********************************************************************
 !
-!brief
+!brief    Set the 1D tracer transfer through all PAIRs, given a
+!+        computed flow by GET_WEI_FLOWRATE.
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
 !+        V8P3
-!+        FIRST IMPLEMENTATION
+!+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O             |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| AT            |-->| CURRENT TIME IN SECOND
+!| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
+!| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
+!| TSCEXP   |<->| SOURCE TERM FOR THE TRACER CONSERVATION EQUATION
+!| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
+!| DT       |-->| TIME STEP IN SECONDS
+!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
       TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
@@ -610,8 +637,8 @@
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TSCEXP
 !
       INTEGER JPAIR,ITRAC
-      INTEGER JPOIN,KPOIN,WAVE, PU,PD,PC
-      DOUBLE PRECISION TU,TD,QIJ,WIDTH
+      INTEGER JPOIN,KPOIN,WAVE, PU,PD,PC, K,IPU,IPD,IMATE
+      DOUBLE PRECISION QIJ,TIJ,WIDTH
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -635,38 +662,78 @@
           PU = GEO%PAIRS(JPAIR)%PD
           PD = GEO%PAIRS(JPAIR)%PU
         ENDIF
+        IPU = 0
+        IPD = 0
+        DO K = 1,GEO%NMATES
+          IF( GEO%MATES(K)%PM.EQ.PU ) IPU = K
+          IF( GEO%MATES(K)%PM.EQ.PD ) IPD = K
+        ENDDO
 !
         PC = (PU-1)*VAR%NTRAC
 !
+!     _________________________________________________________________
+!
 !       ~~~> APPLY CHANGES TO THE DOWNSTREAM MASS CONSERVATION TERMS
         IF( PD.EQ.0 ) THEN
-!         ADDING THE MASS OF TRACER TO THE POND
+!       > DOWNSTREAM IS A POND
           DO ITRAC = 1,VAR%NTRAC
-            GEO%POND%SUMT(ITRAC) = GEO%POND%SUMT(ITRAC) +
-     &        VAR%T(PC+ITRAC)*ABS(QIJ)*WIDTH*DT
+            DO JPOIN = 1,GEO%MATES(IPU)%DIMS
+              IMATE = GEO%MATES(IPU)%S(JPOIN)
+              PC = (IMATE-1)*VAR%NTRAC
+              GEO%POND%SUMT(ITRAC) = GEO%POND%SUMT(ITRAC) +
+     &          VAR%T(PC+ITRAC)*DABS(QIJ)*WIDTH*DT *
+     &          GEO%SURFAC(IMATE)/GEO%MATES(IPU)%SUMA
+            ENDDO
           ENDDO
-        ELSEIF( GEO%IPID(PD).EQ.IPID ) THEN
-          KPOIN = GEO%IPOIN(PD)
-          IF( PU.EQ.0 ) THEN
-            DO ITRAC = 1,VAR%NTRAC
-              TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &          TSCEXP%ADR(ITRAC)%P%R(KPOIN) + GEO%POND%T(ITRAC)
+        ELSEIF( PU.EQ.0 ) THEN
+!       > DOWNSTREAM IS NOT POND BUT UPSTREAM IS
+          DO ITRAC = 1,VAR%NTRAC
+            DO JPOIN = 1,GEO%MATES(IPD)%DIMS
+              IMATE = GEO%MATES(IPD)%S(JPOIN)
+              IF( GEO%IPID(IMATE).EQ.IPID ) THEN
+                KPOIN = GEO%IPOIN(IMATE)
+                TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &            TSCEXP%ADR(ITRAC)%P%R(KPOIN) + GEO%POND%T(ITRAC)
+              ENDIF
             ENDDO
-          ELSE
-            DO ITRAC = 1,VAR%NTRAC
-              TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &          TSCEXP%ADR(ITRAC)%P%R(KPOIN) + VAR%T(PC+ITRAC)
+          ENDDO
+        ELSE
+!         > NEITHER DOWNSTREAM NOR UPSTREAM ARE PONDS    
+          DO ITRAC = 1,VAR%NTRAC
+!           > COMPUTES THE CONCENTRATION ENTERING THE PAIR
+            TIJ = 0.D0
+            DO JPOIN = 1,GEO%MATES(IPU)%DIMS
+              IMATE = GEO%MATES(IPU)%S(JPOIN)
+              PC = (IMATE-1)*VAR%NTRAC
+              TIJ = TIJ + VAR%T(PC+ITRAC) *
+     &          GEO%SURFAC(IMATE)/GEO%MATES(IPU)%SUMA
             ENDDO
-          ENDIF
+!           > APPLIES THE CONCENTRATION COMING OUT OF THE CULVERT
+            DO JPOIN = 1,GEO%MATES(IPD)%DIMS
+              IMATE = GEO%MATES(IPD)%S(JPOIN)
+              IF( GEO%IPID(IMATE).EQ.IPID ) THEN
+                KPOIN = GEO%IPOIN(IMATE)
+                IF( GEO%IPID(IMATE).EQ.IPID ) THEN
+                  TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &              TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ
+                ENDIF
+              ENDIF
+            ENDDO
+          ENDDO
         ENDIF
+!     _________________________________________________________________
+!
+!     ~~~> APPLY CHANGES TO THE UPSTREAM MASS CONSERVATION TERMS
+!
         IF( PU.EQ.0 ) THEN
           DO ITRAC = 1,VAR%NTRAC
             GEO%POND%SUMT(ITRAC) = GEO%POND%SUMT(ITRAC) -
-     &        GEO%POND%T(ITRAC)*ABS(QIJ)*WIDTH*DT
+     &        GEO%POND%T(ITRAC)*DABS(QIJ)*WIDTH*DT
           ENDDO
         ENDIF
+!     _________________________________________________________________
 !
-      ENDDO
+      ENDDO ! JPAIR = 1,GEO%NPAIRS
 !
 !----------------------------------------------------------------------
 !

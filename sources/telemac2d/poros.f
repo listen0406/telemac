@@ -46,6 +46,8 @@
 !| MESH           |-->| MESH STRUCTURE
 !| TETA           |<--| POROSITY PER ELEMENT
 !| ZF             |-->| BOTTOM TOPOGRAPHY
+!| AT             |-->| TIME SINCE THE BEGINING IN SECONDS
+!| LT             |-->| TIME STEP NUMBER FROM 0
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF

@@ -996,6 +996,8 @@ files: friction_def.f
   obs_sluice.f
   obs_turbine.f
   obs_weir.f
+  obs_controls.f
+  user_wei_controls.f
   obstacles.f
   interface_telemac2d.f
   oil_flot.f

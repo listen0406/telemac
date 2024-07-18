@@ -13,6 +13,8 @@
    HEAD LOSS COEFFICIENT AS ENTRY   =  0.5 ; 0.5
    HEAD LOSS COEFFICIENT AS EXIT    =  1.0 ; 1.0
    LINEAR HEAD LOSS COEFFICIENT     = 0.2
+   TIME RELAXATION FACTOR  = 0.
+   NUMBER OF RELAXATION STEPS = 1
 #  NAME OF THE PAIRED STORAGE POND = POND 1
 #_____________________________________________________________
 #
