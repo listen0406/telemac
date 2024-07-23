@@ -51,7 +51,7 @@
       TYPE OBJ_CULVERT
 !
         INTEGER OLAW,SHAPE,VALVE
-        DOUBLE PRECISION CLEVL(2),GLEVL(2),CWDTH(2),CWDTD(2),LEVELS(2),
+        DOUBLE PRECISION GLEVL(2),CWDTH(2),CWDTD(2),LEVELS(2),
      &     CHAUT(2),CLOES(2),CLOSS(2),CFRIC
         CHARACTER(LEN=32) NPOND
 !
@@ -104,7 +104,7 @@
 !                        ***************************
         DOUBLE PRECISION FUNCTION GET_CVT_HYDRAULICS
 !                        ***************************
-     &( AT,LT,GRAV,J,SL1,SL2,LD1,LD2 )
+     &( AT,LT,GRAV,J,YP1,YP2,SL1,SL2,LD1,LD2 )
 !
 !**********************************************************************
 ! BIEF   V8P4
@@ -125,6 +125,7 @@
 !| AT            |-->| CURRENT TIME IN SECOND
 !| J             |-->| OBSTACLE J
 !| GRAV          |-->| GRAVITY
+!| YP1,YP2       |-->| VARIABLE BOTTOM ELEVATION OF EACH END
 !| SL1,SL2       |-->| WATER LEVEL ON EITHER SIDE OF THE OBSTACLE
 !| LD1,LD2       |-->| DYNAMIC LOAD ON EITHER SIDE OF THE OBSTACLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -134,7 +135,7 @@
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: LT, J
-      DOUBLE PRECISION, INTENT(IN) :: AT,GRAV, SL1,SL2,LD1,LD2
+      DOUBLE PRECISION, INTENT(IN) :: AT,GRAV, YP1,YP2,SL1,SL2,LD1,LD2
 !
       INTEGER OLAW,I1,I2,SHAPE
       DOUBLE PRECISION YS,YD,YT,ALPHA,LENGTH, C,Q,SLUP,SLDW,LDUP,LDDW,
@@ -159,6 +160,8 @@
         LDUP = LD1
         LDDW = LD2
         C = 1.D0
+        CLVUP = YP1
+        CLVDW = YP2
       ELSE
 !       SL2 IS UPSTREAM
         I1 = 2
@@ -168,6 +171,8 @@
         LDUP = LD2
         LDDW = LD1
         C = -1.D0
+        CLVUP = YP2
+        CLVDW = YP1
       ENDIF
 !
 !     DEFAULT
@@ -177,11 +182,11 @@
 !     COMPUTE DEPTH DEPENDANT HEIGHTS (AND PROJECTIONS ?)
 !
 !     &    '--------------------------------' ,  !   :
-!     &    'BOTTOM ELEVATION OF EACH OPENING' ,  !  2: CLEVL(2)
+!     &    'BOTTOM ELEVATION OF EACH OPENING' ,  !  2: LEVELS(2)
 !     &    'HEIGTH OF EACH GATE OPENING     ' ,  !  2: GLEVL(2)
 !
-      CLVUP = OBS_CVT(J)%CLEVL(I1)
-      CLVDW = OBS_CVT(J)%CLEVL(I2)
+      CLVUP = CLVUP + OBS_CVT(J)%LEVELS(I1)
+      CLVDW = CLVDW + OBS_CVT(J)%LEVELS(I2)
       GLVUP = OBS_CVT(J)%GLEVL(I1)
       GLVDW = OBS_CVT(J)%GLEVL(I2)
 !
@@ -683,13 +688,14 @@
       ELSEIF( K.EQ.4 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4), ';') + K3 - 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
           STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4), ';') + K1
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
 !       2. READ INSGLE OR PAIRED VALUES
         IF( I.EQ.1 ) THEN
@@ -703,13 +709,14 @@
       ELSEIF( K.EQ.5 .OR. K.EQ.6 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4), ';') + K3 - 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
           STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4), ';') + K1
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
 !       2. READ INSGLE OR PAIRED VALUES
         IF( I.EQ.1 ) THEN
@@ -723,13 +730,14 @@
       ELSEIF( K.EQ.7 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4), ';') + K3 - 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
           STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4), ';') + K1
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
 !       2. READ INSGLE OR PAIRED VALUES
         IF( I.EQ.1 ) THEN
@@ -743,13 +751,14 @@
       ELSEIF( K.EQ.8 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4), ';') + K3 - 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
           STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4), ';') + K1
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
 !       2. READ INSGLE OR PAIRED VALUES
         IF( I.EQ.1 ) THEN
@@ -763,13 +772,14 @@
       ELSEIF( K.EQ.9 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4), ';') + K3 - 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
           STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4), ';') + K1
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
 !       2. READ INSGLE OR PAIRED VALUES
         IF( I.EQ.1 ) THEN
@@ -783,13 +793,14 @@
       ELSEIF( K.EQ.10 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4), ';') + K3 - 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
           STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4), ';') + K1
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
 !       2. READ INSGLE OR PAIRED VALUES
         IF( I.EQ.1 ) THEN
@@ -811,13 +822,14 @@
       ELSEIF( K.EQ.15 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4), ';') + K3 - 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
           STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4), ';') + K1
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
 !       2. READ INSGLE OR PAIRED VALUES
         IF( I.EQ.1 ) THEN
@@ -902,7 +914,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
       INTEGER PA,PB, NT,JPOIN,KPOIN,IMATE
-      DOUBLE PRECISION HU,HD,UU,UD,VU,VD,UVU,UVD, QIJ
+      DOUBLE PRECISION YU,YD,HU,HD,UU,UD,VU,VD,UVU,UVD, QIJ
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -938,10 +950,13 @@
       UVU = ( UU**2+VU**2 )/( 2.D0*GRAV )
       UVD = ( UD**2+VD**2 )/( 2.D0*GRAV )
 !
+      YU = GEO%LINKS%ZA
+      YD = GEO%LINKS%ZB
+!
 !     _________________________________________________________________
 !
 !       ~~~> TARGET DISCHARGE
-      QIJ = GET_CVT_HYDRAULICS( AT,LT,GRAV,GEO%OBJ,HU,HD,UVU,UVD )
+      QIJ = GET_CVT_HYDRAULICS( AT,LT,GRAV,GEO%OBJ,YU,YD,HU,HD,UVU,UVD )
       QIJ = T_SMOOTH( QIJ,0,'Q  ',GEO )
 !
 !     _________________________________________________________________

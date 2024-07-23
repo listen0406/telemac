@@ -57,7 +57,7 @@
       TYPE OBJ_WEIR
 !
         INTEGER OLAW,DLAW
-        DOUBLE PRECISION YS,YP, ALPHA,THETA,GAMMA
+        DOUBLE PRECISION YS,HP, ALPHA,THETA,GAMMA
         CHARACTER(LEN=32) NPOND
 !
         INTEGER :: NWORD = 12
@@ -67,7 +67,7 @@
      &    'CREST ELEVATION                 ' ,    !  3: YS
      &    'LAW OF DISCHARGE COEFFICIENT    ' ,    !  4: DLAW
      &    'DISCHARGE COEFFICIENT           ' ,    !  5: ALPHA
-     &    'HEIGHT OF THE WEIR CREST        ' ,    !  6: YP
+     &    'HEIGHT OF THE WEIR CREST        ' ,    !  6: HP
      &    'ANGLE OF V-SHAPED WEIR OPENING  ' ,    !  7: THETA
      &    'ANGLE OF TILTATION              ' ,    !  8: GAMMA
      &    'TIME RELAXATION FACTOR          ' ,    !  9: GEO%ALAX
@@ -96,7 +96,7 @@
 !                        ***************************
         DOUBLE PRECISION FUNCTION GET_WEI_HYDRAULICS
 !                        ***************************
-     &( AT,LT,GRAV,J,SL1,SL2,LD1,LD2 )
+     &( AT,LT,GRAV,J,YP,SL1,SL2,LD1,LD2 )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -139,6 +139,7 @@
 !| AT            |-->| CURRENT TIME IN SECOND
 !| J             |-->| OBSTACLE J
 !| GRAV          |-->| GRAVITY
+!| YP            |-->| VARIABLE HEIGHT OF THE PAIR
 !| SL1,SL2       |-->| WATER LEVEL ON EITHER SIDE OF THE OBSTACLE
 !| LD1,LD2       |-->| DYNAMIC LOAD ON EITHER SIDE OF THE OBSTACLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -148,18 +149,18 @@
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: LT, J
-      DOUBLE PRECISION, INTENT(IN) :: AT,GRAV, SL1,SL2,LD1,LD2
+      DOUBLE PRECISION, INTENT(IN) :: AT,GRAV,YP, SL1,SL2,LD1,LD2
 !
       INTEGER OLAW,DLAW
-      DOUBLE PRECISION YS,ALPHA,LENGTH,YP,THETA,GAMMA,
+      DOUBLE PRECISION YS,ALPHA,LENGTH,HP,THETA,GAMMA,
      &  C,Q,SLUP,SLDW,LDUP,LDDW,CD,PI
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       OLAW = OBS_WEI(J)%OLAW
       DLAW = OBS_WEI(J)%DLAW
-      YS = OBS_WEI(J)%YS
-      YP = OBS_WEI(J)%YP
+      YS = OBS_WEI(J)%YS + YP
+      HP = OBS_WEI(J)%HP
       LENGTH = OBS_WEI(J)%GEO%EPAI
       ALPHA = OBS_WEI(J)%ALPHA
       THETA = OBS_WEI(J)%THETA
@@ -201,22 +202,22 @@
               CD = ALPHA
 !
             ELSEIF( DLAW.EQ.2 ) THEN         ! -> BAZIN, 1
-              IF( YP.LT.SLUP ) GOTO 501
+              IF( HP.LT.SLUP ) GOTO 501
               CD = ( 0.6075D0 + 0.00273375D0 / SLUP )
      &             * ( 1.D0 + 0.55D0*( 1.D0 - YS/(SLUP+YS) )**2 )
 !
             ELSEIF( DLAW.EQ.3 ) THEN         ! -> BAZIN, 2
-              IF( YP.LT.SLUP ) GOTO 501
+              IF( HP.LT.SLUP ) GOTO 501
               SLUP = SLUP + LDUP
-              CD = 0.627D0 + 0.018D0 * SLUP / YP
+              CD = 0.627D0 + 0.018D0 * SLUP / HP
 !
             ELSEIF( DLAW.EQ.4 ) THEN         ! -> REHBOCK,
-              IF( YP.LT.SLUP ) GOTO 501
+              IF( HP.LT.SLUP ) GOTO 501
               SLUP = SLUP + 0.0011D0
-              CD = 0.60345D0 + 0.0813D0 * SLUP / YP
+              CD = 0.60345D0 + 0.0813D0 * SLUP / HP
 !
             ELSEIF( DLAW.EQ.5 ) THEN         ! -> SWISS SIA
-              IF( YP.LT.SLUP ) GOTO 501
+              IF( HP.LT.SLUP ) GOTO 501
               CD = 0.615*( 1.D0 + 1.D0 /( 1000D0*SLUP + 1.6D0 ) )
      &             * ( 1.D0 + 0.5D0*( 1.D0 - YS/(SLUP+YS) )**2 )
 !
@@ -251,7 +252,7 @@
             ELSEIF( DLAW.EQ.2 ) THEN         ! -> HEYNDRICKX,
               CD = ( 0.5775D0 + 0.214D0/SLUP**1.25D0 )
      &             * ( 1.D0 + 0.25D0 /
-     &                ( TAN(GAMMA*PI/360.D0) * (SLUP+YP)**2 ) )
+     &                ( TAN(GAMMA*PI/360.D0) * (SLUP+HP)**2 ) )
 !
             ELSEIF( DLAW.EQ.3 ) THEN         ! -> CONE,
               CD = ( 0.5746875D0 + 0.0058125D0/TAN(GAMMA*PI/360.D0) )
@@ -261,7 +262,7 @@
             ELSEIF( DLAW.EQ.4 ) THEN         ! -> HAGER,
 !              CD = ( 1.D0 + 0.66D0/( TAN(GAMMA*PI/360.D0)*SLUP**1.5D0 ) )
 !     &        * ( 1.D0 + ( TAN(GAMMA*PI/360.D0)*SLUP**2 /
-!     &           ( 3.D0*WIDTH*(SLUP+YP) ) )**2 ) / SQRT(3.D0)
+!     &           ( 3.D0*WIDTH*(SLUP+HP) ) )**2 ) / SQRT(3.D0)
 !
 !            ELSEIF( DLAW.EQ.5 ) THEN         ! ->
 !              CD = 0.607165052D0 - 0.000874466963D0*THETA + 6.10393334D-6*THETA**2
@@ -352,7 +353,7 @@
       OBS_WEI(J)%YS = 0.D0
       OBS_WEI(J)%DLAW = 1
       OBS_WEI(J)%ALPHA = 0.6D0      ! WILL BE MULTIPLY BY 2/3 `/2g
-      OBS_WEI(J)%YP = 1.D0          ! IN CASE OLAW.EQ.3
+      OBS_WEI(J)%HP = 1.D0          ! IN CASE OLAW.EQ.3
       OBS_WEI(J)%THETA = 45.D0      ! V-SHAPED OPEN ANGLE
       OBS_WEI(J)%GAMMA = 0.D0       ! TILTATION ANGLE FROM VERTICAL
       OBS_WEI(J)%GEO%ALAX = 0.5D0
@@ -413,7 +414,7 @@
       ELSEIF( K.EQ.5 ) THEN
         READ(STRING(K3:K4),*) OBS_WEI(J)%ALPHA
       ELSEIF( K.EQ.6 ) THEN
-        READ(STRING(K3:K4),*) OBS_WEI(J)%YP
+        READ(STRING(K3:K4),*) OBS_WEI(J)%HP
       ELSEIF( K.EQ.7 ) THEN
         READ(STRING(K3:K4),*) OBS_WEI(J)%THETA
       ELSEIF( K.EQ.8 ) THEN
@@ -490,7 +491,7 @@
 !
       INTEGER JPAIR,NT, K, IMATE
       INTEGER JPOIN,KPOIN,WAVE, PU,PD, N1LAX,N2LAX
-      DOUBLE PRECISION HU,HD,UU,UD,VU,VD,UVU,UVD, QIJ,WIDTH,SUMQ
+      DOUBLE PRECISION HU,HD,UU,UD,VU,VD,UVU,UVD, QIJ,WIDTH,YP,SUMQ
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -532,9 +533,10 @@
         UVD = ( UD**2+VD**2 )/( 2.D0*GRAV )
 !
         WIDTH = GEO%PAIRS(JPAIR)%WIDTH
+        YP = GEO%PAIRS(JPAIR)%DATUM
 !
 !       ~~~> TARGET DISCHARGE
-        QIJ = GET_WEI_HYDRAULICS( AT,LT,GRAV,GEO%OBJ,HU,HD,UVU,UVD )
+        QIJ = GET_WEI_HYDRAULICS( AT,LT,GRAV,GEO%OBJ,YP,HU,HD,UVU,UVD )
         QIJ = T_SMOOTH( QIJ,JPAIR,'   ',GEO )
 !
 !       ~~~> APPLY CHANGES TO THE CONTINUITY SOURCE TERMS

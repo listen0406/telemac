@@ -961,7 +961,7 @@
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: IFIC
-      INTEGER I,J,NP, K0,K1,K2,K3,K4,K5, N1,N2, I3D
+      INTEGER I,J,NP, K0,K1,K2,K3,K4,K5, N1,N2
       INTEGER NPOLY,NPOIN
       DOUBLE PRECISION DIST, AX,AY,AZ
 !
@@ -973,7 +973,6 @@
 !
       NPOLY = 0
       NPOIN = 0
-      I3D = 0
 !
  100  CONTINUE
 !
@@ -1002,27 +1001,9 @@
       READ(STRING(K1:K2),*) NP
       NPOLY = NPOLY + 1
       NPOIN = NPOIN + NP
-      I3D = 1
 !
       DO I = 1,NP
-!
-        READ(IFIC,'(A)') STRING
-!       > CAN YOU READ 3 VALUES ?
-        READ(STRING,*,ERR=113,END=113) AX,AY,AZ
-        CYCLE
-!       > CAN YOU AT LEAST READ 2 VALUES ?
- 113    READ(STRING,*,ERR=114,END=114) AX,AY
-        I3D = -1
-        CYCLE
- 114    CONTINUE
-        WRITE(LU,*) 'ERROR IN THE SUBROUTINE READ_FIC_OBS_POLYGONS'
-        WRITE(LU,*) 'COULD NOT PARSE THE TWO OR THREE VALUES EXPECTED'
-        WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
-        WRITE(LU,*) 'AT POLYLINE NUMBER: ',NPOLY
-        WRITE(LU,*) 'AT LINE NUMBER:',I
-        CALL PLANTE(1)
-        STOP
-!
+        READ(IFIC,*)
       ENDDO
 !
       GOTO 100
@@ -1030,18 +1011,6 @@
 !     THIS IS THE END ... OF THE FILE
 !
  101  CONTINUE
-      SELECT CASE(I3D)
-        CASE(0)
-        WRITE(LU,*) 'ERROR IN THE SUBROUTINE READ_FIC_OBS_POLYGONS'
-        WRITE(LU,*) 'COULD NOT FIND ANY POLYLINES IN THE FILE'
-        CALL PLANTE(1)
-        STOP
-        CASE(1)
-        OBS_PLY%ISP3D = .TRUE.
-        CASE(-1)
-        OBS_PLY%ISP3D = .FALSE.
-      END SELECT
-!
       REWIND(IFIC)
 !     _________________________________________________________________
 !     ALLOCATING MEMORY
@@ -1096,15 +1065,30 @@
 !
       N1 = OBS_PLY%P(I)
       N2 = OBS_PLY%P(I+1)-1
-      IF( I3D.EQ.1 ) THEN
-        DO J = N1,N2
-      READ(IFIC,*) OBS_PLY%XPOLY(J),OBS_PLY%YPOLY(J),OBS_PLY%ZPOLY(J)
-        ENDDO
-      ELSE
-        DO J = N1,N2
-      READ(IFIC,*) OBS_PLY%XPOLY(J),OBS_PLY%YPOLY(J)
-        ENDDO
-      ENDIF
+      OBS_PLY%ISP3D(I) = .TRUE.
+      DO J = N1,N2
+!
+        READ(IFIC,'(A)') STRING
+!       > CAN YOU READ 3 VALUES ?
+        READ(STRING,*,ERR=213,END=213)
+     &    OBS_PLY%XPOLY(J),OBS_PLY%YPOLY(J),OBS_PLY%ZPOLY(J)
+        CYCLE
+!       > CAN YOU AT LEAST READ 2 VALUES ?
+ 213    READ(STRING,*,ERR=214,END=214)
+     &    OBS_PLY%XPOLY(J),OBS_PLY%YPOLY(J)
+        OBS_PLY%ISP3D(I) = .FALSE.
+        CYCLE
+ 214    CONTINUE
+        WRITE(LU,*) 'ERROR IN THE SUBROUTINE READ_FIC_OBS_POLYGONS'
+        WRITE(LU,*) 'COULD NOT PARSE THE TWO OR THREE VALUES EXPECTED'
+        WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
+        WRITE(LU,*) 'AT POLYLINE NUMBER: ',I
+        WRITE(LU,*) 'AT LINE NUMBER:',J
+        CALL PLANTE(1)
+        STOP
+!
+      ENDDO
+!
       DO J = N1+1,N2
         OBS_PLY%LPOLY(J) = OBS_PLY%LPOLY(J-1) + SQRT(
      &       ( OBS_PLY%XPOLY(J)-OBS_PLY%XPOLY(J-1) )**2 +
