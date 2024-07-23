@@ -51,7 +51,7 @@
       TYPE OBJ_CULVERT
 !
         INTEGER OLAW,SHAPE,VALVE
-        DOUBLE PRECISION CLEVL(2),GLEVL(2),CWDTH(2),CWDTD(2),LEVELS(2),
+        DOUBLE PRECISION GLEVL(2),CWDTH(2),CWDTD(2),LEVELS(2),
      &     CHAUT(2),CLOES(2),CLOSS(2),CFRIC
         CHARACTER(LEN=32) NPOND
 !
@@ -182,11 +182,11 @@
 !     COMPUTE DEPTH DEPENDANT HEIGHTS (AND PROJECTIONS ?)
 !
 !     &    '--------------------------------' ,  !   :
-!     &    'BOTTOM ELEVATION OF EACH OPENING' ,  !  2: CLEVL(2)
+!     &    'BOTTOM ELEVATION OF EACH OPENING' ,  !  2: LEVELS(2)
 !     &    'HEIGTH OF EACH GATE OPENING     ' ,  !  2: GLEVL(2)
 !
-      CLVUP = CLVUP + OBS_CVT(J)%CLEVL(I1)
-      CLVDW = CLVDW + OBS_CVT(J)%CLEVL(I2)
+      CLVUP = CLVUP + OBS_CVT(J)%LEVELS(I1)
+      CLVDW = CLVDW + OBS_CVT(J)%LEVELS(I2)
       GLVUP = OBS_CVT(J)%GLEVL(I1)
       GLVDW = OBS_CVT(J)%GLEVL(I2)
 !
@@ -688,13 +688,14 @@
       ELSEIF( K.EQ.4 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4), ';') + K3 - 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
           STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4), ';') + K1
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
 !       2. READ INSGLE OR PAIRED VALUES
         IF( I.EQ.1 ) THEN
@@ -708,13 +709,14 @@
       ELSEIF( K.EQ.5 .OR. K.EQ.6 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4), ';') + K3 - 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
           STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4), ';') + K1
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
 !       2. READ INSGLE OR PAIRED VALUES
         IF( I.EQ.1 ) THEN
@@ -728,13 +730,14 @@
       ELSEIF( K.EQ.7 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4), ';') + K3 - 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
           STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4), ';') + K1
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
 !       2. READ INSGLE OR PAIRED VALUES
         IF( I.EQ.1 ) THEN
@@ -748,13 +751,14 @@
       ELSEIF( K.EQ.8 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4), ';') + K3 - 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
           STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4), ';') + K1
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
 !       2. READ INSGLE OR PAIRED VALUES
         IF( I.EQ.1 ) THEN
@@ -768,13 +772,14 @@
       ELSEIF( K.EQ.9 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4), ';') + K3 - 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
           STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4), ';') + K1
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
 !       2. READ INSGLE OR PAIRED VALUES
         IF( I.EQ.1 ) THEN
@@ -788,13 +793,14 @@
       ELSEIF( K.EQ.10 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4), ';') + K3 - 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
           STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4), ';') + K1
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
 !       2. READ INSGLE OR PAIRED VALUES
         IF( I.EQ.1 ) THEN
@@ -816,13 +822,14 @@
       ELSEIF( K.EQ.15 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4), ';') + K3 - 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
           STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4), ';') + K1
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
 !       2. READ INSGLE OR PAIRED VALUES
         IF( I.EQ.1 ) THEN

@@ -159,17 +159,18 @@
       ELSEIF( K.EQ.2 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4), ';') + K3 - 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
           STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4), ';') + K1
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
         IF( OBS_PND(J)%NTRAC .NE. 0 ) GOTO 102
 !       1. ALLOCATE
-        OBS_PND(J)%NTRAC = I + 1
+        OBS_PND(J)%NTRAC = I
         ALLOCATE(OBS_PND(J)%SUMT(OBS_PND(J)%NTRAC))
         ALLOCATE(OBS_PND(J)%T(OBS_PND(J)%NTRAC))
 !       2. RESET AND PARSE ARRAY
@@ -178,17 +179,18 @@
       ELSEIF( K.EQ.3 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4), ';') + K3 - 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
           STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4), ';') + K1
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
         IF( OBS_PND(J)%NLVEL.NE.0 .AND.
-     &      OBS_PND(J)%NLVEL .NE. I+1 ) GOTO 101
-        OBS_PND(J)%NLVEL = I + 1
+     &      OBS_PND(J)%NLVEL .NE. I ) GOTO 101
+        OBS_PND(J)%NLVEL = I
 !       2. ALLOCATE AND PARSE ARRAY
         ALLOCATE(OBS_PND(J)%H(OBS_PND(J)%NLVEL))
         READ(STRING(K3:K4),*) OBS_PND(J)%H(:)
@@ -196,17 +198,18 @@
       ELSEIF( K.EQ.4 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4), ';') + K3 - 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
           STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4), ';') + K1
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
         IF( OBS_PND(J)%NLVEL.NE.0 .AND.
-     &      OBS_PND(J)%NLVEL .NE. I+1 ) GOTO 101
-        OBS_PND(J)%NLVEL = I + 1
+     &      OBS_PND(J)%NLVEL .NE. I ) GOTO 101
+        OBS_PND(J)%NLVEL = I
 !       2. ALLOCATE AND PARSE ARRAY
         ALLOCATE(OBS_PND(J)%V(OBS_PND(J)%NLVEL))
         READ(STRING(K3:K4),*) OBS_PND(J)%V(:)
