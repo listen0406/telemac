@@ -147,7 +147,7 @@
 !     PAIRED NODES, POINTERS TO IPID NUMBERING, AND LOCAL PARAMETERS
       TYPE OBS_PAIRS
         INTEGER :: PU,PD,WAVE
-        DOUBLE PRECISION :: WIDTH,YS
+        DOUBLE PRECISION :: WIDTH,DATUM
       END TYPE OBS_PAIRS
 !
 !----------------------------------------------------------------------
@@ -1230,18 +1230,13 @@
               IF( CSQ.LT.-0.5D0 .AND.
      &              K.NE.OBS_PLY%P(O%OID) ) THEN
                 O%DPOLY(NG) = O%DPOLY(NG) + OBS_PLY%LPOLY(K)
-                O%ZPOLY(NG) = O%ZPOLY(NG) + OBS_PLY%ZPOLY(K)
               ELSEIF( CSQ.GT.0.5D0 .AND.
      &              K.NE.OBS_PLY%P(O%OID+1)-2 ) THEN
                 O%DPOLY(NG) = O%DPOLY(NG) + OBS_PLY%LPOLY(K+1)
-                O%ZPOLY(NG) = O%ZPOLY(NG) + OBS_PLY%ZPOLY(K+1)
               ELSE
                 O%DPOLY(NG) = O%DPOLY(NG) + OBS_PLY%LPOLY(K) +
      &            ( ( XP-XOA )*( XOB-XOA ) + ( YP-YOA )*( YOB-YOA ) )
      &            / ( OBS_PLY%LPOLY(K+1)-OBS_PLY%LPOLY(K) )
-                O%ZPOLY(NG) = O%ZPOLY(NG) + OBS_PLY%ZPOLY(K) +
-     &            ( ( XP-XOA )*( XOB-XOA ) + ( YP-YOA )*( YOB-YOA ) )
-     &            / ( OBS_PLY%ZPOLY(K+1)-OBS_PLY%ZPOLY(K) )
               ENDIF
             ENDIF
           ENDDO
@@ -1251,12 +1246,33 @@
           IF( DET.GT.1.D-6 ) THEN
             O%SOURCX(NG) = O%SOURCX(NG) * DIST / DET
             O%SOURCY(NG) = O%SOURCY(NG) * DIST / DET
-            O%DPOLY(NG) = O%DPOLY(NG) / ( DBLE(ILR) )
-            O%ZPOLY(NG) = O%ZPOLY(NG) / ( DBLE(ILR) )
           ENDIF
-!          WRITE(LU,*) MESH%X%R(IPOIN),MESH%Y%R(IPOIN),
+          IF( ILR.GT.0 ) O%DPOLY(NG) = O%DPOLY(NG) / ( DBLE(ILR) )
+!         USE THE DIRECTION OF THE SOURCE TO GET TO THE INTERPOLED Z
+          XP = O%XPOIN(NG)
+          YP = O%YPOIN(NG)
+          SOX = O%SOURCX(NG)
+          SOY = O%SOURCY(NG)
+          DO K = OBS_PLY%P(O%OID),OBS_PLY%P(O%OID+1)-2
+            XOA = OBS_PLY%XPOLY(K)
+            YOA = OBS_PLY%YPOLY(K)
+            XOB = OBS_PLY%XPOLY(K+1)
+            YOB = OBS_PLY%YPOLY(K+1)
+            DET = ( SOX*( YOA-YP ) - SOY*( XOA-XP ) )
+     &        / ( SOY*( XOB-XOA ) - SOX*( YOB-YOA ) )
+            IF( DET.LT.0.D0 ) THEN
+              O%ZPOLY(NG) = OBS_PLY%ZPOLY(K)
+              EXIT
+            ELSEIF( DET.GT.1.D0 ) THEN
+              O%ZPOLY(NG) = OBS_PLY%ZPOLY(K+1)
+            ELSE
+              O%ZPOLY(NG) =
+     &          (1.D0-DET)*OBS_PLY%ZPOLY(K) + DET*OBS_PLY%ZPOLY(K+1)
+              EXIT
+            ENDIF
+          ENDDO
+!          WRITE(LU,*) MESH%X%R(IPOIN),MESH%Y%R(IPOIN),O%ZPOLY(NG)
 !     &       O%SURFAC(NG),
-!     &      O%DPOLY(NG),O%ZPOLY(NG),
 !     &      O%SOURCX(NG),O%SOURCY(NG)
           NG = NG + 1
         ENDIF
@@ -1596,13 +1612,16 @@
 !     FINAL LIST OF NODE NUMBERS THAT ARE UNDER THE INFLUENCE
 !
       O%NMATES = 0
+      K = 0
       DO I = 1,O%NPOIN
+        IF( O%IPID(I).NE.IPID ) CYCLE
         IF( O%UNIQS(I).EQ.0 ) CYCLE
         IPOIN = O%IPOIN(I)
         IF( MSK_OBS_ZERO%I(IPOIN).LE.0 ) CYCLE
         O%NMATES = O%NMATES + 1
         K = I
       ENDDO
+      O%NMATES = P_SUM( O%NMATES )
       IF( O%NMATES.NE.1 ) THEN
           WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_CTR_SURROUND'
           WRITE(LU,*) '    A CONTROL LOCATION CAN ONLY BE ASSOCIATED'
@@ -1610,6 +1629,7 @@
           CALL PLANTE(1)
           STOP
       ENDIF
+      K = P_MAX( K )
 !
       ALLOCATE( O%MATES(1) )
       O%MATES(1)%PM = K
@@ -2359,6 +2379,7 @@
       OBS_PLY%EPAI = 0.D0
       ALLOCATE( OBS_PLY%XPOLY(NPOIN) )
       ALLOCATE( OBS_PLY%YPOLY(NPOIN) )
+      ALLOCATE( OBS_PLY%ZPOLY(NPOIN) )
       ALLOCATE( OBS_PLY%LPOLY(NPOIN) )
       OBS_PLY%LPOLY = 0.D0
 !
@@ -2561,7 +2582,7 @@
       TYPE(BIEF_MESH), INTENT(IN)   :: MESH
       LOGICAL, INTENT(IN) :: ISCROSS
 !
-      INTEGER I,IP,IPOIN,N1,N2, J,K,KMATE,IMATE
+      INTEGER I,IP,JP,IPOIN,N1,N2, J,K,KMATE,IMATE
       DOUBLE PRECISION DET, SUMA,SUMW,MST
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2606,7 +2627,7 @@
       ENDIF
 !
 !     _________________________________________________________________
-!     WIDTHS - ONLY VALID FOR OBSTACLES CROSSING
+!     WIDTHS/DATUM - ONLY VALID FOR OBSTACLES CROSSING
 !
       IF( ISCROSS ) THEN
 !
@@ -2666,6 +2687,24 @@
             ENDIF
           ENDIF
           O%PAIRS(I)%WIDTH = SUMW * DET
+        ENDDO
+!       _______________________________________________________________
+!       AVERAGING DATUMS - ALL PROCESSORS ARE EQUALS
+!
+        DO I = 1,O%NPAIRS
+          O%PAIRS(I)%DATUM = 0.D0
+          JP = 0
+          J = O%PAIRS(I)%PU
+          IF( J.NE.0 ) THEN
+            O%PAIRS(I)%DATUM = O%PAIRS(I)%DATUM + O%ZPOLY(J)
+            JP = JP + 1
+          ENDIF
+          K = O%PAIRS(I)%PD
+          IF( K.NE.0 ) THEN
+            O%PAIRS(I)%DATUM = O%PAIRS(I)%DATUM + O%ZPOLY(J)
+            JP = JP + 1
+          ENDIF
+          IF( JP.NE.0 ) O%PAIRS(I)%DATUM = O%PAIRS(I)%DATUM / DBLE(JP)
         ENDDO
 !
       ENDIF
