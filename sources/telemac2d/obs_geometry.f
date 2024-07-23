@@ -105,7 +105,7 @@
 !
 !       GEOMETRY AS READ FROM THE FILE
         INTEGER :: NPOLY = 0
-        LOGICAL :: ISP3D = .FALSE.
+        LOGICAL, ALLOCATABLE, DIMENSION(:) :: ISP3D
         CHARACTER(LEN=32), ALLOCATABLE, DIMENSION(:) :: N
         INTEGER, ALLOCATABLE, DIMENSION(:) :: P,L
         DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) :: EPAI
@@ -130,7 +130,7 @@
 !     PIPELINES OR PAIRED CONTROL LOCATIONS
       TYPE OBJ_LINKS
         INTEGER PA,PB,LID
-        DOUBLE PRECISION :: XA,YA,XB,YB,RA,RB
+        DOUBLE PRECISION :: XA,YA,XB,YB,ZA,ZB,RA,RB
       END TYPE OBJ_LINKS
 !
 !----------------------------------------------------------------------
@@ -872,8 +872,10 @@
 !     - DEFINES THE ENDS OF THE LINKAGE
       L%XA = OBS_PLY%XPOLY(OBS_PLY%P(L%LID))
       L%YA = OBS_PLY%YPOLY(OBS_PLY%P(L%LID))
+      L%ZA = OBS_PLY%ZPOLY(OBS_PLY%P(L%LID))
       L%XB = OBS_PLY%XPOLY(OBS_PLY%P(L%LID+1)-1)
       L%YB = OBS_PLY%YPOLY(OBS_PLY%P(L%LID+1)-1)
+      L%ZB = OBS_PLY%ZPOLY(OBS_PLY%P(L%LID+1)-1)
 !     _________________________________________________________________
 !     - DEFINES THE MOMENTUM DIRECTIONS AT THE ENDS OF THE LINKAGE
 !
@@ -2377,9 +2379,12 @@
       ALLOCATE( OBS_PLY%P(NPOLY+1) )
       ALLOCATE( OBS_PLY%EPAI(NPOLY) )
       OBS_PLY%EPAI = 0.D0
+      ALLOCATE( OBS_PLY%ISP3D(NPOLY) )
+      OBS_PLY%ISP3D = .FALSE.
       ALLOCATE( OBS_PLY%XPOLY(NPOIN) )
       ALLOCATE( OBS_PLY%YPOLY(NPOIN) )
       ALLOCATE( OBS_PLY%ZPOLY(NPOIN) )
+      OBS_PLY%ZPOLY = 0.D0
       ALLOCATE( OBS_PLY%LPOLY(NPOIN) )
       OBS_PLY%LPOLY = 0.D0
 !
@@ -2701,7 +2706,7 @@
           ENDIF
           K = O%PAIRS(I)%PD
           IF( K.NE.0 ) THEN
-            O%PAIRS(I)%DATUM = O%PAIRS(I)%DATUM + O%ZPOLY(J)
+            O%PAIRS(I)%DATUM = O%PAIRS(I)%DATUM + O%ZPOLY(K)
             JP = JP + 1
           ENDIF
           IF( JP.NE.0 ) O%PAIRS(I)%DATUM = O%PAIRS(I)%DATUM / DBLE(JP)
