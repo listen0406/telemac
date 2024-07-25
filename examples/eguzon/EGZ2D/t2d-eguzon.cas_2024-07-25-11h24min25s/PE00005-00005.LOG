@@ -1,0 +1,494 @@
+ SLAVE  PROCESSOR NUMBER            5  IN THE GROUP OF            6
+ EXECUTABLE FILE: /home/c87683/git-eguzon/examples/eguzon/EGZ2D/t2d-eguzon.cas_2024-07-25-11h24min25s/A.EXE
+ LISTING OF TELEMAC2D------------------------------------------------------------------------------
+
+                TTTTT  EEEEE  L      EEEEE  M   M  AAAAA  CCCCC
+                  T    E      L      E      MM MM  A   A  C    
+                  T    EEE    L      EEE    M M M  AAAAA  C    
+                  T    E      L      E      M   M  A   A  C    
+                  T    EEEEE  LLLLL  EEEEE  M   M  A   A  CCCCC
+                                                               
+                        2D    VERSION MAIN   FORTRAN 2003       
+
+
+
+
+
+
+
+                        ~^~^~^~^~^~^~^~^~^~^~^^~^~^~^~^~^~     
+                          ~                            ~       
+                               \   '    o      '               
+                               /\ o       \  o                 
+                             >=)'>    '   /\ '                 
+                               \/   \   >=)'>        ~         
+                               /    /\    \/                   
+                        ~         >=)'>   /     .              
+                                    \/                   )     
+                                    /                   (      
+                                          ~          )   )     
+                          }     ~              (    (   (      
+                         {                      )    )   )     
+                          }  }         .       (    (   (      
+                         {  {               /^^^^^^^^^^^^      
+                        ^^^^^^^^^\         /                   
+                                  ^^^^^^^^^                    
+
+
+
+
+
+
+  
+ DIFFERENT NUMBER OF PARALLEL PROCESSORS:
+ DECLARED BEFORE (CASE OF COUPLING ?):           6
+ TELEMAC-2D :           0
+ VALUE            6  IS KEPT
+
+                   ********************************************
+                   *               LECDON:                    *
+                   *        AFTER CALLING DAMOCLES            *
+                   *        CHECKING OF DATA  READ            *
+                   *         IN THE STEERING FILE             *
+                   ********************************************
+
+ TREATMENT OF NEGATIVE DEPTHS =           2
+ MASS-LUMPING ON H AUTOMATICALLY SET TO 1.D0
+ CONTINUITY CORRECTION AUTOMATICALLY SET TO YES
+ SUPG OPTION AUTOMATICALLY SET TO 0 FOR H
+
+
+ EXITING LECDON. NAME OF THE STUDY:
+ T3D EGZ                                                                 
+
+ OPENING FILES FOR TELEMAC2D               
+ OPENING: T2DGEO-eguzon_corrected.slf
+ OPENING: T2DCLI-Eguzon_SC_POliq.cli
+ OPENING: T2DRES-r2d-eguzon_POliq_ADVU12.slf
+
+
+
+                          *****************************
+                          *    MEMORY ORGANIZATION    *
+                          *****************************
+
+
+
+ READ_MESH_INFO: TITLE= newSelafin                                                              
+            NUMBER OF ELEMENTS:     3032
+            NUMBER OF POINTS:     1663
+
+            TYPE OF ELEMENT: TRIANGLE            
+            TYPE OF BND ELEMENT: POINT               
+
+            SINGLE PRECISION FORMAT (R4)
+  
+ MXPTEL (BIEF) : MAXIMUM NUMBER OF ELEMENTS AROUND A POINT:  10
+                 MAXIMUM NUMBER OF POINTS AROUND A POINT:  11
+ (GLOBAL MESH)
+ SEGBOR (BIEF) : NUMBER OF BOUNDARY SEGMENTS =    292
+ INCLUDING THOSE DUE TO DOMAIN DECOMPOSITION
+ USER_CORRXY (BIEF):NO MODIFICATION OF COORDINATES
+
+ MESH: MESH   ALLOCATED
+
+
+
+                     *************************************
+                     *    END OF MEMORY ORGANIZATION:    *
+                     *************************************
+
+ INITIALIZING TELEMAC2D FOR        
+ INBIEF (BIEF): NOT A VECTOR MACHINE (ACCORDING TO YOUR DATA)
+
+ CHECKING THE MESH
+
+ SMALLEST DISTANCE BETWEEN TWO POINTS:   1.5524677935467777     
+ BETWEEN POINTS:         2196  AND           11
+ POINT            1  HAS ONLY            2  NEIGHBOURS
+           2  OVERCONSTRAINED TRIANGLES
+ POSSIBLE BUT NOT RECOMMENDED
+ STRCHE (BIEF): NO MODIFICATION OF FRICTION
+
+  
+ NUMBER OF LIQUID BOUNDARIES:           4
+
+ USER_CORFON (TELEMAC2D): NO MODIFICATION OF BOTTOM
+
+
+ CORFON (TELEMAC2D): NO BOTTOM SMOOTHINGS
+
+
+================================================================================
+ ITERATION        0    TIME:   0.0000 S
+ TELEMAC2D INITIALIZED
+ USING STREAMLINE VERSION MAIN FOR CHARACTERISTICS
+
+================================================================================
+ ITERATION      100    TIME:  1 MN  40.0000 S   (      100.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       53 ITERATIONS, RELATIVE PRECISION:   0.8159343E-08
+ POSITIVE DEPTHS OBTAINED IN     1 ITERATIONS
+--------------------------------------------------------------------------------
+                          K-EPSILON MODEL         
+ GRACJG (BIEF) :       37 ITERATIONS, ABSOLUTE PRECISION:   0.8785161E-09
+ GRACJG (BIEF) :       25 ITERATIONS, ABSOLUTE PRECISION:   0.8466303E-09
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME    
+     VOLUME IN THE DOMAIN :   0.5273567E+08 M3
+     FLUX BOUNDARY    1:     50.00381     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    -49.99991     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    3:    -50.00050     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    4:     50.04169     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        100.0     S :   -0.5320171E-16
+
+================================================================================
+ ITERATION      200    TIME:  3 MN  20.0000 S   (      200.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       56 ITERATIONS, RELATIVE PRECISION:   0.8960741E-08
+ POSITIVE DEPTHS OBTAINED IN     1 ITERATIONS
+--------------------------------------------------------------------------------
+                          K-EPSILON MODEL         
+ GRACJG (BIEF) :       46 ITERATIONS, ABSOLUTE PRECISION:   0.9885458E-09
+ GRACJG (BIEF) :       33 ITERATIONS, ABSOLUTE PRECISION:   0.9899261E-09
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME    
+     VOLUME IN THE DOMAIN :   0.5273567E+08 M3
+     FLUX BOUNDARY    1:     49.99735     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    -49.99979     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    3:    -49.99965     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    4:     50.01269     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        200.0     S :   -0.1250898E-14
+
+================================================================================
+ ITERATION      300    TIME:  5 MN   0.0000 S   (      300.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       46 ITERATIONS, RELATIVE PRECISION:   0.8099666E-08
+ POSITIVE DEPTHS OBTAINED IN     1 ITERATIONS
+--------------------------------------------------------------------------------
+                          K-EPSILON MODEL         
+ GRACJG (BIEF) :       49 ITERATIONS, ABSOLUTE PRECISION:   0.8310444E-09
+ GRACJG (BIEF) :       33 ITERATIONS, ABSOLUTE PRECISION:   0.9241829E-09
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME    
+     VOLUME IN THE DOMAIN :   0.5273567E+08 M3
+     FLUX BOUNDARY    1:     50.00427     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    -49.99976     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    3:    -49.99992     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    4:     49.99832     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        300.0     S :    0.1469276E-16
+ GRACJG (BIEF) : EXCEEDING MAXIMUM ITERATIONS:     100 ABSOLUTE PRECISION:   0.4815300E-08
+ GRACJG (BIEF) : EXCEEDING MAXIMUM ITERATIONS:     100 ABSOLUTE PRECISION:   0.2023342E-08
+
+================================================================================
+ ITERATION      400    TIME:  6 MN  40.0000 S   (      400.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       50 ITERATIONS, RELATIVE PRECISION:   0.9750064E-08
+ POSITIVE DEPTHS OBTAINED IN     3 ITERATIONS
+--------------------------------------------------------------------------------
+                          K-EPSILON MODEL         
+ GRACJG (BIEF) :       54 ITERATIONS, ABSOLUTE PRECISION:   0.9146765E-09
+ GRACJG (BIEF) :       43 ITERATIONS, ABSOLUTE PRECISION:   0.8490418E-09
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME    
+     VOLUME IN THE DOMAIN :   0.5273567E+08 M3
+     FLUX BOUNDARY    1:     49.99739     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    -49.99987     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    3:    -49.99984     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    4:     49.99834     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        400.0     S :   -0.5335976E-17
+
+================================================================================
+ ITERATION      500    TIME:  8 MN  20.0000 S   (      500.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       48 ITERATIONS, RELATIVE PRECISION:   0.9230112E-08
+ POSITIVE DEPTHS OBTAINED IN     3 ITERATIONS
+--------------------------------------------------------------------------------
+                          K-EPSILON MODEL         
+ GRACJG (BIEF) :       56 ITERATIONS, ABSOLUTE PRECISION:   0.8918809E-09
+ GRACJG (BIEF) :       47 ITERATIONS, ABSOLUTE PRECISION:   0.9559597E-09
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME    
+     VOLUME IN THE DOMAIN :   0.5273567E+08 M3
+     FLUX BOUNDARY    1:     50.00163     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    -50.00016     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    3:    -50.00037     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    4:     49.99960     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        500.0     S :    0.3176549E-15
+
+================================================================================
+ ITERATION      600    TIME: 10 MN   0.0000 S   (      600.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       44 ITERATIONS, RELATIVE PRECISION:   0.9268692E-08
+ POSITIVE DEPTHS OBTAINED IN     3 ITERATIONS
+--------------------------------------------------------------------------------
+                          K-EPSILON MODEL         
+ GRACJG (BIEF) :       56 ITERATIONS, ABSOLUTE PRECISION:   0.8495086E-09
+ GRACJG (BIEF) :       43 ITERATIONS, ABSOLUTE PRECISION:   0.7813815E-09
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME    
+     VOLUME IN THE DOMAIN :   0.5273567E+08 M3
+     FLUX BOUNDARY    1:     50.00121     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    -50.00019     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    3:    -50.00028     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    4:     49.99857     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        600.0     S :    0.1058927E-14
+
+================================================================================
+ ITERATION      700    TIME: 11 MN  40.0000 S   (      700.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       43 ITERATIONS, RELATIVE PRECISION:   0.9200995E-08
+ POSITIVE DEPTHS OBTAINED IN     3 ITERATIONS
+--------------------------------------------------------------------------------
+                          K-EPSILON MODEL         
+ GRACJG (BIEF) :       60 ITERATIONS, RELATIVE PRECISION:   0.6557164E-09
+ GRACJG (BIEF) :       44 ITERATIONS, ABSOLUTE PRECISION:   0.9598133E-09
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME    
+     VOLUME IN THE DOMAIN :   0.5273567E+08 M3
+     FLUX BOUNDARY    1:     50.00071     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    -49.99996     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    3:    -50.00001     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    4:     50.00304     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        700.0     S :   -0.7715536E-15
+
+================================================================================
+ ITERATION      800    TIME: 13 MN  20.0000 S   (      800.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       53 ITERATIONS, RELATIVE PRECISION:   0.9894236E-08
+ POSITIVE DEPTHS OBTAINED IN     3 ITERATIONS
+--------------------------------------------------------------------------------
+                          K-EPSILON MODEL         
+ GRACJG (BIEF) :       59 ITERATIONS, RELATIVE PRECISION:   0.7961666E-09
+ GRACJG (BIEF) :       46 ITERATIONS, ABSOLUTE PRECISION:   0.9526748E-09
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME    
+     VOLUME IN THE DOMAIN :   0.5273567E+08 M3
+     FLUX BOUNDARY    1:     49.99874     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    -50.00026     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    3:    -50.00027     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    4:     49.99682     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        800.0     S :    0.3818220E-15
+
+================================================================================
+ ITERATION      900    TIME: 15 MN   0.0000 S   (      900.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       52 ITERATIONS, RELATIVE PRECISION:   0.9698498E-08
+ POSITIVE DEPTHS OBTAINED IN     3 ITERATIONS
+--------------------------------------------------------------------------------
+                          K-EPSILON MODEL         
+ GRACJG (BIEF) :       63 ITERATIONS, RELATIVE PRECISION:   0.7818904E-09
+ GRACJG (BIEF) :       48 ITERATIONS, ABSOLUTE PRECISION:   0.8084348E-09
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME    
+     VOLUME IN THE DOMAIN :   0.5273567E+08 M3
+     FLUX BOUNDARY    1:     49.99845     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    -50.00026     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    3:    -50.00032     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    4:     49.99871     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        900.0     S :   -0.2014841E-15
+
+================================================================================
+ ITERATION     1000    TIME: 16 MN  40.0000 S   (     1000.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       41 ITERATIONS, RELATIVE PRECISION:   0.9865348E-08
+ POSITIVE DEPTHS OBTAINED IN     3 ITERATIONS
+--------------------------------------------------------------------------------
+                          K-EPSILON MODEL         
+ GRACJG (BIEF) :       68 ITERATIONS, RELATIVE PRECISION:   0.8592762E-09
+ GRACJG (BIEF) :       51 ITERATIONS, ABSOLUTE PRECISION:   0.9637283E-09
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME    
+     VOLUME IN THE DOMAIN :   0.5273567E+08 M3
+     FLUX BOUNDARY    1:     49.99679     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    -49.99971     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    3:    -49.99962     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    4:     50.00470     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        1000.     S :   -0.2434946E-15
+
+================================================================================
+ ITERATION     1100    TIME: 18 MN  20.0000 S   (     1100.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       52 ITERATIONS, RELATIVE PRECISION:   0.9401337E-08
+ POSITIVE DEPTHS OBTAINED IN     3 ITERATIONS
+--------------------------------------------------------------------------------
+                          K-EPSILON MODEL         
+ GRACJG (BIEF) :       57 ITERATIONS, RELATIVE PRECISION:   0.7959667E-09
+ GRACJG (BIEF) :       44 ITERATIONS, ABSOLUTE PRECISION:   0.9965707E-09
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME    
+     VOLUME IN THE DOMAIN :   0.5273567E+08 M3
+     FLUX BOUNDARY    1:     50.00093     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    -50.00032     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    3:    -50.00037     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    4:     50.00770     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        1100.     S :   -0.1801360E-14
+
+================================================================================
+ ITERATION     1200    TIME: 20 MN   0.0000 S   (     1200.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       51 ITERATIONS, RELATIVE PRECISION:   0.8431776E-08
+ POSITIVE DEPTHS OBTAINED IN     3 ITERATIONS
+--------------------------------------------------------------------------------
+                          K-EPSILON MODEL         
+ GRACJG (BIEF) :       56 ITERATIONS, RELATIVE PRECISION:   0.8665686E-09
+ GRACJG (BIEF) :       46 ITERATIONS, ABSOLUTE PRECISION:   0.8602493E-09
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME    
+     VOLUME IN THE DOMAIN :   0.5273567E+08 M3
+     FLUX BOUNDARY    1:     49.99422     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    -50.00004     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    3:    -50.00003     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    4:     50.00147     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        1200.     S :   -0.5370575E-15
+
+================================================================================
+ ITERATION     1300    TIME: 21 MN  40.0000 S   (     1300.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       50 ITERATIONS, RELATIVE PRECISION:   0.8564159E-08
+ POSITIVE DEPTHS OBTAINED IN     3 ITERATIONS
+--------------------------------------------------------------------------------
+                          K-EPSILON MODEL         
+ GRACJG (BIEF) :       55 ITERATIONS, RELATIVE PRECISION:   0.9573378E-09
+ GRACJG (BIEF) :       43 ITERATIONS, ABSOLUTE PRECISION:   0.8979128E-09
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME    
+     VOLUME IN THE DOMAIN :   0.5273567E+08 M3
+     FLUX BOUNDARY    1:     49.99877     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    -50.00002     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    3:    -50.00001     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    4:     49.99794     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        1300.     S :   -0.5217343E-15
+
+================================================================================
+ ITERATION     1400    TIME: 23 MN  20.0000 S   (     1400.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       45 ITERATIONS, RELATIVE PRECISION:   0.8734815E-08
+ POSITIVE DEPTHS OBTAINED IN     3 ITERATIONS
+--------------------------------------------------------------------------------
+                          K-EPSILON MODEL         
+ GRACJG (BIEF) :       57 ITERATIONS, RELATIVE PRECISION:   0.7604707E-09
+ GRACJG (BIEF) :       42 ITERATIONS, ABSOLUTE PRECISION:   0.8998741E-09
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME    
+     VOLUME IN THE DOMAIN :   0.5273567E+08 M3
+     FLUX BOUNDARY    1:     50.00212     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    -49.99976     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    3:    -49.99971     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    4:     50.00720     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        1400.     S :    0.5322287E-16
+
+================================================================================
+ ITERATION     1500    TIME: 25 MN   0.0000 S   (     1500.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       36 ITERATIONS, RELATIVE PRECISION:   0.8589158E-08
+ POSITIVE DEPTHS OBTAINED IN     3 ITERATIONS
+--------------------------------------------------------------------------------
+                          K-EPSILON MODEL         
+ GRACJG (BIEF) :       56 ITERATIONS, RELATIVE PRECISION:   0.8738411E-09
+ GRACJG (BIEF) :       42 ITERATIONS, ABSOLUTE PRECISION:   0.8436501E-09
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME    
+     VOLUME IN THE DOMAIN :   0.5273567E+08 M3
+     FLUX BOUNDARY    1:     49.99925     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    -50.00004     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    3:    -50.00006     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    4:     49.99404     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        1500.     S :   -0.1009508E-15
+
+================================================================================
+ ITERATION     1600    TIME: 26 MN  40.0000 S   (     1600.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       49 ITERATIONS, RELATIVE PRECISION:   0.8438050E-08
+ POSITIVE DEPTHS OBTAINED IN     3 ITERATIONS
+--------------------------------------------------------------------------------
+                          K-EPSILON MODEL         
+ GRACJG (BIEF) :       59 ITERATIONS, RELATIVE PRECISION:   0.8765018E-09
+ GRACJG (BIEF) :       43 ITERATIONS, ABSOLUTE PRECISION:   0.9507808E-09
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME    
+     VOLUME IN THE DOMAIN :   0.5273567E+08 M3
+     FLUX BOUNDARY    1:     49.99765     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    -50.00015     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    3:    -50.00017     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    4:     49.99668     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        1600.     S :    0.1240992E-15
+
+================================================================================
+ ITERATION     1700    TIME: 28 MN  20.0000 S   (     1700.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       38 ITERATIONS, RELATIVE PRECISION:   0.9562998E-08
+ POSITIVE DEPTHS OBTAINED IN     3 ITERATIONS
+--------------------------------------------------------------------------------
+                          K-EPSILON MODEL         
+ GRACJG (BIEF) :       55 ITERATIONS, RELATIVE PRECISION:   0.9746549E-09
+ GRACJG (BIEF) :       39 ITERATIONS, ABSOLUTE PRECISION:   0.8889456E-09
+--------------------------------------------------------------------------------
+                       BALANCE OF WATER VOLUME    
+     VOLUME IN THE DOMAIN :   0.5273567E+08 M3
+     FLUX BOUNDARY    1:     50.00063     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    2:    -49.99989     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    3:    -49.99988     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     FLUX BOUNDARY    4:     50.00245     M3/S  ( >0 : ENTERING  <0 : EXITING )
+     RELATIVE ERROR IN VOLUME AT T =        1700.     S :    0.1661680E-16
+
+================================================================================
+ ITERATION     1800    TIME: 30 MN   0.0000 S   (     1800.0000 S)
+--------------------------------------------------------------------------------
+                          ADVECTION STEP          
+--------------------------------------------------------------------------------
+                    DIFFUSION-PROPAGATION STEP    
+ GMRES (BIEF) :       52 ITERATIONS, RELATIVE PRECISION:   0.8554533E-08
+ POSITIVE DEPTHS OBTAINED IN     3 ITERATIONS
+--------------------------------------------------------------------------------

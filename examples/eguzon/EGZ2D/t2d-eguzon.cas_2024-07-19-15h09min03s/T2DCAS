@@ -1,0 +1,187 @@
+/---------------------------------------------------------------------
+/       TELEMAC3D STEERING FILE
+/       Author : HAMELIN Paul-Edouard 
+/       Date   : 09/07/2024
+/---------------------------------------------------------------------
+/       COMPUTER INFORMATIONS
+/---------------------------------------------------------------------
+/
+FORTRAN FILE                = 'user_fortran'
+GEOMETRY FILE               = 'eguzon_corrected.slf'
+BOUNDARY CONDITIONS FILE    = 'Eguzon_SC_POliq.cli'
+RESULTS FILE              = 'r2d-eguzon1.slf'
+
+/ASCII ATMOSPHERIC DATA FILE = 'Met_Test2.csv'
+/LIQUID BOUNDARIES FILE      = 'Inflow_Test2.csv'
+/SOURCES FILE                = 'Outflow_Test3.txt'
+
+/
+/---------------------------------------------------------------------
+/       GENERAL INFORMATIONS
+/---------------------------------------------------------------------
+/
+TITLE                           = 'T3D EGZ'
+ORIGINAL DATE OF TIME           = 2010;05;01
+ORIGINAL HOUR OF TIME           = 00;00;00
+INITIAL TIME SET TO ZERO        = YES
+
+VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H,S,B'
+
+MASS-BALANCE                    = YES
+INFORMATION ABOUT SOLVER        = YES
+
+TIME STEP                       = 1
+/DURATION                        = 2592000 / 1 MONTH
+DURATION                        = 1000 
+GRAPHIC PRINTOUT PERIOD         = 50 / 1 JOUR    
+LISTING PRINTOUT PERIOD         = 10 / 1 JOUR     
+
+CHECKING THE MESH               = 1
+
+/
+/----------------------------------------------------------------------/
+/     RUN GENERAL OPTIONS                                              /
+/----------------------------------------------------------------------/
+/
+/FREE SURFACE GRADIENT COMPATIBILITY : 0.9
+/ 
+/---------------------------------------------------------------------
+/	PHYSICAL PARAMETERS
+/---------------------------------------------------------------------
+/
+/
+/
+/----------------------------------------------
+/  INITIAL CONDITIONS
+/----------------------------------------------
+/
+INITIAL CONDITIONS              = 'ZERO ELEVATION'
+/
+/----------------------------------------------
+/  BOUNDARIES CONDITIONS
+/----------------------------------------------
+/
+PRESCRIBED FLOWRATES       = 20.; 50.; 50.; 50.
+VELOCITY PROFILES          = 1; 1  
+/PRESCRIBED VELOCITIES     = 2.; 10
+/PRESCRIBED TRACERS VALUES = 0.; 0.; 0.; 0.; 0.; 0.; 0.;0.
+
+/
+/----------------------------------------------
+/  TRACERS 
+/----------------------------------------------
+/
+/
+/NUMBER OF TRACERS : 2
+/NAMES OF TRACERS  : 'TEMPERATURE ';'SALINITE '
+/INITIAL VALUES OF TRACERS           = 0.;0.
+
+/ACCURACY FOR DIFFUSION OF TRACERS  = 1.E-8
+/SOLVER FOR DIFFUSION OF TRACERS    = 1
+
+/
+/----------------------------------------------
+/  SOURCES 
+/----------------------------------------------
+/ source 1 : x =  / y = 
+/ source 2 : x =  / y = 
+
+
+/ORDINATES OF SOURCES                  = 6595855. ;6595834.     /6595814.;6595832.   
+/ABSCISSAE OF SOURCES                  = 593586. ;593493.      /593491.; 593601.   
+/ELEVATIONS OF SOURCES                 = -20. ;-20.
+/WATER DISCHARGE OF SOURCES            = -30.; -30.
+/VALUE OF THE TRACERS AT THE SOURCES   = 10. ;10.;0.;0.
+/TYPE OF SOURCES                     = 
+/
+/---------------------------------------------------------------------/
+/     FRICTION - TURBULENCE                                           /
+/---------------------------------------------------------------------/
+/
+LAW OF BOTTOM FRICTION                : 5       / NIKURADSE
+FRICTION COEFFICIENT                  : 0.0001
+LAW OF FRICTION ON LATERAL BOUNDARIES : 0
+
+
+TURBULENCE MODEL                               = 3        / K-EPS
+VELOCITY DIFFUSIVITY                           = 1.E-6
+COEFFICIENT FOR DIFFUSION OF TRACERS           = 1.E-6
+/
+/---------------------------------------------------------------------/
+/     METEO CORIOLIS                                                  /
+/---------------------------------------------------------------------/
+/
+/WIND                     : YES  / wind coef within Fortran file
+/THRESHOLD DEPTH FOR WIND : 1    / Valeur par defaut pour memoire
+/RAIN OR EVAPORATION      : YES
+/COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED : YES
+/CORIOLIS                 : YES
+/CORIOLIS COEFFICIENT     : 1.0029E-4
+/AIR PRESSURE             : NO
+/
+/--------------------------------------------------
+/  WATER QUALITY
+/--------------------------------------------------
+/COUPLING WITH         = 'WAQTEL'
+/WAQTEL STEERING FILE  :   './waqtel-eguzon_hydro.cas'
+/WATER QUALITY PROCESS : 11
+/
+/---------------------------------------------------------------------/
+/     SCHEME NUMERIQUE                                                /
+/---------------------------------------------------------------------/
+/
+/SCHEME FOR ADVECTION OF VELOCITIES        : 1
+/SCHEME FOR ADVECTION OF TRACERS           : 5
+/SCHEME OPTION FOR ADVECTION OF TRACERS    : 4
+/SCHEME FOR ADVECTION OF K-EPSILON         : 1
+/SCHEME FOR DIFFUSION OF TRACERS           : 1
+/
+/---------------------------------------------------------------------/
+/     SOLVER-PRECONDITIONING-MAX ITERATION                            /
+/---------------------------------------------------------------------/
+/
+/SOLVER FOR PROPAGATION                    : 2
+/INITIAL GUESS FOR DEPTH                   : 1
+/
+/PRECONDITIONING FOR DIFFUSION OF K-EPSILON  : 34
+/PRECONDITIONING FOR DIFFUSION OF VELOCITIES : 34
+/PRECONDITIONING FOR DIFFUSION OF TRACERS    : 34
+/PRECONDITIONING FOR PROPAGATION             : 2
+/PRECONDITIONING FOR PPE                     : 34
+/
+/ACCURACY FOR DIFFUSION OF TRACERS    : 1.E-6
+/ACCURACY FOR DIFFUSION OF VELOCITIES : 1.E-6
+/ACCURACY FOR PPE                     : 1.E-6
+/ACCURACY FOR PROPAGATION             : 1.E-6
+/
+/MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF VELOCITIES : 61
+MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS    : 101
+MAXIMUM NUMBER OF ITERATIONS FOR K AND EPSILON           : 101
+/
+/---------------------------------------------------------------------/
+/     IMPLICITATION - MASSLUMPING                                     /
+/---------------------------------------------------------------------/
+/
+/IMPLICITATION FOR DEPTH      : 1.
+/IMPLICITATION FOR VELOCITIES : 1.
+/IMPLICITATION FOR DIFFUSION  : 1.
+/
+/MASS-LUMPING FOR DEPTH       : 1.
+/MASS-LUMPING FOR DIFFUSION   : 1.
+/
+/---------------------------------------------------------------------/
+/     NO REGRESSION FOR KEYWORDS                                      /
+/---------------------------------------------------------------------/
+/
+/SOLVER FOR PPE = 1
+/ACCURACY FOR DIFFUSION OF K-EPSILON  = 1.E-6
+/
+/----------------------------------------------------------------------/
+/     CRUSHED ELEMENTS                                                 /
+/----------------------------------------------------------------------/
+/
+/MINIMUM DISTANCE BETWEEN PLANES CLOSE TO THE BOTTOM       = 0.
+/MINIMUM DISTANCE BETWEEN PLANES CLOSE TO THE FREE SURFACE = 0.2
+/THRESHOLD HEIGHT BEFORE CRUSHED ELEMENTS = 0.01
+
+/-----------------------------------------------------------------------

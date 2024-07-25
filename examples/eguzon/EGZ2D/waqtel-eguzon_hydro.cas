@@ -1,0 +1,52 @@
+/
+/ Steering file ELLIPSE-  avec AED2
+/
+WAQ CASE TITLE                = 'WAQ THERMIC: Lazer Hydro'
+GEOMETRY FILE              = 'eguzon_corrected.slf'
+BOUNDARY CONDITIONS FILE   = 'eguzon_SC.cli'
+WATER DENSITY                 = 999.972 
+/
+/----------------------------
+/THERMIC PROCESS
+/----------------------------
+/
+WATER SPECIFIC HEAT                                = 4180.
+AIR SPECIFIC HEAT                                  = 1005.
+/ IF GIVEN, COEFFICIENTS OF AERATION FORMULA HAS PRIORITY TO
+/ COEFFICIENT TO CALIBRATE THE ATMOSPHERE-WATER EXCHANGE MODEL
+/COEFFICIENTS OF AERATION FORMULA                   = 0.001;0.0018 --> étang de Berre [entre 0.001-0.003?]
+COEFFICIENTS OF AERATION FORMULA                   = 0.002;0.002
+/COEFFICIENTS OF AERATION FORMULA                   = 0.001;0.0018
+/COEFFICIENT OF CLOUDING RATE                       = 0.17 --> Medio [entre 0.04 y 0.24 
+COEFFICIENT OF CLOUDING RATE                       = 0.17
+COEFFICIENTS FOR CALIBRATING ATMOSPHERIC RADIATION = 0.97
+COEFFICIENTS FOR CALIBRATING SURFACE WATER RADIATION = 0.97
+/
+/----------------------------
+/ EXCHANGE WITH ATMOSPHERE
+/----------------------------
+/
+ATMOSPHERE-WATER EXCHANGE MODEL : 2
+SECCHI DEPTH : 1.5
+/SECCHI DEPTH : 5
+SOLAR RADIATION READ IN METEO FILE = YES
+/
+//----------------------------
+//WATER QUALITY PROCESS  = 13
+//----------------------------
+//   OPTIONS ARE
+//       2- O2 PROCESS
+//       3- BIOMASS PROCESS
+//       5- EUTRO PROCESS
+//       7- MICROPOL PROCESS
+//      11- THERMIC PROCESS
+//      13- AED2 LIBRARY
+//      17- DEGRADATION LAW
+//      19- GHOST PROCESS IN WAITING TO MERGE WITH ICE MODELLING
+//---------------------------
+//
+/AED2 STEERING FILE               = 'aed2bis.nml'
+/AED2 PHYTOPLANKTON STEERING FILE = '../PARAM/aed2_phyto_pars.nml'
+/AED2 ZOOPLANKTON STEERING FILE   = '../PARAM/aed2_zoop_pars.nml'
+/AED2 PATHOGEN STEERING FILE = '../PARAM/aed2_pathogen_pars.nml'
+//

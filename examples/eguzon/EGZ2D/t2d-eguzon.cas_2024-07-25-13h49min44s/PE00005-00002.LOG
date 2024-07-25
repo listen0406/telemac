@@ -1,0 +1,66 @@
+ SLAVE  PROCESSOR NUMBER            2  IN THE GROUP OF            6
+ EXECUTABLE FILE: /home/c87683/git-eguzon/examples/eguzon/EGZ2D/t2d-eguzon.cas_2024-07-25-13h49min44s/A.EXE
+ LISTING OF TELEMAC2D------------------------------------------------------------------------------
+
+                TTTTT  EEEEE  L      EEEEE  M   M  AAAAA  CCCCC
+                  T    E      L      E      MM MM  A   A  C    
+                  T    EEE    L      EEE    M M M  AAAAA  C    
+                  T    E      L      E      M   M  A   A  C    
+                  T    EEEEE  LLLLL  EEEEE  M   M  A   A  CCCCC
+                                                               
+                        2D    VERSION MAIN   FORTRAN 2003       
+
+
+
+
+
+
+
+                        ~^~^~^~^~^~^~^~^~^~^~^^~^~^~^~^~^~     
+                          ~                            ~       
+                               \   '    o      '               
+                               /\ o       \  o                 
+                             >=)'>    '   /\ '                 
+                               \/   \   >=)'>        ~         
+                               /    /\    \/                   
+                        ~         >=)'>   /     .              
+                                    \/                   )     
+                                    /                   (      
+                                          ~          )   )     
+                          }     ~              (    (   (      
+                         {                      )    )   )     
+                          }  }         .       (    (   (      
+                         {  {               /^^^^^^^^^^^^      
+                        ^^^^^^^^^\         /                   
+                                  ^^^^^^^^^                    
+
+
+
+
+
+
+  
+ DIFFERENT NUMBER OF PARALLEL PROCESSORS:
+ DECLARED BEFORE (CASE OF COUPLING ?):           6
+ TELEMAC-2D :           0
+ VALUE            6  IS KEPT
+
+                   ********************************************
+                   *               LECDON:                    *
+                   *        AFTER CALLING DAMOCLES            *
+                   *        CHECKING OF DATA  READ            *
+                   *         IN THE STEERING FILE             *
+                   ********************************************
+
+ TREATMENT OF NEGATIVE DEPTHS =           2
+ MASS-LUMPING ON H AUTOMATICALLY SET TO 1.D0
+ CONTINUITY CORRECTION AUTOMATICALLY SET TO YES
+ SUPG OPTION AUTOMATICALLY SET TO 0 FOR H
+
+
+ WITH THE TREATMENT OF THE LINEAR SYSTEM NUMBER 2 THE ADVECTION TYPE MUST BE EXPLICIT
+ FOR THE VELOCITY
+
+
+
+ PLANTE: PROGRAM STOPPED AFTER AN ERROR
