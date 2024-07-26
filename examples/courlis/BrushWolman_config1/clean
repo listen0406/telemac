@@ -1,0 +1,3 @@
+#!/bin/bash
+
+rm -f *.listingcourlis *.plong *.ptravers *.resu FichierCas.txt listing_courlis.damoc *.lis *.opt MPI_HOSTFILE PARAL log *.txt
