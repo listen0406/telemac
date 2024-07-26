@@ -239,28 +239,15 @@ Subroutine Sedimento (  &
         Xj(j) = ProfilCourlis(i)%X(j)
      Enddo
 
-     ! ML
+     ! ML-Pierre Horgue
      V2 = V*V ! vitesse au carré
      F2 = V2 / (Gpes * Rh) ! Froude au carré
      IF (F2 > W1) THEN ! super-critique, décentrer à droite
-        TAUFD = FrottFlux(i)
-        kk = 0
-        lissage_a_droite: DO k = 1, lissage
-           IF(i+k > NbProfil) EXIT lissage_a_droite
-           kk = kk+1
-           TAUFD = TAUFD + FrottFlux(i+kk)
-        END DO lissage_a_droite
+        TAUFD =  Rho * Gpes * FrottFlux(i+1) * (SurfMouil(i) /PerimMouil(i) + SurfMouil(i+1) /PerimMouil(i+1) )/W2
      ELSE ! sous-critique, décentrer à gauche
-        TAUFD = FrottFlux(i)
-        kk = 0
-        lissage_a_gauche: DO k = 1, lissage
-           IF(i-k < 1) EXIT lissage_a_gauche
-           kk = kk+1
-           TAUFD = TAUFD + FrottFlux(i-kk)
-        END DO lissage_a_gauche
+        TAUFD =  Rho * Gpes * FrottFlux(i) * (SurfMouil(i) /PerimMouil(i) + SurfMouil(i-1) /PerimMouil(i-1) )/W2
      END IF
-     TAUFD = Rho * Gpes * Rh * TAUFD /  dble(1 + kk)
-     
+
      ! Calcul des contraintes de frottement
      ! ------------------------------------
      Do j = LimiteDepotG(i), LimiteDepotD(i)
