@@ -81,7 +81,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=(8, 4),
             poly=[[0, 0], [3000., 3000.0]],
             record=[0, 10, 20, 30, 40],
-            fig_name='img/free_surface_v03')
+            fig_name='img/free_surface_v05')
 
         # Plotting TRACER 1 over polyline over records [0, 10, 20, 30, 40]
         vnv_plot1d_polylines(\
@@ -91,7 +91,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=(8, 4),
             poly=[[0, 0], [3000., 3000.0]],
             record=[0, 10, 20, 30, 40],
-            fig_name='img/tracer_v03')
+            fig_name='img/tracer_v05')
 
         # Plotting BOTTOM
         vnv_plot2d(\
@@ -104,10 +104,10 @@ class VnvStudy(AbstractVnvStudy):
 
         # Plotting VELOCITY
         records = [0, 10, 20, 30]
-        fig_names = ['img/figure_v03_velo1500s', \
-                     'img/figure_v03_velo3000s', \
-                     'img/figure_v03_velo4500s', \
-                     'img/figure_v03_velo6000s']
+        fig_names = ['img/figure_v05_velo1500s', \
+                     'img/figure_v05_velo3000s', \
+                     'img/figure_v05_velo4500s', \
+                     'img/figure_v05_velo6000s']
 
         for idx, record in enumerate(records):
             vnv_plot2d(\

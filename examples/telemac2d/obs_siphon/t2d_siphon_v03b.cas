@@ -39,7 +39,6 @@
 /----------------------------------------------
 /  OBSTACLES
 /
-/ ELEMENTS MASKED BY USER                  = YES
  FILE OF SETTINGS FOR THE OBSTACLES       = obs-siphon_v03b.ctr
  FILE OF GEOMETRIES FOR THE OBSTACLES     = obs-siphon_v01.i2s
 /

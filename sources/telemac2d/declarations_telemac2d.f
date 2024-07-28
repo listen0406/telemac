@@ -959,7 +959,7 @@
 !
 !     FILE OF SETTINGS FOR THE OBSTACLES
 !
-      INTEGER T2DOBS
+      INTEGER :: T2DOBS = 0
 !
 !     RESULT FILE FOR THE OBSTACLES
 !
@@ -967,7 +967,7 @@
 !
 !     FILE OF GEOMETRIES FOR THE OBSTACLES
 !
-      INTEGER T2DOGE
+      INTEGER :: T2DOGE = 0
 !
 !     TEMPORAL CONTROL FILE FOR THE OBSTACLES
 !
@@ -1875,6 +1875,11 @@
 !     (E.G. TPXO)
 !
       LOGICAL VIT_IN_T2DBB2
+!
+!     IF YES, OSTACLES ARE PRESENT AND ELEMENT ARE TO BE MASKED
+!     THIS IS TO MAKE A DISTINCTION WITH MSKUSE
+!
+      LOGICAL :: MSKOBS = .FALSE.
 !
 !-----------------------------------------------------------------------
 !

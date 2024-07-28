@@ -1724,6 +1724,7 @@
 !      ENDIF
 !     BREACHES
 !     BRECHE    = MOTLOG( ADRESS(3, 2) )
+      MSKOBS    = ( T2DOBS .NE. 0 ).AND.( T2DOGE .NE. 0 )
       LISTIN    = MOTLOG( ADRESS(3, 3) )
       DIFVIT    = MOTLOG( ADRESS(3, 4) )
       ATMOS     = MOTLOG( ADRESS(3, 5) )
@@ -2450,7 +2451,7 @@
 !
       IF(.NOT.BANDEC) OPTBAN =0
       MSK = .FALSE.
-      IF(OPTBAN.EQ.2.OR.MSKUSE) MSK = .TRUE.
+      IF(OPTBAN.EQ.2.OR.MSKUSE.OR.MSKOBS) MSK = .TRUE.
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
         IF(BANDEC.OR.OPTBAN.NE.0) THEN
           OPTBAN = 0

@@ -35,7 +35,8 @@
 !     DELWAQ
       USE TEL4DEL, ONLY: TEL4DELWAQ
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_SUM
-      USE OBSTACLES, ONLY : SET_OBS_PROPERTY
+      USE OBSTACLES, ONLY : SET_OBS_PROPERTY,GET_OBS_VARIABLE,
+     &  GET_OBS_BLOCKAGE
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -433,7 +434,7 @@
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM POINT_SWMM'
       ENDIF
 !
-      IF( T2D_FILES(T2DOBS)%NAME(1:1).NE.' ' ) THEN
+      IF( MSKOBS ) THEN
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING POINT_OBSTACLE'
 !
         CALL POINT_OBSTACLE( NOBSCE,
@@ -462,6 +463,12 @@
      &              IKLE%I,NELEM,NELMAX,NPOIN,0.D0,0)
       ENDIF
 !
+!  MASKING AS COMPUTED FOR OBSTACLE
+!
+      IF(MSKOBS) THEN
+        CALL GET_OBS_BLOCKAGE( MASKEL%R,NELEM,AT,LT )
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !  INTEGRAL OF TEST FUNCTIONS (ONCE FOR ALL AND WITHOUT MASKING)
 !-----------------------------------------------------------------------
@@ -477,7 +484,9 @@
 !       - NODE SURFACES (ADDED CONTRIBUTION IN PARALLEL)
 !       - CONNECTION OF OBSTACLES WITH PONDS
 !       - OTHER REMAINING MEMORY ALLOCATION
-      CALL SET_OBS_PROPERTY( V2DPAR,MESH,1,NTRAC )
+      IF(MSKOBS) THEN
+        CALL SET_OBS_PROPERTY( V2DPAR,MESH,1,NTRAC )
+      ENDIF
 !
 !=======================================================================
 !
@@ -578,6 +587,16 @@
         CALL CONDIN
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CONDIN'
       ENDIF
+!
+!=======================================================================
+!
+!     INITIALISING THE PONDS
+!
+      IF(MSKOBS) THEN
+        CALL GET_OBS_VARIABLE( H,T,ZF, MESH%IKLE%I,MESH%NELMAX )
+      ENDIF
+!
+!=======================================================================
 !
 !     STARTING TIME (AT MAY BE INITIALISED BY USER IN CONDIN)
 !     V8P5: WITH NEW KEYWORD INITIAL TIME, THE FOLLOWING LINE IS NOT

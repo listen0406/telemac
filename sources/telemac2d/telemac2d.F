@@ -322,6 +322,12 @@
 !+       V7P2
 !+   add coupling with Nestor
 !
+!history  S.E.BOURBAN (EDF R&D) AND M.S.TURNBULL (HRW)
+!+        20/06/2021
+!+        V8P3
+!+   Simplification of the use of OBSTACLES in TELEMAC
+!+   See MODULE OBSTACLE for more information.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !param atdep     [in] starting time when called for coupling
 !param code      [in] calling program (if coupling)
@@ -687,6 +693,12 @@
       IF(MSKUSE) THEN
         CALL MASKOB(MASKEL%R,MESH%X%R,MESH%Y%R,
      &              MESH%IKLE%I,NELEM,NELMAX,NPOIN,AT,LT)
+      ENDIF
+!
+!  MASKING AS COMPUTED FOR OBSTACLE
+!
+      IF(MSKOBS) THEN
+        CALL GET_OBS_BLOCKAGE( MASKEL%R,NELEM,AT,LT )
       ENDIF
 !
 ! CREATES THE MASK OF THE POINTS FROM THE MASK OF THE ELEMENTS
@@ -1157,7 +1169,9 @@
 !
 !  INITIATE VARIABLES FOR FLOW THROUGH OBSTACLES
 !
-      CALL SET_OBS_VARIABLE( HN,UN,VN,T,ZF )
+      IF( MSKOBS ) THEN
+        CALL SET_OBS_VARIABLE( HN,UN,VN,T,ZF )
+      ENDIF
 !
 !  SOURCE TERMS DUE TO TUBES, BRIDGES OR SIPHONS.
 !
@@ -1617,14 +1631,9 @@
 !
 !     UPDATE VARIABLES, ESSENTIALLY FOR STORAGE POND
 !
-!      IF(NCSIZE.GT.1) THEN
-!!        TODO : TO BE DEBUGGED /!\ CRASHES FOR NO GOOD REASON
-!        CALL PARCOM(H,2,MESH)
-!        DO ITRAC=1,NTRAC
-!          CALL PARCOM(T%ADR(ITRAC)%P,2,MESH)
-!        ENDDO
-!      ENDIF
-      CALL GET_OBS_VARIABLE( H,T,ZF, MESH%IKLE%I,MESH%NELMAX )
+      IF(MSKOBS ) THEN
+        CALL GET_OBS_VARIABLE( H,T,ZF, MESH%IKLE%I,MESH%NELMAX )
+      ENDIF
 !
 !=======================================================================
 !                    END OF DIFFUSION OF THE TRACER

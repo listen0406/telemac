@@ -32,6 +32,11 @@
 !+        V8P5
 !+        Adding control locations and linkages
 !
+!history  S.E.BOURBAN (EDF R&D)
+!+        13/07/2024
+!+        V9P0
+!+        Allowing for pond-to-pond connectivity
+!
 !details
 !+       One polyline can be used for multiple obstacle definitions
 !+         for instance if weirs of different crests are placed
@@ -49,7 +54,6 @@
       USE INTERFACE_PARALLEL, ONLY: P_MAX, P_MIN, P_SUM
       USE BIEF_DEF
       USE DECLARATIONS_TELEMAC2D, ONLY: SPHERI
-      USE OBS_POND
 !
       IMPLICIT NONE
 !
@@ -119,7 +123,7 @@
 !
       TYPE OBJ_VARIABLES
 !
-        INTEGER NPOIN,NPLAN,NTRAC,NGOIN
+        INTEGER NPOIN,NPLAN,NTRAC,MPOIN
         LOGICAL :: DEJA
         DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) :: H,U,V,ZF,T
 !
@@ -184,8 +188,7 @@
         INTEGER, ALLOCATABLE, DIMENSION(:) :: IEMSK
 !
 !       CONNECTIONS POINTING TO ONE STORAGE POND
-        LOGICAL :: ISPOND
-        TYPE(OBJ_POND), POINTER :: POND
+        INTEGER :: PONDID(2)
 !
 !       CONNECTIONS POINTING TO ONE CONTROL LOCATION
 !        LOGICAL :: ISCTRL
@@ -270,7 +273,7 @@
 ! BIEF   V8P3
 !**********************************************************************
 !
-!brief    THIS SUBROUTINE OPERATES ON OBJ_POND
+!brief    THIS SUBROUTINE OPERATES ON POLYGONS REPRESENTING PONDS
 !+        IT IDENTIFIES THE ELEMENTS WITHIN THE MESH THAT ARE WITHIN
 !+          THE POND, MORE PRECISELY THOSE ELEMENT WITH ALL THREE
 !+          NODES WITHIN THE POND
@@ -744,48 +747,45 @@
 !       ( NO USE FOR CTRLR AT THIS STAGE )
 !
 !     ~~~> FOR EACH NODE WITHIN THIS MESH
-      DIST = HUGE(C%CTRLR)
+      DA = HUGE(C%CTRLR)
       IA = 0
       DO IPOIN = 1,MESH%NPOIN
+        IF( MSK_PND%I(IPOIN).NE.0 ) CYCLE
 !
 !       DISTANCE TO THE CONTROL LOCATION
-        DA = SQRT( ( MESH%X%R(IPOIN)-C%CTRLX )**2 +
+        DIST = SQRT( ( MESH%X%R(IPOIN)-C%CTRLX )**2 +
      &             ( MESH%Y%R(IPOIN)-C%CTRLY )**2 )
-        IF( DA.LE.DIST ) THEN
+        IF( DIST.LE.DA ) THEN
           IA = IPOIN
-          DIST = DA
+          DA = DIST
         ENDIF
 !
       ENDDO  ! IPOIN = 1,MESH%NPOIN
 !
 !     ~~~> EXCHANGE MINIMUM DISTANCE BETWEEN PROCESSORS
-      DB = DIST
+      DB = DA
       IF( NCSIZE.GT.1 ) THEN
         DB = P_MIN( DB )
       ENDIF
 !
 !     ~~~> SELECT THE FEW NODES LEFT THAT MATCH THE MINIMUM DISTANCE
       IB = 0
-      IF( DABS(DB-DIST).LT.1D-15 ) THEN
-        IB = IA
-      ENDIF
+      IF( DABS(DB-DA).LT.1D-15 .AND. DB.LE.C%CTRLR ) IB = IA
 !
 !     ~~~> USE THE GLOBAL NODE NUMBER TO FIND AND PICK JUST ONE
       IF( NCSIZE.GT.1 ) THEN
 !
+!       MAX BECAUSE IB WAS INITIALLY SET TO 0
         IF( IB.NE.0 ) IB = MESH%KNOLG%I(IB)
-        IB = P_MAX( IB )     !  MAX BECAUSE IB WAS INITIALLY SET TO 0
-        IF( MESH%KNOLG%I(IA).EQ.IB ) THEN
-          MSK_OBS_ZERO%I(IA) = 1
-        ELSE
-          IA = 0
+        IB = P_MAX( IB )
+        IF( IA.NE.0 ) THEN
+          IF( MESH%KNOLG%I(IA).EQ.IB ) MSK_OBS_ZERO%I(IA) = 1
         ENDIF
         CALL PARCOM2I( MSK_OBS_ZERO%I,MSK_OBS_WAVE%I,MSK_OBS_SIDE%I,
      &                 MESH%NPOIN,1,1,1,MESH )
 !
       ELSE
-!       IA = IB AND DB = DIST
-        MSK_OBS_ZERO%I(IA) = 1
+        IF( IB.NE.0 ) MSK_OBS_ZERO%I(IB) = 1
       ENDIF
 !
 !     _________________________________________________________________
@@ -795,13 +795,14 @@
 !
 !     ~~~> FOR EACH NODE WITHIN THIS MESH
       DO IPOIN = 1,MESH%NPOIN
-        IF( MSK_OBS_ZERO%I(IPOIN).EQ.1 ) CYCLE
+        IF( MSK_PND%I(IPOIN).NE.0 ) CYCLE
+!        IF( MSK_OBS_ZERO%I(IPOIN).EQ.1 ) CYCLE
 !
 !       DISTANCE TO THE CONTROL LOCATION
-        DA = SQRT( ( MESH%X%R(IPOIN)-C%CTRLX )**2 +
-     &             ( MESH%Y%R(IPOIN)-C%CTRLY )**2 )
-        IF( DA.LE.C%CTRLR ) THEN
-          MSK_OBS_ZERO%I(IPOIN) = -1
+        IF( IB.NE.0 ) THEN
+          DA = SQRT( ( MESH%X%R(IPOIN)-C%CTRLX )**2 +
+     &               ( MESH%Y%R(IPOIN)-C%CTRLY )**2 )
+          IF( DA.LE.C%CTRLR ) MSK_OBS_ZERO%I(IPOIN) = -1
         ENDIF
 !
       ENDDO  ! IPOIN = 1,MESH%NPOIN
@@ -944,10 +945,10 @@
         IF( IBP.NE.0 ) MSK_OBS_ZERO%I(IBP) = 2
       ENDIF
 !
-      IF( IAP.EQ.IBP ) THEN
+      IF( IAP.EQ.IBP .AND. IAP.NE.0 ) THEN
         WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_LNK_RELATION'
-        WRITE(LU,*) '    ONE OF THE TWO ENDS OF YOUR LINK SEEMS TO BE'
-        WRITE(LU,*) '    ON THE SAME NODE OR OUTSIDE THE MESH: ',IAP,IBP
+        WRITE(LU,*) '    ONE OF THE TWO ENDS OF YOUR LINK SEEMS'
+        WRITE(LU,*) '    TO BE ON THE SAME NODE OF THE MESH: ',IAP
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1154,6 +1155,23 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     SET LIST OF NODE NUMBERS, SORT THEM AND REMOVE DUPLICATES
+!
+!     _________________________________________________________________
+!     POND TO POND CONNECTION
+!
+      IF( O%NPOIN.EQ.0 ) THEN
+        IF( O%PONDID(1).EQ.0 .OR. O%PONDID(2).EQ.0 ) THEN
+          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_SURROUND'
+          WRITE(LU,*) '    YOU SEEM TO HAVE NO CONNECTION BETWEEN'
+          WRITE(LU,*) '    YOUR OBSTACLE AND THE TELEMAC MESH.'
+          WRITE(LU,*) '    MAYBE YOUR OBSTACLE IS TOO THIN ?'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        RETURN
+      ENDIF
+!     _________________________________________________________________
+!     ONE OR NO POND
 !
       ALLOCATE( O%UNIQS(O%NPOIN) )
       O%UNIQS = 0
@@ -1422,37 +1440,6 @@
 !
 !----------------------------------------------------------------------
 !
-!     CHECK FOR STORAGE POND
-!
-      IF( O%ISPOND ) THEN
-!       _______________________________________________________________
-!       MIN AND MAX WAVES
-        NI = 0
-        NJ = 0
-        DO I = 1,O%NPOIN
-          IF( ABS(O%WAVES(I)).NE.1 ) CYCLE
-          NI = MAX( NI,O%WAVES(I) )
-          NJ = MIN( NJ,O%WAVES(I) )
-        ENDDO
-!        O% ALREADY SHARED ACROSS ALL PROCESSORS ?
-        IF( NCSIZE.GT.1 ) THEN
-          NI = P_MAX(NI)
-          NJ = P_MIN(NJ)
-        ENDIF
-!       _______________________________________________________________
-!       SIDE CHECKS
-        IF( NI*NJ.NE.0 ) THEN
-          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_SURROUND'
-          WRITE(LU,*) '    YOU HAVE A CONNECTION TO A POND BUT NODES'
-          WRITE(LU,*) '    ARE PRESENT ON BOTH SIDE OF : ',O%NAME
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-!
-      ENDIF
-!
-!----------------------------------------------------------------------
-!
       RETURN
       END SUBROUTINE SET_OBS_SURROUND
 !
@@ -1537,6 +1524,24 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     SET LIST OF NODE NUMBERS, SORT THEM AND REMOVE DUPLICATES
+!
+!     _________________________________________________________________
+!     POND TO POND CONNECTION
+!
+      IF( O%NPOIN.EQ.0 ) THEN
+        IF( O%PONDID(1).EQ.0 ) THEN
+          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_CTR_SURROUND'
+          WRITE(LU,*) '    YOU SEEM TO HAVE NO CONNECTION BETWEEN'
+          WRITE(LU,*) '    YOUR CONTROL POINT AND THE TELEMAC MESH.'
+          WRITE(LU,*) '    MAYBE THROW IT IN A POND ?'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        O%CTRLS%PC = 0
+        RETURN
+      ENDIF
+!     _________________________________________________________________
+!     ONE OR NO POND
 !
       ALLOCATE( O%UNIQS(O%NPOIN) )
       O%UNIQS = 0
@@ -1763,74 +1768,122 @@
 !
 !     SET LIST OF NODE NUMBERS, SORT THEM AND REMOVE DUPLICATES
 !
-      ALLOCATE( O%UNIQS(O%NPOIN) )
-      O%UNIQS = 0
-      ALLOCATE( O%IPOIN(O%NPOIN) )
-      O%IPOIN = 0
-      ALLOCATE( O%IPID(O%NPOIN) )
-      O%IPID = -1
-      ALLOCATE( O%XPOIN(O%NPOIN) )
-      O%XPOIN = 0.D0
-      ALLOCATE( O%YPOIN(O%NPOIN) )
-      O%YPOIN = 0.D0
+!     _________________________________________________________________
+!     POND TO POND CONNECTION
+!
+      IF( O%NPOIN.EQ.0 ) THEN
+        IF( O%PONDID(1).EQ.-2 .AND. O%PONDID(2).EQ.-2 ) THEN
+          O%LINKS%PA = 0
+          O%LINKS%PB = 0
+        ELSE
+          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_LNK_SURROUND'
+          WRITE(LU,*) '    YOU SEEM TO HAVE NO CONNECTION BETWEEN'
+          WRITE(LU,*) '    YOUR OBSTACLE AND THE TELEMAC MESH.'
+          WRITE(LU,*) '    MAYBE YOUR OBSTACLE IS MISPLACED ?'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ELSEIF( O%PONDID(1).EQ.-2 .AND. O%PONDID(2).EQ.-2 ) THEN
+        WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_LNK_SURROUND'
+        WRITE(LU,*) '    YOU SEEM TO HAVE A POND-TO-POND CONNECTION'
+        WRITE(LU,*) '    YET I FOUND A NODE ON THE TELEMAC MESH.'
+        WRITE(LU,*) '    MAYBE YOUR POND IS MISPLACED ?'
+        CALL PLANTE(1)
+        STOP
+      ELSE
+!     _________________________________________________________________
+!     ONE OR NO POND
+!
+        ALLOCATE( O%UNIQS(O%NPOIN) )
+        O%UNIQS = 0
+        ALLOCATE( O%IPOIN(O%NPOIN) )
+        O%IPOIN = 0
+        ALLOCATE( O%IPID(O%NPOIN) )
+        O%IPID = -1
+        ALLOCATE( O%XPOIN(O%NPOIN) )
+        O%XPOIN = 0.D0
+        ALLOCATE( O%YPOIN(O%NPOIN) )
+        O%YPOIN = 0.D0
 !     _________________________________________________________________
 !     SEPARATED LOCAL VALUES
 !
-      NG = O%IPIDS(IP-1)
-      DO IPOIN = 1,MESH%NPOIN
-        IF( MSK_OBS_ZERO%I(IPOIN).NE.0 ) THEN
-          IF( NCSIZE.GT.1 ) THEN
-            O%UNIQS(NG) = MESH%KNOLG%I(IPOIN)
-          ELSE
-            O%UNIQS(NG) = 1
+        NG = O%IPIDS(IP-1)
+        DO IPOIN = 1,MESH%NPOIN
+          IF( MSK_OBS_ZERO%I(IPOIN).NE.0 ) THEN
+            IF( NCSIZE.GT.1 ) THEN
+              O%UNIQS(NG) = MESH%KNOLG%I(IPOIN)
+            ELSE
+              O%UNIQS(NG) = 1
+            ENDIF
+            IF( MSK_OBS_ZERO%I(IPOIN).EQ.1 ) THEN
+              O%LINKS%PA = NG
+            ELSEIF( MSK_OBS_ZERO%I(IPOIN).EQ.2 ) THEN
+              O%LINKS%PB = NG
+            ENDIF
+            O%IPOIN(NG) = IPOIN
+            O%IPID(NG) = IPID
+            O%XPOIN(NG) = MESH%X%R(IPOIN)
+            O%YPOIN(NG) = MESH%Y%R(IPOIN)
+            NG = NG + 1
           ENDIF
-          IF( MSK_OBS_ZERO%I(IPOIN).EQ.1 ) THEN
-            O%LINKS%PA = NG
-          ELSEIF( MSK_OBS_ZERO%I(IPOIN).EQ.2 ) THEN
-            O%LINKS%PB = NG
-          ENDIF
-          O%IPOIN(NG) = IPOIN
-          O%IPID(NG) = IPID
-          O%XPOIN(NG) = MESH%X%R(IPOIN)
-          O%YPOIN(NG) = MESH%Y%R(IPOIN)
-          NG = NG + 1
-        ENDIF
-      ENDDO
+        ENDDO
 !     _________________________________________________________________
 !     SHARED GLOBAL VALUES AND MASK DUPLICATE NODES
 !
-      IF( NCSIZE.GT.1 ) THEN
+        IF( NCSIZE.GT.1 ) THEN
 !
-        DO I = 1,O%NPOIN
-!         NORMAL MAX
-          O%UNIQS(I) = P_MAX( O%UNIQS(I) )
-          O%IPOIN(I) = P_MAX( O%IPOIN(I) )
-          O%IPID(I) = P_MAX( O%IPID(I) )
-          O%LINKS%PA = P_MAX( O%LINKS%PA )
-          O%LINKS%PB = P_MAX( O%LINKS%PB )
-!         SPECIAL TREATMENT FOR (+/-)
-          O%XPOIN(I) = P_MAX(O%XPOIN(I)) + P_MIN(O%XPOIN(I))
-          O%YPOIN(I) = P_MAX(O%YPOIN(I)) + P_MIN(O%YPOIN(I))
-        END DO
+          DO I = 1,O%NPOIN
+!           NORMAL MAX
+            O%UNIQS(I) = P_MAX( O%UNIQS(I) )
+            O%IPOIN(I) = P_MAX( O%IPOIN(I) )
+            O%IPID(I) = P_MAX( O%IPID(I) )
+            O%LINKS%PA = P_MAX( O%LINKS%PA )
+            O%LINKS%PB = P_MAX( O%LINKS%PB )
+!           SPECIAL TREATMENT FOR (+/-)
+            O%XPOIN(I) = P_MAX(O%XPOIN(I)) + P_MIN(O%XPOIN(I))
+            O%YPOIN(I) = P_MAX(O%YPOIN(I)) + P_MIN(O%YPOIN(I))
+          END DO
 !
-        DO I = 1,O%NPOIN-1
-          NI = O%UNIQS(I)
-          IF( NI.NE.0 ) THEN
-            DO J = I+1,O%NPOIN
-              NJ = O%UNIQS(J)
-              IF( NI.EQ.NJ ) THEN
-                O%UNIQS(J) = 0
-              ENDIF
-            ENDDO
-            O%UNIQS(I) = 1
-          ENDIF
-        ENDDO
-        O%UNIQS(O%NPOIN) = MIN( 1, O%UNIQS(O%NPOIN) )
-        O%NUNIQS = 0
-        DO I = 1,O%NPOIN
-          IF( O%UNIQS(I).GT.0 ) O%NUNIQS = O%NUNIQS + 1
-        ENDDO
+          DO I = 1,O%NPOIN-1
+            NI = O%UNIQS(I)
+            IF( NI.NE.0 ) THEN
+              DO J = I+1,O%NPOIN
+                NJ = O%UNIQS(J)
+                IF( NI.EQ.NJ ) THEN
+                  O%UNIQS(J) = 0
+                ENDIF
+              ENDDO
+              O%UNIQS(I) = 1
+            ENDIF
+          ENDDO
+          O%UNIQS(O%NPOIN) = MIN( 1, O%UNIQS(O%NPOIN) )
+          O%NUNIQS = 0
+          DO I = 1,O%NPOIN
+            IF( O%UNIQS(I).GT.0 ) O%NUNIQS = O%NUNIQS + 1
+          ENDDO
 !
+        ENDIF
+!
+      ENDIF ! O%NPOIN.NE.0
+!
+!     _________________________________________________________________
+!     ONE POND AT LEAST
+!
+      IF( O%PONDID(1).EQ.-1 .OR. O%PONDID(2).EQ.-1 ) THEN
+        IF( O%LINKS%PA.EQ.0 ) THEN
+          O%PONDID(1) = -1
+          O%PONDID(2) = 0
+        ELSEIF( O%LINKS%PB.EQ.0 ) THEN
+          O%PONDID(1) = 0
+          O%PONDID(2) = -1
+        ELSE
+          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_LNK_SURROUND'
+          WRITE(LU,*) '    YOU SEEM TO HAVE A CONNECTION TO A POND'
+          WRITE(LU,*) '    BUT BOTH SIDES OF YOUR OBSTACLE ARE'
+          WRITE(LU,*) '    CONNECTED TO THE TELEMAC MESH'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
       ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1931,23 +1984,6 @@
 !
 !----------------------------------------------------------------------
 !
-!     CHECK FOR STORAGE POND
-!
-      IF( O%ISPOND ) THEN
-!       _______________________________________________________________
-!       SIDE CHECKS
-        IF( O%LINKS%PA*O%LINKS%PB.NE.0 ) THEN
-          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_LNK_SURROUND'
-          WRITE(LU,*) '    YOU HAVE A CONNECTION TO A POND BUT NODES'
-          WRITE(LU,*) '    ARE PRESENT ON BOTH SIDE OF : ',O%NAME
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-!
-      ENDIF
-!
-!----------------------------------------------------------------------
-!
       RETURN
       END SUBROUTINE SET_LNK_SURROUND
 !
@@ -1981,15 +2017,26 @@
 !
       TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: O
 !
-      INTEGER I,J,K, WAVE
+      INTEGER I,J,K, NG,WAVE
       DOUBLE PRECISION DET,DIST,DJST, SUMW
 !
 !----------------------------------------------------------------------
 !
+!     _________________________________________________________________
+!     POND TO POND CONNECTION
+!
+      IF( O%PONDID(1).EQ.-2 .AND. O%PONDID(2).EQ.-2 ) THEN
+!
+        O%NPAIRS = 1
+!
+      ELSE
+!     _________________________________________________________________
+!     ONE OR NO POND
+!
       ALLOCATE( O%ROOTS(O%NPOIN) )
       O%NPAIRS = 0
 !
-      IF( O%ISPOND ) THEN
+      IF( O%PONDID(1).EQ.-1 .OR. O%PONDID(2).EQ.-1 ) THEN
 !
         O%ROOTS = 1
 !       _______________________________________________________________
@@ -2055,7 +2102,11 @@
           IF( O%WAVES(I).GT.0 ) O%NPAIRS = O%NPAIRS + O%ROOTS(I)
         ENDDO
 !
-      ENDIF ! ( O%ISPOND )
+      ENDIF ! ( POND-TO-TELEMAC )
+      ENDIF ! ( POND-TO-POND )
+!
+!----------------------------------------------------------------------
+!
 !     _________________________________________________________________
 !     MEMORY ALLOCATION
       ALLOCATE( O%PAIRS(O%NPAIRS) )
@@ -2076,29 +2127,65 @@
         ALLOCATE(O%RELAX(I,1)%VLAX(O%RELAX(I,1)%NLAX))
         O%RELAX(I,1)%VLAX = 0.D0
       ENDDO
-      O%NPAIRS = 0
+!     _________________________________________________________________
+!     POND TO POND CONNECTION
+!
+      IF( O%PONDID(1).EQ.-2 .AND. O%PONDID(2).EQ.-2 ) THEN
+!
+        O%PAIRS(1)%PU = 0
+        O%PAIRS(1)%PD = 0
+        O%PAIRS(1)%WAVE = 1
+!
+      ELSE
+!     _________________________________________________________________
+!     ONE OR NO POND
+!
+      NG = 0
 !     _________________________________________________________________
 !     MAKING FRIENDS (OR JUMPING INTO THE POND)
 !
-      IF( O%ISPOND ) THEN
+      IF( O%PONDID(1).EQ.-1 .OR. O%PONDID(2).EQ.-1 ) THEN
 !
+        J = 0
+        K = 0
         DO I = 1,O%NPOIN
           IF( O%UNIQS(I).EQ.0 ) CYCLE
           IF( ABS(O%WAVES(I)).EQ.1 ) THEN
 !
-            O%NPAIRS = O%NPAIRS + 1
-            O%PAIRS(O%NPAIRS)%WAVE = ABS(O%WAVES(I))
+            NG = NG + 1
+            O%PAIRS(NG)%WAVE = ABS(O%WAVES(I))
 !           YOU KEEP THE ORIENTATION OF THE OBSTACLE
             IF( O%WAVES(I).GT.0 ) THEN
-              O%PAIRS(O%NPAIRS)%PU = I
-              O%PAIRS(O%NPAIRS)%PD = 0
+              O%PAIRS(NG)%PU = I
+              O%PAIRS(NG)%PD = 0
+              O%PONDID(1) = 0
+              O%PONDID(2) = -1
+              J = 1
             ELSE
-              O%PAIRS(O%NPAIRS)%PU = 0
-              O%PAIRS(O%NPAIRS)%PD = I
+              O%PAIRS(NG)%PU = 0
+              O%PAIRS(NG)%PD = I
+              O%PONDID(1) = -1
+              O%PONDID(2) = 0
+              K = 1
             ENDIF
 !
           ENDIF
         ENDDO
+!
+        IF( J.EQ.K .AND. J.EQ.0 ) THEN
+          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_COUPLING'
+          WRITE(LU,*) '    YOU SEEM TO HAVE A CONNECTION TO A POND'
+          WRITE(LU,*) '    BUT BOTH SIDES OF YOUR OBSTACLE ARE'
+          WRITE(LU,*) '    CONNECTED TO THE TELEMAC MESH'
+          CALL PLANTE(1)
+          STOP
+        ELSEIF( J.EQ.K .AND. J.EQ.1 ) THEN
+          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_COUPLING'
+          WRITE(LU,*) '    YOUR POND SHOULD BE CONNECTED TO TELEMAC'
+          WRITE(LU,*) '    BUT I COULD NOT FIND A MESH INTERSECTION'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
 !
       ELSE
 !
@@ -2123,15 +2210,15 @@
 !
                 IF( I.LT.J ) THEN
 !                 PAIR I <-> J
-                  O%NPAIRS = O%NPAIRS + 1
+                  NG = NG + 1
                   IF( WAVE.GT.0 ) THEN
-                    O%PAIRS(O%NPAIRS)%PU = I
-                    O%PAIRS(O%NPAIRS)%PD = J
+                    O%PAIRS(NG)%PU = I
+                    O%PAIRS(NG)%PD = J
                   ELSE
-                    O%PAIRS(O%NPAIRS)%PU = J
-                    O%PAIRS(O%NPAIRS)%PD = I
+                    O%PAIRS(NG)%PU = J
+                    O%PAIRS(NG)%PD = I
                   ENDIF
-                  O%PAIRS(O%NPAIRS)%WAVE = ABS(WAVE)
+                  O%PAIRS(NG)%WAVE = ABS(WAVE)
                 ELSE
 !                 PAIR J -> I ?
                   DJST = HUGE(1.D0)
@@ -2142,15 +2229,15 @@
                   ENDDO
                   IF( DJST.LT.DIST ) THEN
 !                   PAIR I <-> J
-                    O%NPAIRS = O%NPAIRS + 1
+                    NG = NG + 1
                     IF( WAVE.GT.0 ) THEN
-                      O%PAIRS(O%NPAIRS)%PU = I
-                      O%PAIRS(O%NPAIRS)%PD = J
+                      O%PAIRS(NG)%PU = I
+                      O%PAIRS(NG)%PD = J
                     ELSE
-                      O%PAIRS(O%NPAIRS)%PU = J
-                      O%PAIRS(O%NPAIRS)%PD = I
+                      O%PAIRS(NG)%PU = J
+                      O%PAIRS(NG)%PD = I
                     ENDIF
-                    O%PAIRS(O%NPAIRS)%WAVE = ABS(WAVE)
+                    O%PAIRS(NG)%WAVE = ABS(WAVE)
                   ENDIF
                 ENDIF
 !
@@ -2160,7 +2247,8 @@
 !
         ENDDO
 !
-      ENDIF ! ( O%ISPOND )
+      ENDIF ! ( POND-TO-TELEMAC )
+      ENDIF ! ( POND-TO-POND )
 !
 !----------------------------------------------------------------------
 !
@@ -2302,36 +2390,27 @@
 !
 !-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!     CASE WITHOUT MATES, VALID ONLY FOR WATER LEVEL
-      IF( IPOIN.EQ.0 .AND. O%ISPOND ) THEN
-        S_SMOOTH = O%POND%WLVL
+!     THE PRICE OF SAVING MEMORY
+      KMATE = 0
+      DO KPOIN = 1,O%NMATES
+        IF( O%MATES(KPOIN)%PM.EQ.IPOIN ) KMATE = KPOIN
+      ENDDO
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     GATHERING MATES
+      IF( KMATE.EQ.0 ) THEN
+        S_SMOOTH = VAR(IPOIN)
+      ELSEIF( O%MATES(KMATE)%DIMS.EQ.0 ) THEN
+        S_SMOOTH = VAR(IPOIN)
       ELSE
-!
-!       THE PRICE OF SAVING MEMORY
-        KMATE = 0
-        DO KPOIN = 1,O%NMATES
-          IF( O%MATES(KPOIN)%PM.EQ.IPOIN ) KMATE = KPOIN
+        V = VAR(IPOIN)*O%SURFAC(IPOIN)
+        A = O%SURFAC(IPOIN)
+        DO KPOIN = 1,O%MATES(KMATE)%DIMS
+          IMATE = O%MATES(KMATE)%S(KPOIN)
+          V = V + VAR(IMATE)*O%SURFAC(IMATE)
+          A = A + O%SURFAC(IMATE)
         ENDDO
-!
-!       GATHERING MATES
-        IF( KMATE.EQ.0 ) THEN
-          S_SMOOTH = VAR(IPOIN)
-        ELSEIF( O%MATES(KMATE)%DIMS.EQ.0 ) THEN
-          S_SMOOTH = VAR(IPOIN)
-        ELSE
-          V = VAR(IPOIN)*O%SURFAC(IPOIN)
-          A = O%SURFAC(IPOIN)
-          DO KPOIN = 1,O%MATES(KMATE)%DIMS
-            IMATE = O%MATES(KMATE)%S(KPOIN)
-            V = V + VAR(IMATE)*O%SURFAC(IMATE)
-            A = A + O%SURFAC(IMATE)
-          ENDDO
-          S_SMOOTH = V / A
-        ENDIF
-!
-      ENDIF ! ( IPPOIN.EQ.0 )
+        S_SMOOTH = V / A
+      ENDIF
 !
 !----------------------------------------------------------------------
 !
@@ -2445,7 +2524,7 @@
                         SUBROUTINE ALLOBS_VARIABLE
 !                       **************************
 !
-     &( VAR,NGOIN,NPOIN,NPLAN,NTRAC )
+     &( VAR,NPOIN,MPOIN,NPLAN,NTRAC )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -2462,12 +2541,12 @@
 !+        11/11/2023
 !+        V8P3
 !+        NOW INCLUDING 3D VARIABLE.
-!+        DO BE CAREFULL: THE ORDERING OF 3D VARIABLES ( NPLAN x NPOIN )
+!+        DO BE CAREFULL: THE ORDERING OF 3D VARIABLES ( NPLAN x MPOIN )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| VAR      |<->| VARIABLES TO BE ALLOCATED
-!| NGOIN    |-->| NUMBER OF POINT UNDER THE INFLUENCE
-!| NPOIN    |-->| NUMBER OF POINT IN THE 2D TELEMAC MESH
+!| NPOIN    |-->| NUMBER OF POINT UNDER THE INFLUENCE
+!| MPOIN    |-->| NUMBER OF POINT IN THE 2D TELEMAC MESH
 !| NPLAN    |-->| NUMBER OF PLANE IN 3D (NPLAN=1 IN 2D)
 !| NTRAC    |-->| NUMBER OF TRACERS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2477,30 +2556,28 @@
       IMPLICIT NONE
 !
       TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
-      INTEGER, INTENT(IN) :: NGOIN,NPOIN,NPLAN,NTRAC
+      INTEGER, INTENT(IN) :: NPOIN,MPOIN,NPLAN,NTRAC
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      IF( .NOT.VAR%DEJA ) THEN
+      VAR%NPOIN = NPOIN
+      VAR%MPOIN = MPOIN
+      VAR%NPLAN = NPLAN
+      VAR%NTRAC = NTRAC
+      IF( VAR%DEJA .OR. NPOIN.EQ.0 ) RETURN
 !
-        VAR%DEJA = .TRUE.
-        VAR%NGOIN = NGOIN
-        VAR%NPOIN = NPOIN
-        VAR%NPLAN = NPLAN
-        VAR%NTRAC = NTRAC
+      VAR%DEJA = .TRUE.
 !
-        ALLOCATE( VAR%ZF(VAR%NGOIN) )
-        VAR%ZF = 0.D0
-        ALLOCATE( VAR%H(NGOIN) )
-        VAR%H = 0.D0
-        ALLOCATE( VAR%U(NPLAN*NGOIN) )
-        VAR%U = 0.D0
-        ALLOCATE( VAR%V(NPLAN*NGOIN) )
-        VAR%V = 0.D0
-        ALLOCATE( VAR%T(NTRAC*NPLAN*NGOIN) )
-        VAR%T = 0.D0
-!
-      ENDIF
+      ALLOCATE( VAR%ZF(NPOIN) )
+      VAR%ZF = 0.D0
+      ALLOCATE( VAR%H(NPOIN) )
+      VAR%H = 0.D0
+      ALLOCATE( VAR%U(NPLAN*NPOIN) )
+      VAR%U = 0.D0
+      ALLOCATE( VAR%V(NPLAN*NPOIN) )
+      VAR%V = 0.D0
+      ALLOCATE( VAR%T(NTRAC*NPLAN*NPOIN) )
+      VAR%T = 0.D0
 !
 !----------------------------------------------------------------------
 !
@@ -2538,14 +2615,13 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-
-      IF( VAR%NPOIN.NE.0 ) THEN
-        IF(ALLOCATED(VAR%H)) DEALLOCATE(VAR%H)
-        IF(ALLOCATED(VAR%U)) DEALLOCATE(VAR%U)
-        IF(ALLOCATED(VAR%V)) DEALLOCATE(VAR%V)
-        IF(ALLOCATED(VAR%ZF)) DEALLOCATE(VAR%ZF)
-        IF(ALLOCATED(VAR%T)) DEALLOCATE(VAR%T)
-      ENDIF
+      IF( VAR%NPOIN.EQ.0 ) RETURN
+!
+      IF(ALLOCATED(VAR%H)) DEALLOCATE(VAR%H)
+      IF(ALLOCATED(VAR%U)) DEALLOCATE(VAR%U)
+      IF(ALLOCATED(VAR%V)) DEALLOCATE(VAR%V)
+      IF(ALLOCATED(VAR%ZF)) DEALLOCATE(VAR%ZF)
+      IF(ALLOCATED(VAR%T)) DEALLOCATE(VAR%T)
 !
 !----------------------------------------------------------------------
 !
@@ -2565,6 +2641,7 @@
 !**********************************************************************
 !
 !brief    Copy the surfaces form the TELEMAC onto the obstacles.
+!+        Computes the Width for crossing obstacles.
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        11/11/2023
@@ -2591,6 +2668,20 @@
       DOUBLE PRECISION DET, SUMA,SUMW,MST
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     _________________________________________________________________
+!     POND TO POND CONNECTION
+!
+      IF( O%NPOIN.EQ.0 ) THEN
+        IF( ISCROSS ) THEN
+          O%PAIRS(1)%WIDTH = O%WIDTH
+          O%PAIRS(1)%DATUM = 0.D0
+        ENDIF
+        RETURN
+      ENDIF
+!
+!     _________________________________________________________________
+!     ONE OR NO POND
 !
       IF( NCSIZE.GT.1 ) THEN
         IP = IPID+2
@@ -2762,6 +2853,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      IF( VAR%NPOIN.EQ.0 ) RETURN
       NPOIN = VAR%NPOIN
       NTRAC = VAR%NTRAC
       NPLAN = VAR%NPLAN

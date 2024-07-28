@@ -42,7 +42,6 @@ PRESCRIBED ELEVATIONS                         = 0.;1.35
 /  OBSTACLES
 /----------------------------------------------
 /
-ELEMENTS MASKED BY USER                  = YES
 FILE OF SETTINGS FOR THE OBSTACLES       = obs-weirs_v02.ctr
 FILE OF GEOMETRIES FOR THE OBSTACLES     = obs-weirs_v03.i2s
 /

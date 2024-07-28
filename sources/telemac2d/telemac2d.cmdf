@@ -874,8 +874,8 @@ files: declarations_stbtel.F
 path: <root>|sources|telemac2d
 files: friction_def.f
   declarations_telemac2d.f
-  obs_pond.f
   obs_geometry.f
+  obs_pond.f
   obs_breach.f
   obs_bridge.f
   obs_closure.f

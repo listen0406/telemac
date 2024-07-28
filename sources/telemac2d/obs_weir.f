@@ -32,6 +32,11 @@
 !+        V9P0
 !+        Correction to GET_WEI_TRACRATE to work mates.
 !
+!history  S.E.BOURBAN (EDF R&D)
+!+        13/07/2024
+!+        V9P0
+!+        Allowing for pond-to-pond connectivity
+!
 !details
 !+       One polyline can be used by multiple obstacle definitions
 !+         for instance if weirs of different crests are placed
@@ -45,6 +50,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF_DEF, ONLY : IPID, BIEF_OBJ
+      USE OBS_POND
       USE OBS_GEOMETRY, ONLY :
      &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
@@ -58,7 +64,7 @@
 !
         INTEGER OLAW,DLAW
         DOUBLE PRECISION YS,HP, ALPHA,THETA,GAMMA
-        CHARACTER(LEN=32) NPOND
+        CHARACTER(LEN=32) NPOND(2)
 !
         INTEGER :: NWORD = 12
         CHARACTER(LEN=32) :: KWORD(12) = (/
@@ -73,7 +79,7 @@
      &    'TIME RELAXATION FACTOR          ' ,    !  9: GEO%ALAX
      &    'NUMBER OF RELAXATION STEPS      ' ,    ! 10: GEO%NLAX
      &    'DISTANCE OF INFLUENCE           ' ,    ! 11: GEO%EINF
-     &    'NAME OF THE PAIRED STORAGE POND ' /)   ! 12: NPOND
+     &    'NAME OF THE PAIRED STORAGE POND ' /)   ! 12: NPOND(2)
 !
         TYPE(OBJ_OBSTACLE) :: GEO
         TYPE(OBJ_VARIABLES) :: VAR
@@ -312,7 +318,7 @@
                       SUBROUTINE READ_FIC_WEI_SETTINGS
 !                     ********************************
 !
-     &( IFIC,J,IERR )
+     &( IFIC,J )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -331,7 +337,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IFIC    |-->| UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
 !| J       |-->| ID NUMBER OF THE OBSTACLE
-!| IERR    |<--| ERROR CODE IN CASE OF TROUBLES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -339,7 +344,6 @@
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) ::  IFIC, J
-      INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
       CHARACTER(LEN=2500) :: STRING
@@ -360,7 +364,7 @@
       OBS_WEI(J)%GEO%NLAX = 5
       OBS_WEI(J)%GEO%EINF = OBS_WEI(J)%GEO%EPAI
       OBS_WEI(J)%NPOND = ''
-      OBS_WEI(J)%GEO%ISPOND = .FALSE.
+      OBS_WEI(J)%GEO%PONDID = 0
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -426,17 +430,47 @@
       ELSEIF( K.EQ.11 ) THEN
         READ(STRING(K3:K4),*) OBS_WEI(J)%GEO%EINF
       ELSEIF( K.EQ.12 ) THEN
-        OBS_WEI(J)%NPOND(1:) = STRING(K3:K4)
-        OBS_WEI(J)%GEO%ISPOND = .TRUE.
+!       PARSE ARRAY OF ';'-SEPARATED STRINGS
+!       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
+        I = 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
+        K0 = K1
+        IF( K1.LT.K2 ) THEN
+          I = I + 1
+          STRING(K1:K1) = ' '
+          K0 = INDEX(STRING(K1+1:K4+1), ';') + K1
+        ENDIF
+        IF( K0.LT.K2 ) GOTO 101
+        K1 = VERIFY(STRING(K1:K4), ' ') + K1-1
+!       2. READ SINGLE OR PAIRED VALUES
+        IF( I.EQ.1 ) THEN
+!         STILL TO CHECK WHICH ONE
+          OBS_WEI(J)%NPOND(1)(1:) = TRIM(STRING(K3:K4))
+          OBS_WEI(J)%GEO%PONDID = -1
+        ELSE
+!         BOTH ARE PONDS
+          OBS_WEI(J)%NPOND(1)(1:) = TRIM(STRING(K3:K1-1))
+          OBS_WEI(J)%NPOND(2)(1:) = TRIM(STRING(K1:K4))
+          OBS_WEI(J)%GEO%PONDID = -2
+        ENDIF
       ELSE
-        BACKSPACE(IFIC)
-        RETURN
+        GOTO 201
       ENDIF
 !
       GOTO 100
 !
+ 101  CONTINUE
+      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_WEI_SETTINGS'
+      WRITE(LU,*) '    THE WEIR DEFINITION IS EXPECTING SINGLE'
+      WRITE(LU,*) '    OR PAIRED VALUES, WHICH IS NOT THE CASE FOR'
+      WRITE(LU,*) '    THIS KEYWORD : ',STRING(K3:K4)
+      CALL PLANTE(1)
+      STOP
+!
  201  CONTINUE
-      IERR = -1
+      BACKSPACE(IFIC)
 !
 !----------------------------------------------------------------------
 !
@@ -507,7 +541,7 @@
 !       ~~~> UPSTREAM AND DOWNSTREAM LEVELS AND DYNAMIC LOADS
         PU = GEO%PAIRS(JPAIR)%PU
         IF( PU.EQ.0 ) THEN
-          HU = S_SMOOTH( 0,VAR%H,NT,GEO )
+          HU = OBS_PND(GEO%PONDID(1))%WLVL
           UU = 0.D0
           VU = 0.D0
         ELSE
@@ -519,7 +553,7 @@
 !
         PD = GEO%PAIRS(JPAIR)%PD
         IF( PD.EQ.0 ) THEN
-          HD = S_SMOOTH( 0,VAR%H,NT,GEO )
+          HD = OBS_PND(GEO%PONDID(2))%WLVL
           UD = 0.D0
           VD = 0.D0
         ELSE
@@ -535,15 +569,24 @@
         WIDTH = GEO%PAIRS(JPAIR)%WIDTH
         YP = GEO%PAIRS(JPAIR)%DATUM
 !
+!     _________________________________________________________________
+!
 !       ~~~> TARGET DISCHARGE
         QIJ = GET_WEI_HYDRAULICS( AT,LT,GRAV,GEO%OBJ,YP,HU,HD,UVU,UVD )
         QIJ = T_SMOOTH( QIJ,JPAIR,'   ',GEO )
+!        IF( GEO%NPAIRS.EQ.1 ) THEN
+!           WRITE(*,*) HU,HD,WIDTH,YP,QIJ
+!           CALL PLANTE(1)
+!           STOP
+!        ENDIF
+!
+!     _________________________________________________________________
 !
 !       ~~~> APPLY CHANGES TO THE CONTINUITY SOURCE TERMS
         IF( PU.EQ.0 ) THEN
-          GEO%POND%SUMV = GEO%POND%SUMV - QIJ*WIDTH*DT
+          OBS_PND(GEO%PONDID(1))%SUMV =
+     &      OBS_PND(GEO%PONDID(1))%SUMV - QIJ*WIDTH*DT
         ELSE
-!          IF( GEO%NMATES.GT.0 ) THEN
           IMATE = 0
           DO K = 1,GEO%NMATES
             IF( GEO%MATES(K)%PM.EQ.PU ) IMATE = K
@@ -559,7 +602,8 @@
           ENDIF
         ENDIF
         IF( PD.EQ.0 ) THEN
-          GEO%POND%SUMV = GEO%POND%SUMV + QIJ*WIDTH*DT
+          OBS_PND(GEO%PONDID(2))%SUMV =
+     &      OBS_PND(GEO%PONDID(2))%SUMV + QIJ*WIDTH*DT
         ELSE
           IMATE = 0
           DO K = 1,GEO%NMATES
@@ -638,8 +682,8 @@
       DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TSCEXP
 !
-      INTEGER JPAIR,ITRAC
-      INTEGER JPOIN,KPOIN,WAVE, PU,PD,PC, K,IPU,IPD,IMATE
+      INTEGER JPOIN,KPOIN,WAVE, JPAIR,ITRAC
+      INTEGER IA,IB, PU,PD,PC, K,IPU,IPD,IMATE
       DOUBLE PRECISION QIJ,TIJ,WIDTH
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -658,31 +702,43 @@
 !
 !       ~~~> NODE NUMBERS ON THE LOCAL MESH DEPENDING ON THE FLUX
         IF( QIJ.GE.0.D0 ) THEN
+          IA = 1
           PU = GEO%PAIRS(JPAIR)%PU
+          IB = 2
           PD = GEO%PAIRS(JPAIR)%PD
         ELSE
+          IA = 2
           PU = GEO%PAIRS(JPAIR)%PD
+          IB = 1
           PD = GEO%PAIRS(JPAIR)%PU
         ENDIF
         IPU = 0
         IPD = 0
-        DO K = 1,GEO%NMATES
-          IF( GEO%MATES(K)%PM.EQ.PU ) IPU = K
-          IF( GEO%MATES(K)%PM.EQ.PD ) IPD = K
-        ENDDO
-!
-        PC = (PU-1)*VAR%NTRAC
+        IF( (PU+PD).GT.0 ) THEN
+          DO K = 1,GEO%NMATES
+            IF( GEO%MATES(K)%PM.EQ.PU ) IPU = K
+            IF( GEO%MATES(K)%PM.EQ.PD ) IPD = K
+          ENDDO
+        ENDIF
 !
 !     _________________________________________________________________
 !
 !       ~~~> APPLY CHANGES TO THE DOWNSTREAM MASS CONSERVATION TERMS
-        IF( PD.EQ.0 ) THEN
+        IF( PU.EQ.0 .AND. PD.EQ.0 ) THEN
+!         > DOWNSTREAM AND UPSTREAM ARE PONDS
+          DO ITRAC = 1,VAR%NTRAC
+            OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) =
+     &        OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) +
+     &        OBS_PND(GEO%PONDID(IA))%T(ITRAC)*DABS(QIJ)*WIDTH*DT
+          ENDDO
+        ELSEIF( PD.EQ.0 ) THEN
 !       > DOWNSTREAM IS A POND
           DO ITRAC = 1,VAR%NTRAC
             DO JPOIN = 1,GEO%MATES(IPU)%DIMS
               IMATE = GEO%MATES(IPU)%S(JPOIN)
               PC = (IMATE-1)*VAR%NTRAC
-              GEO%POND%SUMT(ITRAC) = GEO%POND%SUMT(ITRAC) +
+              OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) =
+     &          OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) +
      &          VAR%T(PC+ITRAC)*DABS(QIJ)*WIDTH*DT *
      &          GEO%SURFAC(IMATE)/GEO%MATES(IPU)%SUMA
             ENDDO
@@ -695,7 +751,8 @@
               IF( GEO%IPID(IMATE).EQ.IPID ) THEN
                 KPOIN = GEO%IPOIN(IMATE)
                 TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &            TSCEXP%ADR(ITRAC)%P%R(KPOIN) + GEO%POND%T(ITRAC)
+     &            TSCEXP%ADR(ITRAC)%P%R(KPOIN) +
+     &            OBS_PND(GEO%PONDID(IA))%T(ITRAC)
               ENDIF
             ENDDO
           ENDDO
@@ -729,8 +786,9 @@
 !
         IF( PU.EQ.0 ) THEN
           DO ITRAC = 1,VAR%NTRAC
-            GEO%POND%SUMT(ITRAC) = GEO%POND%SUMT(ITRAC) -
-     &        GEO%POND%T(ITRAC)*DABS(QIJ)*WIDTH*DT
+            OBS_PND(GEO%PONDID(IA))%SUMT(ITRAC) =
+     &        OBS_PND(GEO%PONDID(IA))%SUMT(ITRAC) -
+     &        OBS_PND(GEO%PONDID(IA))%T(ITRAC)*DABS(QIJ)*WIDTH*DT
           ENDDO
         ENDIF
 !     _________________________________________________________________

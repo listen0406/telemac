@@ -23,6 +23,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF_DEF, ONLY : IPID
+      USE OBS_POND
       USE OBS_GEOMETRY, ONLY :
      &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
@@ -64,7 +65,7 @@
                       SUBROUTINE READ_FIC_CTR_SETTINGS
 !                     ********************************
 !
-     &( IFIC,J,IERR )
+     &( IFIC,J )
 !
 !**********************************************************************
 ! BIEF   V8P5
@@ -83,7 +84,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IFIC    |-->| UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
 !| J       |-->| ID NUMBER OF THE OBSTACLE
-!| IERR    |<--| ERROR CODE IN CASE OF TROUBLES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -91,7 +91,6 @@
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) ::  IFIC, J
-      INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
       CHARACTER(LEN=2500) :: STRING
@@ -158,14 +157,13 @@
       ELSEIF( K.EQ.5 ) THEN
         READ(STRING(K3:K4),*) OBS_CTR(J)%GEO%CTRLS%CTRLR
       ELSE
-        BACKSPACE(IFIC)
-        RETURN
+        GOTO 201
       ENDIF
 !
       GOTO 100
 !
  201  CONTINUE
-      IERR = -1
+      BACKSPACE(IFIC)
 !
 !----------------------------------------------------------------------
 !
