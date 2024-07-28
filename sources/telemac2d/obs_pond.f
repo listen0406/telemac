@@ -59,7 +59,7 @@
 !     SAVED ARRAY OF CONTROL LOCATIONS (OBJ_CTRL)
 !
       INTEGER N_PONDS
-      TYPE(OBJ_POND), TARGET, ALLOCATABLE, DIMENSION(:) :: OBS_PND
+      TYPE(OBJ_POND), ALLOCATABLE, DIMENSION(:) :: OBS_PND
 !
 !======================================================================
 !
@@ -71,7 +71,7 @@
                       SUBROUTINE READ_FIC_PND_SETTINGS
 !                     ********************************
 !
-     &( IFIC,J,IERR )
+     &( IFIC,J )
 !
 !**********************************************************************
 ! BIEF   V8P5
@@ -90,7 +90,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IFIC    |-->| UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
 !| J       |-->| ID NUMBER OF THE OBSTACLE
-!| IERR    |<--| ERROR CODE IN CASE OF TROUBLES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -98,7 +97,6 @@
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) ::  IFIC, J
-      INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
       CHARACTER(LEN=2500) :: STRING
@@ -214,8 +212,7 @@
         ALLOCATE(OBS_PND(J)%V(OBS_PND(J)%NLVEL))
         READ(STRING(K3:K4),*) OBS_PND(J)%V(:)
       ELSE
-        BACKSPACE(IFIC)
-        RETURN
+        GOTO 201
       ENDIF
 !
       GOTO 100
@@ -235,6 +232,7 @@
       STOP
 !
  201  CONTINUE
+      BACKSPACE(IFIC)
 !     _________________________________________________________________
 !     SET THE INITIAL STORAGE VALUE
       IF( ALLOCATED(OBS_PND(J)%V) .AND. ALLOCATED(OBS_PND(J)%H) ) THEN
@@ -264,8 +262,6 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-!
-      IERR = -1
 !
 !----------------------------------------------------------------------
 !

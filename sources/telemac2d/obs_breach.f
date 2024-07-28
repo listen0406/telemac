@@ -31,6 +31,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF_DEF, ONLY : IPID, BIEF_OBJ
+      USE OBS_POND
       USE OBS_GEOMETRY, ONLY :
      &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
@@ -75,7 +76,7 @@
 !
         INTEGER OLAW,OINI,OLAT
         DOUBLE PRECISION ATINI,SLINI,POSITION,DURATION,ZFEND
-        CHARACTER(LEN=32) NPOND
+        CHARACTER(LEN=32) NPOND(2)
 !
         INTEGER :: NWORD = 12
         CHARACTER(LEN=32) :: KWORD(12) = (/
@@ -90,7 +91,7 @@
      &    'TIME RELAXATION FACTOR          ' ,    !  9: GEO%ALAX
      &    'NUMBER OF RELAXATION STEPS      ' ,    ! 10: GEO%NLAX
      &    'DISTANCE OF INFLUENCE           ' ,    ! 11: GEO%EINF
-     &    'NAME OF THE PAIRED STORAGE POND ' /)   ! 12: NPOND
+     &    'NAME OF THE PAIRED STORAGE POND ' /)   ! 12: NPOND(2)
 !
         TYPE(OBJ_OBSTACLE) :: GEO
         TYPE(OBJ_VARIABLES) :: VAR
@@ -162,7 +163,7 @@
                       SUBROUTINE READ_FIC_BRC_SETTINGS
 !                     ********************************
 !
-     &( IFIC,J,IERR )
+     &( IFIC,J )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -189,7 +190,6 @@
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) ::  IFIC, J
-      INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
       CHARACTER*2500 STRING
@@ -210,7 +210,7 @@
       OBS_BRC(J)%GEO%NLAX = 4
       OBS_BRC(J)%GEO%EINF = OBS_BRC(J)%GEO%EPAI
       OBS_BRC(J)%NPOND = ''
-      OBS_BRC(J)%GEO%ISPOND = .FALSE.
+      OBS_BRC(J)%GEO%PONDID = 0
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -276,16 +276,47 @@
       ELSEIF( K.EQ.11 ) THEN
         READ(STRING(K3:K4),*) OBS_BRC(J)%GEO%EINF
       ELSEIF( K.EQ.12 ) THEN
-        READ(STRING(K3:K4),*) OBS_BRC(J)%NPOND
+!       PARSE ARRAY OF ';'-SEPARATED STRINGS
+!       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
+        I = 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
+        K0 = K1
+        IF( K1.LT.K2 ) THEN
+          I = I + 1
+          STRING(K1:K1) = ' '
+          K0 = INDEX(STRING(K1+1:K4+1), ';') + K1
+        ENDIF
+        IF( K0.LT.K2 ) GOTO 101
+        K1 = VERIFY(STRING(K1:K4), ' ') + K1-1
+!       2. READ SINGLE OR PAIRED VALUES
+        IF( I.EQ.1 ) THEN
+!         STILL TO CHECK WHICH ONE
+          OBS_BRC(J)%NPOND(1)(1:) = TRIM(STRING(K3:K4))
+          OBS_BRC(J)%GEO%PONDID = -1
+        ELSE
+!         BOTH ARE PONDS
+          OBS_BRC(J)%NPOND(1)(1:) = TRIM(STRING(K3:K1-1))
+          OBS_BRC(J)%NPOND(2)(1:) = TRIM(STRING(K1:K4))
+          OBS_BRC(J)%GEO%PONDID = -2
+        ENDIF
       ELSE
-        BACKSPACE(IFIC)
-        RETURN
+        GOTO 201
       ENDIF
 !
       GOTO 100
 !
+ 101  CONTINUE
+      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_CVT_SETTINGS'
+      WRITE(LU,*) '    THE BREACH DEFINITION IS EXPECTING SINGLE'
+      WRITE(LU,*) '    OR PAIRED VALUES, WHICH IS NOT THE CASE FOR'
+      WRITE(LU,*) '    THIS KEYWORD : ',STRING(K3:K4)
+      CALL PLANTE(1)
+      STOP
+!
  201  CONTINUE
-      IERR = -1
+      BACKSPACE(IFIC)
 !
 !----------------------------------------------------------------------
 !

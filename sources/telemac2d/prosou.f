@@ -198,11 +198,11 @@
      &                                   IELMU,T,ACCROF,RUNOFFOPT,AMC,
      &                                   T2DFO2,ZF,ZFSLOP,FAIRACCU,KS,
      &                                   PROSOU_DEJALU,KFROT,T4,T5,T6,
-     &                                   ACCINF,T8,T9,T10,T11
+     &                                   ACCINF,T8,T9,T10,T11,MSKOBS
       USE INTERFACE_TELEMAC2D, EX_PROSOU => PROSOU
       USE M_COUPLING_ESTEL3D
       USE INTERFACE_HERMES
-      USE OBSTACLES
+      USE OBSTACLES, ONLY : GET_OBS_FLOWRATE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -836,12 +836,14 @@
 !    OBSTACLES
 !
 !     TEST ON OBSTACLE DIMENSION TO SET YASMH AND YASMO
-      YASMH = .TRUE.
-      CALL GET_OBS_FLOWRATE( SMH,FU,FV,GRAV,NPOIN,AT,LT,DT )
-      IF(NCSIZE.GT.1) THEN
-        CALL PARCOM(SMH,2,MESH)
-!       TODO: CALL PARCOM(FU,2,MESH)
-!       TODO: CALL PARCOM(FU,2,MESH)
+      IF( MSKOBS ) THEN
+        YASMH = .TRUE.
+        CALL GET_OBS_FLOWRATE( SMH,FU,FV,GRAV,NPOIN,AT,LT,DT )
+        IF(NCSIZE.GT.1) THEN
+          CALL PARCOM(SMH,2,MESH)
+!         TODO: CALL PARCOM(FU,2,MESH)
+!         TODO: CALL PARCOM(FU,2,MESH)
+        ENDIF
       ENDIF
 !
 !=======================================================================

@@ -31,6 +31,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF_DEF, ONLY : IPID, BIEF_OBJ
+      USE OBS_POND
       USE OBS_GEOMETRY, ONLY :
      &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
@@ -48,7 +49,7 @@
 !
         INTEGER OLAW,DLAW
         DOUBLE PRECISION YS,YP,YD,YT, ALPHA,THETA,GAMMA
-        CHARACTER(LEN=32) NPOND
+        CHARACTER(LEN=32) NPOND(2)
 !
         LOGICAL AREACURVE
 !
@@ -59,7 +60,7 @@
      &    'TIME RELAXATION FACTOR          ' ,    !  3: GEO%ALAX
      &    'NUMBER OF RELAXATION STEPS      ' ,    !  4: GEO%NLAX
      &    'DISTANCE OF INFLUENCE           ' ,    !  5: GEO%EINF
-     &    'NAME OF THE PAIRED STORAGE POND ' /)   !  6: NPOND
+     &    'NAME OF THE PAIRED STORAGE POND ' /)   !  6: NPOND(2)
 !
         TYPE(OBJ_OBSTACLE) :: GEO
         TYPE(OBJ_VARIABLES) :: VAR
@@ -197,7 +198,7 @@
                       SUBROUTINE READ_FIC_TBI_SETTINGS
 !                     ********************************
 !
-     &( IFIC,J,IERR )
+     &( IFIC,J )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -216,7 +217,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IFIC    |-->| UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
 !| J       |-->| ID NUMBER OF THE OBSTACLE
-!| IERR    |<--| ERROR CODE IN CASE OF TROUBLES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -224,7 +224,6 @@
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) ::  IFIC, J
-      INTEGER, INTENT(INOUT) :: IERR
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
       CHARACTER(LEN=2500) :: STRING
@@ -243,7 +242,7 @@
       OBS_TBI(J)%GEO%NLAX = 4
       OBS_TBI(J)%GEO%EINF = OBS_TBI(J)%GEO%EPAI
       OBS_TBI(J)%NPOND = ''
-      OBS_TBI(J)%GEO%ISPOND = .FALSE.
+      OBS_TBI(J)%GEO%PONDID = 0
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -305,16 +304,47 @@
       ELSEIF( K.EQ.9 ) THEN
         READ(STRING(K3:K4),*) OBS_TBI(J)%GEO%EINF
       ELSEIF( K.EQ.10 ) THEN
-        READ(STRING(K3:K4),*) OBS_TBI(J)%NPOND
+!       PARSE ARRAY OF ';'-SEPARATED STRINGS
+!       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
+        I = 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
+        K0 = K1
+        IF( K1.LT.K2 ) THEN
+          I = I + 1
+          STRING(K1:K1) = ' '
+          K0 = INDEX(STRING(K1+1:K4+1), ';') + K1
+        ENDIF
+        IF( K0.LT.K2 ) GOTO 101
+        K1 = VERIFY(STRING(K1:K4), ' ') + K1-1
+!       2. READ SINGLE OR PAIRED VALUES
+        IF( I.EQ.1 ) THEN
+!         STILL TO CHECK WHICH ONE
+          OBS_TBI(J)%NPOND(1)(1:) = TRIM(STRING(K3:K4))
+          OBS_TBI(J)%GEO%PONDID = -1
+        ELSE
+!         BOTH ARE PONDS
+          OBS_TBI(J)%NPOND(1)(1:) = TRIM(STRING(K3:K1-1))
+          OBS_TBI(J)%NPOND(2)(1:) = TRIM(STRING(K1:K4))
+          OBS_TBI(J)%GEO%PONDID = -2
+        ENDIF
       ELSE
-        BACKSPACE(IFIC)
-        RETURN
+        GOTO 201
       ENDIF
 !
       GOTO 100
 !
+ 101  CONTINUE
+      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_TBI_SETTINGS'
+      WRITE(LU,*) '    THE SLUICE DEFINITION IS EXPECTING SINGLE'
+      WRITE(LU,*) '    OR PAIRED VALUES, WHICH IS NOT THE CASE FOR'
+      WRITE(LU,*) '    THIS KEYWORD : ',STRING(K3:K4)
+      CALL PLANTE(1)
+      STOP
+!
  201  CONTINUE
-      IERR = -1
+      BACKSPACE(IFIC)
 !
 !----------------------------------------------------------------------
 !

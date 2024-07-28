@@ -6,7 +6,7 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-TITLE = 'MERSEY BARAGE WITH WALL, SLUICES AND TURBINES'
+TITLE = 'MERSEY BARRAGE WITH WALL, SLUICES AND TURBINES'
 /
 GEOMETRY FILE                   = geo_mersey.slf
 BOUNDARY CONDITIONS FILE        = geo_mersey.cli
@@ -44,7 +44,6 @@ PRESCRIBED ELEVATIONS           = 0.
 /  OBSTACLES
 /----------------------------------------------
 /
-ELEMENTS MASKED BY USER              = YES
 FILE OF SETTINGS FOR THE OBSTACLES   = obs-mersey.ctr
 FILE OF GEOMETRIES FOR THE OBSTACLES = obs-mersey.i2s
 /

@@ -240,7 +240,7 @@
       TYPE(BIEF_MESH), INTENT(IN)   :: MESH
       INTEGER, INTENT(IN) :: NPLAN,NTRAC
 !
-      INTEGER J,I,IP
+      INTEGER I,J,K,IP(2)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -284,22 +284,31 @@
           CALL ALLOBS_VARIABLE( OBS_BRC(J)%VAR,OBS_BRC(J)%GEO%NPOIN,
      &                          MESH%NPOIN,NPLAN,NTRAC )
 !
-          IF( OBS_BRC(J)%GEO%ISPOND ) THEN
-            IP = 0
-            DO I = 1,N_PONDS
-              IF( OBS_BRC(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP = I
+          IP = OBS_BRC(J)%GEO%PONDID
+          IF( MIN( IP(1),IP(2) ).EQ.-2 ) THEN
+            DO K = 1,2
+              DO I = 1,N_PONDS
+                IF( OBS_BRC(J)%NPOND(K).EQ.OBS_PND(I)%NAME ) IP(K) = I
+              ENDDO
             ENDDO
-            IF( IP.NE.0 ) THEN
-              OBS_BRC(J)%GEO%POND => OBS_PND(IP)
-            ELSE
+          ELSEIF( MIN( IP(1),IP(2) ).EQ.-1 ) THEN
+!           BOTH REFERENCES SET TO THE SAME POND, BUT THAT IS ALRIGHT
+            IP = 0
+            DO K = 1,2
+              DO I = 1,N_PONDS
+                IF( OBS_BRC(J)%NPOND(1).EQ.OBS_PND(I)%NAME ) IP(K) = I
+              ENDDO
+            ENDDO
+          ENDIF
+          IF( MIN(IP(1),IP(2)).LT.0 ) THEN
       WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
       WRITE(LU,*) '    ',OBS_BRC(J)%GEO%NAME
-      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO A POND'
-      WRITE(LU,*) '    BUT I COULD NOT REFER TO IT'
+      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
+      WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
       CALL PLANTE(1)
       STOP
-            ENDIF
           ENDIF
+          OBS_BRC(J)%GEO%PONDID = IP
 !
         ENDDO
       ENDIF
@@ -313,22 +322,31 @@
           CALL ALLOBS_VARIABLE( OBS_SLU(J)%VAR,OBS_SLU(J)%GEO%NPOIN,
      &                          MESH%NPOIN,NPLAN,NTRAC )
 !
-          IF( OBS_SLU(J)%GEO%ISPOND ) THEN
-            IP = 0
-            DO I = 1,N_PONDS
-              IF( OBS_SLU(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP = I
+          IP = OBS_SLU(J)%GEO%PONDID
+          IF( MIN( IP(1),IP(2) ).EQ.-2 ) THEN
+            DO K = 1,2
+              DO I = 1,N_PONDS
+                IF( OBS_SLU(J)%NPOND(K).EQ.OBS_PND(I)%NAME ) IP(K) = I
+              ENDDO
             ENDDO
-            IF( IP.NE.0 ) THEN
-              OBS_SLU(J)%GEO%POND => OBS_PND(IP)
-            ELSE
+          ELSEIF( MIN( IP(1),IP(2) ).EQ.-1 ) THEN
+!           BOTH REFERENCES SET TO THE SAME POND, BUT THAT IS ALRIGHT
+            IP = 0
+            DO K = 1,2
+              DO I = 1,N_PONDS
+                IF( OBS_SLU(J)%NPOND(1).EQ.OBS_PND(I)%NAME ) IP(K) = I
+              ENDDO
+            ENDDO
+          ENDIF
+          IF( MIN(IP(1),IP(2)).LT.0 ) THEN
       WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
       WRITE(LU,*) '    ',OBS_SLU(J)%GEO%NAME
-      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO A POND'
-      WRITE(LU,*) '    BUT I COULD NOT REFER TO IT'
+      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
+      WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
       CALL PLANTE(1)
       STOP
-            ENDIF
           ENDIF
+          OBS_SLU(J)%GEO%PONDID = IP
 !
         ENDDO
       ENDIF
@@ -342,22 +360,31 @@
           CALL ALLOBS_VARIABLE( OBS_WEI(J)%VAR,OBS_WEI(J)%GEO%NPOIN,
      &                          MESH%NPOIN,NPLAN,NTRAC )
 !
-          IF( OBS_WEI(J)%GEO%ISPOND ) THEN
-            IP = 0
-            DO I = 1,N_PONDS
-              IF( OBS_WEI(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP = I
+          IP = OBS_WEI(J)%GEO%PONDID
+          IF( MIN( IP(1),IP(2) ).EQ.-2 ) THEN
+            DO K = 1,2
+              DO I = 1,N_PONDS
+                IF( OBS_WEI(J)%NPOND(K).EQ.OBS_PND(I)%NAME ) IP(K) = I
+              ENDDO
             ENDDO
-            IF( IP.NE.0 ) THEN
-              OBS_WEI(J)%GEO%POND => OBS_PND(IP)
-            ELSE
+          ELSEIF( MIN( IP(1),IP(2) ).EQ.-1 ) THEN
+!           BOTH REFERENCES SET TO THE SAME POND, BUT THAT IS ALRIGHT
+            IP = 0
+            DO K = 1,2
+              DO I = 1,N_PONDS
+                IF( OBS_WEI(J)%NPOND(1).EQ.OBS_PND(I)%NAME ) IP(K) = I
+              ENDDO
+            ENDDO
+          ENDIF
+          IF( MIN(IP(1),IP(2)).LT.0 ) THEN
       WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
       WRITE(LU,*) '    ',OBS_WEI(J)%GEO%NAME
-      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO A POND'
-      WRITE(LU,*) '    BUT I COULD NOT REFER TO IT'
+      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
+      WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
       CALL PLANTE(1)
       STOP
-            ENDIF
           ENDIF
+          OBS_WEI(J)%GEO%PONDID = IP
 !
         ENDDO
       ENDIF
@@ -371,52 +398,70 @@
           CALL ALLOBS_VARIABLE( OBS_BDG(J)%VAR,OBS_BDG(J)%GEO%NPOIN,
      &                          MESH%NPOIN,NPLAN,NTRAC )
 !
-          IF( OBS_BDG(J)%GEO%ISPOND ) THEN
-            IP = 0
-            DO I = 1,N_PONDS
-              IF( OBS_BDG(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP = I
+          IP = OBS_BDG(J)%GEO%PONDID
+          IF( MIN( IP(1),IP(2) ).EQ.-2 ) THEN
+            DO K = 1,2
+              DO I = 1,N_PONDS
+                IF( OBS_BDG(J)%NPOND(K).EQ.OBS_PND(I)%NAME ) IP(K) = I
+              ENDDO
             ENDDO
-            IF( IP.NE.0 ) THEN
-              OBS_BDG(J)%GEO%POND => OBS_PND(IP)
-            ELSE
+          ELSEIF( MIN( IP(1),IP(2) ).EQ.-1 ) THEN
+!           BOTH REFERENCES SET TO THE SAME POND, BUT THAT IS ALRIGHT
+            IP = 0
+            DO K = 1,2
+              DO I = 1,N_PONDS
+                IF( OBS_BDG(J)%NPOND(1).EQ.OBS_PND(I)%NAME ) IP(K) = I
+              ENDDO
+            ENDDO
+          ENDIF
+          IF( MIN(IP(1),IP(2)).LT.0 ) THEN
       WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
       WRITE(LU,*) '    ',OBS_BDG(J)%GEO%NAME
-      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO A POND'
-      WRITE(LU,*) '    BUT I COULD NOT REFER TO IT'
+      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
+      WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
       CALL PLANTE(1)
       STOP
-            ENDIF
           ENDIF
+          OBS_BDG(J)%GEO%PONDID = IP
 !
         ENDDO
       ENDIF
 !
 !      IF( N_TIDALBARS.GT.0 ) THEN
 !        DO J = 1,N_TIDALBARS
-!
+!!
 !          CALL SET_OBJ_PROPERTY( OBS_TBA(J)%GEO,SURF,MESH,.FALSE. )
-!
+!!
 !          OBS_TBA(J)%VAR%DEJA = .FALSE.
 !          CALL ALLOBS_VARIABLE( OBS_TBA(J)%VAR,OBS_TBA(J)%GEO%NPOIN,
 !     &                          MESH%NPOIN,NPLAN,NTRAC )
-!
-!          IF( OBS_TBA(J)%GEO%ISPOND ) THEN
-!            IP = 0
-!            DO I = 1,N_PONDS
-!              IF( OBS_TBA(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP = I
+!!
+!          IP = OBS_TBA(J)%GEO%PONDID
+!          IF( MIN( IP(1),IP(2) ).EQ.-2 ) THEN
+!            DO K = 1,2
+!              DO I = 1,N_PONDS
+!                IF( OBS_TBA(J)%NPOND(K).EQ.OBS_PND(I)%NAME ) IP(K) = I
+!              ENDDO
 !            ENDDO
-!            IF( IP.NE.0 ) THEN
-!              OBS_TBA(J)%GEO%POND => OBS_PND(IP)
-!            ELSE
+!          ELSEIF( MIN( IP(1),IP(2) ).EQ.-1 ) THEN
+!!           BOTH REFERENCES SET TO THE SAME POND, BUT THAT IS ALRIGHT
+!            IP = 0
+!            DO K = 1,2
+!              DO I = 1,N_PONDS
+!                IF( OBS_TBA(J)%NPOND(1).EQ.OBS_PND(I)%NAME ) IP(K) = I
+!              ENDDO
+!            ENDDO
+!          ENDIF
+!          IF( MIN(IP(1),IP(2)).LT.0 ) THEN
 !      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
 !      WRITE(LU,*) '    ',OBS_TBA(J)%GEO%NAME
-!      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO A POND'
-!      WRITE(LU,*) '    BUT I COULD NOT REFER TO IT'
+!      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
+!      WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
 !      CALL PLANTE(1)
 !      STOP
-!            ENDIF
 !          ENDIF
-!
+!          OBS_TBA(J)%GEO%PONDID = IP
+!!
 !        ENDDO
 !      ENDIF
 !
@@ -453,52 +498,70 @@
           CALL ALLOBS_VARIABLE( OBS_CVT(J)%VAR,OBS_CVT(J)%GEO%NPOIN,
      &                          MESH%NPOIN,NPLAN,NTRAC )
 !
-          IF( OBS_CVT(J)%GEO%ISPOND ) THEN
-            IP = 0
-            DO I = 1,N_PONDS
-              IF( OBS_CVT(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP = I
+          IP = OBS_CVT(J)%GEO%PONDID
+          IF( MIN( IP(1),IP(2) ).EQ.-2 ) THEN
+            DO K = 1,2
+              DO I = 1,N_PONDS
+                IF( OBS_CVT(J)%NPOND(K).EQ.OBS_PND(I)%NAME ) IP(K) = I
+              ENDDO
             ENDDO
-            IF( IP.NE.0 ) THEN
-              OBS_CVT(J)%GEO%POND => OBS_PND(IP)
-            ELSE
+          ELSEIF( MIN( IP(1),IP(2) ).EQ.-1 ) THEN
+!           BOTH REFERENCES SET TO THE SAME POND, BUT THAT IS ALRIGHT
+            IP = 0
+            DO K = 1,2
+              DO I = 1,N_PONDS
+                IF( OBS_CVT(J)%NPOND(1).EQ.OBS_PND(I)%NAME ) IP(K) = I
+              ENDDO
+            ENDDO
+          ENDIF
+          IF( MIN(IP(1),IP(2)).LT.0 ) THEN
       WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
       WRITE(LU,*) '    ',OBS_CVT(J)%GEO%NAME
-      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO A POND'
-      WRITE(LU,*) '    BUT I COULD NOT REFER TO IT'
+      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
+      WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
       CALL PLANTE(1)
       STOP
-            ENDIF
           ENDIF
+          OBS_CVT(J)%GEO%PONDID = IP
 !
         ENDDO
       ENDIF
 !
 !      IF( N_BYPASSES.GT.0 ) THEN
 !        DO J = 1,N_BYPASSES
-!
+!!
 !          CALL SET_OBJ_PROPERTY( OBS_BPS(J)%GEO,SURF,MESH,.FALSE. )
-!
+!!
 !          OBS_BPS(J)%VAR%DEJA = .FALSE.
 !          CALL ALLOBS_VARIABLE( OBS_BPS(J)%VAR,OBS_BPS(J)%GEO%NPOIN,
 !     &                          MESH%NPOIN,NPLAN,NTRAC )
-!
-!          IF( OBS_BPS(J)%GEO%ISPOND ) THEN
-!            IP = 0
-!            DO I = 1,N_PONDS
-!              IF( OBS_BPS(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP = I
+!!
+!          IP = OBS_BPS(J)%GEO%PONDID
+!          IF( MIN( IP(1),IP(2) ).EQ.-2 ) THEN
+!            DO K = 1,2
+!              DO I = 1,N_PONDS
+!                IF( OBS_BPS(J)%NPOND(K).EQ.OBS_PND(I)%NAME ) IP(K) = I
+!              ENDDO
 !            ENDDO
-!            IF( IP.NE.0 ) THEN
-!              OBS_BPS(J)%GEO%POND => OBS_PND(IP)
-!            ELSE
+!          ELSEIF( MIN( IP(1),IP(2) ).EQ.-1 ) THEN
+!!           BOTH REFERENCES SET TO THE SAME POND, BUT THAT IS ALRIGHT
+!            IP = 0
+!            DO K = 1,2
+!              DO I = 1,N_PONDS
+!                IF( OBS_BPS(J)%NPOND(1).EQ.OBS_PND(I)%NAME ) IP(K) = I
+!              ENDDO
+!            ENDDO
+!          ENDIF
+!          IF( MIN(IP(1),IP(2)).LT.0 ) THEN
 !      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
 !      WRITE(LU,*) '    ',OBS_BPS(J)%GEO%NAME
-!      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO A POND'
-!      WRITE(LU,*) '    BUT I COULD NOT REFER TO IT'
+!      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
+!      WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
 !      CALL PLANTE(1)
 !      STOP
-!            ENDIF
 !          ENDIF
-!
+!          OBS_BPS(J)%GEO%PONDID = IP
+!!
 !        ENDDO
 !      ENDIF
 !
@@ -511,22 +574,31 @@
 !          CALL ALLOBS_VARIABLE( OBS_TBI(J)%VAR,OBS_BPS(J)%GEO%NPOIN,
 !     &                          MESH%NPOIN,NPLAN,NTRAC )
 !
-!          IF( OBS_TBI(J)%GEO%ISPOND ) THEN
-!            IP = 0
-!            DO I = 1,N_PONDS
-!              IF( OBS_TBI(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP = I
+!          IP = OBS_TBI(J)%GEO%PONDID
+!          IF( MIN( IP(1),IP(2) ).EQ.-2 ) THEN
+!            DO K = 1,2
+!              DO I = 1,N_PONDS
+!                IF( OBS_TBI(J)%NPOND(K).EQ.OBS_PND(I)%NAME ) IP(K) = I
+!              ENDDO
 !            ENDDO
-!            IF( IP.NE.0 ) THEN
-!              OBS_TBI(J)%GEO%POND => OBS_PND(IP)
-!            ELSE
+!          ELSEIF( MIN( IP(1),IP(2) ).EQ.-1 ) THEN
+!!           BOTH REFERENCES SET TO THE SAME POND, BUT THAT IS ALRIGHT
+!            IP = 0
+!            DO K = 1,2
+!              DO I = 1,N_PONDS
+!                IF( OBS_TBI(J)%NPOND(1).EQ.OBS_PND(I)%NAME ) IP(K) = I
+!              ENDDO
+!            ENDDO
+!          ENDIF
+!          IF( MIN(IP(1),IP(2)).LT.0 ) THEN
 !      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
 !      WRITE(LU,*) '    ',OBS_TBI(J)%GEO%NAME
-!      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO A POND'
-!      WRITE(LU,*) '    BUT I COULD NOT REFER TO IT'
+!      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
+!      WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
 !      CALL PLANTE(1)
 !      STOP
-!            ENDIF
 !          ENDIF
+!          OBS_TBI(J)%GEO%PONDID = IP
 !
 !        ENDDO
 !      ENDIF
@@ -1294,7 +1366,7 @@
           IF( OBS_BRC(I_BRC)%GEO%OID.EQ.0 ) GOTO 502
           OBS_BRC(I_BRC)%GEO%OBJ = I_BRC
 !         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
-!          CALL READ_FIC_BRC_SETTINGS(IFIC,I_BRC,IERR)
+!          CALL READ_FIC_BRC_SETTINGS(IFIC,I_BRC)
 !
         ELSEIF( STRING(K1+12:K2).EQ.'SLUICE' ) THEN
           IF( N_SLUICES.EQ.0 .OR. I_SLU.GT.N_SLUICES ) GOTO 501
@@ -1314,7 +1386,7 @@
           IF( OBS_SLU(I_SLU)%GEO%OID .EQ. 0 ) GOTO 502
           OBS_SLU(I_SLU)%GEO%OBJ = I_SLU
 !         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
-          CALL READ_FIC_SLU_SETTINGS(IFIC,I_SLU,IERR)
+          CALL READ_FIC_SLU_SETTINGS(IFIC,I_SLU)
 !
         ELSEIF( STRING(K1+12:K2).EQ.'WEIR' ) THEN
           IF( N_WEIRS.EQ.0 .OR. I_WEI.GT.N_WEIRS ) GOTO 501
@@ -1334,7 +1406,7 @@
           IF( OBS_WEI(I_WEI)%GEO%OID .EQ. 0 ) GOTO 502
           OBS_WEI(I_WEI)%GEO%OBJ = I_WEI
 !         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
-          CALL READ_FIC_WEI_SETTINGS(IFIC,I_WEI,IERR)
+          CALL READ_FIC_WEI_SETTINGS(IFIC,I_WEI)
 !
         ELSEIF( STRING(K1+12:K2).EQ.'BRIDGE' ) THEN
           IF( N_BRIDGES.EQ.0 .OR. I_BDG.GT.N_BRIDGES ) GOTO 501
@@ -1354,7 +1426,7 @@
           IF( OBS_BDG(I_BDG)%GEO%OID .EQ. 0 ) GOTO 502
           OBS_BDG(I_BDG)%GEO%OBJ = I_BDG
 !         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
-!          CALL READ_FIC_BDG_SETTINGS(IFIC,I_BDG,IERR)
+!          CALL READ_FIC_BDG_SETTINGS(IFIC,I_BDG)
 !
         ELSEIF( STRING(K1+12:K2).EQ.'CLOSURE' ) THEN
           IF( N_CLOSURES.EQ.0 .OR. I_CLS.GT.N_CLOSURES ) GOTO 501
@@ -1373,7 +1445,7 @@
           IF( OBS_CLS(I_CLS)%GEO%OID .EQ. 0 ) GOTO 502
           OBS_CLS(I_CLS)%GEO%OBJ = I_CLS
 !         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
-          CALL READ_FIC_CLS_SETTINGS(IFIC,I_CLS,IERR)
+          CALL READ_FIC_CLS_SETTINGS(IFIC,I_CLS)
 !
 !        ELSEIF( STRING(K1+12:K2).EQ.'TIDALBAR' ) THEN
 !          IF( N_TIDALBARS.EQ.0 .OR. I_TBA.GT.N_TIDALBARS ) GOTO 501
@@ -1393,7 +1465,7 @@
 !          IF( OBS_TBA(I_TBA)%GEO%OID .EQ. 0 ) GOTO 502
 !          OBS_TBA(I_TBA)%GEO%OBJ = I_TBA
 !         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
-!          CALL READ_FIC_TBA_SETTINGS(IFIC,I_TBA,IERR)
+!          CALL READ_FIC_TBA_SETTINGS(IFIC,I_TBA)
 !
         ELSEIF( STRING(K1+12:K2).EQ.'CONTROL LOCATION' ) THEN
           IF( N_CTRLLOCS.EQ.0 .OR. I_CTR.GT.N_CTRLLOCS ) GOTO 501
@@ -1402,7 +1474,7 @@
           OBS_CTR(I_CTR)%GEO%OBJ = I_CTR
           OBS_CTR(I_CTR)%GEO%NAME(1:) = STRING(K3:K4)
 !         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
-          CALL READ_FIC_CTR_SETTINGS(IFIC,I_CTR,IERR)
+          CALL READ_FIC_CTR_SETTINGS(IFIC,I_CTR)
 !
         ELSEIF( STRING(K1+12:K2).EQ.'POND' ) THEN
           IF( N_PONDS.EQ.0 .OR. I_PND.GT.N_PONDS ) GOTO 501
@@ -1416,7 +1488,7 @@
             ENDIF
           ENDDO
 !         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
-          CALL READ_FIC_PND_SETTINGS(IFIC,I_PND,IERR)
+          CALL READ_FIC_PND_SETTINGS(IFIC,I_PND)
 !
         ELSEIF( STRING(K1+12:K2).EQ.'CULVERT' ) THEN
           IF( N_CULVERTS.EQ.0 .OR. I_CVT.GT.N_CULVERTS ) GOTO 501
@@ -1437,7 +1509,7 @@
           IF( OBS_CVT(I_CVT)%GEO%OID .EQ. 0 ) GOTO 502
           OBS_CVT(I_CVT)%GEO%OBJ = I_CVT
 !         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
-          CALL READ_FIC_CVT_SETTINGS(IFIC,I_CVT,IERR)
+          CALL READ_FIC_CVT_SETTINGS(IFIC,I_CVT)
 !
 !        ELSEIF( STRING(K1+12:K2).EQ.'BYPASS' ) THEN
 !          IF( N_BYPASSES.EQ.0 .OR. I_BPS.GT.N_BYPASSES ) GOTO 501
@@ -1457,7 +1529,7 @@
 !          IF( OBS_BPS(I_BPS)%GEO%OID .EQ. 0 ) GOTO 502
 !          OBS_BPS(I_BPS)%GEO%OBJ = I_BPS
 !         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
-!          CALL READ_FIC_BPS_SETTINGS(IFIC,I_BPS,IERR)
+!          CALL READ_FIC_BPS_SETTINGS(IFIC,I_BPS)
 !
         ELSEIF( STRING(K1+12:K2).EQ.'TURBINE' ) THEN
           IF( N_TURBINES.EQ.0 .OR. I_TBI.GT.N_TURBINES ) GOTO 501
@@ -1477,7 +1549,7 @@
           IF( OBS_TBI(I_TBI)%GEO%OID .EQ. 0 ) GOTO 502
           OBS_TBI(I_TBI)%GEO%OBJ = I_TBI
 !         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
-!          CALL READ_FIC_TBI_SETTINGS(IFIC,I_TBI,IERR)
+!          CALL READ_FIC_TBI_SETTINGS(IFIC,I_TBI)
         ELSE
           WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_SETTINGS'
           WRITE(LU,*) '    COULD NOT RECOGNISE THE NAME OF THIS'
@@ -1489,9 +1561,9 @@
         RETURN
       ENDIF
 !
-      IF( IERR.LT.0 ) THEN
-        GOTO 201
-      ENDIF
+!      IF( IERR.LT.0 ) THEN
+!        GOTO 201
+!      ENDIF
       GOTO 100
 !
  501  CONTINUE
