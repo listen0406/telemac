@@ -525,7 +525,9 @@
 !
       INTEGER JPAIR,NT, K, IMATE
       INTEGER JPOIN,KPOIN,WAVE, PU,PD, N1LAX,N2LAX
-      DOUBLE PRECISION HU,HD,UU,UD,VU,VD,UVU,UVD, QIJ,WIDTH,YP,SUMQ
+      LOGICAL COMPUTE
+      DOUBLE PRECISION HU,HD,UU,UD,VU,VD,UVU,UVD,ZU,ZD
+      DOUBLE PRECISION QIJ,YP,SUMQ
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -533,6 +535,7 @@
       N1LAX = GEO%N1LAX
       N2LAX = GEO%N2LAX
       SUMQ = 0.D0
+      IF( GEO%NPOIN.GT.0 ) GEO%SUMQS = 0.D0
 !
       DO JPAIR = 1,GEO%NPAIRS
         WAVE = GEO%PAIRS(JPAIR)%WAVE
@@ -542,11 +545,13 @@
         PU = GEO%PAIRS(JPAIR)%PU
         IF( PU.EQ.0 ) THEN
           HU = OBS_PND(GEO%PONDID(1))%WLVL
+          ZU = 0.D0
           UU = 0.D0
           VU = 0.D0
         ELSE
           HU = S_SMOOTH( PU,VAR%H,NT,GEO )
      &         + S_SMOOTH( PU,VAR%ZF,NT,GEO )
+          ZU = VAR%ZF(PU)
           UU = S_SMOOTH( PU,VAR%U,NT,GEO )
           VU = S_SMOOTH( PU,VAR%V,NT,GEO )
         ENDIF
@@ -554,11 +559,13 @@
         PD = GEO%PAIRS(JPAIR)%PD
         IF( PD.EQ.0 ) THEN
           HD = OBS_PND(GEO%PONDID(2))%WLVL
+          ZD = 0.D0
           UD = 0.D0
           VD = 0.D0
         ELSE
           HD = S_SMOOTH( PD,VAR%H,NT,GEO )
      &           + S_SMOOTH( PD,VAR%ZF,NT,GEO )
+          ZD = VAR%ZF(PD)
           UD = S_SMOOTH( PD,VAR%U,NT,GEO )
           VD = S_SMOOTH( PD,VAR%V,NT,GEO )
         ENDIF
@@ -566,26 +573,35 @@
         UVU = ( UU**2+VU**2 )/( 2.D0*GRAV )
         UVD = ( UD**2+VD**2 )/( 2.D0*GRAV )
 !
-        WIDTH = GEO%PAIRS(JPAIR)%WIDTH
         YP = GEO%PAIRS(JPAIR)%DATUM
 !
+!       ~~~> HARSH CHECKING FOR CONSISTENCY OF LEVELS
+        COMPUTE = .TRUE.
+        IF( HU.GE.HD ) THEN
+          COMPUTE = COMPUTE.AND.( ZU.LT.(OBS_WEI(GEO%OBJ)%YS+YP) )
+        ENDIF
+        IF( HD.GE.HU ) THEN
+          COMPUTE = COMPUTE.AND.( ZD.LT.(OBS_WEI(GEO%OBJ)%YS+YP) )
+        ENDIF
 !     _________________________________________________________________
 !
 !       ~~~> TARGET DISCHARGE
-        QIJ = GET_WEI_HYDRAULICS( AT,LT,GRAV,GEO%OBJ,YP,HU,HD,UVU,UVD )
+        IF( COMPUTE ) THEN
+          QIJ = GET_WEI_HYDRAULICS
+     &      ( AT,LT,GRAV,GEO%OBJ,YP,HU,HD,UVU,UVD )
+        ELSE
+          QIJ = 0.D0
+        ENDIF
+        QIJ = QIJ * GEO%PAIRS(JPAIR)%WIDTH
         QIJ = T_SMOOTH( QIJ,JPAIR,'   ',GEO )
-!        IF( GEO%NPAIRS.EQ.1 ) THEN
-!           WRITE(*,*) HU,HD,WIDTH,YP,QIJ
-!           CALL PLANTE(1)
-!           STOP
-!        ENDIF
+        IF( ABS(QIJ).LT.1.D-13 ) CYCLE
 !
 !     _________________________________________________________________
 !
 !       ~~~> APPLY CHANGES TO THE CONTINUITY SOURCE TERMS
         IF( PU.EQ.0 ) THEN
           OBS_PND(GEO%PONDID(1))%SUMV =
-     &      OBS_PND(GEO%PONDID(1))%SUMV - QIJ*WIDTH*DT
+     &      OBS_PND(GEO%PONDID(1))%SUMV - QIJ*DT
         ELSE
           IMATE = 0
           DO K = 1,GEO%NMATES
@@ -596,14 +612,15 @@
               KPOIN = GEO%MATES(IMATE)%S(K)
               IF( GEO%IPID(KPOIN).EQ.IPID ) THEN
                 JPOIN = GEO%IPOIN(KPOIN)
-      SMH(JPOIN) = SMH(JPOIN) - QIJ*WIDTH / GEO%MATES(IMATE)%SUMA
+                SMH(JPOIN) = SMH(JPOIN) - QIJ / GEO%MATES(IMATE)%SUMA
               ENDIF
             ENDDO
+            GEO%SUMQS(PU) = GEO%SUMQS(PU) + ABS(QIJ)
           ENDIF
         ENDIF
         IF( PD.EQ.0 ) THEN
           OBS_PND(GEO%PONDID(2))%SUMV =
-     &      OBS_PND(GEO%PONDID(2))%SUMV + QIJ*WIDTH*DT
+     &      OBS_PND(GEO%PONDID(2))%SUMV + QIJ*DT
         ELSE
           IMATE = 0
           DO K = 1,GEO%NMATES
@@ -614,9 +631,10 @@
               KPOIN = GEO%MATES(IMATE)%S(K)
               IF( GEO%IPID(KPOIN).EQ.IPID ) THEN
                 JPOIN = GEO%IPOIN(KPOIN)
-      SMH(JPOIN) = SMH(JPOIN) + QIJ*WIDTH / GEO%MATES(IMATE)%SUMA
+                SMH(JPOIN) = SMH(JPOIN) + QIJ / GEO%MATES(IMATE)%SUMA
               ENDIF
             ENDDO
+            GEO%SUMQS(PD) = GEO%SUMQS(PD) + ABS(QIJ)
           ENDIF
         ENDIF
 !
@@ -625,7 +643,7 @@
 !       ~~~> SUMS UP FOR WRITE UP
 !
         IF( ENTET ) THEN
-          SUMQ = SUMQ + QIJ*WIDTH ! NO ABS HERE = NET FLUX
+          SUMQ = SUMQ + QIJ ! NO ABS HERE = NET FLUX
         ENDIF
 !
       ENDDO ! JPAIR = 1,NPAIRS
@@ -684,7 +702,7 @@
 !
       INTEGER JPOIN,KPOIN,WAVE, JPAIR,ITRAC
       INTEGER IA,IB, PU,PD,PC, K,IPU,IPD,IMATE
-      DOUBLE PRECISION QIJ,TIJ,WIDTH
+      DOUBLE PRECISION QIJ,TIJ
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -698,7 +716,7 @@
 !
 !       ~~~> RECORDED FLOW THROUGH THE PAIR
         QIJ = GEO%RELAX(JPAIR,1)%VLAX(1)
-        WIDTH = GEO%PAIRS(JPAIR)%WIDTH
+        IF( ABS(QIJ).LT.1.D-13 ) CYCLE
 !
 !       ~~~> NODE NUMBERS ON THE LOCAL MESH DEPENDING ON THE FLUX
         IF( QIJ.GE.0.D0 ) THEN
@@ -729,7 +747,7 @@
           DO ITRAC = 1,VAR%NTRAC
             OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) =
      &        OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) +
-     &        OBS_PND(GEO%PONDID(IA))%T(ITRAC)*DABS(QIJ)*WIDTH*DT
+     &        OBS_PND(GEO%PONDID(IA))%T(ITRAC)*ABS(QIJ)*DT
           ENDDO
         ELSEIF( PD.EQ.0 ) THEN
 !       > DOWNSTREAM IS A POND
@@ -739,7 +757,7 @@
               PC = (IMATE-1)*VAR%NTRAC
               OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) =
      &          OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) +
-     &          VAR%T(PC+ITRAC)*DABS(QIJ)*WIDTH*DT *
+     &          VAR%T(PC+ITRAC)*ABS(QIJ)*DT *
      &          GEO%SURFAC(IMATE)/GEO%MATES(IPU)%SUMA
             ENDDO
           ENDDO
@@ -772,10 +790,9 @@
               IMATE = GEO%MATES(IPD)%S(JPOIN)
               IF( GEO%IPID(IMATE).EQ.IPID ) THEN
                 KPOIN = GEO%IPOIN(IMATE)
-                IF( GEO%IPID(IMATE).EQ.IPID ) THEN
-                  TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &              TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ
-                ENDIF
+                TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &            TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ *
+     &            ABS(QIJ) / GEO%SUMQS(PD)
               ENDIF
             ENDDO
           ENDDO
@@ -788,7 +805,7 @@
           DO ITRAC = 1,VAR%NTRAC
             OBS_PND(GEO%PONDID(IA))%SUMT(ITRAC) =
      &        OBS_PND(GEO%PONDID(IA))%SUMT(ITRAC) -
-     &        OBS_PND(GEO%PONDID(IA))%T(ITRAC)*DABS(QIJ)*WIDTH*DT
+     &        OBS_PND(GEO%PONDID(IA))%T(ITRAC)*ABS(QIJ)*DT
           ENDDO
         ENDIF
 !     _________________________________________________________________

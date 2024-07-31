@@ -211,7 +211,7 @@
         INTEGER, ALLOCATABLE, DIMENSION(:) :: UNIQS,IPOLY
         INTEGER, ALLOCATABLE, DIMENSION(:) :: WAVES,IPID
         DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) ::
-     &    XPOIN,YPOIN,SOURCX,SOURCY,DPOLY,ZPOLY,SURFAC,WIDTHS
+     &    XPOIN,YPOIN,SOURCX,SOURCY,DPOLY,ZPOLY,SURFAC,WIDTHS,SUMQS
 !
       END TYPE OBJ_OBSTACLE
 !
@@ -407,9 +407,10 @@
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
       INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
 !
-      INTEGER IELEM,IPOIN, J,K, ILR,I1,I2,I3, MINI,MAXI,WAVE, IFOUND
+      INTEGER IELEM,IPOIN, J,K,ILR,I1,I2,I3,MINI,MAXI,WAVE,IFOUND,P(2)
       LOGICAL CROSS,FIOBS
-      DOUBLE PRECISION XP,YP, XOA,YOA,XOB,YOB, DET,CSQ, DIST, DA,DB
+      DOUBLE PRECISION XP,YP,XJ,YJ, XOA,YOA,XOB,YOB, DET,CSQ, DA,DB,
+     &  DIST,DOST,ALPHA,GAMMA
 !
 !-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -458,25 +459,25 @@
             CALL DIST2LINE( MESH%X%R(I1),MESH%Y%R(I1),
      &        XOA,YOA,XOB,YOB,DA,DB,DET,CSQ )
 !            DIST = DA*DA+DB*DB
-            IF( DABS(CSQ).LT.0.5D0 ) THEN
+            IF( ABS(CSQ).LT.0.5D0 ) THEN
 !              MSK_OBS_SIDE%I(I1) = ILR*O%OID
 !              IF( DIST .GT. 1.D-6 ) THEN
               MSK_OBS_WAVE%I(I1) = ILR*WAVE
 !              ENDIF
               MSK_OBS_ZERO%I(I1) = 1
-              !WRITE(LU,*) MESH%X%R(I1),MESH%Y%R(I1),ILR*WAVE
+!              WRITE(LU,*) MESH%X%R(I1),MESH%Y%R(I1),ILR*WAVE
             ENDIF
 !           ADD-UP TO RIGHT/LEFT NODES
             CALL DIST2LINE( MESH%X%R(I2),MESH%Y%R(I2),
      &        XOA,YOA,XOB,YOB,DA,DB,DET,CSQ )
 !           DIST = DA*DA+DB*DB
-            IF( DABS(CSQ).LT.0.5D0 ) THEN
+            IF( ABS(CSQ).LT.0.5D0 ) THEN
 !              MSK_OBS_SIDE%I(I2) = -ILR*O%OID
 !              IF( DIST .GT. 1.D-6 ) THEN
               MSK_OBS_WAVE%I(I2) = -ILR*WAVE
 !              ENDIF
               MSK_OBS_ZERO%I(I2) = 1
-              !WRITE(LU,*) MESH%X%R(I2),MESH%Y%R(I2),-ILR*WAVE
+!              WRITE(LU,*) MESH%X%R(I2),MESH%Y%R(I2),-ILR*WAVE
             ENDIF
 !            WRITE(LU,*) 2,ILR
 !            WRITE(LU,*) MESH%X%R(I1),MESH%Y%R(I1), ILR*WAVE
@@ -516,7 +517,7 @@
      &          K.NE.OBS_PLY%P(O%OID) ) CSQ = 0.D0
             IF( CSQ.GT.0.5D0 .AND.
      &          K.NE.OBS_PLY%P(O%OID+1)-2 ) CSQ = 0.D0
-            IF( DABS(CSQ).LT.0.5D0 .AND.
+            IF( ABS(CSQ).LT.0.5D0 .AND.
      &          SQRT(DA*DA+DB*DB).LT.DIST ) THEN
               DIST = SQRT(DA*DA+DB*DB)
               ILR = 1
@@ -549,6 +550,11 @@
         I3 = MSK_OBS_WAVE%I(IKLE(IELEM,3))
         IF( I1*I2*I3.NE.0 ) THEN
           MSK_OBS_ID(IELEM) = O%OID
+!          WRITE(LU,*) 4,ILR*WAVE
+!          WRITE(LU,*) MESH%X%R(IKLE(IELEM,1)),MESH%Y%R(IKLE(IELEM,1))
+!          WRITE(LU,*) MESH%X%R(IKLE(IELEM,2)),MESH%Y%R(IKLE(IELEM,2))
+!          WRITE(LU,*) MESH%X%R(IKLE(IELEM,3)),MESH%Y%R(IKLE(IELEM,3))
+!          WRITE(LU,*) MESH%X%R(IKLE(IELEM,1)),MESH%Y%R(IKLE(IELEM,1))
         ENDIF
 !
       ENDDO   ! IELEM = 1,MESH%NELEM
@@ -635,24 +641,24 @@
             END SELECT
           ENDDO
 !
-          IF( MAXI.GT.0 ) THEN
+          IF( MAXI.GT.0 .AND. MINI.EQ.0 ) THEN
             DO J = 1,3
               K = IKLE(IELEM,J)
               IF( MSK_OBS_WAVE%I(K).EQ.0 ) THEN
               !IF( MSK_OBS_SIDE%I(K).EQ.0 ) THEN
                 MSK_OBS_WAVE%I(K) = WAVE
                 !MSK_OBS_SIDE%I(K) = O%OID
-                !WRITE(LU,*) MESH%X%R(K),MESH%Y%R(K),WAVE
+!                WRITE(LU,*) MESH%X%R(K),MESH%Y%R(K),WAVE
               ENDIF
             ENDDO
-          ELSEIF( MINI.LT.0 ) THEN
+          ELSEIF( MINI.LT.0 .AND. MAXI.EQ.0 ) THEN
             DO J = 1,3
               K = IKLE(IELEM,J)
               IF( MSK_OBS_WAVE%I(K).EQ.0 ) THEN
               !IF( MSK_OBS_SIDE%I(K).EQ.0 ) THEN
                 MSK_OBS_WAVE%I(K) = -WAVE
                 !MSK_OBS_SIDE%I(K) = -O%OID
-                !WRITE(LU,*) MESH%X%R(K),MESH%Y%R(K),-WAVE
+!                WRITE(LU,*) MESH%X%R(K),MESH%Y%R(K),-WAVE
               ENDIF
             ENDDO
           ENDIF
@@ -670,11 +676,95 @@
 !
       IF( IFOUND.EQ.1 ) GOTO 100
 !
+!     ~~~> FINAL CORRECTION FOR THE EXTREMITIES OF OBSTACLE
+!
+      P(1) = OBS_PLY%P(O%OID)
+      P(2) = OBS_PLY%P(O%OID+1)-2
+!
+      DO IPOIN = 1,MESH%NPOIN
+        IF( MSK_PND%I(IPOIN).NE.0 ) CYCLE
+!
+        IF( MSK_OBS_WAVE%I(IPOIN).NE.0 ) THEN
+          DO K = 1,2
+! 
+!     ~~~> LOOKING AT THE ONE END OF THE POLYLINE
+            XOA = OBS_PLY%XPOLY(P(K))
+            YOA = OBS_PLY%YPOLY(P(K))
+            XOB = OBS_PLY%XPOLY(P(K)+1)
+            YOB = OBS_PLY%YPOLY(P(K)+1)
+            CALL DIST2LINE( MESH%X%R(IPOIN),MESH%Y%R(IPOIN),
+     &            XOA,YOA,XOB,YOB,DA,DB,DET,CSQ )
+!
+!     ~~~> COMPLETLY REMOVING THE EXTREMITIES
+            IF( ABS(CSQ).GT.0.5D0 ) THEN
+              MSK_OBS_WAVE%I(IPOIN) = 0
+              MSK_OBS_ZERO%I(IPOIN) = 0
+            ENDIF
+!
+          ENDDO ! ( K = 1,2 )
+        ENDIF
+!
+      ENDDO  ! ( IPOIN = 1,MESH%NPOIN )
+!
+!     ~~~> FINAL CORRECTION FOR THE DUPLICATE WAVES
+!
+      ALPHA = 0.9740867242D0 ! 1.D0/4.D0
+      ALPHA = 0.933066742D0  ! 1.D0/4.D0
+!
+      DO IPOIN = 1,MESH%NPOIN
+        IF( MSK_PND%I(IPOIN).NE.0 ) CYCLE
+!
+        IF( MSK_OBS_WAVE%I(IPOIN).NE.0 ) THEN
+!
+          DO K = 1,2
+! 
+!     ~~~> LOOKING AT THE ONE END OF THE POLYLINE
+            XOA = OBS_PLY%XPOLY(P(K))
+            YOA = OBS_PLY%YPOLY(P(K))
+            XOB = OBS_PLY%XPOLY(P(K)+1)
+            YOB = OBS_PLY%YPOLY(P(K)+1)
+            CALL DIST2LINE( MESH%X%R(IPOIN),MESH%Y%R(IPOIN),
+     &            XOA,YOA,XOB,YOB,DA,DB,DET,CSQ )
+!
+!     ~~~> THIS DEFINES THE CONE OF VISION PI/8
+!            IF( ABS(CSQ).GT.0.5D0 ) THEN
+            DOST = SQRT( DA*DA+DB*DB )
+            DO J = 1,MESH%NPOIN
+              IF( J.EQ.IPOIN .OR. MSK_OBS_WAVE%I(J).EQ.0 ) CYCLE
+              IF( MSK_OBS_WAVE%I(J).EQ.MSK_OBS_WAVE%I(IPOIN) ) THEN
+                XJ = MESH%X%R(J)-MESH%X%R(IPOIN)
+                YJ = MESH%Y%R(J)-MESH%Y%R(IPOIN)
+                DIST = SQRT( XJ*XJ+YJ*YJ )
+                GAMMA = ( DA*XJ+DB*YJ )/( DOST*DIST )
+                IF( GAMMA.GE.ALPHA ) THEN
+                  CALL DIST2LINE( MESH%X%R(J),MESH%Y%R(J),
+     &              XOA,YOA,XOB,YOB,DA,DB,DET,CSQ )
+                  DIST = SQRT( DA*DA+DB*DB )
+                  IF( DOST.LT.DIST) THEN
+!      WRITE(LU,*) IPOIN,J,MSK_OBS_WAVE%I(IPOIN),MSK_OBS_WAVE%I(J)
+!      WRITE(LU,*) ABS(GAMMA).LE.ALPHA,DOST,DIST,GAMMA
+                    MSK_OBS_WAVE%I(IPOIN) = 0
+                    MSK_OBS_ZERO%I(IPOIN) = 0
+                  ENDIF
+                ENDIF
+              ENDIF
+            ENDDO ! ( J = 1,MESH%NPOIN )
+!            ENDIF
+          ENDDO ! ( K = 1,2 )
+!
+        ENDIF
+!
+      ENDDO ! ( IPOIN = 1,MESH%NPOIN )
+!
 !     FINAL COVERING OF POINTS SET FOR WAVE = 0
       DO IPOIN = 1,MESH%NPOIN
         IF( MSK_OBS_ZERO%I(IPOIN).EQ.1 .OR. MSK_PND%I(IPOIN).NE.0 ) THEN
           MSK_OBS_WAVE%I(IPOIN) = 0
         ENDIF
+!        IF( MSK_OBS_WAVE%I(IPOIN).NE.0 ) THEN
+!          WRITE(LU,*)
+!     &      MESH%X%R(IPOIN),MESH%Y%R(IPOIN),MSK_OBS_WAVE%I(IPOIN)
+!        ENDIF
       ENDDO   ! IPOIN = 1,MESH%NPOIN
 !
 !     EXCHANGE MAXIMUMS (IN ABSOLUTE VALUE) BETWEEN PROCESSORS
@@ -770,7 +860,7 @@
 !
 !     ~~~> SELECT THE FEW NODES LEFT THAT MATCH THE MINIMUM DISTANCE
       IB = 0
-      IF( DABS(DB-DA).LT.1D-15 .AND. DB.LE.C%CTRLR ) IB = IA
+      IF( ABS(DB-DA).LT.1D-15 .AND. DB.LE.C%CTRLR ) IB = IA
 !
 !     ~~~> USE THE GLOBAL NODE NUMBER TO FIND AND PICK JUST ONE
       IF( NCSIZE.GT.1 ) THEN
@@ -919,9 +1009,9 @@
 !
 !     ~~~> SELECT THE FEW NODES LEFT THAT MATCH THE MINIMUM DISTANCE
       IAP = 0
-      IF( DABS(DA-DAP).LT.1D-15 .AND. DAP.LE.L%RA ) IAP = IA
+      IF( ABS(DA-DAP).LT.1D-15 .AND. DAP.LE.L%RA ) IAP = IA
       IBP = 0
-      IF( DABS(DB-DBP).LT.1D-15 .AND. DBP.LE.L%RB ) IBP = IB
+      IF( ABS(DB-DBP).LT.1D-15 .AND. DBP.LE.L%RB ) IBP = IB
 !
 !     ~~~> USE THE GLOBAL NODE NUMBER TO FIND AND PICK JUST ONE
       IF( NCSIZE.GT.1 ) THEN
@@ -1134,6 +1224,8 @@
       DO IPOIN = 1,MESH%NPOIN
         IF( MSK_OBS_WAVE%I(IPOIN).NE.0 ) THEN
         !IF( MSK_OBS_SIDE%I(IPOIN).NE.0 ) THEN
+!          WRITE(LU,*)
+!     &      MESH%X%R(IPOIN),MESH%Y%R(IPOIN),MSK_OBS_WAVE%I(IPOIN)
           O%IPIDS(IP) = O%IPIDS(IP) + 1
         ENDIF
       ENDDO
@@ -1191,6 +1283,8 @@
       O%SOURCX = 0.D0
       ALLOCATE( O%SOURCY(O%NPOIN) )
       O%SOURCY = 0.D0
+      ALLOCATE( O%SUMQS(O%NPOIN) )
+      O%SUMQS = 0.D0
       ALLOCATE( O%DPOLY(O%NPOIN) )
       O%DPOLY = 0.D0
       ALLOCATE( O%ZPOLY(O%NPOIN) )
@@ -1241,7 +1335,7 @@
             CALL DIST2LINE( XP,YP,XOA,YOA,XOB,YOB,DA,DB,DET,CSQ )
             DET = SQRT( DA*DA + DB*DB )
 !           SUM THE CONTRIBUTION IN CASE OF EQUIDISTANCE /!\ 3 NODES ?
-            IF( DABS(DIST-DET).LT.1.D-6 ) THEN
+            IF( ABS(DIST-DET).LT.1.D-6 ) THEN
               ILR = ILR + 1
               O%SOURCX(NG) = O%SOURCX(NG) + DA
               O%SOURCY(NG) = O%SOURCY(NG) + DB
@@ -1294,6 +1388,7 @@
 !          WRITE(LU,*) MESH%X%R(IPOIN),MESH%Y%R(IPOIN),O%ZPOLY(NG)
 !     &       O%SURFAC(NG),
 !     &      O%SOURCX(NG),O%SOURCY(NG)
+!        WRITE(*,*) O%XPOIN(NG),O%YPOIN(NG),O%SOURCX(NG),O%SOURCY(NG)
           NG = NG + 1
         ENDIF
       ENDDO
@@ -1387,7 +1482,7 @@
             YJ = O%YPOIN(J)-O%YPOIN(I)
             DIST = SQRT( XJ*XJ+YJ*YJ )
             GAMMA = ( SOX*YJ-XJ*SOY )/( DOST*DIST )
-            IF( DABS(GAMMA).LE.ALPHA .AND. DIST.LT.O%EINF ) THEN
+            IF( ABS(GAMMA).LE.ALPHA .AND. DIST.LT.O%EINF ) THEN
               O%MATES(K)%DIMS = O%MATES(K)%DIMS + 1
             ENDIF
           ENDIF
@@ -1429,9 +1524,12 @@
             YJ = O%YPOIN(J)-O%YPOIN(I)
             DIST = SQRT( XJ*XJ+YJ*YJ )
             GAMMA = ( SOX*YJ-XJ*SOY )/( DOST*DIST )
-            IF( DABS(GAMMA).LE.ALPHA .AND. DIST.LT.O%EINF ) THEN
+            IF( ABS(GAMMA).LE.ALPHA .AND. DIST.LT.O%EINF ) THEN
               NG = NG + 1
               O%MATES(K)%S(NG) = J
+!              WRITE(*,*) 2
+!              WRITE(*,*) O%XPOIN(I),O%YPOIN(I)
+!              WRITE(*,*) O%XPOIN(J),O%YPOIN(J)
             ENDIF
           ENDIF
         ENDDO
@@ -2060,15 +2158,15 @@
 !         FIRST, SEARCH THE TARGETTED DISTANCE FOR NODE I
           DO J = 1,O%NPOIN
             IF( O%WAVES(J)+WAVE.EQ.0 ) THEN
-              DIST = MIN( DIST,DABS(O%DPOLY(I)-O%DPOLY(J)) )
+              DIST = MIN( DIST,ABS(O%DPOLY(I)-O%DPOLY(J)) )
             ENDIF
           ENDDO
 !
 !         THEN, COUNT PAIRS, ONLY CONSIDERING UNIQS
           DO J = 1,O%NPOIN
             IF( O%WAVES(J)+WAVE.EQ.0 .AND. O%UNIQS(J).EQ.1 ) THEN
-              DET = DABS(O%DPOLY(I)-O%DPOLY(J))
-              IF( DABS(DET-DIST).LT.1.D-6 ) THEN
+              DET = ABS(O%DPOLY(I)-O%DPOLY(J))
+              IF( ABS(DET-DIST).LT.1.D-6 ) THEN
 !
                 IF( I.LT.J ) THEN
 !                 PAIR I -> J
@@ -2080,7 +2178,7 @@
                   DJST = HUGE(1.D0)
                   DO K = 1,O%NPOIN
                     IF( O%WAVES(J)+O%WAVES(K).EQ.0 ) THEN
-                      DJST = MIN( DJST,DABS(O%DPOLY(J)-O%DPOLY(K)) )
+                      DJST = MIN( DJST,ABS(O%DPOLY(J)-O%DPOLY(K)) )
                     ENDIF
                   ENDDO
                   IF( DJST.LT.DIST ) THEN
@@ -2198,15 +2296,15 @@
 !         FIRST, SEARCH THE TARGETTED DISTANCE FOR NODE I
           DO J = 1,O%NPOIN
             IF( O%WAVES(J)+WAVE.EQ.0 ) THEN
-              DIST = MIN( DIST,DABS(O%DPOLY(I)-O%DPOLY(J)) )
+              DIST = MIN( DIST,ABS(O%DPOLY(I)-O%DPOLY(J)) )
             ENDIF
           ENDDO
 !
 !         THEN, COUNT PAIRS
           DO J = 1,O%NPOIN
             IF( O%WAVES(J)+WAVE.EQ.0 .AND. O%UNIQS(J).EQ.1 ) THEN
-              DET = DABS(O%DPOLY(I)-O%DPOLY(J))
-              IF( DABS(DET-DIST).LT.1.D-6 ) THEN
+              DET = ABS(O%DPOLY(I)-O%DPOLY(J))
+              IF( ABS(DET-DIST).LT.1.D-6 ) THEN
 !
                 IF( I.LT.J ) THEN
 !                 PAIR I <-> J
@@ -2224,7 +2322,7 @@
                   DJST = HUGE(1.D0)
                   DO K = 1,O%NPOIN
                     IF( O%WAVES(J)+O%WAVES(K).EQ.0 ) THEN
-                      DJST = MIN( DJST,DABS(O%DPOLY(J)-O%DPOLY(K)) )
+                      DJST = MIN( DJST,ABS(O%DPOLY(J)-O%DPOLY(K)) )
                     ENDIF
                   ENDDO
                   IF( DJST.LT.DIST ) THEN
@@ -2971,7 +3069,7 @@
 !
       DET = D1*D2-D3*D4
 !
-      IF( DABS(DET).LT.1.D-6 ) THEN
+      IF( ABS(DET).LT.1.D-6 ) THEN
         CROSS = .FALSE.
       ELSE
         ALPHA1 = ( M1*M2-M3*M4 )/DET
