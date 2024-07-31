@@ -65,7 +65,7 @@
 !      VC = S_SMOOTH( PM,WEI%VAR%V,NT,OBS_CTR(1)%GEO )
 !
 !     CONTROLED WEIR CREST
-!      IF( DABS(YS+1.D0).LT.1.D-5 ) THEN
+!      IF( ABS(YS+1.D0).LT.1.D-5 ) THEN
 !        EXPOSANT = 2.D0/3.D0
 !        WEI%YS = HC+ZFC + (UC**2+VC**2)/(2.D0*GRAV)
 !     &      - ( QC/(0.36D0*SQRT(2.D0*9.81D0)*19.05D0) )**EXPOSANT

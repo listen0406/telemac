@@ -984,6 +984,7 @@
 !       ~~~> TARGET DISCHARGE
       QIJ = GET_CVT_HYDRAULICS( AT,LT,GRAV,GEO%OBJ,YU,YD,HU,HD,UVU,UVD )
       QIJ = T_SMOOTH( QIJ,0,'Q  ',GEO )
+      IF( ABS(QIJ).LT.1.D-13 ) RETURN
 !
 !     _________________________________________________________________
 !
@@ -1085,6 +1086,7 @@
 !
 !     ~~~> RECORDED FLOW THROUGH THE CULVERT
       QIJ = GEO%RELAX(1,1)%VLAX(1)
+      IF( ABS(QIJ).LT.1.D-13 ) RETURN
 !
 !     _________________________________________________________________
 !
@@ -1109,7 +1111,7 @@
         DO ITRAC = 1,VAR%NTRAC
           OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) =
      &      OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) +
-     &      OBS_PND(GEO%PONDID(IA))%T(ITRAC)*DABS(QIJ)*DT
+     &      OBS_PND(GEO%PONDID(IA))%T(ITRAC)*ABS(QIJ)*DT
         ENDDO
       ELSEIF( PB.EQ.0 ) THEN
 !       > DOWNSTREAM IS A POND
@@ -1119,7 +1121,7 @@
             PC = (IMATE-1)*VAR%NTRAC
             OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) =
      &        OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) +
-     &        VAR%T(PC+ITRAC)*DABS(QIJ)*DT *
+     &        VAR%T(PC+ITRAC)*ABS(QIJ)*DT *
      &        GEO%SURFAC(IMATE)/GEO%MATES(IA)%SUMA
           ENDDO
         ENDDO
@@ -1167,7 +1169,7 @@
         DO ITRAC = 1,VAR%NTRAC
           OBS_PND(GEO%PONDID(IA))%SUMT(ITRAC) =
      &      OBS_PND(GEO%PONDID(IA))%SUMT(ITRAC) -
-     &      OBS_PND(GEO%PONDID(IA))%T(ITRAC)*DABS(QIJ)*DT
+     &      OBS_PND(GEO%PONDID(IA))%T(ITRAC)*ABS(QIJ)*DT
         ENDDO
       ENDIF
 !
