@@ -103,7 +103,7 @@ def generate_atm(geo_file, weather_file, atm_file, utm2ll):
     title = ""
     varnames = []
     varunits = []
-    if ("WIND VELOCITY U" in weather.varnames) or "WINDX" in weather.varnames:
+    if "WIND VELOCITY U" in weather.varnames or "WINDX" in weather.varnames:
         varnames.append("WINDX")
         varunits.append("M/S")
     if "WIND VELOCITY V" in weather.varnames or "WINDY" in weather.varnames:
