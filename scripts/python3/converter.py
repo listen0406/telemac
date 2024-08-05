@@ -220,8 +220,8 @@ def main():
     elif options.command == 'dat2vtu':
         convert_drogues_file_to_vtu(options.drogues_file, options.vtu_file)
     elif options.command == 'generate_atm':
-        generate_atm(options.geo_file, options.slf_file, options.atm_file,
-                     options.ll2utm)
+        generate_atm(options.geo_file, options.weather_file, options.atm_file,
+                     options.utm2ll)
     elif options.command == 'generate_bnd':
         varnames = []
         for var in options.varnames.split(";"):

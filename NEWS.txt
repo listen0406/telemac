@@ -1,6 +1,10 @@
 Latest changes
 ==============
 
+PYTHON: optimisation of generate_atm by replacing the use of the old Selafin
+class with the TelemacFile class. Also fixed the misnamed parameter "ll2utm" to
+"utm2ll".
+
 API: add parameter variables in TOMAWAC API to be able to access to more
 parameters in the modeling (breaking dissipation, strong current, wind input)
 
