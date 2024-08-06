@@ -61,10 +61,10 @@ def extract_ptravers_res_to_geoc(name,
         records = [records]
 
     for record in records:
-        if output_name.split(".")[-1] is not "geoC":
+        if output_name.split(".")[-1] != "geoC":
             output_name = output_name + ".geoC"
 
-        if output_name is '_prev.geoC':
+        if output_name == '_prev.geoC':
             output_name = '{}_{}_time_{}s.geoC'.format(short_name,
                                                        record,
                                                        courlis_ptravers.times[record])
