@@ -47,26 +47,26 @@ def generate_atm_parser(subparser):
         "--utm2ll",
         dest="utm2ll",
         default=None,
-        help="Write the output coordinates in lat-long, assuming a geometry "
-        "file in UTM",
+        help="Write the output mesh coordinates in lat-long, assuming a "
+        "geometry file in UTM and a weather file in lat-long.",
     )
 
     return subparser
 
 
-def generate_atm(geo_file, weather_file, atm_file, utm2ll):
+def generate_atm(geo_file, weather_file, atm_file, utm2ll=""):
     """
     Create an atmospheric conditions file from a weather data file (mesh format)
     by interpolating on a given geometry file.
 
     Args:
-        geo_file (str): Geometry file whose mesh coordinates can be in either
-        lat-long or UTM.
-        weather_file (str): Weather data file whose mesh coordinates must be in
-        lat-long (global model).
+        geo_file (str): Geometry file.
+        weather_file (str): Mesh file containing the weather data.
         atm_file (str): Name of the atmospheric file to generate.
-        utm2ll (str): UTM zone number and letter to convert the output in
-        lat-long, assuming the geometry file is in UTM.
+        utm2ll (str): If not empty, must contain the UTM zone number and letter
+        of the geometry file coordinate system, e.g. '28H', to write the
+        coordinates of the output mesh in lat-long. In this case, the weather
+        file must be in lat-long.
     """
     # Check for the geometry file
     if not path.exists(geo_file):
