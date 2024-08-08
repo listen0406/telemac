@@ -1,7 +1,11 @@
 Latest changes
 ==============
 
-PYTHON: check_cas (from the TelemacCas class) now allows int and float for float keywords.
+PYTHON: complete rewrite of the contour extraction algorithm of the
+extract_contour module, resulting in a massive speed-up.
+
+PYTHON: check_cas (from the TelemacCas class) now allows int and float for
+float keywords.
 
 PYTHON: optimisation of generate_atm by replacing the use of the old Selafin
 class with the TelemacFile class. Also fixed the misnamed parameter "ll2utm" to
