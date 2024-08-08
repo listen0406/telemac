@@ -1,6 +1,8 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
+PYTHON: check_cas (from the TelemacCas class) now allows int and float for float keywords.
+
 PYTHON: add F2PY support for Python 3.12 onwards. F2PY uses Meson as its
 default backend in this case, which must be installed for proper generation of
 of the API and HERMES Python wrappers.
@@ -23,7 +25,7 @@ pretel.
 TELEMAC-2D: fix the filling of MVIST (FV scheme for tracer diffusion) in LECDON
 
 TELEMAC-3D: fix vertical diffusion with hydrostatic inconsistencies filter.
-The vertical diffusion must be taken into account in inconsistent elements, 
+The vertical diffusion must be taken into account in inconsistent elements,
 otherwise the bottom friction is not taken into account correctly
 
 PYTHON: fix HERMES Python extension module generation with older versions of
@@ -69,7 +71,7 @@ TOMAWAC: Provide a unique file to read water depth AND current.
 This unique file is the one defined by CURRENT FILE keyword.
 
 TOMAWAC: Correct the water depth at the initialisation of a hotstart in
-case TELEMAC-2D would provide a water depth null in its file. 
+case TELEMAC-2D would provide a water depth null in its file.
 
 TELEMAC-2D: fix use of work arrays in preres_telemac2d to store celerity and
 free surface rather than FU and FV as preres_telemac2d is called early in the
