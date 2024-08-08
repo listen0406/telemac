@@ -167,7 +167,7 @@ class SerafinFile():
         iparam = np.asarray(dummy[1:11])
         self.__x_orig = iparam[2]
         self.__y_orig = iparam[3]
-        self.__nplan = max(iparam[6], 1)
+        self.__nplan = max(iparam[6], 0)
         self.__nptfr = iparam[7]
         self.__nptir = iparam[8]
         # ~~ Read DATE/TIME array ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
