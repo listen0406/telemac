@@ -836,35 +836,38 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                 "Available methods: matplotlib.LinearTri, scipy.LinearND"
             )
 
-    def interpolate_mesh_on_points(self, points, values,
-                                   interp_method="matplotlib.LinearTri"):
+    def interpolate_mesh_on_points(
+        self, points, values, interp_method="matplotlib.LinearTri"
+    ):
         """
         Interpolate mesh on given points for a set of values.
 
-        @param points (list) List of points for which to interpolate
-        @param values (np.ndarray) Values for each mesh point.
+        @param points (list) List of points for which to interpolate.
+        @param values (ndarray) Values for each mesh point.
         @param method (str) Interpolation method to use.
+
+        @return (ndarray) The interpolated values.
         """
         data_interp = self.get_interpolator(values, interp_method)
+        points_array = np.asarray(points)
 
         if interp_method == "scipy.LinearND":
-            pts = np.asarray([(pt[0], pt[1]) for pt in points])
-            return data_interp(pts)
+            return data_interp(points_array)
 
         # Default to matplolib.LinearTri
-        pt_x = [pt[0] for pt in points]
-        pt_y = [pt[1] for pt in points]
+        pt_x = points_array[:, 0]
+        pt_y = points_array[:, 1]
         res = np.asarray(data_interp(pt_x, pt_y))
         # Use nearest interpolator if linear returned NaN values
-        if np.isnan(res).any():
-            resisnan = np.isnan(res)
-            grid_pt = np.column_stack((self.meshx[:self.npoin2],
-                                        self.meshy[:self.npoin2]))
-            data_interp_nearest = interpolate.NearestNDInterpolator(\
-                grid_pt, values, rescale=True)
-            res[resisnan] = data_interp_nearest(\
-                np.asarray(pt_x)[resisnan],\
-                np.asarray(pt_y)[resisnan])
+        resisnan = np.isnan(res)
+        if resisnan.any():
+            grid_pt = np.column_stack(
+                (self.meshx[: self.npoin2], self.meshy[: self.npoin2])
+            )
+            data_interp_nearest = interpolate.NearestNDInterpolator(
+                grid_pt, values, rescale=True
+            )
+            res[resisnan] = data_interp_nearest(pt_x[resisnan], pt_y[resisnan])
 
         return res
 
