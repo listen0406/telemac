@@ -1,102 +1,99 @@
 """ Functions to extract the contour of a mesh """
-from collections import defaultdict
 
-import matplotlib.path as mpltPath
+from collections import defaultdict, OrderedDict
+
 import numpy as np
+from matplotlib.path import Path
 
 from data_manip.extraction.telemac_file import TelemacFile
 
 
-def detecting_boundaries(connectivity_table, npoints):
+def sort_contours(contours):
     """
-    Detect boundary points with the connectivity table
+    Generate a dictionary of sorted contours where the key is the index of an
+    outer contour, and the values are its corresponding inner contours.
 
-    @param connectivity table (np.array of shape (npoints,3)) contains indexes
-    nodes of each element of the mesh
-    @param npoints (integer) number of nodes of the mesh
-    points in the polyline
-    @return connectivity_bnd_elt (np.array of shape (number of boundary
-    element, 3)) a numpy array which contains indexes of nodes constituting
-    boundary elements (left, right and center nodes)
-    @return bnd_points (np.array of shape (number of boundary points, 1)) a
-    numpy array wich contains indexes of all boundary points of the mesh
+    @param contours (list) List of contours.
+
+    @return dict Dictionary of inner contour indices for each outer contour.
     """
-    # Initialize a neighbours list
-    neighbours_stack = np.vstack([connectivity_table[:, [0, 1, 2]],
-                                  connectivity_table[:, [1, 0, 2]],
-                                  connectivity_table[:, [2, 0, 1]]])
+    # Initialize an empty dictionary to store the result
+    sorted_contours = {}
+    all_inner_contours = []
 
-    neighbours = defaultdict(list)
-    for neighbour in neighbours_stack:
-        neighbours[neighbour[0]].extend(neighbour[1:])
+    # Loop over all contours
+    for i, contour in enumerate(contours):
+        # Create a Path object for the outer contour
+        outer_contour = Path(np.array(contour))
 
-    buf = []
-    connectivity_bnd_elt = []
+        # Initialize an empty list to store the indices of the inner contours
+        inner_contours = []
 
-    div = (npoints - npoints % 10) // 10
-    if div == 0:
-        div = 1
+        # Loop over all other contours
+        for j, other_contour in enumerate(contours):
+            # Skip if it's the same contour
+            if i == j:
+                continue
 
-    for i in range(npoints):
-        if i % div == 0:
-            print(i // div * 10, '%')
+            # Create a Path object for the potential inner contour
+            inner_contour = Path(np.array(other_contour))
 
-        connectivity_rows = neighbours[i]
+            # Check if the outer contour contains the inner contour
+            if outer_contour.contains_path(inner_contour):
+                # If it does, add the index of the inner contour to the list
+                # and remove it from the list of sorted contours
+                inner_contours.append(j)
 
-        uniq, count = np.unique(connectivity_rows, return_counts=True)
-        temp = uniq[count == 1].tolist()
-        buf.extend(temp)
+        all_inner_contours.extend(inner_contours)
+        sorted_contours[i] = inner_contours
 
-        if temp != []:
-            # to handle overconstrained element
-            if i in temp:
-                temp.remove(i)
-            temp.append(i)
-            connectivity_bnd_elt.append(temp)
+    for i in all_inner_contours:
+        sorted_contours.pop(i, None)
 
-    buf = np.array(buf)
-    connectivity_bnd_elt = np.array(connectivity_bnd_elt)
+    return sorted_contours
 
-    bnd_points = np.unique(buf)
 
-    return connectivity_bnd_elt, bnd_points
-
-def detecting_boundaries_with_bnd_file(connectivity_bnd_table, bnd_points):
+def signed_area(contour):
     """
-    Identify boundaries when you have a boundary file
+    Calculate the signed area of a polygon using the Shoelace theorem.
+
+    @param contour (list) List of vertex coordinates forming the polygon.
+    @return float The signed area of the polygon.
     """
-    buf = []
-    connectivity_bnd_elt = []
+    x = np.array(contour)[:, 0]
+    y = np.array(contour)[:, 1]
+    return 0.5 * np.sum(x[:-1] * y[1:] - x[1:] * y[:-1])
 
 
-    div = (len(bnd_points) - len(bnd_points) % 10) // 10
-    if div == 0:
-        div = 1
+def extract_boundaries(triangles):
+    """
+    Extract the boundaries of a mesh defined by a list of triangles.
 
-    for j, i in enumerate(bnd_points):
-        if j % div == 0:
-            print(j // div * 10, '%')
+    @param triangles (np.ndarray) A 1D array of triangles with each triangle
+    being an array of 3 node IDs.
 
-        connectivity_rows = connectivity_bnd_table[
-            np.where((connectivity_bnd_table[:, 0] == i)
-                     + (connectivity_bnd_table[:, 1] == i)
-                     + (connectivity_bnd_table[:, 2] == i))
-            ].flatten()
+    @return np.ndarray A 1D array of edges.
+    """
+    # Extract and sort all edges
+    edges = np.sort(
+        np.vstack(
+            [triangles[:, [0, 1]], triangles[:, [0, 2]], triangles[:, [1, 2]]],
+            dtype=int,
+        ),
+        axis=1,
+    )
 
-        uniq, count = np.unique(connectivity_rows, return_counts=True)
-        temp = uniq[np.where(count == 1)].tolist()
-        buf.extend(temp)
+    # Use the Cantor pairing function to creeate edge IDs
+    k1, k2 = edges[:, 0], edges[:, 1]
+    edge_ids = (k1 + k2) * (k1 + k2 + 1) // 2 + k2
 
-        if temp != []:
-            # to handle overconstrained element
-            if i in temp:
-                temp.remove(i)
-            temp.append(i)
-            connectivity_bnd_elt.append(temp)
+    # Extract unique edges
+    edge_ids, indices, counts = np.unique(
+        edge_ids, return_index=True, return_counts=True
+    )
+    indices = indices[counts == 1]
+    return edges[indices]
 
-    connectivity_bnd_elt = np.array(connectivity_bnd_elt)
-
-    return connectivity_bnd_elt
 
 def get_first_point(tel, bnd_points):
     """
@@ -110,158 +107,89 @@ def get_first_point(tel, bnd_points):
 
     x_plus_y = tel.meshx[bnd_points] + tel.meshy[bnd_points]
 
-    southwest_bnd_pts_index = \
-        bnd_points[np.where(x_plus_y == x_plus_y.min())[0]]
+    southwest_bnd_pts_index = bnd_points[
+        np.where(x_plus_y == x_plus_y.min())[0]
+    ]
 
     if southwest_bnd_pts_index.shape[0] == 1:
         first_bnd_pt_index = southwest_bnd_pts_index[0]
     else:
-        first_bnd_pt_index = \
-          southwest_bnd_pts_index[
-                  np.where(tel.meshx[southwest_bnd_pts_index]
-                      == tel.meshx[southwest_bnd_pts_index].min())[0][0]]
+        first_bnd_pt_index = southwest_bnd_pts_index[
+            np.where(
+                tel.meshx[southwest_bnd_pts_index]
+                == tel.meshx[southwest_bnd_pts_index].min()
+            )[0][0]
+        ]
 
     return first_bnd_pt_index
 
 
-def sorting_boundary(tel, first_pt_idx, connectivity_bnd_elt, clockwise=True):
+def extract_contour(tel_file_path: str):
     """
-    Sort list of boundary nodes in clockwise or anticlockwise
-    Connectivity table of the boundary elements is necessary
+    Extract the contour of a given mesh.
 
-    @param tel (TelemacFile) a Telemac file
-    @param first_bnd_pt_index (integer) index of the southwest point
-    @param connectivity_bnd_elt (np.array of shape (number of boundary element,
-    3)) a numpy array which contains indexes of nodes constituting boundary
-    elements (left, right and center nodes)
-    @param clockwise (boolean) direction of the sorting (optional, default is
-    True)
-    @return bnd (list) list of point indexes sorting clockwise or antclockwise
+    @param tel_file_path (str) Path to the mesh file
+
+    @returns (list) A list of polygons, one for each domain.
     """
+    tel = TelemacFile(tel_file_path)
+    vertices = np.vstack((tel.meshx, tel.meshy)).T
 
-    bnd = [first_pt_idx]
-    neighbours_idx = connectivity_bnd_elt[
-        np.where((connectivity_bnd_elt[:, 2] == bnd[-1]))][0][:-1]
-    if clockwise:
-        if tel.meshx[neighbours_idx[0]] > tel.meshx[neighbours_idx[1]]:
-            bnd.append(neighbours_idx[0])
-        else:
-            bnd.append(neighbours_idx[1])
+    # Extract boundary edges and nodes
+    boundary_edges = extract_boundaries(tel.ikle2)
+    boundary_nodes = set(np.unique(np.hstack(boundary_edges)))
 
-    else:
-        if tel.meshx[neighbours_idx[0]] < tel.meshx[neighbours_idx[1]]:
-            bnd.append(neighbours_idx[0])
-        else:
-            bnd.append(neighbours_idx[1])
+    # Create a list of the neighbours of each node for quick search
+    node_neighbours = defaultdict(set)
+    for edge in boundary_edges:
+        node_neighbours[edge[0]].add(edge[1])
+        node_neighbours[edge[1]].add(edge[0])
 
-    prev_pt = bnd[-2]
-    while bnd[-1] != first_pt_idx:
-        neighbours_idx = connectivity_bnd_elt[
-            np.where((connectivity_bnd_elt[:, 2] == bnd[-1]))][0][:-1]
-        bnd.append(np.delete(neighbours_idx,
-                             np.where((neighbours_idx == prev_pt)
-                                      | (neighbours_idx == prev_pt)))[0])
+    # Group boundary nodes coordinates into contours
+    contours = []
+    while len(boundary_nodes) > 0:
+        next_vertex = get_first_point(tel, np.array(list(boundary_nodes)))
+        boundary_nodes.remove(next_vertex)
+        contour = [vertices[next_vertex].tolist()]
+        while True:
+            neighbours = node_neighbours[next_vertex].intersection(
+                boundary_nodes
+            )
+            if len(neighbours) == 0:
+                break
+            next_vertex = neighbours.pop()
+            boundary_nodes.remove(next_vertex)
+            contour.append(vertices[next_vertex].tolist())
 
-        prev_pt = bnd[-2]
+        # Ensure the contour is closed and append it to the list of contours
+        contour.append(contour[0])
+        contours.append(contour)
 
-    return bnd
+    # Build the list of domains while ensuring proper contours orientation
+    sorted_contours = sort_contours(contours)
+    domains = []
+    for outer, inners in sorted_contours.items():
+        domain = []
+        contour = contours[outer]
+        area = signed_area(contour)
+        if area < 0:
+            contour = contour[::-1]
+        domain.append(contour)
+        if len(inners) > 0:
+            for i in inners:
+                contour = contours[i]
+                area = signed_area(contour)
+                if area > 0:
+                    contour = contour[::-1]
+                domain.append(contour)
+        domains.append(domain)
 
-def sorting_boundaries(tel, bnd_points, connectivity_bnd_elt):
-    """
-    Sort boundaries in the case there is islands and detect
-    the case of separated domains
-
-    @param tel (TelemacFile) a Telemac file
-    @param bnd_points (np.array of shape (number of boundary points, 1)) a numpy
-    array wich contains indexes of all boundary points of the mesh
-    @return connectivity_bnd_elt (numpy array of shape (number of boundary
-    element, 3)) a numpy array which contains indexes of nodes constituting
-    boundary elements (left, right and center nodes)
-    @return boundaries (list) list of boundaries, external and islands if
-    existing, which are list of point indexes (clockwise for external boundary,
-    anticlockwise for islands)
-    @return left_pts_idx_outside (numpy array) point indexes of boundary points
-    not inside current external boundary analyzed
-    @return left_bnd_elt_outside (numpy array of shape (number of boundary
-    element, 3)) a numpy array which contains indexes of nodes constituting
-    boundary elements (left, right and center nodes) not inside current
-    external boundary analyzed
-    """
-
-    boundaries = []
-
-    first_pt_idx = get_first_point(tel, bnd_points)
-    boundaries.append(sorting_boundary(tel, first_pt_idx, connectivity_bnd_elt))
-    if len(boundaries[0]) - 1 == len(bnd_points):
-        print("No islands")
-        return boundaries, np.array([]), np.array([])
-
-    left_bnd_elt = connectivity_bnd_elt
-    j = 0
-
-    poly = np.column_stack((tel.meshx[boundaries[0]], tel.meshy[boundaries[0]]))
-    path = mpltPath.Path(poly)
-    for i in range(len(boundaries[j])):
-        left_bnd_elt = np.delete(left_bnd_elt, np.where(
-            (left_bnd_elt[:, 0] == boundaries[0][i]) |
-            (left_bnd_elt[:, 1] == boundaries[0][i]) |
-            (left_bnd_elt[:, 2] == boundaries[0][i])), 0)
+    return domains
 
 
-    left_pts_idx = left_bnd_elt[:, 2]
-    left_pts = np.column_stack((tel.meshx[left_pts_idx],
-                                tel.meshy[left_pts_idx]))
-
-    left_pts_idx_inside = left_pts_idx[path.contains_points(left_pts)]
-
-    left_pts_idx_outside = left_pts_idx[
-        np.invert(path.contains_points(left_pts))]
-    if left_pts_idx_outside.size > 0:
-        left_bnd_elt_outside = left_bnd_elt[
-            np.where(left_bnd_elt[:, 2] == left_pts_idx_outside)]
-    else:
-        left_bnd_elt_outside = np.array([])
-
-    if left_pts_idx_inside.size > 0:
-        left_bnd_elt_inside = left_bnd_elt[
-            np.where(left_bnd_elt[:, 2] == left_pts_idx_inside)]
-        print("Islands")
-        while left_bnd_elt_inside.shape[0] != 0:
-            j += 1
-
-            #islands case
-            next_first = np.where(left_pts_idx_inside ==
-                                  get_first_point(tel,
-                                                  left_bnd_elt_inside[:, 2]))
-            boundaries.append(sorting_boundary(
-                tel,
-                left_pts_idx_inside[next_first][0],
-                left_bnd_elt_inside,
-                clockwise=False))
-
-
-            for i in range(len(boundaries[j])):
-                left_bnd_elt_inside = np.delete(left_bnd_elt_inside, np.where(
-                    (left_bnd_elt_inside[:, 0] == boundaries[j][i]) |
-                    (left_bnd_elt_inside[:, 1] == boundaries[j][i]) |
-                    (left_bnd_elt_inside[:, 2] == boundaries[j][i])), 0)
-
-            left_pts_idx_inside = left_bnd_elt_inside[:, 2]
-
-
-
-
-        return boundaries, left_pts_idx_outside, left_bnd_elt_outside
-
-    print("No Islands")
-
-    return boundaries, left_pts_idx_outside, left_bnd_elt_outside
-
-
-def write_gis_file(polygons, \
-                   file_name='contour.shp', \
-                   output_driver='ESRI Shapefile', \
-                   crs=None):
+def write_gis_file(
+    polygons, file_name="contour.shp", output_driver="ESRI Shapefile", crs=None
+):
     """
     Write polygon GIS file (multiple polygon is allowed)
 
@@ -278,106 +206,45 @@ def write_gis_file(polygons, \
     @param crs (string) EPSG (European Petroleum Survey Group) code of the
     coordinate reference system
     """
-    from collections import OrderedDict
-
     import fiona
-    schema = {'geometry': 'Polygon',
-              'properties': OrderedDict([('name', 'str')])
-             }
+
+    schema = {
+        "geometry": "Polygon",
+        "properties": OrderedDict([("name", "str")]),
+    }
 
     dict_polygons = []
 
     for i, polygon in enumerate(polygons):
 
         dict_poly = {
-            'geometry': {
-                'type': 'Polygon',
-                'coordinates': polygon},
-            'properties': OrderedDict([('name', 'polygon_' + str(i))])
-            }
+            "geometry": {"type": "Polygon", "coordinates": polygon},
+            "properties": OrderedDict([("name", "polygon_" + str(i))]),
+        }
 
         dict_polygons.append(dict_poly)
 
-    with fiona.open(file_name, 'w', driver=output_driver, crs=crs,
-                    schema=schema) as shp:
+    with fiona.open(
+        file_name, "w", driver=output_driver, crs=crs, schema=schema
+    ) as shp:
         for dict_poly in dict_polygons:
             shp.write(dict_poly)
 
-def extract_contour(tel_file_path, \
-                    bnd_file=None, ):
-    """
-    Generic function for extraction of contour from a mesh (with our without
-    boundary file)
-
-    @param tel_file_path (str) Path to the mesh file
-    @param bnd_file (str) Path to the boundary file
-
-    @returns (list) List of polygons
-    """
-
-    domains = []
-
-    if bnd_file is None:
-        tel = TelemacFile(tel_file_path)
-        print("Number of nodes: ", tel.npoin2)
-        connectivity_bnd_elt, bnd_points =\
-            detecting_boundaries(tel.ikle2, tel.npoin2)
-    else:
-        tel = TelemacFile(tel_file_path, bnd_file=bnd_file)
-        print("Number of nodes: ", tel.npoin2)
-        bnd_points = tel.get_bnd_numbering()
-        connectivity_bnd_elt = detecting_boundaries_with_bnd_file(tel.ikle2,
-                                                                  bnd_points)
-
-        if len(bnd_points) == 0:
-            print("Boundary file seems to not correspond to the mesh \n")
-            print("Process like if there was no boundary file")
-            connectivity_bnd_elt, bnd_points =\
-                    detecting_boundaries(tel.ikle2, tel.npoin2)
-
-    print("Number of boundary nodes: ", len(bnd_points))
-
-
-    print("Domain 1")
-    boundaries_ordered, bnd_idx_left, bnd_elt_left = \
-        sorting_boundaries(tel, bnd_points, connectivity_bnd_elt)
-    domains.append(boundaries_ordered)
-
-    i = 1
-    while bnd_elt_left.size != 0:
-        i += 1
-        print("Domain " + str(i))
-
-        boundaries_ordered, bnd_idx_left, bnd_elt_left = \
-            sorting_boundaries(tel, bnd_idx_left, bnd_elt_left)
-        domains.append(boundaries_ordered)
-
-    domains_bnd = []
-    for domain in domains:
-        poly_bnd = []
-        for bnd in domain:
-            coord_bnd = []
-            for x, y in zip(tel.meshx[bnd], tel.meshy[bnd]):
-                coord_bnd.append((x, y))
-            poly_bnd.append(coord_bnd)
-        domains_bnd.append(poly_bnd)
-
-    return domains_bnd
 
 def main():
     import os
 
     from utils.files import recursive_glob
 
-    modules = ['telemac2d', 'telemac3d', 'gaia', 'tomawac']
+    modules = ["telemac2d", "telemac3d", "gaia", "tomawac"]
 
     for module in modules:
         med_files = recursive_glob(
-            os.path.join(os.environ['HOMETEL'], 'examples', module),
-            '*.med')
+            os.path.join(os.environ["HOMETEL"], "examples", module), "*.med"
+        )
         slf_files = recursive_glob(
-            os.path.join(os.environ['HOMETEL'], 'examples', module),
-            '*.slf')
+            os.path.join(os.environ["HOMETEL"], "examples", module), "*.slf"
+        )
 
         geo_files = med_files + slf_files
 
@@ -386,15 +253,25 @@ def main():
         if not os.path.isdir(folder):
             os.mkdir(folder)
 
-        exception_prefix = ["f2d", "r2d", "t2d", "ini", "pre", "fsp",
-                            "spe", "f3d", "r3d", "t3d", "ref"]
+        exception_prefix = [
+            "f2d",
+            "r2d",
+            "t2d",
+            "ini",
+            "pre",
+            "fsp",
+            "spe",
+            "f3d",
+            "r3d",
+            "t3d",
+            "ref",
+        ]
 
         for geo in geo_files:
-            prefix = geo.split(os.sep)[-1].split('.')[-2]
-            mesh_format = geo.split(os.sep)[-1].split('.')[-1]
-            geo_name = prefix + '_' + mesh_format + '.shp'
-            if prefix == "fom_spe_friction" or \
-                prefix[0:3] in exception_prefix:
+            prefix = geo.split(os.sep)[-1].split(".")[-2]
+            mesh_format = geo.split(os.sep)[-1].split(".")[-1]
+            geo_name = prefix + "_" + mesh_format + ".shp"
+            if prefix == "fom_spe_friction" or prefix[0:3] in exception_prefix:
                 continue
 
             geo_folder = os.sep.join(geo.split(os.sep)[:-1])
@@ -409,12 +286,12 @@ def main():
                 bnd_file = None
             if not os.path.isfile(geo_name):
                 print(geo, bnd_file)
-                domains_bnd = extract_contour(geo, \
-                                bnd_file=bnd_file)
+                domains_bnd = extract_contour(geo)
 
                 write_gis_file(domains_bnd, file_name=geo_name)
 
                 print("\n")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

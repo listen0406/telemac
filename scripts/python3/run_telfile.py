@@ -80,15 +80,14 @@ def tel2tom_parser(subparser):
 def contour_parser(subparser):
     """ Generate parser for extract_contour """
     parser = subparser.add_parser('contour',\
-            help="Compute contour (in Shape file format)from mesh file")
+            help="Extract the contour of a mesh and export it as a shapefile")
     parser.add_argument("mesh_file", metavar="Telemac File", help="Mesh file")
-    parser.add_argument("shp_file", help="Shape file")
-    parser.add_argument("-b", "--bnd-file", default=None, help="Boundary file")
+    parser.add_argument("shp_file", help="Shapefile")
 
     return subparser
 
 def clc_parser(subparser):
-    """ Generate parser for extract_contour """
+    """ Generate parser for add_clc_in_file """
     parser = subparser.add_parser('clc',\
             help="Compute Corinne Land Cover data on mesh")
     parser.add_argument("mesh_file", metavar="Telemac File", help="Mesh file")
@@ -375,9 +374,7 @@ def main():
                         contour_tom=options.tom_contour,
                         contour_tel=options.t2d_contour)
     elif options.command == 'contour':
-        domains_bnd = extract_contour(options.mesh_file, \
-                        bnd_file=options.bnd_file)
-
+        domains_bnd = extract_contour(options.mesh_file)
         write_gis_file(domains_bnd, options.shp_file)
     elif options.command == 'clc':
         add_clc_in_file(options.mesh_file, options.varname, options.year,
