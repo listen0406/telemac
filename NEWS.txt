@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+PYTHON: check_cas (from the TelemacCas class) now allows int and float for float keywords.
+
 PYTHON: optimisation of generate_atm by replacing the use of the old Selafin
 class with the TelemacFile class. Also fixed the misnamed parameter "ll2utm" to
 "utm2ll".
@@ -25,7 +27,7 @@ WAQTEL: fix formulae of saturation vapour pressure (Magnus-Tetens equation)
 restoring removed brackets
 
 TOMAWAC: Optimisation of reading telemac file: by saving the record of the
-last read we do not have to read from the beginning at each time step. 
+last read we do not have to read from the beginning at each time step.
 
 PYTHON: huge performance improvement in the extract_contour function from
 pretel.
@@ -33,7 +35,7 @@ pretel.
 TELEMAC-2D: fix the filling of MVIST (FV scheme for tracer diffusion) in LECDON
 
 TELEMAC-3D: fix vertical diffusion with hydrostatic inconsistencies filter.
-The vertical diffusion must be taken into account in inconsistent elements, 
+The vertical diffusion must be taken into account in inconsistent elements,
 otherwise the bottom friction is not taken into account correctly
 
 PYTHON: use HOMETEL in get_dico from telemac_cas.py when CFGS is not
@@ -151,7 +153,7 @@ TOMAWAC: Provide a unique file to read water depth AND current.
 This unique file is the one defined by CURRENT FILE keyword.
 
 TOMAWAC: Correct the water depth at the initialisation of a hotstart in
-case TELEMAC-2D would provide a water depth null in its file. 
+case TELEMAC-2D would provide a water depth null in its file.
 
 TELEMAC-2D: fix use of work arrays in preres_telemac2d to store celerity and
 free surface rather than FU and FV as preres_telemac2d is called early in the
