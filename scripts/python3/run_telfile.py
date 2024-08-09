@@ -341,7 +341,7 @@ def main():
     """
     Main function
     """
-    
+
     # Parse the arguments
     print('\n\nInterpreting command line options\n'+'~'*72+'\n')
 
@@ -458,6 +458,8 @@ def main():
                  force=options.force)
     else:
         parser.print_help()
+
+    print('\n\nMy work is done\n\n')
 
     sys.exit(0)
 
