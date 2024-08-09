@@ -384,9 +384,11 @@
       IF (NVITES.NE.0 .OR. NOMIMP(1:1).NE.' ')THEN
         DO K=1,NPTFR
           IFR=NUMLIQ(K)
-          IF(LIUBOR(K).EQ.KENTU.AND.FRTYPE(IFR).NE.2) THEN
-            U%R(NBOR(K)) = UBOR(K,1)
-            V%R(NBOR(K)) = VBOR(K,1)
+          IF(IFR.GT.0) THEN
+            IF(LIUBOR(K).EQ.KENTU.AND.FRTYPE(IFR).NE.2) THEN
+              U%R(NBOR(K)) = UBOR(K,1)
+              V%R(NBOR(K)) = VBOR(K,1)
+            ENDIF
           ENDIF
         ENDDO
       ENDIF
