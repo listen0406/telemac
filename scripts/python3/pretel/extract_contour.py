@@ -77,11 +77,10 @@ def extract_boundaries(triangles):
     # Extract and sort all edges
     edges = np.sort(
         np.vstack(
-            [triangles[:, [0, 1]], triangles[:, [0, 2]], triangles[:, [1, 2]]],
-            dtype=int,
+            [triangles[:, [0, 1]], triangles[:, [0, 2]], triangles[:, [1, 2]]]
         ),
-        axis=1,
-    )
+        axis=1
+    ).astype(int)
 
     # Use the Cantor pairing function to creeate edge IDs
     k1, k2 = edges[:, 0], edges[:, 1]
@@ -122,7 +121,6 @@ def get_first_point(tel, bnd_points):
         ]
 
     return first_bnd_pt_index
-
 
 def extract_contour(tel_file_path: str):
     """
