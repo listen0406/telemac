@@ -362,6 +362,7 @@ def main():
     options = parser.parse_args()
 
     # Execute the corresponding command
+    valid_command = True
     if options.command == 'tel2tom':
         connect_tel2tom(options.t2d_file, options.tom_file,
                         tel_bnd=options.t2d_bnd,
@@ -457,9 +458,11 @@ def main():
                  options.start_time, options.time_step, options.end_time,
                  force=options.force)
     else:
+        valid_command = False
         parser.print_help()
 
-    print('\n\nMy work is done\n\n')
+    if valid_command:
+        print('\n\nMy work is done\n\n')
 
     sys.exit(0)
 
