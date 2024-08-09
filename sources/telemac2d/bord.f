@@ -423,17 +423,15 @@
 
           DO K=1,NPTFR
             IF(LITBOR%ADR(ITRAC)%P%I(K).EQ.KENT.AND.
-     &        (NTRACE.GT.0)) THEN
+     &        (NTRACE.GT.0.OR.NOMIMP(1:1).NE.' ')) THEN
 !         THE CASE NUMLIQ(K)=0 CORRESPONDS TO A SINGULARITY INITIALLY
 !         DECLARED AS A SOLID BOUNDARY AND FOR WHICH
 !         TBOR IS FILLED IN CLHUVT
-              IF (NOMIMP(1:1).NE.' ') THEN
-                IF(NUMLIQ(K).GT.0) THEN
-                  N=NBOR(K)
-                  IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
-                  Z = TR(NUMLIQ(K),ITRAC,N,IERR)
-                  IF(IERR.EQ.0) TBOR%ADR(ITRAC)%P%R(K) = Z
-                ENDIF
+              IF(NUMLIQ(K).GT.0) THEN
+                N=NBOR(K)
+                IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
+                Z = TR(NUMLIQ(K),ITRAC,N,IERR)
+                IF(IERR.EQ.0) TBOR%ADR(ITRAC)%P%R(K) = Z
               ENDIF
             ENDIF
           ENDDO ! K
