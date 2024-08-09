@@ -1,7 +1,11 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
-PYTHON: check_cas (from the TelemacCas class) now allows int and float for float keywords.
+PYTHON: executing run_telfile.py without arguments now displays information
+about the usage of the script.
+
+PYTHON: check_cas (from the TelemacCas class) now allows int and float for
+float keywords.
 
 PYTHON: add F2PY support for Python 3.12 onwards. F2PY uses Meson as its
 default backend in this case, which must be installed for proper generation of
