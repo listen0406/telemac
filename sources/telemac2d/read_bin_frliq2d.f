@@ -34,10 +34,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER         , INTENT(IN)       :: NPOIN,NPTFR,NUMLIQ(NPTFR)
       CHARACTER(LEN=16), INTENT(IN)      :: VARNAME
       DOUBLE PRECISION, INTENT(IN)       :: AT
       DOUBLE PRECISION, INTENT(INOUT)    :: Q(NPOIN)
-      INTEGER         , INTENT(IN)       :: NPOIN,NPTFR, NUMLIQ(NPTFR)
 
       LOGICAL,DIMENSION(NPTFR), INTENT(INOUT)  ::  FOUND
       TYPE(BIEF_MESH), INTENT(IN)        :: MESH
