@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+PYTHON: executing run_telfile.py without arguments now displays information
+about the usage of the script.
+
 PYTHON: complete rewrite of the contour extraction algorithm of the
 extract_contour module, resulting in a massive speed-up.
 

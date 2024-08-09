@@ -3,25 +3,23 @@
 
    Manipulation of Telemac files (mesh, results files)
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
 import sys
 from argparse import ArgumentParser
 from os import path
-# ~~> dependencies towards other modules
+
 from data_manip.computation.amp2wave import amp2wave
+from pretel.clc import add_clc_in_file
 from pretel.compute_weight import connect_tel2tom
 from pretel.extract_contour import extract_contour, write_gis_file
-from pretel.clc import add_clc_in_file
-from pretel.manip_telfile import scan, diff, diff_ascii, alter, merge, \
-                                 MERGE_KINDS
-from utils.exceptions import TelemacException
+from pretel.manip_telfile import (
+    scan,
+    diff,
+    diff_ascii,
+    alter,
+    merge,
+    MERGE_KINDS,
+)
 
-# _____             ________________________________________________
-# ____/ MAIN CALL  /_______________________________________________/
-#
 
 def amp2wave_parser(subparser):
     """
@@ -343,9 +341,8 @@ def main():
     """
     Main function
     """
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    
+    # Parse the arguments
     print('\n\nInterpreting command line options\n'+'~'*72+'\n')
 
     parser = ArgumentParser()
@@ -364,9 +361,7 @@ def main():
 
     options = parser.parse_args()
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Reads code name ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
+    # Execute the corresponding command
     if options.command == 'tel2tom':
         connect_tel2tom(options.t2d_file, options.tom_file,
                         tel_bnd=options.t2d_bnd,
@@ -462,13 +457,7 @@ def main():
                  options.start_time, options.time_step, options.end_time,
                  force=options.force)
     else:
-        raise TelemacException(\
-            '\nDo not know what to do with '
-            'this code name: {}'.format(options.command))
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print('\n\nMy work is done\n\n')
+        parser.print_help()
 
     sys.exit(0)
 
