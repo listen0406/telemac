@@ -45,13 +45,12 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
-      USE DECLARATIONS_TELEMAC2D, ONLY: ENTET
       USE OBS_POND
       USE OBS_GEOMETRY, ONLY : OBS_PLY,ALLOBS_GEOMERTY,
      &  SET_OBS_SIDESWAY,SET_CTR_LOCATION,SET_LNK_RELATION,
      &  SET_OBS_PONDSWAY,SET_OBS_BLOCKAGE,SET_OBS_COUPLING,
      &  SET_OBS_SURROUND,SET_CTR_SURROUND,SET_LNK_SURROUND,
-     &  ALLOBS_VARIABLE,SET_OBJ_VARIABLE,SET_OBJ_PROPERTY
+     &  SET_OBJ_VARIABLE,SET_OBJ_PROPERTY
       USE OBS_BREACH
       USE OBS_SLUICE
       USE OBS_WEIR
@@ -67,7 +66,7 @@
       PUBLIC :: READ_FIC_OBS_SETTINGS,READ_FIC_OBS_POLYGONS,
      &          SET_OBS_GEOMETRY,SET_OBS_VARIABLE,GET_OBS_VARIABLE,
      &          GET_OBS_BLOCKAGE,GET_OBS_FLOWRATE,GET_OBS_TRACRATE,
-     &          WRT_OBS_INFORMATION,SET_OBS_PROPERTY
+     &          WRT_OBS_INFORMATION,SET_OBS_PROPERTY,SET_OBS_BEARINGS
 !
 !======================================================================
 !
@@ -79,7 +78,7 @@
                         SUBROUTINE SET_OBS_VARIABLE
 !                       ***************************
 !
-     &( H,U,V,T,ZF )
+     &( H,U,V,T,Z,M )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -102,14 +101,15 @@
 !| U   |-->| U-VELOCITY COMPONENT
 !| V   |-->| V-VELOCITY COMPONENT
 !| T   |-->| TRACERS
-!| ZF  |-->| BED LEVEL
+!| Z   |-->| BED LEVEL IN 2D AND Z PLANES IN 3D ( Z(1)=ZF )
+!| M   |-->| MASSES / VOLUMES IN 3D
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
-      TYPE(BIEF_OBJ), INTENT(IN)    :: H,ZF,U,V,T
+      TYPE(BIEF_OBJ), INTENT(IN)    :: H,Z,U,V,T,M
 !
       INTEGER J,I,IELEM,JPAIR
       INTEGER K,JPOIN,KPOIN,WAVE, PU,PD
@@ -125,7 +125,7 @@
       IF( N_CTRLLOCS.GT.0 ) THEN
         DO J = 1,N_CTRLLOCS
           CALL SET_OBJ_VARIABLE( OBS_CTR(J)%GEO,OBS_CTR(J)%VAR,
-     &      H,U,V,T,ZF  )
+     &      H,U,V,T,Z,M  )
         ENDDO
       ENDIF
 !
@@ -140,35 +140,35 @@
       IF( N_BREACHES.GT.0 ) THEN
         DO J = 1,N_BREACHES
           CALL SET_OBJ_VARIABLE( OBS_BRC(J)%GEO,OBS_BRC(J)%VAR,
-     &      H,U,V,T,ZF  )
+     &      H,U,V,T,Z,M  )
         ENDDO
       ENDIF
 !
       IF( N_SLUICES.GT.0 ) THEN
         DO J = 1,N_SLUICES
           CALL SET_OBJ_VARIABLE( OBS_SLU(J)%GEO,OBS_SLU(J)%VAR,
-     &      H,U,V,T,ZF  )
+     &      H,U,V,T,Z,M  )
         ENDDO
       ENDIF
 !
       IF( N_WEIRS.GT.0 ) THEN
         DO J = 1,N_WEIRS
           CALL SET_OBJ_VARIABLE( OBS_WEI(J)%GEO,OBS_WEI(J)%VAR,
-     &        H,U,V,T,ZF  )
+     &        H,U,V,T,Z,M  )
         ENDDO
       ENDIF
 !
       IF( N_BRIDGES.GT.0 ) THEN
         DO J = 1,N_BRIDGES
           CALL SET_OBJ_VARIABLE( OBS_BDG(J)%GEO,OBS_BDG(J)%VAR,
-     &        H,U,V,T,ZF  )
+     &        H,U,V,T,Z,M  )
         ENDDO
       ENDIF
 !
 !      IF( N_TIDALBARS.GT.0 ) THEN
 !        DO J = 1,N_TIDALBARS
 !          CALL SET_OBJ_VARIABLE( OBS_TBA(J)%GEO,OBS_TBA(J)%VAR,
-!     &        H,U,V,T,ZF  )
+!     &        H,U,V,T,Z,M  )
 !        ENDDO
 !      ENDIF
 !
@@ -183,21 +183,21 @@
       IF( N_CULVERTS.GT.0 ) THEN
         DO J = 1,N_CULVERTS
           CALL SET_OBJ_VARIABLE( OBS_CVT(J)%GEO,OBS_CVT(J)%VAR,
-     &        H,U,V,T,ZF  )
+     &        H,U,V,T,Z,M  )
         ENDDO
       ENDIF
 !
 !      IF( N_BYPASSES.GT.0 ) THEN
 !        DO J = 1,N_BYPASSES
 !          CALL SET_OBJ_VARIABLE( OBS_BPS(J)%GEO,OBS_BPS(J)%VAR,
-!     &        H,U,V,T,ZF  )
+!     &        H,U,V,T,Z,M  )
 !        ENDDO
 !      ENDIF
 !
       IF( N_TURBINES.GT.0 ) THEN
         DO J = 1,N_TURBINES
           CALL SET_OBJ_VARIABLE( OBS_TBI(J)%GEO,OBS_TBI(J)%VAR,
-     &        H,U,V,T,ZF  )
+     &        H,U,V,T,Z,M  )
         ENDDO
       ENDIF
 !
@@ -226,8 +226,8 @@
 !+        FIRST IMPLEMENTATION
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| SURF     |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| MESH     |-->| BIEF_MESH 2D MESH OBJECT (INCLUDING X,Y, IKLE, ETC.)
+!| SURF     |<->| 2D SURFACES AROUND NODES
+!| MESH     |-->| 2D MESH OBJECT (INCLUDING X,Y, IKLE, ETC.)
 !| NPLAN    |-->| NUMBER OF HORIZONTAL PALNE IN 3D (=1 IN 2D)
 !| NTRAC    |-->| NUMBER OF TRACERS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -278,11 +278,8 @@
       IF( N_BREACHES.GT.0 ) THEN
         DO J = 1,N_BREACHES
 !
-          CALL SET_OBJ_PROPERTY( OBS_BRC(J)%GEO,SURF,MESH,.FALSE. )
-!
-          OBS_BRC(J)%VAR%DEJA = .FALSE.
-          CALL ALLOBS_VARIABLE( OBS_BRC(J)%VAR,OBS_BRC(J)%GEO%NPOIN,
-     &                          MESH%NPOIN,NPLAN,NTRAC )
+          CALL SET_OBJ_PROPERTY( OBS_BRC(J)%GEO,OBS_BRC(J)%VAR,
+     &      SURF,MESH,NPLAN,NTRAC,.FALSE. )
 !
           IP = OBS_BRC(J)%GEO%PONDID
           IF( MIN( IP(1),IP(2) ).EQ.-2 ) THEN
@@ -316,11 +313,8 @@
       IF( N_SLUICES.GT.0 ) THEN
         DO J = 1,N_SLUICES
 !
-          CALL SET_OBJ_PROPERTY( OBS_SLU(J)%GEO,SURF,MESH,.FALSE. )
-!
-          OBS_SLU(J)%VAR%DEJA = .FALSE.
-          CALL ALLOBS_VARIABLE( OBS_SLU(J)%VAR,OBS_SLU(J)%GEO%NPOIN,
-     &                          MESH%NPOIN,NPLAN,NTRAC )
+          CALL SET_OBJ_PROPERTY( OBS_SLU(J)%GEO,OBS_SLU(J)%VAR,
+     &      SURF,MESH,NPLAN,NTRAC,.FALSE. )
 !
           IP = OBS_SLU(J)%GEO%PONDID
           IF( MIN( IP(1),IP(2) ).EQ.-2 ) THEN
@@ -354,11 +348,8 @@
       IF( N_WEIRS.GT.0 ) THEN
         DO J = 1,N_WEIRS
 !
-          CALL SET_OBJ_PROPERTY( OBS_WEI(J)%GEO,SURF,MESH,.TRUE. )
-!
-          OBS_WEI(J)%VAR%DEJA = .FALSE.
-          CALL ALLOBS_VARIABLE( OBS_WEI(J)%VAR,OBS_WEI(J)%GEO%NPOIN,
-     &                          MESH%NPOIN,NPLAN,NTRAC )
+          CALL SET_OBJ_PROPERTY( OBS_WEI(J)%GEO,OBS_WEI(J)%VAR,
+     &      SURF,MESH,NPLAN,NTRAC,.TRUE. )
 !
           IP = OBS_WEI(J)%GEO%PONDID
           IF( MIN( IP(1),IP(2) ).EQ.-2 ) THEN
@@ -392,11 +383,8 @@
       IF( N_BRIDGES.GT.0 ) THEN
         DO J = 1,N_BRIDGES
 !
-          CALL SET_OBJ_PROPERTY( OBS_BDG(J)%GEO,SURF,MESH,.FALSE. )
-!
-          OBS_BDG(J)%VAR%DEJA = .FALSE.
-          CALL ALLOBS_VARIABLE( OBS_BDG(J)%VAR,OBS_BDG(J)%GEO%NPOIN,
-     &                          MESH%NPOIN,NPLAN,NTRAC )
+          CALL SET_OBJ_PROPERTY( OBS_BDG(J)%GEO,OBS_BDG(J)%VAR,
+     &      SURF,MESH,NPLAN,NTRAC,.FALSE. )
 !
           IP = OBS_BDG(J)%GEO%PONDID
           IF( MIN( IP(1),IP(2) ).EQ.-2 ) THEN
@@ -430,11 +418,8 @@
 !      IF( N_TIDALBARS.GT.0 ) THEN
 !        DO J = 1,N_TIDALBARS
 !!
-!          CALL SET_OBJ_PROPERTY( OBS_TBA(J)%GEO,SURF,MESH,.FALSE. )
-!!
-!          OBS_TBA(J)%VAR%DEJA = .FALSE.
-!          CALL ALLOBS_VARIABLE( OBS_TBA(J)%VAR,OBS_TBA(J)%GEO%NPOIN,
-!     &                          MESH%NPOIN,NPLAN,NTRAC )
+!          CALL SET_OBJ_PROPERTY( OBS_TBA(J)%GEO,OBS_TBA(J)%VAR,
+!     &      SURF,MESH,NPLAN,NTRAC,.FALSE. )
 !!
 !          IP = OBS_TBA(J)%GEO%PONDID
 !          IF( MIN( IP(1),IP(2) ).EQ.-2 ) THEN
@@ -476,11 +461,8 @@
       IF( N_CTRLLOCS.GT.0 ) THEN
         DO J = 1,N_CTRLLOCS
 !
-          CALL SET_OBJ_PROPERTY( OBS_CTR(J)%GEO,SURF,MESH,.FALSE. )
-!
-          OBS_CTR(J)%VAR%DEJA = .FALSE.
-          CALL ALLOBS_VARIABLE( OBS_CTR(J)%VAR,OBS_CTR(J)%GEO%NPOIN,
-     &                          MESH%NPOIN,NPLAN,NTRAC )
+          CALL SET_OBJ_PROPERTY( OBS_CTR(J)%GEO,OBS_CTR(J)%VAR,
+     &      SURF,MESH,NPLAN,NTRAC,.FALSE. )
 !
         ENDDO
       ENDIF
@@ -492,11 +474,8 @@
       IF( N_CULVERTS.GT.0 ) THEN
         DO J = 1,N_CULVERTS
 !
-          CALL SET_OBJ_PROPERTY( OBS_CVT(J)%GEO,SURF,MESH,.FALSE. )
-!
-          OBS_CVT(J)%VAR%DEJA = .FALSE.
-          CALL ALLOBS_VARIABLE( OBS_CVT(J)%VAR,OBS_CVT(J)%GEO%NPOIN,
-     &                          MESH%NPOIN,NPLAN,NTRAC )
+          CALL SET_OBJ_PROPERTY( OBS_CVT(J)%GEO,OBS_CVT(J)%VAR,
+     &      SURF,MESH,NPLAN,NTRAC,.FALSE. )
 !
           IP = OBS_CVT(J)%GEO%PONDID
           IF( MIN( IP(1),IP(2) ).EQ.-2 ) THEN
@@ -530,11 +509,8 @@
 !      IF( N_BYPASSES.GT.0 ) THEN
 !        DO J = 1,N_BYPASSES
 !!
-!          CALL SET_OBJ_PROPERTY( OBS_BPS(J)%GEO,SURF,MESH,.FALSE. )
-!!
-!          OBS_BPS(J)%VAR%DEJA = .FALSE.
-!          CALL ALLOBS_VARIABLE( OBS_BPS(J)%VAR,OBS_BPS(J)%GEO%NPOIN,
-!     &                          MESH%NPOIN,NPLAN,NTRAC )
+!          CALL SET_OBJ_PROPERTY( OBS_BPS(J)%GEO,OBS_BPS(J)%VAR,
+!     &      SURF,MESH,NPLAN,NTRAC,.FALSE. )
 !!
 !          IP = OBS_BPS(J)%GEO%PONDID
 !          IF( MIN( IP(1),IP(2) ).EQ.-2 ) THEN
@@ -568,11 +544,8 @@
 !      IF( N_TURBINES.GT.0 ) THEN
 !        DO J = 1,N_TURBINES
 !
-!          CALL SET_OBJ_PROPERTY( OBS_TBI(J)%GEO,SURF,MESH,.FALSE. )
-!
-!          OBS_TBI(J)%VAR%DEJA = .FALSE.
-!          CALL ALLOBS_VARIABLE( OBS_TBI(J)%VAR,OBS_BPS(J)%GEO%NPOIN,
-!     &                          MESH%NPOIN,NPLAN,NTRAC )
+!          CALL SET_OBJ_PROPERTY( OBS_TBI(J)%GEO,OBS_TBI(J)%VAR,
+!     &      SURF,MESH,NPLAN,NTRAC,.FALSE. )
 !
 !          IP = OBS_TBI(J)%GEO%PONDID
 !          IF( MIN( IP(1),IP(2) ).EQ.-2 ) THEN
@@ -614,7 +587,7 @@
                         SUBROUTINE GET_OBS_VARIABLE
 !                       ***************************
 !
-     &( H,T,ZF, IKLE,NELMAX )
+     &( H,T,Z, IKLE,NELMAX,NPOIN,NPLAN,ENTET )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -633,68 +606,76 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| H         |-->| WATER DEPTH (DEFINED ON THE LOCAL TELEMAC MESH)
 !| T         |-->| TRACERS
-!| ZF        |-->| BED LEVEL
-!| MESH      |-->| 2D TELEMAC MESH
+!| Z         |-->| BED LEVEL IN 2D AND Z PLANES IN 3D ( Z(1)=ZF )
+!| IKLE      |-->| 2D CONNECTIVITY MATRIX
 !| NELMAX    |-->| MAXIMUM NUMBER OF 2D ELEMENT IN THE MESH
+!| NPOIN     |-->| NUMBER OF HORIZONTAL NODES IN 2D
+!| NPLAN     |-->| NUMBER OF HORIZONTAL PLANES IN 3D (= 1 IN 2D)
+!| ENTET     |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
-      TYPE(BIEF_OBJ), INTENT(IN)     :: ZF
+      TYPE(BIEF_OBJ), INTENT(IN)     :: Z
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: H,T
-      INTEGER, INTENT(IN) :: NELMAX
+      INTEGER, INTENT(IN) :: NELMAX,NPOIN,NPLAN
       INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
+      LOGICAL, INTENT(IN) :: ENTET
 !
-      INTEGER J,I,K,IELEM,OJ,IPOIN,ITRAC
+      INTEGER J,I,K,N,IELEM,OJ,IPOIN,ITRAC,IPLAN
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      IF( N_PONDS.EQ.0 ) RETURN
+!
 !     STORAGE PONDS ARE CORRECTED FOR VISUALS
 !
-      IF( N_PONDS.GT.0 ) THEN
-        DO J = 1,N_PONDS
+      DO J = 1,N_PONDS
 !
-          CALL GET_PND_VARIABLE( OBS_PND(J) )
+        CALL GET_PND_VARIABLE( OBS_PND(J) )
 !
-          OJ = OBS_PND(J)%NELMSK
-          IF( OJ.GT.0 ) THEN
+        OJ = OBS_PND(J)%NELMSK
+        IF( OJ.GT.0 ) THEN
 !
-            DO I = 1,OJ
-              IELEM = OBS_PND(J)%IEMSK(I)
-              DO K = 1,3
-                IPOIN = IKLE(IELEM,K)
-                H%R(IPOIN) = MAX( 0.D0, OBS_PND(J)%WLVL-ZF%R(IPOIN) )
-              ENDDO
+          DO I = 1,OJ
+            IELEM = OBS_PND(J)%IEMSK(I)
+            DO K = 1,3
+              IPOIN = IKLE(IELEM,K)
+              H%R(IPOIN) = MAX( 0.D0, OBS_PND(J)%WLVL-Z%R(IPOIN) )
+              IPOIN = IPOIN + (NPLAN-1)*NPOIN
+              Z%R(IPOIN) = OBS_PND(J)%WLVL
             ENDDO
-            IF( OBS_PND(J)%NTRAC.NE.0 ) THEN
+          ENDDO
+          IF( OBS_PND(J)%NTRAC.NE.0 ) THEN
+            DO ITRAC = 1,OBS_PND(J)%NTRAC
               DO I = 1,OJ
                 IELEM = OBS_PND(J)%IEMSK(I)
                 DO K = 1,3
                   IPOIN = IKLE(IELEM,K)
-                  DO ITRAC = 1,OBS_PND(J)%NTRAC
-                    T%ADR(ITRAC)%P%R(IPOIN) = OBS_PND(J)%T(ITRAC)
+                  DO IPLAN = 1,NPLAN
+      T%ADR(ITRAC)%P%R(IPOIN+(IPLAN-1)*NPOIN) = OBS_PND(J)%T(ITRAC)
                   ENDDO
                 ENDDO
               ENDDO
-            ENDIF
-!
+            ENDDO
           ENDIF
 !
-          IF( ENTET ) THEN
-            WRITE(LU,4020) OBS_PND(J)%NAME(1:8),OBS_PND(J)%WLVL
-4020        FORMAT(10X,'STORAGE LEVEL IN ',A12,': ', G16.7 ,' M')
-            IF( OBS_PND(J)%NTRAC.NE.0 ) THEN
-              DO ITRAC = 1,OBS_PND(J)%NTRAC
+        ENDIF
+!
+        IF( ENTET ) THEN
+          WRITE(LU,4020) OBS_PND(J)%NAME(1:8),OBS_PND(J)%WLVL
+4020      FORMAT(10X,'STORAGE LEVEL IN ',A12,': ', G16.7 ,' M')
+          IF( OBS_PND(J)%NTRAC.NE.0 ) THEN
+            DO ITRAC = 1,OBS_PND(J)%NTRAC
       WRITE(LU,4021) ITRAC,OBS_PND(J)%NAME(1:8),OBS_PND(J)%T(ITRAC)
-              ENDDO
+            ENDDO
 4021  FORMAT(11X,'+ TRACER ',I3,' IN ',A12,': ', G16.7 ,' UNIT')
-            ENDIF
           ENDIF
+        ENDIF
 !
-        ENDDO
-      ENDIF
+      ENDDO
 !----------------------------------------------------------------------
 !
       RETURN
@@ -706,7 +687,7 @@
                         SUBROUTINE GET_OBS_FLOWRATE
 !                       ***************************
 !
-     &( SMH,FU,FV,GRAV,NPOIN,AT,LT,DT )
+     &( SMH,FU,FV,GRAV,NPOIN,AT,LT,DT,ENTET )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -731,6 +712,7 @@
 !| AT       |-->| CURRENT TIME IN SECONDS
 !| DT       |-->| TIME STEP IN SECONDS
 !| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -740,6 +722,7 @@
       INTEGER, INTENT(IN) :: NPOIN,LT
       DOUBLE PRECISION, INTENT(IN)  :: AT,DT, GRAV
       TYPE(BIEF_OBJ), INTENT(INOUT) :: SMH,FU,FV
+      LOGICAL, INTENT(IN) :: ENTET
 !
       INTEGER J
 !
@@ -864,7 +847,7 @@
                         SUBROUTINE GET_OBS_TRACRATE
 !                       ***************************
 !
-     &( TSCEXP,NPOIN,DT,HPROP )
+     &( TSCEXP,NPOIN,DT,HPROP,ENTET )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -886,6 +869,7 @@
 !| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
 !| DT       |-->| TIME STEP IN SECONDS
 !| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -896,6 +880,7 @@
       DOUBLE PRECISION, INTENT(IN)  :: DT
       TYPE(BIEF_OBJ), INTENT(IN)    :: HPROP
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TSCEXP
+      LOGICAL, INTENT(IN) :: ENTET
 !
       INTEGER J,ITRAC
       DOUBLE PRECISION QIJ
@@ -1835,6 +1820,7 @@
 !
       IF( N_BREACHES.GT.0 ) THEN
         DO J = 1,N_BREACHES
+          IF( OBS_BRC(J)%GEO%OMSK.NE.1 ) CYCLE
           OJ = OBS_BRC(J)%GEO%NELMSK
           IF( OJ.GT.0 ) THEN
             DO I = 1,OJ
@@ -1847,6 +1833,7 @@
 !
       IF( N_SLUICES.GT.0 ) THEN
         DO J = 1,N_SLUICES
+          IF( OBS_SLU(J)%GEO%OMSK.NE.1 ) CYCLE
           OJ = OBS_SLU(J)%GEO%NELMSK
           IF( OJ.GT.0 ) THEN
             DO I = 1,OJ
@@ -1859,6 +1846,7 @@
 !
       IF( N_WEIRS.GT.0 ) THEN
         DO J = 1,N_WEIRS
+          IF( OBS_WEI(J)%GEO%OMSK.NE.1 ) CYCLE
           OJ = OBS_WEI(J)%GEO%NELMSK
           IF( OJ.GT.0 ) THEN
             DO I = 1,OJ
@@ -1871,6 +1859,7 @@
 !
       IF( N_BRIDGES.GT.0 ) THEN
         DO J = 1,N_BRIDGES
+          IF( OBS_BDG(J)%GEO%OMSK.NE.1 ) CYCLE
           OJ = OBS_BDG(J)%GEO%NELMSK
           IF( OJ.GT.0 ) THEN
             DO I = 1,OJ
@@ -1921,7 +1910,9 @@
 !          IF( OJ.GT.0 ) THEN
 !            DO I = 1,OJ
 !              IELEM = OBS_TBA(J)%GEO%IEMSK(I)
-!              BLOCKAGE(IELEM) = 0.D0
+!              DO K = 1,NETAGE
+!                BLOCKAGE(IELEM,K) = 0.D0
+!              ENDDO
 !            ENDDO
 !          ENDIF
 !        ENDDO
@@ -1933,6 +1924,109 @@
 !
       RETURN
       END SUBROUTINE GET_OBS_BLOCKAGE
+!
+!======================================================================
+!
+!                       ***************************
+                        SUBROUTINE SET_OBS_BEARINGS
+!                       ***************************
+!
+     &( AT,LT )
+!
+!**********************************************************************
+! BIEF   V8P3
+!**********************************************************************
+!
+!brief    Set the physical or hydrodynamical state of the structure
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        21/08/2024
+!+        V9P4
+!+        Initial implementation.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| AT          |-->| CURRENT TIME IN SECONDS
+!| LT          |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER, INTENT(IN) :: LT
+      DOUBLE PRECISION, INTENT(IN) :: AT
+!
+      INTEGER J,I,IELEM,OJ
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!      COPY INFLUENCED LOCATIONS ONTO EACH OBSTACLE
+!
+      IF( N_BREACHES.GT.0 ) THEN
+        DO J = 1,N_BREACHES
+          OJ = OBS_BRC(J)%GEO%NPOIN
+          IF( OJ.GT.0 ) THEN
+!           FORCE THE BATHYMETRY
+            IF( OBS_WEI(J)%GEO%OMSK.EQ.3 ) THEN
+!           FORCE THE HYDRO
+            ELSEIF( OBS_WEI(J)%GEO%OMSK.EQ.5 ) THEN
+            ENDIF
+          ENDIF
+        ENDDO
+      ENDIF
+!
+      IF( N_SLUICES.GT.0 ) THEN
+        DO J = 1,N_SLUICES
+          OJ = OBS_SLU(J)%GEO%NELMSK
+          IF( OJ.GT.0 ) THEN
+!           FORCE THE BATHYMETRY
+            IF( OBS_SLU(J)%GEO%OMSK.EQ.3 ) THEN
+!           FORCE THE HYDRO
+            ELSEIF( OBS_SLU(J)%GEO%OMSK.EQ.5 ) THEN
+            ENDIF
+          ENDIF
+        ENDDO
+      ENDIF
+!
+      IF( N_WEIRS.GT.0 ) THEN
+        DO J = 1,N_WEIRS
+          OJ = OBS_WEI(J)%GEO%NPOIN
+          IF( OJ.GT.0 ) THEN
+!           FORCE THE HYDRO
+            IF( OBS_WEI(J)%GEO%OMSK.EQ.5 ) THEN
+            ENDIF
+          ENDIF
+        ENDDO
+      ENDIF
+!
+      IF( N_BRIDGES.GT.0 ) THEN
+        DO J = 1,N_BRIDGES
+          OJ = OBS_BDG(J)%GEO%NPOIN
+          IF( OJ.GT.0 ) THEN
+!           FORCE THE HYDRO
+            IF( OBS_WEI(J)%GEO%OMSK.EQ.5 ) THEN
+            ENDIF
+          ENDIF
+        ENDDO
+      ENDIF
+!
+!     NO BEARING ON CLOSURES AND PONDS, OR ON GENERATING TIDALBARS
+!
+!      IF( N_CLOSURES.GT.0 ) THEN
+!      ENDIF
+!
+!      IF( N_PONDS.GT.0 ) THEN
+!      ENDIF
+!
+!      IF( N_TIDALBARS.GT.0 ) THEN
+!      ENDIF
+!
+!     NO BEARING ON CONTROL LOCATIONS AND LINKAGES EITHER
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE SET_OBS_BEARINGS
 !
 !======================================================================
 !
@@ -1970,10 +2064,6 @@
 !
 !-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!      IF( ENTET ) THEN
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     _________________________________________________________________

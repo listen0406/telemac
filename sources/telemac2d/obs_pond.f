@@ -56,7 +56,7 @@
 !
 !======================================================================
 !
-!     SAVED ARRAY OF CONTROL LOCATIONS (OBJ_CTRL)
+!     SAVED ARRAY FOR PONDS (OBJ_POND)
 !
       INTEGER N_PONDS
       TYPE(OBJ_POND), ALLOCATABLE, DIMENSION(:) :: OBS_PND

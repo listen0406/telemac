@@ -924,7 +924,7 @@
 !| DT       |-->| TIME STEP IN SECONDS
 !| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
 !| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
-!| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -940,7 +940,8 @@
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
       INTEGER PA,PB, NT,JPOIN,KPOIN,IMATE
-      DOUBLE PRECISION YU,YD,HU,HD,UU,UD,VU,VD,UVU,UVD, QIJ
+      LOGICAL COMPUTE
+      DOUBLE PRECISION YU,YD,HU,HD,ZU,ZD,UU,UD,VU,VD,UVU,UVD, QIJ
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -954,10 +955,13 @@
       PA = GEO%LINKS%PA
       IF( PA.EQ.0 ) THEN
         HU = OBS_PND(GEO%PONDID(1))%WLVL
+        ZU = 0.D0
         UU = 0.D0
         VU = 0.D0
       ELSE
-        HU = S_SMOOTH( PA,VAR%H,NT,GEO ) + S_SMOOTH( PA,VAR%ZF,NT,GEO )
+        HU = S_SMOOTH( PA,VAR%H,NT,GEO )
+     &       + S_SMOOTH( PA,VAR%Z(1,1),NT,GEO )
+        ZU = VAR%Z(PA,1)
         UU = S_SMOOTH( PA,VAR%U,NT,GEO )
         VU = S_SMOOTH( PA,VAR%V,NT,GEO )
       ENDIF
@@ -965,10 +969,13 @@
       PB = GEO%LINKS%PB
       IF( PB.EQ.0 ) THEN
         HD = OBS_PND(GEO%PONDID(2))%WLVL
+        ZD = 0.D0
         UD = 0.D0
         VD = 0.D0
       ELSE
-        HD = S_SMOOTH( PB,VAR%H,NT,GEO ) + S_SMOOTH( PB,VAR%ZF,NT,GEO )
+        HD = S_SMOOTH( PB,VAR%H,NT,GEO )
+     &       + S_SMOOTH( PB,VAR%Z(1,1),NT,GEO )
+        ZD = VAR%Z(PB,1)
         UD = S_SMOOTH( PB,VAR%U,NT,GEO )
         VD = S_SMOOTH( PB,VAR%V,NT,GEO )
       ENDIF
@@ -978,11 +985,25 @@
 !
       YU = GEO%LINKS%ZA
       YD = GEO%LINKS%ZB
+!     _________________________________________________________________
 !
+!     ~~~> HARSH CHECKING FOR CONSISTENCY OF LEVELS
+      COMPUTE = .TRUE.
+      IF( HU.GE.HD ) THEN
+        COMPUTE = COMPUTE.AND.( ZU.LE.OBS_CVT(GEO%OBJ)%LEVELS(1) )
+      ENDIF
+      IF( HD.GE.HU ) THEN
+        COMPUTE = COMPUTE.AND.( ZD.LE.OBS_CVT(GEO%OBJ)%LEVELS(2) )
+      ENDIF
 !     _________________________________________________________________
 !
 !       ~~~> TARGET DISCHARGE
-      QIJ = GET_CVT_HYDRAULICS( AT,LT,GRAV,GEO%OBJ,YU,YD,HU,HD,UVU,UVD )
+      IF( COMPUTE ) THEN
+        QIJ = GET_CVT_HYDRAULICS
+     &    ( AT,LT,GRAV,GEO%OBJ,YU,YD,HU,HD,UVU,UVD )
+      ELSE
+        QIJ = 0.D0
+      ENDIF
       QIJ = T_SMOOTH( QIJ,0,'Q  ',GEO )
       IF( ABS(QIJ).LT.1.D-13 ) RETURN
 !
@@ -1058,7 +1079,7 @@
 !| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
 !| DT       |-->| TIME STEP IN SECONDS
 !| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
-!| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1073,14 +1094,10 @@
       DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TSCEXP
 !
-      INTEGER IA,IB, PA,PB,PC, ITRAC, JPOIN,KPOIN, IP,IMATE
-      DOUBLE PRECISION QIJ,TIJ
+      INTEGER IA,IB, PA,PB,PC, ITRAC,IPLAN, JPOIN,KPOIN, IP,IMATE
+      DOUBLE PRECISION QIJ,TIJ,TIK
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      DO ITRAC = 1,VAR%NTRAC
-        TSCEXP%ADR(ITRAC)%P%TYPR='Q'
-      ENDDO
 !
 !     _________________________________________________________________
 !
@@ -1118,46 +1135,90 @@
         DO ITRAC = 1,VAR%NTRAC
           DO JPOIN = 1,GEO%MATES(IA)%DIMS
             IMATE = GEO%MATES(IA)%S(JPOIN)
-            PC = (IMATE-1)*VAR%NTRAC
+            IF( VAR%NPLAN.EQ.1 .OR. (VAR%H(IMATE).LT.(1.D-13)) ) THEN
+              TIK = VAR%T(ITRAC,IMATE,1)
+            ELSE
+              TIK = 0.D0
+              DO IPLAN = 1,VAR%NPLAN-1
+                TIK = TIK +
+     &      ( VAR%T(ITRAC,IMATE,IPLAN+1) + VAR%T(ITRAC,IMATE,IPLAN) )*
+     &      ( VAR%Z(IMATE,IPLAN+1) - VAR%Z(IMATE,IPLAN) )
+              ENDDO
+              TIK = 0.5D0 * TIK / MAX( 1.D-13,
+     &          ( VAR%Z(IMATE,VAR%NPLAN)-VAR%Z(IMATE,1) ) )
+              ENDIF
             OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) =
      &        OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) +
-     &        VAR%T(PC+ITRAC)*ABS(QIJ)*DT *
-     &        GEO%SURFAC(IMATE)/GEO%MATES(IA)%SUMA
+     &        TIK*ABS(QIJ)*DT * GEO%SURFAC(IMATE)/GEO%MATES(IA)%SUMA
           ENDDO
         ENDDO
       ELSEIF( PA.EQ.0 ) THEN
 !       > DOWNSTREAM IS NOT POND BUT UPSTREAM IS
         DO ITRAC = 1,VAR%NTRAC
+          TSCEXP%ADR(ITRAC)%P%TYPR='Q'
+          TIJ = OBS_PND(GEO%PONDID(IA))%T(ITRAC)
+!         > APPLIES THE CONCENTRATION COMING OUT OF THE PAIR
           DO JPOIN = 1,GEO%MATES(IB)%DIMS
             IMATE = GEO%MATES(IB)%S(JPOIN)
-            KPOIN = GEO%IPOIN(IMATE)
-            PC = (IMATE-1)*VAR%NTRAC
             IF( GEO%IPID(IMATE).EQ.IPID ) THEN
-              TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &          TSCEXP%ADR(ITRAC)%P%R(KPOIN) +
-     &          OBS_PND(GEO%PONDID(IA))%T(ITRAC)
+              IF( VAR%NPLAN.EQ.1 ) THEN
+                KPOIN = GEO%IPOIN(IMATE)
+                TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &            TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ
+              ELSE
+              DO IPLAN = 1,VAR%NPLAN
+                KPOIN = GEO%IPOIN(IMATE) + (IPLAN-1)*VAR%MPOIN
+                TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &            TSCEXP%ADR(ITRAC)%P%R(KPOIN) +
+     &              ( TIJ-VAR%T(ITRAC,IMATE,IPLAN) ) *
+     &              ABS(QIJ) / VAR%M(IMATE) *
+     &              GEO%SURFAC(IMATE)/GEO%MATES(IB)%SUMA
+              ENDDO
+            ENDIF
             ENDIF
           ENDDO
         ENDDO
       ELSE
 !       > NEITHER DOWNSTREAM NOR UPSTREAM ARE PONDS
         DO ITRAC = 1,VAR%NTRAC
-!         > COMPUTES THE CONCENTRATION ENTERING THE CULVERT
+!         > COMPUTES THE CONCENTRATION ENTERING THE PAIR
+          TSCEXP%ADR(ITRAC)%P%TYPR='Q'
           TIJ = 0.D0
           DO JPOIN = 1,GEO%MATES(IA)%DIMS
             IMATE = GEO%MATES(IA)%S(JPOIN)
-            PC = (IMATE-1)*VAR%NTRAC
-            TIJ = TIJ + VAR%T(PC+ITRAC) *
-     &        GEO%SURFAC(IMATE)/GEO%MATES(IA)%SUMA
+            IF( VAR%NPLAN.EQ.1 .OR. (VAR%H(IMATE).LT.(1.D-13)) ) THEN
+              TIK = VAR%T(ITRAC,IMATE,1)
+            ELSE
+              TIK = 0.D0
+              DO IPLAN = 1,VAR%NPLAN-1
+                TIK = TIK +
+     &    ( VAR%T(ITRAC,IMATE,IPLAN+1) + VAR%T(ITRAC,IMATE,IPLAN) )*
+     &    ( VAR%Z(IMATE,IPLAN+1) - VAR%Z(IMATE,IPLAN) )
+              ENDDO
+              TIK = 0.5D0 * TIK / MAX( 1.D-13,
+     &          ( VAR%Z(IMATE,VAR%NPLAN)-VAR%Z(IMATE,1) ) )
+            ENDIF
+            TIJ = TIJ + TIK * GEO%SURFAC(IMATE)/GEO%MATES(IA)%SUMA
           ENDDO
-!         > APPLIES THE CONCENTRATION COMING OUT OF THE CULVERT
+!           > APPLIES THE CONCENTRATION COMING OUT OF THE PAIR
           DO JPOIN = 1,GEO%MATES(IB)%DIMS
             IMATE = GEO%MATES(IB)%S(JPOIN)
-            KPOIN = GEO%IPOIN(IMATE)
             IF( GEO%IPID(IMATE).EQ.IPID ) THEN
-              TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &          TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ
+                IF( VAR%NPLAN.EQ.1 ) THEN
+                  KPOIN = GEO%IPOIN(IMATE)
+                  TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &              TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ
+                ELSE
+              DO IPLAN = 1,VAR%NPLAN
+                KPOIN = GEO%IPOIN(IMATE) + (IPLAN-1)*VAR%MPOIN
+                TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &            TSCEXP%ADR(ITRAC)%P%R(KPOIN) +
+     &            ( TIJ-VAR%T(ITRAC,IMATE,IPLAN) ) *
+     &            ABS(QIJ) / VAR%M(IMATE) *
+     &            GEO%SURFAC(IMATE)/GEO%MATES(IB)%SUMA
+              ENDDO
             ENDIF
+              ENDIF
           ENDDO
         ENDDO
       ENDIF
