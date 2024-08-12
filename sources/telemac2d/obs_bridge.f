@@ -51,8 +51,8 @@
         DOUBLE PRECISION YS,YT,YD, ALPHA
         CHARACTER(LEN=32) NPOND(2)
 !
-        INTEGER :: NWORD = 10
-        CHARACTER(LEN=32) :: KWORD(10) = (/
+        INTEGER :: NWORD = 11
+        CHARACTER(LEN=32) :: KWORD(11) = (/
      &    'TYPE OF HYDRAULIC LAW           ' ,    !  1: OLAW
      &    'OPEN WIDTH                      ' ,    !  2: GEO%WIDTH
      &    'CREST ELEVATION                 ' ,    !  3: YS
@@ -62,7 +62,8 @@
      &    'TIME RELAXATION FACTOR          ' ,    !  7: GEO%ALAX
      &    'NUMBER OF RELAXATION STEPS      ' ,    !  8: GEO%NLAX
      &    'DISTANCE OF INFLUENCE           ' ,    !  9: GEO%EINF
-     &    'NAME OF THE PAIRED STORAGE POND ' /)   ! 10: NPOND(2)
+     &    'NAME OF THE PAIRED STORAGE POND ' ,    ! 10: NPOND(2)
+     &    'TYPE OF IMPLEMENTATION          ' /)   ! 11: GEO%OMSK
 !
         TYPE(OBJ_OBSTACLE) :: GEO
         TYPE(OBJ_VARIABLES) :: VAR
@@ -245,6 +246,7 @@
       OBS_BDG(J)%GEO%EINF = OBS_BDG(J)%GEO%EPAI
       OBS_BDG(J)%NPOND = ''
       OBS_BDG(J)%GEO%PONDID = 0
+      OBS_BDG(J)%GEO%OMSK = 1       ! 1:MASK // 5:HYDRO
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -331,6 +333,8 @@
           OBS_BDG(J)%NPOND(2)(1:) = TRIM(STRING(K1:K4))
           OBS_BDG(J)%GEO%PONDID = -2
         ENDIF
+      ELSEIF( K.EQ.11 ) THEN
+        READ(STRING(K3:K4),*) OBS_BDG(J)%GEO%OMSK
       ELSE
         GOTO 201
       ENDIF
@@ -384,7 +388,7 @@
 !| DT       |-->| TIME STEP IN SECONDS
 !| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
 !| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
-!| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -475,7 +479,7 @@
 !| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
 !| DT       |-->| TIME STEP IN SECONDS
 !| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
-!| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -66,8 +66,8 @@
         DOUBLE PRECISION YS,HP, ALPHA,THETA,GAMMA
         CHARACTER(LEN=32) NPOND(2)
 !
-        INTEGER :: NWORD = 12
-        CHARACTER(LEN=32) :: KWORD(12) = (/
+        INTEGER :: NWORD = 13
+        CHARACTER(LEN=32) :: KWORD(13) = (/
      &    'TYPE OF HYDRAULIC LAW           ' ,    !  1: OLAW
      &    'OPEN WIDTH                      ' ,    !  2: GEO%WIDTH
      &    'CREST ELEVATION                 ' ,    !  3: YS
@@ -79,7 +79,8 @@
      &    'TIME RELAXATION FACTOR          ' ,    !  9: GEO%ALAX
      &    'NUMBER OF RELAXATION STEPS      ' ,    ! 10: GEO%NLAX
      &    'DISTANCE OF INFLUENCE           ' ,    ! 11: GEO%EINF
-     &    'NAME OF THE PAIRED STORAGE POND ' /)   ! 12: NPOND(2)
+     &    'NAME OF THE PAIRED STORAGE POND ' ,    ! 12: NPOND(2)
+     &    'TYPE OF IMPLEMENTATION          ' /)   ! 13: GEO%OMSK
 !
         TYPE(OBJ_OBSTACLE) :: GEO
         TYPE(OBJ_VARIABLES) :: VAR
@@ -365,6 +366,7 @@
       OBS_WEI(J)%GEO%EINF = OBS_WEI(J)%GEO%EPAI
       OBS_WEI(J)%NPOND = ''
       OBS_WEI(J)%GEO%PONDID = 0
+      OBS_WEI(J)%GEO%OMSK = 1       ! 1:MASK // 5:HYDRO
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -455,6 +457,8 @@
           OBS_WEI(J)%NPOND(2)(1:) = TRIM(STRING(K1:K4))
           OBS_WEI(J)%GEO%PONDID = -2
         ENDIF
+      ELSEIF( K.EQ.13 ) THEN
+        READ(STRING(K3:K4),*) OBS_WEI(J)%GEO%OMSK
       ELSE
         GOTO 201
       ENDIF
@@ -508,7 +512,7 @@
 !| DT       |-->| TIME STEP IN SECONDS
 !| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
 !| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
-!| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -535,7 +539,6 @@
       N1LAX = GEO%N1LAX
       N2LAX = GEO%N2LAX
       SUMQ = 0.D0
-      IF( GEO%NPOIN.GT.0 ) GEO%SUMQS = 0.D0
 !
       DO JPAIR = 1,GEO%NPAIRS
         WAVE = GEO%PAIRS(JPAIR)%WAVE
@@ -550,8 +553,8 @@
           VU = 0.D0
         ELSE
           HU = S_SMOOTH( PU,VAR%H,NT,GEO )
-     &         + S_SMOOTH( PU,VAR%ZF,NT,GEO )
-          ZU = VAR%ZF(PU)
+     &         + S_SMOOTH( PU,VAR%Z(1,1),NT,GEO )
+          ZU = VAR%Z(PU,1)
           UU = S_SMOOTH( PU,VAR%U,NT,GEO )
           VU = S_SMOOTH( PU,VAR%V,NT,GEO )
         ENDIF
@@ -564,8 +567,8 @@
           VD = 0.D0
         ELSE
           HD = S_SMOOTH( PD,VAR%H,NT,GEO )
-     &           + S_SMOOTH( PD,VAR%ZF,NT,GEO )
-          ZD = VAR%ZF(PD)
+     &           + S_SMOOTH( PD,VAR%Z(1,1),NT,GEO )
+          ZD = VAR%Z(PD,1)
           UD = S_SMOOTH( PD,VAR%U,NT,GEO )
           VD = S_SMOOTH( PD,VAR%V,NT,GEO )
         ENDIF
@@ -574,6 +577,7 @@
         UVD = ( UD**2+VD**2 )/( 2.D0*GRAV )
 !
         YP = GEO%PAIRS(JPAIR)%DATUM
+!     _________________________________________________________________
 !
 !       ~~~> HARSH CHECKING FOR CONSISTENCY OF LEVELS
         COMPUTE = .TRUE.
@@ -615,7 +619,6 @@
                 SMH(JPOIN) = SMH(JPOIN) - QIJ / GEO%MATES(IMATE)%SUMA
               ENDIF
             ENDDO
-            GEO%SUMQS(PU) = GEO%SUMQS(PU) + ABS(QIJ)
           ENDIF
         ENDIF
         IF( PD.EQ.0 ) THEN
@@ -634,7 +637,6 @@
                 SMH(JPOIN) = SMH(JPOIN) + QIJ / GEO%MATES(IMATE)%SUMA
               ENDIF
             ENDDO
-            GEO%SUMQS(PD) = GEO%SUMQS(PD) + ABS(QIJ)
           ENDIF
         ENDIF
 !
@@ -685,7 +687,7 @@
 !| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
 !| DT       |-->| TIME STEP IN SECONDS
 !| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
-!| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -700,15 +702,11 @@
       DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TSCEXP
 !
-      INTEGER JPOIN,KPOIN,WAVE, JPAIR,ITRAC
+      INTEGER JPOIN,KPOIN,WAVE, JPAIR,ITRAC,IPLAN
       INTEGER IA,IB, PU,PD,PC, K,IPU,IPD,IMATE
-      DOUBLE PRECISION QIJ,TIJ
+      DOUBLE PRECISION QIJ,TIJ,TIK
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      DO ITRAC = 1,VAR%NTRAC
-        TSCEXP%ADR(ITRAC)%P%TYPR='Q'
-      ENDDO
 !
       DO JPAIR = 1,GEO%NPAIRS
         WAVE = GEO%PAIRS(JPAIR)%WAVE
@@ -754,45 +752,89 @@
           DO ITRAC = 1,VAR%NTRAC
             DO JPOIN = 1,GEO%MATES(IPU)%DIMS
               IMATE = GEO%MATES(IPU)%S(JPOIN)
-              PC = (IMATE-1)*VAR%NTRAC
+              IF( VAR%NPLAN.EQ.1 .OR. (VAR%H(IMATE).LT.(1.D-13)) ) THEN
+                TIK = VAR%T(ITRAC,IMATE,1)
+              ELSE
+                TIK = 0.D0
+                DO IPLAN = 1,VAR%NPLAN-1
+                  TIK = TIK +
+     &      ( VAR%T(ITRAC,IMATE,IPLAN+1) + VAR%T(ITRAC,IMATE,IPLAN) )*
+     &      ( VAR%Z(IMATE,IPLAN+1) - VAR%Z(IMATE,IPLAN) )
+                ENDDO
+                TIK = 0.5D0 * TIK / MAX( 1.D-13,
+     &            ( VAR%Z(IMATE,VAR%NPLAN)-VAR%Z(IMATE,1) ) )
+              ENDIF
               OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) =
      &          OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) +
-     &          VAR%T(PC+ITRAC)*ABS(QIJ)*DT *
-     &          GEO%SURFAC(IMATE)/GEO%MATES(IPU)%SUMA
+     &          TIK*ABS(QIJ)*DT * GEO%SURFAC(IMATE)/GEO%MATES(IPU)%SUMA
             ENDDO
           ENDDO
         ELSEIF( PU.EQ.0 ) THEN
 !       > DOWNSTREAM IS NOT POND BUT UPSTREAM IS
           DO ITRAC = 1,VAR%NTRAC
+            TSCEXP%ADR(ITRAC)%P%TYPR='Q'
+            TIJ = OBS_PND(GEO%PONDID(IA))%T(ITRAC)
+!           > APPLIES THE CONCENTRATION COMING OUT OF THE PAIR
             DO JPOIN = 1,GEO%MATES(IPD)%DIMS
               IMATE = GEO%MATES(IPD)%S(JPOIN)
               IF( GEO%IPID(IMATE).EQ.IPID ) THEN
-                KPOIN = GEO%IPOIN(IMATE)
-                TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &            TSCEXP%ADR(ITRAC)%P%R(KPOIN) +
-     &            OBS_PND(GEO%PONDID(IA))%T(ITRAC)
+                IF( VAR%NPLAN.EQ.1 ) THEN
+                  KPOIN = GEO%IPOIN(IMATE)
+                  TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &              TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ
+                ELSE
+                  DO IPLAN = 1,VAR%NPLAN
+                    KPOIN = GEO%IPOIN(IMATE) + (IPLAN-1)*VAR%MPOIN
+                    TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &                TSCEXP%ADR(ITRAC)%P%R(KPOIN) +
+     &                ( TIJ-VAR%T(ITRAC,IMATE,IPLAN) ) *
+     &                ABS(QIJ) / VAR%M(IMATE) *
+     &                GEO%SURFAC(IMATE)/GEO%MATES(IPD)%SUMA
+                  ENDDO
+                ENDIF
               ENDIF
             ENDDO
           ENDDO
         ELSE
-!         > NEITHER DOWNSTREAM NOR UPSTREAM ARE PONDS    
+!         > NEITHER DOWNSTREAM NOR UPSTREAM ARE PONDS
           DO ITRAC = 1,VAR%NTRAC
 !           > COMPUTES THE CONCENTRATION ENTERING THE PAIR
+            TSCEXP%ADR(ITRAC)%P%TYPR='Q'
             TIJ = 0.D0
             DO JPOIN = 1,GEO%MATES(IPU)%DIMS
               IMATE = GEO%MATES(IPU)%S(JPOIN)
-              PC = (IMATE-1)*VAR%NTRAC
-              TIJ = TIJ + VAR%T(PC+ITRAC) *
-     &          GEO%SURFAC(IMATE)/GEO%MATES(IPU)%SUMA
+              IF( VAR%NPLAN.EQ.1 .OR. (VAR%H(IMATE).LT.(1.D-13)) ) THEN
+                TIK = VAR%T(ITRAC,IMATE,1)
+              ELSE
+                TIK = 0.D0
+                DO IPLAN = 1,VAR%NPLAN-1
+                  TIK = TIK +
+     &      ( VAR%T(ITRAC,IMATE,IPLAN+1) + VAR%T(ITRAC,IMATE,IPLAN) )*
+     &      ( VAR%Z(IMATE,IPLAN+1) - VAR%Z(IMATE,IPLAN) )
+                ENDDO
+                TIK = 0.5D0 * TIK / MAX( 1.D-13,
+     &            ( VAR%Z(IMATE,VAR%NPLAN)-VAR%Z(IMATE,1) ) )
+              ENDIF
+              TIJ = TIJ + TIK * GEO%SURFAC(IMATE)/GEO%MATES(IPU)%SUMA
             ENDDO
-!           > APPLIES THE CONCENTRATION COMING OUT OF THE CULVERT
+!           > APPLIES THE CONCENTRATION COMING OUT OF THE PAIR
             DO JPOIN = 1,GEO%MATES(IPD)%DIMS
               IMATE = GEO%MATES(IPD)%S(JPOIN)
               IF( GEO%IPID(IMATE).EQ.IPID ) THEN
-                KPOIN = GEO%IPOIN(IMATE)
-                TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &            TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ *
-     &            ABS(QIJ) / GEO%SUMQS(PD)
+                IF( VAR%NPLAN.EQ.1 ) THEN
+                  KPOIN = GEO%IPOIN(IMATE)
+                  TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &              TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ
+                ELSE
+                  DO IPLAN = 1,VAR%NPLAN
+                    KPOIN = GEO%IPOIN(IMATE) + (IPLAN-1)*VAR%MPOIN
+                    TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &                TSCEXP%ADR(ITRAC)%P%R(KPOIN) +
+     &                ( TIJ-VAR%T(ITRAC,IMATE,IPLAN) ) *
+     &                ABS(QIJ) / VAR%M(IMATE) *
+     &                GEO%SURFAC(IMATE)/GEO%MATES(IPD)%SUMA
+                  ENDDO
+                ENDIF
               ENDIF
             ENDDO
           ENDDO
@@ -816,6 +858,53 @@
 !
       RETURN
       END SUBROUTINE GET_WEI_TRACRATE
+!
+!======================================================================
+!
+!                       ***************************
+                        SUBROUTINE SET_WEI_APERTURE
+!                       ***************************
+!
+     &( GEO,VAR,DT,HPROP,NPOIN,ENTET )
+!
+!**********************************************************************
+! BIEF   V8P4
+!**********************************************************************
+!
+!brief
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        21/08/2024
+!+        V9P4
+!+        Initial implementation.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
+!| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
+!| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
+!| DT       |-->| TIME STEP IN SECONDS
+!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
+      TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
+      INTEGER, INTENT(IN) :: NPOIN
+      LOGICAL, INTENT(IN) :: ENTET
+      DOUBLE PRECISION, INTENT(IN)  :: DT
+      DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE SET_WEI_APERTURE
 !
 !======================================================================
 !

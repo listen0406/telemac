@@ -593,7 +593,8 @@
 !     INITIALISING THE PONDS
 !
       IF(MSKOBS) THEN
-        CALL GET_OBS_VARIABLE( H,T,ZF, MESH%IKLE%I,MESH%NELMAX )
+        CALL GET_OBS_VARIABLE( H,T,ZF,
+     &    MESH%IKLE%I,MESH%NELMAX,MESH%NPOIN,1,ENTET )
       ENDIF
 !
 !=======================================================================

@@ -78,6 +78,12 @@
 !+   In case OPTSOU=2 the address of assembled sources was wrong, 2 was
 !+   taken in parallel instead of 1.
 !
+!history  S.E.BOURBAN (EDF R&D) AND M.S.TURNBULL (HRW)
+!+        20/06/2021
+!+        V8P3
+!+   Simplification of the use of OBSTACLES in TELEMAC
+!+   See MODULE OBSTACLE for more information.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -267,7 +273,8 @@
 !
       CALL OS ('X=0     ',X=T2_01)
 !
-      CALL GET_OBS_FLOWRATE(T2_01,T2_03,T2_04,GRAV,NPOIN2,AT,LT,DT )
+      CALL GET_OBS_FLOWRATE(T2_01,T2_03,T2_04,GRAV,
+     &  NPOIN2,AT,LT,DT,INFOGR )
 !
       CALL VECTOR(T2_02,'=','MASVEC          ',
      &            IELM2H,1.D0,T2_01,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,

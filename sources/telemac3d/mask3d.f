@@ -2,9 +2,9 @@
                     SUBROUTINE MASK3D
 !                   *****************
 !
-     &(IFABOR3D,MASKEL,MASKPT,MASKBR,
-     & X,Y,ZF,ZFE,H,HMIN,AT,LT,ITRA01,NELBO3,
-     & NELMA2,NELEM2,NPOIN2,NELEB2D,NPLAN,NETAGE,IELM3,MESH2D)
+     &(IFABOR3D,MASKEL,MASKPT,MASKBR,X,Y,ZF,ZFE,H,
+     & HMIN,AT,LT,ITRA01,NELBO3,NELMA2,NELEM2,NPOIN2,NELEB2D,
+     & NPLAN,NETAGE,IELM3,MESH2D,MSKUSE,MSKOBS)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P1
@@ -29,6 +29,12 @@
 !+        V7P1
 !+   Name NELEB2D changed into NELEB2D.
 !
+!history  S.E.BOURBAN (EDF R&D) AND M.S.TURNBULL (HRW)
+!+        20/06/2021
+!+        V8P3
+!+   Simplification of the use of OBSTACLES in TELEMAC
+!+   See MODULE OBSTACLE for more information.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME OF TIME STEP
 !| H              |-->| WATER DEPTH
@@ -42,6 +48,8 @@
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MASKPT         |<->| MASKING PER POINT.
 !|                |   | =1. : NORMAL   =0. : MASKED
+!| MSKUSE         |-->| MASKING OF ELEMENTS BY USER
+!| MSKOBS         |-->| MASKING OF ELEMENTS BY OBSTACLES
 !| MESH2D         |<->| 2D MESH
 !| NELBO3         |-->| ELEMENTS OF THE BORDER
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
@@ -58,6 +66,7 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
+      USE OBSTACLES, ONLY : GET_OBS_BLOCKAGE
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -76,6 +85,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: HMIN, AT
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2D
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: MASKPT
+      LOGICAL, INTENT(IN)             :: MSKUSE,MSKOBS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -94,7 +104,13 @@
       CALL MASKBD(MASKEL,ZFE,ZF,H,HMIN,MESH2D%IKLE%I,MESH2D%IFABOR%I,
      &            ITRA01,NELEM2,NPOIN2)
 !
-      CALL MASKOB(MASKEL,X,Y,MESH2D%IKLE%I,NELEM2,NELMA2,NPOIN2,AT,LT)
+      IF(MSKUSE) THEN
+        CALL MASKOB(MASKEL,X,Y,MESH2D%IKLE%I,
+     &              NELEM2,NELMA2,NPOIN2,AT,LT)
+      ENDIF
+      IF(MSKOBS) THEN
+        CALL GET_OBS_BLOCKAGE( MASKEL,NELEM2,AT,LT )
+      ENDIF
 !
       CALL MASKTO(MASKEL,MASKPT,IFABOR3D,MESH2D%IKLE%I,
      &            MESH2D%IFABOR%I,MESH2D%ELTSEG%I,MESH2D%NSEG,

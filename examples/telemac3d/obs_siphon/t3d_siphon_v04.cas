@@ -1,0 +1,80 @@
+/-------------------------------------------------------------------/
+/  TELEMAC-3D     VALIDATION TEST CASE  -  21/08/2023
+/  WATER SIPHON BETWEEN TWO SEPARATED PONDS, BOTH MASKED
+/  TEST ON POND-TO-POND CONNECTIVITY
+/-------------------------------------------------------------------/
+/
+/----------------------------------------------
+/  FILE INFORMATIONS
+/
+BOUNDARY CONDITIONS FILE   : geo_siphon_v01.cli
+GEOMETRY FILE              : geo_siphon_v01.slf
+2D RESULT FILE             = r2d_siphon_v04.slf
+3D RESULT FILE             = r3d_siphon_v04.slf
+/ FORTRAN FILE               : init
+/
+/----------------------------------------------
+/  OUTPUTS INFORMATIONS
+/
+TITLE     : 'OBSTACLES: SIPHONS BETWEEN 2 PONDS'
+VARIABLES FOR 2D GRAPHIC PRINTOUTS = 'U,V,S,TA1,TA2,H'
+VARIABLES FOR 3D GRAPHIC PRINTOUTS = 'Z,U,V,W,TA1,TA2'
+GRAPHIC PRINTOUT PERIOD : 25
+LISTING PRINTOUT PERIOD : 50
+MASS-BALANCE : YES
+/
+/----------------------------------------------
+/  3D KEYWORDS
+/----------------------------------------------
+/
+ NUMBER OF HORIZONTAL LEVELS = 3
+/
+/----------------------------------------------
+/  TEMPORAL INFORMATIONS
+/
+TIME STEP : 1.0
+NUMBER OF TIME STEPS :6000
+/
+/----------------------------------------------
+/  INITIAL CONDITIONS
+/
+/ INITIAL CONDITIONS : 'PARTICULAR'
+ INITIAL VALUES OF TRACERS : 50.;1.
+/
+/----------------------------------------------
+/  NO BOUNDARY CONDITIONS
+/
+/----------------------------------------------
+/  OBSTACLES
+/
+FILE OF SETTINGS FOR THE OBSTACLES       = obs-siphon_v04.ctr
+FILE OF GEOMETRIES FOR THE OBSTACLES     = obs-siphon_v01.i2s
+/
+/----------------------------------------------
+/  PHYSICAL PARAMETERS
+/
+NUMBER OF TRACERS : 2
+NAMES OF TRACERS : 'TRACER 1        NO UNIT';'TRACER 2        NO UNIT'
+/
+LAW OF BOTTOM FRICTION : 3
+FRICTION COEFFICIENT FOR THE BOTTOM          = 30.
+/
+ HORIZONTAL TURBULENCE MODEL : 1
+ COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES = 1.0
+ VERTICAL TURBULENCE MODEL = 2
+ COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES = 1.E-6
+/
+/----------------------------------------------
+/  NUMERICAL PARAMETERS
+/
+/----------------------------------------------
+SCHEME FOR ADVECTION OF VELOCITIES = 1
+/ SCHEME OPTION FOR ADVECTION OF VELOCITIES = 4
+SCHEME FOR DIFFUSION OF VELOCITIES = 1
+SCHEME FOR ADVECTION OF TRACERS    =13
+SCHEME OPTION FOR ADVECTION OF TRACERS = 1
+MASS-LUMPING FOR DEPTH =1.
+/----------------------------------------------
+ TIDAL FLATS                                  = NO
+ MATRIX STORAGE = 3
+/ TREATMENT OF NEGATIVE DEPTHS  = 2

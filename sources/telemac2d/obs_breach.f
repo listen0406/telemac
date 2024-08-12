@@ -78,8 +78,8 @@
         DOUBLE PRECISION ATINI,SLINI,POSITION,DURATION,ZFEND
         CHARACTER(LEN=32) NPOND(2)
 !
-        INTEGER :: NWORD = 12
-        CHARACTER(LEN=32) :: KWORD(12) = (/
+        INTEGER :: NWORD = 13
+        CHARACTER(LEN=32) :: KWORD(13) = (/
      &    'TYPE OF HYDRAULIC LAW           ' ,    !  1: OLAW
      &    'OPTION FOR BREACH INITIATION    ' ,    !  2: OINI
      &    'TRIGGER TIME FOR BREACH         ' ,    !  3: ATINI
@@ -91,7 +91,8 @@
      &    'TIME RELAXATION FACTOR          ' ,    !  9: GEO%ALAX
      &    'NUMBER OF RELAXATION STEPS      ' ,    ! 10: GEO%NLAX
      &    'DISTANCE OF INFLUENCE           ' ,    ! 11: GEO%EINF
-     &    'NAME OF THE PAIRED STORAGE POND ' /)   ! 12: NPOND(2)
+     &    'NAME OF THE PAIRED STORAGE POND ' ,    ! 12: NPOND(2)
+     &    'TYPE OF IMPLEMENTATION          ' /)   ! 13: GEO%OMSK
 !
         TYPE(OBJ_OBSTACLE) :: GEO
         TYPE(OBJ_VARIABLES) :: VAR
@@ -211,6 +212,8 @@
       OBS_BRC(J)%GEO%EINF = OBS_BRC(J)%GEO%EPAI
       OBS_BRC(J)%NPOND = ''
       OBS_BRC(J)%GEO%PONDID = 0
+!     GEO%OMSK IS EITHER 1:MASK // 2:POROUS // 3:BATHY // 5:HYDRO
+      OBS_BRC(J)%GEO%OMSK = 3
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -301,6 +304,8 @@
           OBS_BRC(J)%NPOND(2)(1:) = TRIM(STRING(K1:K4))
           OBS_BRC(J)%GEO%PONDID = -2
         ENDIF
+      ELSEIF( K.EQ.13 ) THEN
+        READ(STRING(K3:K4),*) OBS_BRC(J)%GEO%OMSK
       ELSE
         GOTO 201
       ENDIF
@@ -354,7 +359,7 @@
 !| DT       |-->| TIME STEP IN SECONDS
 !| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
 !| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
-!| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -408,7 +413,7 @@
 !| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
 !| DT       |-->| TIME STEP IN SECONDS
 !| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
-!| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -435,6 +440,53 @@
 !
       RETURN
       END SUBROUTINE GET_BRC_TRACRATE
+!
+!======================================================================
+!
+!                       ***************************
+                        SUBROUTINE SET_BRC_APERTURE
+!                       ***************************
+!
+     &( GEO,VAR,DT,HPROP,NPOIN,ENTET )
+!
+!**********************************************************************
+! BIEF   V8P4
+!**********************************************************************
+!
+!brief
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        21/08/2024
+!+        V9P4
+!+        Initial implementation.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
+!| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
+!| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
+!| DT       |-->| TIME STEP IN SECONDS
+!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
+      TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
+      INTEGER, INTENT(IN) :: NPOIN
+      LOGICAL, INTENT(IN) :: ENTET
+      DOUBLE PRECISION, INTENT(IN)  :: DT
+      DOUBLE PRECISION, INTENT(IN)  :: HPROP(NPOIN)
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE SET_BRC_APERTURE
 !
 !======================================================================
 !

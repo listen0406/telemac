@@ -124,8 +124,9 @@
       TYPE OBJ_VARIABLES
 !
         INTEGER NPOIN,NPLAN,NTRAC,MPOIN
-        LOGICAL :: DEJA
-        DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) :: H,U,V,ZF,T
+        DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) :: H,M
+        DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:,:) :: U,V,Z
+        DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:,:,:) :: T
 !
       END TYPE OBJ_VARIABLES
 !
@@ -211,7 +212,7 @@
         INTEGER, ALLOCATABLE, DIMENSION(:) :: UNIQS,IPOLY
         INTEGER, ALLOCATABLE, DIMENSION(:) :: WAVES,IPID
         DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) ::
-     &    XPOIN,YPOIN,SOURCX,SOURCY,DPOLY,ZPOLY,SURFAC,WIDTHS,SUMQS
+     &    XPOIN,YPOIN,SOURCX,SOURCY,DPOLY,ZPOLY,SURFAC,WIDTHS
 !
       END TYPE OBJ_OBSTACLE
 !
@@ -686,7 +687,7 @@
 !
         IF( MSK_OBS_WAVE%I(IPOIN).NE.0 ) THEN
           DO K = 1,2
-! 
+!
 !     ~~~> LOOKING AT THE ONE END OF THE POLYLINE
             XOA = OBS_PLY%XPOLY(P(K))
             YOA = OBS_PLY%YPOLY(P(K))
@@ -717,7 +718,7 @@
         IF( MSK_OBS_WAVE%I(IPOIN).NE.0 ) THEN
 !
           DO K = 1,2
-! 
+!
 !     ~~~> LOOKING AT THE ONE END OF THE POLYLINE
             XOA = OBS_PLY%XPOLY(P(K))
             YOA = OBS_PLY%YPOLY(P(K))
@@ -1283,8 +1284,6 @@
       O%SOURCX = 0.D0
       ALLOCATE( O%SOURCY(O%NPOIN) )
       O%SOURCY = 0.D0
-      ALLOCATE( O%SUMQS(O%NPOIN) )
-      O%SUMQS = 0.D0
       ALLOCATE( O%DPOLY(O%NPOIN) )
       O%DPOLY = 0.D0
       ALLOCATE( O%ZPOLY(O%NPOIN) )
@@ -1308,13 +1307,7 @@
           O%YPOIN(NG) = YP
           O%SOURCX(NG) = 0.D0
           O%SOURCY(NG) = 0.D0
-!##>          O%SURFAC(NG) = MSK_OBS_SURF%R(IPOIN)
           O%WAVES(NG) = MSK_OBS_WAVE%I(IPOIN)
-!##>          IF( SPHERI ) THEN
-!##>            O%WIDTHS(NG) = MESH%COSLAT%R(IPOIN)*MST*SQRT(O%SURFAC(NG))
-!##>          ELSE
-!##>            O%WIDTHS(NG) = MST*SQRT(O%SURFAC(NG))
-!##>          ENDIF
           DIST = HUGE(O%EPAI)
 !         SEARCH FOR THE TARGET DISTANCE FIRST
           DO K = OBS_PLY%P(O%OID),OBS_PLY%P(O%OID+1)-2
@@ -1386,7 +1379,6 @@
             ENDIF
           ENDDO
 !          WRITE(LU,*) MESH%X%R(IPOIN),MESH%Y%R(IPOIN),O%ZPOLY(NG)
-!     &       O%SURFAC(NG),
 !     &      O%SOURCX(NG),O%SOURCY(NG)
 !        WRITE(*,*) O%XPOIN(NG),O%YPOIN(NG),O%SOURCX(NG),O%SOURCY(NG)
           NG = NG + 1
@@ -1409,8 +1401,6 @@
           O%IPOIN(I) = P_MAX( O%IPOIN(I) )
           O%IPOLY(I) = P_MAX( O%IPOLY(I) )
           O%IPID(I) = P_MAX( O%IPID(I) )
-!##>          O%SURFAC(I) = P_MAX( O%SURFAC(I) )
-!##>          O%WIDTHS(I) = P_MAX( O%WIDTHS(I) )
 !         SPECIAL TREATMENT FOR (+/-)
           O%SOURCX(I) = P_MAX(O%SOURCX(I)) + P_MIN(O%SOURCX(I))
           O%SOURCY(I) = P_MAX(O%SOURCY(I)) + P_MIN(O%SOURCY(I))
@@ -1651,8 +1641,6 @@
       O%XPOIN = 0.D0
       ALLOCATE( O%YPOIN(O%NPOIN) )
       O%YPOIN = 0.D0
-!##>      ALLOCATE( O%SURFAC(O%NPOIN) )
-!##>      O%SURFAC = 0.D0
 !     _________________________________________________________________
 !     SEPARATED LOCAL VALUES
 !
@@ -2455,7 +2443,7 @@
           DOUBLE PRECISION FUNCTION S_SMOOTH
 !                          *****************
 !
-     &( IPOIN,VAR,NPOIN,O )
+     &( IPOIN,VAR,NPOIN,GEO )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -2472,14 +2460,14 @@
 !| IPOIN     |-->| REFERENCE POINT
 !| VAR       |-->| VARIABLE TO BE SPATIALLY AVERAGED
 !| NPOIN     |-->| TOTAL NUMBER OF POINTS OF INFLUENCE FOR THE OBSTACLE
-!| O         |-->| STRUCTURE OF THE OBSTACLE
+!| GEO       |-->| STRUCTURE OF THE OBSTACLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
-      TYPE(OBJ_OBSTACLE), INTENT(IN) :: O
+      TYPE(OBJ_OBSTACLE), INTENT(IN) :: GEO
       INTEGER, INTENT(IN) ::  IPOIN,NPOIN
       DOUBLE PRECISION, INTENT(IN) ::  VAR(NPOIN)
 !
@@ -2490,22 +2478,22 @@
 !
 !     THE PRICE OF SAVING MEMORY
       KMATE = 0
-      DO KPOIN = 1,O%NMATES
-        IF( O%MATES(KPOIN)%PM.EQ.IPOIN ) KMATE = KPOIN
+      DO KPOIN = 1,GEO%NMATES
+        IF( GEO%MATES(KPOIN)%PM.EQ.IPOIN ) KMATE = KPOIN
       ENDDO
 !
 !     GATHERING MATES
       IF( KMATE.EQ.0 ) THEN
         S_SMOOTH = VAR(IPOIN)
-      ELSEIF( O%MATES(KMATE)%DIMS.EQ.0 ) THEN
+      ELSEIF( GEO%MATES(KMATE)%DIMS.EQ.0 ) THEN
         S_SMOOTH = VAR(IPOIN)
       ELSE
-        V = VAR(IPOIN)*O%SURFAC(IPOIN)
-        A = O%SURFAC(IPOIN)
-        DO KPOIN = 1,O%MATES(KMATE)%DIMS
-          IMATE = O%MATES(KMATE)%S(KPOIN)
-          V = V + VAR(IMATE)*O%SURFAC(IMATE)
-          A = A + O%SURFAC(IMATE)
+        V = VAR(IPOIN)*GEO%SURFAC(IPOIN)
+        A = GEO%SURFAC(IPOIN)
+        DO KPOIN = 1,GEO%MATES(KMATE)%DIMS
+          IMATE = GEO%MATES(KMATE)%S(KPOIN)
+          V = V + VAR(IMATE)*GEO%SURFAC(IMATE)
+          A = A + GEO%SURFAC(IMATE)
         ENDDO
         S_SMOOTH = V / A
       ENDIF
@@ -2619,72 +2607,6 @@
 !======================================================================
 !
 !                       **************************
-                        SUBROUTINE ALLOBS_VARIABLE
-!                       **************************
-!
-     &( VAR,NPOIN,MPOIN,NPLAN,NTRAC )
-!
-!**********************************************************************
-! BIEF   V8P3
-!**********************************************************************
-!
-!brief
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        20/06/2023
-!+        V8P3
-!+        SECOND IMPLEMENTATION, TO TAKE INTO ACCOUNT TRACERS
-!
-!history  S.E.BOURBAN (EDF R&D) AND M.S.TURNBULL (HRW)
-!+        11/11/2023
-!+        V8P3
-!+        NOW INCLUDING 3D VARIABLE.
-!+        DO BE CAREFULL: THE ORDERING OF 3D VARIABLES ( NPLAN x MPOIN )
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| VAR      |<->| VARIABLES TO BE ALLOCATED
-!| NPOIN    |-->| NUMBER OF POINT UNDER THE INFLUENCE
-!| MPOIN    |-->| NUMBER OF POINT IN THE 2D TELEMAC MESH
-!| NPLAN    |-->| NUMBER OF PLANE IN 3D (NPLAN=1 IN 2D)
-!| NTRAC    |-->| NUMBER OF TRACERS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      IMPLICIT NONE
-!
-      TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
-      INTEGER, INTENT(IN) :: NPOIN,MPOIN,NPLAN,NTRAC
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      VAR%NPOIN = NPOIN
-      VAR%MPOIN = MPOIN
-      VAR%NPLAN = NPLAN
-      VAR%NTRAC = NTRAC
-      IF( VAR%DEJA .OR. NPOIN.EQ.0 ) RETURN
-!
-      VAR%DEJA = .TRUE.
-!
-      ALLOCATE( VAR%ZF(NPOIN) )
-      VAR%ZF = 0.D0
-      ALLOCATE( VAR%H(NPOIN) )
-      VAR%H = 0.D0
-      ALLOCATE( VAR%U(NPLAN*NPOIN) )
-      VAR%U = 0.D0
-      ALLOCATE( VAR%V(NPLAN*NPOIN) )
-      VAR%V = 0.D0
-      ALLOCATE( VAR%T(NTRAC*NPLAN*NPOIN) )
-      VAR%T = 0.D0
-!
-!----------------------------------------------------------------------
-!
-      RETURN
-      END SUBROUTINE ALLOBS_VARIABLE
-!
-!======================================================================
-!
-!                       **************************
                         SUBROUTINE DELOBS_VARIABLE
 !                       **************************
 !
@@ -2718,8 +2640,9 @@
       IF(ALLOCATED(VAR%H)) DEALLOCATE(VAR%H)
       IF(ALLOCATED(VAR%U)) DEALLOCATE(VAR%U)
       IF(ALLOCATED(VAR%V)) DEALLOCATE(VAR%V)
-      IF(ALLOCATED(VAR%ZF)) DEALLOCATE(VAR%ZF)
+      IF(ALLOCATED(VAR%Z)) DEALLOCATE(VAR%Z)
       IF(ALLOCATED(VAR%T)) DEALLOCATE(VAR%T)
+      IF(ALLOCATED(VAR%M)) DEALLOCATE(VAR%M)
 !
 !----------------------------------------------------------------------
 !
@@ -2732,7 +2655,7 @@
                         SUBROUTINE SET_OBJ_PROPERTY
 !                       ***************************
 !
-     &( O,SURF,MESH,ISCROSS )
+     &( GEO,VAR,SURF,MESH,NPLAN,NTRAC,ISCROSS )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -2740,6 +2663,7 @@
 !
 !brief    Copy the surfaces form the TELEMAC onto the obstacles.
 !+        Computes the Width for crossing obstacles.
+!+        Allocate principal variables
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        11/11/2023
@@ -2748,7 +2672,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| O        |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| SURF     |-->| SURFACE AROUND NODE
+!| SURF     |-->| 2D SURFACE AROUND NODE
 !| MESH     |-->| TELEMAC 2D MESH
 !| ISCROSS  |-->| WHETHER O IS CROSSING OR CONDUCTING THE FLOW
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2757,9 +2681,11 @@
 !
       IMPLICIT NONE
 !
-      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: O
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
+      TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
       TYPE(BIEF_OBJ), INTENT(IN)    :: SURF
       TYPE(BIEF_MESH), INTENT(IN)   :: MESH
+      INTEGER, INTENT(IN) :: NPLAN,NTRAC
       LOGICAL, INTENT(IN) :: ISCROSS
 !
       INTEGER I,IP,JP,IPOIN,N1,N2, J,K,KMATE,IMATE
@@ -2767,16 +2693,37 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      VAR%NPOIN = GEO%NPOIN
+      VAR%MPOIN = MESH%NPOIN
+      VAR%NPLAN = NPLAN
+      VAR%NTRAC = NTRAC
+!
 !     _________________________________________________________________
 !     POND TO POND CONNECTION
 !
-      IF( O%NPOIN.EQ.0 ) THEN
+      IF( GEO%NPOIN.EQ.0 ) THEN
         IF( ISCROSS ) THEN
-          O%PAIRS(1)%WIDTH = O%WIDTH
-          O%PAIRS(1)%DATUM = 0.D0
+          GEO%PAIRS(1)%WIDTH = GEO%WIDTH
+          GEO%PAIRS(1)%DATUM = 0.D0
         ENDIF
         RETURN
       ENDIF
+!
+!     _________________________________________________________________
+!     ALLOCATION OF PRINCIPAL VARIABLES
+!
+      ALLOCATE( VAR%H(VAR%NPOIN) )
+      VAR%H = 0.D0
+      ALLOCATE( VAR%Z(VAR%NPOIN,NPLAN) )
+      VAR%Z = 0.D0
+      ALLOCATE( VAR%U(VAR%NPOIN,NPLAN) )
+      VAR%U = 0.D0
+      ALLOCATE( VAR%V(VAR%NPOIN,NPLAN) )
+      VAR%V = 0.D0
+      ALLOCATE( VAR%T(NTRAC,VAR%NPOIN,NPLAN) )
+      VAR%T = 0.D0
+      ALLOCATE( VAR%M(VAR%NPOIN) )
+      VAR%M = 0.D0
 !
 !     _________________________________________________________________
 !     ONE OR NO POND
@@ -2786,35 +2733,37 @@
       ELSE
         IP = 2
       ENDIF
+!
 !     _________________________________________________________________
 !     SURFACES - VALID FOR ALL OBSTACLES
 !
-      ALLOCATE( O%SURFAC(O%NPOIN) )
-      O%SURFAC = 0.D0
+      ALLOCATE( GEO%SURFAC(GEO%NPOIN) )
+      GEO%SURFAC = 0.D0
 !
-      N1 = O%IPIDS(IP-1)
-      N2 = O%IPIDS(IP)-1
+      N1 = GEO%IPIDS(IP-1)
+      N2 = GEO%IPIDS(IP)-1
       DO I = N1,N2
-        IPOIN = O%IPOIN(I)
-        O%SURFAC(I) = SURF%R(IPOIN)
+        IPOIN = GEO%IPOIN(I)
+        GEO%SURFAC(I) = SURF%R(IPOIN)
       ENDDO
 !
       IF( NCSIZE.GT.1 ) THEN
-        DO I = 1,O%NPOIN
+        DO I = 1,GEO%NPOIN
 !         MAXIMUM
-          O%SURFAC(I) = P_MAX( O%SURFAC(I) )
+          GEO%SURFAC(I) = P_MAX( GEO%SURFAC(I) )
         ENDDO
       ENDIF
+!
 !     _________________________________________________________________
 !     SUM OF SURFACES FOR MATES
-      IF( O%NMATES.GT.0 ) THEN
-        DO K = 1,O%NMATES
-          IF( O%MATES(K)%PM.NE.0 ) THEN
-            O%MATES(K)%SUMA = 0.D0
-            DO KMATE = 1,O%MATES(K)%DIMS
-              I = O%MATES(K)%S(KMATE)
-              IF( O%UNIQS(I).EQ.0 ) CYCLE
-              O%MATES(K)%SUMA = O%MATES(K)%SUMA + O%SURFAC(I)
+      IF( GEO%NMATES.GT.0 ) THEN
+        DO K = 1,GEO%NMATES
+          IF( GEO%MATES(K)%PM.NE.0 ) THEN
+            GEO%MATES(K)%SUMA = 0.D0
+            DO KMATE = 1,GEO%MATES(K)%DIMS
+              I = GEO%MATES(K)%S(KMATE)
+              IF( GEO%UNIQS(I).EQ.0 ) CYCLE
+              GEO%MATES(K)%SUMA = GEO%MATES(K)%SUMA + GEO%SURFAC(I)
             ENDDO
           ENDIF
         ENDDO
@@ -2825,80 +2774,83 @@
 !
       IF( ISCROSS ) THEN
 !
-        ALLOCATE( O%WIDTHS(O%NPOIN) )
-        O%WIDTHS = 0.D0
+        ALLOCATE( GEO%WIDTHS(GEO%NPOIN) )
+        GEO%WIDTHS = 0.D0
         MST = 2.D0 / ( 3.D0**0.25D0 )    ! MICHAEL'S TERM
 !
-        N1 = O%IPIDS(IP-1)
-        N2 = O%IPIDS(IP)-1
+        N1 = GEO%IPIDS(IP-1)
+        N2 = GEO%IPIDS(IP)-1
         DO I = N1,N2
-          IPOIN = O%IPOIN(I)
-          O%WIDTHS(I) = MST*SQRT(SURF%R(IPOIN))
+          IPOIN = GEO%IPOIN(I)
+          GEO%WIDTHS(I) = MST*SQRT(SURF%R(IPOIN))
           IF( SPHERI ) THEN
-            O%WIDTHS(I) = MESH%COSLAT%R(IPOIN)*O%WIDTHS(I)
+            GEO%WIDTHS(I) = MESH%COSLAT%R(IPOIN)*GEO%WIDTHS(I)
           ENDIF
         ENDDO
 !
         IF( NCSIZE.GT.1 ) THEN
-          DO I = 1,O%NPOIN
+          DO I = 1,GEO%NPOIN
 !           MAXIMUM
-            O%WIDTHS(I) = P_MAX( O%WIDTHS(I) )
+            GEO%WIDTHS(I) = P_MAX( GEO%WIDTHS(I) )
           ENDDO
         ENDIF
+!
 !       _______________________________________________________________
 !       CORRECTION OF WIDTHS - ALL PROCESSORS ARE EQUALS
 !
         SUMW = 0.D0
-        DO I = 1,O%NPAIRS
-          J = O%PAIRS(I)%PU
+        DO I = 1,GEO%NPAIRS
+          J = GEO%PAIRS(I)%PU
           IF( J.NE.0 ) THEN
-            IF( ABS(O%WAVES(J)).EQ.1 .AND. O%UNIQS(J).EQ.1 ) THEN
-              SUMW = SUMW + O%WIDTHS(J)/O%ROOTS(J)
+            IF( ABS(GEO%WAVES(J)).EQ.1 .AND. GEO%UNIQS(J).EQ.1 ) THEN
+              SUMW = SUMW + GEO%WIDTHS(J)/GEO%ROOTS(J)
             ENDIF
           ENDIF
-          K = O%PAIRS(I)%PD
+          K = GEO%PAIRS(I)%PD
           IF( K.NE.0 ) THEN
-            IF( ABS(O%WAVES(K)).EQ.1 .AND. O%UNIQS(K).EQ.1 ) THEN
-              SUMW = SUMW + O%WIDTHS(K)/O%ROOTS(K)
+            IF( ABS(GEO%WAVES(K)).EQ.1 .AND. GEO%UNIQS(K).EQ.1 ) THEN
+              SUMW = SUMW + GEO%WIDTHS(K)/GEO%ROOTS(K)
             ENDIF
           ENDIF
         ENDDO
-        SUMW = O%WIDTH / SUMW
+        SUMW = GEO%WIDTH / SUMW
 !
-        DO I = 1,O%NPAIRS
+        DO I = 1,GEO%NPAIRS
           DET = 0.D0
-          J = O%PAIRS(I)%PU
+          J = GEO%PAIRS(I)%PU
           IF( J.NE.0 ) THEN
-            IF( ABS(O%WAVES(J)).EQ.1 .AND. O%UNIQS(J).EQ.1 ) THEN
-              DET = DET + O%WIDTHS(J)/O%ROOTS(J)
+            IF( ABS(GEO%WAVES(J)).EQ.1 .AND. GEO%UNIQS(J).EQ.1 ) THEN
+              DET = DET + GEO%WIDTHS(J)/GEO%ROOTS(J)
             ENDIF
           ENDIF
-!          DET = DET + O%WIDTHS(J)/O%ROOTS(J)
-          K = O%PAIRS(I)%PD
+!          DET = DET + GEO%WIDTHS(J)/GEO%ROOTS(J)
+          K = GEO%PAIRS(I)%PD
           IF( K.NE.0 ) THEN
-            IF( ABS(O%WAVES(K)).EQ.1 .AND. O%UNIQS(K).EQ.1 ) THEN
-              DET = DET + O%WIDTHS(K)/O%ROOTS(K)
+            IF( ABS(GEO%WAVES(K)).EQ.1 .AND. GEO%UNIQS(K).EQ.1 ) THEN
+              DET = DET + GEO%WIDTHS(K)/GEO%ROOTS(K)
             ENDIF
           ENDIF
-          O%PAIRS(I)%WIDTH = SUMW * DET
+          GEO%PAIRS(I)%WIDTH = SUMW * DET
         ENDDO
+!
 !       _______________________________________________________________
 !       AVERAGING DATUMS - ALL PROCESSORS ARE EQUALS
 !
-        DO I = 1,O%NPAIRS
-          O%PAIRS(I)%DATUM = 0.D0
+        DO I = 1,GEO%NPAIRS
+          GEO%PAIRS(I)%DATUM = 0.D0
           JP = 0
-          J = O%PAIRS(I)%PU
+          J = GEO%PAIRS(I)%PU
           IF( J.NE.0 ) THEN
-            O%PAIRS(I)%DATUM = O%PAIRS(I)%DATUM + O%ZPOLY(J)
+            GEO%PAIRS(I)%DATUM = GEO%PAIRS(I)%DATUM + GEO%ZPOLY(J)
             JP = JP + 1
           ENDIF
-          K = O%PAIRS(I)%PD
+          K = GEO%PAIRS(I)%PD
           IF( K.NE.0 ) THEN
-            O%PAIRS(I)%DATUM = O%PAIRS(I)%DATUM + O%ZPOLY(K)
+            GEO%PAIRS(I)%DATUM = GEO%PAIRS(I)%DATUM + GEO%ZPOLY(K)
             JP = JP + 1
           ENDIF
-          IF( JP.NE.0 ) O%PAIRS(I)%DATUM = O%PAIRS(I)%DATUM / DBLE(JP)
+          IF( JP.NE.0 ) GEO%PAIRS(I)%DATUM =
+     &      GEO%PAIRS(I)%DATUM / DBLE(JP)
         ENDDO
 !
       ENDIF
@@ -2914,7 +2866,7 @@
                         SUBROUTINE SET_OBJ_VARIABLE
 !                       ***************************
 !
-     &( O,VAR,H,U,V,T,ZF )
+     &( GEO,VAR,H,U,V,T,Z,M )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -2929,30 +2881,34 @@
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| O       |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
+!| GEO     |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
 !| VAR     |<->| VARIABLES JELD BY THE OBSTACLES
 !| H       |-->| WATER DEPTH (DEFINED ON THE LOCAL TELEMAC MESH)
 !| U       |-->| U-VELOCITY COMPONENT
 !| V       |-->| V-VELOCITY COMPONENT
 !| T       |-->| TRACERS
-!| ZF      |-->| BED LEVEL
+!| Z       |-->| BED LEVEL IN 2D AND Z PLANES IN 3D ( Z(1)=ZF )
+!| M       |-->| MASSES / VOLUMES IN 3D
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
-      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: O
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
       TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
-      TYPE(BIEF_OBJ), INTENT(IN)    :: H,U,V,T,ZF
+      TYPE(BIEF_OBJ), INTENT(IN)    :: H,U,V,T,Z,M
 !
-      INTEGER I,J,K,IP,IPOIN,N1,N2,ITRAC,IPLAN,IPOIN3,NPLAN,NTRAC,NPOIN
+      INTEGER I,J,K,IP,IPOIN,N1,N2,ITRAC,IPLAN,IPOIN3
+      INTEGER NPLAN,NTRAC,NPOIN,MPOIN
       DOUBLE PRECISION DET
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IF( VAR%NPOIN.EQ.0 ) RETURN
+!
       NPOIN = VAR%NPOIN
+      MPOIN = VAR%MPOIN
       NTRAC = VAR%NTRAC
       NPLAN = VAR%NPLAN
 !
@@ -2960,7 +2916,8 @@
       VAR%U = 0.D0
       VAR%V = 0.D0
       VAR%T = 0.D0
-      VAR%ZF = 0.D0
+      VAR%Z = 0.D0
+      VAR%M = 0.D0
 !
       IF( NCSIZE.GT.1 ) THEN
         IP = IPID+2
@@ -2968,43 +2925,34 @@
         IP = 2
       ENDIF
 !
-      N1 = O%IPIDS(IP-1)
-      N2 = O%IPIDS(IP)-1
+      N1 = GEO%IPIDS(IP-1)
+      N2 = GEO%IPIDS(IP)-1
       DO I = N1,N2
-        IPOIN = O%IPOIN(I)
+        IPOIN = GEO%IPOIN(I)
         VAR%H(I) = H%R(IPOIN)
-        DO IPLAN = 1,NPLAN
-          K = (I-1)*NPLAN+IPLAN
-          VAR%U(K) = U%R( IPOIN+(IPLAN-1)*NPOIN )
-          VAR%V(K) = V%R( IPOIN+(IPLAN-1)*NPOIN )
-          DO ITRAC = 1,NTRAC
-            VAR%T((I-1)*NPLAN*NTRAC+IPLAN+(ITRAC-1)*NPLAN) =
-     &          T%ADR(ITRAC)%P%R( IPOIN+(IPLAN-1)*NPOIN )
+        DO J = 1,NPLAN
+          VAR%U(I,J) = U%R( IPOIN+(J-1)*MPOIN )
+          VAR%V(I,J) = V%R( IPOIN+(J-1)*MPOIN )
+          VAR%Z(I,J) = Z%R( IPOIN+(J-1)*MPOIN )
+          VAR%M(I) = VAR%M(I) + M%R( IPOIN+(J-1)*MPOIN )
+          DO K = 1,NTRAC
+            VAR%T(K,I,J) = T%ADR(K)%P%R( IPOIN+(J-1)*MPOIN )
           ENDDO
         ENDDO
-        VAR%ZF(I) = ZF%R(IPOIN)
       ENDDO
 !
       IF (NCSIZE.GT.1) THEN
-        DO I = 1,O%NPOIN
-!
+        DO I = 1,GEO%NPOIN
           VAR%H(I) = P_MAX(VAR%H(I)) + P_MIN(VAR%H(I))
-!
-          DO IPLAN = 1,NPLAN
-            K = (I-1)*NPLAN+IPLAN
-!
-            VAR%U(K) = P_MAX(VAR%U(K)) + P_MIN(VAR%U(K))
-            VAR%V(K) = P_MAX(VAR%V(K)) + P_MIN(VAR%V(K))
-!
-            DO ITRAC = 1,NTRAC
-              J = (I-1)*NPLAN*NTRAC+IPLAN+(ITRAC-1)*NPLAN
-              VAR%T(J) = P_MAX(VAR%T(J)) + P_MIN(VAR%T(J))
+          DO J = 1,NPLAN
+            VAR%U(I,J) = P_MAX(VAR%U(I,J)) + P_MIN(VAR%U(I,J))
+            VAR%V(I,J) = P_MAX(VAR%V(I,J)) + P_MIN(VAR%V(I,J))
+            VAR%Z(I,J) = P_MAX(VAR%Z(I,J)) + P_MIN(VAR%Z(I,J))
+            VAR%M(I) = P_MAX(VAR%M(I)) + P_MIN(VAR%M(I))
+            DO K = 1,NTRAC
+              VAR%T(K,I,J) = P_MAX(VAR%T(K,I,J)) + P_MIN(VAR%T(K,I,J))
             ENDDO
-!
           ENDDO
-!
-          VAR%ZF(I) = P_MAX(VAR%ZF(I)) + P_MIN(VAR%ZF(I))
-!
         ENDDO
       ENDIF
 !
