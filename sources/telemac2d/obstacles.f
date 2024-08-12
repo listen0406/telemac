@@ -1611,7 +1611,7 @@
                         SUBROUTINE SET_OBS_GEOMETRY
 !                       ***************************
 !
-     &( NOBSCE,MESH )
+     &( MESH )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -1626,7 +1626,6 @@
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NOBSCE         |<->| NUMBER OF SOURCES/SINKS RELATED TO OBSTACLES
 !| MESH           |-->| 2D MESH, WHETHER IN 2D OR 3D
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -1634,7 +1633,6 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(INOUT) :: NOBSCE
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
 !
       INTEGER J
@@ -1665,7 +1663,6 @@
           CALL SET_OBS_BLOCKAGE( MESH%NELEM,
      &      OBS_BRC(J)%GEO%NELMSK,OBS_BRC(J)%GEO%IEMSK )
           CALL SET_OBS_SURROUND( OBS_BRC(J)%GEO, MESH )
-          NOBSCE = NOBSCE + OBS_BRC(J)%GEO%NUNIQS
           CALL SET_OBS_COUPLING( OBS_BRC(J)%GEO )
         ENDDO
       ENDIF
@@ -1677,7 +1674,6 @@
           CALL SET_OBS_BLOCKAGE( MESH%NELEM,
      &      OBS_SLU(J)%GEO%NELMSK,OBS_SLU(J)%GEO%IEMSK )
           CALL SET_OBS_SURROUND( OBS_SLU(J)%GEO, MESH )
-          NOBSCE = NOBSCE + OBS_SLU(J)%GEO%NUNIQS
           CALL SET_OBS_COUPLING( OBS_SLU(J)%GEO )
         ENDDO
       ENDIF
@@ -1689,7 +1685,6 @@
           CALL SET_OBS_BLOCKAGE( MESH%NELEM,
      &      OBS_WEI(J)%GEO%NELMSK,OBS_WEI(J)%GEO%IEMSK )
           CALL SET_OBS_SURROUND( OBS_WEI(J)%GEO, MESH )
-          NOBSCE = NOBSCE + OBS_WEI(J)%GEO%NUNIQS
           CALL SET_OBS_COUPLING( OBS_WEI(J)%GEO )
         ENDDO
       ENDIF
@@ -1701,7 +1696,6 @@
           CALL SET_OBS_BLOCKAGE( MESH%NELEM,
      &      OBS_BDG(J)%GEO%NELMSK,OBS_BDG(J)%GEO%IEMSK )
           CALL SET_OBS_SURROUND( OBS_BDG(J)%GEO, MESH )
-          NOBSCE = NOBSCE + OBS_BDG(J)%GEO%NUNIQS
           CALL SET_OBS_COUPLING( OBS_BDG(J)%GEO )
         ENDDO
       ENDIF
@@ -1730,7 +1724,6 @@
 !          CALL SET_OBS_BLOCKAGE( MESH%NELEM,
 !     &      OBS_TBA(J)%GEO%NELMSK,OBS_TBA(J)%GEO%IEMSK )
 !          CALL SET_OBS_SURROUND( OBS_TBA(J)%GEO, MESH )
-!          NOBSCE = NOBSCE + OBS_TBA(J)%GEO%NUNIQS
 !          CALL SET_OBS_COUPLING( OBS_TBA(J)%GEO )
 !        ENDDO
 !      ENDIF
@@ -1740,7 +1733,6 @@
           CALL SET_CTR_LOCATION( OBS_CTR(J)%GEO%CTRLS,
      &        MESH,MESH%IKLE%I,MESH%NELMAX )
           CALL SET_CTR_SURROUND( OBS_CTR(J)%GEO, MESH )
-          NOBSCE = NOBSCE + OBS_CTR(J)%GEO%NUNIQS
         ENDDO
       ENDIF
 !
@@ -1749,7 +1741,6 @@
           CALL SET_LNK_RELATION( OBS_CVT(J)%GEO%LINKS,
      &        MESH,MESH%IKLE%I,MESH%NELMAX )
           CALL SET_LNK_SURROUND( OBS_CVT(J)%GEO, MESH )
-          NOBSCE = NOBSCE + OBS_CVT(J)%GEO%NUNIQS
         ENDDO
       ENDIF
 !
@@ -1757,7 +1748,6 @@
 !        DO J = 1,N_BYPASSES
 !          CALL SET_LNK_RELATION( OBS_BPS(J)%GEO%LINKS, MESH )
 !          CALL SET_LNK_SURROUND( OBS_BPS(J)%GEO, MESH )
-!          NOBSCE = NOBSCE + OBS_BPS(J)%GEO%NUNIQS
 !        ENDDO
 !      ENDIF
 !
@@ -1765,7 +1755,6 @@
 !        DO J = 1,N_TURBINES
 !          CALL SET_LNK_RELATION( OBS_TBI(J)%GEO%LINKS, MESH )
 !          CALL SET_LNK_SURROUND( OBS_TBI(J)%GEO, MESH )
-!          NOBSCE = NOBSCE + OBS_TBI(J)%GEO%NUNIQS
 !        ENDDO
 !      ENDIF
 !

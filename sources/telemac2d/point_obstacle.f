@@ -2,7 +2,7 @@
                   SUBROUTINE POINT_OBSTACLE
 !                 *************************
 !
-     &( NOBSCE,FILOBS,FILOGE,FILOTS,FILOHY,MESH )
+     &( FILOBS,FILOGE,FILOTS,FILOHY,MESH )
 !
 !***********************************************************************
 ! TELEMAC-2D/3D   V8P3
@@ -25,7 +25,6 @@
 !+        sources/sinks in 3D, now called from POINT_TELEMACxD
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NOBSCE     |-->| NUMBER OF SOURCE/SINK POINTS DUE TO OBSTACLES
 !| FILOBS     |-->| FILE OF SETTINGS FOR THE OBSTACLES
 !| FILOGE     |-->| FILE OF GEOMETRIES FOR THE OBSTACLES
 !| FILOTS     |-->| TEMPORAL CONTROL FILE FOR THE OBSTACLES
@@ -45,7 +44,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(INOUT) :: NOBSCE
       TYPE(BIEF_FILE), INTENT(IN) :: FILOBS,FILOGE,FILOTS,FILOHY
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
 !
@@ -68,7 +66,7 @@
       MSK_PND%I = 0
 !
 !     EXPAND WAVES AND PAIR UPSTREAM AND DOWNSTREAM NODES
-      CALL SET_OBS_GEOMETRY( NOBSCE,MESH )
+      CALL SET_OBS_GEOMETRY( MESH )
 !
 !     DEALLOCATE ARRAYS DEFINED ACROSS DOMAINS ...
 !     ( UNLESS THESE ARE USED AT EVERY TIME STEP ?)
