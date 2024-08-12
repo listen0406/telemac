@@ -2,7 +2,7 @@
                         SUBROUTINE POINT_SWMM
 !                       *********************
 !
-     &( NOBSCE,FILSWI,FILSWO,FILSWR,MESH )
+     &( FILSWI,FILSWO,FILSWR,MESH )
 !
 !***********************************************************************
 !  SWMM V8P5
@@ -40,7 +40,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(INOUT) :: NOBSCE
       TYPE(BIEF_FILE), INTENT(IN) :: FILSWI,FILSWO,FILSWR
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
 !
@@ -81,7 +80,6 @@
 !###< SEB@EDF
 !!
 !!     > GLOBAL NUMBER OF SOURCES, JUST AS IN 3D
-!      NOBSCE = NOBSCE + N_CTRLJCTS
 !!
 !!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !!
@@ -97,7 +95,6 @@
 !          CALL SET_CTR_LOCATION( OBS_SWM(J)%GEO%CTRLS,
 !     &        MESH,MESH%IKLE%I,MESH%NELMAX )
 !          CALL SET_CTR_SURROUND( OBS_SWM(J)%GEO, MESH )
-!          NOBSCE = NOBSCE + OBS_SWM(J)%GEO%NUNIQS
 !        ENDDO
 !      ENDIF
 !!
