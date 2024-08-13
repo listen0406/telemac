@@ -15,7 +15,7 @@ If it fixes the issue, write "Fix #issue". -->
 
 **All Merge Requests:**
 - [ ] Update `NEWS.txt` to describe your changes.
-- [ ] Run `compile_telemac.py --check-code` to check FORTRAN coding conventions.
+- [ ] Run `compile_telemac.py --check` to check FORTRAN coding conventions.
 - [ ] Run `pylint` to check Python coding conventions.
 - [ ] If you added new files, run `compile_telemac.py --clean --rescan`  and commit the updated
 `cmdf` file(s) accordingly.
@@ -25,7 +25,7 @@ If it fixes the issue, write "Fix #issue". -->
 - [ ] Run `doc_telemac.py` if there are any modifications in the documentation.
 - [ ] Run `damocles.py --eficas` if there are any modifications in the dictionaries.
 
-**Additionnaly, for a new feature:**
+**In addition, for a new feature:**
 - [ ] Check that your feature works in both serial and parallel modes.
 - [ ] Add at least one test case to check the functionality (with documentation, graphics and
 VnV script)

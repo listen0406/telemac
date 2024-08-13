@@ -11,6 +11,6 @@ other TELEMAC users.-->
 the new functionality.-->
 
 ### Additional resources
-<!-- Provide any additional ressources (use case, documentation, links...) that migh be useful to
+<!-- Provide any additional resources (use case, documentation, links...) that might be useful to
 implement the feature.-->
 
