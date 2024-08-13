@@ -1,10 +1,14 @@
 """
 Test for TelemacFile
 """
-from os import path, remove
+import importlib.util
 import shutil
+from os import path, remove
+
 import numpy as np
+
 from data_manip.extraction.telemac_file import TelemacFile
+
 
 def create_file_from_scratch(file_name, bnd_file=None, var=False):
     """
@@ -169,14 +173,8 @@ def main():
     create_file_from_scratch('triforce.slf', var=True)
     create_file_from_scratch('triforce2.slf', 'triforce2.cli', var=True)
 
-    # Med format
-    try:
-        import _hermes
-        has_hermes = True
-    except ImportError:
-        has_hermes = False
-
-    if has_hermes:
+    # MED format
+    if importlib.util.find_spec("_hermes") is not None:
         shutil.copy('geo_gouttedo.med', 'geo_gouttedo1.med')
         shutil.copy('geo_gouttedo.clm', 'geo_gouttedo1.clm')
 
@@ -195,6 +193,8 @@ def main():
         create_file_from_scratch('triforce_no_var.med')
         create_file_from_scratch('triforce.med', var=True)
         create_file_from_scratch('triforce2.med', bnd_file='triforce2.bnd', var=True)
+    else:
+        print("  ~> HERMES Python API is not available, skipping MED tests")
 
 if __name__ == "__main__":
     main()

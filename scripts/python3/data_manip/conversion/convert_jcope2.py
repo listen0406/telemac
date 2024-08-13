@@ -24,31 +24,24 @@ r"""@author Sebastien E. Bourban and Noemie Durand
     Modification of the 3D output file, so the elevation of the top
       layer is the same as the elevation in the 2D file.
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
 import sys
-from os import path
-from argparse import ArgumentParser, RawDescriptionHelpFormatter
 import time
+from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from datetime import datetime, timedelta
+from os import path
+
 import numpy as np
-# ~~> dependencies towards other pytel scripts
-# ~~> dependencies towards other modules
+
+try:
+    from pydap.client import open_url
+    has_pydap = True
+except ImportError:
+    has_pydap = False
+
 from data_manip.formats.selafin import Selafin
-from utils.progressbar import ProgressBar
 from utils.exceptions import TelemacException
-# ~~> dependencies towards other modules
+from utils.progressbar import ProgressBar
 
-
-# _____                   __________________________________________
-# ____/ Global Variables /_________________________________________/
-#
-
-# _____                  ___________________________________________
-# ____/ Primary Classes /__________________________________________/
-#
 # Current Experiments
 #    => url = 'http://apdrc.soest.hawaii.edu/dods/public_data/FRA-JCOPE2'
 # Other Experiments
@@ -58,14 +51,6 @@ from utils.exceptions import TelemacException
 class Jcope2(object):
 
     def __init__(self, dates):
-
-        try:
-            from pydap.client import open_url
-        except Exception as excpt:
-            raise TelemacException('... you are in bad luck !\n'
-                                   '  ~>  you need the pydap library\
-                                    unzipped locally\n'
-                                   '{}'.format(excpt))
         # ~~~~ Initialisation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         self.moddates = [datetime(*dates[0]), datetime(*dates[1])]
         jcope2vars = ['el', 'itime', 's', 'u', 'v']
@@ -494,6 +479,13 @@ __date__ = "$13-July-2014 08:51:29$"
 def main():
     """ Main function of convertJCOPE2 """
 
+    if not has_pydap:
+        print(
+            ".. you are in bad luck !\n"
+            "  ~>  you need to have the pydap library installed\n"
+        )
+        return
+
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nInterpreting command line options\n'+72*'~'+'\n')
@@ -540,16 +532,19 @@ Download JCOPE2 data into a Selafin file
         for i in options.tfrom.split('-'):
             period[0].append(int(i))
     else:
-        raise TelemacException('... could not find your from date. '
-                               'Please use --from option '
-                               '(- delimited, no spaces).\n\n')
+        print('... could not find your from date. '
+              'Please use --from option '
+              '(- delimited, no spaces).\n\n')
+        return 1
+
     if options.tstop is not None:
         for i in options.tstop.split('-'):
             period[1].append(int(i))
     else:
-        raise TelemacException('... could not find your stop date. '
-                               'Please use --stop option '
-                               '(- delimited, no spaces).\n\n')
+        print('... could not find your stop date. '
+              'Please use --stop option '
+              '(- delimited, no spaces).\n\n')
+        return 1
 
     # arbitrary box (small pieve of the atlantic side of Mexico)
     modelbox = [[], []]
@@ -557,16 +552,19 @@ Download JCOPE2 data into a Selafin file
         for i in options.blcorner.split(','):
             modelbox[0].append(int(i))
     else:
-        raise TelemacException('... could not find your bounding box'
-                               ' bottom left corner. Please use --bl option'
-                               ' (, delimited, no spaces).\n\n')
+        print('... could not find your bounding box'
+              ' bottom left corner. Please use --bl option'
+              ' (, delimited, no spaces).\n\n')
+        return 1
+
     if options.trcorner is not None:
         for i in options.trcorner.split(','):
             modelbox[1].append(int(i))
     else:
-        raise TelemacException('... could not find your bounding box'
-                               ' top right corner. Please use --tr option '
-                               '(, delimited, no spaces).\n\n')
+        print('... could not find your bounding box'
+              ' top right corner. Please use --tr option '
+              '(, delimited, no spaces).\n\n')
+        return 1
     # root_name
     root_name = options.root_name
 
@@ -595,9 +593,8 @@ Download JCOPE2 data into a Selafin file
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
-
-    sys.exit(0)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

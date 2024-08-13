@@ -157,6 +157,5 @@ def check_code():
         print()
         print("Some errors were detected")
         print("See check_code.log for list of lines with errors")
-        sys.exit(1)
     else:
-        print(" Check code OK")
+        print("Check code OK")

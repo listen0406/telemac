@@ -477,7 +477,7 @@ class Study():
         chdir(self.working_dir)
         print('\n\nIn {}:\n{}\n\n'.format(self.working_dir, self.run_cmd))
         # ~~> here you go run
-        run_code(self.run_cmd, self.sortie_file)
+        return run_code(self.run_cmd, self.sortie_file)
 
     def run_hpc_exe(self, options, job_id=''):
         """
@@ -655,8 +655,9 @@ class Study():
         # update mpi command if necessary
         if self.cfg['MPI'] != {} or options.mpi:
             self.run_cmd = self.mpi_cmd.replace('<exename>', self.exe_name)
+
         if self.cfg['HPC'] == {} or options.mpi:
-            self.run_local()
+            return self.run_local()
 
         # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
         # ~~ Handling the HPC before running ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -670,7 +671,7 @@ class Study():
         #     - cas_files[name]['run']
         # Outputs ...
         #     > runcmd and put_file_content(stdinfile,)
-        elif 'STDIN' not in self.cfg['HPC']:
+        if 'STDIN' not in self.cfg['HPC']:
             raise StudyException(
                 self,
                 '\nI would need the key hpc_stdin in you '

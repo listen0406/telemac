@@ -3,23 +3,19 @@
 
    @brief Simple extraction from csv files
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
 import sys
-from os import path
 from argparse import ArgumentParser
+from os import path
+
 import numpy as np
-from data_manip.extraction.extract_actions import \
-       extract_timeseries, add_options_timeseries, \
-       extract_mesh2d, add_options_mesh2d, \
-       extract_spectrum, add_options_spectrum
 
+from data_manip.extraction.extract_actions import (add_options_mesh2d,
+                                                   add_options_spectrum,
+                                                   add_options_timeseries,
+                                                   extract_mesh2d,
+                                                   extract_spectrum,
+                                                   extract_timeseries)
 
-# _____             ________________________________________________
-# ____/ MAIN CALL  /_______________________________________________/
-#
 
 def main():
     """
@@ -69,9 +65,9 @@ def main():
                    delimiter=options.delimiter)
     else:
         parser.print_help()
+        return 1
 
-
-    sys.exit(0)
+    return 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

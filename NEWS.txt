@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+PYTHON: remove all calls to sys.exit all from Python functions, allowing them
+to be called from any module.
+
 PYTHON: executing run_telfile.py without arguments now displays information
 about the usage of the script.
 

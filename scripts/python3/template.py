@@ -3,20 +3,20 @@ r"""
     @author TELEMAC-MASCARET Consortium
     @brief Function to run a steering file using the api
 """
-from argparse import ArgumentParser
 import string
-from os import path, environ
+import sys
+from argparse import ArgumentParser
+from os import environ, path
 
 from mpi4py import MPI
 
-from execution.telemac_cas import TelemacCas
 from execution.mascaret_cas import MascaretCas
+from execution.telemac_cas import TelemacCas
+from telapy.api.art import Artemis
+from telapy.api.masc import Mascaret, build_api_input
 from telapy.api.t2d import Telemac2d
 from telapy.api.t3d import Telemac3d
-from telapy.api.art import Artemis
 from telapy.api.wac import Tomawac
-from telapy.api.masc import Mascaret, build_api_input
-
 
 SCRIPT_TEMPLATE = """\
 #!/usr/bin/env python3
@@ -233,7 +233,7 @@ def dump_script(module, steering_file, script_file):
 def main():
     """ main function """
     # Define a parser for the program options
-    parser = ArgumentParser()
+    parser = ArgumentParser(exit_on_error=False)
     parser.add_argument(\
              "module",
              choices=['mascaret', 'telemac2d', 'telemac3d', 'artemis',
@@ -265,7 +265,10 @@ def main():
              help="Will generate a python script running the case")
 
     # reading the options
-    args = parser.parse_args()
+    try:
+        args = parser.parse_args()
+    except:
+        return 2
 
     if args.output_script != '':
         dump_script(args.module, args.steering_file,
@@ -279,6 +282,7 @@ def main():
             print("Second run passed")
 
     print("My work is done")
+    return 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

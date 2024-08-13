@@ -11,14 +11,8 @@ from data_manip.computation.amp2wave import amp2wave
 from pretel.clc import add_clc_in_file
 from pretel.compute_weight import connect_tel2tom
 from pretel.extract_contour import extract_contour, write_gis_file
-from pretel.manip_telfile import (
-    scan,
-    diff,
-    diff_ascii,
-    alter,
-    merge,
-    MERGE_KINDS,
-)
+from pretel.manip_telfile import (MERGE_KINDS, alter, diff, diff_ascii, merge,
+                                  scan)
 
 
 def amp2wave_parser(subparser):
@@ -362,7 +356,6 @@ def main():
     options = parser.parse_args()
 
     # Execute the corresponding command
-    valid_command = True
     if options.command == 'tel2tom':
         connect_tel2tom(options.t2d_file, options.tom_file,
                         tel_bnd=options.t2d_bnd,
@@ -458,13 +451,12 @@ def main():
                  options.start_time, options.time_step, options.end_time,
                  force=options.force)
     else:
-        valid_command = False
         parser.print_help()
+        return 1
 
-    if valid_command:
-        print('\n\nMy work is done\n\n')
+    print('\n\nMy work is done\n\n')
+    return 0
 
-    sys.exit(0)
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
