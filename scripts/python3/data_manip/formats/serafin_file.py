@@ -374,13 +374,14 @@ class SerafinFile():
         f.write(pack(endian+str(self.__npoin3)+ftype, *(self.__meshy)))
         f.write(pack(endian+'i', fsize*self.__npoin3))
 
-        for itime, time in enumerate(self.__times):
-            f.write(pack(endian+'i'+ftype+'i', fsize, time, fsize))
-            for ivar, var in enumerate(self.__varnames):
-                f.write(pack(endian+'i', fsize*self.__npoin3))
-                f.write(pack(endian+str(self.__npoin3)+ftype,
-                             *(self.__values[itime, ivar, :])))
-                f.write(pack(endian+'i', fsize*self.__npoin3))
+        if self.__times is not None:
+            for itime, time in enumerate(self.__times):
+                f.write(pack(endian+'i'+ftype+'i', fsize, time, fsize))
+                for ivar, _ in enumerate(self.__varnames):
+                    f.write(pack(endian+'i', fsize*self.__npoin3))
+                    f.write(pack(endian+str(self.__npoin3)+ftype,
+                                *(self.__values[itime, ivar, :])))
+                    f.write(pack(endian+'i', fsize*self.__npoin3))
 
     def __write_bnd(self):
         """ Write boundary file """
