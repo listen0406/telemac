@@ -1,6 +1,7 @@
 """
-Validation script for coupling
+Validation script for coupling using TelApy
 """
+import importlib.util
 from os import environ
 from sys import platform
 
@@ -24,6 +25,11 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
+        # Skip coupling tests if TelApy is not available
+        if importlib.util.find_spec("_api") is None:
+            print("  ~> TelApy is not available, skipping coupling tests")
+            return
+
         # Coupling run of Channel_Manning
         hometel_var = environ['HOMETEL']
 

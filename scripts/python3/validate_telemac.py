@@ -22,10 +22,6 @@ from vvytel.report_class import Report
 from vvytel.run_notebook import run_notebook
 from vvytel.vnv_api import check_api, pre_api
 
-# _____             ________________________________________________
-# ____/ MAIN CALL  /_______________________________________________/
-#
-
 TAGS = ["telemac2d",
         "telemac3d",
         "mascaret",
@@ -778,9 +774,9 @@ def main():
     # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
     # Checking if symlink is available
     if options.use_link and not check_sym_link(options.use_link):
-        raise TelemacException(\
-                '\nThe symlink option is only available on Linux systems. '
-                'Remove the option and try again')
+        print('\nThe symlink option is only available on Linux systems. '
+              'Remove the option and try again')
+        return 1
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Forces not to use any X Window backend for Jenkins ~~~~~~~~~~
@@ -819,15 +815,15 @@ def main():
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if xcpts.not_empty():
-        print('\n\nHummm ... I could not complete my work.\n'
-              '{}\n{}'.format('~' * 72, xcpts.except_messages()))
-        sys.exit(1)
+        print("\n\nHummm ... I could not complete my work.\n"
+              f"{'~' * 72}\n{xcpts.except_messages()}")
+        return 1
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     else:
         print('\n\nMy work is done\n\n')
-        sys.exit(0)
+        return 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

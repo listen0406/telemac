@@ -2,17 +2,17 @@
 
     @brief Collection of run methods for runcode.py
 """
-import threading
 import shutil
+import threading
 from os import path
-from subprocess import Popen, PIPE
+from subprocess import PIPE, Popen
 
-from utils.files import get_file_content, put_file_content, \
-                        symlink_file
-from utils.messages import Messages
-from utils.exceptions import TelemacException
-from execution.process import print_twice
 from execution.get import get_file_format
+from execution.process import print_twice
+from utils.exceptions import TelemacException
+from utils.files import get_file_content, put_file_content, symlink_file
+from utils.messages import Messages
+
 
 def run_partition(partel, cas, geom, fmtgeom, conlim, ncsize,
                   section_name, zone_name, weir_name,
@@ -179,7 +179,7 @@ def run_code(exe, sortiefile):
     #         a zero return code is returned, indicating successful completion.
     proc.wait()
     if proc.returncode != 0:
-        raise TelemacException('Fail to run\n'+exe)
+        raise TelemacException(f'Failed to run {exe}\n')
 
 
 def run_recollection(gretel, cas, glogeo, fmtgeo, globnd, ncsize, method):
