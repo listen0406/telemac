@@ -530,7 +530,7 @@ use the options --validation/reference/user/release/theory to compile only one
         for module in module_list:
             if module not in MODULE_LIST:
                 print(f"{module} is not in list of modules "
-                      f"({",".join(MODULE_LIST)})")
+                      f"({','.join(MODULE_LIST)})")
                 return 1
     else:
         # all modules
@@ -540,7 +540,7 @@ use the options --validation/reference/user/release/theory to compile only one
         for misc in misc_list:
             if misc not in MISC_LIST:
                 print(f"{misc} is not in list of misc "
-                      f"({",".join(MISC_LIST)})")
+                      f"({','.join(MISC_LIST)})")
                 return 1
         module_list = []
     else:
