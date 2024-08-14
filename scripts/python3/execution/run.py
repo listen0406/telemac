@@ -144,8 +144,6 @@ def run_code(exe, sortiefile):
 
     @param exe (string): name of the exe file
     @param sortiefile (string): name of the *.sortie listing file
-
-    @return True if no exception was raised or bypass is True
     """
 
     ofile = None
