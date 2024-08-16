@@ -91,7 +91,7 @@
 !
 !     SAVED ARRAY OF WEIRS (OBJ_WEIR)
 !
-      INTEGER N_WEIRS
+      INTEGER :: N_WEIRS = 0
       TYPE(OBJ_WEIR), ALLOCATABLE, DIMENSION(:) :: OBS_WEI
 !
 !======================================================================

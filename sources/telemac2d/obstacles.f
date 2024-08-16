@@ -44,6 +44,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE INTERFACE_SWMM
       USE BIEF_DEF
       USE OBS_POND
       USE OBS_GEOMETRY, ONLY : OBS_PLY,ALLOBS_GEOMERTY,
@@ -79,7 +80,7 @@
                         SUBROUTINE SET_OBS_VARIABLE
 !                       ***************************
 !
-     &( H,U,V,T,Z,M )
+     &( DT,H,U,V,T,Z,M )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -110,6 +111,7 @@
 !
       IMPLICIT NONE
 !
+      DOUBLE PRECISION, INTENT(IN)  :: DT
       TYPE(BIEF_OBJ), INTENT(IN)    :: H,Z,U,V,T,M
 !
       INTEGER J,I,IELEM,JPAIR
@@ -121,13 +123,21 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!     CONTROL LOCATIONS ARE FIRST
+!     BOTH TYPES OF CONTROL LOCATIONS ARE FIRST
 !
       IF( N_CTRLLOCS.GT.0 ) THEN
         DO J = 1,N_CTRLLOCS
           CALL SET_OBJ_VARIABLE( OBS_CTR(J)%GEO,OBS_CTR(J)%VAR,
      &      H,U,V,T,Z,M  )
         ENDDO
+      ENDIF
+!
+      IF( N_CTRLJCTS.GT.0 ) THEN
+        DO J = 1,N_CTRLJCTS
+          CALL SET_OBJ_VARIABLE( OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
+     &      H,U,V,T,ZF  )
+        ENDDO
+        CALL SET_TIMESTEPS(DT)
       ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -242,6 +252,7 @@
       INTEGER, INTENT(IN) :: NPLAN,NTRAC
 !
       INTEGER I,J,K,IP(2)
+      DOUBLE PRECISION A
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -465,15 +476,64 @@
           CALL SET_OBJ_PROPERTY( OBS_CTR(J)%GEO,OBS_CTR(J)%VAR,
      &      SURF,MESH,NPLAN,NTRAC,.FALSE. )
 !
+          IP(1) = OBS_CTR(J)%GEO%PONDID(1)
+          IF( IP(1).EQ.-1 ) THEN
+            DO I = 1,N_PONDS
+              IF( OBS_CTR(J)%NPOND(K).EQ.OBS_PND(I)%NAME ) IP(1) = I
+            ENDDO
+            OBS_CTR(J)%GEO%PONDID(1) = IP(1)
+          ENDIF
+          IF( IP(1).LT.0 ) THEN
+      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
+      WRITE(LU,*) '    ',OBS_CTR(J)%GEO%NAME
+      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE POND'
+      WRITE(LU,*) '    BUT I COULD NOT FIND IT AT ALL'
+      CALL PLANTE(1)
+      STOP
+          ENDIF
+!
         ENDDO
       ENDIF
 !
       IF( N_CTRLJCTS.GT.0 ) THEN
 !
         DO J = 1,N_CTRLJCTS
+          IF( .NOT.OBS_SWM(J)%GEO%CTRLS%PD ) CYCLE
 !
           CALL SET_OBJ_PROPERTY( OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
      &      SURF,MESH,NPLAN,NTRAC,.FALSE. )
+!
+          IP(1) = OBS_SWM(J)%GEO%CTRLS%PC
+          IF( IP(1).LT.0 ) THEN
+            OBS_SWM(J)%GEO%PONDID = ABS(IP(1))
+            OBS_SWM(J)%GEO%CTRLS%PC = 0
+            OBS_SWM(J)%NPOND(1) = OBS_PND(ABS(IP(1)))%NAME
+          ENDIF
+!
+          IP(1) = OBS_SWM(J)%GEO%PONDID(1)
+          IF( IP(1).EQ.-1 ) THEN
+            DO I = 1,N_PONDS
+              IF( OBS_SWM(J)%NPOND(K).EQ.OBS_PND(I)%NAME ) IP(1) = I
+            ENDDO
+            OBS_SWM(J)%GEO%PONDID(1) = IP(1)
+          ENDIF
+          IF( IP(1).LT.0 ) THEN
+      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
+      WRITE(LU,*) '    ',OBS_SWM(J)%GEO%NAME
+      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE POND'
+      WRITE(LU,*) '    BUT I COULD NOT FIND IT AT ALL'
+      CALL PLANTE(1)
+      STOP
+          ENDIF
+!
+          IF( OBS_SWM(J)%GEO%PONDID(1).EQ.0 ) THEN
+!            CALL SET_PAREA(J-1,OBS_SWM(J)%MATES(1)%SUMA)
+          ELSE
+             K = OBS_SWM(J)%GEO%PONDID(1)
+             A = OBS_PND(K)%V(OBS_PND(K)%NLVEL) / 
+    &           MAX( 1.D-3,OBS_PND(K)%H(OBS_PND(K)%NLVEL) )
+!            CALL SET_PAREA(J-1,A)
+          ENDIF
 !
         ENDDO
 !
@@ -740,21 +800,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     CONTROL LOCATIONS ARE FIRST
-!
-!      IF( N_CTRLLOCS.GT.0 ) THEN
-!        IF( ENTET ) THEN
-!          WRITE(LU,*) "     CONTROL LOCATIONS :"
-!        ENDIF
-!        DO J = 1,N_CTRLLOCS
-!        ENDDO
-!      ENDIF
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
 !     THROUGH OBSTACLES
 !
       IF( N_BREACHES.GT.0 ) THEN
@@ -848,6 +893,17 @@
         ENDDO
       ENDIF
 !
+      IF( N_CTRLJCTS.GT.0 ) THEN
+        IF( ENTET ) THEN
+          WRITE(LU,*) "     SWMM NETWORK (CTRLJCTS) :"
+        ENDIF
+        DO J = 1,N_CTRLJCTS
+          IF( .NOT.OBS_SWM(J)%GEO%CTRLS%PD ) CYCLE
+          CALL GET_SWM_FLOWSRCE( OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
+     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,DT,NPOIN,ENTET )
+        ENDDO
+      ENDIF
+!
 !----------------------------------------------------------------------
 !
       RETURN
@@ -896,20 +952,6 @@
 !
       INTEGER J,ITRAC
       DOUBLE PRECISION QIJ
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     CONTROL LOCATIONS ARE FIRST
-!
-!      IF( N_CTRLLOCS.GT.0 ) THEN
-!        IF( ENTET ) THEN
-!        ENDIF
-!        DO J = 1,N_CTRLLOCS
-!        ENDDO
-!      ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -1220,35 +1262,23 @@
 !     /!\ INITIATE VARIABLE TO ZERO WITHIN DECLARATION ::
 !
 !     OBSTACLES
-      N_BREACHES = 0
       I_BRC = 0
-      N_SLUICES = 0
       I_SLU = 0
-      N_WEIRS = 0
       I_WEI = 0
-      N_BRIDGES = 0
       I_BDG = 0
-      N_CLOSURES = 0
       I_CLS = 0
-!      N_TIDALBARS = 0
 !      I_TBA = 0
 !
 !     CONTROL LOCATIONS
-      N_CTRLLOCS = 0
       I_CTR = 0
 !     SPECIAL JUNCTIONS
-!      N_CTRLJCTS has already been set
       I_SWM = 0
 !     STORAGE PONDS
-      N_PONDS = 0
       I_PND = 0
 !
 !     LINKAGES
-      N_CULVERTS = 0
       I_CVT = 0
-!      N_BYPASSES = 0
 !      I_BPS = 0
-      N_TURBINES = 0
       I_TBI = 0
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1764,6 +1794,7 @@
 !
       IF( N_CTRLJCTS.GT.0 ) THEN
         DO J = 1,N_CTRLJCTS
+          IF( .NOT.OBS_SWM(J)%GEO%CTRLS%PD ) CYCLE
           CALL SET_CTR_LOCATION( OBS_SWM(J)%GEO%CTRLS,
      &        MESH,MESH%IKLE%I,MESH%NELMAX )
           CALL SET_CTR_SURROUND( OBS_SWM(J)%GEO, MESH )

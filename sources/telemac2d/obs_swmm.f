@@ -9,7 +9,7 @@
 !brief
 !+      Principal module to interface with SWMM from the US-EPA.
 !
-!history  S.E.BOURBAN (EDF), DYLAN, CELINE, OLIVIA (YUANSUAN)
+!history  S.E.BOURBAN (EDF), D.TINGYU, Z.YUE, Z.LU (YUANSUAN)
 !+        20/01/2024
 !+        V8P5
 !+    First implementation within the obstacle structure.
@@ -24,12 +24,13 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE INTERFACE_SWMM
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY: P_MAX, P_MIN
       USE BIEF_DEF !, ONLY : IPID, MESH ...
       USE OBS_POND
       USE OBS_GEOMETRY, ONLY :
-     &  OBJ_OBSTACLE, OBJ_JUNCTION, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
+     &  OBJ_OBSTACLE, OBJ_VARIABLES, S_SMOOTH, T_SMOOTH
 !
       IMPLICIT NONE
 !
@@ -44,16 +45,21 @@
 !
         INTEGER :: OLAW = 1
         DOUBLE PRECISION :: ALPHA = 0.4D0
+        DOUBLE PRECISION :: CW,SM,CO,AM
         CHARACTER(LEN=32) :: NPOND = '                                '
 !
-        INTEGER :: NWORD = 6
-        CHARACTER(LEN=32) :: KWORD(6) = (/
+        INTEGER :: NWORD = 10
+        CHARACTER(LEN=32) :: KWORD(10) = (/
      &    'TYPE OF HYDRAULIC LAW           ' ,    !  1: OLAW
      &    'DISCHARGE COEFFICIENT           ' ,    !  2: ALPHA
      &    'TIME RELAXATION FACTOR          ' ,    !  3: GEO%ALAX
      &    'NUMBER OF RELAXATION STEPS      ' ,    !  4: GEO%NLAX
      &    'DISTANCE OF INFLUENCE           ' ,    !  5: GEO%EINF
-     &    'NAME OF THE PAIRED STORAGE POND ' /)   !  6: NPOND
+     &    'NAME OF THE PAIRED STORAGE POND ' ,    !  6: NPOND
+     &    'MANHOLE WEIR FLOW COEFFICIENT   ' ,    !  7: CW
+     &    'CRICUMFERENCE OF MANHOLE        ' ,    !  8: SM
+     &    'MANHOLE ORIFICE FLOW COEFFICIENT' ,    !  9: CO
+     &    'SURFACE OF THE MANHOLE AREA     ' /)   !  10: AM
 !
         TYPE(OBJ_OBSTACLE) :: GEO
         TYPE(OBJ_VARIABLES) :: VAR
@@ -70,6 +76,121 @@
 !======================================================================
 !
       CONTAINS
+!
+!======================================================================
+!
+!                        ***************************
+        DOUBLE PRECISION FUNCTION GET_SWM_HYDRAULICS
+!                        ***************************
+     &( AT,LT,GRAV,J,DT )
+!
+!**********************************************************************
+! BIEF   V8P4
+!**********************************************************************
+!
+!brief    Calculate the exchange flow of the applied junction through
+!+        weir formula and set inflow of the junction to SWMM.
+!
+!history  S.E. BOURBAN (EDF R&D), D.TINGYU, Z.YUE, Z.LU (YUANSUAN)
+!+        08/08/2024
+!+        V9P0
+!+        Initial implementation.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| AT            |-->| CURRENT TIME IN SECOND
+!| GRAV          |-->| GRAVITY
+!| DT            |-->| TIME STEP IN SECONDS
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER, INTENT(IN) :: LT, J
+      DOUBLE PRECISION, INTENT(IN) :: AT,GRAV,DT
+!
+      INTEGER :: ID
+      DOUBLE PRECISION :: HS,NEWDEP,HJ,JAREA, QSWMM, OVERFLW
+      DOUBLE PRECISION :: CW,SM, CO,AM, V_CALC,V_NODE,TIME_STEP
+      DOUBLE PRECISION, PARAMETER :: FT = 3.2808D0
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      TIME_STEP = REAL(DT)
+!     _________________________________________________________________
+!
+!     ~~~> GET JUNCTION INFORMATION FROM SWMM
+!     ID TODO: GET FROM A JUNCTION NAME TABLE
+      ID = OBS_SWM(J)%GEO%OBJ
+!      ID = OBS_SWM(OBS_SWM%GEO%OBJ)%GEO%NAME(1:32)
+!     IF J IS THE ORDER NUMBER OF THE JUNCTION
+      JAREA = OBS_SWM(J)%GEO%MATES(1)%SUMA
+      NEWDEP = GET_NEWDEPTH(ID)/FT
+      HJ = GET_HJUNC(ID)/FT
+      OVERFLW = GET_OVERFLOW(ID)/(FT**3)
+!
+      CW = OBS_SWM(J)%CW
+      SM = OBS_SWM(J)%SM
+      CO = OBS_SWM(J)%CO
+      AM = OBS_SWM(J)%AM
+!
+!     DETERMINE THE INUNDATION STATE OF JUNCTIONS
+!
+!     STATE: TOTALLY IMMERGE AND FLOW GO INTO JUNCTIONS
+!
+      IF (NEWDEP.LT.HJ) THEN
+        QSWMM =
+     & REAL(CW * SM * HS* SQRT(2 * GRAV * HS))
+!
+!       GIVE INFLOW TO SWMM
+        V_CALC = TIME_STEP*QSWMM
+        V_NODE = JAREA*HS
+        IF (V_CALC.LT.V_NODE) THEN
+!          WRITE(*,*) "ENOUGH WATER"
+          CALL SET_INFLOW(ID,QSWMM*(FT**3))
+        ELSE
+!          WRITE(*,*) "NOT ENOUGH WATER"
+          QSWMM = V_NODE/TIME_STEP
+          CALL SET_INFLOW(ID,QSWMM*(FT**3))
+        ENDIF
+!
+!     STATE: SUBMERGE BUT FLOW GO INTO MANHOLE
+!
+      ELSEIF (NEWDEP.GE.HJ.AND.NEWDEP.LT.(HS+HJ) ) THEN
+        QSWMM = REAL
+     & (CO * AM * SQRT(2 * GRAV * (HJ + HS - NEWDEP)))
+!       GIVE INFLOW TO SWMM
+!
+        V_CALC = TIME_STEP*QSWMM
+        V_NODE = JAREA*HS
+        IF (V_CALC.LT.V_NODE) THEN
+!          WRITE(*,*) "ENOUGH WATER"
+          CALL SET_INFLOW(ID,QSWMM*(FT**3))
+        ELSE
+!          WRITE(*,*) "NOT ENOUGH WATER"
+          QSWMM = V_NODE/TIME_STEP
+          CALL SET_INFLOW(ID,QSWMM*(FT**3))
+        ENDIF
+!
+!     STATE: TOTALLY SUBMERGE
+!
+      ELSE
+!       ZERO INFLOW TO SWMM - ONLY OVERFLOW OUT OF MANHOLE
+!
+        QSWMM = 0.0
+        CALL SET_INFLOW(ID,QSWMM*(FT**3))
+!
+      ENDIF
+!     _________________________________________________________________
+!
+!     RETURN A NET FLOW TO THE TELEMAC SOURCE TERM
+      GET_SWM_HYDRAULICS = OVERFLW - QSWMM
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END FUNCTION GET_SWM_HYDRAULICS
 !
 !======================================================================
 !
@@ -163,6 +284,14 @@
         READ(STRING(K3:K4),*) OBS_SWM(J)%GEO%EINF
       ELSEIF( K.EQ.6 ) THEN
         READ(STRING(K3:K4),*) OBS_SWM(J)%NPOND
+      ELSEIF( K.EQ.7 ) THEN
+        READ(STRING(K3:K4),*) OBS_SWM(J)%CW
+      ELSEIF( K.EQ.8 ) THEN
+        READ(STRING(K3:K4),*) OBS_SWM(J)%SM
+      ELSEIF( K.EQ.9 ) THEN
+        READ(STRING(K3:K4),*) OBS_SWM(J)%CO
+      ELSEIF( K.EQ.10 ) THEN
+        READ(STRING(K3:K4),*) OBS_SWM(J)%AM
       ELSE
         GOTO 201
       ENDIF
@@ -297,44 +426,32 @@
 !
         IF( IDEB.EQ.IFIN ) GOTO 240  ! IDEB .EQ. IFIN .EQ. SIZELIGN
 !
-!        OBS_SWM(ILIN)%GEO%NAME = '                '
-!        OBS_SWM(ILIN)%GEO%NAME(1:IFIN-IDEB+1) = LIGNE(IDEB:IFIN-1)
         OBS_SWM(ILIN)%GEO%NAME = LIGNE(IDEB:IFIN-1)
-!###> SEB@EDF: OPTION TO CALL MAJUS(OBS_SWM(ILIN)%GEO%NAME)
-!     BUT BETTER NOT CHANGE THIS NOW, AND JUST COMPARE MAJUS
-!###< SEB@EDF
         READ(LIGNE(IFIN:SIZELIGN),*,ERR=154)
      &    OBS_SWM(ILIN)%GEO%CTRLS%CTRLX,OBS_SWM(ILIN)%GEO%CTRLS%CTRLY
-        WRITE(*,131) OBS_SWM(ILIN)%GEO%NAME(1:16),13,
+        WRITE(*,131) OBS_SWM(ILIN)%GEO%NAME(1:16),
      &    OBS_SWM(ILIN)%GEO%CTRLS%CTRLX,OBS_SWM(ILIN)%GEO%CTRLS%CTRLY
 !     __________________________________________________________________
 !     WHAT SHOULD OTHERWISE BE DONE BY READ_FIC_OBS_SETTINGS
 !
         OBS_SWM(ILIN)%GEO%OID = ILIN
         OBS_SWM(ILIN)%GEO%OBJ = ILIN
-        OBS_SWM(ILIN)%GEO%NLAX = 4
-        OBS_SWM(ILIN)%GEO%ALAX = 0.95D0
+!
+        OBS_SWM(ILIN)%OLAW = 1
+        OBS_SWM(ILIN)%GEO%ALAX = 0.5D0
+        OBS_SWM(ILIN)%GEO%NLAX = 5
+        OBS_SWM(ILIN)%NPOND = ''
         OBS_SWM(ILIN)%GEO%PONDID = 0
+!
+        OBS_SWM(ILIN)%GEO%CTRLS%PD = .FALSE.
+        OBS_SWM(ILIN)%GEO%CTRLS%CTRLR = -1.D0  ! CTRL IGNORED IF (-)
 !
       ENDDO
 !
- 131  FORMAT(2X,'> ',A16,I8,F13.2,F13.2)
+ 131  FORMAT(2X,'> ',A16,F13.2,F13.2)
  154  CONTINUE    ! MANAGE ERROR OF FORMAT
 !
  240  CONTINUE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     FINISH SETTING DEFAULTS FOR ALL JUNCTIONS
-!
-!     > WHAT SHOULD OTHERWISE BE DONE BY READ_FIC_OBS_SETTINGS
-      DO ILIN = 1,N_CTRLJCTS
-        OBS_SWM(ILIN)%GEO%OID = ILIN
-        OBS_SWM(ILIN)%GEO%OBJ = ILIN
-        OBS_SWM(ILIN)%GEO%NLAX = 4
-        OBS_SWM(ILIN)%GEO%ALAX = 0.95D0
-        OBS_SWM(ILIN)%GEO%PONDID = 0
-      ENDDO
 !
 !----------------------------------------------------------------------
 !
@@ -496,13 +613,11 @@
         IF( DP.LT.DL ) IP = 3
 !
         OBS_SWM(OID)%GEO%CTRLS%PC = IKLE(IELEM,IP)
-        OBS_SWM(OID)%GEO%CTRLS%PD = .TRUE.
         XP = MESH%X%R(IKLE(IELEM,IP))
         YP = MESH%Y%R(IKLE(IELEM,IP))
 !
       ELSE
         OBS_SWM(OID)%GEO%CTRLS%PC = 0
-        OBS_SWM(OID)%GEO%CTRLS%PD = .FALSE.
 !
       ENDIF
 !
@@ -514,6 +629,7 @@
           OBS_SWM(OID)%GEO%CTRLS%PD = .TRUE.
           OBS_SWM(OID)%GEO%CTRLS%CTRLX = P_MAX(XP) + P_MIN(XP)
           OBS_SWM(OID)%GEO%CTRLS%CTRLY = P_MAX(YP) + P_MIN(YP)
+          OBS_SWM(OID)%GEO%CTRLS%CTRLR = 1.D-3
         ELSE
           OBS_SWM(OID)%GEO%CTRLS%PD = .FALSE.
         ENDIF
@@ -522,6 +638,7 @@
           OBS_SWM(OID)%GEO%CTRLS%PD = .TRUE.
           OBS_SWM(OID)%GEO%CTRLS%CTRLX = XP
           OBS_SWM(OID)%GEO%CTRLS%CTRLY = YP
+          OBS_SWM(OID)%GEO%CTRLS%CTRLR = 1.D-3
         ELSE
           OBS_SWM(OID)%GEO%CTRLS%PD = .FALSE.
         ENDIF
@@ -531,6 +648,120 @@
 !
       RETURN
       END
+!
+!======================================================================
+!
+!                       ***************************
+                        SUBROUTINE GET_SWM_FLOWSRCE
+!                       ***************************
+!
+     &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,DT,NPOIN,ENTET )
+!
+!**********************************************************************
+! BIEF   V8P4
+!**********************************************************************
+!
+!brief    Set flow exchange to the applied junction, calling on
+!+        GET_SWM_HYDRAULICS by the ID of junction.
+!+        This subroutine will be called multiple times in OBSTACLES.
+!
+!history  S.E.BOURBAN (EDF R&D), D.TINGYU, Z.YUE, Z.LU (YUANSUAN)
+!+        08/08/2024
+!+        V9P0
+!+        Initial implementation.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
+!| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
+!| SMH      |<->| SOURCE TERM FOR THE CONTINUITY EQUATION
+!| FU       |<->| SOURCE TERM FOR THE U-MOMENTUM EQUATION
+!| FV       |<->| SOURCE TERM FOR THE V-MOMENTUM EQUATION
+!| GRAV     |-->| GRAVITATIONAL CONSTANT
+!| AT       |-->| CURRENT TIME IN SECONDS
+!| DT       |-->| TIME STEP IN SECONDS
+!| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
+!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+!| J        |-->| ID NUMBER OF THE OBSTACLE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: GEO
+      TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
+      INTEGER, INTENT(IN) :: NPOIN,LT
+      LOGICAL, INTENT(IN) :: ENTET
+      DOUBLE PRECISION, INTENT(IN) :: AT,DT, GRAV
+      DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
+!
+      INTEGER PC,NT,JPOIN,KPOIN,IMATE
+      DOUBLE PRECISION HS,US,VS,UVS,QIJ
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      NT = GEO%NPOIN
+      JPOIN = 0
+      KPOIN = 0
+!
+!     _________________________________________________________________
+!
+!     ~~~> JUNCTION NODE LEVELS AND DYNAMIC LOADS
+      PC = GEO%CTRLS%PC
+      IF( PC.EQ.0 ) THEN
+        HS = OBS_PND(GEO%PONDID(1))%WLVL
+        US = 0.D0
+        VS = 0.D0
+      ELSE
+        HS = S_SMOOTH( PC,VAR%H,NT,GEO )
+     &    + S_SMOOTH( PC,VAR%Z(1,1),NT,GEO )
+        US = S_SMOOTH( PC,VAR%U,NT,GEO )
+        VS = S_SMOOTH( PC,VAR%V,NT,GEO )
+      ENDIF
+!
+      UVS = ( US**2+VS**2 )/( 2.D0*GRAV )
+!
+!     _________________________________________________________________
+!
+!       ~~~> TARGET DISCHARGE
+      QIJ = GET_SWM_HYDRAULICS( AT,LT,GRAV,GEO%OBJ,DT )
+      QIJ = T_SMOOTH( QIJ,0,'Q  ',GEO )
+      IF( ABS(QIJ).LT.1.D-13 ) RETURN
+!
+!     _________________________________________________________________
+!
+!       ~~~> APPLY CHANGES TO THE CONTINUITY SOURCE TERMS
+      IF( PC.EQ.0 ) THEN
+        OBS_PND(GEO%PONDID(1))%SUMV =
+     &    OBS_PND(GEO%PONDID(1))%SUMV - QIJ*DT
+      ELSE
+        DO KPOIN = 1,GEO%MATES(1)%DIMS
+          IMATE = GEO%MATES(1)%S(KPOIN)
+          IF( GEO%IPID(IMATE).EQ.IPID ) THEN
+            JPOIN = GEO%IPOIN(IMATE)
+            SMH(JPOIN) = SMH(JPOIN) - QIJ / GEO%MATES(1)%SUMA
+          ENDIF
+        ENDDO
+      ENDIF
+!
+!     _________________________________________________________________
+!
+!       ~~~> APPLY CHANGES TO THE MOMENTUM SOURCE TERMS
+!
+!       ~~~> SUMS UP FOR WRITE UP
+!
+      IF( ENTET ) THEN
+        WRITE(LU,4020) GEO%NAME(1:8),QIJ
+      ENDIF
+4020  FORMAT(10X,'DISCHAGE THROUGH ',A12,': ', G16.7 ,' M3/S')
+
+!
+!----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE GET_SWM_FLOWSRCE
 !
 !======================================================================
 !

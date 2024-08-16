@@ -142,8 +142,8 @@
 !
 !     CONTROL LOCATIONS
       TYPE OBJ_CTRLS
-        INTEGER PC
-        LOGICAL PD
+        INTEGER :: PC = 0
+        LOGICAL :: PD = .FALSE.
         DOUBLE PRECISION :: CTRLX,CTRLY,CTRLR
       END TYPE OBJ_CTRLS
 !
@@ -215,25 +215,6 @@
      &    XPOIN,YPOIN,SOURCX,SOURCY,DPOLY,ZPOLY,SURFAC,WIDTHS
 !
       END TYPE OBJ_OBSTACLE
-!
-!----------------------------------------------------------------------
-!
-      TYPE OBJ_JUNCTION
-!
-!       META DATA AND PARAMETERS
-        CHARACTER(LEN=32), ALLOCATABLE, DIMENSION(:) :: NAME
-        INTEGER, ALLOCATABLE, DIMENSION(:) :: OID,OBJ
-        INTEGER NLAX
-        DOUBLE PRECISION ALAX
-!
-!       GEOMETRY AS INTERPRETED ON OBSTACLES
-        INTEGER NIPIDS,NPOIN,NUNIQS
-        INTEGER, ALLOCATABLE, DIMENSION(:) :: IPIDS,IPOIN
-        INTEGER, ALLOCATABLE, DIMENSION(:) :: UNIQS,IPID
-        DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) ::
-     &    XPOIN,YPOIN,SOURCX,SOURCY,SURFAC
-!
-      END TYPE OBJ_JUNCTION
 !
 !======================================================================
 !
@@ -828,9 +809,20 @@
 !
 !     WORKING ARRAYS, FOR A GIVEN OBSTACLE
       MSK_OBS_ZERO%I = 0
-      C%PC = 0
-      C%PD = .FALSE.
-      IF( C%CTRLR .LT. 0.D0 ) RETURN
+!
+!     _________________________________________________________________
+!     SPECIAL CASE FOR JUNCTIONS:
+!     - CHECK IF THE NEAREST KNOWN NODE IS WITHIN A POND
+!
+!     ~~~> YOU NEED TO FIN ONLY ONE NODE ON ONE PROCESSOR
+      DO IPOIN = 1,MESH%NPOIN
+        DIST = SQRT( ( MESH%X%R(IPOIN)-C%CTRLX )**2 +
+     &             ( MESH%Y%R(IPOIN)-C%CTRLY )**2 )
+        IF( DIST.LE.1.D-13 .AND.
+     &    C%PC.EQ.IPOIN .AND. MSK_PND%I(IPOIN).NE.0 ) THEN
+          C%PC = - MSK_PND%I(IPOIN)
+        ENDIF
+      ENDDO  ! IPOIN = 1,MESH%NPOIN
 !
 !     _________________________________________________________________
 !     FIRST PASS:
@@ -861,7 +853,7 @@
 !
 !     ~~~> SELECT THE FEW NODES LEFT THAT MATCH THE MINIMUM DISTANCE
       IB = 0
-      IF( ABS(DB-DA).LT.1D-15 .AND. DB.LE.C%CTRLR ) IB = IA
+      IF( ABS(DB-DA).LT.1D-13 .AND. DB.LE.C%CTRLR ) IB = IA
 !
 !     ~~~> USE THE GLOBAL NODE NUMBER TO FIND AND PICK JUST ONE
       IF( NCSIZE.GT.1 ) THEN
@@ -1617,15 +1609,16 @@
 !     POND TO POND CONNECTION
 !
       IF( O%NPOIN.EQ.0 ) THEN
-        IF( O%PONDID(1).EQ.0 ) THEN
-          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_CTR_SURROUND'
-          WRITE(LU,*) '    YOU SEEM TO HAVE NO CONNECTION BETWEEN'
-          WRITE(LU,*) '    YOUR CONTROL POINT AND THE TELEMAC MESH.'
-          WRITE(LU,*) '    MAYBE THROW IT IN A POND ?'
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-        O%CTRLS%PC = 0
+!       ALLOWING FOR CONTROL LOCATIONS TO BE CONNECTED TO PONDS
+!        IF( O%PONDID(1).EQ.0 ) THEN
+!          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_CTR_SURROUND'
+!          WRITE(LU,*) '    YOU SEEM TO HAVE NO CONNECTION BETWEEN'
+!          WRITE(LU,*) '    YOUR CONTROL POINT AND THE TELEMAC MESH.'
+!          WRITE(LU,*) '    MAYBE THROW IT IN A POND ?'
+!          CALL PLANTE(1)
+!          STOP
+!        ENDIF
+!        O%CTRLS%PC = 0
         RETURN
       ENDIF
 !     _________________________________________________________________

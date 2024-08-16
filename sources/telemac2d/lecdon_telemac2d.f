@@ -140,7 +140,6 @@
 !| PATH           |-->| FULL PATH TO CODE DICTIONARY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE, INTRINSIC :: ISO_C_BINDING
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
@@ -1725,6 +1724,7 @@
 !     BREACHES
 !     BRECHE    = MOTLOG( ADRESS(3, 2) )
       MSKOBS    = ( T2DOBS .NE. 0 ).AND.( T2DOGE .NE. 0 )
+      MSKOBS    = MSKOBS.OR.INCLUS(COUPLING,'SWMM')
       LISTIN    = MOTLOG( ADRESS(3, 3) )
       DIFVIT    = MOTLOG( ADRESS(3, 4) )
       ATMOS     = MOTLOG( ADRESS(3, 5) )
@@ -2111,25 +2111,10 @@
 !    ===========================================================
 !     SWMM STEERING FILE
       T2D_FILES(T2DSWI)%NAME = MOTCAR( ADRESS(4,44) )
-!     (WITH C-COMPATIBLE END OF STRING)
-      IF( MOTCAR( ADRESS(4,44) )(1:1).NE.' ' ) THEN
-        T2D_FILES(T2DSWI)%NAME =
-     &    TRIM(MOTCAR( ADRESS(4,44) ))//C_NULL_CHAR
-      ENDIF
 !     SWMM RESULT FILE
       T2D_FILES(T2DSWO)%NAME = MOTCAR( ADRESS(4,45) )
-!     (WITH C-COMPATIBLE END OF STRING)
-      IF( MOTCAR( ADRESS(4,45) )(1:1).NE.' ' ) THEN
-        T2D_FILES(T2DSWO)%NAME =
-     &    TRIM(MOTCAR( ADRESS(4,45) ))//C_NULL_CHAR
-      ENDIF
 !     SWMM REPORTING FILE
       T2D_FILES(T2DSWR)%NAME = MOTCAR( ADRESS(4,46) )
-!     (WITH C-COMPATIBLE END OF STRING)
-      IF( MOTCAR( ADRESS(4,46) )(1:1).NE.' ' ) THEN
-        T2D_FILES(T2DSWR)%NAME =
-     &    TRIM(MOTCAR( ADRESS(4,46) ))//C_NULL_CHAR
-      ENDIF
 !
 !    ===========================================================
 !
