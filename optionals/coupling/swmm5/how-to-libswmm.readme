@@ -1,0 +1,27 @@
+
+
+
+On Windows systems, with a gfortran toolbox.
+
+/> gcc -c -fpic -I [..your_full_path..]\optionals\coupling\swmm5\include interface_swmm.c  -o interface_swmm.o
+/> gcc -shared interface_swmm.o -L..\build\libswmm5.lib -o interface_swmm.dll
+
+
+
+x> gcc -shared interface_swmm.o -I c:\opentelemac\sweeper_v9p0\optionals\coupling\swmm5\include -Lc:\opentelemac\sweeper_v9p0\optionals\coupling\swmm5\lib\libswmm5.lib  -o interface_swmm.dll
+
+x> gcc -shared interface_swmm.o -Wl,-rpath=C:\opentelemac\sweeper_v9p0\optionals\coupling\swmm5\lib -lswmm5 -o interface_swmm.dll
+
+
+/> gcc -shared interface_swmm.o -Wl,-rpath=C:\opentelemac\sweeper_v9p0\optionals\coupling\swmm5\lib
+
+-Wl,-rpath=/home/sebastien/opentelemac/sweeper/TELEMAC_SWMM_coupling -Wl,-rpath=/home/sebastien/swmm/build/bin -L/home/sebastien/swmm/build/bin -lswmm5
+
+.. with everything copied localy :
+x> gcc -shared interface_swmm.o -o interface_swmm.dll
+
+-Wl,--subsystem,windows,--out-implib,<libname>.a
+gcc -fPIC -shared -Wl,--subsystem,windows,--out-implib,libswmm5.lib -Wl,-rpath=C:\opentelemac\sweeper_v9p0\optionals\coupling\swmm5\lib -lswmm5 -o interface_swmm.dll interface_swmm.o 
+gcc -fPIC -shared -Wl,--subsystem,windows,--out-implib,libswmm5.lib -Lc:\opentelemac\sweeper_v9p0\optionals\coupling\swmm5\lib\libswmm5.lib -o interface_swmm.dll interface_swmm.o 
+
+gcc -fPIC -shared -Wl,--subsystem,windows,--out-implib,libswmm5.lib -Wl,--export-all-symbols -Lc:\opentelemac\sweeper_v9p0\optionals\coupling\swmm5\lib\libswmm5.lib  -o interface_swmm.dll interface_swmm.o 

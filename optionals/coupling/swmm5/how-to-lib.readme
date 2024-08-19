@@ -1,0 +1,7 @@
+
+
+
+On Windows systems, with a gfortran toolbox.
+
+/> gendef libswmm5.dll
+/> dlltool -d libswmm5.def -l libswmm5.lib

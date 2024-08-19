@@ -135,9 +135,9 @@
       IF( N_CTRLJCTS.GT.0 ) THEN
         DO J = 1,N_CTRLJCTS
           CALL SET_OBJ_VARIABLE( OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
-     &      H,U,V,T,ZF  )
+     &      H,U,V,T,Z,M  )
         ENDDO
-        CALL SET_TIMESTEPS(DT)
+        CALL SET_TIMESTEPS(INT(DT))
       ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -507,13 +507,13 @@
           IF( IP(1).LT.0 ) THEN
             OBS_SWM(J)%GEO%PONDID = ABS(IP(1))
             OBS_SWM(J)%GEO%CTRLS%PC = 0
-            OBS_SWM(J)%NPOND(1) = OBS_PND(ABS(IP(1)))%NAME
+            OBS_SWM(J)%NPOND = OBS_PND(ABS(IP(1)))%NAME
           ENDIF
 !
           IP(1) = OBS_SWM(J)%GEO%PONDID(1)
           IF( IP(1).EQ.-1 ) THEN
             DO I = 1,N_PONDS
-              IF( OBS_SWM(J)%NPOND(K).EQ.OBS_PND(I)%NAME ) IP(1) = I
+              IF( OBS_SWM(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP(1) = I
             ENDDO
             OBS_SWM(J)%GEO%PONDID(1) = IP(1)
           ENDIF
@@ -524,15 +524,6 @@
       WRITE(LU,*) '    BUT I COULD NOT FIND IT AT ALL'
       CALL PLANTE(1)
       STOP
-          ENDIF
-!
-          IF( OBS_SWM(J)%GEO%PONDID(1).EQ.0 ) THEN
-!            CALL SET_PAREA(J-1,OBS_SWM(J)%MATES(1)%SUMA)
-          ELSE
-             K = OBS_SWM(J)%GEO%PONDID(1)
-             A = OBS_PND(K)%V(OBS_PND(K)%NLVEL) / 
-    &           MAX( 1.D-3,OBS_PND(K)%H(OBS_PND(K)%NLVEL) )
-!            CALL SET_PAREA(J-1,A)
           ENDIF
 !
         ENDDO
@@ -1349,9 +1340,9 @@
 !     _________________________________________________________________
 !     READ NUMBER OF SPECIAL JUNCTIONS FOR MEMORY ALLOCATION
 !
-!      ELSEIF( STRING(K1:K1+27).EQ.'NUMBER OF SPECIAL JUNCTIONS' ) THEN
-!        READ(STRING(K3:K4),*) OBS_SWM%NJCTS
-!        ALLOCATE( OBS_SWM%GEO(OBS_SWM%NJCTS) )
+      ELSEIF( STRING(K1:K1+27).EQ.'NUMBER OF SPECIAL JUNCTIONS' ) THEN
+        READ(STRING(K3:K4),*) N_CTRLJCTS
+        ALLOCATE( OBS_SWM(N_CTRLJCTS) )
 !     _________________________________________________________________
 !     READ NUMBER OF STORAGE PONDS FOR MEMORY ALLOCATION
 !

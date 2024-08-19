@@ -45,21 +45,26 @@
 !
         INTEGER :: OLAW = 1
         DOUBLE PRECISION :: ALPHA = 0.4D0
-        DOUBLE PRECISION :: CW,SM,CO,AM
-        CHARACTER(LEN=32) :: NPOND = '                                '
+        DOUBLE PRECISION :: CW,SM,CO,AM,CWDTD(2)
+        CHARACTER(LEN=32) :: NPOND = ''
+        INTEGER :: SID,SHAPE,TYPE
 !
-        INTEGER :: NWORD = 10
-        CHARACTER(LEN=32) :: KWORD(10) = (/
-     &    'TYPE OF HYDRAULIC LAW           ' ,    !  1: OLAW
-     &    'DISCHARGE COEFFICIENT           ' ,    !  2: ALPHA
-     &    'TIME RELAXATION FACTOR          ' ,    !  3: GEO%ALAX
-     &    'NUMBER OF RELAXATION STEPS      ' ,    !  4: GEO%NLAX
-     &    'DISTANCE OF INFLUENCE           ' ,    !  5: GEO%EINF
-     &    'NAME OF THE PAIRED STORAGE POND ' ,    !  6: NPOND
-     &    'MANHOLE WEIR FLOW COEFFICIENT   ' ,    !  7: CW
-     &    'CRICUMFERENCE OF MANHOLE        ' ,    !  8: SM
-     &    'MANHOLE ORIFICE FLOW COEFFICIENT' ,    !  9: CO
-     &    'SURFACE OF THE MANHOLE AREA     ' /)   !  10: AM
+        INTEGER :: NWORD = 13
+        CHARACTER(LEN=32) :: KWORD(13) = (/
+     &    'TYPE OF HYDRAULIC LAW           ' ,    !   1: OLAW
+     &    'DISCHARGE COEFFICIENT           ' ,    !   2: ALPHA
+     &    'TIME RELAXATION FACTOR          ' ,    !   3: GEO%ALAX
+     &    'NUMBER OF RELAXATION STEPS      ' ,    !   4: GEO%NLAX
+     &    'DISTANCE OF INFLUENCE           ' ,    !   5: GEO%EINF
+     &    'NAME OF THE PAIRED STORAGE POND ' ,    !   6: NPOND
+     &    'MANHOLE SECTIONAL SHAPE         ' ,    !   7: SHAPE
+!           0:CIRCULAR ; 1:RECTANGULAR ; 2:
+     &    'MANHOLE OPENING DIAMETER        ' ,    !   8: CWDTD(1)
+     &    'MANHOLE OPENING WIDTHS          ' ,    !   9: CWDTD(2)
+     &    'MANHOLE WEIR FLOW COEFFICIENT   ' ,    !  10: CW
+     &    'MANHOLE ORIFICE FLOW COEFFICIENT' ,    !  11: CO
+     &    'MANHOLE CRICUMFERENCE           ' ,    !  12: SM
+     &    'MANHOLE SURFACE AREA            ' /)   !  13: AM
 !
         TYPE(OBJ_OBSTACLE) :: GEO
         TYPE(OBJ_VARIABLES) :: VAR
@@ -100,6 +105,7 @@
 !| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
 !| AT            |-->| CURRENT TIME IN SECOND
 !| GRAV          |-->| GRAVITY
+!| J             |-->| ID NUMBER OF THE OBSTACLE
 !| DT            |-->| TIME STEP IN SECONDS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -110,76 +116,70 @@
       INTEGER, INTENT(IN) :: LT, J
       DOUBLE PRECISION, INTENT(IN) :: AT,GRAV,DT
 !
-      INTEGER :: ID
-      DOUBLE PRECISION :: HS,NEWDEP,HJ,JAREA, QSWMM, OVERFLW
-      DOUBLE PRECISION :: CW,SM, CO,AM, V_CALC,V_NODE,TIME_STEP
+      INTEGER :: SID
+      DOUBLE PRECISION :: HS,NEWDEP,FULDEP,JAREA,QSWMM,OVERFLW
+      DOUBLE PRECISION :: CW,SM, CO,AM, V_CALC,V_NODE
       DOUBLE PRECISION, PARAMETER :: FT = 3.2808D0
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      TIME_STEP = REAL(DT)
 !     _________________________________________________________________
 !
 !     ~~~> GET JUNCTION INFORMATION FROM SWMM
-!     ID TODO: GET FROM A JUNCTION NAME TABLE
-      ID = OBS_SWM(J)%GEO%OBJ
-!      ID = OBS_SWM(OBS_SWM%GEO%OBJ)%GEO%NAME(1:32)
-!     IF J IS THE ORDER NUMBER OF THE JUNCTION
+      SID = OBS_SWM(J)%SID
+      NEWDEP = DBLE(GET_NEWDEPTH(SID)/FT)
+      FULDEP = DBLE(GET_FULLDEPTH(SID)/FT)
+      OVERFLW = DBLE(GET_OVERFLOW(SID)/(FT**3))
+!
       JAREA = OBS_SWM(J)%GEO%MATES(1)%SUMA
-      NEWDEP = GET_NEWDEPTH(ID)/FT
-      HJ = GET_HJUNC(ID)/FT
-      OVERFLW = GET_OVERFLOW(ID)/(FT**3)
 !
       CW = OBS_SWM(J)%CW
-      SM = OBS_SWM(J)%SM
       CO = OBS_SWM(J)%CO
+      SM = OBS_SWM(J)%SM
       AM = OBS_SWM(J)%AM
 !
-!     DETERMINE THE INUNDATION STATE OF JUNCTIONS
-!
+!     ~~~> DETERMINE THE INUNDATION STATE OF JUNCTIONS
+!     _________________________________________________________________
 !     STATE: TOTALLY IMMERGE AND FLOW GO INTO JUNCTIONS
+      IF( NEWDEP.LT.FULDEP ) THEN
 !
-      IF (NEWDEP.LT.HJ) THEN
-        QSWMM =
-     & REAL(CW * SM * HS* SQRT(2 * GRAV * HS))
+        QSWMM = CW * SM * HS * SQRT( 2.D0*GRAV*HS )
 !
-!       GIVE INFLOW TO SWMM
-        V_CALC = TIME_STEP*QSWMM
+!       PROVIDE INFLOW TO SWMM
+        V_CALC = DT*QSWMM
         V_NODE = JAREA*HS
-        IF (V_CALC.LT.V_NODE) THEN
-!          WRITE(*,*) "ENOUGH WATER"
-          CALL SET_INFLOW(ID,QSWMM*(FT**3))
+        IF( V_CALC.LT.V_NODE ) THEN
+!          ENOUGH WATER WITHIN TELEMAC
+          CALL SET_INFLOW( SID,REAL(QSWMM*(FT**3)) )
         ELSE
-!          WRITE(*,*) "NOT ENOUGH WATER"
-          QSWMM = V_NODE/TIME_STEP
-          CALL SET_INFLOW(ID,QSWMM*(FT**3))
+!         NOT ENOUGH WATER WITHIN TELEMAC
+          QSWMM = V_NODE/DT
+          CALL SET_INFLOW( SID,REAL(QSWMM*(FT**3)) )
         ENDIF
-!
+!     _________________________________________________________________
 !     STATE: SUBMERGE BUT FLOW GO INTO MANHOLE
+      ELSEIF( NEWDEP.GE.FULDEP .AND. NEWDEP.LT.(HS+FULDEP) ) THEN
 !
-      ELSEIF (NEWDEP.GE.HJ.AND.NEWDEP.LT.(HS+HJ) ) THEN
-        QSWMM = REAL
-     & (CO * AM * SQRT(2 * GRAV * (HJ + HS - NEWDEP)))
-!       GIVE INFLOW TO SWMM
+        QSWMM = CO * AM * SQRT( 2.D0*GRAV*( FULDEP+HS-NEWDEP ) )
 !
-        V_CALC = TIME_STEP*QSWMM
+!       PROVIDE INFLOW TO SWMM
+        V_CALC = DT*QSWMM
         V_NODE = JAREA*HS
-        IF (V_CALC.LT.V_NODE) THEN
-!          WRITE(*,*) "ENOUGH WATER"
-          CALL SET_INFLOW(ID,QSWMM*(FT**3))
+        IF( V_CALC.LT.V_NODE ) THEN
+!         ENOUGH WATER WITHIN TELEMAC
+          CALL SET_INFLOW( SID,REAL(QSWMM*(FT**3)) )
         ELSE
-!          WRITE(*,*) "NOT ENOUGH WATER"
-          QSWMM = V_NODE/TIME_STEP
-          CALL SET_INFLOW(ID,QSWMM*(FT**3))
+!         NOT ENOUGH WATER WITHIN TELEMAC
+          QSWMM = V_NODE/DT
+          CALL SET_INFLOW( SID,REAL(QSWMM*(FT**3)) )
         ENDIF
-!
+!     _________________________________________________________________
 !     STATE: TOTALLY SUBMERGE
-!
       ELSE
-!       ZERO INFLOW TO SWMM - ONLY OVERFLOW OUT OF MANHOLE
 !
+!       ZERO INFLOW TO SWMM - ONLY OVERFLOW OUT OF MANHOLE
         QSWMM = 0.0
-        CALL SET_INFLOW(ID,QSWMM*(FT**3))
+        CALL SET_INFLOW( SID,REAL(QSWMM*(FT**3)) )
 !
       ENDIF
 !     _________________________________________________________________
@@ -227,10 +227,11 @@
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
       CHARACTER(LEN=2500) :: STRING
+      DOUBLE PRECISION :: PI
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!     _________________________________________________________________
-!     DEFAULT VALUES ARE SET
+!
+      PI = 4.D0 * ATAN( 1.D0 )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     _________________________________________________________________
@@ -285,18 +286,57 @@
       ELSEIF( K.EQ.6 ) THEN
         READ(STRING(K3:K4),*) OBS_SWM(J)%NPOND
       ELSEIF( K.EQ.7 ) THEN
-        READ(STRING(K3:K4),*) OBS_SWM(J)%CW
+        READ(STRING(K3:K4),*) OBS_SWM(J)%SHAPE
       ELSEIF( K.EQ.8 ) THEN
-        READ(STRING(K3:K4),*) OBS_SWM(J)%SM
+        READ(STRING(K3:K4),*) OBS_SWM(J)%CWDTD(1)
+!       ~> ASSUME SHAPE = 1
+        OBS_SWM(J)%SM = PI*OBS_SWM(J)%CWDTD(1)
+        OBS_SWM(J)%AM = PI*(OBS_SWM(J)%CWDTD(1)**2)/4.D0
       ELSEIF( K.EQ.9 ) THEN
-        READ(STRING(K3:K4),*) OBS_SWM(J)%CO
+!       PARSE ARRAY OF ';'-SEPARATED VALUES
+!       1. COUNT ';' AND REPLACE BY SPACES
+        STRING(K4+1:K4+1) = ';'
+        I = 1
+        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
+        DO WHILE( K1.LT.K2 )
+          I = I + 1
+          STRING(K1:K1) = ' '
+          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
+        ENDDO
+!       2. READ SINGLE OR PAIRED VALUES
+        IF( I.EQ.1 ) THEN
+          READ(STRING(K3:K4),*) OBS_SWM(J)%CWDTD(1)
+          OBS_SWM(J)%CWDTD(2) = OBS_SWM(J)%CWDTD(1)
+        ELSEIF( I.EQ.2 ) THEN
+          READ(STRING(K3:K4),*) OBS_SWM(J)%CWDTD(:)
+        ELSE
+          GOTO 101
+        ENDIF
+!       ~> ASSUME SHAPE = 2
+        OBS_SWM(J)%SM = OBS_SWM(J)%CWDTD(1)+OBS_SWM(J)%CWDTD(2)
+        OBS_SWM(J)%AM = OBS_SWM(J)%CWDTD(1)*OBS_SWM(J)%CWDTD(2)
       ELSEIF( K.EQ.10 ) THEN
+        READ(STRING(K3:K4),*) OBS_SWM(J)%CW
+      ELSEIF( K.EQ.11 ) THEN
+        READ(STRING(K3:K4),*) OBS_SWM(J)%CO
+      ELSEIF( K.EQ.12 ) THEN
+        READ(STRING(K3:K4),*) OBS_SWM(J)%SM
+      ELSEIF( K.EQ.13 ) THEN
         READ(STRING(K3:K4),*) OBS_SWM(J)%AM
       ELSE
         GOTO 201
       ENDIF
 !
       GOTO 100
+!
+ 101  CONTINUE
+      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_SWM_SETTINGS'
+      WRITE(LU,*) '    THE JUNCTION DEFINITION IS EXPECTING SINGLE'
+      WRITE(LU,*) '    OR PAIRED VALUES, WHICH IS NOT THE CASE FOR'
+      WRITE(LU,*) '    THIS KEYWORD : ',STRING(K3:K4)
+      CALL PLANTE(1)
+      STOP
 !
  201  CONTINUE
       BACKSPACE(IFIC)
@@ -327,10 +367,15 @@
 !
       INTEGER, PARAMETER :: SIZELIGN = 30000
       CHARACTER(LEN=SIZELIGN) :: LIGNE
-      INTEGER :: IDEB,IFIN,ILIN
+      INTEGER :: IDEB,IFIN,ILIN,ITYP
+      DOUBLE PRECISION :: PI
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      PI = 4.D0 * ATAN( 1.D0 )
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     _________________________________________________________________
 !     GET THE NUMBER OF SWMM NODES
 !
 !     __________________________________________________________________
@@ -376,7 +421,7 @@
       IFIN = IDEB
  121  READ(IFIC,FMT='(A)',ERR=103) LIGNE
       IFIN = IFIN + 1
-!     THIS TEST IS EN ASSUMPTION
+!     THIS TEST IS AN ASSUMPTION
       IF( LIGNE(1:1).NE.' ' ) GOTO 121
       N_CTRLJCTS = IFIN - IDEB
 !
@@ -443,15 +488,106 @@
         OBS_SWM(ILIN)%NPOND = ''
         OBS_SWM(ILIN)%GEO%PONDID = 0
 !
+        OBS_SWM(ILIN)%SHAPE = 0
+        OBS_SWM(ILIN)%CWDTD = 1.D0
+        OBS_SWM(ILIN)%SM = PI
+        OBS_SWM(ILIN)%AM = PI/4.D0
+!
+        OBS_SWM(ILIN)%CW = 0.4D0
+        OBS_SWM(ILIN)%CO = 0.5D0
+!
         OBS_SWM(ILIN)%GEO%CTRLS%PD = .FALSE.
         OBS_SWM(ILIN)%GEO%CTRLS%CTRLR = -1.D0  ! CTRL IGNORED IF (-)
 !
       ENDDO
 !
  131  FORMAT(2X,'> ',A16,F13.2,F13.2)
- 154  CONTINUE    ! MANAGE ERROR OF FORMAT
+      GOTO 240
+!
+ 154  CONTINUE
+      WRITE(LU,*) 'ERROR WHILE READING THE SWMM INPUT FILE'
+      WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
+      WRITE(LU,*) 'I WAS PECTING A JUNCTION NAME AND TWO VALUES'
+      WRITE(LU,*) 'GUILTY LINE:'
+      WRITE(LU,*) LIGNE
+      CALL PLANTE(1)
+      STOP
 !
  240  CONTINUE
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     PARSE THE FILE YET ANOTHER TIME TO STORE ITS JUNCTION TYPES
+!
+!     __________________________________________________________________
+!     READ THE FILE ANOTHER TIME IN FULL TO IDENTIFY TYPES
+!     ( TODO: REPLACE GOTO STATEMENTS BY WHILE STATEMENT )
+      REWIND(IFIC)
+      ITYP = 0
+!     __________________________________________________________________
+!     SKIP USELESS INFORMATION
+!
+ 301  READ(IFIC,FMT='(A)',ERR=303,END=440) LIGNE
+      GOTO 302
+!
+ 303  CONTINUE
+      WRITE(LU,*) 'ERROR WHILE READING THE SWMM INPUT FILE'
+      WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
+      WRITE(LU,*) 'ANY WINDOWS CARRIAGE RETURNS ON UNIX OR LINUX'
+      WRITE(LU,*) 'GUILTY LINE:'
+      WRITE(LU,*) LIGNE
+      CALL PLANTE(1)
+      STOP
+!
+ 302  CONTINUE
+      IF( LIGNE(1:11).EQ.'[JUNCTIONS]' ) ITYP = 1
+      IF( LIGNE(1:10).EQ.'[OUTFALLS]' ) ITYP = 2
+      IF( LIGNE(1:10).EQ.'[DIVIDERS]' ) ITYP = 3
+      IF( LIGNE(1:9).EQ.'[STORAGE]' ) ITYP = 4
+      IF( ITYP.EQ.0 ) GOTO 301
+!     __________________________________________________________________
+!     SKIP HEADER LIGNES
+!
+ 311  READ(IFIC,FMT='(A)',ERR=303) LIGNE
+      IF( LIGNE(1:2).EQ.';;' ) GOTO 311
+!     __________________________________________________________________
+!     IDENTIFY NAMES FOUND
+!
+ 321  READ(IFIC,FMT='(A)',ERR=303) LIGNE
+!
+!     FOR ONE ENTRY: PARSE NAME
+      IFIN = 1
+      IDEB = IFIN
+!
+!     IDENTIFY FIRST CHARACTER OF NAME
+ 402  IF((LIGNE(IDEB:IDEB).EQ.' '.OR.LIGNE(IDEB:IDEB).EQ.CHAR(9))
+     &   .AND.IDEB.LT.SIZELIGN) THEN
+        IDEB = IDEB + 1
+        GOTO 402
+      ENDIF
+!     IDENTIFY LAST CHARACTER OF NAME ( TODO: USE A WHILE STATEMENT )
+      IFIN = IDEB
+ 403  IF( LIGNE(IFIN:IFIN).NE.' '.AND.LIGNE(IFIN:IFIN).NE.CHAR(9)
+     &   .AND.IFIN.LT.SIZELIGN) THEN
+        IFIN = IFIN + 1
+        GOTO 403
+      ENDIF
+!
+      IF( IDEB.EQ.IFIN ) GOTO 440  ! IDEB .EQ. IFIN .EQ. SIZELIGN
+!
+      DO ILIN = 1,N_CTRLJCTS
+        IF( TRIM(OBS_SWM(ILIN)%GEO%NAME).EQ.LIGNE(IDEB:IFIN-1) ) THEN
+          OBS_SWM(ILIN)%TYPE = ITYP
+        ENDIF
+      ENDDO
+
+!     THIS TEST IS AN ASSUMPTION
+      IF( LIGNE(1:1).NE.' ' ) GOTO 321
+!
+      ITYP = 0
+      GOTO 301
+!
+ 440  CONTINUE
 !
 !----------------------------------------------------------------------
 !
@@ -682,7 +818,6 @@
 !| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
 !| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
 !| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
-!| J        |-->| ID NUMBER OF THE OBSTACLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

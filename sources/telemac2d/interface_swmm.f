@@ -11,14 +11,23 @@
 !+      Principal interface with the open source software SWMM
 !+        from the US-EPA (Storm Water Management Model), which
 !+        predicts runoff quantity and quality from drainage systems
-!+      SWMM is written in C++. The TELEMAC module SWMM provides
-!+        Fortran interfaces to the main C++ function of SWMM.
+!+      SWMM is written in C++. This file has an equivalent
+!+        'interface_swmm.c' within the optionals of the TELEMAC
+!+        system. This pair of C++ and Fortran interfaces provides
+!+        a link between the TELEMAC Fortran subroutines and the
+!+        principal C++ functions of SWMM.
 !
-!history  DYLAN (YUANSUAN), CELINE (YUANSUAN), S.E.BOURBAN (EDF)
+!history  D.TINGYU, Z.YUE, Z.LU (YUANSUAN), S.E.BOURBAN (EDF)
 !+        20/01/2024
 !+        V8P5
-!+    First version for testing calls to SWMM in a stand alone mode,
-!+      and then quickly moving on to the tight coupling with TELEMAC
+!+    First implementation for a tight integration within TELEMAC.
+!+    The coupling SWMM-TELEMAC is carried out at the time step level.
+!
+!history  D.TINGYU, Z.YUE, Z.LU (YUANSUAN), S.E.BOURBAN (EDF)
+!+        21/08/2024
+!+        V9P0
+!+    Integration of the coupling mechanism within the newly
+!+      developed framework of 'obstacles'.
 !
 !=======================================================================
 !
@@ -85,83 +94,49 @@
 !=======================================================================
 !
       INTERFACE
-      REAL FUNCTION GET_NEWDEPTH
+        REAL FUNCTION GET_NEWDEPTH
      &           (I)
      &           BIND(C, NAME='get_newdepth')
         USE, INTRINSIC :: ISO_C_BINDING
         IMPLICIT NONE
-        CHARACTER(LEN=1) :: I
+        INTEGER(C_INT) :: I
         END FUNCTION GET_NEWDEPTH
       END INTERFACE
 !
 !-----------------------------------------------------------------------
 !
-!     new sub created
-!     subroutine swmm_test() bind(c, name='swmm_test')
-! call the function in C by its name "swmm_start"
-!     end subroutine swmm_test
-!
-!     subroutine print_hello(tt) bind(c, name='Hello')
-!     end subroutine print_hello
+      INTERFACE
+        REAL FUNCTION GET_FULLDEPTH
+     &           (I)
+     &           BIND(C, NAME='get_fulldepth')
+        USE, INTRINSIC :: ISO_C_BINDING
+        IMPLICIT NONE
+        INTEGER(C_INT) :: I
+        END FUNCTION GET_FULLDEPTH
+      END INTERFACE
 !
 !-----------------------------------------------------------------------
 !
       INTERFACE
-      REAL FUNCTION GET_OVERFLOW
+        REAL FUNCTION GET_OVERFLOW
      &           (I)
      &           BIND(C, NAME='get_overflow')
         USE, INTRINSIC :: ISO_C_BINDING
         IMPLICIT NONE
-        CHARACTER(LEN=1) :: I
+        INTEGER(C_INT) :: I
         END FUNCTION GET_OVERFLOW
       END INTERFACE
 !
-!-----------------------------------------------------------------------
+!=======================================================================
 !
       INTERFACE
-      REAL FUNCTION GET_INFLOW
-     &           (I)
-     &           BIND(C, NAME='get_inflow')
+        SUBROUTINE SET_TIMESTEPS
+     &           (S)
+     &           BIND(C, NAME='set_timesteps')
         USE, INTRINSIC :: ISO_C_BINDING
         IMPLICIT NONE
-        CHARACTER(LEN=1) :: I
-        END FUNCTION GET_INFLOW
-      END INTERFACE
-!
-!-----------------------------------------------------------------------
-!
-      INTERFACE
-      REAL FUNCTION GET_OUTFLOW
-     &           (I)
-     &           BIND(C, NAME='get_outflow')
-        USE, INTRINSIC :: ISO_C_BINDING
-        IMPLICIT NONE
-        CHARACTER(LEN=1) :: I
-        END FUNCTION GET_OUTFLOW
-      END INTERFACE
-!
-!-----------------------------------------------------------------------
-!
-      INTERFACE
-      REAL FUNCTION GET_OLDNETINFLOW
-     &           (I)
-     &           BIND(C, NAME='get_oldnetinflow')
-        USE, INTRINSIC :: ISO_C_BINDING
-        IMPLICIT NONE
-        CHARACTER(LEN=1) :: I
-        END FUNCTION GET_OLDNETINFLOW
-      END INTERFACE
-!
-!-----------------------------------------------------------------------
-!
-      INTERFACE
-      REAL FUNCTION GET_HJUNC
-     &           (I)
-     &           BIND(C, NAME='get_Hjunc')
-        USE, INTRINSIC :: ISO_C_BINDING
-        IMPLICIT NONE
-        CHARACTER(LEN=1) :: I
-        END FUNCTION GET_HJUNC
+        INTEGER(C_INT) :: S
+        END SUBROUTINE SET_TIMESTEPS
       END INTERFACE
 !
 !-----------------------------------------------------------------------
@@ -172,47 +147,25 @@
      &             BIND(C, NAME='set_inflow')
         USE, INTRINSIC :: ISO_C_BINDING
         IMPLICIT NONE
-        CHARACTER(LEN=1) :: I
+        INTEGER(C_INT) :: I
         REAL :: Q
         END SUBROUTINE SET_INFLOW
       END INTERFACE
 !
-!-----------------------------------------------------------------------
+!=======================================================================
 !
       INTERFACE
-      REAL FUNCTION GET_TIMESTEPS
-     &           ()
-     &           BIND(C, NAME='get_TimeSteps')
+        INTEGER(C_INT) FUNCTION FROM_NAME_GET_NUM
+     &           (NAME)
+     &           BIND(C, NAME='from_name_get_num')
         USE, INTRINSIC :: ISO_C_BINDING
         IMPLICIT NONE
-        END FUNCTION GET_TIMESTEPS
+        CHARACTER(LEN=1), INTENT(IN) :: NAME
+        END FUNCTION FROM_NAME_GET_NUM
       END INTERFACE
 !
-!-----------------------------------------------------------------------
 !
-      INTERFACE
-      REAL FUNCTION GET_PAREA
-     &           (I)
-     &           BIND(C, NAME='get_Parea')
-        USE, INTRINSIC :: ISO_C_BINDING
-        IMPLICIT NONE
-        CHARACTER(LEN=1) :: I
-        END FUNCTION GET_PAREA
-      END INTERFACE
-!
-!-----------------------------------------------------------------------
-!
-      INTERFACE
-        SUBROUTINE SET_TIMESTEPS
-     &             (I)
-     &             BIND(C, NAME='set_TimeSteps')
-        USE, INTRINSIC :: ISO_C_BINDING
-        IMPLICIT NONE
-        INTEGER(C_INT) :: I
-        END SUBROUTINE SET_TIMESTEPS
-      END INTERFACE
-!
-!-----------------------------------------------------------------------
+!***********************************************************************
 !
       END MODULE INTERFACE_SWMM
 
