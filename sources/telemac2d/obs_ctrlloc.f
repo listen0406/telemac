@@ -35,13 +35,16 @@
 !
       TYPE OBJ_CTRL
 !
-        INTEGER :: NWORD = 5
-        CHARACTER(LEN=32) :: KWORD(5) = (/
+        CHARACTER(LEN=32) NPOND(2)
+!
+        INTEGER :: NWORD = 6
+        CHARACTER(LEN=32) :: KWORD(6) = (/
      &    'TIME RELAXATION FACTOR          ' ,    !  1: LOC%ALAX
      &    'NUMBER OF RELAXATION STEPS      ' ,    !  2: LOC%NLAX
      &    'ABSCISSAE OF CONTROL LOCATION   ' ,    !  3: LOC%CTRLX
      &    'ORDINATE OF CONTROL LOCATION    ' ,    !  4: LOC%CTRLY
-     &    'DISTANCE OF INFLUENCE           ' /)   !  5: LOC%CTRLR
+     &    'DISTANCE OF INFLUENCE           ' ,    !  5: LOC%CTRLR
+     &    'NAME OF THE PAIRED STORAGE POND ' /)   !  6: NPOND(2)
 !
         TYPE(OBJ_OBSTACLE) :: GEO
         TYPE(OBJ_VARIABLES) :: VAR
@@ -52,7 +55,7 @@
 !
 !     SAVED ARRAY OF CONTROL LOCATIONS (OBJ_CTRL)
 !
-      INTEGER N_CTRLLOCS
+      INTEGER :: N_CTRLLOCS = 0
       TYPE(OBJ_CTRL), ALLOCATABLE, DIMENSION(:) :: OBS_CTR
 !
 !======================================================================
@@ -103,7 +106,10 @@
       OBS_CTR(J)%GEO%NLAX = 4
       OBS_CTR(J)%GEO%CTRLS%CTRLX = 0.D0
       OBS_CTR(J)%GEO%CTRLS%CTRLY = 0.D0
-      OBS_CTR(J)%GEO%CTRLS%CTRLR = -1.D0  ! CTRL IGNORED IF (-)
+      OBS_CTR(J)%GEO%CTRLS%PD = .TRUE.
+      OBS_CTR(J)%GEO%CTRLS%CTRLR = 1.D-3
+      OBS_CTR(J)%NPOND = ''
+      OBS_CTR(J)%GEO%PONDID = 0
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -156,6 +162,10 @@
         READ(STRING(K3:K4),*) OBS_CTR(J)%GEO%CTRLS%CTRLY
       ELSEIF( K.EQ.5 ) THEN
         READ(STRING(K3:K4),*) OBS_CTR(J)%GEO%CTRLS%CTRLR
+      ELSEIF( K.EQ.6 ) THEN
+!       ONLY ONE POND ALLOWED FOR CONTROL LOCATIONS
+        OBS_CTR(J)%NPOND(1)(1:) = TRIM(STRING(K3:K4))
+        OBS_CTR(J)%GEO%PONDID = -1
       ELSE
         GOTO 201
       ENDIF

@@ -37,6 +37,11 @@
 !+        to define the reference height of the obstacle
 !+        (crest heigth, angle?, orifice heights, etc.)
 !
+!history  S.E. BOURBAN (EDF R&D)
+!+        13/07/2024
+!+        V9P0
+!+        Extending the use of obstacles from 2D to 3D.
+!
 !details
 !+
 !+        TODO : Factorise the GEO/VAR where possible
@@ -78,7 +83,7 @@
                         SUBROUTINE SET_OBS_VARIABLE
 !                       ***************************
 !
-     &( H,U,V,T,Z,M )
+     &( DT,H,U,V,T,Z,M )
 !
 !**********************************************************************
 ! BIEF   V8P3
@@ -109,6 +114,7 @@
 !
       IMPLICIT NONE
 !
+      DOUBLE PRECISION, INTENT(IN)  :: DT
       TYPE(BIEF_OBJ), INTENT(IN)    :: H,Z,U,V,T,M
 !
       INTEGER J,I,IELEM,JPAIR
@@ -120,7 +126,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!     CONTROL LOCATIONS ARE FIRST
+!     BOTH TYPES OF CONTROL LOCATIONS ARE FIRST
 !
       IF( N_CTRLLOCS.GT.0 ) THEN
         DO J = 1,N_CTRLLOCS
@@ -464,6 +470,22 @@
           CALL SET_OBJ_PROPERTY( OBS_CTR(J)%GEO,OBS_CTR(J)%VAR,
      &      SURF,MESH,NPLAN,NTRAC,.FALSE. )
 !
+          IP(1) = OBS_CTR(J)%GEO%PONDID(1)
+          IF( IP(1).EQ.-1 ) THEN
+            DO I = 1,N_PONDS
+              IF( OBS_CTR(J)%NPOND(K).EQ.OBS_PND(I)%NAME ) IP(1) = I
+            ENDDO
+            OBS_CTR(J)%GEO%PONDID(1) = IP(1)
+          ENDIF
+          IF( IP(1).LT.0 ) THEN
+      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
+      WRITE(LU,*) '    ',OBS_CTR(J)%GEO%NAME
+      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE POND'
+      WRITE(LU,*) '    BUT I COULD NOT FIND IT AT ALL'
+      CALL PLANTE(1)
+      STOP
+          ENDIF
+!
         ENDDO
       ENDIF
 !
@@ -618,8 +640,7 @@
 !
       IMPLICIT NONE
 !
-      TYPE(BIEF_OBJ), INTENT(IN)     :: Z
-      TYPE(BIEF_OBJ), INTENT(INOUT)  :: H,T
+      TYPE(BIEF_OBJ), INTENT(INOUT)  :: H,T,Z
       INTEGER, INTENT(IN) :: NELMAX,NPOIN,NPLAN
       INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
       LOGICAL, INTENT(IN) :: ENTET
@@ -644,8 +665,10 @@
             DO K = 1,3
               IPOIN = IKLE(IELEM,K)
               H%R(IPOIN) = MAX( 0.D0, OBS_PND(J)%WLVL-Z%R(IPOIN) )
-              IPOIN = IPOIN + (NPLAN-1)*NPOIN
-              Z%R(IPOIN) = OBS_PND(J)%WLVL
+              IF( NPLAN.GT.1 ) THEN
+                IPOIN = IPOIN + (NPLAN-1)*NPOIN
+                Z%R(IPOIN) = OBS_PND(J)%WLVL
+              ENDIF
             ENDDO
           ENDDO
           IF( OBS_PND(J)%NTRAC.NE.0 ) THEN
@@ -725,21 +748,6 @@
       LOGICAL, INTENT(IN) :: ENTET
 !
       INTEGER J
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     CONTROL LOCATIONS ARE FIRST
-!
-!      IF( N_CTRLLOCS.GT.0 ) THEN
-!        IF( ENTET ) THEN
-!          WRITE(LU,*) "     CONTROL LOCATIONS :"
-!        ENDIF
-!        DO J = 1,N_CTRLLOCS
-!        ENDDO
-!      ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -884,20 +892,6 @@
 !
       INTEGER J,ITRAC
       DOUBLE PRECISION QIJ
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     CONTROL LOCATIONS ARE FIRST
-!
-!      IF( N_CTRLLOCS.GT.0 ) THEN
-!        IF( ENTET ) THEN
-!        ENDIF
-!        DO J = 1,N_CTRLLOCS
-!        ENDDO
-!      ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -1208,32 +1202,21 @@
 !     /!\ INITIATE VARIABLE TO ZERO WITHIN DECLARATION ::
 !
 !     OBSTACLES
-      N_BREACHES = 0
       I_BRC = 0
-      N_SLUICES = 0
       I_SLU = 0
-      N_WEIRS = 0
       I_WEI = 0
-      N_BRIDGES = 0
       I_BDG = 0
-      N_CLOSURES = 0
       I_CLS = 0
-!      N_TIDALBARS = 0
 !      I_TBA = 0
 !
 !     CONTROL LOCATIONS
-      N_CTRLLOCS = 0
       I_CTR = 0
 !     STORAGE PONDS
-      N_PONDS = 0
       I_PND = 0
 !
 !     LINKAGES
-      N_CULVERTS = 0
       I_CVT = 0
-!      N_BYPASSES = 0
 !      I_BPS = 0
-      N_TURBINES = 0
       I_TBI = 0
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

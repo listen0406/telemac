@@ -37,6 +37,11 @@
 !+        V9P0
 !+        Allowing for pond-to-pond connectivity
 !
+!history  S.E. BOURBAN (EDF R&D)
+!+        13/07/2024
+!+        V9P0
+!+        Extending the use of obstacles from 2D to 3D.
+!
 !details
 !+       One polyline can be used for multiple obstacle definitions
 !+         for instance if weirs of different crests are placed
@@ -98,6 +103,7 @@
 !       ZPOIN(1..IPIDS(NIPIDS)-1) = LOCAL CREST
 !       SOURCX(1..IPIDS(NIPIDS)-1) AND SOURCY(1..IPIDS(NIPIDS)-1)
 !        ARE THE DIRECTIONAL DISTANCE TO THE OBSTACLE
+!       SOURCQ(1..IPIDS(NIPIDS)-1) : CUMULATIVE DISCHARGE AT A NODE
 !
 !       IPOLY(1..IPIDS(NIPIDS)-1) ARE THE REFERENCE TO THE CLOSEST
 !         SEGMENT ON THE POLYGON
@@ -142,8 +148,8 @@
 !
 !     CONTROL LOCATIONS
       TYPE OBJ_CTRLS
-        INTEGER PC
-        LOGICAL PD
+        INTEGER :: PC = 0
+        LOGICAL :: PD = .FALSE.
         DOUBLE PRECISION :: CTRLX,CTRLY,CTRLR
       END TYPE OBJ_CTRLS
 !
@@ -210,30 +216,12 @@
         INTEGER NIPIDS,NPOIN,NUNIQS
         INTEGER, ALLOCATABLE, DIMENSION(:) :: IPIDS,IPOIN
         INTEGER, ALLOCATABLE, DIMENSION(:) :: UNIQS,IPOLY
+        INTEGER :: NWAVES = 0
         INTEGER, ALLOCATABLE, DIMENSION(:) :: WAVES,IPID
         DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) ::
-     &    XPOIN,YPOIN,SOURCX,SOURCY,DPOLY,ZPOLY,SURFAC,WIDTHS
+     &    XPOIN,YPOIN,SOURCX,SOURCY,SOURCQ,DPOLY,ZPOLY,SURFAC,WIDTHS
 !
       END TYPE OBJ_OBSTACLE
-!
-!----------------------------------------------------------------------
-!
-      TYPE OBJ_JUNCTION
-!
-!       META DATA AND PARAMETERS
-        CHARACTER(LEN=32), ALLOCATABLE, DIMENSION(:) :: NAME
-        INTEGER, ALLOCATABLE, DIMENSION(:) :: OID,OBJ
-        INTEGER NLAX
-        DOUBLE PRECISION ALAX
-!
-!       GEOMETRY AS INTERPRETED ON OBSTACLES
-        INTEGER NIPIDS,NPOIN,NUNIQS
-        INTEGER, ALLOCATABLE, DIMENSION(:) :: IPIDS,IPOIN
-        INTEGER, ALLOCATABLE, DIMENSION(:) :: UNIQS,IPID
-        DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) ::
-     &    XPOIN,YPOIN,SOURCX,SOURCY,SURFAC
-!
-      END TYPE OBJ_JUNCTION
 !
 !======================================================================
 !
@@ -495,6 +483,7 @@
      &                 MESH%NPOIN,1,1,2,MESH )
 !
       ENDIF
+      IF( O%NWAVES.EQ.1 ) GOTO 200
 !     _________________________________________________________________
 !     SECOND PASS:
 !     - IDENTIFY THE NODES WITHIN THE EPAI ZONE (CONSTRAINED)
@@ -566,6 +555,7 @@
 !
 !     ~~~> LOOP OVER SAY 3 MORE WAVES
  100  CONTINUE
+      IF( O%NWAVES.NE.0 .AND. O%NWAVES.LE.WAVE ) GOTO 200
       WAVE = WAVE + 1
       IFOUND = 0
 !
@@ -676,6 +666,7 @@
       ENDIF
 !
       IF( IFOUND.EQ.1 ) GOTO 100
+ 200  CONTINUE
 !
 !     ~~~> FINAL CORRECTION FOR THE EXTREMITIES OF OBSTACLE
 !
@@ -828,9 +819,20 @@
 !
 !     WORKING ARRAYS, FOR A GIVEN OBSTACLE
       MSK_OBS_ZERO%I = 0
-      C%PC = 0
-      C%PD = .FALSE.
-      IF( C%CTRLR .LT. 0.D0 ) RETURN
+!
+!     _________________________________________________________________
+!     SPECIAL CASE FOR JUNCTIONS:
+!     - CHECK IF THE NEAREST KNOWN NODE IS WITHIN A POND
+!
+!     ~~~> YOU NEED TO FIN ONLY ONE NODE ON ONE PROCESSOR
+      DO IPOIN = 1,MESH%NPOIN
+        DIST = SQRT( ( MESH%X%R(IPOIN)-C%CTRLX )**2 +
+     &             ( MESH%Y%R(IPOIN)-C%CTRLY )**2 )
+        IF( DIST.LE.1.D-13 .AND.
+     &    C%PC.EQ.IPOIN .AND. MSK_PND%I(IPOIN).NE.0 ) THEN
+          C%PC = - MSK_PND%I(IPOIN)
+        ENDIF
+      ENDDO  ! IPOIN = 1,MESH%NPOIN
 !
 !     _________________________________________________________________
 !     FIRST PASS:
@@ -861,7 +863,7 @@
 !
 !     ~~~> SELECT THE FEW NODES LEFT THAT MATCH THE MINIMUM DISTANCE
       IB = 0
-      IF( ABS(DB-DA).LT.1D-15 .AND. DB.LE.C%CTRLR ) IB = IA
+      IF( ABS(DB-DA).LT.1D-13 .AND. DB.LE.C%CTRLR ) IB = IA
 !
 !     ~~~> USE THE GLOBAL NODE NUMBER TO FIND AND PICK JUST ONE
       IF( NCSIZE.GT.1 ) THEN
@@ -958,7 +960,7 @@
       MSK_OBS_ZERO%I = 0
       L%PA = 0
       L%PB = 0
-      IF( L%RA.LT.0.D0 .OR. L%RB.LT.0.D0) RETURN
+      IF( L%RA.LT.0.D0 .OR. L%RB.LT.0.D0 ) RETURN
 !
 !     _________________________________________________________________
 !     - DEFINES THE ENDS OF THE LINKAGE
@@ -1284,6 +1286,8 @@
       O%SOURCX = 0.D0
       ALLOCATE( O%SOURCY(O%NPOIN) )
       O%SOURCY = 0.D0
+      ALLOCATE( O%SOURCQ(O%NPOIN) )
+      O%SOURCQ = 0.D0
       ALLOCATE( O%DPOLY(O%NPOIN) )
       O%DPOLY = 0.D0
       ALLOCATE( O%ZPOLY(O%NPOIN) )
@@ -1617,15 +1621,16 @@
 !     POND TO POND CONNECTION
 !
       IF( O%NPOIN.EQ.0 ) THEN
-        IF( O%PONDID(1).EQ.0 ) THEN
-          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_CTR_SURROUND'
-          WRITE(LU,*) '    YOU SEEM TO HAVE NO CONNECTION BETWEEN'
-          WRITE(LU,*) '    YOUR CONTROL POINT AND THE TELEMAC MESH.'
-          WRITE(LU,*) '    MAYBE THROW IT IN A POND ?'
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-        O%CTRLS%PC = 0
+!       ALLOWING FOR CONTROL LOCATIONS TO BE CONNECTED TO PONDS
+!        IF( O%PONDID(1).EQ.0 ) THEN
+!          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_CTR_SURROUND'
+!          WRITE(LU,*) '    YOU SEEM TO HAVE NO CONNECTION BETWEEN'
+!          WRITE(LU,*) '    YOUR CONTROL POINT AND THE TELEMAC MESH.'
+!          WRITE(LU,*) '    MAYBE THROW IT IN A POND ?'
+!          CALL PLANTE(1)
+!          STOP
+!        ENDIF
+!        O%CTRLS%PC = 0
         RETURN
       ENDIF
 !     _________________________________________________________________
@@ -1641,6 +1646,8 @@
       O%XPOIN = 0.D0
       ALLOCATE( O%YPOIN(O%NPOIN) )
       O%YPOIN = 0.D0
+      ALLOCATE( O%SOURCQ(O%NPOIN) )
+      O%SOURCQ = 0.D0
 !     _________________________________________________________________
 !     SEPARATED LOCAL VALUES
 !
@@ -1890,6 +1897,8 @@
         O%XPOIN = 0.D0
         ALLOCATE( O%YPOIN(O%NPOIN) )
         O%YPOIN = 0.D0
+        ALLOCATE( O%SOURCQ(O%NPOIN) )
+        O%SOURCQ = 0.D0
 !     _________________________________________________________________
 !     SEPARATED LOCAL VALUES
 !
@@ -2304,6 +2313,9 @@
                     O%PAIRS(NG)%PU = J
                     O%PAIRS(NG)%PD = I
                   ENDIF
+!      WRITE(*,*) 2,WAVE
+!      WRITE(*,*) O%XPOIN(I),O%YPOIN(I),O%ROOTS(I)
+!      WRITE(*,*) O%XPOIN(J),O%YPOIN(J),O%ROOTS(J)
                   O%PAIRS(NG)%WAVE = ABS(WAVE)
                 ELSE
 !                 PAIR J -> I ?
@@ -2323,6 +2335,9 @@
                       O%PAIRS(NG)%PU = J
                       O%PAIRS(NG)%PD = I
                     ENDIF
+!      WRITE(*,*) 2,WAVE
+!      WRITE(*,*) O%XPOIN(I),O%YPOIN(I),O%ROOTS(I)
+!      WRITE(*,*) O%XPOIN(J),O%YPOIN(J),O%ROOTS(J)
                     O%PAIRS(NG)%WAVE = ABS(WAVE)
                   ENDIF
                 ENDIF
@@ -2831,6 +2846,9 @@
             ENDIF
           ENDIF
           GEO%PAIRS(I)%WIDTH = SUMW * DET
+!      WRITE(*,*) 2,GEO%PAIRS(I)%WIDTH
+!      WRITE(*,*) GEO%XPOIN(J),GEO%YPOIN(J),GEO%ROOTS(J)
+!      WRITE(*,*) GEO%XPOIN(K),GEO%YPOIN(K),GEO%ROOTS(K)
         ENDDO
 !
 !       _______________________________________________________________

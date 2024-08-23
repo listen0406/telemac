@@ -58,7 +58,7 @@
 !
 !     SAVED ARRAY FOR PONDS (OBJ_POND)
 !
-      INTEGER N_PONDS
+      INTEGER :: N_PONDS = 0
       TYPE(OBJ_POND), ALLOCATABLE, DIMENSION(:) :: OBS_PND
 !
 !======================================================================

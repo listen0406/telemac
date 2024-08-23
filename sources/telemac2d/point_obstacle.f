@@ -24,6 +24,11 @@
 !+        into POINT_OBSTACLE, so to be consistent with allocation of
 !+        sources/sinks in 3D, now called from POINT_TELEMACxD
 !
+!history  S.E. BOURBAN (EDF R&D)
+!+        13/07/2024
+!+        V9P0
+!+        Extending the use of obstacles from 2D to 3D.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILOBS     |-->| FILE OF SETTINGS FOR THE OBSTACLES
 !| FILOGE     |-->| FILE OF GEOMETRIES FOR THE OBSTACLES
@@ -54,8 +59,9 @@
       IF( FILOGE%NAME(1:1).NE.' ' ) THEN
         CALL READ_FIC_OBS_POLYGONS( FILOGE%LU )
       ENDIF
-!     (POLY IS NOT USED FOR CONTROL POINTS)
-      CALL READ_FIC_OBS_SETTINGS( FILOBS%LU )
+      IF( FILOBS%NAME(1:1).NE.' ' ) THEN
+        CALL READ_FIC_OBS_SETTINGS( FILOBS%LU )
+      ENDIF
 !
 !     MEMORY ALLCOATION FOR THOSE ARRAYS DEFINED ACROSS DOMAINS
       ALLOCATE(MSK_OBS_ID( MESH%NELEM ))
