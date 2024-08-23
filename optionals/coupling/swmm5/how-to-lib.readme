@@ -3,5 +3,12 @@
 
 On Windows systems, with a gfortran toolbox.
 
-/> gendef libswmm5.dll
-/> dlltool -d libswmm5.def -l libswmm5.lib
+1. Two ways to generate the def file.
+a.) /> gendef libswmm5.dll
+b.) /> pexports libswmm5.dll > libswmm5.def
+
+2. Creating the import lib wrapping.
+
+options : 
+/> dlltool -d libswmm5.def -D libswmm5.dll --output-lib -l libswmm5.lib
+/> dlltool -m i386:x86-64 -v −−export−all−symbols -d libswmm5.def -D libswmm5.dll -l libswmm5.lib

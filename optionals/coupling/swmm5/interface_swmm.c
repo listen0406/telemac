@@ -38,7 +38,8 @@
 #include "interface_swmm.h"
 //
 #include "objects.h"
-#define EXTERN extern
+// #define EXTERN extern
+#define EXTERN
 #include "globals.h"
 #include "math.h"
 #include <stdio.h>

@@ -314,7 +314,7 @@
           GOTO 101
         ENDIF
 !       ~> ASSUME SHAPE = 2
-        OBS_SWM(J)%SM = OBS_SWM(J)%CWDTD(1)+OBS_SWM(J)%CWDTD(2)
+        OBS_SWM(J)%SM = 2.D0*( OBS_SWM(J)%CWDTD(1)+OBS_SWM(J)%CWDTD(2) )
         OBS_SWM(J)%AM = OBS_SWM(J)%CWDTD(1)*OBS_SWM(J)%CWDTD(2)
       ELSEIF( K.EQ.10 ) THEN
         READ(STRING(K3:K4),*) OBS_SWM(J)%CW

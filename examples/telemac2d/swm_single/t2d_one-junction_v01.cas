@@ -12,7 +12,7 @@
  BOUNDARY CONDITIONS FILE        = geo_one-junction.cli
  RESULTS FILE                    = r2d_one-junction_v01.slf
 /
-/ FORTRAN FILE    = fortran
+ FORTRAN FILE    = fortran
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS

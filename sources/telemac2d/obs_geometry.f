@@ -950,7 +950,7 @@
       MSK_OBS_ZERO%I = 0
       L%PA = 0
       L%PB = 0
-      IF( L%RA.LT.0.D0 .OR. L%RB.LT.0.D0) RETURN
+      IF( L%RA.LT.0.D0 .OR. L%RB.LT.0.D0 ) RETURN
 !
 !     _________________________________________________________________
 !     - DEFINES THE ENDS OF THE LINKAGE
