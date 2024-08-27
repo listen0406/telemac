@@ -1,6 +1,12 @@
 Latest changes
 ==============
 
+TELEMAC-2D/3D: A simplified methodology of setting up civil works (also called
+obstacles) has now been added to both TELEMAC-2D and TELEMAC-3D.
+See article from the proceedings of the TUC-2023, in Karlsruhe, Germany,
+11-13 October 2023: S.E.Bourban and M.S.Turnbull "A simplified approach to
+modelling all types of obstacles in TELEMAC-2D and 3D".
+
 TELEMAC-2D: add new section in documentation 'Option 2: Generic weirs'
 
 PYTHON: remove all calls to sys.exit all from Python functions, allowing them

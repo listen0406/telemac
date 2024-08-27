@@ -2947,7 +2947,6 @@
       INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3,NPLAN,IELM3
         END SUBROUTINE
       END INTERFACE
-
 !
 !-----------------------------------------------------------------------
 !
@@ -3013,7 +3012,6 @@
       DOUBLE PRECISION, INTENT(IN)  :: CINI, CGEL
         END SUBROUTINE
       END INTERFACE
-
 !
 !-----------------------------------------------------------------------
 !
