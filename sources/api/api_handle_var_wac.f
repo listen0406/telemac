@@ -552,9 +552,9 @@
           VALEUR = INST%SDSCU
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SVENT') THEN
           VALEUR = INST%SVENT
-         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LVENT') THEN
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LVENT') THEN
           VALEUR = INST%LVENT
-       ! <get_integer>
+        ! <get_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -1588,7 +1588,7 @@
           I = I + 1
           VNAME_WAC(I) = 'MODEL.ROAIR'
           VINFO_WAC(I) = 'AIR DENSITY'
-           I = I + 1
+          I = I + 1
           VNAME_WAC(I) = 'MODEL.ROEAU'
           VINFO_WAC(I) = 'WATER DENSITY'
           I = I + 1
