@@ -38,8 +38,7 @@
 #include "interface_swmm.h"
 //
 #include "objects.h"
-// #define EXTERN extern
-#define EXTERN
+#define EXTERN extern
 #include "globals.h"
 #include "math.h"
 #include <stdio.h>
@@ -53,24 +52,43 @@
 //
 //__________________________________________________
 //
+//      initialization of variables
+TNode* Node;
+double RouteStep;
+//int DryStep;
+//int WetStep;
+//__________________________________________________
+//
 //      return the current depth at the surfacing junction
 //
-float get_newdepth(int *i) {
-  return Node[*i].newDepth;
+double DLLEXPORT telemac_get_newdepth(int *index)
+//
+//  Input:   index = the index of junction node
+//  Output:  returns current new depth value at that node
+//  Purpose: shares the current new depth value at the node with TELEMAC
+{
+    return Node[*index].newDepth;
 }
 //__________________________________________________
 //
-//      return the depth at the surfacing junction
 //
-float get_fulldepth(int *i) {
-  return Node[*i].fullDepth;
+double DLLEXPORT telemac_get_fulldepth(int *index)
+//
+//  Input:   index = the index of junction node
+//  Output:  returns current full depth value at that node
+//  Purpose: shares the current full depth value at the node with TELEMAC
+{
+    return Node[*index].fullDepth;
 }
 //__________________________________________________
 //
-//      return the computed overflow at the surfacing junction
+double DLLEXPORT telemac_get_overflow(int *index)
 //
-float get_overflow(int *i) {
-  return Node[*i].overflow;
+//  Input:   index = the index of junction node
+//  Output:  returns current overflow value at that node
+//  Purpose: shares the current overflow value at the node with TELEMAC
+{
+    return Node[*index].overflow;
 }
 //
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -80,31 +98,44 @@ float get_overflow(int *i) {
 //
 //__________________________________________________
 //
-//      synchronise the SWMM time step to TELEMAC's
+void DLLEXPORT telemac_set_timesteps(double *value)
 //
-void set_timesteps(int *s) {
-  RouteStep = *s;
-  DryStep = *s;
-  WetStep = *s;
+//  Input:   value = the TELEMAC time step in order to synchronise SWMM to it
+//  Output:  returns void
+//  Purpose: share the TELEMAC time step with SWMM in order to synchronise both
+{
+//      RouteStep: timestep for routing flow and water quality 
+//+     constituents through the conveyance system
+    RouteStep = *value;
+//      DryStep: runoff timestep for subcatchments 
+//+     during no-rain & no ponded water periods
+//  DryStep = *value; // integer
+//      WetStep: runoff timestep for subcatchments
+//+     during rainfall & ponded water periods
+//  WetStep = *value; // integer
 }
 //__________________________________________________
 //
-//      pass on the inflow value from TELEMAC to SWMM
+void DLLEXPORT telemac_set_inflow(int *index, double *qtelemac)
 //
-void set_inflow(int *i, float Qtelemac) {
-  static bool firstCall = true;  // static variable, use to mark whether it is the first call
-  static float lastQtelemac = 0;  // to save the last Qtelemac
-  float ori_flow = Node[*i].inflow;
+//  Input:   index = the index of junction node
+//           qtelemac = discharge from TELEMAC into SWMM
+//  Output:  returns void
+//  Purpose: exchange the discharge from TELEMAC to SWMM
+{
+    static bool firstCall = true;
+    static float lastqtelemac = 0;
+    float ori_flow = Node[*index].inflow;
 
-  if (firstCall) {  // if first call
-    firstCall = false;
-    Node[*i].apiExtInflow = ori_flow + Qtelemac;
-    lastQtelemac = Qtelemac;
-  } else {  // if not first call
-    float interpolation = (Qtelemac - lastQtelemac) / 2;  // calculate the difference between two Qtelemac
-    Node[*i].apiExtInflow += interpolation;  // add difference
-    lastQtelemac = Qtelemac;
-  }
+    if (firstCall) {
+        firstCall = false;
+        Node[*index].apiExtInflow = ori_flow + *qtelemac;
+        lastqtelemac = *qtelemac;
+    } else {
+        float interpolation = (*qtelemac - lastqtelemac) / 2;
+        Node[*index].apiExtInflow += interpolation;
+        lastqtelemac = *qtelemac;
+    }
 }
 //
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -114,16 +145,19 @@ void set_inflow(int *i, float Qtelemac) {
 //
 //__________________________________________________
 //
-//      return the SWMM ID number for a given ID name
+int DLLEXPORT telemac_from_name_get_num(char *name)
 //
-int from_name_get_num(char* id){
+//  Input:   name = name of the junction node
+//  Output:  returns the corresponding index of the node named id
+//  Purpose: match-up indices between TELEMAC and SWMM for exchanges
+{
     int l = 0;
     while (Node[l].ID != NULL) {
         l++;
     }
     int i=0;
     while (i < l) {
-        if (strstr(Node[i].ID, id) != NULL) {
+        if (strstr(Node[i].ID, name) != NULL) {
             return i;
         }
         i++;

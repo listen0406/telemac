@@ -43,20 +43,20 @@
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //      USEFULL GET FUNCTIONS
 //
-float get_newdepth(int *i);
-float get_fulldepth(int *i);
-float get_overflow(int *i);
+double telemac_get_newdepth(int *index);
+double telemac_get_fulldepth(int *index);
+double telemac_get_overflow(int *index);
 //
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //      USEFULL SET FUNCTIONS
 //
-void set_timesteps(int *s);
-void set_inflow(int *i, float Qtelemac);
+void telemac_set_timesteps(double *s);
+double telemac_set_inflow(int *index, double *qtelemac);
 //
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //      USEFULL FUNCTIONS
 //
-int from_name_get_num(char* id);
+int telemac_from_name_get_num(char *name);
 //
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //

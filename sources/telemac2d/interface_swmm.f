@@ -83,6 +83,17 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE SWMM_REPORT
+     &             ()
+     &             BIND(C, NAME='swmm_report')
+        USE, INTRINSIC :: ISO_C_BINDING
+        IMPLICIT NONE
+        END SUBROUTINE SWMM_REPORT
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE SWMM_CLOSE
      &             ()
      &             BIND(C, NAME='swmm_close')
@@ -131,11 +142,11 @@
 !
       INTERFACE
         SUBROUTINE SET_TIMESTEPS
-     &           (S)
+     &           (DT)
      &           BIND(C, NAME='telemac_set_timesteps')
         USE, INTRINSIC :: ISO_C_BINDING
         IMPLICIT NONE
-        INTEGER(C_INT) :: S
+        DOUBLE PRECISION :: DT
         END SUBROUTINE SET_TIMESTEPS
       END INTERFACE
 !

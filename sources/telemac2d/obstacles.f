@@ -142,8 +142,10 @@
           CALL SET_OBJ_VARIABLE( OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
      &      H,U,V,T,Z,M  )
         ENDDO
-        CALL SET_TIMESTEPS(INT(DT))
-        CALL SWMM_STEP( ET )
+        IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+          CALL SET_TIMESTEPS( DT )
+          CALL SWMM_STEP( ET )
+        ENDIF
       ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -126,10 +126,20 @@
 !
 !     _________________________________________________________________
 !
-!     ~~~> GET JUNCTION INFORMATION FROM SWMM
-      NEWDEP = GET_NEWDEPTH(OBS_SWM(J)%SID)
-      FULDEP = GET_FULLDEPTH(OBS_SWM(J)%SID)/FT
-      OVERFLW = GET_OVERFLOW(OBS_SWM(J)%SID)/(FT**3)
+!     ~~~> GET JUNCTION INFORMATION FROM SWMM ON FIRST PROC
+      NEWDEP = 0.D0
+      FULDEP = 0.D0
+      OVERFLW = 0.D0
+      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+        NEWDEP = GET_NEWDEPTH(OBS_SWM(J)%SID)/FT
+        FULDEP = GET_FULLDEPTH(OBS_SWM(J)%SID)/FT
+        OVERFLW = GET_OVERFLOW(OBS_SWM(J)%SID)/(FT**3)
+      ENDIF
+      IF( NCSIZE.GT.1 ) THEN
+        NEWDEP = P_MAX( NEWDEP ) + P_MIN( NEWDEP )
+        FULDEP = P_MAX( FULDEP ) + P_MIN( FULDEP )
+        OVERFLW = P_MAX( OVERFLW ) + P_MIN( OVERFLW )
+      ENDIF
 !
       JAREA = OBS_SWM(J)%GEO%MATES(1)%SUMA
 !
@@ -150,11 +160,9 @@
         V_NODE = JAREA*HS
         IF( V_CALC.LT.V_NODE ) THEN
 !          ENOUGH WATER WITHIN TELEMAC
-          CALL SET_INFLOW( OBS_SWM(J)%SID,QSWMM*(FT**3) )
         ELSE
 !         NOT ENOUGH WATER WITHIN TELEMAC
           QSWMM = V_NODE/DT
-          CALL SET_INFLOW( OBS_SWM(J)%SID,QSWMM*(FT**3) )
         ENDIF
 !     _________________________________________________________________
 !     STATE: SUBMERGE BUT FLOW GO INTO MANHOLE
@@ -167,11 +175,9 @@
         V_NODE = JAREA*HS
         IF( V_CALC.LT.V_NODE ) THEN
 !         ENOUGH WATER WITHIN TELEMAC
-          CALL SET_INFLOW( OBS_SWM(J)%SID,QSWMM*(FT**3) )
         ELSE
 !         NOT ENOUGH WATER WITHIN TELEMAC
           QSWMM = V_NODE/DT
-          CALL SET_INFLOW( OBS_SWM(J)%SID,QSWMM*(FT**3) )
         ENDIF
 !     _________________________________________________________________
 !     STATE: TOTALLY SUBMERGE
@@ -179,12 +185,14 @@
 !
 !       ZERO INFLOW TO SWMM - ONLY OVERFLOW OUT OF MANHOLE
         QSWMM = 0.0
-        CALL SET_INFLOW( OBS_SWM(J)%SID,QSWMM*(FT**3) )
 !
       ENDIF
 !     _________________________________________________________________
 !
 !     RETURN A NET FLOW TO THE TELEMAC SOURCE TERM
+      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+        CALL SET_INFLOW( OBS_SWM(J)%SID,QSWMM*(FT**3) )
+      ENDIF
       GET_SWM_HYDRAULICS = OVERFLW - QSWMM
 !
 !----------------------------------------------------------------------
