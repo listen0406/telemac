@@ -24,6 +24,9 @@
 !+   First version for testing calls to SWMM in a stand alone mode.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| FILSWI         |-->| SWMM STEERING FILE
+!| FILSWO         |-->| SWMM RESULT FILE
+!| FILSWR         |-->| SWMM REPORTING FILE
 !| MESH           |-->| REFERENCE TO THE 2D MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -63,16 +66,19 @@
       IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
         CALL SWMM_OPEN( 'T2DSWI' // C_NULL_CHAR,
      &    'T2DSWO' // C_NULL_CHAR, 'T2DSWR' // C_NULL_CHAR )
+        CALL SWMM_START( .TRUE. )
       ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     MATCHUP THE NETWORK GEOMERTY WITH THAT OF TELEMAC
+!
       IF( N_CTRLJCTS.GT.0 ) THEN
         DO J = 1,N_CTRLJCTS
 !
-          CALL MATCHUP( OBS_SWM(J)%GEO%OID,
-     &        MESH,MESH%IKLE%I,MESH%NELMAX )
+          CALL MATCHUP( J,MESH,MESH%IKLE%I,MESH%NELMAX )
+          OBS_SWM(J)%SID = FROM_NAME_GET_NUM
+     &      ( TRIM(OBS_SWM(J)%GEO%NAME) // C_NULL_CHAR )
 !
         ENDDO
       ENDIF

@@ -24,6 +24,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE, INTRINSIC :: ISO_C_BINDING
       USE INTERFACE_SWMM
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY: P_MAX, P_MIN
@@ -37,7 +38,7 @@
 !======================================================================
 !
 !     STRUCTURE OBJ_SWMM
-!      > KWORD and parameters, GEO, VAR and JCT
+!      > KWORD and parameters, GEO and VAR
 !
 !----------------------------------------------------------------------
 !
@@ -47,7 +48,8 @@
         DOUBLE PRECISION :: ALPHA = 0.4D0
         DOUBLE PRECISION :: CW,SM,CO,AM,CWDTD(2)
         CHARACTER(LEN=32) :: NPOND = ''
-        INTEGER :: SID,SHAPE,TYPE
+        INTEGER :: SHAPE,TYPE
+        INTEGER(C_INT) :: SID
 !
         INTEGER :: NWORD = 13
         CHARACTER(LEN=32) :: KWORD(13) = (/
@@ -55,7 +57,7 @@
      &    'DISCHARGE COEFFICIENT           ' ,    !   2: ALPHA
      &    'TIME RELAXATION FACTOR          ' ,    !   3: GEO%ALAX
      &    'NUMBER OF RELAXATION STEPS      ' ,    !   4: GEO%NLAX
-     &    'DISTANCE OF INFLUENCE           ' ,    !   5: GEO%EINF
+     &    'DISTANCE OF INFLUENCE           ' ,    !   5: GEO%CTRLR
      &    'NAME OF THE PAIRED STORAGE POND ' ,    !   6: NPOND
      &    'MANHOLE SECTIONAL SHAPE         ' ,    !   7: SHAPE
 !           0:CIRCULAR ; 1:RECTANGULAR ; 2:
@@ -87,7 +89,7 @@
 !                        ***************************
         DOUBLE PRECISION FUNCTION GET_SWM_HYDRAULICS
 !                        ***************************
-     &( AT,LT,GRAV,J,DT )
+     &( AT,LT,GRAV,J,DT,HS )
 !
 !**********************************************************************
 ! BIEF   V8P4
@@ -114,10 +116,9 @@
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: LT, J
-      DOUBLE PRECISION, INTENT(IN) :: AT,GRAV,DT
+      DOUBLE PRECISION, INTENT(IN) :: AT,GRAV,DT,HS
 !
-      INTEGER :: SID
-      DOUBLE PRECISION :: HS,NEWDEP,FULDEP,JAREA,QSWMM,OVERFLW
+      DOUBLE PRECISION :: NEWDEP,FULDEP,JAREA,QSWMM,OVERFLW
       DOUBLE PRECISION :: CW,SM, CO,AM, V_CALC,V_NODE
       DOUBLE PRECISION, PARAMETER :: FT = 3.2808D0
 !
@@ -126,10 +127,9 @@
 !     _________________________________________________________________
 !
 !     ~~~> GET JUNCTION INFORMATION FROM SWMM
-      SID = OBS_SWM(J)%SID
-      NEWDEP = DBLE(GET_NEWDEPTH(SID)/FT)
-      FULDEP = DBLE(GET_FULLDEPTH(SID)/FT)
-      OVERFLW = DBLE(GET_OVERFLOW(SID)/(FT**3))
+      NEWDEP = GET_NEWDEPTH(OBS_SWM(J)%SID)
+      FULDEP = GET_FULLDEPTH(OBS_SWM(J)%SID)/FT
+      OVERFLW = GET_OVERFLOW(OBS_SWM(J)%SID)/(FT**3)
 !
       JAREA = OBS_SWM(J)%GEO%MATES(1)%SUMA
 !
@@ -150,11 +150,11 @@
         V_NODE = JAREA*HS
         IF( V_CALC.LT.V_NODE ) THEN
 !          ENOUGH WATER WITHIN TELEMAC
-          CALL SET_INFLOW( SID,REAL(QSWMM*(FT**3)) )
+          CALL SET_INFLOW( OBS_SWM(J)%SID,QSWMM*(FT**3) )
         ELSE
 !         NOT ENOUGH WATER WITHIN TELEMAC
           QSWMM = V_NODE/DT
-          CALL SET_INFLOW( SID,REAL(QSWMM*(FT**3)) )
+          CALL SET_INFLOW( OBS_SWM(J)%SID,QSWMM*(FT**3) )
         ENDIF
 !     _________________________________________________________________
 !     STATE: SUBMERGE BUT FLOW GO INTO MANHOLE
@@ -167,11 +167,11 @@
         V_NODE = JAREA*HS
         IF( V_CALC.LT.V_NODE ) THEN
 !         ENOUGH WATER WITHIN TELEMAC
-          CALL SET_INFLOW( SID,REAL(QSWMM*(FT**3)) )
+          CALL SET_INFLOW( OBS_SWM(J)%SID,QSWMM*(FT**3) )
         ELSE
 !         NOT ENOUGH WATER WITHIN TELEMAC
           QSWMM = V_NODE/DT
-          CALL SET_INFLOW( SID,REAL(QSWMM*(FT**3)) )
+          CALL SET_INFLOW( OBS_SWM(J)%SID,QSWMM*(FT**3) )
         ENDIF
 !     _________________________________________________________________
 !     STATE: TOTALLY SUBMERGE
@@ -179,7 +179,7 @@
 !
 !       ZERO INFLOW TO SWMM - ONLY OVERFLOW OUT OF MANHOLE
         QSWMM = 0.0
-        CALL SET_INFLOW( SID,REAL(QSWMM*(FT**3)) )
+        CALL SET_INFLOW( OBS_SWM(J)%SID,QSWMM*(FT**3) )
 !
       ENDIF
 !     _________________________________________________________________
@@ -282,9 +282,10 @@
       ELSEIF( K.EQ.4 ) THEN
         READ(STRING(K3:K4),*) OBS_SWM(J)%GEO%NLAX
       ELSEIF( K.EQ.5 ) THEN
-        READ(STRING(K3:K4),*) OBS_SWM(J)%GEO%EINF
+        READ(STRING(K3:K4),*) OBS_SWM(J)%GEO%CTRLS%CTRLR
       ELSEIF( K.EQ.6 ) THEN
         READ(STRING(K3:K4),*) OBS_SWM(J)%NPOND
+        OBS_SWM(J)%GEO%PONDID = -1
       ELSEIF( K.EQ.7 ) THEN
         READ(STRING(K3:K4),*) OBS_SWM(J)%SHAPE
       ELSEIF( K.EQ.8 ) THEN
@@ -344,7 +345,7 @@
 !----------------------------------------------------------------------
 !
       RETURN
-      END
+      END SUBROUTINE READ_FIC_SWM_SETTINGS
 !
 !======================================================================
 !
@@ -652,7 +653,7 @@
 !----------------------------------------------------------------------
 !
       RETURN
-      END
+      END FUNCTION FIND_IN_SWMM_NAMES
 !
 !======================================================================
 !
@@ -683,6 +684,7 @@
 !+        simulation. This new method is also much simpler in parallel.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| OID            |-->| ID NUMBER OF THE OBSTACLE
 !| MESH           |-->| 2D MESH, WHETHER IN 2D OR 3D
 !| IKLE           |-->| CONNECTIVITY MATRIX OF THE MESH (SIZE NELEMx3)
 !| NELMAX         |-->| JUST TO DIMENSION IKLE AS A 2D ARRAY
@@ -783,7 +785,7 @@
 !-----------------------------------------------------------------------
 !
       RETURN
-      END
+      END SUBROUTINE MATCHUP
 !
 !======================================================================
 !
@@ -861,7 +863,7 @@
 !     _________________________________________________________________
 !
 !       ~~~> TARGET DISCHARGE
-      QIJ = GET_SWM_HYDRAULICS( AT,LT,GRAV,GEO%OBJ,DT )
+      QIJ = GET_SWM_HYDRAULICS( AT,LT,GRAV,GEO%OBJ,DT,HS )
       QIJ = T_SMOOTH( QIJ,0,'Q  ',GEO )
       IF( ABS(QIJ).LT.1.D-13 ) RETURN
 !

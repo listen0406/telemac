@@ -31,6 +31,16 @@
 !+        V9P0
 !+        Allowing for pond-to-pond connectivity
 !
+!history  S.E. BOURBAN (EDF R&D)
+!+        13/07/2024
+!+        V9P0
+!+        Correction to GET_WEI_TRACRATE to work with mates.
+!
+!history  S.E. BOURBAN (EDF R&D)
+!+        13/07/2024
+!+        V9P0
+!+        Extending the use of obstacles from 2D to 3D.
+!
 !details
 !+
 !+

@@ -24,6 +24,11 @@
 !+        into POINT_OBSTACLE, so to be consistent with allocation of
 !+        sources/sinks in 3D, now called from POINT_TELEMACxD
 !
+!history  S.E. BOURBAN (EDF R&D)
+!+        13/07/2024
+!+        V9P0
+!+        Extending the use of obstacles from 2D to 3D.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILOBS     |-->| FILE OF SETTINGS FOR THE OBSTACLES
 !| FILOGE     |-->| FILE OF GEOMETRIES FOR THE OBSTACLES

@@ -30,12 +30,22 @@
 !history  S.E. BOURBAN (EDF R&D)
 !+        13/07/2024
 !+        V9P0
-!+        Correction to GET_WEI_TRACRATE to work mates.
+!+        Correction to GET_WEI_TRACRATE to work with mates.
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        13/07/2024
 !+        V9P0
 !+        Allowing for pond-to-pond connectivity
+!
+!history  S.E. BOURBAN (EDF R&D)
+!+        13/07/2024
+!+        V9P0
+!+        Extending the use of obstacles from 2D to 3D.
+!
+!history  S.E. BOURBAN (EDF R&D), S. SMOLDERS (Flanders Hydraulics)
+!+        21/08/2024
+!+        V9P0
+!+        Wave-spotting to mimic mesh resolution-dependent thickness
 !
 !details
 !+       One polyline can be used by multiple obstacle definitions
@@ -66,8 +76,8 @@
         DOUBLE PRECISION YS,HP, ALPHA,THETA,GAMMA
         CHARACTER(LEN=32) NPOND(2)
 !
-        INTEGER :: NWORD = 13
-        CHARACTER(LEN=32) :: KWORD(13) = (/
+        INTEGER :: NWORD = 14
+        CHARACTER(LEN=32) :: KWORD(14) = (/
      &    'TYPE OF HYDRAULIC LAW           ' ,    !  1: OLAW
      &    'OPEN WIDTH                      ' ,    !  2: GEO%WIDTH
      &    'CREST ELEVATION                 ' ,    !  3: YS
@@ -79,8 +89,9 @@
      &    'TIME RELAXATION FACTOR          ' ,    !  9: GEO%ALAX
      &    'NUMBER OF RELAXATION STEPS      ' ,    ! 10: GEO%NLAX
      &    'DISTANCE OF INFLUENCE           ' ,    ! 11: GEO%EINF
-     &    'NAME OF THE PAIRED STORAGE POND ' ,    ! 12: NPOND(2)
-     &    'TYPE OF IMPLEMENTATION          ' /)   ! 13: GEO%OMSK
+     &    'MAXIMUM NUMBER OF CONNECTIVITY  ' ,    ! 12: GEO%NWAVES
+     &    'NAME OF THE PAIRED STORAGE POND ' ,    ! 13: NPOND(2)
+     &    'TYPE OF IMPLEMENTATION          ' /)   ! 14: GEO%OMSK
 !
         TYPE(OBJ_OBSTACLE) :: GEO
         TYPE(OBJ_VARIABLES) :: VAR
@@ -364,6 +375,7 @@
       OBS_WEI(J)%GEO%ALAX = 0.5D0
       OBS_WEI(J)%GEO%NLAX = 5
       OBS_WEI(J)%GEO%EINF = OBS_WEI(J)%GEO%EPAI
+      OBS_WEI(J)%GEO%NWAVES = 0
       OBS_WEI(J)%NPOND = ''
       OBS_WEI(J)%GEO%PONDID = 0
       OBS_WEI(J)%GEO%OMSK = 1       ! 1:MASK // 5:HYDRO
@@ -432,6 +444,8 @@
       ELSEIF( K.EQ.11 ) THEN
         READ(STRING(K3:K4),*) OBS_WEI(J)%GEO%EINF
       ELSEIF( K.EQ.12 ) THEN
+        READ(STRING(K3:K4),*) OBS_WEI(J)%GEO%NWAVES
+      ELSEIF( K.EQ.13 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED STRINGS
 !       1. COUNT ';' AND REPLACE BY SPACES
         STRING(K4+1:K4+1) = ';'
@@ -457,7 +471,7 @@
           OBS_WEI(J)%NPOND(2)(1:) = TRIM(STRING(K1:K4))
           OBS_WEI(J)%GEO%PONDID = -2
         ENDIF
-      ELSEIF( K.EQ.13 ) THEN
+      ELSEIF( K.EQ.14 ) THEN
         READ(STRING(K3:K4),*) OBS_WEI(J)%GEO%OMSK
       ELSE
         GOTO 201
@@ -501,6 +515,11 @@
 !+        V8P3
 !+        Initial implementation.
 !
+!history  S.E. BOURBAN (EDF R&D), S. SMOLDERS (Flanders Hydraulics)
+!+        21/08/2024
+!+        V9P0
+!+        Correction to allow tracers to combine at the same places.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
 !| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
@@ -527,8 +546,8 @@
       DOUBLE PRECISION, INTENT(INOUT) :: FU(NPOIN),FV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
-      INTEGER JPAIR,NT, K, IMATE
-      INTEGER JPOIN,KPOIN,WAVE, PU,PD, N1LAX,N2LAX
+      INTEGER JPAIR,NT, K
+      INTEGER JPOIN,KPOIN,WAVE, PU,PD,IPU,IPD, N1LAX,N2LAX
       LOGICAL COMPUTE
       DOUBLE PRECISION HU,HD,UU,UD,VU,VD,UVU,UVD,ZU,ZD
       DOUBLE PRECISION QIJ,YP,SUMQ
@@ -539,6 +558,10 @@
       N1LAX = GEO%N1LAX
       N2LAX = GEO%N2LAX
       SUMQ = 0.D0
+!
+      DO K = 1,GEO%NPOIN
+        GEO%SOURCQ(K) = 0.D0
+      ENDDO
 !
       DO JPAIR = 1,GEO%NPAIRS
         WAVE = GEO%PAIRS(JPAIR)%WAVE
@@ -607,16 +630,18 @@
           OBS_PND(GEO%PONDID(1))%SUMV =
      &      OBS_PND(GEO%PONDID(1))%SUMV - QIJ*DT
         ELSE
-          IMATE = 0
+          IPU = 0
           DO K = 1,GEO%NMATES
-            IF( GEO%MATES(K)%PM.EQ.PU ) IMATE = K
+            IF( GEO%MATES(K)%PM.EQ.PU ) IPU = K
           ENDDO
-          IF( IMATE.NE.0 ) THEN
-            DO K = 1,GEO%MATES(IMATE)%DIMS
-              KPOIN = GEO%MATES(IMATE)%S(K)
+          IF( IPU.NE.0 ) THEN
+            DO K = 1,GEO%MATES(IPU)%DIMS
+              KPOIN = GEO%MATES(IPU)%S(K)
               IF( GEO%IPID(KPOIN).EQ.IPID ) THEN
                 JPOIN = GEO%IPOIN(KPOIN)
-                SMH(JPOIN) = SMH(JPOIN) - QIJ / GEO%MATES(IMATE)%SUMA
+                SMH(JPOIN) = SMH(JPOIN) - QIJ / GEO%MATES(IPU)%SUMA
+                IF( QIJ.LT.0.D0 ) GEO%SOURCQ(KPOIN) =
+     &            GEO%SOURCQ(KPOIN) - QIJ
               ENDIF
             ENDDO
           ENDIF
@@ -625,16 +650,18 @@
           OBS_PND(GEO%PONDID(2))%SUMV =
      &      OBS_PND(GEO%PONDID(2))%SUMV + QIJ*DT
         ELSE
-          IMATE = 0
+          IPD = 0
           DO K = 1,GEO%NMATES
-            IF( GEO%MATES(K)%PM.EQ.PD ) IMATE = K
+            IF( GEO%MATES(K)%PM.EQ.PD ) IPD = K
           ENDDO
-          IF( IMATE.NE.0 ) THEN
-            DO K = 1,GEO%MATES(IMATE)%DIMS
-              KPOIN = GEO%MATES(IMATE)%S(K)
+          IF( IPD.NE.0 ) THEN
+            DO K = 1,GEO%MATES(IPD)%DIMS
+              KPOIN = GEO%MATES(IPD)%S(K)
               IF( GEO%IPID(KPOIN).EQ.IPID ) THEN
                 JPOIN = GEO%IPOIN(KPOIN)
-                SMH(JPOIN) = SMH(JPOIN) + QIJ / GEO%MATES(IMATE)%SUMA
+                SMH(JPOIN) = SMH(JPOIN) + QIJ / GEO%MATES(IPD)%SUMA
+                IF( QIJ.GT.0.D0 ) GEO%SOURCQ(KPOIN) =
+     &            GEO%SOURCQ(KPOIN) + QIJ
               ENDIF
             ENDDO
           ENDIF
@@ -679,6 +706,11 @@
 !+        02/02/2021
 !+        V8P3
 !+        Initial implementation.
+!
+!history  S.E. BOURBAN (EDF R&D), S. SMOLDERS (Flanders Hydraulics)
+!+        21/08/2024
+!+        V9P0
+!+        Correction to allow tracers to combine at the same places.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
@@ -782,6 +814,7 @@
                   KPOIN = GEO%IPOIN(IMATE)
                   TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
      &              TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ
+     &              * ABS(QIJ) / GEO%SOURCQ(IMATE)
                 ELSE
                   DO IPLAN = 1,VAR%NPLAN
                     KPOIN = GEO%IPOIN(IMATE) + (IPLAN-1)*VAR%MPOIN
@@ -825,6 +858,7 @@
                   KPOIN = GEO%IPOIN(IMATE)
                   TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
      &              TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ
+     &              * ABS(QIJ) / GEO%SOURCQ(IMATE)
                 ELSE
                   DO IPLAN = 1,VAR%NPLAN
                     KPOIN = GEO%IPOIN(IMATE) + (IPLAN-1)*VAR%MPOIN

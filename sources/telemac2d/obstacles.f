@@ -37,6 +37,11 @@
 !+        to define the reference height of the obstacle
 !+        (crest heigth, angle?, orifice heights, etc.)
 !
+!history  S.E. BOURBAN (EDF R&D)
+!+        13/07/2024
+!+        V9P0
+!+        Extending the use of obstacles from 2D to 3D.
+!
 !details
 !+
 !+        TODO : Factorise the GEO/VAR where possible
@@ -114,9 +119,8 @@
       DOUBLE PRECISION, INTENT(IN)  :: DT
       TYPE(BIEF_OBJ), INTENT(IN)    :: H,Z,U,V,T,M
 !
-      INTEGER J,I,IELEM,JPAIR
-      INTEGER K,JPOIN,KPOIN,WAVE, PU,PD
-      DOUBLE PRECISION HU,HD, QIJ,WIDTH
+      INTEGER J
+      DOUBLE PRECISION ET
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -134,10 +138,12 @@
 !
       IF( N_CTRLJCTS.GT.0 ) THEN
         DO J = 1,N_CTRLJCTS
+          IF( .NOT.OBS_SWM(J)%GEO%CTRLS%PD ) CYCLE
           CALL SET_OBJ_VARIABLE( OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
      &      H,U,V,T,Z,M  )
         ENDDO
         CALL SET_TIMESTEPS(INT(DT))
+        CALL SWMM_STEP( ET )
       ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -496,38 +502,31 @@
       ENDIF
 !
       IF( N_CTRLJCTS.GT.0 ) THEN
-!
         DO J = 1,N_CTRLJCTS
           IF( .NOT.OBS_SWM(J)%GEO%CTRLS%PD ) CYCLE
 !
           CALL SET_OBJ_PROPERTY( OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
      &      SURF,MESH,NPLAN,NTRAC,.FALSE. )
 !
-          IP(1) = OBS_SWM(J)%GEO%CTRLS%PC
-          IF( IP(1).LT.0 ) THEN
-            OBS_SWM(J)%GEO%PONDID = ABS(IP(1))
-            OBS_SWM(J)%GEO%CTRLS%PC = 0
-            OBS_SWM(J)%NPOND = OBS_PND(ABS(IP(1)))%NAME
-          ENDIF
-!
           IP(1) = OBS_SWM(J)%GEO%PONDID(1)
-          IF( IP(1).EQ.-1 ) THEN
+          IF( IP(1).GT.0 ) THEN
+            OBS_SWM(J)%NPOND = OBS_PND(IP(1))%NAME
+          ELSEIF( IP(1).EQ.-1 ) THEN
             DO I = 1,N_PONDS
               IF( OBS_SWM(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP(1) = I
             ENDDO
-            OBS_SWM(J)%GEO%PONDID(1) = IP(1)
-          ENDIF
-          IF( IP(1).LT.0 ) THEN
+            IF( IP(1).LT.0 ) THEN
       WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
       WRITE(LU,*) '    ',OBS_SWM(J)%GEO%NAME
       WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE POND'
       WRITE(LU,*) '    BUT I COULD NOT FIND IT AT ALL'
       CALL PLANTE(1)
       STOP
+            ENDIF
+            OBS_SWM(J)%GEO%PONDID(1) = IP(1)
           ENDIF
 !
         ENDDO
-!
       ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -681,8 +680,7 @@
 !
       IMPLICIT NONE
 !
-      TYPE(BIEF_OBJ), INTENT(IN)     :: Z
-      TYPE(BIEF_OBJ), INTENT(INOUT)  :: H,T
+      TYPE(BIEF_OBJ), INTENT(INOUT)  :: H,T,Z
       INTEGER, INTENT(IN) :: NELMAX,NPOIN,NPLAN
       INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
       LOGICAL, INTENT(IN) :: ENTET
@@ -707,8 +705,10 @@
             DO K = 1,3
               IPOIN = IKLE(IELEM,K)
               H%R(IPOIN) = MAX( 0.D0, OBS_PND(J)%WLVL-Z%R(IPOIN) )
-              IPOIN = IPOIN + (NPLAN-1)*NPOIN
-              Z%R(IPOIN) = OBS_PND(J)%WLVL
+              IF( NPLAN.GT.1 ) THEN
+                IPOIN = IPOIN + (NPLAN-1)*NPOIN
+                Z%R(IPOIN) = OBS_PND(J)%WLVL
+              ENDIF
             ENDDO
           ENDDO
           IF( OBS_PND(J)%NTRAC.NE.0 ) THEN
@@ -1777,7 +1777,7 @@
 !
       IF( N_CTRLLOCS.GT.0 ) THEN
         DO J = 1,N_CTRLLOCS
-          CALL SET_CTR_LOCATION( OBS_CTR(J)%GEO%CTRLS,
+          CALL SET_CTR_LOCATION( OBS_CTR(J)%GEO,
      &        MESH,MESH%IKLE%I,MESH%NELMAX )
           CALL SET_CTR_SURROUND( OBS_CTR(J)%GEO, MESH )
         ENDDO
@@ -1786,7 +1786,7 @@
       IF( N_CTRLJCTS.GT.0 ) THEN
         DO J = 1,N_CTRLJCTS
           IF( .NOT.OBS_SWM(J)%GEO%CTRLS%PD ) CYCLE
-          CALL SET_CTR_LOCATION( OBS_SWM(J)%GEO%CTRLS,
+          CALL SET_CTR_LOCATION( OBS_SWM(J)%GEO,
      &        MESH,MESH%IKLE%I,MESH%NELMAX )
           CALL SET_CTR_SURROUND( OBS_SWM(J)%GEO, MESH )
         ENDDO

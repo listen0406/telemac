@@ -37,6 +37,11 @@
 !+        V9P0
 !+        Allowing for pond-to-pond connectivity
 !
+!history  S.E. BOURBAN (EDF R&D)
+!+        13/07/2024
+!+        V9P0
+!+        Extending the use of obstacles from 2D to 3D.
+!
 !details
 !+       One polyline can be used for multiple obstacle definitions
 !+         for instance if weirs of different crests are placed
@@ -98,6 +103,7 @@
 !       ZPOIN(1..IPIDS(NIPIDS)-1) = LOCAL CREST
 !       SOURCX(1..IPIDS(NIPIDS)-1) AND SOURCY(1..IPIDS(NIPIDS)-1)
 !        ARE THE DIRECTIONAL DISTANCE TO THE OBSTACLE
+!       SOURCQ(1..IPIDS(NIPIDS)-1) : CUMULATIVE DISCHARGE AT A NODE
 !
 !       IPOLY(1..IPIDS(NIPIDS)-1) ARE THE REFERENCE TO THE CLOSEST
 !         SEGMENT ON THE POLYGON
@@ -210,9 +216,10 @@
         INTEGER NIPIDS,NPOIN,NUNIQS
         INTEGER, ALLOCATABLE, DIMENSION(:) :: IPIDS,IPOIN
         INTEGER, ALLOCATABLE, DIMENSION(:) :: UNIQS,IPOLY
+        INTEGER :: NWAVES = 0
         INTEGER, ALLOCATABLE, DIMENSION(:) :: WAVES,IPID
         DOUBLE PRECISION, ALLOCATABLE, DIMENSION(:) ::
-     &    XPOIN,YPOIN,SOURCX,SOURCY,DPOLY,ZPOLY,SURFAC,WIDTHS
+     &    XPOIN,YPOIN,SOURCX,SOURCY,SOURCQ,DPOLY,ZPOLY,SURFAC,WIDTHS
 !
       END TYPE OBJ_OBSTACLE
 !
@@ -476,6 +483,7 @@
      &                 MESH%NPOIN,1,1,2,MESH )
 !
       ENDIF
+      IF( O%NWAVES.EQ.1 ) GOTO 200
 !     _________________________________________________________________
 !     SECOND PASS:
 !     - IDENTIFY THE NODES WITHIN THE EPAI ZONE (CONSTRAINED)
@@ -547,6 +555,7 @@
 !
 !     ~~~> LOOP OVER SAY 3 MORE WAVES
  100  CONTINUE
+      IF( O%NWAVES.NE.0 .AND. O%NWAVES.LE.WAVE ) GOTO 200
       WAVE = WAVE + 1
       IFOUND = 0
 !
@@ -657,6 +666,7 @@
       ENDIF
 !
       IF( IFOUND.EQ.1 ) GOTO 100
+ 200  CONTINUE
 !
 !     ~~~> FINAL CORRECTION FOR THE EXTREMITIES OF OBSTACLE
 !
@@ -769,7 +779,7 @@
                       SUBROUTINE SET_CTR_LOCATION
 !                     ***************************
 !
-     &( C, MESH,IKLE,NELMAX )
+     &( O, MESH,IKLE,NELMAX )
 !
 !**********************************************************************
 ! BIEF   V8P5
@@ -786,8 +796,13 @@
 !+        V8P4
 !+        Initial implementation.
 !
+!history  S.E.BOURBAN (EDF R&D)
+!+        20/06/2023
+!+        V8P4
+!+        Initial implementation.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| STRUCTURE OF THE OBJECT
+!| O              |-->| STRUCTURE OF THE OBJECT
 !| MESH           |-->| 2D MESH, WHETHER IN 2D OR 3D
 !| IKLE           |-->| CONNECTIVITY MATRIX OF THE MESH (SIZE NELEMx3)
 !| NELMAX         |-->| JUST TO DIMENSION IKLE AS A 2D ARRAY
@@ -797,7 +812,7 @@
 !
 !-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE(OBJ_CTRLS), INTENT(INOUT) :: C
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: O
       INTEGER, INTENT(IN) :: NELMAX
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
       INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
@@ -813,89 +828,111 @@
 !     _________________________________________________________________
 !     SPECIAL CASE FOR JUNCTIONS:
 !     - CHECK IF THE NEAREST KNOWN NODE IS WITHIN A POND
+      IF( O%CTRLS%PC.GT.0 ) THEN
 !
 !     ~~~> YOU NEED TO FIN ONLY ONE NODE ON ONE PROCESSOR
-      DO IPOIN = 1,MESH%NPOIN
-        DIST = SQRT( ( MESH%X%R(IPOIN)-C%CTRLX )**2 +
-     &             ( MESH%Y%R(IPOIN)-C%CTRLY )**2 )
-        IF( DIST.LE.1.D-13 .AND.
-     &    C%PC.EQ.IPOIN .AND. MSK_PND%I(IPOIN).NE.0 ) THEN
-          C%PC = - MSK_PND%I(IPOIN)
-        ENDIF
-      ENDDO  ! IPOIN = 1,MESH%NPOIN
+        DO IPOIN = 1,MESH%NPOIN
+          DIST = SQRT( ( MESH%X%R(IPOIN)-O%CTRLS%CTRLX )**2 +
+     &               ( MESH%Y%R(IPOIN)-O%CTRLS%CTRLY )**2 )
+          IF( DIST.LE.1.D-13 .AND. O%CTRLS%PC.EQ.IPOIN  ) THEN
+            IF( MSK_PND%I(IPOIN).NE.0 ) THEN
+              O%PONDID(1) = -MSK_PND%I(IPOIN)
+            ELSE
+              MSK_OBS_ZERO%I(IPOIN) = 1
+              O%CTRLS%PD = .TRUE.
+            ENDIF
+            EXIT
+          ENDIF
+        ENDDO  ! IPOIN = 1,MESH%NPOIN
 !
 !     _________________________________________________________________
 !     FIRST PASS:
 !     - IDENTIFY THE NEAREST NODE TO THE CONTROL LOCATION
-!       ( NO USE FOR CTRLR AT THIS STAGE )
+      ELSE
 !
 !     ~~~> FOR EACH NODE WITHIN THIS MESH
-      DA = HUGE(C%CTRLR)
-      IA = 0
-      DO IPOIN = 1,MESH%NPOIN
-        IF( MSK_PND%I(IPOIN).NE.0 ) CYCLE
+        DA = HUGE(O%CTRLS%CTRLR)
+        IA = 0
+        DO IPOIN = 1,MESH%NPOIN
+!         IF( MSK_PND%I(IPOIN).NE.0 ) CYCLE
 !
-!       DISTANCE TO THE CONTROL LOCATION
-        DIST = SQRT( ( MESH%X%R(IPOIN)-C%CTRLX )**2 +
-     &             ( MESH%Y%R(IPOIN)-C%CTRLY )**2 )
-        IF( DIST.LE.DA ) THEN
-          IA = IPOIN
-          DA = DIST
-        ENDIF
+!         DISTANCE TO THE CONTROL LOCATION
+          DIST = SQRT( ( MESH%X%R(IPOIN)-O%CTRLS%CTRLX )**2 +
+     &               ( MESH%Y%R(IPOIN)-O%CTRLS%CTRLY )**2 )
+          IF( DIST.LE.DA ) THEN
+            IA = IPOIN
+            DA = DIST
+          ENDIF
 !
-      ENDDO  ! IPOIN = 1,MESH%NPOIN
+        ENDDO  ! IPOIN = 1,MESH%NPOIN
 !
 !     ~~~> EXCHANGE MINIMUM DISTANCE BETWEEN PROCESSORS
-      DB = DA
-      IF( NCSIZE.GT.1 ) THEN
-        DB = P_MIN( DB )
-      ENDIF
+        DB = DA
+        IF( NCSIZE.GT.1 ) THEN
+          DB = P_MIN( DB )
+        ENDIF
 !
 !     ~~~> SELECT THE FEW NODES LEFT THAT MATCH THE MINIMUM DISTANCE
-      IB = 0
-      IF( ABS(DB-DA).LT.1D-13 .AND. DB.LE.C%CTRLR ) IB = IA
+        IB = 0
+        IF( ABS(DB-DA).LT.1D-13 .AND. DB.LE.O%CTRLS%CTRLR ) IB = IA
 !
 !     ~~~> USE THE GLOBAL NODE NUMBER TO FIND AND PICK JUST ONE
-      IF( NCSIZE.GT.1 ) THEN
+        IF( NCSIZE.GT.1 ) THEN
 !
-!       MAX BECAUSE IB WAS INITIALLY SET TO 0
-        IF( IB.NE.0 ) IB = MESH%KNOLG%I(IB)
-        IB = P_MAX( IB )
-        IF( IA.NE.0 ) THEN
-          IF( MESH%KNOLG%I(IA).EQ.IB ) MSK_OBS_ZERO%I(IA) = 1
-        ENDIF
-        CALL PARCOM2I( MSK_OBS_ZERO%I,MSK_OBS_WAVE%I,MSK_OBS_SIDE%I,
+!         MAX BECAUSE IB WAS INITIALLY SET TO 0
+          IF( IB.NE.0 ) IB = MESH%KNOLG%I(IB)
+          IB = P_MAX( IB )
+          IF( IA.NE.0 ) THEN
+            IF( MESH%KNOLG%I(IA).EQ.IB ) THEN
+              IF( MSK_PND%I(IA).NE.0 ) THEN
+                O%PONDID(1) = -MSK_PND%I(IA)
+              ELSE
+                MSK_OBS_ZERO%I(IA) = 1
+              ENDIF
+            ENDIF
+          ENDIF
+          CALL PARCOM2I( MSK_OBS_ZERO%I,MSK_OBS_WAVE%I,MSK_OBS_SIDE%I,
      &                 MESH%NPOIN,1,1,1,MESH )
 !
-      ELSE
-        IF( IB.NE.0 ) MSK_OBS_ZERO%I(IB) = 1
-      ENDIF
+        ELSE
+          IF( IB.NE.0 ) THEN
+            IF( MSK_PND%I(IA).NE.0 ) THEN
+              O%PONDID(1) = -MSK_PND%I(IA)
+            ELSE
+              MSK_OBS_ZERO%I(IB) = 1
+            ENDIF
+          ENDIF
+        ENDIF
+!
+      ENDIF ! ( O%CTRLS%PC )
 !
 !     _________________________________________________________________
 !     SECOND PASS:
 !     - IDENTIFY THE NEAREST NODES AS MATES OF THE CONTROL LOCATION
-!       ( USE OF CTRLR )
+      IF( O%PONDID(1).EQ.0 ) THEN
 !
 !     ~~~> FOR EACH NODE WITHIN THIS MESH
-      DO IPOIN = 1,MESH%NPOIN
-        IF( MSK_PND%I(IPOIN).NE.0 ) CYCLE
-!        IF( MSK_OBS_ZERO%I(IPOIN).EQ.1 ) CYCLE
+        DO IPOIN = 1,MESH%NPOIN
+          IF( MSK_PND%I(IPOIN).NE.0 ) CYCLE
+          IF( MSK_OBS_ZERO%I(IPOIN).EQ.1 ) CYCLE
 !
-!       DISTANCE TO THE CONTROL LOCATION
-        IF( IB.NE.0 ) THEN
-          DA = SQRT( ( MESH%X%R(IPOIN)-C%CTRLX )**2 +
-     &               ( MESH%Y%R(IPOIN)-C%CTRLY )**2 )
-          IF( DA.LE.C%CTRLR ) MSK_OBS_ZERO%I(IPOIN) = -1
+!         DISTANCE TO THE CONTROL LOCATION
+          IF( IB.NE.0 ) THEN
+            DA = SQRT( ( MESH%X%R(IPOIN)-O%CTRLS%CTRLX )**2 +
+     &               ( MESH%Y%R(IPOIN)-O%CTRLS%CTRLY )**2 )
+            IF( DA.LE.O%CTRLS%CTRLR ) MSK_OBS_ZERO%I(IPOIN) = -1
+          ENDIF
+!
+        ENDDO  ! IPOIN = 1,MESH%NPOIN
+!
+!       FINAL EXCHANGE BETWEEN PROCESSORS
+!
+        IF( NCSIZE.GT.1 ) THEN
+          CALL PARCOM2I( MSK_OBS_ZERO%I,MSK_OBS_WAVE%I,MSK_OBS_SIDE%I,
+     &                 MESH%NPOIN,1,1,1,MESH )
         ENDIF
 !
-      ENDDO  ! IPOIN = 1,MESH%NPOIN
-!
-!     FINAL EXCHANGE BETWEEN PROCESSORS
-!
-      IF( NCSIZE.GT.1 ) THEN
-        CALL PARCOM2I( MSK_OBS_ZERO%I,MSK_OBS_WAVE%I,MSK_OBS_SIDE%I,
-     &                 MESH%NPOIN,1,1,1,MESH )
-      ENDIF
+      ENDIF ! ( O%PONDID(1) )
 !
 !----------------------------------------------------------------------
 !
@@ -1276,6 +1313,8 @@
       O%SOURCX = 0.D0
       ALLOCATE( O%SOURCY(O%NPOIN) )
       O%SOURCY = 0.D0
+      ALLOCATE( O%SOURCQ(O%NPOIN) )
+      O%SOURCQ = 0.D0
       ALLOCATE( O%DPOLY(O%NPOIN) )
       O%DPOLY = 0.D0
       ALLOCATE( O%ZPOLY(O%NPOIN) )
@@ -1606,19 +1645,18 @@
 !     SET LIST OF NODE NUMBERS, SORT THEM AND REMOVE DUPLICATES
 !
 !     _________________________________________________________________
-!     POND TO POND CONNECTION
+!     POND CONNECTION
 !
       IF( O%NPOIN.EQ.0 ) THEN
 !       ALLOWING FOR CONTROL LOCATIONS TO BE CONNECTED TO PONDS
-!        IF( O%PONDID(1).EQ.0 ) THEN
-!          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_CTR_SURROUND'
-!          WRITE(LU,*) '    YOU SEEM TO HAVE NO CONNECTION BETWEEN'
-!          WRITE(LU,*) '    YOUR CONTROL POINT AND THE TELEMAC MESH.'
-!          WRITE(LU,*) '    MAYBE THROW IT IN A POND ?'
-!          CALL PLANTE(1)
-!          STOP
-!        ENDIF
-!        O%CTRLS%PC = 0
+        IF( O%PONDID(1).EQ.0 ) THEN
+          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_CTR_SURROUND'
+          WRITE(LU,*) '    YOU SEEM TO HAVE NO CONNECTION BETWEEN'
+          WRITE(LU,*) '    YOUR CONTROL POINT AND THE TELEMAC MESH.'
+          WRITE(LU,*) '    MAYBE THROW IT IN A POND ?'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
         RETURN
       ENDIF
 !     _________________________________________________________________
@@ -1634,6 +1672,8 @@
       O%XPOIN = 0.D0
       ALLOCATE( O%YPOIN(O%NPOIN) )
       O%YPOIN = 0.D0
+      ALLOCATE( O%SOURCQ(O%NPOIN) )
+      O%SOURCQ = 0.D0
 !     _________________________________________________________________
 !     SEPARATED LOCAL VALUES
 !
@@ -1883,6 +1923,8 @@
         O%XPOIN = 0.D0
         ALLOCATE( O%YPOIN(O%NPOIN) )
         O%YPOIN = 0.D0
+        ALLOCATE( O%SOURCQ(O%NPOIN) )
+        O%SOURCQ = 0.D0
 !     _________________________________________________________________
 !     SEPARATED LOCAL VALUES
 !
@@ -2297,6 +2339,9 @@
                     O%PAIRS(NG)%PU = J
                     O%PAIRS(NG)%PD = I
                   ENDIF
+!      WRITE(*,*) 2,WAVE
+!      WRITE(*,*) O%XPOIN(I),O%YPOIN(I),O%ROOTS(I)
+!      WRITE(*,*) O%XPOIN(J),O%YPOIN(J),O%ROOTS(J)
                   O%PAIRS(NG)%WAVE = ABS(WAVE)
                 ELSE
 !                 PAIR J -> I ?
@@ -2316,6 +2361,9 @@
                       O%PAIRS(NG)%PU = J
                       O%PAIRS(NG)%PD = I
                     ENDIF
+!      WRITE(*,*) 2,WAVE
+!      WRITE(*,*) O%XPOIN(I),O%YPOIN(I),O%ROOTS(I)
+!      WRITE(*,*) O%XPOIN(J),O%YPOIN(J),O%ROOTS(J)
                     O%PAIRS(NG)%WAVE = ABS(WAVE)
                   ENDIF
                 ENDIF
@@ -2824,6 +2872,9 @@
             ENDIF
           ENDIF
           GEO%PAIRS(I)%WIDTH = SUMW * DET
+!      WRITE(*,*) 2,GEO%PAIRS(I)%WIDTH
+!      WRITE(*,*) GEO%XPOIN(J),GEO%YPOIN(J),GEO%ROOTS(J)
+!      WRITE(*,*) GEO%XPOIN(K),GEO%YPOIN(K),GEO%ROOTS(K)
         ENDDO
 !
 !       _______________________________________________________________
