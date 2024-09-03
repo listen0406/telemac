@@ -59,14 +59,14 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # Comparison with the last time frame of the reference file.
-        #self.check_epsilons('vnv_1:T2DRES',
-        #                    'f2d_siphon_v03d.slf',
-        #                    eps=[1e-12])
+        self.check_epsilons('vnv_1:T2DRES',
+                            'f2d_siphon_v03d.slf',
+                            eps=[1e-12])
 
         # Comparison with the last time frame of the reference file.
-        #self.check_epsilons('vnv_2:T2DRES',
-        #                    'f2d_siphon_v03d.slf',
-        #                    eps=[1e-12])
+        self.check_epsilons('vnv_2:T2DRES',
+                            'f2d_siphon_v03d.slf',
+                            eps=[1e-12])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',
@@ -74,17 +74,17 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1e-12])
 
         # Comparison with the last time frame of the reference file.
-        #self.check_epsilons('vnv_1a:T2DRES',
-        #                    'f2d_siphon_v03a.slf',
-        #                    eps=[1e-12])
+        self.check_epsilons('vnv_1a:T2DRES',
+                            'f2d_siphon_v03a.slf',
+                            eps=[1e-12])
         # Comparison with the last time frame of the reference file.
-        #self.check_epsilons('vnv_1b:T2DRES',
-        #                    'f2d_siphon_v03b.slf',
-        #                    eps=[1e-12])
+        self.check_epsilons('vnv_1b:T2DRES',
+                            'f2d_siphon_v03b.slf',
+                            eps=[1e-12])
         # Comparison with the last time frame of the reference file.
-        #self.check_epsilons('vnv_1c:T2DRES',
-        #                    'f2d_siphon_v03c.slf',
-        #                    eps=[1e-12])
+        self.check_epsilons('vnv_1c:T2DRES',
+                            'f2d_siphon_v03c.slf',
+                            eps=[1e-12])
 
     def _post(self):
         """

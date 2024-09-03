@@ -67,6 +67,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        """
         from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
         # Getting files
         vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
@@ -125,3 +126,4 @@ class VnvStudy(AbstractVnvStudy):
         # Closing files
         res_vnv_1_t2dgeo.close()
         res_vnv_1_t2dres.close()
+"""

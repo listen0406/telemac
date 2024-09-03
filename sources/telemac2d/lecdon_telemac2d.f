@@ -1717,7 +1717,8 @@
 !      ENDIF
 !     BREACHES
 !     BRECHE    = MOTLOG( ADRESS(3, 2) )
-      MSKOBS    = ( T2DOBS .NE. 0 ).AND.( T2DOGE .NE. 0 )
+      MSKOBS    = ( T2D_FILES(T2DOBS)%NAME(1:1).NE.' ' )
+     &       .AND.( T2D_FILES(T2DOGE)%NAME(1:1).NE.' ' )
       LISTIN    = MOTLOG( ADRESS(3, 3) )
       DIFVIT    = MOTLOG( ADRESS(3, 4) )
       ATMOS     = MOTLOG( ADRESS(3, 5) )
