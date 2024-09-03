@@ -43,20 +43,20 @@
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //      USEFULL GET FUNCTIONS
 //
-double telemac_get_newdepth(int *index);
-double telemac_get_fulldepth(int *index);
-double telemac_get_overflow(int *index);
+double DLLEXPORT telemac_get_newdepth(int *index);
+double DLLEXPORT telemac_get_fulldepth(int *index);
+double DLLEXPORT telemac_get_overflow(int *index);
 //
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //      USEFULL SET FUNCTIONS
 //
-void telemac_set_timesteps(double *s);
-double telemac_set_inflow(int *index, double *qtelemac);
+void DLLEXPORT telemac_set_timesteps(double *s);
+double DLLEXPORT telemac_set_inflow(int *index, double *qtelemac);
 //
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //      USEFULL FUNCTIONS
 //
-int telemac_from_name_get_num(char *name);
+int DLLEXPORT telemac_from_name_get_num(char *name);
 //
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //
