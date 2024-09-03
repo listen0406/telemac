@@ -38,6 +38,24 @@
 #ifndef _INTERFACE_SWMM_H_
 #define _INTERFACE_SWMM_H_
 //
+// --- define WINDOWS
+
+#undef WINDOWS
+#ifdef _WIN32
+  #define WINDOWS
+#endif
+#ifdef __WIN32__
+  #define WINDOWS
+#endif
+
+// --- define DLLEXPORT
+
+#ifdef WINDOWS
+    #define DLLEXPORT __declspec(dllexport) __stdcall
+#else
+    #define DLLEXPORT
+#endif
+
 #include <stdio.h>
 //
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -51,7 +69,7 @@ double DLLEXPORT telemac_get_overflow(int *index);
 //      USEFULL SET FUNCTIONS
 //
 void DLLEXPORT telemac_set_timesteps(double *s);
-double DLLEXPORT telemac_set_inflow(int *index, double *qtelemac);
+void DLLEXPORT telemac_set_inflow(int *index, double *qtelemac);
 //
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //      USEFULL FUNCTIONS
