@@ -110,9 +110,13 @@
       TYPE(BIEF_OBJ), TARGET :: SHM0
       DOUBLE PRECISION, DIMENSION(:) ,POINTER :: HM0
 !
-!     Mean Direction 
+!     Mean Direction
       TYPE(BIEF_OBJ), TARGET :: SDMOY
-      DOUBLE PRECISION, DIMENSION(:) ,POINTER :: DMOY     
+      DOUBLE PRECISION, DIMENSION(:) ,POINTER :: DMOY
+!
+!     Peak Direction
+      TYPE(BIEF_OBJ), TARGET :: SDPIC
+      DOUBLE PRECISION, DIMENSION(:) ,POINTER :: DPIC
 !
 !     Direction Spread
       TYPE(BIEF_OBJ), TARGET :: SSPREA
@@ -941,7 +945,7 @@
 !
       CHARACTER(LEN=PATH_LEN) :: SORT2D
 !
-      INTEGER, PARAMETER :: MAXVAR = 39
+      INTEGER, PARAMETER :: MAXVAR = 40
 !
 !     EQUATION SOLVED
 !
@@ -1028,7 +1032,7 @@
 !     BE ABSOLUTLY SURE THAT ALIRE IS SIZE MAXVAR
       PARAMETER ( ALIRE = (/
      &    0,1,1,1,0,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,
-     &    0,0,0,0,0,0,0,0,0,0,0,0  /) )
+     &    0,0,0,0,0,0,0,0,0,0,0,0,0  /) )
 !
 !-----------------------------------------------------------------------
 !   DECLARES POINTERS FOR ALIASES

@@ -106,6 +106,23 @@
         ENDIF
       ENDIF
 !
+!     ------------------------------- PEAK DIRECTION
+!
+
+      IF(SORLEO(40)) THEN
+        CALL TETPIC( DPIC, XF1, NDIRE, NF  , NPOIN2)
+        IF(TRIGO) THEN
+          DO IP=1,NPOIN2
+            DPIC(IP)=(PISUR2-DPIC(IP))*RADDEG
+          ENDDO
+        ELSE
+          DO IP=1,NPOIN2
+            DPIC(IP)=DPIC(IP)*RADDEG
+          ENDDO
+        ENDIF
+      ENDIF
+
+!
 !     ------------------------------- MEAN FREQUENCY FMOY
 !
       IF(SORLEO(18).OR.SORLEO(28)) THEN

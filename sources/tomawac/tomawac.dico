@@ -4283,6 +4283,7 @@ DEFAUT1 = 'HM0;DMOY'
 CHOIX = 'M0="variance totale  (m2)"';
 'HM0="Hauteur significative spectrale  (m)"';
 'DMOY="Direction moyenne de houle  (deg)"';
+'DPIC="Direction de pic de houle  (deg)"';
 'SPD="Etalement directionnel moyen  (deg)"';
 'ZF="Cote du fond  (m)"';
 'WD="Hauteur d eau  (m)"';
@@ -4322,6 +4323,7 @@ CHOIX = 'M0="variance totale  (m2)"';
 CHOIX1 = 'M0="Total variance  (m2)"';
 'HM0="Spectral significant wave height  (m)"';
 'DMOY="Mean wave direction  (deg)"';
+'DPIC="Peak wave direction  (deg)"';
 'SPD="Mean directional spreading  (deg)"';
 'ZF="Sea bottom level  (m)"';
 'WD="Water depth  (m)"';
@@ -4374,6 +4376,7 @@ le FICHIER DES RESULTATS 2D. Les variables disponibles sont :
 M0   : variance totale
 HM0  : Hauteur significative spectrale
 DMOY : Direction moyenne de houle
+DPIC : Direction de pic de houle
 SPD  : Etalement directionnel moyen
 ZF   : Cote du fond
 WD   : Hauteur d''eau
@@ -4420,6 +4423,7 @@ RESULTS FILE. The available variables are as follows
 \item M0   : Total variance
 \item HM0  : Spectral significant wave height
 \item DMOY : Mean wave direction
+\item DPIC : Peak wave direction
 \item SPD  : Mean directional spreading
 \item ZF   : Sea bottom level
 \item WD   : Water depth

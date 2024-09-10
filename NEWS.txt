@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+TOMAWAC: add output for the peak wave direction
+
 TELEMAC-2D: add new section in documentation 'Option 2: Generic weirs'
 
 PYTHON: remove all calls to sys.exit all from Python functions, allowing them

@@ -1058,8 +1058,6 @@ files: declarations_tomawac.f
   couuti.f
   user_tide.f
   maruti.f
-  user_wind.f
-  venuti.f
   noudon.f
   cormar.f
   dir_spread.f
@@ -1068,6 +1066,7 @@ files: declarations_tomawac.f
   frem02.f
   frepic.f
   radiat.f
+  tetpic.f
   user_dump2d.f
   vitfon.f
   wpower.f
@@ -1107,6 +1106,8 @@ files: declarations_tomawac.f
   anaven.f
   kmoye2.f
   kmoyen.f
+  user_wind.f
+  venuti.f
   nouven.f
   qbbj78.f
   qbrek1.f
