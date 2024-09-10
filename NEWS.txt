@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TOMAWAC: optimized qveg, qporos and qdscur, by removing usused variable TSDER and 
+optimizing some loops.
+
 TOMAWAC: add output for the peak wave direction
 
 TELEMAC-2D: add new section in documentation 'Option 2: Generic weirs'

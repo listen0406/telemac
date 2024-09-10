@@ -873,7 +873,7 @@
           IF(SDSCU.EQ.2) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QDSCUR'
             CALL QDSCUR
-     &( TSTOT , TSDER , F     , CF    , XK    , USOLD , USNEW ,
+     &( TSTOT , F     , CF    , XK    , USOLD , USNEW ,
      &  NF    , NDIRE , NPOIN2, TAUX2 ,T3_01%R,T3_02%R)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QDSCUR'
           ENDIF
@@ -885,7 +885,7 @@
 !
           IF(VEGETATION) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QVEG'
-            CALL QVEG( TSTOT, TSDER, F, VARIAN, FMOY, XKMOY, NF,
+            CALL QVEG( TSTOT, F, VARIAN, FMOY, XKMOY, NF,
      &                   NDIRE  ,NPOIN2)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QVEG'
           ENDIF
@@ -896,7 +896,7 @@
 !
           IF(POROUS) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QPOROS'
-            CALL QPOROS( TSTOT , TSDER , F , CG, LT, XK,
+            CALL QPOROS( TSTOT , F , CG, LT, XK,
      &                   NF    , NDIRE  , NPOIN2, AMORP)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QPOROS'
           ENDIF
