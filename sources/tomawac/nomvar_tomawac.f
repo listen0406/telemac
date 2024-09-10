@@ -94,6 +94,7 @@
         TEXTE (37) = 'SURFACE ROLLER EM3/S2           '
         TEXTE (38) = 'BREAKER DISSIP  M2/S            '
         TEXTE (39) = 'ROLLER DISSIP   M3/S3           '
+        TEXTE (40) = 'PEAK DIRECTION  DEG             '
 !-----------------------------------------------------------------------
 !
 !  FRENCH OR OTHER
@@ -139,6 +140,7 @@
         TEXTE (37) = 'ENERGIE ROULEAU M3/S2           '
         TEXTE (38) = 'DISSIP DEFERL   M2/S            '
         TEXTE (39) = 'DISSIP ROULEAU  M3/S3           '
+        TEXTE (40) = 'DIRECTION PIC   DEG             '
       ENDIF
 !-----------------------------------------------------------------------
 !
@@ -183,6 +185,8 @@
       MNEMO(37)   = 'SRE     '
       MNEMO(38)   = 'DBR     '
       MNEMO(39)   = 'DSR     '
+      MNEMO(40)   = 'DPIC    '
+
 !
 !-----------------------------------------------------------------------
 !
