@@ -55,6 +55,11 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_deferl4.cas')
 
+        # deferl10 scalar mode; new scheme
+        self.add_study('vnv_10',
+                       'tomawac',
+                       'tom_deferl10.cas')
+
 
 
     def _check_results(self):
@@ -90,6 +95,11 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:WACRES',
                             'fom_deferl4.slf',
+                            eps=[1e-8])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_10:WACRES',
+                            'fom_deferl10.slf',
                             eps=[1e-8])
 
 

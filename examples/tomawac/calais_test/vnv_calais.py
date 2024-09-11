@@ -39,7 +39,7 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
         del cas
         # Calais scalar mode
-        self.add_study('vnv_3',
+        self.add_study('vnv_5',
                        'tomawac',
                        'tom_variable.cas')
 
@@ -47,7 +47,7 @@ class VnvStudy(AbstractVnvStudy):
         cas = TelemacCas('tom_variable.cas', get_dico('tomawac'))
         cas.set('PARALLEL PROCESSORS', 4)
 
-        self.add_study('vnv_4',
+        self.add_study('vnv_6',
                        'tomawac',
                        'tom_variable_par.cas',
                        cas=cas)
@@ -62,6 +62,22 @@ class VnvStudy(AbstractVnvStudy):
                        'tom_calais_concat_par.cas',
                        cas=cas)
         del cas
+
+        # Calais scalar mode new scheme
+        self.add_study('vnv_3',
+                       'tomawac',
+                       'tom_calais_new.cas')
+
+        # Calais parallel mode new scheme`
+        cas = TelemacCas('tom_calais_new.cas', get_dico('tomawac'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_4',
+                       'tomawac',
+                       'tom_calais_new_par.cas',
+                       cas=cas)
+        del cas
+
 
     def _check_results(self):
         """
@@ -90,12 +106,12 @@ class VnvStudy(AbstractVnvStudy):
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:WACRES',
-                            'fom_variable.slf',
+                            'ref_tom_calais_new.slf',
                             eps=[1e-5])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:WACRES',
-                            'fom_variable.slf',
+                            'ref_tom_calais_new.slf',
                             eps=[1e-5])
 
         # Comparison between sequential and parallel run.
@@ -104,18 +120,18 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1e-5])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_3:WACLEO',
+        self.check_epsilons('vnv_5:WACLEO',
                             'fom_variable.spe',
                             eps=[1e-5])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_4:WACLEO',
+        self.check_epsilons('vnv_6:WACLEO',
                             'fom_variable.spe',
                             eps=[1e-5])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_3:WACLEO',
-                            'vnv_4:WACLEO',
+        self.check_epsilons('vnv_5:WACLEO',
+                            'vnv_6:WACLEO',
                             eps=[1e-5])
 
 
