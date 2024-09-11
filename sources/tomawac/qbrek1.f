@@ -127,6 +127,8 @@
 !
         IF (CALC_DISSIP) THEN
           DO IFF = 1,NF
+            !here the multiplication with DT is to weight this for different substeps
+            !the division by DTSI happens in the calling routine
             AUX=DFREQ(IFF)*DEUPI/FLOAT(NDIRE)*DT
             DO JP = 1,NDIRE
               DISSIP_BREAK%R(IP) = DISSIP_BREAK%R(IP) +

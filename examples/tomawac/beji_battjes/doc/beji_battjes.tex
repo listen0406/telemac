@@ -1,0 +1,98 @@
+\chapter{Beji Battjes: Triad test case}
+%
+
+% - Purpose & Problem description:
+%     These first two parts give reader short details about the test case,
+%     the physical phenomena involved and specify how the numerical solution will be validated
+%
+\section{Purpose}
+The objective of this test-case is to check the implementation of triad interactions
+in \tomawac. Thereto, simulations are performed on the Beji-Battjes bar. In this experiments,
+a shallow area causes transfer of wave energy to double the peak period, which is clearly visible 
+in the experimentally measured wave spectra.
+
+\section{Reference experiments}
+The references of this test-case are the experiments of \cite{Beji1993}.
+These consist of mono directional spectral waves, that propagate over a bar in a laboratory setup 
+(fig \ref{bejisetup}). Different conditions were tested in the original paper, for both breaking and 
+non-breaking waves. In the current TOMAWAC test case, only the case for the non-breaking waves is 
+performed.
+
+\begin{figure}[h!]
+\label{bejisetup}
+  \centering
+    \includegraphics[width=0.9\textwidth]{beji.png}
+      \caption{Side view of the Beji and Battjes experiment.}
+\end{figure}
+
+In the selected case, waves with a significant wave height of 0.029 m and a peak period 
+of 2.5 s are simulated. The wave spectrum that is applied is a JONSWAP spectrum.
+
+\section{Test-case description}
+The case is about triad interactions over a bar
+\subsection{Geometry of the domain and bathymetry}
+
+The geometry is small narrow channel, with a length of 40 m and a width of 1 m. 
+The chosen width was chosen for convenience and does not correspond to the experiment. 
+However, because the experiment is basically a one-dimensional set up, the actual width 
+chosen in the model does not influence the results.
+\subsection{Meshes}
+\paragraph{Spatial discretization}
+
+The mesh consists of 1600 elements (1203 nodes). The mesh is a channel mesh, with equal sized triangles
+ordered in two rows next to each other. The size of the elements is 0.1 m in the wave propagation direction.
+
+\paragraph{Spectro-angular discretization}
+\begin{itemize}
+\item 22 frequencies (0.35 - 2.85 Hz)
+\item logarithmic scale ($\Delta f/f = 0.1$)
+\item 36 directions
+\end{itemize}
+
+\subsection{Initial and Boundary conditions}
+The domain is initially at rest.
+The incident wave conditions are the following:
+\begin{itemize}
+\item The incident wave conditions are imposed at the boundary representative
+  of the wave generator. All the others are absorbing boundaries.
+\item Frequency spectrum: Jonswap  spectrum
+\item $H_s = $ 0.029 m
+\item $T_p = $ 2.5 s
+\item Directional spreading: 200, in order to mimic monodirectional waves.
+\end{itemize}
+
+\section{Numerical parameters}
+\begin{itemize}
+  \item time step: $\Delta t =$ 0.5 s
+	\item number of iterations for triads: 10
+\end{itemize}
+
+\section{\tomawac Results }
+
+The wave spectra at $x = $ 17 m (behind the bar) are shown
+in figure \ref{bejiSpectra}. It appears that the used method 
+is able to calculate the transfer of energy to the higher frequencies. 
+There is a substantial difference with the measured spectra, 
+where the peaks are much less pronounced. This difference is likely due to
+deficiencies in the LTA method used for the parametrization of
+triad interactions. The results of the simulations with the new
+scheme resemble the results from the original scheme,
+for simulations which uses multiple sub steps for triads or a smaller global time step,
+without giving an substantial increase in calculation time. 
+
+
+\begin{figure}[h!]
+\label{bejiSpectra}
+  \centering
+    \includegraphics[width=0.9\textwidth]{bejiRes.png}
+		\includegraphics[width=0.9\textwidth]{../img/bejiSpec.png}
+      \caption{Wave spectra at 17 m (behind the bar) for the different
+   simulations Top: measurement. Bottom: TOMAWAC result}
+\end{figure}
+
+\section{Conclusion}
+This benchmark test allows to compare results from \tomawac to laboratory results
+for a test case where triad interactions are important. In general, \tomawac predicts the results 
+adequately. The new method for calculating triad interactions \telkey{TRIAD INTERACTIONS = 10}, 
+which allows separate time steps for the triad interactions, is shown to work at reasonable speed. 
+

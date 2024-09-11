@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TOMAWAC: add functionality to have different time steps for different processes.
+Using this functionality, substantially faster calculation times can be obtained.
+
 TOMAWAC: fix a bug causing a crash when using spectra boundary
 conditions, when doing multiple runs with TelApy.
 

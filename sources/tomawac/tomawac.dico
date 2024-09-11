@@ -1,7 +1,7 @@
 &DYN
-/ INTEGER INDEX USED: 1-53 OUT OF  53
+/ INTEGER INDEX USED: 1-57 OUT OF  57
 / REAL INDEX USED: 1-100 OUT OF 100
-/ LOGICAL INDEX USED: 1-2,5-24,97 OUT OF  23
+/ LOGICAL INDEX USED: 1-2,5-25,97 OUT OF  24
 / STRING INDEX USED: 1-15,17-17,23-32,34-36,39-47,50-51,100-101 OUT OF  42
 /
 /---SYSTEME-TELEMAC------------------------------TOMAWAC-------------
@@ -448,6 +448,65 @@ FOR THE SOURCE TERMS
 TIME STEP
 \end{CommentBlock}'
 
+NOM = 'NOMBRE DE SOUS-ITERATIONS POUR LES PROCESSUS DE PETITE ECHELLE'
+NOM1 = 'NUMBER OF ITERATIONS FOR SMALL SCALE PROCESSES'
+TYPE = INTEGER
+INDEX = 55
+MNEMO = 'NSPROP'
+TAILLE= 1
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE =
+'TERMES SOURCES';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'SOURCE TERMS';'NUMERICAL PARAMETERS'
+NIVEAU = 1
+AIDE = '
+Nombre de sous-iterations pour le calcul des
+contributions des termes sources. Le pas de temps considere
+pour les termesadvection.
+**Mots-cles associes :**
+PAS DE TEMPS'
+AIDE1 = '
+Number of sub-iterations for the computation of small scale processes.
+These are triads, refraction and depth-induced breaking.
+is the ratio between the TIME STEP and the NUMBER OF SUB-ITERATIONS
+FOR SMALL SCALE PROCESSES
+\\
+ \begin{CommentBlock}{Related keywords}
+TIME STEP
+\end{CommentBlock}'
+
+NOM = 'NOMBRE DE SOUS-ITERATIONS POUR ADVECTION'
+NOM1 = 'NUMBER OF ITERATIONS FOR ADVECTION'
+TYPE = INTEGER
+INDEX = 54
+MNEMO = 'NSADV'
+TAILLE= 1
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE =
+'TERMES SOURCES';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'SOURCE TERMS';'NUMERICAL PARAMETERS'
+NIVEAU = 1
+AIDE = '
+Nombre de sous-iterations pour le calcul des termes d advection.
+Ces sous iterations sont iterees avec les iterations pour les
+processus de petite echelle.
+**Mots-cles associes :**
+PAS DE TEMPS'
+AIDE1 = '
+Number of sub-iterations for the computation of the advection.
+Only inplemented for streamlines.
+These sub-iterations are iterated with the iterations for 
+small scale processes
+\\
+ \begin{CommentBlock}{Related keywords}
+TIME STEP
+\end{CommentBlock}'
+
+
 NOM = 'TYPE DE SPECTRE DIRECTIONNEL INITIAL'
 NOM1 = 'TYPE OF INITIAL DIRECTIONAL SPECTRUM'
 TYPE = INTEGER
@@ -530,10 +589,12 @@ DEFAUT = 0
 DEFAUT1 = 0
 CHOIX = '0="Pas de wave-blocking"';
 '1="Limitation du spectre par une forme de Phillips"';
-'2="Dissipation selon Van der Westhuysen(2012)"'
+'2="Dissipation selon Van der Westhuysen(2012)"';
+'20="Dissipation linearisee selon Van der Westhuysen(2012)"'
 CHOIX1 = '0="No wave-blocking"';
 '1="Spectrum limitation by a Phillips shape"';
-'2="Dissipation in accordance with Van der Westhuysen(2012)"'
+'2="Dissipation in accordance with Van der Westhuysen(2012)"';
+'20="Linearized dissipation as in Van der Westhuysen(2012)"'
 RUBRIQUE =
 'TERMES SOURCES';'COURANT FORT'
 RUBRIQUE1 =
@@ -545,6 +606,8 @@ Si sa valeur est 1, une limitation est imposee au spectre,
 en utilisant une forme d equilibre de Phillips (1977).
 Si sa valeur est 2, on utilise le terme de dissipation propose
 par Van der Westhuysen (2012).
+Si sa valeur est 20, on utilise le terme de dissipation propose
+par Van der Westhuysen (2012).
 **Mots-cles associes :**
 COEFFICIENT DE DISSIPATION PAR FORT COURANT'
 AIDE1 = 'When wave-blocking effects are present (wave stopped by
@@ -552,6 +615,8 @@ a strong opposing current), two options are possible.
 If its value is 1, an upper limit is imposed to the spectrum,
 using a Phillips (1977) shape.
 If its value is 2, a dissipative term is added, following
+Van der Westhuysen (2012).
+If its value is 20, a linearised dissipative term is added, following
 Van der Westhuysen (2012).
 \\
  \begin{CommentBlock}{Related keywords}
@@ -616,12 +681,14 @@ CHOIX = '0="Pas de deferlement"';
 '1="Dissipation selon Battjes et Janssen (1978)"';
 '2="Dissipation selon Thornton et Guza (1983)"';
 '3="Dissipation selon Roelvink (1993)"';
-'4="Dissipation selon Izumiya et Horikawa (1984)"'
+'4="Dissipation selon Izumiya et Horikawa (1984)"';
+'10="Dissipation implicite selon Battjes et Janssen (1978)"'
 CHOIX1 = '0="No breaking"';
 '1="Dissipation in accordance with Battjes et Janssen (1978)"';
 '2="Dissipation in accordance with Thornton et Guza (1983)"';
 '3="Dissipation in accordance with Roelvink (1993)"';
-'4="Dissipation in accordance with Izumiya et Horikawa (1984)"'
+'4="Dissipation in accordance with Izumiya et Horikawa (1984)"';
+'10="Implicit dissipation in accordance with Battjes et Janssen (1978)"'
 RUBRIQUE =
 'TERMES SOURCES';'DEFERLEMENT'
 RUBRIQUE1 =
@@ -634,6 +701,7 @@ par deferlement du a la bathymetrie :
  2 : Modele de Thornton et Guza  (1983).
  3 : Modele de Roelvink (1993).
  4 : Modele de Izumiya et Horikawa (1984).
+10 : Modele de Battjes et Janssen (1978).
 **Mots-cles associes :**
 NOMBRE DE SOUS-PAS DE TEMPS POUR LE DEFERLEMENT
 DEFERLEMENT 1 (BJ) MODE DE CALCUL DE QB
@@ -663,6 +731,7 @@ breaking dissipation source term :
 \item 2 : Thornton and Guza model (1983).
 \item 3 : Roelvink model (1993).
 \item 4 : Izumiya and Horikawa model (1984).
+\item 10 : Implicit Battjes and Janssen model (1978).
 \end{itemize}
  \begin{CommentBlock}{Related keywords}
 NUMBER OF BREAKING TIME STEPS\\
@@ -1180,6 +1249,56 @@ NIVEAU = 0
 AIDE = 'Nombre de sous pas de temps pour l energie de rouleau'
 AIDE1 = 'Number of time steps for surface rollers.'
 
+NOM = 'NOMBRE DE SOUS-ITERATIONS POUR TRIADS'
+NOM1 = 'NUMBER OF ITERATIONS FOR TRIADS'
+TYPE = INTEGER
+INDEX = 56
+MNEMO = 'NSTRI'
+TAILLE= 1
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE =
+'TERMES SOURCES';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'SOURCE TERMS';'NUMERICAL PARAMETERS'
+NIVEAU = 1
+AIDE = '
+Nombre de sous-iterations pour le calcul des
+interactions non-lineaires des triplets.
+**Mots-cles associes :**
+PAS DE TEMPS'
+AIDE1 = '
+Number of sub-iterations for the computation of triads
+\\
+ \begin{CommentBlock}{Related keywords}
+TIME STEP
+\end{CommentBlock}'
+
+NOM = 'NOMBRE DE SOUS-ITERATIONS POUR INTERACTION VAGUE COURANT'
+NOM1 = 'NUMBER OF ITERATIONS FOR WAVE CURRENT INTERACTION'
+TYPE = INTEGER
+INDEX = 53
+MNEMO = 'NSCUR'
+TAILLE= 1
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE =
+'TERMES SOURCES';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'SOURCE TERMS';'NUMERICAL PARAMETERS'
+NIVEAU = 1
+AIDE = '
+Nombre de sous-iterations pour le calcul des
+de l interaction vague courant.
+**Mots-cles associes :**
+PAS DE TEMPS'
+AIDE1 = '
+Number of sub-iterations for the computation of wave current interaction
+\\
+ \begin{CommentBlock}{Related keywords}
+TIME STEP
+\end{CommentBlock}'
+
 NOM = 'LIMITEUR DE CROISSANCE'
 NOM1 = 'WAVE GROWTH LIMITER'
 TYPE = INTEGER
@@ -1269,10 +1388,12 @@ DEFAUT = 0
 DEFAUT1 = 0
 CHOIX = '0="Pas de transfert"';
 '1="modele LTA (Eldeberky, 1995)"';
-'2="modele SPB (Becq, 1998)"'
+'2="modele SPB (Becq, 1998)"';
+'10="modele LTA linearisee (Eldeberky, 1995)"'
 CHOIX1 = '0="no triad interactions"';
 '1="LTA model (Eldeberky, 1995)"';
-'2="SPB model (Becq, 1998)"'
+'2="SPB model (Becq, 1998)"';
+'10="linearised LTA model (Eldeberky, 1995)"'
 RUBRIQUE =
 'TERMES SOURCES';'TRANSFERTS DE TRIPLET'
 RUBRIQUE1 =
@@ -1295,6 +1416,7 @@ AIDE1 = 'Selection of the triad interaction model:
 \item 0 : no triad interactions
 \item 1 : LTA model (Eldeberky, 1996)
 \item 2 : SPB model (Becq, 1998)
+\item 10 : linearised version of LTA model (Eldeberky, 1996)
 \end{itemize}
  \begin{CommentBlock}{Related keywords}
 TRIADS 1 (LTA) COEFFICIENT ALPHA\\
@@ -1899,7 +2021,7 @@ dissipation of surface rollers '
 NOM = 'LIMITEUR POUR LA VITESSE DE REFRACTION'
 NOM1 = 'LIMITER FOR REFRACTION VELOCITY'
 TYPE = ENTIER
-INDEX = 53
+INDEX = 57
 MNEMO = 'LIMIT\_REF\_VEL'
 TAILLE= 0
 CONTROLE = 0;1
@@ -5568,6 +5690,21 @@ AIDE1 = 'PARTITIONING TOOL SELECTION
 \item 3 : PARMETIS
 \item 4 : PTSCOTCH
 \end{itemize} '
+
+NOM = 'STOCKAGE DISTANT DES CHARACTERISTICS'
+NOM1 = 'REMOTE STORAGE OF CHARACTERISTICS'
+TYPE = LOGICAL
+INDEX = 25
+MNEMO = 'UPDATE\_CHAR'
+TAILLE= 1
+DEFAUT = .FALSE.
+DEFAUT1 = .FALSE.
+RUBRIQUE = 'ADVECTION'
+RUBRIQUE1 = 'ADVECTION'
+NIVEAU = 1
+AIDE = 'Stocke les poids pour le calcul des
+characteristiques a distance (utile en cas de sous iterations)'
+AIDE1 = 'Store weights of streamlines remotely'
 
 NOM = 'PRISE EN COMPTE DES TERMES SOURCES'
 NOM1 = 'CONSIDERATION OF SOURCE TERMS'
