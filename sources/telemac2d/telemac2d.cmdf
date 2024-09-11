@@ -1168,6 +1168,7 @@ files: declarations_tomawac.f
   user_limwac.f
   limwac.f
   moudiss.f
+  limit_celerity.f
   conwac.f
   filt_sa.f
   rpi_intr.f

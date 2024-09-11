@@ -671,6 +671,19 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE LIMIT_CELERITY
+     &   (NPOIN2,NDIRE,CX,CY,CT,CF,IFF)
+        INTEGER, INTENT(IN)   ::NPOIN2,NDIRE
+        DOUBLE PRECISION, DIMENSION(NPOIN2,NDIRE), INTENT(IN)  :: CX,CY
+        DOUBLE PRECISION, INTENT(INOUT) :: CT(NPOIN2,NDIRE)
+        DOUBLE PRECISION, INTENT(INOUT),OPTIONAL   :: CF(NPOIN2,NDIRE)
+        INTEGER, INTENT(IN), OPTIONAL   :: IFF
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE LIMITE( F , FREQ  , NPOIN2, NDIRE , NF    )
         IMPLICIT NONE
         INTEGER, INTENT(IN)             :: NF,NDIRE,NPOIN2

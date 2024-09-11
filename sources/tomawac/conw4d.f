@@ -87,7 +87,8 @@
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,USDPI,SR,RADDEG,GRAVIT,
      &PROINF, SPHE, COSF,TGF,DEPTH,DZHDT,DZY,DZX,FREQ,COSTET,SINTET,
-     &               UC,     VC,    DUX,  DUY,   DVX, DVY, TRA01
+     &   UC,     VC,    DUX,  DUY,   DVX, DVY, TRA01, LIMIT_REF_VEL,
+     & DIFFRA
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_CONW4D => CONW4D
@@ -291,6 +292,14 @@
 !
         ENDIF
 !
+      ENDIF
+      IF (LIMIT_REF_VEL.GT.0.AND.DIFFRA.EQ.0) THEN
+        !check for diffraction , is not needed now, because at the moment,
+        ! TOMAWAC cannot be run with diffraction and currents combined.
+        ! However, it is already implemented, in case this option will be
+        ! available
+        CALL LIMIT_CELERITY
+     &    (NPOIN2,NDIRE,CX(:,:,JF),CY(:,:,JF),CT(:,:,JF),CF(:,:,JF),JF)
       ENDIF
 !
 !-----------------------------------------------------------------------

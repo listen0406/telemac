@@ -62,7 +62,7 @@
 !
       USE DECLARATIONS_TOMAWAC, ONLY : RADDEG,DEUPI,SR,GRAVIT, PROINF,
      &                    SPHE, PROMIN, DEPTH, COSTET, SINTET, FREQ,
-     & COSF  , TGF   , DZX   , DZY, TRA01
+     & COSF  , TGF   , DZX   , DZY, TRA01, LIMIT_REF_VEL, DIFFRA
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_CONWAC => CONWAC
@@ -189,6 +189,11 @@
         ENDIF
 !
       ENDIF
+      IF (LIMIT_REF_VEL.GT.0.AND.DIFFRA.EQ.0) THEN
+        !note in case of diffraction, this is called in predif
+        CALL LIMIT_CELERITY(NPOIN2,NDIRE,CX,CY,CT)
+      ENDIF
+
 !
 !-----------------------------------------------------------------------
 !
