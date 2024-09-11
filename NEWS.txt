@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TOMAWAC: fix a bug causing a crash when using spectra boundary
+conditions, when doing multiple runs with TelApy.
+
 TOMAWAC: added limiter on spectral velocities according to Dietrich et al (2013)
 
 TOMAWAC: optimized qveg, qporos and qdscur, by removing usused variable TSDER and 
