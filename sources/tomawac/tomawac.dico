@@ -1,6 +1,6 @@
 &DYN
-/ INTEGER INDEX USED: 1-52 OUT OF  52
-/ REAL INDEX USED: 1-98 OUT OF  98
+/ INTEGER INDEX USED: 1-53 OUT OF  53
+/ REAL INDEX USED: 1-100 OUT OF 100
 / LOGICAL INDEX USED: 1-2,5-24,97 OUT OF  23
 / STRING INDEX USED: 1-15,17-17,23-32,34-36,39-47,50-51,100-101 OUT OF  42
 /
@@ -1895,6 +1895,64 @@ NIVEAU = 0
 AIDE = 'Parametre Beta\_2 pour le calcul de la dissipation par rouleau'
 AIDE1 = 'Beta\_2 parameter to influence the
 dissipation of surface rollers '
+
+NOM = 'LIMITEUR POUR LA VITESSE DE REFRACTION'
+NOM1 = 'LIMITER FOR REFRACTION VELOCITY'
+TYPE = ENTIER
+INDEX = 53
+MNEMO = 'LIMIT\_REF\_VEL'
+TAILLE= 0
+CONTROLE = 0;1
+DEFAUT = 0
+DEFAUT1 = 0
+CHOIX = '0="pas de limiteur"';
+        '1="seulement pour theta"';
+        '2="seulement pour f"';
+        '3="f et theta"'
+CHOIX1 = '0="off"';
+        '1="only for theta"';
+        '2="only for f"';
+        '3="f and theta"'
+RUBRIQUE = 'PARAMETRES GENERAUX';'DIVERS'
+RUBRIQUE1 = 'GENERAL PARAMETERS';'MISCELLANEOUS'
+NIVEAU = 0
+AIDE = 'Limiteur applique a la vitesse de propagation spectrale 
+(Dietrich et. al. 2012) '
+AIDE1 = 'Limiter applied to spectral propagation velocity
+ (Dietrich et. al. 2012) '
+
+NOM = 'LIMITEUR ALPHA POUR LA DIRECTION'
+NOM1 = 'ALPHA LIMITER FOR DIRECTION'
+TYPE = REAL
+INDEX = 99
+MNEMO = 'ALPHA\_THETA'
+TAILLE= 1
+DEFAUT = 0.9D0
+DEFAUT1 = 0.9D0
+RUBRIQUE = 'PARAMETRES GENERAUX';'DIVERS'
+RUBRIQUE1 = 'GENERAL PARAMETERS';'MISCELLANEOUS'
+NIVEAU = 0
+AIDE = 'Parametre de limitation de vitesse de refraction
+selon la direction (Dietrich et. al. 2012) '
+AIDE1 = 'Limiting parameter for refraction velocity 
+(Dietrich et. al. 2012) '
+
+NOM = 'LIMITEUR ALPHA POUR LA FREQUENCE'
+NOM1 = 'ALPHA LIMITER FOR FREQUENCY'
+TYPE = REAL
+INDEX = 100
+MNEMO = 'ALPHA\_F'
+TAILLE= 1
+DEFAUT = 0.9D0
+DEFAUT1 = 0.9D0
+RUBRIQUE = 'PARAMETRES GENERAUX';'DIVERS'
+RUBRIQUE1 = 'GENERAL PARAMETERS';'MISCELLANEOUS'
+NIVEAU = 0
+AIDE = 'Parametre de limitation de vitesse de refraction
+selon la frequence (Dietrich et. al. 2012) '
+AIDE1 = 'Limiting parameter for frequency shifting velocity 
+(Dietrich et. al. 2012) '
+
 
 NOM = 'PAS DE TEMPS'
 NOM1 = 'TIME STEP'
@@ -5919,7 +5977,7 @@ RUBRIQUE =
 RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
 NIVEAU = 1
-AIDE = 'Fichier texte au format DAT de Salome avec les coordonnées
+AIDE = 'Fichier texte au format DAT de Salome avec les coordonnes
 des spectres a ecrire.'
 AIDE1 = 'Text file following the DAT format of Salome with the
 coordinates of the spectra to output.'
@@ -5938,7 +5996,7 @@ RUBRIQUE =
 RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'INPUT';'BOUNDARY CONDITION FILE'
 NIVEAU = 1
-AIDE = 'Fichier texte au format DAT de Salome avec les coordonnées
+AIDE = 'Fichier texte au format DAT de Salome avec les coordonnes
 des spectres qui vont etre impose en conditions limites.'
 AIDE1 = 'Text file following the DAT format of Salome with the
 coordinates of the spectra that will be imposed on the boundary.
@@ -6187,7 +6245,7 @@ DEFAUT1 = .FALSE.
 NIVEAU = 1
 RUBRIQUE = 'INTERNAL'
 RUBRIQUE1 = 'INTERNAL'
-AIDE = 'Indique si on tient compte de la condition à la limite
+AIDE = 'Indique si on tient compte de la condition a la limite
 avant ou apres le pas de temps'
 AIDE1 = 'Indicates whether boundary condition is taken into account
 before or after time step'
@@ -6221,12 +6279,11 @@ RUBRIQUE1 = 'INTERNAL'
 NIVEAU = 0
 AIDE =
 'Avec cette option partel ne genereras non plus un fichier (GEO/CLI/PAR)
-par processeur mais une concaténation de ceux-ci, ainsi qu''un fichier
-d''index associé. Ainsi plutot que d''avoir 3P fichiers, il n''y en a
+par processeur mais une concatnation de ceux-ci, ainsi qu''un fichier
+d''index associ. Ainsi plutot que d''avoir 3P fichiers, il n''y en a
 plus que 6.'
 AIDE1 =
 'With this option partel no more generates a file (GEO/CLI/PAR) per
 process but a single concatenate file of them, associated to an index
 file. Then instead of having partel generating 3P files, it only
 generates 6 files.'
-
