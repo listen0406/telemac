@@ -2,21 +2,19 @@
                     SUBROUTINE P_IMAX_ARRAY
 !                   ***********************
 !
-     &(SEND_BUFFER, RECV_BUFFER, NCOUNT, IERR)
+     &(MYPART, N, VALUES)
 !
 !***********************************************************************
-! PARALLEL   V6P1                                   21/08/2010
+! PARALLEL   V9P0
 !***********************************************************************
 !
-!brief    MAX VALUES FROM ALL PROCESSES AND DISTRIBUTES THE RESULT BACK TO ALL PROCESSES
-!
-!history  AUDOUIN YOANN
-!+        25/04/2013
-!+
-!+   CREATED
+!brief    Max values from all processes and distributes the result back
+!+        to all processes
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MYPART         |-->| SEND BUFFER.
+!| MYPART         |-->| SEND BUFFER
+!| N              |-->| SIZE OF BUFFER
+!| VALUES         |-->| RECEIVED BUFFER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
@@ -25,20 +23,20 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)  :: NCOUNT
-      INTEGER, INTENT(IN)  :: SEND_BUFFER(NCOUNT)
-      INTEGER, INTENT(OUT) :: RECV_BUFFER(NCOUNT)
-      INTEGER, INTENT(OUT) :: IERR
+      INTEGER, INTENT(IN)  :: N
+      INTEGER, INTENT(IN)  :: MYPART(N)
+      INTEGER, INTENT(OUT) :: VALUES(N)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+#if defined HAVE_MPI
+      INTEGER IERR
 !
 !-----------------------------------------------------------------------
 !
       IERR = 0
-      RECV_BUFFER = 0
-#if defined HAVE_MPI
-      CALL MPI_ALLREDUCE(SEND_BUFFER,RECV_BUFFER,NCOUNT,MPI_INTEGER,
+      VALUES = 0
+      CALL MPI_ALLREDUCE(MYPART,VALUES,N,MPI_INTEGER,
      &                   MPI_MAX,COMM,IERR)
 !
       IF(IERR.NE.0) THEN
@@ -49,9 +47,8 @@
       ENDIF
       RETURN
 #else
-      WRITE(LU,*)'CALL OF P_IMAX_ARRAY IN ITS VOID VERSION'
 !
-!-----------------------------------------------------------------------
+      VALUES=MYPART
 !
 #endif
 !

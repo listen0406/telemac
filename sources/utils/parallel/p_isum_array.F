@@ -2,24 +2,19 @@
                     SUBROUTINE P_ISUM_ARRAY
 !                   ***********************
 !
-     &(SEND_BUFFER, RECV_BUFFER, NCOUNT, IERR)
+     &(MYPART, N, VALUES)
 !
 !***********************************************************************
-! PARALLEL   V6P1                                   21/08/2010
+! PARALLEL   V9P0
 !***********************************************************************
 !
-!brief    SUM VALUES FROM ALL PROCESSES AND DISTRIBUTES THE RESULT BACK TO ALL PROCESSES
-!
-!history  AUDOUIN YOANN
-!+        25/04/2013
-!+
-!+   CREATED
+!brief    Sum values from all processes and distributes the result back
+!+        to all processes
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| SEND_BUFFER       |-->| SEND BUFFER.
-!| RECV_BUFFER       |<--| RECV BUFFER.
-!| NCOUNT            |-->| SIZE IF THE BUFFERS
-!| IERR              |<--| RETURN VALUE OF THE MPI_FUNCTION
+!| MYPART       |-->| SEND BUFFER.
+!| N            |-->| SIZE IF THE BUFFERS
+!| VALUES       |<--| RECV BUFFER.
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
@@ -28,20 +23,20 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)  :: NCOUNT
-      INTEGER, INTENT(IN)  :: SEND_BUFFER(NCOUNT)
-      INTEGER, INTENT(OUT) :: RECV_BUFFER(NCOUNT)
-      INTEGER, INTENT(OUT) :: IERR
+      INTEGER, INTENT(IN)  :: N
+      INTEGER, INTENT(IN)  :: MYPART(N)
+      INTEGER, INTENT(OUT) :: VALUES(N)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+#if defined HAVE_MPI
+      INTEGER IERR
 !
 !-----------------------------------------------------------------------
 !
       IERR = 0
-      RECV_BUFFER = 0
-#if defined HAVE_MPI
-      CALL MPI_ALLREDUCE(SEND_BUFFER,RECV_BUFFER,NCOUNT,MPI_INTEGER,
+      VALUES = 0
+      CALL MPI_ALLREDUCE(MYPART,VALUES,N,MPI_INTEGER,
      &                   MPI_SUM,COMM,IERR)
 !
       IF(IERR.NE.0) THEN
@@ -52,6 +47,7 @@
       ENDIF
 #else
       WRITE(LU,*)'CALL OF P_ISUM_ARRAY IN ITS VOID VERSION'
+      VALUES=MYPART
 !
 !-----------------------------------------------------------------------
 !
@@ -61,4 +57,3 @@
 !
       RETURN
       END
-
