@@ -5,7 +5,7 @@
      &(NWEIRS,NPSING,NDGA1,NDGB1,ZF,ZDIG,H,T,NBOR,LITBOR,TBOR,NTRAC)
 !
 !***********************************************************************
-! TELEMAC2D   V6P3                                   21/08/2010
+! TELEMAC2D   V9P0
 !***********************************************************************
 !
 !brief    MANAGES THE BOUNDARY CONDITIONS FOR TRACER.
@@ -69,7 +69,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
+      USE INTERFACE_PARALLEL, ONLY : P_MAX_ARRAY,P_MIN_ARRAY
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -88,6 +88,7 @@
       INTEGER I,I1,I2,N,N1,N2,ITRAC
 !
       DOUBLE PRECISION Z1,Z2,T1,T2
+      DOUBLE PRECISION L_TMP(4), G_TMP_MIN(4), G_TMP_MAX(4)
 !
 !-----------------------------------------------------------------------
 !
@@ -116,10 +117,16 @@
           ENDIF
 !
           IF(NCSIZE.GT.1) THEN
-            Z1=P_MAX(MAX(Z1,0.D0))-P_MIN(MAX(-Z1,0.D0))
-            Z2=P_MAX(MAX(Z2,0.D0))-P_MIN(MAX(-Z2,0.D0))
-            T1=P_MAX(MAX(T1,0.D0))-P_MIN(MAX(-T1,0.D0))
-            T2=P_MAX(MAX(T2,0.D0))-P_MIN(MAX(-T2,0.D0))
+            L_TMP(1) = Z1
+            L_TMP(2) = Z2
+            L_TMP(3) = T1
+            L_TMP(4) = T2
+            CALL P_MIN_ARRAY(L_TMP, 4, G_TMP_MIN)
+            CALL P_MAX_ARRAY(L_TMP, 4, G_TMP_MAX)
+            Z1=G_TMP_MAX(1)+G_TMP_MIN(1)
+            Z2=G_TMP_MAX(2)+G_TMP_MIN(2)
+            T1=G_TMP_MAX(3)+G_TMP_MIN(3)
+            T2=G_TMP_MAX(4)+G_TMP_MIN(4)
           ENDIF
 !
 !         POINT 1

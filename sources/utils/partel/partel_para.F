@@ -3,7 +3,7 @@
 !                   *******************
 !
 !***********************************************************************
-! PARALLEL   V6P2                                   20/02/2012
+! PARALLEL   V9P0
 !***********************************************************************
 !
 !brief    PREPROCESSING STEP BEFORE A PARALLEL COMPUTATION
@@ -888,7 +888,7 @@
       NB_INTER_GLOB=0
       ! IF (IPID. EQ. 0) WRITE(89,*) SORT
       ! CUT=0
-      CALL P_MAX_ARRAY(SORT,CUT,NPOIN2,IER)
+      CALL P_MAX_ARRAY(SORT,NPOIN2,CUT)
 !
       DO J=1,NPOIN2
         IF (CUT(J) .NE. 0) THEN

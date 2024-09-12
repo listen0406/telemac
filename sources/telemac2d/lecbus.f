@@ -8,7 +8,7 @@
      & AABUS)
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                   20/11/2015
+! TELEMAC2D   V9P0
 !***********************************************************************
 !
 !brief    READS THE DATA FOR CULVERTS/TUBES/BRIDGES.
@@ -72,7 +72,7 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
+      USE INTERFACE_PARALLEL, ONLY : P_MAX_ARRAY,P_MIN_ARRAY
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -103,6 +103,7 @@
       DOUBLE PRECISION DX,DY,ANG,CE1,CE2,CS1,CS2
       DOUBLE PRECISION HAU1,HAU2,ALT1,ALT2
       DOUBLE PRECISION DELTA1,DELTA2
+      DOUBLE PRECISION TMP(4), G_TMP_MAX(4), G_TMP_MIN(4)
 !
       DOUBLE PRECISION PI
       DOUBLE PRECISION, PARAMETER:: EPSL=1.D-12
@@ -167,10 +168,16 @@
           YSOR=0.D0
         ENDIF
         IF(NCSIZE.GT.1) THEN
-          XENT=P_MAX(XENT)+P_MIN(XENT)
-          YENT=P_MAX(YENT)+P_MIN(YENT)
-          XSOR=P_MAX(XSOR)+P_MIN(XSOR)
-          YSOR=P_MAX(YSOR)+P_MIN(YSOR)
+          TMP(1) = XENT
+          TMP(2) = YENT
+          TMP(3) = XSOR
+          TMP(4) = YSOR
+          CALL P_MIN_ARRAY(TMP, 4, G_TMP_MIN)
+          CALL P_MAX_ARRAY(TMP, 4, G_TMP_MAX)
+          XENT=G_TMP_MAX(1)+G_TMP_MIN(1)
+          YENT=G_TMP_MAX(2)+G_TMP_MIN(2)
+          XSOR=G_TMP_MAX(3)+G_TMP_MIN(3)
+          YSOR=G_TMP_MAX(4)+G_TMP_MIN(4)
         ENDIF
         IF (AABUS(N).EQ.1) THEN
           DX  = XSOR-XENT

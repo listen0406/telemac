@@ -90,16 +90,20 @@ files: declarations_parallel.F
   p_dmax.F
   p_dmax_array.F
   p_dmin.F
+  p_dmin_array.F
   p_dread.F
   p_dsum.F
+  p_dsum_array.F
   p_dwrit.F
   p_imax.F
   p_imax_array.F
   p_imin.F
+  p_imin_array.F
   p_iread.F
   p_ireadi.F
   p_ireadi8.F
   p_isum.F
+  p_isum_array.F
   p_iwrit.F
   p_iwriti.F
   p_iwriti8.F
