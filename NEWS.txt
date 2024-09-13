@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-2D: new variables maximum water depth, maximum flowrate and associated
+time for graphic printouts
+
 TELEMAC-2D/GAIA: in parallel, replace multiple calls to P_MIN and P_MAX with
 a single call to P_MIN_ARRAY and P_MAX_ARRAY. Also introduce the subroutine
 P_SUM_ARRAY with the same interface as P_MIN_ARRAY.
