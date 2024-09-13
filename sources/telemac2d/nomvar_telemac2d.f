@@ -143,6 +143,9 @@
       TEXTE (40) = 'SA VISCOSITY    M2/S            '
       TEXTE (41) = 'O2 SAT CONC     MGO2/L          '
       TEXTE (42) = 'O2 SAT PERC     PERCENT         '
+      TEXTE (43) = 'HIGHEST DEPTH   M               '
+      TEXTE (44) = 'HIGHEST FLOWRATEM2/S            '
+      TEXTE (45) = 'TIME OF HIGH FLOS               '
 !
 ! TEXTPR IS USED TO READ PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -195,6 +198,9 @@
       TEXTPR (40) = 'SA VISCOSITY    M2/S            '
       TEXTPR (41) = 'O2 SAT CONC     MGO2/L          '
       TEXTPR (42) = 'O2 SAT PERC     PERCENT         '
+      TEXTPR (43) = 'HIGHEST DEPTH   M               '
+      TEXTPR (44) = 'HIGHEST FLOWRATEM2/S            '
+      TEXTPR (45) = 'TIME OF HIGH FLOS               '
 !
 !-----------------------------------------------------------------------
 !
@@ -248,6 +254,9 @@
       TEXTE (40) = 'VISCOSITE SA    M2/S            '
       TEXTE (41) = 'CONC SAT O2     MGO2/L          '
       TEXTE (42) = 'POURCENT SAT O2 PERCENT         '
+      TEXTE (43) = 'HAUTEUR MAXIMUM M               '
+      TEXTE (44) = 'DEBIT MAXIMUM   M2/S            '
+      TEXTE (45) = 'T DEBIT MAXIMUM S               '
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -299,6 +308,9 @@
       TEXTPR (40) = 'VISCOSITE SA    M2/S            '
       TEXTPR (41) = 'CONC SAT O2     MGO2/L          '
       TEXTPR (42) = 'POURCENT SAT O2 PERCENT         '
+      TEXTPR (43) = 'HAUTEUR MAXIMUM M               '
+      TEXTPR (44) = 'DEBIT MAXIMUM   M2/S            '
+      TEXTPR (45) = 'T DEBIT MAXIMUM S               '
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -390,8 +402,14 @@
       MNEMO(41)   = 'CSO2    '
 !     PERCENTAGE OF OXYGEN SATURATION
       MNEMO(42)   = 'O2SAT   '
+!     HIGHEST WATER DEPTH
+      MNEMO(43)   = 'MAXH    '
+!     HIGHEST FLOWRATE
+      MNEMO(44)   = 'MAXQ    '
+!     TIME OF HIGHEST FLOWRATE
+      MNEMO(45)   = 'TMXQ    '
 !
-      NVAR_T2D = 42
+      NVAR_T2D = 45
 !     CAUTION IN 2D!!! ADR_TRAC = NVAR_T2D
 !     CONTRARY TO 3D WITH ADR_TRAC = NVAR_T3D + 1!
 

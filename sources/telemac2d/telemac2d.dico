@@ -1051,13 +1051,14 @@ RUBRIQUE1 =
 NIVEAU = 2
 AIDE =
 'Si OUI, calcule les valeurs maximum pour les variables MAXZ, TMXZ,
-MAXV, TMXV a partir du \telkey{FICHIER DU CALCUL PRECEDENT} et du
-calcul en cours.
+MAXV, TMXV, MAXH, MAXQ, TMXQ a partir du
+\telkey{FICHIER DU CALCUL PRECEDENT} et du calcul en cours.
 Si NON, les variables sont seulement calculees a partir du calcul en
 cours.'
 AIDE1 =
-'If YES, computes maximum values for variables MAXZ, TMXZ, MAXV, TMXV
-from \telkey{PREVIOUS COMPUTATION FILE} and current computation.
+'If YES, computes maximum values for variables MAXZ, TMXZ, MAXV, TMXV,
+MAXH, MAXQ, TMXQ from \telkey{PREVIOUS COMPUTATION FILE} and current
+computation.
 If NO, the variables are only computed from current computation.'
 /
 ////////////////////////////////////////////////////////////////////////
@@ -1149,6 +1150,9 @@ CHOIX =
 'TMXZ="temps de la cote maximum (s)"';
 'MAXV="vitesse maximum (m/s)"';
 'TMXV="temps de la vitesse maximum (s)"';
+'MAXH="hauteur d eau maximum (m)"';
+'MAXQ="debit maximum (m2/s)"';
+'TMXQ="temps du debit maximum (s)"';
 'US="vitesse de frottement (m/s)"';
 'G1="gradient 1, etc."';
 'TAU_S="contrainte dans le sens du courant (N/m2)"';
@@ -1191,6 +1195,9 @@ CHOIX1 =
 'TMXZ="time of maximum elevation (s)"';
 'MAXV="maximum velocity (m/s)"';
 'TMXV="time of maximum velocity (s)"';
+'MAXH="maximum water depth (m)"';
+'MAXQ="maximum flowrate (m/s)"';
+'TMXQ="time of maximum flowrate (s)"';
 'US="friction velocity (m/s)"';
 'G1="gradient 1, etc."';
 'TAU_S="streamwise stress (N/m2)"';
@@ -1241,6 +1248,9 @@ separateurs libre). Les possibilites sont :
 \item TMXZ : temps de la cote maximum (s) ;
 \item MAXV : vitesse maximum (m/s) ;
 \item TMXV : temps de la vitesse maximum (s) ;
+\item MAXH : hauteur d eau maximum (m) ;
+\item MAXQ : debit maximum (m$^2$/s) ;
+\item TMXQ : temps du debit maximum (s) ;
 \item US : vitesse de frottement (m/s) ;
 \item Gn: gradient differencie, avec n le numero de reference du
 gradient ;
@@ -1306,6 +1316,9 @@ The possible choices are:
 \item TMXZ: time of maximum elevation (s),
 \item MAXV: maximum velocity (m/s),
 \item TMXV: time of maximum velocity (s),
+\item MAXH: maximum water depth (m),
+\item MAXQ: maximum flowrate (m/s),
+\item TMXQ: time of maximum flowrate (s),
 \item US: friction velocity (m/s),
 \item Gn: differentiated gradient, with n the gradient reference number,
 \item TAU\_S: streamwise stress (N/m$^2$),
@@ -2047,6 +2060,9 @@ CHOIX =
 'TMXZ="temps de la cote maximum (s)"';
 'MAXV="vitesse maximum (m/s)"';
 'TMXV="temps de la vitesse maximum (s)"';
+'MAXH="hauteur d eau maximum (m)"';
+'MAXQ="debit maximum (m2/s)"';
+'TMXQ="temps du debit maximum (s)"';
 'US="vitesse de frottement (m/s)"';
 'G1="gradient 1, etc."';
 'TAU_S="contrainte dans le sens du courant (N/m2)"';
@@ -2087,6 +2103,9 @@ CHOIX1 =
 'TMXZ="time of maximum elevation (s)"';
 'MAXV="maximum velocity (m/s)"';
 'TMXV="time of maximum velocity (s)"';
+'MAXH="maximum water depth (m)"';
+'MAXQ="maximum flowrate (m2/s)"';
+'TMXQ="time of maximum flowrate (s)"';
 'US="friction velocity (m/s)"';
 'G1="gradient 1, etc."';
 'TAU_S="streamwise stress (N/m2)"';

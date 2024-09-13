@@ -387,6 +387,9 @@
       CALL BIEF_DEALLOBJ(TMAXZ)
       CALL BIEF_DEALLOBJ(MAXV )
       CALL BIEF_DEALLOBJ(TMAXV)
+      CALL BIEF_DEALLOBJ(MAXH )
+      CALL BIEF_DEALLOBJ(MAXQ )
+      CALL BIEF_DEALLOBJ(TMAXQ)
 !
 !     Deallocate some global variables allocated
 !     at some point in the code
