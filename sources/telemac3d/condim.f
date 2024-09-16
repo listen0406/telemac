@@ -94,6 +94,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 !
       INTEGER IPLAN,I,J
+      DOUBLE PRECISION DU,DL,TMP
 !
 !-----------------------------------------------------------------------
 !
@@ -162,6 +163,28 @@
       DO IPLAN = 1,NPLAN
         TRANSF_PLANE%I(IPLAN)=1
       ENDDO
+!     MESH TRANSFORMATION 4 CAN BE STEERED BY TRANSF_COEF KEYWORD
+!     WITHOUT IMPLEMENTING ANYTHING
+      IF(TRANSF.EQ.4) THEN
+        ! MESH STRETCHING USING TANH PROFILE (AS IN GOTM)
+        DO IPLAN=1,NPLAN
+          TRANSF_PLANE%I(IPLAN)=4
+        ENDDO
+        IF(ANY(TRANSF_COEF.GT.0.D0)) THEN
+          DL = TRANSF_COEF(1)
+          DU = TRANSF_COEF(2)
+          DO IPLAN=1,NPLAN
+            TMP = DBLE(IPLAN-1)/DBLE(NPLAN-1)
+            ZSTAR%R(IPLAN) = (TANH((DL+DU)*TMP-DL) + TANH(DL))
+     &                      /(TANH(DL)+TANH(DU))
+          ENDDO
+        ELSE
+          !WITH BOTH COEFFICIENTS 0, THE SIGMA COORDINATES ARE EQUALLY DIVIDED
+          DO IPLAN=1,NPLAN
+            ZSTAR%R(IPLAN) = DBLE(IPLAN-1)/DBLE(NPLAN-1)
+          ENDDO
+        ENDIF
+      ENDIF
 !     OTHERWISE: USER_MESH_TRANSF
       ! USER FUNCTION
       CALL USER_MESH_TRANSF

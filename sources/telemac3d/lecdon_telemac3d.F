@@ -925,6 +925,14 @@
         ENDDO
       ENDIF
       TRANSF= MOTINT( ADRESS(1,96) )
+      TRANSF_COEF(1) = MOTREA( ADRESS(2,7)     )
+      TRANSF_COEF(2) = MOTREA( ADRESS(2,7) + 1 )
+      IF(ANY(TRANSF_COEF.LT.0.D0)) THEN
+        WRITE (LU,*)
+     &   'MESH TRANSFORMATION COEFFICIENTS CANNOT BE NEGATIVE'
+        CALL PLANTE (1)
+      ENDIF
+
       ITRAC_AMR = MOTINT( ADRESS(1,32) )
 !
       IF(DIMEN(1,97).GT.0) THEN
@@ -2332,7 +2340,7 @@
 ! OF ADVECTION TERMS
 !
       SIGMAG=.TRUE.
-      IF(TRANSF.EQ.1.OR.TRANSF.EQ.2) SIGMAG=.FALSE.
+      IF(TRANSF.EQ.1.OR.TRANSF.EQ.2.OR.TRANSF.EQ.4) SIGMAG=.FALSE.
 !
 !-----------------------------------------------------------------------
 !

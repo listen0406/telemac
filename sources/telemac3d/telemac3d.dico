@@ -24,7 +24,7 @@
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
 / INTEGER INDEX USED: 1-40,42-43,45-77,79-82,84-87,89-92,95-101,103-127 OUT OF 119
-/ REAL INDEX USED: 1-6,8-42,51-107 OUT OF  98
+/ REAL INDEX USED: 1-42,51-107 OUT OF  99
 / LOGICAL INDEX USED: 2-2,5-18,21-28,31-34,51-51,58-61,68-72,76-76,81-84,86-87,90-93 OUT OF  48
 / STRING INDEX USED: 1-4,6-11,13-14,16-23,28-53,55-60,62-79,83-95,98-98,100-103 OUT OF  88
 /
@@ -2508,6 +2508,7 @@ verticaux du maillage. Les choix possibles sont :
 \item 1 : sigma ;
 \item 2 : zstar ;
 \item 3 : plans fixes ;
+\item 4 : sigma avec facteur de zoom ;
 \item 5 : adaptatif.
 \end{itemize}
 Ce mot-clef doit etre coherent avec le sous-programme
@@ -2521,10 +2522,36 @@ implemented),
 \item 1: sigma,
 \item 2: zstar,
 \item 3: horizontal fixed planes,
+\item 4: sigma with zooming factor,
 \item 5: adaptive mesh.
 \end{itemize}
 This keyword must comply with what is done in \telkey{CONDIM}
 subroutine.'
+/
+NOM = 'COEFFICIENTS D ETIREMENT DU MAILLAGE'
+NOM1 = 'MESH STRETCHING COEFFICIENTS'
+TYPE = REAL
+INDEX = 7
+TAILLE = 2
+DEFAUT = 1.83;1.83
+DEFAUT1 = 1.83;1.83
+MNEMO = 'TRANSF\_COEF'
+RUBRIQUE =
+'VERTICALE';'';''
+RUBRIQUE1 =
+'VERTICAL';'';''
+NIVEAU = 2
+AIDE =
+'Coefficients de transformation du maillage 
+(qui doivent etre superieurs a 0).
+Le premier determine le maillage vertical s etirant a proximite du
+fond, le second l etirement vertical pres de la surface libre.
+Utilises uniquement avec \telkey{MESH TRANSFORMATION} = 4.'
+AIDE1 =
+'Mesh transformation coefficients (which must be larger than 0).
+The first determines the vertical mesh stretching near the bottom,
+the second the vertical stretching near the free surface.
+Only used with \telkey{MESH TRANSFORMATION} = 4.'
 /
 NOM = 'VOLUME MINIMAL DES ELEMENTS 3D'
 NOM1 = 'MINIMUM VOLUME OF 3D ELEMENTS'

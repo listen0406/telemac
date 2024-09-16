@@ -2346,6 +2346,10 @@
 !
       DOUBLE PRECISION RELAX_STA_DIS
 !
+!     MESH TRANSFORMATION COEFFICIENTS FOR TRANSFORMATION 4, SEE CONDIM
+!
+      DOUBLE PRECISION TRANSF_COEF(2)
+!
 !-----------------------------------------------------------------------
 ! (7) STRINGS
 !-----------------------------------------------------------------------
