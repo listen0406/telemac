@@ -6,7 +6,7 @@
      & IKLE2,NELEM2,NELMAX2,NPOIN2,NPTFR,NPLAN,NETAGE,KLOG,TRANSF)
 !
 !***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
+! TELEMAC3D   V9P0
 !***********************************************************************
 !
 !brief    FILLS 'IFABOR' OF MESH3D.
@@ -91,7 +91,7 @@
 !     IF(TRANSF.EQ.1.OR.TRANSF.EQ.2.OR.TRANSF.EQ.3) THEN
 !
 !     WITH A FIXED PLANE THE VELOCITY MUST BE RECOMPUTED
-      IF(TRANSF.EQ.1.OR.TRANSF.EQ.2) THEN
+      IF(TRANSF.EQ.1.OR.TRANSF.EQ.2.OR.TRANSF.EQ.4) THEN
         LOC = 1
       ELSEIF(TRANSF.EQ.0.OR.TRANSF.EQ.3.OR.TRANSF.EQ.5) THEN
         LOC = 2

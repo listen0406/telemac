@@ -131,6 +131,40 @@ ZSTAR%R(5)=0.8D0
 \label{fig:mesh_transf2}
 \end{figure}
 
+In order to refine the mesh near the bottom or the free surface without any user
+Fortran implementation, the keyword \telkey{MESH TRANSFORMATION} can be set to
+4.
+In this case, a tanh profile is used to define the thickness of the sigma
+layers, for which the equation is given by:
+\begin{equation}
+\sigma_k = \frac{\tanh{\left((d_{bed}+d_{surf})\frac{k}{N-1}-d_{bed}\right)}+\tanh{\left(d_{bed}\right)}}{\tanh{\left(d_{bed}\right)}+\tanh{\left(d_{surf}\right)}}
+\end{equation}
+
+Here, $\sigma_k$ is the normalized distance from the bottom for node $k$ above the
+bottom, $N$ is the number of horizontal planes, and $d_{bed}$ and $d_{surf}$ are
+the mesh stretching coefficients for respectively the near bottom and the
+near surface region, which are given by the keyword
+\telkey{MESH TRANSFORMATION COEFFICIENTS} (default = 1.83;1.83),
+with 2 reals separated by a semicolon (;).
+These coefficients must be larger than zero. Higher values of these coefficients
+leads to a stronger refinement of the vertical mesh.
+The effect of these coefficients is shown in Figure \ref{fig:mesh_transf4} for
+mesh stretching near the bottom.
+Mesh stretching near the free surface works in a similar way.
+
+\begin{figure}[H]%
+\begin{center}
+%
+  \includegraphics[width=\textwidth]{./graphics/mesh_transformation4}
+%
+\end{center}
+\caption
+[Effect of the \telkey{MESH TRANSFORMATION COEFFICIENTS}]
+{Effect of the \telkey{MESH TRANSFORMATION COEFFICIENTS} keyword
+(1$^{\rm{st}}$ coefficient for the near bottom).}
+\label{fig:mesh_transf4}
+\end{figure}
+
 In order to better represent the densimetric stratification areas
 (thermoclines, halocline and/or outfall), prescribing a maximum number of
 horizontal "levels" (particularly those where the gradients are the highest) is
