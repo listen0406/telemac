@@ -2542,7 +2542,7 @@ RUBRIQUE1 =
 'VERTICAL';'';''
 NIVEAU = 2
 AIDE =
-'Coefficients de transformation du maillage 
+'Coefficients de transformation du maillage
 (qui doivent etre superieurs a 0).
 Le premier determine le maillage vertical s etirant a proximite du
 fond, le second l etirement vertical pres de la surface libre.
