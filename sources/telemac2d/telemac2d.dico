@@ -2581,7 +2581,7 @@ AIDE1 =
 'One integer per liquid boundary is given.
 Possible choices are:
 \begin{itemize}
-\item 0: Not a soft boundary ,
+\item 0: Not a soft boundary,
 \item 1: Method 1. Proportional to the speed,
 \item 2: Method 2. Proportional to the square of speed.
 \end{itemize}'
