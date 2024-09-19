@@ -1,6 +1,9 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
+TELEMAC-2D/TELEMAC-3D: fix wrong place to call user Fortran for sources
+when dealing with flowrates or tracers
+
 TELEMAC-2D: add new section in documentation 'Option 2: Generic weirs'
 
 PYTHON: executing run_telfile.py without arguments now displays information

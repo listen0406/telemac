@@ -5,7 +5,7 @@
      &( TIME , I , ITRAC )
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   07/10/2011
+! TELEMAC2D   V9P0
 !***********************************************************************
 !
 !brief    PRESCRIBES THE TRACER VALUES AT THE SOURCES.
@@ -109,10 +109,10 @@
 !       GLOBAL NUMBER OF SOURCE I IS ISCE(I) IN TELEMAC-2D
         TRSCE = TSCE(I,ITRAC)
 !
-        ! USER UPDATE OF VALUE
-        CALL USER_TRSCE(TIME, I, ITRAC, TRSCE)
-!
       ENDIF
+!
+      ! USER UPDATE OF VALUE
+      CALL USER_TRSCE(TIME,I,ITRAC,TRSCE)
 !
 !-----------------------------------------------------------------------
 !
