@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-2D/TELEMAC-3D: fix wrong place to call user Fortran for sources
+when dealing with flowrates or tracers
+
 TELEMAC-3D: new option for MESH TRANSFORMATION (= 4) for specifying sigma
 coordinates with a zooming factor near the bottom and near the free surface
 
