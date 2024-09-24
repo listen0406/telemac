@@ -35,7 +35,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF
-      USE DECLARATIONS_TOMAWAC, ONLY : ST0,MESH,IELM2,
+      USE DECLARATIONS_TOMAWAC, ONLY : ST0, ST1, MESH,IELM2,
      &   PI,F1,RAISF,LIMIT_REF_VEL, ALPHA_F, ALPHA_THETA,TRA40
 
       IMPLICIT NONE
@@ -71,8 +71,8 @@
       
       !TODO, it would be better to calculate this variable once and store it
       !This variable is used also in radiat.f, diffrac.f, cormat.f and iniphy.f
-      CALL VECTOR(ST0,'=','MASBAS          ',IELM2,1.D0,ST0,
-     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+      CALL VECTOR(ST0,'=','MASBAS          ',IELM2,1.D0,ST1,
+     &            ST1,ST1,ST1,ST1,ST1,MESH,.FALSE.,ST1,ASSPAR=.TRUE.)
       CALL OV('X=1/Y   ', X=ST0%R, Y=ST0%R, DIM1=NPOIN2)
 
       CTMP=>TRA40
