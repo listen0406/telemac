@@ -923,6 +923,128 @@
       RETURN
       END SUBROUTINE OUTHIST_END
 
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!                         COPY ROUTINES
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+!                   *******************
+                    SUBROUTINE COPY_ARR &
+!                   *******************
+!
+      (DATAIN,DATAOUT,MASKARR,NRCOPY)
+!
+!***********************************************************************
+! BIEF
+!***********************************************************************
+!
+!>@brief    Copies data to an array, eliminating masks
+!
+!history WA BREUGEM (IMDC)
+!+        1/09/2020
+!+
+!+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!>@param[in]     DATAIN  Input data
+!>@param[in,out] DATAOUT Output data
+!>@param[in]     MAKSARR Mask to apply to the data
+!>@param[in]     NRCOPY  Number of copies that need to be made of the
+!                        data
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      DOUBLE PRECISION, DIMENSION(:), INTENT(IN) :: DATAIN
+      DOUBLE PRECISION, DIMENSION(:), INTENT(INOUT) :: DATAOUT
+      LOGICAL, DIMENSION(:),INTENT(IN) :: MASKARR
+      INTEGER, INTENT(IN) :: NRCOPY
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER I,J,N
+!
+!-----------------------------------------------------------------------
+!
+      N = 1
+      DO J=1,NRCOPY
+        DO I=1,SIZE(DATAIN)
+          IF(MASKARR(I)) THEN
+            DATAOUT(N) = DATAIN(I)
+            N = N + 1
+          ENDIF
+        ENDDO
+      ENDDO
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE COPY_ARR
+
+!                   ***********************
+                    SUBROUTINE COPY_ARR_INT &
+!                   ***********************
+!
+      (DATAIN,DATAOUT,MASKARR,NRCOPY,IS3D)
+!
+!***********************************************************************
+! BIEF
+!***********************************************************************
+!
+!>@brief    Copies data to an array, eliminating masks
+!
+!history WA BREUGEM (IMDC)
+!+        1/09/2020
+!+
+!+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!>@param[in]     DATAIN  Input data
+!>@param[in,out] DATAOUT Output data
+!>@param[in]     MAKSARR Mask to apply to the data
+!>@param[in]     NRCOPY  Number fo copies that need to be made of the
+!                        data
+!>@param[in]     IS3D (optional) If true, each layer gets a new number
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, DIMENSION(:), INTENT(IN) :: DATAIN
+      INTEGER, DIMENSION(:), INTENT(INOUT) :: DATAOUT
+      LOGICAL, DIMENSION(:), INTENT(IN) :: MASKARR
+      INTEGER, INTENT(IN) :: NRCOPY
+      LOGICAL, OPTIONAL, INTENT(IN) :: IS3D
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER I,N,J,NPOIN,NRADD
+!
+!-----------------------------------------------------------------------
+!
+      N = 1
+      NPOIN = SIZE(DATAIN)
+      NRADD = 0
+      IF(PRESENT(IS3D)) THEN
+        IF(IS3D) THEN
+          NRADD = NPOIN
+        ENDIF
+      ENDIF
+      DO J=1,NRCOPY
+        DO I=1,NPOIN
+          IF(MASKARR(I)) THEN
+            DATAOUT(N) = DATAIN(I)+ (J-1)*NRADD
+            N = N + 1
+          ENDIF
+        ENDDO
+      ENDDO
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE COPY_ARR_INT
+
+
 !=======================================================================
 
       END MODULE OUT_HISTORY

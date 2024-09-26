@@ -19,7 +19,12 @@ FORTRAN FILE                    = 'user_fortran-flex1'
 BOUNDARY CONDITIONS FILE        = geo_wind_txy.cli
 GEOMETRY FILE                   = geo_wind_txy.slf
 RESULTS FILE                    = r2d_wind_txy1.slf
-PREVIOUS COMPUTATION FILE       = ini_wind_txy.slf
+PREVIOUS COMPUTATION FILE       = ini_wind_txy.slf #
+/Here, BINARY DATA FILE 2 is used, rather than 
+/BINARY ATMOSPHERIC DATA FILE, because the former is not 
+/split in parallel in PARTEL, whereas the later is.
+/In order to use spatial interpolation in the subroutine
+/find_variable.f, it is necessary that PARTEL is not used.
 BINARY DATA FILE 2              = atm_wind_flex.slf
 BINARY DATA FILE 2 FORMAT       = SERAFIN
 /

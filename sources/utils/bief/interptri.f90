@@ -25,8 +25,7 @@
 !----------------------------------------------------------------------
       PRIVATE
 
-      PUBLIC :: INTERPDATA, INTERP_POINT_PREPARE, INTERP_POINT, &
-        COPY_ARR, COPY_ARR_INT
+      PUBLIC :: INTERPDATA, INTERP_POINT_PREPARE, INTERP_POINT
 
       SAVE
 
@@ -215,7 +214,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,I1,I2,I3
+      INTEGER I,I1,I2,I3,N
       DOUBLE PRECISION, DIMENSION(NRPOINTS) :: TEMP_ARR
       DOUBLE PRECISION COSDIR,SINDIR
       DOUBLE PRECISION, PARAMETER :: PI = 4.D0 * ATAN( 1.D0 )
@@ -227,6 +226,7 @@
       DATA_OUT = 0.D0
 
       ! Loop over all coordinates
+      N = 0
       DO I=1,NRPOINTS
         I1 = INTVAR%POINTLIST(I,1)
         I2 = INTVAR%POINTLIST(I,2)
@@ -235,8 +235,9 @@
         ! Check for valid point
         IF(I1.GT.0 .AND. I2.GT.0 .AND. I3.GT.0) THEN
         ! Perform interpolation by matrix vector product
+          N = N+1
           IF (.NOT.ISDIR) THEN
-            TEMP_ARR(I) = INTVAR%WEIGHTS(I,1)*DATA_IN(I1) +  &
+            TEMP_ARR(N) = INTVAR%WEIGHTS(I,1)*DATA_IN(I1) +  &
                           INTVAR%WEIGHTS(I,2)*DATA_IN(I2) +  &
                           INTVAR%WEIGHTS(I,3)*DATA_IN(I3)
           ELSE
@@ -246,13 +247,13 @@
             SINDIR = INTVAR%WEIGHTS(I,1)*SIN(DEGRAD*DATA_IN(I1)) +  &
                      INTVAR%WEIGHTS(I,2)*SIN(DEGRAD*DATA_IN(I2)) +  &
                      INTVAR%WEIGHTS(I,3)*SIN(DEGRAD*DATA_IN(I3))
-            TEMP_ARR(I) = RADDEG*ATAN2(SINDIR,COSDIR)
+            TEMP_ARR(N) = RADDEG*ATAN2(SINDIR,COSDIR)
           ENDIF
         ENDIF
       ENDDO
-      ! Copy data to right array
-      CALL COPY_ARR(TEMP_ARR,DATA_OUT,INTVAR%MASKARR,1)
-!
+
+
+
 !-----------------------------------------------------------------------
 !
       RETURN
@@ -415,127 +416,7 @@
 !
       RETURN
       END SUBROUTINE TRI_AREA
-      
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!                         COPY ROUTINES
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-!                   *******************
-                    SUBROUTINE COPY_ARR &
-!                   *******************
-!
-      (DATAIN,DATAOUT,MASKARR,NRCOPY)
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!>@brief    Copies data to an array, eliminating masks
-!
-!history WA BREUGEM (IMDC)
-!+        1/09/2020
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     DATAIN  Input data
-!>@param[in,out] DATAOUT Output data
-!>@param[in]     MAKSARR Mask to apply to the data
-!>@param[in]     NRCOPY  Number of copies that need to be made of the
-!                        data
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      DOUBLE PRECISION, DIMENSION(:), INTENT(IN) :: DATAIN
-      DOUBLE PRECISION, DIMENSION(:), INTENT(INOUT) :: DATAOUT
-      LOGICAL, DIMENSION(:),INTENT(IN) :: MASKARR
-      INTEGER, INTENT(IN) :: NRCOPY
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      INTEGER I,J,N
-!
-!-----------------------------------------------------------------------
-!
-      N = 1
-      DO J=1,NRCOPY
-        DO I=1,SIZE(DATAIN)
-          IF(MASKARR(I)) THEN
-            DATAOUT(N) = DATAIN(I)
-            N = N + 1
-          ENDIF
-        ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!
-      RETURN
-      END SUBROUTINE COPY_ARR
-
-!                   ***********************
-                    SUBROUTINE COPY_ARR_INT &
-!                   ***********************
-!
-      (DATAIN,DATAOUT,MASKARR,NRCOPY,IS3D)
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!>@brief    Copies data to an array, eliminating masks
-!
-!history WA BREUGEM (IMDC)
-!+        1/09/2020
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     DATAIN  Input data
-!>@param[in,out] DATAOUT Output data
-!>@param[in]     MAKSARR Mask to apply to the data
-!>@param[in]     NRCOPY  Number fo copies that need to be made of the
-!                        data
-!>@param[in]     IS3D (optional) If true, each layer gets a new number
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      INTEGER, DIMENSION(:), INTENT(IN) :: DATAIN
-      INTEGER, DIMENSION(:), INTENT(INOUT) :: DATAOUT
-      LOGICAL, DIMENSION(:), INTENT(IN) :: MASKARR
-      INTEGER, INTENT(IN) :: NRCOPY
-      LOGICAL, OPTIONAL, INTENT(IN) :: IS3D
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      INTEGER I,N,J,NPOIN,NRADD
-!
-!-----------------------------------------------------------------------
-!
-      N = 1
-      NPOIN = SIZE(DATAIN)
-      NRADD = 0
-      IF(PRESENT(IS3D)) THEN
-        IF(IS3D) THEN
-          NRADD = NPOIN
-        ENDIF
-      ENDIF
-      DO J=1,NRCOPY
-        DO I=1,NPOIN
-          IF(MASKARR(I)) THEN
-            DATAOUT(N) = DATAIN(I)+ (J-1)*NRADD
-            N = N + 1
-          ENDIF
-        ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!
-      RETURN
-      END SUBROUTINE COPY_ARR_INT
 
 
       END MODULE INTERPTRI

@@ -16,6 +16,23 @@
 !+
 !+        If no optional parameter is given, the last record is chosen.
 !+
+!+        It is possible to use this routine to read data on a different 
+!+        mesh. These data are then interpolated automatically using 
+!+        linear interpolation. For nodes that are outside the data mesh,
+!+        nearest neighbour interpolation is used. 
+!+        In order to use this functionality, one needs to add the
+!+        optional input arguments FILEOBJ and MESH. Note that this works
+!+        only for variables that change in time.
+!+
+!+        In the default version, find_variable reads the data at the time step
+!+        before and after the requested time each time it is called.
+!+        This can lead to very large IO making calculation inefficient,
+!+        There is the option to store the data being read, such that IO is only
+!+.       performed when the requested time is past the lat read time step.
+!+        In order for this to work, one needs
+!+        to add the optional input argument FILEOBJ.
+!+
+!+
 !+        Accepted formats so far: 'SERAFIN ', 'SERAFIND', 'MED     '
 !
 !history  Y. AUDOUIN (EDF LAB, LNHE)
@@ -48,7 +65,7 @@
 
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, ONLY : DATE_MJD2SEC, BIEF_FILE, BIEF_MESH, MAXFILEVAR
+      USE BIEF, ONLY : DATE_MJD2SEC, BIEF_FILE, BIEF_MESH
       USE FIND_VARIABLE_ROUTINES
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
