@@ -6114,7 +6114,7 @@ RUBRIQUE =
 RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
 NIVEAU = 1
-AIDE = 'Fichier texte au format DAT de Salome avec les coordonnes
+AIDE = 'Fichier texte au format DAT de Salome avec les coordonnees
 des spectres a ecrire.'
 AIDE1 = 'Text file following the DAT format of Salome with the
 coordinates of the spectra to output.'
@@ -6133,7 +6133,7 @@ RUBRIQUE =
 RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'INPUT';'BOUNDARY CONDITION FILE'
 NIVEAU = 1
-AIDE = 'Fichier texte au format DAT de Salome avec les coordonnes
+AIDE = 'Fichier texte au format DAT de Salome avec les coordonnees
 des spectres qui vont etre impose en conditions limites.'
 AIDE1 = 'Text file following the DAT format of Salome with the
 coordinates of the spectra that will be imposed on the boundary.
@@ -6415,9 +6415,9 @@ RUBRIQUE = 'INTERNAL'
 RUBRIQUE1 = 'INTERNAL'
 NIVEAU = 0
 AIDE =
-'Avec cette option partel ne genereras non plus un fichier (GEO/CLI/PAR)
-par processeur mais une concatnation de ceux-ci, ainsi qu''un fichier
-d''index associ. Ainsi plutot que d''avoir 3P fichiers, il n''y en a
+'Avec cette option partel ne genereras plus un fichier (GEO/CLI/PAR)
+par processeur mais une concatenation de ceux-ci, ainsi qu''un fichier
+d''index associe. Ainsi plutot que d''avoir 3P fichiers, il n''y en a
 plus que 6.'
 AIDE1 =
 'With this option partel no more generates a file (GEO/CLI/PAR) per
