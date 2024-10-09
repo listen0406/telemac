@@ -12,7 +12,6 @@ FICHIER DES RESULTATS               : sortie_gar.slf
 /----------------------------------------------------------------------/ 
 TITRE = 'CAS GARONNE'     
 /         
-SUITE DE CALCUL : OUI
 REMISE A ZERO DU TEMPS : OUI
 FICHIER DU CALCUL PRECEDENT :
 '../input_data/r2d_garonne_reprise_zonal.slf'
@@ -43,7 +42,6 @@ ORDRE DU TIR INITIAL POUR H : 1
 BANCS DECOUVRANTS = OUI	
 OPTION DE TRAITEMENT DES BANCS DECOUVRANTS = 1 	
 BILAN DE MASSE : OUI 
-VALIDATION : NON                                         
 DEBITS IMPOSES = 5300.;0.
 COURBES DE TARAGE = 0;1
 FICHIER DES COURBES DE TARAGE = '../input_data/Tarage-Reole.txt'
