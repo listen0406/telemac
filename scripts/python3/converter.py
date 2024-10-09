@@ -30,7 +30,6 @@ from pretel.convert_to_bnd import generate_bnd, generate_bnd_parser
 from pretel.generate_atm import generate_atm, generate_atm_parser
 from pretel.stbtel_refine import run_refine, stbtel_refine_parser
 from vvytel.report_class import Report
-from vvytel.xml2py import xml2py, xml2py_parser
 
 
 def report2xls_parser(subparser):
@@ -176,7 +175,6 @@ def main():
             'Conversion from MED to serafin double precision')
     subparser = stbtel_refine_parser(subparser)
     subparser = sis2gaia_parser(subparser)
-    subparser = xml2py_parser(subparser)
     subparser = extrac_ptraver_parser(subparser)
     subparser = convert_courlis_parser(subparser)
     subparser = report2xls_parser(subparser)
@@ -245,8 +243,6 @@ def main():
                    options.bnd_file, zone_gis_file=options.zone_gis_file)
     elif options.command == "sis2gaia":
         sis2gaia(options.sis_cas, options.gaia_cas)
-    elif options.command == "xml2py":
-        xml2py(options.input_file, options.out_file, options.skip)
     elif options.command == "extract_ptravers_res_to_geoc":
         extract_ptravers_res_to_geoc(\
             options.args,
