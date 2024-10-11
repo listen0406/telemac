@@ -6,12 +6,12 @@ r"""
 import string
 import sys
 from argparse import ArgumentParser
-from os import environ, path
+from os import path
 
 from mpi4py import MPI
 
 from execution.mascaret_cas import MascaretCas
-from execution.telemac_cas import TelemacCas
+from execution.telemac_cas import TelemacCas, get_dico
 from telapy.api.art import Artemis
 from telapy.api.masc import Mascaret, build_api_input
 from telapy.api.t2d import Telemac2d
@@ -102,7 +102,7 @@ def get_fortran_file(steering_file, module):
     @param steering_file Name of the steering file
     @param module Name of the module
     """
-    dico = path.join(environ['HOMETEL'], 'sources', module, module+'.dico')
+    dico = get_dico(module)
     cas = TelemacCas(steering_file, dico)
     fortran_file = cas.get('FORTRAN FILE', '')
 
@@ -115,11 +115,8 @@ def get_fortran_file(steering_file, module):
                 return None
             cpl_mods = cpl_with.lower().split(';')
             for cpl_mod in cpl_mods:
-                cpl_dico = path.join(environ['HOMETEL'],
-                                     'sources',
-                                     cpl_mod,
-                                     cpl_mod+'.dico')
-                cpl_steering_file = cas.get(cpl_mod.upper()+' STEERING FILE')
+                cpl_dico = get_dico(cpl_mod)
+                cpl_steering_file = cas.get(f'{cpl_mod.upper()} STEERING FILE')
                 # Some coupled module do not have a dictionary (nestor, waqtel)
                 if path.exists(cpl_dico):
                     cpl_cas = TelemacCas(cpl_steering_file, cpl_dico)
