@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+PYTHON: remove the dicofile argument from TelApy module constructors and use
+telemac_cas.get_dico to retrieve the dictionary for each module.
+
 TELEMAC-3D: fix error message when wrong number of values of tracers at sources
 if coupling with GAIA and suspended sediments
 
