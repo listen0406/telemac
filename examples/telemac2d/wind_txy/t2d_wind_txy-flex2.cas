@@ -22,7 +22,7 @@ RESULTS FILE                    = r2d_wind_txy2.slf
 PREVIOUS COMPUTATION FILE       = ini_wind_txy.slf
 /Here, BINARY DATA FILE 2 is used, rather than
 /BINARY ATMOSPHERIC DATA FILE, because the former is not
-/split in parallel in PARTEL, whereas the later is.
+/split in parallel in PARTEL, whereas the latter is.
 /In order to use spatial interpolation in the subroutine
 /find_variable.f, it is necessary that PARTEL is not used.
 /The purpose of this test is to show that the updated

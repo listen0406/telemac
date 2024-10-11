@@ -219,6 +219,8 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_1_t2dgeo, _ = self.get_study_res('vnv_1:T2DGEO')
         res_vnv_1_t2dres, _ = self.get_study_res('vnv_1:T2DRES')
         res_vnv_3_t2dres, _ = self.get_study_res('vnv_3:T2DRES')
+        res_vnv_7_t2dres, _ = self.get_study_res('vnv_7:T2DRES')
+        res_vnv_9_t2dres, _ = self.get_study_res('vnv_9:T2DRES')
 
         vnv_plot2d('',
                    res_vnv_1_t2dgeo,
@@ -352,7 +354,50 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(15, 3),
                    fig_name='img/VelocityStreambintf')
 
+        #Find variable case
+
+        # Plotting FREE SURFACE at final time step
+        vnv_plot2d('FREE SURFACE',
+                   res_vnv_7_t2dres,
+                   record=-1,
+                   cbar_label='Free surface (m)',
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/FreeSurface07bintf')
+
+        # Plotting VELOCITY at final final time step
+        vnv_plot2d('VELOCITY',
+                   res_vnv_7_t2dres,
+                   record=-1,
+                   cbar_label='Velocity (m/s)',
+                   filled_contours=True,
+                   streamlines=True, streamlines_density=1,
+                   grid_resolution=[20, 50],
+                   fig_size=(15, 3),
+                   fig_name='img/VelocityStream07bintf')
+
+        # Plotting FREE SURFACE at final time step
+        vnv_plot2d('FREE SURFACE',
+                   res_vnv_9_t2dres,
+                   record=-1,
+                   cbar_label='Free surface (m)',
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/FreeSurface09bintf')
+
+        # Plotting VELOCITY at final final time step
+        vnv_plot2d('VELOCITY',
+                   res_vnv_9_t2dres,
+                   record=-1,
+                   cbar_label='Velocity (m/s)',
+                   filled_contours=True,
+                   streamlines=True, streamlines_density=1,
+                   grid_resolution=[20, 50],
+                   fig_size=(15, 3),
+                   fig_name='img/VelocityStream09bintf')
         # Closing files
         res_vnv_1_t2dres.close()
         res_vnv_1_t2dgeo.close()
         res_vnv_3_t2dres.close()
+        res_vnv_7_t2dres.close()
+        res_vnv_9_t2dres.close()
