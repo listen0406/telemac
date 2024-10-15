@@ -15,8 +15,6 @@
 !history  alexander breugem
 !+        11/10/20
 !
-
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| TAUX3          |<->| WORK TABLE
 !| F              |<->| DIRECTIONAL SPECTRUM
@@ -31,16 +29,12 @@
      &   STRIA, XDTBRK,NDTBRK, XK, STSTOT, XKMOY,USOLD,USNEW,
      &   VEGETATION, POROUS, SDSCU, PROINF, LT,
      &   AMORP, T3_01,T3_02,CF,CG, DISSIP_BREAK
-
-
 !
-
       USE INTERFACE_TOMAWAC, EX_SMALLSCALEBWC => SMALLSCALEBWC
 !
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-!
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -56,7 +50,6 @@
       DOUBLE PRECISION :: SOMME, DTN
       DOUBLE PRECISION, DIMENSION(:,:,:), POINTER :: TSTOT
       LOGICAL :: FIRST_LOOP, SECOND_LOOP
-
 !
 !-----------------------------------------------------------------------
 
@@ -72,9 +65,7 @@
         IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE LIMIT_BY_DEP'
       ENDIF
 
-
 !======================================================================
-
 !
 !     1.0 SMALL SCALE PROCESSES IN ONE LOOP
 !     --------------------------
@@ -84,7 +75,6 @@
      &  VEGETATION.OR.POROUS).AND..NOT.PROINF).OR.(SDSCU.EQ.2)
       SECOND_LOOP = .NOT.PROINF.AND.
      &  (SBREK.EQ.10.OR.STRIA.EQ.10.OR.SDSCU.EQ.20)
-
 
       IF(FIRST_LOOP) THEN
 !
@@ -230,12 +220,7 @@
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QPOROS'
           ENDIF
 !
-!======================================================================
-!VBA PRISE EN COMPTE VEGETATION
-!======================================================================
-!
-!
-!         1.9 UPDATES THE SPECTRUM - TAKES THE BREAKING SOURCE TERM
+!     1.9 UPDATES THE SPECTRUM - TAKES THE BREAKING SOURCE TERM
 !             INTO ACCOUNT (EXPLICIT EULER SCHEME)
 !         ---------------------------------------------------------
 !

@@ -10,12 +10,8 @@
 !
 !brief    frequency for wave breaking processes
 !
-!
-!
 !history  alexander breugem
 !+        11/10/20
-!
-
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| TAUX3          |<->| WORK TABLE
@@ -33,7 +29,6 @@
       USE DECLARATIONS_TOMAWAC, ONLY : CBAJ, DEBUG, IFRBJ, IFRTG,
      &                             IFRRO, IFRIH, SBREK,   FMOY
       IMPLICIT NONE
-!
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

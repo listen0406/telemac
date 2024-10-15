@@ -8,28 +8,6 @@
 !brief    SPECIFIES AN ANALYTICAL TIDE :
 !+                WATER LEVEL AND CURRENT SPEED ARE VARIABLE IN TIME.
 !
-!history
-!+
-!+        V5P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        08/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
 !history  J-M HERVOUET (EDF R&D, LNHE)
 !+        23/01/20103
 !+        V6P3
@@ -49,7 +27,6 @@
 !| ZM1            |-->| DEPTH AT TIME TM1, AT THE MESH POINTS
 !| ZM2            |-->| DEPTH AT TIME TM2, AT THE MESH POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_ANAMAR => ANAMAR
       IMPLICIT NONE

@@ -11,8 +11,6 @@
 !brief    COMPUTES THE CONTRIBUTION OF THE NON-LINEAR
 !+                INTERACTIONS SOURCE TERM (FREQUENCY TRIADS).
 !
-
-
 !history  W.A.Breugem
 !+        23/12/2022
 !+        V6P1

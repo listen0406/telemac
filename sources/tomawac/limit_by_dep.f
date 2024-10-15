@@ -13,8 +13,6 @@
 !history  alexander breugem
 !+        21/11/23
 !
-
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| TAUX3          |<->| WORK TABLE
 !| F              |<->| DIRECTIONAL SPECTRUM
@@ -31,7 +29,6 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-!
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

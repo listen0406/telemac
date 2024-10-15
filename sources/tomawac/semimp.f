@@ -14,19 +14,7 @@
 !brief    SOLVES THE INTEGRATION STEP OF THE SOURCE TERMS USING
 !+                A SCHEME WITH VARIABLE DEGREE OF IMPLICITATION.
 !
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  E.G.RENOU (EDF), G.MATTAROLO (EDF)
+!     history  E.G.RENOU (EDF), G.MATTAROLO (EDF)
 !+        12/05/2011
 !+        V6P1
 !+   MODIFIED: integration of new source terms, developed by
@@ -38,12 +26,7 @@
 !+     - calls to subroutines QWINDL, QWIND3, QMOUT2, QNLIN2,
 !+       QNLIN3
 !
-!history  G.MATTAROLO (EDF - LNHE)
-!+        27/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
-!history  U.H.MERKEL
+!     history  U.H.MERKEL
 !+        27/06/2012
 !+        V6P2
 !+   Renamed SUM to SOMME, due to NAG compiler

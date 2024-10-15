@@ -26,12 +26,6 @@
 !+        09/2010
 !+        V6P0
 !+
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        27/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BETAN          |<--| WORK TABLE
 !| BETAO          |<--| WORK TABLE

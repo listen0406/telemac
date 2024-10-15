@@ -20,12 +20,6 @@
 !+        09/2010
 !+        V6P0
 !+
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        23/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
 !history  J-M HERVOUET (EDF/LNHE)
 !+        23/12/2012
 !+        V6P3

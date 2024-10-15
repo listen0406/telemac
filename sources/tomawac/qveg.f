@@ -91,7 +91,6 @@
 !
 !     TAKES THE SOURCE TERM INTO ACCOUNT
 !
-
       !Abr: the loops are now vectorized. for this test, this leads to the largest speedup
       !I made another version, where the spectral updating is indside the INPOLY statement
       !This might be faster in  case the vegetated areas are small

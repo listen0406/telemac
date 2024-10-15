@@ -12,7 +12,6 @@
 !+               (BY COMPUTING THE ARC TANGENT OF THE MEAN SINE AND
 !+                COSINE). THE RESULT IS IN RADIANS.
 !
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
 !| NF             |-->| NUMBER OF FREQUENCIES
@@ -96,8 +95,6 @@
           IF(TETAP(IP).LT.0.D0) TETAP(IP)=TETAP(IP)+DEUPI
         ENDIF
       ENDDO                     ! IP
-
-
 !
 !-----------------------------------------------------------------------
 !

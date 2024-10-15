@@ -17,11 +17,6 @@
 !+       E. GAGNAIRE-RENOU for solving new source terms models.
 !
 !history  G.MATTAROLO (EDF - LNHE)
-!+        20/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
-!history  G.MATTAROLO (EDF - LNHE)
 !+        25/06/2012
 !+        V6P2
 !+   Declaration of new keywords for representing diffraction

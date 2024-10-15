@@ -18,9 +18,6 @@
 !            Limiters for spectral propagation velocities in SWAN. 
 !            Ocean Modelling, 70, 85-102.
 !
-!
-!
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NPOIN2              |-->| NR OF POINTS IN THE MESH
 !| NDIRE               |-->| NR OF DIRECTIONS
@@ -29,8 +26,6 @@
 !| CT                  |-->| VELOCITY IN THETA DIRECTION
 !| CF                  |-->| VELOCITY IN F DIRECTION
 !| IFF                 |-->| FREQUENCY BIN
-
-
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
@@ -115,7 +110,6 @@
 !     LIMTER FOR CURRENT INDUCED REFRACTION
 !-----------------------------------------------------------------------
 
-
       IF (LIMIT_CF) THEN
         !DETERMINE MAXIMUM CELERITY
         DO IP=1,NPOIN2
@@ -132,8 +126,6 @@
           ENDDO
         ENDDO
       ENDIF
-
-!
 !
       RETURN
       END

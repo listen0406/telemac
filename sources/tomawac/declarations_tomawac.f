@@ -18,18 +18,6 @@
 !+        V6P0
 !+   D. VIOLEAU, LEAD FOR EDF
 !
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
 !history  G.MATTAROLO (EDF)
 !+        16/05/2011
 !+        V6P1
@@ -995,7 +983,6 @@
 !
       INTEGER NPOIN3
 !
-!GM V6P1 - NEW SOURCE TERMS
 !> @brief
 ! declaration for QNL4 - MDIA method
       INTEGER, PARAMETER :: MDIA = 4
@@ -1038,7 +1025,6 @@
 !> @brief
 ! declaration for QNL4 - GQM method
       DOUBLE PRECISION F_COEF(DIMBUF), F_PROJ(DIMBUF), TB_SCA(DIMBUF)
-!GM Fin
 !
 !V6P2 Diffraction
 !> @brief NAME

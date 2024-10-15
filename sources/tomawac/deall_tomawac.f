@@ -9,7 +9,6 @@
 !
 !brief    DEALLOCATES MEMORY.
 !
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -294,7 +293,6 @@
 !
       CALL BIEF_DEALLOBJ(SIAGNL)
 !
-!GM V6P1 - NEW SOURCE TERMS
 !............MDIA method
 !
       DEALLOCATE(XLAMDI)
@@ -316,7 +314,6 @@
       DEALLOCATE(IDCONF)
 !
 !.......END NON LINEAR INTERACTIONS
-!GM Fin
 !
 !.......RELATIVE SPECTRUM ->  ABSOLUTE SPECTRUM (TRANSF)
 !
