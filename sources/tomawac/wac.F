@@ -266,7 +266,6 @@
               CPL_WAC_DATA%VSTW => VSTW
               CPL_WAC_DATA%WSTW => WSTW
               CPL_WAC_DATA%ZTELW => ZTELW
-    !          CPL_WAC_DATA%NZW = NPLAN
               CPL_WAC_DATA%WIPW => WIPW
               CPL_WAC_DATA%FDXW => FDXW
               CPL_WAC_DATA%FDYW => FDYW

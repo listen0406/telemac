@@ -2,7 +2,7 @@
       SUBROUTINE QBREK10
 !     ******************
 !
-     & (F     , FCAR  , VARIAN, NF    , NPLAN , NPOIN2, DT)
+     & (F     , FCAR  , VARIAN, NF    , NDIRE , NPOIN2, DT)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   23/06/2011
@@ -37,7 +37,7 @@
 !|                |   | BREAKING WAVE HEIGHT
 !| IQBBJ          |-->| SELECTED QB COMPUTATION METHOD FOR BJ MODEL
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
 !| VARIAN         |-->| SPECTRUM VARIANCE
@@ -55,8 +55,8 @@
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER, INTENT(IN)            :: NF, NPLAN, NPOIN2
-      DOUBLE PRECISION, INTENT(INOUT)   :: F(NPOIN2,NPLAN,NF)
+      INTEGER, INTENT(IN)            :: NF, NDIRE, NPOIN2
+      DOUBLE PRECISION, INTENT(INOUT)   :: F(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2),FCAR(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: DT
 !
@@ -124,7 +124,7 @@
 !     """"""""""""""""""""""""""""""""
         IF (UPDATE) THEN
           DO IFF = 1,NF
-            DO JP = 1,NPLAN
+            DO JP = 1,NDIRE
               F(IP,JP,IFF) = F(IP,JP,IFF)*BETABR(IP)
             ENDDO ! JP
           ENDDO ! IFF
