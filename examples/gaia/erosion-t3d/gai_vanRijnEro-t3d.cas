@@ -1,0 +1,51 @@
+/----------------------------------------------------------------------/
+/ FILES
+/----------------------------------------------------------------------/
+ BOUNDARY CONDITIONS FILE : 'vanRijnEro_5cm.cli'   
+ GEOMETRY FILE            : 'vanRijnEro_5cm.geom'
+ RESULTS FILE             : 'gai_vanRijnEro-t3d.slf'
+/----------------------------------------------------------------------/
+/ OUTPUTS                                                              /
+/----------------------------------------------------------------------/
+ VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H,B,N,P,E,1A1,1ES'
+ MASS-BALANCE : YES
+/----------------------------------------------------------------------/
+/ GENERAL OPTIONS                                  
+/----------------------------------------------------------------------/ 
+ TITLE : 'Rouse profile with GAIA (Coupled with TELEMAC3D)'
+/----------------------------------------------------------------------/
+/  PHYSICAL OPTIONS
+/----------------------------------------------------------------------/
+ CLASSES TYPE OF SEDIMENT    : NCO
+ CLASSES SEDIMENT DIAMETERS  : 0.00023
+ CLASSES SEDIMENT DENSITY    : 2650.0
+/CLASSES SETTLING VELOCITIES : 0.007
+/ Q= 0.0601 m3s-1 S = 70.8 kghr-1 dry weight, depth=0.216m, width = 0.5m
+/ so conc at boundary = Q div S  = 0.3272 kgm3-1
+ PRESCRIBED SUSPENDED SEDIMENTS CONCENTRATION VALUES = 0.0;0.0
+/
+ NUMBER OF LAYERS FOR INITIAL STRATIFICATION : 1
+ LAYERS INITIAL THICKNESS    : 0.2D0
+ SEDIMENT SLIDE = YES
+ FRICTION ANGLE OF THE SEDIMENT = 30.0
+ SLOPE EFFECT = YES
+ LAYERS NON COHESIVE BED POROSITY = 0.44
+ SKIN FRICTION CORRECTION : 2
+/
+ SUSPENSION FOR ALL SANDS = YES
+ SUSPENSION TRANSPORT FORMULA FOR ALL SANDS = 3 /van rijn
+/ SETTLING LAG = yes
+ BED LOAD FOR ALL SANDS = no
+/ BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 7 /van rijn
+/
+/----------------------------------------------------------------------/
+/ NUMERICAL OPTIONS
+/----------------------------------------------------------------------/
+ SCHEME FOR ADVECTION OF SUSPENDED SEDIMENTS = 13
+ SCHEME OPTION FOR ADVECTION OF SUSPENDED SEDIMENTS = 1
+ ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY : 1 / SET_DIF scheme
+/----------------------------------------------------------------------/
+&ETA
+&FIN
+
+
