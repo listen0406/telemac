@@ -381,8 +381,9 @@ FILE}.
 \label{sec:previousfile}
 
 It is a \telemac{3D} result file which is used for initializing a new
-computation. In order to activate the optional use of that file, the keyword
-\telkey{COMPUTATION CONTINUED} should be activated (default = NO).
+computation.
+%In order to activate the optional use of that file, the keyword
+%\telkey{COMPUTATION CONTINUED} should be activated (default = NO).
 In order to specify the
 previous computation file, its name should be stated through the keyword:
 \telkey{PREVIOUS COMPUTATION FILE}. The initial conditions of the new
@@ -394,9 +395,9 @@ The whole set of data from the steering file is read and it
 makes possible to redefine or amend the variables (time step, turbulence model,
 addition or deletion of a tracer\dots).
 
-A computation can also be initialized from a \telemac{2D} result. In order to
-activate that option, the \telkey{2D CONTINUATION} keyword
-should be validated (default = NO).
+A computation can also be initialized from a \telemac{2D} result.
+%In order to activate that option, the \telkey{2D CONTINUATION} keyword
+%should be validated (default = NO).
 The \telemac{2D} result file should then be associated with
 the \telkey{FILE FOR 2D CONTINUATION FORMAT} keyword (default
 value: 'SERAFIN '), see subsection \ref{sec:binfile}.

@@ -1,10 +1,11 @@
 #!/usr/bin/python3
 """
-Function to convert a sisyphe steering file into a gaia steering file
+Function to convert a SISYPHE steering file into a GAIA steering file
 """
 
-from os import path, environ, remove
-from execution.telemac_cas import TelemacCas
+from os import path, remove
+
+from execution.telemac_cas import TelemacCas, get_dico
 
 
 def sis2gaia_parser(subparser):
@@ -15,11 +16,12 @@ def sis2gaia_parser(subparser):
 
     @returns (ArgumentParser)  The updated parser
     """
-    parser = subparser.add_parser("sis2gaia",
-                                  help="Conversion of the steering\
-                                   file from SISYPHE to GAIA")
-    parser.add_argument('sis_cas', help='Sisyphe steering file')
-    parser.add_argument('gaia_cas', help='Gaia steering file')
+    parser = subparser.add_parser(
+        "sis2gaia",
+        help="Conversion of a steering file from SISYPHE to GAIA",
+    )
+    parser.add_argument("sis_cas", help="SISYPHE steering file")
+    parser.add_argument("gaia_cas", help="GAIA steering file")
 
     return subparser
 
@@ -117,11 +119,9 @@ def sis2gaia(sis_cas_file, gaia_cas_file):
       'TETA'
                    ]
 
-    sis_dico = path.join(environ['HOMETEL'], 'scripts', 'pythons3',
-                         'data_manip', 'conversion', 'sisyphe.dico')
-    gaia_dico = path.join(environ['HOMETEL'], 'sources', 'gaia', 'gaia.dico')
+    sis_dico = path.join(path.dirname(__file__), 'sisyphe.dico')
+    gaia_dico = get_dico('gaia')
 
-    print(sis_cas_file, gaia_cas_file)
     sis_cas = TelemacCas(sis_cas_file, sis_dico)
 
     if path.exists(gaia_cas_file):
@@ -139,3 +139,4 @@ def sis2gaia(sis_cas_file, gaia_cas_file):
             gaia_cas.set(new_key, val)
 
     gaia_cas.write(gaia_cas_file)
+    print(f"Converted {sis_cas_file} to {gaia_cas_file}")

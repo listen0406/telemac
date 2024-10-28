@@ -18,43 +18,17 @@ from importlib import reload
 import numpy as np
 
 from execution.get import get_file_format
-from execution.telemac_cas import TelemacCas
+from execution.telemac_cas import TelemacCas, get_dico
 from telapy.tools.decode_range import decode_range
 from utils.exceptions import TelemacException
 from utils.polygon import is_in_polygon
 
-
-def get_dico(name):
-    """
-    Returns path to the dictionary associated with the short name (t2d, t3d...)
-    If HOMETEL is set the full path otherwise just the name
-
-    @param name (str) Short name of the module
-
-    @returns (str) Path to the dictionary
-    """
-    if name == "t2d":
-        module = "telemac2d"
-    elif name == "t3d":
-        module = "telemac3d"
-    elif name == "waq":
-        module = "waqtel"
-    elif name == "gaia":
-        module = "gaia"
-    else:
-        raise TelemacException("Unknow module short name: "+name)
-
-    hometel = os.getenv("HOMETEL")
-    if hometel is not None:
-        dico = os.path.join(os.getenv("HOMETEL"),
-                            "sources",
-                            module,
-                            module+".dico")
-    else:
-        dico = module+'.dico'
-
-    return dico
-
+module_short_names = {
+    "t2d": "telemac2d",
+    "t3d": "telemac3d",
+    "wac": "tomawac",
+    "art": "artemis",
+}
 
 class ApiModule():
     """The Generic Python class for TELEMAC-MASCARET APIs"""
@@ -62,26 +36,33 @@ class ApiModule():
     logger = logging.getLogger(__name__)
     _error = 0
 
-    def __init__(self, name, casfile,
-                 user_fortran,
-                 dicofile,
-                 lang, stdout,
-                 comm, recompile,
-                 code=None, log_lvl='INFO'):
+    def __init__(
+        self,
+        name,
+        casfile,
+        user_fortran,
+        lang,
+        stdout,
+        comm,
+        recompile,
+        code=None,
+        log_lvl="INFO",
+    ):
         """
-        Constructor for apiModule
+        Constructor for ApiModule
 
-        @param name (string) Name of the code (t2d, t3d, ...)
-        @param casfile (string) Name of the steering file
-        @param user_fortran (string) Name of the user Fortran
-        @param dicofile (string) Path to the dictionary
-        @param lang (int) Language for ouput (1: French, 2:English)
+        @param name (str) Name of the code (t2d, t3d, ...)
+        @param casfile (str) Name of the steering file
+        @param user_fortran (str) Name of the user Fortran
+        @param lang (int) Language for output (1: French, 2:English)
         @param stdout (int) Where to put the listing
         @param comm (MPI.Comm) MPI communicator
-        @param recompile (boolean) If true recompiling the API
-        @param code (string) For coupling
-        @param log_lvl (string) Logger level
+        @param recompile (bool) If true recompile the API
+        @param code (str) For coupling
+        @param log_lvl (str) Logger level
         """
+        if name not in module_short_names:
+            raise TelemacException(f"Unsupported API module name: {name}")
 
         self.name = name
 
@@ -191,7 +172,7 @@ class ApiModule():
         self.lang = lang
         self.stdout = stdout
         self.casfile = casfile
-        self.dicofile = dicofile
+        self.dicofile = get_dico(module_short_names[name])
         if comm is not None:
             self.fcomm = comm.py2f()
             self.ncsize = comm.Get_size()
@@ -225,7 +206,7 @@ class ApiModule():
             self.waqfile = None
         if self.waqfile == '':
             self.waqfile = None
-        self.waqdico = get_dico("waq")
+        self.waqdico = get_dico("waqtel")
         if self.waqfile is not None:
             self.waq_cas = TelemacCas(self.waqfile, self.waqdico)
 
@@ -272,7 +253,7 @@ class ApiModule():
     def error(self, value):
         """Detect errors
 
-        Overwright attribute setter to detect API errors.
+        Overwrite attribute setter to detect API errors.
         If :attr:`error` is not set null, an error is raised and the programme
         is terminated.
 
@@ -940,8 +921,8 @@ class ApiModule():
         """
         Retrieves all the values from a variable into a numpy array
 
-        @param varname (string) Name of the variable
-        @param values (np.array) Value for each index of the array
+        @param varname (str) Name of the variable
+        @param values (numpy.ndarray) Value for each index of the array
         @param block_index (int) Get block index in block variable
         """
         var_type = self.get_var_type(varname)
@@ -1070,7 +1051,7 @@ class ApiModule():
         @param jrange (int) Range for index j (second dimension)
         @param krange (int) Range for index k (third dimension)
 
-        @return (np.array) A numpy array containing the values
+        @return (numpy.ndarray) A numpy array containing the values
         """
         ndim = self.get_var_ndim(varname)
 
@@ -1402,7 +1383,8 @@ class ApiModule():
         # TODO: Handle blocks ?
         if ndim != 1:
             raise TelemacException(
-                "mpi_get only works with 1 dimension arrays")
+                "mpi_get only works with 1 dimension arrays"
+            )
 
         local_i = self.g2l(i)
 
@@ -1512,7 +1494,7 @@ class ApiModule():
         @param block_index (int) Get block index in block variable
         @param root (int) If given only root will have the full array
 
-        @returns (np.array) array on the gloabl mesh
+        @returns (numpy.ndarray) array on the gloabl mesh
         """
         from mpi4py import MPI
 
@@ -1567,7 +1549,7 @@ class ApiModule():
         Set the global arary given as argument over all the processors
 
         @param varname (str) Name of the variable
-        @param values (np.array) Array of size npoin_global contain the values
+        @param values (numpy.ndarray) Array of size npoin_global contain the values
         to set
         @param block_index (int) Get block index in block variable
         @param root (int) If given only root wil have the full array

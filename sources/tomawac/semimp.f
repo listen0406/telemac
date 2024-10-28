@@ -14,19 +14,7 @@
 !brief    SOLVES THE INTEGRATION STEP OF THE SOURCE TERMS USING
 !+                A SCHEME WITH VARIABLE DEGREE OF IMPLICITATION.
 !
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  E.G.RENOU (EDF), G.MATTAROLO (EDF)
+!     history  E.G.RENOU (EDF), G.MATTAROLO (EDF)
 !+        12/05/2011
 !+        V6P1
 !+   MODIFIED: integration of new source terms, developed by
@@ -38,12 +26,7 @@
 !+     - calls to subroutines QWINDL, QWIND3, QMOUT2, QNLIN2,
 !+       QNLIN3
 !
-!history  G.MATTAROLO (EDF - LNHE)
-!+        27/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
-!history  U.H.MERKEL
+!     history  U.H.MERKEL
 !+        27/06/2012
 !+        V6P2
 !+   Renamed SUM to SOMME, due to NAG compiler
@@ -105,14 +88,13 @@
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,T3_01,T3_02,TEXVEB,
      &                                 NAMEWX,NAMEWY,UNITVEB,PHASVEB,
-     &                                 SOURCE_ON_BND,DEBUG,CG,POROUS,
-     &                                 AMORP,LT, GRAVIT, CIMPLI,
-     &                                 IFRBJ, IFRTG , IFRRO, IFRIH,
+     &                                 SOURCE_ON_BND,DEBUG,
+     &                                 GRAVIT, CIMPLI,CBAJ, NSPROP,
      &                                 DIAGHF, COEFHS, NSITS,  SMOUT,
      &  FMOY, VARIAN, XKMOY, SFROT, SVENT, LVENT, STRIF, VENT, VENSTA,
      &  LUVEF,  LUVEB, NAMVEF, NAMVEB, FMTVEB, FMTVEF,
-     &  SBREK,  XDTBRK, NDTBRK, STRIA, PROINF, DF_LIM, LIMIT,
-     &  VEGETATION, CBAJ, SDSCU,FREQ, DFREQ, DEPTH,
+     &  PROINF, DF_LIM, LIMIT,
+     &  FREQ, DFREQ, DEPTH,
      &  TETA, TAILF, RAISF, NBOR, NPTFR, LIFBOR,
      &  TV1   ,TV2   , UV1, UV2, VV1, VV2, UV, VV,
      &  TAUWAV,USOLD, USNEW, TWOLD, Z0OLD, AT, DTSI, INDIV, NVWIN,
@@ -187,11 +169,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER ISITS,IFF,IP,JP,K,NVENT,IFCAR,MF1,MF2,MFMAX,IDT
+      INTEGER ISITS,IFF,IP,JP,K,NVENT,MF1,MF2,MFMAX
       INTEGER IPTFR
       DOUBLE PRECISION AUX1,AUX2,AUX3,AUX4,COEF
       DOUBLE PRECISION FM1,FM2,TDEB,TFIN,VITVEN
-      DOUBLE PRECISION VITMIN,HM0LOC,HM0MAX,DTN,SOMM,AUXI,USMIN
+      DOUBLE PRECISION VITMIN,HM0LOC,HM0MAX,AUXI,USMIN
 !                              MDIA, HERE HARDCODED
       DOUBLE PRECISION  XCCMDI(4)
 !
@@ -209,36 +191,7 @@
 !     CHOPS THE SPECTRUM IN ACCORDANCE WITH THE BATHYMETRY
 !     -----------------------------------------------------------------
 !
-      IF(.NOT.PROINF) THEN
-!
-!       0.1 COMPUTES THE TOTAL VARIANCE OF THE SPECTRUM
-!       -----------------------------------------------
-!
-        IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE TOTNRJ'
-        CALL TOTNRJ(VARIAN, F, NF, NDIRE, NPOIN2)
-        IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE TOTNRJ'
-!
-!       0.2 COMPUTES THE CORRECTION COEFFICIENT ON THE SPECTRUM
-!       -------------------------------------------------------
-!
-        DO IP=1,NPOIN2
-          HM0MAX=COEFHS*DEPTH(IP)
-          HM0LOC =MAX(4.D0*SQRT(VARIAN(IP)),1.D-20)
-          TAUX1(IP)=MIN((HM0MAX/HM0LOC)**2,1.D0)
-        ENDDO
-!
-!       0.3 CORRECTS THE SPECTRUM
-!       --------------------------
-!
-        DO IFF=1,NF
-          DO JP=1,NDIRE
-            DO IP=1,NPOIN2
-              F(IP,JP,IFF)=F(IP,JP,IFF)*TAUX1(IP)
-            ENDDO
-          ENDDO
-        ENDDO
-!
-      ENDIF
+      CALL LIMIT_BY_DEP(F, NF, NDIRE, NPOIN2, TAUX3)
 !
 !     ----------------------------------------------------------------
 !     IF THE COMPUTATION INCLUDES STATIONARY WINDS, DUPLICATES THE
@@ -296,13 +249,12 @@
               NVENT=LUVEB
               FMTVEN=FMTVEB
             ENDIF
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE NOUDON'
-            CALL NOUDON(UV,NAMEWX,2, VV,NAMEWY,2,
-     &                  VV,'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE NOUVEN'
+            CALL NOUVEN(UV,NAMEWX,2, VV,NAMEWY,2,
      &                  NPOIN2, NVENT,FMTVEN,TFIN,TV1,TV2,
-     &                  UV1,UV2,VV1,VV2,VV1,VV2,INDIV,
-     &                  'WIND   ',NVWIN,TEXVEB,TROUVE,UNITVEB,PHASVEB)
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE NOUDON'
+     &                  UV1,UV2,VV1,VV2,INDIV,
+     &                  NVWIN,TEXVEB,TROUVE,UNITVEB,PHASVEB)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE NOUVEN'
           ELSEIF (PART.NE.WAC_CPL_RUN) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE ANAVEN'
             CALL ANAVEN
@@ -687,247 +639,17 @@
 !
 !       7. TAKES THE BREAKING SOURCE TERM INTO ACCOUNT
 !       =================================================
-!
-!        IF((SBREK.GT.0.OR.STRIA.GT.0).AND..NOT.PROINF) THEN
-!VB mofid
-        IF(((SBREK.GT.0.OR.STRIA.GT.0.OR.VEGETATION.OR.POROUS).AND.
-     &     .NOT.PROINF).OR.SDSCU.EQ.2) THEN
-!VB fin modif
-!
-!         7.1 COMPUTES A REPRESENTATIVE FREQUENCY
-!         ------------------------------------------
-          IF (SBREK.GT.0.AND.SBREK.LT.5) THEN
-            IF (SBREK.EQ.1) IFCAR = IFRBJ
-            IF (SBREK.EQ.2) IFCAR = IFRTG
-            IF (SBREK.GE.3) IFCAR = IFRRO
-            IF (SBREK.GE.4) IFCAR = IFRIH
-!
-            IF (IFCAR.EQ.1) THEN
-!
-!             MEAN FREQUENCY FMOY
-!             - - - - - - - - - - - -
-              IF (CBAJ.EQ.1) THEN
-                IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREMOY'
-                CALL FREMOY(TAUX3, F, NF, NDIRE, NPOIN2 )
-                IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
-              ELSE
-                DO IP=1,NPOIN2
-                  TAUX3(IP)=FMOY(IP)
-                ENDDO
-              ENDIF
 
-            ELSE IF (IFCAR.EQ.2) THEN
-!
-!             MEAN FREQUENCY F01
-!             - - - - - - - - - - -
-              IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREM01'
-              CALL FREM01( TAUX3, F, NF, NDIRE, NPOIN2)
-              IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREM01'
-
-            ELSE IF (IFCAR.EQ.3) THEN
-!
-!             MEAN FREQUENCY F02
-!             - - - - - - - - - - -
-              IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREM02'
-              CALL FREM02( TAUX3, F, NF, NDIRE, NPOIN2)
-              IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREM02'
-
-            ELSE IF (IFCAR.EQ.4) THEN
-!
-!             PEAK FREQUENCY (DISCRETE FREQUENCY WITH MAX VARIANCE)
-!             - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-              IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREPIC'
-              CALL FREPIC( TAUX3, F, NF, NDIRE, NPOIN2)
-              IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREPIC'
-
-            ELSE IF (IFCAR.EQ.5) THEN
-!
-!             PEAK FREQUENCY (READ WITH EXPONENT 5)
-!             - - - - - - - - - - - - - - - - - - - - - - - - - -
-              IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FPREAD'
-              CALL FPREAD( TAUX3, F, NF, NDIRE, NPOIN2, 5.D0)
-              IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FPREAD'
-
-            ELSE IF (IFCAR.EQ.6) THEN
-!
-!             PEAK FREQUENCY (READ WITH EXPONENT 8)
-!             - - - - - - - - - - - - - - - - - - - - - - - - - -
-              IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FPREAD'
-              CALL FPREAD( TAUX3, F, NF, NDIRE, NPOIN2, 8.D0)
-              IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FPREAD'
-
-            ELSE
-
-              WRITE(LU,*) 'WAVE FREQUENCY NOT EXPECTED......IFCAR=',
-     &                       IFCAR
-              CALL PLANTE(1)
-              STOP
-            ENDIF
-!
+        IF (NSPROP.EQ.1) THEN
+          !only applied in case nsprop .eq.1 for backward compatibilty
+          CALL SMALLSCALEBWC(F,NF, NDIRE, NPOIN2, TAUX3, DTSI, .FALSE.)
+        ELSE
+          !in this case, small scale processes are already calculated
+          ! depth limiting is applied once, to prevent unphysical growth 
+          ! on very shallow areas due to wind
+          CALL LIMIT_BY_DEP(F, NF, NDIRE, NPOIN2, TAUX3)
         ENDIF
-!
-!.........LOOP ON SUB-TIME STEPS FOR BREAKING
-!         = = = = = = = = = = = = = = = = = = = = = = = = = = =
 
-        DO IP=1,NPOIN2
-          DISSIP_BREAK%R(IP) = 0.D0
-        ENDDO
-
-        SOMM=(XDTBRK**NDTBRK-1.D0)/(XDTBRK-1.D0)
-        DTN=DTSI/SOMM
-!
-        DO IDT=1,NDTBRK
-!         7.2 INITIALISES THE ARRAYS FOR THE SOURCE-TERMS
-!         ----------------------------------------------------
-          DO IFF=1,NF
-            DO JP=1,NDIRE
-              DO IP=1,NPOIN2
-                TSTOT(IP,JP,IFF)=0.D0
-              ENDDO
-            ENDDO
-          ENDDO
-!
-!         7.3 COMPUTES THE TOTAL VARIANCE OF THE SPECTRUM
-!         --------------------------------------------
-!
-          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE TOTNRJ'
-          CALL TOTNRJ(VARIAN, F, NF, NDIRE, NPOIN2)
-          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE TOTNRJ'
-!
-!
-!         7.4 COMPUTES THE WAVE BREAKING CONTRIBUTION
-!         --------------------------------------
-!
-!         7.4.1 BREAKING ACCORDING TO BATTJES AND JANSSEN (1978)
-!         - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-!
-          IF(SBREK.EQ.1) THEN
-!
-          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK1'
-          CALL QBREK1
-     & ( TSTOT , F     , TAUX3 , VARIAN, NF    , NDIRE , NPOIN2, DTN)
-          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK1'
-!
-!
-!         7.4.2 BREAKING ACCORDING TO THORNTON AND GUZA (1983)
-!         - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-!
-          ELSEIF(SBREK.EQ.2) THEN
-!
-          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK2'
-          CALL QBREK2
-     & ( TSTOT , F     , TAUX3 , VARIAN, NF    , NDIRE ,
-     &   NPOIN2, DTN)
-          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK2'
-!
-!
-!         7.4.3 BREAKING ACCORDING TO ROELVINK (1993)
-!         - - - - - - - - - - - - - - - - - - - - - -
-!
-          ELSEIF(SBREK.EQ.3) THEN
-!
-          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK3'
-          CALL QBREK3
-     &( TSTOT , F     , TAUX3 , VARIAN, NF    , NDIRE ,
-     &  NPOIN2, DTN)
-          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK3'
-!
-!
-!         7.4.4 BREAKING ACCORDING TO IZUMIYA AND HORIKAWA (1984)
-!         - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-!
-          ELSEIF(SBREK.EQ.4) THEN
-!
-          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK4'
-          CALL QBREK4
-     &( TSTOT , F     ,TAUX3,VARIAN, NF    , NDIRE , NPOIN2, DTN)
-          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK4'
-!
-          ELSEIF(SBREK.NE.0) THEN
-            WRITE(LU,*) 'BREAKING FORMULATION NOT PROGRAMMED: ',
-     &                     SBREK
-            CALL PLANTE(1)
-            STOP
-          ENDIF
-!
-!       7.5 NON-LINEAR INTERACTIONS BETWEEN FREQUENCY TRIPLETS
-!       -----------------------------------------------------------
-          IF(STRIA.EQ.1) THEN
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREMOY'
-            CALL FREMOY( FMOY, F, NF, NDIRE, NPOIN2)
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QTRIA1'
-            CALL QTRIA1
-     &( F     , XK    , NF    , NDIRE , NPOIN2, TSTOT , VARIAN, FMOY  )
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QTRIA1'
-!
-          ELSEIF(STRIA.EQ.2) THEN
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QTRIA2'
-            CALL QTRIA2
-     &( F     , XK    , NF    , NDIRE , NPOIN2, TSTOT )
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QTRIA2'
-          ENDIF
-!
-!
-!         7.6 WAVE BLOCKING DISSIPATION
-!         -----------------------------
-          IF(SDSCU.EQ.2) THEN
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QDSCUR'
-            CALL QDSCUR
-     &( TSTOT , TSDER , F     , CF    , XK    , USOLD , USNEW ,
-     &  NF    , NDIRE , NPOIN2, TAUX2 ,T3_01%R,T3_02%R)
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QDSCUR'
-          ENDIF
-!
-!======================================================================
-!         7.7 VEGETATION
-!VBA PRISE EN COMPTE VEGETATION
-!======================================================================
-!
-          IF(VEGETATION) THEN
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QVEG'
-            CALL QVEG( TSTOT, TSDER, F, VARIAN, FMOY, XKMOY, NF,
-     &                   NDIRE  ,NPOIN2)
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QVEG'
-          ENDIF
-!======================================================================
-!         4.6 POROUS MEDIA
-!TF PRISE EN COMPTE POROSITE
-!======================================================================
-!
-          IF(POROUS) THEN
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QPOROS'
-            CALL QPOROS( TSTOT , TSDER , F , CG, LT, XK,
-     &                   NF    , NDIRE  , NPOIN2, AMORP)
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QPOROS'
-          ENDIF
-!
-!======================================================================
-!VBA PRISE EN COMPTE VEGETATION
-!======================================================================
-!
-!
-!         7.9 UPDATES THE SPECTRUM - TAKES THE BREAKING SOURCE TERM
-!             INTO ACCOUNT (EXPLICIT EULER SCHEME)
-!         ---------------------------------------------------------
-!
-        DO IFF=1,NF
-          DO JP=1,NDIRE
-            DO IP=1,NPOIN2
-              F(IP,JP,IFF)=MAX(F(IP,JP,IFF)+DTN*TSTOT(IP,JP,IFF),0.D0)
-            ENDDO
-          ENDDO
-        ENDDO
-!
-        DTN=DTN*XDTBRK
-!
-        ENDDO
-        DO IP=1,NPOIN2
-          DISSIP_BREAK%R(IP) = DISSIP_BREAK%R(IP)/DTSI
-        ENDDO
-!
-        ENDIF
-!
 !
 !       8. TRANSFERS DATA FROM NEW TO OLD FOR THE NEXT TIME STEP
 !       ==============================================================

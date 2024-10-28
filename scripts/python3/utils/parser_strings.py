@@ -17,18 +17,11 @@ r"""
    @brief
          Various method to parse strings into values, arrays, etc.
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
 import re
 import sys
 from math import gcd
-from utils.exceptions import TelemacException
 
-# _____                  ___________________________________________
-# ____/ General Toolbox /__________________________________________/
-#
+from utils.exceptions import TelemacException
 
 RNG2D = re.compile(r'(?P<n>[\d:+-]+)', re.I)
 NOD2D = re.compile(r'(?P<n>\d+)', re.I)
@@ -411,9 +404,8 @@ def main():
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
-
-    sys.exit(0)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

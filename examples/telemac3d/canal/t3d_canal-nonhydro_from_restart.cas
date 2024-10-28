@@ -9,7 +9,6 @@ GEOMETRY FILE            : geo_canal.slf
 /----------------------------------------------------------------------
 /     OPTIONS GENERALES
 /----------------------------------------------------------------------
-COMPUTATION CONTINUED = YES
 PREVIOUS COMPUTATION FILE = restart_canal_nonhydro.slf
 PREVIOUS COMPUTATION FILE FORMAT = 'SERAFIND'
 /
@@ -60,3 +59,6 @@ NON-HYDROSTATIC VERSION : YES
 /  SYSTEMES LINEAIRES DE L'OPTION NON-HYDROSTATIQUE
 /
 SOLVER FOR PPE = 6
+/
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1

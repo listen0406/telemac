@@ -5,7 +5,7 @@
      &(TRANSF,ZCHAR,ZSTAR,TRANSF_PLANE,NPLAN)
 !
 !***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
+! TELEMAC3D   V9P0
 !***********************************************************************
 !
 !brief    DETERMINES THE TYPE OF TRANSFORMATION.
@@ -62,6 +62,7 @@
 !     1: CLASSICAL SIGMA TRANSFORMATION
 !     2: SIGMA TRANSFORMATION WITH GIVEN PROPORTIONS
 !     3: GENERALISED SIGMA TRANSFORMATION
+!     4: SIGMA TRANSFORMATION WITH ZOOMING FACTOR
 !
       IF(TRANSF.NE.0.AND.TRANSF.NE.5) THEN
         ITRA=1
@@ -69,6 +70,10 @@
           IF(TRANSF_PLANE%I(IPLAN).EQ.2) THEN
             ITRA=2
           ENDIF
+        ENDDO
+!       STRETCHED SIGMA COORDINATES
+        DO IPLAN=2,NPLAN
+          IF(TRANSF_PLANE%I(IPLAN).EQ.4) ITRA=4
         ENDDO
 !       IF ANY PLANE WITH GIVEN ELEVATION
 !       GENERALISED SIGMA TRANSFORMATION
@@ -93,7 +98,7 @@
         DO IPLAN = 1,NPLAN
           ZCHAR%R(IPLAN) = DBLE(IPLAN-1)/DBLE(NPLAN-1)
         ENDDO
-      ELSEIF(TRANSF.EQ.2) THEN
+      ELSEIF(TRANSF.EQ.2.OR.TRANSF.EQ.4) THEN
         DO IPLAN = 1,NPLAN
           IF(TRANSF_PLANE%I(IPLAN).EQ.1) THEN
             ZCHAR%R(IPLAN) = DBLE(IPLAN-1)/DBLE(NPLAN-1)

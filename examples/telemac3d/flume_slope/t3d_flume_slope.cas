@@ -53,14 +53,11 @@ SCHEME FOR ADVECTION OF VELOCITIES            = 1
 /
 IMPLICITATION FOR DEPTH      = 0.55
 IMPLICITATION FOR VELOCITIES = 0.60
-/SUPG OPTION = 0;0;0;0 / turn off supg
 / to smooth surface levels
 FREE SURFACE GRADIENT COMPATIBILITY = 0.9
 /----------------------------------------------------------------------
 MASS-BALANCE = YES
 TREATMENT OF FLUXES AT THE BOUNDARIES=2;2
-/----------------------------------------------------------------------
-TIDAL FLATS = NO
 /----------------------------------------------------------------------
 / SEDIMENT
 /----------------------------------------------------------------------
@@ -91,3 +88,6 @@ MUD CONCENTRATIONS PER LAYER     = 500.0
 /
 / DEFAULTS VALUES UNTIL V8P0 KEPT FOR NON REGRESSION
 SCHEME OPTION FOR ADVECTION OF TRACERS = 1
+/
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1

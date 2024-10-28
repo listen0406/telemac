@@ -604,11 +604,16 @@ The sediment discharge is the mass of sedimentary material, both particulate and
 \subsection{Useful graphical printouts for continuing a computation}
 %-------------------------------------------------------------------------------
 As for the module \telemac{2D}, in \gaia{} it is possible to continue a computation, taking a time step of a previous computation, on the same mesh as initial state.
-As well as for the hydrodynamic part, it is necessary to declare two keywords in the steering file:
+As well as for the hydrodynamic part, it is necessary to declare the following
+keyword in the steering file:
 \begin{enumerate}
-\item \telkey{COMPUTATION CONTINUED}, which must be set equal to YES
+%\item \telkey{COMPUTATION CONTINUED}, which must be set equal to YES
 \item \telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE}, to give the name of the file that will supply the initial state.
 \end{enumerate}
+Since release 9.0, if this file is present in the steering file, the
+continuation step is automatically activated without setting the keyword
+\telkey{COMPUTATION CONTINUED} (which has been deleted).
+
 When continuing a computation it is important that the previous sedimentological computation file contains the appropriate variables in order to properly continue the computation. Below some advices are introduced:
 
 \begin{WarningBlock}{Note:}

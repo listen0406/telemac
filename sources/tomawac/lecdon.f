@@ -18,24 +18,6 @@
 !+        01/02/95
 !+        V1P0
 !+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        20/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
 !history  J-M HERVOUET (EDF - LNHE)
 !+        16/11/2012
 !+        V6P3
@@ -181,7 +163,7 @@
           ELSEIF(MODE(J).GT.0.AND.TROUVE(J)) THEN
             WRITE(LU,*) 'VARIABLE ',J,' READ (',
      &      TRIM(NAME(J)(1:16)),') AT TIME ',TIME
-            ! Read the data for varialbe j on record1
+            ! Read the data for variable j on record1
             IF(J.EQ.1) THEN
               CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD,
      &                            FULL_NAME(J),F1,NP,IERR)

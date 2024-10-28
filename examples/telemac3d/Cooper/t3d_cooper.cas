@@ -40,6 +40,7 @@ COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES   = 0.
 /----------------------------------------------------------------------
 HORIZONTAL TURBULENCE MODEL : 1
 VERTICAL TURBULENCE MODEL : 2
+MIXING LENGTH MODEL       : 1   / OLD DEFAULT VALUE UNTIL V8P5
 LAW OF BOTTOM FRICTION : 5
 FRICTION COEFFICIENT FOR THE BOTTOM = 0.01
 /----------------------------------------------------------------------
@@ -51,8 +52,6 @@ MASS-BALANCE : YES
 /----------------------------------------------------------------------/
 IMPLICITATION FOR DEPTH = 1.
 /----------------------------------------------------------------------/
-TIDAL FLATS : NO
-/----------------------------------------------------------------------
 INITIAL CONDITIONS : 'CONSTANT ELEVATION'
 INITIAL ELEVATION : 0.0
 INITIAL VALUES OF TRACERS : 0.
@@ -81,3 +80,6 @@ IMPLICITATION FOR VELOCITIES = 1.
 ACCURACY FOR DIFFUSION OF VELOCITIES = 1.E-5
 SOLVER FOR PPE = 1
 SCHEME OPTION FOR ADVECTION OF TRACERS = 1
+/
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1

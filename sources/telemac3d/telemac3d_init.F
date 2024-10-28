@@ -43,7 +43,6 @@
       INTEGER DATE(3),TIME(3)
       INTEGER :: ISOUSI
       LOGICAL :: TRAC
-      INTEGER TROUVE(MAXVAR+10)
       INTEGER IBID,I,II,K,NFRLIQ0
       CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC3D               '
       INTEGER ITRAC,IERR
@@ -423,6 +422,14 @@
         ALIRE3D(35)=1
       ENDIF
 !
+!     FOR READING MAXZ,TMXZ
+!
+      IF(MAX_PREV) THEN
+        IF(SORG2D(35).OR.SORG2D(36)) THEN
+          ALIRE3D(36) = 1
+        ENDIF
+      ENDIF
+!
 !     DO NOT READ DYNAMIC PRESSURE IF NOT NECESSARY
 !
       IF(.NOT.NONHYD) ALIRE3D(12)=0
@@ -474,6 +481,14 @@
         ELSE
           DO I=1,NPOIN2
             HN%R(I)=H%R(I)
+          ENDDO
+        ENDIF
+!
+        IF(TROUVE(36).EQ.1) THEN
+!         RETRIEVING MAXZ AND TMAXZ
+          DO I=1,NPOIN2
+            MAXZ%R(I)  = MAXZTMAXZ%R(I)
+            TMAXZ%R(I) = MAXZTMAXZ%R(I+NPOIN2)
           ENDDO
         ENDIF
 !
@@ -1042,6 +1057,7 @@
       IF(SORG3D(26)) CALL OS('X=0     ',X=PRIVE%ADR(2)%P)
       IF(SORG3D(27)) CALL OS('X=0     ',X=PRIVE%ADR(3)%P)
       IF(SORG3D(28)) CALL OS('X=0     ',X=PRIVE%ADR(4)%P)
+      IF(SORG3D(36)) CALL OS('X=0     ',X=MAXZTMAXZ)
 !
 !     TIME SERIES FILES
 !
@@ -1078,6 +1094,7 @@
           CALL OS('X=0     ',X=WCONV)
           CALL OS('X=0     ',X=WD)
         ENDIF
+        CALL OS('X=0     ',X=MAXZTMAXZ)
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP RESTART MODE'
         CALL BIEF_DESIMP(T3D_FILES(T3DRST)%FMT,VARSO3,NPOIN3,
      &                   T3D_FILES(T3DRST)%LU,AT,LT,

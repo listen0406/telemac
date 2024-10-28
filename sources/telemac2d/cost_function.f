@@ -107,6 +107,7 @@
       IF (KFROT.EQ.3.OR.KFROT.EQ.2) THEN
 !
       CALL SLOPES(TE3,ZF,MESH)
+      CALL OS('X=0     ', X=T1)
       CALL VECTOR(T1,'=','MASBAS          ',U%ELM,1.D0,
      &            T3,T3,T3,T3,T3,T3,MESH,.TRUE.,TE3)
 !

@@ -62,8 +62,11 @@
 !| IND_S          |-->| INDEX FOR SALINITY
 !| IND_SED        |-->| INDEX FOR SEDIMENT
 !| IND_T          |-->| INDEX FOR TEMPERATURE
+!| NSICLA         |-->| NUMBER OF SEDIMENT CLASSES OF BED MATERIAL
 !| NSUSP_TEL      |-->| NUMBER OF SEDIMENTS IN SUSPENSION
 !| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
+!| NUM_ISUSP_ICLA |-->| TABLE TO SWITCH FROM SUSPENDED SEDIMENT NUMBER
+!|                |   | TO CLASS NUMBER
 !| RHO            |<->| WATER DENSITY
 !| RHO0           |-->| AVERAGE WATER DENSITY IN THE DOMAIN
 !| S3D_MIXTE      |-->| LOGICAL, MIXED SEDIMENTS OR NOT
@@ -71,7 +74,7 @@
 !| S3D_SEDI       |-->| IF YES, THERE IS SEDIMENT
 !| T0AC           |-->| REFERENCE CONCENTRATION OF TRACERS
 !| TA             |-->| TRACERS
-!| XMVS           |-->| SEDIMENT DENSITY
+!| XMVS0          |-->| SEDIMENT DENSITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

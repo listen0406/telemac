@@ -3,20 +3,20 @@ r"""
     @author TELEMAC-MASCARET Consortium
     @brief Function to run a steering file using the api
 """
-from argparse import ArgumentParser
 import string
-from os import path, environ
+import sys
+from argparse import ArgumentParser
+from os import path
 
 from mpi4py import MPI
 
-from execution.telemac_cas import TelemacCas
 from execution.mascaret_cas import MascaretCas
+from execution.telemac_cas import TelemacCas, get_dico
+from telapy.api.art import Artemis
+from telapy.api.masc import Mascaret, build_api_input
 from telapy.api.t2d import Telemac2d
 from telapy.api.t3d import Telemac3d
-from telapy.api.art import Artemis
 from telapy.api.wac import Tomawac
-from telapy.api.masc import Mascaret, build_api_input
-
 
 SCRIPT_TEMPLATE = """\
 #!/usr/bin/env python3
@@ -102,7 +102,7 @@ def get_fortran_file(steering_file, module):
     @param steering_file Name of the steering file
     @param module Name of the module
     """
-    dico = path.join(environ['HOMETEL'], 'sources', module, module+'.dico')
+    dico = get_dico(module)
     cas = TelemacCas(steering_file, dico)
     fortran_file = cas.get('FORTRAN FILE', '')
 
@@ -115,11 +115,8 @@ def get_fortran_file(steering_file, module):
                 return None
             cpl_mods = cpl_with.lower().split(';')
             for cpl_mod in cpl_mods:
-                cpl_dico = path.join(environ['HOMETEL'],
-                                     'sources',
-                                     cpl_mod,
-                                     cpl_mod+'.dico')
-                cpl_steering_file = cas.get(cpl_mod.upper()+' STEERING FILE')
+                cpl_dico = get_dico(cpl_mod)
+                cpl_steering_file = cas.get(f'{cpl_mod.upper()} STEERING FILE')
                 # Some coupled module do not have a dictionary (nestor, waqtel)
                 if path.exists(cpl_dico):
                     cpl_cas = TelemacCas(cpl_steering_file, cpl_dico)
@@ -233,7 +230,7 @@ def dump_script(module, steering_file, script_file):
 def main():
     """ main function """
     # Define a parser for the program options
-    parser = ArgumentParser()
+    parser = ArgumentParser(exit_on_error=False)
     parser.add_argument(\
              "module",
              choices=['mascaret', 'telemac2d', 'telemac3d', 'artemis',
@@ -265,7 +262,10 @@ def main():
              help="Will generate a python script running the case")
 
     # reading the options
-    args = parser.parse_args()
+    try:
+        args = parser.parse_args()
+    except:
+        return 2
 
     if args.output_script != '':
         dump_script(args.module, args.steering_file,
@@ -279,6 +279,7 @@ def main():
             print("Second run passed")
 
     print("My work is done")
+    return 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

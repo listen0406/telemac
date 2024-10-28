@@ -3,19 +3,15 @@
 
    @brief Scripts to compile the telemac-mascaret documentation
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
 import sys
-from os import chdir, remove, walk, path, linesep, sep, mkdir, stat
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
+from os import chdir, linesep, mkdir, path, remove, sep, stat, walk
 from string import Template
-# ~~> dependencies towards other pytel/modules
-from utils.messages import Messages
-from utils.files import get_file_content
+
+from config import CFGS, add_config_argument, update_config
 from utils.exceptions import TelemacException
-from config import add_config_argument, update_config, CFGS
+from utils.files import get_file_content
+from utils.messages import Messages
 
 MODULE_LIST = ['artemis',
                'stbtel',
@@ -39,12 +35,6 @@ MISC_LIST = ['developer_guide',
              'doxydocs',
              'doxypydocs',
              'notebooks']
-
-# _____             ________________________________________________
-# ____/ MAIN CALL  /_______________________________________________/
-#
-__author__ = "Yoann Audouin"
-__date__ = "$21-Sep-2012 16:51:09$"
 
 def clean_doc(doc_dir, fullclean):
     """
@@ -539,7 +529,9 @@ use the options --validation/reference/user/release/theory to compile only one
         module_list = options.modules.split(',')
         for module in module_list:
             if module not in MODULE_LIST:
-                raise TelemacException("{} is not in list of modules ({})".format(module, ",".join(MODULE_LIST)))
+                print(f"{module} is not in list of modules "
+                      f"({','.join(MODULE_LIST)})")
+                return 1
     else:
         # all modules
         module_list = MODULE_LIST
@@ -547,7 +539,9 @@ use the options --validation/reference/user/release/theory to compile only one
         misc_list = options.misc.split(',')
         for misc in misc_list:
             if misc not in MISC_LIST:
-                raise TelemacException("{} is not in list of misc ({})".format(misc, ",".join(MISC_LIST)))
+                print(f"{misc} is not in list of misc "
+                      f"({','.join(MISC_LIST)})")
+                return 1
         module_list = []
     else:
         # all docs
@@ -646,11 +640,9 @@ use the options --validation/reference/user/release/theory to compile only one
                             options.cleanup, options.fullcleanup,
                             options.verbose)
             else:
-                raise TelemacException(\
-                        "   - Error for {} {}, {}.tex "
-                        "not found ".format(code_name,
-                                            path.basename(doc_dir),
-                                            code_name+"_"+doc_type))
+                print(f"   - Error for {code_name} {path.basename(doc_dir)}: "
+                      f"{code_name}_{doc_type}.tex not found")
+                return 1
             if not (options.cleanup or options.fullcleanup):
                 output_mess += '   - Created %s_%s_%s.pdf\n' % \
                               (code_name, doc_type, version)
@@ -678,9 +670,9 @@ use the options --validation/reference/user/release/theory to compile only one
                             options.cleanup, options.fullcleanup,
                             options.verbose)
             else:
-                raise TelemacException(\
-                        "   - Error in {}, {}.tex "
-                        "not found ".format(path.basename(doc_dir), doc))
+                print("   - Error in {path.basename(doc_dir)}, {doc}.tex not "
+                      " found")
+                return 1
 
         if not (options.cleanup or options.fullcleanup):
             if doc not in ['notebooks', 'doxydocs', 'doxypydocs']:
@@ -697,9 +689,8 @@ use the options --validation/reference/user/release/theory to compile only one
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
-
-    sys.exit(0)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -17,12 +17,12 @@ def convert_listing_courlis(name, output_name, write_opt, budget,
 
     @param name (str) Name of the listing
     @param output_name (str) Name of the output Opthyca file
-    @param write_opt (bool) If true writting opt file
-    @param budget (bool) If true writting budget file
-    @param txt_format (bool) If true writting sediment budget in text format
-    @param csv_format (bool) If true writting sediment budget in text format
-    @param xlsx_format (bool) If true writting sediment budget in Excel format
-    @param time_check (bool) If true  display time when reading/writting
+    @param write_opt (bool) If true writing opt file
+    @param budget (bool) If true writing budget file
+    @param txt_format (bool) If true writing sediment budget in text format
+    @param csv_format (bool) If true writing sediment budget in text format
+    @param xlsx_format (bool) If true writing sediment budget in Excel format
+    @param time_check (bool) If true  display time when reading/writing
     """
     short_name = ".".join(name.split(".")[:-1])
 

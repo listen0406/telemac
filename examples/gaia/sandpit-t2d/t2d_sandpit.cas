@@ -39,7 +39,6 @@ VARIABLES FOR GRAPHIC PRINTOUTS                =
 /	INITIAL CONDITIONS (4)
 /----------------------------------------------------------------
 INITIAL TIME SET TO ZERO                       =  YES
-COMPUTATION CONTINUED                          =  YES
 /INITIAL ELEVATION                              =  2.55
 PREVIOUS COMPUTATION FILE                      =  t2d_init_sandpit.slf
 /----------------------------------------------------------------
@@ -52,7 +51,6 @@ LIQUID BOUNDARIES FILE                         =  LBScale.txt
 /	PHYSICAL PARAMETERS (7)
 /----------------------------------------------------------------
 WAVE DRIVEN CURRENTS                           = YES
-TIDAL FLATS                                    =  NO
 MASS-LUMPING ON H                              =  1.
 TYPE OF ADVECTION                              =  1;5
 / H;U
@@ -90,6 +88,9 @@ PRECONDITIONING                                =  2
 / 2 : diagonal / 0 : aucun
 / 3 : diagonal condensee / 7 : crout
 / 14 : diagonal et crout / 21 : diagonal condense et crout
+/
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1
 /----------------------------------------------------------------
 /	PHYSICAL PARAMETERS (8)
 /----------------------------------------------------------------

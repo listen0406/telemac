@@ -12,7 +12,6 @@
 !+                OF THE STANDARD INTERACTION CONFIGURATION - DIA METHOD
 !+                PROPOSED BY HASSELMANN AND HASSELMANN (1985).
 !+
-!+
 !+            PROCEDURE SPECIFIC TO THE CASE WHERE THE DIRECTIONS
 !+                ARE EVENLY DISTRIBUTED OVER [0;2.PI].
 !
@@ -29,24 +28,6 @@
 !+        26/06/96
 !+        V1P2
 !+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        08/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DTMOIN         |<--| ANGLE ASSOCIATED TO THE FREQUENCY (1-XLAMD).FREQ
 !| DTPLUS         |<--| ANGLE ASSOCIATED TO THE FREQUENCY (1+XLAMD).FREQ
@@ -58,7 +39,6 @@
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_ANGLES => ANGLES
       IMPLICIT NONE
-!
 !
 !.....VARIABLES IN ARGUMENT
 !     """""""""""""""""""""

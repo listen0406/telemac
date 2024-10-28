@@ -138,7 +138,7 @@
         SIG=3.D0/2.D0 !1/SIG
         CB1= 0.1355D0 ! 0.105D0
         CB2= 0.622D0 ! 0.462D0
-        CW1=CB1/KAP**2.D0+(1.D0+CB2)*SIG
+        CW1=CB1/KAP**2+(1.D0+CB2)*SIG
         CW2=0.3D0  !0.1215D0
         CW3=2.D0
         CV1=7.1D0
@@ -368,7 +368,7 @@
 !
 !      DO I=1, NPOIN
 !        CHI=VISCSA%R(I)/MAX(PROPNU2,1.D-10) !+CR1*KS/D
-!        FT2=CT3*EXP(-CT4*CHI**2.D0)
+!        FT2=CT3*EXP(-CT4*CHI**2)
 !        T1%R(I)=CB1*T4%R(I)*VISCSA%R(I)*(1.D0-FT2)
 !      ENDDO
 !      IF (DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-7'
@@ -394,7 +394,7 @@
         D=WDIST%R(I)+DISTB   !+0.03*KS
         CHI=VISCSA%R(I)/MAX(PROPNU2,1.D-12) !+CR1*KS/D
         FT2=CT3*EXP(-CT4*CHI**2)
-        CHI3=CHI**3.D0
+        CHI3=CHI**3
         FV1=CHI3/MAX((CHI3+CV13),1.D-12)
         FV2=1.D0-CHI/(1.D0+CHI*FV1)
         BS=VISCSA%R(I)*FV2/(KAP*D)**2

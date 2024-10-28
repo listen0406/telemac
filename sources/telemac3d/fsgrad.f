@@ -132,6 +132,9 @@
 !
 !       ATMOSPHERIC PRESSURE GRADIENT ADDED TO GRADZS
 !
+!       FIX POSSIBLE BUG IN PARALLEL: INIT WORK ARRAY TO 0.D0
+        CALL OS('X=0     ', X=T2_01)
+        CALL OS('X=0     ', X=T2_02)
         CALL VECTOR(T2_01,'=','GRADF          X',IELM2H,
      &              C,PATMOS,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
      &              MESH2D,MSKGRA,TE3)

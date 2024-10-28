@@ -1024,6 +1024,7 @@
 !                                  AND: - FV* (MASS OF THE BASES)
 !
         CALL SLOPES(TE3,ZF,MESH)
+        CALL OS('X=0     ', X=T2)
         CALL VECTOR(T2,'=','MASBAS          ',IELMU,
      &              -1.D0,S,S,S,S,S,S,MESH,.TRUE.,TE3)
 !
@@ -1180,6 +1181,7 @@
 !  HENCE THE USE OF MASK(*, 8) WHICH IS 0 FOR SEGMENTS OF TYPE KLOG.
 !
 !
+      CALL OS('X=0     ', X=FLBOR)
       CALL VECTOR(FLBOR,'=','FLUBDF          ',IELBOR(IELMH,1),
      &            1.D0-TETAU,HPROP,S,S,UN,VN,S,
      &            MESH,.TRUE.,MASK%ADR(UNONNEU)%P)

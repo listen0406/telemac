@@ -24,7 +24,7 @@
 !
 !=======================================================================
 !
-!  STRUCTURE USED FOR WRITTING OUT THE TIME SERIES FILE
+!  STRUCTURE USED FOR WRITING OUT THE TIME SERIES FILE
 !
 !-----------------------------------------------------------------------
 !

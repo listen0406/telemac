@@ -11,7 +11,6 @@ BOUNDARY CONDITIONS FILE        = geo_turbidity-t3d.cli
 3D RESULT FILE                  = r3d_turbidity.slf
 2D RESULT FILE                  = r2d_turbidity.slf
 FORTRAN FILE                    = 'user_fortran'
-COMPUTATION CONTINUED           = YES
 PREVIOUS COMPUTATION FILE       = turbidity_t3d_init.slf
 GAIA STEERING FILE              = gai_turbidity-t3d.cas
 /
@@ -23,7 +22,6 @@ TITLE                               = 'Turbidity current channel'
 VARIABLES FOR 2D GRAPHIC PRINTOUTS  = U,V,H,S,B,F
 VARIABLES FOR 3D GRAPHIC PRINTOUTS  = Z,U,V,W,RHO,RI
 COUPLING WITH                       = 'GAIA'
-VALIDATION                          = NO
 MASS-BALANCE                        = YES
 INITIAL TIME SET TO ZERO            = YES
 TIME STEP                           = 0.5
@@ -69,7 +67,6 @@ COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES = 1.D-6
 /	ADVECTION-DIFFUSION
 /---------------------------------------------------------------------/
 SCHEME FOR ADVECTION OF VELOCITIES              = 1
-SUPG OPTION                                     = 0;0
 NON-HYDROSTATIC VERSION                         = YES
 FREE SURFACE GRADIENT COMPATIBILITY             = 0.5
 TREATMENT OF FLUXES AT THE BOUNDARIES           = 1;1

@@ -75,7 +75,7 @@
 !
 !           INPUT BOUNDARY: TURBULENCE DUE TO THE BOTTOM
 !
-            USTAR = SQRT(0.5D0*CF%R(N)*(UN%R(N)**2.D0+VN%R(N)**2.D0 ))
+            USTAR = SQRT(0.5D0*CF%R(N)*(UN%R(N)**2+VN%R(N)**2 ))
             NUFOND=USTAR*HN%R(N)*CNU
             NUBOR(K) = MAX(NUFOND,NUMIN)
           ELSEIF(LIUBOR(K).EQ.KLOG.OR.LIUBOR(K).EQ.KADH) THEN

@@ -19,24 +19,6 @@
 !+        04/12/95
 !+        V1P0
 !+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        23/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
 !history  G.MATTAROLO (EDF - LNHE)
 !+        23/06/2012
 !+        V6P2
@@ -81,7 +63,8 @@
       USE DECLARATIONS_TELEMAC, ONLY : NAMECODE
 !
       USE DECLARATIONS_TOMAWAC, ONLY : PROMIN, DEPTH, DT, STETA, SFR,
-     &   SCT,SCF, SSHP1, SSHZ,  SSHF, IELM3, TB, MESH  , MESH3D, SISUB
+     &   SCT,SCF, SSHP1, SSHZ,  SSHF, IELM3, TB, MESH  , MESH3D, SISUB,
+     & NSPROP, NSADV
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -104,9 +87,11 @@
       TYPE(SLVCFG) :: SLVBID
       INTEGER :: SIZ_ISUB, SIZ_FRE, JF_ISUB, JF_FRE
       INTEGER, ALLOCATABLE :: TMP_ISUB(:)
+      DOUBLE PRECISION :: DTLOC
 !
 !----------------------------------------------------------------------
 !
+      DTLOC = DT/DBLE(NSPROP*NSADV)
       IF(.NOT.COURAN) THEN
 !
 !   -------------------------------------------------------------------
@@ -150,7 +135,7 @@
           ALLOCATE(TMP_ISUB(SIZ_ISUB))
           TMP_ISUB = SISUB%I((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB)
           CALL CHARAC(SSHZ%ADR(JF)%P,SSHZ%ADR(JF)%P,0,
-     &            CX,CY,SCT,SCT,STETA,STETA,DT,MESH3D%IFABOR,IELM3,
+     &            CX,CY,SCT,SCT,STETA,STETA,DTLOC,MESH3D%IFABOR,IELM3,
      &            NPOIN2,NDIRE,1,1,.FALSE.,SSHP1%ADR(JF)%P,
      &            SSHZ%ADR(JF)%P,SSHZ%ADR(JF)%P,TB,
      &            ELT(1:NPOIN3,JF),ETA(1:NPOIN3,JF),ETA(1:NPOIN3,JF),
@@ -203,7 +188,7 @@
           ALLOCATE(TMP_ISUB(SIZ_ISUB))
           TMP_ISUB = SISUB%I((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB)
           CALL CHARAC(SSHZ%ADR(JF)%P,SSHZ%ADR(JF)%P,0,
-     &                CX,CY,SCT,SCF,STETA,SFR,DT,MESH3D%IFABOR,IELM3,
+     &                CX,CY,SCT,SCF,STETA,SFR,DTLOC,MESH3D%IFABOR,IELM3,
      &                NPOIN2,NDIRE,JF,NF,.FALSE.,SSHP1%ADR(JF)%P,
      &                SSHZ%ADR(JF)%P,SSHF%ADR(JF)%P,TB,
      &                ELT(1:NPOIN3,JF),ETA(1:NPOIN3,JF),

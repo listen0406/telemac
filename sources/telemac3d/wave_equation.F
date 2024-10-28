@@ -262,6 +262,8 @@
       IF(AUBORF%TYPR.NE.'0') THEN
 !       VERSION WITH 1/COS(SLOPE) (OTHERWISE USE VOLU2D INSTEAD OF T2_01)
         CALL SLOPES(TE1,ZF,MESH2D)
+!       FIX POSSIBLE BUG IN PARALLEL: INIT WORK ARRAY TO 0.D0
+        CALL OS('X=0     ', X=T2_01)
         CALL VECTOR(T2_01,'=','MASBAS          ',IELM2H,1.D0,SVIDE,
      &              SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH2D,.TRUE.,TE1)
 !       IF(NCSIZE.GT.1) DONE ON T3_04 AT THE END
@@ -480,6 +482,9 @@
 !     CALL VECTOR(T3_06,'=','FLUBOR          ',IELBOR(IELM3,2),
 !    &            1.D0,SVIDE,SVIDE,SVIDE,UCONV,VCONV,SVIDE,
 !    &            MESH3D,.TRUE.,MASKBR)
+!     FIX BUG IN PARALLEL IF 3 SUBDOMAINS JOIN AT THE SAME NODE
+!     ON A SOLID BOUNDARY: INIT WORK ARRAY TO 0.D0
+      CALL OS('X=0     ', X=T3_06)
       CALL VECTOR(T3_06,'=','FLUBOR          ',IELBOR(IELM3,2),
      &            1.D0,SVIDE,SVIDE,SVIDE,UCONV,VCONV,SVIDE,
      &            MESH3D,.TRUE.,MASK_3D%ADR(8)%P)
@@ -793,18 +798,18 @@
         CALL OS( 'X=X+CY  ' , X=UCONVC, Y=U  , C=     TETAU )
         CALL OS( 'X=CY    ' , X=VCONVC, Y=VN , C=1.D0-TETAU )
         CALL OS( 'X=X+CY  ' , X=VCONVC, Y=V  , C=     TETAU )
-      ENDIF
 !
 !     MERCATOR PROJECTION, ADVECTING FIELD MODIFIED FOR CHARACTERISTICS
 !
-      IF(SPHERI) THEN
-        DO IPLAN=1,NPLAN
-          DO I=1,NPOIN2
-            I3D=(IPLAN-1)*NPOIN2+I
-            UCONVC%R(I3D)=UCONVC%R(I3D)/MESH3D%COSLAT%R(I)
-            VCONVC%R(I3D)=VCONVC%R(I3D)/MESH3D%COSLAT%R(I)
+        IF(SPHERI) THEN
+          DO IPLAN=1,NPLAN
+            DO I=1,NPOIN2
+              I3D=(IPLAN-1)*NPOIN2+I
+              UCONVC%R(I3D)=UCONVC%R(I3D)/MESH3D%COSLAT%R(I)
+              VCONVC%R(I3D)=VCONVC%R(I3D)/MESH3D%COSLAT%R(I)
+            ENDDO
           ENDDO
-        ENDDO
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------

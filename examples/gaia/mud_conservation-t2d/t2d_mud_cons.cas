@@ -13,7 +13,6 @@ COUPLING WITH            = 'GAIA'
 /----------------------------------------------------------------------/
 /
 TITLE = 'MUD CONSERVATION'
-COMPUTATION CONTINUED = NO
 INITIAL CONDITIONS = SPECIAL
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B'
 TIME STEP = 0.04
@@ -44,3 +43,6 @@ MATRIX STORAGE = 3
 TYPE OF ADVECTION = 1;5
 SUPG OPTION       = 2;0
 /----------------------------------------------------------------------/
+/
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1

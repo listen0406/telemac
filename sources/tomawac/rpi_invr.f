@@ -17,12 +17,6 @@
 !+        04/12/2006
 !+        V5P5
 !+
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        23/06/2012
-!+        V6P2
-!+   Modification for V6P2
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |-->| CONSTANT FOR RADIAL FUNCTION COMPUT.
 !| I              |-->| POINT INDEX
@@ -60,10 +54,9 @@
 !     LOCAL VARIABLES
 !
       INTEGER IP, IPOIN, IP1, IPOIN1, NP
-
 !
       DOUBLE PRECISION DC, WZ, WZX1, WZY1, WZX2, WZY2
-!      
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
 ! 
       IF(.NOT.DEJA_RPI)THEN

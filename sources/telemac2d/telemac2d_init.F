@@ -567,7 +567,7 @@
       IF(ITURB.NE.3) ALIRE(11) = 0
       IF(ITURB.EQ.1) ALIRE(12) = 0
 !
-!     FOR READING MAXZ,TMXZ,MAXV,TMXV
+!     FOR READING MAXZ,TMXZ,MAXV,TMXV,MAXH,MAXQ,TMXQ
 !
       IF(MAX_PREV) THEN
         IF(SORLEO(27)) THEN
@@ -577,6 +577,14 @@
         IF(SORLEO(29)) THEN
           ALIRE(29) = 1
           IF(SORLEO(30)) ALIRE(30) = 1
+        ENDIF
+        IF(SORLEO(43)) THEN
+          ALIRE(43) = 1
+          IF(SORLEO(28)) ALIRE(28) = 1
+        ENDIF
+        IF(SORLEO(44)) THEN
+          ALIRE(44) = 1
+          IF(SORLEO(45)) ALIRE(45) = 1
         ENDIF
       ENDIF
 !
@@ -1302,6 +1310,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BILAN'
 !       INITIALISATION OF FLBOR, PRIOR TO CALLING BILAN, FLBOR
 !       IS NORMALLY DONE ON PROPAG.F
+        CALL OS('X=0     ', X=FLBOR)
         CALL VECTOR(FLBOR,'=','FLUBDF          ',IELBOR(IELMH,1),
      &              1.D0,HPROP,S,S,U,V,S,
      &              MESH,.TRUE.,MASK%ADR(8)%P)

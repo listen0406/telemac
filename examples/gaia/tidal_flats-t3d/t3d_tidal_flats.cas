@@ -39,10 +39,7 @@ INITIAL ELEVATION  : 1.0
 PRESCRIBED ELEVATIONS = 0.0
 PRESCRIBED FLOWRATES  = 0.0
 /
-/
 /----------------------------------------------------------------------/
-SUPG OPTION = 0;0;0;0 / turn off supg
-/
 IMPLICITATION FOR DEPTH            = 0.6
 IMPLICITATION FOR VELOCITIES       = 1.0
 MASS-LUMPING FOR DEPTH             = 1.0

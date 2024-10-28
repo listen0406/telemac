@@ -1,31 +1,20 @@
-#!/usr/bin/env python3
-r"""@author TELEMAC-MASCARET Consortium
+"""@author TELEMAC-MASCARET Consortium
 
-    @brief Run a converions of mesh files using stbtel
+   @brief Provide mesh conversion functions using STBTEL.
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
-import sys
 import os
 import subprocess as sp
+import sys
 
 try:
-    from MEDLoader import MEDFileUMesh, DataArrayInt
+    from MEDLoader import DataArrayInt, MEDFileUMesh
     ML_AVAIL = True
 except ImportError:
     ML_AVAIL = False
 
-from execution.telemac_cas import get_dico, TelemacCas
+from execution.telemac_cas import TelemacCas, get_dico
 from utils.exceptions import TelemacException
 
-# _____             ________________________________________________
-# ____/ MAIN CALL  /_______________________________________________/
-#
-
-__author__ = "Yoann Audouin"
-__date__ = "$21-Sep-2012 16:51:09$"
 
 def add_bnd(input_file):
     """
@@ -175,22 +164,19 @@ def run_converter(action, input_file, output_file, root_dir, bnd_file,
             extens = str(ndomains - 1).zfill(5) + '-' + str(idom).zfill(5)
 
         # Treatment in case we are doing a refinement
-        cas_name = 'stb' + extens + ".cas"
+        cas_name = f"stb{extens}.cas"
         cas = TelemacCas(cas_name, get_dico("stbtel"), access='w')
         cas = build_cas(cas, extens, input_format, input_file,
                         output_format, output_file, srf_bnd, debug,
                         bnd_file, log_file, auto_pre)
-        # Writting the steering file (removing existing one)
+        # Writing the steering file (removing existing one)
         if os.path.exists(cas_name):
             os.remove(cas_name)
         cas.write(cas_name)
         del cas
-        # Running stbtel
-        path_stbtel = "stbtel.py"
-        if root_dir is not None:
-            path_stbtel = os.path.join(root_dir, "scripts",
-                                       "python3", path_stbtel)
-        stbtel_args = [path_stbtel, cas_name, "--mpi"]
+
+        # Running STBTEL
+        stbtel_args = ["stbtel.py", cas_name, "--mpi"]
         if root_dir is not None:
             stbtel_args += ["-r", root_dir]
         print("Calling: " + " ".join(stbtel_args))

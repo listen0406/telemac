@@ -4,8 +4,9 @@
 """
 import re
 import shutil
+import sys
 from multiprocessing.sharedctypes import Array, Value
-from os import chdir, getcwd, listdir, mkdir, path, remove, sep, walk
+from os import chdir, getcwd, listdir, mkdir, path, remove, sep, walk, environ
 from subprocess import STDOUT, CalledProcessError, check_output
 from time import sleep
 
@@ -746,12 +747,20 @@ def f77_to_f90(input_file, output_file):
                 else:
                     cont_char_added = False
 
-            if line_num > 0:
+            if line_num > 1 and not cont_char_added:
                 f90_file.write('\n')
 
-            # Keep comments and preprocessor directives
+            # Keep comments and preprocessor directives, except subroutine
+            # decorators (e.g. "!                *********************"")
             if line[0] == '!' or line[0] == '#':
-                f90_file.write(line[:-1])
+                if (
+                    line_num > 0 or not re.search(r"^!\s*\*", line)
+                ) and not cont_char_added:
+                    f90_file.write(line[:-1])
+                    if line_num == 0:
+                        f90_file.write('\n')
+                else:
+                    continue
             # Keep labels (just remove the trailing spaces after the label)
             elif line[0].isdigit():
                 label = line[:6].rstrip()
@@ -763,12 +772,7 @@ def f77_to_f90(input_file, output_file):
             # since the subroutine is sometimes followed by comments
             elif re.search( r'^\s*SUBROUTINE\s+(\S+)\s*', line) and \
                ')' not in line:
-                if line[6] == 'S':
-                    # Remove the first 6 columns for API subroutines
-                    f90_file.write(f'{line[6:-1]} &')
-                else:
-                    # Don't do this for usual subroutines
-                    f90_file.write(f'{line[:-1]} &')
+                f90_file.write(f'{line[:-1]} &'.lstrip())
                 cont_char_added = True
             # Remove the first 6 columns in other cases
             else:
@@ -971,9 +975,18 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
     f2py_build_dir = 'tmp_f2py'
 
     # Second step of call to F2PY
-    cmd = f'{f2py_name} {quiet} -c {pyf_file} --fcompiler={fcompiler} '\
-          f'{compile_cmd} --opt="{f2py_opt}" -I{path.join(api_dir, "include")}'\
-          f'{ld_flags} --build-dir {f2py_build_dir}'
+    if sys.version_info >= (3, 12):
+        # From Python 3.12 onwards, F2PY relies solely on Meson, which requires
+        # the FC environment variable to be set
+        environ["FC"] = fcompiler
+        cmd = f'{f2py_name} {quiet} -c {pyf_file} '\
+              f'{compile_cmd} --opt="{f2py_opt}" -I{path.join(api_dir, "include")}'\
+              f'{ld_flags} --build-dir {f2py_build_dir}'
+    else:
+        cmd = f'{f2py_name} {quiet} -c {pyf_file} --fcompiler={fcompiler} '\
+              f'{compile_cmd} --opt="{f2py_opt}" -I{path.join(api_dir, "include")}'\
+              f'{ld_flags} --build-dir {f2py_build_dir}'
+
     if not silent:
         print(cmd)
     try:

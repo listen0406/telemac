@@ -45,12 +45,18 @@ hydrodynamic model the following essential information must be specified in the
 \telemac{3D} steering file to run an oil spill propagation model:
 
 \begin{itemize}
-\item The use of the oil spill model must be declared: \telkey{OIL SPILL MODEL}
-(= YES, default = NO),
+%\item The use of the oil spill model must be declared: \telkey{OIL SPILL MODEL}
+%(= YES, default = NO),
+%
+%\item The name of the oil spill steering file which contains the oil
+%characteristics: \telkey{OIL SPILL STEERING FILE} (\telkey{= name chosen by the
+%user}),
 
-\item The name of the oil spill steering file which contains the oil
-characteristics: \telkey{OIL SPILL STEERING FILE} (\telkey{= name chosen by the
-user}),
+\item The use of the oil spill model must be declared by giving the name of the
+\telkey{OIL SPILL STEERING FILE} which contains the oil characteristics.
+Since release 9.0, if this file is present in the steering file, the
+modelling of oil spill is automatically activated without setting the keyword
+\telkey{OIL SPILL MODEL} (which has been deleted),
 
 \item The number of oil releases during oil spill: \telkey{MAXIMUM NUMBER OF
 DROGUES} (= number chosen by the user),

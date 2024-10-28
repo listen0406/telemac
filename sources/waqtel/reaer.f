@@ -79,7 +79,7 @@
      &       MAX(ABS(PJ),EPS)**0.823D0) ! VERIFY THE FORMULA, SOME DOUBT ?
 !         FORMULA OF O CONNOR & DOBBINS'
           ELSEIF(FORMK2.EQ.4)THEN
-            K2%R(J) = (3.90D0 * UNORM**0.5D0 ) /
+            K2%R(J) = (3.90D0 * SQRT(UNORM) ) /
      &               MAX(H%R(I),EPS)**1.5D0
 !         FORMULA OF ?? INVISIBLE MAN :) : IT SEEMS TO BE A COMBINATION OF THE 3 LAST FORMULA ?!
           ELSEIF( FORMK2.EQ.5 ) THEN
@@ -91,7 +91,7 @@
      &                (MAX(H%R(I), EPS)**3.085D0 *
      &                 MAX(ABS(PJ),EPS)**0.823D0)
             ELSE
-              K2%R(J) = 3.90D0 * (UNORM**0.5D0)/
+              K2%R(J) = 3.90D0 * SQRT(UNORM)/
      &                MAX(H%R(I),EPS)**1.5D0
             ENDIF
           ELSE

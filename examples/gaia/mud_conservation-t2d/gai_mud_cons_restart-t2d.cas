@@ -6,7 +6,6 @@ GEOMETRY FILE                                = geo_mud_cons-t2d.slf
 RESULTS FILE                                 = gai_mud_cons-t2d.slf
 DEBUGGER = 0
 /
-RESTART MODE = YES
 RESTART FILE = restart_mud_cons_gai.slf
 RESTART FILE FORMAT = 'SERAFIND'
 /

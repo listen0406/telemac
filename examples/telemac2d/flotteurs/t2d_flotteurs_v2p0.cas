@@ -51,7 +51,6 @@ TIME STEP                        : 5.
 NUMBER OF TIME STEPS             : 1440
 GRAPHIC PRINTOUT PERIOD          : 72
 LISTING PRINTOUT PERIOD          : 144
-COMPUTATION CONTINUED            : YES
 /
 /----------------------------------------------------------------------
 /                    CONDITIONS AUX LIMITES
@@ -66,7 +65,6 @@ PRESCRIBED FLOWRATES             : 0.;700.
 /                       OPTIONS NUMERIQUES
 /----------------------------------------------------------------------
 /
-TIDAL FLATS                                  : NO
 TURBULENCE MODEL                             : 1
 MASS-BALANCE                                 : YES
 SOLVER ACCURACY                              : 1.E-4
@@ -77,6 +75,9 @@ SOLVER OPTION                                : 3
 MASS-LUMPING ON H                            : 1.
 MASS-LUMPING ON VELOCITY                     : 1.
 TREATMENT OF THE LINEAR SYSTEM               : 2
+/
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1
 /
 /----------------------------------------------------------------------
 / FLOTTEURS ET SECTIONS DE CONTROLE

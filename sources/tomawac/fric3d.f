@@ -71,7 +71,7 @@
       R      = 0.45D0
       COEFN  = 0.367D0
       DO I=1,NPOIN2
-        VITCOU=SQRT(U_TEL%R(I)**2.D0+V_TEL%R(I)**2.D0)
+        VITCOU=SQRT(U_TEL%R(I)**2+V_TEL%R(I)**2)
         IF(VITCOU.GE.VITNUL) THEN 
           DIRCOU=ATAN2(U_TEL%R(I),V_TEL%R(I))
         ELSE 

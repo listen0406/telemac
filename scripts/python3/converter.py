@@ -3,43 +3,34 @@
 
    @brief Convert mesh files using STBTEL
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
+import re
 import sys
 from argparse import ArgumentParser
-import re
 
 from config import add_config_argument, update_config
-
 from data_manip.conversion.convert_ecmwf import ecmwf2srf, ecmwf2srf_parser
 from data_manip.conversion.convert_gebco import gebco2srf, gebco2srf_parser
 from data_manip.conversion.convert_hycom import hycom2srf, hycom2srf_parser
 from data_manip.conversion.convert_kenue import kenue2shp, kenue2shp_parser
-from data_manip.conversion.dat2vtu import convert_drogues_file_to_vtu, \
-                                          dat2vtu_parser
-from data_manip.conversion.stbtel_converter import run_converter, \
-                                                   stbtel_converter_parser
-from data_manip.conversion.sis2gaia import sis2gaia_parser, sis2gaia
-from data_manip.extraction.shapefile_reader import write_poly_txt, \
-                 write_poly_i2s, read_shape_data, write_shape, read_poly_txt
-from data_manip.extraction.extract_ptravers_res_to_geoc import \
-        extract_ptravers_res_to_geoc, extrac_ptraver_parser
-from pretel.convert_listing_courlis import\
-        convert_listing_courlis, convert_courlis_parser
-from pretel.generate_atm import generate_atm, generate_atm_parser
+from data_manip.conversion.dat2vtu import (convert_drogues_file_to_vtu,
+                                           dat2vtu_parser)
+from data_manip.conversion.sis2gaia import sis2gaia, sis2gaia_parser
+from data_manip.conversion.stbtel_converter import (run_converter,
+                                                    stbtel_converter_parser)
+from data_manip.extraction.extract_ptravers_res_to_geoc import (
+    extrac_ptraver_parser, extract_ptravers_res_to_geoc)
+from data_manip.extraction.shapefile_reader import (read_poly_txt,
+                                                    read_shape_data,
+                                                    write_poly_i2s,
+                                                    write_poly_txt,
+                                                    write_shape)
+from pretel.convert_listing_courlis import (convert_courlis_parser,
+                                            convert_listing_courlis)
 from pretel.convert_to_bnd import generate_bnd, generate_bnd_parser
+from pretel.generate_atm import generate_atm, generate_atm_parser
 from pretel.stbtel_refine import run_refine, stbtel_refine_parser
-from vvytel.xml2py import xml2py, xml2py_parser
 from vvytel.report_class import Report
 
-# _____             ________________________________________________
-# ____/ MAIN CALL  /_______________________________________________/
-#
-
-__author__ = "Yoann Audouin"
-__date__ = "$21-Sep-2012 16:51:09$"
 
 def report2xls_parser(subparser):
     """
@@ -184,7 +175,6 @@ def main():
             'Conversion from MED to serafin double precision')
     subparser = stbtel_refine_parser(subparser)
     subparser = sis2gaia_parser(subparser)
-    subparser = xml2py_parser(subparser)
     subparser = extrac_ptraver_parser(subparser)
     subparser = convert_courlis_parser(subparser)
     subparser = report2xls_parser(subparser)
@@ -220,8 +210,8 @@ def main():
     elif options.command == 'dat2vtu':
         convert_drogues_file_to_vtu(options.drogues_file, options.vtu_file)
     elif options.command == 'generate_atm':
-        generate_atm(options.geo_file, options.slf_file, options.atm_file,
-                     options.ll2utm)
+        generate_atm(options.geo_file, options.weather_file, options.atm_file,
+                     options.utm2ll)
     elif options.command == 'generate_bnd':
         varnames = []
         for var in options.varnames.split(";"):
@@ -253,8 +243,6 @@ def main():
                    options.bnd_file, zone_gis_file=options.zone_gis_file)
     elif options.command == "sis2gaia":
         sis2gaia(options.sis_cas, options.gaia_cas)
-    elif options.command == "xml2py":
-        xml2py(options.input_file, options.out_file, options.skip)
     elif options.command == "extract_ptravers_res_to_geoc":
         extract_ptravers_res_to_geoc(\
             options.args,
@@ -271,7 +259,11 @@ def main():
         rep = Report('', 'examples')
 
         if options.guess:
-            test = re.compile(r"(?P<name>[-a-zA-Z]+)_(?P<job_id>[0-9]+)_(?P<config>[-.a-zA-Z0-9]+)_[-.a-zA-Z]+_[-.a-zA-Z]+_(?P<date>[-0-9]+)-[0-9hmins]+.csv")
+            test = re.compile(
+                r"(?P<name>[-a-zA-Z]+)_(?P<job_id>[0-9]+)_"
+                "(?P<config>[-.a-zA-Z0-9]+)_[-.a-zA-Z]+_[-.a-zA-Z]+_"
+                "(?P<date>[-0-9]+)-[0-9hmins]+.csv"
+            )
             proc = test.search(options.report_file)
 
             options.job_id = proc.group('job_id')
@@ -285,7 +277,7 @@ def main():
     elif options.command == "shp2txt":
         poly = read_shape_data(options.shape_file)
         write_poly_txt(poly, options.txt_file)
-        print(" ~> Created {}".format(options.txt_file))
+        print(f" ~> Created {options.txt_file}")
     elif options.command == "shp2i2s":
         poly = read_shape_data(options.shape_file)
         poly_val = None
@@ -296,14 +288,15 @@ def main():
             else:
                 poly_val = options.poly_val
         write_poly_i2s(poly, options.i2s_file, poly_val=poly_val)
-        print(" ~> Created {}".format(options.i2s_file))
+        print(f" ~> Created {options.i2s_file}")
     elif options.command == 'txt2shp':
         polys = read_poly_txt(options.txt_file)
         write_shape(options.shape_file, polys)
     else:
         parser.print_help()
+        return 1
 
-    sys.exit(0)
+    return 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

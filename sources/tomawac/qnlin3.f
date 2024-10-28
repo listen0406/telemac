@@ -28,12 +28,6 @@
 !+        04/2011
 !+        V6P1
 !+   CREATED
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        24/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DIMBUF         |-->| VARIABLE FOR SPECTRUM INTERPOLATION
 !| F              |-->| DIRECTIONAL SPECTRUM
@@ -80,7 +74,7 @@
 !
       USE INTERFACE_TOMAWAC, EX_QNLIN3 => QNLIN3
       USE DECLARATIONS_TOMAWAC
-!     
+!
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT

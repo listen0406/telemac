@@ -28,9 +28,6 @@ GEOMETRY FILE               ='geo_weirs2.slf'
 / ENTREES-SORTIES, GENERALITES
 /---------------------------------------------------------------------
 
-COMPUTATION CONTINUED =VRAI
-
-
 /---------------------------------------------------------------------
 / ENTREES-SORTIES, GRAPHIQUES ET LISTING
 /---------------------------------------------------------------------
@@ -89,8 +86,12 @@ TREATMENT OF THE LINEAR SYSTEM =2
 TIME STEP                   =10.0
 
 TYPE OF WEIRS                =2
-
-
+/
+/ DEFAULT VALUES UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1
+SCHEME FOR ADVECTION OF TRACERS = 1
+ACCURACY FOR DIFFUSION OF TRACERS = 1.E-6
+/
 /---------------------------------------------------------------------
 / PARAMETRES NUMERIQUES, SOLVEUR
 /---------------------------------------------------------------------

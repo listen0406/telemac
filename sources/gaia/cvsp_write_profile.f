@@ -109,7 +109,7 @@
 !        UR2DHYD(4)%R(J) = 0.D0
 !        UR2DHYD(4)%R(J+NPOIN) = UR2DHYD(4)%R(J)
 !
-!        UR2DHYD(5)%R(J) = (U2D%R(J)**2.D0 + V2D%R(J)**2.D0)**0.5D0
+!        UR2DHYD(5)%R(J) = SQRT(U2D%R(J)**2 + V2D%R(J)**2)
 !        UR2DHYD(5)%R(J+NPOIN) = UR2DHYD(5)%R(J)
 !
 !        UR2DHYD(6)%R(J) = TOB%R(J)

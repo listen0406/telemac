@@ -158,7 +158,7 @@ possibilities:
 \item 2: Centred semi implicit scheme + SUPG
 (Streamline Upwind Petrov Galerkin),
 
-\item 3: Upwind explicit finite volume
+\item 3: Upwind explicit Leo Postma scheme
 (referenced as 8 before release 6.0), mass-conservative,
 
 \item 4: N distributive scheme, mass-conservative,
@@ -179,7 +179,8 @@ possibilities:
 \end{itemize}
 
 Schemes 3 and 4 on the one hand, and 13 and 14 on the other hand, are equal
-in 2D (they are not in 3D) and correspond to the so called NERD scheme.
+in 2D (they are not in 3D).
+Schemes 13 and 14 correspond to the so called NERD scheme.
 
 The stability of the N and the PSI scheme (type of advection 4 and 5)
 is conditioned by a Courant number lower than 1.
@@ -256,7 +257,12 @@ mandatory for a distributive scheme with tidal flats (13, 14 or 15).
 \end{itemize}
 \end{WarningBlock}
 
-The default value for \telkey{TYPE OF ADVECTION} is 1;5;1;1, which corresponds
+%The default value for \telkey{TYPE OF ADVECTION} is 1;5;1;1, which corresponds
+The default value for \telkey{TYPE OF ADVECTION} is 1;5;13;1 since release 9.0.
+It corresponds to the use of the method of characteristics for velocity
+components + $k-\epsilon$ or Spalart-Allmaras variables, NERD scheme for tracers
+and an appropriate conservative scheme selected by the code for water depth.
+Previous default value was 1;5;1;1 until release 8.5, which corresponded
 to the use of the method of characteristics in all cases, except for the depth
 for which the appropriate conservative scheme is selected by the code.
 Note that the value 5 in second position does not mean
@@ -272,7 +278,8 @@ The keyword \telkey{TYPE OF ADVECTION} will be soon replaced
 by the following keywords (already active):
 \begin{itemize}
 \item \telkey{SCHEME FOR ADVECTION OF VELOCITIES} (default = 1),
-\item \telkey{SCHEME FOR ADVECTION OF TRACERS} (default = 1),
+\item \telkey{SCHEME FOR ADVECTION OF TRACERS} (default = 13 since release 9.0,
+old default = 1 until release 8.5),
 \item \telkey{SCHEME FOR ADVECTION OF K-EPSILON} (default = 1).
 \end{itemize}
 The keyword for advection of water depth is not necessary, since the scheme is
@@ -354,8 +361,11 @@ As the mass-lumping is applied only on time derivatives,
 it does not change steady state results.\\
 
 If using \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1 (default value)
-and \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 (flux control),
+and \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 or 3 (flux control),
 the keyword \telkey{MASS-LUMPING ON H} must be equal to 1.
+Since release 9.0, \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 (flux control) is
+the default option and when chosen to 2 or 3, \telkey{MASS-LUMPING ON H} is
+automatically set to 1. as warned in the listing.
 
 The keyword \telkey{MASS-LUMPING ON TRACERS} is read but automatically replaced
 by the value of \telkey{MASS-LUMPING ON H} to ensure tracer mass conservation.
@@ -682,7 +692,8 @@ Accuracy is specified with the following keywords:
 of the propagation step (default value = 10$^{-4}$),
 
 \item \telkey{ACCURACY FOR DIFFUSION OF TRACERS}: defines the accuracy required
-during the computation of tracer diffusion (default value = 10$^{-6}$),
+during the computation of tracer diffusion (default value = 10$^{-8}$ since
+release 9.0, old default value = 10$^{-6}$ until release 8.5),
 
 \item \telkey{ACCURACY OF K}: defines the accuracy required during the diffusion
 and source terms step of the turbulent energy transport equation
@@ -745,9 +756,13 @@ The keyword \telkey{CONTINUITY CORRECTION} helps in correcting the velocity
 at these points so that the overall continuity is verified.
 This correction has enabled the error to be divided by as much as 1,000.
 The default value is NO.
+\\
 
 When using \telkey{TREATMENT OF NEGATIVE DEPTH} = 2 or 3 with tidal flats,
 it is mandatory to activate \telkey{CONTINUITY CORRECTION} = YES.
+Since release 9.0, \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 (flux control) is
+the default option and when chosen to 2 or 3, \telkey{CONTINUITY CORRECTION} is
+automatically set to YES as warned in the listing.
 
 
 \subsection{Preconditioning}
@@ -944,17 +959,20 @@ The user can modify the porosity value determined by the processing in the
 
 The treatment of the negative depths can be specified using the keyword
 \telkey{TREATMENT OF NEGATIVE DEPTHS}.
-Value 1 (default value) is the previously only option consisting in smoothing
-the negative depths in a conservative way.
+Value 1 (old default value until release 8.5) is the previously only option
+consisting in smoothing the negative depths in a conservative way.
 The option 2 (since release 6.0) is a flux limitation
 that ensures strictly positive depths.
 So is option 3 for ERIA advection scheme.
+Since release 9.0, 2 (= flux control) is the default choice for keyword
+\telkey{TREATMENT OF NEGATIVE DEPTHS}.
 This must be preferably coupled with the advection schemes able to cope
 with tidal flats (+ \telkey{MASS-LUMPING ON H} = 1.
 + \telkey{CONTINUITY CORRECTION} = YES
 + \telkey{SUPG OPTION} for water depth = 0, i.e. no SUPG upwinding on depth).
 This option is however recommended when conservative tracers are modelled
-using distributive schemes (\telkey{SCHEME FOR ADVECTION OF TRACERS} = 4 or 5):
+using distributive schemes (N, PSI, NERD, LIPS, ERIA, i.e.
+\telkey{SCHEME FOR ADVECTION OF TRACERS} = 3, 4, 5, 13, 14 or 15):
 it allows to obtain a perfect mass balance. Value 0 means no treatment.
 
 The numerical advection schemes (keywords \telkey{TYPE OF ADVECTION}
@@ -967,7 +985,7 @@ LIPS scheme,
 \end{itemize}
 
 \begin{WarningBlock}{Note:}
-NERD schemes (13 and 14) require the keywords
+NERD schemes (= 13 or 14 as the same in 2D) require the keywords
   \telkey{TIDAL FLATS} = YES (default)
 + \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1 (default)
 + \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 and then

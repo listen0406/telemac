@@ -9,19 +9,29 @@ through the following keywords:
 \telkey{DELWAQ PRINTOUT PERIOD}\\
 \telkey{DELWAQ STEERING FILE}\\
 \telkey{DIFFUSIVITY DELWAQ FILE}\\
-\telkey{DIFFUSIVITY FOR DELWAQ}\\
+%\telkey{DIFFUSIVITY FOR DELWAQ}\\
 \telkey{EXCHANGE AREAS DELWAQ FILE}\\
 \telkey{EXCHANGES BETWEEN NODES DELWAQ FILE}\\
 \telkey{NODES DISTANCES DELWAQ FILE}\\
 \telkey{SALINITY DELWAQ FILE}\\
-\telkey{SALINITY FOR DELWAQ}\\
+%\telkey{SALINITY FOR DELWAQ}\\
 \telkey{TEMPERATURE DELWAQ FILE}\\
-\telkey{TEMPERATURE FOR DELWAQ}\\
+%\telkey{TEMPERATURE FOR DELWAQ}\\
 \telkey{VELOCITY DELWAQ FILE}\\
-\telkey{VELOCITY FOR DELWAQ}\\
+%\telkey{VELOCITY FOR DELWAQ}\\
 \telkey{VERTICAL FLUXES DELWAQ FILE}\\
 \telkey{VOLUMES DELWAQ FILE}\\
 \end{tabular}
+\\
+
+Since release 9.0, if \telkey{VELOCITY DELWAQ FILE},
+\telkey{DIFFUSIVITY DELWAQ FILE}, \telkey{TEMPERATURE DELWAQ FILE}
+or \telkey{SALINITY DELWAQ FILE} are present in the steering file,
+there is no need to define keywords \telkey{VELOCITY FOR DELWAQ},
+\telkey{DIFFUSIVITY FOR DELWAQ}, \telkey{TEMPERATURE FOR DELWAQ} or
+\telkey{SALINITY FOR DELWAQ} (they have been deleted) anymore to trigger the
+writing of part or whole files for DELWAQ.
+\\
 
 More information about these keywords can be found in the \telemac{2D} reference
 manual. For more information, please refer to the DELWAQ user documentation.

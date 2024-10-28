@@ -19,7 +19,6 @@ GEOMETRY FILE             = 'geo_littoral.slf'
 RESULTS FILE              = 't2d_makeini.slf'
 RESULTS FILE FORMAT='SERAFIND'
 ASCII ATMOSPHERIC DATA FILE     = 'fo2_wind'
-RESTART MODE = YES
 RESTART FILE = t2d_ini.slf
 RESTART FILE FORMAT = 'SERAFIND'
 /----------------------------------------------------------------------
@@ -61,8 +60,6 @@ PRESCRIBED ELEVATIONS        = 0.
 /To be able to make a hostart with a RESTART FILE we need to have triangles
 DISCRETIZATIONS IN SPACE = 11;11
 /
-TIDAL FLATS   = NO
-/
 MASS-BALANCE  = YES
 /
 SOLVER ACCURACY                         = 1e-05
@@ -77,3 +74,5 @@ SOLVER OPTION              = 4
 MASS-LUMPING ON H          = 1.
 MASS-LUMPING ON VELOCITY   = 0.9
 /
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1

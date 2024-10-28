@@ -1,6 +1,204 @@
-Latest developments on main
-===========================
- 
+Latest changes
+==============
+
+PYTHON: remove the dicofile argument from TelApy module constructors and use
+telemac_cas.get_dico to retrieve the dictionary for each module.
+
+TELEMAC-3D: fix error message when wrong number of values of tracers at sources
+if coupling with GAIA and suspended sediments
+
+TELEMAC-2D/TELEMAC-3D: fix wrong place to call user Fortran for sources
+when dealing with flowrates or tracers
+
+TELEMAC-3D: new option for MESH TRANSFORMATION (= 4) for specifying sigma
+coordinates with a zooming factor near the bottom and near the free surface
+
+TELEMAC-2D: new variables maximum water depth, maximum flowrate and associated
+time for graphic printouts
+
+TELEMAC-2D/GAIA: in parallel, replace multiple calls to P_MIN and P_MAX with
+a single call to P_MIN_ARRAY and P_MAX_ARRAY. Also introduce the subroutine
+P_SUM_ARRAY with the same interface as P_MIN_ARRAY.
+
+TOMAWAC: add functionality to have different time steps for different processes.
+Using this functionality, substantially faster calculation times can be obtained.
+
+TOMAWAC: fix a bug causing a crash when using spectra boundary
+conditions, when doing multiple runs with TelApy.
+
+TOMAWAC: added limiter on spectral velocities according to Dietrich et al (2013)
+
+TOMAWAC: optimized qveg, qporos and qdscur, by removing usused variable TSDER and 
+optimizing some loops.
+
+TOMAWAC: add output for the peak wave direction
+
+TELEMAC-2D: add new section in documentation 'Option 2: Generic weirs'
+
+PYTHON: remove all calls to sys.exit all from Python functions, allowing them
+to be called from any module.
+
+PYTHON: executing run_telfile.py without arguments now displays information
+about the usage of the script.
+
+PYTHON: complete rewrite of the contour extraction algorithm of the
+extract_contour module, resulting in a massive speed-up.
+
+PYTHON: check_cas (from the TelemacCas class) now allows int and float for
+float keywords.
+
+PYTHON: optimisation of generate_atm by replacing the use of the old Selafin
+class with the TelemacFile class. Also fixed the misnamed parameter "ll2utm" to
+"utm2ll".
+
+API: add parameter variables in TOMAWAC API to be able to access to more
+parameters in the modeling (breaking dissipation, strong current, wind input)
+
+PYTHON: add F2PY support for Python 3.12 onwards. F2PY uses Meson as its
+default backend in this case, which must be installed for proper generation of
+of the API and HERMES Python wrappers.
+
+PYTHON: fix a memory leak when calling TelemacFile.interpolate_mesh_on_points
+caused by a circular dependency in Matplotlib.LinearTriInterpolator.
+
+TELEMAC-2D: steady state message only written when reached for every subdomain
+in parallel
+
+TELEMAC-2D: fix wrong test to compute CSO2 in PRERES_TELEMAC2D
+(not done for time series file)
+
+WAQTEL: fix formulae of saturation vapour pressure (Magnus-Tetens equation)
+restoring removed brackets
+
+TOMAWAC: Optimisation of reading telemac file: by saving the record of the
+last read we do not have to read from the beginning at each time step.
+
+PYTHON: huge performance improvement in the extract_contour function from
+pretel.
+
+TELEMAC-2D: fix the filling of MVIST (FV scheme for tracer diffusion) in LECDON
+
+TELEMAC-3D: fix vertical diffusion with hydrostatic inconsistencies filter.
+The vertical diffusion must be taken into account in inconsistent elements,
+otherwise the bottom friction is not taken into account correctly
+
+PYTHON: use HOMETEL in get_dico from telemac_cas.py when CFGS is not
+initialised.
+
+PYTHON: fix HERMES Python extension module generation with older versions of
+F2PY, such as 1.19 or 1.20.
+
+TELEMAC-3D: new keyword USE MAXIMUM VALUES FROM PREVIOUS COMPUTATION FILE
+to compute maximum values for variables MAXZ and TMXZ from a previous
+computation and the current computation or only from the current computation
+as done in TELEMAC-2D
+
+TELEMAC-3D: fix chacteristics in spherical coordinates in 3D (UCONVC and VCONVC
+have to be updated with COSLAT only with this combo of 2 options)
+
+TELEMAC-3D: fix spherical coordinates in 3D (LONGITU was called twice)
+
+PYTHON: major improvement of the merge functionnality from run_telfile.py
+regarding performance and memory consumption.
+
+HERMES: huge speedup when reading and writing large SELAFIN files.
+
+PYTHON: add a new "timeit" decorator to benchmark a Python function using a
+performance counter.
+
+TELEMAC-2D: fix the initialisation of work arrays to 0 before calling VECTOR
+for a few subroutines
+
+TELEMAC-3D: fix the initialisation of work arrays to 0 before calling VECTOR
+for a few subroutines
+
+GRETEL: fix date and time not written in the 3D result file in parallel
+
+GAIA: fix the index of the EBOR%ADR table given as input to the BEDLOAD_EVOL
+subroutine in bedload_main.f because this table is filled with NSICLA and not
+NSAND.
+
+PYTHON: several fixes to TelemacFile
+  - The nplan property now uses the same convention as in Fortran and therefore
+  returns 0 for a 2D mesh instead of 1.
+  - The ipobo array is now correctly read from a SELAFIN file even if no
+  boundary condition file has been given to the constructor.
+
+TELEMAC-2D: new default value for ACCURACY FOR DIFFUSION OF TRACERS = 1.E-8
+like in TELEMAC-3D (old default = 1.E-6)
+
+TELEMAC-2D: new default value for SCHEME FOR ADVECTION OF TRACERS = 13 (NERD)
+and 3rd component of TYPE OF ADVECTION (for tracers) to have a mass-conservative
+advection scheme which works with tidal flats
+(old choice = 1 i.e. characteristics)
+
+TELEMAC-2D/TELEMAC-3D: new default value for TREATMENT OF NEGATIVE DEPTHS
+= 2 (flux control) to always have positive depths, old default = 1 (smoothing)
+Mandatory options to use this choice are now automatically set with a
+warning message if using this new default choice
+
+PYTHON: fix the calculation of normals and tangents in polyline_integrals,
+which was not carried out properly for each segment.
+
+PYTHON: fix generate_atm.py for v8p5 name conventions
+
+BIEF: MUMPS is no longer limited to versions 4.10 and 5.2.1. The warning
+is now only displayed for versions lower than 4.10.
+
+TELEMAC-3D: fix index error to clip rain temperature
+
+TELEMAC-3D: fix if 3 subdomains join at the same node on a solid boundary
+in parallel
+
+TELEMAC-2D: Deleted boolean keywords, features activated by files
+  - COMPUTATION CONTINUED (when PREVIOUS COMPUTATION FILE)
+  - VALIDATION (when REFERENCE FILE)
+  - RESTART MODE (when RESTART FILE)
+  - OIL SPILL MODEL (when OIL SPILL STEERING FILE)
+  - FLUXLINE (when FLUXLINE INPUT FILE)
+  - BREACH (when BREACHES DATA FILE)
+  - VELOCITY FOR DELWAQ (when VELOCITY DELWAQ FILE)
+  - DIFFUSIVITY FOR DELWAQ (when DIFFUSIVITY DELWAQ FILE)
+  - TEMPERATURE FOR DELWAQ (when TEMPERATURE DELWAQ FILE)
+  - SALINITY FOR DELWAQ (when SALINITY DELWAQ FILE)
+
+TELEMAC-3D: Deleted boolean keywords, features activated by files
+  - COMPUTATION CONTINUED (when PREVIOUS COMPUTATION FILE)
+  - 2D CONTINUATION (when FILE FOR 2D CONTINUATION)
+  - VALIDATION (when REFERENCE FILE)
+  - RESTART MODE (when RESTART FILE)
+  - OIL SPILL MODEL (when OIL SPILL STEERING FILE)
+  - VELOCITY FOR DELWAQ (when VELOCITY DELWAQ FILE)
+  - DIFFUSION FOR DELWAQ (when DIFFUSIVITY DELWAQ FILE)
+  - TEMPERATURE FOR DELWAQ (when TEMPERATURE DELWAQ FILE)
+  - SALINITY FOR DELWAQ (when SALINITY DELWAQ FILE)
+
+GAIA: Deleted boolean keywords, features activated by files
+  - COMPUTATION CONTINUED (PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE)
+  - VALIDATION (when REFERENCE FILE)
+  - RESTART MODE (when RESTART FILE)
+  - FLUXLINE (when FLUXLINE INPUT FILE)
+
+WAQTEL/KHIONE: Deleted keyword:
+  - VALIDATION
+
+TELEMAC-3D: new default vertical turbulence model: Nezu & Nakagawa model
+(mixing length) rather than old constant viscosity
+and default mixing length model is Nezu & Nagawa = 3 (old = Prandtl = 1)
+
+TELEMAC-2D/TELEMAC-3D: same default values for 2 keywords
+LATITUDE OF ORIGIN POINT and SPATIAL PROJECTION TYPE in 2D and 3D
+
+TELEMAC-3D: change the dimension of keyword SUPG OPTION
+1 single integer replaces the previous 4 integer array (default = 1)
+as only the 1st component was used
+
+TOMAWAC: Provide a unique file to read water depth AND current.
+This unique file is the one defined by CURRENT FILE keyword.
+
+TOMAWAC: Correct the water depth at the initialisation of a hotstart in
+case TELEMAC-2D would provide a water depth null in its file.
+
 TELEMAC-2D: fix use of work arrays in preres_telemac2d to store celerity and
 free surface rather than FU and FV as preres_telemac2d is called early in the
 time loop when coupling with GAIA

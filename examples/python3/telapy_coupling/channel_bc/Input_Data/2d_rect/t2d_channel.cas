@@ -14,7 +14,6 @@ PERIODE POUR LES SORTIES GRAPHIQUES               = 100
 //----------------------------------------------------------------------
 //                    CONDITIONS INITIALES
 //----------------------------------------------------------------------
-SUITE DE CALCUL : OUI
 FICHIER DU CALCUL PRECEDENT = 'WaterLineInit_in.slf'
 //----------------------------------------------------------------------
 //                    CONDITIONS AUX LIMITES

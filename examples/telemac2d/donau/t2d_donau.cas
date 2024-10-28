@@ -35,7 +35,6 @@ GEOMETRY FILE                                : geo_donau.slf
 RESULTS FILE                                 : r2d_donau.slf
 CHECKING THE MESH = YES
 PREVIOUS COMPUTATION FILE                    : donau_restart.slf
-COMPUTATION CONTINUED                       : YES
 /
 /----------------------------------------------------------------------
 /                        GENERAL OPTIONS

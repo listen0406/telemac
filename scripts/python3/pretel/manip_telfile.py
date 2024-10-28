@@ -2,16 +2,18 @@
 
    Manipulation of Telemac files (mesh, results files)
 """
-from os import path, remove
-from datetime import datetime
 from collections import OrderedDict
+from datetime import datetime
+from os import path, remove
 
 import numpy as np
 
-from data_manip.extraction.telemac_file import TelemacFile
 from data_manip.conversion import convert_utm as utm
-from utils.exceptions import TelemacException
+from data_manip.extraction.telemac_file import TelemacFile
 from pretel.meshes import needs_double_precision
+from utils.exceptions import TelemacException
+from utils.progressbar import ProgressBar
+from utils.timer import timeit
 
 MERGE_KINDS = ['time', 'var']
 
@@ -392,7 +394,7 @@ def alter(input_file, output_file,
 
     if proj is not None:
         try:
-            from pyproj import crs, Transformer
+            from pyproj import Transformer, crs
         except ImportError:
             raise TelemacException("pyproj is mandatory to perform geographic "
                                    "coordinate conversions")
@@ -722,15 +724,6 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
             "Unknown option for kind: {} should be within {}"
             .format(kind, MERGE_KINDS))
 
-    if force:
-        if path.exists(output_file):
-            print(" ~> Removing: "+output_file)
-            remove(output_file)
-
-    out_res = TelemacFile(output_file, access='w')
-
-    out_res.read_mesh(in_res0)
-
     if kind == 'var':
         out_vars = OrderedDict()
         # Initialize with variables from in_res0
@@ -765,7 +758,8 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
                     time_list.append(time)
                 else:
                     print(
-                        f"Skipping duplicate time {time} from {in_res.file_name}")
+                        f"Skipping duplicate time {time} from {in_res.file_name}"
+                    )
 
         # Sort time records
         out_times.sort(key=lambda t: t[0])
@@ -778,22 +772,36 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
         raise TelemacException(
             f"Unknown option for kind: {kind} should be within {MERGE_KINDS}")
 
-    for time, _, _ in out_times:
-        out_res.add_time_step(time)
-    for var, (unit, _) in out_vars.items():
-        out_res.add_variable(var, unit)
+    out_res = TelemacFile(output_file, access='w', overwrite=force)
+    nvar = len(out_vars)
+    varnames = out_vars.keys()
+    varunits = [unit[0] for unit in out_vars.values()]
+    out_res.set_header(in_res0.title, nvar, varnames, varunits)
+    out_res.set_mesh(in_res0.ndim, in_res0.typ_elem, in_res0.ndp3,
+                     in_res0.nptfr, in_res0.nptir, in_res0.nelem3,
+                     in_res0.npoin3, in_res0.ikle3, in_res0.ipob3,
+                     in_res0.knolg, in_res0.meshx, in_res0.meshy,
+                     in_res0.nplan, in_res0.datetime[:3], in_res0.datetime[3:],
+                     in_res0.x_orig, in_res0.y_orig, in_res0.meshz)
 
+    ntimestep = len(out_times)
+    pbar = ProgressBar(maxval=ntimestep).start()
     for out_record, (time, record, time_res) in enumerate(out_times):
         if kind == 'time':
             in_res = time_res
-        for var, (unit, var_res) in out_vars.items():
+        for var_idx, (var, (unit, var_res)) in enumerate(out_vars.items()):
             if kind == 'var':
                 in_res = var_res
-
-            value = in_res.get_data_value(var, record)
-            out_res.add_data_value(var, out_record, value)
-
-    out_res.write()
+            out_res.add_data(
+                var,
+                unit,
+                time,
+                out_record,
+                var_idx == 0,
+                in_res.get_data_value(var, record),
+            )
+        pbar.update(out_record)
+    pbar.finish()
 
     if bnd_file is not None:
         out_res.import_group_info(in_res0)

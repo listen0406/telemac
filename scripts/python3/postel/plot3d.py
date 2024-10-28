@@ -2,13 +2,12 @@
 """
 Contains function to plot stuff
 """
-from utils.exceptions import TelemacException
-from postel.plot2d import set_extrema, custom_cbar
-from postel.deco_cbar import deco_cbar
+import matplotlib as mpl
 import numpy as np
-import matplotlib.cm as cm
-# Keep import enven if not used
 from mpl_toolkits.mplot3d import Axes3D
+
+from postel.plot2d import custom_cbar, set_extrema
+from utils.exceptions import TelemacException
 
 
 def plot3d_scalar_map(fig, axe, mesh, data,
@@ -50,7 +49,7 @@ def plot3d_scalar_map(fig, axe, mesh, data,
                 "axe must be a Axes3D instance it is %s", type(axe))
 
     # Getting cmap object from name
-    cmap = cm.get_cmap(name=cmap_name, lut=None)
+    cmap = mpl.colormaps[cmap_name]
 
     # Setting levels with min, max and nv values if levels is not prescribed
     if vmax is not None or vmin is not None:

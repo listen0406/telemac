@@ -3,11 +3,27 @@
 
 \section{Weirs}
 \label{sec:weirs}
+
+\subsection{General overview}
 Weirs are considered as linear singularities.
 Their use is possible in parallel computing (since release 6.2).
 The number of weirs is specified by the keyword \telkey{NUMBER OF WEIRS}
 (default value 0).
 Information about weirs is given in the \telkey{WEIRS DATA FILE}.
+
+The keyword \telkey{TYPE OF WEIRS} gives the method to treat weirs.
+2 options are available:
+\begin{itemize}
+\item \telkey{TYPE OF WEIRS} = 1: horizontal with the same number of nodes
+upstream/downstream (historical solution with the \telfile{BORD} subroutine,
+which is the default value),
+\item \telkey{TYPE OF WEIRS} = 2: general (newer solution with sources points).
+\end{itemize}
+
+Both are compatible with tracers.
+
+\subsection{Option 1: Horizontal weirs}
+\label{subsec:weirs1}
 
 A weir must be prepared in the mesh and consists of two boundary lines which are
 actually linked by the weir.
@@ -69,7 +85,8 @@ On line 11, the level of the weir is specified for each couple of points
 and at line 13 the discharge coefficient noted m.
 All these data are repeated for all weirs.
 
-The formulae used to calculate the discharge for each point are the following:
+The formulae used to calculate the discharge for each point are the following
+(Poleni's equation):
 
 \begin{itemize}
 \item unsubmerged weir: $Q=\mu \sqrt{2g}\ {\left(upstream-weir\right)}^{\frac{3}{2}}$,
@@ -79,7 +96,7 @@ The formulae used to calculate the discharge for each point are the following:
 \left(downstream-weir\right)\sqrt{\left(upstream-weir\right)},\]
 
 \item the weir is not submerged if:
-\[upstream\ level<\frac{weir\ level+2 \times upstream\ level}{3}.\]
+\[downstream\ level<\frac{weir\ level+2 \times upstream\ level}{3}.\]
 \end{itemize}
 Depending on the shape and roughness of the weir, the value of $\mu$
 is between 0.4 and 0.5.
@@ -90,15 +107,79 @@ If this is not the case, the value of $\mu$ may be higher.
 If the user wants to modify the different laws, it is possible to modify the
 appropriate subroutines (\telfile{LOIDEN} and \telfile{LOINOY}).\\
 
-The keyword \telkey{TYPE OF WEIRS} gives the method to treat weirs.
-2 options are available:
+\subsection{Option 2: Generic weirs}
+\label{subsec:weirs2}
+
+A weir consists of a line positioned outside of the model domain, and it
+defines water volume discharge from one side to the other side of the model
+domain.
+The elevation along the line can vary. The line geometry is defined by several
+segments of various length and orientation.
+An example of \telkey{WEIRS DATA FILE} is given in the weir example of
+\telemac{2D}.
+It contains the position of the line defining the weir, the points of the domain
+defining the weirs, and the characteristics of the weir.
+Several weirs can be included in the file.
+The first line is a comment.
+The second line gives the number of weirs, the option for tangential velocities
+and the relaxation coefficient (five weirs in the example below):
+\begin{lstlisting}[language=bash]
+#Levee count
+5   0   0.5
+\end{lstlisting}
+
+Then there is a block describing each weir, see example below for weir 1:
+\begin{lstlisting}[language=bash]
+#Levee 1 - element count :
+20
+# xNstartLeft yNstartLeft xNendLeft yNendLeft xNstartright yNstartright xNendright yNendright
+# 1000.0 0.0 1000.0 1000.0 1050.0 0.0 1050.0 1000.0
+# Compt Xa Ya Za N1a N1'a N2a N2'a Xb Yb Zb N1b N1'b N2b N2'b IPARAM1 IPARAM2 RPARAM1 RPARAM2 atyp axoriginalpoint ayoriginalpoint btyp bxoriginalpoint byoriginalpoint
+1      1025.0000000         0.0000000 ...
+2      1025.0000000        50.0000000 ...
+...
+20     1025.0000000       950.0000000 ...
+\end{lstlisting}
+
+Element count is the number of segments composing the line.
+The following 3 lines of the block are commented lines.
+Then the characteristics of the geometry of the lines and associated nodes are
+given for each segment (see Figure \ref{fig:weir2}).
+Definitions of the column headers are given below:
+
 \begin{itemize}
-\item horizontal with same number of nodes upstream/downstream
-(Historical solution with the \telfile{BORD} subroutine,
-which is the default value),
-\item general (new solution with sources points).
+\item Compt is the segment number,
+\item Xa, Ya, Za are coordinates and elevation of the first point A of the segment,
+\item N1a, N1'a are node numbers associated with point A,
+in the general numbering system, on side 1 of the weir,
+\item N2a, N2'a are node numbers associated with point A,
+in the general numbering system, on side 2 of the weir,
+\item Xb, Yb, Zb are coordinates and elevation of the second point B of the segment,
+\item N1b, N1'b are node numbers associated with point B,
+in the general numbering system, on side 1 of the weir,
+\item N2b, N2'b are node numbers associated with point B,
+in the general numbering system, on side 2 of the weir,
+\item IPARAM1, IPARAM2, RPARAM1, RPARAM2 are complementary parameters
+for user-defined discharge law, currently read but not used by the code,
+\item atyp, axoriginalpoint, ayoriginalpoint, btyp, bxoriginalpoint,
+byoriginalpoint are user defined parameters which are currently not read
+and not used by the code.
 \end{itemize}
 
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{./graphics/weirs2.png}
+\caption{Scheme illustrating geometry characteristics for one segment in the weir file}
+\label{fig:weir2}
+\end{figure}
+
+Several weirs can be included in the \telkey{WEIRS DATA FILE}.
+It is read in the subroutine \telfile{LECSNG2}.
+By default, the calculation for an inclinated weir is considered.
+The calculation of the discharge can be modified in subroutines
+\telfile{CALCUL\_Q\_WEIR} and \telfile{LOI\_W\_INC}.
+It is possible to save the discharge in an output file in csv format by
+activating the keyword \telkey{WEIRS DISCHARGE OUTPUT FILE} .
 
 \section{Culverts}
 \label{sec:culverts}
@@ -181,7 +262,13 @@ AA=1 -- automatic angle; AA=0 -- user-set angle.
 \subsection{General overview}
 \telemac{2D} allows simulating dykes breaching by suddenly or gradually
 lowering the altitude of some points.
-This feature is enabled using the logical keyword \telkey{BREACH} (default = NO).
+%This feature is enabled using the logical keyword \telkey{BREACH} (default = NO).
+This feature is enabled by giving a name to the \telkey{BREACHES DATA FILE}.
+
+Since release 9.0, if this file is present in the steering file, the
+breaches modelling is automatically activated without setting the keyword
+\telkey{BREACH} (which has been deleted).
+
 The different kinds of breach developments are completely controlled by user
 via the \telkey{BREACHES DATA FILE}.
 Regardless the kind of breach development, to model this phenomenon,

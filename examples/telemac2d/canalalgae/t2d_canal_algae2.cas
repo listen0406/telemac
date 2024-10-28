@@ -31,7 +31,6 @@ BOUNDARY CONDITIONS FILE           : './geo_canal_algae.cli'
 GEOMETRY FILE                      : './geo_canal_algae2.slf'
 RESULTS FILE                       : './r2d_canal_algae2.slf'
 FORMATTED RESULTS FILE : 'polygons_particle.txt'
-COMPUTATION CONTINUED = YES
 PREVIOUS COMPUTATION FILE = './ini_canal_algae_en.slf'
 INITIAL TIME SET TO ZERO = YES
 /----------------------------------------------------------------------/
@@ -97,3 +96,6 @@ SOLVER                                          : 7
 SUPG OPTION                                     : 1;2
 SOLVER OPTION                                   : 3
 DISCRETIZATIONS IN SPACE                        : 12 ; 11
+/
+/ DEFAULT VALUES UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1

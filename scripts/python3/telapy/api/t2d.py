@@ -1,22 +1,20 @@
 # -*- coding: utf-8 -*-
 """
-    Python wrapper to the Fortran APIs of Telemac 2D
+    Python wrapper to the Fortran APIs of TELEMAC-2D
 
     Author(s): Fabrice Zaoui, Yoann Audouin, Cedric Goeury, Renaud Barate
 
     Copyright EDF 2016
 """
-
-import os
-
 import numpy as np
+
 from telapy.api.api_module import ApiModule
 from utils.exceptions import TelemacException
 from utils.polygon import is_in_polygon
 
 
 class Telemac2d(ApiModule):
-    """The Telemac 2D Python class for APIs"""
+    """The TELEMAC-2D Python class for APIs"""
     _instanciated = False
 
     def __new__(cls, *args, **kwargs):
@@ -26,39 +24,37 @@ class Telemac2d(ApiModule):
         cls._instanciated = True
         return instance
 
-    def __init__(self, casfile,
-                 user_fortran=None,
-                 dicofile=None,
-                 lang=2, stdout=6,
-                 comm=None,
-                 log_lvl='INFO',
-                 recompile=True):
+    def __init__(
+        self,
+        casfile,
+        user_fortran=None,
+        lang=2,
+        stdout=6,
+        comm=None,
+        log_lvl="INFO",
+        recompile=True,
+    ):
         """
         Constructor for Telemac2d
 
-        @param casfile (string) Name of the steering file
-        @param user_fortran (string) Name of the user Fortran
-        @param dicofile (string) Path to the dictionary
-        @param lang (int) Language for ouput (1: French, 2:English)
+        @param casfile (str) Name of the steering file
+        @param user_fortran (str) Name of the user Fortran
+        @param lang (int) Language for output (1: French, 2:English)
         @param stdout (int) Where to put the listing
         @param comm (MPI.Comm) MPI communicator
-        @param recompile (boolean) If true recompiling the API
-        @param log_lvl (string) Logger level
+        @param log_lvl (str) Logger level
+        @param recompile (bool) If true recompile the API
         """
-        if dicofile is None:
-            hometel = os.getenv("HOMETEL")
-            if hometel is not None:
-                default_dicofile = os.path.join(os.getenv("HOMETEL"),
-                                                "sources",
-                                                "telemac2d",
-                                                "telemac2d.dico")
-            else:
-                default_dicofile = 'telemac2d.dico'
-
-            dicofile = default_dicofile
-        super(Telemac2d, self).__init__("t2d", casfile, user_fortran,
-                                        dicofile, lang, stdout,
-                                        comm, recompile, log_lvl=log_lvl)
+        super(Telemac2d, self).__init__(
+            "t2d",
+            casfile,
+            user_fortran,
+            lang,
+            stdout,
+            comm,
+            recompile,
+            log_lvl=log_lvl,
+        )
 
         self._saved = {}
 
@@ -66,7 +62,7 @@ class Telemac2d(ApiModule):
         """
         Save a variable in an instance dictionary.
         
-        @param variable (string) The variable name.
+        @param variable (str) The variable name.
         @param block_len (int) The number of elements of a block variable.
         """
         self._saved[variable] = []

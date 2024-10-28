@@ -266,7 +266,6 @@
               CPL_WAC_DATA%VSTW => VSTW
               CPL_WAC_DATA%WSTW => WSTW
               CPL_WAC_DATA%ZTELW => ZTELW
-    !          CPL_WAC_DATA%NZW = NPLAN
               CPL_WAC_DATA%WIPW => WIPW
               CPL_WAC_DATA%FDXW => FDXW
               CPL_WAC_DATA%FDYW => FDYW
@@ -403,7 +402,7 @@
             IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LIMITE'
             CALL LIMITE(F, FREQ, NPOIN2, NDIRE, NF)
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LIMITE'
-          ELSEIF(SDSCU.GT.2) THEN
+          ELSEIF((SDSCU.GT.2) .AND. (SDSCU.NE.20)) THEN
             WRITE(LU,*) ''
             WRITE(LU,*) '**************************'
             WRITE(LU,*) '   UNKNOWN OPTION FOR     '
@@ -411,12 +410,12 @@
             WRITE(LU,*) '**************************'
             CALL PLANTE(1)
             STOP
-          ELSEIF(SDSCU.EQ.2.AND..NOT.TSOU) THEN
+          ELSEIF((SDSCU.EQ.2 .OR. SDSCU.EQ.20).AND..NOT.TSOU) THEN
             WRITE(LU,*) ''
             WRITE(LU,*) '****************************'
             WRITE(LU,*) '  CONSIDERATION OF SOURCE   '
             WRITE(LU,*) '   TERMS MANDATORY FOR      '
-            WRITE(LU,*) '    OPTION 2 FOR STRONG     '
+            WRITE(LU,*) '    OPTION 2(0) FOR STRONG  '
             WRITE(LU,*) '         CURRENTS           '
             WRITE(LU,*) '****************************'
             CALL PLANTE(1)

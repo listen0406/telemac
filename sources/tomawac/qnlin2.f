@@ -30,12 +30,6 @@
 !+        04/2011
 !+        V6P1
 !+   CREATED
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        24/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| COEFNL         |-->| COEFFICIENTS USED FOR DIA METHOD
 !| DEPTH          |-->| WATER DEPTH

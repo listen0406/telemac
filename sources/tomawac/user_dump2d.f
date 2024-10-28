@@ -11,13 +11,6 @@
 !brief    USER WRITES OUT WAVE, WIND, CURRENT, BATHYMETRY, ...
 !+                VARIABLES AT EACH NODE OF THE MESH.
 !+                VARIES SPATIALLY IN 2D (BINARY SELAFIN FORMAT).
-!
-!
-!history  F. MARCOS
-!+        01/02/95
-!+        V1P0
-!+   CREATED
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NP1            |-->| NPOIN2.NDIRE.NF
 !| XF1            |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM

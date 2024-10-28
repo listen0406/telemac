@@ -187,9 +187,9 @@ The possibilities are:
 \begin{itemize}
 \item 0: no treatment. The negative depths are left unchanged,
 
-\item 1: smoothing of negative depth (default value),
+\item 1: smoothing of negative depth (old default value until release 8.5),
 
-\item 2: ''Flux control'', by segment,
+\item 2: ''Flux control'', by segment (default value since release 9.0),
 
 \item 3: ''Flux control'' ERIA, by triangular element.
 \end{itemize}
@@ -202,6 +202,9 @@ keywords:
 \item \telkey{CONTINUITY CORRECTION} = YES,
 \item \telkey{SUPG OPTION} for water depth = 0 (no SUPG upwinding on depth).
 \end{itemize}
+Since release 9.0, these 3 keywords are automatically set to those expected
+values as soon as \telkey{TREATMENT OF NEGATIVE DEPTHS} is set to 2 or 3
+(flux control).
 
 When using option 1, it is possible to set the limit value for the smoothing
 using the keyword \telkey{THRESHOLD FOR NEGATIVE DEPTHS}

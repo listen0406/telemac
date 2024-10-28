@@ -15,7 +15,6 @@
 !     +        21/02/2017
 !     +        V7P3
 !     +   CREATED
-
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FID            |-->| ID OF THE TEXT FILE TO BE READ
@@ -27,7 +26,6 @@
       USE INTERFACE_TOMAWAC, EX_READ_SPECTRA_COORDS=>READ_SPECTRA_COORDS
 !
       IMPLICIT NONE
-!
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

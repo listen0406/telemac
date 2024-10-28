@@ -8,7 +8,7 @@ r"""@author Telemac-Mascaret Consortium
             into ASCII LQD files
 
     @history 26/12/2011 -- Sebastien E. Bourban:
-            First trial at writting LDQ having sampled SELAFIN files at nodes
+            First trial at writing LDQ having sampled SELAFIN files at nodes
 """
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/

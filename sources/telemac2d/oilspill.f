@@ -1927,7 +1927,7 @@
             HAUT(2)=HN(I2)
             HAUT(3)=HN(I3)
 !
-            IF(NPLAN.EQ.1)THEN
+            IF(NPLAN.LE.1)THEN
               INVOL(1)=UNSVOL%R(I1)/HN(I1)
               INVOL(2)=UNSVOL%R(I2)/HN(I2)
               INVOL(3)=UNSVOL%R(I3)/HN(I3)

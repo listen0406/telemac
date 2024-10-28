@@ -204,12 +204,52 @@ The printouts will be in the file named by the keyword
 
 \section{Computation of fluxes over lines (FLUXLINE)}
 
-It is possible to compute fluxes over lines by using
-\telkey{FLUXLINE} = YES (default = NO).
-The input file with data on cross-sections has to be given
-with the keyword \telkey{FLUXLINE INPUT FILE}.
-The format of this ASCII file is:
+%It is possible to compute fluxes over lines by using
+%\telkey{FLUXLINE} = YES (default = NO).
+%The input file with data on cross-sections has to be given
+%with the keyword \telkey{FLUXLINE INPUT FILE}.
+
+To compute fluxes over lines by using the FLUXLINE method, the input file with
+data on cross-sections has to be given with the keyword
+\telkey{FLUXLINE INPUT FILE}.
+
+Since release 9.0, if this file is present in the steering file, the computation
+of fluxes over lines with the FLUXLINE method is automatically done without
+activating the keyword \telkey{FLUXLINE} (which has been deleted).
+
+%The format of this ASCII file is:
+%\begin{itemize}
+%\item the first line contains the number of lines to be read $n$,
+%\item and then $n$ lines of 9 floating numbers describing each fluxline.
+%\end{itemize}
+The format of the ASCII file \telkey{FLUXLINE INPUT FILE} includes
+(see Figure~\ref{fig:fluxline_example}):
 \begin{itemize}
-\item the first line contains the number of lines to be read $n$,
-\item and then $n$ lines of 9 floating numbers describing each fluxline.
+\item The number of fluxlines (integer),
+\item The definition of the fluxlines, given by:
+  \begin{itemize}
+  \item The specification of two points of the fluxline (\texttt{fluxline\_x1, fluxline\_y1, fluxline\_x2, fluxline\_y2}) which give the direction of the fluxline but not the limits, followed by
+  \item The definition of the bounding box (\texttt{box\_x1, box\_y1, box\_x2, box\_y2}) inside which the computation of the flux line is carried out,
+  \item An integer (value not used).
+  \end{itemize}
 \end{itemize}
+
+An example of the \telkey{FLUXLINE INPUT FILE} is given below:
+
+\begin{lstlisting}[frame=trBL]
+5
+94.0   31.2  99.0  31.2 95.0  31.0  98.0  31.6 1
+94.0   42.5  99.0  42.5 96.0  42.0  98.0  43.0 1
+101.0  42.5  107.0 42.5 104.0 42.0  106.0 43.0 1
+101.0  31.2  107.0 31.2 104.0 31.0  106.0 31.6 1
+100.0  45.0  102.0 48.0 100.0 46.0  102.0 47.5 1
+\end{lstlisting}
+
+\begin{figure}[H]
+\begin{center}
+\includegraphics[scale=0.25,angle=0]{graphics/fluxline_example.png}
+\caption{Description of a single fluxline and edge fluxes (red).}\label{fig:fluxline_example}
+\end{center}
+\end{figure}
+
+Further details can be found in \cite{Stadler2015}.

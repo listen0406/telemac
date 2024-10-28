@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P5
+! TELEMAC3D   V9P0
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL TELEMAC3D VARIABLES
@@ -471,6 +471,11 @@
 !     HIGH WATER MARK, HIGH WATER TIME
 !
       TYPE(BIEF_OBJ), TARGET :: MAXZ,TMAXZ
+!
+!     3D VECTOR TO STORE HIGH WATER MARK, HIGH WATER TIME
+!     IN 3D MESH (RESTART PROCEDURE)
+!
+      TYPE(BIEF_OBJ), TARGET :: MAXZTMAXZ
 !
 !     VARIATION OF DEPTH : H(N+1)-H(N)
 !
@@ -1704,6 +1709,10 @@
 !
       INTEGER NCP
 !
+!     ARRAYS SAYING IF A VARIABLE IS FOUND IN A FILE
+!
+      INTEGER TROUVE(MAXVA3+10)
+!
 !     ARRAY CONTAINING THE GLOBAL NUMBER OF POINTS IN THE CONTROL SECTIONS
 !
       INTEGER, ALLOCATABLE :: CTRLSC(:)
@@ -1985,6 +1994,11 @@
 !     IF YES, THE PRESSURE IS TAKEN IN ACCOUNT AT TIDAL BOUDARIES
 !
       LOGICAL PRESSBC
+!
+!     IF YES, MAXIMUM VALUES LIKE MAXZ, TMXZ ONLY COMPUTED
+!     FROM PREVIOUS COMPUTATION FILE AND CURRENT COMPUTATION
+!
+      LOGICAL MAX_PREV
 !
 !-----------------------------------------------------------------------
 ! (6) REALS
@@ -2331,6 +2345,10 @@
 !     RELAXATION COEFFICIENT FOR STAGE-DISCHARGE CURVES
 !
       DOUBLE PRECISION RELAX_STA_DIS
+!
+!     MESH TRANSFORMATION COEFFICIENTS FOR TRANSFORMATION 4, SEE CONDIM
+!
+      DOUBLE PRECISION TRANSF_COEF(2)
 !
 !-----------------------------------------------------------------------
 ! (7) STRINGS

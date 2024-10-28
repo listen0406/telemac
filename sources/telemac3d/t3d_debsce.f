@@ -5,7 +5,7 @@
      &( TIME , I , DISCE )
 !
 !***********************************************************************
-! TELEMAC3D   V7P1
+! TELEMAC3D   V9P0
 !***********************************************************************
 !
 !brief    PRESCRIBES THE DISCHARGE FOR EVERY SOURCE POINT
@@ -101,9 +101,9 @@
 !       GLOBAL NUMBER OF SOURCE I IS ISCE(I) IN TELEMAC-3D
         T3D_DEBSCE = DISCE(I)
 !
-        CALL USER_T3D_DEBSCE( T3D_DEBSCE, TIME , I , DISCE )
-!
       ENDIF
+!
+      CALL USER_T3D_DEBSCE(T3D_DEBSCE,TIME,I,DISCE)
 !
 !-----------------------------------------------------------------------
 !

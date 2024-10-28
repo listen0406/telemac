@@ -2,7 +2,7 @@
                         SUBROUTINE QDSCUR
 !                       *****************
 !
-     &( TSTOT , TSDER , F     , CF    , XK    , USOLD , USNEW ,
+     &( TSTOT , F     , CF    , XK    , USOLD , USNEW ,
      &  NF    , NDIRE , NPOIN2, F_INT , BETOTO, BETOTN)
 !
 !**********************************************************************
@@ -35,7 +35,6 @@
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
 !| TSTOT          |-->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
 !| USNEW          |-->| FRICTION VELOCITY AT TIME N+1
 !| USOLD          |<->| FRICTION VELOCITY AT TIME N
@@ -69,7 +68,6 @@
       DOUBLE PRECISION, INTENT(INOUT) :: BETOTO(NPOIN2,NDIRE)
       DOUBLE PRECISION, INTENT(INOUT) :: BETOTN(NPOIN2,NDIRE)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NDIRE,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(IN)    :: CF(NPOIN2,NDIRE,NF)
 !
@@ -78,7 +76,7 @@
       INTEGER JP,IFF,IP
       DOUBLE PRECISION P0O,P0N,W,SURDEUPIFREQ,B,DTETAR
       DOUBLE PRECISION CPHAS,CG1,SQBSCMOUT4,DEUKD,KD,SURCMOUT4
-      DOUBLE PRECISION CC
+      DOUBLE PRECISION CC, USTMP
       
       DOUBLE PRECISION, POINTER :: AA(:), BB(:)
 !
@@ -112,19 +110,17 @@
 !
           DO IP=1,NPOIN2
             CPHAS=XK(IP,IFF)*SURDEUPIFREQ
-            P0O=3.D0+TANH(W*(USOLD(IP)*CPHAS-0.1D0))
-            P0N=3.D0+TANH(W*(USNEW(IP)*CPHAS-0.1D0))
+            USTMP = (1.0D0-CIMPLI)*USOLD(IP) +CIMPLI*USNEW(IP)
+            P0O=3.D0+TANH(W*(USTMP*CPHAS-0.1D0))
             CG1=0.5D0*GRAVIT*SURDEUPIFREQ
             B=CG1*F_INT(IP)*XK(IP,IFF)**3
             SQBSCMOUT4=SQRT(B*SURCMOUT4)
             AA(IP)=-CDSCUR*SQBSCMOUT4**(P0O/2)
-            BB(IP)=-CDSCUR*SQBSCMOUT4**(P0N/2)
           ENDDO
           DO JP=1,NDIRE
             DO IP=1,NPOIN2
               CC=MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
               BETOTO(IP,JP)=AA(IP)*CC
-              BETOTN(IP,JP)=BB(IP)*CC
             ENDDO
           ENDDO
 !
@@ -132,22 +128,20 @@
 !
           DO IP=1,NPOIN2
             CPHAS=XK(IP,IFF)*SURDEUPIFREQ
-            P0O=3.D0+TANH(W*(USOLD(IP)*CPHAS-0.1D0))
-            P0N=3.D0+TANH(W*(USNEW(IP)*CPHAS-0.1D0))
+            USTMP = (1.0D0-CIMPLI)*USOLD(IP) +CIMPLI*USNEW(IP)
+            P0O=3.D0+TANH(W*(USTMP*CPHAS-0.1D0))
             KD=MIN(XK(IP,IFF)*DEPTH(IP),350.D0)
             DEUKD=KD+KD
             CG1=( 0.5D0+XK(IP,IFF)*DEPTH(IP)/SINH(DEUKD) )/CPHAS
             B=CG1*F_INT(IP)*XK(IP,IFF)**3
             SQBSCMOUT4=SQRT(B*SURCMOUT4)
             AA(IP)=-CDSCUR*SQBSCMOUT4**(P0O/2)
-            BB(IP)=-CDSCUR*SQBSCMOUT4**(P0N/2)
           ENDDO
           !ABR
           DO JP=1,NDIRE
             DO IP=1,NPOIN2
               CC=MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
               BETOTO(IP,JP)=AA(IP)*CC
-              BETOTN(IP,JP)=BB(IP)*CC
             ENDDO
           ENDDO
         ENDIF
@@ -157,9 +151,7 @@
         DO JP=1,NDIRE
           DO IP=1,NPOIN2
             TSTOT(IP,JP,IFF)=TSTOT(IP,JP,IFF)
-     &      +(BETOTO(IP,JP)+CIMPLI*(BETOTN(IP,JP)-BETOTO(IP,JP)))
-     &      *F(IP,JP,IFF)
-            TSDER(IP,JP,IFF)=TSDER(IP,JP,IFF)+BETOTN(IP,JP)
+     &      + BETOTO(IP,JP)*F(IP,JP,IFF)
           ENDDO
         ENDDO
       ENDDO

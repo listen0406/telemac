@@ -26,7 +26,7 @@
 / INDICES IN USE SO FAR:
 / INTEGER INDEX USED: 1-26,49-52 OUT OF  30
 / REAL INDEX USED: 1-53,56-65,67-67,69-71,73-75,98 OUT OF  71
-/ LOGICAL INDEX USED: 1-7,9-9,16-17 OUT OF  10
+/ LOGICAL INDEX USED: 1-7,9-9,16 OUT OF  9
 / STRING INDEX USED: 1-18,25-26,35-37 OUT OF  23
 /
 /~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
@@ -192,14 +192,16 @@ RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
 AIDE =
 'Nom du fichier de resultats de reference pour la validation.
-Si \telkey{VALIDATION} = OUI, les resultats du calcul vont etre
-compares aux valeurs contenues dans ce fichier.
-La comparaison est effectuee par le sous-programme \telfile{VALIDA}.'
+Les resultats du calcul vont etre compares aux valeurs contenues dans ce
+fichier.
+La comparaison est effectuee par le sous-programme
+\telfile{BIEF\_VALIDA}, a implementer.'
 AIDE1 =
-'Name of the binary-coded result file used to validate the compuation.
-If \telkey{VALIDATION} = YES, the results of the computation will be
-compared with the values of this file.
-The comparison is done by the subroutine \telfile{BIEF\_VALIDA}.'
+'Name of the binary-coded result file used to validate the computation.
+The results of the computation will be compared with the values of this
+file.
+The comparison is done by the subroutine \telfile{BIEF\_VALIDA},
+(not implemented yet).'
 
 NOM = 'FORMAT DU FICHIER DE REFERENCE'
 NOM1 = 'REFERENCE FILE FORMAT'
@@ -851,38 +853,6 @@ Sert au dimensionnement de la memoire, a augmenter si necessaire'
 AIDE1 =
 'maximal number of boundaries in the mesh.
 Used for dimensioning arrays. Can be increased if needed'
-
-NOM = 'VALIDATION'
-NOM1 = 'VALIDATION'
-TYPE = LOGICAL
-INDEX = 17
-TAILLE = 1
-MNEMO ='WQVALID'
-DEFAUT = NON
-DEFAUT1 = NO
-RUBRIQUE =
-'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
-RUBRIQUE1 =
-'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
-NIVEAU = 2
-AIDE =
-'Option utilisee principalement pour le dossier de validation.
-Si ce mot-cle vaut OUI, les resultats du calcul vont alors etre
-compares aux valeurs du \telkey{FICHIER DE REFERENCE}.
-Le \telkey{FICHIER DE REFERENCE} est alors considere comme une
-reference a laquelle on va comparer le calcul. La comparaison est
-effectuee par le sous-programme \telfile{BIEF\_VALIDA}
-qui peut etre une comparaison avec une solution exacte par exemple.'
-AIDE1 =
-'This option is primarily used for the validation documents.
-If this keyword is equal to YES, the \telkey{REFERENCE FILE}
-is then considered as a reference which the computation is
-going to be compared with.
-The \telkey{REFERENCE FILE} is then considered as a reference
-which the computation is going to be compared with.
-The comparison is done by the subroutine \telfile{BIEF\_VALIDA},
-which can be modified so as to include, for example,
-a comparison with an exact solution.'
 /
 NOM = 'SCHEMA POUR LA CONVECTION DES TRACEURS'
 NOM1 = 'SCHEME FOR ADVECTION OF TRACERS'

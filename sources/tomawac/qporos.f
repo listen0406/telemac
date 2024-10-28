@@ -2,7 +2,7 @@
                     SUBROUTINE QPOROS
 !                   *****************
 
-     &( TSTOT , TSDER , F , CG,  LT,XK,
+     &( TSTOT , F , CG,  LT,XK,
      &  NF    , NDIRE  , NPOIN2   , AMORP )
 
 !***********************************************************************
@@ -23,12 +23,10 @@
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
 !| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
 !| XK             |<--| WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY: DEUPI, GRAVIT, FREQ, DEPTH, X, Y,
      &                                WAC_FILES, WACZON
@@ -40,7 +38,6 @@
       INTEGER, INTENT(IN)             :: NF, NDIRE, NPOIN2, LT
       DOUBLE PRECISION, INTENT(INOUT) :: AMORP(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NDIRE,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: CG(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NDIRE,NF)
@@ -119,11 +116,10 @@
           ENDDO                 !POLY
         ENDDO                   !NPOIN2
       ENDIF                     !LT.LT.1
-      DO IP=1,NPOIN2
-        DO JF=1,NF
-          DO JP=1,NDIRE
+      DO JF=1,NF
+        DO JP=1,NDIRE
+          DO IP=1,NPOIN2
             TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+AMORP(IP,JF)*F(IP,JP,JF)
-            TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+AMORP(IP,JF)
           ENDDO
         ENDDO
       ENDDO
