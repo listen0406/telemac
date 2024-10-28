@@ -312,7 +312,6 @@ class Telemac2DStudy(object):
             cas.set('BOUNDARY CONDITIONS FILE', 'T2DCLI')
             cas.set('RESULTS FILE', self.t2d_resf)
             if self.t2d_rstf is not None:
-                cas.set('RESTART MODE', True)
                 cas.set('RESTART FILE', self.t2d_rstf)
                 cas.set('RESTART FILE FORMAT', 'SERAFIND')
             else:
