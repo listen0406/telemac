@@ -17,7 +17,6 @@ PERIODE DE SORTIE LISTING                         = 900
 //----------------------------------------------------------------------
 //                    CONDITIONS INITIALES
 //----------------------------------------------------------------------
-SUITE DE CALCUL : OUI
 FICHIER DU CALCUL PRECEDENT = '../../WaterLineInit_84600.slf'
 //----------------------------------------------------------------------
 //                    CONDITIONS AUX LIMITES
