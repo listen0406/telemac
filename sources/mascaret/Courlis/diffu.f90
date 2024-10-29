@@ -1,14 +1,13 @@
 Subroutine Diffu (  &
-
- Conc   ,  & ! Concentration a t+Dt
- T2     ,  & ! Grandeur convectee (SmC) a t+Dt
- Flux   ,  & ! Flux lineaire de MES (kg/s/m)
- Sm     ,  & ! Surface mouillee a t+DT
- Vit    ,  & ! Vitesse a t+dt
- Absc   ,  & ! Abscisse des sections de calcul
- Dt     ,  & ! Pas de temps
- Cnux   ,  & ! Coefficient de diffusion
- Erreur )
+  Conc   ,  & ! Concentration a t+Dt
+  T2     ,  & ! Grandeur convectee (SmC) a t+Dt
+  Flux   ,  & ! Flux lineaire de MES (kg/s/m)
+  Sm     ,  & ! Surface mouillee a t+DT
+  Vit    ,  & ! Vitesse a t+dt
+  Absc   ,  & ! Abscisse des sections de calcul
+  Dt     ,  & ! Pas de temps
+  Cnux   ,  & ! Coefficient de diffusion
+  Erreur )
 
 !*************************************************************************
 !  PROGICIEL : COURLIS           Ch. BERTIER
@@ -18,10 +17,10 @@ Subroutine Diffu (  &
 !*************************************************************************
 !=========================================================================
 !
-!  Fonction : Calcule de la diffusion de la concentration
+!  Fonction : Calcul de la diffusion des sables/vases
 !  --------
 !
-!  Sous-programme appelant : DansLo
+!  Sous-programme appelant : compute_suspension compute_bedload
 !  -----------------------
 !
 !  Sous-programme appele : Bissdl
@@ -29,41 +28,36 @@ Subroutine Diffu (  &
 !
 !=========================================================================
 
-use M_PRECISION        ! Definition de la precision DOUBLE ou SIMPLE
-use M_PARAMETRE_C      ! Definition des constante tq EPS*, W0, ...
+  use M_PRECISION        ! Definition de la precision DOUBLE ou SIMPLE
+  use M_PARAMETRE_C      ! Definition des constante tq EPS*, W0, ...
+  use M_ERREUR_T         ! Type ERREUR_T
+  use M_MESSAGE_C        ! Messages d'erreur
+  use M_TRAITER_ERREUR_I ! Traitement de l'errreur
+  use M_BISSDL_I
 
-use M_ERREUR_T         ! Type ERREUR_T
-use M_MESSAGE_C        ! Messages d'erreur
-use M_TRAITER_ERREUR_I ! Traitement de l'errreur
+  !=========================================================================
+  ! DECLARATIONS
+  !=========================================================================
 
-use M_BISSDL_I
-
-!=========================================================================
-! DECLARATIONS
-!=========================================================================
-
-!.. Implicit Declarations ..
+  !.. Implicit Declarations ..
   implicit none
 
-! Variables d'entree
+  ! Variables d'entree
   real(DOUBLE), intent(in) :: Dt
   real(DOUBLE), intent(in) :: Cnux
-
   real(DOUBLE), dimension(:), intent(in   ) :: T2
   real(DOUBLE), dimension(:), intent(in   ) :: Flux
   real(DOUBLE), dimension(:), intent(in   ) :: Sm
   real(DOUBLE), dimension(:), intent(in   ) :: Vit
   real(DOUBLE), dimension(:), intent(in   ) :: Absc
 
-
-! Variables de sortie
+  ! Variables de sortie
   real(DOUBLE), dimension(:), intent(  out) :: Conc
 
-! Variables locales
+  ! Variables locales
   integer :: NbProf  ! Nombre de sections de calcul
   integer :: i       ! Compteur
 
-  real(DOUBLE), dimension(:), allocatable :: AAA, BBB, CCC, DDD ! coefficients de la matrice
   real(DOUBLE), dimension(:), allocatable :: A, B, C, D         ! coefficients de la matrice
 
   real(DOUBLE) :: Alpha            ! Variable de calcul
@@ -71,64 +65,24 @@ use M_BISSDL_I
   real(DOUBLE) :: Hi, HiP1, HHi    ! Variable de calcul
   real(DOUBLE) :: Cst1, Cst2, Cst3 ! Variable de calcul
 
-! Traitement des erreurs
+  ! Traitement des erreurs
   type(ERREUR_T), intent(inout) :: Erreur
   integer                       :: retour ! Code de retour de la fonction read, allocate
   character(132)                :: arbredappel_old   ! Ancien arbre d'appel
 
-!=========================================================================
+  !=========================================================================
 
-!=========================================================================
-!           Initialisations
-!=========================================================================
-
+  !=========================================================================
+  !           Initialisations
+  !=========================================================================
   Erreur%Numero      = 0
   arbredappel_old    = trim(Erreur%arbredappel)
   Erreur%arbredappel = trim(Erreur%arbredappel)//'=>Diffu'
 
-
-
-!=========================================================================
-! Allocation des tableaux locaux
-!=========================================================================
-
+  !=========================================================================
+  ! Allocation des tableaux locaux
+  !=========================================================================
   NbProf = size(Absc)
-
-  Allocate(AAA(NbProf),STAT=retour)
-  If (retour /= 0) Then
-    Erreur%Numero = 5
-    Erreur%ft   = err_5
-    Erreur%ft_c = err_5c
-    call TRAITER_ERREUR (Erreur, 'AAA')
-    return
-  End if
-
-  Allocate(BBB(NbProf),STAT=retour)
-  If (retour /= 0) Then
-    Erreur%Numero = 5
-    Erreur%ft   = err_5
-    Erreur%ft_c = err_5c
-    call TRAITER_ERREUR (Erreur, 'BBB')
-    return
-  End if
-
-  Allocate(CCC(NbProf),STAT=retour)
-  If (retour /= 0) Then
-    Erreur%Numero = 5
-    Erreur%ft   = err_5
-    Erreur%ft_c = err_5c
-    call TRAITER_ERREUR (Erreur, 'CCC')
-    return
-  End if
-
-  Allocate(DDD(NbProf),STAT=retour)
-  If (retour /= 0) Then
-    Erreur%Numero = 5
-    Erreur%ft   = err_5
-    Erreur%ft_c = err_5c
-    call TRAITER_ERREUR (Erreur, 'DDD')
-    return
-  End if
 
   Allocate(A(NbProf),STAT=retour)
   If (retour /= 0) Then
@@ -166,32 +120,28 @@ use M_BISSDL_I
     return
   End if
 
-!=========================================================================
-! Conditions limites amont
-!=========================================================================
+  !=========================================================================
+  ! Conditions limites
+  !=========================================================================
+  !---Amont
+  B(1) = W1
+  C(1) = W0
+  D(1) = T2(1) / Sm(1)
 
-  BBB(1) = W1
-  CCC(1) = W0
-  DDD(1) = T2(1) / Sm(1)
-
-!=========================================================================
-! Conditions limites aval
-!=========================================================================
-
+  !---Aval
   If (Vit(NbProf) >= W0) Then
-    AAA(NbProf) = -W1
-    BBB(NbProf) =  W1
-    DDD(NbProf) =  W0
+    A(NbProf) = -W1
+    B(NbProf) =  W1
+    D(NbProf) =  W0
   Else
-    AAA(NbProf) =  W0
-    BBB(NbProf) =  W1
-    DDD(NbProf) =  T2(NbProf) / Sm(NbProf)
+    A(NbProf) =  W0
+    B(NbProf) =  W1
+    D(NbProf) =  T2(NbProf) / Sm(NbProf)
   Endif
 
-!=========================================================================
-! Calcul des coefficients courants
-!=========================================================================
-
+  !=========================================================================
+  ! Calcul des coefficients courants
+  !=========================================================================
   Alpha = W1 / Dt
 
   Do i = 2, NbProf-1
@@ -207,27 +157,19 @@ use M_BISSDL_I
     Cst2 =  W2 / (Hi   * HHi )
     Cst3 = -W2 / (Hi   * HiP1)
 
-    AAA(i) =            - Cnux * Ai * Cst2 + Cnux * APi / Hi
-    BBB(i) = Alpha * Ai - Cnux * Ai * Cst3 - Cnux * APi / Hi
-    CCC(i) =            - Cnux * Ai * Cst1
-    DDD(i) = T2(i) * Alpha
+    A(i) =            - Cnux * Ai * Cst2 + Cnux * APi / Hi
+    B(i) = Alpha * Ai - Cnux * Ai * Cst3 - Cnux * APi / Hi
+    C(i) =            - Cnux * Ai * Cst1
+    D(i) = T2(i) * Alpha + Flux(i)
 
   Enddo
 
-  Do i = 1, NbProf
-    A(i) = AAA(i)
-    B(i) = BBB(i)
-    C(i) = CCC(i)
-    D(i) = DDD(i) + Flux(i)
-  Enddo
-
-!=========================================================================
-! Resolution du systeme
-!=========================================================================
-
+  !=========================================================================
+  ! Resolution du systeme
+  !=========================================================================
   call Bissdl  (  &
         Conc   ,  & ! Resultat de la diffusion
-        A      ,  & ! ! Coefficient
+        A      ,  & ! ! Coefficients
         B      ,  & ! ! de la
         C      ,  & ! ! matrice de
         D      ,  & ! ! diffusion
@@ -238,15 +180,9 @@ use M_BISSDL_I
     return
   Endif
 
-!=========================================================================
-! Dellocation des tableaux locaux
-!=========================================================================
-
-  deallocate(AAA, BBB, CCC, DDD)
+  !=========================================================================
+  ! Dellocation des tableaux locaux
+  !=========================================================================
   deallocate(A, B, C, D)
-
-!  Erreur%arbredappel = arbredappel_old
-
-  return
 
 End Subroutine Diffu
