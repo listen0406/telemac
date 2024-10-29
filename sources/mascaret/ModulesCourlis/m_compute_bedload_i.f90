@@ -37,9 +37,6 @@ Subroutine compute_bedload  (  &
     Sm1             ,  & ! Surface mouillee a t+dt
     Vit1            ,  & ! Vitesse moyenne par section a t+dt
     Pm1             ,  & ! Perimetre mouille a t+dt
-    CnuxV           ,  & ! Coefficient de diffusion vases
-    CnuxS           ,  & ! Coefficient de diffusion Sables
-    ConsConv        ,  & ! Parametres pour les schema de convection
     CoucheSed       ,  & ! Parametres sedimentaires des differentes couches
     LimiteDepotG    ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
     LimiteDepotD    ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
@@ -106,8 +103,6 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
 
 ! Variables d'entree
   real(DOUBLE)             :: DtCourlis, TempsCourlis, TempsInitial
-  real(DOUBLE), intent(in) :: CnuxV
-  real(DOUBLE), intent(in) :: CnuxS
   logical                  :: CalcSable
 
   real(DOUBLE)                  , dimension(:)  , intent(in   ) :: Zsurf1
@@ -136,7 +131,6 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
   real(DOUBLE)                  , dimension(:)  , intent(  out) :: TauEMoy, TauEMax
   real(DOUBLE)                  , dimension(:)  , intent(  out) :: CeqMoy
 !  real(DOUBLE)                  , dimension(:,:), intent(inout) :: DeltaH
-  type(CONSTANTES_TRACER_T)                     , intent(inout) :: ConsConv
   real(DOUBLE)                  , dimension(:)  , intent(inout) :: Vit1
 
 ! Variables locales

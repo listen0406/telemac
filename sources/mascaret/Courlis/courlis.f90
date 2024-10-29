@@ -37,8 +37,6 @@ Subroutine Courlis      (  &
   !
   Zsurf1          ,  & ! Cote de la surface libre a t+DtCourlis
   Pm1             ,  & ! Perimetre mouille a t+DtCourlis
-  CnuxV           ,  & ! Coefficient de diffusion vases
-  CnuxS           ,  & ! Coefficient de diffusion sables
   ConsConv        ,  & ! Parametres schema de convection
   CoucheSed       ,  & ! Parametres sedimentaires des differentes couches
   LimiteSable     ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
@@ -114,9 +112,7 @@ use M_MY_GLOBAL_VAR_SED
 
 ! Variables d'entree
   real(DOUBLE)                             :: DtCourlis, TempsCourlis, TempsInitial
-  real(DOUBLE),              intent(in   ) :: CnuxV
-  real(DOUBLE),              intent(in   ) :: CnuxS
-  type(CONSTANTES_TRACER_T), intent(inout) :: ConsConv
+  type(CONSTANTES_TRACER_T), intent(inout) :: ConsConv(2)
   logical :: CalcSable
 
   integer                               , intent(in)     :: phase_talus
@@ -281,9 +277,6 @@ use M_MY_GLOBAL_VAR_SED
       Sm1             ,  & ! Surface mouillee a t+dt
       Vit1            ,  & ! Vitesse moyenne par section a t+dt
       Pm1             ,  & ! Perimetre mouille a t+dt
-      CnuxV           ,  & ! Coefficient de diffusion vases
-      CnuxS           ,  & ! Coefficient de diffusion vases
-      ConsConv        ,  & ! parametres schema de convection
       CoucheSed       ,  & ! Parametres sedimentaires des differentes couches
       LimiteDepotG    ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
       LimiteDepotD    ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
@@ -334,8 +327,6 @@ use M_MY_GLOBAL_VAR_SED
       FrottFlux     ,  & 
       !
       Pm1           ,  & ! Perimetre mouille a t+dt
-      CnuxV         ,  & ! Coefficient de diffusion vases
-      CnuxS         ,  & ! Coefficient de diffusion vases
       ConsConv      ,  & ! parametres schema de convection
       CoucheSed     ,  & ! Parametres sedimentaires des differentes couches
       LimiteDepotG  ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)

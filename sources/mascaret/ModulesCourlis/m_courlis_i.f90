@@ -41,8 +41,6 @@ Subroutine Courlis  (  &
   !
   Zsurf1          ,  & ! Cote de la surface libre a t+DtCourlis
   Pm1             ,  & ! Perimetre mouille a t+DtCourlis
-  CnuxV           ,  & ! Coefficient de diffusion vases
-  CnuxS           ,  & ! Coefficient de diffusion sables
   ConsConv        ,  & ! Parametres schema de convection
   CoucheSed       ,  & ! Parametres sedimentaires des differentes couches
   LimiteSable     ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
@@ -118,9 +116,7 @@ use M_MY_GLOBAL_VAR_SED
 
 ! Variables d'entree
   real(DOUBLE)                             :: DtCourlis, TempsCourlis, TempsInitial
-  real(DOUBLE),              intent(in   ) :: CnuxV
-  real(DOUBLE),              intent(in   ) :: CnuxS
-  type(CONSTANTES_TRACER_T), intent(inout) :: ConsConv
+  type(CONSTANTES_TRACER_T), intent(inout) :: ConsConv(2)
   logical :: CalcSable
 
   integer                               , intent(in)    :: phase_talus

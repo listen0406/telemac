@@ -40,8 +40,6 @@ Subroutine compute_suspension (  &
     FrottFlux      ,  &
     !
     Pm1            ,  & ! Perimetre mouille a t+dt
-    CnuxV          ,  & ! Coefficient de diffusion vases
-    CnuxS          ,  & ! Coefficient de diffusion Sables
     ConsConv       ,  & ! Parametres pour les schema de convection
     CoucheSed      ,  & ! Parametres sedimentaires des differentes couches
     LimiteDepotG   ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
@@ -103,8 +101,6 @@ use M_Diffu_I
 
 ! Variables d'entree
   real(DOUBLE)             :: TempsCourlis, DtCourlis
-  real(DOUBLE), intent(in) :: CnuxV
-  real(DOUBLE), intent(in) :: CnuxS
   logical                  :: CalcSable, tau_option, depot_implicite
 
   real(DOUBLE)    , dimension(:) , intent(in   ) :: Zsurf1, Sm0, Sm1, Pm1
@@ -131,7 +127,7 @@ use M_Diffu_I
   real(DOUBLE)             , dimension(:)  , intent(  out) :: TauEMoy, TauEMax
   real(DOUBLE)             , dimension(:)  , intent(  out) :: CeqMoy
   real(DOUBLE)             , dimension(:,:), intent(inout) :: DeltaH
-  type(CONSTANTES_TRACER_T), intent(inout)                 :: ConsConv
+  type(CONSTANTES_TRACER_T), intent(inout)                 :: ConsConv(2)
   real(DOUBLE)             , dimension(:)  , intent(inout) :: Vit1
   real(DOUBLE)             , dimension(:)  , intent(in   ) :: DebitFlux
   real(DOUBLE)             , dimension(:)  , intent(in   ) :: FrottFlux

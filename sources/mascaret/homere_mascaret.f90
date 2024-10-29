@@ -405,10 +405,8 @@ program HOMERE_MASCARET
    type(FICHIER_T) :: FichierSedim
    type(TALUS_T)   :: Talus
    real(DOUBLE)    :: LimiteSable
-   real(DOUBLE)    :: CnuxV
-   real(DOUBLE)    :: CnuxS
    type(COUCHE_T), dimension(:), pointer :: CoucheSed => null()
-   type(CONSTANTES_TRACER_T) :: ConsConv
+   type(CONSTANTES_TRACER_T) :: ConsConv(2)
 
    ! Geometrie
    type(FICHIER_T) :: FicGeomCourlis
@@ -672,8 +670,6 @@ program HOMERE_MASCARET
         CoucheSed,                  &
         Talus,                      &
         LimiteSable,                &
-        CnuxV,                      &
-        CnuxS,                      &
         ConsConv,                   &
        ! Lecture de la geometrie des rivieres
         FicGeomCourlis,             &
@@ -2757,7 +2753,7 @@ program HOMERE_MASCARET
       CVase(:)                  = CVaseIni(:)
       CSable(:)                 = CSableIni(:)
       ! ML: passage torrentiel
-      IF (ConsConv%Scheconv == 5 .AND. Noyau /= NOYAU_MASCARET) THEN
+      IF (ConsConv(1)%Scheconv == 5 .AND. Noyau /= NOYAU_MASCARET) THEN
          PRINT *, "ERREUR: l'option 5 du schéma de convection dans Courlis" 
          PRINT *, "   ne peut être utilisée qu'avec le noyau transcritique"
          STOP
@@ -2946,8 +2942,6 @@ program HOMERE_MASCARET
         !
         Zsl1Courlis      ,  & ! Cote de la surface libre
         Pm1Courlis       ,  & ! Perimetre mouille
-        CnuxV            ,  & ! Coefficient de diffusion vase
-        CnuxS            ,  & ! Coefficient de diffusion sables
         ConsConv         ,  & ! parametres schema de convection
         CoucheSed        ,  & ! Parametres sedimentaires des differentes couches
         LimiteSable      ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable

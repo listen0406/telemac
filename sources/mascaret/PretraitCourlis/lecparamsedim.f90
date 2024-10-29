@@ -7,9 +7,7 @@ Subroutine  LecParamSedim ( &
   CoucheSed         , & ! variable contenant ttes les donnees rel. a ch. couche
   Talus             , & ! variable contenant ttes les donnees rel. aux talus
   LimiteSable       , & ! % de sable a part. dql la couche est traitee suivant les lois du sable
-  CnuxV             , & ! Coefficient de diffusion vases
-  CnuxS             , & ! Coefficient de diffusion sables
-  ConsConv          , & ! parametres schema de convection
+  ConsConv          , & ! parametres schema de convection (vase et sable)
 !  FracH             , & ! MS2018: nouvelle variable, clipping evolution pourcentage de la hauteur d eau
   MOTINT            , &
   MOTREA            , &
@@ -75,10 +73,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
   integer                     , intent(  out) :: NbCouches
   type(TALUS_T)               , intent(  out) :: Talus
   real(DOUBLE)                , intent(  out) :: LimiteSable
-  real(DOUBLE)                , intent(  out) :: CnuxV
-  real(DOUBLE)                , intent(  out) :: CnuxS
   type(COUCHE_T), dimension(:), pointer       :: CoucheSed
-  type(CONSTANTES_TRACER_T)   , intent(  out) :: ConsConv
+  type(CONSTANTES_TRACER_T)   , intent(  out) :: ConsConv(2)
 
 ! MS2018: Nouvelles variables
 !  real(DOUBLE)               , intent(  out) :: FracH
@@ -88,7 +84,6 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
                                  ! (par fichier ou par l'interface)
   integer      :: iCouche        ! Compteur de couche
   real(DOUBLE) :: ValSum         ! Sum of values for making tests
-  integer      :: ib             ! PU2017 : Mise en commentaire de nbtrac
 
 
 ! Traitement des erreurs
@@ -152,9 +147,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
                            CoucheSed   , &
                            Talus       , &
                            LimiteSable , &
-                           CnuxV       , &
-                           CnuxS       , &
-!                           ConsConv    , &
+                           ConsConv    , &
                            Erreur      )
 
 
@@ -332,30 +325,34 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     recking_morpho = MOTINT(ADRESS(1,681))
     recking_q_star_option = MOTLOG(ADRESS(3,682))
 
-
-    !coefficient de diffusion
-    !------------------------
-    CnuxV    = MOTREA(ADRESS(2,618))
-    CnuxS    = MOTREA(ADRESS(2,652))
-
     !parametres pour le schema de convection
     !---------------------------------------
 !    nbtrac=1  ! PU2017 : Mise en commentaire
 !    allocate (ConsConv , STAT = retour)
 
-    ib=1 !,nbtrac
+    !---Lecture des paramètres pour les vases
+    ConsConv(1)%Scheconv         = MOTINT(ADRESS(1,701))
+    ConsConv(1)%ParamW           = MOTREA(ADRESS(2,701))
+    ConsConv(1)%Conv             = MOTLOG(ADRESS(3,701))
+    ConsConv(1)%Diff             = .true.
+    ConsConv(1)%OptionCalculDisp = MOTINT (ADRESS(1,702))
+    ConsConv(1)%LimiteurPente    = MOTLOG(ADRESS(3,703))
+    ConsConv(1)%CoefDiffu(1)     = MOTREA (ADRESS(2,704))
+    ConsConv(1)%CoefDiffu(2)     = MOTREA (ADRESS(2,705))
+    ConsConv(1)%OrdreVF          = MOTINT(ADRESS(1,840))
 
-    ConsConv%Conv                 = MOTLOG(ADRESS(3,701)+ib-1)
-    ConsConv%Scheconv             = MOTINT(ADRESS(1,701))
-!    ConsConv(ib)%DIFF             = MOTLOG (ADRESS(3,702)+ib-1)
-!    ConsConv(ib)%OptionCalculDisp = MOTINT (ADRESS(1,702))
-!    ConsConv(ib)%CoefDiffu(1)     = MOTREA (ADRESS(2,702))
-!    ConsConv(ib)%CoefDiffu(2)     = MOTREA (ADRESS(2,703))
-    ConsConv%OrdreVF              = MOTINT(ADRESS(1,840))
-    ConsConv%ParamW               = MOTREA(ADRESS(2,701))
-    ConsConv%LimiteurPente        = MOTLOG(ADRESS(3,703))
+    !---Lecture des paramètres pour les sables
+    ConsConv(2)%Scheconv         = MOTINT(ADRESS(1,701))
+    ConsConv(2)%ParamW           = MOTREA(ADRESS(2,701))
+    ConsConv(2)%Conv             = MOTLOG(ADRESS(3,701))
+    ConsConv(2)%Diff             = .true.
+    ConsConv(2)%OptionCalculDisp = MOTINT (ADRESS(1,702))
+    ConsConv(2)%LimiteurPente    = MOTLOG(ADRESS(3,703))
+    ConsConv(2)%CoefDiffu(1)     = MOTREA (ADRESS(2,706))
+    ConsConv(2)%CoefDiffu(2)     = MOTREA (ADRESS(2,707))
+    ConsConv(2)%OrdreVF          = MOTINT(ADRESS(1,840))
 
-    if (ConsConv%Scheconv > 5) Then
+    if (ConsConv(1)%Scheconv > 5) Then
       ! ML: Scheconv = 5 pour le cas du passage torrentiel
       Erreur%Numero = 508
       Erreur%ft   = err_508
@@ -364,7 +361,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
       return
     endif
 
-    if (ConsConv%OrdreVF > 3) Then
+    if (ConsConv(1)%OrdreVF > 3) Then
       Erreur%Numero = 508
       Erreur%ft   = err_508
       Erreur%ft_c = err_508c
@@ -372,7 +369,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
       return
     endif
 
-    if ((ConsConv%ParamW < -1).or.(ConsConv%ParamW > 1)) Then
+    if ((ConsConv(1)%ParamW < -1).or.(ConsConv(1)%ParamW > 1)) Then
       Erreur%Numero = 508
       Erreur%ft   = err_508
       Erreur%ft_c = err_508c

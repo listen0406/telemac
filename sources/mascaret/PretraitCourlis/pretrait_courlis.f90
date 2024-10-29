@@ -21,9 +21,7 @@ Subroutine  PRETRAIT_COURLIS ( &
     Talus                       , & ! variable contenant ttes les donnees rel. aux talus
     LimiteSable                 , & ! % de sable a part. dql la couche est traitee
                                     ! suivant les lois de sable
-    CnuxV                       , & ! Coefficient de diffusion vases
-    CnuxS                       , & ! Coefficient de diffusion sables
-    ConsConv                    , & ! parametres schema convection
+    ConsConv                    , & ! parametres schema convection (vase et sable)
 ! Lecture de la geometrie des rivieres
     FicGeomCourlis              , & ! Fichier des profils definissant les interfaces
     ProfilCourlis               , & ! Profils de la geometrie des rivieres, lus dans COURLIS
@@ -149,11 +147,9 @@ USE M_PROFIL_EVOLUTION,  &
   ! Sous-programme LecParamSedim
   type(TALUS_T)      , intent(  out) :: Talus
   real(DOUBLE)       , intent(  out) :: LimiteSable
-  real(DOUBLE)       , intent(  out) :: CnuxV
-  real(DOUBLE)       , intent(  out) :: CnuxS
 
   type(COUCHE_T)     , dimension(:), pointer      :: CoucheSed
-  type(CONSTANTES_TRACER_T)        , intent( out) :: ConsConv
+  type(CONSTANTES_TRACER_T)        , intent( out) :: ConsConv(2)
 
   ! Sous-programme LecGeomCourlis
   type(PROFIL_COURLIS_T), dimension(:), pointer  :: ProfilCourlis
@@ -413,8 +409,6 @@ USE M_PROFIL_EVOLUTION,  &
       CoucheSed       , &
       Talus           , &
       LimiteSable     , &
-      CnuxV           , &
-      CnuxS           , &
       ConsConv        , &
 !      FracH           , &
       MOTINT          , &

@@ -36,8 +36,6 @@ Subroutine compute_suspension (  &
      FrottFlux      ,  &
                                 !
      Pm1            ,  & ! Perimetre mouille a t+dt
-     CnuxV          ,  & ! Coefficient de diffusion vases
-     CnuxS          ,  & ! Coefficient de diffusion Sables
      ConsConv       ,  & ! Parametres pour les schema de convection
      CoucheSed      ,  & ! Parametres sedimentaires des differentes couches
      LimiteDepotG   ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
@@ -123,8 +121,6 @@ Subroutine compute_suspension (  &
 
   ! Variables d'entree
   real(DOUBLE)             :: TempsCourlis, DtCourlis
-  real(DOUBLE), intent(in) :: CnuxV
-  real(DOUBLE), intent(in) :: CnuxS
   logical                  :: CalcSable, tau_option, depot_implicite
 
   real(DOUBLE)    , dimension(:) , intent(in   ) :: Zsurf1, Sm0, Sm1, Pm1
@@ -151,7 +147,7 @@ Subroutine compute_suspension (  &
   real(DOUBLE)             , dimension(:)  , intent(  out) :: TauEMoy, TauEMax
   real(DOUBLE)             , dimension(:)  , intent(  out) :: CeqMoy
   real(DOUBLE)             , dimension(:,:), intent(inout) :: DeltaH
-  type(CONSTANTES_TRACER_T), intent(inout)                 :: ConsConv
+  type(CONSTANTES_TRACER_T), intent(inout)                 :: ConsConv(2)
   real(DOUBLE)             , dimension(:)  , intent(inout) :: Vit1
   real(DOUBLE)             , dimension(:)  , intent(in   ) :: DebitFlux
   real(DOUBLE)             , dimension(:)  , intent(in   ) :: FrottFlux
@@ -270,8 +266,9 @@ Subroutine compute_suspension (  &
     DebitFlux         ,  & ! Flux de masse aux interface calculé par Mascaret
     !
     DtCourlis         ,  & ! Pas de temps
-    ConsConv          ,  & ! donnees schema de convection
+    ConsConv(1)       ,  & ! donnees schema de convection
     Erreur            )    ! Erreur
+
 
   If (Erreur%Numero /= 0) Then
      return
@@ -295,6 +292,7 @@ if (CalcSable) then
     ConsConv          ,  & ! donnees schema de convection
     Erreur            )    ! Erreur
 endif
+
 
   If (Erreur%Numero /= 0) Then
     return
@@ -344,8 +342,9 @@ endif
     CalcSable     ,  & ! choix calcul avec sable
     tau_option    ,  & ! formule de calcul de la contrainte
     depot_implicite, & ! ML: schema implicite pour le depot
-    ConsConv      ,  & ! constantes de la convection
+    ConsConv(1)    ,  & ! constantes de la convection
     Erreur        )
+
 
   If (Erreur%Numero /= 0) Then
     return
@@ -385,8 +384,9 @@ endif
     Vit1              ,  & ! Vitesse a t+dt
     AbsProfCourlis    ,  & ! Abscisse des sections de calcul
     DtCourlis         ,  & ! Pas de temps
-    ConsConv          ,  & ! Paramètres du modèle de dispersion
+    ConsConv(1)       ,  & ! Paramètres du modèle de dispersion
     Erreur            )
+
 
   If (Erreur%Numero /= 0) Then
     return
@@ -409,7 +409,7 @@ endif
           Vit1              ,  & ! Vitesse a t+dt
           AbsProfCourlis
           DtCourlis         ,  & ! Pas de temps
-          ConsConv          ,  & ! Paramètres du modèle de dispersion
+          ConsConv(2)       ,  & ! Paramètres du modèle de dispersion
           Erreur            )
   endif
 
