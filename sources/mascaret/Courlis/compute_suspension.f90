@@ -268,6 +268,7 @@ subroutine compute_suspension (  &
     CVase(i)  = TV2(i) / max(Sm1(i), EPS8)
   end do
 
+
   ! Non-cohesive sediment convection
   if (non_cohesive_sed) then
     call Convec    (       &

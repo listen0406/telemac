@@ -108,6 +108,7 @@ USE M_PROFIL_EVOLUTION,  &
 
 ! Variables d'entree
   real(DOUBLE)             :: DtCourlis, TempsCourlis, TempsInitial
+  logical                  :: CalcSable
 
   real(DOUBLE)                  , dimension(:)  , intent(in   ) :: Zsurf1
   real(DOUBLE)                  , dimension(:)  , intent(in   ) :: Sm0, Sm1, Pm1
