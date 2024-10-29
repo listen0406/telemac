@@ -10,7 +10,7 @@ Subroutine Diffu (  &
   Vit    ,  & ! Vitesse a t+dt
   Absc   ,  & ! Abscisse des sections de calcul
   Dt     ,  & ! Pas de temps
-  Cnux   ,  & ! Coefficient de diffusion
+  ConsConv   ,  & ! Coefficient de diffusion
   Erreur )
 
 !*************************************************************************
@@ -38,6 +38,7 @@ Subroutine Diffu (  &
   use M_MESSAGE_C        ! Messages d'erreur
   use M_TRAITER_ERREUR_I ! Traitement de l'errreur
   use M_BISSDL_I
+  use M_CONSTANTES_TRACER_T ! Paramètres pour le transport (Convection/Diffusion)
 
   !=========================================================================
   ! DECLARATIONS
@@ -48,12 +49,13 @@ Subroutine Diffu (  &
 
   ! Variables d'entree
   real(DOUBLE), intent(in) :: Dt
-  real(DOUBLE), intent(in) :: Cnux
   real(DOUBLE), dimension(:), intent(in   ) :: T2
   real(DOUBLE), dimension(:), intent(in   ) :: Flux
   real(DOUBLE), dimension(:), intent(in   ) :: Sm
   real(DOUBLE), dimension(:), intent(in   ) :: Vit
   real(DOUBLE), dimension(:), intent(in   ) :: Absc
+  type(CONSTANTES_TRACER_T), intent(in   ) :: ConsConv
+
 
   ! Variables de sortie
   real(DOUBLE), dimension(:), intent(  out) :: Conc
@@ -77,6 +79,22 @@ Subroutine Diffu (  &
   !=========================================================================
 
 End Subroutine Diffu
+
+subroutine compute_dispersion_coeff(Disp, ConsConv, Vit, Nbsect)
+  ! Cette fonction calcule les valeurs de coefficient de dipersion pour le
+  ! transport de sables ou de vases
+  use M_PRECISION ! Definition de la precision DOUBLE ou SIMPLE
+  use M_CONSTANTES_TRACER_T ! Paramètres pour le transport (Convection/Diffusion)
+  implicit none
+  !---Arguments
+  real(DOUBLE), dimension(Nbsect), intent(  out) :: Disp
+  type(CONSTANTES_TRACER_T),       intent(in   ) :: ConsConv
+  real(DOUBLE), dimension(Nbsect), intent(in   ) :: Vit
+  integer,                         intent(in   ) :: Nbsect
+  !---Variables locales
+  integer :: i
+
+end subroutine compute_dispersion_coeff
 
 End Interface
 

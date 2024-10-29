@@ -6,7 +6,7 @@ Subroutine Diffu (  &
   Vit    ,  & ! Vitesse a t+dt
   Absc   ,  & ! Abscisse des sections de calcul
   Dt     ,  & ! Pas de temps
-  Cnux   ,  & ! Coefficient de diffusion
+  ConsConv,  & ! Paramètres du modèle de dispersion
   Erreur )
 
 !*************************************************************************
@@ -24,7 +24,7 @@ Subroutine Diffu (  &
 !  -----------------------
 !
 !  Sous-programme appele : Bissdl
-!  ---------------------
+!  ---------------------f
 !
 !=========================================================================
 
@@ -34,6 +34,7 @@ Subroutine Diffu (  &
   use M_MESSAGE_C        ! Messages d'erreur
   use M_TRAITER_ERREUR_I ! Traitement de l'errreur
   use M_BISSDL_I
+  use M_CONSTANTES_TRACER_T ! Paramètres pour le transport (Convection/Diffusion)
 
   !=========================================================================
   ! DECLARATIONS
@@ -44,12 +45,12 @@ Subroutine Diffu (  &
 
   ! Variables d'entree
   real(DOUBLE), intent(in) :: Dt
-  real(DOUBLE), intent(in) :: Cnux
   real(DOUBLE), dimension(:), intent(in   ) :: T2
   real(DOUBLE), dimension(:), intent(in   ) :: Flux
   real(DOUBLE), dimension(:), intent(in   ) :: Sm
   real(DOUBLE), dimension(:), intent(in   ) :: Vit
   real(DOUBLE), dimension(:), intent(in   ) :: Absc
+  type(CONSTANTES_TRACER_T),  intent(in   ) :: ConsConv
 
   ! Variables de sortie
   real(DOUBLE), dimension(:), intent(  out) :: Conc
@@ -57,11 +58,12 @@ Subroutine Diffu (  &
   ! Variables locales
   integer :: NbProf  ! Nombre de sections de calcul
   integer :: i       ! Compteur
+  real(DOUBLE), dimension(:), allocatable :: Cdisp ! Coeff de dispersion
 
   real(DOUBLE), dimension(:), allocatable :: A, B, C, D         ! coefficients de la matrice
 
   real(DOUBLE) :: Alpha            ! Variable de calcul
-  real(DOUBLE) :: Ai, APi          ! Variable de calcul
+  real(DOUBLE) :: Ai, APi, DPi     ! Variable de calcul
   real(DOUBLE) :: Hi, HiP1, HHi    ! Variable de calcul
   real(DOUBLE) :: Cst1, Cst2, Cst3 ! Variable de calcul
 
@@ -143,6 +145,9 @@ Subroutine Diffu (  &
   ! Calcul des coefficients courants
   !=========================================================================
   Alpha = W1 / Dt
+  !---Mise à jour des coefficients de dispersion
+  allocate(Cdisp(NbProf))
+  call compute_dispersion_coeff(Cdisp, ConsConv, Vit, NbProf)
 
   Do i = 2, NbProf-1
 
@@ -152,17 +157,20 @@ Subroutine Diffu (  &
 
     Ai   = Sm(i)
     APi  = (Sm(i) - Sm(i-1)) / Hi
+    DPi  = (Cdisp(i) - Cdisp(i-1)) / Hi
 
     Cst1 =  W2 / (HiP1 * HHi )
     Cst2 =  W2 / (Hi   * HHi )
     Cst3 = -W2 / (Hi   * HiP1)
 
-    A(i) =            - Cnux * Ai * Cst2 + Cnux * APi / Hi
-    B(i) = Alpha * Ai - Cnux * Ai * Cst3 - Cnux * APi / Hi
-    C(i) =            - Cnux * Ai * Cst1
+    A(i) =            - Cdisp(i) * Ai * Cst2 + DPi * APi / Hi
+    B(i) = Alpha * Ai - Cdisp(i)  * Ai * Cst3 - DPi * APi / Hi
+    C(i) =            - Cdisp(i)  * Ai * Cst1
     D(i) = T2(i) * Alpha + Flux(i)
 
   Enddo
+
+  deallocate(Cdisp)
 
   !=========================================================================
   ! Resolution du systeme

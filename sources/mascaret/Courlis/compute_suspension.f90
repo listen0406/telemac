@@ -376,7 +376,7 @@ endif
         TV2(i)  = Sm1(i) * CVase(i)
      Enddo
   End If
-  
+
   call Diffu    (        &
     CVase             ,  & ! Concentration a t+Dt
     TV2               ,  & ! Grandeur convectee (Sm.C) a t+Dt
@@ -385,7 +385,7 @@ endif
     Vit1              ,  & ! Vitesse a t+dt
     AbsProfCourlis    ,  & ! Abscisse des sections de calcul
     DtCourlis         ,  & ! Pas de temps
-    CnuxV             ,  & ! Coefficient de diffusion
+    ConsConv          ,  & ! Paramètres du modèle de dispersion
     Erreur            )
 
   If (Erreur%Numero /= 0) Then
@@ -409,7 +409,7 @@ endif
           Vit1              ,  & ! Vitesse a t+dt
           AbsProfCourlis
           DtCourlis         ,  & ! Pas de temps
-          CnuxS             ,  & ! Coefficient de diffusion
+          ConsConv          ,  & ! Paramètres du modèle de dispersion
           Erreur            )
   endif
 
