@@ -123,6 +123,13 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
 End Subroutine LecParamSedim
 
+subroutine checkDvalue(Dname, D, coef, d50)
+  use M_PRECISION
+  implicit none
+  character(len=*) :: Dname
+  real(DOUBLE) :: D, coef, d50
+end subroutine checkDvalue
+
 End Interface
 
 End Module M_LecParamSedim_I
