@@ -5805,12 +5805,11 @@ NOM1 = 'SILT DIFFUSION COEFFICIENT'
 TYPE = REAL
 INDEX = 618
 TAILLE = 1
-DEFAUT = 50.0
-DEFAUT1 = 50.0
-MNEMO = 'CnuxV'
-RUBRIQUE =
-'PARAMETRES SEDIMENTAIRES';'SUSPENSION';'EQUATION DE TRANSPORT'
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SUSPENSION';'TRANSPORT EQUATION'
+DEFAUT = 0.0
+DEFAUT1 = 0.0
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
 NIVEAU = 0
 AIDE = 'Definit le coefficient de diffusion des sediment cohesif
  (vases) pour la suspension'
@@ -5825,17 +5824,50 @@ NOM1 = 'SAND DIFFUSION COEFFICIENT'
 TYPE = REAL
 INDEX = 652
 TAILLE = 1
-DEFAUT = 50.0
-DEFAUT1 = 50.0
-MNEMO = 'CnuxS'
-RUBRIQUE =
-'PARAMETRES SEDIMENTAIRES';'SUSPENSION';'EQUATION DE TRANSPORT'
-RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SUSPENSION';'TRANSPORT EQUATION'
+DEFAUT = 0.0
+DEFAUT1 = 0.0
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
 NIVEAU = 0
 AIDE = 'Definit le coefficient de diffusion des sediments non-cohesifs
  (sables) pour la suspension'
 AIDE1 = 'Define the diffusion coefficient for non-cohesive sediments
  (sands) for suspension'
+PATHNODE =
+'parametresCas/parametresSedimentaires/equationTransport/
+coefDiffusionSables'
+/
+NOM = 'COEFFICIENT DE DISPERSION DES VASES'
+NOM1 = 'SILT DISPERSION COEFFICIENT'
+TYPE = REAL
+INDEX = 653
+TAILLE = 1
+DEFAUT = 0.0
+DEFAUT1 = 0.0
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+NIVEAU = 0
+AIDE = 'Definit le coefficient de dispersion des vases'
+AIDE1 = 'Define the dispersion coefficient for sands'
+PATHNODE =
+'parametresCas/parametresSedimentaires/equationTransport/
+coefDiffusionSables'
+/
+NOM = 'COEFFICIENT DE DISPERSION DES SABLES'
+NOM1 = 'SAND DISPERSION COEFFICIENT'
+TYPE = REAL
+INDEX = 654
+TAILLE = 1
+DEFAUT = 0.0
+DEFAUT1 = 0.0
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+NIVEAU = 0
+AIDE = 'Definit le coefficient de dispersion des sables'
+AIDE1 = 'Define the dispersion coefficient for sands'
 PATHNODE =
 'parametresCas/parametresSedimentaires/equationTransport/
 coefDiffusionSables'

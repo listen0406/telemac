@@ -337,8 +337,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     ConsConv(1)%Diff             = .true.
     ConsConv(1)%OptionCalculDisp = MOTINT (ADRESS(1,702))
     ConsConv(1)%LimiteurPente    = MOTLOG(ADRESS(3,703))
-    ConsConv(1)%CoefDiffu(1)     = MOTREA (ADRESS(2,704))
-    ConsConv(1)%CoefDiffu(2)     = MOTREA (ADRESS(2,705))
+    ConsConv(1)%CoefDiffu(1)     = MOTREA (ADRESS(2,618))
+    ConsConv(1)%CoefDiffu(2)     = MOTREA (ADRESS(2,653))
     ConsConv(1)%OrdreVF          = MOTINT(ADRESS(1,840))
 
     !---Lecture des paramètres pour les sables
@@ -348,8 +348,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     ConsConv(2)%Diff             = .true.
     ConsConv(2)%OptionCalculDisp = MOTINT (ADRESS(1,702))
     ConsConv(2)%LimiteurPente    = MOTLOG(ADRESS(3,703))
-    ConsConv(2)%CoefDiffu(1)     = MOTREA (ADRESS(2,706))
-    ConsConv(2)%CoefDiffu(2)     = MOTREA (ADRESS(2,707))
+    ConsConv(2)%CoefDiffu(1)     = MOTREA (ADRESS(2,652))
+    ConsConv(2)%CoefDiffu(2)     = MOTREA (ADRESS(2,654))
     ConsConv(2)%OrdreVF          = MOTINT(ADRESS(1,840))
 
     if (ConsConv(1)%Scheconv > 5) Then
