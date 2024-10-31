@@ -8,7 +8,6 @@ Subroutine  LecParamSedim ( &
   Talus             , & ! variable contenant ttes les donnees rel. aux talus
   LimiteSable       , & ! % de sable a part. dql la couche est traitee suivant les lois du sable
   ConsConv          , & ! parametres schema de convection (vase et sable)
-!  FracH             , & ! MS2018: nouvelle variable, clipping evolution pourcentage de la hauteur d eau
   MOTINT            , &
   MOTREA            , &
   MOTCAR            , &
@@ -60,7 +59,6 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 ! Variables d'entree
   integer , intent(in   ) :: UniteListing
   logical , intent(in   ) :: ImpressionSedim
-
   integer           , dimension(:)  , intent(in   ) :: MOTINT
   logical           , dimension(:)  , intent(in   ) :: MOTLOG
   real(DOUBLE)      , dimension(:)  , intent(in   ) :: MOTREA
@@ -76,53 +74,25 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
   type(COUCHE_T), dimension(:), pointer       :: CoucheSed
   type(CONSTANTES_TRACER_T)   , intent(  out) :: ConsConv(2)
 
-! MS2018: Nouvelles variables
-!  real(DOUBLE)               , intent(  out) :: FracH
-
 ! Variables locales
-  integer      :: ModeParamSedim ! Mode d'entree des parametres sedimentaires
-                                 ! (par fichier ou par l'interface)
+  integer      :: ModeParamSedim ! Mode d'entree des parametres sedimentaires (par fichier ou par l'interface)
   integer      :: iCouche        ! Compteur de couche
   real(DOUBLE) :: ValSum         ! Sum of values for making tests
-
 
 ! Traitement des erreurs
   integer   :: retour   ! Code de retour de la fonction read
 !  character(132) :: arbredappel_old ! Arbre d'appel initial  ! PU2017 : Mise en commentaire
   type(ERREUR_T), intent(inout) :: Erreur
 
-! VARIABLES POUR DAMOCLE
-! ---------------------
-!  integer, parameter :: NMAX = 10000               ! PU2017 : Mise en commentaire
-!  integer, parameter :: LANGUE_FRANCAISE = 1       ! PU2017 : Mise en commentaire
-!  integer, parameter :: langue = LANGUE_FRANCAISE  ! PU2017 : Mise en commentaire
-!  logical, parameter :: impression_doc = .false.   ! PU2017 : Mise en commentaire
-
-!  type(FICHIER_T)    :: fichier_listing_damoc = FICHIER_T(9,"listing_tracer.damoc")
-
-!  character(LEN=72) , dimension(4,NMAX,2) :: MOTCLE  ! PU2017 : Mise en commentaire
-!  character(LEN=144), dimension(NMAX)     :: MOTCAR
-!  logical           , dimension(NMAX)     :: MOTLOG
-!  integer           , dimension(NMAX)     :: MOTINT
-!  integer           , dimension(4,NMAX)   :: ADRESS
-!  integer           , dimension(4,NMAX)   :: DIMENS  ! PU2017 : Mise en commentaire
-!  integer           , dimension(4,NMAX)   :: TROUVE  ! PU2017 : Mise en commentaire
-!  real(DOUBLE)      , dimension(NMAX)     :: MOTREA
-
-!.. External Calls ..
-
-!MS2018 ==> ajout d'une variable warning pour les diametres
-  integer    :: warning
+! External Calls
+  external DAMOC
 
 !=========================================================================
 ! INITIALISATION
 !=========================================================================
 
   Erreur%Numero = 0
-!  arbredappel_old = trim(Erreur%arbredappel)  ! PU2017 : Mise en commentaire
   Erreur%arbredappel = trim(Erreur%arbredappel)//'=>LecParamSedim'
-
-!  If(ImpressionSedim) write(UniteListing,2000)
 
 !=========================================================================
 ! CHOIX DU MODE DE SAISIE
@@ -140,8 +110,6 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
     FichierSedim%Nom = MOTCAR(ADRESS(4,600))
 
-!   If (ImpressionSedim) write(UniteListing,2001) FichierSedim%Nom
-
     call LecFichierSedim ( FichierSedim, &
                            NbCouches   , &
                            CoucheSed   , &
@@ -153,15 +121,9 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
     If (Erreur%numero /= 0) return
 
-
   ! SAISIE AU CLAVIER => ENREGISTREMENT A PARTIR DES MOTS-CLES SAUVEGARDEES PAR L'IHM
   ! ---------------------------------------------------------------------------------
   ElseIf (ModeParamSedim == SAISIE_PAR_CLAVIER) Then
-
-    If (ImpressionSedim) Then
-      !write(UniteListing,2002)
-      !write(UniteListing,2003)
-    Endif
 
     ! Nombre de couches
     !------------------
@@ -276,10 +238,6 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
       write(*,"(A,L1)") " ======= Suspension is inactive  ======="
     end if
 
-    sediment_slide_option = MOTLOG(ADRESS(3,669))
-    WRITE(*,*)
-    WRITE(*,"(A,L1)")" sediment slide option : ", sediment_slide_option
-
     !---PLANIMETRY PARAMETERS
     clipping_option = MOTLOG(ADRESS(3,670))
     write(*,*)
@@ -296,8 +254,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     end if
     write(*,"(A)") " ======================================="
 
-    !----Convection/Dispersion
-    !---Lecture des paramètres pour les vases
+    !---CONVECTION/DISPERSION PARAMETERS
+    !---silt parameters
     ConsConv(1)%Scheconv         = MOTINT(ADRESS(1,701))
     ConsConv(1)%ParamW           = MOTREA(ADRESS(2,701))
     ConsConv(1)%Conv             = MOTLOG(ADRESS(3,701))
@@ -308,7 +266,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     ConsConv(1)%CoefDiffu(2)     = MOTREA (ADRESS(2,653))
     ConsConv(1)%OrdreVF          = MOTINT(ADRESS(1,840))
 
-    !---Lecture des paramètres pour les sables
+    !---sand parameters
     ConsConv(2)%Scheconv         = MOTINT(ADRESS(1,701))
     ConsConv(2)%ParamW           = MOTREA(ADRESS(2,701))
     ConsConv(2)%Conv             = MOTLOG(ADRESS(3,701))
@@ -346,9 +304,13 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
     ! Definition des talus
     !---------------------
-    Talus%Modele  = MOTINT(ADRESS(1,602))
-    Talus%PstabI  = MOTREA(ADRESS(2,612))
-    Talus%PstabE  = MOTREA(ADRESS(2,613))
+    sediment_slide_option = MOTLOG(ADRESS(3,669))
+    if (sediment_slide_option) then
+      write(*,"(A)") " ====== Sediment slide is active  ======"
+      Talus%Modele  = MOTINT(ADRESS(1,602))
+      Talus%PstabI  = MOTREA(ADRESS(2,612))
+      Talus%PstabE  = MOTREA(ADRESS(2,613))
+    end if
 
     ! Allocation de memoire du tableau des talus
     !-------------------------------------------
@@ -440,26 +402,25 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
   return
 
-!=========================================================================
-! SERIE DE FORMATS
-!=========================================================================
+  contains
+
+    subroutine checkDvalue(Dname, D, coef, d50)
+      ! Fonction de vérification de la valeur d'un diamètre de grain
+      ! Si D=0, la valeur est calculée D = coeff * d50
+      use M_PRECISION
+      implicit none
+      character(len=*) :: Dname
+      real(DOUBLE) :: D, coef, d50
+
+      if (D == 0.0D0) then
+        D = coef * D50
+        write(*,"(1X,A,A,E10.3,A)") Dname, " =", D, " (computed using D50)"
+      else
+        write(*,"(1X,A,A,E10.3)") Dname, " =", D
+      end if
+    end subroutine checkDvalue
 
 !=========================================================================
 ! FIN DU SOUS-PROGRAMME
 !=========================================================================
 End Subroutine LecParamSedim
-
-subroutine checkDvalue(Dname, D, coef, d50)
-  use M_PRECISION
-  implicit none
-  character(len=*) :: Dname
-  real(DOUBLE) :: D, coef, d50
-
-  if (D == 0.0D0) then
-    D = coef * D50
-    write(*,"(1X,A,A,E10.3,A)") Dname, " =", D, " (computed using D50)"
-  else
-    write(*,"(1X,A,A,E10.3)") Dname, " =", D
-  end if
-
-end subroutine checkDvalue
