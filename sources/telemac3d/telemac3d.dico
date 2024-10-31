@@ -4428,10 +4428,12 @@ TAILLE = 2
 MNEMO = 'FRTYPE'
 CHOIX =
 '1="classique"';
-'2="methode de Thompson avec calcul de caracteristiques"'
+'2="methode de Thompson avec calcul de caracteristiques"';
+'3="Neumann"'
 CHOIX1 =
 '1="classical"';
-'2="Thompson method based on characteristics"'
+'2="Thompson method based on characteristics"';
+'3="Neumann"'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -4444,15 +4446,16 @@ AIDE =
 Les choix possibles sont :
 \begin{itemize}
 \item 1 : conditions aux limites classiques ;
-\item 2 : methode de Thompson avec calcul de caracteristiques.
+\item 2 : methode de Thompson avec calcul de caracteristiques;
+\item 3 : frontiere Neumann.
 \end{itemize}'
 AIDE1 =
 'One integer per liquid boundary is given.
 Possible choices are:
 \begin{itemize}
 \item 1: classical boundary conditions,
-\item 2: Thompson method based on characteristics.
-\end{itemize}'
+\item 2: Thompson method based on characteristics,
+\item 3: Neumann boundary.\end{itemize}'
 /
 NOM = 'REGIME DE TURBULENCE POUR LE FOND'
 NOM1 = 'TURBULENCE REGIME FOR THE BOTTOM'

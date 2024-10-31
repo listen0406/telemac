@@ -82,6 +82,7 @@
      &     T2_01, T2_02, T3_05, T3_06, T3_07, T3_08,
      &     DEJALU_TRISOU, WIPDX, WIPDY, USTOKES, VSTOKES, WSTOKES,
      &     USTX, VSTY, WST1, WST2, UN, VN, S3D_SEDI, H, HMIN_STOKES
+     &     NUMLIQ,LIUBOL,NBOR2,FRTYPE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -151,6 +152,13 @@
       CHARACTER(LEN=16) NOMX,NOMY
       LOGICAL OKX,OKY
       LOGICAL ACTIVE_TEMP_SAL, ACTIVE_SED
+!
+!     NEUMANN BOUNDARY TREATEMENT
+!
+      INTEGER IPTFR2,IFRLIQ
+      DOUBLE PRECISION NX,NY,NN,TMP
+
+
 !
 !***********************************************************************
 !
@@ -689,6 +697,30 @@
         ENDDO
 !
       ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      !Project forces on normal to boundary for Neumann boundaries
+      DO IPTFR2=1,MESH2D%NPTFR
+        IFRLIQ = NUMLIQ%I(IPTFR2)
+        IF(FRTYPE(IFRLIQ).EQ.3 .AND.
+     &     LIUBOL%I(IPTFR2).EQ.KENTU) THEN
+          NX = MESH2D%XNEBOR%R(IPTFR2)
+          NY = MESH2D%YNEBOR%R(IPTFR2)
+          NN = SQRT(NX**2+NY**2)
+          NX = NX/NN
+          NY = NY/NN
+          I2 = NBOR2%I(IPTFR2)
+          DO IPLAN=1,NPLAN
+            I3D=(IPLAN-1)*NPOIN2+I2
+            TMP = CV1(I3D)*NX+CV2(I3D)*NY
+            CV1(I3D) = TMP*NX
+            CV2(I3D) = TMP*NY
+          ENDDO
+        ENDIF
+      ENDDO
+
+
 !
 !-----------------------------------------------------------------------
 !
