@@ -5800,6 +5800,23 @@ AIDE1 = 'Define the weight by volume of sediments'
 PATHNODE =
 'parametresCas/parametresSedimentaires/talus/poidsVolumiqueSedi'
 /
+NOM = 'DIFFUSION DES SABLES'
+NOM1 = 'SAND DIFFUSION'
+TYPE = LOGICAL
+INDEX = 618
+TAILLE = 1
+DEFAUT = OUI
+DEFAUT1 = YES
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+NIVEAU = 0
+AIDE = 'Active la diffusion des sables'
+AIDE1 = 'Activate the sand diffusion'
+PATHNODE =
+'parametresCas/parametresSedimentaires/equationTransport/
+coefDiffusionVases'
+/
 NOM = 'COEFFICIENT DE DIFFUSION DES VASES'
 NOM1 = 'SILT DIFFUSION COEFFICIENT'
 TYPE = REAL
@@ -5819,6 +5836,23 @@ PATHNODE =
 'parametresCas/parametresSedimentaires/equationTransport/
 coefDiffusionVases'
 /
+NOM = 'DIFFUSION DES SABLES'
+NOM1 = 'SAND DIFFUSION'
+TYPE = LOGICAL
+INDEX = 652
+TAILLE = 1
+DEFAUT = OUI
+DEFAUT1 = YES
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+NIVEAU = 0
+AIDE = 'Active la diffusion des sables'
+AIDE1 = 'Activate the sand diffusion'
+PATHNODE =
+'parametresCas/parametresSedimentaires/equationTransport/
+coefDiffusionSables'
+ /
 NOM = 'COEFFICIENT DE DIFFUSION DES SABLES'
 NOM1 = 'SAND DIFFUSION COEFFICIENT'
 TYPE = REAL

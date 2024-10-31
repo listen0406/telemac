@@ -369,12 +369,13 @@ endif
   !=========================================================================
   
   ! Diffusion de la concentration en vase
-  ! ML: mise à jour TV2 en cas du traitement implicite de depot
-  If (depot_implicite) Then
-     Do i = 1, NbProfil
-        TV2(i)  = Sm1(i) * CVase(i)
-     Enddo
-  End If
+  if (ConsConv(1)%Diff) then
+    ! ML: mise à jour TV2 en cas du traitement implicite de depot
+    if (depot_implicite) then
+       do i = 1, NbProfil
+          TV2(i)  = Sm1(i) * CVase(i)
+       enddo
+    end if
 
   call Diffu    (        &
     CVase             ,  & ! Concentration a t+Dt
@@ -393,30 +394,33 @@ endif
   Endif
 
 ! Diffusion de la concentration en sable
-  if (CalcSable) then
-     ! ML: mise à jour TS2 en cas du traitement implicite de depot
-     If (depot_implicite) Then
-        Do i = 1, NbProfil
+  if (ConsConv(2)%Diff) then
+    if (CalcSable) then
+      ! ML: mise à jour TS2 en cas du traitement implicite de depot
+      if (depot_implicite) then
+        do i = 1, NbProfil
            TS2(i)  = Sm1(i) * CSable(i)
-        Enddo
-     End If
+        enddo
+      end If
      
-     call Diffu    (        &
-          CSable            ,  & ! Concentration a t+Dt
-          TS2               ,  & ! Grandeur convectee (Sm.C) a t+Dt
-          QSable            ,  & ! Flux lineaire de MES (kg/s/m)
-          Sm1               ,  & ! Surface mouillee a t+DT
-          Vit1              ,  & ! Vitesse a t+dt
-          AbsProfCourlis
-          DtCourlis         ,  & ! Pas de temps
-          ConsConv(2)       ,  & ! Paramètres du modèle de dispersion
-          Erreur            )
+      call Diffu    (        &
+        CSable            ,  & ! Concentration a t+Dt
+        TS2               ,  & ! Grandeur convectee (Sm.C) a t+Dt
+        QSable            ,  & ! Flux lineaire de MES (kg/s/m)
+        Sm1               ,  & ! Surface mouillee a t+DT
+        Vit1              ,  & ! Vitesse a t+dt
+        AbsProfCourlis    ,  & ! Abscisse des sections de calcul
+        DtCourlis         ,  & ! Pas de temps
+        ConsConv(2)       ,  & ! Paramètres du modèle de dispersion
+        Erreur            )
+    endif
   endif
 
-  If (Erreur%Numero /= 0) Then
-     return
-  Endif
-
+      if (Erreur%Numero /= 0) then
+         return
+      end if
+    end if
+  end if
 
   !=========================================================================
   ! Deallocation des tableaux locaux
