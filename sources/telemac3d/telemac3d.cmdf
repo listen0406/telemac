@@ -1032,6 +1032,7 @@ files: friction_def.f
   thomps.f
   astro.f
   marast.f
+  neumann.f
 
 [telemac3d]
 path: <root>|sources|telemac3d
@@ -1052,6 +1053,8 @@ files: declarations_telemac3d.f
   mittit.f
   bil3d.f
   debimp_3d.f
+  user_dedx3.f
+  dedx3.f
   user_q3.f
   q3.f
   read_bin_frliq.f

@@ -55,10 +55,12 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC3D, ONLY : ATMOS,RHO0,GRAV,HN,TE3,T2_02,
-     &                                   NELEM2,SVIDE
+     &                                   NELEM2,SVIDE,NUMLIQ,LIUBOL,
+     &                                   NBOR2,DEDXBOR,HN,FRTYPE,V2DPAR
       USE METEO_TELEMAC, ONLY: PATMOS
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC, ONLY : KENTU
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -76,6 +78,12 @@
       DOUBLE PRECISION C
       LOGICAL MSKGRA
       INTEGER I,IELEM,I1,I2,I3,IAD1,IAD2,IAD3,NELMAX2
+      
+!     NEUMANN BOUNDARY TREATEMENT
+      INTEGER IPTFR2,IFRLIQ
+      DOUBLE PRECISION  NX,NY,NN,HCOR      
+      DOUBLE PRECISION, PARAMETER :: HMIN_NEUMAN = 0.1D0
+      
 !
 !-----------------------------------------------------------------------
 !
@@ -108,6 +116,29 @@
         T2_01%R=>SAVE_T2_01
 !
       ENDIF
+      
+      !replace gradient with neumann boundary when needed
+      DO IPTFR2=1,MESH2D%NPTFR
+        IFRLIQ = NUMLIQ%I(IPTFR2)
+        IF(FRTYPE(IFRLIQ).EQ.3 .AND.
+     &     LIUBOL%I(IPTFR2).EQ.KENTU) THEN        
+          !PROJECT FREE SURFACE GRADIENT
+          NX = MESH2D%XNEBOR%R(IPTFR2)
+          NY = MESH2D%YNEBOR%R(IPTFR2)
+          NN = SQRT(NX**2+NY**2)
+          NX = NX/NN
+          NY = NY/NN
+          I2 = NBOR2%I(IPTFR2)          
+          !wetting drying factor
+          HCOR = MAX(MIN((HN%R(I2)/HMIN_NEUMAN)**2,1.0D0),0.0D0)
+          GRADZS%ADR(1)%P%R(I2) = HCOR*DEDXBOR%R(IPTFR2)*NX*V2DPAR%R(I2) !+ 
+!     &      GRADZS%ADR(1)%P%R(I2)*NY
+          GRADZS%ADR(2)%P%R(I2) = HCOR*DEDXBOR%R(IPTFR2)*NY*V2DPAR%R(I2) !-
+!     &      GRADZS%ADR(2)%P%R(I2)*NX          
+        ENDIF  
+      ENDDO
+      
+      
 !
 !     ADDING THE ATMOSPHERIC PRESSURE GRADIENT
 !

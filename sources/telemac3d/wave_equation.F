@@ -109,8 +109,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CHARACTER(LEN=16) :: FORMUL
-      INTEGER           :: I,IPTFR3,IPOIN2,IPLAN,I1,I2,I3,NP
-      INTEGER           :: I3D,IP
+      INTEGER           :: I,IPTFR2,IPTFR3,IPOIN2,IPLAN,I1,I2,I3,NP
+      INTEGER           :: I3D,IP,IFRLIQ
       DOUBLE PRECISION  :: C
 !
 !-----------------------------------------------------------------------
@@ -214,6 +214,8 @@
         CALL OS('X=Y     ',X=UC,Y=UD)
         CALL OS('X=Y     ',X=VC,Y=VD)
       ENDIF
+      
+      
 !
       IF(  (SCHCVI.NE.ADV_NSC.AND.
      &      SCHCVI.NE.ADV_PSI.AND.
@@ -240,6 +242,8 @@
      &    +DT*(-T3_02%R(I)-TETAZCOMP*GRAV*GRADZN%ADR(2)%P%R(I2))
         ENDDO
       ENDIF
+      
+
 !
 !=======================================================================
 !     COMPUTES 1/(1+DT*(FROT3D+S1U))      IN T3_04
@@ -368,6 +372,23 @@
 !
       CALL TRID3D(MTRA2%X%R,UAUX,T3_01%R,NPOIN3,NPOIN2)
       CALL TRID3D(MTRA2%X%R,VAUX,T3_02%R,NPOIN3,NPOIN2)
+      
+      !copy neumann boundaries to uborl      
+      
+      DO IPTFR2=1,NPTFR2
+        IFRLIQ = NUMLIQ%I(IPTFR2)
+        IF(FRTYPE(IFRLIQ).EQ.3 .AND.
+     &       LIUBOL%I(IPTFR2).EQ.KENTU) THEN        
+          I2 = NBOR2%I(IPTFR2)
+          DO IPLAN=1,NPLAN
+            IPTFR3 = (IPLAN-1)*NPTFR2+IPTFR2
+            I3 = (IPLAN-1)*NPOIN2+I2
+            UBORL%R(IPTFR3) = UAUX(I3)
+            VBORL%R(IPTFR3) = VAUX(I3)
+          ENDDO
+        ENDIF  
+      ENDDO
+      
 !
 !     TAKES THE PRESSURE GRADIENT INTO ACCOUNT
 !
@@ -452,6 +473,37 @@
 !
 !     END OF 'TAKES THE PRESSURE GRADIENT INTO ACCOUNT'
 !
+
+!
+!----------------------------------------------------------------------
+!
+
+      !todo; depth average of s0u and s0v 
+
+      !Neumann boundary conditions (depth averaged part)
+!      CALL NEUMANN(UBORL%R,VBORL%R,S0U%R,S0V%R,T3_09%R,MESH2D,DEDXIN%R,
+!     &  DEDXBOR,DT,NUMLIQ,TETAU,LIUBOL,FRTYPE,GRAV,NGRAD_COTE,
+!     &  HN,VOLU2D,NPOIN2,NPTFR2,MAXFRO)
+     
+      !Copy over vertical layers 
+      !Todo: take vertical profile into account
+     
+!      DO IPLAN=2,NPLAN
+!        DO IPTFR2=1,NPTFR2
+!          IFRLIQ = NUMLIQ%I(IPTFR2)
+!          IF(FRTYPE(IFRLIQ).EQ.3 .AND.
+!     &       LIUBOL%I(IPTFR2).EQ.KENTU) THEN        
+!            IPTFR3 = (IPLAN-1)*NPTFR2+IPTFR2
+!            UBORL%R(IPTFR3) = UBORL%R(IPTFR2)
+!            VBORL%R(IPTFR3) = VBORL%R(IPTFR2)
+!          ENDIF  
+!        ENDDO
+!      ENDDO  
+!
+!----------------------------------------------------------------------     
+!
+
+
 !
 !     LATERAL BOUNDARY CONDITION IN UAUX AND VAUX
 !

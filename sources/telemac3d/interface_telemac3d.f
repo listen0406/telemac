@@ -1876,6 +1876,18 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        DOUBLE PRECISION FUNCTION DEDX3( I , AT , N , INFOGR )
+          USE DECLARATIONS_SPECIAL
+          IMPLICIT NONE
+          INTEGER          , INTENT(IN) :: I,N
+          DOUBLE PRECISION , INTENT(IN) :: AT
+          LOGICAL          , INTENT(IN) :: INFOGR
+        END FUNCTION
+      END INTERFACE  
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE USER_Q3( Q3, I , AT , INFOGR )
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

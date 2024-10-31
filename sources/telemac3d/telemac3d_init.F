@@ -625,6 +625,8 @@
      &            UNSV2D,T2_02,T2_03,T2_04,IELM2H,MESH2D,MSK,MASKEL)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE GRAD2D'
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FSGRAD'
+      !initialize neumann boundaries to zero
+      DEDXBOR%R = 0.0D0
       CALL FSGRAD(GRADZS,ZFLATS,Z(NPOIN3-NPOIN2+1:NPOIN3),
      &            ZF,IELM2H,MESH2D,MSK,MASKEL,
      &            UNSV2D,T2_01,NPOIN2,OPTBAN,SVIDE)
