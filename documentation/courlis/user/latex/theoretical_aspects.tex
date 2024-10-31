@@ -161,9 +161,19 @@ The conservative form of the advection-diffusion equation for suspended sediment
 	\item $k_x$ is the longitudinal dispersion coefficient ;
 	\item $q_{confluence}$ the local inflows at a confluence for example.
 \end{itemize}
-The longitudinal dispersion coefficient can be estimated from \cite{Kas02} as done in \cite{Hau14}. 
 
-Cohesive and non-cohesive sediment transport are supposed independant.
+The longitudinal dispersion coefficient is estimated as
+
+\bequ
+\label{eq:dispersion_coefficient}
+   k_x = k_1 \times U + k_2
+\eequ
+
+where $k_1\,[M]$ is the dispersion coefficient, $k_2\,[M^2.S^{-1}]$ the diffusion coefficient and $U\,[M.S^{-1}]$ the local velocity.
+
+More information about the longitudinal dispersion coefficient estimation can be found in \cite{Kas02} and \cite{Hau14}. 
+
+Cohesive and non-cohesive sediment transport are supposed independent.
 
 %%%%%%%%% VASE %%%%%%%%%
 \subsubsection{Cohesive sediment fluxes}
