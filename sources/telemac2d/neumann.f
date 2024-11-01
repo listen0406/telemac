@@ -1,6 +1,6 @@
-!                    ***************************
-                     SUBROUTINE NEUMANN
-!                    ***************************
+!     ******************
+      SUBROUTINE NEUMANN
+!     ******************
 !
      &(UBOR,VBOR,FU,FV,FU_IMP,MESH,DEDX,DEDXBOR,DT,
      & NUMLIQ,TETAU,LIUBOR,FRTYPE,GRAV,NGRAD_COTE,
@@ -42,7 +42,7 @@
       DOUBLE PRECISION,INTENT(IN) ::  FU(NPOIN),FV(NPOIN),
      & FU_IMP(NPOIN),GRAV,TETAU,DT
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
-	  TYPE(BIEF_OBJ), INTENT(IN) :: DEDXBOR,H,VOLU2D,NUMLIQ,LIUBOR
+      TYPE(BIEF_OBJ), INTENT(IN) :: DEDXBOR,H,VOLU2D,NUMLIQ,LIUBOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
@@ -60,7 +60,7 @@
        
 
       IF (NGRAD_COTE.EQ.0) THEN
-	    RETURN
+        RETURN
       ENDIF
       DO IPTFR = 1,NPTFR
         IFRLIQ = NUMLIQ%I(IPTFR)
@@ -98,13 +98,13 @@
      &           (1.0D0+TETAU*FIMP*DT)
           FFAC2 =  DT/(1.0D0+TETAU*FIMP*DT)
 
-          ! MOMENTUM BALANCE TO CALCULATE VELOCITIES
+          !MOMENTUM BALANCE TO CALCULATE VELOCITIES
           ! (NOTE THAT GRAVITY HAS ALREADY BEEN ADDED )
 
-          ! FORCE NORMAL TO BOUNDARY
+          !FORCE NORMAL TO BOUNDARY
           FKSI = FU(IPOIN)* NX + FV(IPOIN)*NY
 
-         ! PROJECTED VELOCITY
+          !PROJECTED VELOCITY
           UTMPX =  FFAC *U0 + FFAC2*
      &          HCOR*(FKSI*NX + DEDXTMP)
           UTMPY =  FFAC *V0 + FFAC2*

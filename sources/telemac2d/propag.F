@@ -494,10 +494,10 @@
         ENDIF
 !       STORE WATER LEVEL GRADIENTS ON THE BOUNDARY
         DO I=1,MESH%NPTFR
-           !dedx
-           DEDXIN%R(I)            = CV2%R(MESH%NBOR%I(I))
-           !dedy
-           DEDXIN%R(I+MESH%NPTFR) = CV3%R(MESH%NBOR%I(I))
+          !dedx
+          DEDXIN%R(I)            = CV2%R(MESH%NBOR%I(I))
+          !dedy
+          DEDXIN%R(I+MESH%NPTFR) = CV3%R(MESH%NBOR%I(I))
         ENDDO
 !
 !     ATMOSPHERIC PRESSURE GRADIENT
@@ -529,8 +529,8 @@
 !       STORE PRESSURE GRADIENTS ON THE BOUNDARY
 !       TODO CHECK IN PARALLEL! PROBABLY NEED A PARCOM
         DO I=1,MESH%NPTFR
-           DEDXIN%R(I+2*MESH%NPTFR) = CV2%R(MESH%NBOR%I(I))
-           DEDXIN%R(I+3*MESH%NPTFR) = CV3%R(MESH%NBOR%I(I))
+          DEDXIN%R(I+2*MESH%NPTFR) = CV2%R(MESH%NBOR%I(I))
+          DEDXIN%R(I+3*MESH%NPTFR) = CV3%R(MESH%NBOR%I(I))
         ENDDO
 !
       ENDIF
