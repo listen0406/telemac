@@ -3332,6 +3332,14 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
+!     IF COUPLING WITH TOMAWAC WE CAN NOT HAVE VARIABLE TIME-STEP
+      IF(DTVARI.AND.INCLUS(COUPLING,'TOMAWAC')) THEN
+        WRITE(LU,*) 'VARIABLE TIME-STEP IS NOT ALLOWED '//
+     &              'WITH COUPLING WITH TOMAWAC'
+        CALL PLANTE(1)
+        STOP         
+      ENDIF
+!-----------------------------------------------------------------------
 !
 !  WRITES OUT THE TITLE
 !
