@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+PYTHON: add support for setuptools version 74.0.0 and later when using F2PY.
+
 PYTHON: remove the dicofile argument from TelApy module constructors and use
 telemac_cas.get_dico to retrieve the dictionary for each module.
 
