@@ -195,13 +195,8 @@
           TV1 = TV2
           IF (RECORD2.GT.BC_NT) THEN
             WRITE(LU,*)'*****************************************'
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*)'LA FIN DU FICHIER DE CONDITION LIMITE'
-              WRITE(LU,*)'EST ATTEINTE AU TEMPS : ',AT
-            ELSE
-              WRITE(LU,*)'THE END OF THE BOUNDARY CONDITION FILE'
-              WRITE(LU,*)'IS REACHED AT TIME: ',AT
-            ENDIF
+            WRITE(LU,*)'THE END OF THE BOUNDARY CONDITION FILE'
+            WRITE(LU,*)'IS REACHED AT TIME: ',AT
             WRITE(LU,*)'*****************************************'
             CALL PLANTE(1)
             STOP
@@ -362,13 +357,8 @@
           IF(TV2.LT.AT) THEN
             IF (RECORD2.GT.BC_NT) THEN
               WRITE(LU,*)'*****************************************'
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*)'LA FIN DU FICHIER DE CONDITION LIMITE'
-                WRITE(LU,*)'EST ATTEINTE AU TEMPS : ',AT
-              ELSE
-                WRITE(LU,*)'THE END OF THE BOUNDARY CONDITION FILE'
-                WRITE(LU,*)'IS REACHED AT TIME: ',AT
-              ENDIF
+              WRITE(LU,*)'THE END OF THE BOUNDARY CONDITION FILE'
+              WRITE(LU,*)'IS REACHED AT TIME: ',AT
               WRITE(LU,*)'*****************************************'
               CALL PLANTE(1)
               STOP

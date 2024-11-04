@@ -449,14 +449,7 @@
 !-----------------------------------------------------------------------
 !
       IF(NVAR.GT.MAXVAR) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'NOMVAR_GAIA : MAXVAR DOIT VALOIR AU MOINS ',
-     &                NVAR
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'NOMVAR_GAIA: MAXVAR SHOULD BE AT LEAST ',
-     &                NVAR
-        ENDIF
+        WRITE(LU,*) 'NOMVAR_GAIA: MAXVAR SHOULD BE AT LEAST ', NVAR
         CALL PLANTE(1)
         STOP
       ENDIF

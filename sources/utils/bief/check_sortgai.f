@@ -68,8 +68,7 @@
       C(2) = ';'
       LONG = LEN(CHAINEHYD)
       IF (LONG.EQ.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,1002)
-        IF(LNG.EQ.2) WRITE(LU,1003)
+        WRITE(LU,1003)
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -102,8 +101,7 @@
 !
       NMOT=NMOT+1
       IF (I2.GT.8) THEN
-        IF(LNG.EQ.1) WRITE(LU,1004) CHAINEHYD
-        IF(LNG.EQ.2) WRITE(LU,1005) CHAINEHYD
+        WRITE(LU,1005) CHAINEHYD
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -124,8 +122,7 @@
       ENDDO
       LONG = LEN(CHAINE)
       IF (LONG.EQ.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,1002)
-        IF(LNG.EQ.2) WRITE(LU,1003)
+        WRITE(LU,1003)
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -154,8 +151,7 @@
 !
       NMOT=NMOT+1
       IF (I2.GT.8) THEN
-        IF(LNG.EQ.1) WRITE(LU,1004) CHAINE
-        IF(LNG.EQ.2) WRITE(LU,1005) CHAINE
+        WRITE(LU,1005) CHAINE
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -339,10 +335,7 @@
       ENDIF
 !
 !
-1002    FORMAT(1X,'SORTIE (BIEF) : CHAINEHYD VIDE')
 1003    FORMAT(1X,'SORTIE (BIEF): EMPTY STRING')
-1004    FORMAT(1X,'SORTIE (BIEF) : PLUS DE 8 CARACTERES PAR MOT',/,1X,
-     &            '                 DANS LA CHAINE :',A)
 1005    FORMAT(1X,'SORTIE (BIEF): MORE THAN 8 LETTERS PER WORD',/,1X,
      &            '                 IN THE CHAIN: ',A)
 !----------------------------------------------------------------
