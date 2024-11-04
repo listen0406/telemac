@@ -1,6 +1,8 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
+PYTHON: add support for setuptools version 74.0.0 and later when using F2PY.
+
 TELEMAC-3D: fix error message when wrong number of values of tracers at sources
 if coupling with GAIA and suspended sediments
 
