@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-2D/TELEMAC-3D/TOMAWAC/GAIA: computation now crashes with
+time series files if output point outside the domain
+
 TELEMAC-2D: Fix time step adaptation to graphic printouts in finite volumes
 
 PYTHON: fix Geoportail link in pretel function clc.py
