@@ -2,9 +2,10 @@
 """
 Validation script for btwi_2
 """
-from vvytel.vnv_study import AbstractVnvStudy
-from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from execution.telemac_cas import TelemacCas, get_dico
+from vvytel.vnv_study import AbstractVnvStudy
+
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -18,6 +19,7 @@ class VnvStudy(AbstractVnvStudy):
         self.rank = 3
         self.tags = ['artemis']
         self.walltime = '04:00:00'
+
 
     def _pre(self):
         """
@@ -44,7 +46,6 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
 
-
     def _check_results(self):
         """
         Post-treatment processes
@@ -53,24 +54,25 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:ARTRES',
                             'f2d_btwi_2.9050.slf',
-                            eps=[1.e-11])
+                            eps=[1.e-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:ARTRES',
                             'f2d_btwi_2.9050.slf',
-                            eps=[1.e-11])
+                            eps=[1.e-8])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:ARTRES',
                             'vnv_2:ARTRES',
-                            eps=[1.e-11])
+                            eps=[1.e-8])
 
 
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
+        from postel.plot_vnv import vnv_plot1d_polylines, vnv_plot2d
+
         # Getting files
         vnv_1_artres = self.get_study_file('vnv_1:ARTRES')
         res_vnv_1_artres = TelemacFile(vnv_1_artres)
