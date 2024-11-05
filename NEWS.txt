@@ -1,6 +1,8 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
+PYTHON: fix Geoportail link in pretel function clc.py
+
 TELEMAC-2D: Message error if using variable time step and coupling with TOMAWAC
 
 PYTHON: add support for setuptools version 74.0.0 and later when using F2PY.
