@@ -1,6 +1,9 @@
 Release V8P5R1 (14/11/2024)
 ===========================
 
+TELEMAC-2D/TELEMAC-3D/TOMAWAC/GAIA: computation now crashes with
+time series files if output point outside the domain
+
 PYTHON: fix Geoportail link in pretel function clc.py
 
 TELEMAC-2D: Message error if using variable time step and coupling with TOMAWAC
