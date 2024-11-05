@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+ARTEMIS: fix when AUTOMATIC TETAP CALCULATION is true. The wave angle at the
+boundary is changed to the angle of the incoming wave.
+
 TELEMAC-2D/TELEMAC-3D/TOMAWAC/GAIA: computation now crashes with
 time series files if output point outside the domain
 
