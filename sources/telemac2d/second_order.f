@@ -49,7 +49,8 @@
      &                            DTLL_FC,GRADI_FC,GRADJ_FC,NELEM,NSEG,
      &                            GRADIJ_FC,GRADJI_FC,DEJA_FC,IKLE,
      &                            NPTFR,ILIMHZ,ILIMUV,X,Y,V2DPAR,ZF,
-     &                            GRAV,CFLWTD,MESH,EPS_FV,AT,TMAX,PTINIG
+     &                            GRAV,CFLWTD,MESH,EPS_FV,AT,TMAX,
+     &                            PTINIG,DTMIN_FV
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MIN
@@ -619,12 +620,12 @@
       IS=CEILING(AT/GPRDTIME)
       RESTE=IS*GPRDTIME-AT
 !
-      IF(THEEND.OR.
-     &  (RESTE.LE.DT.AND.
-     &   RESTE.GT.EPSILON(RESTE).AND.LT.GT.PTINIG))THEN
+      IF(THEEND.OR. (RESTE.LE.DT.AND.LT.GT.PTINIG))THEN
 !       HERE THERE IS GRAPHICAL OUTPUT
         LEO = .TRUE.
-        DT=MIN(RESTE,DT)
+        IF (RESTE.GT.DTMIN_FV) THEN
+          DT=MIN(RESTE,DT)
+        ENDIF
       ENDIF
 !
       DT = MIN(DT,TMAX-AT)
