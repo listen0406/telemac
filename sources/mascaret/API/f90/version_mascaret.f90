@@ -30,8 +30,8 @@
         integer, intent(out) :: Mineur  ! Numero de la version Mineur de Mascaret
         integer, intent(out) :: Micro   ! Numero de la version Micro de Mascaret
 
-        Majeur = 8
-        Mineur = 4
+        Majeur = 9
+        Mineur = 0
         Micro  = 0
 
     end subroutine VERSION_MASCARET
