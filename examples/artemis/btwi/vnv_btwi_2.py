@@ -71,6 +71,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        import matplotlib.pyplot as plt
         from postel.plot_vnv import vnv_plot1d_polylines, vnv_plot2d
 
         # Getting files
@@ -83,6 +84,8 @@ class VnvStudy(AbstractVnvStudy):
                  [[264.673, 206.254], [318.419, 173.821]],
                  [[352.705, 203.474], [418.498, 242.394]],
                  [[377.725, 175.674], [436.104, 203.474]]]
+        Xmes = [[235,345],[275,300],[365,405],[385,420]]
+        mes = [[1.3,1.4],[0.45,0.4],[0.45,0.35],[0.4,0.4]]
 
         for i, poly in enumerate(polys):
             # Plotting WAVE HEIGHT over polyline over records 0
@@ -94,6 +97,23 @@ class VnvStudy(AbstractVnvStudy):
                     fig_size=(10, 7),
                     fig_name='img/Section{}_2'.format(i+1))
 
+        for i, poly in enumerate(polys):
+            alpha =  (poly[1][1]-poly[0][1])/(poly[1][0]-poly[0][0])
+            # Plotting WAVE HEIGHT over polyline over records 0
+            _, abs_curv, wav_polylines = res_vnv_1_artres.get_data_on_polyline(
+                 'WAVE HEIGHT', -1, poly)
+            Xreel = poly[0][0] + abs_curv/(1+alpha**2)**0.5
+            fig, axes = plt.subplots(1, 1, figsize=(8, 6))
+            plt.plot(Xreel, wav_polylines)
+            plt.plot(Xmes[i][0], mes[i][0], 'ro')
+            plt.plot(Xmes[i][1], mes[i][1], 'ro')
+            titre = 'Cas 2 profile {}'.format(i+1)
+            plt.title(titre)
+            figname= 'img/cas2_mesure{}'.format(i+1)
+            plt.savefig(figname)
+            plt.close()
+    
+        
         #Plotting mesh
         #TODO: Plot polyline on top of mesh ?
         vnv_plot2d('',
