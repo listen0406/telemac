@@ -68,7 +68,7 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         import matplotlib.pyplot as plt
-        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
+        from postel.plot_vnv import vnv_plot2d
         from postel.plot2d import plot2d_scalar_map
         # Getting files
         vnv_1_artres = self.get_study_file('vnv_1:ARTRES')
@@ -80,24 +80,24 @@ class VnvStudy(AbstractVnvStudy):
                  [[264.673, 206.254], [318.419, 173.821]],
                  [[352.705, 203.474], [418.498, 242.394]],
                  [[377.725, 175.674], [436.104, 203.474]]]
-        Xmes = [[235,345],[275,300],[365,405],[385,420]]
+        xmes = [[235,345],[275,300],[365,405],[385,420]]
         mes = [[1.8,0.6],[0.3,0.3],[0.55,0.55],[0.4,0.35]]
         for i, poly in enumerate(polys):
             alpha =  (poly[1][1]-poly[0][1])/(poly[1][0]-poly[0][0])
             # Plotting WAVE HEIGHT over polyline over records 0
             _, abs_curv, wav_polylines = res_vnv_1_artres.get_data_on_polyline(
                  'WAVE HEIGHT', -1, poly)
-            Xreel = poly[0][0] + abs_curv/(1+alpha**2)**0.5
+            xreel = poly[0][0] + abs_curv/(1+alpha**2)**0.5
             fig, axes = plt.subplots(1, 1, figsize=(8, 6))
-            plt.plot(Xreel, wav_polylines)
-            plt.plot(Xmes[i][0], mes[i][0], 'ro')
-            plt.plot(Xmes[i][1], mes[i][1], 'ro')
+            plt.plot(xreel, wav_polylines)
+            plt.plot(xmes[i][0], mes[i][0], 'ro')
+            plt.plot(xmes[i][1], mes[i][1], 'ro')
             titre = 'Cas 1 profile {}'.format(i+1)
             plt.title(titre)
             figname= 'img/cas1_mesure{}'.format(i+1)
             plt.savefig(figname)
             plt.close()
- 
+
         #Plotting mesh
         #TODO: Plot polyline on top of mesh ?
         vnv_plot2d('',
@@ -105,7 +105,6 @@ class VnvStudy(AbstractVnvStudy):
                    plot_mesh=True,
                    fig_size=(12, 8),
                    fig_name='img/Mesh')
-
 
         # Plotting BOTTOM at 0
         bottom = res_vnv_1_artres.get_data_value("BOTTOM",-1)
@@ -115,7 +114,7 @@ class VnvStudy(AbstractVnvStudy):
             plt.plot([poly[0][0],poly[1][0]], [poly[0][1],poly[1][1]],'k-')
             plt.text((poly[0][0]+poly[1][0])/2,(poly[0][1]+poly[1][1])/2,str(i+1),fontsize=24)
         plt.savefig('img/bottom.png')
-        plt.close()            
+        plt.close()
 
         # Plotting WAVE HEIGHT at 0
         vnv_plot2d('WAVE HEIGHT',

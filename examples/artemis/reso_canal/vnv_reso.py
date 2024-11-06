@@ -28,12 +28,10 @@ class VnvStudy(AbstractVnvStudy):
                        'artemis',
                        'art_reso.cas')
 
-
         # Resonance in a flume, parallel mode
         cas = TelemacCas('art_reso.cas', get_dico('artemis'))
         cas.set('PARALLEL PROCESSORS', 4)
         cas.set('SOLVER', 9)
-
 
         self.add_study('vnv_2',
                        'artemis',
@@ -41,8 +39,6 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         del cas
-
-
 
     def _check_results(self):
         """
@@ -64,17 +60,15 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2:ARTRES',
                             eps=[1.e-12])
 
-
     def _post(self):
         """
         Post-treatment processes
         """
         import matplotlib.pyplot as plt
         import numpy as np
-        from postel.plot_actions import plot_mesh2d, plot_var
         from postel.plot_vnv import vnv_plot2d
         from postel.plot1d import plot1d
-    
+
         # Getting files
         vnv_1_artres = self.get_study_file('vnv_1:ARTRES')
         res_vnv_1_artres = TelemacFile(vnv_1_artres)
@@ -104,7 +98,6 @@ class VnvStudy(AbstractVnvStudy):
                  res_vnv_1_artres,
                  record=0,
                  filled_contours=True,
-#                 vmax = 3.5,
                  fig_size=(7, 10),
                  fig_name='img/Wave_height50')
 
@@ -114,7 +107,6 @@ class VnvStudy(AbstractVnvStudy):
                  res_vnv_1_artres,
                  record=0,
                  filled_contours=True,
-#                 vmax = 3.5,
                  fig_size=(7, 10),
                  xlim=[1900, 3000], ylim=[1500, 2700],
                  fig_name='img/Wave_height50Zoom')
@@ -128,7 +120,6 @@ class VnvStudy(AbstractVnvStudy):
                  fig_size=(7, 10),
                  fig_name='img/Wave_phaset50')
 
-
         points = [[2975,2025]]
         times = res_vnv_1_artres.times
         wavephase = res_vnv_1_artres.get_timeseries_on_points('WAVE PHASE',points)
@@ -139,7 +130,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/wavephase1d'
         plt.savefig(fig_name)
         plt.close('all')
-        
+
         waveheight = res_vnv_1_artres.get_timeseries_on_points('WAVE HEIGHT',points)
         _, axe = plt.subplots(figsize=(10,5))
         plot1d(axe, times, waveheight[0,:],
