@@ -1,4 +1,4 @@
-1 9
+1 8
 0 1000 100
 250    25        11 tom_01
 250    50        12 tom_02
@@ -8,7 +8,6 @@
 250   150        16 tom_06
 250   175        17 tom_07
 250   200        18 tom_08
-250   225        19 outside
    
    Description of the file
 1st line: number of periods and number of points
