@@ -343,7 +343,7 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
       USE OUT_HISTORY
-      USE DECLARATIONS_GAIA, ONLY:CSRATIO,HN_GAI,HOLD,UCONV_GAI,
+      USE DECLARATIONS_GAIA, ONLY:HN_GAI,HOLD,UCONV_GAI,
      &  VCONV_GAI,SOLSYS_GAI,FLUER_ADV,FLUDPT_ADV,SAVE_UCONV,SAVE_VCONV,
      &  FLUDPT,FLUDP,FLULIM_GAI,YAFLULIM_GAI,NSUSP_TEL
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
@@ -553,7 +553,7 @@
       ! If pass == 2 (writing results only) or pass == 3 (writing restart only)
       IF(PASS.GE.2) GOTO 800
 !
-666   LT = LT + 1
+      LT = LT + 1
 !
       IF(BRECHE) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BREACH'
@@ -561,7 +561,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BREACH'
       ENDIF
 !
-      IF(DTVARI.AND.EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+      IF(DTVARI) THEN
 !       COURANT NUMBER FOR PSI SCHEME IN P1
         CALL CFLPSI(T1,U,V,DT,IELM,MESH,MSK,MASKEL)
         CALL MAXI(CFLMAX,IMAX,T1%R,NPOIN)
@@ -585,7 +585,7 @@
         AT = AT - DT
       ELSE
 !       DT IS NOT YET KNOWN IN FINITE VOLUMES
-        IF(EQUA(1:15).NE.'SAINT-VENANT VF') AT = AT + DT
+        AT = AT + DT
       ENDIF
 
       IF(DTVARI) THEN
@@ -909,16 +909,6 @@
 !
       CALL CORVIS
 !
-      IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
-        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING VOLFIN 1'
-        CALL VOLFIN1(W2%R,DTN,FLUX%R,QU%R,QV%R,CM1%X%R,CM2%X%R,BM1%X%R,
-     &               BM2%X%R,DSZ%R,LOGFR%I,TB%ADR(6)%P%R,TB%ADR(7)%P%R,
-     &               TB%ADR(8)%P%R,TB%ADR(9)%P%R,TB%ADR(10)%P%R,
-     &               FLUX_OLD%R,MESH,LEO,DT,CORR_I,CORR_J,CORR_ZL,
-     &               CORR_ZR,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
-     &               CORR_VR,IVIS,BETA,GPRDTIME)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN 1'
-      ENDIF
 !
 !=======================================================================
 !  SOURCES : COMPUTATION OF INPUTS WHEN VARYING IN TIME
@@ -1189,8 +1179,6 @@
 !
       HN%DIM1=NPOIN
       ZF%DIM1=NPOIN
-      IF(EQUA(1:15).EQ.'SAINT-VENANT EF'.OR.
-     &   EQUA(1:10).EQ.'BOUSSINESQ') THEN
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING PROPAG'
       CALL PROPAG
@@ -1238,87 +1226,9 @@
 !
       ENDIF
 !
-      ELSEIF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
 !
-      IF(INCLUS(COUPLING,'GAIA')) THEN
-!
-        CALL CONFIG_CODE(6)
-!
-        SUSP1=GAIA_SUSP
-!
-!=======================================================================
-!       LEO IS COMMON FOR THE OUTPUT OF GAIA AND T2D
-        CALL PRERES_TELEMAC2D()
-!       KEEP THE SAME GRAPHIC COUNTER FOR T2D AND GAIA
-        IF(LEO) COMPLEO=COMPLEO-1
-!
-!       MANAGE COUPLING PERIOD CALLS
-!
-        YAGAI = .TRUE.
-!
-        IF(SUSP1) THEN
-!
-          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, SUSPENSION'
-!
-          CALL GAIA_STEP(
-     &         LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
-     &         CF,CF,CF,CHESTR,CODE1,
-     &         U,V,AT,VISC,DT,GAIA_CHARR,SUSP1,
-     &         ROEAU,GRAV,
-     &         DIRMOY,HM0,TPR5,ORBVEL,LEO,
-     &         SURFROL,SURFDIS,GRCOMP=COMPLEO)     
-          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, SUSPENSION'
-!
-        ELSEIF(GAIA_CHARR.AND.YAGAI) THEN
-!
-          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, BEDLOAD'
-          CALL GAIA_STEP(
-     &         LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
-     &         CF,CF,CF,CHESTR,CODE1,
-     &         U,V,AT+DT,VISC,DT,GAIA_CHARR,SUSP1,
-     &         ROEAU,GRAV,
-     &         DIRMOY,HM0,TPR5,ORBVEL,LEO,
-     &         SURFROL,SURFDIS,GRCOMP=COMPLEO)
-!
-          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, BEDLOAD'
-        ENDIF
-!
-!
-        CALL CONFIG_CODE(1)
-!
-      ENDIF
-!
-!       VOLFIN MAY CHANGE DT
-!
-!       CM1%D%R : HT
-!
-        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING VOLFIN 2'
-        CALL VOLFIN2(W2%R,FLUX%R,H%R,U%R,V%R,QU%R,QV%R,FLUSOR,FLUENT,
-     &              SMH%R,MASSES,T,HT,MASSOU,FLUTENT,FLUTSOR,CM1%X%R,
-     &              CM2%X%R,BM1%X%R,BM2%X%R,DSZ%R,FLBOR,FLUXT,FLUXT_OLD,
-     &              FLUHTEMP,TB%ADR(3)%P%R,TB%ADR(4)%P%R,TE1%R,TE2%R,
-     &              FLUX_OLD%R,MESH,MASS_RAIN,YASMO,DT,YASMH,UBOR,
-     &              VBOR,IVIS,BETA,SMTR)
-
-        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN 2'
-!
-!       COMPATIBLE VELOCITY FIELD IN CONTINUITY EQUATION
-!       USED BY GAIA AND DELWAQ
-        CALL OV ('X=Y     ', X=UDEL%R, Y=U%R, DIM1=NPOIN)
-        CALL OV ('X=Y     ', X=VDEL%R, Y=V%R, DIM1=NPOIN)
-!
-        AT = AT + DT
-        IF (LT.GE.NIT.OR.AT.GT.TMAX.OR.
-     &      ((TMAX-AT)/TMAX).LT.1E-15) THEN !LAST TIME STEP
-          ! Set lt as the last timestep
-          NIT = LT
-          ENTET = .TRUE.
-          CALL ENTETE(1,AT,LT)
-          TOTAL_ITER=LT
-        ENDIF
-!
-      ELSE
-!
+      IF(EQUA(1:15).NE.'SAINT-VENANT EF'
+     &   .AND.EQUA(1:10).NE.'BOUSSINESQ') THEN
         WRITE(LU,*) 'UNKNOWN EQUATIONS: ',EQUA
         CALL PLANTE(1)
         STOP
@@ -1391,8 +1301,7 @@
 !=======================================================================
 !
 
-      IF(INCLUS(COUPLING,'GAIA').AND.
-     &   EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+      IF(INCLUS(COUPLING,'GAIA')) THEN
 !
         CALL CONFIG_CODE(6)
 !
@@ -1430,7 +1339,7 @@
      &         U,V,AT,VISC,DT,GAIA_CHARR,SUSP1,
      &         ROEAU,GRAV,
      &         DIRMOY,HM0,TPR5,ORBVEL,LEO,
-     &         SURFROL,SURFDIS,GRCOMP=COMPLEO)     
+     &         SURFROL,SURFDIS,GRCOMP=COMPLEO)
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, BEDLOAD'
         ENDIF
@@ -1446,7 +1355,7 @@
 !
 !=======================================================================
 !
-      IF(NTRAC.GT.0.AND.EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+      IF(NTRAC.GT.0) THEN
 !
       IF(ENTET) CALL ENTETE(5,AT,LT)
 !
@@ -1627,7 +1536,7 @@
      &       U,V,AT,VISC,DT,GAIA_CHARR,SUSP1,
      &       ROEAU,GRAV,
      &       DIRMOY,HM0,TPR5,ORBVEL,LEO,
-     &       SURFROL,SURFDIS,GRCOMP=COMPLEO)     
+     &       SURFROL,SURFDIS,GRCOMP=COMPLEO)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, STEP 2'
 !
         UCONV_GAI%R=>SAVE_UCONV
@@ -1700,17 +1609,6 @@
      &             MESH%NPTFR,FLBOR,
      &             FLUX_BOUNDARIES,NUMLIQ%I,NFRLIQ,GAMMA)
 !
-        IF(NTRAC.GT.0) THEN
-          IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
-            DO ITRAC=1,NTRAC
-              CALL BILANT1(H,U,V,H,T3,T4,T5,T6,
-     &                     LT,TOTAL_ITER,ENTET,MASKTR,
-     &                     T%ADR(ITRAC)%P,TN%ADR(ITRAC)%P,TETAT,
-     &                     MASSOU(ITRAC),MSK,MASKEL,MESH,FLUTSOR(ITRAC),
-     &                     FLUTENT(ITRAC),EQUA,ITRAC)
-            ENDDO
-          ENDIF
-        ENDIF
 !
       ENDIF
 !
@@ -1859,9 +1757,6 @@
         LEOPRD=1
         LISPRD=1
       ENDIF
-!
-! FH-BMD
-999   CONTINUE
 !
 !=======================================================================
 !     BGL @ BAW     COUPLING WITH NESTOR
@@ -2109,11 +2004,6 @@
 !
 ! 700: TIME LOOP
 !
-      ! Work around for finite volume with api
-      IF((EQUA(1:15).EQ.'SAINT-VENANT VF')
-     &   .AND.PASS.GE.2.AND.LT.LT.NIT) THEN
-        GOTO 666
-      ENDIF
       IF(LT.LT.NIT) GO TO 700
 !
 !=======================================================================
