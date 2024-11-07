@@ -932,16 +932,17 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
     """
     # Disable Hermes wrapping with with F2PY 1.22.x and 1.23.x
     # See https://github.com/numpy/numpy/issues/21893
+    import numpy as np
+    numpy_version = tuple(map(int, np.__version__.split('.')[:2]))
     if name == 'hermes':
-        import numpy as np
         numpy_version = tuple(map(int, np.__version__.split('.')[:2]))
         if numpy_version == (1, 22) or numpy_version == (1, 23):
-            print(f'\tDue to an issue in F2PY {np.__version__}, Hermes Python '
-                  'wrapping has been disabled.\n\tTo fix this, please upgrade '
-                  'to NumPy 1.24.0 or above.\n'
-                  '\tSee https://github.com/numpy/numpy/issues/21893 for '
-                  'further information.')
-            return
+            raise TelemacException(
+                f'\nDue to an issue in F2PY {np.__version__}, Hermes Python '
+                'wrapping has been disabled.\nTo fix this, please upgrade '
+                'to NumPy 1.24.0 or above.\n'
+                'See https://github.com/numpy/numpy/issues/21893 for futher '
+                'information.')
 
     # Generate Python wrapper using F2PY
     pyf_file = path.join(api_dir, 'lib', name+'.pyf')
@@ -978,20 +979,39 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
 
     has_setuptools = importlib.util.find_spec('setuptools')
     if has_setuptools:
-        setuptools_version = int(
-            importlib.metadata.version('setuptools').split('.')[0]
-        )
+        setuptools_version = importlib.metadata.version('setuptools') 
+
+    python_version = (sys.version_info[0], sys.version_info[1])
 
     # Second step of call to F2PY
     if (
-        sys.version_info >= (3, 12)
+        python_version >= (3, 12)
         or has_setuptools
-        and setuptools_version >= 74
+        and int(setuptools_version.split('.')[0]) >= 74
     ):
         # From Python 3.12 onwards, F2PY relies solely on Meson, which requires
         # the FC environment variable to be set
-        # The same applies to setuptools 74.0.0 and higher as distutils has
-        # been removed
+        # The same applies to setuptools 74.0 and higher as distutils has been
+        # removed. However in this case F2PY version must be 1.26 or above, in
+        # order to pass the "--backend meson" option
+        if python_version == (3, 8):
+            # Python 3.8 does not support NumPy 1.26 so the only solution in
+            # this case is to downgrade setuptools
+            raise TelemacException(
+                f'\nYour current version of setuptools ({setuptools_version}) '
+                'is not compatible with F2PY.\nYou need to downgrade it to '
+                'version 73.0.'
+            )
+        elif python_version < (3, 12) and numpy_version < (1, 26):
+            # With Python 3.9 to 3.11, using setuptools version 74.0 or higher
+            # requires the use of F2PY 1.26.0 or above to specify the backend
+            raise TelemacException(
+                f'\nYour current version of setuptools ({setuptools_version}) '
+                f'is not compatible with F2PY {np.__version__}.\nYou need '
+                'either to upgrade NumPy to version 1.26.0 or above, or to '
+                'downgrade setuptools to version 73.0.'
+            )
+
         environ["FC"] = compiler
         cmd = f'{f2py_name} {quiet} -c {pyf_file} --backend meson '\
               f'{compile_cmd} -I{path.join(api_dir, "include")}'\
