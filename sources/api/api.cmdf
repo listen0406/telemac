@@ -1224,6 +1224,7 @@ files: friction_def.f
   telemac2d_fv.F
   coefro.f
   grad_zconv.f
+  update_leo.f
 
 [telemac3d]
 path: <root>|sources|telemac3d

@@ -683,6 +683,19 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CONDICE'
       ENDIF
 !
+!     PREPARES SIMULATION TIME WHEN DURATION = 0
+!
+      IF(DUREE.EQ.0.D0) THEN
+        IF(DT.GT.0.D0.AND.NIT.GE.1) THEN
+          DUREE = NIT*DT
+          WRITE(LU,*) 'DESIRED SIMULATION DURATION:',DUREE
+        ELSE
+          WRITE(LU,*) 'PLEASE GIVE AT LEAST A DURATION'
+          WRITE(LU,*) 'OR A NUMBER OF ITERATIONS'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -695,19 +708,6 @@
         DTINI=DT
         CALL OS('X=YZ    ', X=QU, Y=U, Z=H)
         CALL OS('X=YZ    ', X=QV, Y=V, Z=H)
-!
-!       PREPARES SIMULATION TIME WHEN DURATION =0
-        IF(DUREE.EQ.0.D0) THEN
-          IF(DT.GT.0.D0.AND.NIT.GE.1) THEN
-            DUREE = NIT*DT
-            WRITE(LU,*) 'DESIRED SIMULATION DURATION:',DUREE
-          ELSE
-            WRITE(LU,*) 'PLEASE GIVE AT LEAST A DURATION'
-            WRITE(LU,*) 'OR A NUMBER OF ITERATIONS'
-            CALL PLANTE(1)
-            STOP
-          ENDIF
-        ENDIF
 !
         TMAX =DUREE+AT0
         DTINI=DT
@@ -1163,9 +1163,8 @@
         CALL BIEF_DESIMP(T2D_FILES(T2DRES)%FMT,VARSOR,
      &                  NPOIN,T2D_FILES(T2DRES)%LU,AT,LT,
      &                  LISPRD,LEOPRD,
-     &                  SORLEO,SORIMP,MAXVAR,TEXTE,0,     0,
+     &                  SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL,
      &                  IIMP=IMP,ILEO=LEO,COMPGRAPH=COMPLEO)
-!                                                  PTINIG,PTINIL
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DESIMP'
 !
 !     INITIAL CONDITIONS OF 2D OUTPUT FOR RESTART (NOT USED BY NOW MANDATORY)
