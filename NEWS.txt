@@ -1,6 +1,10 @@
 Latest changes
 ==============
 
+TELEMAC-2D: The telemac2d.F subroutine has been duplicated in telemac2d.F
+for the finite element resolution methods and telemac2d_fv.F for finite
+volumes resolution method.
+
 ARTEMIS: fix when AUTOMATIC TETAP CALCULATION is true. The wave angle at the
 boundary is changed to the angle of the incoming wave.
 
@@ -42,7 +46,7 @@ conditions, when doing multiple runs with TelApy.
 
 TOMAWAC: added limiter on spectral velocities according to Dietrich et al (2013)
 
-TOMAWAC: optimized qveg, qporos and qdscur, by removing usused variable TSDER and 
+TOMAWAC: optimized qveg, qporos and qdscur, by removing usused variable TSDER and
 optimizing some loops.
 
 TOMAWAC: add output for the peak wave direction

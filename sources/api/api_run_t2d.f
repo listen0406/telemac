@@ -8,12 +8,13 @@
       USE API_HANDLE_VAR_T2D
       USE API_INSTANCE_T2D
       USE INTERFACE_TELEMAC2D, ONLY : TELEMAC2D, LECDON_TELEMAC2D,
-     &                                DEALL_TELEMAC2D
+     &                                DEALL_TELEMAC2D, TELEMAC2D_FV
       USE BIEF, ONLY : BIEF_OPEN_FILES, BIEF_INIT, INCLUS, DEALL_BIEF,
      &                 IPID
       USE DECLARATIONS_PARALLEL, ONLY : COMM
       USE BIEF_DEF, ONLY : IPID
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC2D, ONLY : EQUA
       IMPLICIT NONE
       PRIVATE
       ! COMMON VALUES TO DEFINE OUTPUT + LANGUAGE
@@ -195,8 +196,13 @@
         ! RUN THE INITIAL TIME STEP
         NIT_ORI = INST%NIT
         DT_ORI = INST%DT
-        CALL TELEMAC2D(PASS=0,ATDEP=0.D0,NITER=0,CODE='       ',
-     &                  NITERORI=NIT_ORI)
+        IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+          CALL TELEMAC2D(PASS=0,ATDEP=0.D0,NITER=0,CODE='       ',
+     &                    NITERORI=NIT_ORI)
+        ELSE
+          CALL TELEMAC2D_FV(PASS=0,ATDEP=0.D0,NITER=0,CODE='       ',
+     &                      NITERORI=NIT_ORI)
+        ENDIF
 !
       END SUBROUTINE RUN_INIT_T2D_D
 !
@@ -215,8 +221,13 @@
         IERR = 0
 !
         INST%NIT = INST%LT
-        CALL TELEMAC2D(PASS=1,ATDEP=0.D0,NITER=INST%LT,
-     &                 CODE='       ',NITERORI=NIT_ORI)
+        IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+          CALL TELEMAC2D(PASS=1,ATDEP=0.D0,NITER=INST%LT,
+     &                   CODE='       ',NITERORI=NIT_ORI)
+        ELSE
+          CALL TELEMAC2D_FV(PASS=1,ATDEP=0.D0,NITER=INST%LT,
+     &                      CODE='       ',NITERORI=NIT_ORI)
+        ENDIF
       END SUBROUTINE RUN_TIMESTEP_COMPUTE_T2D_D
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@brief Run a timestep in telemac2d only writing results
@@ -232,8 +243,13 @@
 !
         IERR = 0
 !
-        CALL TELEMAC2D(PASS=2,ATDEP=0.D0,NITER=INST%LT,
-     &                 CODE='       ',NITERORI=NIT_ORI)
+        IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+          CALL TELEMAC2D(PASS=2,ATDEP=0.D0,NITER=INST%LT,
+     &                   CODE='       ',NITERORI=NIT_ORI)
+        ELSE
+          CALL TELEMAC2D_FV(PASS=2,ATDEP=0.D0,NITER=INST%LT,
+     &                      CODE='       ',NITERORI=NIT_ORI)
+        ENDIF
       END SUBROUTINE RUN_TIMESTEP_RES_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -251,8 +267,13 @@
         IERR = 0
 !
         INST%NIT = INST%LT
-        CALL TELEMAC2D(PASS=2,ATDEP=0.D0,NITER=INST%LT,
-     &       CODE='       ',NITERORI=NIT_ORI)
+        IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+          CALL TELEMAC2D(PASS=2,ATDEP=0.D0,NITER=INST%LT,
+     &         CODE='       ',NITERORI=NIT_ORI)
+        ELSE
+          CALL TELEMAC2D_FV(PASS=2,ATDEP=0.D0,NITER=INST%LT,
+     &            CODE='       ',NITERORI=NIT_ORI)
+        ENDIF
       END SUBROUTINE RUN_WRITE_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -269,8 +290,13 @@
 !
         IERR = 0
 !
-        CALL TELEMAC2D(PASS=3,ATDEP=0.D0,NITER=INST%LT,
-     &                 CODE='       ',NITERORI=NIT_ORI)
+        IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+          CALL TELEMAC2D(PASS=3,ATDEP=0.D0,NITER=INST%LT,
+     &                   CODE='       ',NITERORI=NIT_ORI)
+        ELSE
+          CALL TELEMAC2D_FV(PASS=3,ATDEP=0.D0,NITER=INST%LT,
+     &                      CODE='       ',NITERORI=NIT_ORI)
+        ENDIF
       END SUBROUTINE RUN_TIMESTEP_RST_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
