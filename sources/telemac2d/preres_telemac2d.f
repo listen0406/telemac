@@ -99,50 +99,38 @@
 !     THE OUTPUT VARIABLES ARE BUILT ONLY IF NECESSARY, HENCE THE
 !     FOLLOWING TESTS, WHICH MUST BE THE SAME AS IN BIEF_DESIMP (BIEF LIBRARY)
 !
-      IMP=.FALSE.
-!      LEO=.FALSE.
-!     THIS WILL TRIGGER THE OUTPUT OF LAST TIMESTEP
-!     BUT NOT WITH PARAMETER ESTIMATION (LISPRD WOULD STAY AT 1
-!     FOR FURTHER COMPUTATIONS)
-!      IF(LT.EQ.NIT.AND.ESTIME(1:1).EQ.' ') THEN
-!        IMP=.FALSE.
-!        LEO=.FALSE.
-!      ENDIF
-!     Always write the initial conditions
-      IF(LT.EQ.0) THEN
-        IMP=.TRUE.
-        LEO=.TRUE.
-        COMPLEO=0
-        COMPLIS=0
-      ELSE
-        IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
-!         FEM
-          LTT=(LT/LISPRD)*LISPRD
-          IF(LT.EQ.LTT.AND.LT.GE.PTINIL) IMP=.TRUE.
-          LTT=(LT/LEOPRD)*LEOPRD
-          IF(LT.EQ.LTT.AND.LT.GE.PTINIG) LEO=.TRUE.
-          IF(ABS(AT-(DUREE+AT0)).LT.1.E-14)LEO=.TRUE.
-!         FOR GRAPHICAL OUTPUTS
-          IF(LEO)COMPLEO=COMPLEO+1
-        ELSE
-!         FVM
-          IF(LT.GT.PTINIL)THEN
-!           LISTING OUTPUT
-            LPRDTIME=LISPRD*DTINI
-            LTT=CEILING(AT/LPRDTIME)
-            RESTE=(LTT*LPRDTIME-AT)/LPRDTIME
-            IF(RESTE.LT.EPSS.OR.ABS(RESTE-1.D0).LT.EPSS.OR.
-!                                   CASE WHERE RESTE=1
-     &        LT.EQ.NIT)THEN
-              IMP=.TRUE.
-              COMPLIS=COMPLIS+1
-            ENDIF
+      IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+!       FEM
+        LTT=(LT/LISPRD)*LISPRD
+        IMP=(LT.EQ.LTT.AND.(LT.EQ.0.OR.LT.GE.PTINIL))
+        LTT=(LT/LEOPRD)*LEOPRD
+        IF(LT.EQ.LTT) THEN
+          IF(LT.EQ.0.AND.DT*LEOPRD>DUREE.OR.LT.GE.PTINIG) THEN
+            LEO=.TRUE.
+            COMPLEO=COMPLEO+1
           ENDIF
-!         FOR GRAPHICAL OUTPUTS
-          IF(LEO)COMPLEO=COMPLEO+1
         ENDIF
+      ELSE
+!       FVM
+        IMP=.FALSE.
+        IF(LT.EQ.0) THEN
+          IMP=.TRUE.
+          IF(PTINIG.EQ.0) LEO=.TRUE.
+        ELSEIF(LT.GE.PTINIL)THEN
+!         LISTING OUTPUT
+          LPRDTIME=LISPRD*DTINI
+          LTT=CEILING(AT/LPRDTIME)
+          RESTE=(LTT*LPRDTIME-AT)/LPRDTIME
+          IF(RESTE.LT.EPSS
+     &      .OR.ABS(RESTE-1.D0).LT.EPSS ! CASE WHERE RESTE=1
+     &      .OR.LT.EQ.NIT) THEN
+            IMP=.TRUE.
+          ENDIF
+        ENDIF
+!       FOR GRAPHICAL OUTPUTS
+        IF(LEO) COMPLEO=COMPLEO+1
       ENDIF
-      
+!
 !     CHECK IF TIME SERIES OUTPUT IS NEEDED
       IF(YAHIST) THEN
         CALL HISTPERIOD('T2D   ',AT,LEOHIS)
