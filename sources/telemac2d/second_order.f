@@ -50,7 +50,7 @@
      &                            GRADIJ_FC,GRADJI_FC,DEJA_FC,IKLE,
      &                            NPTFR,ILIMHZ,ILIMUV,X,Y,V2DPAR,ZF,
      &                            GRAV,CFLWTD,MESH,EPS_FV,AT,TMAX,
-     &                            PTINIG,DTMIN_FV
+     &                            PTINIG,DTMIN_FV,DTINI
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MIN
@@ -620,8 +620,8 @@
       IS=CEILING(AT/GPRDTIME)
       RESTE=IS*GPRDTIME-AT
 !
-      IF(THEEND.OR. 
-     &  (RESTE.LE.DT.AND.RESTE.GT.DTMIN_FV.AND.LT.GT.PTINIG))THEN
+      IF(THEEND.OR.RESTE.LE.DT.AND.RESTE.GT.DTMIN_FV
+     &   .AND.AT+DT.GE.PTINIG*DTINI) THEN
 !       HERE THERE IS GRAPHICAL OUTPUT
         LEO = .TRUE.
         DT=MIN(RESTE,DT)

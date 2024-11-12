@@ -228,7 +228,7 @@
       YAGAI=.FALSE.
       YASIS=.FALSE.
       YASMH=.FALSE.
-      IF(PASS.LE.0) COMPLEO=0
+      IF(PASS.LE.0) COMPLEO=-1
 !
 !-----------------------------------------------------------------------
 !

@@ -462,7 +462,7 @@
       YAGAI=.FALSE.
       YASIS=.FALSE.
       YASMH=.FALSE.
-      IF(PASS.LE.0) COMPLEO=0
+      IF(PASS.LE.0) COMPLEO=-1
 !
 !-----------------------------------------------------------------------
 !
@@ -1812,8 +1812,8 @@
               COMPRST = COMPRST + 1
               CALL BIEF_DESIMP(T2D_FILES(T2DRST)%FMT,VARSOR,NPOIN,
      &                         T2D_FILES(T2DRST)%LU,AT,LT,1,RSTPRD,
-     &                         SOREST,SORIS2,MAXVAR,TEXTE,0,0,
-     &                         IIMP=.FALSE.,COMPGRAPH=COMPRST)
+     &                         SOREST,SORIS2,MAXVAR,TEXTE,PTINIG,
+     &                         PTINIL,IIMP=.FALSE.,COMPGRAPH=COMPRST)
               IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
             ELSEIF(RESTART_RECORD.EQ.-1.AND.LT.EQ.TOTAL_ITER
      &         .OR.RESTART_RECORD.NE.-1.AND.LT.EQ.RESTART_RECORD) THEN
@@ -1821,8 +1821,8 @@
               IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART'
               CALL BIEF_DESIMP(T2D_FILES(T2DRST)%FMT,VARSOR,NPOIN,
      &                         T2D_FILES(T2DRST)%LU,AT,LT,1,LT,
-     &                         SOREST,SORIS2,MAXVAR,TEXTE,0,0,
-     &                         IIMP=.FALSE.,COMPGRAPH=COMPRST)
+     &                         SOREST,SORIS2,MAXVAR,TEXTE,PTINIG,
+     &                         PTINIL,IIMP=.FALSE.,COMPGRAPH=COMPRST)
               IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
             ENDIF
           ELSE
@@ -1832,8 +1832,8 @@
               IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART'
               CALL BIEF_DESIMP(T2D_FILES(T2DRST)%FMT,VARSOR,NPOIN,
      &                         T2D_FILES(T2DRST)%LU,AT,LT,1,LT,
-     &                         SOREST,SORIS2,MAXVAR,TEXTE,0,0,
-     &                         IIMP=.FALSE.,COMPGRAPH=COMPRST)
+     &                         SOREST,SORIS2,MAXVAR,TEXTE,PTINIG,
+     &                         PTINIL,IIMP=.FALSE.,COMPGRAPH=COMPRST)
               IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
             ENDIF
           ENDIF

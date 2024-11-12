@@ -1,6 +1,11 @@
 Latest changes
 ==============
 
+TELEMAC-2D: setting 'NUMBER OF FIRST TIME STEP FOR GRAPHIC PRINTOUTS' to a
+non-zero value now correctly writes timesteps to the output file starting with
+the specified number of iterations, for both finite elements and finite
+volumes.
+
 TELEMAC-2D: The telemac2d.F subroutine has been duplicated in telemac2d.F
 for the finite element resolution methods and telemac2d_fv.F for finite
 volumes resolution method.
