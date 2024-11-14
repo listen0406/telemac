@@ -109,6 +109,7 @@
 !
       IF(LT.NE.0) MASSE1 = MASSE2
 !
+      CALL OS('X=0     ', X=WORK)
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
         CALL VECTOR(WORK,'=','MASBAS          ',H%ELM,
      &              1.D0,H,H,H,H,H,H,MESH,MSK,MASKEL)

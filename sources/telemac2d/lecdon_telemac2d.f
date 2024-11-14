@@ -1096,19 +1096,32 @@
         IF(TROUVE_KEY(2,10).GE.1.AND.DIMEN(2,10).EQ.NTRAC) THEN
           DO I=1,NTRAC
             DIFNU(I) = MOTREA(ADRESS(2,10)+I-1)
-            MVIST(I) = MOTINT(ADRESS(1,46)+I-1)
           ENDDO
         ELSEIF(TROUVE_KEY(2,10).GE.1.AND.
      &         DIMEN(2,10).LT.NTRAC.AND.DIMEN(2,10).GT.0) THEN
 !         READING WHAT HAS BEEN GIVEN
           DO I=1,DIMEN(2,10)
             DIFNU(I) = MOTREA(ADRESS(2,10)+I-1)
-            MVIST(I) = MOTINT(ADRESS(1,46)+I-1)
           ENDDO
 !         COMPLETING WITH THE LAST GIVEN
           DO I=DIMEN(2,10)+1,NTRAC
             DIFNU(I) = MOTREA(ADRESS(2,10)+DIMEN(2,10)-1)
+          ENDDO
+        ENDIF
+!
+        IF(TROUVE_KEY(1,46).GE.1.AND.DIMEN(1,46).EQ.NTRAC) THEN
+          DO I=1,NTRAC
             MVIST(I) = MOTINT(ADRESS(1,46)+I-1)
+          ENDDO
+        ELSEIF(TROUVE_KEY(1,46).GE.1.AND.
+     &         DIMEN(1,46).LT.NTRAC.AND.DIMEN(1,46).GT.0) THEN
+!         READING WHAT HAS BEEN GIVEN
+          DO I=1,DIMEN(1,46)
+            MVIST(I) = MOTINT(ADRESS(1,46)+I-1)
+          ENDDO
+!         COMPLETING WITH THE LAST GIVEN
+          DO I=DIMEN(1,46)+1,NTRAC
+            MVIST(I) = MOTINT(ADRESS(1,46)+DIMEN(1,46)-1)
           ENDDO
         ENDIF
       ENDIF
@@ -3318,6 +3331,14 @@
      &           // 'IN THE ASCII ATMOSPHERIC DATA FILE'
       ENDIF
 !
+!-----------------------------------------------------------------------
+!     IF COUPLING WITH TOMAWAC WE CAN NOT HAVE VARIABLE TIME-STEP
+      IF(DTVARI.AND.INCLUS(COUPLING,'TOMAWAC')) THEN
+        WRITE(LU,*) 'VARIABLE TIME-STEP IS NOT ALLOWED '//
+     &              'WITH COUPLING WITH TOMAWAC'
+        CALL PLANTE(1)
+        STOP         
+      ENDIF
 !-----------------------------------------------------------------------
 !
 !  WRITES OUT THE TITLE

@@ -74,9 +74,8 @@ def wfs2xml(xml_file, year, bbox):
     typename = get_typename(year)
 
     from owslib.wfs import WebFeatureService
-
-    wfs11 = WebFeatureService('http://wxs.ign.fr/clc/geoportail/' +
-                              'wfs?service=WFS&request=GetCapabilities')
+    wfs11 = WebFeatureService('https://data.geopf.fr/wfs/' +
+                              'ows?SERVICE=WFS&REQUEST=GetCapabilities')
     response = wfs11.getfeature(typename=[typename], bbox=bbox)
 
     out = open(xml_file, 'wb')

@@ -1382,7 +1382,7 @@
         ENDIF
 !       RAIN TEMPERATURE SHOULD BE AT LEAST 1 DEGREE
         IF(IND_T.NE.0) THEN
-          TRAIN(IND_T) = MAX(TRAIN(I),1.D0)
+          TRAIN(IND_T) = MAX(TRAIN(IND_T),1.D0)
         ENDIF
       ENDIF
 !
@@ -1529,7 +1529,7 @@
         IF(DIMTOT.NE.NTRAC*NPTSCE) THEN
           WRITE(LU,*) 'WRONG NUMBER OF'
           WRITE(LU,*) 'VALUE OF THE TRACERS AT THE SOURCES'
-          WRITE(LU,*) DIMEN(2,84),' GIVEN'
+          WRITE(LU,*) DIMTOT,' GIVEN'
           WRITE(LU,*) NTRAC*NPTSCE,' EXPECTED'
           CALL PLANTE(1)
           STOP
@@ -3329,7 +3329,7 @@
 !-----------------------------------------------------------------------
 !
 !     COMPATIBILITY BETWEEN VARIABLES FOR GAIA AND S3D_SEDI
-      IF(INCLUS(COUPLING,'GAIA  ')) THEN
+      IF(INCLUS(COUPLING,'GAIA')) THEN
         S3D_SETDEP=-1
       ENDIF
 !

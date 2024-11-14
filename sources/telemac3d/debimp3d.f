@@ -165,6 +165,8 @@
 !
       FORMUL = 'FLUBOR          '
 !     IF (SIGMAG) FORMUL(7:7) = '2'
+!     FIX BUG IN PARALLEL: INIT WORK ARRAY TO 0.D0
+      CALL OS('X=0     ', X=T3_02)
       CALL VECTOR(T3_02,'=',FORMUL,IELM2V,1.D0,SVIDE,SVIDE,SVIDE,
      &            U,V,SVIDE,MESH,.TRUE.,MASKBR)
 !

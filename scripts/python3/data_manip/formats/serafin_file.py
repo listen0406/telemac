@@ -1,19 +1,14 @@
 """
 Contains the class Selafin
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
-from os import path
 import logging
-from struct import unpack, pack, error
+from os import path
+from struct import error, pack, unpack
 
 import numpy as np
 
-from data_manip.extraction.parser_selafin import get_endian_from_char, \
-                                   get_float_type_from_float
-
+from data_manip.extraction.parser_selafin import (get_endian_from_char,
+                                                  get_float_type_from_float)
 from utils.exceptions import TelemacException
 
 
@@ -167,11 +162,11 @@ class SerafinFile():
         iparam = np.asarray(dummy[1:11])
         self.__x_orig = iparam[2]
         self.__y_orig = iparam[3]
-        self.__nplan = max(iparam[6], 1)
+        self.__nplan = max(iparam[6], 0)
         self.__nptfr = iparam[7]
         self.__nptir = iparam[8]
         # ~~ Read DATE/TIME array ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        self.__datetime = [1900, 1, 1, 0, 0, 0]
+        self.__datetime = [0, 0, 0, 0, 0, 0]
         if iparam[9] == 1:
             dummy = unpack(endian+'8i', f.read(4+24+4))
             self.__datetime = list(dummy[1:7])
@@ -326,12 +321,13 @@ class SerafinFile():
         # ~~ Write iparam array ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         f.write(pack(endian+'i', 4*10))
         iparam = [0]*10
+        iparam[0] = 1
         iparam[2] = self.__x_orig
         iparam[3] = self.__y_orig
         iparam[6] = self.__nplan
         iparam[7] = self.__nptfr
         iparam[8] = self.__nptir
-        if self.__datetime is not None:
+        if all(element != 0 for element in self.__datetime[0:3]):
             iparam[9] = 1
 
         for val in iparam:
@@ -364,13 +360,14 @@ class SerafinFile():
         f.write(pack(endian+str(self.__npoin3)+ftype, *(self.__meshy)))
         f.write(pack(endian+'i', fsize*self.__npoin3))
 
-        for itime, time in enumerate(self.__times):
-            f.write(pack(endian+'i'+ftype+'i', fsize, time, fsize))
-            for ivar, var in enumerate(self.__varnames):
-                f.write(pack(endian+'i', fsize*self.__npoin3))
-                f.write(pack(endian+str(self.__npoin3)+ftype,
-                             *(self.__values[itime, ivar, :])))
-                f.write(pack(endian+'i', fsize*self.__npoin3))
+        if self.__times is not None:
+            for itime, time in enumerate(self.__times):
+                f.write(pack(endian+'i'+ftype+'i', fsize, time, fsize))
+                for ivar, _ in enumerate(self.__varnames):
+                    f.write(pack(endian+'i', fsize*self.__npoin3))
+                    f.write(pack(endian+str(self.__npoin3)+ftype,
+                                *(self.__values[itime, ivar, :])))
+                    f.write(pack(endian+'i', fsize*self.__npoin3))
 
     def __write_bnd(self):
         """ Write boundary file """

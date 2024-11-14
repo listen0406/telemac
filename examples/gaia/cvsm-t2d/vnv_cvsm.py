@@ -1,10 +1,10 @@
-
 """
 Validation script for cvsm
 """
-from vvytel.vnv_study import AbstractVnvStudy
-from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from execution.telemac_cas import TelemacCas, get_dico
+from vvytel.vnv_study import AbstractVnvStudy
+
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -29,7 +29,6 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('vnv_1',
                        'telemac2d',
                        't2d_cvsm.cas')
-
 
         # cvsm T2D+GAI parallel mode
         cas = TelemacCas('t2d_cvsm.cas', get_dico('telemac2d'))
@@ -70,9 +69,6 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac2d',
                        't2d_cvsm6.cas')
 
-
-#        del cas
-
     def _check_results(self):
         """
         Post-treatment processes
@@ -108,16 +104,16 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2:T2DRES',
                             eps=[1.e-1])
 
-
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.parser_output import get_latest_output_files
-        from postel.parser_output import OutputFileData
-        from postel.plot_vnv import vnv_plot1d
         import matplotlib.pyplot as plt
         import numpy as np
+
+        from postel.parser_output import (OutputFileData,
+                                          get_latest_output_files)
+        from postel.plot_vnv import vnv_plot1d
 
         # mass balance for vnv_1 and all classes
         cas_file = self.studies['vnv_1'].steering_file
@@ -131,11 +127,11 @@ class VnvStudy(AbstractVnvStudy):
         _, times = tmp_times
 
         for sed_class in mass:
-           for ttype in ['Total', 'Lost']:
+            for ttype in ['Total', 'Lost']:
 
-               title = "{}_mass_{:02d}".format(ttype.lower(), sed_class)
+                title = "{}_mass_{:02d}".format(ttype.lower(), sed_class)
 
-               vnv_plot1d(times[2::2], mass[sed_class][ttype.lower()],
+                vnv_plot1d(times[2::2], mass[sed_class][ttype.lower()],
                           [title],
                           x_label="time (s)", y_label="{} mass (kg)".format(ttype),
                           fig_name="img/"+title+".png")
@@ -151,57 +147,60 @@ class VnvStudy(AbstractVnvStudy):
             # factor is used for scaling (evolution/h0_factor = evolutionCut)
             # See the paper of Yen et al. 1995
             import matplotlib.tri as tri
+
             from postel.plot1d import plot1d
 
             slf = TelemacFile(file_name)
-            mesh = np.array(slf.ikle3)
-            triang = tri.Triangulation(slf.meshx, slf.meshy, mesh)
-
             evolution = slf.get_data_value('CUMUL BED EVOL', -1)
-            evolution_interpolator = \
-                    tri.LinearTriInterpolator(triang, evolution)
+            evolution_interpolator = slf.get_interpolator(evolution)
 
             # Read the reference file
             h0_factor = 0.0544
 
-            #load profile 90
-            data_profile_90 = np.genfromtxt("data/yen_90profilexy-koor.dat",
-                                            names=["x", "y", "z"])
+            # load profile 90
+            data_profile_90 = np.genfromtxt(
+                "data/yen_90profilexy-koor.dat", names=["x", "y", "z"]
+            )
             profile_ref_90x = data_profile_90["x"]
             profile_ref_90y = data_profile_90["y"]
             profile_ref_90z = data_profile_90["z"]
-            evolution_cut_90 = \
-              evolution_interpolator.__call__(profile_ref_90x,
-                                              profile_ref_90y)/h0_factor
+            evolution_cut_90 = (
+                evolution_interpolator(profile_ref_90x, profile_ref_90y)
+                / h0_factor
+            )
 
             distance_profile_90 = profile_ref_90y - 46.1371
 
-            #load profile 180
-            data_profile_180 = np.genfromtxt("data/yen_180profilexy-koor.dat",
-                                             names=["x", "y", "z"])
+            # load profile 180
+            data_profile_180 = np.genfromtxt(
+                "data/yen_180profilexy-koor.dat", names=["x", "y", "z"]
+            )
             profile_ref_180x = data_profile_180["x"]
             profile_ref_180y = data_profile_180["y"]
             profile_ref_180z = data_profile_180["z"]
-            evolution_cut_180 = \
-               evolution_interpolator.__call__(profile_ref_180x,
-                                               profile_ref_180y)/h0_factor
+            evolution_cut_180 = (
+                evolution_interpolator(profile_ref_180x, profile_ref_180y)
+                / h0_factor
+            )
 
             distance_profile_180 = profile_ref_180x - 104.682
 
-            #load profile 90 grain size
+            # load profile 90 grain size
             # simulation must be multiplied by 1000 for mm
-
-            data_profile_90_dm =  np.genfromtxt("data/yen_90profilexy-dm.dat",names=["x","y","z"])
+            data_profile_90_dm = np.genfromtxt(
+                "data/yen_90profilexy-dm.dat", names=["x", "y", "z"]
+            )
             profileRef90Xdm = data_profile_90_dm["x"]
             profileRef90Ydm = data_profile_90_dm["y"]
             profileRef90Zdm = data_profile_90_dm["z"]
             meandiameter = slf.get_data_value('MEAN DIAMETER M', -1)
-            meandiameter_interpolator = \
-                    tri.LinearTriInterpolator(triang, meandiameter)
-            meandiameter_90dm = meandiameter_interpolator.__call__(profileRef90Xdm,profileRef90Ydm)*1000
+            meandiameter_interpolator = slf.get_interpolator(meandiameter)
+            meandiameter_90dm = (
+                meandiameter_interpolator(profileRef90Xdm, profileRef90Ydm)
+                * 1000
+            )
 
             distance_profile_90dm = profileRef90Ydm - 46.1371
-
 
             ###################################################################
             #
@@ -209,8 +208,8 @@ class VnvStudy(AbstractVnvStudy):
             #
             ###################################################################
 
-            #plot 90
-            fig, ax = plt.subplots(figsize=(6, 4))
+            # plot 90
+            _, ax = plt.subplots(figsize=(6, 4))
             plot1d(ax, distance_profile_90, profile_ref_90z,
                plot_label="Reference",
                marker="o",
@@ -230,7 +229,7 @@ class VnvStudy(AbstractVnvStudy):
             plt.savefig('img/' + title + ".png")
             plt.close('all')
 
-            #plot 180
+            # plot 180
             fig, ax = plt.subplots(figsize=(6, 4))
             plot1d(ax, distance_profile_180, profile_ref_180z,
                plot_label="Reference",
@@ -251,8 +250,7 @@ class VnvStudy(AbstractVnvStudy):
             plt.savefig('img/' + title + ".png")
             plt.close('all')
 
-
-            #plot 90 grain size
+            # plot 90 grain size
             fig, ax = plt.subplots(figsize=(6, 4))
             plot1d(ax, distance_profile_90dm, profileRef90Zdm,
                    plot_label="Reference",
@@ -273,7 +271,6 @@ class VnvStudy(AbstractVnvStudy):
             plt.savefig('img/' + title + ".png")
             plt.close('all')
 
-
             slf.close()
 
         def yen_contour(file_name, in_title):
@@ -285,13 +282,15 @@ class VnvStudy(AbstractVnvStudy):
             """
 
             import matplotlib.image as image
-            from postel.plot2d import plot2d_scalar_filled_contour,plot2d_image
+
+            from postel.plot2d import (plot2d_image,
+                                       plot2d_scalar_filled_contour)
 
             slf = TelemacFile(file_name)
 
             evolution = slf.get_data_value('CUMUL BED EVOL', -1)
 
-            #scale evolution
+            # scale evolution
             h0_factor = 0.0544
             evolution = evolution/h0_factor
 
@@ -325,8 +324,6 @@ class VnvStudy(AbstractVnvStudy):
 
             slf.close()
 
-
-
         yen(self.get_study_file('vnv_1:GAIRES'), 'gaia_cvsm')
         yen_contour(self.get_study_file('vnv_1:GAIRES'), 'gaia_cvsm')
 
@@ -336,8 +333,8 @@ class VnvStudy(AbstractVnvStudy):
             yen(res_file, title)
             yen_contour(res_file, title)
 
-        #yen(self.get_study_file('vnv_3:GAIRES'), 'gaia_cvsm1')
-        #yen_contour(self.get_study_file('vnv_1_vf:GAIRES'), 'gaia_cvsm1')
+        # yen(self.get_study_file('vnv_3:GAIRES'), 'gaia_cvsm1')
+        # yen_contour(self.get_study_file('vnv_1_vf:GAIRES'), 'gaia_cvsm1')
 
         # mass balance for vnv_alt_*
         for ALT_form in [1, 2, 3, 4, 5, 6]:

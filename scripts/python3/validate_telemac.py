@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """@author TELEMAC-MASCARET Consortium
-   @brief
+
+   @brief CLI used to run TELEMAC validation.
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
 import importlib.util
 import sys
 import time
@@ -442,11 +440,11 @@ def run_python(py_file, options, report, xcpts, time_from_report=False):
     is in the report before running post
     """
     try:
+        my_vnv_study = None
+        val_dir = None
         abs_py_file = path.abspath(py_file)
         if not path.isfile(abs_py_file):
-            raise TelemacException(\
-               '\nNot able to find your Python file:\n{}'\
-               .format(abs_py_file))
+            raise TelemacException(f"Python script not found: {abs_py_file}")
 
         val_dir = path.dirname(abs_py_file)
 
@@ -510,14 +508,14 @@ def run_python(py_file, options, report, xcpts, time_from_report=False):
         else:
             raise exc
     finally:
-        #Updating report information
+        # Updating report information
         if my_vnv_study is not None:
             for action, actions in my_vnv_study.action_time.items():
                 report.add_action(abs_py_file, my_vnv_study.rank,
                                   action, actions[1], actions[0])
-    # Cleaning up sys.path
-    if val_dir in sys.path:
-        sys.path.remove(val_dir)
+        # Cleaning up sys.path
+        if val_dir in sys.path:
+            sys.path.remove(val_dir)
 
 
 def run_validation_notebooks(options, report, xcpts):

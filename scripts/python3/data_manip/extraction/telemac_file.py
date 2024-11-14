@@ -1,23 +1,22 @@
 """
 Contains the class TelemacFile
 """
-from os import path
 import math
 import re
-import logging
 from datetime import datetime
+from os import path
 
-import numpy as np
-from scipy.spatial import cKDTree
-from scipy import interpolate
 import matplotlib.tri as mtri
+import numpy as np
+from scipy import interpolate
+from scipy.spatial import cKDTree
 
+from data_manip.extraction.linspace import curvilinear_abscissa, linspace_poly
+from data_manip.formats.serafin_file import SerafinFile
+from telapy.api.hermes import HermesFile, elem2str, ndp2elem
 from utils.exceptions import TelemacException
 from utils.polygon import points_in_poly
-from telapy.api.hermes import HermesFile, ndp2elem, elem2str
-from data_manip.extraction.linspace import \
-        linspace_poly, curvilinear_abscissa
-from data_manip.formats.serafin_file import SerafinFile
+
 try:
     import _hermes
     HERMES_AVAIL = True
@@ -331,7 +330,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         Returns the number of horizontal planes
         """
         if self._nplan is None:
-            self._nplan = max(1, self.get_mesh_nplan())
+            self._nplan = max(0, self.get_mesh_nplan())
 
         return self._nplan
 
@@ -404,10 +403,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         Returns the number of boundary points
         """
         if self._nptfr is None:
-            if self.boundary_file is not None:
-                self._nptfr = self.get_bnd_npoin()
-            else:
-                self._nptfr = 0
+            self._nptfr = self.get_bnd_npoin()
 
         return self._nptfr
 
@@ -445,10 +441,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         Returns the ipobo array for 3d points
         """
         if self._ipob3 is None:
-            if self.boundary_file is not None:
-                self._ipob3 = self.get_bnd_ipobo()
-            else:
-                self._ipob3 = np.zeros((self.npoin3), dtype=int)
+            self._ipob3 = self.get_bnd_ipobo()
 
         return self._ipob3
 
@@ -597,7 +590,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
             self.neighbours = mpltri.get_neighbors()
             self.edges = mpltri.get_edges()
 
-
     def get_z_name(self):
         """
         Return name of the variable containing the Z elevation
@@ -611,7 +603,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
             return "ELEVATION Z"
 
         return None
-
 
     #############################################
     #
@@ -792,48 +783,75 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         nbor -= 1
 
         return nbor, numliq
+
     #############################################
     #
-    # Interpolation function
+    # Interpolation functions
     #
     #############################################
+
+    def get_interpolator(self, values, interp_method="matplotlib.LinearTri"):
+        """
+        Generate a mesh interpolator for the given values, based on
+        the chosen interpolation method:
+        scipy.LinearND
+        matplotlib.LinearTri (default)
+
+        @param values (np.array) Values for each mesh point.
+        @param interp_method (str) Interpolation method to use.
+        """
+        if interp_method == "scipy.LinearND":
+            grid_pt = np.column_stack(
+                (self.meshx[: self.npoin2], self.meshy[: self.npoin2])
+            )
+            return interpolate.LinearNDInterpolator(grid_pt, values)
+        elif interp_method == "matplotlib.LinearTri":
+            interpolator = mtri.LinearTriInterpolator(self.tri, values)
+            # Resolve a Matplotlib issue related to a circular dependency
+            # between Matplotlib.Triangulation and Matplotlib.Trifinder. The
+            # easiest way consists in removing a useless reference to the
+            # parent triangulation instance in TriFinder constructor, since
+            # is is never used.
+            trifinder = self.tri.get_trifinder()
+            if hasattr(trifinder, "_triangulation"):
+                delattr(trifinder, "_triangulation")
+
+            return interpolator
+        else:
+            raise TelemacException(
+                f"Unknown interpolation method: {interp_method}\n"
+                "Available methods: matplotlib.LinearTri, scipy.LinearND"
+            )
+
     def interpolate_mesh_on_points(self, points, values,
                                    interp_method="matplotlib.LinearTri"):
         """
-        Interpolate mesh on points given value
+        Interpolate mesh on given points for a set of values.
 
-        @param points (list) List og points for which to interpolate
-        @param values (np.darray) values for each mesh points
-        @param method (string) Interpolation methof to use
-
+        @param points (list) List of points for which to interpolate
+        @param values (np.ndarray) Values for each mesh point.
+        @param method (str) Interpolation method to use.
         """
-        if interp_method == "scipy.LinearND":
-            grid_pt = np.column_stack((self.meshx[:self.npoin2],
-                                       self.meshy[:self.npoin2]))
-            data_interp = interpolate.LinearNDInterpolator(grid_pt, values)
-            pts = np.asarray([(pt[0], pt[1]) for pt in points])
-            res = data_interp(pts)
+        data_interp = self.get_interpolator(values, interp_method)
 
-        elif interp_method == "matplotlib.LinearTri":
-            data_interp = mtri.LinearTriInterpolator(self.tri, values)
-            pt_x = [pt[0] for pt in points]
-            pt_y = [pt[1] for pt in points]
-            res = np.asarray(data_interp(pt_x, pt_y))
-            # Use nearest interpolator if linear returned NaN values
-            if np.isnan(res).any():
-                resisnan = np.isnan(res)
-                grid_pt = np.column_stack((self.meshx[:self.npoin2],
-                                           self.meshy[:self.npoin2]))
-                data_interp_nearest = interpolate.NearestNDInterpolator(\
-                    grid_pt, values, rescale=True)
-                res[resisnan] = data_interp_nearest(\
-                    np.asarray(pt_x)[resisnan],\
-                    np.asarray(pt_y)[resisnan])
-        else:
-            raise TelemacException(\
-               "Unknown interpolation method: {}\n"
-               "Avaialable methods: matplotlib.LinearTri, scipy.LinearND"\
-               .format(interp_method))
+        if interp_method == "scipy.LinearND":
+            pts = np.asarray([(pt[0], pt[1]) for pt in points])
+            return data_interp(pts)
+
+        # Default to matplolib.LinearTri
+        pt_x = [pt[0] for pt in points]
+        pt_y = [pt[1] for pt in points]
+        res = np.asarray(data_interp(pt_x, pt_y))
+        # Use nearest interpolator if linear returned NaN values
+        if np.isnan(res).any():
+            resisnan = np.isnan(res)
+            grid_pt = np.column_stack((self.meshx[:self.npoin2],
+                                        self.meshy[:self.npoin2]))
+            data_interp_nearest = interpolate.NearestNDInterpolator(\
+                grid_pt, values, rescale=True)
+            res[resisnan] = data_interp_nearest(\
+                np.asarray(pt_x)[resisnan],\
+                np.asarray(pt_y)[resisnan])
 
         return res
 
@@ -863,6 +881,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
             left and right sides of px to overlap on successive blocks.
         """
         from pretel.interpolator import Interp2D, Interp2DChunk
+
         # Mesh coordonate on which to interpolate data
         if poly is not None:
             coord_x = self.meshx
@@ -1621,7 +1640,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         self._bnd_info = lihbor, liubor, livbor, hbor, ubor, vbor, chbord, \
             litbor, tbor, atbor, btbor, color
 
-
     def add_data_value(self, varname, record, values):
         """
         Adding values for a given variable and record in the class
@@ -1649,7 +1667,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                                    .format(type(values)))
 
         self._values[record, var_idx, :] = data
-
 
     def set_data_on_polygon(self, varname, record, values,
                             poly, loc='inside', epsilon=0.0):
@@ -1812,8 +1829,8 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         self._knolg = src.knolg
 
         # Boundary information
-        # nptfr and ipob3 are read reagrdless of presence of boundary file
-        # As they are need in serafin format
+        # nptfr and ipob3 are read regardless of the presence of a boundary file
+        # as they are needed in the SELAFIN format
         self._nptfr = src.nptfr
         self._ipob3 = src.ipob3
         if self.boundary_file is not None:
@@ -1838,7 +1855,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         self.logger.debug("Reading data information from file %s",
                           src.file_name)
 
-
         self._ntimestep = src.get_data_ntimestep()
         self._nvar = src.get_data_nvar()
         if self._nvar > 0:
@@ -1862,7 +1878,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                            src.get_data_value(self._varnames[j], i)
         else:
             self._values = None
-
 
     def write_mesh(self):
         """
@@ -1985,7 +2000,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         self.write_mesh()
         self.write_data()
 
-
     def print_info(self, full=False):
         """
         Printing mesh information
@@ -2077,7 +2091,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
             print("  - Number of bnd points: {}".format(self.nptfr))
             print("  - Number of bnd elements: {}".format(self.nelebd))
 
-            #TODO: display stuff on boundary values ?
+            # TODO: display stuff on boundary values ?
 
         print()
         print("~> Data info")

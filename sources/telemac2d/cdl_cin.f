@@ -51,7 +51,7 @@
       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NPTFR,HBOR,GRAV,
      &                            MESH,EPS_FV,NUMLIQ,
      &                            NFRLIQ,NDEBIT,T2D_FILES,T2DIMP,
-     &                            LIUBOR
+     &                            LIUBOR,VNX1,VNY1,YESNOFR
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KENT
       USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
@@ -66,17 +66,18 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,K,NIT,IFRLIQ
+      INTEGER IS,K,NIT,IFRLIQ,IDRY
 !
       DOUBLE PRECISION RA3,RA32,RA33, ALP,ALP2,ALP3,SG,SQ2
-      DOUBLE PRECISION VNX,VNY,VNX1,VNY1,VNL,H,U,V,RUN
-      DOUBLE PRECISION FLUH(NPTFR),FLUU(NPTFR),FLUV(NPTFR)
+      DOUBLE PRECISION VNX,VNY,XNN,YNN,VNL,H,U,V,RUN
+      DOUBLE PRECISION FLX(NPTFR,3),FLXG(3),FLXG_DW(3)
       DOUBLE PRECISION AUX,FLUTMP,RH,HRH,UNN,VNN
       DOUBLE PRECISION FHPLUS,FUPLUS,FHMOINS,FUMOINS
       DOUBLE PRECISION A,A1,A2,A3,ALPHA0,ALPHA1,ALPHA2,C,VP1,VP2 ,VP3
       DOUBLE PRECISION HG ,RHG,HRHG,UG,VG,DEST,RVG,CA1,AM
       DOUBLE PRECISION UIN,VIN,HUIN,HVIN
       DOUBLE PRECISION OUTFLOW,Q2(NFRLIQ)
+      DOUBLE PRECISION HG_DW,UG_DW,VG_DW,U1_DW,V1_DW,U10,VNL1,XNN1,YNN1
 !
       SQ2   = SQRT(2.D0)
       SG    = SQRT(GRAV)
@@ -86,9 +87,6 @@
       ALP   = 0.5D0/RA3
       ALP2  = 0.5D0 *ALP
       ALP3  = ALP/3.D0
-!
-      FLUENT=0.D0
-      FLUSORT=0.D0
 !
 !     CORRECTION OF U/VBOR IF NECESSARY
 !
@@ -127,11 +125,41 @@
           IS=MESH%NBOR%I(K)
 !
 !         INITIALIZATION
-          VNX1=MESH%XNEBOR%R(K)
-          VNY1=MESH%YNEBOR%R(K)
+          FLUENT  = 0.D0
+          FLUSORT = 0.D0
+          FLX(K,1)= 0.D0
+          FLX(K,2)= 0.D0
+          FLX(K,3)= 0.D0
+          FLXG(1) = 0.D0
+          FLXG(2) = 0.D0
+          FLXG(3) = 0.D0
+          FLXG_DW(1) = 0.D0
+          FLXG_DW(2) = 0.D0
+          FLXG_DW(3) = 0.D0
+!
+!         INDICATOR FOR DRY CELLS
+          IDRY=0
+!
+!         NORMALIZED NORMAL
+          XNN=MESH%XNEBOR%R(K)
+          YNN=MESH%YNEBOR%R(K)
+!
+!         NON NORMALIZED NORMAL
           VNX=MESH%XNEBOR%R(K+NPTFR)
           VNY=MESH%YNEBOR%R(K+NPTFR)
           VNL=SQRT(VNX**2+VNY**2)
+!
+!         NORMALS TO SOLID HALF EDGE
+!         (LIQUID NEXT TO SOLID BND)
+          IF(YESNOFR(K)) THEN
+            VNL1=SQRT(VNX1(K)**2+VNY1(K)**2)
+            XNN1=VNX1(K)/VNL1
+            YNN1=VNY1(K)/VNL1
+          ELSE
+            VNL1=0.D0
+            XNN1=0.D0
+            YNN1=0.D0
+          ENDIF
 !
           H   = UA(1,IS)
           IF(H.GT.EPS_FV) THEN
@@ -142,6 +170,7 @@
             U = 0.D0
             V = 0.D0
             RH = 0.D0
+            IDRY=IDRY+1
           ENDIF
 !
 !         **************************************************
@@ -150,9 +179,9 @@
 !         **************************************************
           IF(LIMPRO(K,1).EQ.KNEU) THEN
             AUX=0.5D0*GRAV*H**2
-            FLUH(K) = 0.D0
-            FLUU(K) = AUX*VNX
-            FLUV(K) = AUX*VNY
+            FLXG(1) = 0.D0
+            FLXG(2) = AUX*VNX
+            FLXG(3) = AUX*VNY
 !
 !         **************************************************
 !         LIQUID BOUNDARIES
@@ -169,8 +198,8 @@
               FHPLUS = 0.D0
               FUPLUS = 0.D0
             ELSE
-              UNN= +VNX1*U+VNY1*V
-              VNN= -VNY1*U+VNX1*V
+              UNN= +XNN*U+YNN*V
+              VNN= -YNN*U+XNN*V
               A=MIN(RA3,MAX(-RA3,-UNN/RH))
               A2 =A * A
               A3 =A2 * A
@@ -206,6 +235,7 @@
                   VG=0.D0
                   FHMOINS = 0.D0
                   FUMOINS = 0.D0
+                  IDRY = IDRY + 1
                 ELSE
                   IF (VP2*VP3.LE.0.D0) THEN
 !
@@ -225,8 +255,8 @@
                       HUIN = H*UIN
                       HVIN = H*VIN
 !
-                      DEST = HUIN*VNX1+HVIN*VNY1
-                      RVG  =-HUIN*VNY1+HVIN*VNX1
+                      DEST = HUIN*XNN+HVIN*YNN
+                      RVG  =-HUIN*YNN+HVIN*XNN
 !
                       A1 = DEST-FHPLUS
                       CA1= SQ2*A1/(SG*HG*RHG)
@@ -245,15 +275,42 @@
 !
                   ENDIF
 !
-                  GOTO 220
+!                 CALCULATION OF F-(HG,UG,VG)
+                  A=MIN(RA3,MAX(-RA3,-UG/RHG))
+                  A2 =A * A
+                  A3 =A2 * A
+                  ALPHA0=ALP*(A+RA3)
+                  ALPHA1=ALP2*(A2-RA32)
+                  ALPHA2=ALP3*(A3+RA33)
+!
+                  FHMOINS = HG*UG*ALPHA0 + HRHG*ALPHA1
+                  FUMOINS = UG*(FHMOINS + HRHG*ALPHA1)
+     &                    + HG*HG*ALPHA2
+!
                 ENDIF
-                GOTO 200
+!
+!               CALCUL DES FLUX ET ROTATION INVERSE
+                FLXG(1) = (FHPLUS +FHMOINS)
+                FLXG(2) = (FUPLUS +FUMOINS)
+!
+                IF (FLXG(1).GE.0.D0) THEN
+                  FLXG(3) = VNN*FLXG(1)
+                ELSE
+                  FLXG(3) = VG*FLXG(1)
+                ENDIF
+!
+                FLUTMP = FLXG(2)
+                FLXG(2) = +XNN*FLUTMP-YNN*FLXG(3)
+                FLXG(3) = +YNN*FLUTMP+XNN*FLXG(3)
 !
 !             SUPERCRITICAL OUTFLOW
 !             ---------------------
 !             THE OUTFLOW IS TORRENTIAL SO WE HAVE NO NEED FOR THE GIVEN H
               ELSE
-                GOTO 100
+                RUN     = H*UNN
+                FLXG(1) =  RUN
+                FLXG(2) =  (U *RUN + 0.5D0*GRAV*H**2* VNX)
+                FLXG(3) =  (V *RUN + 0.5D0*GRAV*H**2* VNY)
               ENDIF
 !
 !           ==================================
@@ -266,8 +323,8 @@
               HUIN = H*UIN
               HVIN = H*VIN
 !
-              DEST=HUIN*VNX1+HVIN*VNY1
-              RVG =-HUIN*VNY1+HVIN*VNX1
+              DEST=HUIN*XNN+HVIN*YNN
+              RVG =-HUIN*YNN+HVIN*XNN
 !             WARNING: SIGN CHANGE / INRIA REPORT
               A1 = -DEST+FHPLUS
               A2 = -UNN - 2.D0*SG*RH
@@ -292,76 +349,102 @@
                   VG=0.D0
                   FHMOINS = 0.D0
                   FUMOINS = 0.D0
+                  IDRY = IDRY + 1
                 ELSE
                   UG=-AM*A2/(AM-2.D0)
                   VG=RVG/HG
-                  GOTO 220
+!
+!                 CALCULATION OF F-(HG,UG,VG)
+                  A=MIN(RA3,MAX(-RA3,-UG/RHG))
+                  A2 =A * A
+                  A3 =A2 * A
+                  ALPHA0=ALP*(A+RA3)
+                  ALPHA1=ALP2*(A2-RA32)
+                  ALPHA2=ALP3*(A3+RA33)
+!
+                  FHMOINS = HG*UG*ALPHA0 + HRHG*ALPHA1
+                  FUMOINS = UG*(FHMOINS + HRHG*ALPHA1)
+     &                    + HG*HG*ALPHA2
+!
                 ENDIF
               ENDIF
-              GOTO 200
+!
+!             CALCUL DES FLUX ET ROTATION INVERSE
+              FLXG(1) = (FHPLUS +FHMOINS)
+              FLXG(2) = (FUPLUS +FUMOINS)
+!
+              IF (FLXG(1).GE.0.D0) THEN
+                FLXG(3) = VNN*FLXG(1)
+              ELSE
+                FLXG(3) = VG*FLXG(1)
+              ENDIF
+!
+              FLUTMP=FLXG(2)
+              FLXG(2) = +XNN*FLUTMP-YNN*FLXG(3)
+              FLXG(3) = +YNN*FLUTMP+XNN*FLXG(3)
 !
 !           ===============================
 !           CRITICAL OUTFLOW
 !           ===============================
             ELSE
-!
-              GOTO 100
+              RUN     = H*UNN
+              FLXG(1) =  RUN
+              FLXG(2) =  (U *RUN + 0.5D0*GRAV*H**2* VNX)
+              FLXG(3) =  (V *RUN + 0.5D0*GRAV*H**2* VNY)
 !
             ENDIF
-            GOTO 1000
 !
-!
-!           CALCULATION OF F-(HG,UG,VG)
-!
- 220        CONTINUE
-!
-            A=MIN(RA3,MAX(-RA3,-UG/RHG))
-            A2 =A * A
-            A3 =A2 * A
-            ALPHA0=ALP*(A+RA3)
-            ALPHA1=ALP2*(A2-RA32)
-            ALPHA2=ALP3*(A3+RA33)
-!
-            FHMOINS = HG*UG*ALPHA0 + HRHG*ALPHA1
-            FUMOINS = UG*(FHMOINS + HRHG*ALPHA1)
-     &      + HG*HG*ALPHA2
-!
-!           CALCUL DES FLUX ET ROTATION INVERSE
-!
- 200        CONTINUE
-            FLUH(K)=(FHPLUS +FHMOINS)*VNL
-            FLUU(K)=(FUPLUS +FUMOINS)*VNL
-!
-            IF (FLUH(K).GE.0.D0) THEN
-              FLUV(K)= VNN*FLUH(K)
-            ELSE
-              FLUV(K)= VG*FLUH(K)
+!           ============================================
+!           WALL BOUNDARY CONDITION ON HALF EDGES
+!           (LIQUID NODES CONNECTED TO SOLID BOUNDARIES)
+!           ============================================
+            IF(YESNOFR(K)) THEN
+              HG_DW = H
+              U1_DW = U
+              V1_DW = V
+
+!             ROTATION
+              U10 = U1_DW
+              U1_DW  = XNN1*U10+YNN1*V1_DW
+              V1_DW  =-YNN1*U10+XNN1*V1_DW
+
+!             PUT NORMAL COMPONENT = 0
+              U1_DW = 0.D0
+              UG_DW = U1_DW
+              VG_DW = V1_DW
+
+!             INVERSE ROTATION
+              U10 = U1_DW
+              U1_DW = -YNN1*V1_DW
+              V1_DW =  XNN1*V1_DW
+              UG_DW = -YNN1*VG_DW
+              VG_DW =  XNN1*VG_DW
+
+              CALL FLUX_KIN(H,HG_DW,U1_DW,UG_DW,
+     &                      V1_DW,VG_DW,XNN1,YNN1,FLXG_DW)
+
             ENDIF
 !
-            FLUTMP=FLUU(K)
-            FLUU(K) = +VNX1*FLUTMP-VNY1*FLUV(K)
-            FLUV(K) = +VNY1*FLUTMP+VNX1*FLUV(K)
-!
-!           CORRECTION OF THE TIME STEP
-!
-            GOTO 1000
-100         CONTINUE
-            RUN     = H*UNN
-!
-            FLUH(K) =  RUN* VNL
-            FLUU(K) =  (U *RUN + 0.5D0*GRAV*H**2* VNX)*VNL
-            FLUV(K) =  (V *RUN + 0.5D0*GRAV*H**2* VNY)*VNL
-!
-1000        CONTINUE
           ENDIF
+!
+!         **************************************************
+!         COMPUTE THE FLUX
+!         **************************************************   
+          FLX(K,1) = VNL*FLXG(1) + VNL1*FLXG_DW(1)
+          FLX(K,2) = VNL*FLXG(2) + VNL1*FLXG_DW(2)
+          FLX(K,3) = VNL*FLXG(3) + VNL1*FLXG_DW(3)
+!
         ENDDO
       ENDIF
-
 !
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     FINAL BALANCE
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     FOR PARALLELISM
       IF(NCSIZE.GT.1)THEN
-        CALL PARCOM_BORD(FLUH,1,MESH)
-        CALL PARCOM_BORD(FLUU,1,MESH)
-        CALL PARCOM_BORD(FLUV,1,MESH)
+        CALL PARCOM_BORD(FLX(:,1),1,MESH)
+        CALL PARCOM_BORD(FLX(:,2),1,MESH)
+        CALL PARCOM_BORD(FLX(:,3),1,MESH)
       ENDIF
 !
       IF(NPTFR.GT.0)THEN
@@ -369,18 +452,20 @@
           IS=MESH%NBOR%I(K)
 !
           IF(NCSIZE.GT.1)THEN
-            OUTFLOW  = FLUH(K)*MESH%IFAC%I(IS)
+            OUTFLOW  = FLX(K,1)*MESH%IFAC%I(IS)
           ELSE
-            OUTFLOW  = FLUH(K)
+            OUTFLOW  = FLX(K,1)
           ENDIF
-          IF(LIMPRO(K,1).EQ.KDIR)  FLUSORT = FLUSORT + OUTFLOW
-          IF(LIMPRO(K,2).EQ.KDIR)  FLUENT  = FLUENT  + OUTFLOW
-!RA
-          FLBOR%R(K)=OUTFLOW
+          IF(FLX(K,1).LE.0.D0)THEN ! INLET
+            FLUENT = FLUENT + OUTFLOW
+          ELSE                     ! OUTLET
+            FLUSORT = FLUSORT + OUTFLOW
+          ENDIF
+          FLBOR%R(K) = OUTFLOW
 !
-          CE(IS,1)  = CE(IS,1) - FLUH(K)
-          CE(IS,2)  = CE(IS,2) - FLUU(K)
-          CE(IS,3)  = CE(IS,3) - FLUV(K)
+          CE(IS,1)  = CE(IS,1) - FLX(K,1)
+          CE(IS,2)  = CE(IS,2) - FLX(K,2)
+          CE(IS,3)  = CE(IS,3) - FLX(K,3)
 !
         ENDDO
       ENDIF

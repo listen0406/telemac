@@ -326,8 +326,6 @@
         ENDDO
         DEALLOCATE(X)
         DEALLOCATE(Y)
-        DATE = (/0,0,0/)
-        TIME = (/0,0,0/)
         CALL SET_MESH(RESFORMAT,NRES,3,TYP_ELEM,NDP,NPTFR,NPTIR,NELEM3D,
      &                NPOIN3D,IKLE3D,IPOBO3D,IPOBO3D,X3D,Y3D,
      &                NPLAN_RES,DATE,TIME,X_ORIG,Y_ORIG,IERR,

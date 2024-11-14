@@ -1181,8 +1181,8 @@ CHOIX =
 'F="nombre de Froude"';
 'Q="debit scalaire du fluide (m2/s)"';
 'Ti="traceur i etc."';
-'T*="Tous les traceurs de 1 a 9."';
-'T1*="Tous les traceurs 10 a 19."';
+'T*="tous les traceurs."';
+'T1*="tous les traceurs 10 a 19."';
 'K="energie turbulente du modele k-epsilon (J/kg)"';
 'E="dissipation de l energie turbulente (W/kg)"';
 'D="viscosite turbulente (m2/s)"';
@@ -1223,8 +1223,8 @@ CHOIX1 =
 'F="Froude number"';
 'Q="scalar flowrate of fluid (m2/s)"';
 'Ti="tracer i etc."';
-'T*="All the tracers 1 to 9."';
-'T1*="All the tracers 10 to 19."';
+'T*="all the tracers."';
+'T1*="all the tracers 10 to 19."';
 'K="turbulent kinetic energy in k-epsilon model (J/kg)"';
 'E="dissipation of turbulent energy (W/kg)"';
 'D="turbulent viscosity (m2/s)"';
@@ -1276,7 +1276,9 @@ separateurs libre). Les possibilites sont :
 \item B : cote du fond (m) ;
 \item F : nombre de Froude ;
 \item Q : debit scalaire du fluide (m$^2$/s) ;
-\item Tn: traceur, avec n le numero du traceur ;
+\item Ti: traceur $i$, avec $i$ le numero du traceur ;
+\item T*: tous les traceurs ;
+\item T1*: traceurs de 10 a 19 ;
 \item K : energie turbulente du modele $k-\epsilon$ (J/kg) ;
 \item E : dissipation de l energie turbulente (W/kg) ;
 \item D : viscosite turbulente (m$^2$/s) ;
@@ -1339,7 +1341,9 @@ The possible choices are:
 \item B: bottom elevation (m),
 \item F: Froude number,
 \item Q: scalar flowrate of fluid (m$^2$/s),
-\item Tn: tracer, with n the tracer number,
+\item Ti: tracer $i$, with $i$ the tracer number,
+\item T*: every tracer,
+\item T1*: tracers from 10 to 19,
 \item K: turbulent kinetic energy in $k-\epsilon$ model (J/kg),
 \item E: dissipation of turbulent energy (W/kg),
 \item D: turbulent viscosity (m$^2$/s),
@@ -3964,14 +3968,14 @@ NIVEAU = 1
 AIDE =
 'Choix possibles :
 \begin{itemize}
-\item calculee sur $h$, $u$, $v$ ;
-\item calculee avec $c$, $u$ , $v$.
+\item 1 : calculee sur $h$, $u$, $v$ ;
+\item 2 : calculee avec $c$, $u$ , $v$.
 \end{itemize}'
 AIDE1 =
 'Possible choices:
 \begin{itemize}
-\item computed with $h$, $u$, $v$,
-\item computed with $c$, $u$, $v$.
+\item 1: computed with $h$, $u$, $v$,
+\item 2: computed with $c$, $u$, $v$.
 \end{itemize}'
 /
 NOM = 'METHODE D''IDENTIFICATION'
@@ -4415,16 +4419,16 @@ NIVEAU = 0
 AIDE =
 'Choix des equations a resoudre :
 \begin{itemize}
-\item Saint-Venant Elements Finis ;
-\item Saint-Venant Volumes Finis ;
-\item Boussinesq 20 caracteres.
+\item SAINT-VENANT EF : Saint-Venant Elements Finis ;
+\item SAINT-VENANT VF : Saint-Venant Volumes Finis ;
+\item BOUSSINESQ : Boussinesq 20 caracteres.
 \end{itemize}'
 AIDE1 =
 'Choice of equations to solve:
 \begin{itemize}
-\item Shallow Water Finite Elements,
-\item Shallow Water Finite Volumes,
-\item Boussinesq 20 Characters.
+\item SAINT-VENANT FE: Shallow Water Finite Elements,
+\item SAINT-VENANT FV: Shallow Water Finite Volumes,
+\item BOUSSINESQ: Boussinesq 20 Characters.
 \end{itemize}'
 /
 NOM = 'TRAITEMENT DU SYSTEME LINEAIRE'
@@ -6261,12 +6265,28 @@ RUBRIQUE1 =
 'NUMERICAL PARAMETERS';'ADVECTION INFO';''
 NIVEAU = 0
 AIDE =
-'Utilise pour les schemas SUPG, PSI et N, avec option 2, on ne retrouve
+'Choix possibles:
+\begin{itemize}
+\item 1 : Priorite aux valeurs imposees ;
+\item 2 : Priorite aux flux.
+\end{itemize}
+Utilise uniquement pour les schemas d advection de type distributif et
+seulement pour les variables traceurs (ex : Leo Postma, N, PSI, NERD 13
+et 14, ERIA et variantes Predicteur-Correcteur et LIPS).
+Avec option 2, on ne retrouve
 pas exactement les valeurs imposees des traceurs, mais le flux est
 correct. Une seule meme valeur pour toutes les frontieres liquides.'
 AIDE1 =
-'Used so far only with the SUPG, PSI and N schemes. With option 2,
-Dirichlet prescribed values are not obeyed, but the fluxes are correct.
+'Possible choices:
+\begin{itemize}
+\item 1: Priority to prescribed values,
+\item 2: Priority to fluxes.
+\end{itemize}
+Used so far only with distributive type advection schemes and only for
+tracers variables (e.g.: Leo Postma, N, PSI, NERD 13 and 14, ERIA and
+variants Predictor-Corrector and LIPS).
+With option 2, Dirichlet prescribed values of tracers are not obeyed,
+but the fluxes are correct.
 One single and same value for every liquid boundary.'
 /
 NOM = 'NOMBRE DE CORRECTIONS DES SCHEMAS DISTRIBUTIFS'
@@ -6443,8 +6463,8 @@ AIDE =
 AIDE1 =
 'Choice of the finite volume diffusion model:
 \begin{itemize}
-\item 1: explicit P1 finite element ;
-\item 2: two points flux ;
+\item 1: explicit P1 finite element,
+\item 2: two points flux,
 \item 3: reconstructed two points flux.
 \end{itemize}'
 /
@@ -6481,8 +6501,8 @@ AIDE =
 AIDE1 =
 'Choice of the finite volume diffusion model:
 \begin{itemize}
-\item 1: explicit P1 finite element ;
-\item 2: two points flux ;
+\item 1: explicit P1 finite element,
+\item 2: two points flux,
 \item 3: reconstructed two points flux.
 \end{itemize}'
 /
@@ -6704,6 +6724,7 @@ AIDE =
 \begin{itemize}
 \item 1 : classique ;
 \item 2 : frontal.
+Ne fonctionne pas en parallele, ni pour des elements quasi-bulle.
 Attention, avec 2, il faut une numerotation speciale des points.
 \end{itemize}'
 AIDE1 =
@@ -6711,6 +6732,8 @@ AIDE1 =
 \begin{itemize}
 \item 1: classic,
 \item 2: frontal.
+It does not work in parallel mode,
+neither does it with quasi-bubble elements.
 Beware, with option 2, a special numbering of points is required.
 \end{itemize}'
 /
@@ -8960,10 +8983,20 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Pour les particules : flotteurs, hydrocarbures.
+Choix possibles :
+\begin{itemize}
+\item 0 : pas de modele ;
+\item 1 : mouvement brownien.
+\end{itemize}
 Si aucune turbulence n est activee, la diffusion stochastique n est pas
 prise en compte pendant le transport de particules.'
 AIDE1 =
 'Meant for particles: drogues, oil spills.
+Possible choices:
+\begin{itemize}
+\item 0: no model,
+\item 1: brownian movement.
+\end{itemize}
 If no turbulence is activated, this stochastic diffusion is not
 considered during the particle transport.'
 /
@@ -9063,16 +9096,16 @@ NIVEAU = 0
 AIDE =
 'Methode de traitement des seuils. Deux Solutions:
 \begin{itemize}
-\item horizontal avec meme nombre de noeuds amont/aval
+\item 1 : horizontal avec meme nombre de noeuds amont/aval
 (Solution historique avec le sous-programme \telfile{BORD}) ;
-\item generale (nouvelle solution avec pts sources).
+\item 2 : generale (nouvelle solution avec pts sources).
 \end{itemize}'
 AIDE1 =
 'Method for treatment of weirs. Two options:
 \begin{itemize}
-\item horizontal with same number of nodes upstream/downstream
+\item 1: horizontal with same number of nodes upstream/downstream
 (Historical solution with the \telfile{BORD} subroutine),
-\item general (new solution with sources points).
+\item 2: general (new solution with sources points).
 \end{itemize}'
 /
 NOM = 'FICHIER DE SORTIE DES DEBITS DES SEUILS'
@@ -9659,13 +9692,25 @@ RUBRIQUE1 =
 'TIDES';'BOUNDARY CONDITIONS';''
 NIVEAU = 0
 AIDE =
-'Pour JMJ, renseigner la localisation du fichier bdd\_jmj et geofin
+'Choix possibles :
+\begin{itemize}
+\item 1 : JMJ ;
+\item 2 : TPXO ;
+\item 3 : divers (LEGOS-NEA, FES20XX, PREVIMER...).
+\end{itemize}
+Pour JMJ, renseigner la localisation du fichier bdd\_jmj et geofin
 dans les mots-cles \telkey{BASE ASCII DE DONNEES DE MAREE} et
 \telkey{FICHIER DU MODELE DE MAREE}.
 Pour TPXO, LEGOS-NEA, FES20XX et PREVIMER, l''utilisateur doit
 telecharger les fichiers de constantes harmoniques sur internet.'
 AIDE1 =
-'For JMJ, indicate the location of the files bdd\_jmj and geofin with
+'Possible choices:
+\begin{itemize}
+\item 1: JMJ,
+\item 2: TPXO,
+\item 3: miscellaneous (LEGOS-NEA, FES20XX, PREVIMER...).
+\end{itemize}
+For JMJ, indicate the location of the files bdd\_jmj and geofin with
 keywords \telkey{ASCII DATABASE FOR TIDE} and \telkey{TIDAL MODEL FILE}.
 For TPXO, LEGOS-NEA,
 FES20XX and PREVIMER, the user has to download files of harmonic
@@ -10517,9 +10562,17 @@ RUBRIQUE1 =
 'INTERNAL';'';''
 NIVEAU = 1
 AIDE =
-'1 : FRANCAIS   2 : ANGLAIS'
+'Choix possibles :
+\begin{itemize}
+\item 1 : francais ;
+\item 2 : anglais.
+\end{itemize}'
 AIDE1 =
-'1: FRENCH   2: ENGLISH'
+'Possible choices:
+\begin{itemize}
+\item 1: French,
+\item 2: English.
+\end{itemize}'
 /
 NOM = 'FICHIER DES PARAMETRES'
 NOM1 = 'STEERING FILE'

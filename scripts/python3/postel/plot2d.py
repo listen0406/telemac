@@ -1,10 +1,9 @@
 """
 Contains functions to plot scalar and vectors in 2d
 """
-import numpy as np
-import matplotlib.cm as cm
-import matplotlib.tri as mtri
 import matplotlib as mpl
+import matplotlib.tri as mtri
+import numpy as np
 
 from data_manip.formats.regular_grid import interpolate_on_grid
 from postel.deco_cbar import deco_cbar
@@ -290,7 +289,7 @@ def plot2d_scalar_map(fig, axe, mesh, data,
     @param kwargs (dict) rest of optional arguments given to tripcolor
     """
     # Getting cmap object from name
-    cmap = cm.get_cmap(name=cmap_name, lut=None)
+    cmap = mpl.colormaps[cmap_name]
 
     # Plotting scalar color map
     if isinstance(mesh, mtri.Triangulation):
@@ -367,7 +366,7 @@ def plot2d_scalar_filled_contour(fig, axe, mesh, data,
     @param kwargs (dict) rest of optional arguments given to tricontourf
     """
     # Getting cmap object from name
-    cmap = cm.get_cmap(name=cmap_name, lut=None)
+    cmap = mpl.colormaps[cmap_name]
 
     # Setting levels with min, max and nv values if levels is not prescribed
     if vmax is not None or vmin is not None:
@@ -453,7 +452,7 @@ def plot2d_scalar_contour(fig, axe, mesh, data,
     @param kwargs (dict) rest of optional arguments given to tricontour
     """
     # Getting cmap object from name
-    cmap = cm.get_cmap(name=cmap_name, lut=None)
+    cmap = mpl.colormaps[cmap_name]
 
     # Setting levels with min, max and nv values if levels is not prescribed
     if vmax is not None or vmin is not None or nv != 11:
@@ -557,7 +556,7 @@ def plot2d_vectors(fig, axe, mesh, data_x, data_y,
     @param kwargs (dict) rest of optional arguments given to quiver
     """
     # Getting cmap object from name
-    cmap = cm.get_cmap(name=cmap_name, lut=None)
+    cmap = mpl.colormaps[cmap_name]
 
     # Defining vector locations (on regular grid or triangulation)
     if isinstance(mesh, mtri.Triangulation):
@@ -673,7 +672,7 @@ def plot2d_streamlines(fig, axe, mesh, data_x, data_y,
     @param kwargs (dict) rest of optional arguments given to streamplot
     """
     # Getting cmap object from name
-    cmap = cm.get_cmap(name=cmap_name, lut=None)
+    cmap = mpl.colormaps[cmap_name]
 
     # Interpolate data_x and data_y on grid
     if isinstance(mesh, mtri.Triangulation):

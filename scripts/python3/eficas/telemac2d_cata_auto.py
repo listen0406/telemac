@@ -702,7 +702,7 @@ in the \telkey{RESULTS FILE}.""",
             VARIABLES_FOR_GRAPHIC_PRINTOUTS = SIMP(statut ='o',
 #           -----------------------------------
                 typ = 'TXM', min=0, max='**',
-                into = ["velocity along x axis (m/s)","velocity along y axis (m/s)","wave celerity (m/s)","water depth (m)","free surface elevation (m)","bottom elevation (m)","Froude number","scalar flowrate of fluid (m2/s)","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","All the tracers 1 to 9.","All the tracers 10 to 19.","turbulent kinetic energy in k-epsilon model (J/kg)","dissipation of turbulent energy (W/kg)","turbulent viscosity (m2/s)","flowrate along x axis (m2/s)","flowrate along y axis (m2/s)","scalar velocity (m/s)","wind along x axis (m/s)","wind along y axis (m/s)","air pressure (Pa)","friction coefficient","drift along x (m)","drift along y (m)","Courant number","supplementary variable N","supplementary variable O","supplementary variable R","supplementary variable Z","maximum elevation (m)","time of maximum elevation (s)","maximum velocity (m/s)","time of maximum velocity (s)","friction velocity (m/s)","gradient 1, etc.","streamwise stress (N/m2)","reverse of local radius of curvature (1/m)","vorticity (1/s)","distance to the closest wall (m)","reference level for Nestor (m)","oxygen saturation concentration (mgO2/l)","percentage of oxygen saturation (\%)"],
+                into = ["velocity along x axis (m/s)","velocity along y axis (m/s)","wave celerity (m/s)","water depth (m)","free surface elevation (m)","bottom elevation (m)","Froude number","scalar flowrate of fluid (m2/s)","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","tracer* etc.","tracer1 etc.","tracer2 etc.","tracer3 etc.","tracer4 etc.","tracer5 etc.","tracer6 etc.","tracer7 etc.","tracer8 etc.","tracer9 etc.","tracer10 etc.","tracer11 etc.","tracer12 etc.","tracer13 etc.","tracer14 etc.","tracer15 etc.","tracer16 etc.","tracer17 etc.","tracer18 etc.","tracer19 etc.","tracer** etc.","all the tracers.","all the tracers 10 to 19.","turbulent kinetic energy in k-epsilon model (J/kg)","dissipation of turbulent energy (W/kg)","turbulent viscosity (m2/s)","flowrate along x axis (m2/s)","flowrate along y axis (m2/s)","scalar velocity (m/s)","wind along x axis (m/s)","wind along y axis (m/s)","air pressure (Pa)","friction coefficient","drift along x (m)","drift along y (m)","Courant number","supplementary variable N","supplementary variable O","supplementary variable R","supplementary variable Z","maximum elevation (m)","time of maximum elevation (s)","maximum velocity (m/s)","time of maximum velocity (s)","friction velocity (m/s)","gradient 1, etc.","streamwise stress (N/m2)","reverse of local radius of curvature (1/m)","vorticity (1/s)","distance to the closest wall (m)","reference level for Nestor (m)","oxygen saturation concentration (mgO2/l)","percentage of oxygen saturation (\%)"],
                 defaut = ["velocity along x axis (m/s)","velocity along y axis (m/s)","water depth (m)","bottom elevation (m)"],
                 fr = """Noms des variables ecrites dans FICHIER DES RESULTATS.
 Chaque variable est representee par une lettre (choix des
@@ -716,7 +716,9 @@ separateurs libre). Les possibilites sont :
 \item B : cote du fond (m) ;
 \item F : nombre de Froude ;
 \item Q : debit scalaire du fluide (m$^2$/s) ;
-\item Tn: traceur, avec n le numero du traceur ;
+\item Ti: traceur $i$, avec $i$ le numero du traceur ;
+\item T*: tous les traceurs ;
+\item T1*: traceurs de 10 a 19 ;
 \item K : energie turbulente du modele $k-\epsilon$ (J/kg) ;
 \item E : dissipation de l energie turbulente (W/kg) ;
 \item D : viscosite turbulente (m$^2$/s) ;
@@ -778,7 +780,9 @@ The possible choices are:
 \item B: bottom elevation (m),
 \item F: Froude number,
 \item Q: scalar flowrate of fluid (m$^2$/s),
-\item Tn: tracer, with n the tracer number,
+\item Ti: tracer $i$, with $i$ the tracer number,
+\item T*: every tracer,
+\item T1*: tracers from 10 to 19,
 \item K: turbulent kinetic energy in $k-\epsilon$ model (J/kg),
 \item E: dissipation of turbulent energy (W/kg),
 \item D: turbulent viscosity (m$^2$/s),
@@ -2202,13 +2206,13 @@ longshore current (cf OConnor and Yoo, 1988, Coast Eng.12.).""",
                 defaut = "Computed with h,u,v",
                 fr = """Choix possibles :
 \begin{itemize}
-\item calculee sur $h$, $u$, $v$ ;
-\item calculee avec $c$, $u$ , $v$.
+\item 1 : calculee sur $h$, $u$, $v$ ;
+\item 2 : calculee avec $c$, $u$ , $v$.
 \end{itemize}""",
                 ang = """Possible choices:
 \begin{itemize}
-\item computed with $h$, $u$, $v$,
-\item computed with $c$, $u$, $v$.
+\item 1: computed with $h$, $u$, $v$,
+\item 2: computed with $c$, $u$, $v$.
 \end{itemize}""",
             ),
 #           -----------------------------------
@@ -2457,15 +2461,15 @@ It is noted that AED2 is not available in 2D, for the time being.""",
             defaut = 'SAINT-VENANT FE',
             fr = """Choix des equations a resoudre :
 \begin{itemize}
-\item Saint-Venant Elements Finis ;
-\item Saint-Venant Volumes Finis ;
-\item Boussinesq 20 caracteres.
+\item SAINT-VENANT EF : Saint-Venant Elements Finis ;
+\item SAINT-VENANT VF : Saint-Venant Volumes Finis ;
+\item BOUSSINESQ : Boussinesq 20 caracteres.
 \end{itemize}""",
             ang = """Choice of equations to solve:
 \begin{itemize}
-\item Shallow Water Finite Elements,
-\item Shallow Water Finite Volumes,
-\item Boussinesq 20 Characters.
+\item SAINT-VENANT FE: Shallow Water Finite Elements,
+\item SAINT-VENANT FV: Shallow Water Finite Volumes,
+\item BOUSSINESQ: Boussinesq 20 Characters.
 \end{itemize}""",
         ),
 #       -----------------------------------
@@ -3627,11 +3631,27 @@ The non-linearities can be taken into account through this technique.""",
             typ = 'TXM', min=0, max='**',
             into = ["Priority to prescribed values","Priority to fluxes"],
             defaut = ["Priority to prescribed values"],
-            fr = """Utilise pour les schemas SUPG, PSI et N, avec option 2, on ne retrouve
+            fr = """Choix possibles:
+\begin{itemize}
+\item 1 : Priorite aux valeurs imposees ;
+\item 2 : Priorite aux flux.
+\end{itemize}
+Utilise uniquement pour les schemas d advection de type distributif et
+seulement pour les variables traceurs (ex : Leo Postma, N, PSI, NERD 13
+et 14, ERIA et variantes Predicteur-Correcteur et LIPS).
+Avec option 2, on ne retrouve
 pas exactement les valeurs imposees des traceurs, mais le flux est
 correct. Une seule meme valeur pour toutes les frontieres liquides.""",
-            ang = """Used so far only with the SUPG, PSI and N schemes. With option 2,
-Dirichlet prescribed values are not obeyed, but the fluxes are correct.
+            ang = """Possible choices:
+\begin{itemize}
+\item 1: Priority to prescribed values,
+\item 2: Priority to fluxes.
+\end{itemize}
+Used so far only with distributive type advection schemes and only for
+tracers variables (e.g.: Leo Postma, N, PSI, NERD 13 and 14, ERIA and
+variants Predictor-Corrector and LIPS).
+With option 2, Dirichlet prescribed values of tracers are not obeyed,
+but the fluxes are correct.
 One single and same value for every liquid boundary.""",
         ),
 #       -----------------------------------
@@ -3741,8 +3761,8 @@ velocity.""",
 \end{itemize}""",
             ang = """Choice of the finite volume diffusion model:
 \begin{itemize}
-\item 1: explicit P1 finite element ;
-\item 2: two points flux ;
+\item 1: explicit P1 finite element,
+\item 2: two points flux,
 \item 3: reconstructed two points flux.
 \end{itemize}""",
         ),
@@ -3760,8 +3780,8 @@ velocity.""",
 \end{itemize}""",
             ang = """Choice of the finite volume diffusion model:
 \begin{itemize}
-\item 1: explicit P1 finite element ;
-\item 2: two points flux ;
+\item 1: explicit P1 finite element,
+\item 2: two points flux,
 \item 3: reconstructed two points flux.
 \end{itemize}""",
         ),
@@ -3882,12 +3902,15 @@ Option 3 is mandatory with a distributive scheme for advection
 \begin{itemize}
 \item 1 : classique ;
 \item 2 : frontal.
+Ne fonctionne pas en parallele, ni pour des elements quasi-bulle.
 Attention, avec 2, il faut une numerotation speciale des points.
 \end{itemize}""",
             ang = """Possible choices are:
 \begin{itemize}
 \item 1: classic,
 \item 2: frontal.
+It does not work in parallel mode,
+neither does it with quasi-bubble elements.
 Beware, with option 2, a special numbering of points is required.
 \end{itemize}""",
         ),
@@ -5205,9 +5228,19 @@ le fichier de commandes migrhycar est necessaire.""",
             into = ["No model","brownian movement"],
             defaut = "No model",
             fr = """Pour les particules : flotteurs, hydrocarbures.
+Choix possibles :
+\begin{itemize}
+\item 0 : pas de modele ;
+\item 1 : mouvement brownien.
+\end{itemize}
 Si aucune turbulence n est activee, la diffusion stochastique n est pas
 prise en compte pendant le transport de particules.""",
             ang = """Meant for particles: drogues, oil spills.
+Possible choices:
+\begin{itemize}
+\item 0: no model,
+\item 1: brownian movement.
+\end{itemize}
 If no turbulence is activated, this stochastic diffusion is not
 considered during the particle transport.""",
         ),
@@ -5276,15 +5309,15 @@ are given in the \telkey{WEIRS DATA FILE} (see written documentation)""",
                 defaut = "HORIZONTAL WITH SAME NUMBER OF NODES UPSTREAM/DOWNSTREAM",
                 fr = """Methode de traitement des seuils. Deux Solutions:
 \begin{itemize}
-\item horizontal avec meme nombre de noeuds amont/aval
+\item 1 : horizontal avec meme nombre de noeuds amont/aval
 (Solution historique avec le sous-programme \telfile{BORD}) ;
-\item generale (nouvelle solution avec pts sources).
+\item 2 : generale (nouvelle solution avec pts sources).
 \end{itemize}""",
                 ang = """Method for treatment of weirs. Two options:
 \begin{itemize}
-\item horizontal with same number of nodes upstream/downstream
+\item 1: horizontal with same number of nodes upstream/downstream
 (Historical solution with the \telfile{BORD} subroutine),
-\item general (new solution with sources points).
+\item 2: general (new solution with sources points).
 \end{itemize}""",
             ),
 #           -----------------------------------
@@ -5631,12 +5664,24 @@ given. Possible calibration with the keywords
             typ = 'TXM',
             into = ["NO DEFAULT VALUE","JMJ","TPXO","MISCELLANEOUS (LEGOS-NEA, FES20XX, PREVIMER...)"],
             defaut = "NO DEFAULT VALUE",
-            fr = """Pour JMJ, renseigner la localisation du fichier bdd\_jmj et geofin
+            fr = """Choix possibles :
+\begin{itemize}
+\item 1 : JMJ ;
+\item 2 : TPXO ;
+\item 3 : divers (LEGOS-NEA, FES20XX, PREVIMER...).
+\end{itemize}
+Pour JMJ, renseigner la localisation du fichier bdd\_jmj et geofin
 dans les mots-cles \telkey{BASE ASCII DE DONNEES DE MAREE} et
 \telkey{FICHIER DU MODELE DE MAREE}.
 Pour TPXO, LEGOS-NEA, FES20XX et PREVIMER, l''utilisateur doit
 telecharger les fichiers de constantes harmoniques sur internet.""",
-            ang = """For JMJ, indicate the location of the files bdd\_jmj and geofin with
+            ang = """Possible choices:
+\begin{itemize}
+\item 1: JMJ,
+\item 2: TPXO,
+\item 3: miscellaneous (LEGOS-NEA, FES20XX, PREVIMER...).
+\end{itemize}
+For JMJ, indicate the location of the files bdd\_jmj and geofin with
 keywords \telkey{ASCII DATABASE FOR TIDE} and \telkey{TIDAL MODEL FILE}.
 For TPXO, LEGOS-NEA,
 FES20XX and PREVIMER, the user has to download files of harmonic
@@ -6074,8 +6119,16 @@ INTERNAL = PROC(nom= "INTERNAL",op = None,
         typ = 'TXM',
         into = ["FRANCAIS","ANGLAIS"],
         defaut = "ANGLAIS",
-        fr = """1 : FRANCAIS   2 : ANGLAIS""",
-        ang = """1: FRENCH   2: ENGLISH""",
+        fr = """Choix possibles :
+\begin{itemize}
+\item 1 : francais ;
+\item 2 : anglais.
+\end{itemize}""",
+        ang = """Possible choices:
+\begin{itemize}
+\item 1: French,
+\item 2: English.
+\end{itemize}""",
     ),
 #   -----------------------------------
     STEERING_FILE = SIMP(statut ='f',

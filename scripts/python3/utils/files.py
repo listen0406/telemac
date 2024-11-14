@@ -72,7 +72,7 @@ def is_newer(source: str, target: str):
     # If the first path is a directory, also compare its children
     if path1.is_dir():
         for child in os.listdir(source):
-            if is_newer(child, target):
+            if is_newer(os.path.join(source, child), target):
                 return True
 
     return False

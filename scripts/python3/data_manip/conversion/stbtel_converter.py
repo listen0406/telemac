@@ -3,21 +3,17 @@ r"""@author TELEMAC-MASCARET Consortium
 
     @brief Run a converions of mesh files using stbtel
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
-import sys
 import os
 import subprocess as sp
+import sys
 
 try:
-    from MEDLoader import MEDFileUMesh, DataArrayInt
+    from MEDLoader import DataArrayInt, MEDFileUMesh
     ML_AVAIL = True
 except ImportError:
     ML_AVAIL = False
 
-from execution.telemac_cas import get_dico, TelemacCas
+from execution.telemac_cas import TelemacCas, get_dico
 from utils.exceptions import TelemacException
 
 # _____             ________________________________________________
@@ -185,12 +181,9 @@ def run_converter(action, input_file, output_file, root_dir, bnd_file,
             os.remove(cas_name)
         cas.write(cas_name)
         del cas
-        # Running stbtel
-        path_stbtel = "stbtel.py"
-        if root_dir is not None:
-            path_stbtel = os.path.join(root_dir, "scripts",
-                                       "python3", path_stbtel)
-        stbtel_args = [path_stbtel, cas_name, "--mpi"]
+
+        # Running STBTEL
+        stbtel_args = ["stbtel.py", cas_name, "--mpi"]
         if root_dir is not None:
             stbtel_args += ["-r", root_dir]
         print("Calling: " + " ".join(stbtel_args))

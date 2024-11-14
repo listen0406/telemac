@@ -158,7 +158,7 @@ possibilities:
 \item 2: Centred semi implicit scheme + SUPG
 (Streamline Upwind Petrov Galerkin),
 
-\item 3: Upwind explicit finite volume
+\item 3: Upwind explicit Leo Postma scheme
 (referenced as 8 before release 6.0), mass-conservative,
 
 \item 4: N distributive scheme, mass-conservative,
@@ -179,7 +179,8 @@ possibilities:
 \end{itemize}
 
 Schemes 3 and 4 on the one hand, and 13 and 14 on the other hand, are equal
-in 2D (they are not in 3D) and correspond to the so called NERD scheme.
+in 2D (they are not in 3D).
+Schemes 13 and 14 correspond to the so called NERD scheme.
 
 The stability of the N and the PSI scheme (type of advection 4 and 5)
 is conditioned by a Courant number lower than 1.
@@ -967,7 +968,7 @@ LIPS scheme,
 \end{itemize}
 
 \begin{WarningBlock}{Note:}
-NERD schemes (13 and 14) require the keywords
+NERD schemes (= 13 or 14 as the same in 2D) require the keywords
   \telkey{TIDAL FLATS} = YES (default)
 + \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1 (default)
 + \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 and then
