@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+TELEMAC-2D: Coupling WAQTEL with the finite volumes part
+
 TELEMAC-2D: The telemac2d.F subroutine has been duplicated in telemac2d.F
 for the finite element resolution methods and telemac2d_fv.F for finite
 volumes resolution method.

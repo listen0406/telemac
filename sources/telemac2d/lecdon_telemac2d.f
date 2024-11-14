@@ -3430,7 +3430,7 @@
         WRITE(LU,*) 'VARIABLE TIME-STEP IS NOT ALLOWED '//
      &              'WITH COUPLING WITH TOMAWAC'
         CALL PLANTE(1)
-        STOP         
+        STOP
       ENDIF
 !-----------------------------------------------------------------------
 !

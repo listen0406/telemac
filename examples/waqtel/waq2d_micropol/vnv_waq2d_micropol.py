@@ -18,7 +18,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 1
-        self.tags = ['telemac2d', 'waqtel']
+        self.tags = ['telemac2d', 'waqtel', 'fv']
 
     def _pre(self):
         """
@@ -38,6 +38,20 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         del cas
+
+        self.add_study('vnv_sed_sorp_seq_fv',
+                       'telemac2d',
+                       't2d_waq2d_micropol_fv.cas')
+
+        cas = TelemacCas('t2d_waq2d_micropol_fv.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_sed_sorp_par_fv',
+                       'telemac2d',
+                       't2d_waq2d_micropol_par_fv.cas',
+                       cas=cas)
+
+        del cas
+
 
         # sedimentation and desorption
         cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
@@ -151,6 +165,16 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1.E-15])
 
         # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_sed_sorp_seq_fv:T2DRES',
+                            'f2d_waq2d_micropol_sed_sorp_fv.slf',
+                            eps=[1.E-15])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_sed_sorp_seq_fv:T2DRES',
+                            'vnv_sed_sorp_par_fv:T2DRES',
+                            eps=[1.E-15])
+
+        # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_sed_desorp_seq:T2DRES',
                             'f2d_waq2d_micropol_sed_desorp.slf',
                             eps=[1.E-15])
@@ -212,6 +236,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Getting files
         for res_name, name in [('vnv_sed_sorp_seq:T2DRES', '1_0_0_1_0'),
+                               ('vnv_sed_sorp_seq_fv:T2DRES', '1_0_0_1_0_fv'),
                                ('vnv_sed_desorp_seq:T2DRES', '1_0_1_0_0'),
                                ('vnv_sed_seq:T2DRES', '1_0_0_0_0'),
                                ('vnv_sorp_seq:T2DRES', '1_0_1_0_0_w_0'),
@@ -247,7 +272,7 @@ class VnvStudy(AbstractVnvStudy):
             data5 = res.get_timeseries_on_points('ABSORB. BED SED.', points)
 
             # Initialising figure
-            fig, ax = plt.subplots(figsize=(10, 5))
+            _, ax = plt.subplots(figsize=(10, 5))
 
             # for each plot adding a history plot with a label node_(law)
             plot1d(ax, times, data1[0, :],
@@ -279,7 +304,7 @@ class VnvStudy(AbstractVnvStudy):
                    x_label='$t$ (days)',
                    y_label='tracer concentration',
                    plot_label='Adsorbed bed sediment ($C_{ff}$)')
-            if name != "1_0_1_0_0_w_0":
+            if name != "1_0_1_0_0_w_0" and name != "1_0_0_1_0_fv":
                 xl = np.linspace(0, max(times), 30)
                 yl = [math.exp(-4*10**(-7)*np.array(x*3600*24)) for x in xl]
                 ax.plot(xl, yl, "o", label="$SS$ analytical")
@@ -293,6 +318,14 @@ class VnvStudy(AbstractVnvStudy):
                 xl = np.linspace(0, max(times), 30)
                 yl = [0.5+0.5*math.exp(-5*10**(-7)*np.array(x*3600*24)) for x in xl]
                 ax.plot(xl, yl, "o", label="$C$ analytical", color='r')
+            if name == "1_0_0_1_0_fv":
+                xl = np.linspace(0, max(times), 30)
+                yl = [math.exp(-10**(-3)*np.array(x*3600*24)) for x in xl]
+                ax.plot(xl, yl, "o", label="$SS$ analytical")
+                xl = np.linspace(0, max(times), 30)
+                yl = [1-math.exp(-10**(-3)*np.array(x*3600*24)) for x in xl]
+                ax.plot(xl, yl, "o", label="$SF$ analytical", color='r')
+
 
             # Displaying legend
             ax.legend()
