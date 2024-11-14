@@ -36,6 +36,7 @@
 !>@param  [in]      FLBOR       BOUNDARY MASS FLUXES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE BIEF
       USE INTERFACE_TELEMAC2D, EX_FLUX_TRAC => FLUX_TRAC
       USE BIEF_DEF
       USE DECLARATIONS_TELEMAC2D,ONLY: DST_MT,DSP_MT,NSEG,NPTFR,
@@ -44,7 +45,9 @@
      &                                 DEJA_MT,NPOIN,NELMAX,NTRAC,ILIMT,
      &                                 LITBOR,X,Y,V2DPAR,MESH,ZF,
      &                                 H,TN,TBOR,FLUHTEMP
-      USE DECLARATIONS_TELEMAC, ONLY: KENT
+      USE DECLARATIONS_TELEMAC, ONLY: KENT,COUPLING
+      USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,KIN_MICROPOL,IND_SF,
+     &                               IND_CSF, IND_CSF2
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -78,6 +81,18 @@
 !-----------------------------------------------------------------------
 !     LOOP ON TRACERS
       DO ITRAC=1,NTRAC
+!
+!-----------------------------------------------------------------------
+!
+        IF(INCLUS(COUPLING,'WAQTEL')) THEN
+          IF(7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
+            IF(ITRAC.EQ.IND_SF.OR.ITRAC.EQ.IND_CSF.OR.
+     &         (KIN_MICROPOL.EQ.2.AND.ITRAC.EQ.IND_CSF2)) THEN
+              CALL OS('X=0     ', X=FLUXT%ADR(ITRAC)%P)
+              CYCLE
+            ENDIF
+          ENDIF
+        ENDIF
 !
 !-----------------------------------------------------------------------
 !
