@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+TELEMAC-2D: wall treatment for mixing length turbulence model
+
 TELEMAC-2D: Coupling WAQTEL with the finite volumes part
 
 TELEMAC-2D: The telemac2d.F subroutine has been duplicated in telemac2d.F
