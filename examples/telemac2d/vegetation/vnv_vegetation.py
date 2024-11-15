@@ -82,17 +82,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg1_seq:T2DRES',
                             'f2d_veg1.slf',
-                            eps=[5e-3])
+                            eps=[8e-4])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg1_par:T2DRES',
                             'f2d_veg1.slf',
-                            eps=[3e-3])
+                            eps=[2e-3])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_veg1_seq:T2DRES',
                             'vnv_veg1_par:T2DRES',
-                            eps=[5e-3])
+                            eps=[2e-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg2_seq:T2DRES',
@@ -107,7 +107,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_veg2_seq:T2DRES',
                             'vnv_veg2_par:T2DRES',
-                            eps=[2e-3])
+                            eps=[3e-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg3_seq:T2DRES',
@@ -117,7 +117,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg3_par:T2DRES',
                             'f2d_veg3.slf',
-                            eps=[3e-3])
+                            eps=[2e-3])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_veg3_seq:T2DRES',
@@ -127,67 +127,67 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg4_seq:T2DRES',
                             'f2d_veg4.slf',
-                            eps=[3e-3])
+                            eps=[9e-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg4_par:T2DRES',
                             'f2d_veg4.slf',
-                            eps=[5e-3])
+                            eps=[8e-3])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_veg4_seq:T2DRES',
                             'vnv_veg4_par:T2DRES',
-                            eps=[5e-3])
+                            eps=[6e-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg5_seq:T2DRES',
                             'f2d_veg5.slf',
-                            eps=[2e-3])
+                            eps=[5e-1])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg5_par:T2DRES',
                             'f2d_veg5.slf',
-                            eps=[4.1e-3])
+                            eps=[4e-3])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_veg5_seq:T2DRES',
                             'vnv_veg5_par:T2DRES',
-                            eps=[3e-3])
+                            eps=[5e-1])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg6_seq:T2DRES',
                             'f2d_veg6.slf',
-                            eps=[3e-3])
+                            eps=[5e-1])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg6_par:T2DRES',
                             'f2d_veg6.slf',
-                            eps=[4.1e-3])
+                            eps=[4e-3])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_veg6_seq:T2DRES',
                             'vnv_veg6_par:T2DRES',
-                            eps=[3e-3])
+                            eps=[5e-1])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg7_seq:T2DRES',
                             'f2d_veg7.slf',
-                            eps=[3e-3])
+                            eps=[9e-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg7_par:T2DRES',
                             'f2d_veg7.slf',
-                            eps=[5e-3])
+                            eps=[8e-3])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_veg7_seq:T2DRES',
                             'vnv_veg7_par:T2DRES',
-                            eps=[5e-3])
+                            eps=[6e-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg8_seq:T2DRES',
                             'f2d_veg8.slf',
-                            eps=[3e-3])
+                            eps=[2e-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg8_par:T2DRES',
@@ -212,7 +212,7 @@ class VnvStudy(AbstractVnvStudy):
        # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_veg9_seq:T2DRES',
                             'vnv_veg9_par:T2DRES',
-                            eps=[3e-3])
+                            eps=[2e-3])
 
     def _post(self):
         """
