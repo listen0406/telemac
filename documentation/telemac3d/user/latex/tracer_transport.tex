@@ -139,14 +139,21 @@ and the number of open boundaries.
 The options are:
 
 \begin{itemize}
-\item 0: user programming (in \telfile{USER\_BORD3D}),
+\item 0: user defined profile (with tracers values),
 
 \item 1: constant profile (default),
 
-\item 2: constant profile (tracer diluted) or Rouse profile (sediment),
+\item 2: constant profile (diluted tracer) or Rouse profile (sediment),
 
-\item 3: Rouse (normalised) and imposed concentration.
+\item 3: Rouse (normalised) and imposed concentration,
+
+\item 4: Modified Rouse profile with molecular viscosity,
+
+\item 5: user defined profile (normalised) and imposed concentration.
+
 \end{itemize}
+
+The user programming is done within the \telfile{USER\_TRA\_PROF\_Z} subroutine.
 
 \section{Physical setup}
 

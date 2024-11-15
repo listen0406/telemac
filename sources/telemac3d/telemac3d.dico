@@ -8152,17 +8152,19 @@ INDEX = 99
 TAILLE = 2
 MNEMO = 'VERPROTRA'
 CHOIX =
-'0="Programmation utilisateur"';
+'0="Programmation utilisateur (avec valeurs de traceurs)"';
 '1="Constant"';
 '2="Constant ou Rouse si sediment"';
 '3= "Profil de Rouse normalise et concentration imposee"';
-'4= "Profil de Rouse modifie avec viscosite moleculaire"'
+'4= "Profil de Rouse modifie avec viscosite moleculaire"';
+'5= "Programmation utilisateur normalisee et concentration imposee"'
 CHOIX1 =
-'0="User defined"';
+'0="User defined (with tracers values)"';
 '1="Constant"';
 '2="Constant or Rouse if sediment"';
 '3= "Normalized Rouse profile and imposed conc"';
-'4= "Modified Rouse profile accounting for molecular viscosity"'
+'4= "Modified Rouse profile accounting for molecular viscosity"';
+'5= "Normalized user defined profile and imposed concentration"'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -8177,11 +8179,13 @@ Il y a autant de valeurs a donner que le produit du nombre de traceurs
 par le nombre de frontieres liquides.
 Les choix possibles sont :
 \begin{itemize}
-\item 0 : Programmation utilisateur ;
+\item 0 : Programmation utilisateur (avec valeurs de traceurs) ;
 \item 1 : Constant ;
 \item 2 : Rouse equilibrium concentration ;
-\item 3 : Rouse (normalise) et concentration imposee.
-\item 4 : Rouse modifie avec viscosite moleculaire.
+\item 3 : Rouse (normalise) et concentration imposee ;
+\item 4 : Rouse modifie avec viscosite moleculaire ;
+\item 5 : Programmation utilisateur (normalisee) et concentration
+imposee.
 \end{itemize}'
 AIDE1 =
 'Specifies the type of profiles of tracer concentration on the
@@ -8190,12 +8194,13 @@ There are as many values to be given as the product of the number of
 tracers and the number of open boundaries.
 Possible choices are:
 \begin{itemize}
-\item 0: user defined,
+\item 0: user defined (with tracers values),
 \item 1: constant,
 \item 2: Rouse equilibrium, constant (diluted tracer)
 or Rouse (sediment),
-\item 3: Rouse (normalized) and imposed concentration.
-\item 4: Rouse modified with molecular viscosity.
+\item 3: Rouse (normalized) and imposed concentration,
+\item 4: Rouse modified with molecular viscosity,
+\item 5: user defined (normalized) and imposed concentration.
 \end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////

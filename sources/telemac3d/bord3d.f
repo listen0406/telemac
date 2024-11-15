@@ -582,8 +582,9 @@
               IF(IPROF.EQ.2.OR.IPROF.EQ.4.OR.IPROF.EQ.0) THEN
 !               Rouse concentrations profiles (IPROF=2 or 4) or given by user (IPROF=0)
                 TABORL%ADR(ITRAC)%P%R(IBORD)=PROFZ
-              ELSEIF(IPROF.EQ.3) THEN
+              ELSEIF(IPROF.EQ.3.OR.IPROF.EQ.5) THEN
 !               Normalised concentrations profiles (IPROF=3)
+!               or normalised profiles given by user (IPROF=5)
                 TABORL%ADR(ITRAC)%P%R(IBORD)=
      &          TABORL%ADR(ITRAC)%P%R(IBORD)*PROFZ
               ELSE
