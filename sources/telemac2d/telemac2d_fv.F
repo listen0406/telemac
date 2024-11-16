@@ -802,6 +802,8 @@
 !=======================================================================
 !       LEO IS COMMON FOR THE OUTPUT OF GAIA AND T2D
         CALL PRERES_TELEMAC2D()
+!       COMPUTATION OF COMPLEO OUTSIDE PRERES_TELEMAC2D
+        CALL CALC_COMPLEO()
 !       KEEP THE SAME GRAPHIC COUNTER FOR T2D AND GAIA
         IF(LEO) COMPLEO=COMPLEO-1
 !
@@ -1193,6 +1195,8 @@
 
 800   IF(PASS.EQ.1) RETURN
 !
+      CALL PRERES_TELEMAC2D()
+!
 !=======================================================================
 !                      WRITES OUT THE RESTART FILE
 !=======================================================================
@@ -1242,7 +1246,8 @@
 !                      WRITES OUT THE RESULTS
 !=======================================================================
 !
-      CALL PRERES_TELEMAC2D()
+!     COMPUTATION OF COMPLEO OUTSIDE PRERES_TELEMAC2D
+      CALL CALC_COMPLEO()
 !
       ! Keeping in memory the value of leoprd as it will be
       ! set to 1 by preres_telemac2d on the last time step
@@ -1256,7 +1261,6 @@
      &               SORLEO,VARSOR)
       ENDIF
 !
-!      CALL PRERES_TELEMAC2D()
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP',LEO, LT, AT
       CALL BIEF_DESIMP(T2D_FILES(T2DRES)%FMT,VARSOR,
      &        NPOIN,T2D_FILES(T2DRES)%LU,AT,LT,

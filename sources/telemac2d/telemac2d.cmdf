@@ -937,6 +937,7 @@ files: friction_def.f
   collect_values_trac.f
   loi_w_inc.f
   calcul_q_weir.f
+  calc_compleo.f
   chpconv.f
   clhuvt.f
   loiden.f

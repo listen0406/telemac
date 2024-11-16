@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-2D: fix shift of time when computing maximum values in RESTART FILE
+(e.g. maximum elevation, maximum velocity, maximum water depth)
+
 TELEMAC-3D: new option 5 for TRACERS VERTICAL PROFILES
 (user defined profile and imposed concentration) in addition to current option 0
 (profile directly defined by user with tracers values)
