@@ -199,8 +199,8 @@
           ENDDO
         ENDIF
 !
-        IF( 5*INT(WAQPROCESS/5).EQ.WAQPROCESS ) THEN
-          DO ITRAC=IND_PHY, IND_O2
+        IF(5*INT(WAQPROCESS/5).EQ.WAQPROCESS) THEN
+          DO ITRAC=IND_PHY,IND_O2
             DO IS=1,NPOIN
               SMTR%ADR(ITRAC)%P%R(IS) = SMTR%ADR(ITRAC)%P%R(IS) +
      &        TEXP%ADR(ITRAC)%P%R(IS)*H%R(IS)*V2DPAR%R(IS)
@@ -234,7 +234,7 @@
         ENDIF
         IF(11*INT(WAQPROCESS/11).EQ.WAQPROCESS) THEN
           DO IS=1,NPOIN
-            SMTR%ADR(IND_T)%P%R(IS)=SMTR%ADR(IND_T)%P%R(IS)+
+            SMTR%ADR(IND_T)%P%R(IS) = SMTR%ADR(IND_T)%P%R(IS) +
      &      TEXP%ADR(IND_T)%P%R(IS)*H%R(IS)*V2DPAR%R(IS)
           ENDDO
         ENDIF
@@ -242,11 +242,10 @@
           DO J=1,NWAQ_DEGRA
             ITRAC=RANK_DEGRA(J)
             DO IS=1,NPOIN
-              SMTR%ADR(ITRAC)%P%R(IS)=SMTR%ADR(ITRAC)%P%R(IS)+
+              SMTR%ADR(ITRAC)%P%R(IS) = SMTR%ADR(ITRAC)%P%R(IS) +
      &        TEXP%ADR(ITRAC)%P%R(IS)*H%R(IS)*V2DPAR%R(IS)
-              SMTR%ADR(ITRAC)%P%R(IS)=SMTR%ADR(ITRAC)%P%R(IS)+
-     &        TIMP%ADR(ITRAC)%P%R(IS)*V2DPAR%R(IS)*
-     &        TN%ADR(ITRAC)%P%R(IS)
+              SMTR%ADR(ITRAC)%P%R(IS) = SMTR%ADR(ITRAC)%P%R(IS) +
+     &        TIMP%ADR(ITRAC)%P%R(IS)*V2DPAR%R(IS)*TN%ADR(ITRAC)%P%R(IS)
             ENDDO
           ENDDO
         ENDIF
