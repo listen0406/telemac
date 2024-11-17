@@ -61,8 +61,12 @@ on the channel banks is used for the velocity,
 and a tracer equal to the initial repartition,
 \item Downstream, the water depth is imposed at 9.981054~m.
 \end{itemize}
-Note that the tracer and velocity field are directly prescribed on the liquid
-boundaries in the new (since V7P3) \telfile{USER\_BORD3D} subroutine.
+%Note that the tracer and velocity field are directly prescribed on the liquid
+%boundaries in the new (since V7P3) \telfile{USER\_BORD3D} subroutine.
+Note that the tracer field is directly prescribed on the liquid boundaries
+through a user-defined tracer vertical profile
+(\telkey{TRACERS VERTICAL PROFILES} = 0) by implementing
+\telfile{USER\_TRA\_PROF\_Z} subroutine.
 
 \subsection{Mesh and numerical parameters}
 \bigskip

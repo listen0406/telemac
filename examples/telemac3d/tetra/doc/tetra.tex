@@ -63,6 +63,9 @@ velocities,
 Flowrate is equal to 4~m$^3$/s, linearly increasing from 0 to 4~m$^3$/s during
 the first 10~s.
 Imposed salinity is equal to 40~g/L if $z \leq$ -0.2~m or 30~g/L if $z$ > -0.2~m,
+it is directly prescribed through a user-defined tracer vertical profile
+(\telkey{TRACERS VERTICAL PROFILES} = 0) by implementing
+\telfile{USER\_TRA\_PROF\_Z} subroutine,
 \item Downstream the water level is equal to 1.8~m (= initial elevation),
 so that the water depth is 2~m.
 \end{itemize}
