@@ -7,7 +7,7 @@
      & GAIA_CAS_FILE,GAIA_DICO_FILE)
 !
 !***********************************************************************
-! TELEMAC3D   V9P0
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE USING DAMOCLES.
@@ -1061,6 +1061,8 @@
       OPTBCKE = MOTINT(ADRESS(1,56))
 !     OPTION FOR WIND MANAGEMENT
       OPTWIND = MOTINT(ADRESS(1,60))
+!     ATMOSPHERIC PRESSURE UNIT
+      PRESSURE_UNIT = MOTINT(ADRESS(1,41))
 !
 !     KEYWORD 57 BY JACQUES, TO BE MERGED
 !

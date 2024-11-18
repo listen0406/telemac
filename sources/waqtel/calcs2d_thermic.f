@@ -6,7 +6,7 @@
 !
 !
 !***********************************************************************
-! WAQTEL   V8P1
+! WAQTEL
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR  WAQ THERMIC PROCESS
@@ -41,6 +41,11 @@
 !+        The calculation of HA is to be done with P_VAP, not P_VAP_SAT
 !+        so PATMC is not to used for HA, only for HA_SAT
 !
+!history  C.-T. PHAM (EDF-LNHE)
+!+        27/09/2024
+!+        V9P0
+!+   Change unit of atmospheric pressure (from hPa to Pa)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
 !| DT             |-->| TIME STEP
@@ -51,7 +56,7 @@
 !| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS
 !| NPOIN          |-->| NUMBER OF NODES IN THE MESH
 !| NTRAC          |-->| NUMBER OF TRACERS
-!| PATMOS         |-->| ATMOSPHERIC PRESSURE
+!| PATMOS         |-->| ATMOSPHERIC PRESSURE (IN PA)
 !| TETAT          |-->| COEFFICIENT OF IMPLICITATION FOR TRACERS.
 !| TEXP           |-->| EXPLICIT SOURCE TERM.
 !| TIMP           |-->| IMPLICIT SOURCE TERM.
@@ -89,6 +94,7 @@
 !
       INTEGER                     :: I
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
+      DOUBLE PRECISION, PARAMETER :: EPS1=1.D-1
       DOUBLE PRECISION            :: CE,CV,RE,L_VAP
       DOUBLE PRECISION            :: RA,PATMC
       DOUBLE PRECISION            :: TEMPER,HA_SAT
@@ -112,13 +118,13 @@
         CONSTCV = CP_AIR*(CFAER(1)+CFAER(2)*WINDS%R(I))
         CONSTCE = CFAER(1)+CFAER(2)*WINDS%R(I)
         TEMPER = TN%ADR(IND_T)%P%R(I)
-!       PRESSURE OF EVAPORATION
+!       PRESSURE OF EVAPORATION (IN HPA)
         P_VAP_SAT = 6.11D0*EXP(17.27D0*TEMPER /(TEMPER+237.3D0))
-!       AIR DENSITY
-        ROA = 100.D0*PATMOS%R(I)/((TAIR%R(I)+273.15D0)*287.D0)
-!       AIR SPECIFIC MOISTURE
-        PATMC=PATMOS%R(I)-0.378D0*P_VAP_SAT
-        HA  = 0.622D0*PVAP%R(I)/(MAX(PATMOS%R(I)-0.378D0*PVAP%R(I),EPS))
+!       AIR DENSITY (PATMOS NOW IN PA)
+        ROA = PATMOS%R(I)/((TAIR%R(I)+273.15D0)*287.D0)
+!       AIR SPECIFIC MOISTURE (IN HPA)
+        PATMC=0.01D0*PATMOS%R(I)-0.378D0*P_VAP_SAT
+        HA = 0.622D0*PVAP%R(I)/(MAX(PATMOS%R(I)-0.378D0*PVAP%R(I),EPS1))
 !       RADIATION ON WATER SURFACE
         RE = CONSTRE*(TEMPER+273.15D0)**4
 !       ADVECTIVE HEAT FLUX

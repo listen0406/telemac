@@ -54,17 +54,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_heat_exchange_rain_wind.slf',
-                            eps=[7.E-5, 0.010, 0.011, 1.E-3, 0.23])
+                            eps=[6.E-5, 0.007, 0.014, 1.E-3, 0.22])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:T3DRES',
                             'f3d_heat_exchange_rain_wind.slf',
-                            eps=[1.E-4, 0.011, 0.013, 1.E-3, 0.50])
+                            eps=[7.E-5, 0.013, 0.013, 1.E-3, 0.67])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_3:T3DRES',
                             'vnv_4:T3DRES',
-                            eps=[7.E-5, 0.012, 0.013, 2.E-3, 0.46])
+                            eps=[6.E-5, 0.013, 0.015, 1.E-3, 0.66])
 
 
     def _post(self):

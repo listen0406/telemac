@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V8P5
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINICIPAL TELEMAC2D VARIABLES
@@ -1479,6 +1479,10 @@
 !     OPTION FOR WIND
 !
       INTEGER OPTWIND
+!
+!     ATMOSPHERIC PRESSURE UNIT
+!
+      INTEGER PRESSURE_UNIT
 !
 !     NUMBER OF CORRECTIONS FOR DISTRIBUTIVE SCHEMES
 !     NUMBER OF SUB-STEPS FOR DISTRIBUTIVE SCHEMES

@@ -7,7 +7,7 @@
      & CAS_FILE_GAIA,DICO_FILE_GAIA)
 !
 !***********************************************************************
-! TELEMAC2D   V8P5
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
@@ -1023,6 +1023,8 @@
 !
 !     OPTION FOR WIND MANAGEMENT
       OPTWIND = MOTINT(ADRESS(1,94))
+!     ATMOSPHERIC PRESSURE UNIT
+      PRESSURE_UNIT = MOTINT(ADRESS(1,61))
 !
 !     NUMBERS OF THE POINT TO CALIBRATE HIGH WATER (SCHEMATIC TIDES)
       ICALHWB = MOTINT(ADRESS(1,98))

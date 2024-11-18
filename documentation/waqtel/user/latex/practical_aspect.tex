@@ -72,7 +72,9 @@ be used in the headline of the \telkey{ASCII ATMOSPHERIC DATA FILE}:
 \item WINDS and WINDD: wind speed + wind direction (in m/s) or,
 \item WINDX and WINDY: wind velocity components along $x$ and $y$ (in m/s),
 \item TAIR: air temperature (in $^{\circ}$C),
-\item PATM: atmospheric pressure (in mbar or hPa),
+\item PATM: atmospheric pressure (unit given by the keyword
+\telkey{PRESSURE UNIT} in the \telemac{2D} or \telemac{3D} steering file
+since release 9.0),
 \item CLDC: cloud cover or nebulosity (in octas for \waqtel or tenths for
 \khione),
 \item RAINI or RAINC: rainfall (last letter I or C depending on if it is
@@ -80,7 +82,9 @@ an interpolated variable as other usual variables
 or if it is  given as cumulated variable),
 \item RAY3: solar radiation (in W/m$^2$),
 \item HREL: relative humidity (in \%),
-\item PVAP: saturated vapor pressure (in hPa),
+\item PVAP: saturated vapor pressure (unit given by the keyword
+\telkey{PRESSURE UNIT} in the \telemac{2D} or \telemac{3D} steering file
+since release 9.0, the same as for the atmospheric pressure),
 \item TDEW: dewpoint temperature (in $^{\circ}$C),
 \item VISBI: visibility (in m),
 \item SNOW: snow (in m),
@@ -89,6 +93,12 @@ or if it is  given as cumulated variable),
 Hereafter we give examples of \telkey{ASCII ATMOSPHERIC DATA FILE}
 when coupling with \telemac{2D} (see Table \ref{tab:meteo2d})
 or with \telemac{3D} (see Table \ref{tab:meteo3d}).\\
+
+\begin{WarningBlock}{Warning:}
+Since release 9.0, if using pressure data (atmospheric or saturated vapor)
+in hPa, the \telemac{2D} or \telemac{3D} keyword \telkey{PRESSURE UNIT} has to
+be set to 2 (i.e. using hPa), default = 1 for Pa/pascal (SI).
+\end{WarningBlock}
 
 The user can change the order of columns.
 If additional parameters are needed, it can be done

@@ -1,6 +1,10 @@
 Latest changes
 ==============
 
+TELEMAC-2D/TELEMAC-3D/WAQTEL: fix inconsistent units for pressure
+New keyword PRESSURE UNIT in TELEMAC-2D and TELEMAC-3D dictionaries
+(default = 1 for Pa/SI, other choice 2 for hPa)
+
 TELEMAC-2D: fix shift of time when computing maximum values in RESTART FILE
 (e.g. maximum elevation, maximum velocity, maximum water depth)
 

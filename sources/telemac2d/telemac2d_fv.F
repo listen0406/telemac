@@ -370,6 +370,10 @@
      &             CST_WINDX,CST_WINDY,AT,LT,NPOIN,VENT,ATMOS,
      &             T2ATMA,T2ATMB,T2D_FILES,LISTIN,CST_PATMOS,
      &             INCLUS(COUPLING,'WAQTEL'),PLUIE,OPTWIND,WIND_SPD)
+        IF(PRESSURE_UNIT.EQ.2) THEN
+          CALL OS('X=CX    ', X=PATMOS, C=100.D0)
+          CALL OS('X=CX    ', X=PVAP, C=100.D0)
+        ENDIF
       ENDIF
 !!
 !=======================================================================

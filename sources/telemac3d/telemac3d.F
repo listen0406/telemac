@@ -5,7 +5,7 @@
      &(PASS, NIT_ORI)
 !
 !***********************************************************************
-! TELEMAC3D   V8P4
+! TELEMAC3D
 !***********************************************************************
 !
 !brief
@@ -446,6 +446,7 @@
      &             T3ATMA,T3ATMB,T3D_FILES,
      &             LISTIN,CST_PATMOS,INCLUS(COUPLING,'WAQTEL'),PLUIE,
      &             OPTWIND)
+        IF(PRESSURE_UNIT.EQ.2) CALL OS('X=CX    ', X=PATMOS, C=100.D0)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE METEO'
 !       RAIN TEMPERATURE EQUAL TO THE AIR TEMPERATURE OR 1.D0
 !       IS BETTER THAN 0.D0
