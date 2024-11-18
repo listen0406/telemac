@@ -15,6 +15,7 @@ GEOMETRY FILE               = 'geo_waq2d_thermic.slf'
 BOUNDARY CONDITIONS FILE    = 'geo_waq2d_thermic.cli'
 RESULTS FILE                = 'r2d_waq2d_thermic.slf'
 ASCII ATMOSPHERIC DATA FILE = 'meteo_thermic_case1.txt'
+PRESSURE UNIT               = 2  / hPa
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------

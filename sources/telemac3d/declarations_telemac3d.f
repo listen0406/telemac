@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V9P0
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL TELEMAC3D VARIABLES
@@ -1668,6 +1668,10 @@
 !     OPTION FOR WIND
 !
       INTEGER OPTWIND
+!
+!     ATMOSPHERIC PRESSURE UNIT
+!
+      INTEGER PRESSURE_UNIT
 !
 !     SCHEME OPTION FOR ADVECTION OF TRACERS
 !

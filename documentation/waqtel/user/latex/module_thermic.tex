@@ -238,10 +238,12 @@ where:
 \begin{itemize}
   \item $\rho_{air}$ is the air density given by
 ${\rho }_{air}=\ \frac{100\ P_{atm}}{\left(T_{air}+273.15\right)287}$
-where $P_{atm}$ is the atmospheric pressure,
+where $P_{atm}$ is the atmospheric pressure (unit set by \telkey{PRESSURE UNIT},
+default = 1 for Pa (SI), otherwise 2 for hPa),
 introduced in the \telkey{ASCII ATMOSPHERIC DATA FILE} or using the keyword
 \telkey{VALUE OF ATMOSPHERIC PRESSURE} (default 100,000~Pa),
-this is a keyword of \telemac{2D} and \telemac{3D},
+this is a keyword of \telemac{2D} and \telemac{3D}
+(and so is \telkey{PRESSURE UNIT}),
 \item $C_{p_{air}}$ is the air specific heat (J/kg${}^\circ$C)
   given by \telkey{AIR SPECIFIC HEAT} (default 1,005),
 \item $f(V)$ is a function of the wind velocity $V$:
@@ -312,7 +314,8 @@ where:
 \item $H^{sat}=\frac{0.622P^{sat}_{vap}}{P_{atm}-0.378P^{sat}_{vap}}$
 is the air specific moisture (humidity) at saturation (kg/kg),
 \item $H = \frac{0.622P_{vap}}{P_{atm}-0.378P_{vap}}$ is the air specific humidity (kg/kg),
-\item $P_{vap}$ is the partial pressure of water vapour in the air (hPa)
+\item $P_{vap}$ is the partial pressure of water vapour in the air (unit set by
+\telkey{PRESSURE UNIT}, default = 1 for Pa (SI), otherwise 2 for hPa),
 which is given in the \telkey{ASCII ATMOSPHERIC DATA FILE},
 \item $P^{sat}_{vap}$ is the partial pressure of water vapour at saturation (hPa) which is estimated with:
 \begin{equation*}
