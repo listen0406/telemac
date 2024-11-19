@@ -112,7 +112,6 @@
       IF(LT.EQ.0) THEN
         IMP=.TRUE.
         LEO=.TRUE.
-        COMPLIS=0
       ELSE
         IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
 !         FEM
@@ -132,7 +131,6 @@
 !                                   CASE WHERE RESTE=1
      &        LT.EQ.NIT)THEN
               IMP=.TRUE.
-              COMPLIS=COMPLIS+1
             ENDIF
           ENDIF
         ENDIF
