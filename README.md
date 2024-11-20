@@ -16,7 +16,8 @@ d'expertise sur les risques, l'environnement, la mobilité et l'aménagement
 Kingdom) and International Marine and Dredging Consultants (IMDC, Belgium). It
 is further strengthened scientifically by Daresbury Laboratory (United
 Kingdom), the Centre Européen de Recherche et de Formation Avancée en Calcul
-Scientifique (CERFACS, France) and the École des Ponts ParisTech (France).
+Scientifique (CERFACS, France) and the École nationale des ponts et chaussées
+(ENPC, France).
 
 The TELEMAC system is used by most engineers for dimensioning and
 impact studies, where safety is prevailing and, for this reason, reliability,
