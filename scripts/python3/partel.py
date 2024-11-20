@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """@author TELEMAC-MASCARET Consortium
 
-@brief Run the partiotionning step
+@brief Run the partitioning step
 """
 import argparse
 import sys

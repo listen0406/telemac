@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """@author TELEMAC-MASCARET Consortium
 
-@brief Run the partioning step
+@brief Set of functions to work on cas files.
 """
 import argparse
 import sys

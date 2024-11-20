@@ -1,6 +1,6 @@
-!                   **************
+!                   ***************************
                     SUBROUTINE PARTITIONER_PARA
-!                   **************
+!                   ***************************
      &    (PMETHOD, NELEM, NPOIN, NDP, NPARTS, IKLES, EPART, NPART)
 !
 !
@@ -8,7 +8,7 @@
 ! PARALLEL   V6P2                                   21/08/2010
 !***********************************************************************
 !
-!brief    call to the partionning software
+!brief    Call to the partitioning software
 !
 !history   R. KOPMANN (BAW)
 !+
@@ -89,7 +89,7 @@
         IF(PMETHOD.EQ.3) THEN
 #if defined HAVE_PARMETIS
           WRITE(LU,*) 'BEGIN PARTITIONING WITH PARMETIS'
-          ! Calling parmetis metis parallel partitionner
+          ! Calling ParMETIS (METIS parallel partitioner)
           ALLOCATE (ELMDIST(NPARTS+1),STAT=ERR)
           CALL CHECK_ALLOCATE (ERR, 'ELMDIST')
 !
@@ -183,8 +183,8 @@
           DEALLOCATE(EPART_LOC)
           DEALLOCATE(RECVCOUNT)
 #else
-        WRITE(LU,*) "TRYING TO USE PARMETIS TO PARTIONNE WHEN PARMETIS",
-     &              " IS NOT INSTALLED"
+        WRITE(LU,*) "TRYING TO USE PARMETIS TO PARTITION WHEN ",
+     &              "PARMETIS IS NOT INSTALLED"
         CALL PLANTE(1)
 #endif
         ELSE IF(PMETHOD.EQ.4) THEN
@@ -259,7 +259,7 @@
           CALL C_F_POINTER(PTADJNCY(1),ADJNCY2,RECVBUF)
           DEALLOCATE(RECVBUF)
 !
-!         BEGINNING PT-SCOTCH PARTIONNING
+!         BEGINNING PT-SCOTCH PARTITIONING
 !
           CALL SCOTCHFSTRATINIT(PTSCOTCHSTRAT,ERR)
           IF (ERR.NE.0) THEN
@@ -340,7 +340,7 @@
           DEALLOCATE(ELMDIST)
           DEALLOCATE(EPART_LOC)
 #else
-          WRITE(LU,*) "TRYING TO PARTITIONNE WITH PTSCOTCH WHEN",
+          WRITE(LU,*) "TRYING TO PARTITION WITH PTSCOTCH WHEN",
      &                "PTSCOTCH IS NOT INSTALLED"
           CALL PLANTE(1)
 #endif

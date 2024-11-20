@@ -97,7 +97,7 @@
       !>@param[in] CODE Short name of code for wich running partel
       !!               (T2D, T3D...)
       !>@param[in] NAMEGEO Name of the geometry file
-      !>@param[in] NAMEINP Name of the file to be partitionned
+      !>@param[in] NAMEINP Name of the file to be partitioned
       !>@param[in] NPARTS Number of partitions
       !>@param[in] GEOFORMAT Format of the geometry file
       !>@param[in] INPFORMAT Format of the file to be partitioned
