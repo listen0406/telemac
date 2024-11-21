@@ -2,8 +2,7 @@
                     SUBROUTINE TELEMAC2D_FV
 !                   ***********************
 !
-     &(PASS,ATDEP,NITER,CODE,DTDEP,DOPRINT,NITERORI,
-     & CONVERGENCE_LEVEL)
+     &(PASS,ATDEP,NITER,CODE,DOPRINT,NITERORI,CONVERGENCE_LEVEL)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -90,7 +89,6 @@
 !param atdep     [in] starting time when called for coupling
 !param code      [in] calling program (if coupling)
 !param doprint   [in] for overwriting the keyword on listing
-!param dtdep     [in] time step to use when coupling with estel-3d
 !param niter     [in] number of iterations when called for coupling
 !param pass      [in] -1 : all steps
 !+                     0 : only initialisation
@@ -116,8 +114,6 @@
       USE INTERFACE_KHIONE
       USE GRACESTOP
       USE FRICTION_DEF
-!     MODULE SPECIFIC TO COUPLING WITH ESTEL-3D
-      USE M_COUPLING_ESTEL3D
 !     OIL SPILL MODEL
       USE OILSPILL
 !     ALGAE MODEL
@@ -133,8 +129,6 @@
       INTEGER,          INTENT(IN) :: PASS,NITER
       DOUBLE PRECISION, INTENT(IN) :: ATDEP
       CHARACTER(LEN=*), INTENT(IN) :: CODE
-!     TIME STEP TO USE WHEN COUPLING WITH ESTEL-3D
-      DOUBLE PRECISION, INTENT(IN), OPTIONAL :: DTDEP
 !     ARE WE STARTING A NEW TIME STEP OR JUST ITERATING?
 !     DO WE WANT TELEMAC2D TO OUTPUT IN THE LISTING OR NOT?
       LOGICAL,          INTENT(IN), OPTIONAL :: DOPRINT
@@ -312,17 +306,6 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(PASS.EQ.1) THEN
-        IF(CODE(1:7).EQ.'ESTEL3D') THEN
-          AT=ATDEP
-          NIT=NITER
-!         USE THE TIME STEP SPECIFIED BY ESTEL-3D
-          IF(PRESENT(DTDEP)) THEN
-            DT = DTDEP
-            DTCAS = DTDEP
-          ENDIF
-        ENDIF
-      ENDIF
       ! If pass == 2 (writing results only) or pass == 3 (writing restart only)
       IF(PASS.GE.2) GOTO 800
 !

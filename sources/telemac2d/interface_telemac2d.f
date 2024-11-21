@@ -2690,15 +2690,13 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE TELEMAC2D(PASS,ATDEP,NITER,CODE,
-     &                       DTDEP,NEWTIME,DOPRINT,NITERORI,
+        SUBROUTINE TELEMAC2D(PASS,ATDEP,NITER,CODE,DOPRINT,NITERORI,
      &                       CONVERGENCE_LEVEL)
         IMPLICIT NONE
         INTEGER,          INTENT(IN) :: PASS,NITER
         DOUBLE PRECISION, INTENT(IN) :: ATDEP
         CHARACTER(LEN=*), INTENT(IN) :: CODE
-        DOUBLE PRECISION, INTENT(IN), OPTIONAL :: DTDEP
-        LOGICAL,          INTENT(IN), OPTIONAL :: NEWTIME,DOPRINT
+        LOGICAL,          INTENT(IN), OPTIONAL :: DOPRINT
         INTEGER,          INTENT(IN), OPTIONAL :: NITERORI
         INTEGER,          INTENT(IN), OPTIONAL :: CONVERGENCE_LEVEL
         END SUBROUTINE
@@ -2707,14 +2705,12 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE TELEMAC2D_FV(PASS,ATDEP,NITER,CODE,
-     &                       DTDEP,DOPRINT,NITERORI,
-     &                       CONVERGENCE_LEVEL)
+        SUBROUTINE TELEMAC2D_FV(PASS,ATDEP,NITER,CODE,DOPRINT,NITERORI,
+     &                          CONVERGENCE_LEVEL)
         IMPLICIT NONE
         INTEGER,          INTENT(IN) :: PASS,NITER
         DOUBLE PRECISION, INTENT(IN) :: ATDEP
         CHARACTER(LEN=*), INTENT(IN) :: CODE
-        DOUBLE PRECISION, INTENT(IN), OPTIONAL :: DTDEP
         LOGICAL,          INTENT(IN), OPTIONAL :: DOPRINT
         INTEGER,          INTENT(IN), OPTIONAL :: NITERORI
         INTEGER,          INTENT(IN), OPTIONAL :: CONVERGENCE_LEVEL
