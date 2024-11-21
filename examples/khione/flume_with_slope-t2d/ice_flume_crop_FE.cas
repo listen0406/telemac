@@ -1,0 +1,46 @@
+/----------------------------------------------------------------------
+/
+/ Steering file for the thermal and ice processes: KHIONE
+/
+TITLE = 'Thermic process in a box'
+/
+/----------------------------------------------------------------------
+/  FILES
+/----------------------------------------------------------------------
+/
+GEOMETRY FILE             = 'geo_flume_crop.slf'
+BOUNDARY CONDITIONS FILE  = 'geo_flume_crop.cli'
+RESULTS FILE              = 'ice_flume_crop_FE.slf'
+/
+/----------------------------------------------------------------------
+/  GENERAL INFORMATIONS - OUTPUTS
+/----------------------------------------------------------------------
+/
+VARIABLES FOR GRAPHIC PRINTOUTS  = 'F1'
+/
+GRAPHIC PRINTOUT PERIOD          = 2000
+LISTING PRINTOUT PERIOD          = 2000
+/
+/----------------------------------------------------------------------
+/  INITIAL CONDITIONS
+/----------------------------------------------------------------------
+/
+WATER DENSITY = 1000.
+/
+/----------------------------------------------------------------------
+/  CALIBRATION COEFFICIENT FOR HEAT EXCHANGES
+/----------------------------------------------------------------------
+/
+ATMOSPHERE-WATER EXCHANGE MODEL = 0
+SOLAR CONSTANT = 0.
+WATER-AIR HEAT EXCHANGE CONSTANT = -100000.
+WATER-AIR HEAT EXCHANGE COEFFICIENT = 0.
+/SCHEME OPTION FOR ADVECTION OF TRACERS = 1
+/
+/----------------------------------------------------------------------
+/
+SALINITY = NO
+INITIAL FRAZIL CONCENTRATION VALUES = 0.
+PRESCRIBED FRAZIL CONCENTRATION VALUES = 0.
+HEIGHT OF MEASURED WIND = 10.
+MODEL FOR FRAZIL SEEDING = 0
