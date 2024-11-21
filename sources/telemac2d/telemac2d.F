@@ -2,8 +2,7 @@
                     SUBROUTINE TELEMAC2D
 !                   ********************
 !
-     &(PASS,ATDEP,NITER,CODE,DTDEP,NEWTIME,DOPRINT,NITERORI,
-     & CONVERGENCE_LEVEL)
+     &(PASS,ATDEP,NITER,CODE,DOPRINT,NITERORI,CONVERGENCE_LEVEL)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -326,9 +325,6 @@
 !param atdep     [in] starting time when called for coupling
 !param code      [in] calling program (if coupling)
 !param doprint   [in] for overwriting the keyword on listing
-!param dtdep     [in] time step to use when coupling with estel-3d
-!param newtime   [in] are we starting a new time step or just iterating?
-!+                    this is for coupling with estel-3d
 !param niter     [in] number of iterations when called for coupling
 !param pass      [in] -1 : all steps
 !+                     0 : only initialisation
@@ -355,8 +351,6 @@
       USE INTERFACE_KHIONE
       USE GRACESTOP
       USE FRICTION_DEF
-!     MODULE SPECIFIC TO COUPLING WITH ESTEL-3D
-      USE M_COUPLING_ESTEL3D
 !     OIL SPILL MODEL
       USE OILSPILL
 !     ALGAE MODEL
@@ -372,10 +366,6 @@
       INTEGER,          INTENT(IN) :: PASS,NITER
       DOUBLE PRECISION, INTENT(IN) :: ATDEP
       CHARACTER(LEN=*), INTENT(IN) :: CODE
-!     TIME STEP TO USE WHEN COUPLING WITH ESTEL-3D
-      DOUBLE PRECISION, INTENT(IN), OPTIONAL :: DTDEP
-!     ARE WE STARTING A NEW TIME STEP OR JUST ITERATING?
-      LOGICAL,          INTENT(IN), OPTIONAL :: NEWTIME
 !     DO WE WANT TELEMAC2D TO OUTPUT IN THE LISTING OR NOT?
       LOGICAL,          INTENT(IN), OPTIONAL :: DOPRINT
       INTEGER,          INTENT(IN), OPTIONAL :: NITERORI
@@ -539,17 +529,6 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(PASS.EQ.1) THEN
-        IF(CODE(1:7).EQ.'ESTEL3D') THEN
-          AT=ATDEP
-          NIT=NITER
-!         USE THE TIME STEP SPECIFIED BY ESTEL-3D
-          IF(PRESENT(DTDEP)) THEN
-            DT = DTDEP
-            DTCAS = DTDEP
-          ENDIF
-        ENDIF
-      ENDIF
       ! If pass == 2 (writing results only) or pass == 3 (writing restart only)
       IF(PASS.GE.2) GOTO 800
 !
@@ -667,12 +646,7 @@
 !
 ! BACKUP OF UN, VN, HN, TN, AKN AND EPN (THEY ARE IN FN)
 !
-! THIS IS NOT DONE WHEN ITERATING FOR THE COUPLING WITH ESTEL-3D
-      IF(CODE(1:7).EQ.'ESTEL3D'.AND.PRESENT(NEWTIME)) THEN
-        IF(NEWTIME) CALL OS('X=Y     ',X=FN,Y=F)
-      ELSE
-        CALL OS('X=Y     ',X=FN,Y=F)
-      ENDIF
+      CALL OS('X=Y     ',X=FN,Y=F)
 !
 !=======================================================================
 !
@@ -1802,16 +1776,13 @@
 
 800   IF(PASS.EQ.1) RETURN
 !
-      IF(.NOT.ADJO.AND.CODE(1:7).NE.'ESTEL3D') THEN
-        CALL PRERES_TELEMAC2D()
-      ENDIF
+      IF(.NOT.ADJO) CALL PRERES_TELEMAC2D()
 !
 !=======================================================================
 !                      WRITES OUT THE RESTART FILE
 !=======================================================================
 !
-      IF(.NOT.ADJO.AND.CODE(1:7).NE.'ESTEL3D'.AND.
-     &    (PASS.EQ.-1.OR.PASS.EQ.3)) THEN
+      IF(.NOT.ADJO.AND.(PASS.EQ.-1.OR.PASS.EQ.3)) THEN
 !
 !       OUTPUT FOR RESTART
 !
@@ -1856,10 +1827,8 @@
 !                      WRITES OUT THE RESULTS
 !=======================================================================
 !
-      IF(.NOT.ADJO.AND.CODE(1:7).NE.'ESTEL3D') THEN
-!       COMPUTATION OF COMPLEO OUTSIDE PRERES_TELEMAC2D
-        CALL CALC_COMPLEO()
-      ENDIF
+!     COMPUTATION OF COMPLEO OUTSIDE PRERES_TELEMAC2D
+      IF(.NOT.ADJO) CALL CALC_COMPLEO()
 !
       IF(ADJO) THEN
 !
@@ -1873,50 +1842,40 @@
 !
       ELSE
 !
-        IF(CODE(1:7).EQ.'ESTEL3D') THEN
+        ! Keeping in memory the value of leoprd as it will be
+        ! set to 1 by preres_telemac2d on the last time step
+        OLD_LEOPRD = LEOPRD
 !
-!         SAVES THE DEPTH FOR ESTEL3D
-          CALL DEPTH_FILL(H%R)
+!       TIME SERIES FILES
+        IF(YAHIST) THEN
+          CALL OUTHIST('T2D001',T2D_FILES(T2DHI1),AT,NPOIN,1,MAXVAR,
+     &                 SORLEO,VARSOR)
+          CALL OUTHIST('T2D002',T2D_FILES(T2DHI2),AT,NPOIN,1,MAXVAR,
+     &                 SORLEO,VARSOR)
+        ENDIF
 !
-! (NOTE THAT OUTPUTS ARE DONE WITHIN ESTEL3D IN COUPLED MODE)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP',LEO, LT, AT
+        CALL BIEF_DESIMP(T2D_FILES(T2DRES)%FMT,VARSOR,NPOIN,
+     &                   T2D_FILES(T2DRES)%LU,AT,LT,LISPRD,OLD_LEOPRD,
+     &                   SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL,
+     &                   IIMP=IMP,ILEO=LEO,COMPGRAPH=COMPLEO)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP',LEO
 !
-        ELSE
-          ! Keeping in memory the value of leoprd as it will be
-          ! set to 1 by preres_telemac2d on the last time step
-          OLD_LEOPRD = LEOPRD
-!
-!         TIME SERIES FILES
-          IF(YAHIST) THEN
-            CALL OUTHIST('T2D001',T2D_FILES(T2DHI1),AT,NPOIN,1,MAXVAR,
-     &                   SORLEO,VARSOR)
-            CALL OUTHIST('T2D002',T2D_FILES(T2DHI2),AT,NPOIN,1,MAXVAR,
-     &                   SORLEO,VARSOR)
-          ENDIF
-!
-          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP',LEO, LT, AT
-          CALL BIEF_DESIMP(T2D_FILES(T2DRES)%FMT,VARSOR,
-     &            NPOIN,T2D_FILES(T2DRES)%LU,AT,LT,
-     &            LISPRD,OLD_LEOPRD,
-     &            SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL,
-     &            IIMP=IMP,ILEO=LEO,COMPGRAPH=COMPLEO)
-          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP',LEO
-!
-          IF(INCLUS(COUPLING,'KHIONE')) THEN
-            IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT_KHIONE'
-            CALL OUTPUT_KHIONE(
-     &        TITCAS,        ! TITLE
-     &        NPOIN,         ! LOCAL NUMBER OF POINTS
-     &        AT,LT,         ! TIME AND TIME NUMBER
-     &        MESH,
-     &        VARSOR,        ! POINTERS TO TELEMAC VARIABLES
-     &        MARDAT,        ! START DATE
-     &        MARTIM,        ! START TIME
-     &        .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER
-     &        .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
-     &        .TRUE.,        ! WHETEHR TO WRITE THE VARIABLES AT AT
-     &        T)
-            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
-          ENDIF
+        IF(INCLUS(COUPLING,'KHIONE')) THEN
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT_KHIONE'
+          CALL OUTPUT_KHIONE(
+     &      TITCAS,        ! TITLE
+     &      NPOIN,         ! LOCAL NUMBER OF POINTS
+     &      AT,LT,         ! TIME AND TIME NUMBER
+     &      MESH,
+     &      VARSOR,        ! POINTERS TO TELEMAC VARIABLES
+     &      MARDAT,        ! START DATE
+     &      MARTIM,        ! START TIME
+     &      .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER
+     &      .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
+     &      .TRUE.,        ! WHETEHR TO WRITE THE VARIABLES AT AT
+     &      T)
+          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
         ENDIF
 !
 !
