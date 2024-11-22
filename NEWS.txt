@@ -1,6 +1,10 @@
 Latest changes
 ==============
 
+PYTHON: fix a potential crash when using TelemacFile.set_data_on_polygon with
+Python 3.11 due to the removal of the getargspec function from the inspect
+module
+
 STBTEL: integer values to describe open boundaries are now correctly taken from
 the input file when using tracers
 
