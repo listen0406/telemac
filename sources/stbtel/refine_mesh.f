@@ -2,24 +2,42 @@
                         SUBROUTINE REFINE_MESH
 !                       **********************
 !
-     &(RLEVELS,MESHINIT,NNELMAX,NPTFRMAX,NTRAC,EXTEND_LIM,
-     & CORRESP,LIHBOR,LIUBOR,LIVBOR,LITBOR,HBOR,UBOR,VBOR,
-     & CHBORD,TBOR,ATBOR,BTBOR,ZF)
+     & (RLEVELS,MESHINIT,NNELMAX,NPTFRMAX,NTRAC,EXTEND_LIM,CORRESP,
+     &  LIHBOR,LIUBOR,LIVBOR,LITBOR,HBOR,UBOR,VBOR,CHBORD,TBOR,ATBOR,
+     &  BTBOR,ZF)
 !
 !***********************************************************************
-! STBTEL  V7P3
+! STBTEL
 !***********************************************************************
 !
 !brief    Refines RLEVELS times a mesh by successive divisions of
 !         all the triangle elements by four
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CORRESP      |<-->| Array of correspondance between the elements
-!|              |    | of the coarse mesh and those of the fine mesh
-!|              |    | for each refinement level
-!| MESHINIT     |<-->| Initial coarse mesh to be refined
-!| RLEVELS      | -->| Number of refinement levels: each divides by
-!|              |    | four
+!| RLEVELS        |-->| Number of refinement levels: each divides a
+!|                |   | triangle by four
+!| MESHINIT       |<->| Original coarse mesh to refine
+!| NNELMAX        |-->| Maximum number of mesh elements
+!| NPTFRMAX       |-->| Maximum number of boundary points
+!| NTRAC          |-->| Number of tracers
+!| EXTEND_LIM     |-->| If set to true, fills in the boundary conditions
+!|                |   | arrays of the refined mesh based on the data
+!|                |   | from the original mesh
+!| CORRESP        |<->| Table of correspondence between the elements
+!|                |   | of the coarse mesh and those of the fine mesh
+!|                |   | for each refinement level
+!| LIHBOR         |<->| Type of boundary conditions on depth
+!| LIUBOR         |<->| Type of boundary conditions on u
+!| LIVBOR         |<->| Type of boundary conditions on v
+!| LITBOR         |<->| Type of boundary conditions on tracer
+!| HBOR           |<->| Prescribed boundary condition on depth
+!| UBOR           |<->| Prescribed boundary condition on velocity u
+!| VBOR           |<->| Prescribed boundary condition on velocity v
+!| CHBORD         |<->| Friction coefficient at boundary
+!| TBOR           |<->| Prescribed boundary condition on velocity tracer
+!| ATBOR          |<->| Boundary condition coefficient for tracer flux
+!| BTBOR          |<->| Boundary condition coefficient for tracer flux
+!| ZF             |<->| Elevation of bottom
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -32,23 +50,25 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE(BIEF_MESH), INTENT(INOUT) :: MESHINIT
       INTEGER        , INTENT(IN)    :: RLEVELS
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESHINIT
       INTEGER        , INTENT(IN)    :: NNELMAX
-      INTEGER        , INTENT(IN)    :: NTRAC
       INTEGER        , INTENT(IN)    :: NPTFRMAX
+      INTEGER        , INTENT(IN)    :: NTRAC
       LOGICAL        , INTENT(IN)    :: EXTEND_LIM
-      INTEGER, INTENT(INOUT), OPTIONAL:: CORRESP(NNELMAX,RLEVELS)
-      INTEGER,INTENT(INOUT) ,OPTIONAL :: LIHBOR(NPTFRMAX)
-      INTEGER,INTENT(INOUT) ,OPTIONAL :: LIUBOR(NPTFRMAX)
-      INTEGER,INTENT(INOUT) ,OPTIONAL :: LIVBOR(NPTFRMAX)
-      TYPE(BIEF_OBJ),INTENT(INOUT),OPTIONAL :: LITBOR
-      DOUBLE PRECISION,INTENT(INOUT),OPTIONAL:: UBOR(NPTFRMAX,2)
-      DOUBLE PRECISION,INTENT(INOUT),OPTIONAL:: VBOR(NPTFRMAX,2)
-      DOUBLE PRECISION,INTENT(INOUT),OPTIONAL:: HBOR(NPTFRMAX)
-      DOUBLE PRECISION,INTENT(INOUT),OPTIONAL:: CHBORD(NPTFRMAX)
-      TYPE(BIEF_OBJ),INTENT(INOUT),OPTIONAL:: ZF
-      TYPE(BIEF_OBJ),INTENT(INOUT),OPTIONAL:: TBOR,ATBOR,BTBOR
+      INTEGER,INTENT(INOUT), OPTIONAL :: CORRESP(NNELMAX,RLEVELS)
+      INTEGER,INTENT(INOUT), OPTIONAL :: LIHBOR(NPTFRMAX)
+      INTEGER,INTENT(INOUT), OPTIONAL :: LIUBOR(NPTFRMAX)
+      INTEGER,INTENT(INOUT), OPTIONAL :: LIVBOR(NPTFRMAX)
+      INTEGER,INTENT(INOUT), OPTIONAL :: LITBOR(NPTFRMAX)
+      DOUBLE PRECISION, INTENT(INOUT), OPTIONAL :: HBOR(NPTFRMAX)
+      DOUBLE PRECISION, INTENT(INOUT), OPTIONAL :: UBOR(NPTFRMAX,2)
+      DOUBLE PRECISION, INTENT(INOUT), OPTIONAL :: VBOR(NPTFRMAX,2)
+      DOUBLE PRECISION, INTENT(INOUT), OPTIONAL :: CHBORD(NPTFRMAX)
+      DOUBLE PRECISION, INTENT(INOUT), OPTIONAL :: TBOR(NPTFRMAX)
+      DOUBLE PRECISION, INTENT(INOUT), OPTIONAL :: ATBOR(NPTFRMAX)
+      DOUBLE PRECISION, INTENT(INOUT), OPTIONAL :: BTBOR(NPTFRMAX)
+      TYPE(BIEF_OBJ),INTENT(INOUT), OPTIONAL :: ZF
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
