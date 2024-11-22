@@ -2,36 +2,56 @@
                         SUBROUTINE FILL_LIM
 !                       *******************
 !
-     & (NPTFR,NPTFRX,NTRAC,LIHBOR,LIUBOR,LIVBOR,LITBOR,
-     &  HBOR,UBOR,VBOR,CHBORD,TBOR,ATBOR,BTBOR, NBOR, OLD_NBOR, KP1BOR)
+     & (NPTFR,NPTFRX,NTRAC,LIHBOR,LIUBOR,LIVBOR,LITBOR,HBOR,UBOR,VBOR,
+     &  CHBORD,TBOR,ATBOR,BTBOR,NBOR,OLD_NBOR,KP1BOR)
 !
 !***********************************************************************
-! STBTEL  V5P2
+! STBTEL
 !***********************************************************************
 !
-!brief    Fills the boundary conditions arrays based on the
-!+           coarser mesh information
+!brief    Fills in the boundary conditions arrays based on the
+!+        information from the coarsest mesh
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HBOR      | <->| Prescribed depth
-!| LIHBOR    | -->| Type of boundary conditions on depth
-!| LITBOR    | -->| Type of boundary conditions on tracers
-!| LIUBOR    | -->| Type of boundary conditions on velocity
+!| NPTFR          |-->| Number of boundary points of the original mesh
+!| NPTFRX         |-->| Maximum number of boundary points
+!| NTRAC          |-->| Number of tracers
+!| LIHBOR         |<->| Type of boundary conditions on depth
+!| LIUBOR         |<->| Type of boundary conditions on u
+!| LIVBOR         |<->| Type of boundary conditions on v
+!| LITBOR         |<->| Type of boundary conditions on tracer
+!| HBOR           |<->| Prescribed boundary condition on depth
+!| UBOR           |<->| Prescribed boundary condition on velocity u
+!| VBOR           |<->| Prescribed boundary condition on velocity v
+!| CHBORD         |<->| Friction coefficient at boundary
+!| TBOR           |<->| Prescribed boundary condition on velocity tracer
+!| ATBOR          |<->| Boundary condition coefficient for tracer flux
+!| BTBOR          |<->| Boundary condition coefficient for tracer flux
+!| NBOR           |-->| Boundary numbering of the refined mesh
+!| OLD_NBOR       |-->| Boundary numbering of the original mesh
+!| KP1BOR         |-->| Points following and preceding a boundary point
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 
-      INTEGER, INTENT(IN)    :: NPTFR,NPTFRX,NTRAC
-      INTEGER,INTENT(INOUT) :: LIHBOR(NPTFRX),LIUBOR(NPTFRX)
+      INTEGER, INTENT(IN)   :: NPTFR
+      INTEGER, INTENT(IN)   :: NPTFRX
+      INTEGER, INTENT(IN)   :: NTRAC
+      INTEGER,INTENT(INOUT) :: LIHBOR(NPTFRX)
+      INTEGER,INTENT(INOUT) :: LIUBOR(NPTFRX)
       INTEGER,INTENT(INOUT) :: LIVBOR(NPTFRX)
-      TYPE(BIEF_OBJ)  , INTENT(INOUT) :: LITBOR
-      DOUBLE PRECISION, INTENT(INOUT) :: UBOR(NPTFRX,2),VBOR(NPTFRX,2)
+      INTEGER,INTENT(INOUT) :: LITBOR(NPTFRX)
+      DOUBLE PRECISION, INTENT(INOUT) :: UBOR(NPTFRX,2)
+      DOUBLE PRECISION, INTENT(INOUT) :: VBOR(NPTFRX,2)
       DOUBLE PRECISION, INTENT(INOUT) :: HBOR(NPTFRX)
       DOUBLE PRECISION, INTENT(INOUT) :: CHBORD(NPTFRX)
-      TYPE(BIEF_OBJ)  , INTENT(INOUT) :: TBOR, ATBOR, BTBOR
-      INTEGER, INTENT(IN) :: NBOR(NPTFRX), OLD_NBOR(NPTFRX)
+      DOUBLE PRECISION, INTENT(INOUT) :: TBOR(NPTFRX)
+      DOUBLE PRECISION, INTENT(INOUT) :: ATBOR(NPTFRX)
+      DOUBLE PRECISION, INTENT(INOUT) :: BTBOR(NPTFRX)
+      INTEGER, INTENT(IN) :: NBOR(NPTFRX)
+      INTEGER, INTENT(IN) :: OLD_NBOR(NPTFRX)
       INTEGER, INTENT(IN) :: KP1BOR(NPTFRX)
 
       INTEGER I, P1, P2
@@ -52,7 +72,7 @@
 
 
 ! CHECK IF THE NBOR OF THE ORIGINAL MESH HAS THE SAME OREDERING AS
-! THE ONE IN THE REFINE MESH THAT WENT THROUGH RANBO
+! THE ONE IN THE REFINED MESH THAT WENT THROUGH RANBO
       REORDER = .FALSE.
       DO I=1,NPTFR
         IF (OLD_NBOR(I) .NE. NBOR(2*(I-1)+1)) THEN
@@ -98,10 +118,10 @@
       VBOR(1:NPTFR*2:2,2)=VBOR(CONV,2)
 
       IF (NTRAC.GT.0) THEN
-        LITBOR%ADR(1)%P%I(1:NPTFR*2:2)=LITBOR%ADR(1)%P%I(CONV)
-        TBOR%ADR(1)%P%R(1:NPTFR*2:2)=TBOR%ADR(1)%P%R(CONV)
-        ATBOR%ADR(1)%P%R(1:NPTFR*2:2)=ATBOR%ADR(1)%P%R(CONV)
-        BTBOR%ADR(1)%P%R(1:NPTFR*2:2)=BTBOR%ADR(1)%P%R(CONV)
+        LITBOR(1:NPTFR*2:2)=LITBOR(CONV)
+        TBOR(1:NPTFR*2:2)=TBOR(CONV)
+        ATBOR(1:NPTFR*2:2)=ATBOR(CONV)
+        BTBOR(1:NPTFR*2:2)=BTBOR(CONV)
       ENDIF
 !
       DEALLOCATE(CONV)
@@ -117,14 +137,14 @@
      &           LIUBOR(P1)*100  +
      &           LIVBOR(P1)*10
         IF(NTRAC.GT.0) THEN
-          VAL_P1 = VAL_P1 + LITBOR%ADR(1)%P%I(P1)*1
+          VAL_P1 = VAL_P1 + LITBOR(P1)*1
         ENDIF
 
         VAL_P2 = LIHBOR(P2)*1000 +
      &           LIUBOR(P2)*100  +
      &           LIVBOR(P2)*10
         IF(NTRAC.GT.0) THEN
-          VAL_P2 = VAL_P2 + LITBOR%ADR(1)%P%I(P2)*1
+          VAL_P2 = VAL_P2 + LITBOR(P2)*1
         ENDIF
 
 !       IF SAME TYPE ON EACH POINT APPLY THE SAME TYPE
@@ -153,9 +173,9 @@
         VBOR(2*I,2)=VBOR(IDX,2)
 !
         IF(NTRAC.GT.0) THEN
-          LITBOR%ADR(1)%P%I(2*I)=LITBOR%ADR(1)%P%I(IDX)
-          ATBOR%ADR(1)%P%R(2*I)=ATBOR%ADR(1)%P%R(IDX)
-          BTBOR%ADR(1)%P%R(2*I)=BTBOR%ADR(1)%P%R(IDX)
+          LITBOR(2*I)=LITBOR(IDX)
+          ATBOR(2*I)=ATBOR(IDX)
+          BTBOR(2*I)=BTBOR(IDX)
         ENDIF
 !
       ENDDO

@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+STBTEL: integer values to describe open boundaries are now correctly taken from
+the input file when using tracers
+
 MASCARET: implement VnV check_results and add validation documentation for all
 test cases
 

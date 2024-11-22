@@ -312,9 +312,11 @@
           IF(RLEVEL.EQ.RLEVELS+1) EXIT
           CALL REFINE_MESH(1,MESH,MESH%NELMAX,MESH%NPTFRX,
      &                     NTRAC,.TRUE.,LIHBOR=LIHBOR%I,LIUBOR=LIUBOR%I,
-     &                     LIVBOR=LIVBOR%I,LITBOR=LITBOR,HBOR=HBOR%R,
-     &                     UBOR=UBOR%R,VBOR=VBOR%R,CHBORD=CHBORD%R,
-     &                     TBOR=TBOR,ATBOR=ATBOR,BTBOR=BTBOR,ZF=ZF)
+     &                     LIVBOR=LIVBOR%I,LITBOR=LITBOR%ADR(1)%P%I,
+     &                     HBOR=HBOR%R,UBOR=UBOR%R,VBOR=VBOR%R,
+     &                     CHBORD=CHBORD%R,TBOR=TBOR%ADR(1)%P%R,
+     &                     ATBOR=ATBOR%ADR(1)%P%R,
+     &                     BTBOR=BTBOR%ADR(1)%P%R,ZF=ZF)
 !         NEW SIZES OF ARRAYS
           !CALL DEALL_TELEMAC2D(DEALL_LECDON=.FALSE.)
           CALL POINT_TELEMAC2D
