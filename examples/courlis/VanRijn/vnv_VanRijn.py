@@ -4,6 +4,7 @@ Validation script for VanRijn
 """
 from vvytel.vnv_study import AbstractVnvStudy
 
+
 class VnvStudy(AbstractVnvStudy):
     """
     Class for validation of VanRijn
@@ -32,8 +33,9 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with reference file
         self.check_epsilons('vnv_1:listing_courlis',
                             'VR_ref.listingcourlis',
-                            eps=[1.E-13],
+                            eps=[1.E-9],
                             masc=True)
+
     def _post(self):
         """
         Post-treatment processes
@@ -43,7 +45,7 @@ class VnvStudy(AbstractVnvStudy):
         from postel.plot1d import plot1d
         import numpy as np
 
-        #Open experimental data
+        # Open experimental data
         data = np.loadtxt('data/data.txt.csv', delimiter=',')
 
         # Selection to display

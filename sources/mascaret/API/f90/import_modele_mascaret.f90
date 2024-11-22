@@ -703,8 +703,6 @@
             Modele%CF2                  , & ! Strickler majeur
             Modele%PresenceZoneStockage , & ! Presence de zone de stockage
             Modele%LoiFrottement        , & ! Loi de frottement utilisee
-            Modele%OptionCourlis               , & ! Activation de Courlis
-            varsed                      , & ! Courlis : profil evolution
             TempsInitial                , & ! Courlis
             Erreur               )
 

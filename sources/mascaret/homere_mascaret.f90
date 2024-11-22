@@ -1976,8 +1976,6 @@ program HOMERE_MASCARET
            CF2                  , & ! Strickler majeur
            PresenceZoneStockage , & ! Presence de zone de stockage
            LoiFrottement        , & ! Loi de frottement utilisee
-           OptionCourlis        , & ! Activation Courlis
-           varsed               , & ! Courlis : profil evolution
            TempsInitial         , & ! Courlis
            Erreur               )
 

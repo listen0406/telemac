@@ -162,7 +162,6 @@ subroutine  PLANIM         ( &
    ! variable sedimentaire
    real(DOUBLE)    , dimension(:), pointer :: varsed
    logical, intent(in  ) :: OptionCourlis
-   logical :: condition_courlis
 
    !.. External Calls ..
    !.. Intrinsic Functions ..
@@ -291,20 +290,19 @@ subroutine  PLANIM         ( &
       ! Courlis
       Pmc = 0.D0  ! PU2017: Initialisation Perimetre mouille cumule
 
-      !Zold = Profil(iprof)%ZRef
-
-      if(optionCourlis .AND. clipping_option) then
-        ! critere de variation sedimentaire
-        Hthres = fracH*(myZsl(iprof)-Profil(iprof)%ZRef)
-        condition_courlis = abs(varsed(iprof)) > Hthres
-      else if (optionCourlis) then
-        condition_courlis = abs(varsed(iprof)) > absolute_clip
-      else
-        condition_courlis = .false.
-     endif;
+      Profil(iprof)%planim_required = .false.
+      if(optionCourlis) then
+        if (clipping_option) then
+          ! critere de variation sedimentaire
+          Hthres = fracH*(myZsl(iprof)-Profil(iprof)%ZRef)
+          Profil(iprof)%planim_required = abs(varsed(iprof)) > Hthres
+        else
+          Profil(iprof)%planim_required = abs(varsed(iprof)) > absolute_clip
+        end if
+     endif
 
      IF(PROF_EVOL%OPT == PROF_EVOL_SIMP &
-        .AND. Temps > TempsInitial .AND. condition_courlis) THEN
+        .AND. Temps > TempsInitial .AND. Profil(iprof)%planim_required) THEN
         CALL PROF_EVOL%PLANIM(IPROF, PROFILPLAN)
         varsed(iprof) = 0.0
         CYCLE Boucle_profil
@@ -318,7 +316,7 @@ subroutine  PLANIM         ( &
       abs_abs  = Profil(iprof)%AbsAbs
       abs_rel  = Profil(iprof)%AbsRel
 
-      if ( Temps .EQ. TempsInitial .OR. condition_courlis) then
+      if ( Temps .EQ. TempsInitial .OR. Profil(iprof)%planim_required) then
 
         if(associated(varsed)) then
           varsed(iprof) = 0.0
