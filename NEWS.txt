@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-3D/GAIA: fix mass conservation of tracers when bottom evolution
+if coupling TELEMAC-3D with GAIA
+
 PYTHON: fix a potential crash when using TelemacFile.set_data_on_polygon with
 Python 3.11 due to the removal of the getargspec function from the inspect
 module
