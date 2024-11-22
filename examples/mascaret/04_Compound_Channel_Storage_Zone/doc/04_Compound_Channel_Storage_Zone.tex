@@ -1,0 +1,128 @@
+\chapter{Compound Channel with Storage Zone}
+
+%--------------------------------------------------------------------------------------------------
+\section{Purpose}
+This test case aims to validate the steady-state kernel, SARAP, in a rectangular channel with a composite bed (including low and high flow channels) and a storage zone. The test evaluates the accuracy of the model in simulating flow distribution and dynamics in such a channel configuration.
+
+%--------------------------------------------------------------------------------------------------
+\section{Description}
+\subsection*{Geometry}
+
+The simulation is conducted in a flat rectangular channel with a length of $4990~\mathrm{m}$, and a constant width of $1~\mathrm{m}$. \\
+The geometry is defined by 2 cross section located at $X = 0~\mathrm{m}$ and $X = 4990~\mathrm{m}$. The channel is divided into a low flow channel, a high flow channel, and a storage zone, as illustrated in Figure \ref{mascaret:test4:geometry}.
+
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}
+		% Axes
+		\draw[thick] (0,0) -- (10,0);
+		\draw[thick] (0,0) -- (0,2);
+		\draw[thick] (10,0) -- (10,2); 
+		
+		 % Labels
+		\node at (0, -0.2) {0};
+		\node at (5, -0.2) {0,5}; % Ajuste la position de l'étiquette 0,5
+		\node at (8, -0.2) {0,8}; % Ajuste la position de l'étiquette 0,8
+		\node at (10, -0.2) {1}; % Ajuste la position de l'étiquette 1
+		
+		% Lit mineur
+		\draw[thick, ->] (0.2,1.2) -- (5,1.2); % Ajuste la position de la flèche lit mineur
+		\draw[thick, <-] (0,1.2) -- (4.8,1.2); % Ajuste la position de la flèche lit mineur
+		\node at (2.5, 1.4) {low flow channel}; % Ajuste la position du texte lit mineur
+		
+		% Lit majeur
+		\draw[thick, ->] (5.2,0.8) -- (8,0.8); % Ajuste la position de la flèche lit majeur
+		\draw[thick, <-] (5,0.8) -- (7.8,0.8); % Ajuste la position de la flèche lit majeur
+		\node at (6.5, 1) {high flow channel}; % Ajuste la position du texte lit majeur
+		 
+		% Stockage
+		\draw[thick, ->] (8.2,1.2) -- (10,1.2); % Ajuste la position de la flèche lit majeur
+		\draw[thick, <-] (8,01.2) -- (9.8,1.2); % Ajuste la position de la flèche lit majeur
+		\node at (9.0, 1.4) {storage zone}; % Ajuste la position du texte lit majeur
+		
+		% Ligne pointillée au centre
+		\draw[dashed] (5, 0) -- (5, 2); % Ajuste la position de la ligne pointillée
+		\draw[dashed] (8, 0) -- (8, 2); % Ajuste la position de la ligne pointillée 
+	\end{tikzpicture}
+	\caption{Diagram of channel geometry with low flow channel, hight flow channel, and the storage zone.}
+	\label{mascaret:test4:geometry}
+\end{figure}
+
+\subsection*{Initial condition}
+No initial conditions are required for the steady-state kernel.
+
+\subsection*{Boundary condition}
+Upstream: Constant discharge, $Q = 1~\mathrm{m^{3}.s^{-1}}$.\\
+Downstream: Constant water level, $H = 1~\mathrm{m}$.
+
+\subsection*{Physical parameters}
+Strickler coefficients:
+\begin{itemize} 
+	\item Low flow channel: $K_m = 90~\mathrm{m^{1/3}.s^{-1}}$
+	\item High flow channel: $K_M = 20~\mathrm{m^{1/3}.s^{-1}}$
+\end{itemize}
+The Debord model is used for flow distribution. There is no friction on the vertical walls.
+
+\subsection*{Numerical parameters}
+The mesh is define with a uniform spatial step of $ 10~\mathrm{m}$.\\
+The vertical discretization of the cross-section is uniform across the domain and set at $10~\mathrm{m}$.
+
+No time step parameters for the steady kernel (not requested).
+
+%--------------------------------------------------------------------------------------------------
+\section{Results}
+
+\subsection*{Analytic Solution with Debord Model}
+The Debord model calculates the flow distribution between the low and high flow channels using the following equations:
+\begin{subequations}
+	\begin{align}
+		Q_{m}=\frac{Q}{1+\eta}\\
+		Q_{M}=Q-Q_{m}
+	\end{align}
+\end{subequations}
+
+Where:
+
+\begin{align}
+	\eta =\frac{DEB_m}{DEB_M}
+\end{align}
+
+The generalized conveyances are defined as:
+\begin{align}
+	D_{mg}=K_{m}AL_{m}h^{5/3}
+\end{align}
+
+\begin{align}
+	D_{Mg}=K_{M}L_{M}\sqrt{1+\frac{L_m}{L_M}\left(1-A^2\right)}
+\end{align}
+
+whith
+
+\begin{align}
+	A=0.9\left(\frac {K_{M}}{K_{m}}\right)^{1/6}
+\end{align}
+
+Numerical application provides the flow distribution as follows:
+\begin{subequations}
+	\begin{align}
+		Q_{M} = 0.2056~\mathrm{m^3.s^{-1}}\\
+		Q_{m} = 0.7944~\mathrm{m^3.s^{-1}}.
+	\end{align}
+\end{subequations}
+
+\subsection*{Validation}
+The computed discharges closely match the analytical values (Table \ref{mascaret:test4:comparaison}). Storage zones, while influencing the flow by extracting or returning water, do not affect the energy balance, and thus have no impact on steady-state calculations.
+
+\begin{table}[H]
+	\begin{center}
+		\caption{Comparison of computed and analytical flow discharges.}
+		\label{mascaret:test4:comparaison}
+		\begin{tabular}{c|c|c|c}
+			\InputIfFileExists{../img/comparaison.txt}{}{}{}{}{}\\
+		\end{tabular}
+	\end{center}
+\end{table}
+
+%--------------------------------------------------------------------------------------------------
+\section*{Conclusion}
+The steady-state kernel SARAP accurately simulates the distribution of flow between the low and high flow channels as predicted by the Debord model. The results confirm the effectiveness of the \mascaret software in modeling flow dynamics in composite channels with storage zones.

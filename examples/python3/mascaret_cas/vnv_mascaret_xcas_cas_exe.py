@@ -36,7 +36,7 @@ class VnvStudy(AbstractVnvStudy):
         xcas_files.append(os.path.join(CFGS.get_root(), "examples",
                                        "courlis", "Garonne", "hydro_Torr.xcas"))
         xcas_files.append(os.path.join(CFGS.get_root(), "examples",
-                                       "mascaret", "Test23", "mascaret.xcas"))
+                                       "mascaret", "23_Dam_Break", "mascaret.xcas"))
         xcas_files.append(os.path.join(CFGS.get_root(), "examples",
                                        "mascaret", "Test_Tracer", "thermic.xcas"))
 
