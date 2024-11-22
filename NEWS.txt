@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+MASCARET: add vnv checkout and validation documentation of mascaret's test cases
+
 TELEMAC-2D/TELEMAC-3D/WAQTEL: fix inconsistent units for pressure
 New keyword PRESSURE UNIT in TELEMAC-2D and TELEMAC-3D dictionaries
 (default = 1 for Pa/SI, other choice 2 for hPa)
@@ -22,6 +24,7 @@ volumes resolution method.
 
 ARTEMIS: fix when AUTOMATIC TETAP CALCULATION is true. The wave angle at the
 boundary is changed to the angle of the incoming wave.
+>>>>>>> NEWS.txt
 
 TELEMAC-2D/TELEMAC-3D/TOMAWAC/GAIA: computation now crashes with
 time series files if output point outside the domain

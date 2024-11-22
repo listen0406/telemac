@@ -24,7 +24,8 @@ from utils.exceptions import TelemacException
 from utils.files import is_newer
 
 PATHNODE_EXCEPTION = \
-        ['parametresCas/parametresGeometrieReseau/extrLibres/num']
+    ['parametresCas/parametresGeometrieReseau/extrLibres/num']
+
 
 def convert_text(text):
     """
@@ -47,16 +48,18 @@ def convert_text(text):
 
     return text
 
+
 class MascaretCas():
     """
     Class to hanlde a Mascaret steering file
     """
+
     def __init__(self,
-            file_name,
-            dico_file=None,
-            access='r',
-            check_files=True,
-            convert_xcas=False):
+                 file_name,
+                 dico_file=None,
+                 access='r',
+                 check_files=True,
+                 convert_xcas=False):
         """
         Init of the class
 
@@ -106,13 +109,13 @@ class MascaretCas():
             if convert_xcas and self.dico_filename is not None:
                 # Convert xcas into TelemacCase
                 self.cas_filename = \
-                        self.file_name.split('.')[0].strip() + ".cas"
+                    self.file_name.split('.')[0].strip() + ".cas"
 
                 self.case = TelemacCas(
-                        self.cas_filename,
-                        self.dico_filename,
-                        access='w',
-                        check_files=self.check_files)
+                    self.cas_filename,
+                    self.dico_filename,
+                    access='w',
+                    check_files=self.check_files)
 
                 self.case.lang = 'en'
                 self.convert_xcas_telcase()
@@ -126,10 +129,10 @@ class MascaretCas():
         elif self.file_type == 'cas':
             self.cas_filename = self.file_name
             self.case = TelemacCas(
-                    self.cas_filename,
-                    self.dico_filename,
-                    access='r',
-                    check_files=False)
+                self.cas_filename,
+                self.dico_filename,
+                access='r',
+                check_files=False)
 
     def _parse_xcas(self):
         """
@@ -138,14 +141,14 @@ class MascaretCas():
         tree = ET.parse(self.file_name)
         self.root = tree.getroot()
         self.parent_map = dict(
-                (c, p) for p in self.root.iter() for c in p)
+            (c, p) for p in self.root.iter() for c in p)
 
     def _get_pathnode(self, node):
         """
         get pathnode of an xml tag
         """
         return self._get_pathnode(self.parent_map[node]) \
-                + '/' + node.tag if node in self.parent_map else ''
+            + '/' + node.tag if node in self.parent_map else ''
 
     def convert_xcas_telcase(self, lang='en'):
         """
@@ -192,10 +195,10 @@ class MascaretCas():
                         dynamic_keywords_dict[pathnode_elem]))
                     self.dico.data[keyword] =\
                         {
-                         'TYPE' : gen_dico['TYPE'],
-                         'RUBRIQUE' : rubrique,
-                         'RUBRIQUE1' : rubrique1,
-                         }
+                        'TYPE': gen_dico['TYPE'],
+                        'RUBRIQUE': rubrique,
+                        'RUBRIQUE1': rubrique1,
+                    }
                     self.dico.gb2fr[keyword] = keyword_fr
                     self.case.dico = self.dico
 
@@ -260,11 +263,11 @@ class MascaretCas():
             xcas_filename = self.xcas_filename
 
         if self.case != None:
-            #first section of xml file ==> "fichierCas"
+            # first section of xml file ==> "fichierCas"
             root = ET.Element('fichierCas')
-            #Second section of xml file ==>> "parametreCas"
+            # Second section of xml file ==>> "parametreCas"
             case_param = ET.SubElement(root, 'parametresCas')
-            #building tree
+            # building tree
             tree = ET.ElementTree(root)
 
             allocated_dict = OrderedDict()
@@ -285,11 +288,12 @@ class MascaretCas():
                     else:
                         values = [value]
                     end_path = self.dico.data[key]['PATHNODE'].replace(
-                            ' ', '').replace(
-                                    self.dico.data[key_alloc]['ALLOCATE'], '')
+                        ' ', '').replace(
+                        self.dico.data[key_alloc]['ALLOCATE'], '')
                     if end_path == '':
                         end_path = \
-                            self.dico.data[key_alloc]['ALLOCATE'].split('/')[-1]
+                            self.dico.data[key_alloc]['ALLOCATE'].split(
+                                '/')[-1]
                     if end_path[0] == '/':
                         end_path = end_path[1:]
 
@@ -298,10 +302,10 @@ class MascaretCas():
                         if num_key_alloc not in allocated_dict:
                             allocated_dict[num_key_alloc] = OrderedDict()
                             allocated_dict[num_key_alloc]['item'] = \
-                                    self.dico.data[key_alloc]['ALLOCATE']
+                                self.dico.data[key_alloc]['ALLOCATE']
 
                         allocated_dict[num_key_alloc][end_path] = \
-                                " ".join(str(v) for v in val)
+                            " ".join(str(v) for v in val)
 
                     value = " ".join(str(val) for val in values[0])
 
@@ -312,11 +316,12 @@ class MascaretCas():
                     else:
                         value = str(value)
                     end_path = self.dico.data[key]['PATHNODE'].replace(
-                            ' ', '').replace(
-                                    self.dico.data[key_alloc]['ALLOCATE'], '')
+                        ' ', '').replace(
+                        self.dico.data[key_alloc]['ALLOCATE'], '')
                     if end_path == '':
                         end_path = \
-                            self.dico.data[key_alloc]['ALLOCATE'].split('/')[-1]
+                            self.dico.data[key_alloc]['ALLOCATE'].split(
+                                '/')[-1]
                     if end_path[0] == '/':
                         end_path = end_path[1:]
 
@@ -328,10 +333,10 @@ class MascaretCas():
                             if num_key_alloc not in allocated_dict:
                                 allocated_dict[num_key_alloc] = OrderedDict()
                                 allocated_dict[num_key_alloc]['item'] = \
-                                        self.dico.data[key_alloc]['ALLOCATE']
+                                    self.dico.data[key_alloc]['ALLOCATE']
 
                             allocated_dict[num_key_alloc][end_path] = \
-                                    value[i + 1]
+                                value[i + 1]
 
                     value = value[0]
 
@@ -351,7 +356,7 @@ class MascaretCas():
                     path += "".join(sect + "/")
                     if tree.findall(".//" + path[:-1]) == []:
                         ET.SubElement(
-                                tree.findall(".//" + previous_path)[0], sect)
+                            tree.findall(".//" + previous_path)[0], sect)
 
                     previous_path = path[:-1]
 
@@ -418,7 +423,7 @@ class MascaretCas():
                 ('tracer_meteo', 'parametresTraceur/parametresNumeriquesQualiteEau/fichMeteoTracer'),
                 ('tracer_loi', 'parametresTraceur/parametresLoisTraceur/loisTracer/structureSParametresLoiTraceur/fichier'),
                 ('', 'parametresGeneraux/fichierMotCleCourlis'),
-                ]
+            ]
 
             for ftype, key in in_files:
                 val = self.get(key)
@@ -436,25 +441,26 @@ class MascaretCas():
                 ('res', 'parametresImpressionResultats/resultats/fichResultat'),
                 ('res_casier', 'parametresImpressionResultats/casier/resultatCasier'),
                 ('res_liaison', 'parametresImpressionResultats/casier/resultatLiaison'),
-               # ('', 'parametresImpressionResultats/fichReprise/fichRepriseEcr'),
-                ('tracer_listing', 'parametresTraceur/parametresImpressionTraceur/fichListTracer'),
+                # ('', 'parametresImpressionResultats/fichReprise/fichRepriseEcr'),
+                ('tracer_listing',
+                 'parametresTraceur/parametresImpressionTraceur/fichListTracer'),
                 ('tracer_res', 'parametresTraceur/parametresImpressionTraceur/fichResultTracer'),
-                ]
+            ]
             for ftype, key in out_files:
                 val = self.get(key)
                 if val is not None:
                     if isinstance(val, list):
                         for ffile in val:
-                            self.out_files[ffile] = ftype
+                            self.out_files[ftype] = ffile
                     else:
-                        self.out_files[val] = ftype
+                        self.out_files[ftype] = val
 
             # Handle courlis
-            #TODO: adapt this part when Courlis parameters will be in xcas file
+            # TODO: adapt this part when Courlis parameters will be in xcas file
             val = self.get('parametresGeneraux/optionCourlis')
             if val is not None:
                 courlis_cas_file = path.join(path.dirname(self.file_name),
-                        self.get('parametresGeneraux/fichierMotCleCourlis'))
+                                             self.get('parametresGeneraux/fichierMotCleCourlis'))
 
                 cas = TelemacCas(courlis_cas_file,
                                  self.dico_filename,
@@ -464,12 +470,13 @@ class MascaretCas():
                 geo_courlis = cas.get('FICHIER DE GEOMETRIE COURLIS')
                 self.in_files[geo_courlis] = 'geoC'
 
-                #TODO: Add outputfiles as well
+                # TODO: Add outputfiles as well
                 listing_courlis = cas.get('FICHIER LISTING COURLIS')
-		#TODO: inversed key comparing above ==> change
+                # TODO: inversed key comparing above ==> change
                 self.out_files['listing_courlis'] = listing_courlis
 
-                xlim_courlis = cas.get("FICHIER POUR LES COTES D'EROSION IMPOSEES")
+                xlim_courlis = cas.get(
+                    "FICHIER POUR LES COTES D'EROSION IMPOSEES")
                 self.in_files[xlim_courlis] = 'xlim'
 
             if self.check_files:
@@ -482,35 +489,38 @@ class MascaretCas():
             self.case._set_io_files()
 
             if self.case.get('COURLIS OPTION'):
-                 courlis_case_filename = path.join(path.dirname(self.file_name),
-                         self.case.get('KEYWORD FILE FOR COURLIS'))
-                 #check files is set to False because there is still three
-                 #Mascaret keywords in Courlis case file
-                 self.courlis_case = TelemacCas(courlis_case_filename,
-                                                self.dico_filename,
-                                                access='r',
-                                                check_files=False)
+                courlis_case_filename = path.join(path.dirname(self.file_name),
+                                                  self.case.get('KEYWORD FILE FOR COURLIS'))
+                # check files is set to False because there is still three
+                # Mascaret keywords in Courlis case file
+                self.courlis_case = TelemacCas(courlis_case_filename,
+                                               self.dico_filename,
+                                               access='r',
+                                               check_files=False)
 
-                 keys_to_del = ['FICHIER DES MOT-CLES',
-                                'PROGRAMME PRINCIPAL',
-                                'FICHIER DE GEOMETRIE']
-                 for key in keys_to_del:
-                     self.courlis_case.values.pop(key, None)
+                keys_to_del = ['FICHIER DES MOT-CLES',
+                               'PROGRAMME PRINCIPAL',
+                               'FICHIER DE GEOMETRIE']
+                for key in keys_to_del:
+                    self.courlis_case.values.pop(key, None)
 
-                 self.courlis_case._set_io_files()
+                self.courlis_case._set_io_files()
 
             self.in_files = self.case.in_files
             self.out_files = self.case.out_files
             if len(self.out_files) != 0:
                 val = self.get('parametresGeneraux/optionCourlis')
                 if val is not None:
-                    casfile = self.get('parametresGeneraux/fichierMotCleCourlis')
+                    casfile = self.get(
+                        'parametresGeneraux/fichierMotCleCourlis')
                     dicofile = path.join(CFGS.get_root(), "sources", "mascaret", "data",
-                                     "dico_Courlis.txt")
+                                         "dico_Courlis.txt")
                     casfile = self.root_file + casfile
                     cas = TelemacCas(casfile, dicofile)
-                    self.in_files['FICHIER DE GEOMETRIE COURLIS'] = cas.get('FICHIER DE GEOMETRIE COURLIS')
-                    self.out_files['listing_courlis'] = cas.get('FICHIER LISTING COURLIS')
+                    self.in_files['FICHIER DE GEOMETRIE COURLIS'] = cas.get(
+                        'FICHIER DE GEOMETRIE COURLIS')
+                    self.out_files['listing_courlis'] = cas.get(
+                        'FICHIER LISTING COURLIS')
 
     def get(self, key, convert=True):
         """
@@ -585,7 +595,8 @@ class MascaretCas():
                         print(f"Copying {src} -> {dir_path}")
                 if self.cas_filename is not None:
                     src = self.cas_filename
-                    dest = path.join(dir_path, path.basename(self.cas_filename))
+                    dest = path.join(
+                        dir_path, path.basename(self.cas_filename))
                     if is_newer(src, dest):
                         shutil.copy2(src, dest)
                         if verbose:
@@ -594,13 +605,12 @@ class MascaretCas():
         else:
 
             self.case.copy_cas_files(
-                    dir_path,
-                    verbose=verbose,
-                    copy_cas_file=copy_cas_file)
+                dir_path,
+                verbose=verbose,
+                copy_cas_file=copy_cas_file)
 
             if self.courlis_case is not None:
                 self.courlis_case.copy_cas_files(
-                        dir_path,
-                        verbose=verbose,
-                        copy_cas_file=copy_cas_file)
-
+                    dir_path,
+                    verbose=verbose,
+                    copy_cas_file=copy_cas_file)

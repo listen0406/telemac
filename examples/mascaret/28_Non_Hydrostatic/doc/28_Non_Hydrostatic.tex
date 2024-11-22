@@ -13,47 +13,47 @@ These secondary waves appear during a sudden variation of flow in a channel and 
 %--------------------------------------------------------------------------------------------------
 \section{Description}
 
-\subsection{Geometry}
+\subsection*{Geometry}
 
-The domain is a rectangular channel of $30\ m$ long and $40\ cm$ width with a slope of $4\%$ .
+The domain is a rectangular channel of $30~\mathrm{m}$ long and $40~\mathrm{cm}$ width with a slope of $4\%$ .
 
-\subsection{Initial condition}
+\subsection*{Initial condition}
 
-The steady state corresponding to the normal height $h_n = 0.2 m$
+The steady state corresponding to the normal height $h_n = 0.2~\mathrm{m}$
 
-\subsection{Boundary condition}
+\subsection*{Boundary condition}
 
-A constant discharge upstream : $ Q = 0.035\ m^{3}.s^{-1} $
+A constant discharge upstream : $Q = 0.035~\mathrm{m^{3}.s^{-1}}$
 
-A hydrograph to simulate a flow trigger downstream on a very short time, from $ Q = 0.035\ m^{3}.s^{-1} $ to $ Q = 0\ m^{3}.s^{-1} $ in $ 0.07\ s $
+A hydrograph to simulate a flow trigger downstream on a very short time, from $Q = 0.035~\mathrm{m^{3}.s^{-1}}$ to $Q = 0~\mathrm{m^{3}.s^{-1}}$ in $0.07~\mathrm{s}$
 
 
-\subsection{Physical parameters}
+\subsection*{Physical parameters}
 
 The roughness coefficient is chosen so that the normal height is $h_n = 0.2\ m$ hence a value $K = 102\ m^{1/3}.s^{-1}$ (application of the Strickler formula).
 
-\subsection{Numerical parameters}
+\subsection*{Numerical parameters}
 
-The mesh is define with a space step of $5\ cm$.
+The mesh is define with a space step of $5~\mathrm{cm}$.
 
-The vertical discretization of the Cross Sections is homogeneous and equal to $1\ cm$.
+The vertical discretization of the Cross Sections is homogeneous and equal to $1~\mathrm{cm}$.
 
-The simulation time is set to $6\ s$.
+The simulation time is set to $6~\mathrm{s}$.
 
 The time step is variable with a wishes Courant number of $0.8$.
 
-The initial time step is chosen to $0.01\ s$.
+The initial time step is chosen to $0.01~\mathrm{s}$.
 
 %--------------------------------------------------------------------------------------------------
 \section{Results}
 
-The evolution in time of the water level with and without take in account the non-hydrostatic terms and the comparison to experimental measurements at $2\ m$ of the downstream limit of the domain is presented on figure \ref{mascaret:nonhydro:evol}.
+The evolution in time of the water level with and without take in account the non-hydrostatic terms and the comparison to experimental measurements at $2~\mathrm{m}$ of the downstream limit of the domain is presented on figure \ref{mascaret:nonhydro:evol}.
 
 \begin{figure}[H]
-\centering
-\includegraphicsmaybe{[width=\textwidth]}{../img/evol.png}
-\caption{Water level evolution at $x = 28 m$}
-\label{mascaret:nonhydro:evol}
+	\centering
+	\includegraphicsmaybe{[width=0.75\textwidth]}{../img/evol.png}
+	\caption{Water level evolution at $X = 28~\mathrm{m}$}
+	\label{mascaret:nonhydro:evol}
 \end{figure}
 
 %--------------------------------------------------------------------------------------------------
