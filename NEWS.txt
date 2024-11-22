@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+COURLIS: fix an error in planma which induces no updates of transcritical
+variables (MASCARET kernel) with profiles evolution
+
 TELEMAC-3D/GAIA: fix mass conservation of tracers when bottom evolution
 if coupling TELEMAC-3D with GAIA
 

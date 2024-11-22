@@ -431,8 +431,6 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
             Modele%CF2                  , & ! Strickler majeur
             Modele%PresenceZoneStockage , & ! Presence de zone de stockage
             Modele%LoiFrottement        , & ! Loi de frottement utilisee
-            Modele%OptionCourlis               , & ! Activation Courlis
-            varsed                      , & ! Courlis : profil evolution
             TempsInitial                , & ! Courlis
             Erreur               )
       if (Erreur%Numero /= 0) then
