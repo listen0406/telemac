@@ -3,10 +3,12 @@
 Validation script for test7
 """
 from os import path
-import numpy as np
+
 import matplotlib.pyplot as plt
-from vvytel.vnv_study import AbstractVnvStudy
+import numpy as np
+
 from postel.plot1d import plot1d
+from vvytel.vnv_study import AbstractVnvStudy
 
 
 class VnvStudy(AbstractVnvStudy):
@@ -103,7 +105,7 @@ class VnvStudy(AbstractVnvStudy):
                x_label='Abscissae [m]',
                y_label='Water level [m]',
                linestyle='-.', linewidth=2,
-               marker='none',
+               marker='None',
                color='g',
                )
         plot1d(axe, x_sarap, cote_sarap,
@@ -111,7 +113,7 @@ class VnvStudy(AbstractVnvStudy):
                x_label='Abscissae [m]',
                y_label='Water level [m]',
                linestyle='--', linewidth=3,
-               marker='none',
+               marker='None',
                color='r',
                )
         plot1d(axe, x_rezo, cote_rezo,
@@ -119,7 +121,7 @@ class VnvStudy(AbstractVnvStudy):
                x_label='Abscissae [m]',
                y_label='Water level [m]',
                linestyle=':', linewidth=3,
-               marker='none',
+               marker='None',
                color='b',
                )
         axe.legend()

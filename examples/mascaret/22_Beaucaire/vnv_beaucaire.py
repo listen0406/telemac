@@ -3,9 +3,11 @@
 Validation script for test22
 """
 from os import path
+
 import matplotlib.pyplot as plt
-from vvytel.vnv_study import AbstractVnvStudy
+
 from postel.plot1d import plot1d
+from vvytel.vnv_study import AbstractVnvStudy
 
 
 class VnvStudy(AbstractVnvStudy):
@@ -100,7 +102,7 @@ class VnvStudy(AbstractVnvStudy):
                plot_label='Transcritical Explicit (Nc=0.8)',
                x_label='Abscissae [m]',
                y_label='Water level [m]',
-               linestyle='none', marker='+',
+               linestyle='None', marker='+',
                color='b',
                )
         axe.legend()
@@ -123,7 +125,7 @@ class VnvStudy(AbstractVnvStudy):
                plot_label='Transcritical $Q_{total}$',
                x_label='Abscissae [m]',
                y_label='Q [m3/s]',
-               linestyle='-.', marker='none',
+               linestyle='-.', marker='None',
                color='b',
                )
         plot1d(axe, x_masc, qm_masc,
