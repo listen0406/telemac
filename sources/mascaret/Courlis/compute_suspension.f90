@@ -42,7 +42,6 @@ Subroutine compute_suspension (  &
      LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
      LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
      CalcSable      ,  & ! choix du calcul avec sable
-     tau_option     ,  & ! formule de calcul de la contrainte
      depot_implicite,  & ! ML: schema implicite pour le depot
      Erreur         )
 
@@ -121,7 +120,7 @@ Subroutine compute_suspension (  &
 
   ! Variables d'entree
   real(DOUBLE)             :: TempsCourlis, DtCourlis
-  logical                  :: CalcSable, tau_option, depot_implicite
+  logical                  :: CalcSable, depot_implicite
 
   real(DOUBLE)    , dimension(:) , intent(in   ) :: Zsurf1, Sm0, Sm1, Pm1
   real(DOUBLE)                   , intent(in   ) :: LimiteSable
@@ -340,11 +339,9 @@ endif
     LimiteDepotD  ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
     LimiteSable   ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
     CalcSable     ,  & ! choix calcul avec sable
-    tau_option    ,  & ! formule de calcul de la contrainte
     depot_implicite, & ! ML: schema implicite pour le depot
     ConsConv(1)    ,  & ! constantes de la convection
     Erreur        )
-
 
   If (Erreur%Numero /= 0) Then
     return

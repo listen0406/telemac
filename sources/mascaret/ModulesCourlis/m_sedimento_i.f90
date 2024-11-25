@@ -31,7 +31,6 @@ Subroutine Sedimento  (  &
   LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
   LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
   CalcSable      ,  & ! choix calcul avec sable
-  tau_option     ,  & ! formule de calcul de la contrainte
   depot_implicite,  & ! ML: schema implicite pour le depot
   ConsConv       ,  & ! constantes de la convection
   Erreur         )
@@ -77,7 +76,7 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   real(DOUBLE)        :: Dt
   integer, intent(in) :: NbProfil
   integer, intent(in) :: NbCouche
-  logical             :: CalcSable, tau_option, depot_implicite
+  logical             :: CalcSable, depot_implicite
 
   type(COUCHE_T),         dimension(:) , intent(in   )  :: CoucheSed
   real(DOUBLE),           dimension(:) , intent(inout)  :: CVase, CSable

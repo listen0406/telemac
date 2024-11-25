@@ -27,7 +27,6 @@ Subroutine Sedimento (  &
      LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
      LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
      CalcSable      ,  & ! choix calcul avec sable
-     tau_option     ,  & ! formule de calcul de la contraintec
      depot_implicite,  & ! ML: schema implicite pour le depot
      ConsConv       ,  & ! constantes de la convection
      Erreur         )
@@ -60,6 +59,7 @@ Subroutine Sedimento (  &
   use M_PROFIL_COURLIS_T  ! Definition du type PROFIL_COURLIS
   use M_COUCHE_T          ! Definition du type COUCHE_T
   use M_CONSTANTES_TRACER_T !
+  use M_MY_GLOBAL_VAR_SED, only: tau_option
 
   use M_ERREUR_T          ! Type ERREUR_T
   use M_MESSAGE_C         ! Messages d'erreur
@@ -76,7 +76,7 @@ Subroutine Sedimento (  &
   real(DOUBLE)        :: Dt
   integer, intent(in) :: NbProfil
   integer, intent(in) :: NbCouche
-  logical             :: CalcSable, tau_option, depot_implicite
+  logical             :: CalcSable, depot_implicite
 
   type(COUCHE_T),         dimension(:) , intent(in   )  :: CoucheSed
   real(DOUBLE),           dimension(:) , intent(inout)  :: CVase, CSable
