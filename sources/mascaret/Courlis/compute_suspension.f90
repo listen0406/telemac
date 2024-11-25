@@ -369,8 +369,6 @@ subroutine compute_suspension (  &
     if (Erreur%Numero /= 0) then
       return
     endif
-
-
   end if
 
   ! Diffusion de la concentration en sable
