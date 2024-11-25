@@ -66,11 +66,17 @@ compilers and versions of Python:
 * Debian 11: GFortran 10.2.1, Python 3.9.17
 * RHEL 8.3: GFortran 8.4.1, Python 3.8.18
 
-**Windows** users can look at the
+A thorough list of TELEMAC prerequisites and dependencies can be found
+[here](REQUIREMENTS.md), including both mandatory and optional ones.
+
+In addition, instructions for compiling the TELEMAC system are available for
+both Windows and Linux:
+
+* **Windows** users can look at the
 [wintel](https://gitlab.pam-retd.fr/otm/wintel) Git Repository, which provides
 all the necessary information to build TELEMAC on Windows using MinGW-w64.
 
-**Linux** users can find information on how to build TELEMAC on their
+* **Linux** users can find information on how to build TELEMAC on their
 distribution on the
 [TELEMAC Wiki](http://wiki.opentelemac.org/doku.php?id=installation_notes_2_beta)
 
