@@ -1,7 +1,6 @@
 subroutine compute_dispersion_coeff(Cdisp, ConsConv, Vit, Nbsect)
-  ! Cette fonction calcule les valeurs de coefficient de dipersion pour le
-  ! transport de sables ou de vases. La loi est :
-  ! Dispersion = Coeff1 + Coeff2 x U
+  ! Dispersion coefficient computation for silt or sand transport
+  ! Dispersion_coeff = Coeff1 + Coeff2 x U
   use M_PRECISION ! Definition de la precision DOUBLE ou SIMPLE
   use M_CONSTANTES_TRACER_T ! Paramètres pour le transport (Convection/Diffusion)
   implicit none

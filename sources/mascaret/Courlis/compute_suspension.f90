@@ -1,5 +1,4 @@
-Subroutine compute_suspension (  &
-     
+subroutine compute_suspension (  &
      CVase          ,  & ! Concentration des vases en suspension
      CSable         ,  & ! Concentration des sables en suspension
      QVaseCouche    ,  & ! Flux de depot des vases par couche (> 0 depot, < 0 erosion)
@@ -252,7 +251,6 @@ Subroutine compute_suspension (  &
   !=========================================================================
 
   ! Convection de la concentration en vase
-
   call Convec    (       &
     TV2               ,  & ! Grandeur convectee (Sm.Conc) a t+dt
     AbsProfCourlis    ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
@@ -261,55 +259,46 @@ Subroutine compute_suspension (  &
     Sm0               ,  & ! Surface mouillee a t
     Sm1               ,  & ! Surface mouillee a t+dt
     Vit1              ,  & ! Vitesse a t+dt
-    ! ML: passage torrentiel
     DebitFlux         ,  & ! Flux de masse aux interface calculé par Mascaret
-    !
     DtCourlis         ,  & ! Pas de temps
     ConsConv(1)       ,  & ! donnees schema de convection
     Erreur            )    ! Erreur
-
 
   If (Erreur%Numero /= 0) Then
      return
   Endif
 
+  do i = 1, NbProfil
+    CVase(i)  = TV2(i) / max(Sm1(i), EPS8)
+  end do
 
-! Convection de la concentration en sable
-if (CalcSable) then
-  call Convec    (       &
-    TS2               ,  & ! Grandeur convectee (Sm.Conc) a t+dt
-    AbsProfCourlis    ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
-    CSable            ,  & ! Concentration en suspension a t
-    CL_Sable%Conc     ,  & ! CL amont a t
-    Sm0               ,  & ! Surface mouillee a t
-    Sm1               ,  & ! Surface mouillee a t+dt
-    Vit1              ,  & ! Vitesse a t+dt
-    ! ML: passage torrentiel
-    DebitFlux         ,  & ! Flux de masse aux interface calculé par Mascaret
-    !
-    DtCourlis         ,  & ! Pas de temps
-    ConsConv          ,  & ! donnees schema de convection
-    Erreur            )    ! Erreur
-endif
-
+  ! Convection de la concentration en sable
+  if (CalcSable) then
+    call Convec    (       &
+      TS2               ,  & ! Grandeur convectee (Sm.Conc) a t+dt
+      AbsProfCourlis    ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
+      CSable            ,  & ! Concentration en suspension a t
+      CL_Sable%Conc     ,  & ! CL amont a t
+      Sm0               ,  & ! Surface mouillee a t
+      Sm1               ,  & ! Surface mouillee a t+dt
+      Vit1              ,  & ! Vitesse a t+dt
+      DebitFlux         ,  & ! Flux de masse aux interface calculé par Mascaret
+      DtCourlis         ,  & ! Pas de temps
+      ConsConv(2)       ,  & ! donnees schema de convection
+      Erreur            )    ! Erreur
 
   If (Erreur%Numero /= 0) Then
     return
   Endif
 
+      do i = 1, NbProfil
+        CSable(i)  = TS2(i) / max(Sm1(i), EPS8)
+      end do
+  end if
 
 !=========================================================================
 ! Calcul des termes sources de depot - erosion
 !=========================================================================
-
-  Do i = 1, NbProfil
-     !CVase(i)  = max(TV2(i) / Sm1(i), EPS8)
-     CVase(i)  = TV2(i) / max(Sm1(i), EPS8) ! ML
-     if (calcsable) then
-        !CSable(i) = max(TS2(i) / Sm1(i), EPS8)
-        CSable(i) = TS2(i) / max(Sm1(i), EPS8) ! ML
-     endif
-  Enddo
 
   call Sedimento  (  &
     QVaseCouche   ,  & ! Flux de depot des vases par couche (> 0 depot, < 0 erosion)
@@ -339,27 +328,25 @@ endif
     LimiteDepotD  ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
     LimiteSable   ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
     CalcSable     ,  & ! choix calcul avec sable
-    ConsConv(1)    ,  & ! constantes de la convection
+    ConsConv(1)      ,  & ! constantes de la convection
     Erreur        )
 
-
-  If (Erreur%Numero /= 0) Then
+  if (Erreur%Numero /= 0) then
     return
-  Endif
+  end if
 
-! Calcul des flux lineaires
-! -------------------------
-  Do i = 1, NbProfil
-    Do k = 1, NbCouche
+  ! Calcul des flux lineaires
+  ! -------------------------
+  do i = 1, NbProfil
+    do k = 1, NbCouche
       QVase(i)  = QVase(i)  + QVaseCouche(k,i)
       QSable(i) = QSable(i) + QSableCouche(k,i)
-    Enddo
-    If (NbApport /= 0) Then
+    end do
+    if (NbApport /= 0) then
       QVase(i)  = QVase(i)  + QApportVase(i)
       QSable(i) = QSable(i) + QApportSable(i)
-    Endif
-  Enddo
-
+    end if
+  end do
 
   !=========================================================================
   ! Etape de diffusion
@@ -369,9 +356,9 @@ endif
   if (ConsConv(1)%Diff) then
     ! ML: mise à jour TV2 en cas du traitement implicite de depot
     if (implicit_deposit) then
-       do i = 1, NbProfil
-          TV2(i)  = Sm1(i) * CVase(i)
-       enddo
+      do i = 1, NbProfil
+        TV2(i)  = Sm1(i) * CVase(i)
+      enddo
     end if
 
   call Diffu    (        &
@@ -386,6 +373,7 @@ endif
     Erreur            )
 
 
+
   If (Erreur%Numero /= 0) Then
     return
   Endif
@@ -398,8 +386,8 @@ endif
         do i = 1, NbProfil
            TS2(i)  = Sm1(i) * CSable(i)
         enddo
-      end If
-     
+      end if     
+
       call Diffu    (        &
         CSable            ,  & ! Concentration a t+Dt
         TS2               ,  & ! Grandeur convectee (Sm.C) a t+Dt
@@ -412,7 +400,7 @@ endif
         Erreur            )
 
       if (Erreur%Numero /= 0) then
-         return
+        return
       end if
     end if
   end if
@@ -420,12 +408,8 @@ endif
   !=========================================================================
   ! Deallocation des tableaux locaux
   !=========================================================================
+  deallocate (TS2, TV2)
 
   Deallocate (TS2, TV2, AbsProfCourlis)
 
-  !  Erreur%arbredappel = arbredappel_old
-
-  return
-
-
-End Subroutine compute_suspension
+end subroutine compute_suspension
