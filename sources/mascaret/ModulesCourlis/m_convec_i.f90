@@ -44,10 +44,7 @@ use M_CONSTANTES_TRACER_T !
 use M_HYP1FA_I
 use M_GODUNOV_I
 use M_MUSCL_HANCOCK_I
-
-! ML: passage torrentiel
-use M_CONVEC_TRANSC_I
-!
+use M_UPWIND_I
 
 use M_ERREUR_T            ! Type ERREUR_T
 use M_MESSAGE_C           ! Messages d'erreur

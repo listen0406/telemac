@@ -1,4 +1,4 @@
-subroutine Convec_Transc ( &
+subroutine upwind( &
                                 ! Donnees Initiales et Resultat
      T2 , & ! Grandeur convecté a t+1
      Conc , & ! Concentration en suspension a t
@@ -337,4 +337,4 @@ contains
     End If
   end function minmod
   !---------------------------------------------------------------------
-end subroutine Convec_Transc
+end subroutine upwind

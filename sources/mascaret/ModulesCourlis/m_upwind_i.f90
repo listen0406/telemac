@@ -1,9 +1,9 @@
-module M_CONVEC_TRANSC_I
+module M_UPWIND_I
   !***********************************************************************
 
   interface
 
-     subroutine Convec_Transc ( &
+     subroutine upwind( &
        ! Donnees Initiales et Resultat
      T2 , & ! Grandeur convecté a t+1
      Conc , & ! Concentration en suspension a t
@@ -23,7 +23,7 @@ module M_CONVEC_TRANSC_I
   !*****************************************************************************
   use M_PRECISION
   use M_PARAMETRE_C
-  
+
   use M_ERREUR_T
   use M_MESSAGE_C           ! Messages d'erreur
   use M_TRAITER_ERREUR_I
@@ -36,7 +36,7 @@ module M_CONVEC_TRANSC_I
   ! ------------------
   !.. Donnees Initiales et Resultats
   real (DOUBLE), dimension(:)             , intent(out)   :: T2
-  real (DOUBLE), dimension(:)             , intent(inout) :: Conc 
+  real (DOUBLE), dimension(:)             , intent(inout) :: Conc
   !.. Donnees hydrauliques
   real (DOUBLE), dimension(:)             , intent(in) :: Sm0
   real (DOUBLE), dimension(:)             , intent(in) :: Sm1
@@ -49,9 +49,9 @@ module M_CONVEC_TRANSC_I
   real (DOUBLE)                           , intent(in   ) :: DT
   real (DOUBLE), dimension(:)             , intent(in   ) :: X
   type (ERREUR_T)                         , intent(inout) :: Erreur
-       
-     end subroutine Convec_Transc
+
+     end subroutine upwind
 
   end interface
 
-end module M_CONVEC_TRANSC_I
+end module M_UPWIND_I

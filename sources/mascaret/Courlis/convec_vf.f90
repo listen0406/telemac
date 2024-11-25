@@ -40,10 +40,7 @@ Subroutine Convec       (  &
   use M_HYP1FA_I
   use M_GODUNOV_I
   use M_MUSCL_HANCOCK_I
-
-  ! ML: passage torrentiel
-  use M_CONVEC_TRANSC_I
-  !
+  use M_UPWIND_I
 
   use M_ERREUR_T            ! Type ERREUR_T
   use M_MESSAGE_C           ! Messages d'erreur
@@ -196,13 +193,13 @@ Subroutine Convec       (  &
            call MUSCL_HANCOCK(T2,T1,V1,ConsConv,CG,CD,Absc,DT,IM,FLUENT,FLUSOR,Erreur)
         endif
 
-     elseif (ConsConv%Scheconv == 5) then ! ML: passage torrentiel
-        CG = CL_amont ! cond lim amont
-        CD = W0       ! cond lim aval nulle
+     elseif (ConsConv%Scheconv == 5) then ! Upwind scheme required for Courlis to avoid instabilities
+        CG = CL_amont ! upwind BC
+        CD = W0       ! downwind BC
         do i = 1,IM
            T1(i) = Conc(i)
         end do
-        call convec_transc(T2,T1,Sm0,Sm1,V1,DebitFlux, CG,CD,Absc,DT,Erreur)
+        call upwind(T2,T1,Sm0,Sm1,V1,DebitFlux, CG,CD,Absc,DT,Erreur)
         ! remarque: T2 = Sm1 * Conc
      end if
 
