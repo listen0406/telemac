@@ -129,7 +129,7 @@ class VnvStudy(AbstractVnvStudy):
         axe.legend()
         axe.set_xlim(min(x_masc), 100000)
         plt.tight_layout()
-        plt.savefig(path.join('.', 'img', 'zmaxe.png'))
+        plt.savefig(path.join('.', 'img', 'zmax.png'))
         plt.close(fig)
 
         fig, axe = plt.subplots(figsize=(6, 5))
