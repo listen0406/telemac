@@ -231,8 +231,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
       write(*,"(A,L1)") " ======== Suspension is active  ========"
       tau_option = MOTLOG(ADRESS(3,608))
       write(*,"(A,L1)") " Tau option = ", tau_option
-      depot_implicite = MOTLOG(ADRESS(3,609)) ! ML: schema implicite pour le depot
-      write(*,"(A,L1)") " Implicit deposit  = ", depot_implicite
+      implicit_deposit = MOTLOG(ADRESS(3,609))
+      write(*,"(A,L1)") " Implicit deposit  = ", implicit_deposit
       write(*,"(A,L1)") " ======================================="
     else
       write(*,"(A,L1)") " ======= Suspension is inactive  ======="

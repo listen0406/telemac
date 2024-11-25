@@ -27,7 +27,6 @@ Subroutine Sedimento (  &
      LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
      LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
      CalcSable      ,  & ! choix calcul avec sable
-     depot_implicite,  & ! ML: schema implicite pour le depot
      ConsConv       ,  & ! constantes de la convection
      Erreur         )
 
@@ -59,7 +58,7 @@ Subroutine Sedimento (  &
   use M_PROFIL_COURLIS_T  ! Definition du type PROFIL_COURLIS
   use M_COUCHE_T          ! Definition du type COUCHE_T
   use M_CONSTANTES_TRACER_T !
-  use M_MY_GLOBAL_VAR_SED, only: tau_option
+  use M_MY_GLOBAL_VAR_SED, only: tau_option, implicit_deposit
 
   use M_ERREUR_T          ! Type ERREUR_T
   use M_MESSAGE_C         ! Messages d'erreur
@@ -76,7 +75,7 @@ Subroutine Sedimento (  &
   real(DOUBLE)        :: Dt
   integer, intent(in) :: NbProfil
   integer, intent(in) :: NbCouche
-  logical             :: CalcSable, depot_implicite
+  logical             :: CalcSable
 
   type(COUCHE_T),         dimension(:) , intent(in   )  :: CoucheSed
   real(DOUBLE),           dimension(:) , intent(inout)  :: CVase, CSable
@@ -323,9 +322,9 @@ Subroutine Sedimento (  &
      TauEMoy(i) = TauEMo / dble(LimiteDepotD(i)-LimiteDepotG(i)+1)
      CeqMoy(i)  = CeqMo  / dble(LimiteDepotD(i)-LimiteDepotG(i)+1)
 
-     ! Traitement du depot
+     ! Deposit processing
      ! -------------------
-     IF (depot_implicite) THEN ! ML: schema implicite
+     if (implicit_deposit) then
         ! Cas des sables
         if (CalcSable) then
            ! 1- calcul de dx seulement sur les mailles où le depot a lieu

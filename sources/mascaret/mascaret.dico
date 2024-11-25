@@ -5564,7 +5564,7 @@ AIDE1 = 'Choice of the formula for shear stress computation'
 PATHNODE = 'parametresCas/parametresSedimentaires/shearformula'
 /
 NOM = 'TRAITEMENT IMPLICITE DE DEPOT'
-NOM1 = 'TRAITEMENT IMPLICITE DE DEPOT'
+NOM1 = 'IMPLICIT DEPOSIT'
 TYPE = LOGICAL
 INDEX = 609
 TAILLE = 1

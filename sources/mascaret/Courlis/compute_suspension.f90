@@ -42,7 +42,6 @@ Subroutine compute_suspension (  &
      LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
      LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
      CalcSable      ,  & ! choix du calcul avec sable
-     depot_implicite,  & ! ML: schema implicite pour le depot
      Erreur         )
 
   !*************************************************************************
@@ -101,6 +100,7 @@ Subroutine compute_suspension (  &
   use M_LOI_T               ! Definition du type LOI_T
   use M_LOI_CONC_T          ! Definition du type LOI_T
   use M_CONSTANTES_TRACER_T ! Donnees pour le schema de convection
+  use M_MY_GLOBAL_VAR_SED, only: implicit_deposit
 
   use M_ERREUR_T            ! Type ERREUR_T
   use M_MESSAGE_C           ! Messages d'erreur
@@ -120,7 +120,7 @@ Subroutine compute_suspension (  &
 
   ! Variables d'entree
   real(DOUBLE)             :: TempsCourlis, DtCourlis
-  logical                  :: CalcSable, depot_implicite
+  logical                  :: CalcSable
 
   real(DOUBLE)    , dimension(:) , intent(in   ) :: Zsurf1, Sm0, Sm1, Pm1
   real(DOUBLE)                   , intent(in   ) :: LimiteSable
@@ -339,9 +339,9 @@ endif
     LimiteDepotD  ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
     LimiteSable   ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
     CalcSable     ,  & ! choix calcul avec sable
-    depot_implicite, & ! ML: schema implicite pour le depot
     ConsConv(1)    ,  & ! constantes de la convection
     Erreur        )
+
 
   If (Erreur%Numero /= 0) Then
     return
@@ -368,7 +368,7 @@ endif
   ! Diffusion de la concentration en vase
   if (ConsConv(1)%Diff) then
     ! ML: mise à jour TV2 en cas du traitement implicite de depot
-    if (depot_implicite) then
+    if (implicit_deposit) then
        do i = 1, NbProfil
           TV2(i)  = Sm1(i) * CVase(i)
        enddo
@@ -394,7 +394,7 @@ endif
   if (ConsConv(2)%Diff) then
     if (CalcSable) then
       ! ML: mise à jour TS2 en cas du traitement implicite de depot
-      if (depot_implicite) then
+      if (implicit_deposit) then
         do i = 1, NbProfil
            TS2(i)  = Sm1(i) * CSable(i)
         enddo
@@ -410,8 +410,6 @@ endif
         DtCourlis         ,  & ! Pas de temps
         ConsConv(2)       ,  & ! Paramètres du modèle de dispersion
         Erreur            )
-    endif
-  endif
 
       if (Erreur%Numero /= 0) then
          return

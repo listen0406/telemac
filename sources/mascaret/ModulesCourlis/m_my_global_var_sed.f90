@@ -30,7 +30,7 @@ Module M_MY_GLOBAL_VAR_SED
   logical      :: strickler_slope_option           ! option Strickler pente energie
   logical      :: round_slope_option               ! option arrondi pente energie
   integer      :: round_precision
-  logical      :: depot_implicite                  ! ML: schema implicite pour le depot
+  logical      :: implicit_deposit                  ! implicit deposit for suspension
 
   real(DOUBLE), dimension(:)  , pointer :: Vsed   => null()      ! Volume de sediments transportes
   real(DOUBLE), dimension(:)  , pointer :: Hsed   => null()      ! Epaisseur de sediments deposes ou erodes

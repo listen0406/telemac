@@ -46,7 +46,6 @@ Subroutine compute_suspension (  &
     LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
     LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
     CalcSable      ,  & ! choix du calcul avec sable
-    depot_implicite,  & ! ML: schema implicite pour le depot
     Erreur         )
 
 !*************************************************************************
@@ -100,7 +99,7 @@ use M_Diffu_I
 
 ! Variables d'entree
   real(DOUBLE)             :: TempsCourlis, DtCourlis
-  logical                  :: CalcSable, depot_implicite
+  logical                  :: CalcSable
 
   real(DOUBLE)    , dimension(:) , intent(in   ) :: Zsurf1, Sm0, Sm1, Pm1
   real(DOUBLE)                   , intent(in   ) :: LimiteSable
