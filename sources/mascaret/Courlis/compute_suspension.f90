@@ -328,7 +328,6 @@ subroutine compute_suspension (  &
     LimiteDepotD  ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
     LimiteSable   ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
     CalcSable     ,  & ! choix calcul avec sable
-    ConsConv(1)      ,  & ! constantes de la convection
     Erreur        )
 
   if (Erreur%Numero /= 0) then

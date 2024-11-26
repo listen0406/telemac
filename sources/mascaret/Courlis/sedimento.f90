@@ -27,7 +27,6 @@ Subroutine Sedimento (  &
      LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
      LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
      CalcSable      ,  & ! choix calcul avec sable
-     ConsConv       ,  & ! constantes de la convection
      Erreur         )
 
   !*************************************************************************
@@ -57,7 +56,6 @@ Subroutine Sedimento (  &
   use M_PARAMETRE_C       ! Definition des constante tq EPS*, W0, ...
   use M_PROFIL_COURLIS_T  ! Definition du type PROFIL_COURLIS
   use M_COUCHE_T          ! Definition du type COUCHE_T
-  use M_CONSTANTES_TRACER_T !
   use M_MY_GLOBAL_VAR_SED, only: tau_option, implicit_deposit
 
   use M_ERREUR_T          ! Type ERREUR_T
@@ -87,8 +85,6 @@ Subroutine Sedimento (  &
   integer,                dimension(:) , intent(in   )  :: LimiteDepotG
   integer,                dimension(:) , intent(in   )  :: LimiteDepotD
   type(PROFIL_COURLIS_T), dimension(:) , intent(inout)  :: ProfilCourlis
-
-  type (CONSTANTES_TRACER_T), intent(inout) :: ConsConv
 
   ! Variables de sortie
   real(DOUBLE), dimension(:,:), intent(inout) :: QVaseCouche, QSableCouche
@@ -238,17 +234,19 @@ Subroutine Sedimento (  &
         Xj(j) = ProfilCourlis(i)%X(j)
      Enddo
 
-     ! ML-Pierre Horgue
-     V2 = V*V ! vitesse au carré
-     F2 = V2 / (Gpes * Rh) ! Froude au carré
-     IF (F2 > W1) THEN ! super-critique, décentrer à droite
-        TAUFD =  Rho * Gpes * FrottFlux(i+1) * (SurfMouil(i) /PerimMouil(i) + SurfMouil(i+1) /PerimMouil(i+1) )/W2
-     ELSE ! sous-critique, décentrer à gauche
-        TAUFD =  Rho * Gpes * FrottFlux(i) * (SurfMouil(i) /PerimMouil(i) + SurfMouil(i-1) /PerimMouil(i-1) )/W2
-     END IF
-
-     ! Calcul des contraintes de frottement
+     ! Friction stress computation
      ! ------------------------------------
+
+     ! Effectif friction stress for non-cohesive sediment
+     ! Off-centering scheme based on Froude number using interface stresses from hydraulic solver
+     V2 = V*V ! Velocity squared
+     F2 = V2 / (Gpes * Rh) ! Froude squared
+     if (F2 > W1) then ! super-critical, off-center right
+       TaE =  Rho * Gpes * FrottFlux(i+1) * (SurfMouil(i) /PerimMouil(i) + SurfMouil(i+1) /PerimMouil(i+1) )/W2
+     else ! sub-critical, off-center left
+       TaE =  Rho * Gpes * FrottFlux(i) * (SurfMouil(i) /PerimMouil(i) + SurfMouil(i-1) /PerimMouil(i-1) )/W2
+     end if
+
      Do j = LimiteDepotG(i), LimiteDepotD(i)
 
         k = Couche(j)
@@ -262,54 +260,43 @@ Subroutine Sedimento (  &
            d50 = CoucheSed(2)%D50
         Endif
 
-        ! Contrainte de frottement pour les vase
-        ! MS2018 ==> contrainte efficace avec un alpha = 2 (? a confirmer)
+        !---COHESIVE SEDIMENT
+        ! Hydraulic friction stress
         H = max(W0, Zsl - ProfilCourlis(i)%Z(1,j))
         if(tau_option) then
-           ! ML: le traitement implicite du depot de sable necessite une Ce constant
-           ! sur la section, donc une contrainte TaH constante
-           TaH = Rho * Gpes  * V*V / (Kp*Kp * Rh13)
+          ! ML: le traitement implicite du depot de sable necessite une Ce constant
+          ! sur la section, donc une contrainte TaH constante
+          TaH = Rho * Gpes  * V2 / (Kp*Kp * Rh13)
         else
-           TaH = Rho * Gpes * H * V*V / (Kp*Kp * Rh43)
+          TaH = Rho * Gpes * H * V2 / (Kp*Kp * Rh43)
         endif
-
-        ! Contrainte et concentration d'equilibre pour les sables
-        !chb_27-02-2008   TaE = Rho * Gpes * V*V / (Kt*Kt * Rh13) * (Kt/Kp)
-        !chb_27-02-2008 Engelund-Hansen prend en compte une contrainte totale et non efficace
-        !MS2018 ==> alpha = 0 dans ce cas (? a confirmer)
-        ! ML: le traitement implicite du depot de sable necessite une Ce constant
-        ! sur la section, donc une contrainte TaE constante
-        if (ConsConv%Scheconv == 5) then ! ML: passage torrentiel
-           TaE = TAUFD
-        else
-           TaE = Rho * Gpes * V*V / (Kt*Kt * Rh13) ! OK pour traitement implicite
-        end if
-        !MS2019 glute pour le cas d50 = 0, probleme lecture d50 dans fichier cas ?
-        If (d50.GT.0.0 .and. TaE > EPS8) Then
-           Qv  = 0.05_DOUBLE * sqrt(d50 / Gpes / 1.6_DOUBLE) * &
-                Kt * Kt * Rh13 / (Rho*Gpes) * &
-                (TaE**W52) / (((RhoS-Rho) * Gpes * d50)**W32)
-        Else
-           !WRITE(*,*) j, d50, k, couche(j)
-           Qv  = 0.0
-        Endif
-
-        If (ABS(Sm * V) .LT. EPS8) Then
-           Ce = 0.0
-        Else
-           Ce = RhoS * Qv * (Xj(LimiteDepotD(i))-Xj(LimiteDepotG(i))) / (Sm*V)
-        Endif
-
+        ! Hydraulic friction stress for section/maximum/average
         TauH(j,i) = TaH
-        If (TaH > TauHMa) TauHMa = TaH
+        if (TaH > TauHMa) TauHMa = TaH
         TauHMo = TauHMo + TaH
 
-        TauE(j,i) = TaE
-        If (TaE > TauEMa) TauEMa = TaE
-        TauEMo = TauEMo + TaE
-        
+        !---NON-COHESIVE SEDIMENT
+        ! Flux (Engelund-Hansen)
+        if (d50.GT.0.0 .and. TaE > EPS8) then
+          Qv  = 0.05_DOUBLE * sqrt(d50 / Gpes / 1.6_DOUBLE) * &
+                Kt * Kt * Rh13 / (Rho*Gpes) * &
+                (TaE**W52) / (((RhoS-Rho) * Gpes * d50)**W32)
+        else
+          Qv  = 0.0
+        end if
+        ! Equilibrium concentration
+        if (ABS(Sm * V) .LT. EPS8) then
+          Ce = 0.0
+        else
+          Ce = RhoS * Qv * (Xj(LimiteDepotD(i))-Xj(LimiteDepotG(i))) / (Sm*V)
+        end if
         Ceq(j,i) = Ce
         CeqMo = CeqMo + Ce
+        ! Effective friction stress for section/maximum/average
+        TauE(j,i) = TaE
+        if (TaE > TauEMa) TauEMa = TaE
+        TauEMo = TauEMo + TaE
+
         ! fin boucle sur les points du profil - calcul des contraintes
      Enddo
 

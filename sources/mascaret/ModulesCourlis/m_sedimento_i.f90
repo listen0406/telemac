@@ -31,7 +31,6 @@ Subroutine Sedimento  (  &
   LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
   LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
   CalcSable      ,  & ! choix calcul avec sable
-  ConsConv       ,  & ! constantes de la convection
   Erreur         )
 
 !*************************************************************************
@@ -58,7 +57,6 @@ use M_PRECISION         ! Definition de la precision DOUBLE ou SIMPLE
 use M_PARAMETRE_C       ! Definition des constante tq EPS*, W0, ...
 use M_PROFIL_COURLIS_T  ! Definition du type PROFIL_COURLIS
 use M_COUCHE_T          ! Definition du type COUCHE_T
-use M_CONSTANTES_TRACER_T !
 
 use M_ERREUR_T          ! Type ERREUR_T
 use M_MESSAGE_C         ! Messages d'erreur
@@ -87,8 +85,6 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   integer,                dimension(:) , intent(in   )  :: LimiteDepotG
   integer,                dimension(:) , intent(in   )  :: LimiteDepotD
   type(PROFIL_COURLIS_T), dimension(:) , intent(inout)  :: ProfilCourlis
-
-  type (CONSTANTES_TRACER_T), intent(inout) :: ConsConv
 
 ! Variables de sortie
   real(DOUBLE), dimension(:,:), intent(inout) :: QVaseCouche, QSableCouche
