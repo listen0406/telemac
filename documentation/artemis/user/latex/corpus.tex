@@ -1,44 +1,14 @@
-\chapter{Foreword}
-
-This manual has been drafted for the V6 software release.
-
-The information given in this manual is subject to revision without notice. EDF-R\&D disclaims any responsibility for or in relation to the contents hereof.
-
-No copy may be made of this document, either mechanically or electronically, without the prior written consent of EDF-R\&D.
-
-The TELEMAC-2D, TELEMAC-3D, \artemis{}, POSTEL-3D, \stbtel{}, SISYPHE, TOMAWAC, ESTEL-2D, ESTEL-3D, SPARTACUS-2D, SINUSX, EDAMOX,MATISSE and RUBENS programs are the property of EDF-R\&D
-
-The SIMAIL program is the property of SIMULOG.
-
-The SUPERTAB program is the property of SDRC.
-
-The TRIGRID program is the property of the Institute of Ocean Sciences, Canada.
-
-The FASTTABS program is the property of Brigham Young University, USA.
-
-Copyright 2009 EDF-R\&D
-
-\chapter{Typing conventions used in this manual}
-
-
-The computational items (variable names, file names, etc.) are written in \verb!courier font!.
-
-The keywords are written in \textit{ITALIC BOLD CHARACTERS}
-
-The literature references are given between brackets [ ].
-
-
 \chapter{Introduction}
 
 The \artemis{} code (Agitation and Refraction with TELEMAC on a MIld Slope)
 solves the Elliptic mild slope equation \cite{berkhoff1976} using finite
-element techniques inside the TELEMAC modelling system structure. This equation
+element techniques inside the \telemacsystem modelling structure. This equation
 is obtained from the Navier-Stokes equations according a set of hypothesis (low
 value of wave steepness, low value of bottom slope). The main results at each
 node of the computational mesh are the height, the phase and the direction of
 the wave. The main application of \artemis{} concerns the wave agitation in
-harbours or small bays. ARTEMIS is able to take into account the following
-phenomena :
+harbours or small bays. \artemis{} is able to take into account the following
+phenomena:
 
 \begin{itemize}
 \item  Wave reflection by an obstacle,
@@ -53,14 +23,16 @@ phenomena :
 
 \item  Bottom friction,
 
-\item  Bathymetric breaking.
+\item  Bathymetric breaking,
 
 \item  Taking into account of the dissipation by breaking and/or bottom friction,
 
-\item  Improvement of boundary conditions taking into account incidence angle on a solid boundary, and input/output angle in a liquid boundary,
+\item  Improvement of boundary conditions taking into account incidence angle
+on a solid boundary, and input/output angle in a liquid boundary.
 \end{itemize}
 
-However, the actual version of the software is unable to take into account the following phenomena:
+However, the actual version of the software is unable to take into account the
+following phenomena:
 
 \begin{itemize}
 \item  Wave refraction by current,
@@ -74,82 +46,63 @@ impact of harbour equipment (pier, dike), to evaluate the wave agitation behind
 a breach, the wave decay behind an island or flat, seiching in a channel, etc.
 
 \artemis{} was developed by the National Hydraulics and Environnement
-Laboratory (Laboratoire National d'Hydraulique et d'Environnement - LNHE) of
-the Research and Studies Directorate of the French Electricity Board
-(EDF-R\&D). The program complies with EDF-DER's Quality Assurance procedures
-for scientific and technical programs \cite{QualityGroup1993}. This sets out rules
+Laboratory (Laboratoire National d'Hydraulique et Environnement - LNHE) of the
+Research and Development division of the French Electricity Board (EDF-R\&D).
+The program complies with EDF-R\&D's Quality Assurance procedures for
+scientific and technical programs \cite{QualityGroup1993}. This sets out rules
 for developing and checking product quality at all stages. In particular, a
 program covered by Quality Assurance procedures is accompanied by a Validation
 File that describes a set of test cases (see reference \cite{ArtVal1997}).
 This document can be used to determine the performance and limitations of the
 software and define its field of application. The test cases are also used for
 developing the software and are checked each time new versions are produced.
-Description sheets for each test case have been updated for the version 6.2 of
-the code.
 
+\section{Situation of \artemis{} within the \telemacsystem}
 
-\section{Situation of \artemis{} within the TELEMAC modelling system}
+The \artemis{} software is part of a complete set of computational software
+and their associated pre- and post-processors, the \telemacsystem. This offers
+all the modules required for constructing a model and using it to simulate 2D
+and 3D hydrodynamic phenomena (wave and current), water quality and
+sedimentology.\\
 
-The \artemis{} software is part of a complete set of computational software and their associated pre- and post-processors, the TELEMAC system. This offers all the modules required for constructing a model and using it to simulate 2D and 3D hydrodynamic phenomena (wave and current), water quality and sedimentology.
-
-The TELEMAC system comprises the following modules:
+The \telemacsystem comprises the following modules:
 
 \begin{itemize}
-\item  The MATISSE software designed, using the bathymetric and/or topographic
-  data, to generate a mesh consisting of triangular elements,
+\item  The \telemac{2D} software designed to perform the hydrodynamic simulation
+  in two horizontal space dimensions. In addition, \telemac{2D} can simulate the
+    transport of dissolved tracers,
+
+\item  The \telemac{3D} software, designed to carry out the hydrodynamic
+  simulations of flows in three space dimensions. Besides, \telemac{3D}can
+    simulate the transport of tracers,
+
+\item  The \gaia{} software designed to carry out the simulation the transport
+  of sediment through bed load traction and suspension,
+
+\item  The \artemis{} software itself, designed to simulate the changes in the
+  features of wave agitation either in a coastal water body or a harbour. The
+    implementation of the \artemis{} software is the subject matter of this
+    document,
+
+\item  The \tomawac{} software designed to simulate, through a spectral method,
+  the sea state in permanent or transitory conditions,
 
 \item  The \stbtel{} software designed to retrieve the file from a mesh
   generator, possibly interpolate a bathymetry, and generate a geometry file in
     the SELAFIN format that can be read by the simulation modules as well as
-    the RUBENS software. \stbtel{} also conducts a number of mesh coherence
-    checks,
+    the \telemacsystem post-processing tools. \stbtel{} can also conduct a
+    number of mesh coherence checks,
 
-\item  The TELEMAC-2D software designed to perform the hydrodynamic simulation
-  in two horizontal space dimensions. In addition, TELEMAC-2D can simulate the
-    transport of dissolved tracers,
-
-\item  The TELEMAC-3D software itself, designed to carry out the hydrodynamic
-  simulations of flows in three space dimensions. Besides, TELEMAC-3D can
-    simulate the transport of tracers. The SEDI-3D library contains of the
-    relevant subroutines for the simulation of non-cohesive sediment transport.
-    The implementation of the TELEMAC-3D software is the subject matter of this
-    document,
-
-\item  The SISYPHE software designed to carry out the simulation the transport
-  of sediment through bed load traction and suspension.
-
-\item  The \artemis{} software designed to simulate the changes in the features
-  of wave agitation either in a coastal water body or a harbour,
-
-\item  The TOMAWAC software designed to simulate, through a spectral method,
-  the sea state in permanent or transitory conditions,
-
-\item  The ESTEL-2D software designed to simulate the underground flows in two
-  vertical space dimensions,
-
-\item  The ESTEL-3D software designed to simulate the underground flows in three dimensions,
-
-\item  The POSTEL-3D software designed to prepare the 2D cross sections in the
-  3D result file, for a processing by the RUBENS graphics software,
-
-\item  The RUBENS software designed to graphically process the results of the
-  various simulation modes,
-
-\item  The SPARTACUS-2D software designed to simulate the two-dimensional
-  laminar and turbulent flows through the SPH method.
+\item  The \postel software designed to extract the 2D cross sections from the
+  3D results file, to read them using one of the various post-processing tools
+    of the \telemacsystem.
 \end{itemize}
-
-As a complement to the TELEMAC chain, the FUDAA-PREPRO software (as developed
-from the FUDAA platform by the CETMEF's, Informatics and Modelling Research
-Department) covers all the preprocessing tasks involved by the achievement of a
-digital hydraulic study.
-
 
 \section{User programming}
 
-When he uses a simulation module from the TELEMAC SYSTEM, the user may have to
+When using a simulation module from the \telemacsystem, the user may have to
 program specific functions which are not provided in the code's standard
-release. In particular, that is made through a number of so-called «~user~»
+release. In particular, that is made through a number of so-called ``user''
 subroutines the sources of which are supplied within the distribution.
 
 The procedure to be carried out in that case comprises the steps of:
@@ -168,19 +121,19 @@ During that programming stage, the user can gain access to the various
 variables of the software through the Fortran 90 structures.
 
 All the data structures are gathered within Fortran files, which are known as
-modules. For ARTEMIS, the file name is
-\verb!DECLARATION_ARTEMIS!. To gain access to the ARTEMIS data,
+modules. For \artemis{}, the file name is
+\verb!DECLARATION_ARTEMIS!. To gain access to the \artemis{} data,
 just insert the command \verb!USE DECLARATIONS_ARTEMIS! into
 the beginning of the subroutine. Adding the command \verb!USE BIEF! may also
-be necessary in order to reach the structure in the BIEF library.
+be necessary in order to reach the structure in the \bief library.
 
 \chapter{Theoretical Aspects}
 
-This report is the theoretical note of the scientific software \artemis{},
-version 3.0. ARTEMIS deals with the modelling of wave propagation towards the
-coast and wave agitation in harbours. This software is integrated in the
-TELEMAC system, and is developed following the Quality Assurance procedures in
-effect in the Research Division of Electricit\'{e} de France.
+This report is the theoretical note of the scientific software \artemis{}.
+\artemis{} deals with the modelling of wave propagation towards the coast and
+wave agitation in harbours. This software is integrated in the \telemacsystem,
+and is developed following the Quality Assurance procedures in effect in the
+the Research Division of Electricit\'{e} de France.
 
 After a few words about the statistical and spectral approaches of the wave
 description, we present the theoretical model of monochromatic waves as used by
@@ -196,7 +149,7 @@ been developed in \artemis{} to take into account directional spreading and
 frequency distribution of the wave energy (random waves). Finally, we describe
 the numerical algorithm implemented to solve the mathematical model, as
 expressed through the finite element formulation, using functions developed in
-the BIEF library of the TELEMAC system.
+the \bief library of the \telemacsystem.
 
 
 \section{Main symbols and units}
@@ -736,10 +689,10 @@ be discussed in~\ref{random_mono}.
 
 \paragraph{Solution in case of rapidly varying topography}
 
-Since version 6.1, ARTEMIS can take into account effects of a rapidly varying
-topography in the mild-slope equation.
+Since version 6.1, \artemis{} can take into account effects of a rapidly
+varying topography in the mild-slope equation.
 
-ARTEMIS use the work presented in~\cite{Michel1999}. Second order terms from
+\artemis{} use the work presented in~\cite{Michel1999}. Second order terms from
 gradient and curvature are integrated in the mild-slope equation. The
 refraction-diffraction equation becomes:
 \[\nabla \left(CC_{g} \cdot \nabla \phi \right)+CC_{g} \left(k^{2} \cdot \left(1+f\right)+ik\mu \right)\phi =0\]
@@ -755,7 +708,7 @@ effects. One can also choose to take into account only curvature effects
 Several expressions have been proposed for E1 and E2 functions, by different
 authors: Massel~\cite{Massel1993} Chamberlain and Porter~\cite{Porter1995},
 Chandrasekera and Cheung~\cite{Chandrasekera1997}, Suh Lee and
-Park~\cite{Suh1997}. In ARTEMIS, Chamberlain and Porter expressions have been
+Park~\cite{Suh1997}. In \artemis{}, Chamberlain and Porter expressions have been
 considered, as recommended by~\cite{Michel1999}.
 \[E_{1} \left(kh\right)=\frac{\left\{x^{4} +4x^{3} \sinh (x)-9\sinh (x)\sinh (2x)+3x\left(x+2\sinh (x)\right)\cdot \left(\cosh ^{2} (x)-2\cosh (x)+3\right)\right\}}{6n\left(x+\sinh (x)\right)^{3} } \]
 \[E_{2} \left(kh\right)=\frac{\left\{\sinh (x)-x\cdot \cosh (x)\right\}}{4n\cdot \cosh ^{2} (x/2)\cdot \left(x+\sinh (x)\right)} \]
@@ -832,7 +785,7 @@ centered ellipse. Comparing with the major axis, the minor axis is negligible
 in a rectilinear propagation area; the ellipse is then nearly rectilinear. On
 the other hand, as soon as cross waves are observed, no main propagation
 direction can be really distinguished any longer and the minor axis-to-major
-axis ratio is no longer close to zero. It was decided in ARTEMIS to define the
+axis ratio is no longer close to zero. It was decided in \artemis{} to define the
 wave incidence from the direction of the ellipse's major axis, in the direction
 in which the free surface elevation is positive.
 
@@ -1368,7 +1321,7 @@ The potential $\gamma$ is user-specified by means of keywords and programming in
 the BORH subroutine through the incident wave height and direction of
 propagation. In case of a random wave computation, the incident wave height to
 be specified is the \underbar{significant} height. On the other hand, the
-monochromatic wave height values obtained using ARTEMIS are to be compared, as
+monochromatic wave height values obtained using \artemis{} are to be compared, as
 required, with such data as energy height (H${}_{e}$) or rms height
 (H${}_{rms}$) from random wave experiments. Angle $\theta_{p}$ is to be
 specified as much as possible. In most cases $\theta_{p}$ is a priori unknown.
@@ -1606,21 +1559,36 @@ significant wave height:$H_{e} \approx H_{s} /\sqrt{2} $. Other parameters
 involved in the previous general equation correspond to the mean values defined
 in the table given above: mean wave number, mean celerities\ldots
 
-We can deduce from these radiation stresses the associated forcing F${}_{x}$ and F${}_{y}$ to be introduced in a current model (for instance TELEMAC-2D), which will be able to compute the wave-driven currents. These forcing terms are expressed as follows:
+We can deduce from these radiation stresses the associated forcing F${}_{x}$
+and F${}_{y}$ to be introduced in a current model (for instance \telemac{2D}),
+which will be able to compute the wave-driven currents. These forcing terms
+are expressed as follows:
 \[F_{x} =-\frac{1}{h} \left(\frac{\partial S_{xx} }{\partial x} +\frac{\partial S_{xy} }{\partial y} \right)\]
 \[F_{y} =-\frac{1}{h} \left(\frac{\partial S_{xy} }{\partial x} +\frac{\partial S_{yy} }{\partial y} \right)\]
 
   with: h the water depth at rest
 
-\underbar{Remark 1}: Simulation of the wave-driven currents with the TELEMAC-2D software is performed through an external coupling between \artemis{} and TELEMAC-2D.
+\underbar{Remark 1}: Simulation of the wave-driven currents with the
+\telemac{2D} software is performed through an external coupling between
+\artemis{} and \telemac{2D}.
 
-\underbar{Remark 2}: in the monochromatic mode, oscillations are often observed on the wave heights results. They may be generated by (i) real reflections against solid obstacles which propagate within the computational domain, or by (ii) undesired reflections due to boundary conditions problems. These undesired reflections may greatly alter the computation of the wave forcing terms. To avoid this problem, it is possible in release 6, for the monochromatic mode, to impose an automatic smoothing of the wave heights field, in order to filter these oscillations, whose characteristic « wave » length is half the « wave » length of the waves. To achieve this smoothing, one has to activate the new key-word:
+\underbar{Remark 2}: in the monochromatic mode, oscillations are often observed
+on the wave heights results. They may be generated by (i) real reflections
+against solid obstacles which propagate within the computational domain, or by
+(ii) undesired reflections due to boundary conditions problems. These undesired
+reflections may greatly alter the computation of the wave forcing terms. To
+avoid this problem, it is possible in release 6, for the monochromatic mode, to
+impose an automatic smoothing of the wave heights field, in order to filter
+these oscillations, whose characteristic "wave" length is half the "wave"
+length of the waves. To achieve this smoothing, one has to activate the new
+keyword:
 
 WAVE HEIGHTS SMOOTHING
 
-whose mnemonic is LISHOU (default value : NO).
+whose mnemonic is LISHOU (default value: NO).
 
-\textbf{However, it is preferable to use \artemis{} in random mode to get satisfactory estimation of the wave forcing terms}
+\textbf{However, it is preferable to use \artemis{} in random mode to get
+satisfactory estimation of the wave forcing terms}
 
 
 \section{Digital solution through the finite element method}\label{digi_sol}
@@ -1805,7 +1773,7 @@ low and the information is deteriorated.
 \paragraph{Computing the matrices}
 
 The AM and BM matrices as well as the CV1 and CV2 members are computed by the
-subroutines of the finite element library BIEF~\cite{Hervouet2006}. These
+subroutines of the finite element library \bief~\cite{Hervouet2006}. These
 matrices are computed for one element at a time. Only their diagonals are put
 together. For assisting computations, we have taken the product CC${}_{g}$ with
 P1 discretization on each of the triangles. The coefficients A, B, E and F are
@@ -1835,7 +1803,8 @@ always depends on H, i.e.\ on the unknown quantity $\phi$in the problem. Thus,
 the linear system cannot be solved directly. The solution that was adopted is a
 prediction-correction scheme. A first assessment of the coefficient $\mu$ is
 made throughout the computational domain. The linear system is then solved
-though one of the methods as proposed in the BIEF library of the TELEMAC system
+through one of the methods as proposed in the \bief library of the
+\telemacsystem
 
 \begin{itemize}
 \item  Either using an iterative method: conjugate gradient, conjugate gradient
@@ -1869,7 +1838,8 @@ It seems that the most suitable iterative resolver for the linear system being
 considered is the direct solveur. That resolver is taken by default by the
 model. The matrix may previously be diagonally preconditioned. The user,
 however, may freely choose any other resolver and any other preconditioning as
-proposed through keywords in BIEF (see \artemis{} reference manual).
+proposed through keywords in the \bief library (see \artemis{} reference
+manual).
 
 As regards random waves, the previously described algorithm will be followed as
 many times as necessary because of the energy spectrum discretization (i.e.\
@@ -1925,7 +1895,7 @@ second member (CV1 and CV2) is unchanged too.
 
 \paragraph{Computation and implementation}
 
-The user include the keyword «RAPIDLY VARYING TOPOGRAPHY~» in the case file.
+The user include the keyword ``RAPIDLY VARYING TOPOGRAPHY'' in the case file.
 This keyword can take the value 0, 1, 2 or 3.Default value is 0.
 
 \begin{itemize}
@@ -1939,10 +1909,10 @@ This keyword can take the value 0, 1, 2 or 3.Default value is 0.
 \end{itemize}
 
 This value is red in the BERKHO routine. Is the value is different from 0
-routine PENTCO is called. In PENTCO we compute the term «~f~» in the whole
+routine PENTCO is called. In PENTCO we compute the term ``f'' in the whole
 domain. Depending on the user's choice, Matrix AM is modified in BERKHO.
 
-To get the value of «~f~», PENTCO calls to functions:
+To get the value of ``f'', PENTCO calls to functions:
 
 FCTE1.f, for gradient terms:
 \[E_{1} \left(kh\right)=\frac{\left\{x^{4} +4x^{3} \sinh (x)-9\sinh (x)\sinh (2x)+3x\left(x+2\sinh (x)\right)\cdot \left(\cosh ^{2} (x)-2\cosh (x)+3\right)\right\}}{3\left(x+\sinh (x)\right)^{4} } \]
@@ -2147,7 +2117,7 @@ This file can also contain bottom topography information at each mesh point, if
 such bottom topography has been interpolated during the running of module
 \stbtel{} (for more information, see the User's Manual for this software).
 
-ARTEMIS stores information on the geometry at the start of the results file.
+\artemis{} stores information on the geometry at the start of the results file.
 Because of this, the computation results file can be used as a geometry file if
 a new simulation is to be run on the same mesh.
 
@@ -2205,7 +2175,7 @@ The name of this file is given with the keyword: \telkey{RESULTS FILE}
 \subsection{The printout listing}\label{listing}
 
 This is a formatted file created by \artemis{} during the computation. It
-contains a report on the execution of ARTEMIS\@. Its content varies in
+contains a report on the execution of \artemis{}\@. Its content varies in
 accordance with the values of the following keywords:
 
 \begin{itemize}
@@ -2227,8 +2197,8 @@ the period indicated by the user, the last period is systematically printed.
 
 \item  \textit{VARIABLES TO BE PRINTED} : this is used to specify the list of
   variables for which all values will be printed at each mesh point. This is a
-    debugging option offered by ARTEMIS that should be handled with caution so
-    as to avoid creating an excessively large listing printout.
+    debugging option offered by \artemis{} that should be handled with caution
+    so as to avoid creating an excessively large listing printout.
 
 \item  \textit{INFORMATION ABOUT SOLVER}: if this is required, at each printed
   period the user will have the number of iterations necessary to achieve the
@@ -2311,16 +2281,16 @@ During the link phase, the following libraries are used:
 
 \begin{itemize}
 \item  Library \artemis{}: this library contains the subroutines that are
-  specific to the ARTEMIS computation code.
+  specific to the \artemis{} computation code.
 
-\item  Library bief: this library contains all the computation modules
+\item  Library \bief: this library contains all the computation modules
   concerning operations of the finite-element type (operations on matrices and
     vectors). It is common to all the simulation codes developed by the
-    Laboratoire National d'Hydraulique within the TELEMAC structure
-    (``bief'' stands for ``\textbf{BI}blioth\`{e}que
+    Laboratoire National d'Hydraulique within the \telemacsystem
+    (\bief stands for ``\textbf{BI}blioth\`{e}que
     d'\textbf{E}l\'{e}ments \textbf{F}inis'' - Finite Elements Library).
 
-\item  Library damo: this library contains the subroutines that manage the
+\item  Library \damocles: this library contains the subroutines that manage the
   reading of key words stored in the steering file.
 
 \item  Library special: this library contains the subroutines that manage the
@@ -2329,10 +2299,6 @@ During the link phase, the following libraries are used:
 \item  Library parallel: this library contains the subroutines that manage
   exchanges between sub-models during parallel computation. All the calls to
     MPI functions are located in this library
-
-\item  Library paravoid: this library contains the same subroutines as library
-  parallel but these subroutines are empty in order to allow a scalar
-    computation
 \end{itemize}
 
 
@@ -2346,7 +2312,7 @@ standard binary of the computer on which the user is working, the IBM binary
 enabling a file created on an IBM computer to be re-read, and the IEEE binary
 that can be used, for example, to generate a file on a Cray computer that can
 be read by a workstation (provided that the appropriate subroutines are
-included when ARTEMIS is installed on the computer).
+included when \artemis{} is installed on the computer).
 
 The following keywords can be used:
 
@@ -2367,28 +2333,28 @@ Bathymetric data may be supplied to \artemis{} at three levels:
 \begin{itemize}
 \item  Either directly in the geometry file by a bathymetry value associated
   with each mesh node. In this case, the bathymetric data are processed when
-    the \stbtel{} module is run before ARTEMIS is started. STBTEL reads the
+    the \stbtel{} module is run before \artemis{} is started. STBTEL reads the
     information in one or more bottom topography files (5 at most) and
     interpolates at each point in the domain.
 
 \item  Or in the form of a cluster of points with elevations that have no
-  relation with the mesh nodes, during the ARTEMIS computation. ARTEMIS then
-    makes the interpolation directly with the same algorithm as STBTEL\@. The
-    file name is provided by the keyword \textit{BOTTOM TOPOGRAPHY FILEBOTTOM
-    TOPOGRAPHY FILE}. In contrast to \stbtel{}, ARTEMIS only manages one bottom
-    topography file. This may be in SINUSX format or more simply a file
-    consisting of three columns X,Y,Z.
+  relation with the mesh nodes, during the \artemis{} computation. \artemis{}
+    then makes the interpolation directly with the same algorithm as STBTEL\@.
+    The file name is provided by the keyword \textit{BOTTOM TOPOGRAPHY 
+    FILEBOTTOM TOPOGRAPHY FILE}. In contrast to \stbtel{}, \artemis{} only
+    manages one bottom topography file. This may be in SINUSX format or more
+    simply a file consisting of three columns X,Y,Z.
 
 \item  Or directly in the Fortran file using the CORFON subroutine. This way is
   in particular used when building schematic test cases
 \end{itemize}
 
-In all cases, ARTEMIS offers the possibility of smoothing the bottom topography
-in order to obtain a more regular geometry. The smoothing algorithm can be
-iterated several times depending on the degree of smoothing required. The
-keyword \textit{BOTTOM SMOOTHING} then defines the number of iterations carried
-out in the subroutine CORFON\@. The default value of this keyword is 0 (see also
-programming of the user subroutine CORFON in {\S} 10.1).
+In all cases, \artemis{} offers the possibility of smoothing the bottom
+topography in order to obtain a more regular geometry. The smoothing algorithm
+can be iterated several times depending on the degree of smoothing required.
+The keyword \textit{BOTTOM SMOOTHING} then defines the number of iterations
+carried out in the subroutine CORFON\@. The default value of this keyword is 0
+(see also programming of the user subroutine CORFON in {\S} 10.1).
 
 
 \chapter{Initial conditions}
@@ -2405,7 +2371,7 @@ In all cases, the nature of the initial conditions is fixed by the key word
 \textit{INITIAL CONDITIONS}. This may have any of the following four values:
 
 \begin{itemize}
-\item  "ZERO ELEVATION": Initialises the elevation of the free
+\item  `ZERO ELEVATION': Initialises the elevation of the free
   surface at 0. The initial depths of water are therefore calculated from the
     bottom elevation.
 
@@ -2456,7 +2422,7 @@ Physically speaking, the boundaries of a domain may be of two types: either
 solid walls (dikes, piers, beaches) that reflect the waves to varying degrees,
 or else seaward or landward openings through which the waves enter or leave.
 
-Like all modules of the TELEMAC system, \artemis{} uses a local numbering
+Like all modules of the \telemacsystem, \artemis{} uses a local numbering
 system for boundary points. This is done as follows: starting from the lower
 left boundary point of the model (X + Y minimum), the entire outer boundary is
 numbered trigonometrically, and then the islands are numbered clockwise.
@@ -2465,7 +2431,7 @@ The boundary conditions (wall, liquid boundary, etc.) apply to segments, but
 the user assigns the type of condition to boundary points. To apply a condition
 to a segment, it is necessary to configure the point at the start of the
 segment. It should be noted that this convention is valid for all the
-simulation modules of the TELEMAC system (see also the example given in {\S}
+simulation modules of the \telemacsystem (see also the example given in {\S}
 6.2).
 
 The type of boundary condition (solid or liquid boundary) is read from the
@@ -2484,7 +2450,7 @@ the subroutine BORH.
 
 The type of boundary condition at a given point is specified in the boundary
 conditions file. The structure of this file is identical to that used by the
-other codes of the TELEMAC system. However, in the case of \artemis{}, only
+other codes of the \telemacsystem. However, in the case of \artemis{}, only
 three columns are used, the first one and the last two. The type of boundary
 condition is defined by the variable LIHBOR situated in the first column of the
 file. This variable may take the following values:
@@ -2501,7 +2467,7 @@ file. This variable may take the following values:
 
 The prescribed wave type boundary is in fact of very limited use, such as for
 example in the case of a wave generator that receives no reflected waves. Thus,
-this option is no longer available in ARTEMIS.
+this option is no longer available in \artemis{}.
 
 In most cases, it is possible to fix the type of boundary in the mesh
 generator, by setting a colour code. Each colour code corresponds to a
@@ -2546,9 +2512,11 @@ N represents the general number of the edge point.
 
 K represents the point number in the edge point numbering system.
 
-The other values are not taken into account in ARTEMIS, and are ignored during the calculation.
+The other values are not taken into account in \artemis{}, and are ignored
+during the calculation.
 
-The Fig~\ref{fig:bnd} and tab~\ref{tab:bnd} below shows a file of boundary conditions for a schematic case.
+The Fig~\ref{fig:bnd} and tab~\ref{tab:bnd} below shows a file of boundary
+conditions for a schematic case.
 
 \begin{figure}[H]%
 \begin{center}
@@ -2671,9 +2639,9 @@ waves from inside the domain to exit freely. From the theoretical standpoint,
 the potential at such a boundary is a known potential (incident waves)
 superimposed on an unknown potential (exiting waves).
 
-In ARTEMIS, incident wave type boundaries enable waves arriving with an angle
-TETAP to leave the domain (N.B. this should not be confused with the angle of
-the incident waves TETAB).
+In \artemis{}, incident wave type boundaries enable waves arriving with an
+angle TETAP to leave the domain (N.B. this should not be confused with the
+angle of the incident waves TETAB).
 
 From the point of view of the user, it is therefore necessary to provide the
 characteristics of the incident wave and the value of the angle TETAP.
@@ -2707,7 +2675,7 @@ HB, TETAB and TETAP in the BORH subroutine:
 An incident potential type boundary allows specifying a more general form of
 the reduced potential, waves from inside the domain can still exit freely. From
 the theoretical standpoint, the potential at such a boundary is a known
-potential superimposed on an unknown potential (exiting waves). In ARTEMIS,
+potential superimposed on an unknown potential (exiting waves). In \artemis{},
 incident potential type boundaries enable waves arriving with an angle TETAP to
 leave the domain.
 
@@ -2741,30 +2709,39 @@ variables (given in the BORH subroutine):
 
 \end{itemize}
 
-Note that this option has been validated in regular waves only. Considering the actual configuration of ARTEMIS, It should work in non-regular waves also, but no test has been performed yet.
+Note that this option has been validated in regular waves only. Considering the
+actual configuration of \artemis{}, it should work in non-regular waves also,
+but no test has been performed yet.
 
 
 \subsection{Free exit (LIHBOR=KSORT)}
 
 This type of boundary allows waves to leave freely. However, this type of exit
-is only free in ARTEMIS in the case of waves attacking the boundary at an angle
-TETAP\@. It is therefore necessary for the user to estimate the angle of attack
-of exiting waves beforehand.
+is only free in \artemis{} in the case of waves attacking the boundary at an
+angle TETAP\@. It is therefore necessary for the user to estimate the angle of
+attack of exiting waves beforehand.
 
 TETAP is programmed in the subroutine BORH\@. The default value (TETAP=0) enables
 waves normal to the boundary to exit.
 
-\subsection{Modifications of «~incident wave~» boundary condition from V6P2}
+\subsection{Modifications of ``incident wave'' boundary condition from V6P2}
 
-From version V6P2 of ARTEMIS, the user needs to define the phase of the incident wave by himself. This operation was done automatically by the code until V6P1. The reasons for changing are the following:
+From version V6P2 of \artemis{}, the user needs to define the phase of the
+incident wave by himself. This operation was done automatically by the code
+until V6P1. The reasons for changing are the following:
 
 \begin{itemize}
-\item  From a physical point of view, the automatic phase calculation is not satisfying. In particular when the wave number and the water depth are variable in space.
+\item  From a physical point of view, the automatic phase calculation is not
+         satisfying. In particular when the wave number and the water depth are
+         variable in space.
 
-\item  From a computing point of view, the automatic calculation in not really compatible with parallel computation.
+\item  From a computing point of view, the automatic calculation in not really
+         compatible with parallel computation.
 \end{itemize}
 
-Thus, the user has to give the phase in the ALFAP table, for each point of «~incident wave» type (LIHBOR\%I=KINC). Users will find bellow some examples of how to calculate the phase.
+Thus, the user has to give the phase in the ALFAP table, for each point of
+``incident wave'' type (LIHBOR\%I=KINC). Users will find bellow some examples
+of how to calculate the phase.
 
 \underbar{Example 1}: incident wave normal to the boundary
 
@@ -2873,8 +2850,8 @@ function of frequency is referred to as the ``energy spectrum'' (see {\S} 3.6).
 Numerically speaking, the principle adopted in \artemis{} involves discretizing
 the energy spectrum into a number of bands of equal energy in order to perform
 a calculation in regular wave conditions for each of the characteristic
-frequencies of each band. ARTEMIS then recombines the various results in order
-to determine the overall wave height.
+frequencies of each band. \artemis{} then recombines the various results in
+order to determine the overall wave height.
 
 In the case of multi-directional waves, the principle is the same. The
 direction spectrum is broken down into bands of equal energy.
@@ -2907,7 +2884,7 @@ the key word \textit{S EXPONENT} (default value 20).
 
 \section{Period scanning. Resonance}
 
-ARTEMIS offers the possibility of performing a calculation in monochromatic
+\artemis{} offers the possibility of performing a calculation in monochromatic
 wave conditions by varying the wave period over a range of values defined by
 the user. This technique is used more particularly when searching for resonance
 frequencies (for example when introducing a wave into a closed basin).
@@ -2919,20 +2896,19 @@ PERIOD FOR PERIOD SCANNING}. The scanning step is specified with the key word
 \textit{STEP FOR PERIOD SCANNING}. All these values are fixed at zero by
 default.
 
-In this case, ARTEMIS performs a calculation for each of the periods specified.
-The results are stored in the results file (with period sampling if the key
-word \textit{GRAPHIC PRINTOUT PERIOD}word \textit{GRAPHIC PRINTOUT PERIOD} is
-used).
+In this case, \artemis{} performs a calculation for each of the specified
+periods. The results are stored in the results file (with period sampling if
+the keyword \textit{GRAPHIC PRINTOUT PERIOD} is used).
 
 
 \section{Bathymetric breaking}
 
-ARTEMIS offers the possibility of including dissipation due to bathymetric wave
-breaking, for example when the waves reach a beach (bathymetric breaking is
-used in opposition to offshore white-capping.
+\artemis{} offers the possibility of including dissipation due to bathymetric
+wave breaking, for example when the waves reach a beach (bathymetric breaking
+is used in opposition to offshore white-capping).
 
-ARTEMIS offers two formulations for regular wave breaking: that of Battjes and
-Janssen, and that of Dally. Only the first is available for random waves.
+\artemis{} offers two formulations for regular wave breaking: that of Battjes
+and Janssen, and that of Dally. Only the first is available for random waves.
 
 This phenomenon is taken into account by activating the logical key word
 \textit{BREAKING} (default value NO). The formulation to be used (cf. {\S}
@@ -2959,9 +2935,9 @@ is 1 or 0.
 
 \section{Bottom friction}
 
-ARTEMIS allows dissipation due to bottom friction to be
-taken into account. This is done by using the formulation of Kostense et al.\ or
-that of Putnam and Johnson.
+\artemis{} allows dissipation due to bottom friction to be taken into account.
+This is done by using the formulation of Kostense et al.\ or that of Putnam and
+Johnson.
 
 Bottom friction is a complex question involving many notions that are described
 in {\S} 3.4.2.
@@ -2973,7 +2949,7 @@ account in the calculation.
 \subsection{Determination of friction factor}
 
 The friction factor is either supplied by the user or determined directly by
-ARTEMIS in the case of a \textbf{sandy} bed.
+\artemis{} in the case of a \textbf{sandy} bed.
 
 In order to introduce the friction factor directly, it is necessary to activate
 the logical key word \textit{FRICTION FACTOR IMPOSED}. If this is spatially
@@ -2984,10 +2960,10 @@ each mesh node (to do this, it is possible to use the subroutine FILPOL, which
 enables the value of any variable to be prescribed inside a polygon).
 
 If the keyword \textit{FRICTION FACTOR IMPOSED} = FALSE (default value),
-ARTEMIS assumes that the bed is sandy. In this case, the friction factor
-determination formulae built into ARTEMIS are used. The main consideration is
-the hydraulic regime. Here again, the regime may be determined automatically by
-ARTEMIS at each mesh point, or specified directly by the user. The latter
+\artemis{} assumes that the bed is sandy. In this case, the friction factor
+determination formulae built into \artemis{} are used. The main consideration
+is the hydraulic regime. Here again, the regime may be determined automatically
+by \artemis{} at each mesh point, or specified directly by the user. The latter
 option is activated using the logic key word \textit{HYDRAULIC REGIME IMPOSED}
 (default value NO), and the type of regime is then given by the key word
 \textit{HYDRAULIC REGIME TYPE}, which may have any of the following values:
@@ -3009,13 +2985,13 @@ words (see {\S} 3.4.2).
 In the case of a rough turbulent regime, the friction factor depends on the
 skin roughness, which is connected with the size of the sediment particles, and
 on the shape roughness, which is connected with the appearance of undulations
-on the ground referred to as ripples. ARTEMIS enables the user to ignore shape
-roughness by activating the logic key word \textit{SKIN ROUGHNESS ONLY}
+on the ground referred to as ripples. \artemis{} enables the user to ignore
+shape roughness by activating the logic key word \textit{SKIN ROUGHNESS ONLY}
 (default value NO). In this case, the roughness value is taken to be equal to
 three times the value supplied by the key word \textit{DIAMETER90} described
 below.
 
-The other key words used to supply the physical parameters needed for ARTEMIS
+The other keywords used to supply the physical parameters needed for \artemis{}
 to take into account friction on a sandy bed are the following:
 
 \begin{itemize}
@@ -3081,7 +3057,7 @@ factor is indicated with the following key words:
 Once the friction factor has been determined, it is possible to calculate the
 value of the dissipation term associated with the bottom friction.
 
-ARTEMIS can calculate the dissipation term by one of two different formulae,
+\artemis{} can calculate the dissipation term by one of two different formulae,
 that of Kostense, Meijer and Dingemans, or that of Putnam and Johnson.
 
 The formula is chosen (cf. {\S} 3.4.2) with the key word \textit{BOTTOM
@@ -3097,14 +3073,14 @@ FRICTION LAW}, which can have the following values:
 \section{Rapidly varying topography}\label{ref:curv}
 
 Since version 6.1, user can take into account second order bottom effects. To
-use this option, the keyword «~RAPIDLY VARYING TOPOGRAPHY~» must appear in the
+use this option, the keyword ``RAPIDLY VARYING TOPOGRAPHY'' must appear in the
 case file.
 
 The equation solved and the model choice is given in 1.3.1.3. The reader can
 find in 1.4.1 des informations d\'{e}taill\'{e}es sur l'impl\'{e}mentation et
 l'utilisation de cette option.
 
-The keyword «~RAPIDLY VARYING TOPOGRAPHY~» can take the values 0,1,2 or 3.
+The keyword ``RAPIDLY VARYING TOPOGRAPHY'' can take the values 0, 1, 2 or 3.
 \begin{itemize}
   \item 0: correspond to classical mild-slope equation.
   \item 1: gradient effects are taken into account.
@@ -3141,8 +3117,8 @@ default value of these key words is often sufficient.
 
 \chapter{Numerical parameters}
 
-A number of key words enable the user to configure an ARTEMIS calculation from
-the numerical standpoint (see Appendix 4).
+A number of key words enable the user to configure an \artemis{} calculation
+from the numerical standpoint (see Appendix 4).
 
 
 \section{Solver}
@@ -3160,15 +3136,16 @@ the system of equations processed by \artemis{}. The possible values are:
   \item 8: Direct solver
 \end{itemize}
 
-By default, ARTEMIS uses the direct solver (option 8).
+By default, \artemis{} uses the direct solver (option 8).
 
-When option 7 is used, the size of the Krylov space is specified with the key word \textit{SOLVER OPTION}.
+When option 7 is used, the size of the Krylov space is specified with the
+keyword \textit{SOLVER OPTION}.
 
 It should be stressed that:
 
 \begin{itemize}
-\item  in the present state of development of ARTEMIS, the solver GMRES (option
-  7) does not appear to give satisfactory results;
+\item  in the present state of development of \artemis{}, the solver GMRES
+  (option 7) does not appear to give satisfactory results;
 
 \item  The number of iteration require by the iterative solver to obtain a
   solution for the linear system is often high. By consequence, using such
@@ -3198,12 +3175,12 @@ This information is supplied in the printout, and may be of two types:
 
 \begin{itemize}
 \item  Either the process has converged before reaching the maximum permitted
-  number of iterations, and in this case ARTEMIS indicates the number of
+  number of iterations, and in this case \artemis{} indicates the number of
     iterations actually run, together with the precision attained.
 
-\item  Or the process has not converged sufficiently quickly, the ARTEMIS then
-  displays the message ``MAXIMUM NUMBER OF ITERATIONS REACHED'' and indicates
-    the precision actually attained.
+\item  Or the process has not converged sufficiently quickly, the \artemis{}
+  then displays the message ``MAXIMUM NUMBER OF ITERATIONS REACHED'' and
+    indicates the precision actually attained.
 \end{itemize}
 
 
@@ -3212,7 +3189,7 @@ This information is supplied in the printout, and may be of two types:
 When the system of equations is solved by a conjugated gradient method,
 convergence may often be speeded up by preconditioning.
 
-ARTEMIS offers several preconditioning options. The key word
+\artemis{} offers several preconditioning options. The key word
 \textit{PRECONDITIONING} is used to choose the type required:
 
 \begin{itemize}
@@ -3239,7 +3216,7 @@ When the calculation has to take into account dissipation phenomena (breaking,
 bottom friction or both), \artemis{} first of all runs a calculation without
 taking the dissipation into account. This first solution is then used to
 determine an initial value of the dissipation term to be introduced into the
-mild slope equation. ARTEMIS then runs a second calculation, taking into
+mild slope equation. \artemis{} then runs a second calculation, taking into
 account the new term. The process is then iterated until a satisfactory
 solution is obtained. As with the precision of the general solver (see {\S}
 9.2), the user may configure the convergence criteria of these iterations by
@@ -3247,7 +3224,7 @@ using the key word \textit{SUB-ITERATIONS ACCURACY} (default value 10-2) and
 the maximum number of iterations using the key word \textit{MAXIMUM
 SUB-ITERATIONS} (default value 15).
 
-As with the general solver, ARTEMIS provides information concerning this
+As with the general solver, \artemis{} provides information concerning this
 process in the control printout if the key word \textit{INFORMATION ABOUT
 SOLVER} is activated (default value YES). In particular, \artemis{} provides
 the maximum difference between each sub-iteration and the previous one
@@ -3279,7 +3256,7 @@ particularly in the case of regular waves.
 
 The sea bottom may be introduced at various levels, as indicated in {\S} 4.4.
 
-ARTEMIS offers the possibility of modifying the bottom at the start of the
+\artemis{} offers the possibility of modifying the bottom at the start of the
 calculation, using the subroutine CORFON\@. This subroutine is used to modify the
 value of the variable ZF at each mesh point. To do so, the user can change a
 number of variables, such as, for example, the point coordinates (X and Y), the
@@ -3292,7 +3269,7 @@ many as are specified by the key word \textit{BOTTOM TOPOGRAPHY SMOOTHING}
 
 \section{Modification of coordinates (corrxy)}
 
-ARTEMIS also offers the possibility of modifying the coordinates of the mesh
+\artemis{} also offers the possibility of modifying the coordinates of the mesh
 points. In this way it is possible to change, for example, the scale
 (transition from a scale model to real size), make a rotation or lateral
 displacement, etc.
@@ -3305,7 +3282,7 @@ lines.
 
 \section{Addition of new variables}
 
-ARTEMIS allows the user to create new variables. The names of these new
+\artemis{} allows the user to create new variables. The names of these new
 variables must be declared in the subroutine NOMVAR in the form of a mnemonic
 of no more than 8 characters.
 
@@ -3318,15 +3295,15 @@ number (NPRIV value) in the main program.
 
 \chapter{Other}
 
-\section{Running an ARTEMIS computation}
+\section{Running an \artemis{} computation}
 
-computation is started using the command \artemis{}. This command activates the
-execution of a unix script which is common to all the computation modules of
-the TELEMAC modelling system.
+The computation is started using the command \artemis{}. This command activates
+the execution of a Python script which is common to all the computation modules
+of the \telemacsystem.
 
 The syntaxes of this command are as follows:
 
-artemis [options] [cas]
+artemis.py [options] [cas]
 
 Les options possibles sont:
 
@@ -3363,7 +3340,8 @@ The following operations are carried out using this script:
 
 \item  Copy of the dictionary and steering file in this directory,
 
-\item  Execution of DAMOCLES software in order to determine the name of the work files,
+\item  Execution of \damocles software in order to determine the name of the
+  work files,
 
 \item  Creation of the script to start the computation,
 
