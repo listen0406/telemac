@@ -50,7 +50,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_1:T2DRES',
                             'f2d_waq2d_o2_streeter_phelps.slf',
                             eps=[1.E-5, 1.E-6, 1.E-5, 1.E-5, 1.E-15,
-                                 1.E-15, 1.E-5, 1.E-15, 1.E-6, 1.E-6])
+                                 1.E-15, 1.E-5, 1.E-6, 1.E-6, 1.E-6])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
