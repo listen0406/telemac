@@ -886,7 +886,7 @@
           IMATE = GEO%MATES(1)%S(KPOIN)
           IF( GEO%IPID(IMATE).EQ.IPID ) THEN
             JPOIN = GEO%IPOIN(IMATE)
-            SMH(JPOIN) = SMH(JPOIN) - QIJ / GEO%MATES(1)%SUMA
+            SMH(JPOIN) = SMH(JPOIN) + QIJ / GEO%MATES(1)%SUMA
           ENDIF
         ENDDO
       ENDIF

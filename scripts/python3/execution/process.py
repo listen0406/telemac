@@ -190,6 +190,7 @@ def process_lit(cas, cas_dir, ncsize, tmp_dir, use_link):
         #  if file_name is newer than tmp_file_name then file_name is copied as
         #  tmp_file_name again
         if path.exists(tmp_file_name):
+            print("tmp_file_name",tmp_file_name)
             if is_newer(tmp_file_name, file_name):
                 # ~~> further check are necessary depending on file type
                 if file_type[0:7] == 'SELAFIN' or \
@@ -388,6 +389,65 @@ def process_ecr(cas, cas_dir, sortiefile, ncsize):
                 continue
             shutil.move(tmp_file_name, file_name)
             print('        moving: ' + path.basename(file_name))
+
+    # ~~ copy additional output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # for SWMM output files        
+    for key in cas.in_files:
+        submit = cas.in_files[key].split(';')
+        tmp_file_name = submit[1]
+        file_name = cas.values[key]
+        # SWMM MODULE
+        if submit[1] != 'T2DSWI':
+            # copy the swmm files except .inp file
+            if submit[5] == 'PARAL' and ncsize > 1:
+                print("key = ",  key)
+                npsize = 0
+                c_base, c_ext = path.splitext(file_name)
+                print("name = ", c_base, c_ext)
+                while 1:
+                    file_name = path.join(cas_dir,
+                                        c_base
+                                        + '{0:05d}-{1:05d}'
+                                        .format(ncsize-1, npsize)
+                                        + c_ext)
+                    if path.isfile(file_name):
+                        base, ext = path.splitext(file_name)
+                        i = 0
+                        # this would be an infinite loop only if you have an
+                        # inifite number of files
+                        while 1:
+                            i = i + 1
+                            if not path.isfile(base+'_old'+str(i)+ext):
+                                break
+                        shutil.move(file_name, base+'_old'+str(i)+ext)
+                    tmp_file_name_par = tmp_file_name +\
+                        '{0:05d}-{1:05d}'.format(ncsize-1, npsize)
+                    if not path.isfile(tmp_file_name_par):
+                        break
+                    shutil.move(tmp_file_name_par, file_name)
+                    # shutil.copy2(tmp_file_name,file_name)
+                    print('        moving: ' + path.basename(file_name))
+                    npsize = npsize + 1
+            elif submit[5] == 'PARAL' and ncsize == 1:
+                file_name = path.join(cas_dir, file_name)
+                if path.isfile(file_name):
+                    base, ext = path.splitext(file_name)
+                    i = 0
+                    # this would be an infinite loop only if you have an
+                    # inifite number of files
+                    while 1:
+                        i = i + 1
+                        if not path.isfile(base+'_old'+str(i)+ext):
+                            break
+                    shutil.move(file_name, base+'_old'+str(i)+ext)
+                if not path.isfile(tmp_file_name):
+                    xcpt.append({'name': 'process_ecr',
+                                'msg': 'did not create outfile: ' +
+                                        path.basename(file_name)+
+                                        ' ('+tmp_file_name+')'})
+                    continue
+                shutil.move(tmp_file_name, file_name)
+                print('        moving: ' + path.basename(file_name))
 
     # ~~~ copy the sortie file(s) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     sortiefiles = []

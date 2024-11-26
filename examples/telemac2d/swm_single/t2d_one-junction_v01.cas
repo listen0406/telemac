@@ -8,11 +8,12 @@
 /
  TITLE = 'SWMM COUPLING - ONE JUNCTION CASE'
 /
- GEOMETRY FILE                   = geo_one-junction.slf
- BOUNDARY CONDITIONS FILE        = geo_one-junction.cli
+ GEOMETRY FILE                   = simple_block.slf
+ BOUNDARY CONDITIONS FILE        = simple_block.cli
  RESULTS FILE                    = r2d_one-junction_v01.slf
 /
  FORTRAN FILE    = fortran
+ DEBUGGER	  = 0
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -20,10 +21,10 @@
 /
  VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,H'
 /
- GRAPHIC PRINTOUT PERIOD         = 10
- LISTING PRINTOUT PERIOD         = 10
- TIME STEP                       = 2.
- NUMBER OF TIME STEPS            = 1800
+ GRAPHIC PRINTOUT PERIOD         = 60
+ LISTING PRINTOUT PERIOD         = 60
+ TIME STEP                       = 10
+ NUMBER OF TIME STEPS            = 8640
 /
  MASS-BALANCE                    = YES
 /

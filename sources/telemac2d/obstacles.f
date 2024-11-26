@@ -136,6 +136,7 @@
         ENDDO
       ENDIF
 !
+#if defined HAVE_SWMM
       IF( N_CTRLJCTS.GT.0 ) THEN
         DO J = 1,N_CTRLJCTS
           IF( .NOT.OBS_SWM(J)%GEO%CTRLS%PD ) CYCLE
@@ -147,6 +148,12 @@
           CALL SWMM_STEP( ET )
         ENDIF
       ENDIF
+#else
+      WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
+      WRITE(LU,*) '    THE LIBRARY SWMM IS CALLED FOR BUT HAVE_SWMM'
+      WRITE(LU,*) '    HAS NOT BEEN INCLUDED IN THE COMPILATION'
+      CALL PLANTE(1)
+#endif
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

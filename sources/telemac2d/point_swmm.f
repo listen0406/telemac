@@ -50,22 +50,26 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-! <#>if defined HAVE_SWMM
+#if defined HAVE_SWMM
 !     _________________________________________________________________
 !     - READ SWMM NETWORK DEFINITION FILE AND ALLOCATE GEOMETRY
-      CALL READ_FIC_SWM_GEOMETRY( FILSWI%LU )
+!      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+        CALL READ_FIC_SWM_GEOMETRY( FILSWI%LU )
+!      ENDIF
 !
 !     _________________________________________________________________
 !     - CLOSE SWMM FILES FOR SWMM TO RE-OPEN BASED ON NEW NAMES
 !       (WITH C-COMPATIBLE END OF STRING)
 !
-      CLOSE(FILSWI%LU)
-      CLOSE(FILSWO%LU)
-      CLOSE(FILSWR%LU)
+      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+        CLOSE(FILSWI%LU)
+        CLOSE(FILSWO%LU)
+        CLOSE(FILSWR%LU)
+      ENDIF
 !
       IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
         CALL SWMM_OPEN( 'T2DSWI' // C_NULL_CHAR,
-     &    'T2DSWO' // C_NULL_CHAR, 'T2DSWR' // C_NULL_CHAR )
+     &    'T2DSWR' // C_NULL_CHAR, 'T2DSWO' // C_NULL_CHAR )
         CALL SWMM_START( .TRUE. )
       ENDIF
 !
@@ -83,12 +87,12 @@
         ENDDO
       ENDIF
 !
-! <#>else
-!      WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
-!      WRITE(LU,*) '    THE LIBRARY SWMM IS CALLED FOR BUT HAVE_SWMM'
-!      WRITE(LU,*) '    HAS NOT BEEN INCLUDED IN THE COMPILATION'
-!      CALL PLANTE(1)
-! <#>endif
+#else
+      WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
+      WRITE(LU,*) '    THE LIBRARY SWMM IS CALLED FOR BUT HAVE_SWMM'
+      WRITE(LU,*) '    HAS NOT BEEN INCLUDED IN THE COMPILATION'
+      CALL PLANTE(1)
+#endif
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
