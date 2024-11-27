@@ -7,7 +7,7 @@
 /
 UNIVERSAL FILE                          : 'grille.dat'
 GEOMETRY FILE FOR TELEMAC               : 'geo_tot.slf'
-BOUNDARY CONDITIONS FILE                : 'geo_tot.slf'
+BOUNDARY CONDITIONS FILE                : 'geo_tot.cli'
 MESH ADDITIONAL DATA FILE               : 'trian.dat'
 /
 MESH GENERATOR                          : TRIGRID
