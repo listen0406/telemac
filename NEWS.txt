@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+PYTHON: major improvement of the alter functionnality from run_telfile.py
+regarding performance and memory consumption.
+
 COURLIS: fix an error in planma which induces no updates of transcritical
 variables (MASCARET kernel) with profiles evolution
 
