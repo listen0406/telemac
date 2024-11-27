@@ -1,7 +1,7 @@
 \chapter{Breach: breche}
 
 \section{Summary}
-The aim of this test case is to compare the results produced by Artemis with
+The aim of this test case is to compare the results produced by \artemis with
 experimental results on a known application: the diffraction of a swell
 entering a harbor through a gap twice its wavelength. The results are
 compared with those given by the Shore Protection Manual of the Coastal
@@ -9,18 +9,18 @@ Engineering Research Center, USA (CERC, \cite{CERC84}, page 2-93).
 \section{Description of the test case}
 The modelled case represents a narrow entrance to a square port with a constant flat bottom.
 \subsection{Geometry}
-Port Entrance: 550m
+Port Entrance: 550~m
 
-Domain: 1830mx1830m
+Domain: 1,830~m $\times$ 1,830~m
 
-Water depth: 64 m
+Water depth: 64~m
 
 \subsection{Mesh}
-Number of triangular elements: 14304
+Number of triangular elements: 14,304
 
-Nodes: 7313
+Nodes: 7,313
 
-Mesh per wavelenth: 14
+Elements per wavelength: 14
 
 \begin{figure}[h]
 \begin{center}
@@ -41,8 +41,8 @@ Mesh per wavelenth: 14
 
 Incident swell:
 \begin{itemize}
-\item Period: 14 s
-\item Wave height: 1 m
+\item Period: 14~s
+\item Wave height: 1~m
 \item Phase (ALFAP): 0 on all the boundary
 \item Propagation direction: $0^\circ$
 \end{itemize}
@@ -52,23 +52,27 @@ Solid wall:
 \item Dephasing: 0
 \item Attack angle: $0^\circ$
 \end{itemize}
-Paroi liquide :
+Liquid boundary:
 \begin{itemize}
 \item Attack angle: $0^\circ$
 \end{itemize}
 \subsection{Solver}
-Two solver have been tested with a precision of $10^{-4}$
+Two solvers have been tested:
 \begin{itemize}
-\item Direct solver (solver=8) time of calculation less than 1s. 
-\item Conjugate gradient on a normal equation (solver=3) time of calculation of 2s.
-  \end{itemize}
+\item Direct solver (\telkey{SOLVER} = 8) time of calculation less than 1~s,
+\item Conjugate gradient on a normal equation (\telkey{SOLVER} = 3) with a
+precision of $10^{-4}$. Time of calculation of 2~s.
+\end{itemize}
 \section{Results}
-The experimental results obtained in \cite{CERC1984} constitute the reference values, distributed over a section shown in
-section shown in Fig \ref{fig:breach_CERCResult}. A comparison is made between the wave heights obtained
-numerically and experimentally.
+The experimental results obtained in \cite{CERC1984} constitute the reference
+values, distributed over a section shown in Figure \ref{fig:breach_CERCResult}.
+A comparison is done between the wave heights obtained numerically and
+experimentally.
 
-The results obtained by Artemis (Solver 8) are shown figure \ref{fig:breach_results}, the ones obtained by the CERC is on Figure
-\ref{fig:breach_CERCResult} and the comparison between both are shown in Figure \ref{fig:breach_section}. 
+The results obtained by \artemis (Solver 8) are shown in Figure
+\ref{fig:breach_results}, the ones obtained by the CERC is in Figure
+\ref{fig:breach_CERCResult} and the comparison between both are shown in Figure
+\ref{fig:breach_section}. 
 \begin{figure}[h]
 \begin{center}
 \includegraphicsmaybe{[width=0.45\textwidth]}{../img/WaveHeight.png}
@@ -83,7 +87,7 @@ The results obtained by Artemis (Solver 8) are shown figure \ref{fig:breach_resu
 \begin{center}
 \includegraphicsmaybe{[width=\textwidth]}{CERC.png}
 \end{center}
-\caption{Breach: }
+\caption{Breach: CERC results --- wave height}
 \label{fig:breach_CERCResult}
 \end{figure}
 
@@ -91,11 +95,11 @@ The results obtained by Artemis (Solver 8) are shown figure \ref{fig:breach_resu
 \begin{center}
 \includegraphicsmaybe{[width=\textwidth]}{../img/Section.png}
 \end{center}
-\caption{Breach: Comparison of wave heigth between measurements and Artemis }
+\caption{Breach: Comparison of wave heigth between measurements and \artemis}
 \label{fig:breach_section}
 \end{figure}
 
 \section{Conclusions}
-This test case compares results acquired with Artemis with experimental results.
+This test case compares results acquired with \artemis with experimental results.
 It validates the wave diffraction model. The agreement between
 numerical predictions and experiment is satisfactory.

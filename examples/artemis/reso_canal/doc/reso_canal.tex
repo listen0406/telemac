@@ -1,24 +1,26 @@
 \chapter{Resonance in a channel: reso\_canal}
 
 \section{Summary}
-The aim of this test case is to analyze the behavior of Artemis during wave
+The aim of this test case is to analyze the behavior of \artemis during wave
 resonance in a schematic channel on the coast.
 
 The results are compared with experimental and numerical results from Berkhoff
-\cite{berkhoff1976}. They allow us to verify that the Artemis code takes the
+\cite{berkhoff1976}. They allow us to verify that the \artemis code takes the
 resonance phenomenon into account.
 
 \section{Description of the test case}
 The case modeled is the one described in \cite{berkhoff1976}: a simple straight
-channel, perpendicular to the coast. We test 91 swell periods, from 50 to 500
-seconds, with a step of 5 seconds. (keyword {\it PERIOD SCANNING})
-\subsection{Geometry}The channel is 1000mx50m with a depth of 15m. The basin
-is 4050mx2000m with a depth of 15 m  
+channel, perpendicular to the coast. 91 swell periods are tested, from 50 to 500
+seconds, with a step of 5 seconds (keyword \telkey{PERIOD SCANNING}).
+
+\subsection{Geometry}
+The channel is 1,000~m $\times$ 50~m with a depth of 15~m.
+The basin is 4,050~m $\times$ 2,000~m with a depth of 15~m.
 
 \subsection{Mesh}
-The mesh has 10504 triangles with a size of 10m in the channel and 5495 nodes.
-The number of meshes per wavelength is thus of 60 for a 50s period and of 600
-for a 500s period.
+The mesh has 10,504 triangles with a size of 10~m in the channel and 5,495 nodes.
+The number of elements per wavelength is thus of 60 for a 50~s period and of 600
+for a 500~s period.
 
 \begin{figure}[h]
 \begin{tabular}{cc}
@@ -39,26 +41,29 @@ for a 500s period.
 \label{fig:resocanal_cl}
 \end{figure}
 
-The incident swell has a wave height of 1m a direction of $0^\circ$ and a phase
-null on the boundary. The solid boundary has a reflexion coefficient of 1 a
+The incident swell has a wave height of 1~m a direction of $0^\circ$ and a phase
+null on the boundary. The solid boundary has a reflexion coefficient of 1, a
 phase shift of 0 and an attack angle of $0^\circ$. The liquid boundary has a
-reflexion coefficient of 0 a phase shift of 0 and an attack angle of $0^\circ$
+reflexion coefficient of 0, a phase shift of 0 and an attack angle of $0^\circ$.
 
 \section{Reference solution}
-The experimental results obtained in \cite{berkhoff1976} are the reference value. We compare the wave heights
-obtained numerically at the point of coordinate x=2975m and y=2025m. 
+The experimental results obtained in \cite{berkhoff1976} are the reference value.
+We compare the wave heights obtained numerically at the point of coordinate
+$x$ = 2,975~m and $y$ = 2,025~m. 
 
-\section{results}
-The results obtained by Artemis and those obtained in \cite{berkhoff1976} show good correspondence.
-Berkhoff obtains three resonance periods: 70, 117 and 351 seconds. Artemis also obtains three resonance
-periods: 70, 115 and 345 seconds (Figure \ref{fig:resocanal_respoint}). These very good results demonstrate
-that Artemis takes resonance into account.
+\section{Results}
+The results obtained by \artemis and those obtained in \cite{berkhoff1976} show
+good agreement.
+Berkhoff obtains three resonance periods: 70, 117 and 351 seconds.
+\artemis also obtains three resonance periods: 70, 115 and 345 seconds
+(Figure \ref{fig:resocanal_respoint}). These very good results demonstrate
+that \artemis takes resonance into account.
 \begin{figure}[h]
 \begin{tabular}{cc}
   \includegraphicsmaybe{[width=0.49\textwidth]}{../img/Wave_height50.png}&
 \includegraphicsmaybe{[width=0.49\textwidth]}{../img/Wave_height50Zoom.png}\\
 \end{tabular}
-\caption{Wave height for the 50s period with a zoom on the channel on the
+\caption{Wave height for the 50~s period with a zoom on the channel on the
   right.}
 \label{fig:resocanal_Waveheight50}
 \end{figure}
@@ -67,11 +72,13 @@ that Artemis takes resonance into account.
 \begin{center}
   \includegraphicsmaybe{[width=0.9\textwidth]}{../img/waveheight1d.png}
 \end{center}
-\caption{Wave height for different periods at the point (2975,2025)}
+\caption{Wave height for different periods at the point (2,975 ; 2,025)}
 \label{fig:resocanal_respoint}
 \end{figure}
 
 \section{Conclusion}
-This test case compares the results produced by Artemis with experimental results. It validates that
-resonance is taken into account in a channel. Artemis can therefore be used to calculate resonance periods,
-which is of vital importance when designing harbors or channels subject to wave effects.
+This test case compares the results produced by \artemis with experimental
+results.
+It validates that resonance is taken into account in a channel.
+\artemis can therefore be used to calculate resonance periods, which is of vital
+importance when designing harbors or channels subject to wave effects.
