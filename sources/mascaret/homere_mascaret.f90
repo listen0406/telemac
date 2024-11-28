@@ -399,8 +399,6 @@ program HOMERE_MASCARET
    ! Courlis
    !--------
 
-   logical :: CalcSable
-
    ! Parametres sedimentaires
    type(FICHIER_T) :: FichierSedim
    type(TALUS_T)   :: Talus
@@ -662,7 +660,6 @@ program HOMERE_MASCARET
         TempsMaximum,               &
         OptionCasier,               &
         OptionCourlis,              &
-        CalcSable,                  &
         Apport,                     &
         Profil,                     &
       ! Lecture des parametres de sediments
@@ -2956,7 +2953,6 @@ program HOMERE_MASCARET
         VolSedDepot      ,  & ! Volume de sedimt depose depuis debut du calcul
         DeltaSurfaceSed  ,  & ! Variation de la surface sedimentaire
         phase_talus      ,  & ! calcul de la stabilite des berges
-        CalcSable        ,  & ! choix du calcul avec sable
         Erreur )
 
       ! if (TEMPS > Tlim) print *," FIN COURLIS" !dbug

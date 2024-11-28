@@ -226,11 +226,13 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
     !---SUSPENSION PARAMETERS
     suspension_option = MOTLOG(ADRESS(3,668))
+    non_cohesive_sed = MOTLOG(ADRESS(3,607))
     write(*,*)
     if (suspension_option) then
       write(*,"(A,L1)") " ======== Suspension is active  ========"
       tau_option = MOTLOG(ADRESS(3,608))
       write(*,"(A,L1)") " Tau option = ", tau_option
+      write(*,"(A,L1)") " Non-cohesive sediment = ", non_cohesive_sed
       implicit_deposit = MOTLOG(ADRESS(3,609))
       write(*,"(A,L1)") " Implicit deposit  = ", implicit_deposit
       write(*,"(A,L1)") " ======================================="

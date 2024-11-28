@@ -16,7 +16,6 @@ Subroutine  PRETRAIT_COURLIS  ( &
     OptionCasier                , & ! Choix d'un calcul avec CASIER
     OptionCourlis               , & ! Choix d'un calcul Courlis
 !    CHARRIAGE                   , & ! Choix du mode de transport
-    CalcSable                   , & ! Choix d'un calcul avec Sable
     Apport                      , & ! Apports hyrauliques
     Profil                      , & ! Profils geometriques de l'hydraulique
 ! Lecture des parametres de sediments
@@ -142,7 +141,6 @@ use M_TRAITER_ERREUR_I ! Traitement de l'erreur
 
 ! Variables de sortie
   logical       , intent(  out) :: OptionCourlis
-  logical       , intent(  out) :: CalcSable
 
   ! Sous-programme LecParamSedim
   type(TALUS_T)      , intent(  out) :: Talus

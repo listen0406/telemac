@@ -45,7 +45,6 @@ Subroutine compute_suspension (  &
     LimiteDepotG   ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
     LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
     LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
-    CalcSable      ,  & ! choix du calcul avec sable
     Erreur         )
 
 !*************************************************************************
@@ -80,6 +79,7 @@ use M_CL_COURLIS_T        ! Definition du type CL_COURLIS_T
 use M_LOI_T               ! Definition du type LOI_T
 use M_LOI_CONC_T          ! Definition du type LOI_T
 use M_CONSTANTES_TRACER_T ! Donnees pour le schema de convection
+use M_MY_GLOBAL_VAR_SED, only: implicit_deposit, non_cohesive_sed
 
 use M_ERREUR_T            ! Type ERREUR_T
 use M_MESSAGE_C           ! Messages d'erreur
@@ -99,7 +99,6 @@ use M_Diffu_I
 
 ! Variables d'entree
   real(DOUBLE)             :: TempsCourlis, DtCourlis
-  logical                  :: CalcSable
 
   real(DOUBLE)    , dimension(:) , intent(in   ) :: Zsurf1, Sm0, Sm1, Pm1
   real(DOUBLE)                   , intent(in   ) :: LimiteSable

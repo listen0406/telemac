@@ -51,7 +51,6 @@ Subroutine Courlis      (  &
   VolSedDepot     ,  & ! Volume de sedimt depose depuis debut du calcul
   DeltaSurfaceSed ,  & ! Variation de la surface sedimentaire
   phase_talus     ,  & ! calcul de la stabilite des berges
-  CalcSable       ,  & ! choix du calcul avec sable
   Erreur          )
 
 !*************************************************************************
@@ -113,7 +112,6 @@ use M_MY_GLOBAL_VAR_SED
 ! Variables d'entree
   real(DOUBLE)                             :: DtCourlis, TempsCourlis, TempsInitial
   type(CONSTANTES_TRACER_T), intent(inout) :: ConsConv(2)
-  logical :: CalcSable
 
   integer                               , intent(in)     :: phase_talus
 
@@ -281,7 +279,6 @@ use M_MY_GLOBAL_VAR_SED
       LimiteDepotG    ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
       LimiteDepotD    ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
       LimiteSable     ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
-      CalcSable       ,  & ! choix du calcul avec sable
       Erreur          )
 
     If (Erreur%Numero /= 0) Then
@@ -332,7 +329,6 @@ use M_MY_GLOBAL_VAR_SED
       LimiteDepotG  ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
       LimiteDepotD  ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
       LimiteSable   ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
-      CalcSable     ,  & ! choix du calcul avec sable
       Erreur        )
     If (Erreur%Numero /= 0) Then
       return

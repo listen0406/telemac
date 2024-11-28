@@ -26,7 +26,6 @@ Subroutine Sedimento (  &
      LimiteDepotG   ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
      LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
      LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
-     CalcSable      ,  & ! choix calcul avec sable
      Erreur         )
 
   !*************************************************************************
@@ -56,7 +55,7 @@ Subroutine Sedimento (  &
   use M_PARAMETRE_C       ! Definition des constante tq EPS*, W0, ...
   use M_PROFIL_COURLIS_T  ! Definition du type PROFIL_COURLIS
   use M_COUCHE_T          ! Definition du type COUCHE_T
-  use M_MY_GLOBAL_VAR_SED, only: tau_option, implicit_deposit
+  use M_MY_GLOBAL_VAR_SED, only: tau_option, implicit_deposit, non_cohesive_sed
 
   use M_ERREUR_T          ! Type ERREUR_T
   use M_MESSAGE_C         ! Messages d'erreur
@@ -73,7 +72,6 @@ Subroutine Sedimento (  &
   real(DOUBLE)        :: Dt
   integer, intent(in) :: NbProfil
   integer, intent(in) :: NbCouche
-  logical             :: CalcSable
 
   type(COUCHE_T),         dimension(:) , intent(in   )  :: CoucheSed
   real(DOUBLE),           dimension(:) , intent(inout)  :: CVase, CSable
@@ -313,7 +311,7 @@ Subroutine Sedimento (  &
      ! -------------------
      if (implicit_deposit) then
         ! Cas des sables
-        if (CalcSable) then
+        if (non_cohesive_sed) then
            ! 1- calcul de dx seulement sur les mailles où le depot a lieu
            dx(:) = W0 ! init
            lds   = W0 ! init
@@ -414,7 +412,7 @@ Subroutine Sedimento (  &
      ELSE ! schema explicite
 
         ! Cas des sables
-        if (CalcSable) then
+        if (non_cohesive_sed) then
            Do j = LimiteDepotG(i), LimiteDepotD(i)
               Depo  = W0 !chb
               HDepo = W0 !chb
@@ -534,7 +532,7 @@ Subroutine Sedimento (  &
            Endif
 
         Else ! Erosion des sables
-           If (CalcSable) then ! ML
+           If (non_cohesive_sed) then ! ML
            W = CoucheSed(k)%Wc
 
            If (Cs < Ceq(j,i)) Then

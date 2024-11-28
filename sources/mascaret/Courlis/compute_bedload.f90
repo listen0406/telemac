@@ -37,7 +37,6 @@ Subroutine compute_bedload       (  &
     LimiteDepotG    ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
     LimiteDepotD    ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
     LimiteSable     ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
-    CalcSable       ,  & ! choix du calcul avec sable
     Erreur          )
 
 
@@ -110,7 +109,6 @@ USE M_PROFIL_EVOLUTION,  &
 
 ! Variables d'entree
   real(DOUBLE)             :: DtCourlis, TempsCourlis, TempsInitial
-  logical                  :: CalcSable
 
   real(DOUBLE)                  , dimension(:)  , intent(in   ) :: Zsurf1
   real(DOUBLE)                  , dimension(:)  , intent(in   ) :: Sm0, Sm1, Pm1

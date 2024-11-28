@@ -40,7 +40,6 @@ subroutine compute_suspension (  &
      LimiteDepotG   ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
      LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
      LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
-     CalcSable      ,  & ! choix du calcul avec sable
      Erreur         )
 
   !*************************************************************************
@@ -99,7 +98,7 @@ subroutine compute_suspension (  &
   use M_LOI_T               ! Definition du type LOI_T
   use M_LOI_CONC_T          ! Definition du type LOI_T
   use M_CONSTANTES_TRACER_T ! Donnees pour le schema de convection
-  use M_MY_GLOBAL_VAR_SED, only: implicit_deposit
+  use M_MY_GLOBAL_VAR_SED, only: implicit_deposit, non_cohesive_sed
 
   use M_ERREUR_T            ! Type ERREUR_T
   use M_MESSAGE_C           ! Messages d'erreur
@@ -119,7 +118,6 @@ subroutine compute_suspension (  &
 
   ! Variables d'entree
   real(DOUBLE)             :: TempsCourlis, DtCourlis
-  logical                  :: CalcSable
 
   real(DOUBLE)    , dimension(:) , intent(in   ) :: Zsurf1, Sm0, Sm1, Pm1
   real(DOUBLE)                   , intent(in   ) :: LimiteSable
@@ -272,8 +270,8 @@ subroutine compute_suspension (  &
     CVase(i)  = TV2(i) / max(Sm1(i), EPS8)
   end do
 
-  ! Convection de la concentration en sable
-  if (CalcSable) then
+  ! Non-cohesive sediment convection
+  if (non_cohesive_sed) then
     call Convec    (       &
       TS2               ,  & ! Grandeur convectee (Sm.Conc) a t+dt
       AbsProfCourlis    ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
@@ -327,7 +325,6 @@ subroutine compute_suspension (  &
     LimiteDepotG  ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
     LimiteDepotD  ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
     LimiteSable   ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
-    CalcSable     ,  & ! choix calcul avec sable
     Erreur        )
 
   if (Erreur%Numero /= 0) then
@@ -379,7 +376,7 @@ subroutine compute_suspension (  &
 
 ! Diffusion de la concentration en sable
   if (ConsConv(2)%Diff) then
-    if (CalcSable) then
+    if (non_cohesive_sed) then
       ! ML: mise à jour TS2 en cas du traitement implicite de depot
       if (implicit_deposit) then
         do i = 1, NbProfil

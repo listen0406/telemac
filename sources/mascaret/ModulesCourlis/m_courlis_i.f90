@@ -55,7 +55,6 @@ Subroutine Courlis  (  &
   VolSedDepot     ,  & ! Volume de sedimt depose depuis debut du calcul
   DeltaSurfaceSed ,  & ! Variation de la surface sedimentaire
   phase_talus     ,  & ! calcul de la stabilite des berges
-  CalcSable       ,  & ! choix du calcul avec sable
   Erreur          )
 
 !*************************************************************************
@@ -117,7 +116,6 @@ use M_MY_GLOBAL_VAR_SED
 ! Variables d'entree
   real(DOUBLE)                             :: DtCourlis, TempsCourlis, TempsInitial
   type(CONSTANTES_TRACER_T), intent(inout) :: ConsConv(2)
-  logical :: CalcSable
 
   integer                               , intent(in)    :: phase_talus
 

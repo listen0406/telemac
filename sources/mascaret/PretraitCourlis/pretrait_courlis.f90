@@ -12,7 +12,6 @@ Subroutine  PRETRAIT_COURLIS ( &
     OptionCasier                , & ! Choix d'un calcul avec CASIER
     OptionCourlis               , & ! Choix d'un calcul Courlis
 !    CHARRIAGE                   , & ! Choix du mode de transport
-    CalcSable                   , & ! Choix d'un calcul avec Sable
     Apport                      , & ! Apports hyrauliques
     Profil                      , & ! Profils geometriques de l'hydraulique
 ! Lecture des parametres de sediments
@@ -142,7 +141,6 @@ USE M_PROFIL_EVOLUTION,  &
 
 ! Variables de sortie
   logical       , intent(  out) :: OptionCourlis
-  logical       , intent(  out) :: CalcSable
 
   ! Sous-programme LecParamSedim
   type(TALUS_T)      , intent(  out) :: Talus
@@ -300,9 +298,6 @@ USE M_PROFIL_EVOLUTION,  &
     FichierMotCle%Unite         , &
     .false.                     )
 
-!  OptionCourlis = MOTLOG(ADRESS(3,600))
-! NICOLE   CHARRIAGE     =   MOTLOG(ADRESS(3,668))
-  CalcSable = MOTLOG(ADRESS(3,607))
 
   PretraitCourlis : If (OptionCourlis) Then
 
