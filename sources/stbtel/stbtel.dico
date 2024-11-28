@@ -105,6 +105,7 @@ Ce peut etre :
 \item coupe triangles surcontraints),
 \end{itemize}
 \item TRIGRID,
+\item ADCIRC,
 \item FASTTABS.
 \end{itemize}'
 AIDE1 =
@@ -115,13 +116,14 @@ FILE}. It will be selected among the following:
 \item SUPERTAB4 (version 4 of SUPERTAB mesh generator),
 \item MASTER2 (version 2 of MASTER-SERIES mesh generator),
 \item SIMAIL,
-\item SELAFIN (in order to modify a mesh already used, as for example :
+\item SELAFIN (in order to modify a mesh already used, as for example:
 \begin{itemize}
-\item to interpolate a new bathymetry
-\item to eliminate backward dependencies
-\item to cut overstressed triangles ),
+\item to interpolate a new bathymetry,
+\item to eliminate backward dependencies,
+\item to cut overstressed triangles),
 \end{itemize}
 \item TRIGRID,
+\item ADCIRC,
 \item FASTTABS.
 \end{itemize}'
 /
