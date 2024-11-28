@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-2D: fix time series output when different output times are required
+for different output files (in TIME SERIES COORDINATES FILE 1 and 2)
+
 PYTHON: the Fortran compiler is now correctly set when F2PY uses Meson as its
 backend.
 

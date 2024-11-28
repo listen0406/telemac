@@ -56,7 +56,6 @@
       TYPE(TIMECOORDATA), ALLOCATABLE, DIMENSION(:) :: TCDAT
       TYPE(LOCALDATA), ALLOCATABLE, DIMENSION(:) :: LOCDAT
 
-      LOGICAL, ALLOCATABLE, DIMENSION(:) :: LEO_PER_FILE
       LOGICAL :: IS_INIT = .FALSE.
       LOGICAL :: IS_CLEAN
       LOGICAL :: YAHIST = .FALSE.
@@ -111,7 +110,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IFILE,ITIME
+      INTEGER IFILE,ITIME,NRCMP
 !
 !-----------------------------------------------------------------------
 !
@@ -119,33 +118,33 @@
       IF(NRFILE.EQ.0) THEN
         RETURN
       ENDIF
-      ! Find the right module
-      DO IFILE=1,NRFILE
-        ! Note, only the first three characters are checked,
-        ! in order to make sure that this works for both output files
-        ! in TELEMAC-3D
-        IF(MODULE_LIST(IFILE)(1:3).EQ.MODNAME(1:3)) THEN
-          EXIT
-        ENDIF
-        IF(IFILE.EQ.NRFILE) THEN
-          ! No history file. then LEO = .FALSE.
-          RETURN
-        ENDIF
-      ENDDO
+      ! Determine how many characters to check. There are two options
+      ! 1.) Check all six characters (such that only a specific file is
+      ! checked)
+      ! 2.) Only the first three characters are checked, in order to
+      ! make sure that this works for all output files of a module
 
+      IF(MODNAME(4:6).EQ.'   ') THEN
+        NRCMP = 3
+      ELSE
+        NRCMP = 6
+      ENDIF
+      DO IFILE=1,NRFILE
+        ! Find the right module
+        IF(MODULE_LIST(IFILE)(1:NRCMP).EQ.MODNAME(1:NRCMP)) THEN
 ! Check whether output is needed at the current time step
-      LEO = .FALSE.
-      DO ITIME=1,TCDAT(IFILE)%NRTIME
-        IF(TIME.GE.TCDAT(IFILE)%THISTSTART(ITIME) .AND. &
-     &     TIME.LE.TCDAT(IFILE)%THISTEND(ITIME)) THEN
-          IF(MOD(NINT(TIME-TCDAT(IFILE)%THISTSTART(ITIME)), &
+          DO ITIME=1,TCDAT(IFILE)%NRTIME
+            IF(TIME.GE.TCDAT(IFILE)%THISTSTART(ITIME) .AND. &
+     &         TIME.LE.TCDAT(IFILE)%THISTEND(ITIME)) THEN
+              IF(MOD(NINT(TIME-TCDAT(IFILE)%THISTSTART(ITIME)), &
      &           NINT(TCDAT(IFILE)%DTHIST(ITIME))).EQ.0) THEN
-            LEO = .TRUE.
-            EXIT
-          ENDIF
+                LEO = .TRUE.
+                EXIT
+              ENDIF
+            ENDIF
+          ENDDO
         ENDIF
       ENDDO
-      LEO_PER_FILE(IFILE) = LEO
 !
 !-----------------------------------------------------------------------
 !
@@ -204,10 +203,6 @@
       CALL CHECK_ALLOCATE(IERR,'OUTHIST::TCDAT')
       ALLOCATE(LOCDAT(MAXFILE),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'OUTHIST::LOCDAT')
-      ALLOCATE(LEO_PER_FILE(MAXFILE),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'OUTHIST::LEO_PER_FILE')
-
-      LEO_PER_FILE = .FALSE.
 !
 !-----------------------------------------------------------------------
 !
@@ -821,7 +816,6 @@
       DEALLOCATE(TCDAT,STAT=IERR)
       DEALLOCATE(LOCDAT,STAT=IERR)
       DEALLOCATE(HISTDAT,STAT=IERR)
-      DEALLOCATE(LEO_PER_FILE)
       DEALLOCATE(MODULE_LIST)
 
       ! Reset the number of files
