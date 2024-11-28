@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+PYTHON: the Fortran compiler is now correctly set when F2PY uses Meson as its
+backend.
+
 PYTHON: major improvement of the alter functionnality from run_telfile.py
 regarding performance and memory consumption.
 
