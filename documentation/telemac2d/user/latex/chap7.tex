@@ -271,8 +271,15 @@ of \telemac{2D} to select the conservative scheme for depth.
 
 The default value is kept for compatibility of old studies,
 but a recommended value is: 1;5;4 or 4;5;4 when there are no dry zones,
-and 1;5;14 or 14;5;14 when there are tidal flats.
-For dam break studies option 14;5 is recommended.
+and 14;5;14 when there are tidal flats.
+Other advection schemes can be used when there are tidal flats:
+ERIA (15), LIPS (4 or 5 + \telkey{SCHEME OPTION FOR ADVECTION OF...} = 4).
+It is reminded here that advection schemes 13 and 14 are the same in 2D
+(aka NERD).
+For dam break studies, NERD scheme (option 13 or 14) is recommended if using
+the Finite Elements method rather than using the method of characteristics
+(option 1).
+So is it when modelling tracer transport as option 1 is not mass-conservative.
 
 The keyword \telkey{TYPE OF ADVECTION} will be soon replaced
 by the following keywords (already active):
@@ -605,7 +612,8 @@ set to YES (default: NO).
 
 \section{Solving the linear system}
 
-This section only concerns Finite Elements method.
+\textbf{This section only concerns the Finite Elements method.}
+
 \subsection{Solver}
 
 During some steps, the solver used for solving the systems of equations
@@ -909,9 +917,9 @@ as it depends directly on the time step value.
 
 
 \section{Tidal flats}
-This section mainly concerns Finite Elements schemes, indeed for Finite Volumes
-(\telkey{EQUATIONS} = 'SAINT-VENANT FV') no specific treatment for tidal flat
-is required.
+\textbf{This section mainly concerns the Finite Elements method.}
+Indeed for Finite Volumes (\telkey{EQUATIONS} = 'SAINT-VENANT FV') no specific
+treatment for tidal flat is required.
 All the options cited hereafter are then useless.\\
 
 \telemac{2D} offers several processing options for tidal flat areas
@@ -976,13 +984,18 @@ using distributive schemes (N, PSI, NERD, LIPS, ERIA, i.e.
 it allows to obtain a perfect mass balance. Value 0 means no treatment.
 
 The numerical advection schemes (keywords \telkey{TYPE OF ADVECTION}
-or \telkey{SCHEME FOR ADVECTION OF}...) for tidal flats are:
+or \telkey{SCHEME FOR ADVECTION OF}...) available for tidal flats are:
 \begin{itemize}
-\item 13 or 14: NERD scheme,
-\item 4 or 5 coupled with \telkey{OPTION FOR ADVECTION OF}... = 4:
-LIPS scheme,
-\item 15: ERIA scheme.
+\item \telkey{SCHEME FOR ADVECTION OF}... = 13 or 14: NERD scheme,
+\item \telkey{SCHEME FOR ADVECTION OF}... = 4 or 5 coupled with
+\telkey{SCHEME OPTION FOR ADVECTION OF}... = 4: LIPS scheme,
+\item \telkey{SCHEME FOR ADVECTION OF}... = 15: ERIA scheme.
 \end{itemize}
+
+The method of characteristics (\telkey{SCHEME FOR ADVECTION OF}... = 1) can be
+run with tidal flats but is not the recommended choice for velocities in case of
+dam break modelling with the Finite Elements method or for tracers transport
+either (as not mass-conservative).
 
 \begin{WarningBlock}{Note:}
 NERD schemes (= 13 or 14 as the same in 2D) require the keywords
