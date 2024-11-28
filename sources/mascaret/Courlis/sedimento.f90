@@ -55,7 +55,8 @@ Subroutine Sedimento (  &
   use M_PARAMETRE_C       ! Definition des constante tq EPS*, W0, ...
   use M_PROFIL_COURLIS_T  ! Definition du type PROFIL_COURLIS
   use M_COUCHE_T          ! Definition du type COUCHE_T
-  use M_MY_GLOBAL_VAR_SED, only: tau_option, implicit_deposit, non_cohesive_sed
+  use M_MY_GLOBAL_VAR_SED, only: tau_option, implicit_deposit, non_cohesive_sed, &
+                                 tauE_froude_scheme
 
   use M_ERREUR_T          ! Type ERREUR_T
   use M_MESSAGE_C         ! Messages d'erreur
@@ -235,15 +236,21 @@ Subroutine Sedimento (  &
      ! Friction stress computation
      ! ------------------------------------
 
-     ! Effectif friction stress for non-cohesive sediment
-     ! Off-centering scheme based on Froude number using interface stresses from hydraulic solver
-     V2 = V*V ! Velocity squared
-     F2 = V2 / (Gpes * Rh) ! Froude squared
-     if (F2 > W1) then ! super-critical, off-center right
-       TaE =  Rho * Gpes * FrottFlux(i+1) * (SurfMouil(i) /PerimMouil(i) + SurfMouil(i+1) /PerimMouil(i+1) )/W2
-     else ! sub-critical, off-center left
-       TaE =  Rho * Gpes * FrottFlux(i) * (SurfMouil(i) /PerimMouil(i) + SurfMouil(i-1) /PerimMouil(i-1) )/W2
-     end if
+    ! Effectif friction stress for non-cohesive sediment
+    V2 = V*V ! Velocity squared
+    if (tauE_froude_scheme) then
+      ! Off-centering scheme based on Froude number using interface stresses from hydraulic solver
+      F2 = V2 / (Gpes * Rh) ! Froude squared
+      if (F2 > W1) then ! super-critical, off-center right
+        TaE =  Rho * Gpes * FrottFlux(i+1) * (SurfMouil(i) /PerimMouil(i) + SurfMouil(i+1) /PerimMouil(i+1) )/W2
+      else ! sub-critical, off-center left
+        TaE =  Rho * Gpes * FrottFlux(i) * (SurfMouil(i) /PerimMouil(i) + SurfMouil(i-1) /PerimMouil(i-1) )/W2
+      end if
+    else
+      ! Old unstable version: stress computation using Kt from the first layer and section average velocity
+      Kt  = CoucheSed(Couche(LimiteDepotG(i)))%Kt
+      TaE = Rho * Gpes * V2 / (Kt * Kt * Rh13)
+    end if
 
      Do j = LimiteDepotG(i), LimiteDepotD(i)
 

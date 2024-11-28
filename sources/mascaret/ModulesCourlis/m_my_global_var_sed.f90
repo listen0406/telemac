@@ -13,7 +13,8 @@ Module M_MY_GLOBAL_VAR_SED
   logical      :: suspension_option                ! suspension option
   logical      :: non_cohesive_sed                 ! to compute non-cohesive sed transport
   logical      :: tau_option                       ! shear stress computation option (non-cohesive sed)
-  logical      :: implicit_deposit                  ! implicit deposit for suspension
+  logical      :: implicit_deposit                 ! implicit deposit for suspension
+  logical      :: tauE_froude_scheme               ! Froude Scheme for sediment effective stress (from mascaret stress)
 
   !-Bedload parameters
   integer      :: NIteSed = 0                      ! Nombre d'iterations de calcul sedimentaire

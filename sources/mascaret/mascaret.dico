@@ -7093,3 +7093,20 @@ AIDE1 =
 PATHNODE =
 'parametresCas/parametresSedimentaires/charriage/profil/eroLim'
 /
+NOM = 'SCHEMA FROUDE POUR CONTRAINTE EFFECTIVE'
+NOM1 = 'FROUDE SCHEME FOR EFFECTIVE STRESS'
+TYPE = LOGICAL
+INDEX = 610
+TAILLE = 1
+DEFAUT = .TRUE.
+DEFAUT1 = .TRUE.
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'SUSPENSION';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SUSPENSION';''
+AIDE =
+'Calcul de la contrainte effective en utilisant le frottement de Mascaret décentrée en fonction du nombre de Froude'
+AIDE1 =
+'Effective stress computation using Mascaret stress off-centered using Froude number'
+PATHNODE =
+'parametresCas/parametresSedimentaires/s/profil/eroLim'
+/
