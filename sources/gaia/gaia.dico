@@ -3464,7 +3464,7 @@ SEDIMENT} into account:
 \begin{itemize}
 \item 0: No sliding
 \item 1: Sliding classic
-\item 2: Avalanching according Apsley & Stansby
+\item 2: Avalanching according Apsley and Stansby
 \end{itemize}'
 AIDE1 =
 'Two choices of formulas, both take \telkey{FRICTION ANGLE OF THE
