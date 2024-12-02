@@ -239,7 +239,7 @@
 %----------------------------------------------------------------------------------------
 %	MATHEMATICAL SHORTCUT
 %----------------------------------------------------------------------------------------
-\input{../../../documentation/data/TelemacDocMathematicalShortcut}
+\input{../../../../documentation/data/TelemacDocMathematicalShortcut}
 
 %----------------------------------------------------------------------------------------
 % SECTION LAYOUT

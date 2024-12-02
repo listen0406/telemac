@@ -7,86 +7,80 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
- GEOMETRY FILE                   = geo_weirs_v01.slf
- BOUNDARY CONDITIONS FILE        = geo_weirs_v01.cli
- 2D RESULT FILE                  = r2d_weirs_v05.slf
- 3D RESULT FILE                  = r3d_weirs_v05.slf
+GEOMETRY FILE                   = geo_weirs_v01.slf
+BOUNDARY CONDITIONS FILE        = geo_weirs_v01.cli
+2D RESULT FILE                  = r2d_weirs_v05.slf
+3D RESULT FILE                  = r3d_weirs_v05.slf
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 /
- TITLE = 'WEIRS IN A CHANNEL'
- VARIABLES FOR 2D GRAPHIC PRINTOUTS = 'U,V,S,TA1,TA2,H'
- VARIABLES FOR 3D GRAPHIC PRINTOUTS = 'Z,U,V,W,TA1,TA2'
- GRAPHIC PRINTOUT PERIOD                      = 10
- LISTING PRINTOUT PERIOD                      = 10
- TIME STEP                                    = 15.
- NUMBER OF TIME STEPS                         = 1000
- MASS-BALANCE                                 = YES
+TITLE = 'WEIRS IN A CHANNEL'
+VARIABLES FOR 2D GRAPHIC PRINTOUTS = 'U,V,S,TA1,TA2,H'
+VARIABLES FOR 3D GRAPHIC PRINTOUTS = 'Z,U,V,W,TA1,TA2'
+GRAPHIC PRINTOUT PERIOD                      = 10
+LISTING PRINTOUT PERIOD                      = 100
+TIME STEP                                    = 15.
+NUMBER OF TIME STEPS                         = 1000
+MASS-BALANCE                                 = YES
 /
 /----------------------------------------------
 /  3D KEYWORDS
 /----------------------------------------------
 /
- NUMBER OF HORIZONTAL LEVELS = 3
+NUMBER OF HORIZONTAL LEVELS = 3
 /
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
- INITIAL CONDITIONS                           = 'CONSTANT ELEVATION'
- INITIAL ELEVATION                            = 1.8
+INITIAL CONDITIONS                           = 'CONSTANT ELEVATION'
+INITIAL ELEVATION                            = 1.8
 /
 /----------------------------------------------
 /  BOUNDARY CONDITIONS
 /----------------------------------------------
 /
- PRESCRIBED FLOWRATES                          = 600.;0.
- PRESCRIBED ELEVATIONS                         = 0.;1.35
+PRESCRIBED FLOWRATES                          = 600.;0.
+PRESCRIBED ELEVATIONS                         = 0.;1.35
 /
 /----------------------------------------------
 /  OBSTACLES
 /----------------------------------------------
 /
- FILE OF SETTINGS FOR THE OBSTACLES       = obs-weirs_v05.ctr
- FILE OF GEOMETRIES FOR THE OBSTACLES     = obs-weirs_v05.i2s
+FILE OF SETTINGS FOR THE OBSTACLES       = obs-weirs_v05.ctr
+FILE OF GEOMETRIES FOR THE OBSTACLES     = obs-weirs_v05.i2s
 /
 /----------------------------------------------
 /  PHYSICAL PARAMETERS
 /----------------------------------------------
 /
- LAW OF BOTTOM FRICTION                       = 3
- FRICTION COEFFICIENT FOR THE BOTTOM          = 30.
- HORIZONTAL TURBULENCE MODEL : 1
- COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES = 1.0
- VERTICAL TURBULENCE MODEL = 2
- COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES = 1.E-6
+LAW OF BOTTOM FRICTION                       = 3
+FRICTION COEFFICIENT FOR THE BOTTOM          = 30.
+HORIZONTAL TURBULENCE MODEL : 1
+COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES = 1.
+VERTICAL TURBULENCE MODEL = 2
+COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES = 1.E-6
 /
 /----------------------------------------------
 /  NUMERICAL PARAMETERS
 /----------------------------------------------
 /
- TIDAL FLATS                                  = NO
- MATRIX STORAGE = 3
-/ TREATMENT OF NEGATIVE DEPTHS  = 2
+TIDAL FLATS                                  = NO
 /
 /----------------------------------------------
 /   TRACER
 /----------------------------------------------
 /
- NUMBER OF TRACERS : 2
- NAMES OF TRACERS :
- 'TRACER 1        NO UNIT';'TRACER 2        NO UNIT'
- INITIAL VALUES OF TRACERS  = 50.;1.0
- PRESCRIBED TRACERS VALUES  = 100.;1.;0.0;1.0
+NUMBER OF TRACERS : 2
+NAMES OF TRACERS :
+'TRACER 1        NO UNIT';'TRACER 2        NO UNIT'
+INITIAL VALUES OF TRACERS  = 50.;1.
+PRESCRIBED TRACERS VALUES  = 100.;1.;0.;1.
 /----------------------------------------------
 SCHEME FOR ADVECTION OF VELOCITIES = 1
 / SCHEME OPTION FOR ADVECTION OF VELOCITIES = 4
-SCHEME FOR DIFFUSION OF VELOCITIES = 1
-SCHEME FOR ADVECTION OF TRACERS    =13
+SCHEME FOR ADVECTION OF TRACERS    = 13
 SCHEME OPTION FOR ADVECTION OF TRACERS = 1
 MASS-LUMPING FOR DEPTH =1.
-/----------------------------------------------
-
-/

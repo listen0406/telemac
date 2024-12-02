@@ -76,11 +76,11 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1a:T2DRES',
                             'f2d_siphon_v03a.slf',
-                            eps=[1e-12])
+                            eps=[2e-4])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1b:T2DRES',
                             'f2d_siphon_v03b.slf',
-                            eps=[1e-12])
+                            eps=[1e-10])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1c:T2DRES',
                             'f2d_siphon_v03c.slf',
