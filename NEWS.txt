@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+Release 9.0.0 (02/12/2024)
+==========================
+
 TELEMAC-2D: fix time series output when different output times are required
 for different output files (in TIME SERIES COORDINATES FILE 1 and 2)
 
