@@ -1,12 +1,7 @@
-% case name
 \chapter{Equilibrium of a stratified flow above a bump (bump\_static)}
-%
-% - Purpose & Description:
-%     These first two parts give reader short details about the test case,
-%     the physical phenomena involved, the geometry and specify how the numerical solution will be validated
-%
+
 \section{Purpose}
-%
+
 This test case belongs to a benchmark of CFD codes with analytical solutions.
 Its aim was to study the behavior of different codes, focusing on situations
 where the density variations have a crucial influence on the hydrodynamical
@@ -19,9 +14,8 @@ equilibria for stratified flows.
 The example only shows the results for one specific 2D mesh and one distribution
 of planes over the vertical.
 
-%
 \section{Description}
-%
+
 A 3~m long and 2~m wide channel with a specific bottom is considered.
 The bottom elevation $z_f$is defined by a bump at the bottom:
 \begin{equation}
@@ -49,11 +43,10 @@ is chosen nearly stable \emph{i.e.} the heavier fluid is below the lighter.
 Above the bump, the initial temperature condition follows the bottom elevation
 as shown in Figure \ref{fig:bump_static:temp_ic:section}.
 
-%
 \section{Computational options}
-%
+
 \subsection{Mesh}
-%
+
 The triangular mesh is composed of 5,250 triangular elements (element size
 $\approx$ 0.05~m) and 2,745 nodes (see Figure \ref{fig:bump_static:mesh}).
 
@@ -116,7 +109,7 @@ Meshes \#1, 5, 6 and 7 (resp. 2 and 8) have the same horizontal discretisation
 and a bigger and bigger number of horizontal planes (from 10 to 100).
 
 \subsection{Physical parameters}
-%
+
 The turbulent viscosities for both velocities and tracers are constant,
 also both for horizontal and vertical directions:
 $\nu$ = 0.003~m$^2$/s and $\nu_T$ = 0.
@@ -124,11 +117,9 @@ $\nu$ = 0.003~m$^2$/s and $\nu_T$ = 0.
 %Anisotropic viscosity for velocity: 0.003~m$^2$/s\\
 %Anisotropic viscosity for tracer: 0~m$^2$/s\\
 No wind is taken into account.
-%
+
 \subsection{Initial and Boundary Conditions}
-%
-%\subsubsection{Initial conditions}
-%
+
 The initial free surface elevation is 1 m with a fluid at rest.
 %Flow at rest: Constant elevation (= 1~m) and no velocity\\
 The initial temperature depends on elevation, defined as:
@@ -148,28 +139,45 @@ see Figure \ref{fig:bump_static:temp_ic:section}.
   \caption{Initial condition for temperature.}\label{fig:bump_static:temp_ic:section}
 \end{figure}
 
-%
-%\subsubsection{Boundary conditions}
-%
 There are only closed lateral boundaries with free slip condition and no
 friction at the bottom.
-%
+
 \subsection{General parameters}
-%
+
 The time step is 0.5~s for a simulated period of 100~s.
-%
+
 \subsection{Numerical parameters}
-%
+
 The non-hydrostatic version of \telemac{3D} is used.
 To solve the advection steps, the N-type MURD scheme is chosen for the
-velocities and the PSI-type MURD scheme for the temperature.
-%
-% - Results:
-%     We comment in this part the numerical results against the reference ones,
-%     giving understanding keys and making assumptions when necessary.
-%
-\section{Results}
-%
+velocities.
+
+\subsubsection{Initial numerical parameters}
+During Lamia Abbas's post-doctoral, the PSI-type MURD scheme was used to solve
+the advection of temperature.
+
+In addition, the 3 keywords \telkey{IMPLICITATION FOR DEPTH} and
+\telkey{IMPLICITATION FOR VELOCITIES}, \telkey{TREATMENT OF NEGATIVE DEPTHS}
+were set to 1 (default value for the 2nd one until release 8.0 and 3rd one
+until release 9.0).
+
+\subsubsection{Improved numerical parameters since 2015}
+Predictor-Corrector and LIPS advection schemes were not available for
+\telemac{3D} when the study was done.
+The use of Predictor-Corrector advection schemes improves the accuracy of
+temperature field (less diffusion):
+\telkey{SCHEME FOR ADVECTION OF TRACERS} = 5 +
+\telkey{SCHEME OPTION FOR ADVECTION OF TRACERS} = 2.
+The extra cost for CPU time is very moderate for this test-case compared to the
+PSI-type MURD scheme.
+
+Setting the 3 keywords \telkey{IMPLICITATION FOR DEPTH} and
+\telkey{IMPLICITATION FOR VELOCITIES}, \telkey{TREATMENT OF NEGATIVE DEPTHS} to
+their default values (0.55 ; 0.55 ; 2) does not significantly change the results
+and does not significantly increase CPU time.
+
+\section{Initial results (from Lamia Abbas's post-doctoral)}
+
 If the diffusion of the tracer is not accounted, \emph{i.e.} if $\nu_{T} = 0$
 for both horizontal and vertical directions, the system will reach a stable
 equilibrium characterized by:
@@ -181,14 +189,14 @@ Then the expected level of the thermocline will be $H_{eq}$ = 0.7098~m (see
 
 \begin{figure}[H]
  \centering
- \includegraphicsmaybe{[width=0.8\textwidth]}{../img/res_temp_section.png}
-  \caption{Temperature after 100~s.}\label{fig:bump_static:temp:section}
+ \includegraphics[width=0.8\textwidth]{img/res_temp_section_init.png}
+  \caption{Temperature after 100~s (initial results).}
+  \label{fig:bump_static:temp:section:init}
 \end{figure}
 
 % \caption{\footnotesize Initial state and expected equilibrium.}
-%
+
 \subsubsection{Required calculations}
-%\subsubsection{Remarks}
 A bias exists in the reference solution because the initial quantities of warm
 and cold waters depend on the 3D mesh. This bias is constant and decreases when
 refining the mesh.
@@ -226,7 +234,22 @@ to save the use of some extra planes and may give correct results for such
 applications.
 
 See \cite{Abbas2015} for more informations.
-%
+
+\section{Improved results}
+
+Figure \ref{fig:bump_static:temp:section} shows temperature at final time
+with the new setup.
+The mixing layer is rather less big around the thermocline, the numerical
+diffusion has been decreased a little bit with the use of the
+Predictor-Corrector scheme for the advection of tracers (rather than PSI-type
+MURD scheme) even if not perfect yet.
+
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=0.8\textwidth]}{../img/res_temp_section.png}
+  \caption{Temperature after 100~s.}\label{fig:bump_static:temp:section}
+\end{figure}
+
 \section{Conclusion}
-%
+
 \telemac{3D} is able to preserve equilibria for stratified flows.
