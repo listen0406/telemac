@@ -1016,6 +1016,11 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
             cfgname = CFGS.cfgname
             cfg = CFGS.configs[cfgname]
             environ['FC'] = cfg['cmd_obj'].split()[0]
+
+        # Meson needs forward slashes, even on Windows...
+        api_dir = api_dir.replace('\\', '/')
+        ld_flags = ld_flags.replace('\\', '/')
+
         cmd = f'{f2py_name} {quiet} -c {pyf_file} --backend meson '\
               f'-I{path.join(api_dir, "include")} {ld_flags} '\
               f'--build-dir {f2py_build_dir}'
