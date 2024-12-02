@@ -172,7 +172,7 @@
       </ligneEau>
     </parametresConditionsInitiales>
     <parametresImpressionResultats>
-      <titreCalcul>Etude Hydro-sédimentaire 1D</titreCalcul>
+      <titreCalcul>Etude Hydro-sedimentaire 1D</titreCalcul>
       <impression>
         <impressionGeometrie>false</impressionGeometrie>
         <impressionPlanimetrage>false</impressionPlanimetrage>
