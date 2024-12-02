@@ -147,10 +147,10 @@
 !***********************************************************************
 !     DEALING WITH OSTACLES
 !***********************************************************************
-      IF( MSKOBS ) THEN
+      IF(MSKOBS) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF GET_OBS_TRACRATE'
 !
-        CALL GET_OBS_TRACRATE( S0TA,NPOIN3,DT,ZPROP,INFOGR )
+        CALL GET_OBS_TRACRATE(S0TA,NPOIN3,DT,ZPROP,INFOGR)
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GET_OBS_TRACRATE'
       ENDIF

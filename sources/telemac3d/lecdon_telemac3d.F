@@ -1762,8 +1762,6 @@
         STOP
       ENDIF
       MSKUSE       = MOTLOG(ADRESS(3,10))
-      MSKOBS    = ( T3D_FILES(T3DOBS)%NAME(1:1).NE.' ' )
-     &       .AND.( T3D_FILES(T3DOGE)%NAME(1:1).NE.' ' )
       BANDEC       = MOTLOG(ADRESS(3,11))
       PROLIN       = MOTLOG(ADRESS(3,12))
       BILMAS       = MOTLOG(ADRESS(3,13))
@@ -2358,13 +2356,18 @@
 !
 !-----------------------------------------------------------------------
 !
+!     USER MASK FOR OBSTACLES
+!
+      MSKOBS    = ( T3D_FILES(T3DOBS)%NAME(1:1).NE.' ' )
+     &       .AND.( T3D_FILES(T3DOGE)%NAME(1:1).NE.' ' )
+!
       IELMH = 11
 !
       IELMU = IELMH
 !
       PRODUC = 1
 !
-      IF( .NOT.BANDEC .AND. .NOT.MSKOBS ) THEN
+      IF( .NOT.BANDEC ) THEN
         OPTBAN = 0
         OPT_HNEG = 0
       ENDIF

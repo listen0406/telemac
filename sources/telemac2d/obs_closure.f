@@ -2,9 +2,9 @@
                           MODULE OBS_CLOSURE
 !                         ******************
 !
-!**********************************************************************
-! BIEF   V8P3
-!**********************************************************************
+!***********************************************************************
+! BIEF   V9P0
+!***********************************************************************
 !
 !brief    Module containing all subroutines to deal with obstacles
 !+        defined as masked or porous areas through which fluxes
@@ -12,7 +12,7 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
-!+        V8P3
+!+        V9P0
 !+        Initial implementation.
 !+        This work is inspired from work done at HRW by M.S. TURNBULL
 !+        together with S.E. BOURBAN
@@ -22,25 +22,25 @@
 !+         for instance if weirs of different crests are placed
 !+         within the same barrier.
 !+       Only one polyline can be used to mask an aera.
-!+       The upstream and downstream sides of a polyline depends on
+!+       The upstream and downstream sides of a polyline depend on
 !+         the orientation of the polyline - upstream is on the right
 !+
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF, ONLY : IPID
       USE OBS_GEOMETRY, ONLY : OBJ_OBSTACLE
 !
       IMPLICIT NONE
 !
-!======================================================================
+!=======================================================================
 !
 !       1) TYPES OF STRUCTURES
 !
 !     NOTE:
 !
-!----------------------------------------------------------------------
+!-----------------------------------------------------------------------
 !
       TYPE OBJ_CLOSURE
 !
@@ -58,22 +58,22 @@
 !
       END TYPE OBJ_CLOSURE
 !
-!======================================================================
+!=======================================================================
 !
 !       2) COMMON VARIABLES
 !
 !     NOTE:
 !
-!----------------------------------------------------------------------
+!-----------------------------------------------------------------------
 !
       INTEGER :: N_CLOSURES = 0
       TYPE(OBJ_CLOSURE), ALLOCATABLE, DIMENSION(:) :: OBS_CLS
 !
-!======================================================================
+!=======================================================================
 !
       CONTAINS
 !
-!======================================================================
+!=======================================================================
 !
 !                     ********************************
                       SUBROUTINE READ_FIC_CLS_SETTINGS
@@ -81,18 +81,18 @@
 !
      &( IFIC,J )
 !
-!**********************************************************************
-! BIEF   V8P3
-!**********************************************************************
+!***********************************************************************
+! BIEF   V9P0
+!***********************************************************************
 !
 !brief    Set a default value for all parameters defining the obstacle
 !+        (see DICO in the module declaration above).
-!+        Then reads and set these with the values read from the user
+!+        Then reads and sets these with the values read from the user
 !+        file : FILE OF SETTINGS FOR THE OBSTACLES
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
-!+        V8P3
+!+        V9P0
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -100,16 +100,18 @@
 !| J       |-->| ID NUMBER OF THE OBSTACLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) ::  IFIC, J
-      INTEGER I, K, K0, K1, K2, K3, K4, K5
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER, INTENT(IN) :: IFIC,J
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER I,K,K0,K1,K2,K3,K4,K5
       CHARACTER(LEN=2500) :: STRING
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!-----------------------------------------------------------------------
 !     _________________________________________________________________
 !     SET DEFAULT VALUES
 !
@@ -130,9 +132,9 @@
       CALL MAJUS(STRING)
 !
       K1 = VERIFY(STRING, ' ')
-      IF( K1.EQ.0 ) THEN
+      IF(K1.EQ.0) THEN
         GO TO 100
-      ELSEIF( STRING(K1:K1).EQ.'#' ) THEN
+      ELSEIF(STRING(K1:K1).EQ.'#') THEN
         GO TO 100
       ENDIF
 !     _________________________________________________________________
@@ -141,8 +143,8 @@
 !     STRIP SPACES
       K4 = VERIFY(STRING, ' ', BACK=.TRUE.)
 !     MOVE TO THE COLUMN SYMBOL
-      K0 =  MAX( INDEX(STRING(K1:K4), ':'),
-     &           INDEX(STRING(K1:K4), '=') ) + K1-1
+      K0 = MAX(INDEX(STRING(K1:K4), ':'),
+     &         INDEX(STRING(K1:K4), '=')) + K1-1
 !     STRIP TO THE END OF THE FIRST KEYWORD
       K2 = VERIFY(STRING(K1:K0-1), ' ',BACK=.TRUE.) + K1-1
 !     MOVE AFTER THE COLUMN SYMBOL
@@ -151,24 +153,24 @@
 !     FIND THE ASSOCIATED KEYWORD
 !
       K = 0
-      DO I = 1,OBS_CLS(J)%NWORD
+      DO I=1,OBS_CLS(J)%NWORD
         K5 = VERIFY(OBS_CLS(J)%KWORD(I), ' ', BACK=.TRUE.)
-        IF (OBS_CLS(J)%KWORD(I)(1:K5).EQ.STRING(K1:K2) ) THEN
+        IF(OBS_CLS(J)%KWORD(I)(1:K5).EQ.STRING(K1:K2)) THEN
           K = I
         ENDIF
-      END DO
+      ENDDO
 !     _________________________________________________________________
 !     SET THE VALUE OF THAT KEYWORD
 !
-      IF( K.EQ.1 ) THEN
+      IF(K.EQ.1) THEN
         READ(STRING(K3:K4),*) OBS_CLS(J)%GEO%OMSK
-      ELSEIF( K.EQ.2 ) THEN
+      ELSEIF(K.EQ.2) THEN
         READ(STRING(K3:K4),*) OBS_CLS(J)%POBS
-      ELSEIF( K.EQ.3 ) THEN
+      ELSEIF(K.EQ.3) THEN
         READ(STRING(K3:K4),*) OBS_CLS(J)%GEO%ALAX
-      ELSEIF( K.EQ.4 ) THEN
+      ELSEIF(K.EQ.4) THEN
         READ(STRING(K3:K4),*) OBS_CLS(J)%GEO%NLAX
-      ELSEIF( K.EQ.5 ) THEN
+      ELSEIF(K.EQ.5) THEN
         READ(STRING(K3:K4),*) OBS_CLS(J)%GEO%EINF
       ELSE
         GOTO 201
@@ -179,11 +181,11 @@
  201  CONTINUE
       BACKSPACE(IFIC)
 !
-!----------------------------------------------------------------------
+!-----------------------------------------------------------------------
 !
       RETURN
       END
 !
-!======================================================================
+!=======================================================================
 !
       END MODULE OBS_CLOSURE

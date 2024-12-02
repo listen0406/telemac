@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P2
+! TELEMAC3D   V9P0
 !***********************************************************************
 !
 !brief    BUILDS THE SOURCE TERMS TO ADD IN 2D AND 3D
@@ -271,8 +271,20 @@
 !
 !     OBSTACLES
 !
-      CALL GET_OBS_FLOWRATE(SMH,T2_03,T2_04,GRAV,
-     &  NPOIN2,AT,LT,DT,INFOGR )
+      IF(MSKOBS) THEN
+!
+        CALL OS ('X=0     ',X=T2_01)
+!
+        CALL GET_OBS_FLOWRATE(T2_01,T2_03,T2_04,GRAV,
+     &    NPOIN2,AT,LT,DT,INFOGR )
+!
+        CALL OS('X=XY    ',X=T2_01,Y=VOLU2D)
+        IF(NCSIZE.GT.1) THEN
+          CALL PARCOM(T2_01,2,MESH2D)
+        ENDIF
+        CALL OS('X=X+Y   ',X=SMH,Y=T2_01)
+!
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

@@ -553,17 +553,16 @@
 !
 !-----------------------------------------------------------------------
 !
-!     TEMPRORAY : SETUP OBSTACLE GEOMETRIES AND PROPERTIES, IF PRESENT
+!     TEMPORARY: SETUP OBSTACLE GEOMETRIES AND PROPERTIES, IF PRESENT
 !     (HAS TO BE CALLED BEFORE MASKOB, POROS AND CALCOT,
 !      BUT AFTER LECLIM AND PARINI)
 !
-      IF( MSKOBS ) THEN
+      IF(MSKOBS) THEN
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING POINT_OBSTACLE'
-        CALL POINT_OBSTACLE(
-     &    T3D_FILES(T3DOBS),T3D_FILES(T3DOGE),
-     &    T3D_FILES(T3DOTS),T3D_FILES(T3DOHY),
-     &    MESH2D,NPLAN,NTRAC )
+        CALL POINT_OBSTACLE(T3D_FILES(T3DOBS),T3D_FILES(T3DOGE),
+     &                      T3D_FILES(T3DOTS),T3D_FILES(T3DOHY),
+     &                      MESH2D,NPLAN,NTRAC)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM POINT_OBSTACLE'
 !
 !        IF(  T2D_FILES(T2DOUT)%NAME(1:1).NE.' ' ) THEN
@@ -574,8 +573,8 @@
 !  UPDATE VARIABLES, ESSENTIALLY FOR STORAGE POND
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GET_OBS_VARIABLE'
-        CALL GET_OBS_VARIABLE( H,TA,MESH3D%Z,
-     &    MESH2D%IKLE%I,MESH2D%NELMAX,MESH2D%NPOIN,NPLAN,INFOGR )
+        CALL GET_OBS_VARIABLE(H,TA,MESH3D%Z,MESH2D%IKLE%I,
+     &                        MESH2D%NELMAX,MESH2D%NPOIN,NPLAN,INFOGR)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GET_OBS_VARIABLE'
 !
       ENDIF
@@ -700,7 +699,7 @@
      &              IELM2H,MESH2D,MSK,MASKEL,T2_01,SVIDE)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE MASBAS2D'
 !
-!=======================================================================
+!-----------------------------------------------------------------------
 !
 !     FINALISE SETUP OF OBSTACLE PROPERTIES INCLUDING
 !       - NODE SURFACES (ADDED CONTRIBUTION IN PARALLEL)
@@ -711,7 +710,7 @@
         CALL SET_OBS_PROPERTY(V2DPAR,MESH2D,NPLAN,NTRAC)
       ENDIF
 !
-!=======================================================================
+!-----------------------------------------------------------------------
 !
 ! INITIALISES THE METEOROLOGICAL VARIABLES
 !
@@ -1386,8 +1385,9 @@
           ENDDO
         ENDIF
       ENDIF
-      IF( MSKOBS ) THEN
-        CALL SET_OBS_VARIABLE( DT,HN,U,V,TA,ZPROP,VOLU3DPAR )
+      IF(MSKOBS) THEN
+!        CALL SET_OBS_VARIABLE(DT,HN,U,V,TA,ZPROP,VOLU3D)
+        CALL SET_OBS_VARIABLE(DT,HN,U,V,TA,ZPROP,VOLU3DPAR)
       ENDIF
       IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE SOURCES_SINKS'
       CALL SOURCES_SINKS
