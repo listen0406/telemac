@@ -191,6 +191,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
       strickler_slope_option = MOTLOG(ADRESS(3,663))
       round_slope_option = MOTLOG(ADRESS(3,679))
       round_precision = MOTINT(ADRESS(1,680))
+      bedload_scheme = MOTINT(ADRESS(1,683))
+      fvcell = MOTINT(ADRESS(1,684))
 
       !---Transport law parameters
       d84 = MOTREA(ADRESS(2,664))
