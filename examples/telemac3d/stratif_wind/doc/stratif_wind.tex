@@ -122,6 +122,7 @@ velocities
 During Lamia Abbas's post-doctoral, the PSI-type MURD scheme was used to solve
 the advection of temperature.
 Other advection schemes gave similar results with \telemac{3D}.
+
 In addition, the 3 keywords \telkey{IMPLICITATION FOR DEPTH} and
 \telkey{IMPLICITATION FOR VELOCITIES}, \telkey{MASS-LUMPING FOR DEPTH}
 were set to 1 (default value for the 2nd one until release 8.0)
@@ -133,6 +134,10 @@ and \telkey{ACCURACY FOR PPE} was set to 10$^{-4}$ (default value until release
 To greatly improve the results (less diffusion for temperature field),
 the \telkey{ACCURACY FOR PPE} has to be decreased (from 10$^{-4}$ to 10$^{-7}$
 e.g.).
+It also enables to decrease the differences between sequential and parallel
+runs, in particular for temperature.
+In the previous study, only 1 iteration (or less) was done to solve the Poisson
+equation for pressure, this step was not really solved.
 
 Moreover, Predictor-Corrector and LIPS advection schemes were not available for
 \telemac{3D} when the study was done.
@@ -140,8 +145,8 @@ The use of Predictor-Corrector advection schemes also improves the accuracy of
 temperature field:
 \telkey{SCHEME FOR ADVECTION OF TRACERS} = 5 +
 \telkey{SCHEME OPTION FOR ADVECTION OF TRACERS} = 2.
-The extra cost for CPU time is not very moderate for this test-case
-compared to the PSI scheme.
+The extra cost for CPU time is very moderate for this test-case compared to the
+PSI-type MURD scheme.
 
 Setting the 3 keywords \telkey{IMPLICITATION FOR DEPTH} and
 \telkey{IMPLICITATION FOR VELOCITIES}, \telkey{MASS-LUMPING FOR DEPTH} to their
@@ -150,7 +155,8 @@ does not increase CPU time.
 
 To accelerate computations, the 2 keywords \telkey{PRECONDITIONING FOR PPE} and
 \telkey{PRECONDITIONING FOR DIFFUSION OF VELOCITIES} are set to 34 (= 17
-$\times$ 2) when also using the conjugate gradient to solve linear systems.
+$\times$ 2, i.e. direct solver on the vertical combined with diagonal
+preconditioning) when also using the conjugate gradient to solve linear systems.
 
 \section{Expected results}
 
@@ -249,7 +255,7 @@ There is less diffusion of temperature than during the previous study.
 
 Figure \ref{fig:stratif_wind:velo_vectors:section} shows the final velocity
 vectors (after 1,200~s) and the opposite circulations in the upper and the lower
-layers after improvement of the solution.
+layers after the improvement of the solution.
 The solution is smoother.
 
 \begin{figure}[H]
