@@ -35,8 +35,9 @@ COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES   : 0.01
 SCHEME FOR ADVECTION OF VELOCITIES                 : 1
 
 ACCURACY FOR DIFFUSION OF VELOCITIES : 1.E-8
-IMPLICITATION FOR DEPTH      : 1.
-MASS-LUMPING FOR DEPTH      = 1.
+ACCURACY FOR PPE = 1.E-7
+PRECONDITIONING FOR DIFFUSION OF VELOCITIES = 34
+PRECONDITIONING FOR PPE = 34
 /----------------------------------------------------------------------
 /                        PHYSICAL OPTIONS
 /----------------------------------------------------------------------
@@ -52,6 +53,7 @@ DENSITY LAW               : 1
 COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACERS : 0.
 COEFFICIENT FOR VERTICAL DIFFUSION OF TRACERS   : 0.
 SCHEME FOR ADVECTION OF TRACERS                 : 5
+SCHEME OPTION FOR ADVECTION OF TRACERS          : 2
 /----------------------------------------------------------------------
 /             WIND (10 m/s  direction WEST)
 /----------------------------------------------------------------------
@@ -64,15 +66,9 @@ WIND VELOCITY ALONG Y         :  0.
 /----------------------------------------------------------------------
 /
 / DEFAULT VALUES UNTIL V8P0 KEPT FOR NON REGRESSION
-IMPLICITATION FOR VELOCITIES = 1.
 SOLVER FOR PROPAGATION = 1
 ACCURACY FOR PROPAGATION = 1.E-6
 SOLVER FOR PPE = 1
-ACCURACY FOR PPE = 1.E-4
-SCHEME OPTION FOR ADVECTION OF TRACERS = 1
 /
 / DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
 COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED = NO
-/
-/ TO BE DELETED IF NO BIG INFLUENCE
-/MASS-LUMPING FOR DEPTH      = 1.

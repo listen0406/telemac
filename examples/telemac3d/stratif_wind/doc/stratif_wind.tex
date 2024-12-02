@@ -1,12 +1,7 @@
-% case name
 \chapter{Wind forced channel flow (stratif\_wind)}
-%
-% - Purpose & Description:
-%     These first two parts give reader short details about the test case,
-%     the physical phenomena involved, the geometry and specify how the numerical solution will be validated
-%
+
 \section{Purpose}
-%
+
 This test case belongs to a benchmark of CFD codes with analytical solutions.
 Its aim was to study the behavior of different codes, focusing on situations
 where the density variations have a crucial influence on the hydrodynamical
@@ -22,9 +17,8 @@ The wind generates the defletion of the thermocline and 2 recirculations.
 The example only shows the results for one specific 2D mesh and one distribution
 of planes over the vertical.
 
-%
 \section{Description}
-%
+
 A 10~m long and 2~m wide channel with flat bottom (elevation $z$ = 0~m) is
 considered.
 
@@ -41,11 +35,10 @@ As the density depends on water temperature, the initial state
 is chosen nearly stable \emph{i.e.} the heavier fluid is below the lighter
 as shown in Figure \ref{fig:stratif_wind:temp_ic:section}.
 
-%
 \section{Computational options}
-%
+
 \subsection{Mesh}
-%
+
 The triangular mesh is made of 4,548 triangular elements (element size
 $\approx$ 0.1~m) and 2,409 nodes (see Figure \ref{fig:stratif_wind:mesh}).
 
@@ -78,7 +71,7 @@ Moreover, 2 different vertical distributions were tested:
 \end{itemize}
 
 \subsection{Physical parameters}
-%
+
 The turbulent viscosities for both velocities and tracers are constant,
 also both for horizontal and vertical directions.
 $\nu_z$ = 0.01~m$^2$/s but no diffusion for velocity along horizontal directions.
@@ -90,11 +83,9 @@ A constant wind blows with a wind magnitude = 10~m/s along $x$ with
 \telkey{COEFFICIENT OF WIND INFLUENCE} = 1.25.10$^{-6}$.
 \telkey{THRESHOLD DEPTH FOR WIND} = 0.1~m as the vertical planes
 are close just below the free surface.
-%
+
 \subsection{Initial and Boundary Conditions}
-%
-%\subsubsection{Initial conditions}
-%
+
 The initial free surface elevation is 1 m with a fluid at rest.
 %Flow at rest: Constant elevation (= 1~m) and no velocity\\
 The initial temperature depends on elevation, defined by:
@@ -114,32 +105,54 @@ see Figure \ref{fig:stratif_wind:temp_ic:section}.
   \caption{Initial condition for temperature.}\label{fig:stratif_wind:temp_ic:section}
 \end{figure}
 
-%
-%\subsubsection{Boundary conditions}
-%
 There are only closed lateral boundaries with free slip condition and no
 friction at the bottom.
-%
+
 \subsection{General parameters}
-%
+
 The time step is 0.25~s for a simulated period of 1,200~s.
-%
+
 \subsection{Numerical parameters}
-%
+
 The non-hydrostatic version of \telemac{3D} is used.
 To solve the advection steps, the method of characteristics is chosen for the
-velocities and the PSI-type MURD scheme for the temperature.
-Other advection schemes give similar results with \telemac{3D}.
-%
-% - Results:
-%     We comment in this part the numerical results against the reference ones,
-%     giving understanding keys and making assumptions when necessary.
-%
+velocities
+
+\subsubsection{Initial numerical parameters}
+During Lamia Abbas's post-doctoral, the PSI-type MURD scheme was used to solve
+the advection of temperature.
+Other advection schemes gave similar results with \telemac{3D}.
+In addition, the 3 keywords \telkey{IMPLICITATION FOR DEPTH} and
+\telkey{IMPLICITATION FOR VELOCITIES}, \telkey{MASS-LUMPING FOR DEPTH}
+were set to 1 (default value for the 2nd one until release 8.0)
+and \telkey{ACCURACY FOR PPE} was set to 10$^{-4}$ (default value until release
+8.0).
+
+
+\subsubsection{Improved numerical parameters since 2015}
+To greatly improve the results (less diffusion for temperature field),
+the \telkey{ACCURACY FOR PPE} has to be decreased (from 10$^{-4}$ to 10$^{-7}$
+e.g.).
+
+Moreover, Predictor-Corrector and LIPS advection schemes were not available for
+\telemac{3D} when the study was done.
+The use of Predictor-Corrector advection schemes also improves the accuracy of
+temperature field:
+\telkey{SCHEME FOR ADVECTION OF TRACERS} = 5 +
+\telkey{SCHEME OPTION FOR ADVECTION OF TRACERS} = 2.
+The extra cost for CPU time is not very moderate for this test-case
+compared to the PSI scheme.
+
+Setting the 3 keywords \telkey{IMPLICITATION FOR DEPTH} and
+\telkey{IMPLICITATION FOR VELOCITIES}, \telkey{MASS-LUMPING FOR DEPTH} to their
+default values (0.55 ; 0.55 ; 0.) does not significantly change the results and
+does not increase CPU time.
+
+To accelerate computations, the 2 keywords \telkey{PRECONDITIONING FOR PPE} and
+\telkey{PRECONDITIONING FOR DIFFUSION OF VELOCITIES} are set to 34 (= 17
+$\times$ 2) when also using the conjugate gradient to solve linear systems.
+
 \section{Expected results}
-%
-%
-%\subsubsection{Expected results}
-%\subsubsection{Remarks}
 
 Audusse and al. \cite{Audusse2011} derive an analytical solution at the
 stationary regime under the following hypotheses:
@@ -181,22 +194,21 @@ and the deflection of the thermocline is:
 \frac{\partial H_1 }{\partial x} = \frac{\tau_s}{H(\rho_1-\rho_2)} .
 \end{equation}
 
-%\subsubsection{Required calculations}
+\section{Initial results (from Lamia Abbas's post-doctoral)}
 
-\section{Results}
-
-Figure \ref{fig:stratif_wind:temp:section} shows the final temperature
+Figure \ref{fig:stratif_wind:temp:section:init} shows the final temperature
 distribution (after 1,200~s) and the thermocline deflection.
 As expected, the thermocline slope has the good sign, but due to the big
 diffusion, it is difficult to compute it with accuracy.
 
 \begin{figure}[H]
  \centering
- \includegraphicsmaybe{[width=0.9\textwidth]}{../img/res_temp_section.png}
-  \caption{Temperature distribution after 1,200~s.}\label{fig:stratif_wind:temp:section}
+ \includegraphics[width=0.9\textwidth]{img/res_temp_section_init.png}
+  \caption{Temperature distribution after 1,200~s (initial results).}
+  \label{fig:stratif_wind:temp:section:init}
 \end{figure}
 
-Figure \ref{fig:stratif_wind:velo_vectors:section} shows the final velocity
+Figure \ref{fig:stratif_wind:velo_vectors:section:init} shows the final velocity
 vectors (after 1,200~s) and the opposite circulations in the upper and the lower
 layers.
 %2 recirculations over the vertical.
@@ -209,8 +221,9 @@ layers.
 %\includegraphics[width=7cm]{img/vent_telemach} \qquad
 %\includegraphics[width=6.5cm]{img/vent_maillage5}
 %\caption{\footnotesize Computation with TELEMAC-3D.}
-\includegraphicsmaybe{[width=0.9\textwidth]}{../img/res_velocity_vectors_section.png}
-\caption{Velocity field and vectors after 1,200~s.}\label{fig:stratif_wind:velo_vectors:section}
+\includegraphics[width=0.9\textwidth]{img/res_velocity_vectors_section_init.png}
+\caption{Velocity field and vectors after 1,200~s (initial results).}
+\label{fig:stratif_wind:velo_vectors:section:init}
 \end{figure}
 %\item Comparison between the analytical and the computed velocities at the mid-length of the channel.
 %not done yet, analytical solution to found
@@ -221,7 +234,31 @@ See \cite{Abbas2015} for more informations, in particular the results for
 different meshes and the comparision between the analytical and computed
 velocities.
 
+\section{Improved results}
+
+Figure \ref{fig:stratif_wind:temp:section} shows the final temperature
+distribution (after 1,200~s) and the thermocline deflection after improvement.
+As expected, the thermocline slope has the good sign.
+There is less diffusion of temperature than during the previous study.
+
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/res_temp_section.png}
+  \caption{Temperature distribution after 1,200~s.}\label{fig:stratif_wind:temp:section}
+\end{figure}
+
+Figure \ref{fig:stratif_wind:velo_vectors:section} shows the final velocity
+vectors (after 1,200~s) and the opposite circulations in the upper and the lower
+layers after improvement of the solution.
+The solution is smoother.
+
+\begin{figure}[H]
+ \centering
+\includegraphicsmaybe{[width=0.9\textwidth]}{../img/res_velocity_vectors_section.png}
+\caption{Velocity field and vectors after 1,200~s.}\label{fig:stratif_wind:velo_vectors:section}
+\end{figure}
+
 \section{Conclusion}
-%
+
 \telemac{3D} is able to simulate the response of a density-stratified water to
 wind stress.
