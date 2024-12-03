@@ -647,6 +647,7 @@ program HOMERE_MASCARET
    endif
 
    if (OptionCourlis) Then
+      write(*,*) "OptionCourlis = ", OptionCourlis
 
       call PRETRAIT_COURLIS        (&
         FicListingCourlis,          &
@@ -1063,7 +1064,6 @@ program HOMERE_MASCARET
 !-----------------------------------------------
 ! Allocation des variables specifiques a COURLIS
 !-----------------------------------------------
-  write(*,*) "OptionCourlis", OptionCourlis
   AllocationCourlis : If (OptionCourlis) Then
 
     NbProfCourlis = size(ProfilCourlis)

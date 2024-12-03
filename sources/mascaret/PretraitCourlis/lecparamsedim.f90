@@ -211,11 +211,11 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
           call checkDvalue("D84", d84, 2.1D0, CoucheSed(1)%D50)
           qstar_option = MOTLOG(ADRESS(3,675))
         case(3)
-          write(*,"(A)", advance='no') "Recking 2013"
+          write(*,"(A)") "Recking 2013"
           call checkDvalue("Dm", dm, 1.1D0, CoucheSed(1)%D50)
           call checkDvalue("D84", dm, 2.1D0, CoucheSed(1)%D50)
         case(4)
-          write(*,"(A)", advance='no') "Recking 2015 "
+          write(*,"(A)") "Recking 2015 "
           call checkDvalue("Dm", dm, 1.1D0, CoucheSed(1)%D50)
           call checkDvalue("D84", dm, 2.1D0, CoucheSed(1)%D50)
           recking_morpho = MOTINT(ADRESS(1,681))
@@ -259,6 +259,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
       write(*,"(A,E10.4)") " Absolute clipping = ", absolute_clip
     end if
     write(*,"(A)") " ======================================="
+    write(*,*)
 
     !---CONVECTION/DISPERSION PARAMETERS
     !---silt parameters
