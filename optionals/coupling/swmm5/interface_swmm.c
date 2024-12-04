@@ -132,7 +132,7 @@ void DLLEXPORT telemac_set_inflow(int *index, double *qtelemac)
         Node[*index].apiExtInflow = ori_flow + *qtelemac;
         lastqtelemac = *qtelemac;
     } else {
-        float interpolation = (*qtelemac - lastqtelemac) / 2;
+        float interpolation = (*qtelemac - lastqtelemac);
         Node[*index].apiExtInflow += interpolation;
         lastqtelemac = *qtelemac;
     }

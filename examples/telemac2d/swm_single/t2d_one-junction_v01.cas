@@ -6,13 +6,13 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
- TITLE = 'SWMM COUPLING - ONE JUNCTION CASE'
+ TITLE = 'SWMM COUPLING - ONE JUNCTION CASE - V01'
 /
- GEOMETRY FILE                   = simple_block.slf
- BOUNDARY CONDITIONS FILE        = simple_block.cli
+ GEOMETRY FILE                   = geo_one-junction.slf
+ BOUNDARY CONDITIONS FILE        = geo_one-junction.cli
  RESULTS FILE                    = r2d_one-junction_v01.slf
 /
- FORTRAN FILE    = fortran
+/ FORTRAN FILE    = fortran
  DEBUGGER	  = 0
 /
 /----------------------------------------------

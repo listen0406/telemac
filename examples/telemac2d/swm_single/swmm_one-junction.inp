@@ -48,7 +48,7 @@ DRY_ONLY         NO
 [JUNCTIONS]
 ;;Name           Elevation  MaxDepth   InitDepth  SurDepth   Aponded   
 ;;-------------- ---------- ---------- ---------- ---------- ----------
-Junc_1           -10          10          0          0          1000       
+JUNC_1           -10          10          0          0          1000       
 
 [OUTFALLS]
 ;;Name           Elevation  Type       Stage Data       Gated    Route To        
@@ -58,7 +58,7 @@ Outfall_1        -10          FREE                        NO
 [CONDUITS]
 ;;Name           From Node        To Node          Length     Roughness  InOffset   OutOffset  InitFlow   MaxFlow   
 ;;-------------- ---------------- ---------------- ---------- ---------- ---------- ---------- ---------- ----------
-Conduit_1        Junc_1           Outfall_1        400        0.01       0          0          0          0         
+Conduit_1        JUNC_1           Outfall_1        400        0.01       0          0          0          0         
 
 [XSECTIONS]
 ;;Link           Shape        Geom1            Geom2      Geom3      Geom4      Barrels    Culvert   
@@ -68,7 +68,7 @@ Conduit_1        CIRCULAR     5                0          0          0          
 [INFLOWS]
 ;;Node           Constituent      Time Series      Type     Mfactor  Sfactor  Baseline Pattern
 ;;-------------- ---------------- ---------------- -------- -------- -------- -------- --------
-Junc_1           FLOW             Inflow_0.1       FLOW     1.0      1.0              
+JUNC_1           FLOW             Inflow_0.1       FLOW     1.0      1.0              
 
 [TIMESERIES]
 ;;Name           Date       Time       Value     
@@ -113,7 +113,7 @@ Units      None
 [COORDINATES]
 ;;Node           X-Coord            Y-Coord           
 ;;-------------- ------------------ ------------------
-Junc_1           13370613           3541319.5
+JUNC_1           13370613           3541319.5
 Outfall_1        13370525           3541320.5
 
 [VERTICES]
