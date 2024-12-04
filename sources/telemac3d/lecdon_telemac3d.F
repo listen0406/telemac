@@ -207,6 +207,8 @@
       CHARACTER(LEN=PATH_LEN) DUMMY, DUMMY2
       LOGICAL DOC
       INTEGER :: ID_DICO, ID_CAS
+      DOUBLE PRECISION, PARAMETER :: R=6.37D6
+      DOUBLE PRECISION PS4,TAN1,TAN2,LONGIRAD
 !
 !     LOCAL_NSUSP_TEL is a copy of nsusp_tel
 !     (i.e. is the total number of suspended sediments) which is known
@@ -216,7 +218,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      INTRINSIC MAX,MOD
+      INTRINSIC MAX,MOD,LOG,TAN,ATAN
 !
 !-----------------------------------------------------------------------
 !
@@ -1522,6 +1524,19 @@
           WRITE(LU,*) 'WRONG NUMBER OF ORDINATES OF SOURCES'
           CALL PLANTE(1)
           STOP
+        ENDIF
+!
+        IF(PROTYP.EQ.3) THEN
+          PS4=ATAN(1.D0)
+          LONGIRAD=LONGIT*PS4/45.D0
+          TAN2=TAN(LATIT*PS4/90.D0+PS4)
+          IF(DIMEN(2,81).EQ.NPTSCE) THEN
+            DO K=1,NPTSCE
+              XSCE(K)=R*(XSCE(K)*PS4/45.D0-LONGIRAD)
+              TAN1=TAN(YSCE(K)*PS4/90.D0+PS4)
+              YSCE(K)=R*(LOG(TAN1)-LOG(TAN2))
+            ENDDO
+          ENDIF
         ENDIF
 !
       ENDIF

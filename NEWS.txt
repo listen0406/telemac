@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+TELEMAC-2D/TELEMAC-3D: fix punctual sources in longitude/latitude
+
 PYTHON: fix API build on Windows with Python 3.12
 
 Release 9.0.0 (02/12/2024)
