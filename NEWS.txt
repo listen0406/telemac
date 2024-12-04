@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+TELEMAC-2D/TELEMAC-3D: fix control sections in longitude/latitude
+
 TELEMAC-2D: fix sources by region in longitude/latitude
 
 TELEMAC-2D/TELEMAC-3D: fix punctual sources in longitude/latitude
