@@ -655,6 +655,87 @@ U and V in the header. The number inside the brackets in the header is the globa
 node number for each boundary node.  The value for \telkey{MAXIMUM NUMBER OF BOUNDARIES} must
 be set to at least the number of the nodes on the model boundary.
 
+\subsection{Water level gradient (Neumann) boundaries}
+\label{subs:neumann}
+
+In coastal strip models, a customary method of prescribing the boundary conditions is by prescribing the
+water level at the offshore boundary, whereas the water level gradient is prescribed on
+the lateral boundary conditions. These water level gradient boundary conditions are often called Neumann boundaries.
+The advantage of this method is that in this way, the
+velocity at the lateral boundary can freely develop, taking into account all hydrodynamic forces
+working on the water column. In \telemac{2D}, the Neumann boundaries are calculated by calculating the velocity
+perpendicular to the open boundary, taking into account the prescribed water level gradient and then
+applying the calculated velocity as a Dirichlet boundary for the velocity.
+
+In order to use water level gradient boundaries, the following method needs to
+be used:
+\begin{itemize}
+  \item Specify the boundary conditions for the Neumann
+boundaries as boundaries with prescribed velocity
+and and a free water level (5 6 6) in the boundary conditions fle
+(.cli) file. Note that the implementation assumes
+smooth changes in the direction of the segments of
+the Neumann boundary. It is strongly recommended
+to apply only straight boundaries for the cross shore
+boundaries. Hence this should be taken into
+account when generating the mesh.
+\item Set the keyword \telkey{OPTION FOR LIQUID BOUNDARIES} to 3
+for the Neumann boundaries.
+\item Specify time series of the water level gradient
+\textbf{perpendicular to the boundary} for each Neumann boundary in the liquid boundary
+file, using the code DEDX followed by the number
+of the boundary (see example below). As an alternative, it is possible to
+program the routine \telfile{dedx.f} in order to provide
+the water level gradients. When doing so, care must
+be taken to the sign of the gradients, which is
+positive outward from the boundary. \textbf{This means
+that typically, both cross shore boundaries will have
+a different sign}. In case no water level gradients are specified,
+\telemac{2D} assumes that the water level gradient at the boundary is zero.
+Two methods can be used to determine the water level gradient.
+\begin{itemize}
+ \item In case two (measured) time series of water levels $\eta_1$ and
+$\eta_2$ are available along the boundary at a distance $x_1-x_2$
+one can estimate the water level gradient $\frac{d\eta}{\dx}$ using:
+\begin{equation}
+ \frac{d\eta}{\dx} = \frac{\eta_1(t)-\eta_2(t)}{x_1-x_2}
+\end{equation}
+\item In case water levels are assumed to be described  in the form of a periodic signal,
+and can be considered as shallow water water that propagate with a wave velocity $c = \sqrt{gH}$
+, with $H$ the average water depth along the boundary.
+\begin{equation}
+ \eta(t) = \eta_0 + \hat{\eta} \sin(\omega (t + \frac{x}{\sqrt{gH}}))
+\end{equation}
+Here $\eta_0$ is a constant water level, $\omega$ the wave period, $x$ the distance along the
+boundary and $\hat{\eta}$ the amplitude of the wave.
+ One can use:
+\begin{equation}
+ \frac{d\eta}{\dx} = -\frac{\hat{\eta \omega}}{\sqrt{gH}} \cos(\omega (t + \frac{x}{\sqrt{gH}}))
+\end{equation}
+
+\end{itemize}
+
+\item Additionally, it is needed to specify a water level
+on the offshore boundary. For typical tidal
+applications, this boundary need to change in space
+and time.
+\end{itemize}
+
+\begin{lstlisting}[language=bash]
+# Example of an open boundaries file
+# with Neumann boundaries
+#
+#REFDATE 2020-01-01 00:00:00
+T DEDX(3) DEDX(2)
+s  m/m  m/m
+0.000 -0.000088 0.000088
+300.0 -0.000085 0.000083
+600.0 -0.000076 0.000072
+900.0 -0.000062 0.000057
+1200.0 -0.000044 0.000037
+1500.0 -0.000023 0.000015
+\end{lstlisting}
+
 \subsection{Stage-discharge curves}
 \label{subs:stage:dis:curve}
 It is possible to manage a boundary where the prescribed value of the elevation
