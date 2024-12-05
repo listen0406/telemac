@@ -182,9 +182,9 @@
         <impressionCalcul>false</impressionCalcul>
       </impression>
       <pasStockage>
-        <premPasTpsStock>400</premPasTpsStock>
-        <pasStock>400</pasStock>
-        <pasImpression>400</pasImpression>
+        <premPasTpsStock>1200</premPasTpsStock>
+        <pasStock>1200</pasStock>
+        <pasImpression>1200</pasImpression>
       </pasStockage>
       <resultats>
         <fichResultat>res_sedimento.opt</fichResultat>
