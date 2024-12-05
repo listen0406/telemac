@@ -20,7 +20,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-        self.add_study('vnv_1', 'mascaret', 'mascaret_courlis_short.xcas')
+        self.add_study('vnv_1', 'mascaret', 'mascaret_courlis_2min.xcas')
 
     def _check_results(self):
         """
@@ -39,12 +39,15 @@ class VnvStudy(AbstractVnvStudy):
         # load result
         masc_file = MascaretFile(
                 path.join(self.get_vnv_working_dir('vnv_1'), 'res_sedimento.opt'))
-        
+
+        courlis_file = MascaretFile(path.join(self.get_vnv_working_dir('vnv_1'), 'res_sedimento.listingcourlis'))
+
         time_index = len(masc_file.times)-1
         reach = masc_file.reaches[1]
 
-        # plot
-        fig, ax1 = plt.subplots(figsize=(8, 6))
+        # plot bottom
+        fig, ax1 = plt.subplots(figsize=(8, 8))
+        ax1.set_title('Temps = %.2f min' %(masc_file.times[time_index]/60) )
         ax1.set_xlim(9, 13)
         ax1.set_xlabel('Position [m]')
         ax1.set_ylim(0, 0.075)
@@ -60,11 +63,30 @@ class VnvStudy(AbstractVnvStudy):
         values = masc_file.get_values_at_reach(0, 1, var_pos)
         ax1.plot(reach.get_section_pk_list(), values, '--',  color='orange',
                  label='%s' % varname + ' à t0')
-
         ax1.legend(loc='upper left')
-          
+
+        # plot concentatrion
+        ax2 = ax1.twinx()
+        ax2.set_ylabel('Concentration [g/L]')
+        varname = 'Concentration en sable'
+        var_pos = courlis_file.get_position_var(varname)
+        Cs = courlis_file.get_values_at_reach(time_index, 1, var_pos)
+        ax2.plot(reach.get_section_pk_list(), Cs, label='%s' % varname, color='k')
+        
+        varname = 'Concentration dequilibre moy'
+        var_pos = courlis_file.get_position_var(varname)
+        Ceq = courlis_file.get_values_at_reach(time_index, 1, var_pos) 
+        ax2.plot(reach.get_section_pk_list(), Ceq, label='%s' % varname, 
+                  color='k', linestyle='dashdot')
+        ax2.set_ylim(0,10)
+        ax2.fill_between(reach.get_section_pk_list(), Cs, Ceq, where=(Cs>Ceq),
+                          color='g', interpolate=True, alpha=0.3)
+        ax2.fill_between(reach.get_section_pk_list(), Cs, Ceq, where=(Cs<Ceq),
+                          color='r', interpolate=True, alpha=0.3)
+        ax2.legend(loc='upper right')
+
         # Showing figure
-        fig_name = 'img/BrushWolman_short.png'
+        fig_name = 'img/BrushWolman_2min.png'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name, bbox_inches='tight')
         plt.close()
