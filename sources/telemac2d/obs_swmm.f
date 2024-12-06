@@ -861,7 +861,8 @@
         VS = 0.D0
       ELSE
         HS = S_SMOOTH( PC,VAR%H,NT,GEO )
-     &    + S_SMOOTH( PC,VAR%Z(1,1),NT,GEO )
+!     GIVE SWMM WATER DEPTH TO CALCULATE THE FLOWSOURCE 
+!     &    + S_SMOOTH( PC,VAR%Z(1,1),NT,GEO )
         US = S_SMOOTH( PC,VAR%U,NT,GEO )
         VS = S_SMOOTH( PC,VAR%V,NT,GEO )
       ENDIF
