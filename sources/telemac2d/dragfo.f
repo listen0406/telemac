@@ -69,6 +69,7 @@
       INTEGER I
       DOUBLE PRECISION RATIO_VEG,UNORM,ETA_VEG
       DOUBLE PRECISION, PARAMETER :: CD = 1.D0
+	  DOUBLE PRECISION, PARAMETER :: HMIND = 0.01D0
 !
 !-----------------------------------------------------------------------
 !
@@ -89,7 +90,7 @@
 !         COMPUTATION ONLY FOR ZONES WITH VEGETATION
           IF(M_VEG%I(I).GT.0) THEN
 !           THRESHOLD ON H TO COMPUTE DRAG FORCE
-            IF(HN%R(I).GT.0.1D0) THEN
+            IF(HN%R(I).GT.HMIND) THEN
               RATIO_VEG = MIN(HN%R(I),H_VEG%R(I))/HN%R(I)
               ETA_VEG = (1.0-D_VEG%R(I)*SQRT(T1%R(I)))/
      &                  (1.0-D_VEG%R(I)*SQRT(T1%R(I))*RATIO_VEG)
