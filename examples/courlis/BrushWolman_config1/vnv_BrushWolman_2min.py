@@ -14,7 +14,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 2
-        self.tags = ['mascaret', 'courlis']
+        self.tags = ['courlis']
 
     def _pre(self):
         """
@@ -34,7 +34,6 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes for longitudinal profile
         """
         from os import path
-        import numpy as np
         import matplotlib.pyplot as plt
         from data_manip.formats.mascaret_file import MascaretFile
 

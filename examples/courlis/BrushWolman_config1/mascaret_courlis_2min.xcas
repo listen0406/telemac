@@ -14,7 +14,7 @@
       <presenceCasiers>false</presenceCasiers>
       <optionCourlis>true</optionCourlis>
       <dictionaireCourlis>dico_Courlis.txt</dictionaireCourlis>
-      <fichierMotCleCourlis>courlis.cas</fichierMotCleCourlis>
+      <fichierMotCleCourlis>courlis_2min.cas</fichierMotCleCourlis>
       <bibliotheques>
         <bibliotheque>mascaretV5P1.a damoV3P0.a</bibliotheque>
       </bibliotheques>
@@ -24,7 +24,7 @@
       <compositionLits>1</compositionLits>
       <conservFrotVertical>false</conservFrotVertical>
       <elevCoteArrivFront>0.05</elevCoteArrivFront>
-      <interpolLinStrickler>fale</interpolLinStrickler>
+      <interpolLinStrickler>false</interpolLinStrickler>
       <debordement>
         <litMajeur>false</litMajeur>
         <zoneStock>false</zoneStock>
