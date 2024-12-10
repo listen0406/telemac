@@ -896,8 +896,6 @@ USE M_PROFIL_EVOLUTION,  &
      Endif
   Enddo
 
-  NIteSed = NIteSed + 1  ! PU2017: Incrementation du compteur de calcul de mise a jour du fond
-
 !=========================================================================
 !	Deallocation des tableaux locaux
 !=========================================================================

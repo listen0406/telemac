@@ -86,7 +86,6 @@ module M_PLANIM_I
    !***********************************************************************
 
    !============================= Declarations ===========================
-   use M_MY_CPT_PLANIM          ! Courlis planim counting
    use M_SHARE_VAR, ONLY: Temps ! Courlis
    use M_CSUR_I                  ! Courlis
    use M_PRECISION           ! Type DOUBLE

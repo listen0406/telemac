@@ -8,6 +8,8 @@ Module M_MY_GLOBAL_VAR_SED
   real(DOUBLE) :: fracH                            ! Pourcentage pour le critere de planimetrage
   real(DOUBLE) :: absolute_clip                    ! clip absolu en cas de desactivation du clipping
   logical      :: clipping_option                  ! planim clipping option
+  integer      :: planim_counter = 0               ! planimetry counter
+  logical      :: first_planim_required = .true.   !
 
   !-suspension parameters
   logical      :: suspension_option                ! suspension option
@@ -17,7 +19,6 @@ Module M_MY_GLOBAL_VAR_SED
   logical      :: tauE_froude_scheme               ! Froude Scheme for sediment effective stress (from mascaret stress)
 
   !-Bedload parameters
-  integer      :: NIteSed = 0                      ! Nombre d'iterations de calcul sedimentaire
   logical      :: sediment_slide_option            ! sediment slide option
   logical      :: without_voids                    ! prise en compte de la porosite
   logical      :: debug_bedload                    ! debug bedload

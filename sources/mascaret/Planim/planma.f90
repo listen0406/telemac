@@ -66,8 +66,6 @@ subroutine PLANMA         ( &
    !============================= Declarations ============================
    !.. Modules importes ..
    !----------------------
-   use M_MY_CPT_PLANIM      ! PU2017: Ajout du module pour la variable globale MY_CPT_PLANIM
-!   use M_MY_PLANIM_VAR      ! PU2017: Ajout du module pour la variable globale DELTAH
    use M_MY_GLOBAL_VAR_SED ! PU2017: Module pour les variables globales contenant les volumes et epaisseurs de sediments transportes
    use M_SHARE_VAR, ONLY: Temps ! Courlis
 

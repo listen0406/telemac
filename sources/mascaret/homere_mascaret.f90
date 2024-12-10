@@ -38,7 +38,6 @@ program HOMERE_MASCARET
    !======================== Declarations =============================
 
    !--------------- global variables ---------------
-   use M_MY_CPT_PLANIM
    use M_MY_GLOBAL_VAR_SED
    !------------------------------------------------
 
@@ -3187,8 +3186,8 @@ program HOMERE_MASCARET
     ENDIF
     !--------------------------------------
 
-    print *,"" ! line break after displaying current time
-    print *," CPT_PLANIM = ",my_cpt_planim
+    write(*,*) ! line break after displaying current time
+    write(*,*) " Number of planimetry operations = ", planim_counter
 
   Endif TermineCourlis ! End of COURLIS result files save
 
