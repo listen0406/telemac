@@ -15,7 +15,6 @@ Subroutine Bilan_Courlis (  &
     QSable              ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
     QApportVase         ,  & ! Flux de d'apport lineaires des vases
     QApportSable        ,  & ! Flux de d'apport lineaires des sables
-!    DeltaH              ,  & ! Variation de hauteur sedimentaire en chaque point des profils
     Dt                  ,  & ! Pas de temps
     ProfilCourlis       ,  & ! Profils sedimentaires
     Absc                ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
@@ -77,7 +76,6 @@ use M_MY_GLOBAL_VAR_SED
   real(DOUBLE)           , dimension(:)  , intent(in) :: QVase, QSable
   real(DOUBLE)           , dimension(:)  , intent(in) :: QApportVase
   real(DOUBLE)           , dimension(:)  , intent(in) :: QApportSable
-!  real(DOUBLE)           , dimension(:,:), intent(in) :: DeltaH
   type(COUCHE_T)         , dimension(:)  , intent(in) :: CoucheSed
   type(PROFIL_COURLIS_T) , dimension(:)  , intent(in) :: ProfilCourlis
   real(DOUBLE)           , dimension(:)  , intent(in) :: Absc

@@ -2917,7 +2917,6 @@ program HOMERE_MASCARET
         TauEMax          ,  & ! Contrainte hydraulique effective maximale ds section
         Ceq              ,  & ! Concentration d'equilibre des sables locale
         CeqMoy           ,  & ! Concentration d'equilibre des sables moyenne dans la section
-!        DeltaH           ,  & ! Variation de hauteur sedimentaire en chaque point des profils
         ProfilCourlis    ,  & ! Profils sedimentaires
         CL_Vase          ,  & ! CL amont de la concentration en Vase
         CL_Sable         ,  & ! CL amont de la concentration en Sable

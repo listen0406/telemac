@@ -15,7 +15,6 @@ subroutine compute_suspension (  &
      TauEMax        ,  & ! Contrainte hydraulique effective maximale ds section
      Ceq            ,  & ! Concentration d'equilibre des sables locale
      CeqMoy         ,  & ! Concentration d'equilibre des sables moyenne dans la section
-     DeltaH         ,  & ! Variation de hauteur sedimentaire en chaque point des profils
      ProfilCourlis  ,  & ! Profils sedimentaires
      CL_Vase        ,  & ! CL amont de la concentration en Vase
      CL_Sable       ,  & ! CL amont de la concentration en Sable
@@ -142,7 +141,6 @@ subroutine compute_suspension (  &
   real(DOUBLE)             , dimension(:)  , intent(  out) :: TauHMoy, TauHMax
   real(DOUBLE)             , dimension(:)  , intent(  out) :: TauEMoy, TauEMax
   real(DOUBLE)             , dimension(:)  , intent(  out) :: CeqMoy
-  real(DOUBLE)             , dimension(:,:), intent(inout) :: DeltaH
   type(CONSTANTES_TRACER_T), intent(inout)                 :: ConsConv(2)
   real(DOUBLE)             , dimension(:)  , intent(inout) :: Vit1
   real(DOUBLE)             , dimension(:)  , intent(in   ) :: DebitFlux
@@ -309,7 +307,6 @@ subroutine compute_suspension (  &
     TauEMax       ,  & ! Contrainte hydraulique effective maximale ds section
     Ceq           ,  & ! Concentration d'equilibre des sables locale
     CeqMoy        ,  & ! Concentration d'equilibre des sables moyenne dans la section
-    DeltaH        ,  & ! Variation de hauteur sedimentaire en chaque point des profils
     ProfilCourlis ,  & ! Profils sedimentaires
     NbProfil      ,  & ! Nombre de profils
     CoucheSed     ,  & ! Parametres sedimentaires des differentes couches

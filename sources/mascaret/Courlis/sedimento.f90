@@ -10,7 +10,6 @@ Subroutine Sedimento (  &
      TauEMax        ,  & ! Contrainte hydraulique effective maximale ds section
      Ceq            ,  & ! Concentration d'equilibre des sables locale
      CeqMoy         ,  & ! Concentration d'equilibre des sables moyenne dans la section
-     DeltaH         ,  & ! Variation de hauteur sedimentaire en chaque point des profils
      ProfilCourlis  ,  & ! Profils sedimentaires
      NbProfil       ,  & ! Nombre de profils
      CoucheSed      ,  & ! Parametres sedimentaires des differentes couches
@@ -56,7 +55,7 @@ Subroutine Sedimento (  &
   use M_PROFIL_COURLIS_T  ! Definition du type PROFIL_COURLIS
   use M_COUCHE_T          ! Definition du type COUCHE_T
   use M_MY_GLOBAL_VAR_SED, only: tau_option, implicit_deposit, non_cohesive_sed, &
-                                 tauE_froude_scheme
+                                 tauE_froude_scheme, DeltaH
 
   use M_ERREUR_T          ! Type ERREUR_T
   use M_MESSAGE_C         ! Messages d'erreur
@@ -91,7 +90,6 @@ Subroutine Sedimento (  &
   real(DOUBLE), dimension(:)  , intent(  out) :: TauHMoy, TauHMax
   real(DOUBLE), dimension(:)  , intent(  out) :: TauEMoy, TauEMax
   real(DOUBLE), dimension(:)  , intent(  out) :: CeqMoy
-  real(DOUBLE), dimension(:,:), intent(  out) :: DeltaH
 
   ! Variables locales
   integer                                 :: i, j, k, kk

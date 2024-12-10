@@ -16,7 +16,6 @@ Subroutine Courlis      (  &
   TauEMax         ,  & ! Contrainte hydraulique effective maximale ds section
   Ceq             ,  & ! Concentration d'equilibre des sables locale
   CeqMoy          ,  & ! Concentration d'equilibre des sables moyenne dans la section
-!  DeltaH          ,  & ! Variation de hauteur sedimentaire en chaque point des profils
   ProfilCourlis   ,  & ! Profils sedimentaires
   CL_Vase         ,  & ! CL amont de la concentration en Vase
   CL_Sable        ,  & ! CL amont de la concentration en Sable
@@ -140,10 +139,10 @@ use M_MY_GLOBAL_VAR_SED
   real(DOUBLE)          , dimension(:)  , intent(  out)  :: TauHMoy, TauHMax
   real(DOUBLE)          , dimension(:)  , intent(  out)  :: TauEMoy, TauEMax
   real(DOUBLE)          , dimension(:)  , intent(  out)  :: CeqMoy
-!  real(DOUBLE)          , dimension(:,:), intent(inout)  :: DeltaH
   real(DOUBLE)          , dimension(:)  , intent(inout)  :: Vit1
   real(DOUBLE)          , dimension(:)  , intent(in   )  :: DebitFlux
   real(DOUBLE)          , dimension(:)  , intent(in   )  :: FrottFlux
+
 
   integer               , dimension(:,:), intent(inout)  :: SurPl
 
@@ -210,7 +209,6 @@ use M_MY_GLOBAL_VAR_SED
       DtCourlis      ,  & ! Pas de temps
       Zsurf1         ,  & ! Cote de la surface libre
       CoucheSed      ,  & ! Parametres sedimentaires des differentes couches
-      DeltaH         ,  & ! Variation de hauteur sedimentaire en chaque point des profils
       Resini         ,  & ! Resistance initiale des blocs au mouvement
       SurPl          ,  & !
       Erreur         )
@@ -258,7 +256,6 @@ use M_MY_GLOBAL_VAR_SED
       TauEMax         ,  & ! Contrainte hydraulique effective maximale ds section
       Ceq             ,  & ! Concentration d'equilibre des sables locale
       CeqMoy          ,  & ! Concentration d'equilibre des sables moyenne dans la section
-!      DeltaH          ,  & ! Variation de hauteur sedimentaire en chaque point des profils
       ProfilCourlis   ,  & ! Profils sedimentaires
       CL_Vase         ,  & ! CL amont de la concentration en Vase
       CL_Sable        ,  & ! CL amont de la concentration en Sable
@@ -304,7 +301,6 @@ use M_MY_GLOBAL_VAR_SED
       TauEMax       ,  & ! Contrainte hydraulique effective maximale ds section
       Ceq           ,  & ! Concentration d'equilibre des sables locale
       CeqMoy        ,  & ! Concentration d'equilibre des sables moyenne dans la section
-      DeltaH        ,  & ! Variation de hauteur sedimentaire en chaque point des profils
       ProfilCourlis ,  & ! Profils sedimentaires
       CL_Vase       ,  & ! CL amont de la concentration en Vase
       CL_Sable      ,  & ! CL amont de la concentration en Sable
@@ -357,7 +353,6 @@ use M_MY_GLOBAL_VAR_SED
     QSable            ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
     QApportVase       ,  & ! Flux de d'apport lineaires des vases
     QApportSable      ,  & ! Flux de d'apport lineaires des sables
-!    DeltaH            ,  & ! Variation de hauteur sedimentaire en chaque point des profils
     DtCourlis         ,  & ! Pas de temps
     ProfilCourlis     ,  & ! Profils sedimentaires
     AbsProfCourlis    ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)

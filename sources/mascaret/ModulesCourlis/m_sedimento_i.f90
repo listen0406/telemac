@@ -14,7 +14,6 @@ Subroutine Sedimento  (  &
   TauEMax        ,  & ! Contrainte hydraulique effective maximale ds section
   Ceq            ,  & ! Concentration d'equilibre des sables locale
   CeqMoy         ,  & ! Concentration d'equilibre des sables moyenne dans la section
-  DeltaH         ,  & ! Variation de hauteur sedimentaire en chaque point des profils
   ProfilCourlis  ,  & ! Profils sedimentaires
   NbProfil       ,  & ! Nombre de profils
   CoucheSed      ,  & ! Parametres sedimentaires des differentes couches
@@ -90,7 +89,6 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   real(DOUBLE), dimension(:)  , intent(  out) :: TauHMoy, TauHMax
   real(DOUBLE), dimension(:)  , intent(  out) :: TauEMoy, TauEMax
   real(DOUBLE), dimension(:)  , intent(  out) :: CeqMoy
-  real(DOUBLE), dimension(:,:), intent(  out) :: DeltaH
 
 ! Variables locales
   integer                                 :: i, j, k, kk
