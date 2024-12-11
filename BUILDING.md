@@ -168,12 +168,12 @@ By default this will:
   ```
   api  artemis  gaia  khione  mascaret  nestor  postel3d  stbtel
   telemac2d  telemac3d  tomawac  ad  bief  damocles  gretel  hermes
-  identify_liq_bnd  parallel  partel  special  waqtel  telapy  hermes_wrapping
+  identify_liq_bnd  parallel  partel  special  waqtel  telapy  hermes_wrapper
   all
   ```
 
   * `all` (default) builds everything.
-  * When building **only** `telapy` or `hermes_wrapping` (i.e. without `all`):
+  * When building **only** `telapy` or `hermes_wrapper` (i.e. without `all`):
     the script maps them to the CMake targets **`_api`** and **`_hermes`**
     respectively, and enables the corresponding build options.
 
@@ -255,7 +255,7 @@ Start from a clean (or empty) build directory, referenced by `BUILD_DIR`.
 cmake -S "$HOMETEL" -B "$BUILD_DIR" -G "Unix Makefiles" \
   -DCMAKE_BUILD_TYPE=Release \
   -DUSE_MPI=ON -DUSE_MED=ON -DUSE_MUMPS=ON -DUSE_AED2=OFF -DUSE_GOTM=OFF \
-  -DBUILD_TELAPY=ON -DBUILD_HERMES_WRAPPING=OFF
+  -DBUILD_TELAPY=ON -DBUILD_HERMES_WRAPPER=OFF
 ```
 
 **Windows (MinGW Makefiles)**
@@ -307,7 +307,7 @@ Build specific modules (targets):
 # Standard modules
 cmake --build "$BUILD_DIR" --target telemac2d --parallel 8
 
-# TelApy and Hermes wrapping: individual targets are named _api and _hermes
+# API and HERMES wrappers: individual targets are named _api and _hermes
 cmake --build "$BUILD_DIR" --target _api --parallel 8
 cmake --build "$BUILD_DIR" --target _hermes --parallel 8
 ```
