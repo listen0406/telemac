@@ -94,9 +94,9 @@ if(USE_GOTM)
 endif()
 
 option(BUILD_TELAPY "Build TelApy Python extension module" OFF)
-option(BUILD_HERMES_WRAPPING "Build HERMES Python extension module" OFF)
+option(BUILD_HERMES_WRAPPER "Build HERMES Python extension module" OFF)
 
-if(BUILD_TELAPY OR BUILD_HERMES_WRAPPING)
+if(BUILD_TELAPY OR BUILD_HERMES_WRAPPER)
   # Grab Python, 3.8 or newer
   find_package(Python 3.8 REQUIRED
     COMPONENTS Interpreter Development.Module NumPy)
