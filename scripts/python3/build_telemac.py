@@ -58,7 +58,7 @@ ALLOWED_MODULES: List[str] = [
     "special",
     "waqtel",
     "telapy",
-    "hermes_wrapping",
+    "hermes_wrapper",
     "all",
 ]
 
@@ -407,16 +407,16 @@ def main(argv: List[str]) -> int:
             f"-D{cm_opt}:BOOL={cmake_bool(dep in requested_deps)}"
         )
 
-    # Enable TelApy / Hermes wrapping when requested
+    # Enable TelApy / Hermes wrapper when requested
     modules = args.modules
     want_telapy = (
         "all" in modules or "telapy" in modules
     ) and fc_name != "nagfor"
-    want_hermes_wrap = ("all" in modules) or ("hermes_wrapping" in modules)
+    want_hermes_wrap = ("all" in modules) or ("hermes_wrapper" in modules)
     if want_telapy:
         cmake_args.append("-DBUILD_TELAPY:BOOL=ON")
     if want_hermes_wrap:
-        cmake_args.append("-DBUILD_HERMES_WRAPPING:BOOL=ON")
+        cmake_args.append("-DBUILD_HERMES_WRAPPER:BOOL=ON")
 
     # Forward *_ROOT variables
     roots = gather_roots_from_env()
@@ -433,7 +433,7 @@ def main(argv: List[str]) -> int:
         logging.info(f"Fortran compiler: {args.fc}")
     if want_telapy or want_hermes_wrap:
         logging.info(
-            f"Python extensions: TelApy={want_telapy}, HermesWrapping={want_hermes_wrap}"
+            f"Python extensions: TelApy={want_telapy}, HermesWrapper={want_hermes_wrap}"
         )
 
     # Configure
@@ -458,7 +458,7 @@ def main(argv: List[str]) -> int:
         for m in modules:
             if m == "telapy":
                 build_cmd += ["--target", "_api"]
-            elif m == "hermes_wrapping":
+            elif m == "hermes_wrapper":
                 build_cmd += ["--target", "_hermes"]
             else:
                 build_cmd += ["--target", m]
