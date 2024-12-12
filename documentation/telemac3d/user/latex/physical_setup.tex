@@ -401,7 +401,13 @@ The user has two options to place horizontally the various sources:
 \begin{enumerate}
 \item  using the keywords \telkey{ABSCISSAE OF SOURCES} and
 \telkey{ORDINATES OF SOURCES}. They are arrays of reals giving the co-ordinates
-of sources, in meters. Actually, \telemac{3D} will position a source at the
+of sources, in meters if the \telkey{GEOMETRY FILE} is defined in plane
+projection.
+Since release 9.1, if the \telkey{GEOMETRY FILE} is defined in
+longitude/latitude, the sources coordinates are to be given in
+longitude/latitude.
+
+Actually, \telemac{3D} will position a source at the
 closest mesh point to the point as specified by these keywords. The software
 will determine itself the number of sources according to the number of values
 given to each keyword,
