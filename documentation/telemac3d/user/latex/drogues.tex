@@ -7,7 +7,16 @@ During a hydrodynamic simulation, \telemac{3D} offers an opportunity to follow t
 
 Three parameters should be entered into the steering file. First, the user should mention the number of drogues by means of the keywords \telkey{MAXIMUM NUMBER OF DROGUES}, the default value of which is 0. Secondly, the user should enter the name of the file into which \telemac{3D} will store the successive positions of the drogues. This is defined through the keyword \telkey{ASCII DROGUES FILE} or \telkey{BINARY DROGUES FILE}.  Lastly, the user can configure the printout period within that file by means of the keyword \telkey{PRINTOUT PERIOD FOR DROGUES} (default value = 1). That value is expressed in a number of time steps and is quite independent from of the printout period of the other results in \telemac{3D}.
 
-The subroutine \telfile{ADD\_PARTICLE} is called within the \telfile{USER\_FLOT3D} subroutine to set the initial values of variables \telfile{XFLOT, YFLOT, ZFLOT} and \telfile{TAGFLO}, which are the three-dimensional coordinates of the release point and an identifier of the particle for each drogue. The release time step is also to be amended. A commented example can be found within the subroutine \telfile{USER\_FLOT3D} or in the example ``particles''. This subroutine is to be inserted in the FORTRAN file.
+The subroutine \telfile{ADD\_PARTICLE} is called within the
+\telfile{USER\_FLOT3D} subroutine to set the initial values of variables
+\telfile{XFLOT, YFLOT, ZFLOT} and \telfile{TAGFLO}, which are the
+three-dimensional coordinates of the release point and an identifier of the
+particle for each drogue.
+The release time step is also to be amended.
+Commented examples can be found within the subroutine \telfile{USER\_FLOT3D}
+(including how to do if the geometry file is defined in longitude/latitude)
+or in the example ``particles''.
+This subroutine is to be inserted in the FORTRAN file.
 
 \telemac{3D} offers the possibility to introduce a stochastic diffusion
 coefficient.
