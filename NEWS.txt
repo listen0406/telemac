@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-2D/TELEMAC-3D: 2 examples to release drogues in longitude/latitude
+in user_flot subroutines
+
 TELEMAC-2D: fix fluxlines in longitude/latitude
 
 TELEMAC-2D/TELEMAC-3D: fix control sections in longitude/latitude

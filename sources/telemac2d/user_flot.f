@@ -39,6 +39,7 @@
       USE BIEF
       USE STREAMLINE, ONLY : ADD_PARTICLE,DEL_PARTICLE
       USE ALGAE_TRANSP
+      USE DECLARATIONS_TELEMAC2D, ONLY : PROTYP,PHI0,LAMBD0
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -60,6 +61,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+!     DECLARATIONS FOR AN EXAMPLE TO GIVE COORDINATES OF DROGUES IN
+!     LONGITUDE/LATITUDE, NOT MERCATOR PROJECTION
+!
+!     DOUBLE PRECISION, PARAMETER :: R=6.37D6
+!     DOUBLE PRECISION PS4,TAN1,TAN2,LONGIRAD,LONG,LAT,XXX,YYY
+!
+!     INTRINSIC LOG,TAN,ATAN
 !
 !-----------------------------------------------------------------------
 !
@@ -129,6 +137,36 @@
 !      &                  0.D0,0.D0,0.D0,0.D0,0,0)
 !       END DO
 !
+!-----------------------------------------------------------------------
+!
+!     EXAMPLE : AT ITERATION 1 AND EVERY 10 ITERATIONS BEFORE 600 S
+!               A PARTICLE IS RELEASED WITH COORDINATES
+!               X = -7.5D0
+!               Y = 47.5D0+LT/3000.D0
+!               COORDINATES GIVEN IN LONGITUDE/LATITUDE
+!               AND TAG NUMBER LT (LT IS THE TIME STEP NUMBER)
+!               CONVERSION IN MERCATOR PROJECTION IS TO BE KEPT
+!               AS TELEMAC-2D WORKS IN THAT PROJECTION AT THAT TIME
+!
+!     PS4 = ATAN(1.D0)
+!     LONGIRAD = PHI0*PS4/45.D0
+!     TAN2 = TAN(LAMBD0*PS4/90.D0+PS4)
+!
+!     IF(LT.LE.600.AND.(10*(LT/10).EQ.LT.OR.LT.EQ.1)) THEN
+!!      COORDINATES OF DROGUES TO BE RELEASED IN LONGITUDE/LATITUDE
+!       LONG = -7.5D0
+!       LAT  = 47.5D0+LT/3000.D0
+!!      CONVERSION FROM LONGITUDE/LATITUDE TO MERCATOR PROJECTION
+!!      DO NOT CHANGE THE 3 FOLLOWING LINES
+!       XXX  = R*(LONG*PS4/45.D0-LONGIRAD)
+!       TAN1 = TAN(LAT*PS4/90.D0+PS4)
+!       YYY  = R*(LOG(TAN1)-LOG(TAN2))
+!
+!       CALL ADD_PARTICLE(XXX,YYY,0.D0,LT,1,NFLOT,
+!    &                    NFLOT_MAX,XFLOT,YFLOT,YFLOT,TAGFLO,CLSFLO,
+!    &                    SHPFLO,SHPFLO,ELTFLO,ELTFLO,MESH,1,
+!    &                    0.D0,0.D0,0.D0,0.D0,0,0)
+!     ENDIF
 !
 !-----------------------------------------------------------------------
 !
