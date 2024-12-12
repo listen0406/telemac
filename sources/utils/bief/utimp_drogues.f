@@ -3,10 +3,11 @@
 !                     ************************
 !
      &( LTL,ATL,NPOIN2,NPOIN3, XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,
-     & NFLOT,NFLOT_MAX,FLOPRD,DEJA, T2DFLO,T2DBLO, MARDAT,MARTIM )
+     & NFLOT,NFLOT_MAX,FLOPRD,DEJA,T2DFLO,T2DBLO,MARDAT,MARTIM,PROTYP,
+     & LATIT,LONGIT,KEEP_LONLAT)
 !
 !***********************************************************************
-! TELEMAC2D   V8P1
+! BIEF
 !***********************************************************************
 !
 !brief    Specific to drogues.
@@ -34,10 +35,15 @@
 !| LUFLO          |-->| LOGICAL UNIT FOR THE ASCII OUTPUT FILE
 !| LUBLO          |-->| LOGICAL UNIT FOR THE BINARY OUTPUT FILE
 !| FMTBLO         |-->| FORMAT FOR THE OUTPUT FILE
+!| KEEP_LONLAT    |-->| IF YES AND PROTYP = 3, RESULTS ARE WRITTEN
+!|                |   | IN LONGITUDE/LATITUDE, NOT MERCATOR PROJECTION
+!| LATI           |-->| LATITUDE OF ORIGIN POINT (MERCATOR CONVERSION)
+!| LONGI          |-->| LONGITUDE OF ORIGIN POINT (MERCATOR CONVERSION)
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| NPOIN3         |-->| NUMBER OF POINTS
 !| NFLOT          |-->| NUMBER OF FLOATS.
 !| NFLOT_MAX      |-->| MAXIMUM NUMBER OF FLOATS.
+!| PROTYP         |-->| SPATIAL PROJECTION TYPE (3: LONGITUDE/LATITUDE)
 !| TAGFLO         |<->| TAGS OF FLOATS
 !| XFLOT          |<->| ABSCISSAE OF FLOATS
 !| YFLOT          |<->| ORDINATES OF FLOATS
@@ -55,8 +61,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)    :: ATL
-      INTEGER         , INTENT(IN)    :: FLOPRD,LTL
+      DOUBLE PRECISION, INTENT(IN)    :: ATL,LONGIT,LATIT
+      INTEGER         , INTENT(IN)    :: FLOPRD,LTL,PROTYP
       INTEGER         , INTENT(IN)    :: MARDAT(3),MARTIM(3)
       INTEGER         , INTENT(IN)    :: NFLOT,NFLOT_MAX,NPOIN2,NPOIN3
       DOUBLE PRECISION, INTENT(INOUT) :: XFLOT(NFLOT_MAX)
@@ -66,24 +72,29 @@
       INTEGER         , INTENT(INOUT) :: CLSFLO(NFLOT_MAX)
       TYPE(BIEF_FILE) , INTENT(IN)    :: T2DFLO,T2DBLO
       LOGICAL         , INTENT(INOUT) :: DEJA
+      LOGICAL         , INTENT(IN)    :: KEEP_LONLAT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER           ID, LUFLO,LUBLO, IPROC,IFLOT, NFLOTG
       INTEGER           I1,I2
       INTEGER           NFLOT_START, NFLOTG_START
-      DOUBLE PRECISION  V1
+      DOUBLE PRECISION, PARAMETER :: V1 = -999999999.D0
       LOGICAL           YESITDOES
       CHARACTER(LEN=32) TEXTE(3)
       REAL              R1,R2,R3
       INTEGER           CURDAT(3),CURTIM(3),MILSEC
       DOUBLE PRECISION  JAT
+      DOUBLE PRECISION, PARAMETER :: R=6.37D6
+      DOUBLE PRECISION  PI,DTR,RTD,CONST
+      DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: LONGFLOT,LATFLOT
 !
       CHARACTER(LEN=11) EXTENS
       EXTERNAL          EXTENS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTRINSIC EXP,ATAN
 !
 !-----------------------------------------------------------------------
 !
@@ -168,6 +179,17 @@
 !
 !-----------------------------------------------------------------------
 !
+      IF(PROTYP.EQ.3.AND.KEEP_LONLAT) THEN
+        PI  = 4.D0*ATAN(1.D0)
+        DTR = PI/180.D0
+        RTD = 180.D0/PI
+        CONST = TAN(0.5D0*LATIT*DTR+0.25D0*PI)
+        ALLOCATE(LONGFLOT(NFLOT_MAX))
+        ALLOCATE(LATFLOT(NFLOT_MAX))
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 !     TECPLOT AND BLUE KENUE PARCEL FILES
 !
       IF( NCSIZE.GT.1 ) THEN
@@ -193,16 +215,35 @@
             IF(NFLOT.GT.0) THEN
               OPEN(ID,FILE=EXTENS(NCSIZE,IPID+1),FORM='UNFORMATTED',
      &          STATUS='NEW',ACTION='WRITE',ACCESS='STREAM')
-              IF( NPOIN2.EQ.NPOIN3 ) THEN
-                DO IFLOT = 1,NFLOT
-                  WRITE(ID) TAGFLO(IFLOT),REAL(XFLOT(IFLOT)),
-     &              REAL(YFLOT(IFLOT)),1
-                ENDDO
+              IF(.NOT.(PROTYP.EQ.3.AND.KEEP_LONLAT)) THEN
+                IF(NPOIN2.EQ.NPOIN3) THEN
+                  DO IFLOT=1,NFLOT
+                    WRITE(ID) TAGFLO(IFLOT),REAL(XFLOT(IFLOT)),
+     &                        REAL(YFLOT(IFLOT)),1
+                  ENDDO
+                ELSE
+                  DO IFLOT=1,NFLOT
+                    WRITE(ID) TAGFLO(IFLOT),REAL(XFLOT(IFLOT)),
+     &                        REAL(YFLOT(IFLOT)),REAL(ZFLOT(IFLOT)),1
+                  ENDDO
+                ENDIF
               ELSE
-                DO IFLOT = 1,NFLOT
-                  WRITE(ID) TAGFLO(IFLOT),REAL(XFLOT(IFLOT)),
-     &              REAL(YFLOT(IFLOT)),REAL(ZFLOT(IFLOT)),1
+                DO IFLOT=1,NFLOT
+                  LONGFLOT(IFLOT) = XFLOT(IFLOT)/R*RTD + LONGIT
+                  LATFLOT(IFLOT) = (2.D0*ATAN(CONST*EXP(YFLOT(IFLOT)/R))
+     &                             -0.5D0*PI)*RTD
                 ENDDO
+                IF(NPOIN2.EQ.NPOIN3) THEN
+                  DO IFLOT=1,NFLOT
+                    WRITE(ID) TAGFLO(IFLOT),REAL(LONGFLOT(IFLOT)),
+     &                        REAL(LATFLOT(IFLOT)),1
+                  ENDDO
+                ELSE
+                  DO IFLOT=1,NFLOT
+                    WRITE(ID) TAGFLO(IFLOT),REAL(LONGFLOT(IFLOT)),
+     &                        REAL(LATFLOT(IFLOT)),REAL(ZFLOT(IFLOT)),1
+                  ENDDO
+                ENDIF
               ENDIF
               CLOSE(ID)
             ENDIF
@@ -301,17 +342,24 @@
               ENDDO
 !
               DO IFLOT = NFLOTG+1,NFLOTG_START
-                V1 = -1.D0
                 XFLOT(IFLOT) = V1
                 YFLOT(IFLOT) = V1
                 TAGFLO(IFLOT) = IFLOT
                 CLSFLO(IFLOT) = 1
               END DO
 !
-              WRITE(LUBLO)
-     &          ( REAL(XFLOT(IFLOT)), IFLOT = 1,NFLOTG_START )
-              WRITE(LUBLO)
-     &          ( REAL(YFLOT(IFLOT)), IFLOT = 1,NFLOTG_START )
+              IF(.NOT.(PROTYP.EQ.3.AND.KEEP_LONLAT)) THEN
+                WRITE(LUBLO) (REAL(XFLOT(IFLOT)), IFLOT=1,NFLOTG_START)
+                WRITE(LUBLO) (REAL(YFLOT(IFLOT)), IFLOT=1,NFLOTG_START)
+              ELSE
+                LONGFLOT(IFLOT) = XFLOT(IFLOT)/R*RTD + LONGIT
+                LATFLOT(IFLOT)  = ( 2.D0*ATAN(CONST*EXP(YFLOT(IFLOT)/R))
+     &                             -0.5D0*PI)*RTD
+                WRITE(LUBLO)
+     &            (REAL(LONGFLOT(IFLOT)), IFLOT=1,NFLOTG_START)
+                WRITE(LUBLO)
+     &            (REAL(LATFLOT(IFLOT)),  IFLOT=1,NFLOTG_START)
+              ENDIF
               IF( NPOIN2.NE.NPOIN3 ) THEN
                 WRITE(LUBLO)
      &          ( REAL(ZFLOT(IFLOT)), IFLOT = 1,NFLOTG_START )
@@ -340,16 +388,35 @@
 !
             WRITE(LUFLO,200) 'ZONE DATAPACKING=POINT, T="G_',ATL,
      &        ' SECONDS"',', I=',NFLOT,', SOLUTIONTIME=',ATL
-            IF( NPOIN2.EQ.NPOIN3 ) THEN
-              DO IFLOT = 1,NFLOT
-                WRITE(LUFLO,300) TAGFLO(IFLOT),
-     &            XFLOT(IFLOT),YFLOT(IFLOT),1
-              ENDDO
+            IF(.NOT.(PROTYP.EQ.3.AND.KEEP_LONLAT)) THEN
+              IF(NPOIN2.EQ.NPOIN3) THEN
+                DO IFLOT=1,NFLOT
+                  WRITE(LUFLO,300) TAGFLO(IFLOT),XFLOT(IFLOT),
+     &              YFLOT(IFLOT),1
+                ENDDO
+              ELSE
+                DO IFLOT=1,NFLOT
+                  WRITE(LUFLO,301) TAGFLO(IFLOT),XFLOT(IFLOT),
+     &              YFLOT(IFLOT),ZFLOT(IFLOT),1
+                ENDDO
+              ENDIF
             ELSE
-              DO IFLOT = 1,NFLOT
-                WRITE(LUFLO,301) TAGFLO(IFLOT),
-     &            XFLOT(IFLOT),YFLOT(IFLOT),ZFLOT(IFLOT),1
+              DO IFLOT=1,NFLOT
+                LONGFLOT(IFLOT) = XFLOT(IFLOT)/R*RTD + LONGIT
+                LATFLOT(IFLOT)  = ( 2.D0*ATAN(CONST*EXP(YFLOT(IFLOT)/R))
+     &                             -0.5D0*PI)*RTD
               ENDDO
+              IF(NPOIN2.EQ.NPOIN3) THEN
+                DO IFLOT=1,NFLOT
+                  WRITE(LUFLO,300) TAGFLO(IFLOT),LONGFLOT(IFLOT),
+     &              LATFLOT(IFLOT),1
+                ENDDO
+              ELSE
+                DO IFLOT=1,NFLOT
+                  WRITE(LUFLO,301) TAGFLO(IFLOT),LONGFLOT(IFLOT),
+     &              LATFLOT(IFLOT),ZFLOT(IFLOT),1
+                ENDDO
+              ENDIF
             ENDIF
 !
           ENDIF
@@ -365,15 +432,22 @@
             WRITE(LUBLO) NFLOT_START
 !
             DO IFLOT = NFLOT+1,NFLOT_START
-              V1 = -1.D0
               XFLOT(IFLOT) = V1
               YFLOT(IFLOT) = V1
             END DO
 !
-            WRITE(LUBLO)
-     &        ( REAL(XFLOT(IFLOT)), IFLOT = 1,NFLOT_START )
-            WRITE(LUBLO)
-     &        ( REAL(YFLOT(IFLOT)), IFLOT = 1,NFLOT_START )
+            IF(.NOT.(PROTYP.EQ.3.AND.KEEP_LONLAT)) THEN
+              WRITE(LUBLO) (REAL(XFLOT(IFLOT)), IFLOT=1,NFLOT_START)
+              WRITE(LUBLO) (REAL(YFLOT(IFLOT)), IFLOT=1,NFLOT_START)
+            ELSE
+              DO IFLOT=1,NFLOT_START
+                LONGFLOT(IFLOT) = XFLOT(IFLOT)/R*RTD + LONGIT
+                LATFLOT(IFLOT)  = ( 2.D0*ATAN(CONST*EXP(YFLOT(IFLOT)/R))
+     &                             -0.5D0*PI)*RTD
+              ENDDO
+              WRITE(LUBLO) (REAL(LONGFLOT(IFLOT)), IFLOT=1,NFLOT_START)
+              WRITE(LUBLO) (REAL(LATFLOT(IFLOT)),  IFLOT=1,NFLOT_START)
+            ENDIF
             IF( NPOIN2.NE.NPOIN3 ) THEN
               WRITE(LUBLO)
      &        ( REAL(ZFLOT(IFLOT)), IFLOT = 1,NFLOT_START )

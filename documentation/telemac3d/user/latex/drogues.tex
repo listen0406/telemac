@@ -18,6 +18,12 @@ Commented examples can be found within the subroutine \telfile{USER\_FLOT3D}
 or in the example ``particles''.
 This subroutine is to be inserted in the FORTRAN file.
 
+If the \telkey{GEOMETRY FILE} is given in longitude-latitude, the drogues files
+can also be written with the coordinates in longitude-latitude
+by setting the keyword \telkey{RESULT FILE IN LONGITUDE-LATITUDE}
+at YES (default value) since release 9.1.
+\\
+
 \telemac{3D} offers the possibility to introduce a stochastic diffusion
 coefficient.
 When setting the keyword \telkey{STOCHASTIC DIFFUSION MODEL} = 1 (default = 0),
