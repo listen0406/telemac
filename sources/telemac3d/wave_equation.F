@@ -393,36 +393,6 @@
 !
 
 !
-!----------------------------------------------------------------------
-!
-
-      !todo; depth average of s0u and s0v 
-
-      !Neumann boundary conditions (depth averaged part)
-!      CALL NEUMANN(UBORL%R,VBORL%R,S0U%R,S0V%R,T3_09%R,MESH2D,DEDXIN%R,
-!     &  DEDXBOR,DT,NUMLIQ,TETAU,LIUBOL,FRTYPE,GRAV,NGRAD_COTE,
-!     &  HN,VOLU2D,NPOIN2,NPTFR2,MAXFRO)
-     
-      !Copy over vertical layers 
-      !Todo: take vertical profile into account
-     
-!      DO IPLAN=2,NPLAN
-!        DO IPTFR2=1,NPTFR2
-!          IFRLIQ = NUMLIQ%I(IPTFR2)
-!          IF(FRTYPE(IFRLIQ).EQ.3 .AND.
-!     &       LIUBOL%I(IPTFR2).EQ.KENTU) THEN        
-!            IPTFR3 = (IPLAN-1)*NPTFR2+IPTFR2
-!            UBORL%R(IPTFR3) = UBORL%R(IPTFR2)
-!            VBORL%R(IPTFR3) = VBORL%R(IPTFR2)
-!          ENDIF  
-!        ENDDO
-!      ENDDO  
-!
-!----------------------------------------------------------------------     
-!
-
-
-!
 !     LATERAL BOUNDARY CONDITION IN UAUX AND VAUX
 !
       DO IPTFR3 = 1,NPTFR3

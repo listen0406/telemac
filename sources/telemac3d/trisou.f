@@ -700,7 +700,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      !Project forces on normal to boundary for Neumann boundaries
+!     PROJECT FORCES ON NORMAL TO BOUNDARY FOR NEUMANN BOUNDARIES 
       DO IPTFR2=1,MESH2D%NPTFR
         IFRLIQ = NUMLIQ%I(IPTFR2)
         IF(FRTYPE(IFRLIQ).EQ.3 .AND.

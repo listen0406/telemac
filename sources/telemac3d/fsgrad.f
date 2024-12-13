@@ -84,7 +84,7 @@
 !
       ENDIF
       
-      !replace gradient with neumann boundary when needed
+      !REPLACE GRADIENT WITH NEUMANN BOUNDARY WHEN NEEDED
       DO IPTFR2=1,MESH2D%NPTFR
         IFRLIQ = NUMLIQ%I(IPTFR2)
         IF(FRTYPE(IFRLIQ).EQ.3 .AND.
@@ -96,12 +96,10 @@
           NX = NX/NN
           NY = NY/NN
           I2 = NBOR2%I(IPTFR2)          
-          !wetting drying factor
+          !WETTING DRYING FACTOR
           HCOR = MAX(MIN((HN%R(I2)/HMIN_NEUMAN)**2,1.0D0),0.0D0)
-          GRADZS%ADR(1)%P%R(I2) = HCOR*DEDXBOR%R(IPTFR2)*NX*V2DPAR%R(I2) !+ 
-!     &      GRADZS%ADR(1)%P%R(I2)*NY
-          GRADZS%ADR(2)%P%R(I2) = HCOR*DEDXBOR%R(IPTFR2)*NY*V2DPAR%R(I2) !-
-!     &      GRADZS%ADR(2)%P%R(I2)*NX          
+          GRADZS%ADR(1)%P%R(I2) = HCOR*DEDXBOR%R(IPTFR2)*NX*V2DPAR%R(I2)
+          GRADZS%ADR(2)%P%R(I2) = HCOR*DEDXBOR%R(IPTFR2)*NY*V2DPAR%R(I2)
         ENDIF  
       ENDDO
       
