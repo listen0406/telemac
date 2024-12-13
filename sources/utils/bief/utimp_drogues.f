@@ -464,6 +464,11 @@
 !
       ENDIF
 !
+      IF(PROTYP.EQ.3.AND.KEEP_LONLAT) THEN
+        DEALLOCATE(LONGFLOT)
+        DEALLOCATE(LATFLOT)
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
  100  FORMAT(A)
