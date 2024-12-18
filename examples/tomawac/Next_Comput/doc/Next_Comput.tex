@@ -29,7 +29,6 @@ reference file is the result of shoal with 12000s.
 \begin{figure} [!h]
 \centering
 \includegraphicsmaybe{[width=0.85\textwidth]}{../img/results.png}
-%\includegraphics{bathy.png}
  \caption{Wave heigth hm0.}
 \label{resnextcomp}
 \end{figure}
@@ -37,19 +36,12 @@ reference file is the result of shoal with 12000s.
 \section{Hot start while reading a tide}
 A second test is made to verify that when reading a tidal file with
 water depth and currents varying in time, those variables are still
-interpolated after the hot start see Figures \ref{interpcurrent} and
-\ref{interpwaterdepth}.
-\begin{figure} [!h]
-\centering
-\includegraphicsmaybe{[width=0.85\textwidth]}{../img/normcurr.png}
- \caption{Current norm interpolated after the hot start}
-\label{interpcurrent}
-\end{figure}
+interpolated after the hot start see Figure \ref{interpwaterdepth}.
 
 \begin{figure} [!h]
 \centering
-\includegraphicsmaybe{[width=0.85\textwidth]}{../img/waterdepth.png}
- \caption{Water depth interpolated after the hot start}
+\includegraphicsmaybe{[width=0.9\textwidth]}{../img/waterdepthcurrent.png}
+ \caption{Water depth interpolated after the hot start on top and norm of the current on bottom}
 \label{interpwaterdepth}
 \end{figure}
 
@@ -73,3 +65,4 @@ as the one of a calculation for the full time.
   from the real start.}
 \label{hotstartwindwaveheight}
 \end{figure}
+

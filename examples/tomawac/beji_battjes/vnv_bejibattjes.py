@@ -5,7 +5,6 @@ Class for validation of opposing
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
-from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
 from postel.plot1d import plot1d
 import matplotlib.pyplot as plt
 
@@ -61,8 +60,6 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2:WACRES',
                             eps=[1e-5])
 
-        
-
 
     def _post(self):
         """
@@ -92,4 +89,3 @@ class VnvStudy(AbstractVnvStudy):
         plt.close('all')
 
         spe.close()
-

@@ -66,12 +66,14 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:GAIRES',
                             'gai_ref_littoral.slf',
-                            eps=[1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 2.e-9])
+                            eps=[1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9,\
+                                 2.e-9])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:GAIRES',
                             'gai_ref_littoral.slf',
-                            eps=[1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 2.e-9])
+                            eps=[1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9,\
+                                 2.e-9])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:GAIRES',
@@ -96,17 +98,20 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:WACRES',
                             'tom_ref_littoral.slf',
-                            eps=[1.E-9, 361., 1.E-9, 1.E-9, 1.E-9, 1.E-9, 2.E-9, 4.E-9, 1.E-9])
+                            eps=[1.E-9, 361., 1.E-9, 1.E-9, 1.E-9, 1.E-9,\
+                                 2.E-9, 4.E-9, 1.E-9])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:WACRES',
                             'tom_ref_littoral.slf',
-                            eps=[1.E-9, 361., 1.E-9, 1.E-9, 1.E-9, 1.E-9, 2.E-9, 4.E-9, 1.E-9])
+                            eps=[1.E-9, 361., 1.E-9, 1.E-9, 1.E-9, 1.E-9,\
+                                 2.E-9, 4.E-9, 1.E-9])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:WACRES',
                             'vnv_2:WACRES',
-                            eps=[1.E-9, 361., 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9])
+                            eps=[1.E-9, 361., 1.E-9, 1.E-9, 1.E-9, 1.E-9,\
+                                 1.E-9, 1.E-9, 1.E-9])
 
         # Comparison of time series files
         self.check_epsilons('vnv_1:WACHI2',
@@ -146,16 +151,18 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2:GAIHI2',
                             eps=[1.E-9])
 
-        #  SURFACE ROLLER                    
+        #  SURFACE ROLLER
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:GAIRES',
                             'fai_littoral_surfRol.slf',
-                            eps=[1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 2.e-9])
+                            eps=[1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9,\
+                                 2.e-9])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:GAIRES',
                             'fai_littoral_surfRol.slf',
-                            eps=[1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 2.e-9])
+                            eps=[1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9,\
+                                 2.e-9])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_3:GAIRES',
@@ -180,17 +187,20 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:WACRES',
                             'fom_littoral_surfRol.slf',
-                            eps=[1.E-9, 361., 1.E-9, 1.E-9, 1.E-9, 1.E-9, 2.E-9, 4.E-9, 1.E-9, 1.E-9, 1.E-9])
+                            eps=[1.E-9, 361., 1.E-9, 1.E-9, 1.E-9, 1.E-9,\
+                                 2.E-9, 4.E-9, 1.E-9, 1.E-9, 1.E-9])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:WACRES',
                             'fom_littoral_surfRol.slf',
-                            eps=[1.E-9, 361., 1.E-9, 1.E-9, 1.E-9, 1.E-9, 2.E-9, 4.E-9, 1.E-9, 1.E-9, 1.E-9])
+                            eps=[1.E-9, 361., 1.E-9, 1.E-9, 1.E-9, 1.E-9,\
+                                 2.E-9, 4.E-9, 1.E-9, 1.E-9, 1.E-9])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_3:WACRES',
                             'vnv_4:WACRES',
-                            eps=[1.E-9, 361., 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9])
+                            eps=[1.E-9, 361., 1.E-9, 1.E-9, 1.E-9, 1.E-9,\
+                                 1.E-9, 1.E-9, 1.E-9, 1.E-9, 1.E-9])
 
     def _post(self):
         """

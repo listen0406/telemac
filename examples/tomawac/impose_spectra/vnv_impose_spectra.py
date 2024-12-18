@@ -2,10 +2,14 @@
 """
 Validation script for impose_spectra
 """
+from os import path, stat, mkdir, getcwd
+import numpy as np
+import matplotlib.pyplot as plt
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from utils.exceptions import TelemacException
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_actions import plot1d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -68,7 +72,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        import numpy as np
 
         # Check oceanic result at the last time step.
         errs = self.check_epsilons(\
@@ -108,64 +111,68 @@ class VnvStudy(AbstractVnvStudy):
                             'f2d_CoastalResults.slf',
                             eps=[1e-8, 1e-5, 1e-5, 1e-6, 1e-5])
 
-        def compare_diff_mesh(f1,f2,t_read,eps):
+        def compare_diff_mesh(file1,file2,t_read,eps):
             # read file names
             print('')
             print(" "*8+"+> checking epsilon between files {} and {}:"\
-                  .format(f1.replace(self.case_dir, '.'),
-                          f2.replace(self.case_dir, '.')))
+                  .format(file1.replace(self.case_dir, '.'),
+                          file2.replace(self.case_dir, '.')))
 
-            SerafinFile1 = TelemacFile(f1)
-            SerafinFile2 = TelemacFile(f2)
+            serafinfile1 = TelemacFile(file1)
+            serafinfile2 = TelemacFile(file2)
             #Read mesh data 1
-            X1 = SerafinFile1.meshx
-            Y1 = SerafinFile1.meshy
-            NELEM1 = SerafinFile1.nelem2
-            IKLE1 = SerafinFile1.ikle2
-            VarName1 = SerafinFile1.varnames
-            t_series1 = SerafinFile1.times
+            x_1 = serafinfile1.meshx
+            y_1 = serafinfile1.meshy
+            nelem1 = serafinfile1.nelem2
+            ikle1 = serafinfile1.ikle2
+            varname1 = serafinfile1.varnames
+            t_series1 = serafinfile1.times
             #Read mesh data 2
-            NPOIN2 = SerafinFile2.npoin2
-            X2 = SerafinFile2.meshx
-            Y2 = SerafinFile2.meshy
-#            t_series2 = SerafinFile2.times
+            npoin2 = serafinfile2.npoin2
+            x_2 = serafinfile2.meshx
+            y_2 = serafinfile2.meshy
+#            t_series2 = serafinfile2.times
             # Get time
             t_read1 = np.searchsorted(t_series1,t_series1[t_read])
 #            t_read2 = np.searchsorted(t_series2,t_series2[t_read])
             # Map Mesh 2 on Mesh 1 (we assume Mesh 2 is completely inside Mesh 1)
-            elem21 = np.ones(NPOIN2,dtype=int)*-1
-            lambda21 = np.ones([NPOIN2,3],dtype=float)*np.nan
-            for ip in range(NPOIN2) :
-                for i1 in range(NELEM1) :
-                    n1 = IKLE1[i1,0]
-                    n2 = IKLE1[i1,1]
-                    n3 = IKLE1[i1,2]
-                    det1 = (X1[n3]-X1[n2])*(Y2[ip]-Y1[n2])-(Y1[n3]-Y1[n2])*(X2[ip]-X1[n2])
-                    det2 = (X1[n1]-X1[n3])*(Y2[ip]-Y1[n3])-(Y1[n1]-Y1[n3])*(X2[ip]-X1[n3])
-                    det3 = (X1[n2]-X1[n1])*(Y2[ip]-Y1[n1])-(Y1[n2]-Y1[n1])*(X2[ip]-X1[n1])
+            elem21 = np.ones(npoin2,dtype=int)*-1
+            lambda21 = np.ones([npoin2,3],dtype=float)*np.nan
+            for ipoin in range(npoin2) :
+                for elem in range(nelem1) :
+                    ip1 = ikle1[elem,0]
+                    ip2 = ikle1[elem,1]
+                    ip3 = ikle1[elem,2]
+                    det1 = (x_1[ip3]-x_1[ip2])*(y_2[ipoin]-y_1[ip2])-\
+                        (y_1[ip3]-y_1[ip2])*(x_2[ipoin]-x_1[ip2])
+                    det2 = (x_1[ip1]-x_1[ip3])*(y_2[ipoin]-y_1[ip3])-\
+                        (y_1[ip1]-y_1[ip3])*(x_2[ipoin]-x_1[ip3])
+                    det3 = (x_1[ip2]-x_1[ip1])*(y_2[ipoin]-y_1[ip1])-\
+                        (y_1[ip2]-y_1[ip1])*(x_2[ipoin]-x_1[ip1])
                     if ((det1>-1.e-7) and
                         (det2>-1.e-7) and
                         (det3>-1.e-7)) :
-                        elem21[ip] = i1
-                        detJ = (X1[n2]-X1[n1])*(Y1[n3]-Y1[n1])-(Y1[n2]-Y1[n1])*(X1[n3]-X1[n1])
-                        lambda21[ip,0] = det1/detJ
-                        lambda21[ip,1] = det2/detJ
-                        lambda21[ip,2] = det3/detJ
+                        elem21[ipoin] = elem
+                        detj = (x_1[ip2]-x_1[ip1])*(y_1[ip3]-y_1[ip1])-\
+                            (y_1[ip2]-y_1[ip1])*(x_1[ip3]-x_1[ip1])
+                        lambda21[ipoin,0] = det1/detj
+                        lambda21[ipoin,1] = det2/detj
+                        lambda21[ipoin,2] = det3/detj
                         break
             # compare result files
             all_err = []
-            for ivar, var_name in enumerate(VarName1):
-                var1 = SerafinFile1.get_data_value(var_name, t_read1)
-                var2 = SerafinFile2.get_data_value(var_name, t_read1)
-                diff = np.ones(NPOIN2,dtype=int)*np.nan
-                for ip in range(NPOIN2) :
-                    if elem21[ip] != -1 :
-                        n1 = IKLE1[elem21[ip],0]
-                        n2 = IKLE1[elem21[ip],1]
-                        n3 = IKLE1[elem21[ip],2]
-                        diff[ip] = (lambda21[ip,0]*var1[n1] +
-                          lambda21[ip,1]*var1[n2] +
-                          lambda21[ip,2]*var1[n3])
+            for ivar, var_name in enumerate(varname1):
+                var1 = serafinfile1.get_data_value(var_name, t_read1)
+                var2 = serafinfile2.get_data_value(var_name, t_read1)
+                diff = np.ones(npoin2,dtype=int)*np.nan
+                for ipoin in range(npoin2) :
+                    if elem21[ipoin] != -1 :
+                        ip1 = ikle1[elem21[ipoin],0]
+                        ip2 = ikle1[elem21[ipoin],1]
+                        ip3 = ikle1[elem21[ipoin],2]
+                        diff[ipoin] = (lambda21[ipoin,0]*var1[ip1] +
+                          lambda21[ipoin,1]*var1[ip2] +
+                          lambda21[ipoin,2]*var1[ip3])
                 diff -= var2
 
                 err = np.mean(diff)
@@ -178,10 +185,10 @@ class VnvStudy(AbstractVnvStudy):
                 # Check epsilon
                 if not passed:
                     raise TelemacException(\
-                          "Epsilon reached in {} vs {}".format(f1, f2))
+                          "Epsilon reached in {} vs {}".format(file1, file2))
 
-            SerafinFile1.close()
-            SerafinFile2.close()
+            serafinfile1.close()
+            serafinfile2.close()
             return all_err
 
         errs = compare_diff_mesh(\
@@ -252,51 +259,47 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_actions import plot1d
-        import numpy as np
-        import matplotlib.pyplot as plt
 
-        def write_table(TabName, HeaderNames, TabNames, var_diff, eps) :
-            from os import path, stat, mkdir, getcwd
+        def write_table(tabname, headernames, tabnames, var_diff, eps) :
             # Define table tex file
             try:
                 stat(path.join(getcwd(),'table'))
             except:
                 mkdir(path.join(getcwd(),'table'))
-            tab_name = path.join(getcwd(),'table',TabName)
+            tab_name = path.join(getcwd(),'table',tabname)
             # Extract data
             n_var = len(var_diff)
-            n_names = len(TabNames)
+            n_names = len(tabnames)
             if len(eps) != n_names :
-                print("/!\ eps is not of the correct size")
+                print(" eps is not of the correct size")
             #Fill table array
-            TabArray = np.ones([n_var, n_names])*np.nan
-            TabCol = 'c'
+            tabarray = np.ones([n_var, n_names])*np.nan
+            tabcol = 'c'
             for i_var in range(n_var) :
-                TabArray[i_var,:] = var_diff[i_var]
-                TabCol += 'c'
-            TabCol += 'c'
+                tabarray[i_var,:] = var_diff[i_var]
+                tabcol += 'c'
+            tabcol += 'c'
             # Write table Header
             w_file = open(tab_name,'w')
-            w_file.write('\\begin{tabular*}{\\linewidth}{@{\\extracolsep{\\fill}}%s}\n' % (TabCol))
+            w_file.write('\\begin{tabular*}{\\linewidth}{@{\\extracolsep{\\fill}}%s}\n' % (tabcol))
             w_file.write('\\toprule\n')
             w_file.write('\\toprule\n')
-            for i_h in range(len(HeaderNames)) :
-                w_file.write(' & \\multicolumn{2}{c}{\\textbf{ %s }}' % (HeaderNames[i_h]))
+            for _, header in enumerate(headernames):
+                w_file.write(' & \\multicolumn{2}{c}{\\textbf{ %s }}' % (header))
             w_file.write(' & \\multirow{2}{*}{\\textbf{ eps }}')
             w_file.write(' \\\\\n')
-            for i_h in range(len(HeaderNames)) :
+            for _ in range(len(headernames)) :
                 w_file.write(' & \\textbf{scalar} & \\textbf{2 proc}')
             w_file.write(' & \\\\\n')
             w_file.write('\\midrule\n')
             # Write data
             for i_name in range(n_names) :
-                w_file.write(TabNames[i_name])
+                w_file.write(tabnames[i_name])
                 for i_var in range(n_var) :
-                    if abs(TabArray[i_var,i_name]) > eps[i_name] :
-                        w_file.write(' & {\\color{PantoneRed} %.3g}' % (TabArray[i_var,i_name]))
+                    if abs(tabarray[i_var,i_name]) > eps[i_name] :
+                        w_file.write(' & {\\color{PantoneRed} %.3g}' % (tabarray[i_var,i_name]))
                     else :
-                        w_file.write(' & %.3g' % (TabArray[i_var,i_name]))
+                        w_file.write(' & %.3g' % (tabarray[i_var,i_name]))
                 w_file.write(' & %.3g' % (eps[i_name]))
                 w_file.write(' \\\\\n')
             #Finish Table

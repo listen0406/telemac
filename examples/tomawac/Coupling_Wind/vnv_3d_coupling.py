@@ -73,7 +73,7 @@ class VnvStudy(AbstractVnvStudy):
                        't3d_tel2tom_same_par.cas',
                        cas=cas)
         del cas
-        
+
         # tel2tom T3D+TOM scalar mode 2D coupling mesh different
         self.add_study('vnv_7',
                        'telemac3d',
