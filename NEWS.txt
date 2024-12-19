@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+TELEMAC-2D/TELEMAC-3D/GAIA: fix time series files in longitude/latitude
+
 TELEMAC-2D/TELEMAC-3D: drogues files in long/lat if geometry file is in long/lat
 and keyword RESULT FILE IN LONGITUDE-LATITUDE = YES (default choice)
 

@@ -214,7 +214,7 @@
 !                   ****************************
 !
       (OUTFILE,MAXVAR,IFILE,SORG,TEXTE,NPOIN,LD,NPLAN,DATE,TIME, &
-       X_ORIG,Y_ORIG,IERR)
+       X_ORIG,Y_ORIG,IERR,PROTYP,LATIT,LONGIT,KEEP_LONLAT)
 !
 !***********************************************************************
 ! BIEF
@@ -242,6 +242,11 @@
 !>@param[in]     X_ORIG  X-coordinate of the origin on the mesh
 !>@param[in]     Y_ORIG  Y-coordinate of the origin on the mesh
 !>@param[in,out] IERR    Error code. Zero means no error
+!>@param[in]     PROTYP  Spatial projection type (3: longitude/latitude)
+!>@param[in]     LATIT   Latitude of origin point (Mercator conversion)
+!>@param[in]     LONGIT  Longitude of origin point (Mercator conversion)
+!>@param[in] KEEP_LONLAT If YES and PROTYP = 3, results are written
+!                        in longitude/latitude, not Mercator projection
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
@@ -258,6 +263,9 @@
       INTEGER, INTENT(IN) :: X_ORIG,Y_ORIG
       ! Why is this integer?
       INTEGER, INTENT(INOUT) :: IERR
+      INTEGER, INTENT(IN) :: PROTYP
+      DOUBLE PRECISION, INTENT(IN) :: LATIT,LONGIT
+      LOGICAL, INTENT(IN) :: KEEP_LONLAT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -268,6 +276,11 @@
       INTEGER , DIMENSION(:,:), ALLOCATABLE :: IKLE
       INTEGER :: I,N,NRVAR,NELEM,NPTFR,DIM1
       CHARACTER(LEN=80), PARAMETER :: TITLE = 'HISTORY FILE'
+      DOUBLE PRECISION, PARAMETER :: R=6.37D6
+      DOUBLE PRECISION PI,DTR,RTD,CONST
+      DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: LONG,LAT
+!
+      INTRINSIC EXP,ATAN
 !
 !-----------------------------------------------------------------------
 !
@@ -310,12 +323,34 @@
         IPOBO(I)  = LD%INDEX(I)
       ENDDO
 
+      IF(.NOT.(PROTYP.EQ.3.AND.KEEP_LONLAT)) THEN
       ! Write the fake mesh
-      CALL SET_MESH(OUTFILE%FMT,OUTFILE%LU,DIM1,TYPEELM,NDP, &
-     &              NPTFR,NPTIR,NELEM,                    &
-     &              NPOIN,IKLE,IPOBO,IPOBO,            &
-     &              LD%X,LD%Y,NPLAN,DATE,TIME,         &
-     &              X_ORIG,Y_ORIG,IERR,IN_PLACE=.FALSE.)
+        CALL SET_MESH(OUTFILE%FMT,OUTFILE%LU,DIM1,TYPEELM,NDP, &
+     &                NPTFR,NPTIR,NELEM,                    &
+     &                NPOIN,IKLE,IPOBO,IPOBO,            &
+     &                LD%X,LD%Y,NPLAN,DATE,TIME,         &
+     &                X_ORIG,Y_ORIG,IERR,IN_PLACE=.FALSE.)
+      ELSE
+        PI  = 4.D0*ATAN(1.D0)
+        DTR = PI/180.D0
+        RTD = 180.D0/PI
+        CONST = TAN(0.5D0*LATIT*DTR+0.25D0*PI)
+        ALLOCATE(LONG(SIZE(LD%X)),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'OUT_HIST::LONG')
+        ALLOCATE(LAT(SIZE(LD%Y)),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'OUT_HIST::LAT')
+        DO I=1,SIZE(LD%X)
+          LONG(I) = LD%X(I)/R*RTD + LONGIT
+          LAT(I) = (2.D0*ATAN(CONST*EXP(LD%Y(I)/R))-0.5D0*PI)*RTD
+        ENDDO
+      ! Write the fake mesh with coordinates in longitude/latitude
+        CALL SET_MESH(OUTFILE%FMT,OUTFILE%LU,DIM1,TYPEELM,NDP, &
+     &                NPTFR,NPTIR,NELEM,                    &
+     &                NPOIN,IKLE,IPOBO,IPOBO,            &
+     &                LONG,LAT,NPLAN,DATE,TIME,         &
+     &                X_ORIG,Y_ORIG,IERR,IN_PLACE=.FALSE.)
+      ENDIF
+
       CALL CHECK_CALL(IERR,'OUT_HIST:SET_MESH')
 
       DEALLOCATE(IPOBO,IKLE)
@@ -330,7 +365,7 @@
 !                   **************************
 !
       (MODNAME,COORFILE,OUTFILE,MESH2D,NELEM2,NPOIN2,DATE,TIME,MAXVAR, &
-       SORG2D,TEXTE,VARSOR,NPLAN)                         
+       SORG2D,TEXTE,VARSOR,NPLAN,PROTYP,LATIT,LONGIT,KEEP_LONLAT)
 !
 !***********************************************************************
 ! BIEF
@@ -363,6 +398,11 @@
 !>@param[in]  TEXTE    Variable names and units
 !>@param[in]  VARSOR   Output data
 !>@param[in]  NPLAN    Number of vertical planes
+!>@param[in]  PROTYP   Spatial projection type (3: longitude/latitude)
+!>@param[in]  LATIT    Latitude of origin point (Mercator conversion)
+!>@param[in]  LONGIT   Longitude of origin point (Mercator conversion)
+!>@param[in]  KEEP_LONLAT If YES and PROTYP = 3, results are written in
+!                         longitude/latitude, not Mercator projection
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
@@ -370,7 +410,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=6) :: MODNAME
+      CHARACTER(LEN=6), INTENT(IN) :: MODNAME
       TYPE(BIEF_FILE), INTENT(IN) :: COORFILE,OUTFILE
       TYPE(BIEF_MESH), INTENT(IN) :: MESH2D
       INTEGER , INTENT(IN) :: NELEM2,NPOIN2,NPLAN
@@ -379,6 +419,9 @@
       LOGICAL, INTENT(IN) :: SORG2D(MAXVAR)
       CHARACTER(LEN=32),INTENT(IN) :: TEXTE(MAXVAR)
       TYPE(BIEF_OBJ), INTENT(IN) :: VARSOR
+      INTEGER, OPTIONAL, INTENT(IN) :: PROTYP
+      DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: LATIT,LONGIT
+      LOGICAL, OPTIONAL, INTENT(IN) :: KEEP_LONLAT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -387,13 +430,44 @@
       INTEGER IERR
       INTEGER, DIMENSION(2) :: DATA2
       DOUBLE PRECISION, DIMENSION(3) :: DATADD3
+      DOUBLE PRECISION, PARAMETER :: R=6.37D6
+      DOUBLE PRECISION PS4,TAN1,TAN2,LONGIRAD,LATI0,LONGI0
+      LOGICAL YESLL
 
 ! Interpolation method: set to 1 for linear interpolation or 0 for
 ! nearest neighbour interpolation
       INTEGER, PARAMETER :: INTERP_METHOD = 1
 
-      INTEGER NRPOINT,NRTIME,NRCELLLOC
+      INTEGER NRPOINT,NRTIME,NRCELLLOC,PROJECTION
       CHARACTER(LEN=100)  :: DATASTR
+!
+      INTRINSIC LOG,TAN,ATAN
+!
+!-----------------------------------------------------------------------
+!
+      IF(PRESENT(PROTYP)) THEN
+        PROJECTION = PROTYP
+      ELSE
+        PROJECTION = 1
+      ENDIF
+!
+      IF(PRESENT(LATIT)) THEN
+        LATI0 = LATIT
+      ELSE
+        LATI0 = 0.D0
+      ENDIF
+!
+      IF(PRESENT(LONGIT)) THEN
+        LONGI0 = LONGIT
+      ELSE
+        LONGI0 = 0.D0
+      ENDIF
+!
+      IF(PRESENT(KEEP_LONLAT)) THEN
+        YESLL = KEEP_LONLAT
+      ELSE
+        YESLL = .TRUE.
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -544,6 +618,18 @@
 
       ! File might be read multiple times, so do not close.
 
+      IF(PROJECTION.EQ.3) THEN
+        PS4 = ATAN(1.D0)
+        LONGIRAD = LONGI0*PS4/45.D0
+        TAN2 = TAN(LATI0*PS4/90.D0+PS4)
+        DO I=1,NRPOINT
+          TCDAT(IFILE)%XHISTOUT(I) = &
+          R*(TCDAT(IFILE)%XHISTOUT(I)*PS4/45.D0-LONGIRAD)
+          TAN1 = TAN(TCDAT(IFILE)%YHISTOUT(I)*PS4/90.D0+PS4)
+          TCDAT(IFILE)%YHISTOUT(I) = R*(LOG(TAN1)-LOG(TAN2))
+        ENDDO
+      ENDIF
+
 !----------------------------------------------------------------------
       ! Prepare interpolation
 
@@ -629,7 +715,8 @@
       ! Open file for writing
        CALL OUTHIST_MAKE_FILE(OUTFILE,MAXVAR,IFILE,SORG2D,TEXTE, &
      &                        NRCELLLOC*NPLAN,LOCDAT(IFILE),NPLAN,DATE, &
-     &                        TIME,MESH2D%X_ORIG,MESH2D%Y_ORIG,IERR)
+     &                        TIME,MESH2D%X_ORIG,MESH2D%Y_ORIG,IERR, &
+     &                        PROJECTION,LATI0,LONGI0,YESLL)
       ! Initialize the time step
       HISTDAT(IFILE)%HISTSTEP = 0
 

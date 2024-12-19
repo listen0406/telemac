@@ -1163,11 +1163,13 @@
 
         CALL OUTHIST_PREPARE('T2D001',T2D_FILES(T2DCO1),
      &                       T2D_FILES(T2DHI1),MESH,NELEM,NPOIN,
-     &                       MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,1)
+     &                       MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,1,
+     &                       PROTYP,LAMBD0,PHI0)
 
         CALL OUTHIST_PREPARE('T2D002', T2D_FILES(T2DCO2),
      &                       T2D_FILES(T2DHI2),MESH,NELEM,NPOIN,
-     &                       MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,1)
+     &                       MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,1,
+     &                       PROTYP,LAMBD0,PHI0)
 !
 !=======================================================================
 !
@@ -1473,7 +1475,7 @@
      &      LEOPRD,LISPRD,NIT,U,V,H,ZF,CF,CF,CF,CHESTR,CODE1,
      &      U,V,AT,DT,GAIA_CHARR,GAIA_SUSP,
      &      DIRMOY,HM0,TPR5,ORBVEL,SURFROL,SURFDIS,.TRUE.,
-     &      ROEAU,GRAV,MARDAT,MARTIM)
+     &      ROEAU,GRAV,MARDAT,MARTIM,PROTYP,LAMBD0,PHI0)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA_INIT'
           CALL CONFIG_CODE(1)
           LEOPRD_CHARR=LEOPRD

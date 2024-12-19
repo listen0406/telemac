@@ -5,7 +5,8 @@
      &(GRAFCOUNT,LISTCOUNT,TELNIT,U_TEL,V_TEL,H_TEL,ZF_TEL,UETCAR,
      & DELTAR,CF_TEL,KS_TEL,CODE,U3D,V3D,T_TEL,DT_TEL,CHARR_TEL,
      & SUSP_TEL,THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,SURFROL_TEL,SURFDIS_TEL,
-     & YAGOUT,XMVE_TEL,GRAV_TEL,DAT_TEL,TIM_TEL)
+     & YAGOUT,XMVE_TEL,GRAV_TEL,DAT_TEL,TIM_TEL,PROTYP_TEL,LATIT_TEL,
+     & LONGIT_TEL)
 !
 !***********************************************************************
 ! GAIA
@@ -43,6 +44,9 @@
 !>@param[in]     GRAV_TEL  Gravity acceleration from telemac
 !>@param[in]     DAT_TEL   Original date of time in calling program
 !>@param[in]     TIM_TEL   Original hour of time in calling program
+!>@param[in]     PROTYP_TEL Spatial projection type in calling program
+!>@param[in]     LATIT_TEL Latitude of origin point in calling program
+!>@param[in]     LONGIT_TEL Longitude of origin point in calling program
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -76,6 +80,8 @@
       TYPE(BIEF_OBJ),    INTENT(IN)    :: UW_TEL
       LOGICAL,           INTENT(IN)    :: YAGOUT
       INTEGER,           INTENT(IN)    :: DAT_TEL(3),TIM_TEL(3)
+      INTEGER,           INTENT(IN)    :: PROTYP_TEL
+      DOUBLE PRECISION,  INTENT(IN)    :: LATIT_TEL,LONGIT_TEL
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
       INTEGER                       :: I,K,IELEB,KP1,IVAR
@@ -782,7 +788,8 @@
 !
       CALL OUTHIST_PREPARE('GAI   ',GAI_FILES(GAICOO),
      &                     GAI_FILES(GAIHI2),MESH,NELEM,NPOIN,
-     &                     MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,1)
+     &                     MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,1,
+     &                     PROTYP_TEL,LATIT_TEL,LONGIT_TEL)
 
 !     PREPARES RESULTS
       CALL PREDES(0,AT0,.TRUE.,CODE,LISTCOUNT)
