@@ -650,10 +650,10 @@
                 CPL_WAC_DATA%TPR5_TEL%R(IP)=
      &       1.D0/MIN(MAX(CPL_WAC_DATA%TPR5_TEL%R(IP),FREQ(1)),FREQ(NF))
               ENDDO
+            ENDIF !IF(INCLUS(COUPLING,'GAIA'))              
 !     NEAR BED ORBITAL VELOCITY
-              CALL VITFON(CPL_WAC_DATA%ORBVEL_TEL%R, TSTOT, XK,  NF,
-     &             NPOIN2,NDIRE)
-            ENDIF !IF(INCLUS(COUPLING,'GAIA'))
+            CALL VITFON(CPL_WAC_DATA%ORBVEL_TEL%R, TSTOT, XK,  NF,
+     &           NPOIN2,NDIRE)
           IF (ALG_DISLODGE) THEN
             CALL VITFON(CPL_WAC_DATA%ORBVEL_TEL%R, TSTOT, XK,  NF,
      &           NPOIN2,NDIRE)

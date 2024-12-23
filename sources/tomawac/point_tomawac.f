@@ -890,20 +890,20 @@
           NVARTEL2TOM = NVARTEL2TOM + 2
         ENDIF
         ! RECEIVING VARIABLES FROM TOMAWAC
-        NVARTOM2TEL = 0
+        NVARTOM2TEL = 1
         CALL ALLBLO(TOM2TEL ,'TOM2TE')
+        ORBVEL_TEL%R = 0.0D0        
+        CALL ADDBLO(TOM2TEL,ORBVEL_TEL)
         IF (COPGAI_TEL) THEN
           CALL ADDBLO(TOM2TEL,COSDIR_TEL)
           CALL ADDBLO(TOM2TEL,SINDIR_TEL)
           CALL ADDBLO(TOM2TEL,HM0_TEL)
           CALL ADDBLO(TOM2TEL,TPR5_TEL)
-          CALL ADDBLO(TOM2TEL,ORBVEL_TEL)
-          ORBVEL_TEL%R = 0.0D0
           TPR5_TEL%R   = 0.0D0
           HM0_TEL%R    = 0.0D0
           COSDIR_TEL%R = 0.0D0
           SINDIR_TEL%R = 0.0D0
-          NVARTOM2TEL  = NVARTOM2TEL + 7
+          NVARTOM2TEL  = NVARTOM2TEL + 6
           !surface rollers
           !surface rollers is always send to TELEMAC,
           ! because it can not be checked in point telemac2d whether surface rollers exist in tomawac
