@@ -46,6 +46,7 @@
 
 
       CALL BIEF_DEALLOBJ(VARSOR)
+      DEALLOCATE(ISDIR_GAIA)
 !     Deallocating all the blocks first
       CALL BIEF_DEALLOBJ(S     )
       CALL BIEF_DEALLOBJ(E     )

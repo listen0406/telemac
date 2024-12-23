@@ -776,7 +776,7 @@
 !
       IF(YAHIST) THEN
         CALL OUTHIST('GAI   ',GAI_FILES(GAIHI2),AT0,NPOIN,1,MAXVAR,
-     &               SORLEO,VARSOR)
+     &               SORLEO,VARSOR,ISDIR_GAIA)
       ENDIF
 !
 !     PRINTS OUT THE RESULTS

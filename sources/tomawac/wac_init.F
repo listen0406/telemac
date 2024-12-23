@@ -508,6 +508,13 @@
         CALL DUMP2D(F, NPOIN3*NF)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DUMP2D'
       ENDIF
+!
+!     TIME SERIES FILES
+!
+      IF(YAHIST) THEN
+        CALL OUTHIST('WAC   ',WAC_FILES(WACHI2),AT,NPOIN2,1,MAXVAR,
+     &               SORLEO,VARSOR,ISDIR_TOM)
+      ENDIF
 
 ! ---------------------------------------------------------------------
       IF(IMPRES) THEN

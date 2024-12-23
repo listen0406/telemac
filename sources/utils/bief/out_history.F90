@@ -650,7 +650,7 @@
                     SUBROUTINE OUTHIST &
 !                   ******************
 !
-      (MODNAME,OUTFILE,TIME,NPOIN2,NPLAN,MAXVAR,SORGND,VARSOR)
+      (MODNAME,OUTFILE,TIME,NPOIN2,NPLAN,MAXVAR,SORGND,VARSOR,ISDIR)
 !
 !***********************************************************************
 ! BIEF
@@ -676,6 +676,7 @@
 !>@ param[in]   NPLAN     Number of vertical planes
 !>@ param[in]   MAXVAR    Maximum number of variables
 !>@ param[in]   SORGND    Mask specifying which variable to write
+!>@ param[in]   ISDIR     Mask specifying which variable is a direction
 !>@ param[in]   VARSOR    Data of the variables for output
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -688,13 +689,14 @@
       INTEGER, INTENT(IN) :: MAXVAR
       INTEGER, INTENT(IN) :: NPOIN2,NPLAN
       LOGICAL, INTENT(IN) :: SORGND(MAXVAR)
+      LOGICAL, INTENT(IN),OPTIONAL :: ISDIR(MAXVAR)
       TYPE(BIEF_OBJ), INTENT(IN) :: VARSOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IFILE,I,IERR,IPLAN,IVAR,NRCELLLOC,NRPOINT,HISTSTEP
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: TMPDAT, OUTDAT
-      LOGICAL LEO
+      LOGICAL LEO,INTDIR
 !
 !-----------------------------------------------------------------------
 !
@@ -729,6 +731,11 @@
       IVAR = 0
       DO I=1,MAXVAR
         IF(SORGND(I)) THEN
+          IF (PRESENT(ISDIR)) THEN
+            INTDIR = ISDIR(I)
+          ELSE 
+            INTDIR = .FALSE.
+          ENDIF
           IVAR = IVAR +1
           LOCDAT(IFILE)%DATAARR = 0.D0
           ! Interpolation of 2-d variables
@@ -736,7 +743,7 @@
             TMPDAT => VARSOR%ADR(I)%P%R((IPLAN-1)*NPOIN2+1:IPLAN*NPOIN2)
             OUTDAT => LOCDAT(IFILE)%DATAARR((IPLAN-1)*NRCELLLOC+1:IPLAN*NRCELLLOC)
             CALL INTERP_POINT(INTDAT(IFILE),NRPOINT,TMPDAT,OUTDAT, &
-                              NRCELLLOC)
+                              NRCELLLOC,INTDIR)
           ENDDO
           ! Add data to file
           CALL ADD_DATA(OUTFILE%FMT,OUTFILE%LU, &
@@ -1088,7 +1095,7 @@
                     SUBROUTINE INTERP_POINT &
 !                   ***********************
 !
-      (INTVAR,NRPOINTS,DATA_IN,DATA_OUT,OUT_SIZE)
+      (INTVAR,NRPOINTS,DATA_IN,DATA_OUT,OUT_SIZE,ISDIR)
 !
 !***********************************************************************
 ! BIEF
@@ -1108,6 +1115,9 @@
 !>@param[in,out]  DATA_OUT Interpolated data
 !>@param[in]      OUT_SIZE Size of the output data
 !>@param[in]      NRPOINTS Size of the input data
+!>@param[in]      ISDIR    Indictates whether data contains directions
+!                          Directions are assumed to be in degrees
+!                          The methods works for nautical and cartesian convention
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !
@@ -1115,6 +1125,7 @@
 !
       TYPE(INTERPDATA), INTENT(IN) :: INTVAR
       INTEGER, INTENT(IN) :: NRPOINTS,OUT_SIZE
+      LOGICAL, INTENT(IN) :: ISDIR
       DOUBLE PRECISION, DIMENSION(:), INTENT(IN) :: DATA_IN
       DOUBLE PRECISION, DIMENSION(OUT_SIZE), INTENT(INOUT):: DATA_OUT
 !
@@ -1122,6 +1133,11 @@
 !
       INTEGER I,I1,I2,I3
       DOUBLE PRECISION, DIMENSION(NRPOINTS) :: TEMP_ARR
+      DOUBLE PRECISION COSDIR,SINDIR
+      DOUBLE PRECISION, PARAMETER :: PI = 4.D0 * ATAN( 1.D0 )
+      DOUBLE PRECISION, PARAMETER :: RADDEG = 180.D0/PI
+      DOUBLE PRECISION, PARAMETER :: DEGRAD = PI/180.D0
+      
 !
 !-----------------------------------------------------------------------
 !
@@ -1136,9 +1152,19 @@
         ! Check for valid point
         IF(I1.GT.0 .AND. I2.GT.0 .AND. I3.GT.0) THEN
         ! Perform interpolation by matrix vector product
-          TEMP_ARR(I) = INTVAR%WEIGHTS(I,1)*DATA_IN(I1) +  &
-                        INTVAR%WEIGHTS(I,2)*DATA_IN(I2) +  &
-                        INTVAR%WEIGHTS(I,3)*DATA_IN(I3)
+          IF (.NOT.ISDIR) THEN
+            TEMP_ARR(I) = INTVAR%WEIGHTS(I,1)*DATA_IN(I1) +  &
+                          INTVAR%WEIGHTS(I,2)*DATA_IN(I2) +  &
+                          INTVAR%WEIGHTS(I,3)*DATA_IN(I3)
+          ELSE
+            COSDIR =  INTVAR%WEIGHTS(I,1)*COS(DEGRAD*DATA_IN(I1)) +  &
+                      INTVAR%WEIGHTS(I,2)*COS(DEGRAD*DATA_IN(I2)) +  &
+                      INTVAR%WEIGHTS(I,3)*COS(DEGRAD*DATA_IN(I3))
+            SINDIR =  INTVAR%WEIGHTS(I,1)*SIN(DEGRAD*DATA_IN(I1)) +  &
+                      INTVAR%WEIGHTS(I,2)*SIN(DEGRAD*DATA_IN(I2)) +  &
+                      INTVAR%WEIGHTS(I,3)*SIN(DEGRAD*DATA_IN(I3))                      
+            TEMP_ARR(I) = RADDEG*ATAN2(SINDIR,COSDIR)
+          ENDIF          
         ENDIF
       ENDDO
       ! Copy data to right array

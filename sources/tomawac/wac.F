@@ -495,7 +495,7 @@
 !         TIME SERIES FILE
           IF(YAHIST) THEN
             CALL OUTHIST('WAC   ',WAC_FILES(WACHI2),AT,NPOIN2,1,MAXVAR,
-     &                   SORLEO,VARSOR)
+     &                   SORLEO,VARSOR,ISDIR_TOM)
           ENDIF
           IF(IMPRES) THEN
 !
