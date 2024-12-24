@@ -78,7 +78,11 @@ The time step is 0.25~s for a simulated period of 25~s.
 
 \subsection{Physical parameters}
 
-No diffusion is considered.
+No diffusion is considered:
+\telkey{COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES} =
+\telkey{COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES} = 0.
+and \telkey{SCHEME FOR DIFFUSION OF VELOCITIES} = 1 (default value)
+not 0 as set for this example until release 9.0.
 
 \section{Results}
 
@@ -95,5 +99,18 @@ No diffusion is considered.
   \caption{Vertical section of free surface at final time step.}
   \label{t3d:uneven:FreeSurfV}
 \end{figure}
+
+Until release 9.0, the following keywords were set to:
+\begin{itemize}
+\item \telkey{ACCURACY FOR PPE} = 1.E-6,
+\item \telkey{IMPLICITATION FOR VELOCITIES} = 1. (old default value until
+release 8.0),
+\item \telkey{TIDAL FLATS} = NO,
+\item \telkey{TREATMENT OF NEGATIVE DEPTHS} = 1 (old default value until
+release 8.5).
+\end{itemize}
+
+Setting them to their default values accelerates the computation a little bit
+and improves the mass conservation.
 
 %\section{Conclusion}
