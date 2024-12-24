@@ -1,11 +1,3 @@
-/   86 s SUR HP C3700 5.6  27/09/2005 (segments)
-/   90 s SUR HP C3700 5.7  13/02/2007 (Nag:218 s,Dell :70 s)
-/   84 s SUR HP C3700 5.8  19/12/2007 (Nag:209 s,Dell :76 s)
-/   81 s SUR HP C3700 5.9  17/10/2008 (Nag:200 s,Dell :72 s)
-/   62 s SUR HP C3700 6.0  21/05/2010 (Nag:158 s,Intel:33 s)
-/   63 s SUR HP C3700 6.1  21/01/2011 (Nag:??? s,Intel:?? s)
-/   60 s SUR HP C3700 6.2  30/05/2012 (Nag:??? s,Intel:?? s)
-/
 FORTRAN FILE             : 'user_fortran'
 BOUNDARY CONDITIONS FILE : geo_vasque.cli
 GEOMETRY FILE            : geo_vasque.slf
@@ -56,4 +48,3 @@ PRECONDITIONING FOR DIFFUSION OF VELOCITIES : 34
 / DEFAULT VALUES UNTIL V8P5 KEPT FOR NON REGRESSION
 /
 VERTICAL TURBULENCE MODEL = 1
-TREATMENT OF NEGATIVE DEPTHS = 1
