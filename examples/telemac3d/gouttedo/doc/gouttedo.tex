@@ -73,7 +73,12 @@ is used for the velocities (scheme 5) to solve the advection and
 the GMRES (Generalized Minimal Residual Method, scheme 7) 
 is used for propagation. The implicitation coefficients for depth 
 and velocities are equal to 0.6.
+\\
 
+Mass conservation is greatly improved (up to machine precision) by using default
+values for keywords \telkey{TIDAL FLATS} (= YES) and
+\telkey{TREATMENT OF NEGATIVE DEPTHS} (= 2), contrary to choices for this
+example until 9.0 (NO and 1).
 
 \section{Results}
 \bigskip
@@ -200,7 +205,14 @@ This case is computed with the non-hydrostatic version. The LIPS scheme
 is used for the velocities (scheme 5) to solve the advection and the GMRES 
 (Generalized Minimal Residual Method, scheme 7) is used for propagation. 
 The implicitation coefficients for depth and velocities are equal to 0.6.
-Moreover, the free surface gradient compatibility coefficient is equal to 0.
+Moreover, the free surface gradient compatibility coefficient is equal to 0.8
+to decrease spurious oscillations (0.9 is not enough, but 0.8 is OK).
+\\
+
+Mass conservation is greatly improved (up to machine precision) by using default
+values for keywords \telkey{TIDAL FLATS} (= YES) and
+\telkey{TREATMENT OF NEGATIVE DEPTHS} (= 2), contrary to choices for this
+example until 9.0 (NO and 1).
 
 \section{Results}
 
