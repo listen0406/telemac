@@ -109,6 +109,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('ELEVATION Z',
                    res,
                    plot_mesh=True,
+                   fig_size=(10, 9),
                    fig_name='img/Mesh')
 
         vnv_plot2d('ELEVATION Z',
@@ -141,7 +142,7 @@ class VnvStudy(AbstractVnvStudy):
                                          levels=np.linspace(28, 32, 9),
                                          colorbar=False)
 
-            ax[record, 0].set_title('t={}s'.format(res.times[record]))
+            ax[record, 0].set_title('$t$ = {} s'.format(res.times[record]))
             ax[record, 0].set_xlim(0, 10)
             ax[record, 0].set_ylim(9, 10.25)
 
@@ -150,7 +151,7 @@ class VnvStudy(AbstractVnvStudy):
 
         cax = fig.add_axes([0.80, 0.15, 0.05, 0.7])
         cbar = plt.colorbar(img, cax=cax, ticks=np.linspace(28, 32, 9))
-        cbar.set_label('Salinity')
+        cbar.set_label('Salinity (g/L)')
 
         fig_name = 'img/res_Sal'
         print(" "*8+"~> Plotting "+fig_name)
