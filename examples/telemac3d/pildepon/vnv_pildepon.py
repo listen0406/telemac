@@ -77,32 +77,38 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DRES',
                             'f3d_piledepon.slf',
-                            eps=[1.E-1, 2.E0, 1.5E0, 1.E0])
+                            eps=[1.e-9])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DRES',
                             'f3d_piledepon.slf',
-                            eps=[1.E-1, 2.E0, 1.5E0, 1.1E0])
+                            eps=[1.e-9])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DRES',
                             'vnv_2:T3DRES',
-                            eps=[1.E-1, 2.E0, 1.5E0, 1.1E0])
+                            eps=[1.e-9])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_piledepon-nonhydro.slf',
-                            eps=[0.04, 1.5, 1., 0.4, 0.2, 0.3, 0.1, 0.2, 0.2, 0.1, 0.1])
+                            eps=[1.e-9, 1.e-9, 1.e-9, 1.e-9, 3.e-4, 1.e-10,\
+                                 1.e-10, 1.e-10, 1.e-10, 1.e-10, 1.e-10,\
+                                 1.e-10, 1.e-10, 1.e-10])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:T3DRES',
                             'f3d_piledepon-nonhydro.slf',
-                            eps=[0.2, 1.7, 1.1, 0.4, 0.3, 0.6, 0.3, 0.3, 0.4, 0.3, 0.3])
+                            eps=[1.e-9, 1.e-9, 1.e-9, 1.e-9, 6.e-4, 1.e-10,\
+                                 1.e-10, 1.e-10, 1.e-10, 1.e-10, 1.e-10,\
+                                 1.e-10, 1.e-10, 3.e-4])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_3:T3DRES',
                             'vnv_4:T3DRES',
-                            eps=[0.2, 1.7, 1.1, 0.4, 0.3, 0.6, 0.3, 0.3, 0.4, 0.3, 0.3])
+                            eps=[1.e-9, 1.e-9, 1.e-9, 1.e-9, 6.e-4, 1.e-10,\
+                                 1.e-10, 1.e-10, 1.e-10, 1.e-10, 1.e-10,\
+                                 1.e-10, 1.e-10, 3.e-4])
 
 
     def _post(self):
