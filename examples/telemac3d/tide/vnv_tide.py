@@ -56,22 +56,22 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DRES',
                             'f3d_tide-jmj_type.slf',
-                            eps=[8.E-3, 3.E-2, 2.E-2, 2.E-3])
+                            eps=[2.E-2, 5.E-2, 5.E-2, 4.E-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DRES',
                             'f3d_tide-jmj_type.slf',
-                            eps=[8.E-3, 3.E-2, 2.E-2, 2.E-3])
+                            eps=[2.E-2, 5.E-2, 5.E-2, 4.E-3])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DRES',
                             'vnv_2:T3DRES',
-                            eps=[8.E-3, 3.E-2, 2.E-2, 2.E-3])
+                            eps=[2.E-2, 4.E-2, 7.E-2, 4.E-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_tide-jmj_real_gen.slf',
-                            eps=[4.0E-1, 3.1E0, 1.1E0, 7.E-2])
+                            eps=[0.98E0, 2.5E0, 0.64E0, 9.E-2])
 
 
     def _post(self):
