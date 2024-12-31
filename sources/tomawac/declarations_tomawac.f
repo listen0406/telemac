@@ -62,6 +62,15 @@
       TYPE(BIEF_OBJ), TARGET :: SHM0
       DOUBLE PRECISION, DIMENSION(:) ,POINTER :: HM0
 !
+!     Secondary Output 
+      LOGICAL SECONDARY
+!
+!     Secondary Wave height 
+      TYPE(BIEF_OBJ), TARGET :: SHM0_1, SHM0_2, SHM0_3, SHM0_4,
+     &     SHM0_5
+      DOUBLE PRECISION, DIMENSION(:) ,POINTER :: HM0_1, HM0_2, HM0_3, 
+     &     HM0_4, HM0_5
+!     
 !     Mean Direction
       TYPE(BIEF_OBJ), TARGET :: SDMOY
       DOUBLE PRECISION, DIMENSION(:) ,POINTER :: DMOY
@@ -929,7 +938,7 @@
 !
       CHARACTER(LEN=PATH_LEN) :: SORT2D
 !
-      INTEGER, PARAMETER :: MAXVAR = 40
+      INTEGER, PARAMETER :: MAXVAR = 45
 !
 !     EQUATION SOLVED
 !
@@ -1014,7 +1023,7 @@
 !     BE ABSOLUTLY SURE THAT ALIRE IS SIZE MAXVAR
       PARAMETER ( ALIRE = (/
      &    0,1,1,1,0,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,
-     &    0,0,0,0,0,0,0,0,0,0,0,0,0  /) )
+     &    0,0,0,0,0,0,0,0,0,0,0,0,0 ,0,0,0,0,0 /) )
 !
 !-----------------------------------------------------------------------
 !   DECLARES POINTERS FOR ALIASES

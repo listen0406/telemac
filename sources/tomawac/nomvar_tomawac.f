@@ -16,7 +16,7 @@
       CHARACTER(LEN=8) , INTENT(INOUT) :: MNEMO(MAXVAR)
 !-----------------------------------------------------------------------
 !
-!  ENGLISH
+!     ENGLISH
 !
       IF (LNG.EQ.LNG_EN) THEN
 !
@@ -60,6 +60,11 @@
         TEXTE (38) = 'BREAKER DISSIP  M2/S            '
         TEXTE (39) = 'ROLLER DISSIP   M3/S3           '
         TEXTE (40) = 'PEAK DIRECTION  DEG             '
+        TEXTE (41) = 'WAVE HEIGHT 1   M               '
+        TEXTE (42) = 'WAVE HEIGHT 2   M               '
+        TEXTE (43) = 'WAVE HEIGHT 3   M               '
+        TEXTE (44) = 'WAVE HEIGHT 4   M               '
+        TEXTE (45) = 'WAVE HEIGHT 5   M               '
 !-----------------------------------------------------------------------
 !
 !  FRENCH OR OTHER
@@ -106,6 +111,11 @@
         TEXTE (38) = 'DISSIP DEFERL   M2/S            '
         TEXTE (39) = 'DISSIP ROULEAU  M3/S3           '
         TEXTE (40) = 'DIRECTION PIC   DEG             '
+        TEXTE (41) = 'HAUTEUR HM0 1   M               '
+        TEXTE (42) = 'HAUTEUR HM0 2   M               '
+        TEXTE (43) = 'HAUTEUR HM0 3   M               '
+        TEXTE (44) = 'HAUTEUR HM0 4   M               '
+        TEXTE (45) = 'HAUTEUR HM0 5   M               '
       ENDIF
 !-----------------------------------------------------------------------
 !
@@ -151,6 +161,11 @@
       MNEMO(38)   = 'DBR     '
       MNEMO(39)   = 'DSR     '
       MNEMO(40)   = 'DPIC    '
+      MNEMO(41)   = 'HM0_SYS '
+      MNEMO(42)   = 'HM0_SYS '
+      MNEMO(43)   = 'HM0_SYS '
+      MNEMO(44)   = 'HM0_SYS '
+      MNEMO(45)   = 'HM0_SYS '
 
 !
 !-----------------------------------------------------------------------

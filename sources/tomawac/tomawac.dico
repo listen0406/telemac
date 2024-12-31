@@ -4499,7 +4499,8 @@ CHOIX = 'M0="variance totale  (m2)"';
 'BETAWC="taux de moutonnement  (1/s)"';
 'SRE="Energie de rouleaux (m3/s2)"';
 'DBR="Dissipation par deferlement (m2/s)"';
-'DSR="Surface roller dissipation  (m3/s3)"'
+'DSR="Surface roller dissipation  (m3/s3)"';
+'HM0_SYS="Hauteur de vague differentes (m)"'
 CHOIX1 = 'M0="Total variance  (m2)"';
 'HM0="Spectral significant wave height  (m)"';
 'DMOY="Mean wave direction  (deg)"';
@@ -4539,8 +4540,8 @@ CHOIX1 = 'M0="Total variance  (m2)"';
 'BETAWC="White capping rate  (1/s)"';
 'SRE="Surface roller energy  (m3/s2)"';
 'DBR="Wave breaking dissipation  (m2/s)"';
-'DSR="Surface roller dissipation  (m3/s3)"'
-
+'DSR="Surface roller dissipation  (m3/s3)"';
+'HM0_SYS="Wave height of different sea states"'
 COMPOSE=','
 /APPARENCE = 'packing IS XmPACK_COLUMN';
 /    'numColumns IS 26';'LISTE IS EDITABLE'

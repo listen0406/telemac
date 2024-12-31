@@ -193,6 +193,9 @@
       IF(SORLEO(34)) THEN
         CALL WPOWER(XF1, CG, NF, NDIRE, NPOIN2)
       ENDIF
+      IF (secondary) then
+         call bidon
+      endif
 !
 !     ------------------------------- USER FUNCTION
 !
@@ -203,3 +206,22 @@
 !
       RETURN
       END
+
+
+      subroutine bidon
+
+      use declarations_tomawac
+      IMPLICIT NONE
+      integer i
+
+      write(*,*) 'secondary',secondary
+      do i = 1,npoin2
+         hm0_1(i) = 1
+         hm0_2(i) = 2
+         hm0_3(i) = 3
+         hm0_4(i) = 4
+         hm0_5(i) = 5
+      enddo
+
+      return
+      end
