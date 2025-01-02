@@ -193,7 +193,7 @@
       IF(SORLEO(34)) THEN
         CALL WPOWER(XF1, CG, NF, NDIRE, NPOIN2)
       ENDIF
-      IF (secondary) then
+      IF (SORLEO(41)) then
          call bidon
       endif
 !
@@ -214,13 +214,17 @@
       IMPLICIT NONE
       integer i
 
-      write(*,*) 'secondary',secondary
       do i = 1,npoin2
          hm0_1(i) = 1
          hm0_2(i) = 2
          hm0_3(i) = 3
          hm0_4(i) = 4
          hm0_5(i) = 5
+         tp_1(i) = 1
+         tp_2(i) = 2
+         tp_3(i) = 3
+         tp_4(i) = 4
+         tp_5(i) = 5
       enddo
 
       return
