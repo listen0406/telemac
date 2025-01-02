@@ -70,6 +70,16 @@
         TEXTE (48) = 'PERIOD TP 3     S               '
         TEXTE (49) = 'PERIOD TP 4     S               '
         TEXTE (50) = 'PERIOD TP 5     S               '
+        TEXTE (51) = 'MEAN PERIOD 1   S               '
+        TEXTE (52) = 'MEAN PERIOD 2   S               '
+        TEXTE (53) = 'MEAN PERIOD 3   S               '
+        TEXTE (54) = 'MEAN PERIOD 4   S               '
+        TEXTE (55) = 'MEAN PERIOD 5   S               '
+        TEXTE (56) = 'MEAN DIRECTION 1DEG             '
+        TEXTE (57) = 'MEAN DIRECTION 2DEG             '
+        TEXTE (58) = 'MEAN DIRECTION 3DEG             '
+        TEXTE (59) = 'MEAN DIRECTION 4DEG             '
+        TEXTE (60) = 'MEAN DIRECTION 5DEG             '
 !-----------------------------------------------------------------------
 !
 !  FRENCH OR OTHER
@@ -126,6 +136,16 @@
         TEXTE (48) = 'PERIODE TP 3    S               '
         TEXTE (49) = 'PERIODE TP 4    S               '
         TEXTE (50) = 'PERIODE TP 5    S               '
+        TEXTE (51) = 'PERIODE TMOY 1  S               '
+        TEXTE (52) = 'PERIODE TMOY 2  S               '
+        TEXTE (53) = 'PERIODE TMOY 3  S               '
+        TEXTE (54) = 'PERIODE TMOY 4  S               '
+        TEXTE (55) = 'PERIODE TMOY 5  S               '
+        TEXTE (56) = 'DIRECTION MOY 1 DEG             '
+        TEXTE (57) = 'DIRECTION MOY 2 DEG             '
+        TEXTE (58) = 'DIRECTION MOY 3 DEG             '
+        TEXTE (59) = 'DIRECTION MOY 4 DEG             '
+        TEXTE (60) = 'DIRECTION MOY 5 DEG             '
       ENDIF
 !-----------------------------------------------------------------------
 !
@@ -181,6 +201,16 @@
       MNEMO(48)   = 'TP_SYS  '
       MNEMO(49)   = 'TP_SYS  '
       MNEMO(50)   = 'TP_SYS  '
+      MNEMO(51)   = 'TM_SYS  '
+      MNEMO(52)   = 'TM_SYS  '
+      MNEMO(53)   = 'TM_SYS  '
+      MNEMO(54)   = 'TM_SYS  '
+      MNEMO(55)   = 'TM_SYS  '
+      MNEMO(56)   = 'DM_SYS  '
+      MNEMO(57)   = 'DM_SYS  '
+      MNEMO(58)   = 'DM_SYS  '
+      MNEMO(59)   = 'DM_SYS  '
+      MNEMO(60)   = 'DM_SYS  '
 
 !
 !-----------------------------------------------------------------------
