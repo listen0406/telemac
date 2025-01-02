@@ -367,7 +367,7 @@
       FRM01   => SFRM01%R
       FRM02   => SFRM02%R
       FRPD    => SFRPD%R
-      IF(SECONDARY) THEN 
+      IF(SORLEO(41)) THEN 
          CALL BIEF_ALLVEC(1,SHM0_1, 'SHM0_1',NPOIN2 , 1 , 0 ,MESH)
          CALL BIEF_ALLVEC(1,SHM0_2, 'SHM0_2',NPOIN2 , 1 , 0 ,MESH)
          CALL BIEF_ALLVEC(1,SHM0_3, 'SHM0_3',NPOIN2 , 1 , 0 ,MESH)
@@ -378,6 +378,18 @@
          HM0_3 => SHM0_3%R
          HM0_4 => SHM0_4%R
          HM0_5 => SHM0_5%R
+      ENDIF
+      IF(SORLEO(46)) THEN 
+         CALL BIEF_ALLVEC(1,STP_1, 'STP_1 ',NPOIN2 , 1 , 0 ,MESH)
+         CALL BIEF_ALLVEC(1,STP_2, 'STP_2 ',NPOIN2 , 1 , 0 ,MESH)
+         CALL BIEF_ALLVEC(1,STP_3, 'STP_3 ',NPOIN2 , 1 , 0 ,MESH)
+         CALL BIEF_ALLVEC(1,STP_4, 'STP_4 ',NPOIN2 , 1 , 0 ,MESH)
+         CALL BIEF_ALLVEC(1,STP_5, 'STP_5 ',NPOIN2 , 1 , 0 ,MESH)
+         TP_1 => STP_1%R
+         TP_2 => STP_2%R
+         TP_3 => STP_3%R
+         TP_4 => STP_4%R
+         TP_5 => STP_5%R
       ENDIF
 !
 !     VARIOUS WORK ARRAYS
@@ -586,6 +598,16 @@
       CALL ADDBLO(VARSOR,SHM0_4)
 !     45: WAVE HEIGTH 5
       CALL ADDBLO(VARSOR,SHM0_5)
+!     46: PEAK PERIOD 1
+      CALL ADDBLO(VARSOR,STP_1)
+!     47: PEAK PERIOD 2
+      CALL ADDBLO(VARSOR,STP_2)
+!     48: PEAK PERIOD 3
+      CALL ADDBLO(VARSOR,STP_3)
+!     49: PEAK PERIOD 4
+      CALL ADDBLO(VARSOR,STP_4)
+!     50: PEAK PERIOD 5
+      CALL ADDBLO(VARSOR,STP_5)
 !
       ALLOCATE(ISDIR_TOM(MAXVAR))
       ISDIR_TOM     = .FALSE.

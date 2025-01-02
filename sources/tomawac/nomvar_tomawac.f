@@ -65,6 +65,11 @@
         TEXTE (43) = 'WAVE HEIGHT 3   M               '
         TEXTE (44) = 'WAVE HEIGHT 4   M               '
         TEXTE (45) = 'WAVE HEIGHT 5   M               '
+        TEXTE (46) = 'PERIOD TP 1     S               '
+        TEXTE (47) = 'PERIOD TP 2     S               '
+        TEXTE (48) = 'PERIOD TP 3     S               '
+        TEXTE (49) = 'PERIOD TP 4     S               '
+        TEXTE (50) = 'PERIOD TP 5     S               '
 !-----------------------------------------------------------------------
 !
 !  FRENCH OR OTHER
@@ -116,6 +121,11 @@
         TEXTE (43) = 'HAUTEUR HM0 3   M               '
         TEXTE (44) = 'HAUTEUR HM0 4   M               '
         TEXTE (45) = 'HAUTEUR HM0 5   M               '
+        TEXTE (46) = 'PERIODE TP 1    S               '
+        TEXTE (47) = 'PERIODE TP 2    S               '
+        TEXTE (48) = 'PERIODE TP 3    S               '
+        TEXTE (49) = 'PERIODE TP 4    S               '
+        TEXTE (50) = 'PERIODE TP 5    S               '
       ENDIF
 !-----------------------------------------------------------------------
 !
@@ -166,6 +176,11 @@
       MNEMO(43)   = 'HM0_SYS '
       MNEMO(44)   = 'HM0_SYS '
       MNEMO(45)   = 'HM0_SYS '
+      MNEMO(46)   = 'TP_SYS  '
+      MNEMO(47)   = 'TP_SYS  '
+      MNEMO(48)   = 'TP_SYS  '
+      MNEMO(49)   = 'TP_SYS  '
+      MNEMO(50)   = 'TP_SYS  '
 
 !
 !-----------------------------------------------------------------------

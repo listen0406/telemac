@@ -4500,7 +4500,8 @@ CHOIX = 'M0="variance totale  (m2)"';
 'SRE="Energie de rouleaux (m3/s2)"';
 'DBR="Dissipation par deferlement (m2/s)"';
 'DSR="Surface roller dissipation  (m3/s3)"';
-'HM0_SYS="Hauteur de vague differentes (m)"'
+'HM0_SYS="Hauteur de vague differentes (m)"';
+'TP_SYS="Periodes de Pic differentes (m)"'
 CHOIX1 = 'M0="Total variance  (m2)"';
 'HM0="Spectral significant wave height  (m)"';
 'DMOY="Mean wave direction  (deg)"';
@@ -4541,7 +4542,8 @@ CHOIX1 = 'M0="Total variance  (m2)"';
 'SRE="Surface roller energy  (m3/s2)"';
 'DBR="Wave breaking dissipation  (m2/s)"';
 'DSR="Surface roller dissipation  (m3/s3)"';
-'HM0_SYS="Wave height of different sea states"'
+'HM0_SYS="Wave height of different sea states"';
+'TP_SYS="Period peaks of different sea states"'
 COMPOSE=','
 /APPARENCE = 'packing IS XmPACK_COLUMN';
 /    'numColumns IS 26';'LISTE IS EDITABLE'
