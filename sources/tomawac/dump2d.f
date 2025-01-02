@@ -193,9 +193,9 @@
       IF(SORLEO(34)) THEN
         CALL WPOWER(XF1, CG, NF, NDIRE, NPOIN2)
       ENDIF
-      IF (SORLEO(41)) then
+!      IF (SORLEO(41)) then
          call bidon
-      endif
+!      endif
 !
 !     ------------------------------- USER FUNCTION
 !
@@ -215,16 +215,34 @@
       integer i
 
       do i = 1,npoin2
-         hm0_1(i) = 1
-         hm0_2(i) = 2
-         hm0_3(i) = 3
-         hm0_4(i) = 4
-         hm0_5(i) = 5
-         tp_1(i) = 1
-         tp_2(i) = 2
-         tp_3(i) = 3
-         tp_4(i) = 4
-         tp_5(i) = 5
+         if (sorleo(41)) then 
+            hm0_1(i) = 1
+            hm0_2(i) = 2
+            hm0_3(i) = 3
+            hm0_4(i) = 4
+            hm0_5(i) = 5
+         endif
+         if (sorleo(46)) then 
+            tp_1(i) = 1
+            tp_2(i) = 2
+            tp_3(i) = 3
+            tp_4(i) = 4
+            tp_5(i) = 5
+         endif
+         if (sorleo(51)) then 
+            tmoy_1(i) = 1.3
+            tmoy_2(i) = 2.3
+            tmoy_3(i) = 3.3
+            tmoy_4(i) = 4.3
+            tmoy_5(i) = 5.3
+         endif
+         if (sorleo(56)) then 
+            dmoy_1(i) = 10.
+            dmoy_2(i) = 20.
+            dmoy_3(i) = 30.
+            dmoy_4(i) = 40.
+            dmoy_5(i) = 50.
+         endif
       enddo
 
       return

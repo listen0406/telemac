@@ -73,6 +73,18 @@
      &     STP_5
       DOUBLE PRECISION, DIMENSION(:) ,POINTER :: TP_1, TP_2, TP_3, 
      &     TP_4, TP_5
+!
+!     Secondary Mean Period 
+      TYPE(BIEF_OBJ), TARGET :: STMOY_1, STMOY_2, STMOY_3, STMOY_4,
+     &     STMOY_5
+      DOUBLE PRECISION, DIMENSION(:) ,POINTER :: TMOY_1, TMOY_2, TMOY_3, 
+     &     TMOY_4, TMOY_5
+!
+!     Secondary Mean Direction
+      TYPE(BIEF_OBJ), TARGET :: SDMOY_1, SDMOY_2, SDMOY_3, SDMOY_4,
+     &     SDMOY_5
+      DOUBLE PRECISION, DIMENSION(:) ,POINTER :: DMOY_1, DMOY_2, DMOY_3, 
+     &     DMOY_4, DMOY_5
 !     
 !     Mean Direction
       TYPE(BIEF_OBJ), TARGET :: SDMOY
@@ -942,7 +954,7 @@
       CHARACTER(LEN=PATH_LEN) :: SORT2D
 !
 !     MAXIMUM NUMBER OF OUTPUT
-      INTEGER, PARAMETER :: MAXVAR = 50
+      INTEGER, PARAMETER :: MAXVAR = 60
 !
 !     EQUATION SOLVED
 !
@@ -1026,8 +1038,9 @@
 !      DATA ALIRE /
 !     BE ABSOLUTLY SURE THAT ALIRE IS SIZE MAXVAR
       PARAMETER ( ALIRE = (/
-     &    0,1,1,1,0,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,
-     &    0,0,0,0,0,0,0,0,0,0,0,0,0 ,0,0,0,0,0,0,0,0,0,0 /) )
+     &     0,1,1,1,0, 0,0,0,0,0, 1,1,0,0,0, 0,0,1,1,0, 0,0,0,0,0,
+     &     0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0,
+     &     0,0,0,0,0, 0,0,0,0,0 /) )
 !
 !-----------------------------------------------------------------------
 !   DECLARES POINTERS FOR ALIASES
