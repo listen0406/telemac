@@ -555,7 +555,9 @@
         ENDDO
       ENDIF
 !     ORBITAL VELOCITY SET TO 0.D0
-      CALL OS('X=0     ',X=CPL_WAC_DATA%ORBVEL_TEL)
+      IF(PART.EQ.WAC_CPL_INIT) THEN
+        CALL OS('X=0     ',X=CPL_WAC_DATA%ORBVEL_TEL)
+      ENDIF
       
 !
 !=====C
