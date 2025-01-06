@@ -1,14 +1,14 @@
 #
 #   TEST THE IMPLEMENTATION OF THE MODULE: SWMM
-#
+#   
+#   DISTANCE OF INFLUENCE INCREASED
 #_____________________________________________________________
 #
-# NUMBER OF SPECIAL JUNCTIONS      : 1
+ NUMBER OF SPECIAL JUNCTIONS      : 1
  NAME OF THE SPECIAL JUNCTION     : Junc_1
-   DISTANCE OF INFLUENCE            = 15
+   DISTANCE OF INFLUENCE            = 25
    MANHOLE SECTIONAL SHAPE          = 0
    MANHOLE WEIR FLOW COEFFICIENT    = 0.4
    MANHOLE ORIFICE FLOW COEFFICIENT = 0.5
-#
 #_____________________________________________________________
 #

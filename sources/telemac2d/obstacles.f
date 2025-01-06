@@ -49,7 +49,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE INTERFACE_SWMM
       USE BIEF_DEF
       USE OBS_POND
       USE OBS_GEOMETRY, ONLY : OBS_PLY,ALLOBS_GEOMERTY,
@@ -65,7 +64,10 @@
       USE OBS_TURBINE
       USE OBS_CULVERT
       USE OBS_CTRLLOC
+#if defined HAVE_SWMM
+      USE INTERFACE_SWMM
       USE OBS_SWMM
+#endif
 !
       IMPLICIT NONE
 !
@@ -136,8 +138,8 @@
         ENDDO
       ENDIF
 !
-#if defined HAVE_SWMM
       IF( N_CTRLJCTS.GT.0 ) THEN
+#if defined HAVE_SWMM
         DO J = 1,N_CTRLJCTS
           IF( .NOT.OBS_SWM(J)%GEO%CTRLS%PD ) CYCLE
           CALL SET_OBJ_VARIABLE( OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
@@ -147,13 +149,13 @@
           CALL SET_TIMESTEPS( DT )
           CALL SWMM_STEP( ET )
         ENDIF
-      ENDIF
 #else
-      WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
-      WRITE(LU,*) '    THE LIBRARY SWMM IS CALLED FOR BUT HAVE_SWMM'
-      WRITE(LU,*) '    HAS NOT BEEN INCLUDED IN THE COMPILATION'
-      CALL PLANTE(1)
+        WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
+        WRITE(LU,*) '    THE LIBRARY SWMM IS CALLED FOR BUT HAVE_SWMM'
+        WRITE(LU,*) '    HAS NOT BEEN INCLUDED IN THE COMPILATION'
+        CALL PLANTE(1)
 #endif
+      ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -325,12 +327,12 @@
             ENDDO
           ENDIF
           IF( MIN(IP(1),IP(2)).LT.0 ) THEN
-      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
-      WRITE(LU,*) '    ',OBS_BRC(J)%GEO%NAME
-      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
-      WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
-      CALL PLANTE(1)
-      STOP
+            WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
+            WRITE(LU,*) '    ',OBS_BRC(J)%GEO%NAME
+            WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
+            WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
+            CALL PLANTE(1)
+            STOP
           ENDIF
           OBS_BRC(J)%GEO%PONDID = IP
 !
@@ -360,12 +362,12 @@
             ENDDO
           ENDIF
           IF( MIN(IP(1),IP(2)).LT.0 ) THEN
-      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
-      WRITE(LU,*) '    ',OBS_SLU(J)%GEO%NAME
-      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
-      WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
-      CALL PLANTE(1)
-      STOP
+            WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
+            WRITE(LU,*) '    ',OBS_SLU(J)%GEO%NAME
+            WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
+            WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
+            CALL PLANTE(1)
+            STOP
           ENDIF
           OBS_SLU(J)%GEO%PONDID = IP
 !
@@ -395,12 +397,12 @@
             ENDDO
           ENDIF
           IF( MIN(IP(1),IP(2)).LT.0 ) THEN
-      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
-      WRITE(LU,*) '    ',OBS_WEI(J)%GEO%NAME
-      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
-      WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
-      CALL PLANTE(1)
-      STOP
+            WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
+            WRITE(LU,*) '    ',OBS_WEI(J)%GEO%NAME
+            WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
+            WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
+            CALL PLANTE(1)
+            STOP
           ENDIF
           OBS_WEI(J)%GEO%PONDID = IP
 !
@@ -430,12 +432,12 @@
             ENDDO
           ENDIF
           IF( MIN(IP(1),IP(2)).LT.0 ) THEN
-      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
-      WRITE(LU,*) '    ',OBS_BDG(J)%GEO%NAME
-      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
-      WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
-      CALL PLANTE(1)
-      STOP
+            WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
+            WRITE(LU,*) '    ',OBS_BDG(J)%GEO%NAME
+            WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
+            WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
+            CALL PLANTE(1)
+            STOP
           ENDIF
           OBS_BDG(J)%GEO%PONDID = IP
 !
@@ -499,18 +501,19 @@
             OBS_CTR(J)%GEO%PONDID(1) = IP(1)
           ENDIF
           IF( IP(1).LT.0 ) THEN
-      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
-      WRITE(LU,*) '    ',OBS_CTR(J)%GEO%NAME
-      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE POND'
-      WRITE(LU,*) '    BUT I COULD NOT FIND IT AT ALL'
-      CALL PLANTE(1)
-      STOP
+            WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
+            WRITE(LU,*) '    ',OBS_CTR(J)%GEO%NAME
+            WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE POND'
+            WRITE(LU,*) '    BUT I COULD NOT FIND IT AT ALL'
+            CALL PLANTE(1)
+            STOP
           ENDIF
 !
         ENDDO
       ENDIF
 !
       IF( N_CTRLJCTS.GT.0 ) THEN
+#if defined HAVE_SWMM
         DO J = 1,N_CTRLJCTS
           IF( .NOT.OBS_SWM(J)%GEO%CTRLS%PD ) CYCLE
 !
@@ -522,20 +525,27 @@
             OBS_SWM(J)%NPOND = OBS_PND(IP(1))%NAME
           ELSEIF( IP(1).EQ.-1 ) THEN
             DO I = 1,N_PONDS
+            WRITE(*,*) '++> ',OBS_SWM(J)%NPOND,OBS_PND(I)%NAME
               IF( OBS_SWM(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP(1) = I
             ENDDO
             IF( IP(1).LT.0 ) THEN
-      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
-      WRITE(LU,*) '    ',OBS_SWM(J)%GEO%NAME
-      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE POND'
-      WRITE(LU,*) '    BUT I COULD NOT FIND IT AT ALL'
-      CALL PLANTE(1)
-      STOP
+              WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
+              WRITE(LU,*) '    ',OBS_SWM(J)%GEO%NAME
+              WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE POND'
+              WRITE(LU,*) '    BUT I COULD NOT FIND IT AT ALL'
+              CALL PLANTE(1)
+              STOP
             ENDIF
             OBS_SWM(J)%GEO%PONDID(1) = IP(1)
           ENDIF
 !
         ENDDO
+#else
+        WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
+        WRITE(LU,*) '    THE LIBRARY SWMM IS CALLED FOR BUT HAVE_SWMM'
+        WRITE(LU,*) '    HAS NOT BEEN INCLUDED IN THE COMPILATION'
+        CALL PLANTE(1)
+#endif
       ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -565,12 +575,12 @@
             ENDDO
           ENDIF
           IF( MIN(IP(1),IP(2)).LT.0 ) THEN
-      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
-      WRITE(LU,*) '    ',OBS_CVT(J)%GEO%NAME
-      WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
-      WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
-      CALL PLANTE(1)
-      STOP
+            WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
+            WRITE(LU,*) '    ',OBS_CVT(J)%GEO%NAME
+            WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE OR TWO PONDS'
+            WRITE(LU,*) '    BUT I COULD NOT FIND IT THEM ALL'
+            CALL PLANTE(1)
+            STOP
           ENDIF
           OBS_CVT(J)%GEO%PONDID = IP
 !
@@ -894,6 +904,7 @@
       ENDIF
 !
       IF( N_CTRLJCTS.GT.0 ) THEN
+#if defined HAVE_SWMM
         IF( ENTET ) THEN
           WRITE(LU,*) "     SWMM NETWORK (CTRLJCTS) :"
         ENDIF
@@ -902,6 +913,12 @@
           CALL GET_SWM_FLOWSRCE( OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
      &           SMH%R,FU%R,FV%R,GRAV,AT,LT,DT,NPOIN,ENTET )
         ENDDO
+#else
+        WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
+        WRITE(LU,*) '    THE LIBRARY SWMM IS CALLED FOR BUT HAVE_SWMM'
+        WRITE(LU,*) '    HAS NOT BEEN INCLUDED IN THE COMPILATION'
+        CALL PLANTE(1)
+#endif
       ENDIF
 !
 !----------------------------------------------------------------------
@@ -1255,7 +1272,8 @@
       INTEGER I,J, K0,K1,K2,K3,K4, IERR
       INTEGER I_BRC,I_SLU,I_WEI,I_BDG,I_CLS,I_TBA,
      &        I_CTR,I_PND, I_CVT,I_BPS,I_TBI,I_SWM
-      CHARACTER(LEN=2500) :: STRING
+      CHARACTER(LEN=2500) :: STRING,FIELDS
+      CHARACTER(LEN=32) :: NAME
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -1290,7 +1308,6 @@
  100  CONTINUE
 !
       READ(IFIC,'(A)',END=201) STRING
-      CALL MAJUS(STRING)
 !
       K1 = VERIFY(STRING, ' ')
       IF( K1.EQ.0 ) THEN
@@ -1311,6 +1328,9 @@
       K2 = VERIFY(STRING(K1:K0-1), ' ',BACK=.TRUE.) + K1-1
 !     MOVE AFTER THE COLUMN SYMBOL
       K3 = VERIFY(STRING(K0+1:K4), ' ') + K0
+!     SAFEGUARD LOWER CASE REFERENCES BEFORE SWITCHING
+      FIELDS = STRING
+      CALL MAJUS(STRING)
 !     _________________________________________________________________
 !     READ NUMBER OF OBSTACLES FOR MEMORY ALLOCATION
 !
@@ -1350,8 +1370,25 @@
 !     READ NUMBER OF SPECIAL JUNCTIONS FOR MEMORY ALLOCATION
 !
       ELSEIF( STRING(K1:K1+27).EQ.'NUMBER OF SPECIAL JUNCTIONS' ) THEN
-        READ(STRING(K3:K4),*) N_CTRLJCTS
-        ALLOCATE( OBS_SWM(N_CTRLJCTS) )
+#if defined HAVE_SWMM
+        READ(STRING(K3:K4),*) I_SWM
+        IF( I_SWM.GT.N_CTRLJCTS ) THEN
+          WRITE(LU,*) '/!\ NUMBER OF SPECIAL JUNCTIONS GREATER THAN'
+          WRITE(LU,*) '    THE NUMBER FOUND IN YOUR SWMM IMPUT FILE.'
+          WRITE(LU,*) '    PLEASE UPDATE YOUR CONTROL FILE.'
+          CALL PLANTE(1)
+        ENDIF
+        IF( I_SWM.EQ.1 ) THEN
+          WRITE(LU,*) ' ONE OF WHICH IS CONSIDERED SPECIAL'
+        ELSE
+          WRITE(LU,*) I_SWM,' OF WHICH ARE CONSIDERED SPECIALS'
+        ENDIF
+#else
+        WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
+        WRITE(LU,*) '    KEYWORD NUMBER OF SPECIAL JUNCTIONS USED BUT'
+        WRITE(LU,*) '    HAVE_SWMM IS NOT INCLUDED IN THE COMPILATION'
+        CALL PLANTE(1)
+#endif
 !     _________________________________________________________________
 !     READ NUMBER OF STORAGE PONDS FOR MEMORY ALLOCATION
 !
@@ -1389,7 +1426,7 @@
           IF( OBS_PLY%NPOLY*OBS_PLY%NPOIN .EQ. 0 ) GOTO 504
           I_BRC = I_BRC + 1
           OBS_BRC(I_BRC)%GEO%OID = 0
-          OBS_BRC(I_BRC)%GEO%NAME(1:) = STRING(K3:K4)
+          OBS_BRC(I_BRC)%GEO%NAME(1:) = FIELDS(K3:K4)
 !         LINK A POLYGON TO THIS OBSTACLE
           DO I = 1,OBS_PLY%NPOLY
             IF( OBS_PLY%N(I).EQ.OBS_BRC(I_BRC)%GEO%NAME ) THEN
@@ -1409,7 +1446,7 @@
           IF( OBS_PLY%NPOLY*OBS_PLY%NPOIN .EQ. 0 ) GOTO 504
           I_SLU = I_SLU + 1
           OBS_SLU(I_SLU)%GEO%OID = 0
-          OBS_SLU(I_SLU)%GEO%NAME(1:) = STRING(K3:K4)
+          OBS_SLU(I_SLU)%GEO%NAME(1:) = FIELDS(K3:K4)
 !         LINK A POLYGON TO THIS OBSTACLE
           DO I = 1,OBS_PLY%NPOLY
             IF( OBS_PLY%N(I).EQ.OBS_SLU(I_SLU)%GEO%NAME ) THEN
@@ -1429,7 +1466,7 @@
           IF( OBS_PLY%NPOLY*OBS_PLY%NPOIN .EQ. 0 ) GOTO 504
           I_WEI = I_WEI + 1
           OBS_WEI(I_WEI)%GEO%OID = 0
-          OBS_WEI(I_WEI)%GEO%NAME(1:) = STRING(K3:K4)
+          OBS_WEI(I_WEI)%GEO%NAME(1:) = FIELDS(K3:K4)
 !         LINK A POLYGON TO THIS OBSTACLE
           DO I = 1,OBS_PLY%NPOLY
             IF( OBS_PLY%N(I).EQ.OBS_WEI(I_WEI)%GEO%NAME ) THEN
@@ -1449,7 +1486,7 @@
           IF( OBS_PLY%NPOLY*OBS_PLY%NPOIN .EQ. 0 ) GOTO 504
           I_BDG = I_BDG + 1
           OBS_BDG(I_BDG)%GEO%OID = 0
-          OBS_BDG(I_BDG)%GEO%NAME(1:) = STRING(K3:K4)
+          OBS_BDG(I_BDG)%GEO%NAME(1:) = FIELDS(K3:K4)
 !         LINK A POLYGON TO THIS OBSTACLE
           DO I = 1,OBS_PLY%NPOLY
             IF( OBS_PLY%N(I).EQ.OBS_BDG(I_BDG)%GEO%NAME ) THEN
@@ -1469,7 +1506,7 @@
           IF( OBS_PLY%NPOLY*OBS_PLY%NPOIN .EQ. 0 ) GOTO 504
           I_CLS = I_CLS + 1
           OBS_CLS(I_CLS)%GEO%OID = 0
-          OBS_CLS(I_CLS)%GEO%NAME(1:) = STRING(K3:K4)
+          OBS_CLS(I_CLS)%GEO%NAME(1:) = FIELDS(K3:K4)
 !         LINK A POLYGON TO THIS OBSTACLE
           DO I = 1,OBS_PLY%NPOLY
             IF( OBS_PLY%N(I).EQ.OBS_CLS(I_CLS)%GEO%NAME ) THEN
@@ -1488,7 +1525,7 @@
 !          IF( OBS_PLY%NPOLY*OBS_PLY%NPOIN .EQ. 0 ) GOTO 504
 !          I_TBA = I_TBA + 1
 !          OBS_TBA(I_TBA)%GEO%OID = 0
-!          OBS_TBA(I_TBA)%GEO%NAME(1:) = STRING(K3:K4)
+!          OBS_TBA(I_TBA)%GEO%NAME(1:) = FIELDS(K3:K4)
 !         LINK A POLYGON TO THIS OBSTACLE
 !          DO I = 1,OBS_PLY%NPOLY
 !            IF( OBS_PLY%N(I).EQ.OBS_TBA(I_TBA)%GEO%NAME ) THEN
@@ -1508,20 +1545,32 @@
           I_CTR = I_CTR + 1
           OBS_CTR(I_CTR)%GEO%OID = I_CTR
           OBS_CTR(I_CTR)%GEO%OBJ = I_CTR
-          OBS_CTR(I_CTR)%GEO%NAME(1:) = STRING(K3:K4)
+          OBS_CTR(I_CTR)%GEO%NAME(1:) = FIELDS(K3:K4)
 !         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
           CALL READ_FIC_CTR_SETTINGS(IFIC,I_CTR)
 !
         ELSEIF( STRING(K1+12:K2).EQ.'SPECIAL JUNCTION' ) THEN
-          I_SWM = FIND_IN_SWMM_NAMES( STRING(K3:K4) )
+#if defined HAVE_SWMM
+          IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+            NAME = '                                '
+            NAME(1:) = FIELDS(K3:K4)
+            I_SWM = FIND_IN_SWMM_NAMES( NAME(1:32) )
+          ENDIF
+          I_SWM = P_MAX( I_SWM )
 !         READ SPECIFIC PARAMETERS FOR THIS JUNCTION
           CALL READ_FIC_SWM_SETTINGS(IFIC,I_SWM)
+#else
+        WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
+        WRITE(LU,*) '    KEYWORD SPECIAL JUNCTIONS IS USED BUT'
+        WRITE(LU,*) '    HAVE_SWMM IS NOT INCLUDED IN THE COMPILATION'
+        CALL PLANTE(1)
+#endif
 !
         ELSEIF( STRING(K1+12:K2).EQ.'POND' ) THEN
           IF( N_PONDS.EQ.0 .OR. I_PND.GT.N_PONDS ) GOTO 501
           I_PND = I_PND + 1
           OBS_PND(I_PND)%OID = 0
-          OBS_PND(I_PND)%NAME(1:) = STRING(K3:K4)
+          OBS_PND(I_PND)%NAME(1:) = FIELDS(K3:K4)
 !         LINK A POLYGON TO THIS OBSTACLE IF ANY
           DO I = 1,OBS_PLY%NPOLY
             IF( OBS_PLY%N(I).EQ.OBS_PND(I_PND)%NAME ) THEN
@@ -1536,7 +1585,7 @@
           IF( OBS_PLY%NPOLY*OBS_PLY%NPOIN .EQ. 0 ) GOTO 504
           I_CVT = I_CVT + 1
           OBS_CVT(I_CVT)%GEO%OID = 0
-          OBS_CVT(I_CVT)%GEO%NAME(1:) = STRING(K3:K4)
+          OBS_CVT(I_CVT)%GEO%NAME(1:) = FIELDS(K3:K4)
 !         LINK A POLYGON TO THIS OBSTACLE
           DO I = 1,OBS_PLY%NPOLY
             IF( OBS_PLY%N(I).EQ.OBS_CVT(I_CVT)%GEO%NAME ) THEN
@@ -1557,7 +1606,7 @@
 !          IF( OBS_PLY%NPOLY*OBS_PLY%NPOIN .EQ. 0 ) GOTO 504
 !          I_BPS = I_BPS + 1
 !          OBS_BPS(I_BPS)%GEO%OID = 0
-!          OBS_BPS(I_BPS)%GEO%NAME(1:) = STRING(K3:K4)
+!          OBS_BPS(I_BPS)%GEO%NAME(1:) = FIELDS(K3:K4)
 !         LINK A POLYGON TO THIS OBSTACLE
 !          DO I = 1,OBS_PLY%NPOLY
 !            IF( OBS_PLY%N(I).EQ.OBS_BPS(I_BPS)%GEO%NAME ) THEN
@@ -1577,7 +1626,7 @@
           IF( OBS_PLY%NPOLY*OBS_PLY%NPOIN .EQ. 0 ) GOTO 504
           I_TBI = I_TBI + 1
           OBS_TBI(I_TBI)%GEO%OID = 0
-          OBS_TBI(I_TBI)%GEO%NAME(1:) = STRING(K3:K4)
+          OBS_TBI(I_TBI)%GEO%NAME(1:) = FIELDS(K3:K4)
 !         LINK A POLYGON TO THIS OBSTACLE
           DO I = 1,OBS_PLY%NPOLY
             IF( OBS_PLY%N(I).EQ.OBS_TBI(I_TBI)%GEO%NAME ) THEN
@@ -1615,7 +1664,7 @@
       STOP
  502  CONTINUE
       WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_SETTINGS'
-      WRITE(LU,*) '    MISSING POLYGON FOR ',STRING(K3:K4)
+      WRITE(LU,*) '    MISSING POLYGON FOR ',FIELDS(K3:K4)
       CALL PLANTE(1)
       STOP
  503  CONTINUE
@@ -1793,12 +1842,19 @@
       ENDIF
 !
       IF( N_CTRLJCTS.GT.0 ) THEN
+#if defined HAVE_SWMM
         DO J = 1,N_CTRLJCTS
           IF( .NOT.OBS_SWM(J)%GEO%CTRLS%PD ) CYCLE
           CALL SET_CTR_LOCATION( OBS_SWM(J)%GEO,
      &        MESH,MESH%IKLE%I,MESH%NELMAX )
           CALL SET_CTR_SURROUND( OBS_SWM(J)%GEO, MESH )
         ENDDO
+#else
+        WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
+        WRITE(LU,*) '    THE LIBRARY SWMM IS CALLED FOR BUT HAVE_SWMM'
+        WRITE(LU,*) '    HAS NOT BEEN INCLUDED IN THE COMPILATION'
+        CALL PLANTE(1)
+#endif
       ENDIF
 !
       IF( N_CULVERTS.GT.0 ) THEN

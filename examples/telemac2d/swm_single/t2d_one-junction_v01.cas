@@ -45,11 +45,10 @@
 /
  COUPLING WITH = 'SWMM'
 /
- SWMM STEERING FILE    = swmm_one-junction.inp
- SWMM RESULT FILE      = swmm_one-junction.out
- SWMM REPORTING FILE   = swmm_one-junction.rpt
+ SWMM STEERING FILE    = swmm_one-junction_v01.inp
+ SWMM RESULT FILE      = swmm_one-junction_v01.out
+ SWMM REPORTING FILE   = swmm_one-junction_v01.rpt
 /
-/ FILE OF SETTINGS FOR THE OBSTACLES = obs-smm_v01.ctr
 /
 /----------------------------------------------
 /  PHYSICAL PARAMETERS

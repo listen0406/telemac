@@ -50,22 +50,18 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-#if defined HAVE_SWMM
 !     _________________________________________________________________
 !     - READ SWMM NETWORK DEFINITION FILE AND ALLOCATE GEOMETRY
-!      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
-        CALL READ_FIC_SWM_GEOMETRY( FILSWI%LU )
-!      ENDIF
+      CALL READ_FIC_SWM_GEOMETRY( FILSWI%LU )
 !
 !     _________________________________________________________________
-!     - CLOSE SWMM FILES FOR SWMM TO RE-OPEN BASED ON NEW NAMES
+!     - CLOSE FILES FOR SWMM ON ALL PROCESSORS IN ORDER TO RE-OPEN THEM
+!       ON ONLY ONE PROCESSOR, BASED ON THEIR MODIFIED NAMES
 !       (WITH C-COMPATIBLE END OF STRING)
 !
-      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
-        CLOSE(FILSWI%LU)
-        CLOSE(FILSWO%LU)
-        CLOSE(FILSWR%LU)
-      ENDIF
+      CLOSE(FILSWI%LU)
+      CLOSE(FILSWO%LU)
+      CLOSE(FILSWR%LU)
 !
       IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
         CALL SWMM_OPEN( 'T2DSWI' // C_NULL_CHAR,
@@ -80,19 +76,16 @@
       IF( N_CTRLJCTS.GT.0 ) THEN
         DO J = 1,N_CTRLJCTS
 !
+          OBS_SWM(J)%SID = 0
           CALL MATCHUP( J,MESH,MESH%IKLE%I,MESH%NELMAX )
-          OBS_SWM(J)%SID = FROM_NAME_GET_NUM
-     &      ( TRIM(OBS_SWM(J)%GEO%NAME) // C_NULL_CHAR )
+          IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+            OBS_SWM(J)%SID = FROM_NAME_GET_NUM
+     &        ( TRIM(OBS_SWM(J)%GEO%NAME) // C_NULL_CHAR )
+          ENDIF
+          OBS_SWM(J)%SID = P_MAX( OBS_SWM(J)%SID )
 !
         ENDDO
       ENDIF
-!
-#else
-      WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
-      WRITE(LU,*) '    THE LIBRARY SWMM IS CALLED FOR BUT HAVE_SWMM'
-      WRITE(LU,*) '    HAS NOT BEEN INCLUDED IN THE COMPILATION'
-      CALL PLANTE(1)
-#endif
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

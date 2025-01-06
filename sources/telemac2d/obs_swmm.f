@@ -27,7 +27,7 @@
       USE, INTRINSIC :: ISO_C_BINDING
       USE INTERFACE_SWMM
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY: P_MAX, P_MIN
+      USE INTERFACE_PARALLEL, ONLY: P_MAX, P_MIN, P_SUM
       USE BIEF_DEF !, ONLY : IPID, MESH ...
       USE OBS_POND
       USE OBS_GEOMETRY, ONLY :
@@ -80,6 +80,11 @@
       INTEGER N_CTRLJCTS
       TYPE(OBJ_SWMM), ALLOCATABLE, DIMENSION(:) :: OBS_SWM
 !
+!     UNIT CONVERSION FOR SWMM
+!
+      DOUBLE PRECISION, PARAMETER :: FT = 3.2808D0
+!
+!
 !======================================================================
 !
       CONTAINS
@@ -118,82 +123,49 @@
       INTEGER, INTENT(IN) :: LT, J
       DOUBLE PRECISION, INTENT(IN) :: AT,GRAV,DT,HS
 !
-      DOUBLE PRECISION :: NEWDEP,FULDEP,JAREA,QSWMM,OVERFLW
+      DOUBLE PRECISION :: NEWDEP,FULDEP,JAREA,QSWMM
       DOUBLE PRECISION :: CW,SM, CO,AM, V_CALC,V_NODE
-      DOUBLE PRECISION, PARAMETER :: FT = 3.2808D0
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!     _________________________________________________________________
+!     GET JUNCTION INFORMATION FROM SWMM ON FIRST PROC
 !
-!     ~~~> GET JUNCTION INFORMATION FROM SWMM ON FIRST PROC
       NEWDEP = 0.D0
       FULDEP = 0.D0
-      OVERFLW = 0.D0
       IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
         NEWDEP = GET_NEWDEPTH(OBS_SWM(J)%SID)/FT
         FULDEP = GET_FULLDEPTH(OBS_SWM(J)%SID)/FT
-        OVERFLW = GET_OVERFLOW(OBS_SWM(J)%SID)/(FT**3)
       ENDIF
-      IF( NCSIZE.GT.1 ) THEN
-        NEWDEP = P_MAX( NEWDEP ) + P_MIN( NEWDEP )
-        FULDEP = P_MAX( FULDEP ) + P_MIN( FULDEP )
-        OVERFLW = P_MAX( OVERFLW ) + P_MIN( OVERFLW )
+      IF( NCSIZE.GE.1 ) THEN
+        NEWDEP = P_SUM( NEWDEP )
+        FULDEP = P_SUM( FULDEP )
       ENDIF
-!
-      JAREA = OBS_SWM(J)%GEO%MATES(1)%SUMA
 !
       CW = OBS_SWM(J)%CW
       CO = OBS_SWM(J)%CO
       SM = OBS_SWM(J)%SM
       AM = OBS_SWM(J)%AM
-!
-!     ~~~> DETERMINE THE INUNDATION STATE OF JUNCTIONS
 !     _________________________________________________________________
-!     STATE: TOTALLY IMMERGE AND FLOW GO INTO JUNCTIONS
+!     DISCHARGE LAWS FOR MANHOLE
+!
+!     ~~> STATE: TOTALLY IMMERGE AND FLOW GO INTO JUNCTIONS
       IF( NEWDEP.LT.FULDEP ) THEN
 !
         QSWMM = CW * SM * HS * SQRT( 2.D0*GRAV*HS )
 !
-!       PROVIDE INFLOW TO SWMM
-        V_CALC = DT*QSWMM
-        V_NODE = JAREA*HS
-        IF( V_CALC.LT.V_NODE ) THEN
-!          ENOUGH WATER WITHIN TELEMAC
-        ELSE
-!         NOT ENOUGH WATER WITHIN TELEMAC
-          QSWMM = V_NODE/DT
-        ENDIF
-!     _________________________________________________________________
-!     STATE: SUBMERGE BUT FLOW GO INTO MANHOLE
+!     ~~> STATE: SUBMERGE BUT FLOW GO INTO MANHOLE
       ELSEIF( NEWDEP.GE.FULDEP .AND. NEWDEP.LT.(HS+FULDEP) ) THEN
 !
         QSWMM = CO * AM * SQRT( 2.D0*GRAV*( FULDEP+HS-NEWDEP ) )
 !
-!       PROVIDE INFLOW TO SWMM
-        V_CALC = DT*QSWMM
-        V_NODE = JAREA*HS
-        IF( V_CALC.LT.V_NODE ) THEN
-!         ENOUGH WATER WITHIN TELEMAC
-        ELSE
-!         NOT ENOUGH WATER WITHIN TELEMAC
-          QSWMM = V_NODE/DT
-        ENDIF
-!     _________________________________________________________________
-!     STATE: TOTALLY SUBMERGE
+!     ~~> STATE: ZERO INFLOW TO SWMM - ONLY OVERFLOW OUT OF MANHOLE
       ELSE
 !
-!       ZERO INFLOW TO SWMM - ONLY OVERFLOW OUT OF MANHOLE
         QSWMM = 0.0
 !
       ENDIF
-!     _________________________________________________________________
 !
-!     RETURN A NET FLOW TO THE TELEMAC SOURCE TERM
-      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
-        CALL SET_INFLOW( OBS_SWM(J)%SID,QSWMM*(FT**3) )
-      ENDIF
-      GET_SWM_HYDRAULICS = OVERFLW - QSWMM
+      GET_SWM_HYDRAULICS = QSWMM
 !
 !----------------------------------------------------------------------
 !
@@ -234,7 +206,7 @@
       INTEGER, INTENT(IN) ::  IFIC, J
       INTEGER I, K, K0, K1, K2, K3, K4, K5
 !
-      CHARACTER(LEN=2500) :: STRING
+      CHARACTER(LEN=2500) :: STRING,FIELDS
       DOUBLE PRECISION :: PI
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -255,7 +227,6 @@
       ELSEIF( STRING(K1:K1).EQ.'#' ) THEN
         GO TO 100
       ENDIF
-      CALL MAJUS(STRING)
 !     _________________________________________________________________
 !     PARSE SIZES OF ( KEYWORD : VALUE )
 !
@@ -268,6 +239,9 @@
       K2 = VERIFY(STRING(K1:K0-1), ' ',BACK=.TRUE.) + K1-1
 !     MOVE AFTER THE COLUMN SYMBOL
       K3 = VERIFY(STRING(K0+1:K4), ' ') + K0
+!     SAFEGUARD LOWER CASE REFERENCES BEFORE SWITCHING
+      FIELDS = STRING
+      CALL MAJUS(STRING)
 !     _________________________________________________________________
 !     FIND THE ASSOCIATED KEYWORD
 !
@@ -282,43 +256,43 @@
 !     SET THE VALUE OF THAT KEYWORD
 !
       IF( K.EQ.1 ) THEN
-        READ(STRING(K3:K4),*) OBS_SWM(J)%OLAW
+        READ(FIELDS(K3:K4),*) OBS_SWM(J)%OLAW
       ELSEIF( K.EQ.2 ) THEN
-        READ(STRING(K3:K4),*) OBS_SWM(J)%ALPHA
+        READ(FIELDS(K3:K4),*) OBS_SWM(J)%ALPHA
       ELSEIF( K.EQ.3 ) THEN
-        READ(STRING(K3:K4),*) OBS_SWM(J)%GEO%ALAX
+        READ(FIELDS(K3:K4),*) OBS_SWM(J)%GEO%ALAX
       ELSEIF( K.EQ.4 ) THEN
-        READ(STRING(K3:K4),*) OBS_SWM(J)%GEO%NLAX
+        READ(FIELDS(K3:K4),*) OBS_SWM(J)%GEO%NLAX
       ELSEIF( K.EQ.5 ) THEN
-        READ(STRING(K3:K4),*) OBS_SWM(J)%GEO%CTRLS%CTRLR
+        READ(FIELDS(K3:K4),*) OBS_SWM(J)%GEO%CTRLS%CTRLR
       ELSEIF( K.EQ.6 ) THEN
-        READ(STRING(K3:K4),*) OBS_SWM(J)%NPOND
+        OBS_SWM(J)%NPOND(1:) = TRIM(FIELDS(K3:K4))
         OBS_SWM(J)%GEO%PONDID = -1
       ELSEIF( K.EQ.7 ) THEN
-        READ(STRING(K3:K4),*) OBS_SWM(J)%SHAPE
+        READ(FIELDS(K3:K4),*) OBS_SWM(J)%SHAPE
       ELSEIF( K.EQ.8 ) THEN
-        READ(STRING(K3:K4),*) OBS_SWM(J)%CWDTD(1)
+        READ(FIELDS(K3:K4),*) OBS_SWM(J)%CWDTD(1)
 !       ~> ASSUME SHAPE = 1
         OBS_SWM(J)%SM = PI*OBS_SWM(J)%CWDTD(1)
         OBS_SWM(J)%AM = PI*(OBS_SWM(J)%CWDTD(1)**2)/4.D0
       ELSEIF( K.EQ.9 ) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
-        STRING(K4+1:K4+1) = ';'
+        FIELDS(K4+1:K4+1) = ';'
         I = 1
-        K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
-        K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
+        K2 = INDEX(FIELDS(1:K4+1), ';', BACK=.TRUE.)
+        K1 = INDEX(FIELDS(K3:K4+1), ';') + K3 - 1
         DO WHILE( K1.LT.K2 )
           I = I + 1
-          STRING(K1:K1) = ' '
-          K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
+          FIELDS(K1:K1) = ' '
+          K1 = INDEX(FIELDS(K1+1:K4+1), ';') + K1
         ENDDO
 !       2. READ SINGLE OR PAIRED VALUES
         IF( I.EQ.1 ) THEN
-          READ(STRING(K3:K4),*) OBS_SWM(J)%CWDTD(1)
+          READ(FIELDS(K3:K4),*) OBS_SWM(J)%CWDTD(1)
           OBS_SWM(J)%CWDTD(2) = OBS_SWM(J)%CWDTD(1)
         ELSEIF( I.EQ.2 ) THEN
-          READ(STRING(K3:K4),*) OBS_SWM(J)%CWDTD(:)
+          READ(FIELDS(K3:K4),*) OBS_SWM(J)%CWDTD(:)
         ELSE
           GOTO 101
         ENDIF
@@ -326,13 +300,13 @@
         OBS_SWM(J)%SM = 2.D0*( OBS_SWM(J)%CWDTD(1)+OBS_SWM(J)%CWDTD(2) )
         OBS_SWM(J)%AM = OBS_SWM(J)%CWDTD(1)*OBS_SWM(J)%CWDTD(2)
       ELSEIF( K.EQ.10 ) THEN
-        READ(STRING(K3:K4),*) OBS_SWM(J)%CW
+        READ(FIELDS(K3:K4),*) OBS_SWM(J)%CW
       ELSEIF( K.EQ.11 ) THEN
-        READ(STRING(K3:K4),*) OBS_SWM(J)%CO
+        READ(FIELDS(K3:K4),*) OBS_SWM(J)%CO
       ELSEIF( K.EQ.12 ) THEN
-        READ(STRING(K3:K4),*) OBS_SWM(J)%SM
+        READ(FIELDS(K3:K4),*) OBS_SWM(J)%SM
       ELSEIF( K.EQ.13 ) THEN
-        READ(STRING(K3:K4),*) OBS_SWM(J)%AM
+        READ(FIELDS(K3:K4),*) OBS_SWM(J)%AM
       ELSE
         GOTO 201
       ENDIF
@@ -343,7 +317,7 @@
       WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_SWM_SETTINGS'
       WRITE(LU,*) '    THE JUNCTION DEFINITION IS EXPECTING SINGLE'
       WRITE(LU,*) '    OR PAIRED VALUES, WHICH IS NOT THE CASE FOR'
-      WRITE(LU,*) '    THIS KEYWORD : ',STRING(K3:K4)
+      WRITE(LU,*) '    THIS KEYWORD : ',FIELDS(K3:K4)
       CALL PLANTE(1)
       STOP
 !
@@ -387,106 +361,230 @@
 !     _________________________________________________________________
 !     GET THE NUMBER OF SWMM NODES
 !
-!     __________________________________________________________________
-!     READ THE FILE ONE TIME IN FULL TO SIZE UP ITS CONTENT
-!     ( TODO: REPLACE GOTO STATEMENTS BY WHILE STATEMENT )
-      REWIND(IFIC)
-      IDEB = 0
-!     __________________________________________________________________
-!     SKIP USELESS INFORMATION
-!
- 101  READ(IFIC,FMT='(A)',ERR=103,END=104) LIGNE
-      IDEB = IDEB + 1
-      GOTO 102
-!
- 103  CONTINUE
-      WRITE(LU,*) 'ERROR WHILE READING THE SWMM INPUT FILE'
-      WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
-      WRITE(LU,*) 'ANY WINDOWS CARRIAGE RETURNS ON UNIX OR LINUX'
-      WRITE(LU,*) 'GUILTY LINE:'
-      WRITE(LU,*) LIGNE
-      CALL PLANTE(1)
-      STOP
-!
- 104  CONTINUE
-      WRITE(LU,*) 'ERROR WHILE READING THE SWMM INPUT FILE'
-      WRITE(LU,*) 'END OF FILE REACHED BEFORE FINDING [COORDINATES]'
-      CALL PLANTE(1)
-      STOP
-!
- 102  CONTINUE
-      IF( LIGNE(1:13).NE.'[COORDINATES]' ) GOTO 101
-!     __________________________________________________________________
-!     SKIP HEADER LIGNES
-!
- 111  READ(IFIC,FMT='(A)',ERR=103) LIGNE
-      IDEB = IDEB + 1
-      IF( LIGNE(1:2).EQ.';;' ) GOTO 111
-!     __________________________________________________________________
-!     COUNT NUMBER OF POINTS
-!
       N_CTRLJCTS = -1
-      IDEB = IDEB - 1
-      IFIN = IDEB
- 121  READ(IFIC,FMT='(A)',ERR=103) LIGNE
-      IFIN = IFIN + 1
-!     THIS TEST IS AN ASSUMPTION
-      IF( LIGNE(1:1).NE.' ' ) GOTO 121
-      N_CTRLJCTS = IFIN - IDEB
+      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+!       ________________________________________________________________
+!       READ THE FILE ONE TIME IN FULL TO SIZE UP ITS CONTENT
+!       ( TODO: REPLACE GOTO STATEMENTS BY WHILE STATEMENT )
+        REWIND(IFIC)
+        IDEB = 0
+!       ________________________________________________________________
+!       SKIP USELESS INFORMATION
+!
+ 101    READ(IFIC,FMT='(A)',ERR=103,END=104) LIGNE
+        IDEB = IDEB + 1
+        GOTO 102
+!
+ 103    CONTINUE
+        WRITE(LU,*) 'ERROR WHILE READING THE SWMM INPUT FILE'
+        WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
+        WRITE(LU,*) 'ANY WINDOWS CARRIAGE RETURNS ON UNIX OR LINUX'
+        WRITE(LU,*) 'GUILTY LINE:'
+        WRITE(LU,*) LIGNE
+        CALL PLANTE(1)
+        STOP
+!
+ 104    CONTINUE
+        WRITE(LU,*) 'ERROR WHILE READING THE SWMM INPUT FILE'
+        WRITE(LU,*) 'END OF FILE REACHED BEFORE FINDING [COORDINATES]'
+        CALL PLANTE(1)
+        STOP
+!
+ 102    CONTINUE
+        IF( LIGNE(1:13).NE.'[COORDINATES]' ) GOTO 101
+!       ________________________________________________________________
+!       SKIP HEADER LIGNES
+!
+ 111    READ(IFIC,FMT='(A)',ERR=103) LIGNE
+        IDEB = IDEB + 1
+        IF( LIGNE(1:2).EQ.';;' ) GOTO 111
+!       ________________________________________________________________
+!       COUNT NUMBER OF POINTS
+!
+        IDEB = IDEB - 1
+        IFIN = IDEB
+ 121    READ(IFIC,FMT='(A)',ERR=103) LIGNE
+        IFIN = IFIN + 1
+!       THIS TEST IS AN ASSUMPTION
+        IF( LIGNE(1:1).NE.' ' ) GOTO 121
+        N_CTRLJCTS = IFIN - IDEB
+!
+      ENDIF ! ( IPID.EQ.0 .OR. NCSIZE.LE.1 )
+      IF( NCSIZE.GE.1 ) N_CTRLJCTS = P_MAX( N_CTRLJCTS )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     ALLOCATE MEMORY FOR TELEMAC
 !
       ALLOCATE(OBS_SWM(N_CTRLJCTS))
-      WRITE(*,130) N_CTRLJCTS
- 130  FORMAT(/,1X,'NUMBER OF JUNCTIONS FOUND: ',I8)
+      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+        WRITE(*,130) N_CTRLJCTS
+ 130    FORMAT(/,1X,'NUMBER OF JUNCTIONS FOUND: ',I8)
+      ENDIF
+!
+!     INITIALISE COORDINATES SO YOU CAN SUM THEM UP FOR ALL PROCESSORS
+!
+      DO ILIN = 1,N_CTRLJCTS
+        OBS_SWM(ILIN)%GEO%CTRLS%CTRLX = 0.D0
+        OBS_SWM(ILIN)%GEO%CTRLS%CTRLY = 0.D0
+        OBS_SWM(ILIN)%TYPE = 0
+      ENDDO
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     PARSE THE FILE ANOTHER TIME TO STORE ITS COORDIATES
 !
-!     __________________________________________________________________
-!     SKIP HEADER FILE
+      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+!       ________________________________________________________________
+!       SKIP HEADER FILE
 !
-      REWIND(IFIC)
-      DO ILIN = 1,IDEB
-        READ(IFIC,*)
-      ENDDO
-!     __________________________________________________________________
-!     PARSE RELEVANT LIGNES
+        REWIND(IFIC)
+        DO ILIN = 1,IDEB
+          READ(IFIC,*)
+        ENDDO
+!       ________________________________________________________________
+!       PARSE RELEVANT LIGNES
 !
-      DO ILIN = 1,N_CTRLJCTS
-        READ(IFIC,FMT='(A)') LIGNE
-!     __________________________________________________________________
-!     FOR ONE ENTRY: PARSE NAME AND ASSOCIATED COORDINATES
+        DO ILIN = 1,N_CTRLJCTS
+          READ(IFIC,FMT='(A)') LIGNE
+!       ________________________________________________________________
+!       FOR ONE ENTRY: PARSE NAME AND ASSOCIATED COORDINATES
 !
+          IFIN = 1
+          IDEB = IFIN
+!
+!         IDENTIFY FIRST CHARACTER OF NAME
+ 202      IF((LIGNE(IDEB:IDEB).EQ.' '.OR.LIGNE(IDEB:IDEB).EQ.CHAR(9))
+     &       .AND.IDEB.LT.SIZELIGN) THEN
+            IDEB = IDEB + 1
+            GOTO 202
+          ENDIF
+!         IDENTIFY LAST CHARACTER OF NAME
+          IFIN = IDEB
+ 203      IF( LIGNE(IFIN:IFIN).NE.' '.AND.LIGNE(IFIN:IFIN).NE.CHAR(9)
+     &       .AND.IFIN.LT.SIZELIGN) THEN
+            IFIN = IFIN + 1
+            GOTO 203
+          ENDIF
+!
+          IF( IDEB.EQ.IFIN ) GOTO 240  ! IDEB .EQ. IFIN .EQ. SIZELIGN
+!
+          OBS_SWM(ILIN)%GEO%NAME = LIGNE(IDEB:IFIN-1)
+          READ(LIGNE(IFIN:SIZELIGN),*,ERR=154)
+     &      OBS_SWM(ILIN)%GEO%CTRLS%CTRLX,OBS_SWM(ILIN)%GEO%CTRLS%CTRLY
+          WRITE(*,131) OBS_SWM(ILIN)%GEO%NAME(1:16),
+     &      OBS_SWM(ILIN)%GEO%CTRLS%CTRLX,OBS_SWM(ILIN)%GEO%CTRLS%CTRLY
+        ENDDO
+!
+ 131    FORMAT(2X,'> ',A16,F13.2,F13.2)
+        GOTO 240
+!
+ 154    CONTINUE
+        WRITE(LU,*) 'ERROR WHILE READING THE SWMM INPUT FILE'
+        WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
+        WRITE(LU,*) 'I WAS PECTING A JUNCTION NAME AND TWO VALUES'
+        WRITE(LU,*) 'GUILTY LINE:'
+        WRITE(LU,*) LIGNE
+        CALL PLANTE(1)
+        STOP
+!
+ 240    CONTINUE
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     PARSE THE FILE YET ANOTHER TIME TO STORE ITS JUNCTION TYPES
+!
+!       ________________________________________________________________
+!       READ THE FILE ANOTHER TIME IN FULL TO IDENTIFY TYPES
+        REWIND(IFIC)
+        ITYP = 0
+!       ________________________________________________________________
+!       SKIP USELESS INFORMATION
+!
+ 301    READ(IFIC,FMT='(A)',ERR=303,END=440) LIGNE
+        GOTO 302
+!
+ 303    CONTINUE
+        WRITE(LU,*) 'ERROR WHILE READING THE SWMM INPUT FILE'
+        WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
+        WRITE(LU,*) 'ANY WINDOWS CARRIAGE RETURNS ON UNIX OR LINUX'
+        WRITE(LU,*) 'GUILTY LINE:'
+        WRITE(LU,*) LIGNE
+        CALL PLANTE(1)
+        STOP
+!
+ 302    CONTINUE
+        IF( LIGNE(1:11).EQ.'[JUNCTIONS]' ) ITYP = 1
+        IF( LIGNE(1:10).EQ.'[OUTFALLS]' ) ITYP = 2
+        IF( LIGNE(1:10).EQ.'[DIVIDERS]' ) ITYP = 3
+        IF( LIGNE(1:9).EQ.'[STORAGE]' ) ITYP = 4
+        IF( ITYP.EQ.0 ) GOTO 301
+!       ________________________________________________________________
+!       SKIP HEADER LIGNES
+!
+ 311    READ(IFIC,FMT='(A)',ERR=303) LIGNE
+        IF( LIGNE(1:2).EQ.';;' ) GOTO 311
+!       ________________________________________________________________
+!       IDENTIFY NAMES FOUND
+!
+ 321    READ(IFIC,FMT='(A)',ERR=303) LIGNE
+!
+!       FOR ONE ENTRY: PARSE NAME
         IFIN = 1
         IDEB = IFIN
 !
 !       IDENTIFY FIRST CHARACTER OF NAME
- 202    IF((LIGNE(IDEB:IDEB).EQ.' '.OR.LIGNE(IDEB:IDEB).EQ.CHAR(9))
+ 402    IF((LIGNE(IDEB:IDEB).EQ.' '.OR.LIGNE(IDEB:IDEB).EQ.CHAR(9))
      &     .AND.IDEB.LT.SIZELIGN) THEN
           IDEB = IDEB + 1
-          GOTO 202
+          GOTO 402
         ENDIF
 !       IDENTIFY LAST CHARACTER OF NAME ( TODO: USE A WHILE STATEMENT )
         IFIN = IDEB
- 203    IF( LIGNE(IFIN:IFIN).NE.' '.AND.LIGNE(IFIN:IFIN).NE.CHAR(9)
+ 403    IF( LIGNE(IFIN:IFIN).NE.' '.AND.LIGNE(IFIN:IFIN).NE.CHAR(9)
      &     .AND.IFIN.LT.SIZELIGN) THEN
           IFIN = IFIN + 1
-          GOTO 203
+          GOTO 403
         ENDIF
 !
-        IF( IDEB.EQ.IFIN ) GOTO 240  ! IDEB .EQ. IFIN .EQ. SIZELIGN
+        IF( IDEB.EQ.IFIN ) GOTO 440  ! IDEB .EQ. IFIN .EQ. SIZELIGN
 !
-        OBS_SWM(ILIN)%GEO%NAME = LIGNE(IDEB:IFIN-1)
-        READ(LIGNE(IFIN:SIZELIGN),*,ERR=154)
-     &    OBS_SWM(ILIN)%GEO%CTRLS%CTRLX,OBS_SWM(ILIN)%GEO%CTRLS%CTRLY
-        WRITE(*,131) OBS_SWM(ILIN)%GEO%NAME(1:16),
-     &    OBS_SWM(ILIN)%GEO%CTRLS%CTRLX,OBS_SWM(ILIN)%GEO%CTRLS%CTRLY
-!     __________________________________________________________________
-!     WHAT SHOULD OTHERWISE BE DONE BY READ_FIC_OBS_SETTINGS
+        DO ILIN = 1,N_CTRLJCTS
+          IF( TRIM(OBS_SWM(ILIN)%GEO%NAME).EQ.LIGNE(IDEB:IFIN-1) ) THEN
+            OBS_SWM(ILIN)%TYPE = ITYP
+          ENDIF
+        ENDDO
+
+!       THIS TEST IS AN ASSUMPTION
+        IF( LIGNE(1:1).NE.' ' ) GOTO 321
+!
+        ITYP = 0
+        GOTO 301
+!
+ 440    CONTINUE
+!
+      ENDIF ! ( IPID.EQ.0 .OR. NCSIZE.LE.1 )
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     SHARE THE INFO AND INITIALISE VALUES FOR ALL JUNCTIONS
+!
+      DO ILIN = 1,N_CTRLJCTS
+!
+!       SHARE COORDINATES AND TYPES ACROSS ALL PROCESSORS
+!
+        IF( NCSIZE.GE.1 ) THEN
+!
+          OBS_SWM(ILIN)%GEO%CTRLS%CTRLX =
+     &      P_SUM( OBS_SWM(ILIN)%GEO%CTRLS%CTRLX )
+          OBS_SWM(ILIN)%GEO%CTRLS%CTRLY =
+     &      P_SUM( OBS_SWM(ILIN)%GEO%CTRLS%CTRLY )
+!
+          OBS_SWM(ILIN)%TYPE = P_MAX( OBS_SWM(ILIN)%TYPE )
+!
+        ENDIF
+!
+!       WHAT SHOULD OTHERWISE BE DONE BY READ_FIC_OBS_SETTINGS
 !
         OBS_SWM(ILIN)%GEO%OID = ILIN
         OBS_SWM(ILIN)%GEO%OBJ = ILIN
@@ -509,94 +607,6 @@
         OBS_SWM(ILIN)%GEO%CTRLS%CTRLR = -1.D0  ! CTRL IGNORED IF (-)
 !
       ENDDO
-!
- 131  FORMAT(2X,'> ',A16,F13.2,F13.2)
-      GOTO 240
-!
- 154  CONTINUE
-      WRITE(LU,*) 'ERROR WHILE READING THE SWMM INPUT FILE'
-      WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
-      WRITE(LU,*) 'I WAS PECTING A JUNCTION NAME AND TWO VALUES'
-      WRITE(LU,*) 'GUILTY LINE:'
-      WRITE(LU,*) LIGNE
-      CALL PLANTE(1)
-      STOP
-!
- 240  CONTINUE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     PARSE THE FILE YET ANOTHER TIME TO STORE ITS JUNCTION TYPES
-!
-!     __________________________________________________________________
-!     READ THE FILE ANOTHER TIME IN FULL TO IDENTIFY TYPES
-!     ( TODO: REPLACE GOTO STATEMENTS BY WHILE STATEMENT )
-      REWIND(IFIC)
-      ITYP = 0
-!     __________________________________________________________________
-!     SKIP USELESS INFORMATION
-!
- 301  READ(IFIC,FMT='(A)',ERR=303,END=440) LIGNE
-      GOTO 302
-!
- 303  CONTINUE
-      WRITE(LU,*) 'ERROR WHILE READING THE SWMM INPUT FILE'
-      WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
-      WRITE(LU,*) 'ANY WINDOWS CARRIAGE RETURNS ON UNIX OR LINUX'
-      WRITE(LU,*) 'GUILTY LINE:'
-      WRITE(LU,*) LIGNE
-      CALL PLANTE(1)
-      STOP
-!
- 302  CONTINUE
-      IF( LIGNE(1:11).EQ.'[JUNCTIONS]' ) ITYP = 1
-      IF( LIGNE(1:10).EQ.'[OUTFALLS]' ) ITYP = 2
-      IF( LIGNE(1:10).EQ.'[DIVIDERS]' ) ITYP = 3
-      IF( LIGNE(1:9).EQ.'[STORAGE]' ) ITYP = 4
-      IF( ITYP.EQ.0 ) GOTO 301
-!     __________________________________________________________________
-!     SKIP HEADER LIGNES
-!
- 311  READ(IFIC,FMT='(A)',ERR=303) LIGNE
-      IF( LIGNE(1:2).EQ.';;' ) GOTO 311
-!     __________________________________________________________________
-!     IDENTIFY NAMES FOUND
-!
- 321  READ(IFIC,FMT='(A)',ERR=303) LIGNE
-!
-!     FOR ONE ENTRY: PARSE NAME
-      IFIN = 1
-      IDEB = IFIN
-!
-!     IDENTIFY FIRST CHARACTER OF NAME
- 402  IF((LIGNE(IDEB:IDEB).EQ.' '.OR.LIGNE(IDEB:IDEB).EQ.CHAR(9))
-     &   .AND.IDEB.LT.SIZELIGN) THEN
-        IDEB = IDEB + 1
-        GOTO 402
-      ENDIF
-!     IDENTIFY LAST CHARACTER OF NAME ( TODO: USE A WHILE STATEMENT )
-      IFIN = IDEB
- 403  IF( LIGNE(IFIN:IFIN).NE.' '.AND.LIGNE(IFIN:IFIN).NE.CHAR(9)
-     &   .AND.IFIN.LT.SIZELIGN) THEN
-        IFIN = IFIN + 1
-        GOTO 403
-      ENDIF
-!
-      IF( IDEB.EQ.IFIN ) GOTO 440  ! IDEB .EQ. IFIN .EQ. SIZELIGN
-!
-      DO ILIN = 1,N_CTRLJCTS
-        IF( TRIM(OBS_SWM(ILIN)%GEO%NAME).EQ.LIGNE(IDEB:IFIN-1) ) THEN
-          OBS_SWM(ILIN)%TYPE = ITYP
-        ENDIF
-      ENDDO
-
-!     THIS TEST IS AN ASSUMPTION
-      IF( LIGNE(1:1).NE.' ' ) GOTO 321
-!
-      ITYP = 0
-      GOTO 301
-!
- 440  CONTINUE
 !
 !----------------------------------------------------------------------
 !
@@ -643,7 +653,7 @@
 !
       I_SWM = 0
       J = 0
-      DO WHILE ( I_SWM.EQ.0 .AND. J.LE.N_CTRLJCTS )
+      DO WHILE ( I_SWM.EQ.0 .AND. J.LT.N_CTRLJCTS )
         J = J + 1
         IF( NAME(1:32).EQ.OBS_SWM(J)%GEO%NAME(1:32) ) I_SWM = J
       ENDDO
@@ -764,6 +774,8 @@
 !
       ELSE
         OBS_SWM(OID)%GEO%CTRLS%PC = 0
+        XP = 0.D0
+        YP = 0.D0
 !
       ENDIF
 !
@@ -772,23 +784,17 @@
       IF( NCSIZE.GT.1 ) THEN
         OBS_SWM(OID)%GEO%CTRLS%PC = P_MAX( OBS_SWM(OID)%GEO%CTRLS%PC )
         IF( OBS_SWM(OID)%GEO%CTRLS%PC.GT.0 ) THEN
-          OBS_SWM(OID)%GEO%CTRLS%PD = .TRUE.
           OBS_SWM(OID)%GEO%CTRLS%CTRLX = P_MAX(XP) + P_MIN(XP)
           OBS_SWM(OID)%GEO%CTRLS%CTRLY = P_MAX(YP) + P_MIN(YP)
-          OBS_SWM(OID)%GEO%CTRLS%CTRLR = 1.D-3
-        ELSE
-          OBS_SWM(OID)%GEO%CTRLS%PD = .FALSE.
         ENDIF
       ELSE
         IF( OBS_SWM(OID)%GEO%CTRLS%PC.GT.0 ) THEN
-          OBS_SWM(OID)%GEO%CTRLS%PD = .TRUE.
           OBS_SWM(OID)%GEO%CTRLS%CTRLX = XP
           OBS_SWM(OID)%GEO%CTRLS%CTRLY = YP
-          OBS_SWM(OID)%GEO%CTRLS%CTRLR = 1.D-3
-        ELSE
-          OBS_SWM(OID)%GEO%CTRLS%PD = .FALSE.
         ENDIF
       ENDIF
+      OBS_SWM(OID)%GEO%CTRLS%CTRLR = 1.D-3
+      OBS_SWM(OID)%GEO%CTRLS%PD = ( OBS_SWM(OID)%GEO%CTRLS%PC.GT.0 )
 !
 !-----------------------------------------------------------------------
 !
@@ -843,7 +849,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
       INTEGER PC,NT,JPOIN,KPOIN,IMATE
-      DOUBLE PRECISION HS,US,VS,UVS,QIJ
+      DOUBLE PRECISION HS,US,VS,UVS,QIJ, OVERFLW
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -861,7 +867,7 @@
         VS = 0.D0
       ELSE
         HS = S_SMOOTH( PC,VAR%H,NT,GEO )
-!     GIVE SWMM WATER DEPTH TO CALCULATE THE FLOWSOURCE 
+!     GIVE SWMM WATER DEPTH TO CALCULATE THE FLOWSOURCE
 !     &    + S_SMOOTH( PC,VAR%Z(1,1),NT,GEO )
         US = S_SMOOTH( PC,VAR%U,NT,GEO )
         VS = S_SMOOTH( PC,VAR%V,NT,GEO )
@@ -871,17 +877,40 @@
 !
 !     _________________________________________________________________
 !
-!       ~~~> TARGET DISCHARGE
+!     ~~~> TARGET DISCHARGE TO SWMM
       QIJ = GET_SWM_HYDRAULICS( AT,LT,GRAV,GEO%OBJ,DT,HS )
+!
+!     ~~~> TEMPORAL RELAXATION
       QIJ = T_SMOOTH( QIJ,0,'Q  ',GEO )
+!
+!     ~~~> MAXIMUM ALLOWED
+      IF( PC.EQ.0 ) THEN
+        QIJ = MIN( QIJ, OBS_PND(GEO%PONDID(1))%SUMV/DT )
+      ELSE
+        QIJ = MIN( QIJ, GEO%MATES(1)%SUMA*HS/DT )
+      ENDIF
+!
+!     ~~~> OVERFLOW DISCHARGE FROM SWMM
+      OVERFLW = 0.D0
+      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 )
+     &  OVERFLW = GET_OVERFLOW(OBS_SWM(GEO%OBJ)%SID)/(FT**3)
+      IF( NCSIZE.GE.1 ) OVERFLW = P_SUM( OVERFLW )
+!
+!     ~~~> FINAL RETURN DISCHARGE TO SWMM
+      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+        CALL SET_INFLOW( OBS_SWM(GEO%OBJ)%SID,QIJ*(FT**3) )
+      ENDIF
+!
+!     ~~~> FINAL DISCHARGE TO TELEMAC
+      QIJ = OVERFLW - QIJ
       IF( ABS(QIJ).LT.1.D-13 ) RETURN
 !
 !     _________________________________________________________________
 !
-!       ~~~> APPLY CHANGES TO THE CONTINUITY SOURCE TERMS
+!     ~~~> APPLY CHANGES TO THE CONTINUITY SOURCE TERMS
       IF( PC.EQ.0 ) THEN
         OBS_PND(GEO%PONDID(1))%SUMV =
-     &    OBS_PND(GEO%PONDID(1))%SUMV - QIJ*DT
+     &    OBS_PND(GEO%PONDID(1))%SUMV + QIJ*DT
       ELSE
         DO KPOIN = 1,GEO%MATES(1)%DIMS
           IMATE = GEO%MATES(1)%S(KPOIN)
@@ -894,9 +923,9 @@
 !
 !     _________________________________________________________________
 !
-!       ~~~> APPLY CHANGES TO THE MOMENTUM SOURCE TERMS
+!     ~~~> APPLY CHANGES TO THE MOMENTUM SOURCE TERMS
 !
-!       ~~~> SUMS UP FOR WRITE UP
+!     ~~~> SUMS UP FOR WRITE UP
 !
       IF( ENTET ) THEN
         WRITE(LU,4020) GEO%NAME(1:8),QIJ

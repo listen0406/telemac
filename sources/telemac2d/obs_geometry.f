@@ -830,11 +830,11 @@
 !     - CHECK IF THE NEAREST KNOWN NODE IS WITHIN A POND
       IF( O%CTRLS%PC.GT.0 ) THEN
 !
-!     ~~~> YOU NEED TO FIN ONLY ONE NODE ON ONE PROCESSOR
+!     ~~~> YOU NEED TO FIND ONLY ONE NODE ON ONE PROCESSOR
         DO IPOIN = 1,MESH%NPOIN
           DIST = SQRT( ( MESH%X%R(IPOIN)-O%CTRLS%CTRLX )**2 +
      &               ( MESH%Y%R(IPOIN)-O%CTRLS%CTRLY )**2 )
-          IF( DIST.LE.1.D-13 .AND. O%CTRLS%PC.EQ.IPOIN  ) THEN
+          IF( DIST.LE.1.D-13 .AND. O%CTRLS%PC.EQ.IPOIN ) THEN
             IF( MSK_PND%I(IPOIN).NE.0 ) THEN
               O%PONDID(1) = -MSK_PND%I(IPOIN)
             ELSE
@@ -905,6 +905,7 @@
         ENDIF
 !
       ENDIF ! ( O%CTRLS%PC )
+      O%CTRLS%PC = 0
 !
 !     _________________________________________________________________
 !     SECOND PASS:
@@ -1642,6 +1643,25 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+!     NOW TO RELAX WITH A QUICK NUMBER 5
+!
+      O%N1LAX = 1
+      O%N2LAX = 5
+      ALLOCATE(O%RELAX(O%N1LAX,O%N2LAX))
+      O%RELAX(1,1)%CLAX = 'Q  '
+      O%RELAX(1,2)%CLAX = 'H  '
+      O%RELAX(1,3)%CLAX = 'U  '
+      O%RELAX(1,4)%CLAX = 'V  '
+      O%RELAX(1,5)%CLAX = 'L  '
+      DO I = 1,O%N2LAX
+        O%RELAX(1,I)%NLAX = MAX( 1,O%NLAX )
+        O%RELAX(1,I)%ALAX = O%ALAX
+        ALLOCATE(O%RELAX(1,I)%VLAX(O%RELAX(1,I)%NLAX))
+        O%RELAX(1,I)%VLAX = 0.D0
+      ENDDO
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
 !     SET LIST OF NODE NUMBERS, SORT THEM AND REMOVE DUPLICATES
 !
 !     _________________________________________________________________
@@ -1780,25 +1800,6 @@
         ENDDO
 !
       ENDIF
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     NOW TO RELAX WITH A QUICK NUMBER 5
-!
-      O%N1LAX = 1
-      O%N2LAX = 5
-      ALLOCATE(O%RELAX(O%N1LAX,O%N2LAX))
-      O%RELAX(1,1)%CLAX = 'Q  '
-      O%RELAX(1,2)%CLAX = 'H  '
-      O%RELAX(1,3)%CLAX = 'U  '
-      O%RELAX(1,4)%CLAX = 'V  '
-      O%RELAX(1,5)%CLAX = 'L  '
-      DO I = 1,O%N2LAX
-        O%RELAX(1,I)%NLAX = MAX( 1,O%NLAX )
-        O%RELAX(1,I)%ALAX = O%ALAX
-        ALLOCATE(O%RELAX(1,I)%VLAX(O%RELAX(1,I)%NLAX))
-        O%RELAX(1,I)%VLAX = 0.D0
-      ENDDO
 !
 !----------------------------------------------------------------------
 !

@@ -49,8 +49,10 @@
       USE INTERFACE_STBTEL
       USE INTERFACE_KHIONE
       USE INTERFACE_TOMAWAC
+#if defined HAVE_SWMM
       USE, INTRINSIC :: ISO_C_BINDING
       USE INTERFACE_SWMM
+#endif
       USE DECLARATIONS_SPECIAL
       USE COUPLE_MOD
 !
@@ -368,19 +370,24 @@
         CALL CONFIG_CODE(5)
         CALL BIEF_CLOSE_FILES(ICE_FILES,MAXLU_ICE,.FALSE.)
       ENDIF
-#if defined HAVE_SWMM
       IF(INCLUS(COUPLING,'SWMM')) THEN
+#if defined HAVE_SWMM
         IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
           CALL SWMM_END()
           CALL SWMM_REPORT()
           CALL SWMM_CLOSE()
         ENDIF
-      ENDIF
+#else
+        WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
+        WRITE(LU,*) '    THE LIBRARY SWMM IS CALLED FOR BUT HAVE_SWMM'
+        WRITE(LU,*) '    HAS NOT BEEN INCLUDED IN THE COMPILATION'
+        CALL PLANTE(1)
 #endif
+      ENDIF
 
       CALL DEALL_TELEMAC2D(.TRUE.)
       CALL DEALL_BIEF
-!     
+!
 !-----------------------------------------------------------------------
 !
 #if defined COMPAD
