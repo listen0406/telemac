@@ -171,10 +171,16 @@ temperature field (less diffusion):
 The extra cost for CPU time is very moderate for this test-case compared to the
 PSI-type MURD scheme.
 
+Using \telkey{TIDAL FLATS} = YES (default choice) improves mass conservation
+(water depth + tracer, for water depth up to machine accuracy).
+
 Setting the 3 keywords \telkey{IMPLICITATION FOR DEPTH} and
 \telkey{IMPLICITATION FOR VELOCITIES}, \telkey{TREATMENT OF NEGATIVE DEPTHS} to
 their default values (0.55 ; 0.55 ; 2) does not significantly change the results
 and does not significantly increase CPU time.
+
+Using \telkey{PRECONDITIONING FOR DIFFUSION OF VELOCITIES} = 34 = 2 $\times$ 17
+improves the efficiency to solve the diffusion of velocities.
 
 \section{Initial results (from Lamia Abbas's post-doctoral)}
 

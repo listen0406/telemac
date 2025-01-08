@@ -1,8 +1,3 @@
-/----------------------------------------------------------------------
-/                        TELEMAC-3D CALCULATION
-/----------------------------------------------------------------------
-/                        SOFTWARE ENVIRONMENT
-/----------------------------------------------------------------------
 FORTRAN FILE             : 'user_fortran'
 BOUNDARY CONDITIONS FILE : geo_bump_static.cli
 GEOMETRY FILE            : geo_bump_static.slf
@@ -28,8 +23,6 @@ NUMBER OF HORIZONTAL LEVELS        : 40
 /----------------------------------------------------------------------
 /                        NUMERICAL OPTIONS
 /----------------------------------------------------------------------
-TIDAL FLATS : NO
-
 MASS-BALANCE : YES
 /CONSTANT VISCOSITY
 VERTICAL TURBULENCE MODEL : 1
@@ -39,6 +32,7 @@ COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES   : 0.003
 SCHEME FOR ADVECTION OF VELOCITIES                 : 4
 
 ACCURACY FOR DIFFUSION OF VELOCITIES : 1.E-8
+PRECONDITIONING FOR DIFFUSION OF VELOCITIES = 34
 ACCURACY FOR PPE                     : 1.E-6
 /----------------------------------------------------------------------
 /                        PHYSICAL OPTIONS
