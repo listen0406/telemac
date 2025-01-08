@@ -24,8 +24,6 @@ NUMBER OF HORIZONTAL LEVELS        : 40
 /----------------------------------------------------------------------
 /                        NUMERICAL OPTIONS
 /----------------------------------------------------------------------
-TIDAL FLATS : NO
-
 MASS-BALANCE : YES
 /CONSTANT VISCOSITY
 VERTICAL TURBULENCE MODEL : 1
@@ -35,9 +33,12 @@ COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES   : 0.01
 SCHEME FOR ADVECTION OF VELOCITIES                 : 1
 
 ACCURACY FOR DIFFUSION OF VELOCITIES : 1.E-8
-ACCURACY FOR PPE = 1.E-7
 PRECONDITIONING FOR DIFFUSION OF VELOCITIES = 34
+/
+SOLVER FOR PPE = 1
 PRECONDITIONING FOR PPE = 34
+/
+MASS-LUMPING FOR DEPTH      = 1.
 /----------------------------------------------------------------------
 /                        PHYSICAL OPTIONS
 /----------------------------------------------------------------------
@@ -64,11 +65,6 @@ COEFFICIENT OF WIND INFLUENCE : 1.25E-6
 WIND VELOCITY ALONG X         : 10.
 WIND VELOCITY ALONG Y         :  0.
 /----------------------------------------------------------------------
-/
-/ DEFAULT VALUES UNTIL V8P0 KEPT FOR NON REGRESSION
-SOLVER FOR PROPAGATION = 1
-ACCURACY FOR PROPAGATION = 1.E-6
-SOLVER FOR PPE = 1
 /
 / DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
 COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED = NO

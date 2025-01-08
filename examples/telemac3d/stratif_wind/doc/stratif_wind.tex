@@ -132,7 +132,7 @@ and \telkey{ACCURACY FOR PPE} was set to 10$^{-4}$ (default value until release
 
 \subsubsection{Improved numerical parameters since 2015}
 To greatly improve the results (less diffusion for temperature field),
-the \telkey{ACCURACY FOR PPE} has to be decreased (from 10$^{-4}$ to 10$^{-7}$
+the \telkey{ACCURACY FOR PPE} has to be decreased (from 10$^{-4}$ to 10$^{-8}$
 e.g.).
 It also enables to decrease the differences between sequential and parallel
 runs, in particular for temperature.
@@ -147,6 +147,9 @@ temperature field:
 \telkey{SCHEME OPTION FOR ADVECTION OF TRACERS} = 2.
 The extra cost for CPU time is very moderate for this test-case compared to the
 PSI-type MURD scheme.
+
+Using \telkey{TIDAL FLATS} = YES (default choice) improves mass conservation
+(water depth up to machine accuracy, but only a little bit for temperature).
 
 Setting the 3 keywords \telkey{IMPLICITATION FOR DEPTH} and
 \telkey{IMPLICITATION FOR VELOCITIES}, \telkey{MASS-LUMPING FOR DEPTH} to their
