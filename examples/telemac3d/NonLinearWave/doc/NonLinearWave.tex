@@ -60,6 +60,13 @@ accurate.
 
 The time step is 0.0025~s for a simulated period of 33~s.
 
+Default solver for propagation GMRES (= 7) is used (rather than old choice
+conjugate residual = 2 or conjugate gradient = 1) as quite more efficient.
+It enables to set the accuracy for propagation to its default value (10$^{-8}$).
+Residual conjugate (= 2) is chosen to solve PPE which is more efficient here
+compared to GMRES (= 7) or conjugate gradient (= 1), but accuracy for PPE is to
+be set to 10$^{-6}$.
+
 \subsection{Physical parameters}
 
 No diffusion is considered.
