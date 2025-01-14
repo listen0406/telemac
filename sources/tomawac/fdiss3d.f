@@ -13,7 +13,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY: FREQ, DFREQ, SINTET, COSTET, 
-     &                                BETABR, DEUPI 
+     &                                DEUPI, DISSIP_BREAK,
+     &                                TRA40,TRA41,STRA42        
       USE INTERFACE_TOMAWAC, EX_FDISS3D => FDISS3D
     
       IMPLICIT NONE
@@ -32,24 +33,43 @@
       INTEGER  JP    , JF    , IP
       DOUBLE PRECISION SIGMA
       DOUBLE PRECISION DTETAR, AUX1
+      DOUBLE PRECISION, POINTER :: TMP(:),TMPX(:),TMPY(:)
+      DOUBLE PRECISION, PARAMETER :: EPS =1.D-9
+      
+      IF (NF*NDIRE.LT.3) THEN
+        WRITE(LU,*) 'NOT ENOUGH MEMORY IN FDISS3D'
+        CALL PLANTE(1)
+      ENDIF
+      TMP =>TRA40(1:NPOIN2)
+      TMPX=>TRA41(1:NPOIN2)
+      TMPY=>STRA42%R(1:NPOIN2)
 !
       DTETAR=DEUPI/DBLE(NDIRE)
       DO IP=1,NPOIN2
-        FDX(IP) = 0.D0
-        FDY(IP) = 0.D0
+        TMPX(IP) = 0.D0
+        TMPY(IP) = 0.D0
+        TMP (IP) = 0.D0
       ENDDO
+      !DETERMINE SPECTRAL WEIGHTING FACTORS
       DO JF=1,NF
         SIGMA=DEUPI*FREQ(JF)
         AUX1=DFREQ(JF)*DTETAR        
         DO JP=1,NDIRE
           DO IP=1,NPOIN2
-            FDX(IP)=FDX(IP)+((XK(IP,JF)/SIGMA)*SINTET(JP)
-     & *BETABR(IP)*FS(IP,JP,JF))*AUX1
-            FDY(IP)=FDY(IP)+((XK(IP,JF)/SIGMA)*COSTET(JP)
-     & *BETABR(IP)*FS(IP,JP,JF))*AUX1
+            TMPX(IP)=TMPX(IP)+(XK(IP,JF)/SIGMA)*SINTET(JP)*
+     &          FS(IP,JP,JF)*AUX1
+            TMPY(IP)=TMPY(IP)+(XK(IP,JF)/SIGMA)*COSTET(JP)*
+     &          FS(IP,JP,JF)*AUX1
+            TMP(IP) =TMP(IP)+FS(IP,JP,JF)*AUX1
           ENDDO
         ENDDO
       ENDDO
+      !CALCULATE THE FORCE
+      !MAY THE FORCE BE WITH YOU
+      DO IP=1,NPOIN2
+        FDX(IP)=TMPX(IP)*DISSIP_BREAK%R(IP)/MAX(TMP(IP),EPS)
+        FDY(IP)=TMPY(IP)*DISSIP_BREAK%R(IP)/MAX(TMP(IP),EPS)
+      ENDDO      
 
       RETURN
       END
