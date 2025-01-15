@@ -64,7 +64,8 @@
      & (STRIA.GT.0.AND.STRIA.LT.10).OR.
      &  VEGETATION.OR.POROUS).AND..NOT.PROINF).OR.(SDSCU.EQ.2)
       SECOND_LOOP = .NOT.PROINF.AND.
-     &  (SBREK.EQ.10.OR.STRIA.EQ.10.OR.SDSCU.EQ.20)
+     &  (SBREK.EQ.10.OR.SBREK.EQ.20.OR.SBREK.EQ.40.OR.
+     &    STRIA.EQ.10.OR.SDSCU.EQ.20)
 
       IF(FIRST_LOOP) THEN
 !
@@ -151,7 +152,8 @@
      &( TSTOT , F     ,TAUX3,VARIAN, NF    , NDIRE , NPOIN2, DTN)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK4'
 !
-          ELSEIF((SBREK.NE.0).AND.(SBREK.NE.10)) THEN
+          ELSEIF((SBREK.NE.0) .AND.(SBREK.NE.10).AND.
+     &           (SBREK.NE.20).AND.(SBREK.NE.40)) THEN
             WRITE(LU,*) 'BREAKING FORMULATION NOT PROGRAMMED: ',
      &                     SBREK
             CALL PLANTE(1)
@@ -268,9 +270,9 @@
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QDSCUR20'
         ENDIF
 
-!newer battjes-jansen
+!newer wave breaking
 
-        IF(SBREK.EQ.10) THEN
+        IF(SBREK.GE.10) THEN
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE BREAKFREQ'
           CALL BREAKFREQ (F   ,  NF   , NDIRE, NPOIN2, TAUX3)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE BREAKFREQ'
@@ -279,11 +281,24 @@
           CALL TOTNRJ(VARIAN, F, NF, NDIRE, NPOIN2)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE TOTNRJ'
 
-          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK10'
-          CALL QBREK10 (F, TAUX3 ,VARIAN,
+          IF(SBREK.EQ.10) THEN      
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK10'
+            CALL QBREK10 (F, TAUX3 ,VARIAN,
      &             NF , NDIRE , NPOIN2, DT)
-          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK10'
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK10'
+          ELSEIF(SBREK.EQ.20) THEN      
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK20'
+            CALL QBREK20 (F, TAUX3 ,VARIAN,
+     &             NF , NDIRE , NPOIN2, DT)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK20'
+          ELSEIF(SBREK.EQ.40) THEN      
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK40'
+            CALL QBREK40 (F, TAUX3 ,VARIAN,
+     &             NF , NDIRE , NPOIN2, DT)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK40'
+          ENDIF
         ENDIF
+      
 
 !
 !======================================================================

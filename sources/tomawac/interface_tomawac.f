@@ -1007,6 +1007,32 @@
       DOUBLE PRECISION, INTENT(IN)   :: DT
         END SUBROUTINE
       END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE QBREK20(F,FCAR,VARIAN,NF,NDIRE,NPOIN2,DT)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)            :: NF, NDIRE, NPOIN2
+      DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2),FCAR(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)   :: DT
+        END SUBROUTINE
+      END INTERFACE
+
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE QBREK40(F,FCAR,VARIAN,NF,NDIRE,NPOIN2,DT)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)            :: NF, NDIRE, NPOIN2
+      DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2),FCAR(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)   :: DT
+        END SUBROUTINE
+      END INTERFACE
+
 
 !
 !-----------------------------------------------------------------------
