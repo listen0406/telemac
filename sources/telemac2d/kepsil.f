@@ -536,9 +536,9 @@
 !***********************************************************************
 !OB D
       CALL SOLVE(AK,MAK,SMK,TB,SLVK ,INFOKE,MESH,TM1,LABEL=11,
-&           LUFILE=T2D_FILES(T2DMUM)%LU)
+     &           LUFILE=T2D_FILES(T2DMUM)%LU)
       CALL SOLVE(EP,MAE,SME,TB,SLVEP,INFOKE,MESH,TM1,LABEL=12,
-&           LUFILE=T2D_FILES(T2DMUM)%LU)
+     &           LUFILE=T2D_FILES(T2DMUM)%LU)
 !OB F
 !***********************************************************************
 !     CLIPS SMALL VALUES                                               *
