@@ -1010,8 +1010,9 @@
 !-----------------------------------------------------------------------
 !
 !brief
-!
-      INTEGER, PARAMETER :: MAXLU_ART = 46
+!OB D
+      INTEGER, PARAMETER :: MAXLU_ART = 47
+!OB F
 !brief NAME OF THE GEOMETRY FILE
 ! nom du fichier de geometrie
       INTEGER, TARGET :: ARTGEO
@@ -1060,6 +1061,11 @@
 !brief NAME OF THE TOMAWAC LIQUID BOUNDARY FILE
 ! nom du fichier de frontieres liquides global
       INTEGER :: WACLQD
+!OB D
+!brief NAME OF THE MUMPS STEERING FILE
+! nom du fichier de parametres pour MUMPS
+      INTEGER :: ARTMUM
+!OB F
 !brief
 !
       TYPE(BIEF_FILE), TARGET :: ART_FILES(MAXLU_ART)

@@ -24,6 +24,12 @@
 !
       USE BIEF_DEF
       IMPLICIT NONE
+!OB D
+#if defined HAVE_MUMPS
+      INCLUDE 'smumps_struc.h'
+      INCLUDE 'dmumps_struc.h'
+#endif
+!OB F
 !----------------------------------------------------------------------
 !
 ! 1./ INTEGER VALUES TO DESCRIBE BOUNDARY CONDITIONS:
@@ -351,12 +357,23 @@
 !     KEYWORD INITIALISED TO FALSE (MAY BE MODIFIED BY KEYWORDS)
 !
       LOGICAL :: CHECK_MESH = .FALSE.
-!
-!-----------------------------------------------------------------------
-!
       INTEGER :: GRACJG_CNT = 0
-
-      SAVE
+!OB D
+! 8./ USING THE MUMPS LINEAR SOLVER (SOLVE_MUMPS_PAR.F)
+#if defined HAVE_MUMPS
+      INTEGER :: NMXINS
+      PARAMETER (NMXINS=50)
+      TYPE (SMUMPS_STRUC) , TARGET :: SMPS(NMXINS)
+      TYPE(SMUMPS_STRUC), POINTER :: MUMPS_PARS => NULL()
+      TYPE (DMUMPS_STRUC) , TARGET :: DMPS(NMXINS)
+      TYPE(DMUMPS_STRUC), POINTER :: MUMPS_PARD => NULL()
+      INTEGER :: SMPS_DIM(NMXINS,4), DMPS_DIM(NMXINS,4)
+!
+      COMMON /MUMPSS/ SMPS
+      COMMON /MUMPSD/ DMPS
+      COMMON /MUMPSI/ SMPS_DIM, DMPS_DIM
+#endif
+!OB F
 !
 !-----------------------------------------------------------------------
 !

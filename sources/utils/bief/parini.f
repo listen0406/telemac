@@ -124,7 +124,8 @@
             DO J=2,NBMAXNSHARE
               IF(NACHB(J,I).EQ.IL) THEN
                 IF(IZH.GT.NBMAXDSHARE) THEN
-                  WRITE(LU,*) 'PARINI: NBMAXDSHARE TOO SMALL'
+                  WRITE(LU,*) 'PARINI: NBMAXDSHARE TOO SMALL',IZH,'>',
+     &                         NBMAXDSHARE
                   CALL PLANTE(1)
                   STOP
                 ENDIF
@@ -155,7 +156,8 @@
             DO J=2,NBMAXNSHARE
               IF(NACHB(J,I).EQ.IL) THEN
                 IF(IZH.GT.NBMAXDSHARE) THEN
-                  WRITE(LU,*) 'PARINI: NBMAXDSHARE TOO SMALL'
+                  WRITE(LU,*) 'PARINI: NBMAXDSHARE TOO SMALL',IZH,'>',
+     &                         NBMAXDSHARE
                   CALL PLANTE(1)
                   STOP
                 ENDIF

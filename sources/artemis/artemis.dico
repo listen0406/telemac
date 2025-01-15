@@ -455,6 +455,29 @@ AIDE1 = '
 Defines the dimension of the Krylov space when using
 the solver 7 (GMRES).'
 
+//OB D
+NOM = 'FICHIER DES PARAMETRES MUMPS'
+NOM1 = 'MUMPS STEERING FILE'
+TYPE = STRING
+INDEX = 11
+TAILLE = 1
+SUBMIT = 'ARTMUM-READ;ARTMUM;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'ART\_FILES(ARTMUM)\%NAME'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'INFO SOLVEUR';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'SOLVER INFO';''
+NIVEAU = 2
+AIDE =
+'Fichier contenant les parametres pour MUMPS. Utilise avec
+\telkey{SOLVER FOR...} = 9.'
+AIDE1 =
+'File containing parameters for MUMPS. Use in combination with
+\telkey{SOLVER FOR...} = 9.'
+//OB F
+
 NOM = 'PERIODE DE PIC'
 NOM1 = 'PEAK PERIOD'
 TYPE = REAL

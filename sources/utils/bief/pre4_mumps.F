@@ -1,11 +1,11 @@
 !                   *********************
                     SUBROUTINE PRE4_MUMPS
 !                   *********************
-!
+!OB D
      &(NPOIN,NSEGB,GLOSEGB,DAB1,DAB2,DAB3,DAB4,XAB1,XAB2,XAB3,XAB4,
      & XX1,XX2,CVB1,CVB2,TYPEXT1,TYPEXT2,TYPEXT3,TYPEXT4,
-     & KNOLG,NPOIN_TOT)
-!
+     & KNOLG,NPOIN_TOT,LABEL,LUFILE2)
+!OB F
 !***********************************************************************
 ! MUMPSVOID   V7P1
 !***********************************************************************
@@ -63,6 +63,10 @@
 !| XAB3           |---|
 !| XAB4           |---|
 !| XX1,XX2        |<--| SOLUTIONS
+!OB D
+!| LABEL          |-->| INTEGER TO CHARACTERIZE THE LINEAR SYSTEM
+!| LUFILE2        |-->| LOGICAL UNIT FOR FILE MUMPS.PARAM
+!OB F
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC, ONLY : GLOSEG4_P4M,XA_P4M,DA_P4M,
@@ -71,12 +75,15 @@
      &                                 SIZE_XINC_P4M,SIZE_GLOSEG4_P4M
       USE BIEF
 !
+!     PARALLEL SOLVING USING MUMPS
+      USE DECLARATIONS_PARALLEL, ONLY : COMM
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      INTEGER, INTENT(IN) :: NPOIN,NSEGB,NPOIN_TOT
+!OB D
+      INTEGER, INTENT(IN) :: NPOIN,NSEGB,NPOIN_TOT,LABEL,LUFILE2
+!OB F
       INTEGER, INTENT(IN) :: GLOSEGB(NSEGB*2),KNOLG(*)
       DOUBLE PRECISION, INTENT(IN)    :: DAB1(NPOIN),DAB2(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: DAB3(NPOIN),DAB4(NPOIN)
@@ -88,7 +95,8 @@
       CHARACTER(LEN=1), INTENT(IN)    :: TYPEXT3,TYPEXT4
 !
 #if defined HAVE_MUMPS
-      INTEGER NPBLK,NSEGBLK,I
+      INTEGER :: NPBLK,NSEGBLK,I
+!
 !
 !-----------------------------------------------------------------------
 !
@@ -157,13 +165,11 @@
 !
 !     3. RESOLUTION : APPEL A MUMPS
 !     =============================
-!
-
-!
+!OB D
       CALL SOLVE_MUMPS_PAR(NPBLK,NSEGBLK,GLOSEG4_P4M,NSEGBLK,DA_P4M,
      &                     XA_P4M,XINC_P4M,RHS_P4M,'Q',KNOLG,
-     &                     NPOIN_TOT)
-!
+     &                     NPOIN_TOT,2,LABEL,LUFILE2)
+!OB F
 !     4. RECUPERATION DES INCONNUES
 !     =============================
 !

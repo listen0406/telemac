@@ -346,7 +346,9 @@
      &                                 ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF,
      &                                 KDDL
       USE DECLARATIONS_TELEMAC2D, ONLY : TYPSEUIL,IT1,IT2,TB2,NCO_DIST,
-     &                                   NSP_DIST,DEBU,TROUVE
+!OB D
+     &    NSP_DIST,DEBU,TROUVE,T2D_FILES,T2DMUM
+!OB F
       USE DECLARATIONS_TELEMAC, ONLY : MODASS
 !
       USE INTERFACE_TELEMAC2D, EX_PROPAG => PROPAG
@@ -881,7 +883,9 @@
      &              RAIN,PLUIE,0.D0,OPTADV_VI,TB,13,BM1S,TB2,NCO_DIST,
      &              NSP_DIST,
      &              YAFLULIM,FLULIM%R,YAFLULIMEBE,
-     &              FLULIMEBE%R,SLVPRO)
+!OB D
+     &              FLULIMEBE%R,SLVPRO,T2D_FILES(T2DMUM)%LU)
+!OB F
         CALL CVTRVF(T2,VN,S,H,HN,
      &              HPROP,UCONV,VCONV,S,S,
      &              1,FV,S,.FALSE.,S,.FALSE.,VBOR,MASK,MESH,
@@ -892,7 +896,9 @@
      &              RAIN,PLUIE,0.D0,OPTADV_VI,TB,13,BM1S,TB2,NCO_DIST,
      &              NSP_DIST,
      &              YAFLULIM,FLULIM%R,YAFLULIMEBE,
-     &              FLULIMEBE%R,SLVPRO)
+!OB D
+     &              FLULIMEBE%R,SLVPRO,T2D_FILES(T2DMUM)%LU)
+!OB F
         IF(IELMU.NE.11) THEN
           CALL CHGDIS(T1,DISCLIN,IELMU,MESH)
           CALL CHGDIS(T2,DISCLIN,IELMU,MESH)
@@ -1634,7 +1640,10 @@
 #if defined COMPAD
         CALL AD_SOLVE(UNK,MAT,RHS,TB,SLVPRO,INFOGR,MESH,TM1)
 #else
-        CALL SOLVE(UNK,MAT,RHS,TB,SLVPRO,INFOGR,MESH,TM1)
+!OB D
+        CALL SOLVE(UNK,MAT,RHS,TB,SLVPRO,INFOGR,MESH,TM1,LABEL=14,
+     &             LUFILE=T2D_FILES(T2DMUM)%LU)
+!OB F
 #endif
 !
       ELSEIF(SOLSYS.EQ.2) THEN
@@ -1654,7 +1663,10 @@
 #if defined COMPAD
         CALL AD_SOLVE(DH,AM1,CV1,TB,SLVPRO,INFOGR,MESH,TM1)
 #else
-        CALL SOLVE(DH,AM1,CV1,TB,SLVPRO,INFOGR,MESH,TM1)
+!OB D
+        CALL SOLVE(DH,AM1,CV1,TB,SLVPRO,INFOGR,MESH,TM1,LABEL=15,
+     &             LUFILE=T2D_FILES(T2DMUM)%LU)
+!OB F
 #endif
 !
         NELEM=MESH%NELEM

@@ -52,7 +52,7 @@
       INTEGER, PARAMETER :: NBMAXNSHARE =  10
 !     FOR A DOMAIN, MAXIMUM NUMBER OF DOMAIN NEIGHBOURS/2
 !     BE CAREFUL: VARIABLE USED IN PARTEL.F TOO
-      INTEGER, PARAMETER :: NBMAXDSHARE = 80
+      INTEGER, PARAMETER :: NBMAXDSHARE = 80 !80
 !
 !=======================================================================
 !
