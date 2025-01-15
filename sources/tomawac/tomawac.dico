@@ -682,13 +682,17 @@ CHOIX = '0="Pas de deferlement"';
 '2="Dissipation selon Thornton et Guza (1983)"';
 '3="Dissipation selon Roelvink (1993)"';
 '4="Dissipation selon Izumiya et Horikawa (1984)"';
-'10="Dissipation implicite selon Battjes et Janssen (1978)"'
+'10="Dissipation rapide selon Battjes et Janssen (1978)"';
+'20="Dissipation rapide selon Thornton et Guza (1983)"';
+'40="Dissipation rapide selon Izumiya et Horikawa (1984)"'
 CHOIX1 = '0="No breaking"';
 '1="Dissipation in accordance with Battjes et Janssen (1978)"';
 '2="Dissipation in accordance with Thornton et Guza (1983)"';
 '3="Dissipation in accordance with Roelvink (1993)"';
 '4="Dissipation in accordance with Izumiya et Horikawa (1984)"';
-'10="Implicit dissipation in accordance with Battjes et Janssen (1978)"'
+'10="Fast dissipation in accordance with Battjes et Janssen (1978)"';
+'20="Fast dissipation in accordance with Thornton et Guza (1983)"';
+'40="Fast dissipation in accordance with Izumiya et Horikawa (1984)"'
 RUBRIQUE =
 'TERMES SOURCES';'DEFERLEMENT'
 RUBRIQUE1 =
@@ -702,6 +706,8 @@ par deferlement du a la bathymetrie :
  3 : Modele de Roelvink (1993).
  4 : Modele de Izumiya et Horikawa (1984).
 10 : Modele de Battjes et Janssen (1978).
+20 : Modele de Thornton et Guza  (1983).
+40 : Modele de Izumiya et Horikawa (1984).
 **Mots-cles associes :**
 NOMBRE DE SOUS-PAS DE TEMPS POUR LE DEFERLEMENT
 DEFERLEMENT 1 (BJ) MODE DE CALCUL DE QB
@@ -732,6 +738,8 @@ breaking dissipation source term :
 \item 3 : Roelvink model (1993).
 \item 4 : Izumiya and Horikawa model (1984).
 \item 10 : Implicit Battjes and Janssen model (1978).
+\item 20 : Implicit Thornton and Guza model (1983).
+\item 40 : Implicit Izumiya and Horikawa model (1984).
 \end{itemize}
  \begin{CommentBlock}{Related keywords}
 NUMBER OF BREAKING TIME STEPS\\
