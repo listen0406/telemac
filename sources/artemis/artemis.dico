@@ -455,7 +455,6 @@ AIDE1 = '
 Defines the dimension of the Krylov space when using
 the solver 7 (GMRES).'
 
-//OB D
 NOM = 'FICHIER DES PARAMETRES MUMPS'
 NOM1 = 'MUMPS STEERING FILE'
 TYPE = STRING
@@ -476,7 +475,6 @@ AIDE =
 AIDE1 =
 'File containing parameters for MUMPS. Use in combination with
 \telkey{SOLVER FOR...} = 9.'
-//OB F
 
 NOM = 'PERIODE DE PIC'
 NOM1 = 'PEAK PERIOD'

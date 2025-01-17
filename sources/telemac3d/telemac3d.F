@@ -2372,6 +2372,29 @@
       CALL AD_TELEMAC3D_END
 #endif
 !
+! CLEANING OF ALL MUMPS OCCURENCES: SHOULD BE IN DEALL_BIEF BUT IT CAN'T
+! BECAUSE WE NEED MPI_FINALIZE IS NOT ALREADT DONE.
+#if defined HAVE_MUMPS
+        IF (LSIMPLE) THEN
+          DO K=1,NMXINS
+            IF (SMPS_DIM(K,1).NE.-999) THEN
+              WRITE(LU,*)'DESTROY MUMPS SIMPLE OCCURENCE N',K
+              MUMPS_PARS=>SMPS(K)
+              MUMPS_PARS%JOB = -4
+              CALL SMUMPS(MUMPS_PARS)
+            ENDIF
+          ENDDO
+        ELSE
+          DO K=1,NMXINS
+            IF (DMPS_DIM(K,1).NE.-999) THEN
+              WRITE(LU,*)'DESTROY MUMPS DOUBLE OCCURENCE N',K
+              MUMPS_PARD=>DMPS(K)
+              MUMPS_PARD%JOB = -4
+              CALL DMUMPS(MUMPS_PARD)
+            ENDIF
+          ENDDO
+        ENDIF
+#endif
       RETURN
       END
 

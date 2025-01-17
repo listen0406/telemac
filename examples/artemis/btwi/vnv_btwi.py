@@ -33,14 +33,39 @@ class VnvStudy(AbstractVnvStudy):
         cas = TelemacCas('art_btwi.cas', get_dico('artemis'))
         cas.set('PARALLEL PROCESSORS', 4)
         cas.set('SOLVER', 9)
-
-
         self.add_study('vnv_2',
                        'artemis',
                        'art_btwi_par.cas',
                        cas=cas)
-
         del cas
+        cas = TelemacCas('art_btwi.cas', get_dico('artemis'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('SOLVER', 9)
+        cas.set('MUMPS STEERING FILE','mumps1.param')
+        self.add_study('vnv_3',
+                       'artemis',
+                       'art_btwi_par.cas',
+                       cas=cas)
+        del cas
+        cas = TelemacCas('art_btwi.cas', get_dico('artemis'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('SOLVER', 9)
+        cas.set('MUMPS STEERING FILE','mumps2.param')
+        self.add_study('vnv_4',
+                       'artemis',
+                       'art_btwi_par.cas',
+                       cas=cas)
+        del cas
+        cas = TelemacCas('art_btwi.cas', get_dico('artemis'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('SOLVER', 9)
+        cas.set('MUMPS STEERING FILE','mumps3.param')
+        self.add_study('vnv_5',
+                       'artemis',
+                       'art_btwi_par.cas',
+                       cas=cas)
+        del cas
+
 
     def _check_results(self):
         """
@@ -62,6 +87,21 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2:ARTRES',
                             eps=[1.e-12])
 
+        # Comparison between MUMPS std with and without param file.
+        self.check_epsilons('vnv_3:ARTRES',
+                            'vnv_2:ARTRES',
+                            eps=[1.e-12])
+
+        # Comparison between MUMPS std and 
+        # MUMPS optimized with and without posttreatment.
+        self.check_epsilons('vnv_4:ARTRES',
+                            'vnv_2:ARTRES',
+                            eps=[1.e-8])
+
+        # The same + single precision and static pivoting
+        self.check_epsilons('vnv_5:ARTRES',
+                            'vnv_2:ARTRES',
+                            eps=[1.e-2])
 
     def _post(self):
         """

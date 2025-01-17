@@ -129,9 +129,7 @@
 !     &        ')  ::  not requested'
 !
 !       0.1 SOLVE ORIGINAL SYSTEM
-!OB D
         CALL SOLVE(X,A,B,TB,CFG,INFOGR,MESH,AUX,LABEL=17)
-!OB F
         RETURN
 !
       ENDIF
@@ -195,9 +193,7 @@
 !-----------------------------------------------------------------------
 !
 !     COMPUTE PRIMAL SOLUTION
-!OB D
       CALL SOLVE(XS,A0,B0,TB,CFG,INFOGR,MESH,AUX,LABEL=18)
-!OB F
 #if defined AD_BIEF_OBJ_DIFF_PRINT
 !     DIFFERS SOLUTION XS FROM STARTING POINT X ?
       CALL AD_DIFF_PRINT_BIEF_OBJ( X,ALL,XS ,ALL,CNT,1,'X <--> XS ','')
@@ -232,9 +228,7 @@
       CALL AD_DIFF_PRINT_BIEF_OBJ( B1, VAL, B , DRV,
      &                   CNT,1, 'VAL(B1) <--> T1S(B) ', '' )
 #endif
-!OB D
       CALL SOLVE(X1B,A1,B1,TB,CFG,INFOGR,MESH,AUX,LABEL=19)
-!OB F
 !
 !-----------------------------------------------------------------------
 !
@@ -254,9 +248,7 @@
 
 !      CALL AD_T1X_SET_INT_BIEF_OBJ( TB,VAL, 0, 1 )
 !      CALL AD_T1X_SET_INT_BIEF_OBJ( TB,DRV, 0, 1 )
-!OB D
       CALL SOLVE(X1A,A1,B1,TB,CFG,INFOGR,MESH,AUX,LABEL=20)
-!OB F
 !      CALL SOLVE(X1A,A0,B1,TB,CFG,INFOGR,MESH,AUX)
 
 !

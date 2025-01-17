@@ -32,14 +32,22 @@ class VnvStudy(AbstractVnvStudy):
         # digue parallel mode
         cas = TelemacCas('t2d_digue.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
-
         self.add_study('vnv_2',
                        'telemac2d',
                        't2d_digue_par.cas',
                        cas=cas)
-
         del cas
 
+        # digue parallel mode with MUMPS
+        cas = TelemacCas('t2d_digue.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 2)
+        cas.set('SOLVER', 9)
+        cas.set('MUMPS STEERING FILE','mumps.param')
+        self.add_study('vnv_3',
+                       'telemac2d',
+                       't2d_digue_par.cas',
+                       cas=cas)
+        del cas
 
 
     def _check_results(self):
@@ -62,6 +70,10 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2:T2DRES',
                             eps=[1.E-6])
 
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_3:T2DRES',
+                            'f2d_digue.slf',
+                            eps=[1.E-5])
 
     def _post(self):
         """

@@ -7,9 +7,7 @@
      & NSEG,NPOIN,NPTFR,GLOSEG,SIZGLO,NBOR,LIMTRA,KDIR,KDDL,OPTSOU,
      & IOPT2,FLBORTRA,SURNIT,MESH,SF,RAIN,PLUIE,TRAIN,TETAF,INFOGT,
      & VOLU2D,SM,PSIEXP,AM2,BB,SLVPSI,
-!OB D
      & PREDICTOR,CORRECTOR,ICOR,NCOR,MASSOU,LUFILE)
-!OB F
 !
 !***********************************************************************
 ! BIEF   V7P2
@@ -83,9 +81,7 @@
 !| TRAIN          |-->| VALUE OF TRACER IN RAIN
 !| VOLU2D         |-->| INTEGRALS OF TEST FUNCTIONS, NOT ASSEMBLED IN //
 !| YASMH          |-->| IF YES, SMH MUST BE TAKEN INTO ACCOUNT
-!OB D
 !| LUFILE         |-->| LOGICAL UNIT FOR FILE MUMPS.PARAM
-!OB F
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_TVF_IMP => TVF_IMP
@@ -98,9 +94,7 @@
 !
       INTEGER, INTENT(IN)             :: NSEG,NPOIN,NPTFR,KDIR,KDDL
       INTEGER, INTENT(IN)             :: SIZGLO,OPTSOU,IOPT2
-!OB D
       INTEGER, INTENT(IN)             :: ICOR,NCOR,LUFILE
-!OB F
       INTEGER, INTENT(IN)             :: GLOSEG(SIZGLO,2)
       INTEGER, INTENT(IN)             :: NBOR(NPTFR),LIMTRA(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: DT,SURNIT,TRAIN,TETAF(NPOIN)
@@ -359,10 +353,8 @@
 #if defined COMPAD
           CALL AD_SOLVE(SF,AM2,SM,BB,SLVPSI,INFOGT,MESH,AM2)
 #else
-!OB D
           CALL SOLVE(SF,AM2,SM,BB,SLVPSI,INFOGT,MESH,AM2,LABEL=9,
      &               LUFILE=LUFILE)
-!OB F
 #endif
         ELSE
 !         IF NOT GMRES OR DIRECT, JACOBI SOLUTION

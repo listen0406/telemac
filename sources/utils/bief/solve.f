@@ -1,9 +1,7 @@
 !                   ****************
                     SUBROUTINE SOLVE
 !                   ****************
-!OB D
      & (X, A,B,TB,CFG,INFOGR,MESH,AUX,LABEL,LUFILE)
-!OB F
 !
 !***********************************************************************
 ! BIEF   V6P2                                   21/08/2010
@@ -126,11 +124,9 @@
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
 !
-!OB D
 !history  O. BOITEAU (PERICLES)
 !+        12/12/2014
 !+        ADD LABEL/LUSOLVE INPUT PARAMETERS
-!OB F
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| A              |-->| MATRIX OF THE SYSTEM (OR BLOCK OF MATRICES)
 !| AUX            |-->| MATRIX FOR PRECONDITIONING.
@@ -144,15 +140,11 @@
 !|                |   | IF A IS A MATRIX, 2 IF A BLOCK OF 4 MATRICES
 !|                |   | AND 3 IF A BLOCK OF 9.
 !| X              |<->| INITIAL VALUE, THEN SOLUTION
-!OB D
 !| LABEL          |-->| INTEGER TO CHARACTERIZE THE LINEAR SYSTEM
 !| LUFILE         |-->| LOGICAL UNIT FOR FILE MUMPS.PARAM
-!OB F
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!OB D
       USE BIEF_DEF, ONLY: IPID
-!OB F
       USE BIEF, EX_SOLVE => SOLVE
       USE DECLARATIONS_TELEMAC, ONLY : MODASS
       USE DECLARATIONS_TELEMAC, ONLY : TBB, BB, BX, FIRST_SOLVE
@@ -175,10 +167,8 @@
       TYPE(BIEF_OBJ), INTENT(INOUT) :: A,AUX
 !
       LOGICAL, INTENT(IN) :: INFOGR
-!OB D
       INTEGER, OPTIONAL, INTENT(IN) :: LABEL
       INTEGER, OPTIONAL, INTENT(IN) :: LUFILE
-!OB F
 !
 !     MESH STRUCTURE
 !
@@ -186,9 +176,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!OB D
       INTEGER PRESTO,IG,LV,S,NBL,I,LUFILE2,LABEL2
-!OB F
       INTEGER IT1,IT2,IT3,IT4,IT5,IT6,IT7,IBL1,IBL2,K,IAD,ITB,ITBB
 !
       LOGICAL DIADON,PREXSM
@@ -306,7 +294,6 @@
      &                    B%ADR(1)%P%R,B%ADR(2)%P%R,INFOGR,
      &                    A%ADR(1)%P%TYPEXT,A%ADR(2)%P%TYPEXT,
      &                    A%ADR(3)%P%TYPEXT,A%ADR(4)%P%TYPEXT)
-!       ELSEIF(S.EQ.3) THEN
         ELSE
           WRITE(LU,401) S
 401       FORMAT(1X,'SOLVE (BIEF): S=',1I6,' CASE NOT IMPLEMENTED')
@@ -321,28 +308,26 @@
 !  DIRECT SOLVERS
 !  ---> MUMPS
 !----------------
-!OB D
         IF(NCSIZE.LE.1) THEN
           WRITE(LU,3019)
 3019      FORMAT(1X,'MUMPS ARE NOT AVAILABLE FOR SEQUENTIAL RUNS,',/,1X,
-     &         'USE SEQUENITAL DIRECT SOLVER (SOLVER = 8) ',///)
+     &         'USE SEQUENTIAL DIRECT SOLVER (SOLVER = 8) ',///)
           CALL PLANTE(1)
           STOP
        ENDIF
 !
 !       COMPUTING THE NUMBER OF POINTS IN THE MESH BEFORE PARTITIONING
 !
-!        IF(NCSIZE.GT.1) THEN
+        IF(NCSIZE.GT.1) THEN
           NPOIN_TOT=0
           DO I=1,MESH%NPOIN
             NPOIN_TOT=MAX(MESH%KNOLG%I(I),NPOIN_TOT)
           ENDDO
           NPOIN_TOT=P_MAX(NPOIN_TOT)
-!        ELSE
-!          NPOIN_TOT=MESH%NPOIN
-!        ENDIF
-! a enlever, pour test
-        write(LU,*)'solve',s,label,MESH%NPOIN,MESH%NSEG,npoin_tot
+        ELSE
+          NPOIN_TOT=MESH%NPOIN
+        ENDIF
+
         IF (PRESENT(LUFILE)) THEN
           LUFILE2=LUFILE
         ELSE
@@ -375,18 +360,12 @@
      &                    A%ADR(1)%P%TYPEXT,A%ADR(2)%P%TYPEXT,
      &                    A%ADR(3)%P%TYPEXT,A%ADR(4)%P%TYPEXT,
      &                    MESH%KNOLG%I,NPOIN_TOT,LABEL2,LUFILE2)
-!OB F
         ELSE
           WRITE(LU,401) S
           CALL PLANTE(1)
           STOP
         ENDIF
-!OB D
-!a enlever, pour test
-        RAUX   = P_DOTS(PX,PX,MESH)
-        if (ipid.eq.0) 
-     &    write(6,*)'SOLVE_MUMPS: NORMEL2(X(I))=',SQRT(RAUX)
-!OB F
+
         RETURN
 !
       ENDIF
@@ -623,7 +602,7 @@
 !
         CALL GMRES(PX, A,PB,MESH,
      &             TBB%ADR(IT2)%P,TBB%ADR(IBL1)%P,TBB%ADR(IBL2)%P,
-     &              CFG,INFOGR,AUX)
+     &             CFG,INFOGR,AUX)
 !
 !
       ELSE
@@ -657,10 +636,5 @@
 !
 !-----------------------------------------------------------------------
 !
-!OB D
-! a enlver, pour test
-      RAUX   = P_DOTS(PX,PX,MESH)
-      if (ipid.eq.0) write(6,*)'SOLVE_ITER: NORMEL2(X(I))=',SQRT(RAUX)
-!OB F
       RETURN
       END

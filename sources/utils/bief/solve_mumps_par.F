@@ -71,53 +71,21 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 #if defined HAVE_MUMPS
-! In module declarations_telemac.f, declaration of MUMPS global objects
-!      INCLUDE 'smumps_struc.h'
-!      INCLUDE 'dmumps_struc.h'
-!      INTEGER :: NMXINS
-!      PARAMETER (NMXINS=50)
-!      TYPE (SMUMPS_STRUC) , TARGET :: SMPS(NMXINS)
-!      TYPE(SMUMPS_STRUC), POINTER :: MUMPS_PARS => NULL()
-!      TYPE (DMUMPS_STRUC) , TARGET :: DMPS(NMXINS)
-!      TYPE(DMUMPS_STRUC), POINTER :: MUMPS_PARD => NULL()
-!      INTEGER :: SMPS_DIM(NMXINS,4), DMPS_DIM(NMXINS,4)
-!      COMMON /MUMPSS/ SMPS
-!      COMMON /MUMPSD/ DMPS
-!      COMMON /MUMPSI/ SMPS_DIM, DMPS_DIM
-!
 ! Here, local variables for MUMPS management
 !
-      DOUBLE PRECISION ,ALLOCATABLE :: TEMP1(:),TEMP2(:),RMUMPS(:)
-      INTEGER, ALLOCATABLE :: TEMP3(:), IMUMPS(:)
+      DOUBLE PRECISION ,ALLOCATABLE :: TEMP1(:),TEMP2(:)
+      INTEGER, ALLOCATABLE :: TEMP3(:)
       INTEGER I,J,K,ERR,NBELEM,IER, IAUX, KTRI, NPOIN2, N2, IFACT,
      &        IFACTM, N_MUMPS, NZ_MUMPS, SYM_MUMPS, INFOG1, INFOG2, 
-     &        RANGMPI, INIV, INPREC, NAUX, MAJOR_VER, MINOR_VER, 
+     &        RANGMPI, INPREC, NAUX, MAJOR_VER, MINOR_VER, 
      &        PCENTPIVOT, RAM, INFOG21, INFOG30,
      &        INTNZ, INTN, INTSYM, INTNZL, INDINS
       DOUBLE PRECISION :: RAUX, EPSBLR, RMEGA, T1, T2
       LOGICAL :: LPIVOTSTAT, LDEFAULT, DOANALYSIS, ANALYSISDONE,
      &           DOORDERING, LFILE, FACTODONE, LTRY
       CHARACTER(LEN=12) :: KMSG
-      CHARACTER(LEN=80) :: KVERS, KNOM, KRENUM, KPRE, KMEM,
+      CHARACTER(LEN=80) :: KNOM, KRENUM, KPRE, KMEM,
      &                     KPOST, KBUFF80
-!
-      INTEGER :: IANAL, IFACTO, ISOLVE, IPRE, MAXI, MAXR, RAMMAX
-      DOUBLE PRECISION :: RMIN, RMAX, TANAL, TFACTO, TSOLVE, TPRE                    
-      LOGICAL :: LMANALYSIS, LTRI, LMONIT, LRHSDIST, LMORDERING,
-     &           LSIMPLE, LFIRST
-      CHARACTER(LEN=80) :: KACCE
-!
-      DATA LFIRST/.TRUE./
-      DATA TANAL/0.d0/,TFACTO/0.d0/,TSOLVE/0.d0/,TPRE/0.d0/
-      DATA IANAL/0/,IFACTO/0/,ISOLVE/0/,IPRE/0/
-      DATA RAMMAX/-1/
-      SAVE RMUMPS
-      SAVE IMUMPS
-      SAVE LMANALYSIS, LTRI, LMONIT, LRHSDIST, LMORDERING,
-     &     LSIMPLE, LFIRST
-      SAVE RMIN, RMAX, TANAL, TFACTO, TSOLVE, TPRE
-      SAVE KACCE
-      SAVE IANAL, IFACTO, ISOLVE, IPRE, MAXI, MAXR, RAMMAX
 !
 !------------------------------------------------
 !-- SETTINGS AND INITIALIZATION
@@ -160,8 +128,8 @@
         LMANALYSIS=.TRUE.   ! Mutualize analysis (time red.)
         LMORDERING=.FALSE.   ! Mutualize ordering (time red.) 
         LTRI=.FALSE.          ! .true. filtering of tiny or huge matrix terms (time/RAM red.)
-        RMIN=1.D-30
-        RMAX=1.D+30
+        R2MIN=1.D-30
+        R2MAX=1.D+30
         LMONIT=.FALSE. ! To measure precisely time spend in MUMPS steps
         INIV=1 ! verbose mode=2, standard mode=1
         INPREC=8 ! 8, 9, 10... or <0                      (robusteness)
@@ -185,8 +153,8 @@
           LMANALYSIS=.TRUE.
           LMORDERING=.FALSE.
           LTRI=.FALSE.
-          RMIN=1.D-100
-          RMAX=1.D+100
+          R2MIN=1.D-100
+          R2MAX=1.D+100
           LMONIT=.FALSE.
           INIV=1
           INPREC=8
@@ -210,8 +178,8 @@
           read(LUFILE2,*)KBUFF80,LMANALYSIS
           read(LUFILE2,*)KBUFF80,LMORDERING
           read(LUFILE2,*)KBUFF80,LTRI
-          read(LUFILE2,*)KBUFF80,RMIN
-          read(LUFILE2,*)KBUFF80,RMAX
+          read(LUFILE2,*)KBUFF80,R2MIN
+          read(LUFILE2,*)KBUFF80,R2MAX
           read(LUFILE2,*)KBUFF80,LMONIT
           read(LUFILE2,*)KBUFF80,INIV
           read(LUFILE2,*)KBUFF80,INPREC
@@ -229,7 +197,7 @@
           IF (INIV.GE.2) THEN
             WRITE(LU,*)
             WRITE(LU,*)'MUMPS PARAMETERS READ IN FILE=',LMANALYSIS,
-     &        LMORDERING,LTRI,RMIN,RMAX,LMONIT,INIV,INPREC,
+     &        LMORDERING,LTRI,R2MIN,R2MAX,LMONIT,INIV,INPREC,
      &        TRIM(ADJUSTL(KACCE)),EPSBLR,TRIM(ADJUSTL(KPRE)),
      &        TRIM(ADJUSTL(KRENUM)),TRIM(ADJUSTL(KMEM)),
      &        TRIM(ADJUSTL(KPOST)),PCENTPIVOT,LPIVOTSTAT,
@@ -490,25 +458,25 @@
           WRITE(LU,*)'*************************************************'
         ENDIF
         IF (LSIMPLE) THEN
-          MAXI=SIZE(MUMPS_PARS%ICNTL)
+          MAXI2=SIZE(MUMPS_PARS%ICNTL)
           MAXR=SIZE(MUMPS_PARS%CNTL)
         ELSE
-          MAXI=SIZE(MUMPS_PARD%ICNTL)
+          MAXI2=SIZE(MUMPS_PARD%ICNTL)
           MAXR=SIZE(MUMPS_PARD%CNTL)
         ENDIF
-        ALLOCATE(IMUMPS(MAXI),STAT=ERR)
-        CALL CHECK_ALLOCATE(ERR, "MAXI")
+        ALLOCATE(IMUMPS(MAXI2),STAT=ERR)
+        CALL CHECK_ALLOCATE(ERR, "IMUMPS")
         ALLOCATE(RMUMPS(MAXR),STAT=ERR)
-        CALL CHECK_ALLOCATE(ERR, "MAXR")
+        CALL CHECK_ALLOCATE(ERR, "RMUMPS")
         IF (LSIMPLE) THEN
-          DO I=1,MAXI
+          DO I=1,MAXI2
             IMUMPS(I)=MUMPS_PARS%ICNTL(I)
           ENDDO
           DO I=1,MAXR
             RMUMPS(I)=MUMPS_PARS%CNTL(I)
           ENDDO
         ELSE
-          DO I=1,MAXI
+          DO I=1,MAXI2
             IMUMPS(I)=MUMPS_PARD%ICNTL(I)
           ENDDO
           DO I=1,MAXR
@@ -819,7 +787,6 @@
           MUMPS_PARD%RHS(:)=0.D0
         ENDIF
       ENDIF
-
 !
 ! --  DIAGONAL PART
       IF (SSOLVE.EQ.2) THEN
@@ -840,7 +807,7 @@
           ELSE
             IAUX = KNOLG(K-NPOIN2) + N2
           ENDIF
-          IF (((RAUX.GT.RMIN).AND.(RAUX.LT.RMAX).AND.(IAUX.GT.0))
+          IF (((RAUX.GT.R2MIN).AND.(RAUX.LT.R2MAX).AND.(IAUX.GT.0))
      &          .OR.(.NOT.LTRI)) THEN
             MUMPS_PARS%IRN_LOC(KTRI) = IAUX
             MUMPS_PARS%JCN_LOC(KTRI) = IAUX
@@ -858,7 +825,7 @@
           ELSE
             IAUX = KNOLG(K-NPOIN2) + N2
           ENDIF
-          IF (((RAUX.GT.RMIN).AND.(RAUX.LT.RMAX).AND.(IAUX.GT.0))
+          IF (((RAUX.GT.R2MIN).AND.(RAUX.LT.R2MAX).AND.(IAUX.GT.0))
      &          .OR.(.NOT.LTRI)) THEN
             MUMPS_PARD%IRN_LOC(KTRI) = IAUX
             MUMPS_PARD%JCN_LOC(KTRI) = IAUX
@@ -939,7 +906,7 @@
             RAUX = ABS(XA(K))
             I = TEMP3(GLOSEG(K,1))
             J = TEMP3(GLOSEG(K,2))
-            IF (((RAUX.GT.RMIN).AND.(RAUX.LT.RMAX).AND.(I.GT.0).
+            IF (((RAUX.GT.R2MIN).AND.(RAUX.LT.R2MAX).AND.(I.GT.0).
      &           AND.(J.GT.0)).OR.(.NOT.LTRI)) THEN
               NBELEM = NBELEM + 1
               IF (I.LT.J) THEN
@@ -959,7 +926,7 @@
             RAUX = ABS(XA(K))
             I = TEMP3(GLOSEG(K,1))
             J = TEMP3(GLOSEG(K,2))
-            IF (((RAUX.GT.RMIN).AND.(RAUX.LT.RMAX).AND.(I.GT.0).
+            IF (((RAUX.GT.R2MIN).AND.(RAUX.LT.R2MAX).AND.(I.GT.0).
      &           AND.(J.GT.0)).OR.(.NOT.LTRI)) THEN
               NBELEM = NBELEM + 1
               IF (I.LT.J) THEN
@@ -981,7 +948,7 @@
             RAUX = ABS(XA(K))
             I = TEMP3(GLOSEG(K,1))
             J = TEMP3(GLOSEG(K,2))
-            IF (((RAUX.GT.RMIN).AND.(RAUX.LT.RMAX).AND.(I.GT.0).
+            IF (((RAUX.GT.R2MIN).AND.(RAUX.LT.R2MAX).AND.(I.GT.0).
      &           AND.(J.GT.0)).OR.(.NOT.LTRI)) THEN
               NBELEM = NBELEM + 1
               MUMPS_PARS%IRN_LOC(NBELEM) = I
@@ -995,7 +962,7 @@
             RAUX = ABS(XA(K+NSEGB))
             I = TEMP3(GLOSEG(K,2))
             J = TEMP3(GLOSEG(K,1))
-            IF (((RAUX.GT.RMIN).AND.(RAUX.LT.RMAX).AND.(I.GT.0).
+            IF (((RAUX.GT.R2MIN).AND.(RAUX.LT.R2MAX).AND.(I.GT.0).
      &           AND.(J.GT.0)).OR.(.NOT.LTRI)) THEN
               NBELEM = NBELEM + 1
               MUMPS_PARS%IRN_LOC(NBELEM) = I
@@ -1010,7 +977,7 @@
             RAUX = ABS(XA(K))
             I = TEMP3(GLOSEG(K,1))
             J = TEMP3(GLOSEG(K,2))
-            IF (((RAUX.GT.RMIN).AND.(RAUX.LT.RMAX).AND.(I.GT.0).
+            IF (((RAUX.GT.R2MIN).AND.(RAUX.LT.R2MAX).AND.(I.GT.0).
      &           AND.(J.GT.0)).OR.(.NOT.LTRI)) THEN
               NBELEM = NBELEM + 1
               MUMPS_PARD%IRN_LOC(NBELEM) = I
@@ -1024,7 +991,7 @@
             RAUX = ABS(XA(K+NSEGB))
             I = TEMP3(GLOSEG(K,2))
             J = TEMP3(GLOSEG(K,1))
-            IF (((RAUX.GT.RMIN).AND.(RAUX.LT.RMAX).AND.(I.GT.0).
+            IF (((RAUX.GT.R2MIN).AND.(RAUX.LT.R2MAX).AND.(I.GT.0).
      &           AND.(J.GT.0)).OR.(.NOT.LTRI)) THEN
               NBELEM = NBELEM + 1
               MUMPS_PARD%IRN_LOC(NBELEM) = I

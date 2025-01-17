@@ -103,12 +103,12 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
-!OB D
+
       USE DECLARATIONS_TELEMAC2D, ONLY : AM2,H,MAXADV,
      & HPROP,ZCONV,SOLSYS,MASKTR,NCO_DIST,NSP_DIST,OPTADV_KE,
      & SMH,UNSV2D,V2DPAR,VOLU2D,TB2,DM1,OPTSOU,FLBOR,FLBORTRA,T2D_FILES,
      & T2DMUM
-!OB F
+
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -307,9 +307,8 @@
      &              .FALSE.,  S ,  0.D0 ,OPTADV_KE,TB,12,AM2,TB2,
      &              NCO_DIST,NSP_DIST,
      &              YAFLULIM,FLULIM%R,YAFLULIMEBE,
-!OB D
      &              FLULIMEBE%R,SLVK,T2D_FILES(T2DMUM)%LU)
-!OB F
+
         CALL CVTRVF(EPTILD,EPN,SME  ,H,HN,HPROP,
      &              UCONV,VCONV,DM1,ZCONV,SOLSYS,
 !                                SMI YASMI
@@ -323,9 +322,7 @@
      &              .FALSE.,  S ,  0.D0 ,OPTADV_KE,TB,12,AM2,TB2,
      &              NCO_DIST,NSP_DIST,
      &              YAFLULIM,FLULIM%R,YAFLULIMEBE,
-!OB D
      &              FLULIMEBE%R,SLVEP,T2D_FILES(T2DMUM)%LU)
-!OB F
         CALL MATVEC('X=AY    ',SMK,MAK,AKTILD,C,MESH)
         CALL MATVEC('X=AY    ',SME,MAE,EPTILD,C,MESH)
 !
@@ -534,12 +531,10 @@
 !***********************************************************************
 !     SOLVES THE TWO OBTAINED SYSTEMS
 !***********************************************************************
-!OB D
       CALL SOLVE(AK,MAK,SMK,TB,SLVK ,INFOKE,MESH,TM1,LABEL=11,
      &           LUFILE=T2D_FILES(T2DMUM)%LU)
       CALL SOLVE(EP,MAE,SME,TB,SLVEP,INFOKE,MESH,TM1,LABEL=12,
      &           LUFILE=T2D_FILES(T2DMUM)%LU)
-!OB F
 !***********************************************************************
 !     CLIPS SMALL VALUES                                               *
 !***********************************************************************

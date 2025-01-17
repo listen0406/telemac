@@ -8,9 +8,7 @@
      & LIMTRA,KDIR,KDDL,NPTFR,FLBOR,YAFLBOR,VOLU2D,V2DPAR,UNSV2D,IOPT,
      & FLBORTRA,MASKPT,RAIN,PLUIE,TRAIN,OPTADV,TB,FREE,AM2,TB2,
      & NCO_DIST,NSP_DIST,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,
-!OB D
      & SLVTRA,LUFILE)
-!OB F
 !
 !***********************************************************************
 ! BIEF   V7P3
@@ -170,9 +168,7 @@
 !| YASMI          |-->| IF YES, SMI MUST BE TAKEN INTO ACCOUNT
 !| ZCONV          |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
 !|                |   | IS DM1*GRAD(ZCONV), SEE SOLSYS.
-!OB D
 !| LUFILE         |-->| LOGICAL UNIT FOR FILE MUMPS.PARAM
-!OB F
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CVTRVF => CVTRVF
@@ -185,9 +181,7 @@
 !
       INTEGER, INTENT(IN)             :: OPTSOU,KDIR,NPTFR,SOLSYS
       INTEGER, INTENT(IN)             :: KDDL,IOPT,OPTADV,FREE
-!OB D
       INTEGER, INTENT(IN)             :: NCO_DIST,NSP_DIST,LUFILE
-!OB F
       INTEGER, INTENT(INOUT)          :: LIMTRA(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: DT,AGGLOH,TRAIN
       DOUBLE PRECISION, INTENT(IN)    :: FLULIM(*)
@@ -751,9 +745,7 @@
      &                 ENTET,VOLU2D%R,
      &                 T6,T8%R,AM2,TB2,SLVPSI,
 !                      PREDICTOR CORRECTOR
-!OB D
      &                 ICOR.EQ.0,ICOR.NE.0,ICOR,NCO_DIST,ADMASS,LUFILE)
-!OB F
 !
         ENDDO
 !

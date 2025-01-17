@@ -800,10 +800,8 @@
  241  FORMAT(/,1X,'LINEAR SYSTEM SOLVING (SOLVE)',/)
 !
       IF(DEBUG.GT.0) WRITE(LU,*) ' - SOLVING THE LINEAR SYSTEM'
-!OB D
       CALL SOLVE(UNK,MAT,RHS,TB,SLVART,INFOGR,MESH,AM3,LABEL=10,
      &           LUFILE=ART_FILES(ARTMUM)%LU)
-!OB F
       IF(DEBUG.GT.0) WRITE(LU,*) ' - LINEAR SYSTEM SOLVED'
 !
 !     ============================================================

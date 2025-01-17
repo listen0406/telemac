@@ -865,9 +865,8 @@
 !     28/11/2017: 52   coupling with Nestor
 !     09/10/2020: 53   output weirs discharge
 !     19/11/2020: 64   time series files
-!OB D
+
       INTEGER, PARAMETER :: MAXLU_T2D = 65
-!OB F
 !
 !     GEOMETRY FILE NUMBER
 !
@@ -1558,11 +1557,11 @@
 !     OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS
 !
       INTEGER OPTRTPF
-!OB D
+
 !     MUMPS STEERING FILE
 !
       INTEGER T2DMUM
-!OB F
+
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES

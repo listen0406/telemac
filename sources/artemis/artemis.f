@@ -881,6 +881,30 @@
         ENDIF
 !
       ENDIF
+
+! CLEANING OF ALL MUMPS OCCURENCES: SHOULD BE IN DEALL_BIEF BUT IT CAN'T
+! BECAUSE WE NEED MPI_FINALIZE IS NOT ALREADT DONE.
+#if defined HAVE_MUMPS
+        IF (LSIMPLE) THEN
+          DO I=1,NMXINS
+            IF (SMPS_DIM(I,1).NE.-999) THEN
+              WRITE(LU,*)'DESTROY MUMPS SIMPLE OCCURENCE N',I
+              MUMPS_PARS=>SMPS(I)
+              MUMPS_PARS%JOB = -4
+              CALL SMUMPS(MUMPS_PARS)
+            ENDIF
+          ENDDO
+        ELSE
+          DO I=1,NMXINS
+            IF (DMPS_DIM(I,1).NE.-999) THEN
+              WRITE(LU,*)'DESTROY MUMPS DOUBLE OCCURENCE N',I
+              MUMPS_PARD=>DMPS(I)
+              MUMPS_PARD%JOB = -4
+              CALL DMUMPS(MUMPS_PARD)
+            ENDIF
+          ENDDO
+        ENDIF
+#endif
 !
 !-----------------------------------------------------------------------
 !

@@ -208,11 +208,9 @@
           WACRES=I
         ELSEIF(ART_FILES(I)%TELNAME.EQ.'WACLQD') THEN
           WACLQD=I
-!OB D
         ELSEIF(ART_FILES(I)%TELNAME.EQ.'ARTMUM') THEN
           ARTMUM=I
         ENDIF
-!OB F
       ENDDO
 !
 !-----------------------------------------------------------------------
@@ -384,10 +382,10 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-!OB D
+
       ART_FILES(ARTMUM)%LU=-999
       ART_FILES(ARTMUM)%NAME=MOTCAR( ADRESS(4,11) )
-!OB F
+
 !     FROM 11 TO 14 : READ AND USED BY PRECOS
       ART_FILES(ARTFON)%NAME=MOTCAR( ADRESS(4,15) )
       ART_FILES(ARTBI1)%NAME=MOTCAR( ADRESS(4,16) )

@@ -37,10 +37,32 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac3d',
                        't3d_lock-exchange_par.cas',
                        cas=cas)
-
         del cas
 
+        # lock-exchange parallel mode with MUMPS without file
+        cas = TelemacCas('t3d_lock-exchange.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('SOLVER FOR PPE', 9)
+        cas.set('SOLVER FOR DIFFUSION OF TRACERS', 9)
+        cas.set('SOLVER FOR DIFFUSION OF VELOCITIES', 9)
+        self.add_study('vnv_3',
+                       'telemac3d',
+                       't3d_lock-exchange_par.cas',
+                       cas=cas)
+        del cas
 
+        # lock-exchange parallel mode with MUMPS with file
+        cas = TelemacCas('t3d_lock-exchange.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('SOLVER FOR PPE', 9)
+        cas.set('SOLVER FOR DIFFUSION OF TRACERS', 9)
+        cas.set('SOLVER FOR DIFFUSION OF VELOCITIES', 9)
+        cas.set('MUMPS STEERING FILE','mumps.param')
+        self.add_study('vnv_4',
+                       'telemac3d',
+                       't3d_lock-exchange_par.cas',
+                       cas=cas)
+        del cas
 
     def _check_results(self):
         """
@@ -62,6 +84,20 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2:T3DRES',
                             eps=[1.E-7])
 
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_3:T3DRES',
+                            'f3d_lock-exchange.slf',
+                            eps=[1.E-6])
+
+        # Comparison between MUMPS 1 and GMRES MPI.
+        self.check_epsilons('vnv_2:T3DRES',
+                            'vnv_3:T3DRES',
+                            eps=[1.E-6])
+
+        # Comparison between MUMPS 2 and GMRES MPI.
+        self.check_epsilons('vnv_2:T3DRES',
+                            'vnv_4:T3DRES',
+                            eps=[1.E-6])
 
     def _post(self):
         """

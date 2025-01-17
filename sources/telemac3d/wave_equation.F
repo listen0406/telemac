@@ -603,11 +603,9 @@
       CALL AD_SOLVE(DH,MAT2D%ADR(1)%P,SEM2D%ADR(1)%P,
      &           TRAV2,SLVPRO,INFOGR,MESH2D,MAT2D%ADR(2)%P)
 #else
-!OB D
       CALL SOLVE(DH,MAT2D%ADR(1)%P,SEM2D%ADR(1)%P,
      &           TRAV2,SLVPRO,INFOGR,MESH2D,MAT2D%ADR(2)%P,LABEL=3,
      &           LUFILE=T3D_FILES(T3DMUM)%LU)
-!OB F
 #endif
       CALL OSBD( 'X=X+Y   ' , HBOR , HN , HN , C , MESH2D )
 !
