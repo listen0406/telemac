@@ -56,7 +56,9 @@ Mesh and topography are shown in Figures \ref{fig:m2wave:Mesh} and
 \begin{itemize}
 \item No advection of $U$ and $V$,
 \item Implicitation for depth and for velocity = 0.55 (default values),
-\item GMRES Solver, with  Solver accuracy = 10$^{-3}$,
+\item GMRES Solver, with  solver accuracy = 10$^{-8}$ (default value),
+\item No diffusion along $x$ and $y$
+(\telkey{COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES} = 0.),
 \item Coriolis and spherical coordinates,
 \item Time step = 150~s,
 \item Vertical planes: 7,

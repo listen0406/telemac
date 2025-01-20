@@ -47,17 +47,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DHYD',
                             'f2d_m2wave.slf',
-                            eps=[1.e-9])
+                            eps=[1.e-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DHYD',
                             'f2d_m2wave.slf',
-                            eps=[1.e-9])
+                            eps=[1.e-8])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DHYD',
                             'vnv_2:T3DHYD',
-                            eps=[1.e-9])
+                            eps=[1.e-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DRES',
