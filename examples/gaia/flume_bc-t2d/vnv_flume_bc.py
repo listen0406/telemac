@@ -17,7 +17,7 @@ class VnvStudy(AbstractVnvStudy):
         self.rank = 4
         self.tags = ['telemac2d', 'gaia','fv']
         self.listing = True
-        self.walltime = '9:00:00'
+        self.walltime = '8:00:00'
 
     def _pre(self):
         """
