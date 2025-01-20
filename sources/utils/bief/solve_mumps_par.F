@@ -1132,7 +1132,6 @@
                 MUMPS_PARD%ICNTL(14)=MUMPS_PARD%ICNTL(14)*2 !this system
               ENDIF
               IMUMPS(14)=IMUMPS(14)*2                   ! for the others
-              INFOG1=ABS(INFOG1)                        ! to retry
               DOANALYSIS=.TRUE.
               IFACTM=MAX(1,IFACTM-1)
               LTRY=.TRUE.
@@ -1154,7 +1153,6 @@
               ENDIF
               IMUMPS(22)=1                              ! for the others
               IMUMPS(23)=0
-              INFOG1=ABS(INFOG1)                        ! to retry
               DOANALYSIS=.TRUE.
               IFACTM=MAX(1,IFACTM-1)
               LTRY=.TRUE.
@@ -1191,7 +1189,6 @@
               RMUMPS(3)=-10.D0**(-INPREC)
               RMUMPS(4)=-1.D0
               RMUMPS(5)=1.D+20
-              INFOG1=ABS(INFOG1)                        ! to retry
               DOANALYSIS=.TRUE.
               IFACTM=MAX(1,IFACTM-1)
               LTRY=.TRUE.
