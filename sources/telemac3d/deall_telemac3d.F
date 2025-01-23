@@ -727,6 +727,15 @@
 #endif
         ENDIF
       ENDIF
+
+      CALL BIEF_DEALLOBJ(SHP)
+      CALL BIEF_DEALLOBJ(SHZ)
+      IF (NSTEPS_CHAR.GT.1) THEN
+        DEALLOCATE(ETA)      
+        DEALLOCATE(ELT)      
+        DEALLOCATE(ISUB)      
+      ENDIF
+      
 !
 !     OUT_HISTORY
 !

@@ -776,6 +776,15 @@
 !
       TYPE(BIEF_OBJ), TARGET :: II01,II02,XTMP01
 !
+!     HORIZONTAL INTERPOLATION WEIGHTS FOR THE CHARACTERISTIC METHOD
+!      
+      TYPE(BIEF_OBJ), TARGET :: SHP
+!
+!     VERTICAL INTERPOLATION WEIGHTS FOR THE CHARACTERISTIC METHOD
+!     
+      TYPE(BIEF_OBJ), TARGET :: SHZ
+
+!
 !-----------------------------------------------------------------------
 ! (2) MATRICES
 !-----------------------------------------------------------------------
@@ -1727,6 +1736,7 @@
 !
       INTEGER NZSTAR
 !
+<<<<<<< HEAD
 !     RECIRCULATION DATA FILE NUMBER
 !
       INTEGER T3DREC
@@ -1734,6 +1744,28 @@
 !     CHOICE OF FORMULA TO COMPUTE COEFFICIENT OF WIND INFLUENCE
 !
       INTEGER FAIROPT
+=======
+!     SUBSTEPS FOR CHARACTERISTIC METHOD
+!
+      INTEGER NSTEPS_CHAR       
+!
+!     PARALLEL WORK ARRAY SIZE WHEN USING SUBSTEPS FOR CHARACTERISTIC METHOD
+!
+      INTEGER SIZEBUF       
+!
+!     ELEMENT LIST FOR THE CHARACTERISTIC METHOD
+!      
+      INTEGER, POINTER :: ELT(:)
+!
+!     VERTICAL ELEMENT LIST FOR THE CHARACTERISTIC METHOD
+!      
+      INTEGER, POINTER :: ETA(:)
+!
+!     SUBDOMAIN LIST FOR THE CHARACTERISTIC METHOD
+!      
+      INTEGER, POINTER :: ISUB(:)
+
+>>>>>>> 1cd35d281 (introduce substeps for advection. compiling version)
 !
 !-----------------------------------------------------------------------
 ! (5) LOGICAL VALUES
@@ -2381,6 +2413,7 @@
 !     MESH TRANSFORMATION COEFFICIENTS FOR TRANSFORMATION 4, SEE CONDIM
 !
       DOUBLE PRECISION TRANSF_COEF(2)
+      
 !
 !     TEMPORARY STORAGE FOR READING SIGMA LAYERS FROM THE STEERING FILE
 !

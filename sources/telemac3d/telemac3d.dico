@@ -5055,6 +5055,29 @@ iterative, the allowed number of iterations should be limited.
 NOTE: a maximum number of 40 iterations per time step seems to be
 reasonable.'
 /
+NOM = 'NOMBRE DE SOUS-ETAPES POUR LES CARACTERISTIQUES'
+NOM1 = 'NUMBER OF SUBSTEPS FOR CHARACTERISTICS'
+TYPE = INTEGER
+INDEX = 44
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'NSTEPS\_CHAR'
+RUBRIQUE =
+'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'PROPAGATION'
+RUBRIQUE1 =
+'HYDRODYNAMICS';'NUMERICAL PARAMETERS';'PROPAGATION'
+COMPORT =
+'Foreground ("EQUATIONS*PROPAGATION")
+IS BRUT (blue)'
+NIVEAU = 0
+AIDE =
+'Please translate'
+AIDE1 =
+'Number of sub iterations used in the characterist methods. 
+This means that the effective tiem step in the characteristic method 
+is equal to DT/NSTEPS\_CHAR.'
+/
 NOM = 'PRECONDITIONNEMENT POUR LA PROPAGATION'
 NOM1 = 'PRECONDITIONING FOR PROPAGATION'
 TYPE = INTEGER

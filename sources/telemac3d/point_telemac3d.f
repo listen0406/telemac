@@ -1619,6 +1619,21 @@
      &                              0,2,0,MESH3D)
         ENDIF
       ENDIF
+      
+!
+!     SUBSTEPS FOR CHARACTERISTICS
+!      
+      CALL BIEF_ALLVEC(1, SHP, 'SHP   ', 3*NPOIN3,1, 0,MESH3D)
+      CALL BIEF_ALLVEC(1, SHZ, 'SHZ   ',   NPOIN3,1, 0,MESH3D)
+      IF (NSTEPS_CHAR.GT.1) THEN     
+        ALLOCATE(ELT(NPOIN3))
+        ALLOCATE(ETA(NPOIN3))
+        ALLOCATE(ISUB(NPOIN3))      
+        SIZEBUF = NPOIN3
+      ENDIF
+      
+      
+      
 !
 !-----------------------------------------------------------------------
 ! VARSOR BLOCK FOR 2D OUTPUT COMPATIBILITY
