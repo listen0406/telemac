@@ -22,7 +22,7 @@ TIME STEP                             =1.
 INITIAL TIME SET TO ZERO              =YES
 NUMBER OF TIME STEPS                  =100000
 
-GRAPHIC PRINTOUT PERIOD               =100000
+GRAPHIC PRINTOUT PERIOD               =1000
 LISTING PRINTOUT PERIOD               =5000
 VARIABLES FOR 2D GRAPHIC PRINTOUTS    =U,V,S,H,B,TA1
 VARIABLES FOR 3D GRAPHIC PRINTOUTS    =Z,U,V,W,TA1
@@ -52,6 +52,9 @@ MESH TRANSFORMATION                     =2
 
 INITIAL ELEVATION                       =3.
 INITIAL CONDITIONS                      ='CONSTANT ELEVATION'
+
+SOLVER FOR PPE                          = 1
+PRECONDITIONING FOR PPE                 = 34
 /---------------------------------------------------------------------/
 /                               TURBULENCE                            /
 /---------------------------------------------------------------------/
@@ -60,13 +63,15 @@ COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES     =1.E-2
 MIXING LENGTH MODEL                                  =3
 HORIZONTAL TURBULENCE MODEL                          =4
 COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES   =1.E-2
+PRECONDITIONING FOR DIFFUSION OF VELOCITIES          = 34
 /----------------------------------------------------------------------/
 /                            ADVECTION                                 /
 /----------------------------------------------------------------------/
-SCHEME FOR ADVECTION OF VELOCITIES              =1
+SCHEME FOR ADVECTION OF VELOCITIES              =13
+SCHEME OPTION FOR ADVECTION OF VELOCITIES       = 1
 SCHEME FOR ADVECTION OF TRACERS                 =13
 TREATMENT OF NEGATIVE DEPTHS  =2
-MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 30
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 100
 MASS-LUMPING FOR DEPTH =1.
 FREE SURFACE GRADIENT COMPATIBILITY             =0.9
 /----------------------------------------------------------------------/
@@ -76,6 +81,8 @@ NUMBER OF TRACERS  =1
 NAMES OF TRACERS   ='TRACER'
 INITIAL VALUES OF TRACERS =2.
 PRESCRIBED TRACERS VALUES  =1000.
+PRECONDITIONING FOR DIFFUSION OF TRACERS = 34
+ACCURACY FOR DIFFUSION OF TRACERS = 1.E-15
 /----------------------------------------------------------------------/
 /                       TIDAL FLATS                                    /
 /----------------------------------------------------------------------/
@@ -84,9 +91,6 @@ TIDAL FLATS                                     =YES
 / SCHEME OPTION FOR ADVECTION OF TRACERS : 4 (DEFAULT) NOT POSSIBLE
 / WITH MURD 13, SHOULD BE CHANGED IN 1 OR 2
 SCHEME OPTION FOR ADVECTION OF TRACERS = 1
-/
-/ DEFAULT VALUES UNTIL V7P3 KEPT FOR NON REGRESSION
-NON-HYDROSTATIC VERSION : NO
 /
 / DEFAULT VALUES UNTIL V8P0 KEPT FOR NON REGRESSION
 IMPLICITATION FOR VELOCITIES = 1.
