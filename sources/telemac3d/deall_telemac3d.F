@@ -413,6 +413,17 @@
       CALL BIEF_DEALLOBJ(EP_SCE )
       CALL BIEF_DEALLOBJ(NU_SCE )
 !     block
+      CALL BIEF_DEALLOBJ(SHP)
+      CALL BIEF_DEALLOBJ(SHZ)
+      IF (NSTEPS_CHAR.GT.1) THEN
+        DEALLOCATE(ETA)      
+        DEALLOCATE(ELT)      
+        DEALLOCATE(ISUB) 
+      ELSE        
+        NULLIFY(ETA)
+        NULLIFY(ELT)
+        NULLIFY(ISUB)
+      ENDIF
       CALL BIEF_DEALLOBJ(ITRAV3)
 
       CALL BIEF_DEALLOBJ(MSUPG)
@@ -728,13 +739,7 @@
         ENDIF
       ENDIF
 
-      CALL BIEF_DEALLOBJ(SHP)
-      CALL BIEF_DEALLOBJ(SHZ)
-      IF (NSTEPS_CHAR.GT.1) THEN
-        DEALLOCATE(ETA)      
-        DEALLOCATE(ELT)      
-        DEALLOCATE(ISUB)      
-      ENDIF
+
       
 !
 !     OUT_HISTORY
