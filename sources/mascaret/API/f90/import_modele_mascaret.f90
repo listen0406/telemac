@@ -529,7 +529,7 @@
         FichierResultat, Modele%FormatResu, FichierResultat2     , &
         Modele%FormatResu2                                       , &
         FichierListing                                           , &
-        Modele%VarCalc, Modele%VarSto                            , &
+        Modele%VarCalc, Modele%VarSto, Modele%VarPre             , &
         Modele%OptionStockage, Modele%SectionStockage            , &
         Modele%LoisHydrau, FichierLoiHydrau                      , &
         Modele%Barrage, Modele%Singularites, Modele%PCSing       , &

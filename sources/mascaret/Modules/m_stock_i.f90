@@ -23,7 +23,7 @@ module M_STOCK_I
 !                          S. PERON
 !                          S. MANDELKERN
 !
-! VERSION : V8P4R0             EDF-CEREMA
+! VERSION : V9P1R0             EDF-CEREMA
 !***********************************************************************
 
    interface
@@ -76,6 +76,7 @@ module M_STOCK_I
                       PhaseStockCasier, &
                       NumeroPasTemps  , &
                       VarSto          , &
+                      VarPre          , &
                       SectionSto      , &
                       FichierMotCle   , &
                       Erreur          )
@@ -236,6 +237,7 @@ module M_STOCK_I
    integer                              , intent(in   ) :: PhaseSimulation, NumeroPasTemps ,&
                                                           PhaseStockCasier
    logical        , dimension(:)        , intent(in   ) :: VarSto
+   integer        , dimension(:)        , intent(in   ) :: VarPre
    integer        , dimension(:)        , pointer       :: SectionSto
    type(ERREUR_T)                       , intent(inout) :: Erreur
 

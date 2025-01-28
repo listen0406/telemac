@@ -37,6 +37,11 @@ class VnvStudy(AbstractVnvStudy):
                        'mascaret',
                        'mascaret_imp.xcas')
 
+        # Test1 steady kernel precision
+        self.add_study('vnv_4',
+                       'mascaret',
+                       'sarap_precision.xcas')
+
     def _check_results(self):
         """
         Comparison with reference file
@@ -53,6 +58,11 @@ class VnvStudy(AbstractVnvStudy):
 
         self.check_epsilons('vnv_3:res',
                             'ref/mascaret_imp_ref.opt',
+                            eps=[1.E-3],
+                            masc=True)
+
+        self.check_epsilons('vnv_4:res',
+                            'ref/sarap_precision_ref.opt',
                             eps=[1.E-3],
                             masc=True)
 

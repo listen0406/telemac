@@ -51,7 +51,7 @@ subroutine  PRETRAIT                                       ( &
   PremierPasStocke                                         , &
   FichierResultat, FormatResu, FichierResultat2, FormatResu2 ,&
   FichierListing                                           , &
-  VarCalc, VarSto                                          , &
+  VarCalc, VarSto, VarPre                                  , &
   OptionStockage, SectionStockage                          , &
   LoiHydrau, FichierLoiHydrau                              , &
   Barrage, Singularite, PCSing                             , &
@@ -255,6 +255,7 @@ subroutine  PRETRAIT                                       ( &
    real(DOUBLE)                                  :: ecart
    logical, dimension(NB_TOT_VAR), intent(  out) :: VarCalc
    logical, dimension(NB_TOT_VAR), intent(  out) :: VarSto
+   integer, dimension(NB_TOT_VAR), intent(  out) :: VarPre
    integer                       , intent(  out) :: OptionStockage
    integer, dimension(:)         , pointer       :: SectionStockage
    integer, dimension(:)         , pointer       :: SectionStoTmp => null() 
@@ -2041,6 +2042,7 @@ subroutine  PRETRAIT                                       ( &
    call LEC_SORTIES      ( &
      VarSto              , &
      VarCalc             , &
+     VarPre              , &
      unitNum             , & ! Unite logique .xcas
      Erreur                & ! Erreur
                          )
@@ -2349,6 +2351,7 @@ subroutine  PRETRAIT                                       ( &
       write(ul,*)FormatResu             ! pour stock
       write(ul,*)VarCalc                ! pour Post
       write(ul,*)VarSto                 ! pour post_imp et stock
+      write(ul,*)VarPre                 ! pour precision post_imp et stoc
       write(ul,*)OptionStockage         ! pour stock
       write(ul,*)SectionStockage        ! pour stock
 

@@ -19,7 +19,7 @@
 ! *********************************************************************
 ! PROGICIEL : MASCARET       J.-M. LACOMBE
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : V9P0R0              EDF-CEREMA
 ! *********************************************************************
    !.................................................................................................................................
    ! Calcul d'un nouvel etat au "TpsFinal" en utilisant le modele courant et l'etat precedent
@@ -1151,6 +1151,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
                      ImpressionCalcul , & ! ImpressionCalcul
                      Modele%Regime          , & ! Regime Permanent / Non Permanent
                      Modele%VarCalc         , & ! Variables a imprimer
+                     Modele%VarPre          , & ! Precision des variables a imprimer
                      FichierListing%Unite         , & ! Unite logique listing
                      Etat%TempsPrecedent               , & ! Temps precedent
                      VolBiefActif, VolBiefStockage, & ! Volumes actifs et de stockage
@@ -1255,6 +1256,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
                           phase_stock_casier    , &
                           Etat%numPasTps        , &
                           Modele%VarSto          , &
+                          Modele%VarPre          , &
                           Modele%SectionStockage , &
                           FichierMotCle   , &
                           Erreur          )

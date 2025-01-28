@@ -54,6 +54,7 @@ subroutine STOCK_REP ( X               , &
 ! Parametre
                        FichierResultat , &
                        VarSto          , &
+                       VarPre          , &
                        SectionSto      , &
                        Erreur          )
 
@@ -64,7 +65,7 @@ subroutine STOCK_REP ( X               , &
 !                             S. MANDELKERN
 !                             D. POIZAT
 !
-! VERSION : V8P4R0               EDF-CEREMA
+! VERSION : V9P0R0               EDF-CEREMA
 ! *********************************************************************
 !  FONCTION :
 !  --------
@@ -207,7 +208,8 @@ subroutine STOCK_REP ( X               , &
    type(CONNECT_T),                       intent(in   ) :: Connect
    ! Parametres
    type(FICHIER_T)                      , intent(in   ) :: FichierResultat
-   logical        , dimension(:)        , intent(in   ) :: VarSto
+   logical        , dimension(:)        , intent(in   ) :: VarSto  
+   integer        , dimension(:)        , intent(in   ) :: VarPre                
    integer        , dimension(:)        , pointer       :: SectionSto
    type(ERREUR_T)                       , intent(inout) :: Erreur
    !.. Variables locales ..
@@ -239,40 +241,41 @@ subroutine STOCK_REP ( X               , &
    PhaseSimulation = 1
 
    call INIT_VAR_SORTIE_S( &
-       var_nom     , &
-       gdr         , &
-       X           , &
-       ZREF        , &
-       RGC  , RDC  , &
-       CF1  , CF2  , &
-       Z           , &
-       Q           , &
-       Q1   , Q2   , &
-       DebitFlux   , &
-       S1   , S2   , &
-       B1   , B2   , &
-       BS          , &
-       P1   , P2   , &
-       RH1  , RH2  , &
-       FR   , BETA , &
-       TAUF        , &
-       Y    , HMOY , &
-       Q2G  , Q2D  , &
-       VOL  , VOLS , &
-       CHARG       , &
-       SS          , &
-       V1   , V2   , &
-       ZMAX , TZMAX, &
-       VZMAX       , &
-       ZMIN , TZMIN, &
-       V1MIN, V1MAX, &
-       BMAX        , &
-       TOND        , &
-       QMAX , TQMAX, &
-       EMAX        , &
+       var_nom       , &
+       gdr           , &
+       X             , &
+       ZREF          , &
+       RGC  , RDC    , &
+       CF1  , CF2    , &
+       Z             , &
+       Q             , &
+       Q1   , Q2     , &
+       DebitFlux     , &
+       S1   , S2     , &
+       B1   , B2     , &
+       BS            , &
+       P1   , P2     , &
+       RH1  , RH2    , &
+       FR   , BETA   , &
+       TAUF          , &
+       Y    , HMOY   , &
+       Q2G  , Q2D    , &
+       VOL  , VOLS   , &
+       CHARG         , &
+       SS            , &
+       V1   , V2     , &
+       ZMAX , TZMAX  , &
+       VZMAX         , &
+       ZMIN , TZMIN  , &
+       V1MIN, V1MAX  , &
+       BMAX          , &
+       TOND          , &
+       QMAX , TQMAX  , &
+       EMAX          , &
        ZVRAI , QVRAI , &
        Qdev          , &
-       VarSto      , &
+       VarSto        , &
+       VarPre        , &
        PhaseSimulation &
        )
 
