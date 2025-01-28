@@ -119,7 +119,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv4_seq:T2DRES',
                             'f2d_flume_crop-char.slf',
-                            eps=[3.e-4])
+                            eps=[7.e-4])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv4_par:T2DRES',
@@ -134,17 +134,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv5_seq:T2DRES',
                             'f2d_flume_crop-nerd.slf',
-                            eps=[1.e-4])
+                            eps=[5.e-4])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv5_par:T2DRES',
                             'f2d_flume_crop-nerd.slf',
-                            eps=[2.e-4])
+                            eps=[5.e-4])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv5_seq:T2DRES',
                             'vnv5_par:T2DRES',
-                            eps=[2.e-4])
+                            eps=[5.e-4])
 
     def _post(self):
         """

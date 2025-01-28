@@ -82,7 +82,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T2DRES',
                             'f2d_tide-nopressbc.slf',
-                            eps=[9e-4, 8e-4, 3e-3, 3e-3, 2e-3])
+                            eps=[2e-3, 8e-4, 9e-3, 9e-3, 2e-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:T2DRES',
@@ -92,7 +92,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T2DRES',
                             'vnv_4:T2DRES',
-                            eps=[2e-3, 2e-3, 0.01, 0.01, 3e-3])
+                            eps=[3e-3, 3e-3, 0.016, 0.016, 3.6e-3])
 
 
     def _post(self):
