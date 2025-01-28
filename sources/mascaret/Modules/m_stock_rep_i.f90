@@ -23,7 +23,7 @@ module M_STOCK_REP_I
 !                          S. PERON
 !                          S. MANDELKERN
 !
-! VERSION : V8P4R0             EDF-CEREMA
+! VERSION : V9P1R0             EDF-CEREMA
 !***********************************************************************
    interface
    subroutine STOCK_REP ( X               , &
@@ -64,6 +64,7 @@ module M_STOCK_REP_I
 ! Parametre
                           FichierResultat , &
                           VarSto          , &
+                          VarPre          , &
                           SectionSto      , &
                           Erreur          )
 
@@ -210,6 +211,7 @@ module M_STOCK_REP_I
 ! Parametres
    type(FICHIER_T)                      , intent(in   ) :: FichierResultat
    logical        , dimension(:)        , intent(in   ) :: VarSto
+   integer        , dimension(:)        , intent(in   ) :: VarPre
    integer        , dimension(:)        , pointer       :: SectionSto
    type(ERREUR_T)                       , intent(inout) :: Erreur
 

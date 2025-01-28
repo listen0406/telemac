@@ -23,7 +23,7 @@ module M_POST_IMP_I
 !                             S. PERON
 !                             S. MANDELKERN
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : V9P1R0              EDF-CEREMA
 !***********************************************************************
    interface
 
@@ -68,6 +68,7 @@ module M_POST_IMP_I
      ImpressionCalcul , & ! ImpressionCalcul
       Regime          , & ! Regime Permanent / Non Permanent
       VarImp          , & ! Variables a imprimer
+      VarPre          , & ! Precision des variables
       UniteListing    , & ! Unite logique ficheier listing
 ! Etats
   TempsPrecedent      , & ! Temps precedent
@@ -180,6 +181,7 @@ module M_POST_IMP_I
    integer                      , intent(in   ) :: PhaseSimulation
    integer                      , intent(in   ) :: Regime
    logical        , dimension(:), intent(in   ) :: VarImp
+   integer        , dimension(:), intent(in   ) :: VarPre
    integer                      , intent(in   ) :: UniteListing
 ! Etats
    real(DOUBLE)                         , intent(inout) :: TempsPrecedent

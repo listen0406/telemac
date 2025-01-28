@@ -87,7 +87,7 @@ Type MODELE_MASCARET_T
     logical                                    :: OptionTracer
     logical                                    :: OptionCourlis
     logical, dimension(NB_TOT_VAR)             :: VarSto
-    logical, dimension(NB_TOT_VAR)             :: VarCalc
+    logical, dimension(NB_TOT_VAR)             :: VarCalc 
     logical                                    :: ImpressionCalcul
     logical                                    :: ImpressionPlanim
     logical                                    :: RepriseCalcul
@@ -137,6 +137,7 @@ Type MODELE_MASCARET_T
     integer                                    :: TypeValidation
     integer                                    :: Noyau
     integer                                    :: VersionCode
+    integer, dimension(NB_TOT_VAR)             :: VarPre  
     character(LEN=255)                          :: TitreCas
     real(DOUBLE), dimension(:), pointer        :: DZ
     real(DOUBLE), dimension(:), pointer        :: XD
@@ -450,6 +451,9 @@ contains
         tabNomVar(i)         ="Model.decentrement"
         tabDescriptionVar(i) ="Option to use upwind numerical scheme"
         i=i+1
+        tabNomVar(i)         ="Model.PreVar"
+        tabDescriptionVar(i) ="Precision of recorded variables"
+        i=i+1
 
       return
 
@@ -687,6 +691,9 @@ contains
        else if ( index(NomVar, 'Model.decentrement') > 0) then
           TypeVar = 'BOOL'
           dimVar                = 0
+       else if ( index(NomVar, 'Model.PreVar') > 0) then
+          TypeVar = 'INT'
+          dimVar                = 1
        else if ( INDEX(NomVar,'Model.Connect.') > 0) then
           GET_TYPE_VAR_MODELE_MASCARET = GET_TYPE_VAR_CONNECT(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
        else if ( INDEX(NomVar,'Model.CrossSection.') > 0) then
@@ -868,6 +875,10 @@ contains
          taille3 = 0
       else if ( index(NomVar, 'Model.DamBrkFldWave') > 0) then
          taille1 = 0
+         taille2 = 0
+         taille3 = 0
+      else if ( index(NomVar, 'Model.PreVar') > 0) then
+         taille1 = size(Instance%VarPre)
          taille2 = 0
          taille3 = 0
       else if ( index(NomVar, 'Model.Zbot') > 0) then
@@ -2729,6 +2740,8 @@ contains
          valeur = Instance%ProfFinBief(index1)
       else if ( index(NomVar, 'Model.CQMV') > 0) then
          valeur = Instance%CQMV
+      else if ( index(NomVar, 'Model.PreVar') > 0) then
+         valeur = Instance%VarPre(index1)
        else if (INDEX(NomVar,'Model.Connect.') > 0) then
            GET_INT_MODELE_MASCARET = GET_INT_CONNECT(instance%Connect, NomVar, index1,&
                                          index2, index3, valeur, MessageErreur)
@@ -3151,6 +3164,8 @@ contains
          Instance%ProfFinBief(index1) = valeur
       else if ( index(NomVar,'Model.CQMV') > 0) then
          Instance%CQMV = valeur
+      else if ( index(NomVar,'Model.PreVar') > 0) then
+         Instance%VarPre(index1) = valeur
        else if (INDEX(NomVar,'Model.Connect.') > 0) then
            SET_INT_MODELE_MASCARET = SET_INT_CONNECT(instance%Connect, NomVar, index1,&
                                          index2, index3, valeur, MessageErreur)

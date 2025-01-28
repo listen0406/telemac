@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+MASCARET: New keyword VARIABLES PRECISION 
+to control the precision of saved variables
+
 TELEMAC-2D/TELEMAC-3D/GAIA: fix time series files in longitude/latitude
 
 TELEMAC-2D/TELEMAC-3D: drogues files in long/lat if geometry file is in long/lat
