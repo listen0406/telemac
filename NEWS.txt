@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+TELEMAC-2D/TELEMAC-3D/TOMAWAC/GAIA: fix time series exports for global models
+
 MASCARET: New keyword VARIABLES PRECISION 
 to control the precision of saved variables
 
