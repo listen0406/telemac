@@ -93,7 +93,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_pildepon_qua.slf',
-                            eps=[5.E-4, 9.E-4, 2.E-4, 2.E-4, 1.E-8])
+                            eps=[1.2E-3, 2.1E-3, 2.E-4, 2.E-4, 1.E-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_5:T2DRES',

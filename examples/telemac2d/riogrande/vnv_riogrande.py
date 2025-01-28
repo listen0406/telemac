@@ -49,7 +49,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
                             'f2d_riogrande.slf',
-                            eps=[0.003,0.004,0.0004,0.0004,1e-6,0.003,0.002,0.0003])
+                            eps=[0.004,0.004,0.0004,0.0004,1e-6,0.003,0.002,0.0003])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',

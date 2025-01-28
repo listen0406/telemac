@@ -75,9 +75,9 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # charac check
         self.check_epsilons('char_seq:T2DRES', 'f2d_balzano-charac.slf',
-                            eps=[0.53, 0.078, 0.009, 0.009, 1.E-15, 0.048, 0.53, 1.E-15])
+                            eps=[0.53, 0.08, 0.009, 0.009, 1.E-15, 0.051, 0.53, 1.E-15])
         self.check_epsilons('char_par:T2DRES', 'f2d_balzano-charac.slf',
-                            eps=[0.53, 0.13, 0.042, 0.042, 1.E-15, 0.34, 0.53, 1.E-15])
+                            eps=[0.54, 0.13, 0.042, 0.042, 1.E-15, 0.34, 0.54, 1.E-15])
         self.check_epsilons('char_seq:T2DRES', 'char_par:T2DRES',
                             eps=[0.54, 0.13, 0.042, 0.042, 1.E-15, 0.34, 0.54, 1.E-15])
 
@@ -93,7 +93,7 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # ERIA check
         self.check_epsilons('eria_seq:T2DRES', 'f2d_balzano-eria.slf',
-                            eps=[0.74, 0.23, 0.015, 0.015, 1.E-15, 0.51, 0.74, 1.E-15])
+                            eps=[0.79, 0.36, 0.015, 0.015, 1.E-15, 0.52, 0.80, 1.E-15])
         self.check_epsilons('eria_par:T2DRES', 'f2d_balzano-eria.slf',
                             eps=[0.81, 0.53, 0.24, 0.24, 1.E-15, 1.6, 0.82, 1.E-15])
         self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES',

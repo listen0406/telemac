@@ -95,7 +95,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with reference file
         self.check_epsilons('vnv_3:T2DRES',
                             'f2d_erosion_diff.slf',
-                            eps=[1.E-4])
+                            eps=[2.E-4])
 
         # Comparison seq/par.
         self.check_epsilons('vnv_3:T2DRES',

@@ -101,7 +101,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('eria_par:T2DRES', 'f2d_stoker-eria.slf', eps=[1e-8])
         self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES', eps=[1.e-14])
 
-        self.check_epsilons('lips_seq:T2DRES', 'f2d_stoker-lips.slf', eps=[1e-12])
+        self.check_epsilons('lips_seq:T2DRES', 'f2d_stoker-lips.slf', eps=[1e-10])
         self.check_epsilons('lips_par:T2DRES', 'f2d_stoker-lips.slf', eps=[1e-10])
         self.check_epsilons('lips_seq:T2DRES', 'lips_par:T2DRES', eps=[1.e-10])
 

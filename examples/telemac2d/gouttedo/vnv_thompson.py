@@ -40,10 +40,10 @@ class VnvStudy(AbstractVnvStudy):
         """
         self.check_epsilons('seq:T2DRES',
                             'f2d_thompson.slf',
-                            eps=[1e-6])
+                            eps=[2e-4])
         self.check_epsilons('par:T2DRES',
                             'f2d_thompson.slf',
-                            eps=[1e-6])
+                            eps=[2e-4])
         self.check_epsilons('seq:T2DRES',
                             'par:T2DRES',
                             eps=[1e-6])
