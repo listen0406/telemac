@@ -52,18 +52,19 @@ class VnvStudy(AbstractVnvStudy):
         ax1.set_xlim(9, 13)
         ax1.set_xlabel('Position [m]')
         ax1.set_ylim(0, 0.075)
-        ax1.set_ylabel('Cote [m]')
+        ax1.set_ylabel('Z [m]')
         varnames = ['Cote de l eau', 'Cote du fond']
-        for varname in varnames:
-            var_pos = masc_file.get_position_var(varname)
+        varlegend = ['$Z_{water}$', '$Z_{bottom}$']
+        for vari in range(2):
+            var_pos = masc_file.get_position_var(varnames[vari])
             values = masc_file.get_values_at_reach(time_index, 1, var_pos)
-            ax1.plot(reach.get_section_pk_list(), values, label='%s' % varname)
+            ax1.plot(reach.get_section_pk_list(), values, label=varlegend[vari])
 
         # plot initial bottom
         var_pos = masc_file.get_position_var('Cote du fond')
         values = masc_file.get_values_at_reach(0, 1, var_pos)
         ax1.plot(reach.get_section_pk_list(), values, '--',  color='orange',
-                 label='%s' % varname + ' à t0')
+                 label='$Z_{bottom, init}$')
         ax1.legend(loc='upper left')
 
         # plot concentatrion
@@ -72,12 +73,12 @@ class VnvStudy(AbstractVnvStudy):
         varname = 'Concentration en sable'
         var_pos = courlis_file.get_position_var(varname)
         Cs = courlis_file.get_values_at_reach(time_index, 1, var_pos)
-        ax2.plot(reach.get_section_pk_list(), Cs, label='%s' % varname, color='k')
+        ax2.plot(reach.get_section_pk_list(), Cs, label='Sediment concentration', color='k')
         
         varname = 'Concentration dequilibre moy'
         var_pos = courlis_file.get_position_var(varname)
         Ceq = courlis_file.get_values_at_reach(time_index, 1, var_pos) 
-        ax2.plot(reach.get_section_pk_list(), Ceq, label='%s' % varname, 
+        ax2.plot(reach.get_section_pk_list(), Ceq, label='Mean equilibrium concentration',
                   color='k', linestyle='dashdot')
         ax2.set_ylim(0,10)
         ax2.fill_between(reach.get_section_pk_list(), Cs, Ceq, where=(Cs>Ceq),

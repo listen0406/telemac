@@ -53,24 +53,25 @@ class VnvStudy(AbstractVnvStudy):
         ax1.set_xlim(0, 16)
         ax1.set_xlabel('Position [m]')
         ax1.set_ylim(0, 0.075)
-        ax1.set_ylabel('Cote [m]')
+        ax1.set_ylabel('Z [m]')
         varnames = ['Cote de l eau', 'Cote du fond']
-        for varname in varnames:
-            var_pos = masc_file.get_position_var(varname)
+        varlegend = ['$Z_{water}$', '$Z_{bottom}$']
+        for vari in range(2):
+            var_pos = masc_file.get_position_var(varnames[vari])
             values = masc_file.get_values_at_reach(time_index, 1, var_pos)
-            ax1.plot(reach.get_section_pk_list(), values, label='%s' % varname)
+            ax1.plot(reach.get_section_pk_list(), values, label=varlegend[vari])
 
         # plot initial bottom
         var_pos = masc_file.get_position_var('Cote du fond')
         values = masc_file.get_values_at_reach(0, 1, var_pos)
         ax1.plot(reach.get_section_pk_list(), values, '--',  color='orange',
-                 label='%s' % varname + ' à t0')
+                 label='$Z_{bottom, init}$')
 
         #plot experimental results
         ax1.plot(exp_start[:,0], exp_start[:,1]-0.619, '+--',  color='green',
-               label='Cote du fond expérimentale t = 0')
+               label='$Z_{bottom, exp}$ t = 0')
         ax1.plot(exp_end[:,0], exp_end[:,1]-0.619, 'x-',  color='green',
-               label='Cote du fond expérimentale t = 2h40')
+               label='$Z_{bottom, exp}$ t = 2h40')
         
         ax1.legend(loc='upper left')
         
