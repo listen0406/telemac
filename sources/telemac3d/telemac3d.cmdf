@@ -554,6 +554,7 @@ files: declarations_gaia.f
   bedload_bailard.f
   integ.f
   bedload_bijker.f
+  bedload_camenen.f
   bedload_calcdw.f
   bedload_dibwat.f
   bedload_einst.f
@@ -564,7 +565,9 @@ files: declarations_gaia.f
   bedload_seccurrent.f
   bedload_soulsby.f
   bedload_vanrijn.f
+  bedload_vanrijn2007simp.f
   bedload_wilcock_crowe.f
+  bedload_wu_lin.f
   user_bedload_qb.f
   bedload_formula.f
   bedload_hiding_factor.f

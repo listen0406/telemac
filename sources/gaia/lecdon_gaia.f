@@ -1100,11 +1100,12 @@
       IF(.NOT.HOULE) GAI_FILES(GAICOU)%NAME(1:1)=' '
       IF(HOULE.AND.CHARR) THEN
         IF(ICF.NE.4.AND.ICF.NE.5.AND.ICF.NE.8.AND.
-     &     ICF.NE.9.AND.ICF.NE.0) THEN
+     &    ICF.NE.9.AND.ICF.NE.0.AND.ICF.NE.70.AND.
+     &    ICF.NE.11.AND.ICF.NE.12) THEN
           WRITE(LU,1304) ICF
 1304      FORMAT(' TRANSPORT FORMULA',1I3,1X,
      &       'DOES NOT TAKE WAVES INTO ACCOUNT,',/,1X,
-     &       'TRY 4, 5, 8 OR 9')
+     &       'TRY 4, 5, 70, 8, 9, 11 OR 12')
           CALL PLANTE(1)
           STOP
         ENDIF

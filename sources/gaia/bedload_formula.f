@@ -254,6 +254,23 @@
           QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
         ENDDO
 !
+!     ===========================
+!     IV(70) - VAN RIJN (2007) SIMPLIFIED FORMULATION
+!             FOR BEDLOAD + SUSPENSION
+!     ===========================
+        
+
+      ELSEIF (ICF == 70) THEN
+!
+        CALL BEDLOAD_VANRIJN2007SIMP
+     &      (NPOIN,DCLA,DENS,GRAV,DSTAR,
+     &      XMVS,HN,TW,UW,U2D,V2D,QSC,QSS,HOULE)
+        DO I=1,NPOIN
+          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSS%R(I)=QSS%R(I)*RATIO_SAND(I)*HIDING%R(I)
+        ENDDO        
+        
+!
 !     ==============================
 !     IV(8) - BAILARD FORMULATON
 !             FOR BEDLOAD + SUSPENSION
@@ -300,6 +317,38 @@
         CALL BEDLOAD_WILCOCK_CROWE
      & (TOB, MU, ACLADM, DCLA, RATIO_SAND, GRAV, XMVE, XMVS, SANFRA,
      &  QSC, T1, SLOPEFF, COEFCR)
+
+!
+!       =======================================
+!       IV(10) - WU AND LIN 2014 FORMULATION
+!               BASED ON WU, WANG AND JIA (2000)
+!               NON-UNIFORM TRANSPORT
+!       =======================================
+      ELSEIF(ICF == 11) THEN
+      
+        CALL BEDLOAD_WU_LIN
+     &(   NPOIN ,DCLA, DENS, GRAV,
+     &    XMVS, XMVE, XWC, U2D, V2D, QSC, QSS, HOULE)
+        DO I=1,NPOIN
+          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSS%R(I)=QSS%R(I)*RATIO_SAND(I)*HIDING%R(I)
+        ENDDO        
+      
+!
+!       =======================================
+!       IV(10) - CAMENEN AND LARSON (2008) FORMULATION
+!       =======================================
+      ELSEIF(ICF == 12) THEN
+      
+        CALL BEDLOAD_CAMENEN
+     &(  NPOIN,DCLA,DENS,GRAV,AC,DSTAR,
+     &   XMVS,XMVE,XWC,U2D,V2D,QSC,QSS)
+        DO I=1,NPOIN
+          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSS%R(I)=QSS%R(I)*RATIO_SAND(I)*HIDING%R(I)
+        ENDDO        
+      
+
 !
 !     ============================================
 !     IV(0) - USER-DEFINED FORMULATION
