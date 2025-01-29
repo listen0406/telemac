@@ -661,7 +661,27 @@
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_VANRIJN_GAIA
       !================================================================!
-
+!
+!      
+      !================================================================!
+      SUBROUTINE BEDLOAD_VANRIJN2007SIMP
+     &(NPOIN,DM,DENS,GRAV,DSTAR,
+     &XMVS,HN,TW,UW,U2D,V2D,QSC,QSS,HOULE)
+!
+      USE BIEF_DEF
+      USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
+      TYPE(BIEF_OBJ),   INTENT(IN)  :: U2D,V2D,HN,UW,TW
+      INTEGER,          INTENT(IN)  :: NPOIN
+      DOUBLE PRECISION, INTENT(IN)  :: DENS,GRAV,DM,DSTAR,XMVS
+      LOGICAL,          INTENT(IN)    :: HOULE
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC,QSS
+!
+      !----------------------------------------------------------------!
+      END SUBROUTINE BEDLOAD_VANRIJN2007SIMP
+      !================================================================!      
+!
+!
       !================================================================!
       SUBROUTINE BEDLOAD_VANRIJN1993
      & (NPOIN,DM,DENS,GRAV,XMVS,HN,U2D,V2D,QSC,QSS,XWC,
@@ -681,7 +701,8 @@
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_VANRIJN1993
       !================================================================!
-
+!
+!
       !================================================================!
         SUBROUTINE BEDLOAD_WILCOCK_CROWE_GAIA
      &(TOB, MU, ACLADM, DCLA, RATIO_SAND, GRAV, XMVE, XMVS, SANFRA, QSC,
@@ -701,6 +722,48 @@
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_WILCOCK_CROWE_GAIA
       !================================================================!
+!
+!
+      !================================================================!
+        SUBROUTINE BEDLOAD_WU_LIN
+     &(NPOIN,DM,DENS,GRAV,
+     &XMVS,XMVE,XWC,U2D,V2D,QSC,QSS,HOULE)
+!
+      USE BIEF
+      USE DECLARATIONS_SPECIAL
+!      USE DECLARATIONS_GAIA, ONLY : DCLA,NUM_ICLA_ISAND,SEDCO,NSICLA,
+!     &  RATIO_SAND,MU,TOBCW_MAX,TOBCW_MEAN
+      IMPLICIT NONE
+      TYPE(BIEF_OBJ),   INTENT(IN)  :: U2D,V2D
+      INTEGER,          INTENT(IN)  :: NPOIN
+      DOUBLE PRECISION, INTENT(IN)  :: DENS,GRAV,DM,XMVS,XMVE,XWC
+      LOGICAL,          INTENT(IN)    :: HOULE
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC,QSS
+      !----------------------------------------------------------------!
+      END SUBROUTINE BEDLOAD_WU_LIN
+      !================================================================!
+!
+!      
+      !================================================================!
+        SUBROUTINE BEDLOAD_CAMENEN
+     &(  NPOIN,DM,DENS,GRAV,AC,DSTAR,
+     &   XMVS,XMVE,XWC,U2D,V2D,QSC,QSS)
+!
+      USE BIEF
+      USE DECLARATIONS_SPECIAL
+!      USE DECLARATIONS_GAIA, ONLY: KARMAN,HN,PI,VCE,UW,TOBCW_MAX,
+!     & TOBCW_MEAN,TOB,TOBW 
+      IMPLICIT NONE
+      TYPE(BIEF_OBJ),   INTENT(IN)  :: U2D,V2D
+      INTEGER,          INTENT(IN)  :: NPOIN
+      DOUBLE PRECISION, INTENT(IN)  :: DENS,GRAV,DM,AC,XMVS,XMVE,XWC,
+     &                                 DSTAR      
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC,QSS
+      !----------------------------------------------------------------!
+      END SUBROUTINE BEDLOAD_CAMENEN
+      !================================================================!      
+      
+      
 !
 !> CVSM
 !

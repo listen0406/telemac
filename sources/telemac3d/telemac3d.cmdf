@@ -600,6 +600,29 @@ files: declarations_gaia.f
   bedload_vanrijn1993.f
   bedload_vanrijn_gaia.f
   bedload_wilcock_crowe_gaia.f
+  bedload_solvs_fe.f
+  bedload_solvs_vf.f
+  bedload_evol.f
+  bedload_effpnt.f
+  bedload_avalanche.f
+  bedload_interact.f
+  bedload_bailard.f
+  integ.f
+  bedload_bijker.f
+  bedload_camenen.f
+  bedload_calcdw.f
+  bedload_dibwat.f
+  bedload_einst.f
+  bedload_engel.f
+  bedload_engel_cc.f
+  bedload_hunz_meyer.f
+  bedload_meyer.f
+  bedload_seccurrent.f
+  bedload_soulsby.f
+  bedload_vanrijn.f
+  bedload_vanrijn2007simp.f
+  bedload_wilcock_crowe.f
+  bedload_wu_lin.f
   user_bedload_qb.f
   bedload_formula_gaia.f
   bedload_hiding_factor_gaia.f

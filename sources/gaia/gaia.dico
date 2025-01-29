@@ -3759,10 +3759,14 @@ l''action combinee de la houle et du courant :
                       DE MASQUAGE DE HUNZIKER APPLIQUEE
                      et mot-cle HIDING-FACTOR not used
                  7 : VAN RIJN (bed load)
-                 70 : VAN RIJN (1993) bed load
+                 70 : VAN RIJN 1993 (charriage + suspension)
+                 71 : VAN RIJN 2007 SIMPLIFIED(charriage + suspension)
                  8 : BAILARD (charriage + suspension)
                  9 : DIBAJNIA ET WATANABE (total)
             		10 : WILCOCK ET CROWE (granulometrie etendue)
+                11 : WANG ET LIN (charriage + suspension 
+                   granulometrie etendue)
+                12 : CAMENEN ET LARSON (charriage + suspension)                   
 L''utilisateur a aussi la possibilite d''imposer une autre formule de
 transport solide (sous-programme bedload\_qb\_user.f) en fixant la
 valeur du mot cle a 0 :
@@ -3786,9 +3790,14 @@ combined action of currents and waves :
                      IN THIS CASE HIDING FACTOR KEYWORD DISCARDED
                      And Hunziker formula used
                  7 : VAN RIJN (bed load)
+                 70 : VAN RIJN 1993 (bed load + suspension)
+                 71 : VAN RIJN 2007 SIMPLIFIED(bed load + suspension)
                  8  : BAILARD (bed load + suspension)
                  9 : DIBAJNIA ET WATANABE (total)
             		10 : WILCOCK AND CROWE (graded sediment)
+                11 : WANG ET LIN (bed load + suspension
+                   graded sediment)
+                12 : CAMENEN ET LARSON (bed load + suspension)                                   
 Users can also program other formulas (subroutine bedload\_qb\_user.f)
 setting this key word to zero :
                  0 : FORMULA PROGRAMMED BY USER
