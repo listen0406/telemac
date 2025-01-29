@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+Python: fix a bug with extract_contour on Windows occurring with some meshes
+and resulting in incorrect contour extraction.
+
 TELEMAC-2D/TELEMAC-3D/TOMAWAC/GAIA: fix time series exports for global models
 
 MASCARET: New keyword VARIABLES PRECISION 
