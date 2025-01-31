@@ -84,7 +84,8 @@
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_FORMULA => BEDLOAD_FORMULA_GAIA
       USE BIEF
-      USE DECLARATIONS_GAIA, ONLY : SUSP_SAND, CEQ_FROM_QBED
+      USE DECLARATIONS_GAIA, ONLY : SUSP_SAND,CEQ_FROM_QBED,
+     & CALIBED,CALISUS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -158,7 +159,7 @@
         CALL BEDLOAD_MEYER_GAIA(TETAP,HIDING,HIDFAC,DENS,GRAV,DCLA,AC,
      &                     T1,QSC,SLOPEFF,COEFCR,XMVS)
         DO I=1,NPOIN
-          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)
+          QSC%R(I)=CALIBED*QSC%R(I)*RATIO_SAND(I)
         ENDDO
 !
 !     ===========================
@@ -169,7 +170,7 @@
         CALL BEDLOAD_EINST_GAIA(TETAP,NPOIN,DENS,GRAV,DCLA,DSTAR,QSC,
      &                         XMVS)
         DO I=1,NPOIN
-          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSC%R(I)=CALIBED*QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
         ENDDO
 !
 !     ===================================
@@ -184,7 +185,7 @@
         CALL BEDLOAD_ENGEL_GAIA(TOB,CF,DENS,GRAV,DCLA,XMVE,T1,QSC,XMVS)
 !       ARBITRARY DISTRIBUTION
         DO I=1,NPOIN
-          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSC%R(I)=CALIBED*QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
         ENDDO
 !
 !     ========================================
@@ -198,7 +199,7 @@
      &       (TETAP,CF,NPOIN,GRAV,DCLA,DENS,T1,QSC,XMVS)
 !       ARBITRARY DISTRIBUTION
         DO I=1,NPOIN
-          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSC%R(I)=CALIBED*QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
         ENDDO
 !
 !     ==============================
@@ -210,8 +211,8 @@
      &   (TOBW,TOB,MU,KSP,KSR,HN,NPOIN,DCLA,DENS,XMVE,GRAV,
      &    XWC,KARMAN,ZERO,T4,T7,T8,T9,QSC,QSS,BIJK,HOULE,XMVS)
         DO I=1,NPOIN
-          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
-          QSS%R(I)=QSS%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSC%R(I)=CALIBED*QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSS%R(I)=CALISUS*QSS%R(I)*RATIO_SAND(I)*HIDING%R(I)
         ENDDO
 !
 !     ==============================
@@ -223,8 +224,8 @@
      &       (UNORM,HN,UW,NPOIN,DENS,GRAV,DCLA,DSTAR,
      &        QSC,QSS,XMVS,T1,COEFCR,SLOPEFF)
         DO I=1,NPOIN
-          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
-          QSS%R(I)=QSS%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSC%R(I)=CALIBED*QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSS%R(I)=CALISUS*QSS%R(I)*RATIO_SAND(I)*HIDING%R(I)
         ENDDO
 !
 !     ==================================================
@@ -237,7 +238,7 @@
      &        DCLA, AC, TETAP, T1, T2, HIDING, QSC, XMVS, SLOPEFF,
      &        COEFCR)
         DO I=1,NPOIN
-          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)
+          QSC%R(I)=CALIBED*QSC%R(I)*RATIO_SAND(I)
         ENDDO
 !
 !     ===========================
@@ -251,7 +252,7 @@
      &  (TETAP,NPOIN,DCLA,DENS,GRAV,DSTAR,AC,T1,QSC,XMVS,SLOPEFF,
      &   COEFCR)
         DO I=1,NPOIN
-          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSC%R(I)=CALIBED*QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
         ENDDO
 
 !     ===========================
@@ -264,7 +265,7 @@
      &   (NPOIN,DCLA,DENS,GRAV,XMVS,HN,U2D,V2D,QSC,QSS,XWC,
      &    T1, COEFCR, SLOPEFF)
         DO I=1,NPOIN
-          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSC%R(I)=CALIBED*QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
         ENDDO
 
 !
@@ -280,8 +281,8 @@
      &      (NPOIN,DCLA,DENS,GRAV,DSTAR,
      &      XMVS,HN,TW,UW,U2D,V2D,QSC,QSS,HOULE)
         DO I=1,NPOIN
-          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
-          QSS%R(I)=QSS%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSC%R(I)=CALIBED*QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSS%R(I)=CALISUS*QSS%R(I)*RATIO_SAND(I)*HIDING%R(I)
         ENDDO        
         
 !
@@ -296,13 +297,13 @@
      &        PI,XMVE,GRAV,DENS,XWC,T1,T2,T3,T4,T5,T6,T7,
      &        T8,T9,T10,T11,T13,QSC,QSS,HOULE,XMVS,THETAC)
         DO I=1,NPOIN
-          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSC%R(I)=CALIBED*QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
           IF(.NOT.SUSP) THEN
-            QSS%R(I)=QSS%R(I)*RATIO_SAND(I)*HIDING%R(I)
+            QSS%R(I)=CALISUS*QSS%R(I)*RATIO_SAND(I)*HIDING%R(I)
           ELSE
 !           RATIO_SAND IS TAKE IN ACCOUNT IN SUSPENSION_ERODE
 !           AFTER COMPUTATION OF CAE
-            QSS%R(I)=QSS%R(I)*HIDING%R(I)
+            QSS%R(I)=CALISUS*QSS%R(I)*HIDING%R(I)
           ENDIF
         ENDDO
 !
@@ -319,7 +320,7 @@
      &        COEFCR, SLOPEFF)
 !       ARBITRARY DISTRIBUTION
         DO I=1,NPOIN
-          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSC%R(I)=CALIBED*QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
         ENDDO
 !
 !       =======================================
@@ -344,8 +345,8 @@
      &(   NPOIN ,DCLA, DENS, GRAV,
      &    XMVS, XMVE, XWC, U2D, V2D, QSC, QSS, HOULE)
         DO I=1,NPOIN
-          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
-          QSS%R(I)=QSS%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSC%R(I)=CALIBED*QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSS%R(I)=CALISUS*QSS%R(I)*RATIO_SAND(I)*HIDING%R(I)
         ENDDO        
       
 !
@@ -358,8 +359,8 @@
      &(  NPOIN,DCLA,DENS,GRAV,AC,DSTAR,
      &   XMVS,XMVE,XWC,U2D,V2D,QSC,QSS)
         DO I=1,NPOIN
-          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
-          QSS%R(I)=QSS%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSC%R(I)=CALIBED*QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSS%R(I)=CALISUS*QSS%R(I)*RATIO_SAND(I)*HIDING%R(I)
         ENDDO        
       
 
@@ -374,8 +375,8 @@
      &        AC,XMVE, XMVS, TETAP, MU, NPOIN, QSC, QSS, CSTAEQ)
 !
         DO I=1,NPOIN
-          QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
-          QSS%R(I)=QSS%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSC%R(I)=CALIBED*QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
+          QSS%R(I)=CALISUS*QSS%R(I)*RATIO_SAND(I)*HIDING%R(I)
         ENDDO
 !     =================
 !     IV(ELSE) - ERROR
@@ -393,7 +394,8 @@
 !     FORMULAS GIVE A VALUE
 !
       IF(.NOT.SUSP_SAND.OR.CEQ_FROM_QBED) THEN
-        IF(ICF.EQ.4.OR.ICF.EQ.5.OR.ICF.EQ.8.OR.ICF.EQ.0) THEN
+        IF(ICF.EQ.4.OR.ICF.EQ.5.OR.ICF.EQ.8.OR.ICF.EQ.0.OR.
+     &      ICF.EQ.11.OR.ICF.EQ.12.OR.ICF.EQ.71) THEN
           IF(.NOT.SUSP.OR.CEQ_FROM_QBED) THEN
 !           BEDLOAD IS TOTAL LOAD IN THIS CASE
             DO I = 1,NPOIN

@@ -478,6 +478,52 @@ the shields parameter needs to be specified for each class.
 It is necessary to give a negative value
 in the parameter file for cohesive sediments.'
 /
+NOM = 'FACTEUR DE CALIBRAGE POUR CHARRIAGE'
+NOM1 = 'CALIBRATION FACTOR FOR BED LOAD'
+TYPE = REAL
+INDEX = 14
+TAILLE = 1
+MNEMO = 'CALIBED'
+DEFAUT = 1.
+DEFAUT1 = 1.
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'COHESIF ET NON COHESIF';'BEDLOAD';''
+RUBRIQUE1 =
+'COHESIVE AND NON COHESIVE';'CHARRIAGE';''
+NIVEAU = 1
+AIDE =
+'Please translate'
+AIDE1 =
+'Used to calibrate bed load. Not used in Wilcox equation.
+ Note that in case equations consist of two parts 
+ (bed load and suspended load e.g. Soulsby-Van Rijn), 
+ the coeffcient is only applied to the bed load'
+/
+NOM = 'FACTEUR DE CALIBRAGE POUR SUSPENSION'
+NOM1 = 'CALIBRATION FACTOR FOR SUSPENDED LOAD'
+TYPE = REAL
+INDEX = 15
+TAILLE = 1
+MNEMO = 'CALISUS'
+DEFAUT = 1.
+DEFAUT1 = 1.
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'COHESIF ET NON COHESIF';'BEDLOAD';''
+RUBRIQUE1 =
+'COHESIVE AND NON COHESIVE';'CHARRIAGE';''
+NIVEAU = 1
+AIDE =
+'Please translate'
+AIDE1 =
+'Used to calibrate suspended load in a total load equation.
+ Not used for transport acalculated using 
+ \telkey{SUSPENSION FOR ALL SANDS}
+'
+ /
 NOM = 'VALEUR MINIMUM DE H'
 NOM1 = 'MINIMAL VALUE OF THE WATER HEIGHT'
 TYPE = REAL

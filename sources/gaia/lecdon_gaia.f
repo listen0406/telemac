@@ -396,6 +396,8 @@
       ZERO        = MOTREA( ADRESS(2,  9) )
       VCE         = MOTREA( ADRESS(2, 10) )
       HMIN        = MOTREA( ADRESS(2, 11) )
+      CALIBED     = MOTREA( ADRESS(2, 14) )
+      CALISUS     = MOTREA( ADRESS(2, 15) )      
       BETA        = MOTREA( ADRESS(2, 16) )
 !     SETTLING VELOCITIES (SAME TREATMENT AS SHIELDS NUMBERS)
 !

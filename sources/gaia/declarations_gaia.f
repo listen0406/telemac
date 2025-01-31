@@ -1423,7 +1423,14 @@
 !>    Constant value for the ratio between c0 and c.
 !
       DOUBLE PRECISION :: CSRATIO_CST
-
+!
+!>    Multiplication factor for bed load
+!
+      DOUBLE PRECISION :: CALIBED
+!
+!>    Multiplication factor for suspended load
+!
+      DOUBLE PRECISION :: CALISUS
 !
 !-----------------------------------------------------------------------
 !
