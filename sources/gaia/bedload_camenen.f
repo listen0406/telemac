@@ -78,7 +78,7 @@
       C3    = 3.5D-3*EXP(-0.3D0*DSTAR)
       DO I = 1, NPOIN
         !HYDRODYNAMICS
-        UMAG = SQRT(U2D%R(I)**2+V2D%R(I)*2)
+        UMAG = SQRT(U2D%R(I)**2+V2D%R(I)**2)
         USTAR_C = SQRT(TOB%R(I)/XMVE)
         USTAR_W = SQRT(TOBW%R(I)/XMVE)
         
