@@ -520,10 +520,9 @@ AIDE =
 'Please translate'
 AIDE1 =
 'Used to calibrate suspended load in a total load equation.
- Not used for transport acalculated using 
- \telkey{SUSPENSION FOR ALL SANDS}
-'
- /
+  Not used for transport acalculated using 
+\telkey{SUSPENSION FOR ALL SANDS}'
+/
 NOM = 'VALEUR MINIMUM DE H'
 NOM1 = 'MINIMAL VALUE OF THE WATER HEIGHT'
 TYPE = REAL

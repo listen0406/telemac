@@ -77,7 +77,7 @@
         ENDIF
       
         !TRANSPORT STAGE PARAMETERS!
-        UMAG = SQRT(U2D%R(I)**2+V2D%R(I)*2)
+        UMAG = SQRT(U2D%R(I)**2+V2D%R(I)**2)
         
         IF (HOULE) THEN
           ! paper gives (n'/n)**(3/2) and mu ~ n**2
