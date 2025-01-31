@@ -588,6 +588,7 @@ files: declarations_gaia.f
   get_eindata_gaia.f
   integ_gaia.f
   bedload_bijker_gaia.f
+  bedload_camenen.f
   bedload_calcdw_gaia.f
   bedload_dibwat_gaia.f
   bedload_einst_gaia.f
@@ -598,30 +599,9 @@ files: declarations_gaia.f
   bedload_seccurrent_gaia.f
   bedload_soulsby_gaia.f
   bedload_vanrijn1993.f
+  bedload_vanrijn2007simp.f
   bedload_vanrijn_gaia.f
   bedload_wilcock_crowe_gaia.f
-  bedload_solvs_fe.f
-  bedload_solvs_vf.f
-  bedload_evol.f
-  bedload_effpnt.f
-  bedload_avalanche.f
-  bedload_interact.f
-  bedload_bailard.f
-  integ.f
-  bedload_bijker.f
-  bedload_camenen.f
-  bedload_calcdw.f
-  bedload_dibwat.f
-  bedload_einst.f
-  bedload_engel.f
-  bedload_engel_cc.f
-  bedload_hunz_meyer.f
-  bedload_meyer.f
-  bedload_seccurrent.f
-  bedload_soulsby.f
-  bedload_vanrijn.f
-  bedload_vanrijn2007simp.f
-  bedload_wilcock_crowe.f
   bedload_wu_lin.f
   user_bedload_qb.f
   bedload_formula_gaia.f
@@ -1055,7 +1035,6 @@ files: friction_def.f
   thomps.f
   astro.f
   marast.f
-  neumann.f
 
 [telemac3d]
 path: <root>|sources|telemac3d

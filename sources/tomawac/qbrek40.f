@@ -34,7 +34,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : BETAIH, EM2SIH, GRAVIT, DEPTH,
-     &                BETABR, DISSIP_BREAK, DEUPI, CALC_DISSIP,
+     &                BETABR, DISSIP_BREAK, DEUPI,
      & NDTBRK, XDTBRK     
       USE INTERFACE_TOMAWAC, EX_QBREK40 => QBREK40
       IMPLICIT NONE
@@ -88,16 +88,12 @@
               F(IP,JP,IFF) = F(IP,JP,IFF)*BETA_TMP
             ENDDO ! JP
           ENDDO ! IFF
-          IF (CALC_DISSIP) THEN
-            DISSIP_BREAK%R(IP) = (VARLOC-VARIAN(IP))/DT
-          ENDIF
+          DISSIP_BREAK%R(IP) = (VARLOC-VARIAN(IP))/DT
           !update definition for output to be the same as previous runs
           BETABR(IP) = -(1.D0-BETA_TMP)/DT
         ELSE
           BETABR(IP) = 0.D0
-          IF (CALC_DISSIP) THEN
-            DISSIP_BREAK%R(IP) = 0.D0
-          ENDIF
+          DISSIP_BREAK%R(IP) = 0.D0
         ENDIF          
       ENDDO ! IP
      

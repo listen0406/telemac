@@ -550,9 +550,9 @@ path: <root>|sources|utils|special
 files: declarations_special.F
   plante.F
   check_allocate.f
-  sumtwo.f
   write_error.f
   check_call.f
+  sumtwo.f
   get_free_id.f
   get_nodes_per_element.f
   blanc2uscore.f
