@@ -1,0 +1,1 @@
+rm RESU/*.dat
