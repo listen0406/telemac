@@ -295,9 +295,9 @@
       HIDFAC        = MOTINT( ADRESS(1, 52) )
       ICQ           = MOTINT( ADRESS(1, 41) )
       IF (ICQ.EQ.5) THEN
-         CEQ_FROM_QBED = .TRUE.
+        CEQ_FROM_QBED = .TRUE.
       ELSE
-         CEQ_FROM_QBED = .FALSE.
+        CEQ_FROM_QBED = .FALSE.
       ENDIF
 !     CONTROL SECTIONS
       NCP=DIMENS(1,42)
