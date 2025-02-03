@@ -320,7 +320,7 @@
 
         IF(SBREK.GE.10) THEN
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE BREAKFREQ'
-          CALL BREAKFREQ (F   ,  NF   , NDIRE, NPOIN2, TAUX3)
+          CALL BREAKFREQ (F   ,  NF   , NDIRE, NPOIN2, TAUX3,DT)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE BREAKFREQ'
 
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE TOTNRJ'
