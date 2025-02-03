@@ -649,20 +649,12 @@ files: declarations_gaia.f
   gaia_slide.f
   bed1_suspension_deposit.f
   gaia_suspension_deposit.f
-<<<<<<< HEAD
   suspension_bijker.f
+  suspension_ceqqs_gaia.f
   suspension_fredsoe.f
   suspension_sandflow.f
   suspension_vanrijn.f
   user_suspension_cae.f
-=======
-  suspension_bijker_gaia.f
-  suspension_ceqqs_gaia.f
-  suspension_fredsoe_gaia.f
-  suspension_sandflow_gaia.f
-  suspension_vanrijn_gaia.f
-  user_suspension_cae_gaia.f
->>>>>>> 3300490c4 (code for calculating suspended load from bed load equation)
   suspension_compute_cae.f
   bed1_suspension_erode.f
   gaia_suspension_erode.f
