@@ -24,7 +24,7 @@
 /---SYSTEME-TELEMAC--------------------------------------GAIA-----------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 1-3,7-9,11-12,17-20,23-30,33-34,39-47,51-52,54-54,58-67,251 OUT OF  45
+/ INTEGER INDEX USED: 1-3,7-9,11-12,17-20,23-30,33-34,39-47,51-54,58-67,251 OUT OF  46
 / REAL INDEX USED: 3-13,16-16,21-22,24-29,32-38,40-45,51-54,258-262 OUT OF  42
 / LOGICAL INDEX USED: 1-3,5-11,15-16,18-18,22-22,25-27,29-32,34-34,59 OUT OF  23
 / STRING INDEX USED: 1-9,11-13,16-16,22-22,24-27,30-31,33-42,53-53,55-55,59-60,64-64,69-70,100 OUT OF  38
@@ -1080,6 +1080,33 @@ AIDE1 =
 \item SERAFIND: classical double precision format in \tel,
 \item MED     : MED double precision format based on HDF5.
 \end{itemize}'
+/
+NOM = 'METHODE D''INTERPOLATION DES SERIES TEMPORELLES'
+NOM1 = 'INTERPOLATION METHOD FOR TIME SERIES'
+TYPE = INTEGER
+INDEX = 53
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'INTERPM'
+CHOIX =
+'0="Plus proche voisin"';
+'1="Interpolation lineaire"'
+CHOIX1 =
+'0="Nearest neighbor search"';
+'1="Linear interpolation"'
+RUBRIQUE =
+'RESULTATS';'';''
+RUBRIQUE1 =
+'RESULTS';'';''
+NIVEAU = 0
+AIDE =
+'Methode d interpolation utilisee pour extraire les series temporelles
+aux coordonnees renseignees dans le
+\telkey{FICHIER DE COORDONNEES DES SERIES TEMPORELLES}.'
+AIDE1 =
+'Interpolation method used for the time series extraction at the
+locations provided in the \telkey{TIME SERIES COORDINATES FILE}.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 7-DATA FILES

@@ -470,8 +470,8 @@
 
       CALL OUTHIST_PREPARE('WAC   ',WAC_FILES(WACCOO),
      &                     WAC_FILES(WACHI2),MESH,NELEM2,NPOIN2,
-     &                     DATE,TIME,MAXVAR,SORLEO,TEXTE,VARSOR,1,
-     &                     SPHE=SPHE)
+     &                     DATE,TIME,MAXVAR,SORLEO,TEXTE,VARSOR,
+     &                     1,INTERPM,SPHE=SPHE)
 
       CALL HISTPERIOD('WAC   ',AT,IMPRES_HIS)
       IF(IMPRES.OR.IMPRES_HIS.OR.LT.EQ.0) THEN

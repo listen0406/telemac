@@ -1163,15 +1163,15 @@
 
         CALL OUTHIST_PREPARE('T2D001',T2D_FILES(T2DCO1),
      &                       T2D_FILES(T2DHI1),MESH,NELEM,NPOIN,
-     &                       MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,1,
-     &                       PROTYP=PROTYP,LATIT=LAMBD0,LONGIT=PHI0,
-     &                       KEEP_LONLAT=KEEP_LONLAT)
+     &                       MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,
+     &                       1,INTERPM,PROTYP=PROTYP,LATIT=LAMBD0,
+     &                       LONGIT=PHI0,KEEP_LONLAT=KEEP_LONLAT)
 
         CALL OUTHIST_PREPARE('T2D002', T2D_FILES(T2DCO2),
      &                       T2D_FILES(T2DHI2),MESH,NELEM,NPOIN,
-     &                       MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,1,
-     &                       PROTYP=PROTYP,LATIT=LAMBD0,LONGIT=PHI0,
-     &                       KEEP_LONLAT=KEEP_LONLAT)
+     &                       MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,
+     &                       1,INTERPM,PROTYP=PROTYP,LATIT=LAMBD0,
+     &                       LONGIT=PHI0,KEEP_LONLAT=KEEP_LONLAT)
 !
 !=======================================================================
 !

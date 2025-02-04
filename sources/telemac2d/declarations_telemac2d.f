@@ -1558,6 +1558,10 @@
 !
       INTEGER OPTRTPF
 !
+!     INTERPOLATION METHOD FOR TIME SERIES
+!
+      INTEGER INTERPM
+!
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES

@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-2D/TELEMAC-3D/TOMAWAC/GAIA: add Nearest Neighbor search method for Time
+Series files
+
 Python: fix a bug with extract_contour on Windows occurring with some meshes
 and resulting in incorrect contour extraction.
 
