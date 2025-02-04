@@ -63,6 +63,22 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
+        # bosse-t2d scalar mode T2D+GAI ADV
+        self.add_study('adv_seq',
+                       'telemac2d',
+                       't2d_bosse-t2d_adv.cas')
+
+
+        # bosse-t2d parallel mode T2D+GAI
+        cas = TelemacCas('t2d_bosse-t2d_adv.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('adv_parall',
+                       'telemac2d',
+                       't2d_bosse-t2d_adv_par.cas',
+                       cas=cas)
+
+
 
     def _check_results(self):
         """
@@ -82,6 +98,12 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1.e-4])
         self.check_epsilons('fv_seq:T2DRES','fv_parall:T2DRES',
                             eps=[1.e-4])
+        self.check_epsilons('adv_seq:T2DRES','f2d_bosse-t2d_adv.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('adv_parall:T2DRES','f2d_bosse-t2d_adv.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('adv_seq:T2DRES','adv_parall:T2DRES',
+                            eps=[1.e-4])
         self.check_epsilons('fe_seq:GAIRES','gai_ref_bosse-t2d_fe.slf',
                             eps=[1.e-4])
         self.check_epsilons('fe_parall:GAIRES','gai_ref_bosse-t2d_fe.slf',
@@ -93,6 +115,12 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('fv_parall:GAIRES','gai_ref_bosse-t2d_fv.slf',
                             eps=[1.e-4])
         self.check_epsilons('fv_seq:GAIRES','fv_parall:GAIRES',
+                            eps=[1.e-4])
+        self.check_epsilons('adv_seq:GAIRES','gai_ref_bosse-t2d_adv.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('adv_parall:GAIRES','gai_ref_bosse-t2d_adv.slf',
+                            eps=[1.e-4])
+        self.check_epsilons('adv_seq:GAIRES','adv_parall:GAIRES',
                             eps=[1.e-4])
 
         # Comparison with exact solution

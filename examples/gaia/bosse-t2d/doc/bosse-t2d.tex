@@ -125,10 +125,11 @@ The bed is composed of sediments with a constant median diameter $d_m=0.15~$ mm 
 \subsection{Numerical parameters}
 
 The time step is set to $\Delta t=0.1~$s and the duration is equal to $35000~$s.
-The sediment transport capacity is computed with the Engelund and Hansen formula. Bedload is modeled with two different schemes:
+The sediment transport capacity is computed with the Engelund and Hansen formula. Bedload is modeled with three different schemes:
 \begin{itemize}
 \item a finite element method (default option)
 \item an upwind finite volume method
+\item the advection diffusion approach, determining the equilibrium concentration from the transport relation
 \end{itemize}
 Note that to choose an upwind finite volume method, user must use \telkey{FINITE VOLUMES = YES} and \telkey{UPWINDING FOR BEDLOAD = 1}.
 % - Results:
@@ -137,10 +138,10 @@ Note that to choose an upwind finite volume method, user must use \telkey{FINITE
 %
 %
 \section{Results}
-The results obtained for the two schemes are compared to the exact solution computed with the method of characteristics. Comparisons are shown at two differents times in figure \ref{fig:bosse-t2d:solution}.
+The results obtained for the three schemes are compared to the exact solution computed with the method of characteristics. Comparisons are shown at two different times in figure \ref{fig:bosse-t2d:solution}.
 
-The figure on the left shows the solution before shock formation. In this case, numerical results show that the bedform moves with the same celerity for finite element and finite volume scheme, which is slightly faster than the one given by the exact solution.
-The figure on the right shows the solution once shock appears. In this case the finite element scheme shows some oscillations, while finite volume scheme presents a smooth solution.
+The figure on the left shows the solution before shock formation. In this case, numerical results show that the bedform moves with the same celerity for the finite element scheme, the finite volume scheme and the advection diffusion approach, which is slightly faster than the one given by the exact solution.
+The figure on the right shows the solution once shock appears. In this case the finite element scheme shows some oscillations, while the finite volume scheme and the advection diffusion approach presents a smooth solution, with the latter being closer to the analytical solution (i.e. showing less numerical diffusion).
 \begin{figure}[H]
  \begin{minipage}[t]{0.5\textwidth}
   \centering

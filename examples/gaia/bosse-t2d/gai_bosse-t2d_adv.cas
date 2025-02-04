@@ -1,0 +1,37 @@
+/----------------------------------------------------------------------
+/                          GAIA
+/----------------------------------------------------------------------
+GEOMETRY FILE                   = geo_bosse-t2d.slf
+BOUNDARY CONDITIONS FILE        = geo_bosse-t2d.cli
+RESULTS FILE                    = gai_bosse-t2d_adv.slf
+TITLE                           = 'Bosse-t2d'
+NUMBER OF PRIVATE ARRAYS        = 1
+NAMES OF PRIVATE VARIABLES      = 'EXACT SOLUTION'
+VARIABLES FOR GRAPHIC PRINTOUTS ='U,S,H,B,E,TOB,M,A'
+MASS-BALANCE                    = YES
+/----------------------------------------------------------------------
+/ PHYSICAL PARAMETERS
+/----------------------------------------------------------------------
+CLASSES TYPE OF SEDIMENT                 = NCO
+CLASSES SEDIMENT DENSITY                 = 2650.0
+SUSPENSION FOR ALL SANDS                 = YES
+SUSPENSION TRANSPORT FORMULA FOR ALL SANDS = 5
+BED LOAD FOR ALL SANDS                   = NO
+SETTLING LAG                             = NO
+EQUILIBRIUM INFLOW CONCENTRATION         = YES
+CONSTANT NEAR BED CONCENTRATION RATIO    = 1000 
+BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 30  /Engelund Hansen
+SLOPE EFFECT                             = NON
+CLASSES SEDIMENT DIAMETERS               = 0.000150
+LAYERS NON COHESIVE BED POROSITY         = 0.375
+
+/----------------------------------------------------------------------
+/ NUMERICAL PARAMETERS
+/----------------------------------------------------------------------
+COEFFICIENT FOR DIFFUSION OF SUSPENDED SEDIMENTS   = 0.D0
+SCHEME FOR ADVECTION OF SUSPENDED SEDIMENTS        = 15
+SCHEME OPTION FOR ADVECTION OF SUSPENDED SEDIMENTS = 1
+
+
+
+/
