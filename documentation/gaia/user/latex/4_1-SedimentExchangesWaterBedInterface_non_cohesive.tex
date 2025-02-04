@@ -43,6 +43,9 @@ For non-cohesive sediments, the net sediment flux $E-D$ is therefore determined 
 \left(E-D \right)_{z_{ref}} = w_s \left(C_{eq} - C_{z_{ref}}\right).
 \end{equation}
 
+Note that it is also possible to prescribe the reference concentration and the depth-averaged concentration, using the keyword 
+\telkey{CONSTANT NEAR BED CONCENTRATION RATIO }, which gives the value of $C_{z_{ref}}/C$, i.e. the value of $F$.
+
 %...............................................................................
 \subsection{Available equilibrium near-bed concentration formulas}\label{sec:concform}
 %...............................................................................
@@ -116,5 +119,17 @@ The empirical suspended transport factor $A_{ss}$ is computed by:
 A_{ss} = \frac{0.012 h d_{50} \left(\left(\frac{g(s-1)}{\nu^2}\right)^{1/3}d_{50}\right)^{-0.6}}{\left((s-1)g d_{50}\right)^{1.2}}
 \end{equation*}
 \item Fortran subroutine {\ttfamily suspension\_sandflow.f}.
+\end{itemize}
+
+\subsubsection{Calculated from bedload}
+\begin{itemize}
+\item Calculation from a total load formula \telkey{SUSPENSION TRANSPORT FORMULA = 5}. Here, the near bed reference concentration is calculated using: 
+\begin{equation*}
+  C_{Zref} = F\frac{q_{tot}}{uh}
+\end{equation*}
+, with $q_{tot}$ the total load calculated using any of the available sediment transport equations, which can be specified using 
+\telkey{BED-LOAD TRANSPORT FORMULA FOR ALL SANDS}. Further $F = C_{Zref}/C$ is the near bed concentration ratio, $h$ is the water depth and $u$ the velocity magnitude.
+\item The reference elevation is not needed in this approach.
+\item Fortran subroutine {\ttfamily suspension\_ceqqs\_gaia.f}.
 \end{itemize}
 

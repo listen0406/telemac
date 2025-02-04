@@ -36,6 +36,16 @@ where $\mathbf Q_{mb}=\rho \mathbf Q_b$ is the vector of mass transport rate per
 The Exner equation can be solved in \gaia{} using a finite element or a finite volume scheme. A property which needs to be satisfied is the layer thickness positivity or the rigid bed condition. \\
 When using the finite element scheme (default option), the equation is solved using the subroutine \texttt{positive\_depths} and in particular the \texttt{NERD} algorithm (\texttt{positive\_depths\_nerd}). This is also one of the scheme used to preserve the water depth positivity when solving the shallow water equations. \\
 To use finite volumes, the following keyword must be activated in the \gaia{}'s steering file: \telkey{FINITE VOLUMES} {\ttfamily = 1}. Then the scheme will be by default a centred one but an upwind scheme can be chosen setting \telkey{UPWINDING FOR BEDLOAD} {\ttfamily = 1}.
+An additional method is possible. In this method, the Advection-Diffusion for sediment concentrations is used in combination with an equilibrium sediment concentration that is calculated from the bed load or total load equation by setting \telkey{SUSPENSION TRANSPORT FORMULA FOR ALL SANDS = 5}. It is easy to show that without diffusion, and for an infinitely fast adaptation of the concentration to the equilibrium concentration (i.e. when $c_0/c$ goes to infinity), the approach reduces to the Exner equation. The advantage of this approach is that it provides wiggle free results, while introducing damping in a physical way. Further, it naturally takes in rigid bed into account.
+In order use this approach, one has to specify the following settings:
+\begin{enumerate}
+  \item Use \telkey{SUSPENSION TRANSPORT FORMULA FOR ALL SANDS = 5}, in order to determine the equilibrium sediment concentration. 
+  \item Use \telkey{SUSPENSION FOR ALL SANDS                 = YES}, in order to switch on the advection-diffusion approach.
+	\item Use \telkey{BED LOAD FOR ALL SANDS                   = NO}, in order to switch off direct calculation of the bed load, which if switched on would be counted double.
+	\item One can use \telkey{CONSTANT NEAR BED CONCENTRATION RATIO} to determine the adaptation time scale in the suspended sediment. a higher values means faster adaptation, and hence results that are closer to the Exner approach. If not specified, the
+	\item Set \telkey{BED-LOAD TRANSPORT FORMULA FOR ALL SANDS} , to specify the desired transport equation.
+\end{enumerate}
+	
 
 %-------------------------------------------------------------------------------
 \subsection{Morphological factor}
