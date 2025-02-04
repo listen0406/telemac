@@ -791,9 +791,9 @@
 !
       CALL OUTHIST_PREPARE('GAI   ',GAI_FILES(GAICOO),
      &                     GAI_FILES(GAIHI2),MESH,NELEM,NPOIN,
-     &                     MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,1,
-     &                     PROTYP=PROTYP_TEL,LATIT=LATIT_TEL,
-     &                     LONGIT=LONGIT_TEL,
+     &                     MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,
+     &                     1,INTERPM,PROTYP=PROTYP_TEL,
+     &                     LATIT=LATIT_TEL,LONGIT=LONGIT_TEL,
      &                     KEEP_LONLAT=KEEP_LONLAT_TEL)
 
 !     PREPARES RESULTS

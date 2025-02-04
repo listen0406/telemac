@@ -79,6 +79,7 @@ files: bief_def.f
   parcom2.f
   parcom2_seg.f
   parcom.f
+  nearest_node.F90
   out_history.F90
   gregtim.f
   jultim.f

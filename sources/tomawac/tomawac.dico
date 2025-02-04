@@ -1,5 +1,5 @@
 &DYN
-/ INTEGER INDEX USED: 1-57 OUT OF  57
+/ INTEGER INDEX USED: 1-58 OUT OF  58
 / REAL INDEX USED: 1-100 OUT OF 100
 / LOGICAL INDEX USED: 1-2,5-25,97 OUT OF  24
 / STRING INDEX USED: 1-15,17-17,23-32,34-36,39-47,50-51,100-101 OUT OF  42
@@ -6303,7 +6303,34 @@ AIDE1 =
 \item SERAFIND: classical double precision format in \tel,
 \item MED     : MED double precision format based on HDF5.
 \end{itemize}'
-
+/
+NOM = 'METHODE D''INTERPOLATION DES SERIES TEMPORELLES'
+NOM1 = 'INTERPOLATION METHOD FOR TIME SERIES'
+TYPE = INTEGER
+INDEX = 58
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'INTERPM'
+CHOIX =
+'0="Plus proche voisin"';
+'1="Interpolation lineaire"'
+CHOIX1 =
+'0="Nearest neighbor search"';
+'1="Linear interpolation"'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 0
+AIDE =
+'Methode d''interpolation utilisee pour extraire les series temporelles
+aux coordonnees renseignees dans le
+\telkey{FICHIER DE COORDONNEES DES SERIES TEMPORELLES}.'
+AIDE1 =
+'Interpolation method used for the time series extraction at the
+locations provided in the \telkey{TIME SERIES COORDINATES FILE}.'
+/
 NOM = 'UNITE DE TEMPS DU FICHIER DES SPECTRES IMPOSES'
 NOM1 = 'TIME UNIT OF IMPOSED SPECTRA FILE'
 TYPE = REAL

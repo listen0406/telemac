@@ -96,9 +96,9 @@
 !+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param [in,out] LEO     Write history file at this time step
-!>@param [in]     TIME    Time of current time step
 !>@param [in]     MODNAME Name of the calling module
+!>@param [in]     TIME    Time of current time step
+!>@param [in,out] LEO     Write history file at this time step
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !
@@ -365,7 +365,7 @@
 !                   **************************
 !
       (MODNAME,COORFILE,OUTFILE,MESH2D,NELEM2,NPOIN2,DATE,TIME,MAXVAR, &
-       SORG2D,TEXTE,VARSOR,NPLAN,PROTYP,LATIT,LONGIT,KEEP_LONLAT,SPHE)
+       SORG2D,TEXTE,VARSOR,NPLAN,INTERPM,PROTYP,LATIT,LONGIT,KEEP_LONLAT,SPHE)
 !
 !***********************************************************************
 ! BIEF
@@ -398,6 +398,7 @@
 !>@param[in]  TEXTE    Variable names and units
 !>@param[in]  VARSOR   Output data
 !>@param[in]  NPLAN    Number of vertical planes
+!>@param[in]  INTERPM  Interpolation method
 !>@param[in]  PROTYP   Spatial projection type (3: longitude/latitude)
 !>@param[in]  LATIT    Latitude of origin point (Mercator conversion)
 !>@param[in]  LONGIT   Longitude of origin point (Mercator conversion)
@@ -418,6 +419,7 @@
       INTEGER , INTENT(IN) :: NELEM2,NPOIN2,NPLAN
       INTEGER, INTENT(IN) :: MAXVAR
       INTEGER,DIMENSION(3), INTENT(IN) :: DATE,TIME
+      INTEGER, INTENT(IN) :: INTERPM
       LOGICAL, INTENT(IN) :: SORG2D(MAXVAR)
       CHARACTER(LEN=32),INTENT(IN) :: TEXTE(MAXVAR)
       TYPE(BIEF_OBJ), INTENT(IN) :: VARSOR
@@ -643,7 +645,7 @@
 
       CALL INTERP_POINT_PREPARE(TCDAT(IFILE)%XHISTOUT, &
            TCDAT(IFILE)%YHISTOUT,TCDAT(IFILE)%NRPOINT,INTDAT(IFILE), &
-           INTERP_METHOD,MESH2D,MODNAME,PROJECTION,SPHERI)
+           INTERPM,MESH2D,MODNAME,PROJECTION,SPHERI)
 
       ! Determine which points to consider
       INTDAT(IFILE)%MASKARR = INTDAT(IFILE)%POINTLIST(:,1).NE.0
@@ -1071,7 +1073,7 @@
 !>@param[in]      NPINT  Number of points to interpolate
 !>@param[in]      XINT   Structure with coordinates to use
 !>@param[in,out]  INTVAR Structure with data for interpolation
-!>@param[in]      INTERP_METHOD 1 if linear interpolation, 0 if nearest
+!>@param[in]      INTERPM 1 if linear interpolation, 0 if nearest
 !                               neighbour interpolation 
 !>@param[in]      MESH2D Structure with the 2d mesh
 !>@param [in]     MODNAME Name of the calling module
@@ -1105,76 +1107,79 @@
 !
 !-----------------------------------------------------------------------
 !
-      ! Preparxation
+      ! Preparation
       NELEM2 = MESH2D%NELEM
       IKLE2=>MESH2D%IKLE%I
       INTVAR%POINTLIST  = 0
       INTVAR%WEIGHTS = 0.D0
 
 ! Loop over all points that need to interpolated
+      IF(INTERP_METHOD.EQ.1) THEN
+        DO I=1,NPINT
+          XP = XINT(I)
+          YP = YINT(I)
 
-      DO I=1,NPINT
+          ! Loop over all elements in the mesh
+          DO J=1,NELEM2
+            J2 = J + NELEM2
+            J3 = J + 2*NELEM2
 
-        XP = XINT(I)
-        YP = YINT(I)
-        ! Loop over all elements in the mesh
-        DO J=1,NELEM2
-          J2 = J + NELEM2
-          J3 = J + 2*NELEM2
+            ! Get coordinates of the triangle
+            XTRI(1) = MESH2D%X%R(IKLE2(J))
+            XTRI(2) = MESH2D%X%R(IKLE2(J2))
+            XTRI(3) = MESH2D%X%R(IKLE2(J3))
+            YTRI(1) = MESH2D%Y%R(IKLE2(J))
+            YTRI(2) = MESH2D%Y%R(IKLE2(J2))
+            YTRI(3) = MESH2D%Y%R(IKLE2(J3))
 
-          ! Get coordinates of the triangle
-          XTRI(1) = MESH2D%X%R(IKLE2(J))
-          XTRI(2) = MESH2D%X%R(IKLE2(J2))
-          XTRI(3) = MESH2D%X%R(IKLE2(J3))
-          YTRI(1) = MESH2D%Y%R(IKLE2(J))
-          YTRI(2) = MESH2D%Y%R(IKLE2(J2))
-          YTRI(3) = MESH2D%Y%R(IKLE2(J3))
+            ! Check if a point is in a trinagle
+            CALL IN_TRIANGLE(XP,YP,XTRI,YTRI,INTRI,MODNAME,PROTYP,SPHERI)
 
-          ! Check if a point is in a trinagle
-          CALL IN_TRIANGLE(XP,YP,XTRI,YTRI,INTRI,MODNAME,PROTYP,SPHERI)
-
-          IF(INTRI) THEN
-            ! Store points
-            INTVAR%POINTLIST(I,1) = IKLE2(J)
-            INTVAR%POINTLIST(I,2) = IKLE2(J2)
-            INTVAR%POINTLIST(I,3) = IKLE2(J3)
-            ! Determine weights for linear interpolation
-            ! Area  p-2-3
-            XTRI(1) = XP
-            YTRI(1) = YP
-            CALL TRI_AREA(XTRI,YTRI,W1)
-            !Area p-1-3: point
-            XTRI(2) = MESH2D%X%R(IKLE2(J))
-            YTRI(2) = MESH2D%Y%R(IKLE2(J))
-            CALL TRI_AREA(XTRI,YTRI,W2)
-            !Area p-1-2: point
-            XTRI(3) = MESH2D%X%R(IKLE2(J2))
-            YTRI(3) = MESH2D%Y%R(IKLE2(J2))
-            CALL TRI_AREA(XTRI,YTRI,W3)
-            W = W1 + W2 + W3
-
-            IF(INTERP_METHOD.EQ.1) THEN
-!             Linear interpolation
+            IF(INTRI) THEN
+              ! Store points
+              INTVAR%POINTLIST(I,1) = IKLE2(J)
+              INTVAR%POINTLIST(I,2) = IKLE2(J2)
+              INTVAR%POINTLIST(I,3) = IKLE2(J3)
+              ! Determine weights for linear interpolation
+              ! Area  p-2-3
+              XTRI(1) = XP
+              YTRI(1) = YP
+              CALL TRI_AREA(XTRI,YTRI,W1)
+              ! Area p-1-3: point
+              XTRI(2) = MESH2D%X%R(IKLE2(J))
+              YTRI(2) = MESH2D%Y%R(IKLE2(J))
+              CALL TRI_AREA(XTRI,YTRI,W2)
+              ! Area p-1-2: point
+              XTRI(3) = MESH2D%X%R(IKLE2(J2))
+              YTRI(3) = MESH2D%Y%R(IKLE2(J2))
+              CALL TRI_AREA(XTRI,YTRI,W3)
+              W = W1 + W2 + W3
+              ! Linear interpolation
               INTVAR%WEIGHTS (I,1) = W1/W
               INTVAR%WEIGHTS (I,2) = W2/W
               INTVAR%WEIGHTS (I,3) = W3/W
-            ELSE
-              ! Nearest neighbour
-              IF((W1.GE.W2).AND.(W1.GE.W3)) THEN
-                INTVAR%WEIGHTS (I,1) = 1.D0
-              ENDIF
-              IF((W2.GE.W1).AND.(W2.GE.W3)) THEN
-                INTVAR%WEIGHTS (I,2) = 1.D0
-              ENDIF
-              IF((W3.GE.W2).AND.(W3.GE.W1)) THEN
-                INTVAR%WEIGHTS (I,3) = 1.D0
-              ENDIF
+              ! Continue to next point of the list
+              EXIT
             ENDIF
-            ! Continue to next point of the list
-            EXIT
-          ENDIF
+          ENDDO
         ENDDO
-      ENDDO
+      ELSEIF(INTERP_METHOD.EQ.0) THEN
+        ! Store the index of the nearest node
+        CALL NEAREST_NODE(INTVAR%POINTLIST,XINT,YINT,MESH2D%X%R, &
+                          MESH2D%Y%R,NPINT,MESH2D%NPOIN)
+        ! Set the weight of the nearest node to 1 and others to 0
+        DO I=1,NPINT
+          ! we need to assign I2 and I3 too, otherwise output
+          ! interpolation will not work
+          INTVAR%POINTLIST(I,2) = INTVAR%POINTLIST(I,1)
+          INTVAR%POINTLIST(I,3) = INTVAR%POINTLIST(I,1)
+          INTVAR%WEIGHTS(I,1) = 1.D0
+        ENDDO
+      ELSE
+        WRITE(LU,*) 'UNKNOWN INTERPOLATION METHOD FOR TIME SERIES'
+        WRITE(LU,*) 'USE 0 (NEAREST NEIGHBOR) OR 1 (LINEAR)'
+        CALL PLANTE(1)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -1200,11 +1205,11 @@
 !+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]      DATA_IN  Data to interpolate
 !>@param[in]      INTVAR   Structure with data for interpolation
+!>@param[in]      NRPOINTS Size of the input data
+!>@param[in]      DATA_IN  Data to interpolate
 !>@param[in,out]  DATA_OUT Interpolated data
 !>@param[in]      OUT_SIZE Size of the output data
-!>@param[in]      NRPOINTS Size of the input data
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !
@@ -1403,5 +1408,4 @@
 !
       RETURN
       END SUBROUTINE TRI_AREA
-
       END MODULE OUT_HISTORY

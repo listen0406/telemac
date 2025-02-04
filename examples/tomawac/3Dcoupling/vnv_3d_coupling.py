@@ -119,6 +119,20 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
         del cas
 
+        # littoral3D T3D+TOM scalar TEL2TOM + 3D coupling
+        self.add_study('vnv_13',
+                       'telemac3d',
+                       't3d_3Dcoupling_NN.cas')
+
+        # littoral3D T3D+TOM parallel TEL2TOM  + 3D coupling
+        cas = TelemacCas('t3d_3Dcoupling_NN.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_14',
+                       'telemac3d',
+                       't3d_3Dcoupling_NN_par.cas',
+                       cas=cas)
+        del cas
 
     def _check_results(self):
         """
@@ -197,6 +211,22 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_3:T3DHI3',
                             'vnv_4:T3DHI3',
                             eps=[1e-8])
+
+        self.check_epsilons('vnv_13:T3DHI2',
+                            'f2d_histcoup.slf',
+                            eps=[1e-10])
+
+        self.check_epsilons('vnv_13:T3DHI3',
+                            'f3d_histcoup.slf',
+                            eps=[1e-9])
+
+        self.check_epsilons('vnv_14:T3DHI2',
+                            'f2d_histcoup.slf',
+                            eps=[1e-10])
+
+        self.check_epsilons('vnv_14:T3DHI3',
+                            'f3d_histcoup.slf',
+                            eps=[1e-9])
 
         # TEL2TOM COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_5:T3DRES',
@@ -277,6 +307,16 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_11:WACRES',
                             'vnv_12:WACRES',
                             eps=[1e-8])
+
+        # TEL2TOM COUPLING Comparison between sequential and parallel for T3D.
+        self.check_epsilons('vnv_13:T3DHI3',
+                            'vnv_14:T3DHI3',
+                            eps=[1e-15])
+
+        # TEL2TOM COUPLING Comparison between sequential and parallel for WAC.
+        self.check_epsilons('vnv_13:WACHI2',
+                            'vnv_14:WACHI2',
+                            eps=[1e-15])
 
     def _post(self):
         """

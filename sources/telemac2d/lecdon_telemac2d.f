@@ -2097,6 +2097,8 @@
       CALL MAJUS(T2D_FILES(T2DHI1)%FMT)
       T2D_FILES(T2DHI2)%FMT = MOTCAR( ADRESS(4,109) )(1:8)
       CALL MAJUS(T2D_FILES(T2DHI2)%FMT)
+!     INTERPOLATION METHOD FOR THE TIME SERIES
+      INTERPM = MOTINT(ADRESS(1,122))
 !
 !    ===========================================================
 !

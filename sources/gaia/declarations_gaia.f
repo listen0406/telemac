@@ -953,6 +953,10 @@
 !
       INTEGER, TARGET :: RESTART_RECORD
 !
+!>    INTERPOLATION METHOD FOR TIME SERIES
+!
+      INTEGER INTERPM
+!
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES
