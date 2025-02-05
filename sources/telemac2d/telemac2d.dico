@@ -7000,6 +7000,26 @@ AIDE1 =
 \item 2: Strong imposition.
 \end{itemize}'
 /
+NOM = 'ADAPTATION DU PAS DE TEMPS AU SORTIES GRAPHIQUES'
+NOM1 = 'ADAPTATION OF TIME STEP TO GRAPHIC PRINTOUTS'
+TYPE = LOGICAL
+INDEX = 21
+TAILLE = 1
+DEFAUT = OUI
+DEFAUT1 = YES
+MNEMO = 'ADAPT_DT_TO_LEOPRD'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'AVANCEE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'ADVANCED';''
+NIVEAU = 1
+AIDE =
+'Adaptation du pas de temps a la periode de sortie graphique,
+(seulement avec les volumes finis).'
+AIDE1 =
+'Adaptation of time step to graphic printouts, 
+(only with finite volumes).'
+/
 NOM = 'ETUDE DE CONVERGENCE'
 NOM1 = 'CONVERGENCE STUDY'
 TYPE = LOGICAL

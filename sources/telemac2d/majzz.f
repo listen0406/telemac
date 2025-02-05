@@ -55,7 +55,7 @@
       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,LT,NPTFR,NTRAC,ICIN,
      &                            TORDER,MESH,RAIN,DT,GAMMA,V2DPAR,HN,
      &                            GRAV,PLUIE,H,FLUXT_OLD,SMTR,FLUXT,
-     &                            SMH,EPS_FV
+     &                            SMH,EPS_FV,DTN
       USE DECLARATIONS_TELEMAC, ONLY: KNEU
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -228,6 +228,10 @@
         ENDDO
 !
       ENDIF
+!
+!     UPDATE OF DTN
+!     *************
+      DTN = DT
 !
 !-----------------------------------------------------------------------
 !

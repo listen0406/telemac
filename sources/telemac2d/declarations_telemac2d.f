@@ -1860,11 +1860,19 @@
 !
       LOGICAL VIT_IN_T2DBB2
 !
+!     ADAPT FINITE VOLUME TIME STEP TO GRAPHICAL PRINTOUTS
+!
+      LOGICAL ADAPT_DT_TO_LEOPRD
+
 !-----------------------------------------------------------------------
 !
 !       6) REALS
 !
 !-----------------------------------------------------------------------
+!
+!     EPSILON TO AVOID DIVISION BY ZERO
+!
+      DOUBLE PRECISION, PARAMETER :: EPS_DIV0 = 1.E-16
 !
 !     TIME STEP
 !
@@ -1873,10 +1881,6 @@
 !     END TIME
 !
       DOUBLE PRECISION, TARGET :: TMAX
-!
-!     INITIAL TIME STEP
-!
-      DOUBLE PRECISION DTINI
 !
 !     MINIMUM TIME STEP IN FV TIME STEP ADAPTATION FOR GRAPHIC PRINTOUTS
 !

@@ -36,7 +36,7 @@
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_INIT_FV => INIT_FV
       USE DECLARATIONS_TELEMAC2D, ONLY: DIFVIT,LEOPRD,NPOIN,ITURB,
-     &                            NELMAX,IKLE,NELEM,DTINI,U,V,HN,X,Y,
+     &                            NELMAX,IKLE,NELEM,DTCAS,U,V,HN,X,Y,
      &                            AT,LT,SORDER,MXPTVS,NSEG,VERTIC
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -62,7 +62,23 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      GPRDTIME=LEOPRD*DTINI
+!
+!     ==================================================================
+!     CHECK SOLVER
+!     ==================================================================
+!
+      IF((ICIN.GT.5).OR.(ICIN.LT.0)) THEN
+        WRITE(LU,4020) ICIN
+4020    FORMAT(1X,'CALDT: ERROR IN THE CHOICE OF OPTFV: ',1I6)
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
+!     ==================================================================
+!     TIME DELTA OF GRAPHIC PRINTOUTS
+!     ==================================================================
+!
+      GPRDTIME=LEOPRD*DTCAS
 !
 !     ==================================================================
 !     INITIALIZE QU AND QV AND FLUX_OLD

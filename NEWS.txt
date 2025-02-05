@@ -1,6 +1,15 @@
 Latest changes
 ==============
 
+TELEMAC-2D: better time step managment in the finite volume kernel.
+- allowed constant time step
+- allowed variable time step with CFL > 0.9 (before: was forced to 0.9);
+- warning if CFL > 1 with advised time step;
+- correction of the second order time step limitation;
+- Add new keyword ADAPTATION OF TIME STEP TO GRAPHIC PRINTOUTS,
+  If NO results at tn+1 are written if tn<trec<tn+1;
+  If YES the time step dtn is adapted so that tn+dtn=trec (old behavior);
+
 TELEMAC-2D/TELEMAC-3D/TOMAWAC/GAIA: add Nearest Neighbor search method for Time
 Series files
 
