@@ -50,7 +50,9 @@
      &                            GRADIJ_FC,GRADJI_FC,DEJA_FC,IKLE,
      &                            NPTFR,ILIMHZ,ILIMUV,X,Y,V2DPAR,ZF,
      &                            GRAV,CFLWTD,MESH,EPS_FV,AT,TMAX,
-     &                            PTINIG,DTMIN_FV
+     &                            PTINIG,DTMIN_FV,EPS_DIV0,ICIN,
+     &                            ADAPT_DT_TO_LEOPRD,DTN,LEOPRD,
+     &                            DTVARI,DTCAS,ENTET
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MIN
@@ -86,7 +88,7 @@
       DOUBLE PRECISION RA3,RNN,SIGMAX,UAS11,UAS12,UAS21,UAS22
       DOUBLE PRECISION UAS31,UAS32,UAS210,UAS220,UNORM,VNL,VNX
       DOUBLE PRECISION VNY,XNN,YNN,ZF1,ZF2,AMDS,AUX,AUX1,U,V
-      DOUBLE PRECISION CORR_TMP,DSH,RESTE
+      DOUBLE PRECISION CORR_TMP,DSH,RESTE0,RESTE1,DTV
       LOGICAL, ALLOCATABLE ::   YESNO(:)
       DOUBLE PRECISION, ALLOCATABLE :: TMP1(:),TMP2(:)
 !
@@ -561,19 +563,27 @@
 !    LIMITATION OF THE TIME STEP
 !    ***************************
 !
+!           KINETIC SCHEME
+            IF(ICIN.EQ.1)THEN
+              SIGMAX = MAX(EPS_DIV0, RA3*SQRT(UAS11) + ABS(UAS21))
+!           OTHER SCHEMES
+            ELSE
+              SIGMAX = MAX(EPS_DIV0, SQRT(GRAV*UAS11) + ABS(UAS21))
+            ENDIF
+            DTL = CFLWTD*AIRST(1,NSG)/(RNN*SIGMAX)
+            DTLL_FC(NUBO1) = MIN(DTL, DTLL_FC(NUBO1))
+            DT = MIN(DT, DTL)
 !
-            SIGMAX=MAX( 1.D-2, RA3* SQRT(UAS11) + ABS(UAS21) )
-            DTL    = CFLWTD*AIRST(1,NSG)/(RNN*SIGMAX)
-            DTLL_FC(NUBO1) = MIN (DTL,DTLL_FC(NUBO1))
-            DT          = MIN(DT, DTL)
-!
-            SIGMAX=MAX( 1.D-2, RA3* SQRT(UAS12) + ABS(UAS22) )
-            DTL    = CFLWTD*AIRST(2,NSG)/(RNN*SIGMAX)
-            DTLL_FC(NUBO2) = MIN (DTL,DTLL_FC(NUBO2))
-            DT          = MIN(DT, DTL)
-! PARALLEL: TAKE MIN DT OF ALL SUBDOMAINS
-!          IF(NCSIZE.GT.1)DT = P_MIN(DT) !WILL BE PLACED AT THE END (SEE BELOW)
-!
+!           KINETIC SCHEME
+            IF(ICIN.EQ.1)THEN
+              SIGMAX = MAX(EPS_DIV0, RA3*SQRT(UAS12) + ABS(UAS22))
+!           OTHER SCHEMES
+            ELSE
+              SIGMAX = MAX(EPS_DIV0, SQRT(GRAV*UAS12) + ABS(UAS22))
+            ENDIF
+            DTL = CFLWTD*AIRST(2,NSG)/(RNN*SIGMAX)
+            DTLL_FC(NUBO2) = MIN(DTL, DTLL_FC(NUBO2))
+            DT = MIN(DT, DTL)
 !
 1234        CONTINUE
 !
@@ -584,7 +594,13 @@
           ENDIF
         ENDDO
       ENDDO
-
+!
+      DEALLOCATE(YESNO)
+!
+!     ******************************************************************
+!     ADJUST TIME STEP
+!     ******************************************************************
+!
       IF(NPTFR.GT.0)THEN  ! USEFUL FOR PARALLEL CASE
         DO K=1,NPTFR
           IS = MESH%NBOR%I(K)
@@ -598,37 +614,111 @@
             U = 0.D0
             V = 0.D0
           ENDIF
-          SIGMAX= SQRT(UA(1,IS))
           UNORM=SQRT(U*U + V*V)
-          SIGMAX=MAX( 1.D-2, RA3*SIGMAX +UNORM )
+!         KINETIC SCHEME
+          IF(ICIN.EQ.1)THEN
+            SIGMAX = MAX(EPS_DIV0, RA3*SQRT(UA(1,IS)) + UNORM)
+!         OTHER SCHEMES
+          ELSE
+            SIGMAX = MAX(EPS_DIV0, SQRT(GRAV*UA(1,IS)) + UNORM)
+          ENDIF
           DTL   = CFLWTD*V2DPAR%R(IS)/(VNL*SIGMAX)
           AUX   = DTL/DTLL_FC(IS)
-          AUX1  =AUX/(1.D0+AUX)
-          DT    =MIN(DT, AUX1*DTLL_FC(IS))
+          AUX1  = AUX/(1.D0+AUX)
+          DT    = MIN(DT, AUX1*DTLL_FC(IS))
         ENDDO
       ENDIF
-
-!     FOR PARALLELISME
+!
+!     FOR PARALLELISM
       IF(NCSIZE.GT.1) DT=P_MIN(DT)
 !
-      DEALLOCATE(YESNO)
-!
-      THEEND =.FALSE.
-      LEO    =.FALSE.
-      IF((TMAX-AT).LE.DT)THEEND=.TRUE. !LAST TIME STEP
-!     ADAPT DT TO TAKE INTO ACCOUNT GRAPHIC OUTPUT
-      IS=CEILING(AT/GPRDTIME)
-      RESTE=IS*GPRDTIME-AT
-!
-      IF(THEEND.OR. 
-     &  (RESTE.LE.DT.AND.RESTE.GT.DTMIN_FV.AND.LT.GT.PTINIG))THEN
-!       HERE THERE IS GRAPHICAL OUTPUT
-        LEO = .TRUE.
-        DT=MIN(RESTE,DT)
+!     ******************************************************************
+!     CONSTANT SET TIME STEP
+!     ******************************************************************
+      IF(DTVARI.EQV..FALSE.) THEN
+        DTV = DT  ! STORE DT FOR RECOMMENDATION IN WARNING
+        DT = DTCAS
       ENDIF
 !
+!     ******************************************************************
+!     END OF COMPUTATION
+!     ******************************************************************
+      THEEND =.FALSE.
+      LEO    =.FALSE.
+      IF((TMAX-AT).LE.DT) THEEND=.TRUE. !LAST TIME STEP
       DT = MIN(DT,TMAX-AT)
 !
+!     ******************************************************************
+!     DETECTION OF GRAPHICAL PRINTOUTS (LEO = TRUE)
+!     ******************************************************************
+!
+!     VARIABLE DT
+      IF(DTVARI) THEN
+!
+!       ADAPT DT TO TAKE INTO ACCOUNT GRAPHIC OUTPUT
+        IF (ADAPT_DT_TO_LEOPRD) THEN
+          IS = CEILING(AT/GPRDTIME)
+          RESTE1 = IS*GPRDTIME-AT
+          IF(THEEND.OR.(RESTE1.LE.DT
+     &             .AND.RESTE1.GT.DTMIN_FV
+     &             .AND.LT.GT.PTINIG))THEN
+!         HERE THERE IS GRAPHICAL OUTPUT
+            LEO = .TRUE.
+            DT = MIN(RESTE1,DT)
+          ENDIF
+!
+!       DETECT CLOSEST GRAPHIC PRINTOUT TO CURRENT TIME (AT+DT)
+        ELSE
+          IS = CEILING((AT+DT)/GPRDTIME)
+          RESTE0 = AT+DT - (IS-1)*GPRDTIME
+          IF (LT.EQ.1) THEN
+            IF(THEEND.OR.(RESTE0.LT.DT .AND.LT.GT.PTINIG)) THEN
+              LEO = .TRUE.
+            ENDIF
+          ELSE
+            IF(THEEND.OR.(RESTE0.LE.DT.AND.LT.GT.PTINIG)) THEN 
+              LEO = .TRUE.
+            ENDIF
+          ENDIF
+        ENDIF
+!
+!     CONSTANT DT
+      ELSE
+        IF (THEEND.OR.(MOD(LT,LEOPRD)==0)) THEN 
+          LEO = .TRUE.
+        ENDIF
+      ENDIF
+!
+!     ******************************************************************
+!     ERRORS AND WARNINGS
+!     ******************************************************************
+!
+!     CASE DT <= 0
+      IF(DT.LE.0.D0) THEN
+        WRITE(LU,*) 'NEGATIVE (OR NIL) TIME-STEP: ', DT
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
+!     CASE CFL >= 1
+      IF(CFLWTD.GE.1.D0) THEN
+        IF(ENTET) THEN
+          WRITE(LU,*) 'WARNING: CFL NOT GIVEN OR >=1 !...! '
+          WRITE(LU,*) 'RECOMMENDED TIME-STEP (WITH CFL = 0.9): ',
+     &                 0.9D0*DT/CFLWTD
+        ENDIF
+      ENDIF
+!
+!     CONSTANT SET TIME STEP
+      IF(DTVARI.EQV..FALSE.) THEN
+        IF(ENTET) THEN
+          WRITE(LU,*) 'WARNING: FIXED TIME-STEP (NOT RECOMMENDED)'
+          WRITE(LU,*) 'TIME-STEP MAY NOT SATISFY CFL CONDITION, '
+          WRITE(LU,*) 'RECOMMENDED TIME-STEP (WITH CFL = 0.9): ',
+     &                 0.9D0*DTV/CFLWTD
+        ENDIF
+      ENDIF
+!      
 !-----------------------------------------------------------------------
 !
       RETURN

@@ -696,7 +696,6 @@
 !
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
 !
-        DTINI=DT
         CALL OS('X=YZ    ', X=QU, Y=U, Z=H)
         CALL OS('X=YZ    ', X=QV, Y=V, Z=H)
 !
@@ -713,9 +712,8 @@
           ENDIF
         ENDIF
 !
-        TMAX =DUREE+AT0
-        DTINI=DT
-        EPS_FV=1.D-6
+        TMAX = DUREE+AT0
+        EPS_FV = 1.D-6
 !
 !       COMPUTE COORDINATES OF POINTS TO USE FOR FIELD
 !       RECONSTRUCTION IN FINITE VOLUME DIFFUSION SOLVER

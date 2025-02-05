@@ -114,6 +114,8 @@ linearization is to be performed, by using the keyword
 \section{Numerical schemes}
 
 \subsection{Finite elements}
+\label{FE_schemes}
+
 Finite elements resolution is based on the primitive equations.
 It is possible to replace the original equations by a generalized wave equation
 obtained by eliminating the velocity from the continuity equation using a value
@@ -463,6 +465,7 @@ The bigger the number is, the more conservative the scheme is, but the higher th
 computational costs are.
 
 \subsection{Finite volumes}
+\label{FV_schemes}
 
 When using the finite volume scheme, the primitive equations written
 in conservative form are solved. The finite volume schemes use control volumes
@@ -505,12 +508,9 @@ The algorithm of finite volume schemes is explicit which means that
 the Courant number must be inferior or equal to 1 to ensure stability.
 It is however recommended to set the keyword \telkey{DESIRED COURANT NUMBER}
 to 0.9. This should be combined with the keyword \telkey{VARIABLE TIME-STEP}
-set to YES (default: NO).
-\telemac{2D} then adjusts the calculation time step so as to satisfy
+set to YES (default: NO), in which case
+\telemac{2D} adjusts the calculation time step so as to satisfy
 this Courant number criterion.
-The graphic printout is handled with the time step given in the steering file.
-However, it should be noted that this leads to irregular sampling
-from the control listing.
 
 The keyword \telkey{OPTION OF THE HYDROSTATIC RECONSTRUCTION}
 enables to choose the option for hydrostatic reconstruction for the
@@ -892,29 +892,43 @@ It is not activated with the wave equation
 (\telkey{TREATMENT OF THE LINEAR SYSTEM} = 2).
 
 
-\section{Courant number management}
+\section{Time step management and Courant number}
 
-During a model simulation, the Courant number value (number of grid cells
+During a simulation, the Courant number value (number of grid cells
 crossed by a water particle during a time step) considerably influences
-the quality of the results.
-Irrespective of numerical schemes with a stability condition on the Courant
-number, experience shows that result quality decreases if the Courant number is
-above 7 or 8.
-Yet it is not so easy to estimate the value of the Courant number
-- especially in sea models with a large tidal range.
-To help, \telemac{2D} allows the user to check the Courant number during
-computation:
-the software automatically executes intermediate time steps
-so that the Courant number keeps below a given value.
+the quality of the results. As a consequence, the determination of the time step 
+must be done with great caution.
 
-This function is activated using the keyword \telkey{VARIABLE TIME-STEP}
-(default value = NO) and the maximum Courant number value can be specified using
-the keyword \telkey{DESIRED COURANT NUMBER} (default value = 1).
+\subsection{Finite elements}
 
-It should be stressed that when a variable time step is used,
+With \telkey{EQUATIONS='SAINT-VENANT FE'}, time step is constant and determined by
+the user via the \telkey{TIME STEP} keyword. Some FE numerical schemes (distributive schemes)
+perform sub-iterations in some cases to check numerical properties,
+such as the positivity of the water depth. See the section \ref{FE_schemes} for more info.
+However there are no guarantee that the CFL condition of the chosen numerical scheme is fullfilled.
+
+\subsection{Finite volumes}
+
+With \telkey{EQUATIONS='SAINT-VENANT FV'}, time step can either be defined as a constant (as with the
+FE schemes, althought not recommended) or variable by using \telkey{VARIABLE TIME-STEP}=YES 
+(default value = NO).
+In this case the time step is computed with the CFL condition and
+the Courant number value can be specified using 
+the keyword \telkey{DESIRED COURANT NUMBER} (default value = 1.).
+
+\
+
+It should be stressed that when \telkey{VARIABLE TIME-STEP}=YES,
 sampling from the results file and control listing is no longer regular in time,
 as it depends directly on the time step value.
-
+Note that specifying a \telkey{TIME STEP} is still usefull as
+the graphic printout is handled with the time step given in the steering file.
+The keyword \telkey{ADAPTATION OF TIME STEP TO GRAPHIC PRINTOUTS} (default value = YES)
+is used to specify the way the result are recorded.
+If set to YES the time step is adjusted to graphic printouts, in 
+which case $dt^n$ is modified so that $t^{n}+dt^n = t^{n+1} = t^{rec}$. This option is not
+recommended as the results may varry depending on the period of graphic printouts.
+If set to NO for a given record time $t^{rec}$, results at $t^{n+1}$ are written if $t^{n} < t^{rec} \leq t^{n+1}$. 
 
 \section{Tidal flats}
 \textbf{This section mainly concerns the Finite Elements method.}
