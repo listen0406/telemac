@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+TOMAWAC: fix time series for wave directions
+
 MASCARET: Reference Documentation has been added
 
 TELEMAC-2D: better time step managment in the finite volume kernel.
