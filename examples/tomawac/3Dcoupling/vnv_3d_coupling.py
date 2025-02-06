@@ -211,6 +211,18 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_3:T3DHI3',
                             'vnv_4:T3DHI3',
                             eps=[1e-8])
+                            
+        self.check_epsilons('vnv_3:WACHI2',
+                            'fom_histcoup.slf',
+                            eps=[1e-8])
+
+        self.check_epsilons('vnv_4:WACHI2',
+                            'fom_histcoup.slf',
+                            eps=[1e-8])
+
+        self.check_epsilons('vnv_3:WACHI2',
+                            'vnv_4:WACHI2',
+                            eps=[1e-8])
 
         self.check_epsilons('vnv_13:T3DHI2',
                             'f2d_histcoup.slf',
