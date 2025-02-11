@@ -28,6 +28,9 @@
 !!                     I                       I
 !!        9            I     DIRECT : MUMPS    I
 !!                     I                       I
+!!        10           I     PETSC             I
+!!                     I                       I
+
 !! @endverbatim
 !!
 !! @warning FOR SOME PRECONDITIONING ALGORITHMS, MATRIX A
@@ -79,6 +82,7 @@
       USE DECLARATIONS_TELEMAC, ONLY : MODASS
       USE DECLARATIONS_TELEMAC, ONLY : TBB, BB, BX, FIRST_SOLVE
       USE DECLARATIONS_SPECIAL
+      USE COUPLEPETSC, ONLY : COUPLE_PETSC_SOLVE
 !
       USE INTERFACE_PARALLEL, ONLY : P_MAX
       IMPLICIT NONE
@@ -287,6 +291,9 @@
         ENDIF
         RETURN
 !
+      ELSEIF(CFG%SLV.EQ.10) THEN 
+        !use petsc package to solve
+        CALL COUPLE_PETSC_SOLVE(A,X,B,INFOGR)
       ENDIF
 !
 !-----------------------------------------------------------------------

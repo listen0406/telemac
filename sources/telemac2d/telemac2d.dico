@@ -5323,7 +5323,8 @@ CHOIX =
 '4="erreur minimale"';
 '6="cgstab"';
 '7="gmres"';
-'8="direct"'
+'8="direct"';
+'10="PETSc"'
 CHOIX1 =
 '1="conjugate gradient"';
 '2="conjugate residual"';
@@ -5331,7 +5332,8 @@ CHOIX1 =
 '4="minimum error"';
 '6="cgstab"';
 '7="gmres"';
-'8="direct"'
+'8="direct"';
+'10="PETSc"'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'INFO SOLVEUR';''
 RUBRIQUE1 =
@@ -5349,7 +5351,8 @@ Les choix possibles sont :
 \item 5 : gradient conjugue carre (non programme),
 \item 6 : gradient conjugue carre stabilise (cgstab),
 \item 7 : GMRES (voir aussi \telkey{OPTION DU SOLVEUR}),
-\item 8 : direct.
+\item 8 : direct,
+\item 10 : utilise le package PETSc.
 \end{itemize}'
 AIDE1 =
 'Makes it possible to select the solver used for solving the
@@ -5363,7 +5366,8 @@ Possible choices are:
 \item 5: squared conjugate gradient (not implemented),
 \item 6: conjugate gradient squared stabilised (cgstab),
 \item 7: GMRES (see \telkey{SOLVER OPTION}),
-\item 8: direct.
+\item 8: direct,
+\item 10: uses the PETSc package.
 \end{itemize}'
 /
 NOM = 'OPTION DU SOLVEUR'

@@ -4953,23 +4953,23 @@ DEFAUT = 7
 DEFAUT1 = 7
 MNEMO = 'SLVPRO\%SLV'
 CHOIX =
-'1="GRADIENT CONJUGUE"';
-'2="RESIDU CONJUGUE"';
-'3="GRADIENT CONJUGUE SUR EQUATION NORMALE"';
-'4="ERREUR MINIMALE"';
-'5="GRADIENT CONJUGUE CARRE"';
-'6="CGSTAB"';
-'7="GMRES"';
-'8="SOLVEUR DIRECT"'
+'1="gradient conjugue"';
+'2="residu conjugue"';
+'3="equation normale"';
+'4="erreur minimale"';
+'6="cgstab"';
+'7="gmres"';
+'8="direct"';
+'10="PETSc"'
 CHOIX1 =
 '1="conjugate gradient"';
 '2="conjugate residual"';
 '3="conjugate gradient on a normal equation"';
 '4="minimum error"';
-'5="squared conjugate gradient"';
 '6="cgstab"';
 '7="gmres"';
-'8="direct solver"'
+'8="direct"';
+'10="PETSc"'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'PROPAGATION'
 RUBRIQUE1 =
@@ -4986,8 +4986,8 @@ Les choix possibles sont :
 \item 4 : erreur minimale ;
 \item 5 : gradient conjugue carre ;
 \item 6 : CGSTAB ;
-\item 7 : GMRES ;
-\item 8 : solveur direct.
+\item 8 : direct,
+\item 10 : utilise le package PETSc.
 \end{itemize}
 Ancienne valeur par defaut = 1 (gradient conjugue) jusqu a la version
 V8P0.'
@@ -5002,7 +5002,8 @@ Possible choices are:
 \item 5: squared conjugate gradient,
 \item 6: CGSTAB,
 \item 7: GMRES,
-\item 8: direct solver.
+\item 8: direct,
+\item 10: uses the PETSc package.
 \end{itemize}
 Old default value = 1 (conjugate gradient) until version V8P0.'
 /
