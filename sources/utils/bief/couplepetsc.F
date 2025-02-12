@@ -317,6 +317,8 @@
         IF (IERR.NE.0) THEN
           WRITE (LU) 'ERROR ',IERR, ' WHEN CALLING ', MESSAGE,
      &     'IN COUPLEPETSC'
+          !standard petsc error message    
+          !call PetscErrorF(ierr,__LINE__,__FILE__);
           CALL PLANTE(1)
         ENDIF
       END SUBROUTINE
