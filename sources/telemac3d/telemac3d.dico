@@ -24,7 +24,7 @@
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
 / INTEGER INDEX USED: 1-43,45-82,84-87,89-92,95-101,103-127 OUT OF 121
-/ REAL INDEX USED: 1-42,51-107 OUT OF  99
+/ REAL INDEX USED: 1-44,51-107 OUT OF 101
 / LOGICAL INDEX USED: 2-2,5-18,21-28,31-34,51-51,58-61,68-72,76-76,81-84,86-87,90-93 OUT OF  48
 / STRING INDEX USED: 1-4,6-11,13-14,16-23,28-53,55-60,62-79,83-95,98-98,100-103 OUT OF  88
 /
@@ -2518,10 +2518,10 @@ NOM = 'TRANSFORMATION DU MAILLAGE'
 NOM1 = 'MESH TRANSFORMATION'
 TYPE = INTEGER
 INDEX = 96
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+TAILLE = 2
 MNEMO = 'TRANSF'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'VERTICALE';'';''
 RUBRIQUE1 =
@@ -2538,8 +2538,22 @@ verticaux du maillage. Les choix possibles sont :
 \item 4 : sigma avec facteur de zoom ;
 \item 5 : adaptatif.
 \end{itemize}
+Il peut etre specifie par une valeur unique (la meme valeur est alors
+utilisee pour tous les plans du maillage vertical complet) ou par 1
+valeur par plan.
+Dans le dernier cas, seules les options 1, 2 ou 3 sont autorisees.
+
+Avec l option 2, \telkey{PROPORTION SIGMA DES PLANS} peut aider a
+definir le niveau sigma des plans.
+Avec l option 3, \telkey{COTE IMPOSEE DES PLANS} peut aider a definir
+la cote des plans.
+
 Ce mot-clef doit etre coherent avec le sous-programme
-\telfile{CONDIM}.'
+\telfile{USER\_MESH\_TRANSF} si la distribution est programmee par
+l utilisateur.
+
+Si aucune valeur n est renseignee, la transformation sigma classique
+(1) est utilisee pour tous les plans.'
 AIDE1 =
 'Specifies the distribution of vertical planes of the mesh.
 Possible choices are:
@@ -2552,8 +2566,69 @@ implemented),
 \item 4: sigma with zooming factor,
 \item 5: adaptive mesh.
 \end{itemize}
-This keyword must comply with what is done in \telkey{CONDIM}
-subroutine.'
+It can be specified as a single value (the same value is then used for
+every plane of the full vertical mesh) or as one value per plane.
+In the later case, only options 1, 2 or 3 are allowed.
+
+In case option 2 is used, \telkey{SIGMA DISTRIBUTION OF PLANES} can help
+to define the sigma level of the planes.
+In case option 3 is used, \telkey{PRESCRIBED ELEVATION OF PLANES} can
+help to define the elevation of the planes.
+
+This keyword must comply with what is done in
+\telkey{USER\_MESH\_TRANSF} subroutine if the distribution is
+implemented by the user.
+
+If no value is given, classical sigma transformation (1) is used for
+every plane.'
+/
+NOM = 'PROPORTION SIGMA DES PLANS'
+NOM1 = 'SIGMA DISTRIBUTION OF PLANES'
+TYPE = REAL
+INDEX = 43
+TAILLE = 2
+MNEMO = 'ZSTAR'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'VERTICALE';'';''
+RUBRIQUE1 =
+'VERTICAL';'';''
+NIVEAU = 1
+AIDE =
+'Specifie la distribution sigma des plans avec
+\telkey{TRANSFORMATION DU MAILLAGE} = 2.
+ATTENTION : ne pas ecrire de valeurs pour les plans pour lesquels
+\telkey{TRANSFORMATION DU MAILLAGE} ne vaut pas 2.'
+AIDE1 =
+'Specifies the sigma distribution for levels with
+\telkey{MESH TRANSFORMATION} equals 2.
+WARNING: do not provide values for levels where
+\telkey{MESH TRANSFORMATION} is not equal to 2.'
+/
+NOM = 'COTE IMPOSEE DES PLANS'
+NOM1 = 'PRESCRIBED ELEVATION OF PLANES'
+TYPE = REAL
+INDEX = 44
+TAILLE = 2
+MNEMO = 'ZPLANE'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'VERTICALE';'';''
+RUBRIQUE1 =
+'VERTICAL';'';''
+NIVEAU = 1
+AIDE =
+'Specifie les cotes de plans avec
+\telkey{TRANSFORMATION DU MAILLAGE} = 3.
+ATTENTION : ne pas ecrire de valeurs pour les plans pour lesquels
+\telkey{TRANSFORMATION DU MAILLAGE} ne vaut pas 3.'
+AIDE1 =
+'Specifies the z levels for levels with
+\telkey{MESH TRANSFORMATION} equals 3.
+WARNING: do not provide values for levels where
+\telkey{MESH TRANSFORMATION} is not equal to 3.'
 /
 NOM = 'COEFFICIENTS D ETIREMENT DU MAILLAGE'
 NOM1 = 'MESH STRETCHING COEFFICIENTS'

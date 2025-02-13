@@ -1,6 +1,10 @@
 Latest changes
 ==============
 
+TELEMAC-3D: New keywords SIGMA DISTRIBUTION OF PLANES and
+PRESCRIBED ELEVATION OF PLANES to set vertical planes directly in the steering
+file
+
 TOMAWAC: fix time series for wave directions
 
 MASCARET: Reference Documentation has been added

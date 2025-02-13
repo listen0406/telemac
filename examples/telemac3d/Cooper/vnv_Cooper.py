@@ -28,7 +28,6 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac3d',
                        't3d_cooper.cas')
 
-
         # Cooper parallel mode
         cas = TelemacCas('t3d_cooper.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
@@ -37,14 +36,27 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac3d',
                        't3d_cooper_par.cas',
                        cas=cas)
+        del cas
+        
+        # Cooper scalar mode
+        self.add_study('vnv_3',
+                       'telemac3d',
+                       't3d_cooperCas.cas')
 
+        # Cooper parallel mode
+        cas = TelemacCas('t3d_cooperCas.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_4',
+                       'telemac3d',
+                       't3d_cooperCas_par.cas',
+                       cas=cas)
         del cas
 
         # Post-treatment
         self.add_study('p3d',
                        'postel3d',
                        'p3d_cooper.cas')
-
 
 
     def _check_results(self):
@@ -66,6 +78,31 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_1:T3DRES',
                             'vnv_2:T3DRES',
                             eps=[1.E-10])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_3:T3DRES',
+                            'f3d_cooper.slf',
+                            eps=[1.E-10])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_4:T3DRES',
+                            'f3d_cooper.slf',
+                            eps=[1.E-10])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_3:T3DRES',
+                            'vnv_4:T3DRES',
+                            eps=[1.E-10])
+
+        # Comparison between Fortran and steering file defined layering
+        self.check_epsilons('vnv_1:T3DRES',
+                            'vnv_3:T3DRES',
+                            eps=[1.E-15])
+
+        # Comparison between Fortran and steering file defined layering
+        self.check_epsilons('vnv_2:T3DRES',
+                            'vnv_4:T3DRES',
+                            eps=[1.E-15])
 
 
     def _post(self):

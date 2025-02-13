@@ -88,10 +88,10 @@ the \telfile{USER\_MESH\_TRANSF} subroutine is required.
 
 A value of 2 (Figure \ref{fig:mesh_transf2}) will allow the user to define the
 distribution of levels (e.g. refinement near surface) while maintaining the
-levels mobility (sigma transformation with given proportions). The latter
-choice implies that the user will program his/her distribution in the
-\telfile{USER\_MESH\_TRANSF} subroutine to define the \telfile{ZSTAR} array
-that describes
+levels mobility (sigma transformation with given proportions).
+Historically, the latter choice implies that the user will program the
+distribution in the \telfile{USER\_MESH\_TRANSF} subroutine to define the
+\telfile{ZSTAR} array that describes
 the distribution of levels along the vertical as a percentage of the water depth.
 Changes to make are:
 
@@ -130,6 +130,35 @@ ZSTAR%R(5)=0.8D0
 {Effect of the \telkey{MESH TRANSFORMATION} keyword -- Value 2: zstar.}
 \label{fig:mesh_transf2}
 \end{figure}
+
+Since release 9.1, it is also possible to define the sigma coordinates in the
+steering file, using the keyword \telkey{SIGMA DISTRIBUTION OF PLANES}.
+In order to have maximum flexibility, the keyword \telkey{MESH TRANSFORMATION}
+can be defined for each horizontal level.
+However, this is not necessary. If one wants to use the same kind of
+mesh transformation (sigma levels or z levels) for each horizontal level,
+one value of \telkey{MESH TRANSFORMATION} is sufficient.
+In case the vertical distribution is prescribed in the steering file,
+it is not necessary to use any user defined Fortran routine:
+When specifying the sigma levels in the steering file, they need to be given
+for each horizontal level, for which the keyword \telkey{MESH TRANSFORMATION}
+is set to 2. Two examples are shown below:
+
+\begin{lstlisting}[language=TelemacCas]
+/Example with a single value of the keyword MESH TRANSFORMATION
+NUMBER OF HORIZONTAL LEVELS : 6
+MESH TRANSFORMATION : 2
+SIGMA DISTRIBUTION OF PLANES : 0.;0.02;0.1;0.4;0.8;1.
+
+\end{lstlisting}
+
+\begin{lstlisting}[language=TelemacCas]
+/Example with MESH TRANSFORMATION defined for each horizontal level
+NUMBER OF HORIZONTAL LEVELS : 6
+MESH TRANSFORMATION : 2;2;2;2;2;2
+SIGMA DISTRIBUTION OF PLANES : 0.;0.02;0.1;0.4;0.8;1.
+
+\end{lstlisting}
 
 In order to refine the mesh near the bottom or the free surface without any user
 Fortran implementation, the keyword \telkey{MESH TRANSFORMATION} can be set to
@@ -186,7 +215,7 @@ the distribution is specified by the \telfile{ZSTAR} variable),
 to value 1 of the \telfile{TRANSF\_PLANE} variable).
 \end{itemize}
 
-This latter choice requires the user to make changes in the
+Historically, this latter choice requires the user to make changes in the
 \telfile{USER\_MESH\_TRANSF} subroutine:
 
 \begin{itemize}
@@ -233,6 +262,36 @@ ZPLANE%R(6)=0.D0
 
 Various programming examples are provided as comments in the
 \telfile{USER\_MESH\_TRANSF} subroutine.\\
+
+Since release 9.1, it is also possible to prescribe the vertical layer
+distribution in the steering file, without using any user defined Fortran.
+In that case, the type of vertical level is prescribed with the keyword
+\telkey{MESH TRANSFORMATION}, with a value of 1 for an equally distributed
+sigma level, 2 for a sigma level with a prescribed distribution, and 3 for a
+z level. For each level with a value of 3 for the \telkey{MESH TRANSFORMATION},
+the vertical elevation can be described using the keyword
+\telkey{PRESCRIBED ELEVATION OF PLANES}. For each level with a value of 2
+for the \telkey{MESH TRANSFORMATION}, the sigma distribution is described with
+the keyword \telkey{SIGMA DISTRIBUTION OF PLANES}.
+No additional information is needed for levels with a value of 1 for the
+\telkey{MESH TRANSFORMATION}.
+The example above can be obtained using:
+
+\begin{lstlisting}[language=TelemacCas]
+NUMBER OF HORIZONTAL LEVELS : 12
+
+/specify mesh transformation for each level
+MESH TRANSFER : 2;2;2;2;2;3;1;1;1;1;1;1
+
+/sigma distribution for the lowest five levels
+SIGMA DISTRIBUTION OF PLANES : 0.;0.2;0.5;0.7;0.8
+
+/elevation of plane 6
+PRESCRIBED ELEVATION OF PLANES : 0.
+
+/no information need to be given for the highest 6 sigma levels
+
+\end{lstlisting}
 
 The triangular based prismatic elements can optionally be split into
 tetrahedrons. This option is enabled using the \telkey{ELEMENT} keyword can
