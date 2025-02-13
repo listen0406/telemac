@@ -28,7 +28,6 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac3d',
                        't3d_vent.cas')
 
-
         # vent parallel mode
         cas = TelemacCas('t3d_vent.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
@@ -37,14 +36,88 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac3d',
                        't3d_vent_par.cas',
                        cas=cas)
+        del cas
 
+        #NEW CASES WITH DIFFERENT VERTICAL LAYERING
+        # vent scalar mode
+        self.add_study('vnv_3',
+                       'telemac3d',
+                       't3d_ventSigma.cas')
+
+        # vent parallel mode
+        cas = TelemacCas('t3d_ventSigma.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_4',
+                       'telemac3d',
+                       't3d_ventSigma_par.cas',
+                       cas=cas)
+        del cas
+
+        # vent scalar mode
+        self.add_study('vnv_5',
+                       'telemac3d',
+                       't3d_ventZplane.cas')
+
+        # vent parallel mode
+        cas = TelemacCas('t3d_ventZplane.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_6',
+                       'telemac3d',
+                       't3d_ventZplane_par.cas',
+                       cas=cas)
+        del cas
+
+        # vent scalar mode
+        self.add_study('vnv_7',
+                       'telemac3d',
+                       't3d_ventDoubleSigma1.cas')
+
+        # vent parallel mode
+        cas = TelemacCas('t3d_ventDoubleSigma1.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_8',
+                       'telemac3d',
+                       't3d_ventDoubleSigma1_par.cas',
+                       cas=cas)
+        del cas
+
+        # vent scalar mode
+        self.add_study('vnv_9',
+                       'telemac3d',
+                       't3d_ventDoubleSigma2.cas')
+
+        # vent parallel mode
+        cas = TelemacCas('t3d_ventDoubleSigma2.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_10',
+                       'telemac3d',
+                       't3d_ventDoubleSigma2_par.cas',
+                       cas=cas)
+        del cas
+
+        # vent scalar mode
+        self.add_study('vnv_11',
+                       'telemac3d',
+                       't3d_ventMixedSigmaZ.cas')
+
+        # vent parallel mode
+        cas = TelemacCas('t3d_ventMixedSigmaZ.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_12',
+                       'telemac3d',
+                       't3d_ventMixedSigmaZ_par.cas',
+                       cas=cas)
         del cas
 
         # post-treatment
         self.add_study('p3d',
                        'postel3d',
                        'p3d_vent.cas')
-
 
 
     def _check_results(self):
@@ -67,6 +140,90 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2:T3DRES',
                             eps=[1.E-10])
 
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_3:T3DRES',
+                            'f3d_vent.slf',
+                            eps=[1.E-10])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_4:T3DRES',
+                            'f3d_vent.slf',
+                            eps=[1.E-10])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_3:T3DRES',
+                            'vnv_4:T3DRES',
+                            eps=[1.E-10])
+
+        # Comparison between Fortran and steering file defined layering
+        self.check_epsilons('vnv_1:T3DRES',
+                            'vnv_3:T3DRES',
+                            eps=[1.E-15])
+
+        # Comparison between Fortran and steering file defined layering
+        self.check_epsilons('vnv_2:T3DRES',
+                            'vnv_4:T3DRES',
+                            eps=[1.E-15])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_5:T3DRES',
+                            'f3d_ventZlayer.slf',
+                            eps=[1.E-10])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_6:T3DRES',
+                            'f3d_ventZlayer.slf',
+                            eps=[1.E-10])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_5:T3DRES',
+                            'vnv_6:T3DRES',
+                            eps=[1.E-10])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_7:T3DRES',
+                            'f3d_ventDoubleSigma1.slf',
+                            eps=[1.E-10])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_8:T3DRES',
+                            'f3d_ventDoubleSigma1.slf',
+                            eps=[1.E-10])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_7:T3DRES',
+                            'vnv_8:T3DRES',
+                            eps=[1.E-10])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_9:T3DRES',
+                            'f3d_ventDoubleSigma2.slf',
+                            eps=[1.E-10])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_10:T3DRES',
+                            'f3d_ventDoubleSigma2.slf',
+                            eps=[1.E-10])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_9:T3DRES',
+                            'vnv_10:T3DRES',
+                            eps=[1.E-10])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_11:T3DRES',
+                            'f3d_ventMixed.slf',
+                            eps=[1.E-10])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_12:T3DRES',
+                            'f3d_ventMixed.slf',
+                            eps=[1.E-10])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_11:T3DRES',
+                            'vnv_12:T3DRES',
+                            eps=[1.E-10])
 
     def _post(self):
         """
