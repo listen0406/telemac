@@ -125,6 +125,7 @@ files: declarations_artemis.f
 [bief]
 path: <root>|sources|utils|bief
 files: bief_def.f
+  nearest_node.F90
   interptri.f90
   find_variable_routines.f
   bief.f
@@ -547,7 +548,6 @@ files: bief_def.f
   bief_allvec_in_block.f
   config_code.f
   outbief.f
-  nearest_node.F90
   out_history.F90
   gregtim.f
   jultim.f

@@ -151,6 +151,14 @@
 
       TYPE (INTERPDATA) :: INVAR
       TYPE (BIEF_MESH)  :: TMPMESH
+
+      !Information on spatial projection system
+      !For now, only cartesian.
+      !In principle, it seams possible to allow spherical in a later stage
+      
+      CHARACTER(LEN=6), PARAMETER :: MODNAME = 'FINVAR'
+      INTEGER, PARAMETER :: PROTYP = 0
+      LOGICAL, PARAMETER :: SPHERI = .FALSE.
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -301,7 +309,8 @@
 
       !Make weights for linear interpolation
       CALL INTERP_POINT_PREPARE(MESH%X%R,
-     &      MESH%Y%R,NPOIN,INVAR, 1, TMPMESH)
+     &      MESH%Y%R,NPOIN,INVAR, 1, TMPMESH,
+     &       MODNAME,PROTYP,SPHERI)
 
       !Use nearest neighbour for points that were not found
       IF (ANY(INVAR%POINTLIST.EQ.0)) THEN
