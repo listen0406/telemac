@@ -574,7 +574,7 @@ subroutine LEC_SING(    &
             Erreur%Numero = 368
             Erreur%ft     = err_368
             Erreur%ft_c   = err_368c
-            call TRAITER_ERREUR( Erreur , ising , Singularite(ising)%Type )
+            call TRAITER_ERREUR( Erreur , ising , Singularite(ising)%Type , NOYAU_MASCARET )
             return
          end if
 
@@ -582,7 +582,7 @@ subroutine LEC_SING(    &
             Erreur%Numero = 368
             Erreur%ft     = err_368
             Erreur%ft_c   = err_368c
-            call TRAITER_ERREUR( Erreur , ising , Singularite(ising)%Type )
+            call TRAITER_ERREUR( Erreur , ising , Singularite(ising)%Type , NOYAU_MASCARET )
             return
          end if
 
@@ -590,7 +590,7 @@ subroutine LEC_SING(    &
             Erreur%Numero = 368
             Erreur%ft     = err_368
             Erreur%ft_c   = err_368c
-            call TRAITER_ERREUR( Erreur , ising , Singularite(ising)%Type )
+            call TRAITER_ERREUR( Erreur , ising , Singularite(ising)%Type , NOYAU_MASCARET )
             return
          end if
 
@@ -598,7 +598,7 @@ subroutine LEC_SING(    &
             Erreur%Numero = 368
             Erreur%ft     = err_368
             Erreur%ft_c   = err_368c
-            call TRAITER_ERREUR( Erreur , ising , Singularite(ising)%Type )
+            call TRAITER_ERREUR( Erreur , ising , Singularite(ising)%Type , NOYAU_MASCARET )
             return
          end if
 

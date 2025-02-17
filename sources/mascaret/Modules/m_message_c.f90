@@ -1232,7 +1232,7 @@ err_366c = '("The parameter value for the dissipation zone is not between",&
 character (*), parameter ::                                                &
 err_367  = '("Error with the parameters file.",/,      &
            & "Dissipation zones.",/,                      &
-           & "The reahc number of the dissipation zone # ",i3," is not positive.")'
+           & "The reach number of the dissipation zone # ",i3," is not positive.")'
 character (*), parameter ::                                                &
 err_367c = '("Reach number of the dissipation zone # ",i3," is <= 0")'
 !-------------------------------------------------------------------------
@@ -1240,10 +1240,10 @@ character (*), parameter ::                                                &
 err_368  = '("Error with the parameters file.",/,      &
            & "Singularities.",/,                             &
            & "The type of the singularity # ",i3," = ",i3,/,               &
-           & "is not compatible with the steady kernel.")'
+           & "is not compatible with the kernel ",i1)'
 character (*), parameter ::                                                &
 err_368c = '("Type of the singularity # ",i3," = ",i3," is not compatible with",&
-           & " the steady kernel")'
+           & " the kernel ",i1)'
 !-------------------------------------------------------------------------
 character (*), parameter ::                                                &
 err_369  = '("Error with the parameters file : ",A,".",/,                          &
