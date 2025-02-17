@@ -36,8 +36,9 @@ integer, parameter :: SINGULARITE_TYPE_Z_T            = 5
 integer, parameter :: SINGULARITE_TYPE_Q_ZAMONT       = 6
 integer, parameter :: SINGULARITE_TYPE_Q_ZAVAL        = 7
 integer, parameter :: SINGULARITE_TYPE_VANNE          = 8
+integer, parameter :: SINGULARITE_TYPE_USERLAW        = 9
 
-integer, parameter :: SINGULARITE_TYPE_NB_MAX         = 8
+integer, parameter :: SINGULARITE_TYPE_NB_MAX         = 9
 
 
 TYPE SINGULARITE_T

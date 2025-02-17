@@ -593,7 +593,7 @@ subroutine SOLVRO(                   &
       do IB = 1 , NBBAR
          IPOS = SINGULARITE(IB)%Section
          ITYP = SINGULARITE(IB)%Type
-         if( ( IPOS >= NSECG ) .and. ( IPOS <= NSECD ) .and. ( ITYP >= 4 ) .and. ( ITYP /= 8 ) ) then
+         if( ( IPOS >= NSECG ) .and. ( IPOS <= NSECD ) .and. ( ITYP >= 4 ) .and. ( ITYP /= 8 ) .and. ( ITYP /= 9 ) ) then
             PRG = PRESD( IPOS , SNODE(IPOS  ) , DZD , PRGEOD , SGEOD , NMLARG , ERREUR )
             PRD = PRESD( IPOS , SNODE(IPOS+1) , DZD , PRGEOD , SGEOD , NMLARG , ERREUR )
             if( ITYP == 6 ) then
@@ -646,6 +646,33 @@ subroutine SOLVRO(                   &
             FLUFRG(IPOS+1,2) = 0._DOUBLE
             FLUFRD(IPOS,1)   = 0._DOUBLE
             FLUFRD(IPOS,2)   = 0._DOUBLE
+         elseif (( IPOS >= NSECG ) .and. ( IPOS <= NSECD ) .and.( ITYP == 9 )) then
+            call FLU_USER (            &
+                        FLULOC       , &
+                        FLULOD       , &
+                        FLULOG       , &
+                        NSECD0       , &
+                        ITYP         , &
+                        IPOS         , &
+                        Nb_point     , &
+                      SINGULARITE(IB), &
+                        SNODE(IPOS+1) , &
+                        ZNODE(IPOS+1) , &
+                        PRD           , &
+                        SNODE(IPOS  ) , &
+                        ZNODE(IPOS  ) , &
+                        YNODE(IPOS  ) , &
+                        PRG           , &
+                        QNODE(IPOS)   , &
+                        QNODE(IPOS+1) , &
+                        DZ            , &
+                        ALGEO         , &
+                        COTR          , &
+                        DT            , &
+            SINGULARITE(IB)%CoeffDebit , &
+                        NMLARG       , &
+                        ERREUR         &
+                                    )
          endif
       end do
    endif

@@ -594,6 +594,14 @@ subroutine LEC_SING(    &
             return
          end if
 
+         if( Noyau /= NOYAU_MASCARET .and. Singularite(ising)%Type == 9 ) then
+            Erreur%Numero = 368
+            Erreur%ft     = err_368
+            Erreur%ft_c   = err_368c
+            call TRAITER_ERREUR( Erreur , ising , Singularite(ising)%Type )
+            return
+         end if
+
          if( Noyau == NOYAU_MASCARET .and. Singularite(ising)%Type < 4 ) then
             Erreur%Numero = 368
             Erreur%ft     = err_368
