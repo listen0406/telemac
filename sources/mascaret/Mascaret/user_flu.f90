@@ -126,9 +126,6 @@ subroutine  FLUGATE(                 &
 
    !.. Variables locales ..
    !-----------------------
-   real(DOUBLE)   :: HDEV,QDEV, opening_gate
-   real(DOUBLE)   :: SENS,ZAM,ZAV
-   real(DOUBLE)   :: HAMONT,HAVAL
    real(DOUBLE)   :: QIN1,QOUT1 !Qin and Qout of Reservoir at last time
    real(DOUBLE)   :: QIN2,QOUT2 !Qin and Qout of Reservoir at current time
    real(DOUBLE)   :: Z1,V1      !Water level and storage of Reservoir at last time
@@ -154,10 +151,19 @@ subroutine  FLUGATE(                 &
       QOUT1 = 0._DOUBLE
       Z1    = 0._DOUBLE
       V1    = 0._DOUBLE
+      call INTERPOLATION_S              ( &
+            VR0                         , &
+            Z0                         , &
+            1                            , &
+            Loi_Cote                     , &
+            Loi_Volume                   , &
+            nb_point                     , &
+            Erreur                         &
+                                          )
    ELSE
       QOUT1 = SINGULARITE(IB)%QOUT
-      Z1 = SINGULARITE(IB)%Z
-      V1 = SINGULARITE(IB)%V
+      Z1 = SINGULARITE(IB)%ZT
+      V1 = SINGULARITE(IB)%VT
    ENDIF
 
    !Calc max Qout at water level Z1
@@ -185,7 +191,25 @@ subroutine  FLUGATE(                 &
       QOUT2 = QOUT_MAX
    ENDIF
 
+   SINGULARITE(IB)%QOUT = QOUT2
+
+   !GET THE CURRENT WATER VOLUME
    V2 = V1 + (QIN1 - (QOUT1 + QOUT2) / 2.DOUBLE) * DT
+
+   !GET THE CURRENT WATER LEVEL
+   call INTERPOLATION_S              ( &
+   Z1                         , &
+   VREV                         , &
+   1                            , &
+   Loi_Volume                   , &
+   Loi_Cote                     , &
+   nb_point                     , &
+   Erreur                         &
+                                 )
+
+   !SAVING THE CURRENT VOLUME AND WATER LEVEL FOR NEXT LOOP
+   SINGULARITE(IB)%VT = V2
+   SINGULARITE(IB)%ZT = Z1
 
 
    
@@ -201,7 +225,7 @@ subroutine  FLUGATE(                 &
          FLULOG(IPOS) = PRD
       ENDIF
 
-   ELSE ! "NO FLOW" through the gate
+   ELSE ! "NO FLOW" through the REVERVOIR
       FLULOD(IPOS)   = -( QG**2 ) / SG + PRG
       FLULOG (IPOS)  = PRD
       FLULOC(IPOS,1) = 0._DOUBLE
