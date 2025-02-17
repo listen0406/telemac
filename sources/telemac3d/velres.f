@@ -3,11 +3,11 @@
 !                   *****************
 !
      &(U,V,W,DP,PX,PY,PZ,MSK,MASKEL,MESH3D,S,IELM3,OPTBAN,
-     & UNSVOL,DO_UNSVOL,NPOIN3,NPOIN2,SIGMAG,IPBOT,AGGLOH,KSORT,NPTFR3,
-     & LIUBOL,CONCOR)
+     & UNSVOL,DO_UNSVOL,NPOIN3,NPOIN2,SIGMAG,IPBOT,IPSUR,AGGLOH,KSORT,
+     & NPTFR3,NPLAN,LIUBOL,CONCOR)
 !
 !***********************************************************************
-! TELEMAC3D   V7P2
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    COMPUTES THE FINAL, SOLENOIDAL VELOCITY FIELD (UE, VE, WE)
@@ -61,6 +61,8 @@
 !| DP             |-->| HYDRODYNAMIC PRESSURE, TIMESTEP N+1
 !| IELM3          |-->| TYPE OF ELEMENT
 !| IPBOT          |-->| PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
+!| IPSUR          |-->| PLANE NUMBER OF LAST CRUSHED PLANE
+!|                |   | (NPLAN+1 IF NONE), FROM FREE SURFACE
 !| KSORT          |-->| CONVENTION FOR FREE VELOCITIES
 !| LIUBOL         |-->| LATERAL BOUNDARY CONDITIONS OF VELOCITIES
 !| MASKEL         |<->| ELEMENT MASKING
@@ -68,6 +70,7 @@
 !| MESH3D         |<->| 3D MESH
 !| MSK            |-->| MASKING LOGICAL FLAG
 !|                |   | IF YES, THERE IS MASKED ELEMENTS
+!| NPLAN          |-->| NUMBER OF HORIZONTAL PLANES
 !| NPOIN2         |-->| NUMBER OF 2D POINTS
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
 !| NPTFR3         |-->| NUMBER OF 3D BOUNDARY POINTS
@@ -92,12 +95,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)            :: IELM3,OPTBAN,NPOIN3,NPOIN2
-      INTEGER, INTENT(IN)            :: KSORT,NPTFR3
+      INTEGER, INTENT(IN)            :: KSORT,NPTFR3,NPLAN
       DOUBLE PRECISION, INTENT(IN)   :: AGGLOH
       TYPE(BIEF_OBJ),  INTENT(IN)    :: S,DP,LIUBOL
       TYPE(BIEF_OBJ),  INTENT(INOUT) :: UNSVOL,PX,PY,PZ,U,V,W
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH3D
-      INTEGER, INTENT(IN)            :: IPBOT(NPOIN2)
+      INTEGER, INTENT(IN)            :: IPBOT(NPOIN2),IPSUR(NPOIN2)
       LOGICAL, INTENT(IN)            :: MSK,SIGMAG,DO_UNSVOL,CONCOR
 !
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: MASKEL
@@ -166,6 +169,24 @@
 !
       IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
         DO I2D=1,NPOIN2
+!          IF(IPSUR(I2D).LT.NPLAN+1) THEN
+!            I3DP=I2D+(IPSUR(I2D)-2)*NPOIN2
+c$$$          IF(IPSUR(I2D).GT.0) THEN
+c$$$            I3DP=I2D+IPSUR(I2D)*NPOIN2
+          IF(IPSUR(I2D).LT.NPLAN+1) THEN
+            I3DP=I2D+(IPSUR(I2D)-2)*NPOIN2
+!           VALUE OF THE LAST FREE POINT IS COPIED ABOVE
+!           DO IP=IPSUR(I2D),NPLAN
+!             I3D=I2D+(IP-1)*NPOIN2
+!           VALUE OF THE FIRST FREE POINT IS COPIED BELOW
+            DO IP=IPSUR(I2D)+1,NPLAN+1
+              I3D=I2D+(IP-2)*NPOIN2
+              U%R(I3D)=U%R(I3DP)
+              V%R(I3D)=V%R(I3DP)
+              W%R(I3D)=W%R(I3DP)
+            ENDDO
+          ENDIF
+!
           IF(IPBOT(I2D).GT.0) THEN
             I3DP=I2D+IPBOT(I2D)*NPOIN2
 !           VALUE OF THE FIRST FREE POINT IS COPIED BELOW

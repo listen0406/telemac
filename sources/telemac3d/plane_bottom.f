@@ -70,9 +70,15 @@
 !
         DO IPOIN2=1,NPOIN2
           IPBOT(IPOIN2)=0
-          DO IPLAN=1,NPLAN-1
-            IF(Z(IPOIN2,IPLAN+1)-Z(IPOIN2,IPLAN).LT.CHOUIA) THEN
+          IF(Z(IPOIN2,2)-Z(IPOIN2,1).LT.CHOUIA) THEN
+            IPBOT(IPOIN2)=1
+          ENDIF
+          DO IPLAN=2,NPLAN-1
+            IF(Z(IPOIN2,IPLAN+1)-Z(IPOIN2,IPLAN).LT.CHOUIA.AND.
+     &         Z(IPOIN2,IPLAN)-Z(IPOIN2,IPLAN-1).LT.CHOUIA) THEN
               IPBOT(IPOIN2)=IPLAN
+            ELSE
+              EXIT
             ENDIF
           ENDDO
         ENDDO

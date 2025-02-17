@@ -182,12 +182,12 @@
 !
       CALL T3D_STRESS(T3_01,'X=X-Y   ',T2_02,T3_04,
      &                BUBORL,BUBORF,BUBORS,NPOIN2,NPOIN3,MESH2D,
-     &                MESH3D,IELM2H,IELM2V,SVIDE,
-     &                MSK,MASKBR,MASKEL,IPBOT%I,SIGMAG,OPTBAN,NPLAN)
+     &                MESH3D,IELM2H,IELM2V,SVIDE,MSK,MASKBR,MASKEL,
+     &                IPBOT%I,IPSUR%I,SIGMAG,OPTBAN,NPLAN)
       CALL T3D_STRESS(T3_02,'X=X-Y   ',T2_02,T3_04,
      &                BVBORL,BVBORF,BVBORS,NPOIN2,NPOIN3,MESH2D,
-     &                MESH3D,IELM2H,IELM2V,SVIDE,
-     &                MSK,MASKBR,MASKEL,IPBOT%I,SIGMAG,OPTBAN,NPLAN)
+     &                MESH3D,IELM2H,IELM2V,SVIDE,MSK,MASKBR,MASKEL,
+     &                IPBOT%I,IPSUR%I,SIGMAG,OPTBAN,NPLAN)
 !
 !     REQUIRES REAL VALUES IN PARALLEL MODE
 !
@@ -295,8 +295,22 @@
 !     SURFACE (MASS-LUMPED FORM):
 !
       IF(AUBORS%TYPR.NE.'0') THEN
-        CALL OV('X=X-YZ  ', X=T3_04%R(NPOIN3-NPOIN2+1:NPOIN3),
-     &                     Y=AUBORS%R, Z=VOLU2D%R, DIM1=NPOIN2)
+        IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
+!         TREATS CRUSHED LAYERS AND TIDAL FLATS IN THE SAME WAY
+          DO IPOIN2=1,NPOIN2
+!           DO NP=IPSUR%I(IPOIN2),NPLAN
+!             I=(NP-1)*NPOIN2+IPOIN2
+!           DO NP=IPSUR%I(IPOIN2),NPLAN-1
+!             I=NP*NPOIN2+IPOIN2
+            DO NP=IPSUR%I(IPOIN2),NPLAN+1
+              I=(NP-2)*NPOIN2+IPOIN2
+              T3_04%R(I)=-AUBORS%R(IPOIN2)*VOLU2D%R(IPOIN2)
+            ENDDO
+          ENDDO
+        ELSE
+          CALL OV('X=X-YZ  ', X=T3_04%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                        Y=AUBORS%R, Z=VOLU2D%R, DIM1=NPOIN2)
+        ENDIF
       ENDIF
 !
       IF(NCSIZE.GT.1) CALL PARCOM(T3_04,2,MESH3D)
@@ -447,8 +461,8 @@
         CALL VELRES(MTRA1%D,MTRA2%D,WD,DP,
      &              T3_08,T3_09,T3_10,MSK,MASKEL,MESH3D,
      &              SVIDE,IELM3,OPTBAN,UNSV3D,.FALSE.,
-     &              NPOIN3,NPOIN2,
-     &              SIGMAG,IPBOT%I,AGGLOH,KSORT,NPTFR3,LIUBOL,CONCOR)
+     &              NPOIN3,NPOIN2,SIGMAG,IPBOT%I,IPSUR%I,AGGLOH,KSORT,
+     &              NPTFR3,NPLAN,LIUBOL,CONCOR)
 !
       ENDIF
 !
@@ -728,16 +742,27 @@
       IF(NONHYD.AND.DPWAVEQ) THEN
 !       BOUNDARY CONDITION ON FREE SURFACE STRONGLY ENFORCED
         IF(CLDYN) THEN
-          CALL OV('X=Y     ', X=W%R(NPOIN3-NPOIN2+1:NPOIN3), Y=DSSUDT%R,
-     &                       DIM1=NPOIN2)
-          CALL OV('X=X+YZ  ',X=W%R(NPOIN3-NPOIN2+1:NPOIN3),
-     &                       Y=GRADZS%ADR(1)%P%R,
-     &                       Z=U%R(NPOIN3-NPOIN2+1:NPOIN3),
-     &                       DIM1=NPOIN2)
-          CALL OV('X=X+YZ  ',X=W%R(NPOIN3-NPOIN2+1:NPOIN3),
-     &                       Y=GRADZS%ADR(2)%P%R,
-     &                       Z=V%R(NPOIN3-NPOIN2+1:NPOIN3),
-     &                       DIM1=NPOIN2)
+          IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
+            DO I=1,NPOIN2
+              DO IP=IPSUR%I(I),NPLAN+1
+                I3D=(IP-2)*NPOIN2+I
+                W%R(I3D) = DSSUDT%R(I)
+     &                   + GRADZS%ADR(1)%P%R(I)*U%R(I3D)
+     &                   + GRADZS%ADR(2)%P%R(I)*V%R(I3D)
+              ENDDO
+            ENDDO
+          ELSE
+            CALL OV('X=Y     ',X=W%R(NPOIN3-NPOIN2+1:NPOIN3),Y=DSSUDT%R,
+     &                         DIM1=NPOIN2)
+            CALL OV('X=X+YZ  ',X=W%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                         Y=GRADZS%ADR(1)%P%R,
+     &                         Z=U%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                         DIM1=NPOIN2)
+            CALL OV('X=X+YZ  ',X=W%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                         Y=GRADZS%ADR(2)%P%R,
+     &                         Z=V%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                         DIM1=NPOIN2)
+          ENDIF
         ENDIF
 !       BOUNDARY CONDITION ON BOTTOM STRONGLY ENFORCED
         IF(VELPROBOT) THEN
@@ -762,6 +787,23 @@
 !
       IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
         DO I2=1,NPOIN2
+!         IF(IPSUR%I(I2).LT.NPLAN+1) THEN
+!           I1=I2+(IPSUR%I(I2)-2)*NPOIN2
+!!          VALUE OF THE LAST FREE POINT IS COPIED BELOW
+!           DO NP=IPSUR%I(I2),NPLAN
+!             I3=I2+(NP-1)*NPOIN2
+          IF(IPSUR%I(I2).LT.NPLAN+1) THEN
+!           I1=I2+IPSUR%I(I2)*NPOIN2
+            I1=I2+(IPSUR%I(I2)-2)*NPOIN2
+!           VALUE OF THE FIRST FREE POINT IS COPIED BELOW
+!           DO NP=IPSUR%I(I2),NPLAN-1
+!           I3=I2+NP*NPOIN2
+            DO NP=IPSUR%I(I2)+1,NPLAN+1
+              I3=I2+(NP-2)*NPOIN2
+              U%R(I3)=U%R(I1)
+              V%R(I3)=V%R(I1)
+            ENDDO
+          ENDIF
           IF(IPBOT%I(I2).GT.0) THEN
             I1=I2+IPBOT%I(I2)*NPOIN2
 !           VALUE OF THE FIRST FREE POINT IS COPIED BELOW

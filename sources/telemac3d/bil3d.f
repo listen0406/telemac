@@ -250,11 +250,25 @@
 !
           IF(ATABOS%ADR(ITRAC)%P%TYPR.NE.'0') THEN
 !           WITH MASS-LUMPING LIKE IN DIFF3D
-            DO I=1,NPOIN2
-              FLUDI(5+ITRAC) = FLUDI(5+ITRAC)
-     &        + ATABOS%ADR(ITRAC)%P%R(I)*VOLU2D%R(I)
-     &        * TA%ADR(ITRAC)%P%R(I+NETAG*NPOIN2)
-            ENDDO
+            IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
+              DO I=1,NPOIN2
+!               1) FLUX THROUGH THE SURFACE NOT TAKEN INTO ACCOUNT FOR
+!                  TIDAL FLATS
+!               2) TRACER AT ACTUAL SURFACE PLANE TAKEN INTO ACCOUNT,
+!                  THEN IPSUR IN ADDRESS OF TA.
+                IF(IPSUR%I(I).NE.2) THEN
+                  FLUDI(5+ITRAC) = FLUDI(5+ITRAC)
+     &            + ATABOS%ADR(ITRAC)%P%R(I)*VOLU2D%R(I)
+     &            *TA%ADR(ITRAC)%P%R((IPSUR%I(I)-2)*NPOIN2+I)
+                ENDIF
+              ENDDO
+            ELSE
+              DO I=1,NPOIN2
+                FLUDI(5+ITRAC) = FLUDI(5+ITRAC)
+     &          + ATABOS%ADR(ITRAC)%P%R(I)*VOLU2D%R(I)
+     &          * TA%ADR(ITRAC)%P%R(I+NETAG*NPOIN2)
+              ENDDO
+            ENDIF
           ENDIF
 !
           IF(BTABOF%ADR(ITRAC)%P%TYPR.NE.'0') THEN

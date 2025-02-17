@@ -76,7 +76,7 @@
 !| Z              |-->| ELEVATION OF REAL 3D MESH POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TELEMAC3D, ONLY : IPBOT
+      USE DECLARATIONS_TELEMAC3D, ONLY : IPBOT,IPSUR
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -205,7 +205,13 @@
         IF(LIEBOS(IPOIN2).EQ.KENT) THEN
 !       -------------------------------
 !
-          EBORS(IPOIN2) = OMSTAR*SQRT(AK(IPOIN2,NPLAN))/HAUT
+          IF(IPSUR%I(IPOIN2).EQ.2) THEN
+!           CASE OF TIDAL FLATS
+            EBORS(IPOIN2) = EMIN
+          ELSE
+!           NORMAL CASE OR SMASHED PLANES
+            EBORS(IPOIN2) = OMSTAR*SQRT(AK(IPOIN2,NPLAN))/HAUT
+          ENDIF
 !
         ENDIF
 !

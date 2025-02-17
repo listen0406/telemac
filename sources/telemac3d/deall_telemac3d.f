@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V9P0
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -175,6 +175,7 @@
 
       CALL BIEF_DEALLOBJ(UETCAR  )
       CALL BIEF_DEALLOBJ(IPBOT )
+      CALL BIEF_DEALLOBJ(IPSUR)
 
       CALL BIEF_DEALLOBJ(LIUBOF)
       CALL BIEF_DEALLOBJ(LIUBOL)

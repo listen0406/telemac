@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V9P0
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    ALLOCATES TELEMAC3D STRUCTURES.
@@ -441,6 +441,10 @@
 ! PLANE ON THE BOTTOM (THE FIRST ONE WITH A REAL ELEMENT HEIGHT ABOVE)
 !
       CALL BIEF_ALLVEC(2, IPBOT,  'IPBOT ', IELM2H, 1,1,MESH2D)
+!
+! PLANE AT THE SURFACE (THE LAST ONE WITH A REAL ELEMENT HEIGHT BELOW)
+!
+      CALL BIEF_ALLVEC(2, IPSUR,  'IPSUR ', IELM2H, 1,1,MESH2D)
 !
 ! BOUNDARY CONDITION TYPES/
 ! ATTRIBUTES FOR THE HORIZONTAL VELOCITY COMPONENTS

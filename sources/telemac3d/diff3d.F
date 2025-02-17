@@ -12,10 +12,10 @@
      & MDIFF,MASKBR,SVIDE,MSK,MASKEL,
      & NPLAN,OPTBAN,TETADI,YAWCHU,WCHU,S3D_WCHU,AGGLOD,VOLU,
      & YASCE,NSCE,FSCE,SOURCES,TETASUPG,RAIN,PLUIE,TRAIN,
-     & SIGMAG,IPBOT,S3D_SETDEP,OPTSOU,SETDEP)
+     & SIGMAG,IPBOT,IPSUR,S3D_SETDEP,OPTSOU,SETDEP)
 !
 !***********************************************************************
-! TELEMAC3D   V8P4
+! TELEMAC3D   V9P0
 !***********************************************************************
 !
 !brief    SOLVES THE DIFFUSION AND SUPG ADVECTION STEPS
@@ -144,6 +144,8 @@
 !| INCHYD         |-->| IF YES, HYDROSTATIC INCONSISTENCY FILTER
 !| INFO           |-->| INFORMATIONS FOR SOLVERS
 !| IPBOT          |-->| PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
+!| IPSUR          |-->| PLANE NUMBER OF LAST CRUSHED PLANE
+!|                |   | (NPLAN+1 IF NONE), FROM FREE SURFACE
 !| IT1            |<->| BIEF_OBJ STRUCTURES FOR INTEGER ARRAYS
 !| LIFBOF         |<->| TYPE OF BOUNDARY CONDITIONS AT THE BOTTOM
 !| LIFBOL         |<->| TYPE OF BOUNDARY CONDITIONS ON LATERAL BOUNDARIES
@@ -257,7 +259,7 @@
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH3D,MESH2D
       INTEGER, INTENT(IN)             :: NPOIN3,IELM3,IELM2H,IELM2V
       INTEGER, INTENT(IN)             :: NPTFR3,NPLAN,OPTBAN
-      INTEGER, INTENT(IN)             :: IPBOT(NPOIN2)
+      INTEGER, INTENT(IN)             :: IPBOT(NPOIN2),IPSUR(NPOIN2)
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: SEM3D,IT1,TRAV3,MTRA1,MTRA2
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: MSUPG,MDIFF
       DOUBLE PRECISION, INTENT(IN)    :: PLUIE(*),TRAIN
@@ -595,10 +597,24 @@
           CALL VECTOR(T2_03, '=','MASBAS          ',IELM2H,-1.D0,SVIDE,
      &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH2D,MSK,MASKEL)
           CALL OV('X=XY    ', X=T2_03%R, Y=AFBORS%R, DIM1=NPOIN2)
-          DO I=1,NPOIN2
-            MTRA2%D%R(NPOIN3-NPOIN2+I)=
-     &      MTRA2%D%R(NPOIN3-NPOIN2+I)+T2_03%R(I)
-          ENDDO
+          IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
+            DO IPOIN2=1,NPOIN2
+!             VERSION 2017
+!              DO NP=IPSUR(IPOIN2),NPLAN
+!                I=(NP-1)*NPOIN2+IPOIN2
+c$$$              DO NP=IPSUR(IPOIN2),NPLAN-1
+c$$$                I=NP*NPOIN2+IPOIN2
+              DO NP=IPSUR(IPOIN2),NPLAN+1
+                I=(NP-2)*NPOIN2+IPOIN2
+                MTRA2%D%R(I)=MTRA2%D%R(I)+T2_03%R(IPOIN2)
+              ENDDO
+            ENDDO
+          ELSE
+            DO I=1,NPOIN2
+              MTRA2%D%R(NPOIN3-NPOIN2+I)=
+     &        MTRA2%D%R(NPOIN3-NPOIN2+I)+T2_03%R(I)
+            ENDDO
+          ENDIF
 !         CALL OV('X=X+Y   ',X=MTRA2%D%R(NPOIN3-NPOIN2+1:NPOIN3),
 !    &                       Y=T2_03%R, DIM1=NPOIN2)
         ENDIF
@@ -608,8 +624,8 @@
 !
         CALL T3D_STRESS(SEM3D,'X=X+Y   ',T2_01,T3_02,
      &                  BFBORL,BFBORF,BFBORS,NPOIN2,NPOIN3,MESH2D,
-     &                  MESH3D,IELM2H,IELM2V,SVIDE,
-     &                  MSK,MASKBR,MASKEL,IPBOT,SIGMAG,OPTBAN,NPLAN)
+     &                  MESH3D,IELM2H,IELM2V,SVIDE,MSK,MASKBR,MASKEL,
+     &                  IPBOT,IPSUR,SIGMAG,OPTBAN,NPLAN)
 !
 !=======================================================================
 !   SEDIMENT-SPECIFIC ++++ This is for WC > 0 downwards
@@ -855,6 +871,34 @@
             ENDIF
             DO I=0,IPBOT(I2D)
               FD%R(I2D+I*NPOIN2)=FTOT
+            ENDDO
+!         ELSEIF(IPSUR(I2D).LT.NPLAN+1) THEN
+c$$$          ELSEIF(IPSUR(I2D).GT.0) THEN
+          ELSEIF(IPSUR(I2D).LT.NPLAN+1) THEN
+            VTOT=0.D0
+            QTOT=0.D0
+!           DO I=IPSUR(I2D),NPLAN
+c$$$            DO I=IPSUR(I2D),NPLAN-1
+            DO I=IPSUR(I2D),NPLAN+1
+c$$$              VTOT=VTOT+VOLUME(I2D+I*NPOIN2)
+              VTOT=VTOT+VOLUME(I2D+(I-2)*NPOIN2)
+!             QTOT=QTOT+VOLUME(I2D+I*NPOIN2)*FD%R(I2D+(I-1)*NPOIN2)
+c$$$              QTOT=QTOT+VOLUME(I2D+I*NPOIN2)*FD%R(I2D+I*NPOIN2)
+              QTOT=QTOT+VOLUME(I2D+(I-2)*NPOIN2)*FD%R(I2D+(I-2)*NPOIN2)
+            ENDDO
+            IF(VTOT.GT.1.D-10) THEN
+              FTOT=QTOT/VTOT
+            ELSE
+!             FTOT=FD%R(I2D+I(PBOT(I2D)-1)*NPOIN2)
+c$$$              FTOT=FD%R(I2D+IPBOT(I2D)*NPOIN2)
+              FTOT=FD%R(I2D+(IPSUR(I2D)-2)*NPOIN2)
+            ENDIF
+!            DO I=IPSUR(I2D),NPLAN
+!              FD%R(I2D+(I-1)*NPOIN2)=FTOT
+c$$$            DO I=IPSUR(I2D),NPLAN-1
+c$$$              FD%R(I2D+I*NPOIN2)=FTOT
+            DO I=IPSUR(I2D),NPLAN+1
+              FD%R(I2D+(I-2)*NPOIN2)=FTOT
             ENDDO
           ENDIF
         ENDDO

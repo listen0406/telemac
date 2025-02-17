@@ -5,7 +5,7 @@
      &(ZZ,HH)
 !
 !***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    BUILDS THE ARRAY OF THE ELEVATIONS OF THE MESH.
@@ -172,7 +172,23 @@
           ENDDO
         ENDIF
 !
-!       5) A POINT THAT IS TOO CLOSE TO THE LOWER ONE ON A VERTICAL
+!       5) A POINT THAT IS TOO CLOSE TO THE HIGHER ONE ON A VERTICAL
+!          IS PUT ON THE HIGHER, I.E. A MINIMUM HEIGHT IS PRESCRIBED
+!          IN ELEMENTS, OTHERS ARE TREATED AS CRUSHED. THIS IS NOT DONE
+!          FOR BOTTOM.
+!          PRIORITY OF CRUSHED ELEMENTS IS AT THE BOTTOM, HENCE
+!          THE TREATMENT DONE BEFORE THE ONE FROM THE BOTTOM
+        IF(MIN_DZ_SUR.GT.0.D0) THEN
+          DO IPLAN=NPLAN-1,2,-1
+            DO IPOIN=1,NPOIN2
+              IF(ZZ(IPOIN,IPLAN)+MIN_DZ_SUR.GT.ZZ(IPOIN,IPLAN+1)) THEN
+                ZZ(IPOIN,IPLAN)=ZZ(IPOIN,IPLAN+1)
+              ENDIF
+            ENDDO
+          ENDDO
+        ENDIF
+!
+!       6) A POINT THAT IS TOO CLOSE TO THE LOWER ONE ON A VERTICAL
 !          IS PUT ON THE LOWER, I.E. A MINIMUM HEIGHT IS PRESCRIBED
 !          IN ELEMENTS, OTHERS ARE TREATED AS CRUSHED. THIS IS NOT DONE
 !          FOR FREE SURFACE.

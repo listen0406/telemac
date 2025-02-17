@@ -3,11 +3,11 @@
 !                   *********************
 !
      &(SEM3D,OP,T2,T3,BFBORL,BFBORF,BFBORS,NPOIN2,NPOIN3,MESH2D,
-     & MESH3D,IELM2H,IELM2V,SV,MSK,MASKBR,MASKEL,IPBOT,SIGMAG,
+     & MESH3D,IELM2H,IELM2V,SV,MSK,MASKBR,MASKEL,IPBOT,IPSUR,SIGMAG,
      & OPTBAN,NPLAN)
 !
 !***********************************************************************
-! TELEMAC3D   V7P0                                   03/06/2014
+! TELEMAC3D   V9P0
 !***********************************************************************
 !
 !brief    ADDS TO OR REMOVES FROM SEM3D THE EXPLICIT STRESS
@@ -61,6 +61,8 @@
 !| IELM2V         |-->| DISCRETISATION TYPE FOR 2D VERTICAL MESH
 !| IPBOT          |-->| IPBOT(I)+1 IS THE FIRST FREE PLANE ABOVE
 !|                |   | 2D POINT I.
+!| IPSUR          |-->| IPSUR(I)-1 IS THE FIRST FREE PLANE BELOW
+!|                |   | 2D POINT I.
 !| MASKBR         |<->| 3D MASK ON LATERAL BOUNDARIES
 !| MASKEL         |-->| MASKING OF ELEMENTS
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
@@ -93,7 +95,7 @@
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2D,MESH3D
       INTEGER, INTENT(IN)             :: NPOIN2,NPOIN3,OPTBAN
       INTEGER, INTENT(IN)             :: IELM2H,IELM2V,NPLAN
-      INTEGER, INTENT(IN)             :: IPBOT(NPOIN2)
+      INTEGER, INTENT(IN)             :: IPBOT(NPOIN2),IPSUR(NPOIN2)
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: SEM3D
       LOGICAL, INTENT(IN)             :: MSK,SIGMAG
       CHARACTER(LEN=8), INTENT(IN)    :: OP
@@ -159,8 +161,35 @@
         CALL VECTOR(T2,'=','MASBAS          ',IELM2H,1.D0,SV,
      &              SV,SV,SV,SV,SV,MESH2D,MSK,MASKEL)
         CALL OS('X=XY    ',X=T2,Y=BFBORS)
-        CALL OV(OP, X=SEM3D%R(NPOIN3-NPOIN2+1:NPOIN3),
-     &          Y=T2%R, Z=T2%R, DIM1=NPOIN2)
+        IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
+          IF(OP.EQ.'X=X+Y   ') THEN
+            DO I=1,NPOIN2
+!             THE TERM IS PUT ON FIRST FREE POINT, AND NOT PUT IN CASE
+!             OF TIDAL FLAT
+              IF(IPSUR(I).NE.2) THEN
+                I3D=(IPSUR(I)-2)*NPOIN2+I
+                SEM3D%R(I3D)=SEM3D%R(I3D)+T2%R(I)
+              ENDIF
+            ENDDO
+          ELSEIF(OP.EQ.'X=X-Y   ') THEN
+            DO I=1,NPOIN2
+!             THE TERM IS PUT ON FIRST FREE POINT, AND NOT PUT IN CASE
+!             OF TIDAL FLAT
+              IF(IPSUR(I).NE.2) THEN
+                I3D=(IPSUR(I)-2)*NPOIN2+I
+                SEM3D%R(I3D)=SEM3D%R(I3D)-T2%R(I)
+              ENDIF
+            ENDDO
+          ELSE
+            WRITE(LU,*) 'UNEXPECTED OPERATION : ',OP
+            WRITE(LU,*) 'IN T3D_STRESS'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+        ELSE
+          CALL OV(OP, X=SEM3D%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &            Y=T2%R, Z=T2%R, DIM1=NPOIN2)
+        ENDIF
       ENDIF
 !
 !=======================================================================

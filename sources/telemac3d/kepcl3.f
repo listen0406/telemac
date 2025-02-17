@@ -81,7 +81,7 @@
 !| Z              |-->| ELEVATION OF REAL 3D MESH POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT,RUGOF,OPTBCKE
+      USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT,RUGOF,OPTBCKE,IPSUR
 !
       USE INTERFACE_TELEMAC3D, EX_KEPCL3 => KEPCL3
       USE DECLARATIONS_SPECIAL
@@ -188,17 +188,25 @@
 !
         IF(LIEBOS(IPOIN2).EQ.KENT) THEN
 !
-!         NEZU & NAKAGAWA: TURBULENCE IN OPEN CHANNEL FLOWS
+          IF(IPSUR%I(IPOIN2).EQ.2) THEN
+!           CASE OF TIDAL FLATS
+            EBORS(IPOIN2) = EMIN
+          ELSE
+!           NORMAL CASE OR SMASHED ELEMENTS
 !
-!         SEE KEPICL: THIS VALUE IS NOT USED IF CONDITION
-!                     IS NOT SET TO KENT ON EPSILON
-          HAUT = MAX(H(IPOIN2),1.D-7)
-          ESURF = SQRT(AK(IPOIN2,NPLAN)**3) / (0.18D0*HAUT)
+!           NEZU & NAKAGAWA: TURBULENCE IN OPEN CHANNEL FLOWS
 !
-!         5.9
-!         ESURF = CMU**0.75D0 / KARMAN
+!           SEE KEPICL: THIS VALUE IS NOT USED IF CONDITION
+!                       IS NOT SET TO KENT ON EPSILON
+            HAUT = MAX(H(IPOIN2),1.D-7)
+            ESURF = SQRT(AK(IPOIN2,NPLAN)**3) / (0.18D0*HAUT)
+!
+!           5.9
+!           ESURF = CMU**0.75D0 / KARMAN
 !    &          * AK(IPOIN2,NPLAN)**1.5D0 / (0.18D0*HAUT)
-          EBORS(IPOIN2) = MAX(ESURF,EMIN)
+            EBORS(IPOIN2) = MAX(ESURF,EMIN)
+!
+          ENDIF
 !
         ENDIF
 !
