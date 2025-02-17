@@ -215,7 +215,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,I1,I2,I3,N
-      DOUBLE PRECISION, DIMENSION(NRPOINTS) :: TEMP_ARR
       DOUBLE PRECISION COSDIR,SINDIR
       DOUBLE PRECISION, PARAMETER :: PI = 4.D0 * ATAN( 1.D0 )
       DOUBLE PRECISION, PARAMETER :: RADDEG = 180.D0/PI
@@ -237,7 +236,7 @@
         ! Perform interpolation by matrix vector product
           N = N+1
           IF (.NOT.ISDIR) THEN
-            TEMP_ARR(N) = INTVAR%WEIGHTS(I,1)*DATA_IN(I1) +  &
+            DATA_OUT(N) = INTVAR%WEIGHTS(I,1)*DATA_IN(I1) +  &
                           INTVAR%WEIGHTS(I,2)*DATA_IN(I2) +  &
                           INTVAR%WEIGHTS(I,3)*DATA_IN(I3)
           ELSE
@@ -247,7 +246,7 @@
             SINDIR = INTVAR%WEIGHTS(I,1)*SIN(DEGRAD*DATA_IN(I1)) +  &
                      INTVAR%WEIGHTS(I,2)*SIN(DEGRAD*DATA_IN(I2)) +  &
                      INTVAR%WEIGHTS(I,3)*SIN(DEGRAD*DATA_IN(I3))
-            TEMP_ARR(N) = RADDEG*ATAN2(SINDIR,COSDIR)
+            DATA_OUT(N) = RADDEG*ATAN2(SINDIR,COSDIR)
           ENDIF
         ENDIF
       ENDDO
