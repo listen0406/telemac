@@ -25,6 +25,7 @@ module M_SINGULARITE_T
 
    !=========================== Declarations ==============================
 use M_PRECISION
+use M_USER_T    ! user object
 
 ! Constantes reperant le type de singularite
 
@@ -68,6 +69,8 @@ TYPE SINGULARITE_T
   real(DOUBLE), dimension(:)  , pointer :: PtX      => null() ! Abscisses de la crete
   real(DOUBLE), dimension(:)  , pointer :: PtY      => null() ! Cotes     de la crete
 
+  type(USER_T),                         :: User_parameters    ! Object to user-singularity parameters
+  
 end type SINGULARITE_T
 
 contains
