@@ -69,7 +69,7 @@ TYPE SINGULARITE_T
   real(DOUBLE), dimension(:)  , pointer :: PtX      => null() ! Abscisses de la crete
   real(DOUBLE), dimension(:)  , pointer :: PtY      => null() ! Cotes     de la crete
 
-  type(USER_T),                         :: User_parameters    ! Object to user-singularity parameters
+  type(USER_T) :: User_parameters    ! Object to user-singularity parameters
   
 end type SINGULARITE_T
 

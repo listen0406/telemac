@@ -36,7 +36,6 @@ MODULE M_USER_T
 !***********************************************************************
 
    !=========================== Declarations ==============================
-    IMPLICIT NONE
     use M_PRECISION
 
     ! Definition of possible data types
@@ -48,7 +47,8 @@ MODULE M_USER_T
     INTEGER, PARAMETER :: TYPE_INT_ARRAY  = 6
 
     ! Structure to store a variable
-    TYPE :: VAR_T
+    TYPE VAR_T
+        sequence
         CHARACTER(len=30) :: Name                   ! Variable name
         INTEGER           :: VarType                ! Variable type
         LOGICAL           :: IsAllocated = .FALSE.  ! Indicates whether an array is allocated
@@ -61,102 +61,16 @@ MODULE M_USER_T
         REAL(DOUBLE)      , ALLOCATABLE :: RArray(:,:)
         INTEGER           , ALLOCATABLE :: IArray(:,:)
 
-    CONTAINS
 
         !------------------------------------------------------------------
         ! Allocate the variable based on its type
         !------------------------------------------------------------------
-        SUBROUTINE AllocateVariable(Var)
-            TYPE(VAR_T), INTENT(INOUT) :: Var
-
-            SELECT CASE (Var%VarType)
-            CASE (TYPE_REAL)
-                ! Allocate scalar real variable
-                IF (.NOT. ALLOCATED(Var%RValue)) THEN
-                    ALLOCATE(Var%RValue)
-                END IF
-            CASE (TYPE_INTEGER)
-                ! Allocate scalar integer variable
-                IF (.NOT. ALLOCATED(Var%IValue)) THEN
-                    ALLOCATE(Var%IValue)
-                END IF
-            CASE (TYPE_LOGICAL)
-                ! Allocate scalar logical variable
-                IF (.NOT. ALLOCATED(Var%LValue)) THEN
-                    ALLOCATE(Var%LValue)
-                END IF
-            CASE (TYPE_STRING)
-                ! Allocate scalar string variable
-                IF (.NOT. ALLOCATED(Var%SValue)) THEN
-                    ALLOCATE(Var%SValue)
-                END IF
-            CASE (TYPE_REAL_ARRAY)
-                ! Allocate real array
-                IF (.NOT. ALLOCATED(Var%RArray)) THEN
-                    ALLOCATE(Var%RArray(:,:))
-                END IF
-            CASE (TYPE_INT_ARRAY)
-                ! Allocate integer array
-                IF (.NOT. ALLOCATED(Var%IArray)) THEN
-                    ALLOCATE(Var%IArray(:,:))
-                END IF
-            END SELECT
-            Var%IsAllocated = .TRUE.
-        END SUBROUTINE AllocateVariable
-
-        !------------------------------------------------------------------
-        ! Deallocate the variable based on its type
-        !------------------------------------------------------------------
-        SUBROUTINE DeallocateVariable(Var, MessageErreur)
-            TYPE(VAR_T), INTENT(INOUT)     :: Var
-            INTEGER                        :: err=0
-            character(LEN=256), INTENT(OUT) :: MessageErreur ! Message d'erreur
-
-            MessageErreur = ''
-            SELECT CASE (Var%VarType)
-            CASE (TYPE_REAL)
-                ! Deallocate scalar real variable
-                IF (ALLOCATED(Var%RValue)) THEN
-                    DEALLOCATE(Var%RValue, STAT=err)
-                END IF
-            CASE (TYPE_INTEGER)
-                ! Deallocate scalar integer variable
-                IF (ALLOCATED(Var%IValue)) THEN
-                    DEALLOCATE(Var%IValue, STAT=err)
-                END IF
-            CASE (TYPE_LOGICAL)
-                ! Deallocate scalar logical variable
-                IF (ALLOCATED(Var%LValue)) THEN
-                    DEALLOCATE(Var%LValue, STAT=err)
-                END IF
-            CASE (TYPE_STRING)
-                ! Deallocate scalar string variable
-                IF (ALLOCATED(Var%SValue)) THEN
-                    DEALLOCATE(Var%SValue, STAT=err)
-                END IF
-            CASE (TYPE_REAL_ARRAY)
-                ! Deallocate real array
-                IF (ALLOCATED(Var%RArray)) THEN
-                    DEALLOCATE(Var%RArray, STAT=err)
-                END IF
-            CASE (TYPE_INT_ARRAY)
-                ! Deallocate integer array
-                IF (ALLOCATED(Var%IArray)) THEN
-                    DEALLOCATE(Var%IArray, STAT=err)
-                END IF
-            END SELECT
-            IF (err /= 0) THEN
-                DESALLOUE_SINGULARITE = err
-                MessageErreur = 'Unable to deallocate Var%Name'
-                return
-            ELSE
-                Var%IsAllocated = .FALSE.
-            endif
-        END SUBROUTINE DeallocateVariable
+        
     END TYPE VAR_T
 
     ! Structure to store a set of user-defined variables
-    TYPE :: USER_T
+    TYPE  USER_T
+        sequence
         INTEGER :: NbVars = 0
         TYPE(VAR_T), ALLOCATABLE :: Vars(:)
     END TYPE USER_T
@@ -167,83 +81,93 @@ CONTAINS
     ! ADD A VARIABLE
     !------------------------------------------------------------------
     ! Add a user variable (real)
-    SUBROUTINE AddUserVar_Real(UserData, Name, Value)
+    SUBROUTINE AddUserVar_Real(UserData, index,  Value)
         TYPE(USER_T)    , INTENT(INOUT) :: UserData
-        CHARACTER(len=*), INTENT(IN   ) :: Name
+        INTEGER         , INTENT(IN   ) :: index
         REAL(DOUBLE)    , INTENT(IN   ) :: Value
-        CALL AddUserVar(UserData, Name, TYPE_REAL, Value)
+        UserData%Vars(index)%RValue = Value
     END SUBROUTINE AddUserVar_Real
 
     ! Add a user variable (integer)
-    SUBROUTINE AddUserVar_Int(UserData, Name, Value)
+    SUBROUTINE AddUserVar_Int(UserData, index,  Value)
         TYPE(USER_T)    , INTENT(INOUT) :: UserData
-        CHARACTER(len=*), INTENT(IN   ) :: Name
+        INTEGER         , INTENT(IN   ) :: index
         INTEGER         , INTENT(IN   ) :: Value
-        CALL AddUserVar(UserData, Name, TYPE_INTEGER, Value)
+        UserData%Vars(index)%IValue = Value
     END SUBROUTINE AddUserVar_Int
 
     ! Add a user variable (logical)
-    SUBROUTINE AddUserVar_Log(UserData, Name, Value)
+    SUBROUTINE AddUserVar_Log(UserData, index,  Value)
         TYPE(USER_T)    , INTENT(INOUT) :: UserData
-        CHARACTER(len=*), INTENT(IN   ) :: Name
+        INTEGER         , INTENT(IN   ) :: index
         LOGICAL         , INTENT(IN   ) :: Value
-        CALL AddUserVar(UserData, Name, TYPE_LOGICAL, Value)
+        UserData%Vars(index)%LValue = Value
     END SUBROUTINE AddUserVar_Log
 
     ! Add a user variable (string)
-    SUBROUTINE AddUserVar_Str(UserData, Name, Value)
-        TYPE(USER_T)    , INTENT(INOUT) :: UserData
-        CHARACTER(len=*), INTENT(IN   ) :: Name
-        CALL AddUserVar(UserData, Name, TYPE_STRING, Value)
+    SUBROUTINE AddUserVar_Str(UserData, index,  Value)
+        TYPE(USER_T)      , INTENT(INOUT) :: UserData
+        INTEGER           , INTENT(IN   ) :: index
+        CHARACTER(len=100), INTENT(IN   ) :: Value
+        UserData%Vars(index)%SValue = Value
     END SUBROUTINE AddUserVar_Str
 
     ! Add a user variable (real table)
-    SUBROUTINE AddUserVar_TableReal(UserData, Name, Value)
+    SUBROUTINE AddUserVar_TableReal(UserData, index,  Value)
         TYPE(USER_T)    ,              INTENT(INOUT) :: UserData
-        CHARACTER(len=*),              INTENT(IN   ) :: Name
-        REAL(DOUBLE)    , ALLOCATABLE, INTENT(IN   ) :: Value(:,:)
-        CALL AddUserVar(UserData, Name, TYPE_REAL_ARRAY, Value)
+        INTEGER         ,              INTENT(IN   ) :: index
+        REAL(DOUBLE)    , dimension(:,:), INTENT(IN   ) :: Value
+        ALLOCATE(UserData%Vars(index)%RArray(SIZE(Value,1), SIZE(Value,2)))
+        UserData%Vars(index)%RArray = Value
     END SUBROUTINE AddUserVar_TableReal
 
     ! Add a user variable (integer table)
-    SUBROUTINE AddUserVar_TableInteger(UserData, Name, Value)
+    SUBROUTINE AddUserVar_TableInteger(UserData, index, Value)
         TYPE(USER_T)    ,              INTENT(INOUT) :: UserData
-        CHARACTER(len=*),              INTENT(IN   ) :: Name
-        INTEGER         , ALLOCATABLE, INTENT(IN   ) :: Value(:,:)
-        CALL AddUserVar(UserData, Name, TYPE_INT_ARRAY, Value)
+        INTEGER         ,              INTENT(IN   ) :: index
+        INTEGER         , dimension(:,:), INTENT(IN   ) :: Value
+        ALLOCATE(UserData%Vars(index)%IArray(SIZE(Value,1), SIZE(Value,2)))
+        UserData%Vars(index)%IArray = Value
     END SUBROUTINE AddUserVar_TableInteger
 
     ! Add a variable
-    SUBROUTINE AddUserVar(UserData, Name, VarType, Value)
+    SUBROUTINE AddUserVar(UserData, Name, VarType, &
+     RValue, IValue, LValue, SValue, RArray, IArray)
         TYPE(USER_T)    , INTENT(INOUT) :: UserData
         CHARACTER(len=*), INTENT(IN   ) :: Name
         INTEGER         , INTENT(IN   ) :: VarType
-        TYPE(*)         , INTENT(IN   ) :: Value  
-        INTEGER                         :: foundIndex
+        REAL(DOUBLE)      ,                 INTENT(IN   ) :: RValue 
+        INTEGER           ,                 INTENT(IN   ) :: IValue 
+        LOGICAL           ,                 INTENT(IN   ) :: LValue
+        CHARACTER(len=100),                 INTENT(IN   ) :: SValue
+        REAL(DOUBLE)      , dimension(:,:), INTENT(IN   ) :: RArray
+        INTEGER           , dimension(:,:), INTENT(IN   ) :: IArray
+        INTEGER                            :: foundIndex
 
         ! Check if the variable already exists
         foundIndex = -1
-        WHERE (TRIM(UserData%Vars%Name) == TRIM(Name))
-            foundIndex = INDEX(TRIM(UserData%Vars%Name), TRIM(Name))
-        END WHERE
+        DO i = 1, UserData%NbVars
+            IF (TRIM(UserData%Vars(i)%Name) == TRIM(Name)) THEN
+                foundIndex = i
+                EXIT  ! Exit the loop once found
+            END IF
+        END DO
 
         IF (foundIndex > 0) THEN ! Modify the variable
             SELECT CASE (VarType)
                 CASE (TYPE_REAL)
-                    UserData%Vars(foundIndex)%RValue = Value
+                    CALL AddUserVar_Real(UserData, foundIndex, RValue)
                 CASE (TYPE_INTEGER)
-                    UserData%Vars(foundIndex)%IValue = Value
+                    CALL AddUserVar_Int(UserData, foundIndex, IValue)
                 CASE (TYPE_LOGICAL)
-                    UserData%Vars(foundIndex)%LValue = Value
+                    CALL AddUserVar_Log(UserData, foundIndex, LValue)
                 CASE (TYPE_STRING)
-                    UserData%Vars(foundIndex)%SValue = Value
+                    CALL AddUserVar_Str(UserData, foundIndex, SValue)
                 CASE (TYPE_REAL_ARRAY)
-                        ALLOCATE(UserData%Vars(foundIndex)%RArray(SIZE(RArray,1), SIZE(RArray,2)))
-                        UserData%Vars(foundIndex)%RArray = Value
+                    CALL AddUserVar_TableReal(UserData, foundIndex, RArray)
                 CASE (TYPE_INT_ARRAY)
-                        ALLOCATE(UserData%Vars(foundIndex)%IArray(SIZE(IArray,1), SIZE(IArray,2)))
-                        UserData%Vars(foundIndex)%IArray = Value
-            END SELECT
+                    CALL AddUserVar_TableInteger(UserData, foundIndex, IArray)
+             END SELECT
         ELSE ! Add a new variable
             UserData%NbVars = UserData%NbVars + 1
             IF (.NOT. ALLOCATED(UserData%Vars)) THEN
@@ -257,121 +181,71 @@ CONTAINS
 
             SELECT CASE (VarType)
                 CASE (TYPE_REAL)
-                    UserData%Vars(UserData%NbVars)%RValue = VALUE
+                    CALL AddUserVar_Real(UserData, UserData%NbVars, RValue)
                 CASE (TYPE_INTEGER)
-                    UserData%Vars(UserData%NbVars)%IValue = VALUE
+                    CALL AddUserVar_Int(UserData, UserData%NbVars, IValue)
                 CASE (TYPE_LOGICAL)
-                    UserData%Vars(UserData%NbVars)%LValue = VALUE
+                    CALL AddUserVar_Log(UserData, UserData%NbVars, LValue)
                 CASE (TYPE_STRING)
-                    UserData%Vars(UserData%NbVars)%SValue = VALUE
+                    CALL AddUserVar_Str(UserData, UserData%NbVars, SValue)
                 CASE (TYPE_REAL_ARRAY)
-                        ALLOCATE(UserData%Vars(UserData%NbVars)%RArray(SIZE(RArray,1), SIZE(RArray,2)))
-                        UserData%Vars(UserData%NbVars)%RArray = Value
+                    CALL AddUserVar_TableReal(UserData, UserData%NbVars, RArray)
                 CASE (TYPE_INT_ARRAY)
-                        ALLOCATE(UserData%Vars(UserData%NbVars)%IArray(SIZE(IArray,1), SIZE(IArray,2)))
-                        UserData%Vars(UserData%NbVars)%IArray = Value
-            END SELECT
+                    CALL AddUserVar_TableInteger(UserData, UserData%NbVars, IArray)
+             END SELECT
+        END IF
     END SUBROUTINE AddUserVar
 
 
     !------------------------------------------------------------------ 
     ! GET A VARIABLE
     !------------------------------------------------------------------
-    ! Get a user variable (real)
-    FUNCTION GetUserVar_Real(UserData, Name) RESULT(Value)
-        TYPE(USER_T)    , INTENT(IN) :: UserData
-        CHARACTER(len=*), INTENT(IN) :: Name
-        REAL(DOUBLE)                 :: Value
-        INTEGER                      :: i
-        CALL GetUserVar(UserData, Name, TYPE_REAL, Value)
-    END FUNCTION GetUserVar_Real
-    ! Get a user variable (integer)
-    FUNCTION GetUserVar_Int(UserData, Name) RESULT(Value)
-        TYPE(USER_T)    , INTENT(IN) :: UserData
-        CHARACTER(len=*), INTENT(IN) :: Name
-        INTEGER                      :: Value
-        INTEGER                      :: i
-        CALL GetUserVar(UserData, Name, TYPE_INTEGER, Value)
-    END FUNCTION GetUserVar_Int
-    ! Get a user variable (logical)
-    FUNCTION GetUserVar_Log(UserData, Name) RESULT(Value)
-        TYPE(USER_T)    , INTENT(IN) :: UserData
-        CHARACTER(len=*), INTENT(IN) :: Name
-        LOGICAL                      :: Value
-        INTEGER                      :: i
-        CALL GetUserVar(UserData, Name, TYPE_LOGICAL, Value)
-    END FUNCTION GetUserVar_Log
-    ! Get a user variable (string)
-    FUNCTION GetUserVar_String(UserData, Name) RESULT(Value)
-        TYPE(USER_T)    , INTENT(IN) :: UserData
-        CHARACTER(len=*), INTENT(IN) :: Name
-        CHARACTER(len=100)           :: Value
-        INTEGER                      :: i
-        CALL GetUserVar(UserData, Name, TYPE_STRING, Value)
-    END FUNCTION GetUserVar_String
-    ! Get a user variable (integer array)
-    FUNCTION GetUserVar_Int_Array(UserData, Name) RESULT(Value)
-        TYPE(USER_T), INTENT(IN)     :: UserData
-        CHARACTER(len=*), INTENT(IN) :: Name
-        INTEGER, ALLOCATABLE         :: Value(:,:)
-        INTEGER                      :: i
-        CALL GetUserVar(UserData, Name, TYPE_INT_ARRAY, Value)
-    END FUNCTION GetUserVar_Int_Array
-    ! Get a user variable (real array)
-    FUNCTION GetUserVar_Real_Array(UserData, Name) RESULT(Value)
-        TYPE(USER_T)    , INTENT(IN) :: UserData
-        CHARACTER(len=*), INTENT(IN) :: Name
-        REAL(DOUBLE), ALLOCATABLE    :: Value(:,:)
-        INTEGER                      :: i
-        CALL GetUserVar(UserData, Name, TYPE_REAL_ARRAY, Value)
-    END FUNCTION GetUserVar_Real_Array    
-
-        ! Get a variable
-    SUBROUTINE GetUserVar(UserData, Name, VarType, Value)
-        TYPE(USER_T)    , INTENT(INOUT) :: UserData
+    SUBROUTINE GetUserVar(UserData, Name, VarType, &
+        RValue, IValue, LValue, SValue, RArray, IArray)
+        TYPE(USER_T)    , INTENT(IN   ) :: UserData
         CHARACTER(len=*), INTENT(IN   ) :: Name
         INTEGER         , INTENT(IN   ) :: VarType
-        TYPE(*)         , INTENT(IN   ) :: Value  
+        REAL(DOUBLE)      ,                 INTENT(  OUT) :: RValue 
+        INTEGER           ,                 INTENT(  OUT) :: IValue 
+        LOGICAL           ,                 INTENT(  OUT) :: LValue
+        CHARACTER(len=100),                 INTENT(  OUT) :: SValue
+        REAL(DOUBLE)      , dimension(:,:), INTENT(  OUT) :: RArray
+        INTEGER           , dimension(:,:), INTENT(  OUT) :: IArray
         INTEGER                         :: foundIndex
 
 
         ! Find the index of the variable with the matching name
         foundIndex = -1
-        WHERE (TRIM(UserData%Vars%Name) == TRIM(Name))
-            foundIndex = INDEX(TRIM(UserData%Vars%Name), TRIM(Name))
-        END WHERE
+        DO i = 1, UserData%NbVars
+            IF (TRIM(UserData%Vars(i)%Name) == TRIM(Name)) THEN
+                foundIndex = i
+                EXIT  ! Exit the loop once found
+            END IF
+        END DO
 
         ! If found, update the variable
+        RValue = -999.0_DOUBLE
+        IValue = -999
+        LValue = .FALSE.
+        SValue = "-999.0"
+        RArray = -999.0_DOUBLE
+        IArray = -999
         IF (foundIndex > 0) THEN
             SELECT CASE (VarType)
                 CASE (TYPE_REAL)
-                    Value = UserData%Vars(foundIndex)%RValue
+                    RValue = UserData%Vars(foundIndex)%RValue
                 CASE (TYPE_INTEGER)
-                    Value = UserData%Vars(foundIndex)%IValue
+                    IValue = UserData%Vars(foundIndex)%IValue
                 CASE (TYPE_LOGICAL)
-                    Value = UserData%Vars(foundIndex)%LValue
+                    LValue = UserData%Vars(foundIndex)%LValue
                 CASE (TYPE_STRING)
-                    Value = UserData%Vars(foundIndex)%SValue
+                    SValue = UserData%Vars(foundIndex)%SValue
                 CASE (TYPE_REAL_ARRAY)
-                    Value = UserData%Vars(foundIndex)%RArray
+                    RArray = UserData%Vars(foundIndex)%RArray
                 CASE (TYPE_INT_ARRAY)
-                    Value = UserData%Vars(foundIndex)%IArray
+                    IArray = UserData%Vars(foundIndex)%IArray
             END SELECT
         ELSE
-            SELECT CASE (VarType)
-                CASE (TYPE_REAL)
-                    Value = -999.0_DOUBLE
-                CASE (TYPE_INTEGER)
-                    Value = -999
-                CASE (TYPE_LOGICAL)
-                    Value = .FALSE.
-                CASE (TYPE_STRING)
-                    Value = "-999.0"
-                CASE (TYPE_REAL_ARRAY)
-                    Value = -999.0_DOUBLE
-                CASE (TYPE_INT_ARRAY)
-                    Value = -999
-            END SELECT
             PRINT *, "Error: Variable '", Name, "' not found."
         END IF
     END SUBROUTINE GetUserVar
@@ -380,36 +254,45 @@ CONTAINS
     !------------------------------------------------------------------ 
     ! SET A VARIABLE
     !------------------------------------------------------------------
-    SUBROUTINE SetUserVar(UserData, Name, VarType, Value)
+    SUBROUTINE SetUserVar(UserData, Name, VarType, &
+     RValue, IValue, LValue, SValue, RArray, IArray)
         TYPE(USER_T)    , INTENT(INOUT) :: UserData
         CHARACTER(len=*), INTENT(IN   ) :: Name
         INTEGER         , INTENT(IN   ) :: VarType
-        TYPE(*)         , INTENT(IN   ) :: Value  
+        REAL(DOUBLE)      ,                 INTENT(IN   ) :: RValue 
+        INTEGER           ,                 INTENT(IN   ) :: IValue 
+        LOGICAL           ,                 INTENT(IN   ) :: LValue
+        CHARACTER(len=100),                 INTENT(IN   ) :: SValue
+        REAL(DOUBLE)      , dimension(:,:), INTENT(IN   ) :: RArray
+        INTEGER           , dimension(:,:), INTENT(IN   ) :: IArray
         INTEGER                         :: foundIndex
 
         ! Find the index of the variable with the matching name
         foundIndex = -1
-        WHERE (TRIM(UserData%Vars%Name) == TRIM(Name))
-            foundIndex = INDEX(TRIM(UserData%Vars%Name), TRIM(Name))
-        END WHERE
+        DO i = 1, UserData%NbVars
+            IF (TRIM(UserData%Vars(i)%Name) == TRIM(Name)) THEN
+                foundIndex = i
+                EXIT  ! Exit the loop once found
+            END IF
+        END DO
 
         ! If found, update the variable
         IF (foundIndex > 0) THEN
             SELECT CASE (VarType)
                 CASE (TYPE_REAL)
-                    UserData%Vars(foundIndex)%RValue = Value
+                    UserData%Vars(foundIndex)%RValue = RValue
                 CASE (TYPE_INTEGER)
-                    UserData%Vars(foundIndex)%IValue = Value
+                    UserData%Vars(foundIndex)%IValue = IValue
                 CASE (TYPE_LOGICAL)
-                    UserData%Vars(foundIndex)%LValue = Value
+                    UserData%Vars(foundIndex)%LValue = LValue
                 CASE (TYPE_STRING)
-                    UserData%Vars(foundIndex)%SValue = Value
+                    UserData%Vars(foundIndex)%SValue = SValue
                 CASE (TYPE_REAL_ARRAY)
                     ALLOCATE(UserData%Vars(foundIndex)%RArray(SIZE(RArray,1), SIZE(RArray,2)))
-                    UserData%Vars(foundIndex)%RArray = Value
+                    UserData%Vars(foundIndex)%RArray = RArray
                 CASE (TYPE_INT_ARRAY)
                     ALLOCATE(UserData%Vars(foundIndex)%IArray(SIZE(IArray,1), SIZE(IArray,2)))
-                    UserData%Vars(foundIndex)%IArray = Value
+                    UserData%Vars(foundIndex)%IArray = IArray
             END SELECT
         ELSE
             PRINT *, "Error: Variable '", Name, "' not found."
