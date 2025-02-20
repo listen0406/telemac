@@ -25,7 +25,7 @@ module M_USER_FLU_I
 
    interface
 
-   subroutine USER_FLU(                 &
+   subroutine USER_FLU(                &
                FLULOC                , &
                FLULOD                , &
                FLULOG                , &
@@ -34,13 +34,13 @@ module M_USER_FLU_I
                SINGULARITE           , &
                SD                    , &
                ZD                    , &
-               HG                    , &
-               QG                    , &
+               HD                    , &
+               QD                    , &
                PRD                   , &
                SG                    , &
                ZG                    , &
                HG                    , &
-               QD                    , &
+               QG                    , &
                PRG                   , &
                ERREUR                  &
                )
@@ -92,6 +92,7 @@ module M_USER_FLU_I
    use M_INTERPOLATION_S  ! Interpolation
    use M_PARAMETRE_C ! EPS3
    use M_ERREUR_T    ! Type ERREUR_T
+   use M_SINGULARITE_T
 
    !.. Declarations explicites ..
    !-----------------------------
@@ -104,7 +105,6 @@ module M_USER_FLU_I
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(  out) :: FLULOD,FLULOG
    integer     ,                   intent(inout) :: NSECD0
-   integer     ,                   intent(inout) :: ITYP
    integer     ,                   intent(in)    :: IPOS
    real(DOUBLE),                   intent(in)    :: SD,ZD, HD
    real(DOUBLE),                   intent(in)    :: PRD
@@ -112,7 +112,7 @@ module M_USER_FLU_I
    real(DOUBLE),                   intent(in)    :: PRG
    real(DOUBLE),                   intent(in)    :: QG,QD
    Type(SINGULARITE_T)           , intent(inout) :: SINGULARITE
-   Type (ERREUR_T)               , intent(inout) :: ERREUR
+   Type(ERREUR_T)                , intent(inout) :: ERREUR
 
    end subroutine USER_FLU
 

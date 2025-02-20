@@ -25,13 +25,13 @@ subroutine  USER_FLU(                 &
                SINGULARITE           , &
                SD                    , &
                ZD                    , &
-               HG                    , &
-               QG                    , &
+               HD                    , &
+               QD                    , &
                PRD                   , &
                SG                    , &
                ZG                    , &
                HG                    , &
-               QD                    , &
+               QG                    , &
                PRG                   , &
                ERREUR                  &
                )
@@ -83,6 +83,7 @@ subroutine  USER_FLU(                 &
    use M_INTERPOLATION_S  ! Interpolation
    use M_PARAMETRE_C ! EPS3
    use M_ERREUR_T    ! Type ERREUR_T
+   use M_SINGULARITE_T
 
    !.. Declarations explicites ..
    !-----------------------------
