@@ -107,43 +107,51 @@ MODULE M_USER_T
         !------------------------------------------------------------------
         ! Deallocate the variable based on its type
         !------------------------------------------------------------------
-        SUBROUTINE DeallocateVariable(Var)
-            TYPE(VAR_T), INTENT(INOUT) :: Var
+        SUBROUTINE DeallocateVariable(Var, MessageErreur)
+            TYPE(VAR_T), INTENT(INOUT)     :: Var
+            INTEGER                        :: err=0
+            character(LEN=256), INTENT(OUT) :: MessageErreur ! Message d'erreur
+
+            MessageErreur = ''
             SELECT CASE (Var%VarType)
             CASE (TYPE_REAL)
                 ! Deallocate scalar real variable
                 IF (ALLOCATED(Var%RValue)) THEN
-                    DEALLOCATE(Var%RValue)
+                    DEALLOCATE(Var%RValue, STAT=err)
                 END IF
             CASE (TYPE_INTEGER)
                 ! Deallocate scalar integer variable
                 IF (ALLOCATED(Var%IValue)) THEN
-                    DEALLOCATE(Var%IValue)
+                    DEALLOCATE(Var%IValue, STAT=err)
                 END IF
             CASE (TYPE_LOGICAL)
                 ! Deallocate scalar logical variable
                 IF (ALLOCATED(Var%LValue)) THEN
-                    DEALLOCATE(Var%LValue)
+                    DEALLOCATE(Var%LValue, STAT=err)
                 END IF
             CASE (TYPE_STRING)
                 ! Deallocate scalar string variable
                 IF (ALLOCATED(Var%SValue)) THEN
-                    DEALLOCATE(Var%SValue)
+                    DEALLOCATE(Var%SValue, STAT=err)
                 END IF
             CASE (TYPE_REAL_ARRAY)
                 ! Deallocate real array
                 IF (ALLOCATED(Var%RArray)) THEN
-                    DEALLOCATE(Var%RArray)
+                    DEALLOCATE(Var%RArray, STAT=err)
                 END IF
             CASE (TYPE_INT_ARRAY)
                 ! Deallocate integer array
                 IF (ALLOCATED(Var%IArray)) THEN
-                    DEALLOCATE(Var%IArray)
+                    DEALLOCATE(Var%IArray, STAT=err)
                 END IF
             END SELECT
-
-            Var%IsAllocated = .FALSE.
-
+            IF (err /= 0) THEN
+                DESALLOUE_SINGULARITE = err
+                MessageErreur = 'Unable to deallocate Var%Name'
+                return
+            ELSE
+                Var%IsAllocated = .FALSE.
+            endif
         END SUBROUTINE DeallocateVariable
     END TYPE VAR_T
 
