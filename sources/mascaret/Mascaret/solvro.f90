@@ -636,35 +636,29 @@ subroutine SOLVRO(                   &
                      SINGULARITE(IB)%CoeffDebit      , &
                      NMLARG                          , &
                      ERREUR                            &
-                             )
+                  )
 
             ! USER SINGULARITY
             ELSEIF ( ITYP == 9 ) THEN
-               CALL FLU_USER (         &
+               CALL USER_FLU (         &
                      FLULOC          , &
                      FLULOD          , &
                      FLULOG          , &
                      NSECD0          , &
-                     ITYP            , &
                      IPOS            , &
-                     Nb_point        , &
                      SINGULARITE(IB) , &
                      SNODE(IPOS+1)   , &
                      ZNODE(IPOS+1)   , &
+                     YNODE(IPOS+1)   , &
+                     QNODE(IPOS+1)   , &
                      PRD             , &
                      SNODE(IPOS  )   , &
                      ZNODE(IPOS  )   , &
                      YNODE(IPOS  )   , &
-                     PRG             , &
                      QNODE(IPOS)     , &
-                     QNODE(IPOS+1)   , &
-                     DZ              , &
-                     ALGEO           , &
-                     COTR            , &
-                     DT              , &
-                     NMLARG          , &
-                     ERREUR            &
-                             )
+                     PRG             , &
+                     ERREUR            &!
+               )
             ENDIF ! Singularity type
 
             IF( Erreur%Numero /= 0 ) THEN

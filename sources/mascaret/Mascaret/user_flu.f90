@@ -14,32 +14,25 @@
 !
 !   You should have received a copy of the GNU General Public License
 !   along with MASCARET.  If not, see <http://www.gnu.org/licenses/>
-!
 
-subroutine  FLUGATE(                 &
+
+subroutine  USER_FLU(                 &
                FLULOC                , &
                FLULOD                , &
                FLULOG                , &
                NSECD0                , &
-               ITYP                  , &
                IPOS                  , &
-               ZDEV                  , &
-               ZINF                  , & 
-               ZSUP                  , & 
-               Weir_thickness        , &
-               Gate_Law              , &
-               Gate_Coefficient      , &
-               Width_Orifice         , &
+               SINGULARITE           , &
                SD                    , &
                ZD                    , &
+               HG                    , &
+               QG                    , &
                PRD                   , &
                SG                    , &
                ZG                    , &
                HG                    , &
-               PRG                   , &
-               QG                    , &
                QD                    , &
-               Discharge_Coefficient , &
+               PRG                   , &
                ERREUR                  &
                )
 
@@ -48,7 +41,8 @@ subroutine  FLUGATE(                 &
 !
 ! VERSION : V9.1              EDF-CEREMA
 !***********************************************************************
-!   FONCTION :  Calculuation of Flux through an Orifice
+!   FONCTION : CALCUL DES FLUX A PARTIR 
+!              D UN USER FORTRAN
 !
 !-----------------------------------------------------------------------
 !                             ARGUMENTS
@@ -56,28 +50,22 @@ subroutine  FLUGATE(                 &
 ! !           NOM          !TYPE!MODE!             ROLE                !
 ! !________________________!____!____!_________________________________!
 ! !  FLULOC                ! TR !  A ! Local flux calculated by Roe    !
-! !  FLULOD                ! TR !  D ! Outflow to right of singularity !
-! !  FLULOG                ! TR !  D ! Inflow to left of singularity   !
-! !  NSECD0                ! TR !  D ! Right limit section             !
-! !  ITYP                  !  I !  D ! Type of singularity             !
+! !  FLULOD                ! TR !  R ! Outflow to right of singularity !
+! !  FLULOG                ! TR !  R ! Inflow to left of singularity   !
+! !  NSECD0                ! TR !  M ! Right limit section             !
 ! !  IPOS                  !  I !  D ! Singularity position            !
-! !  ZDEV                  !  R !  D ! Discharge level                 !
-! !  ZINF                  !  R !  D ! Bottom level of orifice         !
-! !  ZSUP                  !  R !  D ! Top level of orifice            !
-! !  Weir_thickness        !  I !  D ! Weir thickness                  !
-!!   Gate_Law              !  I !  D ! Law of discharge orifice        !
-! !  Gate_Coefficient      !  R !  D ! Fixed gate coefficients         !
-! !  Width_Orifice         !  R !  D ! With of the orifice             ! 
-! !  SD                    !  R !  M ! Condition to the right          !
-! !  ZD                    !  R !    !   of the singularity            !
-! !  PRD                   !  R !  M !         "                       !
-! !  SG                    !  R !  M ! Condition to the left           !
-! !  ZG                    !  R !    !   of the singularity            !
-! !  HG                    !  R !  M !         "                       !
-! !  PRG                   !  R !  M !         "                       !
-! !  QG                    !  R !  M !         "                       !
-! !  QD                    !  R !  M !                                 !
-! !  Discharge_Coefficient ! TR !  D ! Discharge coefficient           !
+! !  SINGULARITE           !  T !  M ! Singularity data                !
+! !  SD                    !  R !  D !       "------------------       !
+! !  ZD                    !  R !  D !        Condition                !
+! !  HD                    !  R !  D !        to the right             !
+! !  QD                    !  R !  D !        of the singularity       !
+! !  PRD                   !  R !  D !        ------------------"      !
+! !  SG                    !  R !  D !       "------------------       !
+! !  ZG                    !  R !  D !        Condition                !
+! !  HG                    !  R !  D !        to the left              !
+! !  QG                    !  R !  D !        of the singularity       !
+! !  PRG                   !  R !  D !        ------------------"      !
+! !  ERREUR                !  A !  A !                                 !
 ! !___________!____!____!______________________________________________!
 !
 !     TYPE : I (ENTIER), R (REEL), A (ALPHANUMERIQUE), T (TABLEAU)
@@ -109,20 +97,13 @@ subroutine  FLUGATE(                 &
    integer     ,                   intent(inout) :: NSECD0
    integer     ,                   intent(inout) :: ITYP
    integer     ,                   intent(in)    :: IPOS
-   integer     ,                   intent(in)    :: Weir_thickness
-   integer     ,                   intent(in)    :: Gate_Law
-   real(DOUBLE), dimension(4)    , intent(in)    :: Gate_Coefficient
-   real(DOUBLE),                   intent(in)    :: Width_Orifice
-   real(DOUBLE),                   intent(inout) :: ZDEV
-   real(DOUBLE),                   intent(in)    :: ZINF, ZSUP
-   real(DOUBLE),                   intent(in)    :: SD,ZD
+   real(DOUBLE),                   intent(in)    :: SD,ZD, HD
    real(DOUBLE),                   intent(in)    :: PRD
    real(DOUBLE),                   intent(in)    :: SG,ZG,HG
    real(DOUBLE),                   intent(in)    :: PRG
    real(DOUBLE),                   intent(in)    :: QG,QD
-   real(DOUBLE),                   intent(in)    :: Discharge_Coefficient
+   Type(SINGULARITE_T)           , intent(inout) :: SINGULARITE
    Type (ERREUR_T)               , intent(inout) :: ERREUR
-   integer     ,                   intent(in)    :: num_pas
 
    !.. Variables locales ..
    !-----------------------
@@ -161,9 +142,9 @@ subroutine  FLUGATE(                 &
             Erreur                         &
                                           )
    ELSE
-      QOUT1 = SINGULARITE(IB)%QOUT
-      Z1 = SINGULARITE(IB)%ZT
-      V1 = SINGULARITE(IB)%VT
+      QOUT1 = SINGULARITE%QOUT
+      Z1 = SINGULARITE%ZT
+      V1 = SINGULARITE%VT
    ENDIF
 
    !Calc max Qout at water level Z1
@@ -240,4 +221,4 @@ subroutine  FLUGATE(                 &
 
   return
 
-end subroutine FLUGATE
+end subroutine USER_FLU
