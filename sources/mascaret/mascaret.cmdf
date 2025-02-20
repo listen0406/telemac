@@ -105,6 +105,7 @@ files:
   Modules|m_index_variable_c.f90
   Modules|m_init_var_sortie_s.f90
   Modules|m_intersect_i.f90
+  Modules|m_user_t.f90
   Modules|m_singularite_t.f90
   Modules|m_singularite_rezo_i.f90
   Modules|m_sing10_i.f90
@@ -242,6 +243,7 @@ files:
   ModulesMascaret|m_fh_i.f90
   ModulesMascaret|m_qsing_i.f90
   ModulesMascaret|m_fludev_i.f90
+  ModulesMascaret|m_user_flu_i.f90
   ModulesMascaret|m_fluroe_i.f90
   ModulesMascaret|m_fperd_i.f90
   ModulesMascaret|m_frottd_i.f90
@@ -450,6 +452,7 @@ files:
   Mascaret|fconj.f90
   Mascaret|fh.f90
   Mascaret|fludev.f90
+  Mascaret|user_flu.f90
   Mascaret|fluroe.f90
   Mascaret|flusrc.f90
   Mascaret|fperd.f90
