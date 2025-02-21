@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+TELEMAC-2D: Add Cui vegetation law
+
 TELEMAC-2D: Improvements of the friction laws of telemac2d
 - Fix the dico to allow Colebrook-White law to be used
 - Improved the fixed point algorithm of the Colebrook-White for better convergence

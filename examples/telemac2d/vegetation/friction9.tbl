@@ -135,13 +135,13 @@
 *     no    typeB    rB    NDefB   typeS   rS    NDefS   typeV   CDx    LAI   Ux   VOGEL   hp
 * --------------------------------------------------------------------------------------------------------------------
 *
-* Flussschlauch
+* main channel
 100         NIKU   0.0005   NULL    
 *
-* Ufer
+* bank
 200         NIKU   0.0005   NULL
 *
-* Vorland
+* floodplain
 300         NIKU   0.0030   HYBR    0.5  0.1 0.1  -0.9    1.0
 *
 *

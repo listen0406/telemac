@@ -112,7 +112,8 @@ Huthoff et al & 5 & HUTH & Cd, mD, Hp, sp \\ \hline
 Van Velzen et al & 6 & VANV & Cd, mD, Hp \\ \hline
 Luhar \& Nepf & 7 & LUHE & Cd, Cv, a, Hp \\ \hline
 Vastila \& Jaervelae & 8 & VAST & Cdf, LAI, Ureff, Vogelf, CDs,  SAI, Vogels, Urefs, Hp \\ \hline
-Folke et al & 1 & HYBR & Cdx, LAI, Uref, Vogel, Hp \\ \hline
+Folke et al & 9 & HYBR & Cdx, LAI, Uref, Vogel, Hp \\ \hline
+Cui et al \cite{cui2023predicting} & 10 & VCUI & Cd, A, HdVeg, Zeta, Y, Alfa, Beta, CPI  \\ \hline
 \end{tabular}
 
 Explanation of the used parameters: 
@@ -133,16 +134,19 @@ Vogelf: & Foliage Vogel exponent \\
 Vogels: & Stem Vogel exponent \\
 Hp: & Plant height \\
 D: & Vegetation diameter \\
-sp: & Vegetation spacing  \\
-NOTE: Huthoff et al defines sp as spacing between two trees (bark to bark)\\
+sp: & Vegetation spacing (Huthoff et al defines sp as spacing between two trees (bark to bark)) \\
 Ap0: & Initial projected area \\
 EI: & Flexural rigidity \\
 mD: & m: vegetation density (1/sp**2) D: vegetation diameter 0.5*LAI/Hp (Finnigan 2000) \\
 Cv: & Friction coefficient on top of the vegetation layer, for emerged case Cv=0\\
 a: & Frontal area of vegetation per volume (=mD) \\
+HdVeg: & Height of deflected vegetation \\
+Zeta: & Adimensional parameter ui/uUD  \\
+Y: & Adimensional parameter y0/Hdeg  \\
+Alfa: & Adimensional parameter Le/HdVeg  \\
+Beta: & Adimensional parameter yi/HdVeg  \\
+CPI: & Wake function coefficient \\
 \end{tabular}
-
-
 
 
 \textbf{III -- Steering file}

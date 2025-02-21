@@ -7,7 +7,7 @@
      & KARMAN, GRAV, T1, T2, CF, CFBOR)
 !
 !***********************************************************************
-! TELEMAC2D   V8P4
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    COMPUTES FRICTION FOR EACH NODE AND ZONE.
@@ -214,10 +214,18 @@
      &       VCOEFF%ADR(4)%P%R(I), VCOEFF%ADR(5)%P%R(I),
      &       KARMAN,CP)
           CF%R(I) =CF%R(I)+CP
+        CASE (10)
+          CALL FRICTION_CUI
+     &       (T1%R(I), VCOEFF%ADR(1)%P%R(I),
+     &       VCOEFF%ADR(2)%P%R(I), VCOEFF%ADR(3)%P%R(I),
+     &       VCOEFF%ADR(4)%P%R(I), VCOEFF%ADR(5)%P%R(I),
+     &       VCOEFF%ADR(6)%P%R(I), VCOEFF%ADR(7)%P%R(I),
+     &       VCOEFF%ADR(8)%P%R(I),KARMAN,CP)
+          CF%R(I) =CP
         CASE DEFAULT
 !
           WRITE(LU,2) VEGLAW%I(I)
- 2             FORMAT(I5,' : UNKNOWN FRICTION LAW')
+ 2             FORMAT(I5,' : UNKNOWN VEGETATION FRICTION LAW ')
         CALL PLANTE(1)
         STOP
         END SELECT
