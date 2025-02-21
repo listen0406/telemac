@@ -218,13 +218,13 @@
           STOP
         ENDIF
         READ(NCOF,*,END=999,ERR=901) (CHAINE(J),J=1,N),LAW,R1
-        FRTAB%ADR(IZONE)%P%RTYPE = 6
+        FRTAB%ADR(IZONE)%P%RTYPE = 7
         FRTAB%ADR(IZONE)%P%RCOEF = R1
         FRTAB%ADR(IZONE)%P%NDEF  = 0.D0
         N = N + 2
       CASE('COWH')
         READ(NCOF,*,END=999,ERR=907) (CHAINE(J),J=1,N),LAW,R1,R2
-        FRTAB%ADR(IZONE)%P%RTYPE = 7
+        FRTAB%ADR(IZONE)%P%RTYPE = 6
         FRTAB%ADR(IZONE)%P%RCOEF = R1
         FRTAB%ADR(IZONE)%P%NDEF  = R2
         N = N + 3

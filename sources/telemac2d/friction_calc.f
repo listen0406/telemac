@@ -240,12 +240,6 @@
               WRITE(LU,*) "CHECK 'FRICTION COEFFICIENT' "
               WRITE(LU,*) "OR 'LAW OF BOTTOM FRICTION' "
             ENDIF
-            IF (CF%R(I) .LT. 2.D-4) THEN
-              WRITE(LU,*) "WARNING: EXTREMLY LOW VALUE OF FRICTION"
-              WRITE(LU,*) "CF = ", CF%R(I)
-              WRITE(LU,*) "CHECK 'FRICTION COEFFICIENT' "
-              WRITE(LU,*) "OR 'LAW OF BOTTOM FRICTION' "
-            ENDIF
           ENDDO
         ENDIF
       ENDIF
