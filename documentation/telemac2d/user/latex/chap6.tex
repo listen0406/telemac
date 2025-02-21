@@ -39,22 +39,24 @@ This may have the following values:
 
 \item 5: Nikuradse law,
 
-\item 6: Log law of the wall (only for boundary conditions),
+\item 6: Colebrooke-White law.
 
-\item 7: Colebrooke-White law.
+%\item 7: Log law of the wall (only for boundary conditions),
 \end{itemize}
 
-Option 6 is only for boundary conditions,
+%Option 7 is only for boundary conditions,
 
 In the case of options 1 to 6, it is necessary to specify the value
 of the coefficient corresponding to the law chosen by means of the keyword
 \telkey{FRICTION COEFFICIENT}.
 This is of course only valid if the friction is constant in time and space.
+For Haaland and Colebrooke-White laws, the friction coefficient corresponds to 
+the roughness height (m).
 
-In the case of option 7, an additional coefficient is needed which can be given
-by the keyword
-\telkey{MANNING DEFAULT VALUE FOR COLEBROOK-WHITE LAW}
-(whose default value = 0.02).
+%In the case of option 7, an additional coefficient is needed which can be given
+%by the keyword
+%\telkey{MANNING DEFAULT VALUE FOR COLEBROOK-WHITE LAW}
+%(whose default value = 0.02).
 
 If the friction coefficient varies in time (and possibly in space as well),
 it is necessary to use the \telfile{USER\_STRCHE} and/or \telfile{USER\_CORSTR}

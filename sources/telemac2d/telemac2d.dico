@@ -2709,14 +2709,16 @@ CHOIX =
 '2="CHEZY"';
 '3="STRICKLER"';
 '4="MANNING"';
-'5="NIKURADSE"'
+'5="NIKURADSE"';
+'6="COLEBROOK-WHITE"'
 CHOIX1 =
 '0="NO FRICTION"';
 '1="HAALAND"';
 '2="CHEZY"';
 '3="STRICKLER"';
 '4="MANNING"';
-'5="NIKURADSE"'
+'5="NIKURADSE"';
+'6="COLEBROOK-WHITE"'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'FROTTEMENT'
 RUBRIQUE1 =
@@ -2732,7 +2734,8 @@ Les lois possibles sont les suivantes (cf. Note de principe) :
 \item 2 : formule de Chezy ;
 \item 3 : formule de Strickler ;
 \item 4 : formule de Manning ;
-\item 5 : formule de Nikuradse.
+\item 5 : formule de Nikuradse;
+\item 6 : formule de Colebrook-White.
 \end{itemize}'
 AIDE1 =
 'Selects the type of formulation used for the bottom friction.
@@ -2743,7 +2746,8 @@ The possible laws are as follows (refer to the Principle note):
 \item 2: Chezy''s formula,
 \item 3: Strickler''s formula,
 \item 4: Manning''s formula,
-\item 5: Nikuradse''s formula.
+\item 5: Nikuradse''s formula,
+\item 6: Colebrook-White''s formula.
 \end{itemize}'
 /
 NOM = 'COEFFICIENT DE FROTTEMENT'
@@ -2765,22 +2769,24 @@ formulation choisie.
 Attention : la signification de ce chiffre varie suivant la formule
 choisie :
 \begin{itemize}
-\item 1 : coefficient lineaire ;
+\item 1 : hauteur de rugosite ;
 \item 2 : coefficient de Chezy ;
 \item 3 : coefficient de Strickler ;
 \item 4 : coefficient de Manning ;
-\item 5 : hauteur de rugosite de Nikuradse.
+\item 5 : hauteur de rugosite ;
+\item 6 : hauteur de rugosite.
 \end{itemize}'
 AIDE1 =
 'Sets the value of the friction coefficient for the selected
 formulation. It is noteworthy that the meaning of this figure changes
 according to the selected formula (Chezy, Strickler, etc.):
 \begin{itemize}
-\item 1: linear coefficient,
+\item 1: roughness heigth,
 \item 2: Chezy coefficient,
 \item 3: Strickler coefficient,
 \item 4: Manning coefficient,
-\item 5: Nikuradse grain size.
+\item 5: roughness heigth,
+\item 6: roughness heigth.
 \end{itemize}'
 /
 NOM = 'VALEUR PAR DEFAUT DU MANNING POUR LA LOI DE COLEBROOK-WHITE'
@@ -2868,8 +2874,8 @@ CHOIX =
 '3="STRICKLER"';
 '4="MANNING"';
 '5="NIKURADSE"';
-'6="LOG LAW"';
-'7="COLEBROOK-WHITE"'
+'6="COLEBROOK-WHITE"';
+'7="LOG LAW"'
 CHOIX1 =
 '0="NO FRICTION"';
 '1="HAALAND"';
@@ -2877,8 +2883,8 @@ CHOIX1 =
 '3="STRICKLER"';
 '4="MANNING"';
 '5="NIKURADSE"';
-'6="LOG LAW"';
-'7="COLEBROOK-WHITE"'
+'6="COLEBROOK-WHITE"';
+'7="LOG LAW"'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'FROTTEMENT'
 RUBRIQUE1 =
@@ -2895,8 +2901,8 @@ Les lois possibles sont les suivantes (cf. Note de principe) :
 \item 3 : Strickler ;
 \item 4 : Manning ;
 \item 5 : formule de Nikuradse ;
-\item 6 : loi en log ;
-\item 7 : Colebrook-White.
+\item 6 : Colebrook-White ;
+\item 7 : loi en log.
 \end{itemize}'
 AIDE1 =
 'Selects the type of formulation used
@@ -2908,9 +2914,9 @@ The possible laws are as follows (refer to the Principle note):
 \item 2 : Chezy,
 \item 3 : Strickler,
 \item 4 : Manning,
-\item 5: Nikuradse''s formula,
-\item 6 : log law,
-\item 7 : Colebrook-White.
+\item 5 : Nikuradse''s formula,
+\item 6 : Colebrook-White,
+\item 7 : log law.
 \end{itemize}'
 /
 NOM = 'COEFFICIENT DE RUGOSITE DES BORDS'

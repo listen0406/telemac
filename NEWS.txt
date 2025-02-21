@@ -1,6 +1,13 @@
 Latest changes
 ==============
 
+TELEMAC-2D: Improvements of the friction laws of telemac2d
+- Fix the dico to allow Colebrook-White law to be used
+- Improved the fixed point algorithm of the Colebrook-White for better convergence
+- Fix Haaland and Colebrook-White parameters to be consistent with free surface flows literature
+- Removed clipping from Haaland, add warnings if absurb Cf instead
+- VNV friction case redone from scratch (new mesh and params, test all laws in FV and FE)
+
 TELEMAC-3D: New keywords SIGMA DISTRIBUTION OF PLANES and
 PRESCRIBED ELEVATION OF PLANES to set vertical planes directly in the steering
 file
