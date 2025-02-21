@@ -544,6 +544,22 @@ subroutine LEC_SING(    &
              deallocate(rtab1)
              deallocate(rtab2)
 
+          case( SINGULARITE_TYPE_USERLAW )
+             if (ASSOCIATED(Singularite(ising)%User_parameters)) then
+               if(.not.associated(Singularite(ising)%User_parameters)) allocate( Singularite(ising)%User_parameters) 
+               Singularite(ising)%User_parameters = LoiHydrau(num_loi)%User_parameters
+             endif
+             if( LoiHydrau(num_loi)%Type /= LOI_TYPE_USER ) then
+               Erreur%Numero = 359
+               Erreur%ft     = err_359
+               Erreur%ft_c   = err_359c
+               call TRAITER_ERREUR( Erreur, num_loi,         &
+                                    LoiHydrau(num_loi)%Type, &
+                                    ising,                   &
+                                    Singularite(ising)%Type)
+               return
+             endif
+
           end select
 
          pathNode = 'epaisseur'
@@ -578,7 +594,7 @@ subroutine LEC_SING(    &
             return
          end if
 
-         if( Noyau == NOYAU_MASCARET .and. Singularite(ising)%Type == 5 ) then
+         if( Noyau == NOYAU_MASCARET .and. Singularite(ising)%Type == SINGULARITE_TYPE_Z_T ) then
             Erreur%Numero = 368
             Erreur%ft     = err_368
             Erreur%ft_c   = err_368c
@@ -586,7 +602,7 @@ subroutine LEC_SING(    &
             return
          end if
 
-         if( Noyau == NOYAU_MASCARET .and. Singularite(ising)%Type == 8 ) then
+         if( Noyau == NOYAU_MASCARET .and. Singularite(ising)%Type == SINGULARITE_TYPE_VANNE ) then
             Erreur%Numero = 368
             Erreur%ft     = err_368
             Erreur%ft_c   = err_368c
@@ -594,7 +610,7 @@ subroutine LEC_SING(    &
             return
          end if
 
-         if( Noyau /= NOYAU_MASCARET .and. Singularite(ising)%Type == 9 ) then
+         if( Noyau /= NOYAU_MASCARET .and. Singularite(ising)%Type == SINGULARITE_TYPE_USERLAW ) then
             Erreur%Numero = 368
             Erreur%ft     = err_368
             Erreur%ft_c   = err_368c
@@ -609,7 +625,7 @@ subroutine LEC_SING(    &
             call TRAITER_ERREUR( Erreur , ising , Singularite(ising)%Type )
             return
          end if
-
+         
          if (UlLst >0) write(UlLst,10020) ising , Singularite(ising)%Nom , Singularite(ising)%Type
 
          if( Singularite(ising)%NumBranche <= 0 .or. &

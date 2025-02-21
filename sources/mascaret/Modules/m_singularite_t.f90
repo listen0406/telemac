@@ -69,7 +69,7 @@ TYPE SINGULARITE_T
   real(DOUBLE), dimension(:)  , pointer :: PtX      => null() ! Abscisses de la crete
   real(DOUBLE), dimension(:)  , pointer :: PtY      => null() ! Cotes     de la crete
 
-  type(USER_T) :: User_parameters    ! Object to user-singularity parameters
+  type(USER_T)                , pointer :: User_parameters    ! Object to user-singularity parameters
   
 end type SINGULARITE_T
 
@@ -148,6 +148,9 @@ contains
         i=i+1
         tabNomVar(i)         ="Model.Weir.PtY"
         tabDescriptionVar(i) ="Crest ordinate"
+        i=i+1
+        tabNomVar(i)         ="Model.Weir.UserParameters"
+        tabDescriptionVar(i) ="User Parameters"
         i=i+1
 
       return
@@ -241,6 +244,9 @@ contains
           dimVar                = 1
        else if ( index(NomVar, 'Model.Weir.PtY') > 0) then
           TypeVar = 'TABDOUBLE'
+          dimVar                = 1
+       else if ( index(NomVar, 'Model.Weir.UserParameters') > 0) then
+          TypeVar = 'USER_T'
           dimVar                = 1
       else
         GET_TYPE_VAR_SINGULARITE = 1
@@ -390,6 +396,10 @@ contains
          else
             taille1 = 0
          endif
+         taille2 = 0
+         taille3 = 0
+      elseif ( index(NomVar, 'Model.Weir.UserParameters') > 0) then
+         taille1 = 0
          taille2 = 0
          taille3 = 0
       else
@@ -929,6 +939,15 @@ contains
                   return
               endif
           endif
+      endif
+      NULLIFY(Instance%PtY)
+      if (ASSOCIATED(Instance%User_parameters)) then
+         DEALLOCATE(Instance%User_parameters, STAT=err)   
+         if (err /= 0) then
+            DESALLOUE_SINGULARITE = err
+            MessageErreur = 'Unable to deallocate SINGULARITE_T.User_parameters'
+            return
+         endif
       endif
       NULLIFY(Instance%PtY)
       !--------------------------------------------------------

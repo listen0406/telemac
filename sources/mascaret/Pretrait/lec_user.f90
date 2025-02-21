@@ -147,79 +147,79 @@ retour = 0
 ! ===============================================================
 ! Ouverture du fichier a lire
 ! ---------------------------
-open(unit=fichier%Unite, file=fichier%Nom, access='SEQUENTIAL', &
-action='READ'      , form='FORMATTED' , iostat=RETOUR    , &
-position='rewind'  , status='OLD'     )
-if( RETOUR /= 0 ) then
-Erreur%Numero = 3
-Erreur%ft   = err_3
-Erreur%ft_c = err_3c
-call TRAITER_ERREUR  (Erreur, fichier%Nom)
-return
-end if
+! open(unit=fichier%Unite, file=fichier%Nom, access='SEQUENTIAL', &
+! action='READ'      , form='FORMATTED' , iostat=RETOUR    , &
+! position='rewind'  , status='OLD'     )
+! if( RETOUR /= 0 ) then
+! Erreur%Numero = 3
+! Erreur%ft   = err_3
+! Erreur%ft_c = err_3c
+! call TRAITER_ERREUR  (Erreur, fichier%Nom)
+! return
+! end if
 
-ul = fichier%Unite
+! ul = fichier%Unite
 
-! ===============================================================
-! 1 ere lecture du fichier pour dimensionner la taille des lois
-! ===============================================================
+! ! ===============================================================
+! ! 1 ere lecture du fichier pour dimensionner la taille des lois
+! ! ===============================================================
 
-call LIRE_CHAINE_S( chaine , Fichier , CHAINE_COMMENTAIRE , retour )
-if( RETOUR /= 0 ) then
-Erreur%Numero = 380
-Erreur%ft     = err_380
-Erreur%ft_c   = err_380c
-call TRAITER_ERREUR( Erreur , Fichier%Nom )
-return
-endif
+! call LIRE_CHAINE_S( chaine , Fichier , CHAINE_COMMENTAIRE , retour )
+! if( RETOUR /= 0 ) then
+! Erreur%Numero = 380
+! Erreur%ft     = err_380
+! Erreur%ft_c   = err_380c
+! call TRAITER_ERREUR( Erreur , Fichier%Nom )
+! return
+! endif
 
-! number of varible
-nb_var = 0
-label_dimension_lois : do while( RETOUR == 0 )
-nb_var = nb_var + 1
-call LIRE_CHAINE_S( chaine , Fichier , CHAINE_COMMENTAIRE , retour )
-end do label_dimension_lois
-
-
-do itt = 0, nb_var
-    ! re-read the file and get the type, name and value/values
-    read(ul, '(A)', iostat=RETOUR) chaine
-    if (RETOUR /= 0) exit
-
-    pos_colon = index(chaine, ':')
-    pos_equal = index(chaine, '=')
-
-    if (pos_colon == 0 .or. pos_equal == 0) cycle  ! Ignore invalid lines
-
-    ! Extract type
-    type_var = trim(adjustl(chaine(1:pos_colon-1)))
-
-    ! Extract variable name
-    varname = trim(adjustl(chaine(pos_colon+1:pos_equal-1)))
-
-    ! Extract values and count them
-    value_string = adjustl(chaine(pos_equal+1:))
-    call LEC_COMMASTRING_REAL_ARRAY( RArray, value_string )
+! ! number of varible
+! nb_var = 0
+! label_dimension_lois : do while( RETOUR == 0 )
+! nb_var = nb_var + 1
+! call LIRE_CHAINE_S( chaine , Fichier , CHAINE_COMMENTAIRE , retour )
+! end do label_dimension_lois
 
 
-    if(type_var == 'RA') then
-        ! Subroutine to get the string to array
+! do itt = 0, nb_var
+!     ! re-read the file and get the type, name and value/values
+!     read(ul, '(A)', iostat=RETOUR) chaine
+!     if (RETOUR /= 0) exit
 
-        call AddUserVar(User_Parameters, &
-                        name, 5, RArray = RArray)
+!     pos_colon = index(chaine, ':')
+!     pos_equal = index(chaine, '=')
 
-    elseif(type_var == "R") then
+!     if (pos_colon == 0 .or. pos_equal == 0) cycle  ! Ignore invalid lines
+
+!     ! Extract type
+!     type_var = trim(adjustl(chaine(1:pos_colon-1)))
+
+!     ! Extract variable name
+!     varname = trim(adjustl(chaine(pos_colon+1:pos_equal-1)))
+
+!     ! Extract values and count them
+!     value_string = adjustl(chaine(pos_equal+1:))
+!     call LEC_COMMASTRING_REAL_ARRAY( RArray, value_string )
+
+
+!     if(type_var == 'RA') then
+!         ! Subroutine to get the string to array
+
+!         call AddUserVar(User_Parameters, &
+!                         name, 5, RArray = RArray)
+
+!     elseif(type_var == "R") then
        
-        call AddUserVar(User_Parameters, &
-                        name, 1, RValue =  RArray(0))
+!         call AddUserVar(User_Parameters, &
+!                         name, 1, RValue =  RArray(0))
 
-    endif
-end do
+!     endif
+! end do
 
 
 
-close(ul)
+! close(ul)
 
-!Erreur%arbredappel = !arbredappel_old
+! !Erreur%arbredappel = !arbredappel_old
 
 end subroutine LEC_USER
