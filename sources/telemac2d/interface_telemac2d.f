@@ -1165,6 +1165,18 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE FRICTION_CUI(HA,CD,A,HDVEG,ZETA,Y,ALFA,BETA,
+     &       CPI,KARMAN,CP)
+      IMPLICIT NONE
+      DOUBLE PRECISION, INTENT(IN)  :: HA,CD,A,HDVEG,ZETA,Y,ALFA
+      DOUBLE PRECISION, INTENT(IN)  :: BETA,CPI,KARMAN
+      DOUBLE PRECISION, INTENT(OUT) :: CP
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE FRICTION_READ
      &  (NCOF, NZONMX, ITURB, LISRUG, VEGETATION, NOMCOF, NZONES, FRTAB,
      &   KFROTL,SB)

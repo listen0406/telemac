@@ -44,11 +44,20 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
         del cas
 
+        # veg_law 
+        # 1: Lindner, 
+        # 2: Jaervelae, 
+        # 3: Whittaker, 
+        # 4: Baptist, 
+        # 5: Huthoff
+        # 6: van Velzen, 
+        # 7: Luhar Nepf, 
+        # 8: Vaestilae, 
+        # 9: hybrid
+        # 10: Cui
 
-# veg_law 1: Lindner, 2: Jaervelae, 3: Whittaker, 4: Baptist, 5: Huthoff
-# 6: van Velzen, 7: Luhar Nepf, 8: Vaestilae, 9: hybrid
         # vegetation T2D scalar mode
-        for veg_law in [2, 3, 4, 5, 6, 7, 8, 9]:
+        for veg_law in [2, 3, 4, 5, 6, 7, 8, 9, 10]:
             t2d_steering_file = 't2d_veg{}.cas'.format(veg_law)
             veg_file = 'friction{}.tbl'.format(veg_law)
 
@@ -214,6 +223,16 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_veg9_par:T2DRES',
                             eps=[2e-3])
 
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_veg10_seq:T2DRES',
+                            'f2d_veg10.slf',
+                            eps=[3e-3])
+
+       # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_veg10_seq:T2DRES',
+                            'vnv_veg10_par:T2DRES',
+                            eps=[1e-1])
+
     def _post(self):
         """
         Post-treatment processes
@@ -229,9 +248,20 @@ class VnvStudy(AbstractVnvStudy):
         res, _ = self.get_study_res('vnv_veg1_seq:T2DRES')
 
         # Load all results as a list:
-        res_list, res_labels = self.get_study_res(module='T2D')
-#        print ("res_list", res_list)
-        print ("res_labels", res_labels)
+        res_list, res_labels = self.get_study_res(module='T2D', whitelist=['seq'])
+
+        res_labels = [
+          "Lindner", 
+          "Jaervelae", 
+          "Whittaker", 
+          "Baptist", 
+          "Huthoff",
+          "van Velzen", 
+          "Luhar Nepf", 
+          "Vaestilae", 
+          "hybrid",
+          "Cui"]
+
         # Plot bathy longitudinal section:
         vnv_plot1d_polylines(\
             'BOTTOM',
@@ -246,6 +276,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot1d_polylines(\
             'BOTTOM',
             res,
+            x_label='y (m)',
             poly=[[30, 0], [30, 5]],
             fig_size=(8, 2),
             record=0,

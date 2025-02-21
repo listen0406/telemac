@@ -1075,6 +1075,7 @@ files: friction_def.f
   friction_calc.f
   friction_unif.f
   friction_baptist.f
+  friction_cui.f
   friction_huthoff.f
   friction_hybrid.f
   friction_jaervelae.f
