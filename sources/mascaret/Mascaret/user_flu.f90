@@ -123,7 +123,8 @@ subroutine  USER_FLU(                 &
    !Erreur%arbredappel = trim(!Erreur%arbredappel)//'=>FLUGATE'
 
    !Add code to calculate QDEV
-
+! Q = CALL GetUserVar(SINGULARITE%User_Parameters, "Q", TYPE_REAL, &
+!        RValue)
    !Var in last time step
    ! QIN1 = QG
    ! IF (num_pas == 0) THEN

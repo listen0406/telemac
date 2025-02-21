@@ -55,12 +55,12 @@ MODULE M_USER_T
         LOGICAL           :: IsAllocated = .FALSE.  ! Indicates whether an array is allocated
 
         ! User values
-        REAL(DOUBLE)      , POINTER     :: RValue => NULL()
-        INTEGER           , POINTER     :: IValue => NULL()
-        LOGICAL           , POINTER     :: LValue => NULL()
-        CHARACTER(len=100), POINTER     :: SValue => NULL()
-        REAL(DOUBLE)      , ALLOCATABLE :: RArray(:,:)
-        INTEGER           , ALLOCATABLE :: IArray(:,:)
+        REAL(DOUBLE)                      , pointer :: RValue => NULL()
+        INTEGER                           , pointer :: IValue => NULL()
+        LOGICAL                           , pointer :: LValue => NULL()
+        CHARACTER(len=100)                , pointer :: SValue => NULL()
+        REAL(DOUBLE)      , dimension(:,:), pointer :: RArray(:,:)
+        INTEGER           , dimension(:,:), pointer :: IArray(:,:)
 
 
         !------------------------------------------------------------------
@@ -206,12 +206,12 @@ CONTAINS
         TYPE(USER_T)    , INTENT(IN   ) :: UserData
         CHARACTER(len=*), INTENT(IN   ) :: Name
         INTEGER         , INTENT(IN   ) :: VarType
-        REAL(DOUBLE)      ,                 INTENT(  OUT) :: RValue 
-        INTEGER           ,                 INTENT(  OUT) :: IValue 
-        LOGICAL           ,                 INTENT(  OUT) :: LValue
-        CHARACTER(len=100),                 INTENT(  OUT) :: SValue
-        REAL(DOUBLE)      , dimension(:,:), INTENT(  OUT) :: RArray
-        INTEGER           , dimension(:,:), INTENT(  OUT) :: IArray
+        REAL(DOUBLE)      ,                 INTENT(  OUT), optional :: RValue 
+        INTEGER           ,                 INTENT(  OUT), optional :: IValue 
+        LOGICAL           ,                 INTENT(  OUT), optional :: LValue
+        CHARACTER(len=100),                 INTENT(  OUT), optional :: SValue
+        REAL(DOUBLE)      , dimension(:,:), INTENT(  OUT), optional :: RArray
+        INTEGER           , dimension(:,:), INTENT(  OUT), optional :: IArray
         INTEGER                         :: foundIndex, i
 
 
@@ -260,12 +260,12 @@ CONTAINS
         TYPE(USER_T)    , INTENT(INOUT) :: UserData
         CHARACTER(len=*), INTENT(IN   ) :: Name
         INTEGER         , INTENT(IN   ) :: VarType
-        REAL(DOUBLE)      ,                 INTENT(IN   ) :: RValue 
-        INTEGER           ,                 INTENT(IN   ) :: IValue 
-        LOGICAL           ,                 INTENT(IN   ) :: LValue
-        CHARACTER(len=100),                 INTENT(IN   ) :: SValue
-        REAL(DOUBLE)      , dimension(:,:), INTENT(IN   ) :: RArray
-        INTEGER           , dimension(:,:), INTENT(IN   ) :: IArray
+        REAL(DOUBLE)      ,                 INTENT(IN   ), optional :: RValue 
+        INTEGER           ,                 INTENT(IN   ), optional :: IValue 
+        LOGICAL           ,                 INTENT(IN   ), optional :: LValue
+        CHARACTER(len=100),                 INTENT(IN   ), optional :: SValue
+        REAL(DOUBLE)      , dimension(:,:), INTENT(IN   ), optional :: RArray
+        INTEGER           , dimension(:,:), INTENT(IN   ), optional :: IArray
         INTEGER                         :: foundIndex, i
 
         ! Find the index of the variable with the matching name

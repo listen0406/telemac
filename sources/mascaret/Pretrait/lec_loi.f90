@@ -193,15 +193,14 @@ subroutine LEC_LOI    ( &
                Erreur                &
                                     )
          elseif (LoiHydrau(iloi)%Type == LOI_TYPE_USER) then
-            ! if(.not.associated(LoiHydrau(iloi)%User_parameters)) allocate( LoiHydrau(iloi)%User_parameters , STAT = retour )
-            ! CALL LEC_USER (                   &
-            ! LoiHydrau(iloi)%User_parameters , & 
-            ! FichierLoiHydrau                , & 
-            ! impression_hydrau               , & 
-            ! UniteListing                    , & 
-            ! Erreur                            & 
-            !    )
-            CALL AddUserVar(LoiHydrau(iloi)%User_parameters,'VarName1',TYPE_REAL,RValue=5.0_DOUBLE)
+            if(.not.associated(LoiHydrau(iloi)%User_parameters)) allocate( LoiHydrau(iloi)%User_parameters , STAT = retour )
+            CALL LEC_USER (                   &
+            LoiHydrau(iloi)%User_parameters , & 
+            FichierLoiHydrau                , & 
+            impression_hydrau               , & 
+            UniteListing                    , & 
+            Erreur                            & 
+               )
 
          endif
          if( Erreur%Numero /= 0 ) then
