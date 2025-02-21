@@ -1,0 +1,51 @@
+/----------------------------------------------------------------------/
+/                     OPTIONS GENERALES
+/----------------------------------------------------------------------/
+TITLE                    = 'TELEMAC 2D : FRICTION CHANNEL'
+FORTRAN FILE             = 'user_fortran'
+BOUNDARY CONDITIONS FILE = geo_friction_QH.cli
+GEOMETRY FILE            = geo_friction.slf
+RESULTS FILE             = r2d_friction.slf
+/
+NUMBER OF PRIVATE ARRAYS = 2
+NAMES OF PRIVATE VARIABLES = 'EXACT DEPTH'; 'EXACT ELEVATION'
+/
+/----------------------------------------------------------------------/
+/    TIME PARAMETERS
+/----------------------------------------------------------------------/
+TIME STEP                = 5.
+VARIABLE TIME-STEP       = YES
+DESIRED COURANT NUMBER   = 0.9
+DURATION                 = 14400.
+/
+/----------------------------------------------------------------------/
+/    OPTION INPUT OUTPUT
+/----------------------------------------------------------------------/
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,Q,N,O'
+GRAPHIC PRINTOUT PERIOD         = 10000
+LISTING FOR PRINTOUT PERIOD     = 1000
+MASS-BALANCE                    = YES
+/
+/----------------------------------------------------------------------/
+/     INITIAL AND BOUNDARY CONDITIONS
+/----------------------------------------------------------------------/
+INITIAL CONDITIONS       = 'CONSTANT DEPTH'
+INITIAL DEPTH            = 3.
+/
+/ RMK : RIGHT(BND 1);LEFT(BND 2)
+PRESCRIBED FLOWRATES     = -800.;800.
+PRESCRIBED ELEVATIONS    = 3.;4.
+/
+/----------------------------------------------------------------------/
+/     PHYSICAL PARAMETERS
+/----------------------------------------------------------------------/
+LAW OF BOTTOM FRICTION   = 3
+FRICTION COEFFICIENT     = 31.931
+TURBULENCE MODEL         = 1
+VELOCITY DIFFUSIVITY     = 0.D0
+/
+/----------------------------------------------------------------------
+/     NUMERICAL PARAMETERS
+/----------------------------------------------------------------------
+EQUATIONS                = 'SAINT-VENANT FV'
+FINITE VOLUME SCHEME     = 5
