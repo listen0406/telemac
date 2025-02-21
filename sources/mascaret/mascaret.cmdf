@@ -56,6 +56,7 @@ files:
   ModulesCasier|m_liaison_t.f90
   ModulesCasier|m_bilvol_i.f90
   Modules|m_interpolation_s.f90
+  Modules|m_user_t.f90
   Modules|m_loi_t.f90
   ModulesCasier|m_clpluie_i.f90
   ModulesCasier|m_decoder_geom_casier_i.f90
@@ -105,7 +106,6 @@ files:
   Modules|m_index_variable_c.f90
   Modules|m_init_var_sortie_s.f90
   Modules|m_intersect_i.f90
-  Modules|m_user_t.f90
   Modules|m_singularite_t.f90
   Modules|m_singularite_rezo_i.f90
   Modules|m_sing10_i.f90
@@ -123,6 +123,7 @@ files:
   Modules|m_lec_geom_v3p0_i.f90
   Modules|m_lec_geom_i.f90
   Modules|m_lec_hydrau_i.f90
+  Modules|m_lec_user_i.f90
   Modules|m_lec_ligne_lido_i.f90
   Modules|m_opt2fort_i.f90
   Modules|m_lec_ligne_opt_i.f90
@@ -522,6 +523,7 @@ files:
   Pretrait|lec_geom_v2p0.f90
   Pretrait|lec_geom_v3p0.f90
   Pretrait|lec_hydrau.f90
+  Pretrait|lec_user.f90
   Pretrait|lec_ligne.f90
   Pretrait|lec_ligne_lido.f90
   Pretrait|lec_ligne_opt.f90

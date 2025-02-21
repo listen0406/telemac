@@ -49,23 +49,21 @@ end subroutine LEC_COMMASTRING_REAL_ARRAY
 
 
 
-subroutine LEC_USER( &
-   ! Resultats
-   Singularite       , & ! User defined singularity
-   Fichier           , & ! Fichier contenant la loi
-   impression_hydrau , & ! Flag d'impression de la loi
-   UniteListing      , & ! Unite logique fichier listing
-   Erreur              & ! Erreur
-       )
+subroutine LEC_USER(            &
+            User_Parameters   , & ! User Parameters
+            Fichier           , & ! Fichier contenant la loi
+            impression_hydrau , & ! Flag d'impression de la loi
+            UniteListing      , & ! Unite logique fichier listing
+            Erreur              & ! Erreur
+                )
 
 ! *********************************************************************
-! PROGICIEL : MASCARET       S. MANDELKERN
-!                            D. POIZAT
+! PROGICIEL : MASCARET       
 !
 ! VERSION : V8P4R0                EDF-CEREMA
 ! *********************************************************************
 !
-!  FONCTION : LECTURE DES FICHIERS DE DONNEES HYDRAULIQUE
+!  FONCTION : LECTURE DES FICHIERS DE DONNEES USER
 !  --------
 !
 !----------------------------------------------------------------------------
@@ -88,7 +86,6 @@ subroutine LEC_USER( &
 !============================= Declarations ============================
 use M_PRECISION
 use M_PARAMETRE_C
-use M_LOI_T               ! Definition du type LOI_T
 use M_ERREUR_T            ! Definition du type ERREUR_T
 use M_FICHIER_T           ! Definition du type FICHIER_T
 use M_MESSAGE_C           ! Definition des messages d'erreur
@@ -96,14 +93,13 @@ use M_CONSTANTES_CALCUL_C ! Constantes LIMNIGRAMME, HYDROGRAMME, etc.
 use M_TRAITER_ERREUR_I    ! Inteface generique de gestion des erreurs
 use M_LIRE_CHAINE_S       ! Lecture des lignes commentaires
 
-use M_SINGULARITE_T       ! Singularity
 use M_USER_T              ! Definition du type USER_T
 
 !.. Declarations explicites ..
 implicit none
 
 !.. Arguments ..
-type(SINGULARITE_T)          , intent(inout) :: Singularite
+type(USER_T)                 , intent(inout) :: User_Parameters
 type(FICHIER_T)              , intent(in   ) :: fichier
 logical                      , intent(in   ) :: impression_hydrau
 integer                      , intent(in   ) :: UniteListing
@@ -209,16 +205,16 @@ do itt = 0, nb_var
     if(type_var == 'RA') then
         ! Subroutine to get the string to array
 
-        call AddUserVar(Singularite(IB)%user, &
-                        name, 5, RArray)
+        call AddUserVar(User_Parameters, &
+                        name, 5, RArray = RArray)
 
     elseif(type_var == "R") then
        
-        call AddUserVar(Singularite(IB)%user, &
-                        name, 1, RArray(0))
+        call AddUserVar(User_Parameters, &
+                        name, 1, RValue =  RArray(0))
 
     endif
-
+end do
 
 
 

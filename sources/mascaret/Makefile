@@ -379,6 +379,8 @@ lec_geom_v3p0.o: Pretrait/lec_geom_v3p0.f90 m_precision.o m_parametre_c.o m_fich
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Pretrait/lec_geom_v3p0.f90
 lec_hydrau.o: Pretrait/lec_hydrau.f90 m_precision.o m_parametre_c.o m_loi_t.o m_erreur_t.o m_fichier_t.o m_message_c.o m_constantes_calcul_c.o m_traiter_erreur_i.o m_lire_chaine_s.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Pretrait/lec_hydrau.f90
+lec_user.o: Pretrait/lec_user.f90 m_precision.o m_parametre_c.o m_user_t.o m_erreur_t.o m_fichier_t.o m_message_c.o m_constantes_calcul_c.o m_traiter_erreur_i.o m_lire_chaine_s.o
+	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Pretrait/lec_user.f90
 lec_liaison.o: Casier/lec_liaison.f90 m_precision.o m_liaison_t.o m_erreur_t.o m_profil_t.o m_message_casier_c.o m_constantes_casier_c.o m_traiter_erreur_casier_i.o m_traiter_erreur_i.o m_abs_abs_s.o m_xindic_s.o m_xcas_s.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Casier/lec_liaison.f90
 lec_ligne.o: Pretrait/lec_ligne.f90 m_precision.o m_fichier_t.o m_erreur_t.o m_profil_t.o m_parametre_c.o m_message_c.o m_constantes_calcul_c.o m_lec_ligne_lido_i.o m_lec_ligne_opt_i.o m_interpolation_s.o m_abs_abs_s.o m_traiter_erreur_i.o
@@ -389,7 +391,7 @@ lec_ligne_lido.o: Pretrait/lec_ligne_lido.f90 m_precision.o m_parametre_c.o m_me
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Pretrait/lec_ligne_lido.f90
 lec_ligne_opt.o: Pretrait/lec_ligne_opt.f90 m_precision.o m_message_c.o m_parametre_c.o m_erreur_t.o m_fichier_t.o m_traiter_erreur_i.o m_lire_chaine_s.o m_opt2fort_i.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Pretrait/lec_ligne_opt.f90
-lec_loi.o: Pretrait/lec_loi.f90 m_precision.o m_erreur_t.o m_fichier_t.o m_loi_t.o m_message_c.o m_constantes_calcul_c.o m_traiter_erreur_i.o m_lec_hydrau_i.o m_xcas_s.o
+lec_loi.o: Pretrait/lec_loi.f90 m_precision.o m_erreur_t.o m_fichier_t.o m_loi_t.o m_message_c.o m_constantes_calcul_c.o m_traiter_erreur_i.o m_lec_hydrau_i.o m_lec_user_i.o m_xcas_s.o m_user_t.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Pretrait/lec_loi.f90
 lec_loi_interface.o: ./API/f90/lec_loi_interface.f90 m_precision.o m_erreur_t.o m_fichier_t.o m_loi_t.o m_message_c.o m_constantes_calcul_c.o m_traiter_erreur_i.o m_lec_hydrau_i.o m_xcas_s.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	./API/f90/lec_loi_interface.f90
@@ -801,6 +803,8 @@ m_lec_geom_v3p0_i.o: Modules/m_lec_geom_v3p0_i.f90 m_precision.o m_parametre_c.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Modules/m_lec_geom_v3p0_i.f90
 m_lec_hydrau_i.o: Modules/m_lec_hydrau_i.f90 m_precision.o m_parametre_c.o m_loi_t.o m_erreur_t.o m_fichier_t.o m_message_c.o m_constantes_calcul_c.o m_traiter_erreur_i.o m_lire_chaine_s.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Modules/m_lec_hydrau_i.f90
+m_lec_user_i.o: Modules/m_lec_user_i.f90 m_precision.o m_parametre_c.o m_user_t.o m_erreur_t.o m_fichier_t.o m_message_c.o m_constantes_calcul_c.o m_traiter_erreur_i.o m_lire_chaine_s.o
+	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Modules/m_lec_user_i.f90
 m_lec_liaison_i.o: ModulesCasier/m_lec_liaison_i.f90 m_precision.o m_liaison_t.o m_profil_t.o m_erreur_t.o m_message_casier_c.o m_constantes_casier_c.o m_traiter_erreur_casier_i.o m_traiter_erreur_i.o m_xindic_s.o m_xcas_s.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	ModulesCasier/m_lec_liaison_i.f90
 m_lec_ligne_i.o: Modules/m_lec_ligne_i.f90 m_precision.o m_fichier_t.o m_erreur_t.o m_profil_t.o m_parametre_c.o m_message_c.o m_constantes_calcul_c.o m_lec_ligne_lido_i.o m_lec_ligne_opt_i.o m_interpolation_s.o m_abs_abs_s.o m_traiter_erreur_i.o
@@ -811,7 +815,7 @@ m_lec_ligne_lido_i.o: Modules/m_lec_ligne_lido_i.f90 m_precision.o m_parametre_c
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Modules/m_lec_ligne_lido_i.f90
 m_lec_ligne_opt_i.o: Modules/m_lec_ligne_opt_i.f90 m_precision.o m_message_c.o m_parametre_c.o m_erreur_t.o m_fichier_t.o m_traiter_erreur_i.o m_lire_chaine_s.o m_opt2fort_i.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Modules/m_lec_ligne_opt_i.f90
-m_lec_loi_i.o: Modules/m_lec_loi_i.f90 m_precision.o m_erreur_t.o m_fichier_t.o m_loi_t.o m_message_c.o m_constantes_calcul_c.o m_traiter_erreur_i.o m_lec_hydrau_i.o m_xcas_s.o
+m_lec_loi_i.o: Modules/m_lec_loi_i.f90 m_precision.o m_erreur_t.o m_fichier_t.o m_loi_t.o m_message_c.o m_constantes_calcul_c.o m_traiter_erreur_i.o m_lec_hydrau_i.o m_xcas_s.o m_user_t.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Modules/m_lec_loi_i.f90
 m_lec_loi_interface_i.o: ModulesAPI/m_lec_loi_interface_i.f90 m_precision.o m_erreur_t.o m_fichier_t.o m_loi_t.o m_message_c.o m_constantes_calcul_c.o m_traiter_erreur_i.o m_lec_hydrau_i.o m_xcas_s.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	ModulesAPI/m_lec_loi_interface_i.f90
@@ -879,7 +883,7 @@ m_lire_chaine_s.o: Modules/m_lire_chaine_s.f90 m_fichier_t.o m_erreur_t.o m_mess
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Modules/m_lire_chaine_s.f90
 m_loi_conc_t.o: ModulesCourlis/m_loi_conc_t.f90 m_precision.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	ModulesCourlis/m_loi_conc_t.f90
-m_loi_t.o: Modules/m_loi_t.f90 m_precision.o
+m_loi_t.o: Modules/m_loi_t.f90 m_precision.o m_user_t.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Modules/m_loi_t.f90
 m_loi_tracer_t.o: ModulesTracer/m_loi_tracer_t.f90 m_precision.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	ModulesTracer/m_loi_tracer_t.f90
@@ -1337,6 +1341,8 @@ zbrent.o: Mascaret/zbrent.f90 m_precision.o m_erreur_t.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Mascaret/zbrent.f90
 ./lec_hydrau.f90: Pretrait/lec_hydrau.f90
 	cp Pretrait/lec_hydrau.f90 .
+./lec_user.f90: Pretrait/lec_user.f90
+	cp Pretrait/lec_user.f90 .
 ./m_abs_abs_s.f90: Modules/m_abs_abs_s.f90
 	cp Modules/m_abs_abs_s.f90 .
 ./convec_vf.f90: Courlis/convec_vf.f90
@@ -1683,6 +1689,8 @@ zbrent.o: Mascaret/zbrent.f90 m_precision.o m_erreur_t.o
 	cp PretraitCourlis/lecficloiconc.f90 .
 ./m_lec_hydrau_i.f90: Modules/m_lec_hydrau_i.f90
 	cp Modules/m_lec_hydrau_i.f90 .
+./m_lec_user_i.f90: Modules/m_lec_user_i.f90
+	cp Modules/m_lec_user_i.f90 .
 ./m_lec_geom_casier2_i.f90: ModulesCasier/m_lec_geom_casier2_i.f90
 	cp ModulesCasier/m_lec_geom_casier2_i.f90 .
 ./m_lec_reseau_i.f90: Modules/m_lec_reseau_i.f90

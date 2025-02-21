@@ -608,7 +608,7 @@ subroutine SOLVRO(                   &
                   IF(.not.associated(Singularite(IB)%PtZ)) allocate( Singularite(IB)%PtZ(Nb_point) , STAT = retour )
                ENDIF
                CALL FLUDEV   (                         &
-                     LULOC                           , &
+                     FLULOC                           , &
                      FLULOD                          , &
                      FLULOG                          , &
                      NSECD0                          , &
