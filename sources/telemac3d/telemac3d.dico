@@ -6194,10 +6194,10 @@ NIVEAU = 0
 AIDE =
 'Pour les profondeurs inferieures, la viscosite sera
 progressivement reduite. Voir le sous-programme
-\telfile{CLIP}.'
+\telfile{VISCLIP}.'
 AIDE1 =
 'Below the threshold, viscosity will be progressively
-cancelled. See \telfile{CLIP} subroutine.'
+cancelled. See \telfile{VISCLIP} subroutine.'
 /
 NOM = 'VALEUR MINIMALE POUR LA HAUTEUR'
 NOM1 = 'MINIMAL VALUE FOR DEPTH'
