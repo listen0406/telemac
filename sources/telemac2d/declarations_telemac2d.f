@@ -854,7 +854,7 @@
 !     09/10/2020: 53   output weirs discharge
 !     19/11/2020: 64   time series files
 !
-      INTEGER, PARAMETER :: MAXLU_T2D = 69
+      INTEGER, PARAMETER :: MAXLU_T2D = 72
 !
 !     GEOMETRY FILE NUMBER
 !
@@ -1028,6 +1028,18 @@
 !     FLUXLINE FILE NUMBER (NEW METHOD FOR CROSS SECTIONS)
 !
       INTEGER T2DFLX
+!
+!     SWMM STEERING FILE
+!
+      INTEGER T2DSWI
+!
+!     SWMM RESULT FILE
+!
+      INTEGER T2DSWO
+!
+!     SWMM REPORTING FILE
+!
+      INTEGER T2DSWR
 !
 !     NESTOR ACTION FILE
 !

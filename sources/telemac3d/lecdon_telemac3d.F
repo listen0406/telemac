@@ -426,6 +426,12 @@
           T3DSEC = I
         ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DSEO') THEN
           T3DSEO = I
+        ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DSWI') THEN   ! SWMM
+          T3DSWI = I
+        ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DSWO') THEN   ! SWMM
+          T3DSWO = I
+        ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DSWR') THEN   ! SWMM
+          T3DSWR = I
         ENDIF
       ENDDO
 !
@@ -2137,6 +2143,16 @@
         ENDDO
       ENDIF
 !
+!    ===========================================================
+!     SWMM STEERING FILE
+      T3D_FILES(T3DSWI)%NAME = MOTCAR( ADRESS(4,24) )
+!     SWMM RESULT FILE
+      T3D_FILES(T3DSWO)%NAME = MOTCAR( ADRESS(4,25) )
+!     SWMM REPORTING FILE
+      T3D_FILES(T3DSWR)%NAME = MOTCAR( ADRESS(4,26) )
+!
+!    ===========================================================
+!
 !-----------------------------------------------------------------------
 ! SEDIMENT - EX-LECSED.F
 !
@@ -2360,6 +2376,8 @@
 !
       MSKOBS    = ( T3D_FILES(T3DOBS)%NAME(1:1).NE.' ' )
      &       .AND.( T3D_FILES(T3DOGE)%NAME(1:1).NE.' ' )
+!
+      MSKOBS    = MSKOBS.OR.INCLUS(COUPLING,'SWMM')
 !
       IELMH = 11
 !
@@ -3468,7 +3486,36 @@
 !-----------------------------------------------------------------------
 194   FORMAT(/,80('+'),/,'FOLLOWING ERROR DETECTED: ',/)
 195   FORMAT(/,80('+'))
-
+!
+!-----------------------------------------------------------------------
+!
+!     FURTHER CHECKING COHERENCE IN SWMM SETUP
+!
+      IF( INCLUS(COUPLING,'SWMM') ) THEN
+!
+        IF( T3D_FILES(T3DSWI)%NAME(1:1).EQ.' ' ) THEN
+          WRITE(LU,*) ' '
+          WRITE(LU,*) 'I FOUND AN INCONSISTENCY IN YOUR SWMM SETUP:'
+          WRITE(LU,*) 'YOU ARE COUPLING WITH SWMM, YET NOT PROVIDING'
+          WRITE(LU,*) 'A SWMM STEERING FILE.'
+          WRITE(LU,*) 'I NEED AN INP FILE TO COUPLE TELEMAC AND SWMM.'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+!
+        IF( ( T3D_FILES(T3DSWO)%NAME(1:1).EQ.' ' ).OR.
+     &      ( T3D_FILES(T3DSWR)%NAME(1:1).EQ.' ' ) ) THEN
+          WRITE(LU,*) ' '
+          WRITE(LU,*) 'I FOUND AN INCONSISTENCY IN YOUR SWMM SETUP:'
+          WRITE(LU,*) 'YOU ARE COUPLING WITH SWMM, YET NOT PROVIDING'
+          WRITE(LU,*) 'A SWMM REPORT OR RESULT FILE.'
+          WRITE(LU,*) 'I NEED RPT/OUT FILES TO COUPLE TELEMAC AND SWMM.'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+!
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
       RETURN
