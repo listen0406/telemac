@@ -5,7 +5,7 @@
      &( FILOBS,FILOGE,FILOTS,FILOHY,MESH )
 !
 !***********************************************************************
-! TELEMAC-2D/3D   V9P0
+! TELEMAC-2D/3D   V9P1
 !***********************************************************************
 !
 !brief    Allocate all there is to do with obstacles, whether
@@ -26,7 +26,7 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        13/07/2024
-!+        V9P0
+!+        V9P1
 !+        Extending the use of obstacles from 2D to 3D.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -40,7 +40,7 @@
       USE BIEF_DEF, ONLY: BIEF_FILE, BIEF_MESH
       USE OBSTACLES
       USE OBS_GEOMETRY, ONLY: MSK_OBS_ID,MSK_OBS_SIDE,MSK_OBS_WAVE,
-     &  MSK_OBS_ZERO,MSK_PND,OBS_PLY
+     &  MSK_OBS_ZERO,MSK_PND
       USE OBS_CONTROLS
 !
       IMPLICIT NONE

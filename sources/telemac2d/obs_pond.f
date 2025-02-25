@@ -3,23 +3,25 @@
 !                         ***************
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Module containing all subroutines to deal with
-!+        the specifics of a pond, defined as correspondance table
-!+        of a volume and a free surface level.
-!         The volume would increase or decrease according to
-!+        discharges in and out of the volume. Variations in tracers
-!+        would also be recorded.
+!+        the specifics of a pond.
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        13/07/2023
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
-!details
-!+
+!details  Ponds are defined as a correspondance table of a volume and
+!+          a free surface level.
+!         The volume would increase or decrease according to
+!+          discharges in and out of the volume. Variations in tracers
+!+          would also be recorded.
+!+        Ponds can either be reals (i.e. a polygon masking a part of
+!+          the mesh) or virtual (i.e. outside of the mesh, not liked
+!+          to a polygon).
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -74,7 +76,7 @@
      &( IFIC,J )
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Set a default value for all parameters defining the pond
@@ -84,7 +86,7 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        13/07/2023
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -279,7 +281,7 @@
      &( POND )
 !
 !**********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !**********************************************************************
 !
 !brief    Re-interpolate reference water level given SUNV and
@@ -287,7 +289,7 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        13/07/2023
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

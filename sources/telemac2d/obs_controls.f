@@ -3,7 +3,7 @@
 !                       *******************
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Module containing subroutines to do with controls read
@@ -11,14 +11,18 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        13/07/2024
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !+        This work was originally implemented with obstacles by the
 !+        same author.
 !
 !details
-!+
-!+
+!+       Control locations are provided by the user to extract
+!+         hydraulique information from a user-given location in the
+!+         domain, so that it can be used to control the parameter of
+!+         of an obstacle.
+!+       For instance, you can vary the crest hight of a weir depending
+!+         on the water level somewhere upstream of the weir.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -68,10 +72,10 @@
                      SUBROUTINE READ_FIC_OBS_CONTROLS
 !                    ********************************
 !
-     &( IFIC,F )
+     &( IFIC,FIC )
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Reads user controls to obstacle operations from ASCII files.
@@ -81,12 +85,12 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IFIC    |-->| UNIT DEFINING FILE OF CONTROLS
-!| F       |<->| THE FILE STRUCTURE FOR FUTURE USES
+!| FIC     |<->| THE FILE STRUCTURE FOR FUTURE USES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
@@ -94,7 +98,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,                INTENT(IN) :: IFIC
-      TYPE(OBS_FILECTRLS), INTENT(INOUT) :: F
+      TYPE(OBS_FILECTRLS), INTENT(INOUT) :: FIC
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -104,12 +108,12 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(.NOT.F%DEJA) THEN
+      IF(.NOT.FIC%DEJA) THEN
 !
-      F%NCOL = 0
-      F%NROW = 0
-      F%IFIC = IFIC ! FOR THE FUN OF IT
-      F%DEJA = .TRUE.
+      FIC%NCOL = 0
+      FIC%NROW = 0
+      FIC%IFIC = IFIC ! FOR THE FUN OF IT
+      FIC%DEJA = .TRUE.
 !
 !     _________________________________________________________________
 !     COUNT COLUMNS AND ROWS FOR MEMORY ALLOCATION
@@ -134,7 +138,7 @@
      &         INDEX(STRING(K1:K4+2), CHAR(9))) + K1-1
 !     STRIP TO THE END OF THE FIRST KEYWORD
       K1 = VERIFY(STRING(K0:K4), ' ') + K0-1
-      F%NCOL = F%NCOL + 1
+      FIC%NCOL = FIC%NCOL + 1
       IF(K1.LT.K4) GOTO 101
 !     _________________________________________________________________
 !     DUMMY READ OF UNITS
@@ -151,11 +155,11 @@
       ELSEIF(STRING(K1:K1).EQ.'#') THEN
         GO TO 102
       ENDIF
-      F%NROW = F%NROW + 1
+      FIC%NROW = FIC%NROW + 1
 !
       GOTO 102
  103  CONTINUE
-      IF(F%NROW.LE.1) THEN
+      IF(FIC%NROW.LE.1) THEN
         WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_CONTROLS'
         WRITE(LU,*) '    DEFINITION OF A TIME PROFILE REQUIRES'
         WRITE(LU,*) '    AT LEAST TWO TIME FRAMES '
@@ -164,12 +168,12 @@
       ENDIF
 !     _________________________________________________________________
 !     ALLOCATE
-      F%NCOL = F%NCOL - 1
-      ALLOCATE(F%CHOIX(F%NCOL))
-      ALLOCATE(F%DRIVE(F%NROW))
-      F%DRIVE = 0.D0
-      ALLOCATE(F%VALUES(F%NCOL,F%NROW))
-      F%VALUES = 0.D0
+      FIC%NCOL = FIC%NCOL - 1
+      ALLOCATE(FIC%CHOIX(FIC%NCOL))
+      ALLOCATE(FIC%DRIVE(FIC%NROW))
+      FIC%DRIVE = 0.D0
+      ALLOCATE(FIC%VALUES(FIC%NCOL,FIC%NROW))
+      FIC%VALUES = 0.D0
 !
       REWIND(IFIC)
 !     _________________________________________________________________
@@ -202,7 +206,7 @@
 !     STRIP TO THE END OF THE FIRST KEYWORD
       K2 = VERIFY(STRING(K0:K4), ' ') + K0-1
       I = I + 1
-      F%CHOIX(I)(1:) = STRING(K1:K0-1)
+      FIC%CHOIX(I)(1:) = STRING(K1:K0-1)
       IF(K2.LT.K4) GOTO 201
 !     _________________________________________________________________
 !     DUMMY READ OF UNITS
@@ -222,11 +226,11 @@
       ENDIF
       K4 = VERIFY(STRING, ' ', BACK=.TRUE.)
       J = J + 1
-      READ(STRING(K1:K4),*) F%DRIVE(J),(F%VALUES(I,J), I=1,F%NCOL)
+      READ(STRING(K1:K4),*) FIC%DRIVE(J),(FIC%VALUES(I,J), I=1,FIC%NCOL)
 !
       GOTO 202
  203  CONTINUE
-      F%IDR = 1
+      FIC%IDR = 1
 !
       ENDIF
 !
@@ -241,10 +245,10 @@
                        SUBROUTINE GET_OBS_CONTROLS
 !                      ***************************
 !
-     &( V,WHAT,DR,F )
+     &( VAR,WHAT,DR,FIC )
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Interpolate values read from either of the following 2 files:
@@ -253,14 +257,14 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| V       |-->| VALUE RETURNED
+!| VAR     |-->| VALUE RETURNED
 !| WHAT    |-->| VARIABLE'S HEADER NAME TO BE EXTRATED AND INTERPOLATED
 !| DR      |-->| CURRENT DRIVER REFERING TO THE FIRST COLUMN OF THE FILE
-!| F       |<->| THE FILE STRUCTURE OF THE OBJECT
+!| FIC     |<->| THE FILE STRUCTURE OF THE OBJECT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
@@ -269,8 +273,8 @@
 !
       CHARACTER(LEN=9),       INTENT(IN) :: WHAT
       DOUBLE PRECISION,       INTENT(IN) :: DR
-      DOUBLE PRECISION,       INTENT(INOUT) :: V
-      TYPE(OBS_FILECTRLS), INTENT(INOUT) :: F
+      DOUBLE PRECISION,       INTENT(INOUT) :: VAR
+      TYPE(OBS_FILECTRLS), INTENT(INOUT) :: FIC
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -282,17 +286,19 @@
 !     _________________________________________________________________
 !     LOOKING FOR MORE TIME
  300  CONTINUE
-      IF(DR.GE.F%DRIVE(F%IDR) .AND. DR.LT.F%DRIVE(F%IDR+1)) GOTO 301
-      F%IDR = F%IDR + 1
+      IF(DR.GE.FIC%DRIVE(FIC%IDR) .AND. DR.LT.FIC%DRIVE(FIC%IDR+1))
+     &  GOTO 301
+      FIC%IDR = FIC%IDR + 1
       GOTO 300
  301  CONTINUE
-      ALPHA = (DR-F%DRIVE(F%IDR))/(F%DRIVE(F%IDR+1)-F%DRIVE(F%IDR))
+      ALPHA = (DR-FIC%DRIVE(FIC%IDR)) /
+     &  (FIC%DRIVE(FIC%IDR+1)-FIC%DRIVE(FIC%IDR))
 !
 !     _________________________________________________________________
 !     LOOKING FOR MORE CHOICES
       I = 0
-      DO J=1,F%NCOL
-        IF(WHAT(1:9).EQ.F%CHOIX(J)(1:9)) I = J
+      DO J=1,FIC%NCOL
+        IF(WHAT(1:9).EQ.FIC%CHOIX(J)(1:9)) I = J
       ENDDO
       IF(I.EQ.0) THEN
         WRITE(LU,*) '/!\ ERROR IN SUBROUTINE GET_OBS_CONTROLS'
@@ -303,7 +309,8 @@
 !
 !     _________________________________________________________________
 !     INTERPOLATING VALUES
-      V = (1.D0-ALPHA)*F%VALUES(I,F%IDR) + ALPHA*F%VALUES(I,F%IDR+1)
+      VAR = (1.D0-ALPHA)*FIC%VALUES(I,FIC%IDR) +
+     &  ALPHA*FIC%VALUES(I,FIC%IDR+1)
 !
 !-----------------------------------------------------------------------
 !

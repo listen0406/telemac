@@ -3,7 +3,7 @@
 !                         ****************
 !
 !**********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !**********************************************************************
 !
 !brief    Module containing all subroutines to deal with the specifics
@@ -12,26 +12,26 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !+        This work is inspired from work done at HR Wallingford
 !+        by M.S. TURNBULL together with the author S.E. BOURBAN
 !
 !history  S.E. BOURBAN (EDF R&D) M.S. TURNBULL (HRW)
 !+        26/04/2023
-!+        V9P0
+!+        V9P1
 !+        Correction to OBSTACLES to work on a shared dataset
 !+        across all processors.
 !+        Restructuration of where is what
 !
 !history  S.E. BOURBAN (EDF R&D) M.S. TURNBULL (HRW)
 !+        20/06/2023
-!+        V9P0
+!+        V9P1
 !+        Adding control locations and linkages
 !
 !history  S.E. BOURBAN (EDF R&D) M.S. TURNBULL (HRW)
 !+        13/07/2023
-!+        V9P0
+!+        V9P1
 !+        Adding tracers amongst variables transported and allowing
 !+        the geometry file of ostacle the geometry file of ostacle
 !+        to define the reference height of the obstacle
@@ -39,7 +39,7 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        13/07/2024
-!+        V9P0
+!+        V9P1
 !+        Extending the use of obstacles from 2D to 3D.
 !
 !details
@@ -51,7 +51,7 @@
 !
       USE BIEF_DEF
       USE OBS_POND
-      USE OBS_GEOMETRY, ONLY : OBS_PLY,ALLOBS_GEOMERTY,
+      USE OBS_GEOMETRY, ONLY : OBS_PLY,ALLOBS_GEOMETRY,
      &  SET_OBS_SIDESWAY,SET_CTR_LOCATION,SET_LNK_RELATION,
      &  SET_OBS_PONDSWAY,SET_OBS_BLOCKAGE,SET_OBS_COUPLING,
      &  SET_OBS_SURROUND,SET_CTR_SURROUND,SET_LNK_SURROUND,
@@ -83,10 +83,10 @@
                         SUBROUTINE SET_OBS_VARIABLE
 !                       ***************************
 !
-     &( DT,H,U,V,T,Z,M )
+     &( H,U,V,T,Z,M )
 !
 !**********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !**********************************************************************
 !
 !brief    Copy the values of the local TELEMAC variables
@@ -98,7 +98,7 @@
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -114,7 +114,6 @@
 !
       IMPLICIT NONE
 !
-      DOUBLE PRECISION, INTENT(IN)  :: DT
       TYPE(BIEF_OBJ), INTENT(IN)    :: H,Z,U,V,T,M
 !
       INTEGER J
@@ -219,14 +218,14 @@
      &( SURF,MESH,NPLAN,NTRAC )
 !
 !**********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !**********************************************************************
 !
 !brief    Finalise the setup and the connections to PONDs.
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        11/11/2023
-!+        V9P0
+!+        V9P1
 !+        FIRST IMPLEMENTATION
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -610,7 +609,7 @@
      &( H,T,Z,IKLE,NELMAX,NPOIN,NPLAN,ENTET )
 !
 !**********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !**********************************************************************
 !
 !brief    Copy the values of the variables held by the obstacles,
@@ -620,7 +619,7 @@
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -713,7 +712,7 @@
      &( SMH,FU,FV,GRAV,NPOIN,AT,LT,DT,ENTET )
 !
 !**********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !**********************************************************************
 !
 !brief    Set the 1D flow transfer through the obstacles.
@@ -724,7 +723,7 @@
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -732,7 +731,7 @@
 !| FU       |<->| SOURCE TERM FOR THE U-MOMENTUM EQUATION
 !| FV       |<->| SOURCE TERM FOR THE V-MOMENTUM EQUATION
 !| GRAV     |-->| GRAVITATIONAL CONSTANT
-!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
 !| AT       |-->| CURRENT TIME IN SECONDS
 !| DT       |-->| TIME STEP IN SECONDS
 !| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
@@ -859,7 +858,7 @@
      &( TSCEXP,NPOIN,DT,HPROP,ENTET )
 !
 !**********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !**********************************************************************
 !
 !brief    Set the 1D tracer transfer through the obstacles.
@@ -870,12 +869,12 @@
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
-!+        V9P0
+!+        V9P1
 !+        FIRST IMPLEMENTATION
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| TSCEXP   |<->| SOURCE TERM FOR THE TRACER CONSERVATION EQUATION
-!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
 !| DT       |-->| TIME STEP IN SECONDS
 !| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
 !| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
@@ -991,7 +990,7 @@
      &( IFIC )
 !
 !**********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !**********************************************************************
 !
 !brief    Read the geometry of the obstacles, either defined as
@@ -999,7 +998,7 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1063,7 +1062,7 @@
 !     _________________________________________________________________
 !     ALLOCATING MEMORY
 !
-      CALL ALLOBS_GEOMERTY(NPOLY,NPOIN)
+      CALL ALLOBS_GEOMETRY(NPOLY,NPOIN)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -1167,7 +1166,7 @@
      &( IFIC )
 !
 !**********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !**********************************************************************
 !
 !brief    Set a default value for all parameters defining the obstacle
@@ -1176,7 +1175,7 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1592,7 +1591,7 @@
      &( MESH )
 !
 !**********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !**********************************************************************
 !
 !brief    Associate information about the TELEMAC MESH and the
@@ -1600,7 +1599,7 @@
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1754,14 +1753,14 @@
      &( BLOCKAGE,NELEM,AT,LT )
 !
 !**********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !**********************************************************************
 !
 !brief    Set the closure coefficient, either as MASK or POROUS
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1901,7 +1900,7 @@
      &( AT,LT )
 !
 !**********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !**********************************************************************
 !
 !brief    Set the physical or hydrodynamical state of the structure
@@ -2004,7 +2003,7 @@
      &( )
 !
 !**********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !**********************************************************************
 !
 !brief   Writes out geometrical information about the obstacle,
@@ -2013,7 +2012,7 @@
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

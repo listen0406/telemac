@@ -3,7 +3,7 @@
 !                         *****************
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Module containing all subroutines to deal with obstacles
@@ -12,7 +12,7 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !+        This work is inspired from work done at HRW by M.S. TURNBULL
 !+        together with S.E. BOURBAN
@@ -93,14 +93,14 @@
      &( AT,LT,GRAV,J,SL1,SL2,LD1,LD2 )
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Hydraulics' laws applicable to bridges.
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        20/06/2023
-!+        V9P0
+!+        V9P1
 !+        Initial implementation. Empirical formulations to be added.
 !
 !reference
@@ -206,7 +206,7 @@
      &( IFIC,J )
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Set a default value for all parameters defining the obstacle
@@ -216,7 +216,7 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -370,7 +370,7 @@
      &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,DT,NPOIN,ENTET )
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief   Set the 1D flow transfer through all PAIRs, calling on
@@ -378,7 +378,7 @@
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -391,7 +391,7 @@
 !| AT       |-->| CURRENT TIME IN SECONDS
 !| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
 !| DT       |-->| TIME STEP IN SECONDS
-!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
 !| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -464,7 +464,7 @@
      &( GEO,VAR,TSCEXP,DT,HPROP,NPOIN,ENTET )
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Set the 1D tracer transfer through all PAIRs, given a
@@ -472,7 +472,7 @@
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -481,7 +481,7 @@
 !| TSCEXP   |<->| SOURCE TERM FOR THE TRACER CONSERVATION EQUATION
 !| DT       |-->| TIME STEP IN SECONDS
 !| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
-!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
 !| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

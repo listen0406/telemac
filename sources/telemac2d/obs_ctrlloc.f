@@ -3,7 +3,7 @@
 !                       ******************
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Module containing all subroutines to deal with
@@ -12,7 +12,7 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        20/06/2023
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !details
@@ -71,7 +71,7 @@
      &( IFIC,J )
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Set a default value for all parameters defining the location
@@ -81,7 +81,7 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

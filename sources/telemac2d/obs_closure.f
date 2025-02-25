@@ -3,7 +3,7 @@
 !                         ******************
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Module containing all subroutines to deal with obstacles
@@ -12,7 +12,7 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !+        This work is inspired from work done at HRW by M.S. TURNBULL
 !+        together with S.E. BOURBAN
@@ -82,7 +82,7 @@
      &( IFIC,J )
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Set a default value for all parameters defining the obstacle
@@ -92,7 +92,7 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

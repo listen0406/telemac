@@ -1,0 +1,212 @@
+
+%-------------------------------------------------------------------------------
+%	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
+%-------------------------------------------------------------------------------
+\documentclass[Telemac2D]{../../../../documentation/data/TelemacDoc}
+% Default font size and left-justified equations
+%\documentclass[Telemac2D,french]{TelemacDoc} % Default font size and
+%left-justified equations in french
+\begin{document}
+	\let\cleardoublepage\clearpage
+
+
+\chapter{Tidal application to obstacles (obs\_closures) }
+\section{Purpose}
+The purpose of this test case is to illustrate the use of the two types of
+closures (obstacles), on the basis of the tidal Mersey Estuary case.
+\begin{itemize}
+\item passing closure, based on a porosity value
+\item blocking closure, based on a masking of elements
+\end{itemize}
+
+\subsection{Approach}
+This case simulates the flooding and ebbing of the Mersey Estuary on the
+west coast of the UK. Tide hydrodynamics in this area is complex, with
+large tidal range (up to 9~m on spring tide), extensive intertidal areas
+with an upper reach ebbing for a large proportion of the tidal period,
+followed by a quick flood.\\
+
+A sinusoidal water elevation is prescribed at the maritime open boundary
+to simulate a mean spring tide wave. The river discharge is neglected at
+the upstream end of the model.\\
+
+Barrages, either delineating an encroached lagoon on the side of the estuary,
+or an transverse structure across the estuary are modelled and changes in
+water level monitored in those areas.
+
+\section{Description}
+
+\subsection{Geometry and mesh}
+The size of the domain is around 40~km $\times$ 33~km.
+The initial water depth at rest is about 9.2~m.
+The mesh is dense throughout the estuary and at the mouth.
+\begin{itemize}
+\item 4,490 triangular elements,
+\item 2,429 nodes,
+\item Maximum size range: from 200 to 1,500~m.
+\end{itemize}
+
+The mesh is shown in Figures \ref{fig:mersey:Mesh} highlighting also the
+location of the open boundary conditions (in orange).
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.9\textwidth]}{../img/Mesh.png}
+	\caption{2D-mesh of the mersey case.}\label{fig:mersey:Mesh}
+\end{figure}
+
+The bathymetry of the model shown in \ref{fig:mersey:Obstacle}. Two obstacles
+(barrages) have been added to the original simulation and their locations is
+also shown in green and blue.
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=.9\textwidth]}{../img/Obstacles.png}
+  \caption{Bathymetry of the mersey case.}\label{fig:mersey:Obstacles}
+\end{figure}
+
+\subsection{Obstacles}
+The characteristics of the two barrages are provided through the control file
+\telfile{obs-mersey.ctr}, as follows:\\
+
+\begin{lstlisting}[language=bash, basicstyle={\small\ttfamily},
+	commentstyle=\color{EdfGreen}]
+	#____________________________________________________
+    #
+    #   TEST THE IMPLEMENTATION OF THE MODULE: OBSTACLES
+    #
+     NUMBER OF OBSTACLES DEFINED AS CLOSURES :     2
+    #
+     NAME OF THE CLOSURE   =    BARRAGE 1
+     TYPE OF IMPLEMENTATION = 1
+     NAME OF THE CLOSURE   :    BARRAGE 2
+     TYPE OF IMPLEMENTATION : 2
+     POROSITY OF THE OBSTACLE = 0.1
+	#____________________________________________________
+\end{lstlisting}
+
+\space\
+
+The keyword "TYPE OF IMPLEMENTATION" set whether the barrage is letting the tide
+pass (albeit through a "POROSITY" value of $0.1$), "BARRAGE 2", or whether the
+obstacle is blocking the flow, "BARRAGE 1".
+
+The geometrical definitions of the barrages are defined in the following Blue~Kenue i2s file, \telfile{obs-mersey.i2s}.\\
+
+\begin{lstlisting}[language=bash, basicstyle={\small\ttfamily},
+	commentstyle=\color{EdfGreen}]
+	#######################################################
+	:FileType i2s  ASCII  EnSim 1.0
+	:Application              BlueKenue
+	:Version                  3.5.1
+	:WrittenBy                S.E.BOURBAN
+	:CreationDate             Tue, Jul 13, 2021 10:23 AM
+	#
+	#-----------------------------------------------------
+	:Name  walls-mersey
+	#
+	:AttributeUnits 1 m
+	:AttributeUnits 2 text
+	:EndHeader
+	7 300  "BARRAGE 2"
+	347576.399096 381283.921008
+	347567.294310 380610.166879
+	347603.713452 380063.879747
+	347712.970879 379563.116543
+	347804.018734 379089.667696
+	347904.171375 378579.799706
+	348058.952729 377960.674290
+	5 600  "BARRAGE 1"
+	339971.209047 377646.253084
+	340737.698554 378374.418116
+	341657.485962 378527.716017
+	342960.518124 377876.199936
+	343956.954484 376803.114627
+\end{lstlisting}
+
+\space\
+
+One should note that the thickness of each barrage differs from one another,
+for no particular reason if only for testing purposes.
+
+\subsection{Initial and Boundary Conditions}
+The boundary conditions are as follows:
+\begin{itemize}
+	\item Tidal domain entrance $\dsp SL =
+	5.15+4.05\cos(\frac{\pi}{2}\frac{t}{44700})$,
+	\item Lateral boundaries: solid walls with slip condition.
+\end{itemize}
+At the start of te simulation, $t=0$, the water at the tidal boundary is
+computed at $SL = 9.2~m$, which is consistent with the initial conditions.
+
+\subsection{Physical parameters}
+The Strickler formula is used with a friction coefficient = 50~m$^{1/3}$/s.
+
+The model of turbulence is assumed of a constant viscosity with a velocity
+diffusivity equal to 0.2~m$^2$/s.
+
+\subsection{Numerical parameters}
+Type of advection:
+\begin{itemize}
+\item Methods of characteristics on velocities (scheme \#1),
+\item Conservative + modified SUPG on depth (mandatory scheme).
+\end{itemize}
+The type of element is linear triangle (P1) for $h$ and quasi bubble triangle
+for velocities.
+\begin{itemize}
+\item Implicitation for depth and velocities = 0.6,
+\item Solver: Conjugate gradient on a normal equation with solver accuracy = 10$^{-3}$,
+\item \telkey{BOTTOM SMOOTHINGS} = 1,
+\item Time step = 50~s,
+\item Simulation duration = 44,700~s (a little bit more than 12~h and a half).
+\end{itemize}
+
+\section{Results}
+The total volume lost is 0.2 $\times$ 10$^{-2}$~m$^3$, in comparison to the
+initial volume in the domain (0.289417x10$^{10}$~m$^3$ ).
+The error represents 7 $\times$ 10$^{-13}$ which is the machine precision.
+The final balance of water volume is excellent.
+
+Figure \ref{fig:mersey:TimeSeries} shows the evolution of the free surface
+elevation at three different locations:
+\begin{itemize}
+\item at the open boundary ('sea tide' in blue), where the tide is harmonic and symmetric to the mean sea level,
+\item inside "BARRAGE 1" (in red), modelling a complete closure, and therefore with a free surface remaining still at $SL = 9.2~m$,
+\item upstream of "BARRAGE 2" (in green), modelling a porous barrier in the estuary, where the tide range is largely diminished but still varying with every tides.
+\end{itemize}
+These distinct behaviours of the free surface elevation are as expected and demonstrate the usability of the obstacles in this context.
+
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=.9\textwidth]}{../img/TimeSeries.png}
+ \caption{Free surface at points (316674;400566), (341439;377694),
+ and (348803;380109).}
+ \label{fig:mersey:TimeSeries}
+\end{figure}
+
+Figure \ref{fig:mersey:VelocityEbb} and \ref{fig:mersey:VelocityFlood} show the
+velocity fields at the ebb and flood, when the velocities are maximum.
+There is an acceleration of the flow induced by the narrowing of the river.
+
+These also show the effect of the obstacles in the resulting currents. The area
+behind the "BARRAGE 1" remains still, and the currents upstream of the
+"BARRAGE 2" are greatly diminished, which is as expected.
+
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=.9\textwidth]}{../img/VelocityEbb.png}
+ \caption{Velocity at $t$ = 11,200~s.}
+ \label{fig:mersey:VelocityEbb}
+\end{figure}
+
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=.9\textwidth]}{../img/VelocityFlood.png}
+ \caption{Velocity at $t$ = 40,000~s.}
+ \label{fig:mersey:VelocityFlood}
+\end{figure}
+
+\section{Conclusion}
+\telemac{2D} is capable interpreting the control parameters and the geometries obstacles, simply defined with keywords and geographic information, and of
+simulating the behaviour of these hydraulic structures whether closed or porous
+barriers.
+
+\end{document}

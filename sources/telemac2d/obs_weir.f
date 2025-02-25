@@ -3,7 +3,7 @@
 !                         ***************
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Module containing all subroutines to deal with
@@ -13,14 +13,14 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !+        This work is inspired from work done at HRW by M.S. TURNBULL
 !+        together with S.E. BOURBAN
 !
 !history  S.E. BOURBAN (EDF R&D) M.S. TURNBULL (HRW)
 !+        26/04/2023
-!+        V9P0
+!+        V9P1
 !+        Correction to GET_WEI_FLOWRATE to work on a shared dataset
 !+        across all processors.
 !+        Repatriation of specific hydraulics' laws within their
@@ -29,22 +29,22 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        13/07/2024
-!+        V9P0
+!+        V9P1
 !+        Correction to GET_WEI_TRACRATE to work with mates.
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        13/07/2024
-!+        V9P0
+!+        V9P1
 !+        Allowing for pond-to-pond connectivity
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        13/07/2024
-!+        V9P0
+!+        V9P1
 !+        Extending the use of obstacles from 2D to 3D.
 !
 !history  S.E. BOURBAN (EDF R&D), S. SMOLDERS (Flanders Hydraulics)
 !+        21/08/2024
-!+        V9P0
+!+        V9P1
 !+        Wave-spotting to mimic mesh resolution-dependent thickness
 !
 !details
@@ -117,14 +117,14 @@
      &( AT,LT,GRAV,J,YP,SL1,SL2,LD1,LD2 )
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Hydraulics' laws applicable to weirs.
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !+        This work is inspired from work done at HRW by M.S. TURNBULL
 !+        together with S.E. BOURBAN
@@ -333,7 +333,7 @@
      &( IFIC,J )
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Set a default value for all parameters defining the obstacle
@@ -343,7 +343,7 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -506,7 +506,7 @@
      &( GEO,VAR,SMH,FU,FV,GRAV,AT,LT,DT,NPOIN,ENTET )
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Set the 1D flow transfer through all PAIRs, calling on
@@ -514,12 +514,12 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        01/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !history  S.E. BOURBAN (EDF R&D), S. SMOLDERS (Flanders Hydraulics)
 !+        21/08/2024
-!+        V9P0
+!+        V9P1
 !+        Correction to allow tracers to combine at the same places.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -532,7 +532,7 @@
 !| AT       |-->| CURRENT TIME IN SECONDS
 !| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
 !| DT       |-->| TIME STEP IN SECONDS
-!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
 !| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -695,7 +695,7 @@
      &( GEO,VAR,TSCEXP,DT,HPROP,NPOIN,ENTET )
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief    Set the 1D tracer transfer through all PAIRs, given a
@@ -703,12 +703,12 @@
 !
 !history  S.E.BOURBAN (EDF R&D)
 !+        02/02/2021
-!+        V9P0
+!+        V9P1
 !+        Initial implementation.
 !
 !history  S.E. BOURBAN (EDF R&D), S. SMOLDERS (Flanders Hydraulics)
 !+        21/08/2024
-!+        V9P0
+!+        V9P1
 !+        Correction to allow tracers to combine at the same places.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -717,7 +717,7 @@
 !| TSCEXP   |<->| SOURCE TERM FOR THE TRACER CONSERVATION EQUATION
 !| DT       |-->| TIME STEP IN SECONDS
 !| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
-!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
 !| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -792,97 +792,124 @@
           ENDDO
         ELSEIF(PD.EQ.0) THEN
 !       > DOWNSTREAM IS A POND
-          DO ITRAC=1,VAR%NTRAC
-            DO JPOIN=1,GEO%MATES(IPU)%DIMS
-              IMATE = GEO%MATES(IPU)%S(JPOIN)
-              IF(VAR%NPLAN.EQ.1 .OR. VAR%H(IMATE).LT.1.D-13) THEN
-                TIK = VAR%T(ITRAC,IMATE,1)
-              ELSE
-                TIK = 0.D0
-                DO IPLAN = 1,VAR%NPLAN-1
-                  TIK = TIK +
+          IPU = 0
+          DO K=1,GEO%NMATES
+            IF(GEO%MATES(K)%PM.EQ.PU) IPU = K
+          ENDDO
+          IF( IPU.NE.0 ) THEN
+            DO ITRAC=1,VAR%NTRAC
+              DO JPOIN=1,GEO%MATES(IPU)%DIMS
+                IMATE = GEO%MATES(IPU)%S(JPOIN)
+                IF(VAR%NPLAN.EQ.1 .OR. VAR%H(IMATE).LT.1.D-13) THEN
+                  TIK = VAR%T(ITRAC,IMATE,1)
+                ELSE
+                  TIK = 0.D0
+                  DO IPLAN = 1,VAR%NPLAN-1
+                    TIK = TIK +
      &      ( VAR%T(ITRAC,IMATE,IPLAN+1) + VAR%T(ITRAC,IMATE,IPLAN) )*
      &      ( VAR%Z(IMATE,IPLAN+1) - VAR%Z(IMATE,IPLAN) )
-                ENDDO
-                TIK = 0.5D0 * TIK / MAX(1.D-13,
-     &            (VAR%Z(IMATE,VAR%NPLAN)-VAR%Z(IMATE,1)))
-              ENDIF
-              OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) =
-     &          OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) +
-     &          TIK*ABS(QIJ)*DT * GEO%SURFAC(IMATE)/GEO%MATES(IPU)%SUMA
+                  ENDDO
+                  TIK = 0.5D0 * TIK / MAX(1.D-13,
+     &              (VAR%Z(IMATE,VAR%NPLAN)-VAR%Z(IMATE,1)))
+                ENDIF
+                OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) =
+     &            OBS_PND(GEO%PONDID(IB))%SUMT(ITRAC) +
+     &            TIK*ABS(QIJ)*DT * GEO%SURFAC(IMATE) /
+     &            GEO%MATES(IPU)%SUMA
+              ENDDO
             ENDDO
-          ENDDO
+          ENDIF
         ELSEIF(PU.EQ.0) THEN
 !       > DOWNSTREAM IS NOT POND BUT UPSTREAM IS
-          DO ITRAC=1,VAR%NTRAC
-            TSCEXP%ADR(ITRAC)%P%TYPR='Q'
-            TIJ = OBS_PND(GEO%PONDID(IA))%T(ITRAC)
-!           > APPLIES THE CONCENTRATION COMING OUT OF THE PAIR
-            DO JPOIN=1,GEO%MATES(IPD)%DIMS
-              IMATE = GEO%MATES(IPD)%S(JPOIN)
-              IF(GEO%IPID(IMATE).EQ.IPID) THEN
-                IF(VAR%NPLAN.EQ.1) THEN
-                  KPOIN = GEO%IPOIN(IMATE)
-                  TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &              TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ
-     &              * ABS(QIJ) / GEO%SOURCQ(IMATE)
-                ELSE
-                  DO IPLAN=1,VAR%NPLAN
-                    KPOIN = GEO%IPOIN(IMATE) + (IPLAN-1)*VAR%MPOIN
-                    TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &                TSCEXP%ADR(ITRAC)%P%R(KPOIN) +
-     &                (TIJ-VAR%T(ITRAC,IMATE,IPLAN)) *
-     &                ABS(QIJ) / VAR%M(IMATE) *
-     &                GEO%SURFAC(IMATE)/GEO%MATES(IPD)%SUMA
-                  ENDDO
-                ENDIF
-              ENDIF
-            ENDDO
+          IPD = 0
+          DO K=1,GEO%NMATES
+            IF(GEO%MATES(K)%PM.EQ.PD) IPD = K
           ENDDO
+          IF( IPD.NE.0 ) THEN
+            DO ITRAC=1,VAR%NTRAC
+              TSCEXP%ADR(ITRAC)%P%TYPR='Q'
+              TIJ = OBS_PND(GEO%PONDID(IA))%T(ITRAC)
+!             > APPLIES THE CONCENTRATION COMING OUT OF THE PAIR
+              DO JPOIN=1,GEO%MATES(IPD)%DIMS
+                IMATE = GEO%MATES(IPD)%S(JPOIN)
+                IF(GEO%IPID(IMATE).EQ.IPID) THEN
+                  IF(VAR%NPLAN.EQ.1) THEN
+                    KPOIN = GEO%IPOIN(IMATE)
+                    TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &                TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ
+     &                * ABS(QIJ) / GEO%SOURCQ(IMATE)
+                  ELSE
+                    DO IPLAN=1,VAR%NPLAN
+                      KPOIN = GEO%IPOIN(IMATE) + (IPLAN-1)*VAR%MPOIN
+                      TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &                  TSCEXP%ADR(ITRAC)%P%R(KPOIN) +
+     &                  (TIJ-VAR%T(ITRAC,IMATE,IPLAN)) *
+     &                  ABS(QIJ) / VAR%M(IMATE) *
+     &                  GEO%SURFAC(IMATE)/GEO%MATES(IPD)%SUMA
+                    ENDDO
+                  ENDIF
+                ENDIF
+              ENDDO
+            ENDDO
+          ENDIF
         ELSE
 !         > NEITHER DOWNSTREAM NOR UPSTREAM ARE PONDS
-          DO ITRAC=1,VAR%NTRAC
-!           > COMPUTES THE CONCENTRATION ENTERING THE PAIR
-            TSCEXP%ADR(ITRAC)%P%TYPR='Q'
-            TIJ = 0.D0
-            DO JPOIN=1,GEO%MATES(IPU)%DIMS
-              IMATE = GEO%MATES(IPU)%S(JPOIN)
-              IF(VAR%NPLAN.EQ.1 .OR. VAR%H(IMATE).LT.1.D-13) THEN
-                TIK = VAR%T(ITRAC,IMATE,1)
-              ELSE
-                TIK = 0.D0
-                DO IPLAN=1,VAR%NPLAN-1
-                  TIK = TIK +
+          IPU = 0
+          IPD = 0
+          DO K=1,GEO%NMATES
+            IF(GEO%MATES(K)%PM.EQ.PU) IPU = K
+            IF(GEO%MATES(K)%PM.EQ.PD) IPD = K
+          ENDDO
+          IF( IPU*IPD.NE.0 ) THEN
+            DO ITRAC=1,VAR%NTRAC
+!             > COMPUTES THE CONCENTRATION ENTERING THE PAIR
+              TSCEXP%ADR(ITRAC)%P%TYPR='Q'
+              TIJ = 0.D0
+              DO JPOIN=1,GEO%MATES(IPU)%DIMS
+                IMATE = GEO%MATES(IPU)%S(JPOIN)
+                IF(VAR%NPLAN.EQ.1 .OR. VAR%H(IMATE).LT.1.D-13) THEN
+                  TIK = VAR%T(ITRAC,IMATE,1)
+                ELSE
+                  TIK = 0.D0
+                  DO IPLAN=1,VAR%NPLAN-1
+                    TIK = TIK +
      &      ( VAR%T(ITRAC,IMATE,IPLAN+1) + VAR%T(ITRAC,IMATE,IPLAN) )*
      &      ( VAR%Z(IMATE,IPLAN+1) - VAR%Z(IMATE,IPLAN) )
-                ENDDO
-                TIK = 0.5D0 * TIK / MAX(1.D-13,
-     &            (VAR%Z(IMATE,VAR%NPLAN)-VAR%Z(IMATE,1)))
-              ENDIF
-              TIJ = TIJ + TIK * GEO%SURFAC(IMATE)/GEO%MATES(IPU)%SUMA
-            ENDDO
-!           > APPLIES THE CONCENTRATION COMING OUT OF THE PAIR
-            DO JPOIN=1,GEO%MATES(IPD)%DIMS
-              IMATE = GEO%MATES(IPD)%S(JPOIN)
-              IF(GEO%IPID(IMATE).EQ.IPID) THEN
-                IF(VAR%NPLAN.EQ.1) THEN
-                  KPOIN = GEO%IPOIN(IMATE)
-                  TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &              TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ
-     &              * ABS(QIJ) / GEO%SOURCQ(IMATE)
-                ELSE
-                  DO IPLAN=1,VAR%NPLAN
-                    KPOIN = GEO%IPOIN(IMATE) + (IPLAN-1)*VAR%MPOIN
-                    TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
-     &                TSCEXP%ADR(ITRAC)%P%R(KPOIN) +
-     &                (TIJ-VAR%T(ITRAC,IMATE,IPLAN)) *
-     &                ABS(QIJ) / VAR%M(IMATE) *
-     &                GEO%SURFAC(IMATE)/GEO%MATES(IPD)%SUMA
                   ENDDO
+                  TIK = 0.5D0 * TIK / MAX(1.D-13,
+     &              (VAR%Z(IMATE,VAR%NPLAN)-VAR%Z(IMATE,1)))
                 ENDIF
-              ENDIF
+                TIJ = TIJ + TIK * GEO%SURFAC(IMATE)/GEO%MATES(IPU)%SUMA
+              ENDDO
+!             > APPLIES THE CONCENTRATION COMING OUT OF THE PAIR
+              DO JPOIN=1,GEO%MATES(IPD)%DIMS
+                IMATE = GEO%MATES(IPD)%S(JPOIN)
+                IF(GEO%IPID(IMATE).EQ.IPID) THEN
+                  IF(VAR%NPLAN.EQ.1) THEN
+                    KPOIN = GEO%IPOIN(IMATE)
+                    TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &                TSCEXP%ADR(ITRAC)%P%R(KPOIN) + TIJ
+     &                * ABS(QIJ) / GEO%SOURCQ(IMATE)
+                  ELSE
+                    DO IPLAN=1,VAR%NPLAN
+                      KPOIN = GEO%IPOIN(IMATE) + (IPLAN-1)*VAR%MPOIN
+                      TSCEXP%ADR(ITRAC)%P%R(KPOIN) =
+     &                  TSCEXP%ADR(ITRAC)%P%R(KPOIN) +
+     &                  (TIJ-VAR%T(ITRAC,IMATE,IPLAN)) *
+     &                  ABS(QIJ) / VAR%M(IMATE) *
+     &                  GEO%SURFAC(IMATE)/GEO%MATES(IPD)%SUMA
+                    ENDDO
+                  ENDIF
+                ENDIF
+              ENDDO
             ENDDO
-          ENDDO
+          ELSE
+      WRITE(LU,*) '/!\ ERROR IN SUBROUTINE GET_WEI_TRACRATE'
+      WRITE(LU,*) '    ONE OF THE PAIRED NODE DOES NOT SEEM TO BE'
+      WRITE(LU,*) '    ASSOCIATED WITH ANY MATES, NOT EVEN ITSELF'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
         ENDIF
 !     _________________________________________________________________
 !
@@ -913,7 +940,7 @@
      &( GEO,VAR,DT,HPROP,NPOIN,ENTET )
 !
 !***********************************************************************
-! BIEF   V9P0
+! BIEF   V9P1
 !***********************************************************************
 !
 !brief
@@ -928,7 +955,7 @@
 !| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
 !| DT       |-->| TIME STEP IN SECONDS
 !| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
-!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
 !| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

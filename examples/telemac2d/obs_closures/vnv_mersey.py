@@ -41,10 +41,9 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
 
-
     def _check_results(self):
         """
-        Post-treatment processes
+        Post-treatment comparisons
         """
 
         # Comparison with the last time frame of the reference file.
@@ -65,11 +64,10 @@ class VnvStudy(AbstractVnvStudy):
 
     def _post(self):
         """
-        Post-treatment processes
-        """
+        Post-treatment plotting
         """
         from postel.plot_vnv import vnv_plot2d, vnv_plot1d_history
-        # Getting files
+        
         res_vnv_1_t2dgeo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
         vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
         res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
@@ -91,38 +89,47 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(8, 5),
                    fig_name='img/Bathy')
 
-        # Plotting WATER DEPTH at 22350
-        vnv_plot2d('WATER DEPTH',
-                   res_vnv_1_t2dres,
-                   time=22350,
-                   cbar_label='Water depth (m)',
-                   fig_title='t = 22350 s',
-                   plot_mesh=True,
-                   filled_contours=True,
-                   vmin=0.05,
-                   vmax=24,
-                   nv=11,
-                   fig_size=(8, 5),
-                   fig_name='img/Water_depth22')
-
         # Plotting at points
         vnv_plot1d_history(\
                 'FREE SURFACE',
                 res_vnv_1_t2dres,
                 '',
-                points_labels=['1','2','3','4'],
-                points=[[318021,400340],[331444,395025],[337922,383132],[348256,380434]],
+                points_labels=['sea tide','inside closure','upstream porous'],
+                points=[[316674,400566],[341439,377694],[348803,380109]],
                 fig_size=(7, 5),
-                fig_name='img/timeserie',
+                fig_name='img/TimeSeries',
 #                fig_title='FREE SURFACE',
                 x_label='t (s) ',
                 y_label='Free surface (m)',
-                xlim=[0., 45000],
+                xlim=[0., 89100.],
                 ylim=[0, 10]
         )
+        
+        # Plotting VELOCITY at t = 11200 s
+        vnv_plot2d('VELOCITY',
+                   res_vnv_1_t2dres,
+                   time=11200,
+                   cbar_label='Velocity (m/s)',
+                   plot_mesh=True,
+                   cbar_priority='vector',
+                   colored_vectors=True,
+                   grid_resolution=[50, 50],
+                   fig_size=(8, 5),
+                   fig_name='img/VelocityEbb')
+
+        # Plotting VELOCITY at t = 40000 s
+        vnv_plot2d('VELOCITY',
+                   res_vnv_1_t2dres,
+                   time=40000,
+                   cbar_label='Velocity (m/s)',
+                   plot_mesh=True,
+                   cbar_priority='vector',
+                   colored_vectors=True,
+                   grid_resolution=[50, 50],
+                   fig_size=(8, 5),
+                   fig_name='img/VelocityFlood')
 
         # Closing files
         res_vnv_1_t2dgeo.close()
         res_vnv_1_t2dres.close()
 
-"""
