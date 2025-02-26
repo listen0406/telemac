@@ -267,7 +267,7 @@ fh.o: Mascaret/fh.f90 m_precision.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Mascaret/fh.f90
 fludev.o: Mascaret/fludev.f90 m_precision.o m_interpolation_s.o m_parametre_c.o m_erreur_t.o m_qsing_i.o m_erodev_i.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Mascaret/fludev.f90
-user_flu.o: Mascaret/user_flu.f90 m_precision.o m_interpolation_s.o m_parametre_c.o m_erreur_t.o m_singularite_t.o
+user_flu.o: Mascaret/user_flu.f90 m_precision.o m_interpolation_s.o m_parametre_c.o m_erreur_t.o m_singularite_t.o m_user_t.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Mascaret/user_flu.f90
 fluroe.o: Mascaret/fluroe.f90 m_precision.o m_erreur_t.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Mascaret/fluroe.f90
@@ -717,7 +717,7 @@ m_fichier_t.o: Modules/m_fichier_t.f90
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Modules/m_fichier_t.f90
 m_fludev_i.o: ModulesMascaret/m_fludev_i.f90 m_precision.o m_interpolation_s.o m_parametre_c.o m_erreur_t.o m_qsing_i.o m_erodev_i.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	ModulesMascaret/m_fludev_i.f90
-m_user_flu_i.o: ModulesMascaret/m_user_flu_i.f90 m_precision.o m_interpolation_s.o m_parametre_c.o m_erreur_t.o m_singularite_t.o
+m_user_flu_i.o: ModulesMascaret/m_user_flu_i.f90 m_precision.o m_interpolation_s.o m_parametre_c.o m_erreur_t.o m_singularite_t.o m_user_t.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	ModulesMascaret/m_user_flu_i.f90
 m_fluroe_i.o: ModulesMascaret/m_fluroe_i.f90 m_precision.o m_erreur_t.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	ModulesMascaret/m_fluroe_i.f90

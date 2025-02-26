@@ -93,6 +93,7 @@ module M_USER_FLU_I
    use M_PARAMETRE_C ! EPS3
    use M_ERREUR_T    ! Type ERREUR_T
    use M_SINGULARITE_T
+   use M_USER_T
 
    !.. Declarations explicites ..
    !-----------------------------

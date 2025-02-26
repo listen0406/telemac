@@ -15,40 +15,6 @@
 !   You should have received a copy of the GNU General Public License
 !   along with MASCARET.  If not, see <http://www.gnu.org/licenses/>
 !
-
-subroutine LEC_COMMASTRING_REAL_ARRAY(Value,String)
-
-    implicit none
-    integer :: pos_comma, count, i, start
-    character(len=256) :: String, substring
-    real, allocatable :: Value(:)
-
-    
-    count = 1  ! At least one value exists
-    do while (index(String, ',') > 0)
-        String = String(index(String, ',')+1:)
-        count = count + 1
-    end do
-    allocate(Value(count))
-
-    ! split
-    start = 1
-    do i = 1, count
-        pos_comma = index(String(start:), ',')  ! position of comma
-    if (pos_comma == 0) then
-        substring = String(start:)  ! last element
-    else
-        substring = String(start:start + pos_comma - 2)  ! extract content before comma
-    end if
-    read(substring, *) Value(i)  ! convert the content to real
-    if (pos_comma == 0) exit
-    start = start + pos_comma  ! update the start position
-    end do
-    
-end subroutine LEC_COMMASTRING_REAL_ARRAY
-
-
-
 subroutine LEC_USER(            &
             User_Parameters   , & ! User Parameters
             Fichier           , & ! Fichier contenant la loi
@@ -88,12 +54,13 @@ use M_PRECISION
 use M_PARAMETRE_C
 use M_ERREUR_T            ! Definition du type ERREUR_T
 use M_FICHIER_T           ! Definition du type FICHIER_T
+use M_USER_T              ! Definition du type USER_T
 use M_MESSAGE_C           ! Definition des messages d'erreur
 use M_CONSTANTES_CALCUL_C ! Constantes LIMNIGRAMME, HYDROGRAMME, etc.
 use M_TRAITER_ERREUR_I    ! Inteface generique de gestion des erreurs
 use M_LIRE_CHAINE_S       ! Lecture des lignes commentaires
 
-use M_USER_T              ! Definition du type USER_T
+
 
 !.. Declarations explicites ..
 implicit none
@@ -104,122 +71,161 @@ type(FICHIER_T)              , intent(in   ) :: fichier
 logical                      , intent(in   ) :: impression_hydrau
 integer                      , intent(in   ) :: UniteListing
 type(ERREUR_T) ,               intent(inout) :: Erreur
+
 !.. Constantes ..
 ! Chaine caractere pour identifier les lignes de commentaire
 ! dans l'en-tete du fichier
 character(1), parameter :: CHAINE_COMMENTAIRE = '#'
-integer     , parameter :: LEN_CHAINE = 80
+integer     , parameter :: LEN_CHAINE = 256
 
 !.. Variables locales ..
-integer               :: ul           ! Unite logique du fichier
-integer               :: retour       ! Code de retour de la fonction read
-character(LEN_CHAINE) :: chaine       ! Chaine contenant une ligne du fichier
-character(len=256)    :: value_string
-character(len=30)     :: varname, type_var
+integer                                 :: ul           ! Unite logique du fichier
+integer                                 :: retour       ! Code de retour de la fonction read
+character(LEN_CHAINE)                   :: chaine       ! Chaine contenant une ligne du fichier
+character(len=100)                      :: VarName
+integer                                 :: VarType  
+character(len=256)                      :: VarValue
+integer                                 :: colon_pos, eq_pos
+real(DOUBLE)                            :: RValue
+integer                                 :: IValue
+logical                                 :: LValue
+character(len=100)                      :: SValue
+real(DOUBLE), dimension(:), allocatable :: RArray
+integer     , dimension(:), allocatable :: IArray
+integer                                 :: n, i, ios
 
-integer                    :: nb_var, pos_colon, pos_equal, itt
-real(DOUBLE), allocatable  :: RArray(:)   ! array of real number
 
 !============================ Commentaires ============================
 ! Description du fichier lu :
 !----------------------------
 ! Toute ligne de commentaire commence par le caractere "#"
 !
-!
 !    Exemple :
-!
-!   R :Qout    =  0.
-!   R :ZT      =  57.0
-!   R :ZREG    =  57.0
-!   RA:ZDISC   =  57.0,57.13,57.55,57.76
+!   # commentaire
+!   R : Qout    =  0.
+!   R : ZT      =  57.0
+!   R : ZREG    =  57.0
+!   I : NREG    =  1
+!   RA: ZDISC   =  57.0,57.13,57.55,57.76
 !    ...
 !============================ Instructions ==============================
 
 Erreur%Numero      = 0
 retour = 0
-!arbredappel_old    = trim(!Erreur%arbredappel)
-!Erreur%arbredappel = trim(!Erreur%arbredappel)//'=>LEC_HYDRAU'
 
-! ===============================================================
-! Premiere lecture du fichier afin de connaitre le nombre de lois
-! ===============================================================
-! et de deceler les erreurs
-! ===============================================================
-! Ouverture du fichier a lire
 ! ---------------------------
-! open(unit=fichier%Unite, file=fichier%Nom, access='SEQUENTIAL', &
-! action='READ'      , form='FORMATTED' , iostat=RETOUR    , &
-! position='rewind'  , status='OLD'     )
-! if( RETOUR /= 0 ) then
-! Erreur%Numero = 3
-! Erreur%ft   = err_3
-! Erreur%ft_c = err_3c
-! call TRAITER_ERREUR  (Erreur, fichier%Nom)
-! return
-! end if
+! Opening the file to be read
+! ---------------------------
 
-! ul = fichier%Unite
+open(unit=fichier%Unite, file=fichier%Nom, access='SEQUENTIAL', &
+     action='READ', form='FORMATTED', iostat=retour, &
+     position='rewind', status='OLD')
+IF( retour /= 0 ) THEN
+    Erreur%Numero = 3
+    Erreur%ft   = err_3
+    Erreur%ft_c = err_3c
+    call TRAITER_ERREUR(Erreur, fichier%Nom)
+    return
+ENDIF
 
-! ! ===============================================================
-! ! 1 ere lecture du fichier pour dimensionner la taille des lois
-! ! ===============================================================
+ul = fichier%Unite
 
-! call LIRE_CHAINE_S( chaine , Fichier , CHAINE_COMMENTAIRE , retour )
-! if( RETOUR /= 0 ) then
-! Erreur%Numero = 380
-! Erreur%ft     = err_380
-! Erreur%ft_c   = err_380c
-! call TRAITER_ERREUR( Erreur , Fichier%Nom )
-! return
-! endif
+! -----------------------------------
+! !  Reading parameters from the file
+! -----------------------------------
+rewind (ul)
 
-! ! number of varible
-! nb_var = 0
-! label_dimension_lois : do while( RETOUR == 0 )
-! nb_var = nb_var + 1
-! call LIRE_CHAINE_S( chaine , Fichier , CHAINE_COMMENTAIRE , retour )
-! end do label_dimension_lois
+DO while( retour == 0 )
+    call LIRE_CHAINE_S( chaine , Fichier , CHAINE_COMMENTAIRE , retour )
+    if( retour /= 0 ) then
+        if ( retour == -1 ) exit
+        Erreur%Numero = 380 ! TODO verifier code error
+        Erreur%ft     = err_380
+        Erreur%ft_c   = err_380c
+        call TRAITER_ERREUR(Erreur, Fichier%Nom)
+        return
+    end if
 
+    ! Find separator positions
+    colon_pos = INDEX(chaine, ":")
+    eq_pos = INDEX(chaine, "=")
 
-! do itt = 0, nb_var
-!     ! re-read the file and get the type, name and value/values
-!     read(ul, '(A)', iostat=RETOUR) chaine
-!     if (RETOUR /= 0) exit
+    if (colon_pos == 0 .or. eq_pos == 0) cycle  ! Skip invalid line
 
-!     pos_colon = index(chaine, ':')
-!     pos_equal = index(chaine, '=')
+    ! Identify the type
+    select case (trim(adjustl(chaine(1:colon_pos-1))))
+        case ("R")  ; VarType = TYPE_REAL
+        case ("I")  ; VarType = TYPE_INTEGER
+        case ("L")  ; VarType = TYPE_LOGICAL
+        case ("S")  ; VarType = TYPE_STRING
+        case ("RA") ; VarType = TYPE_REAL_ARRAY
+        case ("IA") ; VarType = TYPE_INT_ARRAY
+        case default; cycle  ! Ignore non-conforming line
+    end select
 
-!     if (pos_colon == 0 .or. pos_equal == 0) cycle  ! Ignore invalid lines
+    ! Extract name
+    VarName = adjustl(trim(chaine(colon_pos+1:eq_pos-1)))
 
-!     ! Extract type
-!     type_var = trim(adjustl(chaine(1:pos_colon-1)))
+    ! Extract raw value
+    VarValue = adjustl(trim(chaine(eq_pos+1:)))
 
-!     ! Extract variable name
-!     varname = trim(adjustl(chaine(pos_colon+1:pos_equal-1)))
+    ! Convert value
+    select case (VarType)
+        case (TYPE_REAL)
+            read(VarValue,*,IOSTAT=ios) RValue
+            if (ios == 0) then
+                call AddUserVar(User_Parameters, VarName, VarType, RValue=RValue)
+            end if
+            
+        case (TYPE_INTEGER)
+            read(VarValue,*,IOSTAT=ios) IValue
+            if (ios == 0) then
+                call AddUserVar(User_Parameters, VarName, VarType, IValue=IValue)
+            end if
 
-!     ! Extract values and count them
-!     value_string = adjustl(chaine(pos_equal+1:))
-!     call LEC_COMMASTRING_REAL_ARRAY( RArray, value_string )
+        case (TYPE_LOGICAL)
+            read(VarValue,*,IOSTAT=ios) LValue
+            if (ios == 0) then
+                call AddUserVar(User_Parameters, VarName, VarType, LValue=LValue)
+            end if
 
+        case (TYPE_STRING)
+            print *, VarValue
+            read(VarValue,'(A)',IOSTAT=ios) SValue
+            if (ios == 0) THEN
+                ! Remove the quotation marks around the string
+                SValue = TRIM(ADJUSTL(VarValue(1:LEN(VarValue)-1)))
+               call AddUserVar(User_Parameters, VarName, VarType, SValue=SValue)
+            end if
 
-!     if(type_var == 'RA') then
-!         ! Subroutine to get the string to array
+        case (TYPE_REAL_ARRAY)
+            n = 1
+            do i = 1, len_trim(VarValue)
+                if (VarValue(i:i) == ',') n = n + 1
+            end do
+            allocate(RArray(n))
+            read(VarValue, *, IOSTAT=ios) RArray
+            if (ios == 0) then
+                call AddUserVar(User_Parameters, VarName, VarType, RArray=RArray)
+            end if
+            deallocate(RArray)
 
-!         call AddUserVar(User_Parameters, &
-!                         name, 5, RArray = RArray)
+        case (TYPE_INT_ARRAY)
+            n = 1
+            do i = 1, len_trim(VarValue)
+                if (VarValue(i:i) == ',') n = n + 1
+            end do
+            allocate(IArray(n))
+            read(VarValue, *, IOSTAT=ios) IArray
+            if (ios == 0) then
+                call AddUserVar(User_Parameters, VarName, VarType, IArray=IArray)
+            end if
+            deallocate(IArray)
+        case default
+            cycle  ! Ignore non-conforming line
+    end select
 
-!     elseif(type_var == "R") then
-       
-!         call AddUserVar(User_Parameters, &
-!                         name, 1, RValue =  RArray(0))
+END DO
 
-!     endif
-! end do
-
-
-
-! close(ul)
-
-! !Erreur%arbredappel = !arbredappel_old
-
+close(ul)
 end subroutine LEC_USER

@@ -18,7 +18,6 @@
 
 subroutine LEC_LOI    ( &
      LoiHydrau        , & ! Tableau des lois hydrauliques
-     LoiUser          , & ! Tableau des lois user
      FichierLoiHydrau , & ! Fichier des lois hydrauliques
      impression_hydrau, & ! Flag d'impression des lois
      UniteListing     , & ! Unite logique fichier listing
@@ -51,7 +50,6 @@ subroutine LEC_LOI    ( &
    implicit none
    ! Arguments
    type(LOI_T)    , dimension(:), pointer       :: LoiHydrau
-   type(USER_T)   , dimension(:), pointer       :: LoiUser
    type(FICHIER_T)              , intent(inout) :: FichierLoiHydrau
    logical                      , intent(in   ) :: impression_hydrau
    integer                      , intent(in   ) :: UniteListing
@@ -80,7 +78,6 @@ subroutine LEC_LOI    ( &
    retour        = 0
    !arbredappel_old = trim(!Erreur%arbredappel)
    !Erreur%arbredappel = trim(!Erreur%arbredappel)//'=>LEC_LOI'
-
    write(UniteListing,10000)
 
    ! Nombre de lois
@@ -201,7 +198,7 @@ subroutine LEC_LOI    ( &
             UniteListing                    , & 
             Erreur                            & 
                )
-
+            print*, "User parameters loaded"
          endif
          if( Erreur%Numero /= 0 ) then
             return

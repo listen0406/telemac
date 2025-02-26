@@ -84,6 +84,7 @@ subroutine  USER_FLU(                 &
    use M_PARAMETRE_C ! EPS3
    use M_ERREUR_T    ! Type ERREUR_T
    use M_SINGULARITE_T
+   use M_USER_T
 
    !.. Declarations explicites ..
    !-----------------------------
@@ -114,13 +115,100 @@ subroutine  USER_FLU(                 &
    real(DOUBLE)   :: QOUT_MAX   !MAX QOUT (at water level Z1)
 
 
+
+
    !character(132) :: !arbredappel_old ! arbre d'appel precedent
 
    !============================= Instructions ===========================
 
+   ! TEST JOHAN
+   ! FILE :
+   !
+   ! # USER LAW
+   ! # TABLEAU
+   ! RA : Cote = 11.5, 12.5, 13.5, 14.5
+   ! RA : Q = 0.0, 500.0, 1000.0, 1500.0
+   ! # PARAMETRES
+   ! I  : C1 = 10.0
+   ! S  : Etude = "Nom de l etude"
+   ! R  : C2 = 5.2
+   !
+   !--------------------
+   !.. Variables user ..
+   !--------------------
+   real(DOUBLE) :: C2
+   integer :: C1
+   real(DOUBLE), DIMENSION(:), ALLOCATABLE  :: Cote, Q
+   character(len=100)          ::Etude
+
+
    Erreur%Numero = 0
-   !arbredappel_old    = trim(!Erreur%arbredappel)
-   !Erreur%arbredappel = trim(!Erreur%arbredappel)//'=>FLUGATE'
+
+   ! GET USER VARIABLES
+   !--------------------
+   CALL GetUserVar(SINGULARITE%User_Parameters, "Q",  RArray=Q)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "Cote",  RArray=Cote)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "C1",  IValue=C1)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "C2",   RValue=C2)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "Etude",  SValue=Etude)
+
+   print *, "Q = ", Q
+   print *, "Cote = ", Cote
+   print *, "C1 = ", C1
+   print *, "Etude = ", Etude
+   print *, "C2 = ", C2
+
+   ! SET USER VARIABLES
+   !--------------------
+   Q = [1.0, 2.0, 3.0]
+   Cote = [1.0, 2.0, 3.0]
+   C1 = 1 
+   Etude = "Etude"
+   C2 = 1.0
+
+   CALL SetUserVar(SINGULARITE%User_Parameters, "Q",  RArray=Q)
+   CALL SetUserVar(SINGULARITE%User_Parameters, "Cote",  RArray=Cote)
+   CALL SetUserVar(SINGULARITE%User_Parameters, "C1",  IValue=C1)
+   CALL SetUserVar(SINGULARITE%User_Parameters, "C2",   RValue=C2)
+   CALL SetUserVar(SINGULARITE%User_Parameters, "Etude",  SValue=Etude)
+
+
+   ! Verify that the values have been set
+   !--------------------
+   CALL GetUserVar(SINGULARITE%User_Parameters, "Q",  RArray=Q)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "Cote",  RArray=Cote)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "C1",  IValue=C1)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "C2",   RValue=C2)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "Etude",  SValue=Etude)
+
+   print *, "Q = ", Q
+   print *, "Cote = ", Cote
+   print *, "C1 = ", C1
+   print *, "Etude = ", Etude
+   print *, "C2 = ", C2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
    !Add code to calculate QDEV
 ! Q = CALL GetUserVar(SINGULARITE%User_Parameters, "Q", TYPE_REAL, &

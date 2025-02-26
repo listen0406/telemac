@@ -545,10 +545,16 @@ subroutine LEC_SING(    &
              deallocate(rtab2)
 
           case( SINGULARITE_TYPE_USERLAW )
-             if (ASSOCIATED(Singularite(ising)%User_parameters)) then
-               if(.not.associated(Singularite(ising)%User_parameters)) allocate( Singularite(ising)%User_parameters) 
-               Singularite(ising)%User_parameters = LoiHydrau(num_loi)%User_parameters
-             endif
+            IF (.NOT. ASSOCIATED(Singularite(ising)%User_parameters)) THEN
+               ALLOCATE(Singularite(ising)%User_parameters)
+            END IF
+
+            IF (ASSOCIATED(LoiHydrau(num_loi)%User_parameters)) THEN
+               Singularite(ising)%User_parameters => LoiHydrau(num_loi)%User_parameters
+            ELSE
+               PRINT *, "Warning: LoiHydrau(num_loi)%User_parameters is not associated." !TODO: error message
+            END IF
+
              if( LoiHydrau(num_loi)%Type /= LOI_TYPE_USER ) then
                Erreur%Numero = 359
                Erreur%ft     = err_359
