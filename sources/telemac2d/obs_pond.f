@@ -2,34 +2,36 @@
                           MODULE OBS_POND
 !                         ***************
 !
-!**********************************************************************
-! BIEF   V8P5
-!**********************************************************************
+!***********************************************************************
+! BIEF   V9P1
+!***********************************************************************
 !
 !brief    Module containing all subroutines to deal with
-!+        the specifics of a pond, defined as correspondance table
-!+        of a volume and a free surface level.
-!         The volume would increase of decrease according to
-!+        discharges in and out of the volume. Variations in tracers
-!+        would also be recorded.
+!+        the specifics of a pond.
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        13/07/2023
-!+        V8P5
+!+        V9P1
 !+        Initial implementation.
 !
-!details
-!+
+!details  Ponds are defined as a correspondance table of a volume and
+!+          a free surface level.
+!         The volume would increase or decrease according to
+!+          discharges in and out of the volume. Variations in tracers
+!+          would also be recorded.
+!+        Ponds can either be reals (i.e. a polygon masking a part of
+!+          the mesh) or virtual (i.e. outside of the mesh, not liked
+!+          to a polygon).
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF_DEF, ONLY : IPID
 !
       IMPLICIT NONE
 !
-!======================================================================
+!=======================================================================
 !
 !     STRUCTURE OBJ_POND
 !
@@ -54,18 +56,18 @@
 !
       END TYPE OBJ_POND
 !
-!======================================================================
+!=======================================================================
 !
 !     SAVED ARRAY FOR PONDS (OBJ_POND)
 !
       INTEGER :: N_PONDS = 0
       TYPE(OBJ_POND), ALLOCATABLE, DIMENSION(:) :: OBS_PND
 !
-!======================================================================
+!=======================================================================
 !
       CONTAINS
 !
-!======================================================================
+!=======================================================================
 !
 !                     ********************************
                       SUBROUTINE READ_FIC_PND_SETTINGS
@@ -73,18 +75,18 @@
 !
      &( IFIC,J )
 !
-!**********************************************************************
-! BIEF   V8P5
-!**********************************************************************
+!***********************************************************************
+! BIEF   V9P1
+!***********************************************************************
 !
 !brief    Set a default value for all parameters defining the pond
 !+        (see DICO in the module declaration above).
-!+        Then reads and set these with the values read from the user
+!+        Then reads and sets these with the values read from the user
 !+        file : FILE OF SETTINGS FOR THE OBSTACLES
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        13/07/2023
-!+        V8P5
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -92,16 +94,18 @@
 !| J       |-->| ID NUMBER OF THE OBSTACLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) ::  IFIC, J
-      INTEGER I, K, K0, K1, K2, K3, K4, K5
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER, INTENT(IN) :: IFIC,J
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER I,K,K0,K1,K2,K3,K4,K5
       CHARACTER(LEN=2500) :: STRING
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!-----------------------------------------------------------------------
 !     _________________________________________________________________
 !     SET DEFAULT VALUES (AND ALLOCATED ARRAYS)
 !
@@ -122,9 +126,9 @@
       CALL MAJUS(STRING)
 !
       K1 = VERIFY(STRING, ' ')
-      IF( K1.EQ.0 ) THEN
+      IF(K1.EQ.0) THEN
         GO TO 100
-      ELSEIF( STRING(K1:K1).EQ.'#' ) THEN
+      ELSEIF(STRING(K1:K1).EQ.'#') THEN
         GO TO 100
       ENDIF
 !     _________________________________________________________________
@@ -133,8 +137,8 @@
 !     STRIP SPACES
       K4 = VERIFY(STRING, ' ', BACK=.TRUE.)
 !     MOVE TO THE COLUMN SYMBOL
-      K0 =  MAX( INDEX(STRING(K1:K4), ':'),
-     &           INDEX(STRING(K1:K4), '=') ) + K1-1
+      K0 = MAX(INDEX(STRING(K1:K4), ':'),
+     &         INDEX(STRING(K1:K4), '=')) + K1-1
 !     STRIP TO THE END OF THE FIRST KEYWORD
       K2 = VERIFY(STRING(K1:K0-1), ' ',BACK=.TRUE.) + K1-1
 !     MOVE AFTER THE COLUMN SYMBOL
@@ -143,30 +147,30 @@
 !     FIND THE ASSOCIATED KEYWORD
 !
       K = 0
-      DO I = 1,OBS_PND(J)%NWORD
+      DO I=1,OBS_PND(J)%NWORD
         K5 = VERIFY(OBS_PND(J)%KWORD(I), ' ', BACK=.TRUE.)
-        IF (OBS_PND(J)%KWORD(I)(1:K5).EQ.STRING(K1:K2) ) THEN
+        IF(OBS_PND(J)%KWORD(I)(1:K5).EQ.STRING(K1:K2)) THEN
           K = I
         ENDIF
-      END DO
+      ENDDO
 !     _________________________________________________________________
 !     SET THE VALUE OF THAT KEYWORD
 !
-      IF( K.EQ.1 ) THEN
+      IF(K.EQ.1) THEN
         READ(STRING(K3:K4),*) OBS_PND(J)%WLVL
-      ELSEIF( K.EQ.2 ) THEN
+      ELSEIF(K.EQ.2) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
         STRING(K4+1:K4+1) = ';'
         I = 1
         K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
         K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
-        DO WHILE( K1.LT.K2 )
+        DO WHILE(K1.LT.K2)
           I = I + 1
           STRING(K1:K1) = ' '
           K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
-        IF( OBS_PND(J)%NTRAC .NE. 0 ) GOTO 102
+        IF(OBS_PND(J)%NTRAC .NE. 0) GOTO 102
 !       1. ALLOCATE
         OBS_PND(J)%NTRAC = I
         ALLOCATE(OBS_PND(J)%SUMT(OBS_PND(J)%NTRAC))
@@ -174,39 +178,37 @@
 !       2. RESET AND PARSE ARRAY
         OBS_PND(J)%SUMT = 0.D0
         READ(STRING(K3:K4),*) OBS_PND(J)%T(:)
-      ELSEIF( K.EQ.3 ) THEN
+      ELSEIF(K.EQ.3) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
         STRING(K4+1:K4+1) = ';'
         I = 1
         K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
         K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
-        DO WHILE( K1.LT.K2 )
+        DO WHILE(K1.LT.K2)
           I = I + 1
           STRING(K1:K1) = ' '
           K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
-        IF( OBS_PND(J)%NLVEL.NE.0 .AND.
-     &      OBS_PND(J)%NLVEL .NE. I ) GOTO 101
+        IF(OBS_PND(J)%NLVEL.NE.0 .AND. OBS_PND(J)%NLVEL.NE.I) GOTO 101
         OBS_PND(J)%NLVEL = I
 !       2. ALLOCATE AND PARSE ARRAY
         ALLOCATE(OBS_PND(J)%H(OBS_PND(J)%NLVEL))
         READ(STRING(K3:K4),*) OBS_PND(J)%H(:)
 !       CHECK THE ORDER OF VALUES
-      ELSEIF( K.EQ.4 ) THEN
+      ELSEIF(K.EQ.4) THEN
 !       PARSE ARRAY OF ';'-SEPARATED VALUES
 !       1. COUNT ';' AND REPLACE BY SPACES
         STRING(K4+1:K4+1) = ';'
         I = 1
         K2 = INDEX(STRING(1:K4+1), ';', BACK=.TRUE.)
         K1 = INDEX(STRING(K3:K4+1), ';') + K3 - 1
-        DO WHILE( K1.LT.K2 )
+        DO WHILE(K1.LT.K2)
           I = I + 1
           STRING(K1:K1) = ' '
           K1 = INDEX(STRING(K1+1:K4+1), ';') + K1
         ENDDO
-        IF( OBS_PND(J)%NLVEL.NE.0 .AND.
-     &      OBS_PND(J)%NLVEL .NE. I ) GOTO 101
+        IF(OBS_PND(J)%NLVEL.NE.0 .AND. OBS_PND(J)%NLVEL.NE.I) GOTO 101
         OBS_PND(J)%NLVEL = I
 !       2. ALLOCATE AND PARSE ARRAY
         ALLOCATE(OBS_PND(J)%V(OBS_PND(J)%NLVEL))
@@ -235,25 +237,27 @@
       BACKSPACE(IFIC)
 !     _________________________________________________________________
 !     SET THE INITIAL STORAGE VALUE
-      IF( ALLOCATED(OBS_PND(J)%V) .AND. ALLOCATED(OBS_PND(J)%H) ) THEN
+      IF(ALLOCATED(OBS_PND(J)%V) .AND. ALLOCATED(OBS_PND(J)%H)) THEN
 !
 ! /!\ YOU CHECK THAT THE VALUES PROVIDED ARE IN ORDER
 !
 !       ~~~> LOOKING FOR MORE TIME
         K = 0
-        DO K = 1,OBS_PND(J)%NLVEL-1
-          IF( OBS_PND(J)%WLVL.GE.OBS_PND(J)%H(K) .AND.
-     &        OBS_PND(J)%WLVL.LT.OBS_PND(J)%H(K+1) ) EXIT
+        DO K=1,OBS_PND(J)%NLVEL-1
+          IF(OBS_PND(J)%WLVL.GE.OBS_PND(J)%H(K) .AND.
+     &       OBS_PND(J)%WLVL.LT.OBS_PND(J)%H(K+1)) EXIT
         ENDDO
 !       ~~~> FILLING THE POND
         OBS_PND(J)%SUMV = OBS_PND(J)%V(K) +
-     &     ( OBS_PND(J)%WLVL - OBS_PND(J)%H(K) ) *
-     &       ( OBS_PND(J)%V(K+1) - OBS_PND(J)%V(K) ) /
-     &         ( OBS_PND(J)%H(K+1) - OBS_PND(J)%H(K) )
+     &     (OBS_PND(J)%WLVL - OBS_PND(J)%H(K)) *
+     &     (OBS_PND(J)%V(K+1) - OBS_PND(J)%V(K)) /
+     &     (OBS_PND(J)%H(K+1) - OBS_PND(J)%H(K))
 !     ~~~> TRACING THE POND
-        DO I = 1,OBS_PND(J)%NTRAC
-          OBS_PND(J)%SUMT(I) = OBS_PND(J)%SUMV * OBS_PND(J)%T(I)
-        ENDDO
+        IF(OBS_PND(J)%NTRAC.GT.0) THEN
+          DO I=1,OBS_PND(J)%NTRAC
+            OBS_PND(J)%SUMT(I) = OBS_PND(J)%SUMV * OBS_PND(J)%T(I)
+          ENDDO
+        ENDIF
 !
       ELSE
         WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_PND_SETTINGS'
@@ -277,7 +281,7 @@
      &( POND )
 !
 !**********************************************************************
-! BIEF   V8P5
+! BIEF   V9P1
 !**********************************************************************
 !
 !brief    Re-interpolate reference water level given SUNV and
@@ -285,56 +289,59 @@
 !
 !history  S.E. BOURBAN (EDF R&D)
 !+        13/07/2023
-!+        V8P5
+!+        V9P1
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| POND   |<->| AN OBSTACLE' DEFINITION, IN THE CASE OF STORAGE POND
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
       IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(OBJ_POND), INTENT(INOUT) :: POND
 !
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       INTEGER IDR
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!-----------------------------------------------------------------------
 !     _________________________________________________________________
 !     HYDRODYNAMIC OF THE POND
 !
 !     ~~~> LOOKING FOR MORE TIME
       IDR = 0
-      DO IDR = 1,POND%NLVEL-1
-        IF( POND%SUMV.GE.POND%V(IDR) .AND.
-     &      POND%SUMV.LT.POND%V(IDR+1) ) EXIT
+      DO IDR=1,POND%NLVEL-1
+        IF(POND%SUMV.GE.POND%V(IDR).AND.POND%SUMV.LT.POND%V(IDR+1)) EXIT
       ENDDO
 !
 !     ~~~> INTERPOLATING VALUES
-      POND%WLVL = POND%H(IDR) + ( POND%SUMV - POND%V(IDR) ) *
-     &             ( POND%H(IDR+1) - POND%H(IDR) ) /
-     &              ( POND%V(IDR+1) - POND%V(IDR) )
+      POND%WLVL = POND%H(IDR) + (POND%SUMV - POND%V(IDR)) *
+     &             (POND%H(IDR+1) - POND%H(IDR)) /
+     &             (POND%V(IDR+1) - POND%V(IDR))
 !
 !     _________________________________________________________________
 !     CONCENTRATION OF THE POND
 !
 !     ~~~>
-      IF( POND%SUMV.GT.1.D-9 ) THEN
-        DO IDR = 1,POND%NTRAC
-          POND%T(IDR) = POND%SUMT(IDR) / POND%SUMV
-        ENDDO
+      IF(POND%SUMV.GT.1.D-9) THEN
+        IF(POND%NTRAC.GT.0) THEN
+          DO IDR=1,POND%NTRAC
+            POND%T(IDR) = POND%SUMT(IDR) / POND%SUMV
+          ENDDO
+        ENDIF
       ELSE
 !       RESET TO ZERO THE TRACERS WITHIN A DRIED POND
         POND%T = 0.D0
 !       CAN YOU MAKE THIS CHOICE USER DEPENDANT ?
       ENDIF
 !
-!----------------------------------------------------------------------
+!-----------------------------------------------------------------------
 !
       RETURN
       END SUBROUTINE GET_PND_VARIABLE
 !
-!======================================================================
+!=======================================================================
 !
       END MODULE OBS_POND

@@ -2069,7 +2069,7 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE POROS(TETA,ZF,HN,MESH,AT,LT)
+        SUBROUTINE POROS(TETA,ZF,HN,MESH,AT,LT,MSKOBS)
       USE BIEF_DEF
       USE OBSTACLES
       IMPLICIT NONE
@@ -2078,6 +2078,7 @@
       TYPE(BIEF_MESH), INTENT(IN)   :: MESH
       INTEGER          , INTENT(IN) :: LT
       DOUBLE PRECISION , INTENT(IN) :: AT
+      LOGICAL          , INTENT(IN) :: MSKOBS
         END SUBROUTINE
       END INTERFACE
 !

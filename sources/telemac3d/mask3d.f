@@ -31,7 +31,7 @@
 !
 !history  S.E.BOURBAN (EDF R&D) AND M.S.TURNBULL (HRW)
 !+        20/06/2021
-!+        V8P3
+!+        V9P1
 !+   Simplification of the use of OBSTACLES in TELEMAC
 !+   See MODULE OBSTACLE for more information.
 !

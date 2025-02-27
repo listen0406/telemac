@@ -25,7 +25,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE, INTRINSIC :: ISO_C_BINDING
+#if defined HAVE_SWMM
       USE INTERFACE_SWMM
+#endif
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY: P_MAX, P_MIN, P_SUM
       USE BIEF_DEF !, ONLY : IPID, MESH ...
@@ -132,6 +134,7 @@
 !
       NEWDEP = 0.D0
       FULDEP = 0.D0
+#if defined HAVE_SWMM
       IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
         NEWDEP = GET_NEWDEPTH(OBS_SWM(J)%SID)/FT
         FULDEP = GET_FULLDEPTH(OBS_SWM(J)%SID)/FT
@@ -140,6 +143,7 @@
         NEWDEP = P_SUM( NEWDEP )
         FULDEP = P_SUM( FULDEP )
       ENDIF
+#endif
 !
       CW = OBS_SWM(J)%CW
       CO = OBS_SWM(J)%CO
@@ -892,6 +896,7 @@
 !
 !     ~~~> OVERFLOW DISCHARGE FROM SWMM
       OVERFLW = 0.D0
+#if defined HAVE_SWMM
       IF( IPID.EQ.0 .OR. NCSIZE.LE.1 )
      &  OVERFLW = GET_OVERFLOW(OBS_SWM(GEO%OBJ)%SID)/(FT**3)
       IF( NCSIZE.GE.1 ) OVERFLW = P_SUM( OVERFLW )
@@ -900,6 +905,7 @@
       IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
         CALL SET_INFLOW( OBS_SWM(GEO%OBJ)%SID,QIJ*(FT**3) )
       ENDIF
+#endif
 !
 !     ~~~> FINAL DISCHARGE TO TELEMAC
       QIJ = OVERFLW - QIJ

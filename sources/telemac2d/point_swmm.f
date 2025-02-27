@@ -32,8 +32,9 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+#if defined HAVE_SWMM
       USE INTERFACE_SWMM
-      USE, INTRINSIC :: ISO_C_BINDING
+#endif
       USE BIEF_DEF, ONLY: BIEF_FILE, BIEF_MESH
       USE OBS_SWMM
 !
@@ -59,15 +60,19 @@
 !       ON ONLY ONE PROCESSOR, BASED ON THEIR MODIFIED NAMES
 !       (WITH C-COMPATIBLE END OF STRING)
 !
-      CLOSE(FILSWI%LU)
-      CLOSE(FILSWO%LU)
-      CLOSE(FILSWR%LU)
+      IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+        CLOSE(FILSWI%LU)
+        CLOSE(FILSWO%LU)
+        CLOSE(FILSWR%LU)
+      ENDIF
 !
+#if defined HAVE_SWMM
       IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
         CALL SWMM_OPEN( 'T2DSWI' // C_NULL_CHAR,
      &    'T2DSWR' // C_NULL_CHAR, 'T2DSWO' // C_NULL_CHAR )
         CALL SWMM_START( .TRUE. )
       ENDIF
+#endif
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -78,11 +83,13 @@
 !
           OBS_SWM(J)%SID = 0
           CALL MATCHUP( J,MESH,MESH%IKLE%I,MESH%NELMAX )
+#if defined HAVE_SWMM
           IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
             OBS_SWM(J)%SID = FROM_NAME_GET_NUM
      &        ( TRIM(OBS_SWM(J)%GEO%NAME) // C_NULL_CHAR )
           ENDIF
           OBS_SWM(J)%SID = P_MAX( OBS_SWM(J)%SID )
+#endif
 !
         ENDDO
       ENDIF

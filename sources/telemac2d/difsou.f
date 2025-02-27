@@ -202,13 +202,13 @@
         MASSOU(ITRAC) = 0.D0
       ENDDO
 !
-!=======================================================================
+!-----------------------------------------------------------------------
 !
 !    OBSTACLES
 !
 !     TEST ON OBSTACLE DIMENSION TO SET YASMH AND YASMO
-      IF( MSKOBS ) THEN
-        CALL GET_OBS_TRACRATE( TSCEXP,NPOIN,DT,HPROP,ENTET )
+      IF(MSKOBS.AND.NTRA.GE.1) THEN
+        CALL GET_OBS_TRACRATE(TSCEXP,NPOIN,DT,HPROP,ENTET)
         IF(NCSIZE.GT.1) THEN
 !         DID YOU KNOW PARCOM WAS LIMITED TO 3 BLOCKS ? .. HENCE THE LOOP
           DO ITRAC = 1,NTRA
@@ -216,8 +216,6 @@
           ENDDO
         ENDIF
       ENDIF
-!
-!=======================================================================
 !
 !-----------------------------------------------------------------------
 !

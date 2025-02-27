@@ -391,7 +391,6 @@
       IF (ITURB.EQ.6) CALL WALLDIST
      &    (WDIST,T11,T12,T13,T14,T15,FLBOR,TB,AM1,AM2,S,
      &     LIUBOR,IELMNU,NPTFR,MESH)
-!###< SEB@EDF
 !
 !=======================================================================
 !
@@ -423,17 +422,14 @@
 !      BUT AFTER LECLIM AND PARINI)
 !     SIMILARLY, THIS IS TRUE FOR OBSTACLES DEFINED BY SWMM
 !
-      IF( INCLUS(COUPLING,'SWMM') ) THEN
+      IF(INCLUS(COUPLING,'SWMM')) THEN
 #if defined HAVE_SWMM
-      IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING POINT_SWMM'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING POINT_SWMM'
 !
-        CALL POINT_SWMM(
-     &    T2D_FILES(T2DSWI),
-     &    T2D_FILES(T2DSWO),
-     &    T2D_FILES(T2DSWR),
-     &    MESH )
+        CALL POINT_SWMM(T2D_FILES(T2DSWI),T2D_FILES(T2DSWO),
+     &    T2D_FILES(T2DSWR),MESH )
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM POINT_SWMM'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM POINT_SWMM'
 #else
         WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
         WRITE(LU,*) '    THE LIBRARY SWMM IS CALLED FOR BUT HAVE_SWMM'
@@ -442,19 +438,18 @@
 #endif
       ENDIF
 !
-      IF( MSKOBS ) THEN
-      IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING POINT_OBSTACLE'
+      IF(MSKOBS) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING POINT_OBSTACLE'
 !
-        CALL POINT_OBSTACLE(
-     &    T2D_FILES(T2DOBS),T2D_FILES(T2DOGE),
-     &    T2D_FILES(T2DOTS),T2D_FILES(T2DOHY), MESH )
+        CALL POINT_OBSTACLE(T2D_FILES(T2DOBS),T2D_FILES(T2DOGE),
+     &                      T2D_FILES(T2DOTS),T2D_FILES(T2DOHY),MESH)
 !
 !        IF(  T2D_FILES(T2DOUT)%NAME(1:1).NE.' ' ) THEN
 !          CALL WRT_OBS_INFORMATION
 !          .. T2D_FILES(T2DOUT)%NAME, T2D_FILES(T2DOUT)%LU
 !        ENDIF
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM POINT_OBSTACLE'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM POINT_OBSTACLE'
       ENDIF
 !
 !=======================================================================
@@ -474,7 +469,7 @@
 !  MASKING AS COMPUTED FOR OBSTACLE
 !
       IF(MSKOBS) THEN
-        CALL GET_OBS_BLOCKAGE( MASKEL%R,NELEM,AT,LT )
+        CALL GET_OBS_BLOCKAGE(MASKEL%R,NELEM,AT,LT)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -493,7 +488,7 @@
 !       - CONNECTION OF OBSTACLES WITH PONDS
 !       - OTHER REMAINING MEMORY ALLOCATION
       IF(MSKOBS) THEN
-        CALL SET_OBS_PROPERTY( V2DPAR,MESH,1,NTRAC )
+        CALL SET_OBS_PROPERTY(V2DPAR,MESH,1,NTRAC)
       ENDIF
 !
 !=======================================================================
@@ -601,8 +596,8 @@
 !     INITIALISING THE PONDS
 !
       IF(MSKOBS) THEN
-        CALL GET_OBS_VARIABLE( H,T,ZF,
-     &    MESH%IKLE%I,MESH%NELMAX,MESH%NPOIN,1,ENTET )
+        CALL GET_OBS_VARIABLE(H,T,ZF,MESH%IKLE%I,MESH%NELMAX,
+     &                        MESH%NPOIN,1,ENTET)
       ENDIF
 !
 !=======================================================================
@@ -1359,7 +1354,7 @@
 !     FIRST COMPUTATION OF POROSITY
 !
       IF(OPTBAN.EQ.3) THEN
-        CALL POROS(TE5,ZF,H,MESH,AT,LT)
+        CALL POROS(TE5,ZF,H,MESH,AT,LT,MSKOBS)
         IF(MSK) CALL OS('X=XY    ',X=TE5,Y=MASKEL)
       ENDIF
 !

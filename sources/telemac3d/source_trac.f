@@ -45,7 +45,7 @@
 !
 !history  S.E.BOURBAN (EDF R&D) AND M.S.TURNBULL (HRW)
 !+        20/06/2021
-!+        V8P3
+!+        V9P1
 !+   Simplification of the use of OBSTACLES in TELEMAC
 !+   See MODULE OBSTACLE for more information.
 !
@@ -147,10 +147,10 @@
 !***********************************************************************
 !     DEALING WITH OSTACLES
 !***********************************************************************
-      IF( MSKOBS ) THEN
+      IF(MSKOBS) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF GET_OBS_TRACRATE'
 !
-        CALL GET_OBS_TRACRATE( S0TA,NPOIN3,DT,ZPROP,INFOGR )
+        CALL GET_OBS_TRACRATE(S0TA,NPOIN3,DT,ZPROP,INFOGR)
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GET_OBS_TRACRATE'
       ENDIF

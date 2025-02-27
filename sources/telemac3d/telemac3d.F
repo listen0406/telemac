@@ -228,7 +228,7 @@
 !
 !history  S.E.BOURBAN (EDF R&D) AND M.S.TURNBULL (HRW)
 !+        20/06/2021
-!+        V8P3
+!+        V9P1
 !+   Simplification of the use of OBSTACLES in TELEMAC
 !+   See MODULE OBSTACLE for more information.
 !
@@ -975,8 +975,8 @@
 !
 !     INITIATE VARIABLES FOR FLOW THROUGH OBSTACLES
 !
-      IF( MSKOBS ) THEN
-        CALL SET_OBS_VARIABLE( DT,HN,U,V,TA,ZPROP,VOLU3DPAR )
+      IF(MSKOBS) THEN
+        CALL SET_OBS_VARIABLE(DT,HN,U,V,TA,ZPROP,VOLU3DPAR)
       ENDIF
 !
 !     TEMPORARILY PUTS ZPROP IN MESH3D%Z
@@ -1903,9 +1903,9 @@
 !
 !     UPDATE VARIABLES, ESSENTIALLY FOR STORAGE POND
 !
-      IF(MSKOBS ) THEN
-        CALL GET_OBS_VARIABLE( H,TA,ZPROP,
-     &    MESH2D%IKLE%I,MESH2D%NELMAX,MESH2D%NPOIN,NPLAN,INFOGR )
+      IF(MSKOBS) THEN
+        CALL GET_OBS_VARIABLE(H,TA,ZPROP,MESH2D%IKLE%I,MESH2D%NELMAX,
+     &                        MESH2D%NPOIN,NPLAN,INFOGR)
       ENDIF
 !
 !-----------------------------------------------------------------------

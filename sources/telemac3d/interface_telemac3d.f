@@ -3012,7 +3012,6 @@
       DOUBLE PRECISION, INTENT(IN)  :: CINI, CGEL
         END SUBROUTINE
       END INTERFACE
-
 !
 !-----------------------------------------------------------------------
 !

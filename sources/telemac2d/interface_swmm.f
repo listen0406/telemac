@@ -107,7 +107,7 @@
       INTERFACE
         DOUBLE PRECISION FUNCTION GET_NEWDEPTH
      &           (I)
-     &           BIND(C, NAME='telemac_get_newdepth')
+     &           BIND(C, NAME='get_newdepth')
         USE, INTRINSIC :: ISO_C_BINDING
         IMPLICIT NONE
         INTEGER(C_INT) :: I
@@ -119,7 +119,7 @@
       INTERFACE
         DOUBLE PRECISION FUNCTION GET_FULLDEPTH
      &           (I)
-     &           BIND(C, NAME='telemac_get_fulldepth')
+     &           BIND(C, NAME='get_fulldepth')
         USE, INTRINSIC :: ISO_C_BINDING
         IMPLICIT NONE
         INTEGER(C_INT) :: I
@@ -131,19 +131,19 @@
       INTERFACE
         DOUBLE PRECISION FUNCTION GET_OVERFLOW
      &           (I)
-     &           BIND(C, NAME='telemac_get_overflow')
+     &           BIND(C, NAME='get_overflow')
         USE, INTRINSIC :: ISO_C_BINDING
         IMPLICIT NONE
         INTEGER(C_INT) :: I
         END FUNCTION GET_OVERFLOW
       END INTERFACE
 !
-!=======================================================================
+!-----------------------------------------------------------------------
 !
       INTERFACE
         SUBROUTINE SET_TIMESTEPS
      &           (DT)
-     &           BIND(C, NAME='telemac_set_timesteps')
+     &           BIND(C, NAME='set_timesteps')
         USE, INTRINSIC :: ISO_C_BINDING
         IMPLICIT NONE
         DOUBLE PRECISION :: DT
@@ -154,8 +154,8 @@
 !
       INTERFACE
         SUBROUTINE SET_INFLOW
-     &             (I,Q)
-     &             BIND(C, NAME='telemac_set_inflow')
+     &           (I,Q)
+     &           BIND(C, NAME='set_inflow')
         USE, INTRINSIC :: ISO_C_BINDING
         IMPLICIT NONE
         INTEGER(C_INT) :: I
@@ -163,20 +163,19 @@
         END SUBROUTINE SET_INFLOW
       END INTERFACE
 !
-!=======================================================================
+!-----------------------------------------------------------------------
 !
       INTERFACE
         INTEGER(C_INT) FUNCTION FROM_NAME_GET_NUM
      &           (NAME)
-     &           BIND(C, NAME='telemac_from_name_get_num')
+     &           BIND(C, NAME='from_name_get_num')
         USE, INTRINSIC :: ISO_C_BINDING
         IMPLICIT NONE
         CHARACTER(LEN=1), INTENT(IN) :: NAME
         END FUNCTION FROM_NAME_GET_NUM
       END INTERFACE
 !
-!
-!***********************************************************************
+!-----------------------------------------------------------------------
 !
       END MODULE INTERFACE_SWMM
 

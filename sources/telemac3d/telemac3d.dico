@@ -7063,8 +7063,8 @@ RUBRIQUE1 =
 'HYDRODYNAMICS';'HYDRAULIC STRUCTURES';'OBSTACLES'
 NIVEAU = 0
 AIDE =
-'Fichier de resltats pour les obstacles presents dans
- le modele.'
+'Fichier de resultats pour les obstacles presents dans
+le modele.'
 AIDE1 =
 'Result file for various types of obstacles in the model.'
 /
@@ -7084,10 +7084,10 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Fichier de definition des geometries des obstacles presents
- dans le modele.'
+dans le modele.'
 AIDE1 =
 'File of geometries defining the various types of obstacles
- in the model.'
+in the model.'
 /
 NOM = 'FICHIER DE CONTROLE TEMPOREL DES OBSTACLES'
 NOM1 = 'TEMPORAL CONTROL FILE FOR THE OBSTACLES'
@@ -7105,10 +7105,10 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Fichier des courbes de variations temporels de controle des
- operations des obstacles presents dans le modele.'
+operations des obstacles presents dans le modele.'
 AIDE1 =
-'File of time series for to control the operations of the various
- types of obstacles in the model.'
+'File of time series to control the operations of the various
+types of obstacles in the model.'
 /
 NOM = 'FICHIER DE DONNEES VARIABLES DES OBSTACLES'
 NOM1 = 'FILE OF VARIABLE SETTINGS FOR THE OBSTACLES'
@@ -7126,10 +7126,10 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Fichier des courbes de variations geometriques en fonction de la
- hauteur d eau en reference aux obstacles presents dans le modele.'
+hauteur d eau en reference aux obstacles presents dans le modele.'
 AIDE1 =
 'File of variable geometric characteristics as a function of the
- water depth in reference to the various obstacles in the model.'
+water depth in reference to the various obstacles in the model.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 6-TURBULENCE

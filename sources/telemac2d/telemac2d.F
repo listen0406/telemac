@@ -6,7 +6,7 @@
      & CONVERGENCE_LEVEL)
 !
 !***********************************************************************
-! TELEMAC2D   V8P4
+! TELEMAC2D   V9P0
 !***********************************************************************
 !
 !brief    SOLVES THE SAINT-VENANT EQUATIONS FOR U,V,H.
@@ -324,7 +324,7 @@
 !
 !history  S.E.BOURBAN (EDF R&D) AND M.S.TURNBULL (HRW)
 !+        20/06/2021
-!+        V8P3
+!+        V9P1
 !+   Simplification of the use of OBSTACLES in TELEMAC
 !+   See MODULE OBSTACLE for more information.
 !
@@ -370,7 +370,6 @@
 !     DELWAQ
       USE TEL4DEL, ONLY: TEL4DELWAQ
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
-!     OBSTACLES
       USE OBSTACLES
 !
       IMPLICIT NONE
@@ -698,7 +697,7 @@
 !  MASKING AS COMPUTED FOR OBSTACLE
 !
       IF(MSKOBS) THEN
-        CALL GET_OBS_BLOCKAGE( MASKEL%R,NELEM,AT,LT )
+        CALL GET_OBS_BLOCKAGE(MASKEL%R,NELEM,AT,LT)
       ENDIF
 !
 ! CREATES THE MASK OF THE POINTS FROM THE MASK OF THE ELEMENTS
@@ -730,7 +729,7 @@
       IF(OPTBAN.EQ.3) THEN
 !
         CALL OS('X=Y     ',X=TE4,Y=TE5)
-        CALL POROS(TE5,ZF,HN,MESH,AT,LT)
+        CALL POROS(TE5,ZF,HN,MESH,AT,LT,MSKOBS)
         IF(MSK) CALL OS('X=XY    ',X=TE5,Y=MASKEL)
 !       TEST OF UNDER-RELAXATION
         RELAX = 0.05D0
@@ -1169,8 +1168,8 @@
 !
 !  INITIATE VARIABLES FOR FLOW THROUGH OBSTACLES
 !
-      IF( MSKOBS ) THEN
-        CALL SET_OBS_VARIABLE( DT,HN,UN,VN,T,ZF,V2DPAR )
+      IF(MSKOBS) THEN
+        CALL SET_OBS_VARIABLE(DT,HN,UN,VN,T,ZF,V2DPAR)
       ENDIF
 !
 !  SOURCE TERMS DUE TO TUBES, BRIDGES OR SIPHONS.
@@ -1631,9 +1630,9 @@
 !
 !     UPDATE VARIABLES, ESSENTIALLY FOR STORAGE POND
 !
-      IF(MSKOBS ) THEN
-        CALL GET_OBS_VARIABLE( H,T,ZF,
-     &    MESH%IKLE%I,MESH%NELMAX,MESH%NPOIN,1,ENTET )
+      IF(MSKOBS) THEN
+        CALL GET_OBS_VARIABLE(H,T,ZF,MESH%IKLE%I,MESH%NELMAX,
+     &                        MESH%NPOIN,1,ENTET)
       ENDIF
 !
 !=======================================================================

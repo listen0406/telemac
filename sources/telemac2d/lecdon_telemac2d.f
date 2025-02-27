@@ -1723,8 +1723,6 @@
 !      ENDIF
 !     BREACHES
 !     BRECHE    = MOTLOG( ADRESS(3, 2) )
-      MSKOBS    = ( T2DOBS .NE. 0 ).AND.( T2DOGE .NE. 0 )
-      MSKOBS    = MSKOBS.OR.INCLUS(COUPLING,'SWMM')
       LISTIN    = MOTLOG( ADRESS(3, 3) )
       DIFVIT    = MOTLOG( ADRESS(3, 4) )
       ATMOS     = MOTLOG( ADRESS(3, 5) )
@@ -2429,6 +2427,13 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
+!
+!     USER MASK FOR OBSTACLES
+!
+      MSKOBS    = ( T2D_FILES(T2DOBS)%NAME(1:1).NE.' ' )
+     &       .AND.( T2D_FILES(T2DOGE)%NAME(1:1).NE.' ' )
+!
+      MSKOBS    = MSKOBS.OR.INCLUS(COUPLING,'SWMM')
 !
 !  OPTBAN REPLACES BANDEC
 !  FOR REASONS OF COMPATIBILITY, BANDEC IS KEPT
