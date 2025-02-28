@@ -722,6 +722,7 @@
 !
       SLVDKE%NITMAX    = MOTINT(ADRESS(1,42))
       SLVPRO%NITMAX    = MOTINT(ADRESS(1,43))
+      FASTMODE         = MOTINT(ADRESS(1,44))
 !     SLVW%NITMAX      = MOTINT(ADRESS(1,44))
 !
 !     NCSIZE    =     MOTINT(ADRESS(1,45))
@@ -2541,6 +2542,44 @@
 999   FORMAT(1X,'LECDON: SPALART-ALLMARAS MODEL SHOULD BE USED',
      &       /,1X,'FOR BOTH HORIZONTAL VERTICAL DIRECTIONS',
      &       /,1X,'YOUR ACTUAL CHOICES ARE:',I4,'AND ',I4)
+
+!
+!-----------------------------------------------------------------------
+!
+! SPECIAL SETTINGS FOR ACCELARTION
+!
+     
+      IF (FASTMODE.EQ.3.OR.FASTMODE.EQ.5) THEN
+        IF (ITURBH.NE.1) THEN
+          WRITE (LU,*) 'HORIZONTAL TURBULENCE MODEL MUST BE 1 WHEN ',
+     &     'USING ACCELERATION MODE  = ',FASTMODE
+          CALL PLANTE(1)
+        ENDIF
+        IF (ANY(TRANSF_TMP.EQ.3).OR.ANY(TRANSF_TMP.EQ.5)) THEN
+          WRITE (LU,*) 'SIGMA COORDINATES MUST BE USED WHEN  ',
+     &     'USING ACCELERATION MODE  = ',FASTMODE
+          CALL PLANTE(1)
+          !todo; this check probably should be moved after calcot
+        ENDIF
+        IF (KFROTL.NE.0) THEN
+          WRITE (LU,*) 'LATERAL FRICTION CANNOT BE USED WHEN  ',
+     &     'USING ACCELERATION MODE  = ',FASTMODE
+          CALL PLANTE(1)        
+        ENDIF
+        IF(TETADI.LT.1.D0) THEN
+          WRITE (LU,*) 'IMPLICITATION FOR DIFFUSION MUST BE 1 WHEN  ',
+     &     'USING ACCELERATION MODE  = ',FASTMODE
+          CALL PLANTE(1)        
+        ENDIF
+      ENDIF     
+      IF (FASTMODE.EQ.1.OR.FASTMODE.EQ.4) THEN
+        IF(INCHYD) THEN
+          WRITE (LU,*) 'NO HYDROSTATIC INCONSISTENCIES FILTER WHEN ',
+     &     'USING ACCELERATION MODE  = ',FASTMODE
+          CALL PLANTE(1)
+        ENDIF
+      ENDIF
+     
 !
 !-----------------------------------------------------------------------
 !

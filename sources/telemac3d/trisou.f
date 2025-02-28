@@ -81,7 +81,8 @@
       USE DECLARATIONS_TELEMAC3D, ONLY : SPHERI, MAREE, MARDAT, MARTIM,
      &     T2_01, T2_02, T3_05, T3_06, T3_07, T3_08,
      &     DEJALU_TRISOU, WIPDX, WIPDY, USTOKES, VSTOKES, WSTOKES,
-     &     USTX, VSTY, WST1, WST2, UN, VN, S3D_SEDI, H, HMIN_STOKES
+     &     USTX, VSTY, WST1, WST2, UN, VN, S3D_SEDI, H, HMIN_STOKES,
+     &     FASTMODE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -199,6 +200,11 @@
 !     THIS IS AVAILABLE ONLY FOR PRISMS !!!!!!!!!!!!
 !
       FORMUL = 'GRADF          '
+      IF (FASTMODE.EQ.2 .OR. FASTMODE.EQ.4 .OR. FASTMODE.EQ.5) THEN
+        FORMUL = 'GRADF  FAST    '
+      ELSE
+        FORMUL = 'GRADF          '
+      ENDIF
       IF(IELM3.EQ.41.AND.INCHYD) FORMUL(6:6) = '2'
 !
 !     ===============================================
