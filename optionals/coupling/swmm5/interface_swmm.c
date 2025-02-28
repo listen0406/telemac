@@ -49,10 +49,10 @@
 //
 //      OUTSIDE-SWMM DECLARATIONS
 //
-TNode* Node;
-double RouteStep;
-int DryStep;
-int WetStep;
+//TNode* Node;
+//double RouteStep;
+//int DryStep;
+//int WetStep;
 //
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //
@@ -61,7 +61,7 @@ int WetStep;
 //
 //__________________________________________________
 //
-float get_newdepth(int *index)
+double DLLEXPORT get_newdepth(int *index)
 //
 //  Input:   index = the index of junction node
 //  Output:  returns current new depth at that surfacing junction node
@@ -71,7 +71,7 @@ float get_newdepth(int *index)
 }
 //__________________________________________________
 //
-float get_fulldepth(int *index)
+double DLLEXPORT get_fulldepth(int *index)
 //
 //  Input:   index = the index of junction node
 //  Output:  returns current full depth at that surfacing junction node
@@ -81,7 +81,7 @@ float get_fulldepth(int *index)
 }
 //__________________________________________________
 //
-float get_overflow(int *index)
+double DLLEXPORT get_overflow(int *index)
 //
 //  Input:   index = the index of junction node
 //  Output:  returns current overflow value at that surfacing junction node
@@ -97,27 +97,27 @@ float get_overflow(int *index)
 //
 //__________________________________________________
 //
-void set_timesteps(int *value)
+void DLLEXPORT set_timesteps(int *value)
 //
 //  Input:   value = the TELEMAC time step in order to synchronise SWMM to it
 //  Output:  returns void
 //  Purpose: share the TELEMAC time step with SWMM in order to synchronise both
 {
-//     RouteStep: timestep for routing flow and water quality 
+//     RouteStep: timestep for routing flow and water quality
 //       constituents through the conveyance system
        RouteStep = *value*1.0;
-//     DryStep: runoff timestep for subcatchments 
+//     DryStep: runoff timestep for subcatchments
 //       during no-rain & no ponded water periods
-       DryStep = *value;
+//       DryStep = *value;
 //     WetStep: runoff timestep for subcatchments
 //       during rainfall & ponded water periods
-       WetStep = *value;
+//       WetStep = *value;
 }
 //__________________________________________________
 //
 //      pass on the inflow value from TELEMAC to SWMM
 //
-void set_inflow(int *index, float qtelemac)
+void DLLEXPORT set_inflow(int *index, double qtelemac)
 //
 //  Input:   index = the index of junction node
 //           qtelemac = discharge from TELEMAC into SWMM
@@ -125,8 +125,8 @@ void set_inflow(int *index, float qtelemac)
 //  Purpose: exchange the discharge from TELEMAC to SWMM
 {
   static bool firstCall = true;   // static variable, used to mark whether it is the first call
-  static float lastqtelemac = 0;  // to remember the previous qtelemac from time time step to the next
-  float ori_flow = Node[*index].inflow;
+  static double lastqtelemac = 0;  // to remember the previous qtelemac from time time step to the next
+  double ori_flow = Node[*index].inflow;
 
   if (firstCall) {        // if first call
     firstCall = false;
@@ -148,7 +148,7 @@ void set_inflow(int *index, float qtelemac)
 //
 //      return the SWMM ID number for a given ID name
 //
-int from_name_get_num(char* name)
+int DLLEXPORT from_name_get_num(char* name)
 //
 //  Input:   name = name of the junction node
 //  Output:  returns the corresponding index of the node named id

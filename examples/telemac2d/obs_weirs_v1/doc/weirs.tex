@@ -1,7 +1,7 @@
 
-%----------------------------------------------------------------------------------------
+%-------------------------------------------------------------------------------
 %	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
-%----------------------------------------------------------------------------------------
+%-------------------------------------------------------------------------------
 \documentclass[Telemac2D]{../../../../documentation/data/TelemacDoc} % Default font size and left-justified equations
 %\documentclass[Telemac2D,french]{TelemacDoc} % Default font size and left-justified equations in french
 \begin{document}
@@ -29,12 +29,12 @@ This approach provides a better control of the flow properties over a hydraulics
  the hydrodynamic over and within such structure would otherwise require a higher mesh
  resolution of the structure, resulting in smaller time step and possibly less control
  over the operation of the structure.\\
- 
+
 This approach differs from the previous attempts implemented in \telemac{2D} in that the
  TELEMAC system works out automatically the paring of upstream and downstream nodes as well
  as the operation of the structure. It further provides spatial and temporal stabilisation
  or relaxation functions for oscillatory flows.
- 
+
 \section{Option 1 - Weirs defined over the full width of the canal}
 
 \subsection{Geometry and mesh}
@@ -62,7 +62,7 @@ The mesh is composed of 870 triangular elements (519 nodes) and their edges' siz
 The three weirs have different crest elevations, gradually stepping down from the
  upstream to the downstream section of the channel. The upstream weir as a crest
  elevation set at 1.8~m, the middle at 1.6~m and the downstream weir has a crest
- at 1.4~m. The parameters of the weirs are defined as follow in the \telfile{obs-weirs.ctr}. 
+ at 1.4~m. The parameters of the weirs are defined as follow in the \telfile{obs-weirs.ctr}.
 
 \begin{lstlisting}[language=bash, basicstyle={\small\ttfamily}, commentstyle=\color{EdfGreen}]
 #____________________________________________________
@@ -104,7 +104,7 @@ The geometrical definitions of the weirs are defined in the following Blue~Kenue
 #
 :AttributeUnits 1 m
 :EndHeader
-2 30.0 "WEIR 3" 
+2 30.0 "WEIR 3"
 660.000000 1220.0000000
 1280.000000 600.0000000
 2 30.0 "WEIR 2"
@@ -161,7 +161,7 @@ The solver accuracy is set to $10^{-10}$, the solve itself chosen as the
 For the advection of the tracer, a conservative N-scheme (scheme \#4) is
  used and the solver for diffusion of tracer is the conjugate gradient
  (option 1). \\
- 
+
 The finite element types are linear triangles for water depth (P1, 3
  values per element, at the vertices) and quasi-bubble triangles for
  velocities (4 values per element, the vertices and the element center).\\
@@ -246,7 +246,7 @@ In this second test case, the sills are also represented as internal
 singularities, but with different shape, along profile and number of points.
 
 The geometry is composed by 6 different squares 1,000~m $\times$ 1,000~m.
-The mesh of each square is irregular with mean size equal to 50~m (domain 4), 
+The mesh of each square is irregular with mean size equal to 50~m (domain 4),
 100~m (domain 1, 3 and 5) and 200~m (domain 2 and 6) (see Figure \ref{t2d:weirs2:fig:mesh}).
 
 There is 5 weirs between those 6 small domains
@@ -271,7 +271,7 @@ The global mesh is composed of 1,702 triangular elements (977 nodes).
 Those 5 weirs have different shapes (see Figure \ref{t2d:weirs2:fig:weirsprofile}):
 \begin{itemize}
 \item Simple horizontal shape between domain 1 and 2, %(see Figure \ref{t2d:weirs2:fig:w1}).
-\item Horizontal shape but with a zigzag trace between domain 2 and 3 
+\item Horizontal shape but with a zigzag trace between domain 2 and 3
 that leads to a longer weir, %(see Figure \ref{t2d:weirs2:fig:w2}).
 \item V shape between domain 3 and 4, %(see Figure \ref{t2d:weirs2:fig:w3}).
 \item Horizontal shape with 2 slots between domain 4 and 5, %(see Figure \ref{t2d:weirs2:fig:w4}).
@@ -308,7 +308,7 @@ that leads to a longer weir, %(see Figure \ref{t2d:weirs2:fig:w2}).
 % \label{t2d:weirs2:fig:weirsprofile}
 %\end{figure}
 
-\newpage 
+\newpage
 \subsection{Initial conditions}
 
 The initial conditions are a null velocity, null concentration tracer,
@@ -318,7 +318,7 @@ a water depth of 1~m in domain 1 and 6 and 0.1~m in other domain.
 
 The boundary conditions are:
 \begin{itemize}
-\item At the domain 1 entrance (left side), the flow rate starts from 
+\item At the domain 1 entrance (left side), the flow rate starts from
 $Q$ = 0~m$^3$s$^{-1}$ and increases to $Q$ = 500~m$^3$s$^{-1}$
 during the 200 first seconds and remain to this value after that.
 The tracer value is 100.

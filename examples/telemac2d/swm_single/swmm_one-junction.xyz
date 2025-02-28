@@ -1,15 +1,10 @@
 ############################################################################
 :FileType xyz  ASCII  EnSim 1.0
-# File structure National Research Council Canada © 1998-2017
-############################################################################
-# DataType    XYZ Point Set
-#
 :Application  BlueKenue
 :Version      3.9.5
-:WrittenBy    h86380  # potential owner of the data
-:CreationTime 2024/08/13 13:59:15.000
+:WrittenBy    S.E.BOURBAN
+:CreationTime 2025/01/20 00:00:00.000
 #---------------------------------------------------------------------------
-#
 :AttributeCount 1
 :AttributeUnits 1 m
 :EndHeader

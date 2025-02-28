@@ -140,9 +140,10 @@
 !
       IF(N_CTRLJCTS.GT.0) THEN
         DO J=1,N_CTRLJCTS
-          IF(.NOT.OBS_SWM(J)%GEO%CTRLS%PD) CYCLE
-          CALL SET_OBJ_VARIABLE(OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
-     &      H,U,V,T,Z,M  )
+          IF(OBS_SWM(J)%GEO%CTRLS%PC.GT.0) THEN
+            CALL SET_OBJ_VARIABLE(OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
+     &        H,U,V,T,Z,M  )
+          ENDIF
         ENDDO
 #if defined HAVE_SWMM
         IF(IPID.EQ.0 .OR. NCSIZE.LE.1) THEN
@@ -508,17 +509,17 @@
 !
       IF(N_CTRLJCTS.GT.0) THEN
         DO J=1,N_CTRLJCTS
-          IF(.NOT.OBS_SWM(J)%GEO%CTRLS%PD) CYCLE
 !
-          CALL SET_OBJ_PROPERTY(OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
-     &      SURF,MESH,NPLAN,NTRAC,.FALSE.)
+          IF(OBS_SWM(J)%GEO%CTRLS%PC.GT.0) THEN
+            CALL SET_OBJ_PROPERTY(OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
+     &        SURF,MESH,NPLAN,NTRAC,.FALSE.)
+          ENDIF
 !
           IP(1) = OBS_SWM(J)%GEO%PONDID(1)
           IF(IP(1).GT.0) THEN
             OBS_SWM(J)%NPOND = OBS_PND(IP(1))%NAME
           ELSEIF(IP(1).EQ.-1) THEN
             DO I=1,N_PONDS
-              WRITE(*,*) '++> ',OBS_SWM(J)%NPOND,OBS_PND(I)%NAME
               IF( OBS_SWM(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP(1) = I
             ENDDO
             IF(IP(1).LT.0) THEN
@@ -898,9 +899,10 @@
           WRITE(LU,*) "     SWMM NETWORK (CTRLJCTS) :"
         ENDIF
         DO J=1,N_CTRLJCTS
-          IF(.NOT.OBS_SWM(J)%GEO%CTRLS%PD) CYCLE
-          CALL GET_SWM_FLOWSRCE( OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
-     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,DT,NPOIN,ENTET )
+          IF(OBS_SWM(J)%GEO%CTRLS%PD) THEN
+            CALL GET_SWM_FLOWSRCE( OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
+     &             SMH%R,FU%R,FV%R,GRAV,AT,LT,DT,NPOIN,ENTET )
+          ENDIF
         ENDDO
       ENDIF
 !
@@ -1794,7 +1796,7 @@
 !
       IF(N_CTRLLOCS.GT.0) THEN
         DO J=1,N_CTRLLOCS
-          CALL SET_CTR_LOCATION(OBS_CTR(J)%GEO%CTRLS,MESH,MESH%IKLE%I,
+          CALL SET_CTR_LOCATION(OBS_CTR(J)%GEO,MESH,MESH%IKLE%I,
      &                          MESH%NELMAX)
           CALL SET_CTR_SURROUND(OBS_CTR(J)%GEO,MESH)
         ENDDO
@@ -1803,7 +1805,7 @@
       IF(N_CTRLJCTS.GT.0) THEN
         DO J=1,N_CTRLJCTS
           IF(.NOT.OBS_SWM(J)%GEO%CTRLS%PD) CYCLE
-          CALL SET_CTR_LOCATION(OBS_SWM(J)%GEO%CTRLS,MESH,MESH%IKLE%I,
+          CALL SET_CTR_LOCATION(OBS_SWM(J)%GEO,MESH,MESH%IKLE%I,
      &                          MESH%NELMAX)
           CALL SET_CTR_SURROUND(OBS_SWM(J)%GEO,MESH)
         ENDDO

@@ -836,7 +836,7 @@
 !| AT       |-->| CURRENT TIME IN SECONDS
 !| DT       |-->| TIME STEP IN SECONDS
 !| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| NPOIN    |-->| NUMBER OF NODES ASSOCIATED TO AN OBSTACLE
+!| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
 !| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -877,6 +877,7 @@
         VS = S_SMOOTH( PC,VAR%V,NT,GEO )
       ENDIF
 !
+      HS = MAX( HS,0.D0 )
       UVS = ( US**2+VS**2 )/( 2.D0*GRAV )
 !
 !     _________________________________________________________________
@@ -884,15 +885,16 @@
 !     ~~~> TARGET DISCHARGE TO SWMM
       QIJ = GET_SWM_HYDRAULICS( AT,LT,GRAV,GEO%OBJ,DT,HS )
 !
-!     ~~~> TEMPORAL RELAXATION
-      QIJ = T_SMOOTH( QIJ,0,'Q  ',GEO )
-!
 !     ~~~> MAXIMUM ALLOWED
       IF( PC.EQ.0 ) THEN
         QIJ = MIN( QIJ, OBS_PND(GEO%PONDID(1))%SUMV/DT )
       ELSE
         QIJ = MIN( QIJ, GEO%MATES(1)%SUMA*HS/DT )
       ENDIF
+      QIJ = MAX( QIJ,0.D0 )
+!
+!     ~~~> TEMPORAL RELAXATION
+      QIJ = T_SMOOTH( QIJ,0,'Q  ',GEO )
 !
 !     ~~~> OVERFLOW DISCHARGE FROM SWMM
       OVERFLW = 0.D0

@@ -10,7 +10,6 @@ This note assumes that SWMM5 has been unpackaged here :
 ============================================< 1 >==========
 1. Compile SWMM5
 with a gfortran toolbox and a cmake install.
-This is optional and only necessary with 3b) here below.
 
 ___________________________________________< win >_________
 On Windows systems.
@@ -67,11 +66,16 @@ b) /> dlltool -m i386:x86-64 -v −−export−all−symbols -d libswmm5.def -D 
 ============================================< 3 >==========
 3. Linking the c-interface with SWMM and TELEMAC.
 
-There are two options :
+The best way to link the Fortran interface of TELEMAC with the C interface
+  of SWMM is to copy the two files interface_swmm.c and interface_swmm.h
+  into the src directory of SWMM (assumed to be C:\opentelemac\libs\swmm-5.2\.)
+  and to recompile SWMM as seen above.
+This idea was sugegsted by N.Strahl from the TU Berlin.
+
+Other options include:
 a) either commpile interface_swmm.c file into an interface_swmm.lib and
    link it to the rest of the TELEMAC system
 b) or modify the SWMM5 code in integrate those c-interface and recompile SWMM
-
 
 --------------------------------------------< 3a. >--------
 a) Compiling the interface_swmm.c
@@ -87,7 +91,7 @@ You will need to to refer to the header files from SWMM5,
 You also need to copy the interface_swmm.c and the interface_swmm.h files
  into that directory before compiling.
 
-Then ceate the object
+Then create the object
 /> gcc -c -fpic -I .\src interface_swmm.c -o interface_swmm.o
 Noting that the ".\src" in "-I .\src" should refer to where the header files are (*.h),
  in particular for TELEMAC :
