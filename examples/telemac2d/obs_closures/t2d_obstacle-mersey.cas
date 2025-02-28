@@ -21,7 +21,7 @@ FORTRAN FILE    = user_bord.f
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,H'
 /
 GRAPHIC PRINTOUT PERIOD         = 6
-LISTING PRINTOUT PERIOD         = 20
+LISTING PRINTOUT PERIOD         = 200
 TIME STEP                       = 50.
 NUMBER OF TIME STEPS            = 1782
 /
@@ -63,7 +63,6 @@ VELOCITY DIFFUSIVITY             = 0.2
 TYPE OF ADVECTION                = 1;5
 SOLVER ACCURACY                  = 1.E-3
 DISCRETIZATIONS IN SPACE         = 12 ; 11
-PROPAGATION                      = YES
 SOLVER                           = 3
 IMPLICITATION FOR DEPTH          = 0.6
 IMPLICITATION FOR VELOCITY       = 0.6

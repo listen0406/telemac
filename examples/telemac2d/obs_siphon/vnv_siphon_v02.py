@@ -23,23 +23,29 @@ class VnvStudy(AbstractVnvStudy):
         Defining the studies
         """
 
-        # siphon scalar mode
-        self.add_study('vnv_1',
-                       'telemac2d',
-                       't2d_siphon_v02.cas')
+        #======================================================================
+        # eria run
 
+        self.add_study('vnv_1_ef','telemac2d','t2d_siphon_v01.cas')
+        self.add_study('vnv_2_ef','telemac2d','t2d_siphon_v02.cas')
+        self.add_study('vnv_3_ef','telemac2d','t2d_siphon_v03.cas')
+        self.add_study('vnv_1_vf','telemac2d','t2d_siphon_v11.cas')
+        self.add_study('vnv_2_vf','telemac2d','t2d_siphon_v12.cas')
 
         # siphon parallel mode
         cas = TelemacCas('t2d_siphon_v02.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
-
-        self.add_study('vnv_2',
-                       'telemac2d',
-                       't2d_siphon_v02.cas',
-                       cas=cas)
-
+        self.add_study('vnv_2','telemac2d','t2d_siphon_v02.cas',cas=cas)
         del cas
 
+"""
+    def _run_case(self, name, study):
+        ""
+        Running a case
+
+        @param name (str) name of the vnv study
+        @param study (study) study to run
+        """
 
 
     def _check_results(self):
@@ -48,14 +54,14 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # Comparison with the last time frame of the reference file.
-        #self.check_epsilons('vnv_1:T2DRES',
-        #                    'f2d_siphon_v02.slf',
-        #                    eps=[1e-12])
+        self.check_epsilons('vnv_1:T2DRES',
+                            'f2d_siphon_v02.slf',
+                            eps=[1e-12])
 
         # Comparison with the last time frame of the reference file.
-        #self.check_epsilons('vnv_2:T2DRES',
-        #                    'f2d_siphon_v02.slf',
-        #                    eps=[1e-12])
+        self.check_epsilons('vnv_2:T2DRES',
+                            'f2d_siphon_v02.slf',
+                            eps=[1e-12])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',

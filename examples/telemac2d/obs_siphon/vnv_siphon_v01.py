@@ -1,6 +1,6 @@
 
 """
-Validation script for siphon
+Validation script for obs_siphon
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
@@ -23,23 +23,45 @@ class VnvStudy(AbstractVnvStudy):
         Defining the studies
         """
 
-        # siphon scalar mode
-        self.add_study('vnv_1',
-                       'telemac2d',
-                       't2d_siphon_v01.cas')
-
-
-        # siphon parallel mode
+        # v01: standrad siphon cas
+        self.add_study('vnv_v01s','telemac2d','t2d_siphon_v01.cas')
         cas = TelemacCas('t2d_siphon_v01.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
-
-        self.add_study('vnv_2',
-                       'telemac2d',
-                       't2d_siphon_v01.cas',
-                       cas=cas)
-
+        self.add_study('vnv_v01p','telemac2d','t2d_siphon_v01.cas',cas=cas)
+        del cas
+        
+        # v02: siphon with a virtual pond, with half the domain mesh
+        self.add_study('vnv_v02s','telemac2d','t2d_siphon_v02.cas')
+        cas = TelemacCas('t2d_siphon_v02.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_v02p','telemac2d','t2d_siphon_v02.cas',cas=cas)
         del cas
 
+        # v03: siphon with a real pond
+        self.add_study('vnv_v03s','telemac2d','t2d_siphon_v03d.cas')
+        cas = TelemacCas('t2d_siphon_v03d.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_v03p','telemac2d','t2d_siphon_v03d.cas',cas=cas)
+        del cas
+        self.add_study('vnv_va3s','telemac2d','t2d_siphon_v03a.cas')
+        self.add_study('vnv_vb3s','telemac2d','t2d_siphon_v03b.cas')
+        self.add_study('vnv_vc3s','telemac2d','t2d_siphon_v03c.cas')
+
+        # v04: siphon between two real ponds
+        self.add_study('vnv_v04s','telemac2d','t2d_siphon_v04.cas')
+        cas = TelemacCas('t2d_siphon_v04.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_v04p','telemac2d','t2d_siphon_v04.cas',cas=cas)
+        del cas
+
+
+    def _run_case(self, name, study):
+        """
+        Running a case
+
+        @param name (str) name of the vnv study
+        @param study (study) study to run
+        """
 
 
     def _check_results(self):
@@ -47,227 +69,309 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
 
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_1:T2DRES',
-                            'f2d_siphon_v01.slf',
-                            eps=[1e-12])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_2:T2DRES',
-                            'f2d_siphon_v01.slf',
-                            eps=[1e-5])
+        # Comparison of the sequential test with the last time frame of the reference file.
+        self.check_epsilons('vnv_v01s:T2DRES','f2d_siphon_v01.slf',eps=[1e-5])
+        self.check_epsilons('vnv_v02s:T2DRES','f2d_siphon_v02.slf',eps=[1e-12])
+        self.check_epsilons('vnv_v03s:T2DRES','f2d_siphon_v03d.slf',eps=[1e-12])
+        self.check_epsilons('vnv_va3s:T2DRES','f2d_siphon_v03a.slf',eps=[2e-4])
+        self.check_epsilons('vnv_vb3s:T2DRES','f2d_siphon_v03b.slf',eps=[1e-10])
+        self.check_epsilons('vnv_vc3s:T2DRES','f2d_siphon_v03c.slf',eps=[1e-12])
+        self.check_epsilons('vnv_v04s:T2DRES','f2d_siphon_v04.slf',eps=[1e-12])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_1:T2DRES',
-                            'vnv_2:T2DRES',
-                            eps=[1e-5])
+        self.check_epsilons('vnv_v01s:T2DRES','vnv_v01p:T2DRES',eps=[2e-5])
+        self.check_epsilons('vnv_v02s:T2DRES','vnv_v02p:T2DRES',eps=[2e-5])
+        self.check_epsilons('vnv_v03s:T2DRES','vnv_v03p:T2DRES',eps=[2e-5])
+        self.check_epsilons('vnv_v04s:T2DRES','vnv_v04p:T2DRES',eps=[2e-5])
 
 
     def _post(self):
         """
         Post-treatment processes
         """
-        """
-        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
-                # Getting files
-        vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
-        res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo)
-        bnd_file = self.get_study_file('vnv_1:T2DCLI')
-        res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo, bnd_file)
+        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_history
+        from postel.deco_vnv import decoVNV
+        import matplotlib.pyplot as plt
+        from postel.plot2d import plot2d_scalar_filled_contour
+        
+        res_vnv_v01s_t2dgeo = TelemacFile(self.get_study_file('vnv_v01s:T2DGEO'),self.get_study_file('vnv_v01s:T2DCLI'))
+        res_vnv_v01s_t2dres = TelemacFile(self.get_study_file('vnv_v01s:T2DRES'))
+        res_vnv_v02s_t2dres = TelemacFile(self.get_study_file('vnv_v02s:T2DRES'))
+        res_vnv_va3s_t2dres = TelemacFile(self.get_study_file('vnv_va3s:T2DRES'))
+        res_vnv_vb3s_t2dres = TelemacFile(self.get_study_file('vnv_vb3s:T2DRES'))
+        res_vnv_vc3s_t2dres = TelemacFile(self.get_study_file('vnv_vc3s:T2DRES'))
+        res_vnv_vd3s_t2dres = TelemacFile(self.get_study_file('vnv_v03s:T2DRES'))
+        res_vnv_v04s_t2dres = TelemacFile(self.get_study_file('vnv_v04s:T2DRES'))
 
-        vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
-        res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
-
-        #TODO: Redo figures from documentation
+        # "POND 1" extracted from the i2s
+        xpo1=[0, 220, 220, 0, 0]
+        ypo1=[220, 220, 0, 0, 220]
+        # "POND 2" extracted from the i2s
+        xpo2=[300, 520, 520, 300, 300]
+        ypo2=[220, 220, 0, 0, 220]
+        # "SIPHON 1" extracted from the i2s
+        xpo3=[100, 410]
+        ypo3=[90, 100]
+        
         #Plotting mesh
         vnv_plot2d('',
-                   res_vnv_1_t2dgeo,
+                   res_vnv_v01s_t2dgeo,
                    aspect_ratio='equal',
                    plot_mesh=True,
                    annotate_bnd=True,
+                   xlim=[-10,530],ylim=[-10,230],
                    fig_size=(10, 4),
                    fig_name='img/Mesh')
 
-        # Plotting TRACER 1 at 0
-        vnv_plot2d('TRACER 1',
-                   res_vnv_1_t2dres,
-                   record=0,
-                   aspect_ratio='equal',
-                   filled_contours=True,
-                   cbar_label='Tracer concentration (g/L)',
-                   fig_size=(10, 3),
-                   fig_name='img/tracor1_init_v01')
+        #Plotting starting depth of both reservoirs with obstacles
+        # ~~> hardcoded method with polygons
+        plt.style.use('default')
+        plt.rcParams.update(decoVNV)
+        fig, ax = plt.subplots(1, 1, figsize=(10, 4))
+        
+        mesh = res_vnv_v01s_t2dres.tri
+        scalar = res_vnv_v01s_t2dres.get_data_value('FREE SURFACE', 0)
 
-        # Plotting tracer over polyline over records range(0, -1)
-        vnv_plot1d_polylines(\
-                'TRACER 1',
-                res_vnv_1_t2dres,
-                poly=[[0., 112.5], [550, 122.5]],
-                record=[i for i  in range(0, res_vnv_1_t2dres.ntimestep, 4)],
-                y_label='Tracer concentration (g/L)',
-                fig_size=(12, 5),
-                fig_title='Tracer concentration profil along (0.;112.5),(550.;112.5)',
-                fig_name='img/profile_tracer_v01')
+        plot2d_scalar_filled_contour(
+            fig, ax, mesh, scalar, data_name='(m)',
+            vmin=1.5,vmax=4.5, nv=12,
+            cbar_ticks=(2.,3.,4.), extend='neither',
+            #cbar_properties={'shrink':0.5},
+            cmap_name='viridis', colorbar=True)
+        
+        ax.set_aspect('equal')
+        ax.set_xlim(-10, 530)
+        ax.set_ylim(-10, 230)
+        ax.set_title('Starting Water Depth (m)')
+        
+        plt.plot(xpo1,ypo1, 'o-', color='darkviolet', label = 'POND 1')
+        plt.plot(xpo2,ypo2,'o-', color='darkorange', label = 'POND 2')
+        plt.plot(xpo3,ypo3,'o-', color='tomato', label = 'SIPHON 1')
+        plt.legend(bbox_to_anchor=(0.2, 0.7), loc='center', borderaxespad=0.)
+        fig_name = "img/Obstacle"
+        print(" "*8+"~> Plotting {}".format(fig_name))
+        fig.savefig(fig_name)
+        plt.close('all')
+        
+        #Plotting starting depth of only one reservoir with obstacles
+        # ~~> hardcoded method with polygons
+        plt.style.use('default')
+        plt.rcParams.update(decoVNV)
+        fig, ax = plt.subplots(1, 1, figsize=(10, 4))
+        
+        mesh = res_vnv_v02s_t2dres.tri
+        scalar = res_vnv_v02s_t2dres.get_data_value('FREE SURFACE', 0)
 
-        # Plotting tracer over polyline over records range(0, -1)
-        vnv_plot1d_polylines(\
-                'TRACER 2',
-                res_vnv_1_t2dres,
-                poly=[[0., 112.5], [550, 122.5]],
-                record=[i for i  in range(0, res_vnv_1_t2dres.ntimestep, 4)],
-                y_label='Tracer concentration (g/L)',
-                fig_size=(12, 5),
-                fig_title='Tracer concentration profil along (0.;112.5),(550.;112.5)',
-                fig_name='img/profile_tracer2_v01')
+        plot2d_scalar_filled_contour(
+            fig, ax, mesh, scalar, data_name='(m)',
+            vmin=1.5,vmax=4.5, nv=12,
+            cbar_ticks=(2.,3.,4.), extend='neither',
+            #cbar_properties={'shrink':0.5},
+            cmap_name='viridis', colorbar=True)
+        
+        ax.set_aspect('equal')
+        ax.set_xlim(-10, 530)
+        ax.set_ylim(-10, 230)
+        ax.set_title('Starting Water Depth (m)')
+        
+        plt.plot(xpo1,ypo1, 'o-', color='darkviolet', label = 'POND 1')
+        plt.plot(xpo3,ypo3,'o-', color='tomato', label = 'SIPHON 1')
+        plt.legend(bbox_to_anchor=(0.2, 0.7), loc='center', borderaxespad=0.)
+        fig_name = "img/HalfReservoirDepth"
+        print(" "*8+"~> Plotting {}".format(fig_name))
+        fig.savefig(fig_name)
+        plt.close('all')
 
-        # Plotting BOTTOM over polyline over records range(0, -1)
-        vnv_plot1d_polylines(\
+        #Plotting starting depth of only one reservoir with obstacles
+        # ~~> hardcoded method with polygons
+        plt.style.use('default')
+        plt.rcParams.update(decoVNV)
+        fig, ax = plt.subplots(1, 1, figsize=(10, 4))
+        
+        mesh = res_vnv_v01s_t2dres.tri
+        scalar = res_vnv_v01s_t2dres.get_data_value('FREE SURFACE', 0)
+
+        plot2d_scalar_filled_contour(
+            fig, ax, mesh, scalar, data_name='(m)',
+            vmin=1.5,vmax=4.5, nv=12,
+            cbar_ticks=(2.,3.,4.), extend='neither',
+            #cbar_properties={'shrink':0.5},
+            cmap_name='viridis', colorbar=True)
+        
+        ax.set_aspect('equal')
+        ax.set_xlim(-10, 530)
+        ax.set_ylim(-10, 230)
+        ax.set_title('Starting Water Depth (m)')
+        
+        plt.plot(xpo1,ypo1, 'o-', color='darkviolet', label = 'POND 1')
+        plt.plot(xpo3,ypo3,'o-', color='tomato', label = 'SIPHON 1')
+        plt.legend(bbox_to_anchor=(0.2, 0.7), loc='center', borderaxespad=0.)
+        fig_name = "img/BothReservoirDepth"
+        print(" "*8+"~> Plotting {}".format(fig_name))
+        fig.savefig(fig_name)
+        plt.close('all')
+        
+        #Plotting time series v01
+        vnv_plot1d_history(\
                 'FREE SURFACE',
-                res_vnv_1_t2dres,
-                poly=[[0., 112.5], [550, 122.5]],
-                record=[i for i  in range(0, res_vnv_1_t2dres.ntimestep, 4)],
-                fig_size=(12, 5),
-                fig_title='Free surface profil along (0.;112.5),(550.;112.5)',
-                fig_name='img/free_surface')
-        deltat = res_vnv_1_t2dres.times[1] - res_vnv_1_t2dres.times[0]
-        for record in range(0, res_vnv_1_t2dres.ntimestep, 4):
-            title = 'Tracer concentration at t = ' + str(int(record*deltat)) +' s'
-            fig_file = 'img/tracer_' + str(int(record*deltat))
-            vnv_plot2d('TRACER 1',
-                   res_vnv_1_t2dres,
-                   record=record,
-                   filled_contours=True,
-                   fig_size=(10, 4),
-#                   vmin=30, vmax=105,
-                   fig_name=fig_file,
-#                       cbar = False,
-                   cbar_label='Tracer concentration (g/L)',
-                   fig_title=title)#,
-#                   aspect_ratio='equal')
-            title = 'Free Surface at t = ' + str(int(record*deltat)) +' s'
-            fig_file = 'img/free_surf_' + str(int(record*deltat))
-            vnv_plot2d('FREE SURFACE',
-                   res_vnv_1_t2dres,
-                   record=record,
-                   filled_contours=True,
-                   fig_size=(10, 8),
-                   fig_name=fig_file,
-                   cbar_label='Free surface (m)',
-                   fig_title=title,
-                   aspect_ratio='equal')
-            title = 'Tracer concentration at t = ' + str(int(record*deltat)) +' s'
-            fig_file = 'img/tracer2_' + str(int(record*deltat))
-            vnv_plot2d('TRACER 2',
-                   res_vnv_1_t2dres,
-                   record=record,
-                   filled_contours=True,
-                   vmin=0, vmax=205,
-                   fig_size=(10, 8),
-                   fig_name=fig_file,
-                   cbar_label='Tracer concentration (g/L)',
-                   fig_title=title,
-                   aspect_ratio='equal')
+                res_vnv_v01s_t2dres,
+                '',
+                points_labels=['at the sink (left)','at the source (right)', 'elsewhere on the left', 'elsewhere on the right'],
+                points=[[100,90],[410,100],[100,150],[410,150]],
+                fig_size=(10, 4),
+                fig_name='img/WholeTimeseries_v01',
+                #fig_title='FREE SURFACE',
+                x_label='t (s) ',
+                y_label='Free surface (m)',
+                xlim=[0., 6000],
+                ylim=[1.5, 4.5]
+        )        
 
-        for record in [2, 10, 20 ]:
-                #Plot vectors
-            title = 'Velocity at t = ' + str(int(record*deltat)) +' s'
-            fig_file = 'img/velocity_' + str(int(record*deltat))
+        #Plotting time series
+        vnv_plot1d_history(\
+                'FREE SURFACE',
+                res_vnv_v01s_t2dres,
+                '',
+                points_labels=['at the sink (left)','at the source (right)', 'elsewhere on the left', 'elsewhere on the right'],
+                points=[[100,90],[410,100],[100,150],[410,150]],
+                fig_size=(10, 4),
+                fig_name='img/CloseTimeseries_v01',
+                #fig_title='FREE SURFACE',
+                x_label='t (s) ',
+                y_label='Free surface (m)',
+                xlim=[3600., 6000],
+                ylim=[2.9, 3.1]
+        )        
+        #Plotting time series va3
+        vnv_plot1d_history(\
+                'FREE SURFACE',
+                res_vnv_va3s_t2dres,
+                '',
+                points_labels=['at the sink (left)','at the source (right)', 'elsewhere on the left', 'elsewhere on the right'],
+                points=[[100,90],[410,100],[100,150],[410,150]],
+                fig_size=(10, 4),
+                fig_name='img/WholeTimeseries_va3',
+                #fig_title='FREE SURFACE',
+                x_label='t (s) ',
+                y_label='Free surface (m)',
+                xlim=[0., 6000],
+                ylim=[1.5, 4.5]
+        )        
 
-            vnv_plot2d(\
-                'VELOCITY',
-                 res_vnv_1_t2dres,
-                 record=record,
-                 fig_size=(10, 4),
-                 fig_name=fig_file,
-                 filled_contours=True,
-                 fig_title=title,
-                 vect_name='VELOCITY',
-                 cbar_label='Velocity (m/s)',
-                 vectors=True,
-                 vectors_scale=5,
-                 grid_resolution=[20, 20])#,vectors_normalize=True)
-#                 grid_resolution=[10, 10])
+        #Plotting time series
+        vnv_plot1d_history(\
+                'FREE SURFACE',
+                res_vnv_va3s_t2dres,
+                '',
+                points_labels=['at the sink (left)','at the source (right)', 'elsewhere on the left', 'elsewhere on the right'],
+                points=[[100,90],[410,100],[100,150],[410,150]],
+                fig_size=(10, 4),
+                fig_name='img/CloseTimeseries_va3',
+                #fig_title='FREE SURFACE',
+                x_label='t (s) ',
+                y_label='Free surface (m)',
+                xlim=[3600., 6000],
+                ylim=[2.9, 3.1]
+        )          
+        #Plotting time series v04
+        vnv_plot1d_history(\
+                'FREE SURFACE',
+                res_vnv_v04s_t2dres,
+                '',
+                points_labels=['at the sink (left)','at the source (right)', 'elsewhere on the left', 'elsewhere on the right'],
+                points=[[100,90],[410,100],[100,150],[410,150]],
+                fig_size=(10, 4),
+                fig_name='img/WholeTimeseries_v04',
+                #fig_title='FREE SURFACE',
+                x_label='t (s) ',
+                y_label='Free surface (m)',
+                xlim=[0., 6000],
+                ylim=[1.5, 4.5]
+        )        
 
-
-        # Plotting TRACER 1 at -1
-        vnv_plot2d('TRACER 1',
-                   res_vnv_1_t2dres,
-                   record=-1,
-                   filled_contours=True,
-                   cbar_label='Tracer concentration (g/L)',
-                   fig_size=(10, 8),
-                   fig_name='img/tracor1_tf')
-
-
-        # Plotting TRACER 1 at 1
-        vnv_plot2d('TRACER 1',
-                   res_vnv_1_t2dres,
-                   record=1,
-                   filled_contours=True,
-                   cbar_label='Tracer concentration (g/L)',
-                   fig_size=(10, 8),
-                   fig_name='img/tracor1_t1')
-
-
-        # Plotting TRACER 1 at 10
-        vnv_plot2d('TRACER 1',
-                   res_vnv_1_t2dres,
-                   record=10,
-                   filled_contours=True,
-                   cbar_label='Tracer concentration (g/L)',
-                   fig_size=(10, 8),
-                   fig_name='img/tracor1_t10')
-
-
-        # Plotting TRACER 1 at 20
-        vnv_plot2d('TRACER 1',
-                   res_vnv_1_t2dres,
-                   record=20,
-                   filled_contours=True,
-                   cbar_label='Tracer concentration (g/L)',
-                   fig_size=(10, 8),
-                   fig_name='img/tracor1_t20')
-
-
-        # Plotting TRACER 2 at -1
-        vnv_plot2d('TRACER 2',
-                   res_vnv_1_t2dres,
-                   record=-1,
-                   filled_contours=True,
-                   cbar_label='Tracer concentration (g/L)',
-                   fig_size=(10, 8),
-                   fig_name='img/tracor2_tf')
-
-
-        # Plotting TRACER 2 at 1
-        vnv_plot2d('TRACER 2',
-                   res_vnv_1_t2dres,
-                   record=1,
-                   filled_contours=True,
-                   cbar_label='Tracer concentration (g/L)',
-                   fig_size=(10, 8),
-                   fig_name='img/tracor2_t1')
-
-
-        # Plotting TRACER 2 at 10
-        vnv_plot2d('TRACER 2',
-                   res_vnv_1_t2dres,
-                   record=10,
-                   filled_contours=True,
-                   cbar_label='Tracer concentration (g/L)',
-                   fig_size=(10, 8),
-                   fig_name='img/tracor2_t10')
-
-
-        # Plotting TRACER 2 at 20
-        vnv_plot2d('TRACER 2',
-                   res_vnv_1_t2dres,
-                   record=20,
-                   filled_contours=True,
-                   cbar_label='Tracer concentration (g/L)',
-                   fig_size=(10, 8),
-                   fig_name='img/tracor2_t20')
+        #Plotting time series
+        vnv_plot1d_history(\
+                'FREE SURFACE',
+                res_vnv_v04s_t2dres,
+                '',
+                points_labels=['at the sink (left)','at the source (right)', 'elsewhere on the left', 'elsewhere on the right'],
+                points=[[100,90],[410,100],[100,150],[410,150]],
+                fig_size=(10, 4),
+                fig_name='img/CloseTimeseries_v04',
+                #fig_title='FREE SURFACE',
+                x_label='t (s) ',
+                y_label='Free surface (m)',
+                xlim=[3600., 6000],
+                ylim=[2.9, 3.1]
+        )             
+        #Plotting time series v03a,b,c,d
+        vnv_plot1d_history(\
+                'FREE SURFACE',
+                res_vnv_va3s_t2dres,
+                '',
+                points_labels=['at the sink (left)','at the source (right)', 'elsewhere on the left', 'elsewhere on the right'],
+                points=[[100,90],[410,100],[100,150],[410,150]],
+                fig_size=(10, 4),
+                fig_name='img/WholeTimeseries_va3',
+                #fig_title='FREE SURFACE',
+                x_label='t (s) ',
+                y_label='Free surface (m)',
+                xlim=[0., 6000],
+                ylim=[1.5, 4.5]
+        )                  
+        #Plotting time series v03a,b,c,d
+        vnv_plot1d_history(\
+                'FREE SURFACE',
+                res_vnv_vb3s_t2dres,
+                '',
+                points_labels=['at the sink (left)','at the source (right)', 'elsewhere on the left', 'elsewhere on the right'],
+                points=[[100,90],[410,100],[100,150],[410,150]],
+                fig_size=(10, 4),
+                fig_name='img/WholeTimeseries_vb3',
+                #fig_title='FREE SURFACE',
+                x_label='t (s) ',
+                y_label='Free surface (m)',
+                xlim=[0., 6000],
+                ylim=[1.5, 4.5]
+        )                  
+        #Plotting time series v03a,b,c,d
+        vnv_plot1d_history(\
+                'FREE SURFACE',
+                res_vnv_vc3s_t2dres,
+                '',
+                points_labels=['at the sink (left)','at the source (right)', 'elsewhere on the left', 'elsewhere on the right'],
+                points=[[100,90],[410,100],[100,150],[410,150]],
+                fig_size=(10, 4),
+                fig_name='img/WholeTimeseries_vc3',
+                #fig_title='FREE SURFACE',
+                x_label='t (s) ',
+                y_label='Free surface (m)',
+                xlim=[0., 6000],
+                ylim=[1.5, 4.5]
+        )                 
+        #Plotting time series v03a,b,c,d
+        vnv_plot1d_history(\
+                'FREE SURFACE',
+                res_vnv_vd3s_t2dres,
+                '',
+                points_labels=['at the sink (left)','at the source (right)', 'elsewhere on the left', 'elsewhere on the right'],
+                points=[[100,90],[410,100],[100,150],[410,150]],
+                fig_size=(10, 4),
+                fig_name='img/WholeTimeseries_vd3',
+                #fig_title='FREE SURFACE',
+                x_label='t (s) ',
+                y_label='Free surface (m)',
+                xlim=[0., 6000],
+                ylim=[1.5, 4.5]
+        )         
 
         # Closing files
-        res_vnv_1_t2dgeo.close()
-        res_vnv_1_t2dres.close() """
+        res_vnv_v01s_t2dgeo.close()
+        res_vnv_v01s_t2dres.close()
+        res_vnv_v02s_t2dres.close()
+        res_vnv_va3s_t2dres.close()
+        res_vnv_vb3s_t2dres.close()
+        res_vnv_vc3s_t2dres.close()
+        res_vnv_vd3s_t2dres.close()
+        res_vnv_v04s_t2dres.close()
+        

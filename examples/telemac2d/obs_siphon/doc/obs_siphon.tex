@@ -1,0 +1,679 @@
+%-------------------------------------------------------------------------------
+%	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
+%-------------------------------------------------------------------------------
+\documentclass[Telemac2D]{../../../../documentation/data/TelemacDoc}
+% Default font size and left-justified equations
+\begin{document}
+	\let\cleardoublepage\clearpage
+
+\lstdefinelanguage{diffbash}{ language=bash,
+	basicstyle={\footnotesize\ttfamily},
+	commentstyle=\color{EdfGreen},
+	morecomment=[l][\color{PantonePurple}]{>},
+	morecomment=[l][\color{gray}\sout]{<} }
+
+\chapter{Culvert modelling (obs\_siphon)}
+\section{Purpose}
+The purpose of this test case is to illustrate the use of an obstacle of type
+culvert, to model the flow between two reservoirs, through a siphon under the
+form of a pair of source and sink nodes.
+
+\subsection{Approach}
+This test case includes four different sub-case configurations, each referred
+to by a different steering file and their associated obstacle files. The first
+steering file \telfile{t2d\_siphon-v01.cas} is a clone of the existing "siphon"
+test case. The three others see the replacement of one or both of the two
+reservoirs by a virtual and a masked storage pond.\\
+
+An additional sub-case configuration is also provided to test the validity of
+this feature to various numerical schemes of the \telemac{2D} system,
+specifically its validity for the finite volume formulation.
+
+\section{Description}
+This case simulates the bi-directional flow through a tube connecting two
+reservoirs, starting with two different water levels and until the two
+reservoirs get to an equilibrium level.\\
+
+\subsection{Geometry and mesh}
+
+Figure \ref{fig:siphon:Mesh} shows the domain and the mesh. Two identical square
+reservoirs, 200~m $\times$ 200~m, are located 100~m apart.\\
+
+The mesh is regular in that it is made up of squares split into 2 triangles.
+All boundary nodes are solid wall.
+\begin{itemize}
+	\item 1,600 triangular elements,
+	\item 882 nodes,
+	\item Maximum size range: 14.14~m.
+\end{itemize}
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.9\textwidth]}{../img/Mesh.png}
+	\caption{2D-mesh of the siphon case.}\label{fig:siphon:Mesh}
+\end{figure}
+
+The bathymetry of the model is assumed to be flat, at an elevation of 0. The
+geometrical property of the siphon is shown on Figure \ref{fig:siphon:Obstacle}
+(in red) together with the two polygons defining the virtual ponds used in the
+subsequent testing.
+
+ \begin{figure}[H]
+ 	\centering
+ 	\includegraphicsmaybe{[width=.9\textwidth]}{../img/Obstacle.png}
+ 	\caption{Water depth and geometries of the obstacles.}
+ 	\label{fig:siphon:Obstacle}
+ \end{figure}
+
+\subsection{Initial and Boundary Conditions}
+
+Solid walls with slip condition in the domain.\\
+
+The starting water depth is 4~m in the left reservoir, and 2~m in the right
+reservoir (the level at equilibrium should therefore be 3~m). This level
+difference between the two reservoirs, instantly triggering a discharge through
+the culvert.\\
+
+There are two tracers in this simulation. The initial conditions for the first tracer is $100$ on the left and $0$ on the right reservoir. The second tracer is $1.$ for both reservoir and serves mainly to check mas conservation.\\
+
+\subsection{Physical parameters}
+The Strickler formula is used with a friction coefficient = 20~m$^{1/3}$/s.\\
+
+The model of turbulence is assumed of a constant viscosity with a velocity
+diffusivity equal to 1.~m$^2$/s.
+
+\subsection{Numerical parameters}
+Type of advection:
+\begin{itemize}
+	\item Methods of characteristics on velocities (scheme \#1),
+	\item Conservative + modified SUPG on depth (mandatory scheme).
+	\item Centred semi-implicit scheme + SUPG decentring on tracer (scheme \#2).
+\end{itemize}
+
+Solver and time discretisation:
+\begin{itemize}
+	\item Solver: GMRES with solver accuracy = 10$^{-10}$,
+	\item Time step = 1~s,
+	\item Simulation duration = 6000~s (less than 2~h).
+\end{itemize}
+
+
+\subsection{Obstacles}
+As mentioned previously, several sub-case configurations are investigated to
+demonstrate the possible variations in modelling such a setting with obstacles.
+The sole difference between the configurations is in the control file defining
+the behaviour of obstacles, while the geometry file is unique and inclusive of
+all obstacle geometries, whether used or not in a particular configuration.\\
+
+The geometrical definitions of the obstacles are defined in the following
+Blue~Kenue i2s file, \telfile{obs-siphon-v01.i2s}. They include the siphon
+"SIPHON 1" (as a pair of locations, as well as depths for each entry) and the
+two polygons surrounding the part of the meshed reservoir that will be replaced
+by a virtual pond ("POND 1" and "POND 2").\\
+
+\begin{lstlisting}[language=bash, basicstyle={\footnotesize\ttfamily},
+	commentstyle=\color{EdfGreen}]
+    #######################################################
+    :FileType i2s  ASCII  EnSim 1.0
+    :Application              BlueKenue
+    :Version                  3.9.5
+    :WrittenBy                S.E.BOURBAN
+    :CreationTime             2023/08/21 00:00:00.000
+    #------------------------------------------------------
+    :Name  obs-siphon
+    #
+    :AttributeCount 1
+    :AttributeUnits 1 m
+    :EndHeader
+    5 3 "POND 1"
+    0.00000000 220.000000
+    220.000000 220.000000
+    220.000000 0.000000
+    0.00000000 0.000000
+    0.00000000 220.000000
+    5 3 "POND 2"
+    300.000000 220.000000
+    520.000000 220.000000
+    520.000000 0.000000
+    300.000000 0.000000
+    300.000000 220.000000
+    2 3 "SIPHON 1"
+    100.000000 90.000000   0.3
+    410.000000 100.000000  0.1
+\end{lstlisting}
+
+\space\
+
+\subsubsection{Configuration \#1: standard culvert}
+
+The characteristics of the culvert are provided through the control file
+\telfile{obs-siphon\_v01.ctr}, for this first sub-case configuration as
+follows:\\
+
+\begin{lstlisting}[language=bash, basicstyle={\footnotesize\ttfamily},
+	commentstyle=\color{EdfGreen}]
+    #____________________________________________________
+    #
+    #   TEST THE IMPLEMENTATION OF THE MODULE: OBSTACLES
+    #
+     NUMBER OF LINKAGES DEFINED AS CULVERTS :     1
+    #
+     NAME OF THE CULVERT   :    SIPHON 1
+     TYPE OF HYDRAULIC LAW      = 1
+     SECTIONAL SHAPE            = 0
+     OPENING HEIGHTS                  = 2.523;2.523
+     HEAD LOSS COEFFICIENT AS ENTRY   =  0.5 ; 0.5
+     HEAD LOSS COEFFICIENT AS EXIT    =  1.0 ; 1.0
+     LINEAR HEAD LOSS COEFFICIENT     = 0.2
+     TIME RELAXATION FACTOR  = 0.
+     NUMBER OF RELAXATION STEPS = 1
+    #____________________________________________________
+\end{lstlisting}
+
+\space\
+
+The keyword "SECTIONAL SHAPE" set the cross-sectional shape of the culvert as a
+circle. This particular control file represents the culvert modelled in the
+original "siphon" test case. It defines only the properties of that culvert.\\
+
+\subsubsection{Configuration \#2: culvert linking to a virtual pond}
+
+In this configuration, the reservoir on the left is absent from the mesh and is
+simply replaced by a virtual pond. Figure \ref{fig:siphon:HalfReservoirDepth}
+show the initial water depth on the right reservoir, but the polygon of "POND
+1" replaces the left reservoir.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.9\textwidth]}{../img/HalfReservoirDepth.png}
+	\caption{Configuration \#2 : Water depth and geometries of the obstacles.}
+	\label{fig:siphon:HalfReservoirDepth}
+\end{figure}
+
+The characteristics of the culvert remain the same as before except for its
+linkage to "POND 1" and the removal of the time relaxation parameters, now set
+to the default values. The characteristic of "POND 1" are therefore provided
+also in the control file \telfile{obs-siphon\_v02.ctr}, for this second
+sub-case configuration as follows:\\
+
+\begin{lstlisting}[language=diffbash]
+    #____________________________________________________
+    #
+    #   TEST THE IMPLEMENTATION OF THE MODULE: OBSTACLES
+    #
+    #
+     NUMBER OF LINKAGES DEFINED AS CULVERTS :     1
+    #
+     NAME OF THE CULVERT   :    "SIPHON 1"
+     TYPE OF HYDRAULIC LAW      = 1
+     SECTIONAL SHAPE            = 0
+     OPENING HEIGHTS                  = 2.523;2.523
+     HEAD LOSS COEFFICIENT AS ENTRY   =  0.5 ; 0.5
+     HEAD LOSS COEFFICIENT AS EXIT    =  1.0 ; 1.0
+     LINEAR HEAD LOSS COEFFICIENT     = 0.2
+<    TIME RELAXATION FACTOR  = 0.
+<    NUMBER OF RELAXATION STEPS = 1
+>    NAME OF THE PAIRED STORAGE POND = POND 1
+>    DISTANCE OF INFLUENCE      = 80.0
+    #
+>    NUMBER OF STORAGE PONDS :     1
+    #
+>    NAME OF THE POND : POND 1
+>    INITIAL WATER LEVEL          = 4.0
+>    INITIAL TRACER CONCENTRATION = 100.;1.0
+>    H : 0.0;    10.0
+>    V : 0.0; 400000.
+    #____________________________________________________
+\end{lstlisting}
+
+\space\
+
+The display above highlights the differences between the first two control
+files, \telfile{obs-siphon\_v01.ctr} and \telfile{obs-siphon\_v02.ctr}, with
+the removed lines as gray, crossed out, and the the additional lines in purple.
+
+\subsubsection{Configuration \#3: culvert linking to a physical pond}
+
+In this configuration, the reservoir on the left is present in the mesh again
+but is included within a pond. Figure \ref{fig:siphon:BothReservoirDepth} show
+the initial water depth in both reservoir, similar to the first configuration,
+as well as the polygon of "POND 1" which act as a mask of the left reservoir.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.9\textwidth]}{../img/BothReservoirDepth.png}
+	\caption{Configuration \#3 : Water depth and geometries of the obstacles.}
+	\label{fig:siphon:BothReservoirDepth}
+\end{figure}
+
+This configuration is further split into four test cases, \#3a, \#3b, \#3c,
+\#3d, varying slightly the time and spacial relaxations of culvert intake and
+discharge. These relaxation can be used to stabilise the computation given high
+discharges or coarser meshes.\\
+
+For the caonfiguration \#3a, the characteristics remain the same as in
+\telfile{obs-siphon\_v02.ctr}, with connection to "POND 1", except for its
+relaxation parameter, as follows:\\
+
+
+\begin{lstlisting}[language=diffbash]
+    #____________________________________________________
+    #
+    #   TEST THE IMPLEMENTATION OF THE MODULE: OBSTACLES
+    #
+    #
+     NUMBER OF LINKAGES DEFINED AS CULVERTS :     1
+    #
+     NAME OF THE CULVERT   :    SIPHON 1
+     TYPE OF HYDRAULIC LAW      = 1
+     SECTIONAL SHAPE            = 0
+     OPENING HEIGHTS                  = 2.523;2.523
+     HEAD LOSS COEFFICIENT AS ENTRY   =  0.5 ; 0.5
+     HEAD LOSS COEFFICIENT AS EXIT    =  1.0 ; 1.0
+     LINEAR HEAD LOSS COEFFICIENT     = 0.2
+    #
+>    TIME RELAXATION FACTOR  = 0.
+>    NUMBER OF RELAXATION STEPS = 0
+    #
+     NAME OF THE PAIRED STORAGE POND = POND 1
+<    DISTANCE OF INFLUENCE      = 80.0
+    #
+     NUMBER OF STORAGE PONDS :     1
+    #
+     NAME OF THE POND : POND 1
+     INITIAL WATER LEVEL          = 4.0
+     INITIAL TRACER CONCENTRATION = 100.;1.0
+     H : 0.0;    10.0
+     V : 0.0; 400000.
+    #____________________________________________________
+\end{lstlisting}
+
+\space\
+
+Again, the display above highlights the differences between the two control
+files, \telfile{obs-siphon\_v02.ctr} and \telfile{obs-siphon\_v03a.ctr}.\\
+
+The keyword "DISTANCE OF INFLUENCE" is not used in this first of four
+configurations, and time relaxation is also effectively removed with the
+keywords "TIME RELAXATION FACTOR" "NUMBER OF RELAXATION STEPS" are set to 0.\\
+
+For the caonfiguration \#3b, the characteristics differ from
+\telfile{obs-siphon\_v03a.ctr} only on the time relaxation keywords, as
+follows:\\
+
+
+\begin{lstlisting}[language=diffbash]
+    #____________________________________________________
+    #
+    #   TEST THE IMPLEMENTATION OF THE MODULE: OBSTACLES
+    #
+    #
+     NUMBER OF LINKAGES DEFINED AS CULVERTS :     1
+    #
+     NAME OF THE CULVERT   :    SIPHON 1
+     TYPE OF HYDRAULIC LAW      = 1
+     SECTIONAL SHAPE            = 0
+     OPENING HEIGHTS                  = 2.523;2.523
+     HEAD LOSS COEFFICIENT AS ENTRY   =  0.5 ; 0.5
+     HEAD LOSS COEFFICIENT AS EXIT    =  1.0 ; 1.0
+     LINEAR HEAD LOSS COEFFICIENT     = 0.2
+    #
+<    TIME RELAXATION FACTOR  = 0..
+>    TIME RELAXATION FACTOR  = 0.5
+<    NUMBER OF RELAXATION STEPS = 0
+>    NUMBER OF RELAXATION STEPS = 5
+    #
+     NAME OF THE PAIRED STORAGE POND = POND 1
+    #
+     NUMBER OF STORAGE PONDS :     1
+    #
+     NAME OF THE POND : POND 1
+     INITIAL WATER LEVEL          = 4.0
+     INITIAL TRACER CONCENTRATION = 100.;1.0
+     H : 0.0;    10.0
+     V : 0.0; 400000.
+    #____________________________________________________
+\end{lstlisting}
+
+\space\
+
+The display above highlights the differences between the two control files,
+\telfile{obs-siphon\_v03a.ctr} and \telfile{obs-siphon\_v03b.ctr}.\\
+
+The keyword "TIME RELAXATION FACTOR" and "NUMBER OF RELAXATION STEPS" are now
+set to actual values with a polynomial weighting over 5 times steps.
+
+For the caonfiguration \#3c, the characteristics differ from
+\telfile{obs-siphon\_v03a.ctr} only on the space relaxation keywords, as
+follows:\\
+
+\begin{lstlisting}[language=diffbash]
+    #____________________________________________________
+    #
+    #   TEST THE IMPLEMENTATION OF THE MODULE: OBSTACLES
+    #
+    #
+      NUMBER OF LINKAGES DEFINED AS CULVERTS :     1
+    #
+     NAME OF THE CULVERT   :    SIPHON 1
+     TYPE OF HYDRAULIC LAW      = 1
+     SECTIONAL SHAPE            = 0
+     OPENING HEIGHTS                  = 2.523;2.523
+     HEAD LOSS COEFFICIENT AS ENTRY   =  0.5 ; 0.5
+     HEAD LOSS COEFFICIENT AS EXIT    =  1.0 ; 1.0
+     LINEAR HEAD LOSS COEFFICIENT     = 0.2
+    #
+     TIME RELAXATION FACTOR  = 0.
+     NUMBER OF RELAXATION STEPS = 0
+>    DISTANCE OF INFLUENCE      = 30.0
+    #
+     NAME OF THE PAIRED STORAGE POND = POND 1
+    #
+     NUMBER OF STORAGE PONDS :     1
+    #
+     NAME OF THE POND : POND 1
+     INITIAL WATER LEVEL          = 4.0
+     INITIAL TRACER CONCENTRATION = 100.;1.0
+     H : 0.0;    10.0
+     V : 0.0; 400000.
+    #____________________________________________________
+\end{lstlisting}
+
+\space\
+
+The display above highlights the differences between the two control files,
+\telfile{obs-siphon\_v03a.ctr} and \telfile{obs-siphon\_v03c.ctr}.\\
+
+The keyword "DISTANCE OF INFLUENCE" is set to $30$m, which means that the
+discharge volume will be spread over all nodes within a radius of $30$m of
+the discharge location. In the present case, it will take about two layers of
+nodes around the source.\\
+
+Finally, for the caonfiguration \#3d, the characteristics differ from the
+others only in that it has both space and time relaxation keywords activated,
+as follows:\\
+
+\begin{lstlisting}[language=diffbash]
+    #____________________________________________________
+    #
+    #   TEST THE IMPLEMENTATION OF THE MODULE: OBSTACLES
+    #
+    #
+     NUMBER OF LINKAGES DEFINED AS CULVERTS :     1
+    #
+     NAME OF THE CULVERT   :    SIPHON 1
+     TYPE OF HYDRAULIC LAW      = 1
+     SECTIONAL SHAPE            = 0
+     OPENING HEIGHTS                  = 2.523;2.523
+     HEAD LOSS COEFFICIENT AS ENTRY   =  0.5 ; 0.5
+     HEAD LOSS COEFFICIENT AS EXIT    =  1.0 ; 1.0
+     LINEAR HEAD LOSS COEFFICIENT     = 0.2
+    #
+<    TIME RELAXATION FACTOR  = 0.
+>    TIME RELAXATION FACTOR  = 0.5
+<    NUMBER OF RELAXATION STEPS = 0
+>    NUMBER OF RELAXATION STEPS = 5
+>    DISTANCE OF INFLUENCE      = 30.0
+    #
+     NAME OF THE PAIRED STORAGE POND = POND 1
+    #
+     NUMBER OF STORAGE PONDS :     1
+    #
+     NAME OF THE POND : POND 1
+     INITIAL WATER LEVEL          = 4.0
+     INITIAL TRACER CONCENTRATION = 100.;1.0
+     H : 0.0;    10.0
+     V : 0.0; 400000.
+    #____________________________________________________
+\end{lstlisting}
+
+\space\
+
+The display above highlights the differences between the two control files,
+\telfile{obs-siphon\_v03a.ctr} and \telfile{obs-siphon\_v03d.ctr}.\\
+
+\subsubsection{Configuration \#4: pond-to-pond connection}
+
+The characteristics of the culvert are provided through the control file
+\telfile{obs-siphon\_v04.ctr}, for this last sub-case configuration as
+follows:\\
+
+\begin{lstlisting}[language=diffbash]
+    #____________________________________________________
+    #
+    #   TEST THE IMPLEMENTATION OF THE MODULE: OBSTACLES
+    #
+     NUMBER OF LINKAGES DEFINED AS CULVERTS :     1
+    #
+     NAME OF THE CULVERT   :    SIPHON 1
+     TYPE OF HYDRAULIC LAW      = 1
+     SECTIONAL SHAPE            = 0
+     OPENING HEIGHTS                  = 2.523;2.523
+     HEAD LOSS COEFFICIENT AS ENTRY   =  0.5 ; 0.5
+     HEAD LOSS COEFFICIENT AS EXIT    =  1.0 ; 1.0
+     LINEAR HEAD LOSS COEFFICIENT     = 0.2
+<    NAME OF THE PAIRED STORAGE POND = POND 1
+>    NAME OF THE PAIRED STORAGE POND = POND 1; POND 2
+    #
+<    NUMBER OF STORAGE PONDS :     1
+>    NUMBER OF STORAGE PONDS :     2
+    #
+     NAME OF THE POND : POND 1
+     INITIAL WATER LEVEL          = 4.0
+     INITIAL TRACER CONCENTRATION = 100.;1.0
+     H : 0.0;    10.0
+     V : 0.0; 400000.
+    #
+>    NAME OF THE POND : POND 2
+>    INITIAL WATER LEVEL          = 2.0
+>    INITIAL TRACER CONCENTRATION = 50.;1.0
+>    H : 0.0;    10.0
+>    V : 0.0; 400000.
+    #____________________________________________________
+\end{lstlisting}
+
+\space\
+
+The display above highlights the differences between the two control files,
+\telfile{obs-siphon\_v02.ctr} and \telfile{obs-siphon\_v04.ctr}. The settings
+are identical except that a second pond as been added, "POND 2", identical to
+"POND 1". It should also be noted that the order of the ponds does not matter as the \telemac{2D} system will check which end of the culvert is associated with which pond (by checking on the geometries).\\
+
+In this sub-configuration, there is no hydrodynamic computation. The volumes of
+the ponds are updated according to the discharges through the culvert.\\
+
+The geometrical property of this configuration is shown on Figure
+\ref{fig:siphon:BothVirtualPonds} with the two polygons defining the virtual
+ponds.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.9\textwidth]}{../img/Obstacle.png}
+	\caption{Water depth and geometries of the obstacles.}
+	\label{fig:siphon:BothVirtualPonds}
+\end{figure}
+
+One could not that this figure is exactly the same as \ref{fig:siphon:Obstacle}
+above.
+
+\section{Results}
+
+The water flows from left to right between the two reservoirs, whether meshed
+or not, whether physical or virtual, through the culvert. The water level
+decreases gradually in the left reservoir and increases accordingly in the
+right reservoir. Since the reservoirs have the same characteristics, the equilibrium level is at $3$~m ($=\frac{4+2}{2}$).\\
+
+In addition, tracer concentration from the reservoir on the left, dilutes
+within the reservoir on the right, except at towards the end of the simulation
+where the levels of the two reservoir oscillate. At that point lower
+concentration from the right also dilutes within the reservoir on the left.
+This is as expected, except in the sub-configuration \#4, where there is no
+hydrodynamic, and the levels continuously converge towards the same $3$~m.
+
+\subsubsection{Comparison between geometrical definitions}
+
+Looking at the results of the first sub-case configuration
+(\telfile{obs-siphon\_v01.ctr}), Figure \ref{fig:siphon:WholeTimeseries_v01}
+show the time series of the water levels in both reservoirs, specifically at
+the source and sink and also further away from the source and sink.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.9\textwidth]}{../img/WholeTimeseries_v01.png}
+	\caption{Water depth and geometries of the obstacles.}
+	\label{fig:siphon:WholeTimeseries_v01}
+\end{figure}
+
+It can be observed, without any relaxation of any sort, that the water level drops almost instantly at the sink node, and increase almost instantly at the source node before converging to the equilibrium value of $3$~m. This is linked to the particularity of these sink/source nodes. Further away from these nodes, the water level gradually converges toward the equilibrium.\\
+
+Figure \ref{fig:siphon:CloseTimeseries_v01} show a close-up of the figure above to highlight the end of the simulation around the equilibrium value. The water level oscillates between the source and the sink at those locations but not in the rest of the reservoir, where it converges.
+
+ \begin{figure}[H]
+ 	\centering
+ 	\includegraphicsmaybe{[width=.9\textwidth]}{../img/CloseTimeseries_v01.png}
+ 	\caption{Close-up of reservoir levels, classic case.}
+ 	\label{fig:siphon:CloseTimeseries_v01}
+ \end{figure}
+
+Looking at the results of the third sub-case configuration
+(\telfile{obs-siphon\_v03a.ctr}, without stabilisation), Figure
+\ref{fig:siphon:WholeTimeseries_va3} shows the time series of the water levels
+in both reservoirs, specifically at the source and sink and also further away
+from the source and sink.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.9\textwidth]}{../img/WholeTimeseries_va3.png}
+	\caption{Reservoir levels, one pond.}
+	\label{fig:siphon:WholeTimeseries_va3}
+\end{figure}
+
+It can be observed first that the water level in the physical pond (on the
+left) is constant, whether at the sink or further away from that location.
+Indeed, the hydrodynamic in that reservoir is not computed but rather the total
+volume of the reservoir (assuming a constant level over it) varies as a
+function of its intakes or discharges.\\
+
+Additionally, for the reservoir on the right, without any relaxation of any
+sort, the water level drops again almost instantly at the source node before
+converging to the equilibrium value of $3$~m.\\
+
+It can be noted also that towards the end of the simulation, the water level at
+the source location gets into an equilibrium that is not the overall
+equilibrium elevation of $3$~m.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.9\textwidth]}{../img/CloseTimeseries_va3.png}
+	\caption{Close-up of reservoir levels, one pond.}
+	\label{fig:siphon:CloseTimeseries_va3}
+\end{figure}
+
+Figure \ref{fig:siphon:CloseTimeseries_va3} shows a close-up of the figure
+above to highlight the end of the simulation around the equilibrium value. The
+artifact at the source node is observed without spatial relaxation.\\
+
+Looking at the results of the fourth sub-case configuration
+(\telfile{obs-siphon\_v04.ctr}, without spacial stabilisation, but with
+temporal stabilisation), representing a pond-to-pond connection, Figure
+\ref{fig:siphon:WholeTimeseries_v04} shows the time series of the water levels
+in both reservoirs, as constant levels.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.9\textwidth]}{../img/WholeTimeseries_v04.png}
+	\caption{Reservoir levels, one pond.}
+	\label{fig:siphon:WholeTimeseries_v04}
+\end{figure}
+
+It should be noted that the water level in both reservoir takes time to start to decrease or increase. This shows the stabilising effet of the temporal relaxation on a sharp change in flow conditions, starting at rest.\\
+
+Figure \ref{fig:siphon:CloseTimeseries_v04} shows a close-up of the figure
+above to highlight the end of the simulation around the equilibrium value. The
+two reservoirs exchange water both ways as a result of the lag induced by the
+temporal relaxation.\\
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.9\textwidth]}{../img/CloseTimeseries_v04.png}
+	\caption{Close-up of reservoir levels, one pond.}
+	\label{fig:siphon:CloseTimeseries_v04}
+\end{figure}
+
+\subsubsection{Comparison between temporal and spacial relaxations}
+
+Focusing now on the third sub-case configuration, looking at the relative
+effects of temporal and spacial relaxation, the Figures below show the water
+levels in each reservoir for the 4 configurations \#3a, \#3b, \#3c, and \#3d.
+It should be reminded that the reservoir on the left has been replace by a
+physical pond.
+
+Figure \ref{fig:siphon:WholeTimeseries_va3} (already shown above) show the
+results without relaxation, whether temporal or spacial (\#3a). As seen before, the water level at the source sharply increases at first before converging to its equilibrium. In the rest of the reservoir, le water level increases slowly first, then gradually towards the $3$~m value.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.9\textwidth]}{../img/WholeTimeseries_va3.png}
+	\caption{Reservoir levels, one pond.}
+	\label{fig:siphon:WholeTimeseries_va3}
+\end{figure}
+
+Figure \ref{fig:siphon:WholeTimeseries_vb3} show the results with temporal
+relaxation only, over 5 time steps (\#3b). The discharge at the source node
+decrease gradually at first (not sharply), before converging to the equilibrium
+value. There is no artifact in this instance, showing the stabilising effect of
+the temporal relaxation.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.9\textwidth]}{../img/WholeTimeseries_vb3.png}
+	\caption{Reservoir levels, one pond.}
+	\label{fig:siphon:WholeTimeseries_vb3}
+\end{figure}
+
+Figure \ref{fig:siphon:WholeTimeseries_vc3} show the results with spacial
+relaxation only, over at least 2 layers of nodes around the source node (\#3c).
+It shows that the water level at the source closely relates to the water level
+in the reservoirs, which is better from a hydrodynamic viewpoint. Also, the
+absence of temporal relaxation prevents the reservoir from exchanging water
+both ways at the end of the simulation while transferring water between the two
+reservoirs right from the start.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.9\textwidth]}{../img/WholeTimeseries_vc3.png}
+	\caption{Reservoir levels, one pond.}
+	\label{fig:siphon:WholeTimeseries_vc3}
+\end{figure}
+
+An finally, Figure \ref{fig:siphon:WholeTimeseries_vd3} show the results with
+both spacial and temporal relaxation (\#3d). The temporal relaxation shows as a
+small delay in starting the transfer of water between the two reservoirs, with
+a somewhat flat start. The spatial relaxation shows as consistence signal
+between that at the source node and that further away from it. At the end of
+the simulation, the temporal also shows as the two reservoirs exchange water
+both ways before converging to the equilibrium value of $3$~m.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=.9\textwidth]}{../img/WholeTimeseries_vd3.png}
+	\caption{Reservoir levels, one pond.}
+	\label{fig:siphon:WholeTimeseries_vd3}
+\end{figure}
+
+\section{Conclusions}
+
+The simplified approach to modelling hydraulic structures in the \telemac{2D}
+system is functioning as expected and can replace the original ad-hoc
+subroutines, specifically for the representation of culverts. \\
+
+The relaxation methods implemented are stabilising the simulation:
+\begin{itemize}
+\item The spatial relaxation has shown to limit drastically the strong free surface gradients between the source/sink nodes and their surrounding.
+\item The temporal relaxation has shown to smooth the sharp changes in hydrodynamic conditions, particularly at the start of the simulation.
+\end{itemize}
+
+As anticipated, both levels eventually converge to a water level of 3 m.
+
+
+\end{document}

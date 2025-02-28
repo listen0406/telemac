@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P2
+! TELEMAC3D   V9P0
 !***********************************************************************
 !
 !brief    BUILDS THE SOURCE TERMS TO ADD IN 2D AND 3D
@@ -80,7 +80,7 @@
 !
 !history  S.E.BOURBAN (EDF R&D) AND M.S.TURNBULL (HRW)
 !+        20/06/2021
-!+        V8P3
+!+        V9P1
 !+   Simplification of the use of OBSTACLES in TELEMAC
 !+   See MODULE OBSTACLE for more information.
 !
@@ -271,25 +271,29 @@
 !
 !     OBSTACLES
 !
-      CALL OS ('X=0     ',X=T2_01)
+      IF(MSKOBS) THEN
 !
-      CALL GET_OBS_FLOWRATE(T2_01,T2_03,T2_04,GRAV,
-     &  NPOIN2,AT,LT,DT,INFOGR )
+        CALL OS ('X=0     ',X=T2_01)
 !
-      CALL VECTOR(T2_02,'=','MASVEC          ',
+        CALL GET_OBS_FLOWRATE(T2_01,T2_03,T2_04,GRAV,
+     &    NPOIN2,AT,LT,DT,INFOGR )
+!
+        CALL VECTOR(T2_02,'=','MASVEC          ',
      &            IELM2H,1.D0,T2_01,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
      &            MESH2D,MSK,MASKEL)
 !
-      IF(NCSIZE.GT.1) THEN
-        CALL PARCOM(T2_02,2,MESH2D)
-      ENDIF
+        IF(NCSIZE.GT.1) THEN
+          CALL PARCOM(T2_02,2,MESH2D)
+        ENDIF
 !
-      CALL OS('X=X+Y   ',X=SMH,Y=T2_02)
+        CALL OS('X=X+Y   ',X=SMH,Y=T2_02)
 !
 !      IF(NCSIZE.GT.1) THEN
 !        TODO: CALL PARCOM(FU,2,MESH)
 !        TODO: CALL PARCOM(FU,2,MESH)
 !      ENDIF
+!
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

@@ -190,7 +190,6 @@ def process_lit(cas, cas_dir, ncsize, tmp_dir, use_link):
         #  if file_name is newer than tmp_file_name then file_name is copied as
         #  tmp_file_name again
         if path.exists(tmp_file_name):
-            print("tmp_file_name",tmp_file_name)
             if is_newer(tmp_file_name, file_name):
                 # ~~> further check are necessary depending on file type
                 if file_type[0:7] == 'SELAFIN' or \
