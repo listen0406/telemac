@@ -42,6 +42,10 @@ module M_USER_FLU_I
                HG                    , &
                QG                    , &
                PRG                   , &
+               DZ                    , &
+               ALGEO                 , &
+               NMLARG                , &
+               DT                    , &
                ERREUR                  &
                )
 
@@ -113,6 +117,10 @@ module M_USER_FLU_I
    real(DOUBLE),                   intent(in)    :: PRG
    real(DOUBLE),                   intent(in)    :: QG,QD
    Type(SINGULARITE_T)           , intent(inout) :: SINGULARITE
+   integer     ,                   intent(in)    :: NMLARG
+   real(DOUBLE),                   intent(in)    :: DT
+   real(DOUBLE), dimension(:)    , intent(in)    :: DZ
+   real(DOUBLE), dimension(:,:)  , intent(in)    :: ALGEO
    Type(ERREUR_T)                , intent(inout) :: ERREUR
 
    end subroutine USER_FLU

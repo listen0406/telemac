@@ -33,6 +33,10 @@ subroutine  USER_FLU(                 &
                HG                    , &
                QG                    , &
                PRG                   , &
+               DZ                    , &
+               ALGEO                 , &
+               NMLARG                , &
+               DT                    , &
                ERREUR                  &
                )
 
@@ -41,8 +45,7 @@ subroutine  USER_FLU(                 &
 !
 ! VERSION : V9.1              EDF-CEREMA
 !***********************************************************************
-!   FONCTION : CALCUL DES FLUX A PARTIR 
-!              D UN USER FORTRAN
+!   FONCTION : CALCUL OF FLUX FROM A USER FORTRAN
 !
 !-----------------------------------------------------------------------
 !                             ARGUMENTS
@@ -65,6 +68,10 @@ subroutine  USER_FLU(                 &
 ! !  HG                    !  R !  D !        to the left              !
 ! !  QG                    !  R !  D !        of the singularity       !
 ! !  PRG                   !  R !  D !        ------------------"      !
+! !  DZ                    ! TR !  M ! Planimetric step                !
+! !  ALGEO                 !  T !  M ! Table of planimetric widths     !
+! !  NMLARG                !  I !  D !                                 !
+! !  DT                    !  R !  D ! Time step                       !
 ! !  ERREUR                !  A !  A !                                 !
 ! !___________!____!____!______________________________________________!
 !
@@ -72,29 +79,84 @@ subroutine  USER_FLU(                 &
 !            L (LOGIQUE)   .. ET TYPES COMPOSES (EX : TR TABLEAU REEL)
 !     MODE : D (DONNEE NON MODIFIEE), R (RESULTAT), M (DONNEE MODIFIEE)
 !            A (AUXILIAIRE MODIFIE)
+!     ALGEO : Tableau des largeurs planimetrees
 !
 !***********************************************************************
-
+!                         INSTRUCTIONS                                 !
+!***********************************************************************
+! 1.  This subroutine is called by SOLVRO to calculate the fluxes
+!     at a user singularity.
+! 2.  The user can define his own singularity by providing the 
+!     calculation of the fluxes in this subroutine.
+! 3.  To do this, it is necessary to calculate the flow qsing through
+!     the singularity
+! 4.  FLULOC, FLULOD and FLULOG are then calculated from this qsing
+! 5.  The user can define his own parameters in the file 
+!     user_parameter.loi and use them in this subroutine.    
+! 6.  The user can use the functions GetUserVar and SetUserVar to get 
+!     and set the values of the parameters.
+! 7.  The user can use the functions INTERPOLATION_S and ALARG to 
+!     interpolate and calculate the width of the singularity.
+!
+! Examples are provided in the subroutine.
+!
+!------------------------------------------------
+! Using the functions GetUserVar and SetUserVar:
+!------------------------------------------------
+! To get a 'r1' real variable with the GetUserVar function, 
+! use the following code:
+!  CALL GetUserVar(SINGULARITE%User_Parameters, "r1",  RValue=r1)
+! For an integer variable 'i1':
+!  CALL GetUserVar(SINGULARITE%User_Parameters, "i1",  IValue=i1)
+! For a logical variable 'l1':
+!  CALL GetUserVar(SINGULARITE%User_Parameters, "l1",  LValue=l1)
+! For a string variable 's1':
+!  CALL GetUserVar(SINGULARITE%User_Parameters, "s1",  SValue=s1)
+! For a real array 'r1':
+!  CALL GetUserVar(SINGULARITE%User_Parameters, "r1",  RArray=r1)
+! For an integer array 'i1':
+!  CALL GetUserVar(SINGULARITE%User_Parameters, "i1",  IArray=i1)
+!
+! To set a 'r1' real variable with the SetUserVar function,
+! use the following code:
+!  CALL SetUserVar(SINGULARITE%User_Parameters, "r1",  RValue=r1)
+! Same applies to integers (IValue), logicals (LValue), strings (SValue)
+! and arrays (RArray, IArray)
+!
+!---------------------------------------------
+! Flow calculation
+!---------------------------------------------
+! The flow calculation is done  at the end of the subroutine.
+!
+!   FLULOC(IPOS,1) = Qsing
+!   FLULOD(IPOS)   = (Qsing**2) / SG + PRG
+!   if( SD >= .1_DOUBLE ) then
+!      FLULOG(IPOS) = (Qsing**2) / SD + PRD
+!   else
+!      FLULOG(IPOS) = PRD
+!   endif
+!
+! Don't change it unless you know what you are doing.
+!***********************************************************************
    !============================= Declarations ===========================
 
    !.. Modules importes ..
    !----------------------
    use M_PRECISION
    use M_INTERPOLATION_S  ! Interpolation
-   use M_PARAMETRE_C ! EPS3
-   use M_ERREUR_T    ! Type ERREUR_T
-   use M_SINGULARITE_T
-   use M_USER_T
+   use M_PARAMETRE_C      ! GPES, W12
+   use M_ERREUR_T         ! Type ERREUR_T
+   use M_SINGULARITE_T    ! Type SINGULARITE_T
+   use M_ALARG_I          ! Interface de la fonction ALARG
+   use M_USER_T           ! Type USER_T
 
    !.. Declarations explicites ..
    !-----------------------------
-   implicit none
+   ! implicit none
 
    !.. Arguments ..
    !---------------
-   ! 1ere dimension IM, 2nde dimension 2
    real(DOUBLE), dimension(:,:)  , intent(  out) :: FLULOC
-   ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(  out) :: FLULOD,FLULOG
    integer     ,                   intent(inout) :: NSECD0
    integer     ,                   intent(in)    :: IPOS
@@ -102,118 +164,122 @@ subroutine  USER_FLU(                 &
    real(DOUBLE),                   intent(in)    :: SG,ZG,HG, QG, PRG
 
    Type(SINGULARITE_T)           , intent(inout) :: SINGULARITE
+   real(DOUBLE), dimension(:,:)  , intent(in)    :: ALGEO
+   real(DOUBLE), dimension(:)    , intent(in)    :: DZ
+   integer     ,                   intent(in)    :: NMLARG
+   real(DOUBLE),                   intent(in)    :: DT
    Type (ERREUR_T)               , intent(inout) :: ERREUR
 
-   !.. Variables locales ..
-   !-----------------------
-   real(DOUBLE)   :: QIN1,QOUT1 !Qin and Qout of Reservoir at last time
-   real(DOUBLE)   :: QIN2,QOUT2 !Qin and Qout of Reservoir at current time
-   real(DOUBLE)   :: Z1,V1      !Water level and storage of Reservoir at last time
-   real(DOUBLE)   :: Z2,V2      !Water level and storage of Reservoir at current time
-   real(DOUBLE)   :: ZREG       !Water level to start regulation
-   real(DOUBLE)   :: DT         !Time step
-   real(DOUBLE)   :: QOUT_MAX   !MAX QOUT (at water level Z1)
+   real(DOUBLE) :: QSING ! Flow through the singularity
 
 
-
-
-   !character(132) :: !arbredappel_old ! arbre d'appel precedent
-
-   !============================= Instructions ===========================
-
-   ! TEST JOHAN
-   ! FILE :
+   !======================== EXAMPLE : WEIR =========================!
+   !------------------------------------------------------------------!
+   !------------------- FILE : user_parameter.loi --------------------!
+   !------------------------------------------------------------------!
    !
-   ! # USER LAW
-   ! # TABLEAU
-   ! RA : Cote = 11.5, 12.5, 13.5, 14.5
-   ! RA : Q = 0.0, 500.0, 1000.0, 1500.0
-   ! # PARAMETRES
-   ! I  : C1 = 10.0
-   ! S  : Etude = "Nom de l etude"
-   ! R  : C2 = 5.2
+   ! # USER parameters to do a weir singularity
+   ! # 3 weir parameters
+   ! I  : Epaisseur_Seuil = 1 # 1 for thick weir, 0 for thin weir
+   ! R  : Zdev = 1.0 # cote du seuil
+   ! R : Discharge_Coefficient = 0.8  # Coefficient of discharge
    !
-   !--------------------
-   !.. Variables user ..
-   !--------------------
-   real(DOUBLE) :: C2
-   integer :: C1
-   real(DOUBLE), DIMENSION(:), ALLOCATABLE  :: Cote, Q
-   character(len=100)          ::Etude
-
+   !------------------------------------------------------------------!
+   !-------------------- CALCUL FLUX ---------------------------------!
+   !------------------------------------------------------------------!
+   ! Declaration of user parameters
+   real(DOUBLE) :: ZDEV, C
+   integer :: Epaisseur_seuil
+   ! Declaration of local variables
+   real(DOUBLE)   :: LDEV,HDEV,R,K,CHARGE,R1
 
    Erreur%Numero = 0
 
-   ! GET USER VARIABLES
-   !--------------------
-   CALL GetUserVar(SINGULARITE%User_Parameters, "Q",  RArray=Q)
-   CALL GetUserVar(SINGULARITE%User_Parameters, "Cote",  RArray=Cote)
-   CALL GetUserVar(SINGULARITE%User_Parameters, "C1",  IValue=C1)
-   CALL GetUserVar(SINGULARITE%User_Parameters, "C2",   RValue=C2)
-   CALL GetUserVar(SINGULARITE%User_Parameters, "Etude",  SValue=Etude)
+   ! Load user parameters
+   CALL GetUserVar(SINGULARITE%User_Parameters, "Zdev",  RValue=ZDEV)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "Discharge_Coefficient",  RValue=C)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "Epaisseur_Seuil",  IValue=Epaisseur_seuil)
 
-   print *, "Q = ", Q
-   print *, "Cote = ", Cote
-   print *, "C1 = ", C1
-   print *, "Etude = ", Etude
-   print *, "C2 = ", C2
+   ! Calcul Qsing
+   HDEV   = ZG - ZDEV
+   LDEV   = ALARG( IPOS , HG , DZ , ALGEO , NMLARG , ERREUR )
+   CHARGE = HDEV
 
-   ! SET USER VARIABLES
-   !--------------------
-   Q = [1.0, 2.0, 3.0]
-   Cote = [1.0, 2.0, 3.0]
-   C1 = 1 
-   Etude = "Etude"
-   C2 = 1.0
+   !      LE SEUIL EST-IL NOYE
+   R    = ( ZD - ZDEV ) / ( ZG - ZDEV )
+   LDEV = ALARG( IPOS , HG , DZ , ALGEO , NMLARG , ERREUR )
+   R1   = ZD - ZDEV
 
-   CALL SetUserVar(SINGULARITE%User_Parameters, "Q",  RArray=Q)
-   CALL SetUserVar(SINGULARITE%User_Parameters, "Cote",  RArray=Cote)
-   CALL SetUserVar(SINGULARITE%User_Parameters, "C1",  IValue=C1)
-   CALL SetUserVar(SINGULARITE%User_Parameters, "C2",   RValue=C2)
-   CALL SetUserVar(SINGULARITE%User_Parameters, "Etude",  SValue=Etude)
+   if( Epaisseur_seuil == 1 ) then ! Thick weir
+      if( R > 0.8_DOUBLE ) then
+         K = -25._DOUBLE * ( R**2 ) + 40._DOUBLE * R - 15._DOUBLE
+      else
+         K = 1._DOUBLE
+      endif
+   else ! Thin weir
+      if( R1 > 0._DOUBLE )  then
+         K = (1._DOUBLE -R**1.5_DOUBLE)**0.385_DOUBLE
+      else
+         K = 1._DOUBLE
+      endif
+   endif
 
+   QSING = K * C * LDEV * CHARGE* dsqrt( 2._DOUBLE * GPES )  * (CHARGE)**(W12)
 
-   ! Verify that the values have been set
-   !--------------------
-   CALL GetUserVar(SINGULARITE%User_Parameters, "Q",  RArray=Q)
-   CALL GetUserVar(SINGULARITE%User_Parameters, "Cote",  RArray=Cote)
-   CALL GetUserVar(SINGULARITE%User_Parameters, "C1",  IValue=C1)
-   CALL GetUserVar(SINGULARITE%User_Parameters, "C2",   RValue=C2)
-   CALL GetUserVar(SINGULARITE%User_Parameters, "Etude",  SValue=Etude)
+   ! Save user parameters
+   CALL SetUserVar(SINGULARITE%User_Parameters, "Zdev",  RValue=ZDEV)
+   CALL SetUserVar(SINGULARITE%User_Parameters, "Discharge_Coefficient",  RValue=C)
+   CALL SetUserVar(SINGULARITE%User_Parameters, "Epaisseur_Seuil",  IValue=Epaisseur_seuil)
 
-   print *, "Q = ", Q
-   print *, "Cote = ", Cote
-   print *, "C1 = ", C1
-   print *, "Etude = ", Etude
-   print *, "C2 = ", C2
+   ! Calcul FLUX
+   FLULOC(IPOS,1) = Qsing
+   FLULOD(IPOS)   = (Qsing**2) / SG + PRG
+   if( SD >= .1_DOUBLE ) then
+      FLULOG(IPOS) = (Qsing**2) / SD + PRD
+   else
+      FLULOG(IPOS) = PRD
+   endif
 
+   !====================== END EXAMPLE WEIR ==========================!
 
+   !===================== EXAMPLE : RESERVOIR ========================!
+   !------------------------------------------------------------------!
+   !------------------- FILE : user_parameter.loi --------------------!
+   !------------------------------------------------------------------!
+   !
+   !
+   !
+   !
+   !
+   !
+   !
+   !
+   !
+   !
+   !------------------------------------------------------------------!
+   !-------------------- CALCUL FLUX ---------------------------------!
+   !------------------------------------------------------------------!
+   ! ! Declaration of user parameters
+   ! real(DOUBLE)   :: QIN1,QOUT1 !Qin and Qout of Reservoir at last time
+   ! real(DOUBLE)   :: Z1,V1      !Water level and storage of Reservoir at last time
+   ! real(DOUBLE)   :: ZREG       !Water level to start regulation
+   ! real(DOUBLE), dimension(:,:) :: Loi_Volume, Loi_Cote, Loi_ZtoQout_Z, Loi_ZtoQout_Qout
 
+   ! ! Declaration of local variables
+   ! real(DOUBLE)   :: QIN2,QOUT2 !Qin and Qout of Reservoir at current time
+   ! real(DOUBLE)   :: Z2,V2      !Water level and storage of Reservoir at current time
+   ! real(DOUBLE)   :: QOUT_MAX   !MAX QOUT (at water level Z1)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   !Add code to calculate QDEV
-! Q = CALL GetUserVar(SINGULARITE%User_Parameters, "Q", TYPE_REAL, &
-!        RValue)
-   !Var in last time step
+   ! ! Load user parameters
+   ! CALL GetUserVar(SINGULARITE%User_Parameters, "ZREG", RValue = ZREG)
+   ! CALL GetUserVar(SINGULARITE%User_Parameters, "Loi_Volume", RArray = Loi_Volume)
+   ! CALL GetUserVar(SINGULARITE%User_Parameters, "Loi_Cote", RArray = Loi_Cote)
+   ! CALL GetUserVar(SINGULARITE%User_Parameters, "Loi_ZtoQout_Z", RArray = Loi_ZtoQout_Z)
+   ! CALL GetUserVar(SINGULARITE%User_Parameters, "Loi_ZtoQout_Qout", RArray = Loi_ZtoQout_Qout)
+   
+   ! ! Calcul Qsing
+   ! Add code to calculate QDEV
+   ! Var in last time step
    ! QIN1 = QG
    ! IF (num_pas == 0) THEN
    !    QOUT1 = 0._DOUBLE
@@ -229,9 +295,9 @@ subroutine  USER_FLU(                 &
    !          Erreur                         &
    !                                        )
    ! ELSE
-   !    QOUT1 = SINGULARITE%QOUT
-   !    Z1 = SINGULARITE%ZT
-   !    V1 = SINGULARITE%VT
+   !    CALL GetUserVar(SINGULARITE%User_Parameters, "QOUT", RValue = QOUT1)
+   !    CALL GetUserVar(SINGULARITE%User_Parameters, "Z1", RValue = ZT)
+   !    CALL GetUserVar(SINGULARITE%User_Parameters, "V1", RValue = VT)
    ! ENDIF
 
    ! !Calc max Qout at water level Z1
@@ -259,7 +325,7 @@ subroutine  USER_FLU(                 &
    !    QOUT2 = QOUT_MAX
    ! ENDIF
 
-   ! SINGULARITE(IB)%QOUT = QOUT2
+   ! CALL SetUserVar(SINGULARITE%User_Parameters, "QOUT", RValue = QOUT2)
 
    ! !GET THE CURRENT WATER VOLUME
    ! V2 = V1 + (QIN1 - (QOUT1 + QOUT2) / 2.DOUBLE) * DT
@@ -275,15 +341,13 @@ subroutine  USER_FLU(                 &
    ! Erreur                         &
    !                               )
 
-   ! !SAVING THE CURRENT VOLUME AND WATER LEVEL FOR NEXT LOOP
-   ! SINGULARITE(IB)%VT = V2
-   ! SINGULARITE(IB)%ZT = Z1
-
+   ! ! Save user parameters
+   ! CALL SetUserVar(SINGULARITE%User_Parameters, "VT", RValue = V2)
+   ! CALL SetUserVar(SINGULARITE%User_Parameters, "ZT", RValue = Z1)
 
    
-
+   !  ! Calcul FLUX
    ! IF ( QDEV >= 0._DOUBLE ) THEN
-   !    ! TODO validation of all these flux 
    !    FLULOC(IPOS,1) = QDEV ! Flux Roe
    !    FLULOD(IPOS)   = (QDEV**2) / SG + PRG ! Upstream Flux
    !    ! Downstream Flux
@@ -292,7 +356,6 @@ subroutine  USER_FLU(                 &
    !    ELSE
    !       FLULOG(IPOS) = PRD
    !    ENDIF
-
    ! ELSE ! "NO FLOW" through the REVERVOIR
    !    FLULOD(IPOS)   = -( QG**2 ) / SG + PRG
    !    FLULOG (IPOS)  = PRD
@@ -300,11 +363,8 @@ subroutine  USER_FLU(                 &
    !    FLULOC(IPOS,2) = 0._DOUBLE
    ! ENDIF ! "NO FLOW" condition
 
-  !------------------
-  ! Fin du traitement
-  !------------------
+  !==================== END EXAMPLE RESERVOIR ========================!
 
-  !Erreur%arbredappel = !arbredappel_old
 
   return
 
