@@ -15,13 +15,13 @@
 %===============================================================================
 
 
-Ice accumulating on the surface of a water body can take many forms from slush ice in its early 
+Ice accumulating on the surface of a water body can take many forms from slush ice in its early
 stage of formation to rigid ice floes.
 Eventually it can significantly grow to form a thick solid ice cover.
-Initially, the ice cover can result from the buoyancy of frazil flocs reaching 
+Initially, the ice cover can result from the buoyancy of frazil flocs reaching
 and accumulating at free surface or
 result from a direct growth from river banks also known as border ice growth.
-This wide zoology of ice types and processes offers a large variety of approaches 
+This wide zoology of ice types and processes offers a large variety of approaches
 when it comes to model the ice cover formation and dynamics.
 The ice cover can be characterized by the several physical variables which are:
 \begin{itemize}
@@ -30,10 +30,10 @@ The ice cover can be characterized by the several physical variables which are:
     \item the horizontal velocity $\vec{u}_i = [u_i,v_i]^T$, describing the ice cover dynamics.
 \end{itemize}
 
-To model an ice cover, one might want to predict its formation (evolution of $C_i$), 
+To model an ice cover, one might want to predict its formation (evolution of $C_i$),
 its evolution in thickness (evolution of $t_i$) but also its motion ($\vec{u}_i$).
-One might also want to assess its impact on hydrodynamics to properly model the hydrodynamic flows 
-underneath the ice layer as well as all other interactions the ice cover has with other tracers such as temperature (heat exchanges between ice cover and water, see section \ref{heat_exchanges_icover_and_water}) 
+One might also want to assess its impact on hydrodynamics to properly model the hydrodynamic flows
+underneath the ice layer as well as all other interactions the ice cover has with other tracers such as temperature (heat exchanges between ice cover and water, see section \ref{heat_exchanges_icover_and_water})
 and suspended frazil ice (mass exchanges between ice cover and suspended frazil ice,
  see section \ref{section:precipitation}).
 
@@ -55,8 +55,8 @@ in first approximation.
 
 %For both dynamic and static ice covers, several processes are still handled in a similar way, such as:
 %\begin{itemize}
-%\item Mass exchanges between suspended frazil ice and ice cover (see section \ref{section:mass_exchanges}) 
-%\item Thermal growth of ice cover (see section \ref{section:thermal_growth_icover}) 
+%\item Mass exchanges between suspended frazil ice and ice cover (see section \ref{section:mass_exchanges})
+%\item Thermal growth of ice cover (see section \ref{section:thermal_growth_icover})
 %\item Ice cover impact on hydrodynamics (see section \ref{section:impact_on_hydro})
 %\end{itemize}
 
@@ -72,7 +72,7 @@ in first approximation.
 A simple dynamic ice cover model can be activated with the keyword
  \telkey{DYNAMIC ICE COVER} = YES (default = NO).
 The model consist in making the assumption that the ice cover is convected
-with the same velocity as the water column. 
+with the same velocity as the water column.
 This model rely on two conservation equations to describe the ice cover.
 One on the surface ice fraction and the second on the ice thickness.
 This model is best suited for the early stage of ice cover formation when it is mainly formed by slush ice or grease ice.
@@ -109,7 +109,7 @@ Finally, the deposition/erosion source term $S_{M}^c$ reads:
 \begin{equation}
   S_{M}^c=
 \left\{
-    \begin{array}{l}  
+    \begin{array}{l}
   (\sum^{N_c}_{k=1} S_{MI}^k)/ (1-\alpha_t)t_{imin} \text{ if } C_i < 1 \\
   0 \text{ else}
     \end{array}
@@ -134,12 +134,12 @@ The deposition/erosion source term $S_{M}^t$ reads:
 
 The sources $S_{\phi}^c$ and $S_{\phi}^t$ are defined similarly, adding the assumption
 that $S_{\phi}^c$ is only taken into account if melting i.e. if $S_{\phi}<0$.
-Finally, flux limiters are introduced to prevent the source terms from leading to $C_i > 1$, $C_i < 0$ or $t_i < t_{imin}$. 
+Finally, flux limiters are introduced to prevent the source terms from leading to $C_i > 1$, $C_i < 0$ or $t_i < t_{imin}$.
 
 
 ~\newline
 %===============================================================================
-\section{Static ice cover (border ice) } 
+\section{Static ice cover (border ice) }
 \label{section:static_ice_cover}
 %===============================================================================
 
@@ -362,7 +362,7 @@ The frazil deposition/erosion source term can be activated with the keyword \tel
 \item If \telkey{MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER=1} only a net deposition flux is considered.
 The total volume of ice in m$^3$ that accumulate at the free surface, on an elementary area $\Delta S$ during a time step $\Delta t$ noted $\Delta V_i$, is expressed as a function of the buoyancy velocity and suspended frazil ice volume fractions, such that:
 \begin{equation}
-\Delta V_i = \sum_{k=1}^{N_c} D_k w_k C_k  \Delta t \Delta S 
+\Delta V_i = \sum_{k=1}^{N_c} D_k w_k C_k  \Delta t \Delta S
 \end{equation}
 in which,
 \begin{itemize}
@@ -372,7 +372,7 @@ in which,
   \item $D_k$ is the probability of deposition of frazil particles reaching the surface for the class $k$ (between 0 and 1), which can be set via the keyword \telkey{FRAZIL UNDER COVER DEPOSITION PROBABILITY} (default = 1).
 \end{itemize}
 
-Noting $\Delta V_i = \Delta (C_i t_i) \Delta S$, the evolution of the ice cover due to deposition/erosion 
+Noting $\Delta V_i = \Delta (C_i t_i) \Delta S$, the evolution of the ice cover due to deposition/erosion
 can therefore be expressed as:
 \begin{equation}
 \dfrac{\partial C_i t_i}{\partial t} = \sum_{k=1}^{N_c} S_{MI}^k
@@ -382,7 +382,7 @@ in which,
 \begin{itemize}
   \item $C_i$ is the ice cover surface fraction,
   \item $t_i$ is the ice cover thickness,
-  \item $S_{MI}^k$ is the ice cover deposition/erosion source term defined as 
+  \item $S_{MI}^k$ is the ice cover deposition/erosion source term defined as
 \begin{equation}
 S_{MI}^k = \min \left( D_k w_k C_k, \dfrac{C_k h}{\Delta t} \right)
 \end{equation}
@@ -392,7 +392,7 @@ The threshold in the definition of $S_{MI}^k$ is designed such that the amount o
 \item If \telkey{MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER=2} erosion and deposition are both considered.
 The total volume of ice in m$^3$ that accumulate at the free surface, on an elementary area $\Delta S$ during a time step $\Delta t$ noted $\Delta V_i$, can be expressed as:
 \begin{equation}
-\Delta V_i = \sum_{k=1}^{N_c} \left( D_k w_k C_k - E_k C_i t_i(1-\alpha_t) \right) \Delta t \Delta S 
+\Delta V_i = \sum_{k=1}^{N_c} \left( D_k w_k C_k - E_k C_i t_i(1-\alpha_t) \right) \Delta t \Delta S
 \end{equation}
 in which,
 \begin{itemize}
@@ -403,8 +403,8 @@ in which,
   \item $E_k$ is the coefficient of re-entrainment rate of surface ice per unit area in s$^{-1}$ for the class $k$, which can be set via the keyword \telkey{FRAZIL UNDER COVER REENTRAINMENT COEFFICIENT} (default = 1.E-4),
   \item $\alpha_t$ is the porosity of surface ice which can be set with the keyword \telkey{POROSITY OF SURFACE ICE} (default = 0.4).
 \end{itemize}
-The source term $S_{MI}^k$ is then defined as previously explained. 
-%The evolution of the ice cover due to precipitation 
+The source term $S_{MI}^k$ is then defined as previously explained.
+%The evolution of the ice cover due to precipitation
 %can therefore be expressed as:
 %\begin{equation}
 %\dfrac{\partial C_i t_i}{\partial t} = \sum_{k=1}^{N_c} S_{MI}^k
@@ -414,9 +414,9 @@ The source term $S_{MI}^k$ is then defined as previously explained.
 %\begin{itemize}
 %  \item $C_i$ is the ice cover surface fraction,
 %  \item $t_i$ is the ice cover thickness,
-%  \item $S_{MI}^k$ is the ice cover precipitation source term defined as 
+%  \item $S_{MI}^k$ is the ice cover precipitation source term defined as
 %\begin{equation}
-%S_{MI}^k = -\min \left( D_k w_k C_k, \dfrac{C_k h}{\Delta t} \right) + 
+%S_{MI}^k = -\min \left( D_k w_k C_k, \dfrac{C_k h}{\Delta t} \right) +
 %\min \left(  E_k C_i t_i, \dfrac{C_i t_i}{N_{c} \Delta t} \right)
 %\end{equation}
 %\end{itemize}
@@ -443,11 +443,12 @@ Two under cover friction models can be chosen, using the keyword \telkey{MODEL F
 \begin{lstlisting}
 1 : FRICTION ON THE ENTIRE WATER COLUMN
 2 : FRICTION COMPUTED WITH RATIO
+3 : FRICTION COMPUTED WITH COMPOSITE TERM
 \end{lstlisting}
 
 \begin{enumerate}
-\item When \telkey{MODEL FOR UNDER COVER FRICTION=1} the under cover friction is solved in a similar fashion as for the bottom friction considering the whole water column has an effect on both bottom and ice cover friction terms. 
-The friction coefficient of the ice cover $n_i$ can be set with the keyword \telkey{ICE FRICTION COEFFICIENT} (default = 0.04) and is associated to the friction law set with the keyword \telkey{LAW OF ICE COVER FRICTION}. This is an interger between 0 and 5 to compute the following friction source terms:
+\item When \telkey{MODEL FOR UNDER COVER FRICTION=1} the under cover friction is solved in a similar fashion as for the bottom friction considering the whole water column has an effect on both bottom and ice cover friction terms.
+The friction coefficient of the ice cover $n_i$ can be set with the keyword \telkey{ICE FRICTION COEFFICIENT} (default = 0.02) and is associated to the friction law set with the keyword \telkey{LAW OF ICE COVER FRICTION}. This is an interger between 0 and 5 to compute the following friction source terms:
 
 \begin{itemize}
  \item 0: no friction,
@@ -470,7 +471,7 @@ in which:
 The total friction force is then computed as:
 \begin{equation}
 S_f=S_{fi}+S_{fb}.
-\end{equation} 
+\end{equation}
 
 
 \item When \telkey{MODEL FOR UNDER COVER FRICTION=2} the under cover friction as well as the bottom friction
@@ -495,10 +496,20 @@ The Manning law then becomes:
 where $k=i$ for under cover friction and $k=b$ for bottom friction. The total friction force is then computed as:
 \begin{equation}
 S_f=S_{fi}+S_{fb}.
-\end{equation} 
+\end{equation}
+
+\item When \telkey{MODEL FOR UNDER COVER FRICTION=3} the under cover friction as well as the bottom friction
+  are computed using a formula based on the minimum principle for head losses.
+  The model first evaluates the equivalent Manning friction term $n$ from the bottom
+  Manning coefficient $n_b$ and the under ice Manning coefficient $n_i$ with the formula:
+\begin{equation}
+  n=\left(\frac{1}{2}n_{b}^{3/2}+\frac{1}{2}n_{i}^{3/2}\right)^{2/3}.
+\end{equation}
+
+Then the friction term is applied both on the top and the bottom applied to the entire water depth.
 
 \begin{WarningBlock}{Note:}
-  If MODEL FOR UNDER COVER FRICTION = 2:
+  If MODEL FOR UNDER COVER FRICTION = 2 or 3:
 \begin{itemize}
     \item Only Manning and Strickler laws are avaliable for under cover friction and bottom friction.
     \item In presence of ice cover, the bottom friction is computed in \khione and not in \telemac{2D}.
@@ -520,7 +531,7 @@ with $t_i$ the ice cover thickness (in m), $t_{ic}$ the critical ice thickness (
 \subsection{Ice cover thickness gradient source term}
 
 The weight of the ice cover leads to an increase of the pressure at the top of the water column.
-As a consequence, a moment source term is created which depends on the ice cover 
+As a consequence, a moment source term is created which depends on the ice cover
 pressure gradient. The momentum source term due to the ice cover pressure,
 noted $S_{pi}$ can be expressed as:
 \begin{equation}
@@ -531,7 +542,7 @@ Supposing the ice cover density is constant, $S_{pi}$ reads
 \begin{equation}
   S_{pi}= - g \dfrac{\rho_i}{\rho} \nabla t_i.
 \end{equation}
-In \khione, this source term is either not taken into account or treated explicitly or implicitly 
+In \khione, this source term is either not taken into account or treated explicitly or implicitly
 depending on the value of the keyword \telkey{MODEL FOR THE ICE COVER PRESSURE GRADIENT } (default = 2):
 \begin{itemize}
  \item 0: no ice pressure gradient source term,

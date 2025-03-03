@@ -1250,8 +1250,8 @@ NOM1 = 'ICE FRICTION COEFFICIENT'
 TYPE = REAL
 INDEX = 4
 TAILLE = 1
-DEFAUT = 0.04
-DEFAUT1 = 0.04
+DEFAUT = 0.02
+DEFAUT1 = 0.02
 MNEMO = 'FICE'
 RUBRIQUE =
 'COUVERT DE GLACE';'PARAMETRES PHYSIQUES';'FROTTEMENT'
@@ -1343,14 +1343,26 @@ RUBRIQUE1 =
 NIVEAU = 0
 CHOIX =
 '1="FROTTEMENT SOUS COUVERT TOTAL"';
-'2="FROTTEMENT AVEC RATIO DE HAUTEUR D''EAU"'
+'2="FROTTEMENT AVEC RATIO DE HAUTEUR D''EAU"';
+'3="FROTTEMENT AVEC UN MANNING EQUIVALENT"'
 CHOIX1 =
 '1="UNDER COVER TOTAL FRICTION"';
-'2="FRICTION WITH RATIO ON WATER DEPTHS"'
+'2="FRICTION WITH RATIO ON WATER DEPTHS"';
+'3="FRICTION WITH EQUIVALENT MANNING"'
 AIDE =
-'Selectionne un modele de frottement sous couvert.'
+'Selectionne un modele de frottement sous couvert :
+\begin{itemize}
+\item 1 : frottement total ;
+\item 2 : frottement avec ratio de hauteur ;
+\item 3 : frottement avec Manning equivalent.
+\end{itemize}'
 AIDE1 =
-'Selection of a friction model for under cover'
+'Selection of a friction model for under cover:
+\begin{itemize}
+\item 1 : total friction ;
+\item 2 : friction with ratio on depths ;
+\item 3 : friction with equivalent Manning.
+\end{itemize}'
 
 NOM = 'MODELE POUR LE GRADIENT DE PRESSION DE COUVERT'
 NOM1 = 'MODEL FOR THE ICE COVER PRESSURE GRADIENT'
