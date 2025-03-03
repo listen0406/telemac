@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+KHIONE: Addition of a new formula to compute under ice cover friction
+A new default value of 0.02 m1/3/s is set for under cover friction
+
 TELEMAC-2D: Add Cui vegetation law
 
 TELEMAC-2D: Improvements of the friction laws of telemac2d
@@ -35,7 +38,7 @@ and resulting in incorrect contour extraction.
 
 TELEMAC-2D/TELEMAC-3D/TOMAWAC/GAIA: fix time series exports for global models
 
-MASCARET: New keyword VARIABLES PRECISION 
+MASCARET: New keyword VARIABLES PRECISION
 to control the precision of saved variables
 
 TELEMAC-2D/TELEMAC-3D/GAIA: fix time series files in longitude/latitude
