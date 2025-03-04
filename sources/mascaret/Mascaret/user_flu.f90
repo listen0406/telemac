@@ -187,58 +187,58 @@ subroutine  USER_FLU(                 &
    !------------------------------------------------------------------!
    !-------------------- CALCUL FLUX ---------------------------------!
    !------------------------------------------------------------------!
-   ! Declaration of user parameters
-   real(DOUBLE) :: ZDEV, C
-   integer :: Epaisseur_seuil
-   ! Declaration of local variables
-   real(DOUBLE)   :: LDEV,HDEV,R,K,CHARGE,R1
+   ! ! Declaration of user parameters
+   ! real(DOUBLE) :: ZDEV, C
+   ! integer :: Epaisseur_seuil
+   ! ! Declaration of local variables
+   ! real(DOUBLE)   :: LDEV,HDEV,R,K,CHARGE,R1
 
-   Erreur%Numero = 0
+   ! Erreur%Numero = 0
 
-   ! Load user parameters
-   CALL GetUserVar(SINGULARITE%User_Parameters, "Zdev",  RValue=ZDEV)
-   CALL GetUserVar(SINGULARITE%User_Parameters, "Discharge_Coefficient",  RValue=C)
-   CALL GetUserVar(SINGULARITE%User_Parameters, "Epaisseur_Seuil",  IValue=Epaisseur_seuil)
+   ! ! Load user parameters
+   ! CALL GetUserVar(SINGULARITE%User_Parameters, "Zdev",  RValue=ZDEV)
+   ! CALL GetUserVar(SINGULARITE%User_Parameters, "Discharge_Coefficient",  RValue=C)
+   ! CALL GetUserVar(SINGULARITE%User_Parameters, "Epaisseur_Seuil",  IValue=Epaisseur_seuil)
 
-   ! Calcul Qsing
-   HDEV   = ZG - ZDEV
-   LDEV   = ALARG( IPOS , HG , DZ , ALGEO , NMLARG , ERREUR )
-   CHARGE = HDEV
+   ! ! Calcul Qsing
+   ! HDEV   = ZG - ZDEV
+   ! LDEV   = ALARG( IPOS , HG , DZ , ALGEO , NMLARG , ERREUR )
+   ! CHARGE = HDEV
 
-   !      LE SEUIL EST-IL NOYE
-   R    = ( ZD - ZDEV ) / ( ZG - ZDEV )
-   LDEV = ALARG( IPOS , HG , DZ , ALGEO , NMLARG , ERREUR )
-   R1   = ZD - ZDEV
+   ! !      LE SEUIL EST-IL NOYE
+   ! R    = ( ZD - ZDEV ) / ( ZG - ZDEV )
+   ! LDEV = ALARG( IPOS , HG , DZ , ALGEO , NMLARG , ERREUR )
+   ! R1   = ZD - ZDEV
 
-   if( Epaisseur_seuil == 1 ) then ! Thick weir
-      if( R > 0.8_DOUBLE ) then
-         K = -25._DOUBLE * ( R**2 ) + 40._DOUBLE * R - 15._DOUBLE
-      else
-         K = 1._DOUBLE
-      endif
-   else ! Thin weir
-      if( R1 > 0._DOUBLE )  then
-         K = (1._DOUBLE -R**1.5_DOUBLE)**0.385_DOUBLE
-      else
-         K = 1._DOUBLE
-      endif
-   endif
+   ! if( Epaisseur_seuil == 1 ) then ! Thick weir
+   !    if( R > 0.8_DOUBLE ) then
+   !       K = -25._DOUBLE * ( R**2 ) + 40._DOUBLE * R - 15._DOUBLE
+   !    else
+   !       K = 1._DOUBLE
+   !    endif
+   ! else ! Thin weir
+   !    if( R1 > 0._DOUBLE )  then
+   !       K = (1._DOUBLE -R**1.5_DOUBLE)**0.385_DOUBLE
+   !    else
+   !       K = 1._DOUBLE
+   !    endif
+   ! endif
 
-   QSING = K * C * LDEV * CHARGE* dsqrt( 2._DOUBLE * GPES )  * (CHARGE)**(W12)
+   ! QSING = K * C * LDEV * CHARGE* dsqrt( 2._DOUBLE * GPES )  * (CHARGE)**(W12)
 
-   ! Save user parameters
-   CALL SetUserVar(SINGULARITE%User_Parameters, "Zdev",  RValue=ZDEV)
-   CALL SetUserVar(SINGULARITE%User_Parameters, "Discharge_Coefficient",  RValue=C)
-   CALL SetUserVar(SINGULARITE%User_Parameters, "Epaisseur_Seuil",  IValue=Epaisseur_seuil)
+   ! ! Save user parameters
+   ! CALL SetUserVar(SINGULARITE%User_Parameters, "Zdev",  RValue=ZDEV)
+   ! CALL SetUserVar(SINGULARITE%User_Parameters, "Discharge_Coefficient",  RValue=C)
+   ! CALL SetUserVar(SINGULARITE%User_Parameters, "Epaisseur_Seuil",  IValue=Epaisseur_seuil)
 
-   ! Calcul FLUX
-   FLULOC(IPOS,1) = Qsing
-   FLULOD(IPOS)   = (Qsing**2) / SG + PRG
-   if( SD >= .1_DOUBLE ) then
-      FLULOG(IPOS) = (Qsing**2) / SD + PRD
-   else
-      FLULOG(IPOS) = PRD
-   endif
+   ! ! Calcul FLUX
+   ! FLULOC(IPOS,1) = Qsing
+   ! FLULOD(IPOS)   = (Qsing**2) / SG + PRG
+   ! if( SD >= .1_DOUBLE ) then
+   !    FLULOG(IPOS) = (Qsing**2) / SD + PRD
+   ! else
+   !    FLULOG(IPOS) = PRD
+   ! endif
 
    !====================== END EXAMPLE WEIR ==========================!
 
@@ -247,121 +247,130 @@ subroutine  USER_FLU(                 &
    !------------------- FILE : user_parameter.loi --------------------!
    !------------------------------------------------------------------!
    !
+   ! R :Qout    =  0.
+   ! R :ZT      =  57.0
+   ! R :ZREG    =  57.0,
+   ! RA:ZDISC   =  57.0, 57.13, 57.55, 57.76, 57.97, 58.18, 58.39, 58.60, 58.81, 59.02, 59.23
+   ! RA:QDISC   =  0.0,  0.47,  5.47,  9.11,  13.32, 18.02, 23.15, 28.68, 34.56, 40.76, 47.27
+   ! RA:ZSTOR   =  48., 49., 50., 51., 52., 53.,  54.,  55.,  56.,  57.,  58.,  59.
+   ! RA:VSTOR   =  0.,  8.,  23., 46., 80., 130., 185., 250., 316., 390., 469., 550.
    !
-   !
-   !
-   !
-   !
-   !
-   !
-   !
+   ! !! this VSTOR curve in 1E4
    !
    !------------------------------------------------------------------!
    !-------------------- CALCUL FLUX ---------------------------------!
    !------------------------------------------------------------------!
-   ! ! Declaration of user parameters
-   ! real(DOUBLE)   :: QIN1,QOUT1 !Qin and Qout of Reservoir at last time
-   ! real(DOUBLE)   :: Z1,V1      !Water level and storage of Reservoir at last time
-   ! real(DOUBLE)   :: ZREG       !Water level to start regulation
-   ! real(DOUBLE), dimension(:,:) :: Loi_Volume, Loi_Cote, Loi_ZtoQout_Z, Loi_ZtoQout_Qout
+   ! Declaration of user parameters
+   real(DOUBLE)   :: QIN1,QOUT1 !Qin and Qout of Reservoir at last time
+   real(DOUBLE)   :: Z1,V1      !Water level and storage of Reservoir at last time
+   real(DOUBLE)   :: ZREG       !Water level to start regulation
+   real(DOUBLE),DIMENSION(:),ALLOCATABLE :: Loi_Volume, Loi_Cote, Loi_ZtoQout_Z, Loi_ZtoQout_Qout
 
-   ! ! Declaration of local variables
-   ! real(DOUBLE)   :: QIN2,QOUT2 !Qin and Qout of Reservoir at current time
-   ! real(DOUBLE)   :: Z2,V2      !Water level and storage of Reservoir at current time
-   ! real(DOUBLE)   :: QOUT_MAX   !MAX QOUT (at water level Z1)
+   ! Declaration of local variables
+   real(DOUBLE)   :: QIN2,QOUT2 !Qin and Qout of Reservoir at current time
+   real(DOUBLE)   :: Z2,V2      !Water level and storage of Reservoir at current time
+   real(DOUBLE)   :: QOUT_MAX   !MAX QOUT (at water level Z1)
+   real(DOUBLE)   :: Qout,ZT,VT !Local Qout, level and volume of Reservoir
 
-   ! ! Load user parameters
-   ! CALL GetUserVar(SINGULARITE%User_Parameters, "ZREG", RValue = ZREG)
-   ! CALL GetUserVar(SINGULARITE%User_Parameters, "Loi_Volume", RArray = Loi_Volume)
-   ! CALL GetUserVar(SINGULARITE%User_Parameters, "Loi_Cote", RArray = Loi_Cote)
-   ! CALL GetUserVar(SINGULARITE%User_Parameters, "Loi_ZtoQout_Z", RArray = Loi_ZtoQout_Z)
-   ! CALL GetUserVar(SINGULARITE%User_Parameters, "Loi_ZtoQout_Qout", RArray = Loi_ZtoQout_Qout)
+   ! Load user parameters
+   CALL GetUserVar(SINGULARITE%User_Parameters, "Qout",  RValue=Qout)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "ZT",    RValue=ZT)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "ZREG",  RValue = ZREG)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "VSTOR", RArray = Loi_Volume)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "ZSTOR", RArray = Loi_Cote)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "ZDISC", RArray = Loi_ZtoQout_Z)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "QDISC", RArray = Loi_ZtoQout_Qout)
    
-   ! ! Calcul Qsing
+   ! Calcul Qsing
    ! Add code to calculate QDEV
    ! Var in last time step
-   ! QIN1 = QG
-   ! IF (num_pas == 0) THEN
-   !    QOUT1 = 0._DOUBLE
-   !    Z1    = 0._DOUBLE
-   !    V1    = 0._DOUBLE
-   !    call INTERPOLATION_S              ( &
-   !          VR0                         , &
-   !          Z0                         , &
-   !          1                            , &
-   !          Loi_Cote                     , &
-   !          Loi_Volume                   , &
-   !          nb_point                     , &
-   !          Erreur                         &
-   !                                        )
-   ! ELSE
-   !    CALL GetUserVar(SINGULARITE%User_Parameters, "QOUT", RValue = QOUT1)
-   !    CALL GetUserVar(SINGULARITE%User_Parameters, "Z1", RValue = ZT)
-   !    CALL GetUserVar(SINGULARITE%User_Parameters, "V1", RValue = VT)
-   ! ENDIF
+   QIN1 = QG
+   QOUT1 = Qout
+   Z1    = ZT
 
-   ! !Calc max Qout at water level Z1
-   ! call INTERPOLATION_S    ( &
-   !    QOUT_MAX              ,&
-   !    Z1                    ,&
-   !    1                     ,&
-   !    Loi_ZtoQout_Z         ,&
-   !    Loi_ZtoQout_Qout      ,&
-   !    nb_point              ,&
-   !    Erreur                ,&
-   ! )
+   ! Calculation of volume by V(Z) curve
+   CALL AddUserVar(SINGULARITE%User_Parameters, "VT", VarType=TYPE_REAL, RValue=VT) ! Won't do if already exist
+   CALL INTERPOLATION_S(  &
+         VT             , &
+         ZT             , &
+         1              , &
+         Loi_Cote       , &
+         Loi_Volume     , &
+         SIZE(Loi_Cote) , &
+         Erreur           &
+                           )
+   CALL SetUserVar(SINGULARITE%User_Parameters, "VT", RValue=VT)
+   V1 = VT
+
+   ! Calculation of maximun Qout at water level Z1
+   call INTERPOLATION_S(   &
+      QOUT_MAX            ,&
+      Z1                  ,&
+      1                   ,&
+      Loi_ZtoQout_Z       ,&
+      Loi_ZtoQout_Qout    ,&
+      SIZE(Loi_ZtoQout_Z) ,&
+      Erreur               &
+                           )
+
+   ! Calc Qout at current time step (Qout2)
+   IF (Z1 - ZREG <= -EPS2) THEN
+      QOUT2 = 0._DOUBLE
+   ELSEIF (abs(Z1 - ZREG) < EPS2) THEN
+      IF (QIN1 < QOUT_MAX) THEN
+         QOUT2 = 2*QIN1 - QOUT1 ! Keep the water level
+      ELSE
+         QOUT2 = QOUT_MAX
+      ENDIF
+
+   ELSEIF (Z1 - ZREG >= EPS2) THEN
+      QOUT2 = QOUT_MAX
+   ENDIF
+
+   Qout = QOUT2
+   CALL SetUserVar(SINGULARITE%User_Parameters, "Qout", RValue=Qout)
+
+   ! GET THE CURRENT WATER VOLUME curve in 1E4
+   V2 = V1*1.D4 + (QIN1 - (QOUT1 + QOUT2) / 2._DOUBLE) * DT
+
+   ! GET THE CURRENT WATER LEVEL
+   call INTERPOLATION_S( &
+      Z2               , &
+      V2*1.D-4         , & ! curve in 1E4
+      1                , &
+      Loi_Volume       , &
+      Loi_Cote         , &
+      SIZE(Loi_Cote)   , &
+      Erreur             &
+                        )
+
+   ! SAVING THE CURRENT VOLUME AND WATER LEVEL FOR NEXT LOOP
+   VT = V2*1.D-4
+   ZT = Z2
+   CALL SetUserVar(SINGULARITE%User_Parameters, "VT", RValue=VT)
+   CALL SetUserVar(SINGULARITE%User_Parameters, "ZT", RValue=ZT)
    
-   ! !Calc Qout at current time step
-   ! IF (Z1 - ZREG <= -EPS2) THEN
-   !    QOUT2 = 0._DOUBLE
-   ! ELSEIF (abs(Z1 - ZREG) < EPS2) THEN
-   !    IF (QIN1 < QOUT_MAX) THEN
-   !       QOUT2 = 2*QIN1 - QOUT1 !Keep water level
-   !    ELSE
-   !       QOUT2 = QOUT_MAX
-   !    ENDIF
-
-   ! ELSEIF (Z1 - ZREG >= EPS2) THEN
-   !    QOUT2 = QOUT_MAX
-   ! ENDIF
-
-   ! CALL SetUserVar(SINGULARITE%User_Parameters, "QOUT", RValue = QOUT2)
-
-   ! !GET THE CURRENT WATER VOLUME
-   ! V2 = V1 + (QIN1 - (QOUT1 + QOUT2) / 2.DOUBLE) * DT
-
-   ! !GET THE CURRENT WATER LEVEL
-   ! call INTERPOLATION_S              ( &
-   ! Z1                         , &
-   ! VREV                         , &
-   ! 1                            , &
-   ! Loi_Volume                   , &
-   ! Loi_Cote                     , &
-   ! nb_point                     , &
-   ! Erreur                         &
-   !                               )
-
-   ! ! Save user parameters
-   ! CALL SetUserVar(SINGULARITE%User_Parameters, "VT", RValue = V2)
-   ! CALL SetUserVar(SINGULARITE%User_Parameters, "ZT", RValue = Z1)
-
-   
-   !  ! Calcul FLUX
-   ! IF ( QDEV >= 0._DOUBLE ) THEN
-   !    FLULOC(IPOS,1) = QDEV ! Flux Roe
-   !    FLULOD(IPOS)   = (QDEV**2) / SG + PRG ! Upstream Flux
-   !    ! Downstream Flux
-   !    IF( SD >= .1_DOUBLE ) then ! no-dry section
-   !       FLULOG(IPOS) = (QDEV**2) / SD + PRD
-   !    ELSE
-   !       FLULOG(IPOS) = PRD
-   !    ENDIF
-   ! ELSE ! "NO FLOW" through the REVERVOIR
-   !    FLULOD(IPOS)   = -( QG**2 ) / SG + PRG
-   !    FLULOG (IPOS)  = PRD
-   !    FLULOC(IPOS,1) = 0._DOUBLE
-   !    FLULOC(IPOS,2) = 0._DOUBLE
-   ! ENDIF ! "NO FLOW" condition
+    ! Calcul FLUX
+   IF ( QOUT2 >= 0._DOUBLE ) THEN
+      ! print *, "QOUT2 >= 0._DOUBLE  "
+      ! print *, "(IPOS)    = ", IPOS
+      ! print *, "FLULOC(IPOS,1)    = ", FLULOC(IPOS,1)
+      FLULOC(IPOS,1) = QOUT2 ! Flux Roe
+      FLULOD(IPOS)   = (QOUT2**2) / SG + PRG ! Upstream Flux
+      ! Downstream Flux
+      IF( SD >= .1_DOUBLE ) then ! no-dry section
+         QIN2 = (V2-V1)*1.D4/DT ! curve in 1E4
+         !FLULOG(IPOS) = (QDEV**2) / SD + PRD
+         FLULOG(IPOS) = (QIN2**2) / SD + PRD
+      ELSE
+         FLULOG(IPOS) = PRD
+      ENDIF
+   ELSE ! "NO FLOW" through the REVERVOIR
+      FLULOD(IPOS)   = -( QG**2 ) / SG + PRG
+      FLULOG (IPOS)  = PRD
+      FLULOC(IPOS,1) = 0._DOUBLE
+      FLULOC(IPOS,2) = 0._DOUBLE
+   ENDIF ! "NO FLOW" condition
 
   !==================== END EXAMPLE RESERVOIR ========================!
 
