@@ -657,7 +657,10 @@ subroutine SOLVRO(                   &
                      YNODE(IPOS  )   , &
                      QNODE(IPOS)     , &
                      PRG             , &
-                     DT             , &
+                     DZ              , &
+                     ALGEO           , &
+                     NMLARG          , &
+                     DT              , &
                      ERREUR            &!
                )
             ENDIF ! Singularity type
