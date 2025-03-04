@@ -94,10 +94,11 @@ module M_USER_FLU_I
    !----------------------
    use M_PRECISION
    use M_INTERPOLATION_S  ! Interpolation
-   use M_PARAMETRE_C ! EPS3
-   use M_ERREUR_T    ! Type ERREUR_T
-   use M_SINGULARITE_T
-   use M_USER_T
+   use M_PARAMETRE_C      ! GPES, W12
+   use M_ERREUR_T         ! Type ERREUR_T
+   use M_SINGULARITE_T    ! Type SINGULARITE_T
+   use M_ALARG_I          ! Interface de la fonction ALARG
+   use M_USER_T           ! Type USER_T
 
    !.. Declarations explicites ..
    !-----------------------------
