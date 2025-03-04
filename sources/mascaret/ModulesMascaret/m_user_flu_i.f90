@@ -42,6 +42,7 @@ module M_USER_FLU_I
                HG                    , &
                QG                    , &
                PRG                   , &
+               DT                   , &
                ERREUR                  &
                )
 
@@ -108,7 +109,7 @@ module M_USER_FLU_I
    integer     ,                   intent(inout) :: NSECD0
    integer     ,                   intent(in)    :: IPOS
    real(DOUBLE),                   intent(in)    :: SD,ZD, HD
-   real(DOUBLE),                   intent(in)    :: PRD
+   real(DOUBLE),                   intent(in)    :: PRD,DT
    real(DOUBLE),                   intent(in)    :: SG,ZG,HG
    real(DOUBLE),                   intent(in)    :: PRG
    real(DOUBLE),                   intent(in)    :: QG,QD
