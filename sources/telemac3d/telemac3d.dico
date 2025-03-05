@@ -2816,7 +2816,7 @@ and gradients:
   \telkey {MESH TRANSFORMATION = } 1, 2 or 4,
 \item 4: Combination of option 1 and 2,
 \item 5: Combination of option 1 and 3.
-\end{itemize}
+\end{itemize}'
 /
 NOM = 'NOMBRE DE SOUS ITERATIONS POUR LES NON LINEARITES'
 NOM1 = 'NUMBER OF SUB ITERATIONS FOR NON LINEARITIES'
