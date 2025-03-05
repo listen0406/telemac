@@ -98,8 +98,8 @@
           ENDIF
 !
           IF(NCSIZE.GT.1) THEN
-           CALL PARCOM(T3_01,2,MESH3D)
-           CALL OS('X=1/Y   ',X=UNSV3D_SIGMA,Y=T3_01,
+            CALL PARCOM(T3_01,2,MESH3D)
+            CALL OS('X=1/Y   ',X=UNSV3D_SIGMA,Y=T3_01,
      &            IOPT=2,INFINI=1.D0/MINIMUM_VOLUME,ZERO=MINIMUM_VOLUME)
           ELSE
             CALL OS('X=1/Y   ',X=UNSV3D_SIGMA,Y=T3_01,
