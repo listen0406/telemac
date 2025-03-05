@@ -473,10 +473,10 @@
           T2DSWO = I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DSWR') THEN   ! SWMM
           T2DSWR = I
-        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'MCTCAS') THEN   ! MASCARET
-          MCTCAS = I
-        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'MCTGEO') THEN   ! MASCARET
-          MCTGEO = I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DMCX') THEN   ! MASCARET
+          T2DMCX = I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DMCG') THEN   ! MASCARET
+          T2DMCG = I
 !
         ENDIF
       ENDDO
@@ -2121,9 +2121,9 @@
 !     1D HYDRODYNAMICS
 !     ========= M A S C A R E T   FILES ============================
 !     MASCARET STEERING FILE
-      T2D_FILES(MCTCAS)%NAME = MOTCAR( ADRESS(4,00) )
+      T2D_FILES(T2DMCX)%NAME = MOTCAR( ADRESS(4,116) )
 !     1D HYDRODYNAMIC GEOMETRY FILE
-      T2D_FILES(MCTGEO)%NAME = MOTCAR( ADRESS(4,00) ) !indexes to define
+      T2D_FILES(T2DMCG)%NAME = MOTCAR( ADRESS(4,117) ) !indexes to define
 !    ===========================================================
 !
 !     NAMES OF PRIVATE VARIABLES
@@ -3498,7 +3498,7 @@
 !
       IF( INCLUS(COUPLING,'MASCARET') ) THEN
 !
-        IF( T2D_FILES(MCTCAS)%NAME(1:1).EQ.' ' ) THEN
+        IF( T2D_FILES(T2DMCX)%NAME(1:1).EQ.' ' ) THEN
           WRITE(LU,*) ' '
           WRITE(LU,*) 'I FOUND AN INCONSISTENCY IN YOUR 1D SETUP:'
           WRITE(LU,*) 'YOU ARE COUPLING WITH MASCARET, YET NOT PROVIDING'
@@ -3508,7 +3508,7 @@
           STOP
         ENDIF
 !
-        IF( T2D_FILES(MCTGEO)%NAME(1:1).EQ.' ' ) THEN
+        IF( T2D_FILES(T2DMCG)%NAME(1:1).EQ.' ' ) THEN
           WRITE(LU,*) ' '
           WRITE(LU,*) 'I FOUND AN INCONSISTENCY IN YOUR 1D SETUP:'
           WRITE(LU,*) 'YOU ARE COUPLING WITH MASCARET, YET NOT PROVIDING'
