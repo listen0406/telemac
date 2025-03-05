@@ -9978,6 +9978,7 @@ CHOIX =
 'GAIA';
 'DELWAQ';
 'SWMM';
+'MASCARET';
 ''
 CHOIX1 =
 'TOMAWAC';
@@ -9987,6 +9988,7 @@ CHOIX1 =
 'GAIA';
 'DELWAQ';
 'SWMM';
+'MASCARET';
 ''
 APPARENCE =
 'DYNLIST'
@@ -10005,6 +10007,7 @@ domaines eventuellement differents ;
 \item \khione : couplage interne avec \khione ;
 \item DELWAQ : sortie de fichiers de resultats pour Delwaq ;
 \item SWMM : couplage interne avec SWMM ;
+\item MASCARET : couplage interne avec MASCARET;
 \item \gaia : couplage interne avec \gaia.
 \end{itemize}'
 AIDE1 =
@@ -10017,6 +10020,7 @@ be different,
 \item \khione: internal coupling with \khione,
 \item DELWAQ: will yield results file for DELWAQ,
 \item SWMM: internal coupling with SWMM,
+\item MASCARET: internal coupling with MASCARET,
 \item \gaia: internal coupling with \gaia.
 \end{itemize}'
 /
@@ -10577,6 +10581,46 @@ AIDE =
 AIDE1 =
 'Reporting file for SWMM in case of dynamic coupling with SWMM.'
 /
+////////////////////////////////////////////////////////////////////////
+///// 11.8-MASCARET
+////////////////////////////////////////////////////////////////////////
+NOM = 'FICHIER DES PARAMETRES DE MASCARET'
+NOM1 = 'MASCARET STEERING FILE'
+TYPE = STRING
+INDEX = 44
+TAILLE = 1
+SUBMIT = 'T2DMCX-READ;T2DMCX;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T2D\_FILES(T2DMCX)\%NAME'
+RUBRIQUE =
+'COUPLAGE';'MASCARET';''
+RUBRIQUE1 =
+'COUPLING';'MASCARET';''
+NIVEAU = 1
+AIDE =
+'Fichier de parametres MASCARET dans le cas de couplage dynamique interne.'
+AIDE1 =
+'Steering file for MASCARET in case of dynamic coupling with MASCARET.'
+/
+NOM = 'FICHIER DE GEOMETRIE DE MASCARET'
+NOM1 = 'MASCARET GEOMETRY FILE'
+TYPE = STRING
+INDEX = 44
+TAILLE = 1
+SUBMIT = 'T2DMCG-READ;T2DMCG;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T2D\_FILES(T2DMCG)\%NAME'
+RUBRIQUE =
+'COUPLAGE';'MASCARET';''
+RUBRIQUE1 =
+'COUPLING';'MASCARET';''
+NIVEAU = 1
+AIDE =
+'Fichier de geometrie MASCARET dans le cas de couplage dynamique interne.'
+AIDE1 =
+'Geometry file for MASCARET in case of dynamic coupling with MASCARET.'
 ////////////////////////////////////////////////////////////////////////
 /// 12-INTERNAL
 ////////////////////////////////////////////////////////////////////////
