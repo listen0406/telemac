@@ -5,7 +5,7 @@
      &(NPOIN3,NPOIN2,TEXP,TIMP,TN,HPROP,U,V,CF,
      & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T2_1,T2_2,T2_3,T2_4,
      & PATMOS,DIMM,NPLAN,
-     & LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,DT,RHO)
+     & LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,DT,RHO,WSED)
 !
 !***********************************************************************
 ! WAQTEL      V8P5
@@ -57,6 +57,7 @@
 !|                |   | IN TRACER EQUATION, EQUAL TO:
 !|                |   | TSCE - ( 1 - TETAT ) TN
 !| YASMI          |<--| IF YES, THERE ARE IMPLICIT SOURCE TERMS
+!| WSED           |<--| SETTLING VELOCITY
 !| ZPROP          |-->| Z COORDINATES FOR 3D NODES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -81,6 +82,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT) :: T2_1,T2_2,T2_3,T2_4
 !     OPTIONAL
       TYPE(BIEF_OBJ), INTENT(IN),OPTIONAL :: RHO
+      TYPE(BIEF_OBJ), INTENT(INOUT),OPTIONAL :: WSED
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -278,7 +280,8 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS3D_AED2'
           CALL CALCS3D_AED2(NPOIN3,NPOIN2,NPLAN,ZPROP%R,RHO%R,
      &                      TN,TEXP,TIMP,LONGIT,LATIT,AT,
-     &                      MARDAT,MARTIM,EXTCAED2,RAYAED2)
+     &                      MARDAT,MARTIM,EXTCAED2,RAYAED2,
+     &                                                WSED)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCS3D_AED2'
         ENDIF
         FOUND = .TRUE.

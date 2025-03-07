@@ -618,7 +618,8 @@
 !     AED2 PROCESS
 !
 !
-      DOUBLE PRECISION, ALLOCATABLE :: EXTCAED2(:,:),FLUXAED2(:,:,:)
+      DOUBLE PRECISION, ALLOCATABLE :: EXTCAED2(:,:),FLUXAED2(:,:,:),
+     &                                 WSEDAED2(:,:)
 !
 !-----------------------------------------------------------------------
 !

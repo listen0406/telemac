@@ -627,6 +627,10 @@
 !                                                     SIZE NSCE ALWAYS
       CALL BIEF_ALLVEC_IN_BLOCK(WCHU,     MAX(NTRAC,1),
      &                          1, 'WCHU  ', IELM, 1, STATUT,MESH3D)
+      !SET WCHU TO ZERO
+      DO ITRAC=1,MAX(NTRAC,1)
+        CALL OS('X=0     ',X=WCHU%ADR(ITRAC)%P)
+      ENDDO     
 !
 !=======================================================================
 ! K-EPSILON MODEL

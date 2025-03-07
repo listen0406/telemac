@@ -1281,7 +1281,7 @@
                            SUBROUTINE DO_AED2_MODELS &
 !                          *************************
 !
-      (NCELLS, NCOLS, NPLAN, FLUXAED2, EXTCAED2, TA)
+      (NCELLS, NCOLS, NPLAN, FLUXAED2, EXTCAED2, WSEDAED2, TA)
 !
 !***********************************************************************
 ! WAQTEL      V8P0
@@ -1296,13 +1296,14 @@
 !| NCOLS             |-->| NUMBER OF 2D NODES
 !| NPLAN             |-->| NUMBER OF HORIZONTAL PLANES
 !| TA                |-->| TRACERS
+!| WSEDAED2          |-->| SETTLING VELOCITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: NCELLS, NCOLS, NPLAN
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
-      DOUBLE PRECISION , INTENT(INOUT) :: FLUXAED2(:,:,:)
+      DOUBLE PRECISION , INTENT(INOUT) :: FLUXAED2(:,:,:),WSEDAED2(:,:)
       DOUBLE PRECISION , INTENT(OUT  ) :: EXTCAED2(:,:)
       TYPE(BIEF_OBJ), INTENT(IN) :: TA
 !
@@ -1356,12 +1357,16 @@
               V = V + 1
 !# ONLY FOR STATE_VARS THAT ARE NOT SHEET
               IF ( .NOT. ISNAN(TV%MOBILITY) ) THEN
-                WS(TOP:BOT) = TV%MOBILITY
-                CALL SETTLING(BOT-TOP+1,DTAED2,                        &
-                              H_AED2(TOP+(COL-1)*NPLAN:                &
-                                     BOT+(COL-1)*NPLAN),               &
-                              WS(TOP:BOT),FSED_SETL(COL),COLUMN(I)%CELL)
-!                             WS TO BE DEPENDENT ON COL!
+              !Apparently, settling is constant over the water column in aed2
+              !The check is to make sure nan values are not taken into account
+              !This should not be optImised with -ffast-math (to check)
+
+              ! In AED-2, you should give a minus sign for settling.
+              ! This is opposite to TELEMAC-3D. Therefore the - sign is needed here
+              ! Note that AED2 code should be changed, 
+              ! such that the default value for the settling 0 instead of NaN
+              ! In that case, there are no problems with NaN.
+                WSEDAED2(COL,V) = -TV%MOBILITY
               ENDIF
             ENDIF
           ENDIF
@@ -1618,108 +1623,6 @@
       RETURN
       END SUBROUTINE LIGHT
 
-!                          *******************
-                           SUBROUTINE SETTLING &
-!                          *******************
-      (N,DTAED2,H_AED2,WW,FSED,Y)
-!
-!***********************************************************************
-! WAQTEL      V7P3
-!***********************************************************************
-!
-!brief    Update settling of AED2 state variables in a given column
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DTAED2         |-->| TIME STEP
-!| FSED           |<->| VALUE OF SEDIMENT FLUX DUE TO SETTLING
-!| H_AED2         |-->| LAYER THICKNESS
-!| N              |-->| NUMBER OF VERTICAL LAYERS
-!| WW             |-->| VERTICAL ADVECTION SPEED
-!| Y              |<->|
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      INTEGER,INTENT(IN)     :: N         !# NUMBER OF VERTICAL LAYERS
-      AED_REAL,INTENT(IN)    :: DTAED2    !# TIME STEP (S)
-      AED_REAL,INTENT(IN)    :: H_AED2(:) !# LAYER THICKNESS (M)
-      AED_REAL,INTENT(IN)    :: WW(:)     !# VERTICAL ADVECTION SPEED
-      AED_REAL,INTENT(INOUT) :: FSED      !# VALUE OF SEDIMENT FLUX DUE TO SETTLING
-      AED_REAL,INTENT(INOUT) :: Y(:)
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!CONSTANTS
-      INTEGER,PARAMETER :: ITMAX=100
-!
-      INTEGER  I,K,IT
-      AED_REAL STEP_DT,YC,C,CMAX
-      AED_REAL CU(0:N)
-!
-!-----------------------------------------------------------------------
-!
-!BEGIN
-      FSED = 0.D0 !# INITIALIZE SEDIMENT SETTLING FLUXES WITH ZERO
-      CU   = 0.D0 !# INITIALIZE INTERFACE FLUXES WITH ZERO
-      CMAX = 0.D0 !# INITIALIZE MAXIMUM COURANT NUMBER
-
-!# COMPUTE MAXIMUM COURANT NUMBER
-!# CALCULATED AS NUMBER OF LAYERS THAT THE PARTICLES WILL TRAVEL BASED ON SETTLING OR
-!# BUOYANCY VELOCITY
-!# THIS NUMBER IS THEN USED TO SPLIT THE VERTICAL MOVEMENT CALCULATIONS TO LIMIT
-!# MOVEMENT ACROSS A SINGLE LAYER
-      DO K=1,N-1
-!# SINKING PARTICLES
-        IF (H_AED2(K+1)+H_AED2(K).GT.EPS_AED2) THEN   !!ajout mj
-          C=ABS(WW(K+1))*DTAED2/(0.5D0*(H_AED2(K+1)+H_AED2(K)))
-          IF (C.GT.CMAX) CMAX=C
-!# RISING PARTICLES
-          C=ABS(WW(K))*DTAED2/(0.5D0*(H_AED2(K+1)+H_AED2(K)))
-          IF (C.GT.CMAX) CMAX=C
-        ENDIF
-      ENDDO
-
-      IT=MIN(ITMAX,INT(CMAX)+1)
-      STEP_DT = DTAED2 / FLOAT(IT);
-
-!# SPLITTING LOOP
-      DO I=1, IT
-!# VERTICAL LOOP
-        DO K=1,N-1
-!# COMPUTE THE SLOPE RATION
-          IF (WW(K).GT.0.D0) THEN !# PARTICLE IS RISING
-            YC=Y(K  )     !# CENTRAL VALUE
-          ELSE !# NEGATIVE SPEED PARTICLE IS SINKING
-            YC=Y(K+1)     !# CENTRAL VALUE
-          ENDIF
-!# COMPUTE THE LIMITED FLUX
-          CU(K)=WW(K) * YC
-        ENDDO
-
-!# DO THE UPPER BOUNDARY CONDITIONS
-        CU(N) = ZERO_       !# FLUX INTO THE DOMAIN FROM ATMOSPHERE
-
-!# DO THE LOWER BOUNDARY CONDITIONS
-        IF (WW(1).GT.0.D0) THEN !# PARTICLE IS RISING
-          CU(0) = 0.D0  !FLUX FROM BENTHOS IS ZERO
-        ELSE  !# PARTICLE IS SETTLING
-          CU(0) = WW(1)*Y(1)
-          FSED = CU(0) * STEP_DT !# FLUX SETTLED INTO THE SEDIMENTS PER SUB TIME STEP
-        ENDIF
-!# DO THE VERTICAL ADVECTION STEP INCLUDING POSITIVE MIGRATION
-!# AND SETTLING OF SUSPENDED MATTER.
-        DO K=1,N
-          IF (H_AED2(K).GT.EPS_AED2) THEN   !!ajout mj
-            Y(K)=Y(K) - STEP_DT * ((CU(K) - CU(K-1)) / H_AED2(K))
-          ENDIF
-        ENDDO
-      ENDDO !# END OF THE ITERATION LOOP
-      FSED = FSED / DTAED2 !# AVERAGE FLUX RATE FOR FULL TIME STEP USED IN AED2
-!
-!-----------------------------------------------------------------------
-!
-      RETURN
-      END SUBROUTINE SETTLING
 
 !                          *************************
                            LOGICAL FUNCTION RIPARIAN &

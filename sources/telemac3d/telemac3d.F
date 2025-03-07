@@ -1802,9 +1802,10 @@
 !           SOLVER STRUCTURE
             SLVD=S3D_SLVDSE
           ELSE
-            YAWCHU=.FALSE.
+            YAWCHU=.TRUE.
 !           SOLVER STRUCTURE
             SLVD=SLVDTA(ITRAC)
+            MULTI4 => WCHU%ADR(ITRAC)%P
           ENDIF
 !
           IF(S3D_SEDI.AND.S3D_MIXTE.AND.ITRAC.EQ.(NTRAC-1)) THEN
