@@ -46,6 +46,7 @@ module M_USER_FLU_I
                ALGEO                 , &
                NMLARG                , &
                DT                    , &
+               NBSECT                , &
                ERREUR                  &
                )
 
@@ -76,9 +77,9 @@ module M_USER_FLU_I
 ! !  QD       !  R !  M !                                              !
 ! !  DZ       ! TR !    !                                              !
 ! !  ALGEO    ! TR !  M ! LARGEUR         PLANIMETREE                  !
-! !  COTR     ! TR !  M ! COTE DU FOND                                 !
+! !  NMLARG   !  I !  D ! COTE DU FOND                                 !
 ! !  DT       ! TR !  M ! PAS DE TEMPS                                 !
-! !  COEF     ! TR !  D ! COEFFICICIENT DE DEBIT                       !
+! !  NBSECT   !  I !  A ! NOMBRE DE MAILLES                            !
 ! !  NMLARG   !  I !  D !                                              !
 ! !___________!____!____!______________________________________________!
 !
@@ -106,10 +107,13 @@ module M_USER_FLU_I
 
    !.. Arguments ..
    !---------------
+   integer     ,                   intent(in)    :: NBSECT
    ! 1ere dimension IM, 2nde dimension 2
-   real(DOUBLE), dimension(:,:)  , intent(  out) :: FLULOC
+   ! real(DOUBLE), dimension(:,:)  , intent(  out) :: FLULOC
+   real(DOUBLE),                   intent(  out) :: FLULOC(NBSECT,2)
    ! 1ere dimension IM
-   real(DOUBLE), dimension(:)    , intent(  out) :: FLULOD,FLULOG
+   ! real(DOUBLE), dimension(:)    , intent(  out) :: FLULOD,FLULOG
+   real(DOUBLE),                   intent(  out) :: FLULOD(NBSECT),FLULOG(NBSECT)
    integer     ,                   intent(inout) :: NSECD0
    integer     ,                   intent(in)    :: IPOS
    real(DOUBLE),                   intent(in)    :: SD,ZD, HD

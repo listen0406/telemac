@@ -37,6 +37,7 @@ subroutine  USER_FLU(                 &
                ALGEO                 , &
                NMLARG                , &
                DT                    , &
+               NBSECT                , &
                ERREUR                  &
                )
 
@@ -72,6 +73,7 @@ subroutine  USER_FLU(                 &
 ! !  ALGEO                 !  T !  M ! Table of planimetric widths     !
 ! !  NMLARG                !  I !  D !                                 !
 ! !  DT                    !  R !  D ! Time step                       !
+! !  NBSECT                !  I !  A ! NOMBRE DE MAILLES               !
 ! !  ERREUR                !  A !  A !                                 !
 ! !___________!____!____!______________________________________________!
 !
@@ -152,12 +154,17 @@ subroutine  USER_FLU(                 &
 
    !.. Declarations explicites ..
    !-----------------------------
-   ! implicit none
+   implicit none
 
    !.. Arguments ..
    !---------------
-   real(DOUBLE), dimension(:,:)  , intent(  out) :: FLULOC
-   real(DOUBLE), dimension(:)    , intent(  out) :: FLULOD,FLULOG
+   integer     ,                   intent(in)    :: NBSECT
+   ! 1ere dimension IM, 2nde dimension 2
+   ! real(DOUBLE), dimension(:,:)  , intent(  out) :: FLULOC
+   real(DOUBLE),                   intent(  out) :: FLULOC(NBSECT,2)
+   ! 1ere dimension IM
+   ! real(DOUBLE), dimension(:)    , intent(  out) :: FLULOD,FLULOG
+   real(DOUBLE),                   intent(  out) :: FLULOD(NBSECT),FLULOG(NBSECT)
    integer     ,                   intent(inout) :: NSECD0
    integer     ,                   intent(in)    :: IPOS
    real(DOUBLE),                   intent(in)    :: SD,ZD, HD, QD, PRD
@@ -352,15 +359,11 @@ subroutine  USER_FLU(                 &
    
     ! Calcul FLUX
    IF ( QOUT2 >= 0._DOUBLE ) THEN
-      ! print *, "QOUT2 >= 0._DOUBLE  "
-      ! print *, "(IPOS)    = ", IPOS
-      ! print *, "FLULOC(IPOS,1)    = ", FLULOC(IPOS,1)
       FLULOC(IPOS,1) = QOUT2 ! Flux Roe
-      FLULOD(IPOS)   = (QOUT2**2) / SG + PRG ! Upstream Flux
-      ! Downstream Flux
+      FLULOD(IPOS)   = (QOUT2**2) / SG + PRG ! Discharge Flux
+      ! Inflow Flux
       IF( SD >= .1_DOUBLE ) then ! no-dry section
-         QIN2 = (V2-V1)*1.D4/DT ! curve in 1E4
-         !FLULOG(IPOS) = (QDEV**2) / SD + PRD
+         QIN2 = (VT-V1)*1.D4/DT ! curve in 1E4
          FLULOG(IPOS) = (QIN2**2) / SD + PRD
       ELSE
          FLULOG(IPOS) = PRD

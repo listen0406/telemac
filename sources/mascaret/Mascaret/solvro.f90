@@ -661,6 +661,7 @@ subroutine SOLVRO(                   &
                      ALGEO           , &
                      NMLARG          , &
                      DT              , &
+                     NBSECT          , &
                      ERREUR            &!
                )
             ENDIF ! Singularity type
