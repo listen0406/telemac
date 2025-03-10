@@ -1801,11 +1801,15 @@
             YAWCHU=.TRUE.
 !           SOLVER STRUCTURE
             SLVD=S3D_SLVDSE
-          ELSE
+          ELSEIF (MOD(WAQPROCESS,13).EQ.0) THEN
+            !ALLOW SETTLING VELOCITY WHEN AED2 IS USED           
             YAWCHU=.TRUE.
 !           SOLVER STRUCTURE
             SLVD=SLVDTA(ITRAC)
             MULTI4 => WCHU%ADR(ITRAC)%P
+          ELSE  
+            YAWCHU=.FALSE.
+            SLVD=SLVDTA(ITRAC)
           ENDIF
 !
           IF(S3D_SEDI.AND.S3D_MIXTE.AND.ITRAC.EQ.(NTRAC-1)) THEN
