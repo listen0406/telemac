@@ -27,18 +27,29 @@ r"""@author Juliette C.E. Parisi and Sebastien E. Bourban
             correctly fill-in the ipobO and the ikle in both 2D and 3D
             based on fancy numpy programing.
 """
+# _____          ___________________________________________________
+# ____/ Imports /__________________________________________________/
+#
+# ~~> dependencies towards standard python
 from struct import unpack
 import sys
 from os import path
 import numpy as np
-
-from data_manip.conversion.convert_utm import to_lat_long
-from utils.files import put_file_content
+# ~~> dependencies towards other pytel scripts
 from utils.progressbar import ProgressBar
+from utils.files import put_file_content
+from utils.exceptions import TelemacException
+from data_manip.conversion.convert_utm import to_lat_long
+
+# _____             ________________________________________________
+# ____/ MAIN CALL  /_______________________________________________/
+#
+__author__ = "Juliette C.E. Parisi"
+__date__ = "$02-Dec-2013 15:09:48$"
 
 
 def main():
-    """ Main function of convert_to_spe """
+    """ Main function of convertToSPE """
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Dependencies towards other modules ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -71,15 +82,14 @@ A script to map spectral outter model results, stored as SELAFIN files,
 # ~~~~ cli+slf new mesh ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     cli_file = options.args[0]
     if not path.exists(cli_file):
-        print('... the provided cli_file does not seem to exist: '
-              f'{cli_file}\n\n')
-        return 1
-
+        raise TelemacException(
+                '... the provided cli_file does not seem '
+                'to exist: {}\n\n'.format(cli_file))
     geo_file = options.args[1]
     if not path.exists(geo_file):
-        print('... the provided geo_file does not seem to exist: '
-              f'{geo_file}\n\n')
-        return 1
+        raise TelemacException(
+                '... the provided geo_file does not seem to exist: '
+                '{}\n\n'.format(geo_file))
 
     # Read the new CLI file to get boundary node numbers
     print('   +> getting hold of the CONLIM file and of its liquid boundaries')
@@ -102,19 +112,17 @@ A script to map spectral outter model results, stored as SELAFIN files,
 # ~~~~ slf+spe existing res ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     slf_file = options.args[2]
     if not path.exists(slf_file):
-        print('... the provided slf_file does not seem to exist: '
-              f'{slf_file}\n\n')
-        return 1
-
+        raise TelemacException(
+                '... the provided slf_file does not seem to exist: '
+                '{}\n\n'.format(slf_file))
     slf = Selafin(slf_file)
     slf.set_kd_tree()
     slf.set_mpl_tri()
     spe_file = options.args[3]
     if not path.exists(spe_file):
-        print('... the provided spe_file does not seem to exist: '
-              f'{spe_file}\n\n')
-        return 1
-
+        raise TelemacException(
+                '... the provided slf_file does not seem to exist: '
+                '{}\n\n'.format(spe_file))
     spe = Selafin(spe_file)
 
     print('   +> support extraction')
@@ -250,8 +258,9 @@ A script to map spectral outter model results, stored as SELAFIN files,
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
-    return 0
+
+    sys.exit(0)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

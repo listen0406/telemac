@@ -58,6 +58,8 @@ PRESCRIBED ELEVATIONS        = 0.
 /To be able to make a hostart with a RESTART FILE we need to have triangles
 DISCRETIZATIONS IN SPACE = 11;11
 /
+TIDAL FLATS   = NO
+/
 MASS-BALANCE  = YES
 /
 SOLVER ACCURACY                         = 1e-05

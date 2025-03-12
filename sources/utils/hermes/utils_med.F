@@ -4296,13 +4296,13 @@
           TMP(I) = FAM_NUM_DEST(I)
         ENDDO
         KNELEBD_DEST = NELEBD_DEST
-        ! WRITING FAMILY NUMBER FOR BOUNDARY ELEMENT
+        ! WRITTING FAMILY NUMBER FOR BOUNDARY ELEMENT
         CALL MMHFNW(DEST_FID,MNAME2,KMED_NO_DT,KMED_NO_IT,KMED_CELL,
      &              TYPE_ELEM_MED,KNELEBD_DEST,TMP,KIERR)
         IERR = INT(KIERR)
         DEALLOCATE(TMP)
 #else
-        ! Writing family number for boundary element
+        ! Writting family number for boundary element
         CALL MMHFNW(DEST_FID,MNAME2,KMED_NO_DT,KMED_NO_IT,KMED_CELL,
      &              TYPE_ELEM_MED,NELEBD_DEST,FAM_NUM_DEST,IERR)
 #endif
@@ -4360,7 +4360,7 @@
         DO I=1,NPOIN_DEST
           FAM_NUM_DEST(I) = FAM_NUM(KNOLG(I))
         ENDDO
-        ! Writing family number for point
+        ! Writting family number for point
 #if defined (HAVE_MED64)
         ALLOCATE(TMP(NPOIN_DEST))
         DO I=1,NPOIN_DEST

@@ -1,8 +1,7 @@
 
 """
-Validation script for HERMES Python API
+Validation script for hermes
 """
-import importlib.util
 from sys import platform
 
 from vvytel.vnv_study import AbstractVnvStudy
@@ -24,24 +23,18 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
+
         python = 'python' if platform == 'win32' else 'python3'
 
-        # Skip read-write tests if the HERMES Python API is not available
-        if importlib.util.find_spec("_hermes") is not None:
-            # Read-write using HERMES
-            self.add_command('vnv_read_write',
-                            f'{python} read_write.py')
+        # Telemac2d api run of gouttedo
+        self.add_command('vnv_read_write',
+                         f'{python} read_write.py')
 
-            # Read-write using HERMES with different file formats
-            self.add_command('vnv_read_write_format',
-                            f'{python} read_write_format.py')
-        else:
-            print(
-                "  ~> HERMES Python API is not available, skipping read-write "
-                "tests"
-            )
+        # Telemac2d api run of gouttedo
+        self.add_command('vnv_read_write_format',
+                         f'{python} read_write_format.py')
 
-        # TelemacFile test
+        # Telemac2d api run of gouttedo
         self.add_command('vnv_telemac_file',
                          f'{python} test_telemac_file.py')
 

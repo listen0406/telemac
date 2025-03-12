@@ -109,5 +109,5 @@ def tif_to_slf(geo_file, tif_file, tif_slf_file,
     data[:,0,:] = tif_data
     output._values = np.append(output._values, data, axis=1)
 
-    # writing output file
+    # writting output file
     output.write()

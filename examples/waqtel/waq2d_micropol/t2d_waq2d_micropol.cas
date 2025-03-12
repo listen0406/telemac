@@ -37,6 +37,7 @@ LAW OF BOTTOM FRICTION           = 0
 /----------------------------------------------
 /  NUMERICAL PARAMETERS
 /----------------------------------------------
+/TIDAL FLATS                       = NO
 CONTINUITY CORRECTION             = YES
 /************************************
 / TRACER

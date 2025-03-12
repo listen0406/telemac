@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """@author TELEMAC-MASCARET Consortium
 """
-import shutil
+# ~~> dependencies towards standard python
 import sys
-from argparse import ArgumentParser, RawDescriptionHelpFormatter
+import shutil
 from os import path, remove
-
-from config import CFGS, add_config_argument, update_config
+from argparse import ArgumentParser, RawDescriptionHelpFormatter
+# ~~> dependencies towards other pytel/modules
 from utils.messages import Messages, git_banner
+from config import add_config_argument, update_config, CFGS
 
 
 def create_mascaret_files(cfg, cas):
@@ -48,7 +49,7 @@ def create_mascaret_files(cfg, cas):
                         "dico_Courlis.txt")
 
 
-def main():
+def run_mascaret():
     """
     Main function that runs the mascaret executable in the current folder
     """
@@ -88,7 +89,7 @@ Run the mascaret executable in the current folder, given a CAS file.
     if len(options.args) < 1:
         print('\nThe name of the CAS file is required\n')
         parser.print_help()
-        return 1
+        sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -114,14 +115,10 @@ Run the mascaret executable in the current folder, given a CAS file.
     if xcpts.not_empty() or code != 0:
         print('\n\nHummm ... I could not complete my work.\n'+'~'*72
               + xcpts.except_messages())
-        return 1
+        sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     else:
         print('\n\nMy work is done\n\n')
-        return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+        sys.exit(0)

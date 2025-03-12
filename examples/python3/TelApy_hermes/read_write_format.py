@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """
-Example of a read-write using HERMES Python API with different file formats
+Example of a read-write using hermes api with different formats
 """
+
+import sys
 from os import path, remove
-
+try:
+    import _hermes
+except ImportError:
+    print("Hermes api not available doing nothing")
+    sys.exit(0)
 from telapy.api.hermes import HermesFile
-
+from os import path
 
 def read_write(mesh_file, fformat, outformat, compare=True):
     """

@@ -105,13 +105,6 @@ class VnvStudy(AbstractVnvStudy):
         if not cas.get('TYPE OF ADVECTION') == [3, 3]:
             raise TelemacException("Error in get/set test")
 
-        cas.set('PRESCRIBED FLOWRATES', [1, 1])
-        if not cas.get('PRESCRIBED FLOWRATES') == [1, 1]:
-            raise TelemacException("Error in get/set test")
-        cas.set('PRESCRIBED FLOWRATES', [1.0, 1.0])
-        if not cas.get('PRESCRIBED FLOWRATES') == [1.0, 1.0]:
-            raise TelemacException("Error in get/set test")
-
         chdir(pwd)
 
         # Translate test case

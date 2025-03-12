@@ -278,11 +278,20 @@
         CALL GET_OBS_FLOWRATE(T2_01,T2_03,T2_04,GRAV,
      &    NPOIN2,AT,LT,DT,INFOGR )
 !
-        CALL OS('X=XY    ',X=T2_01,Y=VOLU2D)
+        CALL VECTOR(T2_02,'=','MASVEC          ',
+     &            IELM2H,1.D0,T2_01,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
+     &            MESH2D,MSK,MASKEL)
+!
         IF(NCSIZE.GT.1) THEN
-          CALL PARCOM(T2_01,2,MESH2D)
+          CALL PARCOM(T2_02,2,MESH2D)
         ENDIF
-        CALL OS('X=X+Y   ',X=SMH,Y=T2_01)
+!
+        CALL OS('X=X+Y   ',X=SMH,Y=T2_02)
+!
+!      IF(NCSIZE.GT.1) THEN
+!        TODO: CALL PARCOM(FU,2,MESH)
+!        TODO: CALL PARCOM(FU,2,MESH)
+!      ENDIF
 !
       ENDIF
 !

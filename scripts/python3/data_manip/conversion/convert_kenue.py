@@ -2,10 +2,21 @@ r"""@author TELEMAC-MASCARET Consortium
 
     Conversion of the i2s/i3s => shape files.
 """
-from os import path
-
+# _____          ___________________________________________________
+# ____/ Imports /__________________________________________________/
+#
+# ~~> dependencies towards other modules
 from data_manip.extraction.parser_kenue import InS
 from data_manip.formats import shapefile
+# ~~> dependencies towards standard python
+from os import path
+# _____                   __________________________________________
+# ____/ Global Variables /_________________________________________/
+#
+
+# _____                  ___________________________________________
+# ____/ Primary Classes /__________________________________________/
+#
 
 
 class Ins2shp(InS):
@@ -30,6 +41,9 @@ class Ins2shp(InS):
         f.close()
         return
 
+# _____             ________________________________________________
+# ____/ MAIN CALL  /_______________________________________________/
+#
 
 
 __author__ = "Sebastien E. Bourban"

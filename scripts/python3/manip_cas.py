@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """@author TELEMAC-MASCARET Consortium
 
-@brief Run the partioning step
+@brief Run the partiotionning step
 """
-import argparse
+# _____          ___________________________________________________
+# ____/ Imports /__________________________________________________/
+#
 import sys
 from os import path
-
-from config import CFGS, add_config_argument, update_config
-from execution.mascaret_cas import MascaretCas
+import argparse
+# ~~> dependencies towards other pytel/modules
+from config import add_config_argument, update_config, CFGS
 from execution.telemac_cas import TelemacCas, get_dico
+from utils.exceptions import TelemacException
 from pretel.check_cas import check_cas
 from pretel.diff_cas import diff_cas
-
+from execution.mascaret_cas import MascaretCas
 
 def translate(cas):
     """
@@ -221,8 +224,8 @@ def main():
     # Searching for the dictionary associated with the steering case
     dico_file = get_dico(args.module)
     if not path.exists(dico_file):
-        print('Could not find the dictionary file {dico_file}')
-        return 1
+        raise TelemacException(
+            'Could not find the dictionary file: {}'.format(dico_file))
 
     if args.command == 'check':
         cas = TelemacCas(args.cas_file, dico_file, check_files=False)
@@ -244,11 +247,10 @@ def main():
         cas.write_xcas_file(xcas_filename=args.xcas_file)
     else:
         print(cas)
-        return 1
 
     print('\n\nMy work is done\n\n')
-    return 0
+    sys.exit(0)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

@@ -3,16 +3,22 @@
 
    @brief Scripts to Manipulate the dictionary using damocles
 """
-import re
+# _____          ___________________________________________________
+# ____/ Imports /__________________________________________________/
+#
+# ~~> dependencies towards standard python
 import sys
+from os import remove, path, mkdir, system
 from argparse import ArgumentParser
-from os import mkdir, path, remove, system
-
-from config import CFGS, add_config_argument, update_config
-from utils.exceptions import TelemacException
-from utils.files import get_file_content
+import re
+# ~~> dependencies towards other pytel/modules
 from utils.messages import Messages
-
+from utils.files import get_file_content
+from utils.exceptions import TelemacException
+from config import add_config_argument, update_config, CFGS
+# _____             ________________________________________________
+# ____/ MAIN CALL  /_______________________________________________/
+#
 
 def eficas_translation(ts_file, new_ts_file, lang):
     """
@@ -501,7 +507,8 @@ def main():
 
 #   ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
-    return 0
+
+    sys.exit(0)
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

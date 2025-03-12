@@ -146,7 +146,7 @@ def check_type(var_type, value):
     elif var_type in ['ENTIER', 'INTEGER']:
         py_type = int
     elif var_type in ['REEL', 'REAL']:
-        py_type = (float, int)
+        py_type = float
     else:
         py_type = str
 

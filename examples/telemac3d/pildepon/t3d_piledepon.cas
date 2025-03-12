@@ -19,6 +19,7 @@ LIQUID BOUNDARIES FILE   : t3d_piledepon.qsl
 3D RESULT FILE           : r3d_piledepon.slf
 2D RESULT FILE           : r2d_piledepon.slf
 /
+TIDAL FLATS = NO
 NUMBER OF HORIZONTAL LEVELS = 6
 /
 TIME STEP = 0.1

@@ -191,7 +191,7 @@
         DOUBLE PRECISION EPAI,EINF,WIDTH,ALAX
 !
 !       MASKING OF ELEMENTS (NUMBER OF ELEMENTS, ELEMENT NUMBERS)
-        INTEGER :: NELMSK
+        INTEGER :: NELMSK = 0
         INTEGER, ALLOCATABLE, DIMENSION(:) :: IEMSK
 !
 !       CONNECTIONS POINTING TO ONE STORAGE POND
@@ -205,15 +205,16 @@
         INTEGER, ALLOCATABLE, DIMENSION(:) :: ROOTS
         TYPE(OBJ_CTRLS) :: CTRLS
         TYPE(OBJ_LINKS) :: LINKS
-        INTEGER :: NPAIRS
+        INTEGER :: NPAIRS = 0
         TYPE(OBS_PAIRS), ALLOCATABLE, DIMENSION(:) :: PAIRS
-        INTEGER :: NMATES
+        INTEGER :: NMATES = 0
         TYPE(OBS_MATES), ALLOCATABLE, DIMENSION(:) :: MATES
         INTEGER :: N1LAX,N2LAX
         TYPE(OBS_RELAX), ALLOCATABLE, DIMENSION(:,:) :: RELAX
 !
 !       GEOMETRY AS INTERPRETED ON OBSTACLES
-        INTEGER NIPIDS,NPOIN,NUNIQS
+        INTEGER NIPIDS,NUNIQS
+        INTEGER :: NPOIN = 0
         INTEGER, ALLOCATABLE, DIMENSION(:) :: IPIDS,IPOIN
         INTEGER, ALLOCATABLE, DIMENSION(:) :: UNIQS,IPOLY
         INTEGER :: NWAVES = 0
@@ -780,7 +781,7 @@
                       SUBROUTINE SET_CTR_LOCATION
 !                     ***************************
 !
-     &( CTR,MESH,IKLE,NELMAX )
+     &( OBS,MESH,IKLE,NELMAX )
 !
 !***********************************************************************
 ! TELEMAC2D   V9P1
@@ -798,7 +799,7 @@
 !+        Initial implementation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CTR            |<->| STRUCTURE OF THE OBJECT
+!| OBS            |-->| STRUCTURE OF THE OBJECT
 !| MESH           |-->| 2D MESH, WHETHER IN 2D OR 3D
 !| IKLE           |-->| CONNECTIVITY MATRIX OF THE MESH (SIZE NELEMx3)
 !| NELMAX         |-->| JUST TO DIMENSION IKLE AS A 2D ARRAY
@@ -808,7 +809,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE(OBJ_CTRLS), INTENT(INOUT) :: CTR
+      TYPE(OBJ_OBSTACLE), INTENT(INOUT) :: OBS
       INTEGER, INTENT(IN) :: NELMAX
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
       INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
@@ -827,15 +828,28 @@
 !     SPECIAL CASE FOR JUNCTIONS:
 !     - CHECK IF THE NEAREST KNOWN NODE IS WITHIN A POND
 !
-!     ~~~> YOU NEED TO FIN ONLY ONE NODE ON ONE PROCESSOR
+!     ~~~> YOU NEED TO FIND ONLY ONE NODE ON ONE PROCESSOR
       DO IPOIN=1,MESH%NPOIN
-        DIST = SQRT((MESH%X%R(IPOIN)-CTR%CTRLX)**2+
-     &              (MESH%Y%R(IPOIN)-CTR%CTRLY)**2)
-        IF(DIST.LE.1.D-13 .AND. CTR%PC.EQ.IPOIN .AND.
-     &     MSK_PND%I(IPOIN).NE.0) THEN
-          CTR%PC = - MSK_PND%I(IPOIN)
+        DIST = SQRT((MESH%X%R(IPOIN)-OBS%CTRLS%CTRLX)**2+
+     &              (MESH%Y%R(IPOIN)-OBS%CTRLS%CTRLY)**2)
+        IF(DIST.LE.1.D-13 .AND. OBS%CTRLS%PC.EQ.IPOIN ) THEN
+          IF( MSK_PND%I(IPOIN).NE.0) THEN
+            OBS%PONDID(1) = -MSK_PND%I(IPOIN)
+            OBS%CTRLS%PC = 0
+          ENDIF
+          EXIT
         ENDIF
       ENDDO  ! IPOIN = 1,MESH%NPOIN
+!
+      IF(OBS%PONDID(1).LT.0) RETURN
+!      IF(OBS%PONDID(1).LT.0.AND.OBS%CTRLS%PC.GT.0) THEN
+!        WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_CTR_LOCATION'
+!        WRITE(LU,*) '    YOU HAVE A CONNECTION BETWEEN A VIRTUAL POND'
+!        WRITE(LU,*) '    AND YOUR CONTROL POINT, WHICH SEEMS ALSO ON'
+!        WRITE(LU,*) '    THE MESH. MAYBE THROW IT OUTSIDE THE MESH ?'
+!        CALL PLANTE(1)
+!        STOP
+!      ENDIF
 !
 !     _________________________________________________________________
 !     FIRST PASS:
@@ -843,14 +857,14 @@
 !       ( NO USE FOR CTRLR AT THIS STAGE )
 !
 !     ~~~> FOR EACH NODE WITHIN THIS MESH
-      DA = HUGE(CTR%CTRLR)
+      DA = HUGE(OBS%CTRLS%CTRLR)
       IA = 0
       DO IPOIN=1,MESH%NPOIN
         IF(MSK_PND%I(IPOIN).NE.0) CYCLE
 !
 !       DISTANCE TO THE CONTROL LOCATION
-        DIST = SQRT((MESH%X%R(IPOIN)-CTR%CTRLX)**2+
-     &              (MESH%Y%R(IPOIN)-CTR%CTRLY)**2)
+        DIST = SQRT((MESH%X%R(IPOIN)-OBS%CTRLS%CTRLX)**2+
+     &              (MESH%Y%R(IPOIN)-OBS%CTRLS%CTRLY)**2)
         IF(DIST.LE.DA) THEN
           IA = IPOIN
           DA = DIST
@@ -866,7 +880,7 @@
 !
 !     ~~~> SELECT THE FEW NODES LEFT THAT MATCH THE MINIMUM DISTANCE
       IB = 0
-      IF(ABS(DB-DA).LT.1.D-13 .AND. DB.LE.CTR%CTRLR) IB = IA
+      IF(ABS(DB-DA).LT.1.D-13 .AND. DB.LE.OBS%CTRLS%CTRLR) IB = IA
 !
 !     ~~~> USE THE GLOBAL NODE NUMBER TO FIND AND PICK JUST ONE
       IF(NCSIZE.GT.1) THEN
@@ -888,27 +902,30 @@
 !     SECOND PASS:
 !     - IDENTIFY THE NEAREST NODES AS MATES OF THE CONTROL LOCATION
 !       ( USE OF CTRLR )
+      IF( OBS%PONDID(1).EQ.0 ) THEN
 !
-!     ~~~> FOR EACH NODE WITHIN THIS MESH
-      DO IPOIN=1,MESH%NPOIN
-        IF(MSK_PND%I(IPOIN).NE.0) CYCLE
-!        IF(MSK_OBS_ZERO%I(IPOIN).EQ.1) CYCLE
+!       ~~~> FOR EACH NODE WITHIN THIS MESH
+        DO IPOIN=1,MESH%NPOIN
+          IF(MSK_PND%I(IPOIN).NE.0) CYCLE
+          IF(MSK_OBS_ZERO%I(IPOIN).NE.0) CYCLE
 !
-!       DISTANCE TO THE CONTROL LOCATION
-        IF(IB.NE.0) THEN
-          DA = SQRT((MESH%X%R(IPOIN)-CTR%CTRLX)**2+
-     &              (MESH%Y%R(IPOIN)-CTR%CTRLY)**2)
-          IF(DA.LE.CTR%CTRLR) MSK_OBS_ZERO%I(IPOIN) = -1
+!         DISTANCE TO THE CONTROL LOCATION
+          IF(IB.NE.0) THEN
+            DA = SQRT((MESH%X%R(IPOIN)-OBS%CTRLS%CTRLX)**2+
+     &                (MESH%Y%R(IPOIN)-OBS%CTRLS%CTRLY)**2)
+            IF(DA.LE.OBS%CTRLS%CTRLR) MSK_OBS_ZERO%I(IPOIN) = -1
+          ENDIF
+!
+        ENDDO  ! IPOIN = 1,MESH%NPOIN
+!
+!       FINAL EXCHANGE BETWEEN PROCESSORS
+!
+        IF(NCSIZE.GT.1) THEN
+          CALL PARCOM2I(MSK_OBS_ZERO%I,MSK_OBS_WAVE%I,MSK_OBS_SIDE%I,
+     &                  MESH%NPOIN,1,1,1,MESH)
         ENDIF
 !
-      ENDDO  ! IPOIN = 1,MESH%NPOIN
-!
-!     FINAL EXCHANGE BETWEEN PROCESSORS
-!
-      IF(NCSIZE.GT.1) THEN
-        CALL PARCOM2I(MSK_OBS_ZERO%I,MSK_OBS_WAVE%I,MSK_OBS_SIDE%I,
-     &                MESH%NPOIN,1,1,1,MESH)
-      ENDIF
+      ENDIF ! ( OBS%PONDID(1) )
 !
 !-----------------------------------------------------------------------
 !
@@ -1618,6 +1635,25 @@
       ENDIF
       OBS%NPOIN = OBS%IPIDS(OBS%NIPIDS) - 1
 !
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     NOW TO RELAX WITH A QUICK NUMBER 5
+!
+      OBS%N1LAX = 1
+      OBS%N2LAX = 5
+      ALLOCATE(OBS%RELAX(OBS%N1LAX,OBS%N2LAX))
+      OBS%RELAX(1,1)%CLAX = 'Q  '
+      OBS%RELAX(1,2)%CLAX = 'H  '
+      OBS%RELAX(1,3)%CLAX = 'U  '
+      OBS%RELAX(1,4)%CLAX = 'V  '
+      OBS%RELAX(1,5)%CLAX = 'L  '
+      DO I = 1,OBS%N2LAX
+        OBS%RELAX(1,I)%NLAX = MAX( 1,OBS%NLAX )
+        OBS%RELAX(1,I)%ALAX = OBS%ALAX
+        ALLOCATE(OBS%RELAX(1,I)%VLAX(OBS%RELAX(1,I)%NLAX))
+        OBS%RELAX(1,I)%VLAX = 0.D0
+      ENDDO
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     SET LIST OF NODE NUMBERS, SORT THEM AND REMOVE DUPLICATES
@@ -1627,15 +1663,15 @@
 !
       IF(OBS%NPOIN.EQ.0) THEN
 !       ALLOWING FOR CONTROL LOCATIONS TO BE CONNECTED TO PONDS
-!        IF(OBS%PONDID(1).EQ.0) THEN
-!          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_CTR_SURROUND'
-!          WRITE(LU,*) '    YOU SEEM TO HAVE NO CONNECTION BETWEEN'
-!          WRITE(LU,*) '    YOUR CONTROL POINT AND THE TELEMAC MESH.'
-!          WRITE(LU,*) '    MAYBE THROW IT IN A POND ?'
-!          CALL PLANTE(1)
-!          STOP
-!        ENDIF
-!        OBS%CTRLS%PC = 0
+        IF(OBS%PONDID(1).EQ.0) THEN
+          WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_CTR_SURROUND'
+          WRITE(LU,*) '    YOU SEEM TO HAVE NO CONNECTION BETWEEN'
+          WRITE(LU,*) '    YOUR CONTROL POINT AND THE TELEMAC MESH.'
+          WRITE(LU,*) '    MAYBE THROW IT IN A POND ?'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+!>        OBS%CTRLS%PC = 0
         RETURN
       ENDIF
 !     _________________________________________________________________
@@ -1759,25 +1795,6 @@
         ENDDO
 !
       ENDIF
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     NOW TO RELAX WITH A QUICK NUMBER 5
-!
-      OBS%N1LAX = 1
-      OBS%N2LAX = 5
-      ALLOCATE(OBS%RELAX(OBS%N1LAX,OBS%N2LAX))
-      OBS%RELAX(1,1)%CLAX = 'Q  '
-      OBS%RELAX(1,2)%CLAX = 'H  '
-      OBS%RELAX(1,3)%CLAX = 'U  '
-      OBS%RELAX(1,4)%CLAX = 'V  '
-      OBS%RELAX(1,5)%CLAX = 'L  '
-      DO I=1,OBS%N2LAX
-        OBS%RELAX(1,I)%NLAX = MAX(1,OBS%NLAX)
-        OBS%RELAX(1,I)%ALAX = OBS%ALAX
-        ALLOCATE(OBS%RELAX(1,I)%VLAX(OBS%RELAX(1,I)%NLAX))
-        OBS%RELAX(1,I)%VLAX = 0.D0
-      ENDDO
 !
 !----------------------------------------------------------------------
 !

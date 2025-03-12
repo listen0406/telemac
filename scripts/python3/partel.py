@@ -3,13 +3,16 @@
 
 @brief Run the partiotionning step
 """
-import argparse
+# _____          ___________________________________________________
+# ____/ Imports /__________________________________________________/
+#
 import sys
 from os import path
-
-from config import CFGS, add_config_argument, update_config
-from execution.get import get_partel_cmd
+import argparse
+# ~~> dependencies towards other pytel/modules
 from execution.run import run_partel
+from execution.get import get_partel_cmd
+from config import add_config_argument, update_config, CFGS
 
 
 def main():
@@ -135,8 +138,8 @@ def main():
                geo_file, geo_file_fmt, part_method, concat)
 
     print('\n\nMy work is done\n\n')
-    return 0
+    sys.exit(0)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

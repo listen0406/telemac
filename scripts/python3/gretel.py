@@ -2,13 +2,17 @@
 """@author TELEMAC-MASCARET Consortium
    @brief Run the recollection step
 """
-import argparse
+# _____          ___________________________________________________
+# ____/ Imports /__________________________________________________/
+#
 import sys
 from os import path
-
-from config import CFGS, add_config_argument, update_config
-from execution.get import get_gretel_cmd
+import argparse
+# ~~> dependencies towards the root of pytel
+# ~~> dependencies towards other pytel/modules
 from execution.run import run_gretel
+from execution.get import get_gretel_cmd
+from config import add_config_argument, update_config, CFGS
 
 
 def main():
@@ -114,7 +118,7 @@ def main():
                ncsize, nplan, method, False)
 
     print('\n\nMy work is done\n\n')
-    return 0
+    sys.exit(0)
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

@@ -59,6 +59,8 @@ FREE SURFACE GRADIENT COMPATIBILITY = 0.9
 MASS-BALANCE = YES
 TREATMENT OF FLUXES AT THE BOUNDARIES=2;2
 /----------------------------------------------------------------------
+TIDAL FLATS = NO
+/----------------------------------------------------------------------
 / SEDIMENT
 /----------------------------------------------------------------------
 NUMBER OF TRACERS = 1

@@ -1,0 +1,203 @@
+
+You can download SWMM5 from the following link:
+https://www.epa.gov/water-research/storm-water-management-model-swmm
+
+This note assumes that SWMM5 has been unpackaged here :
+- on Windows : C:\opentelemac\libs\swmm-5.2\.
+- on Linux : ~/opentelemac/libs/swmm-5.2/.
+
+
+============================================< 1 >==========
+1. Compile SWMM5
+with a gfortran toolbox and a cmake install.
+This is optional and only necessary with 3b) here below.
+
+___________________________________________< win >_________
+On Windows systems.
+
+place your prompt at the root of swmm5
+(assumed to be C:\opentelemac\libs\swmm-5.2\.)
+
+/> cd C:\opentelemac\libs\swmm-5.2
+
+then use cmake to compiling SWMM5 within the subdirectory build
+
+/> mkdir build
+/> cmake -G "MinGW Makefiles" -B .\build
+/> cd build
+/> cmake --build . --config Release
+
+This will create a libswmm5.dll and a libswmm5.dll.a (which is your lib)
+
+___________________________________________< nux >_________
+On linux systems
+
+Same as Windws but replace "MinGW Makefiles" by your generator,
+ for instance : "Unix Makefiles"
+ 
+This will create a libswmm5.so and a libswmm5.a (which is your lib)
+
+
+============================================< 2 >==========
+2. Creating a static .lib file for SWMM5
+this is optional and for Windows only
+
+___________________________________________< win >_________
+On Windows systems.
+
+Should you not have a libswmm5.dll.a file, you need to create a
+ libswmm5.def file first, then use it to create a libswmm5.lib file.
+
+Two ways to generate the def file.
+a.) /> gendef libswmm5.dll
+b.) /> pexports libswmm5.dll > libswmm5.def
+
+The def file is an ASCII file that should show a list of all exposed c-functions.
+In particular for TELEMAC, you need to see the following functions :
+ - swmm_close, swmm_end, swmm_open, swmm_start, and swmm_step.
+These are called by TELEMAC.
+
+Here are a few command options to create the import lib wrapping.
+
+options : 
+a) /> dlltool -d libswmm5.def -D libswmm5.dll --output-lib -l libswmm5.lib
+b) /> dlltool -m i386:x86-64 -v −−export−all−symbols -d libswmm5.def -D libswmm5.dll -l libswmm5.lib
+
+
+============================================< 3 >==========
+3. Linking the c-interface with SWMM and TELEMAC.
+
+There are two options :
+a) either commpile interface_swmm.c file into an interface_swmm.lib and
+   link it to the rest of the TELEMAC system
+b) or modify the SWMM5 code in integrate those c-interface and recompile SWMM
+
+
+--------------------------------------------< 3a. >--------
+a) Compiling the interface_swmm.c
+___________________________________________< win >_________
+On Windows systems.
+
+You will need to to refer to the header files from SWMM5,
+ so place your prompt at the root of swmm5
+(assumed to be C:\opentelemac\libs\swmm-5.2\.)
+
+/> cd C:\opentelemac\libs\swmm-5.2
+
+You also need to copy the interface_swmm.c and the interface_swmm.h files
+ into that directory before compiling.
+
+Then ceate the object
+/> gcc -c -fpic -I .\src interface_swmm.c -o interface_swmm.o
+Noting that the ".\src" in "-I .\src" should refer to where the header files are (*.h),
+ in particular for TELEMAC :
+ - consts.h, datetime.h, enums.h, exfil.h, globals.h, infil.h, inlet.h, mathexpr.h, objects.h
+
+Then generate the library
+/> gcc -fPIC -shared  -Wl,--subsystem,windows,--out-implib,interface_swmm.lib -o interface_swmm.dll interface_swmm.o
+
+This will create both an interface_swmm.dll and an interface_swmm.lib
+
+If you "/> pexports interface_swmm.dll > interface_swmm.def", you should check that
+ variables shown, in particular for TELEMAC : Node DATA
+
+___________________________________________< nux >_________
+On linux systems
+
+You will need to to refer to the header files from SWMM5,
+ so place your prompt at the root of swmm5
+(assumed to be ~/opentelemac/libs/swmm-5.2/.)
+
+/> cd ~/opentelemac/libs/swmm-5.2
+ 
+You also need to copy the interface_swmm.c and the interface_swmm.h files
+ into that directory before compiling.
+ 
+Then create the object
+/> gcc -c -fPIC -I .\src interface_swmm.c -o interface_swmm.o
+Noting that the ".\src" in "-I .\src" should refer to where the header files are (*.h),
+ in particular for TELEMAC :
+ - consts.h, datetime.h, enums.h, exfil.h, globals.h, infil.h, inlet.h, mathexpr.h, objects.h
+
+Then generate the library
+/> gcc -shared interface_swmm.o -o interface_swmm.so
+
+This will create an interface_swmm.so (which is your lib)
+
+--------------------------------------------< 3b. >--------
+a) Modifying SWMM5
+ for both Windows and Linux systems
+ 
+The files swmm5.c and swmm5.c will have to be mofified to include the new
+ interface functions with TELEMAC.
+
+ 
+ 
+ 
+ 
+ ---- to be completed or not, depending if success on windows -----
+ 
+ 
+ 
+ 
+
+============================================< 4 >==========
+4. Configure your TELEMAC system so it refers to the above libraries within your
+ TELEMAC configuration file (within configs) and within your system environment.
+
+--------------------------------------------< 4a. >--------
+a) within your TELEMAC configuration file
+___________________________________________< win >_________
+On Windows systems.
+
+Add the following line (editing to the appropriate paths, and assuming that
+ lib_root is defined in your TELEMAC configuration, for instance as:
+lib_root :  C:\opentelemac\libs\ )
+
+libs_all:   ...
+    [lib_root]\swmm-5.2\build\libswmm5.dll.a
+    [lib_root]\swmm-5.2\interface_swmm.lib
+
+note that the last line with interface_swmm.lib is not necessary if you modified SWMM5 in 3b.
+
+and fianlly, you also need to add the following switch in your cmd_obj command : -DHAVE_SWMM
+cmd_obj:    mpif90 -c -cpp -DHAVE_SWMM -fconvert=big-endian -frecord-marker=4 <mods> <incs> <f95name>
+
+___________________________________________< nux >_________
+On linux systems
+
+Add the following line (editing to the appropriate paths, and assuming that
+ lib_root is defined in your TELEMAC configuration, for instance as:
+lib_root :   ~/opentelemac/libs )
+
+libs_all:   ...
+    [lib_root]/swmm-5.2/build/libswmm5.so
+    [lib_root]/swmm-5.2/interface_swmm.so
+
+note that the last line with interface_swmm.so is not necessary if you modified SWMM5 in 3b.
+
+and fianlly, you also need to add the following switch in your cmd_obj command : -DHAVE_SWMM
+cmd_obj:    mpif90 -c -cpp -DHAVE_SWMM -fconvert=big-endian -frecord-marker=4 <mods> <incs> <f95name>
+
+--------------------------------------------< 4b. >--------
+b) within your system environment.
+
+___________________________________________< win >_________
+On Windows systems.
+
+within your pytel.bat or other windows TELEMAC environment batch file.
+
+### SWMM------------------------
+set LD_LIBRARY_PATH=C:\opentelemac\libs\swmm-5.2\build;%LD_LIBRARY_PATH%
+###
+
+___________________________________________< nux >_________
+On linux systems
+
+within your pysource.sh or other linux TELEMAC environment batch file
+
+### SWMM------------------------
+export LD_LIBRARY_PATH=~/opentelemac/libs/swmm-5.2/build:$LD_LIBRARY_PATH 
+###
+
+============================================< - >==========

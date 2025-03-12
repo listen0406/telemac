@@ -475,7 +475,7 @@ class VnvStudy(AbstractVnvStudy):
            errL2Relative = errL2/errL2Denom
            errLinfRelative = errLinf/errLinfDenom
 
-           print(" "*8+"~> Writing "+ErrFileName)
+           print(" "*8+"~> Writting "+ErrFileName)
            ErrFile = codecs.open(ErrFileName, fileStatus, encoding='utf-8')
            ErrFile.write('%10.3e' % errL1Relative)
            ErrFile.write('& %10.3e' % errL2Relative)
@@ -510,7 +510,7 @@ class VnvStudy(AbstractVnvStudy):
            ntimes=111
 
            #Write in Out file
-           print(" "*8+"~> Writing "+outFile)
+           print(" "*8+"~> Writting "+outFile)
            f = codecs.open(outFile,"w",encoding='utf-8')
            f.write('%.2E ' % (mins[0]))
            for s in range(1,nschemes-1):

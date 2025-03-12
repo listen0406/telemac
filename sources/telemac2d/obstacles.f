@@ -66,8 +66,9 @@
       USE OBS_CTRLLOC
 #if defined HAVE_SWMM
       USE INTERFACE_SWMM
-      USE OBS_SWMM
 #endif
+      USE OBS_SWMM
+      USE OBS_MASCARET
 !
       IMPLICIT NONE
 !
@@ -87,7 +88,7 @@
                         SUBROUTINE SET_OBS_VARIABLE
 !                       ***************************
 !
-     &( H,U,V,T,Z,M )
+     &( DT,H,U,V,T,Z,M )
 !
 !**********************************************************************
 ! BIEF   V9P1
@@ -118,9 +119,11 @@
 !
       IMPLICIT NONE
 !
+      DOUBLE PRECISION, INTENT(IN)  :: DT
       TYPE(BIEF_OBJ), INTENT(IN)    :: H,Z,U,V,T,M
 !
       INTEGER J
+      DOUBLE PRECISION ET
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -137,21 +140,17 @@
       ENDIF
 !
       IF(N_CTRLJCTS.GT.0) THEN
-#if defined HAVE_SWMM
         DO J=1,N_CTRLJCTS
-          IF(.NOT.OBS_SWM(J)%GEO%CTRLS%PD) CYCLE
-          CALL SET_OBJ_VARIABLE(OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
-     &      H,U,V,T,Z,M  )
+          IF(OBS_SWM(J)%GEO%CTRLS%PC.GT.0) THEN
+            CALL SET_OBJ_VARIABLE(OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
+     &        H,U,V,T,Z,M  )
+          ENDIF
         ENDDO
+#if defined HAVE_SWMM
         IF(IPID.EQ.0 .OR. NCSIZE.LE.1) THEN
           CALL SET_TIMESTEPS(DT)
           CALL SWMM_STEP(ET)
         ENDIF
-#else
-        WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
-        WRITE(LU,*) '    THE LIBRARY SWMM IS CALLED FOR BUT HAVE_SWMM'
-        WRITE(LU,*) '    HAS NOT BEEN INCLUDED IN THE COMPILATION'
-        CALL PLANTE(1)
 #endif
       ENDIF
 !
@@ -509,20 +508,19 @@
         ENDDO
       ENDIF
 !
-      IF( N_CTRLJCTS.GT.0 ) THEN
-#if defined HAVE_SWMM
-        DO = 1,N_CTRLJCTS
-          IF(.NOT.OBS_SWM(J)%GEO%CTRLS%PD) CYCLE
+      IF(N_CTRLJCTS.GT.0) THEN
+        DO J=1,N_CTRLJCTS
 !
-          CALL SET_OBJ_PROPERTY(OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
-     &      SURF,MESH,NPLAN,NTRAC,.FALSE.)
+          IF(OBS_SWM(J)%GEO%CTRLS%PC.GT.0) THEN
+            CALL SET_OBJ_PROPERTY(OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
+     &        SURF,MESH,NPLAN,NTRAC,.FALSE.)
+          ENDIF
 !
           IP(1) = OBS_SWM(J)%GEO%PONDID(1)
           IF(IP(1).GT.0) THEN
             OBS_SWM(J)%NPOND = OBS_PND(IP(1))%NAME
           ELSEIF(IP(1).EQ.-1) THEN
             DO I=1,N_PONDS
-            WRITE(*,*) '++> ',OBS_SWM(J)%NPOND,OBS_PND(I)%NAME
               IF( OBS_SWM(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP(1) = I
             ENDDO
             IF(IP(1).LT.0) THEN
@@ -537,12 +535,6 @@
           ENDIF
 !
         ENDDO
-#else
-        WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
-        WRITE(LU,*) '    THE LIBRARY SWMM IS CALLED FOR BUT HAVE_SWMM'
-        WRITE(LU,*) '    HAS NOT BEEN INCLUDED IN THE COMPILATION'
-        CALL PLANTE(1)
-#endif
       ENDIF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -904,21 +896,15 @@
       ENDIF
 !
       IF(N_CTRLJCTS.GT.0) THEN
-#if defined HAVE_SWMM
         IF(ENTET) THEN
           WRITE(LU,*) "     SWMM NETWORK (CTRLJCTS) :"
         ENDIF
         DO J=1,N_CTRLJCTS
-          IF(.NOT.OBS_SWM(J)%GEO%CTRLS%PD) CYCLE
-          CALL GET_SWM_FLOWSRCE( OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
-     &           SMH%R,FU%R,FV%R,GRAV,AT,LT,DT,NPOIN,ENTET )
+          IF(OBS_SWM(J)%GEO%CTRLS%PD) THEN
+            CALL GET_SWM_FLOWSRCE( OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
+     &             SMH%R,FU%R,FV%R,GRAV,AT,LT,DT,NPOIN,ENTET )
+          ENDIF
         ENDDO
-#else
-        WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
-        WRITE(LU,*) '    THE LIBRARY SWMM IS CALLED FOR BUT HAVE_SWMM'
-        WRITE(LU,*) '    HAS NOT BEEN INCLUDED IN THE COMPILATION'
-        CALL PLANTE(1)
-#endif
       ENDIF
 !
 !----------------------------------------------------------------------
@@ -1264,9 +1250,9 @@
 !
       INTEGER, INTENT(IN) :: IFIC
 !
-      INTEGER I,J,K0,K1,K2,K3,K4,IERR
+      INTEGER I,J,K0,K1,K2,K3,K4
       INTEGER I_BRC,I_SLU,I_WEI,I_BDG,I_CLS,I_TBA,I_CTR,I_PND,I_CVT,
-     &        I_BPS,I_TBI,I_SWM
+     &        I_BPS,I_TBI,I_SWM,I_MCT
       CHARACTER(LEN=2500) :: STRING,FIELDS
       CHARACTER(LEN=32) :: NAME
 !
@@ -1288,6 +1274,8 @@
       I_SWM = 0
 !     STORAGE PONDS
       I_PND = 0
+!     MASCARET MODELS
+      I_MCT = 0
 !
 !     LINKAGES
       I_CVT = 0
@@ -1299,11 +1287,9 @@
 !     _________________________________________________________________
 !     READ NUMBER OF OBSTACLES FOR MEMORY ALLOCATION
 !
-!      IERR = 0
  100  CONTINUE
 !
       READ(IFIC,'(A)',END=201) STRING
-      CALL MAJUS(STRING)
 !
       K1 = VERIFY(STRING, ' ')
       IF(K1.EQ.0) THEN
@@ -1365,7 +1351,6 @@
 !     READ NUMBER OF SPECIAL JUNCTIONS FOR MEMORY ALLOCATION
 !
       ELSEIF(STRING(K1:K1+27).EQ.'NUMBER OF SPECIAL JUNCTIONS') THEN
-#if defined HAVE_SWMM
         READ(STRING(K3:K4),*) I_SWM
         IF(I_SWM.GT.N_CTRLJCTS) THEN
           WRITE(LU,*) '/!\ NUMBER OF SPECIAL JUNCTIONS GREATER THAN'
@@ -1378,12 +1363,6 @@
         ELSE
           WRITE(LU,*) I_SWM,' OF WHICH ARE CONSIDERED SPECIALS'
         ENDIF
-#else
-        WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
-        WRITE(LU,*) '    KEYWORD NUMBER OF SPECIAL JUNCTIONS USED BUT'
-        WRITE(LU,*) '    HAVE_SWMM IS NOT INCLUDED IN THE COMPILATION'
-        CALL PLANTE(1)
-#endif
 !     _________________________________________________________________
 !     READ NUMBER OF STORAGE PONDS FOR MEMORY ALLOCATION
 !
@@ -1410,6 +1389,12 @@
           CALL PLANTE(1)
           STOP
         ENDIF
+!     _________________________________________________________________
+!     READ NUMBER OF RIVER REACHES FOR MEMORY ALLOCATION
+!
+      ELSEIF(STRING(K1:K1+23).EQ.'NUMBER OF RIVER REACHES') THEN
+        READ(STRING(K3:K4),*) N_REACHES
+        ALLOCATE( OBS_MCT(N_REACHES) )
 !
 !     _________________________________________________________________
 !     READ NAME OF OBSTACLES AS THE START OF THE BLOCK
@@ -1545,7 +1530,6 @@
           CALL READ_FIC_CTR_SETTINGS(IFIC,I_CTR)
 !
         ELSEIF(STRING(K1+12:K2).EQ.'SPECIAL JUNCTION') THEN
-#if defined HAVE_SWMM
           IF(IPID.EQ.0 .OR. NCSIZE.LE.1) THEN
             NAME = '                                '
             NAME(1:) = FIELDS(K3:K4)
@@ -1554,12 +1538,6 @@
           I_SWM = P_MAX(I_SWM)
 !         READ SPECIFIC PARAMETERS FOR THIS JUNCTION
           CALL READ_FIC_SWM_SETTINGS(IFIC,I_SWM)
-#else
-        WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
-        WRITE(LU,*) '    KEYWORD SPECIAL JUNCTIONS IS USED BUT'
-        WRITE(LU,*) '    HAVE_SWMM IS NOT INCLUDED IN THE COMPILATION'
-        CALL PLANTE(1)
-#endif
 !
         ELSEIF(STRING(K1+12:K2).EQ.'POND') THEN
           IF(N_PONDS.EQ.0 .OR. I_PND.GT.N_PONDS) GOTO 501
@@ -1635,6 +1613,15 @@
           OBS_TBI(I_TBI)%GEO%OBJ = I_TBI
 !         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
 !          CALL READ_FIC_TBI_SETTINGS(IFIC,I_TBI)
+!
+        ELSEIF(STRING(K1+12:K2).EQ.'REACH') THEN
+          IF(N_REACHES.EQ.0 .OR. I_MCT.GT.N_REACHES) GOTO 501
+          I_MCT = I_MCT + 1
+          OBS_MCT(I_MCT)%GEO%OID = 0
+          OBS_MCT(I_MCT)%GEO%NAME(1:) = FIELDS(K3:K4)
+!         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
+          CALL READ_FIC_MCT_SETTINGS(IFIC,I_MCT)
+!
         ELSE
           WRITE(LU,*) '/!\ ERROR IN SUBROUTINE READ_FIC_OBS_SETTINGS'
           WRITE(LU,*) '    COULD NOT RECOGNISE THE NAME OF THIS'
@@ -1646,9 +1633,6 @@
         RETURN
       ENDIF
 !
-!      IF(IERR.LT.0) THEN
-!        GOTO 201
-!      ENDIF
       GOTO 100
 !
  501  CONTINUE
@@ -1830,26 +1814,19 @@
 !
       IF(N_CTRLLOCS.GT.0) THEN
         DO J=1,N_CTRLLOCS
-          CALL SET_CTR_LOCATION(OBS_CTR(J)%GEO%CTRLS,MESH,MESH%IKLE%I,
+          CALL SET_CTR_LOCATION(OBS_CTR(J)%GEO,MESH,MESH%IKLE%I,
      &                          MESH%NELMAX)
           CALL SET_CTR_SURROUND(OBS_CTR(J)%GEO,MESH)
         ENDDO
       ENDIF
 !
       IF(N_CTRLJCTS.GT.0) THEN
-#if defined HAVE_SWMM
         DO J=1,N_CTRLJCTS
           IF(.NOT.OBS_SWM(J)%GEO%CTRLS%PD) CYCLE
-          CALL SET_CTR_LOCATION(OBS_SWM(J)%GEO,
-     &        MESH,MESH%IKLE%I,MESH%NELMAX)
+          CALL SET_CTR_LOCATION(OBS_SWM(J)%GEO,MESH,MESH%IKLE%I,
+     &                          MESH%NELMAX)
           CALL SET_CTR_SURROUND(OBS_SWM(J)%GEO,MESH)
         ENDDO
-#else
-        WRITE(LU,*) '/!\ INCONSISTENCY IN YOUR COMPILATION OF TELEMAC:'
-        WRITE(LU,*) '    THE LIBRARY SWMM IS CALLED FOR BUT HAVE_SWMM'
-        WRITE(LU,*) '    HAS NOT BEEN INCLUDED IN THE COMPILATION'
-        CALL PLANTE(1)
-#endif
       ENDIF
 !
       IF(N_CULVERTS.GT.0) THEN

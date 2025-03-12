@@ -1,14 +1,10 @@
 """
 Test for TelemacFile
 """
-import importlib.util
-import shutil
 from os import path, remove
-
+import shutil
 import numpy as np
-
 from data_manip.extraction.telemac_file import TelemacFile
-
 
 def create_file_from_scratch(file_name, bnd_file=None, var=False):
     """
@@ -80,7 +76,7 @@ def read_write_add_var(file_name):
     for record in range(res.ntimestep):
         res.add_data_value('stuff', record, bathy)
 
-    # Writing class data
+    # Writting class data
     res.write()
 
     res.close()
@@ -103,17 +99,17 @@ def read_write_add_time(file_name):
     for var in res.varnames:
         res.add_data_value(var, -1, bathy)
 
-    # Writing class data
+    # Writting class data
     res.write()
 
     res.close()
 
 def read_write(file_name1, file_name2):
     """
-    Writing info from file1 into file2
+    Writting info from file1 into file2
     """
 
-    print("Reading content and writing it in another file:\n{} -> {}"
+    print("Reading content and writting it in another file:\n{} -> {}"
           .format(file_name1, file_name2))
     res1 = TelemacFile(file_name1, access='r')
     if path.exists(file_name2):
@@ -132,7 +128,7 @@ def read_write_bnd(file_name1, bnd_name1, file_name2, bnd_name2):
     Same as read_write but with a boundary file
     """
 
-    print("Reading content and writing it in another file:\n{} -> {}"
+    print("Reading content and writting it in another file:\n{} -> {}"
           .format(file_name1, file_name2))
     res1 = TelemacFile(file_name1, bnd_file=bnd_name1, access='r')
     if path.exists(file_name2):
@@ -173,8 +169,14 @@ def main():
     create_file_from_scratch('triforce.slf', var=True)
     create_file_from_scratch('triforce2.slf', 'triforce2.cli', var=True)
 
-    # MED format
-    if importlib.util.find_spec("_hermes") is not None:
+    # Med format
+    try:
+        import _hermes
+        has_hermes = True
+    except ImportError:
+        has_hermes = False
+
+    if has_hermes:
         shutil.copy('geo_gouttedo.med', 'geo_gouttedo1.med')
         shutil.copy('geo_gouttedo.clm', 'geo_gouttedo1.clm')
 
@@ -193,8 +195,6 @@ def main():
         create_file_from_scratch('triforce_no_var.med')
         create_file_from_scratch('triforce.med', var=True)
         create_file_from_scratch('triforce2.med', bnd_file='triforce2.bnd', var=True)
-    else:
-        print("  ~> HERMES Python API is not available, skipping MED tests")
 
 if __name__ == "__main__":
     main()

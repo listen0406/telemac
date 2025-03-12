@@ -655,7 +655,6 @@ class Study():
         # update mpi command if necessary
         if self.cfg['MPI'] != {} or options.mpi:
             self.run_cmd = self.mpi_cmd.replace('<exename>', self.exe_name)
-
         if self.cfg['HPC'] == {} or options.mpi:
             self.run_local()
 

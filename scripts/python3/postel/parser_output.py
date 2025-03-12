@@ -69,7 +69,7 @@ class OutputFileData():
                           + r'\s+(TIME)[\s:]*(?P<others>.*?)'
                           + r'(?P<number>\b((?:(\d+)\b)|(?:(\d+(|\.)'
                           + r'\d*[dDeE](\+|\-)?\d+'
-                          + r'|\d+\.\d*))))\s+S\s*(|\))\s*\Z', re.I)
+                          + r'|\d+\.\d+))))\s+S\s*(|\))\s*\Z', re.I)
         itr = []
         time = []
         for line in self.output:
@@ -77,8 +77,7 @@ class OutputFileData():
             if proc:
                 itr.append(int(proc.group('iteration')))
                 time.append(float(proc.group('number')))
-        return ('Iteration #', np.array(itr)), \
-               ('Time (s)', np.array(time, dtype=float))
+        return ('Iteration #', np.array(itr)), ('Time (s)', np.array(time, dtype=float))
 
     def get_exec_time(self):
         """
@@ -86,12 +85,12 @@ class OutputFileData():
 
         @returns (float) The time
         """
-        form = re.compile(r'\A\s*('
-                          r'((?P<days>[0-9]+)\s*DAYS)'
-                          r'|((?P<hours>[0-9]+)\s*HOURS)'
-                          r'|((?P<minutes>[0-9]+)\s*MINUTES)'
-                          r'|((?P<seconds>[0-9]+)\s*SECONDS)'
-                          r')\s*\Z'
+        form = re.compile(r'\A\s*('\
+                          r'((?P<days>[0-9]+)\s*DAYS)'\
+                          r'|((?P<hours>[0-9]+)\s*HOURS)'\
+                          r'|((?P<minutes>[0-9]+)\s*MINUTES)'\
+                          r'|((?P<seconds>[0-9]+)\s*SECONDS)'\
+                          r')\s*\Z'\
                           )
 
         exec_time = 0.0
@@ -154,26 +153,26 @@ class OutputFileData():
             r'\s*(INITIAL VOLUME )'
             + r'[\s:]*\s+(?P<value>\b([-+]|)((?:(\d+)\b)|'
             + r'(?:(\d+(|\.)'
-            + r'\d*[dDeE](\+|\-)?\d+|\d+\.\d*))))\s+'
+            + r'\d*[dDeE](\+|\-)?\d+|\d+\.\d+))))\s+'
             + r'(?P<after>.*?)\s*\Z', re.I)
         form_voltotal = re.compile(
             r'\s*(VOLUME IN THE DOMAIN)[\s:]*'
             + r'\s+(?P<value>\b([-+]|)((?:(\d+)\b)|'
             + r'(?:(\d+(|\.)'
-            + r'\d*[dDeE](\+|\-)?\d+|\d+\.\d*))))\s+'
+            + r'\d*[dDeE](\+|\-)?\d+|\d+\.\d+))))\s+'
             + r'(?P<after>.*?)\s*\Z', re.I)
         form_volfluxes = re.compile(
             r'\s*(FLUX BOUNDARY)\s+'
             + r'(?P<number>\d+)\s*:\s*'
             + r'(?P<value>[+-]*\b((?:(\d+)\b)|(?:(\d+(|\.)'
-            + r'\d*[dDeE](\+|\-)?\d+|\d+\.\d*))))(.\s|\s)+'
+            + r'\d*[dDeE](\+|\-)?\d+|\d+\.\d+))))(.\s|\s)+'
             + r'(?P<after>.*?)\s*\Z', re.I)
         form_volerror = re.compile(
             r'\s*(RELATIVE ERROR IN VOLUME AT T =)\s+'
             + r'(?P<at>[+-]*\b((?:(\d+)\b)|(?:(\d+(|\.)'
             + r'\d*[dDeE](\+|\-)?\d+|\d+\.\d*))))\s+S :\s+'
             + r'(?P<value>[+-]*\b((?:(\d+)\b)|(?:(\d+(|\.)'
-            + r'\d*[dDeE](\+|\-)?\d+|\d+\.\d*))))'
+            + r'\d*[dDeE](\+|\-)?\d+|\d+\.\d+))))'
             + r'\s*\Z', re.I)
         iline = 0
         # ~~ Searches for number of liquid boundaries ~~~~~~~~~~~~~~~~~~~
@@ -242,7 +241,7 @@ class OutputFileData():
             fluxes_prof[i].insert(0, 0.0)
 
         return (volumes_name, volumes_prof), \
-               (fluxes_name, bound_names, fluxes_prof), \
+               (fluxes_name, bound_names, fluxes_prof),\
                (errors_name, errors_prof)
 
     def get_value_history_output(self, vrs):
@@ -256,21 +255,6 @@ class OutputFileData():
         # ~~ Extract data
         _, time = self.get_time_profile()
         voltot, volflu, volerr = self.get_volume_profile()
-        if len(voltot[1]) != len(time[1]):
-            raise TelemacException(f"Not the right number of values:\n"
-                            f"  {len(voltot[1])} for voltotal\n"
-                            f"  {len(time[1])} for times")
-        for ibnd, bnd_flx in enumerate(volflu[2]):
-            if len(bnd_flx) != len(time[1]):
-                raise TelemacException(
-                    f"Not the right number of values:\n"
-                    f"  {len(bnd_flx)} for volfluxes "
-                    f"for bnd {volflu[1][ibnd]}\n"
-                    f"  {len(time[1])} for times")
-        if len(volerr[1]) != len(time[1]):
-            raise TelemacException(f"Not the right number of values:\n"
-                                   f"  {len(volerr[1])} for volerror\n"
-                                   f"  {len(time[1])} for times")
         volinfo = []
         for varname in vrs.split(';'):
             # ~~ y-axis ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -284,7 +268,6 @@ class OutputFileData():
                 raise TelemacException(
                     '... do not know how to extract: '
                     '{} '.format(varname))
-
         return time, volinfo
 
     def get_sediment_mass_profile(self):
@@ -316,19 +299,13 @@ class OutputFileData():
             if proc:
                 iclass = int(proc.group('sed_class'))
                 if iclass not in mass:
-                    mass[iclass] = {'total':[],
-                                    'lost':[],
-                                    'cumu_lost':[],
-                                    're_ial':[]}
+                    mass[iclass] = {'total':[], 'lost':[], 'cumu_lost':[], 're_ial':[]}
             # When more than one class mass over all classes is given
             proc = re.match(all_class, line)
             if proc:
                 iclass = 0
                 if iclass not in mass:
-                    mass[iclass] = {'total':[],
-                                    'lost':[],
-                                    'cumu_lost':[],
-                                    're_ial':[]}
+                    mass[iclass] = {'total':[], 'lost':[], 'cumu_lost':[], 're_ial':[]}
 
             # Getting the total mass
             proc = re.match(total_mass, line)
@@ -383,7 +360,8 @@ class OutputFileData():
             iline += 1
         if line_num:
             return user_value, num_line
-        return user_value
+        else:
+            return user_value
 
     def get_tracer_mass_profile(self):
         """
@@ -398,10 +376,10 @@ class OutputFileData():
         # Regular expression for tracer number mass header
         tracer_class = re.compile(r'\s*(TRACER)\s*(?P<tracer_class>\d+):', re.I)
         # Regular expression for total mass
-        # total_volume = re.compile(r'\s*(VOLUME AT THE PRESENT TIME STEP)\s+(:)\s*(?P<mass>[-0-9de.+]+)', re.I)
+        total_volume = re.compile(r'\s*(VOLUME AT THE PRESENT TIME STEP)\s+(:)\s*(?P<mass>[-0-9de.+]+)', re.I)
         total_mass_trac = re.compile(r'\s*(QUANTITY AT THE PRESENT TIME STEP)\s+(:)\s*(?P<mass>[-0-9de.+]+)', re.I)
         # Regular expression for lost mass
-        # lost_volume = re.compile(r'\s*(ERROR ON THE VOLUME DURING THIS TIME STEP)\s+(:)\s*(?P<mass>[-0-9de.+]+)', re.I)
+        lost_volume = re.compile(r'\s*(ERROR ON THE VOLUME DURING THIS TIME STEP)\s+(:)\s*(?P<mass>[-0-9de.+]+)', re.I)
         # Regular expression for lost mass
         lost_mass_trac = re.compile(r'\s*(ERROR ON THE QUANTITY DURING THIS TIME STEP)\s+(:)\s*(?P<mass>[-0-9de.+]+)', re.I)
 
@@ -434,6 +412,7 @@ class OutputFileData():
                 proc = re.match(lost_mass_trac, line)
                 if proc:
                     mass[iclass]['lost'].append(float(proc.group('mass')))
+
 
         for iclass in mass:
             for ttype in ['total', 'lost']:

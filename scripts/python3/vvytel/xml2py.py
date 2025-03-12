@@ -392,7 +392,7 @@ def xml2py(xml_file, out_file=None, skip=False):
             for xml_layer in xml_child:
                 variable, plot_type = xml_layer.attrib['vars'].split(':')
                 target = xml_layer.attrib['target']
-                # Overwriting time as in can be in xml_child and layer
+                # Overwritting time as in can be in xml_child and layer
                 if 'time' in xml_layer.attrib:
                     record = xml_layer.attrib.get('time')
                 if 'extract' in xml_layer.attrib:
@@ -484,7 +484,7 @@ def xml2py(xml_file, out_file=None, skip=False):
             for xml_layer in xml_child:
                 variable, plot_type = xml_layer.attrib['vars'].split(':')
                 target = xml_layer.attrib['target']
-                # Overwriting time and extract
+                # Overwritting time and extract
                 if 'time' in xml_layer.attrib:
                     records = xml_layer.attrib['time']
                 if 'extract' in xml_layer.attrib:

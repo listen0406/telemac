@@ -2,9 +2,18 @@
 """
 main program of coupling 2D model
 """
+import sys
 import time
+from os import path, environ
 
 from telapy.coupling.class_mod_2d import ClassMod2D
+
+if (not path.exists(path.join(environ.get('HOMETEL', ''),
+                              'builds',
+                              environ.get('USETELCFG', ''),
+                              'wrap_api'))):
+    print("  -> TelApy not available doing nothing")
+    sys.exit(0)
 
 
 def telemac2d_cpl():

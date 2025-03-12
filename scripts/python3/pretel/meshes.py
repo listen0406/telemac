@@ -34,25 +34,32 @@ r"""@author Sebastien E. Bourban
          mesh to these.
          - It should be parallelised fairly easily.
 """
-import math
+# _____          ___________________________________________________
+# ____/ Imports /__________________________________________________/
+#
+# ~~> dependencies towards standard python
 import sys
-from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from os import path
-
-import matplotlib.path as mplPath
+from argparse import ArgumentParser, RawDescriptionHelpFormatter
 import numpy as np
+import math
+from scipy.spatial import cKDTree
+import matplotlib.path as mplPath
+from scipy.spatial import Delaunay
 from matplotlib.tri import Triangulation
-from scipy.spatial import Delaunay, cKDTree
-
+# ~~> dependencies towards other modules
+# ~~> dependencies towards other pytel/modules
 from data_manip.formats.selafin import Selafin
-from pretel.polygons import is_clockwise, join_segments
-from utils.exceptions import TelemacException
-from utils.geometry import (get_barycentric_weights,
-                            get_distance_point_to_line,
-                            get_segment_intersection, is_ccw,
-                            is_inside_triangle)
 from utils.progressbar import ProgressBar
+from utils.geometry import is_ccw, get_segment_intersection, \
+                           get_barycentric_weights, is_inside_triangle, \
+                           get_distance_point_to_line
+from utils.exceptions import TelemacException
+from pretel.polygons import is_clockwise, join_segments
 
+# _____                  ___________________________________________
+# ____/ General Toolbox /__________________________________________/
+#
 
 def needs_double_precision(x, y, ikle, eps=1e-6):
     """
@@ -1371,9 +1378,9 @@ Tools for editing, sampling and interpolating through triangular meshes.
 # ~~~~ Reads code name ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     slf_file = options.args[0]
     if not path.exists(slf_file):
-        print('... the provided (first) file does not seem to exist: '
-              f'{slf_file}\n\n')
-        return 1
+        raise TelemacException(\
+            '... the provided (first) file does not seem to exist: {} \n\n'\
+            .format(slf_file))
 
     out_file = options.args[1]
     slf = Selafin(slf_file)
@@ -1499,7 +1506,8 @@ Tools for editing, sampling and interpolating through triangular meshes.
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
-    return 0
+
+    sys.exit(0)
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

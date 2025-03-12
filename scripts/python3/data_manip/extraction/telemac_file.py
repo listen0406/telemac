@@ -836,38 +836,35 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                 "Available methods: matplotlib.LinearTri, scipy.LinearND"
             )
 
-    def interpolate_mesh_on_points(
-        self, points, values, interp_method="matplotlib.LinearTri"
-    ):
+    def interpolate_mesh_on_points(self, points, values,
+                                   interp_method="matplotlib.LinearTri"):
         """
         Interpolate mesh on given points for a set of values.
 
-        @param points (list) List of points for which to interpolate.
-        @param values (ndarray) Values for each mesh point.
+        @param points (list) List of points for which to interpolate
+        @param values (np.ndarray) Values for each mesh point.
         @param method (str) Interpolation method to use.
-
-        @return (ndarray) The interpolated values.
         """
         data_interp = self.get_interpolator(values, interp_method)
-        points_array = np.asarray(points)
 
         if interp_method == "scipy.LinearND":
-            return data_interp(points_array)
+            pts = np.asarray([(pt[0], pt[1]) for pt in points])
+            return data_interp(pts)
 
         # Default to matplolib.LinearTri
-        pt_x = points_array[:, 0]
-        pt_y = points_array[:, 1]
+        pt_x = [pt[0] for pt in points]
+        pt_y = [pt[1] for pt in points]
         res = np.asarray(data_interp(pt_x, pt_y))
         # Use nearest interpolator if linear returned NaN values
-        resisnan = np.isnan(res)
-        if resisnan.any():
-            grid_pt = np.column_stack(
-                (self.meshx[: self.npoin2], self.meshy[: self.npoin2])
-            )
-            data_interp_nearest = interpolate.NearestNDInterpolator(
-                grid_pt, values, rescale=True
-            )
-            res[resisnan] = data_interp_nearest(pt_x[resisnan], pt_y[resisnan])
+        if np.isnan(res).any():
+            resisnan = np.isnan(res)
+            grid_pt = np.column_stack((self.meshx[:self.npoin2],
+                                        self.meshy[:self.npoin2]))
+            data_interp_nearest = interpolate.NearestNDInterpolator(\
+                grid_pt, values, rescale=True)
+            res[resisnan] = data_interp_nearest(\
+                np.asarray(pt_x)[resisnan],\
+                np.asarray(pt_y)[resisnan])
 
         return res
 
@@ -1897,10 +1894,10 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
 
     def write_mesh(self):
         """
-        Writing mesh from class into file
+        Writting mesh from class into file
         """
         # Header part
-        self.logger.debug("Writing header information from class in file %s",
+        self.logger.debug("Writting header information from class in file %s",
                           self.file_name)
         # Case when there are no variables in mesh
         if self._nvar in [None, 0] and \
@@ -1934,9 +1931,17 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
 
         self.set_header(self._title, self._nvar, self._varnames,
                         self._varunits)
-
         # Mesh part
-        self.logger.debug("Writing mesh information from class in file %s",
+        date2 = np.zeros((3), dtype=np.int32)
+        time2 = np.zeros((3), dtype=np.int32)
+        date2[0] = self._datetime[0]
+        date2[1] = self._datetime[1]
+        date2[2] = self._datetime[2]
+        time2[0] = self._datetime[3]
+        time2[1] = self._datetime[4]
+        time2[2] = self._datetime[5]
+
+        self.logger.debug("Writting mesh information from class in file %s",
                           self.file_name)
         # Checking that variables are properly sets
         for variable in ['ndim', 'ndp3', 'nptfr', 'nptir', 'nelem3', 'npoin3',
@@ -1946,14 +1951,14 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                 raise TelemacException("Missing {} in class".format(variable))
 
         self.set_mesh(self._ndim, self._typ_elem, self._ndp3, self._nptfr,
-                      self._nptir, self._nelem3, self._npoin3, self._ikle3,
-                      self._ipob3, self._knolg, self._meshx, self._meshy,
-                      self._nplan, self._datetime[:3], self._datetime[3:],
-                      self._x_orig, self._y_orig, self._meshz)
+                      self._nptir, self._nelem3, self._npoin3,
+                      self._ikle3, self._ipob3, self._knolg,
+                      self._meshx, self._meshy, self._nplan, date2,
+                      time2, self._x_orig, self._y_orig, self._meshz)
 
         # Boundary part
         if self.boundary_file is not None:
-            self.logger.debug("Writing bnd information from class in file %s",
+            self.logger.debug("Writting bnd information from class in file %s",
                               self.file_name)
             # Checking that variables are properly sets
             for variable in ['nelebd', 'ikle_bnd', 'bnd_info', 'nbor']:
@@ -1970,10 +1975,10 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
 
     def write_data(self):
         """
-        Writing data from class into file
+        Writting data from class into file
         """
         # Data part
-        self.logger.debug("Writing data information from class in file %s",
+        self.logger.debug("Writting data information from class in file %s",
                           self.file_name)
 
         # Checking that variables are properly sets
@@ -2003,7 +2008,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                               time, i, j == 0, self._values[i, j])
     def write(self):
         """
-        Writing data from class into file
+        Writting data from class into file
         """
         self.write_mesh()
         self.write_data()

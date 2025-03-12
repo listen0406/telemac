@@ -569,7 +569,7 @@ void vtkSerafinReader::ReadGeometry(vtkUnstructuredGrid *output, int time)
       }
     }
 
-    //vtkDebugMacro( << "Writing connectivity\n");
+    //vtkDebugMacro( << "Writting connectivity\n");
     this->Reader->WriteConnectivity(arr);
     output->Allocate(this->Reader->GetNumberOfNodes(), this->Reader->GetNumberOfNodes());
 

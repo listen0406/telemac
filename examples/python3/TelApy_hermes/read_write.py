@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """
-Example of a read-write using HERMES Python API
+Example of a read and write of a file
 """
-import filecmp
+import sys
 from os import path, remove
-
+try:
+    import _hermes
+except ImportError:
+    print("Hermes api not available doing nothing")
+    sys.exit(0)
 from telapy.api.hermes import HermesFile
-
+import filecmp
 
 def read_write(fformat, mesh_file, bnd_file=None, compare=True):
     """
@@ -18,6 +22,7 @@ def read_write(fformat, mesh_file, bnd_file=None, compare=True):
     @param mesh_file Name of the mesh file
     @param bnd_file Name of the boundary file
     """
+
     print(f'Opening {fformat} file {mesh_file}')
     myfile = HermesFile(mesh_file, fformat, 'r', bnd_file)
 

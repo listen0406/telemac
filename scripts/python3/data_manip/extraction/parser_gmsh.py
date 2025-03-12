@@ -6,19 +6,30 @@ r"""@author Sebastien E. Bourban
     @details
         Contains read/write functions for binary and asci MSH files
 """
+# _____          ___________________________________________________
+# ____/ Imports /__________________________________________________/
+#
+# ~~> dependencies towards standard python
+from struct import unpack
 import re
 import sys
-from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from os import path
-from struct import unpack
-
+from argparse import ArgumentParser, RawDescriptionHelpFormatter
 import numpy as np
 from matplotlib.tri import Triangulation
-
-from data_manip.extraction.parser_kenue import InS
+# ~~> dependencies towards other pytel/modules
 from data_manip.formats.selafin import Selafin
-from utils.exceptions import TelemacException
+from data_manip.extraction.parser_kenue import InS
 from utils.files import put_file_content
+from utils.exceptions import TelemacException
+
+# _____                   __________________________________________
+# ____/ Global Variables /_________________________________________/
+#
+
+# _____                  ___________________________________________
+# ____/ Primary Classes /__________________________________________/
+#
 
 
 class GEO(InS):
@@ -276,6 +287,7 @@ __date__ = "$11-Nov-2015 17:51:29$"
 
 
 def main():
+
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nLoading Options and Configurations\n'+'~'*72+'\n')
@@ -287,9 +299,9 @@ Tools for handling MSH files when created by the mesh generator GMSH
     parser.add_argument("args", nargs='*')
     options = parser.parse_args()
     if len(options.args) < 1:
-        print('\nThe name of an action is required, together with associated '
-              'arguments\n')
-        return 1
+        raise TelemacException(
+             '\nThe name of and action is required, together with '
+             'associated arguments\n')
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Reads code name ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -303,12 +315,12 @@ Tools for handling MSH files when created by the mesh generator GMSH
         if len(options.args) != 2:
             print('.. One MSH file name is required\n')
             parser.print_help()
-            return 1
-
+            raise TelemacException
         file_name = options.args[1]
         if not path.exists(file_name):
-            print(f'... Could not file your MSH file: {file_name}')
-            return 1
+            raise TelemacException(
+                    '... Could not file your MSH file: '
+                    '{}'.format(file_name))
 
         # ~~ Parse the MSH file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         print('      ~> scanning your MSH file: '+path.basename(file_name))
@@ -318,20 +330,20 @@ Tools for handling MSH files when created by the mesh generator GMSH
         print('      ~> converting it to a SELAFIN: '+path.basename(file_name))
         msh.put_content(head+'.slf')
 
-    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-    # ~~~~ Case of i2s/i3s to GEO ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Case of i2s/i3s to GEO ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     elif code_name == 'ins2geo':
 
         # ~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         if len(options.args) != 2:
             print('... One i2s/i3s file name is required\n')
             parser.print_help()
-            return 1
-
+            raise TelemacException
         file_name = options.args[1]
         if not path.exists(file_name):
-            print(f'... Could not file your i2s/i3s file: {file_name}')
-            return 1
+            raise TelemacException(
+                    '... Could not file your i2s/i3s file: '
+                    '{}'.format(file_name))
 
         # ~~ Parse the i2s/i3s file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         print('      ~> scanning your MSH file: {}'
@@ -346,14 +358,17 @@ Tools for handling MSH files when created by the mesh generator GMSH
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Case of UNKNOWN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     else:
-        print(f'\nDo not know what to do with this code name: {code_name}')
-        return 1
+        raise TelemacException(
+                '\nDo not know what to do with this code name: '
+                '{}'.format(code_name))
+
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
-    return 0
+
+    sys.exit(0)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

@@ -92,7 +92,7 @@
               ENDIF
             ENDIF
 
-            ! WRITING DATA VALUE
+            ! WRITTING DATA VALUE
             IF(IVAR.EQ.NSFOND) THEN
               VAR = ZF
             ELSE

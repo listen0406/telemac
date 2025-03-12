@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 """
-Example of a TelApy ARTEMIS run (test case bj78)
+Example of a telapy telemac2d run (test case gouttedo)
 """
-from os import chdir, environ, getcwd, makedirs, path
+import sys
+from os import path, chdir, environ, getcwd, makedirs
+if(not path.exists(path.join(environ.get('HOMETEL', ''),
+                             'builds',
+                             environ.get('USETELCFG', ''),
+                             'wrap_api', 'lib', 'api.pyf'))):
+    print("  -> telapy not available doing nothing")
+    sys.exit(0)
 
-import numpy as np
-from mpi4py import MPI
-
-from execution.telemac_cas import TelemacCas
 from telapy.api.art import Artemis
-
+from execution.telemac_cas import TelemacCas
+from mpi4py import MPI
+import numpy as np
 
 def vnv_copy_files(module, cas_file, par):
     """

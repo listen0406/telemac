@@ -7,9 +7,7 @@ import json
 import os
 import sys
 from argparse import ArgumentParser
-
 from telapy.coupling.long_cpl_driver import LongCplDriver
-
 
 def check_json(fichier):
     """
@@ -103,10 +101,9 @@ def launch_coupling(nb1d):
     Wrapper of the coupled models
     @param nb1d (int) number of 1d model instances
     """
-    from mpi4py import MPI
-
     from telapy.coupling.mascaret_cpl import mascaret_cpl
     from telapy.coupling.telemac2d_cpl import telemac2d_cpl
+    from mpi4py import MPI
 
     cpl_comm = MPI.COMM_WORLD
     rank = cpl_comm.Get_rank()
@@ -162,10 +159,8 @@ def main():
         launch_coupling(args.ncsize1d)
     else:
         args.print_help()
-        return 1
 
-    return 0
-
+    sys.exit(0)
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

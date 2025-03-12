@@ -3,16 +3,30 @@
 
    @brief handles the compilation of the system
 """
+# _____          ___________________________________________________
+# ____/ Imports /__________________________________________________/
+#
+# ~~> dependencies towards standard python
 import sys
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
-
-from compilation.check_code import check_code
-from compilation.compil_tools import (compile_api_files, compile_cmdf,
-                                      update_cmdf)
-from config import CFGS, add_config_argument, update_config
+# ~~> dependencies towards other pytel/modules
 from utils.messages import banner, git_banner
+from compilation.compil_tools import compile_api_files, \
+    update_cmdf, compile_cmdf
+from compilation.check_code import check_code
+from config import add_config_argument, update_config, CFGS
 
+# _____                   __________________________________________
+# ____/ Global Variables /_________________________________________/
+#
 DEBUG = False
+
+# _____             ________________________________________________
+# ____/ MAIN CALL  /_______________________________________________/
+#
+
+__author__ = "Sebastien E. Bourban; Noemie Durand"
+__date__ = "$19-Jul-2010 08:51:29$"
 
 
 def compute_config(rescan, bypass):
@@ -131,8 +145,8 @@ Work with all active configurations.
                                   hermes_only='hermes_only' in cfg_opt)
 
     print('\n\nMy work is done\n\n')
-    return 0
+    sys.exit(0)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

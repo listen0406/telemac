@@ -3,15 +3,20 @@
 
    @brief display configuration information
 """
+# _____          ___________________________________________________
+# ____/ Imports /__________________________________________________/
+#
+# ~~> dependencies towards standard python
 import sys
+from os import path, environ
 from argparse import ArgumentParser
-from os import environ, path
-
-from configuration.cfg import Config
 from utils.messages import git_banner
+from configuration.cfg import Config
 
 CFGS = Config()
-
+# ______                  _________________________________________
+# ____/ Global Variables /_________________________________________/
+#
 """
      Contains the entire configuration tree for all user configurations.
      By default the name is systel.cfg stored locally
@@ -118,8 +123,8 @@ List active configurations:\n
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
-    return 0
+    sys.exit(0)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

@@ -21,7 +21,7 @@
 # ======================================================================
 
 """
-Script to test reading and writing a test case with eficas
+Script to test reading and writting a test case with eficas
 then comparing the two runs
 """
 # Modules Python

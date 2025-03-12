@@ -192,7 +192,7 @@
           DEALLOCATE(TMP)
           DEALLOCATE(KNOLG)
         ENDDO ! IPID
-        ! Writing results
+        ! Writting results
         DO ITIME=0,NTIMESTEP_RES-1
           ! WRITING TIME STEP
           WRITE(LU,*) 'WRITING DATASET NO.',ITIME,' TIME =',

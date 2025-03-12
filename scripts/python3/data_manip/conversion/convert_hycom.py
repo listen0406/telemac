@@ -20,21 +20,29 @@ r"""@author Juliette C.E. Parisi and Sebastien E. Bourban
     Complete re-write of the work prototype by Laure Grignon, including
     the production of 2D and 3D Selafin files.
 """
+# _____          ___________________________________________________
+# ____/ Imports /__________________________________________________/
+#
+# ~~> python 3 compatibility
+# ~~> dependencies towards standard python
+import sys
+from os import path
 import time
 from datetime import datetime
-
 import numpy as np
-
-try:
-    from pydap.client import open_url
-    has_pydap = True
-except ImportError:
-    has_pydap = False
-
+# ~~> dependencies towards other modules
 from data_manip.formats.selafin import Selafin
-from utils.exceptions import TelemacException
 from utils.progressbar import ProgressBar
+from utils.exceptions import TelemacException
+# ~~> dependencies towards other pytel scripts
+sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))
 
+# _____                   __________________________________________
+# ____/ Global Variables /_________________________________________/
+#
+
+# _____                  ___________________________________________
+# ____/ Primary Classes /__________________________________________/
 #
 # Current Experiments
 #    91.2 (18-Apr-2016 to Present)
@@ -55,9 +63,19 @@ from utils.progressbar import ProgressBar
 #    90.2 (Jan-2007 to Apr-2007)
 #    60.5 (Nov-2003 to Dec-2006)
 
-class HYCOM():
+
+class HYCOM(object):
 
     def __init__(self, dates):
+
+        try:
+            from pydap.client import open_url
+        except ImportError:
+            print('... you are in bad luck !\n'
+                  '  ~>  you need to have the pydap library for '
+                  'python 3 installed,\n'
+                  '  ~>  along with its dependencies')
+            sys.exit(0)
         # ~~~~ Initialisation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         self.moddates = [datetime(*dates[0]), datetime(*dates[1])]
         self.slf2d = None
@@ -608,13 +626,6 @@ def hycom2srf(tfrom, tstop, blcorner, trcorner, root_name, only_2d):
     """
     Convertion form HYCOM data to Serafin format
     """
-    if not has_pydap:
-        print(
-            ".. you are in bad luck !\n"
-            "  ~>  you need to have the pydap library installed\n"
-        )
-        return
-
     # Arbitrary 6-day period
     period = [[], []]
     if tfrom is not None:

@@ -35,6 +35,8 @@ PRESCRIBED FLOWRATES  : 0.;750.
 /                       OPTIONS NUMERIQUES
 /----------------------------------------------------------------------
 /
+TIDAL FLATS : NO
+/
 TURBULENCE MODEL : 3
 MASS-BALANCE : YES
 SOLVER ACCURACY : 1.E-6

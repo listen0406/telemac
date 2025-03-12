@@ -4,8 +4,12 @@
    @brief check_mesh tools
 """
 from argparse import ArgumentParser
-from math import acos, degrees
-from os import environ, path
+from math import degrees, acos
+# _____          ___________________________________________________
+# ____/ Imports /__________________________________________________/
+#
+# ~~> dependencies towards standard python
+from os import path, environ
 
 import matplotlib.pyplot as plt
 import numpy as np

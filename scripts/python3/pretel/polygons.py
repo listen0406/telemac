@@ -5,16 +5,27 @@ r"""@author Sebastien E. Bourban
     @brief
         Tools for trivial polygon operations
 """
+# _____          ___________________________________________________
+# ____/ Imports /__________________________________________________/
+#
+# ~~> dependencies towards standard python
 import sys
-from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from os import path
-
+from argparse import ArgumentParser, RawDescriptionHelpFormatter
 import numpy as np
-
+sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))
+# ~~> dependencies towards other modules
+# ~~> dependencies towards other pytel/modules
+from utils.geometry import get_cone_angle, is_close, get_norm2
 from data_manip.extraction.parser_kenue import InS
-from utils.geometry import get_cone_angle, get_norm2, is_close
 
+# _____                   __________________________________________
+# ____/ Global Variables /_________________________________________/
+#
 
+# _____                  ___________________________________________
+# ____/ General Toolbox /__________________________________________/
+#
 def join_segments(poly_lines):
 
     poly_gones = []
@@ -396,7 +407,8 @@ Testing ...
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
-    return 0
+
+    sys.exit(0)
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

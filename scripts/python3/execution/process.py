@@ -407,7 +407,7 @@ def process_ecr(cas, cas_dir, sortiefile, ncsize):
         file_name = cas.values[key]
         # SWMM MODULE
         # do not copy swmm inp and obstacle ctr/geo file
-        if submit[4] != 'LIT' :
+        if submit[4] != 'LIT':
             # copy the swmm files except .inp file
             if submit[5] == 'PARAL' and ncsize > 1:
                 print("key = ",  key)

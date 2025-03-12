@@ -28,21 +28,34 @@ r"""@author Juliette C.E. Parisi, Michael S. Turnbull and Sebastien E. Bourban
          correctly fill-in the ipobO and the ikle in both 2D and 3D
          based on fancy numpy programing.
 """
+# _____          ___________________________________________________
+# ____/ Imports /__________________________________________________/
+#
+# ~~> dependencies towards standard python
 import sys
-from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from os import path
-
 import numpy as np
-
-from data_manip.extraction.parser_selafin import (get_value_history_slf,
-                                                  subset_variables_slf)
-from data_manip.formats.selafin import Selafin
-from pretel.meshes import xys_locate_mesh
+# ~~> dependencies towards other pytel scripts
 from utils.progressbar import ProgressBar
+from utils.exceptions import TelemacException
+
+# _____             ________________________________________________
+# ____/ MAIN CALL  /_______________________________________________/
+#
+__author__ = "Juliette C.E. Parisi"
+__date__ = "$02-Dec-2013 15:09:48$"
 
 
 def main():
-    """ Main function of convert_to_ini """
+    """ Main function of convertToIni """
+
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Dependencies towards other modules ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    from argparse import ArgumentParser, RawDescriptionHelpFormatter
+    from data_manip.formats.selafin import Selafin
+    from data_manip.extraction.parser_selafin import subset_variables_slf, \
+        get_value_history_slf
+    from pretel.meshes import xys_locate_mesh
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -63,9 +76,9 @@ A script to map 2D or 3D outter model results stored in a SELAFIN file,\
 # ~~~~ slf new mesh ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     geo_file = options.args[0]
     if not path.exists(geo_file):
-        print('... the provided geo_file does not seem to exist: '
-              f'{geo_file}\n\n')
-        return 1
+        raise TelemacException(
+            '... the provided geo_file does not seem to exist: {}'
+            '\n\n'.format(geo_file))
 
 # Find corresponding (x,y) in corresponding new mesh
     print('   +> getting hold of the GEO file and of its bathymetry')
@@ -79,9 +92,9 @@ A script to map 2D or 3D outter model results stored in a SELAFIN file,\
 # ~~~~ slf existing res ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     slf_file = options.args[1]
     if not path.exists(slf_file):
-        print('... the provided slf_file does not seem to exist: '
-              f'{slf_file}\n\n')
-        return 1
+        raise TelemacException(
+            '... the provided geo_file does not seem to exist: {}'
+            '\n\n'.format(slf_file))
 
     slf = Selafin(slf_file)
     slf.set_kd_tree()
@@ -193,8 +206,9 @@ A script to map 2D or 3D outter model results stored in a SELAFIN file,\
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
-    return 0
+
+    sys.exit(0)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

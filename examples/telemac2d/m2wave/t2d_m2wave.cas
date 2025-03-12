@@ -75,6 +75,7 @@ CORIOLIS                  = YES
 /----------------------------------------------
 /
 NUMBER OF PRIVATE ARRAYS = 1
+TIDAL FLATS              = NO
 SPHERICAL COORDINATES    = YES
 SPATIAL PROJECTION TYPE  = 2
 LATITUDE OF ORIGIN POINT = 48.   / OLD DEFAULT VALUE UNTIL V8P5

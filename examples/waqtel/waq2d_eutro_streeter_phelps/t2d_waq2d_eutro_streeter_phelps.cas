@@ -8,6 +8,8 @@ GEOMETRY FILE            : geo_waq2d_eutro_streeter_phelps.slf
 LIQUID BOUNDARIES FILE   : t2d_waq2d_eutro_streeter_phelps.qsl
 RESULTS FILE             : r2d_waq2d_eutro_streeter_phelps.slf
 /
+TIDAL FLATS = NO
+/
 TIME STEP = 10.
 DURATION = 691200.
 GRAPHIC PRINTOUT PERIOD = 180

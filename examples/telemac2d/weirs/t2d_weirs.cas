@@ -74,6 +74,7 @@ VELOCITY DIFFUSIVITY                         = 1.
 /  NUMERICAL PARAMETERS
 /----------------------------------------------
 /
+TIDAL FLATS                                  = NO
 TYPE OF ADVECTION                            = 1;5;4
 DISCRETIZATIONS IN SPACE                     = 12;11
 SOLVER ACCURACY                              = 1.E-10

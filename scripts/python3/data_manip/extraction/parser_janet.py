@@ -24,16 +24,23 @@ r"""@author Sebastien E. Bourban and Michael S. Turnbull
     @history 13/01/2012 -- Sebastien E. Bourban:
             Creates Insel class with associated methods including
 """
+# _____          ___________________________________________________
+# ____/ Imports /__________________________________________________/
+#
+# ~~> dependencies towards standard python
+import sys
 import re
-from argparse import ArgumentParser, RawDescriptionHelpFormatter
-from os import path
-
 import numpy as np
-
-from data_manip.extraction.parser_kenue import InS
-from utils.exceptions import TelemacException
+from os import path
+from argparse import ArgumentParser, RawDescriptionHelpFormatter
+# ~~> dependencies towards other pytel/modules
 from utils.files import get_file_content
+from utils.exceptions import TelemacException
+from data_manip.extraction.parser_kenue import InS
 
+# _____                   __________________________________________
+# ____/ Global Variables /_________________________________________/
+#
 DAT_OPENH = re.compile(r'(DAMM|INSEL)')
 DAT_CLOSH = re.compile(r'(DAMM|INSEL)')
 DAT_FOOTER = re.compile(r'ENDE DATEI')
@@ -42,6 +49,15 @@ VAR_1INT = re.compile(r'(?P<before>[^+-]*?)(?P<number>\b(|[^a-zA-Z(,])(?:(\d+)(\
 VAR_1DBL = re.compile(r'(?P<number>[+-]?(|[^a-zA-Z(,])(?:(\d+(|\.)\d*[dDeE](\+|\-)?\d+|\d+\.\d+)(\b|[^a-zA-Z,)])))[\s,;]*(?P<after>.*?)\Z')
 VAR_2DBL = re.compile(r'(?P<number1>[+-]?(|[^a-zA-Z(,])(?:(\d+(|\.)\d*[dDeE](\+|\-)?\d+|\d+\.\d+)(\b|[^a-zA-Z,)])))[\s,;]*(?P<number2>[+-]?(|[^a-zA-Z(,])(?:(\d+(|\.)\d*[dDeE](\+|\-)?\d+|\d+\.\d+)(\b|[^a-zA-Z,)])))(?P<after>.*?)\Z')
 VAR_3DBL = re.compile(r'(?P<number1>[+-]?(|[^a-zA-Z(,])(?:(\d+(|\.)\d*[dDeE](\+|\-)?\d+|\d+\.\d+)(\b|[^a-zA-Z,)])))[\s,;]*(?P<number2>[+-]?(|[^a-zA-Z(,])(?:(\d+(|\.)\d*[dDeE](\+|\-)?\d+|\d+\.\d+)(\b|[^a-zA-Z,)])))[\s,;]*(?P<number3>[+-]?(|[^a-zA-Z(,])(?:(\d+(|\.)\d*[dDeE](\+|\-)?\d+|\d+\.\d+)(\b|[^a-zA-Z,)])))(?P<after>.*?)\Z')
+
+# _____                  ___________________________________________
+# ____/ General Toolbox /__________________________________________/
+#
+
+# _____                      _______________________________________
+# ____/ Toolbox for I2S/I3S /______________________________________/
+#
+
 
 def get_insel(file_name):
     # ~~ Get all ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -167,11 +183,11 @@ Tools for handling Janet native files in python.
     options = parser.parse_args()
 
     if len(options.args) != 1:
-        print('\nThis program takes only one Insel type file '
-              'as a time as input.\n'
-              ' ... an i2s or i3s file of the same name '
-              'will be created depending on the Insel content.')
-        return 1
+        raise TelemacException(
+                '\nThis program takes only one Insel type file '
+                'as a time as input.\n'
+                ' ... an i2s or i3s file of the same name '
+                'will be created depending on the Insel content.')
 
     jan_file = options.args[0]
     head, _ = path.splitext(jan_file)
@@ -189,7 +205,8 @@ Tools for handling Janet native files in python.
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
-    return 0
+
+    sys.exit(0)
 
 
 if __name__ == "__main__":

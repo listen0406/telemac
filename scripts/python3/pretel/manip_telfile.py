@@ -758,8 +758,7 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
                     time_list.append(time)
                 else:
                     print(
-                        f"Skipping duplicate time {time} from {in_res.file_name}"
-                    )
+                        f"Skipping duplicate time {time} from {in_res.file_name}")
 
         # Sort time records
         out_times.sort(key=lambda t: t[0])
@@ -777,11 +776,18 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
     varnames = out_vars.keys()
     varunits = [unit[0] for unit in out_vars.values()]
     out_res.set_header(in_res0.title, nvar, varnames, varunits)
-    out_res.set_mesh(in_res0.ndim, in_res0.typ_elem, in_res0.ndp3,
-                     in_res0.nptfr, in_res0.nptir, in_res0.nelem3,
-                     in_res0.npoin3, in_res0.ikle3, in_res0.ipob3,
-                     in_res0.knolg, in_res0.meshx, in_res0.meshy,
-                     in_res0.nplan, in_res0.datetime[:3], in_res0.datetime[3:],
+    datetime = in_res0.datetime
+    date2 = np.zeros((3), dtype=np.int32)
+    time2 = np.zeros((3), dtype=np.int32)
+    date2[0] = datetime[0]
+    date2[1] = datetime[1]
+    date2[2] = datetime[2]
+    time2[0] = datetime[3]
+    time2[1] = datetime[4]
+    time2[2] = datetime[5]
+    out_res.set_mesh(in_res0.ndim, in_res0.typ_elem, in_res0.ndp3, in_res0.nptfr, in_res0.nptir,
+                     in_res0.nelem3, in_res0.npoin3, in_res0.ikle3, in_res0.ipob3, in_res0.knolg,
+                     in_res0.meshx, in_res0.meshy, in_res0.nplan, date2, time2,
                      in_res0.x_orig, in_res0.y_orig, in_res0.meshz)
 
     ntimestep = len(out_times)

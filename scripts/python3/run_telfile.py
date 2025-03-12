@@ -3,17 +3,25 @@
 
    Manipulation of Telemac files (mesh, results files)
 """
+# _____          ___________________________________________________
+# ____/ Imports /__________________________________________________/
+#
+# ~~> dependencies towards standard python
 import sys
 from argparse import ArgumentParser
 from os import path
-
+# ~~> dependencies towards other modules
 from data_manip.computation.amp2wave import amp2wave
-from pretel.clc import add_clc_in_file
 from pretel.compute_weight import connect_tel2tom
 from pretel.extract_contour import extract_contour, write_gis_file
-from pretel.manip_telfile import (MERGE_KINDS, alter, diff, diff_ascii, merge,
-                                  scan)
+from pretel.clc import add_clc_in_file
+from pretel.manip_telfile import scan, diff, diff_ascii, alter, merge, \
+                                 MERGE_KINDS
+from utils.exceptions import TelemacException
 
+# _____             ________________________________________________
+# ____/ MAIN CALL  /_______________________________________________/
+#
 
 def amp2wave_parser(subparser):
     """
@@ -72,14 +80,15 @@ def tel2tom_parser(subparser):
 def contour_parser(subparser):
     """ Generate parser for extract_contour """
     parser = subparser.add_parser('contour',\
-            help="Extract the contour of a mesh and export it as a shapefile")
+            help="Compute contour (in Shape file format)from mesh file")
     parser.add_argument("mesh_file", metavar="Telemac File", help="Mesh file")
-    parser.add_argument("shp_file", help="Shapefile")
+    parser.add_argument("shp_file", help="Shape file")
+    parser.add_argument("-b", "--bnd-file", default=None, help="Boundary file")
 
     return subparser
 
 def clc_parser(subparser):
-    """ Generate parser for add_clc_in_file """
+    """ Generate parser for extract_contour """
     parser = subparser.add_parser('clc',\
             help="Compute Corinne Land Cover data on mesh")
     parser.add_argument("mesh_file", metavar="Telemac File", help="Mesh file")
@@ -336,7 +345,8 @@ def main():
     Main function
     """
 
-    # Parse the arguments
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nInterpreting command line options\n'+'~'*72+'\n')
 
     parser = ArgumentParser()
@@ -355,7 +365,9 @@ def main():
 
     options = parser.parse_args()
 
-    # Execute the corresponding command
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Reads code name ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
     if options.command == 'tel2tom':
         connect_tel2tom(options.t2d_file, options.tom_file,
                         tel_bnd=options.t2d_bnd,
@@ -363,7 +375,9 @@ def main():
                         contour_tom=options.tom_contour,
                         contour_tel=options.t2d_contour)
     elif options.command == 'contour':
-        domains_bnd = extract_contour(options.mesh_file)
+        domains_bnd = extract_contour(options.mesh_file, \
+                        bnd_file=options.bnd_file)
+
         write_gis_file(domains_bnd, options.shp_file)
     elif options.command == 'clc':
         add_clc_in_file(options.mesh_file, options.varname, options.year,
@@ -451,12 +465,15 @@ def main():
                  options.start_time, options.time_step, options.end_time,
                  force=options.force)
     else:
-        parser.print_help()
-        return 1
+        raise TelemacException(\
+            '\nDo not know what to do with '
+            'this code name: {}'.format(options.command))
 
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
-    return 0
 
+    sys.exit(0)
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

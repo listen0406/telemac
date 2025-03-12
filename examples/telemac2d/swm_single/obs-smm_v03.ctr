@@ -1,0 +1,21 @@
+#
+#   TEST THE IMPLEMENTATION OF THE MODULE: SWMM
+#
+#   JUNCTION NOW LINKED TO POND COVERING THE MESH
+#_____________________________________________________________
+#
+ NUMBER OF SPECIAL JUNCTIONS      : 1
+ NAME OF THE SPECIAL JUNCTION     : Junc_1
+   MANHOLE SECTIONAL SHAPE          = 0
+   MANHOLE WEIR FLOW COEFFICIENT    = 0.4
+   MANHOLE ORIFICE FLOW COEFFICIENT = 0.5
+   NAME OF THE PAIRED STORAGE POND = POND 1
+#
+ NUMBER OF STORAGE PONDS :     1
+#
+ NAME OF THE POND : POND 1
+   INITIAL WATER LEVEL          = 0.5
+   H : 0.0;     1.0
+   V : 0.0; 16066.875
+#_____________________________________________________________
+#

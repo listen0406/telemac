@@ -936,9 +936,19 @@ class HermesFile():
         var_name, var_unit = src.get_data_var_list()
 
         self.set_header(title, nvar, var_name, var_unit)
-        self.set_mesh(ndim, typ_elem, ndp, nptfr, nptir, nelem, npoin, ikle,
-                      ipobo, knolg, coordx, coordy, nplan, date[:3], date[3:],
-                      x_orig, y_orig, coordz)
+
+        date2 = np.zeros((3), dtype=np.int32)
+        time2 = np.zeros((3), dtype=np.int32)
+        date2[0] = date[0]
+        date2[1] = date[1]
+        date2[2] = date[2]
+        time2[0] = date[3]
+        time2[1] = date[4]
+        time2[2] = date[5]
+
+        self.set_mesh(ndim, typ_elem, ndp, nptfr, nptir, nelem, npoin,
+                      ikle, ipobo, knolg, coordx, coordy, nplan, date2,
+                      time2, x_orig, y_orig, coordz)
 
         if self._fformat == src._fformat and b'SERAFIN' not in self._fformat:
             self.import_group_info(src)
