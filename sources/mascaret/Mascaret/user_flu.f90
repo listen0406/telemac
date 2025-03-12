@@ -268,36 +268,81 @@ subroutine  USER_FLU(                 &
    !-------------------- CALCUL FLUX ---------------------------------!
    !------------------------------------------------------------------!
    ! Declaration of user parameters
-   real(DOUBLE)   :: QIN1,QOUT1 !Qin and Qout of Reservoir at last time
-   real(DOUBLE)   :: Z1,V1      !Water level and storage of Reservoir at last time
+   real(DOUBLE)   :: T          !Time in s
+   real(DOUBLE)   :: ZINI       !Initial water level of reservoir in m
+   real(DOUBLE)   :: DV         !Variation of reservoir storage, in m3
+   real(DOUBLE)   :: ZT,VT      !Water level in m and storage of reservoir in (1e4)m3
    real(DOUBLE)   :: ZREG       !Water level to start regulation
-   real(DOUBLE),DIMENSION(:),ALLOCATABLE :: Loi_Volume, Loi_Cote, Loi_ZtoQout_Z, Loi_ZtoQout_Qout
+   real(DOUBLE),DIMENSION(:),ALLOCATABLE :: Loi_Volume, Loi_Cote !Columns of storage curve
+   real(DOUBLE),DIMENSION(:),ALLOCATABLE :: Loi_ZtoQout_Z, Loi_ZtoQout_Qout !Columns of discharge curve
 
    ! Declaration of local variables
-   real(DOUBLE)   :: QIN2,QOUT2 !Qin and Qout of Reservoir at current time
-   real(DOUBLE)   :: Z2,V2      !Water level and storage of Reservoir at current time
-   real(DOUBLE)   :: QOUT_MAX   !MAX QOUT (at water level Z1)
-   real(DOUBLE)   :: Qout,ZT,VT !Local Qout, level and volume of Reservoir
+   real(DOUBLE)   :: VINI        !Qin of Reservoir
+   real(DOUBLE)   :: QIN        !Qin of Reservoir
+   real(DOUBLE)   :: QOUT       !Qout of Reservoir
+   real(DOUBLE)   :: Z2,V2      !New ater level and storage of Reservoir
+   real(DOUBLE)   :: QOUT_MAX   !MAX QOUT (at water level ZT)
 
    ! Load user parameters
-   CALL GetUserVar(SINGULARITE%User_Parameters, "Qout",  RValue=Qout)
-   CALL GetUserVar(SINGULARITE%User_Parameters, "ZT",    RValue=ZT)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "T",     RValue = T)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "ZINI",  RValue = ZINI)
+   CALL GetUserVar(SINGULARITE%User_Parameters, "ZT",    RValue = ZT)
    CALL GetUserVar(SINGULARITE%User_Parameters, "ZREG",  RValue = ZREG)
    CALL GetUserVar(SINGULARITE%User_Parameters, "VSTOR", RArray = Loi_Volume)
    CALL GetUserVar(SINGULARITE%User_Parameters, "ZSTOR", RArray = Loi_Cote)
    CALL GetUserVar(SINGULARITE%User_Parameters, "ZDISC", RArray = Loi_ZtoQout_Z)
    CALL GetUserVar(SINGULARITE%User_Parameters, "QDISC", RArray = Loi_ZtoQout_Qout)
    
+   CALL GetUserVar(SINGULARITE%User_Parameters, "DV",    RValue = DV)
+   ! CALL AddUserVar(SINGULARITE%User_Parameters, "DV", VarType=TYPE_REAL, RValue=DV) ! Won't do if already exist
+
    ! Calcul Qsing
    ! Add code to calculate QDEV
-   ! Var in last time step
-   QIN1 = QG
-   QOUT1 = Qout
-   Z1    = ZT
 
-   ! Calculation of volume by V(Z) curve
-   CALL AddUserVar(SINGULARITE%User_Parameters, "VT", VarType=TYPE_REAL, RValue=VT) ! Won't do if already exist
-   CALL INTERPOLATION_S(  &
+   ! Var in last time step
+   QIN  = QG
+
+   ! Calculation of maximun Qout at water level ZT
+   call INTERPOLATION_S(   &
+      QOUT_MAX            ,&
+      ZT                  ,&
+      1                   ,&
+      Loi_ZtoQout_Z       ,&
+      Loi_ZtoQout_Qout    ,&
+      SIZE(Loi_ZtoQout_Z) ,&
+      Erreur               &
+                           )
+
+   !--------------------------------------------------------
+   !---------Calc Qout at current time step (QOUT)---------
+   !--------------------------------------------------------
+   IF (ZT - ZREG <= -EPS2) THEN
+      QOUT = 0._DOUBLE
+   ELSEIF (abs(ZT - ZREG) < EPS2) THEN
+      IF (QIN <= QOUT_MAX) THEN
+         QOUT = QIN ! Keep the water level
+      ELSE
+         QOUT = QOUT_MAX
+      ENDIF
+   ELSEIF (ZT - ZREG >= EPS2) THEN
+      QOUT = QOUT_MAX
+   ENDIF
+   ! IF (ZG - ZREG <= -EPS2) THEN
+   !    QOUT = 0._DOUBLE
+   ! ELSEIF (abs(ZG - ZREG) < EPS2) THEN
+   !    IF (QIN < QOUT_MAX) THEN
+   !       QOUT = QIN ! Keep the water level
+   !    ELSE
+   !       QOUT = QOUT_MAX
+   !    ENDIF
+   ! ELSEIF (ZG - ZREG >= EPS2) THEN
+   !    QOUT = QOUT_MAX
+   ! ENDIF
+
+   !---------------------------------------------------
+   !---------CALCULATE THE CURRENT WATER LEVEL---------
+   !---------------------------------------------------
+   CALL INTERPOLATION_S(  & ! Z to V
          VT             , &
          ZT             , &
          1              , &
@@ -306,65 +351,49 @@ subroutine  USER_FLU(                 &
          SIZE(Loi_Cote) , &
          Erreur           &
                            )
-   CALL SetUserVar(SINGULARITE%User_Parameters, "VT", RValue=VT)
-   V1 = VT
-
-   ! Calculation of maximun Qout at water level Z1
-   call INTERPOLATION_S(   &
-      QOUT_MAX            ,&
-      Z1                  ,&
-      1                   ,&
-      Loi_ZtoQout_Z       ,&
-      Loi_ZtoQout_Qout    ,&
-      SIZE(Loi_ZtoQout_Z) ,&
-      Erreur               &
+   CALL INTERPOLATION_S(  & ! Z to V
+         VINI           , &
+         ZINI           , &
+         1              , &
+         Loi_Cote       , &
+         Loi_Volume     , &
+         SIZE(Loi_Cote) , &
+         Erreur           &
+                           )
+   DV = DV + (QIN - QOUT) * DT
+   V2 = (VINI*1.D4 + DV)*1.D-4
+   CALL INTERPOLATION_S(  & ! V to Z
+      Z2                , &
+      V2                , &
+      1                 , &
+      Loi_Volume        , &
+      Loi_Cote          , &
+      SIZE(Loi_Volume)  , &
+      Erreur              &
                            )
 
-   ! Calc Qout at current time step (Qout2)
-   IF (Z1 - ZREG <= -EPS2) THEN
-      QOUT2 = 0._DOUBLE
-   ELSEIF (abs(Z1 - ZREG) < EPS2) THEN
-      IF (QIN1 < QOUT_MAX) THEN
-         QOUT2 = 2*QIN1 - QOUT1 ! Keep the water level
-      ELSE
-         QOUT2 = QOUT_MAX
-      ENDIF
-
-   ELSEIF (Z1 - ZREG >= EPS2) THEN
-      QOUT2 = QOUT_MAX
-   ENDIF
-
-   Qout = QOUT2
-   CALL SetUserVar(SINGULARITE%User_Parameters, "Qout", RValue=Qout)
-
-   ! GET THE CURRENT WATER VOLUME curve in 1E4
-   V2 = V1*1.D4 + (QIN1 - (QOUT1 + QOUT2) / 2._DOUBLE) * DT
-
-   ! GET THE CURRENT WATER LEVEL
-   call INTERPOLATION_S( &
-      Z2               , &
-      V2*1.D-4         , & ! curve in 1E4
-      1                , &
-      Loi_Volume       , &
-      Loi_Cote         , &
-      SIZE(Loi_Cote)   , &
-      Erreur             &
-                        )
-
    ! SAVING THE CURRENT VOLUME AND WATER LEVEL FOR NEXT LOOP
-   VT = V2*1.D-4
-   ZT = Z2
-   CALL SetUserVar(SINGULARITE%User_Parameters, "VT", RValue=VT)
-   CALL SetUserVar(SINGULARITE%User_Parameters, "ZT", RValue=ZT)
-   
-    ! Calcul FLUX
-   IF ( QOUT2 >= 0._DOUBLE ) THEN
-      FLULOC(IPOS,1) = QOUT2 ! Flux Roe
-      FLULOD(IPOS)   = (QOUT2**2) / SG + PRG ! Discharge Flux
+   T = T + DT
+   CALL SetUserVar(SINGULARITE%User_Parameters, "T",  RValue=T)
+   CALL SetUserVar(SINGULARITE%User_Parameters, "ZT", RValue=Z2)
+   CALL SetUserVar(SINGULARITE%User_Parameters, "DV", RValue=DV)
+
+   ! DEBUG INFORMATION
+   WRITE(*,*) "  "
+   WRITE(*,*) "DV=",DV
+   write(*,*) "T=",T
+   WRITE(*,*) "water level at reservoir tail ZG=",ZG
+   WRITE(*,*) "water level of reservoir      ZT=",ZT,"-> storage VT=",VT
+   WRITE(*,*) "Qin=",QIN,"Qout=",QOUT,"( MAX Qout=",QOUT_MAX
+   WRITE(*,*) "new water level of reservoir  Z2=",Z2,"<- storage V2=",V2
+
+   ! Calcul FLUX
+   IF ( QOUT >= 0._DOUBLE ) THEN
+      FLULOC(IPOS,1) = QOUT ! Flux Roe
+      FLULOD(IPOS)   = (QOUT**2) / SG + PRG ! Discharge Flux
       ! Inflow Flux
       IF( SD >= .1_DOUBLE ) then ! no-dry section
-         QIN2 = (VT-V1)*1.D4/DT ! curve in 1E4
-         FLULOG(IPOS) = (QIN2**2) / SD + PRD
+         FLULOG(IPOS) = (QOUT**2) / SD + PRD
       ELSE
          FLULOG(IPOS) = PRD
       ENDIF
@@ -376,7 +405,6 @@ subroutine  USER_FLU(                 &
    ENDIF ! "NO FLOW" condition
 
   !==================== END EXAMPLE RESERVOIR ========================!
-
 
   return
 
