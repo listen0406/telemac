@@ -120,7 +120,8 @@ The number of drogues per unit area for each class is specified by the keyword
 \end{itemize}	}
 
 \item The FORTRAN user subroutine \telfile{USER\_FLOT}.
-Commented out examples are included in \telfile{USER\_FLOT}.
+Commented out examples are included in \telfile{USER\_FLOT}
+(in particular if the geometry file is defined in longitude/latitude).
 Within \telfile{USER\_FLOT}, the subroutine \telfile{ADD\_PARTICLE}
 can be called.
 Each call of \telfile{ADD\_PARTICLE} will add a drogue with a specified
@@ -178,6 +179,11 @@ or the \telkey{BINARY DROGUES FILE}.
   (``\$HOMETEL/notebooks/pretel/converter.ipynb'')
 \end{itemize}
 \end{WarningBlock}
+
+If the \telkey{GEOMETRY FILE} is given in longitude-latitude, the drogues files
+can also be written with the coordinates in longitude-latitude
+by setting the keyword \telkey{RESULT FILE IN LONGITUDE-LATITUDE}
+at YES (default value) since release 9.1.
 
 \section{Algae modelling}
 \label{sec:algae:bloom}

@@ -37,7 +37,7 @@ def run_partition(partel, cas, geom, fmtgeom, conlim, ncsize,
         has the same treatment as the one above.
     @param use_link (boolean): if True, do not copy the input files but create
         links to them in the temporary directory
-    @param i_part (int): type of partitionner, 1:metis; 2: scotch
+    @param i_part (int): type of partitioner, 1: METIS; 2: SCOTCH
     @param concat (boolean): If output is concatenate
 
     @return True (earlier if there is only one processor)
@@ -108,7 +108,7 @@ def run_partel(partel, par_file, file_format, conlim, ncsize, bypass,
     @param geom (string): path to the geometry file
     @param fmtgeom (string): format of the geometry file (serafin, serafind,
         med)
-    @param i_part (int): type of partitionner, 1:metis; 2: scotch
+    @param i_part (int): type of partitioner, 1: METIS; 2: SCOTCH
     @param concat (boolean): If output is concatenate
     """
     partel_input = 'partel_'+par_file+'.par'

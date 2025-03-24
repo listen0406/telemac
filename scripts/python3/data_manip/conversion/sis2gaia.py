@@ -88,7 +88,7 @@ def sis2gaia(sis_cas_file, gaia_cas_file):
       'MAXIMUM OF ITERATIONS FOR SOLVER',
       'SOLVER OPTION',
       'SOLVER ACCURACY',
-      'PARTITIONNING TOOL',
+      'PARTITIONING TOOL',
       'WATER DENSITY',
       'GRAVITY ACCELERATION',
       'FRICTION COEFFICIENT',

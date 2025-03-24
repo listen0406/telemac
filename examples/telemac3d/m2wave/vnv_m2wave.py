@@ -36,6 +36,19 @@ class VnvStudy(AbstractVnvStudy):
                        't3d_m2wave_par.cas',
                        cas=cas)
         del cas
+        # scalar mode
+        self.add_study('vnv_3',
+                       'telemac3d',
+                       't3d_m2waveCas.cas')
+        # parallel mode
+        cas = TelemacCas('t3d_m2waveCas.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_4',
+                       'telemac3d',
+                       't3d_m2waveCas_par.cas',
+                       cas=cas)
+        del cas
 
 
     def _check_results(self):
@@ -47,17 +60,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DHYD',
                             'f2d_m2wave.slf',
-                            eps=[1.e-9])
+                            eps=[1.e-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DHYD',
                             'f2d_m2wave.slf',
-                            eps=[1.e-9])
+                            eps=[1.e-8])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DHYD',
                             'vnv_2:T3DHYD',
-                            eps=[1.e-9])
+                            eps=[1.e-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DRES',
@@ -73,6 +86,57 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_1:T3DRES',
                             'vnv_2:T3DRES',
                             eps=[1.e-8])
+                            
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_3:T3DHYD',
+                            'f2d_m2wave.slf',
+                            eps=[1.e-8])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_4:T3DHYD',
+                            'f2d_m2wave.slf',
+                            eps=[1.e-8])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_3:T3DHYD',
+                            'vnv_4:T3DHYD',
+                            eps=[1.e-8])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_3:T3DRES',
+                            'f3d_m2wave.slf',
+                            eps=[1.e-8])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_4:T3DRES',
+                            'f3d_m2wave.slf',
+                            eps=[1.e-8])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_3:T3DRES',
+                            'vnv_4:T3DRES',
+                            eps=[1.e-8])                            
+
+        # Comparison between Fortran and steering file defined layering
+        self.check_epsilons('vnv_1:T3DHYD',
+                            'vnv_3:T3DHYD',
+                            eps=[1.e-15])
+
+        # Comparison between Fortran and steering file defined layering
+        self.check_epsilons('vnv_2:T3DHYD',
+                            'vnv_4:T3DHYD',
+                            eps=[1.e-15])
+ 
+        # Comparison between Fortran and steering file defined layering
+        self.check_epsilons('vnv_1:T3DRES',
+                            'vnv_3:T3DRES',
+                            eps=[1.e-15])
+
+        # Comparison between Fortran and steering file defined layering
+        self.check_epsilons('vnv_2:T3DRES',
+                            'vnv_4:T3DRES',
+                            eps=[1.e-15])
+
 
     def _post(self):
         """

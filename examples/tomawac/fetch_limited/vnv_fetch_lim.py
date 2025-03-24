@@ -19,7 +19,7 @@ class VnvStudy(AbstractVnvStudy):
         self.rank = 3
         self.tags = ['tomawac']
         # For vnv_6p on eole debug
-        self.walltime = '14:00:00'
+        #self.walltime = '14:00:00'   # before enable turbo
 
     def _pre(self):
         """

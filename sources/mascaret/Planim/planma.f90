@@ -36,8 +36,6 @@ subroutine PLANMA         ( &
                              ! Parametre
          PresenceZoneStockage , & ! Presence de zone de stockage
                 LoiFrottement , & ! Loi de frottement utilisee
-               OptionCourlis  , & ! Activation de Courlis
-                       varsed , & ! Courlis : profil evolution
                  TempsInitial , & ! Courlis
                        Erreur )
 
@@ -130,11 +128,8 @@ subroutine PLANMA         ( &
    real(DOUBLE) :: larg_miroir_droite ! Largeur au miroir profil droit
    real(DOUBLE) :: Trav1(Nbpas)      ! tableau de travail pour CALAIG
 
-   ! Courlis
-   real(DOUBLE)    , dimension(:), pointer      :: varsed
+
    real(DOUBLE)                  , intent(in   ):: TempsInitial
-   logical                       , intent(in   ):: OptionCourlis
-   logical                                      :: condition_courlis
    real(DOUBLE) :: Hthres ! PU2017: Hauteur seuil pour nouveau critere de planimetrage
 
 
@@ -374,22 +369,11 @@ subroutine PLANMA         ( &
    ! Boucle sur les sections
    ! ***********************
    boucle1_section : do isec = 1 , size(X)
+      profil_gauche = IDT(isec)
+      profil_droit  = IDT(isec) + 1
 
-      if(optionCourlis .AND. clipping_option) then
-        ! critere de variation sedimentaire
-        Hthres = fracH*(myZsl(isec)-Profil(isec)%ZRef)
-        condition_courlis = abs(varsed(isec)) > Hthres
-      else if (optionCourlis) then
-        condition_courlis = abs(varsed(isec)) > absolute_clip
-      else
-        condition_courlis = .false.
-     endif
-     !
-      if ( Temps .EQ. TempsInitial .OR. condition_courlis ) then ! PU2017: Changement du critere sur le planimetrage
-
-
-        profil_gauche = IDT(isec)
-        profil_droit  = IDT(isec) + 1
+      if ( Temps .EQ. TempsInitial .OR. Profil(profil_gauche)%planim_required &
+                                   .OR. Profil(profil_droit)%planim_required ) then
         ! Boucle sur les pas
         ! ******************
         boucle1_pas_de_planim : do ipas = 1 , NbPas
@@ -463,19 +447,10 @@ subroutine PLANMA         ( &
    ! ********************
    boucle2_bief : do ibief = 1 , size(Connect%OrigineBief)
       boucle2_section : do isec = Connect%OrigineBief(ibief) , Connect%FinBief(ibief)
-         if(optionCourlis .AND. clipping_option) then
-           ! critere de variation sedimentaire
-           Hthres = fracH*(myZsl(isec)-Profil(isec)%ZRef)
-           condition_courlis = abs(varsed(isec)) > Hthres
-         else if (optionCourlis) then
-           condition_courlis = abs(varsed(isec)) > absolute_clip
-         else
-           condition_courlis = .false.
-         endif
-         !
-         if ( Temps .EQ. TempsInitial .OR. condition_courlis ) then ! PU2017: Changement du critere sur le planimetrage
-           profil_gauche = IDT(isec)
-           profil_droit  = IDT(isec) + 1
+         profil_gauche = IDT(isec)
+         profil_droit  = IDT(isec) + 1
+         if ( Temps .EQ. TempsInitial .OR. Profil(profil_gauche)%planim_required &
+                                      .OR. Profil(profil_droit)%planim_required ) then
            DZ(isec) = Profil(profil_gauche)%Pas +               &
                 (Profil(profil_droit )%Pas - Profil(profil_gauche)%Pas) * XDT(isec)
            boucle2_pas_de_planim : do ipas=2,NbPas
@@ -553,33 +528,24 @@ subroutine PLANMA         ( &
    ! ***********************************************
    boucle3_bief : do ibief = 1 , size(Connect%OrigineBief)
       boucle3_section : do isec = Connect%OrigineBief(ibief), Connect%FinBief(ibief) - 1
-         if(optionCourlis .AND. clipping_option) then
-           ! critere de variation sedimentaire
-           Hthres = fracH*(myZsl(isec)-Profil(isec)%ZRef)
-           condition_courlis = abs(varsed(isec)) > Hthres
-         else if (optionCourlis) then
-           condition_courlis = abs(varsed(isec)) > absolute_clip
+         XD(isec) = ( X(isec+1) + X(isec) ) / 2._DOUBLE
+         ! DETERMINATION DES PROFILS DE DONNES SERVANT A L'INTERPOLATION
+         ! -------------------------------------------------------------
+         if( IDT(isec) == IDT(isec+1) ) then
+            profil_gauche = IDT(isec)
+            profil_droit  = IDT(isec) + 1
          else
-           condition_courlis = .false.
-        endif
-        !
-         if ( Temps .EQ. TempsInitial .OR. condition_courlis ) then ! PU2017: Changement du critere sur le planimetrage
+            if( XD(isec) < Profil(IDT(isec+1))%AbsAbs ) then
+               profil_gauche = IDT(isec)
+               profil_droit  = IDT(isec) + 1
+            else
+               profil_gauche = IDT(isec+1)
+               profil_droit  = IDT(isec+1) + 1
+            endif
+         endif
 
-           XD(isec) = ( X(isec+1) + X(isec) ) / 2._DOUBLE
-           ! DETERMINATION DES PROFILS DE DONNES SERVANT A L'INTERPOLATION
-           ! -------------------------------------------------------------
-           if( IDT(isec) == IDT(isec+1) ) then
-              profil_gauche = IDT(isec)
-              profil_droit  = IDT(isec) + 1
-           else
-              if( XD(isec) < Profil(IDT(isec+1))%AbsAbs ) then
-                 profil_gauche = IDT(isec)
-                 profil_droit  = IDT(isec) + 1
-              else
-                 profil_gauche = IDT(isec+1)
-                 profil_droit  = IDT(isec+1) + 1
-              endif
-           endif
+         if ( Temps .EQ. TempsInitial .OR. Profil(profil_gauche)%planim_required &
+                                      .OR. Profil(profil_droit)%planim_required ) then
            DELTAX    = Profil(profil_droit)%AbsAbs - Profil(profil_gauche)%AbsAbs
            DZD(isec) = (Profil(profil_droit)%Pas *                  &
                        (XD(isec) - Profil(profil_gauche)%AbsAbs) +  &

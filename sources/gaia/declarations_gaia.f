@@ -537,6 +537,10 @@
 !
       TYPE(BIEF_OBJ), TARGET :: VARSOR
 !
+!     Whether an output variable is a direction
+!
+      LOGICAL, ALLOCATABLE, TARGET :: ISDIR_GAIA(:)
+!
 !>    Vertical sorting profile: fraction for each layer, class, point
 !
       DOUBLE PRECISION,DIMENSION(:,:,:),TARGET,ALLOCATABLE::PRO_F
@@ -952,6 +956,10 @@
 !>    RECORD NUMBER IN RESTART FILE
 !
       INTEGER, TARGET :: RESTART_RECORD
+!
+!>    INTERPOLATION METHOD FOR TIME SERIES
+!
+      INTEGER INTERPM
 !
 !-----------------------------------------------------------------------
 !

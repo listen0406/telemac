@@ -5,7 +5,7 @@
      &(IVAR,ADOBJ)
 !
 !***********************************************************************
-! GAIA   V7P2
+! GAIA
 !***********************************************************************
 !
 !>@brief    ASSOCIATE THE ARRAY ADOBJ%R TO THE APPROPRIATE
@@ -64,19 +64,11 @@
 !        ADOBJ%R = H%R
 #endif
 !      CASE DEFAULT
-!        IF(LNG.EQ.1) THEN
-!          WRITE(LU,*) 'ATTENTION : IDENTIFIANT DERIVEE INCONNU ',IVAR
-!          WRITE(LU,*) '  LA ROUTINE AD_GET_GAIA OU LE NOMBRE DE'
-!          WRITE(LU,*) '  VARIABLES DERIVEES SONT A METTRE A JOUR'
-!          WRITE(LU,*) '  -- OU BIEN LA CONFIGURATION NE S''APPLIQUE PAS'
-!          WRITE(LU,*) '  A LA DIFFERENTIATION ALGORITHMIQUE.'
-!        ELSEIF(LNG.EQ.2) THEN
-!          WRITE(LU,*) 'WARNING: UNKNOWN DIFFERENTIATED VARIABLE ',IVAR
-!          WRITE(LU,*) '  UPDATE EITHER SUBROUTINE AD_GET_GAIA'
-!          WRITE(LU,*) '  OR THE NUMBER OF DIFERENTIATED  VARIABLES'
-!          WRITE(LU,*) '  -- OR ALGORITHMIC DIFFERENTIATION MIGHT NOT BE'
-!          WRITE(LU,*) '  CONFIGURED.'
-!        ENDIF
+!        WRITE(LU,*) 'WARNING: UNKNOWN DIFFERENTIATED VARIABLE ',IVAR
+!        WRITE(LU,*) '  UPDATE EITHER SUBROUTINE AD_GET_GAIA'
+!        WRITE(LU,*) '  OR THE NUMBER OF DIFFERENTIATED  VARIABLES'
+!        WRITE(LU,*) '  -- OR ALGORITHMIC DIFFERENTIATION MIGHT NOT BE'
+!        WRITE(LU,*) '  CONFIGURED.'
 !      END SELECT
 !
 !-----------------------------------------------------------------------

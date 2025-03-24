@@ -82,9 +82,7 @@
       C(2) = ';'
       LONG = LEN(CHAINE)
       IF (LONG.EQ.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,1002)
-        IF(LNG.EQ.2) WRITE(LU,1003)
-1002    FORMAT(1X,'SORTIE (BIEF) : CHAINE VIDE')
+        WRITE(LU,1003)
 1003    FORMAT(1X,'SORTIE (BIEF): EMPTY STRING')
         CALL PLANTE(1)
         STOP
@@ -114,10 +112,7 @@
 !
       NMOT=NMOT+1
       IF (I2.GT.8) THEN
-        IF(LNG.EQ.1) WRITE(LU,1004) CHAINE
-        IF(LNG.EQ.2) WRITE(LU,1005) CHAINE
-1004    FORMAT(1X,'SORTIE (BIEF) : PLUS DE 8 CARACTERES PAR MOT',/,1X,
-     &            '                 DANS LA CHAINE :',A)
+        WRITE(LU,1005) CHAINE
 1005    FORMAT(1X,'SORTIE (BIEF): MORE THAN 8 LETTERS PER WORD',/,1X,
      &            '                 IN THE CHAIN: ',A)
         CALL PLANTE(1)

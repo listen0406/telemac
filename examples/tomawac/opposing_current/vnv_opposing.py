@@ -60,7 +60,7 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('vnv_0',
                        'tomawac',
                        'tom_opposing_opt0.cas')
-        
+
         # new method scalar mode
         self.add_study('vnv_5',
                        'tomawac',

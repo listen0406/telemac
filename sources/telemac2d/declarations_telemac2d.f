@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V8P5
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINICIPAL TELEMAC2D VARIABLES
@@ -1480,14 +1480,18 @@
 !
       INTEGER OPTWIND
 !
+!     ATMOSPHERIC PRESSURE UNIT
+!
+      INTEGER PRESSURE_UNIT
+!
 !     NUMBER OF CORRECTIONS FOR DISTRIBUTIVE SCHEMES
 !     NUMBER OF SUB-STEPS FOR DISTRIBUTIVE SCHEMES
 !
       INTEGER NCO_DIST,NSP_DIST
 !
-!     COUNTER FOR GRAPHICAL AND LISTING AND RESTART OUTPUTS
+!     COUNTER FOR GRAPHICAL AND RESTART OUTPUTS
 !
-      INTEGER, TARGET :: COMPLEO,COMPLIS,COMPRST
+      INTEGER, TARGET :: COMPLEO,COMPRST
 !
 !     OPTION FOR THE TREATMENT OF CULVERTS
 !
@@ -1553,6 +1557,10 @@
 !     OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS
 !
       INTEGER OPTRTPF
+!
+!     INTERPOLATION METHOD FOR TIME SERIES
+!
+      INTEGER INTERPM
 !
 !-----------------------------------------------------------------------
 !
@@ -1852,23 +1860,31 @@
 !
       LOGICAL VIT_IN_T2DBB2
 !
+!     ADAPT FINITE VOLUME TIME STEP TO GRAPHICAL PRINTOUTS
+!
+      LOGICAL ADAPT_DT_TO_LEOPRD
+
 !-----------------------------------------------------------------------
 !
 !       6) REALS
 !
 !-----------------------------------------------------------------------
 !
+!     EPSILON TO AVOID DIVISION BY ZERO
+!
+      DOUBLE PRECISION, PARAMETER :: EPS_DIV0 = 1.E-16
+!
 !     TIME STEP
 !
-      DOUBLE PRECISION, TARGET :: DT, DTCAS,DTN
+      DOUBLE PRECISION, TARGET :: DT, DTCAS, DTN
 !
 !     END TIME
 !
       DOUBLE PRECISION, TARGET :: TMAX
 !
-!     INITIAL TIME STEP
+!     MINIMUM TIME STEP IN FV TIME STEP ADAPTATION FOR GRAPHIC PRINTOUTS
 !
-      DOUBLE PRECISION DTINI
+      DOUBLE PRECISION, PARAMETER :: DTMIN_FV = 1.D-12
 !
 !     GRAVITY ACCELERATION
 !

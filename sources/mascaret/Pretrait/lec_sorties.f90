@@ -19,6 +19,7 @@
 subroutine LEC_SORTIES( &
      VarSto              , &
      VarCalc             , &
+     VarPre              , &
      unitNum             , & ! Unite logique .xcasL
      Erreur                & ! Erreur
                       )
@@ -27,7 +28,7 @@ subroutine LEC_SORTIES( &
 ! PROGICIEL : MASCARET       S. MANDELKERN
 !                            F. ZAOUI
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : V9P1R0              EDF-CEREMA
 ! *********************************************************************
 
    !========================= Declarations ===========================
@@ -44,6 +45,7 @@ subroutine LEC_SORTIES( &
    ! Arguments
    logical           , dimension(:)   , intent(  out) :: VarCalc
    logical           , dimension(:)   , intent(  out) :: VarSto
+   integer           , dimension(:)   , intent(  out) :: VarPre
    integer, intent(in)                                :: unitNum
    type(ERREUR_T)                     , intent(inout) :: Erreur
    ! Variables locales
@@ -51,6 +53,8 @@ subroutine LEC_SORTIES( &
    logical :: reponse_logique
    integer :: nb_deversoir
    logical, allocatable :: ltab1(:),ltab2(:)
+   integer, allocatable :: ltab3(:)
+   integer, dimension(42) :: VarPreDefault
    character(len=256)  :: pathNode
    character(len=8192) :: line
    !character(132) :: !arbredappel_old
@@ -63,7 +67,15 @@ subroutine LEC_SORTIES( &
    !Erreur%arbredappel = trim(!Erreur%arbredappel)//'=>LEC_SORTIES'
    VarSto(:) = .false.
    VarCalc(:) = .false.
-
+   VarPre(:) = 8
+   VarPreDefault = (/ &
+    4, 4, 4, 0, 0, 3, 3, 3, 2, 2, &
+    5, 2, 2, 2, 2, 2, 2, 2, 2, 4, &
+    4, 6, 3, 3, 2, 2, 2, 0, 0, 2, &
+    2, 1, 4, 2, 1, 4, 4, 2, 1, 2, &
+    1, 3 &
+/)
+   
     allocate( ltab1(42) , STAT = retour )
     if( retour /= 0 ) then
         Erreur%Numero = 5
@@ -78,10 +90,19 @@ subroutine LEC_SORTIES( &
         Erreur%Numero = 5
         Erreur%ft     = err_5
         Erreur%ft_c   = err_5c
-        call TRAITER_ERREUR( Erreur , 'ltab1' )
+        call TRAITER_ERREUR( Erreur , 'ltab2' )
         return
     end if
     ltab2(:) = .false.
+    allocate( ltab3(42) , STAT = retour )
+    if( retour /= 0 ) then
+        Erreur%Numero = 5
+        Erreur%ft     = err_5
+        Erreur%ft_c   = err_5c
+        call TRAITER_ERREUR( Erreur , 'ltab3' )
+        return
+    end if
+    ltab3(:) = VarPreDefault(:)
 
    pathNode = 'parametresVariablesStockees/variablesStockees'
    line = xcasReader(unitNum, pathNode)
@@ -90,6 +111,10 @@ subroutine LEC_SORTIES( &
    pathNode = 'parametresVariablesStockees/variablesCalculees'
    line = xcasReader(unitNum, pathNode)
    if(len(trim(line)).ne.0) read(unit=line, fmt=*) ltab2
+   
+    pathNode = 'parametresVariablesStockees/variablesPrecision'
+   line = xcasReader(unitNum, pathNode)
+   if(len(trim(line)).ne.0) read(unit=line, fmt=*) ltab3
 
    ! Variables stockees
    VarSto(VAR_X)    = .true.
@@ -181,6 +206,60 @@ subroutine LEC_SORTIES( &
       VarSto(VAR_QDEV) = .false.
    endif
 
+   ! Precision Variables stockees
+   VarPre(VAR_X)    = 4
+
+   VarPre(VAR_ZREF)  = merge(ltab3(1),  VarPreDefault(1), ltab3(1)  >= 0 .and. ltab3(1)  <= 9)
+   VarPre(VAR_RGC)   = merge(ltab3(2),  VarPreDefault(2), ltab3(2)  >= 0 .and. ltab3(2)  <= 9)
+   VarPre(VAR_RDC)   = merge(ltab3(3),  VarPreDefault(3), ltab3(3)  >= 0 .and. ltab3(3)  <= 9)
+   VarPre(VAR_CF1)   = merge(ltab3(4),  VarPreDefault(4), ltab3(4)  >= 0 .and. ltab3(4)  <= 9)
+   VarPre(VAR_CF2)   = merge(ltab3(5),  VarPreDefault(5), ltab3(5)  >= 0 .and. ltab3(5)  <= 9)
+   VarPre(VAR_Z)     = merge(ltab3(6),  VarPreDefault(6), ltab3(6)  >= 0 .and. ltab3(6)  <= 9)
+   VarPre(VAR_Q1)    = merge(ltab3(7),  VarPreDefault(7), ltab3(7)  >= 0 .and. ltab3(7)  <= 9)
+   VarPre(VAR_Q2)    = merge(ltab3(8),  VarPreDefault(8), ltab3(8)  >= 0 .and. ltab3(8)  <= 9)
+   VarPre(VAR_S1)    = merge(ltab3(9),  VarPreDefault(9), ltab3(9)  >= 0 .and. ltab3(9)  <= 9)
+   VarPre(VAR_S2)    = merge(ltab3(10), VarPreDefault(10), ltab3(10) >= 0 .and. ltab3(10) <= 9)
+   VarPre(VAR_FR)    = merge(ltab3(11), VarPreDefault(11), ltab3(11) >= 0 .and. ltab3(11) <= 9)
+   VarPre(VAR_BETA)  = merge(ltab3(12), VarPreDefault(12), ltab3(12) >= 0 .and. ltab3(12) <= 9)
+   VarPre(VAR_B1)    = merge(ltab3(13), VarPreDefault(13), ltab3(13) >= 0 .and. ltab3(13) <= 9)
+   VarPre(VAR_B2)    = merge(ltab3(14), VarPreDefault(14), ltab3(14) >= 0 .and. ltab3(14) <= 9)
+   VarPre(VAR_BS)    = merge(ltab3(15), VarPreDefault(15), ltab3(15) >= 0 .and. ltab3(15) <= 9)
+   VarPre(VAR_P1)    = merge(ltab3(16), VarPreDefault(16), ltab3(16) >= 0 .and. ltab3(16) <= 9)
+   VarPre(VAR_P2)    = merge(ltab3(17), VarPreDefault(17), ltab3(17) >= 0 .and. ltab3(17) <= 9)
+   VarPre(VAR_RH1)   = merge(ltab3(18), VarPreDefault(18), ltab3(18) >= 0 .and. ltab3(18) <= 9)
+   VarPre(VAR_RH2)   = merge(ltab3(19), VarPreDefault(19), ltab3(19) >= 0 .and. ltab3(19) <= 9)
+   VarPre(VAR_V1)    = merge(ltab3(20), VarPreDefault(20), ltab3(20) >= 0 .and. ltab3(20) <= 9)
+   VarPre(VAR_V2)    = merge(ltab3(21), VarPreDefault(21), ltab3(21) >= 0 .and. ltab3(21) <= 9)
+   VarPre(VAR_TAUF)  = merge(ltab3(22), VarPreDefault(22), ltab3(22) >= 0 .and. ltab3(22) <= 9)
+   VarPre(VAR_Y)     = merge(ltab3(23), VarPreDefault(23), ltab3(23) >= 0 .and. ltab3(23) <= 9)
+   VarPre(VAR_HMOY)  = merge(ltab3(24), VarPreDefault(24), ltab3(24) >= 0 .and. ltab3(24) <= 9)
+   VarPre(VAR_Q2G)   = merge(ltab3(25), VarPreDefault(25), ltab3(25) >= 0 .and. ltab3(25) <= 9)
+   VarPre(VAR_Q2D)   = merge(ltab3(26), VarPreDefault(26), ltab3(26) >= 0 .and. ltab3(26) <= 9)
+   VarPre(VAR_SS)    = merge(ltab3(27), VarPreDefault(27), ltab3(27) >= 0 .and. ltab3(27) <= 9)
+   VarPre(VAR_VOL)   = merge(ltab3(28), VarPreDefault(28), ltab3(28) >= 0 .and. ltab3(28) <= 9)
+   VarPre(VAR_VOLS)  = merge(ltab3(29), VarPreDefault(29), ltab3(29) >= 0 .and. ltab3(29) <= 9)
+   VarPre(VAR_CHARG) = merge(ltab3(30), VarPreDefault(30), ltab3(30) >= 0 .and. ltab3(30) <= 9)
+   VarPre(VAR_ZMAX)  = merge(ltab3(31), VarPreDefault(31), ltab3(31) >= 0 .and. ltab3(31) <= 9)
+   VarPre(VAR_TZMAX) = merge(ltab3(32), VarPreDefault(32), ltab3(32) >= 0 .and. ltab3(32) <= 9)
+   VarPre(VAR_VZMAX) = merge(ltab3(33), VarPreDefault(33), ltab3(33) >= 0 .and. ltab3(33) <= 9)
+   VarPre(VAR_ZMIN)  = merge(ltab3(34), VarPreDefault(34), ltab3(34) >= 0 .and. ltab3(34) <= 9)
+   VarPre(VAR_TZMIN) = merge(ltab3(35), VarPreDefault(35), ltab3(35) >= 0 .and. ltab3(35) <= 9)
+   VarPre(VAR_V1MIN) = merge(ltab3(36), VarPreDefault(36), ltab3(36) >= 0 .and. ltab3(36) <= 9)
+   VarPre(VAR_V1MAX) = merge(ltab3(37), VarPreDefault(37), ltab3(37) >= 0 .and. ltab3(37) <= 9)
+   VarPre(VAR_BMAX)  = merge(ltab3(38), VarPreDefault(38), ltab3(38) >= 0 .and. ltab3(38) <= 9)
+   VarPre(VAR_TOND)  = merge(ltab3(39), VarPreDefault(39), ltab3(39) >= 0 .and. ltab3(39) <= 9)
+   VarPre(VAR_QMAX)  = merge(ltab3(40), VarPreDefault(40), ltab3(40) >= 0 .and. ltab3(40) <= 9)
+   VarPre(VAR_TQMAX) = merge(ltab3(41), VarPreDefault(41), ltab3(41) >= 0 .and. ltab3(41) <= 9)
+   VarPre(VAR_EMAX)  = merge(ltab3(42), VarPreDefault(42), ltab3(42) >= 0 .and. ltab3(42) <= 9)
+
+
+   VarPre(VAR_QDEV) = VarPre(VAR_Q1)
+   VarPre(VAR_Q)    = VarPre(VAR_Q1)
+   VarPre(VAR_Debi) = VarPre(VAR_Q1)
+   VarPre(VAR_YVRAI) = VarPre(VAR_Y)
+   VarPre(VAR_QVRAI) = VarPre(VAR_Q1)
+   
+   
    ! Variables calculees
    VarCalc(VAR_X)    = .true.
    VarCalc(VAR_ZREF) = .true.
@@ -298,6 +377,7 @@ subroutine LEC_SORTIES( &
 
    deallocate(ltab1)
    deallocate(ltab2)
+   deallocate(ltab3)
 
    !Erreur%arbredappel = !arbredappel_old
 

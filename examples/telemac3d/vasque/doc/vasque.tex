@@ -86,6 +86,11 @@ $z = 0.275\left( \cos(\frac{2\pi}{600}t) -1 \right)$ is imposed,
 The non-hydrostatic version of \telemac{3D} is used.
 To solve the advection, the method of characteristics (scheme \#1) is used for
 velocities.
+
+The conjugate gradient (option 1) combined with preconditioning = 34
+= 2 $\times$ 17 is used for solving PPE as more efficient than GMRES (option 7)
+or the former choice CGSTAB (option 6) for this example.
+
 The time step is 0.5~s for a simulated period of 300~s.
 
 \section{Results}
@@ -117,6 +122,11 @@ and \ref{fig:vasque:FreeSurface}).
  \includegraphicsmaybe{[width=.7\textwidth]}{../img/FreeSurface_Y5.png}
   \caption{Evolution of the free surface elevation in time.}\label{fig:vasque:FreeSurface}
 \end{figure}
+
+If using \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 (default choice since release
+9.0), there is no negative water depths during the computation contrary to the
+previous old default choice (= 1) for which there were a few nodes with negative
+water depths.
 
 \section{Conclusion}
 

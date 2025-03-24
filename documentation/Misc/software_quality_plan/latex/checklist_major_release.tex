@@ -1,13 +1,14 @@
 \begin{todolist}
 \setlength\itemsep{0.01em}
-  \item Create the branch \textbf{vXpY} from the main.
-  \item Update the \verb!NEWS.txt!. Replace main section by section
-    \textbf{vXpY}.
+  \item Create the branch \textbf{vX.Y} from the main.
+  \item Update the \verb!NEWS.txt! file. Replace the title of the ``Latest
+    changes'' section with ``Release \textbf{X.Y.Z} dd/mm/yyyy'', where
+    ``dd/mm/yyyy'' is the release date.
   \item In \verb!documentation/data/TelemacDoc.cls! change the command
-    \verb!\telmaversion! to \textbf{vXpY}.
+    \verb!\telmaversion! to \textbf{X.Y}.
   \item In \verb!sources/utils/special/declarations_special.f! change the
-    parameter VERSION to \textbf{vXpY}.
-  \item In \verb!configs/systel.edf.cfg! change version to \textbf{vXpY}.
+    parameter VERSION to \textbf{X.Y}.
+  \item In \verb!configs/systel.edf.cfg! change version to \textbf{X.Y}.
   \item Run \verb!compile_telemac.py --clean --rescan!. Update cmdf on main if necessary.
   \item Run \verb!validate_telemac.py!.
   \item Run \verb!validate_telemac.py --notebook --notebook-update!.

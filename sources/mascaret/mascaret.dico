@@ -37,11 +37,11 @@ MNEMO = 'VersionCode'
 CHOIX =
 '1=""';
 '2=""';
-'3="MASCARET V8P3 "'
+'3="MASCARET V9P1 "'
 CHOIX1 =
 '1=""';
 '2=""';
-'3="MASCARET V8P3 "'
+'3="MASCARET V9P1 "'
 RUBRIQUE = 'PARAMETRES GENERAUX';'';''
 RUBRIQUE1 = 'GENERAL PARAMETERS';'';''
 NIVEAU = 0
@@ -1912,7 +1912,6 @@ NO;
 NO;
 NO;
 NO
-MNEMO = 'VarSto'
 NIVEAU = 0
 AIDE = '
 ZREF => OUI
@@ -1964,6 +1963,149 @@ NIVEAU = 0
 AIDE = 'Liste des variables stockees'
 AIDE1 = 'List of variables to be saved'
 PATHNODE = 'parametresCas/parametresVariablesStockees/variablesStockees'
+/
+NOM = 'VARIABLES PRECISION'
+NOM1 = 'VARIABLES PRECISION'
+TYPE = INTEGER
+INDEX = 50
+TAILLE = 42
+DEFAUT =
+4;
+4;
+4;
+0;
+0;
+3;
+3;
+3;
+2;
+2;
+5;
+2;
+2;
+2;
+2;
+2;
+2;
+2;
+2;
+4;
+4;
+6;
+3;
+3;
+2;
+2;
+2;
+0;
+0;
+2;
+2;
+1;
+4;
+2;
+1;
+4;
+4;
+2;
+1;
+2;
+1;
+3
+DEFAUT1 =
+4;
+4;
+4;
+0;
+0;
+3;
+3;
+3;
+2;
+2;
+5;
+2;
+2;
+2;
+2;
+2;
+2;
+2;
+2;
+4;
+4;
+6;
+3;
+3;
+2;
+2;
+2;
+0;
+0;
+2;
+2;
+1;
+4;
+2;
+1;
+4;
+4;
+2;
+1;
+2;
+1;
+3
+AIDE = '
+ZREF => 4
+RGC => 4
+RDC => 4
+CF1 => 0
+CF2 => 0
+Z => 3
+Q1 => 3
+Q2 => 3
+S1 => 2
+S2 => 2
+FR => 5
+BETA => 2
+B1 => 2
+B2 => 2
+BS => 2
+P1 => 2
+P2 => 2
+RH1 => 2
+RH2 => 2
+V1 => 4
+V2 => 4
+TAUF => 6
+Y => 3
+HMOY => 3
+Q2G => 2
+Q2D => 2
+SS => 2
+VOL => 0
+VOLS => 0
+CHARG => 2
+ZMAX => 2
+TZMAX => 1
+VZMAX => 4
+ZMIN => 2
+TZMIN => 1
+V1MIN => 4
+V1MAX => 4
+BMAX => 2
+TOND => 1
+QMAX => 2
+TQMAX => 1
+EMAX => 3'
+MNEMO = 'VarPre'
+RUBRIQUE = 'VARIABLES CALCULEES ET STOCKEES';'PRECISION';''
+RUBRIQUE1 = 'VARIABLES CALCULEES ET STOCKEES';'PRECISION';''
+NIVEAU = 1
+AIDE = 'Precision des variables stockees (entier entre 0 et 9)'
+AIDE1 = 'Precision of variables to be saved (integer between 0 and 9)'
+PATHNODE = 
+'parametresCas/parametresVariablesStockees/variablesPrecision'
 /
 ////////////////// PARAMETRES CONDITIONS INITIALES ////////////////////
 /

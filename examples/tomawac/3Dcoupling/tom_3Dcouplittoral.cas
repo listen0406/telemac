@@ -11,6 +11,8 @@ LIMIT SPECTRUM MODIFIED BY USER = YES
 GEOMETRY FILE = 'geo_littoral.slf'
 BOUNDARY CONDITIONS FILE = 'geo_tom_littoral.cli'
 2D RESULTS FILE = 'tom_couplittoral.slf'
+TIME SERIES COORDINATES FILE = 'coordinate_tom.txt'
+TIME SERIES FILE = 'tom_couplittoral_hist.slf'
 /--------------------------------------------------------------------
 / INPUTS - OUTPUTS
 /--------------------------------------------------------------------

@@ -65,11 +65,16 @@ The time step is 0.1~s for a simulated period of 5~s.
 The non-hydrostatic version is used.
 To solve the advection, the LIPS scheme (default value)
 is used for the velocities and tracers (scheme 5 + scheme option 4).
-The conjugate gradient
-is used for solving the propagation step (option 1) and
+GMRES is used for solving the propagation step (option 7) whereas the conjugate
+gradient (option 1) is used for solving the Poisson Pressure Equation as a
+little bit more efficient for this example and
 the implicitation coefficients
 for depth and velocities are respectively equal to 0.6 and 0.55
 (= default value for velocity).
+
+Default value since release 9.0 for keyword \telkey{TREATMENT OF NEGATIVE DEPTHS}
+(= 2, i.e. flux control) is chosen to improve the mass-conservation of water
+(up to machine precision) and tracer.
 
 \subsection{Physical parameters}
 

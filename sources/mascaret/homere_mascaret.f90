@@ -24,7 +24,7 @@ program HOMERE_MASCARET
 !                             C.COULET
 !                             F. DEMANGEON
 !
-! VERSION : V8P4R0               EDF-CEREMA-ARTELIA
+! VERSION : V9P0R0               EDF-CEREMA-ARTELIA
 ! *********************************************************************
 ! Fonction : Programme Chef d'Orchestre, Execution pas a pas d'un des
 !            trois noyaux de calculs :
@@ -287,6 +287,7 @@ program HOMERE_MASCARET
    integer                                 :: FormatResu2
    logical, dimension(NB_TOT_VAR)          :: VarCalc
    logical, dimension(NB_TOT_VAR)          :: VarSto
+   integer, dimension(NB_TOT_VAR)          :: VarPre
    integer                                 :: OptionStockage
    integer, dimension(:)         , pointer :: SectionStockage => null()
    ! Lois hydrauliques
@@ -621,7 +622,7 @@ program HOMERE_MASCARET
      PremierPasStocke                                                    , &
      FichierResultat, FormatResu, FichierResultat2, FormatResu2          , &
      FichierListing                                                      , &
-     VarCalc, VarSto                                                     , &
+     VarCalc, VarSto, VarPre                                             , &
      OptionStockage, SectionStockage                                     , &
      LoiHydrau, FichierLoiHydrau                                         , &
      Barrage, Singularite, PCSing                                        , &
@@ -793,7 +794,6 @@ program HOMERE_MASCARET
 
    ! ALLOCATIONS ET INITIALISATIONS
    !===============================
-
    nb_sect = size(X)
    nb_bief = size(Connect%OrigineBief)
 
@@ -1976,8 +1976,6 @@ program HOMERE_MASCARET
            CF2                  , & ! Strickler majeur
            PresenceZoneStockage , & ! Presence de zone de stockage
            LoiFrottement        , & ! Loi de frottement utilisee
-           OptionCourlis        , & ! Activation Courlis
-           varsed               , & ! Courlis : profil evolution
            TempsInitial         , & ! Courlis
            Erreur               )
 
@@ -2459,6 +2457,7 @@ program HOMERE_MASCARET
         ImpressionCalcul, & ! ImpressionCalcul
         Regime          , & ! Regime Permanent / Non Permanent
         VarCalc         , & ! Variables a imprimer
+        VarPre          , & ! Precision des variables a imprimer
   FichierListing%Unite  , & ! Unite logique listing
      TempsPrecedent     , & ! Temps precedent
   VolBiefActif, VolBiefStockage, & ! Volumes actifs et de stockage
@@ -2545,6 +2544,7 @@ program HOMERE_MASCARET
                    phase_stock_casier    , &
                          num_pas         , &
                          VarSto          , &
+                         VarPre          , &
                          SectionStockage , &
                          FichierMotCle   , &
                          Erreur          )
@@ -3070,43 +3070,44 @@ program HOMERE_MASCARET
 !TAPENADE--
          If( Noyau == NOYAU_MASCARET ) then
 
-            call STOCK_REP   ( X               , &
-                               ZREF            , &
-                               RGC  , RDC      , &
-                               CF1  , CF2      , &
-                               Z               , &
-                               Q               , &
-                               Q1   , Q2       , &
-                               DebitFlux       , &
-                               S1   , S2       , &
-                               B1   , B2       , &
-                               BS              , &
-                               P1   , P2       , &
-                               RH1  , RH2      , &
-                               Froude, BETA    , &
-                               TAUF            , &
-                               Y    , HMOY     , &
-                               Q2G  , Q2D      , &
-                               VOL  , VOLS     , &
-                               CHARG           , &
-                               SS              , &
-                               V1   , V2       , &
-                               ZMAX , TZMAX    , &
-                               VZMAX           , &
-                               ZMIN , TZMIN    , &
-                               V1MIN, V1MAX    , &
-                               BMAX            , &
-                               TOND            , &
-                               QMAX , TQMAX    , &
-                               EMAX            , &
-                               ZVRAI , QVRAI   , &
-                               XFRON           , &
-                               Qdeverse        , &
-                               TEMPS           , &
-                               Connect         , &
-                            FichierRepriseEcr  , &
-                               VarSto          , &
-                               SectionStockage , &
+            call STOCK_REP   ( X                 , &
+                               ZREF              , &
+                               RGC  , RDC        , &
+                               CF1  , CF2        , &
+                               Z                 , &
+                               Q                 , &
+                               Q1   , Q2         , &
+                               DebitFlux         , &
+                               S1   , S2         , &
+                               B1   , B2         , &
+                               BS                , &
+                               P1   , P2         , &
+                               RH1  , RH2        , &
+                               Froude, BETA      , &
+                               TAUF              , &
+                               Y    , HMOY       , &
+                               Q2G  , Q2D        , &
+                               VOL  , VOLS       , &
+                               CHARG             , &
+                               SS                , &
+                               V1   , V2         , &
+                               ZMAX , TZMAX      , &
+                               VZMAX             , &
+                               ZMIN , TZMIN      , &
+                               V1MIN, V1MAX      , &
+                               BMAX              , &
+                               TOND              , &
+                               QMAX , TQMAX      , &
+                               EMAX              , &
+                               ZVRAI , QVRAI     , &
+                               XFRON             , &
+                               Qdeverse          , &
+                               TEMPS             , &
+                               Connect           , &
+                               FichierRepriseEcr , &
+                               VarSto            , &
+                               VarPre            , &
+                               SectionStockage   , &
                                Erreur          )
             if( Erreur%Numero /= 0 ) then
                write(*,321)

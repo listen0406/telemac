@@ -1,0 +1,57 @@
+/----------------------------------------------------------------------/
+/                     OPTIONS GENERALES
+/----------------------------------------------------------------------/
+TITLE                      = 'TELEMAC 2D : FRICTION CHANNEL'
+FORTRAN FILE               = 'user_fortran'
+BOUNDARY CONDITIONS FILE   = geo_friction_QH.cli
+GEOMETRY FILE              = geo_friction.slf
+RESULTS FILE               = r2d_friction.slf
+/
+NUMBER OF PRIVATE ARRAYS   = 2
+NAMES OF PRIVATE VARIABLES = 'EXACT DEPTH'; 'EXACT ELEVATION'
+/
+/----------------------------------------------------------------------/
+/    TIME PARAMETERS
+/----------------------------------------------------------------------/
+TIME STEP                  = 1.
+DURATION                   = 3600.
+/
+/----------------------------------------------------------------------/
+/    OPTION INPUT OUTPUT
+/----------------------------------------------------------------------/
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,Q,N,O'
+GRAPHIC PRINTOUT PERIOD         = 100000
+LISTING FOR PRINTOUT PERIOD     = 10000
+MASS-BALANCE                    = YES
+/
+/----------------------------------------------------------------------/
+/     INITIAL AND BOUNDARY CONDITIONS
+/----------------------------------------------------------------------/
+INITIAL CONDITIONS       = 'CONSTANT DEPTH'
+INITIAL DEPTH            = 3.
+/
+/ RMK : RIGHT(BND 1);LEFT(BND 2)
+PRESCRIBED FLOWRATES     = -800.;800.
+PRESCRIBED ELEVATIONS    = 3.;4.
+/
+/----------------------------------------------------------------------/
+/     PHYSICAL PARAMETERS
+/----------------------------------------------------------------------/
+LAW OF BOTTOM FRICTION   = 3
+FRICTION COEFFICIENT     = 31.931
+TURBULENCE MODEL         = 1
+VELOCITY DIFFUSIVITY     = 0.D0
+/
+/----------------------------------------------------------------------
+/     NUMERICAL PARAMETERS
+/----------------------------------------------------------------------
+TIDAL FLATS                             = YES
+SCHEME FOR ADVECTION OF VELOCITIES      = 13
+OPTION FOR THE TREATMENT OF TIDAL FLATS = 1
+TREATMENT OF NEGATIVE DEPTHS            = 2
+SOLVER ACCURACY                         = 1.E-8
+SOLVER                                  = 1
+IMPLICITATION FOR DEPTH                 = 0.55
+IMPLICITATION FOR VELOCITY              = 0.55
+MASS-LUMPING ON H                       = 1.
+CONTINUITY CORRECTION                   = YES

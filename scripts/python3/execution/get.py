@@ -212,17 +212,17 @@ def get_file_format(cas, file_kind):
     return 'SERAFIN'
 
 
-def get_partitionner(partitionner):
+def get_partitioner(partitioner):
     """
-    Return the partionner to use in partel
+    Return the partitioner to use in partel
 
-    @param partitionner (string) string containing name of partitionner
+    @param partitioner (string) string containing name of partitioner
 
-    @return (int) Integer value associated to the partitionner
+    @return (int) Integer value associated to the partitioner
     """
     part2int = {"METIS": 1, "SCOTCH": 2, "PARMETIS": 3,
                 "PTSCOTCH": 4}
     # If the key in not in the steering file we use metis
-    i_part = 1 if partitionner == '' else part2int[partitionner]
+    i_part = 1 if partitioner == '' else part2int[partitioner]
 
     return i_part

@@ -3,7 +3,7 @@
 !                     ***********
 !
 !***********************************************************************
-! TELEMAC2D   V8P5
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    Module containing TPXO variables and subroutines
@@ -2286,7 +2286,7 @@
      & PRESSBC,PATMOS,GRAV,ROEAU)
 !
 !***********************************************************************
-! TELEMAC2D   V8P5
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    Prepare a level boundary filter to store the TPXO constituents
@@ -2358,7 +2358,7 @@
 !|  NPOIN         |-->| NUMBER OF 2D NODES IN THE MESH
 !|  NPTFR         |-->| NUMBER OF BOUNDARY POINTS
 !|  NUMZONE       |-->| NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
-!|  PATMOS        |-->| ATMOSPHERIC PRESSURE
+!|  PATMOS        |-->| ATMOSPHERIC PRESSURE IN PA
 !|  PHI0          |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !|  PRESSBC       |-->| LOGICAL TO ADD ATMOSPHERIC PRESSURE ON BOUNDARY OR NOT
 !|  ROEAU         |-->| WATER DENSITY
@@ -3259,7 +3259,7 @@
      & PRESSBC,PATMOS,GRAV,ROEAU)
 !
 !***********************************************************************
-! TELEMAC2D   V8P5
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    MODIFIES THE BOUNDARY CONDITIONS ARRAYS FOR TIDES
@@ -3320,7 +3320,7 @@
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
 !| NUMZONE        |-->| NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
-!| PATMOS         |-->| ATMOSPHERIC PRESSURE
+!| PATMOS         |-->| ATMOSPHERIC PRESSURE IN PA
 !| PHI0           |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !| PRESSBC        |-->| LOGICAL TO ADD ATMOSPHERIC PRESSURE ON BOUNDARY OR NOT
 !| ROEAU          |-->| WATER DENSITY

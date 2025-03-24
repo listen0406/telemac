@@ -20,7 +20,7 @@ module M_PRELIDO_I
 !***********************************************************************
 ! PROGICIEL : MASCARET        S. MANDELKERN
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : V9P1R0              EDF-CEREMA
 !***********************************************************************
 
    interface
@@ -46,7 +46,7 @@ module M_PRELIDO_I
      PasStockage, PasImpression                            , &
      PremierPasStocke                                      , &
      FichierResultat, FormatResu, FichierListing           , &
-     VarCalc, VarSto                                       , &
+     VarCalc, VarSto, VarPre                               , &
      OptionStockage, SectionStockage                       , &
      LoiHydrau, FichierLoiHydrau                           , &
      Singularite, PCSing                                   , &
@@ -223,6 +223,7 @@ module M_PRELIDO_I
    real(DOUBLE)                    :: ecart
    logical, dimension(NB_TOT_VAR), intent(  out) :: VarCalc
    logical, dimension(NB_TOT_VAR), intent(  out) :: VarSto
+   integer, dimension(NB_TOT_VAR), intent(  out) :: VarPre
    ! Lois hydrauliques
    type(LOI_T)    , dimension(:), pointer       :: LoiHydrau
    type(FICHIER_T)              , intent(inout) :: FichierLoiHydrau

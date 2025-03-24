@@ -1,0 +1,43 @@
+cmake_minimum_required(VERSION 3.15 FATAL_ERROR)
+
+project(
+	ARRAKIS 
+	VERSION 1.2
+	LANGUAGES Fortran C
+)
+
+# Specify the output directories
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+
+# Recipe
+set(CMAKE_CONFIGURATION_TYPES Release Optim Debug)
+set(CMAKE_Fortran_FLAGS_RELEASE "-O2")
+set(CMAKE_Fortran_FLAGS_OPTIM "-O3 -DNDEBUG -flto")
+set(CMAKE_Fortran_FLAGS_DEBUG "-g -Wall -fbacktrace -fbounds-check -finit-integer=-1 -finit-real=nan -ffpe-trap=invalid,zero,overflow")
+
+# Set Release as default if not specified
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Choose the type of build." FORCE)
+endif()
+
+# Set the flags based on the build type
+set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} ${CMAKE_Fortran_FLAGS_${CMAKE_BUILD_TYPE}}")
+
+# Sources code
+add_subdirectory(sources)
+
+# Use custom find_package for LAPACK
+list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_LIST_DIR}/cmake)
+
+# External dependency
+find_package(LAPACK)
+
+if (LAPACK_FOUND)
+  target_include_directories(ARRAKIS PUBLIC ${LAPACK_INCLUDE_DIR})
+  target_link_libraries (ARRAKIS PUBLIC LAPACK::LAPACK)
+  target_compile_definitions(ARRAKIS PUBLIC LAPACK::LAPACK)
+else ()
+  message(FATAL_ERROR "LAPACK not found")
+endif ()

@@ -87,8 +87,13 @@ In any case, the situation can be considered as globally stable. The test is don
 to verify the horizontal diffusion terms, which are estimated in the transformed $\sigma$-mesh 
 (buoyancy terms). In this case, the tracer does not induce any flow. 
 The final mass balance of computation using prism elements exposes a very good mass conservation 
-(the mass loss is less than 0.9 10$^{-6}$ for the water and 0.1 for the temperature). %water -0.8780626E-06 T:-0.9947534E-01
+(the mass loss is less than 10$^{-9}$ for the water and 10$^{-3}$ for the temperature). %water 0.1164153E-09 T 0.8483063E-03
 For the computation using tetrahedron elements, the conservation of mass and temperature is perfect.
+
+For prismatic elements, mass conservation is improved (up to machine precision
+for water depth) by using default value for keyword
+\telkey{TREATMENT OF NEGATIVE DEPTHS} (= 2), contrary to choice 1 for this
+example until 9.0.
 
 \begin{figure}[!htbp]
 \begin{minipage}[t]{0.50\textwidth}

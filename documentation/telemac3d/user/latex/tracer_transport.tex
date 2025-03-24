@@ -130,23 +130,41 @@ On the other hand, option 1 ("Priority to prescribed values", default value)
 sets the tracer value without checking the fluxes.
 There are as many values as the number of liquid boundaries, contrary to
 what can be done in \telemac{2D} (one single value for every liquid boundary).
+\\
 
 Finally, in the case of an input boundary, it is possible to specify a
 concentration profile in the vertical using the keyword \telkey{TRACERS
 VERTICAL PROFILES}.
 There are as many values to be given as the product of the number of tracers
 and the number of open boundaries.
+%The order is the following:
+% tracer values from 1 to NTRAC for the 1st liquid boundary,
+% then tracer values from 1 to NTRAC for the 2nd liquid boundary,
+The writing convention is the same as for \telkey{PRESCRIBED TRACERS VALUES},
+i.e. as follows:
+value of tracer 1 at boundary 1, value of tracer 2 at boundary 1, \dots ,
+value of tracer N at boundary 1, value of tracer 1 at boundary 2,
+value of tracer 2 at boundary, \dots , value of tracer N at boundary 2, etc.
+The boundary order is the same as in the case of hydrodynamic boundary
+conditions.
 The options are:
 
 \begin{itemize}
-\item 0: user programming (in \telfile{USER\_BORD3D}),
+\item 0: user defined profile (with tracers values),
 
 \item 1: constant profile (default),
 
-\item 2: constant profile (tracer diluted) or Rouse profile (sediment),
+\item 2: constant profile (diluted tracer) or Rouse profile (sediment),
 
-\item 3: Rouse (normalised) and imposed concentration.
+\item 3: Rouse (normalised) and imposed concentration,
+
+\item 4: Modified Rouse profile with molecular viscosity,
+
+\item 5: user defined profile (normalised) and imposed concentration.
+
 \end{itemize}
+
+The user programming is done within the \telfile{USER\_TRA\_PROF\_Z} subroutine.
 
 \section{Physical setup}
 

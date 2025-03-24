@@ -16,7 +16,6 @@ from collections import OrderedDict
 from importlib import reload
 
 import numpy as np
-
 from execution.get import get_file_format
 from execution.telemac_cas import TelemacCas, get_dico
 from telapy.tools.decode_range import decode_range
@@ -215,27 +214,27 @@ class ApiModule():
         self.my_id, self._error = self._run_set_config(self.stdout,
                                                        self.lang, self.fcomm)
         self.logger.debug('%d: ending run_set_config', self.rank)
-        # Running partitionning step if in parallel
+        # Running partitioning step if in parallel
         if self.ncsize > 1:
             if self.rank == 0:
-                self.logger.debug("starting partitionning for %s",
+                self.logger.debug("starting partitioning for %s",
                                   self.cas.file_name)
-                self.partitionning_step(self.cas)
-                self.logger.debug("ending partitionning for %s",
+                self.partitioning_step(self.cas)
+                self.logger.debug("ending partitioning for %s",
                                   self.cas.file_name)
                 # Gaia partitioning
                 if self.gaia_file is not None:
-                    self.logger.debug("starting partitionning for %s",
+                    self.logger.debug("starting partitioning for %s",
                                       self.gaia_file)
-                    self.partitionning_step(self.gaia_cas, code="GAI")
-                    self.logger.debug("ending partitionning for %s",
+                    self.partitioning_step(self.gaia_cas, code="GAI")
+                    self.logger.debug("ending partitioning for %s",
                                       self.gaia_file)
                 # Waqtel partitioning
                 if self.waqfile is not None:
-                    self.logger.debug("starting partitionning for %s",
+                    self.logger.debug("starting partitioning for %s",
                                       self.waqfile)
-                    self.partitionning_step(self.waq_cas, code="WAQ")
-                    self.logger.debug("ending partitionning for %s",
+                    self.partitioning_step(self.waq_cas, code="WAQ")
+                    self.logger.debug("ending partitioning for %s",
                                       self.waqfile)
             self.comm.Barrier()
 
@@ -264,13 +263,13 @@ class ApiModule():
             raise SystemExit
         self._error = 0
 
-    def partitionning_step(self, cas, code=None):
+    def partitioning_step(self, cas, code=None):
         """
         Partition function
         It will run partel for the files that needs to be split
         and copy the others
 
-        @param cas (TelemacCas) Steering file for which to run partitionning
+        @param cas (TelemacCas) Steering file for which to run partitioning
         @param code (str) Code name for partel (T2D, T3D...)
         """
         if code is None:
@@ -294,7 +293,7 @@ class ApiModule():
             if type_s != 2:
                 weirs_file = ' '
 
-        # Partionning the geometry file first
+        # Partitioning the geometry file first
         geo_file = cas.get('GEOMETRY FILE')
         geo_fmt = self._get_file_format(cas, 'GEOMETRY FILE')
         self.logger.debug('%d: starting partel for %s', self.rank, geo_file)
@@ -1218,7 +1217,7 @@ class ApiModule():
                     self.concatenation_step(self.waq_cas, code="WAQ")
                     self.logger.debug("ending concatenation for %s",
                                       self.waqfile)
-                # This will remove all partionned files
+                # This will remove all partitioned files
                 self.cleanup()
             self.comm.Barrier()
 

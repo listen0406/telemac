@@ -5,7 +5,8 @@
      &(GRAFCOUNT,LISTCOUNT,TELNIT,U_TEL,V_TEL,H_TEL,ZF_TEL,UETCAR,
      & DELTAR,CF_TEL,KS_TEL,CODE,U3D,V3D,T_TEL,DT_TEL,CHARR_TEL,
      & SUSP_TEL,THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,SURFROL_TEL,SURFDIS_TEL,
-     & YAGOUT,XMVE_TEL,GRAV_TEL,DAT_TEL,TIM_TEL)
+     & YAGOUT,XMVE_TEL,GRAV_TEL,DAT_TEL,TIM_TEL,PROTYP_TEL,LATIT_TEL,
+     & LONGIT_TEL,KEEP_LONLAT_TEL)
 !
 !***********************************************************************
 ! GAIA
@@ -43,6 +44,11 @@
 !>@param[in]     GRAV_TEL  Gravity acceleration from telemac
 !>@param[in]     DAT_TEL   Original date of time in calling program
 !>@param[in]     TIM_TEL   Original hour of time in calling program
+!>@param[in]     PROTYP_TEL Spatial projection type in calling program
+!>@param[in]     LATIT_TEL Latitude of origin point in calling program
+!>@param[in]     LONGIT_TEL Longitude of origin point in calling program
+!>@param[in]     KEEP_LONLAT_TEL If YES and PROTYP = 3, results are written
+!                          in longitude/latitude, not Mercator projection
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -76,6 +82,9 @@
       TYPE(BIEF_OBJ),    INTENT(IN)    :: UW_TEL
       LOGICAL,           INTENT(IN)    :: YAGOUT
       INTEGER,           INTENT(IN)    :: DAT_TEL(3),TIM_TEL(3)
+      INTEGER,           INTENT(IN)    :: PROTYP_TEL
+      DOUBLE PRECISION,  INTENT(IN)    :: LATIT_TEL,LONGIT_TEL
+      LOGICAL,           INTENT(IN)    :: KEEP_LONLAT_TEL
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
       INTEGER                       :: I,K,IELEB,KP1,IVAR
@@ -782,13 +791,16 @@
 !
       CALL OUTHIST_PREPARE('GAI   ',GAI_FILES(GAICOO),
      &                     GAI_FILES(GAIHI2),MESH,NELEM,NPOIN,
-     &                     MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,1)
+     &                     MARDAT,MARTIM,MAXVAR,SORLEO,TEXTE,VARSOR,
+     &                     1,INTERPM,PROTYP=PROTYP_TEL,
+     &                     LATIT=LATIT_TEL,LONGIT=LONGIT_TEL,
+     &                     KEEP_LONLAT=KEEP_LONLAT_TEL)
 
 !     PREPARES RESULTS
       CALL PREDES(0,AT0,.TRUE.,CODE,LISTCOUNT)
       IF(YAHIST) THEN
         CALL OUTHIST('GAI   ',GAI_FILES(GAIHI2),AT0,NPOIN,1,MAXVAR,
-     &               SORLEO,VARSOR)
+     &               SORLEO,VARSOR,ISDIR_GAIA)
       ENDIF
 !
 !     PRINTS OUT THE RESULTS
@@ -819,8 +831,7 @@
 !     INITIALISING NESTOR
       IF(NESTOR) THEN
         CALL NESTOR_INTERFACE(1,GRAFCOUNT,XMVS0,XKV0(1),VOLU2D)
-        IF(LNG.EQ.1) WRITE(LU,*) 'GAIA COUPLE AVEC NESTOR'
-        IF(LNG.EQ.2) WRITE(LU,*) 'GAIA COUPLED WITH NESTOR'
+        WRITE(LU,*) 'GAIA COUPLED WITH NESTOR'
       ENDIF
 !
       WRITE(LU,*) 'GAIA COUPLED WITH: ',CODE

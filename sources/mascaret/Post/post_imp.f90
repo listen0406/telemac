@@ -57,6 +57,7 @@ subroutine POST_IMP( &
       ImpressionCalcul , & ! impression complete du calcul
                 Regime , & ! Regime Permanent / Non Permanent
                 VarImp , & ! Variables a imprimer
+                VarPre , & ! Precision des variables a imprimer
           UniteListing , & ! Unite logique ficheier listing
                      ! Etats
         TempsPrecedent , & ! Temps precedent
@@ -70,7 +71,7 @@ subroutine POST_IMP( &
 !                             S. PERON
 !                             S. MANDELKERN
 !
-! VERSION : V8P4R0                EDF-CEREMA
+! VERSION : V9P1R0                EDF-CEREMA
 ! *********************************************************************
 !  FONCTION :   IMPRESSION DES VALEURS DES VARIABLES SUR LISTING
 !  --------
@@ -176,6 +177,7 @@ subroutine POST_IMP( &
    integer                      , intent(in   ) :: PhaseSimulation
    integer                      , intent(in   ) :: Regime
    logical        , dimension(:), intent(in   ) :: VarImp
+   integer        , dimension(:), intent(in   ) :: VarPre
    integer                      , intent(in   ) :: UniteListing
    Logical                      , intent(in   ) :: ImpressionCalcul
    ! Etats
@@ -318,7 +320,8 @@ subroutine POST_IMP( &
            YVRAI, QVRAI     , &
            Qdeverse         , &
            VarImp           , &
-           PhaseSimulation    &
+           VarPre           , &
+           PhaseSimulation   &
                          )
 
       do isec = 1 , size(X)

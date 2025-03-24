@@ -1,6 +1,125 @@
 Latest changes
 ==============
 
+KHIONE: Addition of a new formula to compute under ice cover friction
+A new default value of 0.02 m1/3/s is set for under cover friction
+
+TELEMAC-2D: Add Cui vegetation law
+
+TELEMAC-2D: Improvements of the friction laws of telemac2d
+- Fix the dico to allow Colebrook-White law to be used
+- Improved the fixed point algorithm of the Colebrook-White for better convergence
+- Fix Haaland and Colebrook-White parameters to be consistent with free surface flows literature
+- Removed clipping from Haaland, add warnings if absurb Cf instead
+- VNV friction case redone from scratch (new mesh and params, test all laws in FV and FE)
+
+TELEMAC-3D: New keywords SIGMA DISTRIBUTION OF PLANES and
+PRESCRIBED ELEVATION OF PLANES to set vertical planes directly in the steering
+file
+
+TOMAWAC: fix time series for wave directions
+
+MASCARET: Reference Documentation has been added
+
+TELEMAC-2D: better time step managment in the finite volume kernel.
+- allowed constant time step
+- allowed variable time step with CFL > 0.9 (before: was forced to 0.9);
+- warning if CFL > 1 with advised time step;
+- correction of the second order time step limitation;
+- Add new keyword ADAPTATION OF TIME STEP TO GRAPHIC PRINTOUTS,
+  If NO results at tn+1 are written if tn<trec<tn+1;
+  If YES the time step dtn is adapted so that tn+dtn=trec (old behavior);
+
+TELEMAC-2D/TELEMAC-3D/TOMAWAC/GAIA: add Nearest Neighbor search method for Time
+Series files
+
+Python: fix a bug with extract_contour on Windows occurring with some meshes
+and resulting in incorrect contour extraction.
+
+TELEMAC-2D/TELEMAC-3D/TOMAWAC/GAIA: fix time series exports for global models
+
+MASCARET: New keyword VARIABLES PRECISION
+to control the precision of saved variables
+
+TELEMAC-2D/TELEMAC-3D/GAIA: fix time series files in longitude/latitude
+
+TELEMAC-2D/TELEMAC-3D: drogues files in long/lat if geometry file is in long/lat
+and keyword RESULT FILE IN LONGITUDE-LATITUDE = YES (default choice)
+
+TELEMAC-2D/TELEMAC-3D: 2 examples to release drogues in longitude/latitude
+in user_flot subroutines
+
+TELEMAC-2D: fix fluxlines in longitude/latitude
+
+TELEMAC-2D/TELEMAC-3D: fix control sections in longitude/latitude
+
+TELEMAC-2D: fix sources by region in longitude/latitude
+
+TELEMAC-2D/TELEMAC-3D: fix punctual sources in longitude/latitude
+
+PYTHON: fix API build on Windows with Python 3.12
+
+Release 9.0.0 (02/12/2024)
+==========================
+
+TELEMAC-2D: fix time series output when different output times are required
+for different output files (in TIME SERIES COORDINATES FILE 1 and 2)
+
+PYTHON: the Fortran compiler is now correctly set when F2PY uses Meson as its
+backend.
+
+PYTHON: major improvement of the alter functionnality from run_telfile.py
+regarding performance and memory consumption.
+
+COURLIS: fix an error in planma which induces no updates of transcritical
+variables (MASCARET kernel) with profiles evolution
+
+TELEMAC-3D/GAIA: fix mass conservation of tracers when bottom evolution
+if coupling TELEMAC-3D with GAIA
+
+PYTHON: fix a potential crash when using TelemacFile.set_data_on_polygon with
+Python 3.11 due to the removal of the getargspec function from the inspect
+module
+
+STBTEL: integer values to describe open boundaries are now correctly taken from
+the input file when using tracers
+
+MASCARET: implement VnV check_results and add validation documentation for all
+test cases
+
+TELEMAC-2D/TELEMAC-3D/WAQTEL: fix inconsistent units for pressure
+New keyword PRESSURE UNIT in TELEMAC-2D and TELEMAC-3D dictionaries
+(default = 1 for Pa/SI, other choice 2 for hPa)
+
+TELEMAC-2D: fix shift of time when computing maximum values in RESTART FILE
+(e.g. maximum elevation, maximum velocity, maximum water depth)
+
+TELEMAC-3D: new option 5 for TRACERS VERTICAL PROFILES
+(user defined profile and imposed concentration) in addition to current option 0
+(profile directly defined by user with tracers values)
+
+TELEMAC-2D: wall treatment for mixing length turbulence model
+
+TELEMAC-2D: Coupling WAQTEL with the finite volumes part
+
+TELEMAC-2D: The telemac2d.F subroutine has been duplicated in telemac2d.F
+for the finite element resolution methods and telemac2d_fv.F for finite
+volumes resolution method.
+
+ARTEMIS: fix when AUTOMATIC TETAP CALCULATION is true. The wave angle at the
+boundary is changed to the angle of the incoming wave.
+
+TELEMAC-2D/TELEMAC-3D/TOMAWAC/GAIA: computation now crashes with
+time series files if output point outside the domain
+
+TELEMAC-2D: Fix time step adaptation to graphic printouts in finite volumes
+
+PYTHON: fix Geoportail link in pretel function clc.py
+
+TELEMAC-2D: Message error if using variable time step and coupling with TOMAWAC
+
+PYTHON: add support for setuptools version 74.0.0 and later when using F2PY.
+
 PYTHON: remove the dicofile argument from TelApy module constructors and use
 telemac_cas.get_dico to retrieve the dictionary for each module.
 
@@ -28,7 +147,7 @@ conditions, when doing multiple runs with TelApy.
 
 TOMAWAC: added limiter on spectral velocities according to Dietrich et al (2013)
 
-TOMAWAC: optimized qveg, qporos and qdscur, by removing usused variable TSDER and 
+TOMAWAC: optimized qveg, qporos and qdscur, by removing usused variable TSDER and
 optimizing some loops.
 
 TOMAWAC: add output for the peak wave direction

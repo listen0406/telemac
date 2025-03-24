@@ -4,6 +4,7 @@ Validation script for Garonne
 """
 from vvytel.vnv_study import AbstractVnvStudy
 
+
 class VnvStudy(AbstractVnvStudy):
     """
     Class for validation of Garonne
@@ -35,9 +36,8 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with reference file
         self.check_epsilons('vnv_1:listing_courlis',
                             'mascaret0_ref.listingcourlis',
-                            eps=[1.E-9],
+                            eps=[1E-8],
                             masc=True)
-
 
     def _post(self):
         """

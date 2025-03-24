@@ -39,4 +39,30 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        from postel.plot_vnv import vnv_plot2d
+        # Getting file
+        res_vnv_1_stbgeo, _ = self.get_study_res('vnv_1:STBGEO')
+        res_vnv_1_stbres, _ = self.get_study_res('vnv_1:STBRES')
 
+        # Plotting WATER DEPTH at 0
+        vnv_plot2d('HAUTEUR D\'EAU',
+                   res_vnv_1_stbgeo,
+                   record=0,
+                   filled_contours=True,
+                   plot_mesh=True,
+                   cbar_label='Water depth (m)',
+                   vmax=0.2,
+                   nv=2,
+                   fig_size=(20, 5),
+                   fig_name='img/ini_mesh')
+
+        #Plotting mesh
+        vnv_plot2d('',
+                   res_vnv_1_stbres,
+                   plot_mesh=True,
+                   fig_size=(20, 5),
+                   fig_name='img/dry_mesh')
+
+        # Closing file
+        res_vnv_1_stbres.close()
+        res_vnv_1_stbgeo.close()

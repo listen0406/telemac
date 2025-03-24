@@ -83,7 +83,7 @@ class VnvStudy(AbstractVnvStudy):
                  record=0,
                  filled_contours=True,
                  fig_size=(10, 10),
-                 fig_name='img/Wave height')
+                 fig_name='img/Waveheight')
 
 
         #Plotting mesh

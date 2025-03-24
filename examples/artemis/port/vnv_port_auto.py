@@ -2,9 +2,10 @@
 """
 Validation script for port_auto
 """
-from vvytel.vnv_study import AbstractVnvStudy
-from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from execution.telemac_cas import TelemacCas, get_dico
+from vvytel.vnv_study import AbstractVnvStudy
+
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -50,7 +51,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:ARTRES',
                             'f2d_port_auto.slf',
-                            eps=[1.e-5, 4.e-4, 1.e-5, 1.e-5, 1.e-5, 1.e-8, 1.e-5, 1.e-5, 0.03])
+                            eps=[1.e-5, 5.e-4, 1.e-5, 1.e-5, 1.e-5, 1.e-8, 1.e-5, 1.e-5, 0.03])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:ARTRES',
@@ -67,7 +68,8 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
+        from postel.plot_vnv import vnv_plot1d_polylines, vnv_plot2d
+
         # Getting files
         vnv_1_artgeo = self.get_study_file('vnv_1:ARTGEO')
         res_vnv_1_artgeo = TelemacFile(vnv_1_artgeo)

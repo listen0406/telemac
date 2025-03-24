@@ -8,7 +8,7 @@ from time import localtime, strftime
 from config import CFGS
 from execution.get import (get_glogeo, get_gretel_cmd, get_hpc_cmd,
                            get_hpc_depend, get_mpi_cmd, get_partel_cmd,
-                           get_partitionner)
+                           get_partitioner)
 from execution.mascaret_cas import MascaretCas
 from execution.process import (check_para_tilling, process_artnim,
                                process_config, process_ecr, process_executable,
@@ -376,11 +376,11 @@ class Study():
                               str(len(self.working_dir+sep)),
                               self.working_dir+sep, ''])
 
-    def partionning(self, use_link):
+    def partitioning(self, use_link):
         """
-        Running partionning of the input files
+        Running partitioning of the input files
         """
-        # No partitionning to do
+        # No partitioning to do
 
         if self.ncsize <= 1:
             return
@@ -430,7 +430,7 @@ class Study():
             zone_name = ''
             weir_name = ''
         # Identify the partitioner to use for Partel
-        i_part = get_partitionner(self.cas.get('PARTITIONING TOOL'))
+        i_part = get_partitioner(self.cas.get('PARTITIONING TOOL'))
         # Are we gonna concatenate the output of partel or not ?
         concat = self.cas.get('CONCATENATE PARTEL OUTPUT')
         s_concat = 'YES' if concat else 'NO'

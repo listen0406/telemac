@@ -1,73 +1,34 @@
-% case name
 \chapter{selafin}
-%
-%
-% - Purpose & Description:
-%     These first two parts give reader short details about the test case,
-%     the physical phenomena involved, the geometry and specify how the numerical solution will be validated
-\section{Purpose}
-This example illustrates the manipualtions that can be done within a Serafin
-file.
-%
-\section{Description}
-The computation removes dry elements as using a \telemac{2D} simulation result
-and remove of the partially dry elements.
 
-%
-% - Physical parameters:
-%     This part specifies details all the physical parameters
-%\subsection{Physical parameters}
-%
-% Experimental results (if needed)
-%\subsection{Experimental results}
-%
-% bibliography can be here or at the end
-%\subsection{Reference}
-%
-% Section for computational options
-%\section{Computational options}
-%
-% - Mesh:
-%     This part describes the mesh used in the computation
-%\subsection{Mesh}
-%
-% - Initial and boundary conditions:
-%     This part details both initial and boundary conditions used to simulate the case
-%\subsection{Initial and boundary conditions}
-%
-% - Numerical parameters:
-%     This part is used to specify the numerical parameters used
-%     (adaptive time step, mass-lumping when necessary...)
-%\subsection{Numerical parameters}
-%
-% - Results:
-%     We comment in this part the numerical results against the reference ones,
-%     giving understanding keys and making assumptions when necessary.
+\section{Purpose}
+This example illustrates the manipulations that can be done within a SERAFIN
+file.
+
+\section{Description}
+\stbtel can remove dry elements as using a \telemac{2D} simulation result
+and remove the partially dry elements from a result file using a criterion
+based on a threshold for water depth.
+
+To do that, the keywords \telkey{DRY ELEMENTS ELIMINATION} and/or
+\telkey{PARTIALLY DRY ELEMENTS ELIMINATION} have to be activated.
+The threshold for water depth is be written in keyword \telkey{DRY LIMIT}.
+In this example, this last keyword is set to 0.2~m.
+
 \section{Results}
-The figure \ref{fig:selafin:inimesh} shows the water depth in the initial mesh
-and the figure \ref{fig:selafin:newmesh} shows the new mesh without the dry
-elements:
-\begin{figure}[H]%
-\begin{center}
-%
-  \includegraphics[width=0.9\textwidth]{inimesh}
-%
-\end{center}
-\caption
-{The initial mesh}
-\label{fig:selafin:inimesh}
+Figure \ref{fig:selafin:ini_mesh} shows the water depth below 0.2~m in the
+initial mesh and Figure \ref{fig:selafin:dry_mesh} shows the new mesh without
+the dry elements.
+
+\begin{figure}[H]
+\centering
+\includegraphicsmaybe{[width=0.9\textwidth]}{../img/ini_mesh.png}
+\caption{Initial mesh with water depth between 0 and 0.2~m}
+\label{fig:selafin:ini_mesh}
 \end{figure}
-%
-\begin{figure}[H]%
-\begin{center}
-%
-  \includegraphics[width=0.9\textwidth]{newmesh}
-%
-\end{center}
-\caption
-{The modified mesh}
-\label{fig:selafin:newmesh}
+
+\begin{figure}[H]
+\centering
+\includegraphicsmaybe{[width=0.7\textwidth]}{../img/dry_mesh.png}
+\caption{Modified mesh without dry elements}
+\label{fig:selafin:dry_mesh}
 \end{figure}
-%
-% bibliography
-%\section{Reference}

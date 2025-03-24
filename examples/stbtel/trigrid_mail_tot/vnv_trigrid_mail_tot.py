@@ -28,7 +28,6 @@ class VnvStudy(AbstractVnvStudy):
                        'stb_tot.cas')
 
 
-
     def _check_results(self):
         """
         Post-treatment processes
@@ -39,4 +38,25 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        from postel.plot_vnv import vnv_plot2d
+        # Getting file
+        res_vnv_1_stbres, _ = self.get_study_res('vnv_1:STBRES')
 
+        # Plotting BOTTOM at 0
+        vnv_plot2d('BOTTOM',
+                   res_vnv_1_stbres,
+                   record=0,
+                   filled_contours=True,
+                   cbar_label='Bottom elevation (m)',
+                   fig_size=(20, 5),
+                   fig_name='img/bathy')
+
+        #Plotting mesh
+        vnv_plot2d('',
+                   res_vnv_1_stbres,
+                   plot_mesh=True,
+                   fig_size=(20, 5),
+                   fig_name='img/mesh')
+
+        # Closing file
+        res_vnv_1_stbres.close()

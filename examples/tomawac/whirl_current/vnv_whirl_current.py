@@ -38,7 +38,7 @@ class VnvStudy(AbstractVnvStudy):
                        'tom_whirl_par.cas',
                        cas=cas)
         del cas
-        
+
         # with limiting (dietrich2012)
         # scalar mode
         self.add_study('vnv_3',
@@ -54,10 +54,8 @@ class VnvStudy(AbstractVnvStudy):
                        'tom_whirl_limit_par.cas',
                        cas=cas)
 
-        
+
         del cas
-        
-        
 
     def _check_results(self):
         """
@@ -78,7 +76,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_1:WACRES',
                             'vnv_2:WACRES',
                             eps=[1e-6])
-                            
+
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:WACRES',
                             'fom_whirl_limit.slf',

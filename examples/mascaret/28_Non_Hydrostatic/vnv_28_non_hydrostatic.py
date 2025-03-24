@@ -63,7 +63,7 @@ class VnvStudy(AbstractVnvStudy):
         values_bous  = masc_file_bous.get_series(reach_id, section_id, [var_pos_bous])
         values_nob   = masc_file_nob.get_series(reach_id, section_id, [var_pos_nob])
         #
-        fig, ax = plt.subplots(figsize=(10, 8))
+        fig, ax = plt.subplots(figsize=(6, 5))
         plot1d(ax, mesure.colcore[0], mesure.colcore[1],
                plot_label='Mesure',
                x_label='Temps (s)',

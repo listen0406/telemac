@@ -1,0 +1,68 @@
+\chapter{Geometric Source Terms}
+
+%--------------------------------------------------------------------------------------------------
+\section{Purpose}
+This test case aims to validate the treatment of geometric source terms in the momentum equation. Inconsistent discretization of riverbed slope or channel width variations can significantly impact the performance of the code, potentially causing artificial motion in initially still water or preventing convergence to a steady state at constant discharge. This test case ensures that the code accurately models these effects.
+
+%The test case was proposed by LNHE and discussed in the AIRH working group on dam break wave simulations.
+
+%--------------------------------------------------------------------------------------------------
+\section{Description}
+
+\subsection*{Geometry}
+
+The calculation is conducted in a $1500~\mathrm{m}$ long channel with rectangular cross-sections. The geometry includes bed slopes of approximately $10\%$ with counter slopes and significant width variations (e.g., at $X = 800~\mathrm{m}$), as depicted in Figures~\ref{mascaret:test6:cote_fond} and \ref{mascaret:test6:canal}.
+	
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[angle=-90,width=0.75\textwidth]}{cote_fond.eps}
+	\caption{Channel bottom elevation.}
+	\label{mascaret:test6:cote_fond}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[angle=-90,width=0.75\textwidth]}{canal.eps}
+	\caption{Channel top view: transverse variation.}
+	\label{mascaret:test6:canal}
+\end{figure}
+
+\subsection*{Initial condition}
+Still water at an elevation of $12~\mathrm{m}$.
+
+\subsection*{Boundary condition}
+Upstream: Constant discharge set to zero, $Q = 0~\mathrm{m^{3}.s^{-1}}$.\\
+Downstream: Constant water level, $H = 12~\mathrm{m}$.
+
+\subsection*{Physical parameters}
+Strickler coefficient: $K_m = 100~\mathrm{m^{1/3}.s^{-1}}$.\\
+There is no friction on the vertical walls.
+
+\subsection*{Numerical parameters}
+Two meshes were employed: fine and coarse. The fine mesh consists of $150$ uniform cells ($\Delta X = 10 ~\mathrm{m}$), while the coarse mesh has $30$ uniform cells ($\Delta~X = 50~\mathrm{m}$).\\
+The vertical discretization of the cross-section is uniform across the domain and set at $0.25~\mathrm{m}$.\\
+The simulation duration is set to $300$ time steps. The time step is variable with a wishes Courant number of $0.8$. 
+
+The transcritical kernel is used in its explicit form.
+
+%--------------------------------------------------------------------------------------------------
+\section{Results}
+The observed errors in discharge after $300$ time steps are within machine precision ($10^{-12}~\mathrm{m^{3}.s^{-1}}$) for both the fine and coarse meshes, as shown in Figure~\ref{mascaret:test6:q}. The free surface elevation remains perfectly flat, indicating no artificial disturbances, as shown in Figure~\ref{mascaret:test6:cote}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.75\textwidth]}{../img/qm.png}
+	\caption{Discharge flow for different meshes.}
+	\label{mascaret:test6:q}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.75\textwidth]}{../img/cote.png}
+	\caption{Free surface level for with different meshes.}
+	\label{mascaret:test6:cote}
+\end{figure}
+
+%--------------------------------------------------------------------------------------------------
+\section*{Conclusion}
+This test case successfully confirmed the accurate treatment of geometric source terms. The model maintained a horizontal and still water surface under the applied conditions, validating the code’s capability to handle geometric source term without introducing numerical artifacts.

@@ -651,7 +651,7 @@
         CLOSE(ID_INPUT)
       ELSE
 !
-!       Choosing partitionning method
+!       Choosing partitioning method
 !       1 : METIS IF PARMETIS NOT INSTALLED PARMETIS OTHERWISE
 !       2 : PT SCOTCH
 !

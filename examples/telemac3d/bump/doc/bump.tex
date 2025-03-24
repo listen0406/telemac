@@ -19,7 +19,7 @@ The maximum elevation of the bump in its middle is 0 m (at $x$ = 10.0~m)
 with the profile of the singularity (Figure \ref{t3d:bump:fig:profil}) 
 which is defined by:
 \begin{equation*}
-z_{\rm{f}}(x) =max(-0.2, -0.0246875(x-10)^2)
+z_{\rm{f}}(x) = \max(-0.2, -0.0246875(x-10)^2)
 \end{equation*}
 The studied flow regime provides a transition to super-critical flow conditions 
 located on the bump,
@@ -95,10 +95,16 @@ The time step is 0.01~s for a simulated period of 50~s.
 \bigskip
 This case is computed with the non-hydrostatic version.
 To solve advection, the method of characteristics is used for the velocities (scheme 1).
-The GMRES (Generalized Minimal Residual Method, scheme 7) is used to solve 
+The conjugate gradient method (scheme 1) is used to solve
 the Pressure Poisson Equation with an accuracy fixed at the default value
 $10^{-8}$  (since version 8.1).
+It is chosen because a little bit more efficient than CGSTAB (= 6) or GMRES
+(= 7).
 The implicitation coefficients for depth and velocities are equal to 0.6. 
+\\
+
+Mass conservation is improved (up to machine precision) by using default value
+for the keyword \telkey{TIDAL FLATS} (= YES).
 
 \section{Results}
 
@@ -109,16 +115,17 @@ It follows well the shape of the bump (Figures \ref{t3d:bump:fig:veloH}
 and \ref{t3d:bump:fig:veloV}).
 Generally, the results (Figure \ref{t3d:bump:fig:free_surface}) 
 are in good agreement with the analytical
-solution. This solution is described in details in [1].\\
+solution. This solution is described in details in \cite{Hervouet2007}
+pages 128--129.\\
 Moreover, the position of the hydraulic jump is correctly computed.
 However, a shift (difference of the free surface at the entrance) is
 observed on the free surface, which seems to be due to the way to
 calculate the free surface by \telemac{3D}.
 
-%\section{Conclusion}
+\section{Conclusion}
 
-\bigskip
-To conclude, this flow is well reproduced by \telemac{3D}.
+%\bigskip
+This flow is well reproduced by \telemac{3D}.
 
 \begin{figure}[!htbp]
  \centering
@@ -140,8 +147,3 @@ To conclude, this flow is well reproduced by \telemac{3D}.
  and \telemac{3D} solution.}
  \label{t3d:bump:fig:free_surface}
 \end{figure}
-
-\section{Reference}
-
-[1] Hydrodynamics of Free Surface Flows modelling with the finite
-element method. Jean-Michel Hervouet (Wiley, 2007) pp 128-129.

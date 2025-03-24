@@ -2,11 +2,10 @@
                     SUBROUTINE TELEMAC2D
 !                   ********************
 !
-     &(PASS,ATDEP,NITER,CODE,DTDEP,NEWTIME,DOPRINT,NITERORI,
-     & CONVERGENCE_LEVEL)
+     &(PASS,ATDEP,NITER,CODE,DOPRINT,NITERORI,CONVERGENCE_LEVEL)
 !
 !***********************************************************************
-! TELEMAC2D   V8P4
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    SOLVES THE SAINT-VENANT EQUATIONS FOR U,V,H.
@@ -326,9 +325,6 @@
 !param atdep     [in] starting time when called for coupling
 !param code      [in] calling program (if coupling)
 !param doprint   [in] for overwriting the keyword on listing
-!param dtdep     [in] time step to use when coupling with estel-3d
-!param newtime   [in] are we starting a new time step or just iterating?
-!+                    this is for coupling with estel-3d
 !param niter     [in] number of iterations when called for coupling
 !param pass      [in] -1 : all steps
 !+                     0 : only initialisation
@@ -343,7 +339,7 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
       USE OUT_HISTORY
-      USE DECLARATIONS_GAIA, ONLY:CSRATIO,HN_GAI,HOLD,UCONV_GAI,
+      USE DECLARATIONS_GAIA, ONLY:HN_GAI,HOLD,UCONV_GAI,
      &  VCONV_GAI,SOLSYS_GAI,FLUER_ADV,FLUDPT_ADV,SAVE_UCONV,SAVE_VCONV,
      &  FLUDPT,FLUDP,FLULIM_GAI,YAFLULIM_GAI,NSUSP_TEL
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
@@ -355,8 +351,6 @@
       USE INTERFACE_KHIONE
       USE GRACESTOP
       USE FRICTION_DEF
-!     MODULE SPECIFIC TO COUPLING WITH ESTEL-3D
-      USE M_COUPLING_ESTEL3D
 !     OIL SPILL MODEL
       USE OILSPILL
 !     ALGAE MODEL
@@ -372,10 +366,6 @@
       INTEGER,          INTENT(IN) :: PASS,NITER
       DOUBLE PRECISION, INTENT(IN) :: ATDEP
       CHARACTER(LEN=*), INTENT(IN) :: CODE
-!     TIME STEP TO USE WHEN COUPLING WITH ESTEL-3D
-      DOUBLE PRECISION, INTENT(IN), OPTIONAL :: DTDEP
-!     ARE WE STARTING A NEW TIME STEP OR JUST ITERATING?
-      LOGICAL,          INTENT(IN), OPTIONAL :: NEWTIME
 !     DO WE WANT TELEMAC2D TO OUTPUT IN THE LISTING OR NOT?
       LOGICAL,          INTENT(IN), OPTIONAL :: DOPRINT
       INTEGER,          INTENT(IN), OPTIONAL :: NITERORI
@@ -539,21 +529,10 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(PASS.EQ.1) THEN
-        IF(CODE(1:7).EQ.'ESTEL3D') THEN
-          AT=ATDEP
-          NIT=NITER
-!         USE THE TIME STEP SPECIFIED BY ESTEL-3D
-          IF(PRESENT(DTDEP)) THEN
-            DT = DTDEP
-            DTCAS = DTDEP
-          ENDIF
-        ENDIF
-      ENDIF
       ! If pass == 2 (writing results only) or pass == 3 (writing restart only)
       IF(PASS.GE.2) GOTO 800
 !
-666   LT = LT + 1
+      LT = LT + 1
 !
       IF(BRECHE) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BREACH'
@@ -561,7 +540,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BREACH'
       ENDIF
 !
-      IF(DTVARI.AND.EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+      IF(DTVARI) THEN
 !       COURANT NUMBER FOR PSI SCHEME IN P1
         CALL CFLPSI(T1,U,V,DT,IELM,MESH,MSK,MASKEL)
         CALL MAXI(CFLMAX,IMAX,T1%R,NPOIN)
@@ -585,7 +564,7 @@
         AT = AT - DT
       ELSE
 !       DT IS NOT YET KNOWN IN FINITE VOLUMES
-        IF(EQUA(1:15).NE.'SAINT-VENANT VF') AT = AT + DT
+        AT = AT + DT
       ENDIF
 
       IF(DTVARI) THEN
@@ -621,6 +600,10 @@
      &             CST_WINDX,CST_WINDY,AT,LT,NPOIN,VENT,ATMOS,
      &             T2ATMA,T2ATMB,T2D_FILES,LISTIN,CST_PATMOS,
      &             INCLUS(COUPLING,'WAQTEL'),PLUIE,OPTWIND,WIND_SPD)
+        IF(PRESSURE_UNIT.EQ.2) THEN
+          CALL OS('X=CX    ', X=PATMOS, C=100.D0)
+          CALL OS('X=CX    ', X=PVAP, C=100.D0)
+        ENDIF
       ENDIF
 !!
 !=======================================================================
@@ -663,12 +646,7 @@
 !
 ! BACKUP OF UN, VN, HN, TN, AKN AND EPN (THEY ARE IN FN)
 !
-! THIS IS NOT DONE WHEN ITERATING FOR THE COUPLING WITH ESTEL-3D
-      IF(CODE(1:7).EQ.'ESTEL3D'.AND.PRESENT(NEWTIME)) THEN
-        IF(NEWTIME) CALL OS('X=Y     ',X=FN,Y=F)
-      ELSE
-        CALL OS('X=Y     ',X=FN,Y=F)
-      ENDIF
+      CALL OS('X=Y     ',X=FN,Y=F)
 !
 !=======================================================================
 !
@@ -909,16 +887,6 @@
 !
       CALL CORVIS
 !
-      IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
-        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING VOLFIN 1'
-        CALL VOLFIN1(W2%R,DTN,FLUX%R,QU%R,QV%R,CM1%X%R,CM2%X%R,BM1%X%R,
-     &               BM2%X%R,DSZ%R,LOGFR%I,TB%ADR(6)%P%R,TB%ADR(7)%P%R,
-     &               TB%ADR(8)%P%R,TB%ADR(9)%P%R,TB%ADR(10)%P%R,
-     &               FLUX_OLD%R,MESH,LEO,DT,CORR_I,CORR_J,CORR_ZL,
-     &               CORR_ZR,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
-     &               CORR_VR,IVIS,BETA,GPRDTIME)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN 1'
-      ENDIF
 !
 !=======================================================================
 !  SOURCES : COMPUTATION OF INPUTS WHEN VARYING IN TIME
@@ -1189,8 +1157,6 @@
 !
       HN%DIM1=NPOIN
       ZF%DIM1=NPOIN
-      IF(EQUA(1:15).EQ.'SAINT-VENANT EF'.OR.
-     &   EQUA(1:10).EQ.'BOUSSINESQ') THEN
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING PROPAG'
       CALL PROPAG
@@ -1238,87 +1204,9 @@
 !
       ENDIF
 !
-      ELSEIF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
 !
-      IF(INCLUS(COUPLING,'GAIA')) THEN
-!
-        CALL CONFIG_CODE(6)
-!
-        SUSP1=GAIA_SUSP
-!
-!=======================================================================
-!       LEO IS COMMON FOR THE OUTPUT OF GAIA AND T2D
-        CALL PRERES_TELEMAC2D()
-!       KEEP THE SAME GRAPHIC COUNTER FOR T2D AND GAIA
-        IF(LEO) COMPLEO=COMPLEO-1
-!
-!       MANAGE COUPLING PERIOD CALLS
-!
-        YAGAI = .TRUE.
-!
-        IF(SUSP1) THEN
-!
-          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, SUSPENSION'
-!
-          CALL GAIA_STEP(
-     &         LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
-     &         CF,CF,CF,CHESTR,CODE1,
-     &         U,V,AT,VISC,DT,GAIA_CHARR,SUSP1,
-     &         ROEAU,GRAV,
-     &         DIRMOY,HM0,TPR5,ORBVEL,LEO,
-     &         SURFROL,SURFDIS,GRCOMP=COMPLEO)     
-          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, SUSPENSION'
-!
-        ELSEIF(GAIA_CHARR.AND.YAGAI) THEN
-!
-          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, BEDLOAD'
-          CALL GAIA_STEP(
-     &         LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
-     &         CF,CF,CF,CHESTR,CODE1,
-     &         U,V,AT+DT,VISC,DT,GAIA_CHARR,SUSP1,
-     &         ROEAU,GRAV,
-     &         DIRMOY,HM0,TPR5,ORBVEL,LEO,
-     &         SURFROL,SURFDIS,GRCOMP=COMPLEO)
-!
-          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, BEDLOAD'
-        ENDIF
-!
-!
-        CALL CONFIG_CODE(1)
-!
-      ENDIF
-!
-!       VOLFIN MAY CHANGE DT
-!
-!       CM1%D%R : HT
-!
-        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING VOLFIN 2'
-        CALL VOLFIN2(W2%R,FLUX%R,H%R,U%R,V%R,QU%R,QV%R,FLUSOR,FLUENT,
-     &              SMH%R,MASSES,T,HT,MASSOU,FLUTENT,FLUTSOR,CM1%X%R,
-     &              CM2%X%R,BM1%X%R,BM2%X%R,DSZ%R,FLBOR,FLUXT,FLUXT_OLD,
-     &              FLUHTEMP,TB%ADR(3)%P%R,TB%ADR(4)%P%R,TE1%R,TE2%R,
-     &              FLUX_OLD%R,MESH,MASS_RAIN,YASMO,DT,YASMH,UBOR,
-     &              VBOR,IVIS,BETA,SMTR)
-
-        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN 2'
-!
-!       COMPATIBLE VELOCITY FIELD IN CONTINUITY EQUATION
-!       USED BY GAIA AND DELWAQ
-        CALL OV ('X=Y     ', X=UDEL%R, Y=U%R, DIM1=NPOIN)
-        CALL OV ('X=Y     ', X=VDEL%R, Y=V%R, DIM1=NPOIN)
-!
-        AT = AT + DT
-        IF (LT.GE.NIT.OR.AT.GT.TMAX.OR.
-     &      ((TMAX-AT)/TMAX).LT.1E-15) THEN !LAST TIME STEP
-          ! Set lt as the last timestep
-          NIT = LT
-          ENTET = .TRUE.
-          CALL ENTETE(1,AT,LT)
-          TOTAL_ITER=LT
-        ENDIF
-!
-      ELSE
-!
+      IF(EQUA(1:15).NE.'SAINT-VENANT EF'
+     &   .AND.EQUA(1:10).NE.'BOUSSINESQ') THEN
         WRITE(LU,*) 'UNKNOWN EQUATIONS: ',EQUA
         CALL PLANTE(1)
         STOP
@@ -1391,8 +1279,7 @@
 !=======================================================================
 !
 
-      IF(INCLUS(COUPLING,'GAIA').AND.
-     &   EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+      IF(INCLUS(COUPLING,'GAIA')) THEN
 !
         CALL CONFIG_CODE(6)
 !
@@ -1401,6 +1288,8 @@
 !=======================================================================
 !       LEO IS COMMON FOR THE OUTPUT OF GAIA AND T2D
         CALL PRERES_TELEMAC2D()
+!       COMPUTATION OF COMPLEO OUTSIDE PRERES_TELEMAC2D
+        CALL CALC_COMPLEO()
 !       KEEP THE SAME GRAPHIC COUNTER FOR T2D AND GAIA
         IF(LEO) COMPLEO=COMPLEO-1
 !
@@ -1430,7 +1319,7 @@
      &         U,V,AT,VISC,DT,GAIA_CHARR,SUSP1,
      &         ROEAU,GRAV,
      &         DIRMOY,HM0,TPR5,ORBVEL,LEO,
-     &         SURFROL,SURFDIS,GRCOMP=COMPLEO)     
+     &         SURFROL,SURFDIS,GRCOMP=COMPLEO)
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, BEDLOAD'
         ENDIF
@@ -1446,7 +1335,7 @@
 !
 !=======================================================================
 !
-      IF(NTRAC.GT.0.AND.EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+      IF(NTRAC.GT.0) THEN
 !
       IF(ENTET) CALL ENTETE(5,AT,LT)
 !
@@ -1627,7 +1516,7 @@
      &       U,V,AT,VISC,DT,GAIA_CHARR,SUSP1,
      &       ROEAU,GRAV,
      &       DIRMOY,HM0,TPR5,ORBVEL,LEO,
-     &       SURFROL,SURFDIS,GRCOMP=COMPLEO)     
+     &       SURFROL,SURFDIS,GRCOMP=COMPLEO)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, STEP 2'
 !
         UCONV_GAI%R=>SAVE_UCONV
@@ -1700,17 +1589,6 @@
      &             MESH%NPTFR,FLBOR,
      &             FLUX_BOUNDARIES,NUMLIQ%I,NFRLIQ,GAMMA)
 !
-        IF(NTRAC.GT.0) THEN
-          IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
-            DO ITRAC=1,NTRAC
-              CALL BILANT1(H,U,V,H,T3,T4,T5,T6,
-     &                     LT,TOTAL_ITER,ENTET,MASKTR,
-     &                     T%ADR(ITRAC)%P,TN%ADR(ITRAC)%P,TETAT,
-     &                     MASSOU(ITRAC),MSK,MASKEL,MESH,FLUTSOR(ITRAC),
-     &                     FLUTENT(ITRAC),EQUA,ITRAC)
-            ENDDO
-          ENDIF
-        ENDIF
 !
       ENDIF
 !
@@ -1719,6 +1597,14 @@
 !=======================================================================
 !
       IF(NFLOT_MAX.NE.0.AND..NOT.SPILL_MODEL) THEN
+!
+!       CALL PLANTE IF ALGAE AND VARIABLE TIME STEP
+        IF(DTVARI.AND.ALGAE)THEN
+          WRITE(LU,*) 'ERROR: ALGAE TRANSPORT NOT COMPATIBLE'
+          WRITE(LU,*) ' WITH VARIABLE TIME STEP '
+          CALL PLANTE(1)
+          STOP
+        ENDIF
 !
         IF(ENTET) CALL ENTETE(12,AT,LT)
 !
@@ -1763,7 +1649,8 @@
         CALL UTIMP_DROGUES( LT,AT,NPOIN,NPOIN,
      &    XFLOT%R,YFLOT%R,YFLOT%R,TAGFLO%I,CLSFLO%I,
      &    NFLOT,NFLOT_MAX,FLOPRD,DEJA_DROGUES_UTIMP,
-     &    T2D_FILES(T2DFLO),T2D_FILES(T2DBLO), MARDAT,MARTIM )
+     &    T2D_FILES(T2DFLO),T2D_FILES(T2DBLO),MARDAT,MARTIM,
+     &    PROTYP,LAMBD0,PHI0,KEEP_LONLAT)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM UTIMP_DROGUES'
 !
         IF(SPHERI) THEN
@@ -1852,9 +1739,6 @@
         LISPRD=1
       ENDIF
 !
-! FH-BMD
-999   CONTINUE
-!
 !=======================================================================
 !     BGL @ BAW     COUPLING WITH NESTOR
 !
@@ -1893,12 +1777,13 @@
 
 800   IF(PASS.EQ.1) RETURN
 !
+      IF(.NOT.ADJO) CALL PRERES_TELEMAC2D()
+!
 !=======================================================================
 !                      WRITES OUT THE RESTART FILE
 !=======================================================================
 !
-      IF(.NOT.ADJO.AND.CODE(1:7).NE.'ESTEL3D'.AND.
-     &    (PASS.EQ.-1.OR.PASS.EQ.3)) THEN
+      IF(.NOT.ADJO.AND.(PASS.EQ.-1.OR.PASS.EQ.3)) THEN
 !
 !       OUTPUT FOR RESTART
 !
@@ -1943,9 +1828,8 @@
 !                      WRITES OUT THE RESULTS
 !=======================================================================
 !
-      IF(.NOT.ADJO.AND.CODE(1:7).NE.'ESTEL3D') THEN
-        CALL PRERES_TELEMAC2D()
-      ENDIF
+!     COMPUTATION OF COMPLEO OUTSIDE PRERES_TELEMAC2D
+      IF(.NOT.ADJO) CALL CALC_COMPLEO()
 !
       IF(ADJO) THEN
 !
@@ -1959,51 +1843,40 @@
 !
       ELSE
 !
-        IF(CODE(1:7).EQ.'ESTEL3D') THEN
+        ! Keeping in memory the value of leoprd as it will be
+        ! set to 1 by preres_telemac2d on the last time step
+        OLD_LEOPRD = LEOPRD
 !
-!         SAVES THE DEPTH FOR ESTEL3D
-          CALL DEPTH_FILL(H%R)
+!       TIME SERIES FILES
+        IF(YAHIST) THEN
+          CALL OUTHIST('T2D001',T2D_FILES(T2DHI1),AT,NPOIN,1,MAXVAR,
+     &                 SORLEO,VARSOR)
+          CALL OUTHIST('T2D002',T2D_FILES(T2DHI2),AT,NPOIN,1,MAXVAR,
+     &                 SORLEO,VARSOR)
+        ENDIF
 !
-! (NOTE THAT OUTPUTS ARE DONE WITHIN ESTEL3D IN COUPLED MODE)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP',LEO, LT, AT
+        CALL BIEF_DESIMP(T2D_FILES(T2DRES)%FMT,VARSOR,NPOIN,
+     &                   T2D_FILES(T2DRES)%LU,AT,LT,LISPRD,OLD_LEOPRD,
+     &                   SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL,
+     &                   IIMP=IMP,ILEO=LEO,COMPGRAPH=COMPLEO)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP',LEO
 !
-        ELSE
-          ! Keeping in memory the value of leoprd as it will be
-          ! set to 1 by preres_telemac2d on the last time step
-          OLD_LEOPRD = LEOPRD
-!
-!         TIME SERIES FILES
-          IF(YAHIST) THEN
-            CALL OUTHIST('T2D001',T2D_FILES(T2DHI1),AT,NPOIN,1,MAXVAR,
-     &                   SORLEO,VARSOR)
-            CALL OUTHIST('T2D002',T2D_FILES(T2DHI2),AT,NPOIN,1,MAXVAR,
-     &                   SORLEO,VARSOR)
-          ENDIF
-!
-!          CALL PRERES_TELEMAC2D()
-          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP',LEO, LT, AT
-          CALL BIEF_DESIMP(T2D_FILES(T2DRES)%FMT,VARSOR,
-     &            NPOIN,T2D_FILES(T2DRES)%LU,AT,LT,
-     &            LISPRD,OLD_LEOPRD,
-     &            SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL,
-     &            IIMP=IMP,ILEO=LEO,COMPGRAPH=COMPLEO)
-          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP',LEO
-!
-          IF(INCLUS(COUPLING,'KHIONE')) THEN
-            IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT_KHIONE'
-            CALL OUTPUT_KHIONE(
-     &        TITCAS,        ! TITLE
-     &        NPOIN,         ! LOCAL NUMBER OF POINTS
-     &        AT,LT,         ! TIME AND TIME NUMBER
-     &        MESH,
-     &        VARSOR,        ! POINTERS TO TELEMAC VARIABLES
-     &        MARDAT,        ! START DATE
-     &        MARTIM,        ! START TIME
-     &        .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER
-     &        .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
-     &        .TRUE.,        ! WHETEHR TO WRITE THE VARIABLES AT AT
-     &        T)
-            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
-          ENDIF
+        IF(INCLUS(COUPLING,'KHIONE')) THEN
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT_KHIONE'
+          CALL OUTPUT_KHIONE(
+     &      TITCAS,        ! TITLE
+     &      NPOIN,         ! LOCAL NUMBER OF POINTS
+     &      AT,LT,         ! TIME AND TIME NUMBER
+     &      MESH,
+     &      VARSOR,        ! POINTERS TO TELEMAC VARIABLES
+     &      MARDAT,        ! START DATE
+     &      MARTIM,        ! START TIME
+     &      .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER
+     &      .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
+     &      .TRUE.,        ! WHETEHR TO WRITE THE VARIABLES AT AT
+     &      T)
+          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
         ENDIF
 !
 !
@@ -2101,11 +1974,6 @@
 !
 ! 700: TIME LOOP
 !
-      ! Work around for finite volume with api
-      IF((EQUA(1:15).EQ.'SAINT-VENANT VF')
-     &   .AND.PASS.GE.2.AND.LT.LT.NIT) THEN
-        GOTO 666
-      ENDIF
       IF(LT.LT.NIT) GO TO 700
 !
 !=======================================================================

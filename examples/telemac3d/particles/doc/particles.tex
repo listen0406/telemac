@@ -73,9 +73,18 @@ The time step is 5~s for a simulated period of  2~h (= 7,200~s).
 
 The non-hydrostatic version is used.
 
-To solve the advection, the method of characteristics
-is used for the velocities (scheme 1).
-The GMRES is used for solving the propagation and PPE steps (option 7).
+To solve the advection of velocities, the default choice (LIPS) is used rather
+than the method of characteristics (scheme 1) so that the differences
+between sequential and parallel runs are decreased.
+NERD scheme (\# 13) can also be used for that purpose.
+The GMRES is used for solving the propagation (option 7 = default choice)
+whereas the conjugate gradient (option 1) combined with preconditioning = 34
+= 2 $\times$ 17 is used for solving PPE as more efficient than GMRES for this
+example.
+Moreover, preconditioning for velocities is also set to 34 (a little bit
+more efficient).
+With this setting, accuracies for propagation, PPE and diffusion of velocities
+can be let to default values (10$^{-8}$).
 
 A maximum of 100 drogues are released.
 %and control sections are calculated between two couples of nodes.

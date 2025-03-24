@@ -8,8 +8,11 @@
 ! TOMAWAC
 !***********************************************************************
 !
-!brief    USER LIMIT SPECTRUM.
-!
+!     brief USER LIMIT SPECTRUM.
+!           THIS IS AN EXAMPLE OF MAKING A SPECTRUM DEPENDING ON TIME
+!           THE CHARACTERISTIC OF SEA STATE (HM0 TP and DIRECTION)
+!           ARE READ IN A TEXT FILE LUFO1 = FORMATTED FILE 1
+!           THERE IS NO INTERPOLATION BETWEEN TWO TIMES READ IN THE FILE
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| APHILL         |-->| BOUNDARY PHILLIPS CONSTANT

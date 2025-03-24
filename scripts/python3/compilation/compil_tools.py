@@ -2,11 +2,13 @@
 
    @brief All the functions around the compilation
 """
+import importlib.metadata
+import importlib.util
 import re
 import shutil
 import sys
 from multiprocessing.sharedctypes import Array, Value
-from os import chdir, getcwd, listdir, mkdir, path, remove, sep, walk, environ
+from os import chdir, environ, getcwd, listdir, mkdir, path, remove, sep, walk
 from subprocess import STDOUT, CalledProcessError, check_output
 from time import sleep
 
@@ -930,16 +932,17 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
     """
     # Disable Hermes wrapping with with F2PY 1.22.x and 1.23.x
     # See https://github.com/numpy/numpy/issues/21893
+    import numpy as np
+    numpy_version = tuple(map(int, np.__version__.split('.')[:2]))
     if name == 'hermes':
-        import numpy as np
         numpy_version = tuple(map(int, np.__version__.split('.')[:2]))
         if numpy_version == (1, 22) or numpy_version == (1, 23):
-            print(f'\tDue to an issue in F2PY {np.__version__}, Hermes Python '
-                  'wrapping has been disabled.\n\tTo fix this, please upgrade '
-                  'to NumPy 1.24.0 or above.\n'
-                  '\tSee https://github.com/numpy/numpy/issues/21893 for '
-                  'further information.')
-            return
+            raise TelemacException(
+                f'\nDue to an issue in F2PY {np.__version__}, Hermes Python '
+                'wrapping has been disabled.\nTo fix this, please upgrade '
+                'to NumPy 1.24.0 or above.\n'
+                'See https://github.com/numpy/numpy/issues/21893 for futher '
+                'information.')
 
     # Generate Python wrapper using F2PY
     pyf_file = path.join(api_dir, 'lib', name+'.pyf')
@@ -974,14 +977,53 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
 
     f2py_build_dir = 'tmp_f2py'
 
+    has_setuptools = importlib.util.find_spec('setuptools')
+    if has_setuptools:
+        setuptools_version = importlib.metadata.version('setuptools') 
+
+    python_version = (sys.version_info[0], sys.version_info[1])
+
     # Second step of call to F2PY
-    if sys.version_info >= (3, 12):
+    if (
+        python_version >= (3, 12)
+        or has_setuptools
+        and int(setuptools_version.split('.')[0]) >= 74
+    ):
         # From Python 3.12 onwards, F2PY relies solely on Meson, which requires
         # the FC environment variable to be set
-        environ["FC"] = fcompiler
-        cmd = f'{f2py_name} {quiet} -c {pyf_file} '\
-              f'{compile_cmd} --opt="{f2py_opt}" -I{path.join(api_dir, "include")}'\
-              f'{ld_flags} --build-dir {f2py_build_dir}'
+        # The same applies to setuptools 74.0 and higher as distutils has been
+        # removed. However in this case F2PY version must be 1.26 or above, in
+        # order to pass the "--backend meson" option
+        if python_version == (3, 8):
+            # Python 3.8 does not support NumPy 1.26 so the only solution in
+            # this case is to downgrade setuptools
+            raise TelemacException(
+                f'\nYour current version of setuptools ({setuptools_version}) '
+                'is not compatible with F2PY.\nYou need to downgrade it to '
+                'version 73.0.'
+            )
+        elif python_version < (3, 12) and numpy_version < (1, 26):
+            # With Python 3.9 to 3.11, using setuptools version 74.0 or higher
+            # requires the use of F2PY 1.26.0 or above to specify the backend
+            raise TelemacException(
+                f'\nYour current version of setuptools ({setuptools_version}) '
+                f'is not compatible with F2PY {np.__version__}.\nYou need '
+                'either to upgrade NumPy to version 1.26.0 or above, or to '
+                'downgrade setuptools to version 73.0.'
+            )
+
+        if environ.get('FC') is None:
+            cfgname = CFGS.cfgname
+            cfg = CFGS.configs[cfgname]
+            environ['FC'] = cfg['cmd_obj'].split()[0]
+
+        # Meson needs forward slashes, even on Windows...
+        api_dir = api_dir.replace('\\', '/')
+        ld_flags = ld_flags.replace('\\', '/')
+
+        cmd = f'{f2py_name} {quiet} -c {pyf_file} --backend meson '\
+              f'-I{path.join(api_dir, "include")} {ld_flags} '\
+              f'--build-dir {f2py_build_dir}'
     else:
         cmd = f'{f2py_name} {quiet} -c {pyf_file} --fcompiler={fcompiler} '\
               f'{compile_cmd} --opt="{f2py_opt}" -I{path.join(api_dir, "include")}'\

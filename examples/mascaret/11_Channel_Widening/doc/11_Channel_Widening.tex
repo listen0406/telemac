@@ -1,0 +1,82 @@
+\chapter{Channel Widening}
+%--------------------------------------------------------------------------------------------------
+\section{Purpose}
+This test case aims to validate the steady flow calculation kernel (SARAP) and compare the results obtained with those of the unsteady kernel (REZO) after convergence, in the scenario of steady flow in a variable schematic compound channel that undergoes widening and narrowing.
+
+%--------------------------------------------------------------------------------------------------
+\section{Description}
+
+\subsection*{Geometry}
+The calculation is conducted in a channel with a uniform slope of $0.00025$ and a length of $8000~\mathrm{m}$. The channel's cross-sections are defined by three profiles: one at the upstream end, one in the middle, and one at the downstream end.\\
+The channel's low flow section gradually widens between $0~\mathrm{m}$ and $4000~\mathrm{m}$, then narrows from $4000~\mathrm{m}$ to $8000~\mathrm{m}$ (Figure \ref{mascaret:test11:canal}). Additionally, two storage areas are located on the left and right banks.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.75\textwidth]}{channel.png}
+	\caption{Cross-section profiles and top view of the channel.}
+	\label{mascaret:test11:canal}
+\end{figure}
+
+\subsection*{Initial condition}
+No initial condition for the steady-state kernel SARAP (not requested).\\
+For the unsteady kernel REZO, the initial condition is still water at an elevation of $60~\mathrm{m}$
+
+\subsection*{Boundary condition}
+Upstream: Constant discharge, $Q = 4000~\mathrm{m^{3}.s^{-1}}$. \\
+Downstream: Constant water level, $H = 60.496~\mathrm{m}$.
+
+\subsection*{Physical parameters}
+Strickler coefficients:
+\begin{itemize} 
+	\item Low flow channel: $K_m = 35~\mathrm{m^{1/3}.s^{-1}}$.
+	\item High flow channel: $K_M = 15~\mathrm{m^{1/3}.s^{-1}}$.
+\end{itemize}
+The Debord model is used for flow distribution, with friction conservation on vertical walls.
+
+\subsection*{Numerical parameters}
+The mesh is define with a uniform spatial step of $ 100~\mathrm{m}$.\\
+The vertical discretization of the cross-section is uniform across the domain and set at $0.50~\mathrm{m}$.
+
+No time step parameters for the steady kernel SARAP (not requested).\\
+For the unsteady kernel REZO, the time step used is $5~\mathrm{min}$ and the calculation is carried out for $300$ time steps, i.e 25 hours.
+ 
+%--------------------------------------------------------------------------------------------------
+\section{Results}
+Figure~\ref{mascaret:test11:depth} shows the comparison of the water levels obtained by the steady and unsteady kernels. The differences between the two results are negligible.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.75\textwidth]}{../img/cote.png}
+	\caption{Longitudinal profiles of the water level.}
+	\label{mascaret:test11:depth}
+\end{figure}
+
+
+The comparison of the discharges calculated by the two kernels in the low flow and hight flow channel shows that the simulations are almost identical (Figures~\ref{mascaret:test11:qm} and \ref{mascaret:test11:qM}).
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.75\textwidth]}{../img/qm.png}
+	\caption{Longitudinal profiles of the discharge in the low flow channel.}
+	\label{mascaret:test11:qm}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.75\textwidth]}{../img/qM.png}
+	\caption{Longitudinal profiles of the discharge in the hight flow level.}
+	\label{mascaret:test11:qM}
+\end{figure}
+
+The difference between the two calculations is about $0.03\%$ for discharges, and less than $0.005\%$ for water levels (Figure \ref{mascaret:test11:diff}. The total discharge in both simulations is equal to $4000~\mathrm{m^{3}.s^{-1}}$.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.75\textwidth]}{../img/difference.png}
+	\caption{Difference between SARAP and REZO simulations.}
+	\label{mascaret:test11:diff}
+\end{figure}
+
+%--------------------------------------------------------------------------------------------------
+\section*{Conclusion}
+In the case of low flow channel widening, the SARAP and REZO kernels produce nearly identical results, confirming the accuracy and consistency of both kernels in modeling steady flow in a variable schematic compound channel.

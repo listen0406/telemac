@@ -46,13 +46,17 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, ONLY: NCSIZE
-      USE DECLARATIONS_TELEMAC2D, ONLY: MESH, CHAIN, NCP, CTRLSC,
-     &                                  T2D_FILES, T2DSEC
+      USE DECLARATIONS_TELEMAC2D, ONLY: MESH,CHAIN,NCP,CTRLSC,
+     &    T2D_FILES,T2DSEC,PROTYP,PHI0,LAMBD0
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
       INTEGER :: NSEC, IHOWSEC, I, N, ERR, INP, TMP(2)
       DOUBLE PRECISION :: XA, YA, DISTB, DISTE, DMINB, DMINE
+      DOUBLE PRECISION, PARAMETER :: R=6.37D6
+      DOUBLE PRECISION PS4,TAN1,TAN2,LONGIRAD
+!
+      INTRINSIC LOG,TAN,ATAN
 !
 !-----------------------------------------------------------------------
 !
@@ -101,6 +105,19 @@
           CHAIN(N)%NSEG=-1
           NULLIFY(CHAIN(N)%LISTE)
         END DO
+        IF(PROTYP.EQ.3) THEN
+          PS4=ATAN(1.D0)
+          LONGIRAD=PHI0*PS4/45.D0
+          TAN2=TAN(LAMBD0*PS4/90.D0+PS4)
+          DO N=1,NSEC
+            CHAIN(N)%XYBEG(1)=R*(CHAIN(N)%XYBEG(1)*PS4/45.D0-LONGIRAD)
+            TAN1=TAN(CHAIN(N)%XYBEG(2)*PS4/90.D0+PS4)
+            CHAIN(N)%XYBEG(2)=R*(LOG(TAN1)-LOG(TAN2))
+            CHAIN(N)%XYEND(1)=R*(CHAIN(N)%XYEND(1)*PS4/45.D0-LONGIRAD)
+            TAN1=TAN(CHAIN(N)%XYEND(2)*PS4/90.D0+PS4)
+            CHAIN(N)%XYEND(2)=R*(LOG(TAN1)-LOG(TAN2))
+          ENDDO
+        ENDIF
         DO N=1,NSEC         ! FINDS NEAREST NODES
           XA=MESH%X%R(1)
           YA=MESH%Y%R(1)

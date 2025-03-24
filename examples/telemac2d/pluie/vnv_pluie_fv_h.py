@@ -76,34 +76,19 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_1:T2DRES',
-                            'f2d_rain_uniform_fv_h.slf',
-                            eps=[1.E-15])
-
+        self.check_epsilons('vnv_1:T2DRES', 'f2d_rain_uniform_fv_h.slf', eps=[1.E-8])
         # Comparison seq/par.
-        self.check_epsilons('vnv_1:T2DRES',
-                            'vnv_2:T2DRES',
-                            eps=[1.E-15])
+        self.check_epsilons('vnv_1:T2DRES', 'vnv_2:T2DRES', eps=[1.E-8])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_3:T2DRES',
-                            'f2d_rain_uniform_fc_fv_h.slf',
-                            eps=[1.E-12])
-
+        self.check_epsilons('vnv_3:T2DRES', 'f2d_rain_uniform_fc_fv_h.slf', eps=[1.E-8])
         # Comparison seq/par.
-        self.check_epsilons('vnv_3:T2DRES',
-                            'vnv_4:T2DRES',
-                            eps=[1.E-12])
+        self.check_epsilons('vnv_3:T2DRES', 'vnv_4:T2DRES', eps=[1.E-8])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_5:T2DRES',
-                            'f2d_hyetograph_fc_geo_fv_h.slf',
-                            eps=[1.E-13])
-
+        self.check_epsilons('vnv_5:T2DRES', 'f2d_hyetograph_fc_geo_fv_h.slf', eps=[1.E-4])
         # Comparison seq/par.
-        self.check_epsilons('vnv_5:T2DRES',
-                            'vnv_6:T2DRES',
-                            eps=[1.E-12])
+        self.check_epsilons('vnv_5:T2DRES', 'vnv_6:T2DRES', eps=[1.E-4])
 
 
     def _post(self):

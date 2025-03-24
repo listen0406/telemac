@@ -29,12 +29,14 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KDDL,KLOG,KSORT,
-     &                                KENT,KENTU
+     &                                KENT,KENTU,COUPLING
       USE DECLARATIONS_TELEMAC2D, ONLY:MESH,IKLE,U,V,TN,NPOIN,NPTFR,
      &                                 PROPNU,MVISUV,MVIST,NTRAC,DIFNU,
      &                                 DIFT,LIMTRA,LITBOR,LIUBOR,
      &                                 TBOR,UBOR,VBOR,VISC,ALRTPF,
      &                                 V2DPAR,NELMAX,OPTRTPF,NELEM
+      USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,KIN_MICROPOL,IND_SF,
+     &                               IND_CSF, IND_CSF2
       USE INTERFACE_TELEMAC2D, EX_DIFF_FV => DIFFUSION_FV
 !
       IMPLICIT NONE
@@ -115,6 +117,18 @@
 !     **************
       IF(NTRAC.GT.0.AND.DIFT) THEN
         DO ITRAC=1,NTRAC
+!
+!-----------------------------------------------------------------------
+!
+          IF(INCLUS(COUPLING,'WAQTEL')) THEN
+            IF(7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
+              IF(ITRAC.EQ.IND_SF.OR.ITRAC.EQ.IND_CSF.OR.
+     &           (KIN_MICROPOL.EQ.2.AND.ITRAC.EQ.IND_CSF2)) THEN
+                CALL OS('X=0     ', X=FLUXT%ADR(ITRAC)%P)
+                CYCLE
+              ENDIF
+            ENDIF
+          ENDIF
 !
           DO I=1,NPOIN
             DIFNUT(I) = DIFNU(ITRAC)

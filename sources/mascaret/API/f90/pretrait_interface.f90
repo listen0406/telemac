@@ -55,7 +55,7 @@ subroutine  PRETRAIT_INTERFACE                             ( &
   PremierPasStocke                                         , &
   FichierResultat, FormatResu, FichierResultat2, FormatResu2 ,&
   FichierListing                                           , &
-  VarCalc, VarSto                                          , &
+  VarCalc, VarSto, VarPre                                  , &
   OptionStockage, SectionStockage                          , &
   LoiHydrau, FichierLoiHydrau                              , &
   Barrage, Singularite, PCSing                             , &
@@ -283,6 +283,7 @@ use M_XCAS_S
 
   logical, dimension(NB_TOT_VAR), intent(  out) :: VarCalc
   logical, dimension(NB_TOT_VAR), intent(  out) :: VarSto
+  integer, dimension(NB_TOT_VAR), intent(  out) :: VarPre
 
   integer                       , intent(  out) :: OptionStockage
   integer, dimension(:)         , pointer       :: SectionStockage
@@ -1441,6 +1442,7 @@ read(unit=line, fmt=*) ModeleLit
     call LEC_SORTIES    ( &
        VarSto              , &
        VarCalc             , &
+       VarPre              , &
        unitNum             , & ! Unite logique .xcas
        Erreur                & ! Erreur
                            )

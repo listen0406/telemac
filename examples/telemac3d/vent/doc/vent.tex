@@ -16,7 +16,7 @@ The geometry dimensions of rectangular channel is 500~m long and 100~m wide,
  with horizontal bed at depth -10~m. At the initial state, the channel is submitted
  to a constant 10~$\text{m}\cdot\text{s}^{-1}$ wind. \\
 The wind generates a slope of the free surface and a vertical two-dimensional circulation.
-Tsanis [1] has made an inventory of existing laboratory or in-situ
+Tsanis \cite{Tsanis1989} has made an inventory of existing laboratory or in-situ
 measurements and has plotted these values on a non-dimensional graph.
 He deduced a characteristic vertical velocity profile
 (Figure \ref{t3d:vent:fig:mixinglength}), which will be compared to
@@ -82,6 +82,9 @@ The mesh (Figures \ref{t3d:vent:fig:meshH}, \ref{t3d:vent:fig:meshV} and
 \ref{t3d:vent:fig:meshV_Zoom})  is composed of 543 triangular elements
 (315 nodes) with 15 planes  irregularly spaced on the vertical, to form prism elements.
 
+Note that the quality of this mesh can be improved by changing overconstrained
+triangles at each corner.
+
 \begin{figure}[!htbp]
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/Mesh.png}
@@ -107,27 +110,37 @@ The mesh (Figures \ref{t3d:vent:fig:meshH}, \ref{t3d:vent:fig:meshV} and
 The time step is 10~s for a simulated period of 20,000~s (5~h 33~min 20~s).
 
 \bigskip
-This case is computed with the hydrostatic pressure hypothesis. To solve advection,
-the LIPS scheme is used for the velocities
+This case is computed with the non-hydrostatic pressure hypothesis.
+To solve advection, the LIPS scheme is used for the velocities
 and Diagonal preconditioning is used for propagation (default option).
-The resolution accuracy is $10^{-8}$ for the diffusivity velocity
-and $10^{-8}$ for the propagation (default values). The implicitation coefficients
-for depth and velocities are equal to 0.6.
+
+The resolution accuracy is $10^{-8}$ for the diffusivity velocity (default
+value), so is for PPE whereas it is set to $10^{-15}$ for the propagation
+to have less differences between sequential and parallel runs.
+To solve the Poisson Pressure equation, conjugate gradient combined with
+a preconditioning equal to 34 are used as more efficient than GMRES.
+
+The implicitation coefficients for depth and velocities are equal to 0.6.
+\\
+
+Mass conservation is improved (up to machine precision) by using default value
+for the keyword \telkey{TREATMENT OF NEGATIVE DEPTHS} (= 2), instead of the old
+default value = 1 (smoothings) for this example (until release 9.0).
 
 \section{Results}
 \bigskip
 The mass balance is the following:
 \begin{lstlisting}[language=TelFortran]
-   INITIAL MASS                        :     500000.0
-   FINAL MASS                          :     500000.0
-   MASS LEAVING THE DOMAIN (OR SOURCE) :     0.000000
-   MASS LOSS                           :   -0.2517768E-03
+   INITIAL VOLUME                      :     500000.0
+   FINAL VOLUME                        :     500000.0
+   VOLUME EXITING (BOUNDARY OR SOURCE) :     0.000000
+   TOTAL VOLUME LOST                   :   -0.2910383E-09
 \end{lstlisting}
 
 \bigskip
-Thus, the mass balance is consistent with the accuracy asked
-(from 10$^{-8}$ to 10$^{-6}$ depending on the system to solve,
-for the diffusion of velocities or propagation).
+Thus, the mass balance is perfect (improved from release 9.0 by using
+default choice for \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2).
+
 Figure \ref{t3d:vent:fig:vecVelo} shows the vertical circulation induced by the wind.
 \begin{figure}[!htbp]
  \centering
@@ -143,15 +156,18 @@ Figure \ref{t3d:vent:fig:vecVelo} shows the vertical circulation induced by the 
 \end{figure}
 
 \bigskip
-The velocity at the surface is 0.18~$\text{m}\cdot \text{s}^{-1}$ and the return current reaches %0.177587
-a maximum value of 0.058~$\text{m}\cdot \text{s}^{-1}$ (Figure \ref{t3d:vent:fig:fieldvelo}). %0.05798
+The velocity at the surface is 0.18~$\text{m}\cdot \text{s}^{-1}$ and the return
+%Read USURF or MSURF in the 2D RESULT FILE: 0.177586
+current reaches a maximum value of 0.058~$\text{m}\cdot \text{s}^{-1}$ (Figure
+\ref{t3d:vent:fig:fieldvelo}). %0.05798
 However, it must be pointed out that the velocity at the surface depends
 on the refinement near the surface because the velocity gradient is
 very high in this area.
 A distance between the two first vertical points of 0.50~m instead of
 0.10~m induced a velocity at the surface of 0.12~$\text{m}\cdot \text{s}^{-1}$, but the velocity
 field below 1~m under the surface was only slightly modified.
-J. Wu [2] proposed for the velocity $\vec{u_s}$ us at the surface the expression:
+J. Wu \cite{Wu1973} proposed for the velocity $\vec{u_s}$ us at the surface the
+expression:
 \begin{equation*}
 \vec{u_s} = 0.55 \left(\frac{\vec{\tau}}{\rho_{air}}\right)^{1/2}.
 \end{equation*}
@@ -172,7 +188,8 @@ orientation as the wind, is close to measured profiles, but the lower
 part is smoothed.
 This could mean that the turbulence intensity is stronger in nature.
 The slope of the free surface presented in figure \ref{t3d:vent:fig:FreeSurface}
-is equal to $1.58\cdot 10^{-6}$ (between $x=100$~m and $x=400$~m). %1.57663
+is equal to $1.58\cdot 10^{-6}$ (between $x=100$~m and $x=400$~m). %1.5757212
+% = (0.00022398578+0.00024873059)/(400-100)
 The computation of the slope, assuming that the flow is homogeneous on the vertical,
 gives a slope equal to $1.66\cdot 10^{-6}$.
 This value is in agreement with the value given by \telemac{3D}.
@@ -184,20 +201,12 @@ This value is in agreement with the value given by \telemac{3D}.
  \label{t3d:vent:fig:FreeSurface}
 \end{figure}
 
-%\section{Conclusion}
+\section{Conclusion}
 
-\bigskip
+%\bigskip
 The velocity field produced by \telemac{3D} using the standard mixing length is correct.
 Near the surface, the quality of the results depends on the vertical resolution near the surface.
 The second level of the vertical mesh should be fixed 0.10~m below the surface for a good result.
 In the deeper part, the profile is a little bit more smoothed.
 Taking into account the effect of the wind directly into the turbulence model
 may improve this result.
-
-\section{Reference}
-
-[1] TSANIS I., Simulation of wind-induced water currents,
- Journal of Hydraulic Engineering, Vol.115, n 8, 1989, pp 1113-1134.\\
-
-[2] WU J., Prediction of near-surface drift currents from wind velocity,
- Journal of Hydraulic Division, 99, 1973, pp 1291-1302.

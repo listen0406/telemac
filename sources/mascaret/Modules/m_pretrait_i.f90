@@ -20,7 +20,7 @@ module M_PRETRAIT_I
 !***********************************************************************
 ! PROGICIEL : MASCARET        S. MANDELKERN
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : V9P0R0              EDF-CEREMA
 !***********************************************************************
    interface
 
@@ -60,7 +60,7 @@ module M_PRETRAIT_I
       PremierPasStocke                                         , &
       FichierResultat,FormatResu,FichierResultat2, FormatResu2 , &
       FichierListing                                           , &
-      VarCalc, VarSto                                          , &
+      VarCalc, VarSto, VarPre                                  , &
       OptionStockage, SectionStockage                          , &
       LoiHydrau, FichierLoiHydrau                              , &
       Barrage, Singularite, PCSing                             , &
@@ -262,6 +262,7 @@ module M_PRETRAIT_I
    real(DOUBLE)                                  :: ecart
    logical, dimension(NB_TOT_VAR), intent(  out) :: VarCalc
    logical, dimension(NB_TOT_VAR), intent(  out) :: VarSto
+   integer, dimension(NB_TOT_VAR), intent(  out) :: VarPre
    integer                       , intent(  out) :: OptionStockage
    integer, dimension(:)         , pointer       :: SectionStockage
    ! Lois hydrauliques

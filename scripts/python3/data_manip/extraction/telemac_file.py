@@ -1674,7 +1674,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         elif callable(values):
             # Check the function as two arguments
             import inspect
-            if len(inspect.getargspec(values)[0]) != 2:
+            if len(inspect.getfullargspec(values)[0]) != 2:
                 raise TelemacException(
                     "values function must take two arguments")
             data = values(self._meshx, self._meshy)
@@ -1724,7 +1724,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         elif callable(values):
             # Check the function as two arguments
             import inspect
-            if len(inspect.getargspec(values)[0]) != 2:
+            if len(inspect.getfullargspec(values)[0]) != 2:
                 raise TelemacException(
                     "values function must take two arguments")
             data = values(coord_x, coord_y)
@@ -1777,7 +1777,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         elif callable(values):
             # Check the function as two arguments
             import inspect
-            if len(inspect.getargspec(values)[0]) != 2:
+            if len(inspect.getfullargspec(values)[0]) != 2:
                 raise TelemacException(
                     "values function must take two arguments")
             data = values(self.meshx, self.meshy)

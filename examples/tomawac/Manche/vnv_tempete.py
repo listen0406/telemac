@@ -54,7 +54,7 @@ class VnvStudy(AbstractVnvStudy):
                        'tom_manchelim_par.cas',
                        cas=cas)
         del cas
-        
+
         # Storm : calculted geometry new schemes
         self.add_study('vnv_3',
                        'tomawac',
@@ -68,7 +68,7 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_manche_new_par.cas',
                        cas=cas)
-        del cas        
+        del cas
 
     def _check_results(self):
         """
@@ -94,7 +94,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_2:WACRES',
                             'vnv_2p:WACRES',
                             eps=[1e-7])
-                            
+
         # Comparison between results from calculated geometry and reference value.
         self.check_epsilons('vnv_3:WACRES',
                             'ref_tom_new.slf',
@@ -154,6 +154,8 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_2_wacres,
                    record=-1,
                    cbar_label='Wave height (m)',
+                   x_label='longitude (°)',
+                   y_label='latitude (°)',
                    filled_contours=True,
                    cmap_name='winter',
                    fig_size=(12, 7),
@@ -165,6 +167,8 @@ class VnvStudy(AbstractVnvStudy):
                    res_v1p3,
                    record=-1,
                    cbar_label='Wave height (m)',
+                   x_label='longitude (°)',
+                   y_label='latitude (°)',
                    filled_contours=True,
                    cmap_name='winter',
                    fig_size=(12, 7),
@@ -176,6 +180,8 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_wacres,
                    record=-1,
                    cbar_label='direction (°)',
+                   x_label='longitude (°)',
+                   y_label='latitude (°)',
                    filled_contours=True,
                    vmin=0,
                    vmax=360,
@@ -190,6 +196,8 @@ class VnvStudy(AbstractVnvStudy):
                    ref,
                    record=-1,
                    cbar_label='direction (°)',
+                   x_label='longitude (°)',
+                   y_label='latitude (°)',
                    filled_contours=True,
                    cmap_name='winter',
                    vmin=0,
@@ -204,6 +212,8 @@ class VnvStudy(AbstractVnvStudy):
                    record=-1,
                    filled_contours=True,
                    cmap_name='winter',
+                   x_label='longitude (°)',
+                   y_label='latitude (°)',
                    fig_size=(12, 7),
                    fig_name='img/whitecaping')
 

@@ -8,8 +8,13 @@ the domain:
 \begin{itemize}
 \item with the keywords \telkey{ABSCISSAE OF SOURCES} and
 \telkey{ORDINATES OF SOURCES}.
-These are arrays of real numbers,
-giving the source coordinates in meters. Actually, \telemac{2D} will position a
+These are arrays of real numbers, giving the source coordinates in meters if the
+\telkey{GEOMETRY FILE} is defined in plane projection.
+Since release 9.1, if the \telkey{GEOMETRY FILE} is defined in
+longitude/latitude, the sources coordinates are to be given in
+longitude/latitude.
+
+Actually, \telemac{2D} will position a
 source at the closest mesh point to that specified by these keywords.
 In parallel mode, the sources must coincide exactly with one point of the mesh,
 so this is recommended in all cases,
@@ -24,6 +29,10 @@ Another option consists in associating the source(s) to a spatial area(s) of the
 domain and not to a single point.
 To use this option the user must create an external file which contains the
 coordinates of every source region (polygons).
+Since release 9.1, if the \telkey{GEOMETRY FILE} is defined in
+longitude/latitude, the coordinates of every source region are to be given in
+longitude/latitude.
+
 In this case the source will be placed at every point contained in the
 region (the region must contain at least one node). The advantage of this option
 is that the user can control the surface of the source. However, it is worth to

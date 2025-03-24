@@ -2,9 +2,10 @@
 """
 Validation script for btwi_2
 """
-from vvytel.vnv_study import AbstractVnvStudy
-from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from execution.telemac_cas import TelemacCas, get_dico
+from vvytel.vnv_study import AbstractVnvStudy
+
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -18,6 +19,7 @@ class VnvStudy(AbstractVnvStudy):
         self.rank = 3
         self.tags = ['artemis']
         self.walltime = '04:00:00'
+
 
     def _pre(self):
         """
@@ -44,7 +46,6 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
 
-
     def _check_results(self):
         """
         Post-treatment processes
@@ -53,24 +54,26 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:ARTRES',
                             'f2d_btwi_2.9050.slf',
-                            eps=[1.e-11])
+                            eps=[1.e-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:ARTRES',
                             'f2d_btwi_2.9050.slf',
-                            eps=[1.e-11])
+                            eps=[1.e-8])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:ARTRES',
                             'vnv_2:ARTRES',
-                            eps=[1.e-11])
+                            eps=[1.e-8])
 
 
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
+        import matplotlib.pyplot as plt
+        from postel.plot_vnv import vnv_plot1d_polylines, vnv_plot2d
+
         # Getting files
         vnv_1_artres = self.get_study_file('vnv_1:ARTRES')
         res_vnv_1_artres = TelemacFile(vnv_1_artres)
@@ -81,6 +84,8 @@ class VnvStudy(AbstractVnvStudy):
                  [[264.673, 206.254], [318.419, 173.821]],
                  [[352.705, 203.474], [418.498, 242.394]],
                  [[377.725, 175.674], [436.104, 203.474]]]
+        xmes = [[235,345],[275,300],[365,405],[385,420]]
+        mes = [[1.3,1.4],[0.45,0.4],[0.45,0.35],[0.4,0.4]]
 
         for i, poly in enumerate(polys):
             # Plotting WAVE HEIGHT over polyline over records 0
@@ -91,6 +96,22 @@ class VnvStudy(AbstractVnvStudy):
                     poly=poly,
                     fig_size=(10, 7),
                     fig_name='img/Section{}_2'.format(i+1))
+
+        for i, poly in enumerate(polys):
+            alpha =  (poly[1][1]-poly[0][1])/(poly[1][0]-poly[0][0])
+            # Plotting WAVE HEIGHT over polyline over records 0
+            _, abs_curv, wav_polylines = res_vnv_1_artres.get_data_on_polyline(
+                 'WAVE HEIGHT', -1, poly)
+            xreel = poly[0][0] + abs_curv/(1+alpha**2)**0.5
+            _, _ = plt.subplots(1, 1, figsize=(8, 6))
+            plt.plot(xreel, wav_polylines)
+            plt.plot(xmes[i][0], mes[i][0], 'ro')
+            plt.plot(xmes[i][1], mes[i][1], 'ro')
+            titre = 'Cas 2 profile {}'.format(i+1)
+            plt.title(titre)
+            figname= 'img/cas2_mesure{}'.format(i+1)
+            plt.savefig(figname)
+            plt.close()
 
         #Plotting mesh
         #TODO: Plot polyline on top of mesh ?

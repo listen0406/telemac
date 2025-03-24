@@ -52,12 +52,25 @@ is made of 8,796 triangular elements (4,561 nodes).
  \label{t3d:plage:fig:meshV}
 \end{figure}
 
-The hydrostatic version of \telemac{3D} is used.
+The time step is 0.2~s for a simulated period of 200~s.
+
+The non-hydrostatic version of \telemac{3D} is used.
 
 To solve the advection, the method of characteristics is used for velocities and
 $k-\omega$ variables.
 
-The time step is 0.2~s for a simulated period of 200~s.
+\telkey{FREE SURFACE GRADIENT COMPATIBILITY} is set to 0.9 to decrease spurious
+oscillations.
+
+GMRES (option 7) is used to solve propagation with a better accuracy with around
+the same CPU time (compared to previous choice conjugate residual, choice 2 or
+even conjugate gradient = 1).
+\\
+
+Mass conservation is greatly improved (up to machine precision) by using default
+values for keywords \telkey{TIDAL FLATS} (= YES) and
+\telkey{TREATMENT OF NEGATIVE DEPTHS} (= 2), contrary to choices for this
+example until 9.0 (NO and 1).
 
 \subsection{Physical parameters}
 

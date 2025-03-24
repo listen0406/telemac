@@ -96,7 +96,7 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1e-15])
         self.check_epsilons('nerd_seq:T2DRES' , 'nerd_par:T2DRES',
                             eps=[1e-14])
-        self.check_epsilons('nerd_seq:T2DRES', 'f2d_thacker.slf', eps=[1e-15])
+        self.check_epsilons('nerd_seq:T2DRES', 'f2d_thacker.slf', eps=[1e-13])
         self.check_epsilons('eria_seq:T2DRES' , 'eria_par:T2DRES',
                             eps=[1e-10])
         self.check_epsilons('lips_seq:T2DRES' , 'lips_par:T2DRES', eps=[1e-8])

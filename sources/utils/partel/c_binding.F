@@ -6,7 +6,7 @@
 ! PARTEL
 !***********************************************************************
 !
-!brief    call to the partionning software
+!brief    Call to the partitioning software
 !
 !history   Y.AUDOUIN
 !+

@@ -2924,7 +2924,7 @@
           ENDIF
         ENDDO
 
-        ! IF we have a partitionned file groups are on points
+        ! IF we have a partitioned file groups are on points
         ! otherwise they are on elements
         IF(NPTIR.NE.0) THEN
           ALLOCATE(FAMILY(NPTFR),STAT=IERR)
@@ -3783,7 +3783,7 @@
         RETURN
       ENDIF
 !
-!     IF PARTITIONNED FILE
+!     IF PARTITIONED FILE
       IF(NPTIR.NE.0) THEN
 !
 !       WRITES THE GLOBAL NUMBERING
@@ -4074,7 +4074,7 @@
         RETURN
       ENDIF
 
-      ! Only writing grp info if not in a partitionned file
+      ! Only writing grp info if not in a partitioned file
       IF(NPTIR.EQ.0) THEN
         ! Transfering group values from SRC_ID
         MY_OBJ_TAB(MY_ID_DST)%NBND_GRP =

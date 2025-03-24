@@ -200,7 +200,6 @@
      &                                   PROSOU_DEJALU,KFROT,T4,T5,T6,
      &                                   ACCINF,T8,T9,T10,T11
       USE INTERFACE_TELEMAC2D, EX_PROSOU => PROSOU
-      USE M_COUPLING_ESTEL3D
       USE INTERFACE_HERMES
 !
       USE DECLARATIONS_SPECIAL
@@ -831,18 +830,6 @@
       ENDIF
 !
 !=======================================================================
-!
-!-----------------------------------------------------------------------
-!
-!     TAKES SEEPAGE IN THE SOIL INTO ACCOUNT
-!     COMMUNICATES WITH ESTEL-3D
-!
-!     GETS SOURCE TERM FROM ESTEL-3D TO ACCOUNT FOR SEEPAGE
-!     CALLS THE INFILTRATION ROUTINE
-!
-      CALL INFILTRATION_GET(SMH%R,UNSV2D%R,YASMH)
-!
-!-----------------------------------------------------------------------
 !
       RETURN
       END

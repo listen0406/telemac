@@ -67,6 +67,18 @@ velocities and tracer.
 
 The time step is 5~s for a simulated period of 30~min (= 1,800~s).
 
+To accelerate the solving of diffusion of velocities, tracers and Poisson
+Pressure Equations (as using conjugate gradient), preconditing 34
+(= 2 $\times$ 17) is chosen for these 3 operations, which enables to only
+need 1 or very few iterations to converge to the chosen accuracy
+(mainly default value 10$^{-8}$ or 10$^{-15}$ for tracers as easily reached
+for this example).
+\\
+
+Mass conservation is improved (up to machine precision) by using default value
+for the keyword \telkey{TREATMENT OF NEGATIVE DEPTHS} (= 2), instead of the old
+default value = 1 (smoothings) for this example (until release 9.0).
+
 \subsection{Physical parameters}
 
 Constant diffusion of velocity:
@@ -104,21 +116,27 @@ This is not due to the injected flow rate.
 
 Mass balance of the log file after 1,800~s:
 \begin{lstlisting}[language=TelFortran]
+                FINAL MASS BALANCE
+T =        1800.0000
+
 --- WATER ---
-INITIAL MASS                        :    0.1598743E+09
-FINAL MASS                          :    0.1599103E+09
-MASS LEAVING THE DOMAIN (OR SOURCE) :    -36000.00    
-MASS LOSS                           :    0.4833937E-04
---- TRACER 1 ---
-INITIAL MASS                        :     0.000000    
-FINAL MASS                          :    0.1199988E+08
-MASS EXITING (BOUNDARIES OR SOURCE) :   -0.1199988E+08
-MASS LOSS                           :   -0.5826335E-03
+INITIAL VOLUME                      :    0.1598743E+09
+FINAL VOLUME                        :    0.1599103E+09
+VOLUME EXITING (BOUNDARY OR SOURCE) :    -36000.00
+TOTAL VOLUME LOST                   :    0.2086163E-06
+
+--- TRACER 1: TRACER 1        , UNIT : ??              * M3)
+INITIAL QUANTITY OF TRACER          :     0.000000
+FINAL QUANTITY OF TRACER            :    0.1199988E+08
+QUANTITY EXITING (BOUNDARY/SOURCE)  :   -0.1199988E+08
+TOTAL QUANTITY OF TRACER LOST       :    0.1434237E-06
 \end{lstlisting}
 
-The amount of water injected by the source is correct: 20~m$^3$/s $\times$ 1,800~s~=~36,000~m$^3$
+The amount of water injected by the source is correct:
+20~m$^3$/s $\times$ 1,800~s~=~36,000~m$^3$.
 The amount of tracer injected is correct:
-333.33~kg/m$^3 \times $20~m$^3$/s $\times$ 1,800~s~=~1.19999 10$^7$~kg
+333.33~kg/m$^3 \times $20~m$^3$/s $\times$ 1,800~s~=~1.19999 10$^7$~kg.
+Moreover, one can see that mass is well conserved (water and tracer).
 
 \section{Comments}
 

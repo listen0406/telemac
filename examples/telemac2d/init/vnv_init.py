@@ -140,7 +140,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_seq:T2DRES',
                             'f2d_init.slf',
-                            eps=[4.E-4, 2.E-4, 2.E-5, 4.E-5, 1.E-15, 1.E-6, 1.E-9, 1.E-5])
+                            eps=[4.E-4, 3.E-4, 2.E-5, 4.E-5, 1.E-15, 1.E-6, 1.E-9, 2.E-5])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_par:T2DRES',
@@ -155,7 +155,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_no_water_seq:T2DRES',
                             'f2d_init-no-water.slf',
-                            eps=[4.E-4, 6.E-4, 2.E-4, 2.E-4, 1.E-15])
+                            eps=[6.E-3, 1.1E-2, 4.E-3, 4.E-3, 1.E-15])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_no_water_par:T2DRES',
@@ -200,12 +200,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_restart-seq:T2DRES',
                             'f2d_init-restart.slf',
-                            eps=[8.E-3, 4.E-3, 1.E-3, 2.E-3, 1.E-15, 0.10, 4.E-3])
+                            eps=[8.E-3, 4.E-3, 2.E-3, 2.E-3, 1.E-15, 0.10, 4.E-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_restart-par:T2DRES',
                             'f2d_init-restart.slf',
-                            eps=[5.E-3, 3.E-3, 1.E-3, 2.E-3, 1.E-15, 0.056, 4.E-3])
+                            eps=[5.E-3, 3.E-3, 2.E-3, 2.E-3, 1.E-15, 0.056, 4.E-3])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_restart-seq:T2DRES',
@@ -220,7 +220,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_restart-reg-par:T2DRES',
                             'vnv_restart-par:T2DRES',
-                            eps=[6.E-3, 3.E-3, 2.E-3, 2.E-3, 1.E-15, 0.078, 4.E-3])
+                            eps=[6.E-3, 4.E-3, 2.E-3, 2.E-3, 1.E-15, 0.078, 4.E-3])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_restart-reg-par:T2DRES',

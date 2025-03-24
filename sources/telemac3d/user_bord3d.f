@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V7P3
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS NOT IMPLEMENTED IN USUAL BORD3D.
@@ -29,6 +29,7 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
 !      USE INTERFACE_TELEMAC3D
+!      USE INTERFACE_PARALLEL
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -55,13 +56,11 @@
 !      DOUBLE PRECISION DZ,Z_MF,UET1,UET2,H_MF,S_MF1,S_MF2,XI_S,U_MF1,
 !     &                 U_MF2
 !      DOUBLE PRECISION FROUD,TEMP0,TEMP1
-!!
-!      INTEGER  P_MAX
-!      EXTERNAL P_MAX
 !
 !-----------------------------------------------------------------------
 !
-!     BEGIN OF PART SPECIFIC TO TETRA OR STRATIFICATION CASE
+!     BEGIN OF OLD PART SPECIFIC TO TETRA OR STRATIFICATION CASE
+!     REPLACED BY A DEFINED USER TRACERS VERTICAL PROFILES FROM V9.0
 !
 !      DO K=1,NPTFR2
 !        DO NP=1,NPLAN
@@ -85,20 +84,20 @@
 !        ENDDO
 !      ENDDO
 !
-!     END OF PART SPECIFIC TO TETRA OR STRATIFICATION CASE
+!     END OF OLD PART SPECIFIC TO TETRA OR STRATIFICATION CASE
 !
 !-----------------------------------------------------------------------
 !
 !     BEGIN OF PART SPECIFIC TO NONLINEARWAVE CASE
 !
-!      PI=3.1415926535897932384626433D0
+!      PI=4.D0*ATAN(1.D0)
 !      PER=1.01D0
 !      HEIGHT=0.041D0
 !      DEPTH=0.43D0
 !      OMEGA=2.D0*PI/PER
 !      L=1.D0
 !      DO I=1,100
-!        L=9.81D0*PER**2/2.D0/PI*TANH(2.D0*PI*DEPTH/L)
+!        L=GRAV*PER**2/2.D0/PI*TANH(2.D0*PI*DEPTH/L)
 !      ENDDO
 !      KK=2.D0*PI/L
 !!     TPS=AT+PER/2.D0
@@ -124,7 +123,7 @@
 !     & +3.D0/16.D0*OMEGA*KK*HEIGHT**2*COSH(2.D0*KK*(ZZ+DEPTH))/
 !     &      SINH(KK*DEPTH)**4*COS(2.D0*OMEGA*TPS)
 !            VBORL%R(IBORD)=0.D0
-!            PBORL%R(IBORD)=DT*9.81D0*HEIGHT*COS(OMEGA*TPS)/2.D0*
+!            PBORL%R(IBORD)=DT*GRAV*HEIGHT*COS(OMEGA*TPS)/2.D0*
 !     &                 (COSH(KK*(ZZ+DEPTH))/COSH(KK*DEPTH)-1.D0)
 !!
 !            UBORL%R(IBORD)=UBORL%R(IBORD)*MIN(1.D0,AT)
@@ -290,7 +289,7 @@
 !        TEMP1 = 20.2009931D0
 !      ELSE
 !        TEMP1 = 4.D0+SQRT((TEMP0-4.D0)**2
-!     &                    +0.0333D0**2/(9.81D0*7.D-6*0.1D0*FROUD**2))
+!     &                    +0.0333D0**2/(GRAV*7.D-6*0.1D0*FROUD**2))
 !      ENDIF
 !!
 !      DO K=1,NPTFR2

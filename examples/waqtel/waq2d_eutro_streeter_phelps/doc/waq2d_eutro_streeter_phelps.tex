@@ -109,7 +109,7 @@ the velocities.
 An analytical solution for the longitudinal distribution of the DO concentration
 can be calculated in the case of steady hydrodynamic conditions:
 
-$$ DO(x)=C_s-(C_s-DO_o) e^{-k_a x/u} 
+$$ DO(x)=C_s-(C_s-DO_o) e^{-k_a x/u}
 - \frac{k_d L_0}{k_a - k_d}
 (e^{-k_d x/u} - e^{-k_a x/u})$$
 
@@ -125,9 +125,9 @@ Other representative values of the DO sag curve can be evaluated:
 \begin{itemize}
 \item The minimum dissolved oxygen $DO_{\textrm{min}}$ concentration occurring
 along the river stretch:
- 
+
 $$DO_{\textrm{min}} = C_s + \frac{k_d L_0}{k_a} e^{-k_d x /u }$$
- 
+
 \item The Critical distance $x_c$ where the minimum dissolved oxygen
 concentration occurs:
  $$x_c = \frac{u}{k_a - k_d} \log \left[ \frac{k_a} {k_d}
@@ -148,6 +148,17 @@ solution at the last time step of the simulation.
 \includegraphicsmaybe{[width=\textwidth]}{../img/res_O2.png}
  \caption{Dissolved oxygen}
  \label{fig:waq2d_eutro_streeter_phelps:res}
+\end{figure}
+
+Figure \ref{fig:waq2d_eutro_streeter_phelps:res_fv} shows the longitudinal profile
+of the modelled dissolved oxygen concentration compared to the analytical
+solution at the last time step of the simulation with finite volumes.
+
+\begin{figure} [H]
+\centering
+\includegraphicsmaybe{[width=\textwidth]}{../img/res_O2_fv.png}
+ \caption{Dissolved oxygen with finite volumes}
+ \label{fig:waq2d_eutro_streeter_phelps:res_fv}
 \end{figure}
 
 \section{Conclusion}

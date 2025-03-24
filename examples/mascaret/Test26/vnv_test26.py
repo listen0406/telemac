@@ -5,6 +5,7 @@ Validation script for test26
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 
+
 class VnvStudy(AbstractVnvStudy):
     """
     Class for validation
@@ -27,16 +28,16 @@ class VnvStudy(AbstractVnvStudy):
                        'mascaret',
                        'rezo.xcas')
 
-
-
     def _check_results(self):
         """
-        Post-treatment processes
+        Comparison with reference file
         """
-
+        self.check_epsilons('vnv_1:res',
+                            'ref/rezo_ref.opt',
+                            eps=[1.E-3],
+                            masc=True)
 
     def _post(self):
         """
         Post-treatment processes
         """
-

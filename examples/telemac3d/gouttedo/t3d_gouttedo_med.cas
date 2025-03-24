@@ -1,13 +1,3 @@
-/  Sur HP 3700 (CHP70K2) : 107 s  version 5.5  30/11/2004
-/  Sur HP 3700 (CHP70K2) :  88 s  version 5.5  04/03/2005 (nouvelle diffusion)
-/  Sur HP 3700 (CHP70K2) :  61 s  version 5.5  03/10/2005 (segments)
-/  Sur HP 3700 (CHP70K2) :  57 s  version 5.7  13/02/2007 (Nag:134 s,Dell:41 s)
-/  Sur HP 3700 (CHP70K2) :  53 s  version 5.8  19/12/2007 (Nag:137 s,Dell:38 s)
-/  Sur HP 3700 (CHP70K2) :  55 s  version 5.9  17/10/2008 (Nag:128 s,Dell:34 s)
-/  Sur HP 3700 (CHP70K2) :  46 s  version 6.0  21/05/2010 (Nag:120 s,Intel :21 s)
-/  Sur HP 3700 (CHP70K2) :  49 s  version 6.1  21/01/2011 (Nag:123 s,Intel :?? s)
-/  Sur HP 3700 (CHP70K2) :  48 s  version 6.2  31/05/2012 (Nag:123 s,Intel :?? s)
-/
 INITIAL CONDITIONS : PARTICULAR
 /
 FORTRAN FILE             : 'user_fortran'
@@ -45,15 +35,10 @@ SCHEME FOR ADVECTION OF VELOCITIES = 5
 /----------------------------------------------------------------------
 /     TRACEUR
 /----------------------------------------------------------------------
-TIDAL FLATS : NO
 /
 / NON HYDROSTATIQUE
 /
 NON-HYDROSTATIC VERSION : YES
-/
-/  SYSTEMES LINEAIRES DE L'OPTION NON-HYDROSTATIQUE
-/
-ACCURACY FOR PPE = 1.E-5
 /
 / DEFAULT VALUES UNTIL V7P3 KEPT FOR NON REGRESSION
 LAW OF BOTTOM FRICTION : 2
@@ -64,4 +49,3 @@ FRICTION COEFFICIENT FOR THE BOTTOM = 60.
 / DEFAULT VALUES UNTIL V8P5 KEPT FOR NON REGRESSION
 /
 VERTICAL TURBULENCE MODEL = 1
-TREATMENT OF NEGATIVE DEPTHS = 1

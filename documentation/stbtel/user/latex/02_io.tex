@@ -14,11 +14,11 @@ The input files are the following:
 \item The Fortran file,
 \item The optional data file.
 The output files are the following:
-\end{itemize}
 \begin{itemize}
-\item The geometry file according to the TELEMAC standard (Selafin)
+\item The geometry file according to the \tel standard (SERAFIN),
 \item The listing printout,
 \item The boundary conditions file.
+\end{itemize}
 \end{itemize}
 
 %--------------------------------------------------------------------------------
@@ -27,20 +27,20 @@ The output files are the following:
 %--------------------------------------------------------------------------------
 \subsection{The steering file}
 %--------------------------------------------------------------------------------
-This is a text file created by the EDAMOX module or directly by the text
+This is an ASCII file which can be directly created or read by a text
 editor. In a way, it represents the control panel of the computation. It
 contains a number of keywords to which values are assigned. If a keyword is not
 contained in this file, \stbtel will assign it the default value defined in the
-dictionary file (see description in section 2.2.9). If such a default value is
+dictionary file (see description in subsection \ref{sbtteldico}).
+If such a default value is
 not defined in the dictionary file, the computation will stop with an error
-message. For example, the command MESH = TRIGRID. enables the user to specify
-that the computed file comes from the TRIGRID software.\\
+message. For example, the command \telkey{MESH GENERATOR} = TRIGRID enables the
+user to specify that the computed file comes from the TRIGRID software.\\
 \stbtel reads the steering file at the beginning of the computation.\\
 The dictionary file and steering file are read by a utility called \damo,
 which is included in \stbtel. Because of this, when the steering file is being
-created, it is necessary to comply with the rules of syntax used in \damo
-(this is done automatically if the file is created with EDAMOX). They are
-briefly described below and an example is given in Appendix 4.\\
+created, it is necessary to comply with the rules of syntax used in \damo.
+They are briefly described below and an example is given in chapter \ref{steering}.\\
 
 The rules of syntax are the following:
 \begin{itemize}
@@ -96,26 +96,25 @@ In addition to keywords, a number of instructions or meta-commands interpreted
 during sequential reading of the steering file can also be used:
 \begin{itemize}
 \item Command \telkey{\&FIN} indicates the end of the file (even if the file is not
-finished). This means that certain keywords can be deactivated simply by
+finished). This means that certain keywords can be simply deactivated by
 placing them behind this command in order to reactivate them easily later on.
 However, the computation continues.
 \item Command \telkey{\&ETA} prints the list of keywords and the value that is assigned
 to them when \damo encounters the command. This will be displayed at the
-beginning of the listing printout (see section 2.2.7).
+beginning of the listing printout (see subsection \ref{listing_printout}).
 \item Command \telkey{\&LIS} prints the list of keywords. This will be displayed at the
-beginning of the listing printout (see section 2.2.7).
+beginning of the listing printout (see subsection \ref{listing_printout}).
 \item Command \telkey{\&IND} prints a detailed list of keywords. This will be displayed
-at the beginning of the listing printout (see section 2.2.7).
+at the beginning of the listing printout (see subsection \ref{listing_printout}).
 \item Command \telkey{\&STO} stops the program and the computation is interrupted.
 \end{itemize}
-The name of this file is given by using the keyword: \telkey{STEERING FILE}.
 
 %--------------------------------------------------------------------------------
 \subsection{The universal file}
 %--------------------------------------------------------------------------------
-This file holds the mesh to be treated. The software choosen for its creation
+This file holds the mesh to be treated. The software chosen for its creation
 will change the format. Sometimes, it could be a file already fomated on the
-\telemacsystem standard (Selafin) on which specials computations could be
+\telemacsystem standard (SERAFIN) on which specials computations could be
 treated.
 In some case, this file could hold bathymetric information.
 The name of the file is given with the keyword: \telkey{UNIVERSAL FILE}
@@ -124,17 +123,18 @@ The name of the file is given with the keyword: \telkey{UNIVERSAL FILE}
 \subsection{The bottom topography files}
 %--------------------------------------------------------------------------------
 One of the goals of \stbtel is to interpolate a bathymetry point on the mesh
-generator.  So, the bathymetric information must be given in one or in more
-SINUSX format data files, or in X, Y Z files.
-\stbtel can manage as many as 5 bottom topography files. In this case, it’s
+generator.  So, the bathymetric information can be given in one or in more
+X, Y, Z files e.g..
+\stbtel can manage up to 5 bottom topography files. In this case, it is
 important to take heed of the possible covering up of the zones in each file.
-The names of this or these file(s) are given with the keyword: \telkey{BOTTOM
-TOPOGRAPHY FILES}.
+The names of this or these file(s) are given with the keywords \telkey{BOTTOM
+TOPOGRAPHY FILES} and \telkey{BOTTOM TOPOGRAPHY FILES 2} to
+\telkey{BOTTOM TOPOGRAPHY FILES 5}.
 %--------------------------------------------------------------------------------
 \subsection{The fortran user file}
 %--------------------------------------------------------------------------------
-As every TELEMAC simulation modules, \stbtel uses a Fortan user file.  With
-\stbtel, It contains the main program. The role of this main program is simply
+As every \tel simulation module, \stbtel can use a Fortran user file.  With
+\stbtel, it may contain the main program. The role of this main program is simply
 to determine the language used for writing the messages (English or French) and
 to define the memory space by giving the size values for tables A (real) and IA
 (integer).
@@ -146,7 +146,6 @@ possible, thus saving CPU memory.
 This file is compiled and linked so as to generate the executable program for
 the simulation.
 The name of this file is given with the keyword: \telkey{FORTRAN FILE}.
-An example of a FORTRAN file is given in appendix 5.
 %--------------------------------------------------------------------------------
 \subsection{The additional file of the mesh generator}
 %--------------------------------------------------------------------------------
@@ -161,19 +160,22 @@ FILE}.
 \subsection{The geometry file}
 %--------------------------------------------------------------------------------
 This geometry file is created by \stbtel from the universal file. This file is
-done on the TELEMAC standard format (Selafin). It holds the information about
+done on the \tel standard format (SERAFIN). It holds the information about
 the geometry of the mesh, and possibly bathymetry information.
-It’s a binary file that can be used with the RUBENS.
+It is a binary file that can be read by many post-processing tools
+(e.g. ParaView, developed by Sandia National Laboratories, Los Alamos National
+Laboratory and Kitware, Blue Kenue, Tecplot or postel scripts).
 The name of this file is given with the keyword: \telkey{GEOMETRY FILE FOR TELEMAC}.
 
 %--------------------------------------------------------------------------------
 \subsection{The listing printout}
 %--------------------------------------------------------------------------------
+\label{listing_printout}
 This is an \stbtel running report in which the user can find information about
 operations performed by \stbtel.
 The name of this file is managed directly by the \stbtel start-up procedure. In
 general, it has the name of the steering file associated with the suffix
-.sortie. A short example of a listing printout is given in appendix 6.
+.sortie.
 %--------------------------------------------------------------------------------
 \subsection{The boundary conditions file}
 %--------------------------------------------------------------------------------
@@ -181,9 +183,9 @@ This is a file generated by \stbtel. It can be modified using a text editor.
 Each line of this file is dedicated at one point of the boundary. The numbering
 of the boundary points is the same as the lines of the file.  It describes
 first of all, the contour of the domain in a trigonometric direction from the
-bottom left side point (minimum X +Y), then the islands on the clock wise.
-For complete description of this file, see the \telemac{2D} user manual.
-If a mesh is being read with the Selafin format, the boundary conditions file
+bottom left side point (minimum $x+y$), then the islands on the clock wise.
+For a complete description of this file, see the \telemac{2D} user manual e.g..
+If a mesh is being read with the SERAFIN format, the boundary conditions file
 is not accurately completed by \stbtel (all the points are identified as walls
 with slippery conditions).
 The name of this file is given with the keyword: \telkey{BOUNDARY CONDITIONS
@@ -191,33 +193,12 @@ FILE}.
 %--------------------------------------------------------------------------------
 \subsection{The dictionary file}
 %--------------------------------------------------------------------------------
+\label{sbtteldico}
 This file contains all information on the keywords (name in French, name in
-English, default values, type, documentation on keywords, information required
-by EDAMOX). This file can be consulted by the user but must under no
-circumstances be modified.
-%--------------------------------------------------------------------------------
-\subsection{The libraries}
-%--------------------------------------------------------------------------------
-When a computation is initiated, the main program written by the user is
-compiled and then linked in order to generate the executable that is then run.
-During the link edition phase, the following libraries are used:
-\begin{itemize}
-\item \stbtel: this library contains the subroutines that are specific to the
-\stbtel code.
-\item util: this library contains a number of utility subroutines, such as, for
-example, the file read and writes routines.
-\item damo: this library contains all subroutines that manage the reading of
-keywords.
-\item hp: this library contains the subroutines that manage the writing of the
-various binaries (see section 2.3).
-\end{itemize}
-Usually, the user does not use other libraries than the standard ones. However,
-the keyword LIBRARY is implemented to identify the used libraries on the
-program generated. (see references manual for more details).
-Moreover, the use of the last version installed on the computer is planned on
-the software outline. The keyword RELEASE helps to identify the used library
-version (for example to initiate a computation using a previous software
-version). This keyword is described on the reference manual.
+English, default values, type, documentation on keywords).
+%, information required by EDAMOX
+This file can be consulted by the user but must under no circumstances be
+modified.
 %--------------------------------------------------------------------------------
 \section{File binaries}
 %--------------------------------------------------------------------------------
@@ -233,17 +214,3 @@ The keyword used to fix the binary of the geometry file generated by \stbtel
 is: \telkey{BINARY STANDARD}.
 The default value specified on the dictionary file is “STD” (default binary of
 the computer that is being used)
-
-%--------------------------------------------------------------------------------
-\section{Computer environment}
-%--------------------------------------------------------------------------------
-When using \stbtel on the main computer, the following keywords help to check
-on the software computations. (These keywords are defined on the reference
-manual).
-\begin{itemize}
-\item \telkey{KEYWORD}
-\item \telkey{ACCOUNT}
-\item \telkey{MEMORY SPACE}
-\item \telkey{CPU TIME}
-\item \telkey{USER}
-\end{itemize}

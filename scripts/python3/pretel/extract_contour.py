@@ -1,6 +1,6 @@
 """ Functions to extract the contour of a mesh """
 
-from collections import defaultdict, OrderedDict
+from collections import OrderedDict, defaultdict
 
 import numpy as np
 from matplotlib.path import Path
@@ -80,9 +80,9 @@ def extract_boundaries(triangles):
             [triangles[:, [0, 1]], triangles[:, [0, 2]], triangles[:, [1, 2]]]
         ),
         axis=1
-    ).astype(int)
+    ).astype(np.int64)
 
-    # Use the Cantor pairing function to creeate edge IDs
+    # Use the Cantor pairing function to create edge IDs
     k1, k2 = edges[:, 0], edges[:, 1]
     edge_ids = (k1 + k2) * (k1 + k2 + 1) // 2 + k2
 

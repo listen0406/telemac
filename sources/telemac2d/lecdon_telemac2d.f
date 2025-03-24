@@ -7,7 +7,7 @@
      & CAS_FILE_GAIA,DICO_FILE_GAIA)
 !
 !***********************************************************************
-! TELEMAC2D   V8P5
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
@@ -207,6 +207,8 @@
       INTEGER              TROUVE_KEY(4,MAXKEYWORD)
       LOGICAL DOC,YES2D
       INTEGER :: ID_DICO,ID_CAS
+      DOUBLE PRECISION, PARAMETER :: R=6.37D6
+      DOUBLE PRECISION PS4,TAN1,TAN2,LONGIRAD
 !
 !     END OF DECLARATIONS FOR DAMOCLES CALL :
 !
@@ -214,7 +216,7 @@
       INTEGER :: LOCAL_NSUSP_TEL,ISUSP
 !-----------------------------------------------------------------------
 !
-      INTRINSIC MAX,INT,MOD,ACOS
+      INTRINSIC MAX,INT,MOD,ACOS,LOG,TAN,ATAN
 !
 !-----------------------------------------------------------------------
 !
@@ -1023,6 +1025,8 @@
 !
 !     OPTION FOR WIND MANAGEMENT
       OPTWIND = MOTINT(ADRESS(1,94))
+!     ATMOSPHERIC PRESSURE UNIT
+      PRESSURE_UNIT = MOTINT(ADRESS(1,61))
 !
 !     NUMBERS OF THE POINT TO CALIBRATE HIGH WATER (SCHEMATIC TIDES)
       ICALHWB = MOTINT(ADRESS(1,98))
@@ -1185,6 +1189,7 @@
       HAULIN    = MOTREA( ADRESS(2,26) )
       ROEAU     = MOTREA( ADRESS(2,27) )
       LAMBD0    = MOTREA( ADRESS(2,28) )
+      PHI0      = MOTREA( ADRESS(2,48) )
       SB        = MOTREA( ADRESS(2,29) )
       COTINI    = MOTREA( ADRESS(2,33) )
       HAUTIN    = MOTREA( ADRESS(2,34) )
@@ -1370,6 +1375,20 @@
           CALL PLANTE(1)
           STOP
         ENDIF
+
+        IF(PROTYP.EQ.3) THEN
+          PS4=ATAN(1.D0)
+          LONGIRAD=PHI0*PS4/45.D0
+          TAN2=TAN(LAMBD0*PS4/90.D0+PS4)
+          IF(NREJEX.EQ.NREJET.AND.NREJEY.EQ.NREJET) THEN
+            DO K=1,NREJET
+              XSCE(K)=R*(XSCE(K)*PS4/45.D0-LONGIRAD)
+              TAN1=TAN(YSCE(K)*PS4/90.D0+PS4)
+              YSCE(K)=R*(LOG(TAN1)-LOG(TAN2))
+            ENDDO
+          ENDIF
+        ENDIF
+
         IF(NREJTR.EQ.NTRAC*NREJET) THEN
           IF(NTRAC.GT.0.AND.IND_SED.EQ.0) THEN
             DO ITRAC=1,NTRAC
@@ -1530,7 +1549,6 @@
       NORD  = MOTREA( ADRESS(2,46) )
       ELDER(1) = MOTREA( ADRESS(2,47)     )
       ELDER(2) = MOTREA( ADRESS(2,47) + 1 )
-      PHI0     = MOTREA( ADRESS(2,48) )
 !     TRACER MASS CONSERVATION WANTS AGGLOT=AGGLOC
 !     AGGLOT   = MOTREA( ADRESS(2,49) )
       AGGLOT   = AGGLOC
@@ -1800,6 +1818,9 @@
       MAX_PREV = MOTLOG(ADRESS(3,66))
 !     VELOCITIES IN BINARY DATABASE 2 FOR TIDE
       VIT_IN_T2DBB2 = MOTLOG(ADRESS(3,67))
+!     ADAPT FINITE VOLUME TIME STEP TO GRAPHICAL PRINTOUTS
+      ADAPT_DT_TO_LEOPRD = MOTLOG(ADRESS(3,21))
+
 !
       IF(.NOT.DEFZON) NZONE=0
 !
@@ -2079,6 +2100,8 @@
       CALL MAJUS(T2D_FILES(T2DHI1)%FMT)
       T2D_FILES(T2DHI2)%FMT = MOTCAR( ADRESS(4,109) )(1:8)
       CALL MAJUS(T2D_FILES(T2DHI2)%FMT)
+!     INTERPOLATION METHOD FOR THE TIME SERIES
+      INTERPM = MOTINT(ADRESS(1,122))
 !
 !    ===========================================================
 !
@@ -3424,6 +3447,14 @@
      &           // 'IN THE ASCII ATMOSPHERIC DATA FILE'
       ENDIF
 !
+!-----------------------------------------------------------------------
+!     IF COUPLING WITH TOMAWAC WE CAN NOT HAVE VARIABLE TIME-STEP
+      IF(DTVARI.AND.INCLUS(COUPLING,'TOMAWAC')) THEN
+        WRITE(LU,*) 'VARIABLE TIME-STEP IS NOT ALLOWED '//
+     &              'WITH COUPLING WITH TOMAWAC'
+        CALL PLANTE(1)
+        STOP
+      ENDIF
 !-----------------------------------------------------------------------
 !
 !  WRITES OUT THE TITLE
