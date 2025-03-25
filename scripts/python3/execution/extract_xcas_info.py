@@ -4,6 +4,8 @@
 
 import xml.etree.ElementTree as ET
 import os
+import shutil
+from pathlib import Path
 
 def find_xml_value(root, pathnode):
     """
@@ -91,5 +93,34 @@ def extract_mct_files_to_txt(xml_file, output_file):
                 fw.write(file + '\n')
     print('         listing: \n\t\t' + \
           '\n\t\t'.join(f"{item}: {MCT_files[item]}" for item in MCT_files))
+    return MCT_files
 
-
+def copy_mct_files_to_folder(mct_files_dict, source_dir, target_dir):
+    """
+    @brief Copies all MCT files listed in the dictionary to a target folder.
+    
+    @param mct_files_dict (dict): Dictionary containing file lists (output from extract_mct_files_to_txt)
+    @param source_dir (string): Directory where the source files are located
+    @param target_dir (string): Target directory where files should be copied
+    """
+    
+    copied_files = []
+    
+    # Iterate through all file types in the dictionary
+    for file_type, file_list in mct_files_dict.items():
+        for filename in file_list:
+            # Build full source and target paths
+            source_path = os.path.join(source_dir, filename)
+            target_path = os.path.join(target_dir, filename)
+            
+            try:
+                # Copy the file
+                shutil.copy2(source_path, target_path)
+                copied_files.append(filename)
+                print(f"Copied: {filename} to {target_dir}")
+            except FileNotFoundError:
+                print(f"Warning: File not found - {source_path}")
+            except Exception as e:
+                print(f"Error copying {filename}: {str(e)}")
+    
+    return 

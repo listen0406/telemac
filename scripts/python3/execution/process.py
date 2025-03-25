@@ -11,7 +11,8 @@ from utils.files import (get_file_content, is_newer, put_file_content,
                          symlink_file)
 from utils.messages import Messages
 
-from execution.extract_xcas_info import extract_mct_files_to_txt
+from execution.extract_xcas_info import (extract_mct_files_to_txt
+                                         ,copy_mct_files_to_folder)
 
 
 def check_para_tilling(in_tile, in_node, in_size, ncruns, cas_ncsize):
@@ -242,11 +243,13 @@ def process_lit(cas, cas_dir, ncsize, tmp_dir, use_link):
                   ' -> '+'generating: input file list for MASCARET')
             parent_dir = path.dirname(file_name)
             output_file_path = path.join(tmp_dir, 'FichierMascaret.txt')
-            extract_mct_files_to_txt(file_name, output_file_path)
+            MCT_files = extract_mct_files_to_txt(file_name, output_file_path)
+            # ~~> Copy all Mascaret files into the temporary folder 
+            copy_mct_files_to_folder(MCT_files, parent_dir, tmp_dir)
         
     if xcpt != []:
         raise TelemacException(xcpt)  # raise full report
-    return
+    return 
 
 
 def process_ecr(cas, cas_dir, sortiefile, ncsize):
