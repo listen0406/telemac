@@ -61,7 +61,7 @@
 !     FOR EROSION FLUX FROM V6P0 ON
 !     ****************************************************
 !
-      CALL OS('X=CY    ', X=T1, Y=TOBCW_MEAN, C=1.D0/XMVE)
+      CALL OS('X=CYZ    ', X=T1, Y=TOBCW_MEAN,Z=MU, C=1.D0/XMVE)
 !     TOB assumed >=0, otherwise mistake elsewhere...
       CALL OS('X=SQR(Y)', X=T1, Y=T1)
 
