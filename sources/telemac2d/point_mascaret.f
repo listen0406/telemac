@@ -138,8 +138,7 @@
      &            T0, 
      &            T0+Modele%DT,
      &            Modele%DT, 
-     &            IMPRESSION,
-     &      )
+     &            IMPRESSION)
             WRITE(*,*) "PERFORM MASCARET CALCULATION - TIME: ",T0
             T0 = T0 + Modele%DT
         ENDDO

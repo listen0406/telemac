@@ -5,7 +5,6 @@
 import xml.etree.ElementTree as ET
 import os
 import shutil
-from pathlib import Path
 
 def find_xml_value(root, pathnode):
     """
@@ -91,8 +90,7 @@ def extract_mct_files_to_txt(xml_file, output_file):
                 elif os.path.splitext(file)[1] == ".lis":
                     file = file[:-4] + '.listing'
                 fw.write(file + '\n')
-    print('         listing: \n\t\t' + \
-          '\n\t\t'.join(f"{item}: {MCT_files[item]}" for item in MCT_files))
+
     return MCT_files
 
 def copy_mct_files_to_folder(mct_files_dict, source_dir, target_dir):
@@ -117,7 +115,8 @@ def copy_mct_files_to_folder(mct_files_dict, source_dir, target_dir):
                 # Copy the file
                 shutil.copy2(source_path, target_path)
                 copied_files.append(filename)
-                print(f"Copied: {filename} to {target_dir}")
+                print('         copying: ' + os.path.basename(filename) + \
+                      ' -> ' + target_dir)
             except FileNotFoundError:
                 print(f"Warning: File not found - {source_path}")
             except Exception as e:
