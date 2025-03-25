@@ -110,6 +110,11 @@ def copy_mct_files_to_folder(mct_files_dict, source_dir, target_dir):
             # Build full source and target paths
             source_path = os.path.join(source_dir, filename)
             target_path = os.path.join(target_dir, filename)
+
+            # Skip result and listing files
+            skip_filetypes = [".opt", ".rub", ".lis"]
+            if os.path.splitext(filename)[1] in skip_filetypes:
+                continue
             
             try:
                 # Copy the file
