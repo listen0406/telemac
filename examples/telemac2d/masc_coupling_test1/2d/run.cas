@@ -1,0 +1,50 @@
+/------------------------------------------------------------------/
+/			COMPUTATION_ENVIRONMENT
+/------------------------------------------------------------------/
+GEOMETRY FILE =
+'geo_siphon.slf'
+BOUNDARY CONDITIONS FILE =
+'geo_siphon.cli'
+VARIABLES FOR GRAPHIC PRINTOUTS = 'S,H,B,U,V'
+MASS-BALANCE = YES
+/------------------------------------------------------------------/
+/			HYDRO
+/------------------------------------------------------------------/
+LAW OF BOTTOM FRICTION = 4
+FRICTION COEFFICIENT = 0.03
+/------------------------------------------------------------------/
+/			NUMERICAL_PARAMETERS
+/------------------------------------------------------------------/
+TREATMENT OF NEGATIVE DEPTHS = 2
+FREE SURFACE GRADIENT COMPATIBILITY = 0.9
+IMPLICITATION FOR DEPTH    = 1.
+IMPLICITATION FOR VELOCITY = 1.
+MASS-LUMPING ON H          = 1.
+SUPG OPTION = 0;0
+SOLVER ACCURACY = 0.001
+MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 5000
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 10000
+CONTINUITY CORRECTION = YES
+IMPLICITATION FOR DEPTH = 1.0
+IMPLICITATION FOR VELOCITY = 1.0
+TIDAL FLATS = YES
+DEPTH IN FRICTION TERMS = 2
+
+/------------------------------------------------------------------/
+/			GENERAL_PARAMETERS
+/------------------------------------------------------------------/
+INITIAL CONDITIONS = 'ZERO DEPTH'
+
+RESULTS FILE =
+'result.slf'
+TIME STEP = 1
+
+
+NUMBER OF TIME STEPS = 3600
+GRAPHIC PRINTOUT PERIOD = 60
+LISTING PRINTOUT PERIOD = 60
+SOLVER =1
+/------------------------------------------------------------------/
+/			TURBULENCE
+/------------------------------------------------------------------/
+&ETA
