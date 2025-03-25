@@ -89,6 +89,7 @@ def extract_mct_files_to_txt(xml_file, output_file):
                 elif os.path.splitext(file)[1] == ".lis":
                     file = file[:-4] + '.listing'
                 fw.write(file + '\n')
-    print('         listing: ' + MCT_files)
+    print('         listing: \n\t\t' + \
+          '\n\t\t'.join(f"{item}: {MCT_files[item]}" for item in MCT_files))
 
 

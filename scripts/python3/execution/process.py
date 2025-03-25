@@ -11,7 +11,7 @@ from utils.files import (get_file_content, is_newer, put_file_content,
                          symlink_file)
 from utils.messages import Messages
 
-from extract_xcas_info import extract_mct_files_to_txt
+from execution.extract_xcas_info import extract_mct_files_to_txt
 
 
 def check_para_tilling(in_tile, in_node, in_size, ncruns, cas_ncsize):
@@ -236,13 +236,13 @@ def process_lit(cas, cas_dir, ncsize, tmp_dir, use_link):
                   ' -> '+hide_root(tmp_file_name))
             shutil.copyfile(path.join(getcwd(), file_name), tmp_file_name)
         # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        # ~~> Read Mascaret xcas file and generate the input files list 
-        if submit[2] == 'T2DMCX':
+        # ~~> Read Mascaret xcas file and generate the input files list
+        if submit[1] == 'T2DMCX':
             print('         reading: ' + path.basename(file_name) +
                   ' -> '+'generating: input file list for MASCARET')
             parent_dir = path.dirname(file_name)
-            output_file_path = path.join(parent_dir, 'FichierMascaret.txt')
-            extract_mct_files_to_txt(path.basename(file_name), output_file_path)
+            output_file_path = path.join(tmp_dir, 'FichierMascaret.txt')
+            extract_mct_files_to_txt(file_name, output_file_path)
         
     if xcpt != []:
         raise TelemacException(xcpt)  # raise full report

@@ -162,6 +162,10 @@ class Study():
                                      'Missing coupling steering file for '
                                      + code + ': ' +
                                      cas_name_cpl)
+            # ~~> skip reading mascaret xcas file from telemac2d，
+            #let MASCARET read it when coupling
+            if code == 'mascaret':
+                continue 
 
             # ~~ Read the coupled CAS File ~~~~~~~~~~~~~~~~~~~~~~~~~
             dico_file_plage = path.join(self.cfg['MODULES'][code]['path'],
