@@ -1,6 +1,6 @@
-!                   *********************
-                    SUBROUTINE  INTERSECT
-!                   *********************
+!                   *************************
+                    SUBROUTINE  INTERSECT_T2D
+!                   *************************
 !
      &(AAX,AAY,AAC,BBX,BBY,BBC,X_S,Y_S,INFO)
 !
@@ -55,4 +55,4 @@
 !---------------------------------------------------------------------
 !
       RETURN
-      END SUBROUTINE INTERSECT
+      END SUBROUTINE INTERSECT_T2D

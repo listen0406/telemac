@@ -59,6 +59,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       WRITE(*,*) ""
+      WRITE(*,*) "---------------------------------------------"
       WRITE(*,*) "RUNNING POINT_MASCARET ..."
       IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
 !     __________________________________________________________________
@@ -118,7 +119,7 @@
         WRITE(*,*) 'Model.InitTime:      ',  Modele%TempsInitial
         WRITE(*,*) 'Model.MaxNbTimeStep: ',  Modele%NbPasTemps
         WRITE(*,*) 'Model.DT:            ',  Modele%DT
-      !   WRITE(*,*) 'Model.X(2):          ',  Modele%X(2)
+        WRITE(*,*) 'Model.X(2):          ',  Modele%X(2)
 
         WRITE(*,*) 'State.SimulPhase:    ',  Etat%phaseSimulation
         WRITE(*,*) 'State.PreviousTime:  ',  Etat%tempsPrecedent
@@ -135,9 +136,10 @@
      &     IMPRESSION)
 !
 !     - PERFORM MASCARET CALCULATION
+        WRITE(*,*) "PERFORM MASCARET CALCULATION..."
         T0 = Modele%TempsInitial
         DO I=1,Modele%NbPasTemps
-            WRITE(*,*) "PERFORM MASCARET CALCULATION - TIME: ",T0
+            WRITE(*,*) " - TIME: ",T0,'~',T0+Modele%DT
             CALL CALCUL_MASCARET(
      &            MCTERR, 
      &            MCTIDY, 
@@ -147,6 +149,8 @@
      &            IMPRESSION)
             T0 = T0 + Modele%DT
         ENDDO
+        WRITE(*,*) "MASCARET CALCULATION DONE"
+        WRITE(*,*) "---------------------------------------------"
       
       ENDIF
 
