@@ -117,8 +117,12 @@
             ENDIF
 !
 !           FINAL BALANCE OF TRACER
-            MASSOU(ITRAC) = MASSOU(ITRAC) + DT*SMTR%ADR(ITRAC)%P%R(I)
+            IF(NCSIZE.GT.1) THEN
+              MASSOU(ITRAC) = MASSOU(ITRAC) + DT*SMTR%ADR(ITRAC)%P%R(I)
      &                      * MESH%IFAC%I(I)
+            ELSE
+              MASSOU(ITRAC) = MASSOU(ITRAC) + DT*SMTR%ADR(ITRAC)%P%R(I)
+            ENDIF
           ENDDO
 !
           IF(INCLUS(COUPLING,'GAIA').AND.
