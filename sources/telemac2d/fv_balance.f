@@ -118,6 +118,7 @@
 !
 !           FINAL BALANCE OF TRACER
             MASSOU(ITRAC) = MASSOU(ITRAC) + DT*SMTR%ADR(ITRAC)%P%R(I)
+     &                      * MESH%IFAC%I(I)
           ENDDO
 !
           IF(INCLUS(COUPLING,'GAIA').AND.
