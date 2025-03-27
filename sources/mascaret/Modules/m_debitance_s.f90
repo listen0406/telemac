@@ -104,7 +104,7 @@ module M_DEBITANCE_S
       !----------------------------------------------------
       case(LOI_FROTTEMENT_BAZIN)
 
-         chezy = 45._DOUBLE / ( 1._DOUBLE + CF1 / RH1 )
+         chezy = 87._DOUBLE / ( 1._DOUBLE + CF1 / RH1**W12 )
 
    end select
 
