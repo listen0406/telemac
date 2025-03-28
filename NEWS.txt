@@ -1,6 +1,8 @@
 Latest changes
 ==============
 TELEMAC-2D: Fix mass balance issue with finite volumes and tracer
+Initialization of MASSOU variable with finite volumes
+Computation of tracer mass balance corrected for parallel runs
 
 MASCARET: Fix Bazin's friction Law
 
