@@ -1,8 +1,13 @@
 Latest changes
 ==============
+
 TELEMAC-2D: Fix mass balance issue with finite volumes and tracer
 Initialization of MASSOU for finite volumes kernel
 Correction of mass balance computation for parellel runs
+
+PYTHON: TelemacFile.print_info now correctly displays the number of interface
+points if any, as well as the number of boundary points and elements regardless
+of the presence or not of a boundary conditions file.
 
 MASCARET: Fix Bazin's friction Law
 
@@ -21,10 +26,6 @@ TELEMAC-2D: Improvements of the friction laws of telemac2d
 TELEMAC-3D: New keywords SIGMA DISTRIBUTION OF PLANES and
 PRESCRIBED ELEVATION OF PLANES to set vertical planes directly in the steering
 file
-
-PYTHON: TelemacFile.print_info now correctly displays the number of interface
-points if any, as well as the number of boundary points and elements regardless
-of the presence or not of a boundary conditions file.
 
 TOMAWAC: fix time series for wave directions
 
