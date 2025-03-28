@@ -1,5 +1,7 @@
 Latest changes
 ==============
+TELEMAC-2D: Fix mass balance issue with finite volumes and tracer
+
 MASCARET: Fix Bazin's friction Law
 
 KHIONE: Addition of a new formula to compute under ice cover friction
