@@ -426,11 +426,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         Returns the number of boundary elements
         """
         if self._nelebd is None:
-            if self.boundary_file is not None:
-                self._nelebd = self.get_bnd_npoin()
-            else:
-                raise TelemacException(
-                    "Can not read nelebd no boundary file was given")
+            self._nelebd = self.get_bnd_nelem()
 
         return self._nelebd
 
@@ -2084,22 +2080,17 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         if self.nptir == 0:
             print("  - No parallel information")
         else:
-            print("  - Number of interface points: {}".format(self.nptfr))
+            print("  - Number of interface points: {}".format(self.nptir))
             print("  - Local ot Global numbering {}".format(self.knolg))
 
         print()
         print("~> Boundary info")
         print()
-        if self.boundary_file is None:
-            print("  - No boundary file given")
-        else:
-            print("  - Boundary element type: {}"
-                  .format(elem2str(self.typ_bnd_elem)))
-
-            print("  - Number of bnd points: {}".format(self.nptfr))
-            print("  - Number of bnd elements: {}".format(self.nelebd))
-
-            # TODO: display stuff on boundary values ?
+        print("  - Number of boundary points: {}".format(self.nptfr))
+        print(
+            "  - Boundary element type: {}".format(elem2str(self.typ_bnd_elem))
+        )
+        print("  - Number of boundary elements: {}".format(self.nelebd))
 
         print()
         print("~> Data info")
