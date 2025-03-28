@@ -1368,6 +1368,7 @@
             FLUTENT = 0.D0
             IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BILANT1'
             DO ITRAC=1,NTRAC
+            MASSOU(ITRAC) = 0.D0
             CALL BILANT1(H,UCONV,VCONV,HPROP,T3,T4,T5,T6,
      &                   LT,TOTAL_ITER,ENTET,MASKTR,
      &                   T%ADR(ITRAC)%P,TN%ADR(ITRAC)%P,TETAT,
