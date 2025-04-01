@@ -310,39 +310,12 @@ subroutine PLANMA         ( &
       return
    end if
 
-   if(.not.associated(SectionPlan%SD1)) allocate( SectionPlan%SD1(size( X )-1,nb_pas) , STAT = retour )
-   if( retour /= 0 ) then
-      Erreur%Numero = 5
-      Erreur%ft     = err_5
-      Erreur%ft_c   = err_5c
-      call TRAITER_ERREUR( Erreur , 'SectionPlan%SD1' )
-      return
-   end if
-
-   if(.not.associated(SectionPlan%SD2)) allocate( SectionPlan%SD2(size( X )-1,nb_pas) , STAT = retour )
-   if( retour /= 0 ) then
-      Erreur%Numero = 5
-      Erreur%ft     = err_5
-      Erreur%ft_c   = err_5c
-      call TRAITER_ERREUR (Erreur, 'SectionPlan%SD2')
-      return
-   end if
-
    if(.not.associated(SectionPlan%PRESSD)) allocate( SectionPlan%PRESSD(size( X )-1,nb_pas) , STAT = retour )
    if( retour /= 0 ) then
       Erreur%Numero = 5
       Erreur%ft     = err_5
       Erreur%ft_c   = err_5c
       call TRAITER_ERREUR( Erreur , 'SectionPlan%PRESSD' )
-      return
-   end if
-
-   if(.not.associated(SectionPlan%BD)) allocate( SectionPlan%BD(size( X )-1,nb_pas) , STAT = retour )
-   if( retour /= 0 ) then
-      Erreur%Numero = 5
-      Erreur%ft     = err_5
-      Erreur%ft_c   = err_5c
-      call TRAITER_ERREUR( Erreur , 'SectionPlan%BD' )
       return
    end if
 
@@ -386,7 +359,7 @@ subroutine PLANMA         ( &
            ! b) MAJEURE
            surface_gauche = ProfilPlan%S2(profil_gauche,ipas)
            surface_droite = ProfilPlan%S2(profil_droit ,ipas)
-           SectionPLan%S2(isec,ipas) = surface_gauche + ( surface_droite - surface_gauche ) * XDT(isec)
+           SectionPlan%S2(isec,ipas) = surface_gauche + ( surface_droite - surface_gauche ) * XDT(isec)
            ! c) TOTALE
            SectionPlan%S(isec,ipas) = SectionPlan%S1(isec,ipas) + SectionPlan%S2(isec,ipas)
            ! d) ZONE DE STOCKAGE
@@ -558,16 +531,9 @@ subroutine PLANMA         ( &
            boucle3_pas_de_planim : do ipas = 1 , NbPas
               ! 1 ) CALCUL DE LA SECTION MOUILLEE
               ! ---------------------------------
-              ! a ) MINEURE
-              SectionPlan%SD1(isec,ipas) = ( SectionPlan%S1(isec,ipas) + SectionPlan%S1(isec+1,ipas)) / 2._DOUBLE
-              ! b ) MAJEURE
-              SectionPlan%SD2(isec,ipas) = ( SectionPlan%S2(isec,ipas) + SectionPlan%S2(isec+1,ipas)) / 2._DOUBLE
               ! c ) TOTALE
               SectionPlan%SD(isec,ipas)  = ( SectionPlan%S (isec,ipas) + SectionPlan%S (isec+1,ipas)) / 2._DOUBLE
-              ! 2 ) CALCUL DE LA LARGEUR AU MIROIR
-              ! ----------------------------------
-              SectionPLan%BD(isec,ipas)  = ( SectionPlan%B (isec,ipas) + SectionPlan%B (isec+1,ipas)) / 2._DOUBLE
-              ! 3 ) CALCUL DE LA DEBITANCE
+              ! 2 ) CALCUL DE LA DEBITANCE
               ! --------------------------
               SectionPlan%DEBD(isec,ipas) = (SectionPlan%DEB(isec,ipas) + SectionPlan%DEB(isec+1,ipas) ) / 2._DOUBLE
               ! 4 ) CALCUL DE LA PRESSION
@@ -575,7 +541,7 @@ subroutine PLANMA         ( &
               if( ipas == 1 ) then
                  SectionPlan%PRESSD(isec,ipas) = 0._DOUBLE
               else
-                 SectionPlan%PRESSD(isec,ipas) = SectionPLan%PRESSD(isec,ipas-1) + &
+                 SectionPlan%PRESSD(isec,ipas) = SectionPlan%PRESSD(isec,ipas-1) + &
                  GPES*( SectionPlan%SD(isec,ipas-1) +             &
                  SectionPlan%SD(isec,ipas) ) *        &
                  DZD(isec) / 2._DOUBLE
