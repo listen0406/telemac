@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+Python: fix several bugs when using manip_cas.py script to check steering files
+and time consistence with input files
+
 HERMES: read boundary information in MED files regardless of the presence or
 not of a boundary conditions file
 
