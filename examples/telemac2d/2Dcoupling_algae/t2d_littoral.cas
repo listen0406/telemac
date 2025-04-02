@@ -1,6 +1,6 @@
 /-----------------------------------------------------------------------/
 FORTRAN FILE                     : './user_fortran'
-BOUNDARY CONDITIONS FILE         : './geoT3D_littoral.cli'
+BOUNDARY CONDITIONS FILE         : './geo_littoral.cli'
 GEOMETRY FILE                    : './geo_littoral.slf'
 RESULTS FILE                     : './res_littoral.slf'
 FORMATTED RESULTS FILE           : './polygon_particles.txt'
