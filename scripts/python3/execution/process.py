@@ -461,6 +461,23 @@ def process_ecr(cas, cas_dir, sortiefile, ncsize):
                     continue
                 shutil.move(tmp_file_name, file_name)
                 print('        moving: ' + path.basename(file_name))
+        # MASCARET MODULE
+        if submit[1] == 'T2DMCX':
+            file_name = cas.values[key]
+            # in the working directory (where there are temporary files)
+            with open("FichierMascaret.txt",'r') as fr:
+                lines = fr.readlines()
+            out_files = ["FichierMascaret.txt"]
+            for line in lines:
+                line = line.strip()
+                if path.splitext(line)[1] in ['.res','.listing']:
+                    out_files.append(line)
+            mascaret_dir = path.dirname(path.join(cas_dir,file_name))
+            for tmp_file in out_files:
+                shutil.move(tmp_file, path.join(mascaret_dir,tmp_file))
+                print('        moving: ' + tmp_file)
+
+
 
     # ~~~ copy the sortie file(s) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     sortiefiles = []

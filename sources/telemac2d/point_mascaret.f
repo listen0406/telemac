@@ -120,12 +120,14 @@
         WRITE(*,*) 'Model.MaxNbTimeStep: ',  Modele%NbPasTemps
         WRITE(*,*) 'Model.DT:            ',  Modele%DT
         WRITE(*,*) 'Model.X(2):          ',  Modele%X(2)
+        WRITE(*,*) 'Model.StopCriteria:  ',  Modele%CritereArret
+        WRITE(*,*) 'Model.MaxCompTime:   ',  Modele%TempsMaximum
 
         WRITE(*,*) 'State.SimulPhase:    ',  Etat%phaseSimulation
         WRITE(*,*) 'State.PreviousTime:  ',  Etat%tempsPrecedent
         WRITE(*,*) 'State.TimeStepNum:   ',  Etat%numPasTps
         !flux from the ROE solver (MASCARET kernel)
-      !   WRITE(*,*) 'State.FLUX(1,1): ',    Etat%FLUX(1,1) 
+      !   WRITE(*,*) 'State.FLUX(1,1):     ',  Etat%FLUX(1,1) 
 !
 !     - INITIALIZE MODEL ETAT OF MASCARET
         WRITE(*,*) "INITIALIZE MODEL ETAT OF MASCARET ..."
@@ -136,20 +138,40 @@
      &     IMPRESSION)
 !
 !     - PERFORM MASCARET CALCULATION
+!     - INITIALISATION
         WRITE(*,*) "PERFORM MASCARET CALCULATION..."
         T0 = Modele%TempsInitial
-        DO I=1,Modele%NbPasTemps
-            WRITE(*,*) " - TIME: ",T0,'~',T0+Modele%DT
-            CALL CALCUL_MASCARET(
+        I  = 1
+!     - LOOP
+ 1000   WRITE(*,*) " - TIME: ",T0,'~',T0+Modele%DT
+        CALL CALCUL_MASCARET(
      &            MCTERR, 
      &            MCTIDY, 
      &            T0, 
      &            T0+Modele%DT,
      &            Modele%DT, 
      &            IMPRESSION)
-            T0 = T0 + Modele%DT
-        ENDDO
-        WRITE(*,*) "MASCARET CALCULATION DONE"
+        T0 = T0 + Modele%DT
+        I  = I  + 1
+!     - END CONDITION JUDGEMENT
+        IF (Modele%CritereArret .EQ. 1) THEN
+            IF (T0 .GT. Modele%TempsMaximum) THEN
+                  GOTO 2000
+            ELSE
+                  GOTO 1000
+            ENDIF
+        ELSEIF (Modele%CritereArret .EQ. 2) THEN
+            IF (I .GT. Modele%NbPasTemps) THEN
+                  GOTO 2000
+            ELSE
+                  GOTO 1000
+            ENDIF
+        ELSE
+            WRITE(*,*) "WRONG NUMBER OF END CONDITION IN MASCARET XCAS"
+            CALL PLANTE(1)
+        ENDIF
+!     - END OF LOOP
+ 2000   WRITE(*,*) "MASCARET CALCULATION DONE"
         WRITE(*,*) "---------------------------------------------"
       
       ENDIF
