@@ -2250,7 +2250,6 @@
 !
 #if defined (HAVE_MED)
       INTEGER :: MY_ID
-      INTEGER(KIND=KMED_INT) :: TYPE_ELEM_MED
 !
 !-----------------------------------------------------------------------
 !
@@ -2259,15 +2258,6 @@
       IF(IERR.NE.0) THEN
         ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
      &       'GET_BND_NELEM_MED:GET_OBJ'
-        RETURN
-      ENDIF
-!
-!     CONVERTS TYPE OF ELEMENTS
-      CALL CONVERT_ELEM_TYPE(TYPE_ELEM, TYPE_ELEM_MED, IERR)
-      IF(IERR.NE.0) THEN
-        ERROR_MESSAGE = 'ERROR IN '//
-     &       TRIM(MY_OBJ_TAB(MY_ID)%FILE_NAME)//': '//
-     &       'GET_BND_NELEM_MED:CONVERT_ELEM_TYPE'
         RETURN
       ENDIF
 !
@@ -5319,7 +5309,7 @@
      &         'ALLOCATING IDENTIFY_BND_ELMT:IS_BND'
           RETURN
         ENDIF
-
+!
         IF(NELEM.NE.0) THEN
 !
 !         READ THE FAMILY NUMBER FOR EACH ELEMENT
@@ -5438,20 +5428,27 @@
           ENDDO
           DEALLOCATE(GRP_NAME)
         ENDDO
+!
         IF(NELEM.NE.0) THEN
-          ! Looping on all element and checking if their family is in
-          ! bnd_fam
-          DO I=1,NELEM
-            MY_OBJ_TAB(MY_ID)%IS_BND(I) = .FALSE.
-            DO IFAM=1,NB_FAMILY
-              IF(NUM_FAMILY(I).EQ.
-     &           MY_OBJ_TAB(MY_ID)%BND_FAM(INT(IFAM),1)) THEN
-                MY_OBJ_TAB(MY_ID)%IS_BND(I) =
-     &                MY_OBJ_TAB(MY_ID)%BND_FAM(INT(IFAM),2).NE.0
-                EXIT
-              ENDIF
+          IF(MY_OBJ_TAB(MY_ID)%NBND_GRP.NE.0) THEN
+            ! Looping on all element and checking if their family is in
+            ! bnd_fam
+            MY_OBJ_TAB(MY_ID)%IS_BND(:) = .FALSE.
+            DO I=1,NELEM
+              DO IFAM=1,NB_FAMILY
+                IF(NUM_FAMILY(I).EQ.
+     &             MY_OBJ_TAB(MY_ID)%BND_FAM(INT(IFAM),1)) THEN
+                  MY_OBJ_TAB(MY_ID)%IS_BND(I) =
+     &              MY_OBJ_TAB(MY_ID)%BND_FAM(INT(IFAM),2).NE.0
+                  EXIT
+                ENDIF
+              ENDDO
             ENDDO
-          ENDDO
+          ELSE
+            ! No boundary conditions file has been provided, all
+            ! boundary elements are presumed valid
+            MY_OBJ_TAB(MY_ID)%IS_BND(:) = .TRUE.
+          ENDIF
           DEALLOCATE(NUM_FAMILY)
         ENDIF
       ENDIF
