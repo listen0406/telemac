@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+HERMES: read boundary information in MED files regardless of the presence or
+not of a boundary conditions file
+
 TELEMAC-2D: Fix mass balance issue with finite volumes and tracer
 Initialization of MASSOU for finite volumes kernel
 Correction of mass balance computation for parellel runs
