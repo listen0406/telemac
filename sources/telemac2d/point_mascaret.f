@@ -155,13 +155,13 @@
         I  = I  + 1
 !     - END CONDITION JUDGEMENT
         IF (Modele%CritereArret .EQ. 1) THEN
-            IF (T0 .GT. Modele%TempsMaximum) THEN
+            IF (T0 .GE. Modele%TempsMaximum) THEN
                   GOTO 2000
             ELSE
                   GOTO 1000
             ENDIF
         ELSEIF (Modele%CritereArret .EQ. 2) THEN
-            IF (I .GT. Modele%NbPasTemps) THEN
+            IF (I .GE. Modele%NbPasTemps) THEN
                   GOTO 2000
             ELSE
                   GOTO 1000
