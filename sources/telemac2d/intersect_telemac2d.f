@@ -1,6 +1,6 @@
-!                   *************************
-                    SUBROUTINE  INTERSECT_T2D
-!                   *************************
+!                   *******************************
+                    SUBROUTINE  INTERSECT_TELEMAC2D
+!                   *******************************
 !
      &(AAX,AAY,AAC,BBX,BBY,BBC,X_S,Y_S,INFO)
 !
@@ -55,4 +55,4 @@
 !---------------------------------------------------------------------
 !
       RETURN
-      END SUBROUTINE INTERSECT_T2D
+      END SUBROUTINE INTERSECT_TELEMAC2D

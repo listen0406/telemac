@@ -86,7 +86,8 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE BILAN(MESH,H,WORK,AT,DT,LT,NIT,INFO,MASSES,
+        SUBROUTINE BILAN_TELEMAC2D
+     & (MESH,H,WORK,AT,DT,LT,NIT,INFO,MASSES,
      &  MSK,MASKEL,EQUA,POROSS,OPTBAN,NPTFR,FLBOR,FLUX_BOUNDARIES,
      &  NUMLIQ,NFRLIQ,GAMMA)
         USE BIEF_DEF
@@ -881,7 +882,7 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE FLUSRC
+        SUBROUTINE FLUSRC_TELEMAC2D
      &(IEL1,IEL2,ISEGIN,VNOIN,W,HDZ1,HDZ2,HDXZ1,HDYZ1,HDXZ2,HDYZ2,EPS)
       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NSEG
       IMPLICIT NONE

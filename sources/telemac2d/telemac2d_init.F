@@ -1389,10 +1389,10 @@
         CALL VECTOR(FLBOR,'=','FLUBDF          ',IELBOR(IELMH,1),
      &              1.D0,HPROP,S,S,U,V,S,
      &              MESH,.TRUE.,MASK%ADR(8)%P)
-        CALL BILAN(MESH,H,T1,AT,DT,LT,TOTAL_ITER,ENTET,
-     &             MASSES,MSK,MASKEL,EQUA,TE5,OPTBAN,
-     &             MESH%NPTFR,FLBOR,
-     &             FLUX_BOUNDARIES,NUMLIQ%I,NFRLIQ,GAMMA)
+        CALL BILAN_TELEMAC2D(MESH,H,T1,AT,DT,LT,TOTAL_ITER,ENTET,
+     &                       MASSES,MSK,MASKEL,EQUA,TE5,OPTBAN,
+     &                       MESH%NPTFR,FLBOR,
+     &                       FLUX_BOUNDARIES,NUMLIQ%I,NFRLIQ,GAMMA)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BILAN'
 !
         IF(NTRAC.GT.0) THEN

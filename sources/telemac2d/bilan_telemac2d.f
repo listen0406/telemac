@@ -1,6 +1,6 @@
-!                   ****************
-                    SUBROUTINE BILAN
-!                   ****************
+!                   **************************
+                    SUBROUTINE BILAN_TELEMAC2D
+!                   **************************
 !
      &(MESH,H,WORK,AT,DT,LT,NIT,INFO,MASSES,MSK,MASKEL,EQUA,POROSS,
      & OPTBAN,NPTFR,FLBOR,FLUX_BOUNDARIES,NUMLIQ,NFRLIQ,GAMMA)
@@ -70,7 +70,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE INTERFACE_TELEMAC2D, EX_BILAN => BILAN
+      USE INTERFACE_TELEMAC2D, EX_BILAN_TELEMAC2D => BILAN_TELEMAC2D
       USE DECLARATIONS_TELEMAC2D, ONLY : FLUX1_OLD,MASSE0,MASSE1,
      &                                   MASSE2,MASENT,MASSET,
      &                                   FLUXN_OLD
