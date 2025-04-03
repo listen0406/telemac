@@ -240,9 +240,13 @@ Subroutine Sedimento (  &
       ! Off-centering scheme based on Froude number using interface stresses from hydraulic solver
       F2 = V2 / (Gpes * Rh) ! Froude squared
       if (F2 > W1) then ! super-critical, off-center right
-        TaE =  Rho * Gpes * FrottFlux(i+1) * (SurfMouil(i) /PerimMouil(i) + SurfMouil(i+1) /PerimMouil(i+1) )/W2
+        Rh = max((SurfMouil(i) /PerimMouil(i) + SurfMouil(i+1) /PerimMouil(i+1) )/W2, EPS8)
+        Rh13 = Rh**(1._DOUBLE/3._DOUBLE)
+        TaE =  Rho * Gpes *  (FrottFlux(i) + FrottFlux(i+1))/W2 * Rh
       else ! sub-critical, off-center left
-        TaE =  Rho * Gpes * FrottFlux(i) * (SurfMouil(i) /PerimMouil(i) + SurfMouil(i-1) /PerimMouil(i-1) )/W2
+        Rh = max( (SurfMouil(i) /PerimMouil(i) + SurfMouil(i-1) /PerimMouil(i-1) )/W2, EPS8)
+        Rh13 = Rh**(1._DOUBLE/3._DOUBLE)
+        TaE =  Rho * Gpes * (FrottFlux(i-1) + FrottFlux(i))/W2 * Rh
       end if
     else
       ! Old unstable version: stress computation using Kt from the first layer and section average velocity
