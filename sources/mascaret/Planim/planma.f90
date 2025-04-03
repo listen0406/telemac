@@ -532,10 +532,10 @@ subroutine PLANMA         ( &
               ! 1 ) CALCUL DE LA SECTION MOUILLEE
               ! ---------------------------------
               ! c ) TOTALE
-              SectionPlan%SD(isec,ipas)  = ( SectionPlan%S (isec,ipas) + SectionPlan%S (isec+1,ipas)) / 2._DOUBLE
+              SectionPlan%SD(isec,ipas)  = SectionPlan%S (isec,ipas)
               ! 2 ) CALCUL DE LA DEBITANCE
               ! --------------------------
-              SectionPlan%DEBD(isec,ipas) = (SectionPlan%DEB(isec,ipas) + SectionPlan%DEB(isec+1,ipas) ) / 2._DOUBLE
+              SectionPlan%DEBD(isec,ipas) = SectionPlan%DEB(isec,ipas)
               ! 4 ) CALCUL DE LA PRESSION
               ! -------------------------
               if( ipas == 1 ) then
