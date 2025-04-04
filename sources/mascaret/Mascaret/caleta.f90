@@ -39,7 +39,6 @@ subroutine CALETA( &
                BETAN , &
                 COTR , &
                   DZ , &
-                 DZD , &
                 SGEO , &
                ALGEO , &
               PRGEOD , &
@@ -83,7 +82,6 @@ subroutine CALETA( &
 ! !  BETAN    ! TR !  D !                                              !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
 ! !  DZ       ! TR !  D ! PAS DE PLANIMETRAGE                          !
-! !  DZD      ! TR !  D ! PAS DE PLANIMETRAGE AUX INTERFACES           !
 ! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES                        !
 ! !  ALGEO    ! TR !  D ! LARGEUR PLANIMETREE                          !
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
@@ -129,8 +127,6 @@ subroutine CALETA( &
    integer     , dimension(:)  , intent(in)      :: JGNODE,JDNODE
    real(DOUBLE), dimension(:)  , intent(in)      :: FROUD,CNODE,BETAN
    real(DOUBLE), dimension(:)  , intent(in)      :: COTR,DZ
-   ! 1ere dimension IM1
-   real(DOUBLE), dimension(:)  , intent(in)      :: DZD
    ! 1ere dimension IM-1 , 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:), intent(in)      :: SGEO,ALGEO
    ! 1ere dimension IM1, 2nde dimension NMLARG
@@ -221,7 +217,7 @@ subroutine CALETA( &
       !
       ! INTERPOLATION DU TERME DE PRESSION
       ! ----------------------------------
-      PR = PRG + 0.5_DOUBLE * GPES * DZD(NINTER) * ( ( S * S - SG * SG ) / ( SD - SG ) )
+      PR = PRG + 0.5_DOUBLE * GPES * DZ(NINTER) * ( ( S * S - SG * SG ) / ( SD - SG ) )
       BETA = 1._DOUBLE
       if( CELGAU == 1 ) then
          INDIC = INDIC + 2
@@ -254,7 +250,7 @@ subroutine CALETA( &
       !
       ! INTERPOLATION DU TERME DE PRESSION
       ! ----------------------------------
-      PR = PRGEOD(NINTER,JG) + 0.5_DOUBLE * GPES * DZD(NINTER) * &
+      PR = PRGEOD(NINTER,JG) + 0.5_DOUBLE * GPES * DZ(NINTER) * &
            ( ( SNODE(NOEUD)**2 - SGEO(NINTER,JG)**2 ) / ( SGEO(NINTER,JD) - SGEO(NINTER,JG) ) )
 
    endif

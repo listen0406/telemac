@@ -40,7 +40,6 @@ subroutine RESOL( &
                 DEB , &
               SCUBE , &
                COTR , &
-                DZD , &
                  DZ , &
                  DT , &
                 DTI , &
@@ -95,7 +94,6 @@ subroutine RESOL( &
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
 ! !  DEB      ! TR !    !                                              !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
-! !  DZD      ! TR !    !                                              !
 ! !  DZ       ! TR !    !                                              !
 ! !  DT       !  R !  D ! PAS DE TEMPS                                 !
 ! !  HEPS     !  R !  D ! VALEUR MINIMALE DU TIRANT D'EAU              !
@@ -152,8 +150,6 @@ subroutine RESOL( &
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)    :: COTR
    real(DOUBLE), dimension(:)    , intent(in)    :: PCSing
-   ! 1ere dimension IM-1
-   real(DOUBLE), dimension(:)    , intent(in)    :: DZD
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)    :: DZ
    real(DOUBLE),                   intent(in)    :: DT,HEPS,SEPS
@@ -227,7 +223,6 @@ subroutine RESOL( &
                      DEB , &
                      SCUBE  , &
                      COTR   , &
-                     DZD    , &
                      DZ     , &
                      DT     , &
                      HEPS   , &

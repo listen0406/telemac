@@ -35,7 +35,6 @@ module M_PLANMA_I
                       X , & ! Abscisse des sections de calcul
                      DZ , & ! Caracteristiques des sections
                      XD , & ! Abscisse des interfaces
-                    DZD , & ! Pas de planimetrage d'une interface
                     XDT , & ! Position relative de la section/Profil
                     IDT , & ! Profil de donnees amont de la section
                 Connect , & ! Connectivite du reseau
@@ -101,7 +100,6 @@ module M_PLANMA_I
    real(DOUBLE), dimension(:)    , intent(in   ) :: X
    real (DOUBLE)  , dimension(:) , pointer       :: DZ
    real(DOUBLE), dimension(:)    , pointer       :: XD
-   real(DOUBLE), dimension(:)    , pointer       :: DZD
    real(DOUBLE), dimension(:)    , intent(in   ) :: XDT
    integer     , dimension(:)    , intent(in   ) :: IDT
    type(CONNECT_T)               , intent(in   ) :: Connect

@@ -46,7 +46,6 @@ module M_SOLVRO_I
               DEB_D , &
               SCUBE  , &
               COTR   , &
-              DZD    , &
               DZ     , &
               DT     , &
               HEPS   , &
@@ -92,7 +91,6 @@ module M_SOLVRO_I
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
 ! !  DEB_D    ! TR !    ! DEBITANCE AUX INTERFACES                     !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
-! !  DZD      ! TR !    !                                              !
 ! !  DZ       ! TR !    !                                              !
 ! !  DT       !  R !  D ! PAS DE TEMPS                                 !
 ! !  HEPS     !  R !    !                                              !
@@ -203,8 +201,6 @@ module M_SOLVRO_I
    real(DOUBLE), dimension(:,:)  , intent(in)    :: DEB_D
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)    :: COTR
-   ! 1ere dimension IM-1
-   real(DOUBLE), dimension(:)    , intent(in)    :: DZD
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)    :: DZ
    real(DOUBLE),                   intent(in)    :: DT

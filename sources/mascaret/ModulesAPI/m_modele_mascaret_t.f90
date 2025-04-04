@@ -141,7 +141,6 @@ Type MODELE_MASCARET_T
     character(LEN=255)                          :: TitreCas
     real(DOUBLE), dimension(:), pointer        :: DZ
     real(DOUBLE), dimension(:), pointer        :: XD
-    real(DOUBLE), dimension(:), pointer        :: DZD
     integer     , dimension(:), pointer        :: ProfDebBief
     integer     , dimension(:), pointer        :: ProfFinBief
     real(DOUBLE), dimension(:), pointer        :: absc_rel_ext_deb_bief
@@ -418,9 +417,6 @@ contains
         tabNomVar(i)         ="Model.XD"
         tabDescriptionVar(i) ="Abscissa of interfaces"
         i=i+1
-        tabNomVar(i)         ="Model.DZD"
-        tabDescriptionVar(i) ="Vertical discretisation of interfaces"
-        i=i+1
         tabNomVar(i)         ="Model.FirstCSReach"
         tabDescriptionVar(i) ="First cross section of a reach"
         i=i+1
@@ -655,9 +651,6 @@ contains
        else if ( index(NomVar, 'Model.Title') > 0) then
           TypeVar = 'STRING'
           dimVar                = 0
-       else if ( index(NomVar, 'Model.DZD') > 0) then
-          TypeVar = 'TABDOUBLE'
-          dimVar                = 1
        else if ( index(NomVar, 'Model.DZ') > 0) then
           TypeVar = 'TABDOUBLE'
           dimVar                = 1
@@ -1083,14 +1076,6 @@ contains
          taille3 = 0
       else if ( index(NomVar, 'Model.Title') > 0) then
          taille1 = 0
-         taille2 = 0
-         taille3 = 0
-      else if ( index(NomVar, 'Model.DZD') > 0) then
-         if (ASSOCIATED(Instance%DZD)) then
-            taille1 = size(Instance%DZD)
-         else
-            taille1 = 0
-         endif
          taille2 = 0
          taille3 = 0
       else if ( index(NomVar, 'Model.DZ') > 0) then
@@ -1684,26 +1669,8 @@ contains
               return
            endif
         endif
-      else if ( index(NomVar, 'Model.DZD') > 0) then
-        if (ASSOCIATED(Instance%DZD)) then
-           t1 = size(Instance%DZD)
-           if (t1 /= NewT1) then
-              DEALLOCATE(Instance%DZD, STAT=err)
-              if (err /= 0) then
-                 SET_TAILLE_VAR_MODELE_MASCARET = err
-                 MessageErreur = 'SET_TAILLE_VAR_MODELE_MASCARET : Unable to deallocate MODEL_MASCARET_T.DZD'
-                 return
-              endif
-           endif
-        endif
-        if (.not.ASSOCIATED(Instance%DZD) .OR. (t1 /= NewT1)) then
-           ALLOCATE(Instance%DZD(NewT1), STAT=err)
-           if (err /= 0) then
-              SET_TAILLE_VAR_MODELE_MASCARET = err
-              MessageErreur = 'SET_TAILLE_VAR_MODELE_MASCARET : Unable to allocate MODEL_MASCARET_T.DZD'
-              return
-           endif
-        endif
+
+
       else if ( index(NomVar, 'Model.DZ') > 0) then
         if (ASSOCIATED(Instance%DZ)) then
            t1 = size(Instance%DZ)
@@ -2618,8 +2585,6 @@ contains
          valeur = Instance%FroudeLim
       else if ( index(NomVar, 'Model.DZwave') > 0) then
          valeur = Instance%DZArriveeFront
-      else if ( index(NomVar, 'Model.DZD') > 0) then
-         valeur = Instance%DZD(index1)
       else if ( index(NomVar, 'Model.DZ') > 0) then
          valeur = Instance%DZ(index1)
       else if ( index(NomVar, 'Model.RelXFirstNdReach') > 0) then
@@ -3044,8 +3009,6 @@ contains
          Instance%FroudeLim = valeur
       else if ( index(NomVar,'Model.DZwave') > 0) then
          Instance%DZArriveeFront = valeur
-      else if ( index(NomVar,'Model.DZD') > 0) then
-            Instance%DZD(index1) = valeur
       else if ( index(NomVar,'Model.DZ') > 0) then
          Instance%DZ(index1) = valeur
       else if ( index(NomVar,'Model.RelXFirstNdReach') > 0) then
@@ -3581,18 +3544,6 @@ contains
           endif
       endif
       NULLIFY(Instance%XD)
-      if (ASSOCIATED(Instance%DZD)) then
-          taille = SIZE(Instance%DZD)
-          if (taille > 0) then
-              DEALLOCATE(Instance%DZD, STAT=err)
-              if (err /= 0) then
-                  DESALLOUE_MODELE_MASCARET = err
-                  MessageErreur = 'Unable to deallocate MODEL_MASCARET_T.DZD'
-                  return
-              endif
-          endif
-      endif
-      NULLIFY(Instance%DZD)
       if (ASSOCIATED(Instance%ProfDebBief)) then
           taille = SIZE(Instance%ProfDebBief)
           if (taille > 0) then
@@ -3993,7 +3944,6 @@ contains
       NULLIFY(Instance%IDT)
       NULLIFY(Instance%DZ)
       NULLIFY(Instance%XD)
-      NULLIFY(Instance%DZD)
       NULLIFY(Instance%ProfDebBief)
       NULLIFY(Instance%ProfFinBief)
       NULLIFY(Instance%absc_rel_ext_deb_bief)

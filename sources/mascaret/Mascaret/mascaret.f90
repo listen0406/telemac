@@ -41,7 +41,7 @@ subroutine MASCARET( &
                      ! Variables temporels
                      PhaseSimulation ,           &
                      Phase_post_imp ,            &
-                     DZ , DZD ,                  &
+                     DZ ,                        &
                      XD ,                        &
                      NbPas ,                     &
                      ! Planimetrage
@@ -203,7 +203,6 @@ subroutine MASCARET( &
    type(CONNECT_T), intent(in   ) :: CONNECT
    ! Planimetrage
    real(DOUBLE), dimension(:), intent(in   ) ::  DZ
-   real(DOUBLE), dimension(:), intent(in   ) ::  DZD
    integer                   , intent(in   ) ::  NbPas
    integer                   , intent(in   ) ::  Nb_sect
    ! 1ere dimension IM
@@ -915,8 +914,7 @@ subroutine MASCARET( &
           SectionPlan%DEB          , &
           SectionPlan%SCUBE        , &
           COTR                     , &
-          DZD                      , &
-          dz                       , &
+          DZ                       , &
           DT , DTI                 , &
           Icompt                   , &
           HEPS , SEPS              , &

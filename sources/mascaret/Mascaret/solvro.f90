@@ -37,7 +37,6 @@ subroutine SOLVRO(                   &
                             DEB_D , &
                              SCUBE , &
                               COTR , &
-                               DZD , &
                                 DZ , &
                                 DT , &
                               HEPS , &
@@ -87,7 +86,6 @@ subroutine SOLVRO(                   &
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
 ! !  DEB_D    ! TR !    ! DEBITANCE AUX INTERFACES                     !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
-! !  DZD      ! TR !    !                                              !
 ! !  DZ       ! TR !    !                                              !
 ! !  DT       !  R !  D ! PAS DE TEMPS                                 !
 ! !  HEPS     !  R !    !                                              !
@@ -202,8 +200,6 @@ subroutine SOLVRO(                   &
    real(DOUBLE), dimension(:,:)  , intent(in)        :: DEB_D
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)        :: COTR
-   ! 1ere dimension IM-1
-   real(DOUBLE), dimension(:)    , intent(in)        :: DZD
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)        :: DZ
    real(DOUBLE),                   intent(in)        :: DT
@@ -337,7 +333,6 @@ subroutine SOLVRO(                   &
               BETA   , &
               COTR   , &
               DZ     , &
-              DZD    , &
               SGEO   , &
               ALGEO  , &
               PRGEOD , &
@@ -377,7 +372,6 @@ subroutine SOLVRO(                   &
               BETA   , &
               COTR   , &
               DZ     , &
-              DZD    , &
               SGEO   , &
               ALGEO  , &
               PRGEOD , &
@@ -450,7 +444,6 @@ subroutine SOLVRO(                   &
                  SGEO    , &
                  DEB_D  , &
                  FRTIMP  , &
-                 DZD     , &
                  DZ      , &
                  I       , &
                  NSECG   , &

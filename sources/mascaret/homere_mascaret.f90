@@ -188,7 +188,6 @@ program HOMERE_MASCARET
    !-------------
    real(DOUBLE)        , dimension(:), pointer :: DZ => null()
    type(SECTION_PLAN_T)                        :: SectionPlan
-   real(DOUBLE)        , dimension(:), pointer :: DZD => null()
    real(DOUBLE)        , dimension(:), pointer :: XD => null()
    ! Maillage et Reseau
    !-------------------
@@ -1975,9 +1974,8 @@ program HOMERE_MASCARET
            ProfilPlan           , & ! Profils planimetrees
            nb_pas               , & ! Nombre de pas de planimetrage
            X                    , & ! Abscisse des sections de calcul
-           DZ                   , & ! Caracteristiques des sections
+           DZ                   , & ! Pas de planimetrage des interfaces
            XD                   , & ! Abscisse des interfaces
-           DZD                  , & ! Pas de planimetrage des interfaces
            XDT                  , & ! Position relative de la section/Profil
            IDT                  , & ! Profil de donnees amont de la section
            Connect              , & ! Connectivite du reseau
@@ -2275,7 +2273,7 @@ program HOMERE_MASCARET
                     Qdeverse            , & ! Debit au deversoir
                     PhaseSimulation     , & !
                     Phase_post_imp      , &
-                    DZ ,DZD             , &
+                    DZ                  , &
                     XD                  , &
                     nb_pas              , &
                     SectionPlan         , &

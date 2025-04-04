@@ -48,7 +48,6 @@ module M_RESOL_I
        SCUBE        , &
                      !
         COTR        , &
-        DZD         , &
         DZ          , &
         DT          , &
         DTI         , &
@@ -100,7 +99,6 @@ module M_RESOL_I
 ! !  SGEOD    ! TR !  D ! SURFACES PLANIMETREES(MAILLAGE DECALE)       !
 ! !  DEB      ! TR !    !                                              !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
-! !  DZD      ! TR !    !                                              !
 ! !  DZ       ! TR !    !                                              !
 ! !  DT       !  R !  D ! PAS DE TEMPS                                 !
 ! !  HEPS     !  R !  D ! VALEUR MINIMALE DU TIRANT D'EAU              !
@@ -159,8 +157,6 @@ module M_RESOL_I
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)    :: COTR
    real(DOUBLE), dimension(:)    , intent(in)    :: PCSing
-   ! 1ere dimension IM-1
-   real(DOUBLE), dimension(:)    , intent(in)    :: DZD
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)    :: DZ
    real(DOUBLE),                   intent(in)    :: DT,HEPS,SEPS

@@ -47,7 +47,6 @@ module M_CALETA_I
               BETAN , &
              COTR   , &
              DZ     , &
-             DZD    , &
              SGEO   , &
              ALGEO  , &
              PRGEOD , &
@@ -86,7 +85,6 @@ module M_CALETA_I
 ! !  BETAN    ! TR !  D !                                              !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
 ! !  DZ       ! TR !  D ! PAS DE PLANIMETRAGE                          !
-! !  DZD      ! TR !  D ! PAS DE PLANIMETRAGE AUX INTERFACES           !
 ! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES AUX INTERFACES         !
 ! !  ALGEO    ! TR !  D ! LARGEUR PLANIMETREE                          !
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
@@ -131,8 +129,6 @@ module M_CALETA_I
    integer     , dimension(:)  , intent(in)      :: JGNODE,JDNODE
    real(DOUBLE), dimension(:)  , intent(in)      :: FROUD,CNODE,BETAN
    real(DOUBLE), dimension(:)  , intent(in)      :: COTR,DZ
-   ! 1ere dimension IM1
-   real(DOUBLE), dimension(:)  , intent(in)      :: DZD
    ! 1ere dimension IM , 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:), intent(in)      :: SGEO,ALGEO
    ! 1ere dimension IM1, 2nde dimension NMLARG

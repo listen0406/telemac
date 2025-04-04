@@ -48,7 +48,7 @@ module M_MASCARET_INTERFACE_I
                         ! Variables temporels
           PhaseSimulation , &
     Phase_post_impression , &
-                  DZ ,DZD , &
+                       DZ , &
                        XD , &
                     NbPas , &
                         ! Planimetrage
@@ -208,7 +208,6 @@ NBARAD, IDEB, IFIN, ITEM0 , & ! variables remanentes de Mascaret passer en argum
    type(CONNECT_T), intent(in   ) :: CONNECT
    ! Planimetrage
    real(DOUBLE), dimension(:), intent(in   ) ::  DZ
-   real(DOUBLE), dimension(:), intent(in   ) ::  DZD
    integer                   , intent(in   ) ::  NbPas
    integer                   , intent(in   ) ::  num_pas,NbPasTemps
    integer                   , intent(in   ) ::  Nb_sect

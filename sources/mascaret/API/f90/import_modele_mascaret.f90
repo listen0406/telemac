@@ -464,7 +464,6 @@
       nullify(Modele%IDT)
       nullify(Modele%DZ)
       nullify(Modele%XD)
-      nullify(Modele%DZD)
       nullify(Modele%ProfDebBief)
       nullify(Modele%ProfFinBief)
       nullify(Modele%absc_rel_ext_deb_bief)
@@ -678,7 +677,6 @@
             Modele%X                    , & ! Abscisse des sections de calcul
             Modele%DZ                   , & ! Caracteristiques des sections
             Modele%XD                   , & ! Abscisse des interfaces
-            Modele%DZD                  , & ! Pas de planimetrage des interfaces
             Modele%XDT                  , & ! Position relative de la section/Profil
             Modele%IDT                  , & ! Profil de donnees amont de la section
             Modele%Connect              , & ! Connectivite du reseau

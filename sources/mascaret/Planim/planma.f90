@@ -25,9 +25,8 @@ subroutine PLANMA         ( &
                             ! Modele
                         NbPas , & ! Nombre de pas de planimetrage
                             X , & ! Abscisse des sections de calcul
-                           DZ , & ! Caracteristiques des sections
+                           DZ , & ! Pas de planimetrage des interfaces
                            XD , & ! Abscisse des interfaces
-                          DZD , & ! Pas de planimetrage d'une interface
                           XDT , & ! Position relative de la section/Profil
                           IDT , & ! Profil de donnees amont de la section
                       Connect , & ! Connectivite du reseau
@@ -99,7 +98,6 @@ subroutine PLANMA         ( &
    real(DOUBLE), dimension(:)    , intent(in   ) :: X
    real (DOUBLE)  , dimension(:) , pointer       :: DZ
    real(DOUBLE), dimension(:)    , pointer       :: XD
-   real(DOUBLE), dimension(:)    , pointer       :: DZD
    real(DOUBLE), dimension(:)    , intent(in   ) :: XDT
    integer     , dimension(:)    , intent(in   ) :: IDT
    type(CONNECT_T)               , intent(in   ) :: Connect
@@ -130,7 +128,6 @@ subroutine PLANMA         ( &
 
 
    real(DOUBLE)                  , intent(in   ):: TempsInitial
-   real(DOUBLE) :: Hthres ! PU2017: Hauteur seuil pour nouveau critere de planimetrage
 
 
    !============================= Instructions ===========================
@@ -152,16 +149,7 @@ subroutine PLANMA         ( &
       return
    end if
 
-   if(.not.associated(DZD)) allocate( DZD(size( X )-1) , STAT = retour )
-   if (retour /= 0) then
-      Erreur%Numero = 5
-      Erreur%ft     = err_5
-      Erreur%ft_c   = err_5c
-      call TRAITER_ERREUR( Erreur , 'DZD' )
-      return
-   end if
-
-   if(.not.associated(XD)) allocate( XD(size( X )-1) , STAT = retour )
+   if(.not.associated(XD)) allocate( XD(size( X )) , STAT = retour )
    if( retour /= 0 ) then
       Erreur%Numero = 5
       Erreur%ft     = err_5
@@ -399,11 +387,6 @@ subroutine PLANMA         ( &
 
            DZ(isec) = Profil(profil_gauche)%Pas +               &
                 (Profil(profil_droit )%Pas - Profil(profil_gauche)%Pas) * XDT(isec)
-           DELTAX    = Profil(profil_droit)%AbsAbs - Profil(profil_gauche)%AbsAbs
-           DZD(isec) = (Profil(profil_droit)%Pas *                  &
-               (XD(isec) - Profil(profil_gauche)%AbsAbs) +  &
-               Profil(profil_gauche)%Pas *                 &
-                   (Profil(profil_droit)%AbsAbs - XD(isec)) ) / DELTAX
 
            boucle2_pas_de_planim : do ipas=2,NbPas
               ! 4 ) CALCUL DE LA PRESSION

@@ -45,7 +45,6 @@ module M_SOURCE_I
              SGEO    , &
              DEB_D   , &
              FRTIMP  , &
-             DZD     , &
              DZ      , &
              NOEUD   , &
              NSECG   , &
@@ -79,7 +78,6 @@ module M_SOURCE_I
 ! !  SGEO_D   ! TR !  D ! SURFACES PLANIMETREES AUX INTERFACES         !
 ! !  DEB_D    ! TR !    ! DEBITANCE AUX INTERFACES                     !
 ! !  FRTIMP   !  L !    !                                              !
-! !  DZD      !    !    !                                              !
 ! !  DZ       !    !    !                                              !
 ! !  NOEUD    !    !    !                                              !
 ! !  NSECG    !    !    !                                              !
@@ -139,7 +137,7 @@ module M_SOURCE_I
    logical     ,                   intent(in)    :: FRTIMP
    logical     ,                   intent (in)   :: PerteElargissementTrans
    integer     ,                   intent(in)    :: CQMV
-   real(DOUBLE), dimension(:)    , intent(in)    :: DZD,DZ
+   real(DOUBLE), dimension(:)    , intent(in)    :: DZ
    integer     ,                   intent(in)    :: NOEUD
    integer     ,                   intent(in)    :: NSECG
    integer     ,                   intent(in)    :: NMLARG

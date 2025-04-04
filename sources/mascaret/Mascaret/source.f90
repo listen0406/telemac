@@ -36,7 +36,6 @@ subroutine SOURCE(          &
                          SGEO , &
                         DEB_D , &
                        FRTIMP , &
-                          DZD , &
                            DZ , &
                         NOEUD , &
                         NSECG , &
@@ -73,7 +72,6 @@ subroutine SOURCE(          &
 ! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES AUX INTERFACES         !
 ! !  DEB_D    ! TR !    ! DEBITANCE AUX INTERFACES                     !
 ! !  FRTIMP   !  L !    !                                              !
-! !  DZD      !    !    !                                              !
 ! !  DZ       !    !    !                                              !
 ! !  NOEUD    !    !    !                                              !
 ! !  NSECG    !    !    !                                              !
@@ -134,7 +132,7 @@ subroutine SOURCE(          &
    real(DOUBLE), dimension(:,:)  , intent(in)    :: DEB_D
    logical     ,                   intent(in)    :: FRTIMP
    logical     ,                   intent(in)    :: PerteElargissementTrans
-   real(DOUBLE), dimension(:)    , intent(in)    :: DZD,DZ
+   real(DOUBLE), dimension(:)    , intent(in)    :: DZ
    integer     ,                   intent(in)    :: NOEUD
    integer     ,                   intent(in)    :: NSECG
    integer     ,                   intent(in)    :: NMLARG

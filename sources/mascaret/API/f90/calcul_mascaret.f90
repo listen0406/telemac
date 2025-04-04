@@ -423,7 +423,6 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
             Modele%X                    , & ! Abscisse des sections de calcul
             Modele%DZ                   , & ! Caracteristiques des sections
             Modele%XD                   , & ! Abscisse des interfaces
-            Modele%DZD                  , & ! Pas de planimetrage des interfaces
             Modele%XDT                  , & ! Position relative de la section/Profil
             Modele%IDT                  , & ! Profil de donnees amont de la section
             Modele%Connect              , & ! Connectivite du reseau
@@ -918,7 +917,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
                   Etat%Qdeverse            , & ! Debit au deversoir
                   Etat%phaseSimulation     , &
                   Phase_post_imp      , &
-                  Modele%DZ ,Modele%DZD             , &
+                  Modele%DZ , &
                   Modele%XD                  , &
                   nb_pas              , &
                   Modele%SectionPlan         , &

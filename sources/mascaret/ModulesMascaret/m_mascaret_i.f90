@@ -48,7 +48,7 @@ module M_MASCARET_I
                         ! Variables temporels
           PhaseSimulation , &
            Phase_post_imp , &
-                  DZ ,DZD , &
+                       DZ , &
                        XD , &
                     NbPas , &
                         ! Planimetrage
@@ -207,7 +207,6 @@ module M_MASCARET_I
    type(CONNECT_T), intent(in   ) :: CONNECT
    ! Planimetrage
    real(DOUBLE), dimension(:), intent(in   ) ::  DZ
-   real(DOUBLE), dimension(:), intent(in   ) ::  DZD
    integer                   , intent(in   ) ::  NbPas
    integer                   , intent(in   ) ::  num_pas,Npmax
    integer                   , intent(in   ) ::  Nb_sect
