@@ -37,7 +37,7 @@ subroutine RESOL( &
             QIN , X , &
        SGEO , ALGEO , &
      SGEOD , PRGEOD , &
-    DEBGEO , DEBGED , &
+                DEB , &
               SCUBE , &
                COTR , &
                 DZD , &
@@ -94,8 +94,7 @@ subroutine RESOL( &
 ! !  ALGEO    ! TR !  D ! LARGEUR PLANIMETREE                          !
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
 ! !  SGEOD    ! TR !  D ! SURFACES PLANIMETREES(MAILLAGE DECALE)       !
-! !  DEBGEO   ! TR !    !                                              !
-! !  DEBGED   ! TR !    !                                              !
+! !  DEB      ! TR !    !                                              !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
 ! !  DZD      ! TR !    !                                              !
 ! !  DZ       ! TR !    !                                              !
@@ -178,10 +177,8 @@ subroutine RESOL( &
    real(DOUBLE), dimension (:)   , intent(inout) :: FrottFlux ! ML
    ! 1ere dimension IM-1, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  ,intent(in)   :: PRGEOD,SGEOD
-   ! 1ere dimension IM
-   real(DOUBLE), dimension(:,:)  ,intent(in)   :: DEBGEO
    ! 1ere dimension IM-1
-   real(DOUBLE), dimension(:,:)  ,intent(in)   :: DEBGED
+   real(DOUBLE), dimension(:,:)  ,intent(in)   :: DEB
    Type (ERREUR_T)               , intent(inout) :: ERREUR
    integer                       ,intent(in)     :: icompt
    !.. Variables locales ..
@@ -229,8 +226,7 @@ subroutine RESOL( &
                      ALGEO  , &
                      SGEOD  , &
                      PRGEOD , &
-                     DEBGEO , &
-                     DEBGED , &
+                     DEB , &
                      SCUBE  , &
                      COTR   , &
                      DZD    , &

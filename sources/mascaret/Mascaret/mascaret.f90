@@ -914,7 +914,6 @@ subroutine MASCARET( &
           SectionPlan%SD           , &
           SectionPlan%PRESSD       , &
           SectionPlan%DEB          , &
-          SectionPlan%DEBD         , &
           SectionPlan%SCUBE        , &
           COTR                     , &
           DZD                      , &

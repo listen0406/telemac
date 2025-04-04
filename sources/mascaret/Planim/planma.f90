@@ -319,16 +319,6 @@ subroutine PLANMA         ( &
       return
    end if
 
-   if(.not.associated(SectionPlan%DEBD)) allocate( SectionPlan%DEBD(size( X )-1,nb_pas) , STAT = retour )
-   if( retour /= 0 ) then
-      Erreur%Numero = 5
-      Erreur%ft     = err_5
-      Erreur%ft_c   = err_5c
-      call TRAITER_ERREUR( Erreur , 'SectionPlan%DEBD' )
-      return
-   end if
-
-
    ! AUTRES INITIALISATIONS
    !-----------------------
    SectionPlan%CELER(:,1) = 0._DOUBLE
@@ -533,9 +523,6 @@ subroutine PLANMA         ( &
               ! ---------------------------------
               ! c ) TOTALE
               SectionPlan%SD(isec,ipas)  = SectionPlan%S (isec,ipas)
-              ! 2 ) CALCUL DE LA DEBITANCE
-              ! --------------------------
-              SectionPlan%DEBD(isec,ipas) = SectionPlan%DEB(isec,ipas)
               ! 4 ) CALCUL DE LA PRESSION
               ! -------------------------
               if( ipas == 1 ) then

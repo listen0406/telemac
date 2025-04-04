@@ -35,7 +35,6 @@ subroutine SOLVRO(                   &
                              ALGEO , &
                              SGEO_D , &
                             PRGEOD , &
-                            DEBGEO , &
                             DEB_D , &
                              SCUBE , &
                               COTR , &
@@ -88,7 +87,6 @@ subroutine SOLVRO(                   &
 ! !  ALGEO    ! TR !  D ! LARGEUR PLANIMETREE                          !
 ! !  SGEO_D   ! TR !    ! SURFACES PLANIMETREES AUX INTERFACES         !
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
-! !  DEBGEO   ! TR !    !                                              !
 ! !  DEB_D    ! TR !    ! DEBITANCE AUX INTERFACES                     !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
 ! !  DZD      ! TR !    !                                              !
@@ -204,8 +202,6 @@ subroutine SOLVRO(                   &
    ! 1ere dimension IM-1, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  , intent(in)        :: SGEO_D
    real(DOUBLE), dimension(:,:)  , intent(in)        :: PRGEOD
-   ! 1ere dimension IM, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  , intent(in)        :: DEBGEO
    ! 1ere dimension IM-1, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  , intent(in)        :: DEB_D
    ! 1ere dimension IM
@@ -857,7 +853,7 @@ subroutine SOLVRO(                   &
               I       , &
               SNODE(I), &
               SGEO    , &
-              DEBGEO  , &
+              DEB_D   , &
               NMLARG  , &
               ERREUR    &
               )

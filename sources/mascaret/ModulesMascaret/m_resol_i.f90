@@ -44,7 +44,7 @@ module M_RESOL_I
         QGAUCH      , &
        QIN   , X    , &
                     !    SectionPlan , &
-     SGEO,ALGEO,SGEOD,PRGEOD,DEBGEO,DEBGED, &
+     SGEO,ALGEO,SGEOD,PRGEOD,DEB, &
        SCUBE        , &
                      !
         COTR        , &
@@ -98,8 +98,7 @@ module M_RESOL_I
 ! !  ALGEO    ! TR !  D ! LARGEUR PLANIMETREE                          !
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
 ! !  SGEOD    ! TR !  D ! SURFACES PLANIMETREES(MAILLAGE DECALE)       !
-! !  DEBGEO   ! TR !    !                                              !
-! !  DEBGED   ! TR !    !                                              !
+! !  DEB      ! TR !    !                                              !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
 ! !  DZD      ! TR !    !                                              !
 ! !  DZ       ! TR !    !                                              !
@@ -181,10 +180,8 @@ module M_RESOL_I
    real(DOUBLE), dimension(:,:)  ,intent(in)    :: ALGEO
    ! 1ere dimension IM-1, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  ,intent(in)   :: PRGEOD,SGEOD
-   ! 1ere dimension IM
-   real(DOUBLE), dimension(:,:)  ,intent(in)   :: DEBGEO
    ! 1ere dimension IM-1
-   real(DOUBLE), dimension(:,:)  ,intent(in)   :: DEBGED
+   real(DOUBLE), dimension(:,:)  ,intent(in)   :: DEB
    !  Type(SECTION_PLAN_T)          , intent(in   ) :: SectionPlan
    Type (ERREUR_T)               , intent(inout) :: ERREUR
 
