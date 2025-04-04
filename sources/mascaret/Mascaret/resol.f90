@@ -38,7 +38,7 @@ subroutine RESOL( &
        SGEO , ALGEO , &
      SGEOD , PRGEOD , &
     DEBGEO , DEBGED , &
-              S1GEO , &
+              SCUBE , &
                COTR , &
                 DZD , &
                  DZ , &
@@ -171,7 +171,7 @@ subroutine RESOL( &
    integer     ,                   intent(in)    :: CQMV
    ! 1ere dimension IM, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  ,intent(in)     :: SGEO
-   real(DOUBLE), dimension(:,:)  ,intent(in)     :: S1GEO
+   real(DOUBLE), dimension(:,:)  ,intent(in)     :: SCUBE
    real(DOUBLE), dimension(:,:)  ,intent(in)     :: ALGEO
    real(DOUBLE), dimension(:,:)  ,intent(inout)  :: FLUX
    real(DOUBLE), dimension (:)   , intent(inout) :: DebitFlux
@@ -231,7 +231,7 @@ subroutine RESOL( &
                      PRGEOD , &
                      DEBGEO , &
                      DEBGED , &
-                     S1GEO  , &
+                     SCUBE  , &
                      COTR   , &
                      DZD    , &
                      DZ     , &

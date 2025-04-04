@@ -37,7 +37,7 @@ subroutine SOLVRO(                   &
                             PRGEOD , &
                             DEBGEO , &
                             DEB_D , &
-                             S1GEO , &
+                             SCUBE , &
                               COTR , &
                                DZD , &
                                 DZ , &
@@ -199,7 +199,7 @@ subroutine SOLVRO(                   &
    real(DOUBLE), dimension(:)    , intent(in)        :: X
    ! 1ere dimension IM, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  , intent(in)        :: SGEO
-   real(DOUBLE), dimension(:,:)  , intent(in)        :: S1GEO
+   real(DOUBLE), dimension(:,:)  , intent(in)        :: SCUBE
    real(DOUBLE), dimension(:,:)  , intent(in)        :: ALGEO
    ! 1ere dimension IM-1, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  , intent(in)        :: SGEO_D
@@ -232,7 +232,6 @@ subroutine SOLVRO(                   &
 
    !.. Variables locales ..
    !-----------------------
-   real(DOUBLE) :: SCUBE(NBSECT)
    real(DOUBLE) :: S1D,S1G
    real(DOUBLE) :: FLULOC(NBSECT,2)
    real(DOUBLE) :: FLUSOD(NBSECT,2)
@@ -264,7 +263,7 @@ subroutine SOLVRO(                   &
    real(DOUBLE) :: WW1(2,NBSECT),S,S1,S2,S3,SSG,SSD
    !character(132) :: !arbredappel_old ! arbre d'appel precedent
    real(DOUBLE) :: DX
-   real(DOUBLE) :: CE(NBSECT),ZF(NBSECT),scube1(nbsect)
+   real(DOUBLE) :: CE(NBSECT),ZF(NBSECT),SCUBE1(nbsect), SCUBE2(nbsect)
    real(DOUBLE) :: HNP1(nbsect),Z(Nbsect)
    integer      :: NS
 
@@ -280,11 +279,11 @@ subroutine SOLVRO(                   &
       DO NOEUD = NSECG , NSECD
          JG   = JGNODE(NOEUD)
          JD   = JDNODE(NOEUD)
-         S1G  = S1GEO(NOEUD,JG)
-         S1D  = S1GEO(NOEUD,JD)
+         S1G  = SCUBE(NOEUD,JG)
+         S1D  = SCUBE(NOEUD,JD)
 
          ! INTERPOLATION DE LA LARGEUR
-         Scube(Noeud) = ( S1D * ( YNODE(NOEUD) - JG * DZ(NOEUD) ) + S1G * ( JD * DZ(NOEUD) - YNODE(Noeud) ) ) / DZ(NOEUD)
+         SCUBE2(Noeud) = ( S1D * ( YNODE(NOEUD) - JG * DZ(NOEUD) ) + S1G * ( JD * DZ(NOEUD) - YNODE(Noeud) ) ) / DZ(NOEUD)
 
       Enddo
    endif
@@ -807,11 +806,11 @@ subroutine SOLVRO(                   &
          HNP1(NOEUD)  = CSURM1(SNODE(NOEUD), DZ(NOEUD),SGEO(NOEUD,:), Erreur)
          JG           = int(HNP1(NOEUD)/DZ(NOEUD)) + 1
          JD           = JG + 1
-         S1G          = S1GEO(NOEUD,JG)
-         S1D          = S1GEO(NOEUD,JD)
+         S1G          = SCUBE(NOEUD,JG)
+         S1D          = SCUBE(NOEUD,JD)
 
          ! INTERPOLATION DE LA LARGEUR
-         Scube1(Noeud) = ( S1D * ( HNP1(NOEUD) - JG * DZ(NOEUD) ) + S1G * ( JD * DZ(NOEUD) - HNP1(Noeud) ) ) / DZ(NOEUD)
+         SCUBE1(Noeud) = ( S1D * ( HNP1(NOEUD) - JG * DZ(NOEUD) ) + S1G * ( JD * DZ(NOEUD) - HNP1(Noeud) ) ) / DZ(NOEUD)
       enddo
       NS = NSECDL - NSECG !+ 1
       DX = X(2) - X(1)
@@ -827,7 +826,7 @@ subroutine SOLVRO(                   &
            YNODE   , &
            Z       , &
            SCUBE1  , &
-           SCUBE   , &
+           SCUBE2  , &
            SPREC   , &
            QPREC   , &
            CE      , &

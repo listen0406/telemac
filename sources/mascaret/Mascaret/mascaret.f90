@@ -915,7 +915,7 @@ subroutine MASCARET( &
           SectionPlan%PRESSD       , &
           SectionPlan%DEB          , &
           SectionPlan%DEBD         , &
-          SectionPlan%S1GEO        , &
+          SectionPlan%SCUBE        , &
           COTR                     , &
           DZD                      , &
           dz                       , &

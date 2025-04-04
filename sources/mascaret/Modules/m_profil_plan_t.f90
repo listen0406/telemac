@@ -43,8 +43,10 @@ module M_PROFIL_PLAN_T
      real(DOUBLE), dimension(:,:), pointer :: P2   => null() ! Perimetre mouille  lit majeur
      real(DOUBLE), dimension(:,:), pointer :: S1   => null() ! Section   mouillee lit mineur
      real(DOUBLE), dimension(:,:), pointer :: S2   => null() ! Section   mouillee lit majeur
-     real(DOUBLE), dimension(:,:), pointer :: S2G  => null() ! Section   mouillee lit maj gauche
      real(DOUBLE), dimension(:,:), pointer :: SS   => null() ! Section mouillee zone stockage
+
+     ! Variables pour post-traitement
+     real(DOUBLE), dimension(:,:), pointer :: S2G  => null() ! Section   mouillee lit maj gauche
 
   end type PROFIL_PLAN_T
 
@@ -83,19 +85,6 @@ contains
         tabNomVar(i)         ="Model.VDCrossSection.SS"
         tabDescriptionVar(i) ="Wetted ineffective flow area"
         i=i+1
-        tabNomVar(i)         ="Model.VDCrossSection.Conv1"
-        tabDescriptionVar(i) ="Conveyance of the main channel"
-        i=i+1
-        tabNomVar(i)         ="Model.VDCrossSection.Conv2"
-        tabDescriptionVar(i) ="Conveyance of the floodplain"
-        i=i+1
-        tabNomVar(i)         ="Model.VDCrossSection.C"
-        tabDescriptionVar(i) ="Celerity"
-        i=i+1
-         tabNomVar(i)         ="Model.VDCrossSection.Pr"
-        tabDescriptionVar(i) ="Pressure"
-        i=i+1
-
       return
     end subroutine GET_TAB_VAR_PROFIL_PLAN
 

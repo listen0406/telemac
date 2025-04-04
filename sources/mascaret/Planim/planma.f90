@@ -211,12 +211,12 @@ subroutine PLANMA         ( &
       return
    end if
 
-   if(.not.associated(SectionPlan%S1GEO)) allocate(SectionPlan%S1GEO(size(X),nb_pas), STAT = retour)
+   if(.not.associated(SectionPlan%SCUBE)) allocate(SectionPlan%SCUBE(size(X),nb_pas), STAT = retour)
    if( retour /= 0 ) then
       Erreur%Numero = 5
       Erreur%ft     = err_5
       Erreur%ft_c   = err_5c
-      call TRAITER_ERREUR( Erreur , 'SectionPlan%S1GEO' )
+      call TRAITER_ERREUR( Erreur , 'SectionPlan%SCUBE' )
       return
    end if
 
@@ -336,7 +336,7 @@ subroutine PLANMA         ( &
    SectionPlan%INTE (:,1) = 0._DOUBLE
    SectionPlan%DYDX (:,1) = 0._DOUBLE
    SectionPlan%PRESS(:,1) = 0._DOUBLE
-   SectionPlan%S1GEO(:,1) = 0._DOUBLE
+   SectionPlan%SCUBE(:,1) = 0._DOUBLE
  end if
 
    ! Boucle sur les sections
@@ -447,11 +447,11 @@ subroutine PLANMA         ( &
                  ! 6 ) CALCUL DES Termes CUBIQUES pour boussinesq
               ! ------------------------------------
               if( ipas.gt.2 ) then
-                 SectionPlan%S1GEO(isec,ipas) =  SectionPlan%S1GEO(isec,ipas-1)  +  &
+                 SectionPlan%SCUBE(isec,ipas) =  SectionPlan%SCUBE(isec,ipas-1)  +  &
                                   (((ipas-1)*DZ(isec))*SectionPlan%S(isec,ipas-1)   &
                                   +(ipas*DZ(isec))*SectionPlan%S(isec,ipas))*DZ(isec)/2._DOUBLE
               else
-                SectionPlan%S1GEO(isec,ipas) = 0._DOUBLE
+                SectionPlan%SCUBE(isec,ipas) = 0._DOUBLE
               endif
               ! 6 ) CALCUL DE ...
               !     ( = INTEGRALE DE 0 A S DE (-1/S*DC/DX (A S CONSTANT) )

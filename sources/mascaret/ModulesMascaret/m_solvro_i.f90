@@ -46,7 +46,7 @@ module M_SOLVRO_I
               PRGEOD , &
               DEBGEO , &
               DEB_D , &
-              S1GEO  , &
+              SCUBE  , &
               COTR   , &
               DZD    , &
               DZ     , &
@@ -201,7 +201,7 @@ module M_SOLVRO_I
    ! 1ere dimension IM, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEO
    real(DOUBLE), dimension(:,:)  , intent(in)    :: ALGEO
-   real(DOUBLE), dimension(:,:)  , intent(in)     :: S1GEO
+   real(DOUBLE), dimension(:,:)  , intent(in)     :: SCUBE
    ! 1ere dimension IM-1, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEOD
    real(DOUBLE), dimension(:,:)  , intent(in)    :: PRGEOD

@@ -45,7 +45,7 @@ module M_RESOL_I
        QIN   , X    , &
                     !    SectionPlan , &
      SGEO,ALGEO,SGEOD,PRGEOD,DEBGEO,DEBGED, &
-       S1GEO        , & 
+       SCUBE        , &
                      !
         COTR        , &
         DZD         , &
@@ -177,7 +177,7 @@ module M_RESOL_I
    logical     ,                   intent(in)    :: Boussinesq
    integer     ,                   intent(in)    :: CQMV
    ! 1ere dimension IM, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  ,intent(in)     :: SGEO,S1GEO
+   real(DOUBLE), dimension(:,:)  ,intent(in)     :: SGEO,SCUBE
    real(DOUBLE), dimension(:,:)  ,intent(in)    :: ALGEO
    ! 1ere dimension IM-1, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  ,intent(in)   :: PRGEOD,SGEOD

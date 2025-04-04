@@ -41,7 +41,7 @@ module M_SECTION_PLAN_T
      real(DOUBLE), dimension(:,:), pointer :: S1     => null() ! Section mouillee lit mineur
      real(DOUBLE), dimension(:,:), pointer :: S2     => null() ! Section mouillee lit majeur
      real(DOUBLE), dimension(:,:), pointer :: SS     => null() ! Section de stockage
-     real(DOUBLE), dimension(:,:), pointer :: S1GEO  => null() ! Termes non hydroastatiques (Scube)
+     real(DOUBLE), dimension(:,:), pointer :: SCUBE  => null() ! Termes non hydroastatiques (Scube)
      real(DOUBLE), dimension(:,:), pointer :: CELER  => null() !
      real(DOUBLE), dimension(:,:), pointer :: B      => null() ! Largeur au miroir totale
      real(DOUBLE), dimension(:,:), pointer :: INV    => null() ! Invariant de Riemann
@@ -78,7 +78,7 @@ contains
         tabNomVar(i)         ="Model.VDSection.SS"
         tabDescriptionVar(i) ="Ineffective flow area"
         i=i+1
-        tabNomVar(i)         ="Model.VDSection.S1GEO"
+        tabNomVar(i)         ="Model.VDSection.SCUBE"
         tabDescriptionVar(i) ="Non-hydrostatic termsTermes (Scube)"
         i=i+1
         tabNomVar(i)         ="Model.VDSection.CELER"
@@ -141,7 +141,7 @@ contains
       dimVar                = 0
       MessageErreur         = ""
 
-       if ( index(NomVar, 'Model.VDSection.S1GEO') > 0) then
+       if ( index(NomVar, 'Model.VDSection.SCUBE') > 0) then
           TypeVar = 'TABDOUBLE'
           dimVar                = 2
        else if ( index(NomVar, 'Model.VDSection.S1') > 0) then
@@ -225,10 +225,10 @@ contains
       taille3                = 0
       MessageErreur          = ""
 
-      if ( index(NomVar, 'Model.VDSection.S1GEO') > 0) then
-         if (ASSOCIATED(Instance%S1GEO)) then
-            taille1 = size(Instance%S1GEO, 1)
-            taille2 = size(Instance%S1GEO, 2)
+      if ( index(NomVar, 'Model.VDSection.SCUBE') > 0) then
+         if (ASSOCIATED(Instance%SCUBE)) then
+            taille1 = size(Instance%SCUBE, 1)
+            taille2 = size(Instance%SCUBE, 2)
          else
             taille1 = 0
             taille2 = 0
@@ -408,24 +408,24 @@ contains
       !----------------------------------------------------------
       ! Modification de la taille des pointers de types primitifs
       !----------------------------------------------------------
-      if ( index(NomVar, 'Model.VDSection.S1GEO') > 0) then
-        if (ASSOCIATED(Instance%S1GEO)) then
-           t1 = size(Instance%S1GEO, 1)
-           t2 = size(Instance%S1GEO, 2)
+      if ( index(NomVar, 'Model.VDSection.SCUBE') > 0) then
+        if (ASSOCIATED(Instance%SCUBE)) then
+           t1 = size(Instance%SCUBE, 1)
+           t2 = size(Instance%SCUBE, 2)
            if ( (t1 /= NewT1).OR.(t2 /= NewT2) ) then
-              DEALLOCATE(Instance%S1GEO, STAT=err)
+              DEALLOCATE(Instance%SCUBE, STAT=err)
               if (err /= 0) then
                  SET_TAILLE_VAR_SECTION_PLAN = err
-                 MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to deallocate SECTION_PLAN_T.S1GEO'
+                 MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to deallocate SECTION_PLAN_T.SCUBE'
                  return
               endif
            endif
         endif
-        if (.not.ASSOCIATED(Instance%S1GEO).OR.(t1/=NewT1).OR.(t2/=NewT2)) then
-           ALLOCATE(Instance%S1GEO(NewT1, NewT2), STAT=err)
+        if (.not.ASSOCIATED(Instance%SCUBE).OR.(t1/=NewT1).OR.(t2/=NewT2)) then
+           ALLOCATE(Instance%SCUBE(NewT1, NewT2), STAT=err)
            if (err /= 0) then
               SET_TAILLE_VAR_SECTION_PLAN = err
-              MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to allocate SECTION_PLAN_T.S1GEO'
+              MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to allocate SECTION_PLAN_T.SCUBE'
               return
            endif
         endif
@@ -795,8 +795,8 @@ contains
       valeur                = -9999999.9999
       MessageErreur          = ""
 
-      if ( index(NomVar, 'Model.VDSection.S1GEO') > 0) then
-         valeur = Instance%S1GEO(index1, index2)
+      if ( index(NomVar, 'Model.VDSection.SCUBE') > 0) then
+         valeur = Instance%SCUBE(index1, index2)
       else if ( index(NomVar, 'Model.VDSection.S1') > 0) then
          valeur = Instance%S1(index1, index2)
       else if ( index(NomVar, 'Model.VDSection.S2') > 0) then
@@ -855,8 +855,8 @@ contains
       SET_DOUBLE_SECTION_PLAN = 0
       MessageErreur          = ""
 
-      if ( index(NomVar, 'Model.VDSection.S1GEO') > 0) then
-         Instance%S1GEO(index1, index2) = valeur
+      if ( index(NomVar, 'Model.VDSection.SCUBE') > 0) then
+         Instance%SCUBE(index1, index2) = valeur
       else if ( index(NomVar, 'Model.VDSection.S1') > 0) then
          Instance%S1(index1, index2) = valeur
       else if ( index(NomVar, 'Model.VDSection.S2') > 0) then
@@ -965,18 +965,18 @@ contains
           endif
       endif
       NULLIFY(Instance%SS)
-      if (ASSOCIATED(Instance%S1GEO)) then
-          taille = SIZE(Instance%S1GEO, 1)
+      if (ASSOCIATED(Instance%SCUBE)) then
+          taille = SIZE(Instance%SCUBE, 1)
           if (taille > 0) then
-              DEALLOCATE(Instance%S1GEO, STAT=err)
+              DEALLOCATE(Instance%SCUBE, STAT=err)
               if (err /= 0) then
                   DESALLOUE_SECTION_PLAN = err
-                  MessageErreur = 'Unable to deallocate SECTION_PLAN_T.S1GEO'
+                  MessageErreur = 'Unable to deallocate SECTION_PLAN_T.SCUBE'
                   return
               endif
           endif
       endif
-      NULLIFY(Instance%S1GEO)
+      NULLIFY(Instance%SCUBE)
       if (ASSOCIATED(Instance%CELER)) then
           taille = SIZE(Instance%CELER, 1)
           if (taille > 0) then
@@ -1148,7 +1148,7 @@ contains
       NULLIFY(Instance%S1)
       NULLIFY(Instance%S2)
       NULLIFY(Instance%SS)
-      NULLIFY(Instance%S1GEO)
+      NULLIFY(Instance%SCUBE)
       NULLIFY(Instance%CELER)
       NULLIFY(Instance%B)
       NULLIFY(Instance%INV)
