@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+GAIA: new test case sediment_canal as an example of imposed boundary conditions.
+
 Python: fix several bugs when using manip_cas.py script to check steering files
 and time consistence with input files
 
