@@ -429,7 +429,6 @@
       nullify(Modele%SectionPlan%DEB)
       nullify(Modele%SectionPlan%DEB1)
       nullify(Modele%SectionPlan%DEB2)
-      nullify(Modele%SectionPlan%SD)
       nullify(Modele%ZonesSeches)
       nullify(Modele%ZonesFrottement)
       nullify(Modele%LoisHydrau)

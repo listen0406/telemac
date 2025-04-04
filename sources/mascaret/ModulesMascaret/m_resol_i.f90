@@ -44,7 +44,7 @@ module M_RESOL_I
         QGAUCH      , &
        QIN   , X    , &
                     !    SectionPlan , &
-     SGEO,ALGEO,SGEOD,PRGEOD,DEB, &
+     SGEO,ALGEO,PRGEOD,DEB, &
        SCUBE        , &
                      !
         COTR        , &
@@ -179,7 +179,7 @@ module M_RESOL_I
    real(DOUBLE), dimension(:,:)  ,intent(in)     :: SGEO,SCUBE
    real(DOUBLE), dimension(:,:)  ,intent(in)    :: ALGEO
    ! 1ere dimension IM-1, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  ,intent(in)   :: PRGEOD,SGEOD
+   real(DOUBLE), dimension(:,:)  ,intent(in)   :: PRGEOD
    ! 1ere dimension IM-1
    real(DOUBLE), dimension(:,:)  ,intent(in)   :: DEB
    !  Type(SECTION_PLAN_T)          , intent(in   ) :: SectionPlan

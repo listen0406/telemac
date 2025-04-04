@@ -42,7 +42,6 @@ module M_SOLVRO_I
               X      , &
               SGEO   , &
               ALGEO  , &
-              SGEOD  , &
               PRGEOD , &
               DEB_D , &
               SCUBE  , &
@@ -90,7 +89,6 @@ module M_SOLVRO_I
 ! !  X        ! TR !  D ! ABSCISSES DES POINTS DU MAILLAGE             !
 ! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES                        !
 ! !  ALGEO    ! TR !  D ! LARGEUR PLANIMETREE                          !
-! !  SGEOD    ! TR !    !                                              !
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
 ! !  DEB_D    ! TR !    ! DEBITANCE AUX INTERFACES                     !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
@@ -196,12 +194,10 @@ module M_SOLVRO_I
    real(DOUBLE), dimension(:)    , intent(in)    :: QIN
    real(DOUBLE), dimension(:)    , intent(in)    :: PCSing
    real(DOUBLE), dimension(:)    , intent(in)    :: X
-   ! 1ere dimension IM, 2nde dimension NMLARG
+   ! 1ere dimension IM-1, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEO
    real(DOUBLE), dimension(:,:)  , intent(in)    :: ALGEO
-   real(DOUBLE), dimension(:,:)  , intent(in)     :: SCUBE
-   ! 1ere dimension IM-1, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEOD
+   real(DOUBLE), dimension(:,:)  , intent(in)    :: SCUBE
    real(DOUBLE), dimension(:,:)  , intent(in)    :: PRGEOD
    ! 1ere dimension IM-1, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  , intent(in)    :: DEB_D

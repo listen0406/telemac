@@ -34,7 +34,6 @@ subroutine SOURCE(          &
                        PCSing , &
                          COTR , &
                          SGEO , &
-                       SGEO_D , &
                         DEB_D , &
                        FRTIMP , &
                           DZD , &
@@ -71,8 +70,7 @@ subroutine SOURCE(          &
 ! !  QNODE    ! TR !    !                                              !
 ! !  QIN      ! TR !  D ! DEBIT D'APPORT                               !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
-! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES                        !
-! !  SGEO_D   ! TR !  D ! SURFACES PLANIMETREES AUX INTERFACES         !
+! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES AUX INTERFACES         !
 ! !  DEB_D    ! TR !    ! DEBITANCE AUX INTERFACES                     !
 ! !  FRTIMP   !  L !    !                                              !
 ! !  DZD      !    !    !                                              !
@@ -131,10 +129,8 @@ subroutine SOURCE(          &
    integer     , dimension(:)    , intent(in)    :: JDNODE
    real(DOUBLE), dimension(:)    , intent(in)    :: UNODE
    real(DOUBLE), dimension(:)    , intent(in)    :: PCSing
-   ! 1ere dimension IM
+   ! 1ere dimension IM-1
    real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEO
-   ! 1ere dimension IM1
-   real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEO_D
    real(DOUBLE), dimension(:,:)  , intent(in)    :: DEB_D
    logical     ,                   intent(in)    :: FRTIMP
    logical     ,                   intent(in)    :: PerteElargissementTrans
@@ -242,7 +238,7 @@ subroutine SOURCE(          &
           SMIL   , &
           QMIL   , &
           DEB_D  , &
-          SGEO_D , &
+          SGEO , &
    JDNODE(NOEUD) , &
           NMLARG , &
           Erreur   &

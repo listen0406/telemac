@@ -50,7 +50,6 @@ module M_CALETA_I
              DZD    , &
              SGEO   , &
              ALGEO  , &
-             SGEOD  , &
              PRGEOD , &
              HEPS   , &
              NOEUD  , &
@@ -88,9 +87,8 @@ module M_CALETA_I
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
 ! !  DZ       ! TR !  D ! PAS DE PLANIMETRAGE                          !
 ! !  DZD      ! TR !  D ! PAS DE PLANIMETRAGE AUX INTERFACES           !
-! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES                        !
+! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES AUX INTERFACES         !
 ! !  ALGEO    ! TR !  D ! LARGEUR PLANIMETREE                          !
-! !  SGEOD    ! TR !  D ! SURFACES PLANIMETREES(Maillage decale)       !
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
 ! !  HEPS     !  R !  D ! VALEUR MINIMALE DU TIRANT D'EAU              !
 ! !  NOEUD    !  I !  D ! NUMERO DE CELLULE COURANT                    !
@@ -138,7 +136,7 @@ module M_CALETA_I
    ! 1ere dimension IM , 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:), intent(in)      :: SGEO,ALGEO
    ! 1ere dimension IM1, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:), intent(in)      :: SGEOD,PRGEOD
+   real(DOUBLE), dimension(:,:), intent(in)      :: PRGEOD
    real(DOUBLE),                 intent(in)      :: HEPS
    integer     ,                 intent(in)      :: NOEUD,CELGAU
    integer     ,                 intent(in)      :: NMLARG

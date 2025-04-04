@@ -787,7 +787,7 @@ subroutine MASCARET_INTERFACE( &
                          SMOY , &
                          QMOY , &
               SECTIONPLAN%DEB , &
-               SECTIONPLAN%SD , &
+               SECTIONPLAN%S , &
                        Nb_pas , &
                        Nb_pas , &
                        Erreur )
@@ -982,7 +982,6 @@ subroutine MASCARET_INTERFACE( &
           X                        , &
           SectionPlan%S            , &
           SectionPlan%B            , &
-          SectionPlan%SD           , &
           SectionPlan%PRESS        , &
           SectionPlan%DEB          , &
           SectionPlan%SCUBE        , &

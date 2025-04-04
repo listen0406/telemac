@@ -33,7 +33,6 @@ subroutine SOLVRO(                   &
                                  X , &
                               SGEO , &
                              ALGEO , &
-                             SGEO_D , &
                             PRGEOD , &
                             DEB_D , &
                              SCUBE , &
@@ -83,9 +82,8 @@ subroutine SOLVRO(                   &
 ! !  BETA     ! TR !    !                                              !
 ! !  QIN      ! TR !  D ! DEBIT D'APPORT                               !
 ! !  X        ! TR !  D ! ABSCISSES DES POINTS DU MAILLAGE             !
-! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES                        !
+! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES AUX INTERFACES         !
 ! !  ALGEO    ! TR !  D ! LARGEUR PLANIMETREE                          !
-! !  SGEO_D   ! TR !    ! SURFACES PLANIMETREES AUX INTERFACES         !
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
 ! !  DEB_D    ! TR !    ! DEBITANCE AUX INTERFACES                     !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
@@ -199,8 +197,6 @@ subroutine SOLVRO(                   &
    real(DOUBLE), dimension(:,:)  , intent(in)        :: SGEO
    real(DOUBLE), dimension(:,:)  , intent(in)        :: SCUBE
    real(DOUBLE), dimension(:,:)  , intent(in)        :: ALGEO
-   ! 1ere dimension IM-1, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  , intent(in)        :: SGEO_D
    real(DOUBLE), dimension(:,:)  , intent(in)        :: PRGEOD
    ! 1ere dimension IM-1, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  , intent(in)        :: DEB_D
@@ -344,7 +340,6 @@ subroutine SOLVRO(                   &
               DZD    , &
               SGEO   , &
               ALGEO  , &
-              SGEO_D  , &
               PRGEOD , &
               HEPS   , &
               I+1    , &
@@ -385,7 +380,6 @@ subroutine SOLVRO(                   &
               DZD    , &
               SGEO   , &
               ALGEO  , &
-              SGEO_D  , &
               PRGEOD , &
               HEPS   , &
               I      , &
@@ -454,7 +448,6 @@ subroutine SOLVRO(                   &
                  PCSing  , &
                  COTR    , &
                  SGEO    , &
-                 SGEO_D   , &
                  DEB_D  , &
                  FRTIMP  , &
                  DZD     , &

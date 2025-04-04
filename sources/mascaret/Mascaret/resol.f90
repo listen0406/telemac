@@ -36,7 +36,7 @@ subroutine RESOL( &
              QGAUCH , &
             QIN , X , &
        SGEO , ALGEO , &
-     SGEOD , PRGEOD , &
+             PRGEOD , &
                 DEB , &
               SCUBE , &
                COTR , &
@@ -90,10 +90,9 @@ subroutine RESOL( &
 ! !  QGAUCH   !  R !  D ! DEBIT TN+1 CELLULE AVAL                      !
 ! !  QIN      ! TR !  D ! DEBIT D'APPORT                               !
 ! !  X        ! TR !  D ! ABSCISSES DES POINTS DU MAILLAGE             !
-! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES                        !
+! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES AUX INTERFACES         !
 ! !  ALGEO    ! TR !  D ! LARGEUR PLANIMETREE                          !
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
-! !  SGEOD    ! TR !  D ! SURFACES PLANIMETREES(MAILLAGE DECALE)       !
 ! !  DEB      ! TR !    !                                              !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
 ! !  DZD      ! TR !    !                                              !
@@ -176,7 +175,7 @@ subroutine RESOL( &
    real(DOUBLE), dimension (:)   , intent(inout) :: DebitFlux
    real(DOUBLE), dimension (:)   , intent(inout) :: FrottFlux ! ML
    ! 1ere dimension IM-1, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  ,intent(in)   :: PRGEOD,SGEOD
+   real(DOUBLE), dimension(:,:)  ,intent(in)   :: PRGEOD
    ! 1ere dimension IM-1
    real(DOUBLE), dimension(:,:)  ,intent(in)   :: DEB
    Type (ERREUR_T)               , intent(inout) :: ERREUR
@@ -224,7 +223,6 @@ subroutine RESOL( &
                      X      , &
                      SGEO   , &
                      ALGEO  , &
-                     SGEOD  , &
                      PRGEOD , &
                      DEB , &
                      SCUBE  , &

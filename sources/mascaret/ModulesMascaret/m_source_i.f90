@@ -43,7 +43,6 @@ module M_SOURCE_I
              PCSing  , &
              COTR    , &
              SGEO    , &
-             SGEO_D  , &
              DEB_D   , &
              FRTIMP  , &
              DZD     , &
@@ -134,10 +133,8 @@ module M_SOURCE_I
    real(DOUBLE), dimension(:)    , intent(in)    :: SNODE,QNODE,QIN,COTR
    real(DOUBLE), dimension(:)    ,intent(in)     :: UNODE
    integer     , dimension(:)    ,intent(in)     :: JDNODE 
-   ! 1ere dimension IM
+   ! 1ere dimension IM-1
    real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEO
-   ! 1ere dimension IM1
-   real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEO_D
    real(DOUBLE), dimension(:,:)  , intent(in)    :: DEB_D
    logical     ,                   intent(in)    :: FRTIMP
    logical     ,                   intent (in)   :: PerteElargissementTrans

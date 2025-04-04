@@ -42,7 +42,6 @@ subroutine CALETA( &
                  DZD , &
                 SGEO , &
                ALGEO , &
-               SGEOD , &
               PRGEOD , &
                 HEPS , &
                NOEUD , &
@@ -87,7 +86,6 @@ subroutine CALETA( &
 ! !  DZD      ! TR !  D ! PAS DE PLANIMETRAGE AUX INTERFACES           !
 ! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES                        !
 ! !  ALGEO    ! TR !  D ! LARGEUR PLANIMETREE                          !
-! !  SGEOD    ! TR !  D ! SURFACES PLANIMETREES(Maillage decale)       !
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
 ! !  HEPS     !  R !  D ! VALEUR MINIMALE DU TIRANT D'EAU              !
 ! !  NOEUD    !  I !  D ! NUMERO DE CELLULE COURANT                    !
@@ -133,10 +131,10 @@ subroutine CALETA( &
    real(DOUBLE), dimension(:)  , intent(in)      :: COTR,DZ
    ! 1ere dimension IM1
    real(DOUBLE), dimension(:)  , intent(in)      :: DZD
-   ! 1ere dimension IM , 2nde dimension NMLARG
+   ! 1ere dimension IM-1 , 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:), intent(in)      :: SGEO,ALGEO
    ! 1ere dimension IM1, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:), intent(in)      :: SGEOD,PRGEOD
+   real(DOUBLE), dimension(:,:), intent(in)      :: PRGEOD
    real(DOUBLE),                 intent(in)      :: HEPS
    integer     ,                 intent(in)      :: NOEUD,CELGAU
    integer     ,                 intent(in)      :: NMLARG
@@ -205,7 +203,7 @@ subroutine CALETA( &
       C  = dsqrt( GPES * S / ALARG )
       FR = dabs( U ) / C
       Z  = H + COTR(NOEUD)
-      call DICHODM( JG , JD , S , NINTER , SGEOD , JDNODE(NINTER) , NMLARG , ERREUR )
+      call DICHODM( JG , JD , S , NINTER , SGEO , JDNODE(NINTER) , NMLARG , ERREUR )
 
       if( Erreur%Numero /= 0 ) then
          !arbredappel_old    = trim(!Erreur%arbredappel)
@@ -217,8 +215,8 @@ subroutine CALETA( &
       ! SECTION MOUILLEES ET  PRESSION AUX BORNES
       !
       PRG = PRGEOD(NINTER,JG)
-      SG  = SGEOD(NINTER,JG)
-      SD  = SGEOD(NINTER,JD)
+      SG  = SGEO(NINTER,JG)
+      SD  = SGEO(NINTER,JD)
 
       !
       ! INTERPOLATION DU TERME DE PRESSION
@@ -244,7 +242,7 @@ subroutine CALETA( &
       !
       !   RECHERCHE DES BORNES
       !
-      call DICHODM( JG , JD , SNODE(NOEUD) , NINTER , SGEOD , JDNODE(NINTER) , NMLARG , ERREUR )
+      call DICHODM( JG , JD , SNODE(NOEUD) , NINTER , SGEO , JDNODE(NINTER) , NMLARG , ERREUR )
 
       !
       ! SECTION MOUILLEE ET PRESSION AUX BORNES
@@ -257,7 +255,7 @@ subroutine CALETA( &
       ! INTERPOLATION DU TERME DE PRESSION
       ! ----------------------------------
       PR = PRGEOD(NINTER,JG) + 0.5_DOUBLE * GPES * DZD(NINTER) * &
-           ( ( SNODE(NOEUD)**2 - SGEOD(NINTER,JG)**2 ) / ( SGEOD(NINTER,JD) - SGEOD(NINTER,JG) ) )
+           ( ( SNODE(NOEUD)**2 - SGEO(NINTER,JG)**2 ) / ( SGEO(NINTER,JD) - SGEO(NINTER,JG) ) )
 
    endif
 

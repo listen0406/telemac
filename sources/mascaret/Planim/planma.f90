@@ -301,16 +301,6 @@ subroutine PLANMA         ( &
       return
    end if
 
-   if(.not.associated(SectionPlan%SD)) allocate( SectionPlan%SD(size( X )-1,nb_pas) , STAT = retour )
-   if( retour /= 0 ) then
-      Erreur%Numero = 5
-      Erreur%ft     = err_5
-      Erreur%ft_c   = err_5c
-      call TRAITER_ERREUR( Erreur , 'SectionPlan%SD' )
-      return
-   end if
-
-
    ! AUTRES INITIALISATIONS
    !-----------------------
    SectionPlan%CELER(:,1) = 0._DOUBLE
@@ -406,8 +396,15 @@ subroutine PLANMA         ( &
          profil_droit  = IDT(isec) + 1
          if ( Temps .EQ. TempsInitial .OR. Profil(profil_gauche)%planim_required &
                                       .OR. Profil(profil_droit)%planim_required ) then
+
            DZ(isec) = Profil(profil_gauche)%Pas +               &
                 (Profil(profil_droit )%Pas - Profil(profil_gauche)%Pas) * XDT(isec)
+           DELTAX    = Profil(profil_droit)%AbsAbs - Profil(profil_gauche)%AbsAbs
+           DZD(isec) = (Profil(profil_droit)%Pas *                  &
+               (XD(isec) - Profil(profil_gauche)%AbsAbs) +  &
+               Profil(profil_gauche)%Pas *                 &
+                   (Profil(profil_droit)%AbsAbs - XD(isec)) ) / DELTAX
+
            boucle2_pas_de_planim : do ipas=2,NbPas
               ! 4 ) CALCUL DE LA PRESSION
               ! -------------------------
@@ -481,45 +478,6 @@ subroutine PLANMA         ( &
          end if
       end do boucle2_section
    end do boucle2_bief
-
-   ! CALCUL DES VARIABLES NECESSAIRES AUX INTERFACES
-   ! ***********************************************
-   boucle3_bief : do ibief = 1 , size(Connect%OrigineBief)
-      boucle3_section : do isec = Connect%OrigineBief(ibief), Connect%FinBief(ibief) - 1
-         XD(isec) = ( X(isec+1) + X(isec) ) / 2._DOUBLE
-         ! DETERMINATION DES PROFILS DE DONNES SERVANT A L'INTERPOLATION
-         ! -------------------------------------------------------------
-         if( IDT(isec) == IDT(isec+1) ) then
-            profil_gauche = IDT(isec)
-            profil_droit  = IDT(isec) + 1
-         else
-            if( XD(isec) < Profil(IDT(isec+1))%AbsAbs ) then
-               profil_gauche = IDT(isec)
-               profil_droit  = IDT(isec) + 1
-            else
-               profil_gauche = IDT(isec+1)
-               profil_droit  = IDT(isec+1) + 1
-            endif
-         endif
-
-         if ( Temps .EQ. TempsInitial .OR. Profil(profil_gauche)%planim_required &
-                                      .OR. Profil(profil_droit)%planim_required ) then
-           DELTAX    = Profil(profil_droit)%AbsAbs - Profil(profil_gauche)%AbsAbs
-           DZD(isec) = (Profil(profil_droit)%Pas *                  &
-                       (XD(isec) - Profil(profil_gauche)%AbsAbs) +  &
-                        Profil(profil_gauche)%Pas *                 &
-                       (Profil(profil_droit)%AbsAbs - XD(isec)) ) / DELTAX
-
-           boucle3_pas_de_planim : do ipas = 1 , NbPas
-              ! 1 ) CALCUL DE LA SECTION MOUILLEE
-              ! ---------------------------------
-              ! c ) TOTALE
-              SectionPlan%SD(isec,ipas)  = SectionPlan%S (isec,ipas)
-
-           end do   boucle3_pas_de_planim
-         end if
-      end do      boucle3_section
-   end do         boucle3_bief
 
    ! Fin des traitements
    !--------------------
