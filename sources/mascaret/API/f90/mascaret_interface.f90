@@ -983,7 +983,7 @@ subroutine MASCARET_INTERFACE( &
           SectionPlan%S            , &
           SectionPlan%B            , &
           SectionPlan%SD           , &
-          SectionPlan%PRESSD       , &
+          SectionPlan%PRESS        , &
           SectionPlan%DEB          , &
           SectionPlan%SCUBE        , &
           COTR                     , &

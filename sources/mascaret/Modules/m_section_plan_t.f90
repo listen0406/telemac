@@ -54,7 +54,6 @@ module M_SECTION_PLAN_T
 
 ! Maillage decale
      real(DOUBLE), dimension(:,:), pointer :: SD     => null() ! Section mouillees totale
-     real(DOUBLE), dimension(:,:), pointer :: PRESSD => null() ! Pression
 
   end type SECTION_PLAN_T
 
@@ -110,9 +109,6 @@ contains
         ! Maillage decale
         tabNomVar(i)         ="Model.VDSection.SD"
         tabDescriptionVar(i) ="Shifted - Total wetted area"
-        i=i+1
-        tabNomVar(i)         ="Model.VDSection.PRESSD"
-        tabDescriptionVar(i) ="Shifted  - Pressure"
         i=i+1
       return
 
@@ -180,9 +176,6 @@ contains
           TypeVar = 'TABDOUBLE'
           dimVar                = 2
        else if ( index(NomVar, 'Model.VDSection.SD') > 0) then
-          TypeVar = 'TABDOUBLE'
-          dimVar                = 2
-       else if ( index(NomVar, 'Model.VDSection.PRESSD') > 0) then
           TypeVar = 'TABDOUBLE'
           dimVar                = 2
       else
@@ -348,15 +341,6 @@ contains
          if (ASSOCIATED(Instance%SD)) then
             taille1 = size(Instance%SD, 1)
             taille2 = size(Instance%SD, 2)
-         else
-            taille1 = 0
-            taille2 = 0
-         endif
-         taille3 = 0
-      else if ( index(NomVar, 'Model.VDSection.PRESSD') > 0) then
-         if (ASSOCIATED(Instance%PRESSD)) then
-            taille1 = size(Instance%PRESSD, 1)
-            taille2 = size(Instance%PRESSD, 2)
          else
             taille1 = 0
             taille2 = 0
@@ -707,27 +691,6 @@ contains
               return
            endif
         endif
-      else if ( index(NomVar, 'Model.VDSection.PRESSD') > 0) then
-        if (ASSOCIATED(Instance%PRESSD)) then
-           t1 = size(Instance%PRESSD, 1)
-           t2 = size(Instance%PRESSD, 2)
-           if ( (t1 /= NewT1).OR.(t2 /= NewT2) ) then
-              DEALLOCATE(Instance%PRESSD, STAT=err)
-              if (err /= 0) then
-                 SET_TAILLE_VAR_SECTION_PLAN = err
-                 MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to deallocate SECTION_PLAN_T.PRESSD'
-                 return
-              endif
-           endif
-        endif
-        if (.not.ASSOCIATED(Instance%PRESSD).OR.(t1/=NewT1).OR.(t2/=NewT2)) then
-           ALLOCATE(Instance%PRESSD(NewT1, NewT2), STAT=err)
-           if (err /= 0) then
-              SET_TAILLE_VAR_SECTION_PLAN = err
-              MessageErreur = 'SET_TAILLE_VAR_SECTION_PLAN : Unable to allocate SECTION_PLAN_T.PRESSD'
-              return
-           endif
-        endif
       !--------------------------------------------------------------------
       ! Fin de la modification de la taille des pointers de types primitifs
       !--------------------------------------------------------------------
@@ -788,8 +751,6 @@ contains
          valeur = Instance%DEB(index1, index2)
       else if ( index(NomVar, 'Model.VDSection.SD') > 0) then
          valeur = Instance%SD(index1, index2)
-      else if ( index(NomVar, 'Model.VDSection.PRESSD') > 0) then
-         valeur = Instance%PRESSD(index1, index2)
       else
          GET_DOUBLE_SECTION_PLAN = 1
          valeur                = -9999999.9999
@@ -846,8 +807,6 @@ contains
          Instance%DEB(index1, index2) = valeur
       else if ( index(NomVar, 'Model.VDSection.SD') > 0) then
          Instance%SD(index1, index2) = valeur
-      else if ( index(NomVar, 'Model.VDSection.PRESSD') > 0) then
-         Instance%PRESSD(index1, index2) = valeur
       else
          SET_DOUBLE_SECTION_PLAN = 1
          MessageErreur         = "SET_DOUBLE_SECTION_PLAN - Unknown variable name"
@@ -1056,18 +1015,6 @@ contains
           endif
       endif
       NULLIFY(Instance%SD)
-      if (ASSOCIATED(Instance%PRESSD)) then
-          taille = SIZE(Instance%PRESSD, 1)
-          if (taille > 0) then
-              DEALLOCATE(Instance%PRESSD, STAT=err)
-              if (err /= 0) then
-                  DESALLOUE_SECTION_PLAN = err
-                  MessageErreur = 'Unable to deallocate SECTION_PLAN_T.PRESSD'
-                  return
-              endif
-          endif
-      endif
-      NULLIFY(Instance%PRESSD)
       !--------------------------------------------------------
       ! Fin de la desallocation des pointers de types primitifs
       !--------------------------------------------------------
@@ -1106,7 +1053,6 @@ contains
       NULLIFY(Instance%DEB1)
       NULLIFY(Instance%DEB2)
       NULLIFY(Instance%SD)
-      NULLIFY(Instance%PRESSD)
       !--------------------------------------------------------
       ! Fin de la Nullification des pointers de types primitifs
       !--------------------------------------------------------

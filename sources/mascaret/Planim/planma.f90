@@ -310,14 +310,6 @@ subroutine PLANMA         ( &
       return
    end if
 
-   if(.not.associated(SectionPlan%PRESSD)) allocate( SectionPlan%PRESSD(size( X )-1,nb_pas) , STAT = retour )
-   if( retour /= 0 ) then
-      Erreur%Numero = 5
-      Erreur%ft     = err_5
-      Erreur%ft_c   = err_5c
-      call TRAITER_ERREUR( Erreur , 'SectionPlan%PRESSD' )
-      return
-   end if
 
    ! AUTRES INITIALISATIONS
    !-----------------------
@@ -523,16 +515,7 @@ subroutine PLANMA         ( &
               ! ---------------------------------
               ! c ) TOTALE
               SectionPlan%SD(isec,ipas)  = SectionPlan%S (isec,ipas)
-              ! 4 ) CALCUL DE LA PRESSION
-              ! -------------------------
-              if( ipas == 1 ) then
-                 SectionPlan%PRESSD(isec,ipas) = 0._DOUBLE
-              else
-                 SectionPlan%PRESSD(isec,ipas) = SectionPlan%PRESSD(isec,ipas-1) + &
-                 GPES*( SectionPlan%SD(isec,ipas-1) +             &
-                 SectionPlan%SD(isec,ipas) ) *        &
-                 DZD(isec) / 2._DOUBLE
-              endif
+
            end do   boucle3_pas_de_planim
          end if
       end do      boucle3_section
