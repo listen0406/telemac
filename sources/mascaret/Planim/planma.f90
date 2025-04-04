@@ -297,7 +297,16 @@ subroutine PLANMA         ( &
    SectionPlan%DYDX (:,1) = 0._DOUBLE
    SectionPlan%PRESS(:,1) = 0._DOUBLE
    SectionPlan%SCUBE(:,1) = 0._DOUBLE
- end if
+
+   do ibief = 1 , size(Connect%OrigineBief)
+      do isec = Connect%OrigineBief(ibief) , Connect%FinBief(ibief)
+         profil_gauche = IDT(isec)
+         profil_droit  = IDT(isec) + 1
+         DZ(isec) = Profil(profil_gauche)%Pas + &
+             (Profil(profil_droit )%Pas - Profil(profil_gauche)%Pas) * XDT(isec)
+      end do
+   end do
+   end if ! end initial loop
 
    ! Boucle sur les sections
    ! ***********************
@@ -384,9 +393,6 @@ subroutine PLANMA         ( &
          profil_droit  = IDT(isec) + 1
          if ( Temps .EQ. TempsInitial .OR. Profil(profil_gauche)%planim_required &
                                       .OR. Profil(profil_droit)%planim_required ) then
-
-           DZ(isec) = Profil(profil_gauche)%Pas +               &
-                (Profil(profil_droit )%Pas - Profil(profil_gauche)%Pas) * XDT(isec)
 
            boucle2_pas_de_planim : do ipas=2,NbPas
               ! 4 ) CALCUL DE LA PRESSION
