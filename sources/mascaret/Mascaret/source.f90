@@ -34,9 +34,8 @@ subroutine SOURCE(          &
                        PCSing , &
                          COTR , &
                          SGEO , &
-                        SGEOD , &
-                       PRGEOD , &
-                       DEBGED , &
+                       SGEO_D , &
+                        DEB_D , &
                        FRTIMP , &
                           DZD , &
                            DZ , &
@@ -73,9 +72,8 @@ subroutine SOURCE(          &
 ! !  QIN      ! TR !  D ! DEBIT D'APPORT                               !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
 ! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES                        !
-! !  SGEOD    ! TR !  D ! SURFACES PLANIMETREES(MAILLAGE DECALE)       !
-! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
-! !  DEBGED   ! TR !    !                                              !
+! !  SGEO_D   ! TR !  D ! SURFACES PLANIMETREES AUX INTERFACES         !
+! !  DEB_D    ! TR !    ! DEBITANCE AUX INTERFACES                     !
 ! !  FRTIMP   !  L !    !                                              !
 ! !  DZD      !    !    !                                              !
 ! !  DZ       !    !    !                                              !
@@ -136,8 +134,8 @@ subroutine SOURCE(          &
    ! 1ere dimension IM
    real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEO
    ! 1ere dimension IM1
-   real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEOD,PRGEOD
-   real(DOUBLE), dimension(:,:)  , intent(in)    :: DEBGED
+   real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEO_D
+   real(DOUBLE), dimension(:,:)  , intent(in)    :: DEB_D
    logical     ,                   intent(in)    :: FRTIMP
    logical     ,                   intent(in)    :: PerteElargissementTrans
    real(DOUBLE), dimension(:)    , intent(in)    :: DZD,DZ
@@ -243,8 +241,8 @@ subroutine SOURCE(          &
           NOEUD  , &
           SMIL   , &
           QMIL   , &
-          DEBGED , &
-          SGEOD  , &
+          DEB_D  , &
+          SGEO_D , &
    JDNODE(NOEUD) , &
           NMLARG , &
           Erreur   &

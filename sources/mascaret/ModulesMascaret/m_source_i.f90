@@ -38,14 +38,13 @@ module M_SOURCE_I
              BETA    , &
              X       , &
              SNODE   , &
-     QNODE   , UNODE , JDNODE, &
+ QNODE, UNODE, JDNODE, &
              QIN     , &
              PCSing  , &
              COTR    , &
              SGEO    , &
-             SGEOD   , &
-             PRGEOD  , & 
-             DEBGED  , &
+             SGEO_D  , &
+             DEB_D   , &
              FRTIMP  , &
              DZD     , &
              DZ      , &
@@ -78,9 +77,8 @@ module M_SOURCE_I
 ! !  QIN      ! TR !  D ! DEBIT D'APPORT                               !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
 ! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES                        !
-! !  SGEOD    ! TR !  D ! SURFACES PLANIMETREES(MAILLAGE DECALE)       !
-! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
-! !  DEBGED   ! TR !    !                                              !
+! !  SGEO_D   ! TR !  D ! SURFACES PLANIMETREES AUX INTERFACES         !
+! !  DEB_D    ! TR !    ! DEBITANCE AUX INTERFACES                     !
 ! !  FRTIMP   !  L !    !                                              !
 ! !  DZD      !    !    !                                              !
 ! !  DZ       !    !    !                                              !
@@ -139,8 +137,8 @@ module M_SOURCE_I
    ! 1ere dimension IM
    real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEO
    ! 1ere dimension IM1
-   real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEOD,PRGEOD
-   real(DOUBLE), dimension(:,:)  , intent(in)    :: DEBGED
+   real(DOUBLE), dimension(:,:)  , intent(in)    :: SGEO_D
+   real(DOUBLE), dimension(:,:)  , intent(in)    :: DEB_D
    logical     ,                   intent(in)    :: FRTIMP
    logical     ,                   intent (in)   :: PerteElargissementTrans
    integer     ,                   intent(in)    :: CQMV

@@ -21,8 +21,8 @@ subroutine FROTTD( &
                NOEUD , &
                 SURF , &
                    Q , &
-              DEBGED , &
-               SGEOD , &
+               DEB_D , &
+              SGEO_D , &
                 IDEB , &
               NMLARG , &
               Erreur )
@@ -44,8 +44,8 @@ subroutine FROTTD( &
 ! !  NOEUD    !  I !  D ! NOEUD CONSIDERE DU MAILLAGE                  !
 ! !  SURF     !  R !  D ! SURFACE MOUILLEE AU NOEUD                    !
 ! !  Q        !  R !  D ! DEBIT                                        !
-! !  DEBGED   ! TR !  D ! DEBITANCE SUR LE MAILLAGE DECALE             !
-! !  SGEOD    ! TR !  D ! SURFACE MOUILLE PLANIMETREE (maillage decale)!
+! !  DEB_D    ! TR !  D ! DEBITANCE AUX INTERFACES                     !
+! !  SGEO_D   ! TR !  D ! SURFACE MOUILLE PLANIMETREE AUX INTERFACES   !
 ! !  NMLARG   !  I !  D !                                              !
 ! !___________!____!____!______________________________________________!
 !
@@ -55,7 +55,7 @@ subroutine FROTTD( &
 !            A (AUXILIAIRE MODIFIE)
 !
 !***********************************************************************
-!     SGEODet DEBGED font partie d'une structure de donnees STRUCTURE_SECTION
+!     SGEO_D et DEB_D font partie d'une structure de donnees STRUCTURE_SECTION
 
    !============================= Declarations ===========================
 
@@ -75,7 +75,7 @@ subroutine FROTTD( &
    integer     ,                   intent(in)    :: NOEUD,IDEB
    real(DOUBLE),                   intent(in)    :: SURF,Q
    ! 1ere dimension IM1
-   real(DOUBLE), dimension(:,:)  , intent(in)    :: DEBGED,SGEOD
+   real(DOUBLE), dimension(:,:)  , intent(in)    :: DEB_D,SGEO_D
    integer     ,                   intent(in)    :: NMLARG
    Type (ERREUR_T)               , intent(inout) :: Erreur
 
@@ -93,16 +93,16 @@ subroutine FROTTD( &
    !  !arbredappel_old    = trim(!Erreur%arbredappel)
    ! !Erreur%arbredappel = trim(!Erreur%arbredappel)//'=>FROTTD'
 
-   call DICHODM (JG, JD, SURF, NOEUD, SGEOD, IDEB, NMLARG, Erreur)
+   call DICHODM (JG, JD, SURF, NOEUD, SGEO_D, IDEB, NMLARG, Erreur)
    if( Erreur%Numero /= 0 ) then
       return
    endif
 
    ! SECTION MOUILLEE ET DEBITANCE AUX BORNES
-   DEBG = DEBGED(NOEUD,JG)
-   DEBD = DEBGED(NOEUD,JD)
-   SG   = SGEOD(NOEUD,JG)
-   SD   = SGEOD(NOEUD,JD)
+   DEBG = DEB_D(NOEUD,JG)
+   DEBD = DEB_D(NOEUD,JD)
+   SG   = SGEO_D(NOEUD,JG)
+   SD   = SGEO_D(NOEUD,JD)
    
    ! INTERPOLATION DE LA DEBITANCE
    ! -----------------------------

@@ -33,10 +33,10 @@ subroutine SOLVRO(                   &
                                  X , &
                               SGEO , &
                              ALGEO , &
-                             SGEOD , &
+                             SGEO_D , &
                             PRGEOD , &
                             DEBGEO , &
-                            DEBGED , &
+                            DEB_D , &
                              S1GEO , &
                               COTR , &
                                DZD , &
@@ -86,10 +86,10 @@ subroutine SOLVRO(                   &
 ! !  X        ! TR !  D ! ABSCISSES DES POINTS DU MAILLAGE             !
 ! !  SGEO     ! TR !  D ! SURFACES PLANIMETREES                        !
 ! !  ALGEO    ! TR !  D ! LARGEUR PLANIMETREE                          !
-! !  SGEOD    ! TR !    !                                              !
+! !  SGEO_D   ! TR !    ! SURFACES PLANIMETREES AUX INTERFACES         !
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
 ! !  DEBGEO   ! TR !    !                                              !
-! !  DEBGED   ! TR !    !                                              !
+! !  DEB_D    ! TR !    ! DEBITANCE AUX INTERFACES                     !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
 ! !  DZD      ! TR !    !                                              !
 ! !  DZ       ! TR !    !                                              !
@@ -151,7 +151,7 @@ subroutine SOLVRO(                   &
 !            A (AUXILIAIRE MODIFIE)
 !
 !***********************************************************************
-! SGEO ALGEO SGEOD PRGEOD DEBGEO DEBGED STRUCTURE DE DONNEES SECTION
+! SGEO ALGEO SGEO_D PRGEOD DEBGEO DEBGED STRUCTURE DE DONNEES SECTION
 
    !============================= Declarations ===========================
 
@@ -202,12 +202,12 @@ subroutine SOLVRO(                   &
    real(DOUBLE), dimension(:,:)  , intent(in)        :: S1GEO
    real(DOUBLE), dimension(:,:)  , intent(in)        :: ALGEO
    ! 1ere dimension IM-1, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  , intent(in)        :: SGEOD
+   real(DOUBLE), dimension(:,:)  , intent(in)        :: SGEO_D
    real(DOUBLE), dimension(:,:)  , intent(in)        :: PRGEOD
    ! 1ere dimension IM, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  , intent(in)        :: DEBGEO
    ! 1ere dimension IM-1, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  , intent(in)        :: DEBGED
+   real(DOUBLE), dimension(:,:)  , intent(in)        :: DEB_D
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)        :: COTR
    ! 1ere dimension IM-1
@@ -349,7 +349,7 @@ subroutine SOLVRO(                   &
               DZD    , &
               SGEO   , &
               ALGEO  , &
-              SGEOD  , &
+              SGEO_D  , &
               PRGEOD , &
               HEPS   , &
               I+1    , &
@@ -390,7 +390,7 @@ subroutine SOLVRO(                   &
               DZD    , &
               SGEO   , &
               ALGEO  , &
-              SGEOD  , &
+              SGEO_D  , &
               PRGEOD , &
               HEPS   , &
               I      , &
@@ -459,9 +459,8 @@ subroutine SOLVRO(                   &
                  PCSing  , &
                  COTR    , &
                  SGEO    , &
-                 SGEOD   , &
-                 PRGEOD  , &
-                 DEBGED  , &
+                 SGEO_D   , &
+                 DEB_D  , &
                  FRTIMP  , &
                  DZD     , &
                  DZ      , &
@@ -591,7 +590,7 @@ subroutine SOLVRO(                   &
          end do label_boucle_5
       end do label_boucle_etat
    endif
-   
+
    !
    !FLOW MODIFICATION BY SINGULARITIES
    ! ---------------------------------------
@@ -606,7 +605,7 @@ subroutine SOLVRO(                   &
             IF ( ( ITYP <= 7 ) .and. ( ITYP >= 4 ) ) THEN ! DAM and WEIR
                IF( ITYP == 6 ) THEN ! with crest profil
                   Nb_Point = Size( SINGULARITE(IB)%PtQ )
-               ELSE 
+               ELSE
                   Nb_point = 1
                   IF(.not.associated(Singularite(IB)%PtQ)) allocate( Singularite(IB)%PtQ(Nb_point) , STAT = retour )
                   IF(.not.associated(Singularite(IB)%PtZ)) allocate( Singularite(IB)%PtZ(Nb_point) , STAT = retour )
@@ -668,7 +667,7 @@ subroutine SOLVRO(                   &
                         QNODE(IPOS+1)                   , &
                         ERREUR                            &
                                                          )
-                                                         
+
             ENDIF ! TYPE SINGULARITY
 
          ! ZEROING SOURCE STREAMS

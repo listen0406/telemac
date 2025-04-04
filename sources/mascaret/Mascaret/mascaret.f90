@@ -706,8 +706,8 @@ subroutine MASCARET( &
                        IS - 1 , &
                          SMOY , &
                          QMOY , &
-             SECTIONPLAN%DEBD , &
-               SECTIONPLAN%SD , &
+              SECTIONPLAN%DEB , &
+                SECTIONPLAN%S , &
                        Nb_pas , &
                        Nb_pas , &
                        Erreur )

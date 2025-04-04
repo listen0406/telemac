@@ -45,7 +45,7 @@ module M_SOLVRO_I
               SGEOD  , &
               PRGEOD , &
               DEBGEO , &
-              DEBGED , &
+              DEB_D , &
               S1GEO  , &
               COTR   , &
               DZD    , &
@@ -94,7 +94,7 @@ module M_SOLVRO_I
 ! !  SGEOD    ! TR !    !                                              !
 ! !  PRGEOD   ! TR !  D ! PRESSION PLANIMETREE (MAILLAGE DECALE)       !
 ! !  DEBGEO   ! TR !    !                                              !
-! !  DEBGED   ! TR !    !                                              !
+! !  DEB_D    ! TR !    ! DEBITANCE AUX INTERFACES                                                !
 ! !  COTR     ! TR !  D ! COTE DU RADIER                               !
 ! !  DZD      ! TR !    !                                              !
 ! !  DZ       ! TR !    !                                              !
@@ -156,7 +156,7 @@ module M_SOLVRO_I
 !            A (AUXILIAIRE MODIFIE)
 !
 !***********************************************************************
-! SGEO ALGEO SGEOD PRGEOD DEBGEO DEBGED STRUCTURE DE DONNEES SECTION
+! SGEO ALGEO SGEOD PRGEOD DEBGEO DEB_D STRUCTURE DE DONNEES SECTION
 
    !============================= Declarations ===========================
 
@@ -208,7 +208,7 @@ module M_SOLVRO_I
    ! 1ere dimension IM, 2nde dimension NMLARG
    real(DOUBLE), dimension(:,:)  , intent(in)    :: DEBGEO
    ! 1ere dimension IM-1, 2nde dimension NMLARG
-   real(DOUBLE), dimension(:,:)  , intent(in)    :: DEBGED
+   real(DOUBLE), dimension(:,:)  , intent(in)    :: DEB_D
    ! 1ere dimension IM
    real(DOUBLE), dimension(:)    , intent(in)    :: COTR
    ! 1ere dimension IM-1

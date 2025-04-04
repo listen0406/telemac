@@ -30,8 +30,8 @@ module M_FROTTD_I
               NOEUD  , &
               SURF   , &
               Q      , &
-              DEBGED , &
-              SGEOD  , &
+              DEB_D , &
+              SGEO_D  , &
               IDEB   , &
               NMLARG , &
               Erreur   &
@@ -50,8 +50,8 @@ module M_FROTTD_I
 ! !  NOEUD    !  I !  D ! NOEUD CONSIDERE DU MAILLAGE                  !
 ! !  SURF     !  R !  D ! SURFACE MOUILLEE AU NOEUD                    !
 ! !  Q        !  R !  D ! DEBIT                                        !
-! !  DEBGED   ! TR !  D ! DEBITANCE SUR LE MAILLAGE DECALE             !
-! !  SGEOD    ! TR !  D ! SURFACE MOUILLE PLANIMETREE (maillage decale)!
+! !  DEB_D    ! TR !  D ! DEBITANCE AUX INTERFACES                     !
+! !  SGEO_D   ! TR !  D ! SURFACE MOUILLE PLANIMETREE AUX INTERFACES   !
 ! !  NMLARG   !  I !  D !                                              !
 ! !___________!____!____!______________________________________________!
 !
@@ -61,7 +61,7 @@ module M_FROTTD_I
 !            A (AUXILIAIRE MODIFIE)
 !
 !***********************************************************************
-!     SGEODet DEBGED font partie d'une structure de donnees STRUCTURE_SECTION
+!     SGEO_Det DEB_D font partie d'une structure de donnees STRUCTURE_SECTION
 
    !============================= Declarations ===========================
 
@@ -81,7 +81,7 @@ module M_FROTTD_I
    integer     ,                   intent(in)    :: NOEUD
    real(DOUBLE),                   intent(in)    :: SURF,Q
    ! 1ere dimension IM1
-   real(DOUBLE), dimension(:,:)  , intent(in)    :: DEBGED,SGEOD
+   real(DOUBLE), dimension(:,:)  , intent(in)    :: DEB_D,SGEO_D
    integer     ,                   intent(in)    :: NMLARG,IDEB
    Type (ERREUR_T)               , intent(inout) :: Erreur
 
