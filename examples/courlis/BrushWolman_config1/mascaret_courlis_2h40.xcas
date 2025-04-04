@@ -92,9 +92,9 @@
     <parametresPlanimetrageMaillage>
       <methodeMaillage>5</methodeMaillage>
       <planim>
-        <nbPas>500</nbPas>
+        <nbPas>20</nbPas>
         <nbZones>1</nbZones>
-        <valeursPas>0.002</valeursPas>
+        <valeursPas>0.001</valeursPas>
         <num1erProf>1</num1erProf>
         <numDerProf>318</numDerProf>
       </planim>
