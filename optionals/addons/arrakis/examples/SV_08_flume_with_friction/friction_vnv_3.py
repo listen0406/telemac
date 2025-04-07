@@ -17,7 +17,6 @@ class friction_3(Study):
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'IM1'
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 2
         case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 1
-        case_inputs['NUMERICAL PARAMETERS']['BOTTOM FRICTION SCHEME'] = 3
         self.cases.append(case_inputs)
 
         # HLL / semi-implicit / ordre 1
@@ -28,13 +27,12 @@ class friction_3(Study):
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['UNLOCK ADVANCED PARAMETERS'] = True
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['BOTTOM FRICTION SCHEME'] = 2
         self.cases.append(case_inputs)
-
+        
         # HLL / implicit / ordre 2
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "friction.yml"))
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'IM2'
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 2
         case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
-        case_inputs['NUMERICAL PARAMETERS']['BOTTOM FRICTION SCHEME'] = 3
         self.cases.append(case_inputs)
 
         # HLL / semi-implicit / ordre 2

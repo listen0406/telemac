@@ -5,6 +5,7 @@ import numpy as np
 from scipy import interpolate
 import matplotlib.pylab as plt
 from arrakis import *
+from build_input_files import bottom, depth, velocity, width
 
 ROOT_DIR = os.path.dirname(__file__)
 

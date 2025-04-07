@@ -99,7 +99,7 @@ PHYSICAL PARAMETERS:
 #====================================================#
 NUMERICAL PARAMETERS:
 #====================================================#
-  ADVECTION SCHEME [int]                             : 2
+  ADVECTION SCHEME [int]                             : 1
   1: Roe
   2: HLL (Harten Lax Van-Leer)
   3: ACU (Audusse Chalon Ung)
@@ -114,14 +114,14 @@ NUMERICAL PARAMETERS:
   SPACE ORDER [int]                                  : 1
   1: first order
   2: second order
-  3: third order (experimental)
-  5: Fifth order (WENO)
+  3: third order
+  5: Fifth order WENO
 
   SPACE ORDER FOR TRACERS [int]                      : 1
   1: first order
   2: second order
-  3: third order (experimental)
-  5: Fifth order (WENO)
+  3: third order
+  5: Fifth order WENO
 
 
 #====================================================#
@@ -152,9 +152,15 @@ INITIAL CONDITION:
 #====================================================#
 BOUNDARY CONDITIONS:
 #====================================================#
+  ELEVATION OR WATER DEPTH FORMULATION [int]         : 1
+  0: free surface elevation
+  1: water depth (default)
+  (automatic detection if BND file is used)
+
   VELOCITY OR FLOWRATE FORMULATION [int]             : 1
-  0: velocity (imposed flowrate ignored)
-  1: flowrate (imposed velocity ignored)
+  0: velocity 
+  1: flowrate (default)
+  (automatic detection if BND file is used)
 
   LEFT BOUNDARY CONDITION [int]                      : 3
   1: Wall
@@ -165,6 +171,7 @@ BOUNDARY CONDITIONS:
   6: Neumann
   7: Periodic
 
+  LEFT ELEVATION IMPOSED [float]                     : 1.
   LEFT DEPTH IMPOSED [float]                         : 1.
   LEFT VELOCITY IMPOSED [float]                      : -0.1
   LEFT FLOWRATE IMPOSED [float]                      : -0.1
@@ -183,6 +190,7 @@ BOUNDARY CONDITIONS:
   6: Homogeneous Neumann (null gradients)
   7: Periodic
 
+  RIGHT ELEVATION IMPOSED [float]                    : 1.
   RIGHT DEPTH IMPOSED [float]                        : 1.
   RIGHT VELOCITY IMPOSED [float]                     : 0.1
   RIGHT FLOWRATE IMPOSED [float]                     : 0.1
@@ -332,8 +340,21 @@ ADVANCED NUMERICAL PARAMETERS:
   3: 3rd order FD (experimental)
   4: 4th order FD (only for constant dx, experimental)
   5: Upwind Roe (Vazquez-Cendon, default for ROE)
+
+  BOUNDARY CONDITION OPTION [int]                    : 0
+  0: no extrapolation, no sources, no rec
+  1: no extrapolation, sources, no rec
+  2: extrapolation, sources, no rec
+  3: extrapolation, sources, rec
+
+  SVE SCHEME OPTION [int]                            : 0
+  0: Coupled schemes (selected via ADVECTION SCHEME)
+  1: SV + Exner Centered
+  2: SV + Exner Upwind (c=dq/dzb)
+  3: SV + Exner Upwind (Fr)
+  4: SV + Exner HLL
   
-  SVE WAVES APPROXIMATION                            : 1
+  SVE WAVES APPROXIMATION [int]                      : 1
   1: Cardano's method (default with ROE-SVE)
   2: Soares-Frazao and Zech approximation (default with HLL-SVE)
   3: Nickalls' approximation (default with ACU-SVE)
@@ -353,6 +374,7 @@ ADVANCED NUMERICAL PARAMETERS:
   0: no damping of qs
   1: qs = psi*qs if 0<zb-zf<eps_b with 0<psi<1
 
-  NON ERODIBLE BED DAMPING REGION DEPTH [float]      : 0.1
+  NON ERODIBLE BED DAMPING REGION DEPTH [float]      : 0.
   Depth of the damping region
-
+  =0.: set to 10% of min(zb-zf)
+  >0.: set to the specified value

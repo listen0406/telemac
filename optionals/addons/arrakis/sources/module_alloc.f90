@@ -94,15 +94,15 @@
       ! hydro second order
       ! ----------------------------------------------------------------
       if (ordre.ge.2) then
-        allocate(corr_bp    (1:nx))
-        allocate(corr_bm    (1:nx))
-        allocate(corr_hp    (1:nx))
-        allocate(corr_hm    (1:nx))
-        allocate(corr_up    (1:nx))
-        allocate(corr_um    (1:nx))
+        allocate(corr_bp    (0:nx+1))
+        allocate(corr_bm    (0:nx+1))
+        allocate(corr_hp    (0:nx+1))
+        allocate(corr_hm    (0:nx+1))
+        allocate(corr_up    (0:nx+1))
+        allocate(corr_um    (0:nx+1))
         if (ntrac.gt.0) then
-          allocate(corr_tp  (1:nx,ntrac))
-          allocate(corr_tm  (1:nx,ntrac))
+          allocate(corr_tp  (0:nx+1,ntrac))
+          allocate(corr_tm  (0:nx+1,ntrac))
         endif
       endif
       ! ----------------------------------------------------------------

@@ -16,7 +16,7 @@ class friction_4(Study):
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "friction.yml"))
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'STK'
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 2
-        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
+        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 1
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION LAW'] = 3
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = 30.
         self.cases.append(case_inputs)
@@ -25,7 +25,7 @@ class friction_4(Study):
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "friction.yml"))
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'CHZ'
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 2
-        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
+        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 1
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION LAW'] = 2
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = 39.229814580354926
         self.cases.append(case_inputs)

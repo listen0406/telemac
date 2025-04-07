@@ -85,9 +85,9 @@ BEDLOAD PARAMETERS:
 #====================================================#
   ACTIVATE BEDLOAD                                   : yes
   LEFT BEDLOAD BOUNDARY CONDITION                    : 2
-  LEFT EQUILIBRIUM SLOPE                             : 0.
+  LEFT EQUILIBRIUM SLOPE                             : 0.005
   RIGHT BEDLOAD BOUNDARY CONDITION                   : 2
-  RIGHT EQUILIBRIUM SLOPE                            : 0.
+  RIGHT EQUILIBRIUM SLOPE                            : 0.005
   BEDLOAD FORMULA                                    : 1
   SEDIMENT POROSITY                                  : 0.
   SEDIMENT DENSITY                                   : 2000.

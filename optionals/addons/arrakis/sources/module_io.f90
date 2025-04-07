@@ -267,14 +267,17 @@
         ! --------------------------------------------------------------
         !  Boundary conditions
         ! --------------------------------------------------------------
+        call tab55(line); read(65,*,iostat=err) clhorz    ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) clqoru    ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) bctype_l  ; if(err/=0) call lstop(s,line)
+        call tab55(line); read(65,*,iostat=err) zsa       ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) ha        ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) ua        ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) qa        ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) use_bcfile_l ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) bcfile_l  ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) bctype_r  ; if(err/=0) call lstop(s,line)
+        call tab55(line); read(65,*,iostat=err) zsb       ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) hb        ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) ub        ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) qb        ; if(err/=0) call lstop(s,line)
@@ -360,11 +363,32 @@
         call tab55(line); read(65,*,iostat=err) hydrostarec        ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) frict_scheme       ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) width_scheme       ; if(err/=0) call lstop(s,line)
+        call tab55(line); read(65,*,iostat=err) bc_opt             ; if(err/=0) call lstop(s,line)
+        call tab55(line); read(65,*,iostat=err) swe_scheme_opt     ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) swe_roots_approx   ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) qs_derivatives     ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) qs_lim             ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) eps_b_damping      ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) eps_b              ; if(err/=0) call lstop(s,line)
+        ! --------------------------------------------------------------
+        ! bounadry option
+        if (bc_opt.eq.0) then
+          bnd_extrapolation = 0
+          bnd_flusrc = 0
+          bnd_highord = 0
+        else if (bc_opt.eq.1) then
+          bnd_extrapolation = 0
+          bnd_flusrc = 1
+          bnd_highord = 0
+        else if (bc_opt.eq.2) then
+          bnd_extrapolation = 1
+          bnd_flusrc = 1
+          bnd_highord = 0
+        else if (bc_opt.eq.3) then
+          bnd_extrapolation = 1
+          bnd_flusrc = 1
+          bnd_highord = 1
+        endif
         ! --------------------------------------------------------------
       close(65)
       ! ----------------------------------------------------------------
@@ -497,7 +521,6 @@
           write(*,*) ' ERROR : "SNAPSHOTS TIMES"                  '
           write(*,*) '         SHOULD BE 0. < . < DURATION        '
           write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-          stop_trigger = .TRUE.
         endif
       enddo
       ! *********************
@@ -566,29 +589,35 @@
         write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
       endif
       ! SPACE ORDER
-      if((ordre.lt.1).or.(ordre.eq.4).or.(ordre.gt.5))then
+      if((ordre.lt.1).or.(ordre.eq.4) &
+     &               .or.(ordre.gt.5))then
         write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-        write(*,*) ' ERROR : "SPACE ORDER" SHOULD BE 1,2,3 or 5'
+        write(*,*) ' ERROR : "SPACE ORDER" SHOULD BE            '
+        write(*,*) '          = 1,2,3 or 5                      '
         write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
         stop_trigger = .TRUE.
       endif
-      if((ordre.eq.3)) then
+      if((ordre.gt.2)) then
         write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-        write(*,*) ' WARNING : SPACE ORDER = 3                  '
+        write(*,*) ' WARNING : SPACE ORDER > 2                  '
         write(*,*) '           is experimental                  '
         write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
       endif
+      if (ordre.gt.1) then
+        bnd_extrapolation = 0
+      endif
       ! SPACE ORDER FOR TRACERS
-      if((ordre_trac.lt.1).or.(ordre_trac.eq.4).or.(ordre_trac.gt.5))then
+      if((ordre_trac.lt.1).or.(ordre_trac.eq.4) &
+     &                    .or.(ordre_trac.gt.5))then
         write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-        write(*,*) ' ERROR : "SPACE ORDER FOR TRACERS"          '
-        write(*,*) '         SHOULD BE 1,2,3 or 5               '
+        write(*,*) ' ERROR : "SPACE ORDER FOR TRACERS" SHOULD BE'
+        write(*,*) '          = 1,2,3 or 5                      '
         write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
         stop_trigger = .TRUE.
       endif
-      if((ordre_trac.eq.3)) then
+      if((ordre_trac.gt.2)) then
         write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-        write(*,*) ' WARNING : SPACE ORDER FOR TRACERS = 3      '
+        write(*,*) ' WARNING : SPACE ORDER FOR TRACERS > 2      '
         write(*,*) '           is experimental                  '
         write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
       endif
@@ -720,6 +749,22 @@
       ! Check bedload parameters
       ! ************************
       if (bedload.eqv..True.) then
+        ! CHECK SVE SCHEME
+        if (swe_scheme_opt.eq.0) then
+          ! TODO
+          if((method.lt.1).or.(method.gt.3))then
+            write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+            write(*,*) ' ERROR : "ADVECTION SCHEME" SHOULD BE 1<=.<=3'
+            write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+            stop_trigger = .TRUE.
+          endif
+          if((method.ne.1).and.(method.ne.3))then
+            write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+            write(*,*) ' WARNING : ADVISED ADVECTION SCHEME FOR SVE '
+            write(*,*) '           ARE: ROE-SVE OR ACU-SVE '            
+            write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          endif
+        endif
         ! LEFT BEDLOAD BOUNDARY CONDITION
         if((bctypeqs_l.lt.1).or.(bctypeqs_l.gt.4))then
           write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
@@ -903,6 +948,12 @@
         else
           width_scheme = 2
         endif
+        ! BOUNDARY CONDITION OPTION
+        if (bedload.eqv..True.) then
+          bnd_extrapolation = 0
+          bnd_flusrc = 0
+          bnd_highord = 0
+        endif
         ! SVE WAVES APPROXIMATION
         if (method.eq.1) then
           swe_roots_approx = 1 ! Cardan for ROE-SVE
@@ -923,7 +974,8 @@
         ! NON ERODIBLE BED DAMPING REGION
         eps_b_damping = 1
         ! NON ERODIBLE BED DAMPING REGION DEPTH
-        eps_b = 0.1
+        !eps_b = 0.1 -> defined in init_variables
+
       ! ************************************
       ! Checks advanced numercial parameters
       ! ************************************
@@ -932,7 +984,7 @@
         write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
         write(*,*) ' WARNING : you have unlocked advanced       '
         write(*,*) ' numerical parameters,                      '
-        write(*,*) ' make sure you known what you are doing !   '
+        write(*,*) ' make sure you know what you are doing !    '
         write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
         ! RECONSTRUCTION METHOD
         if((rec_method.lt.1).or.(rec_method.gt.2))then
@@ -1022,6 +1074,23 @@
           write(*,*) '           is experimental                  '
           write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
         endif
+        ! BOUNDARY CONDITION OPTION
+        if((bc_opt.lt.0).or.(bc_opt.gt.3))then
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          write(*,*) ' ERROR : "BOUNDARY CONDITION OPTION"        '
+          write(*,*) '         SHOULD BE 0<=.<=3                  '
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          stop_trigger = .TRUE.
+        endif
+        if (bedload.eqv..True.) then
+        ! SVE SCHEME OPTION
+        if((swe_scheme_opt.lt.0).or.(swe_scheme_opt.gt.4))then
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          write(*,*) ' ERROR : "SVE SCHEME OPTION"                '
+          write(*,*) '         SHOULD BE 0<=.<=4                  '
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          stop_trigger = .TRUE.
+        endif
         ! SVE WAVES APPROXIMATION
         if((swe_roots_approx.lt.1).or.(swe_roots_approx.gt.3))then
           write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
@@ -1046,7 +1115,6 @@
           write(*,*) '           IS ADVISED WITH ACU-SVE          '
           write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
         endif
-        
         ! BEDLOAD FLUX DERIVATIVES
         if((qs_derivatives.lt.0).or.(qs_derivatives.gt.4))then
           write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
@@ -1098,11 +1166,12 @@
         ! NON ERODIBLE BED DAMPING REGION DEPTH
         if(eps_b.lt.0d0)then
           write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-          write(*,*) ' ERROR : "NON ERODIBLE BED DAMPING REGION DEPTH '
+          write(*,*) ' ERROR : "NON ERODIBLE BED DAMPING REGION DEPTH" '
           write(*,*) '         SHOULD BE >= 0.                    '
           write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
           stop_trigger = .TRUE.
         endif
+        endif ! bedload
       endif
       ! ----------------------------------------------------------------
       if(stop_trigger.eqv..TRUE.) then

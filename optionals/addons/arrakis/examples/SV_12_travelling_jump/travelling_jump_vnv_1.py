@@ -16,21 +16,18 @@ class travelling_jump_1(Study):
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "travelling_jump.yml"))
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'HLL'
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 2
-        case_inputs['NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 1
         self.cases.append(case_inputs)
 
         # Kinetic
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "travelling_jump.yml"))
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'KIA'
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 4
-        case_inputs['NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 1
         self.cases.append(case_inputs)
         
         # Roe
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "travelling_jump.yml"))
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'ROE'
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 1
-        case_inputs['NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 1
         self.cases.append(case_inputs)
 
 
