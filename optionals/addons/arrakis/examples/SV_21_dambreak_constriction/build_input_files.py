@@ -1,6 +1,6 @@
 import numpy as np
 import matplotlib.pylab as plt
-from arrakis_pre import *
+from arrakis import *
 """
 ----------------------------------------------------------------
 05. Channel with constriction (dambreak) 

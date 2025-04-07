@@ -52,7 +52,7 @@ PHYSICAL PARAMETERS:
 #====================================================#
 NUMERICAL PARAMETERS:
 #====================================================#
-  ADVECTION SCHEME                                   : 2
+  ADVECTION SCHEME                                   : 1
   TIME SCHEME                                        : 1
   SPACE ORDER                                        : 1
   SPACE ORDER FOR TRACERS                            : 1
@@ -72,14 +72,17 @@ INITIAL CONDITION:
 #====================================================#
 BOUNDARY CONDITIONS:
 #====================================================#
+  ELEVATION OR WATER DEPTH FORMULATION               : 1
   VELOCITY OR FLOWRATE FORMULATION                   : 1
   LEFT BOUNDARY CONDITION                            : 3
+  LEFT ELEVATION IMPOSED                             : 1.
   LEFT DEPTH IMPOSED                                 : 1.
   LEFT VELOCITY IMPOSED                              : -0.1
   LEFT FLOWRATE IMPOSED                              : -0.1
   LEFT BOUNDARY FILE                                 : no
   LEFT BOUNDARY FILE NAME                            : BCL
   RIGHT BOUNDARY CONDITION                           : 2
+  RIGHT ELEVATION IMPOSED                            : 1.
   RIGHT DEPTH IMPOSED                                : 1.
   RIGHT VELOCITY IMPOSED                             : 0.1
   RIGHT FLOWRATE IMPOSED                             : 0.1
@@ -137,6 +140,8 @@ ADVANCED NUMERICAL PARAMETERS:
   HYDROSTATIC RECONSTRUCTION                         : 1
   BOTTOM FRICTION SCHEME                             : 3
   VARIABLE WIDTH SCHEME                              : 2
+  BOUNDARY CONDITION OPTION                          : 0
+  SVE SCHEME OPTION                                  : 0
   SVE WAVES APPROXIMATION                            : 1
   BEDLOAD FLUX DERIVATIVES                           : 0
   NON ERODIBLE BED FLUX LIMITER                      : 1

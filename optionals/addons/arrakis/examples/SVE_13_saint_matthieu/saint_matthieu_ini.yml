@@ -69,7 +69,7 @@ BOUNDARY CONDITIONS:
   LEFT BOUNDARY CONDITION                            : 3
   LEFT DEPTH IMPOSED                                 : 0.
   LEFT VELOCITY IMPOSED                              : 0.
-  LEFT FLOWRATE IMPOSED                              : 1.69617067
+  LEFT FLOWRATE IMPOSED                              : 1.59016
   LEFT BOUNDARY FILE                                 : no
   LEFT BOUNDARY FILE NAME                            : BCQ
   RIGHT BOUNDARY CONDITION                           : 2

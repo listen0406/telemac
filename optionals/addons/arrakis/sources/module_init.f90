@@ -60,7 +60,7 @@
       implicit none
       integer                               :: i
       integer                               :: io, nlines, header_lines
-      real(kind=dp)                         :: dxcst
+      real(kind=dp)                         :: dxcst, gradl, gradd
       character(len=255)                    :: var_line
       character(len=3), dimension(10)       :: vars
       ! ----------------------------------------------------------------
@@ -191,15 +191,43 @@
        &           (variable_width.eqv..False.)) then
             read(1, *) x(i), zb(i), zf(i)
             Lx(i) = 1.d0
-
+            ! sanity check
+            if(zf(i).gt.zb(i))then
+              write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+              write(*,*) ' ERROR : ZF SHOULD BE <= ZB                 '
+              write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+              stop
+            endif
+            
           ! SVE1DR :
           ! bedload, variable width
           else if ((bedload.eqv..True.).and. &
        &           (variable_width.eqv..True.)) then
             read(1, *) x(i), zb(i), zf(i), Lx(i)
+            ! sanity check
+            if(zf(i).gt.zb(i))then
+              write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+              write(*,*) ' ERROR : ZF SHOULD BE >= ZB                 '
+              write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+              stop
+            endif
+            
           endif
         enddo
         close(unit = 1)
+        ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        ! define discretization parameters
+        ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        do i=1,nx-1
+          dx(i) = x(i+1)-x(i)
+        enddo
+        dx(0)  = dx(1)
+        dx(nx) = dx(nx-1)
+        x(0)    = x(1) -dx(0)
+        x(nx+1) = x(nx)+dx(nx)
+        do i=1,nx
+          ci(i) = 0.5d0*(dx(i-1)+dx(i))
+        enddo
         ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         ! define values on ghost cells
         ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -215,28 +243,23 @@
           endif
         else
           ! preserve longitudinal gradient
-          zb(0)    = zb(1) - (zb(2) - zb(1))*dx(1)
-          zb(nx+1) = zb(nx)+ (zb(nx)- zb(nx-1))*dx(nx-1)
-          Lx(0)    = Lx(1) - (Lx(2) - Lx(1))*dx(1)
-          Lx(nx+1) = Lx(nx)+ (Lx(nx)- Lx(nx-1))*dx(nx-1)
+          ! -> topo
+          gradl = (zb(2)-zb(1))/dx(1)
+          gradd = (zb(nx)-zb(nx-1))/dx(nx-1)
+          zb(0)    = zb(1) - gradl*dx(0)
+          zb(nx+1) = zb(nx)+ gradd*dx(nx)
+          ! -> width
+          gradl = (Lx(2)-Lx(1))/dx(1)
+          gradd = (Lx(nx)-Lx(nx-1))/dx(nx-1)
+          Lx(0)    = Lx(1) - gradl*dx(0)
+          Lx(nx+1) = Lx(nx)+ gradd*dx(nx)
           if (bedload.eqv..True.) then
-            zf(0)    = zf(1) - (zf(2) - zf(1))*dx(1)
-            zf(nx+1) = zf(nx)+ (zf(nx)- zf(nx-1))*dx(nx-1)
+            gradl = (zf(2)-zf(1))/dx(1)
+            gradd = (zf(nx)-zf(nx-1))/dx(nx-1)
+            zf(0)    = zf(1) - gradl*dx(0)
+            zf(nx+1) = zf(nx)+ gradd*dx(nx)
           endif
         endif
-        ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        ! define discretization parameters
-        ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        do i=1,nx-1
-          dx(i) = x(i+1)-x(i)
-        enddo
-        dx(0)  = dx(1)
-        dx(nx) = dx(nx-1)
-        x(0)    = x(1) -dx(0)
-        x(nx+1) = x(nx)+dx(nx)
-        do i=1,nx
-          ci(i) = 0.5d0*(dx(i-1)+dx(i))
-        enddo
         ! ~~~~~~~~~~~~~~~~~~~~~~~
         ! define xA and xB from x
         ! ~~~~~~~~~~~~~~~~~~~~~~~
@@ -280,8 +303,7 @@
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       use module_data, only: use_ini_file, ini_file, &
     &                        bedload, ordre, pi, nx, eps_num, &
-    &                        x, dx, zf, zf_default, zb, &
-    &                        variable_width, Lx, Rh, &
+    &                        x, dx, zf, zf_default, zb, Lx, Rh, &
     &                        h, u, q, t, ht, fric, frict_coef, &
     &                        qsed, taub, taus, aux1, aux2, &
     &                        ntrac, type_init, &
@@ -291,12 +313,15 @@
     &                        corr_tp, corr_tm, &
     &                        const_h, const_e, const_q,  const_t, &
     &                        bedload, g, rhos, rho, d50, tau_adim, &
-    &                        bnd_extrapolation, ua, ub, qa, qb
+    &                        bnd_extrapolation, ub, qb, qsb, &
+    &                        eps_b_damping, eps_b
       use module_io, only: integer_to_string, split_string, count_vars
+      use module_forward, only: update_Rh
       implicit none
       integer                                :: i, j, k, l, npoin
       integer                                :: ndata, io
       real(kind=dp)                          :: initime, a0, a1
+      real(kind=dp)                          :: minb, minb_tmp
       real(kind=dp), pointer                 :: x_tmp (:)
       real(kind=dp), pointer                 :: f_tmp (:, :)
       real(kind=dp), pointer                 :: f_int (:, :)
@@ -357,7 +382,7 @@
         enddo
       endif 
       ! ----------------------------------------------------------------
-      ! initialise other arrays and parameters
+      ! initialise other arrays
       ! ----------------------------------------------------------------
       ! initialize friction coef
       do i=0,nx+1
@@ -370,23 +395,12 @@
           taub(i) = 0d0
           taus(i) = 0d0
         enddo
-        ! init adim factor : tau_adim = taus/taub
-        tau_adim = 1d0/((rhos-rho)*g*d50)
       endif
       ! hydraulic radius
       do i=0,nx+1
         ! if variable_width init hydraulic radius
-        if (variable_width.eqv..True.) then
-          Rh(i) = (h(i)*Lx(i))/(Lx(i) + 2.d0*h(i))
-        else
-          Rh(i) = h(i)
-        endif
+        call update_Rh(h(i), Lx(i), Rh(i))
       enddo
-      ! flux sign convention for boundary conditions
-      ua = -ua
-      ub = -ub
-      qa = -qa
-      qb = -qb
       ! initialise auxiliary arrays
       do i=0,nx+1
         aux1(i) = 0d0
@@ -466,9 +480,10 @@
             f_int(nx+1,l) = f_int(nx,l)
           else
             f_int(0,l)    = f_int(1,l) - &
-     &                     (f_int(2,l)-f_int(1,l))*dx(1)
+     &                     (f_int(2,l)-f_int(1,l))*(dx(0)/dx(1))
             f_int(nx+1,l) = f_int(nx,l)+ &
-     &                     (f_int(nx,l)-f_int(nx-1,l))*dx(nx-1)
+     &                     (f_int(nx,l)-f_int(nx-1,l)) &
+     &                     *(dx(nx)/dx(nx-1))
           endif
         enddo
         ! assignment of variables depending on labels
@@ -508,6 +523,7 @@
           elseif (trim(vars(l)).eq.'ZF') then
           ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             zf(0:nx+1) = f_int(0:nx+1,l)
+          ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
           endif
           ! ~~~~~~~
           ! tracers
@@ -531,6 +547,41 @@
         deallocate(f_tmp)
         deallocate(f_int)
       endif ! end if use_ini_file
+      ! ----------------------------------------------------------------
+      ! initialise other parameters (which depends on arrays)
+      ! ----------------------------------------------------------------
+      ! flux sign convention for u,q in right BC
+      ub = -ub
+      qb = -qb
+      ! Initialize bedload parameters
+      if (bedload.eqv..True.) then
+        ! flux sign convention for qs in right BC
+        qsb = -qsb
+        ! init adim factor : tau_adim = taus/taub
+        tau_adim = 1d0/((rhos-rho)*g*d50)
+        ! erodible bed damping region
+        if(eps_b_damping.eq.1)then
+          ! compute min(zb-zf)
+          minb = abs(zb(0)-zf(0))
+          do i=1,nx+1
+            minb_tmp = abs(zb(0)-zf(0))
+            if (minb_tmp.lt.minb) then
+              minb = minb_tmp
+            endif
+          enddo
+          ! error if damping region higher than initial erodible depth        
+          if (eps_b.gt.minb) then
+            write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+            write(*,*) ' WARNING : "NON ERODIBLE BED DAMPING REGION DEPTH" '
+            write(*,*) '            SHOULD BE < ZB - ZF             '
+            write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          endif
+          ! if damping detph set to 0.: init to 10% of min(zb-zf) 
+          if (eps_b .eq. 0d0) then
+            eps_b = 0.1*minb
+          endif
+        endif 
+      endif ! end of bedload init
       ! ----------------------------------------------------------------
       return
       end subroutine

@@ -51,6 +51,10 @@
       ! variable_width  : if the channel has variable width
       ! Lx              : channel width
       ! Rh              : channel hydraulic radius
+      ! Rh_approx       : hydraulic radius approximation used
+      !                   for constant width channels:
+      !                   if == 0: Rh = h*B/(B + 2*h)
+      !                   if != 0: Rh = h
       ! ----------------------------------------------------------------
       integer                                 :: nx
       real(kind=dp)                           :: xa
@@ -62,6 +66,7 @@
       real(kind=dp), pointer                  :: Lx (:)
       real(kind=dp), pointer                  :: dLx(:)
       real(kind=dp), pointer                  :: Rh (:)
+      integer                                 :: Rh_approx = 1
 
       ! ----------------------------------------------------------------
       ! temporal discretisation 
@@ -234,14 +239,16 @@
       ! bnd_extrapolation : extrapolation of geometry on ghost cells:
       !                   if = 0: zb, zf, Lx equal to nearest
       !                   if = 1: zb, zf, Lx preserve gradient
-      ! bnd_flusrc      : compute source fluxes in bc
       ! ----------------------------------------------------------------
+      integer                                 :: clhorz
       integer                                 :: clqoru
       integer                                 :: bctype_l
       integer                                 :: bctype_r
+      real(kind=dp)                           :: zsa
       real(kind=dp)                           :: ha
       real(kind=dp)                           :: ua
       real(kind=dp)                           :: qa
+      real(kind=dp)                           :: zsb
       real(kind=dp)                           :: hb
       real(kind=dp)                           :: ub
       real(kind=dp)                           :: qb
@@ -257,8 +264,10 @@
       integer                                 :: nvars_bcr
       character(len=3), dimension(13)         :: vars_bcl
       character(len=3), dimension(13)         :: vars_bcr
-      integer, parameter                      :: bnd_extrapolation = 0
-      integer, parameter                      :: bnd_flusrc = 0
+      integer                                 :: bc_opt
+      integer                                 :: bnd_extrapolation
+      integer                                 :: bnd_flusrc
+      integer                                 :: bnd_highord
 
       ! ----------------------------------------------------------------
       ! tracers
@@ -399,6 +408,7 @@
       real(kind=dp)                           :: A_roe    (3,3)
       real(kind=dp)                           :: D_roe    (3,3)
       ! ~~> Bedload numerical parameters
+      integer                                 :: swe_scheme_opt
       integer                                 :: swe_roots_approx
       integer                                 :: qs_derivatives
       real(kind=dp), parameter                :: qs_derivatives_dh = 1.d-5

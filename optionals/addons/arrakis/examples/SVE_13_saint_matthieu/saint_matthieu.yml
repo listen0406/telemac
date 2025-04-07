@@ -22,8 +22,8 @@ OUTPUT PARAMETERS:
   LISTING FREQUENCY                                  : 10000
   OUTPUT FREQUENCY                                   : 10000
   VARIABLES                                          : ZB,H,U,L,ZF,QS,TS,,
-  SNAPSHOTS                                          : 5
-  SNAPSHOTS TIMES                                    : 3600.,14400.,39600.,57600.,86400.
+  SNAPSHOTS                                          : 0
+  SNAPSHOTS TIMES                                    : 0.
 
 
 #====================================================#
@@ -50,8 +50,8 @@ PHYSICAL PARAMETERS:
 NUMERICAL PARAMETERS:
 #====================================================#
   ADVECTION SCHEME                                   : 1
-  TIME SCHEME                                        : 2
-  SPACE ORDER                                        : 2
+  TIME SCHEME                                        : 1
+  SPACE ORDER                                        : 1
 
 
 #====================================================#
@@ -92,12 +92,12 @@ TRACER PARAMETERS:
 BEDLOAD PARAMETERS:
 #====================================================#
   ACTIVATE BEDLOAD                                   : yes
-  LEFT BEDLOAD BOUNDARY CONDITION                    : 2
+  LEFT BEDLOAD BOUNDARY CONDITION                    : 4
   LEFT EQUILIBRIUM SLOPE                             : 0.0047
   RIGHT BEDLOAD BOUNDARY CONDITION                   : 2
   RIGHT EQUILIBRIUM SLOPE                            : 0.
-  BEDLOAD FORMULA                                    : 5
-  SEDIMENT POROSITY                                  : 0.2
+  BEDLOAD FORMULA                                    : 1
+  SEDIMENT POROSITY                                  : 0.25
   SEDIMENT DENSITY                                   : 2650.
   SEDIMENT D50                                       : 0.0206
   SEDIMENT D16                                       : 0.0018
@@ -105,7 +105,7 @@ BEDLOAD PARAMETERS:
   SEDIMENT D84                                       : 0.0541
   GRASS AG                                           : 0.00015617
   GRASS MG                                           : 3.
-  MPM SKIN STRICKLER                                 : 45.
+  MPM SKIN STRICKLER                                 : 40.
   MPM CRITICAL SHIELDS                               : 0.047
 
 

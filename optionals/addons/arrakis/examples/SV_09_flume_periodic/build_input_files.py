@@ -19,5 +19,5 @@ if __name__ == '__main__':
         geo_file="MESH.geo",
         ini_file="INIC.ini",
         h=1.,
-        q=0.,
+        q=1.,
         verbose=False)

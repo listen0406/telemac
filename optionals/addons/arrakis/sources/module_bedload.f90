@@ -588,7 +588,7 @@
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! hydraulic radius
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   
-      use module_data, only: variable_width, eps
+      use module_data, only: variable_width, eps, Rh_approx
       implicit none
       ! ----------------------------------------------------------------
       real(kind=dp), intent(in)        :: h, L
@@ -597,7 +597,11 @@
       if (variable_width.eqv..True.) then
         hydraulic_radius = max(h*L/(2d0*h + L), eps)
       else
-        hydraulic_radius = max(h, eps)
+        if (Rh_approx.ne.0) then
+            hydraulic_radius= max((h*1.)/(1. + 2.d0*h), eps)
+        else
+            hydraulic_radius = max(h, eps)
+        endif
       endif
       ! ----------------------------------------------------------------
       return
@@ -671,7 +675,8 @@
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! Computes the derivative dtaus+/dh
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      use module_data, only: eps_num, frict_law, variable_width
+      use module_data, only: eps_num, frict_law, variable_width, &
+     &                       Rh_approx
       implicit none
       ! ----------------------------------------------------------------
       real(kind=dp), intent(in)         :: h, Lx, taus
@@ -691,7 +696,12 @@
           dRhdh = (Lx**2d0)/((Lx+2d0*hc)**2d0)
           dtausdh = taus*((-2d0/hc) - (dRhdh/(3d0*Rh**(1d0/3d0))))
         else
-          dtausdh = (-7.d0/3.d0)*taus/hc
+          if (Rh_approx.ne.0) then
+              dtausdh = (-7.d0/3.d0)*taus/hc
+          else
+              dRhdh = 1d0/((1d0+2d0*hc)**2d0)
+              dtausdh = taus*((-2d0/hc) - (dRhdh/(3d0*Rh**(1d0/3d0))))
+          endif
         endif
       endif
       ! ----------------------------------------------------------------
@@ -768,11 +778,11 @@
       else
         if (m.eq.0) then
           Lc  = 1d0
-          Rhc = hc
+          Rhc = Rh(i)
           fc = fric(i)
         else 
           Lc  = 1d0
-          Rhc = hc
+          Rhc = 0.5d0*(Rh(i) + Rh(i+1))
           fc  = 0.5d0*(fric(i) + fric(i+1))
         endif
       endif

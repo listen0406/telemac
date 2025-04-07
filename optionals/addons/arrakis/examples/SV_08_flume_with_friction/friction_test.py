@@ -5,6 +5,7 @@ from friction_vnv_1 import friction_1
 from friction_vnv_2 import friction_2
 from friction_vnv_3 import friction_3
 from friction_vnv_4 import friction_4
+from friction_vnv_5 import friction_5
 
 class Checkfriction(unittest.TestCase):
 
@@ -31,6 +32,13 @@ class Checkfriction(unittest.TestCase):
 
     def test_friction_4(self):
         case = friction_4()
+        case.pre()
+        case.run()
+        case.check()
+        case.post(show=False)
+
+    def test_friction_5(self):
+        case = friction_5()
         case.pre()
         case.run()
         case.check()

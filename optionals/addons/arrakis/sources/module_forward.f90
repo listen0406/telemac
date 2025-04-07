@@ -147,7 +147,7 @@
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! update hydraulic radius
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      use module_data, only: variable_width, eps
+      use module_data, only: variable_width, eps, Rh_approx
       implicit none
       ! ----------------------------------------------------------------
       real(kind=dp), intent(in)        :: h
@@ -157,7 +157,11 @@
       if (variable_width.eqv..True.) then
         Rh = max((h*Lx)/(Lx + 2.d0*h), eps)
       else
-        Rh = max(h, eps)
+        if (Rh_approx.ne.0) then
+            Rh = max(h, eps)
+        else
+            Rh = max((h*1.)/(1. + 2.d0*h), eps)
+        endif
       endif
       ! ----------------------------------------------------------------
       return
