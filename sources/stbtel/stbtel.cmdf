@@ -124,6 +124,7 @@ files: declarations_special.F
   blanc2uscore.f
   check_allocate.f
   print_header.f
+  mod_merge_sort.f90
 
 [stbtel]
 path: <root>|sources|stbtel

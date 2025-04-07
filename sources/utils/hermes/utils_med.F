@@ -4718,7 +4718,7 @@
 !-----------------------------------------------------------------------
 !
       SUBROUTINE SET_BND_MED(FILE_ID,TYPE_BND_ELT,NELEBD,NDP,IKLE_BND,
-     &                       NPTFR,LIHBOR,LIUBOR,LIVBOR,LITBOR,IERR)
+     &                       LIHBOR,LIUBOR,LIVBOR,LITBOR,IERR)
 !
 !BRIEF    WRITE DATA VALUES FOR A GIVEN VARIABLE
 !         ONLY FOR VALUES WITH DOUBLE PRECISION, ONE COMPONENT AND VALUE
@@ -4744,9 +4744,8 @@
       INTEGER,          INTENT(IN)  :: NELEBD
       INTEGER,          INTENT(IN)  :: NDP
       INTEGER,          INTENT(IN)  :: IKLE_BND(NELEBD*NDP)
-      INTEGER,          INTENT(IN)  :: NPTFR
-      INTEGER,          INTENT(IN)  :: LIUBOR(NPTFR),LIVBOR(NPTFR)
-      INTEGER,          INTENT(IN)  :: LIHBOR(NPTFR),LITBOR(NPTFR)
+      INTEGER,          INTENT(IN)  :: LIUBOR(NELEBD),LIVBOR(NELEBD)
+      INTEGER,          INTENT(IN)  :: LIHBOR(NELEBD),LITBOR(NELEBD)
       INTEGER,          INTENT(OUT) :: IERR
 !
 #if defined (HAVE_MED)
@@ -4755,7 +4754,7 @@
       INTEGER(KIND=KMED_INT) :: TYPE_BND_ELEM_MED
       CHARACTER(LEN=MED_LNAME_SIZE) GRP_NAME
       CHARACTER(LEN=MED_NAME_SIZE) FAM_NAME
-      INTEGER :: NCLI,I,J,K,IPTFR
+      INTEGER :: NCLI,I,J,K
       INTEGER,ALLOCATABLE :: FAM_NUM(:)
       INTEGER, PARAMETER :: NVAL(3) = (/5,6,4/)
       INTEGER :: H_VAL(NVAL(1))
@@ -4874,13 +4873,13 @@
         ENDDO
 !
 !       DEFINE FAMILY NUMBER
-        IF(NPTFR.GT.0) THEN
+        IF(NELEBD.GT.0) THEN
           IF(TYPE_BND_ELT.EQ.POINT_BND_ELT_TYPE) THEN
             MULTI = 1
           ELSE
             MULTI = -1
           ENDIF
-          ALLOCATE(FAM_NUM(NPTFR),STAT=IERR)
+          ALLOCATE(FAM_NUM(NELEBD),STAT=IERR)
           IF(IERR.NE.0) THEN
             ERROR_MESSAGE = 'ERROR IN '//
      &           TRIM(MY_OBJ_TAB(MY_ID)%FILE_NAME)//': '//
@@ -4888,30 +4887,30 @@
             RETURN
           ENDIF
           FAM_NUM = 0
-          DO IPTFR=1,NPTFR
-            FAM_NUM(IPTFR) = 0
+          DO I=1,NELEBD
+            FAM_NUM(I) = 0
             DO J=1,MY_OBJ_TAB(MY_ID)%NBND_GRP
               IF(
-     &      LIHBOR(IPTFR).EQ.MY_OBJ_TAB(MY_ID)%BND_GRP_VAL(J,1).AND.
-     &      LIUBOR(IPTFR).EQ.MY_OBJ_TAB(MY_ID)%BND_GRP_VAL(J,2).AND.
-     &      LIVBOR(IPTFR).EQ.MY_OBJ_TAB(MY_ID)%BND_GRP_VAL(J,3).AND.
-     &      LITBOR(IPTFR).EQ.MY_OBJ_TAB(MY_ID)%BND_GRP_VAL(J,4))
+     &      LIHBOR(I).EQ.MY_OBJ_TAB(MY_ID)%BND_GRP_VAL(J,1).AND.
+     &      LIUBOR(I).EQ.MY_OBJ_TAB(MY_ID)%BND_GRP_VAL(J,2).AND.
+     &      LIVBOR(I).EQ.MY_OBJ_TAB(MY_ID)%BND_GRP_VAL(J,3).AND.
+     &      LITBOR(I).EQ.MY_OBJ_TAB(MY_ID)%BND_GRP_VAL(J,4))
      &        THEN
-                FAM_NUM(IPTFR) = (J + OFFSET)*MULTI
+                FAM_NUM(I) = (J + OFFSET)*MULTI
                 ! Counting families as used
                 WRITE_GRP(J) = .TRUE.
                 EXIT
               ENDIF
             ENDDO
-            IF(FAM_NUM(IPTFR).EQ.0) THEN
+            IF(FAM_NUM(I).EQ.0) THEN
               IERR = HERMES_UNKNOWN_BND_CONDITION
               ERROR_MESSAGE = 'ERROR IN '//
      &             TRIM(MY_OBJ_TAB(MY_ID)%FILE_NAME)//': '//
-     &             'UNKNOW BOUNDARY CONDITION LI[HUVT]BOR : '//
-     &             I2CHAR(LIHBOR(IPTFR))//' '//
-     &             I2CHAR(LIUBOR(IPTFR))//' '//
-     &             I2CHAR(LIVBOR(IPTFR))//' '//
-     &             I2CHAR(LITBOR(IPTFR))
+     &             'UNKNOWN BOUNDARY CONDITION LI[HUVT]BOR : '//
+     &             I2CHAR(LIHBOR(I))//' '//
+     &             I2CHAR(LIUBOR(I))//' '//
+     &             I2CHAR(LIVBOR(I))//' '//
+     &             I2CHAR(LITBOR(I))
               RETURN
             ENDIF
           ENDDO
@@ -4939,18 +4938,18 @@
 !
 !         WRITE FAMILY NUMBER IN THE MED FILE
 #if defined (HAVE_MED64)
-          ALLOCATE(TMP(NPTFR))
-          DO I=1,NPTFR
+          ALLOCATE(TMP(NELEBD))
+          DO I=1,NELEBD
             TMP(I) = FAM_NUM(I)
           ENDDO
-          KNPTFR=NPTFR
+          KNELEBD=NELEBD
           CALL MMHFNW(FID,MNAME,KMED_NO_DT,KMED_NO_IT,KMED_CELL,
-     &                TYPE_BND_ELEM_MED,KNPTFR,TMP,KIERR)
+     &                TYPE_BND_ELEM_MED,KNELEBD,TMP,KIERR)
           IERR = INT(KIERR)
           DEALLOCATE(TMP)
 #else
           CALL MMHFNW(FID,MNAME,KMED_NO_DT,KMED_NO_IT,KMED_CELL,
-     &                TYPE_BND_ELEM_MED,NPTFR,FAM_NUM,IERR)
+     &                TYPE_BND_ELEM_MED,NELEBD,FAM_NUM,IERR)
 #endif
           IF(IERR.NE.0) THEN
             ERROR_MESSAGE = 'ERROR IN '//
@@ -5477,27 +5476,6 @@
         ELSE
           POINT = P2
         ENDIF
-      ENDIF
-      END SUBROUTINE
-
-      SUBROUTINE POINT2SEG(P1,P2,BND_TYP_P1,BND_TYP_P2,SEG)
-      IMPLICIT NONE
-      INTEGER, INTENT(IN) :: P1,P2
-      INTEGER, INTENT(IN) :: BND_TYP_P1
-      INTEGER, INTENT(IN) :: BND_TYP_P2
-      INTEGER, INTENT(OUT):: SEG
-
-      IF(BND_TYP_P1.NE.SOL_BND .AND.
-     &   BND_TYP_P2.NE.SOL_BND) THEN
-        IF(BND_TYP_P1.LT.BND_TYP_P2) THEN
-          SEG = P1
-        ELSE
-          SEG = P2
-        ENDIF
-      ELSE IF (BND_TYP_P1.EQ.SOL_BND) THEN
-        SEG = P1
-      ELSE
-        SEG = P2
       ENDIF
       END SUBROUTINE
 !

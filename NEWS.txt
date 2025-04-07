@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+STBTEL: conversion of meshes to MED format no longer requires MEDLoader in
+stbtel_converter.py.
+
 TELEMAC-2D: Fix Coriolis and add implicit scheme which can be set via
 the new keyword: IMPLICIT SCHEME FOR CORIOLIS WITH FINITE VOLUME
 
