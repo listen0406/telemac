@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-2D: Fix Coriolis and add implicit scheme which can be set via
+the new keyword: IMPLICIT SCHEME FOR CORIOLIS WITH FINITE VOLUME
+
 GAIA: new test case sediment_canal as an example of imposed boundary conditions.
 
 Python: fix several bugs when using manip_cas.py script to check steering files
