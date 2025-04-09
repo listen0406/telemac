@@ -1471,6 +1471,7 @@
       CALL ALLBLO(HT       ,'HT    ')
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
         IF (REF.GT.0) THEN
+          WRITE(LU,*) 'REFINEMENT LEVELS NOT COMPATIBLE WITH FV'
           CALL PLANTE(1)
         ENDIF
         CALL BIEF_ALLVEC(1,QU       ,'QU    ',IELM1,1        ,1,MESH)
