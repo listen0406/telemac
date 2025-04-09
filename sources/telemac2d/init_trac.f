@@ -270,9 +270,9 @@
 !
 !       INIT FLUXES
 !       ***********
-        DO NSG=1,NSEG
-          FLUXT%ADR(ITRAC)%P%R(NSG)=0.D0
-          FLUHTEMP%ADR(ITRAC)%P%R(NSG)=0.D0
+        DO IS=1,NPOIN
+          FLUXT%ADR(ITRAC)%P%R(IS)=0.D0
+          FLUHTEMP%ADR(ITRAC)%P%R(IS)=0.D0
         ENDDO
 !
         CALL OS('X=Y     ',X=T%ADR(ITRAC)%P,Y=TN%ADR(ITRAC)%P)
