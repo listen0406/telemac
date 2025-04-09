@@ -108,7 +108,6 @@ subroutine SOURCE(          &
    use M_ERREUR_T  ! ERREUR
    use M_CSUR_I      ! Interface de la fonction    CSUR
    use M_FROTTD_I    ! Interface du sous-programme FROTTD
-   use M_PRESD_I     ! Interface de la fonction    PRESD
 
    !.. Declarations explicites ..
    !-----------------------------

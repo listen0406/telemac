@@ -163,7 +163,6 @@ module M_MASCARET_I
    use M_FROTTD_I      ! Interface du sous-programme FROTTD
    use M_PRECAL_I      ! Interface du sous-programme PRECAL
    use M_PRES_I        ! Interface de la fonction    PRES
-   use M_PRESD_I       ! Interface de la fonction    PRESD
    use M_RESOL_I       ! Interface du sous-programme RESOL
    use M_VALIDA_I      ! Interface du sous-programme VALIDA
    use M_TRAITER_ERREUR_I ! Interface du programme de traitement des erreurs 

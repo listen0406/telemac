@@ -112,7 +112,6 @@ module M_CALETA_I
    use M_PARAMETRE_C ! Erreur
    use M_CELE_I      ! Interface de la fonction    CELE
    use M_CSUR_I      ! Interface de la fonction    CSUR
-   use M_PRESD_I     ! Interface de la fonction    PRESD
    use M_DICHODM_I
 
    !.. Declarations explicites ..
