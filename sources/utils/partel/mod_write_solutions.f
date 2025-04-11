@@ -336,9 +336,8 @@
           CALL CHECK_CALL(IERR,'PARTEL:TRANSFER_GROUP_PART_INFO')
 
           CALL SET_BND(FFORMAT,NOUT,POINT_BND_ELT_TYPE,NPTFR_P(I),1,
-     &                 NBOR_P,NPTFR_P(I),LIHBOR_P,LIUBOR_P,
-     &                 LIVBOR_P,HBOR_P,UBOR_P,VBOR_P,CHBORD_P,
-     &                 LITBOR_P,TBOR_P,ATBOR_P,BTBOR_P,
+     &                 NBOR_P,LIHBOR_P,LIUBOR_P,LIVBOR_P,HBOR_P,UBOR_P,
+     &                 VBOR_P,CHBORD_P,LITBOR_P,TBOR_P,ATBOR_P,BTBOR_P,
      &                 COLOR_P,IERR)
           CALL CHECK_CALL(IERR,'PARTEL:SET_BND')
           !
