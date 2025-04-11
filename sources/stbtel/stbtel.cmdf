@@ -47,11 +47,11 @@ files: hash_table.f
   interface_hermes.f
   utils_cgns.F
   utils_serafin.F
-  close_bnd.f
   lib_vtk_io.F
   utils_vtk.F
-  close_mesh.f
   add_data.f
+  close_bnd.f
+  close_mesh.f
   get_bnd_color.f
   get_bnd_connectivity.f
   get_bnd_ipobo.f
@@ -119,19 +119,19 @@ files: declarations_special.F
   plante.F
   get_free_id.f
   get_nodes_per_element.f
-  write_error.f
-  check_call.f
+  mod_merge_sort.f90
   blanc2uscore.f
   check_allocate.f
+  write_error.f
+  check_call.f
   print_header.f
-  mod_merge_sort.f90
 
 [stbtel]
 path: <root>|sources|stbtel
 files: declarations_stbtel.F
-  interface_stbtel.f
   check_coord_precision.f
   converter.f
+  interface_stbtel.f
   iniadc.f
   inifas.f
   inisel.f

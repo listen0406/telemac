@@ -6,8 +6,8 @@
 ! STBTEL
 !***********************************************************************
 !
-!brief    Contains functions used to convert mesh files from one format
-!+        to another
+!brief    Contain subroutines used to convert mesh files from one
+!+        format to another
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -16,9 +16,12 @@
      &                               OUTFILE,OUTFMT,OUTBNDFILE,DEBUG,
      &                               AUTO_PRECISION
       USE DECLARATIONS_SPECIAL
-      USE MOD_MERGE_SORT, ONLY: MERGE_SORT
+      USE MOD_MERGE_SORT
 !
       IMPLICIT NONE
+!
+      PRIVATE
+      PUBLIC :: CONVERT
 !
 !-----------------------------------------------------------------------
 !
@@ -34,10 +37,10 @@
 !+       and output boundary condition files can be empty, in which case
 !+       only the mesh file is converted.
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LOC_INPFILE        |-->| Name of the input file
+!| LOC_INPFILE        |-->| Name of the input mesh file
 !| LOC_BNDFILE        |-->| Name of the input boundary file
-!| LOC_INPFILE        |-->| Name of the output file
-!| LOC_BNDFILE        |-->| Name of the boundary file
+!| LOC_OUTFILE        |-->| Name of the output mesh file
+!| LOC_OUTBNDFILE     |-->| Name of the boundary file
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     NAME IN THE TEMPORARY FOLDER OF THE FILES :
@@ -444,15 +447,14 @@
 !| IERR            |<--| Error code, 0 if no error
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      IMPLICIT NONE
       INTEGER, INTENT(IN) :: N, NELEBD
       INTEGER, INTENT(IN) :: IKLE(N)
       INTEGER, INTENT(INOUT) :: IKLE_BND(NELEBD)
       INTEGER, INTENT(OUT) :: IERR
       INTEGER :: EDGES(N*2)
       INTEGER :: K1(N), K2(N)
-      INTEGER(KIND=8) :: EDGE_IDS(N), TMP_EDGE_IDS(N)
-      INTEGER(KIND=8), ALLOCATABLE :: UNIQUE_EDGES(:)
+      INTEGER(KIND=K8) :: EDGE_IDS(N), TMP_EDGE_IDS(N)
+      INTEGER(KIND=K8), ALLOCATABLE :: UNIQUE_EDGES(:)
       INTEGER :: I, J, NPOIN
       LOGICAL :: MASK(N)
       REAL :: START, STOP
@@ -470,7 +472,7 @@
       ! Combine edge points into IDs
       K1 = MIN(EDGES(1:N*2-1:2), EDGES(2:N*2:2))
       K2 = MAX(EDGES(1:N*2-1:2), EDGES(2:N*2:2))
-      EDGE_IDS = IOR(ISHFT(INT(K1, KIND=8), 32), INT(K2, KIND=8))
+      EDGE_IDS = IOR(ISHFT(INT(K1, KIND=K8), 32), INT(K2, KIND=K8))
 
       ! Sort the edge IDs
       TMP_EDGE_IDS = EDGE_IDS
@@ -585,7 +587,6 @@
 !| BND_TYP_SEG       |<--| Segment boundary type
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-        IMPLICIT NONE
         INTEGER, INTENT(IN) :: BND_TYP_P1
         INTEGER, INTENT(IN) :: BND_TYP_P2
         INTEGER, INTENT(OUT):: BND_TYP_SEG

@@ -4,12 +4,12 @@
 !
 !
 !***********************************************************************
-!    TELEMAC2D V7P2
+!    STBTEL
 !***********************************************************************
 !
 !-----------------------------------------------------------------------
 !
-!     DEFINITION OF INTERFACES
+!     DEFINITION OF STBTEL SUBROUTINE INTERFACES
 !
 !-----------------------------------------------------------------------
 !
@@ -119,20 +119,6 @@
         END SUBROUTINE
       END INTERFACE
 !
-!-----------------------------------------------------------------------
-!
-      INTERFACE
-        SUBROUTINE CONVERTER
-     &(LOC_INPFILE,LOC_BNDFILE,
-     & LOC_OUTFILE,LOC_OUTBNDFILE)
-          USE DECLARATIONS_STBTEL
-      IMPLICIT NONE
-      CHARACTER(LEN=MAXLENFILE), INTENT(IN) :: LOC_INPFILE
-      CHARACTER(LEN=MAXLENFILE), INTENT(IN) :: LOC_BNDFILE
-      CHARACTER(LEN=MAXLENFILE), INTENT(IN) :: LOC_OUTFILE
-      CHARACTER(LEN=MAXLENFILE), INTENT(IN) :: LOC_OUTBNDFILE
-        END SUBROUTINE
-      END INTERFACE
 !
 !-----------------------------------------------------------------------
 !

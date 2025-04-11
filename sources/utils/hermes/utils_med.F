@@ -3544,6 +3544,8 @@
 !
 !-----------------------------------------------------------------------
 !
+      IERR = 0
+!
 !     INITIALISE COORDINATE UNIT AND NAME
       COMMENT = 'TELEMAC GENERATED MESH'//CHAR(0)
       COOR_X = 'X'//CHAR(0)
@@ -5153,9 +5155,9 @@
 !
 !-----------------------------------------------------------------------
 !
+      IERR = 0
 #if defined HAVE_MED
 !     INITIALISATION
-      IERR = 0
 !
 !     CONVERSION FROM BIEF NUMBERING TO MED
       SELECT CASE(TYPE_ELEM)
@@ -5272,6 +5274,8 @@
       INTEGER(KIND=KMED_INT) :: KIERR
 !
 !-----------------------------------------------------------------------
+!
+      IERR = 0
 !
 !     GET INFO FROM THE MED FILE OBJECT
       CALL GET_OBJ(HASH,FILE_ID,MY_ID,IERR)
