@@ -201,6 +201,12 @@ TELEMAC-2D: Node by node boundary option added for liquid boundary file
 TELEMAC-2D/TELEMAC-3D: variable not well initialised if 1 constituent is not
 allowed in TPXO module
 
+COURLIS: A new scheme for effective stress computation for non-cohesive
+sediment with the new keyword  FROUDE SCHEME FOR EFFECTIVE STRESS. New
+diffusion-dispersion model for suspension with the new keywords: SAND
+DIFFUSIVE COEFFICIENT /SAND DISPERSION COEFFICIENT. New validation case
+Brush & Wolman
+
 GAIA: new option to compute the Rouse profile + new test case sediment_bowl-t2d
 New option is now the default formulation, steered with new keyword
 ROUSE PROFILE COMPUTATION OPTION (choice 1, old formulation with choice 2)
