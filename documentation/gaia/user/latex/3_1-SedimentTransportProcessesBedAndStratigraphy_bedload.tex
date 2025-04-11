@@ -460,7 +460,7 @@ scale bedforms (such as ripples or mega-ripples) which need therefore to be para
 \item By predicting the value of the bed roughness as a function of flow and sediment parameters using a bed roughness predictor. This option is discussed below.
 \end{itemize}
 Different options are programmed in \gaia to predict the total bed
-roughness through the associated keywords \telkey{COMPUTE BED ROUGHNESS AT SEDIMENT SCALE} (logical type variable, set to {\ttfamily = YES} by default) and \telkey{BED ROUGHNESS PREDICTOR OPTION}. The calculated Nikuradse value for the total bed roughness is given to the hydrodynamics. Therefore, the Nikuradse friction law must be selected in the hydrodynamics. The roughness coefficient of the hydrodynamic is only changed for nodes with movable bed.
+roughness through the associated keywords \telkey{COMPUTE BED ROUGHNESS AT SEDIMENT SCALE} (logical type variable, set to {\ttfamily = NO} by default) and \telkey{BED ROUGHNESS PREDICTOR OPTION}. The calculated Nikuradse value for the total bed roughness is given to the hydrodynamics. Therefore, the Nikuradse friction law must be selected in the hydrodynamics. The roughness coefficient of the hydrodynamic is only changed for nodes with movable bed.
 % no stand alone option for GAIA anymore!
 %It is recalled that the bed friction option of \gaia is not
 %used in the case of internal coupling with \telemac{2D} or \telemac{3D}.
@@ -510,7 +510,12 @@ d_{50}/(1.5d_{sand}) & \text{for\,} d_{50}\leq 1.5d_{sand}\\
 \right.
 \end{equation*}
 and the general expression for dune roughness $k_d=0.00008\,f_{ts}\,h\,(1-\exp^{-0.02\Psi})\,(600-\Psi)$.
-
+\begin{WarningBlock}{Note:}
+  When using, the keyword \telkey{SKIN FRICTION CORRECTION = 1} 
+  or \telkey{SKIN FRICTION CORRECTION = 2}, it is necessary to toggle
+  the bed roughness predictor option on, by setting 
+  \telkey{SKIN FRICTION CORRECTION = YES}. 
+  \end{WarningBlock}
 \end{itemize}
 
 %-------------------------------------------------------------------------------
