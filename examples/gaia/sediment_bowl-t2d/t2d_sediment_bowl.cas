@@ -1,0 +1,68 @@
+/----------------------------------------------
+/  COMPUTER INFORMATIONS
+/----------------------------------------------
+/
+GEOMETRY FILE                   = geo_sediment_bowl.slf
+FORTRAN FILE                    = 'user_fortran'
+BOUNDARY CONDITIONS FILE        = geo_sediment_bowl.cli
+RESULTS FILE                    = r2d_sediment_bowl_NCO.slf
+/
+COUPLING WITH            = 'GAIA'
+GAIA STEERING FILE       = 'gai_sediment_bowl_NCO.cas'
+/----------------------------------------------
+/  GENERAL INFORMATIONS - OUTPUTS
+/----------------------------------------------
+/
+TITLE                           = 'GAIA : BOWL FE'
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B'
+TIME STEP                       = 0.01
+DURATION                        = 30.
+GRAPHIC PRINTOUT PERIOD         = 500
+LISTING PRINTOUT PERIOD         = 500
+/
+/----------------------------------------------
+/  INITIAL CONDITIONS
+/----------------------------------------------
+/
+INITIAL CONDITIONS              = 'PARTICULAR'
+/
+/----------------------------------------------
+/  PHYSICAL PARAMETERS
+/----------------------------------------------
+/
+LAW OF BOTTOM FRICTION          = 3 /STRICKLER
+FRICTION COEFFICIENT		= 40.
+TURBULENCE MODEL                = 1 / LAMINAR
+VELOCITY DIFFUSIVITY            = 0.
+H CLIPPING			= YES
+MINIMUM VALUE OF DEPTH		= 1.D-3
+/
+/----------------------------------------------
+/  NUMERICAL PARAMETERS
+/----------------------------------------------
+/
+/SCHEMES
+SCHEME FOR ADVECTION OF VELOCITIES = 13
+SUPG OPTION                     = 2;0   /No upwinding
+/
+SOLVER                          = 1
+SOLVER ACCURACY                 = 1.E-8
+MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 500
+NUMBER OF SUB-ITERATIONS FOR NON-LINEARITIES   = 3
+/
+IMPLICITATION FOR DEPTH         = 0.55
+IMPLICITATION FOR VELOCITY      = 0.55
+MASS-BALANCE                    : YES
+/
+TIDAL FLATS                             = YES
+OPTION FOR THE TREATMENT OF TIDAL FLATS = 1
+TREATMENT OF NEGATIVE DEPTHS            = 2
+/
+MASS-LUMPING ON H                       = 1.
+/FREE SURFACE GRADIENT COMPATIBILITY    = 0.9
+CONTINUITY CORRECTION                   = YES
+
+/PARALLEL PROCESSORS                     = 4
+
+
+
