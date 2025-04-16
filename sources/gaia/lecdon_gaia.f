@@ -227,6 +227,8 @@
       LVMAC         = MOTINT( ADRESS(1, 12) )
 !
       SLIDE         = MOTINT( ADRESS(1, 20) )
+!     ROUSE PROFILE COMPUTATION OPTION
+      OPTROUSE      = MOTINT( ADRESS(1, 4) )
 !
       START_RECORD  = MOTINT( ADRESS(1, 17) )
       RSTPRD        = MOTINT( ADRESS(1, 18) )

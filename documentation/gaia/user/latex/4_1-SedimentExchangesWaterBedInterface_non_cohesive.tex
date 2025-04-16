@@ -1,20 +1,21 @@
 \section{Non-cohesive sediment}\label{sec:ExcNCOH}
-
+\subsection{Deposition process}
 The non-cohesive deposition rate is $D = w_s C_{z_{ref}}$, where $w_s$ is the settling velocity and $C_{z_{ref}}$ is the near-bed concentration, evaluated at the interface between the bed load
 and the suspended load, $z=z_{ref}$.\\
 
 In 2D cases, the near-bed concentration is computed assuming a Rouse profile for the vertical concentration distribution,
 which is theoretically valid in uniform steady flow conditions:
 \begin{equation}\label{eq:Rouseprofile}
-C(z)=C_{z_{ref}}\left(\frac{z-h}{z}\frac{a}{a-h}\right)^R,
+C(z)=C_{z_{ref}}\left(\frac{z-h}{z}\frac{z_{ref}}{z_{ref}-h}\right)^R,
 \end{equation}
 where $R$ is the Rouse number defined by
 \begin{equation}\label{eq:R}
 R=\frac{w_s}{\kappa u_*},
 \end{equation}
 with $\kappa$ the von Karman constant ($\kappa = 0.4$), $u_*$ the
-friction velocity corresponding to the total bed shear stress, and $a$ the reference elevation above the bed elevation. The distance $a$, defined variously by
-various authors, is taken to be very close to the bed.
+friction velocity corresponding to the total bed shear stress, and $z_{ref}$ the
+reference elevation above the bed elevation. The distance $z_{ref}$, defined
+variously by various authors, is taken to be very close to the bed.
 
 By depth-integration of the Rouse profile (\ref{eq:Rouseprofile}), the following relation
 can be established between the depth-averaged concentration and the reference concentration (near-bed concentration):
@@ -23,29 +24,87 @@ can be established between the depth-averaged concentration and the reference co
 \end{equation*}
 where:
 \begin{equation}\label{eq:Rouseprofile}
-F^{-1} = \left(\frac{z_{ref}}{h}\right)^R\int_{z_{ref}/h}^1\left(\frac{1-u}{u}\right)^R du.
+   F^{-1} = \frac{C}{C_{z_{ref}}}=\frac{1}{h-z_{ref}}\int_{z_{ref}}^h \left(\frac{\frac{h-z}{z}}{\frac{h-z_{ref}}{z_{ref}}}\right)^{R}dz,
 \end{equation}
-In \gaia{}, the following expression is used to compute $F$:
+
+In \gaia{}, using the following change of variable,
+\begin{equation}\label{eq:Rouseprofilereform}
+F^{-1} = \left(\frac{z_{ref}}{h}\right)^R\int_{z_{ref}/h}^1\left(\frac{1-u}{u}\right)^R du,
+\end{equation}
+the variable $F^{-1}$ was historically computed as:
 
 \begin{equation*}
 F^{-1}=\left\{\begin{array}{ll}
-\frac{1}{\left(1-Z\right)} B^R\left( 1-B^{(1-R)} \right) & \text{if}\,R \neq 1\\
+B*\frac{1-B^{R-1}}{R-1} = \frac{1}{\left(1-R\right)} B^R\left( 1-B^{(1-R)} \right) & \text{if}\,R \neq 1\\
 -B \log B &  \text{if}\,R = 1
 \end{array}
 \right.
 \end{equation*}
 with $B = z_{ref}/h$.
+However this computation presents issues of singularities for $F$ namely
+$F^{-1}\xrightarrow[h\rightarrow z_{ref}]{}0\implies F\xrightarrow[h\rightarrow z_{ref}]{}\infty$,
+a behavior not matched by the theoretical Rouse profile \eqref{eq:Rouseprofile}.
+Therefore another approximation has been developped using the concavity of
+\begin{equation*}
+ R \mapsto \left(\frac{\frac{H-z_{ref}}{z_{ref}}}{\frac{H-z}{z}}\right)^{R}.
+\end{equation*}
+Thus we put forward the following approximation of the Rouse profile:
+\begin{equation*}
+F = \alpha p'_k +(1-\alpha)p'_{k+1},
+\end{equation*}
+with
+\begin{equation}
+\begin{cases}
+    t'_0 = \left(H-z_{ref}\right)t_0 = \left(H-z_{ref}\right)
+    \\
+    t'_1 = \left(H-z_{ref}\right)t_1 = H\ln(\frac{H}{z_{ref}})
+    \\
+    t'_2 = \left(H-z_{ref}\right)t_2 = \frac{H}{z_{ref}}\left(H-z_{ref}\right)
+    \\
+    t'_3 = \left(H-z_{ref}\right)t_3 = \frac{H}{2}\frac{H^2-z_{ref}^2}{z_{ref}^2}
+    \\
+    t'_4 = \left(H-z_{ref}\right)t_4 = \frac{H}{3}\frac{H^3-z_{ref}^3}{z_{ref}^3}
+\end{cases}
+\mapsto
+\begin{cases}
+    p'_0 = \frac{\left(H-z_{ref}\right)}{t'_0}
+    \\
+    p'_1 = \frac{\left(H-z_{ref}\right)^2}{z_{ref}}\frac{1}{t'_1-t'_0}
+    \\
+    p'_2 = \frac{\left(H-z_{ref}\right)^3}{z_{ref}^2}\frac{1}{t'_2-2t'_1+t'_0}
+    \\
+    p'_3 = \frac{\left(H-z_{ref}\right)^4}{z_{ref}^3}\frac{1}{t'_3-3t'_2+3t'_1-t'_0}
+    \\
+    p'_4 = \frac{\left(H-z_{ref}\right)^5}{z_{ref}^4}\frac{1}{t'_4-4t'_3+6t'_2-4t'_1+t'_0}
+\end{cases}
+\label{nonzeroconvexprofile}
+\end{equation}
+and $\alpha$ being defined by the proximity of the Rouse number to its integer neighbours.
+In Figure \ref{fig:cp_profils_Rouse} we compare the relative errors of the
+classical computation and \eqref{nonzeroconvexprofile} to a numerical
+integration of \eqref{eq:Rouseprofile}.
+\begin{figure}[h!]
+\begin{minipage}[t]{\textwidth}
+ \centering
+    \includegraphics[width=10cm, trim={0 0cm 0 0cm},clip]{./graphics/profils_Rouse.png}
+\end{minipage}
+\caption{Relative error of the Rouse profile proxy compared to the numerical integrated Rouse profile: left is the historic Telemac profile, right the new profile}
+\label{fig:cp_profils_Rouse}
+\end{figure}
+The use of the choice of profile computation is triggered by setting the option
+\telkey{ROUSE PROFILE COMPUTATION OPTION} which is set by default to 1,
+providing the \eqref{nonzeroconvexprofile}.
+When set to 2, this option yields the historical Rouse profile computation.
 
+%...............................................................................
+\subsection{Erosion process and available equilibrium near-bed concentration formulas}\label{sec:concform}
+%...............................................................................
 The non-cohesive erosion rate is $E = w_s C_{eq}$, where $C_{eq}$ is the equilibrium near-bed concentration determined by using an empirical formula.
 
 For non-cohesive sediments, the net sediment flux $E-D$ is therefore determined based on the concept of equilibrium concentration, see~\cite{CelikRodi}:
 \begin{equation}\label{eq:CelikRodi}
 \left(E-D \right)_{z_{ref}} = w_s \left(C_{eq} - C_{z_{ref}}\right).
 \end{equation}
-
-%...............................................................................
-\subsection{Available equilibrium near-bed concentration formulas}\label{sec:concform}
-%...............................................................................
 \subsubsection{Zyserman-Fredsoe}
 \begin{itemize}
 \item The Zyserman-Fredsoe formula~\cite{Zyserman} \telkey{SUSPENSION TRANSPORT FORMULA FOR ALL SANDS = 1}
