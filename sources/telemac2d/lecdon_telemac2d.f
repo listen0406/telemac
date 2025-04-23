@@ -1657,6 +1657,7 @@
       VEGETATION = MOTLOG( ADRESS(3,38) )
       CUMFLO    = MOTLOG( ADRESS(3,39) )
       COMFLU    = MOTLOG( ADRESS(3,40) )
+      INFRAGRAV = MOTLOG( ADRESS(3,41) )
 !     SALINITY AND TEMPERATURE OUTPUT FOR DELWAQ
 !     SALI_DEL  = MOTLOG( ADRESS(3,41) )
 !     TEMP_DEL  = MOTLOG( ADRESS(3,42) )
@@ -2232,6 +2233,20 @@
         DO I=1,NTRAC
           SOREST(ADR_TRAC+I)=.TRUE.
         ENDDO
+      ENDIF
+      !NO WAVE OUTPUT WITHOUT INFRAGRAVITY WAVES
+      IF (.NOT.INFRAGRAV) THEN
+        IF (SORLEO(46))  THEN
+          WRITE (LU,*) 'WARNING: NO OUTPUT OF WAVE HEIGHS',
+     &      'WITHOUT INFRA RAVITY WAVES'
+          SORLEO(46)=.FALSE.
+        ENDIF
+        IF (SORLEO(47))  THEN
+          WRITE (LU,*) 'WARNING: NO OUTPUT OF ORBITAL VELOCITY',
+     &      'WITHOUT INFRAGRAVITY WAVES'
+          SORLEO(47)=.FALSE.
+        ENDIF
+
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -3134,6 +3149,28 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+      
+!
+!-----------------------------------------------------------------------
+!
+       IF (INFRAGRAV) THEN
+         IF (.NOT.INCLUS(COUPLING,'TOMAWAC')) THEN
+           WRITE (LU,*) 'FOR INFRA GRAVITY WAVES,',
+     &      ' COUPLING WITH TELEMAC IS NECESSARY'
+           CALL PLANTE(1)
+         ENDIF
+         IF (EQUA(1:10).EQ.'BOUSSINESQ') THEN
+           WRITE (LU,*) 'FOR INFRA GRAVITY WAVES,',
+     &      ' BOUSSINESQ EQUATIONS CANNOT BE USED'
+           CALL PLANTE(1)
+         ENDIF
+         IF (COUROU) THEN
+           !DONE TO PREVENT CALCULATING THE RADIATION STRESS TWICE
+           COUROU = .FALSE.
+         ENDIF         
+         
+       ENDIF       
+      
 !
 !-----------------------------------------------------------------------
 !

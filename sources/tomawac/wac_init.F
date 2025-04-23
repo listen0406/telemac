@@ -391,7 +391,7 @@
 !=====C===============================================================
 
       IF (SURF_ROL) THEN
-        CALL INIT_SURF_ROL()
+        CALL INIT_SURF_ROL(DEBUG,DT,SUBSTEP_SURFROL,'ROL')
       ENDIF
 !
 !=====C
@@ -543,7 +543,7 @@
           CPL_WAC_DATA%HM0_TEL%R(IP)=4.D0*SQRT(TRA37(IP))
         ENDDO
         IF (SURF_ROL) THEN
-          CALL POSTPROC_SURF_ROL
+          CALL POSTPROC_SURF_ROL('ROL')
         ENDIF
 
 !       TPR5

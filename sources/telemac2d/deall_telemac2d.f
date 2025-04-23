@@ -547,6 +547,13 @@
         DEJA_BTM = .FALSE.
       ENDIF
 !
+!     INFRAGRAVITY
+!
+      CALL BIEF_DEALLOBJ(SXX)
+      CALL BIEF_DEALLOBJ(SXY)
+      CALL BIEF_DEALLOBJ(SYY)
+     
+!
 !     OILSPILL
 !
       IF(INIT_3D) THEN

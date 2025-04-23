@@ -368,7 +368,7 @@
       DEALLOCATE(YLEO)
 !
       IF (SURF_ROL) THEN
-        CALL END_SURF_ROL
+        CALL END_SURF_ROL('ROL')
       ENDIF
 !
 !     OUT_HISTORY

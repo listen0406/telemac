@@ -18,6 +18,7 @@
       USE INTERFACE_KHIONE
       USE INITIAL_DROGUES, ONLY : NDRG_CLSS
       USE OUT_HISTORY
+      USE SURFACE_ROLLER, ONLY : INIT_SURF_ROL,POSTPROC_SURF_ROL
 
 !     ALGAE MODEL
       USE ALGAE_TRANSP
@@ -1213,6 +1214,18 @@
      &                          MSKSEC,BM1,BM2,H,MESH,S,CV1,
      &                          MESH%IFABOR%I,COMFLU,CUMFLO)
         ENDIF
+        
+!
+!=======================================================================
+!
+!       INFRAGRAVITY WAVES
+!
+
+        IF (INFRAGRAV) THEN
+          CALL INIT_SURF_ROL(DEBUG,DT,1,'IGW')
+          CALL POSTPROC_SURF_ROL('IGW',TPR5,HM0,ORBVEL)
+        ENDIF        
+        
 !
 !=======================================================================
 !

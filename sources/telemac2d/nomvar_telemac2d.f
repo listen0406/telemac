@@ -96,6 +96,8 @@
       TEXTE (46) = 'TIME OF SURGE ARS               '
       TEXTE (47) = 'INIT WATER DEPTHM               '
       TEXTE (48) = 'T SURGE AR FOUND                '
+      TEXTE (49) = 'WAVE HEIGHT     M               '
+      TEXTE (50) = 'ORBITAL VELOCITYM/S             '
 !
 ! TEXTPR IS USED TO READ PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -154,6 +156,8 @@
       TEXTPR (46) = 'TIME OF SURGE ARS               '
       TEXTPR (47) = 'INIT WATER DEPTHM               '
       TEXTPR (48) = 'T SURGE AR FOUND                '
+      TEXTPR (49) = 'WAVE HEIGHT     M               '
+      TEXTPR (50) = 'ORBITAL VELOCITYM/S             '
 !
 !-----------------------------------------------------------------------
 !
@@ -213,6 +217,9 @@
       TEXTE (46) = 'T ARRIV. SURCOTES               '
       TEXTE (47) = 'HAUTEUR D''EAU 0M               '
       TEXTE (48) = 'T ARR SUR TROUVE                '
+      TEXTE (49) = 'WAVE HEIGHT     M               '
+      TEXTE (80) = 'ORBITAL VELOCITYM/S             '
+!
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -270,6 +277,8 @@
       TEXTPR (46) = 'T ARRIV. SURCOTES               '
       TEXTPR (47) = 'HAUTEUR D''EAU 0M               '
       TEXTPR (48) = 'T ARR SUR TROUVE                '
+      TEXTPR (49) = 'WAVE HEIGHT     M               '
+      TEXTPR (50) = 'ORBITAL VELOCITYM/S             '
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -373,8 +382,13 @@
       MNEMO(47)   = 'H0      '
 !     IF TIME OF SURGE ARRIVAL HAS BEEN FOUND, FOR RESTART MODE
       MNEMO(48)   = 'ARRTRST '
-!
-      NVAR_T2D = 48
+!     WAVE HEIGHT
+      MNEMO(49)   = 'HSIG    '
+!     ORBITAL VELOCITY
+      MNEMO(50)   = 'UBOT    '
+
+      NVAR_T2D = 50
+!      
 !     CAUTION IN 2D!!! ADR_TRAC = NVAR_T2D
 !     CONTRARY TO 3D WITH ADR_TRAC = NVAR_T3D + 1!
 

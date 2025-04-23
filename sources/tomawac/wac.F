@@ -383,7 +383,7 @@
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE CALC_SURF_ROL'
           IF (SURF_ROL) THEN
-            CALL CALC_SURF_ROL
+            CALL CALC_SURF_ROL('ROL',TB)
           ENDIF
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CALC_SURF_ROL'
 !
@@ -575,7 +575,7 @@
               ENDDO
 !     SURFACE ROLLERS
               IF (SURF_ROL) THEN
-                CALL POSTPROC_SURF_ROL
+                CALL POSTPROC_SURF_ROL('ROL')
               ENDIF
 !     TPR5
               CALL FPREAD(CPL_WAC_DATA%TPR5_TEL%R, TSTOT,
