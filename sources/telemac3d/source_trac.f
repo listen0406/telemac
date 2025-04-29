@@ -130,6 +130,29 @@
 !
 !
       ENDIF
+
+!***********************************************************************
+!     TELEMAC-TOMAWAC COUPLING STOKES DRIFT
+!***********************************************************************
+      IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+        DO ITRAC = 1,NTRAC
+          CALL OS('X=YZ    ',X=T3_01,Y=TA%ADR(ITRAC)%P,Z=USTOKES)
+          CALL VECTOR(T3_02,'=','GRADF          X',IELM3,-1.D0,
+     &      T3_01,T3_01,T3_01,T3_01,T3_01,T3_01,MESH3D,MSK,MASKEL)
+          CALL OS('X=YZ    ',X=T3_01,Y=TA%ADR(ITRAC)%P,Z=VSTOKES)
+          CALL VECTOR(T3_02,'+','GRADF          Y',IELM3,-1.D0,
+     &      T3_01,T3_01,T3_01,T3_01,T3_01,T3_01,MESH3D,MSK,MASKEL)
+          CALL OS('X=YZ    ',X=T3_01,Y=TA%ADR(ITRAC)%P,Z=WSTOKES)
+          CALL VECTOR(T3_02,'+','GRADF          Z',IELM3,-1.D0,
+     &      T3_01,T3_01,T3_01,T3_01,T3_01,T3_01,MESH3D,MSK,MASKEL)
+          IF (NCSIZE.GT.1)  THEN
+            CALL PARCOM(T3_02,2,MESH3D) 
+          ENDIF  
+          CALL OS('X=YZ    ',X=S0TA%ADR(ITRAC)%P,Y=T3_02,Z=UNSV3D)
+        ENDDO
+      
+      ENDIF
+      
 !
 !-----------------------------------------------------------------------
 !
