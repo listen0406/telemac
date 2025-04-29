@@ -146,11 +146,11 @@
           CALL VECTOR(T3_02,'+','GRADF          Z',IELM3,-1.D0,
      &      T3_01,T3_01,T3_01,T3_01,T3_01,T3_01,MESH3D,MSK,MASKEL)
           IF (NCSIZE.GT.1)  THEN
-            CALL PARCOM(T3_02,2,MESH3D) 
+           CALL PARCOM(T3_02,2,MESH3D) 
           ENDIF  
           CALL OS('X=YZ    ',X=S0TA%ADR(ITRAC)%P,Y=T3_02,Z=UNSV3D)
+          S0TA%ADR(ITRAC)%P%TYPR='Q'
         ENDDO
-      
       ENDIF
       
 !
