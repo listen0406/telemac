@@ -16,10 +16,9 @@
 !| ZTEL           |-->| ELEVATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE BIEF
-
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,DEPTH,
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,DFREQ,DEPTH,BETABR,
      &                                 TRA41, STRA42,BETA_S_SURFROL,
-     &                                 SURF_ROL,DISSIP_BREAK
+     &                                 DISSIP_BREAK, SURF_ROL
       USE SURFACE_ROLLER,       ONLY : DISSIP_ROL
       USE INTERFACE_TOMAWAC, EX_FDISSK => FDISSK
 
@@ -38,10 +37,8 @@
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  IP,  INZ
-      DOUBLE PRECISION DTETAR, AUX1,SRFAC
+      DOUBLE PRECISION DTETAR, AUX1
       DOUBLE PRECISION, POINTER:: TMPARR1(:,:), TMPARR2(:)
-
-      DOUBLE PRECISION :: TMP
 
       TMPARR1(1:NPOIN2,1:NZ)=>STRA42%R(1:NPOIN2*NZ)
       TMPARR2=>TRA41
@@ -78,10 +75,18 @@
         ENDDO
       ENDDO
 !
-      AUX1 = GRAVIT**(1.D0/3.D0)
-      DO IP=1,NPOIN2
-        TMPARR2(IP) = AUX1*(-DISSIP_BREAK%R(IP))**(1.D0/3.D0)
-      ENDDO
+      !include surface rollers
+      AUX1 = GRAVIT**(1.D0/3.D0)      
+      IF (SURF_ROL) THEN
+        DO IP=1,NPOIN2
+          TMPARR2(IP) = (DISSIP_ROL%R(IP))**(1.D0/3.D0)
+        ENDDO
+      ELSE
+        DO IP=1,NPOIN2
+          TMPARR2(IP) = AUX1*(-DISSIP_BREAK%R(IP))**(1.D0/3.D0)
+        ENDDO
+      ENDIF
+      
 
       DO INZ=1,NZ
         DO IP=1,NPOIN2
@@ -93,6 +98,7 @@
           ENDIF
         ENDDO
       ENDDO
+      
 
 
 ! !

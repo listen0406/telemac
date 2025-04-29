@@ -18,7 +18,10 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : FREQ,COSTET,DFREQ,DZX,DZY,SINTET,
-     &                                 DEPTH, DEUPI,STRA42
+     &                                 DEPTH, DEUPI,STRA42,
+     &                                 SURF_ROL,GRAVIT
+      USE SURFACE_ROLLER,       ONLY : FROL,CROL,FREQ_ROL,
+     &                                 COS_DIR,SIN_DIR
       USE INTERFACE_TOMAWAC, EX_UVSTOKES => UVSTOKES
       
 !NDIRE - number of direction discretization      
@@ -92,9 +95,29 @@
         ENDDO
       ENDDO
 
+!surface roller effect
+      IF (SURF_ROL) THEN
+        DO IP=1,NPOIN2 
+          !wave number  
+          TMP_ARR1(IP,1) = FREQ_ROL(IP)/CROL(IP)
+        ENDDO
+        DO IP=1,NPOIN2 
+          TMP_ARR1(IP,2) = FROL%R(IP)*FREQ_ROL(IP)*TMP_ARR1(IP,1)/
+     &     (GRAVIT*SINH(TMP_ARR1(IP,1)*DEPTH(IP))**2)
+        ENDDO   
+        DO INZ=1, NZ
+          DO IP=1,NPOIN2 
+            TMP = COSH(2.D0*TMP_ARR1(IP,1)*(ZTEL(IP,INZ)-ZFJ(IP)))
+            UST(IP,INZ)=UST(IP,INZ)+SIN_DIR(IP)*TMP*TMP_ARR1(IP,2)
+            VST(IP,INZ)=VST(IP,INZ)+COS_DIR(IP)*TMP*TMP_ARR1(IP,2)
+          ENDDO
+        ENDDO
+      ENDIF
+
       DO IP=1,NPOIN2
         WST(IP)=-UST(IP,1)*DZX(IP)-VST(IP,1)*DZY(IP)
       ENDDO
+      
       
       RETURN
       END
