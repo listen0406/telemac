@@ -851,14 +851,23 @@
 !         BEWARE : BUBORS IS VISCVI*DU/DN, NOT DU/DN
           IF(H%R(IPOIN2).GT.HWIND) THEN
 !           EXPLICIT PART
-            BUBORS%R(IPOIN2) =  FAIR*VITV*WINDX%R(IPOIN2)
-            BVBORS%R(IPOIN2) =  FAIR*VITV*WINDY%R(IPOIN2)
+            IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+              BUBORS%R(IPOIN2) = BUBORS%R(IPOIN2) +
+     &             FAIR*VITV*WINDX%R(IPOIN2)
+              BVBORS%R(IPOIN2) = BVBORS%R(IPOIN2) + 
+     &             FAIR*VITV*WINDY%R(IPOIN2)
+            ELSE
+              BUBORS%R(IPOIN2) = FAIR*VITV*WINDX%R(IPOIN2)
+              BVBORS%R(IPOIN2) = FAIR*VITV*WINDY%R(IPOIN2)
+            ENDIF
 !           IMPLICIT PART
-            AUBORS%R(IPOIN2) = -FAIR*VITV
-            AVBORS%R(IPOIN2) = -FAIR*VITV
+            AUBORS%R(IPOIN2) = -FAIR*VITV  !GKS is it ok?
+            AVBORS%R(IPOIN2) = -FAIR*VITV  !GKS is it ok?
           ELSE
-            BUBORS%R(IPOIN2) = 0.D0
-            BVBORS%R(IPOIN2) = 0.D0
+            IF(.NOT.INCLUS(COUPLING,'TOMAWACT3D')) THEN
+              BUBORS%R(IPOIN2) = 0.D0
+              BVBORS%R(IPOIN2) = 0.D0
+            ENDIF
             AUBORS%R(IPOIN2) = 0.D0
             AVBORS%R(IPOIN2) = 0.D0
           ENDIF
