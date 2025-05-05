@@ -29,7 +29,6 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac3d',
                        't3d_littoral.cas')
 
-
         # littoral3D T3D+TOM parallel mode 2D coupling
         cas = TelemacCas('t3d_littoral.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
@@ -46,7 +45,6 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac3d',
                        't3d_3Dcoupling.cas')
 
-
         # littoral3D T3D+TOM parallel mode 3D coupling
         cas = TelemacCas('t3d_3Dcoupling.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
@@ -61,7 +59,6 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('vnv_5',
                        'telemac3d',
                        't3d_littoral_diff.cas')
-
 
         # littoral3D T3D+TOM parallel TEL2TOM  + mode 2D coupling
         cas = TelemacCas('t3d_littoral_diff.cas', get_dico('telemac3d'))
@@ -108,7 +105,6 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac3d',
                        't3d_3Dcoupling_same.cas')
 
-
         # littoral3D T3D+TOM parallel TEL2TOM  + 3D coupling
         cas = TelemacCas('t3d_3Dcoupling_same.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
@@ -142,143 +138,143 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DRES',
                             'f3d_littoral.slf',
-                            eps=[1e-8, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DRES',
                             'f3d_littoral.slf',
-                            eps=[1e-8, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-9])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DRES',
                             'vnv_2:T3DRES',
-                            eps=[1e-8, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:WACRES',
                             'fom_littoral.slf',
-                            eps=[1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-15])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:WACRES',
                             'fom_littoral.slf',
-                            eps=[1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-15])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:WACRES',
                             'vnv_2:WACRES',
-                            eps=[1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-15])
 
         # 3D COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_littoralcoup.slf',
-                            eps=[1e-4, 6e-3, 7e-3, 4e-4, 2e-5, 5e-5, 6e-6])
+                            eps=[1e-10])
 
         # 3D COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_3:WACRES',
                             'fom_couplittoral.slf',
-                            eps=[5e-3, 1e-1, 1e-8, 2e-4, 7e-3, 3e-3, 6e-6, 2e-5, 2e-2])
+                            eps=[1e-15])
 
         # 3D COUPLING Comparison between sequential and parallel for T3D.
         self.check_epsilons('vnv_3:T3DRES',
                             'vnv_4:T3DRES',
-                            eps=[1e-8])
+                            eps=[1e-10])
 
         # 3D COUPLING Comparison between sequential and parallel for WAC.
         self.check_epsilons('vnv_3:WACRES',
                             'vnv_4:WACRES',
-                            eps=[1e-8, 3e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-15])
 
         # time series files
         self.check_epsilons('vnv_3:T3DHI2',
                             'f2d_histcoup.slf',
-                            eps=[1e-8])
+                            eps=[1e-15])
         self.check_epsilons('vnv_4:T3DHI2',
                             'f2d_histcoup.slf',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
         self.check_epsilons('vnv_3:T3DHI3',
                             'f3d_histcoup.slf',
-                            eps=[1e-8])
+                            eps=[1e-15])
         self.check_epsilons('vnv_4:T3DHI3',
                             'f3d_histcoup.slf',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
         self.check_epsilons('vnv_3:T3DHI2',
                             'vnv_4:T3DHI2',
-                            eps=[1e-8])
-                            
+                            eps=[1e-15])
+
         self.check_epsilons('vnv_3:T3DHI3',
                             'vnv_4:T3DHI3',
-                            eps=[1e-8])
-                            
+                            eps=[1e-15])
+
         self.check_epsilons('vnv_3:WACHI2',
                             'fom_histcoup.slf',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
         self.check_epsilons('vnv_4:WACHI2',
                             'fom_histcoup.slf',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
         self.check_epsilons('vnv_3:WACHI2',
                             'vnv_4:WACHI2',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
         self.check_epsilons('vnv_13:T3DHI2',
                             'f2d_histcoup.slf',
-                            eps=[1e-10])
+                            eps=[1e-15])
 
         self.check_epsilons('vnv_13:T3DHI3',
                             'f3d_histcoup.slf',
-                            eps=[1e-9])
+                            eps=[1e-15])
 
         self.check_epsilons('vnv_14:T3DHI2',
                             'f2d_histcoup.slf',
-                            eps=[1e-10])
+                            eps=[1e-15])
 
         self.check_epsilons('vnv_14:T3DHI3',
                             'f3d_histcoup.slf',
-                            eps=[1e-9])
+                            eps=[1e-15])
 
         # TEL2TOM COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_5:T3DRES',
                             'f3d_littoral_diff.slf',
-                            eps=[1e-8])
+                            eps=[1e-11])
 
         # TEL2TOM COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_5:WACRES',
                             'fom_littoral_diff.slf',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
         # TEL2TOM COUPLING Comparison between sequential and parallel for T3D.
         self.check_epsilons('vnv_5:T3DRES',
                             'vnv_6:T3DRES',
-                            eps=[1e-8])
+                            eps=[1e-11])
 
         # TEL2TOM COUPLING Comparison between sequential and parallel for WAC.
         self.check_epsilons('vnv_5:WACRES',
                             'vnv_6:WACRES',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
         # TEL2TOM 3D COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_7:T3DRES',
                             'f3d_couplittoral_diff.slf',
-                            eps=[1e-8, 6e-8, 6e-8, 1e-8, 6e-8, 1e-8, 1e-8])
+                            eps=[1e-9])
 
         # TEL2TOM 3D COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_7:WACRES',
                             'fom_couplittoral_diff.slf',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
         # TEL2TOM 3D COUPLING Comparison between sequential and parallel for T3D.
         self.check_epsilons('vnv_7:T3DRES',
                             'vnv_8:T3DRES',
-                            eps=[1e-8])
+                            eps=[1e-9])
 
         # TEL2TOM 3D COUPLING Comparison between sequential and parallel for WAC.
         self.check_epsilons('vnv_7:WACRES',
                             'vnv_8:WACRES',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
         # TEL2TOM COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_9:T3DRES',
@@ -288,7 +284,7 @@ class VnvStudy(AbstractVnvStudy):
         # TEL2TOM COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_9:WACRES',
                             'fom_littoral.slf',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
         # TEL2TOM COUPLING Comparison between sequential and parallel for T3D.
         self.check_epsilons('vnv_9:T3DRES',
@@ -298,27 +294,27 @@ class VnvStudy(AbstractVnvStudy):
         # TEL2TOM COUPLING Comparison between sequential and parallel for WAC.
         self.check_epsilons('vnv_9:WACRES',
                             'vnv_10:WACRES',
-                            eps=[1e-8])
+                            eps=[1e-9])
 
         # TEL2TOM COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_11:T3DRES',
                             'f3d_littoralcoup.slf',
-                            eps=[1e-4, 6e-3, 7e-3, 4e-4, 2e-5, 5e-5, 6e-6])
+                            eps=[1e-10])
 
         # TEL2TOM COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_11:WACRES',
                             'fom_couplittoral.slf',
-                            eps=[5e-3, 1e-1, 1e-8, 2e-4, 7e-3, 3e-3, 6e-6, 2e-5, 2e-2])
+                            eps=[1e-15])
 
         # TEL2TOM COUPLING Comparison between sequential and parallel for T3D.
         self.check_epsilons('vnv_11:T3DRES',
                             'vnv_12:T3DRES',
-                            eps=[1e-8])
+                            eps=[1e-10])
 
         # TEL2TOM COUPLING Comparison between sequential and parallel for WAC.
         self.check_epsilons('vnv_11:WACRES',
                             'vnv_12:WACRES',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
         # TEL2TOM COUPLING Comparison between sequential and parallel for T3D.
         self.check_epsilons('vnv_13:T3DHI3',
@@ -337,27 +333,37 @@ class VnvStudy(AbstractVnvStudy):
         # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
         bnd1_wacgeo = self.get_study_file('vnv_1:WACCLI')
-        res_vnv_1_wacres = TelemacFile(vnv_1_wacres, bnd_file=bnd1_wacgeo)
-        vnv_1_t3dres = self.get_study_file('vnv_1:T3DRES')
-        bnd1_t3dgeo = self.get_study_file('vnv_1:T3DCLI')
-        res_vnv_1_t3dres = TelemacFile(vnv_1_t3dres, bnd_file=bnd1_t3dgeo)
         vnv_1_t3dgeo = self.get_study_file('vnv_1:T3DGEO')
-        res_vnv_1_t3dgeo = TelemacFile(vnv_1_t3dgeo, bnd_file=bnd1_t3dgeo)
+        bnd1_t3dgeo = self.get_study_file('vnv_1:T3DCLI')
+        vnv_1_t3dres = self.get_study_file('vnv_1:T3DRES')
+        res_vnv_1_wacres = TelemacFile(vnv_1_wacres, bnd_file=bnd1_wacgeo)
+        res_vnv_1_t3dres = TelemacFile(vnv_1_t3dres, bnd_file=bnd1_t3dgeo)
+        geo_vnv_1_t3d = TelemacFile(vnv_1_t3dgeo, bnd_file=bnd1_t3dgeo)
+
         vnv_3_t3dres = self.get_study_file('vnv_3:T3DRES')
         bnd3_t3dgeo = self.get_study_file('vnv_3:T3DCLI')
-        res_vnv_3_t3dres = TelemacFile(vnv_3_t3dres, bnd_file=bnd3_t3dgeo)
         vnv_3_wacres = self.get_study_file('vnv_3:WACRES')
         bnd3_wacgeo = self.get_study_file('vnv_3:WACCLI')
+        res_vnv_3_t3dres = TelemacFile(vnv_3_t3dres, bnd_file=bnd3_t3dgeo)
         res_vnv_3_wacres = TelemacFile(vnv_3_wacres, bnd_file=bnd3_wacgeo)
 
         #Plotting mesh
         vnv_plot2d('',
-                   res_vnv_1_t3dgeo,
+                   geo_vnv_1_t3d,
                    xlim=[-200, 1200],
                    plot_mesh=True,
                    annotate_bnd=True,
                    fig_size=(9, 4),
                    fig_name='img/fond')
+
+        #Plotting mesh
+        vnv_plot2d('',
+                   res_vnv_1_wacres,
+                   xlim=[-200, 1200],
+                   plot_mesh=True,
+                   annotate_bnd=True,
+                   fig_size=(9, 4),
+                   fig_name='img/fondtom')
 
 
         # Plotting vertical split
@@ -366,6 +372,7 @@ class VnvStudy(AbstractVnvStudy):
                    poly=[[500, 0], [500, 200]],
                    record=-1,
                    cbar_label='Velocity U (m/s)',
+                   y_label='z (m)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultscoupVert')
@@ -376,6 +383,7 @@ class VnvStudy(AbstractVnvStudy):
                    poly=[[0, 100], [1000, 100]],
                    record=-1,
                    cbar_label='Velocity U (m/s)',
+                   y_label='z (m)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultscoupVert2')
@@ -408,6 +416,7 @@ class VnvStudy(AbstractVnvStudy):
                    poly=[[500, 0], [500, 200]],
                    record=-1,
                    cbar_label='Velocity U (m/s)',
+                   y_label='z (m)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultscoupVert3')
@@ -418,6 +427,7 @@ class VnvStudy(AbstractVnvStudy):
                    poly=[[0, 100], [1000, 100]],
                    record=-1,
                    cbar_label='Velocity U (m/s)',
+                   y_label='z (m)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultscoupVert23')
@@ -444,7 +454,7 @@ class VnvStudy(AbstractVnvStudy):
                    fig_name='img/HM03')
         res_vnv_1_wacres.close()
         res_vnv_1_t3dres.close()
-        res_vnv_1_t3dgeo.close()
+        geo_vnv_1_t3d.close()
         res_vnv_3_t3dres.close()
         res_vnv_3_wacres.close()
 

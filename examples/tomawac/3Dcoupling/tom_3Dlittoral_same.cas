@@ -9,7 +9,7 @@
 /--------------------------------------------------------------------
 LIMIT SPECTRUM MODIFIED BY USER = YES 
 GEOMETRY FILE = 'geo_tom_littoral-tel2tom.slf'
-BOUNDARY CONDITIONS FILE = 'geo_tom_littoral-tel2tom.cli'
+BOUNDARY CONDITIONS FILE = 'geo_tom_littoral.cli'
 2D RESULTS FILE = 'tom_littoral.slf'
 /--------------------------------------------------------------------
 / INPUTS - OUTPUTS
