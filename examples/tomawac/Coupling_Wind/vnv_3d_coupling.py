@@ -113,47 +113,47 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file. 2D coupling with T3D
         self.check_epsilons('vnv_1:T3DRES',
                             'f3d_littoral.slf',
-                            eps=[1e-8, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-15])
 
         # Comparison with the last time frame of the reference file. 2D coupling with T3D
         self.check_epsilons('vnv_2:T3DRES',
                             'f3d_littoral.slf',
-                            eps=[1e-8, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-15])
 
         # Comparison between sequential and parallel run. 2D coupling with T3D
         self.check_epsilons('vnv_1:T3DRES',
                             'vnv_2:T3DRES',
-                            eps=[1e-8, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-15])
 
         # Comparison with the last time frame of the reference file. 2D coupling with T3D
         self.check_epsilons('vnv_1:WACRES',
                             'fom_littoral3D.slf',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
         # Comparison with the last time frame of the reference file. 2D coupling with T3D
         self.check_epsilons('vnv_2:WACRES',
                             'fom_littoral3D.slf',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
         # Comparison between sequential and parallel run. 2D coupling with T3D
         self.check_epsilons('vnv_1:WACRES',
                             'vnv_2:WACRES',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
         # 3D COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_3Dcoupling.slf',
-                            eps=[6e-8, 5e-7, 1e-7, 1e-7, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-12])
 
         # 3D COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_3:WACRES',
                             'fom_3Dcoupling.slf',
-                            eps=[8e-6])
+                            eps=[1e-8])
 
         # 3D COUPLING Comparison between sequential and parallel for T3D.
         self.check_epsilons('vnv_3:T3DRES',
                             'vnv_4:T3DRES',
-                            eps=[2e-7])
+                            eps=[1e-12])
 
         # 3D COUPLING Comparison between sequential and parallel for WAC.
         self.check_epsilons('vnv_3:WACRES',
@@ -164,31 +164,31 @@ class VnvStudy(AbstractVnvStudy):
         # tel2tom same with tomawacT3D2
         self.check_epsilons('vnv_5:T3DRES',
                             'f3d_3Dcoupling.slf',
-                            eps=[6e-8, 5e-7, 1e-7, 1e-7, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-12])
 
         # Comparison with the last time frame of the reference file.
         # tel2tom same with tomawacT3D2
         self.check_epsilons('vnv_6:T3DRES',
                             'f3d_3Dcoupling.slf',
-                            eps=[6e-8, 5e-7, 1e-7, 1e-7, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-12])
 
         # Comparison between sequential and parallel run.
         # tel2tom same with tomawacT3D2
         self.check_epsilons('vnv_5:T3DRES',
                             'vnv_6:T3DRES',
-                            eps=[1e-8])
+                            eps=[1e-12])
 
         # Comparison with the last time frame of the reference file.
         # tel2tom same with tomawacT3D2
         self.check_epsilons('vnv_5:WACRES',
                             'fom_3Dcoupling.slf',
-                            eps=[8e-6])
+                            eps=[1e-8])
 
         # Comparison with the last time frame of the reference file.
         # tel2tom same with tomawacT3D2
         self.check_epsilons('vnv_6:WACRES',
                             'fom_3Dcoupling.slf',
-                            eps=[8e-6])
+                            eps=[1e-8])
 
         # Comparison between sequential and parallel run.
         # tel2tom same with tomawacT3D2
@@ -199,72 +199,72 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_7:T3DRES',
                             'f3d_3Dcoupling_diff.slf',
-                            eps=[5e-7])
+                            eps=[1e-15])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_8:T3DRES',
                             'f3d_3Dcoupling_diff.slf',
-                            eps=[5e-7])
+                            eps=[1e-15])
 
         # Comparison between sequential and parallel run.
         # tel2tom different with tomawacT3D2
         self.check_epsilons('vnv_7:T3DRES',
                             'vnv_8:T3DRES',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
         # Comparison with the last time frame of the reference file.
         # tel2tom different with tomawacT3D2
         self.check_epsilons('vnv_7:WACRES',
                             'fom_3Dcouplittoral_diff.slf',
-                            eps=[2e-6])
+                            eps=[1e-15])
 
         # Comparison with the last time frame of the reference file.
         # tel2tom different with tomawacT3D2
         self.check_epsilons('vnv_8:WACRES',
                             'fom_3Dcouplittoral_diff.slf',
-                            eps=[2e-6])
+                            eps=[1e-15])
 
         # Comparison between sequential and parallel run.
         # tel2tom different with tomawacT3D2
         self.check_epsilons('vnv_7:WACRES',
                             'vnv_8:WACRES',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
         # Comparison with the last time frame of the reference file.
         # tel2tom different with tomawac2
         self.check_epsilons('vnv_9:T3DRES',
                             'f3d_3Dcoupling_diff_2.slf',
-                            eps=[5e-7])
+                            eps=[1e-11])
 
         # Comparison with the last time frame of the reference file.
         # tel2tom with tomawac2
         self.check_epsilons('vnv_10:T3DRES',
                             'f3d_3Dcoupling_diff_2.slf',
-                            eps=[5e-7])
+                            eps=[1e-11])
 
         # Comparison between sequential and parallel run.
         # tel2tom different with tomawac2
         self.check_epsilons('vnv_9:T3DRES',
                             'vnv_10:T3DRES',
-                            eps=[3e-7])
+                            eps=[1e-11])
 
         # Comparison with the last time frame of the reference file.
         # tel2tom different with tomawac2
         self.check_epsilons('vnv_9:WACRES',
                             'fom_3Dcouplittoral_diff_2.slf',
-                            eps=[2e-6])
+                            eps=[1e-15])
 
         # Comparison with the last time frame of the reference file.
         # tel2tom different with tomawac2
         self.check_epsilons('vnv_10:WACRES',
                             'fom_3Dcouplittoral_diff_2.slf',
-                            eps=[2e-6])
+                            eps=[1e-15])
 
         # Comparison between sequential and parallel run.
         # tel2tom different with tomawac2
         self.check_epsilons('vnv_9:WACRES',
                             'vnv_10:WACRES',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
 
     def _post(self):
