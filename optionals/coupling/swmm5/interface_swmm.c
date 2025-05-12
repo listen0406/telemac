@@ -97,7 +97,7 @@ double DLLEXPORT get_overflow(int *index)
 //
 //__________________________________________________
 //
-void DLLEXPORT set_timesteps(int *value)
+void DLLEXPORT set_timesteps(double *value)
 //
 //  Input:   value = the TELEMAC time step in order to synchronise SWMM to it
 //  Output:  returns void
@@ -117,26 +117,16 @@ void DLLEXPORT set_timesteps(int *value)
 //
 //      pass on the inflow value from TELEMAC to SWMM
 //
-void DLLEXPORT set_inflow(int *index, double qtelemac)
+void DLLEXPORT set_inflow(int *index, double *qtelemac)
 //
 //  Input:   index = the index of junction node
 //           qtelemac = discharge from TELEMAC into SWMM
 //  Output:  returns void
 //  Purpose: exchange the discharge from TELEMAC to SWMM
-{
-  static bool firstCall = true;   // static variable, used to mark whether it is the first call
-  static double lastqtelemac = 0;  // to remember the previous qtelemac from time time step to the next
-  double ori_flow = Node[*index].inflow;
-
-  if (firstCall) {        // if first call
-    firstCall = false;
-    Node[*index].apiExtInflow = ori_flow + qtelemac;
-    lastqtelemac = qtelemac;
-  } else {                // if not first call
-    float interpolation = (qtelemac - lastqtelemac) / 2.;  // calculate the difference between two qtelemac
-    Node[*index].apiExtInflow += interpolation;            // add difference
-    lastqtelemac = qtelemac;
-  }
+ {
+//  Use apiExtInfolw to add the discharge from TELEMAC as 
+//  a extral inflow to each junction
+        Node[*index].apiExtInflow = *qtelemac;
 }
 //
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -154,15 +144,10 @@ int DLLEXPORT from_name_get_num(char* name)
 //  Output:  returns the corresponding index of the node named id
 //  Purpose: match-up indices between TELEMAC and SWMM for exchanges
 {
-//    printf("---------------------( from_name_get_num )----\n");
-//    printf("name:%s\n",name);
     int l = 0;
-//    printf("   - %s\n",Node[l].ID);
     while (Node[l].ID != NULL) {
-//        printf("   - %s\n",Node[l].ID);
         l++;
     }
-//    printf("length:%i\n",l);
     int i=0;
     while (i < l) {
         if (strstr(Node[i].ID, name) != NULL) {

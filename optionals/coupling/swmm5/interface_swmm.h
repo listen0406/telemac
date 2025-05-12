@@ -68,8 +68,8 @@ double DLLEXPORT get_overflow(int *index);
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //      USEFULL SET FUNCTIONS
 //
-void DLLEXPORT set_timesteps(int *value);
-void DLLEXPORT set_inflow(int *index, double qtelemac);
+void DLLEXPORT set_timesteps(double *value);
+void DLLEXPORT set_inflow(int *index, double *qtelemac);
 //
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //      USEFULL FUNCTIONS
