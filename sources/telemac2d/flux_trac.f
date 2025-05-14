@@ -160,57 +160,51 @@
       GRADJI_MT(:)=(/(0.D0,IS=1,NSEG)/)
 !
 !     LOOP ON ELEMENTS
-      DO IEL=1, NELMAX
-        DO I = 1,3
-          IF(.NOT.YESNO(ELTSEG(IEL,I)))THEN
-            NSG = ELTSEG(IEL,I)
-!           RECUPERATE JMI
-!           THIS THE TRIANGLE IN WHICH IS LOCATED CMI
-            J   = MESH%JMI%I(NSG)
+      DO NSG = 1, NSEG
+!       RECUPERATE JMI
+!       THIS THE TRIANGLE IN WHICH IS LOCATED CMI
+        J   = MESH%JMI%I(NSG)
 !
-!           THAT MEANS CMI IS NOT LOCATED IN TRIANGLE J
-            IF(NCSIZE.GT.1.AND.J.EQ.0) CYCLE
+!       THAT MEANS CMI IS NOT LOCATED IN TRIANGLE J
+        IF(NCSIZE.GT.1.AND.J.EQ.0) CYCLE
 !
-!           RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
-!           WITH RESPECT TO THE NORMAL
-            NUBO1 = NUBO(1,NSG)
-            NUBO2 = NUBO(2,NSG)
+!       RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
+!       WITH RESPECT TO THE NORMAL
+        NUBO1 = NUBO(1,NSG)
+        NUBO2 = NUBO(2,NSG)
 !
-            ZF1 = ZF%R(NUBO1)
-            ZF2 = ZF%R(NUBO2)
+        ZF1 = ZF%R(NUBO1)
+        ZF2 = ZF%R(NUBO2)
 !
-            DSZ1 = DSZ(1,NSG)
-            DSZ2 = DSZ(2,NSG)
+        DSZ1 = DSZ(1,NSG)
+        DSZ2 = DSZ(2,NSG)
 !
-            HI0 = H%R(NUBO1)
-            HJ0 = H%R(NUBO2)
+        HI0 = H%R(NUBO1)
+        HJ0 = H%R(NUBO2)
 !
-!           STICKS TO 1ST ORDER FOR A COVERED EDGE
+!       STICKS TO 1ST ORDER FOR A COVERED EDGE
 !
-            IF(ZF1.GE. (HJ0+ZF2) .OR. ZF2.GE. (HI0+ZF1)
-     &         .OR. 2.*ABS(DSZ1).GE.HI0
-     &         .OR. 2.*ABS(DSZ1).GE.HJ0
-     &         .OR. 2.*ABS(DSZ2).GE.HI0
-     &         .OR. 2.*ABS(DSZ2).GE.HJ0)  THEN
-!             DST_MT(1,NSG) =0.D0
-!             DST_MT(2,NSG) =0.D0
-              YESNO(NSG) = .TRUE.
-              CYCLE
-            ELSE
+        IF(ZF1.GE. (HJ0+ZF2) .OR. ZF2.GE. (HI0+ZF1)
+     &     .OR. 2.*ABS(DSZ1).GE.HI0
+     &     .OR. 2.*ABS(DSZ1).GE.HJ0
+     &     .OR. 2.*ABS(DSZ2).GE.HI0
+     &     .OR. 2.*ABS(DSZ2).GE.HJ0)  THEN
+!         DST_MT(1,NSG) =0.D0
+!         DST_MT(2,NSG) =0.D0
+          YESNO(NSG) = .TRUE.
+          CYCLE
+        ELSE
 !
-              AIX         = CMI(1,NSG)-X(NUBO1)
-              AIY         = CMI(2,NSG)-Y(NUBO1)
-              AJX         = CMI(1,NSG)-X(NUBO2)
-              AJY         = CMI(2,NSG)-Y(NUBO2)
+          AIX         = CMI(1,NSG)-X(NUBO1)
+          AIY         = CMI(2,NSG)-Y(NUBO1)
+          AJX         = CMI(1,NSG)-X(NUBO2)
+          AJY         = CMI(2,NSG)-Y(NUBO2)
 !
-              GRADI_MT(NSG)  = AIX*DXT(NUBO1) + AIY*DYT(NUBO1)
-              GRADJ_MT(NSG)  = AJX*DXT(NUBO2) + AJY*DYT(NUBO2)
-              GRADIJ_MT(NSG) = AIX*DJXT(J) + AIY*DJYT(J)
-              GRADJI_MT(NSG) = AJX*DJXT(J) + AJY*DJYT(J)
-            ENDIF
-            YESNO(NSG)=.TRUE.
-          ENDIF
-        ENDDO
+          GRADI_MT(NSG)  = AIX*DXT(NUBO1) + AIY*DYT(NUBO1)
+          GRADJ_MT(NSG)  = AJX*DXT(NUBO2) + AJY*DYT(NUBO2)
+          GRADIJ_MT(NSG) = AIX*DJXT(J) + AIY*DJYT(J)
+          GRADJI_MT(NSG) = AJX*DJXT(J) + AJY*DJYT(J)
+        ENDIF
       ENDDO
 !
       IF(NCSIZE.GT.1)THEN      ! NPON,NPLAN,ICOM,IAN , HERE ICOM=1 VALUE WITH MAX | |
