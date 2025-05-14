@@ -43,7 +43,9 @@
      & FLOPOINT,NAMECODE,NITMAX,MAKEFLULIM)
 !
       USE BIEF, EX_POSITIVE_DEPTHS_NERD => POSITIVE_DEPTHS_NERD
-      USE DECLARATIONS_TELEMAC, ONLY : DEJA_PDEPT_NERD,INDIC_PDEPT_NERD
+      USE DECLARATIONS_TELEMAC, ONLY : DEJA_PDEPT_NERD,INDIC_PDEPT_NERD,
+     &                                   FLDLPOS,FLDLSGN,
+     &                                   FLDLAM,FLDLAV
       USE INTERFACE_PARALLEL
 !
       USE DECLARATIONS_SPECIAL
@@ -74,10 +76,13 @@
       INTEGER NELEM,NELMAX,NSEG
       DOUBLE PRECISION C,CPREV,CINIT,HFL1
       DOUBLE PRECISION HSEG1,HSEG2,TET,HFL2
+      DOUBLE PRECISION HSEG,HFL
       DOUBLE PRECISION, PARAMETER :: TIERS=1.D0/3.D0
 !
       DOUBLE PRECISION, PARAMETER :: EPS_FLUX = 1.D-15
       LOGICAL, PARAMETER :: TESTING = .FALSE.
+!      
+      INTEGER :: REF
 !
 !-----------------------------------------------------------------------
 !
@@ -88,11 +93,16 @@
 !
       NELEM=MESH%NELEM
       NELMAX=MESH%NELMAX
-      NSEG=MESH%NSEG
+      NSEG=MESH%NSEG      
 !
       IF(.NOT.DEJA_PDEPT_NERD) THEN
         ALLOCATE(INDIC_PDEPT_NERD(NSEG))
         DEJA_PDEPT_NERD=.TRUE.
+!        CALL BIEF_ALLVEC(1,FLDLPOS ,'FLDLPOS',NSEG,1,0,MESH)
+        CALL BIEF_ALLVEC(1,FLDLSGN ,'FLDLSGN',NSEG,1,0,MESH)
+        CALL BIEF_ALLVEC(2,FLDLAM ,'FLDLAM',NSEG,1,0,MESH)
+        CALL BIEF_ALLVEC(2,FLDLAV ,'FLDLAV',NSEG,1,0,MESH)
+
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -314,49 +324,87 @@
 !
 !       TRANSFER OF FLUXES
 !
-        DO IR=1,REMAIN
+	DO IR=1,REMAIN
+	  I=INDIC_PDEPT_NERD(IR)
+	  IF(FLODEL%R(I).GT.EPS_FLUX) THEN
+!	    FLDLPOS%R(I) = 1.0
+	    FLDLSGN%R(I) = 1.0
+	    FLDLAM%I(I) = GLOSEG1(I)
+	    FLDLAV%I(I) = GLOSEG2(I)
+	  ELSEIF(FLODEL%R(I).LT.-EPS_FLUX) THEN 
+!	    FLDLPOS%R(I) = 0.0
+	    FLDLSGN%R(I) = -1.0
+	    FLDLAM%I(I) = GLOSEG2(I)
+	    FLDLAV%I(I) = GLOSEG1(I)
+	  ELSE
+!	    FLDLPOS%R(I) = 0.0
+	    FLDLSGN%R(I) = 1.0
+	    FLDLAM%I(I) = 1
+!           solution de cochon tout le monde
+!           modifie le noeud 1 mais ne fait rien
+!           en réalité (coeff =0)
+	    FLDLAV%I(I) = 1
+	    T1%R(FLDLAM%I(I)) = 1.0
+	  ENDIF
+	ENDDO
+	DO IR=1,REMAIN
           I=INDIC_PDEPT_NERD(IR)
-          I1=GLOSEG1(I)
-          I2=GLOSEG2(I)
-          IF(FLODEL%R(I).GT.EPS_FLUX) THEN
-!           SHARING ON DEMAND
-            HSEG1=T4%R(I1)*FLODEL%R(I)/T1%R(I1)
-!           END OF SHARING ON DEMAND
-            HFL1= DT*UNSV2D%R(I1)*FLODEL%R(I)
-            IF(HFL1.GT.HSEG1) THEN
-              TET=HSEG1/HFL1
-              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)*TET
-              FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
-              C=C+FLODEL%R(I)
-              NEWREMAIN=NEWREMAIN+1
-              INDIC_PDEPT_NERD(NEWREMAIN)=I
-            ELSE
-              H%R(I1)=H%R(I1)+HSEG1-HFL1
-              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)
-              FLODEL%R(I)=0.D0
-            ENDIF
-          ELSEIF(FLODEL%R(I).LT.-EPS_FLUX) THEN
-!           SHARING ON DEMAND
-            HSEG2=-T4%R(I2)*FLODEL%R(I)/T1%R(I2)
-!           END OF SHARING ON DEMAND
-            HFL2=-DT*UNSV2D%R(I2)*FLODEL%R(I)
-            IF(HFL2.GT.HSEG2) THEN
-              TET=HSEG2/HFL2
-!             GATHERING DEPTHS
-              H%R(I1)=H%R(I1)-DT*UNSV2D%R(I1)*FLODEL%R(I)*TET
-              FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
-              C=C-FLODEL%R(I)
-              NEWREMAIN=NEWREMAIN+1
-              INDIC_PDEPT_NERD(NEWREMAIN)=I
-            ELSE
-!             GATHERING DEPTHS
-              H%R(I1)=H%R(I1)-DT*UNSV2D%R(I1)*FLODEL%R(I)
-              H%R(I2)=H%R(I2)+HSEG2-HFL2
-              FLODEL%R(I)=0.D0
-            ENDIF
-          ENDIF
-!
-        ENDDO
+          HSEG = FLDLSGN%R(I)*T4%R(FLDLAM%I(I))
+     &                       *FLODEL%R(I)/T1%R(FLDLAM%I(I))
+          HFL = FLDLSGN%R(I)*DT*UNSV2D%R(FLDLAM%I(I))*FLODEL%R(I)
+          TET = MIN(HSEG/MAX(HFL,EPS_FLUX),1.0)
+          H%R(FLDLAV%I(I)) = H%R(FLDLAV%I(I))+FLDLSGN%R(I)
+     &                      *DT*UNSV2D%R(FLDLAV%I(I))*FLODEL%R(I)*TET
+          FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
+          H%R(FLDLAM%I(I))=H%R(FLDLAM%I(I))+(HSEG-HFL)*FLOOR(TET)
+          NEWREMAIN = NEWREMAIN + FLOOR(1-TET)
+!          INDIC_PDEPT_NERD(NEWREMAIN)=I*FLOOR(1-TET)
+!     &          +INDIC_PDEPT_NERD(NEWREMAIN)*FLOOR(TET)
+	ENDDO
+
+!        DO IR=1,REMAIN
+!          I=INDIC_PDEPT_NERD(IR)
+!          I1=GLOSEG1(I)
+!          I2=GLOSEG2(I)
+!          IF(FLODEL%R(I).GT.EPS_FLUX) THEN
+!!           SHARING ON DEMAND
+!            HSEG1=T4%R(I1)*FLODEL%R(I)/T1%R(I1)
+!!           END OF SHARING ON DEMAND
+!            HFL1= DT*UNSV2D%R(I1)*FLODEL%R(I)
+!            IF(HFL1.GT.HSEG1) THEN
+!              TET=HSEG1/HFL1
+!              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)*TET
+!              FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
+!              C=C+FLODEL%R(I)
+!              NEWREMAIN=NEWREMAIN+1
+!              INDIC_PDEPT_NERD(NEWREMAIN)=I
+!            ELSE
+!              H%R(I1)=H%R(I1)+HSEG1-HFL1
+!              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)
+!              FLODEL%R(I)=0.D0
+!            ENDIF
+!          ELSEIF(FLODEL%R(I).LT.-EPS_FLUX) THEN
+!!           SHARING ON DEMAND
+!            HSEG2=-T4%R(I2)*FLODEL%R(I)/T1%R(I2)
+!!           END OF SHARING ON DEMAND
+!            HFL2=-DT*UNSV2D%R(I2)*FLODEL%R(I)
+!            IF(HFL2.GT.HSEG2) THEN
+!              TET=HSEG2/HFL2
+!!             GATHERING DEPTHS
+!              H%R(I1)=H%R(I1)-DT*UNSV2D%R(I1)*FLODEL%R(I)*TET
+!              FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
+!              C=C-FLODEL%R(I)
+!              NEWREMAIN=NEWREMAIN+1
+!              INDIC_PDEPT_NERD(NEWREMAIN)=I
+!            ELSE
+!!             GATHERING DEPTHS
+!              H%R(I1)=H%R(I1)-DT*UNSV2D%R(I1)*FLODEL%R(I)
+!              H%R(I2)=H%R(I2)+HSEG2-HFL2
+!              FLODEL%R(I)=0.D0
+!            ENDIF
+!          ENDIF
+!!
+!        ENDDO
 !
       REMAIN=NEWREMAIN
 !     SUMMING THE NEW POSITIVE PARTIAL DEPTHS OF INTERFACE POINTS
@@ -410,7 +458,8 @@
         HFL1=DT*UNSV2D%R(I)*MAX(T2%R(I),0.D0)
         IF(HFL1.GT.H%R(I)) THEN
 !         FLBOR ACTUALLY TAKEN INTO ACCOUNT
-          FLBOR%R(IPTFR)=FLBOR%R(IPTFR)*H%R(I)/HFL1
+!         EVITEMENT DE BUG A CHANGER
+          FLBOR%R(IPTFR)=FLBOR%R(IPTFR)*H%R(I)/MAX(HFL1,EPS_FLUX)
           H%R(I)=0.D0
         ELSE
           H%R(I)=H%R(I)-HFL1
