@@ -358,6 +358,7 @@
           FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
           H%R(FLDLAM%I(I))=H%R(FLDLAM%I(I))+(HSEG-HFL)*FLOOR(TET)
           NEWREMAIN = NEWREMAIN + FLOOR(1-TET)
+!          A CHANGER This should be uncommented          
 !          INDIC_PDEPT_NERD(NEWREMAIN)=I*FLOOR(1-TET)
 !     &          +INDIC_PDEPT_NERD(NEWREMAIN)*FLOOR(TET)
 	ENDDO
@@ -458,7 +459,7 @@
         HFL1=DT*UNSV2D%R(I)*MAX(T2%R(I),0.D0)
         IF(HFL1.GT.H%R(I)) THEN
 !         FLBOR ACTUALLY TAKEN INTO ACCOUNT
-!         EVITEMENT DE BUG A CHANGER
+!         A CHANGER: evitement de bug
           FLBOR%R(IPTFR)=FLBOR%R(IPTFR)*H%R(I)/MAX(HFL1,EPS_FLUX)
           H%R(I)=0.D0
         ELSE
