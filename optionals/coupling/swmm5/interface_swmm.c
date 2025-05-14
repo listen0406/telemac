@@ -125,7 +125,7 @@ void DLLEXPORT set_inflow(int *index, double *qtelemac)
 //  Purpose: exchange the discharge from TELEMAC to SWMM
  {
 //  Use apiExtInfolw to add the discharge from TELEMAC as 
-//  a extral inflow to each junction
+//  an external inflow to each junction
         Node[*index].apiExtInflow = *qtelemac;
 }
 //
