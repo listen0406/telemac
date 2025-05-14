@@ -77,6 +77,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF,EX_MVSEG => MVSEG
+      USE OMP_LIB
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -101,6 +102,7 @@
       DOUBLE PRECISION Z(1)
 !
       INTRINSIC MIN,MAX
+      LOGICAL :: IS_CPU
 !
 !-----------------------------------------------------------------------
 !
@@ -128,14 +130,22 @@
         IF(TYPEXT(1:1).EQ.'Q'.OR.TYPEXT(1:1).EQ.'S') THEN
 !
 !         SQUARE PART
+
+          WRITE(LU, *) 'NUM OMP DEVICES', OMP_GET_NUM_DEVICES()
 !
+          IS_CPU = .FALSE.
+          !$OMP TARGET MAP(TOFROM:X) MAP(TO:GLOSEG1, GLOSEG2, XA1, XA2, Y)
+          !$OMP PARALLEL DO
+          IS_CPU = OMP_IS_INITIAL_DEVICE()
           DO ISEG = 1 , MINSEG
             X(GLOSEG1(ISEG))=
      &      X(GLOSEG1(ISEG))+XA1(ISEG)*Y(GLOSEG2(ISEG))
             X(GLOSEG2(ISEG))=
      &      X(GLOSEG2(ISEG))+XA2(ISEG)*Y(GLOSEG1(ISEG))
           ENDDO
-!
+          !$OMP END TARGET
+          WRITE (LU, *) 'RUNNING ON CPU:', IS_CPU
+
 !         THE REST OF THE RECTANGULAR MATRIX
 !
           IF(NSEG1.GT.NSEG2) THEN

@@ -329,6 +329,7 @@
 !
 !       TRANSFER OF FLUXES
 !
+        !$OMP PARALLEL DO SIMD
         DO IR=1,REMAIN
           I=INDIC_PDEPT_NERD(IR)
           I1=GLOSEG1(I)
@@ -370,6 +371,7 @@
               FLODEL%R(I)=0.D0
             ENDIF
           ENDIF
+          !$OMP END PARALLEL DO SIMD
 !
         ENDDO
 !
