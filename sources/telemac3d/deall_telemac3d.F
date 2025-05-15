@@ -61,6 +61,9 @@
 !     Deallocate the mesh structure
       CALL DEALMESH(MESH2D)
       CALL DEALMESH(MESH3D)
+      IF (NSTEPS_CHAR.GT.1) THEN
+        CALL BIEF_DEALLOBJ(IKLE_EXT)
+      ENDIF
       NULLIFY(IKLE2)
       NULLIFY(IKLE3)
       NULLIFY(X)

@@ -4,6 +4,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
+      USE INTERFACE_PARALLEL, ONLY : P_MAX
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS,TAIR,POINT_METEO
       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS
       USE DECLARATIONS_GAIA, ONLY: NUM_ISUSP_ICLA,FLUDP,FLUDPT,FLUER
@@ -155,6 +156,7 @@
       MXPTVS2 => MESH2D%MXPTVS
       MXELVS2 => MESH2D%MXELVS
       LV      => MESH2D%LV      ! MESH-CHECKED? 2D=3D FOR SIGMA MESH
+      
 !
 !-----------------------------------------------------------------------
 ! ALLOCATES THE 3D MESH STRUCTURE (EQUA=EMPTY) (READ AGAIN?)
@@ -1116,6 +1118,15 @@
           ENDIF
         ENDDO
       ENDIF
+      
+      IF (NSTEPS_CHAR.GT.1) THEN
+        IF(NCSIZE.GT.1) THEN
+          CALL BIEF_ALLVEC(2,IKLE_EXT,'IK_EXT',P_MAX(NELEM2),3,0,MESH2D)
+        ELSE
+  !       HERE POINTING IKLE_EXT%I ON IKLE2 WOULD WORK ALSO...
+          CALL BIEF_ALLVEC(2,IKLE_EXT,'IK_EXT',NELEM2,3,0,MESH2D)
+        ENDIF
+      ENDIF      
 !
 !=======================================================================
 !

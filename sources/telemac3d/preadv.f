@@ -36,7 +36,8 @@
      &                                   OPTCHA,
      &                                   U,UN,V,VN,WN,NSOUSI,OPTSOU,
      &                                   ITURBH,DEBU,NSTEPS_CHAR,
-     &                                   ELT,ETA,ISUB,SHP,SHZ,SIZEBUF  
+     &                                   ELT,ETA,ISUB,SHP,SHZ,SIZEBUF,
+     &                                   IKLE_EXT
 !
       USE DECLARATIONS_SPECIAL
       USE STREAMLINE, ONLY : POST_INTERP
@@ -400,14 +401,14 @@
      &              DT_IN,MESH3D%IFABOR,IELM3,NPOIN2,NPLAN,1,1,
      &              MSK,SHP,SHZ,SHZ,TRAV3,
      &              ELT,ETA,ETA,IT3%I,ISUB,ETA,
-     &              MESH3D,NELEM2,MESH2D%NELMAX,IKLE2,MESH2D%SURDET,
+     &              MESH3D,NELEM2,IKLE_EXT%DIM1,IKLE2,MESH2D%SURDET,
      &              MTRA1,SEM3D,SLVPRO,S3D_AGGLOW,INFOGR,NGAUSS,UNSV3D,
      &              OPTCHA,POST=STORE_CHAR,SIGMA=.TRUE.)
      
         IF (NSTEPS_CHAR.GT.1) THEN
           DO ISTEP =1,NSTEPS_CHAR
-            CALL POST_INTERP(FN3D,FC3D,SHP%R,SHZ%R,SHZ%R,IKLE2%I,
-     &             MESH2D%NELMAX,FN3D%N,NPOIN2,ELT,ETA,ETA,ISUB,
+            CALL POST_INTERP(FN3D,FC3D,SHP%R,SHZ%R,SHZ%R,IKLE_EXT%I,
+     &             IKLE_EXT%DIM1,FN3D%N,NPOIN2,ELT,ETA,ETA,ISUB,
      &             3,NPLAN,IELM3,NPOIN2,NPOIN3,WSHP,WSHZ,WSHZ,
      &             WELT,WETA,WETA,SIZEBUF,.FALSE.,.FALSE.)
      
