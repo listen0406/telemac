@@ -11,7 +11,6 @@ Module M_PROFIL_COURLIS_T
      real(DOUBLE), dimension(:)  , pointer  :: X    ! Abscisse angulaire
      real(DOUBLE), dimension(:,:), pointer  :: Z    ! Cote des pts defin. les interfaces
      real(DOUBLE), dimension(:)  , pointer  :: Zref ! Point bas des interfaces
-     real(DOUBLE), dimension(:)  , pointer  :: Frac ! Fraction multi granulo
      integer :: NbPoint ! Nombre de points du profil
   END TYPE PROFIL_COURLIS_T
   !------------------------------------

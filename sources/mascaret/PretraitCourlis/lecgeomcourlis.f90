@@ -486,13 +486,6 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     ! Allocation de memoire du tableau des points bas des interfaces
     allocate (ProfilCourlis(iProf)%Zref(NbInterfaces), STAT=retour)
 
-    !MS2018 memory allocation for sediment fraction
-    allocate(ProfilCourlis(iprof)%Frac(2), STAT=retour)
-
-    !MS2018 Initial conditions (dev in progress)
-    ProfilCourlis(iprof)%Frac(1)=0.5
-    ProfilCourlis(iprof)%Frac(2)=0.5
-
     If (retour /= 0) Then
       Erreur%Numero = 5
       Erreur%ft   = err_5
