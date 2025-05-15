@@ -357,7 +357,7 @@
      &                      *DT*UNSV2D%R(FLDLAV%I(I))*FLODEL%R(I)*TET
           FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
           H%R(FLDLAM%I(I))=H%R(FLDLAM%I(I))+(HSEG-HFL)*FLOOR(TET)
-          C=C+FLODEL%R(I)*FDLSGN%R(I)*FLOOR(1-TET)
+          C=C+FLODEL%R(I)*FLDLSGN%R(I)*FLOOR(1-TET)
           NEWREMAIN = NEWREMAIN + FLOOR(1-TET)
 !          A CHANGER This should be uncommented          
 !          INDIC_PDEPT_NERD(NEWREMAIN)=I*FLOOR(1-TET)
