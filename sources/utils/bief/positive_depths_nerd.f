@@ -327,38 +327,32 @@
 	DO IR=1,REMAIN
 	  I=INDIC_PDEPT_NERD(IR)
 	  IF(FLODEL%R(I).GT.EPS_FLUX) THEN
-!	    FLDLPOS%R(I) = 1.0
-	    FLDLSGN%R(I) = 1.0
 	    FLDLAM%I(I) = GLOSEG1(I)
 	    FLDLAV%I(I) = GLOSEG2(I)
 	  ELSEIF(FLODEL%R(I).LT.-EPS_FLUX) THEN 
-!	    FLDLPOS%R(I) = 0.0
-	    FLDLSGN%R(I) = -1.0
 	    FLDLAM%I(I) = GLOSEG2(I)
 	    FLDLAV%I(I) = GLOSEG1(I)
 	  ELSE
-!	    FLDLPOS%R(I) = 0.0
-	    FLDLSGN%R(I) = 1.0
-	    FLDLAM%I(I) = 1
 !           solution de cochon tout le monde
 !           modifie le noeud 1 mais ne fait rien
 !           en réalité (coeff =0)
+	    FLDLAM%I(I) = 1
 	    FLDLAV%I(I) = 1
 	    T1%R(FLDLAM%I(I)) = 1.0
 	  ENDIF
 	ENDDO
 	DO IR=1,REMAIN
           I=INDIC_PDEPT_NERD(IR)
-          HSEG = FLDLSGN%R(I)*T4%R(FLDLAM%I(I))
-     &                       *FLODEL%R(I)/T1%R(FLDLAM%I(I))
-          HFL = FLDLSGN%R(I)*DT*UNSV2D%R(FLDLAM%I(I))*FLODEL%R(I)
+          HSEG = T4%R(FLDLAM%I(I))*ABS(FLODEL%R(I))
+     &                       /T1%R(FLDLAM%I(I))
+          HFL = DT*UNSV2D%R(FLDLAM%I(I))*ABS(FLODEL%R(I))
           TET = MIN(HSEG/MAX(HFL,EPS_FLUX),1.0)
-          H%R(FLDLAV%I(I)) = H%R(FLDLAV%I(I))+FLDLSGN%R(I)
-     &                      *DT*UNSV2D%R(FLDLAV%I(I))*FLODEL%R(I)*TET
+          H%R(FLDLAV%I(I)) = H%R(FLDLAV%I(I))+DT*UNSV2D%R(FLDLAV%I(I))
+     &                      *ABS(FLODEL%R(I))*TET
           FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
-          H%R(FLDLAM%I(I))=H%R(FLDLAM%I(I))+(HSEG-HFL)*FLOOR(TET)
-          C=C+FLODEL%R(I)*FLDLSGN%R(I)*FLOOR(1-TET)
-          NEWREMAIN = NEWREMAIN + FLOOR(1-TET)
+          H%R(FLDLAM%I(I))=H%R(FLDLAM%I(I))+(HSEG-HFL)*MIN(FLOOR(TET),1)
+          C=C+ABS(FLODEL%R(I))*MAX(FLOOR(1-TET),0)
+          NEWREMAIN = NEWREMAIN + MAX(FLOOR(1-TET),0)
 !          A CHANGER This should be uncommented          
 !          INDIC_PDEPT_NERD(NEWREMAIN)=I*FLOOR(1-TET)
 !     &          +INDIC_PDEPT_NERD(NEWREMAIN)*FLOOR(TET)
