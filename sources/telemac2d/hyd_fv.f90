@@ -1,8 +1,5 @@
 !                       *****************
-                        SUBROUTINE HYD_FV
-!                       *****************
-
-     &(NUBO,W,VNOCL,ELTSEG,CE,IFABOR,FLUHTEMP,NEISEG)
+SUBROUTINE HYD_FV(NUBO,W,VNOCL,ELTSEG,CE,IFABOR,FLUHTEMP,NEISEG)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -23,13 +20,11 @@
 !
       USE BIEF_DEF
       USE INTERFACE_TELEMAC2D, EX_HYD_FV => HYD_FV
-      USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NSEG,NELEM,HROPT,NTRAC,
-     &                            ICIN,ZF,X,Y,GRAV,MESH,EPS_FV,
-     &                            CORR_I,CORR_J,CORR_ZL,CORR_ZR,CORR_UL,
-     &                            CORR_UR,CORR_VL,CORR_VR,CORR_HL,
-     &                            CORR_HR
-!
+      USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN, NSEG, NELEM, HROPT, NTRAC, ICIN, ZF, X, Y, GRAV, MESH, EPS_FV, &
+     & CORR_I, CORR_J, CORR_ZL, CORR_ZR, CORR_UL, CORR_UR, CORR_VL, CORR_VR, CORR_HL, CORR_HR, SORDER
+
       USE DECLARATIONS_SPECIAL
+      USE OMP_LIB
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -56,11 +51,13 @@
 !
       DOUBLE PRECISION H1,H2,FLXG(3),FLXD(3),DEMI
       DOUBLE PRECISION DX,HGZ1,HGZ2,HL_UP,HR_UP,VL_UP,VR_UP
-!
 !-----------------------------------------------------------------------
 !
 !     LOOP OVER GLOBAL LIST OF EDGES
 !
+!$OMP PARALLEL DO PRIVATE(IDRY, NUBO1, NUBO2, PROD_SCAL, ZF1, ZF2, XNN, YNN, RNN, H1, H2, V21, V22, V31, V32, &
+!$OMP HIJ, HJI, HGZ1, HGZ2, HGZI, HGZJ, HDXZ1, HDYZ1, HDXZ2, HDYZ2, &
+!$OMP DZIJ, DZJI, FLXG, FLXD, ITRAC) SHARED(FLUX, NSEG)
       DO NSG = 1, NSEG
 !       INDICATOR FOR DRY CELLS
         IDRY=0
@@ -78,13 +75,16 @@
         HDYZ1 = 0.D0
         HDXZ2 = 0.D0
         HDYZ2 = 0.D0
+        DZIJ = 0.D0
+        DZJI = 0.D0
+        HGZI = 0.D0
+        HGZJ = 0.D0
 !
 !       RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
 !       WITH RESPECT TO THE NORMAL
         NUBO1 = NUBO(1,NSG)
         NUBO2 = NUBO(2,NSG)
-        PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
-     &              (Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG))
+        PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+(Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG))
         IF(PROD_SCAL.LT.0.D0)THEN
           NUBO1 = NUBO(2,NSG)
           NUBO2 = NUBO(1,NSG)
@@ -122,15 +122,17 @@
           IDRY=IDRY+1
         ENDIF
 !
-!       SECOND ORDER RECONSTRUCTION
-        H1 = H1 + CORR_HL%R(NSG)
-        H2 = H2 + CORR_HR%R(NSG)
-        V21 = V21 + CORR_UL%R(NSG)
-        V22 = V22 + CORR_UR%R(NSG)
-        V31 = V31 + CORR_VL%R(NSG)
-        V32 = V32 + CORR_VR%R(NSG)
-        ZF1 = ZF1 + CORR_ZL%R(NSG)
-        ZF2 = ZF2 + CORR_ZR%R(NSG)
+        IF(SORDER.EQ.2) THEN
+!         SECOND ORDER RECONSTRUCTION
+          H1 = H1 + CORR_HL%R(NSG)
+          H2 = H2 + CORR_HR%R(NSG)
+          V21 = V21 + CORR_UL%R(NSG)
+          V22 = V22 + CORR_UR%R(NSG)
+          V31 = V31 + CORR_VL%R(NSG)
+          V32 = V32 + CORR_VR%R(NSG)
+          ZF1 = ZF1 + CORR_ZL%R(NSG)
+          ZF2 = ZF2 + CORR_ZR%R(NSG)
+        ENDIF
 !
         IF(H1.LE.0.D0) THEN
           H1 = 0.D0
@@ -238,9 +240,7 @@
             STOP
           ENDIF
 !
-          CALL FLUX_CHOICE(H1,H2,HIJ,HJI,V21,V22,V31,V32,
-     &                     ZF1,ZF2,XNN,YNN,FLXG,FLXD,HL_UP,
-     &                     HR_UP,VL_UP,VR_UP,DX)
+          CALL FLUX_CHOICE(H1,H2,HIJ,HJI,V21,V22,V31,V32,ZF1,ZF2,XNN,YNN,FLXG,FLXD,HL_UP,HR_UP,VL_UP,VR_UP,DX)
 !
 !         *************************************************
 !         GEOMETRIC SOURCE TERMS:HYDROSTATIC RECONSTRUCTION
@@ -252,8 +252,13 @@
             IF(HROPT.EQ.1)THEN
               HGZ1 = 0.D0
               HGZ2 = 0.D0
-              HGZI = 0.5D0*RNN*(HIJ+H1)*(HIJ-H1)+CORR_I%R(NSG)
-              HGZJ = 0.5D0*RNN*(HJI+H2)*(HJI-H2)+CORR_J%R(NSG)
+              IF(SORDER.EQ.2) THEN
+                HGZI = 0.5D0*RNN*(HIJ+H1)*(HIJ-H1)+CORR_I%R(NSG)
+                HGZJ = 0.5D0*RNN*(HJI+H2)*(HJI-H2)+CORR_J%R(NSG)
+              ELSE
+                HGZI = 0.5D0*RNN*(HIJ+H1)*(HIJ-H1)
+                HGZJ = 0.5D0*RNN*(HJI+H2)*(HJI-H2)
+              ENDIF
               HDXZ1 = GRAV*XNN*HGZI
               HDYZ1 = GRAV*YNN*HGZI
               HDXZ2 = GRAV*XNN*HGZJ
@@ -262,16 +267,20 @@
             ELSEIF(HROPT.EQ.2)THEN
               HGZ1 = 0.D0
               HGZ2 = 0.D0
-              HGZI = -0.5D0*RNN*(HIJ+H1)*(ZINT-ZF1)+CORR_I%R(NSG)
-              HGZJ =  0.5D0*RNN*(HJI+H2)*(ZF2-ZINT)+CORR_J%R(NSG)
+              IF(SORDER.EQ.2) THEN
+                HGZI = -0.5D0*RNN*(HIJ+H1)*(ZINT-ZF1)+CORR_I%R(NSG)
+                HGZJ =  0.5D0*RNN*(HJI+H2)*(ZF2-ZINT)+CORR_J%R(NSG)
+              ELSE
+                HGZI = -0.5D0*RNN*(HIJ+H1)*(ZINT-ZF1)
+                HGZJ =  0.5D0*RNN*(HJI+H2)*(ZF2-ZINT)
+              ENDIF
               HDXZ1 = GRAV*XNN*HGZI
               HDYZ1 = GRAV*YNN*HGZI
               HDXZ2 = GRAV*XNN*HGZJ
               HDYZ2 = GRAV*YNN*HGZJ
             ENDIF
           ELSEIF(ICIN.EQ.0) THEN
-            CALL FLUSRC(NUBO1,NUBO2,NSG,VNOCL,W,HGZ1,HGZ2,
-     &                     HDXZ1,HDYZ1,HDXZ2,HDYZ2,EPS_FV)
+            CALL FLUSRC(NUBO1,NUBO2,NSG,VNOCL,W,HGZ1,HGZ2,HDXZ1,HDYZ1,HDXZ2,HDYZ2,EPS_FV)
             HGZ1 = -HGZ1
             HGZ2 = HGZ2
             HDXZ1 =-HDXZ1
@@ -312,6 +321,7 @@
 !       **************
 !       FLUX INCREMENT
 !       **************
+!!$OMP CRITICAL
         FLUX(NSG,1) = - RNN*FLXG(1) + HGZ1
         FLUX(NSG,2) = - RNN*FLXG(2) + HDXZ1
         FLUX(NSG,3) = - RNN*FLXG(3) + HDYZ1
@@ -319,16 +329,17 @@
         FLUX(NSG,4) = RNN*FLXD(1) - HGZ2
         FLUX(NSG,5) = RNN*FLXD(2) - HDXZ2
         FLUX(NSG,6) = RNN*FLXD(3) - HDYZ2
+!!$OMP END CRITICAL
 !
       ENDDO
+!$OMP END PARALLEL DO
 !
       DO NSG=1,NSEG
 !       RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
 !       WITH RESPECT TO THE NORMAL
         NUBO1 = NUBO(1,NSG)
         NUBO2 = NUBO(2,NSG)
-        PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
-     &              (Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG))
+        PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+(Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG))
         IF(PROD_SCAL.LT.0.D0)THEN
           NUBO1 = NUBO(2,NSG)
           NUBO2 = NUBO(1,NSG)

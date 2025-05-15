@@ -1104,7 +1104,7 @@ files: friction_def.f
   flux_choice.f
   cdl_fv.f
   flusrc.f
-  hyd_fv.f
+  hyd_fv.f90
   flux_fv.f
   exlim.f
   flux_trac.f

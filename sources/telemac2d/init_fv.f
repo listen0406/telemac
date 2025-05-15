@@ -114,18 +114,20 @@
 !     CORRECTION FOR SECOND ORDER
 !     ==================================================================
 !
-      DO I=1,NSEG
-        CORR_I%R(I) = 0.D0
-        CORR_J%R(I) = 0.D0
-        CORR_HL%R(I) = 0.D0
-        CORR_HR%R(I) = 0.D0
-        CORR_UL%R(I) = 0.D0
-        CORR_UR%R(I) = 0.D0
-        CORR_VL%R(I) = 0.D0
-        CORR_VR%R(I) = 0.D0
-        CORR_ZL%R(I) = 0.D0
-        CORR_ZR%R(I) = 0.D0
-      ENDDO
+      IF(SORDER.EQ.2) THEN
+        DO I=1,NSEG
+          CORR_I%R(I) = 0.D0
+          CORR_J%R(I) = 0.D0
+          CORR_HL%R(I) = 0.D0
+          CORR_HR%R(I) = 0.D0
+          CORR_UL%R(I) = 0.D0
+          CORR_UR%R(I) = 0.D0
+          CORR_VL%R(I) = 0.D0
+          CORR_VR%R(I) = 0.D0
+          CORR_ZL%R(I) = 0.D0
+          CORR_ZR%R(I) = 0.D0
+        ENDDO
+      ENDIF
 !
 !     ==================================================================
 !     SAVE STATE VARIABLES INTO W
