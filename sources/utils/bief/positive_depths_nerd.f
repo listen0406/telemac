@@ -81,8 +81,6 @@
 !
       DOUBLE PRECISION, PARAMETER :: EPS_FLUX = 1.D-15
       LOGICAL, PARAMETER :: TESTING = .FALSE.
-!      
-      INTEGER :: REF
 !
 !-----------------------------------------------------------------------
 !
@@ -93,16 +91,15 @@
 !
       NELEM=MESH%NELEM
       NELMAX=MESH%NELMAX
-      NSEG=MESH%NSEG      
+      NSEG=MESH%NSEG
 !
       IF(.NOT.DEJA_PDEPT_NERD) THEN
         ALLOCATE(INDIC_PDEPT_NERD(NSEG))
         DEJA_PDEPT_NERD=.TRUE.
-!        CALL BIEF_ALLVEC(1,FLDLPOS ,'FLDLPOS',NSEG,1,0,MESH)
-        CALL BIEF_ALLVEC(1,FLDLSGN ,'FLDLSGN',NSEG,1,0,MESH)
+        CALL BIEF_ALLVEC(1,FLDLPOS ,'FLDLPOS',NSEG,1,0,MESH)
+!        CALL BIEF_ALLVEC(1,FLDLSGN ,'FLDLSGN',NSEG,1,0,MESH)
         CALL BIEF_ALLVEC(2,FLDLAM ,'FLDLAM',NSEG,1,0,MESH)
         CALL BIEF_ALLVEC(2,FLDLAV ,'FLDLAV',NSEG,1,0,MESH)
-
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -327,32 +324,45 @@
 	DO IR=1,REMAIN
 	  I=INDIC_PDEPT_NERD(IR)
 	  IF(FLODEL%R(I).GT.EPS_FLUX) THEN
+	    FLDLPOS%R(I) = 1.D0
 	    FLDLAM%I(I) = GLOSEG1(I)
 	    FLDLAV%I(I) = GLOSEG2(I)
-	  ELSEIF(FLODEL%R(I).LT.-EPS_FLUX) THEN 
+	  ELSEIF(FLODEL%R(I).LT.-EPS_FLUX) THEN
+	    FLDLPOS%R(I) = 1.D0
 	    FLDLAM%I(I) = GLOSEG2(I)
 	    FLDLAV%I(I) = GLOSEG1(I)
 	  ELSE
 !           solution de cochon tout le monde
 !           modifie le noeud 1 mais ne fait rien
 !           en réalité (coeff =0)
+            FLDLPOS%R(I) = 0.D0
 	    FLDLAM%I(I) = 1
 	    FLDLAV%I(I) = 1
-	    T1%R(FLDLAM%I(I)) = 1.0
+	    T1%R(FLDLAM%I(I)) = 1.D0
 	  ENDIF
 	ENDDO
+!	FLDLPOS sert à déterminer si on a des flux importants en valeur absolue
+!       Le signe est remplacé par valeur absolue
+!       Le régime HFL1>HSEG1 0<TET<1 FLOOR(TET)=0 MIN(FLOOR(TET),1)=0
+!       1-FLOOR(TET)= 1 MAX(1-FLOOR(TET),0) = 1
+!       Le régime HFL1<HSEG1 TET>1 FLOOR(TET)>=1 MIN(FLOOR(TET),1)=1
+!       1-FLOOR(TET)<= 0 MAX(1-FLOOR(TET),0) = 0
+
 	DO IR=1,REMAIN
           I=INDIC_PDEPT_NERD(IR)
           HSEG = T4%R(FLDLAM%I(I))*ABS(FLODEL%R(I))
      &                       /T1%R(FLDLAM%I(I))
           HFL = DT*UNSV2D%R(FLDLAM%I(I))*ABS(FLODEL%R(I))
-          TET = MIN(HSEG/MAX(HFL,EPS_FLUX),1.0)
+          TET = MIN(HSEG/MAX(HFL,EPS_FLUX),1.D0)
+!          TET = HSEG/HFL
           H%R(FLDLAV%I(I)) = H%R(FLDLAV%I(I))+DT*UNSV2D%R(FLDLAV%I(I))
-     &                      *ABS(FLODEL%R(I))*TET
-          FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
-          H%R(FLDLAM%I(I))=H%R(FLDLAM%I(I))+(HSEG-HFL)*MIN(FLOOR(TET),1)
-          C=C+ABS(FLODEL%R(I))*MAX(FLOOR(1-TET),0)
-          NEWREMAIN = NEWREMAIN + MAX(FLOOR(1-TET),0)
+     &                      *ABS(FLODEL%R(I))*TET*FLDLPOS%R(I)
+          FLODEL%R(I)=(FLODEL%R(I)*(1.D0-MIN(TET,1.D0)))*FLDLPOS%R(I)
+     &               +FLODEL%R(I)*(1.D0-FLDLPOS%R(I))   
+          H%R(FLDLAM%I(I))=H%R(FLDLAM%I(I))
+     &                    +(HSEG-HFL)*MIN(FLOOR(TET),1)*FLDLPOS%R(I)
+          C=C+ABS(FLODEL%R(I))*MAX(FLOOR(1.D0-TET),0)*FLDLPOS%R(I)
+          NEWREMAIN = NEWREMAIN + MAX(FLOOR(1.D0-TET),0)*FLDLPOS%R(I)
 !          A CHANGER This should be uncommented          
 !          INDIC_PDEPT_NERD(NEWREMAIN)=I*FLOOR(1-TET)
 !     &          +INDIC_PDEPT_NERD(NEWREMAIN)*FLOOR(TET)
@@ -454,8 +464,7 @@
         HFL1=DT*UNSV2D%R(I)*MAX(T2%R(I),0.D0)
         IF(HFL1.GT.H%R(I)) THEN
 !         FLBOR ACTUALLY TAKEN INTO ACCOUNT
-!         A CHANGER: evitement de bug
-          FLBOR%R(IPTFR)=FLBOR%R(IPTFR)*H%R(I)/MAX(HFL1,EPS_FLUX)
+          FLBOR%R(IPTFR)=FLBOR%R(IPTFR)*H%R(I)/HFL1
           H%R(I)=0.D0
         ELSE
           H%R(I)=H%R(I)-HFL1
