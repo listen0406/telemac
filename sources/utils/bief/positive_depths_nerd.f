@@ -44,7 +44,7 @@
 !
       USE BIEF, EX_POSITIVE_DEPTHS_NERD => POSITIVE_DEPTHS_NERD
       USE DECLARATIONS_TELEMAC, ONLY : DEJA_PDEPT_NERD,INDIC_PDEPT_NERD,
-     &                                   FLDLPOS,FLDLSGN,
+     &                                   FLDLPOS,INDREM,
      &                                   FLDLAM,FLDLAV
       USE INTERFACE_PARALLEL
 !
@@ -97,7 +97,7 @@
         ALLOCATE(INDIC_PDEPT_NERD(NSEG))
         DEJA_PDEPT_NERD=.TRUE.
         CALL BIEF_ALLVEC(1,FLDLPOS ,'FLDLPOS',NSEG,1,0,MESH)
-!        CALL BIEF_ALLVEC(1,FLDLSGN ,'FLDLSGN',NSEG,1,0,MESH)
+        CALL BIEF_ALLVEC(1,INDREM ,'INDREM',NSEG,1,0,MESH)
         CALL BIEF_ALLVEC(2,FLDLAM ,'FLDLAM',NSEG,1,0,MESH)
         CALL BIEF_ALLVEC(2,FLDLAV ,'FLDLAV',NSEG,1,0,MESH)
       ENDIF
@@ -327,6 +327,7 @@
 	    FLDLPOS%R(I) = 1.D0
 	    FLDLAM%I(I) = GLOSEG1(I)
 	    FLDLAV%I(I) = GLOSEG2(I)
+!	    INDREM%I(I) = NEWREMAIN
 	  ELSEIF(FLODEL%R(I).LT.-EPS_FLUX) THEN
 	    FLDLPOS%R(I) = 1.D0
 	    FLDLAM%I(I) = GLOSEG2(I)
@@ -345,27 +346,52 @@
 !       Le signe est remplacé par valeur absolue
 !       Le régime HFL1>HSEG1 0<TET<1 FLOOR(TET)=0 MIN(FLOOR(TET),1)=0
 !       1-FLOOR(TET)= 1 MAX(1-FLOOR(TET),0) = 1
+!       1-MIN(TET,1) = 1- TET
 !       Le régime HFL1<HSEG1 TET>1 FLOOR(TET)>=1 MIN(FLOOR(TET),1)=1
 !       1-FLOOR(TET)<= 0 MAX(1-FLOOR(TET),0) = 0
+!       1-MIN(TET,1)=1-1=0
 
 	DO IR=1,REMAIN
           I=INDIC_PDEPT_NERD(IR)
           HSEG = T4%R(FLDLAM%I(I))*ABS(FLODEL%R(I))
      &                       /T1%R(FLDLAM%I(I))
-          HFL = DT*UNSV2D%R(FLDLAM%I(I))*ABS(FLODEL%R(I))
-          TET = MIN(HSEG/MAX(HFL,EPS_FLUX),1.D0)
-!          TET = HSEG/HFL
+          HFL = DT*UNSV2D%R(FLDLAM%I(I))*MAX(ABS(FLODEL%R(I)),EPS_FLUX)
+          TET=HSEG/MAX(HFL,HSEG)
+!          IF ((HFL.GT.0.D0).AND.(HFL.LT.1.D-6)) THEN
+!            WRITE(LU,*) 'HFL', HFL
+!            WRITE(LU,*) 'HSEG', HSEG
+!            WRITE(LU,*) 'TET',TET
+!            WRITE(LU,*) 'BAZAR', MIN(FLOOR(TET),1)
+!          ENDIF
           H%R(FLDLAV%I(I)) = H%R(FLDLAV%I(I))+DT*UNSV2D%R(FLDLAV%I(I))
      &                      *ABS(FLODEL%R(I))*TET*FLDLPOS%R(I)
           FLODEL%R(I)=(FLODEL%R(I)*(1.D0-MIN(TET,1.D0)))*FLDLPOS%R(I)
      &               +FLODEL%R(I)*(1.D0-FLDLPOS%R(I))   
           H%R(FLDLAM%I(I))=H%R(FLDLAM%I(I))
      &                    +(HSEG-HFL)*MIN(FLOOR(TET),1)*FLDLPOS%R(I)
-          C=C+ABS(FLODEL%R(I))*MAX(FLOOR(1.D0-TET),0)*FLDLPOS%R(I)
-          NEWREMAIN = NEWREMAIN + MAX(FLOOR(1.D0-TET),0)*FLDLPOS%R(I)
-!          A CHANGER This should be uncommented          
-!          INDIC_PDEPT_NERD(NEWREMAIN)=I*FLOOR(1-TET)
-!     &          +INDIC_PDEPT_NERD(NEWREMAIN)*FLOOR(TET)
+          C=C+ABS(FLODEL%R(I))*MAX(1.D0-FLOOR(TET),0.D0)*FLDLPOS%R(I)
+!          WRITE(LU,*) '------------------------'
+!          WRITE(LU,*) 'IR:', IR
+!          WRITE(LU,*) 'I:', I
+!          WRITE(LU,*) 'NEWREMAIN:', NEWREMAIN
+!          WRITE(LU,*) '########################'
+          NEWREMAIN = (NEWREMAIN+1)*
+     &               (1-MAX(MIN(FLOOR(TET),1),INT(1.D0-FLDLPOS%R(I))))+
+     &                MAX(MIN(FLOOR(TET),1),INT(1.D0-FLDLPOS%R(I)))*IR
+!!          NEWREMAIN = (NEWREMAIN+1)*MAX(1-FLOOR(TET),0)+ 
+!!     &                MAX(MIN(FLOOR(TET),1),INT(1.D0-FLDLPOS%R(I)))*IR
+!          WRITE(LU,*) 'TET', TET
+!          WRITE(LU,*) 'TEST SEG REST',(1-MAX(MIN(FLOOR(TET),1),
+!     &                                 INT(1.D0-FLDLPOS%R(I))))
+!          WRITE(LU,*) 'FLUX FAIB', INT(1.D0-FLDLPOS%R(I))
+!          WRITE(LU,*) 'TEST FIN SEG',MIN(FLOOR(TET),1)
+!          WRITE(LU,*) 'TERME 1'
+!          WRITE(LU,*) 'OU',MAX(MIN(FLOOR(TET),1),INT(1.D0-FLDLPOS%R(I)))
+!          WRITE(LU,*) 'TERME 2',MAX(MIN(FLOOR(TET),1),
+!     &                           INT(1.D0-FLDLPOS%R(I)))*IR
+!          WRITE(LU,*) 'NEWREMAIN:', NEWREMAIN
+!          WRITE(LU,*) '------------------------'
+          INDIC_PDEPT_NERD(NEWREMAIN)=I
 	ENDDO
 
 !        DO IR=1,REMAIN
