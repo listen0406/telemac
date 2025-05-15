@@ -17,6 +17,7 @@ Module M_MY_GLOBAL_VAR_SED
   logical      :: tau_option                       ! shear stress computation option (non-cohesive sed)
   logical      :: implicit_deposit                 ! implicit deposit for suspension
   logical      :: tauE_froude_scheme               ! Froude Scheme for sediment effective stress (from mascaret stress)
+  logical      :: suspension_coupled = .true.     ! to solve the fully coupled suspension transport equation
 
   !-Bedload parameters
   logical      :: sediment_slide_option            ! sediment slide option
