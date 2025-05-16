@@ -73,9 +73,9 @@
 !
       INTEGER I,I1,I2,IPTFR,REMAIN,NEWREMAIN,IR,NITER
       INTEGER NELEM,NELMAX,NSEG
+      INTEGER TET_SUP, TET_INF
       DOUBLE PRECISION C,CPREV,CINIT,HFL1
-      DOUBLE PRECISION HSEG1,HSEG2,TET,HFL2
-      DOUBLE PRECISION HSEG,HFL
+      DOUBLE PRECISION HSEG,HFL,TET
       DOUBLE PRECISION, PARAMETER :: TIERS=1.D0/3.D0
 !
       DOUBLE PRECISION, PARAMETER :: EPS_FLUX = 1.D-15
@@ -340,31 +340,27 @@
 	  ENDIF
 	ENDDO
 !	FLDLPOS sert à déterminer si on a des flux importants en valeur absolue
-!       Le signe est remplacé par valeur absolue
-!       Le régime HFL1>HSEG1 0<TET<1 FLOOR(TET)=0 MIN(FLOOR(TET),1)=0
-!       1-FLOOR(TET)= 1 MAX(1-FLOOR(TET),0) = 1
-!       1-MIN(TET,1) = 1- TET
-!       Le régime HFL1<HSEG1 TET>1 FLOOR(TET)>=1 MIN(FLOOR(TET),1)=1
-!       1-FLOOR(TET)<= 0 MAX(1-FLOOR(TET),0) = 0
-!       1-MIN(TET,1)=1-1=0
-
-	DO IR=1,REMAIN
-	  
+	DO IR=1,REMAIN 
           I=INDIC_PDEPT_NERD(IR)
-          HSEG = T4%R(FLDLAM%I(I))*ABS(FLODEL%R(I))
-     &                       /T1%R(FLDLAM%I(I))
+          HSEG = T4%R(FLDLAM%I(I))*ABS(FLODEL%R(I))/T1%R(FLDLAM%I(I))
           HFL = DT*UNSV2D%R(FLDLAM%I(I))*MAX(ABS(FLODEL%R(I)),EPS_FLUX)
           TET=HSEG/MAX(HFL,HSEG)
+          TET_INF = MAX(1.D0-FLOOR(TET),0.D0)
+!         TET_INF: When HSEG>HFL TET=1 ->TET_INF=0
+!                  When HSEG<HFL 0<TET<1 -> TET_INF=1        
+          TET_SUP = MIN(FLOOR(TET),1)
+!         TET_SUP: When HSEG>HFL TET=1 ->TET_SUP=1
+!                  When HSEG<HFL 0<TET<1 -> TET_SUP=0               
           H%R(FLDLAV%I(I)) = H%R(FLDLAV%I(I))+DT*UNSV2D%R(FLDLAV%I(I))
      &                      *ABS(FLODEL%R(I))*TET*FLDLPOS%R(I)
-          FLODEL%R(I)=(FLODEL%R(I)*(1.D0-MIN(TET,1.D0)))*FLDLPOS%R(I)
-     &               +FLODEL%R(I)*(1.D0-FLDLPOS%R(I))   
-          H%R(FLDLAM%I(I))=H%R(FLDLAM%I(I))
-     &                    +(HSEG-HFL)*MIN(FLOOR(TET),1)*FLDLPOS%R(I)
-          C=C+ABS(FLODEL%R(I))*MAX(1.D0-FLOOR(TET),0.D0)*FLDLPOS%R(I)
+          FLODEL%R(I)=(FLODEL%R(I)*(1.D0-TET))*FLDLPOS%R(I)
+     &               +FLODEL%R(I)*(1.D0-FLDLPOS%R(I))
+          H%R(FLDLAM%I(I))=H%R(FLDLAM%I(I))+(HSEG-HFL)
+     &                             *TET_SUP*FLDLPOS%R(I)
+          C=C+ABS(FLODEL%R(I))*TET_INF*FLDLPOS%R(I)
           NEWREMAIN = (NEWREMAIN+1)*
-     &               (1-MAX(MIN(FLOOR(TET),1),INT(1.D0-FLDLPOS%R(I))))+
-     &                MAX(MIN(FLOOR(TET),1),INT(1.D0-FLDLPOS%R(I)))*IR
+     &                (1-MAX(TET_SUP,INT(1.D0-FLDLPOS%R(I))))
+     &                +IR*MAX(TET_SUP,INT(1.D0-FLDLPOS%R(I)))
           INDIC_PDEPT_NERD(NEWREMAIN)=I
 	ENDDO
 !
