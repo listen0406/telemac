@@ -512,6 +512,14 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
   End do
 
+  ! Computing delta for each COURLIS Profile
+  ProfilCourlis(1)%delta =  ProfilCourlis(2)%abs - ProfilCourlis(1)%abs
+  do iProf = 2, size(ProfilCourlis) - 1
+      ProfilCourlis(iProf)%delta = ( ProfilCourlis(iProf+1)%abs - ProfilCourlis(iProf-1)%abs ) / W2
+  end do
+  ProfilCourlis(size(ProfilCourlis))%delta = &
+      ProfilCourlis(size(ProfilCourlis))%abs - ProfilCourlis(size(ProfilCourlis)-1)%abs
+
 ! ===============================================================
 ! SOUS-PROGRAMME TestGeom de verification des valeurs
 ! ===============================================================
