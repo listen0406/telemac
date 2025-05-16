@@ -326,8 +326,14 @@
       INTEGER IFRAME
 !
 !     Positive depth correction
-      TYPE(BIEF_OBJ),TARGET :: FLDLPOS,FLDLSGN
-      TYPE(BIEF_OBJ),TARGET :: FLDLAM,FLDLAV      
+      TYPE(BIEF_OBJ),TARGET :: FLDLPOS
+      TYPE(BIEF_OBJ),TARGET :: FLDLAM,FLDLAV
+      TYPE(BIEF_OBJ),TARGET :: INDREM            
+!      CVTRVF_NERD depth correction
+      TYPE(BIEF_OBJ),TARGET :: HEDG1,HEDG2
+      TYPE(BIEF_OBJ),TARGET :: HFLX1,HFLX2
+           
+
 
 ! 7./ CHECKING THE MESH
 !
