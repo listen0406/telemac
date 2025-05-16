@@ -44,8 +44,7 @@
 !
       USE BIEF, EX_POSITIVE_DEPTHS_NERD => POSITIVE_DEPTHS_NERD
       USE DECLARATIONS_TELEMAC, ONLY : DEJA_PDEPT_NERD,INDIC_PDEPT_NERD,
-     &                                   FLDLPOS,INDREM,
-     &                                   FLDLAM,FLDLAV
+     &                                   FLDLPOS,FLDLAM,FLDLAV
       USE INTERFACE_PARALLEL
 !
       USE DECLARATIONS_SPECIAL
@@ -97,7 +96,6 @@
         ALLOCATE(INDIC_PDEPT_NERD(NSEG))
         DEJA_PDEPT_NERD=.TRUE.
         CALL BIEF_ALLVEC(1,FLDLPOS ,'FLDLPOS',NSEG,1,0,MESH)
-        CALL BIEF_ALLVEC(1,INDREM ,'INDREM',NSEG,1,0,MESH)
         CALL BIEF_ALLVEC(2,FLDLAM ,'FLDLAM',NSEG,1,0,MESH)
         CALL BIEF_ALLVEC(2,FLDLAV ,'FLDLAV',NSEG,1,0,MESH)
       ENDIF
@@ -327,7 +325,6 @@
 	    FLDLPOS%R(I) = 1.D0
 	    FLDLAM%I(I) = GLOSEG1(I)
 	    FLDLAV%I(I) = GLOSEG2(I)
-!	    INDREM%I(I) = NEWREMAIN
 	  ELSEIF(FLODEL%R(I).LT.-EPS_FLUX) THEN
 	    FLDLPOS%R(I) = 1.D0
 	    FLDLAM%I(I) = GLOSEG2(I)
@@ -352,17 +349,12 @@
 !       1-MIN(TET,1)=1-1=0
 
 	DO IR=1,REMAIN
+	  
           I=INDIC_PDEPT_NERD(IR)
           HSEG = T4%R(FLDLAM%I(I))*ABS(FLODEL%R(I))
      &                       /T1%R(FLDLAM%I(I))
           HFL = DT*UNSV2D%R(FLDLAM%I(I))*MAX(ABS(FLODEL%R(I)),EPS_FLUX)
           TET=HSEG/MAX(HFL,HSEG)
-!          IF ((HFL.GT.0.D0).AND.(HFL.LT.1.D-6)) THEN
-!            WRITE(LU,*) 'HFL', HFL
-!            WRITE(LU,*) 'HSEG', HSEG
-!            WRITE(LU,*) 'TET',TET
-!            WRITE(LU,*) 'BAZAR', MIN(FLOOR(TET),1)
-!          ENDIF
           H%R(FLDLAV%I(I)) = H%R(FLDLAV%I(I))+DT*UNSV2D%R(FLDLAV%I(I))
      &                      *ABS(FLODEL%R(I))*TET*FLDLPOS%R(I)
           FLODEL%R(I)=(FLODEL%R(I)*(1.D0-MIN(TET,1.D0)))*FLDLPOS%R(I)
@@ -370,73 +362,11 @@
           H%R(FLDLAM%I(I))=H%R(FLDLAM%I(I))
      &                    +(HSEG-HFL)*MIN(FLOOR(TET),1)*FLDLPOS%R(I)
           C=C+ABS(FLODEL%R(I))*MAX(1.D0-FLOOR(TET),0.D0)*FLDLPOS%R(I)
-!          WRITE(LU,*) '------------------------'
-!          WRITE(LU,*) 'IR:', IR
-!          WRITE(LU,*) 'I:', I
-!          WRITE(LU,*) 'NEWREMAIN:', NEWREMAIN
-!          WRITE(LU,*) '########################'
           NEWREMAIN = (NEWREMAIN+1)*
      &               (1-MAX(MIN(FLOOR(TET),1),INT(1.D0-FLDLPOS%R(I))))+
      &                MAX(MIN(FLOOR(TET),1),INT(1.D0-FLDLPOS%R(I)))*IR
-!!          NEWREMAIN = (NEWREMAIN+1)*MAX(1-FLOOR(TET),0)+ 
-!!     &                MAX(MIN(FLOOR(TET),1),INT(1.D0-FLDLPOS%R(I)))*IR
-!          WRITE(LU,*) 'TET', TET
-!          WRITE(LU,*) 'TEST SEG REST',(1-MAX(MIN(FLOOR(TET),1),
-!     &                                 INT(1.D0-FLDLPOS%R(I))))
-!          WRITE(LU,*) 'FLUX FAIB', INT(1.D0-FLDLPOS%R(I))
-!          WRITE(LU,*) 'TEST FIN SEG',MIN(FLOOR(TET),1)
-!          WRITE(LU,*) 'TERME 1'
-!          WRITE(LU,*) 'OU',MAX(MIN(FLOOR(TET),1),INT(1.D0-FLDLPOS%R(I)))
-!          WRITE(LU,*) 'TERME 2',MAX(MIN(FLOOR(TET),1),
-!     &                           INT(1.D0-FLDLPOS%R(I)))*IR
-!          WRITE(LU,*) 'NEWREMAIN:', NEWREMAIN
-!          WRITE(LU,*) '------------------------'
           INDIC_PDEPT_NERD(NEWREMAIN)=I
 	ENDDO
-
-!        DO IR=1,REMAIN
-!          I=INDIC_PDEPT_NERD(IR)
-!          I1=GLOSEG1(I)
-!          I2=GLOSEG2(I)
-!          IF(FLODEL%R(I).GT.EPS_FLUX) THEN
-!!           SHARING ON DEMAND
-!            HSEG1=T4%R(I1)*FLODEL%R(I)/T1%R(I1)
-!!           END OF SHARING ON DEMAND
-!            HFL1= DT*UNSV2D%R(I1)*FLODEL%R(I)
-!            IF(HFL1.GT.HSEG1) THEN
-!              TET=HSEG1/HFL1
-!              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)*TET
-!              FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
-!              C=C+FLODEL%R(I)
-!              NEWREMAIN=NEWREMAIN+1
-!              INDIC_PDEPT_NERD(NEWREMAIN)=I
-!            ELSE
-!              H%R(I1)=H%R(I1)+HSEG1-HFL1
-!              H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)
-!              FLODEL%R(I)=0.D0
-!            ENDIF
-!          ELSEIF(FLODEL%R(I).LT.-EPS_FLUX) THEN
-!!           SHARING ON DEMAND
-!            HSEG2=-T4%R(I2)*FLODEL%R(I)/T1%R(I2)
-!!           END OF SHARING ON DEMAND
-!            HFL2=-DT*UNSV2D%R(I2)*FLODEL%R(I)
-!            IF(HFL2.GT.HSEG2) THEN
-!              TET=HSEG2/HFL2
-!!             GATHERING DEPTHS
-!              H%R(I1)=H%R(I1)-DT*UNSV2D%R(I1)*FLODEL%R(I)*TET
-!              FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
-!              C=C-FLODEL%R(I)
-!              NEWREMAIN=NEWREMAIN+1
-!              INDIC_PDEPT_NERD(NEWREMAIN)=I
-!            ELSE
-!!             GATHERING DEPTHS
-!              H%R(I1)=H%R(I1)-DT*UNSV2D%R(I1)*FLODEL%R(I)
-!              H%R(I2)=H%R(I2)+HSEG2-HFL2
-!              FLODEL%R(I)=0.D0
-!            ENDIF
-!          ENDIF
-!!
-!        ENDDO
 !
       REMAIN=NEWREMAIN
 !     SUMMING THE NEW POSITIVE PARTIAL DEPTHS OF INTERFACE POINTS
