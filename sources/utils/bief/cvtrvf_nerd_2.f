@@ -140,7 +140,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CVTRVF_NERD_2 => CVTRVF_NERD_2
-      USE DECLARATIONS_TELEMAC, ONLY : DEJA_CPOS2, INDIC_CPOS2
+      USE DECLARATIONS_TELEMAC, ONLY : DEJA_CPOS2, INDIC_CPOS2,
+     &                                 HEDG1,HEDG2,HFLX1,HFLX2 
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_SUM,P_MIN,P_MAX
@@ -187,9 +188,14 @@
 !
 !     INDIC_CPOS2 WILL BE A LIST OF SEGMENTS WITH NON ZERO FLUXES
 !
+
       IF(.NOT.DEJA_CPOS2) THEN
         ALLOCATE(INDIC_CPOS2(MESH%NSEG))
         DEJA_CPOS2=.TRUE.
+!        CALL BIEF_ALLVEC(1,HEDG1 ,'HEDG1',MESH%NSEG,1,0,MESH)
+!        CALL BIEF_ALLVEC(1,HEDG2 ,'HEDG2',MESH%NSEG,1,0,MESH)
+!        CALL BIEF_ALLVEC(1,HFLX1 ,'HFLX1',MESH%NSEG,1,0,MESH)
+!        CALL BIEF_ALLVEC(1,HFLX2 ,'HFLX2',MESH%NSEG,1,0,MESH)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -493,39 +499,91 @@
 !         SHARING ON DEMAND: FRACTION OF DEPTH TAKEN
 !         T4 IS THE STORED DEPTH
           IF(T4%R(I1).GT.1.D-20) THEN
-            HSEG1=T4%R(I1)*FXMAT(I)/T1%R(I1)
+            HEDG1%R(I)=T4%R(I1)*FXMAT(I)/T1%R(I1)
 !           END OF SHARING ON DEMAND
-            HFL1= DT*UNSV2D%R(I1)*FXMAT(I)
-            IF(HFL1.GT.HSEG1) THEN
-              TET=HSEG1/HFL1
+            HFLX1%R(I)= DT*UNSV2D%R(I1)*FXMAT(I)
+           IF(HFL1.GT.HSEG1) THEN
+              TET=HEDG1%R(I)/HFLX1%R(I)
 !             HSEG2 AND THUS HT WILL BE STRICTLY POSITIVE
-              HSEG2=DT*UNSV2D%R(I2)*FXMAT(I)*TET
-              HT%R(I2)=HT%R(I2)+HSEG2
+              HEDG2%R(I)=DT*UNSV2D%R(I2)*FXMAT(I)*TET
+              HT%R(I2)=HT%R(I2)+HEDG2%R(I)
+              C=C+FXMAT(I)
+              NEWREMAIN=NEWREMAIN+1
+              INDIC_CPOS2(NEWREMAIN)=I
+            ELSE
+              HEDG1%R(I)=HEDG1%R(I)-HFLX1%R(I)
+              HEDG2%R(I)=DT*UNSV2D%R(I2)*FXMAT(I)
+              HT%R(I2)=HT%R(I2)+HEDG2%R(I)
+              IF(HEDG1%R(I).GT.0.D0) THEN
+                HT%R(I1)=HT%R(I1)+HEDG1%R(I)
+              ENDIF
+            ENDIF
+          ELSE
+!           NO WATER NO FLUX TRANSMITTED, NOTHING CHANGED
+            C=C+FXMAT(I)
+            NEWREMAIN=NEWREMAIN+1
+            INDIC_CPOS2(NEWREMAIN)=I
+          ENDIF
+        ELSEIF(FXMAT(I).LT.-EPS_FLUX) THEN
+!         SHARING ON DEMAND
+          IF(T4%R(I2).GT.1.D-20) THEN
+            HEDG2%R(I)=-T4%R(I2)*FXMAT(I)/T1%R(I2)
+!           END OF SHARING ON DEMAND
+            HFLX2%R(I)=-DT*UNSV2D%R(I2)*FXMAT(I)
+            IF(HFLX2%R(I).GT.HEDG2%R(I)) THEN
+              TET=HEDG2%R(I)/HFLX2%R(I)
+!             HSEG1 AND THUS HT WILL BE STRICTLY POSITIVE
+              HEDG1%R(I)=-DT*UNSV2D%R(I1)*FXMAT(I)*TET
+              HT%R(I1)=HT%R(I1)+HEDG1%R(I)
+              FXMAT(I)=FXMAT(I)*(1.D0-TET)
+              C=C-FXMAT(I)
+              NEWREMAIN=NEWREMAIN+1
+              INDIC_CPOS2(NEWREMAIN)=I
+            ELSE
+              HEDG1%R(I)=-DT*UNSV2D%R(I1)*FXMAT(I)
+              HEDG2%R(I)=HEDG2%R(I)-HFLX2%R(I)
+              HT%R(I1)=HT%R(I1)+HEDG1%R(I)
+              IF(HSEG2.GT.0.D0) THEN
+                HT%R(I2)=HT%R(I2)+HEDG2%R(I)
+              ENDIF
+            ENDIF
+          ELSE
+!           NO WATER NO FLUX TRANSMITTED, NOTHING CHANGED
+            C=C-FXMAT(I)
+            NEWREMAIN=NEWREMAIN+1
+            INDIC_CPOS2(NEWREMAIN)=I
+          ENDIF
+        ENDIF
+      ENDDO
+      NEWREMAIN=0      
+      DO IR=1,REMAIN_SEG
+        I=INDIC_CPOS2(IR)
+        I1=GLOSEG1(I)
+        I2=GLOSEG2(I)
+        IF(FXMAT(I).GT.EPS_FLUX) THEN
+!         SHARING ON DEMAND: FRACTION OF DEPTH TAKEN
+!         T4 IS THE STORED DEPTH
+          IF(T4%R(I1).GT.1.D-20) THEN
+            IF(HFLX1%R(I).GT.HEDG1%R(I)) THEN
 !             GROUPING H*F
-              T5%R(I2)=T5%R(I2)+HSEG2*T6%R(I1)
-              T7%R(I2)=T7%R(I2)+HSEG2*T8%R(I1)
+              T5%R(I2)=T5%R(I2)+HEDG2%R(I)*T6%R(I1)
+              T7%R(I2)=T7%R(I2)+HEDG2%R(I)*T8%R(I1)
 !             RECOMPUTING F (AS WEIGHTED AVERAGE)
 !             THIS MAY BE DONE SEVERAL TIMES FOR THE SAME POINT
 !             BUT THE LAST ONE WILL BE THE GOOD ONE
               F1%R(I2)=T5%R(I2)/HT%R(I2)
               F2%R(I2)=T7%R(I2)/HT%R(I2)
-              FXMAT(I)=FXMAT(I)*(1.D0-TET)
-              C=C+FXMAT(I)
               NEWREMAIN=NEWREMAIN+1
               INDIC_CPOS2(NEWREMAIN)=I
             ELSE
-              HSEG1=HSEG1-HFL1
-              HSEG2=DT*UNSV2D%R(I2)*FXMAT(I)
-              HT%R(I2)=HT%R(I2)+HSEG2
-              T5%R(I2)=T5%R(I2)+HSEG2*T6%R(I1)
-              T7%R(I2)=T7%R(I2)+HSEG2*T8%R(I1)
+              T5%R(I2)=T5%R(I2)+HEDG2%R(I)*T6%R(I1)
+              T7%R(I2)=T7%R(I2)+HEDG2%R(I)*T8%R(I1)
 !             THE LAST ONE WILL BE THE GOOD ONE
               F1%R(I2)=T5%R(I2)/HT%R(I2)
               F2%R(I2)=T7%R(I2)/HT%R(I2)
               IF(HSEG1.GT.0.D0) THEN
-                HT%R(I1)=HT%R(I1)+HSEG1
-                T5%R(I1)=T5%R(I1)+HSEG1*T6%R(I1)
-                T7%R(I1)=T7%R(I1)+HSEG1*T8%R(I1)
+                T5%R(I1)=T5%R(I1)+HEDG1%R(I)*T6%R(I1)
+                T7%R(I1)=T7%R(I1)+HEDG1%R(I)*T8%R(I1)
 !               THE LAST ONE WILL BE THE GOOD ONE
                 F1%R(I1)=T5%R(I1)/HT%R(I1)
                 F2%R(I1)=T7%R(I1)/HT%R(I1)
@@ -540,35 +598,24 @@
         ELSEIF(FXMAT(I).LT.-EPS_FLUX) THEN
 !         SHARING ON DEMAND
           IF(T4%R(I2).GT.1.D-20) THEN
-            HSEG2=-T4%R(I2)*FXMAT(I)/T1%R(I2)
-!           END OF SHARING ON DEMAND
-            HFL2=-DT*UNSV2D%R(I2)*FXMAT(I)
-            IF(HFL2.GT.HSEG2) THEN
-              TET=HSEG2/HFL2
-!             HSEG1 AND THUS HT WILL BE STRICTLY POSITIVE
-              HSEG1=-DT*UNSV2D%R(I1)*FXMAT(I)*TET
-              HT%R(I1)=HT%R(I1)+HSEG1
-              T5%R(I1)=T5%R(I1)+HSEG1*T6%R(I2)
-              T7%R(I1)=T7%R(I1)+HSEG1*T8%R(I2)
+            IF(HFLX2%R(I).GT.HEDG2%R(I)) THEN
+              T5%R(I1)=T5%R(I1)+HEDG1%R(I)*T6%R(I2)
+              T7%R(I1)=T7%R(I1)+HEDG1%R(I)*T8%R(I2)
 !             THE LAST ONE WILL BE THE GOOD ONE
               F1%R(I1)=T5%R(I1)/HT%R(I1)
               F2%R(I1)=T7%R(I1)/HT%R(I1)
-              FXMAT(I)=FXMAT(I)*(1.D0-TET)
-              C=C-FXMAT(I)
               NEWREMAIN=NEWREMAIN+1
               INDIC_CPOS2(NEWREMAIN)=I
             ELSE
-              HSEG1=-DT*UNSV2D%R(I1)*FXMAT(I)
-              HSEG2=HSEG2-HFL2
-              HT%R(I1)=HT%R(I1)+HSEG1
-              T5%R(I1)=T5%R(I1)+HSEG1*T6%R(I2)
-              T7%R(I1)=T7%R(I1)+HSEG1*T8%R(I2)
+              HT%R(I1)=HT%R(I1)+HEDG1%R(I)
+              T5%R(I1)=T5%R(I1)+HEDG1%R(I)*T6%R(I2)
+              T7%R(I1)=T7%R(I1)+HEDG1%R(I)*T8%R(I2)
               F1%R(I1)=T5%R(I1)/HT%R(I1)
               F2%R(I1)=T7%R(I1)/HT%R(I1)
               IF(HSEG2.GT.0.D0) THEN
-                HT%R(I2)=HT%R(I2)+HSEG2
-                T5%R(I2)=T5%R(I2)+HSEG2*T6%R(I2)
-                T7%R(I2)=T7%R(I2)+HSEG2*T8%R(I2)
+                HT%R(I2)=HT%R(I2)+HEDG2%R(I)
+                T5%R(I2)=T5%R(I2)+HEDG2%R(I)*T6%R(I2)
+                T7%R(I2)=T7%R(I2)+HEDG2%R(I)*T8%R(I2)
 !               THE LAST ONE WILL BE THE GOOD ONE
                 F1%R(I2)=T5%R(I2)/HT%R(I2)
                 F2%R(I2)=T7%R(I2)/HT%R(I2)
@@ -582,6 +629,7 @@
           ENDIF
         ENDIF
       ENDDO
+           
 !
       REMAIN_SEG=NEWREMAIN
 !
