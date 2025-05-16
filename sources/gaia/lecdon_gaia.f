@@ -641,11 +641,9 @@
       NESTOR=MOTLOG(ADRESS(3,25))
 !     V6P1
       KSCALC   =MOTLOG(ADRESS(3,26))
-      IF((ICR.EQ.1.OR.ICR.EQ.2)
-     &           .AND..NOT.(KSCALC.AND.IKS.EQ.1)) THEN
-        WRITE(LU,*) 'WARNING: SKIN FRICTION CORRECTION = 1 or 2'
-        WRITE(LU,*) 'REQUIRES COMPUTE BED ROUGHNESS AT'
-        WRITE(LU,*) 'SEDIMENT SCALE = YES'
+      IF(ICR.NE.0.AND..NOT.(KSCALC.AND.IKS.EQ.1)) THEN
+        WRITE(LU,*) 'WARNING: SKIN FRICTION CORRECTION != 0 REQUIRES'
+        WRITE(LU,*) 'COMPUTE BED ROUGHNESS AT SEDIMENT SCALE = YES'
       ENDIF
 !
 !     Settling lag: determines choice between Rouse and Miles concentration profile
