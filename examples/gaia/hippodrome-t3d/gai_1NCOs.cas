@@ -35,6 +35,7 @@ SUSPENSION TRANSPORT FORMULA FOR ALL SANDS = 1
 /
 SCHEME FOR ADVECTION OF SUSPENDED SEDIMENTS = 13
 SCHEME OPTION FOR ADVECTION OF SUSPENDED SEDIMENTS = 1
+COMPUTE BED ROUGHNESS AT SEDIMENT SCALE = YES
 /----------------------------------------------------------------------
 /                     TURBULENCE
 /----------------------------------------------------------------------

@@ -25,7 +25,7 @@ SPINUP TIME FOR BED UPDATING : 720
 MASS-BALANCE                             = YES
 ZERO                                     = 1e-12
 SCHEME FOR ADVECTION OF SUSPENDED SEDIMENTS = 13
-
+COMPUTE BED ROUGHNESS AT SEDIMENT SCALE = YES
 /
 /----------------------------------------------
 / PHYSICAL PARAMETERS - HYDRODYNAMICS

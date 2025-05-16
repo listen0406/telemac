@@ -13,6 +13,7 @@ MASS-BALANCE                    = YES
 / NUMERICAL PARAMETERS
 /-----------------------------------------------------------------------
 FINITE VOLUMES                           = YES
+COMPUTE BED ROUGHNESS AT SEDIMENT SCALE = YES
 /-----------------------------------------------------------------------
 / PARAMETRES PHYSIQUES
 /-----------------------------------------------------------------------

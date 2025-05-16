@@ -27,6 +27,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS =
 MASS-BALANCE                             = YES
 ZERO                                     = 1e-12
 /MINIMAL VALUE OF THE WATER HEIGHT        = 0.001
+COMPUTE BED ROUGHNESS AT SEDIMENT SCALE = YES
 /
 /----------------------------------------------
 / PHYSICAL PARAMETERS - HYDRODYNAMICS

@@ -32,3 +32,6 @@ SLOPE EFFECT = NO
 /                   NUMERICAL PARAMETERS
 /--------------------------------------------------------------
 TIDAL FLATS = NO
+/
+COMPUTE BED ROUGHNESS AT SEDIMENT SCALE = YES
+/

@@ -31,3 +31,5 @@ SLOPE EFFECT                             = YES
 BETA                                     = 0.
 CLASSES SEDIMENT DENSITY                 = 2650.0
 /
+COMPUTE BED ROUGHNESS AT SEDIMENT SCALE = YES
+/
