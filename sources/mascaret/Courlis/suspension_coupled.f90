@@ -17,6 +17,7 @@ subroutine compute_suspension_coupled ( &
   DT           , & ! Timestep
   CsInlet      , & ! Sand concentration at the inlet (Dirichlet condition)
   ProfilCourlis, & ! Sedimentary profile
+  Params       , & ! Sand transport parameters
   LimiteDepotG , & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
   LimiteDepotD , & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
   Erreur        &
@@ -24,6 +25,7 @@ subroutine compute_suspension_coupled ( &
   use M_PRECISION         ! Definition de la precision DOUBLE ou SIMPLE
   use M_PARAMETRE_C       ! Definition des constante tq EPS*, W0, ...
   use M_PROFIL_COURLIS_T  ! Definition du type PROFIL_COURLIS
+  use M_CONSTANTES_TRACER_T ! Paramètres pour le transport (Convection/Diffusion)
   use M_COUCHE_T          ! Definition du type COUCHE_T
   use M_MY_GLOBAL_VAR_SED, only: DeltaH
 
@@ -46,6 +48,7 @@ subroutine compute_suspension_coupled ( &
   integer,       dimension(:) , intent(in   )  :: LimiteDepotG
   integer,       dimension(:) , intent(in   )  :: LimiteDepotD
   type(PROFIL_COURLIS_T), dimension(:) , intent(inout)  :: ProfilCourlis
+  type(CONSTANTES_TRACER_T)   , intent(in   ) :: Params
   type (ERREUR_T),              intent(inout) :: Erreur
 
   !-Internal variables
@@ -54,7 +57,8 @@ subroutine compute_suspension_coupled ( &
   real(DOUBLE) :: delta_X(size(ProfilCourlis))
 
   real(DOUBLE), dimension(:), allocatable :: A, B, C, D         ! matrix coefficients
-  real(DOUBLE) :: QLP, QLM, QRP, QRM
+  real(DOUBLE), dimension(:), allocatable :: Cdisp(:) ! dispersion coefficient
+  real(DOUBLE) :: QLP, QLM, QRP, QRM, D1, D2, D3
 
   !-Constant initialisation
   Rho  = 1000._DOUBLE
@@ -104,6 +108,10 @@ subroutine compute_suspension_coupled ( &
     end if
   end do
 
+  !---Mise à jour des coefficients de dispersion
+  allocate(Cdisp(nSect))
+  call compute_dispersion_coeff(Cdisp, Params, U, nSect)
+
   !---Constructing linear system
   allocate(A(nSect))
   Allocate(B(nSect))
@@ -124,17 +132,23 @@ subroutine compute_suspension_coupled ( &
   !---Constructing linear system
   do i = 2 , nSect - 1
     ! DT/DX
-    DTDX = DT * W2/ (ProfilCourlis(i+1)%Abs-ProfilCourlis(i-1)%Abs)
+    DTDX = DT / ProfilCourlis(i)%delta
     ! Q_i-1/2 upwind scheme
     QLP = max(W0, Q(i-1))
     QLM = Q(i-1) - QLP
     ! Q_i+1/2 upwind scheme
     QRP = max(W0, Q(i))
     QRM = Q(i) - QRP
+
+    ! Diffusion/Dispersion
+    D1 = W2 /((ProfilCourlis(i)%delta * (ProfilCourlis(i)%delta + ProfilCourlis(i-1)%delta)))
+    D3 = W2 /((ProfilCourlis(i)%delta * (ProfilCourlis(i)%delta + ProfilCourlis(i+1)%delta)))
+    D2 = D1 + D3
+
     ! (A,B,C)_i^n+1
-    A(i) =  - DTDX * QLP
-    B(i) =  ws(i) + DTDX * ( QRP - QLM ) + DT * SedLayer(id_sed)%Wc * delta_X(i)
-    C(i) =  DTDX * QRM
+    A(i) =  - DTDX * QLP - D1 * ws(i) * Cdisp(i)
+    B(i) =  ws(i) + DTDX * ( QRP - QLM ) + DT * SedLayer(id_sed)%Wc * delta_X(i) + D2 * ws(i) * Cdisp(i)
+    C(i) =  DTDX * QRM - D3 * ws(i) * Cdisp(i)
     D(i) =  ws_0(i) * Cs(i) + DT * SedLayer(id_sed)%Wc * Ceq(i)  * delta_X(i)
   end do
 

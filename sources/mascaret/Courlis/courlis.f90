@@ -288,22 +288,23 @@ use M_MY_GLOBAL_VAR_SED
     if (suspension_coupled) then
       ! Solving implicitly the full transport equation (advection+deposit/erosion+diffusion)
       call compute_suspension_coupled( &
-        CSable     ,  & ! sand concentration at time T1
-        TauEMoy    ,  & ! Contrainte hydraulique effective moyenne dans la section
-        CeqMoy     ,  & ! Concentration d'equilibre des sables moyenne dans la section
-        CoucheSed  ,  & ! Parametres sedimentaires des differentes couches
-        Vit1          ,  & ! Cell velocity
-        DebitFlux          ,  & ! Interface mass flow
-        Sm0       ,  & ! Wetted surface at time T0
-        Sm1         ,  & ! Wetted surface at time T1 (t+deltat)
-        Pm1         ,  & ! Wetted perimeter at time T1 (t+deltat)
-        FrottFlux  ,  & !
-        DtCourlis         ,  & ! Timestep
-        CL_Sable%Conc    ,  &
-        ProfilCourlis  ,  & ! Profils sedimentaires
-        LimiteDepotG   ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
+        CSable       , & ! sand concentration at time T1
+        TauEMoy      , & ! Contrainte hydraulique effective moyenne dans la section
+        CeqMoy       , & ! Concentration d'equilibre des sables moyenne dans la section
+        CoucheSed    , & ! Parametres sedimentaires des differentes couches
+        Vit1         , & ! Cell velocity
+        DebitFlux    , & ! Interface mass flow
+        Sm0          , & ! Wetted surface at time T0
+        Sm1          , & ! Wetted surface at time T1 (t+deltat)
+        Pm1          , & ! Wetted perimeter at time T1 (t+deltat)
+        FrottFlux    , & ! Friction at the interfaces
+        DtCourlis    , & ! Timestep
+        CL_Sable%Conc, & ! Sand concentration at the inlet (Dirichlet condition)
+        ProfilCourlis, & ! Sedimentary profile
+        ConsConv(2)  , & ! Sand transport parameters
+        LimiteDepotG , & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
         LimiteDepotD , &
-        Erreur        &
+        Erreur         &
         )
 
     else
