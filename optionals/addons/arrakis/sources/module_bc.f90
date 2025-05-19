@@ -220,8 +220,8 @@
       ! i==nx: right bnd flux computation
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       use module_data, only: eps, eps_num, h, u, t, ntrac, &
-     &                       clhorz, clqoru, flut_cell, &
-     &                       fric, bedload, qsed, bedload_formula, &
+     &                       clhorz, clqoru, flut_cell, fric, &
+     &                       exner, bedload, qsed, bedload_formula, &
      &                       zb, dx, Lx, Rh, fric, &
      &                       bnd_extrapolation, bnd_flusrc, bnd_highord, &
      &                       ordre, corr_bp, corr_bm
@@ -263,7 +263,7 @@
       ! ----------------------------------------------------------------
       ! SVE
       ! ~~~
-      if (bedload.eqv..True.) then
+      if (exner.eqv..True.) then
         ! no extrapolation
         if (bnd_extrapolation.eq.0) then
           ze = zi
@@ -566,7 +566,7 @@
           ! ~~~~~~~
           ! outflow
           ! ~~~~~~~
-          if (fh_bord.ge.0d0) then
+          if (fh_bord*sgn.ge.0d0) then
             ft_bord = t(i,k)*fh_bord
           ! ~~~~~~
           ! inflow
@@ -574,7 +574,11 @@
           else
             ft_bord = te*fh_bord
           endif
-          flut_cell(i,k) = flut_cell(i,k) + ft_bord
+          if (i.eq.1) then
+            flut_cell(i,k) = flut_cell(i,k) - ft_bord
+          else
+            flut_cell(i,k) = flut_cell(i,k) + ft_bord
+          endif
         enddo
       endif
       ! ----------------------------------------------------------------

@@ -34,12 +34,12 @@
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! solution increment over one time step
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      use module_data, only: time_scheme, bedload
+      use module_data, only: time_scheme, exner
       implicit none
       ! ----------------------------------------------------------------
       ! Solver for Saint-Venant equations
       ! ----------------------------------------------------------------
-      if (bedload.eqv..False.) then
+      if (exner.eqv..False.) then
         ! ************
         ! Euler scheme
         ! ************
@@ -605,48 +605,74 @@
      &                       ntrac, ordre, ordre_trac, &
      &                       fluh_cell, fluh_src, &
      &                       fluq_cell, fluq_src, &
-     &                       flut_cell, flut_src, &
-     &                       fluqsed_cell, fluqsed_src
+     &                       flut_cell, flut_src, flut_susp, &
+     &                       fluqsed_cell, fluqsed_src, &
+     &                       fluz_susp, Ceq_susp, &
+     &                       bedload, suspension, porosite, rhos
       use module_timestep,   only: init_time_step, adjust_time_step
       use module_high_order, only: compute_reconstructions
-      use module_fluxes_sv,  only: init_fluxes
-      use module_fluxes_sve, only: init_fluxes_bedload, &
+      use module_fluxes_sv,  only: init_fluxes, compute_flux_sw
+      use module_fluxes_sve, only: init_fluxes_exner, &
      &                             compute_flused_limiter, &
      &                             compute_flux_swe
       use module_bedload,    only: compute_bedload_solidfluxes
+      use module_suspension, only: compute_suspension_ceq, &
+     &                             source_suspension
       use module_bc,         only: compute_cdl
       use module_sources,    only: source_friction
       implicit none
-      real(kind=dp)               :: fluqsed_lim(1:nx)
+      real(kind=dp)               :: fluz_lim(1:nx)
       real(kind=dp)               :: fact
       integer                     :: i, k
       ! ----------------------------------------------------------------
       call init_time_step(h, u)
       call init_fluxes
-      call init_fluxes_bedload()
-      call compute_bedload_solidfluxes(zf, zb, h, u)
+      call init_fluxes_exner()
+      ! bedload solid flux
+      if (bedload.eqv..True.) then
+        call compute_bedload_solidfluxes(zf, zb, h, u)
+      endif
+      ! second order reconstructions
       if ((ordre.ge.2).or.(ordre_trac.ge.2)) then
         call compute_reconstructions(zb, h, u, q, t)
       endif
-      call compute_flux_swe(zb, h, u, t)
+      ! If bedload, solve coupled SVE system
+      if (bedload.eqv..True.) then
+        call compute_flux_swe(zb, h, u, t)
+      ! If not, solve standard SV system
+      else
+        call compute_flux_sw(zb, h, u, t)
+      endif
+      ! If suspension, compute fluz_susp
+      if (suspension.eqv..True.) then
+        call compute_suspension_ceq(h, u)
+      endif
       call compute_cdl
       call adjust_time_step
-      call compute_flused_limiter(zf, zb, fluqsed_lim)
+      call compute_flused_limiter(zf, zb, fluz_lim)
       ! ----------------------------------------------------------------
       do i=1,nx
         fact = dt/ci(i)
         ! update of h, q
         h(i)  = h(i)  - fact*( fluh_cell(i) + fluh_src(i) )
         q(i)  = q(i)  - fact*( fluq_cell(i) + fluq_src(i) )
-        ! update of zb
-        zb(i) = zb(i) - fact*(min(fluqsed_cell(i) + fluqsed_src(i), &
-     &                            fluqsed_lim(i)))
         ! update of ht
         if (ntrac>0) then
           do k=1,ntrac
             ht(i,k) = ht(i,k) - fact*( flut_cell(i,k) + flut_src(i,k) )
+              ! erosion-deposition source term for tracer
+            if (k.eq.1) then
+              call source_suspension(zb(i), zf(i), h(i), Ceq_susp(i), &
+   &                                 ht(i,k), flut_susp(i))
+            endif
+            call update_t(h(i), ht(i,k), t(i,k))
           enddo
         endif
+        ! erosion-deposition bed flux
+        fluz_susp(i) = flut_susp(i)/((1.d0 - porosite)*rhos)
+        ! update of zb
+        zb(i) = zb(i) - fact*(min(fluqsed_cell(i) + fluqsed_src(i) + &
+     &                            fluz_susp(i), fluz_lim(i)))
         ! sources
         call update_Rh(h(i), Lx(i), Rh(i))
         call source_friction(h(i), Rh(i), q(i), fric(i))
@@ -669,15 +695,19 @@
      &                       ntrac, ordre, ordre_trac, &
      &                       fluh_cell, fluh_src, &
      &                       fluq_cell, fluq_src, &
-     &                       flut_cell, flut_src, &
-     &                       fluqsed_cell, fluqsed_src
+     &                       flut_cell, flut_src, flut_susp, &
+     &                       fluqsed_cell, fluqsed_src, &
+     &                       fluz_susp, Ceq_susp, &
+     &                       bedload, suspension, porosite, rhos
       use module_timestep,   only: init_time_step, adjust_time_step
       use module_high_order, only: compute_reconstructions
-      use module_fluxes_sv,  only: init_fluxes
-      use module_fluxes_sve, only: init_fluxes_bedload, &
+      use module_fluxes_sv,  only: init_fluxes, compute_flux_sw
+      use module_fluxes_sve, only: init_fluxes_exner, &
      &                             compute_flused_limiter, &
      &                             compute_flux_swe
       use module_bedload,    only: compute_bedload_solidfluxes
+      use module_suspension, only: compute_suspension_ceq, &
+     &                             source_suspension
       use module_bc,         only: compute_cdl
       use module_sources,    only: source_friction
       implicit none
@@ -685,7 +715,7 @@
       real(kind=dp)               :: q0   (0:nx+1)
       real(kind=dp)               :: zb0  (0:nx+1)
       real(kind=dp)               :: ht0  (0:nx+1,ntrac)
-      real(kind=dp)               :: fluqsed_lim(1:nx)
+      real(kind=dp)               :: fluz_lim(1:nx)
       real(kind=dp)               :: dt1, dt2, aux1, aux2, gamma
       real(kind=dp)               :: fact
       integer                     :: iord, mord
@@ -714,33 +744,53 @@
       do iord=1,mord
         call init_time_step(h, u)
         call init_fluxes
-        call init_fluxes_bedload()
-        call compute_bedload_solidfluxes(zf, zb, h, u)
+        call init_fluxes_exner()
+        ! bedload solid flux
+        if (bedload.eqv..True.) then
+          call compute_bedload_solidfluxes(zf, zb, h, u)
+        endif
+        ! second order reconstructions
         if ((ordre.ge.2).or.(ordre_trac.ge.2)) then
           call compute_reconstructions(zb, h, u, q, t)
         endif
-        call compute_flux_swe(zb, h, u, t)
+        ! If bedload, solve coupled SVE system
+        if (bedload.eqv..True.) then
+          call compute_flux_swe(zb, h, u, t)
+        else 
+          call compute_flux_sw(zb, h, u, t)
+        endif
+        ! If suspension, compute fluz_susp
+        if (suspension.eqv..True.) then
+          call compute_suspension_ceq(h, u)
+        endif
         call compute_cdl
         call adjust_time_step
         if (iord==1) then
           dt1 = dt
         endif
-        call compute_flused_limiter(zf, zb, fluqsed_lim)
+        call compute_flused_limiter(zf, zb, fluz_lim)
         ! ----------------------------------------------------------------
         do i=1,nx
           fact = dt/ci(i)
           ! update of h, q
           h(i)  = h(i)  - fact*( fluh_cell(i) + fluh_src(i) )
           q(i)  = q(i)  - fact*( fluq_cell(i) + fluq_src(i) )
-          ! update of zb
-          zb(i) = zb(i) - fact*(min(fluqsed_cell(i) + fluqsed_src(i), &
-     &                              fluqsed_lim(i)))
           ! update of ht
           if (ntrac>0) then
             do k=1,ntrac
-              ht(i,k) = ht(i,k) - fact*( flut_cell(i,k) + flut_src(i,k) )
+              ht(i,k) = ht(i,k) - fact*( flut_cell(i,k) + flut_src(i,k))
+              ! erosion-deposition source term for tracer
+              if (k.eq.1) then
+                call source_suspension(zb(i), zf(i), h(i), Ceq_susp(i), &
+     &                                 ht(i,k), flut_susp(i))
+              endif
             enddo
           endif
+          ! erosion-deposition bed flux
+          fluz_susp(i) = flut_susp(i)/((1.d0 - porosite)*rhos)
+          ! update of zb
+          zb(i) = zb(i) - fact*(min(fluqsed_cell(i) + fluqsed_src(i) + &
+     &                              fluz_susp(i), fluz_lim(i)))
           ! sources
           call update_Rh(h(i), Lx(i), Rh(i))
           call source_friction(h(i), Rh(i), q(i), fric(i))

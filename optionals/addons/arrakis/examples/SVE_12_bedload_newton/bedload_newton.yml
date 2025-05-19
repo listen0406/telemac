@@ -83,8 +83,12 @@ TRACER PARAMETERS:
 
 
 #====================================================#
-BEDLOAD PARAMETERS:
+SEDIMENT PARAMETERS:
 #====================================================#
+  BED POROSITY                                       : 0.
+  SEDIMENT DENSITY                                   : 2650.
+  SEDIMENT D50                                       : 0.68E-3
+  ACTIVATE SUSPENSION                                : no
   ACTIVATE BEDLOAD                                   : yes
   LEFT BEDLOAD BOUNDARY CONDITION                    : 1
   LEFT SOLID FLUX                                    : 0.
@@ -94,12 +98,6 @@ BEDLOAD PARAMETERS:
   RIGHT EQUILIBRIUM SLOPE                            : 0.
   BEDLOAD FORMULA                                    : 3
   BEDLOAD CALIBRATION COEFFICIENT                    : 0.5
-  SEDIMENT POROSITY                                  : 0.
-  SEDIMENT DENSITY                                   : 2650.
-  SEDIMENT D50                                       : 0.68E-3
-  SEDIMENT D16                                       : 0.
-  SEDIMENT DM                                        : 0.
-  SEDIMENT D84                                       : 0.
   GRASS AG                                           : 0.0
   GRASS MG                                           : 3.
   MPM SKIN STRICKLER                                 : 75.

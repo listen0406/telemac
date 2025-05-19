@@ -310,7 +310,7 @@
         call tab55(line); read(65,*,iostat=err) diffusion_t       ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) nu_t(1:ntrac)     ; if(err/=0) call lstop(s,line)
 
-        
+
         ! --------------------------------------------------------------
         s='Bedload parameters'
         read(65,'(a)',iostat=err) line ; if(err/=0) call lstop(s,line)
@@ -321,30 +321,31 @@
         ! --------------------------------------------------------------
         ! Bedload
         ! --------------------------------------------------------------
+        call tab55(line); read(65,*,iostat=err) porosite           ; if(err/=0) call lstop(s,line)
+        call tab55(line); read(65,*,iostat=err) rhos               ; if(err/=0) call lstop(s,line)
+        call tab55(line); read(65,*,iostat=err) d50                ; if(err/=0) call lstop(s,line)
+        ! suspension options
+        call tab55(line); read(65,*,iostat=err) suspension         ; if(err/=0) call lstop(s,line)
+        call tab55(line); read(65,*,iostat=err) suspension_formula ; if(err/=0) call lstop(s,line)
+        call tab55(line); read(65,*,iostat=err) suspension_coef    ; if(err/=0) call lstop(s,line)
+        ! bedload options
         call tab55(line); read(65,*,iostat=err) bedload            ; if(err/=0) call lstop(s,line)
-        ! boundary conditions
         call tab55(line); read(65,*,iostat=err) bctypeqs_l         ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) qsa                ; if(err/=0) call lstop(s,line)        
         call tab55(line); read(65,*,iostat=err) Jeqa               ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) bctypeqs_r         ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) qsb                ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) Jeqb               ; if(err/=0) call lstop(s,line)
-        ! bedload formulas
         call tab55(line); read(65,*,iostat=err) bedload_formula    ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) bedload_coef       ; if(err/=0) call lstop(s,line)
-        call tab55(line); read(65,*,iostat=err) porosite           ; if(err/=0) call lstop(s,line)
-        call tab55(line); read(65,*,iostat=err) rhos               ; if(err/=0) call lstop(s,line)
-        call tab55(line); read(65,*,iostat=err) d50                ; if(err/=0) call lstop(s,line)
-        call tab55(line); read(65,*,iostat=err) d16                ; if(err/=0) call lstop(s,line)
-        call tab55(line); read(65,*,iostat=err) dm                 ; if(err/=0) call lstop(s,line)
-        call tab55(line); read(65,*,iostat=err) d84                ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) Ag                 ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) mg                 ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) Kp                 ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) tau_c              ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) smpm_a             ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) smpm_b             ; if(err/=0) call lstop(s,line)
-        
+        exner = suspension.or.bedload
+
         ! --------------------------------------------------------------
         s='Advanced numerical parameters'
         read(65,'(a)',iostat=err) line ; if(err/=0) call lstop(s,line)
@@ -745,6 +746,34 @@
           stop_trigger = .TRUE.
         endif
       enddo
+      ! ***************************
+      ! Check suspension parameters
+      ! ***************************
+      if (suspension.eqv..True.) then
+        ! CHECK NUMBER OF TRACERS
+        if (ntrac.ne.1) then
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          write(*,*) ' ERROR : "NUMBER OF TRACERS" SHOULD BE =1   '
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          stop_trigger = .TRUE.
+        endif 
+        ! SUSPENSION FORMULA
+        if((suspension_formula.lt.1).or.(suspension_formula.gt.4))then
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          write(*,*) ' ERROR : "SUSPENSION FORMULA"               '
+          write(*,*) '         SHOULD BE 1<=.<=4                  '
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          stop_trigger = .TRUE.
+        endif
+        ! SUSPENSION CALIBRATION COEFFICIENT
+        if(suspension_coef.lt.0d0)then
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          write(*,*) ' ERROR : "SUSPENSION CALIBRATION COEFFICIENT " '
+          write(*,*) '         SHOULD BE >= 0.                    '
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          stop_trigger = .TRUE.
+        endif
+      endif
       ! ************************
       ! Check bedload parameters
       ! ************************
@@ -830,52 +859,6 @@
           write(*,*) ' ERROR : "SEDIMENT D50" SHOULD BE >= 0.     '
           write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
           stop_trigger = .TRUE.
-        endif
-        ! SEDIMENT D16
-        if(d16.lt.0d0)then
-          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-          write(*,*) ' ERROR : "SEDIMENT D16" SHOULD BE >= 0.     '
-          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-          stop_trigger = .TRUE.
-        elseif(d16.eq.0d0) then 
-          d16 = 0.5d0*d50
-          if (bedload_formula.eq.5) then
-            write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-            write(*,*) 'WARNING : d16 not given, set d16 = 0.5d0*d50'
-            write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-          endif
-        endif
-        ! SEDIMENT DM
-        if(dm.lt.0d0)then
-          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-          write(*,*) ' ERROR : "SEDIMENT DM" SHOULD BE >= 0.      '
-          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-          stop_trigger = .TRUE.
-        elseif(dm.eq.0d0) then 
-          dm = 1.1d0*d50
-          if ((bedload_formula.eq.5).or. &
-     &        (bedload_formula.eq.6).or. &
-     &        (bedload_formula.eq.7)) then
-            write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-            write(*,*) 'WARNING : dm not given, set dm = 1.1d0*d50  '
-            write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-          endif
-        endif
-        ! SEDIMENT D84
-        if(d84.lt.0d0)then
-          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-          write(*,*) ' ERROR : "SEDIMENT D84" SHOULD BE >= 0.     '
-          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-          stop_trigger = .TRUE.
-        elseif(d84.eq.0d0) then 
-          d84 = 2.1d0*d50
-          if ((bedload_formula.eq.5).or. &
-     &        (bedload_formula.eq.6).or. &
-     &        (bedload_formula.eq.7)) then
-            write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-            write(*,*) 'WARNING : d84 not given, set d84 = 2.1d0*d50'
-            write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-          endif
         endif
         ! GRASS AG
         if(Ag.lt.0d0)then
@@ -1591,23 +1574,24 @@
       !  U  : water depth-averaged velocity 
       !  Q  : water depth-averaged discharge
       !  FC : friction coefficient
-      !  B  : sediment depth (if bedload)
-      !  ZF : hard bottom elevation (if bedload)
-      !  QS : solid discharge (if bedload)
+      !  B  : sediment depth (if exner)
+      !  ZF : hard bottom elevation (if exner)
+      !  QS : solid discharge (if exner)
       !  TB : bottom shear stress
-      !  TS : dimensionless bottom shear stress tau* (if bedload)
+      !  TS : dimensionless bottom shear stress tau* (if exner)
       !  L  : rectangular channel width (if variable_width)
       !  A  : wetted area, A=H*L (if variable_width)
       !  AS : sediment area, A=(zb-zf)*L (if variable_width)
       !  QL : section water discharge, QL = Q*L (if variable_width)
       !  Ti : tracer number i (1<=i<=99)
+      !  CE : suspension equilibirum concentration (if exner)
       !  A1 : auxiliary array 1 (for debug)
       !  A2 : auxiliary array 2 (for debug)
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       use module_data, only: nx, zb, h, u, q, zf, fric, qsed, &
      &                       aux1, aux2, taub, taus, tau_adim, Lx, &
-     &                       bedload, variable_width, g, eps, &
-     &                       ntrac, t
+     &                       exner, variable_width, g, eps, &
+     &                       ntrac, t, suspension, Ceq_susp
       use module_bedload, only: tau
       implicit none
       character(len=3), intent(in)                :: var_in
@@ -1657,9 +1641,9 @@
         ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         elseif (trim(var).eq.' ZF') then
         ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-          if (bedload.eqv..False.) then
+          if (exner.eqv..False.) then
             write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-            write(*,*) ' ERROR : Unable to print ZF, BEDLOAD = FALSE'
+            write(*,*) ' ERROR : Unable to print ZF                 '
             write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
             stop
           endif
@@ -1667,9 +1651,9 @@
         ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         elseif (trim(var).eq.'  B') then
         ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-          if (bedload.eqv..False.) then
+          if (exner.eqv..False.) then
             write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-            write(*,*) ' ERROR : Unable to print B, BEDLOAD = FALSE'
+            write(*,*) ' ERROR : Unable to print B                  '
             write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
             stop
           endif
@@ -1680,9 +1664,9 @@
         ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         elseif (trim(var).eq.' QS') then
         ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-          if (bedload.eqv..False.) then
+          if (exner.eqv..False.) then
             write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-            write(*,*) ' ERROR : Unable to print QS, BEDLOAD = FALSE'
+            write(*,*) ' ERROR : Unable to print QS                 '
             write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
             stop
           endif
@@ -1698,9 +1682,9 @@
         ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         elseif (trim(var).eq.' TS') then
         ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-          if (bedload.eqv..False.) then
+          if (exner.eqv..False.) then
             write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-            write(*,*) ' ERROR : Unable to print TS, BEDLOAD = FALSE'
+            write(*,*) ' ERROR : Unable to print TS                 '
             write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
             stop
           endif
@@ -1750,14 +1734,14 @@
         ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
           if (variable_width.eqv..False.) then
             write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-            write(*,*) ' ERROR : Unable to print AS, '
-            write(*,*) ' VARIABLE CHANNEL WIDTH = FALSE'
+            write(*,*) ' ERROR : Unable to print AS,                '
+            write(*,*) ' VARIABLE CHANNEL WIDTH = FALSE             '
             write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
             stop
           endif
-          if (bedload.eqv..False.) then
+          if (exner.eqv..False.) then
             write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-            write(*,*) ' ERROR : Unable to print AS, BEDLOAD = FALSE'
+            write(*,*) ' ERROR : Unable to print AS                 '
             write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
             stop
           endif
@@ -1765,6 +1749,16 @@
           do i=1,nx
             f(i) = max(0.d0, zb(i)- zf(i))*Lx(i)
           enddo
+        ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          elseif (trim(var).eq.' CE') then
+        ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          if (suspension.eqv..False.) then
+            write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+            write(*,*) ' ERROR : Unable to print CE                 '
+            write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+            stop
+          endif
+          f = Ceq_susp(1:nx)
         ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         elseif (trim(var).eq.' A1') then
         ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

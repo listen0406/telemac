@@ -23,7 +23,7 @@ class bedload_dambreak_2(Study):
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 1
         case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
         case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 2
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 1
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 1
         self.cases.append(case_inputs)
 
         # HLL-SWE / Order 2
@@ -34,7 +34,7 @@ class bedload_dambreak_2(Study):
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 2
         case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
         case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 2
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 1
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 1
         self.cases.append(case_inputs)
 
     def post(self, show=True):

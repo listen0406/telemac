@@ -16,21 +16,21 @@ class bedload_stream_1(Study):
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "bedload_stream.yml"))
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'ACU-SVE'
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 3
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 1
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 1
         self.cases.append(case_inputs)
 
         # ROE-SWE / Cardano's roots / Grass formula
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "bedload_stream.yml"))
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'ROE-SVE'
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 1
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 1
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 1
         self.cases.append(case_inputs)
 
         # HLL-SWE / SFZ's roots / Grass formula
         case_inputs = read_yml_input_file(os.path.join(self.local_dir, "bedload_stream.yml"))
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'HLL-SVE'
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 2
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 1
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 1
         self.cases.append(case_inputs)
 
     def post(self, show=True):

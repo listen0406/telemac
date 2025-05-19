@@ -32,17 +32,21 @@
 
 
       ! ****************************************************************
-      subroutine init_fluxes_bedload()
+      subroutine init_fluxes_exner()
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! Initialisation of fluxes
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      use module_data, only: fluqsed_cell, fluqsed_src
+      use module_data, only: fluqsed_cell, fluqsed_src, &
+     &                       fluz_susp, flut_susp, Ceq_susp
       implicit none
       integer                :: i
       ! ----------------------------------------------------------------
       do i=1,nx
         fluqsed_cell(i) = 0d0
         fluqsed_src(i)  = 0d0
+        fluz_susp(i)    = 0d0
+        flut_susp(i)    = 0d0
+        Ceq_susp(i)     = 0d0
       enddo
       ! ----------------------------------------------------------------
       return
@@ -62,7 +66,7 @@
     &                        diffusion_t, nu_t, &
     &                        fluh_cell, fluh_src, &
     &                        fluq_cell, fluq_src, &
-    &                        flut_cell, &
+    &                        flut_cell, flut_src, &
     &                        corr_bp, corr_bm, &
     &                        corr_hp, corr_hm, &
     &                        corr_up, corr_um, &
@@ -244,6 +248,12 @@
             ! advection flux
             flut_cell(i,k)   = flut_cell(i,k)   + ft
             flut_cell(i+1,k) = flut_cell(i+1,k) - ft
+
+            ! width source term
+            if (variable_width.eqv..True.) then
+              flut_src(i,k)   = flut_src(i,k)   + fhg_src*tg
+              flut_src(i+1,k) = flut_src(i+1,k) + fhd_src*td
+            endif
 
             ! diffusion flux
             if (diffusion_t.eqv..True.) then

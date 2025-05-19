@@ -53,7 +53,7 @@
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       use module_data, only: nx, dx, ci, xa, xb, x, zb, &
      &                       zf, zf_default, minci, &
-     &                       use_mesh_file, mesh_file, bedload, &
+     &                       use_mesh_file, mesh_file, exner, &
      &                       variable_width, Lx, dLx, bnd_extrapolation
       use module_io, only: split_string
       use module_alloc, only: allocation_geom
@@ -81,7 +81,7 @@
           ! initialize bottom elevation
           zb(i) = 0.d0
           ! initialize hard bottom elevation if sediment transport
-          if (bedload.eqv..True.) then
+          if (exner.eqv..True.) then
             zf(i) = min(zf_default, zb(i))
           endif
           ! initialize channel width
@@ -139,7 +139,7 @@
           stop
         endif
         if ((trim(vars(3)).ne.'ZF').and. &
-       &    (bedload.eqv..True.).and. &
+       &    (exner.eqv..True.).and. &
        &    (variable_width.eqv..False.)) then
           write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
           write(*,*) ' Error reading the mesh file, '
@@ -149,7 +149,7 @@
           stop
         endif
         if ((trim(vars(3)).ne.'L').and. &
-       &    (bedload.eqv..False.).and. &
+       &    (exner.eqv..False.).and. &
        &    (variable_width.eqv..True.)) then
           write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
           write(*,*) ' Error reading the mesh file, '
@@ -159,7 +159,7 @@
           stop
         endif
         if ((trim(vars(4)).ne.'L').and. &
-       &    (bedload.eqv..True.).and. &
+       &    (exner.eqv..True.).and. &
        &    (variable_width.eqv..True.)) then
           write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
           write(*,*) ' Error reading the mesh file, '
@@ -173,21 +173,21 @@
         ! ~~~~~~~~~~~~~~~~~~~~~~
         do i=1,nx
           ! SV1D :
-          ! no bedload, constant width
-          if ((bedload.eqv..False.).and. &
+          ! no exner, constant width
+          if ((exner.eqv..False.).and. &
        &      (variable_width.eqv..False.)) then
             read(1, *) x(i), zb(i)
             Lx(i) = 1.d0
 
           ! SV1DR :
-          ! no bedload, variable width
-          else if ((bedload.eqv..False.).and. &
+          ! no exner, variable width
+          else if ((exner.eqv..False.).and. &
        &           (variable_width.eqv..True.)) then
             read(1, *) x(i), zb(i), Lx(i)
 
           ! SVE1D :
-          ! bedload, constant width
-          else if ((bedload.eqv..True.).and. &
+          ! exner, constant width
+          else if ((exner.eqv..True.).and. &
        &           (variable_width.eqv..False.)) then
             read(1, *) x(i), zb(i), zf(i)
             Lx(i) = 1.d0
@@ -200,8 +200,8 @@
             endif
             
           ! SVE1DR :
-          ! bedload, variable width
-          else if ((bedload.eqv..True.).and. &
+          ! exner, variable width
+          else if ((exner.eqv..True.).and. &
        &           (variable_width.eqv..True.)) then
             read(1, *) x(i), zb(i), zf(i), Lx(i)
             ! sanity check
@@ -237,7 +237,7 @@
           zb(nx+1) = zb(nx)
           Lx(0)    = Lx(1)
           Lx(nx+1) = Lx(nx)
-          if (bedload.eqv..True.) then
+          if (exner.eqv..True.) then
             zf(0)    = zf(1)
             zf(nx+1) = zf(nx)
           endif
@@ -253,7 +253,7 @@
           gradd = (Lx(nx)-Lx(nx-1))/dx(nx-1)
           Lx(0)    = Lx(1) - gradl*dx(0)
           Lx(nx+1) = Lx(nx)+ gradd*dx(nx)
-          if (bedload.eqv..True.) then
+          if (exner.eqv..True.) then
             gradl = (zf(2)-zf(1))/dx(1)
             gradd = (zf(nx)-zf(nx-1))/dx(nx-1)
             zf(0)    = zf(1) - gradl*dx(0)
@@ -302,7 +302,7 @@
       ! Initialisation 
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       use module_data, only: use_ini_file, ini_file, &
-    &                        bedload, ordre, pi, nx, eps_num, &
+    &                        exner, ordre, pi, nx, eps_num, &
     &                        x, dx, zf, zf_default, zb, Lx, Rh, &
     &                        h, u, q, t, ht, fric, frict_coef, &
     &                        qsed, taub, taus, aux1, aux2, &
@@ -314,9 +314,11 @@
     &                        const_h, const_e, const_q,  const_t, &
     &                        bedload, g, rhos, rho, d50, tau_adim, &
     &                        bnd_extrapolation, ub, qb, qsb, &
-    &                        eps_b_damping, eps_b
+    &                        d16, dm, d84, eps_b_damping, eps_b, &
+    &                        suspension, ws_susp
       use module_io, only: integer_to_string, split_string, count_vars
       use module_forward, only: update_Rh
+      use module_suspension, only: settling_velocity
       implicit none
       integer                                :: i, j, k, l, npoin
       integer                                :: ndata, io
@@ -557,6 +559,16 @@
       if (bedload.eqv..True.) then
         ! flux sign convention for qs in right BC
         qsb = -qsb
+        ! size distribution 
+        d16 = 0.5d0*d50 ! Only for Lefort bedload law
+        dm  = 1.1d0*d50 ! Only for Lefort and Recking bedload laws
+        d84 = 2.1d0*d50 ! Only for Lefort and Recking bedload laws
+      endif
+      if (suspension.eqv..True.) then
+        ! suspension settling velocity
+        ws_susp = settling_velocity(d50)
+      endif
+      if (exner.eqv..True.) then
         ! init adim factor : tau_adim = taus/taub
         tau_adim = 1d0/((rhos-rho)*g*d50)
         ! erodible bed damping region
@@ -581,7 +593,7 @@
             eps_b = 0.1*minb
           endif
         endif 
-      endif ! end of bedload init
+      endif ! end of exner init
       ! ----------------------------------------------------------------
       return
       end subroutine
@@ -595,7 +607,7 @@
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! checks variables in continuation file
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      use module_data, only: use_mesh_file, bedload
+      use module_data, only: use_mesh_file, exner
       implicit none
       character(len=3), dimension(:), intent(in) :: vars
       logical    :: miss_h, miss_u, miss_q
@@ -646,7 +658,7 @@
       endif
       if ((miss_zf.eqv..True.).and. &
      &    (use_mesh_file.eqv..False.).and. &
-     &    (bedload.eqv..True.)) then
+     &    (exner.eqv..True.)) then
         write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
         write(*,*) ' Hydro ini file do not contain ZF,'
         write(*,*) ' and no mesh file given, '
