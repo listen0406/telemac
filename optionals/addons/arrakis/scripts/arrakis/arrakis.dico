@@ -45,6 +45,7 @@ OUTPUT PARAMETERS:
   AS : sediment area, A=b*L [m^2]
   QL : section water discharge, QL = Q*L [m^3/s]
   Ti : tracer number i (1<=i<=99) [-]
+  CE : suspension equilibirum concentration [kg/m^3]
   A1 : auxiliary array 1 (for debug) [-]
   A2 : auxiliary array 2 (for debug) [-]
 
@@ -230,8 +231,24 @@ TRACER PARAMETERS:
 
 
 #====================================================#
-BEDLOAD PARAMETERS:
+SEDIMENT PARAMETERS:
 #====================================================#
+  BED POROSITY [float]                               : 0.5
+  SEDIMENT DENSITY [float]                           : 2000.
+  SEDIMENT D50 [float]                               : 1.E-2
+
+  ACTIVATE SUSPENSION [bool]                         : no
+  no : no suspended sediments
+  yes: activate suspended sediments
+
+  SUSPENSION FORMULA [int]                           : 2
+  1: From qs computed with BEDLOAD FORMULA
+  2: Engelund and Hansen (1967)
+  3: Van Rijn (1984)
+  4: Zyserman-Fredsoe (1994)
+
+  SUSPENSION CALIBRATION COEFFICIENT [float]         : 1.
+
   ACTIVATE BEDLOAD [bool]                            : no
   no : no bedload (SV equation)
   yes: activate bedload (SVE equations)
@@ -273,23 +290,6 @@ BEDLOAD PARAMETERS:
 
   BEDLOAD CALIBRATION COEFFICIENT [float]            : 1.
   
-  SEDIMENT POROSITY [float]                          : 0.5
-  SEDIMENT DENSITY [float]                           : 2000.
-  SEDIMENT D50 [float]                               : 1.E-2
-  Median diameter in meters (default: 0.)
-
-  SEDIMENT D16 [float]                               : 0.
-  Diameter for which 16% of grains are smaller
-  Only for Lefort (default: 0.5d50)
-
-  SEDIMENT DM  [float]                               : 0.
-  Mean diameter in meters (default: 1.1d50)
-  Only for Lefort and Recking
-
-  SEDIMENT D84 [float]                               : 0.
-  Diameter for which 84% of grains are smaller 
-  Only for Lefort and Recking (default: 2.1d50)
-
   GRASS AG [float]                                   : 0.001
   GRASS MG [float] 1<=mg<=4                          : 3.
   

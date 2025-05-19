@@ -81,6 +81,8 @@ def validate_sve(ini=False):
         "SVE_12_bedload_newton",
         #"SVE_13_saint_matthieu",
         #"SVE_14_bedload_benchmark",
+        "SVE_15_suspension_deposition",
+        "SVE_16_suspension_vanrijn",
         ]
 
     for case in caselist:

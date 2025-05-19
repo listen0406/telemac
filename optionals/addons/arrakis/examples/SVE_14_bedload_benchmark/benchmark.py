@@ -20,7 +20,7 @@ class VNV_benchmark():
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 2
         case_inputs['NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 1
         case_inputs['NUMERICAL PARAMETERS']['VARIABLE WIDTH SCHEME'] = 2
-        case_inputs['BEDLOAD PARAMETERS']['SVE WAVES APPROXIMATION'] = 1
+        case_inputs['SEDIMENT PARAMETERS']['SVE WAVES APPROXIMATION'] = 1
         self.cases.append(case_inputs)
 
         # Roe 
@@ -29,7 +29,7 @@ class VNV_benchmark():
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 1
         case_inputs['NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 5
         case_inputs['NUMERICAL PARAMETERS']['VARIABLE WIDTH SCHEME'] = 5
-        case_inputs['BEDLOAD PARAMETERS']['SVE WAVES APPROXIMATION'] = 0
+        case_inputs['SEDIMENT PARAMETERS']['SVE WAVES APPROXIMATION'] = 0
         self.cases.append(case_inputs)
 
     def vnv_run(self):

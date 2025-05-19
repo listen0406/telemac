@@ -7,6 +7,7 @@ add_executable(ARRAKIS
 	module_alloc.f90
   module_timestep.f90
 	module_bedload.f90
+	module_suspension.f90
 	module_high_order.f90
 	module_fluxes_sv.f90
 	module_fluxes_sve.f90

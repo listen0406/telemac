@@ -21,7 +21,7 @@
       ! Tables allocation
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       use module_data, only: nx, dx, ci, x, zb, zf, Lx, dLx, Rh, &
-     &                       bedload, variable_width
+     &                       exner, variable_width
       implicit none      
       ! ----------------------------------------------------------------
       ! allocation of geometrical parameters
@@ -32,7 +32,7 @@
       allocate(zb (0:nx+1))
       allocate(Rh (0:nx+1))
       allocate(Lx (0:nx+1))
-      if (bedload.eqv..True.) then
+      if (exner.eqv..True.) then
         allocate(zf (0:nx+1))
       endif
       if (variable_width.eqv..True.) then
@@ -61,9 +61,10 @@
      &                       corr_hp, corr_hm, &
      &                       corr_up, corr_um, &
      &                       corr_tp, corr_tm, &
-     &                       bedload, qsed, &
+     &                       exner, qsed, &
      &                       fluqsed_cell, fluqsed_src, &
-     &                       taub, taus
+     &                       taub, taus, &
+     &                       fluz_susp, flut_susp, Ceq_susp
       implicit none
       ! ----------------------------------------------------------------
       ! main variables
@@ -106,14 +107,17 @@
         endif
       endif
       ! ----------------------------------------------------------------
-      ! bedload
+      ! Sediments
       ! ----------------------------------------------------------------
-      if (bedload.eqv..True.) then
+      if (exner.eqv..True.) then
         allocate(qsed         (0:nx+1))
         allocate(taub         (0:nx+1))
         allocate(taus         (0:nx+1))
         allocate(fluqsed_cell (1:nx))
         allocate(fluqsed_src  (1:nx))
+        allocate(fluz_susp    (1:nx))
+        allocate(flut_susp    (1:nx))
+        allocate(Ceq_susp     (1:nx))
       endif
       ! ----------------------------------------------------------------
       return 
@@ -138,10 +142,11 @@
      &                       corr_hp, corr_hm, &
      &                       corr_up, corr_um, &
      &                       corr_tp, corr_tm, &
-     &                       bedload, zf, qsed, &
+     &                       exner, zf, qsed, &
      &                       fluqsed_cell, fluqsed_src, &
      &                       taub, taus, &
-     &                       variable_width, Lx, dLx, Rh
+     &                       variable_width, Lx, dLx, Rh, &
+     &                       fluz_susp, flut_susp, Ceq_susp
       implicit none
       ! ----------------------------------------------------------------
       ! Geometry
@@ -152,7 +157,7 @@
       deallocate(zb)
       deallocate(Rh)
       deallocate(Lx)
-      if (bedload.eqv..True.) then
+      if (exner.eqv..True.) then
         deallocate(zf)
       endif
       if (variable_width.eqv..True.) then
@@ -199,14 +204,17 @@
         endif
       endif
       ! ----------------------------------------------------------------
-      ! bedload
+      ! Sediments
       ! ----------------------------------------------------------------
-      if (bedload.eqv..True.) then
+      if (exner.eqv..True.) then
         deallocate(qsed)
         deallocate(taub)
         deallocate(taus)
         deallocate(fluqsed_cell)
         deallocate(fluqsed_src)
+        deallocate(fluz_susp)
+        deallocate(flut_susp)
+        deallocate(Ceq_susp)
       endif
       ! ----------------------------------------------------------------
       return 
