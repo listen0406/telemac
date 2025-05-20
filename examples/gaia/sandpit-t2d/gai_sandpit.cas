@@ -20,6 +20,7 @@ MINIMAL VALUE OF THE WATER HEIGHT         = 0.001
 FINITE VOLUMES                            = NO
 SCHEME FOR ADVECTION OF SUSPENDED SEDIMENTS = 1
 ACCURACY FOR DIFFUSION OF SUSPENSION = 1.E-6
+COMPUTE BED ROUGHNESS AT SEDIMENT SCALE = YES
 /-----------------------------------------------------------------------
 / PHYSICAL PARAMETERS
 /-----------------------------------------------------------------------

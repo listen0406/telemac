@@ -18,6 +18,7 @@ TIDAL FLATS                               = YES
 OPTION FOR THE TREATMENT OF TIDAL FLATS   = 1
 MINIMAL VALUE OF THE WATER HEIGHT         = 0.001
 FINITE VOLUMES                            = NO
+COMPUTE BED ROUGHNESS AT SEDIMENT SCALE = YES
 /-----------------------------------------------------------------------
 / PHYSICAL PARAMETERS
 /-----------------------------------------------------------------------

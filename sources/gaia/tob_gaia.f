@@ -219,10 +219,7 @@
       ELSEIF(ICR.EQ.1) THEN
         DO I= 1, NPOIN
           IF(CF%R(I).GT.ZERO.AND.HN%R(I).GT.KSP%R(I)) THEN
-            HCLIP=MAX(HN%R(I),KSP%R(I))
-            A = 2.5D0*LOG(CSTE*HCLIP/KSP%R(I))
-            C =2.D0/A**2
-            MU%R(I) = C/CF%R(I)
+            MU%R(I) = CF%R(I)/CF_TEL%R(I)
           ELSE
             MU%R(I) = 0.D0
           ENDIF
