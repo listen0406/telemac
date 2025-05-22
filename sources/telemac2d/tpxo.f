@@ -1666,7 +1666,7 @@
      &( INTERP,IND,NC,TIME,PU,PF,W,A_R,A_I,L_SAL )
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    COMPUTES A MATRIX ELEMENTS FOR ONE DATA POINT
@@ -1732,6 +1732,9 @@
 !     &                    KIND(1.D0))
             C_R(J) = PF(I)*COS(OMEGA(I)*TIME+PHASE(I)+PU(I))
             C_I(J) = PF(I)*SIN(OMEGA(I)*TIME+PHASE(I)+PU(I))
+          ELSE
+            C_R(J) = 0.D0
+            C_I(J) = 0.D0
           ENDIF
         ENDDO
 !       REMOVE SOLID EARTH TIDE
