@@ -1041,6 +1041,7 @@ files: declarations_telemac3d.f
   nuwave_p0.f
   sumver.f
   wave_equation.F
+  user_drogue_vel.f
   telemac3d.F
   homere_telemac3d.f
 

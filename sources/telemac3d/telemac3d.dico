@@ -7115,6 +7115,26 @@ AIDE1 =
 If no turbulence is activated, this stochastic diffusion is not
 considered during the particle transport.'
 /
+NOM = 'DROGUES ACTIVES'
+NOM1 = 'ACTIVE DROGUES'
+TYPE = LOGICAL
+INDEX = 3
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'ACTIVE\_DROGUE'
+RUBRIQUE =
+'HYDRODYNAMIQUE';'TRANSPORT DE PARTICULES';'MOUVEMENT BROWNIEN'
+RUBRIQUE1 =
+'HYDRODYNAMICS';'PARTICLES TRANSPORT';'BROWNIAN MOTION'
+NIVEAU = 0
+AIDE =
+'Please translate'
+AIDE1 =
+'If this keyword is equal to YES, a call to subroutine
+\telfile{USER\_DROGUE\_VEL} willbe done to calculate the velocity 
+of the drogues.'
+/
 ////////////////////////////////////////////////////////////////////////
 ///// 5.8-HYDRAULIC STRUCTURES
 ////////////////////////////////////////////////////////////////////////

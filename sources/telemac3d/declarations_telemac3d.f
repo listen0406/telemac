@@ -1028,6 +1028,10 @@
 !
       LOGICAL BOT_MOMENT
 !
+!     SWITCH ON ACTIVE DROGUES
+!
+      LOGICAL ACTIVE_DROGUE     
+!
 !-----------------------------------------------------------------------
 ! (4) INTEGERS
 !-----------------------------------------------------------------------
@@ -2377,6 +2381,14 @@
 !     TEMPORARY STORAGE FOR READING Z LAYERS FROM THE STEERING FILE
 !
       DOUBLE PRECISION, ALLOCATABLE :: ZPLANE_TMP(:)
+!
+!     DROGUE DEPENDENT DATA USED FOR ACTIVE DROGUES
+!
+      DOUBLE PRECISION, ALLOCATABLE :: DROGUE_BUF(:,:)      
+!
+!     DROGUE DEPENDENT PARALLEL DATA BUFFER USED FOR ACTIVE DROGUES
+!
+      DOUBLE PRECISION, ALLOCATABLE :: DROGUE_DATA(:,:)      
 !
 !-----------------------------------------------------------------------
 ! (7) STRINGS

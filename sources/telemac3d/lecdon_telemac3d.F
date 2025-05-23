@@ -1842,6 +1842,7 @@
 !
 !     DEBU      = .NOT.MOTLOG(ADRESS(3,1))
       CONVEC    = MOTLOG(ADRESS(3, 2))
+      ACTIVE_DROGUE = MOTLOG(ADRESS(3, 3))
 !     PROP      = MOTLOG(ADRESS(3, 4))
       CORIOL    = MOTLOG(ADRESS(3, 5))
       VENT      = MOTLOG(ADRESS(3, 6))

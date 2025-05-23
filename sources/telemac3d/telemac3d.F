@@ -288,6 +288,8 @@
       DOUBLE PRECISION, POINTER, DIMENSION(:,:) :: FLUXBIL
       TYPE(BIEF_OBJ), POINTER :: MULTI1, MULTI2, MULTI3, MULTI4
       DOUBLE PRECISION, PARAMETER :: RTD = 45.D0/ATAN(1.D0)
+      
+      PROCEDURE(VELSUB), POINTER :: USRVEL
 !
 !=======================================================================
 !
@@ -2230,7 +2232,23 @@
 !       MOVING THEM
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING DERIVE'
-        CALL DERIVE(UCONV%R,VCONV%R,WCONV%R,DT,AT,
+        IF (ACTIVE_DROGUE) THEN
+          USRVEL=> USER_DROGUE_VEL
+          CALL DERIVE(UCONV%R,VCONV%R,WCONV%R,DT,AT,
+     &              X,Y,Z,
+     &              MESH2D%IKLE%I,MESH3D%IFABOR%I,LT,IELM3,UCONV%ELM,
+     &              3,3,
+     &              NPOIN3,NPOIN2,NELEM2,MESH2D%NELMAX,
+     &              MESH2D%SURDET%R,XFLOT%R,YFLOT%R,ZFLOT%R,
+     &          SHPFLO%R,SHZFLO%R,TAGFLO%I,CLSFLO%I,ELTFLO%I,ETAFLO%I,
+     &          NFLOT,NFLOT_MAX,MESH3D,
+     &              IT1%I,T3_01%R,T3_02%R,T3_03%R,IT2%I,
+     &              MTRA1%X%R,MTRA2%X%R,NPOIN3,STOCHA,VISCVI,
+     &              NPLAN,ZCHAR%R,TRANSF,
+     &              THEVEL=USRVEL,THEVELDATA=DROGUE_DATA,
+     &              THEVELBUF=DROGUE_BUF)
+        ELSE
+          CALL DERIVE(UCONV%R,VCONV%R,WCONV%R,DT,AT,
      &              X,Y,Z,
      &              MESH2D%IKLE%I,MESH3D%IFABOR%I,LT,IELM3,UCONV%ELM,
      &              3,3,
@@ -2241,6 +2259,7 @@
      &              IT1%I,T3_01%R,T3_02%R,T3_03%R,IT2%I,
      &              MTRA1%X%R,MTRA2%X%R,NPOIN3,STOCHA,VISCVI,
      &              NPLAN,ZCHAR%R,TRANSF)
+        ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DERIVE'
 !
 !       PRINTING THEM

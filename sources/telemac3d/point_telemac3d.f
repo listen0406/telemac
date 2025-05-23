@@ -1008,6 +1008,14 @@
       CALL BIEF_ALLVEC(2, CLSFLO, 'CLSFLO',   NFLOT_MAX,1, 0,MESH3D)
       CALL BIEF_ALLVEC(2, ELTFLO, 'ELTFLO',   NFLOT_MAX,1, 0,MESH3D)
       CALL BIEF_ALLVEC(2, ETAFLO, 'ETAFLO',   NFLOT_MAX,1, 0,MESH3D)
+      
+      IF (ACTIVE_DROGUE) THEN
+        ALLOCATE(DROGUE_DATA(5,NFLOT_MAX))
+        ALLOCATE(DROGUE_BUF (5,NPOIN3))
+        !for some reason, SIZEBUF is taken as NPOIN3 in TELEMAC3D
+        ! no idea why. May be a problem when you want to have a large number of floats
+        !
+      ENDIF      
 !
 !-----------------------------------------------------------------------
 !

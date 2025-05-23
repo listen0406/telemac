@@ -319,6 +319,21 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE USER_DROGUE_VEL(UP,VP,WP,I1,I2,I3,IET,DATA1)
+          USE BIEF
+          USE DECLARATIONS_TELEMAC
+          USE DECLARATIONS_TELEMAC3D
+          USE DECLARATIONS_SPECIAL
+          IMPLICIT NONE
+          INTEGER, INTENT(IN) :: I1,I2,I3,IET
+          DOUBLE PRECISION, DIMENSION(6), INTENT(INOUT) :: UP,VP,WP
+          DOUBLE PRECISION, DIMENSION(5), INTENT(IN) :: DATA1      
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!     
+      INTERFACE
         SUBROUTINE USER_MESH_TRANSF
           USE DECLARATIONS_TELEMAC3D
           IMPLICIT NONE
