@@ -865,8 +865,8 @@
 !     28/11/2017: 52   coupling with Nestor
 !     09/10/2020: 53   output weirs discharge
 !     19/11/2020: 64   time series files
-!
-      INTEGER, PARAMETER :: MAXLU_T2D = 64
+!     15/01/2024: 65   binary boundary condition
+      INTEGER, PARAMETER :: MAXLU_T2D = 65
 !
 !     GEOMETRY FILE NUMBER
 !
@@ -1060,6 +1060,10 @@
 !     TIME SERIES FILE NUMBER 2
 !
       INTEGER, TARGET :: T2DHI2
+!
+!     2D BINARY BOUNDARY COMDITIONS FILE
+!
+      INTEGER T2DBN2
 !
 !     GRAPHIC PRINTOUT PERIOD
 !
@@ -2714,6 +2718,8 @@
       DOUBLE PRECISION,ALLOCATABLE  :: GRADI_MT(:),GRADJ_MT(:)
       DOUBLE PRECISION,ALLOCATABLE  :: GRADIJ_MT(:),GRADJI_MT(:)
       LOGICAL :: DEJA_MT = .FALSE.
+      LOGICAL :: DEJA_BORD = .FALSE.
+      LOGICAL :: DEJA_BORD_WARN = .FALSE.            
       ! read_fic_polygone and read_fic_points
       INTEGER NPLY
       INTEGER, PARAMETER :: MAX_PLY = 21
@@ -2916,6 +2922,10 @@
 !
       ! Criteria to stop the computation
       LOGICAL :: ARRET1, ARRET2, ARRET3
+      
+!     Binary boundary conditions
+      LOGICAL, ALLOCATABLE :: READ_BIN(:)
+
 !
       SAVE
 !

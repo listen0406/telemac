@@ -417,6 +417,8 @@
         DEALLOCATE(GRADIJ_MT)
         DEJA_MT = .FALSE.
       ENDIF
+      DEJA_BORD = .FALSE.
+      DEJA_BORD_WARN = .FALSE.            
 !     READ_FIC_SOURCE
       IF(DEJA_RFS) THEN
         DEALLOCATE(INFIC_RFS)
@@ -750,6 +752,9 @@
           DEALLOCATE(TALGAE)
         ENDIF
       ENDIF
+      
+!Binary boundary conditions
+      DEALLOCATE(READ_BIN)
 
       IF(INCLUS(COUPLING,'TOMAWAC2')) THEN
         CALL BIEF_DEALLOBJ(TEL2TOM)

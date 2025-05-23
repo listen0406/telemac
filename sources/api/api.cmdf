@@ -830,6 +830,7 @@ files: interface_hermes.f
   get_mesh_npoin_per_element.f
   get_mesh_nptir.f
   get_mesh_orig.f
+  check_var_exist.f
   ecri2.f
   lit.F
   set_bnd.f
@@ -1017,6 +1018,8 @@ files: friction_def.f
   read_fic_frliq.f
   user_q.f
   q.f
+  read_bin_check_ikle.f
+  read_bin_frliq2d.f
   user_sl.f
   sl.f
   sta_dis_cur.f

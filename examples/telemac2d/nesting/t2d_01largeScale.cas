@@ -1,0 +1,111 @@
+/DEBUGGER : 1
+/----------------------------------------------------------------------/
+/
+/                        Nesting large mesh
+/----------------------------------------------------------------------/
+/                       INFORMATIC ENVIRONMENT
+/----------------------------------------------------------------------/
+BOUNDARY CONDITIONS FILE          : 'mesh01_largeScale.cli'
+GEOMETRY FILE                     : 'mesh01_largeScale.slf'
+
+RESULTS FILE                      : 'res_t2d_2d.slf'
+
+TIME SERIES COORDINATES FILE 1    : 'coordinateObc.txt'
+TIME SERIES FILE 1	 		          : 'obc_t2d_2d.slf'
+
+LIQUID BOUNDARIES FILE            : 'discharge01_largeScale.lic'
+
+PREVIOUS COMPUTATION FILE         : 'hotstart01_2d.slf'
+
+/
+/----------------------------------------------------------------------/
+/                       GENERAL OPTIONS
+/----------------------------------------------------------------------/
+/
+
+VARIABLES FOR GRAPHIC PRINTOUTS                 :
+'U,V,S,H,T1'
+TIME STEP                                       : 120
+DURATION                                        : 86400
+GRAPHIC PRINTOUT PERIOD                         : 30
+LISTING PRINTOUT PERIOD                         : 30
+MASS-BALANCE                                    : YES
+
+/----------------------------------------------------------------------/
+/                       BOUNDARY CONDITIONS
+/----------------------------------------------------------------------/
+
+PRESCRIBED FLOWRATES                        :0;0
+PRESCRIBED ELEVATIONS                       :0;0
+OPTION FOR LIQUID BOUNDARIES                :1;1
+TREATMENT OF FLUXES AT THE BOUNDARIES       :2;2
+/
+/----------------------------------------------------------------------/
+/                       INITIAL CONDITIONS
+/----------------------------------------------------------------------/
+/
+/ YEAR;MONTH;DAY
+ORIGINAL DATE OF TIME                           : 2020;01;01
+ORIGINAL HOUR OF TIME                           : 0;0;0
+/
+/----------------------------------------------------------------------/
+/                           TRACERS                                    /
+/----------------------------------------------------------------------/
+NUMBER OF TRACERS                               :1
+NAMES OF TRACERS                                :'SALINITY'
+INITIAL VALUES OF TRACERS                       :32
+PRESCRIBED TRACERS VALUES                       :32;0
+
+/----------------------------------------------------------------------/
+/                       WIND CONDITIONS
+/----------------------------------------------------------------------/
+/
+WIND                                             : YES
+WIND VELOCITY ALONG X                            : 20
+WIND VELOCITY ALONG Y                            : 0
+/----------------------------------------------------------------------/
+/                       TURBULENCE
+/----------------------------------------------------------------------/
+TURBULENCE MODEL                          :4 / Smagorinski
+VELOCITY DIFFUSIVITY                      :1.D-2
+CORIOLIS                                  :TRUE
+CORIOLIS COEFFICIENT                      :1.13522E-04
+/----------------------------------------------------------------------/
+/                       FRICTION
+/----------------------------------------------------------------------/
+/
+LAW OF BOTTOM FRICTION                   : 5 / Nikuradse
+FRICTION COEFFICIENT                     : 0.02
+/
+/----------------------------------------------------------------------/
+/                            ADVECTION                                 /
+/----------------------------------------------------------------------/
+
+SCHEME FOR ADVECTION OF VELOCITIES                 : 13
+SCHEME OPTION FOR ADVECTION OF VELOCITIES          : 1
+SCHEME FOR ADVECTION OF TRACERS 		               : 13
+SCHEME OPTION FOR ADVECTION OF TRACERS             : 1
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES :50
+
+/---------------------------------------------------------------------/
+/                         PROPAGATION                                 /
+/---------------------------------------------------------------------/
+
+
+SOLVER                                      : 1
+FREE SURFACE GRADIENT COMPATIBILITY         : 0.9
+IMPLICITATION FOR DEPTH                     : 1.0
+INITIAL GUESS FOR H                         : 2
+
+/----------------------------------------------------------------------/
+/                       NUMERICAL OPTIONS
+/----------------------------------------------------------------------/
+/
+MATRIX STORAGE                              : 3
+TREATMENT OF NEGATIVE DEPTHS                : 2
+CONTINUITY CORRECTION                       : YES
+MASS-LUMPING ON H                           : 1
+SUPG OPTION                                 : 0;0;0;0
+
+
+&FIN

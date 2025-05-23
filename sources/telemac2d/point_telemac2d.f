@@ -1809,6 +1809,13 @@
       CALL POINT_METEO(T2D_FILES,T2ATMA,T2ATMB,MESH,IELMT,VENT,ATMOS,
      &                 INCLUS(COUPLING,'WAQTEL'),
      &                 INCLUS(COUPLING,'KHIONE'),FREE_ATMO)
+     
+!
+!     BINARY BOUNDARY CONDITIONS
+!
+      IF(.NOT.ALLOCATED(READ_BIN)) ALLOCATE(READ_BIN(NPTFR),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR,'READ_BIN')
+
 !
 !=======================================================================
 !
