@@ -11,7 +11,7 @@
      & NPLAN,ZSTAR,TRANSF,
      & AALGAE,DALGAE,RALGAE,EALGAE,TALGAE,YALGAE,
      & REL_ALGAE,TW1_ALGAE,TW2_ALGAE,A_ALGAE,
-     & ORBVEL,AK,EP,H)
+     & ORBVEL,AK,EP,H,THEVEL,THEVELDATA,THEVELBUF)
 !
 !***********************************************************************
 ! BIEF   V6P3                                   21/08/2010
@@ -141,6 +141,14 @@
 !| YFLOT          |<->| ORDINATES OF FLOATS
 !| Z              |-->| ELEVATIONS OF POINTS IN THE MESH
 !| ZFLOT          |<->| ELEVATIONS OF FLOATS
+!| THEVEL         |-->| USER DEFINED FUNCTION THAT DETERMINES THE VELOCITY
+!|                      SEE SUBROUTINE BIEF FOR THE INTERFACE OF THIS SUBROUTINE
+!| VELDATA        |-->| ARRAY FOR USE IN THEVEL. IT PROVIDES SPACE FOR 
+!|                |   | 5 EXTRA PARAMETERS PER PARTICLE, WHICH ARE ADVECTED
+!|                |   | WITH THE PARTICLES, AND CAN BE USED IN THE CUSTOM 
+!|                |   | SUBROUTINE
+!| VELBUFFER      |-->| BUFFER ARRAY FOR USE IN THEVEL
+
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_DERIVE => DERIVE
@@ -195,6 +203,10 @@
       DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: A_ALGAE(*)
       INTEGER         , OPTIONAL, INTENT(IN) :: YALGAE(*)
       INTEGER         , OPTIONAL, INTENT(IN) :: REL_ALGAE(*)
+      PROCEDURE(VELSUB), INTENT(IN), POINTER, OPTIONAL :: THEVEL
+      DOUBLE PRECISION, INTENT(INOUT), OPTIONAL :: 
+     &   THEVELDATA(5,NFLOT_MAX)
+      DOUBLE PRECISION, INTENT(INOUT), OPTIONAL :: THEVELBUF(5,SIZEBUF)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -429,8 +441,22 @@
      &                 APOST=.TRUE.,ASIGMA=SSIGMA,AALG=ALGAE)
         ENDIF
       ELSE
-        CALL SCARACT(SVOID_DERIVE,SVOID_DERIVE,U,V,W,W,X,Y,ZSTAR,ZSTAR,
-     &               XFLOT,YFLOT,ZFLOT,ZFLOT,
+        IF (PRESENT(THEVEL)) THEN
+            CALL SCARACT(SVOID_DERIVE,SVOID_DERIVE,U,V,W,W,X,Y,ZSTAR,
+     &               ZSTAR,XFLOT,YFLOT,ZFLOT,ZFLOT,
+     &               DX,DY,DZ,DZ,Z,SHPFLO,SHZFLO,SHZFLO,SURDET,DT,
+     &               IKLE,IFABOR,ELTFLO,ETAFLO,
+     &               FRE,ELTBUF,ISUB,IELM,IELMU,NELEM,NELMAX,
+     &               NOMB,NPOIN2,NDP,NRK,
+     &               NPLAN,1,MESH,NFLOT,NPOIN2,SENS,
+     &               SHPBUF,SHZBUF,SHZBUF,FREBUF,SIZEBUF,
+     &               APOST=.TRUE.,ASIGMA=SSIGMA,ASTOCHA=STOCHA,
+!                    APOST=.TRUE. OTHERWISE ISUB IS NOT FILLED
+     &               AVISC=VISC,THEVEL=THEVEL,THEVELDATA=THEVELDATA,
+     &               THEVELBUF=THEVELBUF)
+        ELSE
+            CALL SCARACT(SVOID_DERIVE,SVOID_DERIVE,U,V,W,W,X,Y,ZSTAR,
+     &               ZSTAR,XFLOT,YFLOT,ZFLOT,ZFLOT,
      &               DX,DY,DZ,DZ,Z,SHPFLO,SHZFLO,SHZFLO,SURDET,DT,
      &               IKLE,IFABOR,ELTFLO,ETAFLO,
      &               FRE,ELTBUF,ISUB,IELM,IELMU,NELEM,NELMAX,
@@ -440,6 +466,7 @@
      &               APOST=.TRUE.,ASIGMA=SSIGMA,ASTOCHA=STOCHA,
 !                    APOST=.TRUE. OTHERWISE ISUB IS NOT FILLED
      &               AVISC=VISC)
+        ENDIF      
       ENDIF
 !
 !-----------------------------------------------------------------------

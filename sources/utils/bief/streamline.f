@@ -2204,7 +2204,8 @@
      &( U , V , W , DT , NRK , X , Y , ZSTAR , Z , IKLE2 , IBOR ,
      &  XPLOT , YPLOT , ZPLOT , DX , DY , DZ , SHP , SHZ , ELT , ETA ,
      &  NPLOT , NPOIN2 , NELEM2 , NELMAX2,NPLAN , SURDET ,
-     &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD,SIGMA,VISCVI,STOCHA)
+     &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD,SIGMA,VISCVI,STOCHA,
+     &  SIZEBUF,THEVEL,THEVELDATA)
 !
 !***********************************************************************
 ! BIEF VERSION 7.0
@@ -2279,14 +2280,18 @@
       INTEGER         , INTENT(IN)    :: IFAPAR(6,*)
       LOGICAL, INTENT(IN)             :: ADD,SIGMA
       TYPE (BIEF_OBJ), INTENT(INOUT)  :: VISCVI
+      PROCEDURE(VELSUB), INTENT(IN), POINTER, OPTIONAL :: THEVEL
+      INTEGER, INTENT(IN) :: SIZEBUF  
+      DOUBLE PRECISION, INTENT(INOUT), OPTIONAL :: THEVELDATA(5,SIZEBUF)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IELE,ISO,ISPDONE,NSP
+      INTEGER IELE,ISO,ISPDONE,NSP, IBASKET
       INTEGER :: IPLOT,ISP,I1,I2,I3,IEL,IET,IET2,ISOH,ISOV,IFA,ISUI(3)
 !
       DOUBLE PRECISION PAS,A1,DX1,DY1,DXP,DYP,XP,YP,ZP,NUM,DENOM
       DOUBLE PRECISION DELTAZ,PAS2,ZUP,ZDOWN,ZZ
+      DOUBLE PRECISION, DIMENSION(6) :: U1,V1,W1
 !
       INTRINSIC ABS , INT , MAX , SQRT
 !
@@ -2315,6 +2320,11 @@
         ETA(IPLOT)     = RECVCHAR(IPLOT)%KNE
         NSP            = RECVCHAR(IPLOT)%NSP ! R-K STEPS TO BE FULLFILLED
         ISPDONE        = RECVCHAR(IPLOT)%ISP ! R-K STEPS ALREADY DONE
+        IF (PRESENT(THEVEL))THEN
+          DO IBASKET = 1,SIZE(THEVELDATA,1)
+            THEVELDATA(IBASKET,IPLOT) = RECVCHAR(IPLOT)%BASKET(IBASKET)
+          ENDDO
+        ENDIF
         IEL = ELT(IPLOT)
         IET = ETA(IPLOT)
         XP  = XPLOT(IPLOT)
@@ -2362,19 +2372,37 @@
           I1 = IKLE2(IEL,1)
           I2 = IKLE2(IEL,2)
           I3 = IKLE2(IEL,3)
-          DXP =( U(I1,IET  )*SHP(1,IPLOT)
-     &         + U(I2,IET  )*SHP(2,IPLOT)
-     &         + U(I3,IET  )*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT))
-     &        +( U(I1,IET+1)*SHP(1,IPLOT)
-     &         + U(I2,IET+1)*SHP(2,IPLOT)
-     &         + U(I3,IET+1)*SHP(3,IPLOT) )*SHZ(IPLOT)
-          DYP =( V(I1,IET  )*SHP(1,IPLOT)
-     &         + V(I2,IET  )*SHP(2,IPLOT)
-     &         + V(I3,IET  )*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT))
-     &        +( V(I1,IET+1)*SHP(1,IPLOT)
-     &         + V(I2,IET+1)*SHP(2,IPLOT)
-     &         + V(I3,IET+1)*SHP(3,IPLOT) )*SHZ(IPLOT)
-!         VERTICAL VELOCITY NOT CONSIDERED HERE !!
+          IF (PRESENT(THEVEL))THEN
+            CALL THEVEL(U1,V1,W1,I1,I2,I3,IET,
+     &           THEVELDATA(:,IPLOT))
+
+              DXP =( U1(1)*SHP(1,IPLOT)
+     &           + U1(2)*SHP(2,IPLOT)
+     &           + U1(3)*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT))
+     &           +(U1(4)*SHP(1,IPLOT)
+     &           + U1(5)*SHP(2,IPLOT)
+     &           + U1(6)*SHP(3,IPLOT) )*SHZ(IPLOT)
+              DYP =( V1(1)*SHP(1,IPLOT)
+     &           + V1(2)*SHP(2,IPLOT)
+     &           + V1(3)*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT))
+     &           +(V1(4)*SHP(1,IPLOT)
+     &           + V1(5)*SHP(2,IPLOT)
+     &           + V1(6)*SHP(3,IPLOT) )*SHZ(IPLOT)
+          ELSE
+            DXP =( U(I1,IET  )*SHP(1,IPLOT)
+     &           + U(I2,IET  )*SHP(2,IPLOT)
+     &           + U(I3,IET  )*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT))
+     &           +( U(I1,IET+1)*SHP(1,IPLOT)
+     &           + U(I2,IET+1)*SHP(2,IPLOT)
+     &           + U(I3,IET+1)*SHP(3,IPLOT) )*SHZ(IPLOT)
+            DYP =( V(I1,IET  )*SHP(1,IPLOT)
+     &            + V(I2,IET  )*SHP(2,IPLOT)
+     &            + V(I3,IET  )*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT))
+     &            +( V(I1,IET+1)*SHP(1,IPLOT)
+     &            + V(I2,IET+1)*SHP(2,IPLOT)
+     &            + V(I3,IET+1)*SHP(3,IPLOT) )*SHZ(IPLOT)
+          ENDIF
+!         VERTICAL VELOCITY NOT CONSIDERED HERE !!          
           NSP=MAX(1,INT(NRK*DT*SQRT((DXP**2+DYP**2)*SURDET(IEL))))
           ISPDONE=1
 !
@@ -2410,46 +2438,91 @@
         I2 = IKLE2(IEL,2)
         I3 = IKLE2(IEL,3)
 !
-        DX(IPLOT) = ((U(I1,IET  )*SHP(1,IPLOT)
-     &              + U(I2,IET  )*SHP(2,IPLOT)
-     &              + U(I3,IET  )*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
-     &              +(U(I1,IET+1)*SHP(1,IPLOT)
-     &              + U(I2,IET+1)*SHP(2,IPLOT)
-     &              + U(I3,IET+1)*SHP(3,IPLOT))*SHZ(IPLOT) ) * PAS
-!
-        DY(IPLOT) = ((V(I1,IET  )*SHP(1,IPLOT)
-     &              + V(I2,IET  )*SHP(2,IPLOT)
-     &              + V(I3,IET  )*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
-     &              +(V(I1,IET+1)*SHP(1,IPLOT)
-     &              + V(I2,IET+1)*SHP(2,IPLOT)
-     &              + V(I3,IET+1)*SHP(3,IPLOT))*SHZ(IPLOT) ) * PAS
-!
-        IF(SIGMA) THEN
-          DELTAZ =  (Z(I1,IET+1)-Z(I1,IET))*SHP(1,IPLOT)
+        IF (PRESENT(THEVEL))THEN
+          CALL THEVEL(U1,V1,W1,I1,I2,I3,IET,
+     &             THEVELDATA(:,IPLOT))
+
+          DX(IPLOT) =(( U1(1)*SHP(1,IPLOT)
+     &             + U1(2)*SHP(2,IPLOT)
+     &             + U1(3)*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT))
+     &             +(U1(4)*SHP(1,IPLOT)
+     &             + U1(5)*SHP(2,IPLOT)
+     &             + U1(6)*SHP(3,IPLOT) )*SHZ(IPLOT))*PAS
+          DY(IPLOT) =(( V1(1)*SHP(1,IPLOT)
+     &             + V1(2)*SHP(2,IPLOT)
+     &             + V1(3)*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT))
+     &             +(V1(4)*SHP(1,IPLOT)
+     &             + V1(5)*SHP(2,IPLOT)
+     &             + V1(6)*SHP(3,IPLOT) )*SHZ(IPLOT))*PAS
+          IF(SIGMA) THEN
+            DELTAZ =(Z(I1,IET+1)-Z(I1,IET))*SHP(1,IPLOT)
      &            + (Z(I2,IET+1)-Z(I2,IET))*SHP(2,IPLOT)
      &            + (Z(I3,IET+1)-Z(I3,IET))*SHP(3,IPLOT)
 !
-          IF(DELTAZ.GT.EPSDZ) THEN
-!           DIVISION BY DELTAZ IS DUE TO THE FACT THAT W IS
-!           W* MULTIPLIED BY DELTAZ (IT STEMS FROM TRIDW2 IN TELEMAC3D)
+            IF(DELTAZ.GT.EPSDZ) THEN
+!             DIVISION BY DELTAZ IS DUE TO THE FACT THAT W IS
+!             W* MULTIPLIED BY DELTAZ (IT STEMS FROM TRIDW2 IN TELEMAC3D)
+!             THIS MEANS THAT ANY MODIFCATION IN THE VELOCITY W1, 
+!             SHOUD BE DONE ON W* 
+              DZ(IPLOT) = ((W1(1)*SHP(1,IPLOT)
+     &                    + W1(2)*SHP(2,IPLOT)
+     &                    + W1(3)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
+     &                    +(W1(4)*SHP(1,IPLOT)
+     &                    + W1(5)*SHP(2,IPLOT)
+     &                    + W1(6)*SHP(3,IPLOT))*SHZ(IPLOT) )
+     &                    * PAS * (ZSTAR(IET+1)-ZSTAR(IET)) / DELTAZ
+            ELSE
+              DZ(IPLOT) = 0.D0
+            ENDIF
+          ELSE
+            DZ(IPLOT) = ((W1(1)*SHP(1,IPLOT)
+     &                + W1(2)*SHP(2,IPLOT)
+     &                + W1(3)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
+     &                +(W1(4)*SHP(1,IPLOT)
+     &                + W1(5)*SHP(2,IPLOT)
+     &                + W1(6)*SHP(3,IPLOT))*SHZ(IPLOT) ) * PAS
+          ENDIF
+        ELSE  
+          DX(IPLOT) = ((U(I1,IET  )*SHP(1,IPLOT)
+     &                + U(I2,IET  )*SHP(2,IPLOT)
+     &                + U(I3,IET  )*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
+     &                +(U(I1,IET+1)*SHP(1,IPLOT)
+     &                + U(I2,IET+1)*SHP(2,IPLOT)
+     &                + U(I3,IET+1)*SHP(3,IPLOT))*SHZ(IPLOT) ) * PAS
+!
+          DY(IPLOT) = ((V(I1,IET  )*SHP(1,IPLOT)
+     &                + V(I2,IET  )*SHP(2,IPLOT)
+     &                + V(I3,IET  )*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
+     &                +(V(I1,IET+1)*SHP(1,IPLOT)
+     &                + V(I2,IET+1)*SHP(2,IPLOT)
+     &                + V(I3,IET+1)*SHP(3,IPLOT))*SHZ(IPLOT) ) * PAS        
+          IF(SIGMA) THEN
+            DELTAZ =  (Z(I1,IET+1)-Z(I1,IET))*SHP(1,IPLOT)
+     &              + (Z(I2,IET+1)-Z(I2,IET))*SHP(2,IPLOT)
+     &              + (Z(I3,IET+1)-Z(I3,IET))*SHP(3,IPLOT)
+!
+            IF(DELTAZ.GT.EPSDZ) THEN
+!             DIVISION BY DELTAZ IS DUE TO THE FACT THAT W IS
+!             W* MULTIPLIED BY DELTAZ (IT STEMS FROM TRIDW2 IN TELEMAC3D)
+              DZ(IPLOT) = ((W(I1,IET  )*SHP(1,IPLOT)
+     &                    + W(I2,IET  )*SHP(2,IPLOT)
+     &                    + W(I3,IET  )*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
+     &                    +(W(I1,IET+1)*SHP(1,IPLOT)
+     &                    + W(I2,IET+1)*SHP(2,IPLOT)
+     &                    + W(I3,IET+1)*SHP(3,IPLOT))*SHZ(IPLOT) )
+     &                   * PAS * (ZSTAR(IET+1)-ZSTAR(IET)) / DELTAZ
+            ELSE
+              DZ(IPLOT) = 0.D0
+            ENDIF
+          ELSE
             DZ(IPLOT) = ((W(I1,IET  )*SHP(1,IPLOT)
      &                  + W(I2,IET  )*SHP(2,IPLOT)
      &                  + W(I3,IET  )*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
      &                  +(W(I1,IET+1)*SHP(1,IPLOT)
      &                  + W(I2,IET+1)*SHP(2,IPLOT)
-     &                  + W(I3,IET+1)*SHP(3,IPLOT))*SHZ(IPLOT) )
-     &                  * PAS * (ZSTAR(IET+1)-ZSTAR(IET)) / DELTAZ
-          ELSE
-            DZ(IPLOT) = 0.D0
+     &                  + W(I3,IET+1)*SHP(3,IPLOT))*SHZ(IPLOT) ) * PAS
           ENDIF
-        ELSE
-          DZ(IPLOT) = ((W(I1,IET  )*SHP(1,IPLOT)
-     &                + W(I2,IET  )*SHP(2,IPLOT)
-     &                + W(I3,IET  )*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
-     &                +(W(I1,IET+1)*SHP(1,IPLOT)
-     &                + W(I2,IET+1)*SHP(2,IPLOT)
-     &                + W(I3,IET+1)*SHP(3,IPLOT))*SHZ(IPLOT) ) * PAS
-        ENDIF
+        ENDIF  
 !
 !       STOCHASTIC DIFFUSION
 !
@@ -2511,6 +2584,11 @@
           RECVCHAR(IPLOT)%DZ=DZ(IPLOT)
           RECVCHAR(IPLOT)%INE=ELT(IPLOT)
           RECVCHAR(IPLOT)%ISP=ISP
+          IF (PRESENT(THEVEL))THEN
+            DO IBASKET = 1,SIZE(THEVELDATA,1)
+             RECVCHAR(IPLOT)%BASKET(IBASKET) = THEVELDATA(IBASKET,IPLOT)
+            ENDDO
+          ENDIF
         ENDIF
 !
 !-----------------------------------------------------------------------
@@ -6887,7 +6965,8 @@
      & DT   , IKLE,IFABOR, ELT, ETA , FRE, ELTBUF, ISUB, IELM ,
      & IELMU,NELEM,NELMAX,NOMB,NPOIN2,NDP,NRK,NPLAN,NF,
      & MESH ,NPLOT,DIM1U, SENS,SHPBUF,SHZBUF,SHFBUF,FREBUF,SIZEBUF,
-     & APOST,APERIO,AYA4D,ASIGMA,ASTOCHA,AVISC,AALG)
+     & APOST,APERIO,AYA4D,ASIGMA,ASTOCHA,AVISC,AALG,
+     & THEVEL,THEVELDATA,THEVELBUF)
 !
 !***********************************************************************
 ! BIEF
@@ -6982,6 +7061,13 @@
 ! |   ZSTAR        | -->| COORDINATES OF TRANSFORMED MESH
 ! |                |    | (CONSTANT IN SPACE)
 ! |   YA4D         | -->| IF YES, THERE IS A FOURTH DIMENSION (FREQUENCY)
+! |   THEVEL       | -->| POINTER TO A SUBROUTINE IN WHICH THE VELOCITY IS 
+! |                |    | CALCULATED
+! |   VELDATA      | -->| ARRAY FOR USE IN THEVEL. IT PROVIDES SPACE FOR 
+! |                |    | 5 EXTRA PARAMETERS PER PARTICLE, WHICH ARE ADVECTED
+! |                |    | WITH THE PARTICLES, AND CAN BE USED IN THE CUSTOM 
+! |                |    | SUBROUTINE
+! |   VELBUFFER    | -->| BUFFER ARRAY FOR USE IN THEVEL
 ! |________________|____|______________________________________________
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !
@@ -7033,6 +7119,10 @@
       LOGICAL, INTENT(IN), OPTIONAL   :: APOST,APERIO,AYA4D,ASIGMA,AALG
       INTEGER, INTENT(IN), OPTIONAL   :: ASTOCHA
       TYPE(BIEF_OBJ), INTENT(IN), OPTIONAL, TARGET :: AVISC
+      PROCEDURE(VELSUB), INTENT(IN), POINTER, OPTIONAL :: THEVEL
+      DOUBLE PRECISION, INTENT(INOUT), OPTIONAL :: THEVELDATA(5,NPLOT)
+      DOUBLE PRECISION, INTENT(INOUT), OPTIONAL :: THEVELBUF(5,SIZEBUF)
+!      
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -7249,11 +7339,20 @@
 !      APPEL DU SOUS-PROGRAMME DE REMONTEE DES COURBES CARATERISTIQUES
 !
         IF(STOCHA.EQ.1) THEN
-          CALL SCHAR41_STO(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
+          IF (PRESENT(THEVEL)) THEN
+            CALL SCHAR41_STO(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                    Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
      &                    DY,DZ,SHP,SHZ,ELT,ETA,NPLOT,NPOIN2,
      &                    NELEM,NELMAX,NPLAN,SURDET,SENS,MESH%IFAPAR%I,
-     &                    NCHDIM,NCHARA,ADD,SIGMA,VISC,STOCHA)
+     &                    NCHDIM,NCHARA,ADD,SIGMA,VISC,STOCHA,
+     &                    NPLOT,THEVEL,THEVELDATA)
+          ELSE
+            CALL SCHAR41_STO(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
+     &                    Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
+     &                    DY,DZ,SHP,SHZ,ELT,ETA,NPLOT,NPOIN2,
+     &                    NELEM,NELMAX,NPLAN,SURDET,SENS,MESH%IFAPAR%I,
+     &                    NCHDIM,NCHARA,ADD,SIGMA,VISC,STOCHA,SIZEBUF)
+          ENDIF
         ELSE
           IF(PERIO.AND..NOT.SIGMA) THEN
             IF(YA4D) THEN
@@ -7496,13 +7595,22 @@
             ELSEIF(IELM.EQ.41) THEN
 !
               IF(STOCHA.EQ.1)THEN
-                CALL SCHAR41_STO(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
+                IF (PRESENT(THEVEL)) THEN
+                  CALL SCHAR41_STO(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                          Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
      &                          DY,DZ,SHPBUF,SHZBUF,ELTBUF,ETABUF,NARRV,
      &                          NPOIN2,NELEM,NELMAX,NPLAN,SURDET,SENS,
      &                          MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.,SIGMA,
-     &                          VISC,STOCHA)
-              ELSE
+     &                          VISC,STOCHA,SIZEBUF,THEVEL,THEVELBUF)
+                ELSE
+                  CALL SCHAR41_STO(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
+     &                          Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
+     &                          DY,DZ,SHPBUF,SHZBUF,ELTBUF,ETABUF,NARRV,
+     &                          NPOIN2,NELEM,NELMAX,NPLAN,SURDET,SENS,
+     &                          MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.,SIGMA,
+     &                          VISC,STOCHA,SIZEBUF)
+
+                ENDIF
                 IF(PERIO.AND..NOT.SIGMA) THEN
                   IF(YA4D) THEN
                     CALL SCHAR41_PER_4D(UCONV,VCONV,WCONV,FRCONV,DT,
