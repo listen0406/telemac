@@ -1,6 +1,34 @@
 Latest changes
 ==============
 
+TELEMAC-2D/TELEMAC-3D: variable not well initialised if 1 constituent is not
+allowed in TPXO module
+
+GAIA: new option to compute the Rouse profile + new test case sediment_bowl-t2d
+New option is now the default formulation, steered with new keyword
+ROUSE PROFILE COMPUTATION OPTION (choice 1, old formulation with choice 2)
+
+TELEMAC-2D: Fix Coriolis and add implicit scheme which can be set via
+the new keyword: IMPLICIT SCHEME FOR CORIOLIS WITH FINITE VOLUME
+
+GAIA: new test case sediment_canal as an example of imposed boundary conditions.
+
+Python: fix several bugs when using manip_cas.py script to check steering files
+and time consistence with input files
+
+HERMES: read boundary information in MED files regardless of the presence or
+not of a boundary conditions file
+
+TELEMAC-2D: Fix mass balance issue with finite volumes and tracer
+Initialization of MASSOU for finite volumes kernel
+Correction of mass balance computation for parellel runs
+
+PYTHON: TelemacFile.print_info now correctly displays the number of interface
+points if any, as well as the number of boundary points and elements regardless
+of the presence or not of a boundary conditions file.
+
+MASCARET: Fix Bazin's friction Law
+
 KHIONE: Addition of a new formula to compute under ice cover friction
 A new default value of 0.02 m1/3/s is set for under cover friction
 

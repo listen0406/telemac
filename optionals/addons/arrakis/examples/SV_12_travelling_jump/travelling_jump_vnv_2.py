@@ -18,7 +18,6 @@ class travelling_jump_2(Study):
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 2
         case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
         case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 2
-        case_inputs['NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 1
         self.cases.append(case_inputs)
 
         # Kinetic 
@@ -27,7 +26,6 @@ class travelling_jump_2(Study):
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 4
         case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
         case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 2
-        case_inputs['NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 1
         self.cases.append(case_inputs)
 
         # Roe
@@ -36,7 +34,6 @@ class travelling_jump_2(Study):
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 1
         case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
         case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 2
-        case_inputs['NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 1
         self.cases.append(case_inputs)
 
     def post(self, show=True):

@@ -81,6 +81,13 @@ TRACER PARAMETERS:
 
 
 #====================================================#
+SEDIMENT PARAMETERS:
+#====================================================#
+  ACTIVATE SUSPENSION                                : no
+  ACTIVATE BEDLOAD                                   : no
+
+
+#====================================================#
 ADVANCED NUMERICAL PARAMETERS:
 #====================================================#
   UNLOCK ADVANCED PARAMETERS                         : no

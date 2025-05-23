@@ -17,7 +17,7 @@ class channel_constriction_1(Study):
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'ACU-SVE'
         case_inputs['MESH PARAMETERS']['NUMBER OF NODES'] = 201
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 3
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 1
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 1
         self.cases.append(case_inputs)
         
         # ROE-SWE / Cardano's roots / Grass formula
@@ -25,7 +25,7 @@ class channel_constriction_1(Study):
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'ROE-SVE'
         case_inputs['MESH PARAMETERS']['NUMBER OF NODES'] = 201
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 1
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 1
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 1
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['UNLOCK ADVANCED PARAMETERS'] = True
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 4
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['VARIABLE WIDTH SCHEME'] = 5
@@ -36,7 +36,7 @@ class channel_constriction_1(Study):
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'HLL-SVE'
         case_inputs['MESH PARAMETERS']['NUMBER OF NODES'] = 201
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 2
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 1
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 1
         self.cases.append(case_inputs)
 
     def post(self, show=True):
@@ -57,7 +57,7 @@ class channel_constriction_1(Study):
             ini = np.loadtxt(file_ini, delimiter=',', skiprows=2)
             res = np.loadtxt(file_fin, delimiter=',', skiprows=2)
 
-            # extract values
+            # extract values # ZB,H,U,L,ZF,QS,TB
             zb0= ini[:, 1]
             h0 = ini[:, 2]
             u0 = ini[:, 3]
@@ -65,8 +65,8 @@ class channel_constriction_1(Study):
             zb= res[:, 1]
             h = res[:, 2]
             u = res[:, 3]
-            z0 = res[:, 4]
-            qs = res[:, 5]
+            z0 = res[:, 5]
+            qs = res[:, 6]
             fr= abs(u)/np.sqrt(9.81*h)
 
             # plot h

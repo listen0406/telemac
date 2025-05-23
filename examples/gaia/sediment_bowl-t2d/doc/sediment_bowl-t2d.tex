@@ -1,0 +1,92 @@
+\chapter{Sediment bowl}
+
+\section{Purpose}
+This testcase allows to study the sedimentation process in a closed domain with
+an initial concentration of non-cohesive sediments (NCO).
+
+\section{Description}
+
+This test case is made by reusing the geometry of the \telemac{2D} Thacker
+example which is recalled below.
+
+\subsection{Geometry, mesh and bathymetry}
+
+The computational domain is a 4~m $\times$ 4~m square.
+A triangular regular mesh is constructed with 19,800 triangular elements and
+10,100 nodes (see Figure~\ref{fig:thacker:Mesh}):
+
+\begin{figure}[H]
+\begin{minipage}[t]{0.45\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/sediment_bowl_mesh.png}
+\end{minipage}
+\begin{minipage}[t]{0.55\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/sediment_bowl_bathy.png}
+\end{minipage}
+\caption{2D-mesh (left) and bathymetry (right) of the Thacker case.}
+\label{fig:thacker:Mesh}
+\end{figure}
+
+\subsection{Initial conditions}
+
+The testcase is in lake at rest configuration.
+The water depth and sediment concentration are initialized  at time $t$ = 0.~s
+according to Table~\ref{tab:sediment_bowl:initial_values}.
+\begin{table}[H]
+  \resizebox{\textwidth}{!}{
+    \begin{tabular}{|c|c|c|}
+      \hline Variable & Initial value & user\_fortran file \\
+      \hline Water depth & 0.25~m & user\_condin\_h.f \\
+      \hline Sediment concentration & 1000~g/l & user\_condin\_trac.f \\
+      \hline
+    \end{tabular}
+  }
+  \caption{List of initial values.}
+  \label{tab:sediment_bowl:initial_values}
+\end{table}
+
+\subsection{Boundary conditions}
+
+The boundaries are solid walls everywhere.
+There is no friction on the solid walls.
+
+\subsection{Physical parameters}
+
+\begin{enumerate}
+\item The molecular viscosity is set as constant and equal to 0~m$^2$/s
+(\telkey{VELOCITY DIFFUSIVITY} = 0.) and no friction is set to the bottom.
+\item The friction law is Strickler's (\telkey{LAW OF BOTTOM FRICTION} = 3)
+with associated coefficient \telkey{FRICTION COEFFICIENT} = 40~m$^{1/3}$/s.
+\end{enumerate}
+
+
+\subsection{Numerical parameters}
+
+For this test case, duration is set to 300~s.
+The test case is solved by a finite element edge-based N-scheme (NERD) to solve
+the velocities advection.
+A test case using finite volumes is also included in but not yet usable because
+of sedimentation issues showcased in this example (see section
+\ref{sec:sediment_bowl:results}).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Results - Sedimentation}
+\label{sec:sediment_bowl:results}
+This test case displays irrealistic sedimentation on the wet/dry interface as
+show cased in figure \ref{fig:sediment_bowl:final_state}.
+\begin{figure}[h!]
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/sediment_bowl_bottom_configuration_vnv_1_time6.png}
+\end{minipage}
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/sediment_bowl_free_surface_configuration_vnv_1_time6.png}
+\end{minipage}
+\caption{Bottom and free surface after 300~s of sedimentation.}
+\label{fig:sediment_bowl:final_state}
+\end{figure}
+
+\section{Conclusion}
+This testcase showcases the usefullness of \telkey{ROUSE PROFILE OPTION}.

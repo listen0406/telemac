@@ -51,6 +51,10 @@
       ! variable_width  : if the channel has variable width
       ! Lx              : channel width
       ! Rh              : channel hydraulic radius
+      ! Rh_approx       : hydraulic radius approximation used
+      !                   for constant width channels:
+      !                   if == 0: Rh = h*B/(B + 2*h)
+      !                   if != 0: Rh = h
       ! ----------------------------------------------------------------
       integer                                 :: nx
       real(kind=dp)                           :: xa
@@ -62,6 +66,7 @@
       real(kind=dp), pointer                  :: Lx (:)
       real(kind=dp), pointer                  :: dLx(:)
       real(kind=dp), pointer                  :: Rh (:)
+      integer                                 :: Rh_approx = 1
 
       ! ----------------------------------------------------------------
       ! temporal discretisation 
@@ -234,14 +239,16 @@
       ! bnd_extrapolation : extrapolation of geometry on ghost cells:
       !                   if = 0: zb, zf, Lx equal to nearest
       !                   if = 1: zb, zf, Lx preserve gradient
-      ! bnd_flusrc      : compute source fluxes in bc
       ! ----------------------------------------------------------------
+      integer                                 :: clhorz
       integer                                 :: clqoru
       integer                                 :: bctype_l
       integer                                 :: bctype_r
+      real(kind=dp)                           :: zsa
       real(kind=dp)                           :: ha
       real(kind=dp)                           :: ua
       real(kind=dp)                           :: qa
+      real(kind=dp)                           :: zsb
       real(kind=dp)                           :: hb
       real(kind=dp)                           :: ub
       real(kind=dp)                           :: qb
@@ -257,8 +264,10 @@
       integer                                 :: nvars_bcr
       character(len=3), dimension(13)         :: vars_bcl
       character(len=3), dimension(13)         :: vars_bcr
-      integer, parameter                      :: bnd_extrapolation = 0
-      integer, parameter                      :: bnd_flusrc = 0
+      integer                                 :: bc_opt
+      integer                                 :: bnd_extrapolation
+      integer                                 :: bnd_flusrc
+      integer                                 :: bnd_highord
 
       ! ----------------------------------------------------------------
       ! tracers
@@ -290,29 +299,28 @@
       real(kind=dp), pointer                  :: nu_t      (:)
 
       ! ----------------------------------------------------------------
-      ! bedload
-      ! ~~~~~~~
+      ! Sediments
+      ! ~~~~~~~~~
+      ! suspension        : activate suspension
       ! bedload           : activate bedload
+      ! exner             : compute evolution of zb (bedload or suspension)
       ! zf_default        : default value for non erodible bed elevation
       ! zf                : non erodible bed elevation
+      !
+      ! bedload
+      ! ~~~~~~~
       ! qsed              : sediment solid flux
       ! taub              : bottom shear stress
       ! taus              : shields number
       ! taus_face         : shields number on cell interfaces
       ! fluqsed_cell      : sum of zb numerical fluxes on a cell
       ! fluqsed_src       : sum of source fluxes for b
-      ! 
-      ! bedload boundary conditions
-      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! bctypeqs_l        : left bedload boundary condition type
       ! bctypeqs_r        : left bedload boundary condition type
       ! qsa               : imposed solid flux on left boundary
       ! qsb               : imposed solid flux on right boundary
       ! Jeqa              : imposed equilibrium slope on left boundary
       ! Jeqb              : imposed equilibrium slope on right boundary
-      ! 
-      ! bedload physical parameters
-      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! bedload_formula   : bedload formula
       ! bedload_coef      : bedload calibration coefficient
       ! porosite          : bed layer porosity
@@ -324,23 +332,33 @@
       ! tau_c             : critical shields for MPM law
       ! smpm_a            : standard MPM coefficient a
       ! smpm_b            : standard MPM coefficient b
+      !
+      ! suspension
+      ! ~~~~~~~~~~
+      ! fluz_susp         : erosion-deposition flux for zb i.e. E-D
+      ! Ceq_susp          : equilibrium concentration
+      ! suspension_formula: formula for Ceq in E-D source term
+      ! suspension_coef   : calibration coefficient for suspension
+      ! ws_susp           : settling velocity
+      ! susp_trac_scheme  : time scheme for tracer erosion-deposition
       ! ----------------------------------------------------------------
+      logical                                 :: suspension
       logical                                 :: bedload
+      logical                                 :: exner
       real(kind=dp), parameter                :: zf_default = -0.1d0
       real(kind=dp), pointer                  :: zf           (:)
+      ! ~~> Bedload parameters
       real(kind=dp), pointer                  :: qsed         (:)
       real(kind=dp), pointer                  :: taub         (:)
       real(kind=dp), pointer                  :: taus         (:)
       real(kind=dp), pointer                  :: fluqsed_cell (:)
       real(kind=dp), pointer                  :: fluqsed_src  (:)
-      ! ~~> Boundary conditions
       integer                                 :: bctypeqs_l
       integer                                 :: bctypeqs_r
       real(kind=dp)                           :: qsa
       real(kind=dp)                           :: qsb
       real(kind=dp)                           :: Jeqa
       real(kind=dp)                           :: Jeqb
-      ! ~~> Physical parameters
       integer                                 :: bedload_formula
       real(kind=dp)                           :: bedload_coef
       real(kind=dp)                           :: porosite
@@ -356,6 +374,14 @@
       real(kind=dp)                           :: tau_c
       real(kind=dp)                           :: smpm_a
       real(kind=dp)                           :: smpm_b
+      ! ~~> Suspension parameters
+      real(kind=dp), pointer                  :: flut_susp    (:)
+      real(kind=dp), pointer                  :: fluz_susp    (:)
+      real(kind=dp), pointer                  :: Ceq_susp     (:)
+      real(kind=dp)                           :: suspension_formula
+      real(kind=dp)                           :: suspension_coef
+      real(kind=dp)                           :: ws_susp
+      integer, parameter                      :: susp_trac_scheme = 1
 
       ! ----------------------------------------------------------------
       ! Advanced numerical parameters
@@ -399,6 +425,7 @@
       real(kind=dp)                           :: A_roe    (3,3)
       real(kind=dp)                           :: D_roe    (3,3)
       ! ~~> Bedload numerical parameters
+      integer                                 :: swe_scheme_opt
       integer                                 :: swe_roots_approx
       integer                                 :: qs_derivatives
       real(kind=dp), parameter                :: qs_derivatives_dh = 1.d-5

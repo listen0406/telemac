@@ -59,6 +59,7 @@ INITIAL CONDITION:
 #====================================================#
 BOUNDARY CONDITIONS:
 #====================================================#
+  ELEVATION OR WATER DEPTH FORMULATION               : 1
   VELOCITY OR FLOWRATE FORMULATION                   : 1
   LEFT BOUNDARY CONDITION                            : 4
   LEFT DEPTH IMPOSED                                 : 0.12
@@ -81,8 +82,9 @@ TRACER PARAMETERS:
 
 
 #====================================================#
-BEDLOAD PARAMETERS:
+SEDIMENT PARAMETERS:
 #====================================================#
+  ACTIVATE SUSPENSION                                : no
   ACTIVATE BEDLOAD                                   : no
 
 

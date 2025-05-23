@@ -35,11 +35,11 @@ class VNV_bedload_dambreak_qs():
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'Grass-exact'
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = Ks
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['BEDLOAD FLUX DERIVATIVES'] = 0
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 1
-        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT DENSITY'] = rhos
-        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT D50'] = d50
-        case_inputs['BEDLOAD PARAMETERS']['GRASS AG'] = grass_ag
-        case_inputs['BEDLOAD PARAMETERS']['GRASS MG'] = grass_mg
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 1
+        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
+        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
+        case_inputs['SEDIMENT PARAMETERS']['GRASS AG'] = grass_ag
+        case_inputs['SEDIMENT PARAMETERS']['GRASS MG'] = grass_mg
         self.cases.append(case_inputs)
         
         # Grass formula / Approx derivatives
@@ -47,11 +47,11 @@ class VNV_bedload_dambreak_qs():
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'Grass-approx'
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = Ks
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['BEDLOAD FLUX DERIVATIVES'] = 4
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 1
-        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT DENSITY'] = rhos
-        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT D50'] = d50
-        case_inputs['BEDLOAD PARAMETERS']['GRASS AG'] = grass_ag
-        case_inputs['BEDLOAD PARAMETERS']['GRASS MG'] = grass_mg
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 1
+        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
+        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
+        case_inputs['SEDIMENT PARAMETERS']['GRASS AG'] = grass_ag
+        case_inputs['SEDIMENT PARAMETERS']['GRASS MG'] = grass_mg
         self.cases.append(case_inputs)
 
         # MPM
@@ -61,11 +61,11 @@ class VNV_bedload_dambreak_qs():
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'MPM-exact'
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = Ks
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['BEDLOAD FLUX DERIVATIVES'] = 0
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 3
-        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT DENSITY'] = rhos
-        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT D50'] = d50
-        case_inputs['BEDLOAD PARAMETERS']['MPM SKIN STRICKLER'] = mpm_skin_Ks
-        case_inputs['BEDLOAD PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 3
+        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
+        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
+        case_inputs['SEDIMENT PARAMETERS']['MPM SKIN STRICKLER'] = mpm_skin_Ks
+        case_inputs['SEDIMENT PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
         self.cases.append(case_inputs)
         
         # MPM formula / Approx derivatives
@@ -73,11 +73,11 @@ class VNV_bedload_dambreak_qs():
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'MPM-approx'
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = Ks
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['BEDLOAD FLUX DERIVATIVES'] = 4
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 3
-        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT DENSITY'] = rhos
-        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT D50'] = d50
-        case_inputs['BEDLOAD PARAMETERS']['MPM SKIN STRICKLER'] = mpm_skin_Ks
-        case_inputs['BEDLOAD PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 3
+        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
+        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
+        case_inputs['SEDIMENT PARAMETERS']['MPM SKIN STRICKLER'] = mpm_skin_Ks
+        case_inputs['SEDIMENT PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
         self.cases.append(case_inputs)
         
         # STANDARD MPM
@@ -87,13 +87,13 @@ class VNV_bedload_dambreak_qs():
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'sMPM-exact'
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = Ks
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['BEDLOAD FLUX DERIVATIVES'] = 0
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 4
-        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT DENSITY'] = rhos
-        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT D50'] = d50
-        case_inputs['BEDLOAD PARAMETERS']['MPM SKIN STRICKLER'] = mpm_skin_Ks
-        case_inputs['BEDLOAD PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
-        case_inputs['BEDLOAD PARAMETERS']['STD MPM COEF A'] = 10.24
-        case_inputs['BEDLOAD PARAMETERS']['STD MPM COEF B'] = 0.7
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 4
+        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
+        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
+        case_inputs['SEDIMENT PARAMETERS']['MPM SKIN STRICKLER'] = mpm_skin_Ks
+        case_inputs['SEDIMENT PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
+        case_inputs['SEDIMENT PARAMETERS']['STD MPM COEF A'] = 10.24
+        case_inputs['SEDIMENT PARAMETERS']['STD MPM COEF B'] = 0.7
         self.cases.append(case_inputs)
         
         # standardized MPM formula / Approx derivatives
@@ -101,13 +101,13 @@ class VNV_bedload_dambreak_qs():
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'sMPM-approx'
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = Ks
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['BEDLOAD FLUX DERIVATIVES'] = 4
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 4
-        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT DENSITY'] = rhos
-        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT D50'] = d50
-        case_inputs['BEDLOAD PARAMETERS']['MPM SKIN STRICKLER'] = mpm_skin_Ks
-        case_inputs['BEDLOAD PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
-        case_inputs['BEDLOAD PARAMETERS']['STD MPM COEF A'] = 10.24
-        case_inputs['BEDLOAD PARAMETERS']['STD MPM COEF B'] = 0.7
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 4
+        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
+        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
+        case_inputs['SEDIMENT PARAMETERS']['MPM SKIN STRICKLER'] = mpm_skin_Ks
+        case_inputs['SEDIMENT PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
+        case_inputs['SEDIMENT PARAMETERS']['STD MPM COEF A'] = 10.24
+        case_inputs['SEDIMENT PARAMETERS']['STD MPM COEF B'] = 0.7
         self.cases.append(case_inputs)
 
         # Van Rijn
@@ -117,9 +117,9 @@ class VNV_bedload_dambreak_qs():
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'VR-exact'
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = Ks
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['BEDLOAD FLUX DERIVATIVES'] = 0
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 9
-        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT DENSITY'] = rhos
-        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT D50'] = d50
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 9
+        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
+        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
         self.cases.append(case_inputs)
 
         # Van Rijn
@@ -129,9 +129,9 @@ class VNV_bedload_dambreak_qs():
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'VR-approx'
         case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = Ks
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['BEDLOAD FLUX DERIVATIVES'] = 1
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 9
-        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT DENSITY'] = rhos
-        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT D50'] = d50
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 9
+        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
+        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
         self.cases.append(case_inputs)
 
 #        # Engelund
@@ -141,9 +141,9 @@ class VNV_bedload_dambreak_qs():
 #        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'EH-exact'
 #        case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = Ks
 #        case_inputs['ADVANCED NUMERICAL PARAMETERS']['BEDLOAD FLUX DERIVATIVES'] = 0
-#        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 8
-#        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT DENSITY'] = rhos
-#        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT D50'] = d50
+#        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 8
+#        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
+#        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
 #        self.cases.append(case_inputs)
 
 #        # Engelund
@@ -153,9 +153,9 @@ class VNV_bedload_dambreak_qs():
 #        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'EH-approx'
 #        case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = Ks
 #        case_inputs['ADVANCED NUMERICAL PARAMETERS']['BEDLOAD FLUX DERIVATIVES'] = 1
-#        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 8
-#        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT DENSITY'] = rhos
-#        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT D50'] = d50
+#        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 8
+#        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
+#        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
 #        self.cases.append(case_inputs)
 
 #        # Lefort
@@ -165,9 +165,9 @@ class VNV_bedload_dambreak_qs():
 #        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'Lefort-approx'
 #        case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = Ks
 #        case_inputs['ADVANCED NUMERICAL PARAMETERS']['BEDLOAD FLUX DERIVATIVES'] = 1
-#        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 5
-#        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT DENSITY'] = rhos
-#        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT D50'] = d50
+#        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 5
+#        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
+#        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
 #        self.cases.append(case_inputs)
 
 #        # Recking 2013
@@ -177,9 +177,9 @@ class VNV_bedload_dambreak_qs():
 #        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'Recking2013-approx'
 #        case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = Ks
 #        case_inputs['ADVANCED NUMERICAL PARAMETERS']['BEDLOAD FLUX DERIVATIVES'] = 1
-#        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 6
-#        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT DENSITY'] = rhos
-#        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT D50'] = d50
+#        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 6
+#        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
+#        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
 #        self.cases.append(case_inputs)
 
 #        # Recking 2015
@@ -189,9 +189,9 @@ class VNV_bedload_dambreak_qs():
 #        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'Recking2015-approx'
 #        case_inputs['PHYSICAL PARAMETERS']['BOTTOM FRICTION COEFFICIENT'] = Ks
 #        case_inputs['ADVANCED NUMERICAL PARAMETERS']['BEDLOAD FLUX DERIVATIVES'] = 1
-#        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 7
-#        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT DENSITY'] = rhos
-#        case_inputs['BEDLOAD PARAMETERS']['SEDIMENT D50'] = d50
+#        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 7
+#        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
+#        case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
 #        self.cases.append(case_inputs)
 
     def vnv_run(self):

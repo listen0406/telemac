@@ -90,7 +90,7 @@ CONTAINS
 !----------------------------------------------------
 ! BAZIN   Chezy(i) en fonction de RH et mb (fixe)
 !----------------------------------------------------
-        chezy = 45._DOUBLE/(1._DOUBLE+cf1/rh1)
+        chezy = 87._DOUBLE  / ( 1._DOUBLE + CF1 / RH1**W12 )
         CALL PUSHCONTROL3B(4)
       CASE DEFAULT
         CALL PUSHCONTROL3B(0)

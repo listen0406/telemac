@@ -61,7 +61,7 @@
 !
       USE BIEF
 !
-      USE DECLARATIONS_TELEMAC2D, ONLY:ENTET
+      USE DECLARATIONS_TELEMAC2D, ONLY:ENTET,EPS_DIV0
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -104,8 +104,8 @@
 !     --------------
       CASE(1)
         DO I = N_START, N_END
-          UNORM = MAX(VRES%R(I),1.D-6)
-          RE = 4.D0*VRES%R(I)*HC%R(I)/VK
+          UNORM = MAX(VRES%R(I),EPS_DIV0)
+          RE = 4.D0*UNORM*HC%R(I)/VK
           INLOG = 6.9D0/RE + (CHESTR%R(I)/(12.D0*HC%R(I)))**1.11D0
           AUX   = -3.6D0*LOG10(INLOG)
           CF%R(I) = 1.D0/AUX**2
@@ -145,7 +145,8 @@
 !     ----------------------
       CASE(6)
         DO I = N_START, N_END
-          RE = 4.D0*VRES%R(I)*HC%R(I)/VK
+          UNORM = MAX(VRES%R(I),EPS_DIV0)
+          RE = 4.D0*UNORM*HC%R(I)/VK
 !         INITIAL GUESS (HAALAND)
           CF%R(I) = 1.D0
           OLDCF = 6.9D0/RE + (CHESTR%R(I)/(12.D0*HC%R(I)))**1.11D0

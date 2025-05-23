@@ -32,17 +32,21 @@
 
 
       ! ****************************************************************
-      subroutine init_fluxes_bedload()
+      subroutine init_fluxes_exner()
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! Initialisation of fluxes
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      use module_data, only: fluqsed_cell, fluqsed_src
+      use module_data, only: fluqsed_cell, fluqsed_src, &
+     &                       fluz_susp, flut_susp, Ceq_susp
       implicit none
       integer                :: i
       ! ----------------------------------------------------------------
       do i=1,nx
         fluqsed_cell(i) = 0d0
         fluqsed_src(i)  = 0d0
+        fluz_susp(i)    = 0d0
+        flut_susp(i)    = 0d0
+        Ceq_susp(i)     = 0d0
       enddo
       ! ----------------------------------------------------------------
       return
@@ -62,7 +66,7 @@
     &                        diffusion_t, nu_t, &
     &                        fluh_cell, fluh_src, &
     &                        fluq_cell, fluq_src, &
-    &                        flut_cell, &
+    &                        flut_cell, flut_src, &
     &                        corr_bp, corr_bm, &
     &                        corr_hp, corr_hm, &
     &                        corr_up, corr_um, &
@@ -245,6 +249,12 @@
             flut_cell(i,k)   = flut_cell(i,k)   + ft
             flut_cell(i+1,k) = flut_cell(i+1,k) - ft
 
+            ! width source term
+            if (variable_width.eqv..True.) then
+              flut_src(i,k)   = flut_src(i,k)   + fhg_src*tg
+              flut_src(i+1,k) = flut_src(i+1,k) + fhd_src*td
+            endif
+
             ! diffusion flux
             if (diffusion_t.eqv..True.) then
               ft_diff = 0.5d0*(hg+hd)*nu_t(k)*(t(i+1,k)-t(i,k))/dx(i)
@@ -268,7 +278,6 @@
       ! ****************************************************************
       ! ****************************************************************
       !                 NUMERICAL SWE FLUXES COMPUTATION
-      !                      (FOR COUPLED SCHEMES)
       ! ****************************************************************
       ! ****************************************************************
       ! ****************************************************************
@@ -278,12 +287,14 @@
 
 
       !*****************************************************************
-      subroutine flux_sve(f1g, f1d, f2g, f2d, f3g, f3d, &
-     &                    i, hg, hd, ug, ud, zg, zd, qsg, qsd)
+      subroutine flux_sve(f1g, f1d, f2g, f2d, f3g, f3d, i, &
+     &                    hg, hd, ug, ud, zg, zd, qsg, qsd)
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! Flux selector : return the flux depending on the selected method
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      use module_data, only: method
+      use module_data, only: method, swe_scheme_opt
+      use module_fluxes_sv, only: flux_roe, flux_hll, flux_acu_sw, &
+     &                            flux_cin
       implicit none
       real(kind=dp), intent(inout)     :: f1g, f1d ! Flux h
       real(kind=dp), intent(inout)     :: f2g, f2d ! Flux q
@@ -292,30 +303,110 @@
       real(kind=dp), intent(in)        :: qsg, qsd
       integer,       intent(in)        :: i
       ! ----------------------------------------------------------------
-      ! Roe SWE
-      ! *******
-      if (method.eq.1) then
-        call flux_roe_swe(f1g, f1d, f2g, f2d, f3g, f3d, &
-     &    i, hg, hd, ug, ud, zg, zd, qsg, qsd)
-      ! HLL SWE
-      ! *******
-      elseif (method.eq.2) then
-        call flux_hll(f1g, f2g, f3g, &
-     &    i, hg, hd, ug, ud, zg, zd, qsg, qsd)
-        f1d = f1g
-        f2d = f2g
-        f3d = f3g
-      ! ACU SWE
-      ! *******
-      elseif (method.eq.3) then
-        call flux_acu(f1g, f1d, f2g, f2d, f3g, f3d, &
-     &    i, hg, hd, ug, ud, zg, zd, qsg, qsd)
-      else
-        write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-        write(*,*) ' Unknown BEDLOAD COUPLED SCHEME             '
-        write(*,*) ' Stop.                                      '
-        write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
-        stop
+      ! Coupled schemes
+      ! ----------------------------------------------------------------
+      if (swe_scheme_opt.eq.0) then
+        ! *******
+        ! Roe SVE
+        ! *******
+        if (method.eq.1) then
+          call flux_roe_swe(f1g, f1d, f2g, f2d, f3g, f3d, i, &
+     &                      hg, hd, ug, ud, zg, zd, qsg, qsd)
+        ! *******
+        ! HLL SVE
+        ! *******
+        elseif (method.eq.2) then
+          call flux_hll_sve(f1g, f2g, f3g, i, &
+     &                      hg, hd, ug, ud, zg, zd, qsg, qsd)
+          f1d = f1g
+          f2d = f2g
+          f3d = f3g
+        ! *******
+        ! ACU SVE
+        ! *******
+        elseif (method.eq.3) then
+          call flux_acu_sve(f1g, f1d, f2g, f2d, f3g, f3d, i, &
+     &                      hg, hd, ug, ud, zg, zd, qsg, qsd)
+        else
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          write(*,*) ' Unknown BEDLOAD COUPLED SCHEME             '
+          write(*,*) ' Stop.                                      '
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          stop
+        endif
+      ! ----------------------------------------------------------------
+      ! De-coupled schemes
+      ! ----------------------------------------------------------------
+      elseif (swe_scheme_opt.ne.0) then
+        ! 
+        ! HYDRO FLUXES (SAINT-VENANT ONLY)
+        ! 
+        ! ******
+        ! Roe SV 
+        ! ******
+        if (method.eq.1) then
+          call flux_roe(f1g, f1d, f2g, f2d, ug, ud, hg, hd)
+        ! ******
+        ! HLL SV
+        ! ******
+        elseif (method.eq.2) then
+          call flux_hll(f1g, f2g, ug, ud, hg, hd)
+          f1d = f1g
+          f2d = f2g
+        ! ******
+        ! ACU SV
+        ! ******
+        elseif (method.eq.3) then
+          call flux_acu_sw(f1g, f2g, f2d, ug, ud, hg, hd, zg, zd)
+          f1d = f1g
+        ! **********
+        ! Kinetic SV
+        ! **********
+        elseif (method.eq.4) then
+          call flux_cin(f1g, f2g, ug, ud, hg, hd)
+          f1d = f1g
+        else
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          write(*,*) ' Unknown ADVECTION SCHEME                   '
+          write(*,*) ' Stop.                                      '
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          stop
+        endif
+        ! 
+        ! BEDLOAD FLUXES (EXNER ONLY)
+        ! 
+        ! ********
+        ! Centered
+        ! ********
+        if (swe_scheme_opt.eq.1) then
+          call flux_bedload_centered(f3d, qsg, qsd)
+          f3g = f3d
+        ! *********************
+        ! Upwind (with c=dq/dz)
+        ! *********************
+        elseif (swe_scheme_opt.eq.2) then
+          call flux_bedload_upwind(f3d, qsg, qsd, zg, zd)
+          f3g = f3d
+        ! ********************
+        ! Upwind (with Froude)
+        ! ********************
+        elseif (swe_scheme_opt.eq.3) then
+          call flux_bedload_upwind_fr(f3d, qsg, qsd, ug, ud, hg, hd)
+          f3g = f3d
+        ! *********
+        ! HLL Exner
+        ! *********
+        elseif (swe_scheme_opt.eq.4) then
+          call flux_bedload_hll(f3g, i, qsg, qsd, ug, ud, &
+       &                        hg, hd, zg, zd)
+          f3d = f3g
+        else
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          write(*,*) ' Unknown BEDLOAD SCHEME OPTION              '
+          write(*,*) ' Stop.                                      '
+          write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
+          stop
+        endif
       endif
       ! ----------------------------------------------------------------
       return
@@ -326,7 +417,7 @@
 
 
       !*****************************************************************
-      subroutine flux_hll(fh, fq, fqs, i, &
+      subroutine flux_hll_sve(fh, fq, fqs, i, &
      &  hg, hd, ug, ud, zg, zd, qsedg, qsedd)
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! HLL-SWE scheme 
@@ -384,7 +475,7 @@
 
 
       !*****************************************************************
-      subroutine flux_acu(fhg, fhd, fqg, fqd, fqsg, fqsd, i, &
+      subroutine flux_acu_sve(fhg, fhd, fqg, fqd, fqsg, fqsd, i, &
      &  hg, hd, ug, ud, zg, zd, qsedg, qsedd)
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! ACU-SWE intermediate states
@@ -1187,6 +1278,251 @@
           fluqsed_lim(i) = 0d0
         endif
       enddo
+      ! ----------------------------------------------------------------
+      return
+      end subroutine
+      !*****************************************************************
+
+      
+      
+      
+      ! ****************************************************************
+      ! ****************************************************************
+      ! ****************************************************************
+      ! ****************************************************************
+      !               NUMERICAL BEDLOAD FLUXES COMPUTATION
+      !                       (DE-COUPLED SCHEMES)
+      ! ****************************************************************
+      ! ****************************************************************
+      ! ****************************************************************
+      ! ****************************************************************
+
+      
+      
+      
+      !*****************************************************************
+      subroutine flux_bedload_centered(fqsed, qsg, qsd)
+      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      ! Exner centered scheme
+      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      implicit none
+      real(kind=dp), intent(inout)     :: fqsed
+      real(kind=dp), intent(in)        :: qsg, qsd
+      ! ----------------------------------------------------------------
+      fqsed = 0.5d0*(qsg + qsd)
+      ! ----------------------------------------------------------------
+      return
+      end subroutine
+      !*****************************************************************
+      
+
+
+      
+      !*****************************************************************
+      subroutine flux_bedload_upwind(fqsed, qsg, qsd, zg, zd)
+      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      ! Exner Upwind scheme
+      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      implicit none
+      real(kind=dp), intent(inout)     :: fqsed
+      real(kind=dp), intent(in)        :: qsg, qsd, zg, zd
+      real(kind=dp)                    :: cc
+      ! ----------------------------------------------------------------
+      ! dry state correction
+      cc = (qsd-qsg)/max(zd-zg, eps_num)
+      ! Upwind flux
+      if (cc >= 1.d0) then
+        fqsed = qsg
+      else
+        fqsed = qsd
+      endif
+      ! ----------------------------------------------------------------
+      return
+      end subroutine
+      !*****************************************************************
+
+
+
+
+      !*****************************************************************
+      subroutine flux_bedload_upwind_fr(fqsed, qsg, qsd, ug, ud, hg, hd)
+      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      ! Exner Upwind scheme (Froude)
+      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      implicit none
+      real(kind=dp), intent(inout)     :: fqsed
+      real(kind=dp), intent(in)        :: qsg, qsd
+      real(kind=dp), intent(in)        :: ug, ud, hg, hd
+      real(kind=dp)                    :: hge, hde, hc, uc, cc, Fr
+      ! ----------------------------------------------------------------
+      ! dry state correction
+      hge = max(eps, hg)
+      hde = max(eps, hd)
+      ! Roe states and Froude number at interfaces: 
+      !hc = sqrt(hge*hde)
+      hc = (hge + hde)/2.d0
+      uc = (dsqrt(hd)*ud+dsqrt(hg)*ug)/(dsqrt(hge)+dsqrt(hde))
+      cc = dsqrt(g*hc)
+      Fr = uc/cc
+      ! Upwind flux
+      if (Fr <= 1.d0) then
+        !fqsed = qsd  ! PU notes 2017
+        fqsed = qsg  ! Courlis
+      else
+        !fqsed = qsg  ! PU notes 2017
+        fqsed = qsd  ! Courlis
+      endif
+      ! ----------------------------------------------------------------
+      return
+      end subroutine
+      !*****************************************************************
+
+
+
+
+      !*****************************************************************
+      subroutine flux_bedload_acu(fqsedg, fqsedd, i, &
+     &                            qsg, qsd, ug, ud, hg, hd)
+      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      ! Exner ACU scheme
+      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      implicit none
+      real(kind=dp), intent(inout)     :: fqsedg, fqsedd
+      real(kind=dp), intent(in)        :: qsg, qsd
+      real(kind=dp), intent(in)        :: ug, ud, hg, hd
+      integer,       intent(in)        :: i
+      real(kind=dp)                    :: c1, c2, cc
+      real(kind=dp)                    :: lambg(3)
+      real(kind=dp)                    :: lambd(3)
+      ! ----------------------------------------------------------------
+      ! SWE wave speeds : retaining l1 and l2 for Exner
+      call sve_waves(i,   hg, ug, lambg, 0)
+      call sve_waves(i+1, hd, ud, lambd, 0)
+      c1 = min(lambg(1), lambd(1))
+      c2 = max(lambg(2), lambd(2))
+      ! ----------------------------------------------------------------
+      ! Centered flux version
+      ! ~~~~~~~~~~~~~~~~~~~~~
+      !if ((c1.eq.0.d0).and.(c2.eq.0.d0)) then
+      !  cc = 0.d0
+      !else
+      !  cc = (c2**2.d0 - c1**2.d0)/(c2**2.d0 + c1**2.d0)
+      !endif
+      !fqsedg = 0.5d0*(qsg + qsd) - 0.5d0*cc*(qsd - qsg)
+      !fqsedg = fqsedd
+      ! ----------------------------------------------------------------
+      ! ACU version
+      ! ~~~~~~~~~~~
+      cc = c2**2.d0 + c1**2.d0
+      fqsedg = qsg + (c1**2/cc)*(qsd - qsg)
+      fqsedd = qsd - (c2**2/cc)*(qsd - qsg)
+      ! ----------------------------------------------------------------
+      return
+      end subroutine
+      !*****************************************************************
+
+
+
+
+      !*****************************************************************
+      subroutine flux_bedload_hll(fqs, i, qsg, qsd, ug, ud, hg, hd, zg, zd)
+      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      ! Exner HLL flux 
+      ! with lambda1 and lambda2 of the SVE system
+      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      implicit none
+      real(kind=dp), intent(inout)     :: fqs
+      real(kind=dp), intent(in)        :: qsg, qsd
+      real(kind=dp), intent(in)        :: ug, ud, hg, hd, zg, zd
+      integer,       intent(in)        :: i
+      real(kind=dp)                    :: c1, c2
+      real(kind=dp)                    :: lambg(3)
+      real(kind=dp)                    :: lambd(3)
+      ! ----------------------------------------------------------------
+      ! SWE wave speeds : retaining l1 and l2 for Exner
+      call sve_waves(i,   hg, ug, lambg, 0)
+      call sve_waves(i+1, hd, ud, lambd, 0)
+      c1 = min(lambg(1), lambd(1))
+      c2 = max(lambg(2), lambd(2))
+      ! ----------------------------------------------------------------
+      if (c1.ge.0d0) then
+        fqs = qsg
+      elseif ((c1.lt.0d0).and.(0d0.lt.c2)) then
+        fqs = (c2*qsg -c1*qsd)/(c2-c1) + &
+     &         c1*c2*(zd - zg)/(c2-c1)
+      else
+        fqs = qsd
+      endif
+      ! ----------------------------------------------------------------
+      return
+      end subroutine
+      !*****************************************************************
+
+
+
+
+      !*****************************************************************
+      subroutine flux_bedload_ung_2017(fqsed1, fqsed2, qsg, qsd, &
+     &                                 ug , ud , hg , hd, &
+     &                                 ug2, ud2, hg2, hd2)
+      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      ! P. Ung (2017) scheme: upwind with Fr when Fluvial/Fluvial or
+      ! torrential/torrential and centered when Fluvial/Torrential
+      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      implicit none
+      real(kind=dp), intent(inout)     :: fqsed1, fqsed2
+      real(kind=dp), intent(in)        :: qsg, qsd
+      real(kind=dp), intent(in)        :: ug, ud, hg, hd
+      real(kind=dp), intent(in)        :: ug2, ud2, hg2, hd2
+      real(kind=dp)                    :: hge, hde, hge2, hde2
+      real(kind=dp)                    :: hc, uc
+      real(kind=dp)                    :: fr1, fr2, fr3
+      ! ----------------------------------------------------------------
+      !       Ii-1  Ii  Ii+1
+      !       fr1  fr2  fr3
+      !   +----+----+----+----+  stencil
+      !     hg2  hg   hd  hd2 
+      ! ----------------------------------------------------------------
+      hge = max(eps, hg)
+      hde = max(eps, hd)
+      hge2 = max(eps, hg2)
+      hde2 = max(eps, hd2)
+      ! Froude at interface i-1/2
+      hc = (hge2 + hge)/2.d0
+      uc = (dsqrt(hg)*ug+dsqrt(hg2)*ug2)/(dsqrt(hge2)+dsqrt(hge))
+      fr1 = uc/dsqrt(g*hc)
+      ! Froude at interface i+1/2
+      hc = (hge + hde)/2.d0
+      uc = (dsqrt(hd)*ud+dsqrt(hg)*ug)/(dsqrt(hge)+dsqrt(hde))
+      fr2 = uc/dsqrt(g*hc)
+      ! Froude at interface i+3/2
+      hc = (hde + hde2)/2.d0
+      uc = (dsqrt(hd2)*ud2+dsqrt(hd)*ud)/(dsqrt(hde)+dsqrt(hde2))
+      fr3 = uc/dsqrt(g*hc)
+      ! flux i+1/2 left
+      if ((fr1.lt.1.d0).and.(fr2.lt.1.d0)) then
+        !fqsed1 = qsd ! PU notes 2017
+        fqsed1 = qsg ! Courlis
+      elseif ((fr1.ge.1.d0).and.(fr2.ge.1.d0)) then
+        !fqsed1 = qsg ! PU notes 2017
+        fqsed1 = qsd ! Courlis
+      elseif ((fr1.lt.1.d0).and.(fr2.ge.1.d0)) then
+        fqsed1 = 0.5d0*qsd
+      elseif ((fr1.ge.1.d0).and.(fr2.lt.1.d0)) then
+        fqsed1 = 0.d0
+      endif
+      ! flux i+1/2 right
+      if ((fr2.lt.1.d0).and.(fr3.lt.1.d0)) then
+        !fqsed2 = qsd ! PU notes 2017
+        fqsed2 = qsg ! Courlis
+      elseif ((fr2.ge.1.d0).and.(fr3.ge.1.d0)) then
+        !fqsed2 = qsg ! PU notes 2017
+        fqsed2 = qsd ! Courlis
+      elseif ((fr2.lt.1.d0).and.(fr3.ge.1.d0)) then
+        fqsed2 = 0.5d0*qsg
+      elseif ((fr2.ge.1.d0).and.(fr3.lt.1.d0)) then
+        fqsed2 = 0.d0
+      endif
       ! ----------------------------------------------------------------
       return
       end subroutine

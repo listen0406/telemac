@@ -17,7 +17,7 @@ class bedload_bumpsub_2(Study):
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'ROE-SVE'
         case_inputs['MESH PARAMETERS']['NUMBER OF NODES'] = 201
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 1
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 1
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 1
         case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
         case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 2
         self.cases.append(case_inputs)
@@ -27,7 +27,7 @@ class bedload_bumpsub_2(Study):
         case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'HLL-SVE'
         case_inputs['MESH PARAMETERS']['NUMBER OF NODES'] = 201
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = 2
-        case_inputs['BEDLOAD PARAMETERS']['BEDLOAD FORMULA'] = 1
+        case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 1
         case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
         case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 2
         self.cases.append(case_inputs)

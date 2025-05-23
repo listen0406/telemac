@@ -70,8 +70,9 @@ TRACER PARAMETERS:
 
 
 #====================================================#
-BEDLOAD PARAMETERS:
+SEDIMENT PARAMETERS:
 #====================================================#
+  ACTIVATE SUSPENSION                                : no
   ACTIVATE BEDLOAD                                   : no
 
 

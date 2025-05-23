@@ -1,0 +1,71 @@
+\chapter{Canal with imposed sediment concentration inflow}
+
+\section{Description}
+This example displays how to impose a time-dependent sediment concentration 
+at boundary (here upstream).
+
+The chosen configuration is the same as the \telemac{3D} example canal.
+This is a straight channel 500~m long and 100~m wide
+with a flat horizontal bottom without slope.
+
+\subsection{Initial and boundary conditions}
+
+The computation is initialised with a constant elevation equal to
+0.5 m and no velocity.
+
+The boundary conditions are:
+\begin{itemize}
+\item For the solid walls, a slip condition on channel banks is used for the
+velocities,
+\item On the bottom, Nikuradze law with friction coefficient equal to
+0.2~m is prescribed,
+\item Upstream a time dependent flowrate is prescribed.
+\item Downstream the elevation is also prescribed but by giving a
+stage-discharge curve $Z = f(Q)$.
+\end{itemize}
+
+\subsection{Mesh and numerical parameters}
+\bigskip
+The mesh (Figure \ref{gaia:sediment-canal:fig:meshH})
+is made of 551 triangular elements (319 nodes).
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/Mesh.png}
+ \caption{Horizontal mesh.}
+ \label{gaia:sediment-canal:fig:meshH}
+\end{figure}
+
+The time step is 0.1~s for a simulated period of 3,600~s.
+
+\section{Results}
+
+In Figure \ref{gaia:sediment-canal:fig:concentration-flow}, we showcase the flow 
+of concentration across the canal:
+
+\begin{figure}[!htbp]
+\begin{minipage}[t]{0.9\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/conc_step_1.png}
+\end{minipage}
+\begin{minipage}[t]{0.9\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/conc_step_15.png}
+\end{minipage}
+\begin{minipage}[t]{0.9\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/conc_step_30.png}
+\end{minipage}
+\begin{minipage}[t]{0.9\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/conc_step_45.png}
+\end{minipage}
+ \caption{Sediment repartition after 60~s, 900~s, 1,800~s, 2,700~s
+(from top to bottom)}
+ \label{gaia:sediment-canal:fig:concentration-flow}
+\end{figure}
+ 
+\section{Conclusion}
+
+This example showcases how to set a time-dependent concentration boundary 
+condition at the inflow.
