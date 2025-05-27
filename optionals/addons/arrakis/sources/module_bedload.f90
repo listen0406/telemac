@@ -47,6 +47,10 @@
       real(kind=dp)                    :: b, rb
       ! ----------------------------------------------------------------
       ! loop on FV cells
+      !$OMP parallel do default(none) &
+      !$OMP private(b, rb) &
+      !$OMP shared(qsed, h, u, Lx, zb, zf, fric, eps_b, eps_b_damping, &
+      !$OMP        bedload_coef, porosite)
       do i=0,nx+1
         ! solid flux computation
         qsed(i) = qs(h(i), u(i), Lx(i), 0d0, fric(i))
@@ -63,6 +67,7 @@
         ! qsed = xi*qs with xi = 1/(1-p)
         qsed(i) = bedload_coef*qsed(i)/(1.d0 - porosite)
       enddo
+      !$OMP end parallel do
       ! ----------------------------------------------------------------
       return
       end subroutine

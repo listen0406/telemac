@@ -94,6 +94,13 @@ plot_arrakis.py <my_case>.yml -b
 
 ## Compilation options:
 
+* compile the code in release mode : 
+```
+make clean
+cmake -DCMAKE_BUILD_TYPE=Release ..
+make
+```
+
 * compile the code in debug mode : 
 ```
 make clean
@@ -108,10 +115,10 @@ cmake -DCMAKE_BUILD_TYPE=Optim ..
 make
 ```
 
-* compile the code in release mode : 
+* compile the code in profiling mode : 
 ```
 make clean
-cmake -DCMAKE_BUILD_TYPE= ..
+cmake -DCMAKE_BUILD_TYPE=Profiling ..
 make
 ```
 

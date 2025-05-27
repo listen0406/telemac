@@ -47,6 +47,10 @@
       integer                          :: i
       integer, parameter               :: tau_scheme = 1
       ! ----------------------------------------------------------------
+      !$OMP parallel do default(none) &
+      !$OMP private(qsed, taus, fr, tau0, taup, taum) &
+      !$OMP shared(suspension_formula, Ceq_susp, h, u, Lx, fric, &
+      !$OMP        tau_adim, porosite, rhos)
       do i=1,nx
         ! ********************
         ! compute shear stress
@@ -101,6 +105,7 @@
           stop
         endif
       enddo
+      !$OMP end parallel do
       ! ----------------------------------------------------------------
       end subroutine
       !*****************************************************************

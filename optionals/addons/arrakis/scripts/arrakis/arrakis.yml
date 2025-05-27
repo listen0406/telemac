@@ -13,6 +13,7 @@ TIME PARAMETERS:
   TIME STEP                                          : 1.
   VARIABLE TIME STEP                                 : yes
   CFL NUMBER                                         : 0.9
+  PARALLEL EXECUTION                                 : yes
 
 #====================================================#
 OUTPUT PARAMETERS:
@@ -127,6 +128,9 @@ SEDIMENT PARAMETERS:
   MPM CRITICAL SHIELDS                               : 0.047
   STD MPM COEF A                                     : 10.24
   STD MPM COEF B                                     : 0.7
+  SLOPE DIFFUSION                                    : no
+  SLOPE DIFFUSION COEFFICIENT                        : 1.E-2
+  SLOPE CRITICAL THRESHOLD                           : 1.
 
 
 #====================================================#

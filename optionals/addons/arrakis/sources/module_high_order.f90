@@ -301,11 +301,16 @@
       real(kind=dp)                :: gradf, dx
       ! ----------------------------------------------------------------
       ! loop on cell interfaces
+      !$OMP parallel do default(none) &
+      !$OMP private(gradf) &
+      !$OMP shared(x, corr_fp, corr_fm, f, ilim)
       do i=1,nx
         gradf = gradient(i, f, ilim)
         corr_fp(i) = +0.5d0*(x(i+1) - x(i))*gradf
         corr_fm(i) = -0.5d0*(x(i) - x(i-1))*gradf
       enddo
+      !$OMP end parallel do
+      ! ----------------------------------------------------------------
       ! addapted reconstructions on boundary edges
       ! (displaced gradients evaluations)
       if (bnd_highord.eq.1) then
@@ -416,6 +421,9 @@
       real(kind=dp)                :: rif, ff, dfp
       ! ----------------------------------------------------------------
       ! loop on cell interfaces
+      !$OMP parallel do default(none) &
+      !$OMP private(dfp, rif, ff) &
+      !$OMP shared(corr_fp, corr_fm, f, ilim)
       do i=1,nx
         dfp = f(i+1)-f(i)
         if (abs(dfp).lt.eps_num) then
@@ -428,6 +436,8 @@
           corr_fm(i) = -0.5d0*dfp*ff
         endif
       enddo
+      !$OMP end parallel do
+      ! ----------------------------------------------------------------
       ! addapted reconstructions on boundary edges
       ! (displaced gradients evaluations)
       if (bnd_highord.eq.1) then
@@ -490,6 +500,9 @@
       am = 1.d0 - kappa
       ap = 1.d0 + kappa
       ! loop on cell interfaces
+      !$OMP parallel do default(none) &
+      !$OMP private(dfp, dfm, ff) &
+      !$OMP shared(corr_fp, corr_fm, f, ilim, am, ap)
       do i=1,nx
         dfp = (f(i+1)-f(i))
         dfm = (f(i)-f(i-1))
@@ -502,6 +515,8 @@
           corr_fm(i) = -0.25d0*ff*(am*dfp + ap*dfm)
         endif
       enddo
+      !$OMP end parallel do
+      ! ----------------------------------------------------------------
       ! addapted reconstructions on boundary edges
       ! (displaced gradients evaluations)
       if (bnd_highord.eq.1) then
@@ -646,6 +661,11 @@
       integer                         :: i
       ! ----------------------------------------------------------------
       ! corr_fp
+      ! ~~~~~~~
+      !$OMP parallel do default(none) &
+      !$OMP private(f1, f2, f3, f4, f5, usum, fg, &
+      !$OMP         s1, s2, s3, a1, a2, a3, w1, w2, w3) &
+      !$OMP shared(corr_fp, f, td, uq, us, ss, cs, ut, os, nx)
       do i=0,nx+1
         ! constant extrapolation on ghost cells
         f1 = f(max(i-2,0))
@@ -667,7 +687,14 @@
         fg = w1*(ut*f1-ss*f2+os*f3)+w2*(-us*f2+cs*f3+ut*f4)+w3*(ut*f3+cs*f4-us*f5)
         corr_fp(i) = fg-f(i)
       enddo
+      !$OMP end parallel do
+      ! ----------------------------------------------------------------
       ! corr_fm
+      ! ~~~~~~~
+      !$OMP parallel do default(none) &
+      !$OMP private(f1, f2, f3, f4, f5, usum, fd, &
+      !$OMP         s1, s2, s3, a1, a2, a3, w1, w2, w3) &
+      !$OMP shared(corr_fm, f, td, uq, us, ss, cs, ut, os, nx)
       do i=-1,nx
         ! constant extrapolation on ghost cells
         f1 = f(min(i+3,nx+1))

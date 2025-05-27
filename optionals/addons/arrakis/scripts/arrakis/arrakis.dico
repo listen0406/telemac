@@ -21,6 +21,9 @@ TIME PARAMETERS:
   
   CFL NUMBER [float]                                 : 0.9
 
+  PARALLEL EXECUTION                                 : yes
+  Run in parallel mode with OpenMP
+
 
 #====================================================#
 OUTPUT PARAMETERS:
@@ -299,6 +302,9 @@ SEDIMENT PARAMETERS:
   STD MPM COEF A [float]                             : 10.24
   STD MPM COEF B [float]                             : 0.7
 
+  SLOPE DIFFUSION                                    : no
+  SLOPE DIFFUSION COEFFICIENT                        : 1.E-6
+  SLOPE CRITICAL THRESHOLD                           : 0.01
 
 #====================================================#
 ADVANCED NUMERICAL PARAMETERS:

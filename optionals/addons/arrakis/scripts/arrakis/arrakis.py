@@ -68,7 +68,7 @@ def update_dico(default_dict, custom_dict):
 
 # Run functions
 # ~~~~~~~~~~~~~
-def run_arrakis(case_dict, profiling=True):
+def run_arrakis(case_dict, omp_num_threads=4, profiling=True):
     """
     Run ARRAKIS
     """
@@ -88,7 +88,8 @@ def run_arrakis(case_dict, profiling=True):
 
     # run ARRAKIS
     time_ini = time.time()
-    os.system(os.path.join(BIN_DIR, "ARRAKIS"))
+    os.system("OMP_NUM_THREADS={} ".format(omp_num_threads)
+             +os.path.join(BIN_DIR, "ARRAKIS"))
     time_fin = time.time()
 
     if profiling:
@@ -105,6 +106,8 @@ if __name__ == '__main__':
                         action="store_true", help='run arrakis')
     parser.add_argument('-c', '--clean', default=False,
                         action="store_true", help='clean RESU dir')
+    parser.add_argument('-nc', '--ncsize', type=int, default=4,
+                        help='number of OpenMP threads (default: 4)')
 
     ARGS = parser.parse_args()
     NO_ARGS = bool(ARGS.run is False and ARGS.clean is False)
@@ -114,7 +117,7 @@ if __name__ == '__main__':
 
     # run ARRAKIS
     if NO_ARGS or ARGS.run:
-        run_arrakis(CASE_DICT)
+        run_arrakis(CASE_DICT, omp_num_threads=ARGS.ncsize)
 
     # post processing
     if ARGS.clean:

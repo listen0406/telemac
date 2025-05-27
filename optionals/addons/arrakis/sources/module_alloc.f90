@@ -54,42 +54,48 @@
       use module_data, only: nx, h, u, q, t, ht, &
      &                       ntrac, ordre, &
      &                       aux1, aux2, fric, &
-     &                       fluh_cell, fluh_src, &
-     &                       fluq_cell, fluq_src, &
-     &                       flut_cell, flut_src, & 
+     &                       fluh_l, fluh_src_l, fluh_r, fluh_src_r, &
+     &                       fluq_l, fluq_src_l, fluq_r, fluq_src_r, &
+     &                       flut_l, flut_src_l, flut_r, flut_src_r, &
      &                       corr_bp, corr_bm, &
      &                       corr_hp, corr_hm, &
      &                       corr_up, corr_um, &
      &                       corr_tp, corr_tm, &
-     &                       exner, qsed, &
-     &                       fluqsed_cell, fluqsed_src, &
+     &                       exner, qsed, fluqsed_l, fluqsed_r, &
+     &                       fluqsed_src_l, fluqsed_src_r, &
      &                       taub, taus, &
      &                       fluz_susp, flut_susp, Ceq_susp
       implicit none
       ! ----------------------------------------------------------------
       ! main variables
       ! ----------------------------------------------------------------
-      allocate(h            (0:nx+1))
-      allocate(u            (0:nx+1))
-      allocate(q            (0:nx+1))
-      allocate(fluh_cell    (1:nx))
-      allocate(fluq_cell    (1:nx))
-      allocate(fluh_src     (1:nx))
-      allocate(fluq_src     (1:nx))
-      allocate(fric         (0:nx+1))
+      allocate(h          (0:nx+1))
+      allocate(u          (0:nx+1))
+      allocate(q          (0:nx+1))
+      allocate(fluh_l     (0:nx))
+      allocate(fluh_r     (0:nx))
+      allocate(fluq_l     (0:nx))
+      allocate(fluq_r     (0:nx))
+      allocate(fluh_src_l (0:nx))
+      allocate(fluh_src_r (0:nx))
+      allocate(fluq_src_l (0:nx))
+      allocate(fluq_src_r (0:nx))
+      allocate(fric       (0:nx+1))
       ! ----------------------------------------------------------------
       ! auxiliary arrays
       ! ----------------------------------------------------------------
-      allocate(aux1         (0:nx+1))
-      allocate(aux2         (0:nx+1))
+      allocate(aux1       (0:nx+1))
+      allocate(aux2       (0:nx+1))
       ! ----------------------------------------------------------------
       ! tracers
       ! ----------------------------------------------------------------
       if (ntrac.gt.0) then
         allocate(t          (0:nx+1,ntrac))
         allocate(ht         (0:nx+1,ntrac))
-        allocate(flut_cell  (1:nx,ntrac))
-        allocate(flut_src   (1:nx,ntrac))
+        allocate(flut_l     (0:nx,ntrac))
+        allocate(flut_r     (0:nx,ntrac))
+        allocate(flut_src_l (0:nx,ntrac))
+        allocate(flut_src_r (0:nx,ntrac))
       endif
       ! ----------------------------------------------------------------
       ! hydro second order
@@ -113,8 +119,10 @@
         allocate(qsed         (0:nx+1))
         allocate(taub         (0:nx+1))
         allocate(taus         (0:nx+1))
-        allocate(fluqsed_cell (1:nx))
-        allocate(fluqsed_src  (1:nx))
+        allocate(fluqsed_l    (0:nx))
+        allocate(fluqsed_r    (0:nx))
+        allocate(fluqsed_src_l(0:nx))
+        allocate(fluqsed_src_r(0:nx))
         allocate(fluz_susp    (1:nx))
         allocate(flut_susp    (1:nx))
         allocate(Ceq_susp     (1:nx))
@@ -135,15 +143,15 @@
       use module_data, only: x, ci, dx, zb, h, u, q, t, ht, &
      &                       ntrac, ordre, &
      &                       aux1, aux2, fric, &
-     &                       fluh_cell, fluh_src, &
-     &                       fluq_cell, fluq_src, &
-     &                       flut_cell, flut_src, & 
+     &                       fluh_l, fluh_src_l, fluh_r, fluh_src_r, &
+     &                       fluq_l, fluq_src_l, fluq_r, fluq_src_r, &
+     &                       flut_l, flut_src_l, flut_r, flut_src_r, &
      &                       corr_bp, corr_bm, &
      &                       corr_hp, corr_hm, &
      &                       corr_up, corr_um, &
      &                       corr_tp, corr_tm, &
-     &                       exner, zf, qsed, &
-     &                       fluqsed_cell, fluqsed_src, &
+     &                       exner, zf, qsed, fluqsed_l, fluqsed_r, &
+     &                       fluqsed_src_l, fluqsed_src_r, &
      &                       taub, taus, &
      &                       variable_width, Lx, dLx, Rh, &
      &                       fluz_susp, flut_susp, Ceq_susp
@@ -169,10 +177,14 @@
       deallocate(h)
       deallocate(u)
       deallocate(q)
-      deallocate(fluh_cell)
-      deallocate(fluq_cell)
-      deallocate(fluh_src)
-      deallocate(fluq_src)
+      deallocate(fluh_l)
+      deallocate(fluh_r)
+      deallocate(fluq_l)
+      deallocate(fluq_r)
+      deallocate(fluh_src_l)
+      deallocate(fluh_src_r)
+      deallocate(fluq_src_l)
+      deallocate(fluq_src_r)
       deallocate(fric)
       ! ----------------------------------------------------------------
       ! auxiliary arrays
@@ -185,8 +197,10 @@
       if (ntrac.gt.0) then
         deallocate(t)
         deallocate(ht)
-        deallocate(flut_cell)
-        deallocate(flut_src)
+        deallocate(flut_l)
+        deallocate(flut_r)
+        deallocate(flut_src_l)
+        deallocate(flut_src_r)
       endif
       ! ----------------------------------------------------------------
       ! hydro second order
@@ -210,8 +224,10 @@
         deallocate(qsed)
         deallocate(taub)
         deallocate(taus)
-        deallocate(fluqsed_cell)
-        deallocate(fluqsed_src)
+        deallocate(fluqsed_l)
+        deallocate(fluqsed_r)
+        deallocate(fluqsed_src_l)
+        deallocate(fluqsed_src_r)
         deallocate(fluz_susp)
         deallocate(flut_susp)
         deallocate(Ceq_susp)

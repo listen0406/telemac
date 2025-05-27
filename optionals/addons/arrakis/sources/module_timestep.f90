@@ -24,6 +24,7 @@
       use module_data, only: var_dt, dt_const, cfl, ordre, mlamb, &
      &                       minci, max_dt, eps_num, &
      &                       diffusion_u, nu_u, &
+     &                       diffusion_z, nu_z, &
      &                       diffusion_t, nu_t, ordre_trac, ntrac
       implicit none
       real(kind=dp), intent(in)    :: h (0:nx+1)
@@ -60,6 +61,10 @@
               dt = min(dt, cfl*(minci**2./(4.*nu_t(k))))
             endif
           enddo
+        endif
+        ! diffusion of zb
+        if ((diffusion_z.eqv..True.).and.(nu_z.gt.0)) then
+          dt = min(dt, cfl*(minci**2./(4.*nu_z)))
         endif
       ! constant time step
       ! ~~~~~~~~~~~~~~~~~~

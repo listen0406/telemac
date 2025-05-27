@@ -36,14 +36,19 @@
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! Initialisation of fluxes
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      use module_data, only: fluqsed_cell, fluqsed_src, &
+      use module_data, only: fluqsed_l, fluqsed_r, &
+     &                       fluqsed_src_l, fluqsed_src_r, &
      &                       fluz_susp, flut_susp, Ceq_susp
       implicit none
       integer                :: i
       ! ----------------------------------------------------------------
+      do i=0,nx
+        fluqsed_l(i)     = 0d0
+        fluqsed_r(i)     = 0d0
+        fluqsed_src_l(i) = 0d0
+        fluqsed_src_r(i) = 0d0
+      enddo
       do i=1,nx
-        fluqsed_cell(i) = 0d0
-        fluqsed_src(i)  = 0d0
         fluz_susp(i)    = 0d0
         flut_susp(i)    = 0d0
         Ceq_susp(i)     = 0d0
@@ -64,14 +69,15 @@
     &                        variable_width, dx, &
     &                        diffusion_u, nu_u, &
     &                        diffusion_t, nu_t, &
-    &                        fluh_cell, fluh_src, &
-    &                        fluq_cell, fluq_src, &
-    &                        flut_cell, flut_src, &
+    &                        fluh_l, fluh_src_l, fluh_r, fluh_src_r, &
+    &                        fluq_l, fluq_src_l, fluq_r, fluq_src_r, &
+    &                        flut_l, flut_src_l, flut_r, flut_src_r, &
     &                        corr_bp, corr_bm, &
     &                        corr_hp, corr_hm, &
     &                        corr_up, corr_um, &
     &                        corr_tp, corr_tm, &
-    &                        qsed, fluqsed_cell, fluqsed_src
+    &                        qsed, fluqsed_l, fluqsed_r, &
+    &                        fluqsed_src_l, fluqsed_src_r
       use module_fluxes_sv,  only: flux_src_zb
       implicit none
       real(kind=dp), intent(in)    :: zb (0:nx+1)
@@ -89,10 +95,34 @@
       real(kind=dp)                :: fqsg_src, fqsd_src
       real(kind=dp)                :: ft_diff, fu_diff
       real(kind=dp)                :: fqsg, fqsd
+      real(kind=dp)                :: lambda_roe (3)
+      real(kind=dp)                :: A_roe (3,3)
+      real(kind=dp)                :: D_roe (3,3)
+      real(kind=dp)                :: mc
       integer                      :: i, k
       logical                      :: rec_flag
       ! ----------------------------------------------------------------
       ! Loop on cell interfaces
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
+      ! OMP DIRECTIVES
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
+      !$OMP parallel do default(none) &
+      !$OMP private(k, rec_flag, zbg, zbd, hg, hd, ug, ud, qg, qd, &
+      !$OMP         him, hip, dzm, dzp, etag, etad, zip12, fu_diff, &
+      !$OMP         fhg, fhd, fqg, fqd, fhg_src, fhd_src, fqg_src, &
+      !$OMP         fqd_src, qsg, qsd, fqsg, fqsd, fqsg_src, fqsd_src, &
+      !$OMP         lambda_roe, A_roe, D_roe, mc, tg, td, ft, ft_diff) &
+      !$OMP shared(fluh_l, fluh_r, fluh_src_l, fluh_src_r, &
+      !$OMP        fluq_l, fluq_r, fluq_src_l, fluq_src_r, &
+      !$OMP        flut_l, flut_r, flut_src_l, flut_src_r, &
+      !$OMP        fluqsed_l, fluqsed_r, fluqsed_src_l, fluqsed_src_r, &
+      !$OMP        corr_bp, corr_bm, corr_hp, corr_hm, &
+      !$OMP        corr_up, corr_um, corr_tp, corr_tm, &
+      !$OMP        diffusion_u, nu_u, diffusion_t, nu_t, &
+      !$OMP        ntrac, rec_vel, variable_width, ordre, ordre_trac, &
+      !$OMP        hydrostarec, zb, h, u, t, dx, qsed) &
+      !$OMP reduction(max:mlamb)
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
       do i=1,nx-1
 
         ! left and right states
@@ -173,35 +203,38 @@
 
         ! Flux computation SWE
         ! --------------------
-        call flux_sve(fhg, fhd, fqg, fqd, fqsg, fqsd, i, &
-     &                him, hip, ug, ud, zbg, zbd, qsg, qsd)
+        call flux_sve(mc, fhg, fhd, fqg, fqd, fqsg, fqsd, i, &
+     &                him, hip, ug, ud, zbg, zbd, qsg, qsd, &
+     &                lambda_roe, A_roe, D_roe)
+        mlamb = max(mlamb, mc)
 
         ! Flux update
         ! -----------
-        fluh_cell(i)     = fluh_cell(i)     + fhg
-        fluq_cell(i)     = fluq_cell(i)     + fqg
-        fluqsed_cell(i)  = fluqsed_cell(i)  + fqsg
-        fluh_cell(i+1)   = fluh_cell(i+1)   - fhd
-        fluq_cell(i+1)   = fluq_cell(i+1)   - fqd
-        fluqsed_cell(i+1)= fluqsed_cell(i+1)- fqsd
+        fluh_l(i) = fhg
+        fluh_r(i) = fhd
+        fluq_l(i) = fqg
+        fluq_r(i) = fqd
+        fluqsed_l(i) = fqsg
+        fluqsed_r(i) = fqsd
 
         ! bathy source (scheme for Sb=-gh.grad(zb))
         ! ------------
         call flux_src_zb_sve(fhg_src, fhd_src, fqg_src, fqd_src, &
      &                       fqsg_src, fqsd_src, &
-     &                       hg, hd, him, hip, zbg, zbd)
+     &                       hg, hd, him, hip, zbg, zbd, &
+     &                       lambda_roe, A_roe, D_roe)
 
-        fluh_src(i)  = fluh_src(i)   + fhg_src
-        fluq_src(i)  = fluq_src(i)   + fqg_src
-        fluh_src(i+1)= fluh_src(i+1) + fhd_src
-        fluq_src(i+1)= fluq_src(i+1) + fqd_src
-        fluqsed_src(i)   = fluqsed_src(i)  + fqsg_src
-        fluqsed_src(i+1) = fluqsed_src(i+1)+ fqsd_src
+        fluh_src_l(i) = fhg_src
+        fluh_src_r(i) = fhd_src
+        fluq_src_l(i) = fqg_src
+        fluq_src_r(i) = fqd_src
+        fluqsed_src_l(i) = fqsg_src
+        fluqsed_src_r(i) = fqsd_src
 
         ! second order correction (for hydrostarec!=0)
         if (hydrostarec.ne.0 .and. ordre.ge.2 .and. rec_flag.eqv..true.) then
-          fluq_src(i)  = fluq_src(i)  + 0.5d0*g*(hg+h(i)  )*corr_bp(i)
-          fluq_src(i+1)= fluq_src(i+1)- 0.5d0*g*(hd+h(i+1))*corr_bm(i+1)
+          fluq_src_l(i) = fluq_src_l(i) + 0.5d0*g*(hg+h(i)  )*corr_bp(i)
+          fluq_src_r(i) = fluq_src_r(i) - 0.5d0*g*(hd+h(i+1))*corr_bm(i+1)
         endif
           
         ! width source (scheme for SL=-(hu, hu**2, qs).grad(L)/L)
@@ -209,22 +242,23 @@
         if (variable_width.eqv..True.) then
           call flux_src_width_sve(fhg_src, fhd_src, fqg_src, fqd_src, &
      &                            fqsg_src, fqsd_src, i, &
-     &                            hg, hd, ug, ud, qsg, qsd)
+     &                            hg, hd, ug, ud, qsg, qsd, &
+     &                            lambda_roe, A_roe, D_roe)
 
-          fluh_src(i)  = fluh_src(i)   + fhg_src
-          fluq_src(i)  = fluq_src(i)   + fqg_src
-          fluh_src(i+1)= fluh_src(i+1) + fhd_src
-          fluq_src(i+1)= fluq_src(i+1) + fqd_src
-          fluqsed_src(i)   = fluqsed_src(i)  + fqsg_src
-          fluqsed_src(i+1) = fluqsed_src(i+1)+ fqsd_src
+          fluh_src_l(i) = fluh_src_l(i) + fhg_src
+          fluh_src_r(i) = fluh_src_r(i) + fhd_src
+          fluq_src_l(i) = fluq_src_l(i) + fqg_src
+          fluq_src_r(i) = fluq_src_r(i) + fqd_src
+          fluqsed_src_l(i) = fluqsed_src_l(i) + fqsg_src
+          fluqsed_src_r(i) = fluqsed_src_r(i) + fqsd_src
         endif
 
         ! diffusion flux
         ! --------------
         if (diffusion_u.eqv..True.) then
           fu_diff = 0.5d0*(hg+hd)*nu_u*(u(i+1)-u(i))/dx(i)
-          fluq_cell(i)   = fluq_cell(i)  - fu_diff
-          fluq_cell(i+1) = fluq_cell(i+1)+ fu_diff
+          fluq_l(i) = fluq_l(i) - fu_diff
+          fluq_r(i) = fluq_r(i) - fu_diff
         endif
 
         ! tracers flux
@@ -246,24 +280,60 @@
               ft = td*fhg
             endif
             ! advection flux
-            flut_cell(i,k)   = flut_cell(i,k)   + ft
-            flut_cell(i+1,k) = flut_cell(i+1,k) - ft
+            flut_l(i,k) = flut_l(i,k) + ft
+            flut_r(i,k) = flut_r(i,k) + ft
 
             ! width source term
             if (variable_width.eqv..True.) then
-              flut_src(i,k)   = flut_src(i,k)   + fhg_src*tg
-              flut_src(i+1,k) = flut_src(i+1,k) + fhd_src*td
+              flut_src_l(i,k) = flut_src_l(i,k) + fhg_src*tg
+              flut_src_r(i,k) = flut_src_r(i,k) + fhd_src*td
             endif
 
             ! diffusion flux
             if (diffusion_t.eqv..True.) then
               ft_diff = 0.5d0*(hg+hd)*nu_t(k)*(t(i+1,k)-t(i,k))/dx(i)
-              flut_cell(i,k)   = flut_cell(i,k)  - ft_diff
-              flut_cell(i+1,k) = flut_cell(i+1,k)+ ft_diff
+              flut_l(i,k) = flut_l(i,k) - ft_diff
+              flut_r(i,k) = flut_r(i,k) - ft_diff
             endif
           enddo
         endif
 
+      end do
+      !$OMP end parallel do 
+      ! ----------------------------------------------------------------
+      return
+      end subroutine
+      !*****************************************************************
+
+
+
+
+      !*****************************************************************
+      subroutine compute_slope_effect(zb)
+      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      use module_data, only: dx, diffusion_z, nu_z, slope_cr, &
+     &                       fluqsed_l, fluqsed_r
+      implicit none
+      real(kind=dp), intent(in)    :: zb (0:nx+1)
+      real(kind=dp)                :: slope, fz_diff
+      integer                      :: i
+      ! ----------------------------------------------------------------
+      ! Loop on cell interfaces
+      do i=1,nx-1
+        ! slope diffusion flux
+        ! --------------------
+        if (diffusion_z.eqv..True.) then
+          slope = (zb(i+1)-zb(i))/dx(i)
+          if (abs(slope).lt.slope_cr) then
+            fz_diff = 0d0
+          else
+            fz_diff = nu_z*(abs(slope)-slope_cr)*sign(1d0, slope)
+          endif
+          fluqsed_l(i) = fluqsed_l(i) - fz_diff
+          fluqsed_r(i) = fluqsed_r(i) - fz_diff
+          !fluqsed_cell(i)   = fluqsed_cell(i)  - fz_diff
+          !fluqsed_cell(i+1) = fluqsed_cell(i+1)+ fz_diff
+        endif
       end do
       ! ----------------------------------------------------------------
       return
@@ -287,8 +357,9 @@
 
 
       !*****************************************************************
-      subroutine flux_sve(f1g, f1d, f2g, f2d, f3g, f3d, i, &
-     &                    hg, hd, ug, ud, zg, zd, qsg, qsd)
+      subroutine flux_sve(mc, f1g, f1d, f2g, f2d, f3g, f3d, i, &
+     &                    hg, hd, ug, ud, zg, zd, qsg, qsd, &
+     &                    lambda_roe, A_roe, D_roe)
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! Flux selector : return the flux depending on the selected method
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -296,9 +367,12 @@
       use module_fluxes_sv, only: flux_roe, flux_hll, flux_acu_sw, &
      &                            flux_cin
       implicit none
+      real(kind=dp), intent(out)       :: mc       ! max wave speed
       real(kind=dp), intent(inout)     :: f1g, f1d ! Flux h
       real(kind=dp), intent(inout)     :: f2g, f2d ! Flux q
       real(kind=dp), intent(inout)     :: f3g, f3d ! Flux zb
+      real(kind=dp), intent(inout)     :: lambda_roe(3)
+      real(kind=dp), intent(inout)     :: A_roe(3,3), D_roe(3,3)
       real(kind=dp), intent(in)        :: hg, hd, ug, ud, zg, zd
       real(kind=dp), intent(in)        :: qsg, qsd
       integer,       intent(in)        :: i
@@ -310,13 +384,14 @@
         ! Roe SVE
         ! *******
         if (method.eq.1) then
-          call flux_roe_swe(f1g, f1d, f2g, f2d, f3g, f3d, i, &
-     &                      hg, hd, ug, ud, zg, zd, qsg, qsd)
+          call flux_roe_swe(mc, f1g, f1d, f2g, f2d, f3g, f3d, i, &
+     &                      hg, hd, ug, ud, zg, zd, qsg, qsd, &
+     &                      lambda_roe, A_roe, D_roe)
         ! *******
         ! HLL SVE
         ! *******
         elseif (method.eq.2) then
-          call flux_hll_sve(f1g, f2g, f3g, i, &
+          call flux_hll_sve(mc, f1g, f2g, f3g, i, &
      &                      hg, hd, ug, ud, zg, zd, qsg, qsd)
           f1d = f1g
           f2d = f2g
@@ -325,7 +400,7 @@
         ! ACU SVE
         ! *******
         elseif (method.eq.3) then
-          call flux_acu_sve(f1g, f1d, f2g, f2d, f3g, f3d, i, &
+          call flux_acu_sve(mc, f1g, f1d, f2g, f2d, f3g, f3d, i, &
      &                      hg, hd, ug, ud, zg, zd, qsg, qsd)
         else
           write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
@@ -345,25 +420,26 @@
         ! Roe SV 
         ! ******
         if (method.eq.1) then
-          call flux_roe(f1g, f1d, f2g, f2d, ug, ud, hg, hd)
+          call flux_roe(mc, f1g, f1d, f2g, f2d, ug, ud, hg, hd)
         ! ******
         ! HLL SV
         ! ******
         elseif (method.eq.2) then
-          call flux_hll(f1g, f2g, ug, ud, hg, hd)
+          call flux_hll(mc, f1g, f2g, ug, ud, hg, hd)
           f1d = f1g
           f2d = f2g
         ! ******
         ! ACU SV
         ! ******
         elseif (method.eq.3) then
-          call flux_acu_sw(f1g, f2g, f2d, ug, ud, hg, hd, zg, zd)
+          call flux_acu_sw(mc, f1g, f2g, f2d, ug, ud, &
+       &                   hg, hd, zg, zd)
           f1d = f1g
         ! **********
         ! Kinetic SV
         ! **********
         elseif (method.eq.4) then
-          call flux_cin(f1g, f2g, ug, ud, hg, hd)
+          call flux_cin(mc, f1g, f2g, ug, ud, hg, hd)
           f1d = f1g
         else
           write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
@@ -417,20 +493,20 @@
 
 
       !*****************************************************************
-      subroutine flux_hll_sve(fh, fq, fqs, i, &
-     &  hg, hd, ug, ud, zg, zd, qsedg, qsedd)
+      subroutine flux_hll_sve(mc, fh, fq, fqs, i, &
+     &                        hg, hd, ug, ud, zg, zd, qsedg, qsedd)
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! HLL-SWE scheme 
       ! A 2D HLL-based weakly coupled model for transient flows on 
       ! mobile beds. Meurice, Robin and Soares-Frazao, Sandra
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      use module_data, only: mlamb
       use module_fluxes_sv, only: Fluxh, Fluxq
       implicit none
       real(kind=dp), intent(in)        :: hg, hd, ug, ud, zg, zd
       real(kind=dp), intent(in)        :: qsedg, qsedd
       integer,       intent(in)        :: i
       real(kind=dp), intent(inout)     :: fh, fq, fqs
+      real(kind=dp), intent(out)       :: mc
       real(kind=dp)                    :: c1, c2, c3
       real(kind=dp)                    :: lambg(3)
       real(kind=dp)                    :: lambd(3)
@@ -441,7 +517,7 @@
       c1 = min(lambg(1), lambd(1))
       c2 = max(lambg(2), lambd(2))
       c3 = max(lambg(3), lambd(3))
-      mlamb = max(mlamb, max(c1, max(c2, c3)))
+      mc = max(c1, max(c2, c3))
       ! ----------------------------------------------------------------
       ! Hydro HLL flux
       if (c1.ge.0d0) then
@@ -475,20 +551,20 @@
 
 
       !*****************************************************************
-      subroutine flux_acu_sve(fhg, fhd, fqg, fqd, fqsg, fqsd, i, &
-     &  hg, hd, ug, ud, zg, zd, qsedg, qsedd)
+      subroutine flux_acu_sve(mc, fhg, fhd, fqg, fqd, fqsg, fqsd, &
+     &                        i, hg, hd, ug, ud, zg, zd, qsedg, qsedd)
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! ACU-SWE intermediate states
       ! A simple three-wave approximate Riemann solver for the
       ! SWE equations. E. AUDUSSE, C. CHALONS AND P. UNG
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      use module_data, only: mlamb
       use module_fluxes_sv, only: Fluxh, Fluxq
       implicit none
       real(kind=dp), intent(in)        :: hg, hd, ug, ud, zg, zd
       real(kind=dp), intent(in)        :: qsedg, qsedd
       integer,       intent(in)        :: i
       real(kind=dp), intent(inout)     :: fhg, fhd, fqg, fqd, fqsg, fqsd
+      real(kind=dp), intent(out)       :: mc
       real(kind=dp)                    :: c1, c2, c3, hs1, hs2
       real(kind=dp)                    :: qs1, qs2, zs1, zs2
       real(kind=dp)                    :: dqs, aux, hsa
@@ -503,7 +579,7 @@
       c2 = max(lambg(2), lambd(2))
       c3 = max(lambg(3), lambd(3))
       c2 = max(c2, c3)
-      mlamb = max(mlamb, max(c1, c2))
+      mc = max(c1, c2)
       ! ----------------------------------------------------------------
       ! bottom intermediate state
       dqs = qsedd - qsedg
@@ -556,15 +632,18 @@
 
 
       !*****************************************************************
-      subroutine flux_roe_swe(f1g, f1d, f2g, f2d, f3g, f3d, i, &
-     &                        hg, hd, ug, ud, zg, zd, qsg, qsd)
+      subroutine flux_roe_swe(mc, f1g, f1d, f2g, f2d, f3g, f3d, i, &
+     &                        hg, hd, ug, ud, zg, zd, qsg, qsd, &
+     &                        lambda_roe, A_roe, D_roe)
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! Roe scheme for SWE
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      use module_data, only: D_roe
       use module_fluxes_sv, only: Fluxh, Fluxq
       implicit none
+      real(kind=dp), intent(out)       :: mc
       real(kind=dp), intent(inout)     :: f1g, f1d, f2g, f2d, f3g, f3d
+      real(kind=dp), intent(inout)     :: lambda_roe(3)
+      real(kind=dp), intent(inout)     :: A_roe(3,3), D_roe(3,3)
       real(kind=dp), intent(in)        :: ug, ud, hg, hd
       real(kind=dp), intent(in)        :: zg, zd, qsg, qsd
       integer,       intent(in)        :: i
@@ -581,7 +660,8 @@
       ! ----------------------------------------------------------------
       if (roe_method.eq.0) then
         ! compute roe matrix D_roe=|A|=R*|lambda|*R1
-        call aroe_sve(i, hg, hd, ug, ud, 0)
+        call aroe_sve(i, hg, hd, ug, ud, 0, lambda_roe, &
+     &                A_roe, D_roe, mc)
         ! evaluate roe's flux: f=(fl+fr-D_roe*(wr-wl))/2
         f1g = Fluxh(hg,ug) + Fluxh(hd,ud)
         f2g = Fluxq(hg,ug) + Fluxq(hd,ud)
@@ -602,7 +682,8 @@
       ! ----------------------------------------------------------------
       elseif (roe_method.eq.1) then
         ! compute roe matrix D_roe=A-=R*(Lambda-)*R1
-        call aroe_sve(i, hg, hd, ug, ud, -1)
+        call aroe_sve(i, hg, hd, ug, ud, -1, lambda_roe, &
+     &                A_roe, D_roe, mc)
         ! evaluate roe's flux
         f1g = Fluxh(hg,ug)
         f2g = Fluxq(hg,ug)
@@ -620,7 +701,8 @@
       ! ----------------------------------------------------------------
       elseif (roe_method.eq.2) then
         ! compute roe matrix D_roe=A+=R*(Lambda+)*R1
-        call aroe_sve(i, hg, hd, ug, ud, +1)
+        call aroe_sve(i, hg, hd, ug, ud, +1, lambda_roe, &
+     &                A_roe, D_roe, mc)
         ! evaluate roe's flux
         f1d = Fluxh(hd,ud)
         f2d = Fluxq(hd,ud)
@@ -649,19 +731,22 @@
 
 
       !*****************************************************************     
-      subroutine aroe_sve(face, hg, hd, ug, ud, matrix_sign)
+      subroutine aroe_sve(face, hg, hd, ug, ud, matrix_sign, &
+     &                    lambda_roe, A_roe, D_roe, mc)
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! computes Roe's matrix for the SWE system (A_roe and D_roe)
       ! matrix_sign =  0: D_roe = |A|
       ! matrix_sign = -1: D_roe =  A-
       ! matrix_sign = +1: D_roe =  A+
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      use module_data, only: mlamb, lambda_roe, A_roe, D_roe
       use module_linalg, only: invert_3x3_matrix, invert_matrix
       implicit none
       integer, intent(in)              :: face
       integer, intent(in)              :: matrix_sign
       real(kind=dp), intent(in)        :: hg, hd, ug, ud
+      real(kind=dp), intent(inout)     :: lambda_roe(3)
+      real(kind=dp), intent(inout)     :: A_roe(3,3), D_roe(3,3)
+      real(kind=dp), intent(out)       :: mc
       real(kind=dp)                    :: R(3,3), R1(3,3)
       real(kind=dp)                    :: Lamb(3)
       real(kind=dp)                    :: hc, uc, cc, cc2
@@ -731,9 +816,9 @@
         enddo
       enddo
       ! ----------------------------------------------------------------
-      mlamb = max(mlamb, max(dabs(lambda_roe(1)), &
-     &                     max(dabs(lambda_roe(2)), &
-     &                           dabs(lambda_roe(3)))))
+      mc = max(dabs(lambda_roe(1)), &
+     &     max(dabs(lambda_roe(2)), &
+     &         dabs(lambda_roe(3))))
       ! ----------------------------------------------------------------
       return
       end subroutine
@@ -757,15 +842,18 @@
 
       !*****************************************************************
       subroutine flux_src_zb_sve(f1g, f1d, f2g, f2d, f3g, f3d, &
-     &                           hg, hd, him, hip, zbg, zbd)
+     &                           hg, hd, him, hip, zbg, zbd, &
+     &                           lambda_roe, A_roe, D_roe)
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! Scheme for the bathy source term Sb=-gh grad(zb)
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      use module_data,       only: g, hydrostarec   
+      use module_data,       only: g, hydrostarec
       implicit none
       real(kind=dp), intent(out)       :: f1g, f1d, f2g, f2d, f3g, f3d
       real(kind=dp), intent(in)        :: hg, hd, him, hip
       real(kind=dp), intent(in)        :: zbg, zbd
+      real(kind=dp), intent(in)        :: lambda_roe(3)
+      real(kind=dp), intent(in)        :: A_roe(3,3), D_roe(3,3)
       real(kind=dp)                    :: etag, etad, zip12
       real(kind=dp)                    :: hc, src_centered
       real(kind=dp)                    :: Mp3(3,3), Mm3(3,3)
@@ -811,7 +899,7 @@
       ! ***************************
       elseif (hydrostarec.eq.5) then
         ! computes upwind matrices M+ and M-
-        call src_upwind_roe_sve(Mp3, Mm3)
+        call src_upwind_roe_sve(lambda_roe, A_roe, D_roe, Mp3, Mm3)
         ! update source
         hc = 0.5d0*(hg+hd)
         src_centered = 0.5d0*g*hc*(zbd-zbg)
@@ -839,7 +927,8 @@
 
       !*****************************************************************
       subroutine flux_src_width_sve(f1g, f1d, f2g, f2d, f3g, f3d, &
-     &                              i, hg, hd, ug, ud, qsg, qsd)
+     &                              i, hg, hd, ug, ud, qsg, qsd, &
+     &                              lambda_roe, A_roe, D_roe)
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! Scheme for the variable width source term (for SVE)
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -848,6 +937,8 @@
       implicit none
       real(kind=dp), intent(out)       :: f1g, f1d, f2g, f2d, f3g, f3d
       real(kind=dp), intent(in)        :: hg, hd, ug, ud, qsg, qsd
+      real(kind=dp), intent(in)        :: lambda_roe(3)
+      real(kind=dp), intent(in)        :: A_roe(3,3), D_roe(3,3)
       integer,       intent(in)        :: i
       real(kind=dp)                    :: src_Lg, src_Ld
       real(kind=dp)                    :: dLip12m, dLip12p
@@ -925,7 +1016,7 @@
         f3g = src_Lg*qsg
         f3d = src_Ld*qsd
         ! computes upwind matrices M+ and M-
-        call src_upwind_roe_sve(Mp3, Mm3)
+        call src_upwind_roe_sve(lambda_roe, A_roe, D_roe, Mp3, Mm3)
         Sg(1) = f1g
         Sg(2) = f2g
         Sg(3) = f3g
@@ -974,15 +1065,16 @@
 
 
       !*****************************************************************
-      subroutine src_upwind_roe_sve(Mp, Mm)
+      subroutine src_upwind_roe_sve(lambda_roe, A_roe, D_roe, Mp, Mm)
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! Computes the upwind matrices for Roe scheme, returns
       ! M+- = I+-|A|A^-1 where A is the Roe matrix.
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      use module_data,    only: lambda_roe, A_roe, D_roe
       use module_bedload, only: compute_bedload_derivatives
       use module_linalg,  only: matrix_product, invert_3x3_matrix
       implicit none
+      real(kind=dp), intent(in)        :: lambda_roe(3)
+      real(kind=dp), intent(in)        :: A_roe(3,3), D_roe(3,3)
       real(kind=dp), intent(out)       :: Mm(3,3), Mp(3,3)
       real(kind=dp)                    :: A(3,3), A1(3,3)
       logical                          :: flag

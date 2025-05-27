@@ -148,6 +148,7 @@
         call tab55(line); read(65,*,iostat=err) dt_const ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) var_dt   ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) cfl      ; if(err/=0) call lstop(s,line)
+        call tab55(line); read(65,*,iostat=err) use_omp  ; if(err/=0) call lstop(s,line)
         ! --------------------------------------------------------------
 
         ! --------------------------------------------------------------
@@ -344,6 +345,9 @@
         call tab55(line); read(65,*,iostat=err) tau_c              ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) smpm_a             ; if(err/=0) call lstop(s,line)
         call tab55(line); read(65,*,iostat=err) smpm_b             ; if(err/=0) call lstop(s,line)
+        call tab55(line); read(65,*,iostat=err) diffusion_z        ; if(err/=0) call lstop(s,line)
+        call tab55(line); read(65,*,iostat=err) nu_z               ; if(err/=0) call lstop(s,line)
+        call tab55(line); read(65,*,iostat=err) slope_cr           ; if(err/=0) call lstop(s,line)
         exner = suspension.or.bedload
 
         ! --------------------------------------------------------------
@@ -406,6 +410,7 @@
       ! - Checks values of inputs parameters if specified by user
       ! - Set default values of inputs parameters if not specified
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      use OMP_LIB
       use module_data
       implicit none
       logical                    :: stop_trigger=.FALSE.
@@ -455,6 +460,18 @@
         write(*,*) ' ERROR : "CFL NUMBER" SHOULD BE > 0         '
         write(*,*) '++++++++++++++++++++++++++++++++++++++++++++'
         stop_trigger = .TRUE.
+      endif
+      ! PARALLEL EXECUTION
+      if (use_omp.eqv..True.) then
+        !$OMP parallel
+        if (omp_get_thread_num()==0) then
+        write(*,*) 'Running Arrakis in parallel mode (OpenMP) '
+        write(*,*) 'Number of threads = ', omp_get_num_threads()
+        end if
+        !$OMP end parallel
+      else
+        call omp_set_num_threads(1)
+        write(*,*) 'Running Arrakis in sequential mode '
       endif
       ! ***********************
       ! Check output parameters

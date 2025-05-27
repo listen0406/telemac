@@ -9,6 +9,7 @@
       use ISO_FORTRAN_ENV
       implicit none
       integer, parameter                      :: dp = REAL64
+      logical                                 :: use_omp
 
       ! ----------------------------------------------------------------
       ! main arrays
@@ -18,10 +19,10 @@
       ! h               : water depth
       ! u               : water depth averaged velocity
       ! q               : water depth averaged discharge (q=h*u)
-      ! fluh_cell       : sum of h fluxes on a cell
-      ! fluq_cell       : sum of q fluxes on a cell
-      ! fluh_src        : sum of source fluxes for h
-      ! fluq_src        : sum of source fluxes for q
+      ! fluh_l/r        : h fluxes on left and right side of interfaces
+      ! fluq_l/r        : q fluxes on left and right side of interfaces
+      ! fluh_src_l/r    : source fluxes for h
+      ! fluq_src_l/r    : source fluxes for q
       ! fric            : friction coefficient
       ! aux1            : auxiliary array for debug
       ! aux2            : auxiliary array for debug
@@ -31,10 +32,14 @@
       real(kind=dp), pointer                  :: h         (:)
       real(kind=dp), pointer                  :: u         (:)
       real(kind=dp), pointer                  :: q         (:)
-      real(kind=dp), pointer                  :: fluh_cell (:)
-      real(kind=dp), pointer                  :: fluq_cell (:)
-      real(kind=dp), pointer                  :: fluh_src  (:)
-      real(kind=dp), pointer                  :: fluq_src  (:)
+      real(kind=dp), pointer                  :: fluh_l    (:)
+      real(kind=dp), pointer                  :: fluh_r    (:)
+      real(kind=dp), pointer                  :: fluq_l    (:)
+      real(kind=dp), pointer                  :: fluq_r    (:)
+      real(kind=dp), pointer                  :: fluh_src_l(:)
+      real(kind=dp), pointer                  :: fluh_src_r(:)
+      real(kind=dp), pointer                  :: fluq_src_l(:)
+      real(kind=dp), pointer                  :: fluq_src_r(:)
       real(kind=dp), pointer                  :: fric      (:)      
       real(kind=dp), pointer                  :: aux1      (:)
       real(kind=dp), pointer                  :: aux2      (:)
@@ -275,8 +280,8 @@
       ! ntrac           : number of tracers
       ! t               : tracer values
       ! ht              : conservative variable for tracers
-      ! flut_cell       : sum of ht fluxes on a cell
-      ! flut_src        : sum of ht source fluxes on a cell
+      ! flut_l/r        : ht fluxes on left and right side of interfaces
+      ! flut_src_l/r    : ht source fluxes
       ! const_t         : initial tracer values
       ! bctypet_l       : type of boundary condition at left boundary
       ! bctypet_r       : type of boundary condition at right boundary
@@ -288,8 +293,10 @@
       integer                                 :: ntrac
       real(kind=dp), pointer                  :: t         (:,:)
       real(kind=dp), pointer                  :: ht        (:,:)
-      real(kind=dp), pointer                  :: flut_cell (:,:)
-      real(kind=dp), pointer                  :: flut_src  (:,:)
+      real(kind=dp), pointer                  :: flut_l    (:,:)
+      real(kind=dp), pointer                  :: flut_r    (:,:)
+      real(kind=dp), pointer                  :: flut_src_l(:,:)
+      real(kind=dp), pointer                  :: flut_src_r(:,:)
       real(kind=dp), pointer                  :: const_t   (:)
       integer,       pointer                  :: bctypet_l (:)
       integer,       pointer                  :: bctypet_r (:)
@@ -313,8 +320,8 @@
       ! taub              : bottom shear stress
       ! taus              : shields number
       ! taus_face         : shields number on cell interfaces
-      ! fluqsed_cell      : sum of zb numerical fluxes on a cell
-      ! fluqsed_src       : sum of source fluxes for b
+      ! fluqsed_l/r       : zb numerical fluxes
+      ! fluqsed_src_l/r   : source fluxes for zb
       ! bctypeqs_l        : left bedload boundary condition type
       ! bctypeqs_r        : left bedload boundary condition type
       ! qsa               : imposed solid flux on left boundary
@@ -341,6 +348,12 @@
       ! suspension_coef   : calibration coefficient for suspension
       ! ws_susp           : settling velocity
       ! susp_trac_scheme  : time scheme for tracer erosion-deposition
+
+      ! slope effect
+      ! ~~~~~~~~~~~~
+      ! diffusion_z       : activate slope induced diffusion of zb
+      ! nu_z              : slope diffusion coefficient
+      ! slope_cr          : critical slope threshold 
       ! ----------------------------------------------------------------
       logical                                 :: suspension
       logical                                 :: bedload
@@ -351,8 +364,10 @@
       real(kind=dp), pointer                  :: qsed         (:)
       real(kind=dp), pointer                  :: taub         (:)
       real(kind=dp), pointer                  :: taus         (:)
-      real(kind=dp), pointer                  :: fluqsed_cell (:)
-      real(kind=dp), pointer                  :: fluqsed_src  (:)
+      real(kind=dp), pointer                  :: fluqsed_l    (:)
+      real(kind=dp), pointer                  :: fluqsed_r    (:)
+      real(kind=dp), pointer                  :: fluqsed_src_l(:)
+      real(kind=dp), pointer                  :: fluqsed_src_r(:)
       integer                                 :: bctypeqs_l
       integer                                 :: bctypeqs_r
       real(kind=dp)                           :: qsa
@@ -382,6 +397,10 @@
       real(kind=dp)                           :: suspension_coef
       real(kind=dp)                           :: ws_susp
       integer, parameter                      :: susp_trac_scheme = 1
+      ! ~~> Slope effect
+      logical                                 :: diffusion_z
+      real(kind=dp)                           :: nu_z
+      real(kind=dp)                           :: slope_cr
 
       ! ----------------------------------------------------------------
       ! Advanced numerical parameters
@@ -421,9 +440,6 @@
       integer                                 :: width_scheme
       real(kind=dp), parameter                :: eps = 1.d-6
       real(kind=dp), parameter                :: eps_num = 1.d-16
-      real(kind=dp)                           :: lambda_roe (3)
-      real(kind=dp)                           :: A_roe    (3,3)
-      real(kind=dp)                           :: D_roe    (3,3)
       ! ~~> Bedload numerical parameters
       integer                                 :: swe_scheme_opt
       integer                                 :: swe_roots_approx

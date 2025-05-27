@@ -31,12 +31,12 @@ class Study():
         case_inputs = read_yml_input_file(os.path.join(self.global_dir, "scripts", "arrakis.yml"))
         self.cases.append(case_inputs)
 
-    def run(self):
+    def run(self, omp_num_threads=4):
         """ Run """
         rep = os.path.join(self.local_dir, "RESU")
         os.system("rm {}/*.dat".format(rep))
         for case in self.cases:
-            run_arrakis(case)
+            run_arrakis(case, omp_num_threads=omp_num_threads)
 
     def check(self):
         """ Check """
@@ -77,12 +77,12 @@ class Study():
                        args.reset_ref is False)
 
         if no_args:
-            self.run()
+            self.run(omp_num_threads=args.ncsize)
             self.check()
             self.post()
         else:
             if args.run:
-                self.run()
+                self.run(omp_num_threads=args.ncsize)
             if args.check:
                 self.check()
             if args.post:
@@ -97,8 +97,8 @@ if __name__ == '__main__':
     parser.add_argument('-r', '--run', default=False, action="store_true", help='run arrakis')
     parser.add_argument('-p', '--post', default=False, action="store_true", help='post processing')
     parser.add_argument('-c', '--check', default=False, action="store_true", help='check results')
-    parser.add_argument('--reset-ref', default=False, action="store_true",
-                        help='WARNING: only use in extreme necessity')
+    parser.add_argument('--reset-ref', default=False, action="store_true", help='WARNING: only use in extreme necessity')
+    parser.add_argument('-nc', '--ncsize', type=int, default=4, help='number of OpenMP threads (default: 4)')
     ARGS = parser.parse_args()
 
     # test

@@ -191,9 +191,9 @@
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       use module_data, only: Rh, Lx, zb, h, u, q, t, ht, fric, &
      &                       ntrac, ordre, ordre_trac, &
-     &                       fluh_cell, fluh_src, &
-     &                       fluq_cell, fluq_src, &
-     &                       flut_cell, flut_src
+     &                       fluh_l, fluh_src_l, fluh_r, fluh_src_r, &
+     &                       fluq_l, fluq_src_l, fluq_r, fluq_src_r, &
+     &                       flut_l, flut_src_l, flut_r, flut_src_r
       use module_timestep,   only: init_time_step, adjust_time_step
       use module_high_order, only: compute_reconstructions
       use module_fluxes_sv,  only: init_fluxes, compute_flux_sw
@@ -212,15 +212,27 @@
       call adjust_time_step
       call compute_cdl
       ! ----------------------------------------------------------------
+      ! OMP DIRECTIVES
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
+      !$OMP parallel do default(none) &
+      !$OMP private(fact, k) &
+      !$OMP shared(h, fluh_l, fluh_r, fluh_src_l, fluh_src_r, &
+      !$OMP        q, fluq_l, fluq_r, fluq_src_l, fluq_src_r, &
+      !$OMP        ht,flut_l, flut_r, flut_src_l, flut_src_r, &
+      !$OMP        t, u, Rh, Lx, fric, ci, dt, ntrac, nx)
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
       do i=1,nx
         fact = dt/ci(i)
         ! update of h, q
-        h(i) = h(i) - fact*( fluh_cell(i) + fluh_src(i) )
-        q(i) = q(i) - fact*( fluq_cell(i) + fluq_src(i) )
+        h(i) = h(i) - fact*( fluh_l(i)   + fluh_src_l(i) &
+     &                     - fluh_r(i-1) + fluh_src_r(i-1))
+        q(i) = q(i) - fact*( fluq_l(i)   + fluq_src_l(i) &
+     &                     - fluq_r(i-1) + fluq_src_r(i-1))
         ! update of ht
         if (ntrac>0) then
           do k=1,ntrac
-            ht(i,k) = ht(i,k) - fact*( flut_cell(i,k) + flut_src(i,k) )
+            ht(i,k) = ht(i,k) - fact*( flut_l(i,k)  +flut_src_l(i,k) &
+     &                               - flut_r(i-1,k)+flut_src_r(i-1,k))
             call update_t(h(i), ht(i,k), t(i,k))
           enddo
         endif
@@ -230,6 +242,7 @@
         ! update u
         call update_u(h(i), q(i), u(i))
       enddo
+      !$OMP end parallel do
       ! ----------------------------------------------------------------
       end subroutine  
       !*****************************************************************
@@ -244,9 +257,9 @@
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       use module_data, only: Rh, Lx, zb, h, u, q, t, ht, fric, &
      &                       ntrac, ordre, ordre_trac, &
-     &                       fluh_cell, fluh_src, &
-     &                       fluq_cell, fluq_src, &
-     &                       flut_cell, flut_src
+     &                       fluh_l, fluh_src_l, fluh_r, fluh_src_r, &
+     &                       fluq_l, fluq_src_l, fluq_r, fluq_src_r, &
+     &                       flut_l, flut_src_l, flut_r, flut_src_r
       use module_timestep,   only: init_time_step, adjust_time_step
       use module_high_order, only: compute_reconstructions
       use module_fluxes_sv,  only: init_fluxes, compute_flux_sw
@@ -293,15 +306,27 @@
           dt1 = dt
         endif
         ! --------------------------------------------------------------
+        ! OMP DIRECTIVES
+        ! ~~~~~~~~~~~~~~~~~~~~~~~
+        !$OMP parallel do default(none) &
+        !$OMP private(fact, k) &
+        !$OMP shared(h, fluh_l, fluh_r, fluh_src_l, fluh_src_r, &
+        !$OMP        q, fluq_l, fluq_r, fluq_src_l, fluq_src_r, &
+        !$OMP        ht,flut_l, flut_r, flut_src_l, flut_src_r, &
+        !$OMP        t, u, Rh, Lx, fric, ci, dt, ntrac, nx)
+        ! ~~~~~~~~~~~~~~~~~~~~~~~
         do i=1,nx
           fact = dt/ci(i)
           ! update of h, q
-          h(i) = h(i) - fact*( fluh_cell(i) + fluh_src(i) )
-          q(i) = q(i) - fact*( fluq_cell(i) + fluq_src(i) )
+          h(i) = h(i) - fact*( fluh_l(i)   + fluh_src_l(i) &
+       &                     - fluh_r(i-1) + fluh_src_r(i-1))
+          q(i) = q(i) - fact*( fluq_l(i)   + fluq_src_l(i) &
+       &                     - fluq_r(i-1) + fluq_src_r(i-1))
           ! update of ht
           if (ntrac>0) then
             do k=1,ntrac
-              ht(i,k) = ht(i,k)- fact*(flut_cell(i,k) + flut_src(i,k))
+              ht(i,k) = ht(i,k) - fact*( flut_l(i,k)  +flut_src_l(i,k) &
+       &                               - flut_r(i-1,k)+flut_src_r(i-1,k))
               call update_t(h(i), ht(i,k), t(i,k))
             enddo
           endif
@@ -311,6 +336,7 @@
           ! update u
           call update_u(h(i), q(i), u(i))
         enddo
+        !$OMP end parallel do
       enddo
       ! ----------------------------------------------------------------
       ! Heun update:
@@ -321,6 +347,12 @@
         aux2 = dt1+dt2
         dt = aux1/aux2
         gamma = aux1/aux2**2
+        ! OMP DIRECTIVES
+        ! ~~~~~~~~~~~~~~~~~~~~~~~
+        !$OMP parallel do default(none) &
+        !$OMP private(k) &
+        !$OMP shared(gamma, h, h0, q, q0, ht, ht0, t, u, Rh, ntrac)
+        ! ~~~~~~~~~~~~~~~~~~~~~~~
         do i=1,nx
           ! update of h, q
           h(i) = (1d0-gamma)*h0(i) + gamma*h(i)
@@ -335,6 +367,7 @@
           ! update u
           call update_u(h(i), q(i), u(i))
         enddo
+        !$OMP end parallel do
       endif
       ! ----------------------------------------------------------------
       end subroutine  
@@ -352,9 +385,9 @@
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       use module_data, only: Rh, Lx, zb, h, u, q, t, ht, fric, &
      &                       ntrac, ordre, ordre_trac, &
-     &                       fluh_cell, fluh_src, &
-     &                       fluq_cell, fluq_src, &
-     &                       flut_cell, flut_src
+     &                       fluh_l, fluh_src_l, fluh_r, fluh_src_r, &
+     &                       fluq_l, fluq_src_l, fluq_r, fluq_src_r, &
+     &                       flut_l, flut_src_l, flut_r, flut_src_r
       use module_timestep,   only: init_time_step, adjust_time_step
       use module_high_order, only: compute_reconstructions
       use module_fluxes_sv,  only: init_fluxes, compute_flux_sw
@@ -380,14 +413,25 @@
       call adjust_time_step       ! Only at first step
       call compute_cdl
       ! ----------------------------------------------------------------
+      ! OMP DIRECTIVES
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
+      !$OMP parallel do private(fact, k) &
+      !$OMP shared(h, fluh_l, fluh_r, fluh_src_l, fluh_src_r, &
+      !$OMP        q, fluq_l, fluq_r, fluq_src_l, fluq_src_r, &
+      !$OMP        ht,flut_l, flut_r, flut_src_l, flut_src_r, &
+      !$OMP        t, u, Rh, Lx, fric)
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
       do i=1,nx
         fact = dt/ci(i)
-        h1(i) = h(i) - fact*( fluh_cell(i) + fluh_src(i) )
-        q1(i) = q(i) - fact*( fluq_cell(i) + fluq_src(i) )
+        h1(i) = h(i) - fact*( fluh_l(i)   + fluh_src_l(i) &
+     &                      - fluh_r(i-1) + fluh_src_r(i-1))
+        q1(i) = q(i) - fact*( fluq_l(i)   + fluq_src_l(i) &
+     &                      - fluq_r(i-1) + fluq_src_r(i-1))
         ! update of ht
         if (ntrac>0) then
           do k=1,ntrac
-            ht1(i,k) = ht(i,k) - fact*(flut_cell(i,k) + flut_src(i,k))
+            ht1(i,k) = ht(i,k) - fact*( flut_l(i,k)  +flut_src_l(i,k) &
+     &                                - flut_r(i-1,k)+flut_src_r(i-1,k))
             call update_t(h1(i), ht1(i,k), t1(i,k))
           enddo
         endif
@@ -397,6 +441,7 @@
         ! update u
         call update_u(h1(i), q1(i), u1(i))
       enddo
+      !$OMP end parallel do
       ! ----------------------------------------------------------------
       ! Second step RK2
       ! ----------------------------------------------------------------
@@ -407,15 +452,26 @@
       call compute_flux_sw(zb, h1, u1, t)
       call compute_cdl
       ! ----------------------------------------------------------------
+      ! OMP DIRECTIVES
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
+      !$OMP parallel do private(fact, k) &
+      !$OMP shared(h, fluh_l, fluh_r, fluh_src_l, fluh_src_r, &
+      !$OMP        q, fluq_l, fluq_r, fluq_src_l, fluq_src_r, &
+      !$OMP        ht,flut_l, flut_r, flut_src_l, flut_src_r, &
+      !$OMP        h1, q1, ht1, t, u, Rh, Lx, fric)
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
       do i=1,nx
         fact = dt/ci(i)
-        h(i) = 0.5d0*(h(i) + h1(i) - fact*( fluh_cell(i) + fluh_src(i) ))
-        q(i) = 0.5d0*(q(i) + q1(i) - fact*( fluq_cell(i) + fluq_src(i) ))
+        h(i) = 0.5d0*(h(i)+h1(i) - fact*( fluh_l(i)  + fluh_src_l(i) &
+     &                                  - fluh_r(i-1)+ fluh_src_r(i-1)))
+        q(i) = 0.5d0*(q(i)+q1(i) - fact*( fluq_l(i)  + fluq_src_l(i) &
+     &                                  - fluq_r(i-1)+ fluq_src_r(i-1)))
         ! update of ht
         if (ntrac>0) then
           do k=1,ntrac
-            ht1(i,k) = 0.5d0*(ht(i,k) + ht1(i,k) &
-     &                        -fact*(flut_cell(i,k) + flut_src(i,k)))
+            ht(i,k) = 0.5d0*(ht(i,k) + ht1(i,k) &
+     &              - fact*( flut_l(i,k)  +flut_src_l(i,k) &
+     &                     - flut_r(i-1,k)+flut_src_r(i-1,k)))
             call update_t(h(i), ht(i,k), t(i,k))
           enddo
         endif
@@ -425,6 +481,7 @@
         ! update u
         call update_u(h(i), q(i), u(i))
       enddo
+      !$OMP end parallel do
       ! ----------------------------------------------------------------
       end subroutine  
       !*****************************************************************
@@ -441,9 +498,9 @@
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       use module_data, only: Rh, Lx, zb, h, u, q, t, ht, fric, &
      &                       ntrac, ordre, ordre_trac, &
-     &                       fluh_cell, fluh_src, &
-     &                       fluq_cell, fluq_src, &
-     &                       flut_cell, flut_src
+     &                       fluh_l, fluh_src_l, fluh_r, fluh_src_r, &
+     &                       fluq_l, fluq_src_l, fluq_r, fluq_src_r, &
+     &                       flut_l, flut_src_l, flut_r, flut_src_r
       use module_timestep,   only: init_time_step, adjust_time_step
       use module_high_order, only: compute_reconstructions
       use module_fluxes_sv,  only: init_fluxes, compute_flux_sw
@@ -481,14 +538,25 @@
       call adjust_time_step     ! Only at first step
       call compute_cdl
       ! ----------------------------------------------------------------
+      ! OMP DIRECTIVES
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
+      !$OMP parallel do private(fact, k) &
+      !$OMP shared(h, fluh_l, fluh_r, fluh_src_l, fluh_src_r, &
+      !$OMP        q, fluq_l, fluq_r, fluq_src_l, fluq_src_r, &
+      !$OMP        ht,flut_l, flut_r, flut_src_l, flut_src_r, &
+      !$OMP        t, u, Rh, Lx, fric)
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
       do i=1,nx
         fact = dt/ci(i)
-        h(i) = h(i) - fact*( fluh_cell(i) + fluh_src(i) )
-        q(i) = q(i) - fact*( fluq_cell(i) + fluq_src(i) )
+        h(i) = h(i) - fact*( fluh_l(i)   + fluh_src_l(i) &
+     &                     - fluh_r(i-1) + fluh_src_r(i-1))
+        q(i) = q(i) - fact*( fluq_l(i)   + fluq_src_l(i) &
+     &                     - fluq_r(i-1) + fluq_src_r(i-1))
         ! update of ht
         if (ntrac>0) then
           do k=1,ntrac
-            ht(i,k) = ht(i,k) - fact*(flut_cell(i,k) + flut_src(i,k))
+            ht(i,k) = ht(i,k) - fact*( flut_l(i,k)  +flut_src_l(i,k) &
+     &                               - flut_r(i-1,k)+flut_src_r(i-1,k))
             call update_t(h(i), ht(i,k), t(i,k))
           enddo
         endif
@@ -498,6 +566,7 @@
         ! update u
         call update_u(h(i), q(i), u(i))
       enddo
+      !$OMP end parallel do
       ! ----------------------------------------------------------------
       ! Second step RK3 -> W2
       ! ----------------------------------------------------------------
@@ -508,14 +577,26 @@
       call compute_flux_sw(zb, h, u, t)
       call compute_cdl
       ! ----------------------------------------------------------------
+      ! OMP DIRECTIVES
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
+      !$OMP parallel do private(fact, k) &
+      !$OMP shared(h, fluh_l, fluh_r, fluh_src_l, fluh_src_r, &
+      !$OMP        q, fluq_l, fluq_r, fluq_src_l, fluq_src_r, &
+      !$OMP        ht,flut_l, flut_r, flut_src_l, flut_src_r, &
+      !$OMP        h2, q2, ht2, h0, q0, ht0, t2, t, u2, u, &
+      !$OMP        Rh, Lx, fric)
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
       do i=1,nx
         fact = dt/ci(i)
-        h(i) = h(i) - fact*( fluh_cell(i) + fluh_src(i) )
-        q(i) = q(i) - fact*( fluq_cell(i) + fluq_src(i) )
+        h(i) = h(i) - fact*( fluh_l(i)   + fluh_src_l(i) &
+     &                     - fluh_r(i-1) + fluh_src_r(i-1))
+        q(i) = q(i) - fact*( fluq_l(i)   + fluq_src_l(i) &
+     &                     - fluq_r(i-1) + fluq_src_r(i-1))
         ! update of ht
         if (ntrac>0) then
           do k=1,ntrac
-            ht(i,k) = ht(i,k) - fact*(flut_cell(i,k) + flut_src(i,k))
+            ht(i,k) = ht(i,k) - fact*( flut_l(i,k)  +flut_src_l(i,k) &
+     &                               - flut_r(i-1,k)+flut_src_r(i-1,k))
             call update_t(h(i), ht(i,k), t(i,k))
           enddo
         endif
@@ -536,6 +617,7 @@
           enddo
         endif
       enddo
+      !$OMP end parallel do
       ! ----------------------------------------------------------------
       ! Third step RK3 -> Wn+1
       ! ----------------------------------------------------------------
@@ -546,14 +628,26 @@
       call compute_flux_sw(zb, h2, u2, t2)
       call compute_cdl
       ! ----------------------------------------------------------------
+      ! OMP DIRECTIVES
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
+      !$OMP parallel do private(fact, k) &
+      !$OMP shared(h, fluh_l, fluh_r, fluh_src_l, fluh_src_r, &
+      !$OMP        q, fluq_l, fluq_r, fluq_src_l, fluq_src_r, &
+      !$OMP        ht,flut_l, flut_r, flut_src_l, flut_src_r, &
+      !$OMP        h2, q2, ht2, h0, q0, ht0, t2, t, u2, u, &
+      !$OMP        Rh, Lx, fric)
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
       do i=1,nx
         fact = dt/ci(i)
-        h2(i) = h2(i) - fact*( fluh_cell(i) + fluh_src(i) )
-        q2(i) = q2(i) - fact*( fluq_cell(i) + fluq_src(i) )
+        h2(i) = h2(i) - fact*( fluh_l(i)   + fluh_src_l(i) &
+     &                       - fluh_r(i-1) + fluh_src_r(i-1))
+        q2(i) = q2(i) - fact*( fluq_l(i)   + fluq_src_l(i) &
+     &                       - fluq_r(i-1) + fluq_src_r(i-1))
         ! update of ht
         if (ntrac>0) then
           do k=1,ntrac
-            ht2(i,k) = ht2(i,k) - fact*(flut_cell(i,k) + flut_src(i,k))
+            ht2(i,k) = ht2(i,k) - fact*( flut_l(i,k)  +flut_src_l(i,k) &
+     &                                 - flut_r(i-1,k)+flut_src_r(i-1,k))
             call update_t(h2(i), ht2(i,k), t2(i,k))
           enddo
         endif
@@ -574,6 +668,7 @@
           enddo
         endif
       enddo
+      !$OMP end parallel do
       ! ----------------------------------------------------------------
       end subroutine  
       !*****************************************************************
@@ -603,18 +698,20 @@
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       use module_data, only: Rh, Lx, zf, zb, h, u, q, t, ht, fric, &
      &                       ntrac, ordre, ordre_trac, &
-     &                       fluh_cell, fluh_src, &
-     &                       fluq_cell, fluq_src, &
-     &                       flut_cell, flut_src, flut_susp, &
-     &                       fluqsed_cell, fluqsed_src, &
-     &                       fluz_susp, Ceq_susp, &
+     &                       fluh_l, fluh_src_l, fluh_r, fluh_src_r, &
+     &                       fluq_l, fluq_src_l, fluq_r, fluq_src_r, &
+     &                       flut_l, flut_src_l, flut_r, flut_src_r, &
+     &                       fluqsed_l, fluqsed_r, &
+     &                       fluqsed_src_l, fluqsed_src_r, &
+     &                       fluz_susp, Ceq_susp, flut_susp, &
      &                       bedload, suspension, porosite, rhos
       use module_timestep,   only: init_time_step, adjust_time_step
       use module_high_order, only: compute_reconstructions
       use module_fluxes_sv,  only: init_fluxes, compute_flux_sw
       use module_fluxes_sve, only: init_fluxes_exner, &
      &                             compute_flused_limiter, &
-     &                             compute_flux_swe
+     &                             compute_flux_swe, &
+     &                             compute_slope_effect
       use module_bedload,    only: compute_bedload_solidfluxes
       use module_suspension, only: compute_suspension_ceq, &
      &                             source_suspension
@@ -647,23 +744,41 @@
       if (suspension.eqv..True.) then
         call compute_suspension_ceq(h, u)
       endif
+      ! Slope effect
+      call compute_slope_effect(zb)
       call compute_cdl
       call adjust_time_step
       call compute_flused_limiter(zf, zb, fluz_lim)
       ! ----------------------------------------------------------------
+      ! OMP DIRECTIVES
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
+      !$OMP parallel do default(none) &
+      !$OMP private(fact, k) &
+      !$OMP shared(h, fluh_l, fluh_r, fluh_src_l, fluh_src_r, &
+      !$OMP        q, fluq_l, fluq_r, fluq_src_l, fluq_src_r, &
+      !$OMP        ht,flut_l, flut_r, flut_src_l, flut_src_r, &
+      !$OMP        zb, fluqsed_l, fluqsed_r, zf, &
+      !$OMP        fluqsed_src_l, fluqsed_src_r, &
+      !$OMP        Ceq_susp, flut_susp, fluz_susp, fluz_lim, &
+      !$OMP        t, u, Rh, Lx, fric, ci, dt, ntrac, nx, &
+      !$OMP        porosite, rhos)
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
       do i=1,nx
         fact = dt/ci(i)
         ! update of h, q
-        h(i)  = h(i)  - fact*( fluh_cell(i) + fluh_src(i) )
-        q(i)  = q(i)  - fact*( fluq_cell(i) + fluq_src(i) )
+        h(i) = h(i) - fact*( fluh_l(i)   + fluh_src_l(i) &
+     &                     - fluh_r(i-1) + fluh_src_r(i-1))
+        q(i) = q(i) - fact*( fluq_l(i)   + fluq_src_l(i) &
+     &                     - fluq_r(i-1) + fluq_src_r(i-1))
         ! update of ht
         if (ntrac>0) then
           do k=1,ntrac
-            ht(i,k) = ht(i,k) - fact*( flut_cell(i,k) + flut_src(i,k) )
-              ! erosion-deposition source term for tracer
+            ht(i,k) = ht(i,k) - fact*( flut_l(i,k)  +flut_src_l(i,k) &
+     &                               - flut_r(i-1,k)+flut_src_r(i-1,k))
+            ! erosion-deposition source term for tracer
             if (k.eq.1) then
               call source_suspension(zb(i), zf(i), h(i), Ceq_susp(i), &
-   &                                 ht(i,k), flut_susp(i))
+     &                               ht(i,k), flut_susp(i))
             endif
             call update_t(h(i), ht(i,k), t(i,k))
           enddo
@@ -671,14 +786,16 @@
         ! erosion-deposition bed flux
         fluz_susp(i) = flut_susp(i)/((1.d0 - porosite)*rhos)
         ! update of zb
-        zb(i) = zb(i) - fact*(min(fluqsed_cell(i) + fluqsed_src(i) + &
-     &                            fluz_susp(i), fluz_lim(i)))
+        zb(i) = zb(i) - fact*(min(fluqsed_l(i)   + fluqsed_src_l(i) &
+     &                          - fluqsed_r(i-1) + fluqsed_src_r(i-1) &
+     &                          + fluz_susp(i), fluz_lim(i)))
         ! sources
         call update_Rh(h(i), Lx(i), Rh(i))
         call source_friction(h(i), Rh(i), q(i), fric(i))
         ! update u
         call update_u(h(i), q(i), u(i))
       enddo
+      !$OMP end parallel do
       ! ----------------------------------------------------------------
       end subroutine  
       !*****************************************************************
@@ -693,18 +810,20 @@
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       use module_data, only: Rh, Lx, zf, zb, h, u, q, t, ht, fric, &
      &                       ntrac, ordre, ordre_trac, &
-     &                       fluh_cell, fluh_src, &
-     &                       fluq_cell, fluq_src, &
-     &                       flut_cell, flut_src, flut_susp, &
-     &                       fluqsed_cell, fluqsed_src, &
-     &                       fluz_susp, Ceq_susp, &
+     &                       fluh_l, fluh_src_l, fluh_r, fluh_src_r, &
+     &                       fluq_l, fluq_src_l, fluq_r, fluq_src_r, &
+     &                       flut_l, flut_src_l, flut_r, flut_src_r, &
+     &                       fluqsed_l, fluqsed_r, &
+     &                       fluqsed_src_l, fluqsed_src_r, &
+     &                       fluz_susp, Ceq_susp, flut_susp, &
      &                       bedload, suspension, porosite, rhos
       use module_timestep,   only: init_time_step, adjust_time_step
       use module_high_order, only: compute_reconstructions
       use module_fluxes_sv,  only: init_fluxes, compute_flux_sw
       use module_fluxes_sve, only: init_fluxes_exner, &
      &                             compute_flused_limiter, &
-     &                             compute_flux_swe
+     &                             compute_flux_swe, &
+     &                             compute_slope_effect
       use module_bedload,    only: compute_bedload_solidfluxes
       use module_suspension, only: compute_suspension_ceq, &
      &                             source_suspension
@@ -763,6 +882,8 @@
         if (suspension.eqv..True.) then
           call compute_suspension_ceq(h, u)
         endif
+      ! Slope effect
+        call compute_slope_effect(zb)
         call compute_cdl
         call adjust_time_step
         if (iord==1) then
@@ -770,15 +891,31 @@
         endif
         call compute_flused_limiter(zf, zb, fluz_lim)
         ! ----------------------------------------------------------------
+        ! OMP DIRECTIVES
+        ! ~~~~~~~~~~~~~~~~~~~~~~~
+        !$OMP parallel do default(none) &
+        !$OMP private(fact, k) &
+        !$OMP shared(h, fluh_l, fluh_r, fluh_src_l, fluh_src_r, &
+        !$OMP        q, fluq_l, fluq_r, fluq_src_l, fluq_src_r, &
+        !$OMP        ht,flut_l, flut_r, flut_src_l, flut_src_r, &
+        !$OMP        zb, fluqsed_l, fluqsed_r, zf, &
+        !$OMP        fluqsed_src_l, fluqsed_src_r, &
+        !$OMP        Ceq_susp, flut_susp, fluz_susp, fluz_lim, &
+        !$OMP        t, u, Rh, Lx, fric, ci, dt, ntrac, nx, &
+        !$OMP        porosite, rhos)
+        ! ~~~~~~~~~~~~~~~~~~~~~~~
         do i=1,nx
           fact = dt/ci(i)
           ! update of h, q
-          h(i)  = h(i)  - fact*( fluh_cell(i) + fluh_src(i) )
-          q(i)  = q(i)  - fact*( fluq_cell(i) + fluq_src(i) )
+          h(i) = h(i) - fact*( fluh_l(i)   + fluh_src_l(i) &
+     &                       - fluh_r(i-1) + fluh_src_r(i-1))
+          q(i) = q(i) - fact*( fluq_l(i)   + fluq_src_l(i) &
+     &                       - fluq_r(i-1) + fluq_src_r(i-1))
           ! update of ht
           if (ntrac>0) then
             do k=1,ntrac
-              ht(i,k) = ht(i,k) - fact*( flut_cell(i,k) + flut_src(i,k))
+              ht(i,k) = ht(i,k) - fact*( flut_l(i,k)  +flut_src_l(i,k) &
+     &                                 - flut_r(i-1,k)+flut_src_r(i-1,k))
               ! erosion-deposition source term for tracer
               if (k.eq.1) then
                 call source_suspension(zb(i), zf(i), h(i), Ceq_susp(i), &
@@ -789,14 +926,16 @@
           ! erosion-deposition bed flux
           fluz_susp(i) = flut_susp(i)/((1.d0 - porosite)*rhos)
           ! update of zb
-          zb(i) = zb(i) - fact*(min(fluqsed_cell(i) + fluqsed_src(i) + &
-     &                              fluz_susp(i), fluz_lim(i)))
+          zb(i) = zb(i) - fact*(min(fluqsed_l(i)   + fluqsed_src_l(i) &
+     &                            - fluqsed_r(i-1) + fluqsed_src_r(i-1) &
+     &                            + fluz_susp(i), fluz_lim(i)))
           ! sources
           call update_Rh(h(i), Lx(i), Rh(i))
           call source_friction(h(i), Rh(i), q(i), fric(i))
           ! update u
           call update_u(h(i), q(i), u(i))
         enddo
+        !$OMP end parallel do
       enddo
       ! ----------------------------------------------------------------
       ! Heun update:
@@ -807,6 +946,13 @@
         aux2 = dt1+dt2
         dt = aux1/aux2
         gamma = aux1/aux2**2
+        ! OMP DIRECTIVES
+        ! ~~~~~~~~~~~~~~~~~~~~~~~
+        !$OMP parallel do default(none) &
+        !$OMP private(k) &
+        !$OMP shared(gamma, h, h0, q, q0, zb, zb0, ht, ht0, &
+        !$OMP        t, u, Rh, ntrac )
+        ! ~~~~~~~~~~~~~~~~~~~~~~~
         do i=1,nx
           ! update of h, q
           h(i)  = (1d0-gamma)*h0(i)  + gamma*h(i)
@@ -822,6 +968,7 @@
           ! update u
           call update_u(h(i), q(i), u(i))
         enddo
+        !$OMP end parallel do
       endif
       ! ----------------------------------------------------------------
       end subroutine  

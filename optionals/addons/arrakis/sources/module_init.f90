@@ -334,10 +334,10 @@
       ! ----------------------------------------------------------------
       ! Constant initialization for main arrays
       ! ----------------------------------------------------------------
-      ! CONSTANT ELEVATION and CONSTANT FLOWRATE
-      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      if (type_init==1) then
-        do i=0,nx+1
+      do i=0,nx+1
+        ! CONSTANT ELEVATION and CONSTANT FLOWRATE
+        ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        if (type_init==1) then
           ! main arrays
           h(i)  = max(0.d0, const_e - zb(i))
           q(i)  = const_q
@@ -349,11 +349,9 @@
               ht(i,k) = t(i,k)*h(i)
             enddo
           endif
-        enddo
-      ! CONSTANT WATER DEPTH and CONSTANT FLOWRATE
-      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      else if (type_init==2) then
-        do i=0,nx+1
+        ! CONSTANT WATER DEPTH and CONSTANT FLOWRATE
+        ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        else if (type_init==2) then
           ! main arrays
           h(i)  = max(0.d0, const_h)
           q(i)  = const_q
@@ -365,11 +363,9 @@
               ht(i,k) = t(i,k)*h(i)
             enddo
           endif
-        enddo  
-      ! ALL NULL
-      ! ~~~~~~~~
-      else 
-        do i=0,nx+1
+        ! ALL NULL
+        ! ~~~~~~~~
+        else 
           ! main arrays
           h(i)  = 0.d0
           q(i)  = 0.d0
@@ -381,36 +377,30 @@
               ht(i,k) = 0.d0
             enddo
           endif
-        enddo
-      endif 
+        endif 
+      enddo
       ! ----------------------------------------------------------------
       ! initialise other arrays
       ! ----------------------------------------------------------------
-      ! initialize friction coef
       do i=0,nx+1
+        ! initialize friction coef
         fric(i) = frict_coef
-      enddo
-      ! initialize bedload
-      if (bedload.eqv..True.) then
-        do i=0,nx+1
+        ! initialize bedload
+        if (bedload.eqv..True.) then
           qsed(i) = 0d0
           taub(i) = 0d0
           taus(i) = 0d0
-        enddo
-      endif
-      ! hydraulic radius
-      do i=0,nx+1
+        endif
+        ! hydraulic radius
         ! if variable_width init hydraulic radius
         call update_Rh(h(i), Lx(i), Rh(i))
-      enddo
-      ! initialise auxiliary arrays
-      do i=0,nx+1
+        ! initialise auxiliary arrays
         aux1(i) = 0d0
         aux2(i) = 0d0
       enddo
       ! initialise second order reconstructions
-      if (ordre.ge.2) then
-        do i=1,nx
+      do i=1,nx
+        if (ordre.ge.2) then
           corr_bp(i) = 0.d0
           corr_bm(i) = 0.d0
           corr_hp(i) = 0.d0
@@ -423,8 +413,8 @@
               corr_tm(i, k) = 0.0d0
             enddo
           endif
-        enddo
-      endif
+        endif
+      enddo
       ! ----------------------------------------------------------------
       ! Continuation files (overwrite constant init)
       ! ----------------------------------------------------------------

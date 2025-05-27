@@ -220,7 +220,8 @@
       ! i==nx: right bnd flux computation
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       use module_data, only: eps, eps_num, h, u, t, ntrac, &
-     &                       clhorz, clqoru, flut_cell, fric, &
+     &                       clhorz, clqoru, fric, &
+     &                       flut_l, flut_r, & 
      &                       exner, bedload, qsed, bedload_formula, &
      &                       zb, dx, Lx, Rh, fric, &
      &                       bnd_extrapolation, bnd_flusrc, bnd_highord, &
@@ -575,9 +576,9 @@
             ft_bord = te*fh_bord
           endif
           if (i.eq.1) then
-            flut_cell(i,k) = flut_cell(i,k) - ft_bord
+            flut_r(i-1,k) = flut_r(i-1,k) + ft_bord
           else
-            flut_cell(i,k) = flut_cell(i,k) + ft_bord
+            flut_l(i,k) = flut_l(i,k) + ft_bord
           endif
         enddo
       endif
@@ -597,8 +598,8 @@
       ! Compute boundary fluxes for the Shallow Water system
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       use module_data, only: hydrostarec, &
-     &                       fluh_cell, fluq_cell, &
-     &                       fluh_src, fluq_src, &
+     &                       fluh_l, fluh_src_l, fluh_r, fluh_src_r, &
+     &                       fluq_l, fluq_src_l, fluq_r, fluq_src_r, &
      &                       variable_width, &
      &                       ordre, rec_vel, & 
      &                       corr_bp, corr_bm, &
@@ -615,6 +616,7 @@
       real(kind=dp)                :: hg, hd, ug, ud, zbg, zbd
       real(kind=dp)                :: dzp, dzm, hip, him, qg, qd
       real(kind=dp)                :: etag, etad, zip12
+      real(kind=dp)                :: mc
       integer                      :: hydrec = 0
       logical                      :: rec_flag
       ! ----------------------------------------------------------------
@@ -696,15 +698,15 @@
       ! 
       ! shallow water flux
       ! ------------------
-      call flux_sv(fhg, fhd, fqg, fqd, him, hip, ug, ud, zbg, zbd)
+      call flux_sv(mc, fhg, fhd, fqg, fqd, him, hip, ug, ud, zbg, zbd)
       ! left bnd (i=1 <-> fluh_cell(i+1) - flu_rigth)
       if (i.eq.1) then
-        fluh_cell(i) = fluh_cell(i) - fhd
-        fluq_cell(i) = fluq_cell(i) - fqd
+        fluh_r(i-1) = fluh_r(i-1) + fhd
+        fluq_r(i-1) = fluq_r(i-1) + fqd
       ! right bnd (i=nx <-> fluh_cell(i) + flu_left)
       else
-        fluh_cell(i) = fluh_cell(i) + fhg
-        fluq_cell(i) = fluq_cell(i) + fqg
+        fluh_l(i) = fluh_l(i) + fhg
+        fluq_l(i) = fluq_l(i) + fqg
       endif
       ! 
       ! bathy source
@@ -714,27 +716,27 @@
      &                   hg, hd, him, hip, zbg, zbd, ug, ud)
         ! left bnd 
         if (i.eq.1) then
-          fluh_src(i) = fluh_src(i) + fhd_src
-          fluq_src(i) = fluq_src(i) + fqd_src
+          fluh_src_r(i-1) = fluh_src_r(i-1) + fhd_src
+          fluq_src_r(i-1) = fluq_src_r(i-1) + fqd_src
           ! second order correction
           if (hydrostarec.ne.0 &
      &        .and. ordre.ge.2 & 
      &        .and. rec_flag.eqv..true.) then
-            fluq_src(i) = fluq_src(i) - 0.5d0*g*(hd+hdi)*corr_bm(i)
+            fluq_src_r(i-1) = fluq_src_r(i-1) - 0.5d0*g*(hd+hdi)*corr_bm(i)
           endif
         ! right bnd
         else
-          fluh_src(i) = fluh_src(i) + fhg_src
-          fluq_src(i) = fluq_src(i) + fqg_src
+          fluh_src_l(i) = fluh_src_l(i) + fhg_src
+          fluq_src_l(i) = fluq_src_l(i) + fqg_src
           ! second order correction
           if (hydrostarec.ne.0 &
      &        .and. ordre.ge.2 & 
      &        .and. rec_flag.eqv..true.) then
-            fluq_src(i) = fluq_src(i) + 0.5d0*g*(hg+hgi)*corr_bp(i)
+            fluq_src_l(i) = fluq_src_l(i) + 0.5d0*g*(hg+hgi)*corr_bp(i)
           endif
         endif
       endif ! endif flusrc
-      ! 
+      !
       ! width source
       ! ------------
       if ((bnd_flusrc.eq.1).and.(variable_width.eqv..True.)) then
@@ -742,12 +744,12 @@
      &                      hg, hd, ug, ud)
         ! left bnd
         if (i.eq.1) then
-          fluh_src(i) = fluh_src(i) + fhd_src
-          fluq_src(i) = fluq_src(i) + fqd_src
+          fluh_src_r(i-1) = fluh_src_r(i-1) + fhd_src
+          fluq_src_r(i-1) = fluq_src_r(i-1) + fqd_src
         ! right bnd
         else
-          fluh_src(i) = fluh_src(i) + fhg_src
-          fluq_src(i) = fluq_src(i) + fqg_src
+          fluh_src_l(i) = fluh_src_l(i) + fhg_src
+          fluq_src_l(i) = fluq_src_l(i) + fqg_src
         endif
       endif
       ! ----------------------------------------------------------------
@@ -767,8 +769,10 @@
       ! Compute boundary fluxes for the Shallow Water system
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       use module_data, only: hydrostarec, &
-     &                       fluh_cell, fluq_cell, fluqsed_cell, &
-     &                       fluh_src, fluq_src, fluqsed_src, &
+     &                       fluh_l, fluh_src_l, fluh_r, fluh_src_r, &
+     &                       fluq_l, fluq_src_l, fluq_r, fluq_src_r, &
+     &                       fluqsed_l, fluqsed_r, &
+     &                       fluqsed_src_l, fluqsed_src_r, &
      &                       variable_width, &
      &                       ordre, rec_vel, & 
      &                       corr_bp, corr_bm, &
@@ -790,6 +794,10 @@
       real(kind=dp)                :: qsg, qsd
       real(kind=dp)                :: dzp, dzm, hip, him, qg, qd
       real(kind=dp)                :: etag, etad, zip12
+      real(kind=dp)                :: lambda_roe (3)
+      real(kind=dp)                :: A_roe (3,3)
+      real(kind=dp)                :: D_roe (3,3)
+      real(kind=dp)                :: mc
       integer                      :: hydrec = 0
       logical                      :: rec_flag
       ! ----------------------------------------------------------------
@@ -873,21 +881,22 @@
 
       ! Flux SWE
       ! --------
-      call flux_sve(fhg, fhd, fqg, fqd, fqsg, fqsd, i, &
-     &              him, hip, ug, ud, zbg, zbd, qsg, qsd)
+      call flux_sve(mc, fhg, fhd, fqg, fqd, fqsg, fqsd, i, &
+     &              him, hip, ug, ud, zbg, zbd, qsg, qsd, &
+     &              lambda_roe, A_roe, D_roe)
 
       ! Flux update
       ! -----------
       ! left bnd (i=1 <-> fluh_cell(i+1) - flu_rigth)
       if (i.eq.1) then
-        fluh_cell(i)    = fluh_cell(i)    - fhd
-        fluq_cell(i)    = fluq_cell(i)    - fqd
-        fluqsed_cell(i) = fluqsed_cell(i) - fqsd
+        fluh_r(i-1) = fluh_r(i-1) + fhd
+        fluq_r(i-1) = fluq_r(i-1) + fqd
+        fluqsed_r(i-1) = fluqsed_r(i-1) + fqsd
       ! right bnd (i=nx <-> fluh_cell(i) + flu_left)
       else
-        fluh_cell(i)    = fluh_cell(i)    + fhg
-        fluq_cell(i)    = fluq_cell(i)    + fqg
-        fluqsed_cell(i) = fluqsed_cell(i) + fqsg
+        fluh_l(i) = fluh_l(i) + fhg
+        fluq_l(i) = fluq_l(i) + fqg
+        fluqsed_l(i) = fluqsed_l(i) + fqsg
       endif
 
       ! bathy source
@@ -895,28 +904,31 @@
       if (bnd_flusrc.eq.1) then
         call flux_src_zb_sve(fhg_src, fhd_src, fqg_src, fqd_src, &
      &                       fqsg_src, fqsd_src, &
-     &                       hg, hd, him, hip, zbg, zbd)
+     &                       hg, hd, him, hip, zbg, zbd, &
+     &                       lambda_roe, A_roe, D_roe)
         ! left bnd
         if (i.eq.1) then
-          fluh_src(i)    = fluh_src(i)    + fhd_src
-          fluq_src(i)    = fluq_src(i)    + fqd_src
-          fluqsed_src(i) = fluqsed_src(i) + fqsd_src
+          fluh_src_r(i-1) = fluh_src_r(i-1) + fhd_src
+          fluq_src_r(i-1) = fluq_src_r(i-1) + fqd_src
+          fluqsed_src_r(i-1) = fluqsed_src_r(i-1) + fqsd_src
           ! second order correction
           if (hydrostarec.ne.0 &
      &        .and. ordre.ge.2 & 
      &        .and. rec_flag.eqv..true.) then
-            fluq_src(i) = fluq_src(i) - 0.5d0*g*(hd+hdi)*corr_bm(i)
+            fluq_src_r(i-1) = fluq_src_r(i-1) &
+     &                      - 0.5d0*g*(hd+hdi)*corr_bm(i)
           endif
         ! right bnd
         else
-          fluh_src(i)    = fluh_src(i)    + fhg_src
-          fluq_src(i)    = fluq_src(i)    + fqg_src
-          fluqsed_src(i) = fluqsed_src(i) + fqsg_src
+          fluh_src_l(i) = fluh_src_l(i) + fhg_src
+          fluq_src_l(i) = fluq_src_l(i) + fqg_src
+          fluqsed_src_l(i) = fluqsed_src_r(i) + fqsg_src
           ! second order correction
           if (hydrostarec.ne.0 &
      &        .and. ordre.ge.2 & 
      &        .and. rec_flag.eqv..true.) then
-            fluq_src(i) = fluq_src(i) + 0.5d0*g*(hg+hgi)*corr_bp(i)
+            fluq_src_l(i) = fluq_src_l(i) &
+     &                    + 0.5d0*g*(hg+hgi)*corr_bp(i)
           endif
         endif
       endif
@@ -926,17 +938,18 @@
       if ((bnd_flusrc.eq.1).and.(variable_width.eqv..True.)) then
         call flux_src_width_sve(fhg_src, fhd_src, fqg_src, fqd_src, &
      &                          fqsg_src, fqsd_src, i, &
-     &                          hg, hd, ug, ud, qsg, qsd)
+     &                          hg, hd, ug, ud, qsg, qsd, &
+     &                          lambda_roe, A_roe, D_roe)
         ! left bnd
         if (i.eq.1) then
-          fluh_src(i)    = fluh_src(i)    + fhd_src
-          fluq_src(i)    = fluq_src(i)    + fqd_src
-          fluqsed_src(i) = fluqsed_src(i) + fqsd_src
+          fluh_src_r(i-1) = fluh_src_r(i-1) + fhd_src
+          fluq_src_r(i-1) = fluq_src_r(i-1) + fqd_src
+          fluqsed_src_r(i-1) = fluqsed_src_r(i-1) + fqsd_src
         ! right bnd
         else
-          fluh_src(i)    = fluh_src(i)    + fhg_src
-          fluq_src(i)    = fluq_src(i)    + fqg_src
-          fluqsed_src(i) = fluqsed_src(i) + fqsg_src
+          fluh_src_l(i) = fluh_src_l(i) + fhg_src
+          fluq_src_l(i) = fluq_src_l(i) + fqg_src
+          fluqsed_src_l(i) = fluqsed_src_l(i) + fqsg_src
         endif
       endif
       ! ----------------------------------------------------------------
