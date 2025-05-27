@@ -48,14 +48,14 @@ class VNV_channel_constriction_10():
         self.cases.append(case_inputs)
 
 
-    def vnv_run(self):
+    def vnv_run(self, omp_num_threads):
         """
         Run 
         """
         rep = os.path.join(ROOT_DIR, "RESU")
         os.system("rm {}/*.dat".format(rep))
         for case in self.cases:
-            run_arrakis(case)
+            run_arrakis(case, omp_num_threads=omp_num_threads)
 
     def vnv_check(self):
         """
@@ -185,6 +185,7 @@ if __name__ == '__main__':
     parser.add_argument('-p', '--post', default=False, action="store_true", help='post processing')
     parser.add_argument('-c', '--check', default=False, action="store_true", help='check results')
     parser.add_argument('--reset-ref', default=False, action="store_true", help='WARNING: only use in extreme necessity')
+    parser.add_argument('-nc', '--ncsize', type=int, default=4, help='number of OpenMP threads (default: 4)')
     args = parser.parse_args()
     if args.run==False and args.post==False and args.check==False and args.reset_ref==False:
         no_args = True
@@ -197,7 +198,7 @@ if __name__ == '__main__':
 
     # Default run
     if no_args:
-        vnv_case.vnv_run()
+        vnv_case.vnv_run(args.ncsize)
         vnv_case.vnv_check()
         vnv_case.vnv_post(snapshot=1)
         vnv_case.vnv_post(snapshot=2)
@@ -207,7 +208,7 @@ if __name__ == '__main__':
     # Custom run
     else:
         if args.run:
-            vnv_case.vnv_run()
+            vnv_case.vnv_run(args.ncsize)
         if args.check:
             vnv_case.vnv_check()
         if args.post:
