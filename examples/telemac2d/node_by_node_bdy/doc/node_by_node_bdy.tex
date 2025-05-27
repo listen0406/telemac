@@ -1,0 +1,47 @@
+\chapter{Liquid boundary defined node by node (node\_by\_node\_bdy) }
+\section{Purpose}
+To illustrate that the liquid boundary condition can be applied node
+by node in \telemac{2D} .
+
+\subsection{Approach}
+The geometry file for this example is the same as for the flume\_tracer example.
+
+There are two liquid boundaries, one at the left side and one at the right side. There are two tracers.
+
+The velocity and tracer is imposed at the left side. The elevation is imposed at the right side.
+
+The simulation is run for 50 seconds.
+
+\section{Description}
+
+The mesh for this test case is shown in Figure \ref{fig:flume:Mesh}.
+
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=.9\textwidth]}{../img/Mesh.png}
+  \caption{Mesh}\label{fig:flume:Mesh}
+\end{figure}
+
+The liquid boundary file contains time series of U and V velocity components and the values for both tracers for each node at the left side and
+contains time series of elevation for every node on the right side.
+
+\section{Results}
+
+Figure \ref{fig:flume:Velocity} shows the velocity vectors and speed at the final time of the simulation.
+
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=.9\textwidth]}{../img/Velocity.png}
+  \caption{Velocity}\label{fig:flume:Velocity}
+\end{figure}
+
+Figure \ref{fig:flume:Tracer} shows tracer 1 at the final time of the simulation.
+
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=.9\textwidth]}{../img/Tracer.png}
+  \caption{Tracer 1}\label{fig:flume:Tracer}
+\end{figure}
+
+\section{Conclusion}
+The water elevation, velocity and tracer can be specified in a liquid boundary file on a node by node basis in \telemac{2D}.

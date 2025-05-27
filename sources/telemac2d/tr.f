@@ -57,7 +57,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=9) FCT
+      CHARACTER(LEN=12) FCT
       INTEGER IRANK,NTRACB
 !
 !-----------------------------------------------------------------------
@@ -74,7 +74,7 @@
       IF(OKTR(I,ITRAC).AND.T2D_FILES(T2DIMP)%NAME(1:1).NE.' ') THEN
 !
 !       FCT WILL BE TR(I,ITRAC)
-        FCT='TR(      '
+        FCT='TR(         '
         IRANK=4
         IF(I.LT.10) THEN
           WRITE(FCT(IRANK:IRANK),FMT='(I1)') I
@@ -99,7 +99,7 @@
           IRANK=IRANK+2
           FCT(IRANK:IRANK)=')'
         ELSE ! Probably unused because ntrac<maxtrac
-          WRITE(LU,*) 'TRSCE NOT PROGRAMMED FOR MORE THAN 99 TRACERS'
+          WRITE(LU,*) 'TR NOT PROGRAMMED FOR MORE THAN 99 TRACERS'
           CALL PLANTE(1)
           STOP
         ENDIF

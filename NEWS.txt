@@ -1,6 +1,10 @@
 Latest changes
 ==============
 
+TELEMAC-3D: Node by node boundary option added for liquid boundary file
+
+TELEMAC-2D: Node by node boundary option added for liquid boundary file
+
 TELEMAC-2D/TELEMAC-3D: variable not well initialised if 1 constituent is not
 allowed in TPXO module
 

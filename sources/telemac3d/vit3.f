@@ -61,7 +61,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=9) :: FCT
+      CHARACTER(LEN=12) :: FCT
 !
 !-----------------------------------------------------------------------
 !
@@ -72,7 +72,7 @@
       IF(OKVIT3(I).AND.T3D_FILES(T3DIMP)%NAME(1:1).NE.' ') THEN
 !
 !       FCT WILL BE VIT(1), VIT(2), ETC, VIT(99), DEPENDING ON I
-        FCT='VIT(     '
+        FCT='VIT(        '
         IF(I.LT.10) THEN
           WRITE(FCT(5:5),FMT='(I1)') I
           FCT(6:6)=')'

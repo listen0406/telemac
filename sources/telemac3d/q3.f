@@ -5,7 +5,7 @@
      &( I , TIME , ENTET )
 !
 !***********************************************************************
-! TELEMAC3D   V7P1
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    PRESCRIBES THE DISCHARGE FOR FLOW IMPOSED
@@ -60,7 +60,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=9) :: FCT
+      CHARACTER(LEN=12) :: FCT
 !
 !-----------------------------------------------------------------------
 !
@@ -71,7 +71,7 @@
       IF(OKQ3(I).AND.T3D_FILES(T3DIMP)%NAME(1:1).NE.' ') THEN
 !
 !       FCT WILL BE Q(1), Q(2), ETC, Q(99), DEPENDING ON I
-        FCT='Q(       '
+        FCT='Q(          '
         IF(I.LT.10) THEN
           WRITE(FCT(3:3),FMT='(I1)') I
           FCT(4:4)=')'

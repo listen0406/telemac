@@ -915,6 +915,7 @@ files: friction_def.f
   q.f
   user_sl.f
   sl.f
+  sl_node.f
   sta_dis_cur.f
   bord_tidal_bc.f
   nodalf_pugh.f
@@ -925,9 +926,12 @@ files: friction_def.f
   bord_tide_misc.f
   tidal_model_t2d.f
   tr.f
+  tr_node.f
   user_bord.f
+  u_node.f
   user_vit.f
   vit.f
+  v_node.f
   bord.f
   pre_lecbreach.f
   lecbreach.f

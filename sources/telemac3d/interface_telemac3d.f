@@ -2080,6 +2080,18 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        DOUBLE PRECISION FUNCTION SL3_NODE( AT , K , INFOGR )
+          USE DECLARATIONS_SPECIAL
+          IMPLICIT NONE
+          INTEGER          , INTENT(IN) :: K
+          DOUBLE PRECISION , INTENT(IN) :: AT
+          LOGICAL          , INTENT(IN) :: INFOGR
+        END FUNCTION
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE SMAGO3D
      &(U,V,W,TRAV1,TRAV2,TRAV3,TRAV4,TRAV5,TRAV6,
      & SVIDE,MESH3,IELM3,MSK,MASKEL)
@@ -2374,12 +2386,24 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        DOUBLE PRECISION FUNCTION TR3( I , ITRAC , N , AT , INFOGR )
+        DOUBLE PRECISION FUNCTION TR3( I , ITRAC , N , TIME , ENTET )
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
           INTEGER, INTENT(IN)          :: I,ITRAC,N
-          DOUBLE PRECISION, INTENT(IN) :: AT
-          LOGICAL, INTENT(IN)          :: INFOGR
+          DOUBLE PRECISION, INTENT(IN) :: TIME
+          LOGICAL, INTENT(IN)          :: ENTET
+        END FUNCTION
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        DOUBLE PRECISION FUNCTION TR3_NODE( TIME , K, ITRAC, ENTET )
+          USE DECLARATIONS_SPECIAL
+          IMPLICIT NONE
+          INTEGER, INTENT(IN)          :: K,ITRAC
+          DOUBLE PRECISION, INTENT(IN) :: TIME
+          LOGICAL, INTENT(IN)          :: ENTET
         END FUNCTION
       END INTERFACE
 !
@@ -2895,9 +2919,33 @@
           LOGICAL          , INTENT(IN) :: INFOGR
         END FUNCTION
       END INTERFACE
-      !
-      !-----------------------------------------------------------------------
-      !
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        DOUBLE PRECISION FUNCTION U3_NODE( AT , K , INFOGR )
+          USE DECLARATIONS_SPECIAL
+          IMPLICIT NONE
+          INTEGER          , INTENT(IN) :: K
+          DOUBLE PRECISION , INTENT(IN) :: AT
+          LOGICAL          , INTENT(IN) :: INFOGR
+        END FUNCTION
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        DOUBLE PRECISION FUNCTION V3_NODE( AT , K , INFOGR )
+          USE DECLARATIONS_SPECIAL
+          IMPLICIT NONE
+          INTEGER          , INTENT(IN) :: K
+          DOUBLE PRECISION , INTENT(IN) :: AT
+          LOGICAL          , INTENT(IN) :: INFOGR
+        END FUNCTION
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE USER_VIT3( VIT3, I , AT , N , INFOGR )
           USE DECLARATIONS_SPECIAL
