@@ -71,7 +71,7 @@
 !+   Soft boundary is implemented
 !
 !history  M.S.TURNBULL (HRW)
-!+        26/03/2025 *** update later
+!+        27/05/2025
 !+        V9P1
 !+   Node by node boundary is implemented
 !

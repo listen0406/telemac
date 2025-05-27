@@ -12,7 +12,7 @@
 !+                LIQUID BOUNDARIES.
 !
 !history  M.S.TURNBULL (HRW)
-!+        29/04/2025 *** update later
+!+        27/05/2025
 !+        V9P1
 !+   Node by node boundary is implemented, based on TR
 !
