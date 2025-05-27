@@ -1019,6 +1019,7 @@ files: friction_def.f
   q.f
   user_sl.f
   sl.f
+  sl_node.f
   sta_dis_cur.f
   bord_tidal_bc.f
   nodalf_pugh.f
@@ -1029,9 +1030,12 @@ files: friction_def.f
   bord_tide_misc.f
   tidal_model_t2d.f
   tr.f
+  tr_node.f
   user_bord.f
+  u_node.f
   user_vit.f
   vit.f
+  v_node.f
   bord.f
   pre_lecbreach.f
   lecbreach.f
@@ -1250,12 +1254,16 @@ files: declarations_telemac3d.f
   read_bin_frliq.f
   user_sl3.f
   sl3.f
+  sl3_node.f
   tidal_model_t3d.f
   user_tr3.f
   tr3.f
+  tr3_node.f
   user_tra_prof_z.f
   tra_prof_z.f
+  u3_node.f
   user_bord3d.f
+  v3_node.f
   user_vel_prof_z.f
   vel_prof_z.f
   user_vit3.f

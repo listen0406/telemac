@@ -2327,7 +2327,7 @@
       INTERFACE
         SUBROUTINE READ_FIC_FRLIQ(Q, WHAT , AT , NFIC , LISTIN , FOUND )
       IMPLICIT NONE
-      CHARACTER(LEN=9)     , INTENT(IN)       :: WHAT
+      CHARACTER(LEN=11)     , INTENT(IN)       :: WHAT
       DOUBLE PRECISION, INTENT(IN)       :: AT
       DOUBLE PRECISION, INTENT(INOUT)    :: Q
       INTEGER         , INTENT(IN)       :: NFIC
@@ -2578,6 +2578,15 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        DOUBLE PRECISION FUNCTION SL_NODE(K)
+        IMPLICIT NONE
+        INTEGER, INTENT(IN) :: K
+        END FUNCTION
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE SMAGOR
      &(VISC,U,V,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU)
       USE BIEF_DEF
@@ -2808,6 +2817,15 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        DOUBLE PRECISION FUNCTION TR_NODE( K , ITRAC)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN) :: K,ITRAC
+        END FUNCTION
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE UTIMP_TELEMAC2D
      &                         (LTL,ATL,GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
       IMPLICIT NONE
@@ -2860,6 +2878,24 @@
         DOUBLE PRECISION FUNCTION VIT( I, N)
           IMPLICIT NONE
           INTEGER, INTENT(IN) :: I, N
+        END FUNCTION
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        DOUBLE PRECISION FUNCTION U_NODE(K)
+          IMPLICIT NONE
+          INTEGER, INTENT(IN) :: K
+        END FUNCTION
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        DOUBLE PRECISION FUNCTION V_NODE(K)
+          IMPLICIT NONE
+          INTEGER, INTENT(IN) :: K
         END FUNCTION
       END INTERFACE
 !

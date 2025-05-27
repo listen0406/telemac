@@ -23,7 +23,7 @@
 / AIDE1 : Help in English (LaTeX syntax)
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
-/ INTEGER INDEX USED: 1-43,45-82,84-87,89-92,95-101,103-127 OUT OF 121
+/ INTEGER INDEX USED: 1-82,84-87,89-92,95-101,103-127 OUT OF 122
 / REAL INDEX USED: 1-44,51-107 OUT OF 101
 / LOGICAL INDEX USED: 2-2,5-18,21-28,31-34,51-51,58-61,68-72,76-76,81-84,86-87,90-93 OUT OF  48
 / STRING INDEX USED: 1-4,6-11,13-14,16-23,28-53,55-60,62-79,83-95,98-98,100-103 OUT OF  88
@@ -4168,6 +4168,38 @@ AIDE =
 'Fichier de variations en temps des conditions aux limites.'
 AIDE1 =
 'File containing the variations in time of boundary conditions.'
+/
+NOM = 'OPTION POUR LE FICHIER DES FRONTIERES LIQUIDES'
+NOM1 = 'OPTION FOR LIQUID BOUNDARIES FILE'
+TYPE = INTEGER
+INDEX = 44
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'LIQTYP'
+CHOIX =
+'1="definir par frontiere"';
+'2="definir par noeud"'
+CHOIX1 =
+'1="define by boundary"';
+'2="define by node"'
+RUBRIQUE =
+'HYDRO';'CONDITIONS AUX LIMITES AUTRES';''
+RUBRIQUE1 =
+'HYDRO';'BOUNDARY CONDITIONS OTHERS';''
+NIVEAU = 1
+AIDE =
+'Les choix possibles sont :
+\begin{itemize}
+\item 1 : definir par frontiere ;
+\item 2 : definir par noeud.
+\end{itemize}'
+AIDE1 =
+'Possible choices are:
+\begin{itemize}
+\item 1: define by boundary,
+\item 2: define by node.
+\end{itemize}'
 /
 NOM = 'PROFILS DE VITESSE'
 NOM1 = 'VELOCITY PROFILES'

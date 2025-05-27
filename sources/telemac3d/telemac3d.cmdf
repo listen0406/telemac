@@ -888,12 +888,16 @@ files: declarations_telemac3d.f
   read_bin_frliq.f
   user_sl3.f
   sl3.f
+  sl3_node.f
   tidal_model_t3d.f
   user_tr3.f
   tr3.f
+  tr3_node.f
   user_tra_prof_z.f
   tra_prof_z.f
+  u3_node.f
   user_bord3d.f
+  v3_node.f
   user_vel_prof_z.f
   vel_prof_z.f
   user_vit3.f

@@ -53,7 +53,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=9) FCT
+      CHARACTER(LEN=12) FCT
 !
 !-----------------------------------------------------------------------
 !
@@ -64,7 +64,7 @@
       IF(OKSL(I).AND.T2D_FILES(T2DIMP)%NAME(1:1).NE.' ') THEN
 !
 !       FCT WILL BE SL(1), SL(2), ETC, SL(99), DEPENDING ON I
-        FCT='SL(      '
+        FCT='SL(         '
         IF(I.LT.10) THEN
           WRITE(FCT(4:4),FMT='(I1)') I
           FCT(5:5)=')'
