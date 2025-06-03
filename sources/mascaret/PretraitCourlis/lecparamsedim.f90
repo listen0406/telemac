@@ -266,10 +266,13 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     ConsConv(1)%Scheconv         = MOTINT(ADRESS(1,701))
     ConsConv(1)%ParamW           = MOTREA(ADRESS(2,701))
     ConsConv(1)%Conv             = MOTLOG(ADRESS(3,701))
-    ConsConv(1)%Diff             = MOTLOG(ADRESS(2,618))
-    !ConsConv(1)%OptionCalculDisp = MOTINT(ADRESS(1,702))
     ConsConv(1)%LimiteurPente    = MOTLOG(ADRESS(3,703))
     ConsConv(1)%CoefDiffu(1)     = MOTREA(ADRESS(2,618))
+    if (ConsConv(1)%CoefDiffu(1) > 0.0d0) then
+      ConsConv(1)%Diff = .true.
+    else
+      ConsConv(1)%Diff = .false.
+    end if
     ConsConv(1)%CoefDiffu(2)     = MOTREA(ADRESS(2,653))
     ConsConv(1)%OrdreVF          = MOTINT(ADRESS(1,840))
 
@@ -277,9 +280,12 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     ConsConv(2)%Scheconv         = MOTINT(ADRESS(1,701))
     ConsConv(2)%ParamW           = MOTREA(ADRESS(2,701))
     ConsConv(2)%Conv             = MOTLOG(ADRESS(3,701))
-    ConsConv(2)%Diff             = MOTLOG(ADRESS(3,652))
-    !ConsConv(2)%OptionCalculDisp = MOTINT(ADRESS(1,702))
     ConsConv(2)%LimiteurPente    = MOTLOG(ADRESS(3,703))
+    if (ConsConv(2)%CoefDiffu(2) > 0.0d0) then
+      ConsConv(2)%Diff = .true.
+    else
+      ConsConv(2)%Diff = .false.
+    end if
     ConsConv(2)%CoefDiffu(1)     = MOTREA(ADRESS(2,652))
     ConsConv(2)%CoefDiffu(2)     = MOTREA(ADRESS(2,654))
     ConsConv(2)%OrdreVF          = MOTINT(ADRESS(1,840))
