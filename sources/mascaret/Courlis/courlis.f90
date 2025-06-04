@@ -287,7 +287,7 @@ use M_MY_GLOBAL_VAR_SED
   if(suspension_option) then
     if (suspension_coupled) then
       ! Solving implicitly the full transport equation (advection+deposit/erosion+diffusion)
-      call compute_suspension_coupled( &
+      call compute_non_cohesive_suspension_coupled( &
         CSable       , & ! sand concentration at time T1
         TauEMoy      , & ! Contrainte hydraulique effective moyenne dans la section
         CeqMoy       , & ! Concentration d'equilibre des sables moyenne dans la section

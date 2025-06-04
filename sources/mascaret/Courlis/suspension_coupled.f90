@@ -3,7 +3,7 @@ module m_suspension_coupled
   implicit none
   contains
 
-subroutine compute_suspension_coupled ( &
+subroutine compute_non_cohesive_suspension_coupled ( &
   Cs           , & ! Sand concentration at time T1
   TauE         , & ! Hydraulic effective stress for each section
   Ceq          , & ! Sand equilibrium concentration for each section
@@ -22,11 +22,11 @@ subroutine compute_suspension_coupled ( &
   LimiteDepotD , & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
   Erreur        &
 )
-  use M_PRECISION         ! Definition de la precision DOUBLE ou SIMPLE
-  use M_PARAMETRE_C       ! Definition des constante tq EPS*, W0, ...
-  use M_PROFIL_COURLIS_T  ! Definition du type PROFIL_COURLIS
-  use M_CONSTANTES_TRACER_T ! Paramètres pour le transport (Convection/Diffusion)
-  use M_COUCHE_T          ! Definition du type COUCHE_T
+  use M_PRECISION           ! Definition de la precision DOUBLE ou SIMPLE
+  use M_PARAMETRE_C         ! Constants EPS*, W0, ...
+  use M_PROFIL_COURLIS_T    ! PROFIL_COURLIS type definition
+  use M_CONSTANTES_TRACER_T ! Transport parameters (convection/diffusion-dispersion)
+  use M_COUCHE_T            ! COUCHE_T type definition
   use M_MY_GLOBAL_VAR_SED, only: DeltaH
 
   use M_ERREUR_T
@@ -164,17 +164,15 @@ subroutine compute_suspension_coupled ( &
 
   ! Computing sand deposit/erosion
   do i = 2, size(Cs)-1
-
     H_evolution = (Cs(i) - Ceq(i)) *  DT * SedLayer(2)%Wc / SedLayer(2)%Cfond
     do k = LimiteDepotG(i), LimiteDepotD(i)
       ProfilCourlis(i)%Z(1,k) = ProfilCourlis(i)%Z(1,k) + H_evolution
       DeltaH(k,i) = DeltaH(k,i) + H_evolution
-
     end do
   end do
 
   deallocate(A, B, C, D)
 
-end subroutine compute_suspension_coupled
+end subroutine compute_non_cohesive_suspension_coupled
 
 end module m_suspension_coupled
