@@ -36,6 +36,7 @@ MESH PARAMETERS:
   NUMBER OF NODES                                    : 100
   CHANNEL XA                                         : 0.
   CHANNEL XB                                         : 10.
+  CHANNEL WIDTH                                      : 1.
   MESH FILE                                          : no
   MESH FILE NAME                                     : MESH
   VARIABLE CHANNEL WIDTH                             : no
@@ -57,6 +58,7 @@ NUMERICAL PARAMETERS:
   TIME SCHEME                                        : 1
   SPACE ORDER                                        : 1
   SPACE ORDER FOR TRACERS                            : 1
+  SVE SCHEME OPTION                                  : 0
 
 
 #====================================================#
@@ -89,6 +91,7 @@ BOUNDARY CONDITIONS:
   RIGHT FLOWRATE IMPOSED                             : 0.1
   RIGHT BOUNDARY FILE                                : no
   RIGHT BOUNDARY FILE NAME                           : BCR
+  BOUNDARY CONDITION OPTION                          : 0
 
 
 #====================================================#
@@ -107,12 +110,14 @@ TRACER PARAMETERS:
 #====================================================#
 SEDIMENT PARAMETERS:
 #====================================================#
-  BED POROSITY                                       : 0.5
-  SEDIMENT DENSITY                                   : 2000.
-  SEDIMENT D50                                       : 1.E-2
+  BED POROSITY                                       : 0.25
+  SEDIMENT DENSITY                                   : 2650.
+  SEDIMENT D50                                       : 2.E-3
   ACTIVATE SUSPENSION                                : no
   SUSPENSION FORMULA                                 : 2
   SUSPENSION CALIBRATION COEFFICIENT                 : 1.
+  SUSPENSION CRITICAL STABILIZATION                  : no
+  SUSPENSION CRITICAL STABILIZATION COEFFICIENT      : 0.2
   ACTIVATE BEDLOAD                                   : no
   LEFT BEDLOAD BOUNDARY CONDITION                    : 2
   LEFT SOLID FLUX                                    : 0.
@@ -122,15 +127,16 @@ SEDIMENT PARAMETERS:
   RIGHT EQUILIBRIUM SLOPE                            : 0.005
   BEDLOAD FORMULA                                    : 1
   BEDLOAD CALIBRATION COEFFICIENT                    : 1.
+  BEDLOAD FRICTION SCALING COEFFICIENT               : 1.
   GRASS AG                                           : 0.001
   GRASS MG                                           : 3.
-  MPM SKIN STRICKLER                                 : 85.
   MPM CRITICAL SHIELDS                               : 0.047
   STD MPM COEF A                                     : 10.24
   STD MPM COEF B                                     : 0.7
-  SLOPE DIFFUSION                                    : no
-  SLOPE DIFFUSION COEFFICIENT                        : 1.E-2
+  SLOPE DIFFUSION                                    : yes
+  SLOPE DIFFUSION COEFFICIENT                        : 1.E-3
   SLOPE CRITICAL THRESHOLD                           : 1.
+  NON ERODIBLE BED DAMPING REGION DEPTH              : 0.1
 
 
 #====================================================#
@@ -144,10 +150,9 @@ ADVANCED NUMERICAL PARAMETERS:
   HYDROSTATIC RECONSTRUCTION                         : 1
   BOTTOM FRICTION SCHEME                             : 3
   VARIABLE WIDTH SCHEME                              : 2
-  BOUNDARY CONDITION OPTION                          : 0
-  SVE SCHEME OPTION                                  : 0
   SVE WAVES APPROXIMATION                            : 1
   BEDLOAD FLUX DERIVATIVES                           : 0
+  BEDLOAD FLUX DERIVATIVES STEP FOR H                : 1.E-5
+  BEDLOAD FLUX DERIVATIVES STEP FOR U                : 1.E-5
   NON ERODIBLE BED FLUX LIMITER                      : 1
   NON ERODIBLE BED DAMPING REGION                    : 1
-  NON ERODIBLE BED DAMPING REGION DEPTH              : 0.1

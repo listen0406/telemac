@@ -65,7 +65,7 @@ BOUNDARY CONDITIONS:
   LEFT BOUNDARY CONDITION                            : 3
   LEFT DEPTH IMPOSED                                 : 0.
   LEFT VELOCITY IMPOSED                              : 0.
-  LEFT FLOWRATE IMPOSED                              : 0.0355
+  LEFT FLOWRATE IMPOSED                              : 0.0071
   LEFT BOUNDARY FILE                                 : no
   LEFT BOUNDARY FILE NAME                            : BCL
   RIGHT BOUNDARY CONDITION                           : 2
@@ -99,7 +99,6 @@ SEDIMENT PARAMETERS:
   BEDLOAD FORMULA                                    : 3
   GRASS AG                                           : 0.0
   GRASS MG                                           : 3.
-  MPM SKIN STRICKLER                                 : 62.
   MPM CRITICAL SHIELDS                               : 0.047
 
 

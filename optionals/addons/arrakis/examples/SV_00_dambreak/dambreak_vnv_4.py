@@ -21,7 +21,7 @@ class Dambreak_4(Study):
         case_inputs['TIME PARAMETERS']['DURATION'] = tf
         case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = adv
         case_inputs['NUMERICAL PARAMETERS']['RECONSTRUCTION METHOD'] = 2
-        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
+        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 1
         case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 1
         self.cases.append(case_inputs)
 
@@ -35,25 +35,25 @@ class Dambreak_4(Study):
         case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 2
         self.cases.append(case_inputs)
         
-#        # HLL - RK2
-#        case_inputs = read_yml_input_file(os.path.join(self.local_dir, "dambreak.yml"))
-#        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'RK2'
-#        case_inputs['TIME PARAMETERS']['DURATION'] = tf
-#        case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = adv
-#        case_inputs['NUMERICAL PARAMETERS']['RECONSTRUCTION METHOD'] = 2
-#        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
-#        case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 3
-#        self.cases.append(case_inputs)
-#        
-#        # HLL - RK3
-#        case_inputs = read_yml_input_file(os.path.join(self.local_dir, "dambreak.yml"))
-#        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'RK3'
-#        case_inputs['TIME PARAMETERS']['DURATION'] = tf
-#        case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = adv
-#        case_inputs['NUMERICAL PARAMETERS']['RECONSTRUCTION METHOD'] = 2
-#        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
-#        case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 4
-#        self.cases.append(case_inputs)
+        # HLL - RK2
+        case_inputs = read_yml_input_file(os.path.join(self.local_dir, "dambreak.yml"))
+        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'RK2'
+        case_inputs['TIME PARAMETERS']['DURATION'] = tf
+        case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = adv
+        case_inputs['NUMERICAL PARAMETERS']['RECONSTRUCTION METHOD'] = 2
+        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
+        case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 3
+        self.cases.append(case_inputs)
+        
+        # HLL - RK3
+        case_inputs = read_yml_input_file(os.path.join(self.local_dir, "dambreak.yml"))
+        case_inputs['OUTPUT PARAMETERS']['RESULT FILE'] = 'RK3'
+        case_inputs['TIME PARAMETERS']['DURATION'] = tf
+        case_inputs['NUMERICAL PARAMETERS']['ADVECTION SCHEME'] = adv
+        case_inputs['NUMERICAL PARAMETERS']['RECONSTRUCTION METHOD'] = 2
+        case_inputs['NUMERICAL PARAMETERS']['SPACE ORDER'] = 2
+        case_inputs['NUMERICAL PARAMETERS']['TIME SCHEME'] = 4
+        self.cases.append(case_inputs)
 
     def post(self, show=True):
         """

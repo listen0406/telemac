@@ -79,6 +79,8 @@ class brushwolman(Study):
             
             # plot q
             ax[0,1].plot(x, h*u, label=RES, color=colors[i], marker=markers[i], markersize=2, lw=1.)
+            axb = ax[0,1].twinx()
+            axb.plot(x, fr, label="Fr", color=colors[i+1], marker=markers[i], markersize=1, lw=1.)
 
             # plot b
             ax[1,0].plot(x, zb0, color='k', ls='--', lw=0.75)

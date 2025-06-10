@@ -19,7 +19,7 @@ class macdonald_3(Study):
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['UNLOCK ADVANCED PARAMETERS'] = True
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 1
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['VARIABLE WIDTH SCHEME'] = 2
-        case_inputs['ADVANCED NUMERICAL PARAMETERS']['BOUNDARY CONDITION OPTION'] = 0
+        case_inputs['BOUNDARY CONDITIONS']['BOUNDARY CONDITION OPTION'] = 0
         self.cases.append(case_inputs)
 
         # BND OPT 1
@@ -29,7 +29,7 @@ class macdonald_3(Study):
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['UNLOCK ADVANCED PARAMETERS'] = True
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 1
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['VARIABLE WIDTH SCHEME'] = 2
-        case_inputs['ADVANCED NUMERICAL PARAMETERS']['BOUNDARY CONDITION OPTION'] = 1
+        case_inputs['BOUNDARY CONDITIONS']['BOUNDARY CONDITION OPTION'] = 1
         self.cases.append(case_inputs)
 
         # BND OPT 2
@@ -39,7 +39,7 @@ class macdonald_3(Study):
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['UNLOCK ADVANCED PARAMETERS'] = True
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 1
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['VARIABLE WIDTH SCHEME'] = 2
-        case_inputs['ADVANCED NUMERICAL PARAMETERS']['BOUNDARY CONDITION OPTION'] = 2
+        case_inputs['BOUNDARY CONDITIONS']['BOUNDARY CONDITION OPTION'] = 2
         self.cases.append(case_inputs)
         
         # BND OPT 3
@@ -51,7 +51,7 @@ class macdonald_3(Study):
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['UNLOCK ADVANCED PARAMETERS'] = True
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 1
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['VARIABLE WIDTH SCHEME'] = 2
-        case_inputs['ADVANCED NUMERICAL PARAMETERS']['BOUNDARY CONDITION OPTION'] = 3
+        case_inputs['BOUNDARY CONDITIONS']['BOUNDARY CONDITION OPTION'] = 3
         self.cases.append(case_inputs)
 
     def post(self, show=True):

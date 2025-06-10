@@ -96,7 +96,7 @@ if __name__ == '__main__':
 
         # plot (x,z)
         x = mesh_data[:,0]
-        zb = mesh_data[:,1] 
+        zb = mesh_data[:,1]
         h = ini_data[:,1]
         fig, ax = plt.subplots(1, 1, figsize=(5.,4.))
         ax.plot(x, zb+h, color='b', ls='-', lw=0.5, label='$h_0$')

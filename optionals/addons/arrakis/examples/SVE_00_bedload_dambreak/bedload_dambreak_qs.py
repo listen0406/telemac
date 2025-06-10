@@ -17,7 +17,6 @@ class VNV_bedload_dambreak_qs():
         Ks = 35.
         rhos = 2600.
         d50 = 1.e-3
-        mpm_skin_Ks = Ks
         mpm_tausc = 0.047
         
         # analogy with MPM to get Ag
@@ -64,7 +63,6 @@ class VNV_bedload_dambreak_qs():
         case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 3
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
-        case_inputs['SEDIMENT PARAMETERS']['MPM SKIN STRICKLER'] = mpm_skin_Ks
         case_inputs['SEDIMENT PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
         self.cases.append(case_inputs)
         
@@ -76,7 +74,6 @@ class VNV_bedload_dambreak_qs():
         case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 3
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
-        case_inputs['SEDIMENT PARAMETERS']['MPM SKIN STRICKLER'] = mpm_skin_Ks
         case_inputs['SEDIMENT PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
         self.cases.append(case_inputs)
         
@@ -90,7 +87,6 @@ class VNV_bedload_dambreak_qs():
         case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 4
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
-        case_inputs['SEDIMENT PARAMETERS']['MPM SKIN STRICKLER'] = mpm_skin_Ks
         case_inputs['SEDIMENT PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
         case_inputs['SEDIMENT PARAMETERS']['STD MPM COEF A'] = 10.24
         case_inputs['SEDIMENT PARAMETERS']['STD MPM COEF B'] = 0.7
@@ -104,7 +100,6 @@ class VNV_bedload_dambreak_qs():
         case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 4
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
-        case_inputs['SEDIMENT PARAMETERS']['MPM SKIN STRICKLER'] = mpm_skin_Ks
         case_inputs['SEDIMENT PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
         case_inputs['SEDIMENT PARAMETERS']['STD MPM COEF A'] = 10.24
         case_inputs['SEDIMENT PARAMETERS']['STD MPM COEF B'] = 0.7

@@ -17,7 +17,6 @@ class VNV_channel_constriction_10():
         Ks = 40.
         rhos = 2650.
         d50 = 2.e-3
-        mpm_skin_Ks = Ks
         mpm_tausc = 0.053
 
         # analogy with MPM to get Ag
@@ -39,11 +38,10 @@ class VNV_channel_constriction_10():
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['UNLOCK ADVANCED PARAMETERS'] = True
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['HYDROSTATIC RECONSTRUCTION'] = 4
         case_inputs['ADVANCED NUMERICAL PARAMETERS']['VARIABLE WIDTH SCHEME'] = 5
-        case_inputs['ADVANCED NUMERICAL PARAMETERS']['NON ERODIBLE BED DAMPING REGION DEPTH'] = 0.01
+        case_inputs['SEDIMENT PARAMETERS']['NON ERODIBLE BED DAMPING REGION DEPTH'] = 0.01
         case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 9
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
-        case_inputs['SEDIMENT PARAMETERS']['MPM SKIN STRICKLER'] = mpm_skin_Ks
         case_inputs['SEDIMENT PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
         self.cases.append(case_inputs)
 

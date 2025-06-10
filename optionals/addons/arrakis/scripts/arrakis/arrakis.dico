@@ -21,7 +21,7 @@ TIME PARAMETERS:
   
   CFL NUMBER [float]                                 : 0.9
 
-  PARALLEL EXECUTION                                 : yes
+  PARALLEL EXECUTION [bool]                          : yes
   Run in parallel mode with OpenMP
 
 
@@ -36,17 +36,18 @@ OUTPUT PARAMETERS:
   H  : water depth [m]
   U  : water velocity [m/s]
   Q  : water discharge [m^2/s]
+  QL : water volumic discharge, QL = Q*L [m^3/s]
+  L  : rectangular channel width [m]
   FR : Froude number [-]
   FC : friction coefficient [-]
   B  : sediment depth [m]
   ZF : hard ground elevation [m]
   QS : solid discharge [m^2/s]
+  QSL: solid volumic discharge [m^3/s]
   TB : bottom shear stress (tau) [Pa]
   TS : dimensionless bottom shear stress (tau*)
-  L  : rectangular channel width [m] 
   A  : wetted area, A=H*L [m^2]
   AS : sediment area, A=b*L [m^2]
-  QL : section water discharge, QL = Q*L [m^3/s]
   Ti : tracer number i (1<=i<=99) [-]
   CE : suspension equilibirum concentration [kg/m^3]
   A1 : auxiliary array 1 (for debug) [-]
@@ -67,16 +68,19 @@ MESH PARAMETERS:
   NUMBER OF NODES [int]                              : 100
   CHANNEL XA [float]                                 : 0.
   CHANNEL XB [float]                                 : 10.
+  CHANNEL WIDTH [float]                              : 1.
+  constant width of the channel
+  ignored if VARIABLE CHANNEL WIDTH = True
 
-  MESH FILE                                          : no
+  MESH FILE [bool]                                   : no
   no : do not use mesh file
   yes: use mesh file 
   (CHANNEL XA, XB and NUMBER OF NODES ignored)
   
-  MESH FILE NAME                                     : MESH
+  MESH FILE NAME [str]                               : MESH
   Remark: file must have the extension .geo
 
-  VARIABLE CHANNEL WIDTH                             : no
+  VARIABLE CHANNEL WIDTH [bool]                      : no
   no : constant channel width, solves the SV1D eq.
   yes: varianle channel width, solves the SV1D eq. with
   variable rectangular cross section (new source terms)
@@ -93,11 +97,11 @@ PHYSICAL PARAMETERS:
 
   BOTTOM FRICTION COEFFICIENT [float]                : 0.
 
-  DIFFUSION OF VELOCITY                              : no
+  DIFFUSION OF VELOCITY [bool]                       : no
   no: No diffusion of velocity
   yes: diffusion of velocity
 
-  VELOCITY DIFFUSIVITY                               : 1.E-6
+  VELOCITY DIFFUSIVITY [float]                       : 1.E-6
 
 
 #====================================================#
@@ -127,11 +131,19 @@ NUMERICAL PARAMETERS:
   3: third order
   5: Fifth order WENO
 
+  SVE SCHEME OPTION [int]                            : 0
+  0: Coupled schemes (ROE-SVE, HLL-SVE or ACU-SVE)
+     selected via ADVECTION SCHEME
+  1: SV advection scheme + Exner Centered
+  2: SV advection scheme + Exner Upwind (c=dq/dzb)
+  3: SV advection scheme + Exner Upwind (Fr)
+  4: SV advection scheme + Exner HLL
+
 
 #====================================================#
 INITIAL CONDITION:
 #====================================================#
-  INITIAL FILE                                       : no
+  INITIAL FILE [bool]                                : no
   no : dont use ini file
   yes: use ini file (INITIAL CONDITION ignored)
   Remark: zb defined from mesh file is ignored
@@ -140,7 +152,7 @@ INITIAL CONDITION:
   in which case linear interpolation is performed
   to get the solution on the current simulation mesh
 
-  INITIAL FILE NAME                                  : INI
+  INITIAL FILE NAME [str]                            : INI
   Remark: file must have the extension .ini
 
   INITIAL CONDITION [int]                            : 1
@@ -148,9 +160,10 @@ INITIAL CONDITION:
   1 : CONSTANT ELEVATION and CONSTANT FLOWRATE
   2 : CONSTANT WATER DEPTH and CONSTANT FLOWRATE
 
-  CONSTANT WATER DEPTH                               : 1.
-  CONSTANT ELEVATION                                 : 1.
-  CONSTANT FLOWRATE                                  : 0.
+  CONSTANT WATER DEPTH [float]                       : 1.
+  CONSTANT ELEVATION [float]                         : 1.
+  CONSTANT FLOWRATE [float]                          : 0.
+  fluid discharge in m3/s
 
 
 #====================================================#
@@ -179,6 +192,8 @@ BOUNDARY CONDITIONS:
   LEFT DEPTH IMPOSED [float]                         : 1.
   LEFT VELOCITY IMPOSED [float]                      : -0.1
   LEFT FLOWRATE IMPOSED [float]                      : -0.1
+  fluid discharge in m3/s
+
   LEFT BOUNDARY FILE [bool]                          : no
   no : liquid boundary file not used
   yes: liquid boundary file used, imposed values ignored
@@ -198,11 +213,19 @@ BOUNDARY CONDITIONS:
   RIGHT DEPTH IMPOSED [float]                        : 1.
   RIGHT VELOCITY IMPOSED [float]                     : 0.1
   RIGHT FLOWRATE IMPOSED [float]                     : 0.1
+  fluid discharge in m3/s
+
   RIGHT BOUNDARY FILE [bool]                         : no
   no : liquid boundary file not used
   yes: liquid boundary file used, imposed values ignored
   RIGHT BOUNDARY FILE NAME [str]                     : BCR
   Remark: file must have the extension .liq
+
+  BOUNDARY CONDITION OPTION [int]                    : 0
+  0: no extrapolation, no sources, no rec
+  1: no extrapolation, sources, no rec
+  2: extrapolation, sources, no rec
+  3: extrapolation, sources, rec
 
 
 #====================================================#
@@ -226,7 +249,7 @@ TRACER PARAMETERS:
 
   RIGHT TRACER VALUE IMPOSED [float]                 : 0.
 
-  DIFFUSION OF TRACERS                               : no
+  DIFFUSION OF TRACERS [bool]                        : no
   no: No diffusion of tracers
   yes: diffusion of tracers
 
@@ -236,9 +259,9 @@ TRACER PARAMETERS:
 #====================================================#
 SEDIMENT PARAMETERS:
 #====================================================#
-  BED POROSITY [float]                               : 0.5
-  SEDIMENT DENSITY [float]                           : 2000.
-  SEDIMENT D50 [float]                               : 1.E-2
+  BED POROSITY [float]                               : 0.25
+  SEDIMENT DENSITY [float]                           : 2650.
+  SEDIMENT D50 [float]                               : 2.E-3
 
   ACTIVATE SUSPENSION [bool]                         : no
   no : no suspended sediments
@@ -252,6 +275,14 @@ SEDIMENT PARAMETERS:
 
   SUSPENSION CALIBRATION COEFFICIENT [float]         : 1.
 
+  SUSPENSION CRITICAL STABILIZATION [bool]           : no
+  Add artificial diffusivity to stabilize the solution
+  in critical flows 
+
+  SUSPENSION CRITICAL STABILIZATION COEFFICIENT [f]  : 0.2
+  coefficient of additional velocity diffusivity
+  (nu_tot = nu_u + coef*fr**2)
+
   ACTIVATE BEDLOAD [bool]                            : no
   no : no bedload (SV equation)
   yes: activate bedload (SVE equations)
@@ -264,6 +295,7 @@ SEDIMENT PARAMETERS:
 
   LEFT SOLID FLUX [float]                            : 0.
   Imposed solid flux qs (for Dirichlet condition: 1)
+  solid discharge in m3/s
 
   LEFT EQUILIBRIUM SLOPE [float]                     : 0.005
   Imposed equilibrium slope Jep (for bnd condition :4)
@@ -276,6 +308,7 @@ SEDIMENT PARAMETERS:
 
   RIGHT SOLID FLUX [float]                           : 0.
   Imposed solid flux qs (for Dirichlet condition: 1)
+  solid discharge in m3/s
 
   RIGHT EQUILIBRIUM SLOPE [float]                    : 0.005
   Imposed equilibrium slope Jep (for bnd condition :4)
@@ -292,19 +325,28 @@ SEDIMENT PARAMETERS:
   9: Van Rijn (1984)
 
   BEDLOAD CALIBRATION COEFFICIENT [float]            : 1.
+  Coefficient to calibrate bedload flux qs
+
+  BEDLOAD FRICTION SCALING COEFFICIENT [float]       : 1.
+  Coefficient to scale friction in bedload shear stress
   
   GRASS AG [float]                                   : 0.001
   GRASS MG [float] 1<=mg<=4                          : 3.
   
-  MPM SKIN STRICKLER [float]                         : 85.
   MPM CRITICAL SHIELDS [float]                       : 0.047
   
   STD MPM COEF A [float]                             : 10.24
   STD MPM COEF B [float]                             : 0.7
 
-  SLOPE DIFFUSION                                    : no
-  SLOPE DIFFUSION COEFFICIENT                        : 1.E-6
-  SLOPE CRITICAL THRESHOLD                           : 0.01
+  SLOPE DIFFUSION [bool]                             : yes
+  SLOPE DIFFUSION COEFFICIENT [float]                : 1.E-3
+  SLOPE CRITICAL THRESHOLD [float]                   : 1.
+
+  NON ERODIBLE BED DAMPING REGION DEPTH [float]      : 0.
+  Depth of the damping region
+  =0.: set to 10% of min(zb-zf)
+  >0.: set to the specified value
+
 
 #====================================================#
 ADVANCED NUMERICAL PARAMETERS:
@@ -347,19 +389,6 @@ ADVANCED NUMERICAL PARAMETERS:
   4: 4th order FD (only for constant dx, experimental)
   5: Upwind Roe (Vazquez-Cendon, default for ROE)
 
-  BOUNDARY CONDITION OPTION [int]                    : 0
-  0: no extrapolation, no sources, no rec
-  1: no extrapolation, sources, no rec
-  2: extrapolation, sources, no rec
-  3: extrapolation, sources, rec
-
-  SVE SCHEME OPTION [int]                            : 0
-  0: Coupled schemes (selected via ADVECTION SCHEME)
-  1: SV + Exner Centered
-  2: SV + Exner Upwind (c=dq/dzb)
-  3: SV + Exner Upwind (Fr)
-  4: SV + Exner HLL
-  
   SVE WAVES APPROXIMATION [int]                      : 1
   1: Cardano's method (default with ROE-SVE)
   2: Soares-Frazao and Zech approximation (default with HLL-SVE)
@@ -372,6 +401,12 @@ ADVANCED NUMERICAL PARAMETERS:
   3: finite differences (centered)
   4: finite differences (optim)
 
+  BEDLOAD FLUX DERIVATIVES STEP FOR H [float]        : 1.E-5
+  dh increment for finite difference flux derivative
+
+  BEDLOAD FLUX DERIVATIVES STEP FOR U [float]        : 1.E-5
+  du increment for finite difference flux derivative
+
   NON ERODIBLE BED FLUX LIMITER [int]                : 1
   0: no qs limitor
   1: add qs limitor to prevent zb<zf
@@ -379,8 +414,3 @@ ADVANCED NUMERICAL PARAMETERS:
   NON ERODIBLE BED DAMPING REGION [int]              : 1
   0: no damping of qs
   1: qs = psi*qs if 0<zb-zf<eps_b with 0<psi<1
-
-  NON ERODIBLE BED DAMPING REGION DEPTH [float]      : 0.
-  Depth of the damping region
-  =0.: set to 10% of min(zb-zf)
-  >0.: set to the specified value

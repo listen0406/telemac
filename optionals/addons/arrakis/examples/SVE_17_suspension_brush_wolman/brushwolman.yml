@@ -38,7 +38,7 @@ PHYSICAL PARAMETERS:
   BOTTOM FRICTION LAW                                : 3
   BOTTOM FRICTION COEFFICIENT                        : 80.
   DIFFUSION OF VELOCITY                              : yes
-  VELOCITY DIFFUSIVITY                               : 0.01
+  VELOCITY DIFFUSIVITY                               : 0.0001
 
 
 #====================================================#
@@ -96,6 +96,8 @@ SEDIMENT PARAMETERS:
   ACTIVATE SUSPENSION                                : yes
   SUSPENSION FORMULA                                 : 1
   SUSPENSION CALIBRATION COEFFICIENT                 : 1.
+  SUSPENSION CRITICAL STABILIZATION                  : yes
+  SUSPENSION CRITICAL STABILIZATION COEFFICIENT      : 0.2
   ACTIVATE BEDLOAD                                   : no
   BEDLOAD FORMULA                                    : 3
 
