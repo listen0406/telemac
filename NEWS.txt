@@ -1,6 +1,10 @@
 Latest changes
 ==============
 
+TELEMAC-3D: Default value for keywords SCHEME OPTION FOR ADVECTION OF...
+(VELOCITIES/K-EPSILON/TRACERS) is now 4 if SCHEME FOR ADVECTION OF... = 5 or 4
+(leading to LIPS), = 1 otherwise
+
 TELEMAC-3D: Node by node boundary option added for liquid boundary file
 
 TELEMAC-2D: Node by node boundary option added for liquid boundary file

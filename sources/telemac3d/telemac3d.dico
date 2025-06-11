@@ -5391,7 +5391,8 @@ AIDE =
 'Si present remplace et a priorite sur :
 \telkey{OPTION POUR LES CARACTERISTIQUES} et
 \telkey{OPTION DE SUPG}.
-Si schema PSI ou N :
+Si \telkey{SCHEMA POUR LA CONVECTION DES VITESSES} = 4 ou 5, choix
+possibles :
 \begin{itemize}
 \item 1 : explicite ;
 \item 2 : predicteur-correcteur ;
@@ -5399,12 +5400,16 @@ Si schema PSI ou N :
 \item 4 : implicite (compatible avec bancs decouvrants).
 \end{itemize}
 Si pas de bancs decouvrants, l option 2 est plus rapide.
-Ancienne valeur par defaut = 1 (explicite) jusqu a la version V8P0.'
+Valeur par defaut = 4 si \telkey{SCHEMA POUR LA CONVECTION DES VITESSES}
+= 4 ou 5, sinon = 1.
+Ancienne valeur par defaut = 1 quel que soit le choix pour
+\telkey{SCHEMA POUR LA CONVECTION DES VITESSES} jusqu a la version 9.0.'
 AIDE1 =
 'If present replaces and has priority over:
 \telkey{OPTION FOR CHARACTERISTICS} and
 \telkey{SUPG OPTION}.
-If N or PSI scheme:
+If \telkey{SCHEME FOR ADVECTION OF VELOCITIES} = 4 or 5, possible
+choices are:
 \begin{itemize}
 \item 1: explicit,
 \item 2: predictor-corrector,
@@ -5412,7 +5417,10 @@ If N or PSI scheme:
 \item 4: implicit (compatible with tidal flats).
 \end{itemize}
 If no tidal flats, option 2 is faster.
-Old default value = 1 (explicit) until version V8P0.'
+Default value = 4 if \telkey{SCHEME FOR ADVECTION OF VELOCITIES} = 4 or
+5, otherwise = 1.
+Old default value = 1 whatever the choice for
+\telkey{SCHEME FOR ADVECTION OF VELOCITIES} until release 9.0.'
 /
 NOM = 'OPTION POUR LES CARACTERISTIQUES'
 NOM1 = 'OPTION FOR CHARACTERISTICS'
@@ -7776,7 +7784,8 @@ AIDE =
 'Si present remplace et a priorite sur :
 \telkey{OPTION POUR LES CARACTERISTIQUES} et
 \telkey{OPTION DE SUPG}.
-Si schema PSI ou N :
+Si \telkey{SCHEMA POUR LA CONVECTION DU K-EPSILON} = 4 ou 5, choix
+possibles :
 \begin{itemize}
 \item 1 : explicite ;
 \item 2 : predicteur-correcteur ;
@@ -7784,12 +7793,16 @@ Si schema PSI ou N :
 \item 4 : implicite (compatible avec bancs decouvrants).
 \end{itemize}
 Si pas de bancs decouvrants, l option 2 est plus rapide.
-Ancienne valeur par defaut = 1 (explicite) jusqu a la version V8P0.'
+Valeur par defaut = 4 si \telkey{SCHEMA POUR LA CONVECTION DU K-EPSILON}
+= 4 ou 5, sinon = 1.
+Ancienne valeur par defaut = 1 quel que soit le choix pour
+\telkey{SCHEMA POUR LA CONVECTION DU K-EPSILON} jusqu a la version 9.0.'
 AIDE1 =
 'If present replaces and has priority over:
 \telkey{OPTION FOR CHARACTERISTICS} and
 \telkey{SUPG OPTION}.
-If N or PSI scheme:
+If \telkey{SCHEME FOR ADVECTION OF K-EPSILON} = 4 or 5, possible
+choices:
 \begin{itemize}
 \item 1: explicit,
 \item 2: predictor-corrector,
@@ -7797,7 +7810,10 @@ If N or PSI scheme:
 \item 4: implicit (compatible with tidal flats).
 \end{itemize}
 If no tidal flats, option 2 is faster.
-Old default value = 1 (explicit) until version V8P0.'
+Default value = 4 if \telkey{SCHEME FOR ADVECTION OF K-EPSILON} = 4 or
+5, otherwise = 1.
+Old default value = 1 whatever the choice for
+\telkey{SCHEME FOR ADVECTION OF K-EPSILON} until release 9.0.'
 /
 ////////////////////////////////////////////////////////////////////////
 /////// 6.3.2-DIFFUSION
@@ -8490,32 +8506,37 @@ AIDE =
 'Si present remplace et a priorite sur :
 \telkey{OPTION POUR LES CARACTERISTIQUES} et
 \telkey{OPTION DE SUPG}.
-Si schema PSI ou N :
+Si \telkey{SCHEMA POUR LA CONVECTION DES TRACEURS} = 4 ou 5,
+choix possibles :
 \begin{itemize}
 \item 1 : explicite ;
 \item 2 : predicteur-correcteur ;
 \item 3 : predicteur-correcteur deuxieme ordre en temps ;
 \item 4 : implicite (compatible avec bancs decouvrants).
 \end{itemize}
-Valeur par defaut = 4.
 Si pas de bancs decouvrants, l option 2 est plus rapide.
 Il est possible d avoir des valeurs differentes par traceur.
-Ancienne valeur par defaut = 1 (explicite) jusqu a la version v8p0.'
+Valeur par defaut = 4 si \telkey{SCHEMA POUR LA CONVECTION DES TRACEURS}
+= 4 ou 5, sinon = 1.
+Ancienne valeur par defaut = 1 quel que soit le choix pour
+\telkey{SCHEMA POUR LA CONVECTION DES TRACEURS} jusqu a la version 8.0.'
 AIDE1 =
 'If present replaces and has priority over:
 \telkey{OPTION FOR CHARACTERISTICS} and
 \telkey{SUPG OPTION}.
-If N or PSI scheme:
+If \telkey{SCHEME FOR ADVECTION OF TRACERS} = 4 or 5, possible choices:
 \begin{itemize}
 \item 1: explicit,
 \item 2: predictor-corrector,
 \item 3: predictor-corrector second-order in time,
 \item 4: implicit (compatible with tidal flats).
 \end{itemize}
-Default value = 4.
 If no tidal flats, option 2 is faster.
 It is possible to have different values per tracer.
-Old default value = 1 (explicit) until version V8P0.'
+Default value = 4 if \telkey{SCHEME FOR ADVECTION OF TRACERS} = 4 or 5,
+otherwise = 1.
+Old default value = 1 whatever the choice for
+\telkey{SCHEME FOR ADVECTION OF TRACERS} until release 8.0.'
 /
 ////////////////////////////////////////////////////////////////////////
 /////// 7.4.2-DIFFUSION

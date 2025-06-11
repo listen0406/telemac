@@ -63,9 +63,10 @@ is made of 4,304 triangular elements (2,280 nodes).
 2 computations are run: one with the hydrostatic hypothesis and one with
 non-hydrostatic version.
 
-To solve the advection, the LIPS scheme is used for velocities (default choice).
+To solve the advection, the PSI scheme is used for velocities.
 It used to be the method of characteristics but there were differences between
 sequential and parallel runs with this method for this example.
+Same remark if using LIPS scheme for velocities.
 
 GMRES is used for solving the propagation (option 7), conjugate gradient for the
 diffusion of velocities (option 1).

@@ -54,3 +54,6 @@ PRESCRIBED TRACERS VALUES        = 0.0; 0.0; 0.0; 0.0
 SCHEME FOR DIFFUSION OF TRACERS  = 0
 /
 /---------------------------------------------------------------------/
+/ DEFAULT VALUES UNTIL V9.0 KEPT FOR NON REGRESSION
+/
+SCHEME OPTION FOR ADVECTION OF VELOCITIES : 1

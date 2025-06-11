@@ -30,6 +30,7 @@ IMPLICITATION FOR VELOCITIES = 0.6
 /----------------------------------------------------------------------
 MASS-BALANCE : YES
 SCHEME FOR ADVECTION OF VELOCITIES = 5
+SCHEME OPTION FOR ADVECTION OF VELOCITIES = 1
 /----------------------------------------------------------------------
 /     TRACEUR
 /----------------------------------------------------------------------
