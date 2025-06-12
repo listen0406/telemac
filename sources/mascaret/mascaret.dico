@@ -5921,6 +5921,22 @@ AIDE1 = 'Threshold for adaptive Froude scheme'
 PATHNODE =
 'parametresCas/parametresSedimentaires/equationTransport/'
 /
+NOM = 'COEFFICIENT IMPLICITE POUR LA SUSPENSION'
+NOM1 = 'IMPLICIT COEFFICIENT FOR SUSPENSION'
+TYPE = REAL
+INDEX = 658
+TAILLE = 1
+DEFAUT = 1.0
+DEFAUT1 = 1.0
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+NIVEAU = 0
+AIDE = 'Coefficient implicite de la résolution couplée'
+AIDE1 = 'Implicite coefficient for coupled resolution'
+PATHNODE =
+'parametresCas/parametresSedimentaires/equationTransport/'
+/
 NOM = 'CONVECTION DES TRACEURS POUR COURLIS'
 NOM1 = 'COURLIS TRACERS CONVECTION'
 TYPE = LOGICAL

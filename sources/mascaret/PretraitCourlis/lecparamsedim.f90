@@ -233,7 +233,9 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
       write(*,"(A,L1)") " ======== Suspension is active  ========"
       suspension_coupled = MOTLOG(ADRESS(3,655))
       if (suspension_coupled) then
-        write(*,*) "Equation solving is coupled"
+        write(*,'(A)') "Equation solving is coupled"
+        theta = MOTREA(ADRESS(2,658))
+        write(*,"(A, F4.2)") " - Implicit coefficient = ", theta
       else
         write(*,*) "Equation solving is sequential"
       end if
