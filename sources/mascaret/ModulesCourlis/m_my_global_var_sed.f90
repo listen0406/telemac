@@ -18,7 +18,7 @@ Module M_MY_GLOBAL_VAR_SED
   logical      :: implicit_deposit                 ! implicit deposit for suspension
   logical      :: tauE_froude_scheme               ! Froude Scheme for sediment effective stress (from mascaret stress)
   logical      :: suspension_coupled               ! to solve the fully coupled suspension transport equation
-  real(DOUBLE) :: C_fluvial = 1.0d0, C_torrential = 1.2d0     ! Coefficient for Adaptive-Froude scheme (default 1/1)
+  real(DOUBLE) :: C_fluvial, C_torrential          ! Coefficient for Adaptive-Froude scheme (default 1/1)
   real(DOUBLE) :: theta = 1.0d0                           ! Implicit part for coupled suspension (default 1.0, fully implicit)
 
   !-Bedload parameters

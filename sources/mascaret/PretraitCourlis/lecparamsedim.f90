@@ -243,6 +243,12 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
       write(*,"(A,L1)") " Non-cohesive sediment = ", non_cohesive_sed
       tauE_froude_scheme = MOTLOG(ADRESS(3,610))
       write(*,"(A,L1)") " TauE Froude Scheme = ", tauE_froude_scheme
+      if (tauE_froude_scheme) then
+        C_fluvial = MOTREA(ADRESS(2,656))
+        write(*,"(A, F4.2)") " - Fluvial threshold    = ", C_fluvial
+        C_torrential = MOTREA(ADRESS(2,657))
+        write(*,"(A, F4.2)") " - Torrential threshold = ", C_torrential
+      end if
       implicit_deposit = MOTLOG(ADRESS(3,609))
       if (.not. suspension_coupled) then
         write(*,"(A,L1)") " Implicit deposit = ", implicit_deposit

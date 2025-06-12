@@ -5889,6 +5889,38 @@ AIDE1 = 'Activate the coupled solving of transport equation'
 PATHNODE =
 'parametresCas/parametresSedimentaires/equationTransport/'
 /
+NOM = 'SEUIL FLUVIAL POUR SCHEMA FROUDE'
+NOM1 = 'FLUVIAL THRESHOLD FOR FROUDE SCHEME'
+TYPE = REAL
+INDEX = 656
+TAILLE = 1
+DEFAUT = 1.0
+DEFAUT1 = 1.0
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+NIVEAU = 0
+AIDE = 'Seuil pour le schéma de Froude adaptatif'
+AIDE1 = 'Threshold for adaptive Froude scheme'
+PATHNODE =
+'parametresCas/parametresSedimentaires/equationTransport/'
+/
+NOM = 'SEUIL TORRENTIEL POUR SCHEMA FROUDE'
+NOM1 = 'TORRENTIAL THRESHOLD FOR FROUDE SCHEME'
+TYPE = REAL
+INDEX = 657
+TAILLE = 1
+DEFAUT = 1.0
+DEFAUT1 = 1.0
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+NIVEAU = 0
+AIDE = 'Seuil pour le schéma de Froude adaptatif'
+AIDE1 = 'Threshold for adaptive Froude scheme'
+PATHNODE =
+'parametresCas/parametresSedimentaires/equationTransport/'
+/
 NOM = 'CONVECTION DES TRACEURS POUR COURLIS'
 NOM1 = 'COURLIS TRACERS CONVECTION'
 TYPE = LOGICAL
