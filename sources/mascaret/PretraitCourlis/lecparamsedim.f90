@@ -231,14 +231,22 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     write(*,*)
     if (suspension_option) then
       write(*,"(A,L1)") " ======== Suspension is active  ========"
+      suspension_coupled = MOTLOG(ADRESS(3,655))
+      if (suspension_coupled) then
+        write(*,*) "Equation solving is coupled"
+      else
+        write(*,*) "Equation solving is sequential"
+      end if
       tau_option = MOTLOG(ADRESS(3,608))
       write(*,"(A,L1)") " Tau option = ", tau_option
-      non_cohesive_sed   = MOTLOG(ADRESS(3,607))
+      non_cohesive_sed  = MOTLOG(ADRESS(3,607))
       write(*,"(A,L1)") " Non-cohesive sediment = ", non_cohesive_sed
       tauE_froude_scheme = MOTLOG(ADRESS(3,610))
       write(*,"(A,L1)") " TauE Froude Scheme = ", tauE_froude_scheme
       implicit_deposit = MOTLOG(ADRESS(3,609))
-      write(*,"(A,L1)") " Implicit deposit  = ", implicit_deposit
+      if (.not. suspension_coupled) then
+        write(*,"(A,L1)") " Implicit deposit = ", implicit_deposit
+      end if
       write(*,"(A,L1)") " ======================================="
     else
       write(*,"(A,L1)") " ======= Suspension is inactive  ======="
@@ -261,7 +269,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     write(*,"(A)") " ======================================="
     write(*,*)
 
-    !---CONVECTION/DISPERSION PARAMETERS
+    !---CONVECTION/DISPERSION SUSPENSION PARAMETERS
     !---silt parameters
     ConsConv(1)%Scheconv         = MOTINT(ADRESS(1,701))
     ConsConv(1)%ParamW           = MOTREA(ADRESS(2,701))

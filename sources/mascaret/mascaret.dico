@@ -5803,6 +5803,7 @@ PATHNODE =
 NOM = 'COEFFICIENT DE DIFFUSION DES VASES'
 NOM1 = 'SILT DIFFUSION COEFFICIENT'
 TYPE = REAL
+TYPE = REAL
 INDEX = 618
 TAILLE = 1
 DEFAUT = 0.0
@@ -5871,6 +5872,22 @@ AIDE1 = 'Define the dispersion coefficient for sands'
 PATHNODE =
 'parametresCas/parametresSedimentaires/equationTransport/
 coefDiffusionSables'
+/
+NOM = 'RESOLUTION COUPLEE DE LA SUSPENSION'
+NOM1 = 'SAND DISPERSION COEFFICIENT'
+TYPE = LOGICAL
+INDEX = 655
+TAILLE = 1
+DEFAUT = FAUX
+DEFAUT1 = FALSE
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
+NIVEAU = 0
+AIDE = 'Active la résolution couplée de l équation de transport'
+AIDE1 = 'Activate the coupled solving of transport equation'
+PATHNODE =
+'parametresCas/parametresSedimentaires/equationTransport/'
 /
 NOM = 'CONVECTION DES TRACEURS POUR COURLIS'
 NOM1 = 'COURLIS TRACERS CONVECTION'
