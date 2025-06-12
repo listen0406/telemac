@@ -55,7 +55,7 @@ Subroutine Sedimento (  &
   use M_PROFIL_COURLIS_T  ! Definition du type PROFIL_COURLIS
   use M_COUCHE_T          ! Definition du type COUCHE_T
   use M_MY_GLOBAL_VAR_SED, only: tau_option, implicit_deposit, non_cohesive_sed, &
-                                 tauE_froude_scheme, DeltaH
+                                 tauE_froude_scheme, DeltaH, C_fluvial, C_torrential
 
   use M_ERREUR_T          ! Type ERREUR_T
   use M_MESSAGE_C         ! Messages d'erreur
@@ -115,6 +115,7 @@ Subroutine Sedimento (  &
   real(DOUBLE), dimension(:), allocatable :: Xj                                       ! abscisse transversale du profil en cours et nombre de Froude
   integer     , dimension(:), allocatable :: Couche                                   ! numero de la 1ere couche non vide en chaque point de profil
   real(DOUBLE), dimension(:), allocatable :: ErosPot                                  ! flux d'erosion potentiel en chaque pt du profil
+  real(DOUBLE) :: downwind_weight, centered_weight
 
   ! Traitement des erreurs
   type(ERREUR_T), intent(inout) :: Erreur
@@ -235,17 +236,25 @@ Subroutine Sedimento (  &
     ! Effectif friction stress for non-cohesive sediment
     V2 = V*V ! Velocity squared
     if (tauE_froude_scheme) then
+      ! Froude squared
+      F2 = V2 / (Gpes * Rh)
+
       ! Off-centering scheme based on Froude number using interface stresses from hydraulic solver
-      F2 = V2 / (Gpes * Rh) ! Froude squared
-      if (F2 > W1) then ! super-critical, off-center right
-        Rh = max((SurfMouil(i) /PerimMouil(i) + SurfMouil(i+1) /PerimMouil(i+1) )/W2, EPS8)
-        Rh13 = Rh**(1._DOUBLE/3._DOUBLE)
-        TaE =  Rho * Gpes *  (FrottFlux(i) + FrottFlux(i+1))/W2 * Rh
-      else ! sub-critical, off-center left
-        Rh = max( (SurfMouil(i) /PerimMouil(i) + SurfMouil(i-1) /PerimMouil(i-1) )/W2, EPS8)
-        Rh13 = Rh**(1._DOUBLE/3._DOUBLE)
-        TaE =  Rho * Gpes * (FrottFlux(i-1) + FrottFlux(i))/W2 * Rh
+      if  (F2 > C_torrential) then ! super-critical, off-center righ
+        downwind_weight = 1.0D0
+      else if (F2 < C_fluvial) then
+        downwind_weight = 0.0D0
+      else
+        downwind_weight = (F2 - C_fluvial) / (C_torrential - C_fluvial)
       end if
+      centered_weight = 1 - downwind_weight
+
+      Rh = downwind_weight * max((SurfMouil(i)/PerimMouil(i) + SurfMouil(i+1)/PerimMouil(i+1) )/W2, EPS8) &
+        + centered_weight * max( (SurfMouil(i)/PerimMouil(i) + SurfMouil(i-1)/PerimMouil(i-1) )/W2, EPS8)
+      Rh13 = Rh**(1._DOUBLE/3._DOUBLE)
+      TaE = Rho * Gpes * Rh * ( downwind_weight * ( FrottFlux(i) + FrottFlux(i+1) )/W2 + &
+                                centered_weight * ( FrottFlux(i-1) + FrottFlux(i) )/W2 )
+
     else
       ! Old unstable version: stress computation using Kt from the first layer and section average velocity
       Kt  = CoucheSed(Couche(LimiteDepotG(i)))%Kt
