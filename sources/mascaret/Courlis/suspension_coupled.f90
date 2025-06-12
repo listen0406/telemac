@@ -27,7 +27,7 @@ subroutine compute_non_cohesive_suspension_coupled ( &
   use M_PROFIL_COURLIS_T    ! PROFIL_COURLIS type definition
   use M_CONSTANTES_TRACER_T ! Transport parameters (convection/diffusion-dispersion)
   use M_COUCHE_T            ! COUCHE_T type definition
-  use M_MY_GLOBAL_VAR_SED, only: DeltaH
+  use M_MY_GLOBAL_VAR_SED, only: DeltaH, C_fluvial, C_torrential, theta
 
   use M_ERREUR_T
   use M_MESSAGE_C           ! Messages d'erreur
@@ -53,12 +53,12 @@ subroutine compute_non_cohesive_suspension_coupled ( &
 
   !-Internal variables
   integer :: nSect, i, k, id_sed
-  real(DOUBLE) :: rho, rhos, Qv, Rh, Rh13, F2, V2, W52, DTDX, H_evolution
-  real(DOUBLE) :: delta_X(size(ProfilCourlis))
+  real(DOUBLE) :: rho, rhos, Qv, Rh, Rh13, F2, V2, W52, DTDX
+  real(DOUBLE) :: delta_X(size(ProfilCourlis)), H_evolution(size(ProfilCourlis))
 
   real(DOUBLE), dimension(:), allocatable :: A, B, C, D         ! matrix coefficients
   real(DOUBLE), dimension(:), allocatable :: Cdisp(:) ! dispersion coefficient
-  real(DOUBLE) :: QLP, QLM, QRP, QRM, D1, D2, D3
+  real(DOUBLE) :: QLP, QLM, QRP, QRM, D1, D2, D3, downwind_weight, centered_weight
 
   !-Constant initialisation
   Rho  = 1000._DOUBLE
@@ -79,17 +79,23 @@ subroutine compute_non_cohesive_suspension_coupled ( &
     Rh = max(ws(i)/wp(i), EPS8)
     ! Effectif friction stress for non-cohesive sediment
     V2 =  U(i)* U(i) ! Velocity squared
+    ! Froude squared
+    F2 = V2 / (Gpes * Rh)
+
     ! Off-centering scheme based on Froude number using interface stresses from hydraulic solver
-    F2 = V2 / (Gpes * Rh) ! Froude squared
-    if (F2 > W1) then ! super-critical, off-center right
-      Rh = max((ws(i)/wp(i) + ws(i+1)/wp(i+1) )/W2, EPS8)
-      Rh13 = Rh**(1._DOUBLE/3._DOUBLE)
-      TauE(i) =  Rho * Gpes *  (J(i) + J(i+1))/W2 * Rh
-    else ! sub-critical, off-center left
-      Rh = max( (ws(i)/wp(i) + ws(i-1)/wp(i-1) )/W2, EPS8)
-      Rh13 = Rh**(1._DOUBLE/3._DOUBLE)
-      TauE(i) =  Rho * Gpes * (J(i-1) + J(i))/W2 * Rh
+    if  (F2 > C_torrential) then ! super-critical, off-center righ
+      downwind_weight = 1.0D0
+    else if (F2 < C_fluvial) then
+      downwind_weight = 0.0D0
+    else
+      downwind_weight = (F2 - C_fluvial) / (C_torrential - C_fluvial)
     end if
+    centered_weight = 1 - downwind_weight
+
+    Rh = downwind_weight * max((ws(i)/wp(i) + ws(i+1)/wp(i+1) )/W2, EPS8) &
+        + centered_weight * max( (ws(i)/wp(i) + ws(i-1)/wp(i-1) )/W2, EPS8)
+    Rh13 = Rh**(1._DOUBLE/3._DOUBLE)
+    TauE(i) = Rho * Gpes * Rh * ( downwind_weight * (J(i) + J(i+1) )/W2 + centered_weight * (J(i-1) + J(i))/W2 )
 
     ! Sediment discharge (Engelund-Hansen)
     if (SedLayer(id_sed)%D50 > 0.0 .and. TauE(i) > EPS8) then
@@ -129,6 +135,11 @@ subroutine compute_non_cohesive_suspension_coupled ( &
   C(nSect) =  W0
   D(nSect) =  W0
 
+  ! Computing explicit part sand deposit/erosion
+  do i = 2, size(Cs)-1
+    H_evolution(i) = (1.0D0 - theta) * (Cs(i) - Ceq(i)) *  DT * SedLayer(2)%Wc / (SedLayer(2)%Cfond)
+  end do
+
   !---Constructing linear system
   do i = 2 , nSect - 1
     ! DT/DX
@@ -146,10 +157,11 @@ subroutine compute_non_cohesive_suspension_coupled ( &
     D2 = D1 + D3
 
     ! (A,B,C)_i^n+1
-    A(i) =  - DTDX * QLP - D1 * ws(i) * Cdisp(i)
-    B(i) =  ws(i) + DTDX * ( QRP - QLM ) + DT * SedLayer(id_sed)%Wc * delta_X(i) + D2 * ws(i) * Cdisp(i)
-    C(i) =  DTDX * QRM - D3 * ws(i) * Cdisp(i)
-    D(i) =  ws_0(i) * Cs(i) + DT * SedLayer(id_sed)%Wc * Ceq(i)  * delta_X(i)
+    A(i) =  - theta * DTDX * QLP - D1 * ws(i) * Cdisp(i)
+    B(i) =  ws(i) + theta * DTDX * ( QRP - QLM ) + theta * DT * SedLayer(id_sed)%Wc * delta_X(i) + D2 * ws(i) * Cdisp(i)
+    C(i) = theta * DTDX * QRM - D3 * ws(i) * Cdisp(i)
+    D(i) =  ws_0(i) * Cs(i) + (Ceq(i) - (1.0D0 - theta) * Cs(i)) *  DT * SedLayer(id_sed)%Wc * delta_X(i) &
+        + (1.0D0-theta) * DTDX * (QLP * Cs(i-1) - ( QRP - QLM ) * Cs(i) - QRM * Cs(i+1))
   end do
 
   ! Solving linear system
@@ -164,10 +176,12 @@ subroutine compute_non_cohesive_suspension_coupled ( &
 
   ! Computing sand deposit/erosion
   do i = 2, size(Cs)-1
-    H_evolution = (Cs(i) - Ceq(i)) *  DT * SedLayer(2)%Wc / SedLayer(2)%Cfond
+
+    H_evolution(i) =  H_evolution(i) + theta * (Cs(i) - Ceq(i)) *  DT * SedLayer(2)%Wc / (SedLayer(2)%Cfond)
     do k = LimiteDepotG(i), LimiteDepotD(i)
-      ProfilCourlis(i)%Z(1,k) = ProfilCourlis(i)%Z(1,k) + H_evolution
-      DeltaH(k,i) = DeltaH(k,i) + H_evolution
+      ProfilCourlis(i)%Z(1,k) = ProfilCourlis(i)%Z(1,k) + H_evolution(i)
+      DeltaH(k,i) = DeltaH(k,i) + H_evolution(i)
+
     end do
   end do
 
