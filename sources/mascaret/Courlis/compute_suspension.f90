@@ -18,12 +18,7 @@ subroutine compute_suspension (  &
      ProfilCourlis  ,  & ! Profils sedimentaires
      CL_Vase        ,  & ! CL amont de la concentration en Vase
      CL_Sable       ,  & ! CL amont de la concentration en Sable
-     ApportVase     ,  & ! Apports en vase
-     ApportSable    ,  & ! Apports en sable
      Apport         ,  & ! Apports hydrauliques
-     LoiHydrau      ,  & ! Lois hydrauliques
-     LoiConc        ,  & ! Lois de concentration
-     TempsCourlis   ,  & ! Temps du calcul
      DtCourlis      ,  & ! Pas de temps
      Zsurf1         ,  & ! Cote de la surface libre a t+dt
      Sm0            ,  & ! Surface mouillee a t
@@ -92,10 +87,7 @@ subroutine compute_suspension (  &
   use M_PROFIL_COURLIS_T    ! Definition du type PROFIL_COURLIS
   use M_COUCHE_T            ! Definition du type COUCHE_T
   use M_APPORT_T            ! Definition du type APPORT_T
-  use M_SOURCE_TRACER_T     ! Donnees des sources d'un traceur
   use M_CL_COURLIS_T        ! Definition du type CL_COURLIS_T
-  use M_LOI_T               ! Definition du type LOI_T
-  use M_LOI_CONC_T          ! Definition du type LOI_T
   use M_CONSTANTES_TRACER_T ! Donnees pour le schema de convection
   use M_MY_GLOBAL_VAR_SED, only: implicit_deposit, non_cohesive_sed
 
@@ -103,7 +95,6 @@ subroutine compute_suspension (  &
   use M_MESSAGE_C           ! Messages d'erreur
   use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
 
-  use M_CalcApport_I
   use M_Convec_I
   use M_Sedimento_I
   use M_Diffu_I
@@ -116,27 +107,23 @@ subroutine compute_suspension (  &
   implicit none
 
   ! Variables d'entree
-  real(DOUBLE)             :: TempsCourlis, DtCourlis
+  real(DOUBLE)             :: DtCourlis
 
   real(DOUBLE)    , dimension(:) , intent(in   ) :: Zsurf1, Sm0, Sm1, Pm1
   real(DOUBLE)                   , intent(in   ) :: LimiteSable
   integer         , dimension(:) , intent(in   ) :: LimiteDepotG, LimiteDepotD
   type(COUCHE_T)  , dimension(:) , intent(in   ) :: CoucheSed
-  type(LOI_T)     , dimension(:) , intent(in   ) :: LoiHydrau
-  type(LOI_CONC_T), dimension(:) , intent(in   ) :: LoiConc
 
   ! Variables de sortie
   type(PROFIL_COURLIS_T)   , dimension(:)  , intent(inout) :: ProfilCourlis
   type(CL_COURLIS_T)                       , intent(inout) :: CL_Vase, CL_Sable
-  type(SOURCE_TRACER_T)    , dimension(:)  , intent(inout) :: ApportVase
-  type(SOURCE_TRACER_T)    , dimension(:)  , intent(inout) :: ApportSable
   type(APPORT_T)           , dimension(:)  , intent(inout) :: Apport
   real(DOUBLE)             , dimension(:)  , intent(inout) :: CVase, CSable
   real(DOUBLE)             , dimension(:,:), intent(inout) :: QVaseCouche
   real(DOUBLE)             , dimension(:,:), intent(inout) :: QSableCouche
-  real(DOUBLE)             , dimension(:)  , intent(  out) :: QVase, QSable
-  real(DOUBLE)             , dimension(:)  , intent(  out) :: QApportVase
-  real(DOUBLE)             , dimension(:)  , intent(  out) :: QApportSable
+  real(DOUBLE)             , dimension(:)  , intent(inout) :: QVase, QSable
+  real(DOUBLE)             , dimension(:)  , intent(inout) :: QApportVase
+  real(DOUBLE)             , dimension(:)  , intent(inout) :: QApportSable
   real(DOUBLE)             , dimension(:,:), intent(  out) :: TauH, TauE, Ceq
   real(DOUBLE)             , dimension(:)  , intent(  out) :: TauHMoy, TauHMax
   real(DOUBLE)             , dimension(:)  , intent(  out) :: TauEMoy, TauEMax
@@ -207,40 +194,6 @@ subroutine compute_suspension (  &
     AbsProfCourlis = ProfilCourlis%Abs
   Enddo
 
-  Do i = 1, NbProfil
-     QVase(i)  = W0
-     QSable(i) = W0
-     Do k = 1, NbCouche
-        QVaseCouche(k,i)  = W0
-        QSableCouche(k,i) = W0
-     Enddo
-     If (NbApport /= 0) Then
-        QApportVase(i)  = W0
-        QApportSable(i) = W0
-     Endif
-  Enddo
-
-
-  !=========================================================================
-  ! Calcul des termes sources par apport et conditions limites
-  !=========================================================================
-  call CalcApport   (    &
-    CL_Vase           ,  & ! CL amont de la concentration en Vase
-    CL_Sable          ,  & ! CL amont de la concentration en Sable
-    QApportVase       ,  & ! Debit de l'apport en vase en (kg/s/m)
-    QApportSable      ,  & ! Debit de l'apport en sable en (kg/s/m)
-    ApportVase        ,  & ! Apports en vase
-    ApportSable       ,  & ! Apports en sable
-    Apport            ,  & ! Apports hydrauliques
-    LoiHydrau         ,  & ! Lois hydrauliques
-    LoiConc           ,  & ! Lois de concentration
-    TempsCourlis      ,  & ! Temps
-    AbsProfCourlis    ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
-    Erreur            )    ! Erreur
-
-  If (Erreur%Numero /= 0) Then
-     return
-  Endif
 
   !=========================================================================
   ! Etape de convection

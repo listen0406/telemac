@@ -99,6 +99,7 @@ use M_compute_bedload_I
 use M_compute_suspension_I
 use m_suspension_coupled
 use M_Bilan_Courlis_I
+use M_CalcApport_I
 
 use M_MY_GLOBAL_VAR_SED
 
@@ -154,8 +155,8 @@ use M_MY_GLOBAL_VAR_SED
   real(DOUBLE)                          , intent(inout)  :: VolSedDepot
 
 ! Variables locales
-  integer                                                :: i         ! Compteur
-  integer                                                :: NbProfil  ! Nombre de profils
+  integer                                               :: i,k      ! Compteurs  ! PU2017 : Mise en commentaire
+  integer                                               :: NbProfil  ! Nombre de profils
 
   integer               , dimension(:)  , pointer        :: LimiteDepotG, LimiteDepotD
   real(DOUBLE)          , dimension(size(ProfilCourlis)) :: AbsProfCourlis
@@ -285,6 +286,38 @@ use M_MY_GLOBAL_VAR_SED
   endif
 
   if(suspension_option) then
+    ! Computing contribution source terms for (non-)cohesive sediments
+    do i = 1, NbProfil
+      QVase(i)  = W0
+      QSable(i) = W0
+      do k = 1, size(CoucheSed)
+        QVaseCouche(k,i)  = W0
+        QSableCouche(k,i) = W0
+      end do
+      if (size(apport) /= 0) then
+        QApportVase(i)  = W0
+        QApportSable(i) = W0
+      end if
+    end do
+
+    call CalcApport   (    &
+        CL_Vase           ,  & ! CL amont de la concentration en Vase
+        CL_Sable          ,  & ! CL amont de la concentration en Sable
+        QApportVase       ,  & ! Debit de l'apport en vase en (kg/s/m)
+        QApportSable      ,  & ! Debit de l'apport en sable en (kg/s/m)
+        ApportVase        ,  & ! Apports en vase
+        ApportSable       ,  & ! Apports en sable
+        Apport            ,  & ! Apports hydrauliques
+        LoiHydrau         ,  & ! Lois hydrauliques
+        LoiConc           ,  & ! Lois de concentration
+        TempsCourlis      ,  & ! Temps
+        ProfilCourlis%Abs ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
+        Erreur            )    ! Erreur
+
+    If (Erreur%Numero /= 0) Then
+      return
+    Endif
+
     if (suspension_coupled) then
       ! Solving implicitly the full transport equation (advection+deposit/erosion+diffusion)
       call compute_non_cohesive_suspension_coupled( &
@@ -329,12 +362,7 @@ use M_MY_GLOBAL_VAR_SED
         ProfilCourlis ,  & ! Profils sedimentaires
         CL_Vase       ,  & ! CL amont de la concentration en Vase
         CL_Sable      ,  & ! CL amont de la concentration en Sable
-        ApportVase    ,  & ! Apports en vase
-        ApportSable   ,  & ! Apports en sable
         Apport        ,  & ! Apports hydrauliques
-        LoiHydrau     ,  & ! Lois hydrauliques
-        LoiConc       ,  & ! Lois de concentration
-        TempsCourlis  ,  & ! Temps du calcul
         DtCourlis     ,  & ! Pas de temps
         Zsurf1        ,  & ! Cote de la surface libre
         Sm0           ,  & ! Surface mouillee a t
