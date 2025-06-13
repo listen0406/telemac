@@ -337,6 +337,7 @@ use M_MY_GLOBAL_VAR_SED
         ConsConv(2)  , & ! Sand transport parameters
         LimiteDepotG , & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
         LimiteDepotD , &
+        QApportSable , & ! Contribution source term (kg/s/m)
         Erreur         &
         )
 

@@ -20,6 +20,7 @@ subroutine compute_non_cohesive_suspension_coupled ( &
   Params       , & ! Sand transport parameters
   LimiteDepotG , & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
   LimiteDepotD , & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
+  source_term  , & ! Contribution source term (kg/s/m)
   Erreur        &
 )
   use M_PRECISION           ! Definition de la precision DOUBLE ou SIMPLE
@@ -45,8 +46,9 @@ subroutine compute_non_cohesive_suspension_coupled ( &
   type(COUCHE_T),dimension(:) , intent(in   ) :: SedLayer
   real(DOUBLE),  dimension(:) , intent(in   ) :: U, Q, ws_0, ws, wp, J
   real(DOUBLE),                 intent(in   ) :: DT, CsInlet
-  integer,       dimension(:) , intent(in   )  :: LimiteDepotG
-  integer,       dimension(:) , intent(in   )  :: LimiteDepotD
+  integer,       dimension(:) , intent(in   ) :: LimiteDepotG
+  integer,       dimension(:) , intent(in   ) :: LimiteDepotD
+  real(DOUBLE),  dimension(:) , intent(in   ) :: source_term
   type(PROFIL_COURLIS_T), dimension(:) , intent(inout)  :: ProfilCourlis
   type(CONSTANTES_TRACER_T)   , intent(in   ) :: Params
   type (ERREUR_T),              intent(inout) :: Erreur
@@ -161,7 +163,7 @@ subroutine compute_non_cohesive_suspension_coupled ( &
     B(i) =  ws(i) + theta * DTDX * ( QRP - QLM ) + theta * DT * SedLayer(id_sed)%Wc * delta_X(i) + D2 * ws(i) * Cdisp(i)
     C(i) = theta * DTDX * QRM - D3 * ws(i) * Cdisp(i)
     D(i) =  ws_0(i) * Cs(i) + (Ceq(i) - (1.0D0 - theta) * Cs(i)) *  DT * SedLayer(id_sed)%Wc * delta_X(i) &
-        + (1.0D0-theta) * DTDX * (QLP * Cs(i-1) - ( QRP - QLM ) * Cs(i) - QRM * Cs(i+1))
+        + (1.0D0-theta) * DTDX * (QLP * Cs(i-1) - ( QRP - QLM ) * Cs(i) - QRM * Cs(i+1)) + source_term(i)
   end do
 
   ! Solving linear system
