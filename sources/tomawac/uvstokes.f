@@ -18,7 +18,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : FREQ,COSTET,DFREQ,DZX,DZY,SINTET,
-     &                                 DEPTH, DEUPI,STRA42
+     &                                 DEPTH, DEUPI,STRA42, LIMSINH
       USE INTERFACE_TOMAWAC, EX_UVSTOKES => UVSTOKES
       
 !NDIRE - number of direction discretization      
@@ -38,7 +38,7 @@
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  JP    , JF    , IP, INZ
-      DOUBLE PRECISION SIGMA, DTETAR, AUX1, TMP
+      DOUBLE PRECISION SIGMA, DTETAR, AUX1, TMP, XKD, XCOSH
 
       DOUBLE PRECISION, POINTER :: TMP_ARR1(:,:),
      &   TMP_ARR2(:,:,:)
@@ -63,8 +63,13 @@
         SIGMA=DEUPI*FREQ(JF)
         AUX1=DFREQ(JF)*DTETAR
         DO IP=1,NPOIN2
-          TMP_ARR1(IP,JF) = AUX1*SIGMA*XK(IP,JF)
-     &       /SINH(XK(IP,JF)*DEPTH(IP))**2
+          XKD=XK(IP,JF)*DEPTH(IP)
+          IF (XKD.GT.LIMSINH) THEN
+            TMP_ARR1(IP,JF) =0.D0
+          ELSE
+            TMP_ARR1(IP,JF) = AUX1*SIGMA*XK(IP,JF)
+     &           /SINH(XKD)**2
+          ENDIF
         ENDDO
       ENDDO
 
@@ -72,8 +77,12 @@
       DO JF=1,NF
         DO INZ=1,NZ
           DO IP=1,NPOIN2
-            TMP_ARR2(IP,INZ,JF) =
-     &         COSH(2.D0*XK(IP,JF)*(ZTEL(IP,INZ)-ZFJ(IP)))
+            XCOSH = 2.D0*XK(IP,JF)*(ZTEL(IP,INZ)-ZFJ(IP))
+            IF (XCOSH.GT.LIMSINH) THEN
+              TMP_ARR2(IP,INZ,JF) = 0.D0
+            ELSE
+              TMP_ARR2(IP,INZ,JF) = COSH(XCOSH)
+            ENDIF
           ENDDO
         ENDDO
       ENDDO

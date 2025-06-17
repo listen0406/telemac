@@ -15,7 +15,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : ST1,ST3,ST4, MESH, GRAVIT, DFREQ
-     &     ,IELM2,T1,T3,T4, DEPTH, DEUPI
+     &     ,IELM2,T1,T3,T4, DEPTH, DEUPI, LIMSINH
       USE INTERFACE_TOMAWAC, EX_WIPJ => WIPJ
 
       IMPLICIT NONE
@@ -32,7 +32,7 @@
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  JP    , JF    , IP
-      DOUBLE PRECISION DTETAR, COEF, C
+      DOUBLE PRECISION DTETAR, COEF, C, DEUKD
       
       DTETAR=DEUPI/DBLE(NDIRE)
       DO IP=1,NPOIN2
@@ -43,8 +43,11 @@
         COEF=GRAVIT*DFREQ(JF)*DTETAR
         DO JP=1,NDIRE  
           DO IP=1,NPOIN2
-            WIP(IP)=WIP(IP)+((XK(IP,JF)*FS(IP,JP,JF))
-     &  /(SINH(2.D0*(XK(IP,JF)*DEPTH(IP)))))*COEF
+            DEUKD = 2.D0 * XK(IP,JF)*DEPTH(IP)
+            IF (DEUKD.LE.LIMSINH) THEN
+              WIP(IP)=WIP(IP)+((XK(IP,JF)*FS(IP,JP,JF))
+     &              /(SINH(DEUKD)))*COEF
+            ENDIF
           ENDDO
         ENDDO
       ENDDO

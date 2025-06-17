@@ -29,7 +29,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY: DEUPI, GRAVIT, FREQ, DEPTH, X, Y,
-     &                                WAC_FILES, WACZON
+     &                                WAC_FILES, WACZON, LIMSINH
 !
       USE INTERFACE_TOMAWAC, EX_POROS => QPOROS
       USE DECLARATIONS_SPECIAL
@@ -48,7 +48,7 @@
       COMPLEX(KIND=R8) FONC, DERFONC, SECONDFONC, DERTROIS
       EXTERNAL FONC, DERFONC, SECONDFONC, DERTROIS
 ! ALPHA MIGHT BE READ IN A FILE OR SET BY POLYNOME
-      DOUBLE PRECISION GAMMA, ALPHA, INIT
+      DOUBLE PRECISION GAMMA, ALPHA, INIT, XLIMIT
       COMPLEX(KIND=R8) X0, X1, X2, X3, PHI, PHI1
       COMPLEX(KIND=R8) LPRIM, INVLPRIM, LSECOND, LTIERCE
       COMPLEX(KIND=R8) TEMP
@@ -106,8 +106,13 @@
                 DO N=1,50
                   INIT=GAMMA/TANH(INIT)
                 ENDDO
-                CG(IP,JF)=0.5*(1+2*INIT/SINH(2*INIT))
-     &               *DEUPI*FREQ(JF)*HW/INIT
+                XLIMIT=2.D0*INIT
+                IF(XLIMIT.GT.LIMSINH) THEN
+                  CG(IP,JF)=0.5D0*DEUPI*FREQ(JF)*HW/INIT
+                ELSE
+                  CG(IP,JF)=0.5D0*(1.D0+2.D0*INIT/SINH(XLIMIT))
+     &                 *DEUPI*FREQ(JF)*HW/INIT
+                ENDIF
                 XK(IP,JF)=INIT/DEPTH(IP)
 
                 AMORP(IP,JF)=2.D0*CG(IP,JF)*AIMAG(X0+X1+X2+X3)

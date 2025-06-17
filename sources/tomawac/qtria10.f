@@ -32,8 +32,8 @@
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT,DEUPI, ALFLTA, RFMLTA
-     &                , RAISF, FREQ, DEPTH, XDTBRK, NSTRI, STSTOT
+      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT,DEUPI, ALFLTA, RFMLTA,
+     &                RAISF, FREQ, DEPTH, XDTBRK, NSTRI, STSTOT, LIMSINH
 !
       USE INTERFACE_TOMAWAC, EX_QTRIA10 => QTRIA10
       IMPLICIT NONE
@@ -127,10 +127,10 @@
 !
             IF (IIND1(IFF).GT.0) THEN
               DEUKD=2.D0*XKP*D
-              IF(DEUKD.LE.7.D2) THEN
-                CGR = CPH*(0.5D0+XKP*D/SINH(2.D0*XKP*D))
+              IF(DEUKD.GT.LIMSINH) THEN
+                CGR=CPH*0.5D0
               ELSE
-                CGR = 0.5D0*CPH
+                CGR = CPH*(0.5D0+XKP*D/SINH(DEUKD))
               ENDIF
               CALL WNSCOU(XKPS2,FPS2,D)
               CPHS2 = DEUPI*FPS2/XKPS2
@@ -153,11 +153,11 @@
               CALL WNSCOU(XK2P,F2P,D)
               CPH2P = OM2P/XK2P
               DEUKD=2.D0*XK2P*D
-              IF(DEUKD.LE.700D2) THEN
-                CGR2P = CPH2P*(0.5D0+XK2P*D/SINH(2.D0*XK2P*D))
-              ELSE
+              IF (DEUKD.GT.LIMSINH) THEN
                 CGR2P = CPH2P*0.5D0
-              ENDIF
+              ELSE
+                CGR2P = CPH2P*(0.5D0+XK2P*D/SINH(DEUKD))
+              ENDIF  
               RP(IFF) = CPH2P*CGR2P*(
      &                XKP**2*(GRAVIT*D+2.D0*CPH**2)/(XK2P*D)/
      &   (GRAVIT*D+(2.D0/15.D0)*GRAVIT*D**3*XK2P**2-0.4D0*(OM2P*D)**2)

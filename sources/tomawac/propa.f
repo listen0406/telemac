@@ -170,7 +170,7 @@
             DO IDIRE=1,NDIRE
               DO I=1,NPOIN2
                 I3=I+(IDIRE-1)*NPOIN2
-!               MAX(..,0.D0) SEEMS NECESSARY, WHERE F BECOMES < 0 ??
+!     MAX(..,0.D0) SEEMS NECESSARY, WHERE F BECOMES < 0 ??
                 F(I,IDIRE,IFF)=MAX(T3_02%R(I3)/B(I,IFF),0.D0)
               ENDDO
             ENDDO
