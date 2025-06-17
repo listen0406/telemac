@@ -32,7 +32,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT,DEUPI, ALFLTA, RFMLTA
-     &                , RAISF, FREQ, DEPTH
+     &                , RAISF, FREQ, DEPTH, LIMSINH
 !
       USE INTERFACE_TOMAWAC, EX_QTRIA1 => QTRIA1
       IMPLICIT NONE
@@ -108,10 +108,10 @@
 !
             IF (IIND.GT.0) THEN
               DEUKD=2.D0*XKP*D
-              IF(DEUKD.LE.7.D2) THEN
-                CGR = CPH*(0.5D0+XKP*D/SINH(2.D0*XKP*D))
+              IF(DEUKD.GT.LIMSINH) THEN
+                CGR = CPH*0.5D0
               ELSE
-                CGR = 0.5D0*CPH
+                CGR = CPH*(0.5D0+XKP*D/SINH(DEUKD))
               ENDIF
               CALL WNSCOU(XKPS2,FPS2,D)
               CPHS2 = DEUPI*FPS2/XKPS2
@@ -143,10 +143,10 @@
               CALL WNSCOU(XK2P,F2P,D)
               CPH2P = OM2P/XK2P
               DEUKD=2.D0*XK2P*D
-              IF(DEUKD.LE.700D2) THEN
-                CGR2P = CPH2P*(0.5D0+XK2P*D/SINH(2.D0*XK2P*D))
-              ELSE
+              IF(DEUKD.GT.LIMSINH) THEN 
                 CGR2P = CPH2P*0.5D0
+              ELSE
+                CGR2P = CPH2P*(0.5D0+XK2P*D/SINH(DEUKD))
               ENDIF
 !>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
               RP    = CPH2P*CGR2P*(

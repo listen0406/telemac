@@ -31,7 +31,7 @@
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, PI, DEPTH, X, Y,
      &                                 WAC_FILES, WACZON, LT, COEVEG,
      &                                 NUMPLAM2, STEMDIAM, BDC, VEGH,
-     &                                 TRA40
+     &                                 TRA40, LIMSINH
 !     COEVEG : VEGETATION DISSIPATION COEFFICIENT
 !     NUMSQM : NUMBER OF PLANTS PER M2
 !     STEMDIAM : STEM DIAMETER
@@ -80,11 +80,15 @@
         ENDDO
         KH = XKMOY(IP)*DEPTH(IP)
         AKH = ALFA*KH
-        SHAKH = SINH(AKH)
-        NUM = SHAKH*(SHAKH**2 + 3.D0)
-        DENUM = 3.D0*XKMOY(IP)*COSH(KH)**3
-        AUX = (XKMOY(IP)/FMOY(IP))**3
-        BETA(IP) = COEVEG*CVEG*AUX*(NUM/DENUM)*SQRT(VARIAN(IP))
+        IF (KH.GT.LIMSINH/3.D0) THEN
+          BETA(IP)=0.D0
+        ELSE
+          SHAKH = SINH(AKH)
+          NUM = SHAKH*(SHAKH**2 + 3.D0)
+          DENUM = 3.D0*XKMOY(IP)*COSH(KH)**3
+          AUX = (XKMOY(IP)/FMOY(IP))**3
+          BETA(IP) = COEVEG*CVEG*AUX*(NUM/DENUM)*SQRT(VARIAN(IP))
+        ENDIF
       ENDDO
 !
 !     LOOP OVER THE DISCRETISED FREQUENCIES

@@ -70,7 +70,7 @@
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,USDPI,SR,RADDEG,GRAVIT,
      &PROINF, SPHE, COSF,TGF,DEPTH,DZHDT,DZY,DZX,FREQ,COSTET,SINTET,
      &   UC,     VC,    DUX,  DUY,   DVX, DVY, TRA01, LIMIT_REF_VEL,
-     & DIFFRA
+     & DIFFRA, LIMSINH
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_CONW4D => CONW4D
@@ -170,11 +170,11 @@
 !
           DO IPOIN=1,NPOIN2
             DEUKD=2.D0*XK(IPOIN,JF)*DEPTH(IPOIN)
-            IF(DEUKD.GT.7.D2) THEN
-              TRA01(IPOIN) = 0.D0
-            ELSE
-              TRA01(IPOIN) = DEUPI*FREQ(JF)/SINH(DEUKD)
-            ENDIF
+            IF(DEUKD.GT.LIMSINH) THEN
+              TRA01(IPOIN)=0.D0
+            ELSE   
+              TRA01(IPOIN)=DEUPI*FREQ(JF)/SINH(DEUKD)
+            ENDIF   
           ENDDO
 !
           DO IP=1,NDIRE
@@ -188,7 +188,7 @@
 !
           DO IPOIN=1,NPOIN2
             DEUKD=2.D0*XK(IPOIN,JF)*DEPTH(IPOIN)
-            IF(DEUKD.GT.7.D2) THEN
+            IF(DEUKD.GT.LIMSINH) THEN
               TRA01(IPOIN)=0.D0
             ELSE
               TRA01(IPOIN)=XK(IPOIN,JF)*DEUPI*FREQ(JF)/SINH(DEUKD)
@@ -222,7 +222,7 @@
 !
           DO IPOIN=1,NPOIN2
             DEUKD=2.D0*XK(IPOIN,JF)*DEPTH(IPOIN)
-            IF(DEUKD.GT.7.D2) THEN
+            IF(DEUKD.GT.LIMSINH) THEN
               TRA01(IPOIN) = 0.D0
             ELSE
               TRA01(IPOIN) = DEUPI*FREQ(JF)/SINH(DEUKD)
@@ -243,7 +243,7 @@
 !
           DO IPOIN=1,NPOIN2
             DEUKD=2.D0*XK(IPOIN,JF)*DEPTH(IPOIN)
-            IF(DEUKD.GT.7.D2) THEN
+            IF(DEUKD.GT.LIMSINH) THEN
               TRA01(IPOIN)=0.D0
             ELSE
               TRA01(IPOIN)=XK(IPOIN,JF)*DEUPI*FREQ(JF)/SINH(DEUKD)

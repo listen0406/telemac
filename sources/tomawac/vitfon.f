@@ -26,7 +26,8 @@
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, DFREQ, DEPTH
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, DFREQ, DEPTH,
+     &                                 LIMSINH
 !
       USE INTERFACE_TOMAWAC, EX_VITFON => VITFON
       IMPLICIT NONE
@@ -54,8 +55,12 @@
 !
         DO JF = 1,NF
           COEF=2.D0*GRAVIT*DFREQ(JF)*DTETAR
-          DEUKD = MIN(2.D0*DEPTH(IP)*XK(IP,JF),7.D2)
-          BETAA = COEF*XK(IP,JF)/SINH(DEUKD)
+          DEUKD = 2.D0*DEPTH(IP)*XK(IP,JF)
+          IF(DEUKD.GT.LIMSINH) THEN
+            BETAA = 0.D0
+          ELSE   
+            BETAA = COEF*XK(IP,JF)/SINH(DEUKD)
+          ENDIF   
           DO JP = 1,NDIRE
             VIFOND(IP) = VIFOND(IP) + F(IP,JP,JF)*BETAA
           ENDDO

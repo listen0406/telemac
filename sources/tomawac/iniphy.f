@@ -31,7 +31,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,R2, DEPTH, FREQ,
-     &                                 COSF, PROINF, SPHE
+     &                                 COSF, PROINF, SPHE, LIMSINH
 !
       USE INTERFACE_TOMAWAC, EX_INIPHY => INIPHY
       IMPLICIT NONE
@@ -71,7 +71,7 @@
           DO IP=1,NPOIN2
             CALL WNSCOU(AUX1,FREQ(JF),DEPTH(IP))
             DEUKD=2.D0*AUX1*DEPTH(IP)
-            IF (DEUKD.GT.7.D2) THEN
+            IF(DEUKD.GT.LIMSINH) THEN
               AUX3=0.5D0*AUX2/AUX1
             ELSE
               AUX3=0.5D0*(1.D0+DEUKD/SINH(DEUKD))*AUX2/AUX1

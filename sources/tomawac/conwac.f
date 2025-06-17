@@ -43,8 +43,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : RADDEG,DEUPI,SR,GRAVIT, PROINF,
-     &                    SPHE, PROMIN, DEPTH, COSTET, SINTET, FREQ,
-     & COSF  , TGF   , DZX   , DZY, TRA01, LIMIT_REF_VEL, DIFFRA
+     &        SPHE, PROMIN, DEPTH, COSTET, SINTET, FREQ,
+     &        COSF  , TGF   , DZX   , DZY, TRA01, LIMIT_REF_VEL, DIFFRA,
+     &        LIMSINH
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_CONWAC => CONWAC
@@ -116,11 +117,11 @@
 !
         DO IP=1,NPOIN2
           DEUKD=2.D0*XK(IP,JF)*DEPTH(IP)
-          IF(DEUKD.GT.7.D2) THEN
+          IF(DEUKD.GT.LIMSINH) THEN
             TRA01(IP)=0.D0
-          ELSE
+          ELSE   
             TRA01(IP)=DEUPI*FREQ(JF)/SINH(DEUKD)
-          ENDIF
+          ENDIF   
         ENDDO
 !
         IF(.NOT.SPHE) THEN

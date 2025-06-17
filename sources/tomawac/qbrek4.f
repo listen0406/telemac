@@ -34,7 +34,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : BETAIH, EM2SIH, GRAVIT, DEPTH,
-     &                BETABR, DISSIP_BREAK, DFREQ, DEUPI, CALC_DISSIP
+     &               BETABR, DISSIP_BREAK, DFREQ, DEUPI, CALC_DISSIP,
+     &               LIMSINH   
       USE INTERFACE_TOMAWAC, EX_QBREK4 => QBREK4
       IMPLICIT NONE
 !
@@ -58,13 +59,12 @@
       DO IP = 1,NPOIN2
         CALL WNSCOU( XKCAR, FCAR(IP), DEPTH(IP) )
         DEUKD=2.D0*XKCAR*DEPTH(IP)
-        IF (DEUKD.GT.7.D2) THEN
-          GG1 = 0.D0
-          GG2 = 0.5D0
+        IF(DEUKD.GT.LIMSINH) THEN
+          GG1=0.D0
         ELSE
           GG1 = DEUKD/SINH(DEUKD)
-          GG2 = 0.5D0*(1.D0+GG1)
         ENDIF
+        GG2 = 0.5D0*(1.D0+GG1)
         BETABR(IP) = COEF/DEPTH(IP)**1.5*SQRT(VARIAN(IP)*GG1)
      &               *SQRT(MAX(0.D0,GG2*VARIAN(IP)
      &               /(DEPTH(IP)*DEPTH(IP))-EM2SIH))

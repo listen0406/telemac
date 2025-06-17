@@ -41,7 +41,7 @@
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, CFROT1, DEPTH
+      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, CFROT1, DEPTH, LIMSINH
       USE INTERFACE_TOMAWAC, EX_QFROT1 => QFROT1
       IMPLICIT NONE
 !
@@ -68,8 +68,12 @@
 !.......COMPUTES THE LINEAR COEFFICIENT BETA : QFROT1 = BETA * F
 !       """""""""""""""""""""""""""""""""""""""""""""""""""""""
         DO IP=1,NPOIN2
-          DEUKD = MIN(2.D0*DEPTH(IP)*XK(IP,JF),7.D2)
-          BETA = COEF*XK(IP,JF)/SINH(DEUKD)
+          DEUKD = 2.D0*DEPTH(IP)*XK(IP,JF)
+          IF(DEUKD.GT.LIMSINH) THEN
+            BETA = 0.D0
+          ELSE
+            BETA = COEF*XK(IP,JF)/SINH(DEUKD)
+          ENDIF   
           DO JP=1,NDIRE
             TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETA*F(IP,JP,JF)
             TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETA
