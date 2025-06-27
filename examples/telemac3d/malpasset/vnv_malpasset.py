@@ -88,6 +88,22 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
+        # malpasset scalar mode
+        self.add_study('vnv_9',
+                       'telemac3d',
+                       't3d_malpasset-char4ss_p2.cas')
+
+
+        # malpasset parallel mode
+        cas = TelemacCas('t3d_malpasset-char4ss_p2.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_10',
+                       'telemac3d',
+                       't3d_malpasset-char4ss_p2_par.cas',
+                       cas=cas)
+        
+
 
 
     def _check_results(self):
@@ -144,6 +160,22 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_8:T3DRES',
                             'f3d_malpasset-fine_p2.slf',
                             eps=[3.9E-1, 2.5E0, 3.2E0, 4.1E-1, 1.6E-1])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_9:T3DRES',
+                            'f3d_malpasset-char4ss_p2.slf',
+                            eps=[1.4E0, 3.0E0, 2.3E0, 5.E-1, 1.6E0])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_10:T3DRES',
+                            'f3d_malpasset-char4ss_p2.slf',
+                            eps=[1.E0, 3.0E0, 2.3E0, 5.E-1, 1.6E0])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_9:T3DRES',
+                            'vnv_10:T3DRES',
+                            eps=[2.E0, 3.0E0, 2.3E0, 5.E-1, 1.6E0])
+
 
 
     def _post(self):
