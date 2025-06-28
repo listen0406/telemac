@@ -54,6 +54,8 @@ class AbstractVnvStudy(ABC):
         self._default_walltime = options.walltime
         self.walltime = options.walltime
         self.listing = False
+        self.continue_eps_reached = self.options.bypass
+        self.num_error = 0
 
         self._init()
 
@@ -590,8 +592,12 @@ class AbstractVnvStudy(ABC):
                       .format(var, err, eps))
                 passed = (err < eps)
                 if not(passed or force_success):
-                    raise TelemacException(
-                        "Epsilon reached in {} vs {}".format(file1, file2))
+                    epsreach = "Epsilon reached in {} vs {}".format(file1, file2)
+                    if (self.continue_eps_reached):
+                        print(epsreach)
+                        self.num_error +=1
+                    else:
+                        raise TelemacException(epsreach)
         else:
             # Setting default espilon values
             eps = eps[0]
@@ -602,8 +608,12 @@ class AbstractVnvStudy(ABC):
                   .format(var1, var2, err, eps))
             passed = (err < eps)
             if not(passed or force_success):
-                raise TelemacException(
-                    "Epsilon reached in {} vs {}".format(file1, file2))
+                epsreach = "Epsilon reached in {} vs {}".format(file1, file2)
+                if (self.continue_eps_reached):
+                    print(epsreach)
+                    self.num_error +=1
+                else:
+                    raise TelemacException(epsreach)
             errs = [err]
 
         # Closing the two files

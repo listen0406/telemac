@@ -481,6 +481,8 @@ def run_python(py_file, options, report, xcpts, time_from_report=False):
         if options.vnv_check:
             chdir(val_dir)
             my_vnv_study.check_results()
+            if my_vnv_study.num_error>0
+                raise TelemacException("Test did not pass succesfully")
             if options.api:
                 check_api(my_vnv_study)
 
