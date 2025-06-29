@@ -670,6 +670,8 @@
      &                      XEL,YEL,ZPT,SURFAC,IKLE,NELEM,NELMAX,INCHYD,
      &                      FORMUL,NPLAN)
             IF(FORMUL(10:13).EQ.'1234') THEN
+              TYPEXT='S'            
+            ELSEIF(FORMUL(11:13).EQ.'MON') THEN
               TYPEXT='S'
             ELSEIF(FORMUL(10:13).EQ.'1 3 ') THEN
               TYPEXT='Q'

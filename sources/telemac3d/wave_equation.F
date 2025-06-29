@@ -141,7 +141,7 @@
 !       TODO: NEXT LINE TO TEST, IT WOULD BE CONSISTENT WITH W IN CVDF3D
         !FORMUL='MATDIF       MON'
         IF (FASTMODE.EQ.1 .OR. FASTMODE.EQ.4) THEN
-          FORMUL='MATDIF*        '
+          FORMUL='MATDIF*   MON   '
         ENDIF
         
         IF(INCHYD) FORMUL(7:7)='2'
