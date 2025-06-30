@@ -1104,7 +1104,7 @@
      &  CCIND,TIME_MJD,INTERP )
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    Prescribes the free surface elevation, u or v-component
@@ -1154,11 +1154,21 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      DOUBLE PRECISION, ALLOCATABLE :: TMP_R(:),TMP_I(:)
+      INTEGER I
+!
+!------------------------------------------------------------------------
+!
       TPXO_PTIDE = 0.D0
       IF( TPXO_NFR(KFR).NE.0 ) THEN
-        TPXO_PTIDE = PTIDE( TPXO_BOR_R(IV,TPXO_NFR(KFR),:),
-     &                      TPXO_BOR_I(IV,TPXO_NFR(KFR),:),
-     &                      C_ID,NCON,CCIND,TIME_MJD,INTERP )
+!       MANUALLY CREATING CONTIGUOUS TEMPORARY ARRAYS
+        ALLOCATE(TMP_R(NCON), TMP_I(NCON))
+        DO I=1,NCON
+          TMP_R(I) = TPXO_BOR_R(IV,TPXO_NFR(KFR),I)
+          TMP_I(I) = TPXO_BOR_I(IV,TPXO_NFR(KFR),I)
+        ENDDO
+        TPXO_PTIDE = PTIDE(TMP_R,TMP_I,C_ID,NCON,CCIND,TIME_MJD,INTERP)
+        DEALLOCATE(TMP_R, TMP_I)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1173,7 +1183,7 @@
      &( IV,KFR,TPXO_NFR,TPXO_BOR_R,TPXO_BOR_I,C_ID,NCON,CCIND,TIME )
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    Prescribes the free surface elevation, u or v-component
@@ -1222,11 +1232,21 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      DOUBLE PRECISION, ALLOCATABLE :: TMP_R(:),TMP_I(:)
+      INTEGER I
+!
+!------------------------------------------------------------------------
+!
       TPXO_PTIDE_SCHEM = 0.D0
       IF( TPXO_NFR(KFR).NE.0 ) THEN
-        TPXO_PTIDE_SCHEM = PTIDE_SCHEM( TPXO_BOR_R(IV,TPXO_NFR(KFR),:),
-     &                                  TPXO_BOR_I(IV,TPXO_NFR(KFR),:),
-     &                                  C_ID,NCON,CCIND,TIME )
+!       MANUALLY CREATING CONTIGUOUS TEMPORARY ARRAYS
+        ALLOCATE(TMP_R(NCON), TMP_I(NCON))
+        DO I=1,NCON
+          TMP_R(I) = TPXO_BOR_R(IV,TPXO_NFR(KFR),I)
+          TMP_I(I) = TPXO_BOR_I(IV,TPXO_NFR(KFR),I)
+        ENDDO
+        TPXO_PTIDE_SCHEM = PTIDE_SCHEM(TMP_R,TMP_I,C_ID,NCON,CCIND,TIME)
+        DEALLOCATE(TMP_R, TMP_I)
       ENDIF
 !
 !-----------------------------------------------------------------------
