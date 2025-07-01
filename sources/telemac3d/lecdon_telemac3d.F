@@ -678,7 +678,7 @@
           DO K=DIMEN(1,19)+1,NTRAC
             SCHCTA(K) = MOTINT(ADRESS(1,19)+DIMEN(1,19)-1)
           ENDDO
-        ELSEIF(DIMEN(1,19).EQ.NTRAC) THEN
+        ELSEIF(DIMEN(1,19).GE.NTRAC) THEN
           DO K=1,NTRAC
             SCHCTA(K) = MOTINT(ADRESS(1,19)+K-1)
           ENDDO
@@ -1295,7 +1295,7 @@
       CST_WINDY = MOTREA(ADRESS(2, 6))
 !
       IF(NTRAC.GT.0) THEN
-        IF(TROUVE_KEY(2,8).EQ.2.AND.DIMEN(2,8).EQ.NTRAC) THEN
+        IF(TROUVE_KEY(2,8).EQ.2.AND.DIMEN(2,8).GE.NTRAC) THEN
           DO I=1,NTRAC
             BETAC(I)  = MOTREA(ADRESS(2, 8)+I-1)
           ENDDO
@@ -1361,7 +1361,7 @@
       DNUVIV    = MOTREA(ADRESS(2,17))
 !
       IF(NTRAC.GT.0) THEN
-        IF(TROUVE_KEY(2,18).GE.1.AND.DIMEN(2,18).EQ.NTRAC) THEN
+        IF(TROUVE_KEY(2,18).GE.1.AND.DIMEN(2,18).GE.NTRAC) THEN
           DO I=1,NTRAC
             DNUTAH(I) = MOTREA(ADRESS(2,18)+I-1)
           ENDDO
@@ -1376,7 +1376,7 @@
             DNUTAH(I) = MOTREA(ADRESS(2,18)+DIMEN(2,18)-1)
           ENDDO
         ENDIF
-        IF(TROUVE_KEY(2,19).GE.1.AND.DIMEN(2,19).EQ.NTRAC) THEN
+        IF(TROUVE_KEY(2,19).GE.1.AND.DIMEN(2,19).GE.NTRAC) THEN
           DO I=1,NTRAC
             DNUTAV(I) = MOTREA(ADRESS(2,19)+I-1)
           ENDDO

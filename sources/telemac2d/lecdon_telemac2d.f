@@ -1102,7 +1102,7 @@
       ENDIF
 !
       IF(NTRAC.GT.0) THEN
-        IF(TROUVE_KEY(2,10).GE.1.AND.DIMEN(2,10).EQ.NTRAC) THEN
+        IF(TROUVE_KEY(2,10).GE.1.AND.DIMEN(2,10).GE.NTRAC) THEN
           DO I=1,NTRAC
             DIFNU(I) = MOTREA(ADRESS(2,10)+I-1)
           ENDDO
@@ -1118,7 +1118,7 @@
           ENDDO
         ENDIF
 !
-        IF(TROUVE_KEY(1,46).GE.1.AND.DIMEN(1,46).EQ.NTRAC) THEN
+        IF(TROUVE_KEY(1,46).GE.1.AND.DIMEN(1,46).GE.NTRAC) THEN
           DO I=1,NTRAC
             MVIST(I) = MOTINT(ADRESS(1,46)+I-1)
           ENDDO
