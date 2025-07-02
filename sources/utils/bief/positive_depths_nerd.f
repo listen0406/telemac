@@ -79,6 +79,7 @@
       DOUBLE PRECISION, PARAMETER :: TIERS=1.D0/3.D0
 !
       DOUBLE PRECISION, PARAMETER :: EPS_FLUX = 1.D-15
+!     AJOUT normalement TESTING=.FALSE.
       LOGICAL, PARAMETER :: TESTING = .FALSE.
 !
 !-----------------------------------------------------------------------
@@ -314,8 +315,10 @@
           ENDDO
         ENDIF
 !
+
+!
         C=0.D0
-        NEWREMAIN=0
+        NEWREMAIN=0        
 !
 !       TRANSFER OF FLUXES
 !
@@ -334,17 +337,37 @@
 !           modifie le noeud 1 mais ne fait rien
 !           en réalité (coeff =0)
             FLDLPOS%R(I) = 0.D0
-	    FLDLAM%I(I) = 1
-	    FLDLAV%I(I) = 1
-	    T1%R(FLDLAM%I(I)) = 1.D0
+	    FLDLAM%I(I) = 0
+	    FLDLAV%I(I) = 0
+!	    T1%R(FLDLAM%I(I)) = 1.D0
 	  ENDIF
 	ENDDO
+        IF (NCSIZE.GT.1) THEN
+          CALL PARCOM(T1, 2, MESH)
+          CALL PARCOM(T4, 2, MESH)
+        ENDIF
+!        AJOUT: Essai mise à jour des segments restants pour éliminer ceux qui ont un flux trop faible
+!        NEWREMAIN = 0
+!        DO IR = 1, REMAIN
+!          I = INDIC_PDEPT_NERD(IR)
+!          I1 = GLOSEG1(I)
+!          I2 = GLOSEG2(I)
+!          IF((ABS(T1%R(I1)).GT.EPS_FLUX.OR.ABS(T1%R(I2)).GT.EPS_FLUX)
+!     &         .AND.(ABS(FLODEL%R(I)) .GT. EPS_FLUX)) THEN
+!              NEWREMAIN = NEWREMAIN + 1
+!              INDIC_PDEPT_NERD(NEWREMAIN) = I
+!          ENDIF
+!        ENDDO
+!        REMAIN = NEWREMAIN
+!        NEWREMAIN=0
 !	FLDLPOS sert à déterminer si on a des flux importants en valeur absolue
 	DO IR=1,REMAIN 
           I=INDIC_PDEPT_NERD(IR)
-          HSEG = T4%R(FLDLAM%I(I))*ABS(FLODEL%R(I))/T1%R(FLDLAM%I(I))
+          HSEG = MERGE(T4%R(FLDLAM%I(I))*ABS(FLODEL%R(I))/
+     &           T1%R(FLDLAM%I(I)),0.D0,ABS(FLODEL%R(I)).GT.EPS_FLUX)
           HFL = DT*UNSV2D%R(FLDLAM%I(I))*MAX(ABS(FLODEL%R(I)),EPS_FLUX)
-          TET=HSEG/MAX(HFL,HSEG)
+          TET=MERGE(HSEG/MAX(HFL,HSEG),0.D0,
+     &          ABS(FLODEL%R(I)).GT.EPS_FLUX)
           TET_INF = MAX(1.D0-FLOOR(TET),0.D0)
 !         TET_INF: When HSEG>HFL TET=1 ->TET_INF=0
 !                  When HSEG<HFL 0<TET<1 -> TET_INF=1        
@@ -361,19 +384,12 @@
           NEWREMAIN = (NEWREMAIN+1)*
      &                (1-MAX(TET_SUP,INT(1.D0-FLDLPOS%R(I))))
      &                +IR*MAX(TET_SUP,INT(1.D0-FLDLPOS%R(I)))
-          INDIC_PDEPT_NERD(NEWREMAIN)=I
+          INDIC_PDEPT_NERD(NEWREMAIN)=I          
 	ENDDO
 !
       REMAIN=NEWREMAIN
 !     SUMMING THE NEW POSITIVE PARTIAL DEPTHS OF INTERFACE POINTS
-!      AJOUT
-!      IF(NCSIZE.GT.1) CALL PARCOM(H,2,MESH)
-!      REMPLACE PAR
-      IF (NCSIZE.GT.1) THEN
-        CALL PARCOM(H, 2, MESH)
-        CALL PARCOM(T1, 2, MESH)
-      ENDIF
-
+      IF(NCSIZE.GT.1) CALL PARCOM(H,2,MESH)
       IF(NCSIZE.GT.1) C=P_SUM(C)
       IF(TESTING) WRITE(LU,*) 'FLUX NON PRIS EN COMPTE=',C
 !
