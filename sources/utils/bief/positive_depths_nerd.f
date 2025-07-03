@@ -359,7 +359,8 @@
           I=INDIC_PDEPT_NERD(IR)
           HSEG = T4%R(FLDLAM%I(I))*ABS(FLODEL%R(I))/T1%R(FLDLAM%I(I))
           HFL = DT*UNSV2D%R(FLDLAM%I(I))*ABS(FLODEL%R(I))
-          TET=HSEG/MAX(HFL,HSEG)
+          TET=HSEG/MAX(HFL,HSEG) 
+!         Potentielle divergence avec le code précédent car le large de l'inégalité n'est pas du bon côté          
           TET_INF = MAX(1.D0-FLOOR(TET),0.D0)
 !         TET_INF: When HSEG>HFL TET=1 ->TET_INF=0
 !                  When HSEG<HFL 0<TET<1 -> TET_INF=1        
