@@ -73,15 +73,15 @@
 !
       INTEGER I,I1,I2,IPTFR,REMAIN,NEWREMAIN,IR,NITER
       INTEGER NELEM,NELMAX,NSEG
-      INTEGER TET_SUP, TET_INF
+      INTEGER TET_SUP, TET_INF, FLX_SUP,FLX_INF,WRITE_INDX
       DOUBLE PRECISION C,CPREV,CINIT,HFL1
       DOUBLE PRECISION HSEG,HFL,TET
       DOUBLE PRECISION, PARAMETER :: TIERS=1.D0/3.D0
 !
       DOUBLE PRECISION, PARAMETER :: EPS_FLUX = 1.D-15
-!     AJOUT normalement TESTING=.FALSE.
       LOGICAL, PARAMETER :: TESTING = .FALSE.
-!
+!     AJOUT
+      DOUBLE PRECISION :: SIGN_VAL,DENOM
 !-----------------------------------------------------------------------
 !
 !     INDIC_PDEPT_NERD WILL BE A LIST OF SEGMENTS WITH NON ZERO FLUXES
@@ -221,10 +221,18 @@
 !     WITH NON ZERO FLUXES WILL BE CONSIDERED, THIS LIST
 !     WILL BE UPDATED. TO START WITH, ALL ELEMENTS IN THE LIST
 !
-      REMAIN=NSEG
-!
-      DO I=1,REMAIN
-        INDIC_PDEPT_NERD(I)=I
+!      REMAIN=NSEG
+!!
+!      DO I=1,REMAIN
+!        INDIC_PDEPT_NERD(I)=I
+!      ENDDO
+!      AJOUT REMPLACE PAR
+      REMAIN =1      
+      DO I = 1, NSEG
+        IF(ABS(FLODEL%R(I)) > EPS_FLUX) THEN
+          REMAIN = REMAIN + 1
+          INDIC_PDEPT_NERD(REMAIN) = I
+        ENDIF
       ENDDO
 !
       CPREV=0.D0
@@ -277,7 +285,7 @@
 !       I.E. AS SOON AS THERE IS A DEMAND
 !       ANYWAY THEY ARE STORED IN T4 THAT WILL BE USED INSTEAD
 !
-        DO IR=1,REMAIN
+        DO IR=2,REMAIN
           I=INDIC_PDEPT_NERD(IR)
           I1=GLOSEG1(I)
           I2=GLOSEG2(I)
@@ -318,11 +326,11 @@
 
 !
         C=0.D0
-        NEWREMAIN=0        
+        NEWREMAIN=1
 !
 !       TRANSFER OF FLUXES
 !
-	DO IR=1,REMAIN
+	DO IR=2,REMAIN
 	  I=INDIC_PDEPT_NERD(IR)
 	  IF(FLODEL%R(I).GT.EPS_FLUX) THEN
 	    FLDLPOS%R(I) = 1.D0
@@ -332,13 +340,13 @@
 	    FLDLPOS%R(I) = 1.D0
 	    FLDLAM%I(I) = GLOSEG2(I)
 	    FLDLAV%I(I) = GLOSEG1(I)
-	  ELSE
-!           solution de cochon tout le monde
-!           modifie le noeud 1 mais ne fait rien
-!           en réalité (coeff =0)
-            FLDLPOS%R(I) = 0.D0
-	    FLDLAM%I(I) = 0
-	    FLDLAV%I(I) = 0
+!	  ELSE
+!!           solution de cochon tout le monde
+!!           modifie le noeud 1 mais ne fait rien
+!!           en réalité (coeff =0)
+!            FLDLPOS%R(I) = 0.D0
+!	    FLDLAM%I(I) = 0
+!	    FLDLAV%I(I) = 0
 !	    T1%R(FLDLAM%I(I)) = 1.D0
 	  ENDIF
 	ENDDO
@@ -346,34 +354,18 @@
           CALL PARCOM(T1, 2, MESH)
           CALL PARCOM(T4, 2, MESH)
         ENDIF
-!        AJOUT: Essai mise à jour des segments restants pour éliminer ceux qui ont un flux trop faible
-!        NEWREMAIN = 0
-!        DO IR = 1, REMAIN
-!          I = INDIC_PDEPT_NERD(IR)
-!          I1 = GLOSEG1(I)
-!          I2 = GLOSEG2(I)
-!          IF((ABS(T1%R(I1)).GT.EPS_FLUX.OR.ABS(T1%R(I2)).GT.EPS_FLUX)
-!     &         .AND.(ABS(FLODEL%R(I)) .GT. EPS_FLUX)) THEN
-!              NEWREMAIN = NEWREMAIN + 1
-!              INDIC_PDEPT_NERD(NEWREMAIN) = I
-!          ENDIF
-!        ENDDO
-!        REMAIN = NEWREMAIN
-!        NEWREMAIN=0
 !	FLDLPOS sert à déterminer si on a des flux importants en valeur absolue
-	DO IR=1,REMAIN 
+	DO IR=2,REMAIN 
           I=INDIC_PDEPT_NERD(IR)
-          HSEG = MERGE(T4%R(FLDLAM%I(I))*ABS(FLODEL%R(I))/
-     &           T1%R(FLDLAM%I(I)),0.D0,ABS(FLODEL%R(I)).GT.EPS_FLUX)
-          HFL = DT*UNSV2D%R(FLDLAM%I(I))*MAX(ABS(FLODEL%R(I)),EPS_FLUX)
-          TET=MERGE(HSEG/MAX(HFL,HSEG),0.D0,
-     &          ABS(FLODEL%R(I)).GT.EPS_FLUX)
+          HSEG = T4%R(FLDLAM%I(I))*ABS(FLODEL%R(I))/T1%R(FLDLAM%I(I))
+          HFL = DT*UNSV2D%R(FLDLAM%I(I))*ABS(FLODEL%R(I))
+          TET=HSEG/MAX(HFL,HSEG)
           TET_INF = MAX(1.D0-FLOOR(TET),0.D0)
 !         TET_INF: When HSEG>HFL TET=1 ->TET_INF=0
 !                  When HSEG<HFL 0<TET<1 -> TET_INF=1        
           TET_SUP = MIN(FLOOR(TET),1)
 !         TET_SUP: When HSEG>HFL TET=1 ->TET_SUP=1
-!                  When HSEG<HFL 0<TET<1 -> TET_SUP=0               
+!                  When HSEG<HFL 0<TET<1 -> TET_SUP=0      
           H%R(FLDLAV%I(I)) = H%R(FLDLAV%I(I))+DT*UNSV2D%R(FLDLAV%I(I))
      &                      *ABS(FLODEL%R(I))*TET*FLDLPOS%R(I)
           FLODEL%R(I)=(FLODEL%R(I)*(1.D0-TET))*FLDLPOS%R(I)
@@ -381,10 +373,18 @@
           H%R(FLDLAM%I(I))=H%R(FLDLAM%I(I))+(HSEG-HFL)
      &                             *TET_SUP*FLDLPOS%R(I)
           C=C+ABS(FLODEL%R(I))*TET_INF*FLDLPOS%R(I)
-          NEWREMAIN = (NEWREMAIN+1)*
-     &                (1-MAX(TET_SUP,INT(1.D0-FLDLPOS%R(I))))
-     &                +IR*MAX(TET_SUP,INT(1.D0-FLDLPOS%R(I)))
-          INDIC_PDEPT_NERD(NEWREMAIN)=I          
+          FLX_INF = MAX(1.D0-DBLE(FLOOR(ABS(FLODEL%R(I))/EPS_FLUX,
+     &      KIND= 8)),0.D0)
+!         FLX_INF: When FLODEL>EPS_FLUX FLOOR(F/EPS)>=1 -> 1-FLOOR<0 -> FLX_INF =0
+!                  When FLODEL<EPS_FLUX FLOOR(F/EPS)=0 -> 1-FLOOR=1 -> FLX_INF = 1
+!!          FLX_SUP = MIN(FLOOR(ABS(FLODEL%R(I))/EPS_FLUX),1)
+!!         FLX_SUP: When FLODEL>EPS_FLUX FLOOR(F/EPS)>=1 ->FLX_SUP=1
+!                  When FLODEL<EPS_FLUX FLOOR(F/EPS)=0 ->FLX_SUP=0
+          NEWREMAIN = NEWREMAIN+(1-MAX(TET_SUP,FLX_INF))
+!         NEWREMAIN UPDATED IFF Flux still significant and no more water height                
+          WRITE_INDX = NEWREMAIN*(1-MAX(TET_SUP,FLX_INF))
+     &                          +MAX(TET_SUP,FLX_INF)
+          INDIC_PDEPT_NERD(WRITE_INDX)=I
 	ENDDO
 !
       REMAIN=NEWREMAIN
