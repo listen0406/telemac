@@ -97,7 +97,14 @@ as headline of the column.
 
 For more real cases, the user is invited to use the ``heat exchange'' module
 (in folder sources/telemac3d).
-A sun ray flux varying in space, common between \telemac{2D} and \telemac{3D} will be implemented in next releases.
+A sun ray flux varying in space is available since release 9.1.
+In order to use this, the keyword \telkey{SPHERICAL COORDINATES} has to be
+activated (= YES) in the \telemac{3D} steering file.
+For other cases, a reference latitude or longitude can be given for the solar
+radiation (leading to a constant solar radiation flux in the whole domain)
+using the keywords \telkey{LATITUDE TO COMPUTE SOLAR RADIATION} and
+\telkey{LONGITUDE TO COMPUTE SOLAR RADIATION} (default values = 0. for the 2
+keywords).
 
 In 3D, examples of solar radiation penetration in the water $RS$ are given in the
 \telfile{CALCS3D\_THERMICV} subroutine. Two laws are suggested: the first one

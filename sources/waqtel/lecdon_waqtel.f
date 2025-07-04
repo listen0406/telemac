@@ -185,6 +185,8 @@
       RO0    = MOTREA( ADRESS(2,  2) )
 !      GRAV   = MOTREA( ADRESS(2,  5) )
       VCE    = MOTREA( ADRESS(2,  8) )
+      LAT_SOL = MOTREA( ADRESS(2,  9) )
+      LON_SOL = MOTREA( ADRESS(2, 10) )
       LDISP  = MOTREA( ADRESS(2, 11) )
       TDISP  = MOTREA( ADRESS(2, 12) )
       K120   = MOTREA( ADRESS(2, 21) )

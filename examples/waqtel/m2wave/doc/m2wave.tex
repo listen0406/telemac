@@ -1,0 +1,92 @@
+\chapter{Hydro meteo model along the western European Continental shelf (m2wave)}
+
+\section{Purpose}
+This test case provides a relatively realistic example of an oceanographic model,
+taking into account temperature and salinity effects along the western Europe 
+continental margin.
+In this way, the objective is to show that atmospheric exchange processes are
+taken into account correctly in TELEMAC.
+However, the model is specially adapted for the validation procedure (e.g. by
+using a substantially lower number of horizontal levels than would be used in a
+fully realistic test case), and has not been validated with observation.
+
+\section{Description}
+\subsection{Approach}
+The model extends from the Iberian Peninsula up to South England. The
+whole continental margin of the Atlantic coasts of France is represented
+as well as the Southern part of the North Sea.
+The model hydrodynamics are forced by the M2 tide component.
+In addition, meteorological conditions in winter conditions are provided, which
+are used in the calculation of the water temperature and salinity.
+Five days are simulated.
+
+\subsection{Geometry and mesh}
+Size of the model: 520~km $\times$ 950~km.
+
+The mesh is denser near the coastline than along the open Atlantic boundaries.
+However, the mesh is not refined along the slope of the continental shelf in
+the present model (following studies have shown that this refinement was
+important for the overall quality of results).
+
+\begin{itemize}
+\item 9,414 triangular elements,
+\item 5,007 nodes,
+\item Maximum size range: from 10 to 50~km.
+\end{itemize}
+
+\subsection{Boundaries}
+
+\begin{itemize}
+\item Ocean open boundaries: $h$ imposed with the tide, and
+constant values for salinity and water temperature.
+\item Coastline: solid walls with slip condition.
+\end{itemize}
+
+\subsection{Bottom}
+Chézy formula with friction coefficient = 40~m$^2$/s.
+
+Mesh and topography are shown in Figures \ref{fig:m2wave:Mesh} and
+\ref{fig:m2wave:Bathy}.
+
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=.7\textwidth]}{../img/Mesh.png}
+  \caption{Mesh of the m2wave case}\label{fig:m2wave:Mesh}
+\end{figure}
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=.7\textwidth]}{../img/Bathy.png}
+  \caption{Bathymetry of the m2wave case}\label{fig:m2wave:Bathy}
+\end{figure}
+
+\subsection{Physical and numerical parameters}
+\begin{itemize}
+\item No advection of $U$ and $V$,
+\item LIPS scheme for salinity and temperature,
+\item GMRES Solver,
+\item Coriolis and spherical coordinates,
+\item Full atmospheric exchange model with a constant Secchi depth,
+\item Rain and evaporation taken into account,
+\item Time step = 150~s,
+\item Horizontal levels = 7,
+\item Simulation duration = 432,000~s (5 days).
+\end{itemize}
+
+\section{Results}
+The resulting surface salinity and temperature in Figures
+\ref{fig:m2wave:sal} and \ref{fig:m2wave:temp}.
+One can observe the effect of rain (leading to a decrease of the salinity)
+and evaporation (leading to an increase). The atmospheric exchange model
+has a clear influence on the water temperature.
+
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=.7\textwidth]}{../img/sal.png}
+  \caption{Surface salinity after five days}\label{fig:m2wave:sal}
+\end{figure}
+
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=.7\textwidth]}{../img/temp.png}
+  \caption{Surface temperature after five days}\label{fig:m2wave:temp}
+\end{figure}

@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V9P0
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    ALLOCATES TELEMAC3D STRUCTURES.
@@ -98,7 +98,7 @@
 !
       INTEGER CFG(2),CFG2D(2),CFGMURD(2),CFGBOR2D(2),CFGMURD_TF(2)
       INTEGER ITRAC,ITAB,IELM,IELV,IELH,STATUT,NTR,I,NSEG,SIZ,K,IPLAN
-      LOGICAL YESWEAK,YESLIPS
+      LOGICAL YESWEAK,YESLIPS,LATLON
       CHARACTER(LEN=1) TYPDIA, TYPEXT
 !
 !-----------------------------------------------------------------------
@@ -188,10 +188,18 @@
 !
       EQUA = 'NO_EQUATION_IS_GIVEN'
 !
+      IF(INCLUS(COUPLING,'WAQTEL').AND.
+     &   (11*INT(WAQPROCESS/11).EQ.WAQPROCESS.OR.
+     &    13*INT(WAQPROCESS/13).EQ.WAQPROCESS)) THEN
+        LATLON = .TRUE.
+      ELSE
+        LATLON = .FALSE.
+      ENDIF
       CALL ALMESH(MESH2D,'MESH2D',IELMX,SPHERI,CFG2D,
      &            T3D_FILES(T3DGEO)%FMT,
      &            T3D_FILES(T3DGEO)%LU,EQUA,0,NPLAN=1,
-     &            PROJECTION=PROTYP,LATI0=LATIT,LONGI0=LONGIT)
+     &            PROJECTION=PROTYP,LATI0=LATIT,LONGI0=LONGIT,
+     &            LATLON=LATLON)
       NSEG=MESH2D%NSEG
 !
 ! ALIASES FOR CERTAIN COMPONENTS OF THE 2D MESH STRUCTURE

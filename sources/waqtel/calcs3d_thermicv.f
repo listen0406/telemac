@@ -6,7 +6,7 @@
      &  LATIT,AT,MARDAT,MARTIM)
 !
 !***********************************************************************
-! WAQTEL   V9P0
+! WAQTEL
 !***********************************************************************
 !
 !brief   COMPUTES SOURCE TERMS FOR  WAQ THERMIC PROCESS COUPLED WITH T3D
@@ -37,8 +37,8 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
-!| LONGIT         |-->| LONGITUTE OF ORIGIN POINT
-!| LATIT          |-->| LATITUDE OF ORIGIN POINT
+!| LATIT          |-->| LATITUDE TO COMPUTE SOLAR RADIATION
+!| LONGIT         |-->| LONGITUTE TO COMPUTE SOLAR RADIATION
 !| MARDAT         |-->| DATE (YEAR, MONTH, DAY)
 !| MARTIM         |-->| TIME (HOUR, MINUTE, SECOND)
 !| NPLAN          |-->| NUMBER OF VERTICAL PLANES
@@ -63,8 +63,8 @@
 !
       INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3,NPLAN
       INTEGER, INTENT(IN)           :: MARDAT(3),MARTIM(3)
-      DOUBLE PRECISION, INTENT(IN)  :: Z(NPOIN3),LATIT,LONGIT,AT
-      DOUBLE PRECISION, INTENT(IN)  :: RHO(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)  :: Z(NPOIN3),RHO(NPOIN3),AT
+      DOUBLE PRECISION, INTENT(IN)  :: LATIT(NPOIN2),LONGIT(NPOIN2)
       TYPE(BIEF_OBJ), INTENT(IN)    :: TA
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP
 !
@@ -100,8 +100,8 @@
 !        SAL = 0.D0
       DO I=1,NPOIN2
         IF(.NOT.SOLRADMETEO) THEN
-          CALL SOLRAD(RAY3%R(I),CLDC%R(I),MARDAT,MARTIM,AT,LATIT,
-     &                LONGIT)
+          CALL SOLRAD(RAY3%R(I),CLDC%R(I),MARDAT,MARTIM,AT,LATIT(I),
+     &                LONGIT(I))
         ENDIF
         DO IPLAN=1,NPLAN
           J = I + (IPLAN-1)*NPOIN2

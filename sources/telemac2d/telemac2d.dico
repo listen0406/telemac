@@ -5129,16 +5129,14 @@ NIVEAU = 0
 AIDE =
 'Determine l''origine utilisee pour le calcul de latitudes
 lorsque l''on effectue un calcul en coordonnees spheriques.
-Egalement utilise pour les echanges thermiques avec l atmosphere,
-le modele d Okada pour les tsunamis, le frazil.
+Egalement utilise pour le modele d Okada pour les tsunamis, le frazil.
 Ancienne valeur par defaut = 48. jusqu en version 8.5.'
 AIDE1 =
 'Determines the origin used for computing latitudes when
 a computation is made in spherical coordinates.
 This latitude is in particular used to compute the Coriolis force.
 In cartesian coordinates, Coriolis coefficient is considered constant.
-Also used for heat exchange with atmosphere, Okada model for tsunamis,
-frazil.
+Also used for Okada model for tsunamis, frazil.
 Old default value = 48. until release 8.5.'
 /
 NOM = 'LONGITUDE DU POINT ORIGINE'
@@ -5160,15 +5158,13 @@ lors de l''utilisation de la force generatrice de la maree.
 Pour la projection de Mercator, voir le mot cle
 \telkey{SYSTEME GEOGRAPHIQUE}.
 Egalement utilise pour la force generatrice de la maree,
-les echanges thermiques avec l atmosphere,
 le modele d Okada pour les tsunamis.'
 AIDE1 =
 'Give the value of the longitude of the origin point
 of the model, when taking into account of the tide generator force.
 For the Mercator projection, see the keyword
 \telkey{GEOGRAPHIC SYSTEM}.
-Also used for tide generating force, heat exchange with atmosphere,
-Okada model for tsunamis.'
+Also used for tide generating force, Okada model for tsunamis.'
 /
 NOM = 'NORD'
 NOM1 = 'NORTH'

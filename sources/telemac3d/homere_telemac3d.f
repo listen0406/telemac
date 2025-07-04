@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P4
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    1) OPENS FILES, SETS POINTERS ACCORDING TO THE
@@ -216,7 +216,7 @@
 !
 !     MEMORY ORGANISATION
 !
-      CALL POINT_WAQTEL(MESH2D,IELM2H,MESH3D,IELM3)
+      CALL POINT_WAQTEL(MESH2D,IELM2H,MESH3D,IELM3,PROTYP)
 !
       ENDIF
 !

@@ -417,6 +417,12 @@
 !         Z: COORDINATES OF POINTS
           TYPE(BIEF_OBJ), POINTER :: Z => NULL()
 !
+!         LAT: LATITUDE
+          TYPE(BIEF_OBJ), POINTER :: LAT => NULL()
+!
+!         LON: LONGITUDE
+          TYPE(BIEF_OBJ), POINTER :: LON => NULL()
+!
 !         COSLAT: LATITUDE COSINE
           TYPE(BIEF_OBJ), POINTER :: COSLAT => NULL()
 !
