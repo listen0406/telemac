@@ -2436,13 +2436,11 @@ NIVEAU = 0
 AIDE =
 'Donne la valeur de la latitude du point origine du maillage
 (pour la projection de Mercator, voir le mot cle
-\telkey{SYSTEME GEOGRAPHIQUE}).
-Egalement utilise pour les echanges thermiques avec l atmosphere.'
+\telkey{SYSTEME GEOGRAPHIQUE}).'
 AIDE1 =
 'Gives the value of the latitude of the origin point of the
 mesh (for the Mercator projection, see the keyword
-\telkey{GEOGRAPHIC SYSTEM}).
-Also used for heat exchange with atmosphere.'
+\telkey{GEOGRAPHIC SYSTEM}).'
 /
 NOM = 'LONGITUDE DU POINT ORIGINE'
 NOM1 = 'LONGITUDE OF ORIGIN POINT'
@@ -2461,13 +2459,12 @@ AIDE =
 'Donne la valeur de la longitude du point origine du maillage
 (pour la projection de Mercator, voir le mot cle
 \telkey{SYSTEME GEOGRAPHIQUE}).
-Egalement utilise pour la force generatrice de la maree,
-echanges thermiques avec l atmosphere.'
+Egalement utilise pour la force generatrice de la maree.'
 AIDE1 =
 'Gives the value of the longitude of the origin point of the
 mesh (for the Mercator projection, see the keyword
 \telkey{GEOGRAPHIC SYSTEM}).
-Also used for tide generating force, heat exchange with atmosphere.'
+Also used for tide generating force.'
 /
 NOM = 'NORD'
 NOM1 = 'NORTH'

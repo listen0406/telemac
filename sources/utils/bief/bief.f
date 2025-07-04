@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! BIEF VERSION 8.3
+! BIEF
 !***********************************************************************
 !
 !brief    INTERFACES OF BIEF PUBLIC SUBROUTINES
@@ -131,7 +131,8 @@
 !
         SUBROUTINE ALMESH
      &  (MESH,NOM,IELM,SPHERI,CFG,FFORMAT,NFIC,EQUA,REFINE,NPLAN,NPMAX,
-     &   NPTFRX,NELMAX,PROJECTION,LATI0,LONGI0,CONVERGENCE,RLEVEL)
+     &   NPTFRX,NELMAX,PROJECTION,LATI0,LONGI0,CONVERGENCE,RLEVEL,
+     &   LATLON)
           USE BIEF_DEF
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
@@ -151,6 +152,7 @@
           INTEGER          , INTENT(IN),    OPTIONAL :: PROJECTION
           DOUBLE PRECISION , INTENT(IN),    OPTIONAL :: LATI0,LONGI0
           LOGICAL          , INTENT(IN),    OPTIONAL :: CONVERGENCE
+          LOGICAL          , INTENT(IN),    OPTIONAL :: LATLON
         END SUBROUTINE
 !
         DOUBLE PRECISION FUNCTION ANTI_DIRAC( X,EPS )

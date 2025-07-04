@@ -1,6 +1,12 @@
 Latest changes
 ==============
 
+WAQTEL: solar radiation possibly variable in space using latitude/longitude
+coordinates of the mesh, rather than uniform over the domain with reference
+coordinates. New keywords to set reference coordinates moved in WAQTEL
+(rather than in TELEMAC-3D): LATITUDE TO COMPUTE SOLAR RADIATION and
+LONGITUDE TO COMPUTE SOLAR RADIATION
+
 TELEMAC-2D/TELEMAC-3D: Fix values of keywords dealing with tracers taken into
 if the number of values is greater than the number of tracers for a few keywords
 

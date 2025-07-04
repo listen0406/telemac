@@ -8,7 +8,7 @@
      & NREG,PT_IN_POLY,TNP,NPOIN)
 !
 !***********************************************************************
-! TELEMAC2D   V8P5
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    PREPARES THE SOURCES TERMS IN THE DIFFUSION EQUATION
@@ -385,7 +385,7 @@
      & (NPOIN,NPOIN,TEXP,TIMP,TN,HPROP,U,V,CF,
      &  T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T1,T2,T3,T4,
      &  PATMOS,2,1,
-     &  LAMBD0,PHI0,AT,MARDAT,MARTIM,MESH%X,DT)
+     &  MESH%X%R,MESH%X%R,AT,MARDAT,MARTIM,MESH%X,DT)
         IF((2*INT(WAQPROCESS/2).EQ.WAQPROCESS).OR.
      &     (5*INT(WAQPROCESS/5).EQ.WAQPROCESS)) THEN
           CALL OS('X=Y     ', X=CSO2, Y=T2)

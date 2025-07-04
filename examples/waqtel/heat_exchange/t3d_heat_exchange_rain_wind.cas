@@ -76,8 +76,6 @@ DENSITY LAW : 1
 COUPLING WITH          = 'WAQTEL'
 WAQTEL STEERING FILE   = 'waq_steer.cas'
 WATER QUALITY PROCESS  = 11
-LATITUDE OF ORIGIN POINT = 43.4458
-LONGITUDE OF ORIGIN POINT = 5.1139
 /----------------------------
 /     METEO
 /----------------------------

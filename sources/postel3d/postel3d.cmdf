@@ -36,7 +36,14 @@ files: bief_def.f
   ielbor.f
   mxptel31.f
   mxptel.f
+  cmpobj.f
+  ovd.f
+  ovd_2.f
   ov_2.f
+  twoprod.f
+  twosum.f
+  ov_comp.f
+  os.f
   read_mesh_conn.f
   user_corrxy.f
   corrxy.f

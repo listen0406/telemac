@@ -2,10 +2,10 @@
                     SUBROUTINE POINT_WAQTEL
 !                   ***********************
 !
-     &(MESH2D,IELM1,MESH3D,IELM3)
+     &(MESH2D,IELM1,MESH3D,IELM3,PROTYP)
 !
 !***********************************************************************
-! WAQTEL   V8P4
+! WAQTEL
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -29,7 +29,8 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_WAQTEL,ONLY:K2,RAYEFF,WAQPROCESS,RAYAED2,
-     &                             DEJA_SW,DEJA_CA,RS,BTABOF
+     &                             DEJA_SW,DEJA_CA,RS,BTABOF,
+     &                             LAT_SOL,LON_SOL
       USE INTERFACE_WAQTEL, EX_POINT_WAQTEL => POINT_WAQTEL
 !
       IMPLICIT NONE
@@ -39,7 +40,7 @@
       INTEGER,         INTENT(IN   ) :: IELM1
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH2D
       TYPE(BIEF_MESH), INTENT(INOUT),OPTIONAL :: MESH3D
-      INTEGER,         INTENT(IN   ),OPTIONAL :: IELM3
+      INTEGER,         INTENT(IN   ),OPTIONAL :: IELM3,PROTYP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -68,6 +69,14 @@
           CALL BIEF_ALLVEC(1,RAYEFF,'RAYEFF',    0,1,0,MESH3D)
         ELSE
           CALL BIEF_ALLVEC(1,RAYEFF,'RAYEFF',    0,1,0,MESH2D)
+        ENDIF
+      ENDIF
+
+!     OVERWRITE LAT LON COORDINATES IF NEEDED
+      IF(PRESENT(PROTYP)) THEN
+        IF(PROTYP.EQ.1) THEN
+          CALL OS('X=C     ', MESH2D%LAT, C=LAT_SOL)
+          CALL OS('X=C     ', MESH2D%LON, C=LON_SOL)
         ENDIF
       ENDIF
 !
