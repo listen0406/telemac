@@ -110,7 +110,7 @@
 !+  AMPLITUDES, FREQUENCIES, ETC. FOR THE PRIMARY TIDAL CONSTITUENTS
 !+  (CURRENTLY 29)
 !
-      INTEGER, PARAMETER :: TPXO_NCMX = 32
+      INTEGER, PARAMETER :: TPXO_NCMX = 33
       CHARACTER(LEN=4) :: TPXO_CONSTID(TPXO_NCMX)
       PARAMETER ( TPXO_CONSTID = (
      &            /'m2  ','s2  ','k1  ','o1  ',
@@ -120,7 +120,8 @@
      &             'rho1','mf  ','mm  ','ssa ',
      &             'm4  ','ms4 ','mn4 ','m6  ',
      &             'm8  ','mk3 ','s6  ','2sm2',
-     &             '2mk3','s1  ','2q1 ','m3  '/) )
+     &             '2mk3','s1  ','2q1 ','m3  ',
+     &             'msf '/) )
 !
 ! Hamtide order
 ! 2n2 k1  k2  m2  n2  o1  p1  q1  s2
@@ -194,7 +195,8 @@
      &    5.620756103029198D-4,2.134400611225540D-4,
      &    4.363323129985824D-4,1.503693060899916D-4,
      &    2.081166445429299D-4,7.272205216643039D-5,
-     &    6.231933800932588D-5,2.107783538635950D-4/
+     &    6.231933800932588D-5,2.107783538635950D-4,
+     &    4.925201757130814D-6/
      & ) )
 !
 !brief   ASTRONOMICAL ARGUMENTS, OBTAINED WITH RICHARD RAY'S
@@ -236,7 +238,8 @@
      &    0.643044875526663D0, 1.90456121954902D0,
      &    0.00000000000000D0,  4.55162776150302D0,
      &    3.29011141748067D0,  0.00000000000000D0,
-     &    3.91369595917427D0,  2.59733631851484D0/
+     &    3.91369595917427D0,  2.59733631851484D0,
+     &    4.55162776150302D0/
      & ) )
 !
 !note I AM PUTTING 0 FOR MS2, MN4 ETC. FOR NOW: CORRECT LATER
@@ -260,7 +263,8 @@
 !         FOR 2Q1 USING VALUE FROM CONSTIT.H
 !         NOT A PROBLEM AS WHEN CALLING MAKE_A, 1ST ARGUMENT IS
 !         FALSE AND LAST IS TRUE => TPXO_BETA_SE NOT USED
-     &    0.9540D0,      0.9400D0,      0.9540D0,      0.9540D0/
+     &    0.9540D0,      0.9400D0,      0.9540D0,      0.9540D0,
+     &    0.9540D0/
      & ) )
 !      DATA BETA_SE/29*1./
 !
@@ -1352,7 +1356,7 @@
 !                  MS4,MN4,M6,M8,MK3,S6,2SM2,2MK3,S1,2Q1,M3
       PARAMETER ( INDEX = (/ 30,35,19,12,27,17,37,10,25,26,28,33,34,
      &                       23,14,24,11,5,3,2,45,46,44,50,54,42,51,40,
-     &                       55,18, 8,41 /) )
+     &                       55,18, 8,41,4 /) )
 !
       INTRINSIC ATAN
 !
