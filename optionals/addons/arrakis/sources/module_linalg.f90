@@ -81,39 +81,39 @@ end subroutine
 
 
 
-! *****************************************************************************
-subroutine invert_matrix(n, A, AINV, ok_flag)
-! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! Compute inverse of A with Lapack LU decomposition
-! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-use module_data, only: eps_num
-implicit none
-! -----------------------------------------------------------------------------
-integer, intent(in)                        :: n
-real(kind=dp), dimension(n,n), intent(in)  :: A
-real(kind=dp), dimension(n,n), intent(out) :: AINV
-logical, intent(out)                       :: ok_flag
-integer                                    :: info
-integer, dimension(n)                      :: ipiv
-real(kind=dp), dimension(n)                :: work
-! -----------------------------------------------------------------------------
-AINV = A
-call DGETRF(n, n, AINV, n, ipiv, info)
-if (info .ne. 0) then
-   AINV = 0.0D0
-   ok_flag = .false.
-   return
-end if
-call DGETRI(n, AINV, n, ipiv, work, N, info)
-if (info .ne. 0) then
-   AINV = 0.0D0
-   ok_flag = .false.
-   return
-end if
-ok_flag = .true.
-! -----------------------------------------------------------------------------
-end subroutine
-! *****************************************************************************
+!! *****************************************************************************
+!subroutine invert_matrix(n, A, AINV, ok_flag)
+!! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!! Compute inverse of A with Lapack LU decomposition
+!! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!use module_data, only: eps_num
+!implicit none
+!! -----------------------------------------------------------------------------
+!integer, intent(in)                        :: n
+!real(kind=dp), dimension(n,n), intent(in)  :: A
+!real(kind=dp), dimension(n,n), intent(out) :: AINV
+!logical, intent(out)                       :: ok_flag
+!integer                                    :: info
+!integer, dimension(n)                      :: ipiv
+!real(kind=dp), dimension(n)                :: work
+!! -----------------------------------------------------------------------------
+!AINV = A
+!call DGETRF(n, n, AINV, n, ipiv, info)
+!if (info .ne. 0) then
+!   AINV = 0.0D0
+!   ok_flag = .false.
+!   return
+!end if
+!call DGETRI(n, AINV, n, ipiv, work, N, info)
+!if (info .ne. 0) then
+!   AINV = 0.0D0
+!   ok_flag = .false.
+!   return
+!end if
+!ok_flag = .true.
+!! -----------------------------------------------------------------------------
+!end subroutine
+!! *****************************************************************************
 
 
 

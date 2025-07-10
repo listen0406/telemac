@@ -28,32 +28,32 @@ subroutine compute_suspension_ceq(h, u)
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 use module_data, only: g, Lx, fric, porosite, rhos, eps_num, Ceq_susp, &
                        suspension_formula, tau_adim, difu, susp_critdiff, &
-                       nu_u, susp_nu_u
+                       nu_u, susp_nu_u, susp_taus_scheme, bed_fric_coef
 use module_bedload, only: qs, damping_coef, tau
 implicit none
 real(kind=dp), intent(in) :: h  (0:nx+1)
 real(kind=dp), intent(in) :: u  (0:nx+1)
 real(kind=dp)             :: qsed, taus, tau0, taup, taum, fr
 integer                   :: i
-integer, parameter        :: tau_scheme = 1
 ! -----------------------------------------------------------------------------
-!$OMP parallel do default(none) &
+!$OMP parallel do  &
 !$OMP private(qsed, taus, fr, tau0, taup, taum) &
 !$OMP shared(suspension_formula, Ceq_susp, h, u, Lx, fric, tau_adim, &
-!$OMP        porosite, rhos, difu, nu_u, susp_nu_u, susp_critdiff)
+!$OMP        porosite, rhos, difu, nu_u, susp_nu_u, susp_critdiff, &
+!$OMP        susp_taus_scheme)
 do i=1,nx
   ! ********************
   ! compute shear stress
   ! ********************
   if (suspension_formula.gt.1) then
     ! centered scheme
-    if (tau_scheme.eq.0) then
-      taus = tau(h(i), u(i), Lx(i), 0d0, fric(i))*tau_adim
+    if (susp_taus_scheme.eq.0) then
+      taus = tau(h(i), u(i), Lx(i), 0d0, fric(i)*bed_fric_coef)*tau_adim
     ! upwind scheme
-    else if (tau_scheme.eq.1) then
-      taup = tau(h(i+1), u(i+1), Lx(i+1), 0d0, fric(i+1))
-      tau0 = tau(h(i)  , u(i)  , Lx(i)  , 0d0, fric(i))
-      taum = tau(h(i-1), u(i-1), Lx(i-1), 0d0, fric(i-1))
+    else if (susp_taus_scheme.eq.1) then
+      taup = tau(h(i+1), u(i+1), Lx(i+1), 0d0, fric(i+1)*bed_fric_coef)
+      tau0 = tau(h(i)  , u(i)  , Lx(i)  , 0d0, fric(i)*bed_fric_coef)
+      taum = tau(h(i-1), u(i-1), Lx(i-1), 0d0, fric(i-1)*bed_fric_coef)
       fr = u(i)/max(sqrt(g*h(i)), eps_num)
       if (fr.ge.1) then
         taus = 0.5d0*(tau0 + taup)*tau_adim
@@ -78,18 +78,18 @@ do i=1,nx
   ! compute Ceq from qs, with qs from bedload module
   ! ************************************************
   if (suspension_formula.eq.1) then
-    qsed = qs(h(i), u(i), Lx(i), 0d0, fric(i))
+    qsed = qs(h(i), u(i), Lx(i), 0d0, fric(i)*bed_fric_coef)
     Ceq_susp(i) = (1d0-porosite)*rhos*qsed/max(h(i)*u(i), eps_num)
   ! **************************
   ! Engelund and Hansen (1967)
   ! **************************
   else if (suspension_formula.eq.2) then
-    Ceq_susp(i) = ceq_eh(h(i), u(i), Lx(i), fric(i), taus)
+    Ceq_susp(i) = ceq_eh(h(i), u(i), Lx(i), fric(i)*bed_fric_coef, taus)
   ! ***************
   ! Van Rijn (1984)
   ! ***************
   else if (suspension_formula.eq.3) then
-    Ceq_susp(i) = ceq_vr(fric(i), taus)
+    Ceq_susp(i) = ceq_vr(fric(i)*bed_fric_coef, taus)
   ! ***************************
   ! Zyserman and Fredsoe (1994)
   ! ***************************

@@ -198,7 +198,7 @@ integer                      :: i
 real(kind=dp)                :: gradf, dx
 ! -----------------------------------------------------------------------------
 ! loop on cell interfaces
-!$OMP parallel do default(none) &
+!$OMP parallel do  &
 !$OMP private(gradf) &
 !$OMP shared(x, corr_fp, corr_fm, f, ilim)
 do i=1,nx
@@ -307,7 +307,7 @@ integer                      :: i
 real(kind=dp)                :: rif, ff, dfp
 ! -----------------------------------------------------------------------------
 ! loop on cell interfaces
-!$OMP parallel do default(none) &
+!$OMP parallel do  &
 !$OMP private(dfp, rif, ff) &
 !$OMP shared(corr_fp, corr_fm, f, ilim)
 do i=1,nx
@@ -381,7 +381,7 @@ real(kind=dp), parameter     :: kappa = 1.d0/3.d0
 am = 1.d0 - kappa
 ap = 1.d0 + kappa
 ! loop on cell interfaces
-!$OMP parallel do default(none) &
+!$OMP parallel do  &
 !$OMP private(dfp, dfm, ff) &
 !$OMP shared(corr_fp, corr_fm, f, ilim, am, ap)
 do i=1,nx
@@ -529,7 +529,7 @@ integer                      :: i
 ! -----------------------------------------------------------------------------
 ! corr_fp
 ! ~~~~~~~
-!$OMP parallel do default(none) &
+!$OMP parallel do  &
 !$OMP private(f1, f2, f3, f4, f5, usum, fg, &
 !$OMP         s1, s2, s3, a1, a2, a3, w1, w2, w3) &
 !$OMP shared(corr_fp, f, td, uq, us, ss, cs, ut, os, nx)
@@ -558,7 +558,7 @@ enddo
 ! -----------------------------------------------------------------------------
 ! corr_fm
 ! ~~~~~~~
-!$OMP parallel do default(none) &
+!$OMP parallel do  &
 !$OMP private(f1, f2, f3, f4, f5, usum, fd, &
 !$OMP         s1, s2, s3, a1, a2, a3, w1, w2, w3) &
 !$OMP shared(corr_fm, f, td, uq, us, ss, cs, ut, os, nx)

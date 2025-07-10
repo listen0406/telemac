@@ -195,7 +195,7 @@ call compute_cdl
 ! -----------------------------------------------------------------------------
 ! OMP DIRECTIVES
 ! ~~~~~~~~~~~~~~~~~~~~~~~
-!$OMP parallel do default(none) &
+!$OMP parallel do  &
 !$OMP private(fact, k) &
 !$OMP shared(h, fluh_l, fluh_r, fluh_src_l, fluh_src_r, &
 !$OMP        q, fluq_l, fluq_r, fluq_src_l, fluq_src_r, &
@@ -285,7 +285,7 @@ do iord=1,mord
   ! -----------------------------------------------------------------------------
   ! OMP DIRECTIVES
   ! ~~~~~~~~~~~~~~~~~~~~~~~
-  !$OMP parallel do default(none) &
+  !$OMP parallel do  &
   !$OMP private(fact, k) &
   !$OMP shared(h, fluh_l, fluh_r, fluh_src_l, fluh_src_r, &
   !$OMP        q, fluq_l, fluq_r, fluq_src_l, fluq_src_r, &
@@ -325,7 +325,7 @@ if (mord==2) then
   gamma = aux1/aux2**2
   ! OMP DIRECTIVES
   ! ~~~~~~~~~~~~~~~~~~~~~~~
-  !$OMP parallel do default(none) &
+  !$OMP parallel do  &
   !$OMP private(k) &
   !$OMP shared(gamma, h, h0, q, q0, ht, ht0, t, u, Rh, ntrac)
   ! ~~~~~~~~~~~~~~~~~~~~~~~
@@ -734,7 +734,7 @@ call compute_flused_limiter(zf, zb, fluz_lim)
 ! -----------------------------------------------------------------------------
 ! OMP DIRECTIVES
 ! ~~~~~~~~~~~~~~~~~~~~~~~
-!$OMP parallel do default(none) &
+!$OMP parallel do  &
 !$OMP private(fact, k) &
 !$OMP shared(h, fluh_l, fluh_r, fluh_src_l, fluh_src_r, &
 !$OMP        q, fluq_l, fluq_r, fluq_src_l, fluq_src_r, &
@@ -853,7 +853,7 @@ do iord=1,mord
   if (suspension.eqv..True.) then
     call compute_suspension_ceq(h, u)
   endif
-! Slope effect
+  ! Slope effect
   call compute_slope_effect(zb)
   call compute_cdl
   call adjust_time_step
@@ -864,7 +864,7 @@ do iord=1,mord
   ! -----------------------------------------------------------------------------
   ! OMP DIRECTIVES
   ! ~~~~~~~~~~~~~~~~~~~~~~~
-  !$OMP parallel do default(none) &
+  !$OMP parallel do  &
   !$OMP private(fact, k) &
   !$OMP shared(h, fluh_l, fluh_r, fluh_src_l, fluh_src_r, &
   !$OMP        q, fluq_l, fluq_r, fluq_src_l, fluq_src_r, &
@@ -916,7 +916,7 @@ if (mord==2) then
   gamma = aux1/aux2**2
   ! OMP DIRECTIVES
   ! ~~~~~~~~~~~~~~~~~~~~~~~
-  !$OMP parallel do default(none) &
+  !$OMP parallel do  &
   !$OMP private(k) &
   !$OMP shared(gamma, h, h0, q, q0, zb, zb0, ht, ht0, &
   !$OMP        t, u, Rh, ntrac )

@@ -337,6 +337,7 @@ open(unit=65,file=ficdon,status='unknown')
   call tab55(line); read(65,*,iostat=err) suspension         ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) suspension_formula ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) suspension_coef    ; if(err/=0) call lstop(s,line)
+  call tab55(line); read(65,*,iostat=err) ws_susp            ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) susp_critdiff      ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) susp_nu_u          ; if(err/=0) call lstop(s,line)
   ! bedload options
@@ -349,7 +350,6 @@ open(unit=65,file=ficdon,status='unknown')
   call tab55(line); read(65,*,iostat=err) Jeqb               ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) bedload_formula    ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) bedload_coef       ; if(err/=0) call lstop(s,line)
-  call tab55(line); read(65,*,iostat=err) bedload_fric_coef  ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) Ag                 ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) mg                 ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) tau_c              ; if(err/=0) call lstop(s,line)
@@ -359,6 +359,7 @@ open(unit=65,file=ficdon,status='unknown')
   call tab55(line); read(65,*,iostat=err) nu_z               ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) slope_cr           ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) eps_b              ; if(err/=0) call lstop(s,line)
+  call tab55(line); read(65,*,iostat=err) bed_fric_coef      ; if(err/=0) call lstop(s,line)
   exner = suspension.or.bedload
 
   ! ---------------------------------------------------------------------------
@@ -385,6 +386,8 @@ open(unit=65,file=ficdon,status='unknown')
   call tab55(line); read(65,*,iostat=err) qs_derivatives_du  ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) qs_lim             ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) eps_b_damping      ; if(err/=0) call lstop(s,line)
+  call tab55(line); read(65,*,iostat=err) susp_taus_scheme   ; if(err/=0) call lstop(s,line)
+  call tab55(line); read(65,*,iostat=err) susp_trac_scheme   ; if(err/=0) call lstop(s,line)
   ! ---------------------------------------------------------------------------
 close(65)
 ! -----------------------------------------------------------------------------
@@ -754,6 +757,13 @@ if (suspension.eqv..True.) then
   if((suspension_formula.lt.1).or.(suspension_formula.gt.4))then
     write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
     write(*,*) ' ERROR : "SUSPENSION FORMULA" SHOULD BE 1<=.<=4 '
+    write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+    stop_trigger = .TRUE.
+  endif
+  ! SUSPENSION SETTLING VELOCITY
+  if(ws_susp.lt.0d0)then
+    write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+    write(*,*) ' ERROR : "SUSPENSION SETTLING VELOCITY" SHOULD BE >= 0'
     write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
     stop_trigger = .TRUE.
   endif
@@ -1532,17 +1542,21 @@ subroutine prepare_output_var(var_in, f)
 !  A  : wetted area, A=H*L
 !  AS : sediment area, A=(zb-zf)*L
 !  Ti : tracer number i (1<=i<=99)
-!  CE : suspension equilibirum concentration (if exner)
+!  CE : suspension equilibirum concentration (if suspension)
+!  WS : settling velocity (if suspension)
+!  RO : Rouse number (if suspension)  
 !  A1 : auxiliary array 1 (for debug)
 !  A2 : auxiliary array 2 (for debug)
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 use module_data, only: nx, zb, h, u, q, zf, fric, qsed, aux1, aux2, g, eps, &
                        taub, taus, tau_adim, Lx, exner, ntrac, t, &
-                       suspension, Ceq_susp
+                       suspension, Ceq_susp, ws_susp, d50, rho
 use module_bedload, only: tau
+use module_suspension, only: settling_velocity
 implicit none
 character(len=3), intent(in)    :: var_in
 real(kind=dp),    intent(inout) :: f (1:nx)
+real(kind=dp)                   :: ustar
 integer                         :: i, k
 character(len=3)                :: var
 character(len=4)                :: char_trac
@@ -1688,6 +1702,28 @@ if (var.ne.'') then
       stop
     endif
     f = Ceq_susp(1:nx)
+  ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    elseif (trim(var).eq.' WS') then
+  ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    if (suspension.eqv..False.) then
+      write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+      write(*,*) ' ERROR : Unable to print WS '
+      write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+      stop
+    endif
+    do i=1,nx
+      f(i) = ws_susp
+    enddo
+  ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    elseif (trim(var).eq.' RO') then
+  ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    do i=1,nx
+      if (ws_susp.eq.0.d0) then
+        ws_susp = settling_velocity(d50)
+      endif
+      ustar = sqrt(tau(h(i), u(i), Lx(i), 0d0, fric(i))/rho)
+      f(i) = ws_susp/(0.41*ustar)
+    enddo
   ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   elseif (trim(var).eq.' A1') then
   ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

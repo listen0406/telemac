@@ -41,7 +41,7 @@ if __name__ == '__main__':
     build_geo_file(
         nx=250,
         xa=0.,
-        xb=15.85,
+        xb=20.,
         geo_file="MESH_INI.geo",
         variable_width=True,
         erodible_bed=False,
@@ -52,9 +52,9 @@ if __name__ == '__main__':
     # build mesh:
     print("~~> create mesh")
     build_geo_file(
-        nx=250,
+        nx=500,
         xa=0.,
-        xb=15.85,
+        xb=20.,
         geo_file="MESH.geo",
         variable_width=True,
         erodible_bed=True,
@@ -71,7 +71,7 @@ if __name__ == '__main__':
         h_funct=h,
         u=u,
         ntrac=1,
-        t=0.04,
+        t=0.024,
         verbose=False)
         
     if PLOT:

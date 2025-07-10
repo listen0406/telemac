@@ -8,8 +8,8 @@
 #====================================================#
 TIME PARAMETERS:
 #====================================================#
-  MAXIMAL NUMBER OF ITERATIONS                       : 10000000
-  DURATION                                           : 120.
+  MAXIMAL NUMBER OF ITERATIONS                       : 100000000
+  DURATION                                           : 600.
   TIME STEP                                          : 1.
   VARIABLE TIME STEP                                 : yes
   CFL NUMBER                                         : 0.9
@@ -20,8 +20,8 @@ OUTPUT PARAMETERS:
 #====================================================#
   RESULT FILE                                        : RES
   LISTING FREQUENCY                                  : 10
-  OUTPUT FREQUENCY                                   : 10
-  VARIABLES                                          : ZB,H,U,ZF,QS,T1,CE,,
+  OUTPUT FREQUENCY                                   : 100
+  VARIABLES                                          : ZB,H,U,ZF,QS,T1,CE,RO
 
 
 #====================================================#
@@ -29,7 +29,8 @@ MESH PARAMETERS:
 #====================================================#
   MESH FILE                                          : yes
   MESH FILE NAME                                     : MESH
-  VARIABLE CHANNEL WIDTH                             : yes
+  CHANNEL WIDTH                                      : 0.21336
+  VARIABLE CHANNEL WIDTH                             : no
 
 
 #====================================================#
@@ -44,7 +45,7 @@ PHYSICAL PARAMETERS:
 #====================================================#
 NUMERICAL PARAMETERS:
 #====================================================#
-  ADVECTION SCHEME                                   : 1
+  ADVECTION SCHEME                                   : 2
   TIME SCHEME                                        : 1
   SPACE ORDER                                        : 1
   SPACE ORDER FOR TRACERS                            : 1
@@ -72,6 +73,7 @@ BOUNDARY CONDITIONS:
   RIGHT VELOCITY IMPOSED                             : 0.
   RIGHT BOUNDARY FILE                                : no
   RIGHT BOUNDARY FILE NAME                           : BCR
+  BOUNDARY CONDITION OPTION                          : 3
 
 
 #====================================================#
@@ -90,16 +92,19 @@ TRACER PARAMETERS:
 #====================================================#
 SEDIMENT PARAMETERS:
 #====================================================#
-  BED POROSITY                                       : 0.
+  BED POROSITY                                       : 0.25
   SEDIMENT DENSITY                                   : 1590.
   SEDIMENT D50                                       : 0.67E-3
   ACTIVATE SUSPENSION                                : yes
-  SUSPENSION FORMULA                                 : 1
+  SUSPENSION FORMULA                                 : 2
   SUSPENSION CALIBRATION COEFFICIENT                 : 1.
+  SUSPENSION SETTLING VELOCITY                       : 0.
   SUSPENSION CRITICAL STABILIZATION                  : yes
-  SUSPENSION CRITICAL STABILIZATION COEFFICIENT      : 0.2
+  SUSPENSION CRITICAL STABILIZATION COEFFICIENT      : 0.1
   ACTIVATE BEDLOAD                                   : no
   BEDLOAD FORMULA                                    : 3
+  NON ERODIBLE BED DAMPING REGION DEPTH              : 0.01
+  BED FRICTION SCALING COEFFICIENT                   : 1.
 
 
 #====================================================#

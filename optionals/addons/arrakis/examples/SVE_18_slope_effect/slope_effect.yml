@@ -9,7 +9,7 @@
 TIME PARAMETERS:
 #====================================================#
   MAXIMAL NUMBER OF ITERATIONS                       : 100000
-  DURATION                                           : 120.
+  DURATION                                           : 60.
   TIME STEP                                          : 1.
   VARIABLE TIME STEP                                 : yes
   CFL NUMBER                                         : 0.9

@@ -50,6 +50,8 @@ OUTPUT PARAMETERS:
   AS : sediment area, A=b*L [m^2]
   Ti : tracer number i (1<=i<=99) [-]
   CE : suspension equilibirum concentration [kg/m^3]
+  WS : settling velocity [m/s]
+  RO : Rouse number [-]
   A1 : auxiliary array 1 (for debug) [-]
   A2 : auxiliary array 2 (for debug) [-]
 
@@ -275,6 +277,10 @@ SEDIMENT PARAMETERS:
 
   SUSPENSION CALIBRATION COEFFICIENT [float]         : 1.
 
+  SUSPENSION SETTLING VELOCITY [float]               : 0.
+  - if == 0.: computed in Arrakis as a function of d50
+  - if != 0.: user defined constant value
+
   SUSPENSION CRITICAL STABILIZATION [bool]           : no
   Add artificial diffusivity to stabilize the solution
   in critical flows 
@@ -414,3 +420,11 @@ ADVANCED NUMERICAL PARAMETERS:
   NON ERODIBLE BED DAMPING REGION [int]              : 1
   0: no damping of qs
   1: qs = psi*qs if 0<zb-zf<eps_b with 0<psi<1
+
+  SUSPENSION TAU SCHEME [int]                        : 1
+  0: centered scheme
+  1: upwind scheme (Fr)
+
+  SUSPENSION TRACER TIME SCHEME [int]                : 1
+  0: explicit
+  1: implicit

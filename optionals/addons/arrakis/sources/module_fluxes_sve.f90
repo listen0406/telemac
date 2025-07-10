@@ -80,7 +80,7 @@ logical                   :: rec_flag
 ! ~~~~~~~~~~~~~~~~~~~~~~~
 ! OMP DIRECTIVES
 ! ~~~~~~~~~~~~~~~~~~~~~~~
-!$OMP parallel do default(none) &
+!$OMP parallel do  &
 !$OMP private(k, rec_flag, zbg, zbd, hg, hd, ug, ud, qg, qd, &
 !$OMP         him, hip, dzm, dzp, etag, etad, zip12, fu_diff, &
 !$OMP         fhg, fhd, fqg, fqd, fhg_src, fhd_src, fqg_src, &
@@ -222,7 +222,7 @@ do i=1,nx-1
   ! diffusion flux
   ! --------------
   if (diffusion_u.eqv..True.) then
-    fu_diff = 0.5d0*(hg+hd)*difu(i)*(u(i+1)-u(i))/dx(i)
+    fu_diff = 0.25d0*(hg+hd)*(difu(i+1)+difu(i))*(u(i+1)-u(i))/dx(i)
     fluq_l(i) = fluq_l(i) - fu_diff
     fluq_r(i) = fluq_r(i) - fu_diff
   endif
@@ -661,7 +661,7 @@ subroutine aroe_sve(face, hg, hd, ug, ud, matrix_sign, &
 ! matrix_sign = -1: D_roe =  A-
 ! matrix_sign = +1: D_roe =  A+
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-use module_linalg, only: invert_3x3_matrix, invert_matrix
+use module_linalg, only: invert_3x3_matrix
 implicit none
 integer, intent(in)          :: face, matrix_sign
 real(kind=dp), intent(in)    :: hg, hd, ug, ud

@@ -116,6 +116,7 @@ SEDIMENT PARAMETERS:
   ACTIVATE SUSPENSION                                : no
   SUSPENSION FORMULA                                 : 2
   SUSPENSION CALIBRATION COEFFICIENT                 : 1.
+  SUSPENSION SETTLING VELOCITY                       : 0.
   SUSPENSION CRITICAL STABILIZATION                  : no
   SUSPENSION CRITICAL STABILIZATION COEFFICIENT      : 0.2
   ACTIVATE BEDLOAD                                   : no
@@ -127,7 +128,6 @@ SEDIMENT PARAMETERS:
   RIGHT EQUILIBRIUM SLOPE                            : 0.005
   BEDLOAD FORMULA                                    : 1
   BEDLOAD CALIBRATION COEFFICIENT                    : 1.
-  BEDLOAD FRICTION SCALING COEFFICIENT               : 1.
   GRASS AG                                           : 0.001
   GRASS MG                                           : 3.
   MPM CRITICAL SHIELDS                               : 0.047
@@ -137,6 +137,7 @@ SEDIMENT PARAMETERS:
   SLOPE DIFFUSION COEFFICIENT                        : 1.E-3
   SLOPE CRITICAL THRESHOLD                           : 1.
   NON ERODIBLE BED DAMPING REGION DEPTH              : 0.1
+  BED FRICTION SCALING COEFFICIENT                   : 1.
 
 
 #====================================================#
@@ -156,3 +157,5 @@ ADVANCED NUMERICAL PARAMETERS:
   BEDLOAD FLUX DERIVATIVES STEP FOR U                : 1.E-5
   NON ERODIBLE BED FLUX LIMITER                      : 1
   NON ERODIBLE BED DAMPING REGION                    : 1
+  SUSPENSION TAU SCHEME                              : 1
+  SUSPENSION TRACER TIME SCHEME                      : 1

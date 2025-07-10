@@ -517,7 +517,9 @@ if (bedload.eqv..True.) then
 endif
 if (suspension.eqv..True.) then
   ! suspension settling velocity
-  ws_susp = settling_velocity(d50)
+  if (ws_susp.eq.0.d0) then
+    ws_susp = settling_velocity(d50)
+  endif
 endif
 if (exner.eqv..True.) then
   ! init adim factor : tau_adim = taus/taub

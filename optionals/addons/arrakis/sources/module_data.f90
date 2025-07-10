@@ -372,7 +372,7 @@ real(kind=dp)                           :: Jeqa
 real(kind=dp)                           :: Jeqb
 integer                                 :: bedload_formula
 real(kind=dp)                           :: bedload_coef
-real(kind=dp)                           :: bedload_fric_coef
+real(kind=dp)                           :: bed_fric_coef
 real(kind=dp)                           :: porosite
 real(kind=dp)                           :: rhos
 real(kind=dp)                           :: tau_adim
@@ -394,7 +394,8 @@ real(kind=dp)                           :: suspension_coef
 real(kind=dp)                           :: ws_susp
 logical                                 :: susp_critdiff
 real(kind=dp)                           :: susp_nu_u
-integer, parameter                      :: susp_trac_scheme = 1
+integer                                 :: susp_taus_scheme
+integer                                 :: susp_trac_scheme
 ! ~~> Slope effect
 logical                                 :: diffusion_z
 real(kind=dp)                           :: nu_z

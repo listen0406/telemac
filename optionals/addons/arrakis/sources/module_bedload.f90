@@ -27,7 +27,7 @@ subroutine compute_bedload_solidfluxes(zf, zb, h, u)
 ! Computes bedload rate qs [m^2/s]
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 use module_data, only: qsed, Lx, porosite, fric, bedload_coef, &
-                       bedload_fric_coef, eps_b, eps_b_damping, pi
+                       bed_fric_coef, eps_b, eps_b_damping, pi
 implicit none
 real(kind=dp), intent(in) :: zb (0:nx+1)
 real(kind=dp), intent(in) :: zf (0:nx+1)
@@ -37,13 +37,13 @@ integer                   :: i
 real(kind=dp)             :: b, rb, fc
 ! -----------------------------------------------------------------------------
 ! loop on FV cells
-!$OMP parallel do default(none) &
+!$OMP parallel do  &
 !$OMP private(b, rb, fc) &
 !$OMP shared(qsed, h, u, Lx, zb, zf, fric, eps_b, eps_b_damping, &
-!$OMP        bedload_coef, bedload_fric_coef, porosite)
+!$OMP        bedload_coef, bed_fric_coef, porosite)
 do i=0,nx+1
   ! solid flux computation
-  fc = fric(i)*bedload_fric_coef
+  fc = fric(i)*bed_fric_coef
   qsed(i) = qs(h(i), u(i), Lx(i), 0d0, fc)
 
   ! non-erodible bed layer damping zone
@@ -657,7 +657,7 @@ subroutine compute_bedload_derivatives(i, h, u, dqsdh, dqsdq, m)
 ! -> on cell i (if m=0) 
 ! -> on interface i between cells i and i+1 (if m=1) (For Roe)
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-use module_data, only: bedload_formula, qs_derivatives, bedload_fric_coef, &
+use module_data, only: bedload_formula, qs_derivatives, bed_fric_coef, &
                        Ag, mg, eps, eps_num, Rh, Lx, nu_w, &
                        fric, rhos, rho, d50, g, tau_c, &
                        tau_adim, variable_width, smpm_a, smpm_b, &
@@ -678,22 +678,22 @@ if (variable_width.eqv..True.) then
     ! taking the value of cells i
     Lc  = Lx(i)
     Rhc = Rh(i)
-    fc  = fric(i)*bedload_fric_coef
+    fc  = fric(i)*bed_fric_coef
   else 
     ! taking the mean value of cells i and i+1
     Lc  = 0.5d0*(Lx(i) + Lx(i+1))
     Rhc = 0.5d0*(Rh(i) + Rh(i+1))
-    fc  = 0.5d0*(fric(i) + fric(i+1))*bedload_fric_coef
+    fc  = 0.5d0*(fric(i) + fric(i+1))*bed_fric_coef
   endif
 else
   if (m.eq.0) then
     Lc  = 1d0
     Rhc = Rh(i)
-    fc = fric(i)*bedload_fric_coef
+    fc = fric(i)*bed_fric_coef
   else 
     Lc  = 1d0
     Rhc = 0.5d0*(Rh(i) + Rh(i+1))
-    fc  = 0.5d0*(fric(i) + fric(i+1))*bedload_fric_coef
+    fc  = 0.5d0*(fric(i) + fric(i+1))*bed_fric_coef
   endif
 endif
 ! -----------------------------------------------------------------------------

@@ -5,8 +5,8 @@
 The Arrkis solver is dedicated to the simulation of unsteady trans-critical flow with non-cohesive sediment transport in rivers. It is based on finite Volume methods for the Saint-Venant-Exner equations in 1D channel with variable rectangular cross sections. The main equations are as follows
 
 $$ \partial_t h + \partial_x hu = - hu \dfrac{B'}{B}, $$
-$$ \partial_t hu + \partial_x \left( hu^2 + \frac{gh^2}{2} \right) = - hu^2 \dfrac{B'}{B} -gh\partial_x z_b -gh J, $$
-$$ \partial_t z_b + \xi \partial_x q_s = - \xi q_s \dfrac{B'}{B} - \dfrac{\xi}{\rho_s} (E-D), $$
+$$ \partial_t hu + \partial_x \left( hu^2 + \frac{gh^2}{2} \right) = - hu^2 \dfrac{B'}{B} + \partial_x \mathcal{D}_u -gh\partial_x z_b -gh J, $$
+$$ \partial_t z_b + \xi \partial_x q_s = - \xi q_s \dfrac{B'}{B} + \partial_x \mathcal{D}_z - \dfrac{\xi}{\rho_s} S^{ED}, $$
 
 where:
 
@@ -18,15 +18,19 @@ where:
 - $K_s$ is the Strikler coefficient, 
 - $R_h=hB/(B+2h)$ is the hydraulic radius,
 - $q_s$ is the bedload solid flux, detemined by empirical formulas,
-- and where the erosion and deposition mass source terms are denoted $E$ and $D$ respectively.
+- $\mathcal{D}_u$ and $\mathcal{D}_z$ account for the diffusion of velocity, and the diffusion of the mobile bed due to slope effect,
+- $\mathcal{D}_u = h \nu_u \partial_x u$, where $\nu_u$ is the velocity diffusivity
+in $m^2.s^{-1}$,
+- $\mathcal{D}_z = \nu_z \left( |\partial_x z_b|-J_c \right)$, if $|\partial_x z_b| \geq J_c$ and $0$ else, with $\nu_z$ the slope diffusion coefficient,
+- $S^{ED}$ is the erosion-deposition source term.
 
 Suspended sediments are modeled via the following advection-diffusion equation:
 
-$$ \partial_t hC + \partial_x huC = - hu C \dfrac{B'}{B} + \partial_x ( h\nu_c \partial_x C) + E-D. $$
+$$ \partial_t hC + \partial_x huC = - hu C \dfrac{B'}{B} + \partial_x ( h\nu_c \partial_x C) + S^{ED}. $$
 
 where:
 
-- $E-D = \alpha_s w_s (C_{eq} -C)$ in which
+- $S^{ED} = \alpha_s w_s (C_{eq} -C)$ in which
 - $\alpha_s$ is a calibration coefficient,
 - $w_s$ is the settling velocity,
 - and $C_{eq}$ is the equilibrium concentration which is detemined by empirical formulas.
