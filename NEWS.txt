@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-2D/TELEMAC-3D: new constituent MSf taken into account for TPXO10v2
+tidal solution
+
 WAQTEL: solar radiation possibly variable in space using latitude/longitude
 coordinates of the mesh, rather than uniform over the domain with reference
 coordinates. New keywords to set reference coordinates moved in WAQTEL
