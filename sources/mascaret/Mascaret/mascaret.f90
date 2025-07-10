@@ -161,6 +161,7 @@ subroutine MASCARET( &
    use M_CELE_I
    use M_RESOL_I       ! Interface du sous-programme RESOL
    use M_VALIDA_I      ! Interface du sous-programme VALIDA
+   use M_USER_T           ! Type USER_T
    use M_TRAITER_ERREUR_I ! Interface du programme de traitement des erreurs
 
    !.. Declarations explicites ..
@@ -283,6 +284,8 @@ subroutine MASCARET( &
    integer IP,ICL,IS,NB,IP1,IP2,IBIEF
    integer KHYLIM
    integer                                 :: NBARAD,INOEUD,icompt
+   integer IB,ITYP,IPOS,LinkUpExt
+   real(DOUBLE) ZT
    integer I,IDEB(20),IFIN(20),INDIC(20)
    integer INDCO(20),ITEM0(20)
    integer IFI,IDE,IC,I_ZONE,I_SECT
@@ -517,6 +520,29 @@ subroutine MASCARET( &
       YFIX   = ZFIX - COTR(IS)
       KHYLIM = EXTREMITE(ICL)%TYPE
       FROD   = dabs( FROUD(IS) )
+      !     USER SINGULARITE (RESERVOIR)
+      if( NBARAD >= 1 ) then
+         do IB = 1 , NBARAD
+            IPOS = SINGULARITE(IB)%Section
+            ITYP = SINGULARITE(IB)%Type
+            IF ( ITYP == 9 ) THEN
+               
+               CALL GetUserVar(SINGULARITE(IB)%User_Parameters, "LinkUpExt",    IValue = LinkUpExt)
+               
+               IF( LinkUpExt == ICL ) THEN
+                  PRINT*,"SINGULARITE(IB)",IB
+                  PRINT*,"LinkUpExt",LinkUpExt
+                  CALL GetUserVar(SINGULARITE(IB)%User_Parameters, "ZT",    RValue = ZT)
+                  ! PRINT*,"ZT",ZT
+                  ZFIX = ZT
+                  YFIX   = ZFIX - COTR(IS)
+                  PRINT*,"ZFIX_modifiee",ZFIX
+                  ! PRINT*,"YFIX_modifiee",YFIX
+               end if
+            endif
+         end do
+      end if
+      !     UPDATED CL OF CONNECTED EXT BY THE LEVEL OF RESERVOIR
       !
       !     TEST SUR LA HAUTEUR D'EAU EN REGIME TORRENTIEL
       !

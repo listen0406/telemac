@@ -647,15 +647,15 @@ subroutine SOLVRO(                   &
                      NSECD0          , &
                      IPOS            , &
                      SINGULARITE(IB) , &
-                     SNODE(IPOS+1)   , &
-                     ZNODE(IPOS+1)   , &
-                     YNODE(IPOS+1)   , &
-                     QNODE(IPOS+1)   , &
+                     SNODE(IPOS)   , &
+                     ZNODE(IPOS)   , &
+                     YNODE(IPOS)   , &
+                     QNODE(IPOS)   , &
                      PRD             , &
-                     SNODE(IPOS  )   , &
-                     ZNODE(IPOS  )   , &
-                     YNODE(IPOS  )   , &
-                     QNODE(IPOS)     , &
+                     SNODE(IPOS -1 )   , &
+                     ZNODE(IPOS -1 )   , &
+                     YNODE(IPOS -1 )   , &
+                     QNODE(IPOS -1 )     , &
                      PRG             , &
                      DZ              , &
                      ALGEO           , &

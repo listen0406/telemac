@@ -162,13 +162,17 @@ subroutine  USER_FLU(                 &
    ! 1ere dimension IM, 2nde dimension 2
    ! real(DOUBLE), dimension(:,:)  , intent(  out) :: FLULOC
    real(DOUBLE),                   intent(  out) :: FLULOC(NBSECT,2)
+   ! real(DOUBLE),                   intent(  out) :: SOTILD(2),SOPRIM(2)
    ! 1ere dimension IM
    ! real(DOUBLE), dimension(:)    , intent(  out) :: FLULOD,FLULOG
    real(DOUBLE),                   intent(  out) :: FLULOD(NBSECT),FLULOG(NBSECT)
    integer     ,                   intent(inout) :: NSECD0
    integer     ,                   intent(in)    :: IPOS
    real(DOUBLE),                   intent(in)    :: SD,ZD, HD, QD, PRD
-   real(DOUBLE),                   intent(in)    :: SG,ZG,HG, QG, PRG
+   real(DOUBLE),                   intent(inout)    :: SG,ZG,HG, QG, PRG
+   ! real(DOUBLE),                   intent(in)    :: CTILD
+   ! real(DOUBLE),                   intent(in)    :: X(NBSECT)
+   ! integer     ,                   intent(in)    :: NOEUD
 
    Type(SINGULARITE_T)           , intent(inout) :: SINGULARITE
    real(DOUBLE), dimension(:,:)  , intent(in)    :: ALGEO
@@ -301,17 +305,22 @@ subroutine  USER_FLU(                 &
 
    ! Var in last time step
    QIN  = QG
+   ZT = ZINI
 
    ! Calculation of maximun Qout at water level ZT
-   call INTERPOLATION_S(   &
-      QOUT_MAX            ,&
-      ZT                  ,&
-      1                   ,&
-      Loi_ZtoQout_Z       ,&
-      Loi_ZtoQout_Qout    ,&
-      SIZE(Loi_ZtoQout_Z) ,&
-      Erreur               &
-                           )
+   IF (ZT <= ZREG) THEN
+      QOUT_MAX = 0._DOUBLE
+   ELSE
+      call INTERPOLATION_S(   &
+         QOUT_MAX            ,&
+         ZT                  ,&
+         1                   ,&
+         Loi_ZtoQout_Z       ,&
+         Loi_ZtoQout_Qout    ,&
+         SIZE(Loi_ZtoQout_Z) ,&
+         Erreur               &
+                              )
+   ENDIF
 
    !--------------------------------------------------------
    !---------Calc Qout at current time step (QOUT)---------
@@ -360,8 +369,8 @@ subroutine  USER_FLU(                 &
          SIZE(Loi_Cote) , &
          Erreur           &
                            )
-   DV = DV + (QIN - QOUT) * DT
-   V2 = (VINI*1.D4 + DV)*1.D-4
+   DV = (QIN - QOUT) * DT
+   V2 = (VINI*1.D4 + DV)*1.D-4 ! Unit conversion for curve
    CALL INTERPOLATION_S(  & ! V to Z
       Z2                , &
       V2                , &
@@ -376,6 +385,7 @@ subroutine  USER_FLU(                 &
    T = T + DT
    CALL SetUserVar(SINGULARITE%User_Parameters, "T",  RValue=T)
    CALL SetUserVar(SINGULARITE%User_Parameters, "ZT", RValue=Z2)
+   CALL SetUserVar(SINGULARITE%User_Parameters, "ZINI", RValue=Z2)
    CALL SetUserVar(SINGULARITE%User_Parameters, "DV", RValue=DV)
 
    ! DEBUG INFORMATION
@@ -389,11 +399,17 @@ subroutine  USER_FLU(                 &
 
    ! Calcul FLUX
    IF ( QOUT >= 0._DOUBLE ) THEN
-      FLULOC(IPOS,1) = QOUT ! Flux Roe
-      FLULOD(IPOS)   = (QOUT**2) / SG + PRG ! Discharge Flux
+      !!!FLULOC(IPOS,1) = QOUT ! Flux Roe
+      FLULOC(IPOS-1,1) = QIN
+      FLULOC(IPOS,1) = QOUT
+      !!!FLULOD(IPOS)   = (QOUT**2) / SG + PRG ! Discharge Flux
+      FLULOD(IPOS)   = (QOUT**2) / SG + PRG
+      FLULOD(IPOS-1)   = (QIN**2) / SG + PRG
       ! Inflow Flux
       IF( SD >= .1_DOUBLE ) then ! no-dry section
+         !!!FLULOG(IPOS) = (QOUT**2) / SD + PRD
          FLULOG(IPOS) = (QOUT**2) / SD + PRD
+         FLULOG(IPOS-1) = (QIN**2) / SD + PRD
       ELSE
          FLULOG(IPOS) = PRD
       ENDIF
@@ -403,6 +419,26 @@ subroutine  USER_FLU(                 &
       FLULOC(IPOS,1) = 0._DOUBLE
       FLULOC(IPOS,2) = 0._DOUBLE
    ENDIF ! "NO FLOW" condition
+
+   ZG = Z2
+
+
+   ! SOTILD(1) = -2._DOUBLE * QIN
+   ! PRINT*,"SOTILD(1)", SOTILD(1)
+   ! PRINT*,"CTILD", CTILD
+   ! PRINT*,"SD, SG", SD, SG
+   ! PRINT*,"NOEUD", NOEUD
+   ! PRINT*,"IPOS", IPOS
+   ! PRINT*,"X(IPOS+1), X(IPOS)",X(IPOS+1),X(IPOS)
+   ! SOTILD(2) = -2._DOUBLE *(SD - SG) / ( X(IPOS+1) - X(IPOS) ) * CTILD * CTILD
+   ! PRINT*,"SOTILD(2)", SOTILD(2)
+   ! SOPRIM(1) = 0._DOUBLE
+   ! SOPRIM(2) = -PRG + PRD
+   ! PRINT*,"SOPRIM(2)",SOPRIM(2)
+
+   !FLULOC(IPOS,2) = FLULOC(IPOS,2) -PRG +PRD
+   ! ref: FLUSOC(I,1) = SOPRIM(1) = 0
+   ! ref: FLUSOC(I,1) = SOPRIM(2) = -PRG +PRD
 
   !==================== END EXAMPLE RESERVOIR ========================!
 
