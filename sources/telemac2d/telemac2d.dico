@@ -1317,7 +1317,7 @@ The possible choices are:
 \item MAXV: maximum velocity (m/s),
 \item TMXV: time of maximum velocity (s),
 \item MAXH: maximum water depth (m),
-\item MAXQ: maximum flowrate (m/s),
+\item MAXQ: maximum flowrate (m$^2$/s),
 \item TMXQ: time of maximum flowrate (s),
 \item US: friction velocity (m/s),
 \item Gn: differentiated gradient, with n the gradient reference number,
