@@ -3,7 +3,7 @@
 !                   ************************
 !
      &(FFORMAT,FID,VAR_NAME,RES,N,IERR,TIME,EPS_TIME,RECORD,
-     & TIME_RECORD, OFFSET)
+     & TIME_RECORD, OFFSET, FILEOBJ,MESH)
 !
 !***********************************************************************
 ! HERMES   V7P2
@@ -15,6 +15,23 @@
 !+        if the time does not exist in the file with an accuracy of EPS.
 !+
 !+        If no optional parameter is given, the last record is chosen.
+!+
+!+        It is possible to use this routine to read data on a different 
+!+        mesh. These data are then interpolated automatically using 
+!+        linear interpolation. For nodes that are outside the data mesh,
+!+        nearest neighbour interpolation is used. 
+!+        In order to use this functionality, one needs to add the
+!+        optional input arguments FILEOBJ and MESH. Note that this works
+!+        only for variables that change in time.
+!+
+!+        In the default version, find_variable reads the data at the time step
+!+        before and after the requested time each time it is called.
+!+        This can lead to very large IO making calculation inefficient,
+!+        There is the option to store the data being read, such that IO is only
+!+.       performed when the requested time is past the lat read time step.
+!+        In order for this to work, one needs
+!+        to add the optional input argument FILEOBJ.
+!+
 !+
 !+        Accepted formats so far: 'SERAFIN ', 'SERAFIND', 'MED     '
 !
@@ -43,9 +60,13 @@
 !| VAR_NAME       |-->| VARIABLE FOR WHICH WE NEED THE VALUE
 !| N              |-->| SIZE OF EXPECTED RES_VALUE
 !| OFFSET         |-->| OFFSET FOR TIME
+!| FILEOBJ        |-->| THE FILE OBJECTED, USED TO STORE DATA TEMPORARILY
+!| MESH           |-->| MESH AT WHICH THE DATA SHOULD BE INTERPOLATED
+
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, ONLY : DATE_MJD2SEC
+      USE BIEF, ONLY : DATE_MJD2SEC, BIEF_FILE, BIEF_MESH
+      USE FIND_VARIABLE_ROUTINES
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
 !
@@ -64,12 +85,15 @@
       INTEGER,           INTENT(IN)   , OPTIONAL :: RECORD
       DOUBLE PRECISION,  INTENT(INOUT), OPTIONAL :: TIME_RECORD
       DOUBLE PRECISION,  INTENT(IN), OPTIONAL :: OFFSET
+      TYPE (BIEF_FILE),  INTENT(INOUT), OPTIONAL :: FILEOBJ
+      TYPE(BIEF_MESH),   INTENT(IN)   , OPTIONAL :: MESH
+
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER RECORD1,RECORD2
-      DOUBLE PRECISION :: TIME1,TIME2,COEF,EPS
-      DOUBLE PRECISION,ALLOCATABLE :: RES2(:)
+      DOUBLE PRECISION :: TIME1,TIME2,COEF,COEF2,EPS
+      DOUBLE PRECISION, POINTER :: RES2(:)
       INTEGER NTIMESTEP,I
       INTEGER :: RRECORD
       CHARACTER(LEN=16), ALLOCATABLE :: VAR_LIST(:)
@@ -79,6 +103,8 @@
       INTEGER, DIMENSION(6) :: DATE
       DOUBLE PRECISION :: OFFSET_FILE
       DOUBLE PRECISION :: TIME_FULL
+      INTEGER :: FILEIND
+      LOGICAL :: TIME_MATCHES, UPDATE_DATA, GET_TIME_LIMS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -87,6 +113,8 @@
       ELSE
         TEL_OFFSET1 = 0.D0
       ENDIF
+
+!----------------------------------------------------------------------
 
       IF(PRESENT(TIME)) THEN
 !
@@ -98,6 +126,24 @@
         ELSE
           EPS=0.D0
         ENDIF
+
+        IF (PRESENT(FILEOBJ)) THEN
+          IF (.NOT.FILEOBJ%IS_INITIALIZED) THEN
+            IF (PRESENT(MESH)) THEN
+              CALL FIND_VARIABLE_PREPARE(FILEOBJ,MESH)
+            ELSE
+              CALL FIND_VARIABLE_PREPARE(FILEOBJ)
+            ENDIF
+            GET_TIME_LIMS = .TRUE.
+          ELSE
+            GET_TIME_LIMS = .FALSE.
+          ENDIF
+          CALL FIND_VARIABLE_OBJ_PREPARE(FILEOBJ,N,VAR_NAME,FILEIND)
+        ELSE
+          GET_TIME_LIMS = .TRUE.
+        ENDIF
+
+
 !
 !       GET THE NUMBER OF TIME STEPS
 !
@@ -106,13 +152,7 @@
 !
 !       IDENTIFY THE TWO RECORDS IN BETWEEN OUR TIME
 !
-        RECORD1 = 0
-        RECORD2 = NTIMESTEP-1
-        CALL GET_DATA_TIME(FFORMAT,FID,RECORD1,TIME1,IERR)
-        CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_TIME:REC1')
-        CALL GET_DATA_TIME(FFORMAT,FID,RECORD2,TIME2,IERR)
-        CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_TIME:REC2')
-
+        !process the offsets from the reference time
         IF (TEL_OFFSET1.GE.1.D-16) THEN
           CALL GET_MESH_DATE(FFORMAT, FID, DATE, IERR)
           IF (ANY(DATE.NE.0)) THEN
@@ -127,8 +167,34 @@
           OFFSET_FILE = 0.D0
         ENDIF
 
-        TIME1 = TIME1+OFFSET_FILE
-        TIME2 = TIME2+OFFSET_FILE
+        !find the times in the file if needed
+        IF (GET_TIME_LIMS) THEN
+          RECORD1 = 0
+          RECORD2 = NTIMESTEP-1
+          CALL GET_DATA_TIME(FFORMAT,FID,RECORD1,TIME1,IERR)
+          CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_TIME:REC1')
+          CALL GET_DATA_TIME(FFORMAT,FID,RECORD2,TIME2,IERR)
+          CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_TIME:REC2')
+          TIME1 = TIME1+OFFSET_FILE
+          TIME2 = TIME2+OFFSET_FILE
+          !store time limits
+          IF (PRESENT(FILEOBJ)) THEN
+            FILEOBJ%TIME_FIRST = TIME1
+            FILEOBJ%TIME_LAST  = TIME2
+            FILEOBJ%REC_NEW(FILEIND) =  -1
+            FILEOBJ%TIME_NEW(FILEIND) =-HUGE(0.0D0)
+          ENDIF
+        ELSE
+        ! in this case the file limits are in file_obj
+          IF (PRESENT(FILEOBJ)) THEN
+            TIME1 = FILEOBJ%TIME_FIRST
+            TIME2 = FILEOBJ%TIME_LAST
+          ELSE
+         !this should newer happen
+           WRITE (LU,*) 'SOMETHING IS SERIOUSLY WRONG'
+           CALL PLANTE(1)
+          ENDIF
+        ENDIF
 
 !
 !       Quick check to see if the time is indeed within the first
@@ -144,46 +210,119 @@
           STOP
         ENDIF
 !
-        DO WHILE ((TIME1.LT.TIME_FULL).AND.
-     &       (ABS(TIME1-TIME_FULL).GT.EPS) )
-          RECORD1 = RECORD1 + 1
-          CALL GET_DATA_TIME(FFORMAT,FID,RECORD1,TIME1,IERR)
-          TIME1 = TIME1+OFFSET_FILE
-          CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_TIME:REC1')
-        ENDDO
-!       If the time is on the file return the value for that record
-!       otherwise we interpolate between the two time step
-        IF(ABS(TIME1-TIME_FULL).LE.EPS) THEN
-          CALL GET_DATA_VALUE(FFORMAT,FID,RECORD1,VAR_NAME,RES,N,IERR)
-          CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_VALUE:REC1')
-        ELSE
-!         Get the time and values for the record before and after time
-          RECORD2 = RECORD1
-          RECORD1 = RECORD1 -1
-          CALL GET_DATA_TIME(FFORMAT,FID,RECORD1,TIME1,IERR)
-          CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_TIME:REC1')
-          CALL GET_DATA_TIME(FFORMAT,FID,RECORD2,TIME2,IERR)
-          TIME1 = TIME1+OFFSET_FILE
-          TIME2 = TIME2+OFFSET_FILE
-          CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_TIME:REC2')
-!         Get the value for each time step
-          CALL GET_DATA_VALUE(FFORMAT,FID,RECORD1,VAR_NAME,RES,N,IERR)
-          CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_VALUE:REC1')
-          ALLOCATE(RES2(N),STAT=IERR)
-          CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE:RES2')
-          CALL GET_DATA_VALUE(FFORMAT,FID,RECORD2,VAR_NAME,RES2,N,IERR)
-          CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_VALUE:REC1')
-!
-!         Interpolates in time
-          COEF=(TIME_FULL-TIME1)/(TIME2-TIME1)
-!
-          DO I=1,N
-            RES(I)=(RES2(I)-RES(I))*COEF+RES(I)
+!----------------------------------------------------------------------
+        IF (PRESENT(FILEOBJ)) THEN
+          !find the correct record
+          RECORD2 = FILEOBJ%REC_NEW( FILEIND)
+          TIME2   = FILEOBJ%TIME_NEW(FILEIND)
+
+          DO WHILE ((TIME2.LT.TIME_FULL).AND.
+     &             (ABS(TIME2-TIME_FULL).GT.EPS))
+            RECORD2 = RECORD2 + 1
+            TIME1 = TIME2
+            CALL GET_DATA_TIME(FFORMAT,FID,RECORD2,TIME2,IERR)
+            TIME2 = TIME2+OFFSET_FILE
+            CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_TIME:REC1')
           ENDDO
-          DEALLOCATE(RES2)
-        ENDIF
+
+          !find out which update is needed
+          TIME_MATCHES = ABS(TIME2-TIME_FULL).LE.EPS
+          UPDATE_DATA = (FILEOBJ%REC_NEW(FILEIND).NE.RECORD2)
+
+          IF (UPDATE_DATA) THEN
+           ! copy new data to old data
+            IF (.NOT. TIME_MATCHES) THEN
+              FILEOBJ%TIME_OLD(FILEIND) = FILEOBJ%TIME_NEW(FILEIND)
+              FILEOBJ%REC_OLD(FILEIND)  = FILEOBJ%REC_NEW(FILEIND)
+              DO I=1,N
+                FILEOBJ%DATA_OLD%ADR(FILEIND)%P%R(I) =
+     &            FILEOBJ%DATA_NEW%ADR(FILEIND)%P%R(I)
+              ENDDO
+            ENDIF
+            RES2=>FILEOBJ%DATA_NEW%ADR(FILEIND)%P%R
+
+            CALL FIND_VARIABLE_GET_DATA(FILEOBJ,VAR_NAME,
+     &       RECORD2,RES2,N)
+            ! UPDATA DATA SUCH THAT RELOADING IS NOT NEEDED
+            !(note that due to the pointer, res2 is already in data new
+            FILEOBJ%TIME_NEW(FILEIND)= TIME2
+            FILEOBJ%REC_NEW(FILEIND) = RECORD2
+          ENDIF
+          !time interpolation
+          IF (TIME_MATCHES) THEN
+          ! copy existing data
+            DO I=1,N
+              RES(I)= FILEOBJ%DATA_NEW%ADR(FILEIND)%P%R(I)
+            ENDDO
+          ELSE
+          !reload first data if needed
+            RECORD1 = RECORD2-1
+            UPDATE_DATA = (FILEOBJ%REC_OLD(FILEIND).NE.RECORD1)
+            IF (UPDATE_DATA) THEN
+              CALL FIND_VARIABLE_GET_DATA(FILEOBJ,VAR_NAME,
+     &         RECORD1,FILEOBJ%DATA_OLD%ADR(FILEIND)%P%R,N)
+              CALL GET_DATA_TIME(FFORMAT,FID,RECORD1,TIME1,IERR)
+              FILEOBJ%REC_OLD(FILEIND)  = RECORD1
+              FILEOBJ%TIME_OLD(FILEIND) = TIME1
+            ENDIF
+          !time interpolation
+            COEF=(TIME_FULL-TIME1)/(TIME2-TIME1)
+            COEF2 = 1.0D0-COEF
+            DO I=1,N
+              RES(I)=COEF*FILEOBJ%DATA_NEW%ADR(FILEIND)%P%R(I) +
+     &           COEF2*FILEOBJ%DATA_OLD%ADR(FILEIND)%P%R(I)
+            ENDDO
+          ENDIF
+
+
+        ELSE ! present fileobj
+!----------------------------------------------------------------------
+
+          ! find the correct record
+          DO WHILE ((TIME1.LT.TIME_FULL).AND.
+     &         (ABS(TIME1-TIME_FULL).GT.EPS) )
+            RECORD1 = RECORD1 + 1
+            CALL GET_DATA_TIME(FFORMAT,FID,RECORD1,TIME1,IERR)
+            TIME1 = TIME1+OFFSET_FILE
+            CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_TIME:REC1')
+          ENDDO
+!         If the time is on the file return the value for that record
+!         otherwise we interpolate between the two time step
+          TIME_MATCHES  = ABS(TIME1-TIME_FULL).LE.EPS
+          IF(TIME_MATCHES) THEN
+            CALL GET_DATA_VALUE(FFORMAT,FID,RECORD1,VAR_NAME,RES,N,IERR)
+            CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_VALUE:REC1')
+          ELSE
+!           Get the time and values for the record before and after time
+            RECORD2 = RECORD1
+            RECORD1 = RECORD1 -1
+            CALL GET_DATA_TIME(FFORMAT,FID,RECORD1,TIME1,IERR)
+            CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_TIME:REC1')
+            CALL GET_DATA_TIME(FFORMAT,FID,RECORD2,TIME2,IERR)
+            TIME1 = TIME1+OFFSET_FILE
+            TIME2 = TIME2+OFFSET_FILE
+            CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_TIME:REC2')
+!           Get the value for each time step
+            CALL GET_DATA_VALUE(FFORMAT,FID,RECORD1,VAR_NAME,RES,N,IERR)
+            CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_VALUE:REC1')
+            ALLOCATE(RES2(N),STAT=IERR)
+            CALL CHECK_ALLOCATE(IERR,'FIND_VARIABLE:RES2')
+            CALL GET_DATA_VALUE(FFORMAT,FID,RECORD2,VAR_NAME,RES2,N,
+     &       IERR)
+            CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_VALUE:REC1')
 !
-      ELSE
+!           Interpolates in time
+            COEF=(TIME_FULL-TIME1)/(TIME2-TIME1)
+!
+            DO I=1,N
+              RES(I)=(RES2(I)-RES(I))*COEF+RES(I)
+            ENDDO
+            DEALLOCATE(RES2)
+          ENDIF
+        ENDIF
+!----------------------------------------------------------------------
+!
+      ELSE ! present time
         CALL GET_DATA_NTIMESTEP(FFORMAT,FID,NTIMESTEP,IERR)
         CALL CHECK_CALL(IERR, 'READ_DATA:GET_DATA_NTIMESTEP')
         ! Check if record was given if not 0 is taken
@@ -206,6 +345,8 @@
         ENDIF
         ! CHECKING THAT THE VARIABLE IS INDEED IN THE FILE
         !  BY LOOPING ON THE LIST OF VARIABLE
+        !imdc-abr: very weird that it is only checked if there is no time given.
+        ! maybe  this should be changed
         CALL GET_DATA_NVAR(FFORMAT,FID,NVAR,IERR)
         CALL CHECK_CALL(IERR, 'FIND_VARIABLE:GET_DATA_NVAR')
         ALLOCATE(VAR_LIST(NVAR),STAT=IERR)
@@ -253,5 +394,5 @@
 !-----------------------------------------------------------------------
 !
       RETURN
-      END
+      END SUBROUTINE
 

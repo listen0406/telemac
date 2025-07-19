@@ -29,7 +29,7 @@
 !>@param[in]     NPOIN  number of points in the mesh
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF
+      USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL
 !
