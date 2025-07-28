@@ -71,6 +71,7 @@ ADVECTION OF TRACERS              = YES
 SCHEME FOR ADVECTION OF TRACERS   = 1
 DIFFUSION OF VELOCITY             = NO
 /CONTINUITY CORRECTION             = YES
+TREATMENT OF NEGATIVE DEPTHS = 1 / FOR NON REGRESSION TO HAVE AGGLOT = 0.D0
 /************************************
 /NON_CONSERVATIVE TRACER IS ADDED
 /************************************

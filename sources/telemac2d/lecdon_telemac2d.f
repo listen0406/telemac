@@ -1554,9 +1554,6 @@
       NORD  = MOTREA( ADRESS(2,46) )
       ELDER(1) = MOTREA( ADRESS(2,47)     )
       ELDER(2) = MOTREA( ADRESS(2,47) + 1 )
-!     TRACER MASS CONSERVATION WANTS AGGLOT=AGGLOC
-!     AGGLOT   = MOTREA( ADRESS(2,49) )
-      AGGLOT   = AGGLOC
       CFLWTD   = MOTREA( ADRESS(2,50) )
       FWTD     = MOTREA( ADRESS(2,92) )
       NPERIAF   = DIMEN(2,51)
@@ -2617,6 +2614,10 @@
         WRITE(LU,*) 'SUPG OPTION AUTOMATICALLY SET TO 0 FOR H'
         WRITE(LU,*)
       ENDIF
+!
+!     TRACER MASS CONSERVATION WANTS AGGLOT=AGGLOC
+!     AGGLOT   = MOTREA( ADRESS(2,49) )
+      AGGLOT   = AGGLOC
 !
 !-----------------------------------------------------------------------
 !

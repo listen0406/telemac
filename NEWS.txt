@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-2D: fix AGGLOT = AGGLOC if TREATMENT OF NEGATIVE DEPTHS = 2 or 3 and
+MASS-LUMPING ON H not set to 1
+
 GAIA: Add the description of every variable for graphic printouts in the help of
 GAIA dictionary (and reference manual)
 
