@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+GAIA: Add the description of every variable for graphic printouts in the help of
+GAIA dictionary (and reference manual)
+
 TELEMAC-2D/TELEMAC-3D: new constituent MSf taken into account for TPXO10v2
 tidal solution
 
