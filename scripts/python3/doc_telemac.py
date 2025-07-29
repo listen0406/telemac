@@ -627,8 +627,7 @@ use the options --validation/reference/user/release/theory to compile only one
                 # Normal Compilation of a LaTeX file
                 todo.append('user')
         if options.theory_guide or doall:
-            # theory guide only available for telemac3d
-            if code_name in ['telemac3d', 'mascaret', 'waqtel', 'courlis']:
+            if code_name in ['telemac3d', 'telemac2d', 'mascaret', 'waqtel', 'courlis']:
                 todo.append('theory_guide')
         for doc_type in todo:
             print('\n     ~> Compilation of the {} documentation'
