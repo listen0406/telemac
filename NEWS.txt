@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-2D/3D: Simplified methodology of setting up civil works (also called
+obstacles) added to both TELEMAC-2D and TELEMAC-3D.
+
 TELEMAC-2D: fix AGGLOT = AGGLOC if TREATMENT OF NEGATIVE DEPTHS = 2 or 3 and
 MASS-LUMPING ON H not set to 1
 

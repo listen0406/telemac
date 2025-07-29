@@ -70,6 +70,8 @@ files: bief_def.f
   outbief.f
   inclus.f
   meteo_telemac.f
+  paracoi.f
+  parcom2i.f
   paraco.f
   parcom2.f
   parcom2_seg.f
@@ -406,8 +408,6 @@ files: bief_def.f
   bief_valida.f
   somme.f
   bief_sum.f
-  paracoi.f
-  parcom2i.f
   global_to_local_point.f
   clip.f
   filter.f
@@ -508,7 +508,8 @@ files: bief_def.f
 
 [damocles]
 path: <root>|sources|utils|damocles
-files: declarations_damocles.f
+files: majus.f
+  declarations_damocles.f
   next.f
   precar.f
   aidelu.f
@@ -518,7 +519,6 @@ files: declarations_damocles.f
   preval.f
   cmd.f
   dico.f
-  majus.f
   influ.f
   intlu.f
   loglu.f
@@ -827,6 +827,19 @@ files: declarations_special.F
 path: <root>|sources|telemac2d
 files: friction_def.f
   declarations_telemac2d.f
+  obs_geometry.f
+  obs_pond.f
+  obs_breach.f
+  obs_bridge.f
+  obs_closure.f
+  obs_ctrlloc.f
+  obs_culvert.f
+  obs_sluice.f
+  obs_turbine.f
+  obs_weir.f
+  obs_controls.f
+  user_wei_controls.f
+  obstacles.f
   interface_telemac2d.f
   oil_flot.f
   oilspill.f
@@ -859,6 +872,7 @@ files: friction_def.f
   cornor.f
   lecbus.f
   grad_zconv.f
+  point_obstacle.f
   thomps.f
   astro.f
   marast.f

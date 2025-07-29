@@ -3,7 +3,7 @@
 !                   **********************
 !
 !***********************************************************************
-! TELEMAC3D   V8P5
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    PREPARES SOURCE TERMS FOR DIFFUSION OF TRACERS.
@@ -43,6 +43,12 @@
 !+   read in meteo.f and stored in variables of waqtel
 !+
 !
+!history  S.E.BOURBAN (EDF R&D) AND M.S.TURNBULL (HRW)
+!+        20/06/2021
+!+        V9P1
+!+   Simplification of the use of OBSTACLES in TELEMAC
+!+   See MODULE OBSTACLE for more information.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| LT             |-->| ITERATION NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -55,6 +61,7 @@
       USE INTERFACE_WAQTEL
       USE INTERFACE_KHIONE
       USE INTERFACE_TELEMAC3D,EX_SOURCE_TRAC =>SOURCE_TRAC
+      USE OBSTACLES, ONLY : GET_OBS_TRACRATE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -91,6 +98,7 @@
 !       CALL OS('X=C     ',X=S1TA%ADR(1)%P,C=1.D0)
 !
       ENDIF
+!
 !***********************************************************************
 !     WATER QUALITY COUPLING
 !***********************************************************************
@@ -116,6 +124,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_WAQ'
 !
       ENDIF
+!
 !***********************************************************************
 !     KHIONE COUPLING
 !***********************************************************************
@@ -133,7 +142,15 @@
         CALL SOURCE_RAD(NPOIN3,NPOIN2,NPLAN,ZPROP%R,RHO%R,S0TA)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OF SOURCE_RAD'
 !
+      ENDIF
 !
+!***********************************************************************
+!     DEALING WITH OSTACLES
+!***********************************************************************
+      IF(MSKOBS.AND.NTRAC.GT.0) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF GET_OBS_TRACRATE'
+        CALL GET_OBS_TRACRATE(S0TA,NPOIN3,DT,INFOGR)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GET_OBS_TRACRATE'
       ENDIF
 !
 !-----------------------------------------------------------------------

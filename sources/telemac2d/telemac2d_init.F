@@ -33,6 +33,8 @@
 !     DELWAQ
       USE TEL4DEL, ONLY: TEL4DELWAQ
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_SUM
+      USE OBSTACLES, ONLY : SET_OBS_PROPERTY,GET_OBS_VARIABLE,
+     &  GET_OBS_BLOCKAGE
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -416,16 +418,35 @@
 !
 !=======================================================================
 !
+!     SETUP OBSTACLE GEOMETRIES AND PROPERTIES, IF PRESENT
+!     (HAS TO BE CALLED BEFORE MASKOB AND POROS,
+!      BUT AFTER LECLIM AND PARINI)
+!
+      IF(MSKOBS) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING POINT_OBSTACLE'
+        CALL POINT_OBSTACLE(T2D_FILES(T2DOBS),T2D_FILES(T2DOGE),
+     &                      T2D_FILES(T2DOTS),T2D_FILES(T2DOHY),MESH)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM POINT_OBSTACLE'
+      ENDIF
+!
+!=======================================================================
+!
 ! FILLS IN MASKEL BY DEFAULT
 ! (ALL THE ELEMENTS ARE TO BE CONSIDERED)
 !
-      IF(MSK) CALL OS ( 'X=C     ',X=MASKEL,C=1.D0)
+      IF(MSK) CALL OS( 'X=C     ',X=MASKEL,C=1.D0)
 !
 !     USER CHOOSES TO HIDE SOME OF THE ELEMENTS
 !     THIS SUBROUTINE IS ALSO CALLED AT EVERY TIME STEP
       IF(MSKUSE) THEN
-        CALL MASKOB (MASKEL%R,MESH%X%R,MESH%Y%R,
-     &               IKLE%I,NELEM,NELMAX,NPOIN,0.D0,0)
+        CALL MASKOB(MASKEL%R,MESH%X%R,MESH%Y%R,
+     &              IKLE%I,NELEM,NELMAX,NPOIN,0.D0,0)
+      ENDIF
+!
+!  MASKING AS COMPUTED FOR OBSTACLE
+!
+      IF(MSKOBS) THEN
+        CALL GET_OBS_BLOCKAGE(MASKEL%R,NELEM,AT,LT)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -436,6 +457,16 @@
       CALL MASBAS2D(VOLU2D,V2DPAR,UNSV2D,IELM1,MESH,.FALSE.,
      &              MASKEL,T2,T2)
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM MASBAS2D'
+!
+!=======================================================================
+!
+!     FINALISE SETUP OF OBSTACLE PROPERTIES INCLUDING
+!       - NODE SURFACES (ADDED CONTRIBUTION IN PARALLEL)
+!       - CONNECTION OF OBSTACLES WITH PONDS
+!       - OTHER REMAINING MEMORY ALLOCATION
+      IF(MSKOBS) THEN
+        CALL SET_OBS_PROPERTY(V2DPAR,MESH,1,NTRAC,OPTOBS,SPHERI)
+      ENDIF
 !
 !=======================================================================
 !
@@ -540,6 +571,17 @@
         CALL CONDIN
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CONDIN'
       ENDIF
+!
+!=======================================================================
+!
+!     INITIALISING THE PONDS
+!
+      IF(MSKOBS) THEN
+        CALL GET_OBS_VARIABLE(H,T,ZF,MESH%IKLE%I,MESH%NELMAX,
+     &                        MESH%NPOIN,1,ENTET)
+      ENDIF
+!
+!=======================================================================
 !
 !     STARTING TIME (AT MAY BE INITIALISED BY USER IN CONDIN)
 !     V8P5: WITH NEW KEYWORD INITIAL TIME, THE FOLLOWING LINE IS NOT
@@ -1321,7 +1363,7 @@
 !     FIRST COMPUTATION OF POROSITY
 !
       IF(OPTBAN.EQ.3) THEN
-        CALL POROS(TE5,ZF,H,MESH)
+        CALL POROS(TE5,ZF,H,MESH,AT,LT,MSKOBS)
         IF(MSK) CALL OS('X=XY    ',X=TE5,Y=MASKEL)
       ENDIF
 !

@@ -26,7 +26,7 @@
 / INTEGER INDEX USED: 1-82,84-87,89-92,95-101,103-127 OUT OF 122
 / REAL INDEX USED: 1-44,51-107 OUT OF 101
 / LOGICAL INDEX USED: 2-2,5-18,21-28,31-34,51-51,58-61,68-72,76-76,81-84,86-87,90-93 OUT OF  48
-/ STRING INDEX USED: 1-4,6-11,13-14,16-23,28-53,55-60,62-79,83-95,98-98,100-103 OUT OF  88
+/ STRING INDEX USED: 1-4,6-11,13-14,16-23,28-53,55-60,62-79,83-95,98-98,100-108 OUT OF  93
 /
 /-------------------------------------------------------------------------------
 ////////////////////////////////////////////////////////////////////////
@@ -7225,6 +7225,111 @@ AIDE1 =
 'Option for the treatment of culverts. There are two options in
 \telemac{3d} based on Bodhaine (1968) and Carlier (1976) formulae.
 Read the \telemac{3d} theory guide for more informations.'
+/
+////////////////////////////////////////////////////////////////////////
+/////// 5.8.2-OBSTACLES
+////////////////////////////////////////////////////////////////////////
+NOM = 'FICHIER DE DONNEES DES OBSTACLES'
+NOM1 = 'FILE OF SETTINGS FOR THE OBSTACLES'
+TYPE = STRING
+INDEX = 104
+TAILLE = 1
+SUBMIT = 'T3DOBS-READ;T3DOBS;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DOBS)\%NAME'
+RUBRIQUE =
+'HYDRODYNAMIQUE';'OUVRAGES HYDRAULIQUES';'OBSTACLES'
+RUBRIQUE1 =
+'HYDRODYNAMICS';'HYDRAULIC STRUCTURES';'OBSTACLES'
+NIVEAU = 0
+AIDE =
+'Fichier de description des obstacles presents dans le modele.'
+AIDE1 =
+'File of settings for various types of obstacles in the model.'
+/
+NOM = 'FICHIER DE RESULTATS DES OBSTACLES'
+NOM1 = 'RESULT FILE FOR THE OBSTACLES'
+TYPE = STRING
+INDEX = 105
+TAILLE = 1
+SUBMIT = 'T3DOUT-WRITE;T3DOUT;FACUL;ASC;ECR;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DOUT)\%NAME'
+RUBRIQUE =
+'HYDRODYNAMIQUE';'OUVRAGES HYDRAULIQUES';'OBSTACLES'
+RUBRIQUE1 =
+'HYDRODYNAMICS';'HYDRAULIC STRUCTURES';'OBSTACLES'
+NIVEAU = 0
+AIDE =
+'Fichier de resultats pour les obstacles presents dans
+le modele.'
+AIDE1 =
+'Result file for various types of obstacles in the model.'
+/
+NOM = 'FICHIER DE GEOMETRIES DES OBSTACLES'
+NOM1 = 'FILE OF GEOMETRIES FOR THE OBSTACLES'
+TYPE = STRING
+INDEX = 106
+TAILLE = 1
+SUBMIT = 'T3DOGE-READ;T3DOGE;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DOGE)\%NAME'
+RUBRIQUE =
+'HYDRODYNAMIQUE';'OUVRAGES HYDRAULIQUES';'OBSTACLES'
+RUBRIQUE1 =
+'HYDRODYNAMICS';'HYDRAULIC STRUCTURES';'OBSTACLES'
+NIVEAU = 0
+AIDE =
+'Fichier de definition des geometries des obstacles presents
+dans le modele.'
+AIDE1 =
+'File of geometries defining the various types of obstacles
+in the model.'
+/
+NOM = 'FICHIER DE CONTROLE TEMPOREL DES OBSTACLES'
+NOM1 = 'TEMPORAL CONTROL FILE FOR THE OBSTACLES'
+TYPE = STRING
+INDEX = 107
+TAILLE = 1
+SUBMIT = 'T3DOTS-READ;T3DOTS;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DOTS)\%NAME'
+RUBRIQUE =
+'HYDRODYNAMIQUE';'OUVRAGES HYDRAULIQUES';'OBSTACLES'
+RUBRIQUE1 =
+'HYDRODYNAMICS';'HYDRAULIC STRUCTURES';'OBSTACLES'
+NIVEAU = 0
+AIDE =
+'Fichier des courbes de variations temporels de controle des
+operations des obstacles presents dans le modele.'
+AIDE1 =
+'File of time series to control the operations of the various
+types of obstacles in the model.'
+/
+NOM = 'FICHIER DE DONNEES VARIABLES DES OBSTACLES'
+NOM1 = 'FILE OF VARIABLE SETTINGS FOR THE OBSTACLES'
+TYPE = STRING
+INDEX = 108
+TAILLE = 1
+SUBMIT = 'T3DOHY-READ;T3DOHY;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DOHY)\%NAME'
+RUBRIQUE =
+'HYDRODYNAMIQUE';'OUVRAGES HYDRAULIQUES';'OBSTACLES'
+RUBRIQUE1 =
+'HYDRODYNAMICS';'HYDRAULIC STRUCTURES';'OBSTACLES'
+NIVEAU = 0
+AIDE =
+'Fichier des courbes de variations geometriques en fonction de la
+hauteur d eau en reference aux obstacles presents dans le modele.'
+AIDE1 =
+'File of variable geometric characteristics as a function of the
+water depth in reference to the various obstacles in the model.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 6-TURBULENCE

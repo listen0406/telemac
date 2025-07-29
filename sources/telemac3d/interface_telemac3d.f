@@ -1467,9 +1467,9 @@
 !
       INTERFACE
         SUBROUTINE MASK3D
-     &(IFABOR3D,MASKEL,MASKPT,MASKBR,
-     & X,Y,ZF,ZFE,H,HMIN,AT,LT,ITRA01,NELBO3,
-     & NELMA2,NELEM2,NPOIN2,NPTFR,NPLAN,NETAGE,IELM3,MESH2D)
+     &(IFABOR3D,MASKEL,MASKPT,MASKBR,X,Y,ZF,ZFE,H,
+     & HMIN,AT,LT,ITRA01,NELBO3,NELMA2,NELEM2,NPOIN2,NPTFR,
+     & NPLAN,NETAGE,IELM3,MESH2D,MSKUSE,MSKOBS)
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -1487,6 +1487,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: HMIN, AT
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2D
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: MASKPT
+      LOGICAL, INTENT(IN)             :: MSKUSE,MSKOBS
         END SUBROUTINE
       END INTERFACE
 !
@@ -2994,7 +2995,6 @@
       INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3,NPLAN,IELM3
         END SUBROUTINE
       END INTERFACE
-      
 !
 !-----------------------------------------------------------------------
 !
@@ -3060,7 +3060,6 @@
       DOUBLE PRECISION, INTENT(IN)  :: CINI, CGEL
         END SUBROUTINE
       END INTERFACE
-      
 !
 !-----------------------------------------------------------------------
 !
