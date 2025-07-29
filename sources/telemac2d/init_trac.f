@@ -28,7 +28,7 @@
      &                                  MARTIM,MARDAT,LAMBD0,TIMP,CF,
      &                                  T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,
      &                                  T12,PHI0,NPOIN,NSEG,LT,
-     &                                  NTRAC,NREJET,ISCE,NREG,
+     &                                  NTRAC,NREJET,ISCE,NREG,MSKOBS,
      &                                  TNP,PT_IN_POLY,TSCE2,SMH,H,DT,
      &                                  AT,V2DPAR,T,TN,TBOR,NBUSE,
      &                                  ENTBUS,SORBUS,AK,EP,ITURB,DEBUG,
@@ -44,6 +44,7 @@
       USE INTERFACE_PARALLEL, ONLY : P_SUM
       USE INTERFACE_TELEMAC2D, EX_INIT_TRAC => INIT_TRAC
       USE INTERFACE_KHIONE
+      USE OBSTACLES, ONLY : GET_OBS_TRACRATE
 !
       IMPLICIT NONE
 !
@@ -99,6 +100,13 @@
 !         INIT SOURCE TERM FOR TRACER
           SMTR%ADR(ITRAC)%P%R(IS)=0.D0
         ENDDO
+      ENDDO
+!
+      IF(MSKOBS.AND.NTRAC.GT.0) THEN
+        CALL GET_OBS_TRACRATE(SMTR,NPOIN,DT,.FALSE.)
+      ENDIF
+!
+      DO ITRAC=1,NTRAC
 !
 !       INIT SOURCE TERM FOR TRACER
 !       ***************************

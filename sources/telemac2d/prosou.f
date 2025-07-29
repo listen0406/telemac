@@ -192,15 +192,13 @@
       USE DECLARATIONS_TELEMAC
 !     FOR SEEING OTHER VARIABLES IN DECLARATIONS_TELEMAC2D:
       USE DECLARATIONS_TELEMAC2D, ONLY : WNODES_PROC,WNODES,U,V,H,
-     &                                   RAIN_HDUR,CHESTR,KARMAN,
-     &                                   SECCURRENTS,NTRAC,SEC_R,CN,
-     &                                   SEC_TAU,T2,T3,T7,ROEAU,S,FC,F0,
-     &                                   IELMU,T,ACCROF,RUNOFFOPT,AMC,
-     &                                   T2DFO2,ZF,ZFSLOP,FAIRACCU,KS,
-     &                                   PROSOU_DEJALU,KFROT,T4,T5,T6,
-     &                                   ACCINF,T8,T9,T10,T11
+     &  RAIN_HDUR,CHESTR,KARMAN,SECCURRENTS,NTRAC,SEC_R,CN,
+     &  SEC_TAU,T2,T3,T7,ROEAU,S,FC,F0,IELMU,T,ACCROF,RUNOFFOPT,AMC,
+     &  T2DFO2,ZF,ZFSLOP,FAIRACCU,KS,PROSOU_DEJALU,KFROT,T4,T5,T6,
+     &  ACCINF,T8,T9,T10,T11,MSKOBS,ENTET
       USE INTERFACE_TELEMAC2D, EX_PROSOU => PROSOU
       USE INTERFACE_HERMES
+      USE OBSTACLES, ONLY : GET_OBS_FLOWRATE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -830,6 +828,31 @@
       ENDIF
 !
 !=======================================================================
+!
+!    OBSTACLES
+!
+!     TEST ON OBSTACLE DIMENSION TO SET YASMH AND YASMO
+      IF(MSKOBS) THEN
+        YASMH = .TRUE.
+!        YASMO = .TRUE.
+        DO I = 1,NPOIN
+          T1%R(I)=0.D0
+        ENDDO
+        CALL GET_OBS_FLOWRATE(T1,FU,FV,GRAV,NPOIN,AT,LT,DT,ENTET)
+        IF(NCSIZE.GT.1) THEN
+          CALL PARCOM(T1,2,MESH)
+          IF(OPTSOU.EQ.2) THEN
+            DO I = 1,NPOIN
+              T1%R(I)=T1%R(I)*MESH%IFAC%I(I)
+            ENDDO
+          ENDIF
+        ENDIF
+        DO I = 1,NPOIN
+          SMH%R(I)=SMH%R(I)+T1%R(I)
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
 !
       RETURN
       END

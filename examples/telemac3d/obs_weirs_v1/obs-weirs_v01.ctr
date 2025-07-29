@@ -1,0 +1,24 @@
+#
+#   TEST THE IMPLEMENTATION OF THE MODULE: OBSTACLES
+#
+#_____________________________________________________________
+#
+ NUMBER OF OBSTACLES DEFINED AS WEIRS :     3
+#
+ NAME OF THE WEIR   :    WEIR 1
+   CREST ELEVATION       = 1.4
+   DISCHARGE COEFFICIENT = 0.4
+   OPEN WIDTH            = 848.528137423857
+   DISTANCE OF INFLUENCE      = 100.0
+ NAME OF THE WEIR   :    WEIR 2
+   CREST ELEVATION       = 1.6
+   DISCHARGE COEFFICIENT = 0.4
+   OPEN WIDTH            = 848.528137423857
+   DISTANCE OF INFLUENCE      = 100.0
+ NAME OF THE WEIR   :    WEIR 3
+   CREST ELEVATION       = 1.8
+   DISCHARGE COEFFICIENT = 0.4
+   OPEN WIDTH            = 848.528137423857
+   DISTANCE OF INFLUENCE      = 100.0
+#_____________________________________________________________
+#

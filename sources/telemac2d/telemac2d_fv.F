@@ -121,6 +121,7 @@
 !     DELWAQ
       USE TEL4DEL, ONLY: TEL4DELWAQ
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
+      USE OBSTACLES
 !
       IMPLICIT NONE
 !
@@ -743,6 +744,12 @@
         CALL VALRO(RO,T,ROEAU)
       ENDIF
 !
+!  INITIATE VARIABLES FOR FLOW THROUGH OBSTACLES
+!
+      IF(MSKOBS) THEN
+        CALL SET_OBS_VARIABLE(HN,UN,VN,T,ZF,V2DPAR)
+      ENDIF
+!
 !  SOURCE TERMS DUE TO TUBES, BRIDGES OR SIPHONS.
 !
       IF(NBUSE.GT.0) THEN
@@ -896,6 +903,11 @@
 #if defined COMPAD
       CALL AD_TELEMAC2D_SUBITERATION_END
 #endif
+!
+      IF(MSKOBS) THEN
+        CALL GET_OBS_VARIABLE(H,T,ZF,MESH%IKLE%I,MESH%NELMAX,
+     &                        MESH%NPOIN,1,ENTET)
+      ENDIF
 !
 !=======================================================================
 !

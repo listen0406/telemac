@@ -1,0 +1,65 @@
+/-------------------------------------------------------------------/
+/  TELEMAC-2D     VALIDATION TEST CASE  -  21/08/2023
+/  WATER SIPHON BETWEEN TWO SEPARATED PONDS
+/-------------------------------------------------------------------/
+/
+/----------------------------------------------
+/  FILE INFORMATIONS
+/
+BOUNDARY CONDITIONS FILE   : geo_siphon_v01.cli
+GEOMETRY FILE              : geo_siphon_v01.slf
+RESULTS FILE               : r2d_siphon_v01.slf
+FORTRAN FILE               : user_fortran
+/
+/----------------------------------------------
+/  OUTPUTS INFORMATIONS
+/
+TITLE                            : 'OBSTACLES: SIPHONS BETWEEN 2 PONDS'
+VARIABLES FOR GRAPHIC PRINTOUTS  : 'U,V,S,T*'
+GRAPHIC PRINTOUT PERIOD : 25
+LISTING PRINTOUT PERIOD : 500
+MASS-BALANCE : YES
+/
+/----------------------------------------------
+/  TEMPORAL INFORMATIONS
+/
+TIME STEP : 1.
+NUMBER OF TIME STEPS : 6000
+/
+/----------------------------------------------
+/  INITIAL CONDITIONS
+/
+INITIAL CONDITIONS : 'PARTICULAR'
+INITIAL VALUES OF TRACERS : 50.;1.
+/
+/----------------------------------------------
+/  NO BOUNDARY CONDITIONS
+/
+/----------------------------------------------
+/  OBSTACLES
+/
+FILE OF SETTINGS FOR THE OBSTACLES       = obs-siphon_v01.ctr
+FILE OF GEOMETRIES FOR THE OBSTACLES     = obs-siphon_v01.i2s
+/
+/----------------------------------------------
+/  PHYSICAL PARAMETERS
+/
+NUMBER OF TRACERS : 2
+NAMES OF TRACERS : 'TRACER 1        NO UNIT';'TRACER 2        NO UNIT'
+/
+LAW OF BOTTOM FRICTION : 3
+FRICTION COEFFICIENT : 20.
+/
+VELOCITY DIFFUSIVITY : 1.
+COEFFICIENT FOR DIFFUSION OF TRACERS : 1.
+/
+/----------------------------------------------
+/  NUMERICAL PARAMETERS
+/
+TYPE OF ADVECTION : 1;5;13   / DEFAULT VALUES
+SUPG OPTION = 0;0
+MASS-LUMPING ON H = 1.
+CONTINUITY CORRECTION = YES
+/
+SOLVER : 1
+SOLVER ACCURACY : 1.E-10

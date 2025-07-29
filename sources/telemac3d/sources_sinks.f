@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P2
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    BUILDS THE SOURCE TERMS TO ADD IN 2D AND 3D
@@ -78,6 +78,12 @@
 !+   In case OPTSOU=2 the address of assembled sources was wrong, 2 was
 !+   taken in parallel instead of 1.
 !
+!history  S.E.BOURBAN (EDF R&D) AND M.S.TURNBULL (HRW)
+!+        20/06/2021
+!+        V9P1
+!+   Simplification of the use of obstacles in TELEMAC
+!+   See MODULE OBSTACLE for more information.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -89,6 +95,7 @@
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS,TAIR,HREL,RAINFALL
       USE EXCHANGE_WITH_ATMOSPHERE
       USE DECLARATIONS_SPECIAL
+      USE OBSTACLES
 !
       IMPLICIT NONE
 !
@@ -258,6 +265,23 @@
             ENDDO
           ENDIF
         ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     OBSTACLES
+!
+      IF(MSKOBS) THEN
+        CALL OS ('X=0     ',X=T2_01)
+        CALL GET_OBS_FLOWRATE(T2_01,T2_03,T2_04,GRAV,NPOIN2,AT,LT,DT,
+     &                        INFOGR)
+        IF(NCSIZE.GT.1) THEN
+          CALL PARCOM(T2_01,2,MESH2D)
+          DO I = 1,NPOIN2
+            T2_01%R(I)=T2_01%R(I)*MESH2D%IFAC%I(I)
+          ENDDO
+        ENDIF
+        CALL OS('X=X+Y   ',X=SMH,Y=T2_01)
       ENDIF
 !
 !-----------------------------------------------------------------------

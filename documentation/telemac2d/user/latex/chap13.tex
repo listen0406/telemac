@@ -1,5 +1,11 @@
-\chapter{Construction works modelling}
+\chapter{Civil works}
 \label{ch:constr:wm}
+
+The following 3 subsections describe the historic options available to users
+to model hydraulic structures, such as weirs, culverts and dam breaches. However,
+a new approach is now proposed that simplifies and generalises the setup of these
+hydraulic structures and many more, in 2D or in 3D, one based on a new framework
+called 'obstacles'.
 
 \section{Weirs}
 \label{sec:weirs}
@@ -847,3 +853,584 @@ For other laws, the breach will continue widening until the final width
 (defined by the polyline) will be reached. \\
 Despite that, the duration of the breaching process is always considered to
 compute the duration of breach deepening ($T_d$).
+
+\section{Obstacles}
+\label{sec:obstacles}
+The text and illustrations of this section have been extracted from an article
+presented at the TELEMAC User Conference in Karlsruhe, Germany, 11-13 October
+2023: \cite{Bourban2023} "A simplified approach to modelling all types of
+obstacles in TELEMAC-2D and 3D".
+
+\subsection{General overview}
+Only a few hydraulic structures had been implemented within \telemac{2D} and
+\telemac{3D} so far, to represent either a weir, a dyke, or a culvert. These
+are described in the previous sections. Unfortunately, their usage requires
+the setup of complex input files defining their geometrical characteristics
+and parameterisations, including having to maintain lists or mesh-dependant
+node numbers and manually pairing nodes across or along obstacles. \\
+
+This section presents the implementation of a novel approach to modelling
+obstacles in the \telemacsystem, which defines an abstraction of "obstacle"
+capable of holding the characteristics of most types of hydraulic structures. 
+The approach also includes a complete automatization of the search
+for mesh information given geometrical inputs, automatically connecting nodes,
+control locations and ponds where necessary. This approach is inspired from
+the work of the authors of the above cited article together with N. Durand and
+co-authors on the modelling of the Northern European waters to inform tidal
+power industry decisions (see \cite{Bourban2012}). \\
+
+This section includes examples of applications of five of its concepts:
+\begin{itemize}
+\item a weir for which the flow goes over the length of the obstacle;
+\item a storage pond which can be connected to one or more obstacles;
+\item a control location which can be used to automate the operation of an
+obstacle;
+\item a culvert, for which the flow tunnels through the length of the
+obstacle; and
+\item both a porous and solid barrier blocking or controlling the flow through
+the obstacle.
+\end{itemize}
+
+\subsection{Simplified user inputs to obstacle definition}
+
+\subsubsection{Obstacles’ defining characteristics}
+The physical and operational characteristics of obstacles are now defined
+within a single file added to a simulation via the keyword: \telkey{FILE OF
+SETTINGS FOR THE OBSTACLES}. The content of the file is defined as a series of
+sections and subsections, one for each obstacle and obstacle type. \\
+
+Figure \ref{fig:obstacles_im01} shows an example defining two types of
+obstacles (weirs and storage ponds, defined as sections), within which four
+weirs are named from WEIR 0 to WEIR 3 in the first section and one storage
+pond is named POND 1 in the second section (all obstacle names in green).
+Colours on Figure \ref{fig:obstacles_im01} are set only for illustrative
+purposes. \\
+
+\begin{figure}
+	\includegraphics[width=0.65\textwidth]{./graphics/obstacles_im01.png}
+	\caption{Example of file content setting characteristics for the obstacles
+	(from \cite{Bourban2023})}
+	\label{fig:obstacles_im01}
+\end{figure}
+
+Within each section (or for each type of obstacle), a number of obstacles of
+that type defines how many of those will be read. The physical characteristics
+of each obstacle are specific to that type of obstacle (defining subsections,
+dark highlight). While the order defining each type of obstacles in the file
+does not matter, it is important that all obstacles of the same type are
+defined within the same section. In Figure \ref{fig:obstacles_im01}, the four
+"NAME OF THE WEIR" subsections are under the keyword "NUMBER OF OBSTACLES
+DEFINED AS WEIRS = 4". Similarly, the one "NAME OF THE POND" subsection is
+under the keywork "NUMBER OF STORAGE PONDS = 1". \\
+
+As it is the case for the steering file, indentations and spaces between
+values and keywords do not matter. A pair of keyword and values are separated
+by either “:” or “=” indifferently. Multiple values provided for one keyword
+are separated by “;”. The decimal point follows the English convention of a
+“.”. Within a section, the order of the obstacles does not matter. For each
+obstacle, the order of the keywords defining its physical and operational
+characteristics does not matter either. Commented lines start with "\#". \\
+
+Finally, it is important to highlight that the names of the obstacles
+(highlighted in green in Figure \ref{fig:obstacles_im01}) have to match those
+in their associated geometric definitions to enable \telemac{2D} (and
+\telemac{3D}) to make the connection. \\
+
+\subsubsection{Obstacles’ defining geometries}
+
+Similar to the obstacles’ physical characteristics detailed previously, the
+geographical characteristics of obstacles are defined within a single file
+added to a simulation via the keyword: \telkey{FILE OF GEOMETRIES FOR THE
+OBSTACLES}. For now, the content of the file follows the Blue Kenue i2s and
+i3s file formats (see \cite{CHC2011}). \\
+
+Figure \ref{fig:obstacles_im02} shows an example of i2s defining the five
+geometries associated to those obstacles shown on Figure
+\ref{fig:obstacles_im01}, four open lines (although these could be polylines)
+each associated to the name of a weir (highlighted in green) and one closed
+polygon associated to the storage pond. Colours on Figure
+\ref{fig:obstacles_im02} are here only for illustrative purposes. \\
+
+Similar to those examples of weirs, geometrical lines can also be used to
+represent culverts, tunnels, turbines, pumps, etc, connecting ponds and areas
+on either ends of the lines, with their mesh connectivity and processing being
+handled automatically by \telemac{2D} (and \telemac{3D}).\\
+
+\begin{figure}
+	\includegraphics[width=0.75\textwidth]{./graphics/obstacles_im02.png}
+	\caption{Example of file content setting geometries for the obstacles
+	(from \cite{Bourban2023})}
+	\label{fig:obstacles_im02}
+\end{figure}
+
+Finally, it is noted that the polygon associated to the obstacle named "POND
+1" is closed, following the Blue Kenue convention that duplicates the first
+and last point. Should a storage pond be defined by an open polyline,
+\telemac{2D} (and \telemac{3D}) would automatically close it. \\
+
+\subsubsection{Conclusions on user inputs}
+
+From a user viewpoint, obstacles can now be defined simply given only two
+files as detailed above, regrouping all obstacles for a given simulation.
+Physical characteristics are defined by keywords and values, just as the
+steering file, and geometric characteristics are defined through a
+georeferenced file. Besides, there is no requirement to tie obstacles to given
+node numbers on the mesh allowing the user to modify the mesh without having
+to regenerate the obstacles’ definition files. A simplified approach to
+modelling obstacles has been implemented in \telemac{2D}
+(and \telemac{3D}).\\
+
+\subsection{Automated approach to user and mesh inputs}
+
+Once the geometrical definitions of the obstacles are read in and matched to
+their associated type of hydraulic structure, \telemac{2D} (and \telemac{3D})
+will automatically set up the necessary structure to link those geometries to
+the nodes and elements of the domain mesh. Linking approaches vary depending
+on the type of hydraulic structures. Here are details for each type of
+obstacle programmed so far. \\
+
+\subsubsection{Barriers}
+
+The simplest obstacle type is the barrier (also called a closure) as it does
+not require a connection nor a computed transfer of water across. It can be
+used to either define an embankment, a causeway, a reclamation, or an area
+separated from the rest of the model. A distinction is made between a porous
+or a closed barrier through the keyword "TYPE OF IMPLEMENTATION", for which 1
+is closed and 2 is porous, providing a porosity value for the latter between 0
+and 1. \\
+
+Figure \ref{fig:obstacles_im03} shows an example of two such obstacles, the
+second one being provided a porosity of 0.1. \\
+
+The automated approach of incorporating these types of barriers into a
+simulation consists of identifying all segments of the mesh (edges of the
+triangular elements) that cross the georeferenced polyline defining the
+obstacle and tagging left and right nodes for every intersection found. \\
+
+ \begin{figure}
+ 	\includegraphics[width=0.75\textwidth]{./graphics/obstacles_im03.png}
+ 	\caption{Example of file content setting characteristics of closures
+ 	(from \cite{Bourban2023})}
+ 	\label{fig:obstacles_im03}
+ \end{figure}
+
+For illustration purposes, Figure \ref{fig:obstacles_im04} shows part of the
+domain of the \telemac{2D} test case of the Mersey Estuary, with two arbitrary
+user-defined barriers (in black) and their intersections (in light green) with
+the mesh (in light grey). Once all tagged nodes are known, a first row of
+elements (triangles) is identified for which all three nodes must be tagged.
+That row of triangles is subsequently widened (lighter white areas), if
+necessary, according to the user-defined thickness of the barrier, a value
+found in the georeferenced file (value in red in Figure
+\ref{fig:obstacles_im04}).
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.9\textwidth]{./graphics/obstacles_im04.png}
+	\caption{Example of computed intersections leading to proximity waves
+	(from \cite{Bourban2023})}
+	\label{fig:obstacles_im04}
+\end{figure}
+
+It is important to note that if the polyline does not intersect the domain
+mesh, then there would be no possible masking of any area, nor a possible way
+of defining a porous barrier. Additionally, although it is the case in the
+illustration above, the barriers do not necessarily have to join edges of the
+model domain. \\
+
+During the simulation, the area around the barrier (lighter white areas) is
+either masked out or defined as a porous region, depending on its type.
+Operational control files or user subroutines could be used to compute or
+define possible variations in the porosity value over time for each
+obstacle. \\
+
+\subsubsection{Flow passing over or through obstacles}
+
+The second type of obstacles regroups all structures for which water (and
+tracers) will be carried over from one side of the obstacle to the other side.
+It can be used to either define weirs, bridges, tidal barrages, or breaches
+over a dyke. \\
+
+The approach of incorporating these types of obstacles into a simulation is
+identical to that of barriers (or closures), which consists of identifying all
+segments of the mesh that cross the georeferenced polyline defining the
+obstacle and tagging left and right nodes for every intersection. Rows of
+triangular elements are then identified (for which all three nodes have been
+tagged) and are masked during the simulation effectively blocking the
+processes along that area. \\
+
+Once the first row of triangles (within the thickness of the obstacle) has
+been established, a cloud of nodes is added to the geometrical definition of
+each obstacle depending on the keyword "DISTANCE OF INFLUENCE" as set in the
+\telkey{FILE OF SETTINGS FOR THE OBSTACLES} for a given obstacle. This cloud
+is built iteratively in waves of connectivity away from the first row of
+triangles intersecting the obstacle. For illustration purpose, Figure
+\ref{fig:obstacles_im04} highlights in colours, the clouds of nodes around
+each obstacle. These are used as a physical support to a variety of local
+information and purposes. For instance: \\
+
+\begin{itemize}
+\item Each node within the cloud is associated to one integer in particular,
+called “WAVE”, with positive values on one side and negative equivalent on the
+other. The WAVE integer values of 1 and -1 are used to establish a connections
+or pairs of nodes across the obstacle. They are part of the first row of
+masked triangles. Higher positive and negative values (called “MATES”) are
+used as support to compute spatial average of the free surface level over a
+wide area of influence. Figure \ref{fig:obstacles_im04} shows in variations of
+pink and blue the WAVE tags associated to the cloud of the obstacle on the
+right.
+\item Each node within the cloud is associated to a distance projected along
+the obstacle, used to pair nodes (amongst those tagged with a WAVE of $\pm 1$)
+on either side of the obstacle. The projection is perpendicular to the
+segments of the polyline defining the obstacle. Figure
+\ref{fig:obstacles_im04} shows, in colour variations from red to green, the
+projected distances of the nodes in the cloud along the obstacle on the bottom
+left.
+\item Each node within the cloud is also associated to a vector, the direction
+of which is computed perpendicularly to the segments of the polyline defining
+the obstacle, the magnitude of which is set according to the distance to the
+polyline.
+\end{itemize}
+
+For illustration purposes, Figure \ref{fig:obstacles_im05} shows part of the
+domain of the \telemac{2D} test case of the flume (blue background), with one
+arbitrary user-defined angled weir (in black) and its intersection (in light
+green) with the mesh (in light grey). Given the thickness of the weir, seven
+rows of triangles are to be masked in that example (lighter white areas). As
+the weir is defined as a 90-degree angle, the arrows are fanning out from the
+corner on the right of the obstacle, while arrows combine on the longitudinal
+symmetry line on the left. \\
+
+Figure \ref{fig:obstacles_im05} also shows the pairing of nodes (pink
+segments) on either side of the masked area (lighter white area). As said
+previously, the pairing is based on the projected distance along the segments
+of the polyline. For every node on the right and on the left of the masked
+area (WAVE = $\pm 1$), the closest (projected) node is chosen, and a pair is
+set. This approach guaranties that every node has at least one opposite,
+although some nodes could end up being connected to more than one opposite. \\
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.9\textwidth]{./graphics/obstacles_im05.png}
+	\caption{Example of directionality of flow and pairing across an obstacle
+	(from \cite{Bourban2023})}
+	\label{fig:obstacles_im05}
+\end{figure}
+
+It is important to note that if the polyline does not cross the domain mesh, a
+cloud will still be built but according to the proximity of the nodes with the
+georeferenced polyline defining the obstacle, the proximity being defined
+through the same keyword "DISTANCE OF INFLUENCE" as set in the \telkey{FILE OF
+SETTINGS FOR THE OBSTACLES} for a given obstacle. \\
+
+To illustrate this last point, Figure \ref{fig:obstacles_im06} shows the
+domain of a modified version the \telemac{2D} test case of the “weir” (blue
+background). The mesh is also displayed (in light grey). In the original test
+case, 4 ponds were separated by 3 gaps. In this case, one pond has been
+removed from the mesh and replaced by a virtual storage pond (see definition
+of storage pond below). Georeferenced polylines (in black) defining the 3
+weirs go through the original gaps. One could note that the domain has here
+been tilted by 45 degrees clockwise compared to the original \telemac{2D} test
+case, to limit the size taken by the capture of the geometry within the
+figures of this article. \\
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.9\textwidth]{./graphics/obstacles_im06.png}
+	\caption{Example of pairing across a gap and of mates’ connectivity
+	(from \cite{Bourban2023})}
+	\label{fig:obstacles_im06}
+\end{figure}
+
+Even though there are no intersecting segments between the obstacles and the
+mesh, the novel approach is able to automatically connect nodes between ponds
+(pink segments across the gaps) and to build clouds of nodes depending on the
+"DISTANCE OF INFLUENCE". In this example, "WEIR 1" is on the right and has
+been set with a minimum distance of influence sufficient to just bridge the
+gap: there are no MATES. In contrary, "WEIR 3" is on the left and has been set
+with a large distance of influence, going up to "WAVE=5" (in colour variations
+between pink and blue). \\
+
+As previously mentioned, the cloud of nodes is built iteratively in waves of
+connectivity away from the first row of triangles intersecting the obstacle
+(or not) and are used as a physical support to a variety of local information
+and purposes. Based on that support, MATES are selected within a certain
+vision angle away from the obstacle, and a connection is made for every node
+making up the pairing across the obstacle (WAVE = $\pm 1$). The vision angle
+for this type of obstacle is by default about 14 degrees (=
+$\arcsin(\frac{1}{4})$) defined around the direction associated to each node,
+perpendicularly to the segments of the polyline defining the obstacle. Figure
+\ref{fig:obstacles_im06} above shows the connections of the MATES (brown
+lines) with some of the nodes attached to the pairs crossing the obstacle on
+the left. Using a narrow vision angle allows for the spatial averaging of
+variables elevation to remain directional away from the obstacle. \\
+
+\subsubsection{Flow tunneling under or within an obstacle}
+
+This third type of obstacle groups all hydraulic structures where water (and
+tracers) will be tunnelled under, from one opening of the obstacle to the
+other opening. It can be used to either define a culvert, a siphon, or a
+tunnel equipped with a pump, a valve and / or a turbine. \\
+
+The approach of incorporating these types of obstacles into a simulation is
+much simpler than the previous type of obstacles, as it considers only one
+pair of connected areas (together with their associated MATES). Besides, there
+is no crossing of polylines nor masking of elements nor building up WAVE tags
+in this case. \\
+
+To illustrate this type of obstacle, Figure \ref{fig:obstacles_im07} shows the
+domain of the \telemac{2D} test case of the “siphon” (blue background, made
+of two ponds separated by a gap. The culvert is defined by a georeferenced
+line (in black) linking nodes from either pond (pink squares). The mesh is
+also displayed (in light grey). \\
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.9\textwidth]{./graphics/obstacles_im07.png}
+	\caption{Example of pairing across two ponds and of mates’ connectivity
+	(from \cite{Bourban2023})}
+	\label{fig:obstacles_im07}
+\end{figure}
+
+Similar to other obstacles, clouds of nodes (brown squares) are built
+depending on the "DISTANCE OF INFLUENCE" centred on the nearest node on either
+end of the obstacle. These clouds will be used to maintain information around
+the connected nodes (in pink), such as to spatially average water level on
+either side of the culvert. \\
+
+Figure \ref{fig:obstacles_im08} shows the associated keyword settings for the
+example shown in Figure \ref{fig:obstacles_im07} above (accessed from
+\telkey{FILE OF SETTINGS FOR THE OBSTACLES}) defining two types of obstacles
+(a culvert and a storage pond, blue / red highlights, defined as sections),
+within which one culvert named "SIPHON 1" in the first section and one storage
+pond is named "POND 1" in the second section (all obstacle names in green).
+One should note that some of the keywords have two values, for instance
+"ELEVATION OF EACH OPENING", "OPENING HEIGHTS", or "HEAD LOSS COEFFICIENT AS
+ENTRY". Each value corresponds to one end of the obstacle, the order being the
+same as in the order of the first and last locations found in the
+georeferenced file. \\
+
+\begin{figure}
+	\includegraphics[width=0.65\textwidth]{./graphics/obstacles_im08.png}
+	\caption{Example of file content linking a culvert to a storage pond
+	(from \cite{Bourban2023})}
+	\label{fig:obstacles_im08}
+\end{figure}
+
+Figure \ref{fig:obstacles_im09} shows an example of i2s defining the two
+geometries associated to those obstacles shown in Figure
+\ref{fig:obstacles_im07}, one open line associated to the culvert and one
+closed polygon associated to the storage pond. \\
+
+\begin{figure}
+	\includegraphics[width=0.65\textwidth]{./graphics/obstacles_im09.png}
+	\caption{Example of file for setting geometries of a culvert and a pond
+	(from \cite{Bourban2023})}
+	\label{fig:obstacles_im09}
+\end{figure}
+
+Similar to the examples of weirs, the processing of these geometrical lines is
+done automatically by \telemac{2D}. \\
+
+\subsubsection{Storage ponds}
+
+The fourth object programmed as an obstacle is the storage pond. 
+This type of obstacle groups all areas where water (and
+tracers) will be stored and connected to the simulation through obstacles. It
+can be used to either define a reservoir, a retention pond, a tidal barrage,
+or a flood plain, for which the geometry does not require to be meshed but
+could be defined as a function of the water elevation to its volume of water
+(or tracer quantities). \\
+
+A storage pond is assumed to be connected to the simulation through at least
+one discharge law (provided by the pairing with one or more weirs, culverts,
+etc.). The discharge through the paired obstacle is computed from the
+difference in water levels between that of the storage pond on one side and
+that of the simulation domain (MATES) on the other side of the paired
+obstacle. The volume of water (and the tracer concentrations) in the storage
+pond varies according to the discharge computed (positive or negative).
+Additionally, an obstacle can also be connecting two ponds (also called
+pond-to-pond connection). \\
+
+There are two approaches of incorporating these types of obstacles into a
+simulation: \\
+
+\begin{itemize}
+\item The first approach consists in defining a virtual location. The virtual
+pond exists through the keyword "NAME OF THE PAIRED STORAGE POND" within the
+subsection of one or more paired obstacle definitions. For instance, Figure
+\ref{fig:obstacles_im08} above shows that the CULVERT named "SIPHON 1" is
+connected to the POND named "POND 1" (names highlighted in green) through that
+keyword. In addition, multiple obstacles can be connected to the same pond as
+is the case for "WEIR 2" and "3" shown Figure \ref{fig:obstacles_im01}, both
+connected to "POND 1". Finally, a virtual pond does not have to be associated
+to a georeferenced polygon but can be. \\
+
+\item The second approach consists in defining a georeferenced polygon
+encapsulating an actual area of the domain mesh. Together with Figure
+\ref{fig:obstacles_im08}, Figure \ref{fig:obstacles_im09} shows the five nodes
+defining the contour of "POND 1", which is also shown as a georeferenced
+feature on Figure \ref{fig:obstacles_im07} (orange line). In that case, the
+simulation will mask the elements found in the delineated area and replace
+graphical output variables in that area by computed spatially averaged
+variables (such as water level or tracer concentrations).
+\end{itemize}
+
+One should note that the function level-volume defined by the keywords H and
+V, should have the same number of “;”-separated values, and that linear
+interpolation is used in between pairs. Additional keywords are used to define
+the initial water level and tracer concentrations in the pond (for
+illustration see Figure\ref{fig:obstacles_im01} and Figure
+\ref{fig:obstacles_im08}). \\
+
+\subsubsection{Control locations}
+
+The last object programmed refers to user defined locations, anywhere in the
+domain, from which information will be gathered (and averaged spatially and
+temporally) so it can be accessible to all other obstacles for operation
+purpose. Having already programmed MATES around given nodes, a control
+location can be defined with the same structure. \\
+
+Within the cloud of MATES, computed variables such as water level, velocities
+or tracer concentrations can be spatially averaged around the control location
+and / or temporarily relaxed to finally be used to operate another defined
+control structure. In addition to computed variables, time dependent controls
+can also be read from a file given through the keyword \telkey{TEMPORAL
+CONTROL FILE FOR THE OBSTACLES}, which has the format of a \telkey{LIQUID
+BOUNDARIES FILE}. This operation procedure or hydraulic structure control can
+be programmed through user subroutines available for each type of obstacle. \\
+
+\begin{figure}
+	\includegraphics[width=0.65\textwidth]{./graphics/obstacles_im10.png}
+	\caption{Example of operation of a weir crest based on a control location
+	(from \cite{Bourban2023})}
+	\label{fig:obstacles_im10}
+\end{figure}
+
+For illustration purpose, Figure \ref{fig:obstacles_im10} shows the core of
+the user subroutine \telfile{USER\_WEI\_CONTROLS}, that controls parameters of
+a weir at every time step, before the discharge is computed. \\
+
+In this case, the parameter "OBS\%YS" (crest elevation, in bold) is lowered or
+raised according to both a time control variable read from a file and the
+total load computed at a control location (case of a disappearing barrage). \\
+
+The Fortran subroutine reads as follows: \\
+
+\begin{itemize}
+\item The subroutine \telfile{GET\_OBS\_CONTROLS} is called twice to read the
+interpolated values of both \telfile{QC} and \telfile{YS} at the time
+\telfile{AT} from the file unit \telfile{OBS\_FTS} corresponding to the file
+\telkey{TEMPORAL CONTROL FILE FOR THE OBSTACLES}.
+\item The subroutine \telfile{S\_SMOOTH} is called four times to average
+spatially over the MATES, the water depth (\telfile{HC}), the bathymetry level
+(\telfile{ZFC}) and the u- and v-components of the velocity (\telfile{UC} and
+\telfile{VC}), around the first control location \telfile{OBS\_CTR(1)\%GEO}.
+\item The subroutine \telfile{T\_SMOOTH} is called thrice to relax the dynamic
+variables \telfile{HC}, \telfile{UC}, and \telfile{VC}, over time. These are
+associated to the first control location \telfile{OBS\_CTR(1)\%GEO}.
+\item Finally, at time when YS is negative, the weir’s crest
+(\telfile{OBS\%YS}) is set according to a function of the total load less a
+function of a control flow \telfile{QC} or otherwise set to the provided value
+read from the file \telfile{YS}.
+\end{itemize}
+
+Defining one or more control locations for a simulation provides, in parallel
+and scalar modes, a method to gather and spatially average model data around
+that location and use it to control the operation of any other hydraulic
+structure or obstacle. Given the specificity of the possible controls and
+operational procedures of an obstacle, these controls must be implemented with
+a user defined subroutine. \\
+
+\subsubsection{Parallelisation of obstacles}
+
+Given the relatively small footprint of an obstacle and its clouds of MATES,
+it was decided that all processors would share the information as well as the
+computation of discharges given their associated hydraulic laws. A dynamic
+array of pointers for every obstacle, the so called \telfile{IPID} array, is
+used to sort the global list of nodes linking a given processor to the local
+node number on the processor’s mesh. Having said that, information is shared
+as follows: \\
+
+\begin{itemize}
+\item Each processor contributes its computed variables (such as water depth,
+velocities, tracer concentrations) at every time step to a referred place
+within common arrays of variables based on the order provided by the
+\telfile{IPID} array of pointers. The values of these common arrays are then
+shared through the standard parallelisation interface to all processors.
+\item Each processor has all the information on all nodes to compute the flow
+and tracer concentrations through all the obstacles within the simulation.
+\item Each processor computes source and sink values on all nodes of the
+clouds for every obstacle that is within its local mesh, again using the
+\telfile{IPID} array of pointers.
+\end{itemize}
+
+In scalar mode, the \telfile{IPID} array of pointers simply becomes the list
+of nodes on the mesh. Test cases developed so far for the implementation of
+obstacles show that the comparison of results between parallel and scalar
+modes is identical. \\
+
+\subsection{Simplified approach to all hydraulic laws}
+
+In addition to providing a simplified approach to user inputs, this work on
+obstacles has also looked into a simplified approach to the implementation of
+hydraulic laws, for each of the types of obstacles. \\
+
+The pairing of nodes on either side of the obstacle allows for the computation
+of the total discharge across or through the obstacle to be divided into one
+or more 1D segments. These 1D segments act as the support to empirical
+hydraulic discharge laws, depending on the type of obstacle and of the type of
+law chosen. \\
+
+To sort out these numerous empirical laws, each obstacle has been built as a
+separate Fortran module within which characteristics specific to that obstacle
+are stored, including the hydraulic discharge laws for that obstacle. For
+instance, the module \telfile{OBS\_WEIR} contains a function called
+\telfile{GET\_WEI\_HYDRAULICS}, returning the discharge given the upstream and
+downstream water level. An extract of that function is shown in Figure
+\ref{fig:obstacles_im11}. \\
+
+As can be observed: \\
+
+\begin{itemize}
+\item The discharge \telfile{Q} (character in bold black) is computed as a
+function of the upstream and downstream water level (\telfile{SLUP} and
+\telfile{SLDW} respectively) and from a weir coefficient \telfile{CD}, itself
+set according to the hydraulic laws chosen (here 5 laws have been implemented
+so far).
+\item A correction to the \telfile{CD} coefficient is made to go from a
+sharp-crested weir to a broad-crested weir, or to a tilted weir.
+\item A correction to the discharge \telfile{Q} is also made to go from an
+unsubmerged weir to a completely submerged weir.
+\item Other hydraulic laws can be added for v-shaped weirs or trapezoidal
+weirs, for instance, or as user defined.
+\end{itemize}
+
+Similarly, the module \telfile{OBS\_BRIDGE} has a function called
+\telfile{GET\_BDG\_HYDRAULICS}, that includes all hydraulic laws, the module
+\telfile{OBS\_CULVERT} has \telfile{GET\_CVT\_HYDRAULICS}, (formerly known as
+\telfile{BUSE} in the \telemacsystem) etc. \\
+
+It is the view of the authors that the implementation of all discharge laws
+characterising a type of obstacle within a single function simplifies the
+approach of having to code or modify existing user defined laws. Additionally,
+all other structural aspects of the obstacle and its interaction with the
+mesh, its nodes, and the parallelisation of it all has been abstracted in this
+implementation leaving the user just the important part: the definition of the
+hydraulic laws. \\
+
+\begin{figure}
+	\includegraphics[width=0.65\textwidth]{./graphics/obstacles_im11.png}
+	\caption{Example of directionality of flow and pairing across an obstacle
+	(from \cite{Bourban2023})}
+	\label{fig:obstacles_im11}
+\end{figure}
+
+Similar functions exist for each obstacle (culverts, bridges, turbines, pumps,
+etc.), many of which remain to be implemented and documented with
+references.\\
+
+Finally, one could note that the pairing of nodes across obstacles,
+represented by one or more 1D segments also allows for the implementation of
+actual 1D models along these pairs, depending on the obstacle properties. This
+could be a future extension of the work on obstacles.

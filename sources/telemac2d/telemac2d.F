@@ -321,6 +321,12 @@
 !+       V7P2
 !+   add coupling with Nestor
 !
+!history  S.E.BOURBAN (EDF R&D) AND M.S.TURNBULL (HRW)
+!+        20/06/2021
+!+        V9P1
+!+   Simplification of the use of obstacles in TELEMAC
+!+   See MODULE OBSTACLE for more information.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !param atdep     [in] starting time when called for coupling
 !param code      [in] calling program (if coupling)
@@ -358,6 +364,7 @@
 !     DELWAQ
       USE TEL4DEL, ONLY: TEL4DELWAQ
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
+      USE OBSTACLES
 !
       IMPLICIT NONE
 !
@@ -665,6 +672,12 @@
      &              MESH%IKLE%I,NELEM,NELMAX,NPOIN,AT,LT)
       ENDIF
 !
+!  MASKING AS COMPUTED FOR OBSTACLE
+!
+      IF(MSKOBS) THEN
+        CALL GET_OBS_BLOCKAGE(MASKEL%R,NELEM,AT,LT)
+      ENDIF
+!
 ! CREATES THE MASK OF THE POINTS FROM THE MASK OF THE ELEMENTS
 ! AND CHANGES OF IFAMAS (IFABOR WITH MASKING)
 !
@@ -694,7 +707,7 @@
       IF(OPTBAN.EQ.3) THEN
 !
         CALL OS('X=Y     ',X=TE4,Y=TE5)
-        CALL POROS(TE5,ZF,HN,MESH)
+        CALL POROS(TE5,ZF,HN,MESH,AT,LT,MSKOBS)
         IF(MSK) CALL OS('X=XY    ',X=TE5,Y=MASKEL)
 !       TEST OF UNDER-RELAXATION
         RELAX = 0.05D0
@@ -1121,6 +1134,12 @@
         CALL VALRO(RO,T,ROEAU)
       ENDIF
 !
+!  INITIATE VARIABLES FOR FLOW THROUGH OBSTACLES
+!
+      IF(MSKOBS) THEN
+        CALL SET_OBS_VARIABLE(HN,UN,VN,T,ZF,V2DPAR)
+      ENDIF
+!
 !  SOURCE TERMS DUE TO TUBES, BRIDGES OR SIPHONS.
 !
       IF(NBUSE.GT.0) THEN
@@ -1496,6 +1515,13 @@
 !
       ENDDO
 !
+      ENDIF
+!
+!     UPDATE VARIABLES, ESSENTIALLY FOR STORAGE POND
+!
+      IF(MSKOBS) THEN
+        CALL GET_OBS_VARIABLE(H,T,ZF,MESH%IKLE%I,MESH%NELMAX,
+     &                        MESH%NPOIN,1,ENTET)
       ENDIF
 !
 !=======================================================================

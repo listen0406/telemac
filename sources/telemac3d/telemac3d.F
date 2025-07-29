@@ -226,6 +226,12 @@
 !+   Adding NELMAX2 in list of arguments of ifab3d, ifab3dt, TBORD,
 !+   flux_ef_vf_3d and make_zconv.
 !
+!history  S.E.BOURBAN (EDF R&D) AND M.S.TURNBULL (HRW)
+!+        20/06/2021
+!+        V9P1
+!+   Simplification of the use of obstacles in TELEMAC
+!+   See MODULE OBSTACLE for more information.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -251,6 +257,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE COUPLE_MOD
+      USE OBSTACLES
       IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
@@ -967,6 +974,12 @@
 !
 !     SOURCES AND SINKS OF WATER
 !
+!     INITIATE VARIABLES FOR FLOW THROUGH OBSTACLES
+!
+      IF(MSKOBS) THEN
+        CALL SET_OBS_VARIABLE(HN,U,V,TA,ZN,VOLUNPAR)
+      ENDIF
+!
 !     TEMPORARILY PUTS ZPROP IN MESH3D%Z
       SAVEZ     =>MESH3D%Z%R
       MESH3D%Z%R=>ZPROP%R
@@ -1247,7 +1260,7 @@
         IF(MSK) CALL MASK3D(MESH3D%IFABOR%I,MASKEL%R,MASKPT,MASKBR%R,
      &          X2%R,Y2%R,ZF%R,ZFE%R,H%R,HMIN,AT,LT,IT1%I,
      &          MESH3D%NELBOR%I,NELMAX2,NELEM2,NPOIN2,MESH2D%NELEB,
-     &          NPLAN,NETAGE,IELM3,MESH2D)
+     &          NPLAN,NETAGE,IELM3,MESH2D,MSKUSE,MSKOBS)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE MASK3D'
         ENDIF
       ENDIF
@@ -1889,6 +1902,13 @@
 !
       END DO SUBITER
 !
+!     UPDATE VARIABLES, ESSENTIALLY FOR STORAGE POND
+!
+      IF(MSKOBS) THEN
+        CALL GET_OBS_VARIABLE(H,TA,ZPROP,MESH2D%IKLE%I,MESH2D%NELMAX,
+     &                        MESH2D%NPOIN,NPLAN,INFOGR)
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
 ! SEDIMENTOLOGY : FLUDP SENT TO GAIA
@@ -2078,7 +2098,7 @@
 !     ALWAYS CALLED (SEE E.G. OUTPUT MAXZ)
 !
       CALL PRERES_TELEMAC3D
-      
+!
 !     TIME SERIES FILES
       IF(YAHIST) THEN
         CALL OUTHIST('T3D2DH',T3D_FILES(T3DHI2),AT,NPOIN2,1,MAXVAR,
