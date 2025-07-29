@@ -4,7 +4,7 @@
      &(H_TEL, U_TEL, V_TEL, CF_TEL, CHARR_TEL, CODE, DELTAR, DT_TEL,
      & HW_TEL, KS_TEL, LISTCOUNT, LOOPCOUNT, TELNIT, SUSP_TEL,
      & T_TEL, THETAW_TEL, TW_TEL, UETCAR, UW_TEL, ZF_TEL,
-     & SURFROL_TEL,SURFDIS_TEL)
+     & SURFROL_TEL,SURFDIS_TEL,KFROT, NDEF)
 !
 !***********************************************************************
 ! GAIA
@@ -67,6 +67,8 @@
       TYPE(BIEF_OBJ),    INTENT(IN)    :: THETAW_TEL,HW_TEL,TW_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: SURFROL_TEL,SURFDIS_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: UW_TEL
+      INTEGER,           INTENT(IN)    :: KFROT
+      DOUBLE PRECISION,  INTENT(IN)    :: NDEF
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -286,7 +288,7 @@
      & ICR, KSPRATIO,HOULE,
      & GRAV,XMVE,  XMVS0(1), VCE, KARMAN,ZERO,
      & HMIN,HN, ACLADM, UNORM,UW, TW, NPOIN,KSCALC,IKS,
-     & DELTAR, H_TEL)
+     & DELTAR, H_TEL,KFROT, NDEF, CHESTRGA)
 !
 !     REFERENCE ELEVATION COMPUTATION
 !

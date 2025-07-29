@@ -318,6 +318,7 @@
       ICR  =   MOTINT(ADRESS(1,46)   )
 !
       IKS  =   MOTINT(ADRESS(1,47)   )
+      KSCALC = MOTINT(ADRESS(1,48)   )
 !
 !     MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES
 !     TO COMPUTE THE BEDLOAD, FINITE VOLUME SCHEME CENTERED UPWIND, OR
@@ -422,6 +423,7 @@
       BIJK        = MOTREA( ADRESS(2, 27) )
       D90         = MOTREA( ADRESS(2, 28) )
       SPINUP_TIME = MOTREA( ADRESS(2, 54) )
+      FFONGA      = MOTREA( ADRESS(2, 30) )
 !
 !     COHESIVE SEDIMENT
 !     +++++++++++++++++
@@ -639,8 +641,6 @@
 !
 !     COUPLING WITH NESTOR
       NESTOR=MOTLOG(ADRESS(3,25))
-!     V6P1
-      KSCALC   =MOTLOG(ADRESS(3,26))
 !
 !     Settling lag: determines choice between Rouse and Miles concentration profile
 !     SET_LAG = TRUE : Miles

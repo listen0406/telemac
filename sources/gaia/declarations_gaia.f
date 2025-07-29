@@ -206,6 +206,10 @@
 !
       TYPE(BIEF_OBJ), TARGET :: MSKTMP
 !
+!>    FRICTION COEFFICIENT FOR GAIA, IN TERMS OF STRICKLER, CHEZY, ETC
+!
+      TYPE(BIEF_OBJ) :: CHESTRGA
+!
 !>    Working arrays
 !
       TYPE(BIEF_OBJ), TARGET :: W1
@@ -964,6 +968,10 @@
 !
       INTEGER INTERPM
 !
+!>    Bed roughness prediction
+!
+      INTEGER KSCALC
+!
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES
@@ -1076,10 +1084,6 @@
 !>    Coupling with NESTOR
 !
       LOGICAL :: NESTOR
-!
-!>    Bed roughness prediction
-!
-      LOGICAL :: KSCALC
 !
 !>    Settling lag: determines choice between Rouse
 !!    and Miles concentration profile
@@ -1407,8 +1411,12 @@
 !>    Time after which bed updating becomes active
 !
       DOUBLE PRECISION :: SPINUP_TIME
-
 !
+!>    Enforced value for CHESTRGA
+!
+      DOUBLE PRECISION :: FFONGA
+!
+
 !-----------------------------------------------------------------------
 !
 !       7) STRINGS

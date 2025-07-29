@@ -6,7 +6,7 @@
      & DELTAR,CF_TEL,KS_TEL,CODE,U3D,V3D,T_TEL,DT_TEL,CHARR_TEL,
      & SUSP_TEL,THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,SURFROL_TEL,SURFDIS_TEL,
      & YAGOUT,XMVE_TEL,GRAV_TEL,DAT_TEL,TIM_TEL,PROTYP_TEL,LATIT_TEL,
-     & LONGIT_TEL,KEEP_LONLAT_TEL)
+     & LONGIT_TEL,KEEP_LONLAT_TEL,KFROT,NDEF)
 !
 !***********************************************************************
 ! GAIA
@@ -85,6 +85,9 @@
       INTEGER,           INTENT(IN)    :: PROTYP_TEL
       DOUBLE PRECISION,  INTENT(IN)    :: LATIT_TEL,LONGIT_TEL
       LOGICAL,           INTENT(IN)    :: KEEP_LONLAT_TEL
+      INTEGER,           INTENT(IN)    :: KFROT
+      DOUBLE PRECISION,  INTENT(IN)    :: NDEF
+
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
       INTEGER                       :: I,K,IELEB,KP1,IVAR
@@ -765,7 +768,7 @@
      &              UETCAR,CF_TEL,KS_TEL,CODE,ICR,KSPRATIO,HOULE,
      &              GRAV,XMVE,XMVS0(1),VCE,KARMAN,ZERO,
      &              HMIN,HN,ACLADM,UNORM,UW,TW,NPOIN,KSCALC,IKS,
-     &              DELTAR, H_TEL)
+     &              DELTAR, H_TEL, KFROT,NDEF,CHESTRGA)
       IF(DEBUG.GT.0) WRITE(LU,*) 'END TOB'
 !
 !     INITIALISATION FOR TRANSPORT

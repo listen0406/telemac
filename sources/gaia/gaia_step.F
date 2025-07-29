@@ -8,7 +8,7 @@
      & CODE,U3D,V3D,T_TEL,VISC_TEL,DT_TEL,CHARR_TEL,SUSP_TEL,
      & XMVE_TEL,GRAV_TEL,
      & THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,
-     & YAGOUT,SURFROL_TEL,SURFDIS_TEL,API_ITER,GRCOMP)
+     & YAGOUT,SURFROL_TEL,SURFDIS_TEL,API_ITER,KFROT,NDEF,GRCOMP)
 !
 !***********************************************************************
 ! GAIA
@@ -106,6 +106,8 @@
       TYPE(BIEF_OBJ),    INTENT(IN)    :: SURFROL_TEL,SURFDIS_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: UW_TEL
       LOGICAL,           INTENT(IN)    :: YAGOUT
+      INTEGER,           INTENT(IN)    :: KFROT
+      DOUBLE PRECISION,  INTENT(IN)    :: NDEF
       INTEGER, OPTIONAL, INTENT(IN)    :: API_ITER,GRCOMP
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -124,7 +126,7 @@
      &  (H_TEL, U_TEL, V_TEL, CF_TEL, CHARR_TEL, CODE, DELTAR, DT_TEL,
      &   HW_TEL, KS_TEL, LISTCOUNT, LOOPCOUNT, TELNIT, SUSP_TEL,
      &   T_TEL, THETAW_TEL, TW_TEL, UETCAR, UW_TEL, ZF_TEL,
-     &   SURFROL_TEL,SURFDIS_TEL)
+     &   SURFROL_TEL,SURFDIS_TEL,KFROT,NDEF)
 !
 !       BEDLOAD COMPUTATION
 !

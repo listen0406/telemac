@@ -6,7 +6,7 @@
      &  KS,KSP, KSR,CF,FW,UETCAR,CF_TEL,KS_TEL,CODE,
      &  ICR, KSPRATIO, HOULE,GRAV,XMVE,XMVS, VCE, KARMAN,
      &  ZERO,HMIN,HN, ACLADM, UNORM,UW, TW, NPOIN,KSCALC,IKS,
-     &  DELTAR, H_TEL)
+     &  DELTAR, H_TEL, KFROT, NDEF, CHESTRGA)
 !
 !***********************************************************************
 ! GAIA
@@ -57,7 +57,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_GAIA, ONLY: NSAND, ES, LT, KS_T0
+      USE DECLARATIONS_GAIA, ONLY: NSAND, ES, LT, KS_T0, T1
       USE INTERFACE_GAIA, EX_TOB_GAIA=>TOB_GAIA
 !
       USE DECLARATIONS_SPECIAL
@@ -65,17 +65,16 @@
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,            INTENT(IN)  :: NPOIN,ICR, IKS
-      LOGICAL,            INTENT(IN)  :: KSCALC
+      INTEGER,            INTENT(IN)  :: NPOIN,ICR, IKS, KFROT,KSCALC
       LOGICAL,            INTENT(IN)  :: HOULE
       CHARACTER(LEN=24),  INTENT(IN)  :: CODE
       DOUBLE PRECISION,   INTENT(IN)  :: XMVE,XMVS, VCE,GRAV,KARMAN
-      DOUBLE PRECISION,   INTENT(IN)  :: ZERO,HMIN,KSPRATIO
+      DOUBLE PRECISION,   INTENT(IN)  :: ZERO,HMIN,KSPRATIO,NDEF
       TYPE(BIEF_OBJ), INTENT(IN)      :: UETCAR
       TYPE(BIEF_OBJ), INTENT(IN)      :: DELTAR
       TYPE(BIEF_OBJ), INTENT(IN)      :: HN,UNORM
       TYPE(BIEF_OBJ), INTENT(IN)      :: TW,UW
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: KS,KSP,KSR,KS_TEL
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: KS,KSP,KSR,KS_TEL,CHESTRGA
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: MU
       TYPE(BIEF_OBJ), INTENT(IN)      :: ACLADM
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: CF
@@ -115,7 +114,7 @@
         CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
         CALL OS('X=CY    ', X=KSR, Y=ACLADM, C=KSPRATIO)
 !
-        IF(KSCALC) THEN
+        IF(KSCALC.EQ.1) THEN
 !
 !     Saving the ks_tel at the first time step
           IF(LT.EQ.0) CALL OS('X=Y     ', X=KS_T0, Y=KS_TEL)
@@ -136,6 +135,14 @@
               KS_TEL%R(I) = KS_T0%R(I)
             ENDIF
           ENDDO
+          CALL OV('X=Y     ', X=T1%R, Y=CF%R, DIM1=CF%DIM1)
+!          
+        ELSEIF(KSCALC.EQ.2) THEN
+!     This allows for all friction law available; the resulting friction 
+!     coefficient is not communicated to Telemac
+          CALL FRICTION_CALC(1, CF%DIM1, KFROT, NDEF, VCE, GRAV,
+     &                   KARMAN, CHESTRGA, HN, HN, UNORM, T1)          
+!
         ELSE
 !
 !         here the total bed roughness is calculated as a function of friction coefficient
@@ -147,6 +154,7 @@
             KS%R(I)=CSTE*HN%R(I)*EXP(A)
             KS%R(I)=MAX(KS%R(I),KSP%R(I))
           ENDDO
+          CALL OV('X=Y     ', X=T1%R, Y=CF%R, DIM1=CF%DIM1)
 !
         ENDIF
       ELSE
@@ -173,7 +181,7 @@
         DO I=1,NPOIN
 ! TOB=0 IF H_TEL < HMIN  (NOT USE HN BECAUSE HN = HMIN IN THIS CASE)
           IF(H_TEL%R(I).GE.HMIN)THEN
-            TOB%R(I) = XMVE*0.5D0*CF%R(I)*UNORM%R(I)**2
+            TOB%R(I) = XMVE*0.5D0*T1%R(I)*UNORM%R(I)**2
           ELSE
             TOB%R(I) = 0.D0
           ENDIF

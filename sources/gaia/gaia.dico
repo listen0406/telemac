@@ -24,9 +24,9 @@
 /---SYSTEME-TELEMAC--------------------------------------GAIA-----------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 1-4,7-9,11-12,17-20,23-30,33-34,39-47,51-54,58-67,251 OUT OF  47
-/ REAL INDEX USED: 3-13,16-16,21-22,24-29,32-38,40-45,51-54,258-262 OUT OF  42
-/ LOGICAL INDEX USED: 1-3,5-11,15-16,18-18,22-22,25-27,29-32,34-34,59 OUT OF  23
+/ INTEGER INDEX USED: 1-4,7-9,11-12,17-20,23-30,33-34,39-48,51-54,58-67,251 OUT OF  47
+/ REAL INDEX USED: 3-13,16-16,21-22,24-30,32-38,40-45,51-54,258-262 OUT OF  42
+/ LOGICAL INDEX USED: 1-3,5-11,15-16,18-18,22-22,25, 27,29-32,34-34,59 OUT OF  23
 / STRING INDEX USED: 1-9,11-13,16-16,22-22,24-27,30-31,33-42,53-53,55-55,59-60,64-64,69-70,100 OUT OF  38
 /
 /-----------------------------------------------------------------------
@@ -2665,6 +2665,42 @@ AIDE1 =
 '1: Flat bed, 2: Rippled bed,
 3: Dunes and mega ripples (Method of Van Rijn)'
 /
+NOM = 'CALCUL DE LA RUGOSITE SEDIMENTAIRE'
+NOM1 = 'COMPUTE BED ROUGHNESS AT SEDIMENT SCALE'
+TYPE = INTEGER
+INDEX = 48
+TAILLE = 1
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'KSCALC'
+RUBRIQUE =
+'NON COHESIF';'FROTTEMENT';'AVANCE'
+RUBRIQUE1 =
+'NON COHESIVE';'FRICTION';'ADVANCED'
+NIVEAU = 1
+AIDE =
+'Calcul de la rugosite de Nikuradse a l''echelle du sediment
+- voir OPTION DU PREDICTEUR DE RUGOSITE -. Elle peut etre
+differente de la rugosite utilisee pour l''hydrodynamique
+dans les cas avec vagues ou avec une granulometrie variable en
+temps et en espace. Le frottement
+modifie pourra eventuellement etre envoye a Telemac mais ce n''est
+pas encore supporte.
+0: Pas de recalcul des coefficients de frottement
+1: Le coefficient de frottements est restransmis à Telemac et 
+utilisé pour l'hydrodynamique
+2: Le coefficient de frottements n'est pas restransmis à Telemac'
+AIDE1 =
+'Compute a bed roughness at the sediment scale - see
+BED ROUGHNESS PREDICTOR OPTION -. It can be different from
+the hydrodynamics roughness due to the action of waves or to
+a space-time varying grain size distribution. This roughness
+could be sent to Telemac but it is not supported yet.
+0: No recomputation of friction coefficients
+1: The friction coefficient is communicated to Telemac and 
+used in the hydrodynamical computations
+2: The friction coefficient is not communicated to Telemac'
+/
 ////////////////////////////////////////////////////////////////////////
 ///// 14.3-AUTOMATIC DIFFERENTIATION
 ////////////////////////////////////////////////////////////////////////
@@ -3572,40 +3608,6 @@ AIDE1 =
 'Specifies the value of the beta coefficient used in the Koch
 and Flokstra slope effect formulation.'
 /
-/////////////////////////////////////////////////////////////////////////
-//// 20-SEDIMENT TRANSPORT
-/////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////////////////////////////////////////
-////// 20.1-NONEQUILIBRIUM BED LOAD
-/////////////////////////////////////////////////////////////////////////
-NOM = 'CALCUL DE LA RUGOSITE SEDIMENTAIRE'
-NOM1 = 'COMPUTE BED ROUGHNESS AT SEDIMENT SCALE'
-TYPE = LOGICAL
-INDEX = 26
-TAILLE = 0
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = 'KSCALC'
-RUBRIQUE =
-'NON COHESIF';'FROTTEMENT';'AVANCE'
-RUBRIQUE1 =
-'NON COHESIVE';'FRICTION';'ADVANCED'
-NIVEAU = 1
-AIDE =
-'Calcul de la rugosite de Nikuradse a l''echelle du sediment
-- voir OPTION DU PREDICTEUR DE RUGOSITE -. Elle peut etre
-differente de la rugosite utilisee pour l''hydrodynamique
-dans les cas avec vagues ou avec une granulometrie variable en
-temps et en espace. Le frottement
-modifie pourra eventuellement etre envoye a Telemac mais ce n''est
-pas encore supporte.'
-AIDE1 =
-'Compute a bed roughness at the sediment scale - see
-BED ROUGHNESS PREDICTOR OPTION -. It can be different from
-the hydrodynamics roughness due to the action of waves or to
-a space-time varying grain size distribution. This roughness
-could be sent to Telemac but it is not supported yet.'
-/
 ////////////////////////////////////////////////////////////////////////
 /// 21-SEDIMENTOLOGY
 ////////////////////////////////////////////////////////////////////////
@@ -3797,6 +3799,23 @@ AIDE =
 'Coefficient b de la formule de Bijker'
 AIDE1 =
 'b value for the Bijker formula'
+/
+NOM = 'PARAMETRE LOI DE FROTTEMENT GAIA'
+NOM1 = 'FRICTION PARAMETER GAIA'
+TYPE = REAL
+INDEX = 30
+TAILLE = 1
+DEFAUT = 0.02
+DEFAUT1 = 0.02
+MNEMO = 'FFONGA'
+NIVEAU = 2
+AIDE =
+'Parametre pour coefficient de frottement
+de Gaia
+law'
+AIDE1 =
+'Parameter for independant Gaia friction
+law'
 /
 NOM = 'MPM COEFFICIENT'
 NOM1 = 'MPM COEFFICIENT'
