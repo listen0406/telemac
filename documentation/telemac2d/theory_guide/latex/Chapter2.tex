@@ -1,0 +1,120 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+%TODO
+WIP
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Discretization of the fluid domain}
+%TODO
+WIP
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Generic problem and basics of numerical methods}
+%TODO
+WIP
+
+General problem:
+\begin{equation}
+\dfrac{\partial \vec{W} }{\partial t} + \nabla . \vec{F} = \vec{S}
+\end{equation}
+
+\subsection{VF}
+
+Divergence theorem:
+\begin{equation}
+\int_{\Omega} (\nabla . \vec{F}) d\Omega =
+ \int_{\partial\Omega} \vec{F}.\vec{n} d\Gamma
+\end{equation}
+
+Integral form:
+\begin{equation}
+\int_{\Omega} \dfrac{\partial \vec{W} }{\partial t}  d\Omega
++ \int_{\Omega} (\nabla . \vec{F})   d\Omega 
+= \int_{\Omega} \vec{S}   d\Omega
+\end{equation}
+
+Final form
+\begin{equation}
+\int_{\Omega} \dfrac{\partial \vec{W} }{\partial t}d\Omega
++ \int_{\partial\Omega} \vec{F}.\vec{n} d\Gamma = 
+ \int_{\Omega} \vec{S}  d\Omega
+\end{equation}
+
+\subsection{EF}
+
+Integral form:
+\begin{equation}
+\int_{\Omega} \dfrac{\partial \vec{W} }{\partial t} \varphi d\Omega
++ \int_{\Omega} (\nabla . \vec{F}) \varphi  d\Omega 
+= \int_{\Omega} \vec{S} \varphi  d\Omega
+\end{equation}
+
+Green-Lagrange formula
+\begin{equation}
+\int_{\Omega} (\nabla . \vec{F}) \varphi  d\Omega =
+-\int_{\Omega} \vec{F}. \nabla \varphi d\Omega  + 
+ \int_{\partial\Omega} \vec{F}.\vec{n} \varphi d\Gamma
+\end{equation}
+
+Weak formulation
+\begin{equation}
+\int_{\Omega} \dfrac{\partial \vec{W} }{\partial t} \varphi d\Omega
+-\int_{\Omega} \vec{F}. \nabla \varphi d\Omega  + 
+ \int_{\partial\Omega} \vec{F}.\vec{n} \varphi d\Gamma
+= \int_{\Omega} \vec{S} \varphi  d\Omega
+\end{equation}
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\subsection{The finite volume method}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\subsection{The finite element method}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\subsection{Bridges between methods}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\section{Numerical options in \telemac{2D}}
+%% TODO
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\subsection{Brief history of the numerical methods of \telemac{2D}}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\subsection{Two main kernels, but a mix of methods in each one}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\subsection{Main ideas behind the finite elements kernel}
+%% TODO
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\subsection{Main ideas behind the finite volumes kernel}
+%% TODO
+
+
+%Both kernel are aiming to get the best of both worlds in terms of precision and stability,
+%so choosing between both is a matter of taste.
+%The finite volume kernel is generally more appropriate for application with 
+%steep slopes and dry fronts.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\section{Advised setup for each kernel} %TODO : for user guide preferably
+
+

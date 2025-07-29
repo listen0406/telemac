@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+TELEMAC-2D: first version of theory guide
+
 TELEMAC-2D/3D: Simplified methodology of setting up civil works (also called
 obstacles) added to both TELEMAC-2D and TELEMAC-3D.
 
