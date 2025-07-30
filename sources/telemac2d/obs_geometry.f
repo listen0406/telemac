@@ -2706,7 +2706,7 @@
       TYPE(OBJ_VARIABLES), INTENT(INOUT) :: VAR
       TYPE(BIEF_OBJ), INTENT(IN)    :: SURF
       TYPE(BIEF_MESH), INTENT(IN)   :: MESH
-      INTEGER, INTENT(IN) :: NPLAN,NTRAC,OPTOBS(NTRAC)
+      INTEGER, INTENT(IN) :: NPLAN,NTRAC,OPTOBS(*)
       LOGICAL, INTENT(IN) :: ISCROSS,SPHERI
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

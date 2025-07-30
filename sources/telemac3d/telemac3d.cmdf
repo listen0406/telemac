@@ -827,6 +827,7 @@ files: declarations_special.F
 path: <root>|sources|telemac2d
 files: friction_def.f
   declarations_telemac2d.f
+  interface_swmm.f
   obs_geometry.f
   obs_pond.f
   obs_breach.f
@@ -835,6 +836,7 @@ files: friction_def.f
   obs_ctrlloc.f
   obs_culvert.f
   obs_sluice.f
+  obs_swmm.f
   obs_turbine.f
   obs_weir.f
   obs_controls.f
@@ -873,6 +875,7 @@ files: friction_def.f
   lecbus.f
   grad_zconv.f
   point_obstacle.f
+  point_swmm.f
   thomps.f
   astro.f
   marast.f

@@ -469,6 +469,12 @@
           T2DCO1=I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DCO2') THEN
           T2DCO2=I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DSWI') THEN   ! SWMM
+          T2DSWI = I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DSWO') THEN   ! SWMM
+          T2DSWO = I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DSWR') THEN   ! SWMM
+          T2DSWR = I
 !
         ENDIF
       ENDDO
@@ -2126,6 +2132,14 @@
       INTERPM = MOTINT(ADRESS(1,122))
 !
 !    ===========================================================
+!     SWMM STEERING FILE
+      T2D_FILES(T2DSWI)%NAME = MOTCAR( ADRESS(4,44) )
+!     SWMM RESULT FILE
+      T2D_FILES(T2DSWO)%NAME = MOTCAR( ADRESS(4,45) )
+!     SWMM REPORTING FILE
+      T2D_FILES(T2DSWR)%NAME = MOTCAR( ADRESS(4,46) )
+!
+!    ===========================================================
 !
 !     NAMES OF PRIVATE VARIABLES
       N_NAMES_PRIV = MIN(4,DIMEN(4,98))
@@ -3515,6 +3529,35 @@
      &           // 'WITH WAQTEL I.E. WIND VELOCITIES + OTHER METEO '
      &           // 'DATA. YOU CANNOT RUN WITH ONLY WIND VELOCITIES '
      &           // 'IN THE ASCII ATMOSPHERIC DATA FILE'
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     FURTHER CHECKING COHERENCE IN SWMM SETUP
+!
+      IF( INCLUS(COUPLING,'SWMM') ) THEN
+!
+        IF( T2D_FILES(T2DSWI)%NAME(1:1).EQ.' ' ) THEN
+          WRITE(LU,*) ' '
+          WRITE(LU,*) 'I FOUND AN INCONSISTENCY IN YOUR SWMM SETUP:'
+          WRITE(LU,*) 'YOU ARE COUPLING WITH SWMM, YET NOT PROVIDING'
+          WRITE(LU,*) 'A SWMM STEERING FILE.'
+          WRITE(LU,*) 'I NEED AN INP FILE TO COUPLE TELEMAC AND SWMM.'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+!
+        IF( ( T2D_FILES(T2DSWO)%NAME(1:1).EQ.' ' ).OR.
+     &      ( T2D_FILES(T2DSWR)%NAME(1:1).EQ.' ' ) ) THEN
+          WRITE(LU,*) ' '
+          WRITE(LU,*) 'I FOUND AN INCONSISTENCY IN YOUR SWMM SETUP:'
+          WRITE(LU,*) 'YOU ARE COUPLING WITH SWMM, YET NOT PROVIDING'
+          WRITE(LU,*) 'A SWMM REPORT OR RESULT FILE.'
+          WRITE(LU,*) 'I NEED RPT/OUT FILES TO COUPLE TELEMAC AND SWMM.'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+!
       ENDIF
 !
 !-----------------------------------------------------------------------

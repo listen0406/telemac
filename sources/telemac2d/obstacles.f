@@ -64,6 +64,10 @@
       USE OBS_TURBINE
       USE OBS_CULVERT
       USE OBS_CTRLLOC
+#if defined HAVE_SWMM
+      USE INTERFACE_SWMM
+#endif
+      USE OBS_SWMM
 !
       IMPLICIT NONE
 !
@@ -85,7 +89,7 @@
                         SUBROUTINE SET_OBS_VARIABLE
 !                       ***************************
 !
-     &( H,U,V,T,Z,M )
+     &( DT,H,U,V,T,Z,M )
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -116,11 +120,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      DOUBLE PRECISION, INTENT(IN)  :: DT
       TYPE(BIEF_OBJ), INTENT(IN)    :: H,Z,U,V,T,M
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER J
+      DOUBLE PRECISION ET
 !
 !-----------------------------------------------------------------------
 !
@@ -133,7 +139,22 @@
         ENDDO
       ENDIF
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      IF(N_CTRLJCTS.GT.0) THEN
+        DO J=1,N_CTRLJCTS
+          IF(OBS_SWM(J)%GEO%CTRLS%PC.GT.0) THEN
+            CALL SET_OBJ_VARIABLE(OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
+     &        H,U,V,T,Z,M  )
+          ENDIF
+        ENDDO
+#if defined HAVE_SWMM
+        IF(IPID.EQ.0 .OR. NCSIZE.LE.1) THEN
+          CALL SET_TIMESTEPS(DT)
+          CALL SWMM_STEP(ET)
+        ENDIF
+#endif
+      ENDIF
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     STORAGE PONDS ARE SET THROUGH GET_PND_VARIABLE
 !
@@ -245,7 +266,7 @@
 !
       TYPE(BIEF_OBJ), INTENT(IN)  :: SURF
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
-      INTEGER, INTENT(IN) :: NPLAN,NTRAC,OPTOBS(NTRAC)
+      INTEGER, INTENT(IN) :: NPLAN,NTRAC,OPTOBS(*)
       LOGICAL, INTENT(IN) :: SPHERI
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -468,8 +489,6 @@
 !        NO EXCHANGES COMPUTED THROUGH CLOSURES
 !      ENDIF
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
 !     STAND ALONE LOCATIONS
 !
       IF(N_CTRLLOCS.GT.0) THEN
@@ -497,7 +516,36 @@
         ENDDO
       ENDIF
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      IF(N_CTRLJCTS.GT.0) THEN
+        DO J=1,N_CTRLJCTS
+!
+          IF(OBS_SWM(J)%GEO%CTRLS%PC.GT.0) THEN
+            CALL SET_OBJ_PROPERTY(OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
+     &        SURF,MESH,NPLAN,NTRAC,OPTOBS,.FALSE.,SPHERI)
+          ENDIF
+!
+          IP(1) = OBS_SWM(J)%GEO%PONDID(1)
+          IF(IP(1).GT.0) THEN
+            OBS_SWM(J)%NPOND = OBS_PND(IP(1))%NAME
+          ELSEIF(IP(1).EQ.-1) THEN
+            DO I=1,N_PONDS
+              IF( OBS_SWM(J)%NPOND.EQ.OBS_PND(I)%NAME ) IP(1) = I
+            ENDDO
+            IF(IP(1).LT.0) THEN
+              WRITE(LU,*) '/!\ ERROR IN SUBROUTINE SET_OBS_PROPERTY'
+              WRITE(LU,*) '    ',OBS_SWM(J)%GEO%NAME
+              WRITE(LU,*) '    SEEMS TO BE CONNECTED TO ONE POND'
+              WRITE(LU,*) '    BUT I COULD NOT FIND IT AT ALL'
+              CALL PLANTE(1)
+              STOP
+            ENDIF
+            OBS_SWM(J)%GEO%PONDID(1) = IP(1)
+          ENDIF
+!
+        ENDDO
+      ENDIF
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     THROUGH PIPELINES
 !
@@ -865,6 +913,18 @@
         ENDDO
       ENDIF
 !
+      IF(N_CTRLJCTS.GT.0) THEN
+        IF(ENTET) THEN
+          WRITE(LU,*) "     SWMM NETWORK (CTRLJCTS) :"
+        ENDIF
+        DO J=1,N_CTRLJCTS
+          IF(OBS_SWM(J)%GEO%CTRLS%PD) THEN
+            CALL GET_SWM_FLOWSRCE( OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
+     &        SMH%R,FU%R,FV%R,SUMQ,GRAV,AT,LT,DT,NPOIN,ENTET )
+          ENDIF
+        ENDDO
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
       RETURN
@@ -1215,8 +1275,9 @@
 !
       INTEGER I,J,K0,K1,K2,K3,K4
       INTEGER I_BRC,I_SLU,I_WEI,I_BDG,I_CLS,I_TBA,I_CTR,I_PND,I_CVT,
-     &        I_BPS,I_TBI
+     &        I_BPS,I_TBI,I_SWM
       CHARACTER(LEN=2500) :: STRING,FIELDS
+      CHARACTER(LEN=32) :: NAME
 !
 !-----------------------------------------------------------------------
 !
@@ -1232,6 +1293,8 @@
 !
 !     CONTROL LOCATIONS
       I_CTR = 0
+!     SPECIAL JUNCTIONS
+      I_SWM = 0
 !     STORAGE PONDS
       I_PND = 0
 !
@@ -1305,6 +1368,22 @@
       ELSEIF(STRING(K1:K1+27).EQ.'NUMBER OF CONTROL LOCATIONS') THEN
         READ(STRING(K3:K4),*) N_CTRLLOCS
         ALLOCATE( OBS_CTR(N_CTRLLOCS) )
+!     __________________________________________________________________
+!     READ NUMBER OF SPECIAL JUNCTIONS FOR MEMORY ALLOCATION
+!
+      ELSEIF(STRING(K1:K1+27).EQ.'NUMBER OF SPECIAL JUNCTIONS') THEN
+        READ(STRING(K3:K4),*) I_SWM
+        IF(I_SWM.GT.N_CTRLJCTS) THEN
+          WRITE(LU,*) '/!\ NUMBER OF SPECIAL JUNCTIONS GREATER THAN'
+          WRITE(LU,*) '    THE NUMBER FOUND IN YOUR SWMM IMPUT FILE.'
+          WRITE(LU,*) '    PLEASE UPDATE YOUR CONTROL FILE.'
+          CALL PLANTE(1)
+        ENDIF
+        IF(I_SWM.EQ.1) THEN
+          WRITE(LU,*) ' ONE OF WHICH IS CONSIDERED SPECIAL'
+        ELSE
+          WRITE(LU,*) I_SWM,' OF WHICH ARE CONSIDERED SPECIALS'
+        ENDIF
 !     __________________________________________________________________
 !     READ NUMBER OF STORAGE PONDS FOR MEMORY ALLOCATION
 !
@@ -1464,6 +1543,16 @@
           OBS_CTR(I_CTR)%GEO%NAME(1:) = FIELDS(K3:K4)
 !         READ SPECIFIC PARAMETERS FOR THIS OBSTACLE
           CALL READ_FIC_CTR_SETTINGS(IFIC,I_CTR)
+!
+        ELSEIF(STRING(K1+12:K2).EQ.'SPECIAL JUNCTION') THEN
+          IF(IPID.EQ.0 .OR. NCSIZE.LE.1) THEN
+            NAME = '                                '
+            NAME(1:) = FIELDS(K3:K4)
+            I_SWM = FIND_IN_SWMM_NAMES(NAME(1:32))
+          ENDIF
+          I_SWM = P_MAX(I_SWM)
+!         READ SPECIFIC PARAMETERS FOR THIS JUNCTION
+          CALL READ_FIC_SWM_SETTINGS(IFIC,I_SWM)
 !
         ELSEIF(STRING(K1+12:K2).EQ.'POND') THEN
           IF(N_PONDS.EQ.0 .OR. I_PND.GT.N_PONDS) GOTO 501
@@ -1736,6 +1825,15 @@
           CALL SET_CTR_LOCATION(OBS_CTR(J)%GEO,MESH,MESH%IKLE%I,
      &                          MESH%NELMAX)
           CALL SET_CTR_SURROUND(OBS_CTR(J)%GEO,MESH)
+        ENDDO
+      ENDIF
+!
+      IF(N_CTRLJCTS.GT.0) THEN
+        DO J=1,N_CTRLJCTS
+          IF(.NOT.OBS_SWM(J)%GEO%CTRLS%PD) CYCLE
+          CALL SET_CTR_LOCATION(OBS_SWM(J)%GEO,MESH,MESH%IKLE%I,
+     &                          MESH%NELMAX)
+          CALL SET_CTR_SURROUND(OBS_SWM(J)%GEO,MESH)
         ENDDO
       ENDIF
 !
