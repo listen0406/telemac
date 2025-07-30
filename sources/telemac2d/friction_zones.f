@@ -20,8 +20,8 @@
 !! @param[in,out] CF         ADIMENSIONAL FRICTION COEFFICIENT
 !! @param[in,out] CFBOR      ADIMENSIONAL FRICTION COEFFICIENT ON BOUNDARIES
       SUBROUTINE FRICTION_ZONES
-     &(MESH, H, U, V, CHESTR, CHBORD, NKFROT, NDEFMA,
-     & KFRO_B, NDEF_B, LISRUG, VEGETATION, VK,
+     &(MESH, H, U, V, CHESTR, CHBORD, NKFROT,
+     & KFRO_B, LISRUG, VEGETATION, VK,
      & KARMAN, GRAV, T1, T2, CF, CFBOR)
 !
       USE BIEF
@@ -39,8 +39,7 @@
       TYPE(BIEF_OBJ),     INTENT(IN)    :: CHESTR
       TYPE(BIEF_OBJ),     INTENT(IN)    :: CHBORD
       TYPE(BIEF_OBJ),     INTENT(IN)    :: NKFROT
-      TYPE(BIEF_OBJ),     INTENT(IN)    :: NDEFMA
-      TYPE(BIEF_OBJ),     INTENT(IN)    :: KFRO_B, NDEF_B
+      TYPE(BIEF_OBJ),     INTENT(IN)    :: KFRO_B
       INTEGER,            INTENT(IN)    :: LISRUG
       LOGICAL,            INTENT(IN)    :: VEGETATION
       DOUBLE PRECISION,   INTENT(IN)    :: VK, KARMAN, GRAV
@@ -94,7 +93,7 @@
         ! FRICTION COEFFICIENT FOR THE BOTTOM
         ! -----------------------------------
         CALL FRICTION_CALC
-     &       (I, I, NKFROT%I(I), NDEFMA%R(I), VK, GRAV,
+     &       (I, I, NKFROT%I(I), VK, GRAV,
      &        KARMAN, CHESTR, T1, T1, T2, CF)
 !
 ! FRICTION COEFFICIENT FOR VEGETATION
@@ -210,7 +209,7 @@
           T1%R(J)=MAX(MINH,H%R(I))
 !         BOTTOM FRICTION CALCULATION
           CALL FRICTION_CALC
-     &         (J,J,KFRO_B%I(J),NDEF_B%R(J),VK,GRAV,KARMAN,
+     &         (J,J,KFRO_B%I(J),VK,GRAV,KARMAN,
      &          CHBORD,MESH%DISBOR,T1,T2,CFBOR)
         ENDDO
 !
