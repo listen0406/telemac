@@ -422,6 +422,7 @@
       BIJK        = MOTREA( ADRESS(2, 27) )
       D90         = MOTREA( ADRESS(2, 28) )
       SPINUP_TIME = MOTREA( ADRESS(2, 54) )
+      FFONGA      = MOTREA( ADRESS(2, 30) )
 !
 !     COHESIVE SEDIMENT
 !     +++++++++++++++++

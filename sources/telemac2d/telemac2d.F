@@ -1326,7 +1326,7 @@
      &         U,V,AT,VISC,DT,GAIA_CHARR,SUSP1,
      &         ROEAU,GRAV,
      &         DIRMOY,HM0,TPR5,ORBVEL,LEO,
-     &         SURFROL,SURFDIS,KFROT,CHESTRGA,
+     &         SURFROL,SURFDIS,KFROT,
      &         GRCOMP=COMPLEO)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, SUSPENSION'
 !
@@ -1339,7 +1339,7 @@
      &         U,V,AT,VISC,DT,GAIA_CHARR,SUSP1,
      &         ROEAU,GRAV,
      &         DIRMOY,HM0,TPR5,ORBVEL,LEO,
-     &         SURFROL,SURFDIS,KFROT,CHESTRGA,
+     &         SURFROL,SURFDIS,KFROT,
      &         GRCOMP=COMPLEO)
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, BEDLOAD'
@@ -1544,7 +1544,7 @@
      &       U,V,AT,VISC,DT,GAIA_CHARR,SUSP1,
      &       ROEAU,GRAV,
      &       DIRMOY,HM0,TPR5,ORBVEL,LEO,
-     &       SURFROL,SURFDIS,KFROT,CHESTRGA,
+     &       SURFROL,SURFDIS,KFROT,
      &       GRCOMP=COMPLEO)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA, STEP 2'
 !

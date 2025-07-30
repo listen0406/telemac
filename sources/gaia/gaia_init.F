@@ -6,7 +6,7 @@
      & DELTAR,CF_TEL,KS_TEL,CODE,U3D,V3D,T_TEL,DT_TEL,CHARR_TEL,
      & SUSP_TEL,THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,SURFROL_TEL,SURFDIS_TEL,
      & YAGOUT,XMVE_TEL,GRAV_TEL,DAT_TEL,TIM_TEL,PROTYP_TEL,LATIT_TEL,
-     & LONGIT_TEL,KEEP_LONLAT_TEL,KFROT,CHESTRGA)
+     & LONGIT_TEL,KEEP_LONLAT_TEL,KFROT)
 !
 !***********************************************************************
 ! GAIA
@@ -26,7 +26,6 @@
 !>@param[in]     DELTAR    Relative density = (rho-rho0)/rho0 sent by telemac-3d
 !>@param[in,out] CF_TEL    Quadratic friction coefficient from telemac
 !>@param[in]     KFROT      Friction law index
-!>@param[in]     CHESTRGA   Array of friction law parameters
 !>@param[in,out] KS_TEL    Bed roughness sent to telemac
 !>@param[in]     CODE      Name of calling programme (telemac2d or 3d)
 !>@param[in]     U3D       3D velocity sent by telemac 3d (u)
@@ -75,7 +74,7 @@
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: ZF_TEL,UETCAR,KS_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: DELTAR
       TYPE(BIEF_OBJ),    INTENT(IN)    :: U3D,V3D
-      TYPE(BIEF_OBJ),    INTENT(INOUT) :: CF_TEL,CHESTRGA
+      TYPE(BIEF_OBJ),    INTENT(INOUT) :: CF_TEL
       DOUBLE PRECISION,  INTENT(IN)    :: T_TEL,XMVE_TEL,GRAV_TEL
       LOGICAL,           INTENT(INOUT) :: CHARR_TEL,SUSP_TEL
       DOUBLE PRECISION,  INTENT(IN)    :: DT_TEL
@@ -838,6 +837,9 @@
 !
       WRITE(LU,*) 'GAIA COUPLED WITH: ',CODE
 !
+      IF(DEBUG.GT.0) WRITE(LU,*) 'INITIALIZING GAIA FRICTION COEFF'
+        CALL OS('X=C     ', X=CHESTRGA, C=FFONGA)
+      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA FRICTION COEFF'
 !------------------------------------------------------------------
 !
 ! ADJOINTWARE: ALGORITHMIC DIFFERENTIATION

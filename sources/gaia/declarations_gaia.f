@@ -206,6 +206,10 @@
 !
       TYPE(BIEF_OBJ), TARGET :: MSKTMP
 !
+!>    FRICTION COEFFICIENT FOR GAIA, IN TERMS OF STRICKLER, CHEZY, ETC
+!
+      TYPE(BIEF_OBJ) :: CHESTRGA
+!
 !>    Working arrays
 !
       TYPE(BIEF_OBJ), TARGET :: W1
@@ -1407,7 +1411,10 @@
 !>    Time after which bed updating becomes active
 !
       DOUBLE PRECISION :: SPINUP_TIME
-
+!
+!>    Enforced value for CHESTRGA
+!
+      DOUBLE PRECISION :: FFONGA
 !
 !-----------------------------------------------------------------------
 !
