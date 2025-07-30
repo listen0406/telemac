@@ -4,7 +4,7 @@
      &(H_TEL, U_TEL, V_TEL, CF_TEL, CHARR_TEL, CODE, DELTAR, DT_TEL,
      & HW_TEL, KS_TEL, LISTCOUNT, LOOPCOUNT, TELNIT, SUSP_TEL,
      & T_TEL, THETAW_TEL, TW_TEL, UETCAR, UW_TEL, ZF_TEL,
-     & SURFROL_TEL,SURFDIS_TEL)
+     & SURFROL_TEL,SURFDIS_TEL,CHESTRGA, KFROT)
 !
 !***********************************************************************
 ! GAIA
@@ -17,9 +17,11 @@
 !>@param  [in]      U_TEL      U VELOCITY FROM TELEMAC
 !>@param  [in,out]  CF_TEL     QUADRATIC FRICTION COEFFICIENT FROM TELEMAC
 !>@param  [in,out]  CHARR_TEL  LOGICAL, BED LOAD OR NOT: Sent to TELEMAC-2D
+!>@param  [in]      CHESTRGA   Array of friction law parameters
 !>@param  [in]      CODE       NAME OF CALLING PROGRAMME (TELEMAC2D OR 3D)
 !>@param  [in]      DT_TEL     TIME STEP FROM TELEMAC
 !>@param  [in]      HW_TEL     SIGNIFICANT WAVE HEIGHT
+!>@param  [in]      KFROT      Friction law index
 !>@param  [in,out]  KS_TEL     BED ROUGHNESS SENT TO TELEMAC
 !>@param  [in]      LISTCOUNT  PERIODE DE SORTIE LISTING
 !>@param  [in]      LOOPCOUNT  NUMERO DE L'ITERATION
@@ -54,13 +56,13 @@
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,           INTENT(IN)    :: LOOPCOUNT
+      INTEGER,           INTENT(IN)    :: LOOPCOUNT, KFROT
       INTEGER,           INTENT(IN)    :: LISTCOUNT,TELNIT
       CHARACTER(LEN=24), INTENT(IN)    :: CODE
       TYPE(BIEF_OBJ),    INTENT(IN)    :: U_TEL,V_TEL,H_TEL
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: ZF_TEL,UETCAR,KS_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: DELTAR
-      TYPE(BIEF_OBJ),    INTENT(INOUT) :: CF_TEL
+      TYPE(BIEF_OBJ),    INTENT(INOUT) :: CF_TEL, CHESTRGA
       DOUBLE PRECISION,  INTENT(IN)    :: T_TEL
       LOGICAL,           INTENT(INOUT) :: CHARR_TEL,SUSP_TEL
       DOUBLE PRECISION,  INTENT(IN)    :: DT_TEL
@@ -286,7 +288,7 @@
      & ICR, KSPRATIO,HOULE,
      & GRAV,XMVE,  XMVS0(1), VCE, KARMAN,ZERO,
      & HMIN,HN, ACLADM, UNORM,UW, TW, NPOIN,KSCALC,IKS,
-     & DELTAR, H_TEL)
+     & DELTAR, H_TELF,KFROT,CHESTRGA,MESH)
 !
 !     REFERENCE ELEVATION COMPUTATION
 !

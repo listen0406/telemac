@@ -6,7 +6,7 @@
      &  KS,KSP, KSR,CF,FW,UETCAR,CF_TEL,KS_TEL,CODE,
      &  ICR, KSPRATIO, HOULE,GRAV,XMVE,XMVS, VCE, KARMAN,
      &  ZERO,HMIN,HN, ACLADM, UNORM,UW, TW, NPOIN,KSCALC,IKS,
-     &  DELTAR, H_TEL)
+     &  DELTAR, H_TEL,KFROT,CHESTRGA,MESH)
 !
 !***********************************************************************
 ! GAIA
@@ -18,6 +18,7 @@
 !>@param[in]     ACLADM     Mean diameter of active layer
 !>@param[in,out] CF         Quadratic friction coefficient
 !>@param[in]     CF_TEL     Quadratic friction coefficient (coupled t2d)
+!>@param[in]     CHESTRGA   Array of friction law parameters
 !>@param[in]     CODE       Calling program in coupling
 !>@param[in]     DELTAR     Relative density = (rho-rho0)/rho0 (from t3d)
 !>@param[in,out] FW         Quadratic friction coefficient (wave)
@@ -32,6 +33,7 @@
 !!                          Icr=2: ripple roughness use ksr, ksr
 !>@param[in]     IKS        Bed roughness predictor option
 !>@param[in]     KARMAN     Von karman constant
+!>@param[in]     KFROT      Friction law index
 !>@param[in,out] KS         Total bed roughness
 !>@param[in,out] KSP        Bed skin roughness
 !>@param[in]     KSPRATIO   Ratio between skin bed roughness and grain diameter
@@ -65,7 +67,7 @@
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,            INTENT(IN)  :: NPOIN,ICR, IKS
+      INTEGER,            INTENT(IN)  :: NPOIN,ICR, IKS,KFROT
       LOGICAL,            INTENT(IN)  :: KSCALC
       LOGICAL,            INTENT(IN)  :: HOULE
       CHARACTER(LEN=24),  INTENT(IN)  :: CODE
@@ -75,7 +77,7 @@
       TYPE(BIEF_OBJ), INTENT(IN)      :: DELTAR
       TYPE(BIEF_OBJ), INTENT(IN)      :: HN,UNORM
       TYPE(BIEF_OBJ), INTENT(IN)      :: TW,UW
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: KS,KSP,KSR,KS_TEL
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: KS,KSP,KSR,KS_TEL,CHESTRGA
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: MU
       TYPE(BIEF_OBJ), INTENT(IN)      :: ACLADM
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: CF
@@ -85,6 +87,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: TOBCW_MEAN,TOBCW_MAX
       TYPE(BIEF_OBJ), INTENT(IN)      :: CF_TEL
       TYPE(BIEF_OBJ), INTENT(IN)      :: H_TEL
+      TYPE(BIEF_MESH), INTENT(IN)     :: MESH
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

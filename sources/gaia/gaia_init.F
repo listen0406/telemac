@@ -6,7 +6,7 @@
      & DELTAR,CF_TEL,KS_TEL,CODE,U3D,V3D,T_TEL,DT_TEL,CHARR_TEL,
      & SUSP_TEL,THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,SURFROL_TEL,SURFDIS_TEL,
      & YAGOUT,XMVE_TEL,GRAV_TEL,DAT_TEL,TIM_TEL,PROTYP_TEL,LATIT_TEL,
-     & LONGIT_TEL,KEEP_LONLAT_TEL)
+     & LONGIT_TEL,KEEP_LONLAT_TEL,KFROT,CHESTRGA)
 !
 !***********************************************************************
 ! GAIA
@@ -25,6 +25,8 @@
 !>@param[in,out] UETCAR    Square of the friction velocity (coupling with tel 3d)
 !>@param[in]     DELTAR    Relative density = (rho-rho0)/rho0 sent by telemac-3d
 !>@param[in,out] CF_TEL    Quadratic friction coefficient from telemac
+!>@param[in]     KFROT      Friction law index
+!>@param[in]     CHESTRGA   Array of friction law parameters
 !>@param[in,out] KS_TEL    Bed roughness sent to telemac
 !>@param[in]     CODE      Name of calling programme (telemac2d or 3d)
 !>@param[in]     U3D       3D velocity sent by telemac 3d (u)
@@ -66,14 +68,14 @@
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,           INTENT(IN)    :: GRAFCOUNT,LISTCOUNT
+      INTEGER,           INTENT(IN)    :: GRAFCOUNT,LISTCOUNT,KFROT
       INTEGER,           INTENT(IN)    :: TELNIT
       CHARACTER(LEN=24),  INTENT(IN)   :: CODE
       TYPE(BIEF_OBJ),    INTENT(IN)    :: U_TEL,V_TEL,H_TEL
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: ZF_TEL,UETCAR,KS_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: DELTAR
       TYPE(BIEF_OBJ),    INTENT(IN)    :: U3D,V3D
-      TYPE(BIEF_OBJ),    INTENT(INOUT) :: CF_TEL
+      TYPE(BIEF_OBJ),    INTENT(INOUT) :: CF_TEL,CHESTRGA
       DOUBLE PRECISION,  INTENT(IN)    :: T_TEL,XMVE_TEL,GRAV_TEL
       LOGICAL,           INTENT(INOUT) :: CHARR_TEL,SUSP_TEL
       DOUBLE PRECISION,  INTENT(IN)    :: DT_TEL
@@ -765,7 +767,7 @@
      &              UETCAR,CF_TEL,KS_TEL,CODE,ICR,KSPRATIO,HOULE,
      &              GRAV,XMVE,XMVS0(1),VCE,KARMAN,ZERO,
      &              HMIN,HN,ACLADM,UNORM,UW,TW,NPOIN,KSCALC,IKS,
-     &              DELTAR, H_TEL)
+     &              DELTAR, H_TEL,KFROT,CHESTRGA,MESH)
       IF(DEBUG.GT.0) WRITE(LU,*) 'END TOB'
 !
 !     INITIALISATION FOR TRANSPORT
