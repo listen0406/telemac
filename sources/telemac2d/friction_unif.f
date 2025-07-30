@@ -3,7 +3,7 @@
 !                   ************************
 !
      &(MESH,H,U,V,CHESTR,KFROT,KFROTL,LISRUG,VEGETATION,
-     & NDEF,VK,KARMAN,GRAV,T1,T2,CHBORD,CF,CFBOR,FRICOU,NPOIN,ORBVEL)
+     & VK,KARMAN,GRAV,T1,T2,CHBORD,CF,CFBOR,FRICOU,NPOIN,ORBVEL)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P2
@@ -58,7 +58,6 @@
 !| KFROT          |-->| LAW OF BOTTOM FRICTION
 !| LISRUG         |-->| TURBULENCE REGIME (1: SMOOTH 2: ROUGH)
 !| MESH           |-->| MESH STRUCTURE
-!| NDEF           |-->| DEFAULT'S MANNING
 !| NPOIN          |-->| NUMBER OF NODES
 !| ORBVEL         |-->| WAVE ORBITAL VELOCITY
 !| T1             |<->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
@@ -82,7 +81,6 @@
       TYPE(BIEF_OBJ),   INTENT(IN)      :: H,U,V,CHESTR,CHBORD
       INTEGER,          INTENT(IN)      :: KFROT,KFROTL,LISRUG,NPOIN
       LOGICAL,          INTENT(IN)      :: FRICOU,VEGETATION
-      DOUBLE PRECISION, INTENT(IN)      :: NDEF
       DOUBLE PRECISION, INTENT(IN)      :: VK,KARMAN,GRAV
 !
       TYPE(BIEF_OBJ),   INTENT(INOUT)   :: T1,T2
@@ -132,7 +130,7 @@
 !
 !     FRICTION COEFFICIENT FOR THE BOTTOM
 !
-      CALL FRICTION_CALC(1, CF%DIM1, KFROT, NDEF, VK, GRAV,
+      CALL FRICTION_CALC(1, CF%DIM1, KFROT, VK, GRAV,
      &                   KARMAN, CHESTR, T1, T1, T2, CF)
 !
 !     FRICTION COEFFICIENT FOR VEGETATION
@@ -169,7 +167,7 @@
 !         DEPTH WITH BOUNDARY NUMBERS
           T1%R(J)=MAX(MINH,H%R(I))
         ENDDO
-        CALL FRICTION_CALC(1,MESH%NPTFR,KFROTL,NDEF,VK,GRAV,
+        CALL FRICTION_CALC(1,MESH%NPTFR,KFROTL,VK,GRAV,
      &                     KARMAN,CHBORD,MESH%DISBOR,T1,
      &                     T2,CFBOR)
       ENDIF
