@@ -1,0 +1,60 @@
+STOP 0
+ ENTER ACTION [LATEX,CATA,DUMP]
+ ENTER DICTIONARY FILE: 
+ DICTIONARY: /home/f87683/tmascaret/sources/stbtel/stbtel.dico
+ ENTER LATEX FILE: 
+ LATEX_FILE: /home/f87683/tmascaret/documentation/stbtel/reference/latex/Corpus.tex
+ ENTER LANGUAGE [1: FRENCH, 2: ENGLISH]: 
+ LANGUAGE:            2
+ ---- READING PROCESS ----
+ READING: /home/f87683/tmascaret/sources/stbtel/stbtel.dico
+ 
+ TOTAL NUMBER OF KEY IN THE DICTIONARY:           56
+ 
+ ---- CHECKING RUBRIQUES ----
+ CHECK OF TRANSLATION FOR RUBRIQUE
+ NRUB           4           4           7           7           0           0
+ LIST OF RUBRIQUES IN BOTH LANGUAGES
+ LEVEL:           1
+ --TRAITEMENT = TREATMENT
+ --CONVERTISSEUR INFO = CONVERTER INFO
+ --PARAMETRES = SETTINGS
+ --INTERNAL = INTERNAL
+ LEVEL:           2
+ ----FOND = BOTTOM
+ ----EXTRACTION = EXTRACTION
+ ----RAFFINEMENT = REFINEMENT
+ ----ELEMENTS SECS = DRY ELEMENTS
+ ----ENTREE = INPUT
+ ----SORTIE = OUTPUT
+ ----TRANSLATION INFO = TRANSLATION INFO
+ LEVEL:           3
+ 
+ ---- INDEX INFORMATIONS ----
+ NUMBER OF KEY WORD BY TYPE AND MAX INDEX:
+ FOR INTEGER:            6           6
+ FOR REAL   :           10          10
+ FOR LOGICAL:           16          16
+ FOR STRING :           24          31
+/
+/ INTEGER INDEX USED: 1-6 OUT OF   6
+/ REAL INDEX USED: 1-10 OUT OF  10
+/ LOGICAL INDEX USED: 1-16 OUT OF  16
+/ STRING INDEX USED: 3-11,14-18,22-31 OUT OF  24
+/
+ --TRAITEMENT
+ ----FOND
+ ----EXTRACTION
+ ----RAFFINEMENT
+ ----ELEMENTS SECS
+ --CONVERTISSEUR INFO
+ ----ENTREE
+ ----SORTIE
+ ----TRANSLATION INFO
+ --PARAMETRES
+ --INTERNAL
+ ---- LATEX PROCESS ----
+ WRITING IN : /home/f87683/tmascaret/documentation/stbtel/reference/latex/Corpus.tex
+ 
+ TOTAL NUMBER OF KEY IN THE DICTIONARY:           56
+ 

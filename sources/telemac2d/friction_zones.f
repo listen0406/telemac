@@ -143,7 +143,7 @@
         ! FRICTION COEFFICIENT FOR THE BOTTOM
         ! -----------------------------------
         CALL FRICTION_CALC
-     &       (I, I, NKFROT%I(I), NDEFMA%R(I), VK, GRAV,
+     &       (I, I, NKFROT%I(I), VK, GRAV,
      &        KARMAN, CHESTR, T1, T1, T2, CF)
 !
 ! FRICTION COEFFICIENT FOR VEGETATION
@@ -259,7 +259,7 @@
           T1%R(J)=MAX(MINH,H%R(I))
 !         BOTTOM FRICTION CALCULATION
           CALL FRICTION_CALC
-     &         (J,J,KFRO_B%I(J),NDEF_B%R(J),VK,GRAV,KARMAN,
+     &         (J,J,KFRO_B%I(J),VK,GRAV,KARMAN,
      &          CHBORD,MESH%DISBOR,T1,T2,CFBOR)
         ENDDO
 !

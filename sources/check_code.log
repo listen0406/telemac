@@ -1,0 +1,7 @@
+ ~> indent
+sources/tomawac/qdscur.f:136:               CG1=(0.5D0+XK(IP,IFF)*DEPTH(IP)/SINH(DEUKD))/CPHAS
+ ~> continuation symbol
+examples/gaia/sediment_bowl-t2d/user_fortran/user_condin_trac.f:37:     	  IF(H%R(I).GT.1.D-15) THEN
+ ~> lower case
+examples/telemac3d/node_by_node_bdy/fortran_test/bord3d.f:278:      write(lu,*) 'LIQTYP = ', LIQTYP
+examples/telemac3d/node_by_node_bdy/fortran_test/bord3d.f:319:              write(lu,*) 'hbor', k, hbor%r(k), zf%r(ipoin2)

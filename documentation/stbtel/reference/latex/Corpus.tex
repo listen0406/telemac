@@ -1,0 +1,1413 @@
+%--------------------------------------------------------------------------------
+\chapter{Detail list of keywords}
+%--------------------------------------------------------------------------------
+ 
+%--------------------------------------------------------------------------------
+\section{ABSCISSAE OF THE VERTICES OF THE POLYGON TO EXTRACT THE MESH}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  9\\
+Mnemo & 
+SOM
+\\
+DEFAULT VALUE : & 0;0;0;0;0;0;0;0;0\\
+French keyword : & \telkey{ABSCISSES DES SOMMETS DU POLYGONE D'EXTRACTION}\\
+\end{tabular}
+\\
+When you want to extract a piece of the mesh, this key-word fixes
+the abscissae of the vertices of a polygon inside of which the mesh
+will be finally extracted.\\
+\begin{WarningBlock}{Warning:}
+This polygon should have a convex shape and the coordinates
+of the vertices be given with an anti clock wise order.
+\end{WarningBlock}
+%
+%--------------------------------------------------------------------------------
+\section{ABSCISSAE OF THE VERTICES OF THE POLYGON TO REFINE THE MESH}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  9\\
+Mnemo & 
+SOM2
+\\
+DEFAULT VALUE : & 0;0;0;0;0;0;0;0;0\\
+French keyword : & \telkey{ABSCISSES DES SOMMETS DU POLYGONE DE RAFFINEMENT}\\
+\end{tabular}
+\\
+When you want to refine a piece of the mesh, this key-word fixes
+the abscissae of the vertices of a polygon inside of which the mesh
+will be finally refined.\\
+\begin{WarningBlock}{Warning:}
+Beware to not execute multiple times refinement on the same local
+zone because this will cause flat cells in the cells crossed by the
+polygon delimiting the refinement zone (these bording cells will be
+divided at each refinement without creation of central nodes in it).
+\end{WarningBlock}
+%
+%--------------------------------------------------------------------------------
+\section{AUTOMATIC DETECTION OF SERAFIN PRECISION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+AUTO\_PRECISION
+\\
+DEFAULT VALUE : & YES\\
+French keyword : & \telkey{DETECTION AUTOMATIQUE DE LA PRECISION POUR SERAFIN}\\
+\end{tabular}
+\\
+Automatic detection of the precision of the coordinates and change
+the output format to SERAFIND if necessary. It is considered double
+precision if the length of a segment is lower than a real precision
+(i.e. $10^{-6}$).
+%
+%--------------------------------------------------------------------------------
+\section{BATHYMETRY IN THE UNIVERSAL FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+FONTRI
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{BATHYMETRIE DANS LE FICHIER UNIVERSEL}\\
+\end{tabular}
+\\
+The bathymetry will be read in the mesh file (Trigrid or Fasttabs).
+%
+%--------------------------------------------------------------------------------
+\section{BINARY STANDARD}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+STD
+\\
+DEFAULT VALUE : & 'STD'\\
+French keyword : & \telkey{STANDARD DE BINAIRE}\\
+\end{tabular}
+\\
+Matches the writing of the \telkey{GEOMETRY FILE FOR TELEMAC} to the
+binary standard chosen for the latter. It will be selected among the
+following:
+\begin{itemize}
+\item IBM: IBM binary,
+\item I3E: HP binary,
+\item STD: takes by default the binary on the computer with which
+          the user is working. The normal READ and WRITE commands
+          are then used.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{BOTTOM CORRECTION OF TRIGRID}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  1\\
+Mnemo & 
+CORTRI
+\\
+DEFAULT VALUE : & 0.\\
+French keyword : & \telkey{CORRECTION DES FONDS DE TRIGRID}\\
+\end{tabular}
+\\
+Value to be added at the bottom value read in the Trigrid file.
+%
+%--------------------------------------------------------------------------------
+\section{BOTTOM TOPOGRAPHY FILES}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+NOMFON
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIERS DES FONDS}\\
+\end{tabular}
+\\
+Name of the file containing the bathymetric points (to SINUSX
+standard), to be used, through interpolation, for defining the depth
+at each point of the mesh.
+%
+%--------------------------------------------------------------------------------
+\section{BOTTOM TOPOGRAPHY FILES 2}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+NOMFO2
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIERS DES FONDS 2}\\
+\end{tabular}
+\\
+Name of the file containing the bathymetric points (to SINUSX
+standard), to be used, through interpolation, for defining the depth
+at each point of the mesh.
+%
+%--------------------------------------------------------------------------------
+\section{BOTTOM TOPOGRAPHY FILES 3}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+NOMIMP
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIERS DES FONDS 3}\\
+\end{tabular}
+\\
+Name of the file containing the bathymetric points (to SINUSX
+standard), to be used, through interpolation, for defining the depth
+at each point of the mesh.
+%
+%--------------------------------------------------------------------------------
+\section{BOTTOM TOPOGRAPHY FILES 4}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+NOMSOU
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIERS DES FONDS 4}\\
+\end{tabular}
+\\
+Name of the file containing the bathymetric points (to SINUSX
+standard), to be used, through interpolation, for defining the depth
+at each point of the mesh.
+%
+%--------------------------------------------------------------------------------
+\section{BOTTOM TOPOGRAPHY FILES 5}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+NOMFRC
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIERS DES FONDS 5}\\
+\end{tabular}
+\\
+Name of the file containing the bathymetric points (to SINUSX
+standard), to be used, through interpolation, for defining the depth
+at each point of the mesh.
+%
+%--------------------------------------------------------------------------------
+\section{BOUNDARY CONDITION IN SERAFIN FORMAT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+SRF\_BND
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{CONDITION LIMITE EN FORMAT SERAFIN}\\
+\end{tabular}
+\\
+Boundary condition file when converting from SERAFIN.
+Read but not used.
+%
+%--------------------------------------------------------------------------------
+\section{BOUNDARY CONDITIONS FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+NOMLIM
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DES CONDITIONS AUX LIMITES}\\
+\end{tabular}
+\\
+Name of the file that will contain the boundary conditions being read
+from the \telkey{UNIVERSAL FILE}, and to be used in \tel
+computations (the boundary conditions are defined when preparing the
+meshes, through colours that are allotted to the nodes of the
+computation domain boundaries).
+%
+%--------------------------------------------------------------------------------
+\section{BOUNDARY CONDITIONS IN THE ADDITIONAL FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+ADDFAS
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{CONDITIONS LIMITES DANS LE FICHIER ADDITIONNEL}\\
+\end{tabular}
+\\
+The boundary condition will be read in the additional file
+ (Fasttabs).
+%
+%--------------------------------------------------------------------------------
+\section{BOUNDARY FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+BOUNDFILE
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DES CONDITIONS LIMITES}\\
+\end{tabular}
+\\
+Name of the boundary condition file.
+%
+%--------------------------------------------------------------------------------
+\section{BOUNDARY UNIVERSAL FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+NOMBND2
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER UNIVERSEL LIMITE}\\
+\end{tabular}
+\\
+Name of the file created by the mesh generator, from which \stbtel
+will work.
+%
+%--------------------------------------------------------------------------------
+\section{CONVERTER}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+CONVER
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{CONVERTISSEUR}\\
+\end{tabular}
+\\
+Activate the conversion module.
+%
+%--------------------------------------------------------------------------------
+\section{CUTTING ELEMENTS IN FOUR}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+DIV4
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{DECOUPAGE DES TRIANGLES EN QUATRE}\\
+\end{tabular}
+\\
+Cuts every element of the mesh in four homothetic elements
+by joigning the middle points of each side.
+%
+%--------------------------------------------------------------------------------
+\section{DEBUG}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+DEBUG
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{DEBUG}\\
+\end{tabular}
+\\
+Activate the debug mode.
+%
+%--------------------------------------------------------------------------------
+\section{DICTIONARY}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+
+\\
+DEFAULT VALUE : & 'stbtel.dico'\\
+French keyword : & \telkey{DICTIONNAIRE}\\
+\end{tabular}
+\\
+Key word dictionary.
+%
+%--------------------------------------------------------------------------------
+\section{DRY ELEMENTS ELIMINATION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+ELISEC
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{ELIMINATION DES ELEMENTS SECS}\\
+\end{tabular}
+\\
+When using a \telemac{2D} results file, this keyword activates the
+dry elements elimination.
+%
+%--------------------------------------------------------------------------------
+\section{DRY LIMIT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  1\\
+Mnemo & 
+SEUSEC
+\\
+DEFAULT VALUE : & 0.1\\
+French keyword : & \telkey{SEUIL DE SECHERESSE}\\
+\end{tabular}
+\\
+Limit of water depth value (in meter) under which the node is
+considered as dry node.
+%
+%--------------------------------------------------------------------------------
+\section{ELIMINATION OF BACKWARD DEPENDENCIES}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+ELIDEP
+\\
+DEFAULT VALUE : & YES\\
+French keyword : & \telkey{ELIMINATION DES DEPENDANCES ARRIERES}\\
+\end{tabular}
+\\
+Provides for renumbering of the mesh nodes in order to eliminate the
+backward dependencies, thereby enabling a forced vectorisation when
+the \tel computations are made on a CRAY.\\
+\begin{WarningBlock}{Warning:}
+About 500 nodes is the least number required for activating
+this option.
+\end{WarningBlock}
+%
+%--------------------------------------------------------------------------------
+\section{FORTRAN FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+NOMFOR
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER FORTRAN}\\
+\end{tabular}
+\\
+Name of Fortran file to be entered.
+It is a priori only designed for dimensioning the arrays that are
+used by \stbtel, but it may contain either modified or user-written
+subroutines.
+%
+%--------------------------------------------------------------------------------
+\section{GEOMETRY FILE FOR TELEMAC}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+NOMRES
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DE GEOMETRIE POUR TELEMAC}\\
+\end{tabular}
+\\
+Name of the file that will contain the mesh data in SELAFIN format,
+and to be used in \tel computations.
+%
+%--------------------------------------------------------------------------------
+\section{GEOMETRY FILE FORMAT FOR TELEMAC}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+OUT\_FORMAT
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FORMAT DU FICHIER DE GEOMETRIE POUR TELEMAC}\\
+\end{tabular}
+\\
+Format of the file that will contain the mesh data,
+and to be used in \tel computations.
+Possible values are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}
+If no format is given it will take the format of the universal
+file (if it is a SERAFIN or SERAFIND file) SERAFIN otherwise.
+%
+%--------------------------------------------------------------------------------
+\section{INPUT FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+INFILE
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER D ENTREE}\\
+\end{tabular}
+\\
+Name of the file to convert.
+%
+%--------------------------------------------------------------------------------
+\section{INPUT FILE FORMAT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+INFMT
+\\
+DEFAULT VALUE : & 'SERAFIN'\\
+French keyword : & \telkey{FORMAT DU FICHIER D ENTREE}\\
+\end{tabular}
+\\
+Specify input file format.
+Possible choices are:
+\begin{itemize}
+\item SERAFIN,
+\item SERAFIND,
+\item UNV,
+\item CGNS.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{LOG FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+LOGFILE
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER LOG}\\
+\end{tabular}
+\\
+Name of the complementary file for the UNV format.
+%
+%--------------------------------------------------------------------------------
+\section{MAX SEGMENTS PER POINT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+MAX\_SEG\_PER\_POINT
+\\
+DEFAULT VALUE : & 11\\
+French keyword : & \telkey{MAX DE SEGMENTS PAR POINT}\\
+\end{tabular}
+\\
+Max number of segments containing the same point.
+This is to be increased if the code asks for it.
+%
+%--------------------------------------------------------------------------------
+\section{MAXIMUM NUMBER OF BATHYMETRIC POINTS}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+NBAT
+\\
+DEFAULT VALUE : & 20000\\
+French keyword : & \telkey{NOMBRE MAXIMUM DE POINTS DE BATHYMETRIE}\\
+\end{tabular}
+\\
+Designed for dimensioning the array that is used for reading, in the
+\telkey{BOTTOM TOPOGRAPHY FILES}, the points recorded at the digitizing
+tablet.
+%
+%--------------------------------------------------------------------------------
+\section{MESH ADDITIONAL DATA FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+NOMFO1
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER ADDITIONNEL DU MAILLEUR}\\
+\end{tabular}
+\\
+Name of the additional file. The meaning of this file depend on the
+type of mesh generator.
+\begin{itemize}
+\item Trigrid: file containing the connectivity table (mandatory),
+\item Fasttabs: boundary condition file built by Fasttabs (optional).
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{MESH GENERATOR}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+MAILLE
+\\
+DEFAULT VALUE : & 'MASTER2'\\
+French keyword : & \telkey{MAILLEUR}\\
+\end{tabular}
+\\
+Name of the mesh generator used for preparing the \telkey{UNIVERSAL
+FILE}. It will be selected among the following:
+\begin{itemize}
+\item SUPERTAB6 (version 6 of SUPERTAB mesh generator),
+\item SUPERTAB4 (version 4 of SUPERTAB mesh generator),
+\item MASTER2 (version 2 of MASTER-SERIES mesh generator),
+\item SIMAIL,
+\item SELAFIN (in order to modify a mesh already used, as for example:
+\begin{itemize}
+\item to interpolate a new bathymetry,
+\item to eliminate backward dependencies,
+\item to cut overstressed triangles),
+\end{itemize}
+\item TRIGRID,
+\item ADCIRC,
+\item FASTTABS.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{MINIMUM DISTANCE AT BOUNDARY}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  1\\
+Mnemo & 
+DM
+\\
+DEFAULT VALUE : & 0.\\
+French keyword : & \telkey{DISTANCE MINIMALE A LA FRONTIERE}\\
+\end{tabular}
+\\
+The bathymetric data at the mesh nodes are interpolated. At each mesh
+node, the plane is cut into 4 quadrants in each of which, among the
+points recorded at the digitizing tablet, the closest one to the node
+being considered is searched for.\\
+This node is then given a depth corresponding to the mean depth at
+each of the 4 points previously found, these depths being weighted
+by the distance to the node.\\
+When searching for the points in the quadrants, however, one shall
+make sure the boundaries are not overstepped in order to prevent
+aberrations from being introduced into the bathymetric data.\\
+The keyword can then be used for specifying the minimum distance to
+the boundaries below which the recorded points should be ignored.
+%
+%--------------------------------------------------------------------------------
+\section{MINIMUM DISTANCE BETWEEN TWO POINTS}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  1\\
+Mnemo & 
+EPSI
+\\
+DEFAULT VALUE : & 1.E-5\\
+French keyword : & \telkey{DISTANCE MINIMALE ENTRE DEUX POINTS}\\
+\end{tabular}
+\\
+Distance (in meters) below which two nodes are considered as identical
+by \stbtel when the results supplied by the mesh generator are being
+checked. When two nodes occur at the same place, one of them is
+eliminated and all the mesh nodes are renumbered.
+%
+%--------------------------------------------------------------------------------
+\section{NODES RENUMBERING}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+OPTASS
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{RENUMEROTATION DES POINTS}\\
+\end{tabular}
+\\
+Necessary to use the new storage scheme for the matrix.
+%
+%--------------------------------------------------------------------------------
+\section{NUMBER OF VERTICES OF THE POLYGON TO EXTRACT THE MESH}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+NSOM
+\\
+DEFAULT VALUE : & 0\\
+French keyword : & \telkey{NOMBRE DE SOMMETS DU POLYGONE D'EXTRACTION}\\
+\end{tabular}
+\\
+When you want to extract a piece of the mesh, this key-word fixes
+the number of vertices of a polygon inside of which the mesh will be
+finally extracted.\\
+\begin{WarningBlock}{Warning:}
+This polygon should have a convex shape and the coordinates of the
+vertices be given with an anti clock wise order.
+\end{WarningBlock}
+%
+%--------------------------------------------------------------------------------
+\section{NUMBER OF VERTICES OF THE POLYGON TO REFINE THE MESH}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+NSOM2
+\\
+DEFAULT VALUE : & 0\\
+French keyword : & \telkey{NOMBRE DE SOMMETS DU POLYGONE DE RAFFINEMENT}\\
+\end{tabular}
+\\
+When you want to refine a piece of the mesh, this key-word fixes
+the number of vertices of a polygon inside of which the mesh will be
+finally refined.\\
+\begin{WarningBlock}{Warning:}
+Beware to not execute a refinement several times on the same local
+zone because this will cause flat cells in the cells crossed by the
+polygon delimiting the refinement zone (these bording cells will be
+divided at each refinement without creation of central nodes in it).
+\end{WarningBlock}
+%
+%--------------------------------------------------------------------------------
+\section{ORDINATES OF THE VERTICES OF THE POLYGON TO EXTRACT THE MESH}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  9\\
+Mnemo & 
+SOM
+\\
+DEFAULT VALUE : & 0;0;0;0;0;0;0;0;0\\
+French keyword : & \telkey{ORDONNEES DES SOMMETS DU POLYGONE D'EXTRACTION}\\
+\end{tabular}
+\\
+When you want to extract a piece of the mesh, this key-word fixes
+the ordinates of the vertices of a polygon inside of which the mesh
+will be finally extracted.\\
+\begin{WarningBlock}{Warning:}
+This polygon should have a convex shape and the coordinates
+of the vertices be given with an anti clock wise order.
+\end{WarningBlock}
+%
+%--------------------------------------------------------------------------------
+\section{ORDINATES OF THE VERTICES OF THE POLYGON TO REFINE THE MESH}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  9\\
+Mnemo & 
+SOM2
+\\
+DEFAULT VALUE : & 0;0;0;0;0;0;0;0;0\\
+French keyword : & \telkey{ORDONNEES DES SOMMETS DU POLYGONE DE RAFFINEMENT}\\
+\end{tabular}
+\\
+When you want to refine a piece of the mesh, this key-word fixes
+the ordinates of the vertices of a polygon inside of which the mesh
+will be finally refined.\\
+\begin{WarningBlock}{Warning:}
+Beware to not execute the refinement several times on the same local
+zone because this will cause flat cells in the cells crossed by the
+polygon delimiting the refinement zone (these bording cells will be
+divided at each refinement without creation of central nodes in it).
+\end{WarningBlock}
+%
+%--------------------------------------------------------------------------------
+\section{OUTPUT BOUNDARY FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+OUTBNDFILE
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DES CONDITIONS LIMITES EN SORTIE}\\
+\end{tabular}
+\\
+Name of the boundary file for the converted file.
+%
+%--------------------------------------------------------------------------------
+\section{OUTPUT FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+OUTFILE
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DE SORTIE}\\
+\end{tabular}
+\\
+Name of the converted file.
+%
+%--------------------------------------------------------------------------------
+\section{OUTPUT FILE FORMAT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+OUTFMT
+\\
+DEFAULT VALUE : & 'SERAFIN'\\
+French keyword : & \telkey{FORMAT DU FICHIER DE SORTIE}\\
+\end{tabular}
+\\
+Specify output file format.
+Possible choices are:
+\begin{itemize}
+\item SERAFIN,
+\item SERAFIND,
+\item MED,
+\item UNV,
+\item VTK,
+\item CGNS.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{OUTPUT LOG FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+OUTLOGFILE
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER LOG EN SORTIE}\\
+\end{tabular}
+\\
+Name of the complementary file for the converted file.
+%
+%--------------------------------------------------------------------------------
+\section{OVERSTRESSED TRIANGLES CUTTING}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+DECTRI
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{DECOUPAGE DES TRIANGLES SURCONTRAINTS}\\
+\end{tabular}
+\\
+An overstressed triangle is one whose three nodes are located along a
+boundary of the computational domain. The occurrence of such triangles
+may bring about instabilities in the computations made by \tel.\\
+Such problems can be prevented by this option, through the creation of
+a node at the geometric centres of the overstressed triangles.
+%
+%--------------------------------------------------------------------------------
+\section{PARALLEL PROCESSORS}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+NCSIZE
+\\
+DEFAULT VALUE : & 0\\
+French keyword : & \telkey{PROCESSEURS PARALLELES}\\
+\end{tabular}
+\\
+Number of processors for parallel processing
+\begin{itemize}
+\item 0 : 1 machine, compiling without parallel library,
+\item 1 : 1 machine, compiling with a parallel library,
+\item 2 : 2 processors or machines in parallel,
+\item etc\ldots
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{PARTIALLY DRY ELEMENTS ELIMINATION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+ELPSEC
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{ELIMINATION DES ELEMENTS PARTIELLEMENT SECS}\\
+\end{tabular}
+\\
+When removing dry elements, specify if the partially dry elements are
+treated (at least one dry node).
+%
+%--------------------------------------------------------------------------------
+\section{PROJECTION AFTER EXTRACTION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+PROJEX
+\\
+DEFAULT VALUE : & YES\\
+French keyword : & \telkey{PROJECTION APRES EXTRACTION}\\
+\end{tabular}
+\\
+When a mesh is extracted inside a polygon, indicates whether the mesh
+should be projected through the faces of the polygon or not.
+%
+%--------------------------------------------------------------------------------
+\section{STEERING FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+NOMCAS
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DES PARAMETRES}\\
+\end{tabular}
+\\
+Name of the file that contains the file references and of options for
+the computation to be run.
+%
+%--------------------------------------------------------------------------------
+\section{STORAGE OF ALL TIME STEPS}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+STOTOT
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{STOCKAGE DE TOUS LES PAS DE TEMPS}\\
+\end{tabular}
+\\
+When treating dry elements elimination, specify that
+all time steps are to be stored in the results file.
+Read but not used.
+%
+%--------------------------------------------------------------------------------
+\section{TRANSLATION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+TRANSLATE
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{TRANSLATION}\\
+\end{tabular}
+\\
+Activate the translation of the mesh.
+Read but not used.
+%
+%--------------------------------------------------------------------------------
+\section{UNIVERSAL FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+NOMGEO
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER UNIVERSEL}\\
+\end{tabular}
+\\
+Name of the file created by the mesh generator, and from which \stbtel
+will work.
+%
+%--------------------------------------------------------------------------------
+\section{VECTOR LENGTH}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+LGVEC
+\\
+DEFAULT VALUE : & 1\\
+French keyword : & \telkey{LONGUEUR DU VECTEUR}\\
+\end{tabular}
+\\
+Designed for dimensioning the vector length on vector machine.
+%
+%--------------------------------------------------------------------------------
+\section{WRITING NODE COLOURS}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+COLOR
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{ECRITURE DE LA COULEUR DES NOEUDS}\\
+\end{tabular}
+\\
+Option not activated.
+%
+%--------------------------------------------------------------------------------
+\section{X TRANSLATION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  1\\
+Mnemo & 
+DX
+\\
+DEFAULT VALUE : & 0.\\
+French keyword : & \telkey{TRANSLATION SELON X}\\
+\end{tabular}
+\\
+Translation along the $x$ axis.
+Read but not used.
+%
+%--------------------------------------------------------------------------------
+\section{Y TRANSLATION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  1\\
+Mnemo & 
+DY
+\\
+DEFAULT VALUE : & 0.\\
+French keyword : & \telkey{TRANSLATION SELON Y}\\
+\end{tabular}
+\\
+Translation along the $y$ axis.
+Read but not used.
+%
+%--------------------------------------------------------------------------------
+\chapter{List of keywords classified according to type}
+%--------------------------------------------------------------------------------
+ 
+%--------------------------------------------------------------------------------
+\section{CONVERTER INFO}
+%--------------------------------------------------------------------------------
+ 
+\telkey{CONVERTER}\\
+\telkey{DEBUG}\\
+%--------------------------------------------------------------------------------
+\subsection{INPUT}
+%--------------------------------------------------------------------------------
+ 
+\telkey{BOUNDARY CONDITION IN SERAFIN FORMAT}\\
+\telkey{BOUNDARY FILE}\\
+\telkey{INPUT FILE}\\
+\telkey{INPUT FILE FORMAT}\\
+\telkey{LOG FILE}\\
+%--------------------------------------------------------------------------------
+\subsection{OUTPUT}
+%--------------------------------------------------------------------------------
+ 
+\telkey{AUTOMATIC DETECTION OF SERAFIN PRECISION}\\
+\telkey{OUTPUT BOUNDARY FILE}\\
+\telkey{OUTPUT FILE}\\
+\telkey{OUTPUT FILE FORMAT}\\
+\telkey{OUTPUT LOG FILE}\\
+%--------------------------------------------------------------------------------
+\subsection{TRANSLATION INFO}
+%--------------------------------------------------------------------------------
+ 
+\telkey{TRANSLATION}\\
+\telkey{X TRANSLATION}\\
+\telkey{Y TRANSLATION}\\
+%--------------------------------------------------------------------------------
+\section{INTERNAL}
+%--------------------------------------------------------------------------------
+ 
+\telkey{DICTIONARY}\\
+\telkey{STEERING FILE}\\
+%--------------------------------------------------------------------------------
+\section{SETTINGS}
+%--------------------------------------------------------------------------------
+ 
+\telkey{FORTRAN FILE}\\
+\telkey{PARALLEL PROCESSORS}\\
+\telkey{VECTOR LENGTH}\\
+%--------------------------------------------------------------------------------
+\section{TREATMENT}
+%--------------------------------------------------------------------------------
+ 
+\telkey{BATHYMETRY IN THE UNIVERSAL FILE}\\
+\telkey{BINARY STANDARD}\\
+\telkey{BOTTOM CORRECTION OF TRIGRID}\\
+\telkey{BOUNDARY CONDITIONS FILE}\\
+\telkey{BOUNDARY CONDITIONS IN THE ADDITIONAL FILE}\\
+\telkey{BOUNDARY UNIVERSAL FILE}\\
+\telkey{ELIMINATION OF BACKWARD DEPENDENCIES}\\
+\telkey{GEOMETRY FILE FOR TELEMAC}\\
+\telkey{GEOMETRY FILE FORMAT FOR TELEMAC}\\
+\telkey{MESH ADDITIONAL DATA FILE}\\
+\telkey{MESH GENERATOR}\\
+\telkey{MINIMUM DISTANCE BETWEEN TWO POINTS}\\
+\telkey{NODES RENUMBERING}\\
+\telkey{OVERSTRESSED TRIANGLES CUTTING}\\
+\telkey{UNIVERSAL FILE}\\
+\telkey{WRITING NODE COLOURS}\\
+%--------------------------------------------------------------------------------
+\subsection{BOTTOM}
+%--------------------------------------------------------------------------------
+ 
+\telkey{BOTTOM TOPOGRAPHY FILES}\\
+\telkey{BOTTOM TOPOGRAPHY FILES 2}\\
+\telkey{BOTTOM TOPOGRAPHY FILES 3}\\
+\telkey{BOTTOM TOPOGRAPHY FILES 4}\\
+\telkey{BOTTOM TOPOGRAPHY FILES 5}\\
+\telkey{MAXIMUM NUMBER OF BATHYMETRIC POINTS}\\
+\telkey{MINIMUM DISTANCE AT BOUNDARY}\\
+%--------------------------------------------------------------------------------
+\subsection{DRY ELEMENTS}
+%--------------------------------------------------------------------------------
+ 
+\telkey{DRY ELEMENTS ELIMINATION}\\
+\telkey{DRY LIMIT}\\
+\telkey{PARTIALLY DRY ELEMENTS ELIMINATION}\\
+\telkey{STORAGE OF ALL TIME STEPS}\\
+%--------------------------------------------------------------------------------
+\subsection{EXTRACTION}
+%--------------------------------------------------------------------------------
+ 
+\telkey{ABSCISSAE OF THE VERTICES OF THE POLYGON TO EXTRACT THE MESH}\\
+\telkey{NUMBER OF VERTICES OF THE POLYGON TO EXTRACT THE MESH}\\
+\telkey{ORDINATES OF THE VERTICES OF THE POLYGON TO EXTRACT THE MESH}\\
+\telkey{PROJECTION AFTER EXTRACTION}\\
+%--------------------------------------------------------------------------------
+\subsection{REFINEMENT}
+%--------------------------------------------------------------------------------
+ 
+\telkey{ABSCISSAE OF THE VERTICES OF THE POLYGON TO REFINE THE MESH}\\
+\telkey{CUTTING ELEMENTS IN FOUR}\\
+\telkey{MAX SEGMENTS PER POINT}\\
+\telkey{NUMBER OF VERTICES OF THE POLYGON TO REFINE THE MESH}\\
+\telkey{ORDINATES OF THE VERTICES OF THE POLYGON TO REFINE THE MESH}\\
+%--------------------------------------------------------------------------------
+\chapter{Glossary}
+%--------------------------------------------------------------------------------
+ 
+%--------------------------------------------------------------------------------
+\section{English/French glossary}
+%--------------------------------------------------------------------------------
+ 
+\begin{longtable}{|p{0.5\linewidth}|p{0.5\linewidth}|}
+\hline
+\telkey{ABSCISSAE OF THE VERTICES OF THE POLYGON TO EXTRACT THE MESH} & \telkey{ABSCISSES DES SOMMETS DU POLYGONE D'EXTRACTION}\\
+\hline
+\telkey{ABSCISSAE OF THE VERTICES OF THE POLYGON TO REFINE THE MESH} & \telkey{ABSCISSES DES SOMMETS DU POLYGONE DE RAFFINEMENT}\\
+\hline
+\telkey{AUTOMATIC DETECTION OF SERAFIN PRECISION} & \telkey{DETECTION AUTOMATIQUE DE LA PRECISION POUR SERAFIN}\\
+\hline
+\telkey{BATHYMETRY IN THE UNIVERSAL FILE} & \telkey{BATHYMETRIE DANS LE FICHIER UNIVERSEL}\\
+\hline
+\telkey{BINARY STANDARD} & \telkey{STANDARD DE BINAIRE}\\
+\hline
+\telkey{BOTTOM CORRECTION OF TRIGRID} & \telkey{CORRECTION DES FONDS DE TRIGRID}\\
+\hline
+\telkey{BOTTOM TOPOGRAPHY FILES} & \telkey{FICHIERS DES FONDS}\\
+\hline
+\telkey{BOTTOM TOPOGRAPHY FILES 2} & \telkey{FICHIERS DES FONDS 2}\\
+\hline
+\telkey{BOTTOM TOPOGRAPHY FILES 3} & \telkey{FICHIERS DES FONDS 3}\\
+\hline
+\telkey{BOTTOM TOPOGRAPHY FILES 4} & \telkey{FICHIERS DES FONDS 4}\\
+\hline
+\telkey{BOTTOM TOPOGRAPHY FILES 5} & \telkey{FICHIERS DES FONDS 5}\\
+\hline
+\telkey{BOUNDARY CONDITION IN SERAFIN FORMAT} & \telkey{CONDITION LIMITE EN FORMAT SERAFIN}\\
+\hline
+\telkey{BOUNDARY CONDITIONS FILE} & \telkey{FICHIER DES CONDITIONS AUX LIMITES}\\
+\hline
+\telkey{BOUNDARY CONDITIONS IN THE ADDITIONAL FILE} & \telkey{CONDITIONS LIMITES DANS LE FICHIER ADDITIONNEL}\\
+\hline
+\telkey{BOUNDARY FILE} & \telkey{FICHIER DES CONDITIONS LIMITES}\\
+\hline
+\telkey{BOUNDARY UNIVERSAL FILE} & \telkey{FICHIER UNIVERSEL LIMITE}\\
+\hline
+\telkey{CONVERTER} & \telkey{CONVERTISSEUR}\\
+\hline
+\telkey{CUTTING ELEMENTS IN FOUR} & \telkey{DECOUPAGE DES TRIANGLES EN QUATRE}\\
+\hline
+\telkey{DEBUG} & \telkey{DEBUG}\\
+\hline
+\telkey{DICTIONARY} & \telkey{DICTIONNAIRE}\\
+\hline
+\telkey{DRY ELEMENTS ELIMINATION} & \telkey{ELIMINATION DES ELEMENTS SECS}\\
+\hline
+\telkey{DRY LIMIT} & \telkey{SEUIL DE SECHERESSE}\\
+\hline
+\telkey{ELIMINATION OF BACKWARD DEPENDENCIES} & \telkey{ELIMINATION DES DEPENDANCES ARRIERES}\\
+\hline
+\telkey{FORTRAN FILE} & \telkey{FICHIER FORTRAN}\\
+\hline
+\telkey{GEOMETRY FILE FOR TELEMAC} & \telkey{FICHIER DE GEOMETRIE POUR TELEMAC}\\
+\hline
+\telkey{GEOMETRY FILE FORMAT FOR TELEMAC} & \telkey{FORMAT DU FICHIER DE GEOMETRIE POUR TELEMAC}\\
+\hline
+\telkey{INPUT FILE} & \telkey{FICHIER D ENTREE}\\
+\hline
+\telkey{INPUT FILE FORMAT} & \telkey{FORMAT DU FICHIER D ENTREE}\\
+\hline
+\telkey{LOG FILE} & \telkey{FICHIER LOG}\\
+\hline
+\telkey{MAX SEGMENTS PER POINT} & \telkey{MAX DE SEGMENTS PAR POINT}\\
+\hline
+\telkey{MAXIMUM NUMBER OF BATHYMETRIC POINTS} & \telkey{NOMBRE MAXIMUM DE POINTS DE BATHYMETRIE}\\
+\hline
+\telkey{MESH ADDITIONAL DATA FILE} & \telkey{FICHIER ADDITIONNEL DU MAILLEUR}\\
+\hline
+\telkey{MESH GENERATOR} & \telkey{MAILLEUR}\\
+\hline
+\telkey{MINIMUM DISTANCE AT BOUNDARY} & \telkey{DISTANCE MINIMALE A LA FRONTIERE}\\
+\hline
+\telkey{MINIMUM DISTANCE BETWEEN TWO POINTS} & \telkey{DISTANCE MINIMALE ENTRE DEUX POINTS}\\
+\hline
+\telkey{NODES RENUMBERING} & \telkey{RENUMEROTATION DES POINTS}\\
+\hline
+\telkey{NUMBER OF VERTICES OF THE POLYGON TO EXTRACT THE MESH} & \telkey{NOMBRE DE SOMMETS DU POLYGONE D'EXTRACTION}\\
+\hline
+\telkey{NUMBER OF VERTICES OF THE POLYGON TO REFINE THE MESH} & \telkey{NOMBRE DE SOMMETS DU POLYGONE DE RAFFINEMENT}\\
+\hline
+\telkey{ORDINATES OF THE VERTICES OF THE POLYGON TO EXTRACT THE MESH} & \telkey{ORDONNEES DES SOMMETS DU POLYGONE D'EXTRACTION}\\
+\hline
+\telkey{ORDINATES OF THE VERTICES OF THE POLYGON TO REFINE THE MESH} & \telkey{ORDONNEES DES SOMMETS DU POLYGONE DE RAFFINEMENT}\\
+\hline
+\telkey{OUTPUT BOUNDARY FILE} & \telkey{FICHIER DES CONDITIONS LIMITES EN SORTIE}\\
+\hline
+\telkey{OUTPUT FILE} & \telkey{FICHIER DE SORTIE}\\
+\hline
+\telkey{OUTPUT FILE FORMAT} & \telkey{FORMAT DU FICHIER DE SORTIE}\\
+\hline
+\telkey{OUTPUT LOG FILE} & \telkey{FICHIER LOG EN SORTIE}\\
+\hline
+\telkey{OVERSTRESSED TRIANGLES CUTTING} & \telkey{DECOUPAGE DES TRIANGLES SURCONTRAINTS}\\
+\hline
+\telkey{PARALLEL PROCESSORS} & \telkey{PROCESSEURS PARALLELES}\\
+\hline
+\telkey{PARTIALLY DRY ELEMENTS ELIMINATION} & \telkey{ELIMINATION DES ELEMENTS PARTIELLEMENT SECS}\\
+\hline
+\telkey{PROJECTION AFTER EXTRACTION} & \telkey{PROJECTION APRES EXTRACTION}\\
+\hline
+\telkey{STEERING FILE} & \telkey{FICHIER DES PARAMETRES}\\
+\hline
+\telkey{STORAGE OF ALL TIME STEPS} & \telkey{STOCKAGE DE TOUS LES PAS DE TEMPS}\\
+\hline
+\telkey{TRANSLATION} & \telkey{TRANSLATION}\\
+\hline
+\telkey{UNIVERSAL FILE} & \telkey{FICHIER UNIVERSEL}\\
+\hline
+\telkey{VECTOR LENGTH} & \telkey{LONGUEUR DU VECTEUR}\\
+\hline
+\telkey{WRITING NODE COLOURS} & \telkey{ECRITURE DE LA COULEUR DES NOEUDS}\\
+\hline
+\telkey{X TRANSLATION} & \telkey{TRANSLATION SELON X}\\
+\hline
+\telkey{Y TRANSLATION} & \telkey{TRANSLATION SELON Y}\\
+\hline
+\end{longtable}
+%
+%--------------------------------------------------------------------------------
+\section{French/English glossary}
+%--------------------------------------------------------------------------------
+ 
+\begin{longtable}{|p{0.5\linewidth}|p{0.5\linewidth}|}
+\hline
+\telkey{ABSCISSES DES SOMMETS DU POLYGONE D'EXTRACTION} & \telkey{ABSCISSAE OF THE VERTICES OF THE POLYGON TO EXTRACT THE MESH}\\
+\hline
+\telkey{ABSCISSES DES SOMMETS DU POLYGONE DE RAFFINEMENT} & \telkey{ABSCISSAE OF THE VERTICES OF THE POLYGON TO REFINE THE MESH}\\
+\hline
+\telkey{BATHYMETRIE DANS LE FICHIER UNIVERSEL} & \telkey{BATHYMETRY IN THE UNIVERSAL FILE}\\
+\hline
+\telkey{CONDITION LIMITE EN FORMAT SERAFIN} & \telkey{BOUNDARY CONDITION IN SERAFIN FORMAT}\\
+\hline
+\telkey{CONDITIONS LIMITES DANS LE FICHIER ADDITIONNEL} & \telkey{BOUNDARY CONDITIONS IN THE ADDITIONAL FILE}\\
+\hline
+\telkey{CONVERTISSEUR} & \telkey{CONVERTER}\\
+\hline
+\telkey{CORRECTION DES FONDS DE TRIGRID} & \telkey{BOTTOM CORRECTION OF TRIGRID}\\
+\hline
+\telkey{DEBUG} & \telkey{DEBUG}\\
+\hline
+\telkey{DECOUPAGE DES TRIANGLES EN QUATRE} & \telkey{CUTTING ELEMENTS IN FOUR}\\
+\hline
+\telkey{DECOUPAGE DES TRIANGLES SURCONTRAINTS} & \telkey{OVERSTRESSED TRIANGLES CUTTING}\\
+\hline
+\telkey{DETECTION AUTOMATIQUE DE LA PRECISION POUR SERAFIN} & \telkey{AUTOMATIC DETECTION OF SERAFIN PRECISION}\\
+\hline
+\telkey{DICTIONNAIRE} & \telkey{DICTIONARY}\\
+\hline
+\telkey{DISTANCE MINIMALE A LA FRONTIERE} & \telkey{MINIMUM DISTANCE AT BOUNDARY}\\
+\hline
+\telkey{DISTANCE MINIMALE ENTRE DEUX POINTS} & \telkey{MINIMUM DISTANCE BETWEEN TWO POINTS}\\
+\hline
+\telkey{ECRITURE DE LA COULEUR DES NOEUDS} & \telkey{WRITING NODE COLOURS}\\
+\hline
+\telkey{ELIMINATION DES DEPENDANCES ARRIERES} & \telkey{ELIMINATION OF BACKWARD DEPENDENCIES}\\
+\hline
+\telkey{ELIMINATION DES ELEMENTS PARTIELLEMENT SECS} & \telkey{PARTIALLY DRY ELEMENTS ELIMINATION}\\
+\hline
+\telkey{ELIMINATION DES ELEMENTS SECS} & \telkey{DRY ELEMENTS ELIMINATION}\\
+\hline
+\telkey{FICHIER ADDITIONNEL DU MAILLEUR} & \telkey{MESH ADDITIONAL DATA FILE}\\
+\hline
+\telkey{FICHIER D ENTREE} & \telkey{INPUT FILE}\\
+\hline
+\telkey{FICHIER DE GEOMETRIE POUR TELEMAC} & \telkey{GEOMETRY FILE FOR TELEMAC}\\
+\hline
+\telkey{FICHIER DE SORTIE} & \telkey{OUTPUT FILE}\\
+\hline
+\telkey{FICHIER DES CONDITIONS AUX LIMITES} & \telkey{BOUNDARY CONDITIONS FILE}\\
+\hline
+\telkey{FICHIER DES CONDITIONS LIMITES} & \telkey{BOUNDARY FILE}\\
+\hline
+\telkey{FICHIER DES CONDITIONS LIMITES EN SORTIE} & \telkey{OUTPUT BOUNDARY FILE}\\
+\hline
+\telkey{FICHIER DES PARAMETRES} & \telkey{STEERING FILE}\\
+\hline
+\telkey{FICHIER FORTRAN} & \telkey{FORTRAN FILE}\\
+\hline
+\telkey{FICHIER LOG} & \telkey{LOG FILE}\\
+\hline
+\telkey{FICHIER LOG EN SORTIE} & \telkey{OUTPUT LOG FILE}\\
+\hline
+\telkey{FICHIER UNIVERSEL} & \telkey{UNIVERSAL FILE}\\
+\hline
+\telkey{FICHIER UNIVERSEL LIMITE} & \telkey{BOUNDARY UNIVERSAL FILE}\\
+\hline
+\telkey{FICHIERS DES FONDS} & \telkey{BOTTOM TOPOGRAPHY FILES}\\
+\hline
+\telkey{FICHIERS DES FONDS 2} & \telkey{BOTTOM TOPOGRAPHY FILES 2}\\
+\hline
+\telkey{FICHIERS DES FONDS 3} & \telkey{BOTTOM TOPOGRAPHY FILES 3}\\
+\hline
+\telkey{FICHIERS DES FONDS 4} & \telkey{BOTTOM TOPOGRAPHY FILES 4}\\
+\hline
+\telkey{FICHIERS DES FONDS 5} & \telkey{BOTTOM TOPOGRAPHY FILES 5}\\
+\hline
+\telkey{FORMAT DU FICHIER D ENTREE} & \telkey{INPUT FILE FORMAT}\\
+\hline
+\telkey{FORMAT DU FICHIER DE GEOMETRIE POUR TELEMAC} & \telkey{GEOMETRY FILE FORMAT FOR TELEMAC}\\
+\hline
+\telkey{FORMAT DU FICHIER DE SORTIE} & \telkey{OUTPUT FILE FORMAT}\\
+\hline
+\telkey{LONGUEUR DU VECTEUR} & \telkey{VECTOR LENGTH}\\
+\hline
+\telkey{MAILLEUR} & \telkey{MESH GENERATOR}\\
+\hline
+\telkey{MAX DE SEGMENTS PAR POINT} & \telkey{MAX SEGMENTS PER POINT}\\
+\hline
+\telkey{NOMBRE DE SOMMETS DU POLYGONE D'EXTRACTION} & \telkey{NUMBER OF VERTICES OF THE POLYGON TO EXTRACT THE MESH}\\
+\hline
+\telkey{NOMBRE DE SOMMETS DU POLYGONE DE RAFFINEMENT} & \telkey{NUMBER OF VERTICES OF THE POLYGON TO REFINE THE MESH}\\
+\hline
+\telkey{NOMBRE MAXIMUM DE POINTS DE BATHYMETRIE} & \telkey{MAXIMUM NUMBER OF BATHYMETRIC POINTS}\\
+\hline
+\telkey{ORDONNEES DES SOMMETS DU POLYGONE D'EXTRACTION} & \telkey{ORDINATES OF THE VERTICES OF THE POLYGON TO EXTRACT THE MESH}\\
+\hline
+\telkey{ORDONNEES DES SOMMETS DU POLYGONE DE RAFFINEMENT} & \telkey{ORDINATES OF THE VERTICES OF THE POLYGON TO REFINE THE MESH}\\
+\hline
+\telkey{PROCESSEURS PARALLELES} & \telkey{PARALLEL PROCESSORS}\\
+\hline
+\telkey{PROJECTION APRES EXTRACTION} & \telkey{PROJECTION AFTER EXTRACTION}\\
+\hline
+\telkey{RENUMEROTATION DES POINTS} & \telkey{NODES RENUMBERING}\\
+\hline
+\telkey{SEUIL DE SECHERESSE} & \telkey{DRY LIMIT}\\
+\hline
+\telkey{STANDARD DE BINAIRE} & \telkey{BINARY STANDARD}\\
+\hline
+\telkey{STOCKAGE DE TOUS LES PAS DE TEMPS} & \telkey{STORAGE OF ALL TIME STEPS}\\
+\hline
+\telkey{TRANSLATION} & \telkey{TRANSLATION}\\
+\hline
+\telkey{TRANSLATION SELON X} & \telkey{X TRANSLATION}\\
+\hline
+\telkey{TRANSLATION SELON Y} & \telkey{Y TRANSLATION}\\
+\hline
+\end{longtable}

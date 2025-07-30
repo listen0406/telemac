@@ -1,0 +1,3028 @@
+%--------------------------------------------------------------------------------
+\chapter{Detail list of keywords}
+%--------------------------------------------------------------------------------
+ 
+%--------------------------------------------------------------------------------
+\section{ALPHA}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+ALFABJ
+\\
+DEFAULT VALUE : & 1.0\\
+French keyword : & \telkey{ALPHA}\\
+\end{tabular}
+\\
+Fixes the coefficient $\alpha$ used in the formulation of the
+dissipation coefficient through breaking proposed by Battjes \& Janssen,
+1978 for random waves.
+%
+%--------------------------------------------------------------------------------
+\section{AMPLITUDE AND PHASE FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  0\\
+Mnemo & 
+ART\_FILES(ARTAMP)\%NAME
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DES PHASES ET AMPLITUDES}\\
+\end{tabular}
+\\
+Name of the results file corresponding to the computations and
+which contains the phase and amplitude at every point for all the
+periods and directions specified in the steering file.
+%
+%--------------------------------------------------------------------------------
+\section{AMPLITUDE AND PHASE FILE FORMAT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(ARTAMP)\%FMT
+\\
+DEFAULT VALUE : & 'SERAFIN'\\
+French keyword : & \telkey{FORMAT DU FICHIER DES PHASES ET AMPLITUDES}\\
+\end{tabular}
+\\
+Format of the \telkey{AMPLITUDE AND PHASE FILE}.
+Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{AUTOMATIC CALCULATION OF PHASE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  0\\
+Mnemo & 
+LPHASEAUTO
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{CALCUL AUTOMATIQUE DE LA PHASE}\\
+\end{tabular}
+\\
+TRUE: automatic calculation of incident phase
+(based on reference water depth).
+%
+%--------------------------------------------------------------------------------
+\section{AUTOMATIC TETAP CALCULATION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  0\\
+Mnemo & 
+LANGAUTO
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{CALCUL AUTOMATIQUE DE TETAP}\\
+\end{tabular}
+\\
+If = TRUE: automatic calculation of $\theta_p$
+(based on velocity direction).
+%
+%--------------------------------------------------------------------------------
+\section{BEGINNING PERIOD FOR PERIOD SCANNING}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+PERDEB
+\\
+DEFAULT VALUE : & 0.\\
+French keyword : & \telkey{PERIODE DE DEBUT POUR LE BALAYAGE EN PERIODE}\\
+\end{tabular}
+\\
+Used with the option
+\telkey{PERIOD SCANNING} = YES.
+Fixes the minimum value (in seconds) of the period range to be used for
+the period scanning.
+%
+%--------------------------------------------------------------------------------
+\section{BINARY DATA FILE 1}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(ARTBI1)\%NAME
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DE DONNEES BINAIRE 1}\\
+\end{tabular}
+\\
+Data file, written in binary mode, at the disposal of the user.
+%
+%--------------------------------------------------------------------------------
+\section{BINARY DATA FILE 1 FORMAT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(ARTBI1)\%FMT
+\\
+DEFAULT VALUE : & 'SERAFIN'\\
+French keyword : & \telkey{FORMAT DU FICHIER DE DONNEES BINAIRE 1}\\
+\end{tabular}
+\\
+\telkey{BINARY DATA FILE 1} format.
+Possible values are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{BINARY DATA FILE 2}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(ARTBI2)\%NAME
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DE DONNEES BINAIRE 2}\\
+\end{tabular}
+\\
+Data file, written in binary mode, at the disposal of the user.
+%
+%--------------------------------------------------------------------------------
+\section{BINARY DATA FILE 2 FORMAT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(ARTBI2)\%FMT
+\\
+DEFAULT VALUE : & 'SERAFIN'\\
+French keyword : & \telkey{FORMAT DU FICHIER DE DONNEES BINAIRE 2}\\
+\end{tabular}
+\\
+\telkey{BINARY DATA FILE 2} format.
+Possible values are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{BINARY RESULTS FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(ARTRBI)\%NAME
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DES RESULTATS BINAIRE}\\
+\end{tabular}
+\\
+Results file, written in binary mode, at the disposal of the user.
+%
+%--------------------------------------------------------------------------------
+\section{BOTTOM FRICTION LAW}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  0\\
+Mnemo & 
+FORMFR
+\\
+DEFAULT VALUE : & 1\\
+French keyword : & \telkey{FORMULATION DU FROTTEMENT DE FOND}\\
+\end{tabular}
+\\
+Used with the option \telkey{FRICTION} = YES.
+Fixes the formulation used for bottom friction law:
+\begin{itemize}
+\item 1: Kostense et al., 1986,
+\item 2: Putnam \& Johnson, 1949.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{BOTTOM TOPOGRAPHY FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(ARTFON)\%NAME
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DES FONDS}\\
+\end{tabular}
+\\
+Name of a potential bathymetry file. If this keyword is specified,
+the bathymetry which it is defining is accounted for.
+%
+%--------------------------------------------------------------------------------
+\section{BOTTOM TOPOGRAPHY SMOOTHING}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+LISFON
+\\
+DEFAULT VALUE : & 0\\
+French keyword : & \telkey{LISSAGES DU FOND}\\
+\end{tabular}
+\\
+Number of smoothings done on the topography.
+Each smoothing, using a mass matrix, is conservative.
+It is used when bathymetric data provide too irregular results
+after interpolation.
+%
+%--------------------------------------------------------------------------------
+\section{BOUNDARY CONDITIONS FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(ARTCLI)\%NAME
+\\
+DEFAULT VALUE : & 'MANDATORY'\\
+French keyword : & \telkey{FICHIER DES CONDITIONS AUX LIMITES}\\
+\end{tabular}
+\\
+Name of the boundary conditions file. It is automatically built
+by \stbtel or by the mesh generator MATISSE.
+%
+%--------------------------------------------------------------------------------
+\section{BREAKING}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  0\\
+Mnemo & 
+DEFERL
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{DEFERLEMENT}\\
+\end{tabular}
+\\
+Yes, if one wants to account for breaking process (see also
+reals of index 18, 19, 20, 21, 22, 23, and integer of index
+12, 13).
+%
+%--------------------------------------------------------------------------------
+\section{BREAKING LAW}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  0\\
+Mnemo & 
+IBREAK
+\\
+DEFAULT VALUE : & 1\\
+French keyword : & \telkey{FORMULATION DU DEFERLEMENT}\\
+\end{tabular}
+\\
+Specifies the formulation chosen for calculating the dissipation
+coefficient through breaking. Only effective for monochromatic wave
+mode.
+\begin{itemize}
+\item 1: Formulation of Battjes \& Janssen, 1978,
+\item 2: Formulation of Dally et al., 1984.
+\end{itemize}
+In random wave mode, the formulation of B \& J, 1978 is the only one
+to be used.
+%
+%--------------------------------------------------------------------------------
+\section{CHECKING THE MESH}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+CHECK\_MESH
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{VERIFICATION DU MAILLAGE}\\
+\end{tabular}
+\\
+If this keyword is equal to YES, a call to subroutine
+\telfile{CHECKMESH} will look for errors in the mesh,
+superimposed points, etc.
+%
+%--------------------------------------------------------------------------------
+\section{CONCATENATE PARTEL OUTPUT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+CONCAT\_PARTEL
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{CONCATENATION SORTIE PARTEL}\\
+\end{tabular}
+\\
+With this option, partel no more generates a file (GEO/CLI/PAR) per
+process but a single concatenate file of them, associated to an index
+file. Then instead of having partel generating 3P files, it only
+generates 6 files.
+%
+%--------------------------------------------------------------------------------
+\section{COORDINATES OF THE REFERENCE F SPECTRUM}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  2\\
+Mnemo & 
+X\_SFREF,Y\_SFREF
+\\
+DEFAULT VALUE : & -99999.9;-99999.9\\
+French keyword : & \telkey{COORDONNEES POUR LE SPECTRE F DE REFERENCE}\\
+\end{tabular}
+\\
+Coordinates for the frequency spectrum reference point.
+%
+%--------------------------------------------------------------------------------
+\section{CURRENT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  0\\
+Mnemo & 
+COURANT
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{COURANT}\\
+\end{tabular}
+\\
+If = TRUE: Wave refraction due to current is described using
+ Kostense model (1988).
+%
+%--------------------------------------------------------------------------------
+\section{DEBUGGER}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+DEBUG
+\\
+DEFAULT VALUE : & 0\\
+French keyword : & \telkey{DEBUGGER}\\
+\end{tabular}
+\\
+If 1, calls of subroutines will be printed in the listing.
+%
+%--------------------------------------------------------------------------------
+\section{DIAMETER50}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+DIAM50
+\\
+DEFAULT VALUE : & 0.10E-3\\
+French keyword : & \telkey{DIAMETRE50}\\
+\end{tabular}
+\\
+\telfile{DIAM50} is the maximum grain diameter, in m, which defines
+50 \% of the total weight of sediment. Usually, we have
+\telfile{DIAM90} = 1.5 $\times$ \telfile{DIAM50}.
+\telfile{DIAM50} is a more common value used.
+\begin{itemize}
+\item 0.66E-3: for very coarse sand,
+\item 0.33E-3: for coarse sand,
+\item 0.17E-3: for medium sand,
+\item 0.083E-3: for fine sand,
+\item 0.040E-3: for very fine sand,
+\item 0.10E-3: default value.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{DIAMETER90}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+DIAM90
+\\
+DEFAULT VALUE : & 0.15E-3\\
+French keyword : & \telkey{DIAMETRE90}\\
+\end{tabular}
+\\
+\telfile{DIAM90} is the maximum grain diameter, in m, which defines
+90 \% of the total weight of sediment.
+\begin{itemize}
+\item 1.0E-3: for very coarse sand,
+\item 0.5E-3: for coarse sand,
+\item 0.25E-3: for medium sand,
+\item 0.125E-3: for fine sand,
+\item 0.062E-3: for very fine sand,
+\item 0.15E-3: default value.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{DICTIONARY}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+
+\\
+DEFAULT VALUE : & 'artemis.dico'\\
+French keyword : & \telkey{DICTIONNAIRE}\\
+\end{tabular}
+\\
+Key word dictionary.
+%
+%--------------------------------------------------------------------------------
+\section{DIRECTION OF WAVE PROPAGATION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+TETAH
+\\
+DEFAULT VALUE : & 0.0\\
+French keyword : & \telkey{DIRECTION DE PROPAGATION DE LA HOULE}\\
+\end{tabular}
+\\
+Fixes the direction towards the incident waves at boundaries go to.
+It is counted in degrees and positively in the trigonometric sense
+relatively to the $x$ axis.
+This value is prescribed as a constant value along all the wave
+incident type boundaries. If one wants to specify a non uniform value,
+the user has to specify the value \telfile{TETAB} in the subroutine
+ \telfile{BORH}.
+%
+%--------------------------------------------------------------------------------
+\section{DISSIPATION RELAXATION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+RELDIS
+\\
+DEFAULT VALUE : & 0.5\\
+French keyword : & \telkey{RELAXATION SUR LA DISSIPATION}\\
+\end{tabular}
+\\
+Fixes the relaxation coefficient used between two sub-iterations
+for the computation of the dissipation term.
+%
+%--------------------------------------------------------------------------------
+\section{ENDING PERIOD FOR PERIOD SCANNING}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+PERFIN
+\\
+DEFAULT VALUE : & 0.\\
+French keyword : & \telkey{PERIODE DE FIN POUR LE BALAYAGE EN PERIODE}\\
+\end{tabular}
+\\
+Used with the option
+\telkey{PERIOD SCANNING} = YES.
+Fixes the maximum value (in seconds) of the period range to be used for
+the period scanning.
+%
+%--------------------------------------------------------------------------------
+\section{FIRST TIME IN THE FREE SURFACE FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+TINIFS
+\\
+DEFAULT VALUE : & 10000.\\
+French keyword : & \telkey{PREMIER TEMPS DANS LE FICHIER DE SURFACE LIBRE}\\
+\end{tabular}
+\\
+Determines the time from which the results are written
+in the \telkey{FREE SURFACE FILE}.
+%
+%--------------------------------------------------------------------------------
+\section{FLUID KINEMATIC VISCOSITY}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+VISCO
+\\
+DEFAULT VALUE : & 1.0E-6\\
+French keyword : & \telkey{VISCOSITE CINEMATIQUE DU FLUIDE}\\
+\end{tabular}
+\\
+Kinematic viscosity of the fluid (water) in m$^2$/s.
+\begin{itemize}
+\item 1.793E-6: for a temperature of 0 C,
+\item 1.567E-6: for a temperature of 4 C,
+\item 1.237E-6: for a temperature of 12 C,
+\item 1.112E-6: for a temperature of 16 C,
+\item 1.011E-6: for a temperature of 20 C,
+\item 0.802E-6: for a temperature of 30 C,
+\item 0.661E-6: for a temperature of 40 C,
+\item 1.0E-6: default value.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{FLUID SPECIFIC MASS}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+MVEAU
+\\
+DEFAULT VALUE : & 1000.0\\
+French keyword : & \telkey{MASSE VOLUMIQUE DU FLUIDE}\\
+\end{tabular}
+\\
+Fluid specific weight (water) in kg/m$^3$.
+%
+%--------------------------------------------------------------------------------
+\section{FORMATTED DATA FILE 1}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(ARTFO1)\%NAME
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DE DONNEES FORMATE 1}\\
+\end{tabular}
+\\
+Data file, written in ASCII mode, at the disposal of the user.
+%
+%--------------------------------------------------------------------------------
+\section{FORMATTED DATA FILE 2}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  0\\
+Mnemo & 
+ART\_FILES(ARTFO2)\%NAME
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DE DONNEES FORMATE 2}\\
+\end{tabular}
+\\
+Data file, written in ASCII mode, at the disposal of the user.
+%
+%--------------------------------------------------------------------------------
+\section{FORMATTED RESULTS FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(ARTRFO)\%NAME
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DES RESULTATS FORMATE}\\
+\end{tabular}
+\\
+Results file, written in ASCII mode, at the disposal of the user.
+%
+%--------------------------------------------------------------------------------
+\section{FORTRAN FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+NOMFOR
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER FORTRAN}\\
+\end{tabular}
+\\
+Name of the FORTRAN file to be submitted, including specific
+subroutines of the model.
+%
+%--------------------------------------------------------------------------------
+\section{FREE SURFACE ANIMATION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  0\\
+Mnemo & 
+ANIMFS
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{ANIMATION DE LA SURFACE LIBRE}\\
+\end{tabular}
+\\
+This option informs that the phase and amplitude file is to
+be generated. This file will be used to determine the free surface
+elevation throughout the model area.
+Remember to give \telkey{AMPLITUDE AND PHASE FILE} and
+\telkey{FREE SURFACE FILE}.
+%
+%--------------------------------------------------------------------------------
+\section{FREE SURFACE FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  0\\
+Mnemo & 
+NOMFST
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DE SURFACE LIBRE}\\
+\end{tabular}
+\\
+Name of the results file corresponding to the computations and
+which contains the free surface at every point as a function of time.
+This file can be animated to check free surface variations with time.
+%
+%--------------------------------------------------------------------------------
+\section{FREE SURFACE FILE FORMAT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+?????
+\\
+DEFAULT VALUE : & 'SERAFIN'\\
+French keyword : & \telkey{FORMAT DU FICHIER DE SURFACE LIBRE}\\
+\end{tabular}
+\\
+Format of the \telkey{FREE SURFACE FILE}.
+Possible values are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{FRICTION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  0\\
+Mnemo & 
+FROTTE
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{FROTTEMENT}\\
+\end{tabular}
+\\
+Yes, if one wants to include dissipation through bottom friction
+in the computation.
+%
+%--------------------------------------------------------------------------------
+\section{FRICTION COEFFICIENT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+FFON
+\\
+DEFAULT VALUE : & 0.\\
+French keyword : & \telkey{COEFFICIENT DE FROTTEMENT}\\
+\end{tabular}
+\\
+Do not confuse with the \telkey{FRICTION FACTOR}.
+Not used in \artemis.
+It is let here for consistence with \telemac{2d}.
+%
+%--------------------------------------------------------------------------------
+\section{FRICTION FACTOR}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+FWCOEF
+\\
+DEFAULT VALUE : & 0.\\
+French keyword : & \telkey{FACTEUR DE FROTTEMENT}\\
+\end{tabular}
+\\
+Used with the option \telkey{FRICTION FACTOR IMPOSED} = YES.
+Fixes the value of the friction factor uniform over the domain.
+%
+%--------------------------------------------------------------------------------
+\section{FRICTION FACTOR IMPOSED}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  0\\
+Mnemo & 
+ENTFW
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{FACTEUR DE FROTTEMENT IMPOSE}\\
+\end{tabular}
+\\
+Used with the option \telkey{FRICTION} = YES.
+If YES, enables the user to impose a friction factor, by a keyword
+for a constant value (see real of index 29) or by programming in
+the \telfile{FWSPEC} subroutine for non-uniform value.
+If NO, \artemis automatically computes the friction factor assuming
+that the bottom is sandy and uses the characteristics of sediment
+and of motion.
+%
+%--------------------------------------------------------------------------------
+\section{GAMMA}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+GAMMA
+\\
+DEFAULT VALUE : & 3.3\\
+French keyword : & \telkey{GAMMA}\\
+\end{tabular}
+\\
+Used with option
+\telkey{MONODIRECTIONAL RANDOM WAVE} = YES
+   or
+\telkey{MULTIDIRECTIONAL RANDOM WAVE} = YES.
+Fixes the $\gamma$ value tor the JONSWAP wave energy spectrum:
+\begin{itemize}
+\item GAMMA = 1: Pierson-Moskowitz,
+\item GAMMA = 3.3: mean JONSWAP spectrum (default value).
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{GAMMAS}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+GAMMAS
+\\
+DEFAULT VALUE : & 0.88\\
+French keyword : & \telkey{GAMMAS}\\
+\end{tabular}
+\\
+Fixes the coefficient $\gamma_s$ used in the criterion of the critical
+breaking wave height. Do not confuse with coefficient $\gamma$
+used in the JONSWAP spectrum.
+%
+%--------------------------------------------------------------------------------
+\section{GDALLY}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+GDALLY
+\\
+DEFAULT VALUE : & 0.4\\
+French keyword : & \telkey{GDALLY}\\
+\end{tabular}
+\\
+Fixes the $\Gamma$ coefficient used in the formulation of Dally et al.,
+1984, for the dissipation coefficient in surf-breaking. Do not confuse
+with the coefficient $\gamma$ used in the JONSWAP formulae and
+coefficient gammas used to determine the breaking wave height
+criterion.
+%
+%--------------------------------------------------------------------------------
+\section{GEOMETRY FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+NOMGEO
+\\
+DEFAULT VALUE : & 'MANDATORY'\\
+French keyword : & \telkey{FICHIER DE GEOMETRIE}\\
+\end{tabular}
+\\
+Name of the file which contains the computational mesh.
+%
+%--------------------------------------------------------------------------------
+\section{GEOMETRY FILE FORMAT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(ARTGEO)\%FMT
+\\
+DEFAULT VALUE : & 'SERAFIN'\\
+French keyword : & \telkey{FORMAT DU FICHIER DE GEOMETRIE}\\
+\end{tabular}
+\\
+Format of the \telkey{GEOMETRY FILE}.
+Possible values are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{GRAPHIC PRINTOUT PERIOD}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+LEOPRD
+\\
+DEFAULT VALUE : & 1\\
+French keyword : & \telkey{PERIODE DE SORTIE GRAPHIQUE}\\
+\end{tabular}
+\\
+Fixes the period, in number of wave periods, for the writing
+of the \telkey{VARIABLES FOR GRAPHIC PRINTOUTS} (see this keyword)
+in the \telkey{RESULTS FILE}.
+%
+%--------------------------------------------------------------------------------
+\section{GRAVITY ACCELERATION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  1\\
+Mnemo & 
+GRAV
+\\
+DEFAULT VALUE : & 9.81\\
+French keyword : & \telkey{ACCELERATION DE LA PESANTEUR}\\
+\end{tabular}
+\\
+Sets the value of the acceleration due to gravity in m/s$^2$.
+%
+%--------------------------------------------------------------------------------
+\section{HYDRAULIC REGIME IMPOSED}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  0\\
+Mnemo & 
+ENTREG
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{REGIME HYDRAULIQUE IMPOSE}\\
+\end{tabular}
+\\
+Used with the option \telkey{FRICTION} = YES.
+Enables to impose the hydraulic regime in the case of an automatic
+calculation of the friction factor for sandy beds.
+%
+%--------------------------------------------------------------------------------
+\section{HYDRAULIC REGIME TYPE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  0\\
+Mnemo & 
+REGIDO
+\\
+DEFAULT VALUE : & 1\\
+French keyword : & \telkey{TYPE DU REGIME HYDRAULIQUE}\\
+\end{tabular}
+\\
+Used with option \telkey{HYDRAULIC REGIME IMPOSED} = YES.
+Determines the type of the hydraulic regime (laminar,
+smooth-turbulent, rough-turbulent, transient).
+\begin{itemize}
+\item laminar regime,
+\item smooth-turbulent regime,
+\item rough-turbulent regime,
+\item transient regime.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{INFORMATIONS ABOUT SOLVER}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+INFOGR
+\\
+DEFAULT VALUE : & YES\\
+French keyword : & \telkey{INFORMATIONS SUR LE SOLVEUR}\\
+\end{tabular}
+\\
+Gives the iterations number which was necessary for the solver
+to converge.
+%
+%--------------------------------------------------------------------------------
+\section{INITIAL CONDITIONS}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+CDTINI
+\\
+DEFAULT VALUE : & 'ZERO ELEVATION'\\
+French keyword : & \telkey{CONDITIONS INITIALES}\\
+\end{tabular}
+\\
+Enables to define the initial conditions on water depths.
+The possible values are as follows:
+\begin{itemize}
+\item ZERO ELEVATION: fixes the free surface level to 0.
+Water depths are then equal to the difference between
+free surface level and bottom level,
+\item CONSTANT ELEVATION: fixes the free surface level to the value
+specified by the keyword \telkey{INITIAL WATER LEVEL}. Water
+level are then computed as before,
+\item ZERO DEPTH: initializes the water depths to 0,
+\item CONSTANT DEPTH: initializes the water depths to the value
+specified by the keyword \telkey{INITIAL DEPTH},
+\item SPECIAL: initial conditions on water depths are to be
+precised in the subroutine \telfile{CONDIH}.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{INITIAL DEPTH}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+HAUTIN
+\\
+DEFAULT VALUE : & 0.\\
+French keyword : & \telkey{HAUTEUR INITIALE}\\
+\end{tabular}
+\\
+Value to be used along with the option
+\telkey{INITIAL CONDITIONS}: ''CONSTANT DEPTH''.
+%
+%--------------------------------------------------------------------------------
+\section{INITIAL WATER LEVEL}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  1\\
+Mnemo & 
+COTINI
+\\
+DEFAULT VALUE : & 0.\\
+French keyword : & \telkey{COTE INITIALE}\\
+\end{tabular}
+\\
+Value to be used with the option
+\telkey{INITIAL CONDITIONS}: ''CONSTANT ELEVATION''.
+%
+%--------------------------------------------------------------------------------
+\section{INSTANT FOR READING TOMAWAC SPECTRUM}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+TPSTWC
+\\
+DEFAULT VALUE : & 0.\\
+French keyword : & \telkey{INSTANT DE LECTURE DU SPECTRE TOMAWAC}\\
+\end{tabular}
+\\
+Give the instant of the \tomawac computation at which we
+want to import the spectrum for \artemis.
+%
+%--------------------------------------------------------------------------------
+\section{KDALLY}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+KDALLY
+\\
+DEFAULT VALUE : & 0.1\\
+French keyword : & \telkey{KDALLY}\\
+\end{tabular}
+\\
+Fixes the coefficient $K$ used in the formulation of the dissipation
+coefficient proposed by Dally et al. 1984.
+%
+%--------------------------------------------------------------------------------
+\section{LISTING PRINTOUT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+LISTIN
+\\
+DEFAULT VALUE : & YES\\
+French keyword : & \telkey{SORTIE LISTING}\\
+\end{tabular}
+\\
+If NO is specified for this keyword, the printout listing just
+contains the head and the sentence END OF PROGRAM.
+It is advised not to use this way.
+%
+%--------------------------------------------------------------------------------
+\section{LISTING PRINTOUT PERIOD}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+LISPRD
+\\
+DEFAULT VALUE : & 1\\
+French keyword : & \telkey{PERIODE DE SORTIE LISTING}\\
+\end{tabular}
+\\
+Fixes the period, in number of wave periods, for the writing
+of the \telkey{VARIABLES TO BE PRINTED} (see this keyword).
+%
+%--------------------------------------------------------------------------------
+\section{MATRIX STORAGE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+OPTASS
+\\
+DEFAULT VALUE : & 3\\
+French keyword : & \telkey{STOCKAGE DES MATRICES}\\
+\end{tabular}
+\\
+Defines the method to store matrices. The possible choices are:
+\begin{itemize}
+\item 1: classical EBE,
+\item 2: assembled EBE,
+\item 3: edge-based storage.
+\end{itemize}
+Beware, with option 2, a special numbering of points is required.
+%
+%--------------------------------------------------------------------------------
+\section{MATRIX-VECTOR PRODUCT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+PRODUC
+\\
+DEFAULT VALUE : & 1\\
+French keyword : & \telkey{PRODUIT MATRICE-VECTEUR}\\
+\end{tabular}
+\\
+Possible choices are:
+\begin{itemize}
+\item 1: Classical Product,
+\item 2: New Frontal Product.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{MAXIMUM ANGLE OF PROPAGATION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+TETMAX
+\\
+DEFAULT VALUE : & 180.\\
+French keyword : & \telkey{ANGLE MAXIMUM DE PROPAGATION}\\
+\end{tabular}
+\\
+Used with the option
+\telkey{MULTIDIRECTIONAL RANDOM WAVE} = YES.
+Fixes the maximum value (in degrees) of the directions range. It is
+counted positively in the trigonometric sense relatively to the $x$
+axis.
+%
+%--------------------------------------------------------------------------------
+\section{MAXIMUM NUMBER OF ITERATIONS FOR SOLVER}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+SLVART\%NITMAX
+\\
+DEFAULT VALUE : & 60000\\
+French keyword : & \telkey{MAXIMUM D'ITERATIONS POUR LE SOLVEUR}\\
+\end{tabular}
+\\
+Algorithms used for solving the matrix system are iterative.
+It is then necessary to limit the maximum number of iterations.
+%
+%--------------------------------------------------------------------------------
+\section{MAXIMUM OF SUB-ITERATIONS}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  0\\
+Mnemo & 
+NITDIS
+\\
+DEFAULT VALUE : & 15\\
+French keyword : & \telkey{MAXIMUM DE SOUS-ITERATIONS}\\
+\end{tabular}
+\\
+Fixes the maximum number of sub-iterations for the computation
+of dissipation.
+%
+%--------------------------------------------------------------------------------
+\section{MAXIMUM OF SUB-ITERATIONS FOR TETAP}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  0\\
+Mnemo & 
+NITTP
+\\
+DEFAULT VALUE : & 15\\
+French keyword : & \telkey{MAXIMUM DE SOUS-ITERATIONS POUR TETAP}\\
+\end{tabular}
+\\
+Fixes the maximum number of sub-iterations for the automatic
+computation of $\theta_p$.
+%
+%--------------------------------------------------------------------------------
+\section{MAXIMUM SPECTRAL PERIOD}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+PMAX
+\\
+DEFAULT VALUE : & 200.\\
+French keyword : & \telkey{PERIODE MAXIMUM DU SPECTRE}\\
+\end{tabular}
+\\
+Maximum period value requested in seconds
+if it is necessary to alter the energy spectrum
+for the computation of the periods in the case
+of random waves (see \telfile{PERALE} subroutine).
+%
+%--------------------------------------------------------------------------------
+\section{MINIMUM ANGLE OF PROPAGATION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+TETMIN
+\\
+DEFAULT VALUE : & -180.\\
+French keyword : & \telkey{ANGLE MINIMUM DE PROPAGATION}\\
+\end{tabular}
+\\
+Used with the option
+\telkey{MULTIDIRECTIONAL RANDOM WAVE} = YES.
+Fixes the minimum value (in degrees) of the directions range. It is
+counted positively in the trigonometric sense relatively to the $x$
+axis.
+%
+%--------------------------------------------------------------------------------
+\section{MINIMUM SPECTRAL PERIOD}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+PMIN
+\\
+DEFAULT VALUE : & 0.02\\
+French keyword : & \telkey{PERIODE MINIMUM DU SPECTRE}\\
+\end{tabular}
+\\
+Minimum period value requested in seconds
+if it is necessary to alter the energy spectrum
+for the computation of the periods in the case
+of random waves (see \telfile{PERALE} subroutine).
+%
+%--------------------------------------------------------------------------------
+\section{MONODIRECTIONAL RANDOM WAVE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  0\\
+Mnemo & 
+ALEMON
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{HOULE ALEATOIRE MONODIRECTIONNELLE}\\
+\end{tabular}
+\\
+Yes, if one wants to run computation in random monodirectional waves
+(see real keywords of index 12, 13 and integer of index 10).
+%
+%--------------------------------------------------------------------------------
+\section{MULTIDIRECTIONAL RANDOM WAVE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  0\\
+Mnemo & 
+ALEMUL
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{HOULE ALEATOIRE MULTIDIRECTIONNELLE}\\
+\end{tabular}
+\\
+Yes, if one wants to run computation in random multidirectional waves
+(see real keywords of index 12, 13 and integer of index 10).
+%
+%--------------------------------------------------------------------------------
+\section{NESTING WITHIN TOMAWAC OUTER MODEL}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  0\\
+Mnemo & 
+CHAINTWC
+\\
+DEFAULT VALUE : & 0\\
+French keyword : & \telkey{CHAINAGE AVEC MODELE GLOBAL TOMAWAC}\\
+\end{tabular}
+\\
+Remember to give NUMBER OF DIRECTIONS IN TOMAWAC SPECTRUM
+and NUMBER OF FREQUENCIES IN TOMAWAC SPECTRUM with option 1.
+Remember to give \telkey{TOMAWAC OUTER RESULT FILE},
+\telkey{TOMAWAC OUTER SPECTRAL FILE} and
+\telkey{COORDINATES OF THE REFERENCE F SPECTRUM} if using option 2.
+\telkey{INSTANT FOR READING TOMAWAC SPECTRUM} required
+in cases 1 and 2.
+%
+%--------------------------------------------------------------------------------
+\section{NUMBER OF DIRECTIONS}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  0\\
+Mnemo & 
+NDALE
+\\
+DEFAULT VALUE : & 5\\
+French keyword : & \telkey{NOMBRE DE DIRECTIONS DE DISCRETISATION}\\
+\end{tabular}
+\\
+Used with the option
+\telkey{MULTIDIRECTIONAL RANDOM WAVE} = YES.
+It fixes the number of iso-energy bands which discretizes the wave
+directional spectrum.
+%
+%--------------------------------------------------------------------------------
+\section{NUMBER OF PERIODS}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  0\\
+Mnemo & 
+NPALE
+\\
+DEFAULT VALUE : & 5\\
+French keyword : & \telkey{NOMBRE DE PERIODES DE DISCRETISATION}\\
+\end{tabular}
+\\
+Used with option
+\telkey{MONODIRECTIONAL RANDOM WAVE} = YES
+   or
+\telkey{MULTIDIRECTIONAL RANDOM WAVE} = YES.
+It fixes the number of iso-energy frequency bands which discretize
+the energy spectrum.
+%
+%--------------------------------------------------------------------------------
+\section{NUMBER OF PRIVATE VARIABLES}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+NPRIV
+\\
+DEFAULT VALUE : & 0\\
+French keyword : & \telkey{NOMBRE DE VARIABLES PRIVEES}\\
+\end{tabular}
+\\
+Give the number of private variables.
+%
+%--------------------------------------------------------------------------------
+\section{NUMBER OF TIME STEPS}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+NITFS
+\\
+DEFAULT VALUE : & 0\\
+French keyword : & \telkey{NOMBRE DE PAS DE TEMPS}\\
+\end{tabular}
+\\
+Specifies the number of time steps in
+ \telkey{FREE SURFACE FILE}.
+%
+%--------------------------------------------------------------------------------
+\section{ORIGIN COORDINATES}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  2\\
+Mnemo & 
+I\_ORIG,J\_ORIG
+\\
+DEFAULT VALUE : & 0;0\\
+French keyword : & \telkey{COORDONNEES DE L'ORIGINE}\\
+\end{tabular}
+\\
+Value in metres, used to avoid large real numbers,
+added in SERAFIN format, but so far no other treatment.
+%
+%--------------------------------------------------------------------------------
+\section{ORIGINAL DATE OF TIME}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  3\\
+Mnemo & 
+MARDAT
+\\
+DEFAULT VALUE : & 0;0;0\\
+French keyword : & \telkey{DATE DE L'ORIGINE DES TEMPS}\\
+\end{tabular}
+\\
+Give the date of the time origin of the model when taking into
+account the tide generating force.
+%
+%--------------------------------------------------------------------------------
+\section{ORIGINAL HOUR OF TIME}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  3\\
+Mnemo & 
+MARTIM
+\\
+DEFAULT VALUE : & 0;0;0\\
+French keyword : & \telkey{HEURE DE L'ORIGINE DES TEMPS}\\
+\end{tabular}
+\\
+Give the time of the time origin of the model when taking into
+account the tide generating force.
+%
+%--------------------------------------------------------------------------------
+\section{PARALLEL PROCESSORS}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+NCSIZE
+\\
+DEFAULT VALUE : & 0\\
+French keyword : & \telkey{PROCESSEURS PARALLELES}\\
+\end{tabular}
+\\
+Number of processors for domain partition:
+\begin{itemize}
+\item 0: 1 machine, compiling without parallel library,
+\item 1: 1 machine, compiling with a parallel library,
+\item 2: 2 processors or machines in parallel.
+etc...
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{PARTITIONING TOOL}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+
+\\
+DEFAULT VALUE : & 'METIS'\\
+French keyword : & \telkey{PARTITIONNEUR}\\
+\end{tabular}
+\\
+Partitioning tool selection:
+\begin{itemize}
+\item 1: METIS,
+\item 2: SCOTCH,
+\item 3: PARMETIS,
+\item 4: PTSCOTCH.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{PEAK PERIOD}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+PERPIC
+\\
+DEFAULT VALUE : & 10.0\\
+French keyword : & \telkey{PERIODE DE PIC}\\
+\end{tabular}
+\\
+Used with option
+\telkey{MONODIRECTIONAL RANDOM WAVE} = YES
+   or
+\telkey{MULTIDIRECTIONAL RANDOM WAVE} = YES.
+Fixes the peak period (in seconds) of the energy spectrum.
+%
+%--------------------------------------------------------------------------------
+\section{PERIOD SCANNING}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  0\\
+Mnemo & 
+BALAYE
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{BALAYAGE EN PERIODE}\\
+\end{tabular}
+\\
+Yes, if one wants to run computations by scanning a period range
+(resonance computations, see also reals of index 8, 9, and 10).
+%
+%--------------------------------------------------------------------------------
+\section{PHASE REFERENCE COORDINATES}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  2\\
+Mnemo & 
+X\_PHREF,Y\_PHREF
+\\
+DEFAULT VALUE : & 0.;0.\\
+French keyword : & \telkey{COORDONNEES DE REFERENCE POUR LA PHASE}\\
+\end{tabular}
+\\
+Coordinates of reference point for phase. Will
+not change the wave height computed.
+%
+%--------------------------------------------------------------------------------
+\section{PRECONDITIONING}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+SLVART\%PRECON
+\\
+DEFAULT VALUE : & 2\\
+French keyword : & \telkey{PRECONDITIONNEMENT}\\
+\end{tabular}
+\\
+Enables to apply preconditionning the matrix system to accelerate
+the convergence of the solver.
+\begin{itemize}
+\item 0: no preconditionning,
+\item 2: diagonal preconditionning,
+\item 3: block-diagonal preconditionning,
+\item 5: diagonal preconditionning in absolute value,
+\item 7: Element Crout preconditionning.
+\end{itemize}
+Few of them can be combined
+(numbers 2 or 3 with the other).
+To combine some preconditionnings, impose the product of the previous
+numbers: example 6 means preconditioning 2 and 3 applied.
+%
+%--------------------------------------------------------------------------------
+\section{RAPIDLY VARYING TOPOGRAPHY}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  0\\
+Mnemo & 
+IPENTCO
+\\
+DEFAULT VALUE : & 0\\
+French keyword : & \telkey{VARIATION RAPIDE DE LA BATHYMETRIE}\\
+\end{tabular}
+\\
+Extension of mild-slope equation with second
+          order bottom effects
+\begin{itemize}
+\item 0: mild-slope equation,
+\item 1: gradient second order term: grad($h$)$^2$,
+\item 2: curvature second order term: laplacian($h$),
+\item 3: gradient + curvature second order terms.
+\end{itemize}
+Model used for functions E1 and E2 expression: Chamberlain
+and Porter (1995).
+%
+%--------------------------------------------------------------------------------
+\section{REFERENCE FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(ARTREF)\%NAME
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DE REFERENCE}\\
+\end{tabular}
+\\
+Binary-coded result file for validation.
+%
+%--------------------------------------------------------------------------------
+\section{REFERENCE FILE FORMAT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(ARTREF)\%FMT
+\\
+DEFAULT VALUE : & 'SERAFIN'\\
+French keyword : & \telkey{FORMAT DU FICHIER DE REFERENCE}\\
+\end{tabular}
+\\
+\telkey{REFERENCE FILE} format.
+Possible values are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{REFERENCE WATER DEPTH FOR AUTOMATIC PHASE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+DEPREF
+\\
+DEFAULT VALUE : & -1.0\\
+French keyword : & \telkey{PROFONDEUR DE REFERENCE POUR LA PHASE AUTOMATIQUE}\\
+\end{tabular}
+\\
+Water depth for automatic incident phase calculation.
+Try to put the incident wave boundary on a regular topography zone.
+The reference water depth should be representative of the water depth
+on the boundary.
+%
+%--------------------------------------------------------------------------------
+\section{RELAXATION ON TETAP}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+RELTP
+\\
+DEFAULT VALUE : & 1.\\
+French keyword : & \telkey{RELAXATION SUR TETAP}\\
+\end{tabular}
+\\
+Fixes the relaxation coefficient used between two sub-iterations
+for the computation of automatic $\theta_p$.
+%
+%--------------------------------------------------------------------------------
+\section{RESULTS FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(ARTRES)\%NAME
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DES RESULTATS}\\
+\end{tabular}
+\\
+Name of the results file corresponding to the computations and
+which contains the variables specified by the keyword
+\telkey{VARIABLES FOR GRAPHIC PRINTOUTS}.
+%
+%--------------------------------------------------------------------------------
+\section{RESULTS FILE FORMAT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(ARTRES)\%FMT
+\\
+DEFAULT VALUE : & 'SERAFIN'\\
+French keyword : & \telkey{FORMAT DU FICHIER DE RESULTATS}\\
+\end{tabular}
+\\
+Format of the \telkey{RESULTS FILE}. Possible values are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{RIPPLES COEFFICIENT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+RICOEF
+\\
+DEFAULT VALUE : & 0.7\\
+French keyword : & \telkey{COEFFICIENT DE RIDES}\\
+\end{tabular}
+\\
+Fixes the ripples coefficient used in the formulae of Van Rijn
+to calculate the friction factor:
+\begin{itemize}
+\item 1.0: for single ripples,
+\item 0.7: for ripples superimposed to sand waves.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{S EXPONENT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+EXPOS
+\\
+DEFAULT VALUE : & 20.\\
+French keyword : & \telkey{EXPOSANT S}\\
+\end{tabular}
+\\
+Used with the option
+\telkey{MULTIDIRECTIONAL RANDOM WAVE} = YES.
+Fixes the maximum value of exponent $S$ in the Goda formula used to
+express the directional wave energy spreading.
+See GODA Y., Random Seas and Design of Maritime Structures - Univ.
+of Tokyo Press, 1987.
+%
+%--------------------------------------------------------------------------------
+\section{SEDIMENT SPECIFIC WEIGHT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+MVSED
+\\
+DEFAULT VALUE : & 2650.0\\
+French keyword : & \telkey{MASSE VOLUMIQUE DU SEDIMENT}\\
+\end{tabular}
+\\
+Sediment specific weight in kg/m$^3$.
+%
+%--------------------------------------------------------------------------------
+\section{SKIN ROUGHNESS ONLY}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  0\\
+Mnemo & 
+ENTRUG
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{RUGOSITE DE PEAU SEULE}\\
+\end{tabular}
+\\
+Used with the option \telkey{FRICTION} = YES.
+Enables to restrict the total roughness to the skin roughness
+in the case of an automatic calculation of the friction
+factor for sandy beds.
+%
+%--------------------------------------------------------------------------------
+\section{SOLVER}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+SLVART\%SLV
+\\
+DEFAULT VALUE : & 8\\
+French keyword : & \telkey{SOLVEUR}\\
+\end{tabular}
+\\
+Enables to choose the solver used for solving the matrix system.
+They are:
+\begin{itemize}
+\item 1: conjugate gradient,
+\item 2: conjugate residual,
+\item 3: conjugate gradient on the normal equation,
+\item 4: minimum error,
+\item 5: squared conjugate gradient (not programmed),
+\item 6: CGSTAB conjugate gradient,
+\item 7: GMRES,
+\item 8: direct solver.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{SOLVER ACCURACY}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  1\\
+Mnemo & 
+SLVART\%EPS
+\\
+DEFAULT VALUE : & 1.E-4\\
+French keyword : & \telkey{PRECISION DU SOLVEUR}\\
+\end{tabular}
+\\
+Accuracy requested for the linear system solver.
+%
+%--------------------------------------------------------------------------------
+\section{SOLVER OPTION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+SLVART\%KRYLOV
+\\
+DEFAULT VALUE : & 3\\
+French keyword : & \telkey{OPTION DU SOLVEUR}\\
+\end{tabular}
+\\
+Defines the dimension of the Krylov space when using
+the solver 7 (GMRES).
+%
+%--------------------------------------------------------------------------------
+\section{STEERING FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+NOMCAS
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DES PARAMETRES}\\
+\end{tabular}
+\\
+Name of the steering file used for the computation.
+%
+%--------------------------------------------------------------------------------
+\section{STEP FOR PERIOD SCANNING}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+PERPAS
+\\
+DEFAULT VALUE : & 0.\\
+French keyword : & \telkey{PAS POUR LE BALAYAGE EN PERIODE}\\
+\end{tabular}
+\\
+Used with the option
+\telkey{PERIOD SCANNING} = YES.
+Fixes the value of the period step (in seconds) to be used for
+the period scanning.
+%
+%--------------------------------------------------------------------------------
+\section{SUB-ITERATIONS ACCURACY FOR CURRENT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+EPSDIR
+\\
+DEFAULT VALUE : & 1.E-2\\
+French keyword : & \telkey{PRECISION SUR LES SOUS-ITERATIONS POUR COURANT}\\
+\end{tabular}
+\\
+Fixes the accuracy requested for sub-iterations necessary to
+determine the wave vector.
+%
+%--------------------------------------------------------------------------------
+\section{SUB-ITERATIONS ACCURACY FOR DISSIPATION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+EPSDIS
+\\
+DEFAULT VALUE : & 1.E-2\\
+French keyword : & \telkey{PRECISION SUR LES SOUS-ITERATIONS POUR LA DISSIPATION}\\
+\end{tabular}
+\\
+Fixes the accuracy requested for sub-iterations necessary to
+determine the dissipation coefficients.
+%
+%--------------------------------------------------------------------------------
+\section{SUB-ITERATIONS ACCURACY FOR TETAP}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+EPSTP
+\\
+DEFAULT VALUE : & 1.E-2\\
+French keyword : & \telkey{PRECISION SUR LES SOUS-ITERATIONS POUR TETAP}\\
+\end{tabular}
+\\
+Fixes the accuracy requested for sub-iterations necessary to
+determine value of $\theta_p$ (criterion on cos($\theta_p$)).
+%
+%--------------------------------------------------------------------------------
+\section{TIME STEP}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  1\\
+Mnemo & 
+DTFS
+\\
+DEFAULT VALUE : & 0.25\\
+French keyword : & \telkey{PAS DE TEMPS}\\
+\end{tabular}
+\\
+Specifies the time step in seconds in
+ \telkey{FREE SURFACE FILE}.
+%
+%--------------------------------------------------------------------------------
+\section{TITLE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+TITCAS
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{TITRE}\\
+\end{tabular}
+\\
+Title of the studied case.
+%
+%--------------------------------------------------------------------------------
+\section{TOMAWAC LIQUID BOUNDARY FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(WACLQD)\%NAME
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DE FRONTIERES LIQUIDES TOMAWAC}\\
+\end{tabular}
+\\
+Name of a file containing the liquid boundaries derived
+from an outer \tomawac wave model.
+%
+%--------------------------------------------------------------------------------
+\section{TOMAWAC LIQUID BOUNDARY FILE FORMAT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(WACLQD)\%FMT
+\\
+DEFAULT VALUE : & 'SERAFIN'\\
+French keyword : & \telkey{FORMAT DU FICHIER DE FRONTIERES LIQUIDES TOMAWAC}\\
+\end{tabular}
+\\
+Format of the \telkey{TOMAWAC LIQUID BOUNDARY FILE}.
+Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{TOMAWAC OUTER RESULT FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(WACRES)\%NAME
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DE RESULTATS GLOBAL TOMAWAC}\\
+\end{tabular}
+\\
+Name of a file containing the results of an outer \tomawac
+wave model.
+%
+%--------------------------------------------------------------------------------
+\section{TOMAWAC OUTER RESULT FILE FORMAT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(WACRES)\%FMT
+\\
+DEFAULT VALUE : & 'SERAFIN'\\
+French keyword : & \telkey{FORMAT DU FICHIER DE RESULTATS GLOBAL TOMAWAC}\\
+\end{tabular}
+\\
+Format of the \telkey{TOMAWAC OUTER RESULT FILE}.
+Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{TOMAWAC OUTER SPECTRAL FILE}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(WACSPE)\%NAME
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{FICHIER DE SPECTRE GLOBAL TOMAWAC}\\
+\end{tabular}
+\\
+Name of the spectral file from an outer \tomawac wave
+model.
+%
+%--------------------------------------------------------------------------------
+\section{TOMAWAC OUTER SPECTRAL FILE FORMAT}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+ART\_FILES(WACSPE)\%FMT
+\\
+DEFAULT VALUE : & 'SERAFIN'\\
+French keyword : & \telkey{FORMAT DU FICHIER DE SPECTRE GLOBAL TOMAWAC}\\
+\end{tabular}
+\\
+Format of the \telkey{TOMAWAC OUTER SPECTRAL FILE}.
+Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}
+%
+%--------------------------------------------------------------------------------
+\section{VALIDATION}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  1\\
+Mnemo & 
+VALID
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{VALIDATION}\\
+\end{tabular}
+\\
+This option is primarily used for the validation documents.
+The \telkey{REFERENCE FILE} is then considered as a
+reference which the computation is going to be compared with.
+The comparison is made by the subroutine \telfile{BIEF\_VALIDA},
+which can be modified as to
+so as to include, for example, a comparison with an exact solution.
+%
+%--------------------------------------------------------------------------------
+\section{VARIABLES FOR GRAPHIC PRINTOUTS}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  1\\
+Mnemo & 
+VARDES
+\\
+DEFAULT VALUE : & 'HS,PHAS,ZS,ZF'\\
+French keyword : & \telkey{VARIABLES POUR LES SORTIES GRAPHIQUES}\\
+\end{tabular}
+\\
+Names of the variables that the user wants to write in the
+\telkey{RESULTS FILE}.
+Separators between variable names can be choosen free.
+ The allowable values are:
+\begin{itemize}
+\item HS=wave height,
+\item PHAS=wave phase,
+\item U0=velocity u (free surface at $t$ = 0),
+\item V0=velocity v (free surface at $t$ = 0),
+\item ZS=free surface elevation (at $t$ = 0),
+\item ZF=bottom elevation,
+\item HW=still water height,
+\item C=phase velocity,
+\item CG=group velocity,
+\item K=wave number,
+\item PHIR=real potential,
+\item PHII=imaginal potential,
+\item D=prive(1,1),
+\item E=prive(1,2),
+\item F=prive(1,3),
+\item G=prive(1,4),
+\item T01=first mean spectral period,
+\item T02=second mean spectral period,
+\item TM=third mean spectral period,
+\item FX=force along X,
+\item FY=force along Y,
+\item INC=wave incidence radian,
+\item QB=breaking rate,
+\item SXX=SXX stress,
+\item SXY=SXY stress,
+\item SYY=SYY stress.
+\end{itemize}
+The user has 4 free variables at his/her disposal to create other
+variables by him/herself. These variables have to be computed
+in the \telfile{CALRES} subroutine, and the name that we want to
+attribute has to be precibed in the \telfile{NOMVAR} subroutine.
+The 4 free variable fields are:
+\telfile{D, E, F, G} which corresponds to the private arrays
+\telfile{PRIVE(1,1), PRIVE(1,2), PRIVE(1,3) and PRIVE (1,4)}.
+Contrary to the previous
+     variables, these are conserved all through the computation, and can
+     be used again.
+     Do not forget to specify the number of private arrays you want to
+use in the principal programme (variable \telfile{NPRIV}).
+%
+%--------------------------------------------------------------------------------
+\section{VARIABLES TO BE PRINTED}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & String\\
+Dimension : &  0\\
+Mnemo & 
+VARIMP
+\\
+DEFAULT VALUE : & ''\\
+French keyword : & \telkey{VARIABLES A IMPRIMER}\\
+\end{tabular}
+\\
+Name of variables taht the user whishes to write on the screen.
+Possibilities are the same as for graphic outputs.
+%
+%--------------------------------------------------------------------------------
+\section{VECTOR LENGTH}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Integer\\
+Dimension : &  1\\
+Mnemo & 
+LVMAC
+\\
+DEFAULT VALUE : & 1\\
+French keyword : & \telkey{LONGUEUR DU VECTEUR}\\
+\end{tabular}
+\\
+Vector length on vector machines.
+%
+%--------------------------------------------------------------------------------
+\section{WAVE HEIGHTS SMOOTHING}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Logical\\
+Dimension : &  0\\
+Mnemo & 
+LISHOU
+\\
+DEFAULT VALUE : & NO\\
+French keyword : & \telkey{LISSAGE DES HAUTEURS DE HOULE}\\
+\end{tabular}
+\\
+YES when one wants to smooth the wave heights
+to improve the radiation stresses computation
+(only used in regular wave mode).
+Default value = NO.
+%
+%--------------------------------------------------------------------------------
+\section{WAVE PERIOD}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+PER
+\\
+DEFAULT VALUE : & 10.\\
+French keyword : & \telkey{PERIODE DE LA HOULE}\\
+\end{tabular}
+\\
+Defines the wave period for monochromatic mode.
+%
+%--------------------------------------------------------------------------------
+\section{ZERO}
+%--------------------------------------------------------------------------------
+ 
+\begin{tabular}{ll}
+Type : & Real\\
+Dimension : &  0\\
+Mnemo & 
+SLVART\%ZERO
+\\
+DEFAULT VALUE : & 1.E-12\\
+French keyword : & \telkey{ZERO}\\
+\end{tabular}
+\\
+Non active at the moment.
+%
+%--------------------------------------------------------------------------------
+\chapter{List of keywords classified according to type}
+%--------------------------------------------------------------------------------
+ 
+%--------------------------------------------------------------------------------
+\section{BOUNDARY CONDITIONS}
+%--------------------------------------------------------------------------------
+ 
+\telkey{PHASE REFERENCE COORDINATES}\\
+%--------------------------------------------------------------------------------
+\subsection{AUTOMATIC PHASE}
+%--------------------------------------------------------------------------------
+ 
+\telkey{AUTOMATIC CALCULATION OF PHASE}\\
+\telkey{REFERENCE WATER DEPTH FOR AUTOMATIC PHASE}\\
+%--------------------------------------------------------------------------------
+\subsection{AUTOMATIC TETAP ANGLE}
+%--------------------------------------------------------------------------------
+ 
+\telkey{AUTOMATIC TETAP CALCULATION}\\
+\telkey{MAXIMUM OF SUB-ITERATIONS FOR TETAP}\\
+\telkey{RELAXATION ON TETAP}\\
+\telkey{SUB-ITERATIONS ACCURACY FOR TETAP}\\
+%--------------------------------------------------------------------------------
+\subsection{MONOCHROMATIC WAVE}
+%--------------------------------------------------------------------------------
+ 
+\telkey{DIRECTION OF WAVE PROPAGATION}\\
+\telkey{WAVE HEIGHTS SMOOTHING}\\
+\telkey{WAVE PERIOD}\\
+%--------------------------------------------------------------------------------
+\subsection{PERIODS SCANNING}
+%--------------------------------------------------------------------------------
+ 
+\telkey{PERIOD SCANNING}\\
+%--------------------------------------------------------------------------------
+\subsubsection{DATA}
+%--------------------------------------------------------------------------------
+ 
+\telkey{BEGINNING PERIOD FOR PERIOD SCANNING}\\
+\telkey{ENDING PERIOD FOR PERIOD SCANNING}\\
+\telkey{STEP FOR PERIOD SCANNING}\\
+%--------------------------------------------------------------------------------
+\subsection{RANDOM WAVE}
+%--------------------------------------------------------------------------------
+ 
+\telkey{GAMMA}\\
+\telkey{MAXIMUM SPECTRAL PERIOD}\\
+\telkey{MINIMUM SPECTRAL PERIOD}\\
+\telkey{NUMBER OF PERIODS}\\
+\telkey{PEAK PERIOD}\\
+%--------------------------------------------------------------------------------
+\subsubsection{MONODIRECTIONAL}
+%--------------------------------------------------------------------------------
+ 
+\telkey{MONODIRECTIONAL RANDOM WAVE}\\
+%--------------------------------------------------------------------------------
+\subsubsection{MULTIDIRECTIONAL}
+%--------------------------------------------------------------------------------
+ 
+\telkey{MAXIMUM ANGLE OF PROPAGATION}\\
+\telkey{MINIMUM ANGLE OF PROPAGATION}\\
+\telkey{MULTIDIRECTIONAL RANDOM WAVE}\\
+\telkey{NUMBER OF DIRECTIONS}\\
+\telkey{S EXPONENT}\\
+%--------------------------------------------------------------------------------
+\section{COMPUTATION ENVIRONMENT}
+%--------------------------------------------------------------------------------
+ 
+%--------------------------------------------------------------------------------
+\subsection{GLOBAL}
+%--------------------------------------------------------------------------------
+ 
+\telkey{CHECKING THE MESH}\\
+\telkey{PARALLEL PROCESSORS}\\
+\telkey{TITLE}\\
+\telkey{VECTOR LENGTH}\\
+%--------------------------------------------------------------------------------
+\subsection{INPUT}
+%--------------------------------------------------------------------------------
+ 
+%--------------------------------------------------------------------------------
+\subsubsection{DATA}
+%--------------------------------------------------------------------------------
+ 
+\telkey{BINARY DATA FILE 1}\\
+\telkey{BINARY DATA FILE 1 FORMAT}\\
+\telkey{BINARY DATA FILE 2}\\
+\telkey{BINARY DATA FILE 2 FORMAT}\\
+\telkey{BOTTOM TOPOGRAPHY FILE}\\
+\telkey{BOTTOM TOPOGRAPHY SMOOTHING}\\
+\telkey{BOUNDARY CONDITIONS FILE}\\
+\telkey{FORMATTED DATA FILE 1}\\
+\telkey{FORMATTED DATA FILE 2}\\
+\telkey{FORTRAN FILE}\\
+\telkey{GEOMETRY FILE}\\
+\telkey{GEOMETRY FILE FORMAT}\\
+\telkey{REFERENCE FILE}\\
+\telkey{REFERENCE FILE FORMAT}\\
+\telkey{VALIDATION}\\
+%--------------------------------------------------------------------------------
+\subsection{OUTPUT}
+%--------------------------------------------------------------------------------
+ 
+%--------------------------------------------------------------------------------
+\subsubsection{FREE SURFACE}
+%--------------------------------------------------------------------------------
+ 
+\telkey{AMPLITUDE AND PHASE FILE}\\
+\telkey{AMPLITUDE AND PHASE FILE FORMAT}\\
+\telkey{FIRST TIME IN THE FREE SURFACE FILE}\\
+\telkey{FREE SURFACE ANIMATION}\\
+\telkey{FREE SURFACE FILE}\\
+\telkey{FREE SURFACE FILE FORMAT}\\
+\telkey{NUMBER OF TIME STEPS}\\
+\telkey{TIME STEP}\\
+%--------------------------------------------------------------------------------
+\subsubsection{LISTING}
+%--------------------------------------------------------------------------------
+ 
+\telkey{INFORMATIONS ABOUT SOLVER}\\
+\telkey{LISTING PRINTOUT}\\
+\telkey{LISTING PRINTOUT PERIOD}\\
+\telkey{VARIABLES TO BE PRINTED}\\
+%--------------------------------------------------------------------------------
+\subsubsection{RESULTS}
+%--------------------------------------------------------------------------------
+ 
+\telkey{BINARY RESULTS FILE}\\
+\telkey{FORMATTED RESULTS FILE}\\
+\telkey{GRAPHIC PRINTOUT PERIOD}\\
+\telkey{NUMBER OF PRIVATE VARIABLES}\\
+\telkey{RESULTS FILE}\\
+\telkey{RESULTS FILE FORMAT}\\
+\telkey{VARIABLES FOR GRAPHIC PRINTOUTS}\\
+%--------------------------------------------------------------------------------
+\section{GENERAL PARAMETERS}
+%--------------------------------------------------------------------------------
+ 
+\telkey{DEBUGGER}\\
+%--------------------------------------------------------------------------------
+\subsection{LOCATION}
+%--------------------------------------------------------------------------------
+ 
+\telkey{ORIGIN COORDINATES}\\
+%--------------------------------------------------------------------------------
+\subsection{TIME}
+%--------------------------------------------------------------------------------
+ 
+\telkey{ORIGINAL DATE OF TIME}\\
+\telkey{ORIGINAL HOUR OF TIME}\\
+%--------------------------------------------------------------------------------
+\section{INTERNAL}
+%--------------------------------------------------------------------------------
+ 
+\telkey{CONCATENATE PARTEL OUTPUT}\\
+\telkey{DICTIONARY}\\
+\telkey{PARTITIONING TOOL}\\
+\telkey{STEERING FILE}\\
+%--------------------------------------------------------------------------------
+\section{NESTING WITH TOMAWAC}
+%--------------------------------------------------------------------------------
+ 
+\telkey{COORDINATES OF THE REFERENCE F SPECTRUM}\\
+\telkey{INSTANT FOR READING TOMAWAC SPECTRUM}\\
+\telkey{NESTING WITHIN TOMAWAC OUTER MODEL}\\
+%--------------------------------------------------------------------------------
+\subsection{INPUT}
+%--------------------------------------------------------------------------------
+ 
+%--------------------------------------------------------------------------------
+\subsubsection{DATA}
+%--------------------------------------------------------------------------------
+ 
+\telkey{TOMAWAC LIQUID BOUNDARY FILE}\\
+\telkey{TOMAWAC LIQUID BOUNDARY FILE FORMAT}\\
+\telkey{TOMAWAC OUTER SPECTRAL FILE}\\
+\telkey{TOMAWAC OUTER SPECTRAL FILE FORMAT}\\
+%--------------------------------------------------------------------------------
+\subsection{OUTPUT}
+%--------------------------------------------------------------------------------
+ 
+%--------------------------------------------------------------------------------
+\subsubsection{RESULTS}
+%--------------------------------------------------------------------------------
+ 
+\telkey{TOMAWAC OUTER RESULT FILE}\\
+\telkey{TOMAWAC OUTER RESULT FILE FORMAT}\\
+%--------------------------------------------------------------------------------
+\section{NUMERICAL PARAMETERS}
+%--------------------------------------------------------------------------------
+ 
+\telkey{MATRIX STORAGE}\\
+\telkey{MATRIX-VECTOR PRODUCT}\\
+\telkey{ZERO}\\
+%--------------------------------------------------------------------------------
+\subsection{DISSIPATION}
+%--------------------------------------------------------------------------------
+ 
+\telkey{DISSIPATION RELAXATION}\\
+\telkey{MAXIMUM OF SUB-ITERATIONS}\\
+\telkey{SUB-ITERATIONS ACCURACY FOR DISSIPATION}\\
+%--------------------------------------------------------------------------------
+\subsection{SOLVER INFO}
+%--------------------------------------------------------------------------------
+ 
+\telkey{MAXIMUM NUMBER OF ITERATIONS FOR SOLVER}\\
+\telkey{PRECONDITIONING}\\
+\telkey{SOLVER}\\
+\telkey{SOLVER ACCURACY}\\
+\telkey{SOLVER OPTION}\\
+%--------------------------------------------------------------------------------
+\section{PHYSICAL PARAMETERS}
+%--------------------------------------------------------------------------------
+ 
+\telkey{GRAVITY ACCELERATION}\\
+%--------------------------------------------------------------------------------
+\subsection{CURRENT INFO}
+%--------------------------------------------------------------------------------
+ 
+\telkey{CURRENT}\\
+\telkey{SUB-ITERATIONS ACCURACY FOR CURRENT}\\
+%--------------------------------------------------------------------------------
+\subsection{DISSIPATION}
+%--------------------------------------------------------------------------------
+ 
+%--------------------------------------------------------------------------------
+\subsubsection{BATHYMETRIC BREAKING}
+%--------------------------------------------------------------------------------
+ 
+\telkey{ALPHA}\\
+\telkey{BREAKING}\\
+\telkey{BREAKING LAW}\\
+\telkey{GAMMAS}\\
+\telkey{GDALLY}\\
+\telkey{KDALLY}\\
+%--------------------------------------------------------------------------------
+\subsubsection{BOTTOM FRICTION}
+%--------------------------------------------------------------------------------
+ 
+\telkey{BOTTOM FRICTION LAW}\\
+\telkey{DIAMETER50}\\
+\telkey{DIAMETER90}\\
+\telkey{FLUID KINEMATIC VISCOSITY}\\
+\telkey{FLUID SPECIFIC MASS}\\
+\telkey{FRICTION}\\
+\telkey{FRICTION COEFFICIENT}\\
+\telkey{FRICTION FACTOR}\\
+\telkey{FRICTION FACTOR IMPOSED}\\
+\telkey{HYDRAULIC REGIME IMPOSED}\\
+\telkey{HYDRAULIC REGIME TYPE}\\
+\telkey{RIPPLES COEFFICIENT}\\
+\telkey{SEDIMENT SPECIFIC WEIGHT}\\
+\telkey{SKIN ROUGHNESS ONLY}\\
+%--------------------------------------------------------------------------------
+\subsection{INITIALIZATION}
+%--------------------------------------------------------------------------------
+ 
+\telkey{INITIAL CONDITIONS}\\
+\telkey{INITIAL DEPTH}\\
+\telkey{INITIAL WATER LEVEL}\\
+%--------------------------------------------------------------------------------
+\subsection{VARYING TOPOGRAPHY}
+%--------------------------------------------------------------------------------
+ 
+\telkey{RAPIDLY VARYING TOPOGRAPHY}\\
+%--------------------------------------------------------------------------------
+\chapter{Glossary}
+%--------------------------------------------------------------------------------
+ 
+%--------------------------------------------------------------------------------
+\section{English/French glossary}
+%--------------------------------------------------------------------------------
+ 
+\begin{longtable}{|p{0.5\linewidth}|p{0.5\linewidth}|}
+\hline
+\telkey{ALPHA} & \telkey{ALPHA}\\
+\hline
+\telkey{AMPLITUDE AND PHASE FILE} & \telkey{FICHIER DES PHASES ET AMPLITUDES}\\
+\hline
+\telkey{AMPLITUDE AND PHASE FILE FORMAT} & \telkey{FORMAT DU FICHIER DES PHASES ET AMPLITUDES}\\
+\hline
+\telkey{AUTOMATIC CALCULATION OF PHASE} & \telkey{CALCUL AUTOMATIQUE DE LA PHASE}\\
+\hline
+\telkey{AUTOMATIC TETAP CALCULATION} & \telkey{CALCUL AUTOMATIQUE DE TETAP}\\
+\hline
+\telkey{BEGINNING PERIOD FOR PERIOD SCANNING} & \telkey{PERIODE DE DEBUT POUR LE BALAYAGE EN PERIODE}\\
+\hline
+\telkey{BINARY DATA FILE 1} & \telkey{FICHIER DE DONNEES BINAIRE 1}\\
+\hline
+\telkey{BINARY DATA FILE 1 FORMAT} & \telkey{FORMAT DU FICHIER DE DONNEES BINAIRE 1}\\
+\hline
+\telkey{BINARY DATA FILE 2} & \telkey{FICHIER DE DONNEES BINAIRE 2}\\
+\hline
+\telkey{BINARY DATA FILE 2 FORMAT} & \telkey{FORMAT DU FICHIER DE DONNEES BINAIRE 2}\\
+\hline
+\telkey{BINARY RESULTS FILE} & \telkey{FICHIER DES RESULTATS BINAIRE}\\
+\hline
+\telkey{BOTTOM FRICTION LAW} & \telkey{FORMULATION DU FROTTEMENT DE FOND}\\
+\hline
+\telkey{BOTTOM TOPOGRAPHY FILE} & \telkey{FICHIER DES FONDS}\\
+\hline
+\telkey{BOTTOM TOPOGRAPHY SMOOTHING} & \telkey{LISSAGES DU FOND}\\
+\hline
+\telkey{BOUNDARY CONDITIONS FILE} & \telkey{FICHIER DES CONDITIONS AUX LIMITES}\\
+\hline
+\telkey{BREAKING} & \telkey{DEFERLEMENT}\\
+\hline
+\telkey{BREAKING LAW} & \telkey{FORMULATION DU DEFERLEMENT}\\
+\hline
+\telkey{CHECKING THE MESH} & \telkey{VERIFICATION DU MAILLAGE}\\
+\hline
+\telkey{CONCATENATE PARTEL OUTPUT} & \telkey{CONCATENATION SORTIE PARTEL}\\
+\hline
+\telkey{COORDINATES OF THE REFERENCE F SPECTRUM} & \telkey{COORDONNEES POUR LE SPECTRE F DE REFERENCE}\\
+\hline
+\telkey{CURRENT} & \telkey{COURANT}\\
+\hline
+\telkey{DEBUGGER} & \telkey{DEBUGGER}\\
+\hline
+\telkey{DIAMETER50} & \telkey{DIAMETRE50}\\
+\hline
+\telkey{DIAMETER90} & \telkey{DIAMETRE90}\\
+\hline
+\telkey{DICTIONARY} & \telkey{DICTIONNAIRE}\\
+\hline
+\telkey{DIRECTION OF WAVE PROPAGATION} & \telkey{DIRECTION DE PROPAGATION DE LA HOULE}\\
+\hline
+\telkey{DISSIPATION RELAXATION} & \telkey{RELAXATION SUR LA DISSIPATION}\\
+\hline
+\telkey{ENDING PERIOD FOR PERIOD SCANNING} & \telkey{PERIODE DE FIN POUR LE BALAYAGE EN PERIODE}\\
+\hline
+\telkey{FIRST TIME IN THE FREE SURFACE FILE} & \telkey{PREMIER TEMPS DANS LE FICHIER DE SURFACE LIBRE}\\
+\hline
+\telkey{FLUID KINEMATIC VISCOSITY} & \telkey{VISCOSITE CINEMATIQUE DU FLUIDE}\\
+\hline
+\telkey{FLUID SPECIFIC MASS} & \telkey{MASSE VOLUMIQUE DU FLUIDE}\\
+\hline
+\telkey{FORMATTED DATA FILE 1} & \telkey{FICHIER DE DONNEES FORMATE 1}\\
+\hline
+\telkey{FORMATTED DATA FILE 2} & \telkey{FICHIER DE DONNEES FORMATE 2}\\
+\hline
+\telkey{FORMATTED RESULTS FILE} & \telkey{FICHIER DES RESULTATS FORMATE}\\
+\hline
+\telkey{FORTRAN FILE} & \telkey{FICHIER FORTRAN}\\
+\hline
+\telkey{FREE SURFACE ANIMATION} & \telkey{ANIMATION DE LA SURFACE LIBRE}\\
+\hline
+\telkey{FREE SURFACE FILE} & \telkey{FICHIER DE SURFACE LIBRE}\\
+\hline
+\telkey{FREE SURFACE FILE FORMAT} & \telkey{FORMAT DU FICHIER DE SURFACE LIBRE}\\
+\hline
+\telkey{FRICTION} & \telkey{FROTTEMENT}\\
+\hline
+\telkey{FRICTION COEFFICIENT} & \telkey{COEFFICIENT DE FROTTEMENT}\\
+\hline
+\telkey{FRICTION FACTOR} & \telkey{FACTEUR DE FROTTEMENT}\\
+\hline
+\telkey{FRICTION FACTOR IMPOSED} & \telkey{FACTEUR DE FROTTEMENT IMPOSE}\\
+\hline
+\telkey{GAMMA} & \telkey{GAMMA}\\
+\hline
+\telkey{GAMMAS} & \telkey{GAMMAS}\\
+\hline
+\telkey{GDALLY} & \telkey{GDALLY}\\
+\hline
+\telkey{GEOMETRY FILE} & \telkey{FICHIER DE GEOMETRIE}\\
+\hline
+\telkey{GEOMETRY FILE FORMAT} & \telkey{FORMAT DU FICHIER DE GEOMETRIE}\\
+\hline
+\telkey{GRAPHIC PRINTOUT PERIOD} & \telkey{PERIODE DE SORTIE GRAPHIQUE}\\
+\hline
+\telkey{GRAVITY ACCELERATION} & \telkey{ACCELERATION DE LA PESANTEUR}\\
+\hline
+\telkey{HYDRAULIC REGIME IMPOSED} & \telkey{REGIME HYDRAULIQUE IMPOSE}\\
+\hline
+\telkey{HYDRAULIC REGIME TYPE} & \telkey{TYPE DU REGIME HYDRAULIQUE}\\
+\hline
+\telkey{INFORMATIONS ABOUT SOLVER} & \telkey{INFORMATIONS SUR LE SOLVEUR}\\
+\hline
+\telkey{INITIAL CONDITIONS} & \telkey{CONDITIONS INITIALES}\\
+\hline
+\telkey{INITIAL DEPTH} & \telkey{HAUTEUR INITIALE}\\
+\hline
+\telkey{INITIAL WATER LEVEL} & \telkey{COTE INITIALE}\\
+\hline
+\telkey{INSTANT FOR READING TOMAWAC SPECTRUM} & \telkey{INSTANT DE LECTURE DU SPECTRE TOMAWAC}\\
+\hline
+\telkey{KDALLY} & \telkey{KDALLY}\\
+\hline
+\telkey{LISTING PRINTOUT} & \telkey{SORTIE LISTING}\\
+\hline
+\telkey{LISTING PRINTOUT PERIOD} & \telkey{PERIODE DE SORTIE LISTING}\\
+\hline
+\telkey{MATRIX STORAGE} & \telkey{STOCKAGE DES MATRICES}\\
+\hline
+\telkey{MATRIX-VECTOR PRODUCT} & \telkey{PRODUIT MATRICE-VECTEUR}\\
+\hline
+\telkey{MAXIMUM ANGLE OF PROPAGATION} & \telkey{ANGLE MAXIMUM DE PROPAGATION}\\
+\hline
+\telkey{MAXIMUM NUMBER OF ITERATIONS FOR SOLVER} & \telkey{MAXIMUM D'ITERATIONS POUR LE SOLVEUR}\\
+\hline
+\telkey{MAXIMUM OF SUB-ITERATIONS} & \telkey{MAXIMUM DE SOUS-ITERATIONS}\\
+\hline
+\telkey{MAXIMUM OF SUB-ITERATIONS FOR TETAP} & \telkey{MAXIMUM DE SOUS-ITERATIONS POUR TETAP}\\
+\hline
+\telkey{MAXIMUM SPECTRAL PERIOD} & \telkey{PERIODE MAXIMUM DU SPECTRE}\\
+\hline
+\telkey{MINIMUM ANGLE OF PROPAGATION} & \telkey{ANGLE MINIMUM DE PROPAGATION}\\
+\hline
+\telkey{MINIMUM SPECTRAL PERIOD} & \telkey{PERIODE MINIMUM DU SPECTRE}\\
+\hline
+\telkey{MONODIRECTIONAL RANDOM WAVE} & \telkey{HOULE ALEATOIRE MONODIRECTIONNELLE}\\
+\hline
+\telkey{MULTIDIRECTIONAL RANDOM WAVE} & \telkey{HOULE ALEATOIRE MULTIDIRECTIONNELLE}\\
+\hline
+\telkey{NESTING WITHIN TOMAWAC OUTER MODEL} & \telkey{CHAINAGE AVEC MODELE GLOBAL TOMAWAC}\\
+\hline
+\telkey{NUMBER OF DIRECTIONS} & \telkey{NOMBRE DE DIRECTIONS DE DISCRETISATION}\\
+\hline
+\telkey{NUMBER OF PERIODS} & \telkey{NOMBRE DE PERIODES DE DISCRETISATION}\\
+\hline
+\telkey{NUMBER OF PRIVATE VARIABLES} & \telkey{NOMBRE DE VARIABLES PRIVEES}\\
+\hline
+\telkey{NUMBER OF TIME STEPS} & \telkey{NOMBRE DE PAS DE TEMPS}\\
+\hline
+\telkey{ORIGIN COORDINATES} & \telkey{COORDONNEES DE L'ORIGINE}\\
+\hline
+\telkey{ORIGINAL DATE OF TIME} & \telkey{DATE DE L'ORIGINE DES TEMPS}\\
+\hline
+\telkey{ORIGINAL HOUR OF TIME} & \telkey{HEURE DE L'ORIGINE DES TEMPS}\\
+\hline
+\telkey{PARALLEL PROCESSORS} & \telkey{PROCESSEURS PARALLELES}\\
+\hline
+\telkey{PARTITIONING TOOL} & \telkey{PARTITIONNEUR}\\
+\hline
+\telkey{PEAK PERIOD} & \telkey{PERIODE DE PIC}\\
+\hline
+\telkey{PERIOD SCANNING} & \telkey{BALAYAGE EN PERIODE}\\
+\hline
+\telkey{PHASE REFERENCE COORDINATES} & \telkey{COORDONNEES DE REFERENCE POUR LA PHASE}\\
+\hline
+\telkey{PRECONDITIONING} & \telkey{PRECONDITIONNEMENT}\\
+\hline
+\telkey{RAPIDLY VARYING TOPOGRAPHY} & \telkey{VARIATION RAPIDE DE LA BATHYMETRIE}\\
+\hline
+\telkey{REFERENCE FILE} & \telkey{FICHIER DE REFERENCE}\\
+\hline
+\telkey{REFERENCE FILE FORMAT} & \telkey{FORMAT DU FICHIER DE REFERENCE}\\
+\hline
+\telkey{REFERENCE WATER DEPTH FOR AUTOMATIC PHASE} & \telkey{PROFONDEUR DE REFERENCE POUR LA PHASE AUTOMATIQUE}\\
+\hline
+\telkey{RELAXATION ON TETAP} & \telkey{RELAXATION SUR TETAP}\\
+\hline
+\telkey{RESULTS FILE} & \telkey{FICHIER DES RESULTATS}\\
+\hline
+\telkey{RESULTS FILE FORMAT} & \telkey{FORMAT DU FICHIER DE RESULTATS}\\
+\hline
+\telkey{RIPPLES COEFFICIENT} & \telkey{COEFFICIENT DE RIDES}\\
+\hline
+\telkey{S EXPONENT} & \telkey{EXPOSANT S}\\
+\hline
+\telkey{SEDIMENT SPECIFIC WEIGHT} & \telkey{MASSE VOLUMIQUE DU SEDIMENT}\\
+\hline
+\telkey{SKIN ROUGHNESS ONLY} & \telkey{RUGOSITE DE PEAU SEULE}\\
+\hline
+\telkey{SOLVER} & \telkey{SOLVEUR}\\
+\hline
+\telkey{SOLVER ACCURACY} & \telkey{PRECISION DU SOLVEUR}\\
+\hline
+\telkey{SOLVER OPTION} & \telkey{OPTION DU SOLVEUR}\\
+\hline
+\telkey{STEERING FILE} & \telkey{FICHIER DES PARAMETRES}\\
+\hline
+\telkey{STEP FOR PERIOD SCANNING} & \telkey{PAS POUR LE BALAYAGE EN PERIODE}\\
+\hline
+\telkey{SUB-ITERATIONS ACCURACY FOR CURRENT} & \telkey{PRECISION SUR LES SOUS-ITERATIONS POUR COURANT}\\
+\hline
+\telkey{SUB-ITERATIONS ACCURACY FOR DISSIPATION} & \telkey{PRECISION SUR LES SOUS-ITERATIONS POUR LA DISSIPATION}\\
+\hline
+\telkey{SUB-ITERATIONS ACCURACY FOR TETAP} & \telkey{PRECISION SUR LES SOUS-ITERATIONS POUR TETAP}\\
+\hline
+\telkey{TIME STEP} & \telkey{PAS DE TEMPS}\\
+\hline
+\telkey{TITLE} & \telkey{TITRE}\\
+\hline
+\telkey{TOMAWAC LIQUID BOUNDARY FILE} & \telkey{FICHIER DE FRONTIERES LIQUIDES TOMAWAC}\\
+\hline
+\telkey{TOMAWAC LIQUID BOUNDARY FILE FORMAT} & \telkey{FORMAT DU FICHIER DE FRONTIERES LIQUIDES TOMAWAC}\\
+\hline
+\telkey{TOMAWAC OUTER RESULT FILE} & \telkey{FICHIER DE RESULTATS GLOBAL TOMAWAC}\\
+\hline
+\telkey{TOMAWAC OUTER RESULT FILE FORMAT} & \telkey{FORMAT DU FICHIER DE RESULTATS GLOBAL TOMAWAC}\\
+\hline
+\telkey{TOMAWAC OUTER SPECTRAL FILE} & \telkey{FICHIER DE SPECTRE GLOBAL TOMAWAC}\\
+\hline
+\telkey{TOMAWAC OUTER SPECTRAL FILE FORMAT} & \telkey{FORMAT DU FICHIER DE SPECTRE GLOBAL TOMAWAC}\\
+\hline
+\telkey{VALIDATION} & \telkey{VALIDATION}\\
+\hline
+\telkey{VARIABLES FOR GRAPHIC PRINTOUTS} & \telkey{VARIABLES POUR LES SORTIES GRAPHIQUES}\\
+\hline
+\telkey{VARIABLES TO BE PRINTED} & \telkey{VARIABLES A IMPRIMER}\\
+\hline
+\telkey{VECTOR LENGTH} & \telkey{LONGUEUR DU VECTEUR}\\
+\hline
+\telkey{WAVE HEIGHTS SMOOTHING} & \telkey{LISSAGE DES HAUTEURS DE HOULE}\\
+\hline
+\telkey{WAVE PERIOD} & \telkey{PERIODE DE LA HOULE}\\
+\hline
+\telkey{ZERO} & \telkey{ZERO}\\
+\hline
+\end{longtable}
+%
+%--------------------------------------------------------------------------------
+\section{French/English glossary}
+%--------------------------------------------------------------------------------
+ 
+\begin{longtable}{|p{0.5\linewidth}|p{0.5\linewidth}|}
+\hline
+\telkey{ACCELERATION DE LA PESANTEUR} & \telkey{GRAVITY ACCELERATION}\\
+\hline
+\telkey{ALPHA} & \telkey{ALPHA}\\
+\hline
+\telkey{ANGLE MAXIMUM DE PROPAGATION} & \telkey{MAXIMUM ANGLE OF PROPAGATION}\\
+\hline
+\telkey{ANGLE MINIMUM DE PROPAGATION} & \telkey{MINIMUM ANGLE OF PROPAGATION}\\
+\hline
+\telkey{ANIMATION DE LA SURFACE LIBRE} & \telkey{FREE SURFACE ANIMATION}\\
+\hline
+\telkey{BALAYAGE EN PERIODE} & \telkey{PERIOD SCANNING}\\
+\hline
+\telkey{CALCUL AUTOMATIQUE DE LA PHASE} & \telkey{AUTOMATIC CALCULATION OF PHASE}\\
+\hline
+\telkey{CALCUL AUTOMATIQUE DE TETAP} & \telkey{AUTOMATIC TETAP CALCULATION}\\
+\hline
+\telkey{CHAINAGE AVEC MODELE GLOBAL TOMAWAC} & \telkey{NESTING WITHIN TOMAWAC OUTER MODEL}\\
+\hline
+\telkey{COEFFICIENT DE FROTTEMENT} & \telkey{FRICTION COEFFICIENT}\\
+\hline
+\telkey{COEFFICIENT DE RIDES} & \telkey{RIPPLES COEFFICIENT}\\
+\hline
+\telkey{CONCATENATION SORTIE PARTEL} & \telkey{CONCATENATE PARTEL OUTPUT}\\
+\hline
+\telkey{CONDITIONS INITIALES} & \telkey{INITIAL CONDITIONS}\\
+\hline
+\telkey{COORDONNEES DE L'ORIGINE} & \telkey{ORIGIN COORDINATES}\\
+\hline
+\telkey{COORDONNEES DE REFERENCE POUR LA PHASE} & \telkey{PHASE REFERENCE COORDINATES}\\
+\hline
+\telkey{COORDONNEES POUR LE SPECTRE F DE REFERENCE} & \telkey{COORDINATES OF THE REFERENCE F SPECTRUM}\\
+\hline
+\telkey{COTE INITIALE} & \telkey{INITIAL WATER LEVEL}\\
+\hline
+\telkey{COURANT} & \telkey{CURRENT}\\
+\hline
+\telkey{DATE DE L'ORIGINE DES TEMPS} & \telkey{ORIGINAL DATE OF TIME}\\
+\hline
+\telkey{DEBUGGER} & \telkey{DEBUGGER}\\
+\hline
+\telkey{DEFERLEMENT} & \telkey{BREAKING}\\
+\hline
+\telkey{DIAMETRE50} & \telkey{DIAMETER50}\\
+\hline
+\telkey{DIAMETRE90} & \telkey{DIAMETER90}\\
+\hline
+\telkey{DICTIONNAIRE} & \telkey{DICTIONARY}\\
+\hline
+\telkey{DIRECTION DE PROPAGATION DE LA HOULE} & \telkey{DIRECTION OF WAVE PROPAGATION}\\
+\hline
+\telkey{EXPOSANT S} & \telkey{S EXPONENT}\\
+\hline
+\telkey{FACTEUR DE FROTTEMENT} & \telkey{FRICTION FACTOR}\\
+\hline
+\telkey{FACTEUR DE FROTTEMENT IMPOSE} & \telkey{FRICTION FACTOR IMPOSED}\\
+\hline
+\telkey{FICHIER DE DONNEES BINAIRE 1} & \telkey{BINARY DATA FILE 1}\\
+\hline
+\telkey{FICHIER DE DONNEES BINAIRE 2} & \telkey{BINARY DATA FILE 2}\\
+\hline
+\telkey{FICHIER DE DONNEES FORMATE 1} & \telkey{FORMATTED DATA FILE 1}\\
+\hline
+\telkey{FICHIER DE DONNEES FORMATE 2} & \telkey{FORMATTED DATA FILE 2}\\
+\hline
+\telkey{FICHIER DE FRONTIERES LIQUIDES TOMAWAC} & \telkey{TOMAWAC LIQUID BOUNDARY FILE}\\
+\hline
+\telkey{FICHIER DE GEOMETRIE} & \telkey{GEOMETRY FILE}\\
+\hline
+\telkey{FICHIER DE REFERENCE} & \telkey{REFERENCE FILE}\\
+\hline
+\telkey{FICHIER DE RESULTATS GLOBAL TOMAWAC} & \telkey{TOMAWAC OUTER RESULT FILE}\\
+\hline
+\telkey{FICHIER DE SPECTRE GLOBAL TOMAWAC} & \telkey{TOMAWAC OUTER SPECTRAL FILE}\\
+\hline
+\telkey{FICHIER DE SURFACE LIBRE} & \telkey{FREE SURFACE FILE}\\
+\hline
+\telkey{FICHIER DES CONDITIONS AUX LIMITES} & \telkey{BOUNDARY CONDITIONS FILE}\\
+\hline
+\telkey{FICHIER DES FONDS} & \telkey{BOTTOM TOPOGRAPHY FILE}\\
+\hline
+\telkey{FICHIER DES PARAMETRES} & \telkey{STEERING FILE}\\
+\hline
+\telkey{FICHIER DES PHASES ET AMPLITUDES} & \telkey{AMPLITUDE AND PHASE FILE}\\
+\hline
+\telkey{FICHIER DES RESULTATS} & \telkey{RESULTS FILE}\\
+\hline
+\telkey{FICHIER DES RESULTATS BINAIRE} & \telkey{BINARY RESULTS FILE}\\
+\hline
+\telkey{FICHIER DES RESULTATS FORMATE} & \telkey{FORMATTED RESULTS FILE}\\
+\hline
+\telkey{FICHIER FORTRAN} & \telkey{FORTRAN FILE}\\
+\hline
+\telkey{FORMAT DU FICHIER DE DONNEES BINAIRE 1} & \telkey{BINARY DATA FILE 1 FORMAT}\\
+\hline
+\telkey{FORMAT DU FICHIER DE DONNEES BINAIRE 2} & \telkey{BINARY DATA FILE 2 FORMAT}\\
+\hline
+\telkey{FORMAT DU FICHIER DE FRONTIERES LIQUIDES TOMAWAC} & \telkey{TOMAWAC LIQUID BOUNDARY FILE FORMAT}\\
+\hline
+\telkey{FORMAT DU FICHIER DE GEOMETRIE} & \telkey{GEOMETRY FILE FORMAT}\\
+\hline
+\telkey{FORMAT DU FICHIER DE REFERENCE} & \telkey{REFERENCE FILE FORMAT}\\
+\hline
+\telkey{FORMAT DU FICHIER DE RESULTATS} & \telkey{RESULTS FILE FORMAT}\\
+\hline
+\telkey{FORMAT DU FICHIER DE RESULTATS GLOBAL TOMAWAC} & \telkey{TOMAWAC OUTER RESULT FILE FORMAT}\\
+\hline
+\telkey{FORMAT DU FICHIER DE SPECTRE GLOBAL TOMAWAC} & \telkey{TOMAWAC OUTER SPECTRAL FILE FORMAT}\\
+\hline
+\telkey{FORMAT DU FICHIER DE SURFACE LIBRE} & \telkey{FREE SURFACE FILE FORMAT}\\
+\hline
+\telkey{FORMAT DU FICHIER DES PHASES ET AMPLITUDES} & \telkey{AMPLITUDE AND PHASE FILE FORMAT}\\
+\hline
+\telkey{FORMULATION DU DEFERLEMENT} & \telkey{BREAKING LAW}\\
+\hline
+\telkey{FORMULATION DU FROTTEMENT DE FOND} & \telkey{BOTTOM FRICTION LAW}\\
+\hline
+\telkey{FROTTEMENT} & \telkey{FRICTION}\\
+\hline
+\telkey{GAMMA} & \telkey{GAMMA}\\
+\hline
+\telkey{GAMMAS} & \telkey{GAMMAS}\\
+\hline
+\telkey{GDALLY} & \telkey{GDALLY}\\
+\hline
+\telkey{HAUTEUR INITIALE} & \telkey{INITIAL DEPTH}\\
+\hline
+\telkey{HEURE DE L'ORIGINE DES TEMPS} & \telkey{ORIGINAL HOUR OF TIME}\\
+\hline
+\telkey{HOULE ALEATOIRE MONODIRECTIONNELLE} & \telkey{MONODIRECTIONAL RANDOM WAVE}\\
+\hline
+\telkey{HOULE ALEATOIRE MULTIDIRECTIONNELLE} & \telkey{MULTIDIRECTIONAL RANDOM WAVE}\\
+\hline
+\telkey{INFORMATIONS SUR LE SOLVEUR} & \telkey{INFORMATIONS ABOUT SOLVER}\\
+\hline
+\telkey{INSTANT DE LECTURE DU SPECTRE TOMAWAC} & \telkey{INSTANT FOR READING TOMAWAC SPECTRUM}\\
+\hline
+\telkey{KDALLY} & \telkey{KDALLY}\\
+\hline
+\telkey{LISSAGE DES HAUTEURS DE HOULE} & \telkey{WAVE HEIGHTS SMOOTHING}\\
+\hline
+\telkey{LISSAGES DU FOND} & \telkey{BOTTOM TOPOGRAPHY SMOOTHING}\\
+\hline
+\telkey{LONGUEUR DU VECTEUR} & \telkey{VECTOR LENGTH}\\
+\hline
+\telkey{MASSE VOLUMIQUE DU FLUIDE} & \telkey{FLUID SPECIFIC MASS}\\
+\hline
+\telkey{MASSE VOLUMIQUE DU SEDIMENT} & \telkey{SEDIMENT SPECIFIC WEIGHT}\\
+\hline
+\telkey{MAXIMUM D'ITERATIONS POUR LE SOLVEUR} & \telkey{MAXIMUM NUMBER OF ITERATIONS FOR SOLVER}\\
+\hline
+\telkey{MAXIMUM DE SOUS-ITERATIONS} & \telkey{MAXIMUM OF SUB-ITERATIONS}\\
+\hline
+\telkey{MAXIMUM DE SOUS-ITERATIONS POUR TETAP} & \telkey{MAXIMUM OF SUB-ITERATIONS FOR TETAP}\\
+\hline
+\telkey{NOMBRE DE DIRECTIONS DE DISCRETISATION} & \telkey{NUMBER OF DIRECTIONS}\\
+\hline
+\telkey{NOMBRE DE PAS DE TEMPS} & \telkey{NUMBER OF TIME STEPS}\\
+\hline
+\telkey{NOMBRE DE PERIODES DE DISCRETISATION} & \telkey{NUMBER OF PERIODS}\\
+\hline
+\telkey{NOMBRE DE VARIABLES PRIVEES} & \telkey{NUMBER OF PRIVATE VARIABLES}\\
+\hline
+\telkey{OPTION DU SOLVEUR} & \telkey{SOLVER OPTION}\\
+\hline
+\telkey{PARTITIONNEUR} & \telkey{PARTITIONING TOOL}\\
+\hline
+\telkey{PAS DE TEMPS} & \telkey{TIME STEP}\\
+\hline
+\telkey{PAS POUR LE BALAYAGE EN PERIODE} & \telkey{STEP FOR PERIOD SCANNING}\\
+\hline
+\telkey{PERIODE DE DEBUT POUR LE BALAYAGE EN PERIODE} & \telkey{BEGINNING PERIOD FOR PERIOD SCANNING}\\
+\hline
+\telkey{PERIODE DE FIN POUR LE BALAYAGE EN PERIODE} & \telkey{ENDING PERIOD FOR PERIOD SCANNING}\\
+\hline
+\telkey{PERIODE DE LA HOULE} & \telkey{WAVE PERIOD}\\
+\hline
+\telkey{PERIODE DE PIC} & \telkey{PEAK PERIOD}\\
+\hline
+\telkey{PERIODE DE SORTIE GRAPHIQUE} & \telkey{GRAPHIC PRINTOUT PERIOD}\\
+\hline
+\telkey{PERIODE DE SORTIE LISTING} & \telkey{LISTING PRINTOUT PERIOD}\\
+\hline
+\telkey{PERIODE MAXIMUM DU SPECTRE} & \telkey{MAXIMUM SPECTRAL PERIOD}\\
+\hline
+\telkey{PERIODE MINIMUM DU SPECTRE} & \telkey{MINIMUM SPECTRAL PERIOD}\\
+\hline
+\telkey{PRECISION DU SOLVEUR} & \telkey{SOLVER ACCURACY}\\
+\hline
+\telkey{PRECISION SUR LES SOUS-ITERATIONS POUR COURANT} & \telkey{SUB-ITERATIONS ACCURACY FOR CURRENT}\\
+\hline
+\telkey{PRECISION SUR LES SOUS-ITERATIONS POUR LA DISSIPATION} & \telkey{SUB-ITERATIONS ACCURACY FOR DISSIPATION}\\
+\hline
+\telkey{PRECISION SUR LES SOUS-ITERATIONS POUR TETAP} & \telkey{SUB-ITERATIONS ACCURACY FOR TETAP}\\
+\hline
+\telkey{PRECONDITIONNEMENT} & \telkey{PRECONDITIONING}\\
+\hline
+\telkey{PREMIER TEMPS DANS LE FICHIER DE SURFACE LIBRE} & \telkey{FIRST TIME IN THE FREE SURFACE FILE}\\
+\hline
+\telkey{PROCESSEURS PARALLELES} & \telkey{PARALLEL PROCESSORS}\\
+\hline
+\telkey{PRODUIT MATRICE-VECTEUR} & \telkey{MATRIX-VECTOR PRODUCT}\\
+\hline
+\telkey{PROFONDEUR DE REFERENCE POUR LA PHASE AUTOMATIQUE} & \telkey{REFERENCE WATER DEPTH FOR AUTOMATIC PHASE}\\
+\hline
+\telkey{REGIME HYDRAULIQUE IMPOSE} & \telkey{HYDRAULIC REGIME IMPOSED}\\
+\hline
+\telkey{RELAXATION SUR LA DISSIPATION} & \telkey{DISSIPATION RELAXATION}\\
+\hline
+\telkey{RELAXATION SUR TETAP} & \telkey{RELAXATION ON TETAP}\\
+\hline
+\telkey{RUGOSITE DE PEAU SEULE} & \telkey{SKIN ROUGHNESS ONLY}\\
+\hline
+\telkey{SOLVEUR} & \telkey{SOLVER}\\
+\hline
+\telkey{SORTIE LISTING} & \telkey{LISTING PRINTOUT}\\
+\hline
+\telkey{STOCKAGE DES MATRICES} & \telkey{MATRIX STORAGE}\\
+\hline
+\telkey{TITRE} & \telkey{TITLE}\\
+\hline
+\telkey{TYPE DU REGIME HYDRAULIQUE} & \telkey{HYDRAULIC REGIME TYPE}\\
+\hline
+\telkey{VALIDATION} & \telkey{VALIDATION}\\
+\hline
+\telkey{VARIABLES A IMPRIMER} & \telkey{VARIABLES TO BE PRINTED}\\
+\hline
+\telkey{VARIABLES POUR LES SORTIES GRAPHIQUES} & \telkey{VARIABLES FOR GRAPHIC PRINTOUTS}\\
+\hline
+\telkey{VARIATION RAPIDE DE LA BATHYMETRIE} & \telkey{RAPIDLY VARYING TOPOGRAPHY}\\
+\hline
+\telkey{VERIFICATION DU MAILLAGE} & \telkey{CHECKING THE MESH}\\
+\hline
+\telkey{VISCOSITE CINEMATIQUE DU FLUIDE} & \telkey{FLUID KINEMATIC VISCOSITY}\\
+\hline
+\telkey{ZERO} & \telkey{ZERO}\\
+\hline
+\end{longtable}

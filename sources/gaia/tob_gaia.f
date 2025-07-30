@@ -5,8 +5,8 @@
      & (TOB, TOBW, TOBCW_MEAN, TOBCW_MAX, THETAC, THETAW, MU,
      &  KS,KSP, KSR,CF,FW,UETCAR,CF_TEL,KS_TEL,CODE,
      &  ICR, KSPRATIO, HOULE,GRAV,XMVE,XMVS, VCE, KARMAN,
-     &  ZERO,HMIN,HN, ACLADM, UNORM,UW, TW, NPOIN,KSCALC,IKS,
-     &  DELTAR, H_TEL, KFROT, NDEF, CHESTRGA)
+     &  ZERO,HMIN,HN, ACLADM, UNORM,UN2D,VN2D,UW, TW, NPOIN,
+     & KSCALC,IKS,DELTAR, H_TEL, KFROT, CHESTRGA,MESH)
 !
 !***********************************************************************
 ! GAIA
@@ -69,10 +69,11 @@
       LOGICAL,            INTENT(IN)  :: HOULE
       CHARACTER(LEN=24),  INTENT(IN)  :: CODE
       DOUBLE PRECISION,   INTENT(IN)  :: XMVE,XMVS, VCE,GRAV,KARMAN
-      DOUBLE PRECISION,   INTENT(IN)  :: ZERO,HMIN,KSPRATIO,NDEF
+      DOUBLE PRECISION,   INTENT(IN)  :: ZERO,HMIN,KSPRATIO
       TYPE(BIEF_OBJ), INTENT(IN)      :: UETCAR
       TYPE(BIEF_OBJ), INTENT(IN)      :: DELTAR
       TYPE(BIEF_OBJ), INTENT(IN)      :: HN,UNORM
+      TYPE(BIEF_OBJ), INTENT(IN)      :: UN2D, VN2D      
       TYPE(BIEF_OBJ), INTENT(IN)      :: TW,UW
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: KS,KSP,KSR,KS_TEL,CHESTRGA
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: MU
@@ -84,6 +85,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: TOBCW_MEAN,TOBCW_MAX
       TYPE(BIEF_OBJ), INTENT(IN)      :: CF_TEL
       TYPE(BIEF_OBJ), INTENT(IN)      :: H_TEL
+      TYPE(BIEF_MESH), INTENT(IN)      :: MESH
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -140,8 +142,13 @@
         ELSEIF(KSCALC.EQ.2) THEN
 !     This allows for all friction law available; the resulting friction 
 !     coefficient is not communicated to Telemac
-          CALL FRICTION_CALC(1, CF%DIM1, KFROT, NDEF, VCE, GRAV,
-     &                   KARMAN, CHESTRGA, HN, HN, UNORM, T1)          
+          IF(CODE(1:9).EQ.'TELEMAC3D') THEN
+            CALL COEFRO(T1,HN,UN2D,VN2D,KARMAN,KFROT,CHESTRGA,GRAV,MESH,T2,
+     &              .FALSE.)
+          ELSEIF(CODE(1:9).EQ.'TELEMAC2D') THEN
+            CALL FRICTION_CALC(1, CF%DIM1, KFROT, VCE, GRAV,
+     &                   KARMAN, CHESTRGA, HN, HN, UNORM, T1)     
+          ENDIF     
 !
         ELSE
 !

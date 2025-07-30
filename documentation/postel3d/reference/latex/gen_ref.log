@@ -1,0 +1,54 @@
+STOP 0
+ ENTER ACTION [LATEX,CATA,DUMP]
+ ENTER DICTIONARY FILE: 
+ DICTIONARY: /home/f87683/tmascaret/sources/postel3d/postel3d.dico
+ ENTER LATEX FILE: 
+ LATEX_FILE: /home/f87683/tmascaret/documentation/postel3d/reference/latex/Corpus.tex
+ ENTER LANGUAGE [1: FRENCH, 2: ENGLISH]: 
+ LANGUAGE:            2
+ ---- READING PROCESS ----
+ READING: /home/f87683/tmascaret/sources/postel3d/postel3d.dico
+ 
+ TOTAL NUMBER OF KEY IN THE DICTIONARY:           38
+ 
+ ---- CHECKING RUBRIQUES ----
+ CHECK OF TRANSLATION FOR RUBRIQUE
+ NRUB           5           5           2           2           1           1
+ LIST OF RUBRIQUES IN BOTH LANGUAGES
+ LEVEL:           1
+ --ENVIRONNEMENT DE CALCUL = COMPUTATION ENVIRONMENT
+ --GENERALITES = GENERAL
+ --COUPE HORIZONTALE = HORIZONTAL CROSS SECTION
+ --COUPE VERTICALE = VERTICAL CROSS SECTION
+ --INTERNAL = INTERNAL
+ LEVEL:           2
+ ----ENTREE = INPUT
+ ----GLOBAL = GLOBAL
+ LEVEL:           3
+ ------DONNEES = DATA
+ 
+ ---- INDEX INFORMATIONS ----
+ NUMBER OF KEY WORD BY TYPE AND MAX INDEX:
+ FOR INTEGER:            7          49
+ FOR REAL   :           20          20
+ FOR LOGICAL:            0           0
+ FOR STRING :           11         100
+/
+/ INTEGER INDEX USED: 1-6,49 OUT OF   7
+/ REAL INDEX USED: 1-20 OUT OF  20
+/ LOGICAL INDEX USED:  OUT OF   0
+/ STRING INDEX USED: 1-5,16-16,18-21,100 OUT OF  11
+/
+ --ENVIRONNEMENT DE CALCUL
+ ----ENTREE
+ ------DONNEES
+ ----GLOBAL
+ --GENERALITES
+ --COUPE HORIZONTALE
+ --COUPE VERTICALE
+ --INTERNAL
+ ---- LATEX PROCESS ----
+ WRITING IN : /home/f87683/tmascaret/documentation/postel3d/reference/latex/Corpus.tex
+ 
+ TOTAL NUMBER OF KEY IN THE DICTIONARY:           38
+ 
