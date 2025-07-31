@@ -39,7 +39,7 @@ files: declarations_parallel.F
   p_mpi_alltoallv_charac.F
   p_mpi_alltoallv_i.F
   p_mpi_alltoallv_oil.F
-  interface_parallel.f
+  interface_parallel.F
   p_allgatherv_i.F
   p_exit.F
   p_init.F

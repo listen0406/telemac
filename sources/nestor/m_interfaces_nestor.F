@@ -26,179 +26,171 @@
 #define NESTOR_INTERFACES
 !
       INTERFACE Backfill_to_level
-#include "backfill_to_level.f"
+#include "backfill_to_level.F"
       END INTERFACE
 !
       INTERFACE CalcDigVolumeInRadius
-#include "calcdigvolumeinradius.f"
+#include "calcdigvolumeinradius.F"
       END INTERFACE
 !
       INTERFACE Calculate_PlanarLevel
-#include "calculate_planarlevel.f"
+#include "calculate_planarlevel.F"
       END INTERFACE
 !
       INTERFACE DateStringToSeconds
-#include "datestringtoseconds.f"
+#include "datestringtoseconds.F"
       END INTERFACE
 !
       INTERFACE Dealloc_Dump_Field
-#include "dealloc_dump_field.f"
+#include "dealloc_dump_field.F"
       END INTERFACE
 !
       INTERFACE Diff_Time
-#include "diff_time.f"
+#include "diff_time.F"
       END INTERFACE
 !
       INTERFACE Dig_by_Criterion
-#include "dig_by_criterion.f"
+#include "dig_by_criterion.F"
       END INTERFACE
 !
       INTERFACE Dig_by_Time
-#include "dig_by_time.f"
+#include "dig_by_time.F"
       END INTERFACE
 !
       INTERFACE Dump_by_Rate
-#include "dump_by_rate.f"
+#include "dump_by_rate.F"
       END INTERFACE
 !
       INTERFACE Dump_by_Rate_Planar
-#include "dump_by_rate_planar.f"
+#include "dump_by_rate_planar.F"
       END INTERFACE
 !
       INTERFACE Dump_by_Time
-#include "dump_by_time.f"
+#include "dump_by_time.F"
       END INTERFACE
 !
       INTERFACE Dump_by_Time_Planar
-#include "dump_by_time_planar.f"
+#include "dump_by_time_planar.F"
       END INTERFACE
 !
       INTERFACE ErrMsgAndStop
-#include "errmsgandstop.f"
+#include "errmsgandstop.F"
       END INTERFACE
 !
       INTERFACE InfoMessage
-#include "infomessage.f"
+#include "infomessage.F"
       END INTERFACE
 !
       INTERFACE InitialiseNestor
-#include "initialisenestor.f"
+#include "initialisenestor.F"
       END INTERFACE
 !
       INTERFACE inside_point_2d_d
-#include "inside_point_2d_d.f"
+#include "inside_point_2d_d.F"
       END INTERFACE
 !
       INTERFACE InterFaceInitNestor
-#include "interfaceinitnestor.f"
+#include "interfaceinitnestor.F"
       END INTERFACE
 !
       INTERFACE InterFaceRunNestor
-#include "interfacerunnestor.f"
+#include "interfacerunnestor.F"
       END INTERFACE
 !
       INTERFACE Intersection
-#include "intersection.f"
+#include "intersection.F"
       END INTERFACE
-!      !
-!            INTERFACE Intpol_Z_angular_Profils
-!      #include "intpol_z_angular_profils.f"
-!            END INTERFACE
-!      !
-!            INTERFACE Intpol_Z_parallel_Profils
-!      #include "intpol_z_parallel_profils.f"
-!            END INTERFACE
 !
       INTERFACE Intpol_by_angular_Profils
-#include "intpol_by_angular_profils.f"
+#include "intpol_by_angular_profils.F"
       END INTERFACE
 !
       INTERFACE Intpol_by_parallel_Profils
-#include "intpol_by_parallel_profils.f"
+#include "intpol_by_parallel_profils.F"
       END INTERFACE
 !
       INTERFACE IsActionCompletelyDefined
-#include "isactioncompletelydefined.f"
+#include "isactioncompletelydefined.F"
       END INTERFACE
 !
       INTERFACE MainNestor
-#include "mainnestor.f"
+#include "mainnestor.F"
       END INTERFACE
 !
       INTERFACE my_FLUSH
-#include "my_flush.f"
+#include "my_flush.F"
       END INTERFACE
 !
       INTERFACE open_File
-#include "open_file.f"
+#include "open_file.F"
       END INTERFACE
 !
       INTERFACE ParseSteerLine
-#include "parsesteerline.f"
+#include "parsesteerline.F"
       END INTERFACE
 !
       INTERFACE ReadActionToRestart
-#include "readactiontorestart.f"
+#include "readactiontorestart.F"
       END INTERFACE
 !
       INTERFACE ReadDigActions
-#include "readdigactions.f"
+#include "readdigactions.F"
       END INTERFACE
 !
       INTERFACE ReadFieldToRestart
-#include "readfieldtorestart.f"
+#include "readfieldtorestart.F"
       END INTERFACE
 !
       INTERFACE ReadPolygons
-#include "readpolygons.f"
+#include "readpolygons.F"
       END INTERFACE
 !
       INTERFACE ReadWriteRestart
-#include "readwriterestart.f"
+#include "readwriterestart.F"
       END INTERFACE
 !
       INTERFACE Reset_Bottom
-#include "reset_bottom.f"
+#include "reset_bottom.F"
       END INTERFACE
 !
       INTERFACE Set_Action_Defaults
-#include "set_action_defaults.f"
+#include "set_action_defaults.F"
       END INTERFACE
 !
       INTERFACE Set_by_Profiles_Values_for
-#include "set_by_profiles_values_for.f"
+#include "set_by_profiles_values_for.F"
       END INTERFACE
 !
       INTERFACE Set_Reflevel_by_Waterlevel
-#include "set_reflevel_by_waterlevel.f"
+#include "set_reflevel_by_waterlevel.F"
       END INTERFACE
 !
       INTERFACE ThreeDigitsNumeral
-#include "threedigitsnumeral.f"
+#include "threedigitsnumeral.F"
       END INTERFACE
 !
       INTERFACE Write_Action_Visualisation
-#include "write_action_visualisation.f"
+#include "write_action_visualisation.F"
       END INTERFACE
 !
       INTERFACE Write_Node_Info
-#include "write_node_info.f"
+#include "write_node_info.F"
       END INTERFACE
 !
       INTERFACE WriteActionToRestart
-#include "writeactiontorestart.f"
+#include "writeactiontorestart.F"
       END INTERFACE
 !
       INTERFACE WriteDigAction
-#include "writedigaction.f"
+#include "writedigaction.F"
       END INTERFACE
 !
       INTERFACE WriteField
-#include "writefield.f"
+#include "writefield.F"
       END INTERFACE
 !
       INTERFACE WriteFieldToRestart
-#include "writefieldtorestart.f"
+#include "writefieldtorestart.F"
       END INTERFACE
 !
 !

@@ -46,8 +46,6 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_MPI_TYPE_GET_EXTENT,
-     &     P_MPI_TYPE_CREATE_STRUCT, P_MPI_TYPE_COMMIT
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

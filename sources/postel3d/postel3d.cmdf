@@ -12,13 +12,13 @@ files: bief_def.f
   bief_close_files.f
   inpoly.f
   read_config.f
-  bief_init.f
+  bief_init.F
   bief_open_files.f
   read_submit.f
   allblo.f
   bief_nbmpts.f
   bief_nbpts.f
-  ov.f
+  ov.F
   bief_allvec.f
   bief_nbpel.f
   bief_nbseg.f
@@ -140,7 +140,7 @@ files: declarations_parallel.F
   p_mpi_alltoallv_charac.F
   p_mpi_alltoallv_i.F
   p_mpi_alltoallv_oil.F
-  interface_parallel.f
+  interface_parallel.F
 
 [postel3d]
 path: <root>|sources|postel3d

@@ -129,7 +129,7 @@ files: bief_def.f
   declarations_telemac.f
   bief_nbmpts.f
   bief_nbpts.f
-  ov.f
+  ov.F
   bief_allvec.f
   bief_deallvec.f
   bief_deallmat.f
@@ -517,7 +517,7 @@ files: bief_def.f
   bief_close_files.f
   inpoly.f
   read_config.f
-  bief_init.f
+  bief_init.F
   bief_open_files.f
   bief_deallspec.f
   dealmesh.f
@@ -556,11 +556,6 @@ files: bief_def.f
   bief_sum.f
   dots.f
   bilant.f
-  cg1112.f
-  cg1113.f
-  chgdis.f
-  ovbd.f
-  osbd.f
   global_to_local_point.f
   proxim.f
   cflp11.f
@@ -569,6 +564,9 @@ files: bief_def.f
   char_gauss.f
   ad_solve.F
   char_weak.F
+  cg1112.f
+  cg1113.f
+  chgdis.f
   gtsh11.f
   gtsh41.f
   charac.f
@@ -604,6 +602,8 @@ files: bief_def.f
   inclu2.f
   cvtrvf_nerd_2.f
   maskbd.f
+  ovbd.f
+  osbd.f
   bief_gammln.f
   bief_gcf.f
   bief_gser.f
@@ -701,7 +701,7 @@ files: declarations_gaia.f
   fluxpr_gaia.f
   flusec_gaia.f
   mass_balance.f
-  gaia_balance.f
+  gaia_balance.F
   gaia_bedload_update.f
   bed1_consolidation_layer.f
   gaia_consolidation.f
@@ -746,7 +746,7 @@ files: declarations_gaia.f
   tob_gaia.f
   user_forcing.f
   zref_gaia.f
-  gaia_prepare_step.f
+  gaia_prepare_step.F
   maxslope.f
   gaia_slide.f
   bed1_suspension_deposit.f
@@ -869,47 +869,47 @@ path: <root>|sources|nestor
 files: m_typedefs_nestor.f
   m_nestor.f
   m_typedefs_interface.f
-  m_interfaces_nestor.f
-  my_flush.f
-  errmsgandstop.f
-  inside_point_2d_d.f
-  diff_time.f
-  datestringtoseconds.f
-  isactioncompletelydefined.f
-  parsesteerline.f
-  set_action_defaults.f
-  threedigitsnumeral.f
-  write_action_visualisation.f
-  readdigactions.f
-  readpolygons.f
-  initialisenestor.f
-  interfaceinitnestor.f
-  dealloc_dump_field.f
-  infomessage.f
-  intersection.f
-  intpol_by_angular_profils.f
-  intpol_by_parallel_profils.f
-  set_by_profiles_values_for.f
-  set_reflevel_by_waterlevel.f
-  write_node_info.f
-  backfill_to_level.f
-  calcdigvolumeinradius.f
-  dump_by_rate.f
-  calculate_planarlevel.f
-  dump_by_rate_planar.f
-  dig_by_criterion.f
-  dump_by_time.f
-  dump_by_time_planar.f
-  dig_by_time.f
-  readactiontorestart.f
-  readfieldtorestart.f
-  open_file.f
-  writeactiontorestart.f
-  writefieldtorestart.f
-  readwriterestart.f
-  reset_bottom.f
-  mainnestor.f
-  interfacerunnestor.f
+  m_interfaces_nestor.F
+  my_flush.F
+  errmsgandstop.F
+  inside_point_2d_d.F
+  diff_time.F
+  datestringtoseconds.F
+  isactioncompletelydefined.F
+  parsesteerline.F
+  set_action_defaults.F
+  threedigitsnumeral.F
+  write_action_visualisation.F
+  readdigactions.F
+  readpolygons.F
+  initialisenestor.F
+  interfaceinitnestor.F
+  dealloc_dump_field.F
+  infomessage.F
+  intersection.F
+  intpol_by_angular_profils.F
+  intpol_by_parallel_profils.F
+  set_by_profiles_values_for.F
+  set_reflevel_by_waterlevel.F
+  write_node_info.F
+  backfill_to_level.F
+  calcdigvolumeinradius.F
+  dump_by_rate.F
+  calculate_planarlevel.F
+  dump_by_rate_planar.F
+  dig_by_criterion.F
+  dump_by_time.F
+  dump_by_time_planar.F
+  dig_by_time.F
+  readactiontorestart.F
+  readfieldtorestart.F
+  open_file.F
+  writeactiontorestart.F
+  writefieldtorestart.F
+  readwriterestart.F
+  reset_bottom.F
+  mainnestor.F
+  interfacerunnestor.F
 
 [parallel]
 path: <root>|sources|utils|parallel
@@ -938,7 +938,7 @@ files: declarations_parallel.F
   p_mpi_alltoallv_charac.F
   p_mpi_alltoallv_i.F
   p_mpi_alltoallv_oil.F
-  interface_parallel.f
+  interface_parallel.F
   p_wait_paraco.F
   p_dsumerr.F
   p_exit.F
@@ -958,7 +958,7 @@ path: <root>|sources|utils|partel
 files: declarations_partel.f
   mod_numbering_open_boundaries.f
   parres.f
-  mod_hash_table.f
+  mod_hash_table.F
   mod_compute_boundary_and_interface.f
   mod_handle_friction_zones.f
   mod_handle_sections.f
@@ -1012,7 +1012,7 @@ files: friction_def.f
   lambert93.f
   conv_lambert_to_degdec.f
   conv_mercator_to_degdec.f
-  tpxo.f
+  tpxo.F
   deall_telemac2d.f
   lecdon_telemac2d_gaia.f
   lecdon_telemac2d_khione.f
@@ -1025,7 +1025,6 @@ files: friction_def.f
   point_telemac2d.f
   entete.f
   bilan.f
-  bilant1.f
   debimp.f
   dis_sta_cur.f
   read_fic_frliq.f
@@ -1059,6 +1058,7 @@ files: friction_def.f
   collect_values_trac.f
   loi_w_inc.f
   calcul_q_weir.f
+  calc_compleo.f
   chpconv.f
   clhuvt.f
   loiden.f
@@ -1133,7 +1133,7 @@ files: friction_def.f
   cost_function.f
   user_mesures.f
   mesures.f
-  propag_adj.f
+  propag_adj.F
   propin_telemac2d.f
   astro.f
   marast.f
@@ -1157,7 +1157,7 @@ files: friction_def.f
   akepin.f
   aksain.f
   assignstr.f
-  calc_compleo.f
+  bilant1.f
   cltrac.f
   complim.f
   okada.f
@@ -1249,7 +1249,7 @@ path: <root>|sources|telemac3d
 files: declarations_telemac3d.f
   interface_telemac3d.f
   gotm_coupling.F
-  deall_telemac3d.f
+  deall_telemac3d.F
   lecdon_telemac3d_gaia.F
   lecdon_telemac3d_khione.f
   lecdon_telemac3d_waqtel.f

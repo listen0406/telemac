@@ -24,13 +24,13 @@ files: bief_def.f
   bief_close_files.f
   inpoly.f
   read_config.f
-  bief_init.f
+  bief_init.F
   bief_open_files.f
   initial_drogues.f
   streamline.f
   bief_nbmpts.f
   bief_nbpts.f
-  ov.f
+  ov.F
   bief_allvec.f
   bief_deallvec.f
   bief_deallmat.f
@@ -538,7 +538,7 @@ files: declarations_parallel.F
   p_mpi_alltoallv_charac.F
   p_mpi_alltoallv_i.F
   p_mpi_alltoallv_oil.F
-  interface_parallel.f
+  interface_parallel.F
   p_mpi_type_commit.F
   p_mpi_type_create_struct.F
   p_mpi_type_get_extent.F

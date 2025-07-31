@@ -84,13 +84,13 @@ files: declarations_parallel.F
   p_mpi_alltoallv_charac.F
   p_mpi_alltoallv_i.F
   p_mpi_alltoallv_oil.F
-  interface_parallel.f
+  interface_parallel.F
 
 [partel]
 path: <root>|sources|utils|partel
 files: declarations_partel.f
   parres.f
-  mod_hash_table.f
+  mod_hash_table.F
   mod_compute_boundary_and_interface.f
   mod_handle_friction_zones.f
   mod_handle_sections.f
