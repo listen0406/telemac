@@ -80,7 +80,7 @@ files: bief_def.f
   bief_nbpts.f
   dimens.f
   assve1.f
-  ov.f
+  ov.F
   twosum.f
   assvec.f
   bief_nbseg.f
@@ -460,7 +460,7 @@ files: bief_def.f
   bief_close_files.f
   inpoly.f
   read_config.f
-  bief_init.f
+  bief_init.F
   bief_open_files.f
   bief_deallvec.f
   bief_deallmat.f
@@ -584,7 +584,7 @@ files: declarations_parallel.F
   p_mpi_alltoallv_charac.F
   p_mpi_alltoallv_i.F
   p_mpi_alltoallv_oil.F
-  interface_parallel.f
+  interface_parallel.F
   p_wait_paraco.F
   p_dsumerr.F
   p_exit.F

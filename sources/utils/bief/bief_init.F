@@ -34,7 +34,6 @@
 !| PINIT          |-->| LOGICAL, IF YES, INITIALIZE PARALLELISM
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, EX_BIEF_INIT => BIEF_INIT
       USE DECLARATIONS_TELEMAC
 !
       USE DECLARATIONS_SPECIAL
