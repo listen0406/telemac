@@ -109,7 +109,7 @@ For non-cohesive sediments, the net sediment flux $E-D$ is therefore determined 
 \begin{itemize}
 \item The Zyserman-Fredsoe formula~\cite{Zyserman} \telkey{SUSPENSION TRANSPORT FORMULA FOR ALL SANDS = 1}
 \begin{equation*}
-C_{eq} =\frac{0.331(\theta'-\theta_{cr})^{1.75}}{1+0.72(\theta'-\theta_{cr})^{1.75}},
+C_{eq} =\rho_s\frac{0.331(\theta'-\theta_{cr})^{1.75}}{1+0.72(\theta'-\theta_{cr})^{1.75}},
 \end{equation*}
 where $\theta_{cr}$ is the critical Shields parameter and $\theta'= \mu\theta$ the shear stress due to skin friction (see \S\ref{sec:skin}).
 \item The reference elevation $z_{ref}=\alpha_{k_s}\times d_{50}$ ($=3.0\times d_{50}$ by default, $\alpha_{k_s}$ can be modified with the keyword \telkey{ RATIO BETWEEN SKIN FRICTION AND MEAN DIAMETER})
@@ -121,7 +121,7 @@ where $\theta_{cr}$ is the critical Shields parameter and $\theta'= \mu\theta$ t
 \item Bijker formula \telkey{SUSPENSION TRANSPORT FORMULA = 2}
 \item This formula is related to the bedload sediment transport $Q_b$, therefore this option cannot be used without activating the bedload transport mechanism \telkey{ BED LOAD FOR ALL SANDS = YES}
 \begin{equation*}
-C_{eq} =\frac{Q_b}{b\,z_{ref}\,u_*}
+C_{eq} =\frac{Q_mb}{b\,z_{ref}\,u_*}
 \end{equation*}
 with $b$ a constant ($=6.34$) and $u_*$ the shear velocity
 \item The reference elevation $z_{ref}=k_{sr}$, with $k_{sr}$ the rippled bed roughness
@@ -132,7 +132,7 @@ with $b$ a constant ($=6.34$) and $u_*$ the shear velocity
 \begin{itemize}
 \item van Rijn formula~\cite{vanRijn84b} \telkey{SUSPENSION TRANSPORT FORMULA = 3}
 \begin{equation*}
-C_{eq} =0.015\,d_{50}\frac{\left(\theta'/\theta_{cr}-1\right)^{3/2}}{z_{ref}D_*^{0.3}}
+C_{eq} =0.015\,\rho_sd_{50}\frac{\left(\theta'/\theta_{cr}-1\right)^{3/2}}{z_{ref}D_*^{0.3}}
 \end{equation*}
 with $\theta_{cr}$ the critical Shields parameter and and $\theta'= \mu\theta$ the shear stress due to skin friction.
 \item The reference elevation $z_{ref}=0.5 \times k_s$, with $k_s$ the total roughness (from the hydrodynamics steering file)
@@ -144,7 +144,7 @@ with $\theta_{cr}$ the critical Shields parameter and and $\theta'= \mu\theta$ t
 \item Soulsby and van Rijn formula~\cite{Soulsby97} \telkey{SUSPENSION TRANSPORT FORMULA = 4}
   \begin{equation*}
 C_{eq}=\left\{\begin{array}{ll}
-A_{ss}\left(\sqrt{U_c^2+\frac{0.018}{C_D}U_w^2-U_{cr}}\right)^{2.4} & \text{if}\, \geq U_{cr}\\
+A_{ss}\rho_s\left(\sqrt{U_c^2+\frac{0.018}{C_D}U_w^2-U_{cr}}\right)^{2.4} & \text{if}\, \geq U_{cr}\\
 0.0 &  \text{otherwise}
 \end{array}
 \right.

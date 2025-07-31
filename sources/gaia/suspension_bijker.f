@@ -8,14 +8,14 @@
 ! GAIA
 !***********************************************************************
 !
-!>@brief Computes the reference concentration at z= 2*d50
-!!       using ZYSERMAN and FREDSOE formulation (1994).
+!>@brief Computes the reference concentration at z= max(ksp,ks)
+!!       using BIJKER formulation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param[in]     TAUP       Skin froction
 !>@param[in]     NPOIN      Number of points
 !>@param[in]     CHARR      Bedload
-!>@param[in]     QSC        Bed load transpport rate
+!>@param[in]     QSC        Bed load transport rate
 !>@param[in]     ZREF       Reference elevation
 !>@param[in]     ZERO       Real lower than that value are considered
 !!                          equal to zero
