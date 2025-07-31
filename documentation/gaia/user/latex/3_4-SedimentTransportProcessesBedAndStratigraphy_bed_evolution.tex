@@ -5,7 +5,7 @@
 
 In \textsc{Gaia}, the bed evolution is computed by solving the mass conservation equation for sediment or \textit{Exner equation}, expressed in terms of mass (see~\ref{sec:BedloadTransport}), where bedload, suspension or both sediment transport modes can be considered simultaneously. In its simplest form (only bedload, one sediment class) this equation reads:
 \begin{align}
-  (1-\lambda)\frac{\partial (\rho\,z_b)}{\partial t} + \nabla\cdot\mathbf{Q}_{mb}=0
+  (1-\lambda)\frac{\partial (\rho_s\,z_b)}{\partial t} + \nabla\cdot\mathbf{Q}_{mb}=0
 \end{align}
 with $\mathbf Q_{mb}$ is the vector of mass transport rate per unit width without pores (kg/(m~s)), $\lambda$ is the sediment porosity (keyword \telkey{LAYERS NON COHESIVE BED POROSITY}, real value with default value equal to $0.4$ per layer), and $z_b$ the bed elevation above datum.
 
@@ -25,10 +25,10 @@ The deviation of the bed load direction from the flow direction is mainly influe
 
 \gaia{} does not solve equation \eqref{eq:Exner} but solves the Exner equation which has mass as main variable. The equation is obtained writing the conservative law equation for sediment and integrating along the vertical, keeping density in the equation:
 \begin{align}
-(1-\lambda)\frac{\partial \left(\rho z_b\right)}{\partial t} + \nabla\cdot \left(\mathbf Q_{mb}\right) = 0
+(1-\lambda)\frac{\partial \left(\rho_s z_b\right)}{\partial t} + \nabla\cdot \left(\mathbf Q_{mb}\right) = 0
 \label{eq:Exner_mass}
 \end{align}
-where $\mathbf Q_{mb}=\rho \mathbf Q_b$ is the vector of mass transport rate per unit width without pores (kg/(m~s)).
+where $\mathbf Q_{mb}=\rho_s \mathbf Q_b$ is the vector of mass transport rate per unit width without pores (kg/(m~s)).
 
 %-------------------------------------------------------------------------------
 \subsection{Numerical treatments for the Exner equation}
