@@ -1,4 +1,9 @@
 \section{Non-cohesive sediment}\label{sec:ExcNCOH}
+The sediment conservation law writes:
+\begin{equation}
+  (1-\lambda)\rho_s\frac{\partial z_b}{\partial t} = D-E
+\end{equation}
+where $\lambda$ is the bed porosity (-) (keyword \telkey{LAYERS NON COHESIVE BED POROSITY}), $\rho_s$ the sediment density (kg/m$^3$) (keyword \telkey{CLASSES SEDIMENT DENSITY}), $z_b$ the bottom elevation (m), $E$ and $D$ respectively the erosion and deposition fluxes above described (kg/m$^2$/s).
 \subsection{Deposition process}
 The non-cohesive deposition rate is $D = w_s C_{z_{ref}}$, where $w_s$ is the settling velocity and $C_{z_{ref}}$ is the near-bed concentration, evaluated at the interface between the bed load
 and the suspended load, $z=z_{ref}$.\\
