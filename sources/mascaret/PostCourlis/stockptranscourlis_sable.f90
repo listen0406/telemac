@@ -130,8 +130,8 @@ use M_SurfaceLibre_I      ! Interface du sous-programme SurfaceLibre
     Erreur%ft   = err_409
     Erreur%ft_c = err_409c
     call TRAITER_ERREUR (Erreur, 'Visualisation des profils : ', &
-                         'Seules les 7 premieres couches seront &
-                         prises en compte.')
+                         'Seules les 7 premieres couches seront ' // &
+                         'prises en compte.')
   EndIf
 
   call SurfaceLibre ( &
