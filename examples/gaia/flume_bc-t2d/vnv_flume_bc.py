@@ -40,14 +40,7 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         # Multi class scalar
-        cas = TelemacCas('t2d_flume_bc.cas', get_dico('telemac2d'))
-        sed_cas = TelemacCas('gai_flume_bc.cas', get_dico('gaia'))
-        sed_cas.set('CLASSES SEDIMENT DIAMETERS',[2e-4,4e-4])
-        sed_cas.set('CLASSES TYPE OF SEDIMENT',['NCO','NCO'])
-        sed_cas.set('CLASSES SEDIMENT DENSITY',[2650.,2650.])
-        sed_cas.set('CLASSES INITIAL FRACTION',[0.4,0.6])
-        sed_cas.write('gai_tmp.cas')
-        cas.set('GAIA STEERING FILE','gai_tmp.cas')
+        cas = TelemacCas('t2d_2NCO.cas', get_dico('telemac2d'))
 
         self.add_study('vnv_3',
                        'telemac2d',
@@ -63,11 +56,7 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         # Bedload boundary file scalar
-        cas = TelemacCas('t2d_flume_bc.cas', get_dico('telemac2d'))
-        sed_cas = TelemacCas('gai_flume_bc.cas', get_dico('gaia'))
-        sed_cas.set('BEDLOAD BOUNDARIES FILE','flume_bc.lqd')
-        sed_cas.write('gai_tmp.cas')
-        cas.set('GAIA STEERING FILE','gai_tmp.cas')
+        cas = TelemacCas('t2d_var_1NCO.cas', get_dico('telemac2d'))
 
         self.add_study('vnv_5',
                        'telemac2d',
@@ -83,15 +72,7 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         # Bedload boundary file + multiclass scalar
-        cas = TelemacCas('t2d_flume_bc.cas', get_dico('telemac2d'))
-        sed_cas = TelemacCas('gai_flume_bc.cas', get_dico('gaia'))
-        sed_cas.set('BEDLOAD BOUNDARIES FILE','flume_bc.lqd')
-        sed_cas.set('CLASSES SEDIMENT DIAMETERS',[2e-4,4e-4])
-        sed_cas.set('CLASSES TYPE OF SEDIMENT',['NCO','NCO'])
-        sed_cas.set('CLASSES SEDIMENT DENSITY',[2650.,2650.])
-        sed_cas.set('CLASSES INITIAL FRACTION',[0.4,0.6])
-        sed_cas.write('gai_tmp.cas')
-        cas.set('GAIA STEERING FILE','gai_tmp.cas')
+        cas = TelemacCas('t2d_var_2NCO.cas', get_dico('telemac2d'))
 
         self.add_study('vnv_7',
                        'telemac2d',
@@ -107,17 +88,7 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         # Multiclass + co and nco scalar
-        cas = TelemacCas('t2d_flume_bc.cas', get_dico('telemac2d'))
-        sed_cas = TelemacCas('gai_flume_bc.cas', get_dico('gaia'))
-        sed_cas.set('CLASSES SEDIMENT DIAMETERS',[6e-5,2e-4,4e-4])
-        sed_cas.set('CLASSES TYPE OF SEDIMENT',['CO','NCO','NCO'])
-        sed_cas.set('CLASSES SEDIMENT DENSITY',[2650.,2650.,2650.])
-        sed_cas.set('CLASSES INITIAL FRACTION',[0.2,0.3,0.5])
-        sed_cas.set('PRESCRIBED SUSPENDED SEDIMENTS CONCENTRATION VALUES',[0.,0.])
-        sed_cas.set('LAYERS CRITICAL EROSION SHEAR STRESS OF THE MUD',0.)
-        sed_cas.set('CLASSES SHIELDS PARAMETERS',[100.,100.,100.])
-        sed_cas.write('gai_tmp.cas')
-        cas.set('GAIA STEERING FILE','gai_tmp.cas')
+        cas = TelemacCas('t2d_1CO_2NCO.cas', get_dico('telemac2d'))
 
         self.add_study('vnv_9',
                        'telemac2d',
@@ -133,15 +104,7 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         # Multi class scalar with set distribution
-        cas = TelemacCas('t2d_flume_bc.cas', get_dico('telemac2d'))
-        sed_cas = TelemacCas('gai_flume_bc.cas', get_dico('gaia'))
-        sed_cas.set('CLASSES SEDIMENT DIAMETERS',[2e-4,4e-4])
-        sed_cas.set('CLASSES TYPE OF SEDIMENT',['NCO','NCO'])
-        sed_cas.set('CLASSES SEDIMENT DENSITY',[2650.,2650.])
-        sed_cas.set('CLASSES INITIAL FRACTION',[0.4,0.6])
-        sed_cas.set('CLASSES IMPOSED SOLID DISCHARGES DISTRIBUTION',[0.6,0.4])
-        sed_cas.write('gai_tmp.cas')
-        cas.set('GAIA STEERING FILE','gai_tmp.cas')
+        cas = TelemacCas('t2d_2NCO_imp.cas', get_dico('telemac2d'))
 
         self.add_study('vnv_11',
                        'telemac2d',
