@@ -3289,5 +3289,22 @@
 !
 !-----------------------------------------------------------------------
 !
+      INTERFACE
+        SUBROUTINE FRICTION_GAIA
+     &(H,U,V,CF,KFROT,FFONGA,CHESTRGA,VCE,GRAV,KARMAN,Temp,MESH,
+     & CODE,CFGA)
+      USE BIEF
+      IMPLICIT NONE
+      INTEGER,           INTENT(INOUT):: KFROT
+      DOUBLE PRECISION,  INTENT(IN)   :: GRAV,KARMAN,VCE,FFONGA
+      TYPE(BIEF_OBJ),    INTENT(INOUT):: Temp,CHESTRGA,CFGA,CF
+      TYPE(BIEF_OBJ),    INTENT(IN)   :: H,U,V
+      TYPE(BIEF_MESH),   INTENT(INOUT):: MESH
+      CHARACTER(LEN=24),  INTENT(IN)  :: CODE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
       END MODULE INTERFACE_TELEMAC2D
 

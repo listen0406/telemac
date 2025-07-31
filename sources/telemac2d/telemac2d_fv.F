@@ -725,10 +725,8 @@
 !
         IF(SUSP1) THEN
 !
-        CALL OS('X=C     ',X=CHESTRGA,C=FFONGA)
-        CALL OS('X=N(Y,Z)',X=T2,Y=U,Z=V)
-        CALL FRICTION_CALC(1, CF%DIM1, KFROT, VCE, GRAV,
-     &                   KARMAN, CHESTRGA, HN, HN, T2, T1)
+        CALL FRICTION_GAIA(HN,U,V,CF,KFROT,FFONGA,CHESTRGA,VCE,GRAV,
+     &                       KARMAN,T2,MESH,CODE,T1)
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, SUSPENSION'
 !
           CALL GAIA_STEP(
@@ -837,10 +835,8 @@
 !
         CALL CONFIG_CODE(6)
 !
-        CALL OS('X=C     ',X=CHESTRGA,C=FFONGA)
-        CALL OS('X=N(Y,Z)',X=T2,Y=U,Z=V)
-        CALL FRICTION_CALC(1, CF%DIM1, KFROT, VCE, GRAV,
-     &                   KARMAN, CHESTRGA, HN, HN, T2, T1)
+        CALL FRICTION_GAIA(HN,U,V,CF,KFROT,FFONGA,CHESTRGA,VCE,GRAV,
+     &                       KARMAN,T2,MESH,CODE,T1)
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, STEP 2'
 !
         CALL GAIA_STEP(
