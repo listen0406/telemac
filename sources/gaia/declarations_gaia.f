@@ -657,6 +657,10 @@
 !
       TYPE(BIEF_OBJ), TARGET :: FLBCLA
 !
+!>    Fluxes at boundary for every class
+!
+      TYPE(BIEF_OBJ), TARGET :: CHESTRGA
+!
 !>    Void index of bed layers
 !
       DOUBLE PRECISION,DIMENSION(:,:),TARGET,ALLOCATABLE::IVIDE
@@ -1413,7 +1417,10 @@
 !>    Time after which bed updating becomes active
 !
       DOUBLE PRECISION :: SPINUP_TIME
-
+!
+!>    Coefficient for diffusion of suspended sediments in 2D
+!
+      DOUBLE PRECISION :: FFONGA
 !
 !-----------------------------------------------------------------------
 !
