@@ -25,7 +25,7 @@
 /
 / INDICES IN USE SO FAR:
 / INTEGER INDEX USED: 1-4,7-9,11-13,17-20,23-30,33-34,39-47,51-54,58-67,251 OUT OF  48
-/ REAL INDEX USED: 3-13,16-16,21-22,24-29,32-38,40-45,51-55,258-262 OUT OF  43
+/ REAL INDEX USED: 3-13,16-16,21-22,24-30,32-38,40-45,51-55,258-262 OUT OF  44
 / LOGICAL INDEX USED: 1-3,5-11,15-16,18-18,22-22,25-27,29-32,34-34,59 OUT OF  23
 / STRING INDEX USED: 1-9,11-13,16-16,22-22,24-27,30-31,33-42,53-53,55-55,59-60,64-64,69-70,100 OUT OF  38
 /
@@ -601,6 +601,24 @@ du nord geographique'
 AIDE1 = 'True if the wave directions in the wave file are
 measured counterclockwise from the positive x-axis, false if
 they are measured clockwise fron geographic North'
+/
+NOM = 'PARAMETRE POUR LA LOI DE FROTTEMENT DE GAIA'
+NOM1 = 'GAIA FRICTION LAW PARAMETER'
+TYPE = REAL
+INDEX = 30
+TAILLE = 1
+DEFAUT = 50
+DEFAUT1 = 50
+MNEMO = 'FFONGA'
+RUBRIQUE =
+'HYDRODYNAMIQUE';''
+RUBRIQUE1 =
+'HYDRODYNAMICS';''
+NIVEAU = 0
+AIDE =
+'Paramètre la loi de frottement spécifique à GAIA'
+AIDE1 =
+'Specific GAIA friction law parameter'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 4-USELESS
