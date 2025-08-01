@@ -997,7 +997,7 @@
         IF(SUSP1) THEN
 !
           CALL FRICTION_GAIA(HN,U,V,CF,KFROT,FFONGA, CHESTRGA,VCE,GRAV,
-     &                       KARMAN,T2,MESH,CODE,T1)
+     &                       KARMAN,T2,MESH,CODE1,T1)
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, SUSPENSION'
 !          
@@ -1012,6 +1012,9 @@
 !
         ELSEIF(GAIA_CHARR.AND.YAGAI) THEN
 !
+          CALL FRICTION_GAIA(HN,U,V,CF,KFROT,FFONGA, CHESTRGA,VCE,GRAV,
+     &                       KARMAN,T2,MESH,CODE1,T1)
+
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, BEDLOAD'
           CALL GAIA_STEP(
      &         LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
@@ -1221,7 +1224,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, STEP 2'
 !
         CALL FRICTION_GAIA(HN,U,V,CF,KFROT,FFONGA,CHESTRGA,VCE,GRAV,
-     &                       KARMAN,T2,MESH,CODE,T1)
+     &                       KARMAN,T2,MESH,CODE1,T1)
 !
         CALL GAIA_STEP(
      &       LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
