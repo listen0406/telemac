@@ -67,18 +67,19 @@ def run_partition(partel, cas, geom, fmtgeom, conlim, ncsize,
                        fmtgeom, i_part, concat)
         elif submit[5][0:5] == 'PARAL' or \
                 (submit[5][0:5] == 'WEIRS' and weir_name == ''):
-            if use_link:
-                print('  duplilinking: ' + path.basename(file_name))
-                for n in range(ncsize):
-                    symlink_file(file_name,
-                                 file_name+('00000'+str(ncsize-1))[-5:] +
-                                 '-'+('00000'+str(n))[-5:])
-            else:
-                print('    duplicating: ' + path.basename(file_name))
-                for n in range(ncsize):
-                    shutil.copy2(file_name,
-                                 file_name+('00000'+str(ncsize-1))[-5:] +
-                                 '-'+('00000'+str(n))[-5:])
+            if submit[1][0:5] != 'T2DSW':
+                if use_link:
+                    print('  duplilinking: ' + path.basename(file_name))
+                    for n in range(ncsize):
+                        symlink_file(file_name,
+                                     file_name+('00000'+str(ncsize-1))[-5:] +
+                                     '-'+('00000'+str(n))[-5:])
+                else:
+                    print('    duplicating: ' + path.basename(file_name))
+                    for n in range(ncsize):
+                        shutil.copy2(file_name,
+                                     file_name+('00000'+str(ncsize-1))[-5:] +
+                                     '-'+('00000'+str(n))[-5:])
 
     return True
 

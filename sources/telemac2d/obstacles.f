@@ -147,7 +147,7 @@
           ENDIF
         ENDDO
 #if defined HAVE_SWMM
-        IF(IPID.EQ.0 .OR. NCSIZE.LE.1) THEN
+        IF(IPID.EQ.0) THEN
           CALL SET_TIMESTEPS(DT)
           CALL SWMM_STEP(ET)
         ENDIF
@@ -913,15 +913,17 @@
         ENDDO
       ENDIF
 !
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     CONTROL LOCATIONS
+!
       IF(N_CTRLJCTS.GT.0) THEN
         IF(ENTET) THEN
           WRITE(LU,*) "     SWMM NETWORK (CTRLJCTS) :"
         ENDIF
         DO J=1,N_CTRLJCTS
-          IF(OBS_SWM(J)%GEO%CTRLS%PD) THEN
-            CALL GET_SWM_FLOWSRCE( OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
-     &        SMH%R,FU%R,FV%R,SUMQ,GRAV,AT,LT,DT,NPOIN,ENTET )
-          ENDIF
+          CALL GET_SWM_FLOWSRCE( OBS_SWM(J)%GEO,OBS_SWM(J)%VAR,
+     &      SMH%R,FU%R,FV%R,SUMQ,GRAV,AT,LT,DT,NPOIN,ENTET )
         ENDDO
       ENDIF
 !
@@ -1545,7 +1547,7 @@
           CALL READ_FIC_CTR_SETTINGS(IFIC,I_CTR)
 !
         ELSEIF(STRING(K1+12:K2).EQ.'SPECIAL JUNCTION') THEN
-          IF(IPID.EQ.0 .OR. NCSIZE.LE.1) THEN
+          IF(IPID.EQ.0) THEN
             NAME = '                                '
             NAME(1:) = FIELDS(K3:K4)
             I_SWM = FIND_IN_SWMM_NAMES(NAME(1:32))
@@ -1822,17 +1824,22 @@
 !
       IF(N_CTRLLOCS.GT.0) THEN
         DO J=1,N_CTRLLOCS
+!         ONLY ONE PONDID POSSIBLE WITH CONTROL LOCATIONS
+!          IF(OBS_CTR(J)%GEO%PONDID(1).LT.0) CYCLE
           CALL SET_CTR_LOCATION(OBS_CTR(J)%GEO,MESH,MESH%IKLE%I,
      &                          MESH%NELMAX)
+          IF(.NOT.OBS_CTR(J)%GEO%CTRLS%PD) CYCLE
           CALL SET_CTR_SURROUND(OBS_CTR(J)%GEO,MESH)
         ENDDO
       ENDIF
 !
       IF(N_CTRLJCTS.GT.0) THEN
         DO J=1,N_CTRLJCTS
-          IF(.NOT.OBS_SWM(J)%GEO%CTRLS%PD) CYCLE
+!         ONLY ONE PONDID POSSIBLE WITH CONTROL LOCATIONS
+!          IF(OBS_SWM(J)%GEO%PONDID(1).LT.0) CYCLE
           CALL SET_CTR_LOCATION(OBS_SWM(J)%GEO,MESH,MESH%IKLE%I,
      &                          MESH%NELMAX)
+          IF(.NOT.OBS_SWM(J)%GEO%CTRLS%PD) CYCLE
           CALL SET_CTR_SURROUND(OBS_SWM(J)%GEO,MESH)
         ENDDO
       ENDIF

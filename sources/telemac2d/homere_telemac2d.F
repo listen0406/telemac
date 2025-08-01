@@ -382,7 +382,7 @@
       ENDIF
       IF(INCLUS(COUPLING,'SWMM')) THEN
 #if defined HAVE_SWMM
-        IF( IPID.EQ.0 .OR. NCSIZE.LE.1 ) THEN
+        IF(IPID.EQ.0) THEN
           CALL SWMM_END()
           CALL SWMM_REPORT()
           CALL SWMM_CLOSE()

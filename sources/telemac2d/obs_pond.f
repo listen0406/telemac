@@ -291,6 +291,12 @@
 !+        V9P1
 !+        Initial implementation.
 !
+!history  S.E. BOURBAN (EDF R&D)
+!+        13/07/2025
+!+        V9P1
+!+        Allowing the hydrodynamic to be linearly extrapolated outside
+!+        the capacity definition of the POND.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| POND   |<->| AN OBSTACLE' DEFINITION, IN THE CASE OF STORAGE POND
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -315,10 +321,23 @@
         IF(POND%SUMV.GE.POND%V(IDR).AND.POND%SUMV.LT.POND%V(IDR+1)) EXIT
       ENDDO
 !
+!     ~~~> EXTRAPOLATE VALUES
+      IF( IDR.GE.POND%NLVEL ) THEN
+        IF( POND%SUMV.GE.POND%V(POND%NLVEL) ) THEN
+          IF( POND%V(POND%NLVEL).GT.0.D0 ) THEN
+            POND%WLVL = POND%H(POND%NLVEL)
+          ELSE
+            POND%WLVL = POND%H(POND%NLVEL)*POND%SUMV/POND%V(POND%NLVEL)
+          ENDIF
+        ELSEIF( POND%SUMV.GT.POND%V(1) ) THEN
+            POND%WLVL = POND%H(1)*POND%SUMV/POND%V(1)
+        ENDIF
 !     ~~~> INTERPOLATING VALUES
-      POND%WLVL = POND%H(IDR) + (POND%SUMV - POND%V(IDR)) *
-     &             (POND%H(IDR+1) - POND%H(IDR)) /
-     &             (POND%V(IDR+1) - POND%V(IDR))
+      ELSE
+        POND%WLVL = POND%H(IDR) + (POND%SUMV - POND%V(IDR)) *
+     &               (POND%H(IDR+1) - POND%H(IDR)) /
+     &               (POND%V(IDR+1) - POND%V(IDR))
+      ENDIF
 !
 !     _________________________________________________________________
 !     CONCENTRATION OF THE POND

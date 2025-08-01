@@ -1,8 +1,16 @@
-
-You can download SWMM5 from the following link:
+A lot of information about SWMM is available from the US EPA's
+ main website:
 https://www.epa.gov/water-research/storm-water-management-model-swmm
 
-This note assumes that SWMM5 has been unpackaged here :
+You should be able to find you way to the download are (for the windows
+ user interface) but also to the source codes, including a link to the
+ GitHub site.
+
+In order to couple SWMM with TELEMAC, you will need to recompile SWMM
+ on your system, and link it to the TELEMAC compilation. Here is a
+ step-by-step how you can do this.
+
+This note assumes that SWMM5 source codes have been unpackaged here :
 - on Windows : C:\opentelemac\libs\swmm-5.2\.
 - on Linux : ~/opentelemac/libs/swmm-5.2/.
 
