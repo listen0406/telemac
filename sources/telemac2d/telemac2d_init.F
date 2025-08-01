@@ -1534,7 +1534,7 @@
           GAIA_SUSP = .FALSE.
           IF(DEBUG.GT.0) WRITE(LU,*) 'FIRST CALL TO GAIA_INIT'
           CALL FRICTION_GAIA(HN,U,V,CF,KFROT,FFONGA,CHESTRGA,VCE,GRAV,
-     &                       KARMAN,T2,MESH,CODE,T1)
+     &                       KARMAN,T2,MESH,CODE1,T1)
           CALL GAIA_INIT(
      &      LEOPRD,LISPRD,NIT,U,V,H,ZF,CF,CF,CF,CHESTR,CODE1,
      &      U,V,AT,DT,GAIA_CHARR,GAIA_SUSP,
