@@ -2,7 +2,7 @@
                     SUBROUTINE FRICTION_GAIA
 !                   ************************
 !
-     &(H,U,V,CF,KFROT,FFONGA,CHESTRGA,VCE,GRAV,KARMAN,Temp,MESH,
+     &(H,U,V,CF,KFROTGA,FFONGA,CHESTRGA,VCE,GRAV,KARMAN,Temp,MESH,
      &  CODE,CFGA)
 !
 !***********************************************************************
@@ -22,7 +22,7 @@
 !| GRAV           |-->| GRAVITY
 !| H              |-->| WATER DEPTH
 !| KARMAN         |-->| VON KARMAN CONSTANT
-!| KFROT          |-->| FRICTION LAW ON BOTTOM
+!| KFROTGA        |-->| FRICTION LAW ON BOTTOM
 !| MESH           |-->| MESH STRUCTURE
 !| Temp           |<->| WORK BIEF_OBJ STRUCTURE
 !| U              |-->| X-COMPONENT OF VELOCITY
@@ -37,7 +37,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,           INTENT(INOUT):: KFROT
+      INTEGER,           INTENT(INOUT):: KFROTGA
       DOUBLE PRECISION,  INTENT(IN)   :: GRAV,KARMAN,VCE,FFONGA
       TYPE(BIEF_OBJ),    INTENT(INOUT):: Temp,CHESTRGA,CFGA,CF
       TYPE(BIEF_OBJ),    INTENT(IN)   :: H,U,V
@@ -49,11 +49,11 @@
       CALL OS('X=C     ',X=CHESTRGA,C=FFONGA)
       IF (CODE(1:9).EQ.'TELEMAC2D') THEN
         CALL OS('X=N(Y,Z)',X=Temp,Y=U,Z=V)
-        CALL FRICTION_CALC(1, CF%DIM1, KFROT, VCE, GRAV,
+        CALL FRICTION_CALC(1, CF%DIM1, KFROTGA, VCE, GRAV,
      &                   KARMAN, CHESTRGA, H, H, Temp, CFGA)
 !     
       ELSEIF (CODE(1:9).EQ.'TELEMAC3D') THEN
-        CALL COEFRO(CFGA,H,U,V,KARMAN,KFROT,CHESTRGA,GRAV,MESH,
+        CALL COEFRO(CFGA,H,U,V,KARMAN,KFROTGA,CHESTRGA,GRAV,MESH,
      &              Temp,.FALSE.)
       ENDIF
 !
