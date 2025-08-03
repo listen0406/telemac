@@ -2743,21 +2743,25 @@
       VAR%U = 0.D0
       ALLOCATE(VAR%V(VAR%NPOIN,NPLAN))
       VAR%V = 0.D0
-      ALLOCATE(VAR%T(NTRAC,VAR%NPOIN,NPLAN))
-      VAR%T = 0.D0
+      IF(NTRAC.GT.0) THEN
+        ALLOCATE(VAR%T(NTRAC,VAR%NPOIN,NPLAN))
+        VAR%T = 0.D0
+      ENDIF
       ALLOCATE(VAR%M(VAR%NPOIN))
       VAR%M = 0.D0
 !
 !     _________________________________________________________________
 !     ALLOCATION OF PARRALEL ARRAY
 !
-      ALLOCATE(VAR%B_MIN(VAR%NPOIN*NPLAN*NTRAC))
-      ALLOCATE(VAR%B_MAX(VAR%NPOIN*NPLAN*NTRAC))
+      ALLOCATE(VAR%B_MIN(VAR%NPOIN*NPLAN*MAX(1,NTRAC)))
+      VAR%B_MIN = 0.D0
+      ALLOCATE(VAR%B_MAX(VAR%NPOIN*NPLAN*MAX(1,NTRAC)))
+      VAR%B_MAX = 0.D0
 !
 !     _________________________________________________________________
 !     ALLOCATION OF TYPE OF TRACERS (CONCENTRATION OR MASSES)
 !
-      ALLOCATE(VAR%C(NTRAC))
+      ALLOCATE(VAR%C(MAX(1,NTRAC)))
       VAR%C = 1
 !
 !     1:  CHARACTERISTICS (_CAR)
@@ -2994,7 +2998,7 @@
       VAR%H = 0.D0
       VAR%U = 0.D0
       VAR%V = 0.D0
-      VAR%T = 0.D0
+      IF(NTRAC.GT.0) VAR%T = 0.D0
       VAR%Z = 0.D0
       VAR%M = 0.D0
 !
