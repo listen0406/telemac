@@ -1643,12 +1643,12 @@
           CALL PLANTE(1)
           STOP
         ENDIF
-!>        OBS%CTRLS%PC = 0
         RETURN
       ENDIF
 !     _________________________________________________________________
 !     ONE OR NO POND
 !
+      OBS%CTRLS%PC = 0
       ALLOCATE(OBS%UNIQS(OBS%NPOIN))
       OBS%UNIQS = 0
       ALLOCATE(OBS%IPOIN(OBS%NPOIN))
@@ -1686,13 +1686,13 @@
 !
       IF(NCSIZE.GT.1) THEN
 !
+        OBS%CTRLS%PC = P_MAX(OBS%CTRLS%PC)
+        OBS%CTRLS%PD = OBS%CTRLS%PC.GT.0
         DO I=1,OBS%NPOIN
 !         NORMAL MAX
           OBS%UNIQS(I) = P_MAX(OBS%UNIQS(I))
           OBS%IPOIN(I) = P_MAX(OBS%IPOIN(I))
           OBS%IPID(I)  = P_MAX(OBS%IPID(I))
-          OBS%CTRLS%PC = P_MAX(OBS%CTRLS%PC)
-          OBS%CTRLS%PD = OBS%CTRLS%PC.GT.0
 !         SPECIAL TREATMENT FOR (+/-)
           OBS%XPOIN(I) = P_MAX(OBS%XPOIN(I)) + P_MIN(OBS%XPOIN(I))
           OBS%YPOIN(I) = P_MAX(OBS%YPOIN(I)) + P_MIN(OBS%YPOIN(I))
@@ -1919,13 +1919,13 @@
 !
         IF(NCSIZE.GT.1) THEN
 !
+          OBS%LINKS%PA = P_MAX(OBS%LINKS%PA)
+          OBS%LINKS%PB = P_MAX(OBS%LINKS%PB)
           DO I=1,OBS%NPOIN
 !           NORMAL MAX
             OBS%UNIQS(I) = P_MAX(OBS%UNIQS(I))
             OBS%IPOIN(I) = P_MAX(OBS%IPOIN(I))
             OBS%IPID(I)  = P_MAX(OBS%IPID(I))
-            OBS%LINKS%PA = P_MAX(OBS%LINKS%PA)
-            OBS%LINKS%PB = P_MAX(OBS%LINKS%PB)
 !           SPECIAL TREATMENT FOR (+/-)
             OBS%XPOIN(I) = P_MAX(OBS%XPOIN(I)) + P_MIN(OBS%XPOIN(I))
             OBS%YPOIN(I) = P_MAX(OBS%YPOIN(I)) + P_MIN(OBS%YPOIN(I))
