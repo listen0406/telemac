@@ -657,9 +657,13 @@
 !
       TYPE(BIEF_OBJ), TARGET :: FLBCLA
 !
-!>    Fluxes at boundary for every class
+!>    Friction parameter for GAIA
 !
       TYPE(BIEF_OBJ), TARGET :: CHESTRGA
+!
+!>    Friction coefficient for GAIA
+!
+      TYPE(BIEF_OBJ), TARGET :: CFGAIA
 !
 !>    Void index of bed layers
 !

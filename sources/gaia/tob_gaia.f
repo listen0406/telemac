@@ -164,7 +164,11 @@
         DO I=1,NPOIN
 ! TOB=0 IF H_TEL < HMIN  (NOT USE HN BECAUSE HN = HMIN IN THIS CASE)
           IF(H_TEL%R(I).GE.HMIN)THEN
-            TOB%R(I) = XMVE*0.5D0*CF%R(I)*UNORM%R(I)**2
+!            IF (CFGA%R(I).NE.0) WRITE(LU,*) 'CFGA', CFGA%R(I)
+            TOB%R(I) = XMVE*0.5D0*CFGA%R(I)*UNORM%R(I)**2
+!            IF ((CFGA%R(I).EQ.0).AND.(TOB%R(I).NE.0)) THEN
+!              WRITE(LU,*) 'TOB: ', TOB%R(I), 'CFGA: ',CFGA%R(I)
+!            ENDIF
           ELSE
             TOB%R(I) = 0.D0
           ENDIF
