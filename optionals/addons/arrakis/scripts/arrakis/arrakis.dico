@@ -333,13 +333,12 @@ SEDIMENT PARAMETERS:
   BEDLOAD CALIBRATION COEFFICIENT [float]            : 1.
   Coefficient to calibrate bedload flux qs
 
-  BEDLOAD FRICTION SCALING COEFFICIENT [float]       : 1.
-  Coefficient to scale friction in bedload shear stress
-  
   GRASS AG [float]                                   : 0.001
   GRASS MG [float] 1<=mg<=4                          : 3.
   
-  MPM CRITICAL SHIELDS [float]                       : 0.047
+  CRITICAL SHIELDS [float]                           : 0.047
+  - if == 0.: computed in Arrakis as a function of d50
+  - if != 0.: user defined constant value
   
   STD MPM COEF A [float]                             : 10.24
   STD MPM COEF B [float]                             : 0.7
@@ -352,6 +351,9 @@ SEDIMENT PARAMETERS:
   Depth of the damping region
   =0.: set to 10% of min(zb-zf)
   >0.: set to the specified value
+
+  BED FRICTION SCALING COEFFICIENT [float]           : 1.
+  Coefficient to scale friction in bedload shear stress
 
 
 #====================================================#

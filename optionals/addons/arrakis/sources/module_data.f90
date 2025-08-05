@@ -389,6 +389,7 @@ real(kind=dp)                           :: smpm_b
 real(kind=dp), pointer                  :: flut_susp    (:)
 real(kind=dp), pointer                  :: fluz_susp    (:)
 real(kind=dp), pointer                  :: Ceq_susp     (:)
+real(kind=dp), pointer                  :: Czr_susp     (:)
 real(kind=dp)                           :: suspension_formula
 real(kind=dp)                           :: suspension_coef
 real(kind=dp)                           :: ws_susp

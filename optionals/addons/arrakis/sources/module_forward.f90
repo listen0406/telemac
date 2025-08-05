@@ -689,7 +689,7 @@ use module_data, only: Rh, Lx, zf, zb, h, u, q, t, ht, fric, ntrac, ordre, &
                        fluq_l, fluq_src_l, fluq_r, fluq_src_r, &
                        flut_l, flut_src_l, flut_r, flut_src_r, &
                        fluqsed_l, fluqsed_r, fluqsed_src_l, fluqsed_src_r, &
-                       fluz_susp, Ceq_susp, flut_susp
+                       fluz_susp, Ceq_susp, Czr_susp, flut_susp
 use module_timestep,   only: init_time_step, adjust_time_step
 use module_high_order, only: compute_reconstructions
 use module_fluxes_sv,  only: init_fluxes, compute_flux_sw
@@ -724,7 +724,7 @@ else
 endif
 ! If suspension, compute fluz_susp
 if (suspension.eqv..True.) then
-  call compute_suspension_ceq(h, u)
+  call compute_suspension_ceq(h, u, t)
 endif
 ! Slope effect
 call compute_slope_effect(zb)
@@ -755,14 +755,14 @@ do i=1,nx
                                - flut_r(i-1,k)+flut_src_r(i-1,k))
       ! erosion-deposition source term for tracer
       if (k.eq.1) then
-        call source_suspension(zb(i), zf(i), h(i), Ceq_susp(i), ht(i,k), &
-                               flut_susp(i))
+        call source_suspension(zb(i), zf(i), h(i), Ceq_susp(i), &
+                               Czr_susp(i), ht(i,k), flut_susp(i))
       endif
       call update_t(h(i), ht(i,k), t(i,k))
     enddo
   endif
   ! erosion-deposition bed flux
-  fluz_susp(i) = flut_susp(i)/((1.d0 - porosite)*rhos)
+  fluz_susp(i) = ci(i)*flut_susp(i)/((1.d0 - porosite)*rhos)
   ! update of zb
   zb(i) = zb(i) - fact*(min(fluqsed_l(i)   + fluqsed_src_l(i) &
                           - fluqsed_r(i-1) + fluqsed_src_r(i-1) &
@@ -792,7 +792,7 @@ use module_data, only: Rh, Lx, zf, zb, h, u, q, t, ht, fric, ntrac, ordre, &
                        fluq_l, fluq_src_l, fluq_r, fluq_src_r, &
                        flut_l, flut_src_l, flut_r, flut_src_r, &
                        fluqsed_l, fluqsed_r, fluqsed_src_l, fluqsed_src_r, &
-                       fluz_susp, Ceq_susp, flut_susp
+                       fluz_susp, Ceq_susp, Czr_susp, flut_susp
 use module_timestep,   only: init_time_step, adjust_time_step
 use module_high_order, only: compute_reconstructions
 use module_fluxes_sv,  only: init_fluxes, compute_flux_sw
@@ -851,7 +851,7 @@ do iord=1,mord
   endif
   ! If suspension, compute fluz_susp
   if (suspension.eqv..True.) then
-    call compute_suspension_ceq(h, u)
+    call compute_suspension_ceq(h, u, t)
   endif
   ! Slope effect
   call compute_slope_effect(zb)
@@ -885,13 +885,13 @@ do iord=1,mord
                                  - flut_r(i-1,k)+flut_src_r(i-1,k))
         ! erosion-deposition source term for tracer
         if (k.eq.1) then
-          call source_suspension(zb(i), zf(i), h(i), Ceq_susp(i), ht(i,k),&
-                                 flut_susp(i))
+          call source_suspension(zb(i), zf(i), h(i), Ceq_susp(i), &
+                                 Czr_susp(i), ht(i,k), flut_susp(i))
         endif
       enddo
     endif
     ! erosion-deposition bed flux
-    fluz_susp(i) = flut_susp(i)/((1.d0 - porosite)*rhos)
+    fluz_susp(i) = ci(i)*flut_susp(i)/((1.d0 - porosite)*rhos)
     ! update of zb
     zb(i) = zb(i) - fact*(min(fluqsed_l(i)   + fluqsed_src_l(i) &
                             - fluqsed_r(i-1) + fluqsed_src_r(i-1) &

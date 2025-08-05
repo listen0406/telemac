@@ -42,7 +42,7 @@ class VNV_channel_constriction_10():
         case_inputs['SEDIMENT PARAMETERS']['BEDLOAD FORMULA'] = 9
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT DENSITY'] = rhos
         case_inputs['SEDIMENT PARAMETERS']['SEDIMENT D50'] = d50
-        case_inputs['SEDIMENT PARAMETERS']['MPM CRITICAL SHIELDS'] = mpm_tausc
+        case_inputs['SEDIMENT PARAMETERS']['CRITICAL SHIELDS'] = mpm_tausc
         self.cases.append(case_inputs)
 
 
