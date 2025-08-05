@@ -23,7 +23,7 @@
     <parametresModelePhysique>
       <perteChargeConf>False</perteChargeConf>
       <compositionLits>1</compositionLits>
-      <conservFrotVertical>false</conservFrotVertical>
+      <conservFrotVertical>true</conservFrotVertical>
       <elevCoteArrivFront>0.05</elevCoteArrivFront>
       <interpolLinStrickler>false</interpolLinStrickler>
       <debordement>
