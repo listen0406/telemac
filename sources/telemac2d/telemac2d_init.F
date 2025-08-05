@@ -842,6 +842,12 @@
         CALL BREACH
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BREACH'
       ENDIF
+
+      IF (BRECHE) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BREACH GEOHYDRAULIC'
+        CALL BREACH_GEOHYDRAULIC
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BREACH GEOHYDRAULIC'
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
