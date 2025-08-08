@@ -301,7 +301,11 @@
           TYPE(BIEF_MESH) , INTENT(IN)    :: MESH
         END SUBROUTINE
 !
+<<<<<<< HEAD
       SUBROUTINE ASSVE1(X, IKLE,W, NELEM,NELMAX,LV,MSK,MASKEL)
+=======
+        SUBROUTINE ASSVE1(X, IKLE,W, NELEM,NELMAX,LV,MSK,MASKEL,SHIFT)
+>>>>>>> 3929730cf (bugfixes. gradient is now correct, except for bottom layer, which is factor 2 off. works in parallel. to check what happens in the bottom layer)
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
           DOUBLE PRECISION, INTENT(INOUT)::X(*)
@@ -309,6 +313,7 @@
           INTEGER         , INTENT(IN)   ::IKLE(NELMAX)
           DOUBLE PRECISION, INTENT(IN)   ::W(NELMAX),MASKEL(*)
           LOGICAL         , INTENT(IN)   ::MSK
+          INTEGER,OPTIONAL, INTENT(IN)   :: SHIFT
         END SUBROUTINE
 !
       SUBROUTINE ASSVE1I8(IX, IKLE,IW,NELEM)
@@ -344,8 +349,8 @@
         DOUBLE PRECISION, INTENT(INOUT) :: X(*)
         INTEGER         , INTENT(IN)    :: NELEM3,NELMAX,LV,NDP,NPLAN,
      &                                     NPOIN      
-        INTEGER         , INTENT(IN)    :: IKLE(NELMAX*NDP)
-        DOUBLE PRECISION, INTENT(IN)    :: W(NELEM3*3),MASKEL(*)
+        INTEGER         , INTENT(IN)    :: IKLE(NELMAX,NDP)
+        DOUBLE PRECISION, INTENT(IN)    :: W(NELEM3,3),MASKEL(*)
         LOGICAL         , INTENT(IN)    :: INIT,MSK     
       END SUBROUTINE     
 !        

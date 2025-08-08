@@ -10,8 +10,9 @@
 !! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
 !! @param[in]     MASKEL MASKING OF ELEMENTS
 !!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     SHIFT SHIFT APPLIED TO THE NODE NUMBER IN THE ASSEMBLY
       SUBROUTINE ASSVE1
-     &(X, IKLE,W, NELEM,NELMAX,LV,MSK,MASKEL)
+     &(X, IKLE,W, NELEM,NELMAX,LV,MSK,MASKEL,SHIFT)
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -23,6 +24,7 @@
       INTEGER         , INTENT(IN)    :: IKLE(NELMAX)
       DOUBLE PRECISION, INTENT(IN)    :: W(NELMAX),MASKEL(*)
       LOGICAL         , INTENT(IN)    :: MSK
+      INTEGER,OPTIONAL, INTENT(IN)    :: SHIFT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -34,6 +36,11 @@
 ! LOOP IN SCALAR MODE (LV=1) OR WITH FORCED VECTORISATION
 !-----------------------------------------------------------------------
 !
+      IF (PRESENT(SHIFT).AND.(LV.NE.1)) THEN
+        WRITE(LU,*) 'SHIFT NOT ALLOWED UB VECTOR MODE'
+        CALL PLANTE(1)
+      ENDIF  
+
 !  WITH MASKING
 !
       IF(MSK) THEN
@@ -42,9 +49,16 @@
 !
 !  SCALAR MODE
 !
-      DO IELEM = 1 , NELEM
-        X(IKLE(IELEM)) = X(IKLE(IELEM)) + W(IELEM) * MASKEL(IELEM)
-      ENDDO ! IELEM
+        IF (PRESENT(SHIFT)) THEN
+          DO IELEM = 1 , NELEM
+            X(IKLE(IELEM)+SHIFT) = X(IKLE(IELEM)+SHIFT) + 
+     &      W(IELEM) * MASKEL(IELEM)
+          ENDDO ! IELEM
+        ELSE
+          DO IELEM = 1 , NELEM
+            X(IKLE(IELEM)) = X(IKLE(IELEM)) + W(IELEM) * MASKEL(IELEM)
+          ENDDO ! IELEM
+        ENDIF        
 !
       ELSE
 !
@@ -70,9 +84,15 @@
 !
 !  SCALAR MODE
 !
-      DO IELEM = 1 , NELEM
-        X(IKLE(IELEM)) = X(IKLE(IELEM)) + W(IELEM)
-      ENDDO ! IELEM
+        IF (PRESENT(SHIFT)) THEN
+          DO IELEM = 1 , NELEM
+            X(IKLE(IELEM)+SHIFT) = X(IKLE(IELEM)+SHIFT) + W(IELEM)
+          ENDDO ! IELEM
+        ELSE
+          DO IELEM = 1 , NELEM
+            X(IKLE(IELEM)) = X(IKLE(IELEM)) + W(IELEM)
+          ENDDO ! IELEM
+        ENDIF
 !
       ELSE
 !

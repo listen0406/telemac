@@ -1023,14 +1023,14 @@
      &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
      &                T(1,3),T(1,4),T(1,5),T(1,6),ICOORD)
           ELSEIF( FORMUL(8:15).EQ.'FAST    ') THEN
-          NELEM3 = NELMAX/(NPLAN-1)*NPLAN
-          NPOIN2 = MESH%NPOIN/NPLAN
-          T1=>ST%R(1:NELEM3)
-          T2=>ST%R(NELEM3+1:2*NELEM3)
-          T3=>ST%R(2*NELEM3+1:3*NELEM3)
+            NELEM3 = NELMAX/(NPLAN-1)*NPLAN
+            NPOIN2 = MESH%NPOIN/NPLAN
+            T1=>ST%R(1:NELEM3)
+            T2=>ST%R(NELEM3+1:2*NELEM3)
+            T3=>ST%R(2*NELEM3+1:3*NELEM3)
           !see comment on array size in vc13pp3
           !todo, change T every where else
-          CALL VC13PP3(XMUL,SF,F,XEL,YEL,ZPT,SURFAC,
+            CALL VC13PP3(XMUL,SF,F,XEL,YEL,ZPT,SURFAC,
      &                IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM3,NPLAN,NELMAX,
      &                NPOIN2,T1,T2,T3,ICOORD)
           ELSEIF( FORMUL(8:15).EQ.'        ') THEN
@@ -1461,7 +1461,7 @@
             !special assembly of quasi 3d data
             !todo: look at parallel assembly 
             !probably ok.            
-            CALL ASSVECPLANE(VEC, IKLE, NELEM,NPT,NPLAN,
+            CALL ASSVECPLANE(VEC, IKLE, NELEM*NPLAN/(NPLAN-1),NPT,NPLAN,
      &                 NELMAX,T,INIT,LV,MSK,MASKEL,NDP)
           ELSEIF(MODASS.EQ.1) THEN
             CALL ASSVEC(VEC, IKLE, NPT ,NELEM,NELMAX,

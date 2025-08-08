@@ -23,10 +23,6 @@
 !+
 !+    F IS A VECTOR OF TYPE P1 OR OTHER
 !
-!note     IMPORTANT : IF F IS OF TYPE P0, THE RESULT IS 0.
-!+                     HERE, IF F IS P0, IT REALLY MEANS THAT F IS
-!+                     P1, BUT GIVEN BY ELEMENTS.
-!+                     THE SIZE OF F SHOULD THEN BE : F(NELMAX,3).
 !
 !warning  THE JACOBIAN MUST BE POSITIVE
 !warning  THE RESULT IS IN W IN NOT ASSEMBLED FORM - REAL MESH
@@ -82,7 +78,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION XS6,F1,F2,F3
+      DOUBLE PRECISION XS36,F1,F2,F3
       DOUBLE PRECISION X2,X3,Y2,Y3,DZ,TMP
       INTEGER I1,I2,I3,IPL1,IPL2,IPL3,II,IELEM,IELMF,NELEM2,IPLAN
 !
@@ -90,7 +86,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      XS6  = XMUL/6.D0
+      XS36  = XMUL/36.D0
 !
 !-----------------------------------------------------------------------
 !
@@ -126,7 +122,7 @@
         DZ  =  0.5D0*((Z(I1+IPL3)+Z(I2+IPL3)+Z(I3+IPL3)) - 
      &          (Z(I1)+Z(I2)+Z(I3)))
 
-        TMP = (Y2*(F1-F3) + Y3*(F2-F1))*XS6*DZ*SURFAC(IELEM)
+        TMP = (Y2*(F1-F3) + Y3*(F2-F1))*XS36*DZ
         W1(IELEM) = TMP
         W2(IELEM) = TMP
         W3(IELEM) = TMP
@@ -152,7 +148,7 @@
         DZ  =  (Z(I1+IPL3)+Z(I2+IPL3)+Z(I3+IPL3)) - 
      &          (Z(I1+IPL1)+Z(I2+IPL1)+Z(I3+IPL1)) 
 
-        TMP = (Y2*(F1-F3) + Y3*(F2-F1))*XS6*DZ*SURFAC(IELEM)
+        TMP = (Y2*(F1-F3) + Y3*(F2-F1))*XS36*DZ
         II = IELEM+(IPLAN-1)*NELEM2
         W1(II) = TMP
         W2(II) = TMP
@@ -167,7 +163,7 @@
         I2 = IKLE2(IELEM)
         I3 = IKLE3(IELEM)
         IPL1 = (NPLAN-2)*NPOIN2
-        IPL2 = (NPLAN-1)  *NPOIN2
+        IPL2 = (NPLAN-1)*NPOIN2
   !
         F1 = F(I1+IPL2)
         F2 = F(I2+IPL2)
@@ -180,7 +176,7 @@
         DZ  =  0.5D0*((Z(I1+IPL2)+Z(I2+IPL2)+Z(I3+IPL2)) - 
      &          (Z(I1+IPL1)+Z(I2+IPL1)+Z(I3+IPL1)))
 
-        TMP = (Y2*(F1-F3) + Y3*(F2-F1))*XS6*DZ*SURFAC(IELEM)
+        TMP = (Y2*(F1-F3) + Y3*(F2-F1))*XS36*DZ
         II = IELEM+(NPLAN-1)*NELEM2
         W1(II) = TMP
         W2(II) = TMP
@@ -212,7 +208,7 @@
         DZ  =  0.5D0*((Z(I1+IPL3)+Z(I2+IPL3)+Z(I3+IPL3)) - 
      &          (Z(I1)+Z(I2)+Z(I3)))
 
-        TMP = (X2*(F3-F1) + X3*(F1-F2))*XS6*DZ*SURFAC(IELEM)
+        TMP = (X2*(F3-F1) + X3*(F1-F2))*XS36*DZ
         W1(IELEM) = TMP
         W2(IELEM) = TMP
         W3(IELEM) = TMP
@@ -239,7 +235,7 @@
         DZ  =  (Z(I1+IPL3)+Z(I2+IPL3)+Z(I3+IPL3)) - 
      &          (Z(I1+IPL1)+Z(I2+IPL1)+Z(I3+IPL1)) 
 
-        TMP = (X2*(F3-F1) + X3*(F1-F2))*XS6*DZ*SURFAC(IELEM)
+        TMP = (X2*(F3-F1) + X3*(F1-F2))*XS36*DZ
         II = IELEM+(IPLAN-1)*NELEM2
         W1(II) = TMP
         W2(II) = TMP
@@ -254,7 +250,7 @@
         I2 = IKLE2(IELEM)
         I3 = IKLE3(IELEM)
         IPL1 = (NPLAN-2)*NPOIN2
-        IPL2 = (NPLAN-1)  *NPOIN2
+        IPL2 = (NPLAN-1)*NPOIN2
   !
         F1 = F(I1+IPL2)
         F2 = F(I2+IPL2)
@@ -266,7 +262,7 @@
         DZ  =  0.5D0*((Z(I1+IPL2)+Z(I2+IPL2)+Z(I3+IPL2)) - 
      &          (Z(I1+IPL1)+Z(I2+IPL1)+Z(I3+IPL1)))
 
-        TMP = (X2*(F3-F1) + X3*(F1-F2))*XS6*DZ*SURFAC(IELEM)
+        TMP = (X2*(F3-F1) + X3*(F1-F2))*XS36*DZ
         II = IELEM+(NPLAN-1)*NELEM2
         W1(II) = TMP
         W2(II) = TMP

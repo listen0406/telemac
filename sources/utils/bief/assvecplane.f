@@ -2,7 +2,7 @@
                     SUBROUTINE ASSVECPLANE
 !                   **********************
 !
-     &(X, IKLE,NELEM3,NPOIN3,NPLAN,NELMAX,W,INIT,LV,MSK,MASKEL,NDP)
+     &(X,IKLE,NELEM3,NPOIN3,NPLAN,NELMAX,W,INIT,LV,MSK,MASKEL,NDP)
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -50,7 +50,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IDP,NELEM2,IPLAN
+      INTEGER IDP,NELEM2,IPLAN,NPOIN2
 !
 !-----------------------------------------------------------------------
 !   INITIALISES VECTOR X TO 0 IF(INIT)
@@ -66,14 +66,17 @@
 !
 !     FpSum
       IF(MODASS.EQ.1) THEN
-        NELEM2 = NELEM3/NPLAN 
+        NPOIN2 = NPOIN3/NPLAN
+        NELEM2 = NELEM3/NPLAN
         !It is assumed that the mask of the bottom plane is used for all
         !vertical nodes.
         !Todo, make special mask for this
         DO IPLAN = 1,NPLAN
           DO IDP = 1 , 3
-            CALL ASSVE1(X,IKLE(1,IDP),W(1+(IPLAN-1)*NELEM2,IDP),
-     &       NELEM2,NELMAX,LV,MSK,MASKEL)
+            !note that every time the same x can be used, 
+            !because the vertical layer that is used depends is in IKLE          
+            CALL ASSVE1(X,IKLE(1,IDP),W(1+(IPLAN-1)*NELEM2,IDP)
+     &       ,NELEM2,NELMAX,LV,MSK,MASKEL,NPOIN2*(IPLAN-1))
           ENDDO
         ENDDO  
       ELSE
