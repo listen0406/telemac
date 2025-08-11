@@ -16,45 +16,23 @@ from collections import OrderedDict
 from importlib import reload
 
 import numpy as np
-
 from execution.get import get_file_format
-from execution.telemac_cas import TelemacCas
+from execution.telemac_cas import TelemacCas, get_dico
 from telapy.tools.decode_range import decode_range
 from utils.exceptions import TelemacException
 from utils.polygon import is_in_polygon
 
+# START: QBS - DEBUG GRETEL
+from data_manip.extraction.telemac_file import TelemacFile
+from time import sleep as tsleep
+# END: QBS
 
-def get_dico(name):
-    """
-    Returns path to the dictionary associated with the short name (t2d, t3d...)
-    If HOMETEL is set the full path otherwise just the name
-
-    @param name (str) Short name of the module
-
-    @returns (str) Path to the dictionary
-    """
-    if name == "t2d":
-        module = "telemac2d"
-    elif name == "t3d":
-        module = "telemac3d"
-    elif name == "waq":
-        module = "waqtel"
-    elif name == "gaia":
-        module = "gaia"
-    else:
-        raise TelemacException("Unknow module short name: "+name)
-
-    hometel = os.getenv("HOMETEL")
-    if hometel is not None:
-        dico = os.path.join(os.getenv("HOMETEL"),
-                            "sources",
-                            module,
-                            module+".dico")
-    else:
-        dico = module+'.dico'
-
-    return dico
-
+module_short_names = {
+    "t2d": "telemac2d",
+    "t3d": "telemac3d",
+    "wac": "tomawac",
+    "art": "artemis",
+}
 
 class ApiModule():
     """The Generic Python class for TELEMAC-MASCARET APIs"""
@@ -62,26 +40,33 @@ class ApiModule():
     logger = logging.getLogger(__name__)
     _error = 0
 
-    def __init__(self, name, casfile,
-                 user_fortran,
-                 dicofile,
-                 lang, stdout,
-                 comm, recompile,
-                 code=None, log_lvl='INFO'):
+    def __init__(
+        self,
+        name,
+        casfile,
+        user_fortran,
+        lang,
+        stdout,
+        comm,
+        recompile,
+        code=None,
+        log_lvl="INFO",
+    ):
         """
-        Constructor for apiModule
+        Constructor for ApiModule
 
-        @param name (string) Name of the code (t2d, t3d, ...)
-        @param casfile (string) Name of the steering file
-        @param user_fortran (string) Name of the user Fortran
-        @param dicofile (string) Path to the dictionary
-        @param lang (int) Language for ouput (1: French, 2:English)
+        @param name (str) Name of the code (t2d, t3d, ...)
+        @param casfile (str) Name of the steering file
+        @param user_fortran (str) Name of the user Fortran
+        @param lang (int) Language for output (1: French, 2:English)
         @param stdout (int) Where to put the listing
         @param comm (MPI.Comm) MPI communicator
-        @param recompile (boolean) If true recompiling the API
-        @param code (string) For coupling
-        @param log_lvl (string) Logger level
+        @param recompile (bool) If true recompile the API
+        @param code (str) For coupling
+        @param log_lvl (str) Logger level
         """
+        if name not in module_short_names:
+            raise TelemacException(f"Unsupported API module name: {name}")
 
         self.name = name
 
@@ -191,7 +176,7 @@ class ApiModule():
         self.lang = lang
         self.stdout = stdout
         self.casfile = casfile
-        self.dicofile = dicofile
+        self.dicofile = get_dico(module_short_names[name])
         if comm is not None:
             self.fcomm = comm.py2f()
             self.ncsize = comm.Get_size()
@@ -225,7 +210,7 @@ class ApiModule():
             self.waqfile = None
         if self.waqfile == '':
             self.waqfile = None
-        self.waqdico = get_dico("waq")
+        self.waqdico = get_dico("waqtel")
         if self.waqfile is not None:
             self.waq_cas = TelemacCas(self.waqfile, self.waqdico)
 
@@ -234,27 +219,27 @@ class ApiModule():
         self.my_id, self._error = self._run_set_config(self.stdout,
                                                        self.lang, self.fcomm)
         self.logger.debug('%d: ending run_set_config', self.rank)
-        # Running partitionning step if in parallel
+        # Running partitioning step if in parallel
         if self.ncsize > 1:
             if self.rank == 0:
-                self.logger.debug("starting partitionning for %s",
+                self.logger.debug("starting partitioning for %s",
                                   self.cas.file_name)
-                self.partitionning_step(self.cas)
-                self.logger.debug("ending partitionning for %s",
+                self.partitioning_step(self.cas)
+                self.logger.debug("ending partitioning for %s",
                                   self.cas.file_name)
                 # Gaia partitioning
                 if self.gaia_file is not None:
-                    self.logger.debug("starting partitionning for %s",
+                    self.logger.debug("starting partitioning for %s",
                                       self.gaia_file)
-                    self.partitionning_step(self.gaia_cas, code="GAI")
-                    self.logger.debug("ending partitionning for %s",
+                    self.partitioning_step(self.gaia_cas, code="GAI")
+                    self.logger.debug("ending partitioning for %s",
                                       self.gaia_file)
                 # Waqtel partitioning
                 if self.waqfile is not None:
-                    self.logger.debug("starting partitionning for %s",
+                    self.logger.debug("starting partitioning for %s",
                                       self.waqfile)
-                    self.partitionning_step(self.waq_cas, code="WAQ")
-                    self.logger.debug("ending partitionning for %s",
+                    self.partitioning_step(self.waq_cas, code="WAQ")
+                    self.logger.debug("ending partitioning for %s",
                                       self.waqfile)
             self.comm.Barrier()
 
@@ -272,7 +257,7 @@ class ApiModule():
     def error(self, value):
         """Detect errors
 
-        Overwright attribute setter to detect API errors.
+        Overwrite attribute setter to detect API errors.
         If :attr:`error` is not set null, an error is raised and the programme
         is terminated.
 
@@ -283,13 +268,13 @@ class ApiModule():
             raise SystemExit
         self._error = 0
 
-    def partitionning_step(self, cas, code=None):
+    def partitioning_step(self, cas, code=None):
         """
         Partition function
         It will run partel for the files that needs to be split
         and copy the others
 
-        @param cas (TelemacCas) Steering file for which to run partitionning
+        @param cas (TelemacCas) Steering file for which to run partitioning
         @param code (str) Code name for partel (T2D, T3D...)
         """
         if code is None:
@@ -313,7 +298,7 @@ class ApiModule():
             if type_s != 2:
                 weirs_file = ' '
 
-        # Partionning the geometry file first
+        # Partitioning the geometry file first
         geo_file = cas.get('GEOMETRY FILE')
         geo_fmt = self._get_file_format(cas, 'GEOMETRY FILE')
         self.logger.debug('%d: starting partel for %s', self.rank, geo_file)
@@ -376,6 +361,30 @@ class ApiModule():
                     file_fmt = self._get_file_format(cas, key)
                     self.logger.debug('%d: starting gretel for %s',
                                       self.rank, ffile)
+                    
+                    # START: QBS - DEBUG GRETEL
+                    # BUG: GRETEL performs before all subfile have finished to be written
+                    # Need to check if all the files have the same number of record (same size)                            
+                    part_files = [ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1, i) for i in range(self.ncsize)]
+                    gretel_check_max_it = 100
+                    gretel_check_sleep_sec = 0.05
+                    gretel_check_error = True
+                    gretel_check_count = 0
+                    while gretel_check_error:
+                        gretel_check_count += 1
+                        rec = []
+                        for part_file in part_files:
+                            t2d = TelemacFile(part_file)
+                            rec.append(t2d.ntimestep)
+                            t2d.close()
+                        gretel_check_error = len(list(set(rec))) != 1
+                        if gretel_check_error:
+                            if gretel_check_count > gretel_check_max_it:
+                                raise TelemacException('Error: Inconsistent part files length before gretel')
+                            else:
+                                self.logger.info(f"WARNING :: Activated gretel GPFS flush check n°{gretel_check_count}")
+                                tsleep(gretel_check_sleep_sec)
+                    # END: QBS
                     part_file = ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1,
                                                                0)
                     if not os.path.exists(part_file):
@@ -940,8 +949,8 @@ class ApiModule():
         """
         Retrieves all the values from a variable into a numpy array
 
-        @param varname (string) Name of the variable
-        @param values (np.array) Value for each index of the array
+        @param varname (str) Name of the variable
+        @param values (numpy.ndarray) Value for each index of the array
         @param block_index (int) Get block index in block variable
         """
         var_type = self.get_var_type(varname)
@@ -1070,7 +1079,7 @@ class ApiModule():
         @param jrange (int) Range for index j (second dimension)
         @param krange (int) Range for index k (third dimension)
 
-        @return (np.array) A numpy array containing the values
+        @return (numpy.ndarray) A numpy array containing the values
         """
         ndim = self.get_var_ndim(varname)
 
@@ -1217,6 +1226,29 @@ class ApiModule():
 
         # Running merging step if in parallel
         if self.ncsize > 1:
+            # START: QBS - DEBUG GRETEL
+            # BUG: GRETEL performs before all subfile have finished to be written
+            # Need to check if all the files have the same number of record (same size)
+            part_file = ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1, self.rank)
+            gretel_check_max_it = 100
+            gretel_check_sleep_sec = 0.05
+            gretel_check_error = True
+            gretel_check_count = 0
+            while gretel_check_error:
+                gretel_check_count += 1
+                t2d = TelemacFile(part_file)
+                ntimestep = t2d.ntimestep
+                t2d.close()
+                mintimestep = self.comm.allreduce(ntimestep, MPI.MIN)
+                maxtimestep = self.comm.allreduce(ntimestep, MPI.MAX)
+                gretel_check_error = maxtimestep != mintimestep
+                if gretel_check_error:
+                    if gretel_check_count > gretel_check_max_it:
+                        raise TelemacException('Error: Inconsistent part files length before gretel')
+                    else:
+                        self.logger.info(f"WARNING :: Activated gretel GPFS flush check n°{gretel_check_count}")
+                        tsleep(gretel_check_sleep_sec)
+            # END: QBS
             if self.rank == 0:
                 self.logger.debug("starting concatenation for %s",
                                   self.casfile)
@@ -1237,7 +1269,7 @@ class ApiModule():
                     self.concatenation_step(self.waq_cas, code="WAQ")
                     self.logger.debug("ending concatenation for %s",
                                       self.waqfile)
-                # This will remove all partionned files
+                # This will remove all partitioned files
                 self.cleanup()
             self.comm.Barrier()
 
@@ -1402,7 +1434,8 @@ class ApiModule():
         # TODO: Handle blocks ?
         if ndim != 1:
             raise TelemacException(
-                "mpi_get only works with 1 dimension arrays")
+                "mpi_get only works with 1 dimension arrays"
+            )
 
         local_i = self.g2l(i)
 
@@ -1512,7 +1545,7 @@ class ApiModule():
         @param block_index (int) Get block index in block variable
         @param root (int) If given only root will have the full array
 
-        @returns (np.array) array on the gloabl mesh
+        @returns (numpy.ndarray) array on the gloabl mesh
         """
         from mpi4py import MPI
 
@@ -1567,7 +1600,7 @@ class ApiModule():
         Set the global arary given as argument over all the processors
 
         @param varname (str) Name of the variable
-        @param values (np.array) Array of size npoin_global contain the values
+        @param values (numpy.ndarray) Array of size npoin_global contain the values
         to set
         @param block_index (int) Get block index in block variable
         @param root (int) If given only root wil have the full array
