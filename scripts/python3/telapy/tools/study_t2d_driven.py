@@ -2179,7 +2179,7 @@ class Telemac2DStudy(object):
                                         slot['Hx anom'][s, idx] = Yc[~nan_mask]
                                         
                                         if 'val' in slot:
-                                            dY = member_contour.compute_cv_distance(obs).flatten() 
+                                            dY = member_contour.compute_cv_distance(obs).flatten() \
                                                - Hobs.flatten() * (obs.get_contour().flatten() - member_contour.get_contour().flatten())
                                             slot['Misfit'][s, idx] =  dY[~nan_mask]
                                         if 'tru' in slot:
@@ -2208,7 +2208,7 @@ class Telemac2DStudy(object):
                                                 return_grid=False
                                                 )
                                         Hobs_mean = - mean_contour.compute_cv_gradient(obs)
-                                        dy = mean_contour.compute_cv_distance(obs).flatten() 
+                                        dy = mean_contour.compute_cv_distance(obs).flatten() \
                                            - Hobs_mean.flatten() * (obs.get_contour().flatten() - mean_contour.get_contour().flatten())
             
                                         slot['Misfit mean'][idx] = dy[~nan_mask]
