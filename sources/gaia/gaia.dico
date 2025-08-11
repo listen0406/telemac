@@ -24,10 +24,9 @@
 /---SYSTEME-TELEMAC--------------------------------------GAIA-----------
 /
 / INDICES IN USE SO FAR:
-<<<<<<< HEAD
 / INTEGER INDEX USED: 1-4,7-9,11-13,17-20,22-30,33-34,39-47,51-54,58-67,251 OUT OF  49
 / REAL INDEX USED: 3-13,16-16,21-22,24-30,32-38,40-45,51-55,258-262 OUT OF  44
-/ LOGICAL INDEX USED: 1-3,5-11,15-16,18-18,22-22,25-27,29-32,34-34,59 OUT OF  23
+/ LOGICAL INDEX USED: 1-3,5-11,15-16,18-18,22-22,25-32,34-34,59 OUT OF  23
 / STRING INDEX USED: 1-9,11-13,16-16,22-22,24-27,30-31,33-42,53-53,55-55,59-60,64-64,69-70,100 OUT OF  38
 /
 /-----------------------------------------------------------------------
@@ -3808,6 +3807,24 @@ BED ROUGHNESS PREDICTOR OPTION -. It can be different from
 the hydrodynamics roughness due to the action of waves or to
 a space-time varying grain size distribution. This roughness
 could be sent to Telemac but it is not supported yet.'
+/
+NOM = 'FROTTEMENT SPECIFIQUE GAIA'
+NOM1 = 'GAIA SPECIFIC FRICTION'
+TYPE = LOGICAL
+INDEX = 28
+TAILLE = 0
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'CFGACALC'
+RUBRIQUE =
+'FROTTEMENT';''
+RUBRIQUE1 =
+'FRICTION';''
+NIVEAU = 1
+AIDE =
+'Permet un calcul du coefficient de frottement spécifique pour GAIA'
+AIDE1 =
+'Allows computation of a specific friction coefficient for GAIA'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 21-SEDIMENTOLOGY

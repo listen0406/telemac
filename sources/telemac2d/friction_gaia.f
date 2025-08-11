@@ -2,8 +2,12 @@
                     SUBROUTINE FRICTION_GAIA
 !                   ************************
 !
-     &(H,U,V,CF,KFROTGA,FFONGA,CHESTRGA,VCE,GRAV,KARMAN,Temp,MESH,
-     &  CODE,CFGA)
+     & (H,U,V,
+     & CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
+     & KS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,
+     & CFGACALC,VCE,GRAV,KARMAN,NSAND,
+     & NPOIN,Temp,MESH,CODE,
+     & CFGA)
 !
 !***********************************************************************
 ! TELEMAC2D   V9P0
@@ -16,6 +20,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CF             |<--| ADIMENSIONAL FRICTION COEFFICIENT
 !| CFGA           |<--| GAIA ADIMENSIONAL FRICTION COEFFICIENT
+!| CFGACALC       |-->| SPECIFIC GAIA FRICTION COMPUTATION OPTION
 !| CHESTRGA       |-->| FRICTION LAW COEFFICIENTS
 !| FFONGA         |-->| USER DEFINED INPUT FOR CHESTRGA
 !| YAFV           |-->| IF YES FINITE VOLUMES
@@ -23,6 +28,7 @@
 !| H              |-->| WATER DEPTH
 !| KARMAN         |-->| VON KARMAN CONSTANT
 !| KFROTGA        |-->| FRICTION LAW ON BOTTOM
+!| NPOIN          |-->| NUMBER OF POINTS
 !| MESH           |-->| MESH STRUCTURE
 !| Temp           |<->| WORK BIEF_OBJ STRUCTURE
 !| U              |-->| X-COMPONENT OF VELOCITY
@@ -33,28 +39,80 @@
 !
 !
       USE BIEF
+!      USE DECLARATIONS_GAIA, ONLY: ES, ZERO ! KS and ZERO are declared here to avoid ambiguity with resp T2D and T3D, ES because of its structure
+!      USE INTERFACE_GAIA, ONLY: KS_GAIA
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,           INTENT(INOUT):: KFROTGA
+      INTEGER,           INTENT(IN)   :: NPOIN, NSAND
+      LOGICAL,            INTENT(IN)  :: KSCALC, CFGACALC
       DOUBLE PRECISION,  INTENT(IN)   :: GRAV,KARMAN,VCE,FFONGA
-      TYPE(BIEF_OBJ),    INTENT(INOUT):: Temp,CHESTRGA,CFGA,CF
+      DOUBLE PRECISION,   INTENT(IN)  :: KSPRATIO
+      TYPE(BIEF_OBJ),    INTENT(INOUT):: Temp,CHESTR,CHESTRGA,CFGA,CF
+      TYPE(BIEF_OBJ),    INTENT(IN)   :: ACLADM
+      TYPE(BIEF_OBJ),    INTENT(INOUT):: KS,KSP,KSR
       TYPE(BIEF_OBJ),    INTENT(IN)   :: H,U,V
       TYPE(BIEF_MESH),   INTENT(INOUT):: MESH
       CHARACTER(LEN=24),  INTENT(IN)  :: CODE
+!!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER                     :: I
+      DOUBLE PRECISION            :: A
+!
+!     12.D0 WAS EXP(8.5*0.41)/EXP(1.D0)
+!     11.036D0 IS EXP(8.5*0.40)/EXP(1.D0)
+!     CONSIDERING THAT EXP(8.5*0.40) IS 30 INSTEAD OF 29.9641...
+!     0.40 IS THE KARMAN CONSTANT THAT SHOULD BE PARAMETERISED SOMEWHERE
+      DOUBLE PRECISION, PARAMETER :: CSTE=11.036D0
+!
+! +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
 !
 !-----------------------------------------------------------------------
-!
-      CALL OS('X=C     ',X=CHESTRGA,C=FFONGA)
-      IF (CODE(1:9).EQ.'TELEMAC2D') THEN
+!     Friction law parameter either:
+!     -set from gaia parameter file
+!     -recomputed from bed features (KSCALC only weh sand)
+!     -or (with sand) recomputed to match friction (Nikuradse) and passed to hydro
+!     -else (mud) unchanged                                
+      IF (CFGACALC) THEN
+          CALL OS('X=C     ',X=CHESTRGA,C=FFONGA)
+      ELSEIF (KSCALC) THEN
+        CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
+        CALL OS('X=CY    ', X=KSR, Y=ACLADM, C=KSPRATIO)
         CALL OS('X=N(Y,Z)',X=Temp,Y=U,Z=V)
-        CALL FRICTION_CALC(1, CF%DIM1, KFROTGA, VCE, GRAV,
-     &                   KARMAN, CHESTRGA, H, H, Temp, CFGA)
-!     
-      ELSEIF (CODE(1:9).EQ.'TELEMAC3D') THEN
-        CALL COEFRO(CFGA,H,U,V,KARMAN,KFROTGA,CHESTRGA,GRAV,MESH,
+        CALL KS_GAIA(GRAV,VCE,H,Temp,NPOIN,KS,KSP,KSR,KSPRATIO,ACLADM)
+        CALL OV('X=Y     ', X=CHESTRGA%R, Y=KS%R, DIM1=KS%DIM1)
+        KFROTGA = 5
+!      ELSEIF (NSAND.GT.0) THEN
+!        CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
+!        DO I =1,NPOIN
+!          A = -KARMAN*SQRT(2.D0/MAX(CF%R(I),ZERO))
+!          KS%R(I)=CSTE*H%R(I)*EXP(A)
+!          KS%R(I)=MAX(KS%R(I),KSP%R(I))
+!          IF(ES(I,1).GT.0.D0) THEN
+!            CHESTR%R(I) = KS%R(I)
+!          ENDIF
+!        ENDDO
+      ENDIF     
+!     Then determination the friction coefficient:
+!     - for set or KSCALC computed parameter -> applying friction law
+!     - in KSCALC then coefficient is sent back to hydro    
+      IF ((KSCALC).OR.(CFGACALC)) THEN        
+        IF (CODE(1:9).EQ.'TELEMAC2D') THEN
+          CALL OS('X=N(Y,Z)',X=Temp,Y=U,Z=V)
+          CALL FRICTION_CALC(1, CF%DIM1, KFROTGA, VCE, GRAV,
+     &                   KARMAN, CHESTRGA, H, H, Temp, CFGA)     
+        ELSEIF (CODE(1:9).EQ.'TELEMAC3D') THEN
+          CALL COEFRO(CFGA,H,U,V,KARMAN,KFROTGA,CHESTRGA,GRAV,MESH,
      &              Temp,.FALSE.)
+        ENDIF
+        IF (KSCALC) THEN 
+          CALL OV('X=Y     ', X=CF%R, Y=CFGA%R, DIM1=CF%DIM1)
+        ENDIF
+      ELSE
+        CALL OV('X=Y     ', X=CFGA%R, Y=CF%R, DIM1=CF%DIM1)
       ENDIF
 !
 !-----------------------------------------------------------------------
