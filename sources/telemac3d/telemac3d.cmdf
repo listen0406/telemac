@@ -74,6 +74,7 @@ files: bief_def.f
   parcom2.f
   parcom2_seg.f
   parcom.f
+  nearest_node.F90
   out_history.F90
   gregtim.f
   jultim.f
@@ -771,16 +772,20 @@ files: declarations_parallel.F
   p_dmax.F
   p_dmax_array.F
   p_dmin.F
+  p_dmin_array.F
   p_dread.F
   p_dsum.F
+  p_dsum_array.F
   p_dwrit.F
   p_imax.F
   p_imax_array.F
   p_imin.F
+  p_imin_array.F
   p_iread.F
   p_ireadi.F
   p_ireadi8.F
   p_isum.F
+  p_isum_array.F
   p_iwrit.F
   p_iwriti.F
   p_iwriti8.F
@@ -1058,8 +1063,6 @@ files: declarations_tomawac.f
   couuti.f
   user_tide.f
   maruti.f
-  user_wind.f
-  venuti.f
   noudon.f
   cormar.f
   dir_spread.f
@@ -1068,6 +1071,7 @@ files: declarations_tomawac.f
   frem02.f
   frepic.f
   radiat.f
+  tetpic.f
   user_dump2d.f
   vitfon.f
   wpower.f
@@ -1094,6 +1098,7 @@ files: declarations_tomawac.f
   user_limwac.f
   limwac.f
   moudiss.f
+  limit_celerity.f
   conwac.f
   filt_sa.f
   rpi_intr.f
@@ -1101,14 +1106,11 @@ files: declarations_tomawac.f
   predif.f
   conw4d.f
   prepro.f
-  propa.f
-  read_spectra_coords.f
-  user_anaven.f
-  anaven.f
-  kmoye2.f
-  kmoyen.f
+  breakfreq.f
+  limit_by_dep.f
   qbbj78.f
   qbrek1.f
+  qbrek10.f
   qbrek2.f
   foncro.f
   bornes.f
@@ -1116,6 +1118,24 @@ files: declarations_tomawac.f
   qbrek3.f
   qbrek4.f
   qdscur.f
+  qdscur20.f
+  qporos.f
+  read_poly.f
+  qtria1.f
+  qtria10.f
+  kerbou.f
+  qtria2.f
+  qveg.f
+  smallscalebwc.f
+  propa.f
+  read_spectra_coords.f
+  user_anaven.f
+  anaven.f
+  kmoye2.f
+  kmoyen.f
+  user_wind.f
+  venuti.f
+  nouven.f
   qfrot1.f
   qmout1.f
   qmout2.f
@@ -1123,12 +1143,6 @@ files: declarations_tomawac.f
   qnlin1.f
   qnlin2.f
   qnlin3.f
-  qporos.f
-  read_poly.f
-  qtria1.f
-  kerbou.f
-  qtria2.f
-  qveg.f
   qwind1.f
   qwind2.f
   qwind3.f
@@ -1145,6 +1159,7 @@ files: declarations_tomawac.f
   anacos.f
   lecdoi.f
   lecdon.f
+  lecventi.f
   condiw.f
   invert.f
   rpi_invr.f

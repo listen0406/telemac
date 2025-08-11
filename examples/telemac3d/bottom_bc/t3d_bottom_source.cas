@@ -31,27 +31,26 @@ SCHEME FOR ADVECTION OF VELOCITIES : 4
 /----------------------------------------------------------------------/
 HORIZONTAL TURBULENCE MODEL : 1
 VERTICAL TURBULENCE MODEL : 2
+MIXING LENGTH MODEL       : 1   / OLD DEFAULT VALUE UNTIL V8P5
 LAW OF BOTTOM FRICTION : 5
 FRICTION COEFFICIENT FOR THE BOTTOM = 0.01
 /----------------------------------------------------------------------/
 MASS-BALANCE : YES
-/----------------------------------------------------------------------/
-IMPLICITATION FOR DEPTH = 1.
-/----------------------------------------------------------------------/
-TIDAL FLATS : NO
 /----------------------------------------------------------------------/
 INITIAL CONDITIONS : 'CONSTANT ELEVATION'
 INITIAL ELEVATION : 0.0
 /----------------------------------------------------------------------/
 /  NON-HYDROSTATIC PART
 /----------------------------------------------------------------------/
-ACCURACY FOR PPE = 1.E-6
+SOLVER FOR PPE = 1
+PRECONDITIONING FOR PPE = 34
 NON-HYDROSTATIC VERSION : YES
 /----------------------------------------------------------------------/
 /  WAVE EQUATION
 /----------------------------------------------------------------------/
 ACCURACY FOR PROPAGATION = 1.E-8
+ACCURACY FOR DIFFUSION OF VELOCITIES = 1.E-15
+PRECONDITIONING FOR DIFFUSION OF VELOCITIES = 34
 /
 / DEFAULT VALUES UNTIL V8P0 KEPT FOR NON REGRESSION
 SCHEME OPTION FOR ADVECTION OF VELOCITIES = 1
-IMPLICITATION FOR VELOCITIES = 1.

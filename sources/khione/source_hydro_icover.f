@@ -278,7 +278,68 @@
 !
             ENDIF
           ENDDO
-        ENDIF
+        ELSEIF(IFRIC.EQ.3) THEN!ICE/BOTTOM FRICTION WITH RATIO(VIOLEAU)
+!
+!         ONLY MANNING AND STRICKLER TAKEN INTO ACCOUNT
+          IF((IFROT.NE.4.AND.IFROT.NE.3).OR.
+     &       (KFROT.NE.4.AND.KFROT.NE.3)) THEN
+            WRITE(LU,*) 'ICE FRICTION WITH RATIOS'
+            WRITE(LU,*) 'PLEASE USE MANNING OR STRICKLER LAW'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+!
+          DO I=1,NPOIN
+!           COMPUTE ICE MANNING
+            IF(IFROT.EQ.3) THEN
+              NI = 1.D0/ICESTR%R(I)
+            ELSE
+              NI = ICESTR%R(I)
+            ENDIF
+!           COMPUTE BOTTOM MANNING
+            IF(KFROT.EQ.3) THEN
+              NB = 1.D0/CHESTR%R(I)
+            ELSE
+              NB = CHESTR%R(I)
+            ENDIF
+!
+!           COMPUTATION OF EQUIVALENT MANNING
+            T4%R(I) = (0.5D0*(NB**1.5D0) +
+     &                 0.5D0*(NI**1.5D0))**(2.D0/3.D0)
+!
+            IF(IFROT.EQ.3) THEN
+              T4%R(I) = 1.D0/T4%R(I)
+            ENDIF
+          ENDDO
+!
+          CALL FRICTION_KHIONE(NPOIN,IFROT,GRAV,KARMAN,T4,T1,H,U,V)
+!
+!         COMPUTES DEPTH + EPS
+!
+          CALL OS( 'X=+(Y,C)', X=T5, Y=H, C=EPS )
+!
+!         COMPUTES FRICTION FORCES
+!
+          DO I=1,NPOIN
+            IF(T2%R(I).GT.EPS) THEN
+              SP_EAU = SQRT( U%R(I)**2 + V%R(I)**2 )
+              IF( H%R(I).LT.EPS ) SP_EAU =
+     &          MAX( SP_EAU, SQRT(GRAV*(EPS-H%R(I))*H%R(I)/EPS) )
+!
+! ~~>         UPDATE SOURCE TERM (MULTIPLIED BY 2 BECAUSE APPLIED ON TOP
+!             AND BOTTOM)
+              FU%R(I) = FU%R(I) - T1%R(I)*SP_EAU*U%R(I) / T5%R(I)
+              FV%R(I) = FV%R(I) - T1%R(I)*SP_EAU*V%R(I) / T5%R(I)
+! ~~>         UPDATE COEFFICIENT WITH BOTTOM FRICTION CORRECTION
+              CF%R(I) = 0.D0
+!
+            ENDIF
+          ENDDO
+        ELSE
+          WRITE(LU,*) 'ICE FRICTION LAW NOT TAKEN INTO ACCOUNT'
+          CALL PLANTE(1)
+          STOP
+        ENDIF !IFRIC
 !
       ENDIF ! ICE COVER IMPACT ON HYDRO
 !

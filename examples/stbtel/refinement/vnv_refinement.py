@@ -67,7 +67,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_global_stbgeo,
                    plot_mesh=True,
                    annotate_liq_bnd=liq_bnd,
-                   fig_size=(20, 5),
+                   fig_size=(20, 13),
                    fig_name='img/inimesh')
 
 
@@ -75,16 +75,16 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('',
                    res_global_stbres,
                    plot_mesh=True,
-                   annoate_liq_bnd=liq_bnd,
-                   fig_size=(20, 5),
-                   fig_name='img/globaly_refined_mesh')
+                   annotate_liq_bnd=liq_bnd,
+                   fig_size=(20, 13),
+                   fig_name='img/globally_refined_mesh')
 
 
         #Plotting mesh
         vnv_plot2d('',
                    res_vnv_local_stbres,
                    plot_mesh=True,
-                   fig_size=(20, 5),
+                   fig_size=(20, 13),
                    fig_name='img/locally_refined_mesh')
 
         # Closing files

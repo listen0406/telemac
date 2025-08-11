@@ -5,7 +5,7 @@
      &( TIME , I , DISCE )
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   07/10/2011
+! TELEMAC2D   V9P0
 !***********************************************************************
 !
 !brief    GIVES THE PRESCRIBED DISCHARGE OF EVERY SOURCE POINT.
@@ -103,10 +103,10 @@
 !       GLOBAL NUMBER OF SOURCE I IS ISCE(I) IN TELEMAC-2D
         DEBSCE = DISCE(I)
 !
-        ! USER UPDATE OF VALUE
-        CALL USER_DEBSCE(TIME, I, DISCE, DEBSCE)
-!
       ENDIF
+!
+      ! USER UPDATE OF VALUE
+      CALL USER_DEBSCE(TIME,I,DISCE,DEBSCE)
 !
 !-----------------------------------------------------------------------
 !

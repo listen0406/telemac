@@ -8,8 +8,6 @@ GEOMETRY FILE            : geo_waq2d_eutro_streeter_phelps.slf
 LIQUID BOUNDARIES FILE   : t2d_waq2d_eutro_streeter_phelps.qsl
 RESULTS FILE             : r2d_waq2d_eutro_streeter_phelps.slf
 /
-TIDAL FLATS = NO
-/
 TIME STEP = 10.
 DURATION = 691200.
 GRAPHIC PRINTOUT PERIOD = 180
@@ -27,7 +25,10 @@ PRESCRIBED FLOWRATES  : 0.;200.
 PRESCRIBED ELEVATIONS : 0.;0.
 /
 SCHEME FOR ADVECTION OF VELOCITIES = 1
-
+/
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1
+/
 /************************************
 /  WATER QUALITY
 /************************************

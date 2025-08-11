@@ -2,27 +2,33 @@
                     SUBROUTINE LECSELLIM
 !                   ********************
 !
-     &(NLIM,LIHBOR,LIUBOR,LIVBOR,HBOR,UBOR,VBOR,
-     & CHBORD,NBOR,NPMAX,NPTFR,NCOLOR)
+     & (NLIM,LIHBOR,LIUBOR,LIVBOR,HBOR,UBOR,VBOR,CHBORD,LITBOR,TBOR,
+     &  ATBOR,BTBOR,NBOR,NPMAX,NPTFR,NCOLOR)
 !
 !***********************************************************************
 ! STBTEL
 !***********************************************************************
 !
-!brief    READS THE BOUNDARY CONDITIONS FILE AND
-!+                STORES IN ARRAYS THE DATA READ.
+!brief    Read a boundary conditions file and stores its data in the
+!+        given arrays
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NLIM           |-->| Logical unit of boundary conditions file
-!| LIHBOR         |-->| Type of boundary conditions on depth
-!| LIUBOR         |-->| Type of boundary conditions on u
-!| LIVBOR         |-->| Type of boundary conditions on v
-!| HBOR           |<--| Prescribed boundary condition on depth
-!| UBOR           |<--| Prescribed boundary condition on velocity u
-!| VBOR           |<--| Prescribed boundary condition on velocity v
-!| CHBORD         |<--| Friction coefficient at boundary
-!| NBORD          |<--| Boundary numbering
-!| NPTFR          |-->| Number of boundary points
+!| LIHBOR         |<->| Type of boundary conditions on depth
+!| LIUBOR         |<->| Type of boundary conditions on u
+!| LIVBOR         |<->| Type of boundary conditions on v
+!| HBOR           |<->| Prescribed boundary condition on depth
+!| UBOR           |<->| Prescribed boundary condition on velocity u
+!| VBOR           |<->| Prescribed boundary condition on velocity v
+!| CHBORD         |<->| Friction coefficient at boundary
+!| LITBOR         |<->| Type of boundary conditions on tracer
+!| TBOR           |<->| Prescribed boundary condition on tracer
+!| ATBOR          |<->| Boundary condition coefficient for tracer flux
+!| BTBOR          |<->| Boundary condition coefficient for tracer flux
+!| NBOR           |<->| Boundary numbering
+!| NPMAX          |-->| Maximum number of points
+!| NPTFR          |<--| Number of boundary points
+!| NCOLOR         |<--| Array of node colours
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -35,12 +41,19 @@
 !
       INTEGER, INTENT(IN)    :: NLIM
       INTEGER, INTENT(IN)    :: NPMAX
-      INTEGER, INTENT(INOUT) :: LIUBOR(NPMAX),LIVBOR(NPMAX)
       INTEGER, INTENT(INOUT) :: LIHBOR(NPMAX)
+      INTEGER, INTENT(INOUT) :: LIUBOR(NPMAX)
+      INTEGER, INTENT(INOUT) :: LIVBOR(NPMAX)
+      INTEGER, INTENT(INOUT) :: LITBOR(NPMAX)
+      DOUBLE PRECISION, INTENT(INOUT) :: HBOR(NPMAX)
       INTEGER, INTENT(INOUT) :: NBOR(NPMAX)
       INTEGER, INTENT(OUT) :: NPTFR
-      DOUBLE PRECISION,  INTENT(INOUT) :: UBOR(NPMAX,2),VBOR(NPMAX,2)
-      DOUBLE PRECISION,  INTENT(INOUT) :: HBOR(NPMAX),CHBORD(NPMAX)
+      DOUBLE PRECISION, INTENT(INOUT) :: UBOR(NPMAX,2)
+      DOUBLE PRECISION, INTENT(INOUT) :: VBOR(NPMAX,2)
+      DOUBLE PRECISION, INTENT(INOUT) :: CHBORD(NPMAX)
+      DOUBLE PRECISION, INTENT(INOUT) :: TBOR(NPMAX)
+      DOUBLE PRECISION, INTENT(INOUT) :: ATBOR(NPMAX)
+      DOUBLE PRECISION, INTENT(INOUT) :: BTBOR(NPMAX)
       INTEGER, INTENT(INOUT) :: NCOLOR(NPMAX)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -51,7 +64,7 @@
 
       CALL GET_BND_VALUE(FFORMAT, NLIM, TYP_BND_ELEM, NPTFR, LIHBOR,
      &                   LIUBOR, LIVBOR, HBOR, UBOR(:,1), VBOR(:,1),
-     &                   CHBORD, .FALSE., LIHBOR, HBOR, HBOR, HBOR,
+     &                   CHBORD, .TRUE., LITBOR, TBOR, ATBOR, BTBOR,
      &                   NPTFR, IERR)
       WRITE(LU,*) 'NPTFR FROM LECSELLIM ', NPTFR
       CALL CHECK_CALL(IERR, 'LECSELIM:GET_BND_VALUE')
@@ -66,4 +79,4 @@
       UBOR(:,2) = UBOR(:, 1)
       VBOR(:,2) = VBOR(:, 1)
 
-      END SUBROUTINE LECSELLIM
+      END SUBROUTINE

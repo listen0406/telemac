@@ -57,8 +57,6 @@ LISTING PRINTOUT PERIOD                     : 6000
 /GRAPHIC PRINTOUT PERIOD                     : 2000
 /LISTING PRINTOUT PERIOD                     : 200
 /
-COMPUTATION CONTINUED                       : YES
-/
 /----------------------------------------------------------------------
 /                    BOUNDARY CONDITIONS
 /----------------------------------------------------------------------
@@ -94,6 +92,9 @@ SUPG OPTION                                 : 1;1
 MATRIX STORAGE				    : 3
 IMPLICITATION FOR DEPTH : 1.0 / 0.6
 IMPLICITATION FOR VELOCITY : 0.6
+/
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1
 /
 /----------------------------------------------------------------------
 /                       TURBULENCE MODEL

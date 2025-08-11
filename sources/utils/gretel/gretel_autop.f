@@ -103,7 +103,7 @@
       CALL OPEN_MESH(RESFORMAT,RESPAR,NRESPAR,'READ     ',IERR)
       CALL CHECK_CALL(IERR,"GRETEL:OPEN_MESH:RESPAR")
 !     Opening result file after so that it will be the same endianess as
-!     the partitionned result files
+!     the partitioned result files
       CALL OPEN_MESH(RESFORMAT,RES,NRES,'WRITE    ',IERR)
       CALL CHECK_CALL(IERR,"GRETEL:OPEN_MESH:RES")
 !
@@ -137,7 +137,7 @@
       DEALLOCATE(VAR_NAME)
       DEALLOCATE(VAR_UNIT)
 !
-!     WE NEED TO GET THE NUMBER OF PLANES IN THE PARTITIONNED FILE
+!     WE NEED TO GET THE NUMBER OF PLANES IN THE PARTITIONED FILE
 !     TO KNOW IF WE NEED TO TRANFORM THE GEOMETRY IN 3D GEOMETRY
       CALL GET_MESH_NPLAN(RESFORMAT,NRESPAR,NPLAN_RES,IERR)
       CALL CHECK_CALL(IERR,"GRETEL:MESH_NPLAN")
@@ -197,7 +197,7 @@
       CALL GET_MESH_COORD(GEOFORMAT,NGEO,2,2,NPOIN_GEO,Y,IERR)
       CALL CHECK_CALL(IERR,'GRETEL:GET_MESH_COORD:Y:GEO')
       !
-      ! Update coordinates with coordinates from the partitionned files
+      ! Update coordinates with coordinates from the partitioned files
       ! as they could have been modified by corrxy
       DO IPID = 0, NPROC-1
 !
@@ -326,8 +326,6 @@
         ENDDO
         DEALLOCATE(X)
         DEALLOCATE(Y)
-        DATE = (/0,0,0/)
-        TIME = (/0,0,0/)
         CALL SET_MESH(RESFORMAT,NRES,3,TYP_ELEM,NDP,NPTFR,NPTIR,NELEM3D,
      &                NPOIN3D,IKLE3D,IPOBO3D,IPOBO3D,X3D,Y3D,
      &                NPLAN_RES,DATE,TIME,X_ORIG,Y_ORIG,IERR,

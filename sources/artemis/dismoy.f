@@ -87,10 +87,10 @@
 !         --                       ---
 !
 !           PT 1 IS COMMON, COMPUTES THE DISTANCE TO PTS 2 AND 3
-            D1 = SQRT ( (X(NG)-X(IKLE(IELEM,2))) **2.D0 +
-     &                  (Y(NG)-Y(IKLE(IELEM,2))) **2.D0 )
-            D2 = SQRT ( (X(NG)-X(IKLE(IELEM,3))) **2.D0 +
-     &                  (Y(NG)-Y(IKLE(IELEM,3))) **2.D0 )
+            D1 = SQRT ( (X(NG)-X(IKLE(IELEM,2))) **2 +
+     &                  (Y(NG)-Y(IKLE(IELEM,2))) **2 )
+            D2 = SQRT ( (X(NG)-X(IKLE(IELEM,3))) **2 +
+     &                  (Y(NG)-Y(IKLE(IELEM,3))) **2 )
             SOM = SOM + D1 + D2
             ISOM = ISOM + 2
 !
@@ -98,10 +98,10 @@
 !         ------                       ----
 !
 !           PT 2 IS COMMON, COMPUTES THE DISTANCE TO PTS 1 AND 3
-            D1 = SQRT ( (X(NG)-X(IKLE(IELEM,1))) **2.D0 +
-     &                  (Y(NG)-Y(IKLE(IELEM,1))) **2.D0 )
-            D2 = SQRT ( (X(NG)-X(IKLE(IELEM,3))) **2.D0 +
-     &                  (Y(NG)-Y(IKLE(IELEM,3))) **2.D0 )
+            D1 = SQRT ( (X(NG)-X(IKLE(IELEM,1))) **2 +
+     &                  (Y(NG)-Y(IKLE(IELEM,1))) **2 )
+            D2 = SQRT ( (X(NG)-X(IKLE(IELEM,3))) **2 +
+     &                  (Y(NG)-Y(IKLE(IELEM,3))) **2 )
             SOM = SOM + D1 + D2
             ISOM = ISOM + 2
 !
@@ -109,10 +109,10 @@
 !         ------                       ----
 !
 !           PT 3 IS COMMON, COMPUTES THE DISTANCE TO PTS 1 AND 2
-            D1 = SQRT ( (X(NG)-X(IKLE(IELEM,1))) **2.D0 +
-     &                  (Y(NG)-Y(IKLE(IELEM,1))) **2.D0 )
-            D2 = SQRT ( (X(NG)-X(IKLE(IELEM,2))) **2.D0 +
-     &                  (Y(NG)-Y(IKLE(IELEM,2))) **2.D0 )
+            D1 = SQRT ( (X(NG)-X(IKLE(IELEM,1))) **2 +
+     &                  (Y(NG)-Y(IKLE(IELEM,1))) **2 )
+            D2 = SQRT ( (X(NG)-X(IKLE(IELEM,2))) **2 +
+     &                  (Y(NG)-Y(IKLE(IELEM,2))) **2 )
             SOM = SOM + D1 + D2
             ISOM = ISOM + 2
 !

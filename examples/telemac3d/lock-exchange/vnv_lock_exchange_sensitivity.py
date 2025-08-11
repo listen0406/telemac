@@ -16,7 +16,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 4
-        self.tags = ['telemac3d', 'full_valid']
+        self.tags = ['telemac3d', 'full_valid', 'med']
 
     def _pre(self):
         """
@@ -48,7 +48,7 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('3D RESULT FILE', 'r3d_lock-nonhydro_SUPG.slf')
         cas.set('SCHEME FOR ADVECTION OF VELOCITIES', 2)
         cas.set('SCHEME FOR ADVECTION OF TRACERS', 2)
-        cas.set('SUPG OPTION', [2, 0, 2])
+        cas.set('SUPG OPTION', 2)
         cas.remove('SCHEME OPTION FOR ADVECTION OF VELOCITIES')
         cas.remove('SCHEME OPTION FOR ADVECTION OF TRACERS')
         cas.remove('NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES')

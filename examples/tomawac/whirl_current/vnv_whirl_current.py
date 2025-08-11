@@ -39,6 +39,24 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
         del cas
 
+        # with limiting (dietrich2012)
+        # scalar mode
+        self.add_study('vnv_3',
+                       'tomawac',
+                       'tom_whirl_limit.cas')
+
+        #  parallel mode
+        cas = TelemacCas('tom_whirl_limit.cas', get_dico('tomawac'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_4',
+                       'tomawac',
+                       'tom_whirl_limit_par.cas',
+                       cas=cas)
+
+
+        del cas
+
     def _check_results(self):
         """
         Post-treatment processes
@@ -54,9 +72,24 @@ class VnvStudy(AbstractVnvStudy):
                             'fom_whirl.slf',
                             eps=[1e-6])
 
-        # BLA BLA
+        # Comparison sequential and parallel run
         self.check_epsilons('vnv_1:WACRES',
                             'vnv_2:WACRES',
+                            eps=[1e-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_3:WACRES',
+                            'fom_whirl_limit.slf',
+                            eps=[1e-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_4:WACRES',
+                            'fom_whirl_limit.slf',
+                            eps=[1e-6])
+
+        # Comparison sequential and parallel run
+        self.check_epsilons('vnv_3:WACRES',
+                            'vnv_4:WACRES',
                             eps=[1e-6])
 
 

@@ -70,10 +70,10 @@ regularly spaced on the vertical, to form prism elements.\\
 The time step is 1.1~s for a simulated period of 1,100~s.
 
 \bigskip
-This case is computed with the hydrostatic pressure assumption. 
+This case is computed with the non-hydrostatic version. 
 To solve the advection, the method of characteristics 
 is used for the velocities (scheme 1, default until version 8.0)
-and the explicit finite volume 
+and the explicit 
 Leo Postma scheme for tidal flats is used for the tracer (scheme 13).
 
 
@@ -114,21 +114,22 @@ combination of the plumes of tracer 1 and 3.
 Moreover, the following mass balance of the \telemac{3D} simulation
 shows that the amount of water injected by the sources is very good
 (2,200~m$^3$ = 2 sources $\times$ 1~m$^3\cdot\text{s}^{-1}~\times$ 1,100~s
-with an error lower than 10$^{-6}~\rm{m}^3$, thus a relative error
-lower than 10$^{-9}$). If the keywords for accuracy for propagation and diffusion of tracers
-are equal to 10$^{-14}$, the error becomes lower than
-$10^{-12}~\rm{m}^3$, thus a relative error lower than the machine
-accuracy 10$^{-15}$.\\
+with an error lower than 10$^{-11}~\rm{m}^3$, thus a relative error
+lower than the machine accuracy 10$^{-15}$).\\
 The mass balance also shows the conservation and the amount of
 discharged tracer 1, 2 and 3 is good
 (e.g. for tracer 2: 10~kg$\cdot\text{m}^{-3} \times$ 2 sources $\times$ 1,100~s
 $\times$ 1~m$^3\cdot\text{s}^{-1}$ = 22,000~kg with an error lower than 10$^{-5}$~kg,
 so a relative error lower than 10$^{-9}$).
-To get an error lower than 2.10$^{-8}$~kg, so a relative error lower
-than 2.10$^{-12}$, an accuracy of 10$^{-14}$ is required for the
-diffusion of tracers and propagation.
+To get an error lower than 10$^{-8}$~kg, so a relative error lower
+than 10$^{-12}$, an accuracy of 10$^{-14}$ is required for the
+diffusion of tracers.
 Otherwise, the mass balances may be worse but sufficient enough,
 depending on the accuracy the user wishes.
+
+Mass conservation is greatly improved by using default values for keywords
+\telkey{TIDAL FLATS} (= YES) and \telkey{TREATMENT OF NEGATIVE DEPTHS} (= 2),
+contrary to choices for this example until 9.0 (NO and 1).
 
 \bigskip
 Balance for \telkey{ACCURACY FOR PROPAGATION} $= 10^{-8}$ and
@@ -139,28 +140,28 @@ Balance for \telkey{ACCURACY FOR PROPAGATION} $= 10^{-8}$ and
         T =        1100.0000
 
         --- WATER ---
-        INITIAL MASS                        :     4000.000
-        FINAL MASS                          :     6200.000
-        MASS LEAVING THE DOMAIN (OR SOURCE) :    -2200.000
-        MASS LOSS                           :    0.2391803E-06
+        INITIAL VOLUME                      :     4000.000
+        FINAL VOLUME                        :     6200.000
+        VOLUME EXITING (BOUNDARY OR SOURCE) :    -2200.000
+        TOTAL VOLUME LOST                   :     0.000000
 
         --- TRACER 1: TRACER 1        , UNIT : ??              * M3)
-        INITIAL MASS                        :     0.000000
-        FINAL MASS                          :     11000.00
-        MASS EXITING (BOUNDARIES OR SOURCE) :    -11000.00
-        MASS LOSS                           :    0.5897147E-05
+        INITIAL QUANTITY OF TRACER          :     0.000000
+        FINAL QUANTITY OF TRACER            :     11000.00
+        QUANTITY EXITING (BOUNDARY/SOURCE)  :    -11000.00
+        TOTAL QUANTITY OF TRACER LOST       :    0.1292537E-06
 
         --- TRACER 2: TRACER 2        , UNIT : ??              * M3)
-        INITIAL MASS                        :     0.000000
-        FINAL MASS                          :     22000.00
-        MASS EXITING (BOUNDARIES OR SOURCE) :    -22000.00
-        MASS LOSS                           :    0.2584195E-05
+        INITIAL QUANTITY OF TRACER          :     0.000000
+        FINAL QUANTITY OF TRACER            :     22000.00
+        QUANTITY EXITING (BOUNDARY/SOURCE)  :    -22000.00
+        TOTAL QUANTITY OF TRACER LOST       :    0.4058711E-06
 
         --- TRACER 3: TRACER 3        , UNIT : ??              * M3)
-        INITIAL MASS                        :     0.000000
-        FINAL MASS                          :     11000.00
-        MASS EXITING (BOUNDARIES OR SOURCE) :    -11000.00
-        MASS LOSS                           :   -0.3261903E-05
+        INITIAL QUANTITY OF TRACER          :     0.000000
+        FINAL QUANTITY OF TRACER            :     11000.00
+        QUANTITY EXITING (BOUNDARY/SOURCE)  :    -11000.00
+        TOTAL QUANTITY OF TRACER LOST       :    0.3281784E-06
 \end{lstlisting}
 
 \bigskip
@@ -169,37 +170,36 @@ Balance for \telkey{ACCURACY FOR PROPAGATION} $= 10^{-8}$ and
 (4 processors):
 
 \begin{lstlisting}[language=TelFortran]
+                        FINAL MASS BALANCE
+        T =        1100.0000
 
-	                FINAL MASS BALANCE
-	T =        1100.0000
+        --- WATER ---
+        INITIAL VOLUME                      :     4000.000
+        FINAL VOLUME                        :     6200.000
+        VOLUME EXITING (BOUNDARY OR SOURCE) :    -2200.000
+        TOTAL VOLUME LOST                   :   -0.9094947E-12
 
-	--- WATER ---
-	INITIAL MASS                        :     4000.000
-	FINAL MASS                          :     6200.000
-	MASS LEAVING THE DOMAIN (OR SOURCE) :    -2200.000
-	MASS LOSS                           :    0.2391880E-06
+        --- TRACER 1: TRACER 1        , UNIT : ??              * M3)
+        INITIAL QUANTITY OF TRACER          :     0.000000
+        FINAL QUANTITY OF TRACER            :     11000.00
+        QUANTITY EXITING (BOUNDARY/SOURCE)  :    -11000.00
+        TOTAL QUANTITY OF TRACER LOST       :    0.1293156E-06
 
-	--- TRACER 1: TRACER 1        , UNIT : ??              * M3)
-	INITIAL MASS                        :     0.000000
-	FINAL MASS                          :     11000.00
-	MASS EXITING (BOUNDARIES OR SOURCE) :    -11000.00
-	MASS LOSS                           :    0.5897129E-05
+        --- TRACER 2: TRACER 2        , UNIT : ??              * M3)
+        INITIAL QUANTITY OF TRACER          :     0.000000
+        FINAL QUANTITY OF TRACER            :     22000.00
+        QUANTITY EXITING (BOUNDARY/SOURCE)  :    -22000.00
+        TOTAL QUANTITY OF TRACER LOST       :    0.4059366E-06
 
-	--- TRACER 2: TRACER 2        , UNIT : ??              * M3)
-	INITIAL MASS                        :     0.000000
-	FINAL MASS                          :     22000.00
-	MASS EXITING (BOUNDARIES OR SOURCE) :    -22000.00
-	MASS LOSS                           :    0.2584253E-05
-
-	--- TRACER 3: TRACER 3        , UNIT : ??              * M3)
-	INITIAL MASS                        :     0.000000
-	FINAL MASS                          :     11000.00
-	MASS EXITING (BOUNDARIES OR SOURCE) :    -11000.00
-	MASS LOSS                           :   -0.3261830E-05
+        --- TRACER 3: TRACER 3        , UNIT : ??              * M3)
+        INITIAL QUANTITY OF TRACER          :     0.000000
+        FINAL QUANTITY OF TRACER            :     11000.00
+        QUANTITY EXITING (BOUNDARY/SOURCE)  :    -11000.00
+        TOTAL QUANTITY OF TRACER LOST       :    0.3282112E-06
 \end{lstlisting}
 
 \bigskip
-Balance for \telkey{ACCURACY FOR PROPAGATION} $= 10^{-14}$ and
+Balance for \telkey{ACCURACY FOR PROPAGATION} $= 10^{-8}$ and
 \telkey{ACCURACY FOR DIFFUSION OF TRACERS} $= 10^{-14}$ in serial:
 
 \begin{lstlisting}[language=TelFortran]
@@ -207,32 +207,33 @@ Balance for \telkey{ACCURACY FOR PROPAGATION} $= 10^{-14}$ and
         T =        1100.0000
 
         --- WATER ---
-        INITIAL MASS                        :     4000.000
-        FINAL MASS                          :     6200.000
-        MASS LEAVING THE DOMAIN (OR SOURCE) :    -2200.000
-        MASS LOSS                           :    0.4547474E-12
+        INITIAL VOLUME                      :     4000.000
+        FINAL VOLUME                        :     6200.000
+        VOLUME EXITING (BOUNDARY OR SOURCE) :    -2200.000
+        TOTAL VOLUME LOST                   :     0.000000
 
         --- TRACER 1: TRACER 1        , UNIT : ??              * M3)
-        INITIAL MASS                        :     0.000000
-        FINAL MASS                          :     11000.00
-        MASS EXITING (BOUNDARIES OR SOURCE) :    -11000.00
-        MASS LOSS                           :   -0.1768058E-07
+        INITIAL QUANTITY OF TRACER          :     0.000000
+        FINAL QUANTITY OF TRACER            :     11000.00
+        QUANTITY EXITING (BOUNDARY/SOURCE)  :    -11000.00
+        TOTAL QUANTITY OF TRACER LOST       :    0.5973561E-08
 
         --- TRACER 2: TRACER 2        , UNIT : ??              * M3)
-        INITIAL MASS                        :     0.000000
-        FINAL MASS                          :     22000.00
-        MASS EXITING (BOUNDARIES OR SOURCE) :    -22000.00
-        MASS LOSS                           :   -0.1020817E-07
+        INITIAL QUANTITY OF TRACER          :     0.000000
+        FINAL QUANTITY OF TRACER            :     22000.00
+        QUANTITY EXITING (BOUNDARY/SOURCE)  :    -22000.00
+        TOTAL QUANTITY OF TRACER LOST       :    0.7039489E-08
 
         --- TRACER 3: TRACER 3        , UNIT : ??              * M3)
-        INITIAL MASS                        :     0.000000
-        FINAL MASS                          :     11000.00
-        MASS EXITING (BOUNDARIES OR SOURCE) :    -11000.00
-        MASS LOSS                           :    0.7525159E-08
+        INITIAL QUANTITY OF TRACER          :     0.000000
+        FINAL QUANTITY OF TRACER            :     11000.00
+        QUANTITY EXITING (BOUNDARY/SOURCE)  :    -11000.00
+        TOTAL QUANTITY OF TRACER LOST       :    0.1069566E-08
 \end{lstlisting}
 
-%\section{Conclusion}
 
-\bigskip
-To conclude, \telemac{3D} is able to compute the evolution and the conservation of
+\section{Conclusion}
+
+%\bigskip
+\telemac{3D} is able to compute the evolution and the conservation of
 tracers discharged by sources.

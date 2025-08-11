@@ -18,7 +18,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         self.rank = 2
         self.tags = ['telemac2d', 'gaia']
-        self.walltime = '10:00:00'
+        # self.walltime = '10:00:00'   # before enable turbo
 
     def _pre(self):
         """

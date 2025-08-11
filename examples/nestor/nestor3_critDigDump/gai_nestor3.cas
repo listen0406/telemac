@@ -14,7 +14,6 @@ BOUNDARY CONDITIONS FILE                   = geo_nestor3_mor.cli
 /
 RESULTS FILE                               = gai_nestor3.slf
 /
-COMPUTATION CONTINUED                      = YES
 PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE = gai_init_nestor3.slf
 /
 GEOMETRY FILE FORMAT                              = SERAFIND

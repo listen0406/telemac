@@ -10,7 +10,6 @@
 !brief    USER SPECIFIES AN ANALYTICAL WIND
 !+               (CAN BE VARIABLE IN TIME).
 !
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| COMPUTATION TIME
 !| DDC            |-->| DATE OF COMPUTATION BEGINNING

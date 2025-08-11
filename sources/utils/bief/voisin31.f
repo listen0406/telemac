@@ -406,7 +406,7 @@
       IF(NCSIZE.GT.1) THEN
         !
         ! WHY A DIFFERENT ALGORITHM ?
-        ! a) Partitionning method : 51 submeshes are obtained from a 2D mesh
+        ! a) Partitioning method : 51 submeshes are obtained from a 2D mesh
         ! b) No iklestr is available
         ! c) Some pathological cases with 31
         IF (IELM.EQ.51) THEN

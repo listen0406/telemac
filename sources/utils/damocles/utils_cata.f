@@ -584,7 +584,7 @@
           WRITE(NFIC,'(4X,A)') '</message>'
         ENDDO
         !
-        ! Writting rubriques translations
+        ! Writing rubriques translations
         DO LEVEL=1,3
           DO IRUB1 =1,NRUB(LNG_EN,LEVEL)
             WRITE(NFIC,'(4X,A)') '<message>'
@@ -672,7 +672,7 @@
             ENDDO
           ENDIF
         ENDDO
-        ! Writting rubriques translations
+        ! Writing rubriques translations
         DO LEVEL=1,3
           DO IRUB1 =1,NRUB(LNG_EN,LEVEL)
             WRITE(NFIC,'(4X,A)') '<message>'

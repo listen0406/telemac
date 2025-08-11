@@ -9,6 +9,6 @@
 # RAIN : Rain (in mm)
 #
 T         TAIR     CLDC      TDEW      VISBI     SNOW      RAINI     WINDS
-s         degC     octa      degree               mm        mm        m/s
+s         degC     octa      degree     km        mm        mm        m/s
 0.        -15.       0.        0.       1000.      0         0         0.
 3600.     -15.       0.        0.       1000.      0         0         0.

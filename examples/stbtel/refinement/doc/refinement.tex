@@ -1,71 +1,54 @@
-% case name
 \chapter{refinement}
-%
-%
-% - Purpose & Description:
-%     These first two parts give reader short details about the test case,
-%     the physical phenomena involved, the geometry and specify how the numerical solution will be validated
-\section{Purpose}
-This example illustrates the manipualtions that can be done within a Serafin
-file.
-%
-\section{Description}
-The computation refine the mesh by splitting each triangle into 4.
 
-%
-% - Physical parameters:
-%     This part specifies details all the physical parameters
-%\subsection{Physical parameters}
-%
-% Experimental results (if needed)
-%\subsection{Experimental results}
-%
-% bibliography can be here or at the end
-%\subsection{Reference}
-%
-% Section for computational options
-%\section{Computational options}
-%
-% - Mesh:
-%     This part describes the mesh used in the computation
-%\subsection{Mesh}
-%
-% - Initial and boundary conditions:
-%     This part details both initial and boundary conditions used to simulate the case
-%\subsection{Initial and boundary conditions}
-%
-% - Numerical parameters:
-%     This part is used to specify the numerical parameters used
-%     (adaptive time step, mass-lumping when necessary...)
-%\subsection{Numerical parameters}
-%
-% - Results:
-%     We comment in this part the numerical results against the reference ones,
-%     giving understanding keys and making assumptions when necessary.
+\section{Purpose}
+This test case shows how to refine mesh with \stbtel.
+
+\section{Description}
+The geometry file and boundary conditions file are the same as in the
+\telemac{2D} pildepon example.
+
+2 refinements are carried out (with keyword
+\telkey{CUTTING ELEMENTS IN FOUR} = YES):
+
+\begin{itemize}
+%The computation refine the mesh by splitting each triangle into 4.
+\item global refinement of the mesh for which each triangle is split
+into 4,
+\item local refinement of the mesh for which only triangles inside a
+specific polygon defined by the user are split into 4.
+\end{itemize}
+
+The polygon is specified with keywords
+\telkey{NUMBER OF VERTICES OF THE POLYGON TO REFINE THE MESH},
+\telkey{ABSCISSAE OF THE VERTICES OF THE POLYGON TO REFINE THE MESH} and
+\telkey{ORDINATES OF THE VERTICES OF THE POLYGON TO REFINE THE MESH}.
+In this example, it is a square of coordinates (0;0), (5;0), (5;5), (0;5).
+
+To prevent from getting overconstrainted triangles, the keyword
+\telkey{OVERSTRESSED TRIANGLES CUTTING} is activated (to YES).
+
 \section{Results}
-The figure \ref{fig:refinement:inimesh} shows the initial mesh
-and the figure \ref{fig:refinement:newmesh} shows the newly refined mesh:
-\begin{figure}[H]%
-\begin{center}
-%
-  \includegraphics[width=0.9\textwidth]{inimesh}
-%
-\end{center}
-\caption
-{The initial mesh}
-\label{fig:refinement:inimesh}
+Figure \ref{fig:refinement:ini_mesh} shows the initial mesh.
+Figures \ref{fig:refinement:globally_refined_mesh} and
+\ref{fig:refinement:locally_refined_mesh} show the newly refined meshes.
+
+\begin{figure}[H]
+\centering
+\includegraphicsmaybe{[width=0.65\textwidth]}{../img/inimesh.png}
+\caption{Initial mesh}
+\label{fig:refinement:ini_mesh}
 \end{figure}
-%
-\begin{figure}[H]%
-\begin{center}
-%
-  \includegraphics[width=0.9\textwidth]{newmesh}
-%
-\end{center}
-\caption
-{The refined mesh}
-\label{fig:refinement:newmesh}
+
+\begin{figure}[H]
+\centering
+\includegraphicsmaybe{[width=0.65\textwidth]}{../img/globally_refined_mesh.png}
+\caption{Globally refined mesh}
+\label{fig:refinement:globally_refined_mesh}
 \end{figure}
-%
-% bibliography
-%\section{Reference}
+
+\begin{figure}[H]
+\centering
+\includegraphicsmaybe{[width=0.65\textwidth]}{../img/locally_refined_mesh.png}
+\caption{Locally refined mesh}
+\label{fig:refinement:locally_refined_mesh}
+\end{figure}

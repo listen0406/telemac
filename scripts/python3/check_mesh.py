@@ -4,12 +4,8 @@
    @brief check_mesh tools
 """
 from argparse import ArgumentParser
-from math import degrees, acos
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
-from os import path, environ
+from math import acos, degrees
+from os import environ, path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -284,7 +280,7 @@ def check_angle_tri(mesh, min_angle=5):
         list_node = np.where(mesh_a > 0)[0]
         print("Global number of nodes with angle < {}:".format(min_angle))
         for node in list_node:
-            print(node)
+            print(node,mesh.meshx[node],mesh.meshy[node])
     return mesh_a
 
 
@@ -535,6 +531,8 @@ def main():
         mesh_min_angle_field = check_angle_tri(input_file, args.min_angle)
         _data_values.append(mesh_min_angle_field)
         _data_names.append("MIN ANGLE NODES")
+        _data_values.append(np.linspace(0,input_file.npoin2-1,input_file.npoin2))
+        _data_names.append("NODES GLOBAL IND")
     if check_dico["overconstraint"]:
         nb_overconst_nodes, overconst_nodes, over_data_field = \
             check_overconstraint_nodes(input_file)

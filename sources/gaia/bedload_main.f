@@ -314,7 +314,7 @@
           TMP_RATIO = RATIO_SAND(K,1,1:NPOIN)
           CALL BEDLOAD_EVOL(S,COEFPN,CALFA_CL%ADR(I)%P,
      &                      SALFA_CL%ADR(I)%P, LIMTEC,
-     &                      EBOR%ADR(K)%P,MASKEL,MASK,
+     &                      EBOR%ADR(I)%P,MASKEL,MASK,
      &                      V2DPAR,UNSV2D,DEBUG,NPOIN,NPTFR,IELMT,
      &                      KENT,KDIR,KDDL,DT,XMVS0(I),
      &                      VF,ENTETS,MSK,

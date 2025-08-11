@@ -1,16 +1,11 @@
 #!/usr/bin/env python3
 """
-Example of a telapy mascaret run (test case test1)
+Example of a TelApy MASCARET run (test case steady_kernel)
 """
-import sys
+
+from os import chdir, environ, getcwd, path
+
 from telapy.api.masc import Mascaret
-from os import path, chdir, environ, getcwd
-if(not path.exists(path.join(environ.get('HOMETEL', ''),
-                             'builds',
-                             environ.get('USETELCFG', ''),
-                             'wrap_api', 'lib', 'api.pyf'))):
-    print("  -> telapy not available doing nothing")
-    sys.exit(0)
 
 
 def main():
@@ -19,7 +14,7 @@ def main():
 
     pwd = getcwd()
 
-    chdir(path.join(root, 'examples', 'mascaret', '1_Steady_Kernel'))
+    chdir(path.join(root, 'examples', 'mascaret', '01_Steady_Kernel'))
     # Model create
     masc = Mascaret()
     masc.create_mascaret(iprint=1)

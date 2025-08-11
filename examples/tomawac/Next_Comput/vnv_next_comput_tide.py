@@ -5,7 +5,6 @@ Validation script for Next_Comput
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
-from postel.plot_vnv import vnv_plot2d
 import matplotlib.pyplot as plt
 
 class VnvStudy(AbstractVnvStudy):
@@ -79,51 +78,53 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        tide = self.get_study_file('vnv_3:WACMAB')
-        restide = TelemacFile(tide)
+        _, axe = plt.subplots(2,1,figsize=(10, 10))
+
+        # tide read
+        filetide = self.get_study_file('vnv_3:WACMAB')
+        restide = TelemacFile(filetide)
         depth = restide.get_timeseries_on_nodes("WATER DEPTH", [0])
         currx = restide.get_timeseries_on_nodes("VELOCITY U", [0])
         curry = restide.get_timeseries_on_nodes("VELOCITY V", [0])
         normcurr=(currx**2+curry**2)**0.5
         timetide=restide.times.transpose()
+        axe[0].plot(timetide, depth[0,:],'x', label='Water depth  read')
+        axe[1].plot(timetide, normcurr[0,:],'x', label='Current read')
 
-        fileini = self.get_study_file('vnv_3:WACRES')
-        resini = TelemacFile(fileini)
-        timeini=resini.times.transpose()
-        depthini=resini.get_timeseries_on_nodes("WATER DEPTH",[0])
-        currxini=resini.get_timeseries_on_nodes("VELOCITY U",[0])
-        curryini=resini.get_timeseries_on_nodes("VELOCITY V",[0])
-        normcurrini=(currxini**2+curryini**2)**0.5
+        # tide before hotstart
+        filetide = self.get_study_file('vnv_3:WACRES')
+        restide = TelemacFile(filetide)
+        timetide = restide.times.transpose()
+        depth = restide.get_timeseries_on_nodes("WATER DEPTH",[0])
+        currx = restide.get_timeseries_on_nodes("VELOCITY U",[0])
+        curry = restide.get_timeseries_on_nodes("VELOCITY V",[0])
+        normcurr = (currx**2 + curry**2)**0.5
+        axe[0].plot(timetide, depth[0,:],'.' , label='Water depth  before hot start')
+        axe[1].plot(timetide, normcurr[0,:],'.' , label='Current before hot start')
 
-        glo = self.get_study_file('vnv_3:WACRBI')
-        glores = TelemacFile(glo)
-        timeglo = glores.times
-        depthglo = glores.get_data_on_horizontal_plane("DEPTH", -1, 0)
-        currxglo = glores.get_data_on_horizontal_plane("CURRENT-WIND", -1, 0)
-        curryglo = glores.get_data_on_horizontal_plane("CURRENT-WIND", -1, 1)
-        normcurrglo=(currxglo**2+curryglo**2)**0.5
+         # Tide at hot start
+        filetide = self.get_study_file('vnv_3:WACRBI')
+        restide = TelemacFile(filetide)
+        timetide = restide.times
+        depth = restide.get_data_on_horizontal_plane("DEPTH", -1, 0)
+        currx = restide.get_data_on_horizontal_plane("CURRENT-WIND", -1, 0)
+        curry = restide.get_data_on_horizontal_plane("CURRENT-WIND", -1, 1)
+        normcurr = (currx**2 + curry**2)**0.5
+        axe[0].plot(timetide[-1], depth[0],'go', markersize=8, label='Hot start')
+        axe[1].plot(timetide[-1], normcurr[0],'go', markersize=8, label='Hot start')
 
-        filenext = self.get_study_file('vnv_4:WACRES')
-        resnext= TelemacFile(filenext)
-        timenext=resnext.times.transpose()
-        depthnext=resnext.get_timeseries_on_nodes("WATER DEPTH",[0])
-        currxnext=resnext.get_timeseries_on_nodes("VELOCITY U",[0])
-        currynext=resnext.get_timeseries_on_nodes("VELOCITY V",[0])
-        normcurrnext=(currxnext**2+currynext**2)**0.5
+        # Tide after hotstart
+        filetide = self.get_study_file('vnv_4:WACRES')
+        restide = TelemacFile(filetide)
+        timetide = restide.times.transpose()
+        depth = restide.get_timeseries_on_nodes("WATER DEPTH",[0])
+        currx = restide.get_timeseries_on_nodes("VELOCITY U",[0])
+        curry = restide.get_timeseries_on_nodes("VELOCITY V",[0])
+        normcurr = (currx**2 + curry**2)**0.5
+        axe[0].plot(timetide, depth[0,:],'.' , label='Water depth  after hot start')
+        axe[1].plot(timetide, normcurr[0,:],'.' , label='Current after hot start')
 
-        _, axe = plt.subplots(figsize=(10, 8))
-        axe.plot(timeini, depthini[0,:],'.' , label='Current before hot start')
-        axe.plot(timenext, depthnext[0,:],'.' , label='Current after hot start')
-        axe.plot(timetide, depth[0,:],'x', label='Current read')
-        axe.plot(timeglo[-1], depthglo[0],'go', markersize=8, label='Hot start')
-        axe.legend()
-        print('        ~> Plotting img/waterdepth.png')
-        plt.savefig('img/waterdepth.png')
-        _, axe = plt.subplots(figsize=(10, 8))
-        axe.plot(timeini, normcurrini[0,:],'.' , label='Water depth before hot start')
-        axe.plot(timenext, normcurrnext[0,:],'.' , label='Water depth after hot start')
-        axe.plot(timetide, normcurr[0,:],'x', label='Water depth read')
-        axe.plot(timeglo[-1], normcurrglo[0],'go', markersize=8, label='Hot start')
-        axe.legend()
-        print('        ~> Plotting img/normcurr.png')
-        plt.savefig('img/normcurr.png')
+        axe[0].legend()
+        axe[1].legend()
+        print('        ~> Plotting img/waterdepthcurrent.png')
+        plt.savefig('img/waterdepthcurrent.png')

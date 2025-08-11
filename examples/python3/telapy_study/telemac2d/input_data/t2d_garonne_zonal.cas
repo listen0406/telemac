@@ -5,9 +5,7 @@ TITRE = 'CAS GARONNE'
 /// 1.1.1-fichiers d entree
 FICHIER DE GEOMETRIE = '../../input_data/t2d_garonne.geo'
 FICHIER DES CONDITIONS AUX LIMITES = '../../input_data/t2d_garonne.cli'
-VALIDATION = False
 /// 1.2-reprise de calcul
-SUITE DE CALCUL = True
 FICHIER DU CALCUL PRECEDENT =
 '../../input_data/r2d_garonne_reprise_zonal.slf'
 REMISE A ZERO DU TEMPS = False

@@ -296,61 +296,62 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        # Getting files
-        vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
-        res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
-        vnv_1_gaires = self.get_study_file('vnv_1:GAIRES')
-        res_vnv_1_gaires = TelemacFile(vnv_1_gaires)
-        vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
-        res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo)
-        vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
-        res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
+        # Getting results for vnv_1 (same mesh)
 
-        vnv_3_t2dgeo = self.get_study_file('vnv_3:T2DGEO')
-        res_vnv_3_t2dgeo = TelemacFile(vnv_3_t2dgeo)
-        vnv_3_tomgeo = self.get_study_file('vnv_3:WACGEO')
-        res_vnv_3_tomgeo = TelemacFile(vnv_3_tomgeo)
-        vnv_3_wacres = self.get_study_file('vnv_3:WACRES')
-        res_vnv_3_wacres = TelemacFile(vnv_3_wacres)
-        vnv_3_gaires = self.get_study_file('vnv_3:GAIRES')
-        res_vnv_3_gaires = TelemacFile(vnv_3_gaires)
-        vnv_3_t2dres = self.get_study_file('vnv_3:T2DRES')
-        res_vnv_3_t2dres = TelemacFile(vnv_3_t2dres)
+        fileres = self.get_study_file('vnv_1:WACRES')
+        wacres = TelemacFile(fileres)
+        fileres = self.get_study_file('vnv_1:GAIRES')
+        gaires = TelemacFile(fileres)
+        filegeo = self.get_study_file('vnv_1:T2DGEO')
+        t2dgeo = TelemacFile(filegeo)
+        fileres = self.get_study_file('vnv_1:T2DRES')
+        t2dres = TelemacFile(fileres)
 
         #Plotting mesh
         vnv_plot2d('',
-                   res_vnv_1_t2dgeo,
+                   t2dgeo,
                    plot_mesh=True,
                    fig_size=(9, 4),
                    fig_name='img/fond')
 
         # Plotting VELOCITY U at -1
         vnv_plot2d('VELOCITY U',
-                   res_vnv_1_t2dres,
+                   t2dres,
                    record=-1,
                    filled_contours=True,
                    fig_size=(12, 7),
-                   fig_name='img/resultsT2D')
-
-        # Plotting BED SHEAR STRESS at -1
-        vnv_plot2d('BED SHEAR STRESS',
-                   res_vnv_1_gaires,
-                   record=-1,
-                   filled_contours=True,
-                   fig_size=(12, 7),
-                   fig_name='img/resultsGAI')
+                   fig_name='img/resultsTEL2TOM')
 
         # Plotting WAVE HEIGHT HM0 at -1
         vnv_plot2d('WAVE HEIGHT HM0',
-                   res_vnv_1_wacres,
+                   wacres,
                    record=-1,
                    filled_contours=True,
                    fig_size=(12, 7),
-                   fig_name='img/resultsTOM')
+                   fig_name='img/resultsTOM2TEL')
 
+        # Plotting BED SHEAR STRESS at -1
+        vnv_plot2d('BED SHEAR STRESS',
+                   gaires,
+                   record=-1,
+                   filled_contours=True,
+                   fig_size=(12, 7),
+                   fig_name='img/resultsGAITEL2TOM')
+
+        # rezsult for vnv_3 (different meshes
+        filegeo = self.get_study_file('vnv_3:T2DGEO')
+        t2dgeo = TelemacFile(filegeo)
+        filegeo = self.get_study_file('vnv_3:WACGEO')
+        tomgeo = TelemacFile(filegeo)
+        fileres = self.get_study_file('vnv_3:WACRES')
+        wacres = TelemacFile(fileres)
+        fileres = self.get_study_file('vnv_3:GAIRES')
+        gaires = TelemacFile(fileres)
+        fileres = self.get_study_file('vnv_3:T2DRES')
+        t2dres = TelemacFile(fileres)
         #Plotting mesh
         vnv_plot2d('',
-                   res_vnv_3_t2dgeo,
+                   t2dgeo,
                    plot_mesh=True,
                    xlim=[-200, 1200],
                    fig_size=(9, 4),
@@ -358,40 +359,16 @@ class VnvStudy(AbstractVnvStudy):
 
         #Plotting mesh
         vnv_plot2d('',
-                   res_vnv_3_tomgeo,
+                   tomgeo,
                    plot_mesh=True,
                    xlim=[-200, 1200],
                    fig_size=(9, 4),
                    fig_name='img/fondTOM2TEL')
 
         # Plotting VELOCITY U at -1
-        vnv_plot2d('VELOCITY U',
-                   res_vnv_1_t2dres,
-                   record=-1,
-                   filled_contours=True,
-                   fig_size=(12, 7),
-                   fig_name='img/resultsTEL2TOM')
-
-
-        # Plotting BED SHEAR STRESS at -1
-        vnv_plot2d('BED SHEAR STRESS',
-                   res_vnv_1_gaires,
-                   record=-1,
-                   filled_contours=True,
-                   fig_size=(12, 7),
-                   fig_name='img/resultsGAITEL2TOM')
-
-        # Plotting WAVE HEIGHT HM0 at -1
-        vnv_plot2d('WAVE HEIGHT HM0',
-                   res_vnv_1_wacres,
-                   record=-1,
-                   filled_contours=True,
-                   fig_size=(12, 7),
-                   fig_name='img/resultsTOM2TEL')
-        # Plotting VELOCITY U at -1
 
         vnv_plot2d('VELOCITY U',
-                   res_vnv_3_t2dres,
+                   t2dres,
                    record=-1,
                    filled_contours=True,
                    fig_size=(12, 7),
@@ -399,7 +376,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Plotting BED SHEAR STRESS at -1
         vnv_plot2d('BED SHEAR STRESS',
-                   res_vnv_3_gaires,
+                   gaires,
                    record=-1,
                    filled_contours=True,
                    fig_size=(12, 7),
@@ -407,13 +384,13 @@ class VnvStudy(AbstractVnvStudy):
 
         # Plotting WAVE HEIGHT HM0 at -1
         vnv_plot2d('WAVE HEIGHT HM0',
-                   res_vnv_3_wacres,
+                   wacres,
                    record=-1,
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultsTOM2TELdiff')
 
         # Closing files
-        res_vnv_1_wacres.close()
-        res_vnv_1_gaires.close()
-        res_vnv_1_t2dres.close()
+        wacres.close()
+        gaires.close()
+        t2dres.close()

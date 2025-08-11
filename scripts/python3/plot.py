@@ -3,28 +3,25 @@
 
    @brief Simple plots
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
 import sys
 from argparse import ArgumentParser
-import numpy as np
-from postel.plot_actions import \
-        add_options_var, plot_var,\
-        add_options_mesh2d, plot_mesh2d,\
-        add_options_vertical_slice, plot_vertical_slice, \
-        add_options_horizontal_slice, plot_horizontal_slice,\
-        add_options_3d_scalar_map, \
-        plot_timeseries_on_polyline, add_options_timeseries_on_polyline, \
-        add_options_history, plot_history, \
-        add_options_spe_ang, plot_spe_ang, \
-        add_options_spe_freq, plot_spe_freq, \
-        add_options_spe, plot_spe, \
-        add_options_poly, plot_poly
-from postel.plot_vnv import vnv_plot3d
+
 from data_manip.extraction.shapefile_reader import read_shape_data
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_actions import (add_options_3d_scalar_map,
+                                 add_options_history,
+                                 add_options_horizontal_slice,
+                                 add_options_mesh2d, add_options_poly,
+                                 add_options_spe, add_options_spe_ang,
+                                 add_options_spe_freq,
+                                 add_options_timeseries_on_polyline,
+                                 add_options_var, add_options_vertical_slice,
+                                 plot_history, plot_horizontal_slice,
+                                 plot_mesh2d, plot_poly, plot_spe,
+                                 plot_spe_ang, plot_spe_freq,
+                                 plot_timeseries_on_polyline, plot_var,
+                                 plot_vertical_slice)
+from postel.plot_vnv import vnv_plot3d
 from vvytel.report_class import Report
 
 
@@ -43,9 +40,6 @@ def add_options_report(subparser):
 
     return subparser
 
-# _____             ________________________________________________
-# ____/ MAIN CALL  /_______________________________________________/
-#
 
 def main():
     """
@@ -148,9 +142,10 @@ def main():
         plot_poly(polys[0], fig_name=options.fig_name)
     else:
         parser.print_help()
+        return 1
 
+    return 0
 
-    sys.exit(0)
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

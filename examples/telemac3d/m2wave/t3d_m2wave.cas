@@ -1,0 +1,63 @@
+/-------------------------------------------------------------------/
+/   TELEMAC-3D  -  VALIDATION TEST CASE NUMBER 17 -  02/2000        /
+/                        M2 TIDE COMPONENT                          /
+/-------------------------------------------------------------------/
+/
+/----------------------------------------------
+/  COMPUTER INFORMATIONS
+/----------------------------------------------
+/
+GEOMETRY FILE             = geo_m2wave.slf
+FORTRAN FILE              = 'user_fortran'
+BOUNDARY CONDITIONS FILE  = geo_m2wave.cli
+2D RESULT FILE            = r2d_m2wave.slf
+3D RESULT FILE            = r3d_m2wave.slf
+FORMATTED DATA FILE 1     = fo1_m2wave.txt
+/
+/----------------------------------------------
+/  GENERAL INFORMATIONS - OUTPUTS
+/----------------------------------------------
+/
+TITLE = 'M2 TIDE COMPONENT'
+VARIABLES FOR 2D GRAPHIC PRINTOUTS =
+'U,V,H,S,B,W,MAXZ,TMXZ'
+VARIABLES FOR 3D GRAPHIC PRINTOUTS =
+'Z,U,V'
+GRAPHIC PRINTOUT PERIOD = 149
+LISTING PRINTOUT PERIOD = 100
+NUMBER OF FIRST TIME STEP FOR GRAPHIC PRINTOUTS = 894
+TIME STEP = 150.
+NUMBER OF TIME STEPS      = 1192
+/
+/----------------------------------------------
+/  PHYSICAL PARAMETERS
+/----------------------------------------------
+/
+LAW OF BOTTOM FRICTION              = 2
+FRICTION COEFFICIENT FOR THE BOTTOM = 40.
+CORIOLIS                            = YES
+VERTICAL TURBULENCE MODEL           = 2
+MIXING LENGTH MODEL                 = 3
+/
+/----------------------------------------------
+/  NUMERICAL PARAMETERS
+/----------------------------------------------
+/
+NUMBER OF HORIZONTAL LEVELS = 7
+MESH TRANSFORMATION = 2
+NUMBER OF PRIVATE ARRAYS = 1
+TIDAL FLATS              = YES
+TREATMENT OF NEGATIVE DEPTHS  = 2
+SPHERICAL COORDINATES    = YES
+SPATIAL PROJECTION TYPE  = 2
+LATITUDE OF ORIGIN POINT = 48.
+LONGITUDE OF ORIGIN POINT = 0.
+ADVECTION STEP           = NO
+COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES = 0.
+SUPG OPTION              = 0
+SOLVER FOR PROPAGATION   = 7
+MASS-LUMPING FOR DEPTH   = 1.
+HYDROSTATIC INCONSISTENCY FILTER   = NO
+NON-HYDROSTATIC VERSION = NO
+/
+FREE SURFACE GRADIENT COMPATIBILITY : 0.9

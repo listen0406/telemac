@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """@author TELEMAC-MASCARET Consortium
-   @brief
+
+   @brief CLI used to run TELEMAC validation.
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
 import importlib.util
 import sys
 import time
@@ -21,10 +19,6 @@ from utils.messages import Messages, git_banner
 from vvytel.report_class import Report
 from vvytel.run_notebook import run_notebook
 from vvytel.vnv_api import check_api, pre_api
-
-# _____             ________________________________________________
-# ____/ MAIN CALL  /_______________________________________________/
-#
 
 TAGS = ["telemac2d",
         "telemac3d",
@@ -48,6 +42,7 @@ TAGS = ["telemac2d",
         "full_valid",
         "med",
         "fv",
+        "mascaret_cas",
         "api"]
 
 
@@ -442,11 +437,11 @@ def run_python(py_file, options, report, xcpts, time_from_report=False):
     is in the report before running post
     """
     try:
+        my_vnv_study = None
+        val_dir = None
         abs_py_file = path.abspath(py_file)
         if not path.isfile(abs_py_file):
-            raise TelemacException(\
-               '\nNot able to find your Python file:\n{}'\
-               .format(abs_py_file))
+            raise TelemacException(f"Python script not found: {abs_py_file}")
 
         val_dir = path.dirname(abs_py_file)
 
@@ -510,14 +505,14 @@ def run_python(py_file, options, report, xcpts, time_from_report=False):
         else:
             raise exc
     finally:
-        #Updating report information
+        # Updating report information
         if my_vnv_study is not None:
             for action, actions in my_vnv_study.action_time.items():
                 report.add_action(abs_py_file, my_vnv_study.rank,
                                   action, actions[1], actions[0])
-    # Cleaning up sys.path
-    if val_dir in sys.path:
-        sys.path.remove(val_dir)
+        # Cleaning up sys.path
+        if val_dir in sys.path:
+            sys.path.remove(val_dir)
 
 
 def run_validation_notebooks(options, report, xcpts):
@@ -777,9 +772,9 @@ def main():
     # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
     # Checking if symlink is available
     if options.use_link and not check_sym_link(options.use_link):
-        raise TelemacException(\
-                '\nThe symlink option is only available on Linux systems. '
-                'Remove the option and try again')
+        print('\nThe symlink option is only available on Linux systems. '
+              'Remove the option and try again')
+        return 1
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Forces not to use any X Window backend for Jenkins ~~~~~~~~~~
@@ -818,15 +813,15 @@ def main():
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if xcpts.not_empty():
-        print('\n\nHummm ... I could not complete my work.\n'
-              '{}\n{}'.format('~' * 72, xcpts.except_messages()))
-        sys.exit(1)
+        print("\n\nHummm ... I could not complete my work.\n"
+              f"{'~' * 72}\n{xcpts.except_messages()}")
+        return 1
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     else:
         print('\n\nMy work is done\n\n')
-        sys.exit(0)
+        return 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

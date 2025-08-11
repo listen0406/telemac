@@ -1,7 +1,8 @@
 
 """
-Validation script for api
+Validation script for TelApy
 """
+import importlib.util
 from sys import platform
 
 from vvytel.vnv_study import AbstractVnvStudy
@@ -30,6 +31,10 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
+        # Skip all tests if TelApy is not available
+        if importlib.util.find_spec("_api") is None:
+            print("  ~> TelApy is not available, skipping Python API tests")
+            return
 
         python = 'python' if platform == 'win32' else 'python3'
 

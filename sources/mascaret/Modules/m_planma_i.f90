@@ -44,8 +44,6 @@ module M_PLANMA_I
                       ! Parametre
    PresenceZoneStockage , & ! Presence de zone de stockage
           LoiFrottement , & ! Loi de frottement utilisee
-          OptionCourlis , & ! Activation Courlis
-                 varsed , & ! Courlis : profil evolution
            TempsInitial , & ! Courlis
                  Erreur )
 
@@ -114,9 +112,7 @@ module M_PLANMA_I
    integer     ,                   intent(in   ) :: LoiFrottement
    type(ERREUR_T),                 intent(inout) :: Erreur
    ! Courlis
-   real(DOUBLE)    , dimension(:), pointer       :: varsed
    real(DOUBLE)                  , intent(in   ) :: TempsInitial
-   logical                       , intent(in   ) :: OptionCourlis
 
 
 

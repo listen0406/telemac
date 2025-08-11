@@ -16,56 +16,57 @@
 !   along with MASCARET.  If not, see <http://www.gnu.org/licenses/>
 !
 
-subroutine STOCK ( X               , &
-                   ZREF            , &
-                   RGC  , RDC      , &
-                   CF1  , CF2      , &
-                   Z               , &
-                   Q               , &
-                   Q1   , Q2       , &
-                   DebitFlux       , &
-                   S1   , S2       , &
-                   B1   , B2       , &
-                   BS              , &
-                   P1   , P2       , &
-                   RH1  , RH2      , &
-                   FR   , BETA     , &
-                   TAUF            , &
-                   Y    , HMOY     , &
-                   Q2G  , Q2D      , &
-                   VOL  , VOLS     , &
-                   CHARG           , &
-                   SS              , &
-                   V1   , V2       , &
-                   ZMAX , TZMAX    , &
-                   VZMAX           , &
-                   ZMIN , TZMIN    , &
-                   V1MIN, V1MAX    , &
-                   BMAX            , &
-                   TOND            , &
-                   QMAX , TQMAX    , &
-                   EMAX            , &
-                   YVRAI , QVRAI   , &
-                   Qdeverse        , &
-                   TEMPS           , &
+subroutine STOCK ( X                     , &
+                   ZREF                  , &
+                   RGC  , RDC            , &
+                   CF1  , CF2            , &
+                   Z                     , &
+                   Q                     , &
+                   Q1   , Q2             , &
+                   DebitFlux             , &
+                   S1   , S2             , &
+                   B1   , B2             , &
+                   BS                    , &
+                   P1   , P2             , &
+                   RH1  , RH2            , &
+                   FR   , BETA           , &
+                   TAUF                  , &
+                   Y    , HMOY           , &
+                   Q2G  , Q2D            , &
+                   VOL  , VOLS           , &
+                   CHARG                 , &
+                   SS                    , &
+                   V1   , V2             , &
+                   ZMAX , TZMAX          , &
+                   VZMAX                 , &
+                   ZMIN , TZMIN          , &
+                   V1MIN, V1MAX          , &
+                   BMAX                  , &
+                   TOND                  , &
+                   QMAX , TQMAX          , &
+                   EMAX                  , &
+                   YVRAI , QVRAI         , &
+                   Qdeverse              , &
+                   TEMPS                 , &
 ! Modele
-                   Connect         , &
-                   Casier          , &
-                   Liaison         , &
+                   Connect               , &
+                   Casier                , &
+                   Liaison               , &
 ! Parametre
-                   FichierResultat , &
-                   FichierResultat2 ,&
-                   FichierResultatCasier, &
-                   FichierResultatLiaison,&
-                   OptionSto       , &
-                   FormatResu      , &
-                   FormatResu2     , &
-                   PhaseSimulation , &
-                   PhaseStockCasier, &
-                   NumeroPasTemps  , &
-                   VarSto          , &
-                   SectionSto      , &
-                   FichierMotCle   , &
+                   FichierResultat       , &
+                   FichierResultat2      , &
+                   FichierResultatCasier , &
+                   FichierResultatLiaison, &
+                   OptionSto             , &
+                   FormatResu            , &
+                   FormatResu2           , &
+                   PhaseSimulation       , &
+                   PhaseStockCasier      , &
+                   NumeroPasTemps        , &
+                   VarSto                , &
+                   VarPre                , &
+                   SectionSto            , &
+                   FichierMotCle         , &
                    Erreur          )
 
 ! *********************************************************************
@@ -75,7 +76,7 @@ subroutine STOCK ( X               , &
 !                             S. MANDELKERN
 !                             D. POIZAT
 !
-! VERSION : V8P4R0               EDF-CEREMA
+! VERSION : V9P1R0               EDF-CEREMA
 ! *********************************************************************
 !  FONCTION :
 !  --------
@@ -230,6 +231,7 @@ subroutine STOCK ( X               , &
    integer                              , intent(in   ) :: PhaseSimulation, NumeroPasTemps ,&
                                                           PhaseStockCasier
    logical        , dimension(:)        , intent(in   ) :: VarSto
+   integer        , dimension(:)        , intent(in   ) :: VarPre
    integer        , dimension(:)        , pointer       :: SectionSto
    type(ERREUR_T)                       , intent(inout) :: Erreur
    !.. Variables locales ..
@@ -257,41 +259,42 @@ subroutine STOCK ( X               , &
    !Erreur%arbredappel = trim(!Erreur%arbredappel)//'=>STOCK'
 
    call INIT_VAR_SORTIE_S( &
-       var_nom     , &
-       gdr         , &
-       X           , &
-       ZREF        , &
-       RGC  , RDC  , &
-       CF1  , CF2  , &
-       Z           , &
-       Q           , &
-       Q1   , Q2   , &
-       DebitFlux   , &
-       S1   , S2   , &
-       B1   , B2   , &
-       BS          , &
-       P1   , P2   , &
-       RH1  , RH2  , &
-       FR   , BETA , &
-       TAUF        , &
-       Y    , HMOY , &
-       Q2G  , Q2D  , &
-       VOL  , VOLS , &
-       CHARG       , &
-       SS          , &
-       V1   , V2   , &
-       ZMAX , TZMAX, &
-       VZMAX       , &
-       ZMIN , TZMIN, &
-       V1MIN, V1MAX, &
-       BMAX        , &
-       TOND        , &
-       QMAX , TQMAX, &
-       EMAX        , &
-       YVRAI , QVRAI , &
-       Qdeverse      , &
-       VarSto      , &
-       PhaseSimulation &
+       var_nom         , &
+       gdr             , &
+       X               , &
+       ZREF            , &
+       RGC  , RDC      , &
+       CF1  , CF2      , &
+       Z               , &
+       Q               , &
+       Q1   , Q2       , &
+       DebitFlux       , &
+       S1   , S2       , &
+       B1   , B2       , &
+       BS              , &
+       P1   , P2       , &
+       RH1  , RH2      , &
+       FR   , BETA     , &
+       TAUF            , &
+       Y    , HMOY     , &
+       Q2G  , Q2D      , &
+       VOL  , VOLS     , &
+       CHARG           , &
+       SS              , &
+       V1   , V2       , &
+       ZMAX , TZMAX    , &
+       VZMAX           , &
+       ZMIN , TZMIN    , &
+       V1MIN, V1MAX    , &
+       BMAX            , &
+       TOND            , &
+       QMAX , TQMAX    , &
+       EMAX            , &
+       YVRAI , QVRAI   , &
+       Qdeverse        , &
+       VarSto          , &
+       VarPre          , &
+       PhaseSimulation  &
        )
 
    ! Traitement du probleme spatial

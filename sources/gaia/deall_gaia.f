@@ -46,6 +46,7 @@
 
 
       CALL BIEF_DEALLOBJ(VARSOR)
+      DEALLOCATE(ISDIR_GAIA)
 !     Deallocating all the blocks first
       CALL BIEF_DEALLOBJ(S     )
       CALL BIEF_DEALLOBJ(E     )
@@ -340,12 +341,8 @@
 ! WRITES OUT TO LISTING :
 !
 !      IF(LISTIN) THEN
-!        IF(LNG.EQ.1) WRITE(LU,22)
-!        IF(LNG.EQ.2) WRITE(LU,23)
+!        WRITE(LU,23)
 !      ENDIF
-!22    FORMAT(1X,///,21X,'****************************************',/,
-!     &21X,              '* FIN DE LA DEALLOCATION DE LA MEMOIRE  : *',/,
-!     &21X,              '****************************************',/)
 !23    FORMAT(1X,///,21X,'*************************************',/,
 !     &21X,              '*    END OF MEMORY ORGANIZATION:    *',/,
 !     &21X,              '*************************************',/)

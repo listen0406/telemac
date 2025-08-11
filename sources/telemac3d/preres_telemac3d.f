@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P5
+! TELEMAC3D   V9P0
 !***********************************************************************
 !
 !brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
@@ -103,8 +103,10 @@
 !
         IF(SORG2D(35)) THEN
           IF(.NOT.DEJA) THEN
-            CALL OS('X=Y     ',X=MAXZ ,Y=ZF)
-            CALL OS('X=C     ',X=TMAXZ,C=AT)
+            IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(36).NE.1) THEN
+              CALL OS('X=Y     ',X=MAXZ ,Y=ZF)
+              CALL OS('X=C     ',X=TMAXZ,C=AT)
+            ENDIF
             DEJA=.TRUE.
           ELSE
             DO I=1,NPOIN2
@@ -124,8 +126,10 @@
 !
 !       CASE WHERE OUTINI=.TRUE. : PRIORITY ON PTINIG, VALUES FOR LT=0
 !       OTHERWISE THEY WOULD NOT BE INITIALISED
-        IF(SORG2D(35)) CALL OS('X=Y     ',X=MAXZ ,Y=ZF)
-        IF(SORG2D(36)) CALL OS('X=C     ',X=TMAXZ,C=AT)
+        IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(36).NE.1) THEN
+          IF(SORG2D(35)) CALL OS('X=Y     ',X=MAXZ ,Y=ZF)
+          IF(SORG2D(36)) CALL OS('X=C     ',X=TMAXZ,C=AT)
+        ENDIF
 !
       ENDIF
 !
@@ -409,6 +413,22 @@
           CALL VERMOY(T2_19%R,T2_19%R,T3_04%R,T3_04%R,1,Z,
      &                T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN2,NPLAN,
      &                OPTBAN)
+        ENDIF
+      ENDIF
+!
+!=======================================================================
+! FOR RESTARTS, STORAGE OF MAXZ AND TMAXZ IN A 3D ARRAY
+!=======================================================================
+!
+      IF(LEO.AND.(SORG3D(36).OR.SOREST(36))) THEN
+        DO I=1,NPOIN2
+          MAXZTMAXZ%R(I       ) = MAXZ%R(I)
+          MAXZTMAXZ%R(I+NPOIN2) = TMAXZ%R(I)
+        ENDDO
+        IF(NPLAN.GT.2) THEN
+          DO I=2*NPOIN2+1,NPLAN*NPOIN2
+            MAXZTMAXZ%R(I) = 0.D0
+          ENDDO
         ENDIF
       ENDIF
 !

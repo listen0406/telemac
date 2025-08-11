@@ -55,8 +55,6 @@ OPTION FOR LIQUID BOUNDARIES = 1;1
 / PARAMETRES NUMERIQUES
 /---------------------------------------------------------------------
 /
-BREACH                              = YES
-/
 TIME STEP                           = 0.5
 NUMBER OF TIME STEPS                = 5400
 /

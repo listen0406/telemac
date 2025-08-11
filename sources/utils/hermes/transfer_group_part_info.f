@@ -12,7 +12,7 @@
 !***********************************************************************
 !
 !brief    Transfer group information from fid into fid2
-!+        with fid2 a partionned mesh of fid
+!+        with fid2 a partitioned mesh of fid
 !+        Writes boundary elements as well
 !
 !history  Y AUDOUIN (LNHE)

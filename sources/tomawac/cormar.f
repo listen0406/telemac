@@ -10,27 +10,10 @@
 !
 !brief    INITIALISES ARRAYS OF PHYSICAL PARAMETERS.
 !
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
 !history  G.MATTAROLO (EDF)
 !+        05/2011
 !+        V6P1
 !+   Modification for direct coupling with TELEMAC
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        14/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
 !
 !history  J-M HERVOUET (EDF - LNHE)
 !+        07/12/2012
@@ -127,7 +110,6 @@
 !
 !     UPDATES THE WATER DEPTH AT TIME 'AT' IF NOT FOUND IN CURRENT FILE
 !
-!      IF(.NOT.TROUVE(3)) THEN
       IF(NAMMAB(1:1).NE.' '.OR.NAMMAF(1:1).NE.' ') THEN
 !
         IF(NAMMAB(1:1).NE.' ') THEN
@@ -147,7 +129,7 @@
 !
       ELSEIF (PART.EQ.WAC_FULL_RUN.OR.PART.GE.WAC_API_INIT) THEN
 !
-        IF(NAMCOF(1:1).NE.' '.OR.NAMCOB(1:1).NE.' ') THEN
+        IF(.NOT.TROUVE(3)) THEN
           CALL ANAMAR
         ENDIF
 !

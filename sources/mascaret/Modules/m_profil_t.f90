@@ -35,6 +35,7 @@ module M_PROFIL_T
      character(30)               :: NomBief    ! Nom de la branche
      integer                     :: NbPas      ! Nombre de pas de planimetrage
      real(DOUBLE)                :: Pas        ! Valeur du pas de planimetrage
+     logical                     :: planim_required  !
 
      real(DOUBLE)                :: Zref       ! Point bas du profil
      real(DOUBLE), dimension(2)  :: ZRive      ! Cote rive du profil

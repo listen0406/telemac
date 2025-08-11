@@ -5,7 +5,7 @@
      &( MESH,IELMX,MESH3D,IELM3 )
 !
 !***********************************************************************
-! KHIONE   V7P3
+! KHIONE   V9P0
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -317,12 +317,7 @@
           CALL AD_GET_KHIONE(I,ADVAR%ADR(I)%P)
 !
           IF( J.GT.MAXVAR ) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'POINT : TROP DE DERIVEES A IMPRIMER'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'POINT : TOO MANY DERIVATIVES TO PRINT OUT'
-            ENDIF
+            WRITE(LU,*) 'POINT : TOO MANY DERIVATIVES TO PRINT OUT'
             CALL PLANTE(1)
             STOP
           ENDIF

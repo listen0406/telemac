@@ -30,7 +30,6 @@ TIDAL FLATS                                     : YES
 OPTION FOR THE TREATMENT OF TIDAL FLATS         : 1
 / TO HAVE POSITIVE DEPTHS EVERYWHERE
 TREATMENT OF NEGATIVE DEPTHS                    : 2
-MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES : 20
 OPTION FOR LIQUID BOUNDARIES                    : 2
 /--------------------------------------------------
 /                       TIDE CONDITIONS
@@ -60,19 +59,13 @@ SCHEME FOR ADVECTION OF VELOCITIES              : 1
 NON-HYDROSTATIC VERSION                         : YES
 FREE SURFACE GRADIENT COMPATIBILITY             : 0.5
 /
-ACCURACY FOR DIFFUSION OF VELOCITIES            : 1.E-6
 PRECONDITIONING FOR DIFFUSION OF VELOCITIES     : 34
 /---------------------------------------------------------------------/
 /     PROPAGATION                                                     /
 /---------------------------------------------------------------------/
-SOLVER FOR PROPAGATION                              : 2
-ACCURACY FOR PPE                                    : 1.E-6
-/PRECONDITIONING FOR PPE                             : 17
-IMPLICITATION FOR DEPTH                             : 1.
+SOLVER FOR PROPAGATION                              : 7 / UNTIL 9.0 : 2
+SOLVER FOR PPE                                      : 1
+PRECONDITIONING FOR PPE                             : 34
 /
 MASS-LUMPING FOR DEPTH                              : 1.
 MASS-LUMPING FOR DIFFUSION                          : 1.
-/
-/ DEFAULT VALUES UNTIL V8P0 KEPT FOR NON REGRESSION
-IMPLICITATION FOR VELOCITIES = 1.
-ACCURACY FOR PROPAGATION = 1.E-6

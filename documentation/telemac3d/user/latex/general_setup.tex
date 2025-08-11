@@ -88,10 +88,10 @@ the \telfile{USER\_MESH\_TRANSF} subroutine is required.
 
 A value of 2 (Figure \ref{fig:mesh_transf2}) will allow the user to define the
 distribution of levels (e.g. refinement near surface) while maintaining the
-levels mobility (sigma transformation with given proportions). The latter
-choice implies that the user will program his/her distribution in the
-\telfile{USER\_MESH\_TRANSF} subroutine to define the \telfile{ZSTAR} array
-that describes
+levels mobility (sigma transformation with given proportions).
+Historically, the latter choice implies that the user will program the
+distribution in the \telfile{USER\_MESH\_TRANSF} subroutine to define the
+\telfile{ZSTAR} array that describes
 the distribution of levels along the vertical as a percentage of the water depth.
 Changes to make are:
 
@@ -131,6 +131,69 @@ ZSTAR%R(5)=0.8D0
 \label{fig:mesh_transf2}
 \end{figure}
 
+Since release 9.1, it is also possible to define the sigma coordinates in the
+steering file, using the keyword \telkey{SIGMA DISTRIBUTION OF PLANES}.
+In order to have maximum flexibility, the keyword \telkey{MESH TRANSFORMATION}
+can be defined for each horizontal level.
+However, this is not necessary. If one wants to use the same kind of
+mesh transformation (sigma levels or z levels) for each horizontal level,
+one value of \telkey{MESH TRANSFORMATION} is sufficient.
+In case the vertical distribution is prescribed in the steering file,
+it is not necessary to use any user defined Fortran routine:
+When specifying the sigma levels in the steering file, they need to be given
+for each horizontal level, for which the keyword \telkey{MESH TRANSFORMATION}
+is set to 2. Two examples are shown below:
+
+\begin{lstlisting}[language=TelemacCas]
+/Example with a single value of the keyword MESH TRANSFORMATION
+NUMBER OF HORIZONTAL LEVELS : 6
+MESH TRANSFORMATION : 2
+SIGMA DISTRIBUTION OF PLANES : 0.;0.02;0.1;0.4;0.8;1.
+
+\end{lstlisting}
+
+\begin{lstlisting}[language=TelemacCas]
+/Example with MESH TRANSFORMATION defined for each horizontal level
+NUMBER OF HORIZONTAL LEVELS : 6
+MESH TRANSFORMATION : 2;2;2;2;2;2
+SIGMA DISTRIBUTION OF PLANES : 0.;0.02;0.1;0.4;0.8;1.
+
+\end{lstlisting}
+
+In order to refine the mesh near the bottom or the free surface without any user
+Fortran implementation, the keyword \telkey{MESH TRANSFORMATION} can be set to
+4.
+In this case, a tanh profile is used to define the thickness of the sigma
+layers, for which the equation is given by:
+\begin{equation}
+\sigma_k = \frac{\tanh{\left((d_{bed}+d_{surf})\frac{k}{N-1}-d_{bed}\right)}+\tanh{\left(d_{bed}\right)}}{\tanh{\left(d_{bed}\right)}+\tanh{\left(d_{surf}\right)}}
+\end{equation}
+
+Here, $\sigma_k$ is the normalized distance from the bottom for node $k$ above the
+bottom, $N$ is the number of horizontal planes, and $d_{bed}$ and $d_{surf}$ are
+the mesh stretching coefficients for respectively the near bottom and the
+near surface region, which are given by the keyword
+\telkey{MESH TRANSFORMATION COEFFICIENTS} (default = 1.83;1.83),
+with 2 reals separated by a semicolon (;).
+These coefficients must be larger than zero. Higher values of these coefficients
+leads to a stronger refinement of the vertical mesh.
+The effect of these coefficients is shown in Figure \ref{fig:mesh_transf4} for
+mesh stretching near the bottom.
+Mesh stretching near the free surface works in a similar way.
+
+\begin{figure}[H]%
+\begin{center}
+%
+  \includegraphics[width=\textwidth]{./graphics/mesh_transformation4}
+%
+\end{center}
+\caption
+[Effect of the \telkey{MESH TRANSFORMATION COEFFICIENTS}]
+{Effect of the \telkey{MESH TRANSFORMATION COEFFICIENTS} keyword
+(1$^{\rm{st}}$ coefficient for the near bottom).}
+\label{fig:mesh_transf4}
+\end{figure}
+
 In order to better represent the densimetric stratification areas
 (thermoclines, halocline and/or outfall), prescribing a maximum number of
 horizontal "levels" (particularly those where the gradients are the highest) is
@@ -152,7 +215,7 @@ the distribution is specified by the \telfile{ZSTAR} variable),
 to value 1 of the \telfile{TRANSF\_PLANE} variable).
 \end{itemize}
 
-This latter choice requires the user to make changes in the
+Historically, this latter choice requires the user to make changes in the
 \telfile{USER\_MESH\_TRANSF} subroutine:
 
 \begin{itemize}
@@ -199,6 +262,36 @@ ZPLANE%R(6)=0.D0
 
 Various programming examples are provided as comments in the
 \telfile{USER\_MESH\_TRANSF} subroutine.\\
+
+Since release 9.1, it is also possible to prescribe the vertical layer
+distribution in the steering file, without using any user defined Fortran.
+In that case, the type of vertical level is prescribed with the keyword
+\telkey{MESH TRANSFORMATION}, with a value of 1 for an equally distributed
+sigma level, 2 for a sigma level with a prescribed distribution, and 3 for a
+z level. For each level with a value of 3 for the \telkey{MESH TRANSFORMATION},
+the vertical elevation can be described using the keyword
+\telkey{PRESCRIBED ELEVATION OF PLANES}. For each level with a value of 2
+for the \telkey{MESH TRANSFORMATION}, the sigma distribution is described with
+the keyword \telkey{SIGMA DISTRIBUTION OF PLANES}.
+No additional information is needed for levels with a value of 1 for the
+\telkey{MESH TRANSFORMATION}.
+The example above can be obtained using:
+
+\begin{lstlisting}[language=TelemacCas]
+NUMBER OF HORIZONTAL LEVELS : 12
+
+/specify mesh transformation for each level
+MESH TRANSFER : 2;2;2;2;2;3;1;1;1;1;1;1
+
+/sigma distribution for the lowest five levels
+SIGMA DISTRIBUTION OF PLANES : 0.;0.2;0.5;0.7;0.8
+
+/elevation of plane 6
+PRESCRIBED ELEVATION OF PLANES : 0.
+
+/no information need to be given for the highest 6 sigma levels
+
+\end{lstlisting}
 
 The triangular based prismatic elements can optionally be split into
 tetrahedrons. This option is enabled using the \telkey{ELEMENT} keyword can
@@ -358,14 +451,22 @@ consists in using the result of a hydrodynamic computation in order to perform
 a tracer transport computation. Generally, the \telkey{PREVIOUS COMPUTATION
 FILE} does not include any result for the tracer.
 
-To resume a computation, it is required to use two keywords into the steering
-file.
+%To resume a computation, it is required to use two keywords into the steering
+%file.
+%
+%The keyword \telkey{COMPUTATION CONTINUED} should be set to the YES value
+%(default value = NO).
+%
+%The keyword \telkey{PREVIOUS COMPUTATION FILE} should provide the name of the
+%file which will provide the initial conditions.
 
-The keyword \telkey{COMPUTATION CONTINUED} should be set to the YES value
-(default value = NO).
+To resume a computation, it is required to use the keyword
+\telkey{PREVIOUS COMPUTATION FILE} with the name of the file which will provide
+the initial conditions.
 
-The keyword \telkey{PREVIOUS COMPUTATION FILE} should provide the name of the
-file which will provide the initial conditions.
+Since release 9.0, if this file is present in the steering file, the
+continuation step is automatically activated without setting the keyword
+\telkey{COMPUTATION CONTINUED} (which has been deleted).
 
 Optionally, the keyword \telkey{RECORD NUMBER FOR RESTART} can be used to
 define the record number to read if it is not the last one (defined by a
@@ -385,12 +486,21 @@ to improve the accuracy of calculations, using double precision format SERAFIN
 files:
 
 \begin{itemize}
-\item In the first computation, the keyword \telkey{RESTART MODE} is set to
-YES (default = NO),
-which generates a specific file containing the full information at one or a
+%\item In the first computation, the keyword \telkey{RESTART MODE} is set to
+%YES (default = NO),
+%which generates a specific file containing the full information at one or a
+%few time step(s) of the simulation (in particular information on the
+%advection field of the last time step). The name of this file is specified
+%using the keyword \telkey{RESTART FILE},
+
+\item In the first computation, the name of the \telkey{RESTART FILE} is to be
+given.
+It then generates a specific file containing the full information at one or a
 few time step(s) of the simulation (in particular information on the
-advection field of the last time step). The name of this file is specified
-using the keyword \telkey{RESTART FILE},
+advection field).
+Since release 9.0, if this file is present in the steering file, the writing
+of this file is automatically done without activating the keyword
+\telkey{RESTART MODE} (which has been deleted),
 
 \item In the second computation, this specific file must be used as
 \telkey{PREVIOUS COMPUTATION FILE} specifying the \telkey{PREVIOUS COMPUTATION
@@ -428,22 +538,44 @@ the start time of the second simulation. By default, the start time of the
 second calculation is equal to the value of the last time step of restart file.
 This can be changed by using the logical keyword \telkey{INITIAL TIME SET TO
 ZERO} if the user wants to start from zero (default value is NO).
-\\
+
+When resuming a computation, if wanting to find maximum elevation and its
+associated time (with MAXZ, TMXZ for
+\telkey{VARIABLES FOR 2D GRAPHIC PRINTOUTS}), the user can set
+the keyword \telkey{USE MAXIMUM VALUES FROM PREVIOUS COMPUTATION FILE} with
+2 options:
+\begin{itemize}
+\item YES (= default): compute these maximum values from the
+\telkey{PREVIOUS COMPUTATION FILE} and current computation,
+\item NO: compute these maximum values only from the current computation
+(not taking into account the \telkey{PREVIOUS COMPUTATION FILE}).
+\end{itemize}
 
 It is also possible to resume a computation from a 2D results file. This is
 generally useful in river hydraulic offering the possibility to initialise the
 model in 2D before shifting to 3D simulation. In this case, the horizontal
 velocities are considered as constant on the vertical and equal to the 2D
 velocities and the vertical velocities are initialised to zero. This
-possibility is activated using the \telkey{2D CONTINUATION} logical keyword
-(default value = NO). The 2D results file must be given using \telkey{FILE FOR
-2D CONTINUATION}. The keyword \telkey{FILE FOR 2D CONTINUATION FORMAT} gives
+%possibility is activated using the \telkey{2D CONTINUATION} logical keyword
+%(default value = NO). The 2D results file must be given using \telkey{FILE FOR
+%2D CONTINUATION}. The keyword \telkey{FILE FOR 2D CONTINUATION FORMAT} gives
+%the format of the file and can takes the following values: `SERAFIN ' (default
+%value), `SERAFIND' and `MED'.
+possibility is activated by giving a name to \telkey{FILE FOR 2D CONTINUATION}
+which contains the 2D results from which the initial conditions are deduced.
+The keyword \telkey{FILE FOR 2D CONTINUATION FORMAT} gives
 the format of the file and can takes the following values: `SERAFIN ' (default
 value), `SERAFIND' and `MED'.
 
-Since release 8.5, if \telkey{2D CONTINUATION} = YES and the
-\telkey{FILE FOR 2D CONTINUATION} contains bottom friction data, these values
-are taken into account rather than the potential ones in the
+Since release 9.0, if this file is present in the steering file, the
+2D continuation step is automatically activated without setting the keyword
+\telkey{2D CONTINUATION} (which has been deleted).
+
+%Since release 8.5, if \telkey{2D CONTINUATION} = YES and the
+%\telkey{FILE FOR 2D CONTINUATION} contains bottom friction data, these values
+%are taken into account rather than the potential ones in the
+Since release 8.5, if \telkey{FILE FOR 2D CONTINUATION} contains bottom friction
+data, these values are taken into account rather than the potential ones in the
 \telkey{GEOMETRY FILE}.
 
 \section{Prescribing the boundary conditions}
@@ -1574,6 +1706,9 @@ For the steering integer, the convention is as follow:
   \begin{itemize}
   \item if negative (< 0): node numbers (global numbers) are given,
   \item if equal to 0: coordinates are given.
+Since release 9.1, if the \telkey{GEOMETRY FILE} is defined in
+longitude/latitude, the control sections coordinates are to be given in
+longitude/latitude.
 Note that if positive (> 0) and parallel mode, coordinates can also be given,
 BUT the combo positive steering integer (> 0) and serial mode does not work!
   \end{itemize}

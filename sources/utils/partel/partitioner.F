@@ -1,6 +1,6 @@
-!                   **************
+!                   **********************
                     SUBROUTINE PARTITIONER
-!                   **************
+!                   **********************
      &    (PMETHOD, NELEM, NPOIN, NDP, NPARTS, IKLES, EPART, NPART)
 !
 !
@@ -8,7 +8,7 @@
 ! PARALLEL   V6P2                                   21/08/2010
 !***********************************************************************
 !
-!brief    call to the partionning software
+!brief    Call to the partitioning software
 !
 !history   R. KOPMANN (BAW)
 !+
@@ -258,8 +258,8 @@
         DEALLOCATE(EIND)
         DEALLOCATE(EPTR)
 #else
-        WRITE(LU,*) "TRYING TO USE SCOTCH TO PARTIONNE WHEN SCOTCH",
-     &              " IS NOT INSTALLED"
+        WRITE(LU,*) "TRYING TO USE SCOTCH TO PARTITION WHEN SCOTCH ",
+     &              "IS NOT INSTALLED"
         CALL PLANTE(1)
 #endif
         ENDIF

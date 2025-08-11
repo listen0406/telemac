@@ -2,16 +2,17 @@
 
    Manipulation of Telemac files (mesh, results files)
 """
-from os import path, remove
-from datetime import datetime
 from collections import OrderedDict
+from datetime import datetime
+from os import path, remove
 
 import numpy as np
 
-from data_manip.extraction.telemac_file import TelemacFile
 from data_manip.conversion import convert_utm as utm
-from utils.exceptions import TelemacException
+from data_manip.extraction.telemac_file import TelemacFile
 from pretel.meshes import needs_double_precision
+from utils.exceptions import TelemacException
+from utils.progressbar import ProgressBar
 
 MERGE_KINDS = ['time', 'var']
 
@@ -343,7 +344,7 @@ def alter(input_file, output_file,
     else:
         print(" ~> New title: "+title)
 
-    # Changin date
+    # Changing date
     if in_datetime is not None:
         my_datetime = datetime.strptime(in_datetime, '%Y-%m-%d %H:%M:%S')
         date = [my_datetime.year, my_datetime.month, my_datetime.day,
@@ -351,7 +352,6 @@ def alter(input_file, output_file,
         print(" ~> New date: {}".format(my_datetime))
     else:
         date = inres.datetime
-
 
     # Defining origin
     out_orig = [inres.x_orig, inres.y_orig]
@@ -392,7 +392,7 @@ def alter(input_file, output_file,
 
     if proj is not None:
         try:
-            from pyproj import crs, Transformer
+            from pyproj import Transformer, crs
         except ImportError:
             raise TelemacException("pyproj is mandatory to perform geographic "
                                    "coordinate conversions")
@@ -433,7 +433,7 @@ def alter(input_file, output_file,
             print("Changing format to SERAFIND because segment are too small")
             fformat = "SERAFIND"
 
-    # List of variable to keep vars (, separated)
+    # Comma-separated list of variable to keep
     if in_vars is not None:
         out_vars = []
         in_varnames = in_vars.split(",")
@@ -444,20 +444,18 @@ def alter(input_file, output_file,
                 out_vars.append((name, unit))
             else:
                 print(" "*4+"Removing {} {}".format(name, unit))
-        in_vars = out_vars
     else:
-        in_vars = list(zip(inres.varnames, inres.varunits))
         out_vars = list(zip(inres.varnames, inres.varunits))
+    in_vars = out_vars
 
     # Renaming variable
     if rename_var is not None:
         old_name, new_name = rename_var.split("=")
         print("{} -> {}".format(old_name, new_name))
 
-        tmp_vars = out_vars
         out_vars = []
         renamed = False
-        for name, unit in tmp_vars:
+        for name, unit in in_vars:
             name2 = name.replace(old_name, new_name)
             if name2 != name:
                 renamed = True
@@ -467,7 +465,6 @@ def alter(input_file, output_file,
             raise TelemacException(
                 "Issue with you renaming no variable matched "
                 "the conversion:\n{}".format(rename_var))
-
 
     # Records to keep (from, stop, step)
     if times is not None:
@@ -510,76 +507,65 @@ def alter(input_file, output_file,
 
     # Compute out_bnd_file name
     if bnd_file is not None:
-        root, ext = path.splitext(output_file)
+        root, _ = path.splitext(output_file)
         out_ext = '.bnd' if fformat == 'MED' else '.cli'
         out_bnd_file = root + out_ext
     else:
         out_bnd_file = None
 
-    if force:
-        if path.exists(output_file):
-            print(" ~> Removing: "+output_file)
-            remove(output_file)
-        if bnd_file is not None:
-            if path.exists(out_bnd_file):
-                print(" ~> Removing: "+out_bnd_file)
-                remove(out_bnd_file)
+    outres = TelemacFile(
+        output_file,
+        bnd_file=out_bnd_file,
+        fformat=fformat,
+        access='w',
+        overwrite=force,
+    )
+    nvar = len(out_vars)
+    varnames = [name[0] for name in out_vars]
+    varunits = [unit[1] for unit in out_vars]
+    outres.set_header(title, nvar, varnames, varunits)
+    outres.set_mesh(inres.ndim, inres.typ_elem, inres.ndp3,
+                    inres.nptfr, inres.nptir, inres.nelem3,
+                    inres.npoin3, inres.ikle3, inres.ipob3,
+                    inres.knolg, meshx, meshy,
+                    inres.nplan, date[:3], date[3:],
+                    out_orig[0], out_orig[1], inres.meshz)
 
-    outres = TelemacFile(output_file, fformat=fformat,
-                         bnd_file=out_bnd_file,
-                         access='w')
+    if modif_var in varnames:
+        print(f' ~> Modifying {modif_var}: {mul_var}*val+{add_var}')
 
-    outres.add_header(title, date)
+    ntimestep = len(out_records)
+    pbar = ProgressBar(maxval=ntimestep).start()
+    for itime, record in enumerate(out_records):
+        out_time = out_times[itime]
+        for ivar, (in_varname, _) in enumerate(in_vars):
+            value = inres.get_data_value(in_varname, record)
+            if in_varname == modif_var:
+                value = value * mul_var + add_var
+            if rotate is not None and 'VELOCITY' in in_varname:
+                vitx = inres.get_data_value('VELOCITY U', record)
+                vity = inres.get_data_value('VELOCITY V', record)
+                if in_varname == 'VELOCITY U':
+                    value = np.cos(angle) * vitx - np.sin(angle) * vity
+                elif in_varname == 'VELOCITY V':
+                    value = np.sin(angle) * vitx + np.cos(angle) * vity
+            out_varname, out_varunit = out_vars[ivar]
+            outres.add_data(
+                out_varname,
+                out_varunit,
+                out_time,
+                itime,
+                ivar == 0,
+                value,
+            )
+        pbar.update(itime)
+    pbar.finish()
 
-    outres.add_mesh(meshx, meshy, inres.ikle3,
-                    z=None, nplan=inres.nplan,
-                    orig=(out_orig[0], out_orig[1]))
-
-    # Adding boundary information
-    outres._nptfr = inres.nptfr
-    outres._ipob3 = inres.ipob3
     if bnd_file is not None:
-        outres._typ_bnd_elem = inres.typ_bnd_elem
-        outres._nelebd = inres.nelebd
-        outres._bnd_info = inres.bnd_info
-        outres._ikle_bnd = inres.ikle_bnd
-        outres._nbor = inres.nbor
-
-    # Time steps must be added first otherwise an aditional record will be
-    # added when we add a variable and there a re no time step
-    for time in out_times:
-        outres.add_time_step(time)
-    for name, unit in out_vars:
-        outres.add_variable(name, unit)
-
-    for i, (out_name, _) in enumerate(out_vars):
-        out_itime = 0
-        in_name, _ = in_vars[i]
-        for itime in out_records:
-            if rotate is not None and 'VELOCITY' in out_name: 
-                vitx = inres.get_data_value("VELOCITY U", itime)
-                vity = inres.get_data_value("VELOCITY V", itime)
-                vitrotx = np.cos(angle)*vitx - np.sin(angle)*vity
-                vitroty = np.sin(angle)*vitx + np.cos(angle)*vity
-            value = inres.get_data_value(in_name, itime)
-            if out_name == modif_var:
-                print(" ~> Modifying {} at {:.2f}s: {}*val+{}"\
-                      .format(out_name, out_times[out_itime], mul_var, add_var))
-                value = value*mul_var + add_var
-            if rotate is not None and out_name == "VELOCITY U":
-                value = vitrotx
-            if rotate is not None and out_name == "VELOCITY V":
-                value = vitroty
-                    
-            outres.add_data_value(out_name, out_itime, value)
-            out_itime += 1
-
-    outres.write()
+        outres.import_group_info(inres)
 
     inres.close()
     outres.close()
-
-    outres = TelemacFile(output_file)
 
 
 def spherical2longlat(x, y, longitude, latitude):
@@ -722,15 +708,6 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
             "Unknown option for kind: {} should be within {}"
             .format(kind, MERGE_KINDS))
 
-    if force:
-        if path.exists(output_file):
-            print(" ~> Removing: "+output_file)
-            remove(output_file)
-
-    out_res = TelemacFile(output_file, access='w')
-
-    out_res.read_mesh(in_res0)
-
     if kind == 'var':
         out_vars = OrderedDict()
         # Initialize with variables from in_res0
@@ -765,7 +742,8 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
                     time_list.append(time)
                 else:
                     print(
-                        f"Skipping duplicate time {time} from {in_res.file_name}")
+                        f"Skipping duplicate time {time} from {in_res.file_name}"
+                    )
 
         # Sort time records
         out_times.sort(key=lambda t: t[0])
@@ -778,22 +756,36 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
         raise TelemacException(
             f"Unknown option for kind: {kind} should be within {MERGE_KINDS}")
 
-    for time, _, _ in out_times:
-        out_res.add_time_step(time)
-    for var, (unit, _) in out_vars.items():
-        out_res.add_variable(var, unit)
+    out_res = TelemacFile(output_file, access='w', overwrite=force)
+    nvar = len(out_vars)
+    varnames = out_vars.keys()
+    varunits = [unit[0] for unit in out_vars.values()]
+    out_res.set_header(in_res0.title, nvar, varnames, varunits)
+    out_res.set_mesh(in_res0.ndim, in_res0.typ_elem, in_res0.ndp3,
+                     in_res0.nptfr, in_res0.nptir, in_res0.nelem3,
+                     in_res0.npoin3, in_res0.ikle3, in_res0.ipob3,
+                     in_res0.knolg, in_res0.meshx, in_res0.meshy,
+                     in_res0.nplan, in_res0.datetime[:3], in_res0.datetime[3:],
+                     in_res0.x_orig, in_res0.y_orig, in_res0.meshz)
 
+    ntimestep = len(out_times)
+    pbar = ProgressBar(maxval=ntimestep).start()
     for out_record, (time, record, time_res) in enumerate(out_times):
         if kind == 'time':
             in_res = time_res
-        for var, (unit, var_res) in out_vars.items():
+        for var_idx, (var, (unit, var_res)) in enumerate(out_vars.items()):
             if kind == 'var':
                 in_res = var_res
-
-            value = in_res.get_data_value(var, record)
-            out_res.add_data_value(var, out_record, value)
-
-    out_res.write()
+            out_res.add_data(
+                var,
+                unit,
+                time,
+                out_record,
+                var_idx == 0,
+                in_res.get_data_value(var, record),
+            )
+        pbar.update(out_record)
+    pbar.finish()
 
     if bnd_file is not None:
         out_res.import_group_info(in_res0)

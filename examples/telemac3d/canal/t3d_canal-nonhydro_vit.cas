@@ -1,23 +1,5 @@
 VELOCITY VERTICAL PROFILES : 2;2
 /
-/  136 s sur HP C3700 : 5.3
-/   75 s sur HP C3700 : 5.5  25/11/2004
-/   84 s sur HP C3700 : 5.5  04/03/2005
-/                                           (longueur de melange corrigee
-/                                             + nouvelle diffusion)
-/   68 s sur HP C3700 : 5.6  24/08/2005
-/   59 s sur HP C3700 : 5.6  14/10/2005
-/   56 s sur HP C3700 : 5.7  14/02/2007 (Nag:??s, Dell:42 s)
-/
-/   version 5.8 : passage a l'equation d'onde et solveur direct
-/   54 s sur HP C3700 : 5.8  26/07/2007 (Nag:136 s, Dell:47 s)
-/
-/   version 5.9 : retour au solveur 2
-/   51 s sur HP C3700 : 5.9  21/08/2008 (Nag:140 s, Dell:?? s)
-/
-/   version 6.2 :
-/   54 s sur HP C3700 : 25/05/2012
-/
 TITLE = 'TELEMAC 3D : CANAL'
 /
 BOUNDARY CONDITIONS FILE : geo_canal_466.cli
@@ -29,7 +11,6 @@ FILE FOR 2D CONTINUATION : f2d_canal.slf
 /----------------------------------------------------------------------
 /     OPTIONS GENERALES
 /----------------------------------------------------------------------
-2D CONTINUATION = YES
 NUMBER OF TIME STEPS = 1000
 GRAPHIC PRINTOUT PERIOD = 100
 LISTING PRINTOUT PERIOD = 100
@@ -41,8 +22,6 @@ NUMBER OF HORIZONTAL LEVELS = 10
 /INITIAL DEPTH : 0.5
 PRESCRIBED VELOCITIES : 0.;0.666411
 PRESCRIBED ELEVATIONS : 0.5;0.
-/
-TIDAL FLATS = NO
 /
 VARIABLES FOR 2D GRAPHIC PRINTOUTS = U,V,H,B,S
 VARIABLES FOR 3D GRAPHIC PRINTOUTS = Z,U,V,W

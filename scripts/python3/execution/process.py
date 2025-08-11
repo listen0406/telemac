@@ -206,7 +206,7 @@ def process_lit(cas, cas_dir, ncsize, tmp_dir, use_link):
                         elif is_newer(pll, file_name):
                             found = False
                     if found:
-                        #    > no partioning is required and no re-copying
+                        #    > no partitioning is required and no re-copying
                         #      either
                         cas.in_files[key] = \
                                 cas.in_files[key].replace('SELAFIN', 'DONE')\

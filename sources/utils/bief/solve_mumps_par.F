@@ -59,6 +59,7 @@
 ! variables chantier logiciel ob
       DOUBLE PRECISION :: RMIN, RMAX, RAUX, EPSBLR
       INTEGER :: INIV, INPREC, NAUX
+      INTEGER :: MAJOR_VER, MINOR_VER
       CHARACTER(LEN=80) :: KVERS, KNOM, KRENUM, KPRE, KMEM,
      &                     KPOST, KACCE
       LOGICAL :: LTRI, LPIVOTSTAT, LDEFAULT
@@ -108,17 +109,28 @@
       MUMPS_PAR%PAR = 1
       CALL DMUMPS(MUMPS_PAR)
 
-!CHECK MUMPS VERSION NUMBER
-      KVERS=MUMPS_PAR%VERSION_NUMBER
-      KVERS=TRIM(ADJUSTL(KVERS))
-      SELECT CASE (KVERS)
-      CASE('4.10.0','5.2.1','5.2.1consortium')
-      CASE DEFAULT
+! CHECK MUMPS VERSION NUMBER
+      KVERS = MUMPS_PAR%VERSION_NUMBER
+      KVERS = TRIM(ADJUSTL(KVERS))
+      I = INDEX(KVERS, '.')
+      READ(KVERS(1:I - 1), *, IOSTAT=IER) MAJOR_VER
+      IF (IER.EQ.0) THEN
+        J = I + INDEX(KVERS(I + 1:), '.')
+        READ(KVERS(I + 1:J - 1), *, IOSTAT=IER) MINOR_VER
+      ENDIF
+! WARN IF MUMPS VERSION IS UNKNOWN OR BELOW 4.10
+      IF (IER.NE.0) THEN
+        WRITE(LU,*)'*************************************************'
+        WRITE(LU,*)KNOM//' * Warning *, Unknown MUMPS version'
+        WRITE(LU,*)'version=',KVERS
+        WRITE(LU,*)'*************************************************'
+      ELSEIF (MAJOR_VER.LT.4.OR.
+     &        (MAJOR_VER.EQ.4.AND.MINOR_VER.LT.10)) THEN
         WRITE(LU,*)'*************************************************'
         WRITE(LU,*)KNOM//' * Warning *, MUMPS version not validated'
         WRITE(LU,*)'version=',KVERS
         WRITE(LU,*)'*************************************************'
-      END SELECT
+      ENDIF
 
 !MUMPS PARAMETRIZATION
 !-- VERBOSE MODE
@@ -147,9 +159,9 @@
         MUMPS_PAR%ICNTL(8)=0
         MUMPS_PAR%ICNTL(12)=1
       ELSE
-        WRITE(LU,*)'***************************************************'
-        WRITE(LU,*)KNOM//' *** Syntax Error ****, Mauvaise option kpre'
-        WRITE(LU,*)'***************************************************'
+        WRITE(LU,*)'*************************************************'
+        WRITE(LU,*)KNOM//' *** Syntax Error ****, Wrong kpre option'
+        WRITE(LU,*)'*************************************************'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -174,9 +186,9 @@
         MUMPS_PAR%ICNTL(37)=0
         MUMPS_PAR%CNTL(7)=EPSBLR
       CASE DEFAULT
-        WRITE(LU,*)'***************************************************'
-        WRITE(LU,*)KNOM//' ** Syntax Error ***, Mauvaise option kacce'
-        WRITE(LU,*)'***************************************************'
+        WRITE(LU,*)'*************************************************'
+        WRITE(LU,*)KNOM//' ** Syntax Error ***, Wrong kacce option'
+        WRITE(LU,*)'*************************************************'
         CALL PLANTE(1)
         STOP
       END SELECT
@@ -219,9 +231,9 @@
         MUMPS_PAR%ICNTL(28)=1
         MUMPS_PAR%ICNTL(29)=0
       CASE DEFAULT
-        WRITE(LU,*)'***************************************************'
-        WRITE(LU,*)KNOM//' ** Syntax Error ***, Mauvaise option krenum'
-        WRITE(LU,*)'***************************************************'
+        WRITE(LU,*)'*************************************************'
+        WRITE(LU,*)KNOM//' ** Syntax Error ***, Wrong krenum option'
+        WRITE(LU,*)'*************************************************'
         CALL PLANTE(1)
         STOP
       END SELECT
@@ -252,9 +264,9 @@
         MUMPS_PAR%ICNTL(23)=0
         MUMPS_PAR%OOC_TMPDIR='.'
       ELSE
-        WRITE(LU,*)'***************************************************'
-        WRITE(LU,*)KNOM//' *** Syntax Error ***, Mauvaise option kmem'
-        WRITE(LU,*)'***************************************************'
+        WRITE(LU,*)'*************************************************'
+        WRITE(LU,*)KNOM//' *** Syntax Error ***, Wrong kmem option'
+        WRITE(LU,*)'*************************************************'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -277,9 +289,9 @@
         MUMPS_PAR%ICNTL(10)=10
         MUMPS_PAR%ICNTL(11)=1
       CASE DEFAULT
-        WRITE(LU,*)'***************************************************'
-        WRITE(LU,*)KNOM//' *** Syntax Error ****, Mauvaise option kpost'
-        WRITE(LU,*)'***************************************************'
+        WRITE(LU,*)'*************************************************'
+        WRITE(LU,*)KNOM//' *** Syntax Error ****, Wrong kpost option'
+        WRITE(LU,*)'*************************************************'
         CALL PLANTE(1)
         STOP
       END SELECT

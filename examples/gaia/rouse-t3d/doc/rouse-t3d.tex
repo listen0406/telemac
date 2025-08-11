@@ -157,8 +157,8 @@ Figure \ref{velprof} compares the theoretical [1] (i.e. logarithmic)
 velocity profile with the computed result and shows excellent agreement.
 One can see that the point at the first plane above the bottom coincides
 with the theoretical value, which guarantees that the friction velocity
-is correct.\\
-%
+is correct.
+
 % Figure - velocity profile comparison
 \begin{figure} [h]
 \centering
@@ -175,7 +175,7 @@ is correct.\\
 %\includegraphicsmaybe{[scale=0.3]}{../img/Kz_profile.png}
 %\caption{Diffusivity profile comparison}\label{Kzprof}
 %\end{figure}
-%
+
 Figure \ref{Cprof} compares the theoretical Rouse profile and the
 numerical solution, showing close agreement.
 %In theory, the Rouse profile is only valid beyond the viscous layer.
@@ -189,7 +189,25 @@ numerical solution, showing close agreement.
 \caption{Concentration profile comparison}\label{Cprof}
 \end{figure}
 %
-%
+
+For a correct resolution of the Rouse profile, the mesh resolution near the
+bottom is very important, because the largest vertical gradient in the sediment
+concentration occurs there.
+In order to show this, a comparison is made in Figure \ref{Tanhprof} of the
+model results using a regular mesh of 21 horizontal levels and the model results
+using a stretched mess with 11 horizontal levels. The mesh stretching was
+obtained by setting \telkey{MESH STRETCHING COEFFICIENTS} to 1.5 for the near
+bottom stretching and 0.5 for the free surface stretching.
+In this way, the necessary vertical resolution is obtained near the bottom,
+using substantially less horizontal levels, leading to faster calculation times,
+while not significantly affecting the results.
+
+\begin{figure} [h]
+\centering
+\includegraphicsmaybe{[scale=0.3]}{../img/tanh_profile.png}
+\caption{Concentration profile comparison}\label{Tanhprof}
+\end{figure}
+
 \section{Conclusion}
 %
 These comparisons with analytical solutions, in hydrodynamics or

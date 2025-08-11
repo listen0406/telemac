@@ -253,7 +253,7 @@
       CALL OPEN_MESH(RESFORMAT,RESPAR,NRESPAR,'READ     ',IERR)
       CALL CHECK_CALL(IERR,"GREHIS:OPEN_MESH:RESPAR")
 !     Opening result file after so that it will be the same endianess as
-!     the partitionned result files
+!     the partitioned result files
       CALL OPEN_MESH(RESFORMAT,RES,NRES,'WRITE    ',IERR)
       CALL CHECK_CALL(IERR,"GREHIS:OPEN_MESH:RES")
 !
@@ -287,7 +287,7 @@
       DEALLOCATE(VAR_NAME)
       DEALLOCATE(VAR_UNIT)
 !
-!     We need to get the number of planes in the partitionned file
+!     We need to get the number of planes in the partitioned file
 !     To know if we need to tranform the geometry in 3d geometry
       CALL GET_MESH_NPLAN(RESFORMAT,NRESPAR,NPLAN_RES,IERR)
       CALL CHECK_CALL(IERR,"GREHIS:MESH_NPLAN")

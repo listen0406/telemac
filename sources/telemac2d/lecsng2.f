@@ -5,7 +5,7 @@
      &(IOPTAN,IFIC)
 !
 !***********************************************************************
-! TELEMAC2D   V7P1                                   14/09/2015
+! TELEMAC2D   V9P0
 !***********************************************************************
 !
 !brief    READS THE DATA DEFINING WEIRS
@@ -71,11 +71,7 @@
       ENDDO
       REWIND (IFIC)
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*)'LECSNG2 : NOMBRE DE DIGUES :',NWEIRS
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*)'LECSNG2 : NUMBER OF WEIRS :',NWEIRS
-      ENDIF
+      WRITE(LU,*)'LECSNG2 : NUMBER OF WEIRS :',NWEIRS
 !
 !     ALLOCATION
 !

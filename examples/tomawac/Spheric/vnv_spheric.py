@@ -70,8 +70,8 @@ class VnvStudy(AbstractVnvStudy):
                    record=-1,
                    plot_mesh=True,
                    fig_size=(12, 7),
-                   x_label='longitude',
-                   y_label='lattitude',
+                   x_label='longitude (°)',
+                   y_label='latitude (°)',
                    fig_name='img/mesh')
 
         # Plotting WAVE HEIGHT HM0 at -1
@@ -82,8 +82,8 @@ class VnvStudy(AbstractVnvStudy):
                    filled_contours=True,
                    cmap_name='winter',
                    fig_size=(12, 7),
-                   x_label='longitude',
-                   y_label='lattitude',
+                   x_label='longitude (°)',
+                   y_label='latitude (°)',
                    fig_name='img/hm0')
 
 
@@ -95,8 +95,8 @@ class VnvStudy(AbstractVnvStudy):
                    filled_contours=True,
                    cmap_name='winter',
                    fig_size=(12, 7),
-                   x_label='longitude',
-                   y_label='lattitude',
+                   x_label='longitude (°)',
+                   y_label='latitude (°)',
                    fig_name='img/vent')
 
 
@@ -108,8 +108,8 @@ class VnvStudy(AbstractVnvStudy):
                    filled_contours=True,
                    cmap_name='winter',
                    fig_size=(12, 7),
-                   x_label='longitude',
-                   y_label='lattitude',
+                   x_label='longitude (°)',
+                   y_label='latitude (°)',
                    fig_name='img/courant')
 
         # Closing files

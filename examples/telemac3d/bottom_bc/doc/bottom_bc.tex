@@ -19,6 +19,14 @@ of 100~m placed at the centre of the bed.\\
 All vertical boundaries are defined as walls, see Figure\ref{fig:GeomPlan}.\\
 Nikuradse law with friction coefficient equal to 0.01~m is imposed on the bottom.
 
+\begin{figure}[H]
+\begin{center}
+	\includegraphics[width=0.4\textwidth]{GeomPlan.pdf}
+\end{center}
+\caption{Geometrical parameters of the test case.}
+\label{fig:GeomPlan}
+\end{figure}
+
 The depth is constant, and initially set to 500~m.
 
 \subsection{Geometry and Mesh}
@@ -26,14 +34,6 @@ The depth is constant, and initially set to 500~m.
 The configuration of this test case is simple, it is a square box of sides
 4,000~m.
 The geometry of the test case is shown in Figure \ref{fig:GeomPlan}.
-
-\begin{figure}[t!]
-\begin{center}
-	\includegraphics[]{GeomPlan.pdf}
-\end{center}
-\caption{Geometrical parameters of the test case.}
-\label{fig:GeomPlan}
-\end{figure}
 
 Furthermore, two different meshes are used, a fine mesh made of 8,336 elements
 and 4,233 nodes (Figure \ref{fig:bottom_bc:MeshHinlet}) and a coarse mesh
@@ -43,13 +43,13 @@ prescribed.
 
 \begin{figure}[H]
  \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/Mesh_inlet.png}
+ \includegraphicsmaybe{[width=0.6\textwidth]}{../img/Mesh_inlet.png}
   \caption{Horizontal mesh (finer for inlet).}\label{fig:bottom_bc:MeshHinlet}
 \end{figure}
 
 \begin{figure}[H]
  \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/Mesh_source.png}
+ \includegraphicsmaybe{[width=0.6\textwidth]}{../img/Mesh_source.png}
   \caption{Horizontal mesh (coarser for source).}\label{fig:bottom_bc:MeshHsource}
 \end{figure}
 
@@ -100,10 +100,28 @@ The key numerical parameters for \telfile{t3d\_bottom\_source.cas} are:
 
 For both steering files, the N-type MURD scheme (scheme 4) is used to solve the
 advection of velocities.
+\\
 
-The time step is 1~s for the ijnection on the bed and 5~s for the source
+Using conjugate gradient (\telkey{SOLVER FOR PPE} = 1) and
+\telkey{PRECONDITIONING FOR PPE} = 34 (= 2 $\times$ 17) accelerates the solving
+of Poisson Pressure Equation, compared to default choice GMRES (= 7).
+Only very few iterations are needed to converge to the chosen accuracy.
+
+Moreover as the diffusion of velocities is easily solved
+\telkey{ACCURACY FOR DIFFUSION OF VELOCITIES} is set to 10$^{-15}$.
+Using \telkey{PRECONDITIONING FOR DIFFUSION OF VELOCITIES} = 34
+improves the efficiency to solve this step.
+\\
+
+The time step is 1~s for the injection on the bed and 5~s for the source
 discharge, both for a simulated period of 1,800~s.
+\\
 
+Mass conservation is improved (up to machine precision) by using default value
+for the keyword \telkey{TREATMENT OF NEGATIVE DEPTHS} (= 2), instead of the old
+default value = 1 (smoothings) for this example (until release 9.0).
+
+\newpage
 \section{Results}
 
 %At the moment, no post processing is done, however it would be good to have a
@@ -133,6 +151,7 @@ more important than for the source case.
  \label{fig:bottom_bc:waterdepth}
 \end{figure}
 
+\newpage
 Figure \ref{fig:bottom_bc:veloH} shows the horizontal velocity
 at the free surface for inlet (top) and source (bottom) cases.
 A circular symmetry can be seen for the inlet (top) case not
@@ -140,12 +159,12 @@ as well reproduced for the source (bottom) case.
 
 \begin{figure}[H]
 \centering
-\begin{minipage}[t]{.9\textwidth}
+\begin{minipage}[t]{.8\textwidth}
  \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/veloH_inlet.png}
 \end{minipage}
 %
-\begin{minipage}[t]{.9\textwidth}
+\begin{minipage}[t]{.8\textwidth}
  \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/veloH_source.png}
 \end{minipage}
@@ -154,13 +173,10 @@ as well reproduced for the source (bottom) case.
  \label{fig:bottom_bc:veloH}
 \end{figure}
 
+\newpage
 Figure \ref{fig:bottom_bc:veloW_inlet} shows the vertical velocity component
 along plane $y$ = 2,000~m for inlet case at 4 different time steps
 (180~s, 540~s, mid-simulation = 900~s and final time = 1,800~s) whereas
-Figure \ref{fig:bottom_bc:veloW_source} shows the vertical velocity component
-along plane $y$ = 2,000~m for source case at the same time steps.
-A constant jet with the same velocity can be better reproduced with inlet
-case than source case.
 
 \begin{figure}[H]
 \centering
@@ -188,6 +204,12 @@ case than source case.
  \label{fig:bottom_bc:veloW_inlet}
 \end{figure}
 
+\newpage
+Figure \ref{fig:bottom_bc:veloW_source} shows the vertical velocity component
+along plane $y$ = 2,000~m for source case at the same time steps.
+A constant jet with the same velocity can be better reproduced with inlet
+case than source case.
+
 \begin{figure}[H]
 \centering
 \begin{minipage}[t]{\textwidth}
@@ -214,6 +236,7 @@ case than source case.
  \label{fig:bottom_bc:veloW_source}
 \end{figure}
 
+\newpage
 Figure \ref{fig:bottom_bc:vectorial} shows the vertical velocity along $z$
 and velocity vectors along plane $y$ = 2,000~m
 for inlet (top) and source (bottom) cases.
@@ -234,6 +257,7 @@ for inlet (top) and source (bottom) cases.
  \label{fig:bottom_bc:vectorial}
 \end{figure}
 
+\newpage
 Figure \ref{fig:bottom_bc:velocityW_profile} shows the vertical velocity profile
 along $z$ at location ($x$, $y$) = (2,000 ; 2,000)
 for inlet (left) and source (right) cases.

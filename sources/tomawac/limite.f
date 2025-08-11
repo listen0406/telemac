@@ -10,7 +10,6 @@
 !brief     EQUILIBRIUM RANGE SPECTRUM OF PHILLIPS APPLIED AS AN UPPER
 !+         LIMIT FOR THE SPECTRUM : E(F)=ALFA*G**2/(2.PI)**4 F**(-5)
 !
-!
 !history  E. GAGNAIRE-RENOU AND M.BENOIT (EDF/LNHE)
 !+        09/2014
 !+        V7P0
@@ -24,13 +23,11 @@
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
 !
-!
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_LIMITE => LIMITE
       IMPLICIT NONE
-!
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

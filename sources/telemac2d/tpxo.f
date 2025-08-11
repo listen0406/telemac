@@ -3,7 +3,7 @@
 !                     ***********
 !
 !***********************************************************************
-! TELEMAC2D   V8P5
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    Module containing TPXO variables and subroutines
@@ -1666,7 +1666,7 @@
      &( INTERP,IND,NC,TIME,PU,PF,W,A_R,A_I,L_SAL )
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    COMPUTES A MATRIX ELEMENTS FOR ONE DATA POINT
@@ -1732,6 +1732,9 @@
 !     &                    KIND(1.D0))
             C_R(J) = PF(I)*COS(OMEGA(I)*TIME+PHASE(I)+PU(I))
             C_I(J) = PF(I)*SIN(OMEGA(I)*TIME+PHASE(I)+PU(I))
+          ELSE
+            C_R(J) = 0.D0
+            C_I(J) = 0.D0
           ENDIF
         ENDDO
 !       REMOVE SOLID EARTH TIDE
@@ -2286,7 +2289,7 @@
      & PRESSBC,PATMOS,GRAV,ROEAU)
 !
 !***********************************************************************
-! TELEMAC2D   V8P5
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    Prepare a level boundary filter to store the TPXO constituents
@@ -2358,7 +2361,7 @@
 !|  NPOIN         |-->| NUMBER OF 2D NODES IN THE MESH
 !|  NPTFR         |-->| NUMBER OF BOUNDARY POINTS
 !|  NUMZONE       |-->| NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
-!|  PATMOS        |-->| ATMOSPHERIC PRESSURE
+!|  PATMOS        |-->| ATMOSPHERIC PRESSURE IN PA
 !|  PHI0          |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !|  PRESSBC       |-->| LOGICAL TO ADD ATMOSPHERIC PRESSURE ON BOUNDARY OR NOT
 !|  ROEAU         |-->| WATER DENSITY
@@ -3259,7 +3262,7 @@
      & PRESSBC,PATMOS,GRAV,ROEAU)
 !
 !***********************************************************************
-! TELEMAC2D   V8P5
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    MODIFIES THE BOUNDARY CONDITIONS ARRAYS FOR TIDES
@@ -3320,7 +3323,7 @@
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
 !| NUMZONE        |-->| NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
-!| PATMOS         |-->| ATMOSPHERIC PRESSURE
+!| PATMOS         |-->| ATMOSPHERIC PRESSURE IN PA
 !| PHI0           |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !| PRESSBC        |-->| LOGICAL TO ADD ATMOSPHERIC PRESSURE ON BOUNDARY OR NOT
 !| ROEAU          |-->| WATER DENSITY

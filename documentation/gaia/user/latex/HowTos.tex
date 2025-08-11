@@ -210,7 +210,6 @@ GAIA STEERING FILE                    = 'run_bifurcation_gai.cas'
 / INITIAL CONDITIONS
 /---------------------------------------------------------------------
 /
-COMPUTATION CONTINUED             = YES
 PREVIOUS COMPUTATION FILE         = 'res_bifurcation_hotstart_tel.slf'
 ...
 \end{lstlisting}
@@ -291,7 +290,13 @@ Similarly, the keyword \telkey{LISTING PRINTOUT PERIOD} (integer type, {\ttfamil
 %-------------------------------------------------------------------------------
 \section{Compute sediment fluxes through a given section(s)}
 %-------------------------------------------------------------------------------
-Use the keywords {\ttfamily FLUXLINE} (logical type, set to {\ttfamily NO} by default) and {\ttfamily FLUXLINE INPUT FILE} (character type).
+%Use the keywords {\ttfamily FLUXLINE} (logical type, set to {\ttfamily NO} by default) and {\ttfamily FLUXLINE INPUT FILE} (character type).
+
+Use the keyword {\ttfamily FLUXLINE INPUT FILE} (character type).
+
+Since release 9.0, if this file is present in the steering file, the computation
+of fluxes over lines with the FLUXLINE method is automatically done without
+activating the keyword \telkey{FLUXLINE} (which has been deleted).
 
 The format of the {\ttfamily FLUXLINE INPUT FILE} includes (see Figure~\ref{fig:fluxline_example}):
 \begin{itemize}
@@ -678,6 +683,8 @@ single precision format.
 The first approach is described here below.
 By default, as for \telemac{2D} or \telemac{3D}, \gaia reads the last record of
 the previous computation result file.
+The result file must contain the sediment masses in the bed or they can be
+retreived using the ratios, porosity and thickness.
 Using the keyword \telkey{RECORD NUMBER FOR RESTART} allows specifying
 the number of the iteration to be read (default = -1 means the last record is
 taken).
@@ -693,15 +700,21 @@ If some variables are missing from the continuation file,
 they are then fixed automatically at zero.
 
 In order to use the continuation file, it is necessary to enter
-two keywords in the steering file:
+%two keywords in the steering file:
+the keyword \telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE} with
+the name of the file that will supply the initial state.
 
-\begin{itemize}
-\item The keyword \telkey{COMPUTATION CONTINUED} must have the value YES
-(default value = NO),
+%\begin{itemize}
+%\item The keyword \telkey{COMPUTATION CONTINUED} must have the value YES
+%(default value = NO),
+%
+%\item The keyword \telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE} must
+%provide the name of the file that will supply the initial state.
+%\end{itemize}
 
-\item The keyword \telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE} must
-provide the name of the file that will supply the initial state.
-\end{itemize}
+Since release 9.0, if this file is present in the steering file, the
+continuation step is automatically activated without setting the keyword
+\telkey{COMPUTATION CONTINUED} (which has been deleted).
 
 N.B.: the mesh for which the results are computed must be exactly the same
 as the one to be used in continuing the computation.
@@ -725,11 +738,19 @@ files (or MED format) for the keyword \telkey{RESTART FILE FORMAT}
 (default = SERAFIND):
 
 \begin{itemize}
-\item In the first computation, the keyword \telkey{RESTART MODE} is set to
-YES (default = NO),
-which generates a specific file containing the full information at one or a
+%\item In the first computation, the keyword \telkey{RESTART MODE} is set to
+%YES (default = NO),
+%which generates a specific file containing the full information at one or a
+%few time step(s) of the simulation.
+%The name of this file is given by the keyword \telkey{RESTART FILE},
+
+\item In the first computation, the name of the \telkey{RESTART FILE} is to be
+given.
+It then generates a specific file containing the full information at one or a
 few time step(s) of the simulation.
-The name of this file is given by the keyword \telkey{RESTART FILE},
+Since release 9.0, if this file is present in the steering file, the writing
+of this file is automatically done without activating the keyword
+\telkey{RESTART MODE} (which has been deleted),
 
 \item In the second computation, this specific file must be used as
 \telkey{PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE} specifying the

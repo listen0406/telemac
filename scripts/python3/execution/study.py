@@ -8,14 +8,14 @@ from time import localtime, strftime
 from config import CFGS
 from execution.get import (get_glogeo, get_gretel_cmd, get_hpc_cmd,
                            get_hpc_depend, get_mpi_cmd, get_partel_cmd,
-                           get_partitionner)
+                           get_partitioner)
 from execution.mascaret_cas import MascaretCas
 from execution.process import (check_para_tilling, process_artnim,
                                process_config, process_ecr, process_executable,
                                process_lit)
 from execution.run import run_code, run_partition, run_recollection
 from execution.run_mascaret import create_mascaret_files
-from execution.telemac_cas import TelemacCas
+from execution.telemac_cas import TelemacCas, get_dico
 from postel.parser_output import get_latest_output_files
 from utils.exceptions import TelemacException
 from utils.files import get_file_content, put_file_content, zipsortie
@@ -77,9 +77,7 @@ class Study():
             self.bin_path = path.join(self.cfg['root'], 'builds',
                                       self.cfgname, 'bin')
             ext = self.cfg['SYSTEM']['sfx_exe']
-            self.dico_file = path.join(
-                                   self.cfg['MODULES'][self.code_name]['path'],
-                                   self.code_name+'.dico')
+            self.dico_file = get_dico(self.code_name)
             self.exe_name = path.join(self.bin_path, self.code_name+ext)
             self.run_cmd = self.exe_name
             # mascaret only runs in seuqential
@@ -93,12 +91,12 @@ class Study():
                             'Could not find the dictionary file: {}'
                             .format(self.dico_file))
 
-                self.cas = MascaretCas(self.steering_file,
-                                       dico_file=self.dico_file)
+                self.cas = MascaretCas(
+                    self.steering_file, dico_file=self.dico_file
+                )
 
             else:
-                self.cas = MascaretCas(self.steering_file,
-                                           check_files=False)
+                self.cas = MascaretCas(self.steering_file, check_files=False)
 
             # Mascaret : conversion at the execution of the .cas file into
             #            .xcas file
@@ -125,8 +123,7 @@ class Study():
             return
 
         # Searching for the dictionary associated with the steering case
-        self.dico_file = path.join(self.cfg['MODULES'][self.code_name]['path'],
-                                   self.code_name+'.dico')
+        self.dico_file = get_dico(self.code_name)
         if not path.exists(self.dico_file):
             raise StudyException(self,
                                  'Could not find the dictionary file: {}'
@@ -143,7 +140,6 @@ class Study():
         self.ncsize = self.cas.get('PARALLEL PROCESSORS', default=1)
 
         self.lang = self.cas.lang
-
 
         # /!\ having done the loop this way it will not check for DELWAQ
         cpl_codes = []
@@ -164,8 +160,7 @@ class Study():
                                      cas_name_cpl)
 
             # ~~ Read the coupled CAS File ~~~~~~~~~~~~~~~~~~~~~~~~~
-            dico_file_plage = path.join(self.cfg['MODULES'][code]['path'],
-                                        code+'.dico')
+            dico_file_plage = get_dico(code)
             cas_plage = TelemacCas(cas_name_cpl, dico_file_plage)
 
             self.cpl_cases[code] = cas_plage
@@ -381,11 +376,11 @@ class Study():
                               str(len(self.working_dir+sep)),
                               self.working_dir+sep, ''])
 
-    def partionning(self, use_link):
+    def partitioning(self, use_link):
         """
-        Running partionning of the input files
+        Running partitioning of the input files
         """
-        # No partitionning to do
+        # No partitioning to do
 
         if self.ncsize <= 1:
             return
@@ -435,7 +430,7 @@ class Study():
             zone_name = ''
             weir_name = ''
         # Identify the partitioner to use for Partel
-        i_part = get_partitionner(self.cas.get('PARTITIONING TOOL'))
+        i_part = get_partitioner(self.cas.get('PARTITIONING TOOL'))
         # Are we gonna concatenate the output of partel or not ?
         concat = self.cas.get('CONCATENATE PARTEL OUTPUT')
         s_concat = 'YES' if concat else 'NO'
@@ -655,6 +650,7 @@ class Study():
         # update mpi command if necessary
         if self.cfg['MPI'] != {} or options.mpi:
             self.run_cmd = self.mpi_cmd.replace('<exename>', self.exe_name)
+
         if self.cfg['HPC'] == {} or options.mpi:
             self.run_local()
 

@@ -49,7 +49,7 @@
       
       IF(YAHIST) THEN
         CALL OUTHIST('GAI   ',GAI_FILES(GAIHI2),T_TEL,NPOIN,1,MAXVAR,
-     &               SORLEO,VARSOR)
+     &               SORLEO,VARSOR,ISDIR_GAIA)
       ENDIF
            
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP'

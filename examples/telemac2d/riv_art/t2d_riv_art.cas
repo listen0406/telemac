@@ -27,7 +27,6 @@ NUMBER OF TIME STEPS                        : 35000
 GRAPHIC PRINTOUT PERIOD                     : 100
 LISTING PRINTOUT PERIOD                     : 1000
 /
-COMPUTATION CONTINUED                       : YES
 PREVIOUS COMPUTATION FILE                   : t2d_riv_art.prec
 INITIAL TIME SET TO ZERO                    : YES
 /
@@ -83,7 +82,6 @@ FRICTION COEFFICIENT                        : 94.
 /----------------------------------------------------------------------
 /                            OIL SPILL
 /----------------------------------------------------------------------
-OIL SPILL MODEL                             : YES
 OIL SPILL STEERING FILE                     : oilspill.txt
 MAXIMUM NUMBER OF DROGUES                   : 1156
 PRINTOUT PERIOD FOR DROGUES                 : 100

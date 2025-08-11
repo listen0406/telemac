@@ -1,0 +1,6 @@
+build/
+*.dat
+*.mod
+*.png
+*.pyc
+__pycache__

@@ -121,11 +121,22 @@ The non-hydrostatic version is used.
 To solve the advection, the N-type MURD (scheme 4) is used for the velocities,
 temperature and $k$-$\epsilon$.
 
-The default solvers (GMRES for propagation and PPE, conjugate gradient for
-diffusion of velocities, tracers and $k$-$\epsilon$) are used.
+The default solvers (GMRES for propagation, conjugate gradient for
+diffusion of velocities, tracers and $k$-$\epsilon$) are used
+except for PPE for which conjugate gradient is chosen for more efficiency.
+To accelerate computation, preconditioning 34 = 2 $\times$ 17 (i.e. diagonal
+combined with direct solver on the vertical) is chosen for every operation
+solved by conjugate gradient and for which it is enabled (diffusion of
+velocities, tracers, $k$-$\epsilon$, PPE).
 For every solving operation, asked accuracy is quite fine
-(from 10$^{-16}$ for temperature and $k$-$\epsilon$ to 10$^{-16}$ for PPE and
+(from 10$^{-16}$ for temperature and $k$-$\epsilon$ to 10$^{-12}$ for PPE and
 propagation steps).
+\\
+
+Mass conservation is improved (up to machine precision for water depth) by using
+default values for keywords \telkey{TIDAL FLATS} (= YES) and
+\telkey{TREATMENT OF NEGATIVE DEPTHS} (= 2), contrary to choices for this
+example until 9.0 (NO and 1).
 
 \subsection{Physical parameters}
 

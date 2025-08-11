@@ -17,11 +17,6 @@
 !+        V6P1
 !+   CREATED
 !
-!history  G.MATTAROLO (EDF - LNHE)
-!+        14/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| XK1, YK1       |-->| COUPLING COEFFICIENT FOR QNL4 (GQM METHOD)
 !| XK2, YK2       |-->| COUPLING COEFFICIENT FOR QNL4 (GQM METHOD)

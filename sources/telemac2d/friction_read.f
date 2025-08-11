@@ -6,7 +6,7 @@
      & SB) 
 !
 !***********************************************************************
-! TELEMAC2D   V8P2
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    FRICTION FILE READ.
@@ -218,13 +218,13 @@
           STOP
         ENDIF
         READ(NCOF,*,END=999,ERR=901) (CHAINE(J),J=1,N),LAW,R1
-        FRTAB%ADR(IZONE)%P%RTYPE = 6
+        FRTAB%ADR(IZONE)%P%RTYPE = 7
         FRTAB%ADR(IZONE)%P%RCOEF = R1
         FRTAB%ADR(IZONE)%P%NDEF  = 0.D0
         N = N + 2
       CASE('COWH')
         READ(NCOF,*,END=999,ERR=907) (CHAINE(J),J=1,N),LAW,R1,R2
-        FRTAB%ADR(IZONE)%P%RTYPE = 7
+        FRTAB%ADR(IZONE)%P%RTYPE = 6
         FRTAB%ADR(IZONE)%P%RCOEF = R1
         FRTAB%ADR(IZONE)%P%NDEF  = R2
         N = N + 3
@@ -375,6 +375,20 @@
      &                 FRTAB%ADR(IZONE)%P%NDEF ,
      &                 LAWVEG,
      &                 (FRTAB%ADR(IZONE)%P%VCOEF(J),J=1,5)
+        CASE ('VCUI')
+          READ(NCOF,*,END=999,ERR=888)
+     &        (CHAINE(J),J=1,N),LAWVEG,(R3(J),J=1,8)
+          FRTAB%ADR(IZONE)%P%VTYPE = 10
+          DO J=1,8
+            FRTAB%ADR(IZONE)%P%VCOEF(J) = R3(J)
+          ENDDO
+          WRITE(LU,11) FRTAB%ADR(IZONE)%P%GNUMB(1),
+     &                 FRTAB%ADR(IZONE)%P%GNUMB(2),
+     &                 LAW,
+     &                 FRTAB%ADR(IZONE)%P%RCOEF,
+     &                 FRTAB%ADR(IZONE)%P%NDEF ,
+     &                 LAWVEG,
+     &                 (FRTAB%ADR(IZONE)%P%VCOEF(J),J=1,8)
         CASE DEFAULT
           WRITE(LU,10) LINE, IZ1, IZ2, LAWVEG
           CALL PLANTE(1)

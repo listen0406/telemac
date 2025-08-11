@@ -20,14 +20,15 @@ module M_LEC_SORTIES_I
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : V8P4R0              EDF-CEREMA
+! VERSION : V9P1R0              EDF-CEREMA
 !***********************************************************************
    interface
 
    subroutine LEC_SORTIES( &
-                      VarSto , &
+                     VarSto , &
                      VarCalc , &
-                    unitNum  , & ! Unite logique .xcas
+                     VarPre  , &
+                     unitNum  , & ! Unite logique .xcas
                       Erreur & ! Erreur
                          )
 
@@ -45,6 +46,7 @@ module M_LEC_SORTIES_I
    ! Arguments
    logical           , dimension(:)   , intent(  out) :: VarCalc
    logical           , dimension(:)   , intent(  out) :: VarSto
+   integer           , dimension(:)   , intent(  out) :: VarPre
    integer, intent(in)                                :: unitNum
    type(ERREUR_T)                     , intent(inout) :: Erreur
 

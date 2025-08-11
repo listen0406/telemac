@@ -33,7 +33,6 @@ RESULTS FILE             = r2d_seccurrents.slf
 GEOMETRY FILE            = geo_seccurrents.slf
 RESULTS FILE FORMAT      = 'SERAFIND'
 /
-COMPUTATION CONTINUED     = YES
 PREVIOUS COMPUTATION FILE = restart.slf
 INITIAL TIME SET TO ZERO  = YES
 CONTINUITY CORRECTION     = YES

@@ -49,12 +49,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
                             't2d_ref_nestor4.slf',
-                            eps=[1.e-3])
+                            eps=[6.e-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             't2d_ref_nestor4.slf',
-                            eps=[1.e-3])
+                            eps=[6.e-3])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',

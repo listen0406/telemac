@@ -9,7 +9,6 @@
 !
 !brief    DEALLOCATES MEMORY.
 !
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -169,6 +168,7 @@
       CALL BIEF_DEALLOBJ(STAUWA)
       CALL BIEF_DEALLOBJ(SUSOLD)
       CALL BIEF_DEALLOBJ(SDMOY)
+      CALL BIEF_DEALLOBJ(SDPIC)
       CALL BIEF_DEALLOBJ(SSPREA)
       CALL BIEF_DEALLOBJ(SFMOY)
       CALL BIEF_DEALLOBJ(SVARIA)
@@ -293,7 +293,6 @@
 !
       CALL BIEF_DEALLOBJ(SIAGNL)
 !
-!GM V6P1 - NEW SOURCE TERMS
 !............MDIA method
 !
       DEALLOCATE(XLAMDI)
@@ -315,7 +314,6 @@
       DEALLOCATE(IDCONF)
 !
 !.......END NON LINEAR INTERACTIONS
-!GM Fin
 !
 !.......RELATIVE SPECTRUM ->  ABSOLUTE SPECTRUM (TRANSF)
 !
@@ -387,6 +385,7 @@
 !     OUT_HISTORY
 !
       CALL OUTHIST_END()
+      DEALLOCATE(ISDIR_TOM)
 !
 !***********************************************************************
 !

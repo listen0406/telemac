@@ -115,6 +115,12 @@
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
 !
+!history  WA Breugem (IMDC in colaborration with FHR)
+!+        December 2022
+!+        V8P3
+!+   Storing interpolation data on remote processors in post_interp
+!+
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -279,6 +285,45 @@
 !     Initialisation marker for SCARACT
 !
       LOGICAL :: INIT=.TRUE.
+      
+
+!
+!     New data structure to store characterstics on remote processors in post_interp
+!
+      TYPE STORE_CHAR
+        !Number of lost tracebacks
+        INTEGER ::  NLOSTCHAR
+        !Whether there are lost_tracebacks
+        LOGICAL :: LOST_TB
+        !Whether or not the structure is allocated
+        LOGICAL :: ISALLOC = .FALSE.
+        !Element number for 3rd and 4th dimension
+        INTEGER, POINTER, DIMENSION(:) :: WETA,WFRE
+        !Element number
+        INTEGER, POINTER, DIMENSION(:) :: WELT
+        !Weight factors
+        DOUBLE PRECISION, POINTER, DIMENSION(:,:) :: WSHP
+        !Weight factors for 3rd and 4th dimension
+        DOUBLE PRECISION, POINTER, DIMENSION(:) :: WSHZ,WSHF
+        !Number of characteristics
+        INTEGER :: NARRV
+        !Origin point
+        INTEGER, POINTER, DIMENSION(:) ::IOR
+        !Origin pid
+        INTEGER, POINTER, DIMENSION(:) ::MYPID
+        !Number or arrivals per pid
+        INTEGER, POINTER, DIMENSION(:) :: RECVCOUNTS
+        !List of arrivals per pid
+        INTEGER, POINTER, DIMENSION(:) :: HEAPCOUNTS
+      END TYPE
+
+      TYPE(STORE_CHAR), DIMENSION(:), ALLOCATABLE, SAVE :: SCT_CHAR
+      LOGICAL, SAVE ::ISALLOC_CHAR = .FALSE.
+      !Should be about the maximum number of frequencies
+      INTEGER, PARAMETER :: MAX_SCT_CHAR = 100
+
+
+
 !
       CONTAINS
 !
@@ -7924,13 +7969,272 @@
       RETURN
       END SUBROUTINE BIEF_INTERP
 
+!-----------------------------------------------------------------------
+!                   **********************
+                    SUBROUTINE STORE_CHARS
+!                   **********************
+!
+     &( IND_CHAR,SIZEBUF,NARRV, NLOSTCHAR,YA4D,YA3D,
+     &  WSHP,WSHZ,WSHF,WELT,WETA,WFRE)
+!
+!***********************************************************************
+! BIEF   V6P3                                   21/08/2010
+!***********************************************************************
+!
+!brief    Stores interpolation weights on a remote processor.
+!
+
+!
+!history  WA Breugem (IMDC)
+!+        14/12/22
+!+        V8P3
+!+
+!
+
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE BIEF
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(IN)          :: IND_CHAR,NARRV, NLOSTCHAR,SIZEBUF
+      DOUBLE PRECISION, INTENT(IN) :: WSHP(3,SIZEBUF),WSHZ(SIZEBUF)
+      DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: WSHF(SIZEBUF)
+      INTEGER, INTENT(IN)             :: WELT(SIZEBUF),WETA(SIZEBUF)
+      INTEGER, OPTIONAL, INTENT(IN)    :: WFRE(SIZEBUF)
+      LOGICAL, INTENT(IN)             :: YA4D,YA3D
+
+
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER :: IERR, I
+!
+!-----------------------------------------------------------------------
+
+
+
+      !Store weight is special structure for future use
+      IF (IND_CHAR.GT.MAX_SCT_CHAR) THEN
+        WRITE (LU,*) 'TOO MANY CHARACTERISTICS STORED'
+        CALL PLANTE(1)
+      ENDIF
+      IF (SCT_CHAR(IND_CHAR)%ISALLOC) THEN
+        DEALLOCATE(SCT_CHAR(IND_CHAR)%WELT,STAT=IERR)
+        DEALLOCATE(SCT_CHAR(IND_CHAR)%WSHP,STAT=IERR)
+        DEALLOCATE(SCT_CHAR(IND_CHAR)%MYPID,STAT=IERR)
+        DEALLOCATE(SCT_CHAR(IND_CHAR)%IOR,STAT=IERR)
+        DEALLOCATE(SCT_CHAR(IND_CHAR)%RECVCOUNTS,STAT=IERR)
+        DEALLOCATE(SCT_CHAR(IND_CHAR)%HEAPCOUNTS,STAT=IERR)
+        SCT_CHAR(IND_CHAR)%ISALLOC = .FALSE.
+        IF (YA3D) THEN
+          DEALLOCATE(SCT_CHAR(IND_CHAR)%WETA,STAT=IERR)
+          DEALLOCATE(SCT_CHAR(IND_CHAR)%WSHZ,STAT=IERR)
+        ENDIF
+        !Assuming that ya4d is alsways the same. Might not be true when used in TelApy.
+        !Todo: update
+        IF(YA4D) THEN
+          DEALLOCATE(SCT_CHAR(IND_CHAR)%WFRE,STAT=IERR)
+          DEALLOCATE(SCT_CHAR(IND_CHAR)%WSHF,STAT=IERR)
+        ENDIF
+      ENDIF
+      SCT_CHAR(IND_CHAR)%ISALLOC = .TRUE.
+      ALLOCATE(SCT_CHAR(IND_CHAR)%WELT(NARRV),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'streamline::sct_char%welt')
+      ALLOCATE(SCT_CHAR(IND_CHAR)%WSHP(3,NARRV),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'streamline::sct_char%wshp')
+      ALLOCATE(SCT_CHAR(IND_CHAR)%MYPID(NARRV),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'streamline::sct_char%mypid')
+      ALLOCATE(SCT_CHAR(IND_CHAR)%IOR(NARRV),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'streamline::sct_char%ior')
+      ALLOCATE(SCT_CHAR(IND_CHAR)%RECVCOUNTS(NCSIZE),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'streamline::sct_char%rcvcnt')
+      ALLOCATE(SCT_CHAR(IND_CHAR)%HEAPCOUNTS(NCSIZE),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'streamline::sct_char%hppcnt')
+
+      SCT_CHAR(IND_CHAR)%ISALLOC = .TRUE.
+      SCT_CHAR(IND_CHAR)%NARRV = NARRV
+      SCT_CHAR(IND_CHAR)%NLOSTCHAR = NLOSTCHAR
+
+      DO I=1,NARRV
+        SCT_CHAR(IND_CHAR)%WELT(I) = WELT(I)
+      ENDDO
+      DO I=1,NARRV
+        SCT_CHAR(IND_CHAR)%WSHP(:,I) = WSHP(:,I)
+      ENDDO
+      DO I=1,NARRV
+        SCT_CHAR(IND_CHAR)%MYPID(I) = RECVCHAR(I)%MYPID
+      ENDDO
+      DO I=1,NARRV
+        SCT_CHAR(IND_CHAR)%IOR(I) = RECVCHAR(I)%IOR
+      ENDDO
+      DO I=1,NCSIZE
+        SCT_CHAR(IND_CHAR)%RECVCOUNTS(I) = RECVCOUNTS(I)
+      ENDDO
+      DO I=1,NCSIZE
+        SCT_CHAR(IND_CHAR)%HEAPCOUNTS(I) = HEAPCOUNTS(I)
+      ENDDO
+      IF(YA3D) THEN
+        ALLOCATE(SCT_CHAR(IND_CHAR)%WETA(NARRV),STAT=IERR)
+        ALLOCATE(SCT_CHAR(IND_CHAR)%WSHZ(NARRV),STAT=IERR)
+
+        DO I=1,NARRV
+          SCT_CHAR(IND_CHAR)%WETA(I) = WETA(I)
+        ENDDO
+        DO I=1,NARRV
+          SCT_CHAR(IND_CHAR)%WSHZ(I) = WSHZ(I)
+        ENDDO
+      ENDIF
+      IF(YA4D) THEN
+        IF(.NOT.PRESENT(WFRE).OR..NOT.PRESENT(WSHF)) THEN
+          WRITE (LU,*) 'WFRE AND WSHF MUST BE PRESENT IN STORE_CHAR'
+          CALL PLANTE(1)
+        ENDIF
+        ALLOCATE(SCT_CHAR(IND_CHAR)%WFRE(NARRV),STAT=IERR)
+        ALLOCATE(SCT_CHAR(IND_CHAR)%WSHF(NARRV),STAT=IERR)
+
+        DO I=1,NARRV
+          SCT_CHAR(IND_CHAR)%WFRE(I) = WFRE(I)
+        ENDDO
+        DO I=1,NARRV
+          SCT_CHAR(IND_CHAR)%WSHF(I) = WSHF(I)
+        ENDDO
+      ENDIF
+
+
+!-----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE STORE_CHARS
+
+!-----------------------------------------------------------------------
+!                   **************************
+                    SUBROUTINE USE_STORED_CHAR
+!                   **************************
+!
+     &( IND_CHAR,SIZEBUF, NARRV, NLOSTCHAR,YA4D,YA3D,
+     &  WSHP,WSHZ,WSHF,WELT,WETA,WFRE)
+
+!
+!***********************************************************************
+! BIEF   V6P3                                   21/08/2010
+!***********************************************************************
+!
+!brief    Applies stored characteristics on remote processors inpost_interp
+
+!
+!history  WA Breugem (IMDC)
+!+        14/12/22
+!+        V8P3
+!+
+!+
+!
+
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| ELT            |-->| 2D ELEMENT AT THE FOOT OF CHARACTERISTIC LINES.
+
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE BIEF
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(INOUT) :: NLOSTCHAR,NARRV
+      INTEGER, INTENT(IN)     :: IND_CHAR,SIZEBUF
+      DOUBLE PRECISION, INTENT(INOUT) :: WSHP(3,SIZEBUF),WSHZ(SIZEBUF)
+      DOUBLE PRECISION, OPTIONAL, INTENT(INOUT) :: WSHF(SIZEBUF)
+      INTEGER, INTENT(INOUT)             :: WELT(SIZEBUF),WETA(SIZEBUF)
+      INTEGER, OPTIONAL, INTENT(INOUT)   :: WFRE(SIZEBUF)
+      LOGICAL, INTENT(IN)                :: YA4D,YA3D
+
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER  :: I
+
+!
+!-----------------------------------------------------------------------
+
+      IF (.NOT. ISALLOC_CHAR) THEN
+        WRITE (LU,*) 'NO CHARACTERISTICS STORED'
+        CALL PLANTE(1)
+      ENDIF
+      IF (.NOT. SCT_CHAR(IND_CHAR)%ISALLOC ) THEN
+        WRITE (LU,*) 'CHARACTERISTIC ',IND_CHAR,' NOT STORED'
+        CALL PLANTE(1)
+      ENDIF
+
+      !See collect_char
+      DO I=1,NCSIZE
+        RECVCOUNTS(I) = SCT_CHAR(IND_CHAR)%RECVCOUNTS(I)
+      ENDDO
+      DO I=1,NCSIZE
+        HEAPCOUNTS(I) = SCT_CHAR(IND_CHAR)%HEAPCOUNTS(I)
+      ENDDO
+
+      NARRV =  SCT_CHAR(IND_CHAR)%NARRV
+      NLOSTCHAR =  SCT_CHAR(IND_CHAR)%NLOSTCHAR
+      DO I=1,NARRV
+        RECVCHAR(I)%MYPID=SCT_CHAR(IND_CHAR)%MYPID(I)
+      ENDDO
+      DO I=1,NARRV
+        RECVCHAR(I)%IOR=SCT_CHAR(IND_CHAR)%IOR(I)
+      ENDDO
+!               To trigger interpolation (see in interp_recvchar...)
+      DO I=1,NARRV
+        RECVCHAR(I)%NEPID=-1
+      ENDDO
+      DO I=1,NARRV
+        WELT(I) = SCT_CHAR(IND_CHAR)%WELT(I)
+      ENDDO
+      DO I=1,NARRV
+        WSHP(:,I) = SCT_CHAR(IND_CHAR)%WSHP(:,I)
+      ENDDO
+
+      IF (YA3D) THEN
+        DO I=1,NARRV
+          WETA(I) = SCT_CHAR(IND_CHAR)%WETA(I)
+        ENDDO
+        DO I=1,NARRV
+          WSHZ(I) = SCT_CHAR(IND_CHAR)%WSHZ(I)
+        ENDDO
+      ENDIF
+
+      IF (YA4D) THEN
+        IF(.NOT.PRESENT(WFRE).OR..NOT.PRESENT(WSHF)) THEN
+          WRITE (LU,*)
+     &      'WFRE AND WSHF MUST BE PRESENT IN USE_STORED_CHAR'
+          CALL PLANTE(1)
+        ENDIF
+
+        DO I=1,NARRV
+          WFRE(I) = SCT_CHAR(IND_CHAR)%WFRE(I)
+        ENDDO
+        DO I=1,NARRV
+          WSHF(I) = SCT_CHAR(IND_CHAR)%WSHF(I)
+        ENDDO
+      ENDIF
+
+!-----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE USE_STORED_CHAR
+
+!-----------------------------------------------------------------------
+
+
 !                       **********************
                         SUBROUTINE POST_INTERP
 !                       **********************
 !
      &(U,UTILD,SHP,SHZ,SHF,IKLE,NELMAX,NOMB,NPOIN2,
      & ELT,ETA,FRE,ISUB,NDP,NPLAN,IELM,NPLOT,DIM1U,
-     & WSHP,WSHZ,WSHF,WELT,WETA,WFRE,SIZEBUF,PERIO,YA4D)
+     & WSHP,WSHZ,WSHF,WELT,WETA,WFRE,SIZEBUF,PERIO,YA4D,
+     & UPDATE_MODE,IND_CHAR)
 !
 !***********************************************************************
 ! BIEF VERSION 6.3           24/04/97    J-M HERVOUET (LNHE)
@@ -7980,6 +8284,12 @@
 ! |                |    | CONSIDERED IN SUBROUTINE INTERP
 ! |   PERIO        | -->| IF YES, PERIODIC CONDITIONS ON THE VERTICAL
 ! |   YA4D         | -->| IF YES, 4 DIMENSIONS
+! |   UPDATE _MODE | -->| 0:  default behaviour.; characteristics are not stored on remote proc
+!                         1:  store characteristics now on remote proc
+!                         2:  characteristics are already stored; use them
+! |   IND_CHAR     | -->| Number of the stored characteristics (only in combination with UPDATE_MODE ==1 or 2)
+! |________________|____|______________________________________________
+
 ! |________________|____|______________________________________________
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !
@@ -8012,18 +8322,50 @@
       INTEGER, INTENT(INOUT)          :: WELT(SIZEBUF),WETA(SIZEBUF)
       INTEGER, INTENT(INOUT)          :: WFRE(SIZEBUF)
       LOGICAL, INTENT(IN)             :: PERIO,YA4D
+      INTEGER, INTENT(IN), OPTIONAL   :: UPDATE_MODE
+      INTEGER, INTENT(IN), OPTIONAL   :: IND_CHAR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,ISTOP,ISTOP2,IPLOT
+      INTEGER I,ISTOP,ISTOP2,IPLOT, IERR
 !
 !-----------------------------------------------------------------------
 !
       INTEGER NCHARA,NLOSTCHAR,NARRV,NSEND,NLOSTAGAIN
+      LOGICAL :: UPDATE_CHAR, STORE_CHAR, LOST_TB
 !
 !-----------------------------------------------------------------------
 !
       IF(NOMB.EQ.0) RETURN
+
+      !optional settings update_mode
+      IF (PRESENT(UPDATE_MODE)) THEN
+        SELECT CASE(UPDATE_MODE)
+          CASE (0)
+            UPDATE_CHAR = .TRUE.
+            STORE_CHAR  = .FALSE.
+          CASE (1)
+            UPDATE_CHAR = .TRUE.
+            STORE_CHAR  = .TRUE.
+          CASE (2)
+            UPDATE_CHAR = .FALSE.
+            STORE_CHAR  = .TRUE.
+          CASE DEFAULT
+            WRITE (LU,*) 'INVALID UPDATE MODE ', UPDATE_MODE
+            CALL PLANTE(1)
+        END SELECT
+        IF (STORE_CHAR) THEN
+          IF (.NOT.PRESENT(IND_CHAR))THEN
+            WRITE (LU,*) 'IND_CHAR MUST BE GIVEN'
+            CALL PLANTE(1)
+          ENDIF
+        ENDIF
+      ELSE
+        UPDATE_CHAR = .TRUE.
+        STORE_CHAR  = .FALSE.
+      ENDIF
+
+
 !
       IF(IELM.NE.11.AND.IELM.NE.41) THEN
         WRITE(LU,*) 'STREAMLINE::POST_INTERP:: ',
@@ -8130,149 +8472,181 @@
 !       INTERPOLATION FUNCTIONS, AND POSITIONS (ELEMENT, LAYER)
 !       ARE SENT BACK TO ORIGINAL SUB-DOMAINS WHERE THEYHAVE BEEN DONE.
 !
-        IF(YA4D) THEN
-          DO IPLOT=1,NPLOT
-          IF(ISUB(IPLOT).NE.IPID) THEN
-            NCHARA=NCHARA+1
-            IF(NCHARA.GT.NCHDIM.OR.NCHARA.GT.SIZEBUF) THEN
-              WRITE (LU,*) ' '
-              WRITE (LU,*) 'MODULE STREAMLINE:'
-              WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
-              WRITE (LU,*) 'SIZEBUF=',SIZEBUF
-              WRITE (LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE'
-              WRITE (LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
-              WRITE (LU,*) 'IPID=',IPID
+        IF (UPDATE_CHAR) THEN
+          IF(YA4D) THEN
+            DO IPLOT=1,NPLOT
+            IF(ISUB(IPLOT).NE.IPID) THEN
+              NCHARA=NCHARA+1
+              IF(NCHARA.GT.NCHDIM.OR.NCHARA.GT.SIZEBUF) THEN
+                WRITE (LU,*) ' '
+                WRITE (LU,*) 'MODULE STREAMLINE:'
+                WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
+                WRITE (LU,*) 'SIZEBUF=',SIZEBUF
+                WRITE (LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE'
+                WRITE (LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
+                WRITE (LU,*) 'IPID=',IPID
+                CALL PLANTE(1)
+                STOP
+              ENDIF
+              HEAPCHAR(NCHARA)%MYPID=IPID        ! THE ORIGIN PID
+              HEAPCHAR(NCHARA)%NEPID=ISUB(IPLOT) ! THE NEXT PID
+              HEAPCHAR(NCHARA)%INE=ELT(IPLOT)    ! ELEMENT THERE
+              HEAPCHAR(NCHARA)%KNE=ETA(IPLOT)    ! LEVEL THERE
+              HEAPCHAR(NCHARA)%IFR=FRE(IPLOT)    ! FREQUENCY THERE
+              HEAPCHAR(NCHARA)%IOR=IPLOT         ! THE ORIGIN 2D OR 3D NODE
+!             HEAPCHAR(NCHARA)%ISP=0             ! R-K STEP AS COLLECTED (NOT USED)
+!             HEAPCHAR(NCHARA)%NSP=0             ! R-K STEPS TO BE DONE  (NOT USED)
+              HEAPCHAR(NCHARA)%XP=SHP(1,IPLOT)   ! X-POSITION (HERE SHP1)
+              HEAPCHAR(NCHARA)%YP=SHP(2,IPLOT)   ! Y-POSITION (HERE SHP2)
+              HEAPCHAR(NCHARA)%ZP=SHP(3,IPLOT)   ! Z-POSITION (HERE SHP3)
+              HEAPCHAR(NCHARA)%DX=SHZ(IPLOT)     ! X-DISPLACEMENT (HERE SHZ)
+              HEAPCHAR(NCHARA)%DY=SHF(IPLOT)     ! Y-DISPLACEMENT (HERE SHF)
+!             HEAPCHAR(NCHARA)%DZ=0.D0           ! Z-DISPLACEMENT (NOT USED)
+!
+              HEAPCOUNTS(ISUB(IPLOT)+1)=HEAPCOUNTS(ISUB(IPLOT)+1)+1
+            ENDIF
+            ENDDO
+          ELSE
+            DO IPLOT=1,NPLOT
+            IF(ISUB(IPLOT).NE.IPID) THEN
+              NCHARA=NCHARA+1
+              IF(NCHARA.GT.NCHDIM.OR.NCHARA.GT.SIZEBUF) THEN
+                WRITE (LU,*) ' '
+                WRITE (LU,*) 'MODULE STREAMLINE:'
+                WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
+                WRITE (LU,*) 'SIZEBUF=',SIZEBUF
+                WRITE (LU,*)
+     &           'POST_INTERP::NCHARA>NCHDIM, INCREASE NCHDIM'
+                WRITE (LU,*) 'INCREASE SECURITY COEFFICIENT FOR SCARACT'
+                WRITE (LU,*) 'IPID=',IPID
+                CALL PLANTE(1)
+                STOP
+              ENDIF
+              HEAPCHAR(NCHARA)%MYPID=IPID        ! THE ORIGIN PID
+              HEAPCHAR(NCHARA)%NEPID=ISUB(IPLOT) ! THE NEXT PID
+              HEAPCHAR(NCHARA)%INE=ELT(IPLOT)    ! ELEMENT THERE
+              HEAPCHAR(NCHARA)%KNE=ETA(IPLOT)    ! LEVEL THERE
+!             HEAPCHAR(NCHARA)%IFR=0             ! NO FREQUENCY THERE
+              HEAPCHAR(NCHARA)%IOR=IPLOT         ! THE ORIGIN 2D OR 3D NODE
+!             HEAPCHAR(NCHARA)%ISP=0             ! R-K STEP AS COLLECTED (NOT USED)
+!             HEAPCHAR(NCHARA)%NSP=0             ! R-K STEPS TO BE DONE  (NOT USED)
+              HEAPCHAR(NCHARA)%XP=SHP(1,IPLOT)   ! X-POSITION (HERE SHP1)
+              HEAPCHAR(NCHARA)%YP=SHP(2,IPLOT)   ! Y-POSITION (HERE SHP2)
+              HEAPCHAR(NCHARA)%ZP=SHP(3,IPLOT)   ! Z-POSITION (HERE SHP3)
+              HEAPCHAR(NCHARA)%DX=SHZ(IPLOT)     ! X-DISPLACEMENT (HERE SHZ)
+!             HEAPCHAR(NCHARA)%DY=SHF(IPLOT)     ! NO SHF HERE
+!             HEAPCHAR(NCHARA)%DZ=0.D0           ! Z-DISPLACEMENT (NOT USED)
+!
+              HEAPCOUNTS(ISUB(IPLOT)+1)=HEAPCOUNTS(ISUB(IPLOT)+1)+1
+            ENDIF
+            ENDDO
+          ENDIF
+!
+          NSEND=NCHARA
+          NLOSTCHAR=NSEND
+!
+          LOST_TB = P_SUM(NSEND).GT.0
+          !STORE WHETHER THERE ARE LOST_TRACEBACKS
+          IF (STORE_CHAR) THEN
+            IF (.NOT. ISALLOC_CHAR) THEN
+              ISALLOC_CHAR = .TRUE.
+              ALLOCATE(SCT_CHAR(MAX_SCT_CHAR),STAT=IERR)
+              CALL CHECK_ALLOCATE(IERR,'streamline::sct_char')
+            ENDIF
+            SCT_CHAR(IND_CHAR)%LOST_TB = LOST_TB
+          ENDIF
+          IF(LOST_TB) THEN ! THERE ARE LOST TRACEBACKS SOMEWHERE
+!
+!           PREPARE INITIAL SENDING OF COLLECTED LOST TRACEBACKS
+!           BASICALLY HEAPCHAR IS COPIED TO SENDCHAR...
+!
+            CALL PREP_INITIAL_SEND(NSEND,NLOSTCHAR,NCHARA)
+!
+!           NOW THE TRANSMISSION VIA ALL-TO-ALL COMMUNICATION
+!           RECVCHAR WILL BE FILLED
+!
+            CALL GLOB_CHAR_COMM()
+!
+!           COMPUTE THE NUMBER OF SET OF DATA ARRIVED
+!
+            NARRV = SUM(RECVCOUNTS)
+            ISTOP=0
+            IF(NARRV.GT.NCHDIM) THEN
+              ISTOP=1
+              WRITE(LU,*) 'NARRV=',NARRV,' NCHDIM=',NCHDIM
+            ENDIF
+            ISTOP2=0
+            IF(NARRV.GT.SIZEBUF) THEN
+              ISTOP2=1
+              WRITE(LU,*) 'SIZEBUF=',SIZEBUF,' NCHDIM=',NCHDIM
+            ENDIF
+            ISTOP=P_SUM(ISTOP)
+            IF(ISTOP.GT.0) THEN
+              WRITE(LU,*) 'POST_INTERP'
+              WRITE(LU,*) 'TOO MANY LOST TRACEBACKS IN ',ISTOP,
+     &                     ' PROCESSORS'
               CALL PLANTE(1)
               STOP
             ENDIF
-            HEAPCHAR(NCHARA)%MYPID=IPID        ! THE ORIGIN PID
-            HEAPCHAR(NCHARA)%NEPID=ISUB(IPLOT) ! THE NEXT PID
-            HEAPCHAR(NCHARA)%INE=ELT(IPLOT)    ! ELEMENT THERE
-            HEAPCHAR(NCHARA)%KNE=ETA(IPLOT)    ! LEVEL THERE
-            HEAPCHAR(NCHARA)%IFR=FRE(IPLOT)    ! FREQUENCY THERE
-            HEAPCHAR(NCHARA)%IOR=IPLOT         ! THE ORIGIN 2D OR 3D NODE
-!           HEAPCHAR(NCHARA)%ISP=0             ! R-K STEP AS COLLECTED (NOT USED)
-!           HEAPCHAR(NCHARA)%NSP=0             ! R-K STEPS TO BE DONE  (NOT USED)
-            HEAPCHAR(NCHARA)%XP=SHP(1,IPLOT)   ! X-POSITION (HERE SHP1)
-            HEAPCHAR(NCHARA)%YP=SHP(2,IPLOT)   ! Y-POSITION (HERE SHP2)
-            HEAPCHAR(NCHARA)%ZP=SHP(3,IPLOT)   ! Z-POSITION (HERE SHP3)
-            HEAPCHAR(NCHARA)%DX=SHZ(IPLOT)     ! X-DISPLACEMENT (HERE SHZ)
-            HEAPCHAR(NCHARA)%DY=SHF(IPLOT)     ! Y-DISPLACEMENT (HERE SHF)
-!           HEAPCHAR(NCHARA)%DZ=0.D0           ! Z-DISPLACEMENT (NOT USED)
-!
-            HEAPCOUNTS(ISUB(IPLOT)+1)=HEAPCOUNTS(ISUB(IPLOT)+1)+1
-          ENDIF
-          ENDDO
-        ELSE
-          DO IPLOT=1,NPLOT
-          IF(ISUB(IPLOT).NE.IPID) THEN
-            NCHARA=NCHARA+1
-            IF(NCHARA.GT.NCHDIM.OR.NCHARA.GT.SIZEBUF) THEN
-              WRITE (LU,*) ' '
-              WRITE (LU,*) 'MODULE STREAMLINE:'
-              WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
-              WRITE (LU,*) 'SIZEBUF=',SIZEBUF
-              WRITE (LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE NCHDIM'
-              WRITE (LU,*) 'INCREASE SECURITY COEFFICIENT FOR SCARACT'
-              WRITE (LU,*) 'IPID=',IPID
+            ISTOP2=P_SUM(ISTOP2)
+            IF(ISTOP2.GT.0) THEN
+              WRITE(LU,*) 'POST_INTERP'
+              WRITE(LU,*) 'SIZE OF BUFFER SIZEBUF TOO SMALL IN ',
+     &                    ISTOP2,' PROCESSORS'
               CALL PLANTE(1)
               STOP
             ENDIF
-            HEAPCHAR(NCHARA)%MYPID=IPID        ! THE ORIGIN PID
-            HEAPCHAR(NCHARA)%NEPID=ISUB(IPLOT) ! THE NEXT PID
-            HEAPCHAR(NCHARA)%INE=ELT(IPLOT)    ! ELEMENT THERE
-            HEAPCHAR(NCHARA)%KNE=ETA(IPLOT)    ! LEVEL THERE
-!           HEAPCHAR(NCHARA)%IFR=0             ! NO FREQUENCY THERE
-            HEAPCHAR(NCHARA)%IOR=IPLOT         ! THE ORIGIN 2D OR 3D NODE
-!           HEAPCHAR(NCHARA)%ISP=0             ! R-K STEP AS COLLECTED (NOT USED)
-!           HEAPCHAR(NCHARA)%NSP=0             ! R-K STEPS TO BE DONE  (NOT USED)
-            HEAPCHAR(NCHARA)%XP=SHP(1,IPLOT)   ! X-POSITION (HERE SHP1)
-            HEAPCHAR(NCHARA)%YP=SHP(2,IPLOT)   ! Y-POSITION (HERE SHP2)
-            HEAPCHAR(NCHARA)%ZP=SHP(3,IPLOT)   ! Z-POSITION (HERE SHP3)
-            HEAPCHAR(NCHARA)%DX=SHZ(IPLOT)     ! X-DISPLACEMENT (HERE SHZ)
-!           HEAPCHAR(NCHARA)%DY=SHF(IPLOT)     ! NO SHF HERE
-!           HEAPCHAR(NCHARA)%DZ=0.D0           ! Z-DISPLACEMENT (NOT USED)
 !
-            HEAPCOUNTS(ISUB(IPLOT)+1)=HEAPCOUNTS(ISUB(IPLOT)+1)+1
-          ENDIF
-          ENDDO
+!           RETRIEVING SHP, SHZ, ELT, ETA IN RECVCHAR
+!
+            IF(NARRV.GT.0) THEN
+              IF(YA4D) THEN
+                DO I=1,NARRV
+                  WELT(I)  =RECVCHAR(I)%INE
+                  WETA(I)  =RECVCHAR(I)%KNE
+                  WFRE(I)  =RECVCHAR(I)%IFR
+                  WSHP(1,I)=RECVCHAR(I)%XP
+                  WSHP(2,I)=RECVCHAR(I)%YP
+                  WSHP(3,I)=RECVCHAR(I)%ZP
+                  WSHZ(I)  =RECVCHAR(I)%DX
+                  WSHF(I)  =RECVCHAR(I)%DY
+!                 TO TRIGGER INTERPOLATION (SEE IN INTERP_RECVCHAR...)
+                  RECVCHAR(I)%NEPID=-1
+                ENDDO
+              ELSE
+                DO I=1,NARRV
+                  WELT(I)  =RECVCHAR(I)%INE
+                  WETA(I)  =RECVCHAR(I)%KNE
+                  WSHP(1,I)=RECVCHAR(I)%XP
+                  WSHP(2,I)=RECVCHAR(I)%YP
+                  WSHP(3,I)=RECVCHAR(I)%ZP
+                  WSHZ(I)  =RECVCHAR(I)%DX
+!                 TO TRIGGER INTERPOLATION (SEE IN INTERP_RECVCHAR...)
+                  RECVCHAR(I)%NEPID=-1
+                ENDDO
+              ENDIF
+            ENDIF
+            IF (STORE_CHAR) THEN
+              CALL STORE_CHARS(IND_CHAR,SIZEBUF,NARRV, NLOSTCHAR,
+     &               YA4D,.TRUE.,WSHP,WSHZ,WSHF,WELT,WETA,WFRE)
+            ENDIF
+          ENDIF! lost_tb
+        ENDIF ! update_char
+
+
+        !check whether there are lost trace backs
+        IF (STORE_CHAR.AND..NOT.UPDATE_CHAR) THEN
+          LOST_TB = SCT_CHAR(IND_CHAR)%LOST_TB
         ENDIF
-!
-        NSEND=NCHARA
-        NLOSTCHAR=NSEND
-!
-        IF(P_SUM(NSEND).GT.0) THEN ! THERE ARE LOST TRACEBACKS SOMEWHERE
-!
-!         PREPARE INITIAL SENDING OF COLLECTED LOST TRACEBACKS
-!         BASICALLY HEAPCHAR IS COPIED TO SENDCHAR...
-!
-          CALL PREP_INITIAL_SEND(NSEND,NLOSTCHAR,NCHARA)
-!
-!         NOW THE TRANSMISSION VIA ALL-TO-ALL COMMUNICATION
-!         RECVCHAR WILL BE FILLED
-!
-          CALL GLOB_CHAR_COMM()
-!
-!         COMPUTE THE NUMBER OF SET OF DATA ARRIVED
-!
-          NARRV = SUM(RECVCOUNTS)
-          ISTOP=0
-          IF(NARRV.GT.NCHDIM) THEN
-            ISTOP=1
-            WRITE(LU,*) 'NARRV=',NARRV,' NCHDIM=',NCHDIM
-          ENDIF
-          ISTOP2=0
-          IF(NARRV.GT.SIZEBUF) THEN
-            ISTOP2=1
-            WRITE(LU,*) 'SIZEBUF=',SIZEBUF,' NCHDIM=',NCHDIM
-          ENDIF
-          ISTOP=P_SUM(ISTOP)
-          IF(ISTOP.GT.0) THEN
-            WRITE(LU,*) 'POST_INTERP'
-            WRITE(LU,*) 'TOO MANY LOST TRACEBACKS IN ',ISTOP,
-     &                   ' PROCESSORS'
-            CALL PLANTE(1)
-            STOP
-          ENDIF
-          ISTOP2=P_SUM(ISTOP2)
-          IF(ISTOP2.GT.0) THEN
-            WRITE(LU,*) 'POST_INTERP'
-            WRITE(LU,*) 'SIZE OF BUFFER SIZEBUF TOO SMALL IN ',
-     &                  ISTOP2,' PROCESSORS'
-            CALL PLANTE(1)
-            STOP
+
+        IF (LOST_TB) THEN
+          IF (STORE_CHAR.AND..NOT.UPDATE_CHAR) THEN
+            CALL USE_STORED_CHAR (IND_CHAR,SIZEBUF,NARRV, NLOSTCHAR,
+     &              YA4D,.TRUE.,WSHP,WSHZ,WSHF,WELT,WETA,WFRE)
           ENDIF
 !
-!         RETRIEVING SHP, SHZ, ELT, ETA IN RECVCHAR
-!
-          IF(NARRV.GT.0) THEN
-            IF(YA4D) THEN
-              DO I=1,NARRV
-                WELT(I)  =RECVCHAR(I)%INE
-                WETA(I)  =RECVCHAR(I)%KNE
-                WFRE(I)  =RECVCHAR(I)%IFR
-                WSHP(1,I)=RECVCHAR(I)%XP
-                WSHP(2,I)=RECVCHAR(I)%YP
-                WSHP(3,I)=RECVCHAR(I)%ZP
-                WSHZ(I)  =RECVCHAR(I)%DX
-                WSHF(I)  =RECVCHAR(I)%DY
-!               TO TRIGGER INTERPOLATION (SEE IN INTERP_RECVCHAR...)
-                RECVCHAR(I)%NEPID=-1
-              ENDDO
-            ELSE
-              DO I=1,NARRV
-                WELT(I)  =RECVCHAR(I)%INE
-                WETA(I)  =RECVCHAR(I)%KNE
-                WSHP(1,I)=RECVCHAR(I)%XP
-                WSHP(2,I)=RECVCHAR(I)%YP
-                WSHP(3,I)=RECVCHAR(I)%ZP
-                WSHZ(I)  =RECVCHAR(I)%DX
-!               TO TRIGGER INTERPOLATION (SEE IN INTERP_RECVCHAR...)
-                RECVCHAR(I)%NEPID=-1
-              ENDDO
-            ENDIF
-          ENDIF
-!
+
+
 !         LOCAL INTERPOLATION BEFORE SENDING BACK THE RESULT
 !         PARADOXICALLY HERE PARAMETER POST IS SET TO .FALSE.
 !         BECAUSE SHP, ETC. ARE ALREADY SAVED ONCE FOR ALL CALLS
@@ -8358,7 +8732,7 @@
 !
           ENDIF
 !
-        ENDIF
+        ENDIF !lost_tb
         CALL RE_INITIALISE_CHARS(NSEND,NLOSTCHAR,NLOSTAGAIN,NARRV) ! DEALLOCATING
 !
       ENDIF

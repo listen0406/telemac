@@ -2,6 +2,7 @@
 Contains function to execute one or more steering files
 """
 from os import path, sep
+
 from execution.study import Study
 from utils.exceptions import TelemacException
 
@@ -28,7 +29,7 @@ def run_local_cas(my_study, options):
         my_study.create_working_dir()
         my_study.fill_working_dir(use_link=options.use_link)
         my_study.generate_mpi_files()
-        my_study.partionning(options.use_link)
+        my_study.partitioning(options.use_link)
         if options.split:
             print('\n\n'+'~'*72+'\n')
             print('... Your simulation is almost ready for launch. '
@@ -115,7 +116,7 @@ def run_hpc_cas(my_study, options):
             my_study.create_working_dir()
             my_study.fill_working_dir(use_link=options.use_link)
             my_study.generate_mpi_files()
-            my_study.partionning(options.use_link)
+            my_study.partitioning(options.use_link)
 
         if options.compileonly or full_run:
             print('\n... checking the executable')

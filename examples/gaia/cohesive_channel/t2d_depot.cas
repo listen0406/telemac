@@ -56,4 +56,5 @@ VELOCITY DIFFUSIVITY            = 0.
 /----------------------------------------------
 /SCHEMES
 /
-
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1

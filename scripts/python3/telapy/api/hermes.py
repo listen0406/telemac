@@ -7,11 +7,14 @@
 
     Copyright EDF 2016
 """
-import sys
 import logging
-from os import path
+import sys
+from os import path, remove
+
 import numpy as np
+
 from utils.exceptions import TelemacException
+
 #
 PRISM = 40
 TETRAHEDRON = 30
@@ -75,22 +78,27 @@ def elem2str(elem):
 
 
 class HermesFile():
-    """The Generic Python class for TELEMAC-MASCARET APIs"""
+    """
+    Manage meshes using the HERMES extension module, which gives access to the
+    HERMES Fortran API.
+    """
     _hermes = None
     logger = logging.getLogger(__name__)
     _error = 0
 
-    def __init__(self, file_name, fformat,
-                 access='r', boundary_file=None,
-                 log_lvl='INFO'):
+    def __init__(self, file_name, fformat, access='r', boundary_file=None,
+                 log_lvl='INFO', overwrite=False):
         """
-        Constructor for HermesFile
+        HermesFile constructor.
 
-        @param file_name (string) Name of the file
-        @param fformat (string) File format
-        @param access (string) Access to the file ('r' for read 'w' for write)
-        @param boundary_file (string) Name of the boundary file
-        @param log_lvl (string) Logger level
+        @param file_name (str) Mesh file name.
+        @param fformat (str) Mesh file format.
+        @param access (str) File access mode ('r' for read, 'w' for write, 'rw'
+        for readwrite).
+        @param boundary_file (str) Boundary file name if any.
+        @param log_lvl (str) Level of log information.
+        @param overwrite (bool) If True, any existing file of the same name
+        will be overwritten if the file is opened for writing only ('w').
         """
 
         if log_lvl == 'INFO':
@@ -107,36 +115,57 @@ class HermesFile():
         self.boundary_file = boundary_file
 
         try:
-            self.logger.debug("Loading Hermes extension module")
+            self.logger.debug("Loading the HERMES extension module")
             import _hermes
         except Exception as execpt:
             from importlib import machinery
             raise TelemacException(
-                f'{str(execpt)}\n'
-                'Error: unable to load the extension module '
-                f'_hermes{machinery.EXTENSION_SUFFIXES[0]}\n'
-                'You can check the environment variable PYTHONPATH')
+                f"{str(execpt)}\n"
+                "Error: unable to load the extension module "
+                f"_hermes{machinery.EXTENSION_SUFFIXES[0]}.\n"
+                "Its parent directory may need to be added to PYTHONPATH.")
 
         HermesFile._hermes = sys.modules['_hermes']
 
         if 'r' in access:
+            if not path.exists(self.file_name):
+                    raise TelemacException(
+                        f"Could not find {self.file_name}"
+                    )
             if 'w' in access:
                 self.openmode = b'READWRITE'
             else:
                 self.openmode = b'READ     '
-                if not path.exists(self.file_name):
-                    raise TelemacException(
-                        "Could not find {}".format(self.file_name))
         elif 'w' in access:
-            self.openmode = b'WRITE    '
             if path.exists(self.file_name):
-                raise TelemacException(
-                    "File already exist remove it first:{}"
-                    .format(self.file_name))
+                if overwrite:
+                    remove(self.file_name)
+                else:
+                    raise TelemacException(
+                        f"{self.file_name} already exists. It should either "
+                        "be removed first or overwritten by setting the "
+                        "'overwrite' flag to True."
+                    )
+            self.openmode = b'WRITE    '
         else:
             raise TelemacException(
-                "Error in access string '%s' \
-                should contain only r and/or w " % access)
+                f"Invalid file access mode: '{access}'. "
+                "Accepted values are 'r', 'w' or 'rw'"
+            )
+
+        if self.boundary_file is not None:
+            if 'r' in access:
+                if not path.exists(self.boundary_file):
+                    raise TelemacException(
+                        f"Could not find {self.boundary_file}"
+                    )
+            elif access == 'w':
+                if path.exists(self.boundary_file) and not overwrite:
+                    raise TelemacException(
+                        f"{self.boundary_file} already exists. It should "
+                        "either be removed first or overwritten by setting "
+                        "the 'overwrite' flag to True."
+                    )
 
         self.logger.debug("Opening mesh %s in format %s in mode %s",
                           self.file_name,
@@ -194,7 +223,7 @@ class HermesFile():
     def error(self, value):
         """Detect errors
 
-        Overwright attribute setter to detect API errors.
+        Overwrite attribute setter to detect API errors.
         If :attr:`error` is not set null, an error is raised and the programme
         is terminated.
 
@@ -907,19 +936,9 @@ class HermesFile():
         var_name, var_unit = src.get_data_var_list()
 
         self.set_header(title, nvar, var_name, var_unit)
-
-        date2 = np.zeros((3), dtype=np.int32)
-        time2 = np.zeros((3), dtype=np.int32)
-        date2[0] = date[0]
-        date2[1] = date[1]
-        date2[2] = date[2]
-        time2[0] = date[3]
-        time2[1] = date[4]
-        time2[2] = date[5]
-
-        self.set_mesh(ndim, typ_elem, ndp, nptfr, nptir, nelem, npoin,
-                      ikle, ipobo, knolg, coordx, coordy, nplan, date2,
-                      time2, x_orig, y_orig, coordz)
+        self.set_mesh(ndim, typ_elem, ndp, nptfr, nptir, nelem, npoin, ikle,
+                      ipobo, knolg, coordx, coordy, nplan, date[:3], date[3:],
+                      x_orig, y_orig, coordz)
 
         if self._fformat == src._fformat and b'SERAFIN' not in self._fformat:
             self.import_group_info(src)

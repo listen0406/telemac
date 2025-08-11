@@ -9,7 +9,6 @@ from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from os import path, sep
 
 from config import CFGS, add_config_argument, update_config
-from utils.exceptions import TelemacException
 from utils.files import create_directories, tel_zip
 from utils.messages import git_banner
 
@@ -148,9 +147,9 @@ Compact the TELEMAC system files, into various archived:\n
 
     # ~~ Scans all source files to build a relation database ~~~~~~~~~~~
             if cfg['MODULES'] == {}:
-                raise TelemacException(\
-                        '\nNot able to find any modules within'
-                        'your root directory {}\n'.format(cfg['root']))
+                print('\nNot able to find any modules within your root '
+                      f'directory {cfg["root"]}\n')
+                return 1
 
             # ~~> create the archive directory
             if options.archive_name != '':
@@ -181,9 +180,7 @@ Compact the TELEMAC system files, into various archived:\n
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
-
-    sys.exit(0)
-
+    return 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

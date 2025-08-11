@@ -86,32 +86,32 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DRES',
                             'f3d_solit_p2.slf',
-                            eps=[1.E-10])
+                            eps=[1.E-12])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DRES',
                             'f3d_solit_p2.slf',
-                            eps=[1.E-10])
+                            eps=[1.E-12])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DRES',
                             'vnv_2:T3DRES',
-                            eps=[1.E-10])
+                            eps=[1.E-12])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_solit_p3.slf',
-                            eps=[1.E-10])
+                            eps=[1.E-11])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:T3DRES',
                             'f3d_solit_p3.slf',
-                            eps=[1.E-10])
+                            eps=[1.E-11])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_3:T3DRES',
                             'vnv_4:T3DRES',
-                            eps=[1.E-10])
+                            eps=[1.E-11])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_5:T3DRES',
@@ -151,6 +151,7 @@ class VnvStudy(AbstractVnvStudy):
                    filled_contours=True,
                    xlim=(1, 600),
                    ylim=(-10, 0),
+                   y_label='z (m)',
                    fig_size=(20, 4),
                    fig_name='img/solit_2planes')
 
@@ -163,6 +164,7 @@ class VnvStudy(AbstractVnvStudy):
                    filled_contours=True,
                    xlim=(1, 600),
                    ylim=(-10, 0),
+                   y_label='z (m)',
                    fig_size=(20, 4),
                    fig_name='img/solit_3planes')
 
@@ -175,6 +177,7 @@ class VnvStudy(AbstractVnvStudy):
                    filled_contours=True,
                    xlim=(1, 600),
                    ylim=(-10, 0),
+                   y_label='z (m)',
                    fig_size=(20, 4),
                    fig_name='img/solit_4planes')
 

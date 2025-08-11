@@ -56,7 +56,6 @@
       TYPE(TIMECOORDATA), ALLOCATABLE, DIMENSION(:) :: TCDAT
       TYPE(LOCALDATA), ALLOCATABLE, DIMENSION(:) :: LOCDAT
 
-      LOGICAL, ALLOCATABLE, DIMENSION(:) :: LEO_PER_FILE
       LOGICAL :: IS_INIT = .FALSE.
       LOGICAL :: IS_CLEAN
       LOGICAL :: YAHIST = .FALSE.
@@ -97,9 +96,9 @@
 !+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param [in,out] LEO     Write history file at this time step
-!>@param [in]     TIME    Time of current time step
 !>@param [in]     MODNAME Name of the calling module
+!>@param [in]     TIME    Time of current time step
+!>@param [in,out] LEO     Write history file at this time step
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !
@@ -111,7 +110,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IFILE,ITIME
+      INTEGER IFILE,ITIME,NRCMP
 !
 !-----------------------------------------------------------------------
 !
@@ -119,33 +118,33 @@
       IF(NRFILE.EQ.0) THEN
         RETURN
       ENDIF
-      ! Find the right module
-      DO IFILE=1,NRFILE
-        ! Note, only the first three characters are checked,
-        ! in order to make sure that this works for both output files
-        ! in TELEMAC-3D
-        IF(MODULE_LIST(IFILE)(1:3).EQ.MODNAME(1:3)) THEN
-          EXIT
-        ENDIF
-        IF(IFILE.EQ.NRFILE) THEN
-          ! No history file. then LEO = .FALSE.
-          RETURN
-        ENDIF
-      ENDDO
+      ! Determine how many characters to check. There are two options
+      ! 1.) Check all six characters (such that only a specific file is
+      ! checked)
+      ! 2.) Only the first three characters are checked, in order to
+      ! make sure that this works for all output files of a module
 
+      IF(MODNAME(4:6).EQ.'   ') THEN
+        NRCMP = 3
+      ELSE
+        NRCMP = 6
+      ENDIF
+      DO IFILE=1,NRFILE
+        ! Find the right module
+        IF(MODULE_LIST(IFILE)(1:NRCMP).EQ.MODNAME(1:NRCMP)) THEN
 ! Check whether output is needed at the current time step
-      LEO = .FALSE.
-      DO ITIME=1,TCDAT(IFILE)%NRTIME
-        IF(TIME.GE.TCDAT(IFILE)%THISTSTART(ITIME) .AND. &
-     &     TIME.LE.TCDAT(IFILE)%THISTEND(ITIME)) THEN
-          IF(MOD(NINT(TIME-TCDAT(IFILE)%THISTSTART(ITIME)), &
+          DO ITIME=1,TCDAT(IFILE)%NRTIME
+            IF(TIME.GE.TCDAT(IFILE)%THISTSTART(ITIME) .AND. &
+     &         TIME.LE.TCDAT(IFILE)%THISTEND(ITIME)) THEN
+              IF(MOD(NINT(TIME-TCDAT(IFILE)%THISTSTART(ITIME)), &
      &           NINT(TCDAT(IFILE)%DTHIST(ITIME))).EQ.0) THEN
-            LEO = .TRUE.
-            EXIT
-          ENDIF
+                LEO = .TRUE.
+                EXIT
+              ENDIF
+            ENDIF
+          ENDDO
         ENDIF
       ENDDO
-      LEO_PER_FILE(IFILE) = LEO
 !
 !-----------------------------------------------------------------------
 !
@@ -204,10 +203,6 @@
       CALL CHECK_ALLOCATE(IERR,'OUTHIST::TCDAT')
       ALLOCATE(LOCDAT(MAXFILE),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'OUTHIST::LOCDAT')
-      ALLOCATE(LEO_PER_FILE(MAXFILE),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'OUTHIST::LEO_PER_FILE')
-
-      LEO_PER_FILE = .FALSE.
 !
 !-----------------------------------------------------------------------
 !
@@ -219,7 +214,7 @@
 !                   ****************************
 !
       (OUTFILE,MAXVAR,IFILE,SORG,TEXTE,NPOIN,LD,NPLAN,DATE,TIME, &
-       X_ORIG,Y_ORIG,IERR)
+       X_ORIG,Y_ORIG,IERR,PROTYP,LATIT,LONGIT,KEEP_LONLAT)
 !
 !***********************************************************************
 ! BIEF
@@ -247,6 +242,11 @@
 !>@param[in]     X_ORIG  X-coordinate of the origin on the mesh
 !>@param[in]     Y_ORIG  Y-coordinate of the origin on the mesh
 !>@param[in,out] IERR    Error code. Zero means no error
+!>@param[in]     PROTYP  Spatial projection type (3: longitude/latitude)
+!>@param[in]     LATIT   Latitude of origin point (Mercator conversion)
+!>@param[in]     LONGIT  Longitude of origin point (Mercator conversion)
+!>@param[in] KEEP_LONLAT If YES and PROTYP = 3, results are written
+!                        in longitude/latitude, not Mercator projection
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
@@ -263,6 +263,9 @@
       INTEGER, INTENT(IN) :: X_ORIG,Y_ORIG
       ! Why is this integer?
       INTEGER, INTENT(INOUT) :: IERR
+      INTEGER, INTENT(IN) :: PROTYP
+      DOUBLE PRECISION, INTENT(IN) :: LATIT,LONGIT
+      LOGICAL, INTENT(IN) :: KEEP_LONLAT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -273,6 +276,11 @@
       INTEGER , DIMENSION(:,:), ALLOCATABLE :: IKLE
       INTEGER :: I,N,NRVAR,NELEM,NPTFR,DIM1
       CHARACTER(LEN=80), PARAMETER :: TITLE = 'HISTORY FILE'
+      DOUBLE PRECISION, PARAMETER :: R=6.37D6
+      DOUBLE PRECISION PI,DTR,RTD,CONST
+      DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: LONG,LAT
+!
+      INTRINSIC EXP,ATAN
 !
 !-----------------------------------------------------------------------
 !
@@ -315,12 +323,34 @@
         IPOBO(I)  = LD%INDEX(I)
       ENDDO
 
+      IF(.NOT.(PROTYP.EQ.3.AND.KEEP_LONLAT)) THEN
       ! Write the fake mesh
-      CALL SET_MESH(OUTFILE%FMT,OUTFILE%LU,DIM1,TYPEELM,NDP, &
-     &              NPTFR,NPTIR,NELEM,                    &
-     &              NPOIN,IKLE,IPOBO,IPOBO,            &
-     &              LD%X,LD%Y,NPLAN,DATE,TIME,         &
-     &              X_ORIG,Y_ORIG,IERR,IN_PLACE=.FALSE.)
+        CALL SET_MESH(OUTFILE%FMT,OUTFILE%LU,DIM1,TYPEELM,NDP, &
+     &                NPTFR,NPTIR,NELEM,                    &
+     &                NPOIN,IKLE,IPOBO,IPOBO,            &
+     &                LD%X,LD%Y,NPLAN,DATE,TIME,         &
+     &                X_ORIG,Y_ORIG,IERR,IN_PLACE=.FALSE.)
+      ELSE
+        PI  = 4.D0*ATAN(1.D0)
+        DTR = PI/180.D0
+        RTD = 180.D0/PI
+        CONST = TAN(0.5D0*LATIT*DTR+0.25D0*PI)
+        ALLOCATE(LONG(SIZE(LD%X)),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'OUT_HIST::LONG')
+        ALLOCATE(LAT(SIZE(LD%Y)),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'OUT_HIST::LAT')
+        DO I=1,SIZE(LD%X)
+          LONG(I) = LD%X(I)/R*RTD + LONGIT
+          LAT(I) = (2.D0*ATAN(CONST*EXP(LD%Y(I)/R))-0.5D0*PI)*RTD
+        ENDDO
+      ! Write the fake mesh with coordinates in longitude/latitude
+        CALL SET_MESH(OUTFILE%FMT,OUTFILE%LU,DIM1,TYPEELM,NDP, &
+     &                NPTFR,NPTIR,NELEM,                    &
+     &                NPOIN,IKLE,IPOBO,IPOBO,            &
+     &                LONG,LAT,NPLAN,DATE,TIME,         &
+     &                X_ORIG,Y_ORIG,IERR,IN_PLACE=.FALSE.)
+      ENDIF
+
       CALL CHECK_CALL(IERR,'OUT_HIST:SET_MESH')
 
       DEALLOCATE(IPOBO,IKLE)
@@ -335,7 +365,7 @@
 !                   **************************
 !
       (MODNAME,COORFILE,OUTFILE,MESH2D,NELEM2,NPOIN2,DATE,TIME,MAXVAR, &
-       SORG2D,TEXTE,VARSOR,NPLAN)                         
+       SORG2D,TEXTE,VARSOR,NPLAN,INTERPM,PROTYP,LATIT,LONGIT,KEEP_LONLAT,SPHE)
 !
 !***********************************************************************
 ! BIEF
@@ -368,6 +398,14 @@
 !>@param[in]  TEXTE    Variable names and units
 !>@param[in]  VARSOR   Output data
 !>@param[in]  NPLAN    Number of vertical planes
+!>@param[in]  INTERPM  Interpolation method
+!>@param[in]  PROTYP   Spatial projection type (3: longitude/latitude)
+!>@param[in]  LATIT    Latitude of origin point (Mercator conversion)
+!>@param[in]  LONGIT   Longitude of origin point (Mercator conversion)
+!>@param[in]  KEEP_LONLAT If YES and PROTYP = 3, results are written in
+!                         longitude/latitude, not Mercator projection
+!>@param[in]  SPHE     If YES, TOMAWAC results are computed
+!                      in longitude/latitude (SPHERICAL COORDINATES)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
@@ -375,15 +413,19 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=6) :: MODNAME
+      CHARACTER(LEN=6), INTENT(IN) :: MODNAME
       TYPE(BIEF_FILE), INTENT(IN) :: COORFILE,OUTFILE
       TYPE(BIEF_MESH), INTENT(IN) :: MESH2D
       INTEGER , INTENT(IN) :: NELEM2,NPOIN2,NPLAN
       INTEGER, INTENT(IN) :: MAXVAR
       INTEGER,DIMENSION(3), INTENT(IN) :: DATE,TIME
+      INTEGER, INTENT(IN) :: INTERPM
       LOGICAL, INTENT(IN) :: SORG2D(MAXVAR)
       CHARACTER(LEN=32),INTENT(IN) :: TEXTE(MAXVAR)
       TYPE(BIEF_OBJ), INTENT(IN) :: VARSOR
+      INTEGER, OPTIONAL, INTENT(IN) :: PROTYP
+      DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: LATIT,LONGIT
+      LOGICAL, OPTIONAL, INTENT(IN) :: KEEP_LONLAT,SPHE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -392,13 +434,50 @@
       INTEGER IERR
       INTEGER, DIMENSION(2) :: DATA2
       DOUBLE PRECISION, DIMENSION(3) :: DATADD3
+      DOUBLE PRECISION, PARAMETER :: R=6.37D6
+      DOUBLE PRECISION PS4,TAN1,TAN2,LONGIRAD,LATI0,LONGI0
+      LOGICAL YESLL,SPHERI
 
 ! Interpolation method: set to 1 for linear interpolation or 0 for
 ! nearest neighbour interpolation
       INTEGER, PARAMETER :: INTERP_METHOD = 1
 
-      INTEGER NRPOINT,NRTIME,NRCELLLOC
+      INTEGER NRPOINT,NRTIME,NRCELLLOC,PROJECTION
       CHARACTER(LEN=100)  :: DATASTR
+!
+      INTRINSIC LOG,TAN,ATAN
+!
+!-----------------------------------------------------------------------
+!
+      IF(PRESENT(PROTYP)) THEN
+        PROJECTION = PROTYP
+      ELSE
+        PROJECTION = 1
+      ENDIF
+!
+      IF(PRESENT(LATIT)) THEN
+        LATI0 = LATIT
+      ELSE
+        LATI0 = 0.D0
+      ENDIF
+!
+      IF(PRESENT(LONGIT)) THEN
+        LONGI0 = LONGIT
+      ELSE
+        LONGI0 = 0.D0
+      ENDIF
+!
+      IF(PRESENT(KEEP_LONLAT)) THEN
+        YESLL = KEEP_LONLAT
+      ELSE
+        YESLL = .TRUE.
+      ENDIF
+!
+      IF(PRESENT(SPHE)) THEN
+        SPHERI = SPHE
+      ELSE
+        SPHERI = .FALSE.
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -549,12 +628,24 @@
 
       ! File might be read multiple times, so do not close.
 
+      IF(PROJECTION.EQ.3) THEN
+        PS4 = ATAN(1.D0)
+        LONGIRAD = LONGI0*PS4/45.D0
+        TAN2 = TAN(LATI0*PS4/90.D0+PS4)
+        DO I=1,NRPOINT
+          TCDAT(IFILE)%XHISTOUT(I) = &
+          R*(TCDAT(IFILE)%XHISTOUT(I)*PS4/45.D0-LONGIRAD)
+          TAN1 = TAN(TCDAT(IFILE)%YHISTOUT(I)*PS4/90.D0+PS4)
+          TCDAT(IFILE)%YHISTOUT(I) = R*(LOG(TAN1)-LOG(TAN2))
+        ENDDO
+      ENDIF
+
 !----------------------------------------------------------------------
       ! Prepare interpolation
 
       CALL INTERP_POINT_PREPARE(TCDAT(IFILE)%XHISTOUT, &
            TCDAT(IFILE)%YHISTOUT,TCDAT(IFILE)%NRPOINT,INTDAT(IFILE), &
-           INTERP_METHOD,MESH2D)
+           INTERPM,MESH2D,MODNAME,PROJECTION,SPHERI)
 
       ! Determine which points to consider
       INTDAT(IFILE)%MASKARR = INTDAT(IFILE)%POINTLIST(:,1).NE.0
@@ -574,7 +665,8 @@
       IF(NRCOORGLB.LT.NRCOOR) THEN
         WRITE (LU,*) 'WARNING! ',NRCOOR-NRCOORGLB, &
              ' OUTPUT POINTS ARE OUTSIDE THE MODEL DOMAIN.'
-        WRITE (LU,*) 'NO HISTORY FILE WILL BE GENERATED FOR THESE POINTS.'
+        WRITE (LU,*) 'NO HISTORY FILE CAN BE GENERATED FOR THESE POINTS.'
+        CALL PLANTE(1)
       ENDIF
 
       ! Look for point numbers in parallel (to use in gretel afterward)
@@ -633,7 +725,8 @@
       ! Open file for writing
        CALL OUTHIST_MAKE_FILE(OUTFILE,MAXVAR,IFILE,SORG2D,TEXTE, &
      &                        NRCELLLOC*NPLAN,LOCDAT(IFILE),NPLAN,DATE, &
-     &                        TIME,MESH2D%X_ORIG,MESH2D%Y_ORIG,IERR)
+     &                        TIME,MESH2D%X_ORIG,MESH2D%Y_ORIG,IERR, &
+     &                        PROJECTION,LATI0,LONGI0,YESLL)
       ! Initialize the time step
       HISTDAT(IFILE)%HISTSTEP = 0
 
@@ -650,7 +743,7 @@
                     SUBROUTINE OUTHIST &
 !                   ******************
 !
-      (MODNAME,OUTFILE,TIME,NPOIN2,NPLAN,MAXVAR,SORGND,VARSOR)
+      (MODNAME,OUTFILE,TIME,NPOIN2,NPLAN,MAXVAR,SORGND,VARSOR,ISDIR)
 !
 !***********************************************************************
 ! BIEF
@@ -676,6 +769,7 @@
 !>@ param[in]   NPLAN     Number of vertical planes
 !>@ param[in]   MAXVAR    Maximum number of variables
 !>@ param[in]   SORGND    Mask specifying which variable to write
+!>@ param[in]   ISDIR     Mask specifying which variable is a direction
 !>@ param[in]   VARSOR    Data of the variables for output
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -688,13 +782,14 @@
       INTEGER, INTENT(IN) :: MAXVAR
       INTEGER, INTENT(IN) :: NPOIN2,NPLAN
       LOGICAL, INTENT(IN) :: SORGND(MAXVAR)
+      LOGICAL, INTENT(IN), OPTIONAL :: ISDIR(MAXVAR)
       TYPE(BIEF_OBJ), INTENT(IN) :: VARSOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IFILE,I,IERR,IPLAN,IVAR,NRCELLLOC,NRPOINT,HISTSTEP
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: TMPDAT, OUTDAT
-      LOGICAL LEO
+      LOGICAL LEO,INTDIR
 !
 !-----------------------------------------------------------------------
 !
@@ -729,6 +824,11 @@
       IVAR = 0
       DO I=1,MAXVAR
         IF(SORGND(I)) THEN
+          IF(PRESENT(ISDIR)) THEN
+            INTDIR = ISDIR(I)
+          ELSE
+            INTDIR = .FALSE.
+          ENDIF
           IVAR = IVAR +1
           LOCDAT(IFILE)%DATAARR = 0.D0
           ! Interpolation of 2-d variables
@@ -736,7 +836,7 @@
             TMPDAT => VARSOR%ADR(I)%P%R((IPLAN-1)*NPOIN2+1:IPLAN*NPOIN2)
             OUTDAT => LOCDAT(IFILE)%DATAARR((IPLAN-1)*NRCELLLOC+1:IPLAN*NRCELLLOC)
             CALL INTERP_POINT(INTDAT(IFILE),NRPOINT,TMPDAT,OUTDAT, &
-                              NRCELLLOC)
+                              NRCELLLOC,INTDIR)
           ENDDO
           ! Add data to file
           CALL ADD_DATA(OUTFILE%FMT,OUTFILE%LU, &
@@ -820,7 +920,6 @@
       DEALLOCATE(TCDAT,STAT=IERR)
       DEALLOCATE(LOCDAT,STAT=IERR)
       DEALLOCATE(HISTDAT,STAT=IERR)
-      DEALLOCATE(LEO_PER_FILE)
       DEALLOCATE(MODULE_LIST)
 
       ! Reset the number of files
@@ -960,7 +1059,7 @@
                     SUBROUTINE INTERP_POINT_PREPARE &
 !                   *******************************
 !
-     (XINT,YINT,NPINT,INTVAR,INTERP_METHOD,MESH2D)
+     (XINT,YINT,NPINT,INTVAR,INTERP_METHOD,MESH2D,MODNAME,PROTYP,SPHERI)
 !
 !***********************************************************************
 ! BIEF
@@ -981,9 +1080,13 @@
 !>@param[in]      NPINT  Number of points to interpolate
 !>@param[in]      XINT   Structure with coordinates to use
 !>@param[in,out]  INTVAR Structure with data for interpolation
-!>@param[in]      INTERP_METHOD 1 if linear interpolation, 0 if nearest
+!>@param[in]      INTERPM 1 if linear interpolation, 0 if nearest
 !                               neighbour interpolation 
 !>@param[in]      MESH2D Structure with the 2d mesh
+!>@param [in]     MODNAME Name of the calling module
+!>@param[in]      PROTYP Spatial projection type (3: longitude/latitude)
+!>@param[in]      SPHERI If YES, TOMAWAC results are computed
+!                        in longitude/latitude (SPHERICAL COORDINATES)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !
@@ -995,6 +1098,9 @@
 
       INTEGER, INTENT(IN) :: INTERP_METHOD
       TYPE(BIEF_MESH), INTENT(IN) :: MESH2D
+      CHARACTER(LEN=6), INTENT(IN) :: MODNAME
+      INTEGER, INTENT(IN) :: PROTYP
+      LOGICAL, INTENT(IN) :: SPHERI
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1008,76 +1114,79 @@
 !
 !-----------------------------------------------------------------------
 !
-      ! Preparxation
+      ! Preparation
       NELEM2 = MESH2D%NELEM
       IKLE2=>MESH2D%IKLE%I
       INTVAR%POINTLIST  = 0
       INTVAR%WEIGHTS = 0.D0
 
 ! Loop over all points that need to interpolated
+      IF(INTERP_METHOD.EQ.1) THEN
+        DO I=1,NPINT
+          XP = XINT(I)
+          YP = YINT(I)
 
-      DO I=1,NPINT
+          ! Loop over all elements in the mesh
+          DO J=1,NELEM2
+            J2 = J + NELEM2
+            J3 = J + 2*NELEM2
 
-        XP = XINT(I)
-        YP = YINT(I)
-        ! Loop over all elements in the mesh
-        DO J=1,NELEM2
-          J2 = J + NELEM2
-          J3 = J + 2*NELEM2
+            ! Get coordinates of the triangle
+            XTRI(1) = MESH2D%X%R(IKLE2(J))
+            XTRI(2) = MESH2D%X%R(IKLE2(J2))
+            XTRI(3) = MESH2D%X%R(IKLE2(J3))
+            YTRI(1) = MESH2D%Y%R(IKLE2(J))
+            YTRI(2) = MESH2D%Y%R(IKLE2(J2))
+            YTRI(3) = MESH2D%Y%R(IKLE2(J3))
 
-          ! Get coordinates of the triangle
-          XTRI(1) = MESH2D%X%R(IKLE2(J))
-          XTRI(2) = MESH2D%X%R(IKLE2(J2))
-          XTRI(3) = MESH2D%X%R(IKLE2(J3))
-          YTRI(1) = MESH2D%Y%R(IKLE2(J))
-          YTRI(2) = MESH2D%Y%R(IKLE2(J2))
-          YTRI(3) = MESH2D%Y%R(IKLE2(J3))
+            ! Check if a point is in a trinagle
+            CALL IN_TRIANGLE(XP,YP,XTRI,YTRI,INTRI,MODNAME,PROTYP,SPHERI)
 
-          ! Check if a point is in a trinagle
-          CALL IN_TRIANGLE(XP,YP,XTRI,YTRI,INTRI)
-
-          IF(INTRI) THEN
-            ! Store points
-            INTVAR%POINTLIST(I,1) = IKLE2(J)
-            INTVAR%POINTLIST(I,2) = IKLE2(J2)
-            INTVAR%POINTLIST(I,3) = IKLE2(J3)
-            ! Determine weights for linear interpolation
-            ! Area  p-2-3
-            XTRI(1) = XP
-            YTRI(1) = YP
-            CALL TRI_AREA(XTRI,YTRI,W1)
-            !Area p-1-3: point
-            XTRI(2) = MESH2D%X%R(IKLE2(J))
-            YTRI(2) = MESH2D%Y%R(IKLE2(J))
-            CALL TRI_AREA(XTRI,YTRI,W2)
-            !Area p-1-2: point
-            XTRI(3) = MESH2D%X%R(IKLE2(J2))
-            YTRI(3) = MESH2D%Y%R(IKLE2(J2))
-            CALL TRI_AREA(XTRI,YTRI,W3)
-            W = W1 + W2 + W3
-
-            IF(INTERP_METHOD.EQ.1) THEN
-!             Linear interpolation
+            IF(INTRI) THEN
+              ! Store points
+              INTVAR%POINTLIST(I,1) = IKLE2(J)
+              INTVAR%POINTLIST(I,2) = IKLE2(J2)
+              INTVAR%POINTLIST(I,3) = IKLE2(J3)
+              ! Determine weights for linear interpolation
+              ! Area  p-2-3
+              XTRI(1) = XP
+              YTRI(1) = YP
+              CALL TRI_AREA(XTRI,YTRI,W1)
+              ! Area p-1-3: point
+              XTRI(2) = MESH2D%X%R(IKLE2(J))
+              YTRI(2) = MESH2D%Y%R(IKLE2(J))
+              CALL TRI_AREA(XTRI,YTRI,W2)
+              ! Area p-1-2: point
+              XTRI(3) = MESH2D%X%R(IKLE2(J2))
+              YTRI(3) = MESH2D%Y%R(IKLE2(J2))
+              CALL TRI_AREA(XTRI,YTRI,W3)
+              W = W1 + W2 + W3
+              ! Linear interpolation
               INTVAR%WEIGHTS (I,1) = W1/W
               INTVAR%WEIGHTS (I,2) = W2/W
               INTVAR%WEIGHTS (I,3) = W3/W
-            ELSE
-              ! Nearest neighbour
-              IF((W1.GE.W2).AND.(W1.GE.W3)) THEN
-                INTVAR%WEIGHTS (I,1) = 1.D0
-              ENDIF
-              IF((W2.GE.W1).AND.(W2.GE.W3)) THEN
-                INTVAR%WEIGHTS (I,2) = 1.D0
-              ENDIF
-              IF((W3.GE.W2).AND.(W3.GE.W1)) THEN
-                INTVAR%WEIGHTS (I,3) = 1.D0
-              ENDIF
+              ! Continue to next point of the list
+              EXIT
             ENDIF
-            ! Continue to next point of the list
-            EXIT
-          ENDIF
+          ENDDO
         ENDDO
-      ENDDO
+      ELSEIF(INTERP_METHOD.EQ.0) THEN
+        ! Store the index of the nearest node
+        CALL NEAREST_NODE(INTVAR%POINTLIST,XINT,YINT,MESH2D%X%R, &
+                          MESH2D%Y%R,NPINT,MESH2D%NPOIN)
+        ! Set the weight of the nearest node to 1 and others to 0
+        DO I=1,NPINT
+          ! we need to assign I2 and I3 too, otherwise output
+          ! interpolation will not work
+          INTVAR%POINTLIST(I,2) = INTVAR%POINTLIST(I,1)
+          INTVAR%POINTLIST(I,3) = INTVAR%POINTLIST(I,1)
+          INTVAR%WEIGHTS(I,1) = 1.D0
+        ENDDO
+      ELSE
+        WRITE(LU,*) 'UNKNOWN INTERPOLATION METHOD FOR TIME SERIES'
+        WRITE(LU,*) 'USE 0 (NEAREST NEIGHBOR) OR 1 (LINEAR)'
+        CALL PLANTE(1)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -1088,7 +1197,7 @@
                     SUBROUTINE INTERP_POINT &
 !                   ***********************
 !
-      (INTVAR,NRPOINTS,DATA_IN,DATA_OUT,OUT_SIZE)
+      (INTVAR,NRPOINTS,DATA_IN,DATA_OUT,OUT_SIZE,ISDIR)
 !
 !***********************************************************************
 ! BIEF
@@ -1103,11 +1212,15 @@
 !+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]      DATA_IN  Data to interpolate
 !>@param[in]      INTVAR   Structure with data for interpolation
+!>@param[in]      NRPOINTS Size of the input data
+!>@param[in]      DATA_IN  Data to interpolate
 !>@param[in,out]  DATA_OUT Interpolated data
 !>@param[in]      OUT_SIZE Size of the output data
 !>@param[in]      NRPOINTS Size of the input data
+!>@param[in]      ISDIR    Indicates whether data contains directions
+!                          Directions are assumed to be in degrees
+!                          The method works for nautical and cartesian convention
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !
@@ -1115,6 +1228,7 @@
 !
       TYPE(INTERPDATA), INTENT(IN) :: INTVAR
       INTEGER, INTENT(IN) :: NRPOINTS,OUT_SIZE
+      LOGICAL, INTENT(IN) :: ISDIR
       DOUBLE PRECISION, DIMENSION(:), INTENT(IN) :: DATA_IN
       DOUBLE PRECISION, DIMENSION(OUT_SIZE), INTENT(INOUT):: DATA_OUT
 !
@@ -1122,6 +1236,10 @@
 !
       INTEGER I,I1,I2,I3
       DOUBLE PRECISION, DIMENSION(NRPOINTS) :: TEMP_ARR
+      DOUBLE PRECISION COSDIR,SINDIR
+      DOUBLE PRECISION, PARAMETER :: PI = 4.D0 * ATAN( 1.D0 )
+      DOUBLE PRECISION, PARAMETER :: RADDEG = 180.D0/PI
+      DOUBLE PRECISION, PARAMETER :: DEGRAD = PI/180.D0
 !
 !-----------------------------------------------------------------------
 !
@@ -1136,9 +1254,19 @@
         ! Check for valid point
         IF(I1.GT.0 .AND. I2.GT.0 .AND. I3.GT.0) THEN
         ! Perform interpolation by matrix vector product
-          TEMP_ARR(I) = INTVAR%WEIGHTS(I,1)*DATA_IN(I1) +  &
-                        INTVAR%WEIGHTS(I,2)*DATA_IN(I2) +  &
-                        INTVAR%WEIGHTS(I,3)*DATA_IN(I3)
+          IF (.NOT.ISDIR) THEN
+            TEMP_ARR(I) = INTVAR%WEIGHTS(I,1)*DATA_IN(I1) +  &
+                          INTVAR%WEIGHTS(I,2)*DATA_IN(I2) +  &
+                          INTVAR%WEIGHTS(I,3)*DATA_IN(I3)
+          ELSE
+            COSDIR = INTVAR%WEIGHTS(I,1)*COS(DEGRAD*DATA_IN(I1)) +  &
+                     INTVAR%WEIGHTS(I,2)*COS(DEGRAD*DATA_IN(I2)) +  &
+                     INTVAR%WEIGHTS(I,3)*COS(DEGRAD*DATA_IN(I3))
+            SINDIR = INTVAR%WEIGHTS(I,1)*SIN(DEGRAD*DATA_IN(I1)) +  &
+                     INTVAR%WEIGHTS(I,2)*SIN(DEGRAD*DATA_IN(I2)) +  &
+                     INTVAR%WEIGHTS(I,3)*SIN(DEGRAD*DATA_IN(I3))
+            TEMP_ARR(I) = RADDEG*ATAN2(SINDIR,COSDIR)
+          ENDIF
         ENDIF
       ENDDO
       ! Copy data to right array
@@ -1157,7 +1285,7 @@
                     SUBROUTINE IN_TRIANGLE &
 !                   **********************
 !
-      (XP,YP,XTRI,YTRI,INTRI)
+      (XP,YP,XTRI,YTRI,INTRI,MODNAME,PROTYP,SPHERI)
 !
 !***********************************************************************
 ! BIEF
@@ -1178,6 +1306,10 @@
 !>@param[in]     XTRI  x-coordinates of the triangle
 !>@param[in]     YTRI  y-coordinates of the triangle
 !>@param[in,out] INTRI true if the point is in a triangle
+!>@param [in]    MODNAME Name of the calling module
+!>@param[in]     PROTYP Spatial projection type (3: longitude/latitude)
+!>@param[in]     SPHERI If YES, TOMAWAC results are computed
+!                       in longitude/latitude (SPHERICAL COORDINATES)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !
@@ -1186,21 +1318,58 @@
       DOUBLE PRECISION, INTENT(IN) :: XP,YP
       DOUBLE PRECISION, INTENT(IN), DIMENSION(3) :: XTRI,YTRI
       LOGICAL, INTENT(INOUT) :: INTRI
+      CHARACTER(LEN=6), INTENT(IN) :: MODNAME
+      INTEGER, INTENT(IN) :: PROTYP
+      LOGICAL, INTENT(IN) :: SPHERI
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, DIMENSION(2) :: V0,V1,V2
       DOUBLE PRECISION DOT00,DOT01,DOT02,DOT11,DOT12,INV_DENOM,U,V
+      DOUBLE PRECISION R,PIR,TWOPIR
+      LOGICAL :: IDLCORRECT = .FALSE.
 !
 !-----------------------------------------------------------------------
 !
+      IF(MODNAME(1:3).EQ.'WAC') THEN
+        PIR = 180.D0
+      ELSE
+        R = 6370000.D0
+        PIR = 4.D0 * ATAN(1.D0) * R
+      ENDIF
+      TWOPIR = 2.D0 * PIR
+
+      ! Correct the coordinates on either parts of the IDL
+      ! only for MERCATOR (2) or LAT/LON (3) projections
+      IF(PROTYP.GT.1.OR.(MODNAME(1:3).EQ.'WAC'.AND.SPHERI)) THEN
+        IDLCORRECT = .TRUE.
+      ENDIF
+
 !     Compute vectors
-      V0(1) =  XTRI(3) - XTRI(1)
-      V0(2) =  YTRI(3) - YTRI(1)
-      V1(1) =  XTRI(2) - XTRI(1)
-      V1(2) =  YTRI(2) - YTRI(1)
-      V2(1) =  XP - XTRI(1)
-      V2(2) =  YP - YTRI(1)
+      V0(1) = XTRI(3) - XTRI(1)
+      V0(2) = YTRI(3) - YTRI(1)
+      V1(1) = XTRI(2) - XTRI(1)
+      V1(2) = YTRI(2) - YTRI(1)
+      V2(1) = XP - XTRI(1)
+      V2(2) = YP - YTRI(1)
+
+      IF(IDLCORRECT) THEN
+        IF(V0(1).GT.PIR) THEN
+          V0(1) = V0(1) - TWOPIR
+        ELSEIF(V0(1).LT.-PIR) THEN
+          V0(1) = V0(1) + TWOPIR
+        ENDIF
+        IF(V1(1).GT.PIR) THEN
+          V1(1) = V1(1) - TWOPIR
+        ELSEIF(V1(1).LT.-PIR) THEN
+          V1(1) = V1(1) + TWOPIR
+        ENDIF
+        IF(V2(1).GT.PIR) THEN
+          V2(1) = V2(1) - TWOPIR
+        ELSEIF(V2(1).LT.-PIR) THEN
+          V2(1) = V2(1) + TWOPIR
+        ENDIF
+      ENDIF
 
 !     Compute dot products
       DOT00 = DOT_PRODUCT(V0,V0)
@@ -1265,5 +1434,4 @@
 !
       RETURN
       END SUBROUTINE TRI_AREA
-
       END MODULE OUT_HISTORY

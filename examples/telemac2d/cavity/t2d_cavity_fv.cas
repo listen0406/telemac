@@ -51,8 +51,6 @@ DESIRED COURANT NUMBER          = 0.9
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED            = YES
-/
 /----------------------------------------------
 /  BOUNDARY CONDITIONS
 /----------------------------------------------

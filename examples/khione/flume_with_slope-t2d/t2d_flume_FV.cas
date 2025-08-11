@@ -1,0 +1,58 @@
+/-------------------------------------------------------------------
+/ ENTREES-SORTIES, FICHIERS
+/-------------------------------------------------------------------
+FORTRAN FILE                    : 'user_fortran'
+GEOMETRY FILE                   : 'geo_flume.slf'
+BOUNDARY CONDITIONS FILE        : 'geo_flume.cli'
+/
+RESULTS FILE                    : 'r2d_flume_FV.slf'
+VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H,F,S,B,T*'
+/-------------------------------------------------------------------
+/ TIME STEP5864400
+/-------------------------------------------------------------------
+
+DURATION                       : 800.0
+/
+NUMBER OF FIRST TIME STEP FOR GRAPHIC PRINTOUTS :  1
+GRAPHIC PRINTOUT PERIOD           :  20000
+LISTING PRINTOUT PERIOD                     : 20000
+MASS-BALANCE                                : OUI
+/----------------------------------------------------------------------/
+/                       INITIAL CONDITIONS
+/----------------------------------------------------------------------/
+/
+INITIAL CONDITIONS : 'CONSTANT ELEVATION'
+INITIAL ELEVATION : 9.
+INITIAL VALUES OF TRACERS = 1.
+/----------------------------------------------------------------------/
+/                       BOUNDARY CONDITIONS
+/----------------------------------------------------------------------/
+OPTION FOR LIQUID BOUNDARIES     : 2
+PRESCRIBED ELEVATIONS : 9.
+PRESCRIBED TRACERS VALUES : 1.
+/----------------------------------------------------------------------/
+/                       PHYSICAL OPTIONS
+/----------------------------------------------------------------------/
+LAW OF BOTTOM FRICTION                   : 3
+FRICTION COEFFICIENT                       : 35.
+/
+TURBULENCE MODEL                            : 1
+DIFFUSION OF VELOCITY                          : YES
+VELOCITY DIFFUSIVITY           : 1.E-4
+/
+MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS = 250
+/----------------------------------------------------------------------/
+/                       NUMERICAL OPTIONS
+/----------------------------------------------------------------------/
+/
+EQUATIONS = 'SAINT-VENANT FV'
+VARIABLE TIME-STEP = YES
+DESIRED COURANT NUMBER = 0.9
+/----------------------------------------------------------------------/
+/   COUPLING WITH KHIONE
+/----------------------------------------------------------------------/
+/
+ASCII ATMOSPHERIC DATA FILE = 't2d_massexchanges_meteo.lqd'
+WIND                                         = YES
+COUPLING WITH                = 'KHIONE'
+KHIONE STEERING FILE         = 'ice_flume_FV.cas'

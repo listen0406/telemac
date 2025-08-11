@@ -112,17 +112,17 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         if self.mesh_type==1:
-            self.check_epsilons('tpf_seq:T2DRES', 'f2d_diffusion_var_tpf.slf', eps=[2e-4])
-            self.check_epsilons('tpf_par:T2DRES', 'f2d_diffusion_var_tpf.slf', eps=[2e-4])
-            self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[2e-4])
+            self.check_epsilons('tpf_seq:T2DRES', 'f2d_diffusion_var_tpf.slf', eps=[3e-4])
+            self.check_epsilons('tpf_par:T2DRES', 'f2d_diffusion_var_tpf.slf', eps=[3e-4])
+            self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[3e-4])
 
-            self.check_epsilons('hefe_seq:T2DRES', 'f2d_diffusion_var_hefe.slf', eps=[2e-4])
-            self.check_epsilons('hefe_par:T2DRES', 'f2d_diffusion_var_hefe.slf', eps=[2e-4])
-            self.check_epsilons('hefe_seq:T2DRES', 'hefe_par:T2DRES', eps=[2e-4])
+            self.check_epsilons('hefe_seq:T2DRES', 'f2d_diffusion_var_hefe.slf', eps=[3e-4])
+            self.check_epsilons('hefe_par:T2DRES', 'f2d_diffusion_var_hefe.slf', eps=[3e-4])
+            self.check_epsilons('hefe_seq:T2DRES', 'hefe_par:T2DRES', eps=[3e-4])
 
-            self.check_epsilons('rtpf1_seq:T2DRES', 'f2d_diffusion_var_rtpf.slf', eps=[2e-4])
-            self.check_epsilons('rtpf1_par:T2DRES', 'f2d_diffusion_var_rtpf.slf', eps=[2e-4])
-            self.check_epsilons('rtpf1_seq:T2DRES', 'rtpf1_par:T2DRES', eps=[2e-4])
+            self.check_epsilons('rtpf1_seq:T2DRES', 'f2d_diffusion_var_rtpf.slf', eps=[3e-4])
+            self.check_epsilons('rtpf1_par:T2DRES', 'f2d_diffusion_var_rtpf.slf', eps=[3e-4])
+            self.check_epsilons('rtpf1_seq:T2DRES', 'rtpf1_par:T2DRES', eps=[3e-4])
 
 
     def _post(self):

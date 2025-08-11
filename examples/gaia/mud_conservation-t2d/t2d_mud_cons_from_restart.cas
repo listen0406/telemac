@@ -8,7 +8,6 @@ RESULTS FILE             = r2d_mud_cons-t2d.slf
 GAIA STEERING FILE       = gai_mud_cons_from_restart-t2d.cas
 COUPLING WITH            = 'GAIA'
 /
-COMPUTATION CONTINUED = YES
 PREVIOUS COMPUTATION FILE = restart_mud_cons_t2d.slf
 PREVIOUS COMPUTATION FILE FORMAT = 'SERAFIND'
 /
@@ -44,3 +43,6 @@ MASS-BALANCE = YES
 TYPE OF ADVECTION = 1;5
 SUPG OPTION       = 2;0
 /----------------------------------------------------------------------/
+/
+/ DEFAULT VALUE UNTIL V8P5 KEPT FOR NON REGRESSION
+TREATMENT OF NEGATIVE DEPTHS = 1

@@ -73,7 +73,7 @@ def pre_api(my_vnv_study):
                         cpl_cas.set(key, new_file)
 
                         modified = True
-                # If we made some modification overwritting the steering case
+                # If we made some modification overwriting the steering case
                 if modified:
                     cpl_cas.write(path.join(api_vnv_working_dir, cpl_cas.file_name))
                 del cpl_cas

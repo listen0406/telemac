@@ -1257,10 +1257,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -1571,9 +1569,7 @@
 !
 !-----------------------------------------------------------------------
 !
-1000  FORMAT(1X,'VECTOS (BIEF) : VECTEUR NON PREVU : ',A16)
 1001  FORMAT(1X,'VECTOS (BIEF) : VECTOR NOT IMPLEMENTED:',A16)
-2000  FORMAT(1X,'                POUR IELM1 = ',1I6)
 2001  FORMAT(1X,'                FOR IELM1 = ',1I6)
 !
 !-----------------------------------------------------------------------

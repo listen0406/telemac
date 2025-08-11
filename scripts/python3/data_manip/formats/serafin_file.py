@@ -1,19 +1,14 @@
 """
 Contains the class Selafin
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
-from os import path
 import logging
-from struct import unpack, pack, error
+from os import path
+from struct import error, pack, unpack
 
 import numpy as np
 
-from data_manip.extraction.parser_selafin import get_endian_from_char, \
-                                   get_float_type_from_float
-
+from data_manip.extraction.parser_selafin import (get_endian_from_char,
+                                                  get_float_type_from_float)
 from utils.exceptions import TelemacException
 
 
@@ -31,12 +26,19 @@ class SerafinFile():
     """
     logger = logging.getLogger(__name__)
 
-    def __init__(self, file_name, fformat, boundary_file=None,
-                 access='r', log_lvl='INFO'):
+    def __init__(self, file_name, fformat, boundary_file=None, access='r',
+                 log_lvl='INFO', overwrite=False):
         """
-        Intialisation of the class
+        SerafinFile constructor.
 
-        @param file_name (string) Name of the file
+        @param file_name (str) Mesh file name.
+        @param fformat (str) Mesh file format.
+        @param boundary_file (str) Boundary file name if any.
+        @param access (str) File access mode ('r' for read, 'w' for write, 'rw'
+        for readwrite).
+        @param log_lvl (str) Level of log information.
+        @param overwrite (bool) If True, any existing file of the same name
+        will be overwritten if the file is opened for writing only ('w').
         """
         if log_lvl == 'INFO':
             i_log = logging.INFO
@@ -54,27 +56,34 @@ class SerafinFile():
         if 'r' in access:
             if not path.exists(self.file_name):
                 raise TelemacException(
-                    "Could not find {}".format(self.file_name))
+                    f"Could not find {self.file_name}"
+                )
         elif access == 'w':
-            if path.exists(self.file_name):
+            if path.exists(self.file_name) and not overwrite:
                 raise TelemacException(
-                    "File already exist remove it first:{}"
-                    .format(self.file_name))
+                    f"{self.file_name} already exists. It should either be "
+                    "removed first or overwritten by setting the 'overwrite' "
+                    "flag to True."
+                )
         elif 'r' not in access and 'w' not in access:
             raise TelemacException(
-                "Error in access string '%s' \
-                should contain r and/or w " % access)
+                f"Invalid file access mode: '{access}'. "
+                "Accepted values are 'r', 'w' or 'rw'"
+            )
 
         if self.boundary_file is not None:
-            if access == 'r':
+            if 'r' in access:
                 if not path.exists(self.boundary_file):
                     raise TelemacException(
-                        "Could not find {}".format(self.boundary_file))
+                        f"Could not find {self.boundary_file}"
+                    )
             elif access == 'w':
-                if path.exists(self.boundary_file):
+                if path.exists(self.boundary_file) and not overwrite:
                     raise TelemacException(
-                        "File already exist remove it first:{}"
-                        .format(self.boundary_file))
+                        f"{self.boundary_file} already exists. It should "
+                        "either be removed first or overwritten by setting "
+                        "the 'overwrite' flag to True."
+                    )
 
         self.__access = access
         # "<" means little-endian, ">" means big-endian
@@ -167,11 +176,11 @@ class SerafinFile():
         iparam = np.asarray(dummy[1:11])
         self.__x_orig = iparam[2]
         self.__y_orig = iparam[3]
-        self.__nplan = max(iparam[6], 1)
+        self.__nplan = max(iparam[6], 0)
         self.__nptfr = iparam[7]
         self.__nptir = iparam[8]
         # ~~ Read DATE/TIME array ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        self.__datetime = [1900, 1, 1, 0, 0, 0]
+        self.__datetime = [0, 0, 0, 0, 0, 0]
         if iparam[9] == 1:
             dummy = unpack(endian+'8i', f.read(4+24+4))
             self.__datetime = list(dummy[1:7])
@@ -326,12 +335,13 @@ class SerafinFile():
         # ~~ Write iparam array ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         f.write(pack(endian+'i', 4*10))
         iparam = [0]*10
+        iparam[0] = 1
         iparam[2] = self.__x_orig
         iparam[3] = self.__y_orig
         iparam[6] = self.__nplan
         iparam[7] = self.__nptfr
         iparam[8] = self.__nptir
-        if self.__datetime is not None:
+        if all(element != 0 for element in self.__datetime[0:3]):
             iparam[9] = 1
 
         for val in iparam:
@@ -364,13 +374,14 @@ class SerafinFile():
         f.write(pack(endian+str(self.__npoin3)+ftype, *(self.__meshy)))
         f.write(pack(endian+'i', fsize*self.__npoin3))
 
-        for itime, time in enumerate(self.__times):
-            f.write(pack(endian+'i'+ftype+'i', fsize, time, fsize))
-            for ivar, var in enumerate(self.__varnames):
-                f.write(pack(endian+'i', fsize*self.__npoin3))
-                f.write(pack(endian+str(self.__npoin3)+ftype,
-                             *(self.__values[itime, ivar, :])))
-                f.write(pack(endian+'i', fsize*self.__npoin3))
+        if self.__times is not None:
+            for itime, time in enumerate(self.__times):
+                f.write(pack(endian+'i'+ftype+'i', fsize, time, fsize))
+                for ivar, _ in enumerate(self.__varnames):
+                    f.write(pack(endian+'i', fsize*self.__npoin3))
+                    f.write(pack(endian+str(self.__npoin3)+ftype,
+                                *(self.__values[itime, ivar, :])))
+                    f.write(pack(endian+'i', fsize*self.__npoin3))
 
     def __write_bnd(self):
         """ Write boundary file """
@@ -397,7 +408,7 @@ class SerafinFile():
         """
         Closing file
         """
-        # If write before closing writting the file
+        # If write before closing writing the file
         if self.__access == 'w':
             self.__file = open(self.file_name, self.__access+'b')
             if self.boundary_file is not None:

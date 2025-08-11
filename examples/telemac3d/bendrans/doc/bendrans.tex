@@ -45,16 +45,34 @@ is made of 6,845 triangular elements (3,623 nodes).
 \end{figure}
 
 The time step is 0.01~s for a simulated period of 100~s.
+\\
 
 The non-hydrostatic version is used.
 To solve the advection, the characteristics
 are used for both velocities and turbulent variable (scheme 1).
+
 GMRES is used for solving the propagation and diffusion of velocities (option 7).
-Accuracies for every solving of linear system are set to the default value 10$^{-8}$
-except for the turbulent variable for which it is set to 10$^{-10}$.
-No preconditioning for the diffusion for velocities step is used.
+Accuracies are set to different values for every solving of linear system:
+\begin{itemize}
+\item 10$^{-8}$ for the diffusion of velocities (default value),
+\item 10$^{-15}$ for propagation (only 2 iterations are needed),
+\item 10$^{-9}$ for PPE (less than 10 iterations are needed),
+\item 10$^{-10}$ for the diffusion of the turbulent variable
+(keyword \telkey{ACCURACY FOR DIFFUSION OF K-EPSILON}).
+\end{itemize}
+%No preconditioning for the diffusion for velocities step is used.
+%No clear and significant differences with default = diagonal = 2)
+Preconditioning = 34 (= 2 $\times$ 17) is used for the diffusion of the
+turbulent variable to accelerate the solving
+(keyword \telkey{PRECONDITIONING FOR DIFFUSION OF K-EPSILON}).
+
 The implicitation coefficients for depth and diffusion are both equal to 0.51
 to be the more accurate.
+\\
+
+Mass conservation is improved (up to machine precision) by using default value
+for the keyword \telkey{TREATMENT OF NEGATIVE DEPTHS} (= 2), instead of the old
+default value = 1 (smoothings) for this example (until release 9.0).
 
 \subsection{Physical parameters}
 
@@ -74,6 +92,7 @@ the computation.
   \label{t3d:bendrans:FreeSurf}
 \end{figure}
 
+\newpage
 Figure \ref{t3d:bendrans:Velo} shows the magnitude of velocity at the end of the
 computation.
 The flow accelerates when turning in the bend and a detachment appears

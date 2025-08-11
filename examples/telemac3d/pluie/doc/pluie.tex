@@ -53,7 +53,9 @@ regularly spaced on the vertical, to form prism elements.
 The time step is 1~s for a simulated period of 3~s.
 
 \bigskip
-This case is computed with the hydrostatic pressure assumption.
+This case is computed with the non-hydrostatic version.
+%Quite strange behaviour for W velocity component with hydrostratic assumption
+%oscillation between positive and negative value every other vertical plane
 The method of characteristics scheme
 is used for the velocities (scheme 1) to solve the advection and
 a direct solver (scheme 8) is used for propagation.
@@ -97,8 +99,9 @@ presented in Figure \ref{t3d:pluie:fig:sal_final}.
  \caption{Salinity profile on the vertical at the last time step.}
  \label{t3d:pluie:fig:sal_final}
 \end{figure}
-%\section{Conclusion}
 
-\bigskip
-Therefore, \telemac{3D} is capable of simulating the supply of water on the free
+\section{Conclusion}
+
+%\bigskip
+\telemac{3D} is capable of simulating the supply of water on the free
 surface due to the rain.

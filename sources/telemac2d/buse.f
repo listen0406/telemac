@@ -11,7 +11,7 @@
      & NPTSCE,NPOIN2,KSCE)
 !
 !***********************************************************************
-! TELEMAC2D   V8P4
+! TELEMAC2D   V9P0
 !***********************************************************************
 !
 !Brief    TREATS CULVERTS/TUBES (OR BRIDGES) IN CHARGE
@@ -110,7 +110,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
+      USE INTERFACE_PARALLEL, ONLY : P_MAX_ARRAY, P_MIN_ARRAY
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -150,6 +150,10 @@
       DOUBLE PRECISION RD1,RD2,RD
       DOUBLE PRECISION FRIC,LONG,HAST,RAYON,TRASH,RADI1,RADI2
       DOUBLE PRECISION CORR56,CORRV5,VALVE,CORR5,CIR
+      DOUBLE PRECISION L_TMP(4),G_TMP_MIN(4)
+      DOUBLE PRECISION G_TMP_MAX(4)
+      DOUBLE PRECISION, ALLOCATABLE :: L_TMP2(:), G_TMP_MIN2(:),
+     &             G_TMP_MAX2(:)
 !
       DOUBLE PRECISION PI
       DOUBLE PRECISION TWOTHIRDS,FOURTHIRDS
@@ -193,10 +197,16 @@
         ENDIF
 !       CASE WHERE ONE OF THE ENDS IS NOT IN THE SUB-DOMAIN
         IF(NCSIZE.GT.1) THEN
-          S1=P_MAX(S1)+P_MIN(S1)
-          S2=P_MAX(S2)+P_MIN(S2)
-          QMAX1=P_MAX(QMAX1)+P_MIN(QMAX1)
-          QMAX2=P_MAX(QMAX2)+P_MIN(QMAX2)
+          L_TMP(1) = S1
+          L_TMP(2) = S2
+          L_TMP(3) = QMAX1
+          L_TMP(4) = QMAX2
+          CALL P_MIN_ARRAY(L_TMP, 4, G_TMP_MIN)
+          CALL P_MAX_ARRAY(L_TMP, 4, G_TMP_MAX)
+          S1=G_TMP_MAX(1)+G_TMP_MIN(1)
+          S2=G_TMP_MAX(2)+G_TMP_MIN(2)
+          QMAX1=G_TMP_MAX(3)+G_TMP_MIN(3)
+          QMAX2=G_TMP_MAX(4)+G_TMP_MIN(4)
         ENDIF
 !
 !       COEFFICIENTS FOR COMPUTATION OF PRESSURE LOSS
@@ -621,8 +631,12 @@
             VBUS(1,N) = 0.D0
           ENDIF
           IF(NCSIZE.GT.1) THEN
-            UBUS(1,N) = P_MAX(UBUS(1,N))+P_MIN(UBUS(1,N))
-            VBUS(1,N) = P_MAX(VBUS(1,N))+P_MIN(VBUS(1,N))
+            L_TMP(1) = UBUS(1,N)
+            L_TMP(2) = VBUS(1,N)
+            CALL P_MIN_ARRAY(L_TMP(1:2), 2, G_TMP_MIN(1:2))
+            CALL P_MAX_ARRAY(L_TMP(1:2), 2, G_TMP_MAX(1:2))
+            UBUS(1,N) = G_TMP_MAX(1)+G_TMP_MIN(1)
+            VBUS(1,N) = G_TMP_MAX(2)+G_TMP_MIN(2)
           ENDIF
         ELSEIF(DBUS(N).LT.0.D0) THEN
           UBUS(1,N) = (COS(D1)*DBUS(N)/SECBUS(N)) * COS(ANGBUS(N,1))
@@ -640,8 +654,12 @@
             VBUS(2,N) = 0.D0
           ENDIF
           IF(NCSIZE.GT.1) THEN
-            UBUS(2,N) = P_MAX(UBUS(2,N))+P_MIN(UBUS(2,N))
-            VBUS(2,N) = P_MAX(VBUS(2,N))+P_MIN(VBUS(2,N))
+            L_TMP(1) = UBUS(2,N)
+            L_TMP(2) = VBUS(2,N)
+            CALL P_MIN_ARRAY(L_TMP(1:2), 2, G_TMP_MIN(1:2))
+            CALL P_MAX_ARRAY(L_TMP(1:2), 2, G_TMP_MAX(1:2))
+            UBUS(2,N) = G_TMP_MAX(1)+G_TMP_MIN(1)
+            VBUS(2,N) = G_TMP_MAX(2)+G_TMP_MIN(2)
           ENDIF
         ELSEIF(DBUS(N).EQ.0.D0) THEN
           UBUS(1,N) = 0.D0
@@ -649,10 +667,16 @@
           UBUS(2,N) = 0.D0
           VBUS(2,N) = 0.D0
           IF(NCSIZE.GT.1) THEN
-            UBUS(1,N) = P_MAX(UBUS(1,N))+P_MIN(UBUS(1,N))
-            VBUS(1,N) = P_MAX(VBUS(1,N))+P_MIN(VBUS(1,N))
-            UBUS(2,N) = P_MAX(UBUS(2,N))+P_MIN(UBUS(2,N))
-            VBUS(2,N) = P_MAX(VBUS(2,N))+P_MIN(VBUS(2,N))
+            L_TMP(1) = UBUS(1,N)
+            L_TMP(2) = VBUS(1,N)
+            L_TMP(3) = UBUS(2,N)
+            L_TMP(4) = VBUS(2,N)
+            CALL P_MIN_ARRAY(L_TMP, 4, G_TMP_MIN)
+            CALL P_MAX_ARRAY(L_TMP, 4, G_TMP_MAX)
+            UBUS(1,N) = G_TMP_MAX(1)+G_TMP_MIN(1)
+            VBUS(1,N) = G_TMP_MAX(2)+G_TMP_MIN(2)
+            UBUS(2,N) = G_TMP_MAX(3)+G_TMP_MIN(3)
+            VBUS(2,N) = G_TMP_MAX(4)+G_TMP_MIN(4)
           ENDIF
         ENDIF
 !
@@ -695,15 +719,29 @@
                 TBUS%ADR(ITRAC)%P%R(NBUSE+N) = 0.D0
               ENDIF
             ENDIF
-            IF(NCSIZE.GT.1) THEN
-              TBUS%ADR(ITRAC)%P%R(NBUSE+N)=
-     &          P_MAX(TBUS%ADR(ITRAC)%P%R(NBUSE+N))
-     &         +P_MIN(TBUS%ADR(ITRAC)%P%R(NBUSE+N))
-              TBUS%ADR(ITRAC)%P%R(N)      =
-     &          P_MAX(TBUS%ADR(ITRAC)%P%R(N))
-     &         +P_MIN(TBUS%ADR(ITRAC)%P%R(N))
-            ENDIF
           ENDDO
+          IF(NCSIZE.GT.1) THEN
+            ALLOCATE(L_TMP2(NTRAC*2))
+            ALLOCATE(G_TMP_MIN2(NTRAC*2))
+            ALLOCATE(G_TMP_MAX2(NTRAC*2))
+            DO ITRAC=1,NTRAC
+              L_TMP2(ITRAC) = TBUS%ADR(ITRAC)%P%R(NBUSE+N)
+              L_TMP2(ITRAC+NTRAC) = TBUS%ADR(ITRAC)%P%R(N)
+            ENDDO
+            CALL P_MIN_ARRAY(L_TMP2, NTRAC*2, G_TMP_MIN2)
+            CALL P_MAX_ARRAY(L_TMP2, NTRAC*2, G_TMP_MAX2)
+            DO ITRAC=1,NTRAC
+              TBUS%ADR(ITRAC)%P%R(NBUSE+N) =
+     &          G_TMP_MIN2(ITRAC) +
+     &          G_TMP_MAX2(ITRAC)
+              TBUS%ADR(ITRAC)%P%R(N) =
+     &           G_TMP_MIN2(ITRAC+NTRAC) +
+     &           G_TMP_MAX2(ITRAC+NTRAC)
+            ENDDO
+            DEALLOCATE(L_TMP2)
+            DEALLOCATE(G_TMP_MIN2)
+            DEALLOCATE(G_TMP_MAX2)
+          ENDIF
         ENDIF
 !
 !  END OF THE LOOP OVER THE CULVERTS

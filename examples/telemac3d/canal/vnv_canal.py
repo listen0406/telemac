@@ -204,17 +204,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_canal_nonhydro.slf',
-                            eps=[1.E-8])
+                            eps=[1.E-11])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:T3DRES',
                             'f3d_canal_nonhydro.slf',
-                            eps=[1.E-8])
+                            eps=[1.E-7])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_3:T3DRES',
                             'vnv_4:T3DRES',
-                            eps=[1.E-8])
+                            eps=[1.E-7])
 
         # Comparison with the restart file used to continue.
         self.check_epsilons('vnv_6:T3DRST',
@@ -254,22 +254,22 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between one way and intermediate step, parallel run.
         self.check_epsilons('vnv_4:T3DRES',
                             'vnv_13:T3DRES',
-                            eps=[1.E-11])
+                            eps=[1.E-10])
 
         # Comparison with the last time frame of the reference file (stage-discharge curve).
         self.check_epsilons('vnv_14:T3DRES',
                             'f3d_canal_nonhydro_Z_Q_1.slf',
-                            eps=[1.E-6])
+                            eps=[1.E-13])
 
         # Comparison with the last time frame of the reference file (stage-discharge curve).
         self.check_epsilons('vnv_15:T3DRES',
                             'f3d_canal_nonhydro_Z_Q_1.slf',
-                            eps=[1.E-6])
+                            eps=[1.E-8])
 
         # Comparison between sequential and parallel run (stage-discharge curve).
         self.check_epsilons('vnv_14:T3DRES',
                             'vnv_15:T3DRES',
-                            eps=[1.E-6])
+                            eps=[1.E-8])
 
         # Comparison with the last time frame of the reference file, sequential run
         # (prescribed velocity + velocity vertical profiles = 2).

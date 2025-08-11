@@ -19,17 +19,6 @@
 !+        04/12/2006
 !+        V5P5
 !+
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        23/10/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        23/06/2012
-!+        V6P2
-!+   Modification for V6P2
-!
 !history  J-M HERVOUET (EDF R&D, LNHE)
 !+        19/03/2013
 !+        V6P3

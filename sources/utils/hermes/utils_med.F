@@ -2250,7 +2250,6 @@
 !
 #if defined (HAVE_MED)
       INTEGER :: MY_ID
-      INTEGER(KIND=KMED_INT) :: TYPE_ELEM_MED
 !
 !-----------------------------------------------------------------------
 !
@@ -2259,15 +2258,6 @@
       IF(IERR.NE.0) THEN
         ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
      &       'GET_BND_NELEM_MED:GET_OBJ'
-        RETURN
-      ENDIF
-!
-!     CONVERTS TYPE OF ELEMENTS
-      CALL CONVERT_ELEM_TYPE(TYPE_ELEM, TYPE_ELEM_MED, IERR)
-      IF(IERR.NE.0) THEN
-        ERROR_MESSAGE = 'ERROR IN '//
-     &       TRIM(MY_OBJ_TAB(MY_ID)%FILE_NAME)//': '//
-     &       'GET_BND_NELEM_MED:CONVERT_ELEM_TYPE'
         RETURN
       ENDIF
 !
@@ -2924,7 +2914,7 @@
           ENDIF
         ENDDO
 
-        ! IF we have a partitionned file groups are on points
+        ! IF we have a partitioned file groups are on points
         ! otherwise they are on elements
         IF(NPTIR.NE.0) THEN
           ALLOCATE(FAMILY(NPTFR),STAT=IERR)
@@ -3783,7 +3773,7 @@
         RETURN
       ENDIF
 !
-!     IF PARTITIONNED FILE
+!     IF PARTITIONED FILE
       IF(NPTIR.NE.0) THEN
 !
 !       WRITES THE GLOBAL NUMBERING
@@ -4074,7 +4064,7 @@
         RETURN
       ENDIF
 
-      ! Only writing grp info if not in a partitionned file
+      ! Only writing grp info if not in a partitioned file
       IF(NPTIR.EQ.0) THEN
         ! Transfering group values from SRC_ID
         MY_OBJ_TAB(MY_ID_DST)%NBND_GRP =
@@ -4296,13 +4286,13 @@
           TMP(I) = FAM_NUM_DEST(I)
         ENDDO
         KNELEBD_DEST = NELEBD_DEST
-        ! WRITTING FAMILY NUMBER FOR BOUNDARY ELEMENT
+        ! WRITING FAMILY NUMBER FOR BOUNDARY ELEMENT
         CALL MMHFNW(DEST_FID,MNAME2,KMED_NO_DT,KMED_NO_IT,KMED_CELL,
      &              TYPE_ELEM_MED,KNELEBD_DEST,TMP,KIERR)
         IERR = INT(KIERR)
         DEALLOCATE(TMP)
 #else
-        ! Writting family number for boundary element
+        ! Writing family number for boundary element
         CALL MMHFNW(DEST_FID,MNAME2,KMED_NO_DT,KMED_NO_IT,KMED_CELL,
      &              TYPE_ELEM_MED,NELEBD_DEST,FAM_NUM_DEST,IERR)
 #endif
@@ -4360,7 +4350,7 @@
         DO I=1,NPOIN_DEST
           FAM_NUM_DEST(I) = FAM_NUM(KNOLG(I))
         ENDDO
-        ! Writting family number for point
+        ! Writing family number for point
 #if defined (HAVE_MED64)
         ALLOCATE(TMP(NPOIN_DEST))
         DO I=1,NPOIN_DEST
@@ -5319,7 +5309,7 @@
      &         'ALLOCATING IDENTIFY_BND_ELMT:IS_BND'
           RETURN
         ENDIF
-
+!
         IF(NELEM.NE.0) THEN
 !
 !         READ THE FAMILY NUMBER FOR EACH ELEMENT
@@ -5438,20 +5428,27 @@
           ENDDO
           DEALLOCATE(GRP_NAME)
         ENDDO
+!
         IF(NELEM.NE.0) THEN
-          ! Looping on all element and checking if their family is in
-          ! bnd_fam
-          DO I=1,NELEM
-            MY_OBJ_TAB(MY_ID)%IS_BND(I) = .FALSE.
-            DO IFAM=1,NB_FAMILY
-              IF(NUM_FAMILY(I).EQ.
-     &           MY_OBJ_TAB(MY_ID)%BND_FAM(INT(IFAM),1)) THEN
-                MY_OBJ_TAB(MY_ID)%IS_BND(I) =
-     &                MY_OBJ_TAB(MY_ID)%BND_FAM(INT(IFAM),2).NE.0
-                EXIT
-              ENDIF
+          IF(MY_OBJ_TAB(MY_ID)%NBND_GRP.NE.0) THEN
+            ! Looping on all element and checking if their family is in
+            ! bnd_fam
+            MY_OBJ_TAB(MY_ID)%IS_BND(:) = .FALSE.
+            DO I=1,NELEM
+              DO IFAM=1,NB_FAMILY
+                IF(NUM_FAMILY(I).EQ.
+     &             MY_OBJ_TAB(MY_ID)%BND_FAM(INT(IFAM),1)) THEN
+                  MY_OBJ_TAB(MY_ID)%IS_BND(I) =
+     &              MY_OBJ_TAB(MY_ID)%BND_FAM(INT(IFAM),2).NE.0
+                  EXIT
+                ENDIF
+              ENDDO
             ENDDO
-          ENDDO
+          ELSE
+            ! No boundary conditions file has been provided, all
+            ! boundary elements are presumed valid
+            MY_OBJ_TAB(MY_ID)%IS_BND(:) = .TRUE.
+          ENDIF
           DEALLOCATE(NUM_FAMILY)
         ENDIF
       ENDIF

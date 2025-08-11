@@ -61,8 +61,8 @@
 !| DATE           |-->| 3 INTEGERS (YEAR, MONTH, DAY)
 !| TIME           |-->| 3 INTEGERS (HOUR, MINUTE, SECOND)
 !| PARALL         !-->! If True the file we are writing is a
-!|                |   | partitionned file
-!| NPTIR          !-->! Number of interfaces (only for partitionned file)
+!|                |   | partitioned file
+!| NPTIR          !-->! Number of interfaces (only for a partitioned file)
 !| NGEO           |-->| ID of the geometry file if given group
 !|                |   | informations are tranfered from it to nfile
 !| GEOFORMAT      |-->| Format of the geometry file

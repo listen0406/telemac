@@ -1,7 +1,7 @@
 &DYN
-/ INTEGER INDEX USED: 1-52 OUT OF  52
-/ REAL INDEX USED: 1-98 OUT OF  98
-/ LOGICAL INDEX USED: 1-2,5-24,97 OUT OF  23
+/ INTEGER INDEX USED: 1-58 OUT OF  58
+/ REAL INDEX USED: 1-100 OUT OF 100
+/ LOGICAL INDEX USED: 1-2,5-25,97 OUT OF  24
 / STRING INDEX USED: 1-15,17-17,23-32,34-36,39-47,50-51,100-101 OUT OF  42
 /
 /---SYSTEME-TELEMAC------------------------------TOMAWAC-------------
@@ -448,6 +448,65 @@ FOR THE SOURCE TERMS
 TIME STEP
 \end{CommentBlock}'
 
+NOM = 'NOMBRE DE SOUS-ITERATIONS POUR LES PROCESSUS DE PETITE ECHELLE'
+NOM1 = 'NUMBER OF ITERATIONS FOR SMALL SCALE PROCESSES'
+TYPE = INTEGER
+INDEX = 55
+MNEMO = 'NSPROP'
+TAILLE= 1
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE =
+'TERMES SOURCES';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'SOURCE TERMS';'NUMERICAL PARAMETERS'
+NIVEAU = 1
+AIDE = '
+Nombre de sous-iterations pour le calcul des
+contributions des termes sources. Le pas de temps considere
+pour les termesadvection.
+**Mots-cles associes :**
+PAS DE TEMPS'
+AIDE1 = '
+Number of sub-iterations for the computation of small scale processes.
+These are triads, refraction and depth-induced breaking.
+is the ratio between the TIME STEP and the NUMBER OF SUB-ITERATIONS
+FOR SMALL SCALE PROCESSES
+\\
+ \begin{CommentBlock}{Related keywords}
+TIME STEP
+\end{CommentBlock}'
+
+NOM = 'NOMBRE DE SOUS-ITERATIONS POUR ADVECTION'
+NOM1 = 'NUMBER OF ITERATIONS FOR ADVECTION'
+TYPE = INTEGER
+INDEX = 54
+MNEMO = 'NSADV'
+TAILLE= 1
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE =
+'TERMES SOURCES';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'SOURCE TERMS';'NUMERICAL PARAMETERS'
+NIVEAU = 1
+AIDE = '
+Nombre de sous-iterations pour le calcul des termes d advection.
+Ces sous iterations sont iterees avec les iterations pour les
+processus de petite echelle.
+**Mots-cles associes :**
+PAS DE TEMPS'
+AIDE1 = '
+Number of sub-iterations for the computation of the advection.
+Only inplemented for streamlines.
+These sub-iterations are iterated with the iterations for 
+small scale processes
+\\
+ \begin{CommentBlock}{Related keywords}
+TIME STEP
+\end{CommentBlock}'
+
+
 NOM = 'TYPE DE SPECTRE DIRECTIONNEL INITIAL'
 NOM1 = 'TYPE OF INITIAL DIRECTIONAL SPECTRUM'
 TYPE = INTEGER
@@ -530,10 +589,12 @@ DEFAUT = 0
 DEFAUT1 = 0
 CHOIX = '0="Pas de wave-blocking"';
 '1="Limitation du spectre par une forme de Phillips"';
-'2="Dissipation selon Van der Westhuysen(2012)"'
+'2="Dissipation selon Van der Westhuysen(2012)"';
+'20="Dissipation linearisee selon Van der Westhuysen(2012)"'
 CHOIX1 = '0="No wave-blocking"';
 '1="Spectrum limitation by a Phillips shape"';
-'2="Dissipation in accordance with Van der Westhuysen(2012)"'
+'2="Dissipation in accordance with Van der Westhuysen(2012)"';
+'20="Linearized dissipation as in Van der Westhuysen(2012)"'
 RUBRIQUE =
 'TERMES SOURCES';'COURANT FORT'
 RUBRIQUE1 =
@@ -545,6 +606,8 @@ Si sa valeur est 1, une limitation est imposee au spectre,
 en utilisant une forme d equilibre de Phillips (1977).
 Si sa valeur est 2, on utilise le terme de dissipation propose
 par Van der Westhuysen (2012).
+Si sa valeur est 20, on utilise le terme de dissipation propose
+par Van der Westhuysen (2012).
 **Mots-cles associes :**
 COEFFICIENT DE DISSIPATION PAR FORT COURANT'
 AIDE1 = 'When wave-blocking effects are present (wave stopped by
@@ -552,6 +615,8 @@ a strong opposing current), two options are possible.
 If its value is 1, an upper limit is imposed to the spectrum,
 using a Phillips (1977) shape.
 If its value is 2, a dissipative term is added, following
+Van der Westhuysen (2012).
+If its value is 20, a linearised dissipative term is added, following
 Van der Westhuysen (2012).
 \\
  \begin{CommentBlock}{Related keywords}
@@ -616,12 +681,14 @@ CHOIX = '0="Pas de deferlement"';
 '1="Dissipation selon Battjes et Janssen (1978)"';
 '2="Dissipation selon Thornton et Guza (1983)"';
 '3="Dissipation selon Roelvink (1993)"';
-'4="Dissipation selon Izumiya et Horikawa (1984)"'
+'4="Dissipation selon Izumiya et Horikawa (1984)"';
+'10="Dissipation implicite selon Battjes et Janssen (1978)"'
 CHOIX1 = '0="No breaking"';
 '1="Dissipation in accordance with Battjes et Janssen (1978)"';
 '2="Dissipation in accordance with Thornton et Guza (1983)"';
 '3="Dissipation in accordance with Roelvink (1993)"';
-'4="Dissipation in accordance with Izumiya et Horikawa (1984)"'
+'4="Dissipation in accordance with Izumiya et Horikawa (1984)"';
+'10="Implicit dissipation in accordance with Battjes et Janssen (1978)"'
 RUBRIQUE =
 'TERMES SOURCES';'DEFERLEMENT'
 RUBRIQUE1 =
@@ -634,6 +701,7 @@ par deferlement du a la bathymetrie :
  2 : Modele de Thornton et Guza  (1983).
  3 : Modele de Roelvink (1993).
  4 : Modele de Izumiya et Horikawa (1984).
+10 : Modele de Battjes et Janssen (1978).
 **Mots-cles associes :**
 NOMBRE DE SOUS-PAS DE TEMPS POUR LE DEFERLEMENT
 DEFERLEMENT 1 (BJ) MODE DE CALCUL DE QB
@@ -663,6 +731,7 @@ breaking dissipation source term :
 \item 2 : Thornton and Guza model (1983).
 \item 3 : Roelvink model (1993).
 \item 4 : Izumiya and Horikawa model (1984).
+\item 10 : Implicit Battjes and Janssen model (1978).
 \end{itemize}
  \begin{CommentBlock}{Related keywords}
 NUMBER OF BREAKING TIME STEPS\\
@@ -1180,6 +1249,56 @@ NIVEAU = 0
 AIDE = 'Nombre de sous pas de temps pour l energie de rouleau'
 AIDE1 = 'Number of time steps for surface rollers.'
 
+NOM = 'NOMBRE DE SOUS-ITERATIONS POUR TRIADS'
+NOM1 = 'NUMBER OF ITERATIONS FOR TRIADS'
+TYPE = INTEGER
+INDEX = 56
+MNEMO = 'NSTRI'
+TAILLE= 1
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE =
+'TERMES SOURCES';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'SOURCE TERMS';'NUMERICAL PARAMETERS'
+NIVEAU = 1
+AIDE = '
+Nombre de sous-iterations pour le calcul des
+interactions non-lineaires des triplets.
+**Mots-cles associes :**
+PAS DE TEMPS'
+AIDE1 = '
+Number of sub-iterations for the computation of triads
+\\
+ \begin{CommentBlock}{Related keywords}
+TIME STEP
+\end{CommentBlock}'
+
+NOM = 'NOMBRE DE SOUS-ITERATIONS POUR INTERACTION VAGUE COURANT'
+NOM1 = 'NUMBER OF ITERATIONS FOR WAVE CURRENT INTERACTION'
+TYPE = INTEGER
+INDEX = 53
+MNEMO = 'NSCUR'
+TAILLE= 1
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE =
+'TERMES SOURCES';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'SOURCE TERMS';'NUMERICAL PARAMETERS'
+NIVEAU = 1
+AIDE = '
+Nombre de sous-iterations pour le calcul des
+de l interaction vague courant.
+**Mots-cles associes :**
+PAS DE TEMPS'
+AIDE1 = '
+Number of sub-iterations for the computation of wave current interaction
+\\
+ \begin{CommentBlock}{Related keywords}
+TIME STEP
+\end{CommentBlock}'
+
 NOM = 'LIMITEUR DE CROISSANCE'
 NOM1 = 'WAVE GROWTH LIMITER'
 TYPE = INTEGER
@@ -1269,10 +1388,12 @@ DEFAUT = 0
 DEFAUT1 = 0
 CHOIX = '0="Pas de transfert"';
 '1="modele LTA (Eldeberky, 1995)"';
-'2="modele SPB (Becq, 1998)"'
+'2="modele SPB (Becq, 1998)"';
+'10="modele LTA linearisee (Eldeberky, 1995)"'
 CHOIX1 = '0="no triad interactions"';
 '1="LTA model (Eldeberky, 1995)"';
-'2="SPB model (Becq, 1998)"'
+'2="SPB model (Becq, 1998)"';
+'10="linearised LTA model (Eldeberky, 1995)"'
 RUBRIQUE =
 'TERMES SOURCES';'TRANSFERTS DE TRIPLET'
 RUBRIQUE1 =
@@ -1295,6 +1416,7 @@ AIDE1 = 'Selection of the triad interaction model:
 \item 0 : no triad interactions
 \item 1 : LTA model (Eldeberky, 1996)
 \item 2 : SPB model (Becq, 1998)
+\item 10 : linearised version of LTA model (Eldeberky, 1996)
 \end{itemize}
  \begin{CommentBlock}{Related keywords}
 TRIADS 1 (LTA) COEFFICIENT ALPHA\\
@@ -1895,6 +2017,64 @@ NIVEAU = 0
 AIDE = 'Parametre Beta\_2 pour le calcul de la dissipation par rouleau'
 AIDE1 = 'Beta\_2 parameter to influence the
 dissipation of surface rollers '
+
+NOM = 'LIMITEUR POUR LA VITESSE DE REFRACTION'
+NOM1 = 'LIMITER FOR REFRACTION VELOCITY'
+TYPE = ENTIER
+INDEX = 57
+MNEMO = 'LIMIT\_REF\_VEL'
+TAILLE= 0
+CONTROLE = 0;1
+DEFAUT = 0
+DEFAUT1 = 0
+CHOIX = '0="pas de limiteur"';
+        '1="seulement pour theta"';
+        '2="seulement pour f"';
+        '3="f et theta"'
+CHOIX1 = '0="off"';
+        '1="only for theta"';
+        '2="only for f"';
+        '3="f and theta"'
+RUBRIQUE = 'PARAMETRES GENERAUX';'DIVERS'
+RUBRIQUE1 = 'GENERAL PARAMETERS';'MISCELLANEOUS'
+NIVEAU = 0
+AIDE = 'Limiteur applique a la vitesse de propagation spectrale 
+(Dietrich et. al. 2012) '
+AIDE1 = 'Limiter applied to spectral propagation velocity
+ (Dietrich et. al. 2012) '
+
+NOM = 'LIMITEUR ALPHA POUR LA DIRECTION'
+NOM1 = 'ALPHA LIMITER FOR DIRECTION'
+TYPE = REAL
+INDEX = 99
+MNEMO = 'ALPHA\_THETA'
+TAILLE= 1
+DEFAUT = 0.9D0
+DEFAUT1 = 0.9D0
+RUBRIQUE = 'PARAMETRES GENERAUX';'DIVERS'
+RUBRIQUE1 = 'GENERAL PARAMETERS';'MISCELLANEOUS'
+NIVEAU = 0
+AIDE = 'Parametre de limitation de vitesse de refraction
+selon la direction (Dietrich et. al. 2012) '
+AIDE1 = 'Limiting parameter for refraction velocity 
+(Dietrich et. al. 2012) '
+
+NOM = 'LIMITEUR ALPHA POUR LA FREQUENCE'
+NOM1 = 'ALPHA LIMITER FOR FREQUENCY'
+TYPE = REAL
+INDEX = 100
+MNEMO = 'ALPHA\_F'
+TAILLE= 1
+DEFAUT = 0.9D0
+DEFAUT1 = 0.9D0
+RUBRIQUE = 'PARAMETRES GENERAUX';'DIVERS'
+RUBRIQUE1 = 'GENERAL PARAMETERS';'MISCELLANEOUS'
+NIVEAU = 0
+AIDE = 'Parametre de limitation de vitesse de refraction
+selon la frequence (Dietrich et. al. 2012) '
+AIDE1 = 'Limiting parameter for frequency shifting velocity 
+(Dietrich et. al. 2012) '
+
 
 NOM = 'PAS DE TEMPS'
 NOM1 = 'TIME STEP'
@@ -4283,6 +4463,7 @@ DEFAUT1 = 'HM0;DMOY'
 CHOIX = 'M0="variance totale  (m2)"';
 'HM0="Hauteur significative spectrale  (m)"';
 'DMOY="Direction moyenne de houle  (deg)"';
+'DPIC="Direction de pic de houle  (deg)"';
 'SPD="Etalement directionnel moyen  (deg)"';
 'ZF="Cote du fond  (m)"';
 'WD="Hauteur d eau  (m)"';
@@ -4322,6 +4503,7 @@ CHOIX = 'M0="variance totale  (m2)"';
 CHOIX1 = 'M0="Total variance  (m2)"';
 'HM0="Spectral significant wave height  (m)"';
 'DMOY="Mean wave direction  (deg)"';
+'DPIC="Peak wave direction  (deg)"';
 'SPD="Mean directional spreading  (deg)"';
 'ZF="Sea bottom level  (m)"';
 'WD="Water depth  (m)"';
@@ -4374,6 +4556,7 @@ le FICHIER DES RESULTATS 2D. Les variables disponibles sont :
 M0   : variance totale
 HM0  : Hauteur significative spectrale
 DMOY : Direction moyenne de houle
+DPIC : Direction de pic de houle
 SPD  : Etalement directionnel moyen
 ZF   : Cote du fond
 WD   : Hauteur d''eau
@@ -4420,6 +4603,7 @@ RESULTS FILE. The available variables are as follows
 \item M0   : Total variance
 \item HM0  : Spectral significant wave height
 \item DMOY : Mean wave direction
+\item DPIC : Peak wave direction
 \item SPD  : Mean directional spreading
 \item ZF   : Sea bottom level
 \item WD   : Water depth
@@ -5507,6 +5691,21 @@ AIDE1 = 'PARTITIONING TOOL SELECTION
 \item 4 : PTSCOTCH
 \end{itemize} '
 
+NOM = 'STOCKAGE DISTANT DES CHARACTERISTICS'
+NOM1 = 'REMOTE STORAGE OF CHARACTERISTICS'
+TYPE = LOGICAL
+INDEX = 25
+MNEMO = 'UPDATE\_CHAR'
+TAILLE= 1
+DEFAUT = .FALSE.
+DEFAUT1 = .FALSE.
+RUBRIQUE = 'ADVECTION'
+RUBRIQUE1 = 'ADVECTION'
+NIVEAU = 1
+AIDE = 'Stocke les poids pour le calcul des
+characteristiques a distance (utile en cas de sous iterations)'
+AIDE1 = 'Store weights of streamlines remotely'
+
 NOM = 'PRISE EN COMPTE DES TERMES SOURCES'
 NOM1 = 'CONSIDERATION OF SOURCE TERMS'
 TYPE = LOGICAL
@@ -5915,7 +6114,7 @@ RUBRIQUE =
 RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
 NIVEAU = 1
-AIDE = 'Fichier texte au format DAT de Salome avec les coordonnées
+AIDE = 'Fichier texte au format DAT de Salome avec les coordonnees
 des spectres a ecrire.'
 AIDE1 = 'Text file following the DAT format of Salome with the
 coordinates of the spectra to output.'
@@ -5934,7 +6133,7 @@ RUBRIQUE =
 RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'INPUT';'BOUNDARY CONDITION FILE'
 NIVEAU = 1
-AIDE = 'Fichier texte au format DAT de Salome avec les coordonnées
+AIDE = 'Fichier texte au format DAT de Salome avec les coordonnees
 des spectres qui vont etre impose en conditions limites.'
 AIDE1 = 'Text file following the DAT format of Salome with the
 coordinates of the spectra that will be imposed on the boundary.
@@ -6104,7 +6303,34 @@ AIDE1 =
 \item SERAFIND: classical double precision format in \tel,
 \item MED     : MED double precision format based on HDF5.
 \end{itemize}'
-
+/
+NOM = 'METHODE D''INTERPOLATION DES SERIES TEMPORELLES'
+NOM1 = 'INTERPOLATION METHOD FOR TIME SERIES'
+TYPE = INTEGER
+INDEX = 58
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'INTERPM'
+CHOIX =
+'0="Plus proche voisin"';
+'1="Interpolation lineaire"'
+CHOIX1 =
+'0="Nearest neighbor search"';
+'1="Linear interpolation"'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 0
+AIDE =
+'Methode d''interpolation utilisee pour extraire les series temporelles
+aux coordonnees renseignees dans le
+\telkey{FICHIER DE COORDONNEES DES SERIES TEMPORELLES}.'
+AIDE1 =
+'Interpolation method used for the time series extraction at the
+locations provided in the \telkey{TIME SERIES COORDINATES FILE}.'
+/
 NOM = 'UNITE DE TEMPS DU FICHIER DES SPECTRES IMPOSES'
 NOM1 = 'TIME UNIT OF IMPOSED SPECTRA FILE'
 TYPE = REAL
@@ -6183,7 +6409,7 @@ DEFAUT1 = .FALSE.
 NIVEAU = 1
 RUBRIQUE = 'INTERNAL'
 RUBRIQUE1 = 'INTERNAL'
-AIDE = 'Indique si on tient compte de la condition à la limite
+AIDE = 'Indique si on tient compte de la condition a la limite
 avant ou apres le pas de temps'
 AIDE1 = 'Indicates whether boundary condition is taken into account
 before or after time step'
@@ -6216,13 +6442,12 @@ RUBRIQUE = 'INTERNAL'
 RUBRIQUE1 = 'INTERNAL'
 NIVEAU = 0
 AIDE =
-'Avec cette option partel ne genereras non plus un fichier (GEO/CLI/PAR)
-par processeur mais une concaténation de ceux-ci, ainsi qu''un fichier
-d''index associé. Ainsi plutot que d''avoir 3P fichiers, il n''y en a
+'Avec cette option partel ne genereras plus un fichier (GEO/CLI/PAR)
+par processeur mais une concatenation de ceux-ci, ainsi qu''un fichier
+d''index associe. Ainsi plutot que d''avoir 3P fichiers, il n''y en a
 plus que 6.'
 AIDE1 =
 'With this option partel no more generates a file (GEO/CLI/PAR) per
 process but a single concatenate file of them, associated to an index
 file. Then instead of having partel generating 3P files, it only
 generates 6 files.'
-

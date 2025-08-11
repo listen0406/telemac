@@ -133,15 +133,21 @@ However, it is possible to provide the initial value for this by using
 the keyword \telkey{INITIAL VALUES OF TRACERS}.
 
 In order to use the continuation file, it is necessary to enter
-two keywords in the steering file:
-
-\begin{itemize}
-\item The keyword \telkey{COMPUTATION CONTINUED} must have the value YES
-(default value = NO),
-
-\item The keyword \telkey{PREVIOUS COMPUTATION FILE} must provide
+%two keywords in the steering file:
+the keyword \telkey{PREVIOUS COMPUTATION FILE} with
 the name of the file that will supply the initial state.
-\end{itemize}
+
+%\begin{itemize}
+%\item The keyword \telkey{COMPUTATION CONTINUED} must have the value YES
+%(default value = NO),
+%
+%\item The keyword \telkey{PREVIOUS COMPUTATION FILE} must provide
+%the name of the file that will supply the initial state.
+%\end{itemize}
+
+Since release 9.0, if this file is present in the steering file, the
+continuation step is automatically activated without setting the keyword
+\telkey{COMPUTATION CONTINUED} (which has been deleted).
 
 N.B.: the mesh for which the results are computed must be exactly the same
 as the one to be used in continuing the computation.
@@ -169,11 +175,19 @@ to improve the accuracy of calculations, using double precision format SERAFIN
 files (or MED format):
 
 \begin{itemize}
-\item In the first computation, the keyword \telkey{RESTART MODE} is set to
-YES (default = NO),
-which generates a specific file containing the full information at one or a
+%\item In the first computation, the keyword \telkey{RESTART MODE} is set to
+%YES (default = NO),
+%which generates a specific file containing the full information at one or a
+%few time step(s) of the simulation.
+%The name of this file is given by the keyword \telkey{RESTART FILE}.
+
+\item In the first computation, the name of the \telkey{RESTART FILE} is to be
+given.
+It then generates a specific file containing the full information at one or a
 few time step(s) of the simulation.
-The name of this file is given by the keyword \telkey{RESTART FILE}.
+Since release 9.0, if this file is present in the steering file, the writing
+of this file is automatically done without activating the keyword
+\telkey{RESTART MODE} (which has been deleted),
 
 \item In the second computation, this specific file must be used as
 \telkey{PREVIOUS COMPUTATION FILE} specifying the \telkey{PREVIOUS COMPUTATION
@@ -218,8 +232,9 @@ value set in the preceding calculation.
 See Chapter \ref{ch:gen:par:def:comp}).
 
 When resuming a computation, if wanting to find maximum elevation and its
-associated time or maximum velocity and its associated time (with MAXZ, TMXZ,
-MAXC, TMXV for \telkey{VARIABLES FOR GRAPHIC PRINTOUTS}), the user can set
+associated time, maximum velocity and its associated time, maximum water depth
+or maximum flowrate and its associated time (with MAXZ, TMXZ, MAXV, TMXV, MAXH,
+MAXQ, TMXQ for \telkey{VARIABLES FOR GRAPHIC PRINTOUTS}), the user can set
 the keyword \telkey{USE MAXIMUM VALUES FROM PREVIOUS COMPUTATION FILE} with
 2 options:
 \begin{itemize}

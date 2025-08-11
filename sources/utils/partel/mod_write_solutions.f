@@ -34,9 +34,9 @@
 !| TIMES          |<--| List of times in the file
 !| KNOLG          |<--| Local to global numbering
 !| DATE           |<--| Date of the file
-!| NELEM_P        |<--| Number of elements in partitionned file
-!| NPOIN_P        |<--| Number of points in partitionned file
-!| NPTFR_P        |<--| Number of boundary points in partitionned file
+!| NELEM_P        |<--| Number of elements in the partitioned file
+!| NPOIN_P        |<--| Number of points in the partitioned file
+!| NPTFR_P        |<--| Number of boundary points in the partitioned file
 !| UBOR           |<--| U velocity on boundary points
 !| HBOR           |<--| Heigh on boundary points
 !| TBOR           |<--| Tracer values on boundary points
@@ -64,7 +64,7 @@
 !| F              |<--| Coordinates
 !| VARIABLE       |<--| List of variable names
 !| TYP_BND_ELEM   |<--| Type of boundary elements
-!| NPTIR_P        |<--| Number of Interface points in partitionned file
+!| NPTIR_P        |<--| Number of Interface points in the partitioned file
 !| NAMEINP        |<--| Name of input file
 !| NAMECLI        |<--| Name of boundary file
 !| COLOR          |<--| Colour for each boundary point
@@ -172,7 +172,7 @@
 ! INSTEAD OF IRAND, KNOLG IS WRITTEN !!!
 ! I.E. THE TABLE PROCESSOR-LOCAL -> PROCESSOR-GLOBAL NODE NUMBERS
 !
-          IF(NPLAN.EQ.0) THEN
+          IF(NPLAN.LE.1) THEN
             ALLOCATE(KNOLG_P(NPOIN_P(I)),STAT=IERR)
             CALL CHECK_CALL(IERR,'PARTEL:KNOLG_P:2D')
             DO J=1,NPOIN_P(I)
@@ -189,7 +189,7 @@
 !
 ! NODE COORDINATES X AND Y
 !
-          IF(NPLAN.EQ.0) THEN
+          IF(NPLAN.LE.1) THEN
             ALLOCATE(X(NPOIN_P(I)),STAT=IERR)
             CALL CHECK_ALLOCATE(IERR,'PARTEL:X')
             ALLOCATE(Y(NPOIN_P(I)),STAT=IERR)
@@ -210,7 +210,7 @@
               ENDDO
             ENDDO
           ENDIF
-          IF(NPLAN.EQ.0) THEN
+          IF(NPLAN.LE.1) THEN
             CALL SET_MESH(FFORMAT,NOUT,2,TYP_ELEM,NDP,NPTFR_P(I),
      &                    NPTIR_P(I),NELEM_P(I),NPOIN_P(I),IKLE_P,
      &                    KNOLG_P,KNOLG_P,X,Y,NPLAN,DATE,TIME,
@@ -390,7 +390,7 @@
             CALL CHECK_CALL(IERR,'PARTEL:GET_DATA_TIME:NINP')
             WRITE(LU,*) ' -- WRITING TIMESTEP',ITIME-1,' AT',REAL(TIMES)
             DO IVAR=1,NVAR
-              IF(NPLAN.EQ.0) THEN
+              IF(NPLAN.LE.1) THEN
                 ! 2D
                 DO J=1,NPOIN_P(I)
                   DATAVAL_P(J) = DATAVAL(KNOLG(J,I),IVAR,ITIME)

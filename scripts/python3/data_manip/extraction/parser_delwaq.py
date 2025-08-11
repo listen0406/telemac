@@ -3,31 +3,21 @@ r"""@author TELEMAC-MASCARET Consortium
     @brief Tools for handling DELWAQ files when created by TELEMAC
 
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
-from struct import unpack, pack
+
 import re
 import sys
-from os import path
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
+from os import path
+from struct import unpack, pack
+
 import numpy as np
+
 from config import add_config_argument, update_config, CFGS
-# ~~> dependencies towards other pytel/modules
-from data_manip.formats.selafin import Selafin
 from data_manip.formats.conlim import Conlim
-from utils.progressbar import ProgressBar
-from utils.files import get_file_content
+from data_manip.formats.selafin import Selafin
 from utils.exceptions import TelemacException
-
-# _____                   __________________________________________
-# ____/ Global Variables /_________________________________________/
-#
-
-# _____                  ___________________________________________
-# ____/ Primary Classes /__________________________________________/
-#
+from utils.files import get_file_content
+from utils.progressbar import ProgressBar
 
 
 def big2little_bot(file_name, fole_name):
@@ -449,7 +439,8 @@ Tools for handling DELWAQ files when created by TELEMAC
     if len(options.args) < 1:
         print('\nAt least one DELWAQ steering file name is required\n')
         parser.print_help()
-        raise Exception
+        return 1
+
     file_names = options.args
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -473,9 +464,8 @@ Tools for handling DELWAQ files when created by TELEMAC
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
-
-    sys.exit(0)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

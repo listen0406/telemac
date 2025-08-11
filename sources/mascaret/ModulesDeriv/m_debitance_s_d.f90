@@ -89,9 +89,8 @@ MODULE M_DEBITANCE_S_D
 !----------------------------------------------------
 ! BAZIN   Chezy(i) en fonction de RH et mb (fixe)
 !----------------------------------------------------
-        chezyd = -(45._DOUBLE*(cf1d*rh1-cf1*rh1d)/rh1**2/(1._DOUBLE+cf1/&
-&         rh1)**2)
-        chezy = 45._DOUBLE/(1._DOUBLE+cf1/rh1)
+          chezyd = 43.5_DOUBLE*(cf1*rh1d-2*cf1d*rh1)/(2._DOUBLE*rh1**W12*(cf1+rh1**W12)**2)
+          chezy  = 87._DOUBLE/(1._DOUBLE+cf1/rh1**w12)
       CASE DEFAULT
         chezyd = 0.D0
       END SELECT

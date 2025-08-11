@@ -5,7 +5,7 @@
      & (FILE_DESC,PATH,NCAR)
 !
 !***********************************************************************
-! KHIONE   V7P2                                              02/11/2016
+! KHIONE   V9P0
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
@@ -59,14 +59,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      IF (LNG.EQ.1) WRITE(LU,1)
-      IF (LNG.EQ.2) WRITE(LU,2)
-1     FORMAT(1X,/,19X, '********************************************',/,
-     &            19X, '*     SOUS-PROGRAMME LECDON_KHIONE         *',/,
-     &            19X, '*           APPEL DE DAMOCLES              *',/,
-     &            19X, '*     VERIFICATION DES DONNEES LUES        *',/,
-     &            19X, '*           SUR LE FICHIER CAS             *',/,
-     &            19X, '********************************************',/)
+      WRITE(LU,2)
 2     FORMAT(1X,/,19X, '********************************************',/,
      &            19X, '*        SUBROUTINE LECDON_KHIONE          *',/,
      &            19X, '*           CALL OF DAMOCLES               *',/,

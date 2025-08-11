@@ -51,12 +51,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:WACRES',
                             'fom_shoal.slf',
-                            eps=[1e-9, 361, 0.51e-8, 1e-9, 1e-9, 1e-9, 1e-9])
+                            eps=[1e-9, 361, 361, 0.51e-8, 1e-9, 1e-9, 1e-9, 1e-9])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:WACRES',
                             'fom_shoal.slf',
-                            eps=[1e-9, 361, 0.51e-8, 1e-9, 1e-9, 1e-9, 1e-9])
+                            eps=[1e-9, 361, 361, 0.51e-8, 1e-9, 1e-9, 1e-9, 1e-9])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:WACRES',

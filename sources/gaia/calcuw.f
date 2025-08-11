@@ -86,7 +86,7 @@
 !           Tp=1.28*Tz
 !           (Tw is supposed be Tp from tomawac)
 !           (Hw is supposed be Hm0 from tomawac)
-            TN=(H(I)/GRAV)**0.5D0
+            TN=SQRT(H(I)/GRAV)
 !           T=TN/TZ
             T=TN/(TW(I)/1.28D0)
             A=(6500.D0+(0.56+15.54*T)**6)**(1.D0/6.D0)

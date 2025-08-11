@@ -47,7 +47,7 @@ def add_clc_in_file(geo_file, varname, year, res_file=None):
 
     res.read(geo)
 
-    print(" "*6+" ~> Writting data in mesh")
+    print(" "*6+" ~> Writing data in mesh")
     # Computing friction coefficient on each mesh point
     friction = set_friction_clc_on_mesh(res.meshx, res.meshy, struct, corresp)
 
@@ -57,7 +57,7 @@ def add_clc_in_file(geo_file, varname, year, res_file=None):
     # Setting value to friction avlue
     res.add_data_value(varname, 0, friction)
 
-    # writting new file
+    # writing new file
     res.write()
 
     res.close()
@@ -74,9 +74,8 @@ def wfs2xml(xml_file, year, bbox):
     typename = get_typename(year)
 
     from owslib.wfs import WebFeatureService
-
-    wfs11 = WebFeatureService('http://wxs.ign.fr/clc/geoportail/' +
-                              'wfs?service=WFS&request=GetCapabilities')
+    wfs11 = WebFeatureService('https://data.geopf.fr/wfs/' +
+                              'ows?SERVICE=WFS&REQUEST=GetCapabilities')
     response = wfs11.getfeature(typename=[typename], bbox=bbox)
 
     out = open(xml_file, 'wb')

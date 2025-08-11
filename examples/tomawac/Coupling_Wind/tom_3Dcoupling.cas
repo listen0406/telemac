@@ -8,7 +8,7 @@
 /     FILES
 /--------------------------------------------------------------------
 GEOMETRY FILE = 'geo_littoral.slf'
-BOUNDARY CONDITIONS FILE = 'geo_tom_3Dcoupling.cli'
+BOUNDARY CONDITIONS FILE = 'geo_tom_littoral.cli'
 2D RESULTS FILE = 'tom_3Dcoupling.slf'
 /--------------------------------------------------------------------
 / INPUTS - OUTPUTS

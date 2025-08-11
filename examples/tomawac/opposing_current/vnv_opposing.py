@@ -61,6 +61,22 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_opposing_opt0.cas')
 
+        # new method scalar mode
+        self.add_study('vnv_5',
+                       'tomawac',
+                       'tom_opposing_new.cas')
+
+        # new method parallel mode
+        cas = TelemacCas('tom_opposing_new.cas', get_dico('tomawac'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_6',
+                       'tomawac',
+                       'tom_opposing_new_par.cas',
+                       cas=cas)
+        del cas
+
+
 
     def _check_results(self):
         """
@@ -95,6 +111,22 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_3:WACRES',
                             'vnv_4:WACRES',
                             eps=[1e-5])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_5:WACRES',
+                            'fom_opposing_new.slf',
+                            eps=[1e-5])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_6:WACRES',
+                            'fom_opposing_new.slf',
+                            eps=[1e-5])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_5:WACRES',
+                            'vnv_6:WACRES',
+                            eps=[1e-5])
+
 
     def _post(self):
         """

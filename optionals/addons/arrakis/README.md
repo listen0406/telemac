@@ -1,0 +1,132 @@
+# ARRAKIS
+
+## Description:
+
+The Arrkis solver is dedicated to the simulation of unsteady trans-critical flow with non-cohesive sediment transport in rivers. It is based on finite Volume methods for the Saint-Venant-Exner equations in 1D channel with variable rectangular cross sections. The main equations are as follows
+
+$$ \partial_t h + \partial_x hu = - hu \dfrac{B'}{B}, $$
+$$ \partial_t hu + \partial_x \left( hu^2 + \frac{gh^2}{2} \right) = - hu^2 \dfrac{B'}{B} -gh\partial_x z_b -gh J, $$
+$$ \partial_t z_b + \xi \partial_x q_s = - \xi q_s \dfrac{B'}{B} - \dfrac{\xi}{\rho_s} (E-D), $$
+
+where:
+
+- $h$ is the water depth,
+- $u$ is the water velocity,
+- $z_b$ is the bottom elevation,
+- $B$ is the channel width,
+- $J=q|q|/(K_s^2 h^2 R_h^{4/3})$ is the friction slope,
+- $K_s$ is the Strikler coefficient, 
+- $R_h=hB/(B+2h)$ is the hydraulic radius,
+- $q_s$ is the bedload solid flux, detemined by empirical formulas,
+- and where the erosion and deposition mass source terms are denoted $E$ and $D$ respectively.
+
+Suspended sediments are modeled via the following advection-diffusion equation:
+
+$$ \partial_t hC + \partial_x huC = - hu C \dfrac{B'}{B} + \partial_x ( h\nu_c \partial_x C) + E-D. $$
+
+where:
+
+- $E-D = \alpha_s w_s (C_{eq} -C)$ in which
+- $\alpha_s$ is a calibration coefficient,
+- $w_s$ is the settling velocity,
+- and $C_{eq}$ is the equilibrium concentration which is detemined by empirical formulas.
+
+Bedload and suspended sediments can be activated seperatly or simultaneously.
+If bedload is deactivated, the term $\partial_x q_s$ is neglected and that standard Saint-Venant (SV) equations are solved.
+If bedload is activated, the coupled Saint-Venant-Exner (SVE) equations are solved as a fully coupled hyperbolic system where wave speeds are influenced by sediment transport processes.
+Various formulas are implemented in Arrakis for the beadload solid flux $q_s$ and for the suspended equilibrium concentration $C_{eq}$ wich can be set via the keywords BEDLOAD FORMULA and SUSPENSION FORMULA.
+
+Various numerical schemes are implemented in Arrakis to solve the SV equations (Roe, HLL, ACU, Kinetic)
+and the coupled SVE equations (Roe-SVE, HLL-SVE, ACU-SVE). Second order scheme is available for both SV and SVE equations. 
+Second order in time is achieved by a modified Heun scheme and second order in space by linear piecewise state reconstructions and slope limiters following the classical MUSCL technique.
+For tracer transport Arrakis also includes fifth order WENO reconstructions.
+
+For more details on input parameters, please refer to the files
+
+- **scripts/arrakis/arrakis.dico**: in which all available options are listed and,
+- **scripts/arrakis/arrakis.yml**: which is an example of input parameter file.
+
+
+## Quick installation:
+
+* install gfortran and python
+* install python prerequisites:
+
+```
+pip install -r requirements.txt
+```
+
+* add the following lines in your ~/.bashrc (replace <path> by the path to your telemac-mascaret installation repertory):
+
+```
+export ARRAKIS_ROOT='<path>/telemac-mascaret/optionals/addons/arrakis'
+export PYTHONPATH=$PYTHONPATH:<path>/telemac-mascaret/optionals/addons/arrakis/scripts
+export PATH=$PATH:<path>/telemac-mascaret/optionals/addons/arrakis/scripts/arrakis
+```
+
+* compile the code:
+```
+mkdir build
+cd build
+cmake ..
+make
+```
+
+## How to use:
+
+* Run using a .yml input file
+
+```
+arrakis.py <my_case>.yml
+```
+
+* Use the quick plot option of arrakis 
+
+```
+plot_arrakis.py <my_case>.yml
+```
+
+* add -b to plot mobile sediment bed if bedload is activated
+
+```
+plot_arrakis.py <my_case>.yml -b
+```
+
+## Compilation options:
+
+* compile the code in debug mode : 
+```
+make clean
+cmake -DCMAKE_BUILD_TYPE=Debug ..
+make
+```
+
+* compile the code in optim mode : 
+```
+make clean
+cmake -DCMAKE_BUILD_TYPE=Optim ..
+make
+```
+
+* compile the code in release mode : 
+```
+make clean
+cmake -DCMAKE_BUILD_TYPE= ..
+make
+```
+
+## Run the valdiation:
+
+* Run full validation
+
+```
+validate_arrakis.py
+```
+
+## Integration checklist for developpers:
+
+* Compile in normal and debug mode
+* Clean the code until no warnings
+* Run full validation in normal and debug mode
+* If validation succeed, make a merge request
+

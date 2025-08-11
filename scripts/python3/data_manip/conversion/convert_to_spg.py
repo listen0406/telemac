@@ -18,22 +18,12 @@ r"""@author Sebastien E. Bourban
           the SPG file are extracted only at the nodes where the SPONGE mask
           value is more than 0.5.
 """
-# _____          ___________________________________________________
-# ____/ Imports /__________________________________________________/
-#
-# ~~> dependencies towards standard python
 import sys
 from os import path
-import numpy as np
-# ~~> dependencies towards other pytel scripts
-from utils.progressbar import ProgressBar
-from utils.exceptions import TelemacException
 
-# _____             ________________________________________________
-# ____/ MAIN CALL  /_______________________________________________/
-#
-__author__ = "Sebastien E. Bourban"
-__date__ = "$02-Feb-2015 15:09:48$"
+import numpy as np
+
+from utils.progressbar import ProgressBar
 
 
 def main():
@@ -67,8 +57,8 @@ Creates a binary sponge file from a global model (SLF form)
 # ~~~~ slf new mesh ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     geo_file = options.args[0]
     if not path.exists(geo_file):
-        raise TelemacException(
-                'Could not find geo_file: {}\n\n'.format(geo_file))
+        print(f'Could not find geo_file: {geo_file}\n\n')
+        return 1
 
     # Read the new GEO file and its SPONGE mask variable
     print('   +> getting hold of the GEO file and of its SPONGE mask')
@@ -90,8 +80,9 @@ Creates a binary sponge file from a global model (SLF form)
 # ~~~~ slf existing res ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     slf_file = options.args[1]
     if not path.exists(geo_file):
-        raise TelemacException(
-                'Could not find slf_file: {}\n\n'.format(slf_file))
+        print(f'Could not find slf_file: {slf_file}\n\n')
+        return 1
+
     slf = Selafin(slf_file)
     slf.set_kd_tree()
     slf.set_mpl_tri()
@@ -221,9 +212,8 @@ Creates a binary sponge file from a global model (SLF form)
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     print('\n\nMy work is done\n\n')
-
-    sys.exit(0)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

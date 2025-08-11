@@ -252,7 +252,6 @@
           CPL_WAC_DATA%VSTW => VSTW
           CPL_WAC_DATA%WSTW => WSTW
           CPL_WAC_DATA%ZTELW => ZTELW
-!          CPL_WAC_DATA%NZW = NPLAN
           CPL_WAC_DATA%WIPW => WIPW
           CPL_WAC_DATA%FDXW => FDXW
           CPL_WAC_DATA%FDYW => FDYW
@@ -277,32 +276,18 @@
      &       CPL_WAC_DATA%U_TEL, CPL_WAC_DATA%V_TEL, CPL_WAC_DATA%H_TEL,
      &       CPL_WAC_DATA%UV_TEL, CPL_WAC_DATA%VV_TEL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CONDIW'
-!       DEPTH MAY BE MODIFIED IN CONDIW
-        IF(.NOT.PROINF) THEN
-          DO IP=1,NPOIN2
-            IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=0.9D0*PROMIN
-          ENDDO
-        ENDIF
+      ENDIF
+!     DEPTH MAY BE MODIFIED IN CONDIW OR IN LECSUI BY LECDOI
+      IF(.NOT.PROINF) THEN
+        DO IP=1,NPOIN2
+          IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=0.9D0*PROMIN
+        ENDDO
       ENDIF
 !
       IF(RAZTIM) AT=0.D0
       IF(PART.EQ.WAC_CPL_INIT) AT=CPL_WAC_DATA%AT_TEL
 !
       AT0=AT
-!
-      IF(.NOT.PROINF) THEN
-        DO IP=1,NPOIN2
-          IF(DEPTH(IP).LE.0.D0) THEN
-            WRITE(LU,*) ''
-            WRITE(LU,*) '**************************'
-            WRITE(LU,*) ' ! NEGATIVE WATER DEPTH ! '
-            WRITE(LU,*) '   END OF THE COMPUTATION '
-            WRITE(LU,*) '**************************'
-            CALL PLANTE(1)
-            STOP
-          ENDIF
-        ENDDO
-      ENDIF
 !
 !=====C
 !  4  C CALCULS PREPARATOIRES POUR INTERACTIONS NON-LINEAIRES.
@@ -485,7 +470,8 @@
 
       CALL OUTHIST_PREPARE('WAC   ',WAC_FILES(WACCOO),
      &                     WAC_FILES(WACHI2),MESH,NELEM2,NPOIN2,
-     &                     DATE,TIME,MAXVAR,SORLEO,TEXTE,VARSOR,1)
+     &                     DATE,TIME,MAXVAR,SORLEO,TEXTE,VARSOR,
+     &                     1,INTERPM,SPHE=SPHE)
 
       CALL HISTPERIOD('WAC   ',AT,IMPRES_HIS)
       IF(IMPRES.OR.IMPRES_HIS.OR.LT.EQ.0) THEN
@@ -506,7 +492,7 @@
 !
       IF(YAHIST) THEN
         CALL OUTHIST('WAC   ',WAC_FILES(WACHI2),AT,NPOIN2,1,MAXVAR,
-     &               SORLEO,VARSOR)
+     &               SORLEO,VARSOR,ISDIR_TOM)
       ENDIF
 ! ---------------------------------------------------------------------
 !

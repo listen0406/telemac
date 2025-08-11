@@ -14,24 +14,6 @@
 !+        11/06/98
 !+        V5P0
 !+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        23/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
       USE DECLARATIONS_TOMAWAC
       USE INTERFACE_TOMAWAC, EX_PREQT2 => PREQT2
       IMPLICIT NONE

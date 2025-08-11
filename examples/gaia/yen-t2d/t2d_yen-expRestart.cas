@@ -32,8 +32,6 @@ TIME STEP : 0.5
 NUMBER OF TIME STEPS : 15800
 GRAPHIC PRINTOUT PERIOD                     :  360
 LISTING PRINTOUT PERIOD                     : 1440
-//
-COMPUTATION CONTINUED                       : NO
 
 /we chose the start date, such that morphology starts at midnight
 ORIGINAL DATE OF TIME   : 2023;06;10

@@ -7,7 +7,7 @@
 ! TELEMAC2D   V7P3
 !***********************************************************************
 !
-!brief    USER INITIALISES THE PHYSICAL PARAMETERS U, V
+!brief    USER INITIALISES THE PHYSICAL PARAMETERS H
 !
 !history  J-M HERVOUET (LNHE)
 !+        30/08/2007

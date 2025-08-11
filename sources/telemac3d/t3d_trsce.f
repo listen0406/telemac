@@ -5,7 +5,7 @@
      &( TIME , I , ITRAC )
 !
 !***********************************************************************
-! TELEMAC3D   V7P1
+! TELEMAC3D   V9P0
 !***********************************************************************
 !
 !brief    PRESCRIBES THE TRACER AT THE SOURCES
@@ -115,10 +115,10 @@
 !       GLOBAL NUMBER OF SOURCE I IS ISCE(I) IN TELEMAC-3D
         T3D_TRSCE = TASCE(I,ITRAC)
 !
-        ! USER UPDATE OF VALUE
-        CALL USER_T3D_TRSCE(T3D_TRSCE, TIME, I, ITRAC)
-!
       ENDIF
+!
+      ! USER UPDATE OF VALUE
+      CALL USER_T3D_TRSCE(T3D_TRSCE,TIME,I,ITRAC)
 !
 !-----------------------------------------------------------------------
 !

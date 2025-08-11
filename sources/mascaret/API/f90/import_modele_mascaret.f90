@@ -529,7 +529,7 @@
         FichierResultat, Modele%FormatResu, FichierResultat2     , &
         Modele%FormatResu2                                       , &
         FichierListing                                           , &
-        Modele%VarCalc, Modele%VarSto                            , &
+        Modele%VarCalc, Modele%VarSto, Modele%VarPre             , &
         Modele%OptionStockage, Modele%SectionStockage            , &
         Modele%LoisHydrau, FichierLoiHydrau                      , &
         Modele%Barrage, Modele%Singularites, Modele%PCSing       , &
@@ -703,8 +703,6 @@
             Modele%CF2                  , & ! Strickler majeur
             Modele%PresenceZoneStockage , & ! Presence de zone de stockage
             Modele%LoiFrottement        , & ! Loi de frottement utilisee
-            Modele%OptionCourlis               , & ! Activation de Courlis
-            varsed                      , & ! Courlis : profil evolution
             TempsInitial                , & ! Courlis
             Erreur               )
 

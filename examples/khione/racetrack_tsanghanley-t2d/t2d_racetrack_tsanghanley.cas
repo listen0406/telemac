@@ -30,7 +30,6 @@ TIME STEP                        = 0.01
 /  INITIAL CONDITIONS
 /----------------------------------------------------------------------
 /
-COMPUTATION CONTINUED      = YES
 INITIAL TIME SET TO ZERO   = YES
 PREVIOUS COMPUTATION FILE  = 'ini_racetrack_tsanghanley.slf'
 /

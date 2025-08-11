@@ -2,7 +2,7 @@
                     SUBROUTINE QVEG
 !                   ***************
 !
-     &   (TSTOT, TSDER, F, VARIAN, FMOY, XKMOY, NF, NDIRE, NPOIN2)
+     &   (TSTOT, F, VARIAN, FMOY, XKMOY, NF, NDIRE, NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V8P4
@@ -22,7 +22,6 @@
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
 !| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
 !| VARIAN         |-->| ENERGY SPECTRUM VARIANCE
 !| XKMOY          |-->| AVERAGE WAVE NUMBER
@@ -31,7 +30,8 @@
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, PI, DEPTH, X, Y,
      &                                 WAC_FILES, WACZON, LT, COEVEG,
-     &                                 NUMPLAM2, STEMDIAM, BDC, VEGH
+     &                                 NUMPLAM2, STEMDIAM, BDC, VEGH,
+     &                                 TRA40
 !     COEVEG : VEGETATION DISSIPATION COEFFICIENT
 !     NUMSQM : NUMBER OF PLANTS PER M2
 !     STEMDIAM : STEM DIAMETER
@@ -46,14 +46,14 @@
       INTEGER, INTENT(IN)             :: NF,NDIRE,NPOIN2
       DOUBLE PRECISION, INTENT(IN)    :: XKMOY(NPOIN2),VARIAN(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NDIRE,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NDIRE,NF),FMOY(NPOIN2)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER  JP, JF, IP, POLY
       DOUBLE PRECISION C1, CVEG, ALFA, KH, AKH
-      DOUBLE PRECISION AUX, NUM, DENUM, SHAKH, BETA
+      DOUBLE PRECISION AUX, NUM, DENUM, SHAKH
+      DOUBLE PRECISION, POINTER :: BETA(:)
 !     To define the areas
       INTEGER,SAVE :: NPOLY
       INTEGER, ALLOCATABLE,DIMENSION(:),SAVE :: NSOM
@@ -65,6 +65,7 @@
 !
 !-----------------------------------------------------------------------
 !
+      BETA=>TRA40
       C1 = - SQRT(2.D0/PI)*GRAVIT**2
       CVEG = C1*BDC*STEMDIAM*NUMPLAM2/(DEUPI**3)
 !     VEGETATION OVER A CONSTANT DEPTH
@@ -83,20 +84,24 @@
         NUM = SHAKH*(SHAKH**2 + 3.D0)
         DENUM = 3.D0*XKMOY(IP)*COSH(KH)**3
         AUX = (XKMOY(IP)/FMOY(IP))**3
-        BETA = COEVEG*CVEG*AUX*(NUM/DENUM)*SQRT(VARIAN(IP))
+        BETA(IP) = COEVEG*CVEG*AUX*(NUM/DENUM)*SQRT(VARIAN(IP))
+      ENDDO
 !
 !     LOOP OVER THE DISCRETISED FREQUENCIES
 !
 !     TAKES THE SOURCE TERM INTO ACCOUNT
 !
-        DO JF=1,NF
-          DO JP=1,NDIRE
-            TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETA*F(IP,JP,JF)
-            TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETA
+      !Abr: the loops are now vectorized. for this test, this leads to the largest speedup
+      !I made another version, where the spectral updating is indside the INPOLY statement
+      !This might be faster in  case the vegetated areas are small
+      DO JF=1,NF
+        DO JP=1,NDIRE
+          DO IP=1,NPOIN2
+            TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETA(IP)*F(IP,JP,JF)
           ENDDO
         ENDDO
-
       ENDDO
+
 
 !
 !-----------------------------------------------------------------------

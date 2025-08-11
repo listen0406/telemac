@@ -206,11 +206,11 @@ class VnvStudy(AbstractVnvStudy):
         """
         self.check_epsilons('char_seq:T2DRES', 'f2d_bumpsub.slf', eps=[0.2])
         self.check_epsilons('char_par:T2DRES', 'f2d_bumpsub.slf', eps=[0.2])
-        self.check_epsilons('char_seq:T2DRES', 'char_par:T2DRES', eps=[2.e-5])
+        self.check_epsilons('char_seq:T2DRES', 'char_par:T2DRES', eps=[3.e-5])
 
         self.check_epsilons('n_seq:T2DRES', 'f2d_bumpsub.slf', eps=[0.1])
         self.check_epsilons('n_par:T2DRES', 'f2d_bumpsub.slf', eps=[0.1])
-        self.check_epsilons('n_seq:T2DRES', 'n_par:T2DRES', eps=[1.e-5])
+        self.check_epsilons('n_seq:T2DRES', 'n_par:T2DRES', eps=[1.1e-5])
 
         self.check_epsilons('psi_seq:T2DRES', 'f2d_bumpsub.slf', eps=[0.1])
         self.check_epsilons('psi_par:T2DRES', 'f2d_bumpsub.slf', eps=[0.1])

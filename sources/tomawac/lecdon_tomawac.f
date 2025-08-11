@@ -17,11 +17,6 @@
 !+       E. GAGNAIRE-RENOU for solving new source terms models.
 !
 !history  G.MATTAROLO (EDF - LNHE)
-!+        20/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
-!history  G.MATTAROLO (EDF - LNHE)
 !+        25/06/2012
 !+        V6P2
 !+   Declaration of new keywords for representing diffraction
@@ -346,8 +341,21 @@
 !     FOR BAJ MODELISATION
 !     SEE NEXT BAJ FOR CONSEQUENCES ON PARAMETERS
       CBAJ   = MOTINT( ADRESS(1, 51) )
+      
+!Dietrich et al 2012 limiter
+      LIMIT_REF_VEL = MOTINT( ADRESS(1, 57))
+      ALPHA_THETA = MOTREA( ADRESS(2, 99))
+      ALPHA_F     = MOTREA( ADRESS(2,100))
+
 
       SUBSTEP_SURFROL = MOTINT( ADRESS(1, 52) )
+!     SUBSTEPS FOR SMALL SCALE PROCESSES
+      NSCUR  = MOTINT( ADRESS(1, 53) )
+      NSADV  = MOTINT( ADRESS(1, 54) )
+      NSPROP = MOTINT( ADRESS(1, 55) )
+      NSTRI  = MOTINT( ADRESS(1, 56) )
+
+
 !
 
 ! REAL KEYWORDS
@@ -514,6 +522,7 @@
       IF(NCSIZE.LE.1) PARTEL_CONCAT=.FALSE.
       REFLECTION = MOTLOG( ADRESS(3, 24) )
       SURF_ROL = MOTLOG( ADRESS(3, 97) )
+      UPDATE_CHAR = MOTLOG( ADRESS(3,  25) )
 !
 ! STRING KEYWORDS
 !
@@ -559,6 +568,8 @@
  !    FORMAT OF THE TIME SERIES FILE
       WAC_FILES(WACHI2)%FMT = MOTCAR( ADRESS(4,30) )(1:8)
       CALL MAJUS(WAC_FILES(WACHI2)%FMT)
+!     INTERPOLATION METHOD FOR THE TIME SERIES
+      INTERPM = MOTINT(ADRESS(1,58))
       IF( WAC_FILES(WACRBI)%NAME.NE.' ') THEN
 ! ONE WANTS TO HAVE A GLOBAL RESULT
         GLOB=.TRUE.
@@ -634,6 +645,9 @@
 !     IMPOSED SPECTRA FILE FORMAT
       WAC_FILES(IMPSPE)%FMT = MOTCAR( ADRESS(4,26) )(1:8)
       CALL MAJUS(WAC_FILES(IMPSPE)%FMT)
+      
+!     RESET NPSPE (NEEDED FOR API)
+      NPSPE = 0
 
 !
 !     NAMES OF VARIABLES
@@ -783,7 +797,7 @@
         SFROT= 0
       ENDIF
       IF (SMOUT.EQ.0) SORLEO(36) = .FALSE.
-!     
+!
       DO K=1,MAXVAR
         SORIMP(K)=.FALSE.
       ENDDO

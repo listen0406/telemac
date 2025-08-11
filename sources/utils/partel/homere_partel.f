@@ -284,7 +284,7 @@
         ENDIF
       ENDIF
 !
-      ! Check if the geometry has already been partitionned
+      ! Check if the geometry has already been partitioned
       IF(PARTEL_CONCAT)THEN
         INQUIRE(FILE=TRIM(NAMEGEO)//'-CONCAT', EXIST=RES_ONLY)
       ELSE

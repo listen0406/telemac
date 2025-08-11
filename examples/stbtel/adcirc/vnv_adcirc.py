@@ -39,4 +39,16 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        from postel.plot_vnv import vnv_plot2d
+        # Getting file
+        res_vnv_1_stbres, _ = self.get_study_res('vnv_1:STBRES')
 
+        #Plotting mesh
+        vnv_plot2d('',
+                   res_vnv_1_stbres,
+                   plot_mesh=True,
+                   fig_size=(13, 12),
+                   fig_name='img/serafin_mesh')
+
+        # Closing file
+        res_vnv_1_stbres.close()

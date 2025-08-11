@@ -18,24 +18,6 @@
 !+        01/02/95
 !+        V1P0
 !+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        20/06/2011
-!+        V6P1
-!+   Translation of French names of the variables in argument
-!
 !history  J-M HERVOUET (EDF - LNHE)
 !+        26/11/2012
 !+        V6P3
@@ -260,13 +242,12 @@
      &                  NPOIN2,UL, FILEFORMAT,
      &                  INDIV,'WIND   ',TEXVEB,TROUVE)
           ELSE
-            CALL LECDOI(UV, NAMEWX,2,
-     &                  VV, NAMEWY,2,
-     &                  VV, 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',0,
-     &                  NPOIN2, UL, FILEFORMAT,
-     &                  AT,TV1,TV2, UV1, UV2, VV1, VV2,
-     &                  VV1, VV2, INDIV, 'VENT   ', NVWIN, TEXVEB,
-     &                  TROUVE, UNITVEB, PHASVEB)
+            CALL LECVENTI(UV, NAMEWX,2,
+     &                    VV, NAMEWY,2,
+     &                    NPOIN2, UL, FILEFORMAT,
+     &                    AT,TV1,TV2, UV1, UV2, VV1, VV2,
+     &                    INDIV, NVWIN, TEXVEB,
+     &                    TROUVE, UNITVEB, PHASVEB)
           ENDIF
         ENDIF
       ENDIF

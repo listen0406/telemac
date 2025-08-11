@@ -5,7 +5,7 @@
      &( I , IPOIN2 , IPLAN , IOPT , ITRAC )
 !
 !***********************************************************************
-! TELEMAC3D   V8P4
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    GIVES THE VERTICAL PROFILE FOR TRACERS.
@@ -80,11 +80,10 @@
         ISUSP=ITRAC-IND_SED+1
         IF(TYPE_SED(NUM_ISUSP_ICLA(ISUSP)).EQ.'NCO') THEN
 
-          IF(IOPT.EQ.0) THEN
+          IF(IOPT.EQ.0.OR.IOPT.EQ.5) THEN
 !
-!         USER DEFINED
-          CALL USER_TRA_PROF_Z
-     &    ( TRA_PROF_Z, I , IPOIN2 , IPLAN , IOPT , ITRAC )
+!           USER DEFINED
+            CALL USER_TRA_PROF_Z(TRA_PROF_Z,I,IPOIN2,IPLAN,IOPT,ITRAC)
 !
           ELSEIF(IOPT.EQ.2) THEN
 !
@@ -152,7 +151,8 @@
 !
           ELSE
             WRITE(LU,*) 'TRA_PROF_Z: UNKNOWN OPTION FOR THE PROFILE'
-            WRITE(LU,*) 'IOPT=',IOPT,' 0 AND 2 ONLY ARE POSSIBLE'
+            WRITE(LU,*) 'IOPT=',IOPT
+            WRITE(LU,*) '0 TO 5 ONLY ARE POSSIBLE'
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -160,7 +160,7 @@
       ENDIF
 !
       IF(S3D_SEDI) THEN
-        IF(IOPT.EQ.0) THEN
+        IF(IOPT.EQ.0.OR.IOPT.EQ.5) THEN
 !
           CALL USER_TRA_PROF_Z(TRA_PROF_Z,I,IPOIN2,IPLAN,IOPT,ITRAC)
 !
@@ -248,7 +248,8 @@
 !
         ELSE
           WRITE(LU,*) 'TRA_PROF_Z: UNKNOWN OPTION FOR THE PROFILE'
-          WRITE(LU,*) 'IOPT=',IOPT,' 0 AND 2 ONLY ARE POSSIBLE'
+          WRITE(LU,*) 'IOPT=',IOPT
+          WRITE(LU,*) '0 TO 5 ONLY ARE POSSIBLE'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -256,13 +257,13 @@
 !
       IF(.NOT.(ITRAC.GE.IND_SED.AND.ITRAC.LE.(IND_SED+NSUSP_TEL-1))
      &   .AND..NOT.S3D_SEDI) THEN
-        IF(IOPT.EQ.0) THEN
+        IF(IOPT.EQ.0.OR.IOPT.EQ.5) THEN
 !         USER DEFINED
           CALL USER_TRA_PROF_Z(TRA_PROF_Z,I,IPOIN2,IPLAN,IOPT,ITRAC)
         ELSE
           WRITE(LU,*) 'TRA_PROF_Z: UNKNOWN OPTION FOR THE PROFILE'
-          WRITE(LU,*) 'IOPT=',IOPT,
-     &                ' 0 AND 1 ONLY ARE POSSIBLE IF NO SEDIMENT'
+          WRITE(LU,*) 'IOPT=',IOPT
+          WRITE(LU,*) '0, 1 AND 5 ONLY ARE POSSIBLE IF NO SEDIMENT'
           CALL PLANTE(1)
           STOP
         ENDIF

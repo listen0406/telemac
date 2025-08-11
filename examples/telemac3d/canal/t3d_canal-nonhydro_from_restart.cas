@@ -9,7 +9,6 @@ GEOMETRY FILE            : geo_canal.slf
 /----------------------------------------------------------------------
 /     OPTIONS GENERALES
 /----------------------------------------------------------------------
-COMPUTATION CONTINUED = YES
 PREVIOUS COMPUTATION FILE = restart_canal_nonhydro.slf
 PREVIOUS COMPUTATION FILE FORMAT = 'SERAFIND'
 /
@@ -24,8 +23,6 @@ NUMBER OF HORIZONTAL LEVELS = 10
 /INITIAL DEPTH : 0.5
 PRESCRIBED FLOWRATES  : 0.;50.
 PRESCRIBED ELEVATIONS : 0.5;0.
-/
-TIDAL FLATS = NO
 /
 VARIABLES FOR 2D GRAPHIC PRINTOUTS = U,V,H,B,S
 VARIABLES FOR 3D GRAPHIC PRINTOUTS = Z,U,V,W

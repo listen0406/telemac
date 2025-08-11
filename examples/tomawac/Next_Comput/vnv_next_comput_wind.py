@@ -5,7 +5,6 @@ Validation script for Next_Comput
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
-from postel.plot_vnv import vnv_plot2d
 import matplotlib.pyplot as plt
 
 class VnvStudy(AbstractVnvStudy):
@@ -33,11 +32,11 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('vnv_2',
                        'tomawac',
                        'tom_makeref_wind.cas')
-#       construct the initial solution       
+#       construct the initial solution
         self.add_study('vnv_3',
                        'tomawac',
                        'tom_makeini_wind.cas')
-#       make the computation continuated         
+#       make the computation continuated
         self.add_study('vnv_4',
                        'tomawac',
                        'tom_next_wind.cas')
@@ -59,12 +58,12 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_1:WACRES',
                             'wind.slf',
                             eps=[1e-9])
-        
+
         # Comparison between init file and the one constructed tomawac.
         self.check_epsilons('vnv_3:WACRBI',
                             'glo_ini_wind.slf',
                             eps=[1e-9])
-        
+
         # Comparison with reference file calculated directly with the 100 time step.
         self.check_epsilons('vnv_4:WACRES',
                             'vnv_2:WACRES',
@@ -78,51 +77,54 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        wind = self.get_study_file('vnv_3:WACVEB')
-        reswind = TelemacFile(wind)
+        _, axe = plt.subplots(figsize=(10, 8))
+        # wind read
+        filewind = self.get_study_file('vnv_3:WACVEB')
+        reswind = TelemacFile(filewind)
+        windx = reswind.get_timeseries_on_nodes("WIND ALONG X", [0])
+        windy = reswind.get_timeseries_on_nodes("WIND ALONG Y", [0])
+        normwind = (windx**2+windy**2)**0.5
+        timewind = reswind.times.transpose()
+        axe.plot(timewind, normwind[0,:],'x', label='Wind read')
+
+        #wind ini
+        filewind = self.get_study_file('vnv_3:WACRES')
+        reswind = TelemacFile(filewind)
+        timewind = reswind.times.transpose()
         windx = reswind.get_timeseries_on_nodes("WIND ALONG X", [0])
         windy = reswind.get_timeseries_on_nodes("WIND ALONG Y", [0])
         normwind=(windx**2+windy**2)**0.5
+        axe.plot(timewind, normwind[0,:],'.' , label='Wind before hot start')
+
+        # hot start
+        filewind = self.get_study_file('vnv_3:WACRBI')
+        reswind = TelemacFile(filewind)
         timewind=reswind.times.transpose()
+        windx = reswind.get_data_on_horizontal_plane("CURRENT-WIND", -1, 2)
+        windy = reswind.get_data_on_horizontal_plane("CURRENT-WIND", -1, 3)
+        normwind = (windx**2 + windy**2)**0.5
+        axe.plot(timewind[-1], normwind[0], 'go', markersize=8, label='Hot start')
 
-        fileini = self.get_study_file('vnv_3:WACRES')
-        resini = TelemacFile(fileini)
-        timeini=resini.times.transpose()
-        windxini=resini.get_timeseries_on_nodes("WIND ALONG X",[0])
-        windyini=resini.get_timeseries_on_nodes("WIND ALONG Y",[0])
-        normwindini=(windxini**2+windyini**2)**0.5
-
-        glo = self.get_study_file('vnv_3:WACRBI')
-        glores = TelemacFile(glo)
-        timeglo = glores.times
-        windxglo = glores.get_data_on_horizontal_plane("CURRENT-WIND", -1, 2)
-        windyglo = glores.get_data_on_horizontal_plane("CURRENT-WIND", -1, 3)
-        normwindglo=(windxglo**2+windyglo**2)**0.5
-
-        filenext = self.get_study_file('vnv_4:WACRES')
-        resnext= TelemacFile(filenext)
-        timenext=resnext.times.transpose()
-        windxnext=resnext.get_timeseries_on_nodes("WIND ALONG X",[0])
-        windynext=resnext.get_timeseries_on_nodes("WIND ALONG Y",[0])
-        normwindnext=(windxnext**2+windynext**2)**0.5
-
-        _, axe = plt.subplots(figsize=(10, 8))
-        axe.plot(timeini, normwindini[0,:],'.' , label='Wind before hot start')
-        axe.plot(timenext, normwindnext[0,:],'.' , label='Wind after hot start')
-        axe.plot(timewind, normwind[0,:],'x', label='Wind read')
-        axe.plot(timeglo[-1], normwindglo[0], 'go', markersize=8, label='Hot start')
+        # after hot start
+        filewind = self.get_study_file('vnv_4:WACRES')
+        reswind = TelemacFile(filewind)
+        timewind = reswind.times.transpose()
+        windx = reswind.get_timeseries_on_nodes("WIND ALONG X",[0])
+        windy = reswind.get_timeseries_on_nodes("WIND ALONG Y",[0])
+        normwind = (windx**2 + windy**2)**0.5
+        axe.plot(timewind, normwind[0,:],'.' , label='Wind after hot start')
         axe.legend()
         print('        ~> Plotting img/wind.png')
         plt.savefig('img/wind.png')
 
-        waveheight= resnext.get_timeseries_on_nodes("WAVE HEIGHT HM0",[0])
+        waveheight= reswind.get_timeseries_on_nodes("WAVE HEIGHT HM0",[0])
         ref = self.get_study_file('vnv_2:WACRES')
-        resref=TelemacFile(ref)
-        timeref=resref.times.transpose()        
-        whref=resref.get_timeseries_on_nodes("WAVE HEIGHT HM0",[0])
+        resref = TelemacFile(ref)
+        timeref = resref.times.transpose()
+        whref = resref.get_timeseries_on_nodes("WAVE HEIGHT HM0",[0])
         _, axe = plt.subplots(figsize=(10, 8))
         axe.plot(timeref, whref[0,:],'.' , label='reference of wave height')
-        axe.plot(timenext, waveheight[0,:],'.' , label='after a hot start')
+        axe.plot(timewind, waveheight[0,:],'.' , label='after a hot start')
         axe.legend()
         print('        ~> Plotting img/waveheight.png')
         plt.savefig('img/waveheight.png')
