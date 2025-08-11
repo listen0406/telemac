@@ -22,10 +22,10 @@ from telapy.tools.decode_range import decode_range
 from utils.exceptions import TelemacException
 from utils.polygon import is_in_polygon
 
-# START: QBS - DEBUG GRETEL
+# START: QBS/API - DEBUG GRETEL
 from data_manip.extraction.telemac_file import TelemacFile
 from time import sleep as tsleep
-# END: QBS
+# END: QBS/API
 
 module_short_names = {
     "t2d": "telemac2d",
@@ -362,7 +362,7 @@ class ApiModule():
                     self.logger.debug('%d: starting gretel for %s',
                                       self.rank, ffile)
                     
-                    # START: QBS - DEBUG GRETEL
+                    # START: QBS/API - DEBUG GRETEL
                     # BUG: GRETEL performs before all subfile have finished to be written
                     # Need to check if all the files have the same number of record (same size)                            
                     part_files = [ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1, i) for i in range(self.ncsize)]
@@ -384,7 +384,7 @@ class ApiModule():
                             else:
                                 self.logger.info(f"WARNING :: Activated gretel GPFS flush check n°{gretel_check_count}")
                                 tsleep(gretel_check_sleep_sec)
-                    # END: QBS
+                    # END: QBS/API
                     part_file = ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1,
                                                                0)
                     if not os.path.exists(part_file):
@@ -1226,29 +1226,38 @@ class ApiModule():
 
         # Running merging step if in parallel
         if self.ncsize > 1:
-            # START: QBS - DEBUG GRETEL
+            # START: QBS/API - DEBUG GRETEL
             # BUG: GRETEL performs before all subfile have finished to be written
             # Need to check if all the files have the same number of record (same size)
-            part_file = ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1, self.rank)
-            gretel_check_max_it = 100
-            gretel_check_sleep_sec = 0.05
-            gretel_check_error = True
-            gretel_check_count = 0
-            while gretel_check_error:
-                gretel_check_count += 1
-                t2d = TelemacFile(part_file)
-                ntimestep = t2d.ntimestep
-                t2d.close()
-                mintimestep = self.comm.allreduce(ntimestep, MPI.MIN)
-                maxtimestep = self.comm.allreduce(ntimestep, MPI.MAX)
-                gretel_check_error = maxtimestep != mintimestep
-                if gretel_check_error:
-                    if gretel_check_count > gretel_check_max_it:
-                        raise TelemacException('Error: Inconsistent part files length before gretel')
-                    else:
-                        self.logger.info(f"WARNING :: Activated gretel GPFS flush check n°{gretel_check_count}")
-                        tsleep(gretel_check_sleep_sec)
-            # END: QBS
+            from mpi4py import MPI
+            
+            for key in self.cas.out_files:
+                if ffile == '':
+                    continue
+                submit = self.cas.out_files[key].split(';')
+                if submit[5][0:7] != 'SELAFIN':
+                    continue
+                ffile = self.cas.values[key]
+                part_file = ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1, self.rank)
+                gretel_check_max_it = 100
+                gretel_check_sleep_sec = 0.05
+                gretel_check_error = True
+                gretel_check_count = 0
+                while gretel_check_error:
+                    gretel_check_count += 1
+                    t2d = TelemacFile(part_file)
+                    ntimestep = t2d.ntimestep
+                    t2d.close()
+                    mintimestep = self.comm.allreduce(ntimestep, MPI.MIN)
+                    maxtimestep = self.comm.allreduce(ntimestep, MPI.MAX)
+                    gretel_check_error = maxtimestep != mintimestep
+                    if gretel_check_error:
+                        if gretel_check_count > gretel_check_max_it:
+                            raise TelemacException('Error: Inconsistent part files length before gretel')
+                        else:
+                            self.logger.info(f"WARNING :: Activated gretel GPFS flush check n°{gretel_check_count}")
+                            tsleep(gretel_check_sleep_sec)
+            # END: QBS/API
             if self.rank == 0:
                 self.logger.debug("starting concatenation for %s",
                                   self.casfile)
