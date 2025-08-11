@@ -803,7 +803,7 @@ class EnKF:
                                     )
                             Hobs = - member_contour.compute_cv_gradient(mean_contour)
                             Yc = Hobs.flatten() * (member_contour.get_contour().flatten() - mean_contour.get_contour().flatten()) 
-                            slot['Hx anom'][s, idx] = Yc[~member_contour.get_nan_mask()]
+                            slot['Hx anom'][i, idx] = Yc[~member_contour.get_nan_mask()]
                     
         #AP remove the three following lines
         resdir = os.path.join(self.top_resdir,'bkg_'+self.assim_win.tstamp)
