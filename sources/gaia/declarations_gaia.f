@@ -1095,6 +1095,10 @@
 !
       LOGICAL :: KSCALC
 !
+!>    Specific friction for GAIA
+!
+      LOGICAL :: CFGACALC
+!
 !>    Settling lag: determines choice between Rouse
 !!    and Miles concentration profile
 !!    SET_LAG = TRUE : Miles
