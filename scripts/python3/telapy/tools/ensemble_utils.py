@@ -17,7 +17,16 @@ try:
     has_geojson = True
 except ImportError:
     has_geojson = False
-has_shapefile = False
+try:
+    import fiona
+    has_fiona = True
+except ImportError:
+    has_fiona = False
+try:
+    import rasterio as rio
+    has_rasterio = True
+except ImportError:
+    has_rasterio = False
 
 ens_op_time = {'min':-777777, 'max':-888888, 'ave':-999999}
 ens_time_op = {-777777:'min', -888888:'max', -999999:'ave'}
@@ -1177,7 +1186,26 @@ class EnsObs(EnsDict):
                 if 'noise' in self[v][t]:
                     del self[v][t]['noise']
 
-
+    def export_with_fiona(self,filename,epsg,fmt=".shp"):
+        """
+        Exports some information from an EnsObs dict to a shapefile or a gpkg
+        @param filename (str) output file
+        """
+        if not has_fiona:
+            return
+        # TODO later
+        pass
+    
+    def export_to_tiff(self,filename,epsg):
+        """
+        Exports some information from an EnsObs dict to a tif
+        @param filename (str) output file
+        """
+        if not has_rasterio:
+            return
+        # TODO later
+        pass
+    
     def export(self,filename,epsg=27563):
         """
         Exports some information from an EnsObs dict to a geojson or a shapefile
@@ -1222,16 +1250,21 @@ class EnsObs(EnsDict):
                                 properties = {"var":v,"time":ens_time_op[t]}
                             else:
                                 properties = {"var":v,"time":t}
+                        exception_tuple = (
+                            "Hx", "Misfit", 'Nature misfit', 'Hx anom',
+                            'pos', 'loc', 'noise', 'geom', 
+                            'bounds', 'nx', 'ny', 'Binary mean' # Chan-Vese specific
+                            )
                         for field in self[v][t]:
-                            if isEns and (field == 'Hx' or field == 'Misfit' or field == 'Nature misfit' or field == 'Hx anom' or field == 'dp' or field == 'dn' or field == 'C0' or field == 'C1'):
+                            if isEns and (field in exception_tuple):
                                 continue
-                            if not isEns and (field == 'dp' or field == 'dn' or field == 'C0' or field == 'C1'):
+                            if not isEns and (field in exception_tuple):
                                 continue
                             if not self[v][t]['flag'][i]:
                                 self[v][t]['flag'][i] = 'assim'
                             if not self[v][t]['instr'][i]:
                                 self[v][t]['instr'][i] = 'in situ'
-                            if field != 'pos' and field != 'loc' and field != 'noise' and field != 'geom':
+                            if field not in exception_tuple: #QB: does this test is still useful?
                                 if self[v][t][field][i] is not None:
                                     if not isinstance(self[v][t][field][i],str):
                                         if isinstance(self[v][t][field],np.ndarray) and \
@@ -1241,6 +1274,13 @@ class EnsObs(EnsDict):
                                                     properties[field+'_'+str(j).zfill(5)] = \
                                                     self[v][t][field][j,i]
                                         else:
+                                            condition = isinstance(self[v][t][field][i], list)
+                                            condition = condition and isinstance(self[v][t][field][i][0],np.ndarray)
+                                            condition = condition and self[v][t][field][i][0].size > len(self[v][t]['pos'])
+                                            if condition:
+                                                print(f"Warning in EnsObs export self[{v}][{t}][{field}][{i}] is too large, skipping it.")
+                                                properties[field] = 'Too large'
+                                                continue
                                             if not np.isnan(self[v][t][field][i]):
                                                 properties[field] = self[v][t][field][i]
                                     else:
@@ -1251,9 +1291,13 @@ class EnsObs(EnsDict):
             gjFeat=gj.FeatureCollection(Featlist,crs=crs)
             with open(filename, 'w') as outfile:
                 gj.dump(gjFeat,outfile)
-
-        elif fmt == '.shp' and has_shapefile:
-            pass
+        
+        elif fmt == '.gpkg' or fmt == ".shp":
+            self.export_with_fiona(filename,epsg,fmt)
+        
+        elif fmt == '.tif':
+            self.export_to_tiff(filename,epsg)
+            
         else:
             print("EnsObs export error: no export for {} format".format(fmt))
             return

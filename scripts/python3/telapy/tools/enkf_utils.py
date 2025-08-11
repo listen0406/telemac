@@ -10,7 +10,8 @@ import isodate
 import copy
 from telapy.tools.da_dapper import EnKF_analysis, GaussRV, UniRV, CovMat, set_seed, mean0, post_process
 from scipy.stats import norm
-from AssimDiags.calc_chanvese_lib_phd import calc_discrepancy
+# from AssimDiags.calc_chanvese_lib_phd import calc_discrepancy, heaviside
+from AssimDiags.contour import Contour # New library for Chan-Vese computations
 try:
     import yaml
     has_yaml = True
@@ -766,7 +767,7 @@ class EnKF:
                 slot = ens_obs[v][t]
                 instrs = [' '.join(k.lower().split()) for k in slot['instr']]
                 points = slot['pos']
-                chv_id = [i for i in range(len(points)) if 'chan' in instrs[i] or 'front' in instrs[i]]
+                chv_id = [i for i in range(len(points)) if 'chan vese' in instrs[i]]
                 if len(chv_id) > 0:
                     epsilon = None
                     if 'Chan Vese' in ens_obs['Properties']:
@@ -775,20 +776,35 @@ class EnKF:
 
                 if 'Hx mean' in slot and 'Hx' in mean_obs[v][t]:
                     slot['Hx mean'] = copy.deepcopy(mean_obs[v][t]['Hx'])
-                    slot['Hx mean'][chv_id] = np.heaviside(slot['Hx mean'][chv_id],0)
+                
                 if 'Misfit mean' in slot and 'Misfit' in mean_obs[v][t]:
                     slot['Misfit mean'] = copy.deepcopy(mean_obs[v][t]['Misfit'])
+                
                 if 'Hx mean' in slot:
                     for i in range(self.ens_size):
                         slot['Hx anom'][i,:] = slot['Hx'][i,:] - slot['Hx mean']
-                        if len(chv_id) > 0:
-                            dp, dn, _, _ = calc_discrepancy(
-                                slot['Hx'][i,chv_id],
-                                slot['Hx mean'][chv_id],
-                                epsilon
-                            )
-                            slot['Hx anom'][i, chv_id] = dn + dp
-                            #AP slot['Hx anom'][i,chv_id] = slot['Misfit'][i,chv_id]-slot['Misfit mean'][chv_id]
+                        for idx in chv_id: # if chv_id = [] nothing happen
+                            mean_contour, _, _ = Contour.create_contour_from_grid.create_contour_from_grid(
+                                    slot['bounds'][idx][0], 
+                                    slot['nx'][idx][0], 
+                                    slot['ny'][idx][0],
+                                    slot['Hx mean'][idx][0], 
+                                    slot['loc'][idx][0], 
+                                    return_grid=False
+                                    )
+                            
+                            member_contour, _, _ = Contour.create_contour_from_grid.create_contour_from_grid(
+                                    slot['bounds'][idx][0], 
+                                    slot['nx'][idx][0], 
+                                    slot['ny'][idx][0],
+                                    slot['Hx mean'][idx][0], 
+                                    slot['loc'][idx][0], 
+                                    return_grid=False
+                                    )
+                            Hobs = - member_contour.compute_cv_gradient(mean_contour)
+                            Yc = Hobs.flatten() * (member_contour.get_contour().flatten() - mean_contour.get_contour().flatten()) 
+                            slot['Hx anom'][s, idx] = Yc[~member_contour.get_nan_mask()]
+                    
         #AP remove the three following lines
         resdir = os.path.join(self.top_resdir,'bkg_'+self.assim_win.tstamp)
         ensstr = '{:05d}_{:05d}'.format(0,self.ens_size-1)
@@ -836,20 +852,6 @@ class EnKF:
                                                               obs_err.R_rms[instr][v]['fixed min'])
                             elif obs_err.R_rms[instr][v]['kind'].lower() == 'fixed':
                                 ens_obs[v][t]['std'][i] = obs_err.R_rms[instr][v]['fixed val']
-                            elif obs_err.R_rms[instr][v]['kind'].lower() == 'contingency map': # For Binary map
-                                if 'fixed min' not in obs_err.R_rms[instr][v]:
-                                    obs_err.R_rms[instr][v]['fixed min'] = 0.00000001
-                                if 'agreement value' not in obs_err.R_rms[instr][v]: # for TN and TP
-                                    obs_err.R_rms[instr][v]['agreement value'] = 0.005
-                                if 'disagreement value' not in obs_err.R_rms[instr][v]: # for FN and FP
-                                    obs_err.R_rms[instr][v]['disagreement value'] = 0.05
-                                contingency_map = ens_obs[v][t]['val'][i] + ens_obs[v][t]['Hx mean'][i]
-                                msf = np.ndarray(contingency_map.shape, dtype=np.float64)
-                                msf[contingency_map == 0] = obs_err.R_rms[instr][v]['agreement value'] #TN
-                                msf[contingency_map == 2] = obs_err.R_rms[instr][v]['agreement value'] #TP
-                                msf[contingency_map == 1] = obs_err.R_rms[instr][v]['disagreement value']    #FN or FP
-                                ens_obs[v][t]['std'][i] = max(msf,
-                                                              obs_err.R_rms[instr][v]['fixed min'])
                                 
                             if 'increase on subwindows up to' in obs_err.R_rms[instr][v]:
                                 if obs_err.R_rms[instr][v]['increase on subwindows up to']:
@@ -1250,7 +1252,6 @@ class EnKF:
             if self.verbose:
                 printopt = np.get_printoptions()
                 np.set_printoptions(threshold=np.inf)
-                print('flattened yo\n',yo)
                 print('flattened Hx_anom\n',Hx_anom)
                 print('flattened dY\n',dY)
                 print('flattened dy\n',dy)
@@ -1281,7 +1282,143 @@ class EnKF:
                 set_seed(3000)
             if self.random_seed == 'any':
                 set_seed((self.assim_win.cycle+1)*3000)
+             
+            xa = EnKF_analysis(xb, Hx_anom, obserr, obspert, dY, dy, self.upd_ana, hbht_loc, bht_loc, resdir=resdir)
             
+            del Hx_anom
+            del dY
+            del dy
+
+            if self.infl_ana:
+                xa = post_process(xa, self.infl_ana, rot=None)
+
+            xa_anom = xa-xa.mean(0)
+
+            if ctrl:
+                if hasattr(ctrl.pert_config, "enforce_range"):
+                    xa = ctrl.pert_config.enforce_range(xa)
+
+        if self.verbose:
+            print('\nx_b\n',xb)
+            print('x_a\n',xa)
+
+        print('\nx_b mean\n',xb.mean(axis=0))
+        print('x_a mean\n',xa.mean(axis=0))
+        print('\nx_b std\n',xb.std(axis=0,ddof=1))
+        print('x_a std\n',xa.std(axis=0,ddof=1))
+        print('')
+
+        # resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
+        # ensstr = '{:05d}_{:05d}'.format(0,self.ens_size - 1)
+        # if not os.path.exists(resdir):
+        #     os.makedirs(resdir)
+        np.save(os.path.join(resdir,'bkg_mean_xb_'+ensstr+'.npy'),xb.mean(0))
+        np.save(os.path.join(resdir,'bkg_anomalies_'+ensstr+'.npy'),xb-xb.mean(0))
+        np.save(os.path.join(resdir,'ana_mean_xa_'+ensstr+'.npy'),xa.mean(0))
+        np.save(os.path.join(resdir,'ana_anomalies_'+ensstr+'.npy'),xa_anom)
+        with open(os.path.join(resdir,'ana_summary_'+ensstr+'.txt'), 'w') as fi:
+            print('Assimilation starts at {}'.format(assim_win.tstamp), file=fi)
+            print('Ensemble size is {}'.format(Ne), file=fi)
+            print('Total obs vector size is {}'.format(Nobs), file=fi)
+            print('x_b anomalies from {}'.format(self.bkg_anomalies_from), file=fi)
+            if self.bkg_anomalies_from == 'random':
+                print('fraction of x_a in x_b anomalies {}'.format(self.xa_anom_wgt), file=fi)
+            print('x_a update method {}'.format(self.upd_ana), file=fi)
+            if self.infl_ana:
+                print('x_a inflation factor {}'.format(self.infl_ana), file=fi)
+            print('\nx_b mean\n',xb.mean(axis=0), file=fi)
+            print('x_a mean\n',xa.mean(axis=0), file=fi)
+            print('\nx_b std\n',xb.std(axis=0,ddof=1), file=fi)
+            print('x_a std\n',xa.std(axis=0,ddof=1), file=fi)
+            if has_yaml:
+                print('\nUser settings for EnKF:\n', file=fi)
+                print(yaml.dump(self.settings_dict, sort_keys=False, default_flow_style=False), file=fi)
+                if ctrl:
+                    if hasattr(ctrl, "settings_dict"):
+                        print('User settings for Control:\n', file=fi)
+                        print(yaml.dump(ctrl.settings_dict, sort_keys=False, default_flow_style=False), file=fi)
+
+        return xa
+
+    def local_enkf_analysis(self,ens_obs,ctrl=None,hbht_loc=None,bht_loc=None,local_loc=None):
+        """
+        EnKF update of the control
+        @param ens_obs (EnsObs) the result of an ensemble background run
+        @param ctrl (Control) the description of the control and its perturbations
+        @param hbht_loc (np.array) localisation in observation space
+        @param bht_loc (np.array) localisation between obs representers and control
+        @param local_loc (np.array) localisation to subdivise enkf analysis into local ones
+        """
+        print('Chan-Vese id found, performing local ETKF')
+        
+        assim_win = self.assim_win
+        print('Assimilation starts at {}'.format(assim_win.tstamp))
+        ens_obs.ops_to_timecode()
+        Ne = len(ens_obs.members)
+        print('Ensemble size is {}'.format(Ne))
+        Nobs = ens_obs.get_flagged_size(flag='assim')
+        print('Total obs vector size is {}'.format(Nobs))
+
+        resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
+        ensstr = '{:05d}_{:05d}'.format(0,self.ens_size - 1)
+        if not os.path.exists(resdir):
+            os.makedirs(resdir)
+        if Nobs == 0:
+            print('No valid observations on current window: xa will be a copy of xb')
+            xb = ens_obs['Properties']['Pert']
+            xa = copy.deepcopy(xb)
+            xa_anom = xa-xa.mean(0)
+        else:
+            print('x_b anomalies from {}'.format(self.bkg_anomalies_from))
+            if self.bkg_anomalies_from == 'random':
+                print('fraction of x_a in x_b anomalies {}'.format(self.xa_anom_wgt))
+            print('x_a update method {}'.format(self.upd_ana))
+            if self.infl_ana:
+                print('x_a inflation factor {}'.format(self.infl_ana))
+
+            xb = ens_obs['Properties']['Pert']
+            Hx_anom = ens_obs.flatten('Hx anom',flag='assim')
+            dY = ens_obs.flatten('Misfit',flag='assim')
+            dy = ens_obs.flatten('Misfit mean',flag='assim')
+            y_rms = ens_obs.flatten('std',flag='assim')
+            y_pert = ens_obs.flatten('pert',flag='assim')
+            if y_pert is None:
+                y_pert = y_rms
+
+            if self.verbose:
+                printopt = np.get_printoptions()
+                np.set_printoptions(threshold=np.inf)
+                print('flattened Hx_anom\n',Hx_anom)
+                print('flattened dY\n',dY)
+                print('flattened dy\n',dy)
+                np.set_printoptions(**printopt)
+
+            obserr = GaussRV(C=y_rms**2,kind='diag_only')
+            if self.verbose:
+                printopt = np.get_printoptions()
+                np.set_printoptions(threshold=np.inf)
+                print ('flattened Obs std\n',y_rms)
+                np.set_printoptions(**printopt)
+                print ('R matrix\n', obserr.C)
+
+            obspert = GaussRV(C=y_pert**2,kind='diag_only')
+            if self.verbose:
+                print ('Obs pert matrix\n', obspert.C)
+
+            if self.verbose:
+                printopt = np.get_printoptions()
+                np.set_printoptions(threshold=np.inf)
+                if hbht_loc is not None:
+                    print('HBH^T localisation\n',hbht_loc)
+                if bht_loc is not None:
+                    print('BH^T localisation\n',bht_loc)
+                np.set_printoptions(**printopt)
+
+            if self.random_seed == 'once':
+                set_seed(3000)
+            if self.random_seed == 'any':
+                set_seed((self.assim_win.cycle+1)*3000)
+             
             xa = EnKF_analysis(xb, Hx_anom, obserr, obspert, dY, dy, self.upd_ana, hbht_loc, bht_loc, resdir=resdir)
             
             del Hx_anom
