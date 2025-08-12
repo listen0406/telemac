@@ -355,6 +355,7 @@
           CALL PARCOM(T4, 2, MESH)
         ENDIF
 !	FLDLPOS sert à déterminer si on a des flux importants en valeur absolue
+!$omp parallel do
 	DO IR=2,REMAIN 
           I=INDIC_PDEPT_NERD(IR)
           HSEG = T4%R(FLDLAM%I(I))*ABS(FLODEL%R(I))/T1%R(FLDLAM%I(I))
@@ -387,6 +388,7 @@
      &                          +MAX(TET_SUP,FLX_INF)
           INDIC_PDEPT_NERD(WRITE_INDX)=I
 	ENDDO
+!$ end parallel do
 !
       REMAIN=NEWREMAIN
 !     SUMMING THE NEW POSITIVE PARTIAL DEPTHS OF INTERFACE POINTS
