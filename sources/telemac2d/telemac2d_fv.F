@@ -24,7 +24,8 @@
       USE DECLARATIONS_GAIA, ONLY:UCONV_GAI,VCONV_GAI,
      &                    SAVE_UCONV,SAVE_VCONV,VCE,FFONGA,CHESTRGA,
      &                    KFROTGA, CFGAIA,KSP,KSR, ACLADM,CFGACALC,
-     &                    KSPRATIO, KSCALC, NSAND, ES
+     &                    KSPRATIO, KSCALC, NSAND, ES, NOMBLAY,
+     &                    ZERO_GA=>ZERO
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,IND_SF,IND_CSF,IND_CSF2,
      &                               KIN_MICROPOL
@@ -729,8 +730,8 @@
 !
           CALL FRICTION_GAIA(HN,U,V,CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
      &                       KSP,KSR,ACLADM,KSPRATIO,KSCALC,CFGACALC,
-     &                       VCE,GRAV,KARMAN,NSAND, NPOIN,T2,
-     &                       MESH,CODE1,CFGAIA)
+     &                       VCE,GRAV,KARMAN,NSAND, NPOIN,NOMBLAY,T2,
+     &                       MESH,CODE1,ZERO_GA,ES,CFGAIA)
 
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, SUSPENSION'
 !
@@ -747,8 +748,8 @@
 !
           CALL FRICTION_GAIA(HN,U,V,CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
      &                       KSP,KSR,ACLADM,KSPRATIO,KSCALC,CFGACALC,
-     &                       VCE,GRAV,KARMAN,NSAND, NPOIN,T2,
-     &                       MESH,CODE1,CFGAIA)
+     &                       VCE,GRAV,KARMAN,NSAND, NPOIN,NOMBLAY,T2,
+     &                       MESH,CODE1,ZERO_GA,ES,CFGAIA)
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, BEDLOAD'
           CALL GAIA_STEP(
@@ -847,8 +848,8 @@
 !
           CALL FRICTION_GAIA(HN,U,V,CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
      &                       KSP,KSR,ACLADM,KSPRATIO,KSCALC,CFGACALC,
-     &                       VCE,GRAV,KARMAN,NSAND, NPOIN,T2,
-     &                       MESH,CODE1,CFGAIA)
+     &                       VCE,GRAV,KARMAN,NSAND, NPOIN,NOMBLAY,T2,
+     &                       MESH,CODE1,ZERO_GA,ES,CFGAIA)
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, STEP 2'
 !
         CALL GAIA_STEP(

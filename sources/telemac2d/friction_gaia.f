@@ -4,9 +4,9 @@
 !
      & (H,U,V,
      & CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
-     & KS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,
+     & KSP,KSR,ACLADM,KSPRATIO,KSCALC,
      & CFGACALC,VCE,GRAV,KARMAN,NSAND,
-     & NPOIN,Temp,MESH,CODE,
+     & NPOIN,NOMBLAY,Temp,MESH,CODE,ZERO_GA,ES,
      & CFGA)
 !
 !***********************************************************************
@@ -46,16 +46,17 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,           INTENT(INOUT):: KFROTGA
-      INTEGER,           INTENT(IN)   :: NPOIN, NSAND
+      INTEGER,           INTENT(IN)   :: NPOIN, NSAND, NOMBLAY
       LOGICAL,            INTENT(IN)  :: KSCALC, CFGACALC
       DOUBLE PRECISION,  INTENT(IN)   :: GRAV,KARMAN,VCE,FFONGA
-      DOUBLE PRECISION,   INTENT(IN)  :: KSPRATIO
+      DOUBLE PRECISION,   INTENT(IN)  :: KSPRATIO,ZERO_GA
       TYPE(BIEF_OBJ),    INTENT(INOUT):: Temp,CHESTR,CHESTRGA,CFGA,CF
       TYPE(BIEF_OBJ),    INTENT(IN)   :: ACLADM
-      TYPE(BIEF_OBJ),    INTENT(INOUT):: KS,KSP,KSR
+      TYPE(BIEF_OBJ),    INTENT(INOUT):: KSP,KSR
       TYPE(BIEF_OBJ),    INTENT(IN)   :: H,U,V
       TYPE(BIEF_MESH),   INTENT(INOUT):: MESH
       CHARACTER(LEN=24),  INTENT(IN)  :: CODE
+      DOUBLE PRECISION,   INTENT(INOUT)  :: ES(NPOIN,NOMBLAY)      
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER                     :: I
@@ -82,19 +83,20 @@
         CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
         CALL OS('X=CY    ', X=KSR, Y=ACLADM, C=KSPRATIO)
         CALL OS('X=N(Y,Z)',X=Temp,Y=U,Z=V)
-        CALL KS_GAIA(GRAV,VCE,H,Temp,NPOIN,KS,KSP,KSR,KSPRATIO,ACLADM)
-        CALL OV('X=Y     ', X=CHESTRGA%R, Y=KS%R, DIM1=KS%DIM1)
+        CALL KS_GAIA(GRAV,VCE,H,Temp,NPOIN,CHESTRGA,KSP,KSR,
+     &               KSPRATIO,ACLADM)
+!        CALL OV('X=Y     ', X=CHESTRGA%R, Y=KS%R, DIM1=KS%DIM1)
         KFROTGA = 5
-!      ELSEIF (NSAND.GT.0) THEN
-!        CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
-!        DO I =1,NPOIN
-!          A = -KARMAN*SQRT(2.D0/MAX(CF%R(I),ZERO))
-!          KS%R(I)=CSTE*H%R(I)*EXP(A)
-!          KS%R(I)=MAX(KS%R(I),KSP%R(I))
-!          IF(ES(I,1).GT.0.D0) THEN
-!            CHESTR%R(I) = KS%R(I)
-!          ENDIF
-!        ENDDO
+      ELSEIF (NSAND.GT.0) THEN
+        CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
+        DO I =1,NPOIN
+          A = -KARMAN*SQRT(2.D0/MAX(CF%R(I),ZERO_GA))
+          CHESTRGA%R(I)=CSTE*H%R(I)*EXP(A)
+          CHESTRGA%R(I)=MAX(CHESTRGA%R(I),KSP%R(I))
+          IF(ES(I,1).GT.0.D0) THEN
+            CHESTR%R(I) = CHESTRGA%R(I)
+          ENDIF
+        ENDDO
       ENDIF     
 !     Then determination the friction coefficient:
 !     - for set or KSCALC computed parameter -> applying friction law
