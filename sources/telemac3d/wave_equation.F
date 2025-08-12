@@ -27,6 +27,7 @@
       
       LOGICAL           :: STOREMATDIF
       DOUBLE PRECISION  :: DZ, NUT
+      DOUBLE PRECISION, PARAMETER ::EPS = 1.D-4
 !
 !-----------------------------------------------------------------------
 !
@@ -99,12 +100,9 @@
 !
           IF(NCSIZE.GT.1) THEN
             CALL PARCOM(T3_01,2,MESH3D)
-            CALL OS('X=1/Y   ',X=UNSV3D_SIGMA,Y=T3_01,
-     &            IOPT=2,INFINI=1.D0/MINIMUM_VOLUME,ZERO=MINIMUM_VOLUME)
-          ELSE
-            CALL OS('X=1/Y   ',X=UNSV3D_SIGMA,Y=T3_01,
-     &            IOPT=2,INFINI=1.D0/MINIMUM_VOLUME,ZERO=MINIMUM_VOLUME)
           ENDIF
+          CALL OS('X=1/Y   ',X=UNSV3D_SIGMA,Y=T3_01,
+     &            IOPT=2,INFINI=1.D0/MINIMUM_VOLUME,ZERO=MINIMUM_VOLUME)          
           !Restore z coordinates
           CALL OS('X=Y     ',X=MESH3D%Z,Y=T3_02)
         ENDIF
@@ -114,37 +112,44 @@
         DO IPOIN2=1,NPOIN2
           I2 = IPOIN2+NPOIN2
           I1 = IPOIN2
-          DZ  = MESH3D%Z%R(I2)-MESH3D%Z%R(I1)
-          NUT = 0.5D0*(VISCVI%ADR(3)%P%R(I2)+VISCVI%ADR(3)%P%R(I1))
-          TRID(I1) =  DT*NUT/DZ
-          TRIE(I1) = -DT*NUT/DZ
+          DZ  = MAX(MESH3D%Z%R(I2)-MESH3D%Z%R(I1),EPS)
+          NUT = VISCVI%ADR(3)%P%R(I2)+VISCVI%ADR(3)%P%R(I1)
+          TRIC(I1) =  0.D0 !should not be needed
+          TRID(I1) =  DT*NUT/DZ**2
+          TRIE(I1) = -DT*NUT/DZ**2
           DO IPLAN = 2,NPLAN-1
             I3 = IPOIN2+ IPLAN   *NPOIN2
             I2 = IPOIN2+(IPLAN-1)*NPOIN2
             I1 = IPOIN2+(IPLAN-2)*NPOIN2
-            DZ  = MESH3D%Z%R(I3) - MESH3D%Z%R(I1)
-            NUT  = VISCVI%ADR(3)%P%R(I3) + VISCVI%ADR(3)%P%R(I1)
+            DZ  = MAX((MESH3D%Z%R(I2) - MESH3D%Z%R(I1))*
+     &        (MESH3D%Z%R(I3) - MESH3D%Z%R(I1)),EPS)
+            NUT  = VISCVI%ADR(3)%P%R(I2) + VISCVI%ADR(3)%P%R(I1)
             !TODO
             TRIC(I2) = -DT*NUT/DZ
-            TRID(I2) = 2.D0*DT*NUT/DZ
+            TRID(I2) =  DT*NUT/DZ
+            DZ  = MAX((MESH3D%Z%R(I3) - MESH3D%Z%R(I2))*
+     &        (MESH3D%Z%R(I3) - MESH3D%Z%R(I1)),EPS)
+            NUT  = VISCVI%ADR(3)%P%R(I2) + VISCVI%ADR(3)%P%R(I3)
+            TRID(I2) =  DT*NUT/DZ + TRID(I2)
             TRIE(I2) = -DT*NUT/DZ
           ENDDO
-          I3 = IPOIN2+ (NPLAN-1)   *NPOIN2
+          I3 = IPOIN2+(NPLAN-1)*NPOIN2
           I2 = IPOIN2+(NPLAN-2)*NPOIN2
-          DZ  = MESH3D%Z%R(I3)-MESH3D%Z%R(I2)
-          NUT = 0.5D0*(VISCVI%ADR(3)%P%R(I3)+VISCVI%ADR(3)%P%R(I2))
+          DZ  = MAX(MESH3D%Z%R(I3)-MESH3D%Z%R(I2),EPS)
+          NUT = VISCVI%ADR(3)%P%R(I3)+VISCVI%ADR(3)%P%R(I2)
           
-          TRIC(I2) = -DT*NUT/DZ
-          TRID(I2) = DT*NUT/DZ
+          TRIC(I3) = -DT*NUT/DZ**2
+          TRID(I3) = DT*NUT/DZ**2
+          TRIE(I3) =  0.D0 !should not be needed
         ENDDO
       ELSE
 !       TODO: NEXT LINE TO TEST, IT WOULD BE CONSISTENT WITH W IN CVDF3D
         !FORMUL='MATDIF       MON'
         IF (FASTMODE.EQ.1 .OR. FASTMODE.EQ.4) THEN
           FORMUL='MATDIF*   MON   '
+        ELSE
+          IF(INCHYD) FORMUL(7:7)='2'
         ENDIF
-        
-        IF(INCHYD) FORMUL(7:7)='2'
   !     NOTE: COULD BE OPTIMISED IF SCHDVI=0
         CALL MATRIX(MDIFF,'M=N     ',FORMUL,IELM3,IELM3,1.D0,
      &            VISCVI%ADR(1)%P,VISCVI%ADR(2)%P,VISCVI%ADR(3)%P,
