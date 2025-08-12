@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.15 FATAL_ERROR)
 
 project(
 	ARRAKIS 
-	VERSION 2.4
+	VERSION 2.5
 	LANGUAGES Fortran C
 )
 

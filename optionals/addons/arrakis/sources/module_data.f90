@@ -162,6 +162,7 @@ integer                                 :: snaps
 integer                                 :: snaps_i
 real(kind=dp), pointer                  :: snaps_t (:)
 character*8, parameter                  :: dformat = 'ES16.8E3'
+logical, parameter                      :: bnd_warnings = .False.
 
 ! -----------------------------------------------------------------------------
 ! numerical parameters
