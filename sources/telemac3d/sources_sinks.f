@@ -273,6 +273,7 @@
 !
       IF(MSKOBS) THEN
         CALL OS ('X=0     ',X=T2_01)
+!       (MOMENTUM NOT YET IMPLEMENTED: T2_03 AND T2_04 ARE DUMMIES)
         CALL GET_OBS_FLOWRATE(T2_01,T2_03,T2_04,GRAV,NPOIN2,AT,LT,DT,
      &                        INFOGR)
         IF(NCSIZE.GT.1) THEN

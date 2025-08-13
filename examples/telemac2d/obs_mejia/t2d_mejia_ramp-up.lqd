@@ -1,0 +1,8 @@
+#  FICHIER DES FRONTIERES LIQUIDES TRANSITOIRES
+#  FOR THE SETUP OF INRAE'S MURI PLATFORM
+#
+T        Q(1)   Q(2) 
+s        m3/s   m3/s 
+0.0      0.0    0.0   
+600.0   0.002  0.0045 
+900.0   0.002  0.0045 

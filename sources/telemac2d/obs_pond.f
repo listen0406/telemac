@@ -241,16 +241,24 @@
 ! /!\ YOU CHECK THAT THE VALUES PROVIDED ARE IN ORDER
 !
 !       ~~~> LOOKING FOR MORE TIME
-        K = 0
-        DO K=1,OBS_PND(J)%NLVEL-1
-          IF(OBS_PND(J)%WLVL.GE.OBS_PND(J)%H(K) .AND.
-     &       OBS_PND(J)%WLVL.LT.OBS_PND(J)%H(K+1)) EXIT
-        ENDDO
+        IF( OBS_PND(J)%NLVEL.EQ.1 ) THEN
+          K = 1
+        ELSE
+          DO K=1,OBS_PND(J)%NLVEL-1
+            IF(OBS_PND(J)%WLVL.GE.OBS_PND(J)%H(K) .AND.
+     &         OBS_PND(J)%WLVL.LT.OBS_PND(J)%H(K+1)) EXIT
+          ENDDO
+        ENDIF
 !       ~~~> FILLING THE POND
-        OBS_PND(J)%SUMV = OBS_PND(J)%V(K) +
-     &     (OBS_PND(J)%WLVL - OBS_PND(J)%H(K)) *
-     &     (OBS_PND(J)%V(K+1) - OBS_PND(J)%V(K)) /
-     &     (OBS_PND(J)%H(K+1) - OBS_PND(J)%H(K))
+        IF( K.EQ.OBS_PND(J)%NLVEL ) THEN
+          OBS_PND(J)%SUMV = OBS_PND(J)%V(K) *
+     &       OBS_PND(J)%WLVL / OBS_PND(J)%H(K)
+        ELSE
+          OBS_PND(J)%SUMV = OBS_PND(J)%V(K) +
+     &       (OBS_PND(J)%WLVL - OBS_PND(J)%H(K)) *
+     &       (OBS_PND(J)%V(K+1) - OBS_PND(J)%V(K)) /
+     &       (OBS_PND(J)%H(K+1) - OBS_PND(J)%H(K))
+        ENDIF
 !     ~~~> TRACING THE POND
         IF(OBS_PND(J)%NTRAC.GT.0) THEN
           DO I=1,OBS_PND(J)%NTRAC
@@ -321,16 +329,16 @@
         IF(POND%SUMV.GE.POND%V(IDR).AND.POND%SUMV.LT.POND%V(IDR+1)) EXIT
       ENDDO
 !
-!     ~~~> EXTRAPOLATE VALUES
+!     ~~~> EXTRAPOLATE VALUES ABOVE
       IF( IDR.GE.POND%NLVEL ) THEN
-        IF( POND%SUMV.GE.POND%V(POND%NLVEL) ) THEN
+        IF( POND%NLVEL.EQ.1 ) THEN
+          POND%WLVL = POND%H(1)
+        ELSEIF( POND%SUMV.GE.POND%V(POND%NLVEL) ) THEN
           IF( POND%V(POND%NLVEL).GT.0.D0 ) THEN
-            POND%WLVL = POND%H(POND%NLVEL)
-          ELSE
             POND%WLVL = POND%H(POND%NLVEL)*POND%SUMV/POND%V(POND%NLVEL)
+          ELSE
+            POND%WLVL = POND%H(POND%NLVEL)
           ENDIF
-        ELSEIF( POND%SUMV.GT.POND%V(1) ) THEN
-            POND%WLVL = POND%H(1)*POND%SUMV/POND%V(1)
         ENDIF
 !     ~~~> INTERPOLATING VALUES
       ELSE
@@ -343,15 +351,15 @@
 !     CONCENTRATION OF THE POND
 !
 !     ~~~>
-      IF(POND%SUMV.GT.1.D-9) THEN
+      IF(POND%SUMV.GT.1.D-13) THEN
         IF(POND%NTRAC.GT.0) THEN
           DO IDR=1,POND%NTRAC
             POND%T(IDR) = POND%SUMT(IDR) / POND%SUMV
           ENDDO
         ENDIF
       ELSE
-!       RESET TO ZERO THE TRACERS WITHIN A DRIED POND
-        POND%T = 0.D0
+!       RESET TO ZERO THE TRACERS WITHIN A DRIED POND OR NOT ?
+!        POND%T = 0.D0
 !       CAN YOU MAKE THIS CHOICE USER DEPENDANT ?
       ENDIF
 !

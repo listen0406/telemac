@@ -320,7 +320,7 @@
       YOA = OBS_PLY%YPOLY(OBS_PLY%P(OID))
       XOB = OBS_PLY%XPOLY(OBS_PLY%P(OID+1)-1)
       YOB = OBS_PLY%YPOLY(OBS_PLY%P(OID+1)-1)
-      IF(((XOA-XOB)*(XOA-XOB)+(YOA-YOB)*(YOA-YOB)).LT.1.D-6) THEN
+      IF(((XOA-XOB)*(XOA-XOB)+(YOA-YOB)*(YOA-YOB)).LT.1.D-13) THEN
         NP = NP - 1
       ENDIF
 !     _________________________________________________________________
@@ -518,7 +518,7 @@
             IF(ABS(CSQ).LT.0.5D0 .AND. SQRT(DA*DA+DB*DB).LT.DIST) THEN
               DIST = SQRT(DA*DA+DB*DB)
               ILR = 1
-              IF(DET.GT.1.D-12) ILR = -1
+              IF(DET.GT.1.D-13) ILR = -1
             ENDIF
           ENDDO
 !     ~~~> IF NODE WITHIN EPAI ZONE ...
@@ -544,7 +544,8 @@
         I1 = MSK_OBS_WAVE%I(IKLE(IELEM,1))
         I2 = MSK_OBS_WAVE%I(IKLE(IELEM,2))
         I3 = MSK_OBS_WAVE%I(IKLE(IELEM,3))
-        IF(I1*I2*I3.NE.0) THEN
+!        IF(I1*I2*I3.NE.0) THEN
+        IF(I1.NE.0.AND.I2.NE.0.AND.I3.NE.0) THEN
           MSK_OBS_ID(IELEM) = OBS%OID
         ENDIF
 !
@@ -699,6 +700,7 @@
 !
 !     ~~~> FINAL CORRECTION FOR THE DUPLICATE WAVES
 !
+!     THE ASIN OF WHICH IS A LITTLE MORE THAN PI/3
       ALPHA = 0.933066742D0
 !
       DO IPOIN=1,MESH%NPOIN
@@ -1016,9 +1018,9 @@
 !
 !     ~~~> SELECT THE FEW NODES LEFT THAT MATCH THE MINIMUM DISTANCE
       IAP = 0
-      IF(ABS(DA-DAP).LT.1.D-15 .AND. DAP.LE.LNK%RA) IAP = IA
+      IF(ABS(DA-DAP).LT.1.D-13 .AND. DAP.LE.LNK%RA) IAP = IA
       IBP = 0
-      IF(ABS(DB-DBP).LT.1.D-15 .AND. DBP.LE.LNK%RB) IBP = IB
+      IF(ABS(DB-DBP).LT.1.D-13 .AND. DBP.LE.LNK%RB) IBP = IB
 !
 !     ~~~> USE THE GLOBAL NODE NUMBER TO FIND AND PICK JUST ONE
       IF(NCSIZE.GT.1) THEN
@@ -1335,7 +1337,7 @@
             CALL DIST2LINE(XP,YP,XOA,YOA,XOB,YOB,DA,DB,DET,CSQ)
             DET = SQRT(DA*DA+DB*DB)
 !           SUM THE CONTRIBUTION IN CASE OF EQUIDISTANCE /!\ 3 NODES ?
-            IF(ABS(DIST-DET).LT.1.D-6) THEN
+            IF(ABS(DIST-DET).LT.1.D-13) THEN
               ILR = ILR + 1
               OBS%SOURCX(NG) = OBS%SOURCX(NG) + DA
               OBS%SOURCY(NG) = OBS%SOURCY(NG) + DB
@@ -1356,7 +1358,7 @@
 !         RENORMALISE VECTOR IF MULTIPLE COMPONENT WERE ADDED
           DET = SQRT(OBS%SOURCX(NG)*OBS%SOURCX(NG)
      &              +OBS%SOURCY(NG)*OBS%SOURCY(NG))
-          IF(DET.GT.1.D-6) THEN
+          IF(DET.GT.1.D-13) THEN
             OBS%SOURCX(NG) = OBS%SOURCX(NG) * DIST / DET
             OBS%SOURCY(NG) = OBS%SOURCY(NG) * DIST / DET
           ENDIF
@@ -1446,6 +1448,7 @@
       ENDDO
 !
       ALLOCATE(OBS%MATES(OBS%NMATES))
+!     THE ASIN OF WHICH IS LESS THAN 15 DEGREE
       ALPHA = 0.25D0
 !
 !     COUNTING WAVES FOR MEMORY ALLOCATION
@@ -2163,7 +2166,7 @@
           DO J=1,OBS%NPOIN
             IF(OBS%WAVES(J)+WAVE.EQ.0 .AND. OBS%UNIQS(J).EQ.1) THEN
               DET = ABS(OBS%DPOLY(I)-OBS%DPOLY(J))
-              IF(ABS(DET-DIST).LT.1.D-6) THEN
+              IF(ABS(DET-DIST).LT.1.D-13) THEN
 !
                 IF(I.LT.J) THEN
 !                 PAIR I -> J
@@ -2301,7 +2304,7 @@
           DO J=1,OBS%NPOIN
             IF(OBS%WAVES(J)+WAVE.EQ.0 .AND. OBS%UNIQS(J).EQ.1) THEN
               DET = ABS(OBS%DPOLY(I)-OBS%DPOLY(J))
-              IF(ABS(DET-DIST).LT.1.D-6) THEN
+              IF(ABS(DET-DIST).LT.1.D-13) THEN
 !
                 IF(I.LT.J) THEN
 !                 PAIR I <-> J
@@ -2855,7 +2858,8 @@
 !
         ALLOCATE(GEO%WIDTHS(GEO%NPOIN))
         GEO%WIDTHS = 0.D0
-        MST = 2.D0/3.D0**0.25D0    ! MICHAEL'S TERM
+        MST = 2.D0/3.D0**0.25D0    ! MICHAEL'S TERM, BASED ON
+!       FINDING AN APPROPRIATE LENGTH FOR A GIVEN EQUILATERAL TRIANGLE
 !
         N1 = GEO%IPIDS(IP-1)
         N2 = GEO%IPIDS(IP)-1
@@ -3151,13 +3155,13 @@
 !
       DET = D1*D2-D3*D4
 !
-      IF(ABS(DET).LT.1.D-6) THEN
+      IF(ABS(DET).LT.1.D-13) THEN
         CROSS = .FALSE.
       ELSE
         ALPHA1 = (M1*M2-M3*M4)/DET
         ALPHA2 = (B1*B2-B3*B4)/DET
-        IF((ALPHA1.GT.-1.D-6).AND.(ALPHA1.LT.1.D0+1.D-6).AND.
-     &     (ALPHA2.GT.-1.D-6).AND.(ALPHA2.LT.1.D0+1.D-6)) THEN
+        IF((ALPHA1.GT.-1.D-13).AND.(ALPHA1.LT.1.D0+1.D-13).AND.
+     &     (ALPHA2.GT.-1.D-13).AND.(ALPHA2.LT.1.D0+1.D-13)) THEN
           CROSS = .TRUE.
         ELSE
           CROSS = .FALSE.
@@ -3223,7 +3227,7 @@
 !     ~~~> JUST THE DISTANCE (SIGNED)
       CSQ = (XL2-XL1)*(XL2-XL1) + (YL2-YL1)*(YL2-YL1)
       DET = (XL1-XP)*(YL2-YL1) - (XL2-XL1)*(YL1-YP)
-      IF(CSQ.LT.1.D-6) THEN
+      IF(CSQ.LT.1.D-13) THEN
         DX = XP-XL1
         DX = YP-YL1
       ELSE
