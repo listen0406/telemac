@@ -77,7 +77,13 @@
           !Set coordinates to sigma coordinates
           CALL OS('X=0     ',X=T3_01)
           CALL OS('X=Y     ',X=T3_02,Y=MESH3D%Z)
-          DO IPLAN = 1,NPLAN
+          DO I = 1,NPOIN2
+            MESH3D%Z%R(I) = 0.D0
+          ENDDO           
+          DO I = 1,NPOIN2
+            MESH3D%Z%R(I+(NPLAN-1)*NPOIN2) = 1.D0
+          ENDDO           
+          DO IPLAN = 2,NPLAN-1
             DO I = 1,NPOIN2
               MESH3D%Z%R(I+(IPLAN-1)*NPOIN2) = ZSTAR%R(IPLAN)
             ENDDO           
@@ -102,7 +108,7 @@
             CALL PARCOM(T3_01,2,MESH3D)
           ENDIF
           CALL OS('X=1/Y   ',X=UNSV3D_SIGMA,Y=T3_01,
-     &            IOPT=2,INFINI=1.D0/MINIMUM_VOLUME,ZERO=MINIMUM_VOLUME)          
+     &            IOPT=2,INFINI=1.D0/MINIMUM_VOLUME,ZERO=MINIMUM_VOLUME)
           !Restore z coordinates
           CALL OS('X=Y     ',X=MESH3D%Z,Y=T3_02)
         ENDIF
@@ -124,7 +130,6 @@
             DZ  = MAX((MESH3D%Z%R(I2) - MESH3D%Z%R(I1))*
      &        (MESH3D%Z%R(I3) - MESH3D%Z%R(I1)),EPS)
             NUT  = VISCVI%ADR(3)%P%R(I2) + VISCVI%ADR(3)%P%R(I1)
-            !TODO
             TRIC(I2) = -DT*NUT/DZ
             TRID(I2) =  DT*NUT/DZ
             DZ  = MAX((MESH3D%Z%R(I3) - MESH3D%Z%R(I2))*
@@ -150,7 +155,7 @@
         ELSE
           IF(INCHYD) FORMUL(7:7)='2'
         ENDIF
-  !     NOTE: COULD BE OPTIMISED IF SCHDVI=0
+!       NOTE: COULD BE OPTIMISED IF SCHDVI=0
         CALL MATRIX(MDIFF,'M=N     ',FORMUL,IELM3,IELM3,1.D0,
      &            VISCVI%ADR(1)%P,VISCVI%ADR(2)%P,VISCVI%ADR(3)%P,
      &            SVIDE,SVIDE,SVIDE,MESH3D,MSK,MASKEL)
