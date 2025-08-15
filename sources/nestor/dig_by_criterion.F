@@ -342,11 +342,13 @@
 !
           IF( A%TimeStart + A%TimeRepeat  >  A%TimeEnd )THEN
             A%State           = 9     ! 9 = for ever inactive
-            CALL Write_Node_Info( 'dump', A, m, time, KNOLG )
+            IF( A%DumpMode > -1 ) CALL Write_Node_Info( 'dump'
+     &                                    , A, m, time, KNOLG )
             CALL InfoMessage( A, m, time )
           ELSE
             A%State           = 2     ! 2 = temporary inactive
-            CALL Write_Node_Info( 'dump', A, m, time, KNOLG )
+            IF( A%DumpMode > -1 ) CALL Write_Node_Info( 'dump'
+     &                                    , A, m, time, KNOLG )
             CALL InfoMessage( A, m, time )
             A%TimeStart       = A%TimeStart + A%TimeRepeat
             A%FirstTimeActive = .TRUE.
