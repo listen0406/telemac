@@ -1,0 +1,110 @@
+\chapter{Reservoir with User Singularity}
+
+%--------------------------------------------------------------------------------------------------
+\section{Purpose}
+This test case aims to validate and explain the reservoir through the module User Singularity. A reservoir in s 1D system can regulate the discharges during floods. The new User Singularity module provides the possibility to setup an hydraulic structure of this kind. The goal is also to show an example usage of the User Singularity. 
+
+%--------------------------------------------------------------------------------------------------
+\section{Description}
+
+\subsection*{Geometry}
+
+The model consists of two reaches (see Figure~\ref{mascaret:reservoir_user_sing:geometry}). Reaches 1 and 2 correspond to the main channel, with reach 1 upstream of the reservoir and reach 2 downstream.\\
+These two reaches are discontinue, with the chainage of reach 1 from $0$ to $4000$ with the bottom level from $56.5~\mathrm{m}$ to $56.0~\mathrm{m}$, and the chainage of reach 2 from $4100$ to $10000$ with the bottom level from $56.05~\mathrm{m}$ to $55.5~\mathrm{m}$. The two reaches are not connected to each other geometrically. The main channel is rectangular with a width of $5~\mathrm{m}$. The cross sections are defined by four profiles: the upstream, the inlet of reservoir, the outlet of reservoir and the downstream. The discretization size along the river is $100~\mathrm{m}$.
+The reservoir is situated between the two reaches. The reservoir actually has no size in this model, while as a singularity it is placed at the first node of reach 2, at the abscissa $X=4100~\mathrm{m}$.. The reservoir can be described by its properties and some regulation rules, defined by stage-storage curve, stage-discharge curve and regulation level etc., which will be further described in the following sections.
+
+\begin{figure}[H] 
+	\begin{center}
+		\includegraphicsmaybe{[width=10cm]}{Figure1.ai}
+		\caption{Model diagram with a river with a reservoir.} 
+		\label{mascaret:reservoir_user_sing:geometry}
+	\end{center}
+\end{figure}
+
+\subsection*{Initial condition}
+An initial water level is imposed, to let the water depth $H=1.0~\mathrm{m}$ along the river, the flow $Q=0~\mathrm{m^3.s^{-1}}$ and the initial water level of the reservoir $Z_{ini}=57.0~\mathrm{m}$.
+
+\subsection*{Boundary condition}
+Upstream of the main channel (reach 1): Time series of  discharge, with a peak of $ Q_{p} = 32.69~\mathrm{m^{3}.s^{-1}}$ at $ T = 18000~\mathrm{s}$.\\
+Downstream of the main channel (reach 2): Constant water level, $\mathrm{Water~level}_\mathrm{t} = 56.5~\mathrm{m}$.\\
+Inlet of the reservoir (reach 1): An arbitrary constant water level can be firstly given by a stage hydrograph, and then the actual value will be simultaneously updated according to the water level of the reservoir, by the modified user singularity subroutine.
+Outlet of the reservoir (reach 2): zero flow is firstly given by a flow hydrograph, and then the actual value will be simultaneously updated according to the outflow of the reservoir, by the modified user singularity subroutine. 
+
+\subsection*{Physical parameters}
+Strickler coefficient: $K_m = 30~\mathrm{m^{1/3}.s^{-1}}$ in all reaches.\\
+There is no friction on the vertical walls.
+
+\subsubsection*{Reservoir Modeling}
+The reservoir as a user singularity is defined in the xcas file with the singularity type 9 at $X=4100~\mathrm{m}$. The reservoir variables are given by the file reservoir.loi, which should be also marked in the xcas file, defining the intrinsic properties and the initial states of the reservoir, some necessary variables for the calculation. The user can also define his/her own variable. It consists of three columns:
+
+\begin{itemize}
+	\item Data type: Indicator including $R$ (Real value), $RA$ (Real array), $I$ (Integer value), $IA$ (Integer array), $S$ (String) and $L$ (Logical type). In each line, a colon (:) should follow after each data type indicator.
+	\item Variable name: String, avoid using space and other special signs. In each line, an equal sign (=) should follow after each variable name.
+	\item Value(s): Corresponding data. Separated by comma (,) in case of multiple values.
+\end{itemize}
+
+In our case, the reservoir.loi consists of the following contents (see Table~\ref{mascaret:reservoir_user_sing:reservoir_loi}):
+
+\begin{table}[H] 
+	\begin{center} 
+		\caption{Contents of the reservoir.loi} 
+		\label{mascaret:reservoir_user_sing:reservoir_loi}
+		\begin{tabular}{|c|c|c|} 
+			\hline Type & Variable name & Meaning\\
+			\hline Real value & Qout & Initial/actual discharge of the reservoir\\ 
+			\hline Real value & ZT & Initial/actual water level of the reservoir\\ 
+			\hline Real value & ZREG & Regulation level of the reservoir\\ 
+            \hline Real array & ZDISC & Stage series of the stage-discharge curve\\ 
+            \hline Real array & QDISC & Discharge series of the stage-discharge curve\\ 
+            \hline Real array & ZSTOR & Stage series of the stage-storage curve\\ 
+            \hline Real array & VSTOR & Volume series of the stage-storage curve\\ 
+            \hline Real value & T & Initial/actual time of simulation\\ 
+			\hline Real value & ZINI & Initial water level of the reservoir\\ 
+			\hline Real value & DV & Change of the water volume at current time step in the reservoir\\ 
+            \hline Integer value & LinkUpExt & Limit number of the upstream reach of the reservoir\\ 
+			\hline
+		\end{tabular} 
+	\end{center} 
+\end{table}
+
+The subroutine USER_FLU is to be modified by user. Users can define the read in and update of the above mensioned variables, the flux transport, as well as the regulation rules, which handles the reservoir discharge $Q_{out}$ according to the water level $Z$ of the reservoir:
+
+\begin{itemize}
+	\item $If$ $Z\leq Z_{reg}$, $then$ $Q_{out}=0$;\\
+	\item $If$ $0 < Z - Z_{reg} < \varepsilon$ $and$ $Q_{in}<Q_{max}(Z)$, $then$ $Q_{out}=Q_{in}$;\\
+	\item $If$ $Z - Z_{reg} \geq \varepsilon$, $then$ $Q_{out}=Q_{max}(Z)$.\\
+\end{itemize}
+
+where 
+
+\begin{itemize}
+    \item $Z$ is the water level of the reservoir;\\
+    \item $Z_{reg}$ is the regulation level of the reservoir;\\
+    \item $Q_{out}$ is the discharge of the reservoir;\\
+    \item $Q_{in}$ is the inflow of the reservoir;\\
+    \item $Q_{max}(Z)$ is the maximum discharge given by the stage-discharge curve;\\
+    \item $\varepsilon$ is a small positive value.
+\end{itemize}
+
+\subsection*{Numerical parameters}
+The mesh is define with a uniform spatial step of $100~\mathrm{m}$.\\
+The vertical discretization of the cross-section is uniform across the domain and set at $0.01~\mathrm{m}$.
+The transcritical kernel is used. The simulation is conducted over $1$ day with a time step of $5~\mathrm{s}$.
+
+\section{Results}
+Figure~\ref{mascaret:reservoir_user_sing:upstream_results} shows the results of water level and discharge at the end of reach 1, equivalent to the upstream of the reservoir. Figure~\ref{mascaret:reservoir_user_sing:downstream_results} shows the results of second section after the reservoir, equivalent to the downstream of the reservoir. To remind, the section of the reservoir and the first section after do not receive the outflow of the reservoir, and it starts from the second section after the reservoir.\\
+The maximum flow at the upstream of the reservoir is closed to $30~\mathrm{m^{3}.s^{-1}}$ near $20000~\mathrm{s}$. Through the regulation effect of the reservoir, the maximum flow at the downstream deceases under $7~\mathrm{m^{3}.s^{-1}}$ and the peak delayed about $20000~\mathrm{s}$. The results shows that the reservoir by user singularity can model the effect of a reservoir on the regulation of a flood.
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.75\textwidth]}{Figure2.png}
+	\caption{Upstream results of the reservoir, $x=4000~\mathrm{m}$, reach 1.}
+	\label{mascaret:reservoir_user_sing:upstream_results}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphicsmaybe{[width=0.75\textwidth]}{Figure3.png}
+	\caption{Downstream results of the reservoir, $x=4300~\mathrm{m}$, reach 2.}
+	\label{mascaret:reservoir_user_sing:downstream_results}
+\end{figure}
