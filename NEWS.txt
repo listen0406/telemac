@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+NESTOR: fix no dumping in case of digging by criteria
+
 TELEMAC-2D: first version of theory guide
 
 TELEMAC-2D/3D: Simplified methodology of setting up civil works (also called
