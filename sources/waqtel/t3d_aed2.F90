@@ -1319,43 +1319,6 @@
                           H_AED2(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN))
         ENDIF
 
-
-!# NOW GO FORTH AND SOLVE THE ODE (EULER! - LINK TO FV_ODE WOULD BE NICE)
-        DO LEV = TOP, BOT
-          DO I = 1, N_VARS
-!           EXPLICIT IF FLUX IS POSITIVE
-!           IMPLICIT (USING PATANKAR, 1980) IF THE FLUX IS NEGATIVE
-            IF(FLUX(I,LEV).GE.0.D0) THEN
-              CC(I,LEV)=CC(I,LEV)+DTAED2*FLUX(I,LEV)
-            ELSE
-              CC(I,LEV)=CC(I,LEV)/(1.D0-DTAED2*FLUX(I,LEV)/MAX(CC(I,LEV),1.D-15))
-            ENDIF
-!# CHECK FOR NANS
-            IF ( ISNAN(CC(I,LEV)) ) THEN
-              WRITE(LU,*)'NAN AT I = ', I, ' LEV = ', LEV
-              WRITE(LU,*)'H_AED2(LEV) = ', H_AED2(LEV+(COL-1)*NPLAN),  &
-                         ' FLUX(I,LEV) = ', FLUX(I,LEV)
-              WRITE(LU,*)'TOP OF COLUMN @ ',TOP,' BOTTOM OF COLUMN @ ',&
-                         BOT
-              CALL PLANTE(1)
-            ENDIF
-          ENDDO ! VARS
-        ENDDO  ! LEVELS
-
-        IF ( DO_ZONE_AVERAGING ) THEN ! UNTESTED
-          DO I = N_VARS+1, N_VARS+N_VARS_BEN
-            CC(I,BOT)=CC(I,BOT)+DTAED2*FLUX(I,BOT)
-!# CHECK FOR NANS
-            IF ( ISNAN(CC(I,BOT)) ) THEN
-              WRITE(LU,*)'NAN AT I = ', I, ' BOT = ', BOT
-              WRITE(LU,*)'H_AED2(BOT) = ',H_AED2(BOT+(COL-1)*NPLAN),   &
-                         ' FLUX(I,BOT) = ', FLUX(I,BOT)
-              CALL PLANTE(1)
-            ENDIF
-
-          ENDDO ! BEN VARS
-        ENDIF
-
 !# DO NON-KINETIC UPDATES TO BGC VARIABLES (EQ EQUILIBRATION)
         CALL UPDATE(COLUMN, BOT-TOP+1)
 
@@ -1475,8 +1438,6 @@
 
       DO I = 2, COUNT
         LOCALEXT = EXTC(I)
-
-!ZZ = ZZ + 0.5D0*H_(I)
         ZZ = H_(I)
         PAR_(I) = PAR_(I-1) * EXP( -(KW+LOCALEXT) * ZZ )
       ENDDO
