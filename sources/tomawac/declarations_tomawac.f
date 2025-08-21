@@ -62,29 +62,24 @@
       TYPE(BIEF_OBJ), TARGET :: SHM0
       DOUBLE PRECISION, DIMENSION(:) ,POINTER :: HM0
 !
+!     WILL THERE BE SECONDARY SEA STATES
+      LOGICAL SECONDARY
+!
 !     Secondary Wave height 
       TYPE(BIEF_OBJ), TARGET :: SHM0_1, SHM0_2, SHM0_3, SHM0_4,
-     &     SHM0_5
-      DOUBLE PRECISION, DIMENSION(:) ,POINTER :: HM0_1, HM0_2, HM0_3, 
-     &     HM0_4, HM0_5
+     &     SHM0_5, BLOCHM0
 !
 !     Secondary Peak Period 
       TYPE(BIEF_OBJ), TARGET :: STP_1, STP_2, STP_3, STP_4,
-     &     STP_5
-      DOUBLE PRECISION, DIMENSION(:) ,POINTER :: TP_1, TP_2, TP_3, 
-     &     TP_4, TP_5
+     &     STP_5, BLOCTP
 !
 !     Secondary Mean Period 
       TYPE(BIEF_OBJ), TARGET :: STMOY_1, STMOY_2, STMOY_3, STMOY_4,
-     &     STMOY_5
-      DOUBLE PRECISION, DIMENSION(:) ,POINTER :: TMOY_1, TMOY_2, TMOY_3, 
-     &     TMOY_4, TMOY_5
+     &     STMOY_5, BLOCTMOY
 !
 !     Secondary Mean Direction
       TYPE(BIEF_OBJ), TARGET :: SDMOY_1, SDMOY_2, SDMOY_3, SDMOY_4,
-     &     SDMOY_5
-      DOUBLE PRECISION, DIMENSION(:) ,POINTER :: DMOY_1, DMOY_2, DMOY_3, 
-     &     DMOY_4, DMOY_5
+     &     SDMOY_5, BLOCDMOY
 !     
 !     Mean Direction
       TYPE(BIEF_OBJ), TARGET :: SDMOY

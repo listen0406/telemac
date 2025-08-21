@@ -11,6 +11,7 @@
 !
       USE DECLARATIONS_TOMAWAC
       USE INTERFACE_TOMAWAC, EX_DUMP2D => DUMP2D
+      USE PADINE_MOD
 !
       IMPLICIT NONE
 !
@@ -21,7 +22,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          IP
+      INTEGER          IP, N_PICS, IPIC
       DOUBLE PRECISION U10   , FMIN  , FMAX
 !
       FMIN=FREQ(1)
@@ -194,9 +195,21 @@
         CALL WPOWER(XF1, CG, NF, NDIRE, NPOIN2)
       ENDIF
 !      IF (SORLEO(41)) then
-         call bidon
-!      endif
-!
+!     endif
+!     IF (SECONDARY) THEN
+      DO IPIC=1,5
+        DO IP=1,NPOIN2
+          BLOCHM0%ADR(IPIC)%P%R(IP)=0.D0
+          BLOCTP%ADR(IPIC)%P%R(IP)=0.D0
+          BLOCTMOY%ADR(IPIC)%P%R(IP)=0.D0
+          BLOCDMOY%ADR(IPIC)%P%R(IP)=0.D0
+        ENDDO
+      ENDDO
+      CALL SEPIX(XF1, NDIRE, NF, NPOIN2, TETA, FREQ, DFREQ,
+     &     N_PICS, UV, VV,
+     &     BLOCHM0, BLOCTP, BLOCTMOY, BLOCDMOY)
+!      ENDIF
+!     
 !     ------------------------------- USER FUNCTION
 !
       CALL USER_DUMP2D(XF1, NP1)
@@ -207,43 +220,3 @@
       RETURN
       END
 
-
-      subroutine bidon
-
-      use declarations_tomawac
-      IMPLICIT NONE
-      integer i
-
-      do i = 1,npoin2
-         if (sorleo(41)) then 
-            hm0_1(i) = 1
-            hm0_2(i) = 2
-            hm0_3(i) = 3
-            hm0_4(i) = 4
-            hm0_5(i) = 5
-         endif
-         if (sorleo(46)) then 
-            tp_1(i) = 1
-            tp_2(i) = 2
-            tp_3(i) = 3
-            tp_4(i) = 4
-            tp_5(i) = 5
-         endif
-         if (sorleo(51)) then 
-            tmoy_1(i) = 1.3
-            tmoy_2(i) = 2.3
-            tmoy_3(i) = 3.3
-            tmoy_4(i) = 4.3
-            tmoy_5(i) = 5.3
-         endif
-         if (sorleo(56)) then 
-            dmoy_1(i) = 10.
-            dmoy_2(i) = 20.
-            dmoy_3(i) = 30.
-            dmoy_4(i) = 40.
-            dmoy_5(i) = 50.
-         endif
-      enddo
-
-      return
-      end

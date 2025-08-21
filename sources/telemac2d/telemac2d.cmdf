@@ -1276,6 +1276,7 @@ files: declarations_tomawac.f
   nomvar_tomawac.f
   lecdon_tomawac.f
   point_tomawac.f
+  padine_mod.f
 
 [waqtel]
 path: <root>|sources|waqtel
