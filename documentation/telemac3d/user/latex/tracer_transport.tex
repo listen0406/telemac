@@ -264,6 +264,114 @@ It is important to note that, in the case of evaporation,
 no tracer is taken into account in the water loss,
 which is incorrect if the tracer is the temperature.
 
+\subsection{Recirculation}
+
+For studies of power and desalination plants, a key concern is to reduce
+recirculation of warm or saltier
+water between the outfall and intake. Essentially this means that the outfall
+temperature/salinity increases in response to the intake value, on top of the
+change due to the plant process.
+Since release 9.1, the recirculation module in \telemac{3D} allows the
+recirculation for one or more sets of intakes and
+outfalls for tracers. The intakes and outfalls can be specified as either
+sources or boundary
+segments. Multiple intakes sources can connect to a single outfall
+(source or
+boundary) and vice versa. For open boundary outfalls, recirculation feature
+is only available for boundaries with
+\telkey{TRACERS VERTICAL PROFILES} set to the default value of 1, or 5.
+The feature is controlled by a single keyword, with the connectivity
+between intakes and outfalls specified in a dedicated text file.
+
+\subsubsection{Input files}
+
+In addition to the minimum set of input files necessary to run a \telemac{3D}
+case, a simulation that includes recirculation also needs a
+\telkey{RECIRCULATION DATA FILE}.
+This file describes the connectivity between intakes and outfalls.
+
+\subsubsection{Steering file}
+In addition to the necessary information for running the \telemac{3D}
+hydrodynamic model with tracers and sources/sinks and boundaries representing
+intakes and outfalls, the keyword \telkey{RECIRCULATION DATA FILE} is required
+to enable the recirculation feature.
+This specifies the name of the required data file.
+
+\subsubsection{Recirculation data file}
+The \telkey{RECIRCULATION DATA FILE} contains information to connect the various
+intakes and outfalls associated to a particular plant.
+The data for each plant included in the simulation is specified by a number of
+keywords.
+\begin{itemize}
+  \item PLANT=name
+  where 'name' is a text string to identify the plant (e.g. CCGT1).
+  \item OUTFALL\_TYPE= outfall-type where outfall-type is BOUNDARY or SOURCE
+  \item If OUTFALL\_TYPE is BOUNDARY then the next keyword is
+  \begin{itemize}
+    \item OUTFALL\_LIQBND= n where n is the number of the liquid boundary
+  \end{itemize}
+  \item If OUTFALL\_TYPE is SOURCE then the next keyword is
+  \begin{itemize}
+    \item OUTFALL\_SOURCES= m, n, \ldots\
+    Where m, n, \ldots\ is the list of integers indicating the sources associated with
+    this outfall. The numbers represent the order in which they are specified in the
+    steering file. This could be a comma separated list or range delimited by a
+    hyphen if all the sources are numbered consecutively (e.g. 4-7, so sources
+    number 4, 5, 6, and 7). This keyword is followed by:
+    \item DILUTION\_FACTOR = a, b, \ldots\
+    Where a, b, \ldots\ are real numbers in the range 0.0-1.0, which specifies the
+    dilution factor for each source. This is applied to tracers, the inverse scaling
+    for the flows should be applied in the steering file. (Note: this assumes that
+    the same scaling can be applied at all times and does not change because of
+    recirculation).
+  \end{itemize}
+\end{itemize}
+Then the intakes are specified.
+\begin{itemize}
+  \item INTAKE\_TYPE = intake-type where intake-type is BOUNDARY or SOURCE
+  \item If INTAKE\_TYPE is BOUNDARY the next keyword is
+  \begin{itemize}
+    \item INTAKE\_LIQBND= n where n is the number of the liquid boundary
+  \end{itemize}
+  \item If INTAKE\_TYPE is SOURCE then the next keyword is
+  \begin{itemize}
+    \item INTAKE\_SOURCES= m , n , \ldots\
+    Where m, n, \ldots\ is the list of integers indicating the sources associated with
+    this intake. The numbers represent the order in which they are specified in the
+    steering file. This could be a comma separated list or range delimited by a
+    hyphen if all the sources are numbered consecutively (e.g. 4-7, so sources
+    number 4, 5, 6, and 7).
+  \end{itemize}
+\end{itemize}
+The next keyword can be PLANT, which then must be followed by the other keywords
+as described above for the next plant.
+
+An example of the \telkey{RECIRCULATION DATA FILE} is given.
+
+\begin{lstlisting}[language=bash]
+PLANT=TEST1
+OUTFALL_TYPE=SOURCE
+OUTFALL_SOURCES=1
+DILUTION_FACTOR=1.0
+INTAKE_TYPE=SOURCE
+INTAKE_SOURCES=2-4
+PLANT=TEST2
+OUTFALL_TYPE=BOUNDARY
+OUTFALL_LIQBND=3
+INTAKE_TYPE=BOUNDARY
+INTAKE_LIQBND=4
+PLANT=TEST3
+OUTFALL_TYPE=BOUNDARY
+OUTFALL_LIQBND=3
+INTAKE_TYPE=SOURCE
+INTAKE_SOURCES=5
+\end{lstlisting}
+
+\subsubsection{Output files}
+
+During a computation that includes recirculation, the \telemac{3D} software
+writes the tracer concentration recirculated to the outfall for each plant in
+the output listing file.
 
 \section{Numerical setup}
 

@@ -1761,6 +1761,10 @@
 !
       INTEGER NZSTAR
 !
+!     RECIRCULATION DATA FILE NUMBER
+!
+      INTEGER T3DREC
+!
 !-----------------------------------------------------------------------
 ! (5) LOGICAL VALUES
 !-----------------------------------------------------------------------
@@ -2054,6 +2058,10 @@
 !     FROM PREVIOUS COMPUTATION FILE AND CURRENT COMPUTATION
 !
       LOGICAL MAX_PREV
+!
+!     IF YES, RECIRCULATION BETWEEN SINKS AND SOURCES ENABLED
+!
+      LOGICAL RECIRC
 !
 !-----------------------------------------------------------------------
 ! (6) REALS

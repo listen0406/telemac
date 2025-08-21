@@ -988,6 +988,10 @@ files: declarations_telemac3d.f
   preres_telemac3d_khione.f
   user_preres_telemac3d.f
   preres_telemac3d.f
+  recirculation_module.f
+  user_t3d_trsce.f
+  t3d_trsce.f
+  recirc_calc.f
   sacl3.f
   sapicl.f
   massed.f
@@ -1001,8 +1005,6 @@ files: declarations_telemac3d.f
   sousa.f
   user_t3d_debsce.f
   t3d_debsce.f
-  user_t3d_trsce.f
-  t3d_trsce.f
   tbord.f
   check.f
   user_condi3d_h.f
@@ -1026,6 +1028,7 @@ files: declarations_telemac3d.f
   make_zconv.f
   mudstress3d.f
   numliq_3d.f
+  read_recirc_file.f
   saini.f
   suised.f
   user_t3d_corfon.f
