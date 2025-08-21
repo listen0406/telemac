@@ -12,6 +12,7 @@
 !
       USE BIEF
       USE COUPLE_MOD
+      USE PADINE_MOD
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TOMAWAC
       USE OUT_HISTORY
@@ -227,6 +228,9 @@
       DO IP=1,NPOIN2
         DZHDT(IP)=0.D0
       ENDDO
+
+      CALL INIT_PADINE(NF, NDIRE)
+
 
 !      RECEIVE DATA FROM TELEMAC
 !                                                       WAC2
