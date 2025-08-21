@@ -428,6 +428,8 @@
           T3DSEC = I
         ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DSEO') THEN
           T3DSEO = I
+        ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DREC') THEN
+          T3DREC=I
         ENDIF
       ENDDO
 !
@@ -2272,6 +2274,15 @@
         DO I=1,N_NAMES_PRIV2D
           NAMES_PRIVE2D(I) = MOTCAR(ADRESS(4,94)+I-1)(1:32)
         ENDDO
+      ENDIF
+!
+!     RECIRCULATION DATA FILE
+      T3D_FILES(T3DREC)%NAME=MOTCAR( ADRESS(4,96) )
+!     SWITCH TO INCLUDE RECIRCULATION
+      IF(T3D_FILES(T3DREC)%NAME(1:1).NE.' ') THEN
+        RECIRC = .TRUE.
+      ELSE
+        RECIRC = .FALSE.
       ENDIF
 !
 !-----------------------------------------------------------------------

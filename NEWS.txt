@@ -1,6 +1,11 @@
 Latest changes
 ==============
 
+TELEMAC-3D: New feature added to allow recirculation between intakes and
+outfalls when modelling power or desalination plants etc. Requires a data file
+to connectivity information, specified by the keyword RECIRCULATION DATA FILE.
+This keyword also enables the feature.
+
 NESTOR: fix no dumping in case of digging by criteria
 
 TELEMAC-2D: first version of theory guide

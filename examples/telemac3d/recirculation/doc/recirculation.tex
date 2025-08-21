@@ -1,0 +1,187 @@
+\chapter{Recirculation between intakes and outfalls}
+
+\section{Purpose}
+For studies of power and desalination plants, a key concern is to reduce
+recirculation of warm or saltier
+water between the outfall and intake. Essentially this means that the outfall
+temperature/salinity increases in response to the intake value, on top of the
+change due to the plant process.
+The recirculation module in \telemac{3D} allows the recirculation for one or
+more sets of intakes and
+outfalls for tracers. The intakes and outfalls can be specified as either
+sources or boundary
+segments. Multiple intakes sources can connect to a single outfall
+(source or
+boundary) and vice versa.
+This set of test cases shows the implementation of this feature and the effect
+of its use.
+
+\section{Description}
+
+Four test cases are built to validate this feature:
+\begin{itemize}
+\item a closed and flat box with two pairs of sources each pair representing a
+connected intake and outfall,
+\item an open and flat channel with open boundaries.
+The tracer value at the downstream boundary is recirculated to the upstream
+boundary,
+\item an open and flat channel with open boundaries, with an intake located mid
+way along the channel.
+The tracer value at the intake is recirculated to the upstream boundary,
+\item an open and flat channel with open boundaries, with an outfall located mid
+way along the channel.
+The tracer value at the downstream boundary is recirculated to the outfall
+source.
+\end{itemize}
+
+\subsection{Initial and Boundary Conditions}
+
+For every case, the computation is initialised with no velocity, no tracer
+and a constant elevation.
+It is equal to -7~m for the 1st case and 5~m for the three others.
+\\
+
+The boundary conditions are:
+\begin{itemize}
+\item For the solid walls, a slip condition on channel banks is used for the
+velocities,
+\item On the bottom, a Nikuradse law with friction coefficient equal to
+0.01~m is prescribed.\end{itemize}
+
+For the 2nd test case:
+\begin{itemize}
+\item Upstream a flowrate equal to 50~m$^3$/s is prescribed, so is tracer value
+equal to 10~mg/l,
+\item Downstream a flowrate equal -50~m$^3$/s is prescribed (exiting flowrate).
+\end{itemize}
+
+For the 3rd test case:
+\begin{itemize}
+\item Upstream a flowrate equal to 50~m$^3$/s is prescribed, so is tracer value
+equal to 10~mg/l,
+\item Downstream a flowrate equal -40~m$^3$/s is prescribed (exiting flowrate).
+Flowrate equal to -10~m$^3$/s is also exiting through a source point at
+coordinates (250., 50., 0.5).
+\end{itemize}
+
+For the 4th test case:
+\begin{itemize}
+\item Upstream a flowrate equal to 40~m$^3$/s is prescribed, so is tracer value
+equal to 10~mg/l. Flowrate equal to 10~m$^3$/s and tracer value equal to 10~mg/l
+are also entering through a source point at coordinates (250., 50., 0.5).
+\item Downstream a flowrate equal -50~m$^3$/s is prescribed (exiting flowrate).
+\end{itemize}
+
+
+\subsection{Mesh and numerical parameters}
+
+The 2D mesh of case 1 (Figure \ref{t3d:recirculation:fig:mesh1H})
+is made of 546 triangular elements (314 nodes).
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphicsmaybe{[width=0.65\textwidth]}{../img/Mesh1H.png}
+ \caption{Horizontal mesh of case 1.}
+ \label{t3d:recirculation:fig:mesh1H}
+\end{figure}
+
+The 2D mesh of cases 2, 3 and 4 (Figure \ref{t3d:recirculation:fig:mesh2H})
+is made of 551 triangular elements (319 nodes).
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/Mesh2H.png}
+ \caption{Horizontal mesh of cases 2, 3 and 4.}
+ \label{t3d:recirculation:fig:mesh2H}
+\end{figure}
+
+For the 4 cases, the following numerical parameters are the same:
+\begin{itemize}
+\item 11 planes are spaced on the vertical (regularly for case 2,
+with 1 fixed plane including source point(s) if present),
+\item The time step is 20~s for a simulated period of 3,600~s = 1~h,
+\item The MURD-PSI scheme is used to solve the advection of velocities
+(no dry areas) whereas the MURD-NERD scheme 13 is used to solve the advection of
+tracers,
+\item The conjugate gradient (option 1) combined with preconditioning = 34
+= 2 $\times$ 17 is used for solving PPE as more efficient than GMRES for this
+example.
+Moreover, preconditioning for tracers is also set to 34 (a little bit
+more efficient).
+\end{itemize}
+
+\subsection{Physical parameters}
+
+Nezu and Nakagawa mixing length model is used as vertical turbulence model
+combined with constant horizontal viscosity for velocity equal to 1~m$^2$/s.
+Moreover, constant horizontal viscosity for tracers is chosen equal to
+0.02~m$^2$/s.
+Viollet's damping function (= 2) is also used.
+
+\newpage
+
+\section{Results}
+
+\subsection{Case 1}
+The ends of simulation with and without recirculation are shown below.
+\begin{figure}[H]
+\centering
+\includegraphicsmaybe{[scale=0.45]}{../img/case1_surface_tracer_no_recirculation.png}
+\caption{Recirculation case 1: Recirculation Off result.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphicsmaybe{[scale=0.45]}{../img/case1_surface_tracer_recirculation.png}
+\caption{Recirculation case 1: Recirculation On result.}
+\end{figure}
+
+\subsection{Case 2}
+The ends of simulation with and without recirculation are shown below.
+\begin{figure}[H]
+\centering
+\includegraphicsmaybe{[scale=0.5]}{../img/case2_surface_tracer_no_recirculation.png}
+\caption{Recirculation case 2: Recirculation Off result.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphicsmaybe{[scale=0.5]}{../img/case2_surface_tracer_recirculation.png}
+\caption{Recirculation case 2: Recirculation On result.}
+\end{figure}
+
+\subsection{Case 3}
+The ends of simulation with and without recirculation are shown below.
+\begin{figure}[H]
+\centering
+\includegraphicsmaybe{[scale=0.5]}{../img/case3_surface_tracer_no_recirculation.png}
+\caption{Recirculation case 3: Recirculation Off result.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphicsmaybe{[scale=0.5]}{../img/case3_surface_tracer_recirculation.png}
+\caption{Recirculation case 3: Recirculation On result.}
+\end{figure}
+
+\subsection{Case 4}
+The ends of simulation with and without recirculation are shown below.
+\begin{figure}[H]
+\centering
+\includegraphicsmaybe{[scale=0.5]}{../img/case4_surface_tracer_no_recirculation.png}
+\caption{Recirculation case 4: Recirculation Off result.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphicsmaybe{[scale=0.5]}{../img/case4_surface_tracer_recirculation.png}
+\caption{Recirculation case 4: Recirculation On result.}
+\end{figure}
+
+\subsection{Comments}
+For every case, concentration with recirculation is higher than without
+recirculation.
+
+\section{Conclusion}
+Feature recirculation enables to take into account tracer recirculation between
+intakes and outfalls (modelled by open boundary conditions or punctual sources).
