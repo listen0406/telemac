@@ -2319,10 +2319,6 @@
 !
       DOUBLE PRECISION GPRDTIME
 !
-!     CHARNOCK BETA COEFFCIENT IN WIND DRAG CALCULATIONS
-!
-      DOUBLE PRECISION BETA_CHAR      
-!
 !-----------------------------------------------------------------------
 !
 !       7) STRINGS

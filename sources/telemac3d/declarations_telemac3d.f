@@ -2420,10 +2420,6 @@
 !
       DOUBLE PRECISION, ALLOCATABLE :: ZPLANE_TMP(:)
 !
-!     CHARNOCK BETA COEFFCIENT IN WIND DRAG CALCULATIONS
-!
-      DOUBLE PRECISION BETA_CHAR
-!
 !-----------------------------------------------------------------------
 ! (7) STRINGS
 !-----------------------------------------------------------------------
