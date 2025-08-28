@@ -362,29 +362,29 @@ class ApiModule():
                     self.logger.debug('%d: starting gretel for %s',
                                       self.rank, ffile)
                     
-                    # START: QBS/API - DEBUG GRETEL
-                    # BUG: GRETEL performs before all subfile have finished to be written
-                    # Need to check if all the files have the same number of record (same size)                            
-                    part_files = [ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1, i) for i in range(self.ncsize)]
-                    gretel_check_max_it = 100
-                    gretel_check_sleep_sec = 0.05
-                    gretel_check_error = True
-                    gretel_check_count = 0
-                    while gretel_check_error:
-                        gretel_check_count += 1
-                        rec = []
-                        for part_file in part_files:
-                            t2d = TelemacFile(part_file)
-                            rec.append(t2d.ntimestep)
-                            t2d.close()
-                        gretel_check_error = len(list(set(rec))) != 1
-                        if gretel_check_error:
-                            if gretel_check_count > gretel_check_max_it:
-                                raise TelemacException('Error: Inconsistent part files length before gretel')
-                            else:
-                                self.logger.info(f"WARNING :: Activated gretel GPFS flush check n°{gretel_check_count}")
-                                tsleep(gretel_check_sleep_sec)
-                    # END: QBS/API
+                    # # START: QBS/API - DEBUG GRETEL
+                    # # BUG: GRETEL performs before all subfile have finished to be written
+                    # # Need to check if all the files have the same number of record (same size)                            
+                    # part_files = [ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1, i) for i in range(self.ncsize)]
+                    # gretel_check_max_it = 100
+                    # gretel_check_sleep_sec = 0.05
+                    # gretel_check_error = True
+                    # gretel_check_count = 0
+                    # while gretel_check_error:
+                    #     gretel_check_count += 1
+                    #     rec = []
+                    #     for part_file in part_files:
+                    #         t2d = TelemacFile(part_file)
+                    #         rec.append(t2d.ntimestep)
+                    #         t2d.close()
+                    #     gretel_check_error = len(list(set(rec))) != 1
+                    #     if gretel_check_error:
+                    #         if gretel_check_count > gretel_check_max_it:
+                    #             raise TelemacException('Error: Inconsistent part files length before gretel')
+                    #         else:
+                    #             self.logger.info(f"WARNING :: Activated gretel GPFS flush check n°{gretel_check_count}")
+                    #             tsleep(gretel_check_sleep_sec)
+                    # # END: QBS/API
                     part_file = ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1,
                                                                0)
                     if not os.path.exists(part_file):
@@ -1232,12 +1232,12 @@ class ApiModule():
             from mpi4py import MPI
             
             for key in self.cas.out_files:
+                ffile = self.cas.values[key]
                 if ffile == '':
                     continue
                 submit = self.cas.out_files[key].split(';')
                 if submit[5][0:7] != 'SELAFIN':
                     continue
-                ffile = self.cas.values[key]
                 part_file = ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1, self.rank)
                 gretel_check_max_it = 100
                 gretel_check_sleep_sec = 0.05

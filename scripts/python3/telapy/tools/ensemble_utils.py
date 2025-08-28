@@ -12,6 +12,7 @@ import datetime
 from math import ceil
 from shapely import wkt
 from shapely.geometry import MultiPoint, box
+from AssimDiags.contour import Contour # for contour extraction
 try:
     import geojson as gj
     has_geojson = True
@@ -1053,7 +1054,7 @@ class EnsObs(EnsDict):
             print("The field {} is not present for every variable and time".\
                   format(str(field)))
             return None
-
+        
         firstVar = self[self.vars[0]]
         t0 = self.times_list(self.vars[0])[0]
         isnp = isinstance(firstVar[t0][str(field)],np.ndarray)
@@ -1186,25 +1187,304 @@ class EnsObs(EnsDict):
                 if 'noise' in self[v][t]:
                     del self[v][t]['noise']
 
-    def export_with_fiona(self,filename,epsg,fmt=".shp"):
+    def export_with_fiona(self,filename,epsg,isEns=False,fmt=".shp"):
         """
         Exports some information from an EnsObs dict to a shapefile or a gpkg
         @param filename (str) output file
+        @param epsg     (int) EPSG code for the coordinate reference system
+        @param isEns    (bool) whether the dict is an ensemble or not
+        @param fmt      (str) file format, default is .shp, could be ".gpkg" for geopackage
         """
         if not has_fiona:
             return
-        # TODO later
-        pass
+        
+        # Get the GeoJSON FeatureCollection from the EnsObs dict
+        gjFeat = self.export_geojson(filename, epsg, isEns, return_data=True)
+        if isinstance(gjFeat, None): # if export_geojson failed
+            return
+        
+        # Find out the driver
+        if fmt == ".shp": 
+            driver = 'ESRI Shapefile'
+        elif fmt == ".gpkg":
+            driver = 'GPKG'
+        else:
+            raise ValueError("Unsupported format: {}".format(fmt))
+        
+        # Create schema if not present
+        if "schema" not in gjFeat:
+            str_types = ['var', 'datetime', 'instr', 'id', 'flag']
+            schema = {
+                'geometry': 'Point',
+                'properties': {field: 'str' if field in str_types else 'float' 
+                               for field in gjFeat.features[0].properties.keys()}
+            }
+            gjFeat.schema = schema
+        
+        # Write the GeoJSON features to the specified file format
+        with fiona.open(filename, 'w', driver=driver, crs=f"EPSG:{epsg}", schema=gjFeat.schema) as dst:
+            for feature in gjFeat.features:
+                dst.write(feature)
     
-    def export_to_tiff(self,filename,epsg):
+    def export_to_tiff(self,filename,epsg,isEns=False):
+        """
+        Exports some information from an EnsObs dict to a tif
+        This function is specific for raster type observations, like Chan-Vese observation type.
+        @param filename (str) output file
+        @param epsg     (int) EPSG code for the coordinate reference system
+        @param isEns    (bool) whether the dict is an ensemble or not
+        """
+        def get_data(var, slot, mask_grid, mask, isEns):
+            if isEns and var in ["Hx", "Misfit", "Hx anom"]:
+                size_ens = len(slot[var])
+                ens_grid = np.empty((size_ens, mask_grid.shape[0], mask_grid.shape[1]), dtype=np.float32)
+                ens_grid.fill(np.nan)
+                for n_mb in range(size_ens):
+                    ens_grid[n_mb, mask_grid == True] = np.array(slot[var][n_mb])[mask==1]
+                    ens_grid[n_mb, mask_grid == False] = np.nan
+                bname = [f"{var} {i:02d}" for i in range(size_ens)]
+                return ens_grid, bname
+            else:
+                # this mean it is a run of a single member, or a mean
+                single_grid = np.empty((mask_grid.shape[0], mask_grid.shape[1]), dtype=np.float32)
+                single_grid.fill(np.nan)
+                single_grid[mask_grid == True] = np.array(slot[var])[mask==1]
+                single_grid[mask_grid == False] = np.nan
+                bname = var
+                return single_grid, bname
+                
+        if not has_rasterio:
+            return
+        
+        # Create specific folder for the output files
+        folder = filename.split('.')[0]
+        fname = filename.split('/')[-1].split('.')[0]
+        if not os.path.exists(folder):
+            os.makedirs(folder)
+        
+        has_refdate = 'Properties' in self
+        if has_refdate:
+            has_refdate = has_refdate and 'time origin' in self['Properties']
+        if has_refdate:
+            try:
+                refdate = datetime.datetime.fromisoformat(self['Properties']['time origin'])
+            except ValueError:
+                has_refdate = False
+
+        crs = {"type": "name",
+                "properties": {"name": "urn:ogc:def:crs:EPSG::{}".format(epsg)}}
+        
+        Featlist = []
+        for v in self.vars:
+            for t in self.times_list(v):
+                if t not in ens_time_op and has_refdate:
+                    ctime = refdate+datetime.timedelta(seconds=t)
+                if 'flag' not in self[v][t]:
+                    self[v][t]['flag'] = ['assim' for i in range(len(self[v][t]['pos']))]
+                if 'instr' not in self[v][t]:
+                    self[v][t]['instr'] = ['in situ' for i in range(len(self[v][t]['pos']))]
+                
+                is_chv = ["Chan Vese" in self[v][t]['id'][i] for i in range(len(self[v][t]['pos']))]
+                if not all(is_chv): # no Chan-Vese observations in this time step and variable
+                    continue
+                
+                slot = self[v][t]
+                # For each id_zone in the Chan-Vese observations create a raster with specific data
+                ids = [' '.join(k.lower().split()) for k in slot['id']]
+                chv_id_2 = np.unique(ids).tolist()
+                for idx, area in enumerate(chv_id_2):
+                    bounds = slot['bounds'][idx]
+                    nx = slot['nx'][idx]
+                    ny = slot['ny'][idx]
+                    mask = (np.array(ids) == area) * 1
+                    selected_pos = np.array(slot['pos'])[mask == 1]
+
+                    # Get the grid from "val"
+                    val_grid, mask_grid, XY_grid = Contour.create_contour_from_grid(
+                        bounds,
+                        ny,
+                        nx,
+                        np.array(slot['val'])[mask == 1], 
+                        selected_pos, 
+                        return_grid=True,
+                        return_mask=True
+                        )
+                    val_grid = val_grid.get_contour().astype(np.float32)
+                    val_grid[mask_grid==False] = np.nan  # Set the mask to NaN
+                    band_name = ["val"]
+                    band_data = [val_grid]
+                    
+                    if "Hx mean" in slot:
+                        bdata, bname = get_data("Hx mean", slot, mask_grid, mask, isEns)
+                        band_data.append(bdata)
+                        band_name.append(bname)
+                            
+                    if "Misfit mean" in slot:
+                        bdata, bname = get_data("Misfit mean", slot, mask_grid, mask, isEns)
+                        band_data.append(bdata)
+                        band_name.append(bname)
+                        
+                    if "Hx" in slot:
+                        bdata, bname = get_data("Hx", slot, mask_grid, mask, isEns)
+                        band_data.append(bdata)
+                        band_name.append(bname)
+                        
+                    if "Misfit" in slot:
+                        bdata, bname = get_data("Misfit", slot, mask_grid, mask, isEns)
+                        band_data.append(bdata)
+                        band_name.append(bname)
+                        
+                    if "Hx anom" in slot:
+                        bdata, bname = get_data("Hx anom", slot, mask_grid, mask, isEns)
+                        band_data.append(bdata)
+                        band_name.append(bname)
+                    # Create the transform data
+                    xmin, ymin, xmax, ymax = bounds
+                    transform = rio.transform.from_bounds(
+                        xmin, ymin, xmax, ymax, nx, ny
+                    )
+                    # Create the metadata
+                    metadata = {
+                        'driver': 'GTiff',
+                        'count': len(band_data),
+                        'dtype': val_grid.dtype,
+                        'width': nx,
+                        'height': ny,
+                        'crs': f"EPSG:{epsg}",
+                        'transform': transform,
+                        'nodata': np.nan,
+                        }
+                    if isEns:
+                        metadata['description'] = 'Ensemble observations'
+                    else:
+                        metadata['description'] = 'Observations'
+                    
+                    metadata['tags'] = {
+                        'var': v,
+                        'time': t,
+                        'id': area.split(' ')[-1],
+                        }
+                    if t not in ens_time_op and has_refdate:
+                        metadata['tags']['datetime'] = ctime.isoformat()
+                    
+                    #adapt the filename to include variable, time, and id
+                    if t in ens_time_op:
+                        time_str = ctime.isoformat() if has_refdate else ens_time_op[t]
+                    else:
+                        time_str = ctime.isoformat() if has_refdate else str(int(t))
+                    tmp_filename = f"{folder}/{fname}_{v}_{time_str}_{area.split(' ')[-1]}.tif"
+                    
+                    # flatten band_data and band_name if they are lists
+                    flat_band_data = []
+                    flat_band_name = []
+                    for i, (band, bname) in enumerate(zip(band_data, band_name)):
+                        if isinstance(bname, list):
+                            for j, (sub_band, sub_bname) in enumerate(zip(band, bname)):
+                                # check for nan values in sub_band
+                                sub_band = np.array(sub_band, dtype=metadata['dtype'])
+                                sub_band[mask_grid == False] = np.nan
+                                flat_band_data.append(sub_band)
+                                flat_band_name.append(sub_bname)
+                        else:
+                            band = np.array(band, dtype=metadata['dtype'])
+                            band[mask_grid == False] = np.nan
+                            flat_band_data.append(band)
+                            flat_band_name.append(bname)
+                    band_data = flat_band_data
+                    band_name = flat_band_name
+                    # update metadata with the flattened band names
+                    metadata['tags']['bands'] = band_name
+                    metadata['count'] = len(band_data)
+                    # Write the raster data to a GeoTIFF file
+                    with rio.open(tmp_filename, 'w', **metadata) as dst:
+                        for i, band in enumerate(band_data):
+                            dst.write(band.astype(metadata['dtype']), i + 1)
+                            dst.set_band_description(i + 1, band_name[i])
+
+        # If we reach here, export was successful
+        print(f"Exported observations to folder {folder} as GeoTIFF files.")
+                            
+            
+                    
+                    
+    def export_geojson(self,filename,epsg,isEns=False,return_data=False):
         """
         Exports some information from an EnsObs dict to a tif
         @param filename (str) output file
+        @param epsg     (int) EPSG code for the coordinate reference system
+        @param isEns    (bool) whether the dict is an ensemble or not
         """
-        if not has_rasterio:
+        if not has_geojson:
             return
-        # TODO later
-        pass
+        
+        has_refdate = 'Properties' in self
+        if has_refdate:
+            has_refdate = has_refdate and 'time origin' in self['Properties']
+        if has_refdate:
+            try:
+                refdate = datetime.datetime.fromisoformat(self['Properties']['time origin'])
+            except ValueError:
+                has_refdate = False
+
+        crs = {"type": "name",
+                "properties": {"name": "urn:ogc:def:crs:EPSG::{}".format(epsg)}}
+
+        Featlist = []
+        for v in self.vars:
+            for t in self.times_list(v):
+                if t not in ens_time_op and has_refdate:
+                    ctime = refdate+datetime.timedelta(seconds=t)
+                if 'flag' not in self[v][t]:
+                    self[v][t]['flag'] = ['assim' for i in range(len(self[v][t]['pos']))]
+                if 'instr' not in self[v][t]:
+                    self[v][t]['instr'] = ['in situ' for i in range(len(self[v][t]['pos']))]
+                for i in range(len(self[v][t]['pos'])):
+                    point = gj.Point([self[v][t]['pos'][i][0],self[v][t]['pos'][i][1]])
+                    if t not in ens_time_op and has_refdate:
+                        properties = {"var":v,"datetime":ctime.isoformat(),"time":t}
+                    else:
+                        if t in ens_time_op:
+                            properties = {"var":v,"time":ens_time_op[t]}
+                        else:
+                            properties = {"var":v,"time":t}
+                    exception_tuple = (
+                        "Hx", "Misfit", 'Nature misfit', 'Hx anom',
+                        'pos', 'loc', 'noise', 'geom', 
+                        'bounds', 'nx', 'ny', 'Binary mean' # Chan-Vese specific
+                        )
+                    for field in self[v][t]:
+                        if isEns and (field in exception_tuple):
+                            continue
+                        if not isEns and (field in exception_tuple):
+                            continue
+                        if not self[v][t]['flag'][i]:
+                            self[v][t]['flag'][i] = 'assim'
+                        if not self[v][t]['instr'][i]:
+                            self[v][t]['instr'][i] = 'in situ'
+                        if field not in exception_tuple: #QB: does this test is still useful?
+                            if self[v][t][field][i] is not None:
+                                if not isinstance(self[v][t][field][i],str):
+                                    if isinstance(self[v][t][field],np.ndarray) and \
+                                                self[v][t][field].ndim == 2:
+                                        for j in range(self[v][t][field].shape[0]):
+                                            if not np.isnan(self[v][t][field][j,i]):
+                                                properties[field+'_'+str(j).zfill(5)] = \
+                                                self[v][t][field][j,i]
+                                    else:
+                                        if not np.isnan(self[v][t][field][i]):
+                                            properties[field] = self[v][t][field][i]
+                                else:
+                                    properties[field] = self[v][t][field][i]
+
+                    Featlist.append(gj.Feature(geometry=point, properties=properties))
+
+        gjFeat=gj.FeatureCollection(Featlist,crs=crs)
+        if not return_data:
+            with open(filename, 'w') as outfile:
+                gj.dump(gjFeat,outfile)
+        else:
+            return gjFeat
+    
     
     def export(self,filename,epsg=27563):
         """
@@ -1219,84 +1499,14 @@ class EnsObs(EnsDict):
         if isEns:
             isEns = isEns and self['Properties']['Run'].lower() == 'ensemble'
 
-        if fmt == '.geojson' and has_geojson:
-            has_refdate = 'Properties' in self
-            if has_refdate:
-                has_refdate = has_refdate and 'time origin' in self['Properties']
-            if has_refdate:
-                try:
-                   refdate = datetime.datetime.fromisoformat(self['Properties']['time origin'])
-                except ValueError:
-                    has_refdate = False
-
-            crs = {"type": "name",
-                   "properties": {"name": "urn:ogc:def:crs:EPSG::{}".format(epsg)}}
-
-            Featlist = []
-            for v in self.vars:
-                for t in self.times_list(v):
-                    if t not in ens_time_op and has_refdate:
-                        ctime = refdate+datetime.timedelta(seconds=t)
-                    if 'flag' not in self[v][t]:
-                        self[v][t]['flag'] = ['assim' for i in range(len(self[v][t]['pos']))]
-                    if 'instr' not in self[v][t]:
-                        self[v][t]['instr'] = ['in situ' for i in range(len(self[v][t]['pos']))]
-                    for i in range(len(self[v][t]['pos'])):
-                        point = gj.Point([self[v][t]['pos'][i][0],self[v][t]['pos'][i][1]])
-                        if t not in ens_time_op and has_refdate:
-                            properties = {"var":v,"datetime":ctime.isoformat(),"time":t}
-                        else:
-                            if t in ens_time_op:
-                                properties = {"var":v,"time":ens_time_op[t]}
-                            else:
-                                properties = {"var":v,"time":t}
-                        exception_tuple = (
-                            "Hx", "Misfit", 'Nature misfit', 'Hx anom',
-                            'pos', 'loc', 'noise', 'geom', 
-                            'bounds', 'nx', 'ny', 'Binary mean' # Chan-Vese specific
-                            )
-                        for field in self[v][t]:
-                            if isEns and (field in exception_tuple):
-                                continue
-                            if not isEns and (field in exception_tuple):
-                                continue
-                            if not self[v][t]['flag'][i]:
-                                self[v][t]['flag'][i] = 'assim'
-                            if not self[v][t]['instr'][i]:
-                                self[v][t]['instr'][i] = 'in situ'
-                            if field not in exception_tuple: #QB: does this test is still useful?
-                                if self[v][t][field][i] is not None:
-                                    if not isinstance(self[v][t][field][i],str):
-                                        if isinstance(self[v][t][field],np.ndarray) and \
-                                                    self[v][t][field].ndim == 2:
-                                            for j in range(self[v][t][field].shape[0]):
-                                                if not np.isnan(self[v][t][field][j,i]):
-                                                    properties[field+'_'+str(j).zfill(5)] = \
-                                                    self[v][t][field][j,i]
-                                        else:
-                                            condition = isinstance(self[v][t][field][i], list)
-                                            condition = condition and isinstance(self[v][t][field][i][0],np.ndarray)
-                                            condition = condition and self[v][t][field][i][0].size > len(self[v][t]['pos'])
-                                            if condition:
-                                                print(f"Warning in EnsObs export self[{v}][{t}][{field}][{i}] is too large, skipping it.")
-                                                properties[field] = 'Too large'
-                                                continue
-                                            if not np.isnan(self[v][t][field][i]):
-                                                properties[field] = self[v][t][field][i]
-                                    else:
-                                        properties[field] = self[v][t][field][i]
-
-                        Featlist.append(gj.Feature(geometry=point, properties=properties))
-
-            gjFeat=gj.FeatureCollection(Featlist,crs=crs)
-            with open(filename, 'w') as outfile:
-                gj.dump(gjFeat,outfile)
+        if fmt == '.geojson':
+            self.export_geojson(filename,epsg,isEns)
         
         elif fmt == '.gpkg' or fmt == ".shp":
-            self.export_with_fiona(filename,epsg,fmt)
+            self.export_with_fiona(filename,epsg,isEns,fmt)
         
         elif fmt == '.tif':
-            self.export_to_tiff(filename,epsg)
+            self.export_to_tiff(filename,epsg,isEns,)
             
         else:
             print("EnsObs export error: no export for {} format".format(fmt))

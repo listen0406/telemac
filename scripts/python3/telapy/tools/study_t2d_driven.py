@@ -35,8 +35,8 @@ from postel.plot2d import *
 
 # QBS | START
 # CHAN-VESE IMPLEMENTATION
-import itertools
-from shapely import geometry, ops, affinity
+# import itertools
+# from shapely import geometry, ops, affinity
 from AssimDiags.contour import Contour
 import gc
 # QBS | END
@@ -828,7 +828,7 @@ class Telemac2DStudy(object):
                                 obs[v][t]['std'] = np.array(obs[v][t]['std'], dtype=np.float64)
                         if 'instr' in obs[v][t]:
                             instrs = [' '.join(k.lower().split()) for k in obs[v][t]['instr']]
-                            chv_id = [i for i in range(len(obs[v][t]['pos'])) if 'chan vese' in instrs[i]]  #TODO: ADAPT WITH self.obs['Properties']['Chan Vese']['type_cv'] == 'distance' or 'functional'
+                            chv_id = [i for i in range(len(obs[v][t]['pos'])) if 'chan vese' in instrs[i]]
                             if len(chv_id) > 0:
                                 if not self.has_obs_fields:
                                     obs_fields = EnsFields()
@@ -1560,13 +1560,6 @@ class Telemac2DStudy(object):
                                 del slot['Nature misfit mean']
                             if 'Nature misfit std' in slot:
                                 del slot['Nature misfit std']
-                            # For Chan Vese
-                            if 'nx' in slot:
-                                del slot['nx']
-                            if 'ny' in slot:
-                                del slot['ny']
-                            if 'bounds' in slot:
-                                del slot['bounds']
 
                 # Next neighbour time interpolation : cluster the observations to the
                 # closest model timestep and keep track of the original time
@@ -1634,20 +1627,25 @@ class Telemac2DStudy(object):
                                     self.tobs[v][trnd]['nx'] = []
                                 self.tobs[v][trnd]['nx'].extend(self.obs[v][t_in]['nx'])
                             else:
-                                self.tobs[v][trnd]['nx'].extend([None for p in self.obs[v][t_in]['pos']])
+                                if 'nx' not in self.tobs[v][trnd]:
+                                    self.tobs[v][trnd]['nx'] = []
+                                self.tobs[v][trnd]['nx'].extend([None for _ in np.unique(self.obs[v][t_in]['id'])])
                             if 'ny' in self.obs[v][t_in]:
                                 if 'ny' not in self.tobs[v][trnd]:
                                     self.tobs[v][trnd]['ny'] = []
                                 self.tobs[v][trnd]['ny'].extend(self.obs[v][t_in]['ny'])
                             else:
-                                self.tobs[v][trnd]['ny'].extend([None for p in self.obs[v][t_in]['pos']])
+                                if 'ny' not in self.tobs[v][trnd]:
+                                    self.tobs[v][trnd]['ny'] = []
+                                self.tobs[v][trnd]['ny'].extend([None for _ in np.unique(self.obs[v][t_in]['id'])])
                             if 'bounds' in self.obs[v][t_in]:
                                 if 'bounds' not in self.tobs[v][trnd]:
                                     self.tobs[v][trnd]['bounds'] = []
                                 self.tobs[v][trnd]['bounds'].extend(self.obs[v][t_in]['bounds'])
                             else:
-                                self.tobs[v][trnd]['bounds'].extend([None for p in self.obs[v][t_in]['pos']])
-
+                                if 'bounds' not in self.tobs[v][trnd]:
+                                    self.tobs[v][trnd]['bounds'] = []
+                                self.tobs[v][trnd]['bounds'].extend([None for _ in np.unique(self.obs[v][t_in]['id'])])
                 # Store the observations in a time based dictionary
                 tset = []
                 for v in self.tobs:
@@ -1811,6 +1809,14 @@ class Telemac2DStudy(object):
                                np.nanmean(np.array(fld_interp([pt[0] for pt in locs[i]],
                                                               [pt[1] for pt in locs[i]]).tolist(),
                                                    dtype=np.float64))
+                        # Adding bias to SWOT Nodes
+                        bias = np.array([slot[var]['mod bias'][i]
+                                             if ('mod bias' in slot[var] and
+                                                 slot[var]['mod bias'][i] is not None and
+                                                 not np.isnan(slot[var]['mod bias'][i]))
+                                             else 0.0 for i in swo_id],
+                                            dtype=np.float64)
+                        self.Hx_inst[curr_time][var][i] += bias[i]
                     # Interpolate median observations
                     for i in med_id:
                         if var.upper()[0] == 'Z':
@@ -1894,13 +1900,20 @@ class Telemac2DStudy(object):
                         self.obs[v][t]['Hx mean'] = self.obs[v][t]['Hx'].mean(0)
                         self.obs[v][t]['Hx anom'] = self.obs[v][t]['Hx'] - self.obs[v][t]['Hx mean']
                         self.obs[v][t]['Hx std'] = self.obs[v][t]['Hx'].std(0,ddof=1)
+                        
                         if 'val' in self.obs[v][t]:
                             self.obs[v][t]['Misfit'] = np.zeros(self.obs[v][t]['Hx'].shape,
                                                                 dtype=np.float64)
                             for s in range(self.obs[v][t]['Hx'].shape[0]):
-                                self.obs[v][t]['Misfit'][s, :] = np.array(self.obs[v][t]['val'],
-                                                                          dtype=np.float64) -\
-                                                                 self.obs[v][t]['Hx'][s, :]
+                                if isinstance(self.obs[v][t]['val'], list):
+                                    for i in range(len(self.obs[v][t]['val'])):
+                                        self.obs[v][t]['Misfit'][s, i] = np.array(self.obs[v][t]['val'][i],
+                                                                                dtype=np.float64) -\
+                                                                        self.obs[v][t]['Hx'][s, i]
+                                elif isinstance(self.obs[v][t]['val'], np.ndarray):
+                                    self.obs[v][t]['Misfit'][s, :] = np.array(self.obs[v][t]['val'],
+                                                                            dtype=np.float64) -\
+                                                                    self.obs[v][t]['Hx'][s, :]
                             self.obs[v][t]['Misfit mean'] = self.obs[v][t]['Misfit'].mean(0)
                             self.obs[v][t]['Misfit std'] = self.obs[v][t]['Misfit'].std(0,ddof=1)
                             if 'flag' in self.obs[v][t]:
@@ -1952,11 +1965,14 @@ class Telemac2DStudy(object):
             print(f"{currtime} | START apply_final_H()")
                 
         if self.has_obs_fields:
+            
+            # --- Commented Parallelization ---#
             #initialize variables for parallelization
-            epsilon = None
-            # obs_data infos
-            obs_var_list= None
-            obs_t_list = None
+            # epsilon = None
+            # # obs_data infos
+            # obs_var_list= None
+            # obs_t_list = None
+            # --- Commented Parallelization ---#
 
             # First initialize variables for the Chan-Vese algorithm
             if self.wmast:
@@ -1973,39 +1989,54 @@ class Telemac2DStudy(object):
                 obs_var_list = self.obs.var_list()
                 obs_t_list = [self.obs.times_list(var) for var in obs_var_list]
 
+            # --- Commented Parallelization ---#
             # Update other processes
-            epsilon = self.wcomm.bcast(epsilon, root=0)
-            # for obs loop
-            obs_var_list = self.wcomm.bcast(obs_var_list, root=0)
-            obs_t_list = self.wcomm.bcast(obs_t_list, root=0)
-
+            # epsilon = self.wcomm.bcast(epsilon, root=0)
+            # obs_var_list = self.wcomm.bcast(obs_var_list, root=0)
+            # obs_t_list = self.wcomm.bcast(obs_t_list, root=0)
+            # list_obs = None
+            # xx_obs = None
+            # yy_obs = None
+            # lst_bounds = None
+            # lst_nx = None
+            # lst_ny = None
+            # --- Commented Parallelization ---#
             # Loop over all variables and times without using self.obs
-            for vidx, var in enumerate(obs_var_list):
-                if self.sgl_run and not self.wmast:
-                    continue
-                for t in obs_t_list[vidx]:
-                    if t < self.at0 or t > self.atf:
+                for vidx, var in enumerate(obs_var_list):
+                    if self.sgl_run and not self.wmast:
                         continue
+                    for t in obs_t_list[vidx]:
+                        if t < self.at0 or t > self.atf:
+                            continue
                     
-                    # initialize variables for parallelization
-                    # algo. specific
-                    list_obs = None
-                    xx_obs = None
-                    yy_obs = None
-                    # obs. specific 
-                    instrs = None
-                    points = None
-                    chv_id = None
-                    wet_threshold = None
+                    # --- Commented Parallelization ---#
+                    # # initialize variables for parallelization
+                    # # algo. specific
+                    # # obs. specific 
+                    # instrs = None
+                    # points = None
+                    # chv_id = None
+                    # chv_id_2 = None
+                    # wet_threshold = None
+                    # pos     = None
+                    # lst_size = None
+                    # ids=None
+                    # if self.wmast:
+                    # --- Commented Parallelization ---#
                     
                     # Compute wet_threshold and data for self.obs
-                    if self.wmast:
                         slot = self.obs[var][t]
                         instrs  = [' '.join(k.lower().split()) for k in slot['instr']]
                         pos     = np.array(slot['pos'])
                         chv_id = [i for i in range(len(pos)) if 'chan vese' in instrs[i]]
-                        
                         if len(chv_id) > 0:
+                            print(f"Applying final_H for variable {var} at time {t}")
+                            ids = [' '.join(k.lower().split()) for k in slot['id']]
+                            chv_id_2 = np.unique(ids).tolist()
+                            list_obs = []
+                            xx_obs = []
+                            yy_obs = []
+                            mask_obs = []
                             trnd = self.dt * round(t / self.dt)
                             v = var.upper()[0]
                             if v not in self.out_fields:
@@ -2022,81 +2053,104 @@ class Telemac2DStudy(object):
                                 
                             # QBS | 8 nov. 2023 | Test Parallelization
                             # Create Obs contour object
-                            for i in chv_id:
-                                contour_obs, xx, yy = Contour.create_contour_from_grid(
-                                    slot['bounds'][i][0], 
-                                    slot['nx'][i][0], 
-                                    slot['ny'][i][0], 
-                                    slot['val'][i][0], 
-                                    slot['loc'][i][0], 
-                                    return_grid=True
+                            for idx, area in enumerate(chv_id_2):
+                                # print(f'CreateContour - Working on {area}')
+                                mask = (np.array(ids) == area) * 1
+                                pos_masked = pos[mask == 1]
+                                val_masked = np.array(slot['val'])[mask == 1]
+                                bounds = slot['bounds'][idx]
+                                nx = slot['nx'][idx]
+                                ny = slot['ny'][idx]
+                                contour_obs, mask, (xx, yy) = Contour.create_contour_from_grid(
+                                    bounds,
+                                    ny,
+                                    nx,
+                                    val_masked,
+                                    pos_masked,
+                                    epsilon=epsilon,
+                                    return_grid=True,
+                                    return_mask=True
                                     )
                                 list_obs.append(contour_obs)
+                                mask_obs.append(mask)
                                 xx_obs.append(xx)
                                 yy_obs.append(yy)
-                            
+                    
                     # QBS | 8 nov. 2023 | Test Parallelization
+                    # --- Commented Parallelization ---#
                     # Update other processes
-                    if not self.sgl_run:
-                        instrs = self.wcomm.bcast(instrs, root=0)
-                        pos = self.wcomm.bcast(pos, root=0)
-                        chv_id = self.wcomm.bcast(chv_id, root=0)
-                        wet_threshold = self.wcomm.bcast(wet_threshold, root=0)
+                    # if not self.sgl_run:
+                    #     instrs = self.wcomm.bcast(instrs, root=0)
+                    #     ids = self.wcomm.bcast(ids, root=0)
+                    #     pos = self.wcomm.bcast(pos, root=0)
+                    #     chv_id = self.wcomm.bcast(chv_id, root=0)
+                    #     chv_id_2 = self.wcomm.bcast(chv_id_2, root=0)
+                    #     wet_threshold = self.wcomm.bcast(wet_threshold, root=0)
                         
-                        # for chan-vese
-                        list_obs = self.wcomm.bcast(list_obs, root=0)
-                        xx_obs = self.wcomm.bcast(xx_obs, root=0)
-                        yy_obs = self.wcomm.bcast(yy_obs, root=0)
-                        self.mesh_x = self.wcomm.bcast(self.mesh_x, root=0)
-                        self.mesh_y = self.wcomm.bcast(self.mesh_y, root=0)
-                        self.mesh_tri = self.wcomm.bcast(self.mesh_tri, root=0)
+                    #     # for chan-vese
+                    #     list_obs = self.wcomm.bcast(list_obs, root=0)
+                    #     xx_obs = self.wcomm.bcast(xx_obs, root=0)
+                    #     yy_obs = self.wcomm.bcast(yy_obs, root=0)
+                    #     lst_bounds = self.wcomm.bcast(lst_bounds, root=0)
+                    #     lst_nx = self.wcomm.bcast(lst_nx, root=0)
+                    #     lst_ny = self.wcomm.bcast(lst_ny, root=0)
+                    #     lst_size = self.wcomm.bcast(lst_size, root=0)
+                    #     self.mesh_x = self.wcomm.bcast(self.mesh_x, root=0)
+                    #     self.mesh_y = self.wcomm.bcast(self.mesh_y, root=0)
+                    #     self.mesh_tri = self.wcomm.bcast(self.mesh_tri, root=0)
+                    # --- Commented Parallelization ---#
                     
-                    self.t2d_mtri = mtri.Triangulation(self.mesh_x, self.mesh_y, self.mesh_tri)
-                    
-                    if len(chv_id) > 0:
-                        #+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-                        # START | CHAN-VESE IMPLEMENTATION sgl_run
-                        if self.sgl_run:
-                            # add condition on wmast, only wmast is doing the job for a single run
-                            if self.wmast:
-                                for idx in chv_id:
+                        self.t2d_mtri = mtri.Triangulation(self.mesh_x, self.mesh_y, self.mesh_tri)
+                        
+                        if len(chv_id) > 0:
+                            #+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+                            # START | CHAN-VESE IMPLEMENTATION sgl_run
+                            if self.sgl_run:
+                                print(f"apply_final_H : single_run for variable {var} at time {t}")
+                                # add condition on wmast, only wmast is doing the job for a single run
+                                # --- Commented Parallelization ---#
+                                # if self.wmast:
+                                # --- Commented Parallelization ---#
+                                for idx, area in enumerate(chv_id_2):
+                                    mask = (np.array(ids) == area) * 1
+                                    pos_masked = pos[mask == 1]
+                                    val_masked = np.array(slot['val'])[mask == 1]
+                                    bounds = slot['bounds'][idx]
+                                    nx = slot['nx'][idx]
+                                    ny = slot['ny'][idx]
                                     obs = deepcopy(list_obs[idx])
-                                    nan_mask = deepcopy(obs.get_nan_mask())
+                                    nan_mask = mask_obs[idx]
                                     
                                     field = self.out_fields[v][trnd]['Values']
                                     fld_interp = mtri.LinearTriInterpolator(self.t2d_mtri, field)
-                                    levelset = np.array(fld_interp(xx_obs[idx], yy_obs[idx]).tolist(),
+                                    xx = xx_obs[idx]
+                                    yy = yy_obs[idx]
+                                    levelset = np.array(fld_interp(xx, yy).tolist(),
                                                         dtype=np.float64) - wet_threshold # equivalent with mask_h
-                                    
-                                    levelset[nan_mask] = np.nan # setting nan value just like obs
                                     contour_pred = Contour(levelset, threshold=0, epsilon=epsilon)
                                     
                                     #######################
                                     # Chan-Vese computation
                                     # If single run, Hx is equal to Hx mean
-                                    slot['Hx'][idx] = [levelset[~nan_mask].flatten()]
+                                    slot['Hx'][mask == 1] = levelset.flatten()[(nan_mask==True).flatten()]
                                     if 'val' in slot:
                                         Hobs = - contour_pred.compute_cv_gradient(obs)
                                         dy = contour_pred.compute_cv_distance(obs).flatten() \
                                             - Hobs.flatten() * (obs.get_contour().flatten() - contour_pred.get_contour().flatten())
-                                        slot['Misfit'][idx] = [dy[~nan_mask]]
+                                        slot['Misfit'][mask == 1] = dy[(nan_mask==True).flatten()]
+                                        
 
                                     if 'tru' in slot:
                                         # Create True contour
-                                        tru_contour, _, _ = Contour.create_contour_from_grid(
-                                            slot['bounds'][idx][0], 
-                                            slot['nx'][idx][0], 
-                                            slot['ny'][idx][0],
-                                            slot['tru'][idx][0], 
-                                            slot['loc'][idx][0], 
-                                            return_grid=False
-                                            )
+                                        tru_lvlset = np.ones((ny, nx), dtype=np.float64) * np.nan
+                                        tru_lvlset[(nan_mask==True)] = np.array(slot['tru'])[mask == 1]
+                                        tru_contour = Contour(tru_lvlset, threshold=0, epsilon=epsilon)
                                         Hobs_tru = - tru_contour.compute_cv_gradient(obs)
                                         dy_tru = tru_contour.compute_cv_distance(obs).flatten() \
                                             - Hobs.flatten() * (obs.get_contour().flatten() - tru_contour.get_contour().flatten())
                                         # Should have the same nan mask
-                                        slot['Nature misfit'][idx] = [dy_tru[~nan_mask]]
-                                
+                                        slot['Nature misfit'][mask == 1] = dy_tru[(nan_mask==True).flatten()]
+                                    
                                 # Some cleaning
                                 del obs, nan_mask
                                 del levelset, contour_pred
@@ -2110,113 +2164,141 @@ class Telemac2DStudy(object):
                                 # END sgl_run
                                 #+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-                        # Ici tout est parallelisé jusqu'à l'étape finale de la création du buffer, ensuite c'est le master qui reprend la main
-                        else:
-                            #+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-                            # START | CHAN-VESE IMPLEMENTATION ensemble_run
-                            for idx in chv_id: # boucle sur les obs
-                                obs = deepcopy(list_obs[idx])
-                                nan_mask = deepcopy(obs.get_nan_mask())
-                                xx = xx_obs[idx]
-                                yy = yy_obs[idx]
+                            # Ici tout est parallelisé jusqu'à l'étape finale de la création du buffer, ensuite c'est le master qui reprend la main
+                            else:
+                                print(f"apply_final_H : ensemble_run for variable {var} at time {t}")
+                                #+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+                                # START | CHAN-VESE IMPLEMENTATION ensemble_run
                                 
-                                ens_field_split = None
-                                ens_field = None
-                                ens_contour_pred = None
-                                if self.wmast:
-                                    ens_field_split = np.array_split(self.out_fields[v][trnd]['Ensemble'], self.wsize, axis=0)
-                                ens_field = self.wcomm.scatter(ens_field_split, root=0)
-
-                                ens_loc_size = ens_field.shape[0] # Work on a local section of the ensemble
-                                ens_levelset = np.empty((ens_loc_size, xx.shape[0], yy.shape[1]), dtype=np.float64)
-                                ens_contour_pred = np.empty((ens_loc_size, ))
-                                for s, member_field in enumerate(ens_field):
-                                    fld_interp = mtri.LinearTriInterpolator(self.t2d_mtri, member_field)
-                                    ens_levelset[s, :, :] = np.array(fld_interp(xx, yy).tolist(),
-                                                        dtype=np.float64) - wet_threshold # equivalent with mask_h
+                                # --- Commented Parallelization ---#
+                                # ens_field_split = None
+                                # ens_field = None
+                                # ens_contour_pred = None
+                                # ens_loc_size = None
+                                # mask_size = None
+                                # if self.wmast:
+                                #     ens_field_split = np.array_split(self.out_fields[v][trnd]['Ensemble'], self.wsize, axis=0)
+                                #     ens_loc_size = np.array(self.out_fields[v][trnd]['Ensemble']).shape[0] # Work on a local section of the ensemble
+                                #     mask_size = np.array(ids).size # mask is the same for all members
+                                
+                                # ens_loc_size = self.wcomm.bcast(ens_loc_size, root=0)
+                                # mask_size = self.wcomm.bcast(mask_size, root=0)
+                                
+                                # ens_levelset = np.empty((ens_loc_size, mask_size), dtype=np.float64)
+                                # ens_contour_pred = np.empty((ens_loc_size, ), dtype=object)
+                                
+                                # ens_field = self.wcomm.scatter(ens_field_split, root=0)
+                                
+                                
+                                # for idx, area in enumerate(chv_id_2):
+                                #     print(f'EnsembleRun - Parallel get field - Working on {area}')
+                                #     xx = xx_obs[idx]
+                                #     yy = yy_obs[idx]
+                                #     mask = (np.array(ids) == area) * 1
+                                #     bounds = lst_bounds[idx]
+                                #     nx = lst_nx[idx]
+                                #     ny = lst_ny[idx]
+                                #     for s, member_field in enumerate(ens_field):
+                                #         fld_interp = mtri.LinearTriInterpolator(self.t2d_mtri, member_field)
+                                #         lvlset = np.array(fld_interp(xx, yy).tolist(),
+                                #                             dtype=np.float64) - wet_threshold # equivalent with mask_h
+                                #         nan_mask = list_obs[idx].get_nan_mask()
+                                #         lvlset[nan_mask] = np.nan # setting nan value just like obs
+                                #         if ens_levelset is not None:
+                                #             ens_levelset[s, mask==1] = (lvlset[~(nan_mask == 1)]).flatten()
+                                #             ens_contour_pred[s] = Contour(lvlset, threshold=0, epsilon=epsilon)
+                                        
                                     
-                                    ens_levelset[s, nan_mask] = np.nan # setting nan value just like obs
-                                    ens_contour_pred[s] = Contour(ens_levelset[s], threshold=0, epsilon=epsilon)
+                                # # QBS + AP | 8 nov. 2023 | Test Parallelization
+                                # # gather du multi_buffer
+                                # ens_levelset = self.wcomm.gather(ens_levelset, root=0)
+                                # ens_contour_pred = self.wcomm.gather(ens_contour_pred, root=0)
+                                # if self.wmast:
+                                # --- Commented Parallelization ---
+                                for idx, area in enumerate(chv_id_2):
+                                    xx = xx_obs[idx]
+                                    yy = yy_obs[idx]
+                                    bounds = slot['bounds'][idx]
+                                    nx = slot['nx'][idx]
+                                    ny = slot['ny'][idx]
                                     
-                                
-                                # QBS + AP | 8 nov. 2023 | Test Parallelization
-                                # gather du multi_buffer
-                                ens_levelset = self.wcomm.gather(ens_levelset, root=0)
-                                ens_contour_pred = self.wcomm.gather(ens_contour_pred, root=0)
-                                
-                                if self.wmast:
+                                    obs = deepcopy(list_obs[idx])
+                                    nan_mask = mask_obs[idx]
+                                    
+                                    ens_loc_size = np.array(self.out_fields[v][trnd]['Ensemble']).shape[0] # Work on a local section of the ensemble
+                                    mask_size = np.array(ids).size # mask is the same for all members
+                                    mask = (np.array(ids) == area) * 1
+                                    
+                                    ens_levelset = np.empty((ens_loc_size, mask_size), dtype=np.float64)
+                                    ens_contour_pred = np.empty((ens_loc_size, ), dtype=object)
+                                    for s, member_field in enumerate(self.out_fields[v][trnd]['Ensemble']):
+                                        fld_interp = mtri.LinearTriInterpolator(self.t2d_mtri, member_field)
+                                        lvlset = np.array(fld_interp(xx, yy).tolist(),
+                                                            dtype=np.float64) - wet_threshold # equivalent with mask_h
+                                        lvlset[nan_mask == False] = np.nan # setting nan value just like obs
+                                        ens_levelset[s, mask==1] = (lvlset[nan_mask == True]).flatten()
+                                        ens_contour_pred[s] = Contour(lvlset, threshold=0, epsilon=epsilon)
+                                    
+                                    # --- Commented Parallelization ---
                                     #remove empty list
-                                    ens_levelset = [x for x in ens_levelset if len(x) > 0]
-                                    ens_contour_pred = [x for x in ens_contour_pred if len(x) > 0]
+                                    # ens_levelset = [x for x in ens_levelset if len(x) > 0]
+                                    # ens_contour_pred = [x for x in ens_contour_pred if len(x) > 0]
                                     
                                     #flatten list
-                                    ens_levelset = deepcopy(list(itertools.chain(*ens_levelset)))
-                                    ens_contour_pred = deepcopy(list(itertools.chain(*ens_contour_pred)))
-                                        
+                                    # ens_levelset = deepcopy(list(itertools.chain(*ens_levelset)))
+                                    # ens_contour_pred = deepcopy(list(itertools.chain(*ens_contour_pred)))
+                                    # --- Commented Parallelization ---
                                     #######################
                                     # Chan-Vese computation
                                     Hx = np.empty(
-                                        (self.ens_size, sum(~nan_mask)),
+                                        (self.ens_size, np.array(ens_levelset).shape[1]),
                                         dtype=np.float64
                                         )
+                                    
                                     for s, member_levelset in enumerate(ens_levelset):
-                                        Hx[s, :] = deepcopy(member_levelset[~nan_mask].flatten())
-
-                                    slot['Hx'][:, idx] = deepcopy(Hx)
-                                    slot['Hx mean'][idx] = Hx.mean(axis = 0) # IF using member as mask in Hx Anom
-                                    mean_contour, _, _ = Contour.create_contour_from_grid.create_contour_from_grid(
-                                            slot['bounds'][idx][0], 
-                                            slot['nx'][idx][0], 
-                                            slot['ny'][idx][0],
-                                            slot['Hx mean'][idx][0], 
-                                            slot['loc'][idx][0], 
-                                            return_grid=False
-                                            )
+                                        Hx[s, mask==1] = deepcopy(member_levelset)[mask==1]
+                                        
+                                    slot['Hx'][:, mask==1] = deepcopy(Hx[:, mask==1])
+                                    
+                                    if "Hx mean" not in slot:
+                                        slot['Hx mean'][mask==1] = Hx[:, mask==1].mean(axis = 0) # IF using member as mask in Hx Anom
+                                    
+                                    mean_lvlset = np.ones((ny, nx), dtype=np.float64) * np.nan
+                                    mean_lvlset[(nan_mask==True)] = np.array(slot['Hx mean'])[mask == 1]
+                                    mean_contour = Contour(mean_lvlset, threshold=0, epsilon=epsilon)
                                     
                                     for s, member_contour in enumerate(ens_contour_pred):
                                         Hobs = - member_contour.compute_cv_gradient(mean_contour)
                                         Yc = Hobs.flatten() * (member_contour.get_contour().flatten() - mean_contour.get_contour().flatten()) 
-                                        slot['Hx anom'][s, idx] = Yc[~nan_mask]
+                                        slot['Hx anom'][s,mask == 1] = Yc[(nan_mask==True).flatten()]
                                         
                                         if 'val' in slot:
                                             dY = member_contour.compute_cv_distance(obs).flatten() \
-                                               - Hobs.flatten() * (obs.get_contour().flatten() - member_contour.get_contour().flatten())
-                                            slot['Misfit'][s, idx] =  dY[~nan_mask]
+                                                - Hobs.flatten() * (obs.get_contour().flatten() - member_contour.get_contour().flatten())
+                                            slot['Misfit'][s,mask == 1] =  dY[(nan_mask==True).flatten()]
+                                    
                                         if 'tru' in slot:
                                             # Create True contour
-                                            tru_contour, _, _ = Contour.create_contour_from_grid(
-                                                slot['bounds'][idx][0], 
-                                                slot['nx'][idx][0], 
-                                                slot['ny'][idx][0],
-                                                slot['tru'][idx][0], 
-                                                slot['loc'][idx][0], 
-                                                return_grid=False
-                                                )
+                                            tru_lvlset = np.ones((ny, nx), dtype=np.float64) * np.nan
+                                            tru_lvlset[(nan_mask==True)] = np.array(slot['tru'])[mask == 1]
+                                            tru_contour = Contour(tru_lvlset, threshold=0, epsilon=epsilon)
                                             Hobs_tru = - tru_contour.compute_cv_gradient(obs)
                                             dy_tru = tru_contour.compute_cv_distance(obs).flatten() \
-                                                   - Hobs_tru.flatten() * (obs.get_contour().flatten() - tru_contour.get_contour().flatten())
+                                                    - Hobs_tru.flatten() * (obs.get_contour().flatten() - tru_contour.get_contour().flatten())
                                             # Should have the same nan mask
-                                            slot['Nature misfit'][s, idx] = dy_tru[~nan_mask]
+                                            slot['Nature misfit'][s,mask == 1] = dy_tru[(nan_mask==True).flatten()]
 
                                     if 'val' in slot:
-                                        mean_contour, _, _ = Contour.create_contour_from_grid.create_contour_from_grid(
-                                                slot['bounds'][idx][0], 
-                                                slot['nx'][idx][0], 
-                                                slot['ny'][idx][0],
-                                                slot['Hx mean'][idx][0], 
-                                                slot['loc'][idx][0], 
-                                                return_grid=False
-                                                )
                                         Hobs_mean = - mean_contour.compute_cv_gradient(obs)
                                         dy = mean_contour.compute_cv_distance(obs).flatten() \
-                                           - Hobs_mean.flatten() * (obs.get_contour().flatten() - mean_contour.get_contour().flatten())
-            
-                                        slot['Misfit mean'][idx] = dy[~nan_mask]
-                                        slot['Misfit std'][idx] =  deepcopy(slot['Misfit'][:,idx].std(0,ddof=1))
+                                            - Hobs_mean.flatten() * (obs.get_contour().flatten() - mean_contour.get_contour().flatten())
+                                        slot['Misfit mean'][mask == 1] = dy[(nan_mask==True).flatten()]
+                                        slot['Misfit std'][mask == 1] =  deepcopy(slot['Misfit'][:, mask == 1].std(0,ddof=1))
+                                        
 
                                     if 'tru' in slot:
-                                        slot['Nature misfit mean'][idx] = deepcopy(slot['Nature misfit'][:,idx].mean(0))
-                                        slot['Nature misfit std'][idx] =  deepcopy(slot['Nature misfit'][:,idx].std(0,ddof=1))
+                                        slot['Nature misfit mean'][mask == 1] = deepcopy(slot['Nature misfit'][:,mask == 1].mean(0))
+                                        slot['Nature misfit std'][mask == 1] =  deepcopy(slot['Nature misfit'][:,mask == 1].std(0,ddof=1))
                                     
                                     # Some cleaning
                                     del Hobs, Hx, xx, yy
@@ -2227,26 +2309,28 @@ class Telemac2DStudy(object):
                                         dy_tru, Hobs_tru, tru_contour
                                     gc.collect() # gc.collect() may create bug, to check
                                     # end ensemble_run
-                                
-                            # QBS | 8 nov. 2023 | Test Parallelization                            
-                            if not self.wmast:
-                                if not self.t2d_mast:
-                                    del self.mesh_x, self.mesh_y, self.mesh_tri
-                                    del self.t2d_mtri
-                                    gc.collect()
-                                    self.mesh_x = None
-                                    self.mesh_y = None
-                                    self.mesh_tri = None
-                                    self.t2d_mtri = -1
-                                # obs_data variables 
-                                del ens_field, ens_field_split, ens_loc_size
-                                del instrs, points, chv_id, wet_threshold
+                                    
+                                # --- Commented Parallelization ---#
+                                # QBS | 8 nov. 2023 | Test Parallelization                            
+                                # if not self.wmast:
+                                #     if not self.t2d_mast:
+                                #         del self.mesh_x, self.mesh_y, self.mesh_tri
+                                #         del self.t2d_mtri
+                                #         gc.collect()
+                                #         self.mesh_x = None
+                                #         self.mesh_y = None
+                                #         self.mesh_tri = None
+                                #         self.t2d_mtri = -1
+                                #     # obs_data variables 
+                                #     # del ens_field, ens_field_split, ens_loc_size
+                                #     del instrs, points, chv_id, wet_threshold
                             gc.collect()
                     
-            if not self.wmast:            
-                # obs_data infos
-                del list_obs, nan_mask, xx_obs, yy_obs
-                gc.collect()
+            # if not self.wmast:            
+            #     # obs_data infos
+            #     del list_obs, xx_obs, yy_obs
+            #     gc.collect()
+            # --- Commented Parallelization ---#
         
             
         if self.wmast and self.log_lvl == 'DEBUG':

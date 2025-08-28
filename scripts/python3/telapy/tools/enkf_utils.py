@@ -776,35 +776,48 @@ class EnKF:
 
                 if 'Hx mean' in slot and 'Hx' in mean_obs[v][t]:
                     slot['Hx mean'] = copy.deepcopy(mean_obs[v][t]['Hx'])
-                
+                    
                 if 'Misfit mean' in slot and 'Misfit' in mean_obs[v][t]:
                     slot['Misfit mean'] = copy.deepcopy(mean_obs[v][t]['Misfit'])
-                
+
                 if 'Hx mean' in slot:
+                    mean_contour = None
                     for i in range(self.ens_size):
                         slot['Hx anom'][i,:] = slot['Hx'][i,:] - slot['Hx mean']
-                        for idx in chv_id: # if chv_id = [] nothing happen
-                            mean_contour, _, _ = Contour.create_contour_from_grid.create_contour_from_grid(
-                                    slot['bounds'][idx][0], 
-                                    slot['nx'][idx][0], 
-                                    slot['ny'][idx][0],
-                                    slot['Hx mean'][idx][0], 
-                                    slot['loc'][idx][0], 
-                                    return_grid=False
-                                    )
+                        
+                    if not len(chv_id) > 0:
+                        continue
+                    print(f"set_mean_quantities for variable {v} at time {t}")
+                    ids = [' '.join(k.lower().split()) for k in slot['id']]
+                    chv_id_2 = np.unique(ids).tolist()
+                    for idx, area in enumerate(chv_id_2):
+                        mean_contour = None # reset mean contour for each member
+                        bounds = slot['bounds'][idx]
+                        nx = slot['nx'][idx]
+                        ny = slot['ny'][idx]
+                        
+                        mask = (np.array(ids) == area) * 1
+                        selected_pos = np.array(slot['pos'])[mask == 1]
+                        mean_contour, pos_mask, _ = Contour.create_contour_from_grid(
+                                bounds,
+                                ny,
+                                nx,
+                                np.array(slot['Hx mean'])[mask == 1], 
+                                selected_pos, 
+                                return_grid=False,
+                                return_mask=True
+                                )
+                        for nmb in range(self.ens_size):
+                            member_lvlset = np.empty((pos_mask.shape[0], pos_mask.shape[1]), dtype=np.float32)
+                            member_lvlset.fill(np.nan)
+                            member_lvlset[pos_mask == True] = np.array(slot['Hx'])[nmb, mask==1]
+                            member_contour = Contour(member_lvlset, threshold=0,  epsilon=epsilon)
                             
-                            member_contour, _, _ = Contour.create_contour_from_grid.create_contour_from_grid(
-                                    slot['bounds'][idx][0], 
-                                    slot['nx'][idx][0], 
-                                    slot['ny'][idx][0],
-                                    slot['Hx mean'][idx][0], 
-                                    slot['loc'][idx][0], 
-                                    return_grid=False
-                                    )
                             Hobs = - member_contour.compute_cv_gradient(mean_contour)
                             Yc = Hobs.flatten() * (member_contour.get_contour().flatten() - mean_contour.get_contour().flatten()) 
-                            slot['Hx anom'][i, idx] = Yc[~member_contour.get_nan_mask()]
-                    
+                            
+                            slot['Hx anom'][nmb, mask == 1] = Yc[(pos_mask == True).flatten()]
+                            
         #AP remove the three following lines
         resdir = os.path.join(self.top_resdir,'bkg_'+self.assim_win.tstamp)
         ensstr = '{:05d}_{:05d}'.format(0,self.ens_size-1)
@@ -1340,17 +1353,15 @@ class EnKF:
 
         return xa
 
-    def local_enkf_analysis(self,ens_obs,ctrl=None,hbht_loc=None,bht_loc=None,local_loc=None):
+    def local_enkf_analysis(self,ens_obs,ctrl=None,hbht_loc=None,bht_loc=None,local_win=None):
         """
         EnKF update of the control
         @param ens_obs (EnsObs) the result of an ensemble background run
         @param ctrl (Control) the description of the control and its perturbations
         @param hbht_loc (np.array) localisation in observation space
         @param bht_loc (np.array) localisation between obs representers and control
-        @param local_loc (np.array) localisation to subdivise enkf analysis into local ones
+        @param local_win (np.array) localisation window to subdivise enkf analysis into local ones
         """
-        print('Chan-Vese id found, performing local ETKF')
-        
         assim_win = self.assim_win
         print('Assimilation starts at {}'.format(assim_win.tstamp))
         ens_obs.ops_to_timecode()
@@ -1377,54 +1388,96 @@ class EnKF:
                 print('x_a inflation factor {}'.format(self.infl_ana))
 
             xb = ens_obs['Properties']['Pert']
+            
+            ids = [' '.join(k.lower().split())
+                            for k in ens_obs.flatten('id',flag='assim')]
+            y_instrs     = [' '.join(k.lower().split())
+                            for k in ens_obs.flatten('instr',flag='assim')]
+            
             Hx_anom = ens_obs.flatten('Hx anom',flag='assim')
             dY = ens_obs.flatten('Misfit',flag='assim')
             dy = ens_obs.flatten('Misfit mean',flag='assim')
             y_rms = ens_obs.flatten('std',flag='assim')
             y_pert = ens_obs.flatten('pert',flag='assim')
-            if y_pert is None:
-                y_pert = y_rms
-
-            if self.verbose:
-                printopt = np.get_printoptions()
-                np.set_printoptions(threshold=np.inf)
-                print('flattened Hx_anom\n',Hx_anom)
-                print('flattened dY\n',dY)
-                print('flattened dy\n',dy)
-                np.set_printoptions(**printopt)
-
-            obserr = GaussRV(C=y_rms**2,kind='diag_only')
-            if self.verbose:
-                printopt = np.get_printoptions()
-                np.set_printoptions(threshold=np.inf)
-                print ('flattened Obs std\n',y_rms)
-                np.set_printoptions(**printopt)
-                print ('R matrix\n', obserr.C)
-
-            obspert = GaussRV(C=y_pert**2,kind='diag_only')
-            if self.verbose:
-                print ('Obs pert matrix\n', obspert.C)
-
-            if self.verbose:
-                printopt = np.get_printoptions()
-                np.set_printoptions(threshold=np.inf)
-                if hbht_loc is not None:
-                    print('HBH^T localisation\n',hbht_loc)
-                if bht_loc is not None:
-                    print('BH^T localisation\n',bht_loc)
-                np.set_printoptions(**printopt)
-
-            if self.random_seed == 'once':
-                set_seed(3000)
-            if self.random_seed == 'any':
-                set_seed((self.assim_win.cycle+1)*3000)
-             
-            xa = EnKF_analysis(xb, Hx_anom, obserr, obspert, dY, dy, self.upd_ana, hbht_loc, bht_loc, resdir=resdir)
             
+            uniq_instrs = np.unique(y_instrs)
+            Not_in_areas = [ii for ii, i in enumerate(uniq_instrs) if 'chan vese' not in i]
+            only_dH = True
+            if len(Not_in_areas) > 0:
+                print('Warning: the following instruments are not in the local areas:',
+                        np.array(uniq_instrs)[np.array(Not_in_areas)])
+                only_dH = False # areas id should be after in-situ ids
+            # From here we run the local EnKF analysis
+            xa = np.zeros_like(xb)
+            for ncol in range(local_win.shape[1]):
+                localized_ctrl = local_win[:,ncol] # should be of size xb / xa
+                if localized_ctrl.sum() == 0:
+                    continue
+                print(f"Running local ETKF analysis on dh_zone_id{ncol+1}")
+                xb_local = xb[:, localized_ctrl.astype(bool)]
+                # compute localized ids
+                ids_index = np.where(localized_ctrl)[0]
+                if only_dH:
+                    loc_id = [ii for ii, i in enumerate(ids) if i.endswith(f'dh_zone_id{ncol+1}')]
+                else: # there are in-situ ids
+                    if ncol == 0:
+                        loc_id = [ii for ii, i in enumerate(ids) if 'dh_zone_id' not in i]
+                    else:
+                        loc_id = [ii for ii, i in enumerate(ids) if i.endswith(f'dh_zone_id{ncol}')]
+                
+                loc_Hx_anom = Hx_anom[:, loc_id]
+                loc_dY = dY[:, loc_id]
+                loc_dy = dy[loc_id]
+                loc_y_rms = y_rms[loc_id]
+                loc_y_pert = y_pert[loc_id]
+                if loc_y_pert is None:
+                    loc_y_pert = loc_y_rms
+                if self.verbose:
+                    printopt = np.get_printoptions()
+                    np.set_printoptions(threshold=np.inf)
+                    print('localized Hx_anom\n',loc_Hx_anom)
+                    print('localized dY\n',loc_dY)
+                    print('localized dy\n',loc_dy)
+                    np.set_printoptions(**printopt)
+                loc_obserr = GaussRV(C=loc_y_rms**2,kind='diag_only')
+                if self.verbose:
+                    printopt = np.get_printoptions()
+                    np.set_printoptions(threshold=np.inf)
+                    print ('localized Obs std\n',loc_y_rms)
+                    np.set_printoptions(**printopt)
+                    print ('localized R matrix\n', loc_obserr.C)
+                    
+                loc_obspert = GaussRV(C=loc_y_pert**2,kind='diag_only')
+                if self.verbose:
+                    print ('localized Obs pert matrix\n', loc_obspert.C)
+                    printopt = np.get_printoptions()
+                    np.set_printoptions(threshold=np.inf)
+                    if hbht_loc is not None:
+                        print('HBH^T localisation\n',hbht_loc)
+                    if bht_loc is not None:
+                        print('BH^T localisation\n',bht_loc)
+                    np.set_printoptions(**printopt)
+                if self.random_seed == 'once':
+                    set_seed(3000)
+                if self.random_seed == 'any':
+                    set_seed((self.assim_win.cycle+1)*3000)
+                
+                xa_local = EnKF_analysis(
+                    xb_local, loc_Hx_anom, loc_obserr, loc_obspert, loc_dY, loc_dy,
+                    self.upd_ana, hbht_loc, bht_loc, resdir=resdir
+                    )
+                xa[:, localized_ctrl.astype(bool)] += xa_local
+            
+            # Compute mean for xa if multiple analyses were run on the same localization
+            div_sum = local_win.sum(axis=1)
+            div_sum[div_sum == 0] = 1.0  # avoid division by zero
+            xa = xa / div_sum
+            xa[xa == 0] = xb[xa == 0]
+                
+            del xb_local, loc_dY, loc_dy, loc_Hx_anom, loc_y_rms, loc_y_pert
             del Hx_anom
             del dY
             del dy
-
             if self.infl_ana:
                 xa = post_process(xa, self.infl_ana, rot=None)
 
