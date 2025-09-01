@@ -1,50 +1,14 @@
-!                   *****************
-                    SUBROUTINE LATITU
-!                   *****************
-!
+!> @brief COMPUTES THE ARRAYS THAT DEPEND ON THE LATITUDE
+!!        OF THE GIVEN POINT.
+!!
+!! @param[in,out] YDIST
+!! @param[in,out] COSLAT COSINUS OF LAMBDA0
+!! @param[in,out] SINLAT SINUS OF LAMBDA0
+!! @param[in]     LAMBD0 LATITUDE OF ORIGIN POINT
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+!! @param[in]     NPOIN  NUMBER OF POINTS
+      SUBROUTINE LATITU
      &(YDIST,COSLAT,SINLAT,LAMBD0,Y,NPOIN)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    COMPUTES THE ARRAYS THAT DEPEND ON THE LATITUDE
-!+                OF THE GIVEN POINT.
-!
-!history  J-M HERVOUET (LNH)
-!+        10/01/95
-!+        V5P1
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C-T PHAM (R&D, LNHE)
-!+        17/01/2013
-!+        V6P3
-!+   More precise value of Earth radius.
-!
-!history  M.S.TURNBULL (HRW)
-!+        24/09/2015
-!+        V7P1
-!+   Correction to the computation of the Y in spherical coordinates.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COSLAT         |<--| COSINUS OF LAMBDA0
-!| LAMBD0         |-->| LATITUDE OF ORIGIN POINT
-!| NPOIN          |-->| NUMBER OF POINTS
-!| SINLAT         |<--| SINUS OF LAMBDA0
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -1,76 +1,29 @@
-!                   ****************
-                    SUBROUTINE SED3D
-!                   ****************
-!
+!> @brief COMPUTES THE RELATIVE MASS BALANCE FOR THE
+!!        SEDIMENT DURING A TIMESTEP.
+!!
+!! @param[in,out] S3D_MASBED  MASS OF BED
+!! @param[in]     S3D_MASBED0 INITIAL MASS OF BED
+!! @param[in,out] S3D_MASDEP  TOTAL DEPOSITED MASS
+!! @param[in]     S3D_EPAI    THICKNESS OF SOLID BED LAYER
+!!                            (S3D_EPAI=DZ/(1+S3D_IVIDE), DZ TOTAL BED THICKNESS)
+!! @param[in]     S3D_CONC    CONCENTRATION OF MUD BED LAYER
+!!                            (MULTILAYER MODEL)
+!! @param[in,out] TRA02       WORK ARRAY (RESULT)
+!! @param[in]     NPOIN2      NUMBER OF 2D POINTS
+!! @param[in]     S3D_NCOUCH  NUMBER OF LAYERS WITHIN THE BED
+!!                            (MULTILAYER S3D_GIBSONSETTLING MODEL)
+!! @param[in]     AT          TIME
+!! @param[in]     VOLU2D      INTEGRAL OF TEST FUNCTIONS IN 2D
+!! @param[in]     S3D_CFDEP   CONCENTRATION OF MUD DEPOSIT (G/L)
+!! @param[in]     S3D_EPAICO  THICKNESS OF COHESIVE SUB-LAYER
+!! @param[in]     S3D_EPAINCO THICKNESS OF NON-COHESIVE SUB-LAYER
+!! @param[in]     S3D_MIXTE   LOGICAL, MIXED SEDIMENTS OR NOT
+      SUBROUTINE SED3D
      &(S3D_MASBED, S3D_MASBED0, S3D_MASDEP,S3D_EPAI,
      & S3D_CONC,TRA02,
      & NPOIN2,S3D_NCOUCH,
      & AT,VOLU2D,
      & S3D_CFDEP,S3D_EPAICO,S3D_EPAINCO,S3D_MIXTE)
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE RELATIVE MASS BALANCE FOR THE
-!+                SEDIMENT DURING A TIMESTEP.
-!
-!history  C.LE NORMANT(LNH)
-!+        26/08/92
-!+        V5P1
-!+
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        18/03/2011
-!+        V6P1
-!+   Call to massed replaces the old (and duplicated) formula.
-!
-!history  C. VILLARET & T. BENSON (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments for sediment, merged on 25/02/2014.
-!
-!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
-!+        13/10/2014
-!+        V7P0
-!+   New developments in sediment for mixed sediment transport
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME
-!| NPOIN2         |-->| NUMBER OF 2D POINTS
-!| S3D_CFDEP      |-->| CONCENTRATION OF MUD DEPOSIT (G/L)
-!| S3D_CONC       |-->| CONCENTRATION OF MUD BED LAYER
-!|                |   | (MULTILAYER MODEL)
-!| S3D_EPAI       |-->| THICKNESS OF SOLID BED LAYER
-!|                |   | (S3D_EPAI=DZ/(1+S3D_IVIDE), DZ TOTAL BED THICKNESS)
-!| S3D_EPAICO     |-->| THICKNESS OF COHESIVE SUB-LAYER
-!| S3D_EPAINCO    |-->| THICKNESS OF NON-COHESIVE SUB-LAYER
-!| S3D_MIXTE      |-->| LOGICAL, MIXED SEDIMENTS OR NOT
-!| S3D_MASBED     |<->| MASS OF BED
-!| S3D_MASBED0    |-->| INITIAL MASS OF BED
-!| S3D_MASDEP     |<->| TOTAL DEPOSITED MASS
-!| S3D_NCOUCH     |-->| NUMBER OF LAYERS WITHIN THE BED
-!|                |   | (MULTILAYER S3D_GIBSONSETTLING MODEL)
-!| TRA02          |<->| WORK ARRAY (RESULT)
-!| VOLU2D         |-->| INTEGRAL OF TEST FUNCTIONS IN 2D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_SED3D => SED3D

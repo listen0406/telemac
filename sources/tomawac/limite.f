@@ -1,27 +1,13 @@
-!                       *****************
-                        SUBROUTINE LIMITE
-!                       *****************
+!> @brief EQUILIBRIUM RANGE SPECTRUM OF PHILLIPS APPLIED AS AN UPPER
+!!        LIMIT FOR THE SPECTRUM : E(F)=ALFA*G**2/(2.PI)**4 F**(-5)
+!!
+!! @param[in,out] F      DIRECTIONAL SPECTRUM
+!! @param[in]     FREQ   DISCRETIZED FREQUENCIES
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] NDIRE  NUMBER OF DIRECTIONS
+!! @param[in,out] NF     NUMBER OF FREQUENCIES
+      SUBROUTINE LIMITE
      &( F     , FREQ  , NPOIN2, NDIRE , NF    )
-!
-!***********************************************************************
-! TOMAWAC   V7P0                                 30/07/2014
-!***********************************************************************
-!
-!brief     EQUILIBRIUM RANGE SPECTRUM OF PHILLIPS APPLIED AS AN UPPER
-!+         LIMIT FOR THE SPECTRUM : E(F)=ALFA*G**2/(2.PI)**4 F**(-5)
-!
-!history  E. GAGNAIRE-RENOU AND M.BENOIT (EDF/LNHE)
-!+        09/2014
-!+        V7P0
-!+        NEW SUBROUTINE CREATED / IMPLEMENTED
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT
 !

@@ -1,47 +1,15 @@
-!                   ********************************
-                    DOUBLE PRECISION FUNCTION JULTIM
-!                   ********************************
-!
+!> @brief COMPUTES THE TIME ELAPSED SINCE 31/12/1899.
+!!        EXPRESSES IT IN JULIAN CENTURIES.
+!!
+!! @param[in]     DAY   DAY
+!! @param[in]     HOUR  HOUR IN UNIVERSAL TIME
+!! @param[in]     MINU  MINUTES IN UNIVERSAL TIME
+!! @param[in]     MONTH MONTH
+!! @param[in]     SEC   SECONDS IN UNIVERSAL TIME
+!! @param[in]     YEAR  YEAR
+!! @param[in]     AT    TIME IN SECONDS
+      DOUBLE PRECISION FUNCTION JULTIM
      &(YEAR,MONTH,DAY,HOUR,MINU,SEC,AT)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE TIME ELAPSED SINCE 31/12/1899.
-!+                EXPRESSES IT IN JULIAN CENTURIES.
-!
-!history  E. DAVID (LHF)
-!+        12/07/1995
-!+        V5P1
-!+
-!
-!history  JMH (EDF-LNHE)
-!+        03/09/2010
-!+        V6P0
-!+   For consistency, YEAR is now INTENT(IN) only
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME IN SECONDS
-!| DAY            |-->| DAY
-!| HOUR           |-->| HOUR IN UNIVERSAL TIME
-!| MIN            |-->| MINUTE IN UNIVERSAL TIME
-!| MONTH          |-->| MONTH
-!| SEC            |-->| SECOND IN UNIVERSAL TIME
-!| YEAR           |-->| YEAR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

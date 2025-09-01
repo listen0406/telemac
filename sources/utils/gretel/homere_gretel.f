@@ -1,21 +1,6 @@
-!                   *********************
-                    PROGRAM HOMERE_GRETEL
-!                   *********************
-!
-!
-!***********************************************************************
-! PARALLEL   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    MERGES THE RESULTS OF A PARALLEL COMPUTATION
-!+                TO WRITE A SINGLE FILE.
-!
-!history  Y. AUDOUIN (EDF)
-!+        09/2012
-!+        V7P0
-!+        Reorganizing reading of parameters
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief MERGES THE RESULTS OF A PARALLEL COMPUTATION
+!!        TO WRITE A SINGLE FILE.
+      PROGRAM HOMERE_GRETEL
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_PARTEL

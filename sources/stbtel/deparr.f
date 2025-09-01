@@ -1,19 +1,10 @@
-!                       *****************
-                        SUBROUTINE DEPARR
-!                       *****************
-!
+!> @brief detection of backward dependencies
+!!
+!! @param[in]     IKLE   Global numbering of all nodes by element
+!! @param[in,out] NDEPAR Number of backward dependencies
+!! @param[in]     LGVEC  Vector length
+      SUBROUTINE DEPARR
      &(IKLE,NDEPAR,LGVEC)
-!
-!***********************************************************************
-! STBTEL    V5P2
-!***********************************************************************
-!
-!brief    detection of backward dependencies
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE      |<--| Global numbering of all nodes by element
-!| NDEPAR    |<--| Number of backward dependencies
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM, NELMAX

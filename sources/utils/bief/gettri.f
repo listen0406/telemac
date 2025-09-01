@@ -1,52 +1,26 @@
-!                   *****************
-                    SUBROUTINE GETTRI
-!                   *****************
-!
+!> @brief GETS THE TRIDIAGONAL PART OF A DIFFUSION MATRIX ON
+!!        PRISMS AND REMOVES IT FROM THE INITIAL MATRIX.
+!!
+!! @verbatim
+!!            IF MTRI IS THIS TRIDIAGONAL PART, M THE RESULT AND MDIF
+!!            THE DIFFUSION MATRIX, THIS SUBROUTINE DOES:
+!!            M = TETA * MTRI
+!!            MDIF CHANGED INTO (1-TETA) * MDIF
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @param[in,out] M      TRIDIAGONAL MATRIX
+!! @param[in,out] MDIFF  ORIGINAL DIFFUSION MATRIX
+!! @param[in]     TETA   COEFFICIENT USED IN THE RESULT
+!! @param[in,out] MESH3D 3D MESH STRUCTURE
+!! @param[in]     NPLAN  NUMBER OF PLANES
+!! @param[in]     NPOIN2 NUMBER OF POINTS OF 2D MESH
+!! @param[in]     NSEG2D NUMBER OF SEGMENTS IN 2D
+!! @param[in]     IELM3  TYPE OF ELEMENT
+!! @param[in]     NELEM2 NUMBER OF TRIANGLES OF ORIGINAL 2D MESH
+      SUBROUTINE GETTRI
      &(M,MDIFF,TETA,MESH3D,NPLAN,NPOIN2,NSEG2D,IELM3,NELEM2)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    GETS THE TRIDIAGONAL PART OF A DIFFUSION MATRIX ON
-!+                PRISMS AND REMOVES IT FROM THE INITIAL MATRIX.
-!code
-!+            IF MTRI IS THIS TRIDIAGONAL PART, M THE RESULT AND MDIF
-!+            THE DIFFUSION MATRIX, THIS SUBROUTINE DOES:
-!+
-!+            M = TETA * MTRI
-!+            MDIF CHANGED INTO (1-TETA) * MDIF
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!history  J-M HERVOUET (LNH)
-!+        16/06/05
-!+        V5P6
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IELM3          |<--| TYPE OF ELEMENT
-!| M              |<--| TRIDIAGONAL MATRIX
-!| MDIFF          |-->| ORIGINAL DIFFUSION MATRIX
-!| MESH3D         |-->| 3D MESH STRUCTURE
-!| NELEM2         |-->| NUMBER OF TRIANGLES OF ORIGINAL 2D MESH
-!| NPLAN          |-->| NUMBER OF PLANES
-!| NPOIN2         |-->| NUMBER OF POINTS OF 2D MESH
-!| NSEG2D         |-->| NUMBER OF SEGMENTS IN 2D
-!| TETA           |-->| COEFFICIENT USED IN THE RESULT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_GETTRI => GETTRI
 !

@@ -1,7 +1,4 @@
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@brief USER API FUNCTIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
+!> @brief USER API FUNCTIONS
       MODULE API_INTERFACE
 !
       USE API_HANDLE_VAR_T2D
@@ -30,22 +27,20 @@
 !     PARTEL/GRETEL
 !***********************************************************************
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Run partel
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] CODE Short name of code for wich running partel
-      !!               (T2D, T3D...)
-      !>@param[in] NAMEINP Name of the geometry file
-      !>@param[in] NAMECLI Name of the boundary conditions file
-      !>@param[in] NPARTS  Number of partitions
-      !>@param[in] PMETHOD 1: for metis 2: for scotch
-      !>@param[in] FFORMAT Format of the geometry file
-      !>@param[in] NAMESEC Name of the section file ' ' if there are none
-      !>@param[in] NAMEZFI Name of the friction zone file ' ' if there are none
-      !>@param[in] NAMESEU Name of the weir file ' ' if there are none
-      !>@param[out] ierr 0 if subroutine successfull,
+      !> @brief Run partel
+      !!
+      !! @param[in]     CODE    Short name of code for wich running partel
+      !!                        (T2D, T3D...)
+      !! @param[in]     NAMEINP Name of the geometry file
+      !! @param[in]     NAMECLI Name of the boundary conditions file
+      !! @param[in]     NPARTS  Number of partitions
+      !! @param[in]     PMETHOD 1: for metis 2: for scotch
+      !! @param[in,out] FFORMAT Format of the geometry file
+      !! @param[in]     NAMESEC Name of the section file ' ' if there are none
+      !! @param[in]     NAMEZFI Name of the friction zone file ' ' if there are none
+      !! @param[in]     NAMESEU Name of the weir file ' ' if there are none
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_PARTEL(CODE,NAMEINP, NAMECLI, NPARTS, PMETHOD,
      &  FFORMAT,NAMESEC, NAMEZFI,NAMESEU, IERR)
 !
@@ -91,19 +86,17 @@
 !
 !
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Run parres
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] CODE Short name of code for wich running partel
-      !!               (T2D, T3D...)
-      !>@param[in] NAMEGEO Name of the geometry file
-      !>@param[in] NAMEINP Name of the file to be partitioned
-      !>@param[in] NPARTS Number of partitions
-      !>@param[in] GEOFORMAT Format of the geometry file
-      !>@param[in] INPFORMAT Format of the file to be partitioned
-      !>@param[out] ierr 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Run parres
+      !!
+      !! @param[in]     CODE      Short name of code for wich running partel
+      !!                          (T2D, T3D...)
+      !! @param[in]     NAMEGEO   Name of the geometry file
+      !! @param[in]     NAMEINP   Name of the file to be partitioned
+      !! @param[in]     NPARTS    Number of partitions
+      !! @param[in,out] GEOFORMAT Format of the geometry file
+      !! @param[in,out] INPFORMAT Format of the file to be partitioned
+      !! @param[out]    IERR      0 if subroutine successful,
+      !!                          error id otherwise
       SUBROUTINE RUN_PARRES(CODE,NAMEGEO, NAMEINP, NPARTS, GEOFORMAT,
      &     INPFORMAT,IERR)
 !
@@ -136,20 +129,18 @@
       END SUBROUTINE RUN_PARRES
 !
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Running gretel
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] CODE Short name of code for wich running partel
-      !!               (T2D, T3D...)
-      !>@param[in] GEO Name of the geometry file
-      !>@param[in,out] GEOFORMAT Format of the geometry file
-      !>@param[in] BND Name of the boudnary file
-      !>@param[in] RES Name of the result file
-      !>@param[in,out] RESFORMAT Format of the result file
-      !>@param[in] NPROC Number of processors
-      !>@param[in] NPLAN_RES Number of planes for the result file
-      !>@param[in] METHOD Method to merge data information
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Running gretel
+      !!
+      !! @param[in]     CODE      Short name of code for wich running partel
+      !!                          (T2D, T3D...)
+      !! @param[in]     GEO       Name of the geometry file
+      !! @param[in,out] GEOFORMAT Format of the geometry file
+      !! @param[in]     BND       Name of the boudnary file
+      !! @param[in]     RES       Name of the result file
+      !! @param[in,out] RESFORMAT Format of the result file
+      !! @param[in]     NPROC     Number of processors
+      !! @param[in,out] NPLAN_RES Number of planes for the result file
+      !! @param[in]     METHOD    Method to merge data information
       SUBROUTINE RUN_GRETEL(CODE,GEO,GEOFORMAT,BND,RES,RESFORMAT,NPROC,
      &     NPLAN_RES,METHOD)
 !
@@ -180,14 +171,12 @@
         LU = TMP_LU
 
       END SUBROUTINE RUN_GRETEL
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Check that the instance exist
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use (t2d,t3d...)
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Check that the instance exist
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[in]     TAG  Short of the module to use (t2d,t3d...)
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE CHECK_INSTANCE(ID, TAG, IERR)
         INTEGER,                    INTENT(IN)    :: ID
         CHARACTER(LEN=3),           INTENT(IN)    :: TAG
@@ -211,19 +200,17 @@
 ! Get/set
 !***********************************************************************
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get a double array
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
-      !>@param[in] VARNAME Name of the variable to read
-      !>@param[in,out] VALEUR Contaings the read value
-      !>@param[in] DIM1 Dimension of the array
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !>@param[in] BLOCK_INDEX Used for bief bloc represent index of the
-      !!                      array in the bloc to extract
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Get a double array
+      !!
+      !! @param[in]     ID          Id of the instance
+      !! @param[in]     TAG         Short of the module to use: T2D, T3D, ART or WAC
+      !! @param[in]     VARNAME     Name of the variable to read
+      !! @param[in,out] VALEUR      Contaings the read value
+      !! @param[in]     DIM1        Dimension of the array
+      !! @param[out]    IERR        0 if subroutine successful,
+      !!                            error id otherwise
+      !! @param[in]     BLOCK_INDEX Used for bief bloc represent index of the
+      !!                            array in the bloc to extract
       SUBROUTINE GET_DOUBLE_ARRAY
      &   (ID, TAG, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
@@ -285,19 +272,17 @@
         ENDIF
 !
       END SUBROUTINE GET_DOUBLE_ARRAY
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Set a double array
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
-      !>@param[in] VARNAME Name of the variable to read
-      !>@param[in,out] VALEUR Containis the read value
-      !>@param[in] DIM1 Dimension of the array
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !>@param[in] BLOCK_INDEX Used for bief bloc represent index of the
-      !!                      array in the bloc to extract
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Set a double array
+      !!
+      !! @param[in]     ID          Id of the instance
+      !! @param[in]     TAG         Short of the module to use: T2D, T3D, ART or WAC
+      !! @param[in]     VARNAME     Name of the variable to read
+      !! @param[in]     VALEUR      Containis the read value
+      !! @param[in]     DIM1        Dimension of the array
+      !! @param[out]    IERR        0 if subroutine successful,
+      !!                            error id otherwise
+      !! @param[in]     BLOCK_INDEX Used for bief bloc represent index of the
+      !!                            array in the bloc to extract
       SUBROUTINE SET_DOUBLE_ARRAY
      &   (ID, TAG, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
@@ -358,17 +343,15 @@
         ENDIF
 !
       END SUBROUTINE SET_DOUBLE_ARRAY
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get a integer array
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
-      !>@param[in] VARNAME Name of the variable to read
-      !>@param[in,out] VALEUR Containis the read value
-      !>@param[in] DIM1 Dimension of the array
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Get a integer array
+      !!
+      !! @param[in]     ID      Id of the instance
+      !! @param[in]     TAG     Short of the module to use: T2D, T3D, ART or WAC
+      !! @param[in]     VARNAME Name of the variable to read
+      !! @param[in,out] VALEUR  Containis the read value
+      !! @param[in]     DIM1    Dimension of the array
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_INTEGER_ARRAY
      &   (ID, TAG, VARNAME, VALEUR, DIM1, IERR)
 !
@@ -404,17 +387,15 @@
         ENDIF
 !
       END SUBROUTINE GET_INTEGER_ARRAY
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Set a integer array
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
-      !>@param[in] VARNAME Name of the variable to read
-      !>@param[in,out] VALEUR Containis the read value
-      !>@param[in] DIM1 Dimension of the array
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Set a integer array
+      !!
+      !! @param[in]     ID      Id of the instance
+      !! @param[in]     TAG     Short of the module to use: T2D, T3D, ART or WAC
+      !! @param[in]     VARNAME Name of the variable to read
+      !! @param[in]     VALEUR  Containis the read value
+      !! @param[in]     DIM1    Dimension of the array
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_INTEGER_ARRAY
      &   (ID, TAG, VARNAME, VALEUR, DIM1, IERR)
 !
@@ -450,19 +431,17 @@
         ENDIF
 !
       END SUBROUTINE SET_INTEGER_ARRAY
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get a double variable
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
-      !>@param[in] VARNAME Name of the variable to read
-      !>@param[out] VALEUR Containis the read value
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[in] INDEX3 Index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Get a double variable
+      !!
+      !! @param[in]     ID      Id of the instance
+      !! @param[in]     TAG     Short of the module to use: T2D, T3D, ART or WAC
+      !! @param[in]     VARNAME Name of the variable to read
+      !! @param[out]    VALEUR  Containis the read value
+      !! @param[in,out] INDEX1  Index on the first dimension
+      !! @param[in,out] INDEX2  Index on the second dimension
+      !! @param[in,out] INDEX3  Index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_DOUBLE
      &   (ID, TAG, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -498,19 +477,17 @@
 !
       END SUBROUTINE GET_DOUBLE
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Defines the value of a double variable
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
-      !>@param[in] VARNAME Name of the variable to write
-      !>@param[in] VALEUR The value to write in the variable
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[in] INDEX3 Index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Defines the value of a double variable
+      !!
+      !! @param[in]     ID      Id of the instance
+      !! @param[in]     TAG     Short of the module to use: T2D, T3D, ART or WAC
+      !! @param[in]     VARNAME Name of the variable to write
+      !! @param[in]     VALEUR  The value to write in the variable
+      !! @param[in]     INDEX1  Index on the first dimension
+      !! @param[in]     INDEX2  Index on the second dimension
+      !! @param[in]     INDEX3  Index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_DOUBLE
      &   (ID, TAG, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -545,19 +522,17 @@
 !
       END SUBROUTINE SET_DOUBLE
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get an integer variable
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
-      !>@param[in] VARNAME Name of the variable to read
-      !>@param[out] VALEUR Containis the read value
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[in] INDEX3 Index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Get an integer variable
+      !!
+      !! @param[in]     ID      Id of the instance
+      !! @param[in]     TAG     Short of the module to use: T2D, T3D, ART or WAC
+      !! @param[in]     VARNAME Name of the variable to read
+      !! @param[out]    VALEUR  Containis the read value
+      !! @param[in]     INDEX1  Index on the first dimension
+      !! @param[in]     INDEX2  Index on the second dimension
+      !! @param[in]     INDEX3  Index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_INTEGER(ID, TAG, VARNAME, VALEUR,
      &             INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -592,19 +567,17 @@
 !
       END SUBROUTINE GET_INTEGER
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Defines the value of an integer variable
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
-      !>@param[in] VARNAME Name of the variable to write
-      !>@param[in] VALEUR The value to write in the variable
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[in] INDEX3 Index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Defines the value of an integer variable
+      !!
+      !! @param[in]     ID      Id of the instance
+      !! @param[in]     TAG     Short of the module to use: T2D, T3D, ART or WAC
+      !! @param[in]     VARNAME Name of the variable to write
+      !! @param[in]     VALEUR  The value to write in the variable
+      !! @param[in]     INDEX1  Index on the first dimension
+      !! @param[in]     INDEX2  Index on the second dimension
+      !! @param[in]     INDEX3  Index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_INTEGER(ID, TAG, VARNAME, VALEUR,
      &             INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -639,19 +612,17 @@
 !
       END SUBROUTINE SET_INTEGER
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get a string variable
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
-      !>@param[in] VARNAME Name of the variable to read
-      !>@param[out] VALEUR Containis the read value
-      !>@param[in] VALUELEN Length of the string
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Get a string variable
+      !!
+      !! @param[in]     ID       Id of the instance
+      !! @param[in]     TAG      Short of the module to use: T2D, T3D, ART or WAC
+      !! @param[in]     VARNAME  Name of the variable to read
+      !! @param[out]    VALEUR   Containis the read value
+      !! @param[in]     VALUELEN Length of the string
+      !! @param[in]     INDEX1   Index on the first dimension
+      !! @param[in]     INDEX2   Index on the second dimension
+      !! @param[out]    IERR     0 if subroutine successful,
+      !!                         error id otherwise
       SUBROUTINE GET_STRING(ID, TAG, VARNAME, VALEUR,
      &             VALUELEN, INDEX1, INDEX2, IERR)
 !
@@ -696,19 +667,16 @@
 !
       END SUBROUTINE GET_STRING
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Defines the value of a string variable
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
-      !>@param[in] VARNAME Name of the variable to write
-      !>@param[in] VALEUR The value to write in the variable
-      !>@param[in] VALUELEN Length of the string
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Defines the value of a string variable
+      !!
+      !! @param[in]     ID      Id of the instance
+      !! @param[in]     TAG     Short of the module to use: T2D, T3D, ART or WAC
+      !! @param[in]     VARNAME Name of the variable to write
+      !! @param[in]     VALEUR  The value to write in the variable
+      !! @param[in]     INDEX1  Index on the first dimension
+      !! @param[in]     INDEX2  Index on the second dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_STRING(ID, TAG, VARNAME, VALEUR,
      &                      INDEX1, INDEX2, IERR)
 !
@@ -744,19 +712,17 @@
 !
       END SUBROUTINE SET_STRING
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get a boolean variable
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
-      !>@param[in] VARNAME Name of the variable to read
-      !>@param[out] VALEUR Containis the read value
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[in] INDEX3 Index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Get a boolean variable
+      !!
+      !! @param[in]     ID      Id of the instance
+      !! @param[in]     TAG     Short of the module to use: T2D, T3D, ART or WAC
+      !! @param[in]     VARNAME Name of the variable to read
+      !! @param[out]    VALEUR  Containis the read value
+      !! @param[in]     INDEX1  Index on the first dimension
+      !! @param[in]     INDEX2  Index on the second dimension
+      !! @param[in]     INDEX3  Index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_BOOLEAN
      &     (ID, TAG, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -791,19 +757,17 @@
 !
       END SUBROUTINE GET_BOOLEAN
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Defines the value of a boolean variable
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
-      !>@param[in] VARNAME Name of the variable to write
-      !>@param[in] VALEUR The value to write in the variable
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[in] INDEX3 Index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Defines the value of a boolean variable
+      !!
+      !! @param[in]     ID      Id of the instance
+      !! @param[in]     TAG     Short of the module to use: T2D, T3D, ART or WAC
+      !! @param[in]     VARNAME Name of the variable to write
+      !! @param[in]     VALEUR  The value to write in the variable
+      !! @param[in]     INDEX1  Index on the first dimension
+      !! @param[in]     INDEX2  Index on the second dimension
+      !! @param[in]     INDEX3  Index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_BOOLEAN
      &     (ID, TAG, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -838,25 +802,23 @@
 !
       END SUBROUTINE SET_BOOLEAN
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get informations on a variable
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
-      !>@param[in] VARNAME Name of the variable
-      !>@param[out] VARTYPE Type of the variable
-      !!                        (INTEGER, DOUBLE, STRING, BOOLEAN)
-      !>@param[out] READONLY 0 if the variable is read only
-      !!                        1 IF IT IS WRITTABLE
-      !>@param[out] NDIM Number of dimension
-      !!                        (0 IF IT IS NOT AN ARRAY)
-      !>@param[out] IENT 1 if the numbering is on point
-      !>@param[out] JENT 1 if the numbering is on point
-      !>@param[out] KENT 1 if the numbering is on point
-      !>@param[out] GETPOS 1 if the numbering is on point
-      !>@param[out] SETPOS 1 if the numbering is on point
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Get informations on a variable
+      !!
+      !! @param[in]     TAG      Short of the module to use: T2D, T3D, ART or WAC
+      !! @param[in]     VARNAME  Name of the variable
+      !! @param[out]    VARTYPE  Type of the variable
+      !!                         (INTEGER, DOUBLE, STRING, BOOLEAN)
+      !! @param[out]    READONLY 0 if the variable is read only
+      !!                         1 IF IT IS WRITTABLE
+      !! @param[out]    NDIM     Number of dimension
+      !!                         (0 IF IT IS NOT AN ARRAY)
+      !! @param[out]    IENT     1 if the numbering is on point
+      !! @param[out]    JENT     1 if the numbering is on point
+      !! @param[out]    KENT     1 if the numbering is on point
+      !! @param[out]    GETPOS   1 if the numbering is on point
+      !! @param[out]    SETPOS   1 if the numbering is on point
+      !! @param[out]    IERR     0 if subroutine successful,
+      !!                         error id otherwise
       SUBROUTINE GET_VAR_TYPE
      &        (TAG, VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
      &         GETPOS,SETPOS,IERR)
@@ -894,18 +856,16 @@
         ENDIF
       END SUBROUTINE GET_VAR_TYPE
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get the size of each dimension of a varaible
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
-      !>@param[in] VARNAME Name of the varaible
-      !>@param[out] DIM1 Size of the first dimension
-      !>@param[out] DIM2 Size of the second dimension
-      !>@param[out] DIM3 Size of the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Get the size of each dimension of a variable
+      !!
+      !! @param[in]     ID      Id of the instance
+      !! @param[in]     TAG     Short of the module to use: T2D, T3D, ART or WAC
+      !! @param[in]     VARNAME Name of the variable
+      !! @param[out]    DIM1    Size of the first dimension
+      !! @param[out]    DIM2    Size of the second dimension
+      !! @param[out]    DIM3    Size of the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_SIZE(ID, TAG, VARNAME, DIM1, DIM2, DIM3, IERR)
         INTEGER,               INTENT(IN) :: ID
         CHARACTER(LEN=3),           INTENT(IN)    :: TAG
@@ -937,15 +897,13 @@
 !
       END SUBROUTINE GET_VAR_SIZE
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get a description of each variable
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] TAG Short of the module to use: T2D, T3D, ART or WAC
-      !>@param[out] VARNAME List of all the variables
-      !>@param[out] VARINFO List of all the descriptions
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Get a description of each variable
+      !!
+      !! @param[in]     TAG     Short of the module to use: T2D, T3D, ART or WAC
+      !! @param[in,out] VARNAME List of all the variables
+      !! @param[in,out] VARINFO List of all the descriptions
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_LIST(TAG, VARNAME, VARINFO, IERR)
 !
         CHARACTER(LEN=3),           INTENT(IN)    :: TAG
@@ -983,14 +941,12 @@
 !
       END SUBROUTINE
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Returns the error message of the instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] TAG Short of the module to use (t2d,t3d...)
-      !>@param[in] IERR Error code
-      !>@param[out] MESS The error message
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Returns the error message of the instance
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[in]     TAG  Short of the module to use (t2d,t3d...)
+      !! @param[in]     IERR Error code
+      !! @param[out]    MESS The error message
       SUBROUTINE GET_ERROR_MESSAGE(ID,TAG,IERR,MESS)
         INTEGER, INTENT(IN) :: ID
         CHARACTER(LEN=3),           INTENT(IN)    :: TAG
@@ -1030,16 +986,14 @@
 !
 ! EXECUTION FUNCTIONS
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Initialise the instance and set the output
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[out] ID Id of the instance
-      !>@param[in] LU Output stream id
-      !>@param[in] LNG Output language 2 english 1 french
-      !>@param[in] COMM Mpi communicator
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Initialise the instance and set the output
+      !!
+      !! @param[out]    ID   Id of the instance
+      !! @param[in]     LU   Output stream id
+      !! @param[in]     LNG  Output language 2 english 1 french
+      !! @param[in]     COMM Mpi communicator
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_SET_CONFIG_T2D(ID,LU,LNG,COMM,IERR)
 !
         INTEGER,  INTENT(OUT) :: ID
@@ -1066,18 +1020,16 @@
 !
       END SUBROUTINE RUN_SET_CONFIG_T2D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Reads the case file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] CAS_FILE Path to the case file
-      !>@param[in] DICO_FILE Path to the dictionary file
-      !>@param[in] INIT If true p_init is called
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !>@param[in] GAIA_CAS Path to the gaia case file
-      !>@param[in] GAIA_DICO Path to the gaia dictionary file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Reads the case file
+      !!
+      !! @param[in]     ID        Id of the instance
+      !! @param[in]     CAS_FILE  Path to the case file
+      !! @param[in]     DICO_FILE Path to the dictionary file
+      !! @param[in]     INIT      If true p_init is called
+      !! @param[out]    IERR      0 if subroutine successful,
+      !!                          error id otherwise
+      !! @param[in]     GAIA_CAS  Path to the gaia case file
+      !! @param[in]     GAIA_DICO Path to the gaia dictionary file
       SUBROUTINE RUN_READ_CASE_T2D(ID,CAS_FILE, DICO_FILE,INIT,IERR,
      &                             GAIA_CAS,GAIA_DICO)
 !
@@ -1109,13 +1061,11 @@
 !
       END SUBROUTINE RUN_READ_CASE_T2D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Allocate all of telemac2d variables
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Allocate all of telemac2d variables
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_ALLOCATION_T2D(ID,IERR)
 !
         INTEGER,            INTENT(IN) :: ID
@@ -1137,13 +1087,11 @@
 !
       END SUBROUTINE RUN_ALLOCATION_T2D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Initialise the telemac2d variables
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Initialise the telemac2d variables
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_INIT_T2D(ID,IERR)
 !
         INTEGER,            INTENT(IN) :: ID
@@ -1163,13 +1111,11 @@
         CALL RUN_INIT_T2D_D(INSTANCE_LIST_T2D(ID),IERR)
       END SUBROUTINE RUN_INIT_T2D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Run a timestep in telemac2d
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Run a timestep in telemac2d
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_TIMESTEP_T2D(ID,IERR)
 !
         INTEGER,            INTENT(IN) :: ID
@@ -1181,13 +1127,11 @@
 !
       END SUBROUTINE RUN_TIMESTEP_T2D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Run a timestep in telemac2d without writing results
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Run a timestep in telemac2d without writing results
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_TIMESTEP_COMPUTE_T2D(ID,IERR)
 !
         INTEGER,            INTENT(IN) :: ID
@@ -1207,13 +1151,11 @@
 !
       END SUBROUTINE RUN_TIMESTEP_COMPUTE_T2D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Run a timestep in telemac2d only writing results
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Run a timestep in telemac2d only writing results
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_TIMESTEP_RES_T2D(ID,IERR)
 !
         INTEGER,            INTENT(IN) :: ID
@@ -1234,13 +1176,11 @@
 !
       END SUBROUTINE RUN_TIMESTEP_RES_T2D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Run a timestep in telemac2d only writing a restart
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Run a timestep in telemac2d only writing a restart
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_TIMESTEP_RST_T2D(ID,IERR)
 !
         INTEGER,            INTENT(IN) :: ID
@@ -1260,13 +1200,11 @@
         CALL RUN_TIMESTEP_RST_T2D_D(INSTANCE_LIST_T2D(ID),IERR)
 !
       END SUBROUTINE RUN_TIMESTEP_RST_T2D
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Finalize a telemac2d run
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Finalize a telemac2d run
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_FINALIZE_T2D(ID,IERR)
 !
         INTEGER :: EXEC_POS
@@ -1298,16 +1236,14 @@
 !
 ! EXECUTION FUNCTIONS
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Initialise the instance and set the output
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[out] ID Id of the instance
-      !>@param[in] LU Output stream id
-      !>@param[in] LNG Output language 2 english 1 french
-      !>@param[in] COMM Mpi communicator
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Initialise the instance and set the output
+      !!
+      !! @param[out]    ID   Id of the instance
+      !! @param[in]     LU   Output stream id
+      !! @param[in]     LNG  Output language 2 english 1 french
+      !! @param[in]     COMM Mpi communicator
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_SET_CONFIG_T3D(ID,LU,LNG,COMM,IERR)
 !
         INTEGER,  INTENT(OUT) :: ID
@@ -1334,20 +1270,18 @@
 !
       END SUBROUTINE RUN_SET_CONFIG_T3D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Reads the case file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] CAS_FILE Path to the case file
-      !>@param[in] DICO_FILE Path to the dictionary file
-      !>@param[in] INIT If true p_init is called
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !>@param[in] WAQ_CAS_FILE Path to the gaia case file
-      !>@param[in] WAQ_DICO_FILE Path to the gaia dictionary file
-      !>@param[in] GAIA_CAS_FILE Path to the gaia case file
-      !>@param[in] GAIA_DICO_FILE Path to the gaia dictionary file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Reads the case file
+      !!
+      !! @param[in]     ID             Id of the instance
+      !! @param[in]     CAS_FILE       Path to the case file
+      !! @param[in]     DICO_FILE      Path to the dictionary file
+      !! @param[in]     INIT           If true p_init is called
+      !! @param[out]    IERR           0 if subroutine successful,
+      !!                               error id otherwise
+      !! @param[in]     WAQ_CAS_FILE   Path to the gaia case file
+      !! @param[in]     WAQ_DICO_FILE  Path to the gaia dictionary file
+      !! @param[in]     GAIA_CAS_FILE  Path to the gaia case file
+      !! @param[in]     GAIA_DICO_FILE Path to the gaia dictionary file
       SUBROUTINE RUN_READ_CASE_T3D(ID,CAS_FILE, DICO_FILE, INIT, IERR,
      &                             WAQ_CAS_FILE, WAQ_DICO_FILE,
      &                             GAIA_CAS_FILE, GAIA_DICO_FILE)
@@ -1382,13 +1316,11 @@
 !
       END SUBROUTINE RUN_READ_CASE_T3D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Allocate all of telemac3d variables
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Allocate all of telemac3d variables
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_ALLOCATION_T3D(ID,IERR)
 !
         INTEGER,            INTENT(IN) :: ID
@@ -1410,13 +1342,11 @@
 !
       END SUBROUTINE RUN_ALLOCATION_T3D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Initialise the telemac3d variables
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Initialise the telemac3d variables
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_INIT_T3D(ID,IERR)
 !
         INTEGER,            INTENT(IN) :: ID
@@ -1436,13 +1366,11 @@
         CALL RUN_INIT_T3D_D(INSTANCE_LIST_T3D(ID),IERR)
       END SUBROUTINE RUN_INIT_T3D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Run a timestep in telemac3d
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Run a timestep in telemac3d
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_TIMESTEP_T3D(ID,IERR)
 !
         INTEGER,            INTENT(IN) :: ID
@@ -1463,13 +1391,11 @@
 !
       END SUBROUTINE RUN_TIMESTEP_T3D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Finalize a telemac3d run
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Finalize a telemac3d run
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_FINALIZE_T3D(ID,IERR)
 !
         INTEGER :: EXEC_POS
@@ -1501,16 +1427,14 @@
 !
 ! EXECUTION FUNCTIONS
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Initialise the instance and set the output
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[out] ID Id of the instance
-      !>@param[in] LU Output stream id
-      !>@param[in] LNG Output language 2 english 1 french
-      !>@param[in] COMM Mpi communicator
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Initialise the instance and set the output
+      !!
+      !! @param[out]    ID   Id of the instance
+      !! @param[in]     LU   Output stream id
+      !! @param[in]     LNG  Output language 2 english 1 french
+      !! @param[in]     COMM Mpi communicator
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_SET_CONFIG_ART(ID,LU,LNG,COMM,IERR)
 !
         INTEGER,  INTENT(OUT) :: ID
@@ -1537,16 +1461,14 @@
 !
       END SUBROUTINE RUN_SET_CONFIG_ART
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Reads the case file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] CAS_FILE Path to the case file
-      !>@param[in] DICO_FILE Path to the dictionary file
-      !>@param[in] INIT If true p_init is called
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Reads the case file
+      !!
+      !! @param[in]     ID        Id of the instance
+      !! @param[in]     CAS_FILE  Path to the case file
+      !! @param[in]     DICO_FILE Path to the dictionary file
+      !! @param[in]     INIT      If true p_init is called
+      !! @param[out]    IERR      0 if subroutine successful,
+      !!                          error id otherwise
       SUBROUTINE RUN_READ_CASE_ART(ID,CAS_FILE, DICO_FILE, INIT,IERR)
 !
           INTEGER,            INTENT(IN) :: ID
@@ -1573,13 +1495,11 @@
 !
       END SUBROUTINE RUN_READ_CASE_ART
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Allocate all of artemis variables
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Allocate all of artemis variables
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_ALLOCATION_ART(ID,IERR)
 !
         INTEGER,            INTENT(IN) :: ID
@@ -1601,13 +1521,11 @@
 !
       END SUBROUTINE RUN_ALLOCATION_ART
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Initialise the artemis variables
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Initialise the artemis variables
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_INIT_ART(ID,IERR)
 !
         INTEGER,            INTENT(IN) :: ID
@@ -1627,13 +1545,11 @@
         CALL RUN_INIT_ART_D(INSTANCE_LIST_ART(ID),IERR)
       END SUBROUTINE RUN_INIT_ART
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief RUN A TIMESTEP IN ARTEMIS
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief RUN A TIMESTEP IN ARTEMIS
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_TIMESTEP_ART(ID,IERR)
 !
         INTEGER,            INTENT(IN) :: ID
@@ -1654,13 +1570,11 @@
 !
       END SUBROUTINE RUN_TIMESTEP_ART
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Finalize a artemis run
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Finalize a artemis run
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_FINALIZE_ART(ID,IERR)
 !
         INTEGER :: EXEC_POS
@@ -1692,16 +1606,14 @@
 !
 ! EXECUTION FUNCTIONS
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Initialise the instance and set the output
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[out] ID Id of the instance
-      !>@param[in] LU Output stream id
-      !>@param[in] LNG Output language 2 english 1 french
-      !>@param[in] COMM Mpi communicator
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Initialise the instance and set the output
+      !!
+      !! @param[out]    ID   Id of the instance
+      !! @param[in]     LU   Output stream id
+      !! @param[in]     LNG  Output language 2 english 1 french
+      !! @param[in]     COMM Mpi communicator
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_SET_CONFIG_WAC(ID,LU,LNG,COMM,IERR)
 !
         INTEGER,  INTENT(OUT) :: ID
@@ -1728,16 +1640,14 @@
 !
       END SUBROUTINE RUN_SET_CONFIG_WAC
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Reads the case file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[in] CAS_FILE Path to the case file
-      !>@param[in] DICO_FILE Path to the dictionary file
-      !>@param[in] INIT If true p_init is called
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Reads the case file
+      !!
+      !! @param[in]     ID        Id of the instance
+      !! @param[in]     CAS_FILE  Path to the case file
+      !! @param[in]     DICO_FILE Path to the dictionary file
+      !! @param[in]     INIT      If true p_init is called
+      !! @param[out]    IERR      0 if subroutine successful,
+      !!                          error id otherwise
       SUBROUTINE RUN_READ_CASE_WAC(ID,CAS_FILE, DICO_FILE, INIT,IERR)
 !
           INTEGER,            INTENT(IN) :: ID
@@ -1764,13 +1674,11 @@
 !
       END SUBROUTINE RUN_READ_CASE_WAC
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Allocate all of tomawac variables
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Allocate all of tomawac variables
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_ALLOCATION_WAC(ID,IERR)
 !
         INTEGER,            INTENT(IN) :: ID
@@ -1792,13 +1700,11 @@
 !
       END SUBROUTINE RUN_ALLOCATION_WAC
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Initialise the tomawac variables
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Initialise the tomawac variables
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_INIT_WAC(ID,IERR)
 !
         INTEGER,            INTENT(IN) :: ID
@@ -1818,13 +1724,11 @@
         CALL RUN_INIT_WAC_D(INSTANCE_LIST_WAC(ID),IERR)
       END SUBROUTINE RUN_INIT_WAC
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Run a timestep in tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Run a timestep in tomawac
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_TIMESTEP_WAC(ID,IERR)
 !
         INTEGER,            INTENT(IN) :: ID
@@ -1845,13 +1749,11 @@
 !
       END SUBROUTINE RUN_TIMESTEP_WAC
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Finalize a tomawac run
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Finalize a tomawac run
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_FINALIZE_WAC(ID,IERR)
 !
         INTEGER :: EXEC_POS
@@ -1880,24 +1782,22 @@
 ! TOOLS
 !***********************************************************************
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Identify the liquid boundaries
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] IKLES Connectivity array 1d form
-      !>@param[in] DIM_MESH Dimension of the mesh
-      !>@param[in] NPTFR Number of boundary points
-      !>@param[in] NPOIN Number of points
-      !>@param[in,out] NELEM2 Number of 2d elements
-      !>@param[in] LIUBOR Boundary value for velocity
-      !>@param[in] LIHBOR Boundary value for height
-      !>@param[in,out] NBOR Boundary numbering array
-      !>@param[in] COORD Coordinates
-      !>@param[out] NELBOR Number of boundary elements
-      !>@param[out] IFABOR Array for boundaries
-      !>@param[out] KP1BOR Neigbouring boundary nodes array
-      !>@param[out] NUMLIQ Array for liquid boundaries
-      !>@param[in] LISTIN If true display boundaries info
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Identify the liquid boundaries
+      !!
+      !! @param[in]     IKLES    Connectivity array 1d form
+      !! @param[in]     DIM_MESH Dimension of the mesh
+      !! @param[in]     NPTFR    Number of boundary points
+      !! @param[in]     NPOIN    Number of points
+      !! @param[in]     NELEM2   Number of 2d elements
+      !! @param[in]     LIUBOR   Boundary value for velocity
+      !! @param[in]     LIHBOR   Boundary value for height
+      !! @param[in,out] NBOR     Boundary numbering array
+      !! @param[in]     COORD    Coordinates
+      !! @param[out]    NELBOR   Number of boundary elements
+      !! @param[out]    IFABOR   Array for boundaries
+      !! @param[out]    KP1BOR   Neigbouring boundary nodes array
+      !! @param[out]    NUMLIQ   Array for liquid boundaries
+      !! @param[in]     LISTIN   If true display boundaries info
       SUBROUTINE IDENTIFY_LIQ_BND(
      &  IKLES, DIM_MESH, NPTFR, NPOIN, NELEM2,
      &  LIUBOR, LIHBOR, NBOR, COORD,

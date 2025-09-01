@@ -1,22 +1,12 @@
-!                   *********************
-                    SUBROUTINE USER_VVSCE
-!                   *********************
-!
+!> @brief GIVES THE VALUE OF VELOCITY ALONG Y AT SOURCES.
+!!        ALLOWS TO DEFINE VELOCITIES THAT ARE VARIABLE IN
+!!        TIME AND IN THE VERTICAL.
+!!
+!! @param[in,out] VVSCE VELOCITY VALUE
+!! @param[in]     TIME  TIME
+!! @param[in]     I     NUMBER OF THE SOURCE
+      SUBROUTINE USER_VVSCE
      &(VVSCE, TIME , I )
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    GIVES THE VALUE OF VELOCITY ALONG Y AT SOURCES.
-!+                ALLOWS TO DEFINE VELOCITIES THAT ARE VARIABLE IN
-!+                TIME AND IN THE VERTICAL.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| VVSCE          |<->| VELOCITY VALUE
-!| I              |-->| NUMBER OF THE SOURCE
-!| TIME           |-->| TIME
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D

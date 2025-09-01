@@ -1,21 +1,11 @@
-!                   *********************
-                    SUBROUTINE BED1_UPDATE
-!                   *********************
-!
+!> @brief Computes bed evolution
+!!        Active layer is layer 1, it is kept at a prescribed
+!!
+!! @param[in,out] ZR     Non erodable bed
+!! @param[in,out] ZF     Elevation of bottom
+!! @param[in]     VOLU2D Integral of test functions
+      SUBROUTINE BED1_UPDATE
      &(ZR,ZF,VOLU2D)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief    Computes bed evolution
-!!          Active layer is layer 1, it is kept at a prescribed
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] ZR     Non erodable bed
-!>@param[in,out] ZF     Elevation of bottom
-!>@param[in]     VOLU2D Integral of test functions
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_GAIA, ONLY: MASS_MIX_TOT,MASS_SAND_TOT,

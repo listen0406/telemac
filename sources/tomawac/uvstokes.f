@@ -1,21 +1,19 @@
-!#######################################################################
-                        SUBROUTINE UVSTOKES
+!> @brief Calculation of the three components of the stokes drift
+!!
+!! @param[in,out] UST    STOKES COMPONENT ALONG X
+!! @param[in,out] VST    STOKES COMPONENT ALONG Y
+!! @param[in,out] WST    STOKES COMPONENT ALONG Z
+!! @param[in]     FS     VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     ZFJ    BOTTOM ELEVATION
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     ZTEL   ELEVATION IN TELEMAC3D
+!! @param[in]     NZ     NUMBER OF PLAN IN TELEMAC3D
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+      SUBROUTINE UVSTOKES
      &  (UST, VST, WST, FS, NPOIN2, XK, ZFJ, NDIRE, ZTEL, NZ, NF)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!  calculation of the three components of the stokes drift
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FS             |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NZ             |-->| NUMBER OF PLAN IN TELEMAC3D
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!| UST            |<--| STOKES COMPONENT ALONG X
-!| VST            |<--| STOKES COMPONENT ALONG Y
-!| WST            |<--| STOKES COMPONENT ALONG Z
-!| ZFJ            |-->| BOTTOM ELEVATION
-!| ZTEL           |-->| ELEVATION IN TELEMAC3D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : FREQ,COSTET,DFREQ,DZX,DZY,SINTET,
      &                                 DEPTH, DEUPI,STRA42, LIMSINH

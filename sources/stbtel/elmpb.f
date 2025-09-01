@@ -1,29 +1,17 @@
-!                       ****************
-                        SUBROUTINE ELMPB
-!                       ****************
-!
+!> @brief Removing elements contained within more than one element
+!!
+!! @param[in]     NBPB   Number of nodes to be deleted
+!! @param[in]     NUMPB  Node numbers to be deleted
+!! @param[in,out] X      Abscissae of the mesh points
+!! @param[in,out] Y      Ordinates of the mesh points
+!! @param[in,out] IKLE   Connectivity matrix
+!! @param[in,out] NCOLOR Array of node colours
+!! @param[in,out] ISDRY  MARKER FOR VIRTUALLY DRIED UP ELEMENTS
+!!                       = 1 node always dry,
+!!                       = 0 below seusec at least for 1 time step
+!! @param[in,out] NEW    Working array for the new node numbers
+      SUBROUTINE ELMPB
      &(NBPB,NUMPB,X,Y,IKLE,NCOLOR,ISDRY,NEW)
-!
-!***********************************************************************
-! STBTEL V5P2
-!***********************************************************************
-!
-!brief    Removing elements contained within more than one element
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NBPB          |<--| Number of nodes to be deleted
-!| NUMPB         |-->| Node numbers to be deleted
-!| X,Y           |<--| Coordinates
-!| IKLE          |-->| Connectivity matrix
-!| NCOLOR        |<--| Array of node colours
-!| ELPSEC        |<--| Elimin marker for virtually dried up elements
-!| ISDRY(NELMAX) |-->| MARKER FOR VIRTUALLY DRIED UP ELEMENTS
-!|               |    | = 1 node always dry,
-!|               |    | = 0 below seusec at least for 1 time step
-!| IHAUT         |-->| Index for the variable water depth in the selafin
-!| NVAR          |-->| Number of variables in the selafin
-!| H             |-->| Water depth
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL

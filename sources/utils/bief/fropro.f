@@ -1,65 +1,33 @@
-!                   *****************
-                    SUBROUTINE FROPRO
-!                   *****************
-!
+!> @brief COMPUTES THE ARRAYS GIVING ADRESSES FOR
+!!        FRONTAL MATRIX-VECTOR PRODUCT.
+!!
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NPMAX  MAXIMUM NUMBER OF POINTS
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     IELM   TYPE OF ELEMENT
+!!                       11 : TRIANGLES.
+!!                       21 : QUADRANGLES.
+!! @param[out]    IKLEM1 VARIOUS ADDRESSES IN OFF-DIAGONAL PART
+!!                       OF A MATRIX
+!! @param[out]    LIMVOI LIMVOI(K,1) : BEGINNING OF SERIES WITH K NEIGHBOURS
+!!                       LIMVOI(K,2) : END       OF SERIES WITH K NEIGHBOURS
+!! @param[in]     OPTASS OPTION OF MATRIX STORAGE
+!!                       1: ELEMENT PER ELEMENT 3: EDGE-BASED
+!! @param[in]     PRODUC CHOICE OF MATRIX-VECTOR PRODUCT
+!!                       1: NORMAL 2: FRONTAL
+!! @param[out]    MXPTVS MAXIMUM NUMBER OF NEIGHBOURS OF A POINT
+!! @param[out]    T1     INTEGER WORK ARRAY
+!! @param[in]     GLOSEG FIRST AND SECOND POINT OF SEGMENTS
+!! @param[in]     SIZGLO FIRST DIMENSION OF GLOSEG
+!! @param[in]     NSEG   NUMBER OF SEGMENTS
+      SUBROUTINE FROPRO
      &(NBOR,IKLE,NELEM,NELMAX,NPOIN,NPMAX,NPTFR,IELM,
      & IKLEM1,LIMVOI,OPTASS,PRODUC,MXPTVS,T1,
      & GLOSEG,SIZGLO,NSEG)
-!
-!***********************************************************************
-! BIEF   V6P3                                  21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE ARRAYS GIVING ADRESSES FOR
-!+                FRONTAL MATRIX-VECTOR PRODUCT.
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/03/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        11/03/2013
-!+        V6P3
-!+   Dimension of LIMVOI now set to 11.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GLOSEG         |-->| FIRST AND SECOND POINT OF SEGMENTS
-!| IELM           |-->| TYPE OF ELEMENT.
-!|                |   | 11 : TRIANGLES.
-!|                |   | 21 : QUADRANGLES.
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| IKLEM1         |<--| VARIOUS ADDRESSES IN OFF-DIAGONAL PART
-!|                |   | OF A MATRIX
-!| LIMVOI         |<--| LIMVOI(K,1) : BEGINNING OF SERIES WITH K NEIGHBOURS
-!|                |   | LIMVOI(K,2) : END       OF SERIES WITH K NEIGHBOURS
-!| MXPTVS         |-->| MAXIMUM NUMBER OF NEIGHBOURS OF A POINT
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPMAX          |-->| MAXIMUM NUMBER OF POINTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| OPTASS         |-->| OPTION OF MATRIX STORAGE
-!|                |   | 1: ELEMENT PER ELEMENT 3: EDGE-BASED
-!| PRODUC         |-->| CHOICE OF MATRIX-VECTOR PRODUCT
-!|                |   | 1: NORMAL 2: FRONTAL
-!| SIZGLO         |-->| FIRST DIMENSION OF GLOSEG
-!| T1             |-->| INTEGER WORK ARRAY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_FROPRO => FROPRO
 !

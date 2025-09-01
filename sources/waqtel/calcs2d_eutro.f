@@ -1,56 +1,31 @@
-!                     ************************
-                      SUBROUTINE CALCS2D_EUTRO
-!                     ************************
-!
+!> @brief COMPUTES SOURCE TERMS FOR EUTRO WAQ PROCESS
+!!
+!! @param[in]     NPOIN   TOTAL NUMBER OF MESH NODES
+!! @param[in]     WATTEMP WATER TEMPERATURE
+!! @param[in]     TN      TRACER STRUCUTRE
+!! @param[in,out] TEXP    EXPLICIT SOURCE TERMES
+!! @param[in,out] TIMP
+!! @param[in,out] RAYEFF  EFFECT OF SUNSHINE ON ALGAE GROWTH
+!! @param[in]     HPROP   WATER DEPTH
+!! @param[in,out] T1      2D WORKING STRUCTURE
+!! @param[in,out] T2      2D WORKING STRUCTURE
+!! @param[in,out] T3      2D WORKING STRUCTURE
+!! @param[in,out] T4      2D WORKING STRUCTURE
+!! @param[in,out] T5      2D WORKING STRUCTURE
+!! @param[in,out] T6      2D WORKING STRUCTURE
+!! @param[in,out] T7      2D WORKING STRUCTURE
+!! @param[in,out] T8      2D WORKING STRUCTURE
+!! @param[in,out] T9      2D WORKING STRUCTURE
+!! @param[in,out] T10     2D WORKING STRUCTURE
+!! @param[in,out] T11     2D WORKING STRUCTURE
+!! @param[in,out] T12     2D WORKING STRUCTURE
+!! @param[in]     DEBUG   IF NE.0 THEN DEBUG MODE
+!! @param[in]     UN
+!! @param[in]     VN
+      SUBROUTINE CALCS2D_EUTRO
      &  (NPOIN,WATTEMP,TN,TEXP,TIMP,RAYEFF,HPROP,T1,T2,T3,T4,
      &   T5,T6,T7,T8,T9,T10,T11,T12,DEBUG,UN,VN)
 !
-!***********************************************************************
-! WAQTEL   V8P1
-!***********************************************************************
-!
-!brief    COMPUTES SOURCE TERMS FOR EUTRO WAQ PROCESS
-!
-!history  R. ATA
-!+        21/09/2014
-!+        V7P0
-!+       CREATION (VOID)
-!history  R. ATA
-!+        21/09/2015
-!+        V7P1
-!+       REAL IMPLEMENTATION
-!
-!history  R. ATA
-!+        21/03/2016
-!+        V7P2
-!+       IMPROVEMENT- REMOVE LOCAL DECLARATIONS
-!+       AND ALLOCATIONS
-!
-!history  S.E. BOURBAN (HRW)
-!+        07/06/2017
-!+        V7P3
-!+        Indexing tracer (IND_*) to avoid conflicting naming convention
-!+        between user defined tracers, water quality processes and
-!+        ice processes. Introduction of the array RANK_*.
-!
-!history  S.E. BOURBAN (HRW)
-!+        25/09/2017
-!+        V7P3
-!+        TEXP and TIMP are now additive to account for a variety of
-!+        of sources / sinks on a given TRACER
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEBUG          |-->| IF NE.0 THEN DEBUG MODE
-!| HPROP          |-->| WATER DEPTH
-!| NPOIN          |-->| TOTAL NUMBER OF MESH NODES
-!| RAYEFF         |-->| EFFECT OF SUNSHINE ON ALGAE GROWTH
-!| T1,..,T12      |<--| WORKING STRUCTURES
-!| TN             |-->| TRACER STRUCUTRE
-!| TEXP           |<--| EXPLICIT SOURCE TERMES
-!| WATTEMP        |-->| WATER TEMPERATURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!-----------------------------------------------------------------------
-!***********************************************************************
       USE BIEF
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_WAQTEL,ONLY:CMAX,CTOXIC,IK,K520,O2SATU,K2,ZSD,
@@ -59,54 +34,49 @@
      &  DEMBEN,MEXTINC,SECTODAY,IND_T,IND_S,WATSAL,
      &  IND_PHY,IND_PO4,IND_POR,IND_NO3,IND_NOR,IND_NH4,IND_OL,IND_O2
       USE INTERFACE_WAQTEL, EX_CALCS2D_EUTRO => CALCS2D_EUTRO
-! .___________.____.____.______________________________________________.
-! !    NOM    !TYPE!MODE!                   ROLE                       !
-! !___________!____!____!______________________________________________!
-! !  U        ! TR ! D  ! VITESSE DE L'EAU                             !
-! !  WPOR     ! R  !    ! VITESSE DE SEDIMENTATION DU PHOSPHORE ORGANIQ!
-! !  WNOR     ! R  !    ! VITESSE DE SEDIMENTATION DE L AZOTE ORGANIQUE!
-! !  CMAX     ! R  !    ! TAUX DE CROISSANCE ALGALE MAXIMUM A 20°C     !
-! !  ZSD      ! R  !    ! PROFONDEUR DE SECCHI                         !
-! !  KPE      ! R  !    ! COEF D EXTINCTION DU RAY SANS PHYTO          !
-! !  BETA     ! R  !    ! COEF DE TURBIDITE VEGETALE                   !
-! !  IK       ! R  !    ! PARAMETRE DE CALAGE DE LA FORMULE DE SMITH   !
-! !  KP       ! R  !    ! CONSTANTE DE DEMI-SATURATION EN PHOSPHATE    !
-! !  KN       ! R  !    ! CONSTANTE DE DEMI-SATURATION EN AZOTE        !
-! !  ALPHA    ! R  !    ! COEF 1 DE TOXICITE DE L EAU POUR LES ALGUES  !
-! !  ALPHA2   ! R  !    ! COEF 2 DE TOXICITE DE L EAU POUR LES ALGUES  !
-! !  RP       ! R  !    ! TAUX DE RESP. DE LA BIOMASSE ALGALE A 20°C   !
-! !  PROPHOC  ! R  !    ! PROP DE PHOSPHORE DANS LES CELLULES DU PHYTO !
-! !  DTP      ! R  !    ! POURCENT DE PHOSPH DIRECT ASSIM DS PHY MORT  !
-! !  K320     ! R  !    ! TAUX DE TRANSFORMATION DU POR EN PO4         !
-! !  PRONITC  ! R  !    ! PROP D AZOTE DANS LES CELLULES DU PHYTO      !
-! !  PERNITS  ! R  !    ! POURCENT D AZOTE DIRECT ASSIM DS PHY MORT    !
-! !  K360     ! R  !    ! TAUX DE TRANSFORMATION DU NOR EN NO3         !
-! !  M1       ! R  !    ! COEF 1 DE MORTALITE ALGALE A 20°C            !
-! !  M2       ! R  !    ! COEF 2 DE MORTALITE ALGALE A 20°C            !
-! !  WLOR     ! R  !    ! VITESSE DE SEDIMENTATION DE LA CHARGE ORGANIQ!
-! !  K120     ! R  !    ! CINETIQUE DE DEGRADATION DE LA CHARGE ORGANIQ!
-! !  K520     ! R  !    ! CINETIQUE DE NITRIFICATION                   !
-! !  F        ! R  !    ! QTTE D O2 PRODUITE PAR PHOTOSYNTHESE         !
-! !  N        ! R  !    ! QTTE D O2 CONSOMMEE PAR NITRIFICATION        !
-! !  BEN      ! R  !    ! DEMANDE BENTHIQUE A 20°C                     !
-! !  K2       ! R  !    ! COEFFICIENT DE REAERATION                    !
-! !  FORMK2   ! E  !    ! FORMULE DE CALCUL DE K2                      !
-! !  CS       ! R  !    ! CONCENTRATION DE SATURATION EN OXYG DE L'EAU !
-! !  FORMCS   ! E  !    ! FORMULE DE CALCUL DE CS                      !
-! !  RSW      ! R  !    ! COEFFICIENT DE REAERATION AUX SEUILS         !
-! !  FORMRS   ! E  !    ! FORMULE DE CALCUL DE R                       !
-! !  ARS      ! R  !    ! COEFFICIENT A DES FORMULES DE CALCUL DE R    !
-! !  BRS      ! R  !    ! COEFFICIENT B DES FORMULES DE CALCUL DE R    !
-! !  NBSEUI   ! E  !    ! NOMBRE DE SEUILS                             !
-! !  XSEUI    ! TR !    ! ABSCISSES DES SEUILS                         !
-! !  DZS      ! TR !    ! DELTA Z AUX SEUILS                           !
-! !           !    !    !                                              !
-! !  IF1      ! TR ! D  ! INDIC DE LECTURE DU FICHIER DES PARAMETRES   !
-! !___________!____!____!______________________________________________!
-!  MODE: -->(DONNEE NON MODIFIEE),<--(RESULTAT),<-->(DONNEE MODIFIEE)
-!               (ENTREE)              (SORTIE)       (ENTREE/SORTIE)
 !-----------------------------------------------------------------------
-!***********************************************************************
+!!  U         ! TR ! D  ! VITESSE DE L'EAU                             !
+!!  WPOR      ! R  !    ! VITESSE DE SEDIMENTATION DU PHOSPHORE ORGANIQ!
+!!  WNOR      ! R  !    ! VITESSE DE SEDIMENTATION DE L AZOTE ORGANIQUE!
+!!  CMAX      ! R  !    ! TAUX DE CROISSANCE ALGALE MAXIMUM A 20°C     !
+!!  ZSD       ! R  !    ! PROFONDEUR DE SECCHI                         !
+!!  KPE       ! R  !    ! COEF D EXTINCTION DU RAY SANS PHYTO          !
+!!  BETA      ! R  !    ! COEF DE TURBIDITE VEGETALE                   !
+!!  IK        ! R  !    ! PARAMETRE DE CALAGE DE LA FORMULE DE SMITH   !
+!!  KP        ! R  !    ! CONSTANTE DE DEMI-SATURATION EN PHOSPHATE    !
+!!  KN        ! R  !    ! CONSTANTE DE DEMI-SATURATION EN AZOTE        !
+!!  ALPHA     ! R  !    ! COEF 1 DE TOXICITE DE L EAU POUR LES ALGUES  !
+!!  ALPHA2    ! R  !    ! COEF 2 DE TOXICITE DE L EAU POUR LES ALGUES  !
+!!  RP        ! R  !    ! TAUX DE RESP. DE LA BIOMASSE ALGALE A 20°C   !
+!!  PROPHOC   ! R  !    ! PROP DE PHOSPHORE DANS LES CELLULES DU PHYTO !
+!!  DTP       ! R  !    ! POURCENT DE PHOSPH DIRECT ASSIM DS PHY MORT  !
+!!  K320      ! R  !    ! TAUX DE TRANSFORMATION DU POR EN PO4         !
+!!  PRONITC   ! R  !    ! PROP D AZOTE DANS LES CELLULES DU PHYTO      !
+!!  PERNITS   ! R  !    ! POURCENT D AZOTE DIRECT ASSIM DS PHY MORT    !
+!!  K360      ! R  !    ! TAUX DE TRANSFORMATION DU NOR EN NO3         !
+!!  M1        ! R  !    ! COEF 1 DE MORTALITE ALGALE A 20°C            !
+!!  M2        ! R  !    ! COEF 2 DE MORTALITE ALGALE A 20°C            !
+!!  WLOR      ! R  !    ! VITESSE DE SEDIMENTATION DE LA CHARGE ORGANIQ!
+!!  K120      ! R  !    ! CINETIQUE DE DEGRADATION DE LA CHARGE ORGANIQ!
+!!  K520      ! R  !    ! CINETIQUE DE NITRIFICATION                   !
+!!  F         ! R  !    ! QTTE D O2 PRODUITE PAR PHOTOSYNTHESE         !
+!!  N         ! R  !    ! QTTE D O2 CONSOMMEE PAR NITRIFICATION        !
+!!  BEN       ! R  !    ! DEMANDE BENTHIQUE A 20°C                     !
+!!  K2        ! R  !    ! COEFFICIENT DE REAERATION                    !
+!!  FORMK2    ! E  !    ! FORMULE DE CALCUL DE K2                      !
+!!  CS        ! R  !    ! CONCENTRATION DE SATURATION EN OXYG DE L'EAU !
+!!  FORMCS    ! E  !    ! FORMULE DE CALCUL DE CS                      !
+!!  RSW       ! R  !    ! COEFFICIENT DE REAERATION AUX SEUILS         !
+!!  FORMRS    ! E  !    ! FORMULE DE CALCUL DE R                       !
+!!  ARS       ! R  !    ! COEFFICIENT A DES FORMULES DE CALCUL DE R    !
+!!  BRS       ! R  !    ! COEFFICIENT B DES FORMULES DE CALCUL DE R    !
+!!  NBSEUI    ! E  !    ! NOMBRE DE SEUILS                             !
+!!  XSEUI     ! TR !    ! ABSCISSES DES SEUILS                         !
+!!  DZS       ! TR !    ! DELTA Z AUX SEUILS                           !
+!!            !    !    !                                              !
+!!  IF1       ! TR ! D  ! INDIC DE LECTURE DU FICHIER DES PARAMETRES   !
+!-----------------------------------------------------------------------
+!
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !

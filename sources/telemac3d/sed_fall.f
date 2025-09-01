@@ -1,41 +1,21 @@
-!                   *******************
-                    SUBROUTINE SED_FALL
-!                   *******************
-!
+!> @brief Advection of sediment with settling velocity, with a method
+!!        inspired from the weak form of characteristics. The mass of
+!!        sediment carried by a point is just shifted below with the
+!!        settling velocity and put on nearby points. At the end it
+!!        is translated into local concentration.
+!!
+!! @param[in,out] FC     VARIABLE AFTER CONVECTION
+!! @param[in]     FN     VARIABLE F AFTER ADVECTION WITH VELOCITY BUT WC
+!! @param[in]     WCHU   VELOCITY (POSITIVE IF SEDIMENT SETTLING VELOCITY)
+!! @param[in,out] MESH3D 3D MESH
+!! @param[in]     DT     TIME STEP
+!! @param[in]     VOLU   VOLUME AROUND POINTS AT TIME N+1
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN THE 2D MESH
+!! @param[in]     NPOIN3 NUMBER OF POINTS IN THE 3D MESH
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE 2D MESH
+!! @param[in,out] T1     WORK ARRAY IN BIEF_OBJ
+      SUBROUTINE SED_FALL
      &(FC,FN,WCHU,MESH3D,DT,VOLU,NPOIN2,NPOIN3,NPLAN,T1)
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                    04/06/2014
-!***********************************************************************
-!
-!brief    Advection of sediment with settling velocity, with a method
-!+        inspired from the weak form of characteristics. The mass of
-!+        sediment carried by a point is just shifted below with the
-!+        settling velocity and put on nearby points. At the end it
-!+        is translated into local concentration.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        29/04/2014
-!+        V7P0
-!+   First version.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        04/06/2014
-!+        V7P0
-!+   Avoiding divisions by 0 on tidal flats (VOLU limited by 1.D-6).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME STEP
-!| FC             |<->| VARIABLE AFTER CONVECTION
-!| FN             |<->| VARIABLE F AFTER ADVECTION WITH VELOCITY BUT WC
-!| MESH3D         |<->| 3D MESH
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 2D MESH
-!| NPOIN2         |-->| NUMBER OF POINTS IN THE 2D MESH
-!| NPOIN3         |-->| NUMBER OF POINTS IN THE 3D MESH
-!| T1             |<->| WORK ARRAY IN BIEF_OBJ
-!| VOLU           |-->| VOLUME AROUND POINTS AT TIME N+1
-!| WCHU            |-->| VELOCITY (POSITIVE IF SEDIMENT SETTLING VELOCITY)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

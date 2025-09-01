@@ -1,38 +1,10 @@
-!                       *****************
-                        SUBROUTINE CVSP_P
-!                       *****************
-!
+!> @brief CSV-FILE OUTPUT OF A VERTICAL SORTING PROFILE IN POINT J
+!!
+!! @param[in]     PATH_PRE Where to save
+!! @param[in]     FILE_PRE Filenametrunk
+!! @param[in]     JG       Global point number
+      SUBROUTINE CVSP_P
      &(PATH_PRE,FILE_PRE,JG)
-!
-!***********************************************************************
-! GAIA   V8P1                                   16/05/2017
-!***********************************************************************
-!
-!>@brief   CSV-FILE OUTPUT OF A VERTICAL SORTING PROFILE IN POINT J
-!
-!>@history UWE MERKEL
-!!        20/07/2011
-!!        V6P3
-!
-!>@history  P. A. TASSI (EDF R&D, LNHE)
-!!        12/03/2013
-!!        V6P3
-!!   Cleaning, cosmetic
-!
-!>@history  J-M HERVOUET (EDF R&D, LNHE)
-!!        02/01/2014
-!!        V7P0
-!!   Use of KNOGL replaced by GLOBAL_TO_LOCAL_POINT.
-!
-!>@history UWE MERKEL, R. KOPMANN (BAW)
-!!        2016 / 2017
-!!        V6P3 / V7P2
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] PATH_PRE Where to save
-!>@param[in] FILE_PRE Filenametrunk
-!>@param[in] JG Global point number
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_GAIA
       USE BIEF

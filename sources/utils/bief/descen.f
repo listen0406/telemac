@@ -1,81 +1,48 @@
-!                   *****************
-                    SUBROUTINE DESCEN
-!                   *****************
-!
+!> @brief SOLVES THE SYSTEM L X = B (ELEMENT BY ELEMENT).
+!!
+!! @verbatim
+!!            MATRIX L IS HERE THE RESULT OF THE FACTORISATION
+!!            PERFORMED IN SUBROUTINE DECLDU.
+!!            EACH ELEMENTARY MATRIX IS DECOMPOSED IN THE FORM:
+!!            LE X DE X UE
+!!            LE : LOWER TRIANGULAR WITH 1S ON THE DIAGONAL
+!!            DE : DIAGONAL
+!!            UE : UPPER TRIANGULAR WITH 1S ON THE DIAGONAL
+!!                                                T
+!!            IF THE MATRIX IS SYMMETRICAL : LE =  UE
+!! @endverbatim
+!!
+!! @verbatim
+!!  MEANING OF IELM :
+!!  TYPE OF ELEMENT      NUMBER OF POINTS      CODED IN THIS SUBROUTINE
+!!  11 : P1 TRIANGLE            3                       YES
+!!  12 : P2 TRIANGLE            6
+!!  13 : P1-ISO P1 TRIANGLE     6
+!!  14 : P2 TRIANGLE            7
+!!  21 : Q1 QUADRILATERAL       4                       YES
+!!  22 : Q2 QUADRILATERAL       8
+!!  24 : Q2 QUADRILATERAL       9
+!!  31 : P1 TETRAHEDRON         4
+!!  32 : P2 TETRAHEDRON        10
+!!  41 : TELEMAC-3D PRISMS      6                       YES
+!!  41 : PRISMS SPLIT IN TETRAHEDRONS     4             YES
+!! @endverbatim
+!!
+!! @param[in,out] X      SOLUTION OF THE SYSTEM AX = B
+!! @param[in]     XA     OFF-DIAGONAL TERMS OF THE MATRIX
+!! @param[in]     TYPEXA TYPE OF OFF-DIAGONAL TERMS IN THE MATRIX
+!! @param[in]     B      RIGHT-HAND SIDE OF THE LINEAR SYSTEM TO BE SOLVED
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     IELM   TYPE OF ELEMENT (SEE ABOVE)
+!! @param[in]     DITR   CHARACTER, IF  'D' : DIRECT MATRIX A CONSIDERED
+!!                       'T' : TRANSPOSED MATRIX A CONSIDERED
+!! @param[in]     COPY   IF .TRUE. B IS COPIED INTO X TO START WITH
+!! @param[in]     LV     VECTOR LENGTH OF THE MACHINE
+      SUBROUTINE DESCEN
      &(X, XA,TYPEXA,B,IKLE,NELEM,NELMAX,NPOIN,IELM,DITR,COPY,LV)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    SOLVES THE SYSTEM L X = B (ELEMENT BY ELEMENT).
-!code
-!+            MATRIX L IS HERE THE RESULT OF THE FACTORISATION
-!+            PERFORMED IN SUBROUTINE DECLDU.
-!+
-!+            EACH ELEMENTARY MATRIX IS DECOMPOSED IN THE FORM:
-!+
-!+            LE X DE X UE
-!+
-!+            LE : LOWER TRIANGULAR WITH 1S ON THE DIAGONAL
-!+            DE : DIAGONAL
-!+            UE : UPPER TRIANGULAR WITH 1S ON THE DIAGONAL
-!+
-!+                                                T
-!+            IF THE MATRIX IS SYMMETRICAL : LE =  UE
-!
-!code
-!+-----------------------------------------------------------------------
-!+  MEANING OF IELM :
-!+
-!+  TYPE OF ELEMENT      NUMBER OF POINTS      CODED IN THIS SUBROUTINE
-!+
-!+  11 : P1 TRIANGLE            3                       YES
-!+  12 : P2 TRIANGLE            6
-!+  13 : P1-ISO P1 TRIANGLE     6
-!+  14 : P2 TRIANGLE            7
-!+  21 : Q1 QUADRILATERAL       4                       YES
-!+  22 : Q2 QUADRILATERAL       8
-!+  24 : Q2 QUADRILATERAL       9
-!+  31 : P1 TETRAHEDRON         4
-!+  32 : P2 TETRAHEDRON        10
-!+  41 : TELEMAC-3D PRISMS      6                       YES
-!+  41 : PRISMS SPLIT IN TETRAHEDRONS     4             YES
-!+
-!+-----------------------------------------------------------------------
-!
-!history  J-M HERVOUET (LNH)    ; F  LEPEINTRE (LNH)
-!+        18/08/94
-!+        V5P3
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| B              |<--| RIGHT-HAND SIDE OF THE LINEAR SYSTEM TO BE SOLVED
-!| COPY           |-->| IF .TRUE. B IS COPIED INTO X TO START WITH
-!| DITR           |-->| CHARACTER, IF  'D' : DIRECT MATRIX A CONSIDERED
-!|                |   |                'T' : TRANSPOSED MATRIX A CONSIDERED
-!| IELM           |-->| TYPE OF ELEMENT (SEE ABOVE)
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| LV             |-->| VECTOR LENGTH OF THE MACHINE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| TYPEXA         |-->| TYPE OF OFF-DIAGONAL TERMS IN THE MATRIX
-!| X              |<--| SOLUTION OF THE SYSTEM AX = B
-!| XA             |<--| OFF-DIAGONAL TERMS OF THE MATRIX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_DESCEN => DESCEN
 !

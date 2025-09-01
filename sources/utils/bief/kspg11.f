@@ -1,62 +1,37 @@
-!                 *****************
-                  SUBROUTINE KSPG11
-!                 *****************
-!
+!> @brief COMPUTES A VECTOR, USED BY THE METHOD:
+!!        STREAMLINE UPWIND PETROV GALERKIN (SUPG)
+!!        WITH AN OFF-CENTERING OF 1.
+!!
+!! @verbatim
+!!                    DX   U
+!!             KX = -----------
+!!                   2 NORM(U)
+!!                    DY   V
+!!             KY = -----------
+!!                   2 NORM(U)
+!! @endverbatim
+!!
+!! @verbatim
+!!  MEANING OF IELM :
+!!  TYPE OF ELEMENT      NUMBER OF POINTS      CODED IN THIS SUBROUTINE
+!!  11 : P1 TRIANGLE            3                       YES
+!!  12 : P2 TRIANGLE            6
+!!  21 : Q1 QUADRILATERAL       4                       YES
+!!  41 : TELEMAC-3D PRISMS      6
+!! @endverbatim
+!!
+!! @param[in,out] KX     FIRST COMPONENT OF RESULTING VECTOR
+!! @param[in,out] KY     SECOND COMPONENT OF RESULTING VECTOR
+!! @param[in]     XEL
+!! @param[in]     YEL
+!! @param[in]     U      FIRST COMPONENT OF VELOCITY
+!! @param[in]     V      SECOND COMPONENT OF VELOCITY
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     XMUL   MULTIPLICATION COEFICIENT
+      SUBROUTINE KSPG11
      &(KX,KY,XEL,YEL,U,V,IKLE,NELEM,NELMAX,XMUL)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES A VECTOR, USED BY THE METHOD:
-!+                STREAMLINE UPWIND PETROV GALERKIN (SUPG)
-!+                WITH AN OFF-CENTERING OF 1.
-!code
-!+                    DX   U
-!+             KX = -----------
-!+                   2 NORM(U)
-!+
-!+                    DY   V
-!+             KY = -----------
-!+                   2 NORM(U)
-!
-!code
-!+  MEANING OF IELM :
-!+
-!+  TYPE OF ELEMENT      NUMBER OF POINTS      CODED IN THIS SUBROUTINE
-!+
-!+  11 : P1 TRIANGLE            3                       YES
-!+  12 : P2 TRIANGLE            6
-!+  21 : Q1 QUADRILATERAL       4                       YES
-!+  41 : TELEMAC-3D PRISMS      6
-!
-!history  J-M HERVOUET (LNH)
-!+        08/12/94
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| KX             |-->| FIRST COMPONENT OF RESULTING VECTOR
-!| KY             |-->| SECOND COMPONENT OF RESULTING VECTOR
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| U              |-->| FIRST COMPONENT OF VELOCITY
-!| V              |-->| SECOND COMPONENT OF VELOCITY
-!| XMUL           |-->| MULTIPLICATION COEFICIENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

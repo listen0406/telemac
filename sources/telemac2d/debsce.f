@@ -1,53 +1,15 @@
-!                   ********************************
-                    DOUBLE PRECISION FUNCTION DEBSCE
-!                   ********************************
-!
+!> @brief GIVES THE PRESCRIBED DISCHARGE OF EVERY SOURCE POINT.
+!!        VARIATIONS WRT TIME AND SPACE MAY BE IMPLEMENTED.
+!!
+!! @note T2DVEF IS THE SOURCES FILE IN TELEMAC-2D
+!!
+!! @param[in]     DISCE ARRAY OF DISCHARGES OF SOURCES
+!!                      READ IN THE PARAMETER FILE
+!!                      NAME OF DISCE IS DSCE IN TELEMAC-2D
+!! @param[in]     I     NUMBER OF THE SOURCE OR OF THE SOURCE REGION
+!! @param[in]     TIME  TIME
+      DOUBLE PRECISION FUNCTION DEBSCE
      &( TIME , I , DISCE )
-!
-!***********************************************************************
-! TELEMAC2D   V9P0
-!***********************************************************************
-!
-!brief    GIVES THE PRESCRIBED DISCHARGE OF EVERY SOURCE POINT.
-!+
-!+            VARIATIONS WRT TIME AND SPACE MAY BE IMPLEMENTED.
-!
-!note     T2DVEF IS THE SOURCES FILE IN TELEMAC-2D
-!
-!history  J-M HERVOUET (LNHE)
-!+        03/04/2008
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. COULET (ARTELIA GROUP)
-!+        07/10/2011
-!+        V6P2
-!+   Modification size FCT due to modification of TRACER numbering
-!
-!history  J-M HERVOUET (LNHE)
-!+        243/02/2012
-!+        V6P2
-!+   Discharge taken at mid distance between AT-DT AND AT
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DISCE          |-->| ARRAY OF DISCHARGES OF SOURCES.
-!|                |   | READ IN THE PARAMETER FILE.
-!|                |   | NAME OF DISCE IS DSCE IN TELEMAC-2D.
-!| I              |-->| NUMBER OF THE SOURCE OR OF THE SOURCE REGION
-!| TIME           |-->| TIME
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

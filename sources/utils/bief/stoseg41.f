@@ -1,107 +1,61 @@
-!                   *******************
-                    SUBROUTINE STOSEG41
-!                   *******************
-!
+!> @brief BUILDS THE DATA STRUCTURE FOR EDGE-BASED STORAGE
+!!        IN PRISMS.
+!!
+!! @verbatim
+!!       LOCAL NUMBERING OF SEGMENTS CHOSEN HERE IN A PRISM
+!!       HORIZONTAL
+!!       01 : POINT 1 TO 2 (OR THE OPPOSITE DEPENDING OF ORISEG)
+!!       02 : POINT 2 TO 3 (OR THE OPPOSITE DEPENDING OF ORISEG)
+!!       03 : POINT 3 TO 1 (OR THE OPPOSITE DEPENDING OF ORISEG)
+!!       04 : POINT 4 TO 5 (OR THE OPPOSITE DEPENDING OF ORISEG)
+!!       05 : POINT 5 TO 6 (OR THE OPPOSITE DEPENDING OF ORISEG)
+!!       06 : POINT 6 TO 4 (OR THE OPPOSITE DEPENDING OF ORISEG)
+!!       VERTICAL
+!!       07 : POINT 1 TO 4
+!!       08 : POINT 2 TO 5
+!!       09 : POINT 3 TO 6
+!!       CROSSED
+!!       10 : POINT 1 TO 5
+!!       11 : POINT 2 TO 4
+!!       12 : POINT 2 TO 6
+!!       13 : POINT 3 TO 5
+!!       14 : POINT 3 TO 4
+!!       15 : POINT 1 TO 6
+!! @endverbatim
+!!
+!! @param[in]     IFABOR  ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!!                        IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
+!!                        BOUNDARY
+!! @param[in]     NELMAX  MAXIMUM NUMBER OF ELEMENTS IN 3D
+!! @param[in]     IELM    11: TRIANGLES
+!!                        21: QUADRILATERALS.
+!! @param[in]     IKLE    CONNECTIVITY TABLE
+!! @param[in]     NBOR    GLOBAL NUMBERS OF BOUNDARY POINTS
+!! @param[in,out] GLOSEG  GLOBAL NUMBERS OF POINTS OF SEGMENTS
+!! @param[in]     MAXSEG  MAXIMUM NUMBER OF SEGMENTS
+!! @param[in,out] ELTSEG  SEGMENTS OF EVERY TRIANGLE
+!! @param[in,out] ORISEG  ORIENTATION OF SEGMENTS OF EVERY TRIANGLE
+!! @param[in]     NELBOR  NUMBER OF ELEMENT CONTAINING SEGMENT K OF
+!!                        THE BOUNDARY.
+!! @param[in]     NULONE  LOCAL NUMBER OF BOUNDARY POINTS IN A BOUNDARY
+!!                        ELEMENT.
+!!                        HERE THE 3D NULONE IS PASSED THOUGH IT IS HERE
+!!                        USED AS THE 2D ONE. HENCE BOTH MUST BEGIN BY
+!!                        THE SAME BOUNDARY ELEMENTS OF THE LOWER PLANE.
+!! @param[in]     NELMAX2 MAXIMUM NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NELEM2  NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NPTFR2  NUMBER OF BOUNDARY POINTS IN 2D
+!! @param[in]     NPOIN2  NUMBER OF POINTS IN 2D
+!! @param[in]     NPLAN   NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     KNOLG   GLOBAL NUMBER OF A LOCAL POINT IN PARALLEL
+!! @param[in]     NSEG2D
+!! @param[in]     IKLBOR  CONNECTIVITY OF BOUNDARY SEGMENTS IN D
+!! @param[in]     NELEBX  MAXIMUM NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     NELEB   NUMBER OF BOUNDARY ELEMENTS
+      SUBROUTINE STOSEG41
      &(IFABOR,NELMAX,IELM,IKLE,NBOR,
      & GLOSEG,MAXSEG,ELTSEG,ORISEG,NELBOR,NULONE,NELMAX2,
      & NELEM2,NPTFR2,NPOIN2,NPLAN,KNOLG,NSEG2D,IKLBOR,NELEBX,NELEB)
-!
-!***********************************************************************
-! BIEF   V7P0                                   19/03/2014
-!***********************************************************************
-!
-!brief    BUILDS THE DATA STRUCTURE FOR EDGE-BASED STORAGE
-!+                IN PRISMS.
-!code
-!+       LOCAL NUMBERING OF SEGMENTS CHOSEN HERE IN A PRISM
-!+
-!+       HORIZONTAL
-!+
-!+       01 : POINT 1 TO 2 (OR THE OPPOSITE DEPENDING OF ORISEG)
-!+       02 : POINT 2 TO 3 (OR THE OPPOSITE DEPENDING OF ORISEG)
-!+       03 : POINT 3 TO 1 (OR THE OPPOSITE DEPENDING OF ORISEG)
-!+       04 : POINT 4 TO 5 (OR THE OPPOSITE DEPENDING OF ORISEG)
-!+       05 : POINT 5 TO 6 (OR THE OPPOSITE DEPENDING OF ORISEG)
-!+       06 : POINT 6 TO 4 (OR THE OPPOSITE DEPENDING OF ORISEG)
-!+
-!+       VERTICAL
-!+
-!+       07 : POINT 1 TO 4
-!+       08 : POINT 2 TO 5
-!+       09 : POINT 3 TO 6
-!+
-!+       CROSSED
-!+
-!+       10 : POINT 1 TO 5
-!+       11 : POINT 2 TO 4
-!+       12 : POINT 2 TO 6
-!+       13 : POINT 3 TO 5
-!+       14 : POINT 3 TO 4
-!+       15 : POINT 1 TO 6
-!
-!history  JMH
-!+        11/08/09
-!+
-!+   CROSSED AND VERTICAL SEGMENTS INVERTED IN THE NUMBERING.
-!
-!history  JMH
-!+        16/10/09
-!+
-!+   NUMBERING OF CROSSED SEGMENTS CHANGED, TO FACILITATE
-!
-!history  J-M HERVOUET (LNHE)
-!+        19/10/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        19/03/2014
-!+        V7P0
-!+   Boundary segments have now their own numbering, independent of
-!+   boundary points numbering.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTSEG         |<--| SEGMENTS OF EVERY TRIANGLE.
-!| GLOSEG         |<--| GLOBAL NUMBERS OF POINTS OF SEGMENTS.
-!| IELM           |-->| 11: TRIANGLES.
-!|                |   | 21: QUADRILATERALS.
-!| IFABOR         |-->| ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!|                |   | IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
-!|                |   | BOUNDARY
-!| IKLBOR         |-->| CONNECTIVITY OF BOUNDARY SEGMENTS IN D
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| KNOLG          |-->| GLOBAL NUMBER OF A LOCAL POINT IN PARALLEL
-!| MAXSEG         |<--| MAXIMUM NUMBER OF SEGMENTS
-!| NBOR           |-->| GLOBAL NUMBERS OF BOUNDARY POINTS.
-!| NELBOR         |-->| NUMBER OF ELEMENT CONTAINING SEGMENT K OF
-!|                |   | THE BOUNDARY.
-!| NELEB          |-->| NUMBER OF BOUNDARY ELEMENTS
-!| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY ELEMENTS
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
-!| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPTFR2         |-->| NUMBER OF BOUNDARY POINTS IN 2D
-!| NULONE         |-->| LOCAL NUMBER OF BOUNDARY POINTS IN A BOUNDARY
-!|                |   | ELEMENT.
-!|                |   | HERE THE 3D NULONE IS PASSED THOUGH IT IS HERE
-!|                |   | USED AS THE 2D ONE. HENCE BOTH MUST BEGIN BY
-!|                |   | THE SAME BOUNDARY ELEMENTS OF THE LOWER PLANE.
-!| ORISEG         |<--| ORIENTATION OF SEGMENTS OF EVERY TRIANGLE.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_STOSEG41 => STOSEG41
 !

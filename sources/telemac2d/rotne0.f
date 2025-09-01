@@ -1,48 +1,24 @@
-!                   *****************
-                    SUBROUTINE ROTNE0
-!                   *****************
-!
+!> @brief COMPUTES THE MATRICES SOLVING HELMHOLTZ EQUATIONS
+!!        (STEPS 1 AND 3 OF BOUSSINESQ ALGORITHM).
+!!
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in,out] M1     WORK MATRIX
+!! @param[in,out] A11    MATRIX WHICH MULTIPLIES U IN THE EQUATION FOR U
+!! @param[in,out] A12    MATRIX WHICH MULTIPLIES V IN THE EQUATION FOR U
+!! @param[in,out] A21    MATRIX WHICH MULTIPLIES U IN THE EQUATION FOR V
+!! @param[in,out] A22    MATRIX WHICH MULTIPLIES V IN THE EQUATION FOR V
+!! @param[in,out] SMU    SECOND MEMBER IN THE EQUATION FOR U
+!! @param[in,out] SMV    SECOND MEMBER IN THE EQUATION FOR V
+!! @param[in]     UN
+!! @param[in]     VN
+!! @param[in]     H0     REFERENCE DEPTH
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     S      VOID STRUCTURE
+!! @param[in]     DT
+      SUBROUTINE ROTNE0
      &(MESH,M1,A11,A12,A21,A22,SMU,SMV,UN,VN,H0,MSK,MASKEL,S,DT)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE MATRICES SOLVING HELMHOLTZ EQUATIONS
-!+               (STEPS 1 AND 3 OF BOUSSINESQ ALGORITHM).
-!
-!history  J-M HERVOUET (LNH)     ; C MOULIN (LNH)
-!+        17/08/1994
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A11            |<--| MATRIX WHICH MULTIPLIES U IN THE EQUATION FOR U
-!| A12            |<--| MATRIX WHICH MULTIPLIES V IN THE EQUATION FOR U
-!| A21            |<--| MATRIX WHICH MULTIPLIES U IN THE EQUATION FOR V
-!| A22            |<--| MATRIX WHICH MULTIPLIES V IN THE EQUATION FOR V
-!| H0             |-->| REFERENCE DEPTH
-!| M1             |<->| WORK MATRIX
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS
-!| S              |-->| VOID STRUCTURE
-!| SMU            |<--| SECOND MEMBER IN THE EQUATION FOR U
-!| SMV            |<--| SECOND MEMBER IN THE EQUATION FOR V
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

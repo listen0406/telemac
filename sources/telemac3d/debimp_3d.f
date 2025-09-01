@@ -1,75 +1,47 @@
-!                   ********************
-                    SUBROUTINE DEBIMP_3D
-!                   ********************
-!
+!> @brief IMPOSES FLUX BOUNDARY CONDITIONS,
+!!        WITH AN ASSUMPTION OF AFFINITY WITH THE
+!!        VELOCITY PROFILES AT THE ENTRANCE.
+!!
+!! @verbatim
+!!      PRINCIPLE: 1) COMPUTES THE FLOW ON THE BOUNDARY COMPRISED
+!!                    BETWEEN THE BOUNDARY NODES NDEB AND NFIN.
+!!                 2) CORRECTS THE IMPOSED VELOCITY BETWEEN NDEB AND
+!!                    NFIN SO THAT THE DISCHARGE EQUALS THE DESIRED
+!!                    DISCHARGE. THIS CORRECTION IS A SIMPLE RULE OF 3
+!!                    AND THUS DOES NOT MODIFY THE VELOCITY PROFILE
+!!                    PREVIOUSLY PROVIDED OR COMPUTED.
+!!      THE RESULT IS PUT IN THE ARRAYS UBOR AND VBOR TO BE
+!!      IMPOSED TO U AND V DURING THE VARIOUS STAGES OF COMPUTATION.
+!!      IF THE DISCHARGE THROUGH A BOUNDARY IS 0, CANNOT USE THE
+!!      RULE OF 3, UBOR AND VBOR ARE THEN REPLACED BY U AND V
+!!      OBTAINED AT THE TIME STEP N.
+!!      THE CASE WHERE THE SEGMENT (NDEB,NFIN) PRESENTS A NUMBERING
+!!      DISCONTINUITY (CASE WHERE THIS SEGMENT CONTAINS THE NODE
+!!      NUMBER 1) IS TREATED.
+!! @endverbatim
+!!
+!! @param[in]     Q          VALUE OF PRESCRIBED FLOWRATE DU DEBIT IMPOSE
+!! @param[in,out] UBOR       INLET PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
+!! @param[in,out] VBOR       INLET PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
+!! @param[in,out] U          X-COMPONENT OF VELOCITY
+!! @param[in,out] V          Y-COMPONENT OF VELOCITY
+!! @param[in]     NUMLIQ     LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
+!! @param[in]     NUMLIQ_ELM LIQUID BOUNDARY NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     IFRLIQ     NUMBER OF LIQUID BOUNDARY
+!! @param[in,out] T3_02      WORK ARRAY
+!! @param[in]     NPTFR      NUMBER OF BOUNDARY POINTS
+!! @param[in]     NETAGE     NUMBER OF PLANES - 1
+!! @param[in]     MASK       MASK
+!! @param[in,out] MESH       MESH
+!! @param[in,out] FORMUL     'FLUBOR          ' ONLY IN PRACTICE
+!! @param[in]     IELM2V     DISCRETISATION TYPE FOR 2D VERTICAL MESH
+!! @param[in,out] SVIDE      DUMMY
+!! @param[in,out] MASKBR     MASK OF DIRICHLETS SEGMENTS RESTRICTED
+!!                           TO A FEW LIQUID BOUNDARIES
+!! @param[in]     NELEB
+      SUBROUTINE DEBIMP_3D
      &(Q,UBOR,VBOR,U,V,NUMLIQ,NUMLIQ_ELM,IFRLIQ,T3_02,
      & NPTFR,NETAGE,MASK,MESH,FORMUL,IELM2V,SVIDE,MASKBR,NELEB)
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                   19/03/2014
-!***********************************************************************
-!
-!brief    IMPOSES FLUX BOUNDARY CONDITIONS,
-!+                WITH AN ASSUMPTION OF AFFINITY WITH THE
-!+                VELOCITY PROFILES AT THE ENTRANCE.
-!code
-!+      PRINCIPLE: 1) COMPUTES THE FLOW ON THE BOUNDARY COMPRISED
-!+                    BETWEEN THE BOUNDARY NODES NDEB AND NFIN.
-!+
-!+                 2) CORRECTS THE IMPOSED VELOCITY BETWEEN NDEB AND
-!+                    NFIN SO THAT THE DISCHARGE EQUALS THE DESIRED
-!+                    DISCHARGE. THIS CORRECTION IS A SIMPLE RULE OF 3
-!+                    AND THUS DOES NOT MODIFY THE VELOCITY PROFILE
-!+                    PREVIOUSLY PROVIDED OR COMPUTED.
-!+
-!+      THE RESULT IS PUT IN THE ARRAYS UBOR AND VBOR TO BE
-!+      IMPOSED TO U AND V DURING THE VARIOUS STAGES OF COMPUTATION.
-!+
-!+      IF THE DISCHARGE THROUGH A BOUNDARY IS 0, CANNOT USE THE
-!+      RULE OF 3, UBOR AND VBOR ARE THEN REPLACED BY U AND V
-!+      OBTAINED AT THE TIME STEP N.
-!+
-!+      THE CASE WHERE THE SEGMENT (NDEB,NFIN) PRESENTS A NUMBERING
-!+      DISCONTINUITY (CASE WHERE THIS SEGMENT CONTAINS THE NODE
-!+      NUMBER 1) IS TREATED.
-!
-!history  J-M HERVOUET
-!+        19/09/2011
-!+        V6P2
-!+   3D VERSION OF THE 2D DEBIMP, TO REPLACE DEBIMP3D
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        19/03/2014
-!+        V7P0
-!+   Boundary segments have now their own numbering, independent of
-!+   boundary points numbering.
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FORMUL         |---| 'FLUBOR          ' ONLY IN PRACTICE
-!| IELM2V         |-->| DISCRETISATION TYPE FOR 2D VERTICAL MESH
-!| IFRLIQ         |-->| NUMBER OF LIQUID BOUNDARY
-!| MASK           |-->| MASK
-!| MASKBR         |<->| MASK OF DIRICHLETS SEGMENTS RESTRICTED
-!|                |<->| TO A FEW LIQUID BOUNDARIES
-!| MESH           |---| MESH
-!| NETAGE         |-->| NUMBER OF PLANES - 1
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
-!| NUMLIQ_ELM     |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY ELEMENTS
-!| Q              |-->| VALUE OF PRESCRIBED FLOWRATE DU DEBIT IMPOSE
-!| SVIDE          |<->| DUMMY
-!| T3_02          |<->| WORK ARRAY
-!| U              |-->| X-COMPONENT OF VELOCITY
-!| UBOR           |<->| INLET PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
-!| V              |-->| Y-COMPONENT OF VELOCITY
-!| VBOR           |<->| INLET PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

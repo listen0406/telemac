@@ -1,49 +1,23 @@
-!                       *****************
-                        SUBROUTINE PRE2DH
-!                       *****************
-!
+!> @brief PREPARATION DES FICHIERS DES COUPES HORIZONTALES
+!!        CONVENTIONS DU LOGICIEL SELAFIN.
+!!
+!! @param[in]     X       ABSCISSES DES POINTS DU MAILLAGE CURVILIGNE
+!! @param[in]     Y       ORDONNEES DES POINTS DU MAILLAGE CURVILIGNE
+!! @param[in,out] IKLES   TABLE DE CONNECTIVITE
+!! @param[in,out] IPOBO   INDICATEUR DE LA NATURE DES POINTS
+!! @param[in]     NPOIN2  NOMBRE DE POINTS DU MAILLAGE 2D
+!! @param[in,out] NELEM2  NOMBRE D'ELEMENTS DU MAILLAGE 2D
+!! @param[in]     NC2DH   NOMBRE DE COUPES HORIZONTALES
+!! @param[in,out] NCOU    NUMERO DE CANAL - 1 DE LA PREMIERE COUPE
+!! @param[in]     TITCAS  TITRE A PORTER SUR CHAQUE COUPE
+!! @param[in,out] FFORMAT
+!! @param[in]     NVA3
+!! @param[in]     TEXTLU
+!! @param[in]     X_ORIG
+!! @param[in]     Y_ORIG
+      SUBROUTINE PRE2DH
      &(X,Y,IKLES,IPOBO,NPOIN2,NELEM2,NC2DH,NCOU,TITCAS,
      & FFORMAT,NVA3,TEXTLU,X_ORIG,Y_ORIG)
-!
-!***********************************************************************
-! POSTEL3D VERSION 5.1   01/09/99   T. DENOT (LNH) 01 30 87 74 89
-! FORTRAN90
-!***********************************************************************
-!
-!     FONCTION  : PREPARATION DES FICHIERS DES COUPES HORIZONTALES
-!                      CONVENTIONS DU LOGICIEL SELAFIN.
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! !      NOM       !MODE!                   ROLE                       !
-! !________________!____!______________________________________________!
-! !   X,Y          ! -->! COORDONNEES DU MAILLAGE CURVILIGNE           !
-! !   IKLES        ! -->! TABLE DE CONNECTIVITE                        !
-! !   IPOBO        ! -->! INDICATEUR DE LA NATURE DES POINTS           !
-! !   NPOIN2       ! -->! NOMBRE DE POINTS DU MAILLAGE 2D              !
-! !   NELEM2       ! -->! NOMBRE D'ELEMENTS DU MAILLAGE 2D             !
-! !   NC2DH        ! -->! NOMBRE DE COUPES HORIZONTALES                !
-! !   NCOU         ! -->! NUMERO DE CANAL - 1 DE LA PREMIERE COUPE     !
-! !   TITCAS       ! -->! TITRE A PORTER SUR CHAQUE COUPE              !
-! !   SORG3D       ! -->! INDICATEUR DES VARIABLES ENREGISTREES        !
-! !________________!____!______________________________________________!
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!
-! SOUS-PROGRAMME APPELE PAR : POSTEL3D
-! SOUS-PROGRAMME APPELES : ECRDEB , ECRI2
-!
-!***********************************************************************
-!
-!     - DOCUMENTATION : NOTICE SELAFIN
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!***********************************************************************
 !
       USE BIEF
       USE INTERFACE_HERMES

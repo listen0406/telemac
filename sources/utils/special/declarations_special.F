@@ -1,35 +1,6 @@
-!                   ***************************
-                    MODULE DECLARATIONS_SPECIAL
-!                   ***************************
-!
-!
-!***********************************************************************
-! SPECIAL                                             09/05/2014
-!***********************************************************************
-!
-!brief    Defining parameters that need to be created first because they
-!+        could be used by any other library.
-!
-!history  Y. AUDOUIN & J-M HERVOUET (EDF LAB, LNHE)
-!+        09/05/2014
-!+        V7P0
-!+   First version.
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!history S.E. BOURBAN (HRW)
-!+       20/09/2016
-!+       V7P2
-!+       Enabling ENDIAN and FLOAT formats of the GEOMETRY file to be
-!+       the default of all OUTPUT FILES binaries, unless the user sets
-!+       it otherwise in the CAS file. Also:
-!+       - ENDIAN is also compiler dependent
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Defining parameters that need to be created first because they
+!!        could be used by any other library.
+      MODULE DECLARATIONS_SPECIAL
 !
       IMPLICIT NONE
 !----------------------------------------------------------------------

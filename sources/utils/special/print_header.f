@@ -1,33 +1,13 @@
-!                   ***********************
-                    SUBROUTINE PRINT_HEADER
-!                   ***********************
-!
+!> @brief Print the head for a given code name
+!!
+!! @par Reference
+!! www.chris.com/ascii/
+!! SOME OF THE DRAWINGS WERE INSPIRED BY DISPLAYS ON THE ABOVE WEBSITE.
+!!
+!! @param[in]     CODE  NAME OF THE CODE FOR WHICH TO PRINT THE HEADER
+!! @param[in]     CODE1 NAME OF THE CODE IT IS COUPLED WITH
+      SUBROUTINE PRINT_HEADER
      &(CODE,CODE1)
-!
-!***********************************************************************
-! SPECIAL   V7P2
-!***********************************************************************
-!
-!brief    Print the head for a given code name
-!
-!
-!history  Y. AUDOUIN (EDF)
-!+        11/03/2016
-!+        V7P2
-!+        Creation of the file
-!
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+        11/11/2016
-!+        V7P3
-!+        Coupling TELEMAC-2D with KHIONE (ice modelling component)
-!
-!reference  www.chris.com/ascii/
-!+  SOME OF THE DRAWINGS WERE INSPIRED BY DISPLAYS ON THE ABOVE WEBSITE.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CODE           |-->| NAME OF THE CODE FOR WHICH TO PRINT THE HEADER
-!| CODE1          |-->| NAME OF THE CODE IT IS COUPLED WITH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -1,47 +1,19 @@
-!                   *****************
-                    SUBROUTINE SLOP10
-!                   *****************
-!
+!> @brief COMPUTES THE COEFFICIENT 1 / COS(ALFA)
+!!        WHERE ALFA IS THE SLOPE OF A TRIANGULAR ELEMENT.
+!!        THIS COEFFICIENT IS USED IN THE BOTTOM FRICTION
+!!        TERM.
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @param[in,out] COEF   RESULT
+!! @param[in]     XEL    ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     YEL    ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     Z      BOTTOM ELEVATIONS
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+      SUBROUTINE SLOP10
      &(COEF,XEL,YEL,Z,IKLE,NELEM,NELMAX)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE COEFFICIENT 1 / COS(ALFA)
-!+                WHERE ALFA IS THE SLOPE OF A TRIANGULAR ELEMENT.
-!+
-!+            THIS COEFFICIENT IS USED IN THE BOTTOM FRICTION
-!+                TERM.
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!history  J-M HERVOUET (LNH)
-!+        27/01/95
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COEF           |<--| RESULT
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!| Z              |-->| BOTTOM ELEVATIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -1,66 +1,26 @@
-!                   ***********************
-                    LOGICAL FUNCTION INPOLY
-!                   ***********************
-!
+!> @brief INDICATES IF A POINT WITH COORDINATES X AND Y IS
+!!        IN A POLYGON WITH GIVEN VERTICES.
+!!
+!! @verbatim
+!!    PRINCIPLE: TAKES HALF A LINE STARTING FROM THE POINT AND COUNTS THE
+!!               NUMBER OF TIMES IT INTERSECTS WITH THE POLYGON
+!!    ALSO WORKS IF THE POLYGON IS NOT CONVEX
+!!    INTERSECTIONS ARE IDENTIFIED USING THE LINES PARAMETRIC EQUATIONS :
+!!    X + A * MU = XDEP + (XARR-XDEP) * LAMBDA
+!!    Y + B * MU = YDEP + (YARR-YDEP) * LAMBDA
+!!    THE HALF-LINE IS CHARACTERISED BY THE CHOICE OF A AND B, AND THE
+!!    SIGN OF MU. THERE IS INTERSECTION IF MU > 0 AND 0 < LAMBDA < 1
+!! @endverbatim
+!!
+!! @warning THE POLYGON VERTICES MUST BE DISTINCT (NO DUPLICATE NODES)
+!!
+!! @param[in]     NSOM NUMBER OF APICES OF POLYGON
+!! @param[in]     X    ABSCISSA OF POINT
+!! @param[in]     Y    ORDINATE OF POINT
+!! @param[in]     XSOM ABSCISSAE OF POLYGON APICES
+!! @param[in]     YSOM ORDINATES OF POLYGON APICES
+      LOGICAL FUNCTION INPOLY
      &( X , Y , XSOM , YSOM , NSOM )
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    INDICATES IF A POINT WITH COORDINATES X AND Y IS
-!+                IN A POLYGON WITH GIVEN VERTICES.
-!code
-!+    PRINCIPLE: TAKES HALF A LINE STARTING FROM THE POINT AND COUNTS THE
-!+               NUMBER OF TIMES IT INTERSECTS WITH THE POLYGON
-!+
-!+    ALSO WORKS IF THE POLYGON IS NOT CONVEX
-!+
-!+    INTERSECTIONS ARE IDENTIFIED USING THE LINES PARAMETRIC EQUATIONS :
-!+
-!+
-!+    X + A * MU = XDEP + (XARR-XDEP) * LAMBDA
-!+    Y + B * MU = YDEP + (YARR-YDEP) * LAMBDA
-!+
-!+    THE HALF-LINE IS CHARACTERISED BY THE CHOICE OF A AND B, AND THE
-!+    SIGN OF MU. THERE IS INTERSECTION IF MU > 0 AND 0 < LAMBDA < 1
-!
-!warning  THE POLYGON VERTICES MUST BE DISTINCT (NO DUPLICATE NODES)
-!
-!history  E. DAVID (LHF)
-!+
-!+
-!+   ORIGINAL IDEA AND CODE
-!
-!history  J.-M. HERVOUET (LNH)
-!+        18/06/96
-!+        V5P2
-!+
-!
-!history  JEAN-PHILIPPE RENAUD (CSN BRISTOL)
-!+        27/07/99
-!+
-!+   CORRECTION FOR A SPECIAL CASE
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NSOM           |-->| NUMBER OF APICES OF POLYGON
-!| X              |-->| ABSCISSA OF POINT
-!| Y              |-->| ORDINATE OF POINT
-!| XSOM           |-->| ABSCISSAE OF POLYGON APICES
-!| YSOM           |-->| ORDINATES OF POLYGON APICES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

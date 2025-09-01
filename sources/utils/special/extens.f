@@ -1,32 +1,9 @@
-!                   ****************************************
-                    CHARACTER(LEN=11) FUNCTION EXTENS
-!                   ****************************************
+!> @brief GIVES THE EXTENSION FOR NAMING FILES IN PARALLEL
 !
+!> @param[in]     N TOTAL NUMBER OF PROCESSORS
+!> @param[in]     I RANK OF THE PROCESSOR
+      CHARACTER(LEN=11) FUNCTION EXTENS
      &(N,I)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    GIVES THE EXTENSION FOR NAMING FILES IN PARALLEL
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        11/07/2008
-!+        V5P9
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        22/11/2012
-!+        V6P3
-!+   USE BIEF removed, IIPID and IPID changed into I.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| N              |-->| TOTAL NUMBER OF PROCESSORS
-!| I              |-->| RANK OF THE PROCESSOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!     USE BIEF
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

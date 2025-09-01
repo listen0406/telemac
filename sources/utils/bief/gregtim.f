@@ -1,46 +1,16 @@
-!                           ******************
-                            SUBROUTINE GREGTIM
-!                           ******************
-!
+!> @brief COMPUTES THE GREGORIAN CALENDAR DATE
+!!        (YEAR,MONTH,DAY,HOUR,MIN,SEC)
+!!        GIVEN THE JULIAN DATE (JD) IN CENTURY
+!!
+!! @param[in]     JULTIM JULIAN DAY IN CENTURY
+!! @param[in,out] YEAR   YEAR   (-4713-..)
+!! @param[in,out] MONTH  MONTH  (1-12)
+!! @param[in,out] DAY    DAY    (1-28, 29, 30 OR 31)
+!! @param[in,out] HOUR   HOUR   (0-23) IN UNIVERSAL TIME
+!! @param[in,out] MINU
+!! @param[in,out] SEC    SECOND (0-59) IN UNIVERSAL TIME
+      SUBROUTINE GREGTIM
      &(JULTIM,YEAR,MONTH,DAY,HOUR,MINU,SEC)
-!
-!
-!***********************************************************************
-! BIEF   V6P2                                   31/08/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE GREGORIAN CALENDAR DATE
-!+        (YEAR,MONTH,DAY,HOUR,MIN,SEC)
-!+        GIVEN THE JULIAN DATE (JD) IN CENTURY
-!
-!history  C.-T. PHAM (EDF-LNHE)
-!+        31/08/2011
-!+        V6P2
-!+        FROM http://aa.usno.navy.mil/faq/docs/JD_Formula.php :
-!+        GDATE ALGORITHM
-!+        ORIGINAL ARTICLE: FLIEGEL AND VAN FLANDERN (1968),
-!+        A MACHINE ALGORITHM FOR PROCESSING CALENDAR DATES
-!+        FOR YEAR, MONTH AND DAY;
-!+        AND FROM DELTARES, INITIALLY WL, SECTOR WATERBEHEER & MILIEU
-!+        PROJET T0467 OR T1234.56, ANDRE HENDRIKS, V 1.01 (930429)
-!+        FOR HOUR,MIN,SEC
-!+
-!
-!history  U.H.Merkel
-!+        19/07/2012
-!+        V6P2
-!+        Renamed MIN -> MINU because of Problems with NAG Compiler
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DAY            |<->| DAY    (1-28, 29, 30 OR 31)
-!| HOUR           |<->| HOUR   (0-23) IN UNIVERSAL TIME
-!| JULTIM         |-->| JULIAN DAY IN CENTURY
-!| MIN            |<->| MINUTE (0-59) IN UNIVERSAL TIME
-!| MONTH          |<->| MONTH  (1-12)
-!| SEC            |<->| SECOND (0-59) IN UNIVERSAL TIME
-!| YEAR           |<->| YEAR   (-4713-..)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

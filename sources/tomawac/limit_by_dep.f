@@ -1,25 +1,12 @@
-!                   *************************
-                    SUBROUTINE LIMIT_BY_DEP
-!                   *************************
-!
+!> @brief limit spectrum by depth
+!!
+!! @param[in,out] F      DIRECTIONAL SPECTRUM
+!! @param[in,out] NF     NUMBER OF FREQUENCIES
+!! @param[in,out] NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] TAUX3  WORK TABLE
+      SUBROUTINE LIMIT_BY_DEP
      & (F   ,  NF   , NDIRE, NPOIN2, TAUX3)
-!
-!***********************************************************************
-! TOMAWAC   V7P3
-!***********************************************************************
-!
-!brief    limit spectrum by depth
-!
-!history  alexander breugem
-!+        21/11/23
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TAUX3          |<->| WORK TABLE
-!| F              |<->| DIRECTIONAL SPECTRUM
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : VARIAN, DEBUG,
      &   COEFHS, DEPTH, PROINF

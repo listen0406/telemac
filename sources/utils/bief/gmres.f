@@ -1,153 +1,110 @@
-!                   ****************
-                    SUBROUTINE GMRES
-!                   ****************
-!
+!> @brief SOLVES A LINEAR SYSTEM A X = B
+!!        USING THE GMRES (GENERALISED MINIMUM RESIDUAL) METHOD.
+!!
+!! @verbatim
+!!  ALGORITHM:
+!!        |
+!!        |   INITIALISATION
+!!        |   ---------------
+!!        |
+!!        |   R0 = B - A X0
+!!        |
+!!        |   V1 = R0 / IIR0II
+!!        |
+!!        |   K = DIMENSION OF THE KRYLOV SPACE
+!!        |
+!!        |
+!!        |
+!!        |
+!!        |   ITERATIONS
+!!        |   ----------
+!!        |
+!!        | 1) BUILDS AN ORTHONORMAL BASE (VI) OF DIMENSION K+1
+!!        |
+!!        |   I = 1,...,K
+!!        |
+!!        |       VI+1 = A * VI
+!!        |
+!!        |       J = 1,...,I
+!!        |
+!!        |       HI+1,J = ( VI+1 , VJ )   HESSENBERG MATRIX (K+1,K)
+!!        |
+!!        |       VI+1 <--- VI+1  -  HI+1,J * VJ
+!!        |
+!!        |       VI+1 = VI+1 / IIVI+1II
+!!        |
+!!        |
+!!        | 2) MULTIPLIES H BY Q  =  RK * RK-1 * ... * R1
+!!        |
+!!        |  GIVENS' ROTATION MATRIX RI :
+!!        |                                    -                     -
+!!        |                                   I ID(J-1)               I
+!!        |                                   I                       I
+!!        |                                   I        CJ  SJ         I
+!!        |                              RI = I       -SJ  CJ         I
+!!        |                                   I                       I
+!!        |                                   I              ID(K-J)  I
+!!        |                                    -                     -
+!!        |
+!!        |                         2    2
+!!        |       WITH      CJ + SJ  =  1
+!!        |
+!!        |                 CJ AND SJ SUCH THAT H BECOMES TRIANGULAR
+!!        |
+!!        |                 ID(J-1) :    IDENTITY MATRIX J-1*J-1
+!!        |
+!!        |
+!!        | 3) SOLVES THE SYSTEM H Y = Q E
+!!        |                         -      -
+!!        |       E VECTOR (NR0,0,0,0,0,0,.....)
+!!        |
+!!        |       NR0 NORM OF THE RESIDUAL
+!!        |
+!!        |
+!!        |
+!!        | 4) COMPUTES X(M+1) = X(M)  +  V * Y
+!!        |
+!!        |  V : MATRIX (3*NPOIN,K) WHICH COLUMNS ARE THE VJ
+!!        |
+!!        | 5) CHECKS THE RESIDUAL...
+!!        |
+!! @endverbatim
+!!
+!! @warning CROUT AND GSEBE PRECONDITIONING ARE TREATED HERE LIKE A
+!!          LU PRECONDITIONING. FOR CROUT IT MEANS THAT THE DIAGONAL
+!!          OF THE PRECONDITIONING MATRIX IS NOT TAKEN INTO ACCOUNT
+!!
+!! @verbatim
+!!                        PRECONDITIONING
+!!    PRECON VALUE     I                  MEANING
+!!        0 OR 1       I  NO PRECONDITIONING
+!!                     I
+!!        2            I  DIAGONAL PRECONDITIONING USING THE MATRIX
+!!                     I  DIAGONAL
+!!                     I
+!!        3            I  BLOCK-DIAGONAL PRECONDITIONING
+!!                     I
+!!        5            I  DIAGONAL PRECONDITIONING USING THE ABSOLUTE
+!!                     I  VALUE OF THE MATRIX DIAGONAL
+!!                     I
+!!        7            I  CROUT EBE PRECONDITIONING
+!!                     I
+!!       11            I  GAUSS-SEIDEL EBE PRECONDITIONING
+!!                     I
+!! @endverbatim
+!!
+!! @param[in,out] X      INITIAL VALUE, THEN SOLUTION
+!! @param[in]     A      MATRIX OF THE SYSTEM
+!! @param[in,out] B      RIGHT-HAND SIDE OF THE SYSTEM
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in,out] R0
+!! @param[in,out] V      WORK ARRAY
+!! @param[in,out] AV     WORK ARRAY
+!! @param[in,out] CFG    STRUCTURE OF SOLVER CONFIGURATION
+!! @param[in]     INFOGR IF YES, PRINT A LOG
+!! @param[in,out] AUX    MATRIX FOR PRECONDITIONING
+      SUBROUTINE GMRES
      & (X,A,B,MESH,R0,V,AV,CFG,INFOGR,AUX)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    SOLVES A LINEAR SYSTEM A X = B
-!+                USING THE GMRES (GENERALISED MINIMUM RESIDUAL) METHOD.
-!code
-!+  ALGORITHM:
-!+
-!+        |
-!+        |   INITIALISATION
-!+        |   ---------------
-!+        |
-!+        |   R0 = B - A X0
-!+        |
-!+        |   V1 = R0 / IIR0II
-!+        |
-!+        |   K = DIMENSION OF THE KRYLOV SPACE
-!+        |
-!+        |
-!+        |
-!+        |
-!+        |   ITERATIONS
-!+        |   ----------
-!+        |
-!+        | 1) BUILDS AN ORTHONORMAL BASE (VI) OF DIMENSION K+1
-!+        |
-!+        |   I = 1,...,K
-!+        |
-!+        |       VI+1 = A * VI
-!+        |
-!+        |       J = 1,...,I
-!+        |
-!+        |       HI+1,J = ( VI+1 , VJ )   HESSENBERG MATRIX (K+1,K)
-!+        |
-!+        |       VI+1 <--- VI+1  -  HI+1,J * VJ
-!+        |
-!+        |       VI+1 = VI+1 / IIVI+1II
-!+        |
-!+        |
-!+        | 2) MULTIPLIES H BY Q  =  RK * RK-1 * ... * R1
-!+        |
-!+        |  GIVENS' ROTATION MATRIX RI :
-!+        |                                    -                     -
-!+        |                                   I ID(J-1)               I
-!+        |                                   I                       I
-!+        |                                   I        CJ  SJ         I
-!+        |                              RI = I       -SJ  CJ         I
-!+        |                                   I                       I
-!+        |                                   I              ID(K-J)  I
-!+        |                                    -                     -
-!+        |
-!+        |                         2    2
-!+        |       WITH      CJ + SJ  =  1
-!+        |
-!+        |                 CJ AND SJ SUCH THAT H BECOMES TRIANGULAR
-!+        |
-!+        |                 ID(J-1) :    IDENTITY MATRIX J-1*J-1
-!+        |
-!+        |
-!+        | 3) SOLVES THE SYSTEM H Y = Q E
-!+        |                         -      -
-!+        |       E VECTOR (NR0,0,0,0,0,0,.....)
-!+        |
-!+        |       NR0 NORM OF THE RESIDUAL
-!+        |
-!+        |
-!+        |
-!+        | 4) COMPUTES X(M+1) = X(M)  +  V * Y
-!+        |
-!+        |  V : MATRIX (3*NPOIN,K) WHICH COLUMNS ARE THE VJ
-!+        |
-!+        | 5) CHECKS THE RESIDUAL...
-!+        |
-!
-!warning  CROUT AND GSEBE PRECONDITIONING ARE TREATED HERE LIKE A
-!+            LU PRECONDITIONING. FOR CROUT IT MEANS THAT THE DIAGONAL
-!+            OF THE PRECONDITIONING MATRIX IS NOT TAKEN INTO ACCOUNT
-!code
-!+-----------------------------------------------------------------------
-!+                        PRECONDITIONING
-!+-----------------------------------------------------------------------
-!+    PRECON VALUE     I                  MEANING
-!+-----------------------------------------------------------------------
-!+        0 OR 1       I  NO PRECONDITIONING
-!+                     I
-!+        2            I  DIAGONAL PRECONDITIONING USING THE MATRIX
-!+                     I  DIAGONAL
-!+                     I
-!+        3            I  BLOCK-DIAGONAL PRECONDITIONING
-!+                     I
-!+        5            I  DIAGONAL PRECONDITIONING USING THE ABSOLUTE
-!+                     I  VALUE OF THE MATRIX DIAGONAL
-!+                     I
-!+        7            I  CROUT EBE PRECONDITIONING
-!+                     I
-!+       11            I  GAUSS-SEIDEL EBE PRECONDITIONING
-!+                     I
-!+-----------------------------------------------------------------------
-!
-!history  J-M HERVOUET & C. MOULIN (LNH)
-!+        26/08/1993
-!+        FIRST IMPLEMENTATION
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        12/06/2014
-!+        V7P0
-!+   The case A=diagonal caused a crash, because in that case the Krylov
-!+   space cannot be a basis. This case is now treated since the
-!+   solution is easily found : X=A%D/B
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        23/07/2015
-!+        V7P1
-!+   Now when the algorithm fails the dimension of the Krylov space
-!+   is reduced. This is more general than the previous solution
-!+   that assumed the matrix diagonal. Various cases with diagonal
-!+   matrix also tested.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| MATRIX OF THE SYSTEM
-!| AUX            |-->| MATRIX FOR PRECONDITIONING.
-!| AV             |<->| WORK ARRAY
-!| B              |-->| RIGHT-HAND SIDE OF THE SYSTEM
-!| CFG            |-->| STRUCTURE OF SOLVER CONFIGURATION
-!| INFOGR         |-->| IF YES, PRINT A LOG.
-!| MESH           |-->| MESH STRUCTURE.
-!| R              |<->| RESIDUAL
-!| V              |<->| WORK ARRAY
-!| X              |<->| INITIAL VALUE, THEN SOLUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_GMRES => GMRES
 !

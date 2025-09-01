@@ -1,51 +1,18 @@
-!                   ***************************
-                    SUBROUTINE NOMVAR_TELEMAC3D
-!                   ***************************
-!
+!> @brief GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
+!!        FILES (IN TEXTE) AND FOR THE PREVIOUS COMPUTATION
+!!        RESULTS FILE (IN TEXTPR).
+!!
+!! @note TEXTE AND TEXTPR ARE GENERALLY THE SAME EXCEPT IF THE
+!!       PREVIOUS COMPUTATION COMES FROM ANOTHER SOFTWARE.
+!!
+!! @param[in,out] TEXT3    SEE ABOVE
+!! @param[in,out] TEXTP3   SEE ABOVE
+!! @param[in,out] MNEMO    MNEMOTECHNIC NAME
+!! @param[in]     NTRAC    NUMBER OF ACTIVE TRACERS
+!! @param[in]     MAXTRA   MAXIMUM NUMBER OF TRACERS
+!! @param[in]     NAMETRAC NAME OF TRACERS
+      SUBROUTINE NOMVAR_TELEMAC3D
      &(TEXT3,TEXTP3,MNEMO,NTRAC,MAXTRA,NAMETRAC)
-!
-!***********************************************************************
-! TELEMAC3D   V9P0
-!***********************************************************************
-!
-!brief    GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
-!+                FILES (IN TEXTE) AND FOR THE PREVIOUS COMPUTATION
-!+                RESULTS FILE (IN TEXTPR).
-!
-!note     TEXTE AND TEXTPR ARE GENERALLY THE SAME EXCEPT IF THE
-!+         PREVIOUS COMPUTATION COMES FROM ANOTHER SOFTWARE.
-!
-!history  J-M HERVOUET (LNH)
-!+        30/08/2000
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/04/2012
-!+        V6P2
-!+   New variables added
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS
-!| MNEMO          |<->| MNEMOTECHNIC NAME
-!| NAMETRAC       |-->| NAME OF TRACERS
-!| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
-!| TEXT3          |<->| SEE ABOVE
-!| TEXTP3         |<->| SEE ABOVE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC3D, ONLY: MAXVAR,MAXVA3,NVAR_T3D,ADR_TRAC
 !

@@ -1,42 +1,15 @@
-!                   *****************
-                    SUBROUTINE HPROPA
-!                   *****************
-!
+!> @brief COMPUTES PROPAGATION DEPTH, I.E. DEPTH IN DIVERGENCE TERM
+!!        OF CONTINUITY EQUATION.
+!!
+!! @param[in,out] HPROP  WATER DEPTH FOR PROPAGATION
+!! @param[in]     HN     WATER DEPTH AT TIME T(N)
+!! @param[in]     H      WATER DEPTH AT TIME T(N+1)
+!! @param[in]     PROLIN KEY-WORD "LINEARISED PROPAGATON"
+!! @param[in]     HAULIN MEAN DEPTH FOR LINEARISATION
+!! @param[in]     TETA   IMPLICITATION COEFFICIENT ON DEPTH
+!! @param[in]     NSOUSI NUMBER OF SUB-ITERATIONS
+      SUBROUTINE HPROPA
      &(HPROP ,HN,H,PROLIN,HAULIN,TETA,NSOUSI)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES PROPAGATION DEPTH, I.E. DEPTH IN DIVERGENCE TERM
-!         OF CONTINUITY EQUATION.
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/07/2007
-!+        V5P8
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| H              |<--| WATER DEPTH AT TIME T(N+1)
-!| HAULIN         |-->| MEAN DEPTH FOR LINEARISATION
-!| HN             |<--| WATER DEPTH AT TIME T(N)
-!| HPROP          |<--| WATER DEPTH FOR PROPAGATION
-!| NSOUSI         |-->| NUMBER OF SUB-ITERATIONS
-!| PROLIN         |-->| KEY-WORD "LINEARISED PROPAGATON"
-!| TETA           |-->| IMPLICITATION COEFFICIENT ON DEPTH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

@@ -1,42 +1,10 @@
-!                   *****************
-                    SUBROUTINE PTTOEL
-!                   *****************
-!
+!> @brief GOES FROM A VECTOR BY POINTS TO A VECTOR BY ELEMENTS.
+!!
+!! @param[in,out] XEL  SAME VECTOR DEFINED PER ELEMENT
+!! @param[in]     X    VECTOR DEFINED PER POINT
+!! @param[in]     MESH MESH STRUCTURE
+      SUBROUTINE PTTOEL
      &(XEL,X,MESH)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    GOES FROM A VECTOR BY POINTS TO A VECTOR BY ELEMENTS.
-!
-!history  J-M HERVOUET (LNH)
-!+        10/01/95
-!+        V5P6
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNH)
-!+        03/01/2013
-!+        V6P3
-!+    Adding 3D cases.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MESH           |-->| MESH STRUCTURE
-!| X              |-->| VECTOR DEFINED PER POINT
-!| XEL            |<--| SAME VECTOR DEFINED PER ELEMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_PTTOEL => PTTOEL
 !

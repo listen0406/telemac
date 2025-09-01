@@ -1,20 +1,13 @@
-!                   *********************************
-                    SUBROUTINE LECDON_TELEMAC3D_GAIA
-!                   *********************************
-!
+!>
+!! @param[in,out] MOTCAR          VALUES OF KEY-WORDS OF TYPE CHARACTER
+!! @param[in,out] FILE_DESC       STORES STRINGS 'SUBMIT' OF DICTIONARY
+!! @param[in]     PATH            FULL PATH TO CODE DICTIONARY
+!! @param[in]     NCAR            NUMBER OF LETTERS IN STRING PATH
+!! @param[in]     CAS_FILE
+!! @param[in]     DICO_FILE
+!! @param[in,out] LOCAL_NSUSP_TEL NUMBER OF SUSPENDED SEDIMENTS
+      SUBROUTINE LECDON_TELEMAC3D_GAIA
      &(MOTCAR,FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE,LOCAL_NSUSP_TEL)
-!
-!***********************************************************************
-! TELEMAC-3D
-!***********************************************************************
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
-!| MOTCAR         |<--| VALUES OF KEY-WORDS OF TYPE CHARACTER
-!| NCAR           |-->| NUMBER OF LETTERS IN STRING PATH
-!| PATH           |-->| FULL PATH TO CODE DICTIONARY
-!| LOCAL_NSUSP_TEL|<->| NUMBER OF SUSPENDED SEDIMENTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC

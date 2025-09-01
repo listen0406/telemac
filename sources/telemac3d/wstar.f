@@ -1,40 +1,13 @@
-!                   ****************
-                    SUBROUTINE WSTAR
-!                   ****************
-!
+!> @brief COMPUTES HW* AT EACH NODE WITH THE HELP OF HW*
+!!        AT EACH LEVEL.
+!!
+!! @param[in,out] WS     DEPTH * WSTAR GIVEN PER POINT
+!! @param[in]     HWSTAR DELTAZ * WSTAR GIVEN PER LAYER
+!! @param[in]     Z      ELEVATION OF REAL 3D MESH POINTS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+      SUBROUTINE WSTAR
      & (WS,HWSTAR,Z,NPOIN2,NPLAN)
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES HW* AT EACH NODE WITH THE HELP OF HW*
-!+                AT EACH LEVEL.
-!
-!history  J-M HERVOUET   (LNHE)
-!+        22/01/09
-!+        V5P9
-!+   VELOCITY CANCELLED IF DEPTH LESS THAN 1 CM
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HWSTAR         |-->| DELTAZ * WSTAR GIVEN PER LAYER
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| WS             |<--| DEPTH * WSTAR GIVEN PER POINT
-!| Z              |-->| ELEVATION OF REAL 3D MESH POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

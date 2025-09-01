@@ -1,29 +1,13 @@
-!                   *******************
-                    SUBROUTINE P_IREADI
-!                   *******************
-!
+!> @brief
+!!
+!! @param[out]    BUFFER BUFFER / PUFFERFELD
+!! @param[in]     NVAL   NUMBER OF VALUES TO BE TRANSMITTED
+!! @param[in]     SOURCE ORIGINE DES DONNEES
+!!                       TID OF THE SENDER / KNOTEN-ID DES SENDER
+!! @param[in]     ITAG   MESSAGE TAG
+!! @param[in,out] IREQ   NUMERO DE REQUEST POUR MPI_IRECV
+      SUBROUTINE P_IREADI
      &(BUFFER,NVAL,SOURCE,ITAG,IREQ)
-!
-!***********************************************************************
-! PARALLEL   V8P0
-!***********************************************************************
-!
-!brief
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        19/11/2013
-!+        V7P0
-!+     A mere copy of P_IREAD by Pascal Vezolles for integers. However
-!+     NBYTES changed into NVAL to avoid *4 in the calls.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BUFFER         |-->| BUFFER / PUFFERFELD
-!| IREQ           |<->| NUMERO DE REQUEST POUR MPI_IRECV
-!| ITAG           |-->| MESSAGE TAG
-!| NVAL           |-->| NUMBER OF VALUES TO BE TRANSMITTED
-!| SOURCE         |-->| ORIGINE DES DONNEES
-!|                |   | TID OF THE SENDER / KNOTEN-ID DES SENDER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL

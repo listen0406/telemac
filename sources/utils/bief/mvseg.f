@@ -1,80 +1,51 @@
-!                   ****************
-                    SUBROUTINE MVSEG
-!                   ****************
-!
+!> @brief MATRIX VECTOR PRODUCT FOR EDGE-BASED STORAGE.
+!!
+!! @verbatim
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON VECTORS X,Y AND MATRIX M.
+!!   THE RESULT IS VECTOR X.
+!!   THESE OPERATIONS ARE DIFFERENT DEPENDING ON THE DIAGONAL TYPE
+!!   AND THE TYPE OF EXTRADIAGONAL TERMS.
+!!   IMPLEMENTED OPERATIONS:
+!!      OP = 'X=AY    '  : X = AY
+!!      OP = 'X=CAY   '  : X = CAY
+!!      OP = 'X=-AY   '  : X = -AY
+!!      OP = 'X=X+AY  '  : X = X + AY
+!!      OP = 'X=X-AY  '  : X = X - AY
+!!      OP = 'X=X+CAY '  : X = X + C AY
+!!      OP = 'X=TAY   '  : X = TA Y (TRANSPOSE OF A)
+!!      OP = 'X=-TAY  '  : X = - TA Y (- TRANSPOSE OF A)
+!!      OP = 'X=X+TAY '  : X = X + TA Y
+!!      OP = 'X=X-TAY '  : X = X - TA Y
+!!      OP = 'X=X+CTAY'  : X = X + C TA Y
+!! @endverbatim
+!!
+!! @param[in]     OP      OPERATION TO BE DONE (SEE ABOVE)
+!! @param[in,out] X       RESULT IN ASSEMBLED FORM
+!! @param[in]     DA      MATRIX DIAGONAL
+!! @param[in]     TYPDIA  TYPE OF DIAGONAL:
+!!                        TYPDIA = 'Q' : ANY VALUE
+!!                        TYPDIA = 'I' : IDENTITY
+!!                        TYPDIA = '0' : ZERO
+!! @param[in]     XA1     OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA2     OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     TYPEXT  TYPE OF OFF-DIAGONAL TERMS
+!!                        TYPEXT = 'Q' : ANY VALUE
+!!                        TYPEXT = 'S' : SYMMETRIC
+!!                        TYPEXT = '0' : ZERO
+!! @param[in]     Y       VECTOR USED IN THE OPERATION
+!! @param[in]     C       A GIVEN CONSTANT
+!! @param[in]     NPOIN   NUMBER OF LINEAR POINTS
+!! @param[in]     NELEM   NUMBER OF ELEMENTS
+!! @param[in]     NSEG1   NUMBER OF SEGMENTS OF THE LINE ELEMENT
+!! @param[in]     NSEG2   NUMBER OF SEGMENTS OF THE COLUMN ELEMENT
+!! @param[in]     GLOSEG1 FIRST POINT OF SEGMENTS
+!! @param[in]     GLOSEG2 SECOND POINT OF SEGMENTS
+!! @param[in]     IELM1   TYPE OF LINE ELEMENT
+!! @param[in]     IELM2   TYPE OF COLUMN ELEMENT
+      SUBROUTINE MVSEG
      &(OP, X , DA,TYPDIA,XA1,XA2,
      & TYPEXT, Y,C,NPOIN,NELEM,NSEG1,NSEG2,GLOSEG1,GLOSEG2,IELM1,IELM2)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    MATRIX VECTOR PRODUCT FOR EDGE-BASED STORAGE.
-!code
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON VECTORS X,Y AND MATRIX M.
-!+
-!+   THE RESULT IS VECTOR X.
-!+
-!+   THESE OPERATIONS ARE DIFFERENT DEPENDING ON THE DIAGONAL TYPE
-!+   AND THE TYPE OF EXTRADIAGONAL TERMS.
-!+
-!+   IMPLEMENTED OPERATIONS:
-!+
-!+      OP = 'X=AY    '  : X = AY
-!+      OP = 'X=CAY   '  : X = CAY
-!+      OP = 'X=-AY   '  : X = -AY
-!+      OP = 'X=X+AY  '  : X = X + AY
-!+      OP = 'X=X-AY  '  : X = X - AY
-!+      OP = 'X=X+CAY '  : X = X + C AY
-!+      OP = 'X=TAY   '  : X = TA Y (TRANSPOSE OF A)
-!+      OP = 'X=-TAY  '  : X = - TA Y (- TRANSPOSE OF A)
-!+      OP = 'X=X+TAY '  : X = X + TA Y
-!+      OP = 'X=X-TAY '  : X = X - TA Y
-!+      OP = 'X=X+CTAY'  : X = X + C TA Y
-!
-!history  J-M HERVOUET (LNH)    ; F LEPEINTRE (LNH)
-!+        05/02/91
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| A GIVEN CONSTANT
-!| DA             |-->| MATRIX DIAGONAL
-!| GLOSEG1        |-->| FIRST POINT OF SEGMENTS
-!| GLOSEG2        |-->| SECOND POINT OF SEGMENTS
-!| IELM1          |-->| TYPE OF LINE ELEMENT.
-!| IELM2          |-->| TYPE OF COLUMN ELEMENT.
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF LINEAR POINTS
-!| NSEG1          |-->| NUMBER OF SEGMENTS OF THE LINE ELEMENT
-!| NSEG2          |-->| NUMBER OF SEGMENTS OF THE COLUMN ELEMENT
-!| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
-!| TYPDIA         |-->| TYPE OF DIAGONAL:
-!|                |   | TYPDIA = 'Q' : ANY VALUE
-!|                |   | TYPDIA = 'I' : IDENTITY
-!|                |   | TYPDIA = '0' : ZERO
-!| TYPEXT         |-->| TYPE OF OFF-DIAGONAL TERMS
-!|                |   | TYPEXT = 'Q' : ANY VALUE
-!|                |   | TYPEXT = 'S' : SYMMETRIC
-!|                |   | TYPEXT = '0' : ZERO
-!| X              |<->| RESULT IN ASSEMBLED FORM
-!| XA1            |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA2            |-->| OFF-DIAGONAL TERM OF MATRIX
-!| Y              |-->| VECTOR USED IN THE OPERATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF,EX_MVSEG => MVSEG
 !

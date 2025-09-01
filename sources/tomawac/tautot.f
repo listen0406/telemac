@@ -1,44 +1,31 @@
-!                   *****************
-                    SUBROUTINE TAUTOT
-!                   *****************
-!
+!> @brief COMPUTES THE TOTAL STRESS FROM THE WIND VELOCITY
+!!        UVENT AT THE ELEVATION ZVENT (IN PRINCIPLE ZVENT=10 M)
+!!        AND FROM THE WAVE STRESS TAUW.
+!!
+!! @note THEORY DEVELOPED BY JANSSEN (1989 AND 1991) AND USED
+!!       IN WAM-CYCLE 4 (SUBROUTINE STRESS OF PREPROC).
+!!
+!!       TAUT IS COMPUTED FROM UVENT AND TAUW (SOLVES THE EQUATION
+!!       IMPLICITLY USING AN ITERATIVE METHOD - NEWTON).
+!!
+!! @par References
+!! - JANSSEN P.A.E.M (1989) :
+!!   "WIND-INDUCED STRESS AND THE DRAG OF AIR FLOW
+!!   OVER SEA WAVES". JPO, VOL 19, PP 745-754.
+!! - JANSSEN P.A.E.M (1991) :
+!!   "QUASI-LINEAR THEORY OF WIND-WAVE GENERATION
+!!   APPLIED TO WAVE FORECASTING". JPO, VOL 21, PP 1631-1642.
+!!
+!! @param[in,out] TAUT   TOTAL STRESS
+!! @param[in]     UVENT  WIND SPEED AT HEIGHT ZVENT
+!! @param[in]     TAUW   STRESS DUE TO THE WAVES
+!! @param[in]     SEUIL  CONVERGENCY THRESHOLD - NEWTON METHOD
+!! @param[in,out] ITR    NOMBRE D'ITERATIONS EFFECTUES
+!! @param[in]     ITRMIN MINIMUM NUMBER OF ITERATIONS
+!! @param[in]     ITRMAX MAXIMUM NUMBER OF ITERATIONS
+      SUBROUTINE TAUTOT
      &( TAUT  , UVENT , TAUW  , SEUIL ,
      &  ITR   , ITRMIN, ITRMAX)
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   28/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE TOTAL STRESS FROM THE WIND VELOCITY
-!+                UVENT AT THE ELEVATION ZVENT (IN PRINCIPLE ZVENT=10 M)
-!+                AND FROM THE WAVE STRESS TAUW.
-!+
-!+            THEORY DEVELOPED BY JANSSEN (1989 AND 1991) AND USED
-!+                IN WAM-CYCLE 4 (SUBROUTINE STRESS OF PREPROC).
-!
-!note     TAUT IS COMPUTED FROM UVENT AND TAUW (SOLVES THE EQUATION
-!+          IMPLICITLY USING AN ITERATIVE METHOD - NEWTON).
-!
-!reference  JANSSEN P.A.E.M (1989) :
-!+                     "WIND-INDUCED STRESS AND THE DRAG OF AIR FLOW
-!+                      OVER SEA WAVES". JPO, VOL 19, PP 745-754.
-!reference JANSSEN P.A.E.M (1991) :
-!+                     "QUASI-LINEAR THEORY OF WIND-WAVE GENERATION
-!+                      APPLIED TO WAVE FORECASTING". JPO, VOL 21, PP 1631-1642.
-!
-!history  M. BENOIT (EDF/DER/LNH)
-!+        25/04/95
-!+        V1P0
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ITR            |<--| NOMBRE D'ITERATIONS EFFECTUES
-!| ITRMAX         |-->| MAXIMUM NUMBER OF ITERATIONS
-!| ITRMIN         |-->| MINIMUM NUMBER OF ITERATIONS
-!| SEUIL          |-->| CONVERGENCY THRESHOLD - NEWTON METHOD
-!| TAUT           |<--| TOTAL STRESS
-!| TAUW           |-->| STRESS DUE TO THE WAVES
-!| UVENT          |-->| WIND SPEED AT HEIGHT ZVENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, XKAPPA, ALPHA, CDRAG,
      &                ZVENT

@@ -1,32 +1,16 @@
-!                   ***********************
-                    SUBROUTINE ALGAE_DEATH
-!                   ***********************
-!
+!> @brief COMPUTES THE DISAPPEARANCE RATE OF ALGAE
+!!
+!! @param[in,out] ALD   ALGAE DEATH
+!! @param[in,out] MP    DISAPPEAANCE RATE OF ALGAL BIOMASS AT 20 DEG C
+!! @param[in]     CMOR  COEFFICIENTS OF ALGAE DEATH RATE AT 20C
+!! @param[in]     TRR   TRACER (PHYTOPLANCTOPN BIOMASS)
+!! @param[in]     TRESP RESPIRATION RATE OF ALGAL BIOMASS
+!! @param[in]     GT    EFFECT OF TEMPERATURE ON ALGAE GROWTH
+!!                      GT=T/20,  T: WATER TEMPERATURE
+!! @param[in]     TOX   COEFFICIENT OF WATER TOXICITY
+!! @param[in]     NPOIN NUMBER OF NODES
+      SUBROUTINE ALGAE_DEATH
      &(ALD,MP,CMOR,TRR,TRESP,GT,TOX,NPOIN )
-!
-!***********************************************************************
-! TELEMAC2D   V7P1
-!***********************************************************************
-!
-!brief    COMPUTES THE DISAPPEARANCE RATE OF ALGAE
-!
-!history  R. ATA (LNHE)
-!+        02/09/2015
-!+        V7P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ALD            |<--| ALGAE DEATH
-!| CMOR           |-->| COEFFICIENTS OF ALGAE DEATH RATE AT 20C
-!| RAY            |-->| EFFECT OF SUNSHINE in [0,1]
-!| GT             |-->| EFFECT OF OF TEMPERATURE ON ALGAE GROWTH
-!|                |   | GT=T/20,  T: WATER TEMPERATURE
-!| MP             |<--| DISAPPEAANCE RATE OF ALGAL BIOMASS AT 20 DEG C
-!| NPOIN          |-->| NUMBER OF NODES
-!| TOX            |-->| COEFFICIENT OF WATER TOXICITY
-!| TRR            |-->| TRACER (PHYTOPLANCTOPN BIOMASS)
-!| TRESP          |-->| RESPIRATION RATE OF ALGAL BIOMASS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_WAQTEL, EX_ALGAE_DEATH=>ALGAE_DEATH

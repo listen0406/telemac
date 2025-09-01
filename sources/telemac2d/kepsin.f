@@ -1,48 +1,21 @@
-!                   *****************
-                    SUBROUTINE KEPSIN
-!                   *****************
-!
+!> @brief INITIALISES THE BOUNDARY CONDITIONS FOR THE DIFFUSION STEP
+!!        - SOURCE TERMS OF THE K-EPSILON MODEL.
+!!
+!! @warning LIMKEP IS BUILT FROM LIUBOR (LIKBOR AND LIEBOR DO NOT EXIST)
+!!
+!! @param[in,out] LIMKEP BOUNDARY CONDITIONS FOR K AND EPSILON
+!! @param[in]     LIUBOR TYPE OF BOUNDARY CONDITIONS ON VELOCITY
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     KENT   CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!! @param[in]     KENTU  CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
+!! @param[in]     KSORT  CONVENTION FOR FREE OUTPUT
+!! @param[in]     KADH   CONVENTION FOR NO SLIP BOUNDARY CONDITION
+!! @param[in]     KLOG   CONVENTION FOR SOLID BOUNDARY
+!! @param[in]     KINC   CONVENTION FOR INCIDENT WAVE BOUNDARY CONDITION
+!! @param[in]     KNEU   CONVENTION FOR NEUMANN CONDITION
+!! @param[in]     KDIR   CONVENTION FOR DIRICHLET POINT
+      SUBROUTINE KEPSIN
      &(LIMKEP,LIUBOR,NPTFR,KENT,KENTU,KSORT,KADH,KLOG,KINC,KNEU,KDIR)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    INITIALISES THE BOUNDARY CONDITIONS FOR THE DIFFUSION STEP
-!+                - SOURCE TERMS OF THE K-EPSILON MODEL.
-!
-!warning  LIMKEP IS BUILT FROM LIUBOR (LIKBOR AND LIEBOR DO NOT EXIST)
-!
-!history  J-M HERVOUET (LNHE)
-!+        17/08/1994
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| KADH           |-->| CONVENTION FOR NO SLIP BOUNDARY CONDITION
-!| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
-!| KINC           |-->| CONVENTION FOR INCIDENT WAVE BOUNDARY CONDITION
-!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| KNEU           |-->| CONVENTION FOR NEUMANN CONDITION
-!| KSORT          |-->| CONVENTION FOR FREE OUTPUT
-!| LIMKEP         |-->| BOUNDARY CONDITIONS FOR K AND EPSILON
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

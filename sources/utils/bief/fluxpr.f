@@ -1,55 +1,22 @@
-!                   *****************
-                    SUBROUTINE FLUXPR
-!                   *****************
-!
+!> @brief COMPUTES FLUXES THROUGH CONTROL SECTIONS
+!!        AND SUMS THEM UP TO OBTAIN OSCILLATING VOLUMES.
+!!
+!! @note PRINTOUTS OF DISCHARGES THROUGH CONTROL SECTIONS ARE DONE
+!!       IN THIS ROUTINE. YOU CAN REWRITE IT TO DIVERT THESE
+!!       PRINTOUTS TO A FILE OR TO CHANGE THE FORMAT
+!!
+!! @param[in]     NSEC   NUMBER OF CONTROL SECTIONS
+!! @param[in]     CTRLSC NUMBERS OF POINTS IN THE CONTROL SECTIONS
+!! @param[in]     FLX    FLUXES THROUGH CONTROL SECTIONS
+!! @param[in]     VOLNEG CUMULATED NEGATIVE VOLUME THROUGH SECTIONS
+!! @param[in]     VOLPOS CUMULATED POSITIVE VOLUME THROUGH SECTIONS
+!! @param[in]     INFO   IF YES : INFORMATION IS PRINTED
+!! @param[in]     TPS    TIME
+!! @param[in]     NSEG   NUMBER OF SEGMENTS
+!! @param[in]     NCSIZE NUMBER OF PROCESSORS
+!! @param[in]     CUMFLO KEY-WORD: PRINTING CUMULATED FLOWRATES
+      SUBROUTINE FLUXPR
      &(NSEC,CTRLSC,FLX,VOLNEG,VOLPOS,INFO,TPS,NSEG,NCSIZE,CUMFLO)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES FLUXES THROUGH CONTROL SECTIONS
-!+                AND SUMS THEM UP TO OBTAIN OSCILLATING VOLUMES.
-!
-!note     PRINTOUTS OF DISCHARGES THROUGH CONTROL SECTIONS ARE DONE
-!+            IN THIS ROUTINE. YOU CAN REWRITE IT TO DIVERT THESE
-!+            PRINTOUTS TO A FILE OR TO CHANGE THE FORMAT
-!
-!history  J-M HERVOUET (LNH)
-!+        25/03/99
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CTRLSC         |-->| NUMBERS OF POINTS IN THE CONTROL SECTIONS
-!| CUMFLO         |-->| KEY-WORD: PRINTING CUMULATED FLOWRATES
-!| FLX            |-->| FLUXES THROUGH CONTROL SECTIONS
-!| INFO           |-->| IF YES : INFORMATION IS PRINTED
-!| NCSIZE         |-->| NUMBER OF PROCESSORS
-!| NSEC           |-->| NUMBER OF CONTROL SECTIONS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| TPS            |-->| TIME
-!| VOLNEG         |-->| CUMULATED NEGATIVE VOLUME THROUGH SECTIONS
-!| VOLPOS         |-->| CUMULATED POSITIVE VOLUME THROUGH SECTIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN

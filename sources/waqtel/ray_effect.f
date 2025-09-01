@@ -1,33 +1,20 @@
-!                   **********************
-                    SUBROUTINE RAY_EFFECT
-!                   **********************
-!
+!> @brief COMPUTES RAY EFFECT: COEFFICIENT OF SUNSHINE ON
+!!        THE GROWTH OF ALGAE
+!!
+!! @param[in]     SECCHI SECCHI DEPTH
+!! @param[in]     TRR    TRACER (CAN BE PHY: PHYTOPLAKTONIC BIOMASS)
+!! @param[in]     NPOIN  TOTAL NUMBER OF MESH NODES
+!! @param[in]     MEXT   METHOD OF RAY EXTINCTION
+!! @param[in]     I0     PARAMETER FOR THE CALIBRATION OF SMITH FORMULA
+!! @param[in]     IK     PARAMETER FOR THE CALIBRATION OF SMITH FORMULA
+!! @param[in]     KPE    COEFFICIENT OF VEGETAL TURBIDITY WITHOUT
+!!                       PHYTOPLANKTON
+!! @param[in,out] EFF    SUNSHINE EFFECT ON ALGAE GROWTH
+!! @param[in]     H      WATER DEPTH ON ALL MESH NODES
+!! @param[in,out] T1
+!! @param[in,out] T2
+      SUBROUTINE RAY_EFFECT
      &(SECCHI,TRR,NPOIN,MEXT,I0,IK,KPE,EFF,H,T1,T2)
-!
-!***********************************************************************
-! WAQTEL   V8P1
-!***********************************************************************
-!
-!brief    COMPUTES RAY EFFECT: COEFFICIENT OF SUNSHINE ON
-!                              THE GROWTH OF ALGAE
-!
-!history  R. ATA (LNHE)
-!+        02/09/2015
-!+        V7P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| EFF            |<--| SUNSHINE EFFECT ON ALGAE GROWTH
-!| H              |-->| WATER DEPTH ON ALL MESH NODES
-!| KPE            |-->| COEFFICIENT OF VEGETAL TURBIDITY WITHOUT
-!|                |   | PHYTOPLANKTON
-!| I0             |-->| PARAMETER FOR THE CALIBRATION OF SMITH FORMULA
-!| IK             |-->| PARAMETER FOR THE CALIBRATION OF SMITH FORMULA
-!| MEXT           |-->| METHOD OF RAY EXTINCTION
-!| NPOIN          |-->| TOTAL NUMBER OF MESH NODES
-!| SECCHI         |-->| SECCHI DEPTH
-!| TRR            |-->| TRACER (CAN BE PHY: PHYTOPLAKTONIC BIOMASS)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

@@ -1,37 +1,22 @@
-!                   **************
-                    SUBROUTINE LIT
-!                   **************
-!
+!> @brief READS VALUES ACCORDING TO VARIOUS STANDARDS.
+!!
+!! @warning IF THE CHARACTER STRING STD EQUALS IBM OR I3E, CALLS THE
+!!          SUBROUTINES LECIBM OR LECI3E, WHICH DEPEND ON THE TYPE
+!!          OF MACHINE USED
+!!
+!! @param[in,out] X     DOUBLE PRECISION ARRAY TO BE READ
+!! @param[in,out] W     REAL WORK ARRAY (IN CASE OF
+!!                      CONVERSION FROM SIMPLE TO DOUBLE PRECISION)
+!! @param[in,out] I     INTEGER ARRAY TO BE READ
+!! @param[in,out] C     CHARACTER STRING TO BE READ
+!! @param[in]     NVAL  NUMBER OF VALUES (INTEGER, CHARACTER, ETC.)
+!!                      TO BE READ
+!! @param[in]     TYPE  TYPE OF DATA : 'I' , 'CH' , 'R4' , 'R8'
+!! @param[in]     CANAL LOGICAL UNIT FOR READING
+!! @param[in]     STD2  INPUT STANDARD : STD , IBM OU I3E, ETC
+!! @param[in,out] ISTAT ERROR NUMBER
+      SUBROUTINE LIT
      &( X , W , I , C , NVAL , TYPE , CANAL , STD2 , ISTAT )
-!
-!***********************************************************************
-! HERMES   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    READS VALUES ACCORDING TO VARIOUS STANDARDS.
-!
-!warning  IF THE CHARACTER STRING STD EQUALS IBM OR I3E, CALLS THE
-!+            SUBROUTINES LECIBM OR LECI3E, WHICH DEPEND ON THE TYPE
-!+            OF MACHINE USED
-!
-!history  J-M HERVOUET (LNHE)
-!+        01/04/2009
-!+        V6P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X              |-->| DOUBLE PRECISION ARRAY TO BE READ
-!| W              |<--| REAL WORK ARRAY (IN CASE OF
-!|                |   | CONVERSION FROM SIMPLE TO DOUBLE PRECISION)
-!| I              |-->| INTEGER ARRAY TO BE READ
-!| C              |<--| CHARACTER STRING TO BE READ
-!| NVAL           |-->| NUMBER OF VALUES (INTEGER, CHARACTER, ETC.)
-!|                |   | TO BE READ
-!| TYPE           |-->| TYPE OF DATA : 'I' , 'CH' , 'R4' , 'R8'
-!| CANAL          |-->| LOGICAL UNIT FOR READING
-!| STD2           |-->| INPUT STANDARD : STD , IBM OU I3E, ETC.
-!| ISTAT          |<--| ERROR NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -1,23 +1,6 @@
-!                       **************************
-                        SUBROUTINE LECDON_POSTEL3D
-!                       **************************
-!
+      SUBROUTINE LECDON_POSTEL3D
      &(MOTCAR,FILE_DESC,PATH,NCAR)
 !
-!***********************************************************************
-! POSTEL3D VERSION 6.0   01/09/99   T. DENOT (LNH) 01 30 87 74 89
-! FORTRAN90
-!***********************************************************************
-!
-! SOUS-PROGRAMME APPELE PAR : HOMERE_POSTEL3D
-! SOUS-PROGRAMME APPELES : DAMOC , LIT
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!**********************************************************************
 !
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_POSTEL3D

@@ -1,22 +1,15 @@
-!                   ***********************
-                    SUBROUTINE USER_FORCING
-!                   ***********************
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Makes it possible to enforce wave conditions in order to avoid
-!!       coupling with TOMAWAC
+!> @brief Makes it possible to enforce wave conditions in order to avoid
+!!        coupling with TOMAWAC
 !!
-!!         Impose values of :
-!!         -  wave height:                     HW
-!!         -  wave period:                     TW
-!!         -  wave direction of propagation (deg wrt to Ox axis): THETAW
-!
-!>@warning  User subroutine; does nothing by default
-!
-!>@code{.f}
+!! @details
+!! Impose values of:
+!! -  wave height:                     HW
+!! -  wave period:                     TW
+!! -  wave direction of propagation (deg wrt to Ox axis): THETAW
+!!
+!! @warning User subroutine; does nothing by default
+!!
+!! @verbatim
 !!! EXAMPLE WITH NO WAVES:
 !!
 !!! AMPLITUDE = 0
@@ -25,11 +18,11 @@
 !!  CALL OS('X=C     ',X=TW,C=1.D0)
 !!! ANGLE = 0
 !!  CALL OS('X=0     ',X=THETAW)
-!>@endcode
-!>@warning  user_forcing is called at each time step in order to
+!! @endverbatim
+!!
+!! @warning user_forcing is called at each time step in order to
 !!          impose a variable forcing (tidal current, for example)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE USER_FORCING
 !
       USE BIEF
       USE DECLARATIONS_GAIA

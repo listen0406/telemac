@@ -1,7 +1,4 @@
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@brief module handling all the instance function
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
+!> @brief Handling of all TELEMAC-3D instance subroutines
       MODULE API_INSTANCE_T3D
 !
       USE API_HANDLE_ERROR
@@ -183,15 +180,13 @@
 !
       CONTAINS
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Creates a TELEMAC3D instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[out] ID Id of the new instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Creates a TELEMAC-3D instance
+      !!
+      !! @param[out]    ID   Id of the new instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE CREATE_INSTANCE_T3D(ID,IERR)
-      ! initialise instance for TELEMAC3D
+      ! initialise instance for TELEMAC-3D
         INTEGER, INTENT(OUT) :: ID
         INTEGER, INTENT(OUT) :: IERR
 !
@@ -229,25 +224,23 @@
         ENDIF
         !
         INSTANCE_LIST_T3D(ID)%MYPOSITION = NO_POSITION
-!       Link with TELEMAC3D variables
+!       Link with TELEMAC-3D variables
         CALL UPDATE_INSTANCE_T3D(ID,IERR)
 
       END SUBROUTINE CREATE_INSTANCE_T3D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Updates a TELEMAC3D instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[out] ID Id of the new instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Updates a TELEMAC-3D instance
+      !!
+      !! @param[in]     ID   Id of the new instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE UPDATE_INSTANCE_T3D(ID,IERR)
-      ! initialise instance for TELEMAC3D
+!
         INTEGER, INTENT(IN) :: ID
         INTEGER, INTENT(OUT) :: IERR
 !
         IERR = 0
-!       Link with TELEMAC3D variables
+!       Link with TELEMAC-3D variables
         INSTANCE_LIST_T3D(ID)%HBOR   => HBOR
         INSTANCE_LIST_T3D(ID)%UBOR2D  =>  UBOR2D
         INSTANCE_LIST_T3D(ID)%VBOR2D  =>  VBOR2D
@@ -402,18 +395,14 @@
         INSTANCE_LIST_T3D(ID)%NSICLA => NSICLA
         INSTANCE_LIST_T3D(ID)%NOMBLAY => NOMBLAY
         INSTANCE_LIST_T3D(ID)%PARTHENIADES => PARTHENIADES
-        ! <new_link>
 !
       END SUBROUTINE UPDATE_INSTANCE_T3D
 !
-
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Deletes a TELEMAC3D instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Deletes a TELEMAC-3D instance
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE DELETE_INSTANCE_T3D(ID,IERR)
         INTEGER, INTENT(IN) :: ID
         INTEGER, INTENT(OUT) :: IERR
@@ -425,13 +414,11 @@
         USED_INSTANCE(ID) = .FALSE.
       END SUBROUTINE DELETE_INSTANCE_T3D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Check if the id is following convention
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Check if the id is following convention
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE CHECK_INSTANCE_T3D(ID,IERR)
         INTEGER, INTENT(IN) :: ID
         INTEGER, INTENT(OUT) :: IERR
@@ -450,12 +437,10 @@
         CALL UPDATE_INSTANCE_T3D(ID,IERR)
       END SUBROUTINE CHECK_INSTANCE_T3D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Returns the error message of the instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] MESS The error message
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Returns the error message of the instance
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    MESS The error message
       SUBROUTINE GET_INSTANCE_ERROR_T3D(ID,MESS)
         INTEGER, INTENT(IN) :: ID
         CHARACTER(LEN=200), INTENT(OUT) :: MESS

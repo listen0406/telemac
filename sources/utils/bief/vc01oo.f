@@ -1,56 +1,30 @@
-!                   *****************
-                    SUBROUTINE VC01OO
-!                   *****************
-!
+!> @brief COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
+!!
+!! @verbatim
+!!                    /
+!!    VEC(I) = XMUL  /    PSI(I) * F  D(OMEGA)
+!!                  /OMEGA
+!!    PSI(I) IS A BASE OF TYPE P1 SEGMENT
+!!    F IS A VECTOR OF TYPE IELMF
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @warning THE RESULT IS IN W IN NOT ASSEMBLED FORM
+!!
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     SF     BIEF_OBJ STRUCTURE OF F
+!! @param[in]     F      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     LGSEG  LENGTH OF SEGMENTS
+!! @param[in]     IKLE1  FIRST POINT OF SEGMENTS
+!! @param[in]     IKLE2  SECOND POINT OF SEGMENTS
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+      SUBROUTINE VC01OO
      &(XMUL,SF,F,LGSEG,IKLE1,IKLE2,NBOR,NELEM,NELMAX,W1,W2)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
-!code
-!+                    /
-!+    VEC(I) = XMUL  /    PSI(I) * F  D(OMEGA)
-!+                  /OMEGA
-!+
-!+    PSI(I) IS A BASE OF TYPE P1 SEGMENT
-!+
-!+    F IS A VECTOR OF TYPE IELMF
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!warning  THE RESULT IS IN W IN NOT ASSEMBLED FORM
-!
-!history  J-M HERVOUET (LNH)    ; F LEPEINTRE (LNH)
-!+        20/03/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| IKLE1          |-->| FIRST POINT OF SEGMENTS
-!| IKLE2          |-->| SECOND POINT OF SEGMENTS
-!| LGSEG          |-->| LENGTH OF SEGMENTS
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
-!| W1             |<--| RESULT IN NON ASSEMBLED FORM
-!| W2             |<--| RESULT IN NON ASSEMBLED FORM
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VC01OO => VC01OO
 !

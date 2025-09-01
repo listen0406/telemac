@@ -1,73 +1,43 @@
-!                   *****************
-                    SUBROUTINE VC05FF
-!                   *****************
-!
+!> @brief COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
+!!
+!! @verbatim
+!!                    /         ->
+!!    VEC(I) = XMUL  /    (U,V).N  PSI(I)  D(GAMMA)
+!!                  /GAMMA
+!!    PSI(I) IS A BASE OF TYPE P1 QUADRILATERAL
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @warning THE RESULT IS IN W IN NOT ASSEMBLED FORM - REAL MESH
+!!
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     SU     BIEF_OBJ STRUCTURE OF U
+!! @param[in]     SV     BIEF_OBJ STRUCTURE OF V
+!! @param[in]     U      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     V      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     Z      ELEVATIONS OF POINTS IN THE MESH, PER POINT !!!!
+!! @param[in]     IKLE1  FIRST POINT OF QUADRILATERAL
+!! @param[in]     IKLE2  SECOND POINT OF QUADRILATERAL
+!! @param[in]     IKLE3  THIRD POINT OF QUADRILATERAL
+!! @param[in]     IKLE4  FOURTH POINT OF QUADRILATERAL
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     NELEB  NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     NELEBX MAXIMUM NUMBER OF BOUNDARY ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W3     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W4     RESULT IN NON ASSEMBLED FORM
+!! @param[in]     NELBOR ADJACENT ELEMENT NUMBER
+!! @param[in]     NULONE LOCAL NUMBERING OF BOUNDARY ELEMENT IN ADJACENT
+!!                       ELEMENT.
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+      SUBROUTINE VC05FF
      &(XMUL,SU,SV,U,V,X,Y,Z,
      & IKLE1,IKLE2,IKLE3,IKLE4,NBOR,NELEB,NELEBX,W1,W2,W3,W4,
      & NELBOR,NULONE,NELMAX)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
-!code
-!+                    /         ->
-!+    VEC(I) = XMUL  /    (U,V).N  PSI(I)  D(GAMMA)
-!+                  /GAMMA
-!+
-!+    PSI(I) IS A BASE OF TYPE P1 QUADRILATERAL
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!warning  THE RESULT IS IN W IN NOT ASSEMBLED FORM - REAL MESH
-!
-!history  J-M HERVOUET (LNH)
-!+        24/07/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        11/012013
-!+        V6P3
-!+   Last 3 arguments added, use of XEL, YEL instead of XPT,YPT.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE1          |-->| FIRST POINT OF QUADRILATERAL
-!| IKLE2          |-->| SECOND POINT OF QUADRILATERAL
-!| IKLE3          |-->| THIRD POINT OF QUADRILATERAL
-!| IKLE4          |-->| FOURTH POINT OF QUADRILATERAL
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NELBOR         |-->| ADJACENT ELEMENT NUMBER
-!| NELEB          |-->| NUMBER OF BOUNDARY ELEMENTS
-!| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NULONE         |-->| LOCAL NUMBERING OF BOUNDARY ELEMENT IN ADJACENT
-!|                |   | ELEMENT.
-!| SU             |-->| BIEF_OBJ STRUCTURE OF U
-!| SV             |-->| BIEF_OBJ STRUCTURE OF V
-!| U              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| V              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| W1             |<--| RESULT IN NON ASSEMBLED FORM
-!| W2             |<--| RESULT IN NON ASSEMBLED FORM
-!| W3             |<--| RESULT IN NON ASSEMBLED FORM
-!| W4             |<--| RESULT IN NON ASSEMBLED FORM
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!| Z              |-->| ELEVATIONS OF POINTS IN THE MESH, PER POINT !!!!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VC05FF => VC05FF
 !

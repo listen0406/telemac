@@ -1,71 +1,21 @@
-!                   *****************
-                    SUBROUTINE CONW4D
-!                   *****************
-!
+!> @brief COMPUTES THE ADVECTION FIELD.
+!!
+!! @warning IN THIS CASE THE X AXIS IS VERTICAL ORIENTED UPWARDS AND
+!!          THE Y AXIS IS HORIZONTAL ORIENTED TOWARDS THE RIGHT;
+!!          TETA IS THE DIRECTION WRT NORTH, CLOCKWISE
+!!
+!! @param[in,out] CX     ADVECTION FIELD ALONG X(OR PHI)
+!! @param[in,out] CY     ADVECTION FIELD ALONG Y(OR LAMBDA)
+!! @param[in,out] CT     ADVECTION FIELD ALONG TETA
+!! @param[in,out] CF     ADVECTION FIELD ALONG FREQUENCY
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     CG     DISCRETIZED GROUP VELOCITY
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     JF     INDEX OF THE FREQUENCY
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+      SUBROUTINE CONW4D
      &(CX,CY,CT,CF,XK,CG, NPOIN2,NDIRE,JF,NF)
-!
-!***********************************************************************
-! TOMAWAC   V7P1
-!***********************************************************************
-!
-!brief    COMPUTES THE ADVECTION FIELD.
-!
-!warning  IN THIS CASE THE X AXIS IS VERTICAL ORIENTED UPWARDS AND
-!+            THE Y AXIS IS HORIZONTAL ORIENTED TOWARDS THE RIGHT;
-!+            TETA IS THE DIRECTION WRT NORTH, CLOCKWISE
-!
-!history  F MARCOS (LNH)
-!+        01/02/95
-!+        V1P0
-!+
-!history  J-M HERVOUET (EDF-LNHE)
-!+        27/11/2012
-!+        V6P3
-!+   Optimisation (loops on NPOIN2 and NDIRE swapped to get smaller
-!+   strides, work array TRA01 differently used, etc.)
-!
-!history  J-M HERVOUET (EDF-LNHE)
-!+        08/01/2014
-!+        V7P0
-!+   Was always called with COURAN=.TRUE., with heavy tests on this
-!+   variable. COURAN now considered=.TRUE. and suppressed.
-!
-!history  J-M HERVOUET (EDF-LNHE)
-!+        16/11/2015
-!+        V7P1
-!+   DZHDT always included in formulas, even if depth not varying. This
-!+   assumes that DZHDT is duly set to 0 in such cases. Testing MAREE
-!+   was a bug since it is true only with depth given in a file...
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CG             |-->| DISCRETIZED GROUP VELOCITY
-!| COSF           |-->| COSINE OF THE LATITUDES OF THE POINTS 2D
-!| COSTET         |-->| COSINE OF TETA ANGLE
-!| CT             |<--| ADVECTION FIELD ALONG TETA
-!| CX             |<--| ADVECTION FIELD ALONG X(OR PHI)
-!| CY             |<--| ADVECTION FIELD ALONG Y(OR LAMBDA)
-!| CF             |<--| ADVECTION FIELD ALONG FREQUENCY
-!| DEPTH          |-->| WATER DEPTH
-!| DVY            |-->| DERIVATIVE OF CURRENT SPEED DU/DX
-!| DVX            |-->| DERIVATIVE OF CURRENT SPEED DU/DY
-!| DUY            |-->| DERIVATIVE OF CURRENT SPEED DV/DX
-!| DUX            |-->| DERIVATIVE OF CURRENT SPEED DV/DY
-!| DZHDT          |-->| WATER DEPTH DERIVATIVE WITH RESPECT TO T
-!| DZY            |-->| SEA BOTTOM SLOPE ALONG X
-!| DZX            |-->| SEA BOTTOM SLOPE ALONG Y
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| JF             |-->| INDEX OF THE FREQUENCY
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
-!| SINTET         |-->| SINE OF TETA ANGLE
-!| SPHE           |-->| LOGICAL INDICATING SPHERICAL COORD ASSUMPTION
-!| TGF            |-->| TANGENT OF THE LATITUDES OF THE POINTS 2D
-!| U              |-->| CURRENT SPEED ALONG X
-!| V              |-->| CURRENT SPEED ALONG Y
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,USDPI,SR,RADDEG,GRAVIT,
      &PROINF, SPHE, COSF,TGF,DEPTH,DZHDT,DZY,DZX,FREQ,COSTET,SINTET,

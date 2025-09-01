@@ -1,56 +1,36 @@
-!                       *****************
-                        SUBROUTINE QNLIN2
-!                       *****************
-!
+!> @brief COMPUTES THE CONTRIBUTION OF THE NON-LINEAR INTERACTIONS
+!!        SOURCE TERM (FREQUENCY QUADRUPLETS) USING THE MDIA METHOD
+!!        ("MULTIPLE DISCRETE INTERACTION APPROXIMATION")
+!!        PROPOSED BY TOLMAN (2004)
+!!
+!! @note PROCEDURE SPECIFIC TO THE CASE WHERE THE FREQUENCIES
+!!       FOLLOW A GEOMETRICAL PROGRESSION AND THE DIRECTIONS
+!!       ARE EVENLY DISTRIBUTED OVER [0;2.PI].
+!!
+!!       THIS SUBROUTINE USES THE OUTPUT FROM 'PRENL2' TO OPTIMISE
+!!       THE COMPUTATIONS FOR MDIA.
+!!
+!! @par Reference
+!! TOLMAN H.L. (2004):
+!! "INVERSE MODELING OF DISCRETE INTERACTION APPROXIMATIONS
+!!  FOR NONLINEAR INTERACTIONS IN WIND WAVES". OCEAN
+!!  MODELLING, 6, 405-422
+!!
+!! @param[in,out] TSTOT  TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in,out] TSDER  DERIVED PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in]     IANGNL ANGULAR INDICES TABLE
+!! @param[in]     COEFNL COEFFICIENTS USED FOR DIA METHOD
+!! @param[in,out] NF     NUMBER OF FREQUENCIES
+!! @param[in,out] NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     F      DIRECTIONAL SPECTRUM
+!! @param[in]     XKMOY  AVERAGE WAVE NUMBER
+!! @param[in,out] TAUX1  WORK TABLE
+!! @param[in,out] DFINI  WORK TABLE
+!! @param[in]     XCOEF  COEFFICIENT FOR MDIA METHOD
+      SUBROUTINE QNLIN2
      &( TSTOT , TSDER , IANGNL, COEFNL, NF    , NDIRE ,
      &  NPOIN2, F     , XKMOY , TAUX1 , DFINI , XCOEF )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   24/06/2011
-!***********************************************************************
-!
-!brief   COMPUTES THE CONTRIBUTION OF THE NON-LINEAR INTERACTIONS
-!+             SOURCE TERM (FREQUENCY QUADRUPLETS) USING THE MDIA METHOD
-!+             ("MULTIPLE DISCRETE INTERACTION APPROXIMATION")
-!+             PROPOSED BY TOLMAN (2004)
-!
-!+            PROCEDURE SPECIFIC TO THE CASE WHERE THE FREQUENCIES
-!+                FOLLOW A GEOMETRICAL PROGRESSION AND THE DIRECTIONS
-!+                ARE EVENLY DISTRIBUTED OVER [0;2.PI].
-!
-!note     THIS SUBROUTINE USES THE OUTPUT FROM 'PRENL2' TO OPTIMISE
-!+          THE COMPUTATIONS FOR MDIA.
-!
-!reference   TOLMAN H.L. (2004):
-!+             "INVERSE MODELING OF DISCRETE INTERACTION APPROXIMATIONS
-!+             FOR NONLINEAR INTERACTIONS IN WIND WAVES". OCEAN
-!+             MODELLING, 6, 405-422
-!
-!history  E. GAGNAIRE-RENOU
-!+        04/2011
-!+        V6P1
-!+   CREATED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COEFNL         |-->| COEFFICIENTS USED FOR DIA METHOD
-!| DEPTH          |-->| WATER DEPTH
-!| DFINI          |<->| WORK TABLE
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| F1             |-->| FIRST DISCRETIZED FREQUENCY
-!| IANGNL         |-->| ANGULAR INDICES TABLE
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
-!| RAISF          |-->| FREQUENTIAL RATIO
-!| TAUX1          |<->| WORK TABLE
-!| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
-!| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| XCOEF          |-->| COEFFICIENT FOR MDIA METHOD
-!| XKMOY          |-->| AVERAGE WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!                                                                     !
-!  APPELS :    - PROGRAMME(S) APPELANT  :  SEMIMP                     !
-!  ********    - PROGRAMME(S) APPELE(S) :  CQUEUE                     !
 !
       USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, DEPTH, PROINF,
      &     F1  , RAISF

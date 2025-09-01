@@ -1,30 +1,12 @@
-!                   ***************
-                    SUBROUTINE IMPR
-!                   ***************
-!
+!> @brief WRITES OUT TO THE LISTING.
+!!
+!! @param[in]     LISPRD PERIOD FOR LISTING PRINTOUTS
+!! @param[in]     LT     NUMBER OF THE TIME STEP CURRENTLY SOLVED
+!! @param[in]     AT     COMPUTATION TIME
+!! @param[in]     ISITS  NUMBER OF ITERATIONS FOR THE SOURCE TERMS
+!! @param[in]     ICOD   CODE FOR OUTPUTS
+      SUBROUTINE IMPR
      &(LISPRD,LT,AT,ISITS,ICOD)
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   20/06/2011
-!***********************************************************************
-!
-!brief    WRITES OUT TO THE LISTING.
-!
-!history  F.MARCOS (LNH)
-!+        01/02/95
-!+
-!history  JMH
-!+        08/06/2010
-!+        V6P0
-!+   PRINT REPLACED BY WRITE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| COMPUTATION TIME
-!| ICOD           |-->| CODE FOR OUTPUTS
-!| ISITS          |-->| NUMBER OF ITERATIONS FOR THE SOURCE TERMS
-!| LISPRD         |-->| PERIOD FOR LISTING PRINTOUTS
-!| LT             |-->| NUMBER OF THE TIME STEP CURRENTLY SOLVED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_IMPR => IMPR

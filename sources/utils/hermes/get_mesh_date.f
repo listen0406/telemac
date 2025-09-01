@@ -1,26 +1,11 @@
-!                   ************************
-                    SUBROUTINE GET_MESH_DATE
-!                   ************************
-!
+!> @brief Returns the date of the mesh file
+!!
+!! @param[in]     FFORMAT FORMAT OF THE FILE
+!! @param[in]     FID     FILE DESCRIPTOR
+!! @param[in,out] DATE    THE DATE
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_MESH_DATE
      &(FFORMAT,FID,DATE,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the date of the mesh file
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| DATE           |<->| THE DATE
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

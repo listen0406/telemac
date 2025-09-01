@@ -1,31 +1,16 @@
-!                   *************************
-                    SUBROUTINE GET_DATA_VALUE
-!                   *************************
-!
+!> @brief Returns The value for each point of a given variable
+!!        for a given time step
+!!
+!! @param[in]     FFORMAT   FORMAT OF THE FILE
+!! @param[in]     FID
+!! @param[in]     RECORD    TIME STEP TO READ IN THE FILE
+!! @param[in]     VAR_NAME  VARIABLE FOR WHICH WE NEED THE VALUE
+!! @param[in,out] RES_VALUE VALUE FOR EACH POINT AT TIME STEP RECORD
+!!                          FOR THE VARIABLE VAR_NAME
+!! @param[in]     N         SIZE OF RES_VALUE
+!! @param[out]    IERR      0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_DATA_VALUE
      &(FFORMAT,FID,RECORD,VAR_NAME,RES_VALUE,N,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns The value for each point of a given variable
-!+        for a given time step
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| RECORD         |-->| TIME STEP TO READ IN THE FILE
-!| VAR_NAME       |-->| VARIABLE FOR WHICH WE NEED THE VALUE
-!| RES_VALUE      |<->| VALUE FOR EACH POINT AT TIME STEP RECORD
-!|                |   | FOR THE VARIABLE VAR_NAME
-!| N              |-->| SIZE OF RES_VALUE
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

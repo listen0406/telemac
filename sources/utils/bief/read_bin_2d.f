@@ -1,22 +1,16 @@
-!                    *************************
-                      SUBROUTINE READ_BIN_2D
-!                    *************************
-!
+!> @brief READS AND INTERPOLATES VALUES FROM A BINARY
+!!        FILE ON THE WHOLE 2D MESH.
+!!
+!! @param[in,out] Q       ARRAY WHERE THE VARIABLE IS STORED
+!! @param[in]     VARNAME
+!! @param[in]     AT      TIME IN SECONDS
+!! @param[in]     NFIC    LOGICAL UNIT OF FILE
+!! @param[in]     FFORMAT
+!! @param[in]     NPOIN
+!! @param[out]    FOUND   IF FALSE: VARIABLE NOT FOUND
+!! @param[in]     OFFSET
+      SUBROUTINE READ_BIN_2D
      &( Q ,VARNAME,AT,NFIC,FFORMAT,NPOIN,FOUND,OFFSET)
-!
-!***********************************************************************
-! BIEF   V7P2                                       01/09/2016
-!***********************************************************************
-!
-!brief    READS AND INTERPOLATES VALUES FROM A BINARY
-!+        FILE ON THE WHOLE 2D MESH.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME IN SECONDS
-!| NFIC           |-->| LOGICAL UNIT OF FILE
-!| Q              |<--| ARRAY WHERE THE VARIABLE IS STORED
-!| FOUND          |<--| IF FALSE: VARIABLE NOT FOUND
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_READ_BIN_2D => READ_BIN_2D
       USE INTERFACE_HERMES

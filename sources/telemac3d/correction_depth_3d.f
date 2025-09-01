@@ -1,54 +1,9 @@
-!                   ******************************
-                    SUBROUTINE CORRECTION_DEPTH_3D
-!                   ******************************
-!
+!> @brief APPLIES VARIOUS TECHNIQUES TO TREAT NEGATIVE DEPTHS.
+!!
+!! @param[in]     GLOSEG FIRST AND SECOND POINT OF SEGMENTS
+!! @param[in]     DIMGLO FIRST DIMENSION OF GLOSEG
+      SUBROUTINE CORRECTION_DEPTH_3D
      &(GLOSEG,DIMGLO)
-!
-!***********************************************************************
-! TELEMAC3D   V7P2
-!***********************************************************************
-!
-!brief    APPLIES VARIOUS TECHNIQUES TO TREAT NEGATIVE DEPTHS.
-!
-!history  J.M. HERVOUET (LNHE)
-!+        28/07/2009
-!+        V6P0
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J.M. HERVOUET (LNHE)
-!+        26/08/2011
-!+        V6P2
-!+   Call to FLUX_EF_VF_3D changed
-!
-!history  J.M. HERVOUET (LNHE)
-!+        23/02/2016
-!+        V7P2
-!+   Adapting to new treatment of negative depths = 3, necessary for
-!+   scheme ERIA=15.
-!
-!history  J.M. HERVOUET (LNHE)
-!+        15/09/2016
-!+        V7P2
-!+   Adding dummy RAIN and PLUIE to call of positive_depths.
-!+   Retrieving SMH without rain in the case of rain.
-!+   Updating array PLUIE when there is a imitation of evaporation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
-!| GLOSEG         |-->| FIRST AND SECOND POINT OF SEGMENTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D,

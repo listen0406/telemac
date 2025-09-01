@@ -1,30 +1,14 @@
-!                   ***************************
-                    SUBROUTINE FRICTION_HUTHOFF
-!                   ***************************
-!
+!> @brief COMPUTES FRICTION COEFFICIENT FOR SUBMERGED AND NON-SUBMERGED
+!!        VEGETATION FROM PARAMETERS WITH HUTHOFF ET AL. (2007) APPROACH
+!!
+!! @param[in]     HA   WATER DEPTH
+!! @param[in]     CD   BULK DRAG COEFFICIENT FOR VEGETATION
+!! @param[in]     MD   VEGETATION DENSITY * VEGETATION DIAMETER
+!! @param[in]     HVEG HEIGHT OF VEGETATION
+!! @param[in]     SP   SPACING BETWEEN VEGETATION
+!! @param[out]    CP   VEGETATION FRICTION COEFFICIENT
+      SUBROUTINE FRICTION_HUTHOFF
      &(HA,CD,MD,HVEG,SP,CP)
-!
-!***********************************************************************
-! TELEMAC2D   V8P4
-!***********************************************************************
-!
-!brief    COMPUTES FRICTION COEFFICIENT FOR SUBMERGED AND NON-SUBMERGED
-!+        VEGETATION FROM PARAMETERS WITH HUTHOFF ET AL. (2007) APPROACH
-!
-!history  FREDERIK FOLKE (BAW)
-!+        07/11/2019
-!+        V8P2
-!+
-!+   The algorithm was developed by Huthoff
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CD             |-->| BULK DRAG COEFFICIENT FOR VEGETATION
-!| CP             |<--| VEGETATION FRICTION COEFFICIENT
-!| HA             |-->| WATER DEPTH
-!| HVEG           |-->| HEIGHT OF VEGETATION
-!| MD             |-->| VEGETATION DENSITY * VEGETATION DIAMETER
-!| SP             |-->| SPACING BETWEEN VEGETATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FRICTION_HUTHOFF => FRICTION_HUTHOFF
       IMPLICIT NONE

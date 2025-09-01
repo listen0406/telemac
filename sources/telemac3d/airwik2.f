@@ -1,89 +1,55 @@
-!                   ******************
-                    SUBROUTINE AIRWIK2
-!                   ******************
-!
+!> @brief ENSURES THE CONDITION U . N = 0  (U AND N ARE VECTORS).
+!!        (FOR A LATERAL SOLID BOUNDARY, DUPLICATES THE NORMAL
+!!        COMPONENT OF THE VELOCITY, COMPUTED BY TELEMAC, ON THE VERTICAL).
+!!        ALSO ENSURES THE DIRICHLET CONDITIONS.
+!!
+!! @param[in]     LIHBOR    TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in]     UBORF     PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
+!!                          AT THE BOTTOM
+!! @param[in]     VBORF     PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
+!!                          AT THE BOTTOM
+!! @param[in]     WBORF     PRESCRIBED BOUNDARY CONDITION ON VELOCITY W
+!!                          AT THE BOTTOM
+!! @param[in]     LIUBOF    TYPE OF BOUNDARY CONDITIONS ON U AT THE BOTTOM
+!! @param[in]     LIVBOF    TYPE OF BOUNDARY CONDITIONS ON W AT THE BOTTOM
+!! @param[in]     LIWBOF
+!! @param[in]     UBORL     PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
+!!                          ON LATERAL WALLS
+!! @param[in]     VBORL     PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
+!!                          ON LATERAL WALLS
+!! @param[in]     WBORL     PRESCRIBED BOUNDARY CONDITION ON VELOCITY W
+!!                          ON LATERAL WALLS
+!! @param[in]     LIUBOL    TYPE OF BOUNDARY CONDITIONS ON U ON LATERAL WALLS
+!! @param[in]     LIVBOL    TYPE OF BOUNDARY CONDITIONS ON W ON LATERAL WALLS
+!! @param[in]     LIWBOL
+!! @param[in]     UBORS     PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
+!!                          AT THE SURFACE
+!! @param[in]     VBORS     PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
+!!                          AT THE SURFACE
+!! @param[in]     WBORS     PRESCRIBED BOUNDARY CONDITION ON VELOCITY W
+!!                          AT THE SURFACE
+!! @param[in]     LIUBOS    TYPE OF BOUNDARY CONDITIONS ON U AT THE SURFACE
+!! @param[in]     LIVBOS    TYPE OF BOUNDARY CONDITIONS ON W AT THE SURFACE
+!! @param[in]     LIWBOS
+!! @param[in,out] U         X COMPONENT OF VELOCITY
+!! @param[in,out] V         Y COMPONENT OF VELOCITY
+!! @param[in,out] W         Z COMPONENT OF VELOCITY
+!! @param[in]     XNEBOR    X COMPONENT OF NORMAL VECTOR FOR BOUNDARY POINTS
+!! @param[in]     YNEBOR    Y COMPONENT OF NORMAL VECTOR FOR BOUNDARY POINTS
+!! @param[in]     NBOR      GLOBAL NUMBER OF BOUNDARY POINTS IN 2D
+!! @param[in]     NPTFR     NUMBER OF BOUNDARY POINTS IN 2D
+!! @param[in,out] NPLAN     NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     NPOIN2    NUMBER OF POINTS IN 2D
+!! @param[in]     KENT      CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!! @param[in]     KADH      CONVENTION FOR NO SLIP BOUNDARY CONDITION
+!! @param[in]     KLOG      CONVENTION FOR SOLID BOUNDARY
+!! @param[in]     KDEB      CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
+!! @param[in]     VELPROLAT PROJECTION OF VELOCITY ON LATERAL SOLID BOUNDARIES
+      SUBROUTINE AIRWIK2
      &(LIHBOR,UBORF,VBORF,WBORF,LIUBOF,LIVBOF,LIWBOF,UBORL,VBORL,WBORL,
      & LIUBOL,LIVBOL,LIWBOL,
      & UBORS,VBORS,WBORS,LIUBOS,LIVBOS,LIWBOS,U,V,W,XNEBOR,YNEBOR,NBOR,
      & NPTFR,NPLAN,NPOIN2,KENT,KADH,KLOG,KDEB,VELPROLAT)
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    ENSURES THE CONDITION U . N = 0  (U AND N ARE VECTORS).
-!+
-!+           (FOR A LATERAL SOLID BOUNDARY, DUPLICATES THE NORMAL
-!+                COMPONENT OF THE VELOCITY, COMPUTED BY TELEMAC, ON THE VERTICAL).
-!+
-!+            ALSO ENSURES THE DIRICHLET CONDITIONS.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+        V1P2
-!+   FORTRAN95 VERSION
-!
-!history  JM HERVOUET (LNHE)
-!+        29/02/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| KADH           |-->| CONVENTION FOR NO SLIP BOUNDARY CONDITION
-!| KDEB           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LIUBOF         |-->| TYPE OF BOUNDARY CONDITIONS ON U AT THE BOTTOM
-!| LIUBOL         |-->| TYPE OF BOUNDARY CONDITIONS ON U ON LATERAL WALLS
-!| LIUBOS         |-->| TYPE OF BOUNDARY CONDITIONS ON U AT THE SURFACE
-!| LIVBOF         |-->| TYPE OF BOUNDARY CONDITIONS ON V AT THE BOTTOM
-!| LIVBOL         |-->| TYPE OF BOUNDARY CONDITIONS ON V ON LATERAL WALLS
-!| LIVBOS         |-->| TYPE OF BOUNDARY CONDITIONS ON V AT THE SURFACE
-!| LIVBOF         |-->| TYPE OF BOUNDARY CONDITIONS ON W AT THE BOTTOM
-!| LIVBOL         |-->| TYPE OF BOUNDARY CONDITIONS ON W ON LATERAL WALLS
-!| LIVBOS         |-->| TYPE OF BOUNDARY CONDITIONS ON W AT THE SURFACE
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS IN 2D
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS IN 2D
-!| U              |<->| X COMPONENT OF VELOCITY
-!| UBORF          |-->| PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
-!|                |   | AT THE BOTTOM
-!| UBORL          |-->| PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
-!|                |   | ON LATERAL WALLS
-!| UBORS          |-->| PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
-!|                |   | AT THE SURFACE
-!| V              |<->| Y COMPONENT OF VELOCITY
-!| VBORF          |-->| PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!|                |   | AT THE BOTTOM
-!| VBORL          |-->| PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!|                |   | ON LATERAL WALLS
-!| VBORS          |-->| PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!|                |   | AT THE SURFACE
-!| VELPROLAT      |-->| PROJECTION OF VELOCITY ON LATERAL SOLID BOUNDARIES
-!| W              |<->| Z COMPONENT OF VELOCITY
-!| WBORF          |-->| PRESCRIBED BOUNDARY CONDITION ON VELOCITY W
-!|                |   | AT THE BOTTOM
-!| WBORL          |-->| PRESCRIBED BOUNDARY CONDITION ON VELOCITY W
-!|                |   | ON LATERAL WALLS
-!| WBORS          |-->| PRESCRIBED BOUNDARY CONDITION ON VELOCITY W
-!|                |   | AT THE SURFACE
-!| XNEBOR         |-->| X COMPONENT OF NORMAL VECTOR FOR BOUNDARY POINTS
-!| YNEBOR         |-->| Y COMPONENT OF NORMAL VECTOR FOR BOUNDARY POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

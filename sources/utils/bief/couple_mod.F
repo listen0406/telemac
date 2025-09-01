@@ -1,13 +1,4 @@
       MODULE COUPLE_MOD
-!******************************************************************
-! THAT MODULE CONTAINS THE SUBROUTINES NEEDED TO EXCHANGE VALUES OF VARIABLE
-! BETWEEN TWO MODULES (TILL NOW TELEMAC2D AND TOMAWAC) WHEN THEY DEAL
-! WITH DIFFERENT MESH.
-! ASSUMPTIONS:
-! SAME NUMBER OF PROCESSES ON BOTH COUPLED MODELS
-!
-!AUTHOR: ALEXANDER BRUEGEM, IMDC
-!******************************************************************
 
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -87,17 +78,11 @@
      &    SEND_COUPLE, RECEIVE_COUPLE, END_COUPLE, DO_COUPLE
 
       CONTAINS
-
-!                   **********************
-                    SUBROUTINE INIT_COUPLE
-!                   **********************
+!
+!> @brief CONSTRUCTOR FOR COUPLING ROUTINE
+      SUBROUTINE INIT_COUPLE
      &()
 !
-!***********************************************************************
-!BRIEF    CONSTRUCTOR FOR COUPLING ROUTINE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -122,25 +107,17 @@
 !
       RETURN
       END SUBROUTINE
-
-!                   **********************
-                    SUBROUTINE  ADD_SENDER
-!                   **********************
+!
+!
+!> @brief
+!!
+!! @note SENDER MUST BE ADDED BEFORE RECIEVER IS ADDED
+!!
+!! @param[in]     MESH_SEND MESH (LOCAL) OF THE SENDER
+!! @param[in]     CID       ID OF THE COUPLING (STARTS AT 1)
+      SUBROUTINE ADD_SENDER
      &(MESH_SEND,CID)
 !
-!***********************************************************************
-!
-!BRIEF    .
-!
-!NOTE: SENDER MUST BE ADDED BEFORE RECIEVER IS ADDED
-!
-
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CID          |-->| ID OF THE COUPLING (STARTS AT 1)
-!| MESH_SEND    |-->| MESH (LOCAL) OF THE SENDER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -224,30 +201,20 @@
 
       RETURN
       END SUBROUTINE
-
-!-----------------------------------------------------------------------
 !
-!                   ***********************
-                    SUBROUTINE READ_RECV
-!                   ***********************
+!
+!> @brief READS THE VARIABLE(S) IN THE SELAFIN CONTAINING THE MAPPING
+!!        BETWEEN TWO COUPLED MODELS
+!!
+!! @param[in]     FILE_RECV FILE WITH INFORMATION FROM WHERE TO RECEIVE DATA
+!! @param[in]     RECV_VAR  NAME OF VARIABLE  WHICH CONTAINS THE NODE NR OF THE SENDER
+!! @param[in]     CID       ID OF THE COUPLING (STARTS AT 1)
+!! @param[in]     NPOIN     NUMBER OF 2D MESH POINTS
+!! @param[in]     SEND_NODE ARRAY OF NODES SEND
+!! @param[in,out] NPP       MAXIMUM NUMBER OF NODES USED IN DETERMINATION OF A NODE
+      SUBROUTINE READ_RECV
      &        (FILE_RECV,RECV_VAR,CID,NPOIN,SEND_NODE,NPP)
 !
-!***********************************************************************
-!
-!BRIEF    READS THE VARIABLE(S) IN THE SELAFIN CONTAINING THE MAPPING
-!         BETWEEN TWO COUPLED MODELS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] FILE_RECV    FILE WITH INFORMATION FROM WHERE TO RECEIVE DATA
-!>@param[in] RECV_VAR     NAME OF VARIABLE  WHICH CONTAINS THE NODE NR OF THE SENDER
-!>@param[in] CID          ID OF THE COUPLING (STARTS AT 1)
-!>@param[in] NPOIN        NUMBER OF 2D MESH POINTS
-!>@param[in] SEND_NODE    ARRAY OF NODES SEND
-!>@param[in] NPP          MAXIMUM NUMBER OF NODES USED IN DETERMINATION OF A NODE
-
-
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -373,22 +340,16 @@
       RETURN
       END SUBROUTINE
 !
-!-----------------------------------------------------------------------
 !
-!                   ***********************
-                    SUBROUTINE ADD_RECEIVER
-!                   ***********************
+!>
+!! @param[in]     MESH_RECV MESH (LOCAL) OF THE RECEIVER
+!! @param[in]     FILE_RECV FILE WITH INFORMATION FROM WHERE TO RECEIVE DATA
+!! @param[in]     RECV_VAR  NAME OF VARIABLE  WHICH CONTAINS THE NODE NR OF THE SENDER
+!! @param[in]     CID       ID OF THE COUPLING (STARTS AT 1)
+!! @param[in]     NUMVAR    THE NUMBER OF VARIABLES TO BE EXCHANGED
+      SUBROUTINE ADD_RECEIVER
      &         (MESH_RECV,FILE_RECV,RECV_VAR,CID,NUMVAR)
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MESH_RECV         |-->| MESH (LOCAL) OF THE RECEIVER
-!| FILE_RECV         |-->| FILE WITH INFORMATION FROM WHERE TO RECEIVE DATA
-!| RECV_VAR          |-->| NAME OF VARIABLE  WHICH CONTAINS THE NODE NR OF THE SENDER
-!| CID               |-->| ID OF THE COUPLING (STARTS AT 1)
-!| NUMVAR            |-->| THE NUMBER OF VARIABLES TO BE EXCHANGED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -699,27 +660,21 @@
 !
       RETURN
       END SUBROUTINE
-
-
-!                   **********************
-                    SUBROUTINE SEND_COUPLE
-!                   **********************
+!
+!
+!> @brief
+!!
+!! @note IT IS ASSUMED THAT THE RECEIVE CALL FOLLOWS THE SEND CALL
+!!       AND THAT TWO CONSECUTIVE SENDS DO NOT OCCUR. HOWEVER, THIS IS
+!!       NOT CHECKED
+!!
+!! @param[in]     CID       COUPLE ID
+!! @param[in]     NPOIN     NUMBER OF POINTS
+!! @param[in]     NVAR      NUMBER OF VARIABLES
+!! @param[in]     VARCOUPLE STRUCTURE WITH VARIABLES TO BE SEND
+      SUBROUTINE SEND_COUPLE
      &(CID,NPOIN,NVAR,VARCOUPLE)
 !
-!BRIEF    .
-!
-!
-! NOTES: IT IS ASSUMED THAT THE RECEIVE CALL FOLLOWS THE SEND CALL
-!         AND THAT TWO CONSECUTIVE SENDS DO NOT OCCUR. HOWEVER, THIS IS
-!         NOT CHECKED
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] NPOIN         NUMBER OF POINTS
-!>@param[in] NVAR          NUMBER OF VARIABLES
-!>@param[in] CID           COUPLE ID
-!>@param[in] VARCOUPLE     STRUCTURE WITH VARIABLES TO BE SEND
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -832,23 +787,17 @@
       RETURN
       END SUBROUTINE
 !
-!-----------------------------------------------------------------------
 !
-!                   *************************************
-                            SUBROUTINE RECEIVE_COUPLE
-!                   *************************************
+!> @brief
+!!
+!! @param[in]     CID         COUPLE ID
+!! @param[in]     NPOIN       NUMBER OF POINTS
+!! @param[in]     NVAR        NUMBER OF VARIABLES
+!! @param[in,out] VARCOUPLE   STRUCTURE WITH VARIABLES TO BE SEND
+!! @param[in]     DEFAULT_VAL DEFAULT VALUE (IF NOT 0)
+      SUBROUTINE RECEIVE_COUPLE
      &               (CID,NPOIN,NVAR,VARCOUPLE,DEFAULT_VAL)
 !
-!BRIEF    .
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     NPOIN       NUMBER OF POINTS
-!>@param[in]     NVAR        NUMBER OF VARIABLES
-!>@param[in]     CID         COUPLE ID
-!>@param[in/out] VARCOUPLE   STRUCTURE WITH VARIABLES TO BE SEND
-!>@param[in]     DEFAULT_VAL DEFAULT VALUE (IF NOT 0)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -955,15 +904,11 @@
 !
       RETURN
       END SUBROUTINE
-
-!                   *********************
-                    SUBROUTINE END_COUPLE
-!                   *********************
 !
-!BRIEF  DEALLOCATE VARIABLE NEEDED FOR COUPLING
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
+!> @brief DEALLOCATE VARIABLE NEEDED FOR COUPLING
+      SUBROUTINE END_COUPLE
+!
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -1008,16 +953,14 @@
 !
       RETURN
       END SUBROUTINE
-
-!-----------------------------------------------------------------------
-      SUBROUTINE DEBUG_INFO (DEBUG_STRING,DEBUG_INT)
-
-!BRIEF  PRINT INFORMATION ABOUT A VARIABLE.
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] DEBUG_STRING   MESH (LOCAL) OF THE RECEIVER
-!>@param[in] DEBUG_INT    FILE_RECV   FILE WITH INFORMATION FROM WHERE TO RECEIVE DATA
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      SUBROUTINE DEBUG_INFO(DEBUG_STRING,DEBUG_INT)
+
+!> @brief PRINT INFORMATION ABOUT A VARIABLE.
+!
+!> @param[in]     DEBUG_STRING MESH (LOCAL) OF THE RECEIVER
+!> @param[in]     DEBUG_INT    FILE_RECV   FILE WITH INFORMATION FROM WHERE TO RECEIVE DATA
 
       IMPLICIT NONE
 
@@ -1033,5 +976,5 @@
       WRITE (LU,*) '***********************************************'
       WRITE (LU,*)''
       END SUBROUTINE
-
+!
       END MODULE COUPLE_MOD

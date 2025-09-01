@@ -1,30 +1,21 @@
-!                   ******************************
-                    SUBROUTINE PREP_ADVECTION_GAIA
-!                   ******************************
-!
+!> @brief Prepare the deposition flux and the velocity field for the
+!!        advection of concentration
+!!
+!! @param[in]     UCONV_TEL X velocity field of TELEMAC
+!! @param[in]     VCONV_TEL Y velocity field of TELEMAC
+!! @param[in]     ICONVF    Advection scheme
+!! @param[in]     SOLSYS    Option for the advection (see cvdftr)
+!! @param[in]     J         Number of the sediment class considered
+!! @param[in]     LITBOR    Type of boundary conditions on tracers
+!! @param[in,out] TBOR      Block with prescribed values of tracers
+!! @param[in,out] TN        Tracers at time t
+!! @param[in]     KENT      Convention for prescribed value at entrance
+!! @param[in]     FLBOR_W   Water flux on boundary
+!! @param[in]     HN_TEL    Water depth sent by TELEMAC
+!! @param[in,out] MASSOU
+      SUBROUTINE PREP_ADVECTION_GAIA
      &(UCONV_TEL,VCONV_TEL,ICONVF,SOLSYS,J,LITBOR,TBOR,TN,KENT,FLBOR_W,
      & HN_TEL,MASSOU)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Prepare the deposition flux and the velocity field for the
-!advection of concentration
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param [in]  UCONV_TEL   X velocity field of TELEMAC
-!>@param [in]  VCONV_TEL   Y velocity field of TELEMAC
-!>@param [in]  ICONVF      Advection scheme
-!>@param [in]  SOLSYS      Option for the advection (see cvdftr)
-!>@param [in]  J           Number of the sediment class considered
-!>@param [in]  LITBOR      Type of boundary conditions on tracers
-!>@param [in]  TBOR        Block with prescribed values of tracers
-!>@param [in]  TN          Tracers at time t
-!>@param [in]  KENT        Convention for prescribed value at entrance
-!>@param [in]  FLBOR_W     Water flux on boundary
-!>@param [in]  HN_TEL      Water depth sent by TELEMAC
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_PARALLEL

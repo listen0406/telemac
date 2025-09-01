@@ -1,31 +1,17 @@
-!                   *****************
-                    SUBROUTINE QPOROS
-!                   *****************
-
+!! @brief Takes into account the friction due to porous media
+!!
+!! @param[in,out] AMORP  DUMPING DUE TO POROUS MEDIA
+!! @param[in,out] CG     DISCRETIZED GROUP VELOCITY
+!! @param[in]     F      DIRECTIONAL SPECTRUM
+!! @param[in]     LT     TIME STEP
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] TSTOT  TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[out]    XK     WAVE NUMBER
+      SUBROUTINE QPOROS
      &( TSTOT , F , CG,  LT,XK,
      &  NF    , NDIRE  , NPOIN2   , AMORP )
-
-!***********************************************************************
-! TOMAWAC   V7P3
-!***********************************************************************
-!
-!brief    Takes into account the friction due to porous media
-!
-!history  THIERRY FOUQUET (EDF - LNHE)
-!+        27/03/2018
-!+        V7P3
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AMORP          |<->| DUMPING DUE TO POROUS MEDIA
-!| CG             |<--| DISCRETIZED GROUP VELOCITY
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| LT             |-->| TIME STEP
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| XK             |<--| WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY: DEUPI, GRAVIT, FREQ, DEPTH, X, Y,

@@ -1,39 +1,11 @@
-!                       *****************************
-                        SUBROUTINE NODALUPV_SCHUREMAN
-!                       *****************************
-!
+!> @brief COMPUTES NODAL FACTORS PHASE FROM SCHUREMAN FORMULAE
+!!
+!! @param[in,out] UPVWAVE U+V (ORIGIN + NODAL PHASE) FOR 61 WAVES
+!! @param[in,out] WWAVE   ANGULAR FREQUENCY OF 61 WAVES
+!! @param[in]     MARDAT  DATE (YEAR,MONTH,DAY)
+!! @param[in]     MARTIM  TIME (HOUR,MINUTE,SECOND)
+      SUBROUTINE NODALUPV_SCHUREMAN
      &(UPVWAVE,WWAVE,MARDAT,MARTIM)
-!
-!***********************************************************************
-! TELEMAC2D   V7P3
-!***********************************************************************
-!
-!brief    COMPUTES NODAL FACTORS PHASE FROM SCHUREMAN FORMULAE
-!+
-!
-!history  C-T PHAM (LNHE)
-!+        13/01/2012
-!+        V6P2
-!+
-!
-!history  C-T PHAM (LNHE)
-!+        08/01/2014
-!+        V7P0
-!+   Adding 7 extra harmonic constituents, for Previmer database.
-!+
-!
-!history  L.LEBALLEUR (ACTIMAR)
-!+        30/03/2017
-!+        V7P3
-!+   Adding 7 extra harmonic constituents, for FES2014 database.
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MARDAT         |-->| DATE (YEAR,MONTH,DAY)
-!| MARTIM         |-->| TIME (HOUR,MINUTE,SECOND)
-!| UPVWAVE        |<--| U+V (ORIGIN + NODAL PHASE) FOR 61 WAVES
-!| WWAVE          |<--| ANGULAR FREQUENCY OF 61 WAVES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_NODALUPV_SCHUREMAN
      &                         => NODALUPV_SCHUREMAN

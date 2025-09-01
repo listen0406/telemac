@@ -1,44 +1,13 @@
-!                   *****************
-                    SUBROUTINE RADIA1
-!                   *****************
-!
+!> @brief COMPUTES THE RADIATION STRESSES AND DRIVING FORCES.
+!!
+!! @par Reference
+!! M.W. DINGEMANS, A.C. RADDER AND H.J. DE VRIEND
+!! COMPUTATION OF THE DRIVING FORCES OF WACE-INDUCED
+!! CURRENTS. COASTAL ENGINEERING, 11 (1987) PP 539-563.
+!!
+!! @param[in]     LISHHO SMOOTHING FOR THE WAVE HEIGTH
+      SUBROUTINE RADIA1
      &(LISHHO)
-!
-!***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE RADIATION STRESSES AND DRIVING FORCES.
-!
-!reference  M.W. DINGEMANS, A.C. RADDER AND H.J. DE VRIEND
-!+          COMPUTATION OF THE DRIVING FORCES OF WACE-INDUCED
-!+          CURRENTS. COASTAL ENGINEERING, 11 (1987) PP 539-563.
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!+   LINKED TO BIEF 5.0
-!
-!history  D. AELBRECHT (LNH) ; F. BECQ (LNH)
-!+        04/06/1999
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LISHHO         |<--| SMOOTHING FOR THE WAVE HEIGTH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

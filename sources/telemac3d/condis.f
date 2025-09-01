@@ -1,102 +1,49 @@
-!                   *****************
-                    SUBROUTINE CONDIS
-!                   *****************
-!
+!> @brief INITIALISES THE SEDIMENT VARIABLES.
+!!
+!! @param[out]    S3D_IVIDE      VOID RATIO
+!!                               (S3D_GIBSONMODEL ONLY)
+!! @param[in,out] S3D_EPAI       THICKNESS OF SOLID FRACTION oF THE BED LAYER
+!!                               (S3D_EPAI=DZ/(1+S3D_IVIDE), DZ BED LAYER THICKNESS)
+!! @param[in,out] S3D_TREST      CONSOLIDATION TIME SCALE
+!!                               (ONLY FOR MULTILAYER MODEL)
+!! @param[in,out] S3D_CONC       CONCENTRATION OF MUD BED LAYER
+!! @param[in,out] S3D_TEMP       TIME COUNTER FOR CONSOLIDATION MODEL
+!!                               (MULTILAYER MODEL)
+!! @param[in,out] S3D_HDEP       THICKNESS OF FRESH DEPOSIT(FLUID MUD LAYER)
+!! @param[in,out] ZR             ELEVATION OF RIDIG BED
+!! @param[in]     ZF             BOTTOM ELEVATION
+!! @param[in]     X              FIRST COORDINATE OF 2D MESH
+!! @param[in]     Y              SECOND COORDINATE OF 2D MESH
+!! @param[in]     NPOIN2         NUMBER OF POINTS IN 2D
+!! @param[in,out] NPF            NUMBER OF POINTS WITHIN THE BED ALONG THE VERTICAL
+!! @param[in,out] S3D_NCOUCH     NUMBER OF LAYERS WITHIN THE BED
+!!                               (S3D_GIBSONMODEL)
+!! @param[in]     S3D_TASSE      MULTILAYER SETTLING MODEL
+!! @param[in]     S3D_ITASS      INDEX OF MODEL CHOICE
+!! @param[in]     S3D_RHOS       DENSITY OF SEDIMENT
+!! @param[in]     S3D_XKV        NON COHESIVE BED POROSITY
+!! @param[out]    S3D_CFDEP      CONCENTRATION OF SAND LAYER
+!! @param[in,out] S3D_ESOMT      CUMULATED BED EVOLUTION
+!! @param[in,out] S3D_TOCE       BED SHEAR STRESS OF MUD BED LAYER
+!! @param[in]     S3D_SEDCO      COHESIVE SEDIMENT (LOGICAL)
+!! @param[in]     S3D_CONC_LAYER INPUT CONCENTRATION OF MUD BED LAYER
+!!                               (MULTILAYER MODEL)
+!! @param[in]     S3D_TOCE_LAYER INPUT BED SHEAR STRESS
+!! @param[in]     S3D_ES_LAYER   INPUT BED LAYER THICKNESS
+!! @param[in]     S3D_SEDNCO     LOGICAL, SEDIMENT NON-COHESIVE OR NOT
+!! @param[in]     S3D_MIXTE      LOGICAL, MIXED SEDIMENTS OR NOT
+!! @param[in,out] S3D_EPAICO     THICKNESS OF COHESIVE SUB-LAYER
+!! @param[in,out] S3D_EPAINCO    THICKNESS OF NON-COHESIVE SUB-LAYER
+!! @param[in,out] S3D_PVSCO      VOLUMIC PERCENTAGE OF COHESIVE SEDIMENT
+!! @param[in,out] S3D_PVSNCO     VOLUMIC PERCENTAGE OF NON-COHESIVE SEDIMENT
+!! @param[in]     S3D_PVSNCO0    INITIAL VOLUMIC PERCENTAGE OF NON-COHESIVE SEDIMENT
+      SUBROUTINE CONDIS
      &(S3D_IVIDE, S3D_EPAI, S3D_TREST, S3D_CONC, S3D_TEMP  , S3D_HDEP  ,
      & ZR      , ZF    , X     , Y     , NPOIN2    ,
      & NPF     , S3D_NCOUCH, S3D_TASSE, S3D_ITASS, S3D_RHOS  , S3D_XKV ,
      & S3D_CFDEP, S3D_ESOMT, S3D_TOCE, S3D_SEDCO, S3D_CONC_LAYER,
      & S3D_TOCE_LAYER, S3D_ES_LAYER, S3D_SEDNCO, S3D_MIXTE, S3D_EPAICO,
      & S3D_EPAINCO, S3D_PVSCO, S3D_PVSNCO, S3D_PVSNCO0)
-!
-!***********************************************************************
-! TELEMAC3D   V7P1
-!***********************************************************************
-!
-!brief    INITIALISES THE SEDIMENT VARIABLES.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  NOEMIE DURAND (CHC-NRC); C LE NORMANT (LNH)
-!+        18/07/06
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments in sediment merged on 25/02/2014.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        02/05/2014
-!+        V7P0
-!+   Call to NOEROD of Sisyphe for non erodable bed in the case of non
-!+   cohesive sediments.
-!
-!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
-!+        13/10/2014
-!+        V7P0
-!+   New developments in sediment for mixed sediment transport
-!
-!history  C. VILLARET (EDF LAB, LNHE)
-!+        02/09/2015
-!+        V7P1
-!+   Noerod from Sisyphe called to get the same non erodable bed.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPF            |<--| NUMBER OF POINTS WITHIN THE BED ALONG THE VERTICAL
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| S3D_CONC       |<--| CONCENTRATION OF MUD BED LAYER
-!| S3D_CONC_LAYER |-->| INPUT CONCENTRATION OF MUD BED LAYER
-!|                |   | (MULTILAYER MODEL)
-!| S3D_CFDEP      |<->| CONCENTRATION OF SAND LAYER
-!| S3D_EPAI       |<--| THICKNESS OF SOLID FRACTION oF THE BED LAYER
-!|                |   | (S3D_EPAI=DZ/(1+S3D_IVIDE), DZ BED LAYER THICKNESS)
-!| S3D_EPAICO     |<->| THICKNESS OF COHESIVE SUB-LAYER
-!| S3D_EPAINCO    |<->| THICKNESS OF NON-COHESIVE SUB-LAYER
-!| S3D_ES_LAYER   |-->| INPUT BED LAYER THICKNESS
-!| S3D_ESOMT      |<--| CUMULATED BED EVOLUTION
-!| S3D_HDEP       |<--| THICKNESS OF FRESH DEPOSIT(FLUID MUD LAYER)
-!| S3D_ITASS      |-->| INDEX OF MODEL CHOICE
-!| S3D_IVIDE      |<--| VOID RATIO
-!|                |   | (S3D_GIBSONMODEL ONLY)
-!| S3D_MIXTE      |-->| LOGICAL, MIXED SEDIMENTS OR NOT
-!| S3D_NCOUCH     |-->| NUMBER OF LAYERS WITHIN THE BED
-!|                |   | (S3D_GIBSONMODEL)
-!| S3D_PVSCO      |<->| VOLUMIC PERCENTAGE OF COHESIVE SEDIMENT
-!| S3D_PVSNCO     |<->| VOLUMIC PERCENTAGE OF NON-COHESIVE SEDIMENT
-!| S3D_PVSNCO0    |-->| INITIAL VOLUMIC PERCENTAGE OF NON-COHESIVE SEDIMENT
-!| S3D_RHOS       |-->| DENSITY OF SEDIMENT
-!| S3D_SEDCO      |-->| COHESIVE SEDIMENT (LOGICAL)
-!| S3D_SEDNCO     |-->| LOGICAL, SEDIMENT NON-COHESIVE OR NOT
-!| S3D_TASSE      |-->| MULTILAYER SETTLING MODEL
-!| S3D_TEMP       |<--| TIME COUNTER FOR CONSOLIDATION MODEL
-!|                |   | (MULTILAYER MODEL)
-!| S3D_TOCE       |<--| BED SHEAR STRESS OF MUD BED LAYER
-!| S3D_TOCE_LAYER |-->| INPUT BED SHEAR STRESS
-!| S3D_TREST      |<->| CONSOLIDATION TIME SCALE
-!|                |   | (ONLY FOR MULTILAYER MODEL)
-!| S3D_XKV        |-->| NON COHESIVE BED POROSITY
-!| X              |-->| FIRST COORDINATE OF 2D MESH
-!| Y              |-->| SECOND COORDINATE OF 2D MESH
-!| ZF             |-->| BOTTOM ELEVATION
-!| ZR             |<--| ELEVATION OF RIDIG BED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC3D, ONLY : H,Z,NPLAN

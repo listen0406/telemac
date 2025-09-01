@@ -1,7 +1,84 @@
-!                   *****************
-                    SUBROUTINE THOMPS
-!                   *****************
-!
+!> @brief Treats liquid boundaries with the Thompson method based
+!!        on characteristics. See XVIIIth Telemac User Club proceedings
+!!        page 142.
+!!
+!! @warning This is probably not correct with spherical coordinates,
+!!          because in this case with characteristics we divide the
+!!          advection field by cos(latitude). This is only possible if
+!!          U is different from UCONV, which is not done in the theory
+!!          as non linear terms are dealt with. Here the advected
+!!          velocity U and the advection field UCONV are the same.
+!!
+!! @param[in,out] HBOR   PRESCRIBED DEPTH AT BOUNDARIES
+!! @param[in,out] UBOR   PRESCRIBED VELOCITY V
+!! @param[in,out] VBOR
+!! @param[in,out] TBOR   PRESCRIBED BOUNDARY CONDITION ON TRACER
+!! @param[in,out] U      X-COMPONENT OF VELOCITY
+!! @param[in,out] V      Y-COMPONENT OF VELOCITY
+!! @param[in,out] H      WATER DEPTH AT TIME N
+!! @param[in,out] T      BLOCK OF TRACERS AT TIME N
+!! @param[in]     ZF     ELEVATION OF BOTTOM
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     FRTYPE TYPE OF LIQUID BOUNDARIES
+!! @param[in,out] C      WORK ARRAY: CELERITY OF WAVES
+!! @param[in,out] UCONV  WORK ARRAY: ADVECTION FIELDS
+!! @param[in,out] VCONV  WORK ARRAY: ADVECTION FIELDS
+!! @param[in,out] XCONV
+!! @param[in,out] YCONV
+!! @param[in]     LIHBOR TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in]     LIUBOR TYPE OF BOUNDARY CONDITIONS ON U
+!! @param[in]     LIVBOR TYPE OF BOUNDARY CONDITIONS ON V
+!! @param[in,out] IT1
+!! @param[in,out] W1R    WORK ARRAY
+!! @param[in,out] W2R    WORK ARRAY
+!! @param[in,out] W3R    WORK ARRAY
+!! @param[in,out] HBTIL  WORK ARRAY, DEPTH AT BOUNDARIES AFTER ADVECTION
+!! @param[in,out] UBTIL  WORK ARRAY, U AT BOUNDARIES AFTER ADVECTION
+!! @param[in,out] VBTIL  WORK ARRAY, V AT BOUNDARIES AFTER ADVECTION
+!! @param[in,out] TBTIL  BLOCK OF WORK ARRAYS, TRACERS AFTER ADVECTION
+!! @param[in,out] ZBTIL  WORK ARRAY, BOTTOM AT BOUNDARIES AFTER ADVECTION
+!! @param[in]     SURDET 1/(DETERMINANT OF ISOPARAMETRIC TRANSFORMATION)
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     IFABOR ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!!                       IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
+!!                       BOUNDARY
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     XNEBOR X-COMPONENT OF NORMAL AT NODES
+!! @param[in]     YNEBOR Y-COMPONENT OF NORMAL AT NODES
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     DT     TIME STEP
+!! @param[in]     GRAV   GRAVITY
+!! @param[in]     NTRAC  NUMBER OF TRACERS
+!! @param[in]     NFRLIQ NUMBER OF LIQUID BOUNDARIES
+!! @param[in]     KENT   CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!! @param[in]     KENTU  CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     IELM   TYPE OF ELEMENT
+!! @param[in,out] SHPP   BARYCENTRIC COORDINATES AT THE FOOT
+!!                       OF CHARACTERISTICS, FOR BOUNDARY POINTS
+!! @param[in]     NUMLIQ LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
+!! @param[in,out] SHP    BARYCENTRIC COORDINATES AT THE FOOT
+!!                       OF CHARACTERISTICS
+!! @param[in,out] DX_T   WORK ARRAY
+!! @param[in,out] DY_T   WORK ARRAY
+!! @param[in,out] DZ_T   WORK ARRAY
+!! @param[in,out] IT3    INTEGER WORK ARRAY
+!! @param[in,out] IT4
+!! @param[in,out] HFIELD WORK ARRAY, DEPTH WITH RELAXATION
+!! @param[in,out] UFIELD WORK ARRAY, U WITH RELAXATION
+!! @param[in,out] VFIELD WORK ARRAY, V WITH RELAXATION
+!! @param[in,out] ZS     FREE SURFACE
+!! @param[in,out] GZSX   FREE SURFACE GRADIENT ALONG X
+!! @param[in,out] GZSY   FREE SURFACE GRADIENT ALONG Y
+!! @param[in,out] SHPBUF
+      SUBROUTINE THOMPS
      &(HBOR,UBOR,VBOR,TBOR,U,V,H,T,ZF,X,Y,NBOR,FRTYPE,C,
      & UCONV,VCONV,XCONV,YCONV,LIHBOR,LIUBOR,LIVBOR,
      & IT1,W1R,W2R,W3R,
@@ -11,133 +88,6 @@
      & NELMAX,IELM,SHPP,NUMLIQ,SHP,
      & DX_T,DY_T,DZ_T,IT3,IT4,HFIELD,UFIELD,VFIELD,ZS,GZSX,GZSY,
      & SHPBUF)
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    Treats liquid boundaries with the Thompson method based
-!+        on characteristics. See XVIIIth Telemac User Club proceedings
-!+        page 142.
-!
-!warning  This is probably not correct with spherical coordinates,
-!+        because in this case with characteristics we divide the
-!+        advection field by cos(latitude). This is only possible if
-!+        U is different from UCONV, which is not done in the theory
-!+        as non linear terms are dealt with. Here the advected
-!+        velocity U and the advection field UCONV are the same.
-!
-!history  J-M HERVOUET (LNHE)
-!+        01/09/2008
-!+
-!+   POINTS GROUPED REGARDLESS OF THEIR BOUNDARY NUMBER.
-!
-!history  E DAVID (LHF)
-!+        05/09/2008
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. DENIS (SINETICS), J.-M. HERVOUET (LNHE)
-!+        02/05/2012
-!+        V6P2
-!+   Use of data structure MESH%ELTCAR to have the same starting element
-!+   in scalar mode and in parallel, for the treatment of characteristic
-!+   curves.
-!
-!history  J-M HERVOUET (LNHE)
-!+        15/07/2014
-!+        V7P0
-!+   Size of IT1 changed from 2*NPTFR to NPOIN (to avoid a problem of
-!+   bound checking when NPTFR=0)
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        14/08/2015
-!+        V7P1
-!+   Argument NRK added to SCARACT.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| WORK ARRAY: CELERITY OF WAVES
-!| DT             |-->| TIME STEP
-!| DX_T           |<->| WORK ARRAY
-!| DY_T           |<->| WORK ARRAY
-!| DZ_T           |<->| WORK ARRAY
-!| ELT_T          |<->| WORK ARRAY
-!| FRTYPE         |-->| TYPE OF LIQUID BOUNDARIES
-!| GRAV           |-->| GRAVITY
-!| GZSX           |<--| FREE SURFACE GRADIENT ALONG X
-!| GZSY           |<--| FREE SURFACE GRADIENT ALONG Y
-!| H              |-->| WATER DEPTH AT TIME N
-!| HBOR           |<--| PRESCRIBED DEPTH AT BOUNDARIES
-!| HBTIL          |<->| WORK ARRAY, DEPTH AT BOUNDARIES AFTER ADVECTION
-!| HFIELD         |<->| WORK ARRAY, DEPTH WITH RELAXATION
-!| IELM           |-->| TYPE OF ELEMENT
-!| IFABOR         |-->| ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!|                |   | IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
-!|                |   | BOUNDARY
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| IT3            |<->| INTEGER WORK ARRAY
-!| IT3            |<->| INTEGER WORK ARRAY
-!| KINC           |-->| CONVENTION FOR INCIDENT WAVE BOUNDARY CONDITION
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LISPFR         |-->| LIST OF BOUNDARY POINTS TO BE DEALT WITH
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON U
-!| LIVBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON V
-!| LV             |-->| VECTOR LENGTH (FOR VECTOR MACHINES)
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
-!| SHP            |<--| BARYCENTRIC COORDINATES AT THE FOOT
-!|                |   | OF CHARACTERISTICS
-!| SHPP           |<--| BARYCENTRIC COORDINATES AT THE FOOT
-!|                |   | OF CHARACTERISTICS, FOR BOUNDARY POINTS
-!| SURDET         |-->| 1/(DETERMINANT OF ISOPARAMETRIC TRANSFORMATION)
-!| T              |-->| BLOCK OF TRACERS AT TIME N
-!| TBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON TRACER
-!| TBTIL          |<--| BLOCK OF WORK ARRAYS, TRACERS AFTER ADVECTION
-!| U              |<->| X-COMPONENT OF VELOCITY
-!| UBOR           |<--| PRESCRIBED VELOCITY U.
-!| UBTIL          |<--| WORK ARRAY, U AT BOUNDARIES AFTER ADVECTION
-!| UCONV          |-->| WORK ARRAY: ADVECTION FIELDS
-!| UFIELD         |<->| WORK ARRAY, U WITH RELAXATION
-!| V              |<->| Y-COMPONENT OF VELOCITY
-!| UBOR           |<--| PRESCRIBED VELOCITY V.
-!| VBTIL          |<--| WORK ARRAY, V AT BOUNDARIES AFTER ADVECTION
-!| VCONV          |-->| WORK ARRAY: ADVECTION FIELDS
-!| VFIELD         |<->| WORK ARRAY, V WITH RELAXATION
-!| W1R            |<->| WORK ARRAY
-!| W2R            |<->| WORK ARRAY
-!| W3R            |<->| WORK ARRAY
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| XNEBOR         |-->| X-COMPONENT OF NORMAL AT NODES
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| YNEBOR         |-->| Y-COMPONENT OF NORMAL AT NODES
-!| ZBTIL          |<--| WORK ARRAY, BOTTOM AT BOUNDARIES AFTER ADVECTION
-!| ZF             |-->| ELEVATION OF BOTTOM
-!| ZS             |<--| FREE SURFACE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_THOMPS => THOMPS

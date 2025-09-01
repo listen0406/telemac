@@ -1,33 +1,18 @@
-!                 ***********************************
-                  SUBROUTINE USER_CALCS2D_DEGRADATION
-!                 ***********************************
-!
+!> @brief COMPUTES SOURCE TERMS FOR DEGRADATION LAWS PROCESSES
+!!        IMPLEMENTATION DONE BY THE USER
+!!
+!! @param[in]     NPOIN      NUMBER OF NODES IN THE MESH
+!! @param[in]     TN         TRACERS AT TIME N
+!! @param[in,out] TEXP       EXPLICIT SOURCE TERM
+!! @param[in,out] TIMP       IMPLICIT SOURCE TERM
+!! @param[in]     HPROP      PROPAGATION DEPTH
+!! @param[in]     NWAQ_DEGRA NUMBER OF TRACERS WITH A DEGRADATION LAW
+!! @param[in]     RANK_DEGRA GROUP TRACERS WITH A DEGRADATION LAW
+!! @param[in]     LOITRAC    LAW OF TRACERS DEGRADATION
+!! @param[in]     COEF1TRAC  COEFFICIENT 1 FOR LAW OF TRACERS DEGRADATION
+      SUBROUTINE USER_CALCS2D_DEGRADATION
      &(NPOIN,TN,TEXP,TIMP,HPROP,NWAQ_DEGRA,RANK_DEGRA,LOITRAC,
      & COEF1TRAC)
-!
-!***********************************************************************
-! WAQTEL   V8P2
-!***********************************************************************
-!
-!brief    COMPUTES SOURCE TERMS FOR DEGRADATION LAWS PROCESSES
-!         IMPLEMENTATION DONE BY THE USER
-!
-!history  C.-T. PHAM
-!+        26/07/2020
-!+        V8P2
-!+        Creation from SOURCE_WAQ
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COEF1TRAC      |-->| COEFFICIENT 1 FOR LAW OF TRACERS DEGRADATION
-!| HPROP          |-->| PROPAGATION DEPTH
-!| LOITRAC        |-->| LAW OF TRACERS DEGRADATION
-!| NPOIN          |-->| NUMBER OF NODES IN THE MESH
-!| NWAQ_DEGRA     |-->| NUMBER OF TRACERS WITH A DEGRADATION LAW
-!| RANK_DEGRA     |-->| GROUP TRACERS WITH A DEGRADATION LAW
-!| TEXP           |-->| EXPLICIT SOURCE TERM
-!| TIMP           |-->| IMPLICIT SOURCE TERM
-!| TN             |-->| TRACERS AT TIME N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

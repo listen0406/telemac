@@ -1,60 +1,42 @@
-!                   ************************
-                    SUBROUTINE RUNOFF_SCS_CN
-!                   ************************
-!
-!
+!> @brief RAINFALL-RUNOFF CALCULATION BASED ON THE SCS METHOD FOR
+!!        ABSTRACTIONS (REFERENCE: APPLIED HYDROLOGY,
+!!        CHOW, MAIDMENT, MAYS, McGraw-Hill Publishing 1988).
+!!        SPATIALLY VARIABLE CURVE NUMBER DEFINED IN FORMATTED DATA FILE
+!!        OR ON THE MESH.
+!!        EXAMPLES OF RAINFALL DEFINED BY:
+!!        - IDF PARAMETERS (CDS-TYPE HYETOGRAPH)
+!!        - HYETOGRAPH READ IN FORMATTED DATA FILE
+!!
+!! @param[in,out] PLUIE      BIEF_OBJ STRUCTURE WITH RAIN OR EVAPORATION
+!! @param[in,out] ACCFA      ACCUMULATED CONTINUING ABSTRACTION
+!! @param[in,out] ACCIA      ACCUMULATED INITIAL ABSTRACTION
+!! @param[in,out] ACCROFF    ACCUMULATED RUNOFF AT TIME AT
+!! @param[in,out] ACCROF_OLD ACCUMULATED RUNOFF AT LAST TIME STEP
+!! @param[in]     RAIN_MPS   RAIN OR EVAPORATION IN M PER SECONDS
+!! @param[in]     AMC        ANTECEDENT MOISTURE CONDITIONS FOR SCS CN MODEL
+!!                           OPTIONS FOR ANTECEDENT MOISTURE CONDITIONS:
+!!                           +> 1: DRY ANTECEDENT MOISTURE CONDITIONS
+!!                           +> 2: NORMAL ANTECEDENT MOISTURE CONDITIONS
+!!                           +> 3: WET ANTECEDENT MOISTURE CONDITIONS
+!! @param[in,out] CN         CURVE NUMBER
+!! @param[in]     ZF         BOTTOM ELEVATION
+!! @param[in,out] ZFSLOP     BOTTOM SLOPE
+!! @param[in]     RAIN_HDUR  RAIN OR EVAPORATION DURATION IN HOURS
+!! @param[in]     FILES      BIEF_FILES STRUCTURES OF ALL FILES
+!! @param[in]     FO2        LOGICAL UNIT OF THE FORMATTED DATA FILE
+!! @param[in]     NPOIN      NUMBER OF NODES IN THE MESH
+!! @param[in]     MASKEL     MASKING OF ELEMENTS
+!!                           =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     MSK        IF YES, THERE ARE MASKED ELEMENTS
+!! @param[in]     IELM       TYPE OF ELEMENT
+!! @param[in,out] MESH       MESH
+!! @param[in,out] T8         WORKING ARRAY
+!! @param[in,out] T9         WORKING ARRAY
+!! @param[in,out] T10        WORKING ARRAY
+!! @param[in,out] RFM        TOTAL RAINFALL OVER A TIMESTEP
+      SUBROUTINE RUNOFF_SCS_CN
      & (PLUIE,ACCFA,ACCIA,ACCROFF,ACCROF_OLD,RAIN_MPS,AMC,CN,ZF,ZFSLOP,
      &  RAIN_HDUR,FILES,FO2,NPOIN,MASKEL,MSK,IELM,MESH,T8,T9,T10,RFM)
-!
-!***********************************************************************
-! TELEMAC2D   V8P4
-!***********************************************************************
-!
-!brief    RAINFALL-RUNOFF CALCULATION BASED ON THE SCS METHOD FOR
-!+        ABSTRACTIONS (REFERENCE: APPLIED HYDROLOGY,
-!+        CHOW, MAIDMENT, MAYS, McGraw-Hill Publishing 1988).
-!+        SPATIALLY VARIABLE CURVE NUMBER DEFINED IN FORMATTED DATA FILE
-!+        OR ON THE MESH.
-!+        EXAMPLES OF RAINFALL DEFINED BY:
-!+        - IDF PARAMETERS (CDS-TYPE HYETOGRAPH)
-!+        - HYETOGRAPH READ IN FORMATTED DATA FILE
-!
-!
-!history  PIERRE-LOUIS LIGIER (SWECO)
-!+        24/07/2016
-!+        V7P2
-!+        First version
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ACCFA          |<->| ACCUMULATED CONTINUING ABSTRACTION
-!| ACCIA          |<->| ACCUMULATED INITIAL ABSTRACTION
-!| ACCROFF        |<->| ACCUMULATED RUNOFF AT TIME AT
-!| ACCROF_OLD     |<->| ACCUMULATED RUNOFF AT LAST TIME STEP
-!| AMC            |-->| ANTECEDENT MOISTURE CONDITIONS FOR SCS CN MODEL
-!|                |   | OPTIONS FOR ANTECEDENT MOISTURE CONDITIONS:
-!|                |   |   +> 1: DRY ANTECEDENT MOISTURE CONDITIONS
-!|                |   |   +> 2: NORMAL ANTECEDENT MOISTURE CONDITIONS
-!|                |   |   +> 3: WET ANTECEDENT MOISTURE CONDITIONS
-!| CN             |-->| CURVE NUMBER
-!| COUPLING       |-->| STRING WITH THE LIST OF COUPLED PROGRAMMES
-!| FILES          |-->| BIEF_FILES STRUCTURES OF ALL FILES
-!| FO2            |-->| LOGICAL UNIT OF THE FORMATTED DATA FILE
-!| IELM           |-->| TYPE OF ELEMENT
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH           |-->| MESH
-!| MSK            |-->| IF YES, THERE ARE MASKED ELEMENTS.
-!| NPOIN          |-->| NUMBER OF NODES IN THE MESH
-!| PLUIE          |-->| BIEF_OBJ STRUCTURE WITH RAIN OR EVAPORATION.
-!| RAIN_HDUR      |-->| RAIN OR EVAPORATION DURATION IN HOURS
-!| RAIN_MPS       |<->| RAIN OR EVAPORATION IN M PER SECONDS
-!| RFM            |<->| TOTAL RAINFALL OVER A TIMESTEP
-!| T8             |<->| WORKING ARRAY
-!| T9             |<->| WORKING ARRAY
-!| T10            |<->| WORKING ARRAY
-!| ZF             |-->| BOTTOM ELEVATION
-!| ZFSLOP         |<->| BOTTOM SLOPE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY: DT,LT,AT,HN,POTMAXRET,IABST,

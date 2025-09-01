@@ -1,53 +1,16 @@
-!                   ************************************
-                    DOUBLE PRECISION FUNCTION T3D_DEBSCE
-!                   ************************************
-!
+!> @brief PRESCRIBES THE DISCHARGE FOR EVERY SOURCE POINT
+!!        (CAN BE A FUNCTION OF TIME AND SPACE/DEPTH).
+!!
+!! @note NOMVEF AND NVEF ARE THE NAME AND LOGICAL UNIT OF THE SOURCE
+!!       FILE IN TELEMAC-2D AND 3D.
+!!
+!! @param[in]     DISCE ARRAY OF DISCHARGES OF SOURCES
+!!                      READ IN THE PARAMETER FILE.
+!!                      NAME OF DISCE IS QSCE IN TELEMAC-3D.
+!! @param[in]     I     NUMBER OF THE SOURCE
+!! @param[in]     TIME  TIME
+      DOUBLE PRECISION FUNCTION T3D_DEBSCE
      &( TIME , I , DISCE )
-!
-!***********************************************************************
-! TELEMAC3D   V9P0
-!***********************************************************************
-!
-!brief    PRESCRIBES THE DISCHARGE FOR EVERY SOURCE POINT
-!+               (CAN BE A FUNCTION OF TIME AND SPACE/DEPTH).
-!
-!note     NOMVEF AND NVEF ARE THE NAME AND LOGICAL UNIT OF THE SOURCE
-!+         FILE IN TELEMAC-2D AND 3D.
-!
-!history  J-M HERVOUET (LNHE)
-!+        08/04/09
-!+        V6P0
-!+   Original version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. COULET (ARTELIA GROUP)
-!+        08/11/2011
-!+        V6P2
-!+   Modification size FCT due to modification of TRACER numbering
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/09/2015
-!+        V7P1
-!+   Removing hardcoded array OK.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DISCE          |-->| ARRAY OF DISCHARGES OF SOURCES.
-!|                |   | READ IN THE PARAMETER FILE.
-!|                |   | NAME OF DISCE IS QSCE IN TELEMAC-3D.
-!| I              |-->| NUMBER OF THE SOURCE
-!| TIME           |-->| TIME
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

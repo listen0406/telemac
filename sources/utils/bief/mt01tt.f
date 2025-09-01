@@ -1,53 +1,26 @@
-!                   *****************
-                    SUBROUTINE MT01TT
-!                   *****************
-!
+!> @brief BUILDS THE MASS MATRIX FOR TETRAHEDRONS.
+!!
+!! @verbatim
+!!     STORAGE CONVENTION FOR EXTRA-DIAGONAL TERMS:
+!!     XM(IELEM, 1)  ---->  M(1,2) = M(2,1)
+!!     XM(IELEM, 2)  ---->  M(1,3) = M(3,1)
+!!     XM(IELEM, 3)  ---->  M(1,4) = M(4,1)
+!!     XM(IELEM, 4)  ---->  M(2,3) = M(3,2)
+!!     XM(IELEM, 5)  ---->  M(2,4) = M(4,2)
+!!     XM(IELEM, 6)  ---->  M(3,4) = M(4,3)
+!! @endverbatim
+!!
+!! @param[in,out] T      NON ASSEMBLED DIAGONAL
+!! @param[in,out] XM     NON ASSEMBLED OFF-DIAGONAL TERMS
+!! @param[in]     XMUL   MULTIPLICATION FACTOR
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+!! @param[in]     Z      ELEVATIONS OF POINTS IN THE MESH
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+      SUBROUTINE MT01TT
      &( T,XM,XMUL,X,Y,Z,IKLE,NELEM,NELMAX)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    BUILDS THE MASS MATRIX FOR TETRAHEDRONS.
-!code
-!+     STORAGE CONVENTION FOR EXTRA-DIAGONAL TERMS:
-!+
-!+     XM(IELEM, 1)  ---->  M(1,2) = M(2,1)
-!+     XM(IELEM, 2)  ---->  M(1,3) = M(3,1)
-!+     XM(IELEM, 3)  ---->  M(1,4) = M(4,1)
-!+     XM(IELEM, 4)  ---->  M(2,3) = M(3,2)
-!+     XM(IELEM, 5)  ---->  M(2,4) = M(4,2)
-!+     XM(IELEM, 6)  ---->  M(3,4) = M(4,3)
-!
-!history  J-M HERVOUET (LNH)
-!+        04/01/02
-!+        V5P3
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| T              |<--| NON ASSEMBLED DIAGONAL
-!| XM             |<--| NON ASSEMBLED OFF-DIAGONAL TERMS
-!| XMUL           |-->| MULTIPLICATION FACTOR
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| Z              |-->| ELEVATIONS OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MT01TT => MT01TT
 !

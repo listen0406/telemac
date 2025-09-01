@@ -1,68 +1,41 @@
-!                   *****************
-                    SUBROUTINE MT04BB
-!                   *****************
-!
+!> @brief BUILDS THE SUPG MATRIX:
+!!
+!! @verbatim
+!!            ->--->        ->--->
+!!           (U.GRAD(PI))* (U.GRAD(PJ))  WITH
+!!          PI OF QUASI-BUBBLE DISCRETISATION
+!!          PJ OF QUASI-BUBBLE DISCRETISATION
+!! @endverbatim
+!!
+!! @param[in,out] A11    ELEMENT (1,1) OF THE MATRIX
+!! @param[in,out] A12    ELEMENT (1,2) OF THE MATRIX
+!! @param[in,out] A13    ELEMENT (1,3) OF THE MATRIX
+!! @param[in,out] A14    ELEMENT (1,4) OF THE MATRIX
+!! @param[in,out] A22    ELEMENT (2,2) OF THE MATRIX
+!! @param[in,out] A23    ELEMENT (2,3) OF THE MATRIX
+!! @param[in,out] A24    ELEMENT (2,4) OF THE MATRIX
+!! @param[in,out] A33    ELEMENT (3,3) OF THE MATRIX
+!! @param[in,out] A34    ELEMENT (3,4) OF THE MATRIX
+!! @param[in,out] A44    ELEMENT (4,4) OF THE MATRIX
+!! @param[in]     XMUL   MULTIPLICATION FACTOR
+!! @param[in]     SU     BIEF_OBJ STRUCTURE OF U
+!! @param[in]     SV     BIEF_OBJ STRUCTURE OF V
+!! @param[in]     U      FUNCTION U USED IN THE FORMULA
+!! @param[in]     V      FUNCTION V USED IN THE FORMULA
+!! @param[in]     XEL    ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     YEL    ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     IKLE1  FIRST POINTS OF TRIANGLES
+!! @param[in]     IKLE2  SECOND POINTS OF TRIANGLES
+!! @param[in]     IKLE3  THIRD POINTS OF TRIANGLES
+!! @param[in]     IKLE4  QUASI-BUBBLE POINT
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+      SUBROUTINE MT04BB
      &( A11 , A12 , A13 , A14 ,
      &        A22 , A23 , A24 ,
      &              A33 , A34 ,
      &                    A44 ,
      &  XMUL,SU,SV,U,V,XEL,YEL,IKLE1,IKLE2,IKLE3,IKLE4,NELEM,NELMAX)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    BUILDS THE SUPG MATRIX:
-!code
-!+            ->--->        ->--->
-!+           (U.GRAD(PI))* (U.GRAD(PJ))  WITH
-!+
-!+          PI OF QUASI-BUBBLE DISCRETISATION
-!+          PJ OF QUASI-BUBBLE DISCRETISATION
-!
-!history  J-M HERVOUET (LNH)    ; C MOULIN (LNH)
-!+        10/01/95
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A11            |<--| ELEMENTS OF MATRIX
-!| A12            |<--| ELEMENTS OF MATRIX
-!| A13            |<--| ELEMENTS OF MATRIX
-!| A14            |<--| ELEMENTS OF MATRIX
-!| A22            |<--| ELEMENTS OF MATRIX
-!| A23            |<--| ELEMENTS OF MATRIX
-!| A24            |<--| ELEMENTS OF MATRIX
-!| A33            |<--| ELEMENTS OF MATRIX
-!| A34            |<--| ELEMENTS OF MATRIX
-!| A44            |<--| ELEMENTS OF MATRIX
-!| IKLE1          |-->| FIRST POINTS OF TRIANGLES
-!| IKLE2          |-->| SECOND POINTS OF TRIANGLES
-!| IKLE3          |-->| THIRD POINTS OF TRIANGLES
-!| IKLE4          |-->| QUASI-BUBBLE POINT
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SU             |-->| BIEF_OBJ STRUCTURE OF U
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| SV             |-->| BIEF_OBJ STRUCTURE OF V
-!| U              |-->| FUNCTION U USED IN THE FORMULA
-!| V              |-->| FUNCTION V USED IN THE FORMULA
-!| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!| XMUL           |-->| MULTIPLICATION FACTOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MT04BB => MT04BB
 !

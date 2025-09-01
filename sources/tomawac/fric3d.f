@@ -1,16 +1,15 @@
-!#######################################################################
-                        SUBROUTINE FRIC3D
+!> @brief MODIFIED FRICTION COEFFICIENT DUE TO WAVES+ CURRENTS
+!!        (CHRISTOFFERSEN AND JONSSON THEORY)
+!!
+!! @param[in,out] CFWC   FRICTION COEFFICIENT DUE TO WAV CURRENT
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     DIRHOU WAVE DIRECTION ?????
+!! @param[in]     U_TEL  VELOCITY ALONG X
+!! @param[in]     V_TEL  VELOCITY ALONG Y
+!! @param[in]     UWBM   VELOCITY ON BOTTOM
+      SUBROUTINE FRIC3D
      &  (CFWC, NPOIN2, DIRHOU, U_TEL, V_TEL, UWBM)
-!     MODIFIED FRICTION COEFFICIENT DUE TO WAVES+ CURRENTS
-!      (CHRISTOFFERSEN AND JONSSON THEORY)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CFWC           |<--| FRICTION COEFFICIENT DUE TO WAV CURRENT
-!| DIRHOU         |-->| WAVE DIRECTION ?????                        
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| U_TEL          |-->| VELOCITY ALONG X 
-!| V_TEL          |-->| VELOCITY ALONG Y 
-!| UWBM           |-->| VELOCITY ON BOTTOM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : DEPTH, DEUPI , GRAVIT, NF, FREQ 
       USE INTERFACE_TOMAWAC, EX_FRIC3D => FRIC3D

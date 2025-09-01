@@ -1,35 +1,19 @@
-!                   ****************
-                    SUBROUTINE ECRI2
-!                   ****************
-!
+!> @brief WRITES OUT VALUES ACCORDING TO VARIOUS STANDARDS.
+!!
+!! @note FORMER SUBROUTINE ECRIT;
+!!       NAME CHANGED BECAUSE THIS NAME EXISTS IN THE CALCIUM LIBRARY
+!!
+!! @param[in]     X     DOUBLE PRECISION ARRAY TO BE WRITTEN
+!! @param[in]     I     INTEGER ARRAY TO BE WRITTEN
+!! @param[in]     C     CHARACTER STRING TO BE WRITTEN
+!! @param[in]     NVAL  NUMBER OF VALUES (INTEGER, CHARACTER, ETC.)
+!!                      TO BE WRITTEN
+!! @param[in]     TYPE  TYPE OF DATA : 'I' , 'CH' , 'R4' , 'R8'
+!! @param[in]     CANAL LOGICAL UNIT FOR WRITING
+!! @param[in]     STD   OUTPUT STANDARD : STD , IBM OU I3E, ETC
+!! @param[out]    ISTAT ERROR NUMBER
+      SUBROUTINE ECRI2
      &(X , I , C , NVAL , TYPE , CANAL , STD , ISTAT)
-!
-!***********************************************************************
-! HERMES   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    WRITES OUT VALUES ACCORDING TO VARIOUS STANDARDS.
-!
-!note     FORMER SUBROUTINE ECRIT;
-!+         NAME CHANGED BECAUSE THIS NAME EXISTS IN THE CALCIUM LIBRARY
-!
-!
-!history  J-M HERVOUET (LNH)
-!+        17/08/94
-!+        V5P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X              |-->| DOUBLE PRECISION ARRAY TO BE WRITTEN
-!| I              |-->| INTEGER ARRAY TO BE WRITTEN
-!| C              |-->| CHARACTER STRING TO BE WRITTEN
-!| NVAL           |-->| NUMBER OF VALUES (INTEGER, CHARACTER, ETC.)
-!|                |   | TO BE WRITTEN
-!| TYPE           |-->| TYPE OF DATA : 'I' , 'CH' , 'R4' , 'R8'
-!| CANAL          |-->| LOGICAL UNIT FOR WRITING
-!| STD            |-->| OUTPUT STANDARD : STD , IBM OU I3E, ETC.
-!| ISTAT          |<--| ERROR NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

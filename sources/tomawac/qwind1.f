@@ -1,55 +1,39 @@
-!                   *****************
-                    SUBROUTINE QWIND1
-!                   *****************
-!
+!> @brief COMPUTES THE CONTRIBUTION OF THE WAVE GENERATION
+!!        (BY WIND) SOURCE TERM BASED ON JANSSEN (1989,1991).
+!!
+!! @par References
+!! - JANSSEN P.A.E.M (1989) :
+!!   "WIND-INDUCED STRESS AND THE DRAG OF AIR
+!!   FLOW OVER SEA WAVES". JPO, VOL 19, PP 745-754.
+!! - JANSSEN P.A.E.M (1991) :
+!!   "QUASI-LINEAR THEORY OF WIND-WAVE GENERATION
+!!   APPLIED TO WAVE FORECASTING". JPO, VOL 21, PP 1631-1642.
+!!
+!! @param[in,out] TSTOT  TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in,out] TSDER  DERIVED PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in]     F      DIRECTIONAL SPECTRUM
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     USOLD  FRICTION VELOCITY AT TIME N
+!! @param[in]     USNEW  FRICTION VELOCITY AT TIME N+1
+!! @param[in]     TWOLD  WIND DIRECTION AT TIME N
+!! @param[in]     TWNEW  WIND DIRECTION AT TIME N+1
+!! @param[in]     Z0OLD  SURFACE ROUGHNESS LENGTH AT TIME N
+!! @param[in]     Z0NEW  SURFACE ROUGHNESS LENGTH AT TIME N+1
+!! @param[in,out] NF     NUMBER OF FREQUENCIES
+!! @param[in,out] NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] TOLD   WORK TABLE
+!! @param[in,out] TNEW   WORK TABLE
+!! @param[in,out] USN    WORK TABLE
+!! @param[in,out] USO    WORK TABLE
+!! @param[in,out] OMNEW  WORK TABLE
+!! @param[in,out] OMOLD  WORK TABLE
+!! @param[in,out] BETAN  WORK TABLE
+!! @param[in,out] BETAO  WORK TABLE
+      SUBROUTINE QWIND1
      &( TSTOT , TSDER , F     , XK    , USOLD , USNEW , TWOLD , TWNEW ,
      &  Z0OLD , Z0NEW , NF    , NDIRE , NPOIN2, TOLD  , TNEW  ,
      &  USN   , USO   , OMNEW , OMOLD , BETAN , BETAO )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   27/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE CONTRIBUTION OF THE WAVE GENERATION
-!+               (BY WIND) SOURCE TERM BASED ON JANSSEN (1989,1991).
-!
-!reference  JANSSEN P.A.E.M (1989) :
-!+                     "WIND-INDUCED STRESS AND THE DRAG OF AIR
-!+                      FLOW OVER SEA WAVES". JPO, VOL 19, PP 745-754.
-!reference JANSSEN P.A.E.M (1991) :
-!+                     "QUASI-LINEAR THEORY OF WIND-WAVE GENERATION
-!+                      APPLIED TO WAVE FORECASTING". JPO, VOL 21, PP 1631-1642.
-!
-!history  P. THELLIER; M. BENOIT (EDF/DER/LNH)
-!+        11/04/95
-!+        V1P0
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETAM          |-->| WIND GENERATION COEFFICIENT
-!| BETAN          |<--| WORK TABLE
-!| BETAO          |<--| WORK TABLE
-!| CPHAS          |<--| WORK TABLE
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| OMNEW          |<--| WORK TABLE
-!| OMOLD          |<--| WORK TABLE
-!| TNEW           |<--| WORK TABLE
-!| TOLD           |<--| WORK TABLE
-!| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
-!| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| TWNEW          |-->| WIND DIRECTION AT TIME N+1
-!| TWOLD          |-->| WIND DIRECTION AT TIME N
-!| USN            |<--| WORK TABLE
-!| USNEW          |-->| FRICTION VELOCITY AT TIME N+1
-!| USO            |<--| WORK TABLE
-!| USOLD          |-->| FRICTION VELOCITY AT TIME N
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!| XKAPPA         |-->| VON KARMAN CONSTANT
-!| Z0NEW          |-->| SURFACE ROUGHNESS LENGTH AT TIME N+1
-!| Z0OLD          |-->| SURFACE ROUGHNESS LENGTH AT TIME N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, ROAIR, ROEAU,
      &                    TETA, FREQ, DECAL, XKAPPA,BETAM, CIMPLI

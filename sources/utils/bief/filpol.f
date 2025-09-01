@@ -1,44 +1,17 @@
-!                   *****************
-                    SUBROUTINE FILPOL
-!                   *****************
-!
+!> @brief THE POINTS OF VECTOR F, WHICH ARE INSIDE OF THE
+!!        POLYGON DEFINED BY VERTICES XSOM AND YSOM, ARE
+!!        INITIALISED TO CONSTANT C.
+!!
+!! @note THE POLYGON IS READ ANTI-CLOCKWISE.
+!!
+!! @param[in,out] F    THE RESULT (VECTOR)
+!! @param[in]     C    CONSTANT TO BE PRESCRIBED INSIDE THE POLYGON
+!! @param[in]     XSOM ABSCISSAE OF VERTICES IN THE POLYGON
+!! @param[in]     YSOM ORDINATES OF VERTICES IN THE POLYGON
+!! @param[in]     NSOM NUMBER OF VERTICES IN THE POLYGON
+!! @param[in]     MESH MESH STRUCTURE
+      SUBROUTINE FILPOL
      &( F , C , XSOM , YSOM , NSOM , MESH )
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    THE POINTS OF VECTOR F, WHICH ARE INSIDE OF THE
-!+                POLYGON DEFINED BY VERTICES XSOM AND YSOM, ARE
-!+                INITIALISED TO CONSTANT C.
-!
-!note     THE POLYGON IS READ ANTI-CLOCKWISE.
-!
-!history  J-M HERVOUET (LNH)
-!+        08/12/94
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| CONSTANT TO BE PRESCRIBED INSIDE THE POLYGON.
-!| F              |<->| THE RESULT (VECTOR)
-!| MESH           |-->| MESH STRUCTURE
-!| NSOM           |-->| NUMBER OF VERTICES IN THE POLYGON
-!| XSOM           |-->| ABSCISSAE OF VERTICES IN THE POLYGON
-!| YSOM           |-->| ORDINATES OF VERTICES IN THE POLYGON
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_FILPOL => FILPOL
 !

@@ -1,29 +1,14 @@
-!                   ********************
-                    SUBROUTINE OPEN_BND
-!                   ********************
-!
+!> @brief OPENS A BOUNDARY FILE
+!!
+!! @param[in]     FFORMAT     FORMAT OF THE FILE
+!! @param[in]     FILE_NAME   NAME OF THE BOUNDARY FILE
+!! @param[in]     FILE_ID     FILE DESCRIPTOR OF THE "MESH" FILE
+!! @param[in]     OPENMODE    ONE OF THE FOLLOWING VALUE 'READ','WRITE','READWRITE'
+!! @param[out]    IERR        0 IF NO ERROR DURING THE EXECUTION
+!! @param[in]     MESH_NUMBER IF PRESENT, THIS IS THE NUMBER OF THE PART OF
+!!                            THE CONCATENATED FILE WE WANT TO ACCESS
+      SUBROUTINE OPEN_BND
      &(FFORMAT,FILE_NAME,FILE_ID,OPENMODE,IERR,MESH_NUMBER)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    OPENS A BOUNDARY FILE
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FILE_NAME      |-->| NAME OF THE BOUNDARY FILE
-!| FILE_ID        |-->| FILE DESCRIPTOR OF THE "MESH" FILE
-!| OPENMODE       |-->| ONE OF THE FOLLOWING VALUE 'READ','WRITE','READWRITE'
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!| MESH_NUMBER    |-->| IF PRESENT, THIS IS THE NUMBER OF THE PART OF
-!                       THE CONCATENATED FILE  WE WANT TO ACCESS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN, ONLY : OPEN_BND_SRF
       USE UTILS_MED, ONLY : OPEN_BND_MED

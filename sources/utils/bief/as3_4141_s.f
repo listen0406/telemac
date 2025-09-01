@@ -1,90 +1,55 @@
-!                   *********************
-                    SUBROUTINE AS3_4141_S
-!                   *********************
-!
+!> @brief ASSEMBLES MATRICES EXTRA-DIAGONAL TERMS
+!!        IN THE CASE OF EDGE-BASED STORAGE.
+!!        CASE OF LINEAR-LINEAR PRISM
+!!        AND SYMMETRICAL MATRIX.
+!!
+!! @verbatim
+!!            LOCAL NUMBERING OF SEGMENTS CHOSEN HERE IN A PRISM
+!!            01 : POINT 1 TO 2
+!!            02 : POINT 2 TO 3
+!!            03 : POINT 3 TO 1
+!!            04 : POINT 4 TO 5
+!!            05 : POINT 5 TO 6
+!!            06 : POINT 6 TO 4
+!!            07 : POINT 1 TO 4
+!!            08 : POINT 2 TO 5
+!!            09 : POINT 3 TO 6
+!!            10 : POINT 1 TO 5
+!!            11 : POINT 2 TO 4
+!!            12 : POINT 2 TO 6
+!!            13 : POINT 3 TO 5
+!!            14 : POINT 3 TO 4
+!!            15 : POINT 1 TO 6
+!!            LOCAL NUMBERING OF ELEMENT BY ELEMENT EXTRA-DIAGONAL TERMS
+!!            01 : POINTS 1-2
+!!            02 : POINTS 1-3
+!!            03 : POINTS 1-4
+!!            04 : POINTS 1-5
+!!            05 : POINTS 1-6
+!!            06 : POINTS 2-3
+!!            07 : POINTS 2-4
+!!            08 : POINTS 2-5
+!!            09 : POINTS 2-6
+!!            10 : POINTS 3-4
+!!            11 : POINTS 3-5
+!!            12 : POINTS 3-6
+!!            13 : POINTS 4-5
+!!            14 : POINTS 4-6
+!!            15 : POINTS 5-6
+!! @endverbatim
+!!
+!! @param[in,out] XM      ASSEMBLED OFF-DIAGONAL TERMS XA12,23,31
+!! @param[in]     NSEG1   NUMBER OF SEGMENTS
+!! @param[in]     XMT     ELEMENT BY ELEMENT STORAGE OF MATRIX
+!! @param[in]     DIM1XMT FIRST DIMENSION OF XMT
+!! @param[in]     DIM2XMT SECOND DIMENSION OF XMT
+!! @param[in]     STOXMT  STORAGE OF XMT 1: (NELMAX,*)
+!!                        2: (*,NELMAX)
+!! @param[in]     NELMAX  FIRST DIMENSION OF IKLE AND W
+!! @param[in]     NELEM   NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     ELTSEG  SEGMENTS OF A TRIANGLE
+      SUBROUTINE AS3_4141_S
      &(XM,NSEG1,XMT,DIM1XMT,DIM2XMT,STOXMT,NELMAX,NELEM,ELTSEG)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    ASSEMBLES MATRICES EXTRA-DIAGONAL TERMS
-!+                IN THE CASE OF EDGE-BASED STORAGE.
-!+
-!+            CASE OF LINEAR-LINEAR PRISM
-!+                AND SYMMETRICAL MATRIX.
-!code
-!+            LOCAL NUMBERING OF SEGMENTS CHOSEN HERE IN A PRISM
-!+
-!+            01 : POINT 1 TO 2
-!+            02 : POINT 2 TO 3
-!+            03 : POINT 3 TO 1
-!+            04 : POINT 4 TO 5
-!+            05 : POINT 5 TO 6
-!+            06 : POINT 6 TO 4
-!+            07 : POINT 1 TO 4
-!+            08 : POINT 2 TO 5
-!+            09 : POINT 3 TO 6
-!+            10 : POINT 1 TO 5
-!+            11 : POINT 2 TO 4
-!+            12 : POINT 2 TO 6
-!+            13 : POINT 3 TO 5
-!+            14 : POINT 3 TO 4
-!+            15 : POINT 1 TO 6
-!+
-!+            LOCAL NUMBERING OF ELEMENT BY ELEMENT EXTRA-DIAGONAL TERMS
-!+
-!+            01 : POINTS 1-2
-!+            02 : POINTS 1-3
-!+            03 : POINTS 1-4
-!+            04 : POINTS 1-5
-!+            05 : POINTS 1-6
-!+            06 : POINTS 2-3
-!+            07 : POINTS 2-4
-!+            08 : POINTS 2-5
-!+            09 : POINTS 2-6
-!+            10 : POINTS 3-4
-!+            11 : POINTS 3-5
-!+            12 : POINTS 3-6
-!+            13 : POINTS 4-5
-!+            14 : POINTS 4-6
-!+            15 : POINTS 5-6
-!
-!history  J-M HERVOUET (LNHE)
-!+        11/08/09
-!+
-!+   CROSSED AND VERTICAL SEGMENTS SWAPPED (SEE STOSEG41)
-!
-!history  JMH
-!+        14/10/09
-!+        V6P0
-!+   DIM1XMT,DIM2XMT,STOXMT ADDED, + CASE STOXMT=2
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIM1XMT        |-->| FIRST DIMENSION OF XMT
-!| DIM2XMT        |-->| SECOND DIMENSION OF XMT
-!| ELTSEG         |-->| SEGMENTS OF A TRIANGLE
-!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
-!| NELMAX         |-->| FIRST DIMENSION OF IKLE AND W.
-!| NSEG1          |-->| NUMBER OF SEGMENTS
-!| ORISEG         |-->| ORIENTATION OF SEGMENTS
-!| STOXMT         |-->| STORAGE OF XMT 1: (NELMAX,*)
-!|                |   |                2: (*,NELMAX)
-!| XM             |<--| ASSEMBLED OFF-DIAGONAL TERMS XA12,23,31
-!| XMT            |-->| ELEMENT BY ELEMENT STORAGE OF MATRIX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_AS3_4141_S => AS3_4141_S
 !

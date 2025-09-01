@@ -1,32 +1,19 @@
-!                   ***************
-                    FUNCTION QBBJ78
-!                   ***************
-!
+!> @brief COMPUTES THE FRACTION OF BREAKING WAVES: QB.
+!!        QB IS USED IN BATTJES AND JANSSEN (1978).
+!!
+!! @par References
+!! - BATTJES AND JANSSEN (1978) :
+!!   "ENERGY LOSS AND SET-UP DUE TO BREAKING
+!!   OF RANDOM WAVES". ICCE'78.
+!! - DINGEMANS (1983) :
+!!   "VERIFICATION OF NUMERICAL WAVE PROPAGATION
+!!   MODELS WITH FIELD MEASUREMENTS. CREDIZ
+!!   VERIFICATION HARINGVLIET".
+!!
+!! @param[in]     B     (H_RMS/H_MAX)
+!! @param[in]     IQBBJ INDEX OF THE SLECTED COMPUTATION METHOD
+      FUNCTION QBBJ78
      &( B     , IQBBJ )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   23/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE FRACTION OF BREAKING WAVES: QB.
-!+                QB IS USED IN BATTJES AND JANSSEN (1978).
-!
-!reference  BATTJES AND JANSSEN (1978) :
-!+                     "ENERGY LOSS AND SET-UP DUE TO BREAKING
-!+                      OF RANDOM WAVES". ICCE'78.
-!reference DINGEMANS (1983) :
-!+                     "VERIFICATION OF NUMERICAL WAVE PROPAGATION
-!+                      MODELS WITH FIELD MEASUREMENTS. CREDIZ
-!+                      VERIFICATION HARINGVLIET".
-!
-!history  F.BECQ; M. BENOIT (EDF/DER/LNH)
-!+        14/02/96
-!+        V1P1
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| B              |-->| (H_RMS/H_MAX)
-!| IQBBJ          |-->| INDEX OF THE SLECTED COMPUTATION METHOD
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_QBBJ78 => QBBJ78
       IMPLICIT NONE

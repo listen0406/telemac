@@ -1,96 +1,63 @@
-!                   ****************
-                    SUBROUTINE DAMOC
-!                   ****************
-!
+!> @brief MAIN ROUTINE OF THE DAMOCLES LIBRARY
+!!        CALLED BY THE DAMOCLES EXECUTABLE (DAMOCLE.F)
+!!        CALLED BY THE LNH COMPUTATIONAL CODES.
+!!
+!! @note PORTABILITY : IBM,CRAY,HP,SUN
+!!
+!! @param[out]    ADRESS TABLEAU DES ADRESSES DES MOTS CLES
+!! @param[out]    DIMENS TABLEAU DES DIMENSIONS DES MOTS CLES
+!! @param[in]     NMAX   TAILLE MAXIMALE AUTORISEE POUR LES TABLEAUX
+!! @param[in]     DOC    LOGIQUE DE DOCUMENTATION DE LA SORTIE
+!!                       = VRAI : IMPRIME L'AIDE (FICHIER RESULTAT)
+!!                       = FAUX : N'IMPRIME PAS L'AIDE
+!! @param[in]     LLNG   NUMERO DE LA LANGUE DE DECODAGE
+!! @param[in]     LLU    NUMERO DE L'UNITE LOGIQUE DES SORTIES
+!! @param[out]    MOTINT TABLEAU DES VALEURS ENTIERES
+!! @param[out]    MOTREA TABLEAU DES VALEURS REELLES
+!! @param[out]    MOTLOG TABLEAU DES VALEURS LOGIQUES
+!! @param[out]    MOTCAR TABLEAU DES VALEURS CARACTERES
+!! @param[out]    MOTATT TABLEAU DES SUBMITS
+!! @param[out]    DEFINT TABLEAU DES VALEURS ENTIERES PAR DEFAUT
+!! @param[out]    DEFREA TABLEAU DES VALEURS REELLES PAR DEFAUT
+!! @param[out]    DEFLOG TABLEAU DES VALEURS LOGIQUES PAR DEFAUT
+!! @param[out]    DEFCAR TABLEAU DES VALEURS CARACTERES PAR DEFAUT
+!! @param[out]    DEFATT TABLEAU DES SUBMITS PAR DEFAUT
+!! @param[out]    USRINT TABLEAU DES VALEURS ENTIERES A USAGE LOCAL
+!! @param[out]    USRREA TABLEAU DES VALEURS REELLES A USAGE LOCAL
+!! @param[out]    USRLOG TABLEAU DES VALEURS LOGIQUES A USAGE LOCAL
+!! @param[out]    USRCAR TABLEAU DES VALEURS CARACTERES A USAGE LOCAL
+!! @param[out]    USRATT TABLEAU DES SUBMITS A USAGE LOCAL
+!! @param[out]    MOTCLE TABLEAU DES MOTS CLES ACTIFS
+!! @param[out]    TAILLE TABLEAU DES LONGUEURS DES MOTS CLES
+!! @param[out]    TROUVE INDICATEUR D'ETAT DES MOTS CLES
+!!                       = 0 : AUCUNE VALEUR TROUVEE
+!!                       = 1 : VALEUR PAR DEFAUT TROUVEE
+!!                       = 2 : VALEUR TROUVEE (FICHIER DE DONNEES)
+!!                       = 3 : AUCUNE VALEUR TROUVEE (OPTIONNELLE)
+!!                       = 5 : TABLEAU DE MOTS A SUBMIT COMPACTE
+!!                       = 6 : MOT CLE A SUBMIT FORCE NON AFFECTE
+!!                       = 7 : MOT CLE A SUBMIT FORCE AFFECTE (DICO)
+!!                       = 8 : MOT CLE A SUBMIT FORCE AFFECTE (CAS)
+!!                       = 9 : FICHIER DICO : SUBMIT + VALEUR LANCEUR
+!!                       =10 : FICHIER CAS  : SUBMIT + VALEUR LANCEUR
+!! @param[out]    UTINDX TABLEAU DE LOGIQUES D'UTILISATION DES INDEX
+!! @param[in]     NFICMO NUMERO DE CANAL DU FICHIER DES MOTS-CLES
+!! @param[in]     NFICDA NUMERO DE CANAL DU FICHIER DES DONNEES
+!! @param[out]    INDIC  TABLEAU D'INDICATEURS D'ETAT DES MOTS CLES
+!!                       = 0 : PAS DE SUBMIT & NON TABLEAU
+!!                       = 1 : PAS DE SUBMIT & TABLEAU
+!!                       = 2 : AVEC   SUBMIT & NON TABLEAU
+!!                       = 3 : AVEC   SUBMIT & TABLEAU
+!! @param[in]     GESTD  LOGIQUE D'APPEL PAR LE GESTIONNAIRE D'ETUDES
+!! @param[in]     NBLANG NOMBRE DE LANGUES CONNUES
+!! @param[in]     RETRY
+      SUBROUTINE DAMOC
      &( ADRESS , DIMENS , NMAX   , DOC    , LLNG   , LLU    ,
      &  MOTINT , MOTREA , MOTLOG , MOTCAR , MOTATT ,
      &  DEFINT , DEFREA , DEFLOG , DEFCAR , DEFATT ,
      &  USRINT , USRREA , USRLOG , USRCAR , USRATT ,
      &  MOTCLE , TAILLE , TROUVE , UTINDX , NFICMO , NFICDA ,
      &  INDIC  , GESTD  , NBLANG , RETRY )
-!
-!***********************************************************************
-! DAMOCLES   V7P2
-!***********************************************************************
-!
-!brief    MAIN ROUTINE OF THE DAMOCLES LIBRARY
-!+             CALLED BY THE DAMOCLES EXECUTABLE (DAMOCLE.F)
-!+             CALLED BY THE LNH COMPUTATIONAL CODES.
-!
-!note     PORTABILITY : IBM,CRAY,HP,SUN
-!
-!history  J-M HERVOUET (LNH); A. YESSAYAN; L. LEGUE
-!+        10/11/2008
-!+        V5P9
-!+   First version
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        07/03/2016
-!+        V7P2
-!+   Changing array SIZE into TAILLE (SIZE is a Fortran function).
-!+   Declarations CHARACTER*... replaced by CHARACTER(LEN=...).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ADRESS         |<--| TABLEAU DES ADRESSES DES MOTS CLES
-!| DEFATT         |<--| TABLEAU DES SUBMITS PAR DEFAUT
-!| DEFCAR         |<--| TABLEAU DES VALEURS CARACTERES PAR DEFAUT
-!| DEFINT         |<--| TABLEAU DES VALEURS ENTIERES PAR DEFAUT
-!| DEFLOG         |<--| TABLEAU DES VALEURS LOGIQUES PAR DEFAUT
-!| DEFREA         |<--| TABLEAU DES VALEURS REELLES PAR DEFAUT
-!| DIMENS         |<--| TABLEAU DES DIMENSIONS DES MOTS CLES
-!| DOC            |-->| LOGIQUE DE DOCUMENTATION DE LA SORTIE
-!|                |   | = VRAI : IMPRIME L'AIDE (FICHIER RESULTAT)
-!|                |   | = FAUX : N'IMPRIME PAS L'AIDE
-!| GESTD          |-->| LOGIQUE D'APPEL PAR LE GESTIONNAIRE D'ETUDES
-!| INDIC          |<--| TABLEAU D'INDICATEURS D'ETAT DES MOTS CLES
-!|                |   | = 0 : PAS DE SUBMIT & NON TABLEAU
-!|                |   | = 1 : PAS DE SUBMIT & TABLEAU
-!|                |   | = 2 : AVEC   SUBMIT & NON TABLEAU
-!|                |   | = 3 : AVEC   SUBMIT & TABLEAU
-!| LLNG           |-->| NUMERO DE LA LANGUE DE DECODAGE
-!| LLU            |-->| NUMERO DE L'UNITE LOGIQUE DES SORTIES
-!| MOTATT         |<--| TABLEAU DES SUBMITS
-!| MOTCAR         |<--| TABLEAU DES VALEURS CARACTERES
-!| MOTCLE         |<--| TABLEAU DES MOTS CLES ACTIFS
-!| MOTINT         |<--| TABLEAU DES VALEURS ENTIERES
-!| MOTLOG         |<--| TABLEAU DES VALEURS LOGIQUES
-!| MOTREA         |<--| TABLEAU DES VALEURS REELLES
-!| NBLANG         |-->| NOMBRE DE LANGUES CONNUES
-!| NFICDA         |-->| NUMERO DE CANAL DU FICHIER DES DONNEES
-!| NFICMO         |-->| NUMERO DE CANAL DU FICHIER DES MOTS-CLES
-!| NMAX           |-->| TAILLE MAXIMALE AUTORISEE POUR LES TABLEAUX
-!| RETRY          |---|
-!| TAILLE         |<--| TABLEAU DES LONGUEURS DES MOTS CLES
-!| TROUVE         |<--| INDICATEUR D'ETAT DES MOTS CLES
-!|                |   | = 0 : AUCUNE VALEUR TROUVEE
-!|                |   | = 1 : VALEUR PAR DEFAUT TROUVEE
-!|                |   | = 2 : VALEUR TROUVEE (FICHIER DE DONNEES)
-!|                |   | = 3 : AUCUNE VALEUR TROUVEE (OPTIONNELLE)
-!|                |   | = 5 : TABLEAU DE MOTS A SUBMIT COMPACTE
-!|                |   | = 6 : MOT CLE A SUBMIT FORCE NON AFFECTE
-!|                |   | = 7 : MOT CLE A SUBMIT FORCE AFFECTE (DICO)
-!|                |   | = 8 : MOT CLE A SUBMIT FORCE AFFECTE (CAS)
-!|                |   | = 9 : FICHIER DICO : SUBMIT + VALEUR LANCEUR
-!|                |   | =10 : FICHIER CAS  : SUBMIT + VALEUR LANCEUR
-!| USRATT         |<--| TABLEAU DES SUBMITS A USAGE LOCAL
-!| USRCAR         |<--| TABLEAU DES VALEURS CARACTERES A USAGE LOCAL
-!| USRINT         |<--| TABLEAU DES VALEURS ENTIERES A USAGE LOCAL
-!| USRLOG         |<--| TABLEAU DES VALEURS LOGIQUES A USAGE LOCAL
-!| USRREA         |<--| TABLEAU DES VALEURS REELLES A USAGE LOCAL
-!| UTINDX         |<--| TABLEAU DE LOGIQUES D'UTILISATION DES INDEX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_DAMOCLES
       USE DECLARATIONS_SPECIAL

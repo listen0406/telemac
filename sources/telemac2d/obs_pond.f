@@ -1,30 +1,18 @@
-!                         ***************
-                          MODULE OBS_POND
-!                         ***************
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Module containing all subroutines to deal with
-!+        the specifics of a pond.
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        13/07/2023
-!+        V9P1
-!+        Initial implementation.
-!
-!details  Ponds are defined as a correspondance table of a volume and
-!+          a free surface level.
-!         The volume would increase or decrease according to
-!+          discharges in and out of the volume. Variations in tracers
-!+          would also be recorded.
-!+        Ponds can either be reals (i.e. a polygon masking a part of
-!+          the mesh) or virtual (i.e. outside of the mesh, not liked
-!+          to a polygon).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Module containing all subroutines to deal with
+!!        the specifics of a pond.
+!!
+!! @details
+!! Ponds are defined as a correspondance table of a volume and
+!! a free surface level.
+!!
+!! The volume would increase or decrease according to
+!! discharges in and out of the volume. Variations in tracers
+!! would also be recorded.
+!!
+!! Ponds can either be reals (i.e. a polygon masking a part of
+!! the mesh) or virtual (i.e. outside of the mesh, not liked
+!! to a polygon).
+      MODULE OBS_POND
 !
       USE DECLARATIONS_SPECIAL
 !
@@ -68,30 +56,15 @@
 !
 !=======================================================================
 !
-!                     ********************************
-                      SUBROUTINE READ_FIC_PND_SETTINGS
-!                     ********************************
-!
+!> @brief Set a default value for all parameters defining the pond
+!!        (see DICO in the module declaration above).
+!!        Then reads and sets these with the values read from the user
+!!        file : FILE OF SETTINGS FOR THE OBSTACLES
+!!
+!! @param[in]     IFIC UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
+!! @param[in]     J    ID NUMBER OF THE OBSTACLE
+      SUBROUTINE READ_FIC_PND_SETTINGS
      &( IFIC,J )
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Set a default value for all parameters defining the pond
-!+        (see DICO in the module declaration above).
-!+        Then reads and sets these with the values read from the user
-!+        file : FILE OF SETTINGS FOR THE OBSTACLES
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        13/07/2023
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFIC    |-->| UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
-!| J       |-->| ID NUMBER OF THE OBSTACLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -273,27 +246,12 @@
 !
 !======================================================================
 !
-!                       ***************************
-                        SUBROUTINE GET_PND_VARIABLE
-!                       ***************************
-!
+!> @brief Re-interpolate reference water level given SUMV and
+!!        the function H = fct(V)
+!!
+!! @param[in,out] POND AN OBSTACLE' DEFINITION, IN THE CASE OF STORAGE POND
+      SUBROUTINE GET_PND_VARIABLE
      &( POND )
-!
-!**********************************************************************
-! BIEF   V9P1
-!**********************************************************************
-!
-!brief    Re-interpolate reference water level given SUMV and
-!         the function H = fct(V)
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        13/07/2023
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| POND   |<->| AN OBSTACLE' DEFINITION, IN THE CASE OF STORAGE POND
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

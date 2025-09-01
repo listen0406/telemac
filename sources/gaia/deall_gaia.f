@@ -1,16 +1,5 @@
-!                   *********************
-                    SUBROUTINE DEALL_GAIA
-!                   *********************
-!
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief    Memory deallocation of structures, aliases, blocks...
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Memory deallocation of structures, aliases, blocks...
+      SUBROUTINE DEALL_GAIA
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

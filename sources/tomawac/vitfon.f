@@ -1,30 +1,14 @@
-!                   *****************
-                    SUBROUTINE VITFON
-!                   *****************
-!
+!> @brief COMPUTES THE MAXIMUM ORBITAL VELOCITY NEAR THE BOTTOM
+!!        (AVERAGE VELOCITY ON THE SPECTRUM).
+!!
+!! @param[in,out] VIFOND
+!! @param[in]     F      VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+      SUBROUTINE VITFON
      &(VIFOND, F, XK , NF    , NPOIN2, NDIRE )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   29/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE MAXIMUM ORBITAL VELOCITY NEAR THE BOTTOM
-!+               (AVERAGE VELOCITY ON THE SPECTRUM).
-!
-!history  M. BENOIT
-!+        05/07/96
-!+        V1P2
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEPTH          |-->| WATER DEPTH
-!| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
-!| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| UWBM           |<--| MAXIMUM ORBITAL VELOCITY NEAR THE BOTTOM
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, DFREQ, DEPTH,
      &                                 LIMSINH

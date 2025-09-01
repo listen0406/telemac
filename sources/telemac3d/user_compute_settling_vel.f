@@ -1,38 +1,28 @@
-!                 ************************************
-                  SUBROUTINE USER_COMPUTE_SETTLING_VEL
-!                 ************************************
-!
+!> @brief USER SUBROUTINE TO CUSTOMIZE THE COMPUTATION OF SETTLING
+!!        VELOCITIES.
+!!        CREATED FROM ALREADY EXISTING SUBROUTINE: COMPUTE_SETTLING_VEL
+!!
+!! @param[in,out] WCHU   SEDIMENT SETTLING VELOCITY (M/S)
+!! @param[in]     U      U COMPONENT OF THE VELOCITY
+!! @param[in]     V      V COMPONENT OF THE VELOCITY
+!! @param[in,out] TRAV1  WORK ARRAY
+!! @param[in,out] TRAV2  WORK ARRAY
+!! @param[in,out] TRAV3  WORK ARRAY
+!! @param[in]     S      VOID STRUCTURE
+!! @param[in,out] MESH3D 3D MESH
+!! @param[in]     IELM3  DISCRETISATION TYPE FOR 3D
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[in]     NPOIN3 NUMBER OF POINTS IN 3D
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     UETCAR SQUARE OF THE FRICTION VELOCITY
+!! @param[in]     TA     TRACER CONCENTRATION (LAST ONE, NTRAC, IS SED)
+!! @param[in]     HN     WATER DEPTH AT TIME N
+      SUBROUTINE USER_COMPUTE_SETTLING_VEL
      &(WCHU,U,V,TRAV1,TRAV2,TRAV3,S,MESH3D, IELM3,
      & NPOIN2,NPOIN3,NPLAN,MSK,MASKEL,UETCAR,TA,HN)
-!
-!***********************************************************************
-! TELEMAC3D   V8P5
-!***********************************************************************
-!
-!brief    USER SUBROUTINE TO CUSTOMIZE THE COMPUTATION OF SETTLING
-!+        VELOCITIES.
-!+        CREATED FROM ALREADY EXISTING SUBROUTINE: COMPUTE_SETTLING_VEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HN             |-->| WATER DEPTH AT TIME N
-!| IELM3          |-->| DISCRETISATION TYPE FOR 3D
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH3D         |<->| 3D MESH
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPOIN3         |-->| NUMBER OF POINTS IN 3D
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| S              |-->| VOID STRUCTURE
-!| TA             |-->| TRACER CONCENTRATION (LAST ONE, NTRAC, IS SED)
-!| TOB            |-->| BED SHEAR STRESS (INCLUDES TURBULENCE DAMPING)
-!| TRAV1          |<->| WORK ARRAY
-!| TRAV2          |<->| WORK ARRAY
-!| TRAV3          |<->| WORK ARRAY
-!| U,V            |-->| VELOCITY COMPONENTS
-!| UETCAR         |-->| SQUARE OF THE FRICTION VELOCITY
-!| WCHU           |<->| SEDIMENT SETTLING VELOCITY (M/S)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

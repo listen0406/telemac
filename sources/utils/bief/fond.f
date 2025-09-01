@@ -1,42 +1,15 @@
-!                   ***************
-                    SUBROUTINE FOND
-!                   ***************
-!
+!> @brief INITIALISES THE BOTTOM ELEVATION.
+!!
+!! @param[out]    ZF     ELEVATION OF BOTTOM
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NFON   LOGICAL UNIT OF FILE FOR BOTTOM BATHYMETRY
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     KP1BOR GIVES THE NEXT BOUNDARY POINT IN A CONTOUR
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+      SUBROUTINE FOND
      &(ZF  ,X,Y,NPOIN,NFON,NBOR,KP1BOR,NPTFR)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    INITIALISES THE BOTTOM ELEVATION.
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/03/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| KP1BOR         |-->| GIVES THE NEXT BOUNDARY POINT IN A CONTOUR
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NFON           |-->| LOGICAL UNIT OF FILE FOR BOTTOM BATHYMETRY
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| ZF             |-->| ELEVATION OF BOTTOM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_FOND => FOND
 !

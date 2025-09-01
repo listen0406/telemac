@@ -1,49 +1,7 @@
-!                   ***************************
-                    SUBROUTINE CVSP_MAKE_ACTLAY
-!                   ***************************
+!> @brief BUILD A NEW ACTIVE LAYER WITH DATA FROM VERTICAL SORTING PROFILE
+!!        AND A NEW ACTIVE STRATUM WITH DATA FROM VERTICAL SORTING PROFILE
+      SUBROUTINE CVSP_MAKE_ACTLAY
 !
-!
-!***********************************************************************
-! GAIA   V8P1                                   16/05/2017
-!***********************************************************************
-!
-!>@brief  BUILD A NEW ACTIVE LAYER WITH DATA FROM VERTICAL SORTING PROFILE
-!!      AND A NEW ACTIVE STRATUM WITH DATA FROM VERTICAL SORTING PROFILE
-!
-!
-!>@history U.MERKEL & REBEKKA KOPMANN
-!!        2012
-!!        V6P2
-!
-!>@history PABLO TASSI PAT (EDF-LNHE)
-!!        12/02/2013
-!!        V6P3
-!! PREPARING FOR THE USE OF A HIGHER NSICLM VALUE
-!! (BY REBEKKA KOPMANN)
-!
-!>@history  P. A. TASSI (EDF R&D, LNHE)
-!!        12/03/2013
-!!        V6P3
-!!   Cleaning, cosmetic
-!
-!>@history  UWE MERKEL (UHM), R. KOPMANN (BAW)
-!!        2016 / 2017
-!!        V6P3 / V7P2
-!!   Robustnes improved
-!
-!>@history  R. KOPMANN (BAW)
-!!        19/02/2019
-!!        V7P2
-!!   total volume calculated directly with cvsp variables
-!
-!>@history  R. KOPMANN (BAW)
-!!        25/02/2019
-!!        V7P2
-!!   inserting checking mass per class, removing 1/NSICLA
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
       USE BIEF_DEF
       USE BIEF
       USE DECLARATIONS_GAIA

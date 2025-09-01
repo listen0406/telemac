@@ -1,39 +1,20 @@
-!                   *****************
-                    SUBROUTINE WCHIND
-!                   *****************
-!
+!> @brief MODELS HINDERED CONCENTRATION DEPENDENT SETTLING VELOCITY IN 3D
+!!        ACCORDING TO EITHER 1. WHITEHOUSE ET AL. (2000):
+!!        WCHU = WCHU* (1 - C/CGEL)^5
+!!        OR 2. WINTERWERP (1999):
+!!        WCHU =
+!!
+!! @param[in,out] WCHU      SEDIMENT SETTLING VELOCITY
+!! @param[in,out] C         CONCENTRATION OF SED AT NODES
+!!                          (ACTUALLY TRAV1 BIEF OBJECT WORK ARRAY)
+!! @param[in]     CINI      THRESHOLD CONCENTRATION FOR HINDERING TO START
+!! @param[in]     CGEL      SEDIMENT CONCENTRATION AT WHICH SEDIMENT FORMS
+!!                          A WEAK SOIL (KG/M3)
+!! @param[in]     NPOIN3    TOTAL NUMBER OF POINTS IN 3D MESH
+!! @param[in]     HIND_TYPE 1:WHITEHOUSE ET AL. (2000), 2:WINTERWERP (1999)
+!!                          (NOTE THAT OPTION 2 IS NOT WORKING YET)
+      SUBROUTINE WCHIND
      &(WCHU,C,CINI,CGEL,NPOIN3,HIND_TYPE)
-!
-!***********************************************************************
-! TELEMAC3D   V9P0
-!***********************************************************************
-!
-!brief    MODELS HINDERED CONCENTRATION DEPENDENT SETTLING VELOCITY IN 3D
-!+        ACCORDING TO EITHER 1. WHITEHOUSE ET AL. (2000):
-!+
-!+        WCHU = WCHU* (1 - C/CGEL)^5
-!+
-!+        OR 2. WINTERWERP (1999):
-!+
-!+        WCHU =
-!+
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments in sediment merged on 25/02/2014.
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| CONCENTRATION OF SED AT NODES
-!|                |   | (ACTUALLY TRAV1 BIEF OBJECT WORK ARRAY)
-!| HN             |-->| WATER DEPTH
-!| NPOIN3         |-->| TOTAL NUMBER OF POINTS IN 3D MESH
-!| WCHU           |<->| SEDIMENT SETTLING VELOCITY
-!| CGEL           |<--| SEDIMENT CONCENTRATION AT WHICH SEDIMENT FORMS
-!|                |   | A WEAK SOIL (KG/M3)
-!| CINI           |-->| THRESHOLD CONCENTRATION FOR HINDERING TO START
-!| HIND_TYPE      |-->| 1:WHITEHOUSE ET AL. (2000), 2:WINTERWERP (1999)
-!|                |-->| (NOTE THAT OPTION 2 IS NOT WORKING YET)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

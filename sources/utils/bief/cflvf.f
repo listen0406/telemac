@@ -1,123 +1,48 @@
-!                   ****************
-                    SUBROUTINE CFLVF
-!                   ****************
-!
+!> @brief COMPUTES THE MAXIMUM TIMESTEP THAT ENABLES
+!!        MONOTONY OF THE N ADVECTION SCHEME.
+!!
+!! @param[in,out] DTMAX    MAXIMUM TIME STEP FOR STABILITY
+!! @param[in]     HSTART   H AT BEGINNING OF SUB TIME STEP
+!! @param[in]     FXMAT    FLUXES
+!! @param[in]     FXMATPAR FLUXES ASSEMBLED IN PARALLEL
+!! @param[in]     MAS      INTEGRAL OF TEST FUNCTIONS (=AREA AROUND POINTS)
+!! @param[in]     DT       TIME STEP
+!! @param[in]     FXBOR    BOUNDARY FLUXES
+!! @param[in]     SMH      RIGHT HAND SIDE OF CONTINUITY EQUATION
+!! @param[in]     YASMH    IF YES, TAKE SHM INTO ACCOUNT
+!! @param[in,out] TAB1     WORK ARRAY
+!! @param[in]     NSEG     NUMBER OF SEGMENTS
+!! @param[in]     NPOIN    NUMBER OF POINTS IN THE MESH
+!! @param[in]     NPTFR    NUMBER OF BOUNDARY POINTS
+!! @param[in]     GLOSEG   GLOBAL NUMBER OF THE 2 POINTS OF A SEGMENT
+!! @param[in]     SIZGLO   FIRST DIMENSION OF GLOSEG
+!! @param[in,out] MESH     MESH STRUCTURE
+!! @param[in]     MSK      IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKPT   ARRAY FOR MASKING POINTS
+!! @param[in]     RAIN     IF YES: RAIN OR EVAPORATION
+!! @param[in]     PLUIE    RAIN OR EVAPORATION IN M/S
+!! @param[in,out] FC
+!! @param[in]     NELEM
+!! @param[in]     IKLE
+!! @param[in]     LIMTRA
+!! @param[in]     KDIR
+!! @param[in]     KDDL
+!! @param[in]     FBOR
+!! @param[in]     FSCEXP
+!! @param[in]     TRAIN
+!! @param[in]     NBOR
+!! @param[in,out] MINFC
+!! @param[in,out] MAXFC
+!! @param[in]     SECU
+!! @param[in]     OPT      OPTION: 1=CLASSIC 2=BASED ON MIN AND MAX
+!!                         3=BASED ON GIVEN MIN AND MAX
+!! @param[in]     WITHABS  IF YES, STABILITY COMPUTED WITH ABSOLUTE VALUE
+!!                         OF FLUXES.
+      SUBROUTINE CFLVF
      &(DTMAX,HSTART,FXMAT,FXMATPAR,MAS,DT,FXBOR,SMH,YASMH,TAB1,NSEG,
      & NPOIN,NPTFR,GLOSEG,SIZGLO,MESH,MSK,MASKPT,RAIN,PLUIE,FC,
      & NELEM,IKLE,LIMTRA,KDIR,KDDL,FBOR,FSCEXP,TRAIN,NBOR,MINFC,MAXFC,
      & SECU,OPT,WITHABS)
-!
-!***********************************************************************
-! BIEF   V7P3
-!***********************************************************************
-!
-!brief    COMPUTES THE MAXIMUM TIMESTEP THAT ENABLES
-!+                MONOTONY OF THE N ADVECTION SCHEME.
-!
-!history  JMH
-!+        11/04/2008
-!+
-!+   ADDED YASMH
-!
-!history  JMH
-!+        10/06/2008
-!+
-!+   ADDED SIZGLO
-!
-!history  JMH
-!+        02/10/2008
-!+
-!+   PARALLEL MODE (ADDED FXMATPAR, ETC.)
-!
-!history  C-T PHAM (LNHE)
-!+        30/11/2009
-!+        V6P0
-!+   REFINED COMPUTATION OF DTMAX (AS IN 3D)
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/02/2012
-!+        V6P2
-!+   Rain and evaporation added (after initiative by O. Boutron, from
-!+   Tour du Valat, and O. Bertrand, Artelia group)
-!
-!history  S. PAVAN & J-M HERVOUET (EDF R&D, LNHE)
-!+        06/06/2013
-!+        V6P3
-!+   New stability criterion based on local min and max of function.
-!+   See hardcoded option OPT.
-!
-!history  S. PAVAN & J-M HERVOUET (EDF LAB, LNHE)
-!+        24/10/2013
-!+        V7P0
-!+   Old stability criterion simplified.
-!
-!history  S. PAVAN & J-M HERVOUET (EDF LAB, LNHE)
-!+        29/04/2014
-!+        V7P0
-!+   Security coefficient added (for predictor-corrector scheme).
-!
-!history  S. PAVAN & J-M HERVOUET (EDF LAB, LNHE)
-!+        13/10/2014
-!+        V7P0
-!+   More general formula with parameters COEMIN and COESOU to account
-!+   for predictor-corrector scheme.
-!
-!history  S. PAVAN & J-M HERVOUET (EDF LAB, LNHE)
-!+        16/06/2015
-!+        V7P1
-!+   Option OPT added in argument. Implementation of OPT=2 changed.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        27/09/2016
-!+        V7P2
-!+   Coefficients COEMIN and COESOU non longer useful. Stability is
-!+   done here only for the N scheme.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        29/09/2017
-!+        V7P3
-!+   Argument WITHABS added to have a new computation of the stability
-!+   condition for all predictor-corrector based schemes. This corrects
-!+   a possible hack in monotonicity (which never occurred in tests).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME STEP
-!| DTMAX          |<--| MAXIMUM TIME STEP FOR STABILITY
-!| FXBOR          |-->| BOUNDARY FLUXES
-!| FXMAT          |-->| FLUXES
-!| FXMATPAR       |-->| FLUXES ASSEMBLED IN PARALLEL
-!| GLOSEG         |-->| GLOBAL NUMBER OF THE 2 POINTS OF A SEGMENT
-!| HSTART         |-->| H AT BEGINNING OF SUB TIME STEP
-!| MAS            |-->| INTEGRAL OF TEST FUNCTIONS (=AREA AROUND POINTS)
-!| MASKPT         |-->| ARRAY FOR MASKING POINTS
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| OPT            |-->| OPTION: 1=CLASSIC 2=BASED ON MIN AND MAX
-!|                |   |         3=BASED ON GIVEN MIN AND MAX
-!| PLUIE          |-->| RAIN OR EVAPORATION IN M/S
-!| RAIN           |-->| IF YES: RAIN OR EVAPORATION
-!| SIZGLO         |-->| FIRST DIMENSION OF GLOSEG
-!| SMH            |-->| RIGHT HAND SIDE OF CONTINUITY EQUATION
-!| TAB1           |-->| WORK ARRAY
-!| WITHABS        |-->| IF YES, STABILITY COMPUTED WITH ABSOLUTE VALUE
-!|                |   | OF FLUXES.
-!| YASMH          |-->| IF YES, TAKE SHM INTO ACCOUNT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CFLVF => CFLVF
 !

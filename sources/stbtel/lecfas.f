@@ -1,26 +1,18 @@
-!                       *****************
-                        SUBROUTINE LECFAS
-!                       *****************
-!
+!> @brief Reading revlevant information from file created by the
+!!        FASTTABS mesh generator
+!!
+!! @param[in,out] X      Abscissae of the mesh points
+!! @param[in,out] Y      Ordinates of the mesh points
+!! @param[in,out] IKLE   Connectivity
+!! @param[in,out] NCOLOR Array of node colours for the boundary conditions
+!! @param[in,out] TFAST1 Working array (fasttabs)
+!! @param[in,out] TFAST2 Working array (fasttabs)
+!! @param[in]     ADDFAS Use of boundary conditions (fasttabs)
+!! @param[in]     NGEO   Index refering to the mesh generator file
+!! @param[in]     NFO1   Index refering to the triangle trigrid file
+      SUBROUTINE LECFAS
      & (X, Y, IKLE, NCOLOR, TFAST1, TFAST2, ADDFAS,
      &  NGEO , NFO1)
-!
-!***********************************************************************
-!     STBTEL V5P2
-!***********************************************************************
-!
-!brief    Reading revlevant information from file created by the
-!+           FASTTABS mesh generator
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X,Y           |-->| Mesh coordinates
-!| IKLE          |<->| Connectivity
-!| NCOLOR        |<--| Array of node colours for the boundary conditions
-!| TFAST1,2      |-->| Working array (fasttabs)
-!| ADDFAS        |-->| Use of boundary conditions (fasttabs)
-!| NGEO          |-->| Index refering to the mesh generator file
-!| NFO1          |-->| Index refering to the triangle trigrid file
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX

@@ -1,45 +1,31 @@
-!                   *****************
-                    SUBROUTINE QFROT1
-!                   *****************
-!
+!> @brief COMPUTES THE CONTRIBUTION OF THE BOTTOM FRICTION
+!!        SOURCE TERM BASED ON HASSELMANN ET AL.'S FORMULATION
+!!        (1973), MODIFIED BY BOUWS ET KOMEN (1983).
+!!
+!! @note THIS SOURCE TERM IS LINEAR IN F(FREQ,TETA), AND THE LINEAR
+!!       COEFFICIENT DOES NOT VARY WITH TIME.
+!!
+!!       CFROT1 (USED IN WAM CYCLE 4) EQUALS 0.038 M2.S-3.
+!!
+!! @par References
+!! - HASSELMANN ET AL. (1973) :
+!!   "MEASUREMENTS OF WIND-WAVE GROWTH AND SWELL
+!!   DECAY DURING THE JOINT NORTH SEA WAVE PROJECT
+!!   (JONSWAP)". DEUTSCHEN HYDROGRAPHISVHEN ZEITSCHRIFT, REIHE A(8), NUM 12.
+!! - BOUWS E., KOMEN G.J. (1983) :
+!!   "ON THE BALANCE BETWEEN GROWTH AND DISSIPATION
+!!   IN AN EXTREME DEPTH-LIMITED WIND-SEA IN THE
+!!   SOUTHERN NORTH-SEA". JPO, VOL 13.
+!!
+!! @param[in,out] TSTOT  TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in,out] TSDER  DERIVED PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in]     F      DIRECTIONAL SPECTRUM
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in,out] NF     NOMBRE DE FREQUENCES DE DISCRETISATION
+!! @param[in,out] NDIRE  NOMBRE DE DIRECTIONS DE DISCRETISATION
+!! @param[in]     NPOIN2 NOMBRE DE POINTS DU MAILLAGE SPATIAL
+      SUBROUTINE QFROT1
      &( TSTOT , TSDER , F     , XK    , NF    , NDIRE , NPOIN2)
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   23/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE CONTRIBUTION OF THE BOTTOM FRICTION
-!+                SOURCE TERM BASED ON HASSELMANN ET AL.'S FORMULATION
-!+                (1973), MODIFIED BY BOUWS ET KOMEN (1983).
-!
-!note     THIS SOURCE TERM IS LINEAR IN F(FREQ,TETA), AND THE LINEAR
-!+          COEFFICIENT DOES NOT VARY WITH TIME.
-!note   CFROT1 (USED IN WAM CYCLE 4) EQUALS 0.038 M2.S-3.
-!
-!reference  HASSELMANN ET AL. (1973) :
-!+                     "MEASUREMENTS OF WIND-WAVE GROWTH AND SWELL
-!+                      DECAY DURING THE JOINT NORTH SEA WAVE PROJECT
-!+                     (JONSWAP)". DEUTSCHEN HYDROGRAPHISVHEN ZEITSCHRIFT, REIHE A(8), NUM 12.
-!reference BOUWS E., KOMEN G.J. (1983) :
-!+                     "ON THE BALANCE BETWEEN GROWTH AND DISSIPATION
-!+                      IN AN EXTREME DEPTH-LIMITED WIND-SEA IN THE
-!+                      SOUTHERN NORTH-SEA". JPO, VOL 13.
-!
-!history  P. THELLIER; M. BENOIT (EDF/DER/LNH)
-!+        03/04/95
-!+        V1P0
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CFROT1         |-->| BOTTOM FRICTION COEFFICIENT
-!| DEPTH          |-->| WATER DEPTH
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| NF             |-->| NOMBRE DE FREQUENCES DE DISCRETISATION
-!| NDIRE          |-->| NOMBRE DE DIRECTIONS DE DISCRETISATION
-!| NPOIN2         |-->| NOMBRE DE POINTS DU MAILLAGE SPATIAL
-!| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
-!| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, CFROT1, DEPTH, LIMSINH
       USE INTERFACE_TOMAWAC, EX_QFROT1 => QFROT1

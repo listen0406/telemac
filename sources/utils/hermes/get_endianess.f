@@ -1,26 +1,11 @@
-!                   ************************
-                    SUBROUTINE GET_ENDIANESS
-!                   ************************
-!
+!> @brief Returns endianess of a file
+!!
+!! @param[in]     FFORMAT   FORMAT OF THE FILE
+!! @param[in]     FID       FILE DESCRIPTOR
+!! @param[out]    ENDIANESS ENDIANESS
+!! @param[out]    IERR      0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_ENDIANESS
      &(FFORMAT,FID,ENDIANESS,IERR)
-!
-!***********************************************************************
-! HERMES
-!***********************************************************************
-!
-!brief    Returns endianess of a file
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| ENDIANESS      |<->| ENDIANESS
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

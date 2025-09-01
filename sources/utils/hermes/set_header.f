@@ -1,28 +1,13 @@
-!                   *******************
-                    SUBROUTINE SET_HEADER
-!                   *******************
-!
+!> @brief Writes the Title and the name and units of the variables
+!!
+!! @param[in]     FFORMAT  FORMAT OF THE FILE
+!! @param[in]     FILE_ID  FILE DESCRIPTOR
+!! @param[in]     TITLE    TITLE OF THE MESH
+!! @param[in]     NVAR     NUMBER OF VARIABLES
+!! @param[in]     VAR_NAME NAME AND UNITS OF THE VARIABLES
+!! @param[out]    IERR     0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE SET_HEADER
      &(FFORMAT,FILE_ID,TITLE,NVAR,VAR_NAME,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Writes the Title and the name and units of the variables
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| TITLE          |-->| TITLE OF THE MESH
-!| NVAR           |-->| NUMBER OF VARIABLES
-!| VAR_NAME       |-->| NAME AND UNITS OF THE VARIABLES
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

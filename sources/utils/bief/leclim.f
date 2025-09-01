@@ -1,72 +1,37 @@
-!                   *****************
-                    SUBROUTINE LECLIM
-!                   *****************
-!
+!> @brief READS THE BOUNDARY CONDITIONS FILE AND
+!!        STORES IN ARRAYS THE DATA READ.
+!!
+!! @param[in,out] LIHBOR          TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in,out] LIUBOR          TYPE OF BOUNDARY CONDITIONS ON U
+!! @param[in,out] LIVBOR          TYPE OF BOUNDARY CONDITIONS ON V
+!! @param[in,out] LITBOR          PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
+!! @param[in,out] HBOR            PRESCRIBED BOUNDARY CONDITION ON DEPTH
+!! @param[in,out] UBOR            PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
+!! @param[in,out] VBOR            PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
+!! @param[in,out] TBOR            PRESCRIBED BOUNDARY CONDITION ON TRACER
+!! @param[in,out] CHBORD          FRICTION COEFFICIENT AT BOUNDARY
+!! @param[in,out] ATBOR           THERMAL EXCHANGE COEFFICIENT
+!! @param[in,out] BTBOR           THERMAL EXCHANGE COEFFICIENT
+!! @param[in]     NPTFR           NUMBER OF BOUNDARY POINTS
+!! @param[in]     CODE            3 LETTER NAME OF THE CODE
+!! @param[in]     TRAC            IF YES, THERE ARE TRACERS
+!! @param[in]     FFORMAT         FILE FORMAT
+!! @param[in]     NGEO            LOGICAL UNIT OF BOUNDARY CONDITIONS FILE
+!! @param[in]     KENT            CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!! @param[in]     KENTU           CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
+!! @param[in]     KSORT           CONVENTION FOR FREE OUTPUT
+!! @param[in]     KADH            CONVENTION FOR NO SLIP BOUNDARY CONDITION
+!! @param[in]     KLOG            CONVENTION FOR SOLID BOUNDARY
+!! @param[in]     KINC            CONVENTION FOR INCIDENT WAVE BOUNDARY CONDITION
+!! @param[in,out] NUMLIQ          LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
+!! @param[in,out] MESH            MESH STRUCTURE
+!! @param[in,out] BOUNDARY_COLOUR COLOUR OF BOUNDARY POINT (DEFAULT: ITS RANK)
+!! @param[in]     NPTFR2          NUMBER OF QUADRATIC BOUNDARY POINTS
+      SUBROUTINE LECLIM
      &(LIHBOR,LIUBOR,LIVBOR,LITBOR,HBOR,UBOR,VBOR,TBOR,
      & CHBORD,ATBOR,BTBOR,NPTFR,CODE,TRAC,FFORMAT,NGEO,
      & KENT,KENTU,KSORT,KADH,KLOG,KINC,NUMLIQ,MESH,BOUNDARY_COLOUR,
      & NPTFR2)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    READS THE BOUNDARY CONDITIONS FILE AND
-!+                STORES IN ARRAYS THE DATA READ.
-!
-!history  J-M HERVOUET (LNHE)
-!+        09/07/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!history  J. GRASSET (Daresbury Lab & EDF)
-!+        01/05/2018
-!+        Add code for managing concatenated mesh
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON U
-!| LIVBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON V
-!| LITBOR         |-->| PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
-!| HBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON DEPTH
-!| UBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
-!| VBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!| TBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON TRACER
-!| CHBORD         |<--| FRICTION COEFFICIENT AT BOUNDARY
-!| ATBOR,BTBOR    |<--| THERMAL EXCHANGE COEFFICIENTS.
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| CODE           |-->| 3 LETTER NAME OF THE CODE
-!| TRAC           |-->| IF YES, THERE ARE TRACERS
-!| FFORMAT        |-->| FILE FORMAT
-!| NGEO           |-->| LOGICAL UNIT OF BOUNDARY CONDITIONS FILE
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
-!| KSORT          |-->| CONVENTION FOR FREE OUTPUT
-!| KADH           |-->| CONVENTION FOR NO SLIP BOUNDARY CONDITION
-!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| KINC           |-->| CONVENTION FOR INCIDENT WAVE BOUNDARY CONDITION
-!| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
-!| MESH           |-->| MESH STRUCTURE
-!| BOUNDARY_COLOUR|<--| COLOUR OF BOUNDARY POINT (DEFAULT: ITS RANK)
-!| NPTFR2         |-->| NUMBER OF QUADRATIC BOUNDARY POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_LECLIM => LECLIM
       USE INTERFACE_HERMES

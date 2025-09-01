@@ -1,41 +1,5 @@
-!                       *****************************
-                        SUBROUTINE CVSP_WRITE_PROFILE
-!                       *****************************
-!
-!***********************************************************************
-! GAIA   V8P1                                   05/12/2017
-!***********************************************************************
-!
-!>@brief  CVSP_WRITE_PROFILE
-!
-!>@history UWE MERKEL
-!!        20/07/2011
-!!        V6P3
-!
-!>@history PAT (PABLO TASSI)
-!!        2012-08-24
-!!        V6P3
-!! Add write(LU,*)
-!! Secure programming
-!
-!>@history  P. A. TASSI (EDF R&D, LNHE)
-!!        12/03/2013
-!!        V6P3
-!!   Cleaning, cosmetic
-!
-!>@history Y AUDOUIN (LNHE)
-!!       25/05/2015
-!!       V7P0
-!!       Modification to comply with the hermes module
-!
-!>@history  R.KOPMANN (BAW)
-!!        05/12/2017
-!!        V7P2
-!!        File opening via cas-file for VSPRES, no VSPHYD by default
-!!        anymore, but could be reactiveted
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief CVSP_WRITE_PROFILE
+      SUBROUTINE CVSP_WRITE_PROFILE
 !
       USE BIEF
       USE CVSP_OUTPUTFILES

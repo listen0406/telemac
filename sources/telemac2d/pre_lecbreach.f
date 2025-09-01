@@ -1,18 +1,9 @@
-!                   ************************
-                    SUBROUTINE PRE_LECBREACH
-!                   ************************
+!> @brief Read a breaches data file to identify the number of points per
+!!        breach
+!!
+!! @param[in]     IFIC File id
+      SUBROUTINE PRE_LECBREACH
      &(IFIC)
-!
-!***********************************************************************
-! TELEMAC2D   V8P5
-!***********************************************************************
-!
-!brief    Read a breaches data file to identify the number of points per
-!         breach
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFIC    [in]  File id
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC2D, ONLY : NBLS,LOGINB
       USE DECLARATIONS_SPECIAL

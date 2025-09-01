@@ -1,17 +1,6 @@
-!                     **********************
-                      MODULE FREEZEUP_KHIONE
-!                     **********************
-!
-!***********************************************************************
-! KHIONE   V7P3
-!***********************************************************************
-!
-!brief    Module containing all subroutines to deal with the physics
-!+        of freeze-up and frazil ice growth, at a node level.
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Module containing all subroutines to deal with the physics
+!!        of freeze-up and frazil ice growth, at a node level.
+      MODULE FREEZEUP_KHIONE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -28,34 +17,25 @@
 !
 !=======================================================================
 !
-!                   *************************
-                    SUBROUTINE THERMAL_GROWTH
-!                   *************************
-!
+!> @brief Source term for frazil cristals thermal growth/decay
+!!
+!! @param[in]     I         CELL INDEX
+!! @param[in]     TN        TRACERS
+!! @param[in]     TFRZ      FREEZING TEMPERATURE
+!! @param[in]     DT        TIME STEP
+!! @param[in,out] SRCGM_EXP EXPLICIT SOURCE OF FRAZIL
+!! @param[in,out] SRCGM_IMP IMPLICIT SOURCE OF FRAZIL
+!! @param[in,out] SUM_SRCGM SUM OF THERMAL GROWTH SOURCES (FOR TEMPERATURE SRC)
+!! @param[in,out] SUM_FRZL  SUM OF FRAZIL (TOTAL FRAIL CONC. FOR TEMPERATURE SRC)
+!! @param[in,out] SUM_SRC   SUM OF ALL EXPLICIT SOURCES OF FRAZIL
+!! @param[in]     EPS       TURBULENT DISSIPATION RATE
+!! @param[in]     ALPHA     TURBULENT INTENSITY
+!! @param[in]     CONSTSS   1.D0/(RO0*CP_EAU)
+!! @param[in,out] LIMFLAG   LIMITOR FLAG
+!! @param[in]     IMP
+      SUBROUTINE THERMAL_GROWTH
      &  ( I,TN,TFRZ,DT,SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
      &    SUM_SRC,EPS,ALPHA,CONSTSS,LIMFLAG,IMP)
-!
-!***********************************************************************
-! KHIONE   V8P2
-!***********************************************************************
-!
-!brief    Source term for frazil cristals thermal growth/decay
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I          |-->| CELL INDEX
-!| TN         |-->| TRACERS
-!| TFRZ       |-->| FREEZING TEMPERATURE
-!| DT         |-->| TIME STEP
-!| SRCGM_EXP  |<->| EXPLICIT SOURCE OF FRAZIL
-!| SRCGM_IMP  |<->| IMPLICIT SOURCE OF FRAZIL
-!| SUM_SRC    |<->| SUM OF ALL EXPLICIT SOURCES OF FRAZIL
-!| SUM_SRCGM  |<->| SUM OF THERMAL GROWTH SOURCES (FOR TEMPERATURE SRC)
-!| SUM_FRZL   |<->| SUM OF FRAZIL (TOTAL FRAIL CONC. FOR TEMPERATURE SRC)
-!| EPS        |-->| TURBULENT DISSIPATION RATE
-!| ALPHA      |-->| TURBULENT INTENSITY
-!| CONSTSS    |-->| 1.D0/(RO0*CP_EAU)
-!| LIMFLAG    |<->| LIMITOR FLAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,IND_T,
@@ -321,27 +301,17 @@
 !
 !=======================================================================
 !
-!                     ******************
-                      SUBROUTINE SEEDING
-!                     ******************
-!
+!> @brief Computes frazil ice seeding
+!!
+!! @param[in]     I       CELL INDEX
+!! @param[in]     HN      WATER DEPTH
+!! @param[in,out] TN      TRACERS
+!! @param[in]     TFRZ    FREEZING TEMPERATURE
+!! @param[in,out] SRCSE   EXPLICIT SOURCE OF FRAZIL
+!! @param[in,out] SUM_SRC SUM OF ALL EXPLICIT SOURCES OF FRAZIL
+!! @param[in,out] MINFLAG LOGICAL FLAG TO DISABLE SRCSN WHEN MIN CONC. REACHED
+      SUBROUTINE SEEDING
      &  ( I, HN, TN, TFRZ, SRCSE, SUM_SRC, MINFLAG )
-!
-!***********************************************************************
-! KHIONE   V8P2
-!***********************************************************************
-!
-!brief    Computes frazil ice seeding
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I          |-->| CELL INDEX
-!| HN         |-->| WATER DEPTH
-!| TN         |<->| TRACERS
-!| TFRZ       |-->| FREEZING TEMPERATURE
-!| SRCSE      |<->| EXPLICIT SOURCE OF FRAZIL
-!| SUM_SRC    |<->| SUM OF ALL EXPLICIT SOURCES OF FRAZIL
-!| MINFLAG    |<->| LOGICAL FLAG TO DISABLE SRCSN WHEN MIN CONC. REACHED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,IND_T,VK_FRZL,
@@ -427,28 +397,18 @@
 !
 !=======================================================================
 !
-!             *******************************
-              SUBROUTINE SECONDARY_NUCLEATION
-!             *******************************
-!
+!> @brief Computes secondary nucleation
+!!
+!! @param[in]     I       CELL INDEX
+!! @param[in]     TN      TRACERS
+!! @param[in]     DT      TIME STEP
+!! @param[in,out] SRCSN   EXPLICIT SOURCE OF FRAZIL
+!! @param[in,out] SUM_SRC SUM OF ALL EXPLICIT SOURCES OF FRAZIL
+!! @param[in]     EPS     TURBULENT DISSIPATION RATE
+!! @param[in,out] LIMFLAG LIMITOR FLAG
+!! @param[in]     MINFLAG MIN CONC. FLAG
+      SUBROUTINE SECONDARY_NUCLEATION
      &  ( I,TN,DT,SRCSN,SUM_SRC,EPS,LIMFLAG,MINFLAG )
-!
-!***********************************************************************
-! KHIONE   V8P2
-!***********************************************************************
-!
-!brief    Computes secondary nucleation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I          |-->| CELL INDEX
-!| TN         |-->| TRACERS
-!| DT         |-->| TIME STEP
-!| SRCSN      |<->| EXPLICIT SOURCE OF FRAZIL
-!| SUM_SRC    |<->| SUM OF ALL EXPLICIT SOURCES OF FRAZIL
-!| EPS        |-->| TURBULENT DISSIPATION RATE
-!| LIMFLAG    |<->| LIMITOR FLAG
-!| MINFLAG    |-->| MIN CONC. FLAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,ISNUC,XNU,
@@ -593,27 +553,17 @@
 !
 !=======================================================================
 !
-!             *******************************
-              SUBROUTINE FLOCCULATION_BREAKUP
-!             *******************************
-!
+!> @brief Computes floculation & breaking
+!!
+!! @param[in]     I       CELL INDEX
+!! @param[in]     TN      TRACERS
+!! @param[in]     DT      TIME STEP
+!! @param[in,out] SRCFB   EXPLICIT SOURCE OF FRAZIL
+!! @param[in,out] SUM_SRC SUM OF ALL EXPLICIT SOURCES OF FRAZIL
+!! @param[in,out] LIMFLAG LIMITOR FLAG
+!! @param[in]     MINFLAG MIN CONC. FLAG
+      SUBROUTINE FLOCCULATION_BREAKUP
      &  ( I,TN,DT,SRCFB,SUM_SRC,LIMFLAG,MINFLAG )
-!
-!***********************************************************************
-! KHIONE   V8P2
-!***********************************************************************
-!
-!brief    Computes floculation & breaking
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I          |-->| CELL INDEX
-!| TN         |-->| TRACERS
-!| DT         |-->| TIME STEP
-!| SRCFB      |<->| EXPLICIT SOURCE OF FRAZIL
-!| SUM_SRC    |<->| SUM OF ALL EXPLICIT SOURCES OF FRAZIL
-!| LIMFLAG    |<->| LIMITOR FLAG
-!| MINFLAG    |-->| MIN CONC. FLAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,RK_FRZL,
@@ -702,32 +652,23 @@
 !
 !=======================================================================
 !
-!                   *****************************
-                    SUBROUTINE EROSION_DEPOSITION
-!                   *****************************
-!
+!> @brief Computes frazil ice sink/source term due to deposition/erosion
+!!        under the ice cover
+!!
+!! @param[in]     I        CELL INDEX
+!! @param[in]     TN       TRACERS
+!! @param[in]     DT       TIME STEP
+!! @param[in,out] SRCP     FRAZIL PRECIPITATION SOURCE TERM
+!! @param[in,out] SUM_SRCP
+!! @param[in,out] SUM_SRC
+!! @param[in]     HN       WATER DEPTH
+!! @param[in]     ANFEM    SURFACE FRACTION OF ICE COVER
+!! @param[in]     THIFEM   ICE COVER THICKNESS
+!! @param[in,out] LIMFLAG  LIMITOR FLAG
+!! @param[in]     MINFLAG  MIN CONC. FLAG
+      SUBROUTINE EROSION_DEPOSITION
      &  ( I,TN,DT,SRCP,SUM_SRCP,SUM_SRC,
      &   HN,ANFEM,THIFEM,LIMFLAG,MINFLAG )
-!
-!***********************************************************************
-! KHIONE   V8P2
-!***********************************************************************
-!
-!brief    Computes frazil ice sink/source term due to deposition/erosion
-!         under the ice cover
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I          |-->| CELL INDEX
-!| TN         |-->| TRACERS
-!| DT         |-->| TIME STEP
-!| SRCP       |<->| FRAZIL PRECIPITATION SOURCE TERM
-!| SUMSRCP    |<->| ICE COVER PRECIPITATION SOURCE TERM
-!| HN         |-->| WATER DEPTH
-!| ANFEM      |-->| SURFACE FRACTION OF ICE COVER
-!| THIFEM     |-->| ICE COVER THICKNESS
-!| LIMFLAG    |<->| LIMITOR FLAG
-!| MINFLAG    |-->| MIN CONC. FLAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,IPREC,VBK,
@@ -856,29 +797,20 @@
 !
 !=======================================================================
 !
-!             *******************************
-              SUBROUTINE TURBULENT_PARAMETERS
-!             *******************************
-!
+!> @brief Computes turbulent parameters for frazil ice model
+!!
+!! @param[in]     I
+!! @param[in]     VMAG      VELOCITY MAGNITUDE
+!! @param[in]     H         WATER DEPTH
+!! @param[in,out] KT        MEAN TURBULENT KINETIC ENERGY
+!! @param[in,out] EPS       MEAN TURBULENT DISSIPATION RATE
+!! @param[in,out] ALPHA     TURBULENT INTENSITY
+!! @param[in]     CF        QUADRATIC FRICTION COEFFICIENT
+!! @param[in]     AK        TURBULENT KINETIC ENERGY K AT TIME T(N+1)
+!! @param[in]     EP        TURBULENT ENERGY DISSIPATION AT TIME T(N+1)
+!! @param[in]     ITURB_TEL TURBULENT MODEL IN T2D
+      SUBROUTINE TURBULENT_PARAMETERS
      &  ( I, VMAG, H, KT, EPS, ALPHA, CF, AK, EP, ITURB_TEL)
-!
-!***********************************************************************
-! KHIONE   V8P2
-!***********************************************************************
-!
-!brief    Computes turbulent parameters for frazil ice model
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AK       |-->| TURBULENT KINETIC ENERGY K AT TIME T(N+1)
-!| EP       |-->| TURBULENT ENERGY DISSIPATION AT TIME T(N+1)
-!| ITURB_TEL|-->| TURBULENT MODEL IN T2D
-!| VMAG     |-->| VELOCITY MAGNITUDE
-!| H        |-->| WATER DEPTH
-!| KT       |<->| MEAN TURBULENT KINETIC ENERGY
-!| EPS      |<->| MEAN TURBULENT DISSIPATION RATE
-!| ALPHA    |<->| TURBULENT INTENSITY
-!| CF       |<->| QUADRATIC FRICTION COEFFICIENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY : XNU, ITURB, KTURB
@@ -963,23 +895,13 @@
 !
 !=======================================================================
 !
-!             *********************************
-              DOUBLE PRECISION FUNCTION NUSSELT
-!             *********************************
-!
+!> @brief Computes the Nusselt number for thermal growth
+!!
+!! @param[in]     RADIUS RADIUS OF FRAZIL PARTICLE
+!! @param[in]     EPS    TURBULENT DISSIPATION RATE
+!! @param[in]     ALPHA  TURBULENT INTENSITY
+      DOUBLE PRECISION FUNCTION NUSSELT
      &  ( RADIUS, EPS, ALPHA )
-!
-!***********************************************************************
-! KHIONE   V8P2
-!***********************************************************************
-!
-!brief    Computes the Nusselt number for thermal growth
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| RADIUS   |-->| RADIUS OF FRAZIL PARTICLE
-!| EPS      |-->| TURBULENT DISSIPATION RATE
-!| ALPHA    |-->| TURBULENT INTENSITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY : TC_WT, CP_EAU, RO0, XNU
       IMPLICIT NONE
@@ -1024,22 +946,12 @@
 !
 !=======================================================================
 !
-!           *******************************************
-            DOUBLE PRECISION FUNCTION BUOYANCY_VELOCITY
-!           *******************************************
-!
+!> @brief Computes the buoyancy velocity of frazil particles
+!!
+!! @param[in]     RADIUS    RADIUS OF FRAZIL PARTICLE
+!! @param[in]     THICKNESS THICKNESS OF FRAZIL PARTICLE
+      DOUBLE PRECISION FUNCTION BUOYANCY_VELOCITY
      &  ( RADIUS, THICKNESS )
-!
-!***********************************************************************
-! KHIONE   V8P2
-!***********************************************************************
-!
-!brief    Computes the buoyancy velocity of frazil particles
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| RADIUS    |-->| RADIUS OF FRAZIL PARTICLE
-!| THICKNESS |-->| THICKNESS OF FRAZIL PARTICLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY : IBUOY, XNU, DE,
      &                                RO0, RHO_ICE
@@ -1108,26 +1020,16 @@
 !
 !=======================================================================
 !
-!             ***************************************
-              DOUBLE PRECISION FUNCTION MELTING_POINT
-!             ***************************************
-!
+!> @brief Computes the melting point as a function of salinity
+!!
+!! @par Reference
+!! Millero, F.J. “Freezing point of seawater”. In “Eighth Report of
+!! the Joint Panel on Oceanographic Tables and Standards”,
+!! UNESCO Tech. Pap. Mar. Sci. No.28, Annex 6. UNESCO, Paris, 1978
+!!
+!! @param[in]     SAL SALINITY CONCENTRATION
+      DOUBLE PRECISION FUNCTION MELTING_POINT
      &  ( SAL )
-!
-!***********************************************************************
-! KHIONE   V7P2
-!***********************************************************************
-!
-!brief    Computes the melting point as a function of salinity
-!
-!reference:
-!+   Millero, F.J. “Freezing point of seawater”. In “Eighth Report of
-!+     the Joint Panel on Oceanographic Tables and Standards”,
-!+     UNESCO Tech. Pap. Mar. Sci. No.28, Annex 6. UNESCO, Paris, 1978
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| SAL   |-->| SALINITY CONCENTRATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -1151,29 +1053,19 @@
 !
 !=======================================================================
 !
-!                   *************************
-                    SUBROUTINE CLOGGED_ON_BAR
-!                   *************************
-!
+!> @brief Computes the accumulated mass on vertical and/or
+!!        transverse bars.
+!!
+!! @param[in]     RFR0 INITIAL RADIUS BEFORE THE FRAZIL ICE ACCUMULATION
+!! @param[in]     RFR1 RADIUS OF THE FRAZIL ICE ACCUMULATION
+!! @param[in]     DB   BAR DIAMETER
+!! @param[in]     BAR  PHYSICAL SIZE OF LENGTHS OF THE BAR
+!! @param[in]     NBAR REPRESENTATIVE NUMBER OF BAR
+!! @param[in]     ANG1 ACCUMULATION ANGLE
+!! @param[in,out] FM1  MASS OF FRAZIL ICE ACCULATED ON ONE BAR
+!! @param[in,out] FMT  TOTAL MASS ACCUMULATED
+      SUBROUTINE CLOGGED_ON_BAR
      &  ( RFR0,RFR1,DB,BAR,NBAR,ANG1,FM1,FMT )
-!
-!***********************************************************************
-! KHIONE   V7P3
-!***********************************************************************
-!
-!brief    Computes the accumulated mass on vertical and/or
-!         transverse bars.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ANG1   |-->| ACCUMULATION ANGLE
-!| BAR    |-->| PHYSICAL SIZE OF LENGTHS OF THE BAR
-!| DB     |-->| BAR DIAMETER
-!| FM1    |<->| MASS OF FRAZIL ICE ACCULATED ON ONE BAR
-!| FMT    |<->| TOTAL MASS ACCUMULATED
-!| NBAR   |-->| REPRESENTATIVE NUMBER OF BAR
-!| RFR0   |-->| INITIAL RADIUS BEFORE THE FRAZIL ICE ACCUMULATION
-!| RFR1   |-->| RADIUS OF THE FRAZIL ICE ACCUMULATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY : RHO_ICE,CLOG_EF
       IMPLICIT NONE

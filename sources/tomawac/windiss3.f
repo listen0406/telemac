@@ -1,18 +1,15 @@
-!                   *****************
-                    SUBROUTINE WINDISS3
-!                   *****************
+!> @brief SURFACE STRESS DUE TO WIND INPUT ENERGY AND WHITECAPPING
+!!
+!! @param[in,out] FWX    SURFACE STRESS DUE TO WIND ALONG X
+!! @param[in,out] FWY    SURFACE STRESS DUE TO WIND ALONG Y
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     FS     VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+      SUBROUTINE WINDISS3
      &  (FWX, FWY, NPOIN2, XK, NDIRE, FS,NF)
-!  SURFACE STRESS DUE TO WIND INPUT ENERGY AND WHITECAPPING
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FS             |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FWX            |<--| SURFACE STRESS DUE TO WIND ALONG X
-!| FWY            |<--| SURFACE STRESS DUE TO WIND ALONG Y
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
+!
       USE DECLARATIONS_TOMAWAC, ONLY : FREQ, DFREQ, SINTET, COSTET,
      &   TETA, DEUPI, TWOLD, USOLD,   COEFWD, COEFWE, COEFWF, COEFWH
 !

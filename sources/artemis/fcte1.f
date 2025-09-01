@@ -1,25 +1,9 @@
-!                 *******************************
-                  DOUBLE PRECISION FUNCTION FCTE1
-!                 *******************************
-!
+!> @brief EVALUATE FUNCTION E1(KH) FOR SECOND
+!!        ORDER BOTTOM EFFECTS (GRADIENT)
+!!
+!! @param[in]     XX K*H
+      DOUBLE PRECISION FUNCTION FCTE1
      &(XX)
-!
-!***********************************************************************
-! ARTEMIS   V6P1                                   31/05/2011
-!***********************************************************************
-!
-!brief    EVALUATE FUNCTION E1(KH) FOR SECOND
-!+        ORDER BOTTOM EFFECTS (GRADIENT)
-!
-!
-!history  C.PEYRARD
-!+        31/05/2011
-!+        V6P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| XX             |-->| K*H
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_ARTEMIS, EX_FCTE1 => FCTE1
       IMPLICIT NONE

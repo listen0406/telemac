@@ -1,62 +1,14 @@
-!                   *************************
-                    SUBROUTINE LECDON_TOMAWAC
-!                   *************************
-!
+!> @brief READS THE STEERING FILE THROUGH A DAMOCLES CALL.
+!!
+!! @param[in,out] FILE_DESC STORES THE FILES 'SUBMIT' ATTRIBUTES
+!!                          IN DICTIONARIES. IT IS FILLED BY DAMOCLES.
+!! @param[in]     PATH      NAME OF CURRENT DIRECTORY
+!! @param[in]     NCAR      LENGTH OF PATH
+!! @param[in]     CAS_FILE
+!! @param[in]     DICO_FILE
+!! @param[in]     PART
+      SUBROUTINE LECDON_TOMAWAC
      &(FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE,PART)
-!
-!***********************************************************************
-! TOMAWAC   V7P1
-!***********************************************************************
-!
-!brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
-!
-!history  G.MATTAROLO (EDF)
-!+        16/05/2011
-!+        V6P1
-!+   Declaration of new keywords defined by
-!+       E. GAGNAIRE-RENOU for solving new source terms models.
-!
-!history  G.MATTAROLO (EDF - LNHE)
-!+        25/06/2012
-!+        V6P2
-!+   Declaration of new keywords for representing diffraction
-!
-!history  J-M HERVOUET (EDF R&D LNHE)
-!+        01/02/2013
-!+        V6P3
-!+   New keywords added. Call to tomawac_constants added.
-!
-!history  J-M HERVOUET (EDF R&D LNHE)
-!+        09/05/2014
-!+        V7P0
-!+   Retrieving MODASS for new parallel assembly with integers.
-!
-!history  J-M HERVOUET (EDF R&D LNHE)
-!+        12/09/2014
-!+        V7P0
-!+   Retrieving VEGETATION for VEGETATION TAKEN INTO ACCOUNT
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        18/05/2015
-!+        V7P1
-!+  Adding CHECK_MESH for the keyword 'CHECKING THE MESH'
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        08/03/2016
-!+        V7P2
-!+  Retrieving NPLEO in a different way.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_DESC      |-->| STORES THE FILES 'SUBMIT' ATTRIBUTES
-!|                |   | IN DICTIONARIES. IT IS FILLED BY DAMOCLES.
-!| NCAR           |-->| LENGTH OF PATH
-!| PATH           |-->| NAME OF CURRENT DIRECTORY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

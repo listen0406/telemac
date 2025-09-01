@@ -1,24 +1,14 @@
-!                   *********************
-                    SUBROUTINE TOBCW_GAIA
-!                   *********************
-!
+!> @brief Compute mean wave + current shear stress. SOULSBY (1993)
+!!
+!! @param[in]     TOB        Current shear stress
+!! @param[in]     TOBW       Wave shear stress
+!! @param[in]     THETAC     Current direction
+!! @param[in]     THETAW     Waves direction (deg wrt ox axis)
+!! @param[in,out] TOBCW_MEAN Wave + current mean shear stress
+!! @param[in,out] TOBCW_MAX  Wave + current maximum shear stress
+!! @param[in]     NPOIN      Number of points
+      SUBROUTINE TOBCW_GAIA
      & (TOB, TOBW, THETAC, THETAW, TOBCW_MEAN, TOBCW_MAX, NPOIN)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Compute mean wave + current shear stress. SOULSBY (1993)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     NPOIN      Number of points
-!>@param[in]     THETAW     Waves direction (deg wrt ox axis)
-!>@param[in]     THETAC     Current direction
-!>@param[in]     TOB        Current shear stress
-!>@param[in]     TOBW       Wave shear stress
-!>@param[in,out] TOBCW_MEAN Wave + current mean shear stress
-!>@param[in,out] TOBCW_MAX  Wave + current maximum shear stress
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA, EX_TOBCW_GAIA=>TOBCW_GAIA
       USE DECLARATIONS_SPECIAL

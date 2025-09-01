@@ -1,143 +1,19 @@
-!                   ***************************
-                    SUBROUTINE LECDON_TELEMAC3D
-!                   ***************************
-!
+!> @brief READS THE STEERING FILE USING DAMOCLES.
+!!        SETS SOME DEFAULT VALUES.
+!!        CHECKS SOME INCONSISTENCIES.
+!!
+!! @param[in,out] MOTCAR         KEYWORD IN CHARACTER
+!! @param[in,out] FILE_DESC      STORES STRINGS 'SUBMIT' OF DICTIONARY
+!! @param[in]     PATH           FULL PATH TO CODE DICTIONARY
+!! @param[in]     NCAR           NUMBER OF LETTERS IN STRING PATH
+!! @param[in]     CAS_FILE
+!! @param[in]     DICO_FILE
+!! @param[in]     GAIA_CAS_FILE
+!! @param[in]     GAIA_DICO_FILE
+      SUBROUTINE LECDON_TELEMAC3D
      &(MOTCAR,FILE_DESC,PATH,NCAR,
      & CAS_FILE,DICO_FILE,
      & GAIA_CAS_FILE,GAIA_DICO_FILE)
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    READS THE STEERING FILE USING DAMOCLES.
-!+        SETS SOME DEFAULT VALUES.
-!+        CHECKS SOME INCONSISTENCIES.
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/04/2012
-!+        V6P2
-!+   A clean restart implemented: RESTART_MODE and restart file.
-!
-!history  J-M HERVOUET (LNHE)
-!+        18/01/2013
-!+        V6P3
-!+   Keyword for spherical coordinates added.
-!
-!history  J-M HERVOUET (LNHE)
-!+        18/04/2013
-!+        V6P3
-!+   New keyword FILE FOR 2D CONTINUATION added, and coherence checked.
-!+   Look for T3DS2D.
-!
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments in sediment merged on 25/02/2014.
-!
-!history  J-M HERVOUET (EDF LAB LNHE)
-!+        12/09/2014
-!+        V7P0
-!+   Variable SORG2D(37) set to false if .NOT.S3D_SEDI
-!
-!history  G. ANTOINE (EDF LAB, LNHE)
-!+        19/09/2014
-!+        V7P0
-!+   Adding 3 keywords for mixed sediment
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        18/05/2015
-!+        V7P1
-!+  Adding CHECK_MESH for the keyword 'CHECKING THE MESH'
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        25/06/2015
-!+        V7P1
-!+  Adding vertical velocity of sources and diffusion coefficient of
-!+  tracers given per tracer.
-!
-!history  A. JOLY (EDF LAB, LNHE)
-!+        27/08/2015
-!+        V7P1
-!+   Imposed flowrates on the bed.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        28/09/2015
-!+        V7P1
-!+  Allocating arrays with new keywords.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        16/11/2015
-!+        V7P1
-!+  Checking that wave driven currents will be given if they have to be
-!+  taken into account.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        01/02/2016
-!+        V7P1
-!+  Adding the line CALL MAJUS(COUPLING) like in Telemac-2D.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        25/02/2016
-!+        V7P2
-!+  Adaptation to the possibility of OPT_HNEG=3 for new advection 15.
-!+  (the latter not yet implemented in Telemac-3D).
-!
-!history  C-T PHAM (EDF LAB, LNHE)
-!+        29/02/2016
-!+        V7P2
-!+  Changes for the filling of tracer arrays
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        22/03/2016
-!+        V7P2
-!+  New keywords and options for distributive schemes. All like in 2D.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        31/05/2016
-!+        V7P2
-!+  Scheme for advection of tracers (SCHCTA) completed when there are
-!+  several tracers and not the corresponding number of values given.
-!+  Previously the default value 5 was given. Exit of S3D_PVSCO and S3D_PVSNCO
-!+  precluded when no sediment. A section reading sediment parameters
-!+  is now executed also IF(S3D_MIXTE)...
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        27/08/2016
-!+        V7P2
-!+  Checking the number of values of the tracers at sources, and
-!+  stop if wrong.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        15/09/2016
-!+        V7P2
-!+  Default values of COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
-!+  managed differently. The missing values are completed with the last
-!+  value given by the user, not by 1.D-6.
-!
-!history  M JODEAU (EDF LAB, LNHE)
-!+        08/2016
-!+        V7P3
-!+  Water quality: AED2 coupling
-!
-!history  C.-T. PHAM (EDF, LNHE)
-!+        01/03/2017
-!+        V7P2
-!+   Allowing k-epsilon model on a direction and not on the other.
-!
-!history  S.E. BOURBAN (HRW)
-!+        07/06/2017
-!+        V7P3
-!+        Re-working NAMETRAC to avoid conflicting naming convention
-!+        between user defined tracers, water quality processes and
-!+        ice processes in 2d.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_DESC      |<->| STORES STRINGS 'SUBMIT' OF DICTIONARY
-!| MOTCAR         |<->| KEYWORD IN CHARACTER
-!| NCAR           |-->| NUMBER OF LETTERS IN STRING PATH
-!| PATH           |-->| FULL PATH TO CODE DICTIONARY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF

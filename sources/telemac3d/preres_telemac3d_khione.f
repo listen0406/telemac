@@ -1,17 +1,6 @@
-!                   **********************************
-                    SUBROUTINE PRERES_TELEMAC3D_KHIONE
-!                   **********************************
-!
-!***********************************************************************
-! TELEMAC3D   V8P3
-!***********************************************************************
-!
-!brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
-!+         THE RESULTS FILE OR TO THE LISTING.
-!
-!history  F TACCONE (LNHE) Creation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
+!!        THE RESULTS FILE OR TO THE LISTING.
+      SUBROUTINE PRERES_TELEMAC3D_KHIONE
 !
       USE BIEF
       USE DECLARATIONS_KHIONE

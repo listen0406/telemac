@@ -1,23 +1,15 @@
-!               **************************************
-                DOUBLE PRECISION FUNCTION DATE_MJD2SEC
-!               **************************************
-!
+!> @brief CONVERTS DATE TO MJD (MODIFIED JULIAN DAYS)
+!!
+!! @details
+!! INPUT: ID - DAY, MM - MONTH, IYYY - YEAR
+!!        HH - HOUR, MN - MINUTES, SS - SECONDS  
+!! OUTPUT: MJD > 0 - MODIFIED JULIAN DAYS  
+!! DATE >= 11.17.1858 CORRESPONDS TO MJD = 0
+!!
+!! @param[in,out] DATE (YEAR, MONTH, DAY)
+!! @param[in,out] TIME (HOUR, MINUTE, SECOND)
+      DOUBLE PRECISION FUNCTION DATE_MJD2SEC
      &( DATE, TIME )
-!
-!***********************************************************************
-! TELEMAC2D   V8P4
-!***********************************************************************
-!
-!brief    CONVERTS DATE TO MJD (MODIFIED JULIAN DAYS)
-!+        INPUT:  ID - DAY, MM - MONTH, IYYY - YEAR
-!+                HH - HOUR, MN - MINUTES, SS - SECONDS
-!+        OUTPUT: MJD > 0 - MODIFIED JULIAN DAYS
-!+        DATE >= 11.17.1858 CORRESPONDS TO MJD = 0
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  ID            |<->| DATE (YEAR, MONTH, DAY)
-!|  TIME          |<->| TIME (HOUR, MINUTE, SECOND)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

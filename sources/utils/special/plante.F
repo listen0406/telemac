@@ -1,58 +1,19 @@
-!                   *****************
-                    SUBROUTINE PLANTE
-!                   *****************
-!
+!> @brief CAUSES A DIVIDE CHECK IF IVAL = 0 SUCH THAT THE CALL TREE
+!!        IS GIVEN WHEN THE PROGRAM STOPS FOLLOWING DETECTION OF
+!!        AN ERROR.
+!!        USE INSTEAD OF "STOP"
+!!
+!! @warning ALSO EXISTS IN THE BIEF LIBRARY
+!!
+!! @warning CALL TO PLANTE MUST BE FOLLOWED BY A "STOP" SO THAT
+!!          THE COMPILER UNDERSTANDS THAT'S THE END
+!!
+!! @bug IN THE EVENT OF A COMPILATION ERROR WITH THIS SUBROUTINE
+!!      ERASE THE TWO LINES MARKED CJAJ
+!!
+!! @param[in]     IVAL INTEGER VALUE, OPTION, SEE CODE BELOW
+      SUBROUTINE PLANTE
      &(IVAL)
-!
-!***********************************************************************
-! SPECIAL   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    CAUSES A DIVIDE CHECK IF IVAL = 0 SUCH THAT THE CALL TREE
-!+              IS GIVEN WHEN THE PROGRAM STOPS FOLLOWING DETECTION OF
-!+              AN ERROR.
-!+
-!+              USE INSTEAD OF "STOP"
-!
-!warning  ALSO EXISTS IN THE BIEF LIBRARY
-!warning  CALL TO PLANTE MUST BE FOLLOWED BY A "STOP" SO THAT
-!+            THE COMPILER UNDERSTANDS THAT'S THE END
-!
-!bug      IN THE EVENT OF A COMPILATION ERROR WITH THIS SUBROUTINE
-!+            ERASE THE TWO LINES MARKED CJAJ
-!
-!history  J-M HERVOUET (LNH) ; F  LEPEINTRE (LNH)
-!+        17/08/1994
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Now crashing properly in parallel
-!
-!history  S.E.BOURBAN (HRW)
-!+        16/09/2016
-!+        V7P2
-!+   Compatible flushing depending on compiler used
-!+   (necessary for Algorithmic Differentiation)
-!+   TODO: Create a common function with NESTOR and other flushes.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IVAL           |-->| INTEGER VALUE, OPTION, SEE CODE BELOW
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
 #if defined NO_STD_FLUSH || NAGFOR

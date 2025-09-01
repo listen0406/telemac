@@ -1,31 +1,24 @@
-!                       ****************
-                        SUBROUTINE RANBO
-!                       ****************
-!
+!> @brief Building the table of boundary segments
+!!
+!! @param[in,out] NBOR   Array of boundary node numbers
+!! @param[in,out] KP1BOR
+!! @param[in]     IFABOR Array of neighbouring elements for each side
+!! @param[in]     IKLE   Connectivity
+!! @param[in]     NCOLOR Array of node colours
+!! @param[in,out] TRAV1  Working array
+!! @param[in,out] NPTFR  Number of boundary nodes
+!! @param[in]     X
+!! @param[in]     Y
+!! @param[in,out] NCOLFR Array of boundary node colours
+!! @param[in]     NDP    Number of nodes per element
+!! @param[in]     NPOIN  Total number of nodes
+!! @param[in]     NELEM  Total number of elements
+!! @param[in]     NELMAX Actual size of arrays associated to elements
+!!                       (nelmax = nelem + 0.2*nelem)
+!! @param[in]     MESH   Elements types
+      SUBROUTINE RANBO
      &(NBOR,KP1BOR,IFABOR,IKLE,NCOLOR,TRAV1,NPTFR,X,Y,NCOLFR,
      & NDP,NPOIN,NELEM,NELMAX,MESH)
-!
-!***********************************************************************
-! STBTEL  V5P2
-!***********************************************************************
-!
-!brief  Building the table of boundary segments
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NBOR     |<--| Array of boundary node numbers
-!| IFABOR   |-->| Array of neighbouring elements for each side
-!| IKLE     |-->| Connectivity
-!| NCOLOR   |-->| Array of node colours
-!| NCOLFR   |<--| Array of boundary node colours
-!| TRAV1    |<->| Working array
-!| NPTFR    |<--| Number of boundary nodes
-!| MESH     |-->| Elements types
-!| NDP      |-->| Number of nodes per element
-!| NPOIN    |-->| Total number of nodes
-!| NELEM    |-->| Total number of elements
-!| NELMAX   |-->| Actual size of arrays associated to elements
-!|          |   | (nelmax = nelem + 0.2*nelem)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

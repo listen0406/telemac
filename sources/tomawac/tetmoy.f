@@ -1,42 +1,14 @@
-!                   *****************
-                    SUBROUTINE TETMOY
-!                   *****************
-!
+!> @brief COMPUTES THE MEAN DIRECTION OF A DIRECTIONAL SPECTRUM
+!!        (BY COMPUTING THE ARC TANGENT OF THE MEAN SINE AND
+!!        COSINE). THE RESULT IS IN RADIANS.
+!!
+!! @param[in,out] TETAM  DIRECTIONAL SPECTRUM MEAN DIRECTION
+!! @param[in]     F      VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+      SUBROUTINE TETMOY
      &( TETAM , F     , NDIRE , NF    , NPOIN2)
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   28/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE MEAN DIRECTION OF A DIRECTIONAL SPECTRUM
-!+               (BY COMPUTING THE ARC TANGENT OF THE MEAN SINE AND
-!+                COSINE). THE RESULT IS IN RADIANS.
-!
-!history  P. THELIIER; M. BENOIT
-!+        01/02/95
-!+        V1P0
-!+
-!
-!history  M. BENOIT
-!+        05/07/96
-!+        V1P2
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COSMOY         |<->| WORK TABLE
-!| COSTET         |-->| COSINE OF TETA ANGLE
-!| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
-!| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| SINMOY         |<->| WORK TABLE
-!| SINTET         |-->| SINE OF TETA ANGLE
-!| TAILF          |-->| FACTEUR DE QUEUE DU SPECTRE
-!| TAUXC          |<->| WORK TABLE
-!| TAUXS          |<->| WORK TABLE
-!| TETAM          |<--| DIRECTIONAL SPECTRUM MEAN DIRECTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, FREQ, DFREQ, TAILF,
      &                                 COSTET, SINTET

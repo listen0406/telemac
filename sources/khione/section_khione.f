@@ -1,30 +1,21 @@
-!                   *************************
-                    SUBROUTINE SECTION_KHIONE
-!                   *************************
+!> @brief Computes caracteristics of the clogged section
+!!        Inspired by the algorithm of flusec_telemac2d
+!!
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENT
+!! @param[in]     IFABOR TABLE OF ELEMENT NEIGHBORS
+!! @param[in]     F      TRACER VALUES
+!! @param[in]     U      X-COMPONENT OF THE VELOCITY
+!! @param[in]     V      Y-COMPONENT OF THE VELOCITY
+!! @param[in,out] QVC    COMPUTED FRAZIL FLUX ACROSS THE SECTION
+!! @param[in,out] CA     WET AREA OF THE SECTION
+!! @param[in,out] CV     AVERAGE CONCENTRATION ON THE SECTION
+!! @param[in]     H      WATER DEPTH
+!! @param[in]     S      VOID STRUCTURE
+!! @param[in]     LT     NUMBER OF TIME STEPS
+      SUBROUTINE SECTION_KHIONE
      &(MESH,IKLE,NELMAX,IFABOR,F,U,V,QVC,CA,CV,H,S,LT)
-!
-!***********************************************************************
-! TELEMAC2D   V8P2                                   23/06/2020
-!***********************************************************************
-!
-!brief    Computes caracteristics of the clogged section
-!+        Inspired by the algorithm of flusec_telemac2d
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CA             |-->| WET AREA OF THE SECTION
-!| CV             |-->| AVERAGE CONCENTRATION ON THE SECTION
-!| F              |-->| TRACER VALUES
-!| H              |-->| WATER DEPTH
-!| IFABOR         |-->| TABLE OF ELEMENT NEIGHBORS
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| LT             |-->| NUMBER OF TIME STEPS
-!| MESH           |-->| MESH STRUCTURE
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENT
-!| QVC            |-->| COMPUTED FRAZIL FLUX ACROSS THE SECTION
-!| S              |-->| VOID STRUCTURE
-!| U              |-->| X-COMPONENT OF THE VELOCITY
-!| V              |-->| Y-COMPONENT OF THE VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

@@ -1,34 +1,22 @@
-!                       ******************
-                        SUBROUTINE FLUX_FV
-!                       ******************
-!
+!> @brief Compute fluxes for finite volume numerical schemes
+!!
+!! @param[in,out] W        WORKING TABLE CONTAINING H,HU,HV
+!! @param[in]     LIMPRO   TYPES OF BOUNDARY CONDITION
+!! @param[in]     NUBO     GLOBAL INDICES OF EDGE EXTREMITIES
+!! @param[in]     VNOIN    NORMAL TO THE INTERFACE
+!! @param[in,out] FLUX     FLUX
+!! @param[in,out] FLUSORT  MASS FLUX OUTLET FROM TN TO TN+1
+!! @param[in,out] FLUENT   MASS FLUX INLET FROM TN TO TN+1
+!! @param[in,out] FLBOR    IN AND OUT WATER MASS FLUX
+!! @param[in]     ELTSEG   SEGMENT NUMBERS PER ELEMENT
+!! @param[in]     IFABOR   ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!! @param[in,out] FLUHTEMP FLUX FOR TRACER
+!! @param[in]     NEISEG   NEIGHBORS OF SEGMENT (FOR LIMITER)
+!! @param[in,out] UBOR     PRESCRIBED VALUES ON BOUNDARIES FOR U
+!! @param[in,out] VBOR     PRESCRIBED VALUES ON BOUNDARIES FOR V
+      SUBROUTINE FLUX_FV
      &(W,LIMPRO,NUBO,VNOIN,FLUX,FLUSORT,FLUENT,FLBOR,ELTSEG,IFABOR,
      & FLUHTEMP,NEISEG,UBOR,VBOR)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!>@brief    Compute fluxes for finite volume numerical schemes
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      ELTSEG     SEGMENT NUMBERS PER ELEMENT
-!>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
-!>@param  [in,out]  FLUHBOR    BORD FLUX FOR TRACER
-!>@param  [in,out]  FLUHTEMP   FLUX FOR TRACER
-!>@param  [in,out]  FLUXT      FLUX FOR TRACER
-!>@param  [in,out]  FLUENT     MASS FLUX INLET FROM TN TO TN+1
-!>@param  [in,out]  FLUSORT    MASS FLUX OUTLET FROM TN TO TN+1
-!>@param  [in,out]  FLUX       FLUX
-!>@param  [in]      IFABOR     ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
-!>@param  [in]      NEISEG     NEIGHBORS OF SEGMENT (FOR LIMITER)
-!>@param  [in]      NUBO       GLOBAL INDICES OF EDGE EXTREMITIES
-!>@param  [in]      VNOIN      NORMAL TO THE INTERFACE
-!>@param  [in,out]  W          WORKING TABLE CONTAINING H,HU,HV
-!>@param  [in,out]  UBOR       PRESCRIBED VALUES ON BOUNDARIES FOR U
-!>@param  [in,out]  VBOR       PRESCRIBED VALUES ON BOUNDARIES FOR V
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       USE BIEF

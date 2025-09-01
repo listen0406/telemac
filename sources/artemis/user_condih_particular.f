@@ -1,20 +1,5 @@
-!                   *********************************
-                    SUBROUTINE USER_CONDIH_PARTICULAR
-!                   *********************************
-!
-!
-!***********************************************************************
-! ARTEMIS
-!***********************************************************************
-!
-!brief    USER INITIALISES THE WATER DEPTH.
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief USER INITIALISES THE WATER DEPTH.
+      SUBROUTINE USER_CONDIH_PARTICULAR
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

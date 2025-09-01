@@ -1,56 +1,7 @@
-!                         ******************
-                          MODULE OBS_CULVERT
-!                         ******************
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Module containing all subroutines to deal with obstacles
-!+        defined as culverts, or passive pipes through which fluxes
-!+        are computed or controlled.
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
-!+        V9P1
-!+        Initial implementation.
-!+        This work is inspired from work done at HRW by M.S. TURNBULL
-!+        together with S.E. BOURBAN
-!
-!history  S.E. BOURBAN (EDF R&D), L. MESQUITA AND M. SECHER (EDF HYDRO)
-!+        01/02/2023
-!+        V9P1
-!+        Corrected implementation of the hydraulic laws.
-!+        This work is inspired from the orginal subroutine BUSE,
-!+        developped over the years by C. COULET (ARTELIA),
-!+        U.H.MERKEL (MERKEL BURO), A. LEROY (EDF R&D),
-!+        J,RIEHME (ADJOINTWARE) and T. VIARD (EDF R&D).
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        13/07/2024
-!+        V9P1
-!+        Allowing for pond-to-pond connectivity
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        13/07/2024
-!+        V9P1
-!+        Correction to GET_WEI_TRACRATE to work with mates.
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        13/07/2024
-!+        V9P1
-!+        Extending the use of obstacles from 2D to 3D.
-!
-!history  S.E. BOURBAN (EDF R&D), M.S. TURNBULL (HRW)
-!+        20/06/2025
-!+        V9P1
-!+        Correction to the balance of tracers in 2D/3D and FE/FV.
-!
-!details
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Module containing all subroutines to deal with obstacles
+!!        defined as culverts, or passive pipes through which fluxes
+!!        are computed or controlled.
+      MODULE OBS_CULVERT
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF_DEF, ONLY : IPID,BIEF_OBJ
@@ -128,50 +79,23 @@
 !
 !=======================================================================
 !
-!                        ***************************
-        DOUBLE PRECISION FUNCTION GET_CVT_HYDRAULICS
-!                        ***************************
+!> @brief Hydraulics' laws applicable to culverts.
+!!
+!! @par Reference
+!! DISCHARGE LAW FOR
+!!
+!! @param[in]     AT   CURRENT TIME IN SECOND
+!! @param[in]     LT   CURRENT TIME ITERATION (FROM 0 AT THE START)
+!! @param[in]     GRAV GRAVITY
+!! @param[in]     J    OBSTACLE J
+!! @param[in]     YP1  VARIABLE BOTTOM ELEVATION AT ONE END
+!! @param[in]     YP2  VARIABLE BOTTOM ELEVATION AT THE OTHER END
+!! @param[in]     SL1  WATER SURFACE LEVEL SIDE 1 OF CULVERT
+!! @param[in]     SL2  WATER SURFACE LEVEL SIDE 2 OF CULVERT
+!! @param[in]     LD1  DYNAMIC LOAD ON A SIDE OF THE OBSTACLE
+!! @param[in]     LD2  DYNAMIC LOAD ON THE OTHER SIDE OF THE OBSTACLE
+      DOUBLE PRECISION FUNCTION GET_CVT_HYDRAULICS
      &( AT,LT,GRAV,J,YP1,YP2,SL1,SL2,LD1,LD2 )
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Hydraulics' laws applicable to culverts.
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        20/06/2023
-!+        V9P1
-!+        Initial implementation. Empirical formulations to be added.
-!
-!history  S. SMOLDERS (FLANDERS HYDRAULICS)
-!+        22/07/2025
-!+        V9P1
-!+        hydraulic laws according to Bodhaine (1968) & Carlier (1976) 
-!+        (Case 2) working identical to BUSE.f
-!
-!reference
-!+        DISCHARGE LAW FOR
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT            |-->| CURRENT TIME IN SECOND
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| GRAV          |-->| GRAVITY
-!| J             |-->| OBSTACLE J
-!| YP1,YP2       |-->| VARIABLE BOTTOM ELEVATION OF EACH END
-!| SL1,SL2       |-->| WATER LEVEL ON EITHER SIDE OF THE OBSTACLE
-!| LD1,LD2       |-->| DYNAMIC LOAD ON EITHER SIDE OF THE OBSTACLE
-!| FTYP          |-->| (IN CASE 2) FLOW TYPE NUMBER
-!| SL1           |-->| WATER SURFACE LEVEL SIDE 1 OF CULVERT
-!| SL2           |-->| WATER SURFACE LEVEL SIDE 2 OF CULVERT
-!| SLUP          |-->| WATER SURFACE LEVEL UPSTRAM SIDE OF CULVERT (SL1 OR SL2)
-!| SLDW          |-->| WATER SURFACE LEVEL DOWNSTRAM SIDE OF CULVERT (SL1 OR SL2)
-!| CLVUP         |-->| BOTTOM ELEVATION UPSTRAM SIDE OF CULVERT (YP1 OR YP2)
-!| CLVDW         |-->| BOTTOM ELEVATION DOWNSTRAM SIDE OF CULVERT (YP1 OR YP2)
-!| CHTUP         |-->| CULVERT DIAMETER/HEIGHT UPSTREAM (CHAUT1 OR CHAUT2)
-!| RAYON         |-->| HYDRAULIC RADIUS
-!| L             |-->| CALCULATED LINEAR HEAD LOSSES (CASE 2)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -627,30 +551,15 @@
 !
 !=======================================================================
 !
-!                     ********************************
-                      SUBROUTINE READ_FIC_CVT_SETTINGS
-!                     ********************************
-!
+!> @brief Set a default value for all parameters defining the obstacle
+!!        (see DICO in the module declaration above).
+!!        Then reads and sets these with the values read from the user
+!!        file : FILE OF SETTINGS FOR THE OBSTACLES
+!!
+!! @param[in]     IFIC UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
+!! @param[in]     J    ID NUMBER OF THE OBSTACLE
+      SUBROUTINE READ_FIC_CVT_SETTINGS
      &( IFIC,J )
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Set a default value for all parameters defining the obstacle
-!+        (see DICO in the module declaration above).
-!+        Then reads and sets these with the values read from the user
-!+        file : FILE OF SETTINGS FOR THE OBSTACLES
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFIC    |-->| UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
-!| J       |-->| ID NUMBER OF THE OBSTACLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -962,38 +871,23 @@
 !
 !=======================================================================
 !
-!                       ***************************
-                        SUBROUTINE GET_CVT_FLOWSRCE
-!                       ***************************
-!
+!> @brief Set the 1D flow transfer through all PAIRs, calling on
+!!        GET_CVT_HYDRAULICS multiple times.
+!!
+!! @param[in,out] GEO   GEOMETRY ASSOCIATED TO AN OBSTACLE
+!! @param[in,out] VAR   TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
+!! @param[in,out] SMH   SOURCE TERM FOR THE CONTINUITY EQUATION
+!! @param[in,out] FU    SOURCE TERM FOR THE U-MOMENTUM EQUATION
+!! @param[in,out] FV    SOURCE TERM FOR THE V-MOMENTUM EQUATION
+!! @param[in,out] SUMQ  SUM OF ALL SOURCE/SINK TERMS WITHIN EACH MESH NODE
+!! @param[in]     GRAV  GRAVITATIONAL CONSTANT
+!! @param[in]     AT    CURRENT TIME IN SECONDS
+!! @param[in]     LT    CURRENT TIME ITERATION (FROM 0 AT THE START)
+!! @param[in]     DT    TIME STEP IN SECONDS
+!! @param[in]     NPOIN NUMBER OF NODES IN THE 2D MESH
+!! @param[in]     ENTET WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+      SUBROUTINE GET_CVT_FLOWSRCE
      &( GEO,VAR,SMH,FU,FV,SUMQ,GRAV,AT,LT,DT,NPOIN,ENTET )
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Set the 1D flow transfer through all PAIRs, calling on
-!+        GET_CVT_HYDRAULICS multiple times.
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
-!| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
-!| SMH      |<->| SOURCE TERM FOR THE CONTINUITY EQUATION
-!| FU       |<->| SOURCE TERM FOR THE U-MOMENTUM EQUATION
-!| FV       |<->| SOURCE TERM FOR THE V-MOMENTUM EQUATION
-!| SUMQ     |<->| SUM OF ALL SOURCE/SINK TERMS WITHIN EACH MESH NODE
-!| GRAV     |-->| GRAVITATIONAL CONSTANT
-!| AT       |-->| CURRENT TIME IN SECONDS
-!| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| DT       |-->| TIME STEP IN SECONDS
-!| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
-!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -1129,33 +1023,18 @@
 !
 !=======================================================================
 !
-!                       ***************************
-                        SUBROUTINE GET_CVT_TRACSRCE
-!                       ***************************
-!
+!> @brief Set the 1D tracer transfer through all PAIRs, given a
+!!        computed flow by GET_CVT_FLOWSRCE.
+!!
+!! @param[in,out] GEO    GEOMETRY ASSOCIATED TO AN OBSTACLE
+!! @param[in,out] VAR    TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
+!! @param[in,out] TSCEXP SOURCE TERM FOR THE TRACER CONSERVATION EQUATION
+!! @param[in]     DT     TIME STEP IN SECONDS
+!! @param[in]     SUMQ   SUM OF ALL DISCHANRGES INTO ONE NODE, FOR EACH NODE
+!! @param[in]     NPOIN  NUMBER OF NODES IN THE 2D MESH
+!! @param[in]     ENTET  WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+      SUBROUTINE GET_CVT_TRACSRCE
      &( GEO,VAR,TSCEXP,DT,SUMQ,NPOIN,ENTET )
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Set the 1D tracer transfer through all PAIRs, given a
-!+        computed flow by GET_CVT_FLOWSRCE.
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
-!| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
-!| TSCEXP   |<->| SOURCE TERM FOR THE TRACER CONSERVATION EQUATION
-!| DT       |-->| TIME STEP IN SECONDS
-!| SUMQ     |-->| SUM OF ALL DISCHANRGES INTO ONE NODE, FOR EACH NODE
-!| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
-!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

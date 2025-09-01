@@ -1,41 +1,30 @@
-!     ************************************
       MODULE MOD_NUMBERING_OPEN_BOUNDARIES
-!     ************************************
-!
-!***********************************************************************
-! PARTEL
-!***********************************************************************
-!
-!BRIEF    Numbering of open boundaries for partel
 !
               IMPLICIT NONE
               CONTAINS
-!***********************************************************************
+!> @brief Numbering of open boundaries for partel
+!!
+!! @param[in]     NAMEINP  Name of the geometry file
+!! @param[out]    IKLE     Connectivity array
+!! @param[in]     IKLES    Connectivity array 1D form
+!! @param[in]     KP1BOR   Neigbouring boundary nodes array
+!! @param[in]     NUMLIQ   Array for liquid boundaries
+!! @param[in]     DIM_MESH Dimension of the mesh
+!! @param[in]     NPOIN2   Number of 2D points
+!! @param[in,out] NPTFR    Number of boundary points
+!! @param[in]     NPOIN    Number of points
+!! @param[in,out] NELEM2   Number of 2D elements
+!! @param[out]    NELBOR   Number of boundary elements
+!! @param[in]     LIUBOR   Boundary value for velocity
+!! @param[in]     LIHBOR   Boundary value for height
+!! @param[in,out] NBOR     Boundary numbering array
+!! @param[in]     IFABOR   Array for boundaries
+!! @param[in]     F        Coordinates
+!! @param[in]     LISTIN   If True display front2 listin
       SUBROUTINE NUMBERING_OPEN_BOUNDARIES
-!***********************************************************************
      & (NAMEINP, IKLE, IKLES,
      &  KP1BOR, NUMLIQ, DIM_MESH, NPOIN2, NPTFR, NPOIN, NELEM2,
      &  NELBOR, LIUBOR, LIHBOR, NBOR, IFABOR, F, LISTIN)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NAMEINP        |<--| Name of the geometry file
-!| IKLE           |-->| Connectivity array
-!| IKLES          |<--| Connectivity array 1D form
-!| KP1BOR         |-->| Neigbouring boundary nodes array
-!| NUMLIQ         |-->| Array for liquid boundaries
-!| DIM_MESH       |<--| Dimension of the mesh
-!| NPOIN2         |<--| Number of 2D points
-!| NPTFR          |<->| Number of boundary points
-!| NPOIN          |<--| Number of points
-!| NELEM2         |<->| Number of 2D elements
-!| NELBOR         |-->| Number of boundary elements
-!| LIUBOR         |<--| Boundary value for velocity
-!| LIHBOR         |<--| Boundary value for height
-!| NBOR           |<->| Boundary numbering array
-!| IFABOR         |-->| Array for boundaries
-!| F              |<--| Coordinates
-!| LISTIN         |<--| If True display front2 listin
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         USE DECLARATIONS_PARTEL
         USE BIEF, ONLY : NPTIR, NBMAXNSHARE

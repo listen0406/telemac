@@ -1,24 +1,8 @@
-!                         **********************
-                          MODULE INITIAL_DROGUES
-!                         **********************
-!
-!***********************************************************************
-! TELEMAC V8P0
-!***********************************************************************
-!
-!brief    Module containing all subroutines to deal with drogues in
-!+        general including randomly sampling parcels, etc.
-!+        Module variables are mainly used for generalised input and
-!+        output access.
-!
-!history  S.E. BOURBAN (HRW)
-!+        21/08/2018
-!+        V8P0
-!+        Initial developments - inspired from ALGAE_TRANSP
-!+        by A.Joly (EDF)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Module containing all subroutines to deal with drogues in
+!!        general including randomly sampling parcels, etc.
+!!        Module variables are mainly used for generalised input and
+!!        output access.
+      MODULE INITIAL_DROGUES
 !
       USE BIEF_DEF, ONLY : BIEF_OBJ, BIEF_MESH, IPID,NCSIZE
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_SUM,P_MAX
@@ -70,57 +54,34 @@
 !
 !       1) RANDOM SAMPLING
 !
-!
-!                   ***********************
-                    SUBROUTINE SAMPLE_WPOIN
-!                   ***********************
-!
+!> @brief Randomly sample parcels within mesh, around a set of points.
+!!        The method goes through all points in the mesh where NODCLSS
+!!        is not zero, and sample parts of the surrounding triangles.
+!!        In order to be "fair" and to account for variable density and
+!!        triangle areas, the sampling in first carried out on a sorted
+!!        list (or cumulated required number of parcels per triangle).
+!!
+!! @param[in,out] NP     NUMBER OF DROGUES TO BE CREATED
+!! @param[in,out] NP_MAX MAXIMUM NUMBER OF DROGUES TO BE CREATED
+!! @param[in]     NCLS   NUMBER OF CLASSES
+!! @param[in,out] NTAG   NUMBER OF TAGS
+!! @param[in,out] XP     ABSCISSAE OF DROGUES
+!! @param[in,out] YP     ORDINATES OF DROGUES
+!! @param[in,out] TAGP   TAG OF EACH DROGUE
+!! @param[in,out] CLSP   CLASS OF EACH DROGUE
+!! @param[in,out] ELTP   ELEMENT FOR EACH DROGUE
+!! @param[in,out] SHPP   BARYCENTRIC COORDINATES OF DROGUES
+!! @param[in]     DSTY   DROGUE DENSITY FOR EACH CLASS
+!! @param[in]     NPOIN  NUMBER OF NODES IN THE MESH
+!! @param[in]     NELEM  NUMBER OF ELEMENTS IN IKLE
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS IN IKLE
+!! @param[in]     IKLE   CONNECTIVITY MATRIX
+!! @param[in]     CLSN   CLASS AT NODES
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+      SUBROUTINE SAMPLE_WPOIN
      &( NP,NP_MAX,NCLS,NTAG,XP,YP,TAGP,CLSP,ELTP,SHPP,DSTY,
      &  NPOIN,NELEM,NELMAX,IKLE,CLSN,X,Y )
-!
-!***********************************************************************
-! TELEMAC V8P0
-!***********************************************************************
-!
-!brief    Randomly sample parcels within mesh, around a set of points.
-!+    The method goes through all points in the mesh where NODCLSS
-!+      is not zero, and sample parts of the surrounding triangles.
-!+    In order to be "fair" and to account for variable density and
-!+      triangle areas, the sampling in first carried out on a sorted
-!+      list (or cumulated required number of parcels per triangle).
-!
-!history  S.E. BOURBAN (HRW)
-!+   21/08/2016
-!+   V8P0
-!+   Initial implementation
-!
-!history  M.S.TURNBULL (HRW)
-!+   04/11/2019
-!+   V8P2
-!+   Corrections
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CLSN    |-->| CLASS AT NODES
-!| CLSP    |<->| CLASS OF EACH DROGUE
-!| DSTY    |-->| DROGUE DENSITY FOR EACH CLASS
-!| ELTP    |<->| ELEMENT FOR EACH DROGUE
-!| IKLE    |-->| CONNECTIVITY MATRIX
-!| NELEM   |-->| NUMBER OF ELEMENTS IN IKLE
-!| NELMAX  |-->| MAXIMUM NUMBER OF ELEMENTS IN IKLE
-!| NCLS    |-->| NUMBER OF CLASSES
-!| NP      |-->| NUMBER OF DROGUES TO BE CREATED
-!| NPOIN   |-->| NUMBER OF NODES IN THE MESH
-!| NP_MAX  |-->| MAXIMUM NUMBER OF DROGUES TO BE CREATED
-!| NTAG    |<->| NUMBER OF TAGS
-!| SHPP    |<->| BARYCENTRIC COORDINATES OF DROGUES
-!| TAGP    |<->| TAG OF EACH DROGUE
-!| X       |-->| ABSCISSAE OF POINTS IN THE MESH
-!| XP      |<->| ABSCISSAE OF DROGUES
-!| Y       |-->| ORDINATES OF POINTS IN THE MESH
-!| YP      |-->| ORDINATES OF DROGUES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!***********************************************************************
 !
       IMPLICIT NONE
 !
@@ -332,47 +293,46 @@
       RETURN
       END SUBROUTINE SAMPLE_WPOIN
 !
-!                 **************************
-                  SUBROUTINE SAMPLE_TRIANGLE
-!                 **************************
-!
+!> @brief Randomly sample parcels within a triangle.
+!!
+!! @details
+!! In order to be "fair" from a placement view point, R1 and R2
+!! are generated along the two edges P0P1 and P0P2 respectively,
+!! therefore covering a parallelogram with parcels (assuming
+!! the lengths of the edges P0P1 and P0P2 are not too different).
+!!
+!! Half of the parallelogram is then moved back into the triangle
+!! by symmetry with the mid-point between P1 and P2.
+!!
+!! @param[in]     IP     INDEX NUMBER OF FIRST DROGUE
+!! @param[in]     NP     NUMBER OF DROGUES TO BE CREATED
+!! @param[in,out] NP_MAX MAXIMUM NUMBER OF DROGUES TO BE CREATED
+!! @param[in]     IELM   ELEMENT TO BE ASSIGNED
+!! @param[in,out] ITAG   TAGGING RANGE FOR DROGUES PER PROCESSOR
+!! @param[in,out] ICLS   CLASS TO BE ASSIGNED
+!! @param[in,out] TAGP   TAG OF EACH DROGUE
+!! @param[in,out] CLSP   CLASS OF EACH DROGUE
+!! @param[in,out] ELTP   ELEMENT FOR EACH DROGUE
+!! @param[in,out] SHPP   BARYCENTRIC COORDINATES OF DROGUES
+!! @param[in,out] XP     ABSCISSAE OF THE POINTS OF THE NP NEW
+!!                       (RANDOMLY SAMPLED) DROGUES
+!! @param[in,out] YP     ORDINATES OF THE POINTS OF THE NP NEW
+!!                       (RANDOMLY SAMPLED) DROGUES
+!! @param[in]     X1     ABSCISSA OF THE FIRST VERTICE OF THE TRIANGLE WITHIN
+!!                       WHICH THE NEW NP DROGUES WILL BE RANDOMLY SELECTED
+!! @param[in]     Y1     ORDINATE OF THE FIRST VERTICE OF THE TRIANGLE WITHIN
+!!                       WHICH THE NEW NP DROGUES WILL BE RANDOMLY SELECTED
+!! @param[in]     X2     ABSCISSA OF THE SECOND VERTICE OF THE TRIANGLE WITHIN
+!!                       WHICH THE NEW NP DROGUES WILL BE RANDOMLY SELECTED
+!! @param[in]     Y2     ORDINATE OF THE SECOND VERTICE OF THE TRIANGLE WITHIN
+!!                       WHICH THE NEW NP DROGUES WILL BE RANDOMLY SELECTED
+!! @param[in]     X3     ABSCISSA OF THE THRID VERTICE OF THE TRIANGLE WITHIN
+!!                       WHICH THE NEW NP DROGUES WILL BE RANDOMLY SELECTED
+!! @param[in]     Y3     ORDINATE OF THE THIRD VERTICE OF THE TRIANGLE WITHIN
+!!                       WHICH THE NEW NP DROGUES WILL BE RANDOMLY SELECTED
+      SUBROUTINE SAMPLE_TRIANGLE
      &( IP,NP,NP_MAX,IELM,ITAG,ICLS,TAGP,CLSP,ELTP,SHPP,
      &  XP,YP,X1,Y1,X2,Y2,X3,Y3 )
-!
-!***********************************************************************
-! TELEMAC V8P0
-!***********************************************************************
-!
-!brief    Randomly sample parcels within a triangle.
-!+    In order to be "fair" from a placement view point, R1 and R2
-!+      are generated along the two edges P0P1 and P0P2 respectively,
-!+      therefore covering a parallelogram with parcels (assuming
-!+      the lengths of the edges P0P1 and P0P2 are not too different).
-!+    Half of the parallelogram is then moved back into the triangle
-!+      by symmetry with the mid-point between P1 and P2.
-!
-!history  S.E. BOURBAN (HRW)
-!+   21/08/2016
-!+   V8P0
-!+   Initial implementation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CLSP    |<->| CLASS OF EACH DROGUE
-!| ELTP    |<->| ELEMENT FOR EACH DROGUE
-!| ICLS    |<->| CLASS TO BE ASSIGNED
-!| IELM    |-->| ELEMENT TO BE ASSIGNED
-!| IP      |-->| INDEX NUMBER OF FIRST DROGUE
-!| ITAG    |-->| TAGGING RANGE FOR DROGUES PER PROCESSOR
-!| NP      |-->| NUMBER OF DROGUES TO BE CREATED
-!| NP_MAX  |-->| MAXIMUM NUMBER OF DROGUES TO BE CREATED
-!| SHPP    |<->| BARYCENTRIC COORDINATES OF DROGUES
-!| TAGP    |<->| TAG OF EACH DROGUE
-!| XN,YN   |-->| WHERE N = 1,2,3, COORDINATES OF THE TRIANGLE WITHIN
-!|         |---|   WHICH THE NEW NP DROGUES WILL BE RANDOMLY SELECTED
-!| XP,YP   |<--| COORDINATES OF THE NP NEW (RANDOMLY SAMPLED) DROGUES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!***********************************************************************
 !
       IMPLICIT NONE
 !
@@ -424,60 +384,45 @@
       RETURN
       END SUBROUTINE SAMPLE_TRIANGLE
 !
-!                 **************************
-                  SUBROUTINE SAMPLE_POLYLINE
-!                 **************************
-!
+!> @brief Randomly sample parcels within a polygon defined by (XG,YG).
+!!
+!! @details
+!! The sampling method generate a parcel location within the bounds
+!! of the polygon, and then check if the point location is within
+!! the polygon.
+!! A better way to do it could be to use a tessalation of the
+!! polygon and then call on SAMPLE_WELEM
+!!
+!! @param[in,out] NP     NUMBER OF DROGUES TO BE CREATED
+!! @param[in,out] NP_MAX MAXIMUM NUMBER OF DROGUES TO BE CREATED
+!! @param[in]     NCLS   NUMBER OF CLASSES
+!! @param[in,out] NTAG   NUMBER OF TAGS
+!! @param[in,out] XP     ABSCISSAE OF THE POINTS OF THE NP NEW
+!!                       (RANDOMLY SAMPLED) DROGUES
+!! @param[in,out] YP     ORDINATES OF THE POINTS OF THE NP NEW
+!!                       (RANDOMLY SAMPLED) DROGUES
+!! @param[in,out] TAGP   TAG OF EACH DROGUE
+!! @param[in,out] CLSP   CLASS OF EACH DROGUE
+!! @param[in,out] ELTP   ELEMENT FOR EACH DROGUE
+!! @param[in,out] SHPP   BARYCENTRIC COORDINATES OF DROGUES
+!! @param[in]     DSTY   DROGUE DENSITY FOR EACH CLASS
+!! @param[in]     NY     NUMBER OF POLYGONS
+!! @param[in]     IY     ARRAYS OF NUMBER OF POINT PER POLYGONS
+!! @param[in]     VY     ARRAYS OF VALUES PER POLYGONS
+!! @param[in]     NG     NUMBER OF POLYGON VERTICES
+!! @param[in]     XG     ABSCISSAE OF THE VERTICES OF THE POLYGON WITHIN
+!!                       WHICH THE NEW NP DROGUES WILL BE RANDOMLY SELECTED
+!! @param[in]     YG     ORDINATES OF THE VERTICES OF THE POLYGON WITHIN
+!!                       WHICH THE NEW NP DROGUES WILL BE RANDOMLY SELECTED
+!! @param[in]     NPOIN  NUMBER OF NODES IN THE MESH
+!! @param[in]     NELEM  NUMBER OF ELEMENTS IN IKLE
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS IN IKLE
+!! @param[in]     IKLE   CONNECTIVITY MATRIX
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+      SUBROUTINE SAMPLE_POLYLINE
      &( NP,NP_MAX,NCLS,NTAG, XP,YP,TAGP,CLSP,ELTP,SHPP,DSTY,
      &  NY,IY,VY,NG,XG,YG, NPOIN,NELEM,NELMAX,IKLE,X,Y )
-!
-!***********************************************************************
-! TELEMAC V8P0
-!***********************************************************************
-!
-!brief    Randomly sample parcels within a polygon defined by (XG,YG).
-!+    The sampling method generate a parcel location within the bounds
-!+      of the polygon, and then check if the point location is within
-!+      the polygon.
-!+    A better way to do it could be to use a tessalation of the
-!+      polygon and then call on SAMPLE_WELEM
-!
-!history  S.E. BOURBAN (HRW)
-!+   21/08/2016
-!+   V8P0
-!+   Initial implementation
-!
-!history  M.S.TURNBULL (HRW)
-!+   21/11/2019
-!+   V8P2
-!+   Corrections
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CLSP    |<->| CLASS OF EACH DROGUE
-!| DSTY    |-->| DROGUE DENSITY FOR EACH CLASS
-!| ELTP    |<->| ELEMENT FOR EACH DROGUE
-!| IKLE    |-->| CONNECTIVITY MATRIX
-!| IY      |-->| ARRAYS OF NUMBER OF POINT PER POLYGONS
-!| NCLS    |-->| NUMBER OF CLASSES
-!| NELEM   |-->| NUMBER OF ELEMENTS IN IKLE
-!| NELMAX  |-->| MAXIMUM NUMBER OF ELEMENTS IN IKLE
-!| NG      |-->| NUMBER OF POLYGON VERTICES
-!| NP      |-->| NUMBER OF DROGUES TO BE CREATED
-!| NPOIN   |-->| NUMBER OF NODES IN THE MESH
-!| NP_MAX  |-->| MAXIMUM NUMBER OF DROGUES TO BE CREATED
-!| NTAG    |<->| NUMBER OF TAGS
-!| NY      |-->| NUMBER OF POLYGONS
-!| SHPP    |<->| BARYCENTRIC COORDINATES OF DROGUES
-!| TAGP    |<->| TAG OF EACH DROGUE
-!| X       |-->| ABSCISSAE OF POINTS IN THE MESH
-!| XG,YG   |-->| COORDINATES OF THE VERTICES OF THE POLYGON WITHIN
-!|         |---|   WHICH THE NEW NP DROGUESS WILL BE RANDOMLY SELECTED
-!| XP,YP   |<--| COORDINATES OF THE NP NEW (RANDOMLY SAMPLED) DROGUES
-!| VY      |-->| ARRAYS OF VALUES PER POLYGONS
-!| Y       |-->| ORDINATES OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!***********************************************************************
 !
       IMPLICIT NONE
 !
@@ -695,47 +640,31 @@
       RETURN
       END SUBROUTINE SAMPLE_POLYLINE
 !
-!                 ************************
-                  SUBROUTINE SAMPLE_POINTS
-!                 ************************
-!
+!> @brief Use the X-Y-Z provided to place particles (XG,YG).
+!!
+!! @param[in,out] NP     NUMBER OF DROGUES TO BE CREATED
+!! @param[in,out] NP_MAX MAXIMUM NUMBER OF DROGUES TO BE CREATED
+!! @param[in]     NCLS   NUMBER OF CLASSES
+!! @param[in,out] NTAG   NUMBER OF TAGS
+!! @param[in,out] XP     X-COORDINATE OF THE NP NEW (RANDOMLY SAMPLED) DROGUES
+!! @param[in,out] YP     Y-COORDINATE OF THE NP NEW (RANDOMLY SAMPLED) DROGUES
+!! @param[in,out] TAGP   TAG OF EACH DROGUE
+!! @param[in,out] CLSP   CLASS OF EACH DROGUE
+!! @param[in,out] ELTP   ELEMENT FOR EACH DROGUE
+!! @param[in,out] SHPP   BARYCENTRIC COORDINATES OF DROGUES
+!! @param[in]     NG     TOTAL NUMBER OF POINTS
+!! @param[in]     XG     X-COORDINATE FOR ALL POINTS
+!! @param[in]     YG     Y-COORDINATE FOR ALL POINTS
+!! @param[in]     VG     ARRAYS OF VALUES PER POINT
+!! @param[in]     NPOIN  NUMBER OF NODES IN THE MESH
+!! @param[in]     NELEM  NUMBER OF ELEMENTS IN IKLE
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS IN IKLE
+!! @param[in]     IKLE   CONNECTIVITY MATRIX
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+      SUBROUTINE SAMPLE_POINTS
      &( NP,NP_MAX,NCLS,NTAG, XP,YP,TAGP,CLSP,ELTP,SHPP, NG,XG,YG,VG,
      &  NPOIN,NELEM,NELMAX,IKLE,X,Y )
-!
-!***********************************************************************
-! TELEMAC V8P0
-!***********************************************************************
-!
-!brief    Use the X-Y-Z provided to place particles (XG,YG).
-!
-!history  S.E. BOURBAN (HRW)
-!+   21/08/2016
-!+   V8P0
-!+   Initial implementation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CLSP    |<->| CLASS OF EACH DROGUE
-!| ELTP    |<->| ELEMENT FOR EACH DROGUE
-!| IKLE    |-->| CONNECTIVITY MATRIX
-!| NCLS    |-->| NUMBER OF CLASSES
-!| NELEM   |-->| NUMBER OF ELEMENTS IN IKLE
-!| NELMAX  |-->| MAXIMUM NUMBER OF ELEMENTS IN IKLE
-!| NG      |-->| TOTAL NUMBER OF POINTS
-!| NP      |-->| NUMBER OF DROGUES TO BE CREATED
-!| NPOIN   |-->| NUMBER OF NODES IN THE MESH
-!| NP_MAX  |-->| MAXIMUM NUMBER OF DROGUES TO BE CREATED
-!| NTAG    |<->| NUMBER OF TAGS
-!| SHPP    |<->| BARYCENTRIC COORDINATES OF DROGUES
-!| TAGP    |<->| TAG OF EACH DROGUE
-!| X       |-->| ABSCISSAE OF POINTS IN THE MESH
-!| XG      |-->| X-COORDINATE FOR ALL POINTS
-!| YG      |-->| Y-COORDINATE FOR ALL POINTS
-!| XP,YP   |<--| COORDINATES OF THE NP NEW (RANDOMLY SAMPLED) DROGUES
-!| VG      |-->| ARRAYS OF VALUES PER POINT
-!| Y       |-->| ORDINATES OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!***********************************************************************
 !
       IMPLICIT NONE
 !

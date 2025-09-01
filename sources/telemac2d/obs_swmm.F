@@ -1,28 +1,12 @@
-!                         ***************
-                          MODULE OBS_SWMM
-!                         ***************
-!
-!**********************************************************************
-! BIEF   V8P5
-!**********************************************************************
-!
-!brief
-!+      Principal module to interface with SWMM from the US-EPA.
-!
-!history  S.E.BOURBAN (EDF), D.TINGYU, Z.YUE, Z.LU (YUANSUAN)
-!+        20/01/2024
-!+        V8P5
-!+    First implementation within the obstacle structure.
-!
-!details
-!+      Principal module to interface with the open source software
-!+        SWMM from the US-EPA (Storm Water Management Model), which
-!+        predicts runoff quantity and quality from drainage systems
-!+      SWMM is written in C/C++. The TELEMAC module SWMM provides
-!+        Fortran interfaces to the main C/C++ function of SWMM.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Principal module to interface with SWMM from the US-EPA.
+!!
+!! @details
+!! Principal module to interface with the open source software
+!! SWMM from the US-EPA (Storm Water Management Model), which
+!! predicts runoff quantity and quality from drainage systems
+!! SWMM is written in C/C++. The TELEMAC module SWMM provides
+!! Fortran interfaces to the main C/C++ function of SWMM.
+      MODULE OBS_SWMM
 !
       USE, INTRINSIC :: ISO_C_BINDING
 #if defined HAVE_SWMM
@@ -93,32 +77,17 @@
 !
 !======================================================================
 !
-!                        ***************************
-        DOUBLE PRECISION FUNCTION GET_SWM_HYDRAULICS
-!                        ***************************
+!> @brief Calculate the exchange flow of the applied junction through
+!!        weir formula and set inflow of the junction to SWMM.
+!!
+!! @param[in]     AT   CURRENT TIME IN SECOND
+!! @param[in]     LT   CURRENT TIME ITERATION (FROM 0 AT THE START)
+!! @param[in]     GRAV GRAVITY
+!! @param[in]     J    ID NUMBER OF THE OBSTACLE
+!! @param[in]     DT   TIME STEP IN SECONDS
+!! @param[in]     HS
+      DOUBLE PRECISION FUNCTION GET_SWM_HYDRAULICS
      &( AT,LT,GRAV,J,DT,HS )
-!
-!**********************************************************************
-! BIEF   V8P4
-!**********************************************************************
-!
-!brief    Calculate the exchange flow of the applied junction through
-!+        weir formula and set inflow of the junction to SWMM.
-!
-!history  S.E. BOURBAN (EDF R&D), D.TINGYU, Z.YUE, Z.LU (YUANSUAN)
-!+        08/08/2024
-!+        V9P0
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| AT            |-->| CURRENT TIME IN SECOND
-!| GRAV          |-->| GRAVITY
-!| J             |-->| ID NUMBER OF THE OBSTACLE
-!| DT            |-->| TIME STEP IN SECONDS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -178,32 +147,15 @@
 !
 !======================================================================
 !
-!                     ********************************
-                      SUBROUTINE READ_FIC_SWM_SETTINGS
-!                     ********************************
-!
+!> @brief Set a default value for all parameters defining junctions
+!!        (see DICO in the module declaration above).
+!!        Then reads and set these with the values read from the user
+!!        file : FILE OF SETTINGS FOR THE CONTROL LOCATION to
+!!
+!! @param[in]     IFIC UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
+!! @param[in]     J    ID NUMBER OF THE OBSTACLE
+      SUBROUTINE READ_FIC_SWM_SETTINGS
      &( IFIC,J )
-!
-!**********************************************************************
-! BIEF   V8P5
-!**********************************************************************
-!
-!brief    Set a default value for all parameters defining junctions
-!+        (see DICO in the module declaration above).
-!+        Then reads and set these with the values read from the user
-!+        file : FILE OF SETTINGS FOR THE CONTROL LOCATION to
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
-!+        V8P3
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFIC    |-->| UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
-!| J       |-->| ID NUMBER OF THE OBSTACLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -335,18 +287,8 @@
 !
 !======================================================================
 !
-!                     ********************************
-                      SUBROUTINE READ_FIC_SWM_GEOMETRY
-!                     ********************************
-!
+      SUBROUTINE READ_FIC_SWM_GEOMETRY
      &( IFIC )
-!
-!**********************************************************************
-! BIEF   V8P3
-!**********************************************************************
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -619,31 +561,14 @@
 !
 !======================================================================
 !
-!                       ***************************
-                INTEGER FUNCTION FIND_IN_SWMM_NAMES
-!                       ***************************
-!
+!> @brief Get the ID of a junction in SWMM knowing its NAME, and given
+!!        the oredered list of NAMES found in the INP file.
+!!
+!! @param[in]     NAME NAME OF THE JUNCTION AS DEFINED IN THE SWMM MODEL
+!!                     @return        The index in the list if found.
+!!                     Fail and STOP if NAME is not found.
+      INTEGER FUNCTION FIND_IN_SWMM_NAMES
      &( NAME )
-!
-!**********************************************************************
-! BIEF   V8P5
-!**********************************************************************
-!
-!brief    Get the ID of a junction in SWMM knowing its NAME, and given
-!           the oredered list of NAMES found in the INP file.
-!         Return the index in the list if found.
-!         Fail and STOP if NAME is not found.
-!
-!history  S.E.BOURBAN (EDF), DYLAN, CELINE, OLIVIA (YUANSUAN)
-!+        20/01/2024
-!+        V8P5
-!+   First version for testing calls to SWMM in a stand alone mode.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NAME    |-->| NAME OF THE JUNCTION AS DEFINED IN THE SWMM MODEL
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -651,8 +576,6 @@
 !
       INTEGER I_SWM,J
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!     _________________________________________________________________
 !     LOOP OVER ALL GEO % NAMES IN THE SAME ORDER AS READ FROM INP FILE
 !
       I_SWM = 0
@@ -679,40 +602,20 @@
 !
 !======================================================================
 !
-!                         ******************
-                          SUBROUTINE MATCHUP
-!                         ******************
-!
+!> @brief Check if a junction from SWMM is located within the domain.
+!!
+!! @details
+!! If it is, it could be within one triangle, or along an edge
+!! between two traingles, or at a node, between a number of
+!! triangles. Parallelisation has to pick only one if possible.
+!! Coordinates of the obstacle are reset to that nearest point.
+!!
+!! @param[in]     OID    ID NUMBER OF THE OBSTACLE
+!! @param[in]     MESH   2D MESH, WHETHER IN 2D OR 3D
+!! @param[in]     IKLE   CONNECTIVITY MATRIX OF THE MESH (SIZE NELEMx3)
+!! @param[in]     NELMAX JUST TO DIMENSION IKLE AS A 2D ARRAY
+      SUBROUTINE MATCHUP
      &( OID, MESH,IKLE,NELMAX )
-!
-!**********************************************************************
-! BIEF   V8P5
-!**********************************************************************
-!
-!brief    Check if a junction from SWMM is located within the domain.
-!
-!details
-!+        If it is, it could be within one triangle, or along an edge
-!+        between two traingles, or at a node, between a number of
-!+        triangles. Parallelisation has to pick only one if possible.
-!+        Coordinates of the obstacle are reset to that nearest point.
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        20/06/2024
-!+        V9P0
-!+        Rewriting subroutine PROXIM, making it more generic for
-!+        OBSTACLEs, in particular for the coupling with SWMM, so that
-!+        nodes outside the domain are not necessarily crashing the
-!+        simulation. This new method is also much simpler in parallel.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| OID            |-->| ID NUMBER OF THE OBSTACLE
-!| MESH           |-->| 2D MESH, WHETHER IN 2D OR 3D
-!| IKLE           |-->| CONNECTIVITY MATRIX OF THE MESH (SIZE NELEMx3)
-!| NELMAX         |-->| JUST TO DIMENSION IKLE AS A 2D ARRAY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -807,41 +710,24 @@
 !
 !======================================================================
 !
-!                       ***************************
-                        SUBROUTINE GET_SWM_FLOWSRCE
-!                       ***************************
-!
+!> @brief Set flow exchange to the applied junction, calling on
+!!        GET_SWM_HYDRAULICS by the ID of junction.
+!!        This subroutine will be called multiple times in OBSTACLES.
+!!
+!! @param[in,out] GEO   GEOMETRY ASSOCIATED TO AN OBSTACLE
+!! @param[in,out] VAR   TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
+!! @param[in,out] SMH   SOURCE TERM FOR THE CONTINUITY EQUATION
+!! @param[in,out] FU    SOURCE TERM FOR THE U-MOMENTUM EQUATION
+!! @param[in,out] FV    SOURCE TERM FOR THE V-MOMENTUM EQUATION
+!! @param[in,out] SUMQ  SUM OF ALL SOURCE/SINK TERMS WITHIN EACH MESH NODE
+!! @param[in]     GRAV  GRAVITATIONAL CONSTANT
+!! @param[in]     AT    CURRENT TIME IN SECONDS
+!! @param[in]     LT    CURRENT TIME ITERATION (FROM 0 AT THE START)
+!! @param[in]     DT    TIME STEP IN SECONDS
+!! @param[in]     NPOIN NUMBER OF NODES IN THE 2D MESH
+!! @param[in]     ENTET
+      SUBROUTINE GET_SWM_FLOWSRCE
      &( GEO,VAR,SMH,FU,FV,SUMQ,GRAV,AT,LT,DT,NPOIN,ENTET )
-!
-!**********************************************************************
-! BIEF   V8P4
-!**********************************************************************
-!
-!brief    Set flow exchange to the applied junction, calling on
-!+        GET_SWM_HYDRAULICS by the ID of junction.
-!+        This subroutine will be called multiple times in OBSTACLES.
-!
-!history  S.E.BOURBAN (EDF R&D), D.TINGYU, Z.YUE, Z.LU (YUANSUAN)
-!+        08/08/2024
-!+        V9P0
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
-!| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
-!| SMH      |<->| SOURCE TERM FOR THE CONTINUITY EQUATION
-!| FU       |<->| SOURCE TERM FOR THE U-MOMENTUM EQUATION
-!| FV       |<->| SOURCE TERM FOR THE V-MOMENTUM EQUATION
-!| SUMQ     |<->| SUM OF ALL SOURCE/SINK TERMS WITHIN EACH MESH NODE
-!| GRAV     |-->| GRAVITATIONAL CONSTANT
-!| AT       |-->| CURRENT TIME IN SECONDS
-!| DT       |-->| TIME STEP IN SECONDS
-!| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
-!| ENTETE   |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

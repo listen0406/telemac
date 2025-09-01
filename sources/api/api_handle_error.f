@@ -1,6 +1,4 @@
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@brief error handling functions for the api
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Error handling subroutines for the API
       MODULE API_HANDLE_ERROR
 
       IMPLICIT NONE
@@ -46,20 +44,18 @@
       CHARACTER(LEN=ERROR_MESS_LEN) :: ERR_MESS
 !
       CONTAINS
-        !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Check that the flag for postion call_position
+!
+      !> @brief Check that the flag for postion call_position
       !!     is between 'before' and 'after'
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] CALL_POSITION Id of the current position
-      !>@param[in] FNAME Name of the function
-      !>@param[in] PREV_POS Id of the postion the function
-      !!                         must be called after
-      !>@param[in] NEXT_POS Id of the postion the function
-      !!                         must be called before
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                         error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !!
+      !! @param[in]     CALL_POSITION Id of the current position
+      !! @param[in]     FNAME         Name of the function
+      !! @param[in]     PREV_POS      Id of the postion the function
+      !!                              must be called after
+      !! @param[in]     NEXT_POS      Id of the postion the function
+      !!                              must be called before
+      !! @param[out]    IERR          0 if subroutine successful,
+      !!                              error id otherwise
       SUBROUTINE CHECK_CALL_POSITION
      &     (CALL_POSITION,FNAME,PREV_POS,NEXT_POS,IERR)
         INTEGER :: CALL_POSITION
@@ -83,12 +79,10 @@
         ENDIF
       END SUBROUTINE CHECK_CALL_POSITION
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Return the error message of the last error
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ierr id of the error
-      !>@param[out] message the error message
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Return the error message of the last error
+      !!
+      !! @param[in]     IERR    id of the error
+      !! @param[out]    MESSAGE the error message
       SUBROUTINE GET_ERROR_TYPE(IERR,MESSAGE)
         INTEGER, INTENT(IN) :: IERR
         CHARACTER(*), INTENT(OUT) :: MESSAGE

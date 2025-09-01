@@ -1,57 +1,29 @@
-!                   *******************
-                    SUBROUTINE OIL_FLOT
-!                   *******************
-!
+!> @brief THE USER MUST GIVE:
+!!        1. THE TIMESTEP WHEN THE FLOATING BODY IS RELEASED.
+!!        2. THE TIME WHEN THE COMPUTATION IS STOPPED FOR THIS FLOATING BODY.
+!!        3. THE INITIAL POSITION OF THE FLOATING BODY AT THE TIME OF RELEASE.
+!!
+!! @param[in,out] PARTICULES
+!! @param[in,out] NFLOT      NUMBER OF FLOATS
+!! @param[in]     NFLOT_MAX  MAXIMUM NUMBER OF FLOATS
+!! @param[in,out] MESH       MESH STRUCTURE
+!! @param[in]     LT         CURRENT TIME STEP
+!! @param[in]     VOLDEV     VOLUME OF THE OIL SPILL
+!! @param[in]     RHO_OIL    OIL DENSITY
+!! @param[in]     NB_COMPO   NUMBER OF UNSOLUBLE COMPOUND IN OIL
+!! @param[in]     NB_HAP     NUMBER OF SOLUBLE COMPOUND IN OIL
+!! @param[in]     FMCOMPO    MASS FRACTION OF UNSOLUBLE COMPOUND IN OIL
+!! @param[in]     TBCOMPO    BOILING POINT OF UNSOLUBLE COMPOUND IN OIL
+!! @param[in]     FMHAP      MASS FRACTION OF SOLUBLE COMPOUND IN OIL
+!! @param[in]     TBHAP      BOILING POINT OF SOLUBLE COMPOUND IN OIL
+!! @param[in]     SOLU       SOLUBILITY OF SOLUBLE COMPOUND IN OIL
+!! @param[in]     ETAL       NUMBER OF THE SPREADING MODEL
+!! @param[in]     AREA       AREA OF OIL PARTICLE IF ETAL = 3
+!! @param[in]     NPLAN      NUMBER OF PLANES
+!! @param[in]     GRAV       GRAVITY
+      SUBROUTINE OIL_FLOT
      &(PARTICULES,NFLOT,NFLOT_MAX,MESH,LT,VOLDEV,RHO_OIL,NB_COMPO,
      &NB_HAP,FMCOMPO,TBCOMPO,FMHAP,TBHAP,SOLU,ETAL,AREA,NPLAN,GRAV)
-!
-!***********************************************************************
-! TELEMAC2D & TELEMAC3D  V7P0                               21/08/2010
-!***********************************************************************
-!
-!brief    THE USER MUST GIVE :
-!+
-!+
-!+   1) THE TIMESTEP WHEN THE FLOATING BODY IS RELEASED.
-!+
-!+
-!+   2) THE TIME WHEN THE COMPUTATION IS STOPPED FOR THIS FLOATING BODY.
-!+
-!+
-!+   3) THE INITIAL POSITION OF THE FLOATING BODY AT THE TIME OF RELEASE.
-!
-!history  CEDRIC GOEURY (LHSV)
-!+        28/06/2013
-!+        V6P3
-!+   First version
-!+
-!
-!history  CEDRIC GOEURY (LHSV)
-!+        23/05/2014
-!+        V7P0
-!+   Second version
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| PARTICLES      |<->| STRUCTURE OF THE OIL PARTICLE
-!| NFLOT          |<->| NUMBER OF FLOATS
-!| NFLOT_MAX      |-->| MAXIMUM NUMBER OF FLOATS
-!| MESH           |<->| MESH STRUCTURE
-!| LT             |-->| CURRENT TIME STEP
-!| VOLDEV         |-->| VOLUME OF THE OIL SPILL
-!| RHO_OIL        |-->| OIL DENSITY
-!| NB_COMPO       |-->| NUMBER OF UNSOLUBLE COMPOUND IN OIL
-!| NB_HAP         |-->| NUMBER OF SOLUBLE COMPOUND IN OIL
-!| FMCOMPO        |-->| MASS FRACTION OF UNSOLUBLE COMPOUND IN OIL
-!| TBCOMPO        |-->| BOILING POINT OF UNSOLUBLE COMPOUND IN OIL
-!| FMHAP          |-->| MASS FRACTION OF SOLUBLE COMPOUND IN OIL
-!| TBHAP          |-->| BOILING POINT OF SOLUBLE COMPOUND IN OIL
-!| SOLU           |-->| SOLUBILITY OF SOLUBLE COMPOUND IN OIL
-!| ETAL           |-->| NUMBER OF THE SPREADING MODEL
-!| AREA           |-->| AREA OF OIL PARTICLE IF ETAL = 3
-!| NPLAN          |-->| NUMBER OF PLANES
-!| GRAV           |-->| GRAVITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE STREAMLINE, ONLY : ADD_PARTICLE

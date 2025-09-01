@@ -1,45 +1,38 @@
-!                   ****************************
-                    SUBROUTINE GAIA_PREPARE_STEP
-!                   ****************************
+!> @brief Initial step of the time loop updating data received from
+!!        TELEMAC
+!!
+!! @ details
+!! Handle waves, TOMAWAC coupling information, tidal flats, masking
+!!
+!! @param[in]     H_TEL       WATER DEPTH FROM TEL H (N+1)
+!! @param[in]     U_TEL       U VELOCITY FROM TELEMAC
+!! @param[in]     V_TEL       V VELOCITY FROM TELEMAC
+!!                            IS DM1*GRAD(ZCONV), SEE SOLSYS.
+!! @param[in,out] CF_TEL      QUADRATIC FRICTION COEFFICIENT FROM TELEMAC
+!! @param[in,out] CHARR_TEL   LOGICAL, BED LOAD OR NOT: Sent to TELEMAC-2D
+!! @param[in]     CODE        NAME OF CALLING PROGRAMME (TELEMAC2D OR 3D)
+!! @param[in]     DELTAR
+!! @param[in]     DT_TEL      TIME STEP FROM TELEMAC
+!! @param[in]     HW_TEL      SIGNIFICANT WAVE HEIGHT
+!! @param[in,out] KS_TEL      BED ROUGHNESS SENT TO TELEMAC
+!! @param[in]     LISTCOUNT   PERIODE DE SORTIE LISTING
+!! @param[in]     LOOPCOUNT   NUMERO DE L'ITERATION
+!! @param[in]     TELNIT      NUMBER OF TELEMAC ITERATIONS
+!! @param[in,out] SUSP_TEL    LOGICAL, SUSPENDED LOAD OR NOT: Sent to TELEMAC
+!! @param[in]     T_TEL       CURRENT TIME IN CALLING PROGRAMME
+!! @param[in]     THETAW_TEL  WAVE DURECTION (DEG WRT OX AXIS IF TRIGO in TOMAWAC)
+!! @param[in]     TW_TEL      MEAN WAVE PERIOD
+!! @param[in,out] UETCAR      SQUARE OF THE FRICTION VELOCITY
+!!                            (COUPLING WITH TEL 3D)
+!! @param[in]     UW_TEL      ORBITAL WAVE VELOCITY
+!! @param[in,out] ZF_TEL      BOTTOM ELEVATION OF THE CALLING TELEMAC
+!! @param[in]     SURFROL_TEL Surface roller energy
+!! @param[in]     SURFDIS_TEL Surface roller energy dissipation
+      SUBROUTINE GAIA_PREPARE_STEP
      &(H_TEL, U_TEL, V_TEL, CF_TEL, CHARR_TEL, CODE, DELTAR, DT_TEL,
      & HW_TEL, KS_TEL, LISTCOUNT, LOOPCOUNT, TELNIT, SUSP_TEL,
      & T_TEL, THETAW_TEL, TW_TEL, UETCAR, UW_TEL, ZF_TEL,
      & SURFROL_TEL,SURFDIS_TEL)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!>@brief Initial step of the time loop updating data received from
-!!Telemac, Handle waves, tomawac coupling information, tidal flats,
-!!masking
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      H_TEL      WATER DEPTH FROM TEL H (N+1)
-!>@param  [in]      U_TEL      U VELOCITY FROM TELEMAC
-!>@param  [in,out]  CF_TEL     QUADRATIC FRICTION COEFFICIENT FROM TELEMAC
-!>@param  [in,out]  CHARR_TEL  LOGICAL, BED LOAD OR NOT: Sent to TELEMAC-2D
-!>@param  [in]      CODE       NAME OF CALLING PROGRAMME (TELEMAC2D OR 3D)
-!>@param  [in]      DT_TEL     TIME STEP FROM TELEMAC
-!>@param  [in]      HW_TEL     SIGNIFICANT WAVE HEIGHT
-!>@param  [in,out]  KS_TEL     BED ROUGHNESS SENT TO TELEMAC
-!>@param  [in]      LISTCOUNT  PERIODE DE SORTIE LISTING
-!>@param  [in]      LOOPCOUNT  NUMERO DE L'ITERATION
-!>@param  [in]      TELNIT     NUMBER OF TELEMAC ITERATIONS
-!>@param  [in]      STAGE      INTEGER, TO STATE WHICH PART OF THE SUBROUTINE
-!!                             IS PASSED
-!>@param  [in,out]  SUSP_TEL   LOGICAL, SUSPENDED LOAD OR NOT: Sent to TELEMAC
-!>@param  [in]      T_TEL      CURRENT TIME IN CALLING PROGRAMME
-!>@param  [in]      THETAW_TEL WAVE DURECTION (DEG WRT OX AXIS IF TRIGO in TOMAWAC)
-!>@param  [in]      TW_TEL     MEAN WAVE PERIOD
-!>@param  [in,out]  UETCAR     SQUARE OF THE FRICTION VELOCITY
-!!                             (COUPLING WITH TEL 3D)
-!>@param  [in]      UW_TEL     ORBITAL WAVE VELOCITY
-!>@param  [in]      V_TEL      V VELOCITY FROM TELEMAC
-!!                             IS DM1*GRAD(ZCONV), SEE SOLSYS.
-!>@param  [in,out]  ZF_TEL     BOTTOM ELEVATION OF THE CALLING TELEMAC
-!>@param  [in]     SURFROL_TEL    Surface roller energy
-!>@param  [in]     SURFDIS_TEL    Surface roller energy dissipation
-
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA, EX_GAIA_PREPARE_STEP =>
      &                    GAIA_PREPARE_STEP

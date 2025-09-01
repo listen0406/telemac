@@ -1,43 +1,15 @@
-!                   ****************
-                    SUBROUTINE GSEBE
-!                   ****************
-!
+!> @brief FACTORISES THE ELEMENTARY MATRICES IN MATRIX A
+!!        USING THE GAUSS-SEIDEL EBE METHOD.
+!!        (A CAN ALSO BE A BLOCK OF MATRICES; IN THIS CASE ALL
+!!        THE MATRICES IN THE BLOCK ARE TREATED).
+!!
+!! @warning REQUIRES THAT THE DIAGONAL OF A BE THE IDENTITY
+!!
+!! @param[in,out] B    RESULTING MATRIX
+!! @param[in]     A    MATRIX A
+!! @param[in]     MESH MESH STRUCTURE
+      SUBROUTINE GSEBE
      &(B,A,MESH)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    FACTORISES THE ELEMENTARY MATRICES IN MATRIX A
-!+                USING THE GAUSS-SEIDEL EBE METHOD.
-!+
-!+           (A CAN ALSO BE A BLOCK OF MATRICES; IN THIS CASE ALL
-!+                THE MATRICES IN THE BLOCK ARE TREATED).
-!
-!warning  REQUIRES THAT THE DIAGONAL OF A BE THE IDENTITY
-!
-!history  J-M HERVOUET (LNH)
-!+        23/12/94
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |<--| MATRIX A.
-!| B              |<--| RESULTING MATRIX.
-!| MESH           |-->| MESH STRUCTURE.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_GSEBE => GSEBE
 !

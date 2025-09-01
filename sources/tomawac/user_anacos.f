@@ -1,20 +1,11 @@
-!                   **********************
-                    SUBROUTINE USER_ANACOS
-!                   **********************
-!***********************************************************************
-! TOMAWAC
-!***********************************************************************
-!
-!brief    SPECIFIES A ! STATIONARY ! ANALYTICAL CURRENT.
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| UC             |<--| CURRENT VELOCITY ALONG X AT THE MESH POINTS
-!| VC             |<--| CURRENT VELOCITY ALONG Y AT THE MESH POINTS
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief SPECIFIES A ! STATIONARY ! ANALYTICAL CURRENT.
+!!
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[out]    UC     CURRENT VELOCITY ALONG X AT THE MESH POINTS
+!! @param[out]    VC     CURRENT VELOCITY ALONG Y AT THE MESH POINTS
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+      SUBROUTINE USER_ANACOS
 !
       USE DECLARATIONS_SPECIAL
 !     USE DECLARATIONS_TOMAWAC, ONLY : UC, VC, X, Y, NPOIN2

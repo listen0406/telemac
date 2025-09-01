@@ -1,18 +1,8 @@
-!                   **************************
-                    SUBROUTINE TELEMAC2D_INIT
-!                   **************************
-!
+!> @brief INITIALIZATION OF THE SUBROUTINE TELEMAC2D.F
+!!
+!! @param[in]     CODE Name of the code that called this function
+      SUBROUTINE TELEMAC2D_INIT
      &(CODE)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    INITIALIZATION OF THE SUBROUTINE TELEMAC2D.F
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!param code      [in] Name of the code that called this function
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE COUPLE_MOD

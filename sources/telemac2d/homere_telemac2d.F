@@ -1,36 +1,10 @@
-!                   ************************
-                    PROGRAM HOMERE_TELEMAC2D
-!                   ************************
-!
-!
-!***********************************************************************
-! TELEMAC2D   V8P4
-!***********************************************************************
-!
-!brief    1) READS ALL NECESSARY DATA.
-!+
-!+        2) CALLS TELEMAC2D AND GAIA IN CASE OF COUPLING.
-!
-!note     IN CASE OF PARAMETER ESTIMATION, HOMERE_ADJ_T2D IS
-!+            CALLED INSTEAD OF HOMERE_TELEMAC2D.
-!
-!history  R. ATA
-!+        10/11/2014
-!+        V7P0
-!+        add waq variables for lecdon_telemac2d
-!
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+        19/11/2016
-!+        V7P3
-!+        Coupling TELEMAC-2D with KHIONE (ice modelling component)
-!
-!history  A. LEROY (LNHE) & J-M HERVOUET (jubilado)
-!+        26/09/2017
-!+        V7P3
-!+        Convergence procedure updated.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief
+!!        1. READS ALL NECESSARY DATA.
+!!        2. CALLS TELEMAC2D AND GAIA IN CASE OF COUPLING.
+!!
+!! @note IN CASE OF PARAMETER ESTIMATION, HOMERE_ADJ_T2D IS
+!!       CALLED INSTEAD OF HOMERE_TELEMAC2D.
+      PROGRAM HOMERE_TELEMAC2D
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC, ONLY : COUPLING,DEJA_PDEPT_NERD,

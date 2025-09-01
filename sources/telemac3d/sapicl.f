@@ -1,38 +1,19 @@
-!                   *****************
-                    SUBROUTINE SAPICL
-!                   *****************
-!
+!> @brief INITIALISES THE BOUNDARY CONDITIONS FOR THE DIFFUSION
+!!        SOURCE TERM STEP OF THE SPALART MODEL.
+!!
+!! @param[in,out] LINUBOF
+!! @param[in]     LIUBOF  TYPE OF BOUNDARY CONDITIONS ON U AT THE BOTTOM
+!! @param[in,out] LINUBOL
+!! @param[in]     LIUBOL  TYPE OF BOUNDARY CONDITIONS ON U ON THE LATERAL WALLS
+!! @param[in,out] LINUBOS
+!! @param[in]     NPTFR   NUMBER OF BOUNDARY POINTS IN 2D
+!! @param[in]     NPLAN   NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     NPOIN2  NUMBER OF POINTS IN 2D
+!! @param[in]     KENT    CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!! @param[in]     KSORT   CONVENTION FOR FREE OUTPUT
+      SUBROUTINE SAPICL
      & (LINUBOF,LIUBOF,LINUBOL,LIUBOL,LINUBOS,
      &  NPTFR,NPLAN,NPOIN2,KENT,KSORT)
-!
-!***********************************************************************
-! TELEMAC3D   V8P0                                   21/08/2018
-!***********************************************************************
-!
-!brief    INITIALISES THE BOUNDARY CONDITIONS FOR THE DIFFUSION
-!+                SOURCE TERM STEP OF THE SPALART MODEL.
-!+
-!
-!history A. Bourgoin
-!+        21/08/2018
-!+        V6P0
-!+   Creation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KSORT          |-->| CONVENTION FOR FREE OUTPUT
-!| LIEBOF         |<->| TYPE OF BOUNDARY CONDITIONS ON EPSILON AT THE BOTTOM
-!| LIEBOL         |<->| TYPE OF BOUNDARY CONDITIONS ON EPSILON ON THE LATERAL WALLS
-!| LIEBOS         |<->| TYPE OF BOUNDARY CONDITIONS ON EPSILON AT THE SURFACE
-!| LIKBOF         |<->| TYPE OF BOUNDARY CONDITIONS ON K AT THE BOTTOM
-!| LIKBOL         |<->| TYPE OF BOUNDARY CONDITIONS ON K ON THE LATERAL WALLS
-!| LIKBOS         |<->| TYPE OF BOUNDARY CONDITIONS ON K AT THE SURFACE
-!| LIUBOF         |-->| TYPE OF BOUNDARY CONDITIONS ON U AT THE BOTTOM
-!| LIUBOL         |-->| TYPE OF BOUNDARY CONDITIONS ON U ON THE LATERAL WALLS
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS IN 2D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC3D, ONLY : LIMNUF,LIMNUS

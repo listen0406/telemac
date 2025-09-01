@@ -1,38 +1,10 @@
-!                   ********************
-                    SUBROUTINE BIEF_INIT
-!                   ********************
-!
+!> @brief
+!!
+!! @param[in,out] CHAINE NAME OF CURRENT DIRECTORY
+!! @param[in,out] NCAR   LENGTH OF CHAIN
+!! @param[in]     PINIT  LOGICAL, IF YES, INITIALIZE PARALLELISM
+      SUBROUTINE BIEF_INIT
      &(CHAINE,NCAR,PINIT)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CHAINE         |<->| NAME OF CURRENT DIRECTORY
-!| CODE           |-->| NAME OF CALLING PROGRAMME
-!| NCAR           |<->| LENGTH OF CHAIN
-!| PINIT          |-->| LOGICAL, IF YES, INITIALIZE PARALLELISM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC
 !

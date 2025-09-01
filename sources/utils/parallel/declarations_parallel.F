@@ -1,40 +1,16 @@
-!                   ****************************
-                    MODULE DECLARATIONS_PARALLEL
-!                   ****************************
-!
-!***********************************************************************
-! PARALLEL VERSION V7P3
-!***********************************************************************
-!
-!brief     Creating a declaration wrapper for some of the MPI keywords
-!+   that are used in other declarations.
-!+   The variables defined in the MPI module / include are also
-!+   declared with dummy values when used in scalar mode.
-!
-!history  JAN RIEHME  (ADJOINTWARE)
-!+
-!+        V7P3
-!+   Allowing for a switch from the include 'mpif.h'
-!+     to the 'USE MPI' module.
-!
-!history  S.E. BOURBAN (HRW)
-!+        17/03/2017
-!+        V7P3
-!+   Further simplifying the switch with USE MPI and debugging the
-!+     use in scalar mode.
-!
-!warning  JAN RIEHME  (ADJOINTWARE )
-!+   For a system-wide installed OpenMPI the parameter MPI_ADDRESS_KIND
-!+     has a compiler dependent value (for instance, gfortran :8).
-!+   This value might not be invalid for others, so it is no good idea
-!+     to use any sort of kind parameters exported by MPI, if a
-!+     compiler independent MPI installation should be used.
-!+   Solution: Define your own constants ... MY_ADDRESS_KIND
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!> @brief Creating a declaration wrapper for some of the MPI keywords
+!!        that are used in other declarations.
+!!        The variables defined in the MPI module / include are also
+!!        declared with dummy values when used in scalar mode.
+!!
+!! @warning JAN RIEHME  (ADJOINTWARE )
+!!          For a system-wide installed OpenMPI the parameter MPI_ADDRESS_KIND
+!!          has a compiler dependent value (for instance, gfortran :8).
+!!          This value might not be invalid for others, so it is no good idea
+!!          to use any sort of kind parameters exported by MPI, if a
+!!          compiler independent MPI installation should be used.
+!!          Solution: Define your own constants ... MY_ADDRESS_KIND
+      MODULE DECLARATIONS_PARALLEL
 !
 #if defined HAVE_MPI
 !

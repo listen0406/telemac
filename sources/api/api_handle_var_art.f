@@ -1,7 +1,4 @@
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@brief Getter/setter of artemis variables
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
+!> @brief Getter/setter of ARTEMIS variables
       MODULE API_HANDLE_VAR_ART
 
         USE API_HANDLE_ERROR
@@ -22,9 +19,14 @@
 !
       CONTAINS
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get a double array from artemis
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Get a double array from artemis
+      !!
+      !! @param[in]     INST
+      !! @param[in]     VARNAME
+      !! @param[out]    VALEUR
+      !! @param[in]     DIM1
+      !! @param[out]    IERR
+      !! @param[in]     BLOCK_INDEX
       SUBROUTINE GET_DOUBLE_ARRAY_ART_D
      &     (INST, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
@@ -53,9 +55,14 @@
 !
       END SUBROUTINE GET_DOUBLE_ARRAY_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Defines the value of a double array of artemis
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Defines the value of a double array of artemis
+      !!
+      !! @param[in,out] INST
+      !! @param[in]     VARNAME
+      !! @param[in]     VALEUR
+      !! @param[in]     DIM1
+      !! @param[out]    IERR
+      !! @param[in]     BLOCK_INDEX
       SUBROUTINE SET_DOUBLE_ARRAY_ART_D
      &     (INST, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
@@ -79,9 +86,13 @@
 !
       END SUBROUTINE SET_DOUBLE_ARRAY_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get an integer array
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Get an integer array
+      !!
+      !! @param[in]     INST
+      !! @param[in]     VARNAME
+      !! @param[out]    VALEUR
+      !! @param[in]     DIM1
+      !! @param[out]    IERR
       SUBROUTINE GET_INTEGER_ARRAY_ART_D
      &     (INST, VARNAME, VALEUR, DIM1, IERR)
 !
@@ -119,9 +130,13 @@
 !
       END SUBROUTINE GET_INTEGER_ARRAY_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Defines the value of an integer variable of telemac2d
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Defines the value of an integer variable of telemac2d
+      !!
+      !! @param[in,out] INST
+      !! @param[in]     VARNAME
+      !! @param[in]     VALEUR
+      !! @param[in]     DIM1
+      !! @param[out]    IERR
       SUBROUTINE SET_INTEGER_ARRAY_ART_D
      &     (INST, VARNAME, VALEUR, DIM1, IERR)
 !
@@ -155,18 +170,16 @@
 !
       END SUBROUTINE SET_INTEGER_ARRAY_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get a double variable from telemac2d
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST the instance
-      !>@param[in] VARNAME name of the variable to read
-      !>@param[out] VALEUR Contains the read value
-      !>@param[in] INDEX1 index on the first dimension
-      !>@param[in] INDEX2 index on the second dimension
-      !>@param[in] INDEX3 index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Get a double variable from telemac2d
+      !!
+      !! @param[in]     INST    the instance
+      !! @param[in]     VARNAME name of the variable to read
+      !! @param[out]    VALEUR  Contains the read value
+      !! @param[in]     INDEX1  index on the first dimension
+      !! @param[in]     INDEX2  index on the second dimension
+      !! @param[in]     INDEX3  index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_DOUBLE_ART_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -195,18 +208,16 @@
 !
       END SUBROUTINE GET_DOUBLE_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Defines the value of a double variable of telemac2d
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] VARNAME Name of the variable to write
-      !>@param[in] VALEUR The value to write in the variable
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[in] INDEX3 Index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Defines the value of a double variable of telemac2d
+      !!
+      !! @param[in,out] INST    The instance
+      !! @param[in]     VARNAME Name of the variable to write
+      !! @param[in]     VALEUR  The value to write in the variable
+      !! @param[in]     INDEX1  Index on the first dimension
+      !! @param[in]     INDEX2  Index on the second dimension
+      !! @param[in]     INDEX3  Index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_DOUBLE_ART_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -231,18 +242,16 @@
 !
       END SUBROUTINE SET_DOUBLE_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get an integer variable from telemac2d
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] VARNAME Name of the variable to read
-      !>@param[out] VALEUR Containis the read value
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[in] INDEX3 Index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Get an integer variable from telemac2d
+      !!
+      !! @param[in]     INST    The instance
+      !! @param[in]     VARNAME Name of the variable to read
+      !! @param[out]    VALEUR  Containis the read value
+      !! @param[in]     INDEX1  Index on the first dimension
+      !! @param[in]     INDEX2  Index on the second dimension
+      !! @param[in]     INDEX3  Index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_INTEGER_ART_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -288,18 +297,16 @@
 !
       END SUBROUTINE GET_INTEGER_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Defines the value of an integer variable of telemac2d
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] VARNAME Name of the variable to write
-      !>@param[in] VALEUR The value to write in the variable
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[in] INDEX3 Index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Defines the value of an integer variable of telemac2d
+      !!
+      !! @param[in,out] INST    The instance
+      !! @param[in]     VARNAME Name of the variable to write
+      !! @param[in]     VALEUR  The value to write in the variable
+      !! @param[in]     INDEX1  Index on the first dimension
+      !! @param[in]     INDEX2  Index on the second dimension
+      !! @param[in]     INDEX3  Index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_INTEGER_ART_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -328,18 +335,16 @@
 !
       END SUBROUTINE SET_INTEGER_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get a string variable from telemac2d
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] VARNAME Name of the variable to read
-      !>@param[out] VALEUR Containis the read value
-      !>@param[in] VALUELEN Length of the string
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Get a string variable from telemac2d
+      !!
+      !! @param[in]     INST     The instance
+      !! @param[in]     VARNAME  Name of the variable to read
+      !! @param[out]    VALEUR   Containis the read value
+      !! @param[in]     VALUELEN Length of the string
+      !! @param[in]     INDEX1   Index on the first dimension
+      !! @param[in]     INDEX2   Index on the second dimension
+      !! @param[out]    IERR     0 if subroutine successful,
+      !!                         error id otherwise
       SUBROUTINE GET_STRING_ART_D
      &     (INST, VARNAME, VALEUR, VALUELEN, INDEX1, INDEX2, IERR)
 !
@@ -378,18 +383,16 @@
 !
       END SUBROUTINE GET_STRING_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Defines the value of a string variable of telemac2d
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] VARNAME Name of the variable to write
-      !>@param[in] VALEUR The value to write in the variable
-      !>@param[in] VALUELEN Length of the string
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Defines the value of a string variable of telemac2d
+      !!
+      !! @param[in,out] INST     The instance
+      !! @param[in]     VARNAME  Name of the variable to write
+      !! @param[in]     VALEUR   The value to write in the variable
+      !! @param[in]     VALUELEN Length of the string
+      !! @param[in]     INDEX1   Index on the first dimension
+      !! @param[in]     INDEX2   Index on the second dimension
+      !! @param[out]    IERR     0 if subroutine successful,
+      !!                         error id otherwise
       SUBROUTINE SET_STRING_ART_D
      &     (INST, VARNAME, VALEUR, VALUELEN, INDEX1, INDEX2, IERR)
 !
@@ -417,18 +420,16 @@
 !
       END SUBROUTINE SET_STRING_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get a boolean variable from telemac2d
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] VARNAME Name of the variable to read
-      !>@param[out] VALEUR Containis the read value
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[in] INDEX3 Index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Get a boolean variable from telemac2d
+      !!
+      !! @param[in]     INST    The instance
+      !! @param[in]     VARNAME Name of the variable to read
+      !! @param[out]    VALEUR  Containis the read value
+      !! @param[in]     INDEX1  Index on the first dimension
+      !! @param[in]     INDEX2  Index on the second dimension
+      !! @param[in]     INDEX3  Index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_BOOLEAN_ART_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -452,18 +453,16 @@
 !
       END SUBROUTINE GET_BOOLEAN_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Defines the value of a boolean variable of telemac2d
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] VARNAME Name of the variable to write
-      !>@param[in] VALEUR The value to write in the variable
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[in] INDEX3 Index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Defines the value of a boolean variable of telemac2d
+      !!
+      !! @param[in,out] INST    The instance
+      !! @param[in]     VARNAME Name of the variable to write
+      !! @param[in]     VALEUR  The value to write in the variable
+      !! @param[in]     INDEX1  Index on the first dimension
+      !! @param[in]     INDEX2  Index on the second dimension
+      !! @param[in]     INDEX3  Index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_BOOLEAN_ART_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -486,17 +485,15 @@
 !
       END SUBROUTINE SET_BOOLEAN_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get size informations on a variable of telemac2d
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] INST Instance
-      !>@param[in] VARNAME Name of the variable
-      !>@param[out] DIM1 Size of the first dimension 0 if ndim=0
-      !>@param[out] DIM2 Size of the second dimension 0 if ndim<1
-      !>@param[out] DIM3 Size of the third dimension 0 if ndim<2
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                 error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Get size informations on a variable of telemac2d
+      !!
+      !! @param[in]     INST    Instance
+      !! @param[in]     VARNAME Name of the variable
+      !! @param[out]    DIM1    Size of the first dimension 0 if ndim=0
+      !! @param[out]    DIM2    Size of the second dimension 0 if ndim<1
+      !! @param[out]    DIM3    Size of the third dimension 0 if ndim<2
+      !! @param[out]    IERR    0 if subroutine successful,
+      !!                        error id otherwise
       SUBROUTINE GET_VAR_SIZE_ART_D
      &         (INST, VARNAME, DIM1, DIM2, DIM3, IERR)
 !
@@ -543,24 +540,22 @@
 !
       END SUBROUTINE GET_VAR_SIZE_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get type information of a varaible
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] VARNAME Name of the variable
-      !>@param[out] VARTYPE Type of the variable (INTEGER, STRING,
-      !!                    DOUBLE, BOOLEAN)
-      !>@param[out] NDIM Number of dimension
-      !>@param[out] READONLY True if the variable cannot be modified
-      !>@param[out] IENT 1 if the numbering is on point
-      !>@param[out] JENT 1 if the numbering is on point
-      !>@param[out] KENT 1 if the numbering is on point
-      !>@param[out] GETPOS Postion after which the get is posible
-      !!                        on the variable
-      !>@param[out] SETPOS Postion after which the set is posible
-      !!                        on the variable
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Get type information of a variable
+      !!
+      !! @param[in]     VARNAME  Name of the variable
+      !! @param[out]    VARTYPE  Type of the variable (INTEGER, STRING,
+      !!                         DOUBLE, BOOLEAN)
+      !! @param[out]    READONLY True if the variable cannot be modified
+      !! @param[out]    NDIM     Number of dimension
+      !! @param[out]    IENT     1 if the numbering is on point
+      !! @param[out]    JENT     1 if the numbering is on point
+      !! @param[out]    KENT     1 if the numbering is on point
+      !! @param[out]    GETPOS   Postion after which the get is posible
+      !!                         on the variable
+      !! @param[out]    SETPOS   Postion after which the set is posible
+      !!                         on the variable
+      !! @param[out]    IERR     0 if subroutine successful,
+      !!                         error id otherwise
       SUBROUTINE GET_VAR_TYPE_ART_D
      &        (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
      &         GETPOS,SETPOS,IERR)
@@ -700,17 +695,15 @@
 !
       END SUBROUTINE GET_VAR_TYPE_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get the name and description of the ith variable
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] I Number of the variable
-      !>@param[in] VAR_LEN Size of varname
-      !>@param[in] INFO_LEN Size of varinfo
-      !>@param[out] VARNAME Name of the variable
-      !>@param[out] VARINFO Description of the variable
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Get the name and description of the ith variable
+      !!
+      !! @param[in]     I        Number of the variable
+      !! @param[in]     VAR_LEN  Size of varname
+      !! @param[in]     INFO_LEN Size of varinfo
+      !! @param[out]    VARNAME  Name of the variable
+      !! @param[out]    VARINFO  Description of the variable
+      !! @param[out]    IERR     0 if subroutine successful,
+      !!                         error id otherwise
       SUBROUTINE GET_VAR_INFO_ART_D(I, VAR_LEN, INFO_LEN,
      &                              VARNAME, VARINFO, IERR)
 !
@@ -735,12 +728,10 @@
         RETURN
       END SUBROUTINE GET_VAR_INFO_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get a description of each variable
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[out] ierr 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Get a description of each variable
+      !!
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE SET_VAR_LIST_ART_D(IERR)
 !
         INTEGER, INTENT(OUT) :: IERR

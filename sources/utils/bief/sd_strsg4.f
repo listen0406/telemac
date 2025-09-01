@@ -1,40 +1,13 @@
-!                   ********************
-                    SUBROUTINE SD_STRSG4
-!                   ********************
-!
+!> @brief TRANSFORMS THE SEGMENTS OF A 4-MATRIX SYSTEM INTO
+!!        THE SEGMENTS OF A SINGLE BLOCK.
+!!
+!! @param[in]     NPOIN   NUMBER OF POINTS
+!! @param[in]     NSEG    NUMBER OF SEGMENTS
+!! @param[in]     GLOSEGB FIRST AND SECOND POINT OF SEGMENTS
+!! @param[in]     NSEGBLK NUMBER OF SEGMENTS IN THE FINAL BLOCK
+!! @param[in,out] GLOSEG4 FIRST AND SECOND POINT OF SEGMENTS IN BLOCK
+      SUBROUTINE SD_STRSG4
      &(NPOIN,NSEG,GLOSEGB,NSEGBLK,GLOSEG4)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    TRANSFORMS THE SEGMENTS OF A 4-MATRIX SYSTEM INTO
-!          THE SEGMENTS OF A SINGLE BLOCK.
-!
-!history  E. RAZAFINDRAKOTO (LNH)
-!+        20/11/06
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GLOSEG4        |<--| FIRST AND SECOND POINT OF SEGMENTS IN BLOCK
-!| GLOSEGB        |-->| FIRST AND SECOND POINT OF SEGMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| NSEGBLK        |-->| NUMBER OF SEGMENTS IN THE FINAL BLOCK
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_SD_STRSG4 => SD_STRSG4
 !

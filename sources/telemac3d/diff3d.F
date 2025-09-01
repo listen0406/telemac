@@ -1,7 +1,117 @@
-!                   *****************
-                    SUBROUTINE DIFF3D
-!                   *****************
-!
+!> @brief SOLVES THE DIFFUSION AND SUPG ADVECTION STEPS
+!!        (IF REQUIRED).
+!!
+!! @warning Two WARNING in text below propose alternative implementation
+!!          in the case of crushed planes. Not enough test cases yet to
+!!          decide.
+!!
+!! @param[in,out] FD         VARIABLE AFTER DIFFUSION
+!! @param[in,out] FC         VARIABLE AFTER CONVECTION
+!! @param[in,out] FN         VARIABLE F AT TIME N
+!! @param[in,out] VISCF      VISCOSITY COEFFICIENTS
+!!                           VISCF(*,1 OU 2) HORIZONTAL VISCOSITY
+!!                           VISCF(*,3)      VERTICAL VISCOSITY
+!! @param[in]     SIGMAF     COEFFICIENT OF VISCOSITY REDUCTION
+!!                           ONLY USED FOR K AND EPSILON
+!! @param[in,out] S0F        EXPLICIT SOURCE TERM (DIM=F/T)
+!! @param[in]     YAS0F      LOGICAL TO TAKE INTO ACCOUNT S0F TERM IN DIFF3D
+!! @param[in,out] S1F        IMPLICIT SOURCE TERM (DIM=1/T)
+!! @param[in]     YAS1F      LOGICAL TO TAKE INTO ACCOUNT S1F TERM IN DIFF3D
+!! @param[in]     FBORL      DIRICHLET CONDITIONS ON F ON LATERAL BOUNDARIES
+!! @param[in]     FBORF      DIRICHLET CONDITIONS ON F AT THE BOTTOM
+!! @param[in]     FBORS      DIRICHLET CONDITIONS ON F AT THE SURFACE
+!! @param[in]     AFBORL     LOGARITHMIC LAW FOR COMPONENT ON THE
+!!                           LATERAL BOUNDARIES:
+!!                           NU*DF/DN = AFBORL*U + BFBORL
+!! @param[in]     AFBORF     LOGARITHMIC LAW FOR COMPONENT ON THE BOTTOM:
+!!                           NU*DF/DN = AFBORF*U + BFBORF
+!! @param[in]     AFBORS     LOGARITHMIC LAW FOR COMPONENT AT THE SURFACE:
+!!                           NU*DF/DN = AFBORS*U + BFBORS
+!! @param[in]     BFBORL     LOGARITHMIC LAW FOR COMPONENT ON THE
+!!                           LATERAL BOUNDARIES:
+!!                           NU*DF/DN = AFBORL*U + BFBORL
+!! @param[in]     BFBORF     LOGARITHMIC LAW FOR COMPONENT ON THE BOTTOM:
+!!                           NU*DF/DN = AFBORF*U + BFBORF
+!! @param[in]     BFBORS     LOGARITHMIC LAW FOR COMPONENT AT THE SURFACE:
+!!                           NU*DF/DN = AFBORS*U + BFBORS
+!! @param[in]     LIFBOF     TYPE OF BOUNDARY CONDITIONS AT THE BOTTOM
+!! @param[in]     LIFBOL     TYPE OF BOUNDARY CONDITIONS ON LATERAL BOUNDARIES
+!! @param[in]     LIFBOS     TYPE OF BOUNDARY CONDITIONS AT THE SURFACE
+!! @param[in]     FMIN       MIN CLIPPING VALUE
+!! @param[in]     CLIMIN
+!! @param[in]     FMAX       MAX CLIPPING VALUE
+!! @param[in]     CLIMAX     LOGICAL FOR CLIPPING (MAX VALUE)
+!! @param[in]     SCHCF      ADVECTION SCHEME OF F
+!! @param[in]     SCHDF      DIFFUSION SCHEME OF F
+!! @param[in]     SLVDIF     SOLVER FOR DIFFUSION OF VELOCITIES
+!! @param[in]     TRBAF      TREATMENT ON TIDAL FLATS FOR F
+!! @param[in]     INFO       INFORMATIONS FOR SOLVERS
+!! @param[in]     NEWDIF     RECALCULATE OR NOT DIFFUSION MATRIX
+!! @param[in]     DT         TIME STEP
+!! @param[in,out] T2_01      BIEF_OBJ STRUCTURE FOR LOCAL WORK
+!! @param[in,out] T2_03      BIEF_OBJ STRUCTURE FOR LOCAL WORK
+!! @param[in,out] T3_01
+!! @param[in,out] T3_02      BIEF_OBJ STRUCTURE FOR LOCAL WORK
+!! @param[in,out] T3_03      BIEF_OBJ STRUCTURE FOR LOCAL WORK
+!! @param[in,out] T3_04      BIEF_OBJ STRUCTURE FOR LOCAL WORK
+!! @param[in]     NPOIN2     NUMBER OF 2D POINTS
+!! @param[in]     NPOIN3     NUMBER OF 3D POINTS
+!! @param[in]     INCHYD     IF YES, HYDROSTATIC INCONSISTENCY FILTER
+!! @param[in,out] SEM3D      SECOND MEMBERS (RIGHT HAND SIDE)
+!!                           FOR THE LINEAR EQUATIONS 3D
+!! @param[in]     YASEM3D    IF TRUE, RIGHT HAND SIDE HAS BEEN PARTLY
+!!                           COMPUTED BEFORE CALLING DIFF3D
+!! @param[in,out] IT1        BIEF_OBJ STRUCTURES FOR INTEGER ARRAYS
+!! @param[in]     NPTFR3     NUMBER OF LATERAL BOUNDARY POINTS IN 3D
+!! @param[in]     NBOR3      GLOBAL NUMBER OF 3D BOUNDARY POINTS
+!! @param[in]     MASKPT     MASKING PER POINT
+!!                           =1. : NORMAL   =0. : MASKED
+!! @param[in,out] TRAV3      3D WORK ARRAYS
+!! @param[in,out] MESH2D     2D MESH
+!! @param[in,out] MESH3D     3D MESH
+!! @param[in,out] MTRA1      3D WORK MATRIX
+!! @param[in,out] MTRA2      3D WORK MATRIX
+!! @param[in]     IELM3      DISCRETISATION TYPE FOR 3D
+!! @param[in,out] MSUPG      NON SYMMETRIC SUPG MATRIX
+!! @param[in]     IELM2H     DISCRETISATION TYPE FOR 2D HORIZONTAL MESH
+!! @param[in]     IELM2V     DISCRETISATION TYPE FOR 2D VERTICAL MESH
+!! @param[in,out] MDIFF      DIFFUSION MATRIX
+!! @param[in]     MASKBR     3D MASK ON LATERAL BOUNDARIES
+!! @param[in]     SVIDE      VOID STRUCTURE
+!! @param[in]     MSK        IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL     MASKING OF ELEMENTS
+!!                           =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     NPLAN      NUMBER OF PLANES IN THE 3D MESH
+!! @param[in]     OPTBAN     OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
+!!                           MODIFIED AND PIECE-WISE LINEAR
+!! @param[in,out] TETADI     IMPLICITATION COEFFICIENT OF DIFFUSION
+!! @param[in]     YAWCHU     LOGICAL TO TAKE INTO ACCOUNT WCHU FOR SEDIMENT
+!! @param[in]     WCHU       VELOCITY (POSITIVE IN 6.3 IF SEDIMENT SETTLING
+!!                           VELOCITY AND GAIA)
+!! @param[in]     S3D_WCHU   VELOCITY (POSITIVE IN 6.3 IF SEDIMENT SETTLING
+!!                           VELOCITY AND SEDI3D)
+!! @param[in]     AGGLOD     MASS-LUMPING IN DIFFUSION
+!! @param[in]     VOLU       VOLUME AROUND POINTS AT TIME N+1
+!! @param[in]     YASCE      IF TRUE, THERE IS SOURCE
+!! @param[in]     NSCE       NUMBER OF GIVEN POINTS FOR SOURCES
+!! @param[in]     FSCE       SOURCE TERM OF F
+!! @param[in]     SOURCES    RIGHT HAND SIDE OF CONTINUITY EQUATION WHEN SOURCES
+!! @param[in]     TETASUPG   IMPLICITATION COEFFICIENT FOR SUPG
+!! @param[in]     RAIN       IF YES, THERE IS RAIN OR EVAPORATION
+!! @param[in]     PLUIE      RAIN IN M/S MULTIPLIED BY VOLU2D
+!! @param[in]     TRAIN      VALUE OF TRACER IN RAIN
+!! @param[in]     SIGMAG     LOGICAL FOR GENERALISED SIGMA TRANSFORMATION
+!! @param[in]     IPBOT      PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
+!! @param[in]     S3D_SETDEP ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY
+!!                           DECLARED IN T3D
+!!                           0 : IMPLICIT TREATED IN DIFFUSION
+!!                           1 : EXPLICIT TREATED IN ADVECTION
+!! @param[in]     OPTSOU
+!! @param[in]     SETDEP     ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY
+!!                           DECLARED IN GAIA
+!!                           0 : IMPLICIT TREATED IN DIFFUSION
+!!                           1 : EXPLICIT TREATED IN ADVECTION
+      SUBROUTINE DIFF3D
      &(FD,FC,FN,VISCF,SIGMAF,S0F,YAS0F,S1F,YAS1F,
      & FBORL,FBORF,FBORS,AFBORL,AFBORF,AFBORS,
      & BFBORL,BFBORF,BFBORS,LIFBOF,LIFBOL,LIFBOS,
@@ -13,209 +123,6 @@
      & NPLAN,OPTBAN,TETADI,YAWCHU,WCHU,S3D_WCHU,AGGLOD,VOLU,
      & YASCE,NSCE,FSCE,SOURCES,TETASUPG,RAIN,PLUIE,TRAIN,
      & SIGMAG,IPBOT,S3D_SETDEP,OPTSOU,SETDEP)
-!
-!***********************************************************************
-! TELEMAC3D   V8P4
-!***********************************************************************
-!
-!brief    SOLVES THE DIFFUSION AND SUPG ADVECTION STEPS
-!+               (IF REQUIRED).
-!
-!warning  Two WARNING in text below propose alternative implementation
-!+        in the case of crushed planes. Not enough test cases yet to
-!+        decide.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/1999
-!+
-!+   FORTRAN95 VERSION
-!
-!history  JMH
-!+        14/12/2009
-!+
-!+   DIRICHLET POINTS ON THE BOTTOM
-!
-!history  J.M. HERVOUET (LNHE)
-!+        18/03/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J.M. HERVOUET (LNHE)
-!+        09/04/2012
-!+        V6P2
-!+   Void volumes tested up to free point (which may be also crushed
-!+   in case of tidal flats).
-!
-!history  J-M HERVOUET (LNHE)
-!+        23/04/2012
-!+        V6P2
-!+   Values of tracers in rain taken into account.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        24/12/2013
-!+        V7P0
-!+   With SUPG, upwinding of time derivative now done.
-!
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments in sediment merged on 25/02/2014.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        29/04/2014
-!+        V7P0
-!+   Argument S3D_SETDEPadded. New option S3D_SETDEP= 2 corresponds to a
-!+   vertical advection of sediment done by SED_FALL (based on the
-!+   forward method of characteristics in weak form).
-!
-!history  J.M. HERVOUET (EDF LAB, LNHE)
-!+        04/06/2014
-!+        V7P0
-!+   Implicit upwind treatment of settling velocity modified. Now a
-!+   single matrix is called (MATWC) and upwind is not called.
-!+   Positivity is ensured without any condition, and stability
-!+   if the solver can resist to non dominant diagonals...
-!+   Call to t3d_stress changed (for treatment of tidal flats).
-!
-!history  J.M. HERVOUET (EDF LAB, LNHE)
-!+        16/06/2015
-!+        V7P1
-!+   Changing %FAC%R into %IFAC%I.
-!
-!history  A. JOLY (EDF LAB, LNHE)
-!+        27/08/2015
-!+        V7P1
-!+   Imposed flowrates on the bed.
-!
-!history  A. LEROY (EDF LAB, LNHE)
-!+        28/08/2015
-!+        V7P1
-!+   Add the option OPTSOU to treat sources as a dirac (OPTSOU=2) or
-!+   not (OPTSOU=1).
-!
-!history  J.M. HERVOUET (EDF LAB, LNHE)
-!+        15/09/2016
-!+        V7P2
-!+   In case RAIN is treated here (case of advection and SUPG), clipping
-!+   of the matrix diagonal to avoid negative values.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AFBORF         |-->| LOGARITHMIC LAW FOR COMPONENT ON THE BOTTOM:
-!|                |   |  NU*DF/DN = AFBORF*U + BFBORF
-!| AFBORL         |-->| LOGARITHMIC LAW FOR COMPONENT ON THE
-!|                |   | LATERAL BOUNDARIES:
-!|                |   | NU*DF/DN = AFBORL*U + BFBORL
-!| AFBORS         |-->| LOGARITHMIC LAW FOR COMPONENT AT THE SURFACE:
-!|                |   | NU*DF/DN = AFBORS*U + BFBORS
-!| AGGLOD         |-->| MASS-LUMPING IN DIFFUSION
-!| BFBORF         |-->| LOGARITHMIC LAW FOR COMPONENT ON THE BOTTOM:
-!|                |   |  NU*DF/DN = AFBORF*U + BFBORF
-!| BFBORL         |-->| LOGARITHMIC LAW FOR COMPONENT ON THE
-!|                |   | LATERAL BOUNDARIES:
-!|                |   | NU*DF/DN = AFBORL*U + BFBORL
-!| BFBORS         |-->| LOGARITHMIC LAW FOR COMPONENT AT THE SURFACE:
-!|                |   | NU*DF/DN = AFBORS*U + BFBORS
-!| CLIMAX         |-->| LOGICAL FOR CLIPPING (MAX VALUE)
-!| DT             |-->| TIME STEP
-!| FBORF          |<->| DIRICHLET CONDITIONS ON F AT THE BOTTOM
-!| FBORL          |<->| DIRICHLET CONDITIONS ON F ON LATERAL BOUNDARIES
-!| FBORS          |<->| DIRICHLET CONDITIONS ON F AT THE SURFACE
-!| FC             |<->| VARIABLE AFTER CONVECTION
-!| FD             |<->| VARIABLE AFTER DIFFUSION
-!| FMAX           |-->| MAX CLIPPING VALUE
-!| FMIN           |-->| MIN CLIPPING VALUE
-!| FN             |<->| VARIABLE F AT TIME N
-!| FSCE           |-->| SOURCE TERM OF F
-!| IELM2H         |-->| DISCRETISATION TYPE FOR 2D HORIZONTAL MESH
-!| IELM2V         |-->| DISCRETISATION TYPE FOR 2D VERTICAL MESH
-!| IELM3          |-->| DISCRETISATION TYPE FOR 3D
-!| INCHYD         |-->| IF YES, HYDROSTATIC INCONSISTENCY FILTER
-!| INFO           |-->| INFORMATIONS FOR SOLVERS
-!| IPBOT          |-->| PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
-!| IT1            |<->| BIEF_OBJ STRUCTURES FOR INTEGER ARRAYS
-!| LIFBOF         |<->| TYPE OF BOUNDARY CONDITIONS AT THE BOTTOM
-!| LIFBOL         |<->| TYPE OF BOUNDARY CONDITIONS ON LATERAL BOUNDARIES
-!| LIFBOS         |<->| TYPE OF BOUNDARY CONDITIONS AT THE SURFACE
-!| MASKBR         |-->| 3D MASK ON LATERAL BOUNDARIES
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MASKPT         |-->| MASKING PER POINT.
-!|                |   | =1. : NORMAL   =0. : MASKED
-!| MDIFF          |<->| DIFFUSION MATRIX
-!| MESH2D         |<->| 2D MESH
-!| MESH3D         |<->| 3D MESH
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| MSUPG          |<->| NON SYMMETRIC SUPG MATRIX
-!| MTRA1          |<->| 3D WORK MATRIX
-!| MTRA2          |<->| 3D WORK MATRIX
-!| NBOR3          |-->| GLOBAL NUMBER OF 3D BOUNDARY POINTS
-!| NEWDIF         |-->| RECALCULATE OR NOT DIFFUSION MATRIX
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH
-!| NPOIN2         |-->| NUMBER OF 2D POINTS
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| NPTFR3         |-->| NUMBER OF LATERAL BOUNDARY POINTS IN 3D
-!| NSCE           |-->| NUMBER OF GIVEN POINTS FOR SOURCES
-!| OPTBAN         |-->| OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
-!|                |   | MODIFIED AND PIECE-WISE LINEAR
-!| PLUIE          |-->| RAIN IN M/S MULTIPLIED BY VOLU2D
-!| RAIN           |-->| IF YES, THERE IS RAIN OR EVAPORATION
-!| S0F            |<->| EXPLICIT SOURCE TERM (DIM=F/T)
-!| S1F            |<->| IMPLICIT SOURCE TERM (DIM=1/T)
-!| S3D_SETDEP     |-->| ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY
-!|                |   | DECLARED IN T3D
-!|                |   | 0 : IMPLICIT TREATED IN DIFFUSION
-!|                |   | 1 : EXPLICIT TREATED IN ADVECTION
-!| S3D_WCHU       |-->| VELOCITY (POSITIVE IN 6.3 IF SEDIMENT SETTLING
-!|                |   | VELOCITY AND SEDI3D)
-!| SCHCF          |-->| ADVECTION SCHEME OF F
-!| SCHDF          |-->| DIFFUSION SCHEME OF F
-!| SEM3D          |<->| SECOND MEMBERS (RIGHT HAND SIDE)
-!|                |   | FOR THE LINEAR EQUATIONS 3D
-!| SETDEP         |-->| ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY
-!|                |   | DECLARED IN GAIA
-!|                |   | 0 : IMPLICIT TREATED IN DIFFUSION
-!|                |   | 1 : EXPLICIT TREATED IN ADVECTION
-!| SIGMAF         |-->| COEFFICIENT OF VISCOSITY REDUCTION
-!|                |   | ONLY USED FOR K AND EPSILON
-!| SIGMAG         |-->| LOGICAL FOR GENERALISED SIGMA TRANSFORMATION
-!| SLVDIF         |-->| SOLVER FOR DIFFUSION OF VELOCITIES
-!| SOURCES        |-->| RIGHT HAND SIDE OF CONTINUITY EQUATION WHEN SOURCES
-!| SVIDE          |-->| VOID STRUCTURE
-!| T2_01          |<->| BIEF_OBJ STRUCTURE FOR LOCAL WORK
-!| T2_03          |<->| BIEF_OBJ STRUCTURE FOR LOCAL WORK
-!| T3_02          |<->| BIEF_OBJ STRUCTURE FOR LOCAL WORK
-!| T3_03          |<->| BIEF_OBJ STRUCTURE FOR LOCAL WORK
-!| T3_04          |<->| BIEF_OBJ STRUCTURE FOR LOCAL WORK
-!| TETADI         |<->| IMPLICITATION COEFFICIENT OF DIFFUSION
-!| TETASUPG       |-->| IMPLICITATION COEFFICIENT FOR SUPG
-!| TRAIN          |-->| VALUE OF TRACER IN RAIN
-!| TRAV3          |<->| 3D WORK ARRAYS
-!| TRBAF          |-->| TREATMENT ON TIDAL FLATS FOR F
-!| VISCF          |<->| VISCOSITY COEFFICIENTS
-!|                |   | VISCF(*,1 OU 2) HORIZONTAL VISCOSITY
-!|                |   | VISCF(*,3)      VERTICAL VISCOSITY
-!| VOLU           |-->| VOLUME AROUND POINTS AT TIME N+1
-!| WCHU           |-->| VELOCITY (POSITIVE IN 6.3 IF SEDIMENT SETTLING
-!|                |   | VELOCITY AND GAIA)
-!| YAS0F          |-->| LOGICAL TO TAKE INTO ACCOUNT S0F TERM IN DIFF3D
-!| YAS1F          |-->| LOGICAL TO TAKE INTO ACCOUNT S1F TERM IN DIFF3D
-!| YASCE          |-->| IF TRUE, THERE IS SOURCE
-!| YASEM3D        |-->| IF TRUE, RIGHT HAND SIDE HAS BEEN PARTLY
-!|                |   | COMPUTED BEFORE CALLING DIFF3D
-!| YAWCHU         |-->| LOGICAL TO TAKE INTO ACCOUNT WCHU FOR SEDIMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

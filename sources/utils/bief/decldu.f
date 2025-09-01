@@ -1,76 +1,40 @@
-!                   *****************
-                    SUBROUTINE DECLDU
-!                   *****************
-!
+!> @brief L D U FACTORISATION OF THE ELEMENTARY MATRICES
+!!        IN MATRIX A.
+!!        REQUIRES THAT THE DIAGONAL OF A BE THE IDENTITY.
+!!
+!! @verbatim
+!!            EACH ELEMENTARY MATRIX IS DECOMPOSED IN THE FORM:
+!!            LE X DE X UE
+!!            LE : LOWER TRIANGULAR WITH 1S ON THE DIAGONAL
+!!            DE : DIAGONAL
+!!            UE : UPPER TRIANGULAR WITH 1S ON THE DIAGONAL
+!!                                                T
+!!            IF THE MATRIX IS SYMMETRICAL : LE =  UE
+!!            "DE" MATRICES ARE CONSIDERED LIKE DIAGONALS OF SIZE
+!!            NPOIN X NPOIN, WHICH ARE FILLED WITH 1S FOR THE POINTS
+!!            WHICH DO NOT BELONG TO THE CONSIDERED ELEMENT
+!!            THEN PERFORMS THE PRODUCT OF ALL THESE DIAGONALS
+!!            YIELDING DIAGONAL DB
+!!   ||||||   FINALLY: DB IS INVERTED BECAUSE THAT'S HOW IT WILL BE
+!!                     USED IN DESREM
+!! @endverbatim
+!!
+!! @verbatim
+!!  MEANING OF IELM :
+!!  TYPE OF ELEMENT      NUMBER OF POINTS      CODED IN THIS SUBROUTINE
+!!  11 : P1 TRIANGLE            3                       YES
+!!  21 : Q1 QUADRILATERAL       4                       YES
+!!  41 : TELEMAC-3D PRISMS      6                       YES
+!! @endverbatim
+!!
+!! @param[in,out] B    MATRICE B, THE RESULT
+!! @param[in]     A    MATRIX A
+!! @param[in,out] MESH MESH STRUCTURE
+!! @param[in]     COPY IF .TRUE. A IS COPIED INTO B
+!!                     IF .FALSE. B IS CONSIDERED ALREADY INITIALISED
+!! @param[in]     LV   VECTOR LENGTH OF THE COMPUTER
+      SUBROUTINE DECLDU
      &(B,A,MESH,COPY,LV)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    L D U FACTORISATION OF THE ELEMENTARY MATRICES
-!+                IN MATRIX A.
-!+
-!+            REQUIRES THAT THE DIAGONAL OF A BE THE IDENTITY.
-!code
-!+            EACH ELEMENTARY MATRIX IS DECOMPOSED IN THE FORM:
-!+
-!+            LE X DE X UE
-!+
-!+            LE : LOWER TRIANGULAR WITH 1S ON THE DIAGONAL
-!+            DE : DIAGONAL
-!+            UE : UPPER TRIANGULAR WITH 1S ON THE DIAGONAL
-!+
-!+                                                T
-!+            IF THE MATRIX IS SYMMETRICAL : LE =  UE
-!+
-!+            "DE" MATRICES ARE CONSIDERED LIKE DIAGONALS OF SIZE
-!+            NPOIN X NPOIN, WHICH ARE FILLED WITH 1S FOR THE POINTS
-!+            WHICH DO NOT BELONG TO THE CONSIDERED ELEMENT
-!+
-!+            THEN PERFORMS THE PRODUCT OF ALL THESE DIAGONALS
-!+            YIELDING DIAGONAL DB
-!+
-!+   ||||||   FINALLY: DB IS INVERTED BECAUSE THAT'S HOW IT WILL BE
-!+                     USED IN DESREM
-!
-!code
-!+-----------------------------------------------------------------------
-!+  MEANING OF IELM :
-!+
-!+  TYPE OF ELEMENT      NUMBER OF POINTS      CODED IN THIS SUBROUTINE
-!+
-!+  11 : P1 TRIANGLE            3                       YES
-!+  21 : Q1 QUADRILATERAL       4                       YES
-!+  41 : TELEMAC-3D PRISMS      6                       YES
-!+
-!+-----------------------------------------------------------------------
-!
-!history  J-M HERVOUET (LNH)
-!+        26/02/04
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |<--| MATRIX A.
-!| B              |<--| MATRICE B, THE RESULT.
-!| COPY           |-->| IF .TRUE. A IS COPIED INTO B.
-!|                |   | IF .FALSE. B IS CONSIDERED ALREADY INITIALISED
-!| LV             |-->| VECTOR LENGTH OF THE COMPUTER
-!| MESH           |-->| MESH STRUCTURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_DECLDU => DECLDU
 !

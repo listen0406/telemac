@@ -1,21 +1,11 @@
-!                   ***********************
-                    SUBROUTINE P_DSUM_ARRAY
-!                   ***********************
-!
+!> @brief Sum values from all processes and distributes the result back
+!!        to all processes
+!!
+!! @param[in]     MYPART SEND BUFFER
+!! @param[in]     N      SIZE IF THE BUFFERS
+!! @param[out]    VALUES RECV BUFFER
+      SUBROUTINE P_DSUM_ARRAY
      &(MYPART, N, VALUES)
-!
-!***********************************************************************
-! PARALLEL   V9P0
-!***********************************************************************
-!
-!brief    Sum values from all processes and distributes the result back
-!+        to all processes
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MYPART       |-->| SEND BUFFER.
-!| N            |-->| SIZE IF THE BUFFERS
-!| VALUES       |<--| RECV BUFFER.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL

@@ -1,49 +1,27 @@
-!                   ************************
-                    SUBROUTINE FIND_VARIABLE
-!                   ************************
-!
+!> @brief Returns the value for each point of a given variable,
+!!        for a given time or a given record.
+!!        This subroutine can interpolate from two time steps
+!!        if the time does not exist in the file with an accuracy of EPS.
+!!        If no optional parameter is given, the last record is chosen.
+!!        Accepted formats so far: 'SERAFIN ', 'SERAFIND', 'MED     '
+!!
+!! @param[in]     FFORMAT     FORMAT OF THE FILE
+!! @param[in]     FID         FILE LOGICAL UNIT
+!! @param[in]     VAR_NAME    VARIABLE FOR WHICH WE NEED THE VALUE
+!! @param[in,out] RES         VALUE FOR EACH POINT AT TIME STEP RECORD
+!!                            FOR THE VARIABLE VAR_NAME
+!! @param[in]     N           SIZE OF EXPECTED RES_VALUE
+!! @param[in,out] IERR        0 IF NO ERROR DURING THE EXECUTION
+!! @param[in]     TIME        TIME TO INTERPOLATE FROM THE FILE
+!! @param[in]     EPS_TIME    EPSILON TO DETERMINE IF TWO TIMES ARE EQUAL
+!!                            IF NOT PRESENT, CONSIDERED TO BE 0.D0
+!! @param[in]     RECORD      RECORD OF RESULTS IN THE FILE THAT SHOULD BE
+!!                            TAKEN. RECORD = -1 TAKES THE LAST RECORD.
+!! @param[in,out] TIME_RECORD TIME OF THE RECORD THAT HAS BEEN CHOSEN
+!! @param[in]     OFFSET      OFFSET FOR TIME
+      SUBROUTINE FIND_VARIABLE
      &(FFORMAT,FID,VAR_NAME,RES,N,IERR,TIME,EPS_TIME,RECORD,
      & TIME_RECORD, OFFSET)
-!
-!***********************************************************************
-! HERMES   V7P2
-!***********************************************************************
-!
-!brief    Returns the value for each point of a given variable,
-!+        for a given time or a given record.
-!+        This subroutine can interpolate from two time steps
-!+        if the time does not exist in the file with an accuracy of EPS.
-!+
-!+        If no optional parameter is given, the last record is chosen.
-!+
-!+        Accepted formats so far: 'SERAFIN ', 'SERAFIND', 'MED     '
-!
-!history  Y. AUDOUIN (EDF LAB, LNHE)
-!+        28/07/2015
-!+        V7P1
-!+   First version.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        10/06/2016
-!+        V7P2
-!+   Just a message corrected.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| EPS_TIME       |-->| EPSILON TO DETERMINE IF TWO TIMES ARE EQUAL
-!|                |   | IF NOT PRESENT, CONSIDERED TO BE 0.D0
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE LOGICAL UNIT
-!| RECORD         |-->| RECORD OF RESULTS IN THE FILE THAT SHOULD BE
-!|                |   | TAKEN. RECORD = -1 TAKES THE LAST RECORD.
-!| RES            |<->| VALUE FOR EACH POINT AT TIME STEP RECORD
-!|                |   | FOR THE VARIABLE VAR_NAME
-!| TIME           |-->| TIME TO INTERPOLATE FROM THE FILE
-!| TIME_RECORD    |<--| TIME OF THE RECORD THAT HAS BEEN CHOSEN
-!| VAR_NAME       |-->| VARIABLE FOR WHICH WE NEED THE VALUE
-!| N              |-->| SIZE OF EXPECTED RES_VALUE
-!| OFFSET         |-->| OFFSET FOR TIME
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, ONLY : DATE_MJD2SEC
       USE INTERFACE_HERMES

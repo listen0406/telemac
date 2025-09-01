@@ -1,88 +1,59 @@
-!                   *****************
-                    SUBROUTINE MV0303
-!                   *****************
-!
+!> @brief MATRIX VECTOR OPERATIONS FOR P1 TRIANGLES.
+!!
+!! @verbatim
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON VECTORS X,Y AND MATRIX M.
+!!   THE RESULT IS VECTOR X.
+!!   THESE OPERATIONS ARE DIFFERENT DEPENDING ON THE DIAGONAL TYPE
+!!   AND THE TYPE OF EXTRADIAGONAL TERMS.
+!!   IMPLEMENTED OPERATIONS:
+!!      OP = 'X=AY    '  : X = AY
+!!      OP = 'X=CAY   '  : X = CAY
+!!      OP = 'X=-AY   '  : X = -AY
+!!      OP = 'X=X+AY  '  : X = X + AY
+!!      OP = 'X=X-AY  '  : X = X - AY
+!!      OP = 'X=X+CAY '  : X = X + C AY
+!!      OP = 'X=TAY   '  : X = TA Y (TRANSPOSE OF A)
+!!      OP = 'X=-TAY  '  : X = - TA Y (- TRANSPOSE OF A)
+!!      OP = 'X=X+TAY '  : X = X + TA Y
+!!      OP = 'X=X-TAY '  : X = X - TA Y
+!!      OP = 'X=X+CTAY'  : X = X + C TA Y
+!! @endverbatim
+!!
+!! @param[in]     OP     OPERATION TO BE DONE (SEE ABOVE)
+!! @param[in,out] X      RESULT IN ASSEMBLED FORM
+!! @param[in]     DA     MATRIX DIAGONAL
+!! @param[in]     TYPDIA TYPE OF DIAGONAL:
+!!                       TYPDIA = 'Q' : ANY VALUE
+!!                       TYPDIA = 'I' : IDENTITY
+!!                       TYPDIA = '0' : ZERO
+!! @param[in]     XA12
+!! @param[in]     XA13   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA21   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA23   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA31   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA32   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     TYPEXT TYPE OF OFF-DIAGONAL TERMS
+!!                       TYPEXT = 'Q' : ANY VALUE
+!!                       TYPEXT = 'S' : SYMMETRIC
+!!                       TYPEXT = '0' : ZERO
+!! @param[in]     Y      VECTOR USED IN THE OPERATION
+!! @param[in]     C      A GIVEN CONSTANT
+!! @param[in]     IKLE1  FIRST POINTS OF TRIANGLES
+!! @param[in]     IKLE2  SECOND POINTS OF TRIANGLES
+!! @param[in]     IKLE3  THIRD POINTS OF TRIANGLES
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W3     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] X_ERR
+!! @param[in]     Y_ERR
+!! @param[in]     DA_ERR
+      SUBROUTINE MV0303
      &(OP, X , DA,TYPDIA,XA12,XA13,XA21,XA23,XA31,XA32,
      & TYPEXT, Y,C,IKLE1,IKLE2,IKLE3,NPOIN,NELEM,W1,W2,W3
      & ,X_ERR,Y_ERR,DA_ERR)
-!
-!***********************************************************************
-! BIEF   V6P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    MATRIX VECTOR OPERATIONS FOR P1 TRIANGLES.
-!code
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON VECTORS X,Y AND MATRIX M.
-!+
-!+   THE RESULT IS VECTOR X.
-!+
-!+   THESE OPERATIONS ARE DIFFERENT DEPENDING ON THE DIAGONAL TYPE
-!+   AND THE TYPE OF EXTRADIAGONAL TERMS.
-!+
-!+   IMPLEMENTED OPERATIONS:
-!+
-!+      OP = 'X=AY    '  : X = AY
-!+      OP = 'X=CAY   '  : X = CAY
-!+      OP = 'X=-AY   '  : X = -AY
-!+      OP = 'X=X+AY  '  : X = X + AY
-!+      OP = 'X=X-AY  '  : X = X - AY
-!+      OP = 'X=X+CAY '  : X = X + C AY
-!+      OP = 'X=TAY   '  : X = TA Y (TRANSPOSE OF A)
-!+      OP = 'X=-TAY  '  : X = - TA Y (- TRANSPOSE OF A)
-!+      OP = 'X=X+TAY '  : X = X + TA Y
-!+      OP = 'X=X-TAY '  : X = X - TA Y
-!+      OP = 'X=X+CTAY'  : X = X + C TA Y
-!
-!history  J-M HERVOUET (LNH)    ; F LEPEINTRE (LNH)
-!+        05/02/91
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+        ADD MODASS=3
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| A GIVEN CONSTANT
-!| DA             |-->| MATRIX DIAGONAL
-!| IKLE1          |-->| FIRST POINTS OF TRIANGLES
-!| IKLE2          |-->| SECOND POINTS OF TRIANGLES
-!| IKLE3          |-->| THIRD POINTS OF TRIANGLES
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
-!| TYPDIA         |-->| TYPE OF DIAGONAL:
-!|                |   | TYPDIA = 'Q' : ANY VALUE
-!|                |   | TYPDIA = 'I' : IDENTITY
-!|                |   | TYPDIA = '0' : ZERO
-!| TYPEXT         |-->| TYPE OF OFF-DIAGONAL TERMS
-!|                |   | TYPEXT = 'Q' : ANY VALUE
-!|                |   | TYPEXT = 'S' : SYMMETRIC
-!|                |   | TYPEXT = '0' : ZERO
-!| W1             |<->| RESULT IN NON ASSEMBLED FORM
-!| W2             |<->| RESULT IN NON ASSEMBLED FORM
-!| W3             |<->| RESULT IN NON ASSEMBLED FORM
-!| X              |<->| RESULT IN ASSEMBLED FORM
-!| XA13           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA21           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA23           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA31           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA32           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| Y              |-->| VECTOR USED IN THE OPERATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MV0303=> MV0303
       USE DECLARATIONS_TELEMAC, ONLY : MODASS

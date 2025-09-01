@@ -1,90 +1,36 @@
-!                   *****************
-                    SUBROUTINE SEMIMP
-!                   *****************
-!
+!> @brief SOLVES THE INTEGRATION STEP OF THE SOURCE TERMS USING
+!!        A SCHEME WITH VARIABLE DEGREE OF IMPLICITATION.
+!!
+!! @param[in,out] F      DIRECTIONAL SPECTRUM
+!! @param[in]     CF     ADVECTION FIELD ALONG FREQUENCY
+!! @param[in,out] XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     IANGNL ANGULAR INDICES TABLE
+!! @param[in,out] TSTOT  TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in,out] TSDER  DERIVED PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in,out] TOLD   WORK TABLE
+!! @param[in,out] TNEW   WORK TABLE
+!! @param[in,out] Z0NEW  SURFACE ROUGHNESS LENGTH AT TIME N+1
+!! @param[in,out] TWNEW  WIND DIRECTION AT TIME N+1
+!! @param[in,out] TAUX1  WORK TABLE
+!! @param[in,out] TAUX2  WORK TABLE
+!! @param[in,out] TAUX3  WORK TABLE
+!! @param[in,out] TAUX4  WORK TABLE
+!! @param[in,out] TAUX5  WORK TABLE
+!! @param[in,out] TAUX6  WORK TABLE
+!! @param[in,out] TAUX7  WORK TABLE
+!! @param[in]     MDIA   NUMBER OF CONFIGURATIONS FOR MDIA METHOD
+!! @param[in]     IANMDI ANGULAR INDICES TABLE FOR MDIA
+!! @param[in]     COEMDI COEFFICIENTS USED FOR MDIA METHOD
+!! @param[in]     FBOR   SPECTRAL VARIANCE DENSITY AT THE BOUNDARIES
+!! @param[in]     PART
+      SUBROUTINE SEMIMP
      & (F    , CF   ,  XK   ,  NF   , NDIRE, NPOIN2,
      &  IANGNL,TSTOT,  TSDER,  TOLD , TNEW,  Z0NEW, TWNEW,
      &  TAUX1, TAUX2,  TAUX3,  TAUX4, TAUX5, TAUX6, TAUX7,
      &  MDIA,  IANMDI, COEMDI, FBOR, PART)
-!
-!***********************************************************************
-! TOMAWAC   V7P3
-!***********************************************************************
-!
-!brief    SOLVES THE INTEGRATION STEP OF THE SOURCE TERMS USING
-!+                A SCHEME WITH VARIABLE DEGREE OF IMPLICITATION.
-!
-!     history  E.G.RENOU (EDF), G.MATTAROLO (EDF)
-!+        12/05/2011
-!+        V6P1
-!+   MODIFIED: integration of new source terms, developed by
-!+   E.G. Renou.
-!+     - modification of the variables in argument list
-!+     - modification of the local variable declarations
-!+     - modification concerning friction velocity and roughness
-!+       length calculation
-!+     - calls to subroutines QWINDL, QWIND3, QMOUT2, QNLIN2,
-!+       QNLIN3
-!
-!     history  U.H.MERKEL
-!+        27/06/2012
-!+        V6P2
-!+   Renamed SUM to SOMME, due to NAG compiler
-!
-!history  E. GAGNAIRE-RENOU (EDF - LNHE)
-!+        12/03/2013
-!+        V6P3
-!+   HF diagnostic tail is not necessarily imposed
-!
-!history  VITO BACCHI (EDF - LNHE)
-!+        12/09/2014
-!+        V7P0
-!+   Friction due to vegetation added.
-!
-!history THIERRY FOUQUET (EDF-LNHE)
-!+       19/11/2014
-!+       V7P0
-!+   BAJ MODELING
-!
-!history A JOLY (EDF-LNHE)
-!+       18/05/2017
-!+       V7P3
-!+   New condition to stop source terms being added to open
-!+   boundaries.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |-->| ADVECTION FIELD ALONG FREQUENCY
-!| COEMDI         |-->| COEFFICIENTS USED FOR MDIA METHOD
-!| F              |<->| DIRECTIONAL SPECTRUM
-!| FBOR           |-->| SPECTRAL VARIANCE DENSITY AT THE BOUNDARIES
-!| FMOY           |<--| MEAN FREQUENCIES F-10
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| IANGNL         |-->| ANGULAR INDICES TABLE
-!| IANMDI         |-->| ANGULAR INDICES TABLE FOR MDIA
-!| MDIA           |-->| NUMBER OF CONFIGURATIONS FOR MDIA METHOD
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| TAUX1          |<->| WORK TABLE
-!| TAUX2          |<->| WORK TABLE
-!| TAUX3          |<->| WORK TABLE
-!| TAUX4          |<->| WORK TABLE
-!| TAUX5          |<->| WORK TABLE
-!| TAUX6          |<->| WORK TABLE
-!| TAUX7          |<->| WORK TABLE
-!| TNEW           |<->| WORK TABLE
-!| TOLD           |<->| WORK TABLE
-!| TSDER          |<--| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
-!| TSTOT          |<--| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| TWNEW          |<->| WIND DIRECTION AT TIME N+1
-!| USNEW          |<->| FRICTION VELOCITY AT TIME N+1
-!| VARIAN         |-->| SPECTRUM VARIANCE
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!| XKMOY          |<--| AVERAGE WAVE NUMBER
-!| Z0NEW          |<->| SURFACE ROUGHNESS LENGTH AT TIME N+1
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,T3_01,T3_02,TEXVEB,
      &                                 NAMEWX,NAMEWY,UNITVEB,PHASVEB,

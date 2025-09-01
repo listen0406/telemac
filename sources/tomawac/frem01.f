@@ -1,41 +1,23 @@
-!                   *****************
-                    SUBROUTINE FREM01
-!                   *****************
-!
+!> @brief COMPUTES THE MEAN SPECTRAL FREQUENCY FM01 FOR ALL
+!!        THE NODES IN THE 2D MESH. THIS FREQUENCY IS DEFINED
+!!        FROM THE M0 AND M1 SPECTRAL MOMENTUM.
+!!
+!! @verbatim
+!!                     SOMME(  F(FREQ,TETA)*FREQ DFREQ DTETA  )
+!!             FM01 =  ----------------------------------------
+!!                     SOMME(  F(FREQ,TETA) DFREQ DTETA  )
+!! @endverbatim
+!!
+!! @note THE HIGH-FREQUENCY PART OF THE SPECTRUM IS ONLY CONSIDERED
+!!       IF THE TAIL FACTOR (TAILF) IS STRICTLY GREATER THAN 2.
+!!
+!! @param[in,out] FM01   MEAN FREQUENCIES F01
+!! @param[in]     F      VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+      SUBROUTINE FREM01
      &( FM01  , F     , NF    , NDIRE , NPOIN2)
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   15/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE MEAN SPECTRAL FREQUENCY FM01 FOR ALL
-!+                THE NODES IN THE 2D MESH. THIS FREQUENCY IS DEFINED
-!+                FROM THE M0 AND M1 SPECTRAL MOMENTUM.
-!code
-!+                     SOMME(  F(FREQ,TETA)*FREQ DFREQ DTETA  )
-!+             FM01 =  ----------------------------------------
-!+                     SOMME(  F(FREQ,TETA) DFREQ DTETA  )
-!
-!note     THE HIGH-FREQUENCY PART OF THE SPECTRUM IS ONLY CONSIDERED
-!+         IF THE TAIL FACTOR (TAILF) IS STRICTLY GREATER THAN 2.
-!
-!history  P. THELLIER; M. BENOIT
-!+        09/02/95
-!+        V1P0
-!+   CREATED
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AUX1           |<->| WORK TABLE
-!| AUX2           |<->| WORK TABLE
-!| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
-!| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FM01           |<--| MEAN FREQUENCIES F01
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TAILF          |-->| SPECTRUM QUEUE FACTOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, FREQ, DFREQ, TAILF
 !

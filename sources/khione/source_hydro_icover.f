@@ -1,45 +1,35 @@
-!                   ******************************
-                    SUBROUTINE SOURCE_HYDRO_ICOVER
-!                   ******************************
+!> @brief COMPUTES CONTRIBUTION TO MOMENTUM FORCES AND WATER LEVEL
+!!        TERMS RESULTING FROM ICE PROCESSES.
+!!
+!! @param[in]     NPOIN  NUMBER OF NODES IN THE MESH
+!! @param[in,out] FU     SOURCE TERMS ON VELOCITY U
+!! @param[in,out] FV     SOURCE TERMS ON VELOCITY V
+!! @param[in]     H      WATER DEPTH
+!! @param[in]     U      X COMPONENT OF THE VELOCITY
+!! @param[in]     V      Y COMPONENT OF THE VELOCITY
+!! @param[in,out] T1     WORKING ARRAY
+!! @param[in,out] T2     WORKING ARRAY
+!! @param[in,out] T3     WORKING ARRAY
+!! @param[in]     S
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     GRAV   GRAVITY
+!! @param[in]     KARMAN VON KARMAN'S CONSTANT
+!! @param[in]     CHESTR FRICTION COEFFICIENT
+!! @param[in]     DT     TIME STEP
+!! @param[in]     AT     TIME IN SECONDS
+!! @param[in]     KFROT  BOTTOM FRICTION LAW FROM TELEMAC
+!! @param[in,out] T4     WORKING ARRAY
+!! @param[in,out] T5     WORKING ARRAY
+!! @param[in,out] T6     WORKING ARRAY
+!! @param[in]     CF     ADIMENSIONNAL BOTTOM FRICTION
+!! @param[in]     UNSV2D INVERSE OF INTEGRALS OF TEST FUNCTIONS
+!! @param[in]     IFV    1 IF FINITE VOLUME, 0 ELSE
+      SUBROUTINE SOURCE_HYDRO_ICOVER
      &(NPOIN,FU,FV,H,U,V,T1,T2,T3,S,MESH,MSK,MASKEL,GRAV,
      & KARMAN,CHESTR,DT,AT,KFROT,T4,T5,T6,CF,UNSV2D,IFV)
-!
-!***********************************************************************
-! KHIONE   V7P2                                             02/11/2016
-!***********************************************************************
-!
-!brief    COMPUTES CONTRIBUTION TO MOMENTUM FORCES AND WATER LEVEL
-!+        TERMS RESULTING FROM ICE PROCESSES.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT         |-->| TIME IN SECONDS
-!| CF         |-->| ADIMENSIONNAL BOTTOM FRICTION
-!| CHESTR     |-->| FRICTION COEFFICIENT
-!| DT         |-->| TIME STEP
-!| FU         |<->| SOURCE TERMS ON VELOCITY U
-!| FV         |<->| SOURCE TERMS ON VELOCITY V
-!| GRAV       |-->| GRAVITY
-!| H          |-->| WATER DEPTH
-!| KARMAN     |-->| VON KARMAN'S CONSTANT
-!| KFROT      |-->| BOTTOM FRICTION LAW FROM TELEMAC
-!| NPOIN      |-->| NUMBER OF NODES IN THE MESH
-!| MESH       |<->| MESH STRUCTURE
-!| MSK        |-->| IF YES, THERE IS MASKED ELEMENTS
-!| MASKEL     |-->| MASKING OF ELEMENTS
-!|            |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| T1         |<->| WORKING ARRAY
-!| T2         |<->| WORKING ARRAY
-!| T3         |<->| WORKING ARRAY
-!| T4         |<->| WORKING ARRAY
-!| T5         |<->| WORKING ARRAY
-!| T6         |<->| WORKING ARRAY
-!| U          |-->| X COMPONENT OF THE VELOCITY
-!| V          |-->| Y COMPONENT OF THE VELOCITY
-!| WINDX      |<->| FIRST COMPONENT OF WIND VELOCITY
-!| WINDY      |<->| SECOND COMPONENT OF WIND VELOCITY
-!| UNSV2D     |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
-!| IFV        |-->| 1 IF FINITE VOLUME, 0 ELSE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

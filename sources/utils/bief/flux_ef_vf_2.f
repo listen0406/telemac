@@ -1,50 +1,24 @@
-!                   ***********************
-                    SUBROUTINE FLUX_EF_VF_2
-!                   ***********************
-!
+!> @brief Equivalent of FLUX_EF_VF, the result is given in terms of
+!!        contribution per point, and it takes a derivative in time
+!!        into account, as well of a TETA between FN and FSTAR.
+!!
+!! @param[in]     PHIEL  PER ELEMENT, FLUXES LEAVING POINTS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     IOPT   OPTION (2:N 3:PSI BUT NOT USED)
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     FN     F AT TIME N
+!! @param[in,out] FI_I   ASSEMBLED CONTRIBUTIONS
+!! @param[in,out] FSTAR  ESTIMATION OF F AT TIME N+1
+!! @param[in,out] HN     DEPTH AT TIME N
+!! @param[in,out] H      DEPTH AT TIME N+1
+!! @param[in]     SU     PER ELEMENT, AREA OF ELEMENT
+!! @param[in]     TETA   CRANK-NICHOLSON COEFFICIENT
+!! @param[in]     DFDT   ESTIMATION OF DERIVATIVE IN TIME OF F
+      SUBROUTINE FLUX_EF_VF_2
      &(PHIEL,NELEM,NELMAX,IKLE,IOPT,NPOIN,FN,FI_I,FSTAR,HN,H,SU,TETA,
      & DFDT)
-!
-!***********************************************************************
-! BIEF   V7P3
-!***********************************************************************
-!
-!brief    Equivalent of FLUX_EF_VF, the result is given in terms of
-!+        contribution per point, and it takes a derivative in time
-!+        into account, as well of a TETA between FN and FSTAR.
-!
-!history  J-M HERVOUET & SARA PAVAN (EDF LAB, LNHE)
-!+        29/04/2014
-!+        V7P0
-!+   First version, after Mario Ricchiuto's (INRIA Bordeaux) theory.
-!
-!history  J-M HERVOUET & SARA PAVAN (EDF LAB, LNHE)
-!+        20/10/2016
-!+        V7P2
-!+   Simplification, N fluxes taken instead of PSI fluxes to be
-!+   added to the derivative in time when option PSI is asked. IOPT
-!+   is thus no longer used here.
-!
-!history  J-M HERVOUET (jubilado)
-!+        09/09/2017
-!+        V7P3
-!+   Argument NELMAX added, for dimensioning arrays IKLE and PHIEL.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FI_I           |<--| ASSEMBLED CONTRIBUTIONS
-!| FN             |-->| F AT TIME N
-!| FSTAR          |-->| ESTIMATION OF F AT TIME N+1
-!| H              |-->| DEPTH AT TIME N+1
-!| HN             |-->| DEPTH AT TIME N
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| IOPT           |-->| OPTION (2:N 3:PSI BUT NOT USED)
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| PHIEL          |-->| PER ELEMENT, FLUXES LEAVING POINTS
-!| SU             |-->| PER ELEMENT, AREA OF ELEMENT
-!| TETA           |-->| CRANK-NICHOLSON COEFFICIENT
-!| DFDT           |-->| ESTIMATION OF DERIVATIVE IN TIME OF F
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_FLUX_EF_VF_2 => FLUX_EF_VF_2
 !

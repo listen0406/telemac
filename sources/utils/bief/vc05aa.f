@@ -1,46 +1,32 @@
-!                   *****************
-                    SUBROUTINE VC05AA
-!                   *****************
-!
+!> @brief COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
+!!
+!! @verbatim
+!!                    /
+!!    VEC(I) = XMUL  /    PSI(I) * F  D(OMEGA)
+!!                  /OMEGA
+!!    PSI(I) IS A BASE OF TYPE P1 TRIANGLE
+!!    F IS A VECTOR OF DISCRETISATION P0, P1 OR DISCONTINUOUS P1
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @warning THE RESULT IS IN W IN NOT ASSEMBLED FORM
+!!
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     SF     BIEF_OBJ STRUCTURE OF F
+!! @param[in]     F      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     SURFAC AREA OF TRIANGLES
+!! @param[in]     IKLE1  FIRST POINT OF TRIANGLES
+!! @param[in]     IKLE2  SECOND POINT OF TRIANGLES
+!! @param[in]     IKLE3  THIRD POINT OF TRIANGLES
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W3     RESULT IN NON ASSEMBLED FORM
+      SUBROUTINE VC05AA
      &( XMUL,SF,F,SURFAC,
      &  IKLE1,IKLE2,IKLE3,NELEM,NELMAX,W1,W2,W3)
-!
-!***********************************************************************
-! BIEF   V7P1                                   27/04/2015
-!***********************************************************************
-!
-!brief    COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
-!code
-!+                    /
-!+    VEC(I) = XMUL  /    PSI(I) * F  D(OMEGA)
-!+                  /OMEGA
-!+
-!+    PSI(I) IS A BASE OF TYPE P1 TRIANGLE
-!+
-!+    F IS A VECTOR OF DISCRETISATION P0, P1 OR DISCONTINUOUS P1
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!warning  THE RESULT IS IN W IN NOT ASSEMBLED FORM
-!
-!history  A JOLY (LNHE)
-!+        27/04/2015
-!+        V7P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| IKLE1          |-->| FIRST POINT OF TRIANGLES
-!| IKLE2          |-->| SECOND POINT OF TRIANGLES
-!| IKLE3          |-->| THIRD POINT OF TRIANGLES
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| W1             |<--| RESULT IN NON ASSEMBLED FORM
-!| W2             |<--| RESULT IN NON ASSEMBLED FORM
-!| W3             |<--| RESULT IN NON ASSEMBLED FORM
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF, EX_VC05AA => VC05AA

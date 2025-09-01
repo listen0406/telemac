@@ -1,74 +1,42 @@
-!                   *****************
-                    SUBROUTINE VC18PP
-!                   *****************
-!
+!> @brief COMPUTES THE FOLLOWING VECTOR:
+!!
+!! @verbatim
+!!                        /   1                  DF      DF
+!!      V      =  XMUL   /   ---  PSI(IH)  * ( U --  + V -- )   D(OMEGA)
+!!       IH,P*          /P*  DZ*                 DX      DY
+!!    PSI(I) IS A 2D P1 BASE ON THE BASE TRIANGLE OF THE PRISM!
+!!    F AND U ARE 3D LINEAR BY PRISM
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @warning THE RESULT IS IN W IN NOT ASSEMBLED FORM
+!!
+!! @warning COMPUTATION IN THE TRANSFORMED MESH !
+!!
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     SF     BIEF_OBJ STRUCTURE OF F
+!! @param[in]     SU     BIEF_OBJ STRUCTURE OF U
+!! @param[in]     SV     BIEF_OBJ STRUCTURE OF V
+!! @param[in]     F      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     U      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     V      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     IKLE1  FIRST POINT OF PRISMS
+!! @param[in]     IKLE2  SECOND POINT OF PRISMS
+!! @param[in]     IKLE3  THIRD POINT OF PRISMS
+!! @param[in]     IKLE4  FOURTH POINT OF PRISMS
+!! @param[in]     IKLE5  FIFTH POINT OF PRISMS
+!! @param[in]     IKLE6  SIXTH POINT OF PRISMS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W3     RESULT IN NON ASSEMBLED FORM
+      SUBROUTINE VC18PP
      &(XMUL,SF,SU,SV,F,U,V,X,Y,
      & IKLE1,IKLE2,IKLE3,IKLE4,IKLE5,IKLE6,NELEM,NELMAX,W1,W2,W3)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE FOLLOWING VECTOR:
-!code
-!+                        /   1                  DF      DF
-!+      V      =  XMUL   /   ---  PSI(IH)  * ( U --  + V -- )   D(OMEGA)
-!+       IH,P*          /P*  DZ*                 DX      DY
-!+
-!+
-!+    PSI(I) IS A 2D P1 BASE ON THE BASE TRIANGLE OF THE PRISM!
-!+
-!+    F AND U ARE 3D LINEAR BY PRISM
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!warning  THE RESULT IS IN W IN NOT ASSEMBLED FORM
-!warning  COMPUTATION IN THE TRANSFORMED MESH !
-!
-!history  A. DECOENE (INRIA-LNHE)
-!+        15/11/04
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D LNHE)
-!+        07/01/2013
-!+        V6P3
-!+   X and Y are now given per element.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| IKLE1          |-->| FIRST POINT OF PRISMS
-!| IKLE2          |-->| SECOND POINT OF PRISMS
-!| IKLE3          |-->| THIRD POINT OF PRISMS
-!| IKLE4          |-->| FOURTH POINT OF PRISMS
-!| IKLE5          |-->| FIFTH POINT OF PRISMS
-!| IKLE6          |-->| SIXTH POINT OF PRISMS
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
-!| SU             |-->| BIEF_OBJ STRUCTURE OF U
-!| SV             |-->| BIEF_OBJ STRUCTURE OF V
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| U              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| V              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| W1             |<--| RESULT IN NON ASSEMBLED FORM
-!| W2             |<--| RESULT IN NON ASSEMBLED FORM
-!| W3             |<--| RESULT IN NON ASSEMBLED FORM
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VC18PP => VC18PP
 !

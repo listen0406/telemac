@@ -1,47 +1,25 @@
-!                   *********************
-                    SUBROUTINE FLUSEC_T2D
-!                   *********************
-!
+!> @brief COMPUTES FLUXES OVER LINES (FLUXLINES/CONTROL SECTIONS) VIA
+!!        FLODEL
+!!
+!! @details
+!! THE FLUXES OF THE SEGMENTS ARE ALREADY COMPUTED IN THE POSITIVE
+!! DEPTHS ROUTINE (BIEF)
+!!
+!! IN A FIRST STEP WE SEARCH AND SAVE ALL NECESSARY SEGMENTS
+!! (ONE NODE IS ON THE LEFT SIDE , THE OTHER ON THE RIGHT SIDE
+!! OF THE FLUXLINE.
+!!
+!! DURING LATER CALLS WE SUM UP THE FLUXES FOR EACH SEGMENT AND USE
+!! FLUXPR_TELEMAC2D TO WRITE OUT THE FLUXES
+!!
+!! @param[in]     GLOSEG GLOBAL NUMBERS OF APICES OF SEGMENTS
+!! @param[in]     DIMGLO FIRST DIMENSION OF GLOSEG
+!! @param[in]     DT     TIME_FLUSECT2D STEP
+!! @param[in]     MESH   MESH STRUCTURE
+!! @param[in]     FLODEL FLUXES BETWEEN POINTS (PER SEGMENT)
+!! @param[in]     DOPLOT
+      SUBROUTINE FLUSEC_T2D
      &(GLOSEG,DIMGLO,DT,MESH,FLODEL,DOPLOT)
-!
-!***********************************************************************
-! TELEMAC2D   V7P2
-!***********************************************************************
-!
-!brief  COMPUTES FLUXES OVER LINES (FLUXLINES/CONTROL SECTIONS) VIA
-!+      FLODEL
-!+
-!+      THE FLUXES OF THE SEGMENTS ARE ALLREADY COMPUTED IN THE POSITIVE
-!+      DEPTHS ROUTINE (BIEF)
-!+
-!+      IN A FIRST STEP WE SEARCH AND SAVE ALL NECESSARY SEGMENTS
-!+      (ONE NODE IS ON THE LEFT SIDE , THE OTHER ON THE RIGHT SIDE
-!+      OF THE FLUXLINE.
-!+
-!+      DURING LATER CALLS WE SUM UP THE FLUXES FOR EACH SEGMENT AND USE
-!+      FLUXPR_TELEMAC2D TO WRITE OUT THE FLUXES
-!
-!history  L. STADLER (BAW)
-!+        17/03/2016
-!+        V7P2
-!+   New way of computing discharges through control sections.
-!+   First version.
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME_FLUSECT2D STEP
-!| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
-!| FLODEL         |<--| FLUXES BETWEEN POINTS (PER SEGMENT)
-!| GLOSEG         |-->| GLOBAL NUMBERS OF APICES OF SEGMENTS
-!| MESH           |-->| MESH STRUCTURE
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

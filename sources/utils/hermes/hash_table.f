@@ -7,28 +7,14 @@
 !
       CONTAINS
 !
+!> @brief Returns the index in the obj_tab for a give file id
+!!
+!! @param[in,out] HASH      HASH TABLE
+!! @param[in]     FILE_ID   ID OF THE FILE
+!! @param[in,out] HASHED_ID ID IN THE SRF_OBJ_TAB
+!! @param[out]    IERR      0 IF EVERYTHING WENT FINE, ERROR INDEX OTHERWISE
       SUBROUTINE GET_OBJ
-!***********************************************************************
-!
      &(HASH,FILE_ID,HASHED_ID,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the index in the obj_tab for a give file id
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HASH           |<->| HASH TABLE
-!| FILE_ID        |-->| ID OF THE FILE
-!| HASHED_ID      |<->| ID IN THE SRF_OBJ_TAB
-!| IERR           |-->| 0 IF EVERYTHING WENT FINE, ERROR INDEX OTHERWISE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -58,29 +44,14 @@
         RETURN
       END SUBROUTINE
 
-!***********************************************************************
+!> @brief Add a new file to the obj_tab and returns its new id
+!!
+!! @param[in,out] HASH      HASH TABLE
+!! @param[in]     FILE_ID   ID OF THE FILE
+!! @param[in,out] HASHED_ID ID IN THE SRF_OBJ_TAB
+!! @param[out]    IERR      0 IF EVERYTHING WENT FINE, ERROR INDEX OTHERWISE
       SUBROUTINE ADD_OBJ
-!***********************************************************************
-!
      &(HASH,FILE_ID,HASHED_ID,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Add a new file to the obj_tab and returns its new id
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HASH           |<->| HASH TABLE
-!| FILE_ID        |-->| ID OF THE FILE
-!| HASHED_ID      |<->| ID IN THE SRF_OBJ_TAB
-!| IERR           |-->| 0 IF EVERYTHING WENT FINE, ERROR INDEX OTHERWISE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !

@@ -1,61 +1,28 @@
-!                   ************************************
-                    SUBROUTINE BYPASS_CRUSHED_POINTS_SEG
-!                   ************************************
-!
+!> @brief BYPASSES FLUXES TO POINTS THAT WILL REMAIN WITH
+!!        A ZERO VOLUME.
+!!        FLUX IS CONVEYED TO UPPER LAYER THROUGH A VERTICAL.
+!!        THIS AVOIDS USELESS ITERATIONS.
+!!
+!! @warning HERE FLUXES ARE FROM POINT 2 TO POINT 1.
+!!          SEE FLUX3D (HORIZONTAL FLUXES BASED ON FLUINT)
+!!          AND PRECON (VERTICAL FLUXES BASED ON WSCONV)
+!!
+!! @warning HERE EDGE-BASED STORAGE
+!!
+!! @param[in]     SVOLU  BIEF_OBJ STRUCTURE, WITH SVOLU%R=VOLU
+!! @param[in]     SVOLUN BIEF_OBJ STRUCTURE, WITH SVOLUN%R=VOLUN
+!! @param[in,out] FLUX   FLUXES TO BE CHANGED
+!! @param[in,out] TRA01  WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] MESH3  3D MESH
+!! @param[in]     SCHCF  ADVECTION SCHEME
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[in]     GLOSEG 3D LIST OF SEGMENTS POINTS
+!! @param[in]     DIMGLO FIRST DIMENSION OF GLOSEG
+!! @param[in]     NSEG   NUMBER OF SEGMENTS IN 2D
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+      SUBROUTINE BYPASS_CRUSHED_POINTS_SEG
      &(SVOLU,SVOLUN,FLUX,TRA01,MESH3,
      & SCHCF,NPOIN2,GLOSEG,DIMGLO,NSEG,NPLAN)
-!
-!***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    BYPASSES FLUXES TO POINTS THAT WILL REMAIN WITH
-!+                A ZERO VOLUME.
-!+
-!+            FLUX IS CONVEYED TO UPPER LAYER THROUGH A VERTICAL.
-!+
-!+            THIS AVOIDS USELESS ITERATIONS.
-!
-!warning  HERE FLUXES ARE FROM POINT 2 TO POINT 1.
-!+            SEE FLUX3D (HORIZONTAL FLUXES BASED ON FLUINT)
-!+            AND PRECON (VERTICAL FLUXES BASED ON WSCONV)
-!warning  HERE EDGE-BASED STORAGE
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/04/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/12/2011
-!+        V6P2
-!+   Adaptation to prisms cut into tetrahedra
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
-!| FLUX           |<->| FLUXES TO BE CHANGED
-!| GLOSEG         |-->| 3D LIST OF SEGMENTS POINTS
-!| MESH3          |<->| 3D MESH
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NSEG           |-->| NUMBER OF SEGMENTS IN 2D
-!| SCHCF          |-->| ADVECTION SCHEME
-!| SVOLU          |-->| BIEF_OBJ STRUCTURE, WITH SVOLU%R=VOLU
-!| SVOLUN         |-->| BIEF_OBJ STRUCTURE, WITH SVOLUN%R=VOLUN
-!| TRA01          |<->| WORK BIEF_OBJ STRUCTURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

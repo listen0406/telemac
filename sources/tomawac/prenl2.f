@@ -1,49 +1,30 @@
-!                       *****************
-                        SUBROUTINE PRENL2
-!                       *****************
-!
+!> @brief PREPARES THE COMPUTATION FOR THE NON-LINEAR INTERACTION
+!!        SOURCE TERM BETWEEN QUADRUPLETS USING THE MDIA METHOD
+!!        ("MULTIPLE DISCRETE INTERACTION APPROXIMATION")
+!!        PROPOSED BY TOLMAN (2004)
+!!
+!! @note PROCEDURE SPECIFIC TO THE CASE WHERE THE FREQUENCIES
+!!       FOLLOW A GEOMETRICAL PROGRESSION AND THE DIRECTIONS
+!!       ARE EVENLY DISTRIBUTED OVER [0;2.PI].
+!!
+!!       THIS SUBROUTINE IS TO BE USED IN CONJUNCTION WITH THE
+!!       SUBROUTINE QNLIN2, WHICH IT OPTIMISES.
+!!
+!! @par Reference
+!! TOLMAN H.L. (2004):
+!! "INVERSE MODELING OF DISCRETE INTERACTION APPROXIMATIONS
+!!  FOR NONLINEAR INTERACTIONS IN WIND WAVES". OCEAN
+!!  MODELLING, 6, 405-422
+!!
+!! @param[in,out] IANGNL ANGUAR INDICES TABLE
+!! @param[in,out] COEFNL COEFFICIENTS USED FOR DIA METHOD
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NF     NUNMBER OF FREQUENCIES
+!! @param[in]     RAISF  FREQUENTIAL RATIO
+!! @param[in]     XLAMD  DIA STANDARD CONFIGURATION LAMBDA COEFFICIENT
+!! @param[in]     XMU    COEFFICIENTS FOR MDIA METHOD
+      SUBROUTINE PRENL2
      &( IANGNL, COEFNL, NDIRE , NF    , RAISF , XLAMD , XMU   )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   22/06/2011
-!***********************************************************************
-!
-!brief   PREPARES THE COMPUTATION FOR THE NON-LINEAR INTERACTION
-!+                SOURCE TERM BETWEEN QUADRUPLETS USING THE MDIA METHOD
-!+                ("MULTIPLE DISCRETE INTERACTION APPROXIMATION")
-!+                PROPOSED BY TOLMAN (2004)
-!+
-!+
-!+            PROCEDURE SPECIFIC TO THE CASE WHERE THE FREQUENCIES
-!+                FOLLOW A GEOMETRICAL PROGRESSION AND THE DIRECTIONS
-!+                ARE EVENLY DISTRIBUTED OVER [0;2.PI].
-!
-!+note    THIS SUBROUTINE IS TO BE USED IN CONJONCT
-!+          SUBROUTINE QNLIN2, WHICH IT OPTIMISES.
-!
-!reference   TOLMAN H.L. (2004):
-!+             "INVERSE MODELING OF DISCRETE INTERACTION APPROXIMATIONS
-!+             FOR NONLINEAR INTERACTIONS IN WIND WAVES". OCEAN
-!+             MODELLING, 6, 405-422
-!
-!history  E. GAGNAIRE-RENOU
-!+        04/2011
-!+        V6P1
-!+   CREATED
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COEFNL         |<--| COEFFICIENTS USED FOR DIA METHOD
-!| IANGNL         |<--| ANGUAR INDICES TABLE
-!| NF             |-->| NUNMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| RAISF          |-->| FREQUENTIAL RATIO
-!| XLAMD          |-->| DIA STANDARD CONFIGURATION LAMBDA COEFFICIENT
-!| XMU            |-->| COEFFICIENTS FOR MDIA METHOD
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!                                                                     !
-!  APPELS :    - PROGRAMME(S) APPELANT  :  WAC                        !
-!  ********    - PROGRAMME(S) APPELE(S) :  ANGLES, INTANG             !
-!                                                                     !
 !
       USE INTERFACE_TOMAWAC, EX_PRENL2 => PRENL2
       IMPLICIT NONE

@@ -1,28 +1,18 @@
-!               *****************************
-                SUBROUTINE SUSPENSION_FREDSOE
-!               *****************************
-!
+!> @brief Computes the reference concentration at z= 2*d50
+!!        according to ZYSERMAN and FREDSOE formulation (1994).
+!!
+!! @param[in]     DCLA
+!! @param[in]     TAUP       Shear stress
+!! @param[in]     NPOIN      Number of points
+!! @param[in]     GRAV       Acceleration of gravity
+!! @param[in]     XMVE       Fluid density
+!! @param[in]     XMVS       Sediment density
+!! @param[in]     AC         Critical shields parameter
+!! @param[in,out] CSTAEQ     Equilibrium concentration
+!! @param[in]     RATIO_TOCE Ratio between critical shear stress of pure
+!!                           sediment and mixed sediment in the same layer
+      SUBROUTINE SUSPENSION_FREDSOE
      &(DCLA,TAUP,NPOIN,GRAV,XMVE,XMVS,AC,CSTAEQ,RATIO_TOCE)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes the reference concentration at z= 2*d50
-!!       according to ZYSERMAN and FREDSOE formulation (1994).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     AC         Critical shields parameter
-!>@param[in]     FDM        Sediment grain diameter
-!>@param[in,out] CSTAEQ     Equilibrium concentration
-!>@param[in]     GRAV       Acceleration of gravity
-!>@param[in]     NPOIN      Number of points
-!>@param[in]     RATIO_TOCE Ratio between critical shear stress of pure
-!!                          sediment and mixed sediment in the same layer
-!>@param[in]     TAUP       Shear stress
-!>@param[in]     XMVE       Fluid density
-!>@param[in]     XMVS       Sediment density
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_SUSPENSION_FREDSOE =>
      &       SUSPENSION_FREDSOE

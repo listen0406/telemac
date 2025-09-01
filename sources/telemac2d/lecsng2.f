@@ -1,37 +1,10 @@
-!                   ******************
-                    SUBROUTINE LECSNG2
-!                   ******************
-!
+!> @brief READS THE DATA DEFINING WEIRS
+!!        FROM WEIR FILE IN CASE OF TYPSEUIL=2.
+!!
+!! @param[in,out] IOPTAN OPTION FOR TANGENTIAL VELOCITIES
+!! @param[in]     IFIC   LOGICAL UNIT OF FORMATED DATA FILE 1
+      SUBROUTINE LECSNG2
      &(IOPTAN,IFIC)
-!
-!***********************************************************************
-! TELEMAC2D   V9P0
-!***********************************************************************
-!
-!brief    READS THE DATA DEFINING WEIRS
-!+                FROM WEIR FILE IN CASE OF TYPSEUIL=2.
-!
-!history  C.COULET (ARTELIA)
-!+        14/09/2015
-!+        V7P1
-!+   Creation
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!history  C.COULET (ARTELIA)
-!+        18/09/2019
-!+        V8P2
-!+   Some complementary parameters to consider wave overtopping
-!+   and breaches or whatever the user want (2 integer, 2 real)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFIC           |-->| LOGICAL UNIT OF FORMATED DATA FILE 1
-!| IOPTAN         |<--| OPTION FOR TANGENTIAL VELOCITIES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC, ONLY : COUPLING

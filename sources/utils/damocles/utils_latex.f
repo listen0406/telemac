@@ -1,5 +1,5 @@
-      ! brief Contains function to write a list of keywords into a LaTeX
-      !+ file (For the reference manual)
+!> @brief Contains function to write a list of keywords into a LaTeX
+!!        file (For the reference manual)
       MODULE UTILS_LATEX
       USE DICO_DATA
       IMPLICIT NONE

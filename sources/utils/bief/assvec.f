@@ -1,56 +1,25 @@
-!                   *****************
-                    SUBROUTINE ASSVEC
-!                   *****************
-!
+!> @brief VECTOR ASSEMBLY.
+!!
+!! @warning THIS VECTOR IS ONLY INITIALISED TO 0 IF INIT = .TRUE.
+!!
+!! @param[in,out] X      ASSEMBLED VECTOR
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NPOIN  NUMBER OF POINTS IN X
+!! @param[in]     NELEM  NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     NELMAX FIRST DIMENSION OF IKLE AND W
+!! @param[in]     W      WORK ARRAY WITH A NON ASSEMBLED FORM OF THE
+!!                       RESULT
+!!                       W HAS DIMENSION NELMAX * NDP
+!!                       NDP IS THE NUMBER OF POINTS IN THE ELEMENT
+!! @param[in]     INIT   LOGICAL : IF TRUE X IS INITIALISED TO 0
+!! @param[in]     LV     VECTOR LENGTH OF THE COMPUTER
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     NDP    NUMBER OF POINTS PER ELEMENT
+!! @param[in,out] ERRX   ERRORS OF ASSEMBLED VECTOR
+      SUBROUTINE ASSVEC
      &(X, IKLE,NPOIN,NELEM,NELMAX,W,INIT,LV,MSK,MASKEL,NDP,ERRX)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    VECTOR ASSEMBLY.
-!
-!warning  THIS VECTOR IS ONLY INITIALISED TO 0 IF INIT = .TRUE.
-!
-!history  J-M HERVOUET (LNH)
-!+        29/02/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+      COMPENSATED ASSEMBLY (MODASS=3)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| INIT           |-->| LOGICAL : IF TRUE X IS INITIALISED TO 0.
-!| LV             |-->| VECTOR LENGTH OF THE COMPUTER
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NDP            |-->| NUMBER OF POINTS PER ELEMENT
-!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
-!| NELMAX         |-->| FIRST DIMENSION OF IKLE AND W.
-!| NPOIN          |-->| NUMBER OF POINTS IN X
-!| W              |-->| WORK ARRAY WITH A NON ASSEMBLED FORM OF THE
-!|                |   | RESULT
-!|                |   | W HAS DIMENSION NELMAX * NDP
-!|                |   | NDP IS THE NUMBER OF POINTS IN THE ELEMENT
-!| X              |<->| ASSEMBLED VECTOR
-!| ERRX           |<->| ERRORS OF ASSEMBLED VECTOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_ASSVEC => ASSVEC
       USE DECLARATIONS_TELEMAC, ONLY : MODASS

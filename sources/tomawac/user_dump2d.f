@@ -1,20 +1,11 @@
-!                   **********************
-                    SUBROUTINE USER_DUMP2D
-!                   **********************
-!
+!> @brief USER WRITES OUT WAVE, WIND, CURRENT, BATHYMETRY, ...
+!!        VARIABLES AT EACH NODE OF THE MESH.
+!!        VARIES SPATIALLY IN 2D (BINARY SELAFIN FORMAT).
+!!
+!! @param[in]     XF1 VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NP1 NPOIN2.NDIRE.NF
+      SUBROUTINE USER_DUMP2D
      &(XF1, NP1)
-!
-!***********************************************************************
-! TOMAWAC   V6P3                                   15/06/2011
-!***********************************************************************
-!
-!brief    USER WRITES OUT WAVE, WIND, CURRENT, BATHYMETRY, ...
-!+                VARIABLES AT EACH NODE OF THE MESH.
-!+                VARIES SPATIALLY IN 2D (BINARY SELAFIN FORMAT).
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NP1            |-->| NPOIN2.NDIRE.NF
-!| XF1            |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC
       USE INTERFACE_TOMAWAC, EX_USER_DUMP2D => USER_DUMP2D

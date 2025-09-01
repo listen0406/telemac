@@ -1,46 +1,14 @@
-!                   ******************
-                    SUBROUTINE VISCLIP
-!                   ******************
-!
+!> @brief LIMITS VISCOSITY ON TIDAL FLATS.
+!!
+!! @param[in,out] VISCVI DYNAMIC VISCOSITY COEFFICIENTS FOR VELOCITIES
+!! @param[in,out] VISCTA DYNAMIC VISCOSITY COEFFICIENTS FOR TRACERS
+!! @param[in]     H      WATER DEPTH
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE 3D MESH
+!! @param[in]     NPOIN2 NUMBER OF 2D POINTS
+!! @param[in]     NTRAC  NUMBER OF ACTIVE TRACERS
+!! @param[in]     HLIM   THRESHOLD FOR VISCOSITY CORRECTION ON TIDAL FLATS
+      SUBROUTINE VISCLIP
      & (VISCVI,VISCTA,H,NPLAN,NPOIN2,NTRAC,HLIM)
-!
-!***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    LIMITS VISCOSITY ON TIDAL FLATS.
-!
-!history  J.-M. HERVOUET
-!+        23/03/2004
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J.-M. HERVOUET
-!+        11/10/2011
-!+        V6P2
-!+   HLIM added as argument, now a keyword.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| H              |-->| WATER DEPTH
-!| HLIM           |-->| THRESHOLD FOR VISCOSITY CORRECTION ON TIDAL FLATS
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH
-!| NPOIN2         |-->| NUMBER OF 2D POINTS
-!| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
-!| VISCTA         |<->| DYNAMIC VISCOSITY COEFFICIENTS FOR TRACERS
-!| VISCVI         |<->| DYNAMIC VISCOSITY COEFFICIENTS FOR VELOCITIES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

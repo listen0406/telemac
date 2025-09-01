@@ -1,53 +1,23 @@
-!                   *******************************
-                    DOUBLE PRECISION FUNCTION REALU
-!                   *******************************
-!
+!> @brief DECODES A REAL, FROM COLUMN ICOL+1 OF THE LINE.
+!!
+!! @details
+!! MOVES THE POINTER ICOL TO THE LAST DECODED CHARACTER.
+!! ACCEPTS F FORMAT OR E FORMAT.
+!! ACCEPTS REALS WITH DECIMAL POINTS; ACCEPTS ',' FOR '.'.
+!! IF THE STRING IS NOT COMPLETE, GOES TO THE NEXT LINE
+!! IF NEED BE.
+!! MOVES THE POINTER ICOL TO THE LAST DECODED CHARACTER
+!! OR TO ICOL=0 IF THE NEXT LINE WAS READ.
+!!
+!! @note PORTABILITY : IBM,CRAY,HP,SUN
+!!
+!! @warning IF THE VALUE READ IS NOT A REAL, COULD YIELD A
+!!          NON-CONTROLLED ERROR BY THE PROGRAM
+!!
+!! @param[in,out] ICOL  POSITION COURANTE DU POINTEUR DANS LA LIGNE
+!! @param[in,out] LIGNE LIGNE EN COURS DE DECODAGE
+      DOUBLE PRECISION FUNCTION REALU
      &( ICOL , LIGNE )
-!
-!***********************************************************************
-! DAMOCLES   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    DECODES A REAL, FROM COLUMN ICOL+1 OF THE LINE.
-!+             MOVES THE POINTER ICOL TO THE LAST DECODED CHARACTER.
-!+             ACCEPTS F FORMAT OR E FORMAT.
-!+             ACCEPTS REALS WITH DECIMAL POINTS; ACCEPTS ',' FOR '.'.
-!+             IF THE STRING IS NOT COMPLETE, GOES TO THE NEXT LINE
-!+             IF NEED BE.
-!+             MOVES THE POINTER ICOL TO THE LAST DECODED CHARACTER
-!+             OR TO ICOL=0 IF THE NEXT LINE WAS READ.
-!
-!note     PORTABILITY : IBM,CRAY,HP,SUN
-!
-!warning  IF THE VALUE READ IS NOT A REAL, COULD YIELD A
-!+            NON-CONTROLLED ERROR BY THE PROGRAM
-!
-!history  J.M. HERVOUET (LNH); A. YESSAYAN
-!+        30/09/1993
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        30/05/2012
-!+   Test  CDEB.EQ.'E'.OR.CDEB.EQ.'E'.OR.CDEB.EQ.'D'.OR.CDEB.EQ.'D'
-!+   Replaced by  CDEB.EQ.'E'.OR.CDEB.EQ.'D', other stupid tests alike.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ICOL           |<->| POSITION COURANTE DU POINTEUR DANS LA LIGNE
-!| LIGNE          |<->| LIGNE EN COURS DE DECODAGE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_DAMOCLES
       USE DECLARATIONS_SPECIAL

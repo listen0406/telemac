@@ -1,40 +1,20 @@
-!                       *****************
-                        SUBROUTINE INTERP
-!                       *****************
-!
+!> @brief Interpolate data from a source mesh onto a target mesh
+!!
+!! @param[in]     XINIT  Abscissae of the points in the source mesh
+!! @param[in]     YINIT  Ordinates  of the points in the source mesh
+!! @param[in]     IKINIT Connectivity table of the source mesh
+!! @param[in]     NPINIT Number of points in the source mesh
+!! @param[in]     NEINIT Number of elements in the source mesh
+!! @param[in]     X      Abscissae of the points in the target mesh
+!! @param[in]     Y      Ordinates of the points in the target mesh
+!! @param[in]     NPOIN  Number of points in the target mesh
+!! @param[in]     NPMAX  Maximum number of points in the target mesh
+!! @param[in,out] SHP    Barycentric coordinates of points in their
+!!                       associated element (ELT)
+!! @param[in,out] ELT    Element chosen for each point of the target mesh
+      SUBROUTINE INTERP
      &(XINIT , YINIT , IKINIT , NPINIT , NEINIT ,
      & X , Y , NPOIN , NPMAX , SHP , ELT)
-!
-!***********************************************************************
-! STBTEL  V5P2
-!***********************************************************************
-!
-!brief    Interpolating bathymetry onto the mesh
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X,Y         | -->| Mesh coordinates
-!| ZF          |<-- | Bottom values
-!| XRELV,YRELV | -->| Bathymetric coordinates
-!| ZRELV       | -->| Bathymetric values
-!| NBAT        | -->| Number of bathymetric values
-!| NBOR        | -->| Numbering of the boundary nodes
-!| NPTFR       | -->| Number of boundary nodes
-!| NFOND       | -->| Logical units of bathymetric files
-!| NBFOND      | -->| Number of bathymetric files (5 maxi)
-!| FOND        | -->| Names of the bathymetric files
-!| DM          | -->| Minimum distance to the doamin border for
-!|             |    | The bathymetric interpolation
-!| FONTRI      | -->| Whether bathymetric values are in trigrid
-!| CORTRI      | -->| Correction of bathymetric value for trigrid
-!| MESH        | -->| Mesh
-!| NDP         | -->| Number of node per element
-!| NPOIN       | -->| Total number of nodes in the mesh
-!| NELEM       | -->| Total number of elements in the mesh
-!| NPMAX       | -->| Actual siwe of the x and y arrays
-!|             |    | (npmax = npoin + 0.1*nelem)
-!| NELMAX      | -->| Actual size of the arrays to do with elements
-!|             |    | (nelmax = nelem + 0.2*nelem)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

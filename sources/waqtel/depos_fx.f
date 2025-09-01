@@ -1,30 +1,13 @@
-!                  ***********************
-                    SUBROUTINE DEPOS_FX
-!                   **********************
-!
+!> @brief COMPUTES DEPOSITION FLUX
+!!
+!! @param[in,out] SEDP   DEPOSITION FLUX
+!! @param[in]     TAUB   BED SHEAR STRESS
+!! @param[in]     CSUS   SUSPENDED LOAD (TRACER 1)
+!! @param[in]     TAUS   SEDIMENTATION CRITICAL STRESS
+!! @param[in]     VITCHU SEDIMENT SETTLING VELOCITY
+!! @param[in]     NPOIN  TOTAL NUMBER OF MESH NODES
+      SUBROUTINE DEPOS_FX
      &(SEDP,TAUB,CSUS,TAUS,VITCHU,NPOIN)
-!
-!***********************************************************************
-! TELEMAC2D                                                       V7P2
-!***********************************************************************
-!
-!brief    COMPUTES DEPOSITION FLUX
-!
-!
-!
-!history  R. ATA (LNHE)
-!+        02/09/2015
-!+        V7P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOIN          |-->| TOTAL NUMBER OF MESH NODES
-!| SEDP           |<--| DEPOSITION FLUX
-!| TAUB           |-->| BED SHEAR STRESS
-!| TAUS           |-->| SEDIMENTATION CRITICAL STRESS
-!| CSUS           |-->| SUSPENDED LOAD (TRACER 1)
-!| VITCHU         |-->| SEDIMENT SETTLING VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

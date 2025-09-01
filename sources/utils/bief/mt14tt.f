@@ -1,50 +1,33 @@
-!                   *****************
-                    SUBROUTINE MT14TT
-!                   *****************
-!
+!> @brief BUILDS COEFFICIENTS LAMBDA(I,J) FOR N-TYPE MURD SCHEME.
+!!        THE ELEMENT IS THE P1 TETRAHEDRON.
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!          Only for prisms cut into tetrahedra so far.
+!!
+!! @par Reference
+!! J-M HERVOUET THESIS OR BOOK: MURD SCHEME IN 3 DIMENSIONS
+!! CHAPTER 6.
+!! Computational Fluid dynamics '92 volume 1. Multidimensional
+!! upwind schemes for scalar advection on tetrahedral meshes.
+!! G. Bourgois, H. Deconinck, P.L. Roe and R. Struijs
+!!
+!! @param[in,out] T      WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
+!! @param[in,out] XM     OFF-DIAGONAL TERMS
+!! @param[in]     LEGO   LOGICAL. IF YES RESULT ASSEMBLED
+!! @param[in]     XMUL   COEFFICIENT FOR MULTIPLICATION
+!! @param[in]     SW     BIEF_OBJ STRUCTURE OF W
+!! @param[in]     W      FUNCTION USED IN THE FORMULA
+!! @param[in]     H      FUNCTION USED IN THE FORMULA
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in,out] NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE MESH
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN THE UNDERLYING 2D MESH
+      SUBROUTINE MT14TT
      &(T,XM,LEGO,XMUL,SW,W,H,
      & X,Y,IKLE,NELEM,NELMAX,NPLAN,NPOIN2)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    BUILDS COEFFICIENTS LAMBDA(I,J) FOR N-TYPE MURD SCHEME.
-!+
-!+            THE ELEMENT IS THE P1 TETRAHEDRON.
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!+        Only for prisms cut into tetrahedra so far.
-!
-!reference  J-M HERVOUET THESIS OR BOOK: MURD SCHEME IN 3 DIMENSIONS
-!+             CHAPTER 6.
-!+
-!+          Computational Fluid dynamics '92 volume 1. Multidimensional
-!+          upwind schemes for scalar advection on tetrahedral meshes.
-!+          G. Bourgois, H. Deconinck, P.L. Roe and R. Struijs
-!
-!history  J-M HERVOUET (LNHE)
-!+        18/09/2011
-!+        V6P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| H              |-->| FUNCTION USED IN THE FORMULA
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| LEGO           |-->| LOGICAL. IF YES RESULT ASSEMBLED.
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELEM2         |-->| NUMBER OF TRIANGLES IN THE UNDERLYING 2D MESH
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPLAN          |-->| NUMBER OF PLANES IN THE MESH
-!| NPOIN2         |-->| NUMBER OF POINTS IN THE UNDERLYING 2D MESH
-!| SW             |-->| BIEF_OBJ STRUCTURE OF W
-!| T              |<->| WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
-!| W              |-->| FUNCTION USED IN THE FORMULA
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| XM             |<->| OFF-DIAGONAL TERMS
-!| XMUL           |-->| COEFFICIENT FOR MULTIPLICATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF           !, EX_MT14TT => MT14TT
       USE DECLARATIONS_TELEMAC, ONLY : ISEGT

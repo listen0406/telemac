@@ -1,26 +1,25 @@
-!                   *******************
-                    SUBROUTINE WALLDIST
-!                   *******************
+!> @brief COMPUTES THE DISTANCE TO THE CLOSEST WALL FOR
+!!        SPALART ALLMARAS MODEL-2D COMPUTATION.
+!!
+!! @param[in,out] W_DIST DISTANCE TO THE CLOSEST WALL
+!! @param[in,out] T11    WORKING ARRAY
+!! @param[in,out] T12    WORKING ARRAY
+!! @param[in,out] T13    WORKING ARRAY
+!! @param[in,out] T14    WORKING ARRAY
+!! @param[in,out] T15    WORKING ARRAY
+!! @param[in,out] FLBOR  WORKING ARRAY
+!! @param[in,out] TB     WORKING ARRAY
+!! @param[in,out] AM1    WORKING MATRICE
+!! @param[in,out] AM2    WORKING MATRICE
+!! @param[in,out] S      VOID STRUCTURE
+!! @param[in]     LIUBOR BOUNDARY CONDITION ON VELOCITIES
+!! @param[in]     IELMNU NUMBER OF ELEMENTS USED FOR S-A
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in,out] MESH   MESH STRUCTURE
+      SUBROUTINE WALLDIST
      &(W_DIST,T11,T12,T13,T14,T15,FLBOR,TB,AM1,AM2,S,
      & LIUBOR,IELMNU,NPTFR,MESH)
-
-!***********************************************************************
-! TELEMAC2D   V7P3                                             11/2016
-!***********************************************************************
 !
-!brief    COMPUTES THE DISTANCE TO THE CLOSEST WALL FOR
-!              SPALART ALLMARAS MODEL-2D COMPUTATION.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AM1,AM2        |<--| WORKING MATRICES
-!| LIUBOR         |-->| BOUNDARY CONDITION ON VELOCITIES
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| S              |<--| VOID STRUCTURE
-!| T12..FLBOR     |<--| WORKING ARRAYS
-!| WDIST          |<--| DISTANCE FROM THE CLOSEST WALL
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!***********************************************************************
       USE BIEF, EX_WALLDIST => WALLDIST
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_PARALLEL

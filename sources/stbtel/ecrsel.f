@@ -1,36 +1,39 @@
-!                       *****************
-                        SUBROUTINE ECRSEL
-!                       *****************
-!
+!> @brief Count the total number of nodes and elements from the mesh
+!!        from the input SELAFIN file
+!!
+!! @param[in,out] VAINIT
+!! @param[in]     IKINIT
+!! @param[in]     NPINIT
+!! @param[in]     NEINIT
+!! @param[in]     SHP
+!! @param[in]     ELT
+!! @param[in]     NPOIN  Total number of nodes in the mesh
+!! @param[in]     NPOIN1 Actual number of nodes in the mesh
+!!                       (NPOIN is the max node index because supertab
+!!                       keeps holes in its node numbering
+!! @param[in]     NPMAX  Actual size of the node-based x and y arrays
+!!                       (NPMAX = NPOIN + 0.1*NELEM)
+!! @param[in,out] W
+!! @param[in,out] X
+!! @param[in]     ZF
+!! @param[in]     NSFOND
+!! @param[in]     NCOLOR
+!! @param[in]     COLOR
+!! @param[in,out] VAR
+!! @param[in]     NVARIN
+!! @param[in]     NVAROU
+!! @param[in]     NVAR2
+!! @param[in]     STD
+!! @param[in]     FUSION
+!! @param[in]     NRES   Index refering to the serafin file
+!! @param[in]     NGEO   Index refering to the mesh generator file
+!! @param[in]     NFO1   Index refering to the triangle trigrid file
+!! @param[in]     MAILLE
+!! @param[in]     TEXTE
+      SUBROUTINE ECRSEL
      &(VAINIT,IKINIT,NPINIT,NEINIT,SHP,ELT,NPOIN,NPOIN1,NPMAX,W,
      & X,ZF,NSFOND,NCOLOR,COLOR,VAR,NVARIN,NVAROU,NVAR2,STD,FUSION,
      & NRES,NGEO,NFO1,MAILLE,TEXTE)
-!
-!***********************************************************************
-! STBTEL  V5P2
-!***********************************************************************
-!
-!brief    Count the total number of nodes and elements from the mesh
-!+           from the input SELAFIN file
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOIN1        |<--| Actual number of nodes in the mesh
-!|               |   | (NPOIN is the max node index because supertab
-!|               |   |  keeps holes in its node numbering
-!| TYPELE        |-->| Element types
-!| MESH          |<--| Mesh
-!| NDP           |-->| Number of nodes per element
-!| NPOIN         |<--| Total number of nodes in the mesh
-!| NELEM         |<--| Total number of element in the mesh
-!| NPMAX         |-->| Actual size of the node-based x and y arrays
-!|               |   | (NPMAX = NPOIN + 0.1*NELEM)
-!| NELMAX        |-->| Actual size of the element6based arrays
-!|               |   | (NELMAX = NELEM + 0.2*NELEM)
-!| NRES          |-->| Index refering to the serafin file
-!| NGEO          |-->| Index refering to the mesh generator file
-!| NLIM          |-->| Index refering to the dynam file
-!| NFO1          |-->| Index refering to the triangle trigrid file
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_STBTEL, EX_ECRSEL => ECRSEL

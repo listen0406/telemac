@@ -1,43 +1,15 @@
-!                   *****************
-                    SUBROUTINE CRSL12
-!                   *****************
-!
+!> @brief CORRECTS THE FREE SURFACE COMPUTATION BY ELEMENTS
+!!        TO TAKE ACCOUNT OF THE TIDAL FLATS.
+!!        QUASI-BUBBLE ELEMENT.
+!!
+!! @param[in,out] NEWSL  MODIFIED FREE SURFACE, PER ELEMENT
+!! @param[in]     OLDSL  REAL FREE SURFACE, PER POINT
+!! @param[in]     ZF     BATHYMETRY
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+      SUBROUTINE CRSL12
      &(NEWSL,OLDSL,ZF,IKLE,NELEM,NELMAX)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    CORRECTS THE FREE SURFACE COMPUTATION BY ELEMENTS
-!+                TO TAKE ACCOUNT OF THE TIDAL FLATS.
-!+
-!+            QUASI-BUBBLE ELEMENT.
-!
-!history  J-M JANIN    (LNH)
-!+        27/11/92
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NEWSL          |<->| MODIFIED FREE SURFACE, PER ELEMENT
-!| OLDSL          |-->| REAL FREE SURFACE, PER POINT
-!| ZF             |-->| BATHYMETRY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

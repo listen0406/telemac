@@ -1,31 +1,16 @@
-!                   *****************
-                    SUBROUTINE ZSLOPE
-!                   *****************
-!
+!> @brief COMPUTES THE BOTTOM SLOPE
+!!
+!! @param[in,out] SLOPE  BOTTOM SLOPE
+!! @param[in]     ZF     BOTTOM ELEVATION
+!! @param[in,out] T1     WORKING ARRAY
+!! @param[in,out] T2     WORKING ARRAY
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     IELM   TYPE OF ELEMENT
+!! @param[in,out] MESH   MESH STRUCTURE
+      SUBROUTINE ZSLOPE
      &(SLOPE,ZF,T1,T2,MSK,MASKEL,IELM,MESH)
-!
-!***********************************************************************
-! TELEMAC2D   V7P2                                         29/06/2016
-!***********************************************************************
-!
-!brief    COMPUTES THE BOTTOM SLOPE
-!+
-!
-!history  R. ATA (LNHE)
-!+        29/06/2016
-!+        V7P2
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IELM           |-->| TYPE OF ELEMENT
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| SLOPE          |<->| BOTTOM SLOPE
-!| T1,T2          |-->| WORKING ARRAYS
-!| ZF             |-->| BOTTOM ELEVATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_ZSLOPE => ZSLOPE

@@ -1,89 +1,57 @@
-!                   *******************
-                    SUBROUTINE DEBIMP3D
-!                   *******************
-!
+!> @brief IMPOSES FLUX BOUNDARY CONDITIONS,
+!!        WITH AN ASSUMPTION OF AFFINITY WITH THE
+!!        VELOCITY PROFILES AT THE ENTRANCE.
+!!
+!! @verbatim
+!!      PRINCIPLE: 1) COMPUTES THE FLOW ON THE BOUNDARY COMPRISED
+!!                    BETWEEN THE BOUNDARY NODES NDEB AND NFIN.
+!!                 2) CORRECTS THE IMPOSED VELOCITY BETWEEN NDEB AND
+!!                    NFIN SO THAT THE DISCHARGE EQUALS THE DESIRED
+!!                    DISCHARGE. THIS CORRECTION IS A SIMPLE RULE OF 3
+!!                    AND THUS DOES NOT MODIFY THE VELOCITY PROFILE
+!!                    PREVIOUSLY PROVIDED OR COMPUTED.
+!!      THE RESULT IS PUT IN THE ARRAYS UBOR AND VBOR TO BE
+!!      IMPOSED TO U AND V DURING THE VARIOUS STAGES OF COMPUTATION.
+!!      IF THE DISCHARGE THROUGH A BOUNDARY IS 0, CANNOT USE THE
+!!      RULE OF 3, UBOR AND VBOR ARE THEN REPLACED BY U AND V
+!!      OBTAINED AT THE TIME STEP N.
+!!      THE CASE WHERE THE SEGMENT (NDEB,NFIN) PRESENTS A NUMBERING
+!!      DISCONTINUITY (CASE WHERE THIS SEGMENT CONTAINS THE NODE
+!!      NUMBER 1) IS TREATED.
+!! @endverbatim
+!!
+!! @note JMH : T3_01, SIGMAG NOT USED.
+!!
+!! @param[in]     Q      VALUE OF PRESCRIBED FLOWRATE DU DEBIT IMPOSE
+!! @param[in,out] UBOR   INLET PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
+!! @param[in,out] VBOR   INLET PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
+!! @param[in,out] WBOR   INLET PRESCRIBED BOUNDARY CONDITION ON VELOCITY W
+!! @param[in,out] U
+!! @param[in,out] V
+!! @param[in,out] H
+!! @param[in]     NUMLIQ LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
+!! @param[in]     IFRLIQ NUMBER OF LIQUID BOUNDARY
+!! @param[in,out] T3_01  WORK ARRAY: NOT USED
+!! @param[in,out] T3_02  WORK ARRAY
+!! @param[in,out] T3_03  WORK ARRAY: NOT USED
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     NETAGE NUMBER OF PLANES - 1
+!! @param[in]     MASK   MASK
+!! @param[in,out] MESH   MESH
+!! @param[in,out] FORMUL 'FLUBOR          ' ONLY IN PRACTICE
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[in]     IELM2V DISCRETISATION TYPE FOR 2D VERTICAL MESH
+!! @param[in]     SIGMAG LOGICAL FOR GENERALISED SIGMA TRANSFORMATION
+!!                       NOT USED
+!! @param[in,out] SVIDE  DUMMY
+!! @param[in,out] MASKBR MASK OF DIRICHLETS SEGMENTS RESTRICTED
+!!                       TO A FEW LIQUID BOUNDARIES
+!! @param[in,out] ZPROP  VERTICAL COORDINATES FOR PROPAGATION STEP: NOT USED
+      SUBROUTINE DEBIMP3D
      &(Q,UBOR,VBOR,WBOR,U,V,H,NUMLIQ,IFRLIQ,
      & T3_01,T3_02,T3_03,
      & NPTFR,NETAGE,MASK,MESH,FORMUL,NPOIN2,
      & IELM2V,SIGMAG,SVIDE,MASKBR,ZPROP)
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    IMPOSES FLUX BOUNDARY CONDITIONS,
-!+                WITH AN ASSUMPTION OF AFFINITY WITH THE
-!+                VELOCITY PROFILES AT THE ENTRANCE.
-!code
-!+      PRINCIPLE: 1) COMPUTES THE FLOW ON THE BOUNDARY COMPRISED
-!+                    BETWEEN THE BOUNDARY NODES NDEB AND NFIN.
-!+
-!+                 2) CORRECTS THE IMPOSED VELOCITY BETWEEN NDEB AND
-!+                    NFIN SO THAT THE DISCHARGE EQUALS THE DESIRED
-!+                    DISCHARGE. THIS CORRECTION IS A SIMPLE RULE OF 3
-!+                    AND THUS DOES NOT MODIFY THE VELOCITY PROFILE
-!+                    PREVIOUSLY PROVIDED OR COMPUTED.
-!+
-!+      THE RESULT IS PUT IN THE ARRAYS UBOR AND VBOR TO BE
-!+      IMPOSED TO U AND V DURING THE VARIOUS STAGES OF COMPUTATION.
-!+
-!+      IF THE DISCHARGE THROUGH A BOUNDARY IS 0, CANNOT USE THE
-!+      RULE OF 3, UBOR AND VBOR ARE THEN REPLACED BY U AND V
-!+      OBTAINED AT THE TIME STEP N.
-!+
-!+      THE CASE WHERE THE SEGMENT (NDEB,NFIN) PRESENTS A NUMBERING
-!+      DISCONTINUITY (CASE WHERE THIS SEGMENT CONTAINS THE NODE
-!+      NUMBER 1) IS TREATED.
-!
-!note     JMH : T3_01, SIGMAG NOT USED.
-!
-!history  AG
-!+        **/07/02
-!+        V5P5
-!+   3D VERSION OF THE 2D DEBIMP
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FORMUL         |---| 'FLUBOR          ' ONLY IN PRACTICE
-!| IELM2V         |-->| DISCRETISATION TYPE FOR 2D VERTICAL MESH
-!| IFRLIQ         |-->| NUMBER OF LIQUID BOUNDARY
-!| MASK           |-->| MASK
-!| MASKBR         |<->| MASK OF DIRICHLETS SEGMENTS RESTRICTED
-!|                |<->| TO A FEW LIQUID BOUNDARIES
-!| MESH           |---| MESH
-!| NETAGE         |-->| NUMBER OF PLANES - 1
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
-!| Q              |-->| VALUE OF PRESCRIBED FLOWRATE DU DEBIT IMPOSE
-!| SIGMAG         |-->| LOGICAL FOR GENERALISED SIGMA TRANSFORMATION
-!|                |   | NOT USED
-!| SVIDE          |<->| DUMMY
-!| T3_01          |<->| WORK ARRAY: NOT USED
-!| T3_02          |<->| WORK ARRAY
-!| T3_03          |<->| WORK ARRAY: NOT USED
-!| UBOR           |<->| INLET PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
-!| VBOR           |<->| INLET PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!| WBOR           |<->| INLET PRESCRIBED BOUNDARY CONDITION ON VELOCITY W
-!| ZPROP          |<->| VERTICAL COORDINATES FOR PROPAGATION STEP: NOT USED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

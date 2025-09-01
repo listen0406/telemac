@@ -1,25 +1,14 @@
-!                     *********************
-                      SUBROUTINE SOURCE_RAD
-!                     *********************
-!
+!> @brief Penetration of the radiative flux in the water column
+!!
+!! @param[in]     NPOIN3 NUMBER OF 3D POINTS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN ONE PLANE
+!! @param[in]     NPLAN  NUMBER OF VERTICAL PLANES
+!! @param[in]     Z      Z COORDINATES FOR NODES
+!! @param[in]     RHOT3D WATER DENSITY
+!! @param[in,out] TEXP   EXPLICIT SOURCE TERM
+      SUBROUTINE SOURCE_RAD
      & (NPOIN3,NPOIN2,NPLAN,Z,RHOT3D,TEXP)
 !
-!***********************************************************************
-! KHIONE   V8P3
-!***********************************************************************
-!
-!brief    Penetration of the radiative flux in the water column
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPLAN          |-->| NUMBER OF VERTICAL PLANES
-!| NPOIN2         |-->| NUMBER OF POINTS IN ONE PLANE
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| RHOT3D         |-->| WATER DENSITY
-!| TEXP           |-->| EXPLICIT SOURCE TERM.
-!| TN             |-->| TRACERS AT TIME N
-!| Z              |-->| Z COORDINATES FOR NODES
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE BIEF_DEF
       USE DECLARATIONS_KHIONE
       IMPLICIT NONE

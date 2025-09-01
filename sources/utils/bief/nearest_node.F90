@@ -1,33 +1,16 @@
 
-!                   ***********************
-                    SUBROUTINE NEAREST_NODE &
-!                   ***********************
-!
-     (IP,XP,YP,X,Y,NP,NPOIN)
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!>@brief    Inpired on PROXIM routine, 
-!           this works for points even outside of the domain
-!
-
-!history T SAILLOUR (EU JRC)
-!+        10/07/2024
-!+        v9.1
-!+   Add nearest point interpolation method
-!+   (Works also for points outsite the domain)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] IP     index of the nearest node in the mesh
-!>@param[in]     XP     x-coordinates of the point
-!>@param[in]     YP     y-coordinates of the point
-!>@param[in]     X      x-coordinates of the mesh
-!>@param[in]     Y      y-coordinates of the mesh
-!>@param[in]     NP     number of points to interpolate
-!>@param[in]     NPOIN  number of points in the mesh
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Inpired on PROXIM routine,
+!!        this works for points even outside of the domain
+!!
+!! @param[in,out] IP    index of the nearest node in the mesh
+!! @param[in]     XP    x-coordinates of the point
+!! @param[in]     YP    y-coordinates of the point
+!! @param[in]     X     x-coordinates of the mesh
+!! @param[in]     Y     y-coordinates of the mesh
+!! @param[in]     NP    number of points to interpolate
+!! @param[in]     NPOIN number of points in the mesh
+      SUBROUTINE NEAREST_NODE &
+      (IP,XP,YP,X,Y,NP,NPOIN)
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

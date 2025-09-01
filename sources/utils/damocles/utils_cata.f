@@ -1,21 +1,6 @@
-!                   *****************
-                    MODULE UTILS_CATA
-!                   *****************
-!
-!***********************************************************************
-! DAMOCLES   V7P2
-!***********************************************************************
-!
-!brief Module containing the function to write a List of keyword
-!+     into a Eficas Catalog
-!
-!history  S.E.BOURBAN (HRW)
-!+        16/03/2017
-!+        V7P3
-!+   Reformatting some of the comments -- A lot more is to be done.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Module containing the function to write a List of keyword
+!!        into a Eficas Catalog
+      MODULE UTILS_CATA
 !
       USE DICO_DATA
       IMPLICIT NONE

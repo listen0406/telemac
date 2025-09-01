@@ -1,14 +1,7 @@
-!                   *******************************
-                    SUBROUTINE T3D_WAC_CPL_UPDATE(NIT_ORI)
-!                   *******************************
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    Update data exhanged with tomawac
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Update data exhanged with tomawac
+!!
+!! @param[in]     NIT_ORI
+      SUBROUTINE T3D_WAC_CPL_UPDATE(NIT_ORI)
 !
         USE DECLARATIONS_TOMAWAC, ONLY : CPL_WAC_DATA
         USE DECLARATIONS_TELEMAC3D, ONLY : PERCOU_WAC,

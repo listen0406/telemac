@@ -1,27 +1,12 @@
-!                   ****************************
-                    SUBROUTINE DOUBLE_TO_INTEGER
-!                   ****************************
-!
+!> @brief Coding a double precision array as an I8 integer.
+!!
+!! @param[in]     X    DOUBLE PRECISION ARRAY TO BE CODED
+!! @param[in,out] IX   INTEGER ARRAY CODING THE REAL ARRAY
+!! @param[in]     N    NUMBER OF POINTS IN THE ARRAYS X AND IX
+!! @param[in,out] QT   THE QUANTUM USED FOR CODING
+!! @param[in]     NSUM MAXIMUM NUMBER OF SUMS THAT WILL BE POSSIBLE
+      SUBROUTINE DOUBLE_TO_INTEGER
      &(X,IX,N,QT,NSUM)
-!
-!***********************************************************************
-! BIEF   V7P0                                   13/01/2014
-!***********************************************************************
-!
-!brief    Coding a double precision array as an I8 integer.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        13/01/2014
-!+        V7P0
-!+   First version.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IX             |<--| INTEGER ARRAY CODING THE REAL ARRAY
-!| N              |-->| NUMBER OF POINTS IN THE ARRAYS X AND IX
-!| NSUM           |-->| MAXIMUM NUMBER OF SUMS THAT WILL BE POSSIBLE
-!| QT             |<--| THE QUANTUM USED FOR CODING
-!| X              |-->| DOUBLE PRECISION ARRAY TO BE CODED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_PARALLEL
       USE BIEF, EX_DOUBLE_TO_INTEGER => DOUBLE_TO_INTEGER

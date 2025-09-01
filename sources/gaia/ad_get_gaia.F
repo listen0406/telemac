@@ -1,20 +1,10 @@
-!                   *************************
-                    SUBROUTINE AD_GET_GAIA
-!                   *************************
-!
+!> @brief ASSOCIATE THE ARRAY ADOBJ%R TO THE APPROPRIATE
+!!        DIFFERENTED VARIBALE.
+!!
+!! @param[in]     IVAR  ONE SPECIFIC DIFERENTIABLE VARIABLE
+!! @param[in,out] ADOBJ MOST LIKELY ONE OF THE VARSOR%ADR(I_ADVAR)%P
+      SUBROUTINE AD_GET_GAIA
      &(IVAR,ADOBJ)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief    ASSOCIATE THE ARRAY ADOBJ%R TO THE APPROPRIATE
-!         DIFFERENTED VARIBALE.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] IVAR  ONE SPECIFIC DIFERENTIABLE VARIABLE
-!>@param[in,out] ADOBJ  MOST LIKELY ONE OF THE VARSOR%ADR(I_ADVAR)%P
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

@@ -1,34 +1,13 @@
-!                       *****************
-                        SUBROUTINE VERIFS
-!                       *****************
-!
+!> @brief Removing gaps in the node numbering and re-ordering elements
+!!
+!! @param[in]     IFABOR Array of neighbouring elements for each side
+!! @param[in]     IKLE   Connectivity
+!! @param[in,out] TRAV1  Working array
+!! @param[in,out] NPTFR  Array of boundary nodes
+!! @param[in,out] NUMPB  Node numbers that cause trouble
+!! @param[in,out] NBPB   Number of nodes that cause trouble
+      SUBROUTINE VERIFS
      &(IFABOR,IKLE,TRAV1,NPTFR,NUMPB,NBPB)
-!
-!***********************************************************************
-! STBTEL  V5P2
-!***********************************************************************
-!
-!brief    Removing gaps in the node numbering and re-ordering elements
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X,Y       |<--| Node coordinates
-!| IKLE      |<->| Connectivity
-!| TRAV1     |<->| Working array
-!| NBOR      |-->| Boundary node number
-!| NPTFR     |-->| Array of boundary nodes
-!| NCOLOR    |<--| Array of node colours
-!| IFABOR    |<->| Array of neighbouring elements for each side
-!| NUMPB     |<--| Node numbers that cause trouble
-!| NBPB      |<--| Number of nodes that cause trouble
-!| MESH      |-->| Mesh
-!| NDP       |-->| Number of nodes per element
-!| NPOIN     |-->| Total number of nodes in the mesh
-!| NELEM     |-->| Total number of elements in the mesh
-!| NPMAX     |-->| Actual size of the node-based x and y arrays
-!|           |   | (npmax = npoin + 0.1*nelem)
-!| NELMAX    |-->| Actual size of the element6based arrays
-!|           |   | (nelmax = nelem + 0.2*nelem)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL

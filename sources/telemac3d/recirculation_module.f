@@ -16,29 +16,16 @@
       END MODULE RECIRCULATION_MODULE
 !
 ! Routines to allow reading of keywords and data from recirculation file
-!                   ***************************
-                    SUBROUTINE FIND_KEYWORD_END
-!                   ***************************
-!
+!> @brief FOR RECIRCULATION DATA, IDENTIFIES SECTION OF STRING
+!!        CONTAINING KEYWORD
+!!
+!! @param[out]    JCOL   END COLUMN OF DATA
+!! @param[out]    ILONG  LENGTH OF DATA STRING
+!! @param[in,out] ICOL   START COLUMN OF DATA
+!! @param[in,out] LIGNE  DATA LINE
+!! @param[in,out] LONGLI MAXIMUM NUMBER OF CHARACTERS IN LINE
+      SUBROUTINE FIND_KEYWORD_END
      &(JCOL,ILONG,ICOL,LIGNE,LONGLI)
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief   FOR RECIRCULATION DATA, IDENTIFIES SECTION OF STRING 
-!+       CONTAINING KEYWORD               
-!        
-!history  E JONES/T BENSON  (HRW)
-!+        08/07/2025
-!                  
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ICOL           |-->| START COLUMN OF DATA
-!| ILONG          |<->| LENGTH OF DATA STRING
-!| JCOL           |<->| END COLUMN OF DATA
-!| LIGNE          |<->| DATA LINE
-!| LONGLI         |-->| MAXIMUM NUMBER OF CHARACTERS IN LINE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -66,27 +53,14 @@
 !
       RETURN
       END
-!                   ***************************
-                    SUBROUTINE FIND_VALUE_START
-!                   ***************************
-!
+!> @brief FOR RECIRCULATION DATA, IDENTIFIES START OF SECTION OF DATA
+!!        STRING CONTAINING DATA AFTER KEYWORD AND = HAVE BEEN FOUND
+!!
+!! @param[in,out] ICOL   START OF DATA
+!! @param[in,out] LIGNE  DATA STRING
+!! @param[in,out] LONGLI MAXIMUM NUMBER OF CHARACTERS IN DATA STRING
+      SUBROUTINE FIND_VALUE_START
      &(ICOL,LIGNE,LONGLI)
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief   FOR RECIRCULATION DATA, IDENTIFIES START OF SECTION OF DATA   
-!+       STRING CONTAINING DATA AFTER KEYWORD AND = HAVE BEEN FOUND   
-!        
-!history  E JONES/T BENSON  (HRW)
-!+        08/07/2025  
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ICOL           |<->| START OF DATA
-!| LIGNE          |<->| DATA STRING
-!| LONGLI         |<->| MAXIMUM NUMBER OF CHARACTERS IN DATA STRING
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -115,30 +89,17 @@
       RETURN
       END
 !
-!                   *************************
-                    SUBROUTINE FIND_VALUE_END
-!                   *************************
-!
+!> @brief FOR RECIRCULATION DATA, IDENTIFIES END OF DATA STRING
+!!        CONTAINING DATA
+!!
+!! @param[out]    JCOL    LAST CHARACTER OF DATA
+!! @param[in,out] ICOL    FIRST CHARACTER OF DATA
+!! @param[in,out] LIGNE   DATA STRING
+!! @param[in,out] LONGLI  MAXIMUM NUMBER OF CHARACTERS IN DATA STRING
+!! @param[out]    ISLAST  LAST CHARACTER IS AT POSITION LONGLI
+!! @param[out]    ISRANGE NUMERIC LIST IS DEFINED AS A RANGE
+      SUBROUTINE FIND_VALUE_END
      &(JCOL,ICOL,LIGNE,LONGLI,ISLAST,ISRANGE)
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief   FOR RECIRCULATION DATA, IDENTIFIES END OF DATA STRING  
-!+       CONTAINING DATA                
-!        
-!history  E JONES/T BENSON  (HRW)
-!+        08/07/2025  
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ICOL           |<->| FIRST CHARACTER OF DATA
-!| ISLAST         |<->| LAST CHARACTER IS AT POSITION LONGLI
-!| ISRANGE        |<->| NUMERIC LIST IS DEFINED AS A RANGE
-!| JCOL           |<->| LAST CHARACTER OF DATA
-!| LIGNE          |<->| DATA STRING
-!| LONGLI         |<->| MAXIMUM NUMBER OF CHARACTERS IN DATA STRING
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -172,34 +133,21 @@
       RETURN
       END
 !
-!                   ***************************
-                    SUBROUTINE READ_SOURCE_NUMS
-!                   ***************************
-!
+!> @brief FOR RECIRCULATION DATA, READS LIST OF SOURCE OR SINKS
+!!        CONNECTED TO CURRENT PLANT
+!!
+!! @param[in,out] ICOL       FIRST CHARACTER OF DATA
+!! @param[in,out] LIGNE      DATA STRING
+!! @param[in,out] LONGLI     MAXIMUM NUMBER OF CHARACTERS IN DATA STRING
+!! @param[in]     PN         PLANT NUMBER
+!! @param[in,out] PLANT_NAME NAME OF PLANT
+!! @param[in]     KEYWORD    KEYWORD PART OF DATA STRING
+!! @param[out]    NSS        NUMBER OF SOURCES OR SINKS IN LIST
+!! @param[in,out] SS         LIST OF SOURCES OR SINKS FOR PLANT
+!! @param[in]     MAXPLANT   MAXIMUM NUMBER OF PLANTS ALLOWED
+!! @param[in,out] MAXSRC     MAXIMUM NUMBER OF SOURCE POINTS ALLOWED
+      SUBROUTINE READ_SOURCE_NUMS
      &(ICOL,LIGNE,LONGLI,PN,PLANT_NAME,KEYWORD,NSS,SS,MAXPLANT,MAXSRC)
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief   FOR RECIRCULATION DATA, READS LIST OF SOURCE OR SINKS   
-!+       CONNECTED TO CURRENT PLANT           
-!        
-!history  E JONES/T BENSON  (HRW)
-!+        08/07/2025  
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ICOL           |<->| FIRST CHARACTER OF DATA
-!| KEYWORD        |-->| KEYWORD PART OF DATA STRING
-!| LIGNE          |<->| DATA STRING
-!| LONGLI         |<->| MAXIMUM NUMBER OF CHARACTERS IN DATA STRING
-!| MAXPLANT       |-->| MAXIMUM NUMBER OF PLANTS ALLOWED
-!| MAXSRC         |-->| MAXIMUM NUMBER OF SOURCE POINTS ALLOWED
-!| NSS            |<->| NUMBER OF SOURCES OR SINKS IN LIST
-!| PLANT_NAME     |<->| NAME OF PLANT
-!| PN             |-->| PLANT NUMBER
-!| SS             |<->| LIST OF SOURCES OR SINKS FOR PLANT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
 !

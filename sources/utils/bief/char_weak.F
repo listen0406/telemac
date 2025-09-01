@@ -1,38 +1,31 @@
-!                   ********************
-                    SUBROUTINE CHAR_WEAK
-!                   ********************
-!
+!> @brief Completing the weak form of the method of characteristics
+!!        after advection of the Gauss points.
+!!
+!! @param[in,out] FTILD      BLOCK OF RESULTS
+!! @param[in]     FTILD_WEAK BLOCK OF RESULTS FOR ADVECTED GAUSS POINTS
+!! @param[in]     SURFAC     AREA OF ELEMENTS
+!! @param[in]     IKLE       CONNECTIVITY TABLE FOR ALL POINTS
+!! @param[in]     NPOIN      NUMBER OF POINTS IN THE MESH
+!! @param[in]     NELEM      NOMBRE D'ELEMENTS
+!! @param[in]     NELMAX     NOMBRE MAXIMUM D'ELEMENTS
+!! @param[in]     NG         TOTAL NUMBER OF GAUSS POINTS IN THE MESH
+!! @param[in]     NGAUSS     NUMBER OF GAUSS POINTS PER ELEMENT
+!! @param[in,out] MESH
+!! @param[in,out] T2
+!! @param[in,out] TB
+!! @param[in]     AGGLO
+!! @param[in]     IELM       TYPE OF ELEMENT
+!! @param[in]     NPLAN
+!! @param[in]     Z          ELEVATIONS OF POINTS IN THE MESH
+!! @param[in,out] CV1        BIEF_OBJ WORK ARRAY
+!! @param[in,out] AM1        BIEF_OBJ WORK MATRIX
+!! @param[in,out] SLV
+!! @param[in]     UNSV
+!! @param[in]     LISTIN
+!! @param[in]     SOLV       IF YES, SOLVE THE LINEAR SYSTEM
+      SUBROUTINE CHAR_WEAK
      &(FTILD,FTILD_WEAK,SURFAC,IKLE,NPOIN,NELEM,NELMAX,NG,NGAUSS,
      & MESH,T2,TB,AGGLO,IELM,NPLAN,Z,CV1,AM1,SLV,UNSV,LISTIN,SOLV)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    Completing the weak form of the method of characteristics
-!+        after advection of the Gauss points.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        23/04/2013
-!+        V6P3
-!+     First version.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AM1            |-->| BIEF_OBJ WORK MATRIX
-!| CV1            |-->| BIEF_OBJ WORK ARRAY
-!| FTILD          |-->| BLOCK OF RESULTS
-!| FTILD_WEAK     |-->| BLOCK OF RESULTS FOR ADVECTED GAUSS POINTS
-!| IELM           |-->| TYPE OF ELEMENT
-!| IKLE           |-->| CONNECTIVITY TABLE FOR ALL POINTS
-!| NELEM          |-->| NOMBRE D'ELEMENTS
-!| NELMAX         |-->| NOMBRE MAXIMUM D'ELEMENTS
-!| NG             |-->| TOTAL NUMBER OF GAUSS POINTS IN THE MESH
-!| NGAUSS         |-->| NUMBER OF GAUSS POINTS PER ELEMENT
-!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| SOLV           |-->| IF YES, SOLVE THE LINEAR SYSTEM
-!| SURFAC         |-->| AREA OF ELEMENTS
-!| Z              |-->| ELEVATIONS OF POINTS IN THE MESH.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

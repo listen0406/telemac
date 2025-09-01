@@ -1,57 +1,27 @@
-!                   *****************
-                    SUBROUTINE CORNOR
-!                   *****************
-!
+!> @brief CORRECTS THE NORMALS TO THE NODES IN ACCORDANCE WITH
+!!        THE BOUNDARY CONDITIONS TO HAVE NORMALS TO ADJACENT
+!!        LIQUID SEGMENTS IN THE CASE OF A TRANSITION BETWEEN
+!!        LIQUID AND SOLID.
+!!
+!! @param[in,out] XNEBOR  X-COMPONENT OF NORMAL AT NODES
+!! @param[in,out] YNEBOR  Y-COMPONENT OF NORMAL AT NODES
+!! @param[in]     XSGBOR  X-COMPONENT OF NORMAL TO SEGMENTS
+!! @param[in]     YSGBOR  Y-COMPONENT OF NORMAL TO SEGMENTS
+!! @param[in]     NPTFR   NUMBER OF BOUNDARY POINTS
+!! @param[in]     KLOG    CONVENTION FOR SOLID BOUNDARY
+!! @param[in]     LIHBOR  TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in,out] T1      WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T2      WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] MESH    MESH STRUCTURE
+!! @param[in]     IKLBOR  CONNECTIVITY TABLE OF BOUNDARY ELEMENTS
+!! @param[in]     NELEB   NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     NELEBX  MAXIMUM NUMBER OF BOUNDARY ELEMENTS
+!! @param[in,out] VNX1
+!! @param[in,out] VNY1
+!! @param[in,out] YESNOFR
+      SUBROUTINE CORNOR
      &(XNEBOR,YNEBOR,XSGBOR,YSGBOR,NPTFR,KLOG,
      & LIHBOR,T1,T2,MESH,IKLBOR,NELEB,NELEBX,VNX1,VNY1,YESNOFR)
-!
-!***********************************************************************
-! TELEMAC2D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    CORRECTS THE NORMALS TO THE NODES IN ACCORDANCE WITH
-!+                THE BOUNDARY CONDITIONS TO HAVE NORMALS TO ADJACENT
-!+                LIQUID SEGMENTS IN THE CASE OF A TRANSITION BETWEEN
-!+                LIQUID AND SOLID.
-!
-!history  J-M HERVOUET (LNHE)
-!+        19/09/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        13/03/2014
-!+        V7P0
-!+   Now written to enable different numbering of boundary points and
-!+   boundary segments.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLBOR         |-->| CONNECTIVITY TABLE OF BOUNDARY ELEMENTS
-!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| MESH           |-->| MESH STRUCTURE
-!| NELEB          |-->| NUMBER OF BOUNDARY ELEMENTS
-!| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY ELEMENTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| T1             |<->| WORK BIEF_OBJ STRUCTURE
-!| T2             |<->| WORK BIEF_OBJ STRUCTURE
-!| XNEBOR         |<--| X-COMPONENT OF NORMAL AT NODES
-!| XSGBOR         |-->| X-COMPONENT OF NORMAL TO SEGMENTS
-!| YNEBOR         |<--| Y-COMPONENT OF NORMAL AT NODES
-!| YSGBOR         |-->| Y-COMPONENT OF NORMAL TO SEGMENTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

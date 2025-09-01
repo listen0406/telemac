@@ -1,32 +1,16 @@
-!                       *****************
-                        SUBROUTINE SURCON
-!                       *****************
-!
+!> @brief Splitting over-constrained triangles
+!!
+!! @param[in,out] X      Abscissae of the mesh points
+!! @param[in,out] Y      Ordinates of the mesh points
+!! @param[in,out] IKLE   Connectivity
+!! @param[in,out] IPO    Array of boundary nodes
+!! @param[in,out] NBOR   Boundary node numbers
+!! @param[in]     NPTFR  Number of boundary nodes
+!! @param[in,out] NCOLOR Array of node colours
+!! @param[in,out] IFABOR Array of neighbouring elements for each side
+!! @param[in,out] COLOR  Whether node colours are stored within the geometry
+      SUBROUTINE SURCON
      &(X,Y,IKLE,IPO,NBOR,NPTFR,NCOLOR,IFABOR,COLOR)
-!
-!***********************************************************************
-! STBTEL V5P2
-!***********************************************************************
-!
-!brief    Splitting over-constrained triangles
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X,Y       |<--| Node coordinates
-!| IKLE      |<->| Connectivity
-!| TRAV1     |<->| Working array
-!| NBOR      |-->| Boundary node number
-!| NPTFR     |-->| Array of boundary nodes
-!| NCOLOR    |<--| Array of node colours
-!| IFABOR    |<->| Array of neighbouring elements for each side
-!| MESH      |-->| Mesh
-!| NDP       |-->| Number of nodes per element
-!| NPOIN     |-->| Total number of nodes in the mesh
-!| NELEM     |-->| Total number of elements in the mesh
-!| NPMAX     |-->| Actual size of the node-based x and y arrays
-!|           |   | (npmax = npoin + 0.1*nelem)
-!| NELMAX    |-->| Actual size of the element6based arrays
-!|           |   | (nelmax = nelem + 0.2*nelem)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX,NPMAX

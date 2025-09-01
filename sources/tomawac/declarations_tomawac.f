@@ -1,45 +1,9 @@
-!                   ***************************
-                    MODULE DECLARATIONS_TOMAWAC
-!                   ***************************
-!
-!***********************************************************************
-! TOMAWAC   V7P0                                  25/06/2012
-!***********************************************************************
-!
-!brief    DECLARES BIEF STRUCTURES IN TOMAWAC.
-!
-!history  OPTIMER
-!+        14/06/00
-!+        V5P2
-!+   M. BENOIT / J.M HERVOUET, LEADS FOR EDF
-!
-!history  OPTIMER
-!+        25/08/00
-!+        V6P0
-!+   D. VIOLEAU, LEAD FOR EDF
-!
-!history  G.MATTAROLO (EDF)
-!+        16/05/2011
-!+        V6P1
-!+   Declaration of new variables defined by
-!+       E. GAGNAIRE-RENOU for solving new source terms models.
-!
-!history  G.MATTAROLO (EDF)
-!+        25/06/2012
-!+        V6P2
-!+   Declaration of new variables for representing diffraction
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        24/12/2013
-!+        V7P0
-!+   Logical variable RAZTIM added (initial time set to zero).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief DECLARES BIEF STRUCTURES IN TOMAWAC.
+      MODULE DECLARATIONS_TOMAWAC
 !
       USE BIEF_DEF
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
 !     DECLARES BIEF STRUCTURES
 !

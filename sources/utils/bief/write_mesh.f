@@ -1,74 +1,30 @@
-!                   *********************
-                    SUBROUTINE WRITE_MESH
-!                   *********************
-!
+!> @brief WRITES THE MESH, DESCRIBED BY THE BIEF_MESH STRUCTURE
+!!        INTO THE FILE.
+!!
+!! @details
+!! BIEF_MESH STRUCTURE CONTAINS INFORMATIONS
+!! ABOUT CONNECTIVITY, COORDINATES, BOUNDARY NODES. OTHER
+!! INFORMATIONS NEEDED : THE DATE AND TIME INFORMATION, AND
+!! THE ORIGIN OF THE COORDINATE SYSTEM (X_ORIG,Y_ORIG).
+!!
+!! @param[in]     FFORMAT   FILE FORMAT
+!! @param[in]     NFILE     LOGICAL UNIT OF FILE
+!! @param[in]     MESH      MESH STRUCTURE
+!! @param[in]     NPLAN     NUMBER OF PLANES (3D)
+!! @param[in]     DATE      3 INTEGERS (YEAR, MONTH, DAY)
+!! @param[in]     TIME      3 INTEGERS (HOUR, MINUTE, SECOND)
+!! @param[in,out] T1        Working array
+!! @param[in,out] T2        Working array
+!! @param[in]     PARALL    If True the file we are writing is a
+!!                          partitioned file
+!! @param[in]     NPTIR     Number of interfaces (only for a partitioned file)
+!! @param[in]     NGEO      ID of the geometry file if given group
+!!                          informations are tranfered from it to nfile
+!! @param[in]     GEOFORMAT Format of the geometry file
+!! @param[in]     LATLONG   LAT-LONG coordinate
+      SUBROUTINE WRITE_MESH
      &(FFORMAT,NFILE,MESH,NPLAN,DATE,TIME,T1,T2,
      & PARALL,NPTIR,NGEO,GEOFORMAT,LATLONG)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    WRITES THE MESH, DESCRIBED BY THE BIEF_MESH STRUCTURE
-!+        INTO THE FILE. BIEF_MESH STRUCTURE CONTAINS INFORMATIONS
-!+        ABOUT CONNECTIVITY, COORDINATES, BOUNDARY NODES. OTHER
-!+        INFORMATIONS NEEDED : THE DATE AND TIME INFORMATION, AND
-!+        THE ORIGIN OF THE COORDINATE SYSTEM (X_ORIG,Y_ORIG).
-!
-!history  R NEBAUER (LNHE)
-!+        25/11/08
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  U.H.Merkel
-!+        21/07/2012
-!+        V6P2
-!+   Changed to work with NAG
-!
-!history  Y AUDOUIN
-!+        21/05/2015
-!+        V7P0
-!+   Adapt code to work with the hermes module
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        26/06/2015
-!+        V7P1
-!+   Deallocate of IPOBO must always be done.
-!
-!history  R. ATA (EDF LAB, LNHE)
-!+        03/08/2017
-!+        V7P3
-!+   Add option that allows to give results in long/lat
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FILE FORMAT
-!| NFILE          |-->| LOGICAL UNIT OF FILE
-!| MESH           |-->| MESH STRUCTURE
-!| NPLAN          |-->| NUMBER OF PLANES (3D)
-!| DATE           |-->| 3 INTEGERS (YEAR, MONTH, DAY)
-!| TIME           |-->| 3 INTEGERS (HOUR, MINUTE, SECOND)
-!| PARALL         !-->! If True the file we are writing is a
-!|                |   | partitioned file
-!| NPTIR          !-->! Number of interfaces (only for a partitioned file)
-!| NGEO           |-->| ID of the geometry file if given group
-!|                |   | informations are tranfered from it to nfile
-!| GEOFORMAT      |-->| Format of the geometry file
-!| LATLONG        |-->| LAT-LONG coordinate
-!| T1,T2          |<->| Working arrays
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF, ONLY :BIEF_MESH, BIEF_OBJ
       USE INTERFACE_HERMES

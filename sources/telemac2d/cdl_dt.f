@@ -1,18 +1,9 @@
-!                       *****************
-                        SUBROUTINE CDL_DT
-!                       *****************
+!> @brief Limitation of time step due to imposed boundary values
+!!
+!! @param[in,out] DT     TIME STEP
+!! @param[in]     LIMPRO TYPES OF BOUNDARY CONDITION
+      SUBROUTINE CDL_DT
      &(DT,LIMPRO)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!>@brief  Limitation of time step due to imposed boundary values
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  DT         TIME STEP
-!>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_CDL_DT => CDL_DT

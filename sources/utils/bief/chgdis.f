@@ -1,47 +1,11 @@
-!                   *****************
-                    SUBROUTINE CHGDIS
-!                   *****************
-!
+!> @brief CHANGES THE DISCRETISATION OF A VECTOR.
+!!
+!! @param[in,out] X      VECTOR TO BE MODIFIED
+!! @param[in,out] OLDELT OLD TYPE OF X
+!! @param[in]     NEWELT NEW TYPE FOR X
+!! @param[in]     MESH   MESH STRUCTURE
+      SUBROUTINE CHGDIS
      &(X,OLDELT,NEWELT,MESH)
-!
-!***********************************************************************
-! BIEF   V6P1                                   16/03/2011
-!***********************************************************************
-!
-!brief    CHANGES THE DISCRETISATION OF A VECTOR.
-!
-!history  J-M HERVOUET (LNH)
-!+        13/02/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/03/2011
-!+        V6P1
-!+        SEQUENCE: X%DIM1 = NEWDIM1
-!+                  X%ELM  = NEWELT
-!+        MOVED AT THE END, CHGDIS MAY BE CALLED WITH X%ELM BEING OLDELT
-!+        THEN IT MAKES OLDELT=NEWELT WHEREAS OLDELT WAS INTENT(IN) AND
-!+        SHOULD NOT BE CHANGED BEFORE TESTS ON IT.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MESH           |-->| MESH STRUCTURE
-!| NEWELT         |-->| NEW TYPE FOR X
-!| OLDELT         |-->| OLD TYPE OF X
-!| X              |<--| VECTOR TO BE MODIFIED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CHGDIS => CHGDIS
 !

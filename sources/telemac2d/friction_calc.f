@@ -1,63 +1,35 @@
-!                   ************************
-                    SUBROUTINE FRICTION_CALC
-!                   ************************
-!
+!> @brief SETS THE FRICTION COEFFICIENT.
+!!
+!! @verbatim
+!!     FRICTION LAWS PROGRAMMED :
+!!     KFROT = 0 :  NO FRICTION
+!!     KFROT = 1 :  LAW OF HAALAND
+!!     KFROT = 2 :  LAW OF CHEZY
+!!     KFROT = 3 :  LAW OF STRICKLER
+!!     KFROT = 4 :  LAW OF MANNING
+!!     KFROT = 5 :  LAW OF NIKURADSE
+!!     KFROT = 6 :  LAW OF COLEBROOK-WHITE
+!!     KFROT = 7 :  LOG LAW OF WALL
+!! @endverbatim
+!!
+!! @note LAWS CODED UP : NO FRICTION; HAALAND; CHEZY;
+!!       STRICKLER; MANNING; NIKURADSE; COLEBROOK-WHITE; WALL
+!!
+!! @param[in]     N_START STARTING POINT
+!! @param[in]     N_END   ENDING POINT
+!! @param[in]     KFROT   LAW USED FOR THE CALCULATION
+!! @param[in]     NDEF
+!! @param[in]     VK      KINEMATIC VISCOSITY
+!! @param[in]     GRAV    GRAVITY ACCELERATION
+!! @param[in]     KARMAN  VON KARMAN'S CONSTANT
+!! @param[in]     CHESTR  FRICTION PARAMETER
+!! @param[in]     DW_MESH DISTANCE TO THE BOUNDARY
+!! @param[in]     HC      WATER DEPTH : MAX(H,HMIN)
+!! @param[in]     VRES    RESULTANT VELOCITY
+!! @param[in,out] CF      ADIMENSIONAL FRICTION COEFFICIENT
+      SUBROUTINE FRICTION_CALC
      &(N_START, N_END, KFROT, NDEF, VK, GRAV,
      & KARMAN, CHESTR, DW_MESH, HC, VRES, CF)
-!
-!***********************************************************************
-! TELEMAC2D   V7P1
-!***********************************************************************
-!
-!brief    SETS THE FRICTION COEFFICIENT.
-!code
-!+     FRICTION LAWS PROGRAMMED :
-!+
-!+     KFROT = 0 :  NO FRICTION
-!+     KFROT = 1 :  LAW OF HAALAND
-!+     KFROT = 2 :  LAW OF CHEZY
-!+     KFROT = 3 :  LAW OF STRICKLER
-!+     KFROT = 4 :  LAW OF MANNING
-!+     KFROT = 5 :  LAW OF NIKURADSE
-!+     KFROT = 6 :  LAW OF COLEBROOK-WHITE
-!+     KFROT = 7 :  LOG LAW OF WALL
-!
-!note     LAWS CODED UP : NO FRICTION; HAALAND; CHEZY;
-!+                STRICKLER; MANNING; NIKURADSE; COLEBROOK-WHITE; WALL
-!
-!history  F. HUVELIN
-!+        20/04/2004
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |<--| ADIMENSIONAL FRICTION COEFFICIENT
-!| CHESTR         |-->| FRICTION PARAMETER
-!| DW_MESH        |-->| DISTANCE TO THE BOUNDARY
-!| GRAV           |-->| GRAVITY ACCELERATION
-!| HC             |-->| WATER DEPTH : MAX(H,HMIN)
-!| KARMAN         |-->| VON KARMAN'S CONSTANT
-!| KFROT          |-->| LAW USED FOR THE CALCULATION
-!| N_START,N_END  |-->| STARTING AND ENDING POINT
-!| VK             |-->| KINEMATIC VISCOSITY
-!| VRES           |-->| RESULTANT VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

@@ -1,20 +1,10 @@
-!                     **************************
-                      SUBROUTINE NAMETRAC_KHIONE
-!                     **************************
-!
+!> @brief Add tracers needed for the modelling of frazil ice
+!!
+!! @param[in,out] NAMETRAC ARRAY OF NAMES OF TRACERS
+!! @param[in,out] NTRAC    MODIFYING NUMBER OF TRACER IF NECESARY
+!! @param[in]     MAXTRA   MAXIMUM NUMBER OF TRACERS, DIMENSION OF NAMETRAC
+      SUBROUTINE NAMETRAC_KHIONE
      &  (NAMETRAC,NTRAC,MAXTRA)
-!
-!***********************************************************************
-! KHIONE      V8P3
-!***********************************************************************
-!
-!brief    Add tracers needed for the modelling of frazil ice
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MAXTRA   |-->| MAXIMUM NUMBER OF TRACERS, DIMENSION OF NAMETRAC
-!| NAMETRAC |<->| ARRAY OF NAMES OF TRACERS
-!| NTRAC    |<->| MODIFYING NUMBER OF TRACER IF NECESARY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_KHIONE

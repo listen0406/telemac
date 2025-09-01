@@ -1,21 +1,5 @@
-!                   **********************
-                    SUBROUTINE USER_CONDIN
-!                   **********************
-!
-!
-!***********************************************************************
-! TELEMAC2D   V7P3
-!***********************************************************************
-!
-!brief    USER INITIALISES THE PHYSICAL PARAMETERS
-!
-!history  J-M HERVOUET (LNHE)
-!+        30/08/2007
-!+        V6P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief USER INITIALISES THE PHYSICAL PARAMETERS
+      SUBROUTINE USER_CONDIN
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

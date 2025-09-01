@@ -1,28 +1,18 @@
-!                   *************************
-                    SUBROUTINE SMALLSCALEBWC
-!                   *************************
-!
+!> @brief Calculation of small scale processes
+!!
+!! @details
+!! Backward compatible version
+!! Should give (almost) same results as original version if called from semimp
+!!
+!! @param[in,out] F         DIRECTIONAL SPECTRUM
+!! @param[in,out] NF        NUMBER OF FREQUENCIES
+!! @param[in,out] NDIRE     NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2    NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] TAUX3     WORK TABLE
+!! @param[in]     DT        TIME STEP
+!! @param[in]     LIMIT_DEP
+      SUBROUTINE SMALLSCALEBWC
      & (F   ,  NF   , NDIRE, NPOIN2, TAUX3, DT, LIMIT_DEP)
-!
-!***********************************************************************
-! TOMAWAC   V7P3
-!***********************************************************************
-!
-!brief    calculation of small scale processes
-!         backward compatible version
-!         should give (almost) same results as original version if called from semimp
-!
-!history  alexander breugem
-!+        11/10/20
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TAUX3          |<->| WORK TABLE
-!| F              |<->| DIRECTIONAL SPECTRUM
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| DT             |-->| TIME STEP
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : VARIAN, DEBUG,
      &   SBREK, FMOY, 

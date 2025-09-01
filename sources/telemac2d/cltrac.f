@@ -1,70 +1,22 @@
-!                   *****************
-                    SUBROUTINE CLTRAC
-!                   *****************
-!
+!> @brief MANAGES THE BOUNDARY CONDITIONS FOR TRACER.
+!!        FOR WEIRS.
+!!
+!! @param[in]     NWEIRS NUMBER OF SINGULARITIES
+!! @param[in]     NPSING NUMBER OF POINTS FOR EVERY SINGULARITY
+!! @param[in]     NDGA1  NDGA1%ADR(I)%I(NP) : BOUNDARY NUMBER OF POINT NP
+!!                       OF WEIR I (side1)
+!! @param[in]     NDGB1  NDGB1%ADR(I)%I(NP) : BOUNDARY NUMBER OF POINT NP
+!!                       OF WEIR I (side2)
+!! @param[in]     ZF     BOTTOM TOPOGRAPHY
+!! @param[in]     ZDIG   ELEVATIONS OF POINTS OF WEIRS
+!! @param[in]     H      WATER DEPTH
+!! @param[in]     T      BLOCK OF TRACERS
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in,out] LITBOR TYPE OF BOUNDARY CONDITIONS ON TRACERS
+!! @param[in,out] TBOR   PRESCRIBED BOUNDARY CONDITION ON TRACER
+!! @param[in]     NTRAC  NUMBER OF TRACERS
+      SUBROUTINE CLTRAC
      &(NWEIRS,NPSING,NDGA1,NDGB1,ZF,ZDIG,H,T,NBOR,LITBOR,TBOR,NTRAC)
-!
-!***********************************************************************
-! TELEMAC2D   V9P0
-!***********************************************************************
-!
-!brief    MANAGES THE BOUNDARY CONDITIONS FOR TRACER.
-!+                FOR WEIRS.
-!
-!history  V. GUINOT (LHF)
-!+        19/04/1996
-!+
-!+
-!
-!history  J.-M. HERVOUET (LNH)
-!+        03/10/1996
-!+        V5P2
-!+   MODIFIED
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J.-M. HERVOUET (LNHE)
-!+        09/08/2011
-!+        V6P2
-!+   Adaptation for parallelism
-!
-!history  C.COULET / A.REBAI / E.DAVID (ARTELIA)
-!+        12/06/2013
-!+        V6P3
-!+   Adaptation to the dynamic allocation of weirs
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| H              |-->| WATER DEPTH
-!| LITBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON TRACERS
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| NPSING         |-->| NUMBER OF POINTS FOR EVERY SINGULARITY.
-!| NDGA1          |-->| NDGA1%ADR(I)%I(NP) : BOUNDARY NUMBER OF POINT NP
-!|                |   | OF WEIR I (side1)
-!| NDGB1          |-->| NDGB1%ADR(I)%I(NP) : BOUNDARY NUMBER OF POINT NP
-!|                |   | OF WEIR I (side2)
-!| NWEIRS         |-->| NUMBER OF SINGULARITIES
-!| T              |-->| BLOCK OF TRACERS
-!| TBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON TRACER
-!| ZDIG           |-->| ELEVATIONS OF POINTS OF WEIRS
-!| ZF             |-->| BOTTOM TOPOGRAPHY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

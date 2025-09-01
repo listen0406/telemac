@@ -1,31 +1,21 @@
-!                   ***********************
-                    SUBROUTINE DIFFUSION_FV
-!                   ***********************
-!
+!> @brief PARSER TO CALL THE DIFFUSION ROUTINE.
+!!
+!! @param[in,out] CE    FLUX AT TIME N
+!! @param[in,out] FLUXT FLUX FOR TRACER AT TIME N
+!! @param[in]     IVIS  OPTION FOR THE DIFFUSION OF VELOCITIES
+!! @param[in]     FLBOR BOUNDARY MASS FLUXES
+!! @param[in]     W     WORKING TABLE
+!! @param[in,out] DJX   GRADIENT PER TRIANGLE
+!! @param[in,out] DJY   GRADIENT PER TRIANGLE
+!! @param[in,out] DX    GRADIENTS AT NODES
+!! @param[in,out] DY    GRADIENTS AT NODES
+!! @param[in,out] DJXT  TRACER GRADIENTS PER TRIANGLES
+!! @param[in,out] DJYT  TRACER GRADIENTS PER TRIANGLES
+!! @param[in,out] DXT   TRACER GRADIENTS AT THE NODES
+!! @param[in,out] DYT   TRACER GRADIENTS AT THE NODES
+      SUBROUTINE DIFFUSION_FV
      &(CE,FLUXT,IVIS,FLBOR,
      & W,DJX,DJY,DX,DY,DJXT,DJYT,DXT,DYT)
-!
-!***********************************************************************
-! TELEMAC2D   V8P3
-!***********************************************************************
-!
-!brief    PARSER TO CALL THE DIFFUSION ROUTINE.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  CE         FLUX AT TIME N
-!>@param  [in,out]  FLUXT      FLUX FOR TRACER AT TIME N
-!>@param  [in]      IVIS       OPTION FOR THE DIFFUSION OF VELOCITIES
-!>@param  [in]      FLBOR      BOUNDARY MASS FLUXES
-!>@param  [in]      W          WORKING TABLE
-!>@param  [in,out]  DJX        GRADIENT PER TRIANGLE
-!>@param  [in,out]  DJY        GRADIENT PER TRIANGLE
-!>@param  [in,out]  DX         GRADIENTS AT NODES
-!>@param  [in,out]  DY         GRADIENTS AT NODES
-!>@param  [in,out]  DJXT       TRACER GRADIENTS PER TRIANGLES
-!>@param  [in,out]  DJYT       TRACER GRADIENTS PER TRIANGLES
-!>@param  [in,out]  DXT        TRACER GRADIENTS AT THE NODES
-!>@param  [in,out]  DYT        TRACER GRADIENTS AT THE NODES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KDDL,KLOG,KSORT,

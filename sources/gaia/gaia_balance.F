@@ -1,19 +1,11 @@
-!                   ***********************
-                    SUBROUTINE GAIA_BALANCE
-!                   ***********************
+!> @brief Compute mass balance and evolutions to display informations on
+!!        the evolutions of the data
+!!
+!! @param[in,out] ZF_TEL BOTTOM ELEVATION OF THE CALLING TELEMAC
+!! @param[in]     TELNIT NUMBER OF TELEMAC ITERATIONS
+      SUBROUTINE GAIA_BALANCE
      &(ZF_TEL,TELNIT)
 !
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Compute mass balance and evolutions to display informations on
-!! the evolutions of the data
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  ZF_TEL     BOTTOM ELEVATION OF THE CALLING TELEMAC
-!>@param  [in]      TELNIT     NUMBER OF TELEMAC ITERATIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE INTERFACE_GAIA, EX_GAIA_BALANCE => GAIA_BALANCE
       USE BIEF
       USE DECLARATIONS_TELEMAC
@@ -61,7 +53,7 @@
       IF(BED_MODEL.EQ.2.OR.BED_MODEL.EQ.3) THEN
 !     evolution of mass with consodilation is logicaly 0
 !       (we check this in bed1_consolidation_layer.f)
-      !>@todo can be removed if it works
+!       todo can be removed if it works
 
         DO I=1,NPOIN
           IF(EVOL_MC%R(I).GT.MIN_SED_MASS_COMP)THEN
@@ -72,7 +64,7 @@
           ENDIF
         ENDDO
 !       evolution of mass with consodilation is logicaly 0
-!>@ to do can be removed if it works
+!       todo can be removed if it works
         CALL OS('X=X+Y   ',X=E,Y=EVOL_MC)
       ENDIF
 !

@@ -1,75 +1,37 @@
-!                   *****************
-                    SUBROUTINE BILANT
-!                   *****************
-!
+!> @brief COMPUTES THE MASS BALANCE FOR THE TRACER.
+!!
+!! @param[in]     H         DEPTH AT TIME N+1
+!! @param[in,out] WORK2     WORK ARRAY
+!! @param[in,out] WORK3     WORK ARRAY
+!! @param[in]     DT        TIME-STEP
+!! @param[in]     LT        TIME STEP NUMBER
+!! @param[in]     NIT       TOTAL NUMBER OF TIME STEPS
+!! @param[in]     INFO      LOGICAL, IF YES, PRINTING INFORMATION ON LISTING
+!! @param[in]     T         TRACER AT TIME T(N+1)
+!! @param[in]     AGGLOT    MASS-LUMPING ON TRACER
+!! @param[in]     MASSOU    MASS OF TRACER BROUGTH BY SOURCE TERM
+!! @param[in,out] MASTR0    INITIAL TRACER MASS
+!! @param[in,out] MASTR2    CURRENT TRACER MASS
+!! @param[in,out] MASTEN    WATER MASS ENTERED THROUGH BOUNDARIES
+!! @param[in,out] MASTOU    WATER MASS CREATED BY SOURCE TERMS
+!! @param[in]     MSK       IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL    MASKING OF ELEMENTS
+!!                          =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in,out] MESH      MESH STRUCTURE
+!! @param[in]     NUMLIQ    NUMBER OF LIQUID BOUNDARIES
+!! @param[in]     NFRLIQ    NUMBER OF LIQUID BOUNDARIES
+!! @param[in]     NPTFR     NUMBER OF BOUNDARY POINTS
+!! @param[in]     NAMETRAC  NAMES OF TRACERS
+!! @param[in]     FLBORTRA  TRACER FLUXES AT BOUNDARIES
+!! @param[in]     MASS_RAIN MASS OF WATER ADDED BY RAIN OR EVAPORATION
+!! @param[in]     TRAIN     VALUE OF TRACER IN THE RAIN
+!! @param[in,out] MASTRAIN  TOTAL WATER MASS ENTERED THROUGH BOUNDARIES
+      SUBROUTINE BILANT
      &(H,WORK2,WORK3,DT,LT,NIT,INFO,
      & T,AGGLOT,MASSOU,MASTR0,MASTR2,MASTEN,
      & MASTOU,MSK,MASKEL,MESH,
      & NUMLIQ,NFRLIQ,NPTFR,NAMETRAC,FLBORTRA,MASS_RAIN,TRAIN,
      & MASTRAIN)
-!
-!***********************************************************************
-! BIEF   V7P0
-!***********************************************************************
-!
-!brief    COMPUTES THE MASS BALANCE FOR THE TRACER.
-!
-!history  J-M HERVOUET (LNHE)     ; C MOULIN (LNH)
-!+        10/06/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        30/09/20148
-!+        V7P0
-!+   Some ABS put in the relative accuracy formulas because the mass of
-!+   a tracer can be negative (case of vorticity).
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AGGLOT         |-->| MASS-LUMPING ON TRACER
-!| DT             |-->| TIME-STEP
-!| FLBORTRA       |-->| TRACER FLUXES AT BOUNDARIES
-!| H              |-->| DEPTH AT TIME N+1.
-!| INFO           |-->| LOGICAL, IF YES, PRINTING INFORMATION ON LISTING
-!| LT,NIT         |-->| TIME STEP NUMBER, TOTAL NUMBER OF STEPS.
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MASS_RAIN      |<--| MASS OF WATER ADDED BY RAIN OR EVAPORATION
-!| MASSOU         |-->| MASS OF TRACER BROUGTH BY SOURCE TERM
-!| MASTEN         |<--| WATER MASS ENTERED THROUGH BOUNDARIES
-!| MASTRAIN       |<->| TOTAL WATER MASS ENTERED THROUGH BOUNDARIES
-!| MASTOU         |<--| WATER MASS CREATED BY SOURCE TERMS
-!| MASTR0         |<--| INITIAL TRACER MASS
-!| MASTR2         |<--| CURRENT TRACER MASS
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NAMETRAC       |-->| NAMES OF TRACERS
-!| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NUMLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!| T              |-->| TRACER AT TIME T(N+1)
-!| TRAIN          |-->| VALUE OF TRACER IN THE RAIN
-!| WORK2          |<->| WORK ARRAY
-!| WORK3          |<->| WORK ARRAY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_BILANT => BILANT
 !

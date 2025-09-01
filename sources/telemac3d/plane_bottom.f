@@ -1,52 +1,19 @@
-!                   ***********************
-                    SUBROUTINE PLANE_BOTTOM
-!                   ***********************
-!
+!> @brief FOR EVERY 2D POINT, FINDS THE LAST PLANE WITH NO
+!!        NORMAL HEIGHT ABOVE, I.E. DELTA(Z) EQUAL TO ZERO.
+!!        IF NO PROBLEM IPBOT=0.
+!!        IF TIDAL FLAT IPBOT=NPLAN-1, SO PLANE IPBOT+1
+!!        ALWAYS EXISTS AND HAS THE FIRST FREE POINT, UNLESS
+!!        THERE IS NO DEPTH.
+!!
+!! @param[in,out] IPBOT  PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
+!! @param[in]     Z      ELEVATION OF POINTS IN THE MESH
+!! @param[in]     NPOIN2 NUMBER OF 2D POINTS
+!! @param[in]     NPLAN  NUMBER OF HORIZONTAL PLANES
+!! @param[in]     SIGMAG LOGICAL FOR GENERALISED SIGMA TRANSFORMATION
+!! @param[in]     OPTBAN OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
+!!                       MODIFIED AND PIECE-WISE LINEAR
+      SUBROUTINE PLANE_BOTTOM
      &(IPBOT,Z,NPOIN2,NPLAN,SIGMAG,OPTBAN)
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    FOR EVERY 2D POINT, FINDS THE LAST PLANE WITH NO
-!+                NORMAL HEIGHT ABOVE, I.E. DELTA(Z) EQUAL TO ZERO.
-!+                IF NO PROBLEM IPBOT=0.
-!+
-!+            IF TIDAL FLAT IPBOT=NPLAN-1, SO PLANE IPBOT+1
-!+                ALWAYS EXISTS AND HAS THE FIRST FREE POINT, UNLESS
-!+                THERE IS NO DEPTH.
-!
-!history  J-M HERVOUET (LNHE)
-!+        21/08/09
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        04/04/2012
-!+        V6P2
-!+   Argument HN suppressed.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IPBOT          |<->| PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
-!| NPLAN          |-->| NUMBER OF HORIZONTAL PLANES
-!| NPOIN2         |-->| NUMBER OF 2D POINTS
-!| OPTBAN         |-->| OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
-!|                |   | MODIFIED AND PIECE-WISE LINEAR
-!| SIGMAG         |-->| LOGICAL FOR GENERALISED SIGMA TRANSFORMATION
-!| Z              |-->| ELEVATION OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

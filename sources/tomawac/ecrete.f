@@ -1,29 +1,15 @@
-!                   *****************
-                    SUBROUTINE ECRETE
-!                   *****************
-!
+!> @brief INITIALISES THE VARIANCE SPECTRUM (SETS IT TO 0) AT
+!!        ALL THE NODES WHERE THE DEPTH OF WATER IS LESS
+!!        THAN PROMIN.
+!!
+!! @param[in,out] F      VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     DEPTH  WATER DEPTH
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] NDIRE  NUMBER OF DIRECTIONS
+!! @param[in,out] NF     NUMBER OF FREQUENCIES
+!! @param[in]     PROMIN MINIMUM VALUE OF WATER DEPTH
+      SUBROUTINE ECRETE
      &( F     , DEPTH , NPOIN2, NDIRE , NF    , PROMIN)
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   15/06/2011
-!***********************************************************************
-!
-!brief    INITIALISES THE VARIANCE SPECTRUM (SETS IT TO 0) AT
-!+                ALL THE NODES WHERE THE DEPTH OF WATER IS LESS
-!+                THAN PROMIN.
-!
-!history  M. BENOIT (EDF LNHE)
-!+        19/01/2004
-!+        V5P4
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEPTH          |-->| WATER DEPTH
-!| F              |<->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| PROMIN         |-->| MINIMUM VALUE OF WATER DEPTH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_ECRETE => ECRETE

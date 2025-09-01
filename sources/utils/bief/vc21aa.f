@@ -1,55 +1,38 @@
-!                   *****************
-                    SUBROUTINE VC21AA
-!                   *****************
-!
+!> @brief COMPUTES SECOND TERM IN THE DIFFUSION PART OF SPALART
+!!        ALLMARAS TURBULENCE MODEL
+!!
+!! @verbatim
+!!                   /
+!!  VEC(I) = XMUL   /     PSI(I) *
+!!                 /OMEGA
+!!              DF           DF
+!!     *     ( (--)^2  +    (--)^2  )  D(OMEGA)
+!!              DX           DY
+!!    U AND V ARE VECTORS
+!!    PSI(I) IS A BASE OF TYPE IELM
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     SU     BIEF_OBJ STRUCTURE OF U
+!! @param[in]     SV     BIEF_OBJ STRUCTURE OF V
+!! @param[in]     U      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     V      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     XEL    ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     YEL    ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     SURFAC AREA OF TRIANGLES
+!! @param[in]     IKLE1  FIRST POINT OF TRIANGLES
+!! @param[in]     IKLE2  SECOND POINT OF TRIANGLES
+!! @param[in]     IKLE3  THIRD POINT OF TRIANGLES
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W3     RESULT IN NON ASSEMBLED FORM
+      SUBROUTINE VC21AA
      &( XMUL,SU,SV,U,V,XEL,YEL,SURFAC,IKLE1,IKLE2,IKLE3,NELEM,NELMAX,
      &  W1,W2,W3)
-!
-!***********************************************************************
-! BIEF   V8P0                                    21/08/2018
-!***********************************************************************
-!
-!brief    COMPUTES SECOND TERM IN THE DIFFUSION PART OF SPALART
-!+               ALLMARAS TURBULENCE MODEL
-!code
-!+                   /
-!+  VEC(I) = XMUL   /     PSI(I) *
-!+                 /OMEGA
-!+
-!+              DF           DF
-!+     *     ( (--)^2  +    (--)^2  )  D(OMEGA)
-!+              DX           DY
-!+
-!+
-!+    U AND V ARE VECTORS
-!+
-!+    PSI(I) IS A BASE OF TYPE IELM
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!history  A. BOURGOIN
-!+        21/08/2016
-!+        V7P2
-!+   Creation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE1          |-->| FIRST POINT OF TRIANGLES
-!| IKLE2          |-->| SECOND POINT OF TRIANGLES
-!| IKLE3          |-->| THIRD POINT OF TRIANGLES
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SU             |-->| BIEF_OBJ STRUCTURE OF U
-!| SV             |-->| BIEF_OBJ STRUCTURE OF V
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| U              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| V              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| W1             |<--| RESULT IN NON ASSEMBLED FORM
-!| W2             |<--| RESULT IN NON ASSEMBLED FORM
-!| W3             |<--| RESULT IN NON ASSEMBLED FORM
-!| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VC21AA => VC21AA
       USE DECLARATIONS_SPECIAL

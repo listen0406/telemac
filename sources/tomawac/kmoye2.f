@@ -1,47 +1,21 @@
-!                       *****************
-                        SUBROUTINE KMOYE2
-!                       *****************
-!
+!> @brief CALCUL DU NOMBRE D'ONDE MOYEN EN TOUS LES POINTS DU
+!!        MAILLAGE SPATIAL 2D.
+!!
+!! @note LA PARTIE HAUTES-FREQUENCES DU SPECTRE N'EST PRISE EN COMPTE QUE
+!!       SI LE FACTEUR DE QUEUE (TAILF) EST STRICTEMENT SUPERIEUR A 1.
+!!
+!! @param[in,out] XKMOY  TABLEAU DES NOMBRES D'ONDE MOYEN
+!! @param[in]     XK     TABLEAU DES NOMBRES D'ONDE
+!! @param[in]     F      SPECTRE DIRECTIONNEL
+!! @param[in]     NF     NOMBRE DE FREQUENCES DE DISCRETISATION
+!! @param[in]     NDIRE  NOMBRE DE DIRECTIONS DE DISCRETISATION
+!! @param[in]     NPOIN2 NOMBRE DE POINTS DU MAILLAGE SPATIAL
+!! @param[in,out] AUX1   TABLEAU DE TRAVAIL (DIMENSION NPOIN2)
+!! @param[in,out] AUX2   TABLEAU DE TRAVAIL (DIMENSION NPOIN2)
+!! @param[in,out] AUX3   TABLEAU DE TRAVAIL (DIMENSION NPOIN2)
+      SUBROUTINE KMOYE2
      &( XKMOY , XK    , F     , NF    , NDIRE ,
      &  NPOIN2, AUX1  , AUX2  , AUX3  )
-!
-!**********************************************************************
-!  TOMAWAC - V1.0    P. THELLIER & M. BENOIT (EDF/DER/LNH)  -  04/04/95
-!**********************************************************************
-!
-!  FONCTION : CALCUL DU NOMBRE D'ONDE MOYEN EN TOUS LES POINTS DU
-!  ********   MAILLAGE SPATIAL 2D.
-!
-!  ARGUMENTS :
-!  ***********
-!  +-------------+----+--------------------------------------------+
-!  ! NOM         !MODE! SIGNIFICATION - OBSERVATIONS               !
-!  +-------------+----+--------------------------------------------+
-!  ! XKMOY(-)    !<-- ! TABLEAU DES NOMBRES D'ONDE MOYEN           !
-!  ! XK(-,-)     ! -->! TABLEAU DES NOMBRES D'ONDE                 !
-!  ! F(-,-,-)    ! -->! SPECTRE DIRECTIONNEL                       !
-!  ! FREQ(-)     ! -->! TABLEAU DES FREQUENCES DE DISCRETISATION   !
-!  ! DFREQ(-)    ! -->! TABLEAU DES PAS DE FREQUENCE               !
-!  ! TAILF       ! -->! FACTEUR DE QUEUE (TAILF = 4 OU 5)          !
-!  ! NF          ! -->! NOMBRE DE FREQUENCES DE DISCRETISATION     !
-!  ! NDIRE       ! -->! NOMBRE DE DIRECTIONS DE DISCRETISATION     !
-!  ! NPOIN2      ! -->! NOMBRE DE POINTS DU MAILLAGE SPATIAL       !
-!  ! AUX1(-)     !<-->! TABLEAU DE TRAVAIL (DIMENSION NPOIN2)      !
-!  ! AUX2(-)     !<-->! TABLEAU DE TRAVAIL (DIMENSION NPOIN2)      !
-!  ! AUX3(-)     !<-->! TABLEAU DE TRAVAIL (DIMENSION NPOIN2)      !
-!  +-------------+----+--------------------------------------------+
-!  ! MODE   (-> : NON-MODIFIE)  (<-> : MODIFIE)  (<- : INITIALISE) !
-!  +---------------------------------------------------------------+
-!
-!  APPELS :    - PROGRAMME(S) APPELANT  :  SEMIMP, PRE2D
-!  ********    - PROGRAMME(S) APPELE(S) :    -
-!
-!  REMARQUES :
-!  ***********
-!  - LA PARTIE HAUTES-FREQUENCES DU SPECTRE N'EST PRISE EN COMPTE QUE
-!    SI LE FACTEUR DE QUEUE (TAILF) EST STRICTEMENT SUPERIEUR A 1.
-!
-!**********************************************************************
 !
       USE DECLARATIONS_TOMAWAC, ONLY : FREQ, DFREQ, TAILF, DEUPI, GRAVIT
       USE INTERFACE_TOMAWAC, EX_KMOYE2 => KMOYE2

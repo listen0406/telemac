@@ -1,21 +1,5 @@
-!                   **************************
-                    SUBROUTINE DEALL_TELEMAC3D
-!                   **************************
-!
-!
-!***********************************************************************
-! TELEMAC3D   V9P0
-!***********************************************************************
-!
-!brief    Memory allocation of structures, aliases, blocks...
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/04/2009
-!+
-!+   T3D_FILES(T3DGEO)%LU REPLACES NGEO
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Memory allocation of structures, aliases, blocks...
+      SUBROUTINE DEALL_TELEMAC3D
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

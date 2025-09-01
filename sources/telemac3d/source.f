@@ -1,70 +1,38 @@
-!                   *****************
-                    SUBROUTINE SOURCE
-!                   *****************
-!
+!> @brief PREPARES SOURCE TERMS FOR DIFFUSION OF TRACERS.
+!!
+!! @param[in,out] S0U    EXPLICIT SOURCE TERMS ON VELOCITIES U
+!! @param[in,out] S0V    EXPLICIT SOURCE TERMS ON VELOCITIES V
+!! @param[in,out] S0W    EXPLICIT SOURCE TERMS ON VELOCITIES W
+!! @param[in,out] S1U    IMPLICIT SOURCE TERMS ON VELOCITIES U
+!! @param[in,out] S1V    IMPLICIT SOURCE TERMS ON VELOCITIES V
+!! @param[in,out] S1W    IMPLICIT SOURCE TERMS ON VELOCITIES W
+!! @param[in]     UN3    COMPONENTS OF VELOCITY AT PREVIOUS TIME STEP
+!! @param[in]     VN3    COMPONENTS OF VELOCITY AT PREVIOUS TIME STEP
+!! @param[in]     WSN3   SIGMA-TRANSFORMED VERTICAL VELOCITY COMPONENT
+!! @param[in]     WN3    COMPONENTS OF VELOCITY AT PREVIOUS TIME STEP
+!! @param[in]     VOLU   VOLUME AROUND POINTS AT TIME N+1
+!! @param[in]     VOLUN  VOLUME AROUND POINTS AT TIME N
+!! @param[in,out] T3     WORK ARRAY: NOT USED
+!! @param[in]     NPOIN3 NUMBER OF POINTS IN THE MESH
+!! @param[in]     NTRAC  NUMBER OF TRACERS
+!! @param[in]     LT     ITERATION NUMBER
+!! @param[in]     AT     TIME
+!! @param[in]     DT     TIME STEP
+!! @param[in]     PRIVE  BLOCK OF ARRAYS FOR USER
+!! @param[in]     NONHYD LOGICAL FOR NON-HYDROSTATIC OPTION
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[in]     NSCE   NUMBER OF GIVEN POINTS FOR SOURCES
+!! @param[in]     ISCE   NODE ADRESSES IN 2D MESH FOR SOURCES
+!! @param[in]     KSCE   NUMBER OF PLANE FOR SOURCES
+!! @param[in]     QSCE   WATER DISCHARGE OF SOURCES
+!! @param[in]     USCE   VELOCITY FOR SOURCE
+!! @param[in]     VSCE   VELOCITY FOR SOURCE
+!! @param[in]     MAXSCE MAXIMUM NUMBER OF SOURCES
+      SUBROUTINE SOURCE
      & (S0U,S0V,S0W,S1U,S1V,S1W,
      &  UN3,VN3,WSN3,WN3,
      &  VOLU,VOLUN,T3,NPOIN3,NTRAC,LT,AT,DT,PRIVE,NONHYD,
      &  NPOIN2,NSCE,ISCE,KSCE,QSCE,USCE,VSCE,MAXSCE)
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    PREPARES SOURCE TERMS FOR DIFFUSION OF TRACERS.
-!
-!history  CDG/SOGREAH
-!+        **/06/2001
-!+
-!+   TRACER SOURCES
-!
-!history  J-M HERVOUET (LNHE)
-!+        29/08/2008
-!+        V5P6
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME
-!| DT             |-->| TIME STEP
-!| ISCE           |-->| NODE ADRESSES IN 2D MESH FOR SOURCES
-!| KSCE           |<->| NUMBER OF PLANE FOR SOURCES
-!| LT             |-->| ITERATION NUMBER
-!| MAXSCE         |-->| MAXIMUM NUMBER OF SOURCES
-!| NONHYD         |-->| LOGICAL FOR NON-HYDROSTATIC OPTION
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPOIN3         |-->| NUMBER OF POINTS IN THE MESH
-!| NSCE           |-->| NUMBER OF GIVEN POINTS FOR SOURCES
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| PRIVE          |-->| BLOCK OF ARRAYS FOR USER
-!| QSCE           |-->| WATER DISCHARGE OF SOURCES
-!| S0U            |<->| EXPLICIT SOURCE TERMS ON VELOCITIES U
-!| S0V            |<->| EXPLICIT SOURCE TERMS ON VELOCITIES V
-!| S0W            |<->| EXPLICIT SOURCE TERMS ON VELOCITIES W
-!| S1U            |<->| IMPLICIT SOURCE TERMS ON VELOCITIES U
-!| S1V            |<->| IMPLICIT SOURCE TERMS ON VELOCITIES V
-!| S1W            |<->| IMPLICIT SOURCE TERMS ON VELOCITIES W
-!| T3             |<->| WORK ARRAY: NOT USED
-!| UN3            |-->| COMPONENTS OF VELOCITY AT PREVIOUS TIME STEP
-!| USCE           |-->| VELOCITY FOR SOURCE
-!| VN3            |-->| COMPONENTS OF VELOCITY AT PREVIOUS TIME STEP
-!| VOLU           |-->| VOLUME AROUND POINTS AT TIME N+1
-!| VOLUN          |-->| VOLUME AROUND POINTS AT TIME N
-!| VSCE           |-->| VELOCITY FOR SOURCE
-!| WN3            |-->| COMPONENTS OF VELOCITY AT PREVIOUS TIME STEP
-!| WSN3           |-->| SIGMA-TRANSFORMED VERTICAL VELOCITY COMPONENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

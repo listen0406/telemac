@@ -1,27 +1,16 @@
-!                     ************************
-                      SUBROUTINE NOMVAR_KHIONE
-!                     ************************
-!
+!> @brief GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
+!!        FILES (IN TEXTE) AND FOR THE PREVIOUS COMPUTATION
+!!        RESULTS FILE (IN TEXTPR).
+!!        TEXTE AND TEXTPR ARE GENERALLY EQUAL EXCEPT IF THE
+!!        PREVIOUS COMPUTATION COMES FROM ANOTHER SOFTWARE.
+!!
+!! @param[in,out] TEXTE       SEE ABOVE
+!! @param[in,out] TEXTPR      SEE ABOVE
+!! @param[in,out] MNEMO       MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
+!! @param[in]     NADVAR      NUMBER OF VARIABLES FOR AUTOMATIC DIFFERENTIATION
+!! @param[in]     NAMES_ADVAR NAMES OF VARIABLES FOR AUTOMATIC DIFFERENTIATION
+      SUBROUTINE NOMVAR_KHIONE
      &(TEXTE,TEXTPR,MNEMO,NADVAR,NAMES_ADVAR)
-!
-!***********************************************************************
-! KHIONE
-!***********************************************************************
-!
-!brief    GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
-!+                FILES (IN TEXTE) AND FOR THE PREVIOUS COMPUTATION
-!+                RESULTS FILE (IN TEXTPR).
-!+
-!+                TEXTE AND TEXTPR ARE GENERALLY EQUAL EXCEPT IF THE
-!+                PREVIOUS COMPUTATION COMES FROM ANOTHER SOFTWARE.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~<
-!| MNEMO        |<--| MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
-!| NADVAR       |-->| NUMBER OF VARIABLES FOR AUTOMATIC DIFFERENTIATION
-!| NAMES_ADVAR  |-->| NAMES OF VARIABLES FOR AUTOMATIC DIFFERENTIATION
-!| TEXTE        |<--| SEE ABOVE
-!| TEXTPR       |<--| SEE ABOVE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_KHIONE, ONLY: NC_FRA, SALINITY, THERMAL_BUDGET,

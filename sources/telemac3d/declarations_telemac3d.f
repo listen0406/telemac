@@ -1,43 +1,5 @@
-!                   *****************************
-                    MODULE DECLARATIONS_TELEMAC3D
-!                   *****************************
-!
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    DECLARATION OF PRINCIPAL TELEMAC3D VARIABLES
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  G. ANTOINE (EDF LAB, LNHE)
-!+        19/09/2014
-!+        V7P0
-!+   Adding variables for mixed sediment
-!
-!history  A. JOLY (EDF LAB, LNHE)
-!+        27/08/2015
-!+        V7P1
-!+   Imposed flowrates on the bed.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        24/03/2016
-!+        V7P2
-!+   New keywords for distributive schemes. Adding Z at time t(n), as ZN
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief DECLARATION OF PRINCIPAL TELEMAC3D VARIABLES
+      MODULE DECLARATIONS_TELEMAC3D
 !
       USE BIEF_DEF
 !

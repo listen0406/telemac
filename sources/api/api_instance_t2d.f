@@ -1,7 +1,4 @@
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@brief Module handling all the instance function
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
+!> @brief Handling of all TELEMAC-2D instance subroutines
       MODULE API_INSTANCE_T2D
 !
       USE API_HANDLE_ERROR
@@ -168,15 +165,13 @@
 !
       CONTAINS
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Creates a telemac2d instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[out] ID Id of the new instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Creates a TELEMAC-2D instance
+      !!
+      !! @param[out]    ID   Id of the new instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE CREATE_INSTANCE_T2D(ID,IERR)
-      ! initialise instance for telemac2d
+      ! initialise instance for TELEMAC-2D
         INTEGER, INTENT(OUT) :: ID
         INTEGER, INTENT(OUT) :: IERR
 !
@@ -214,25 +209,23 @@
         ENDIF
         !
         INSTANCE_LIST_T2D(ID)%MYPOSITION = NO_POSITION
-!       Link with telemac2d variables
+!       Link with TELEMAC-2D variables
         CALL UPDATE_INSTANCE_T2D(ID,IERR)
 
       END SUBROUTINE CREATE_INSTANCE_T2D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Updates a telemac2d instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[out] ID Id of the new instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Updates a TELEMAC-2D instance
+      !!
+      !! @param[in]     ID   Id of the new instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE UPDATE_INSTANCE_T2D(ID,IERR)
-      ! initialise instance for telemac2d
+!
         INTEGER, INTENT(IN) :: ID
         INTEGER, INTENT(OUT) :: IERR
 !
         IERR = 0
-!       Link with telemac2d variables
+!       Link with TELEMAC-2D variables
         INSTANCE_LIST_T2D(ID)%HBOR   => HBOR
         INSTANCE_LIST_T2D(ID)%UBOR   =>  UBOR
         INSTANCE_LIST_T2D(ID)%VBOR   =>  VBOR
@@ -370,17 +363,14 @@
         INSTANCE_LIST_T2D(ID)%ALPHA => ALPHA
         INSTANCE_LIST_T2D(ID)%XKV0 => XKV0
         INSTANCE_LIST_T2D(ID)%KSPRATIO => KSPRATIO
-        ! <new_link>
-
+!
       END SUBROUTINE UPDATE_INSTANCE_T2D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Deletes a telemac2d instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Deletes a TELEMAC-2D instance
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE DELETE_INSTANCE_T2D(ID,IERR)
         INTEGER, INTENT(IN) :: ID
         INTEGER, INTENT(OUT) :: IERR
@@ -392,13 +382,11 @@
         USED_INSTANCE(ID) = .FALSE.
       END SUBROUTINE DELETE_INSTANCE_T2D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Check if the id is following convention
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Check if the id is following convention
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE CHECK_INSTANCE_T2D(ID,IERR)
         INTEGER, INTENT(IN) :: ID
         INTEGER, INTENT(OUT) :: IERR
@@ -417,12 +405,10 @@
         CALL UPDATE_INSTANCE_T2D(ID,IERR)
       END SUBROUTINE CHECK_INSTANCE_T2D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Returns the error message of the instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] MESS The error message
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Returns the error message of the instance
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    MESS The error message
       SUBROUTINE GET_INSTANCE_ERROR_T2D(ID,MESS)
         INTEGER, INTENT(IN) :: ID
         CHARACTER(LEN=200), INTENT(OUT) :: MESS

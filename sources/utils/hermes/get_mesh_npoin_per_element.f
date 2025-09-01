@@ -1,27 +1,12 @@
-!                   ***********************
-                    SUBROUTINE GET_MESH_NPOIN_PER_ELEMENT
-!                   ***********************
-!
+!> @brief Returns the number of point per element of type typ_elem
+!!
+!! @param[in]     FFORMAT  FORMAT OF THE FILE
+!! @param[in]     FID      FILE DESCRIPTOR
+!! @param[in]     TYP_ELEM TYPE OF THE ELEMENT
+!! @param[out]    NDP      THE NUMBER OF POINT PER ELEMENT
+!! @param[out]    IERR     0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_MESH_NPOIN_PER_ELEMENT
      &(FFORMAT,FID,TYP_ELEM,NDP,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the number of point per element of type typ_elem
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| TYP_ELEM       |-->| TYPE OF THE ELEMENT
-!| NDP            |<->| THE NUMBER OF POINT PER ELEMENT
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

@@ -1,19 +1,6 @@
-!                   *********************
-                    SUBROUTINE TWCCLOSEST
-!                   *********************
-!
-!***********************************************************************
-! ARTEMIS   V7P4                                     Nov 2017
-!***********************************************************************
-!
-!brief    IDENTIFIES ARTEMIS BOUNDARY NODE CLOSEST TO REFERENCE POINT
-!+               (ONLY REQUIRED FOR CALL TO ENTART, artemis.f line 489)
-!
-!history  N.DURAND (HRW)
-!+        Nov 2017
-!+        V7P4
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief IDENTIFIES ARTEMIS BOUNDARY NODE CLOSEST TO REFERENCE POINT
+!!        (ONLY REQUIRED FOR CALL TO ENTART, artemis.f line 489)
+      SUBROUTINE TWCCLOSEST
 !
       USE BIEF
       USE DECLARATIONS_ARTEMIS

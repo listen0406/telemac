@@ -1,34 +1,24 @@
-!                       *********************
-                        SUBROUTINE FV_BALANCE
-!                       *********************
-!
+!> @brief Computes mass balance and write state variables
+!!
+!! @param[in,out] MASSES    ADDED MASS BY SOURCE TERMS
+!! @param[in,out] MASS_RAIN MASS ADDED BY RAIN OR EVAPORATION
+!! @param[in]     YASMH     LOGICAL: TO TAKE INTO ACCOUNT SMH
+!! @param[in,out] SMH       SOURCE TERMS FOR CONTINUITY EQUATION
+!! @param[in,out] H         WATER DEPTH AT TIME N+1
+!! @param[in,out] QU        FLOW COMPONENTS AT TN THEN AT TN+1
+!! @param[in,out] QV        FLOW COMPONENTS AT TN THEN AT TN+1
+!! @param[in,out] FLUX      FLUX AT TIME N
+!! @param[in,out] FLUX_OLD  FLUX AT TIME N-1
+!! @param[in,out] W         WORKING TABLE (H,HU,HV)
+!! @param[in,out] HT        H*TRACER
+!! @param[in,out] U         X-VELOCITY COMPONENTS AT TIME N+1
+!! @param[in,out] V         Y-VELOCITY COMPONENTS AT TIME N+1
+!! @param[in,out] T         TRACER
+!! @param[in,out] FLUXT_OLD FLUX FOR TRACER AT TIME N-1
+!! @param[in,out] MASSOU    ADDED TRACER MASS BY SOURCE TERM
+      SUBROUTINE FV_BALANCE
      & (MASSES,MASS_RAIN,YASMH,SMH,H,QU,QV,FLUX,FLUX_OLD,
      &  W,HT,U,V,T,FLUXT_OLD,MASSOU)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!>@brief  Computes mass balance and write state variables
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  FLUX       FLUX AT TIME N
-!>@param  [in,out]  FLUX_OLD   FLUX AT TIME N-1
-!>@param  [in,out]  FLUXT_OLD  FLUX FOR TRACER AT TIME N-1
-!>@param  [in,out]  H          WATER DEPTH AT TIME N+1
-!>@param  [in,out]  MASS_RAIN  MASS ADDED BY RAIN OR EVAPORATION
-!>@param  [in,out]  MASSES     ADDED MASS BY SOURCE TERMS
-!>@param  [in,out]  MASSOU     ADDED TRACER MASS BY SOURCE TERM
-!>@param  [in,out]  T          TRACER
-!>@param  [in,out]  HT         H*TRACER
-!>@param  [in,out]  QU         FLOW COMPONENTS AT TN THEN AT TN+1
-!>@param  [in,out]  QV         FLOW COMPONENTS AT TN THEN AT TN+1
-!>@param  [in,out]  SMH        SOURCE TERMS FOR CONTINUITY EQUATION
-!>@param  [in,out]  U          X-VELOCITY COMPONENTS AT TIME N+1
-!>@param  [in,out]  V          Y-VELOCITY COMPONENTS AT TIME N+1
-!>@param  [in,out]  W          WORKING TABLE (H,HU,HV)
-!>@param  [in]      YASMH      LOGICAL: TO TAKE INTO ACCOUNT SMH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       USE BIEF

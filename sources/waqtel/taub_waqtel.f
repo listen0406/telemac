@@ -1,29 +1,13 @@
-!                   **********************
-                    SUBROUTINE TAUB_WAQTEL
-!                   **********************
-!
+!> @brief COMPUTES BED SHEAR STRESS FOR WAQTEL.
+!!
+!! @param[in]     CF      FRICTION COEFFICIENT
+!! @param[in]     DENSITY DENSITY
+!! @param[in,out] TAUB    BED SHEAR STRESS
+!! @param[in]     NPOIN   TOTAL NUMBER OF MESH NODES
+!! @param[in]     UN      U COMPONENT OF THE VELOCITY
+!! @param[in]     VN      V COMPONENT OF THE VELOCITY
+      SUBROUTINE TAUB_WAQTEL
      &(CF,DENSITY,TAUB,NPOIN,UN,VN)
-!
-!***********************************************************************
-! TELEMAC2D   V7P1
-!***********************************************************************
-!
-!brief    COMPUTES BED SHEAR STRESS FOR WAQTEL.
-!
-!
-!
-!history  R. ATA (EDF LAB, LNHE)
-!+        17/03/2016
-!+        V7P2
-!+    First version.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |-->| FRICTION COEFFICIENT
-!| DENSITY        |-->| DENSITY
-!| NPOIN          |-->| TOTAL NUMBER OF MESH NODES
-!| TAUB           |<--| BED SHEAR STRESS
-!| UN,VN          |-->| VELOCITY COMPONENTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

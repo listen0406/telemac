@@ -1,34 +1,25 @@
-!                   *******************
-                    SUBROUTINE RECEDING
-!                   *******************
-!
+!> @brief On tidal flats, forces small films of water to recede back
+!!        in deeper waters. The call to RECEDING is triggered by the
+!!        keyword THRESHOLD DEPTH FOR RECEDING PROCEDURE.
+!!
+!! @param[in,out] H        WATER DEPTH
+!! @param[in]     ZF       BOTTOM ELEVATION
+!! @param[in]     HREC     THRESHOLD VALUE OF DEPTH
+!! @param[in]     V2DPAR   INTEGRAL OF BASES, ASSEMBLED IN PARALLEL
+!! @param[in]     IKLE
+!! @param[in]     NPOIN    NUMBER OF POINTS OF DEPTH
+!! @param[in]     NELEM    NUMBER OF ELEMENTS
+!! @param[in]     NELMAX   MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] DELTAH
+!! @param[in,out] HITS
+!! @param[in,out] MESH
+!! @param[in,out] W1       WORK ARRAY FOR ELEMENTS IN A BIEF_OBJ STRUCTURE
+!! @param[in]     YAFLODEL
+!! @param[in,out] FLODEL
+!! @param[in]     DT       TIME STEP
+      SUBROUTINE RECEDING
      &(H,ZF,HREC,V2DPAR,IKLE,NPOIN,NELEM,NELMAX,DELTAH,HITS,
      & MESH,W1,YAFLODEL,FLODEL,DT)
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    On tidal flats, forces small films of water to recede back
-!+        in deeper waters. The call to RECEDING is triggered by the
-!+        keyword THRESHOLD DEPTH FOR RECEDING PROCEDURE.
-!
-!history  J-M HERVOUET (LNHE)
-!+        17/07/2012
-!+        V6P2
-!+  First version, adapted to tracer advection and parallelism.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME STEP
-!| H              |<--| WATER DEPTH
-!| HREC           |-->| THRESHOLD VALUE OF DEPTH
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS OF DEPTH
-!| V2DPAR         |-->| INTEGRAL OF BASES, ASSEMBLED IN PARALLEL
-!| W1             |<->| WORK ARRAY FOR ELEMENTS IN A BIEF_OBJ STRUCTURE
-!| ZF             |-->| BOTTOM ELEVATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

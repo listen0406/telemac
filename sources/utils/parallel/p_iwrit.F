@@ -1,44 +1,13 @@
-!                   ******************
-                    SUBROUTINE P_IWRIT
-!                   ******************
-!
+!> @brief EXCHANGES VALUES BETWEEN PROCESSORS.
+!!
+!! @param[in]     BUFFER DATA BUFFER TO SEND
+!! @param[in]     N      NUMBER OF ELEMENTS TO SEND
+!! @param[in]     BYTES  SIZE OF AN ELEMENT IN BYTES
+!! @param[in]     DEST   ID OF THE DESTINATION
+!! @param[in]     ITAG   MESSAGE TAG
+!! @param[in,out] IREQ   REQUEST NUMBER
+      SUBROUTINE P_IWRIT
      &(BUFFER,N,BYTES,DEST,ITAG,IREQ)
-!
-!***********************************************************************
-! PARALLEL   V8P0
-!***********************************************************************
-!
-!brief    EXCHANGES VALUES BETWEEN PROCESSORS.
-!
-!history  PASCAL VEZOLLES (IBM)
-!+        23/06/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BUFFER         |-->| ZONE TAMPON POUR LES DONNEES
-!|                |   | BUFFER / PUFFERFELD
-!| DEST           |-->| DESTINATION DES DONNEES
-!|                |   | TID OF THE DEST.  / KNOTEN-ID DES EMPFAENGERS
-!| IREQ           |<->| NUMERO DE REQUEST POUR MPI_ISEND
-!| ITAG           |-->| MESSAGE TAG
-!|  N             |-->| NOMBRE DE ELEMENTS A TRANSMETTRE
-!|                |   | NUMBER OF ELEMENTS / ANZAHL DER ELEMENTE
-!|  BYTES         |-->| NOMBRE DE BYTES A ELEMTENT
-!|                |   | SIZE OF ELEMENTS IN BYTES / GR"OSSE DER ELEMENTE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL

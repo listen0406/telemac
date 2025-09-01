@@ -1,49 +1,10 @@
-!                   ************************
-                    PROGRAM HOMERE_TELEMAC3D
-!                   ************************
-!
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    1) OPENS FILES, SETS POINTERS ACCORDING TO THE
-!+                   PARAMETERS IMPOSED IN THE STEERING FILE AND
-!+                   THE GIVEN GEOMETRY.
-!+
-!+            2) CALLS THE MAIN SUBROUTINE.
-!+
-!+            3) MEASURES CPU TIME.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/1999
-!+
-!+   FORTRAN95 VERSION
-!
-!history
-!+        10/04/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  R.ATA
-!+        21/01/2016
-!+        V7P2
-!+   coupling with waqtel
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief
+!!        1. OPENS FILES, SETS POINTERS ACCORDING TO THE
+!!           PARAMETERS IMPOSED IN THE STEERING FILE AND
+!!           THE GIVEN GEOMETRY.
+!!        2. CALLS THE MAIN SUBROUTINE.
+!!        3. MEASURES CPU TIME.
+      PROGRAM HOMERE_TELEMAC3D
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF

@@ -1,35 +1,6 @@
-!                   ********************
-                    SUBROUTINE CVSP_INIT
-!                   ********************
-!
-!***********************************************************************
-! GAIA   V8P1                                   16/05/2017
-!***********************************************************************
-!
-!>@brief   INITS A VERTICAL SORTING PROFILE BY USING HIRANO LAYERS
-!        OR USER CODING
-!
-!>@history UWE MERKEL
-!!        20/07/2011
-!!        V6P2
-!
-!>@history  P. A. TASSI (EDF R&D, LNHE)
-!!        12/03/2013
-!!        V6P3
-!!   Cleaning, cosmetic
-!
-!>@history U. MERKEL, R.KOPMANN (BAW)
-!!        21/07/2016
-!!        V6P3, V7P2
-!!   Integrating init_from_layers in this subroutine
-!
-!>@history R.KOPMANN (BAW)
-!!        19/02/2019
-!!        V7P2
-!!   Initial volume calculated with CVSP variables
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief INITS A VERTICAL SORTING PROFILE BY USING HIRANO LAYERS
+!!        OR USER CODING
+      SUBROUTINE CVSP_INIT
 !
       USE DECLARATIONS_GAIA
       USE CVSP_OUTPUTFILES, ONLY: CP

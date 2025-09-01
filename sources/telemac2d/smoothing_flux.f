@@ -1,56 +1,30 @@
-!                   *************************
-                    SUBROUTINE SMOOTHING_FLUX
-!                   *************************
-!
+!> @brief COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS.
+!!
+!! @verbatim
+!!                    /
+!!    VEC(I) = XMUL  /    PSI(I) * F -  VOLU2D(I)*F(I)  D(OMEGA)
+!!                  /OMEGA
+!!    PSI (I) IS A BASE OF TYPE TRIANGLE P1
+!!    F IS A DISCRETISATION VECTOR P0, P1 OR DISCONTINUOUS P1
+!!    VOLU2D IS THE INTEGRAL OF THE BASES
+!! @endverbatim
+!!
+!! @warning THE RESULT IS IN W IN NOT ASSEMBLED FORM
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     SF     BIEF_OBJ STRUCTURE OF F
+!! @param[in]     F      FUNCTION USED IN THE FORMULA
+!! @param[in]     SURFAC AREA OF ELEMENTS
+!! @param[in]     IKLE1  FIRST POINT IN TRIANGLE
+!! @param[in]     IKLE2  SECOND POINT IN TRIANGLE
+!! @param[in]     IKLE3  THIRD POINT IN TRIANGLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] W      RESULT IN NON ASSEMBLED FORM
+      SUBROUTINE SMOOTHING_FLUX
      &(XMUL,SF,F,SURFAC,IKLE1,IKLE2,IKLE3,NELEM,NELMAX,W)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS.
-!code
-!+                    /
-!+    VEC(I) = XMUL  /    PSI(I) * F -  VOLU2D(I)*F(I)  D(OMEGA)
-!+                  /OMEGA
-!+
-!+    PSI (I) IS A BASE OF TYPE TRIANGLE P1
-!+
-!+    F IS A DISCRETISATION VECTOR P0, P1 OR DISCONTINUOUS P1
-!+    VOLU2D IS THE INTEGRAL OF THE BASES
-!
-!warning  THE RESULT IS IN W IN NOT ASSEMBLED FORM
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/05/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE FORMULA
-!| IKLE1          |-->| FIRST POINT IN TRIANGLE
-!| IKLE2          |-->| SECOND POINT IN TRIANGLE
-!| IKLE3          |-->| THIRD POINT IN TRIANGLE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
-!| SURFAC         |-->| AREA OF ELEMENTS
-!| W              |<->| RESULT IN NON ASSEMBLED FORM
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

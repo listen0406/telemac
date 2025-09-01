@@ -1,60 +1,32 @@
-!                   **********************
-                    SUBROUTINE PARCOM2_SEG
-!                   **********************
-!
+!> @brief COMPLEMENTS A VECTOR OF SEGMENT AT THE INTERFACES
+!!        BETWEEN SUB-DOMAINS.
+!!        X CAN BE A BLOCK OF VECTORS. IN THIS CASE, ALL THE
+!!        VECTORS IN THE BLOCK ARE TREATED.
+!!
+!! @note IN 3D, THE FINITE VOLUME SEGMENTS IN PRISMS ARE
+!!       CONSIDERED HERE, I.E. HORIZONTAL FIRST : NSEG*NPLAN
+!!       THEN, VERTICAL : NPOIN2*(NPLAN-1).
+!!
+!! @warning IF THE VECTORS HAVE A SECOND DIMENSION, IT IS
+!!          IGNORED FOR THE TIME BEING
+!!
+!! @param[in,out] X1    VECTOR TO BE COMPLETED, SEE IAN
+!! @param[in,out] X2    VECTOR TO BE COMPLETED, SEE IAN
+!! @param[in,out] X3    VECTOR TO BE COMPLETED, SEE IAN
+!! @param[in]     NSEG  NUMBER OF 2D SEGMENTS
+!! @param[in]     NPLAN NUMBER OF PLANES
+!! @param[in]     ICOM  COMMUNICATION MODE
+!!                      = 1 : VALUE WITH MAXIMUM ABSOLUTE VALUE TAKEN
+!!                      = 2 : CONTRIBUTIONS ADDED
+!!                      = 3 : MAXIMUM CONTRIBUTION RETAINED
+!!                      = 4 : MINIMUM CONTRIBUTION RETAINED
+!! @param[in]     IAN   NUMBER OF VECTORS TO BE TREATED (X1, X2, X3)
+!! @param[in,out] MESH  MESH STRUCTURE
+!! @param[in]     OPT   1 : HORIZONTAL AND VERTICAL SEGMENTS ONLY
+!!                      2 : ALL SEGMENTS
+!! @param[in]     IELM  TYPE OF ELEMENT (11: LINEAR TRIANGLE, ETC.)
+      SUBROUTINE PARCOM2_SEG
      &( X1 , X2 , X3 , NSEG , NPLAN , ICOM , IAN , MESH , OPT , IELM )
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPLEMENTS A VECTOR OF SEGMENT AT THE INTERFACES
-!+                BETWEEN SUB-DOMAINS.
-!+
-!+            X CAN BE A BLOCK OF VECTORS. IN THIS CASE, ALL THE
-!+                VECTORS IN THE BLOCK ARE TREATED.
-!
-!note     IN 3D, THE FINITE VOLUME SEGMENTS IN PRISMS ARE
-!+         CONSIDERED HERE, I.E. HORIZONTAL FIRST : NSEG*NPLAN
-!+         THEN, VERTICAL : NPOIN2*(NPLAN-1).
-!
-!warning  IF THE VECTORS HAVE A SECOND DIMENSION, IT IS
-!+            IGNORED FOR THE TIME BEING
-!
-!history  J-M HERVOUET (LNHE)
-!+        19/10/09
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IAN            |-->| NUMBER OF VECTORS TO BE TREATED (X1, X2, X3)
-!| ICOM           |-->| COMMUNICATION MODE
-!|                |   | = 1 : VALUE WITH MAXIMUM ABSOLUTE VALUE TAKEN
-!|                |   | = 2 : CONTRIBUTIONS ADDED
-!|                |   | = 3 : MAXIMUM CONTRIBUTION RETAINED
-!|                |   | = 4 : MINIMUM CONTRIBUTION RETAINED
-!| IELM           |-->| TYPE OF ELEMENT (11: LINEAR TRIANGLE, ETC.)
-!| MESH           |-->| MESH STRUCTURE
-!| NPLAN          |-->| NUMBER OF PLANES
-!| NSEG           |-->| NUMBER OF 2D SEGMENTS
-!| OPT            |-->| 1 : HORIZONTAL AND VERTICAL SEGMENTS ONLY
-!|                |   | 2 : ALL SEGMENTS
-!| X1             |<->| VECTOR TO BE COMPLETED, SEE IAN
-!| X2             |<->| VECTOR TO BE COMPLETED, SEE IAN
-!| X3             |<->| VECTOR TO BE COMPLETED, SEE IAN
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_PARCOM2_SEG => PARCOM2_SEG
 !

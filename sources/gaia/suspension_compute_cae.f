@@ -1,37 +1,29 @@
-!               *********************************
-                SUBROUTINE SUSPENSION_COMPUTE_CAE
-!               *********************************
-!
+!> @brief Computes equilibrium concentration
+!!
+!! @param[in]     TAUP       Skin friction
+!! @param[in]     HN         Water depth
+!! @param[in]     DCLA
+!! @param[in]     NPOIN      Number of points
+!! @param[in]     CHARR      Logical, if bedload or not
+!! @param[in]     XMVE       Fluid density
+!! @param[in]     XMVS       Sediment density
+!! @param[in]     VCE        Water viscosity
+!! @param[in]     GRAV       Acceleration of gravity
+!! @param[in]     ZERO       Zero
+!! @param[in]     ZREF       Reference elevation
+!! @param[in]     AC         Critical shields parameter
+!! @param[in,out] CSTAEQ     Equilibrium concentration
+!! @param[in]     QSC        Bed load transport rate
+!! @param[in]     ICQ        Reference concentration formula
+!! @param[in]     U2D
+!! @param[in]     V2D
+!! @param[in]     CSRATIO    Equilibrium concentration for soulby-van rijn eq.
+!! @param[in]     DEBUG      Flag for debugging
+!! @param[in,out] RATIO_TOCE Ratio between critical shear stress of pure
+!!                           sediment and mixed sediment in the same layer
+      SUBROUTINE SUSPENSION_COMPUTE_CAE
      &(TAUP,HN,DCLA,NPOIN,CHARR,XMVE,XMVS,VCE,GRAV,
      & ZERO,ZREF,AC,CSTAEQ,QSC,ICQ,U2D,V2D,CSRATIO,DEBUG,RATIO_TOCE)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes equilibrium concentration
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     AC         Critical shields parameter
-!>@param[in]     ACLADM     Mean diameter of active layer
-!>@param[in]     CHARR      Logical, if bedload or not
-!>@param[in,out] CSTAEQ     Equilibrium concentration
-!>@param[in]     CSRATIO    Equilibrium concentration for soulby-van rijn eq.
-!>@param[in]     DEBUG      Flag for debugging
-!>@param[in]     GRAV       Acceleration of gravity
-!>@param[in]     HN         Water depth
-!>@param[in]     ICQ        Reference concentration formula
-!>@param[in]     NPOIN      Number of points
-!>@param[in]     QSC        Bed load transport rate
-!>@param[in,out] RATIO_TOCE Ratio between critical shear stress of pure
-!!                          sediment and mixed sediment in the same layer
-!>@param[in]     TAUP       Skin friction
-!>@param[in]     VCE        Water viscosity
-!>@param[in]     XMVE       Fluid density
-!>@param[in]     XMVS       Sediment density
-!>@param[in]     ZERO       Zero
-!>@param[in]     ZREF       Reference elevation
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA, EX_SUSPENSION_COMPUTE_CAE =>
      &       SUSPENSION_COMPUTE_CAE
@@ -67,7 +59,7 @@
       ELSEIF(ICQ.EQ.2) THEN
         IF(DEBUG > 0) WRITE(LU,*) 'SUSPENSION_BIJKER'
             IF(NOMBLAY.GE.1)THEN
-!>@to do
+!
             WRITE(LU,*)'QSC IS COMING FROM FIRST LAYER OF BEDLOAD PART
      &                    IN THE CASE OF MULTILAYER OR ACTIVE LAYER,
      &                    QSC HAVE BEEN TO BE

@@ -1,17 +1,9 @@
-!
-!  INTERFACES OF TOMAWAC SUBROUTINES
-!
+!> @brief Interface module for TOMAWAC subroutines
       MODULE INTERFACE_TOMAWAC
 !
 !=======================================================================
 !
-!     DEFINITION OF STRUCTURES
-!
       USE BIEF_DEF
-!
-!-----------------------------------------------------------------------
-!
-!     DEFINITION OF INTERFACES
 !
 !-----------------------------------------------------------------------
 !

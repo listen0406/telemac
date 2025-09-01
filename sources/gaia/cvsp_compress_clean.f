@@ -1,29 +1,9 @@
-!                   ******************************
-                    SUBROUTINE CVSP_COMPRESS_CLEAN
-!                   ******************************
-!
-     &(J)
-!
-!***********************************************************************
-! GAIA   V8P1                                   14/03/2013
-!***********************************************************************
-!
-!>@brief    CLEAN A VERTICAL SORTING PROFILE IN POINT J AFTER REMOVING FRACTIONS
+!> @brief CLEAN A VERTICAL SORTING PROFILE IN POINT J AFTER REMOVING FRACTIONS
 !!        ELEMINATES EMPTY LAYERS
-!
-!
-!>@history UWE MERKEL
-!!        02/02/2012
-!!        V6P2
-!
-!>@history  P. A. TASSI (EDF R&D, LNHE)
-!!        12/03/2013
-!!        V6P3
-!!   Cleaning, cosmetic
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] J Index of a point in mesh
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!
+!! @param[in]     J Index of a point in mesh
+      SUBROUTINE CVSP_COMPRESS_CLEAN
+     &(J)
 !
       USE INTERFACE_GAIA_BEDLOAD, EX => CVSP_COMPRESS_CLEAN
       USE DECLARATIONS_GAIA

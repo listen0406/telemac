@@ -1,6 +1,4 @@
-!                       ***********************
-                        PROGRAM HOMERE_DAMOCLES
-!                       ***********************
+      PROGRAM HOMERE_DAMOCLES
       USE DICO_DATA
       USE UTILS_LATEX
       USE UTILS_CATA

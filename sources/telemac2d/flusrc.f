@@ -1,48 +1,21 @@
-!                   *****************
-                    SUBROUTINE FLUSRC
-!                   *****************
-!
-     &(IEL1,IEL2,ISEGIN,VNOIN,W,HDZ1,HDZ2,HDXZ1,HDYZ1,HDXZ2,HDYZ2,EPS)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!>@brief    COMPUTES FLUXES DUE TO NON CENTERED SOURCES TERMS.
-!
-!>@history  N.GOUTAL
-!!        19/08/1994
-!!        V5P2
+!> @brief COMPUTES FLUXES DUE TO NON CENTERED SOURCES TERMS.
 !!
-!
-!>@history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!!        13/07/2010
-!!        V6P0
-!!   Translation of French comments within the FORTRAN sources into
-!!   English comments
-!
-!>@history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!!        21/08/2010
-!!        V6P0
-!!   Creation of DOXYGEN tags for automated documentation and
-!!   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      EPS      TOLERANCE
-!>@param  [in,out]  HDZ1     SOURCE FLUXES
-!>@param  [in,out]  HDZ2     SOURCE FLUXES
-!>@param  [in,out]  HDXZ1    SOURCE FLUXES
-!>@param  [in,out]  HDYZ1    SOURCE FLUXES
-!>@param  [in,out]  HDXZ2    SOURCE FLUXES
-!>@param  [in,out]  HDYZ2    SOURCE FLUXES
-!>@param  [in]      IEL1     FIRST ELEMENT NUMBER
-!>@param  [in]      IEL2     SECOND ELEMENT NUMBER
-!>@param  [in]      ISEGIN   SEGMENT NUMBER
-!>@param  [in]      VNOIN    NORMAL VECTOR TO THE INTERFACE
-!!                           (2 FIRST COMPONENTS) AND
-!!                           LENGTH OF THE SEGMENT (3RD COMPONENT)
-!>@param  [in]      W        CONSERVATIVE VARIABLE OF THE PROBLEM AT TIME TN
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!! @param[in]     IEL1   FIRST ELEMENT NUMBER
+!! @param[in]     IEL2   SECOND ELEMENT NUMBER
+!! @param[in]     ISEGIN SEGMENT NUMBER
+!! @param[in]     VNOIN  NORMAL VECTOR TO THE INTERFACE
+!!                       (2 FIRST COMPONENTS) AND
+!!                       LENGTH OF THE SEGMENT (3RD COMPONENT)
+!! @param[in]     W      CONSERVATIVE VARIABLE OF THE PROBLEM AT TIME TN
+!! @param[in,out] HDZ1   SOURCE FLUXES
+!! @param[in,out] HDZ2   SOURCE FLUXES
+!! @param[in,out] HDXZ1  SOURCE FLUXES
+!! @param[in,out] HDYZ1  SOURCE FLUXES
+!! @param[in,out] HDXZ2  SOURCE FLUXES
+!! @param[in,out] HDYZ2  SOURCE FLUXES
+!! @param[in]     EPS    TOLERANCE
+      SUBROUTINE FLUSRC
+     &(IEL1,IEL2,ISEGIN,VNOIN,W,HDZ1,HDZ2,HDXZ1,HDYZ1,HDXZ2,HDYZ2,EPS)
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NSEG,GRAV,ZF,X,Y
@@ -363,7 +336,7 @@
       HDXZ2=HDXZ2*A2/CT2
       HDYZ2=HDYZ2*A2/CT2
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
 !
       RETURN

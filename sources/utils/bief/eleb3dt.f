@@ -1,92 +1,45 @@
-!                   ******************
-                    SUBROUTINE ELEB3DT
-!                   ******************
-!
+!> @brief CASE OF PRISMS SPLIT IN TETRAHEDRONS. BUILDS THE 3D MESH.
+!!
+!! @details
+!! INPUT: 3D MESH ARRAYS FILLED BY A PRELIMINARY CALL
+!! TO ELEBD.  
+!! OUTPUT: ARRAYS COMPLETE IN 3D.
+!!
+!! @param[in,out] IKLE3    CONNECTIVITY TABLE IN 3D, FOR TETRAHEDRONS
+!!                         HERE DECLARED AS IKLE3(NELEM2,3,NETAGE,4)
+!!                         3 IS THE NUMBER OF TETRAHEDRONS PER PRISM
+!!                         (TETRAHEDRONS ARE NUMBERED ACCORDINGLY)
+!!                         4 IS THE NUMBER OF POINTS IN A TETRAHEDRA.
+!! @param[in,out] NBOR     GLOBAL NUMBER OF BOUNDARY POINTS IN 2D
+!! @param[in,out] NELBOR   FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
+!!                         ELEMENT (FROM MESH3D).
+!! @param[in]     NELBOR2D FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
+!!                         ELEMENT (FROM MESH2D).
+!! @param[in,out] IKLBOR   CONNECTIVITY TABLE FOR BOUNDARY ELEMENTS
+!!                         HERE DECLARED AS IKLBOR(NELEBX,3)
+!!                         BUT FILLED AS IKLBOR(NELEB2D,2,NETAGE,3)
+!!                         2 IS THE NUMBER OF TETRAHEDRONS FORMING A
+!!                         VERTICAL RECTANGLE IN THE BORDER.
+!!                         3 IS THE NUMBER OF POINTS IN EVERY TRIANGLE
+!!                         FORMING THIS RECTANGLE
+!! @param[in,out] NELEB    NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     NELEBX   MAXIMUM NUMBER OF BOUNDARY ELEMENTS
+!!                         USED AS FIRST DIMENSION OF IKLBOR
+!! @param[in,out] NULONE   GOES WITH ARRAY NELBOR. NELBOR GIVES THE
+!!                         ADJACENT ELEMENT, NULONE GIVES THE LOCAL
+!!                         NUMBER OF THE FIRST NODE OF THE BOUNDARY EDGE
+!!                         I.E. 1, 2 OR 3 FOR TRIANGLES.
+!! @param[in]     NELEM2   NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NPOIN2   NUMBER OF POINTS IN 2D
+!! @param[in]     NPLAN    NUMBER OF PLANES
+!! @param[in,out] NETAGE   NUMBER OF PLANES - 1
+!! @param[in]     NPTFR    NUMBER OF BOUNDARY POINTS
+!! @param[in]     IKLBOR2D CONNECTIVITY TABLE FOR BOUNDARY ELEMENTS IN 2D
+!! @param[in]     NELEB2D  NUMBER OF BOUNDARY ELEMENTS OF 2D MESH
+!! @param[in]     NELEBX2D MAXIMUM NUMBER OF BOUNDARY ELEMENTS IN 2D MESH
+      SUBROUTINE ELEB3DT
      &(IKLE3,NBOR,NELBOR,NELBOR2D,IKLBOR,NELEB,NELEBX,NULONE,
      & NELEM2,NPOIN2,NPLAN,NETAGE,NPTFR,IKLBOR2D,NELEB2D,NELEBX2D)
-!
-!***********************************************************************
-! BIEF   V7P0                                   19/03/2014
-!***********************************************************************
-!
-!brief    CASE OF PRISMS SPLIT IN TETRAHEDRONS.
-!+                BUILDS THE 3D MESH.
-!+
-!+            INPUT: 3D MESH ARRAYS FILLED BY A PRELIMINARY CALL
-!+                       TO ELEBD.
-!+
-!+            OUTPUT: ARRAYS COMPLETE IN 3D.
-!
-!history  J-M HERVOUET(LNH)
-!+        23/08/99
-!+        V5P3
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET(LNHE)
-!+        12/08/2011
-!+        V6P2
-!+   Arguments NELEB and NELEBX added.
-!
-!history  J-M HERVOUET(EDF LAB, LNHE)
-!+        27/01/2014
-!+        V7P0
-!+   In parallel, boundary elements that correspond to another subdomain
-!+   are given a IKLBOR that reduces the element to a point.
-!+   The previous version had IKLBOR = 0 which causes a crash when
-!+   checking bounds.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        19/03/2014
-!+        V7P0
-!+   Boundary segments have now their own numbering, independent of
-!+   boundary points numbering.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLBOR         |<--| CONNECTIVITY TABLE FOR BOUNDARY ELEMENTS
-!|                |   | HERE DECLARED AS IKLBOR(NELEBX,3)
-!|                |   | BUT FILLED AS IKLBOR(NELEB2D,2,NETAGE,3)
-!|                |   | 2 IS THE NUMBER OF TETRAHEDRONS FORMING A
-!|                |   | VERTICAL RECTANGLE IN THE BORDER.
-!|                |   | 3 IS THE NUMBER OF POINTS IN EVERY TRIANGLE
-!|                |   | FORMING THIS RECTANGLE
-!| IKLBOR2D       |<--| CONNECTIVITY TABLE FOR BOUNDARY ELEMENTS IN 2D
-!| IKLE3          |<--| CONNECTIVITY TABLE IN 3D, FOR TETRAHEDRONS
-!|                |   | HERE DECLARED AS IKLE3(NELEM2,3,NETAGE,4)
-!|                |   | 3 IS THE NUMBER OF TETRAHEDRONS PER PRISM
-!|                |   | (TETRAHEDRONS ARE NUMBERED ACCORDINGLY)
-!|                |   | 4 IS THE NUMBER OF POINTS IN A TETRAHEDRA.
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS IN 2D
-!| NELBOR         |-->| FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
-!|                |   | ELEMENT (FROM MESH3D).
-!| NELBOR2D       |-->| FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
-!|                |   | ELEMENT (FROM MESH2D).
-!| NELEB          |-->| NUMBER OF BOUNDARY ELEMENTS
-!| NELEB2D        |-->| NUMBER OF BOUNDARY ELEMENTS OF 2D MESH
-!| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY ELEMENTS
-!|                |   | USED AS FIRST DIMENSION OF IKLBOR
-!| NELEBX2D       |-->| MAXIMUM NUMBER OF BOUNDARY ELEMENTS IN 2D MESH
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
-!| NETAGE         |-->| NUMBER OF PLANES - 1
-!| NPLAN          |-->| NUMBER OF PLANES
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NULONE         |-->| GOES WITH ARRAY NELBOR. NELBOR GIVES THE
-!|                |   | ADJACENT ELEMENT, NULONE GIVES THE LOCAL
-!|                |   | NUMBER OF THE FIRST NODE OF THE BOUNDARY EDGE
-!|                |   | I.E. 1, 2 OR 3 FOR TRIANGLES.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_ELEB3DT => ELEB3DT
 !

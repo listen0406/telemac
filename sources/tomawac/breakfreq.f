@@ -1,27 +1,13 @@
-!                   *************************
-                    SUBROUTINE BREAKFREQ
-!                   *************************
-!
+!> @brief frequency for wave breaking processes
+!!
+!! @param[in,out] F      DIRECTIONAL SPECTRUM
+!! @param[in,out] NF     NUMBER OF FREQUENCIES
+!! @param[in,out] NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] TAUX3  WORK TABLE
+      SUBROUTINE BREAKFREQ
      & (F   ,  NF   , NDIRE, NPOIN2, TAUX3)
 !
-!***********************************************************************
-! TOMAWAC   V7P3
-!***********************************************************************
-!
-!brief    frequency for wave breaking processes
-!
-!history  alexander breugem
-!+        11/10/20
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TAUX3          |<->| WORK TABLE
-!| F              |<->| DIRECTIONAL SPECTRUM
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| DT             |-->| TIME STEP
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
       USE INTERFACE_TOMAWAC, EX_BREAKFREQ => BREAKFREQ
 !
       USE DECLARATIONS_TELEMAC

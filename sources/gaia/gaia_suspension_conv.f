@@ -1,23 +1,14 @@
-!                   ********************************
-                    SUBROUTINE GAIA_SUSPENSION_CONV
-!                   ********************************
+!> @brief Takes into account the vertical profile of concentrations and
+!!        velocities
+!!
+!! @param[in]     UCONV_TEL X velocity field of TELEMAC
+!! @param[in]     VCONV_TEL Y velocity field of TELEMAC
+!! @param[in]     ICONVF    Advection scheme
+!! @param[in]     SOLSYS    Option for the advection (see cvdftr)
+!! @param[in]     J         Number of the layer considered
+!! @param[in]     FLBOR_W   Water flux on boundary
+      SUBROUTINE GAIA_SUSPENSION_CONV
      &(UCONV_TEL,VCONV_TEL,ICONVF,SOLSYS,J,FLBOR_W)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Takes into account the vertical profile of concentrations and
-!        velocities
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param [in]     UCONV_TEL   X velocity field of TELEMAC
-!>@param [in]     VCONV_TEL   Y velocity field of TELEMAC
-!>@param [in]     ICONVF      Advection scheme
-!>@param [in]     SOLSYS      Option for the advection (see cvdftr)
-!>@param [in]     J           Number of the layer considered
-!>@param [in]     FLBOR_W     Water flux on boundary
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_GAIA

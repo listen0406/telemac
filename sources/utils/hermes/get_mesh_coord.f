@@ -1,29 +1,14 @@
-!                   *************************
-                    SUBROUTINE GET_MESH_COORD
-!                   *************************
-!
+!> @brief Returns the coordinates for the given dimension
+!!
+!! @param[in]     FFORMAT FORMAT OF THE FILE
+!! @param[in]     FID     FILE DESCRIPTOR
+!! @param[in]     JDIM    DIMENSION NUMBER
+!! @param[in]     NDIM    NUMBER OF DIMENSION OF THE MESH
+!! @param[in]     NPOIN   TOTAL NUMBER OF NODES
+!! @param[in,out] COORD   LOCAL TO GLOBAL NUMBERING ARRAY
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_MESH_COORD
      &(FFORMAT,FID,JDIM,NDIM,NPOIN,COORD,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the coordinates for the given dimension
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| JDIM           |-->| DIMENSION NUMBER
-!| NDIM           |-->| NUMBER OF DIMENSION OF THE MESH
-!| NPOIN          |-->| TOTAL NUMBER OF NODES
-!| COORD          |<->| LOCAL TO GLOBAL NUMBERING ARRAY
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

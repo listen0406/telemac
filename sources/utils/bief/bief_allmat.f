@@ -1,53 +1,16 @@
-!                   **********************
-                    SUBROUTINE BIEF_ALLMAT
-!                   **********************
-!
+!> @brief ALLOCATES MEMORY FOR A REAL MATRIX STRUCTURE.
+!!
+!! @param[in,out] MAT    THE MATRIX TO BE ALLOCATED
+!! @param[in]     NOM    FORTRAN NAME OF MATRIX
+!! @param[in]     IELM1  TYPE OF ELEMENT PER LINE
+!! @param[in]     IELM2  TYPE OF ELEMENT PER COLUMN
+!! @param[in]     CFG    INFORMATION ON STORAGE OF MATRIX
+!!                       CFG(1): STORAGE   CFG(2): MATRIX-VECTOR PRODUCT
+!! @param[in]     TYPDIA TYPE OF DIAGONAL ('Q', 'I' OU '0')
+!! @param[in]     TYPEXT TYPE OF OFF-DIAGONAL TERMS :'Q','S' OU '0'
+!! @param[in]     MESH   MESH STRUCTURE
+      SUBROUTINE BIEF_ALLMAT
      &( MAT , NOM , IELM1 , IELM2 , CFG , TYPDIA , TYPEXT , MESH )
-!
-!***********************************************************************
-! BIEF   V7P3
-!***********************************************************************
-!
-!brief    ALLOCATES MEMORY FOR A REAL MATRIX STRUCTURE.
-!
-!history  J-M HERVOUET (LNH)
-!+        01/03/95
-!+        V5P1
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (jubilado)
-!+        04/11/2016
-!+        V7P3
-!+   Allowing several successive allocations of the same BIEF_OBJ.
-!
-!history  J-M HERVOUET (jubilado)
-!+        08/09/2017
-!+        V7P3
-!+   Optional argument REFINE removed.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CFG            |-->| INFORMATION ON STORAGE OF MATRIX
-!|                |   | CFG(1): STORAGE   CFG(2): MATRIX-VECTOR PRODUCT
-!| IELM1          |-->| TYPE OF ELEMENT PER LINE
-!| IELM2          |-->| TYPE OF ELEMENT PER COLUMN
-!| MAT            |<->| THE MATRIX TO BE ALLOCATED
-!| MESH           |-->| MESH STRUCTURE
-!| NOM            |-->| FORTRAN NAME OF MATRIX
-!| TYPDIA         |-->| TYPE OF DIAGONAL ('Q', 'I' OU '0')
-!| TYPEXT         |-->| TYPE OF OFF-DIAGONAL TERMS :'Q','S' OU '0'
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_BIEF_ALLMAT => BIEF_ALLMAT
 !

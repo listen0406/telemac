@@ -1,24 +1,9 @@
-!                   *************************
-                    SUBROUTINE BIEF_DEALLSPEC
-!                   *************************
-!
+!> @brief DEALLOCATES MEMORY FOR A SPECTRAL DATA STRUCTURE : SPEC.
+!!
+!! @param[in,out] SPEC STRUCTURE TO BE DEALLOCATED
+!! @param[out]    NSPE NUMBER OF TOMAWAC SPECTRA IN FILE
+      SUBROUTINE BIEF_DEALLSPEC
      &(SPEC,NSPE)
-!
-!***********************************************************************
-! BIEF   V8P0
-!***********************************************************************
-!
-!brief    DEALLOCATES MEMORY FOR A SPECTRAL DATA STRUCTURE : SPEC.
-!
-!history  N.DURAND (HRW)
-!+        14/01/19
-!+
-!+   Original
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| SPEC           |<->| STRUCTURE TO BE DEALLOCATED
-!| NSPE           |<--| NUMBER OF TOMAWAC SPECTRA IN FILE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       IMPLICIT NONE

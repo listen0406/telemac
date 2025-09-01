@@ -1,18 +1,8 @@
-!                   ****************************
-                    SUBROUTINE GET_ERROR_MESSAGE
-!                   ****************************
-!
+!> @brief Returns the error message from declarations_special
+!!
+!! @param[out]    MESSAGE The error message
+      SUBROUTINE GET_ERROR_MESSAGE
      &(MESSAGE)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the error message from declarations_special
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MESSAGE        |-->| The error message
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL, ONLY : ERROR_MESSAGE
       IMPLICIT NONE

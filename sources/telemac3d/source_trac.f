@@ -1,57 +1,7 @@
-!                   **********************
-                    SUBROUTINE SOURCE_TRAC
-!                   **********************
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    PREPARES SOURCE TERMS FOR DIFFUSION OF TRACERS.
-!
-!history  CDG/SOGREAH
-!+        **/06/2001
-!+
-!+   TRACER SOURCES
-!
-!history  J-M HERVOUET (LNHE)
-!+        21/10/2004
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  A. GINEAU, N. DURAND, N. LORRAIN, C.-T. PHAM (LNHE)
-!+        09/07/2014
-!+        V7P0
-!+   Adding an example of the penetration of the solar radiation
-!+   for exchange with atmosphere
-!
-!history  A. LEROY (LNHE)
-!+        25/11/2015
-!+        V7P1
-!+   Remove the call to INTERPMETEO: all the meteo variables are now
-!+   read in meteo.f and stored in variables of waqtel
-!+
-!
-!history  S.E.BOURBAN (EDF R&D) AND M.S.TURNBULL (HRW)
-!+        20/06/2021
-!+        V9P1
-!+   Simplification of the use of OBSTACLES in TELEMAC
-!+   See MODULE OBSTACLE for more information.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LT             |-->| ITERATION NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief PREPARES SOURCE TERMS FOR DIFFUSION OF TRACERS.
+!!
+!! @param[in]     LT ITERATION NUMBER
+      SUBROUTINE SOURCE_TRAC
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC,ONLY : COUPLING

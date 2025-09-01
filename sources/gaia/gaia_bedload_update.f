@@ -1,15 +1,6 @@
-!                   ******************************
-                    SUBROUTINE GAIA_BEDLOAD_UPDATE
-!                   ******************************
+!> @brief Reconstitude the bedload and/or suspension data
+      SUBROUTINE GAIA_BEDLOAD_UPDATE
 !
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Reconstitude the bedload and/or suspension data
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE INTERFACE_GAIA
       USE BIEF
       USE DECLARATIONS_TELEMAC

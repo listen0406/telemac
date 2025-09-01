@@ -1,23 +1,14 @@
-!                 *****************
-                  SUBROUTINE CALCUW
-!                 *****************
-!
+!> @brief Computes the wave orbital velocity.
+!!
+!! @param[in,out] UW         Orbital velocity (regular wave)
+!! @param[in]     H          Water depth
+!! @param[in]     HW         Wave depth
+!! @param[in]     TW         Wave period
+!! @param[in]     GRAV       Acceleration of gravity
+!! @param[in]     NPOIN      Number of points
+!! @param[in]     TYPE_HOULE
+      SUBROUTINE CALCUW
      & ( UW, H, HW, TW, GRAV ,NPOIN, TYPE_HOULE)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes the wave orbital velocity.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     GRAV  Acceleration of gravity
-!>@param[in]     H     Water depth
-!>@param[in]     HW    Wave depth
-!>@param[in]     NPOIN Number of points
-!>@param[in]     TW    Wave period
-!>@param[in,out] UW    Orbital velocity (regular wave)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
 !

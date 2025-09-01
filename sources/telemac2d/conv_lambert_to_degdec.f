@@ -1,40 +1,15 @@
-!                       *********************************
-                        SUBROUTINE CONV_LAMBERT_TO_DEGDEC
-!                       *********************************
-!
+!> @brief CONVERSION OF COORDINATES METRIC LAMBERT
+!!        INTO LATITUDES, LONGITUDES (DECIMAL DEGREES)
+!!
+!! @param[in]     NTAB      NUMBER OF COORDINATES
+!! @param[in]     XTAB      METRIC COORDINATES (LAMBERT)
+!! @param[in]     YTAB      METRIC COORDINATES (LAMBERT)
+!! @param[out]    LAMBDATAB LONGITUDE
+!! @param[out]    PHITAB    LATITUDE
+!! @param[in]     NUMZONE   NUMBER OF LAMBERT ZONE
+!! @param[in]     NL93      CONVERSION GRID FOR LAMBERT 93
+      SUBROUTINE CONV_LAMBERT_TO_DEGDEC
      &(NTAB,XTAB,YTAB,LAMBDATAB,PHITAB,NUMZONE,NL93)
-!
-!***********************************************************************
-! TELEMAC2D   V7P3
-!***********************************************************************
-!
-!brief    CONVERSION OF COORDINATES METRIC LAMBERT
-!+        INTO LATITUDES, LONGITUDES (DECIMAL DEGREES)
-!
-!history  C-T PHAM (LNHE)
-!+        25/06/2010
-!+        V6P1
-!+
-!
-!history  U.H.Merkel
-!+        18/07/2012
-!+        V6P2
-!+  NAG doesn't like EPSILON -> renamed to CHOUIA
-!
-!history  C-T PHAM (LNHE)
-!+        03/10/2016
-!+        V7P3
-!+  Adding of Lambert93
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LAMBDATAB      |<--| LONGITUDE
-!| NL93           |-->| CONVERSION GRID FOR LAMBERT 93
-!| NTAB           |-->| NUMBER OF COORDINATES
-!| NUMZONE        |-->| NUMBER OF LAMBERT ZONE
-!| PHITAB         |<--| LATITUDE
-!| XTAB           |-->| METRIC COORDINATES (LAMBERT)
-!| YTAB           |-->| METRIC COORDINATES (LAMBERT)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_CONV_LAMBERT_TO_DEGDEC
      &                         => CONV_LAMBERT_TO_DEGDEC

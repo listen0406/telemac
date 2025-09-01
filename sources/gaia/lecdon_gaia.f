@@ -1,24 +1,14 @@
-!                   **********************
-                    SUBROUTINE LECDON_GAIA
-!                   **********************
-!
+!> @brief Reads the steering file of GAIA through a call to damocles.
+!!
+!! @param[in,out] MOTCAR    Values of key-words of type character
+!! @param[in,out] FILE_DESC Stores strings 'submit' of dictionary
+!! @param[in]     PATH      Full path to code dictionary
+!! @param[in]     NCAR      Number of letters in string path
+!! @param[in]     CODE      Name of the code calling lecdon
+!! @param[in]     CAS_FILE  Name of steering file (api)
+!! @param[in]     DICO_FILE Name of dictionary file (api)
+      SUBROUTINE LECDON_GAIA
      &(MOTCAR,FILE_DESC,PATH,NCAR,CODE,CAS_FILE,DICO_FILE)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Reads the steering file of GAIA through a call to damocles.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] MOTCAR     Values of key-words of type character
-!>@param[in,out] FILE_DESC  Stores strings 'submit' of dictionary
-!>@param[in]     PATH       Full path to code dictionary
-!>@param[in]     NCAR       Number of letters in string path
-!>@param[in]     CODE       Name of the code calling lecdon
-!>@param[in]     CAS_FILE   Name of steering file (api)
-!>@param[in]     DICO_FILE  Name of dictionary file (api)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC

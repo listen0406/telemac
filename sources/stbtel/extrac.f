@@ -1,25 +1,17 @@
-!                       *****************
-                        SUBROUTINE EXTRAC
-!                       *****************
-!
+!> @brief Preprocessing information before call to FMTSEL
+!!
+!! @param[in,out] X      Abscissae of the mesh points
+!! @param[in,out] Y      Ordinates of the mesh points
+!! @param[in]     SOM
+!! @param[in,out] IKLE   Connectivity matrix
+!! @param[in,out] INDIC
+!! @param[in,out] NELEM  Total number of element in the mesh
+!! @param[in]     NELMAX
+!! @param[in]     NPOIN  Total number of nodes in the mesh
+!! @param[in]     NSOM
+!! @param[in]     PROJEC
+      SUBROUTINE EXTRAC
      &(X,Y,SOM,IKLE,INDIC,NELEM,NELMAX,NPOIN,NSOM,PROJEC)
-!
-!***********************************************************************
-! PSTBTEL V5P2
-!***********************************************************************
-!
-!brief    Preprocessing information before call to FMTSEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X,Y      |<--| Coordinates
-!| IKLE     |-->| Connectivity matrix
-!| MESH     |<--| Mesh
-!| NDP      |-->| Number of nodes per element
-!| NPOIN    |<--| Total number of nodes in the mesh
-!| NELEM    |<--| Total number of element in the mesh
-!| NPMAX    |-->| Actual size of the node-based x and y arrays
-!|          |   | (NPMAX = NPOIN + 0.1*NELEM)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

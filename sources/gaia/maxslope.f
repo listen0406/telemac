@@ -1,17 +1,8 @@
-!                   *******************
-                    SUBROUTINE MAXSLOPE
-!                   *******************
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Collapse of sand with a slope greater than a
-!!       stability criterion.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in/out] EVOL   Work array
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Collapse of sand with a slope greater than a
+!!        stability criterion.
+!!
+!! @param         EVOL Work array
+      SUBROUTINE MAXSLOPE
 !
       USE INTERFACE_GAIA, EX_MAXSLOPE => MAXSLOPE
       USE BIEF
@@ -22,7 +13,7 @@
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-
+      TYPE(BIEF_OBJ),POINTER :: EVOL
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -36,7 +27,6 @@
       DOUBLE PRECISION EPAI_GLISS,EPAI_GLISS_LAYER,FLUX_LOC
       DOUBLE PRECISION TEST_GLISS
       INTEGER NB_PDT_GLISS ! passer en mot clé ?
-      TYPE(BIEF_OBJ),POINTER :: EVOL
 !
       LOGICAL CASE2
 !
@@ -48,7 +38,7 @@
 !
       PI = 4.D0 * ATAN( 1.D0 )
       TANSL = TAN( PI*PHISED/180.D0 )
-!>      @todo make keyword
+!     todo make keyword
       NB_PDT_GLISS = 10
 !
       CALL CPSTVC(UNSV2D,EVOL)
@@ -56,7 +46,7 @@
 !======================================================================
 !    TOTAL MASS OF SEDIMENT IN EACH POINT BEFORE SLIDING
 !    JUST FOR CHECK THAT EVOLUTION OF MASS = 0
-!>@todo can be removed if it works
+!    todo can be removed if it works
 !     INITIALISES
       CALL OS('X=0     ',X=EVOL_MM)
 !    EVOL_MM%R() CONTAINED -MASS OF SEDIMENT BEFORE SLIDING
@@ -535,7 +525,7 @@
 !    EVOLUTIONS FOR EACH CLASS ARE ADDED: TOTAL MASS EVOLUTION
 !    EVOL_MM%R() CONTAINED -MASS OF SEDIMENT BEFORE SLIDING
 !    WE ADD MASS OF SEDIMENT AFTER SLIDING TO HAVE EVOLUTION
-!>@todo can be removed if it works
+!    todo can be removed if it works
       IF(NSAND.GE.1) THEN
         DO IPOIN = 1,NPOIN
           DO ILAYER = 1,NOMBLAY

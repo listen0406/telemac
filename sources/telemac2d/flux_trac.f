@@ -1,40 +1,28 @@
-!                   ********************
-                    SUBROUTINE FLUX_TRAC
-!                   ********************
-!
+!> @brief COMPUTES TRACER FLUXES.
+!!
+!! @param[in]     NUBO    GLOBAL INDICES OF EDGE EXTREMITIES
+!! @param[in]     IKLE    NUMBERING OF NODES IN THE TRIANGLES
+!! @param[in,out] FLUTENT TRACER FLUX AT THE INLET
+!! @param[in,out] FLUTSOR TRACER FLUX AT THE OUTLET
+!! @param[in]     CMI     COORDINATES OF MIDDLE PONTS OF EDGES
+!! @param[in,out] DJXT    GRADIENTS PER TRIANGLES
+!! @param[in,out] DJYT    GRADIENTS PER TRIANGLES
+!! @param[in,out] DXT     GRADIENTS AT THE NODES
+!! @param[in,out] DYT     GRADIENTS AT THE NODES
+!! @param[in]     DPX     GRADIENTS OF P1 BASE FUNCTIONS
+!! @param[in]     DPY     GRADIENTS OF P1 BASE FUNCTIONS
+!! @param[in,out] BETA    COEFFICIENT OF EXTRAPOLATION FOR ORDRE2
+!! @param[in]     DSZ     VARIATION OF Z FOR ORDRE 2
+!! @param[in]     AIRST   AREA OF SUB-TRIANGLES (SECOND ORDER)
+!! @param[in]     HC      STOCKED H RECONSTRUCTED FOR ORDRE 2
+!! @param[in,out] FLUXT   FLUX FOR TRACER AT TIME N
+!! @param[in]     ELTSEG  SEGMENT CONPOSING AN ELEMENT
+!! @param[in]     IFABOR  ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!! @param[in]     VNOCL   NORMAL VECTOR TO THE INTERFACE
+!! @param[in]     FLBOR   BOUNDARY MASS FLUXES
+      SUBROUTINE FLUX_TRAC
      &(NUBO,IKLE,FLUTENT,FLUTSOR,CMI,DJXT,DJYT,DXT,DYT,DPX,DPY,BETA,
      & DSZ,AIRST,HC,FLUXT,ELTSEG,IFABOR,VNOCL,FLBOR)
-!
-!***********************************************************************
-! TELEMAC2D   V8P1
-!***********************************************************************
-!
-!brief    COMPUTES TRACER FLUXES.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      AIRST       AREA OF SUB-TRIANGLES (SECOND ORDER)
-!>@param  [in,out]  BETA        COEFFICIENT OF EXTRAPOLATION FOR ORDRE2
-!>@param  [in]      CMI         COORDINATES OF MIDDLE PONTS OF EDGES
-!>@param  [in]      DIFT        LOGICAL TELLING IF THERE IS DIFFUSION
-!+                              FOR TRACER OR NOT
-!>@param  [in]      DJXT        GRADIENTS PER TRIANGLES
-!>@param  [in]      DJYT        GRADIENTS PER TRIANGLES
-!>@param  [in]      DPX         GRADIENTS OF P1 BASE FUNCTIONS
-!>@param  [in]      DPY         GRADIENTS OF P1 BASE FUNCTIONS
-!>@param  [in]      DSZ         VARIATION OF Z FOR ORDRE 2
-!>@param  [in]      DXT         GRADIENTS AT THE NODES
-!>@param  [in]      DYT         GRADIENTS AT THE NODES
-!>@param  [in]      ELTSEG      SEGMENT CONPOSING AN ELEMENT
-!>@param  [in,out]  FLUXT       FLUX FOR TRACER AT TIME N
-!>@param  [in,out]  FLUTENT     TRACER FLUX AT THE INLET
-!>@param  [in,out]  FLUTSOR     TRACER FLUX AT THE OUTLET
-!>@param  [in]      HC          STOCKED H RECONSTRUCTED FOR ORDRE 2
-!>@param  [in]      IFABOR      ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!>@param  [in]      IKLE        NUMBERING OF NODES IN THE TRIANGLES
-!>@param  [in]      NUBO        GLOBAL INDICES OF EDGE EXTREMITIES
-!>@param  [in]      VNOCL       NORMAL VECTOR TO THE INTERFACE
-!>@param  [in]      FLBOR       BOUNDARY MASS FLUXES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_FLUX_TRAC => FLUX_TRAC

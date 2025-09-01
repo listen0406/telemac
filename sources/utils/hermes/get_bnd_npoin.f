@@ -1,27 +1,12 @@
-!                   ************************
-                    SUBROUTINE GET_BND_NPOIN
-!                   ************************
-!
+!> @brief Returns the number of boundary points
+!!
+!! @param[in]     FFORMAT       FORMAT OF THE FILE
+!! @param[in]     FID           FILE DESCRIPTOR
+!! @param[in]     TYPE_BND_ELEM TYPE OF THE BOUNDARY ELEMENTS
+!! @param[out]    NPTFR         NUMBER OF BOUNDARY POINTS
+!! @param[out]    IERR          0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_BND_NPOIN
      &(FFORMAT,FID,TYPE_BND_ELEM,NPTFR,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the number of boundary points
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| TYPE_BND_ELEM  |-->| TYPE OF THE BOUNDARY ELEMENTS
-!| NPTFR          |<->| NUMBER OF BOUNDARY POINTS
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

@@ -1,44 +1,10 @@
-!                   *************************
-                    SUBROUTINE MASQUE_ARTEMIS
-!                   *************************
-!
-!
-!***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    FILLS THE ARRAYS MASK1, MASK2, MASK3, MASK4, MASK5
-!+
-!+      MASK1: CORRESPONDS TO INCIDENT WAVES (KINC)
-!+      MASK2: CORRESPONDS TO FREE EXIT (KSORT)
-!+      MASK3: CORRESPONDS TO SOLID BOUNDARY (KLOG)
-!+      MASK4: CORRESPONDS TO IMPOSED WAVES (KENT)
-!+      MASK5: CORRESPONDS TO INCIDENT POTENTIAL (KPOT)
-!
-!history  D. AELBRECHT (LNH)
-!+        06/07/1999
-!+        V5P1
-!+
-!
-!history  C. DENIS (SINETICS)
-!+        18/03/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief FILLS THE ARRAYS MASK1, MASK2, MASK3, MASK4, MASK5
+!!        MASK1: CORRESPONDS TO INCIDENT WAVES (KINC)
+!!        MASK2: CORRESPONDS TO FREE EXIT (KSORT)
+!!        MASK3: CORRESPONDS TO SOLID BOUNDARY (KLOG)
+!!        MASK4: CORRESPONDS TO IMPOSED WAVES (KENT)
+!!        MASK5: CORRESPONDS TO INCIDENT POTENTIAL (KPOT)
+      SUBROUTINE MASQUE_ARTEMIS
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

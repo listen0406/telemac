@@ -1,76 +1,29 @@
-!                       *****************
-                        SUBROUTINE QNLIN3
-!                       *****************
-!
+!> @brief COMPUTES THE CONTRIBUTION OF THE NON-LINEAR INTERACTIONS
+!!        SOURCE TERM BETWEEN QUADRUPLETS USING THE GQM METHOD
+!!        ("GAUSSIAN QUADRATURE METHOD") PROPOSED BY LAVRENOV
+!!        (2001)
+!!
+!! @note PROCEDURE SPECIFIC TO THE CASE WHERE THE FREQUENCIES
+!!       FOLLOW A GEOMETRICAL PROGRESSION AND THE DIRECTIONS
+!!       ARE EVENLY DISTRIBUTED OVER [0;2.PI].
+!!
+!! @note THIS SUBROUTINE USES THE OUTPUT FROM 'PRENL3' TO OPTIMISE
+!!       THE COMPUTATIONS FOR DIA.
+!!
+!! @par Reference
+!! LAVRENOV, I.V. (2001):
+!! "EFFECT OF WIND WAVE PARAMETER FLUCTUATION ON THE NONLINEAR
+!!  SPECTRUM EVOLUTION". J. PHYS. OCEANOGR. 31, 861-873.
+!!
+!! @param[in,out] T1TOT
+!! @param[in,out] T1DER
+!! @param[in,out] F2
+!! @param[in]     N1POIN2
+!! @param[in,out] N1PLAN
+!! @param[in,out] N1F
+!! @param[in,out] FSEUIL  WORK TABLE
+      SUBROUTINE QNLIN3
      &( T1TOT,T1DER, F2, N1POIN2, N1PLAN, N1F, FSEUIL )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   24/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE CONTRIBUTION OF THE NON-LINEAR INTERACTIONS
-!+                SOURCE TERM BETWEEN QUADRUPLETS USING THE GQM METHOD
-!+                ("GAUSSIAN QUADRATURE METHOD") PROPOSED BY LAVRENOV
-!+                (2001)
-!+
-!+            PROCEDURE SPECIFIC TO THE CASE WHERE THE FREQUENCIES
-!+                FOLLOW A GEOMETRICAL PROGRESSION AND THE DIRECTIONS
-!+                ARE EVENLY DISTRIBUTED OVER [0;2.PI].
-!
-!note     THIS SUBROUTINE USES THE OUTPUT FROM 'PRENL3' TO OPTIMISE
-!+          THE COMPUTATIONS FOR DIA.
-!
-!reference  LAVRENOV, I.V. (2001):
-!+           "EFFECT OF WIND WAVE PARAMETER FLUCTUATION ON THE NONLINEAR
-!+           SPECTRUM EVOLUTION". J. PHYS. OCEANOGR. 31, 861-873.
-!
-!history  E. GAGNAIRE-RENOU
-!+        04/2011
-!+        V6P1
-!+   CREATED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIMBUF         |-->| VARIABLE FOR SPECTRUM INTERPOLATION
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| F_COEF         |-->| WORK TABLE FOR SPECTRUM INTERPOLATION
-!| F_POIN         |-->| WORK TABLE FOR SPECTRUM INTERPOLATION
-!| F_PROJ         |-->| WORK TABLE FOR SPECTRUM INTERPOLATION
-!| FSEUIL         |-->| WORK TABLE
-!| K_IF1          |-->| WORK TABLE
-!| K_IF2          |-->| WORK TABLE
-!| K_IF3          |-->| WORK TABLE
-!| K_1M           |-->| WORK TABLE
-!| K_1M2M         |-->| WORK TABLE
-!| K_1M2P         |-->| WORK TABLE
-!| K_1M3M         |-->| WORK TABLE
-!| K_1M3P         |-->| WORK TABLE
-!| K_1P           |-->| WORK TABLE
-!| K_1P2M         |-->| WORK TABLE
-!| K_1P2P         |-->| WORK TABLE
-!| K_1P3M         |-->| WORK TABLE
-!| K_1P3P         |-->| WORK TABLE
-!| IDCONF         |-->| WORK TABLE
-!| LBUF           |-->| VARIABLE FOR SPECTRUM INTERPOLATION
-!| NB_NOD         |-->| NUMBER OF POINTS IN 2D MESH
-!| NCONF          |-->| NUMBER OF RETAINED CONFIGURATIONS
-!| NCONFM         |-->| MAXIMUM NUMBER OF CONFIGURATIONS
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NF1            |-->| NUMBER OF INTEGRATION POINT ON OMEGA1
-!| NQ_OM2         |-->| NUMBER OF INTEGRATION POINT ON OMEGA2
-!| NT             |-->| NUMBER OF DIRECTIONS
-!| NT1            |-->| NUMBER OF INTEGRATION POINT ON TETA1
-!| RAISF          |-->| FREQUENTIAL RATIO
-!| SEUIL          |-->| THRESHOLD0 FOR CONFIGURATIONS ELIMINATION (GQM)
-!| T_POIN         |-->| WORK TABLE FOR SPECTRUM INTERPOLATION
-!| TB_FAC         |-->| WORK TABLE
-!| TB_SCA         |-->| SCALE COEFFICIENT
-!| TB_TMP         |-->| WORK TABLE
-!| TB_TPM         |-->| WORK TABLE
-!| TB_V14         |-->| WORK TABLE
-!| TB_V24         |-->| WORK TABLE
-!| TB_V34         |-->| WORK TABLE
-!| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
-!| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_QNLIN3 => QNLIN3
       USE DECLARATIONS_TOMAWAC

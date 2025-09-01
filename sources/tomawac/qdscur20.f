@@ -1,44 +1,25 @@
-!                       *****************
-                        SUBROUTINE QDSCUR20
-!                       *****************
-!
+!> @brief COMPUTES THE CONTRIBUTION OF THE WAVE BLOCKING SINK TERM USING
+!!        THE  PARAMETRISATION OF VAN DER WESTHUYSEN (2012).
+!!
+!! @par Reference
+!! VAN DER WESTHUYSEN (2012):  SPECTRAL
+!! MODELLING OF WAVES DISSIPATION ON NEGATIVE
+!! CURRENT GRADIENTS
+!!
+!! @param[in,out] F      DIRECTIONAL SPECTRUM
+!! @param[in,out] TSTOT  TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in]     CF     ADVECTION FIELD ALONG FREQUENCY
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     USOLD  FRICTION VELOCITY AT TIME N
+!! @param[in]     USNEW  FRICTION VELOCITY AT TIME N+1
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] F_INT  WORK TABLE
+!! @param[in]     DT
+      SUBROUTINE QDSCUR20
      &( F     ,TSTOT  ,  CF    , XK    , USOLD ,USNEW,
      &  NF    , NDIRE , NPOIN2, F_INT ,  DT)
-!
-!**********************************************************************
-! TOMAWAC   V7P0                                 30/07/2014
-!**********************************************************************
-!
-!brief   COMPUTES THE CONTRIBUTION OF THE WAVE BLOCKING SINK TERM USING
-!+          THE  PARAMETRISATION OF VAN DER WESTHUYSEN (2012).
-!
-!reference    VAN DER WESTHUYSEN (2012):  SPECTRAL
-!+              MODELLING OF WAVES DISSIPATION ON NEGATIVE
-!+                   CURRENT GRADIENTS
-!
-!history  E. GAGNAIRE-RENOU (EDF/LNHE)
-!+        09/2014
-!+        V7P0
-!+        NEW SUBROUTINE CREATED / IMPLEMENTED
-!+
-!history  WA BREUGEM. (IMDC)
-!+        06/2022
-!+        CHANGED LOOP ORDER TO PREVENT CACHE LOSSES
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETOTN         |<->| WORK TABLE
-!| BETOTO         |<->| WORK TABLE
-!| F_INT          |<->| WORK TABLE
-!| CF             |-->| ADVECTION FIELD ALONG FREQUENCY
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TSTOT          |-->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| USNEW          |-->| FRICTION VELOCITY AT TIME N+1
-!| USOLD          |<->| FRICTION VELOCITY AT TIME N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !  REMARKS:
 !  ********

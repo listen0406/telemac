@@ -1,28 +1,15 @@
-!                   ******************
-                    SUBROUTINE APPDOTS
-!                   ******************
-!
+!> @brief Assemble and Prints P_DOTS of a vector which is not assembled.
+!!
+!! @details
+!! This is for debugging parallelism and applies e.g. to
+!! diagonals and right-hand sides of linear systems
+!! P_DOTS is the dot product of a vector in parallel.
+!! Only the master processor (IPID=0) prints the result
+!!
+!! @param[in]     X    THE VECTOR
+!! @param[in,out] MESH THE MESH STRUCTURE
+      SUBROUTINE APPDOTS
      &( X , MESH )
-!
-!***********************************************************************
-! BIEF   V6P2                                   11/05/2012
-!***********************************************************************
-!
-!brief    Assemble and Prints P_DOTS of a vector which is not assembled.
-!         This is for debugging parallelism and applies e.g. to
-!         diagonals and right-hand sides of linear systems
-!         P_DOTS is the dot product of a vector in parallel.
-!         Only the master processor (IPID=0) prints the result
-!
-!history  J-M HERVOUET (LNHE)
-!+        11/05/2012
-!+        V6P2
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X              |-->| THE VECTOR
-!| MESH           |-->| THE MESH STRUCTURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

@@ -1,32 +1,5 @@
-!                   *************************
-                    MODULE INTERFACE_PARALLEL
-!                   *************************
-!
-!
-!***********************************************************************
-! PARALLEL   V9P0
-!***********************************************************************
-!
-!brief    INTERFACES OF PARALLEL LIBRARY PUBLIC SUBROUTINES
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        31/07/2012
-!+        V6P2
-!+   Original version.
-!
-!history  J-M HERVOUET (LNHE)
-!+        09/05/2014
-!+        V7P0
-!+   Adding MPI communications by integers.
-!
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+      Adding compensation in the sum from the processors
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief INTERFACES OF PARALLEL LIBRARY PUBLIC SUBROUTINES
+      MODULE INTERFACE_PARALLEL
 !
 #if defined BOGUS
       ! So scan detect overloaded funtion

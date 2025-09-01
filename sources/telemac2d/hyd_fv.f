@@ -1,26 +1,15 @@
-!                       *****************
-                        SUBROUTINE HYD_FV
-!                       *****************
-
+!> @brief Loop on segment to computes interfaces fluxes
+!!
+!! @param[in]     NUBO     NUMBER OF EDGES
+!! @param[in]     W        WORKING TABLE CONTAINING H,HU,HV
+!! @param[in]     VNOCL    NORMAL TO THE INTERFACE
+!! @param[in]     ELTSEG   SEGMENT NUMBERS PER ELEMENT
+!! @param[in,out] CE       FLUXES AT THE NODE
+!! @param[in]     IFABOR   ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!! @param[in,out] FLUHTEMP FLUX FOR TRACER
+!! @param[in]     NEISEG   NEIGHBORS OF SEGMENT (FOR LIMITER)
+      SUBROUTINE HYD_FV
      &(NUBO,W,VNOCL,ELTSEG,CE,IFABOR,FLUHTEMP,NEISEG)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!>@brief    Loop on segment to computes interfaces fluxes
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  CE         FLUXES AT THE NODE
-!>@param  [in]      ELTSEG     SEGMENT NUMBERS PER ELEMENT
-!>@param  [in,out]  FLUHTEMP   FLUX FOR TRACER
-!>@param  [in]      IFABOR     ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!>@param  [in]      NEISEG     NEIGHBORS OF SEGMENT (FOR LIMITER)
-!>@param  [in]      NUBO       NUMBER OF EDGES
-!>@param  [in]      VNOCL      NORMAL TO THE INTERFACE
-!>@param  [in]      W          WORKING TABLE CONTAINING H,HU,HV
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
       USE BIEF_DEF
       USE INTERFACE_TELEMAC2D, EX_HYD_FV => HYD_FV
       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NSEG,NELEM,HROPT,NTRAC,

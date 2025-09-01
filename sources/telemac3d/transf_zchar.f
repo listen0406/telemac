@@ -1,43 +1,15 @@
-!                   ***********************
-                    SUBROUTINE TRANSF_ZCHAR
-!                   ***********************
-!
+!> @brief DETERMINES THE TYPE OF TRANSFORMATION.
+!!        BUILDS THE REDUCED COORDINATES FOR
+!!        THE METHOD OF CHARACTERISTICS.
+!!
+!! @param[in]     TRANSF       TYPE OF MESH TRANSFORMATION
+!! @param[in,out] ZCHAR        COORDINATES IN THE TRANSFORMED MESH
+!!                             FOR THE METHOD OF CHARACTERISTICS
+!! @param[in]     ZSTAR        PERCENTUAL MESH PLANES
+!! @param[in,out] TRANSF_PLANE TYPE OF MESH TRANSFORMATION FOR EACH PLANE
+!! @param[in]     NPLAN        NUMBER OF HORIZONTAL PLANES
+      SUBROUTINE TRANSF_ZCHAR
      &(TRANSF,ZCHAR,ZSTAR,TRANSF_PLANE,NPLAN)
-!
-!***********************************************************************
-! TELEMAC3D   V9P0
-!***********************************************************************
-!
-!brief    DETERMINES THE TYPE OF TRANSFORMATION.
-!+
-!+            BUILDS THE REDUCED COORDINATES FOR
-!+                THE METHOD OF CHARACTERISTICS.
-!
-!history  J-M HERVOUET (LNHE)
-!+        11/03/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPLAN          |-->| NUMBER OF HORIZONTAL PLANES
-!| TRANSF         |<->| TYPE OF MESH TRANSFORMATION
-!| TRANSF_PLANE   |<->| TYPE OF MESH TRANSFORMATION FOR EACH PLANE
-!| ZCHAR          |<->| COORDINATES IN THE TRANSFORMED MESH
-!|                |   | FOR THE METHOD OF CHARACTERISTICS
-!| ZSTAR          |-->| PERCENTUAL MESH PLANES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

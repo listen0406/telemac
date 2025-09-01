@@ -1,31 +1,16 @@
-!                   ************************
-                    SUBROUTINE GET_BND_IPOBO
-!                   ************************
-!
+!> @brief Returns an array containing
+!!        1 if a point is a boundary point 0 otherwise
+!!
+!! @param[in]     FFORMAT      FORMAT OF THE FILE
+!! @param[in]     FID          FILE DESCRIPTOR
+!! @param[in]     NPOIN        TOTAL NUMBER OF NODES
+!! @param[in]     NELEBD       TOTAL NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     TYP_BND_ELEM TYPE OF THE BOUNDARY ELEMENT
+!! @param[in,out] IPOBO        AN ARRAY CONTAINING
+!!                             1 IF A POINT IS A BOUNDARY POINT 0 OTHERWISE
+!! @param[out]    IERR         0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_BND_IPOBO
      &(FFORMAT,FID,NPOIN,NELEBD,TYP_BND_ELEM,IPOBO,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns an array containing
-!+        1 if a point is a boundary point 0 otherwise
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| NPOIN          |-->| TOTAL NUMBER OF NODES
-!| NELEBD         |-->| TOTAL NUMBER OF BOUNDARY ELEMENTS
-!| TYP_BND_ELEM   |-->| TYPE OF THE BOUNDARY ELEMENT
-!| IPOBO          |<->| AN ARRAY CONTAINING
-!|                |   | 1 IF A POINT IS A BOUNDARY POINT 0 OTHERWISE
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

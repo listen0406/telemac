@@ -1,42 +1,20 @@
-!                   *****************
-                    SUBROUTINE KMOYEN
-!                   *****************
-!
+!> @brief COMPUTES THE AVERAGE WAVE NUMBER FOR ALL THE NODES
+!!        IN THE 2D MESH.
+!!
+!! @note THE HIGH-FREQUENCY PART OF THE SPECTRUM IS ONLY CONSIDERED
+!!       IF THE TAIL FACTOR (TAILF) IS STRICTLY GREATER THAN 1.
+!!
+!! @param[in,out] XKMOY  AVERAGE WAVE NUMBER
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     F      VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] AUX1   WORK TABLE
+!! @param[in,out] AUX2   WORK TABLE
+!! @param[in,out] AUX3   WORK TABLE
+      SUBROUTINE KMOYEN
      &(XKMOY, XK, F, NF, NDIRE, NPOIN2, AUX1, AUX2, AUX3)
-!
-!***********************************************************************
-! TOMAWAC   V6P3                                   20/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE AVERAGE WAVE NUMBER FOR ALL THE NODES
-!+                IN THE 2D MESH.
-!
-!note     THE HIGH-FREQUENCY PART OF THE SPECTRUM IS ONLY CONSIDERED
-!+          IF THE TAIL FACTOR (TAILF) IS STRICTLY GREATER THAN 1.
-!
-!history  P. THELLIER; M. BENOIT (EDF/DER/LNH)
-!+        04/04/95
-!+        V1P0
-!+
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        18/01/2013
-!+        V6P3
-!+   ARITHMETIC AVERAGE WHEN ENERGY WEIGHTED AVERAGE IS NOT POSSIBLE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AUX1           |<->| WORK TABLE
-!| AUX2           |<->| WORK TABLE
-!| AUX3           |<->| WORK TABLE
-!| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
-!| F              |---| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TAILF          |-->| SPECTRUM QUEUE FACTOR
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!| XKMOY          |<--| AVERAGE WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, FREQ, DFREQ, TAILF
 !

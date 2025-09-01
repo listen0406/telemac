@@ -1,65 +1,29 @@
-!                   *****************
-                    SUBROUTINE MT06OO
-!                   *****************
-!
+!> @brief COMPUTES THE COEFFICIENTS OF THE FOLLOWING MATRIX:
+!!
+!! @verbatim
+!!                              /
+!!                    A    =   /  F (P *P )*J(X,Y) DX
+!!                     I J    /L      I  J
+!!     BY ELEMENTARY CELL; THE ELEMENT IS THE P1 SEGMENT
+!!     J(X,Y): JACOBIAN OF THE ISOPARAMETRIC TRANSFORMATION
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @param[in,out] A11    ELEMENT (1,1) OF THE MATRIX
+!! @param[in,out] A12    ELEMENT (1,2) OF THE MATRIX
+!! @param[in,out] A22    ELEMENT (2,2) OF THE MATRIX
+!! @param[in]     XMUL   MULTIPLICATION FACTOR
+!! @param[in]     SF     BIEF_OBJ STRUCTURE OF F
+!! @param[in]     F      FUNCTION F USED IN THE FORMULA
+!! @param[in]     LGSEG  LENGTH OF SEGMENTS
+!! @param[in]     IKLE1  FIRST POINTS OF SEGMENTS
+!! @param[in]     IKLE2  SECOND POINTS OF SEGMENTS
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+      SUBROUTINE MT06OO
      &(A11,A12,A22,XMUL,SF,F,LGSEG,IKLE1,IKLE2,NBOR,NELEM,NELMAX)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE COEFFICIENTS OF THE FOLLOWING MATRIX:
-!code
-!+                              /
-!+                    A    =   /  F (P *P )*J(X,Y) DX
-!+                     I J    /L      I  J
-!+
-!+     BY ELEMENTARY CELL; THE ELEMENT IS THE P1 SEGMENT
-!+
-!+     J(X,Y): JACOBIAN OF THE ISOPARAMETRIC TRANSFORMATION
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!history  F  LEPEINTRE (LNH)
-!+        04/09/92
-!+
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/03/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A11            |<--| ELEMENTS OF MATRIX
-!| A12            |<--| ELEMENTS OF MATRIX
-!| A13            |<--| ELEMENTS OF MATRIX
-!| A22            |<--| ELEMENTS OF MATRIX
-!| A23            |<--| ELEMENTS OF MATRIX
-!| A33            |<--| ELEMENTS OF MATRIX
-!| F              |-->| FUNCTION F USED IN THE FORMULA
-!| IKLE1          |-->| FIRST POINTS OF SEGMENTS
-!| IKLE2          |-->| SECOND POINTS OF SEGMENTS
-!| LGSEG          |-->| LENGTH OF SEGMENTS
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| XMUL           |-->| MULTIPLICATION FACTOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MT06OO => MT06OO
 !

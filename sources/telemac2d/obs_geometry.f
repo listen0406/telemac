@@ -1,65 +1,22 @@
 !
-!                         *******************
-                          MODULE OBS_GEOMETRY
-!                         *******************
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    Module containing all type definitions and subroutines
-!+        to do with the geometry of obstacles, defined as masked,
-!+        porous or passing areas through which fluxes are computed
-!+        or controlled.
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
-!+        V9P1
-!+        Initial implementation.
-!+        This work is inspired from work done at HR Wallingford
-!+        by M.S. TURNBULL together with S.E. BOURBAN
-!
-!history  S.E. BOURBAN (EDF R&D) M.S. TURNBULL (HRW)
-!+        26/04/2023
-!+        V9P1
-!+        Correction to OBS_GEOMETRY to work on a shared dataset
-!+        across all processors, including its memory
-!+        allocation and deallocation.
-!+        Restructuration of where is what
-!
-!history  S.E. BOURBAN (EDF R&D) M.S. TURNBULL (HRW)
-!+        20/06/2023
-!+        V9P1
-!+        Adding control locations and linkages
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        13/07/2024
-!+        V9P1
-!+        Allowing for pond-to-pond connectivity
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        13/07/2024
-!+        V9P1
-!+        Extending the use of obstacles from 2D to 3D.
-!
-!history  A BREUGEM (IMDC) S.E. BOURBAN (EDF R&D)
-!+        20/06/2025
-!+        V9P1
-!+        Parallel speed-up optimisation using arrays.
-!
-!details
-!+       One polyline can be used for multiple obstacle definitions
-!+         for instance if weirs of different crests are placed
-!+         within the same barrier, or if a range of turbines are
-!+         placed within the same length of the obstacle.
-!+       Only one polyline can be used to mask an aera - the area
-!+         masked is set by half the epai-distance from the
-!+         polyline on either side of the polyline.
-!+       The upstream and downstream sides of a polyline depend on
-!+         the orientation of the polyline - upstream is on the right
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Module containing all type definitions and subroutines
+!!        to do with the geometry of obstacles, defined as masked,
+!!        porous or passing areas through which fluxes are computed
+!!        or controlled.
+!!
+!! @details
+!! One polyline can be used for multiple obstacle definitions
+!! for instance if weirs of different crests are placed
+!! within the same barrier, or if a range of turbines are
+!! placed within the same length of the obstacle.
+!!
+!! Only one polyline can be used to mask an aera - the area
+!! masked is set by half the epai-distance from the
+!! polyline on either side of the polyline.
+!!
+!! The upstream and downstream sides of a polyline depend on
+!! the orientation of the polyline - upstream is on the right
+      MODULE OBS_GEOMETRY
 !
       USE INTERFACE_PARALLEL, ONLY:
      &  P_MAX,P_MIN,P_SUM,P_MAX_ARRAY, P_MIN_ARRAY
@@ -262,32 +219,17 @@
 !
 !=======================================================================
 !
-!                     ***************************
-                      SUBROUTINE SET_OBS_PONDSWAY
-!                     ***************************
-!
+!> @brief THIS SUBROUTINE OPERATES ON POLYGONS REPRESENTING PONDS
+!!        IT IDENTIFIES THE ELEMENTS WITHIN THE MESH THAT ARE WITHIN
+!!        THE POND, MORE PRECISELY THOSE ELEMENTS WITH ALL THREE
+!!        NODES WITHIN THE POND
+!!
+!! @param[in]     OID    POLYGON ID ASSOCIATED TO THE POND
+!! @param[in]     MESH   2D MESH, WHETHER IN 2D OR 3D
+!! @param[in]     IKLE   CONNECTIVITY MATRIX OF THE MESH (SIZE NELEMx3)
+!! @param[in]     NELMAX JUST TO DIMENSION IKLE AS A 2D ARRAY
+      SUBROUTINE SET_OBS_PONDSWAY
      &( OID,MESH,IKLE,NELMAX )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    THIS SUBROUTINE OPERATES ON POLYGONS REPRESENTING PONDS
-!+        IT IDENTIFIES THE ELEMENTS WITHIN THE MESH THAT ARE WITHIN
-!+          THE POND, MORE PRECISELY THOSE ELEMENTS WITH ALL THREE
-!+          NODES WITHIN THE POND
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        13/07/2023
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| OID            |-->| POLYGON ID ASSOCIATED TO THE POND
-!| MESH           |-->| 2D MESH, WHETHER IN 2D OR 3D
-!| IKLE           |-->| CONNECTIVITY MATRIX OF THE MESH (SIZE NELEMx3)
-!| NELMAX         |-->| JUST TO DIMENSION IKLE AS A 2D ARRAY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -361,43 +303,30 @@
 !
 !=======================================================================
 !
-!                     ***************************
-                      SUBROUTINE SET_OBS_SIDESWAY
-!                     ***************************
-!
+!> @brief THIS SUBROUTINE OPERATES ON OBJ_OBSTACLE. IT IDENTIFIES THE
+!!        POSSIBLY MASKED ELEMENTS ON EITHER SIDE OF THE OBSTACLE,
+!!        IN TWO WAVES.
+!!
+!! @details
+!! - FIRST IDENTIFY THOSE ELEMENTS THAT ACTUALLY CROSS THE
+!!   POLYLINES, AND AT THE SAME TIME, IDENTIFY THE NODES ON
+!!   THE RIGHT AND LEFT OF THAT POLYLINE.
+!! - THEN ITERATIVELY PROPAGATE THE LEFT AND RIGHT INFORMATION
+!!   AWAY FROM THE SEGMENTS FOR AS LONG AS THERE ARE NODES
+!!   FOUND WITHIN THE EPAI ZONE (AT LEAST ONE NODE WITHIN
+!!   THE ZONE WILL ACTIVE THE ENTIRE WAVE).
+!!   THIS SUBROUTINE ALSO COMPUTES THE GEOMETRICAL PROPERTIES
+!!   FOR EACH NODE ON EITHER SIDE OF THE OBSTACLE, SUCH AS
+!!   DISTANCE TO THE OBSTACLE
+!!   OF THE OBSTACLE, OR BOTTOM ELEVATION AT THOSE NODES
+!!   IT CREATES ARRAYS THAT ARE GLOBAL TO ALL PROCESSORS
+!!
+!! @param[in]     OBS    STRUCTURE OF THE OBJECT
+!! @param[in]     MESH   2D MESH, WHETHER IN 2D OR 3D
+!! @param[in]     IKLE   CONNECTIVITY MATRIX OF THE MESH (SIZE NELEMx3)
+!! @param[in]     NELMAX JUST TO DIMENSION IKLE AS A 2D ARRAY
+      SUBROUTINE SET_OBS_SIDESWAY
      &( OBS,MESH,IKLE,NELMAX )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    THIS SUBROUTINE OPERATES ON OBJ_OBSTACLE
-!+        IT IDENTIFIES THE POSSIBLY MASKED ELEMENTS ON EITHER SIDE
-!+          OF THE OBSTACLE, IN TWO WAVES:
-!+        - FIRST IDENTIFY THOSE ELEMENTS THAT ACTUALLY CROSS THE
-!+          POLYLINES, AND AT THE SAME TIME, IDENTIFY THE NODES ON
-!+          THE RIGHT AND LEFT OF THAT POLYLINE.
-!+        - THEN ITERATIVELY PROPAGATE THE LEFT AND RIGHT INFORMATION
-!+          AWAY FROM THE SEGMENTS FOR AS LONG AS THERE ARE NODES
-!+          FOUND WITHIN THE EPAI ZONE (AT LEAST ONE NODE WITHIN
-!+          THE ZONE WILL ACTIVE THE ENTIRE WAVE).
-!+        THIS SUBROUTINE ALSO COMPUTES THE GEOMETRICAL PROPERTIES
-!+          FOR EACH NODE ON EITHER SIDE OF THE OBSTACLE, SUCH AS
-!+          DISTANCE TO THE OBSTACLE
-!+          OF THE OBSTACLE, OR BOTTOM ELEVATION AT THOSE NODES
-!+        IT CREATES ARRAYS THAT ARE GLOBAL TO ALL PROCESSORS
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| OBS            |-->| STRUCTURE OF THE OBJECT
-!| MESH           |-->| 2D MESH, WHETHER IN 2D OR 3D
-!| IKLE           |-->| CONNECTIVITY MATRIX OF THE MESH (SIZE NELEMx3)
-!| NELMAX         |-->| JUST TO DIMENSION IKLE AS A 2D ARRAY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -767,33 +696,18 @@
 !
 !=======================================================================
 !
-!                     ***************************
-                      SUBROUTINE SET_CTR_LOCATION
-!                     ***************************
-!
+!> @brief THIS SUBROUTINE OPERATES ON THE OBJ_OBSTACLE
+!!        THIS SUBROUTINE IDENTIFIES THE NODE NUMBER AND ITS POSSIBLE
+!!        MATES THAT WILL BE USED AS A REFERENCED LOCATION TO GATHER
+!!        FLOW, LEVEL, TOTAL LOAD, ETC. TO CONTROL STRUCTURAL ASPECTS
+!!        OF THE OBSTACLE.
+!!
+!! @param[in,out] OBS    STRUCTURE OF THE OBJECT
+!! @param[in]     MESH   2D MESH, WHETHER IN 2D OR 3D
+!! @param[in]     IKLE   CONNECTIVITY MATRIX OF THE MESH (SIZE NELEMx3)
+!! @param[in]     NELMAX JUST TO DIMENSION IKLE AS A 2D ARRAY
+      SUBROUTINE SET_CTR_LOCATION
      &( OBS,MESH,IKLE,NELMAX )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    THIS SUBROUTINE OPERATES ON THE OBJ_OBSTACLE
-!+        THIS SUBROUTINE IDENTIFIES THE NODE NUMBER AND ITS POSSIBLE
-!+          MATES THAT WILL BE USED AS A REFERENCED LOCATION TO GATHER
-!+          FLOW, LEVEL, TOTAL LOAD, ETC. TO CONTROL STRUCTURAL ASPECTS
-!+          OF THE OBSTACLE.
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        20/06/2023
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| OBS            |<->| STRUCTURE OF THE OBJECT
-!| MESH           |-->| 2D MESH, WHETHER IN 2D OR 3D
-!| IKLE           |-->| CONNECTIVITY MATRIX OF THE MESH (SIZE NELEMx3)
-!| NELMAX         |-->| JUST TO DIMENSION IKLE AS A 2D ARRAY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -916,34 +830,19 @@
 !
 !=======================================================================
 !
-!                     ***************************
-                      SUBROUTINE SET_LNK_RELATION
-!                     ***************************
-!
+!> @brief THIS SUBROUTINE OPERATES ON THE OBJ_LINK
+!!        THIS SUBROUTINE IDENTIFIES THE NODE NUMBER AND ITS POSSIBLE
+!!        MATES THAT WILL BE USED AS A REFERENCED LOCATION TO GATHER
+!!        FLOW, LEVEL, TOTAL LOAD, ETC. TO CONTROL STRUCTURAL ASPECTS
+!!        OF THE OBSTACLE.
+!!
+!! @param[in,out] LNK    STRUCTURE OF THE OBJECT
+!! @param[in]     MESH   2D MESH, WHETHER IN 2D OR 3D
+!! @param[in]     IKLE   CONNECTIVITY MATRIX OF THE MESH (SIZE NELEMx3)
+!! @param[in]     NELMAX JUST TO DIMENSION IKLE AS A 2D ARRAY
+      SUBROUTINE SET_LNK_RELATION
      &( LNK,MESH,IKLE,NELMAX )
 !
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    THIS SUBROUTINE OPERATES ON THE OBJ_LINK
-!+        THIS SUBROUTINE IDENTIFIES THE NODE NUMBER AND ITS POSSIBLE
-!+          MATES THAT WILL BE USED AS A REFERENCED LOCATION TO GATHER
-!+          FLOW, LEVEL, TOTAL LOAD, ETC. TO CONTROL STRUCTURAL ASPECTS
-!+          OF THE OBSTACLE.
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        20/06/2023
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LNK            |<->| STRUCTURE OF THE OBJECT
-!| MESH           |-->| 2D MESH, WHETHER IN 2D OR 3D
-!| IKLE           |-->| CONNECTIVITY MATRIX OF THE MESH (SIZE NELEMx3)
-!| NELMAX         |-->| JUST TO DIMENSION IKLE AS A 2D ARRAY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -1087,30 +986,15 @@
 !
 !=======================================================================
 !
-!                     ***************************
-                      SUBROUTINE SET_OBS_BLOCKAGE
-!                     ***************************
-!
+!> @brief THIS SUBROUTINE IDENTIFIES THE POSSIBLY MASKED ELEMENTS
+!!        ON EITHER SIDE OF THE OBSTACLE AND STORES THE INFORMATION
+!!        ON THE OBSTACLE
+!!
+!! @param[in]     NELEM  NUMBER OF ELEMENTS IN THE MESH
+!! @param[in,out] NELMSK NUMBER OF ELEMENTS MASKED
+!! @param[in,out] IEMSK  ELEMENT NUMBER OF THE MASKED ELEMENTS
+      SUBROUTINE SET_OBS_BLOCKAGE
      &( NELEM,NELMSK,IEMSK )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    THIS SUBROUTINE IDENTIFIES THE POSSIBLY MASKED ELEMENTS
-!+          ON EITHER SIDE OF THE OBSTACLE AND STORES THE INFORMATION
-!+          ON THE OBSTACLE
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NELEM      |-->| NUMBER OF ELEMENTS IN THE MESH
-!| NELMSK     |<->| NUMBER OF ELEMENTS MASKED
-!| IEMSK      |<->| ELEMENT NUMBER OF THE MASKED ELEMENTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -1160,40 +1044,27 @@
 !
 !=======================================================================
 !
-!                     ***************************
-                      SUBROUTINE SET_OBS_SURROUND
-!                     ***************************
-!
+!> @brief THIS SUBROUTINE IDENTIFIES THE POSSIBLY MASKED ELEMENTS
+!!        ON EITHER SIDE OF THE OBSTACLE, IN TWO WAVES.
+!!
+!! @details
+!! - FIRST IDENTIFY THOSE ELEMENTS THAT ACTUALLY CROSS THE
+!!   POLYLINES, AND AT THE SAME TIME, IDENTIFY THE NODES ON
+!!   THE RIGHT AND LEFT OF THAT POLYLINE.
+!! - THEN ITERATIVELY PROPAGATE THE LEFT AND RIGHT INFORMATION
+!!   AWAY FROM THE SEGMENTS FOR AS LONG AS THERE ARE NODES
+!!   FOUND WITHIN THE EPAI ZONE (AT LEAST ONE NODE WITHIN
+!!   WITHIN THE ZONE WILL ACTIVE THE ENTIRE WAVE).
+!!   THIS SUBROUTINE ALSO COMPUTES THE GEOMETRICAL PROPERTIES
+!!   FOR EACH NODE ON EITHER SIDE OF THE OBSTACLE, SUCH AS
+!!   DISTANCE TO THE OBSTACLE
+!!   OF THE OBSTACLE, OR BOTTOM ELEVATION AT THOSE NODES
+!!   IT CREATES ARRAYS THAT ARE GLOBAL TO ALL PROCESSORS
+!!
+!! @param[in,out] OBS  STRUCTURE OF THE OBJECT
+!! @param[in]     MESH 2D MESH, WHETHER IN 2D OR 3D
+      SUBROUTINE SET_OBS_SURROUND
      &( OBS,MESH )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    THIS SUBROUTINE IDENTIFIES THE POSSIBLY MASKED ELEMENTS
-!+          ON EITHER SIDE OF THE OBSTACLE, IN TWO WAVES:
-!+        - FIRST IDENTIFY THOSE ELEMENTS THAT ACTUALLY CROSS THE
-!+          POLYLINES, AND AT THE SAME TIME, IDENTIFY THE NODES ON
-!+          THE RIGHT AND LEFT OF THAT POLYLINE.
-!+        - THEN ITERATIVELY PROPAGATE THE LEFT AND RIGHT INFORMATION
-!+          AWAY FROM THE SEGMENTS FOR AS LONG AS THERE ARE NODES
-!+          FOUND WITHIN THE EPAI ZONE (AT LEAST ONE NODE WITHIN
-!+          WITHIN THE ZONE WILL ACTIVE THE ENTIRE WAVE).
-!+        THIS SUBROUTINE ALSO COMPUTES THE GEOMETRICAL PROPERTIES
-!+          FOR EACH NODE ON EITHER SIDE OF THE OBSTACLE, SUCH AS
-!+          DISTANCE TO THE OBSTACLE
-!+          OF THE OBSTACLE, OR BOTTOM ELEVATION AT THOSE NODES
-!+        IT CREATES ARRAYS THAT ARE GLOBAL TO ALL PROCESSORS
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| OBS            |<->| STRUCTURE OF THE OBJECT
-!| MESH           |-->| 2D MESH, WHETHER IN 2D OR 3D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -1531,30 +1402,13 @@
 !
 !=======================================================================
 !
-!                     ***************************
-                      SUBROUTINE SET_CTR_SURROUND
-!                     ***************************
-!
+!> @brief THIS SUBROUTINE GATHERS REFERENCES TO CONTROL LOCATIONS
+!!        AND THEIR SURROUNDING FOR EACH OBSTACLE
+!!
+!! @param[in,out] OBS  STRUCTURE OF THE OBJECT
+!! @param[in]     MESH 2D MESH, WHETHER IN 2D OR 3D
+      SUBROUTINE SET_CTR_SURROUND
      &( OBS, MESH )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    THIS SUBROUTINE GATHERS REFERENCES TO CONTROL LOCATIONS
-!+          AND THEIR SURROUNDING FOR EACH OBSTACLE
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        20/06/2023
-!+        V9P1
-!+        ADDING CONTROL LOCATIONS SEPARATELY FORM THE OBSTACLES AS
-!+          CONTROL LOCATION CAN BE USED FOR MORE THAN ONE CONTROL.
-!+        MSK_OBS_ZERO IS USED TO GATHER INFO ON CONTROL LOCATIONS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| OBS            |<->| STRUCTURE OF THE OBJECT
-!| MESH           |-->| 2D MESH, WHETHER IN 2D OR 3D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -1775,30 +1629,13 @@
 !
 !=======================================================================
 !
-!                     ***************************
-                      SUBROUTINE SET_LNK_SURROUND
-!                     ***************************
-!
+!> @brief THIS SUBROUTINE GATHERS REFERENCES TO CONTROL LOCATIONS
+!!        AND THEIR SURROUNDING FOR EACH OBSTACLE
+!!
+!! @param[in,out] OBS  STRUCTURE OF THE OBJECT
+!! @param[in]     MESH 2D MESH, WHETHER IN 2D OR 3D
+      SUBROUTINE SET_LNK_SURROUND
      &( OBS, MESH )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    THIS SUBROUTINE GATHERS REFERENCES TO CONTROL LOCATIONS
-!+          AND THEIR SURROUNDING FOR EACH OBSTACLE
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        20/06/2023
-!+        V9P1
-!+        ADDING CONTROL LOCATIONS SEPARATELY FORM THE OBSTACLES AS
-!+          CONTROL LOCATION CAN BE USED FOR MORE THAN ONE CONTROL.
-!+        MSK_OBS_ZERO IS USED TO GATHER INFO ON CONTROL LOCATIONS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| OBS            |<->| STRUCTURE OF THE OBJECT
-!| MESH           |-->| 2D MESH, WHETHER IN 2D OR 3D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -2082,27 +1919,12 @@
 !
 !=======================================================================
 !
-!                       ***************************
-                        SUBROUTINE SET_OBS_COUPLING
-!                       ***************************
-!
+!> @brief SETTING PAIRS OF UPSTREAM AND DOWNSTREAM NODES ACCORDING
+!!        TO THE PROJECTED DISTANCE OF THE NODES ALONG THE OBSTACLE
+!!
+!! @param[in,out] OBS AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
+      SUBROUTINE SET_OBS_COUPLING
      &( OBS )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    SETTING PAIRS OF UPSTREAM AND DOWNSTREAM NODES ACCORDING
-!+        TO THE PROJECTED DISTANCE OF THE NODES ALONG THE OBSTACLE
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| OBS      |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -2352,29 +2174,14 @@
 !
 !=======================================================================
 !
-!                          *****************
-          DOUBLE PRECISION FUNCTION T_SMOOTH
-!                          *****************
-!
+!> @brief Temporal relaxation (polynomial decrease)
+!!
+!! @param[in,out] VADD RETURNED VALUE (RELAXED)
+!! @param[in]     ILAX ID OF THE PAIR OR THE NODE OF THE PAIR
+!! @param[in]     WHAT VARIABLE TO BE EXTRACTED
+!! @param[in,out] GEO  GEOMETRY OF THE OBSTACLE
+      DOUBLE PRECISION FUNCTION T_SMOOTH
      &( VADD,ILAX,WHAT,GEO )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    Temporal relaxation (polynomial decrease)
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/05/2023
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| VADD         |<->| RETURNED VALUE (RELAXED)
-!| ILAX         |-->| ID OF THE PAIR OR THE NODE OF THE PAIR
-!| WHAT         |-->| VARIABLE TO BE EXTRACTED
-!| GEO          |<->| GEOMETRY OF THE OBSTACLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -2448,34 +2255,14 @@
 !
 !=======================================================================
 !
-!                          *****************
-          DOUBLE PRECISION FUNCTION S_SMOOTH
-!                          *****************
-!
+!> @brief Spatial relaxation (uniform or otherwise)
+!!
+!! @param[in]     IPOIN REFERENCE POINT
+!! @param[in]     VAR   VARIABLE TO BE SPATIALLY AVERAGED
+!! @param[in]     NPOIN TOTAL NUMBER OF POINTS OF INFLUENCE FOR THE OBSTACLE
+!! @param[in]     GEO   STRUCTURE OF THE OBSTACLE
+      DOUBLE PRECISION FUNCTION S_SMOOTH
      &( IPOIN,VAR,NPOIN,GEO )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    Spatial relaxation (uniform or otherwise)
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/05/2023
-!+        V9P1
-!+        Initial implementation.
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        20/06/2025
-!+        V9P1
-!+        Spreading the load on MATES by weight distribution.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IPOIN     |-->| REFERENCE POINT
-!| VAR       |-->| VARIABLE TO BE SPATIALLY AVERAGED
-!| NPOIN     |-->| TOTAL NUMBER OF POINTS OF INFLUENCE FOR THE OBSTACLE
-!| GEO       |-->| STRUCTURE OF THE OBSTACLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -2521,28 +2308,13 @@
 !
 !=======================================================================
 !
-!                       **************************
-                        SUBROUTINE ALLOBS_GEOMETRY
-!                       **************************
-!
+!> @brief Allocating the OBS_PLY object present within this module
+!!
+!! @param[in]     NPOLY TOTAL NUMBER OF POLYLINES OR POLYGONS DEFINING ALL
+!!                      OBSTACLES IN THE SIMULATION
+!! @param[in]     NPOIN TOTAL NUMBER OF POINTS IN ALL POLYLINES/POLYGONS
+      SUBROUTINE ALLOBS_GEOMETRY
      &( NPOLY,NPOIN )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    Allocating the OBS_PLY object present within this module
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/05/2023
-!+        V9P1
-!+        FIRST IMPLEMENTATION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOLY    |-->| TOTAL NUMBER OF POLYLINES OR POLYGONS DEFINING ALL
-!|          |   | OBSTACLES IN THE SIMULATION
-!| NPOIN    |-->| TOTAL NUMBER OF POINTS IN ALL POLYLINES/POLYGONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -2577,26 +2349,9 @@
 !
 !=======================================================================
 !
-!                       **************************
-                        SUBROUTINE DELOBS_GEOMERTY
-!                       **************************
-!
+!> @brief Deallocating the OBS_PLY object present within this module
+      SUBROUTINE DELOBS_GEOMERTY
      &( )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    Deallocating the OBS_PLY object present within this module
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/05/2023
-!+        V9P1
-!+        FIRST IMPLEMENTATION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|          |   |
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -2621,26 +2376,11 @@
 !
 !=======================================================================
 !
-!                       **************************
-                        SUBROUTINE DELOBS_VARIABLE
-!                       **************************
-!
+!> @brief
+!!
+!! @param[in,out] VAR VARIABLES TO BE ALLOCATED
+      SUBROUTINE DELOBS_VARIABLE
      &( VAR )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V9P1
-!+        FIRST IMPLEMENTATION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| VAR      |<->| VARIABLES TO BE ALLOCATED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -2666,37 +2406,22 @@
 !
 !=======================================================================
 !
-!                       ***************************
-                        SUBROUTINE SET_OBJ_PROPERTY
-!                       ***************************
-!
+!> @brief Copy the surfaces form the TELEMAC onto the obstacles.
+!!        Computes the width for crossing obstacles.
+!!        Allocate principal variables
+!!
+!! @param[in,out] GEO     GEOMETRY ASSOCIATED TO AN OBSTACLE
+!! @param[in,out] VAR     TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
+!! @param[in]     SURF    2D SURFACE AROUND NODE
+!! @param[in]     MESH    TELEMAC 2D MESH
+!! @param[in]     NPLAN   NUMBER OF PLANS IN 3D (= 1 IN 2D)
+!! @param[in]     NTRAC   NUMBER OF TRACERS
+!! @param[in]     OPTOBS  TYPE OF SOURCES (1,2) AND WHETHER FE OR FV (+,-)
+!!                        ALSO SPECIFICS OF TRACERS' ADVECTION SCHEME
+!! @param[in]     ISCROSS WHETHER OBS IS CROSSING OR CONDUCTING THE FLOW
+!! @param[in]     SPHERI  LOGICAL, IF YES : SPHERICAL COORDINATES
+      SUBROUTINE SET_OBJ_PROPERTY
      &( GEO,VAR,SURF,MESH,NPLAN,NTRAC,OPTOBS,ISCROSS,SPHERI )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    Copy the surfaces form the TELEMAC onto the obstacles.
-!+        Computes the width for crossing obstacles.
-!+        Allocate principal variables
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        11/11/2023
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
-!| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
-!| SURF     |-->| 2D SURFACE AROUND NODE
-!| MESH     |-->| TELEMAC 2D MESH
-!| NPLAN    |-->| NUMBER OF PLANS IN 3D (= 1 IN 2D)
-!| NTRAC    |-->| NUMBER OF TRACERS
-!| OPTOBS   |-->| TYPE OF SOURCES (1,2) AND WHETHER FE OR FV (+,-)
-!|          |-->| ALSO SPECIFICS OF TRACERS' ADVECTION SCHEME
-!| ISCROSS  |-->| WHETHER OBS IS CROSSING OR CONDUCTING THE FLOW
-!| SPHERI   |-->| LOGICAL, IF YES : SPHERICAL COORDINATES.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -2935,39 +2660,19 @@
 !
 !=======================================================================
 !
-!                       ***************************
-                        SUBROUTINE SET_OBJ_VARIABLE
-!                       ***************************
-!
+!> @brief Copy the relevant variables from the TELEMAC MESH
+!!        onto the obstacles
+!!
+!! @param[in,out] GEO AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
+!! @param[in,out] VAR VARIABLES HELD BY THE OBSTACLES
+!! @param[in]     H   WATER DEPTH (DEFINED ON THE LOCAL TELEMAC MESH)
+!! @param[in]     U   U-VELOCITY COMPONENT
+!! @param[in]     V   V-VELOCITY COMPONENT
+!! @param[in]     T   TRACERS
+!! @param[in]     Z   BED LEVEL IN 2D AND Z PLANES IN 3D ( Z(1)=ZF )
+!! @param[in]     M   MASSES / VOLUMES IN 3D
+      SUBROUTINE SET_OBJ_VARIABLE
      &( GEO,VAR,H,U,V,T,Z,M )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    Copy the relevant variables from the TELEMAC MESH
-!+        onto the obstacles
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!history  A BREUGEM (IMDC) S.E. BOURBAN (EDF R&D)
-!+        20/06/2025
-!+        V9P1
-!+        Parallel speed-up optimisation using arrays.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GEO     |<->| AN OBSTACLE' GEOMETRY, FOR ANY OBSTACLE
-!| VAR     |<->| VARIABLES HELD BY THE OBSTACLES
-!| H       |-->| WATER DEPTH (DEFINED ON THE LOCAL TELEMAC MESH)
-!| U       |-->| U-VELOCITY COMPONENT
-!| V       |-->| V-VELOCITY COMPONENT
-!| T       |-->| TRACERS
-!| Z       |-->| BED LEVEL IN 2D AND Z PLANES IN 3D ( Z(1)=ZF )
-!| M       |-->| MASSES / VOLUMES IN 3D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -3041,30 +2746,15 @@
 !
 !=======================================================================
 !
-!                         *******************
-                          SUBROUTINE B_MINMAX
-!                         *******************
-!
+!> @brief Optimising the parallel exchanges of variables by doing it
+!!        for all values at once, using P_MAX_ARRAY and P_MIN_ARRAY
+!!
+!! @param[in,out] VAR   VARIABLES HELD BY THE OBSTACLES
+!! @param[in]     NPOIN NUMBER OF EXCHANGED VALUES ( =NPOIN*NPLAN*NTRAC )
+!! @param[in,out] B_MIN DUMMY ARRAY TO HOLD THE MIN OF VALUES ON ALL PROCESSORS
+!! @param[in,out] B_MAX DUMMY ARRAY TO HOLD THE MAX OF VALUES ON ALL PROCESSORS
+      SUBROUTINE B_MINMAX
      &( VAR,NPOIN,B_MIN,B_MAX )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    Optimisng the parallel exchanges of variables by doing it
-!         for all values at once, using P_MAX_ARRAY and P_MIN_ARRAY
-!
-!history  Alexander BREUGEM (IMDC)
-!+        20/01/2024
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| VAR    |<->| VARIABLES HELD BY THE OBSTACLES
-!| NPOIN  |-->| NUMBER OF EXCHANGED VALUES ( =NPOIN*NPLAN*NTRAC )
-!| B_MIN  |<->| DUMMY ARRAY TO HOLD THE MIN OF VALUES ON ALL PROCESSORS
-!| B_MAX  |<->| DUMMY ARRAY TO HOLD THE MAX OF VALUES ON ALL PROCESSORS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -3093,29 +2783,20 @@
 !
 !=======================================================================
 !
-!                     ********************
-                      SUBROUTINE INTERSECT
-!                     ********************
-!
+!> @brief Computes the intersection between two segments
+!!
+!! @param[in]     X1    ABSCISSA OF THE FIRST POINT OF THE FIRST SEGMENT
+!! @param[in]     Y1    ORDINATE OF THE FIRST POINT OF THE FIRST SEGMENT
+!! @param[in]     X2    ABSCISSA OF THE SECOND POINT OF THE FIRST SEGMENT
+!! @param[in]     Y2    ORDINATE OF THE SECOND POINT OF THE FIRST SEGMENT
+!! @param[in]     X3    ABSCISSA OF THE FIRST POINT OF THE SECOND SEGMENT
+!! @param[in]     Y3    ORDINATE OF THE FIRST POINT OF THE SECOND SEGMENT
+!! @param[in]     X4    ABSCISSA OF THE SECOND POINT OF THE SECOND SEGMENT
+!! @param[in]     Y4    ORDINATE OF THE SECOND POINT OF THE SECOND SEGMENT
+!! @param[out]    DET   RESULTING VECTOR PRODUCT
+!! @param[out]    CROSS RESULTING INTERSECTION TEST
+      SUBROUTINE INTERSECT
      &( X1,Y1,X2,Y2,X3,Y3,X4,Y4,DET,CROSS )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    Computes the intersection between two segments
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X1,Y1,X2,Y2  |-->| NODES DEFINING THE FIRST SEGMENT
-!| X3,Y3,X4,Y4  |-->| NODES DEFINING THE SECOND SEGMENT
-!| DET          |<->| RESULTING VECTOR PRODUCT
-!| CROSS        |<->| RESULTING INTERSECTION TEST
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -3167,41 +2848,35 @@
 !
 !=======================================================================
 !
-!                       ********************
-                        SUBROUTINE DIST2LINE
-!                       ********************
-!
+!> @brief RETURN THE DISTANCE (IN THE FORM OF A VECTOR) BETWEEN A
+!!        POINT (XP,YP) AND THE SEMENT DEFINED BY THE TWO POINTS
+!!        (XL1,YL1) AND (XL2,YL2).
+!!
+!! @details
+!! COMMENTED IS THE CASE FOR A SIGNED DISTANCE,
+!! (+) ON THE RIGHT, (-) ON THE LEFT.
+!!
+!! IF THE TWO POINTS OF THE LINE ARE THE SAME, THEN THE
+!! DISTANCE IS THAT OF THE TWO POINTS (XP,YP) AND (XL1,YL1)
+!!
+!! IF THE POINT (XP,YP) IS BEYOND THAT OF THE PROJECTION ON
+!! THE SEGMENT, THEN IT RETURNS THE DISTANCE TO THE NEAREST
+!! END OF THE SEGMENT.
+!!
+!! @param[in]     XP  ORDINATE OF THE POINT
+!! @param[in]     YP
+!! @param[in]     XL1 ORDINATE OF THE FIRST POINT OF THE LINE
+!! @param[in]     YL1
+!! @param[in]     XL2 ORDINATE OF THE SECOND POINT OF THE LINE
+!! @param[in]     YL2
+!! @param[in,out] DX  X COMPONENT OF THE VECTOR CORRESPONDING TO THE
+!!                    DISTANCE TO THE LINE
+!! @param[in,out] DY  Y COMPONENT OF THE VECTOR CORRESPONDING TO THE
+!!                    DISTANCE TO THE LINE
+!! @param[in,out] DET RESULTING VECTOR PRODUCT
+!! @param[in,out] CSQ SIGNING THE LEFT OR RIGHT SIDE OF THE LINE
+      SUBROUTINE DIST2LINE
      &( XP,YP,XL1,YL1,XL2,YL2,DX,DY,DET,CSQ )
-!
-!***********************************************************************
-! TELEMAC2D   V9P1
-!***********************************************************************
-!
-!brief    RETURN THE DISTANCE (IN THE FORM OF A VECTOR) BETWEEN A
-!+          POINT (XP,YP) AND THE SEMENT DEFINED BY THE TWO POINTS
-!+          (XL1,YL1) AND (XL2,YL2).
-!+        COMMENTED IS THE CASE FOR A SIGNED DISTANCE,
-!+          (+) ON THE RIGHT, (-) ON THE LEFT
-!+
-!+        IF THE TWO POINTS OF THE LINE ARE THE SAME, THEN THE
-!+          DISTANCE IS THAT OF THE TWO POINTS (XP,YP) AND (XL1,YL1)
-!+        IF THE POINT (XP,YP) IS BEYOND THAT OF THE PROJECTION ON
-!+          THE SEGMENT, THEN IT RETURNS THE DISTANCE TO THE NEAREST
-!+          END OF THE SEGMENT.
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| XP,XP          |-->| COORDINATES OF THE POINT
-!| XL1,YL1        |-->| COORDINATE OF THE FIRST POINT OF THE LINE
-!| XL2,YL2        |-->| COORDINATE OF THE SECOND POINT OF THE LINE
-!| DX,DY          |<->| DISTANCE TO THE LINE AS A VECTOR COMPONENT
-!| DET            |<->| RESULTING VECTOR PRODUCT
-!| CSQ            |<->| SIGNING THE LEFT OR RIGHT SIDE OF THE LINE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

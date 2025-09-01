@@ -1,7 +1,110 @@
-!                   *********************
-                    SUBROUTINE PROPAG_ADJ
-!                   *********************
-!
+!> @brief COMPUTES THE RIGHT HAND SIDE OF THE ADJOINT SYSTEM
+!!        IN MATRIX FORM.
+!!
+!! @verbatim
+!!        T      N-1    T     N-1    T     N-1        *
+!!         AM1  P     +  CM1 Q     +  CM2 R     =  CV1
+!!        T     N-1     T     N-1                     *
+!!         BM1 P      +  AM2 Q                  =  CV2
+!!        T     N-1                  T     N-1        *
+!!         BM2 P                   +  AM3 R     =  CV3
+!! @endverbatim
+!!
+!! @param[in]     UN      X-COMPONENT OF VELOCITY AT TIME T(N)
+!! @param[in]     VN      Y-COMPONENT OF VELOCITY AT TIME T(N)
+!! @param[in]     HN      DEPTH AT TIME T(N)
+!! @param[in,out] MESH    MESH STRUCTURE
+!! @param[in]     ZF      ELEVATION OF BOTTOM
+!! @param[in,out] AM1     MATRIX APPLYING TO H
+!! @param[in,out] AM2     MATRIX APPLYING TO U
+!! @param[in,out] AM3     MATRIX APPLYING TO V
+!! @param[in,out] BM1
+!! @param[in,out] BM2     MATRIX
+!! @param[in,out] CM1     MATRIX
+!! @param[in,out] CM2     MATRIX
+!! @param[in,out] TM1     MATRIX
+!! @param[in,out] CV1     RIGHT-HAND SIDE OF LINEAR SYSTEM
+!! @param[in,out] CV2     RIGHT-HAND SIDE OF LINEAR SYSTEM
+!! @param[in,out] CV3     RIGHT-HAND SIDE OF LINEAR SYSTEM
+!! @param[in,out] TE3     WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
+!! @param[in,out] T1      WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T2      WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T3      WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T4      WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T5      WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T6      WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T7      WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T10     WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T11
+!! @param[in]     LIMPRO  BOUNDARY CONDITIONS FOR H, U V PER POINTS
+!!                        AND SEGMENTS
+!! @param[in,out] MASK    BLOCK OF MASKS FOR SEGMENTS :
+!!                        MASK(MSK1): 1. IF KDIR ON U 0. ELSE
+!!                        MASK(MSK2): 1. IF KDIR ON V 0. ELSE
+!!                        MASK(MSK3): 1. IF KDDL ON U 0. ELSE
+!!                        MASK(MSK4): 1. IF KDDL ON V 0. ELSE
+!!                        MASK(MSK6): 1. IF KNEU ON V 0. ELSE
+!!                        MASK(MSK7): 1. IF KOND 0. ELSE
+!!                        MASK(MSK9): 1. IF KDIR ON H (POINT)
+!! @param[in]     GRAV    GRAVITY
+!! @param[in]     CF      ADIMENSIONAL FRICTION COEFFICIENT
+!! @param[in]     LT      ITERATION NUMBER
+!! @param[in]     AT      TIME IN SECONDS
+!! @param[in]     DT      TIME STEP
+!! @param[in]     TETAH   IMPLICITATION OF H IN U EQUATION
+!! @param[in]     TETAU   IMPLICITATION OF U AND
+!! @param[in]     KDIR    CONVENTION FOR DIRICHLET POINT
+!! @param[in]     INFOGR  IF YES, INFORMATION ON GRADIENT
+!! @param[in]     KFROT   KEYWORD: 'LAW OF BOTTOM FRICTION'
+!! @param[in]     MSK     IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL  MASKING OF ELEMENTS
+!!                        =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     MASKPT  MASKING PER POINT
+!!                        =1. : NORMAL   =0. : MASKED
+!! @param[in,out] RHS     BLOCK OF PRIVATE BIEF_OBJ STRUCTURES
+!! @param[in,out] TB      BLOCK WITH T1,T2,...
+!! @param[in]     SOLSYS  KEYWORD: 'TREATMENT OF THE LINEAR SYSTEM'
+!! @param[in,out] SLVPRO  SOLVER STRUCTURE FOR PROPAGATION
+!! @param[in]     VERTIC  IF YES, THERE ARE VERTICAL STRUCTURES
+!! @param[in,out] U
+!! @param[in,out] V
+!! @param[in,out] H
+!! @param[in,out] UU      ADJOINT U
+!! @param[in,out] VV      ADJOINT V
+!! @param[in,out] HH      ADJOINT H
+!! @param[in,out] UIT1    DIRECT U AT TIME IT+1
+!! @param[in,out] VIT1    DIRECT V AT TIME IT+1
+!! @param[in,out] HIT1    DIRECT H AT TIME IT+1
+!! @param[in,out] PP      ADJOINT H
+!! @param[in,out] QQ      ADJOINT U
+!! @param[in,out] RR      ADJOINT R
+!! @param[in,out] TAM1    MATRIX FOR ADJOINT SYSTEM
+!! @param[in,out] TAM2    MATRIX FOR ADJOINT SYSTEM
+!! @param[in,out] TAM3    MATRIX FOR ADJOINT SYSTEM
+!! @param[in,out] TBM1    MATRIX FOR ADJOINT SYSTEM
+!! @param[in,out] TBM2    MATRIX FOR ADJOINT SYSTEM
+!! @param[in,out] TCM1    MATRIX FOR ADJOINT SYSTEM
+!! @param[in,out] TCM2    MATRIX FOR ADJOINT SYSTEM
+!! @param[in,out] MATADJ  BLOCK OF MATRICES FOR ADJOINT SYSTEM
+!! @param[in,out] UNKADJ  BLOCK OF UNKNOWNS OF ADJOINT SYSTEM
+!! @param[in,out] ADJDIR  DIRICHLET CONDITIONS FOR ADJOINT VARIABLES
+!! @param[in]     ESTIME  ???? NOT USED ()
+!! @param[in]     OPTCOST OPTION FOR COMPUTING THE COST FUNCTION
+!! @param[in]     NIT     TOTAL NUMBER OF ITERATIONS
+!! @param[in,out] VARSOR  BLOCK OF VARIABLES IN RESULT FILE
+!! @param[in,out] ALIRE   INTEGER ARRAY STATING WHICH VARIABLES MUST BE READ
+!! @param[in,out] TROUVE  INTEGER ARRAY SAYING IF A VARIABLE HAS BEEN FOUND
+!! @param[in]     MAXVAR  MAXIMUM NUMBER OF VARIABLES
+!! @param[in,out] TEXTE   WORK STRINGS, LIKE TEXREF
+!! @param[in,out] CHESTR  FRICTION COEFFICIENT ON BOTTOM
+!! @param[in]     KARMAN
+!! @param[in]     NDEF    DEFAULT MANNING
+!! @param[in]     LISRUG  TURBULENCE REGIME (1: SMOOTH 2: ROUGH)
+!! @param[in,out] CHBORD  FRICTION COEFFICIENT ON BOUNDARY
+!! @param[in,out] CFBOR   ADIMENSIONAL FRICTION COEFFICIENT ON BOUNDARY
+!! @param[in]     HFROT   KEYWORD: 'DEPTH IN FRICTION TERMS'
+!! @param[in]     UNSV2D  INVERSE OF INTEGRALS OF TEST FUNCTIONS
+      SUBROUTINE PROPAG_ADJ
      &(UN,VN,HN,
      & MESH,ZF,AM1,AM2,AM3,BM1,BM2,CM1,CM2,TM1,
      & CV1,CV2,CV3,
@@ -19,155 +122,6 @@
      & ALIRE,TROUVE,MAXVAR,
      & TEXTE,CHESTR,KARMAN,NDEF,
      & LISRUG,CHBORD,CFBOR,HFROT,UNSV2D)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE RIGHT HAND SIDE OF THE ADJOINT SYSTEM
-!+                IN MATRIX FORM.
-!code
-!+        T      N-1    T     N-1    T     N-1        *
-!+         AM1  P     +  CM1 Q     +  CM2 R     =  CV1
-!+
-!+        T     N-1     T     N-1                     *
-!+         BM1 P      +  AM2 Q                  =  CV2
-!+
-!+        T     N-1                  T     N-1        *
-!+         BM2 P                   +  AM3 R     =  CV3
-!
-!history  J-M HERVOUET (LNHE)     ; C MOULIN (LNH)
-!+        24/04/1997
-!+        V5P5
-!+
-!
-!history  A LEOPARDI (UNINA)
-!+        18/09/2000
-!+
-!+
-!
-!history
-!+        13/11/2000
-!+
-!+   COMPLETE VERSION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ADJDIR         |<--| DIRICHLET CONDITIONS FOR ADJOINT VARIABLES
-!| ALIRE          |<--| INTEGER ARRAY STATING WHICH VARIABLES MUST BE READ
-!| AM1            |<->| MATRIX APPLYING TO H
-!| AM2            |<->| MATRIX APPLYING TO U
-!| AM3            |<->| MATRIX APPLYING TO V
-!| AT             |-->| TIME IN SECONDS
-!| BM2            |<->| MATRIX
-!| CF             |<--| ADIMENSIONAL FRICTION COEFFICIENT
-!| CFBOR          |<--| ADIMENSIONAL FRICTION COEFFICIENT ON BOUNDARY
-!| CHBORD         |<--| FRICTION COEFFICIENT ON BOUNDARY
-!| CHESTR         |-->| FRICTION COEFFICIENT ON BOTTOM
-!| CM1            |<->| MATRIX
-!| CM2            |<->| MATRIX
-!| CV1            |<->| RIGHT-HAND SIDE OF LINEAR SYSTEM
-!| CV2            |<->| RIGHT-HAND SIDE OF LINEAR SYSTEM
-!| CV3            |<->| RIGHT-HAND SIDE OF LINEAR SYSTEM
-!| DIRBOR         |<--| BLOCK WITH DIRICHLET BOUNDARY CONDITIONS
-!| DT             |-->| TIME STEP
-!| ESTIME         |---| ???? NOT USED ()
-!| GRAV           |-->| GRAVITY
-!| HFROT          |-->| KEYWORD: 'DEPTH IN FRICTION TERMS'
-!| HH             |<--| ADJOINT H
-!| HIT1           |-->| DIRECT H AT TIME IT+1
-!| HN             |-->| DEPTH AT TIME T(N)
-!| ICONVF         |-->| TYPE OF ADVECTION: 4 INTEGERS
-!|                |   | ICONVF(1) : U AND V
-!|                |   | ICONVF(2) : H (MANDATORY VALUE = 5)
-!|                |   | ICONVF(3) : TRACERS
-!|                |   | ICONVF(4) : K AND EPSILON
-!| INFOGR         |-->| IF YES, INFORMATION ON GRADIENT
-!| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
-!| KFROT          |-->| KEYWORD: 'LAW OF BOTTOM FRICTION'
-!| LIMPRO         |-->| BOUNDARY CONDITIONS FOR H, U V PER POINTS
-!|                |   | AND SEGMENTS
-!| LISRUG         |-->| TURBULENCE REGIME (1: SMOOTH 2: ROUGH)
-!| LT             |-->| ITERATION NUMBER
-!| MASK           |-->| BLOCK OF MASKS FOR SEGMENTS :
-!|                |   | MASK(MSK1): 1. IF KDIR ON U 0. ELSE
-!|                |   | MASK(MSK2): 1. IF KDIR ON V 0. ELSE
-!|                |   | MASK(MSK3): 1. IF KDDL ON U 0. ELSE
-!|                |   | MASK(MSK4): 1. IF KDDL ON V 0. ELSE
-!|                |   | MASK(MSK6): 1. IF KNEU ON V 0. ELSE
-!|                |   | MASK(MSK7): 1. IF KOND 0. ELSE
-!|                |   | MASK(MSK9): 1. IF KDIR ON H (POINT)
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MASKPT         |-->| MASKING PER POINT.
-!|                |   | =1. : NORMAL   =0. : MASKED
-!| MATADJ         |<--| BLOCK OF MATRICES FOR ADJOINT SYSTEM
-!| MAXVAR         |-->| MAXIMUM NUMBER OF VARIABLES
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NDEF           |-->| DEFAULT MANNING
-!| NIT            |-->| TOTAL NUMBER OF ITERATIONS
-!| NREF           |-->| LOGICAL UNIT OF REFERENCE FILE
-!| OPTCOST        |-->| OPTION FOR COMPUTING THE COST FUNCTION
-!| PP             |<--| ADJOINT H
-!| QQ             |<--| ADJOINT U
-!| RHS            |<->| BLOCK OF PRIVATE BIEF_OBJ STRUCTURES
-!| RR             |<--| ADJOINT R
-!| S              |-->| VOID STRUCTURE
-!| SB             |---| NOT USED !!!!!!!!!!!!!!!!!!!!!!
-!| SLVPRO         |-->| SOLVER STRUCTURE FOR PROPAGATION
-!| SOLSYS         |-->| KEYWORD: 'TREATMENT OF THE LINEAR SYSTEM'
-!| T1             |<->| WORK BIEF_OBJ STRUCTURE
-!| T2             |<->| WORK BIEF_OBJ STRUCTURE
-!| T3             |<->| WORK BIEF_OBJ STRUCTURE
-!| T4             |<->| WORK BIEF_OBJ STRUCTURE
-!| T5             |<->| WORK BIEF_OBJ STRUCTURE
-!| T6             |<->| WORK BIEF_OBJ STRUCTURE
-!| T7             |<->| WORK BIEF_OBJ STRUCTURE
-!| T10            |<->| WORK BIEF_OBJ STRUCTURE
-!| TAM1           |<->| MATRIX FOR ADJOINT SYSTEM
-!| TAM2           |<->| MATRIX FOR ADJOINT SYSTEM
-!| TAM3           |<->| MATRIX FOR ADJOINT SYSTEM
-!| TB             |<->| BLOCK WITH T1,T2,...
-!| TBM1           |<->| MATRIX FOR ADJOINT SYSTEM
-!| TBM2           |<->| MATRIX FOR ADJOINT SYSTEM
-!| TCM1           |<->| MATRIX FOR ADJOINT SYSTEM
-!| TCM2           |<->| MATRIX FOR ADJOINT SYSTEM
-!| TE3            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
-!| TETAH          |-->| IMPLICITATION OF H IN U EQUATION
-!| TETAHC         |-->| IMPLICITATION OF H IN CONTINUITY
-!| TETAU          |-->| IMPLICITATION OF U AND
-!| TEXTE          |<--| WORK STRINGS, LIKE TEXREF
-!| TM1            |<->| MATRIX
-!| TROUVE         |<--| INTEGER ARRAY SAYING IF A VARIABLE HAS BEEN FOUND
-!| UIT1           |<--| DIRECT U AT TIME IT+1
-!| UN             |<->| X-COMPONENT OF VELOCITY AT TIME T(N)
-!| VN             |<->| Y-COMPONENT OF VELOCITY AT TIME T(N)
-!| UNKADJ         |<->| BLOCK OF UNKNOWNS OF ADJOINT SYSTEM
-!| UNSV2D         |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
-!| UU             |<--| ADJOINT U
-!| VARSOR         |<->| BLOCK OF VARIABLES IN RESULT FILE
-!| VERTIC         |-->| IF YES, THERE ARE VERTICAL STRUCTURES
-!| VIT1           |<--| DIRECT V AT TIME IT+1
-!| VV             |<->| ADJOINT V
-!| ZF             |-->| ELEVATION OF BOTTOM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_PROPAG_ADJ => PROPAG_ADJ

@@ -1,98 +1,70 @@
-!                   *****************
-                    SUBROUTINE OM0101
-!                   *****************
-!
+!> @brief OPERATIONS ON MATRICES WITH P1 SEGMENT.
+!!
+!! @verbatim
+!!   D: DIAGONAL MATRIX
+!!   C: CONSTANT
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON MATRICES M AND N, D AND C.
+!!   THE RESULT IS MATRIX M.
+!!      OP = 'M=N     '  : COPIES N IN M
+!!      OP = 'M=CN    '  : MULTIPLIES N BY C
+!!      OP = 'M=M+CN  '  : ADDS CN TO M
+!!      OP = 'M=M+N   '  : ADDS N TO M
+!!      OP = 'M=TN    '  : COPIES TRANSPOSE OF N IN M
+!!      OP = 'M=M+TN  '  : ADDS TN TO M
+!!      OP = 'M=MD    '  : M X D
+!!      OP = 'M=DM    '  : D X M
+!!      OP = 'M=DMD   '  : D X M X D
+!!      OP = 'M=X(M)  '  : NOT SYMMETRICAL FORM OF M
+!!                         (OLD MATSNS)
+!!      OP = 'M=MSK(M)'  : MASKS M EXTRADIAGONAL TERMS
+!!                         (OLD MASKEX)
+!!                         THE MASK IS TAKEN FROM D
+!! @endverbatim
+!!
+!! @verbatim
+!!  CONVENTION FOR THE STORAGE OF EXTRA-DIAGONAL TERMS:
+!!      XM(IELEM,1)  ---->  M(1,2)
+!!      XM(IELEM,2)  ---->  M(2,1)
+!! @endverbatim
+!!
+!! @param[in]     OP     OPERATION TO BE DONE (SEE ABOVE)
+!! @param[in,out] DM     DIAGONAL OF M
+!! @param[in,out] TYPDIM TYPE OF DIAGONAL OF M:
+!!                       TYPDIM = 'Q' : ANY VALUE
+!!                       TYPDIM = 'I' : IDENTITY
+!!                       TYPDIM = '0' : ZERO
+!! @param[in,out] XM     OFF-DIAGONAL TERMS OF M
+!! @param[in,out] TYPEXM TYPE OF OFF-DIAGONAL TERMS OF M:
+!!                       TYPEXM = 'Q' : ANY VALUE
+!!                       TYPEXM = 'S' : SYMMETRIC
+!!                       TYPEXM = '0' : ZERO
+!! @param[in]     DN     DIAGONAL OF N
+!! @param[in,out] TYPDIN TYPE OF DIAGONAL OF N:
+!!                       TYPDIN = 'Q' : ANY VALUE
+!!                       TYPDIN = 'I' : IDENTITY
+!!                       TYPDIN = '0' : ZERO
+!! @param[in]     XN     OFF-DIAGONAL TERMS OF N
+!! @param[in,out] TYPEXN TYPE OF OFF-DIAGONAL TERMS OF N:
+!!                       TYPEXN = 'Q' : ANY VALUE
+!!                       TYPEXN = 'S' : SYMMETRIC
+!!                       TYPEXN = '0' : ZERO
+!! @param[in]     D      A DIAGONAL MATRIX
+!! @param[in]     C      A GIVEN CONSTANT USED IN OPERATION OP
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NDIAG  NUMBER OF TERMS IN THE DIAGONAL
+      SUBROUTINE OM0101
      &(OP ,DM,TYPDIM,XM,TYPEXM,DN,TYPDIN,XN,TYPEXN,D,C,
      & IKLE,NELEM,NELMAX,NDIAG)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    OPERATIONS ON MATRICES WITH P1 SEGMENT.
-!code
-!+   D: DIAGONAL MATRIX
-!+   C: CONSTANT
-!+
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON MATRICES M AND N, D AND C.
-!+
-!+   THE RESULT IS MATRIX M.
-!+
-!+      OP = 'M=N     '  : COPIES N IN M
-!+      OP = 'M=CN    '  : MULTIPLIES N BY C
-!+      OP = 'M=M+CN  '  : ADDS CN TO M
-!+      OP = 'M=M+N   '  : ADDS N TO M
-!+      OP = 'M=TN    '  : COPIES TRANSPOSE OF N IN M
-!+      OP = 'M=M+TN  '  : ADDS TN TO M
-!+      OP = 'M=MD    '  : M X D
-!+      OP = 'M=DM    '  : D X M
-!+      OP = 'M=DMD   '  : D X M X D
-!+      OP = 'M=X(M)  '  : NOT SYMMETRICAL FORM OF M
-!+                         (OLD MATSNS)
-!+      OP = 'M=MSK(M)'  : MASKS M EXTRADIAGONAL TERMS
-!+                         (OLD MASKEX)
-!+                         THE MASK IS TAKEN FROM D
-!
-!code
-!+  CONVENTION FOR THE STORAGE OF EXTRA-DIAGONAL TERMS:
-!+
-!+      XM(IELEM,1)  ---->  M(1,2)
-!+      XM(IELEM,2)  ---->  M(2,1)
-!
-!history  J-M HERVOUET (LNHE)     ; F  LEPEINTRE (LNH)
-!+        05/02/91
-!+        V5P6
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| A GIVEN CONSTANT USED IN OPERATION OP
-!| D              |-->| A DIAGONAL MATRIX
-!| DM             |<->| DIAGONAL OF M
-!| DN             |-->| DIAGONAL OF N
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| NDIAG          |-->| NUMBER OF TERMS IN THE DIAGONAL
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
-!| TYPDIM         |<->| TYPE OF DIAGONAL OF M:
-!|                |   | TYPDIM = 'Q' : ANY VALUE
-!|                |   | TYPDIM = 'I' : IDENTITY
-!|                |   | TYPDIM = '0' : ZERO
-!| TYPDIN         |<->| TYPE OF DIAGONAL OF N:
-!|                |   | TYPDIN = 'Q' : ANY VALUE
-!|                |   | TYPDIN = 'I' : IDENTITY
-!|                |   | TYPDIN = '0' : ZERO
-!| TYPEXM         |-->| TYPE OF OFF-DIAGONAL TERMS OF M:
-!|                |   | TYPEXM = 'Q' : ANY VALUE
-!|                |   | TYPEXM = 'S' : SYMMETRIC
-!|                |   | TYPEXM = '0' : ZERO
-!| TYPEXN         |-->| TYPE OF OFF-DIAGONAL TERMS OF N:
-!|                |   | TYPEXN = 'Q' : ANY VALUE
-!|                |   | TYPEXN = 'S' : SYMMETRIC
-!|                |   | TYPEXN = '0' : ZERO
-!| XM             |-->| OFF-DIAGONAL TERMS OF M
-!| XN             |-->| OFF-DIAGONAL TERMS OF N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_OM0101 => OM0101
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
       INTEGER, INTENT(IN)             :: NELEM,NELMAX,NDIAG
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,2)
@@ -107,7 +79,7 @@
       CHARACTER(LEN=8), INTENT(IN)    :: OP
       CHARACTER(LEN=1), INTENT(INOUT) :: TYPDIM,TYPEXM,TYPDIN,TYPEXN
 !
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
       INTEGER I,J,IELEM
 !

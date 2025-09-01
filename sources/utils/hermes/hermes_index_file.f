@@ -1,18 +1,6 @@
-!                 ************************
-                  MODULE HERMES_INDEX_FILE
-!                 ************************
-!
-!***********************************************************************
-! HERMES                                                            2018
-!***********************************************************************
-!
-!brief    Implementation of the index files use by concatenated serafin
-!         and MED
-!
-!history YOANN AUDOUIN
-!+       10/05/2018
-!+       Initial version
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Implementation of the index files used by concatenated SELAFIN
+!!        and MED
+      MODULE HERMES_INDEX_FILE
 !
       IMPLICIT NONE
 !
@@ -28,27 +16,15 @@
       END INTERFACE WRITE_INDEX
 !
       CONTAINS
-
-!***********************************************************************
-      SUBROUTINE OPEN_INDEX
-!***********************************************************************
 !
+!> @brief Open an index file, either for writing or reading and return
+!!        the file id.
+!!
+!! @param[in]     FILENAME NAME OF THE FILE ASSOCIATED TO THE INDEX
+!! @param[out]    FILE_ID  FILE DESCRIPTOR
+      SUBROUTINE OPEN_INDEX
      &(FILENAME, FILE_ID)
 !
-!***********************************************************************
-! HERMES                                                      10/05/2018
-!***********************************************************************
-!
-!BRIEF    Open an index file, either for writing or reading and return
-!         the file id.
-!
-!HISTORY  Judicaël Grasset (Daresbury Lab & EDF)
-!+        10/05/2018
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILENAME       |<--| NAME OF THE FILE ASSOCIATED TO THE INDEX
-!| FILE_ID        |<--| FILE DESCRIPTOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         USE DECLARATIONS_SPECIAL
         CHARACTER(LEN=*), INTENT(IN)  :: FILENAME
         INTEGER,          INTENT(OUT) :: FILE_ID
@@ -78,30 +54,19 @@
           ENDIF
         ENDIF
       END SUBROUTINE
-!***********************************************************************
-      SUBROUTINE READ_INDEX64
-!***********************************************************************
 !
+!> @brief Read offsets from the index file. If openmode is read then we
+!!        read the offset needed for reading our part. If openmode is
+!!        write we read the offset needed to write after our part.
+!!
+!! @param[in]     IDX_ID       FILE ID OF THE INDEX FILE
+!! @param[in]     OPENMODE     OPENMODE OF THE FILE ASSOCIATED TO THE INDEX
+!! @param[in]     MESH_NUMBER  NUMBER OF THE MESH WE ARE WORKING WITH
+!! @param[out]    OFFSET_BEGIN OFFSET TO THE BEGINING OF OUR PART
+!! @param[out]    OFFSET_END   OFFSET TO THE END OF OUR PART
+      SUBROUTINE READ_INDEX64
      &(IDX_ID,OPENMODE,MESH_NUMBER,OFFSET_BEGIN,OFFSET_END)
 !
-!***********************************************************************
-! HERMES                                                      10/05/2018
-!***********************************************************************
-!
-!BRIEF    Read offsets from the index file. If openmode is read then we
-!         read the offset needed for reading our part. If openmode is
-!         write we read the offset needed to write after our part.
-!
-!HISTORY  Judicaël Grasset (Daresbury Lab & EDF)
-!+        10/05/2018
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IDX_ID       |-->| FILE ID OF THE INDEX FILE
-!| OPENMODE     |-->| OPENMODE OF THE FILE ASSOCIATED TO THE INDEX
-!| MESH_NUMBER  |-->| NUMBER OF THE MESH WE ARE WORKING WITH
-!| OFFSET_BEGIN |<--| OFFSET TO THE BEGINING OF OUR PART
-!| OFFSET_END   |<--| OFFSET TO THE END OF OUR PART
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         USE DECLARATIONS_SPECIAL
         INTEGER,          INTENT(IN)  :: IDX_ID
         CHARACTER(LEN=9), INTENT(IN)  :: OPENMODE
@@ -130,27 +95,16 @@
           READ(IDX_ID,POS=POS)OFFSET_BEGIN,OFFSET_END
         ENDIF
       END SUBROUTINE
-!***********************************************************************
-      SUBROUTINE WRITE_INDEX64
-!***********************************************************************
 !
+!> @brief Write the offset of our part into the index file
+!!
+!! @param[in]     IDX_ID       FILE ID OF THE INDEX FILE
+!! @param[in]     MESH_NUMBER  NUMBER OF THE MESH WE ARE WORKING WITH
+!! @param[in]     OFFSET_BEGIN OFFSET TO THE BEGINING OF OUR PART
+!! @param[in]     OFFSET_END   OFFSET TO THE END OF OUR PART
+      SUBROUTINE WRITE_INDEX64
      &(IDX_ID,MESH_NUMBER,OFFSET_BEGIN,OFFSET_END)
 !
-!***********************************************************************
-! HERMES                                                      10/05/2018
-!***********************************************************************
-!
-!BRIEF    Write the offset of our part into the index file
-!
-!HISTORY  Judicaël Grasset (Daresbury Lab & EDF)
-!+        10/05/2018
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IDX_ID       |-->| FILE ID OF THE INDEX FILE
-!| MESH_NUMBER  |-->| NUMBER OF THE MESH WE ARE WORKING WITH
-!| OFFSET_BEGIN |-->| OFFSET TO THE BEGINING OF OUR PART
-!| OFFSET_END   |-->| OFFSET TO THE END OF OUR PART
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         USE DECLARATIONS_SPECIAL
         INTEGER,          INTENT(IN) :: IDX_ID
         INTEGER,          INTENT(IN) :: MESH_NUMBER
@@ -161,30 +115,19 @@
         POS=(MESH_NUMBER-1)*8*2+1
         WRITE(UNIT=IDX_ID,POS=POS)OFFSET_BEGIN,OFFSET_END
       END SUBROUTINE
-!***********************************************************************
-      SUBROUTINE READ_INDEX32
-!***********************************************************************
 !
+!> @brief Read offsets from the index file. If openmode is read then we
+!!        read the offset needed for reading our part. If openmode is
+!!        write we read the offset needed to write after our part.
+!!
+!! @param[in]     IDX_ID       FILE ID OF THE INDEX FILE
+!! @param[in]     OPENMODE     OPENMODE OF THE FILE ASSOCIATED TO THE INDEX
+!! @param[in]     MESH_NUMBER  NUMBER OF THE MESH WE ARE WORKING WITH
+!! @param[out]    OFFSET_BEGIN OFFSET TO THE BEGINING OF OUR PART
+!! @param[out]    OFFSET_END   OFFSET TO THE END OF OUR PART
+      SUBROUTINE READ_INDEX32
      &(IDX_ID,OPENMODE,MESH_NUMBER,OFFSET_BEGIN,OFFSET_END)
 !
-!***********************************************************************
-! HERMES                                                      10/05/2018
-!***********************************************************************
-!
-!BRIEF    Read offsets from the index file. If openmode is read then we
-!         read the offset needed for reading our part. If openmode is
-!         write we read the offset needed to write after our part.
-!
-!HISTORY  Judicaël Grasset (Daresbury Lab & EDF)
-!+        10/05/2018
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IDX_ID       |-->| FILE ID OF THE INDEX FILE
-!| OPENMODE     |-->| OPENMODE OF THE FILE ASSOCIATED TO THE INDEX
-!| MESH_NUMBER  |-->| NUMBER OF THE MESH WE ARE WORKING WITH
-!| OFFSET_BEGIN |<--| OFFSET TO THE BEGINING OF OUR PART
-!| OFFSET_END   |<--| OFFSET TO THE END OF OUR PART
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         USE DECLARATIONS_SPECIAL
         INTEGER,          INTENT(IN)  :: IDX_ID
         CHARACTER(LEN=9), INTENT(IN)  :: OPENMODE
@@ -213,27 +156,16 @@
           READ(IDX_ID,POS=POS)OFFSET_BEGIN,OFFSET_END
         ENDIF
       END SUBROUTINE
-!***********************************************************************
-      SUBROUTINE WRITE_INDEX32
-!***********************************************************************
 !
+!> @brief Write the offset of our part into the index file
+!!
+!! @param[in]     IDX_ID       FILE ID OF THE INDEX FILE
+!! @param[in]     MESH_NUMBER  NUMBER OF THE MESH WE ARE WORKING WITH
+!! @param[in]     OFFSET_BEGIN OFFSET TO THE BEGINING OF OUR PART
+!! @param[in]     OFFSET_END   OFFSET TO THE END OF OUR PART
+      SUBROUTINE WRITE_INDEX32
      &(IDX_ID,MESH_NUMBER,OFFSET_BEGIN,OFFSET_END)
 !
-!***********************************************************************
-! HERMES                                                      10/05/2018
-!***********************************************************************
-!
-!BRIEF    Write the offset of our part into the index file
-!
-!HISTORY  Judicaël Grasset (Daresbury Lab & EDF)
-!+        10/05/2018
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IDX_ID       |-->| FILE ID OF THE INDEX FILE
-!| MESH_NUMBER  |-->| NUMBER OF THE MESH WE ARE WORKING WITH
-!| OFFSET_BEGIN |-->| OFFSET TO THE BEGINING OF OUR PART
-!| OFFSET_END   |-->| OFFSET TO THE END OF OUR PART
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         USE DECLARATIONS_SPECIAL
         INTEGER, INTENT(IN) :: IDX_ID
         INTEGER, INTENT(IN) :: MESH_NUMBER

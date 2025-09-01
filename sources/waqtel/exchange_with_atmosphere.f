@@ -1,34 +1,6 @@
-!                     *******************************
-                      MODULE EXCHANGE_WITH_ATMOSPHERE
-!                     *******************************
-!
-!***********************************************************************
-! WAQTEL
-!***********************************************************************
-!
-!brief    Module containing some subroutines to deal with heat exchange
-!+        with atmosphere
-!
-!history  N. DURAND, A. GINEAU (EDF-LNHE)
-!+        MAY 2011
-!+        V6P0
-!+   SOLRAD, SHORTRAD, EVAPO SUBROUTINES
-!+   LEAP, DAYNUM FUNCTIONS FROM SOGREAH (NOW ARTELIA)
-!
-!history  C.-T. PHAM (EDF-LNHE)
-!+        27/06/2012
-!+        V6P2
-!+   Creation of module EXCHANGE_WITH_ATMOSPHERE from previous
-!+   subroutines
-!
-!history  N. DURAND, N. LORRAIN, C.-T. PHAM (EDF-LNHE)
-!+        03/04/2014
-!+        V7P0
-!+   Update after Nicolas Lorrain's internship
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Module containing some subroutines to deal with heat exchange
+!!        with atmosphere
+      MODULE EXCHANGE_WITH_ATMOSPHERE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -48,57 +20,29 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!                   *****************
-                    SUBROUTINE SOLRAD
-!                   *****************
-!
+!> @brief EVALUATES SOLAR RADIATION INCIDENT ON THE SEA SURFACE
+!!
+!! @details
+!! - CALCULATES SOLAR RADIATION AS FUNCTION OF DAY NUMBER
+!!   OF THE YEAR AND GEOGRAPHICAL LOCATION
+!! - INCLUDES ATMOSPHERICAL ABSORPTION AND REFLECTION, CLOUD
+!!   COVERAGE, SEA SURFACE ALBEDO
+!! - TIME EXPRESSED IN GMT
+!!
+!! @par References
+!! - PERRIN DE BRICHAMBAUT (1975)
+!! - BERLIAND'S METHOD (1960)
+!! - COOPER'S FORMULA (1969)
+!!
+!! @param[out]    RAY_SOL   SOLAR RADIATION INCIDENT ON THE SEA SURFACE
+!! @param[in]     NEBU      NEBULOSITY (IN OCTAS)
+!! @param[in]     MARDAT    DATE (YEAR, MONTH,DAY)
+!! @param[in]     MARTIM    TIME (HOUR, MINUTE,SECOND)
+!! @param[in]     AT        CURRENT TIME
+!! @param[in]     LATITUDE  LATITUDE
+!! @param[in]     LONGITUDE LONGITUDE
+      SUBROUTINE SOLRAD
      &(RAY_SOL,NEBU,MARDAT,MARTIM,AT,LATITUDE,LONGITUDE)
-!
-!***********************************************************************
-! TELEMAC-3D V7P0                             22/06/2012
-!***********************************************************************
-!
-!brief    EVALUATES SOLAR RADIATION INCIDENT ON THE SEA SURFACE
-!+          - CALCULATES SOLAR RADIATION AS FUNCTION OF DAY NUMBER
-!+            OF THE YEAR AND GEOGRAPHICAL LOCATION
-!+          - INCLUDES ATMOSPHERICAL ABSORPTION AND REFLECTION, CLOUD
-!+            COVERAGE, SEA SURFACE ALBEDO
-!+          - TIME EXPRESSED IN GMT
-!+        SOURCES:
-!+          - PERRIN DE BRICHAMBAUT (1975)
-!+          - BERLIAND'S METHOD (1960)
-!+          - COOPER'S FORMULA (1969)
-!
-!history  N. DURAND, A. GINEAU (EDF-LNHE)
-!+        MAY 2011
-!+        V6P0
-!+
-!
-!history  C.-T. PHAM (EDF-LNHE)
-!+        JUNE 2012
-!+        V6P2
-!+   Adding of MARDAT, MARTIM, LATITUDE, LONGITUDE, ALBEDO AND type of
-!+   sky as new arguments + INTENT + cosmetics
-!+
-!
-!history  C.-T. PHAM (EDF-LNHE)
-!+        03/04/2014
-!+        V7P0
-!+   Update after Nicolas Lorrain's internship
-!+   Albedo is not constant in time and is no more an argument
-!+   The type of sky is no more an argument, but fixed in the subroutine
-!+   and may be changed by the user
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| CURRENT TIME
-!| NEBU           |-->| NEBULOSITY (IN OCTAS)
-!| LATITUDE       |-->| LATITUDE
-!| LONGITUDE      |-->| LONGITUDE
-!| MARDAT         |-->| DATE (YEAR, MONTH,DAY)
-!| MARTIM         |-->| TIME (HOUR, MINUTE,SECOND)
-!| RAY_SOL        |<--| SOLAR RADIATION INCIDENT ON THE SEA SURFACE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_WAQTEL,ONLY: ISKYTYPE
       IMPLICIT NONE
@@ -218,34 +162,12 @@
       RETURN
       END SUBROUTINE SOLRAD
 
-!                       *********************
-                        INTEGER FUNCTION LEAP
-!                       *********************
-!
+!> @brief DETERMINES WHETHER IYEAR IS A LEAP YEAR
+!!        DESCRIPTION - RETURNS 1 IF IYEAR IS A LEAP YEAR, 0 OTHERWISE
+!!
+!! @param[in]     IYEAR INDEX OF YEAR
+      INTEGER FUNCTION LEAP
      &(IYEAR)
-!
-!***********************************************************************
-! TELEMAC-3D V6P2                             27/06/2012
-!***********************************************************************
-!
-!brief    DETERMINES WHETHER IYEAR IS A LEAP YEAR
-!+        DESCRIPTION - RETURNS 1 IF IYEAR IS A LEAP YEAR, 0 OTHERWISE
-!+
-!
-!history  C. GUILBAUD (SOGREAH)
-!+        JUNE 2001
-!+        V6P0?
-!+
-!
-!history  C.-T. PHAM (EDF-LNHE)
-!+        27/06/2012
-!+        V6P2
-!+   Introduction into EXCHANGE_WITH_ATMOSPHERE module + INTENT
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IYEAR          |-->| INDEX OF YEAR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -267,40 +189,16 @@
       RETURN
       END FUNCTION LEAP
 
-!                   ********************************
-                    DOUBLE PRECISION FUNCTION DAYNUM
-!                   ********************************
-!
+!> @brief RETURNS DAY NUMBER OF THE YEAR (FRACTIONAL)
+!!
+!! @param[in]     IDAY   INDEX OF DAY
+!! @param[in]     IHOUR  INDEX OF HOUR
+!! @param[in]     IMIN   INDEX OF MINUTE
+!! @param[in]     IMONTH INDEX OF MONTH
+!! @param[in]     ISEC   INDEX OF SECOND
+!! @param[in]     IYEAR  INDEX OF YEAR
+      DOUBLE PRECISION FUNCTION DAYNUM
      &(IYEAR,IMONTH,IDAY,IHOUR,IMIN,ISEC)
-!
-!***********************************************************************
-! TELEMAC-3D V6P2                             27/06/2012
-!***********************************************************************
-!
-!brief    RETURNS DAY NUMBER OF THE YEAR (FRACTIONAL)
-!+
-!
-!history  C. GUILBAUD (SOGREAH)
-!+        JUNE 2001
-!+        V6P0?
-!+
-!
-!history  C.-T. PHAM (EDF-LNHE)
-!+        27/06/2012
-!+        V6P2
-!+   Introduction into EXCHANGE_WITH_ATMOSPHERE module
-!+   Change for type of result (double precision, not integer)
-!+   + REAL conversion + addition of seconds ISEC
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IDAY           |-->| INDEX OF DAY
-!| IHOUR          |-->| INDEX OF HOUR
-!| IMIN           |-->| INDEX OF MINUTE
-!| IMONTH         |-->| INDEX OF MONTH
-!| ISEC           |-->| INDEX OF SECOND
-!| IYEAR          |-->| INDEX OF YEAR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -328,48 +226,19 @@
       RETURN
       END FUNCTION DAYNUM
 
-!                   *******************
-                    SUBROUTINE SHORTRAD
-!                   *******************
-!
+!> @brief CALCULATES ATMOSPHERIC AND WATER RADIATIONS
+!!        SOURCES:
+!!        - SWINBANK'S METHOD
+!!        - T.V.A. 1972
+!!
+!! @param[in]     TREEL   REAL WATER TEMPERATURE
+!! @param[in]     TAIR    AIR TEMPERATURE
+!! @param[in]     NEBU    NEBULOSITY (IN OCTAS)
+!! @param[in]     HREL
+!! @param[out]    RAY_ATM ATMOSPHERIC RADIATION
+!! @param[out]    RAY_EAU WATER RADIATION
+      SUBROUTINE SHORTRAD
      &(TREEL,TAIR,NEBU,HREL,RAY_ATM,RAY_EAU)
-!
-!***********************************************************************
-! TELEMAC-3D V7P0                             22/06/2012
-!***********************************************************************
-!
-!brief    CALCULATES ATMOSPHERIC AND WATER RADIATIONS
-!+        SOURCES:
-!+          - SWINBANK'S METHOD
-!+          - T.V.A. 1972
-!+
-!
-!history  N. DURAND, A. GINEAU (EDF-LNHE)
-!+        MAY 2011
-!+        V6P0
-!+
-!
-!history  C.-T. PHAM (EDF-LNHE)
-!+        JUNE 2012
-!+        V6P2
-!+   Type of cloud taken into account + INTENT + cosmetics
-!+
-!
-!history  C.-T. PHAM (EDF-LNHE)
-!+        03/04/2014
-!+        V7P0
-!+   Update after Nicolas Lorrain's internship
-!+   The type of cloud is no more an argument, but fixed in the subroutine
-!+   and may be changed by the user
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NEBU           |-->| NEBULOSITY (IN OCTAS)
-!| RAY_ATM        |<--| ATMOSPHERIC RADIATION
-!| RAY_EAU        |<--| WATER RADIATION
-!| TAIR           |-->| AIR TEMPERATURE
-!| TREEL          |-->| REAL WATER TEMPERATURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_WAQTEL, ONLY: EMI_EAU,BOLTZ,EMA,IRAY_ATM,COEF_K
       USE DECLARATIONS_SPECIAL
@@ -428,70 +297,27 @@
       RETURN
       END SUBROUTINE SHORTRAD
 
-!                   ****************
-                    SUBROUTINE EVAPO
-!                   ****************
-!
+!> @brief CALCULATES FLUX OF LATENT HEAT (W/M^2)
+!!        CALCULATES SENSIBLE FLUX (W/M^2)
+!!        CALCULAGES EVAPORATED WATER FLOWRATE (M/S)
+!!        SOURCES:
+!!        - BOLTON 1980 FOR SATURATION VAPOUR PRESSURE
+!!
+!! @param[in]     TREEL     REAL WATER TEMPERATURE
+!! @param[in]     TAIR      AIR TEMPERATURE
+!! @param[in]     W2        RELATIVE MAGNITUDE OF WIND AT 2 M
+!! @param[in]     PATM      ATMOSPHERIC PRESSURE (IN PA)
+!! @param[in]     HREL      RELATIVE HUMIDITY
+!! @param[in]     RO        DENSITY
+!! @param[out]    FLUX_EVAP ENERGY FLUX DUE TO EVAPORATED WATER
+!! @param[out]    FLUX_SENS HEAT FLUX BY CONVECTION
+!! @param[out]    DEBEVAP
+!! @param[in]     C_ATMOS   PARAMETER TO CALIBRATE (FWW = C_ATMOS*(1.D0+W2))
+!! @param[in]     C1_ATMOS  PARAMETER TO CALIBRATE (FWW = C1_ATMOS+C2_ATMOS*W)
+!! @param[in]     C2_ATMOS  PARAMETER TO CALIBRATE (FWW = C1_ATMOS+C2_ATMOS*W)
+      SUBROUTINE EVAPO
      &(TREEL,TAIR,W2,PATM,HREL,RO,FLUX_EVAP,FLUX_SENS,DEBEVAP,C_ATMOS,
      & C1_ATMOS,C2_ATMOS)
-!
-!***********************************************************************
-! WAQTEL
-!***********************************************************************
-!
-!brief    CALCULATES FLUX OF LATENT HEAT (W/M^2)
-!+        CALCULATES SENSIBLE FLUX (W/M^2)
-!+        CALCULAGES EVAPORATED WATER FLOWRATE (M/S)
-!+        SOURCES:
-!+          - BOLTON 1980 FOR SATURATION VAPOUR PRESSURE
-!+
-!
-!history  N. DURAND, A. GINEAU (EDF-LNHE)
-!+        MAY 2011
-!+        V6P0
-!+
-!
-!history  C.-T. PHAM (EDF-LNHE)
-!+        JUNE 2012
-!+        V6P2
-!+   Parameter B to calibrate in arguments + cosmetics
-!+
-!
-!history  C.-T. PHAM (EDF-LNHE)
-!+        03/04/2014
-!+        V7P0
-!+   Update after Nicolas Lorrain's internship
-!+   The salinity is not an argument anymore.
-!+   Every salinity correction has been removed
-!+
-!
-!history  M. GANT, L. ABBAS, C.-T. PHAM (EDF-LNHE)
-!+        07/12/2015
-!+        V7P1
-!+   DEBEVAP and FLUX_EVAP have to be greater than or equal to zero.
-!+   Otherwise, rain is read through files
-!+
-!
-!history  C.-T. PHAM (EDF-LNHE)
-!+        27/09/2024
-!+        V9P0
-!+   Change unit of atmospheric pressure (from hPa to Pa)
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C_ATMOS        |-->| PARAMETER TO CALIBRATE (FWW = C_ATMOS*(1.D0+W2))
-!| C1_ATMOS       |-->| PARAMETER TO CALIBRATE (FWW = C1_ATMOS+C2_ATMOS*W)
-!| C2_ATMOS       |-->| PARAMETER TO CALIBRATE (FWW = C1_ATMOS+C2_ATMOS*W)
-!| DEB_EVAP       |<--| EVAPORATION FLOWRATE AT THE SURFACE
-!| FLUX_EVAP      |<--| ENERGY FLUX DUE TO EVAPORATED WATER
-!| FLUX_SENS      |<--| HEAT FLUX BY CONVECTION
-!| HREL           |-->| RELATIVE HUMIDITY
-!| PATM           |-->| ATMOSPHERIC PRESSURE (IN PA)
-!| RO             |-->| DENSITY
-!| TAIR           |-->| AIR TEMPERATURE
-!| TREEL          |-->| REAL WATER TEMPERATURE
-!| W2             |-->| RELATIVE MAGNITUDE OF WIND AT 2 M
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_WAQTEL, ONLY: CP_AIR,N_C_ATMOS
       IMPLICIT NONE

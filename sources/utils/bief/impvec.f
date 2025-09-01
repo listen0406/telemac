@@ -1,39 +1,12 @@
-!                   *****************
-                    SUBROUTINE IMPVEC
-!                   *****************
-!
+!> @brief PRINTS OUT A VECTOR ON THE LISTING.
+!!
+!! @warning PRINTS OUT FOR REGULAR GRIDS ARE NOT IMPLEMENTED
+!!
+!! @param[in]     VEC   VECTOR TO BE PRINTED
+!! @param[in]     NOM   NAME OF VECTOR (OR SIMPLY A COMMENT)
+!! @param[in]     NPOIN NUMBER OF POINTS
+      SUBROUTINE IMPVEC
      &(VEC,NOM,NPOIN)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    PRINTS OUT A VECTOR ON THE LISTING.
-!
-!warning  PRINTS OUT FOR REGULAR GRIDS ARE NOT IMPLEMENTED
-!
-!history  J-M HERVOUET
-!+        17/08/94
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NOM            |-->| NAME OF VECTOR (OR SIMPLY A COMMENT).
-!| NPOIN          |-->| NUMBER OF POINTS.
-!| VEC            |-->| VECTOR TO BE PRINTED.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

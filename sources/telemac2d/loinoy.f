@@ -1,45 +1,13 @@
-!                   *****************
-                    SUBROUTINE LOINOY
-!                   *****************
-!
+!> @brief DISCHARGE LAW FOR A WET WEIR.
+!!
+!! @param[in]     YAM UPSTREAM ELEVATION
+!! @param[in]     YAV DOWNSTREAM ELEVATION
+!! @param[in]     YS  ELEVATION OF WEIR
+!! @param[in]     PHI DISCHARGE COEFFICIENT OF WEIR
+!! @param[in,out] DEB DISCHARGE OF WEIR
+!! @param[in]     G   GRAVITY
+      SUBROUTINE LOINOY
      &(YAM,YAV,YS,PHI,DEB,G)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    DISCHARGE LAW FOR A WET WEIR.
-!
-!history  V. GUINOT (LHF)
-!+        19/04/1996
-!+
-!+
-!
-!history  J.-M. HERVOUET (LNH)
-!+        03/10/1996
-!+        V5P2
-!+   MODIFIED
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEB            |<--| DISCHARGE OF WEIR
-!| G              |-->| GRAVITY.
-!| PHI            |-->| DISCHARGE COEFFICIENT OF WEIR.
-!| YAM            |-->| UPSTREAM ELEVATION
-!| YAV            |-->| DOWNSTREAM ELEVATION
-!| YS             |-->| ELEVATION OF WEIR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

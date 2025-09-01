@@ -1,26 +1,11 @@
-!                   *********************************
-                    DOUBLE PRECISION FUNCTION V3_NODE
-!                   *********************************
-!
+!> @brief PRESCRIBES THE VELOCITY FOR VEL IMPOSED
+!!        LIQUID BOUNDARIES.
+!!
+!! @param[in]     ENTET LOGICAL, IF YES INFORMATION IS PRINTED
+!! @param[in]     K     BOUNDARY NUMBER OF POINT
+!! @param[in]     TIME  TIME OF TIME STEP
+      DOUBLE PRECISION FUNCTION V3_NODE
      &( TIME , K , ENTET )
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    PRESCRIBES THE VELOCITY FOR VEL IMPOSED
-!+                LIQUID BOUNDARIES.
-!
-!history  M.S.TURNBULL (HRW)
-!+        27/05/2025
-!+        V9P1
-!+   Node by node boundary is implemented, based on VIT3
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ENTET          |-->| LOGICAL, IF YES INFORMATION IS PRINTED
-!| K              |-->| BOUNDARY NUMBER OF POINT
-!| TIME           |-->| TIME OF TIME STEP
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF

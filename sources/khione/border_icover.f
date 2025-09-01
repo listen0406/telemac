@@ -1,31 +1,25 @@
-!                     ************************
-                      SUBROUTINE BORDER_ICOVER
-!                     ************************
-!
+!> @brief COMPUTES PRESENCE OF STATIC BORDER ICE
+!!
+!! @details
+!! Use of ICETYPE:
+!!   1 - open water
+!!   2 - static border ice (within or at the edge of the cover)
+!!   3 - border ice (both static and dynamic, and including the edge)
+!! Use of ICELOC:
+!!   1 - open water
+!!   2 - domain boundary node
+!!   3 - edge of the border ice where dynamic border ice accumulates
+!!
+!! @note that dynamic border ice (where ice is being accumulated),
+!!
+!! @todo This method still need to be updated to account for the
+!!       melting down of border ice (in patches if possible)
+!!
+!! @param[in]     U    X-COMPONENT OF THE VELOCITY
+!! @param[in]     V    Y-COMPONENT OF THE VELOCITY
+!! @param[in,out] MESH
+      SUBROUTINE BORDER_ICOVER
      &( U,V, MESH )
-!
-!***********************************************************************
-! KHIONE   V8P0
-!***********************************************************************
-!
-!brief    COMPUTES PRESENCE OF STATIC BORDER ICE
-!
-!+  Use of ICETYPE:
-!+    1 - open water
-!+    2 - static border ice (within or at the edge of the cover)
-!+    3 - border ice (both static and dynamic, and including the edge)
-!+  Use of ICELOC:
-!+    1 - open water
-!+    2 - domain boundary node
-!+    3 - edge of the border ice where dynamic border ice accumulates
-!+  Note that dynamic border ice (where ice is being accumulated),
-!+  TODO: This method still need to be updated to account for the
-!+    melting down of border ice (in patches if possible)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| U              |-->| X-COMPONENT OF THE VELOCITY
-!| V              |-->| Y-COMPONENT OF THE VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY:BD_ICE,ANFEM,THIFEMS,

@@ -1,45 +1,13 @@
-!                   ************************
-                    SUBROUTINE FRICTION_SCAN
-!                   ************************
-!
+!> @brief READS FRICTION FILE.
+!!
+!! @param[in]     NCOF   LOGICAL UNIT OF FRICTION FILE
+!! @param[in]     NOMCOF NAME OF FRICTION FILE
+!! @param[out]    TYP    2: STARTING LINE
+!!                       3: ENDING LINE
+!!                       1: CURRENT LINE
+!! @param[in,out] LINE   LINE READ IN THE FRICTION FILE
+      SUBROUTINE FRICTION_SCAN
      &(NCOF,NOMCOF,TYP,LINE)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    READS FRICTION FILE.
-!
-!history  F. HUVELIN
-!+        20/04/2004
-!+
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LINE           |<--| LINE READ IN THE FRICTION FILE
-!| NCOF           |-->| LOGICAL UNIT OF FRICTION FILE
-!| NOMCOF         |-->| NAME OF FRICTION FILE
-!| TYP            |<--| 2: STARTING LINE
-!|                |   | 3: ENDING LINE
-!|                |   | 1: CURRENT LINE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

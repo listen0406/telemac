@@ -1,23 +1,13 @@
-!                       *****************
-                        SUBROUTINE LECTRI
-!                       *****************
-!
+!> @brief Parsing the geometry file from the TRIGRID mesh generator
+!!
+!! @param[in,out] X      Abscissae of the mesh points
+!! @param[in,out] Y      Ordinates of the mesh points
+!! @param[in,out] IKLE
+!! @param[in,out] NCOLOR Color of the boudary nodes
+!! @param[in]     NGEO   Index refering to the mesh generator file
+!! @param[in]     NFO1   Index refering to the triangle trigrid file
+      SUBROUTINE LECTRI
      & (X, Y, IKLE, NCOLOR,NGEO , NFO1)
-!
-!***********************************************************************
-!   STBTEL V5P2
-!***********************************************************************
-!
-!brief    Parsing the geometry file from the TRIGRID mesh generator
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NDP           |-->| Number of nodes per element
-!| X,Y           |<->| Coordinates
-!| NCOLOR        |<--| Color of the boudary nodes
-!| NPOIN         |<--| Total number of nodes in the mesh
-!| NGEO          |-->| Index refering to the mesh generator file
-!| NFO1          |-->| Index refering to the triangle trigrid file
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX

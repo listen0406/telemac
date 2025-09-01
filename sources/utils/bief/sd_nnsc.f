@@ -1,48 +1,33 @@
-!                   ******************
-                    SUBROUTINE SD_NNSC
-!                   ******************
-!
+!> @brief NUMERICAL SOLUTION OF SPARSE NONSYMMETRIC SYSTEM OF LINEAR
+!!        EQUATIONS GIVEN LDU-FACTORIZATION (COMPRESSED POINTER STORAGE)
+!!
+!! @verbatim
+!!       INPUT VARIABLES..  N, R, C, IL, JL, IJL, L, D, IU, JU, IJU, U, B
+!!       OUTPUT VARIABLES.. Z
+!!       PARAMETERS USED INTERNALLY..
+!! FIA   \ TMP   - TEMPORARY VECTOR WHICH GETS RESULT OF SOLVING  LY = B.
+!!       \           SIZE = N.
+!! @endverbatim
+!!
+!! @note INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
+!!
+!! @param[in]     N   RANK OF MATRIX
+!! @param[in]     R   ORDERING OF THE ROWS OF MATRIX
+!! @param[in]     C   ORDERING OF THE COLUMNS OF MATRIX
+!! @param[in]     IL  STRUCTURE OF LOWER FACTORISED TRIANGULAR MATRIX
+!! @param[in]     JL  STRUCTURE OF LOWER FACTORISED TRIANGULAR MATRIX
+!! @param[in]     IJL USED TO COMPRESS STORAGE OF JL
+!! @param[in]     L   LOWER FACTORIZED TRIANGULAR MATRIX
+!! @param[in]     D   DIAGONAL FACTORIZED OF MATRIX
+!! @param[in]     IU  STRUCTURE OF UPPER FACTORISED TRIANGULAR MATRIX
+!! @param[in]     JU  STRUCTURE OF UPPER FACTORISED TRIANGULAR MATRIX
+!! @param[in]     IJU USED TO COMPRESS STORAGE OF JU
+!! @param[in]     U   UPPER FACTORIZED TRIANGULAR MATRIX
+!! @param[out]    Z   SOLUTION X
+!! @param[in]     B   RIGHT-HAND SIDE B
+!! @param[in]     TMP REAL ONE-DIMENSIONAL WORK ARRAY
+      SUBROUTINE SD_NNSC
      &(N,R,C,IL,JL,IJL,L,D,IU,JU,IJU,U,Z,B,TMP)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief NUMERICAL SOLUTION OF SPARSE NONSYMMETRIC SYSTEM OF LINEAR
-!+      EQUATIONS GIVEN LDU-FACTORIZATION (COMPRESSED POINTER STORAGE)
-!+
-!+
-!+       INPUT VARIABLES..  N, R, C, IL, JL, IJL, L, D, IU, JU, IJU, U, B
-!+       OUTPUT VARIABLES.. Z
-!+
-!+       PARAMETERS USED INTERNALLY..
-!+ FIA   \ TMP   - TEMPORARY VECTOR WHICH GETS RESULT OF SOLVING  LY = B.
-!+       \           SIZE = N.
-!+
-!note     IMPORTANT : INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
-!
-!         DON'T HESITATE TO CHANGE IN/OUTPUT VARIABLES COMMENTS
-!         FOR CLARITY
-!
-!history  C. PEYRARD (LNHE)
-!+        30/06/13
-!+        V6P3
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| B              |-->| RIGHT-HAND SIDE B ;
-!| C              |-->| ORDERING OF THE COLUMNS OF MATRIX
-!| D              |-->| DIAGONAL FACTORIZED OF MATRIX
-!| IL, JL         |-->| STRUCTURE OF LOWER FACTORISED TRIANGULAR MATRIX
-!| IU, JU         |-->| STRUCTURE OF UPPER FACTORISED TRIANGULAR MATRIX
-!| IJU,IJL        |-->| USED TO COMPRESS STORAGE OF JU and JL
-!| L              |-->| LOWER FACTORIZED TRIANGULAR MATRIX
-!| N              |-->| RANK OF MATRIX
-!| R              |-->| ORDERING OF THE ROWS OF MATRIX
-!| TMP            |-->| REAL ONE-DIMENSIONAL WORK ARRAY
-!| U              |-->| UPPER FACTORIZED TRIANGULAR MATRIX
-!| Z              |<--| SOLUTION X
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

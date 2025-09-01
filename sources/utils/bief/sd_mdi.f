@@ -1,59 +1,28 @@
-!                   *****************
-                    SUBROUTINE SD_MDI
-!                   *****************
-!
+!> @brief INITIALISES.
+!!
+!! @note IMPORTANT: INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
+!!
+!! @param[in]     N       RANK OF MATRIX
+!! @param[in]     IA      COMPACT STORAGE STRUCTURE OF MATRIX
+!! @param[in]     JA      COMPACT STORAGE STRUCTURE OF MATRIX
+!! @param[in]     MAXIMUM DECLARED DIMENSION OF THE ONE-DIMENSIONAL ARRAYS
+!!                        V AND L;
+!! @param[in,out] V       INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=MAX
+!! @param[in,out] L       INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=MAX
+!! @param[in,out] HEAD    INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=N
+!! @param[in,out] LAST    INTEGER ONE-DIMENSIONAL ARRAY USED TO RETURN THE
+!!                        PERMUTATION OF THE ROWS AND COLUMNS OF M
+!!                        CORRESPONDING TO THE MINIMUM DEGREE ORDERING;
+!!                        DIMENSION = N
+!! @param[in,out] NEXT    INVERSE OF THE PERMUTATION RETURNED IN LAST
+!!                        DIMENSION = N
+!! @param[in,out] MARK    INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=N
+!! @param[in,out] TAG     SEE DEFINITION IN INTERNAL PARAMATERS OF SD_MD.f
+!! @param[in,out] FLAG    FLAG - INTEGER ERROR FLAG;  VALUES AND THEIR
+!!                        MEANINGS ARE : 0      NO ERRORS DETECTED
+!!                        9*N + VI  INSUFFICIENT STORAGE IN MDI
+      SUBROUTINE SD_MDI
      &(N,IA,JA,MAXIMUM,V,L,HEAD,LAST,NEXT,MARK,TAG,FLAG)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    INITIALISES.
-!
-!note     IMPORTANT: INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
-!
-!history  E. RAZAFINDRAKOTO (LNHE)
-!+        20/11/06
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  U.H.MErkel
-!+        2012
-!+        V6P2
-!+   Changed MAX to MAXIMUM for NAG Compiler
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FLAG           |<--| FLAG - INTEGER ERROR FLAG;  VALUES AND THEIR
-!|                |   | MEANINGS ARE : 0      NO ERRORS DETECTED
-!|                |   |         9*N + VI  INSUFFICIENT STORAGE IN MDI
-!| HEAD           |<--| INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=N
-!| IA, JA         |-->| COMPACT STORAGE STRUCTURE OF MATRIX
-!| L              |---| INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=MAX
-!| LAST           |---| INTEGER ONE-DIMENSIONAL ARRAY USED TO RETURN THE
-!|                |   | PERMUTATION OF THE ROWS AND COLUMNS OF M
-!|                |   | CORRESPONDING TO THE MINIMUM DEGREE ORDERING;
-!|                |   | DIMENSION = N
-!| MARK           |---| INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=N
-!| MAXIMUM        |-->| DECLARED DIMENSION OF THE ONE-DIMENSIONAL ARRAYS
-!|                |   | V AND L;
-!| N              |-->| RANK OF MATRIX
-!| NEXT           |<--| INVERSE OF THE PERMUTATION RETURNED IN LAST
-!|                |   | DIMENSION = N
-!| TAG            |-->| SEE DEFINITION IN INTERNAL PARAMATERS OF SD_MD.f
-!| V              |---| INTEGER ONE-DIMENSIONAL WORK ARRAY;DIMENSION=MAX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_SD_MDI => SD_MDI
 !

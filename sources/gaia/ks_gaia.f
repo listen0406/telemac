@@ -1,36 +1,24 @@
-!                   ******************
-                    SUBROUTINE KS_GAIA
-!                   ******************
-!
+!> @brief Bed roughness predictor
+!!
+!! @param[in]     IKS      Flag, choice of bed roughness predictor
+!! @param[in,out] KS       Total bed roughness
+!! @param[in,out] KSP      Bed skin roughness
+!! @param[in,out] KSR      Ripple bed roughness
+!! @param[in]     KSPRATIO Ratio between skin bed roughness and grain diameter
+!! @param[in]     HOULE    Logical, wave effect or not
+!! @param[in]     GRAV     Acceleration of gravity
+!! @param[in]     XMVE     Fluid density
+!! @param[in]     XMVS     Sediment density
+!! @param[in]     VCE      Water viscosity
+!! @param[in]     HN       Water depth
+!! @param[in]     ACLADM   Mean diametr of active layer
+!! @param[in]     UNORM    Norm of the mean flow velocity
+!! @param[in]     UW       Orbital wave velocity
+!! @param[in]     TW       Wave period
+!! @param[in]     NPOIN    Number of points
+      SUBROUTINE KS_GAIA
      &(IKS,KS,KSP,KSR,KSPRATIO,HOULE,GRAV,XMVE,XMVS,VCE,
      & HN,ACLADM,UNORM,UW,TW,NPOIN)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Bed roughness predictor
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     IKS      Flag, choice of bed roughness predictor
-!>@param[in,out] KS       Total bed roughness
-!>@param[in,out] KSP      Bed skin roughness
-!>@param[in,out] KSR      Ripple bed roughness
-!>@param[in]     KSPRATIO Ratio between skin bed roughness and grain diameter
-!>@param[in]     HOULE    Logical, wave effect or not
-!>@param[in]     GRAV     Acceleration of gravity
-!>@param[in]     XMVE     Fluid density
-!>@param[in]     XMVS     Sediment density
-!>@param[in]     VCE      Water viscosity
-!>@param[in]     HN       Water depth
-!>@param[in]     ACLADM   Mean diametr of active layer
-!>@param[in]     UNORM    Norm of the mean flow velocity
-!>@param[in]     UW       Orbital wave velocity
-!>@param[in]     TW       Wave period
-!>@param[in]     NPOIN    Number of points
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

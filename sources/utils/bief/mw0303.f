@@ -1,91 +1,57 @@
-!                   *****************
-                    SUBROUTINE MW0303
-!                   *****************
-!
+!> @brief FRONTAL MATRIX VECTOR PRODUCT FOR P1 TRIANGLES.
+!!
+!! @verbatim
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON VECTORS X,Y AND MATRIX M.
+!!   THE RESULT IS VECTOR X.
+!!   THESE OPERATIONS ARE DIFFERENT DEPENDING ON THE DIAGONAL TYPE
+!!   AND THE TYPE OF EXTRADIAGONAL TERMS.
+!!   IMPLEMENTED OPERATIONS:
+!!      OP = 'X=AY    '  : X = AY
+!!      OP = 'X=-AY   '  : X = -AY
+!!      OP = 'X=X+AY  '  : X = X + AY
+!!      OP = 'X=X-AY  '  : X = X - AY
+!!      OP = 'X=X+CAY '  : X = X + C AY
+!!      OP = 'X=TAY   '  : X = TA Y (TRANSPOSE OF A)
+!!      OP = 'X=-TAY  '  : X = - TA Y (- TRANSPOSE OF A)
+!!      OP = 'X=X+TAY '  : X = X + TA Y
+!!      OP = 'X=X-TAY '  : X = X - TA Y
+!!      OP = 'X=X+CTAY'  : X = X + C TA Y
+!! @endverbatim
+!!
+!! @param[in]     OP     OPERATION TO BE DONE (SEE ABOVE)
+!! @param[in,out] X      RESULT IN ASSEMBLED FORM
+!! @param[in]     DA     MATRIX DIAGONAL
+!! @param[in]     TYPDIA TYPE OF DIAGONAL:
+!!                       TYPDIA = 'Q' : ANY VALUE
+!!                       TYPDIA = 'I' : IDENTITY
+!!                       TYPDIA = '0' : ZERO
+!! @param[in]     XAS    OFF-DIAGONAL TERMS OF MATRIX
+!! @param[in]     TYPEXT TYPE OF OFF-DIAGONAL TERMS
+!!                       TYPEXT = 'Q' : ANY VALUE
+!!                       TYPEXT = 'S' : SYMMETRIC
+!!                       TYPEXT = '0' : ZERO
+!! @param[in]     Y      VECTOR USED IN THE OPERATION
+!! @param[in]     C      A GIVEN CONSTANT
+!! @param[in]     IKLEM1 DATA STRUCTURE FOR MATRIX-VECTOR PRODUCT
+!!                       GIVES THE ADRESSES OF OFF-DIAGONAL TERMS
+!!                       IN XAS AND NEIGHBOUR POINTS IN Y.
+!!                       IKLEM1(*,*,1) : NON SYMMETRIC MATRIX
+!!                       IKLEM1(*,*,2) : SYMMETRIC MATRIX
+!!                       FIRST DIMENSION: NPMAX
+!!                       2ND DIM.: 1 : DIRECT PRODUCT, ADDRESS IN XAS
+!!                       2 : DIRECT PRODUCT, ADDRESS IN Y
+!!                       3 : TRANSPOSED PRODUCT, ADDRESS IN XAS
+!!                       4 : TRANSPOSED PRODUCT, ADDRESS IN Y
+!! @param[in]     DIMIKM FIRST DIMENSION OF IKLEM1
+!! @param[in]     LIMVOI
+!! @param[in]     MXPTVS MAXIMUM NUMBER OF NEIGHBOURS OF A POINT
+!! @param[in]     NPMAX  MAXIMUM NUMBER OF POINTS
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in,out] TRAV   WORK ARRAY
+      SUBROUTINE MW0303
      &(OP, X , DA,TYPDIA,XAS,TYPEXT, Y,C,
      & IKLEM1,DIMIKM,LIMVOI,MXPTVS,NPMAX,NPOIN,TRAV)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    FRONTAL MATRIX VECTOR PRODUCT FOR P1 TRIANGLES.
-!code
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON VECTORS X,Y AND MATRIX M.
-!+
-!+   THE RESULT IS VECTOR X.
-!+
-!+   THESE OPERATIONS ARE DIFFERENT DEPENDING ON THE DIAGONAL TYPE
-!+   AND THE TYPE OF EXTRADIAGONAL TERMS.
-!+
-!+   IMPLEMENTED OPERATIONS:
-!+
-!+      OP = 'X=AY    '  : X = AY
-!+      OP = 'X=-AY   '  : X = -AY
-!+      OP = 'X=X+AY  '  : X = X + AY
-!+      OP = 'X=X-AY  '  : X = X - AY
-!+      OP = 'X=X+CAY '  : X = X + C AY
-!+      OP = 'X=TAY   '  : X = TA Y (TRANSPOSE OF A)
-!+      OP = 'X=-TAY  '  : X = - TA Y (- TRANSPOSE OF A)
-!+      OP = 'X=X+TAY '  : X = X + TA Y
-!+      OP = 'X=X-TAY '  : X = X - TA Y
-!+      OP = 'X=X+CTAY'  : X = X + C TA Y
-!
-!history  J-M HERVOUET (LNH)    ; F LEPEINTRE (LNH)
-!+        05/02/91
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        11/03/2013
-!+        V6P3
-!+   Dimension of LIMVOI now set to 11.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| A GIVEN CONSTANT
-!| DA             |-->| MATRIX DIAGONAL
-!| DIMIKM         |-->| FIRST DIMENSION OF IKLEM1
-!| IKLEM1         |-->| DATA STRUCTURE FOR MATRIX-VECTOR PRODUCT
-!|                |   | GIVES THE ADRESSES OF OFF-DIAGONAL TERMS
-!|                |   | IN XAS AND NEIGHBOUR POINTS IN Y.
-!|                |   | IKLEM1(*,*,1) : NON SYMMETRIC MATRIX
-!|                |   | IKLEM1(*,*,2) : SYMMETRIC MATRIX
-!|                |   | FIRST DIMENSION: NPMAX
-!|                |   | 2ND DIM.: 1 : DIRECT PRODUCT, ADDRESS IN XAS
-!|                |   |           2 : DIRECT PRODUCT, ADDRESS IN Y
-!|                |   |           3 : TRANSPOSED PRODUCT, ADDRESS IN XAS
-!|                |   |           4 : TRANSPOSED PRODUCT, ADDRESS IN Y
-!| LIMVOI         |-->|
-!| MXPTVS         |-->| MAXIMUM NUMBER OF NEIGHBOURS OF A POINT
-!| NPMAX          |-->| MAXIMUM NUMBER OF POINTS.
-!| NPOIN          |-->| NUMBER OF POINTS
-!| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
-!| TRAV           |-->| WORK ARRAY
-!| TYPDIA         |-->| TYPE OF DIAGONAL:
-!|                |   | TYPDIA = 'Q' : ANY VALUE
-!|                |   | TYPDIA = 'I' : IDENTITY
-!|                |   | TYPDIA = '0' : ZERO
-!| TYPEXT         |-->| TYPE OF OFF-DIAGONAL TERMS
-!|                |   | TYPEXT = 'Q' : ANY VALUE
-!|                |   | TYPEXT = 'S' : SYMMETRIC
-!|                |   | TYPEXT = '0' : ZERO
-!| X              |<->| RESULT IN ASSEMBLED FORM
-!| XAS            |-->| OFF-DIAGONAL TERMS OF MATRIX
-!| Y              |-->| VECTOR USED IN THE OPERATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MW0303 => MW0303
 !

@@ -1,57 +1,27 @@
-!                   ***************
-                    SUBROUTINE FLOT
-!                   ***************
-!
+!> @brief DEPRECATED USER USER_FLOT INSTEAD KEPT FOR RETRO COMPATIBILITY
+!!
+!! @param[in,out] XFLOT     ABSCISSAE OF THE POSITIONS OF FLOATING BODIES
+!! @param[in,out] YFLOT     ORDINATES OF THE POSITIONS OF FLOATING BODIES
+!! @param[in,out] NFLOT     NUMBER OF FLOATS
+!! @param[in,out] NFLOT_MAX MAXIMUM NUMBER OF FLOATS
+!! @param[in]     X         ABSCISSAE OF THE MESH POINTS
+!! @param[in]     Y         ORDINATES OF THE MESH POINTS
+!! @param[in]     IKLE      CONNECTIVITY TABLE
+!! @param[in]     NELEM     NUMBER OF ELEMENT
+!! @param[in]     NELMAX    MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NPOIN     NUMBER OF POINTS IN THE MESH
+!! @param[in,out] TAGFLO    TAG FOR EACH FLOAT
+!! @param[in,out] CLSFLO    CLASS FOR EACH FLOAT
+!! @param[in,out] SHPFLO    BARYCENTRIC COORDINATES OF FLOATS IN THEIR
+!!                          ELEMENTS.
+!! @param[in,out] ELTFLO    NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
+!! @param[in,out] MESH      MESH STRUCTURE
+!! @param[in]     LT        CURRENT TIME STEP
+!! @param[in]     NIT       NUMBER OF TIME STEPS
+!! @param[in]     AT        TIME
+      SUBROUTINE FLOT
      &(XFLOT,YFLOT,NFLOT,NFLOT_MAX,X,Y,IKLE,NELEM,NELMAX,NPOIN,
      & TAGFLO,CLSFLO,SHPFLO,ELTFLO,MESH,LT,NIT,AT)
-!
-!***********************************************************************
-! TELEMAC2D   V7P0
-!***********************************************************************
-!
-!brief    DEPRECATED USER USER_FLOT INSTEAD KEPT FOR RETRO COMPATIBILITY
-!
-!history  J-M JANIN (LNH)
-!+        17/08/1994
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        22/02/2013
-!+        V6P3
-!+   New version called at every time step, compatible with //.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME
-!| CLSFLO         |<->| CLASS FOR EACH FLOAT
-!| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| LT             |-->| CURRENT TIME STEP
-!| MESH           |<->| MESH STRUCTURE
-!| NELEM          |-->| NUMBER OF ELEMENT
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NIT            |-->| NUMBER OF TIME STEPS
-!| NFLOT          |-->| NUMBER OF FLOATS
-!| NFLOT_MAX      |-->| MAXIMUM NUMBER OF FLOATS
-!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| SHPFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR
-!|                |   | ELEMENTS.
-!| TAGFLO         |<->| TAG FOR EACH FLOAT
-!| X,Y            |-->| COORDINATES OF POINTS IN THE MESH
-!| XFLOT,YFLOT    |<->| POSITIONS OF FLOATING BODIES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE ALGAE_TRANSP

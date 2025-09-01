@@ -1,33 +1,22 @@
-!                   ************************
-                    SUBROUTINE SOURCE_FRAZIL
-!                   ************************
-!
+!> @brief COMPUTES CONTRIBUTION TO TRACER SOURCE TERMS RESULTING
+!!        FROM FRAZIL ICE PROCESSES.
+!!
+!! @param[in]     NPOIN     NUMBER OF NODES IN THE MESH
+!! @param[in,out] TEXP      EXPLICIT SOURCE TERM
+!! @param[in,out] TIMP      IMPLICIT SOURCE TERM
+!! @param[in,out] TN
+!! @param[in]     HN        WATER DEPTH AT TIME N
+!! @param[in]     U         X COMPONENT OF THE VELOCITY
+!! @param[in]     V         Y COMPONENT OF THE VELOCITY
+!! @param[in]     DT        TIME STEP
+!! @param[in]     CF
+!! @param[in]     AK        TURBULENT KINETIC ENERGY K AT TIME T(N+1)
+!! @param[in]     EP        TURBULENT ENERGY DISSIPATION AT TIME T(N+1)
+!! @param[in]     ITURB_TEL T2D TURBULENCE MODEL
+!! @param[in]     LT
+!! @param[in]     NPLAN
+      SUBROUTINE SOURCE_FRAZIL
      &(NPOIN,TEXP,TIMP,TN,HN,U,V,DT,CF,AK,EP,ITURB_TEL,LT,NPLAN)
-!
-!***********************************************************************
-! KHIONE   V7P2                                             02/11/2016
-!***********************************************************************
-!
-!brief    COMPUTES CONTRIBUTION TO TRACER SOURCE TERMS RESULTING
-!+        FROM FRAZIL ICE PROCESSES.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AK         |-->| TURBULENT KINETIC ENERGY K AT TIME T(N+1)
-!| DT         |-->| TIME STEP
-!| EP         |-->| TURBULENT ENERGY DISSIPATION AT TIME T(N+1)
-!| HN         |-->| WATER DEPTH AT TIME N
-!| IND_T      |-->| TRACER INDEX FOR WATER TEMPERATURE
-!| ITURB_TEL  |-->| T2D TURBULENCE MODEL
-!| LAMBD0     |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
-!| MARDAT     |-->| DATE (YEAR,MONTH,DAY)
-!| MARTIM     |-->| TIME (HOUR,MINUTE,SECOND)
-!| NPOIN      |-->| NUMBER OF NODES IN THE MESH
-!| NTRAC      |-->| NUMBER OF TRACERS
-!| TEXP       |<--| EXPLICIT SOURCE TERM.
-!| TIMP       |<--| IMPLICIT SOURCE TERM.
-!| U          |-->| X COMPONENT OF THE VELOCITY
-!| V          |-->| Y COMPONENT OF THE VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

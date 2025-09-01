@@ -1,57 +1,29 @@
-!                   ****************
-                    SUBROUTINE GRADZ
-!                   ****************
-!
+!> @brief Second order for finite volume.
+!!        COMPUTES THE Z VARIATIONS (2ND ORDER).
+!!        SEE PAPER OF AUDUSSE AND BRISTEAU
+!!
+!! @param[in]     IKLE   NUMBERING OF NODES IN THE TRIANGLE
+!! @param[in]     NUBO   NUMBERS OF THE TWO NODES FORMING ONE EDGE (SEGMENT)
+!! @param[in]     CMI    COORDINATES OF THE INTERFACE MIDDLE POINT
+!! @param[in]     DPX    GRADIENT OF P1 BASE FUNCTIONS PER TRIANGLE
+!!                       ALONG THE X DIRECTION
+!! @param[in]     DPY    GRADIENT OF P1 BASE FUNCTIONS PER TRIANGLE
+!!                       ALONG THE Y DIRECTION
+!! @param[in,out] DSZ    VARIATION OF Z FOR ORDRE 2
+!! @param[in,out] BETA   EXTRAPOLATION COEFFICIENT
+!! @param[in]     AIRST  AREAS OF SUBTRIANGLES WITHIN THE CELLS
+!! @param[in,out] DXIZ   WORKING TABLE
+!! @param[in,out] DYIZ   WORKING TABLE
+!! @param[in,out] DSP    WORKING TABLE
+!!                       THE INTERFACE MIDDLE POINT
+!! @param[in,out] DSM    EXTRAPOLATED GRADIENTS
+!! @param[in,out] CORR   CORRECTION TO HAVE CONSERVATION
+!! @param[in]     ELTSEG
+!! @param[in]     IFABOR
+!! @param[in]     VNOIN
+      SUBROUTINE GRADZ
      &(IKLE,NUBO,CMI,DPX,DPY,DSZ,BETA,AIRST,DXIZ,DYIZ,DSP,DSM,CORR,
      & ELTSEG,IFABOR,VNOIN)
-!
-!***********************************************************************
-! TELEMAC2D   V6P3                                   21/06/2013
-!***********************************************************************
-!
-!brief    Second order for finite volume.
-!+
-!+            COMPUTES THE Z VARIATIONS (2ND ORDER).
-!+            SEE PAPER OF AUDUSSE AND BRISTEAU
-!
-!history  INRIA
-!+
-!+        V5P4
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  R.ATA (EDF-LNHE)
-!+        21/06/2013
-!+        V6P3
-!+   adaptation for the new data structure common with FEM
-!+   parallelization
-!+   clean anr remove unused variables
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AIRST          |-->| AREAS OF SUBTRIANGLES WITHIN THE CELLS
-!| BETA           |-->|  EXTRAPOLATION COEFFICIENT
-!| CMI            |-->| COORDINATES OF THE INTERFACE MIDDLE POINT
-!| DPX,DPY        |-->| GRADIENT OF P1 BASE FUNCTIONS
-!|                |   | PER TRIANGLE
-!| DSM            |<->| EXTRAPOLATED GRADIENTS
-!| CORR           |<->| CORRECTION TO HAVE CONSERVATION
-!| DSZ            |<--| VARIATION OF Z FOR ORDRE 2
-!| DXIZ,DYIZ,DSP  |<->| WORKING TABLES
-!|                |   | THE INTERFACE MIDDLE POINT
-!| IKLE           |-->| NUMBERING OF NODES IN THE TRIANGLE
-!| NUBO           |-->| NUMBERS OF THE TWO NODES FORMING ONE EDGE (SEGMENT)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       USE INTERFACE_TELEMAC2D, EX_GRADZ => GRADZ

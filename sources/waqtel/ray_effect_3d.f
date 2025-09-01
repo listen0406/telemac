@@ -1,35 +1,22 @@
-!                   ************************
-                    SUBROUTINE RAY_EFFECT_3D
-!                   ************************
-!
+!> @brief COMPUTES RAY EFFECT IN 3D: COEFFICIENT OF SUNSHINE ON
+!!        THE GROWTH OF ALGAE
+!!
+!! @param[in]     SECCHI SECCHI DEPTH
+!! @param[in]     TRR    TRACER (CAN BE PHY: PHYTOPLAKTONIC BIOMASS)
+!! @param[in]     NPOIN2 NUMBER OF NODES IN THE 2D MESH
+!! @param[in]     NPLAN  NUMBER OF VERTICAL PLANES
+!! @param[in]     MEXT   METHOD OF RAY EXTINCTION
+!! @param[in]     I0     PARAMETER FOR THE CALIBRATION OF SMITH FORMULA
+!! @param[in]     IK     PARAMETER FOR THE CALIBRATION OF SMITH FORMULA
+!! @param[in]     KPE    COEFFICIENT OF VEGETAL TURBIDITY WITHOUT
+!!                       PHYTOPLANKTON
+!! @param[in,out] EFF    SUNSHINE EFFECT ON ALGAE GROWTH
+!! @param[in]     ZPROP  Z COORDINATES FOR NODES
+!! @param[in,out] T1     3D WORKING STRUCTURE
+!! @param[in,out] T2     3D WORKING STRUCTURE
+!! @param[in,out] T3     3D WORKING STRUCTURE
+      SUBROUTINE RAY_EFFECT_3D
      &(SECCHI,TRR,NPOIN2,NPLAN,MEXT,I0,IK,KPE,EFF,ZPROP,T1,T2,T3)
-!
-!***********************************************************************
-! WAQTEL   V8P4
-!***********************************************************************
-!
-!brief    COMPUTES RAY EFFECT IN 3D: COEFFICIENT OF SUNSHINE ON
-!                                    THE GROWTH OF ALGAE
-!
-!history  C.-T. PHAM (LNHE)
-!+        20/08/2022
-!+        V8P4
-!+        Creation from ray_effect
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| EFF            |<--| SUNSHINE EFFECT ON ALGAE GROWTH
-!| KPE            |-->| COEFFICIENT OF VEGETAL TURBIDITY WITHOUT
-!|                |   | PHYTOPLANKTON
-!| I0             |-->| PARAMETER FOR THE CALIBRATION OF SMITH FORMULA
-!| IK             |-->| PARAMETER FOR THE CALIBRATION OF SMITH FORMULA
-!| MEXT           |-->| METHOD OF RAY EXTINCTION
-!| NPLAN          |-->| NUMBER OF VERTICAL PLANES
-!| NPOIN2         |-->| NUMBER OF NODES IN THE 2D MESH
-!| SECCHI         |-->| SECCHI DEPTH
-!| T1,..,T3       |<->| 3D WORKING STRUCTURES
-!| TRR            |-->| TRACER (CAN BE PHY: PHYTOPLAKTONIC BIOMASS)
-!| ZPROP          |-->| Z COORDINATES FOR NODES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

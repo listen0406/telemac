@@ -1,47 +1,25 @@
-!                   ***********************
-                    SUBROUTINE READ_DATASET
-!                   ***********************
-!
+!> @brief Reads the results for a given time step and
+!!        a given list of variables
+!!
+!! @param[in]     FFORMAT    FORMAT OF THE FILE
+!! @param[in]     FID        LOGICAL UNIT OF FILE
+!! @param[in,out] VARSOR     LIST OF ARRAY THAT WILL CONTAINS THE VARIABLE
+!!                           VALUE ON EACH POINT
+!! @param[in]     NPOIN      NUMBER OF POINT IN THE GEOMETRY MESH
+!! @param[in,out] RECORD     TIME STEP OF THE DATASET
+!! @param[in,out] AT         TIME OF THE DATASET
+!! @param[in]     VAR_LIST   NAMES AND UNITS OF VARIABLES
+!! @param[in,out] TROUVE     GIVES (TROUVE(K)=1) IF VARIABLES PRESENT IN THE FILE
+!!                           0 OTHERWISE
+!! @param[in]     ALIRE      VARIABLES TO BE READ (FOR OTHERS RECORD SKIPPED)
+!!                           CLANDESTINE VARIABLES ARE SYSTEMATICALLY READ
+!! @param[in]     LISTIN     IF YES, INFORMATIONS PRINTED ON LISTING
+!! @param[in]     LASTRECORD LASTRECORD = .TRUE. LAST RECORD WILL BE READ
+!!                           LASTRECORD = .FALSE. : RECORD "RECORD" WILL BE READ
+!! @param[in]     MAXVAR     DIMENSION OF ARRAY RELATED TO VARIABLES: ALIRE,.
+      SUBROUTINE READ_DATASET
      &(FFORMAT,FID,VARSOR,NPOIN,RECORD,AT,VAR_LIST,TROUVE,ALIRE,LISTIN,
      & LASTRECORD,MAXVAR)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    Reads the results for a given time step and
-!+        a given list of variables
-!
-!history Y AUDOUIN (LNHE)
-!+        19/05/2014
-!+        V7P1
-!+        First version
-!
-!history  R.ATA (LNHE)
-!+        13/12/2016
-!+        V7P2
-!+        add an additional condition before getting variable values
-!+        in the call of GET_DATA_VALUE
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| LOGICAL UNIT OF FILE
-!| VARSOR         |<->| LIST OF ARRAY THAT WILL CONTAINS THE VARIABLE
-!|                |   | VALUE ON EACH POINT
-!| NPOIN          |-->| NUMBER OF POINT IN THE GEOMETRY MESH
-!| RECORD         |-->| TIME STEP OF THE DATASET
-!| AT             |<->| TIME OF THE DATASET
-!| VAR_LIST       |-->| NAMES AND UNITS OF VARIABLES.
-!| TROUVE         |<--| GIVES (TROUVE(K)=1) IF VARIABLES PRESENT IN THE FILE
-!|                |   | 0 OTHERWISE
-!| ALIRE          |-->| VARIABLES TO BE READ (FOR OTHERS RECORD SKIPPED)
-!|                |   | CLANDESTINE VARIABLES ARE SYSTEMATICALLY READ
-!| LISTIN         |-->| IF YES, INFORMATIONS PRINTED ON LISTING
-!| LASTRECORD     |<->| LASTRECORD = .TRUE. LAST RECORD WILL BE READ
-!|                |   | LASTRECORD = .FALSE. : RECORD "RECORD" WILL BE READ
-!| MAXVAR         |-->| DIMENSION OF ARRAY RELATED TO VARIABLES: ALIRE,..
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
       USE BIEF_DEF

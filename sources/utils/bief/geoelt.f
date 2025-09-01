@@ -1,42 +1,15 @@
-!                   *****************
-                    SUBROUTINE GEOELT
-!                   *****************
-!
+!> @brief COMPUTES DETERMINANTS AND SOME OTHER VALUES FOR
+!!        ISOPARAMETRIC COORDINATES.
+!!
+!! @param[out]    SURDET 1.D0/DETERMINANT(TRANSFORMATION)
+!! @param[out]    SURFAC AREA OF ELEMENTS
+!! @param[in]     XEL    ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     YEL    ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     IELM   TYPE OF ELEMENT
+      SUBROUTINE GEOELT
      &(SURDET,SURFAC,XEL,YEL,NELEM,NELMAX,IELM)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES DETERMINANTS AND SOME OTHER VALUES FOR
-!+                ISOPARAMETRIC COORDINATES.
-!
-!history  J-M HERVOUET (LNH)
-!+        10/01/95
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IELM           |-->| TYPE OF ELEMENT
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SURDET         |<--| 1.D0/DETERMINANT(TRANSFORMATION)
-!| SURFAC         |<--| AREA OF ELEMENTS
-!| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_GEOELT => GEOELT
 !

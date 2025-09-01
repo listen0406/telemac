@@ -1,30 +1,14 @@
-!                   *****************************
-                    SUBROUTINE FRICTION_LUHARNEPF
-!                   *****************************
-!
+!> @brief COMPUTES FRICTION COEFFICIENT FOR VEGETATION
+!!        WITH LUHAR AND NEPF(2013) APPROACH
+!!
+!! @param[in]     HA   WATER DEPTH
+!! @param[in]     CD   BULK DRAG COEFFICIENT FOR VEGETATION
+!! @param[in]     CV   FRICTION COEFFICIENT ON TOP OF VEGETATION LAYER
+!! @param[in]     A    FRONTAL AREA PER VOLUME
+!! @param[in]     HVEG HEIGHT OF VEGETATION
+!! @param[out]    CP   VEGETATION FRICTION COEFFICIENT
+      SUBROUTINE FRICTION_LUHARNEPF
      &(HA,CD,CV,A,HVEG,CP)
-!
-!***********************************************************************
-! TELEMAC2D   V8P2
-!***********************************************************************
-!
-!brief    COMPUTES FRICTION COEFFICIENT FOR VEGETATION
-!+        WITH LUHAR AND NEPF(2013) APPROACH
-!
-!history  FREDERIK FOLKE (BAW)
-!+        07/11/2019
-!+        V8P2
-!+
-!+   The algorithm was developed by Luhar and Nepf
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| FRONTAL AREA PER VOLUME
-!| CD             |-->| BULK DRAG COEFFICIENT FOR VEGETATION
-!| CP             |<--| VEGETATION FRICTION COEFFICIENT
-!| CV             |-->| FRICTION COEFFICIENT ON TOP OF VEGETATION LAYER
-!| HA             |-->| WATER DEPTH
-!| HVEG           |-->| HEIGHT OF VEGETATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FRICTION_LUHARNEPF =>
      &    FRICTION_LUHARNEPF

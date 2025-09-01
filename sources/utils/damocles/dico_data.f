@@ -407,7 +407,7 @@
       ENDDO
       END FUNCTION
       ! brief write in canal a list of values from a keyword
-      !+      as neatly as possible
+      !!      as neatly as possible
       !
       ! param nfic file canal
       ! param ktype Type of the keyword
@@ -474,7 +474,7 @@
       !
       END SUBROUTINE
       ! brief write in canal the default value in Latex
-      !+      form as neatly as possible
+      !!      form as neatly as possible
       !
       ! param nfic file canal
       ! param ikey key index in myDico

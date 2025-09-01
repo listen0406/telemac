@@ -1,90 +1,43 @@
-!                   *****************
-                    SUBROUTINE MATVEC
-!                   *****************
-!
+!> @brief MATRIX VECTOR OPERATIONS.
+!!
+!! @verbatim
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON VECTORS X,Y AND MATRIX M.
+!!   THE RESULT IS VECTOR X.
+!!   THESE OPERATIONS ARE DIFFERENTS DEPENDING ON THE DIAGONAL TYPE
+!!   AND THE OFF-DIAGONAL TERMS TYPE.
+!!   IMPLEMENTED OPERATIONS :
+!!      OP = 'X=AY    '  : X = AY
+!!      OP = 'X=-AY   '  : X = -AY
+!!      OP = 'X=X+AY  '  : X = X + AY
+!!      OP = 'X=X-AY  '  : X = X - AY
+!!      OP = 'X=X+CAY '  : X = X + C AY
+!!      OP = 'X=CAY   '  : X = C AY
+!!      OP = 'X=TAY   '  : X = TA Y (TA: TRANSPOSE OF A)
+!!      OP = 'X=-TAY  '  : X = - TA Y (TA: TRANSPOSE OF A)
+!!      OP = 'X=X+TAY '  : X = X + TA Y
+!!      OP = 'X=X-TAY '  : X = X - TA Y
+!!      OP = 'X=X+CTAY'  : X = X + C TA Y
+!!      OP = 'X=CTAY  '  : X = C TA Y
+!! @endverbatim
+!!
+!! @note
+!! 1. X, Y AND A CAN BE STRUCTURES OF BLOCKS
+!!    - IF X IS A SIMPLE VECTOR, CALLS MATVEC
+!!    - IF X IS A BLOCK OF 2 VECTORS, CALLS MA4VEC
+!!    - IF X IS A BLOCK OF 3 VECTORS, CALLS MA9VEC
+!! 2. X AND Y CAN BE THE SAME AT THE TIME OF THE CALL; IN THIS
+!!    CASE, USES AN INTERMEDIATE WORKING ARRAY: MESH%T
+!!
+!! @param[in]     OP   OPERATION TO BE DONE
+!! @param[in,out] X    RESULTING VECTOR
+!! @param[in]     A    MATRIX
+!! @param[in]     Y    A GIVEN VECTOR USED IN OPERATION OP
+!! @param[in]     C    A GIVEN CONSTANT
+!! @param[in,out] MESH MESH STRUCTURE
+!! @param[in]     LEGO IF PRESENT AND FALSE, NO ASSEMBLY
+      SUBROUTINE MATVEC
      &( OP , X , A , Y , C , MESH , LEGO )
-!
-!***********************************************************************
-! BIEF   V7P2
-!***********************************************************************
-!
-!brief    MATRIX VECTOR OPERATIONS.
-!code
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON VECTORS X,Y AND MATRIX M.
-!+
-!+   THE RESULT IS VECTOR X.
-!+
-!+   THESE OPERATIONS ARE DIFFERENTS DEPENDING ON THE DIAGONAL TYPE
-!+   AND THE OFF-DIAGONAL TERMS TYPE.
-!+
-!+   IMPLEMENTED OPERATIONS :
-!+
-!+      OP = 'X=AY    '  : X = AY
-!+      OP = 'X=-AY   '  : X = -AY
-!+      OP = 'X=X+AY  '  : X = X + AY
-!+      OP = 'X=X-AY  '  : X = X - AY
-!+      OP = 'X=X+CAY '  : X = X + C AY
-!+      OP = 'X=CAY   '  : X = C AY
-!+      OP = 'X=TAY   '  : X = TA Y (TA: TRANSPOSE OF A)
-!+      OP = 'X=-TAY  '  : X = - TA Y (TA: TRANSPOSE OF A)
-!+      OP = 'X=X+TAY '  : X = X + TA Y
-!+      OP = 'X=X-TAY '  : X = X - TA Y
-!+      OP = 'X=X+CTAY'  : X = X + C TA Y
-!+      OP = 'X=CTAY  '  : X = C TA Y
-!
-!note     IMPORTANT :
-!+
-!+     1) X, Y AND A CAN BE STRUCTURES OF BLOCKS
-!+
-!+        IF X IS A SIMPLE VECTOR, CALLS MATVEC
-!+
-!+        IF X IS A BLOCK OF 2 VECTORS, CALLS MA4VEC
-!+
-!+        IF X IS A BLOCK OF 3 VECTORS, CALLS MA9VEC
-!+
-!+
-!+
-!+     2) X AND Y CAN BE THE SAME AT THE TIME OF THE CALL; IN THIS
-!+
-!+        CASE, USES AN INTERMEDIATE WORKING ARRAY: MESH%T
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/12/05
-!+        V5P6
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+        ADD MODASS=3
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        22/03/2016
-!+        V7P2
-!+   Adding argument STOX to MATVCT.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| MATRIX
-!| C              |-->| A GIVEN CONSTANT
-!| LEGO           |-->| IF PRESENT AND FALSE, NO ASSEMBLY
-!| MESH           |-->| MESH STRUCTURE
-!| OP             |-->| OPERATION TO BE DONE
-!| X              |<--| RESULTING VECTOR
-!| Y              |-->| A GIVEN VECTOR USED IN OPERATION OP
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MATVEC => MATVEC
       USE DECLARATIONS_TELEMAC, ONLY : MODASS

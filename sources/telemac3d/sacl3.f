@@ -1,69 +1,33 @@
-!                   *****************
-                    SUBROUTINE SACL3
-!                   *****************
-!
+
+!> @brief COMPUTES KBOR, EBOR AND AUBOR WHEN THE TURBULENCE
+!!        MODEL IS SPALART OR DES.
+!!
+!! @param[in,out] NUBORF
+!! @param[in,out] LINUBOF
+!! @param[in,out] NUBORL
+!! @param[in,out] LINUBOL
+!! @param[in,out] LIUBOL  TYPE OF BOUNDARY CONDITIONS ON U ON THE LATERAL WALLS
+!! @param[in]     H       WATER DEPTH AT TIME N
+!! @param[in]     Z       ELEVATION OF REAL 3D MESH POINTS
+!! @param[in]     NBOR    GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     NPOIN2  NUMBER OF POINTS IN 2D
+!! @param[in,out] NPLAN   NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     NPTFR   NUMBER OF BOUNDARY POINTS IN 2D
+!! @param[in]     KARMAN  KARMAN CONSTANT
+!! @param[in]     UETCAR  USTAR**2
+!! @param[in]     NUMIN
+!! @param[in]     KENT    CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!! @param[in]     KENTU   CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
+!! @param[in]     KSORT   CONVENTION FOR FREE OUTPUT
+!! @param[in]     KADH    CONVENTION FOR NO SLIP BOUNDARY CONDITION
+!! @param[in]     KLOG    CONVENTION FOR LOGARITHMIC WALL
+!! @param[in]     FICTIF
+      SUBROUTINE SACL3
      &(NUBORF,LINUBOF,
      & NUBORL,LINUBOL,LIUBOL,
      & H,Z,NBOR,NPOIN2,NPLAN,NPTFR,
      & KARMAN,UETCAR,
      & NUMIN,KENT,KENTU,KSORT,KADH,KLOG,FICTIF)
-
-!***********************************************************************
-! TELEMAC3D   V8P0                                   21/08/2018
-!***********************************************************************
-!
-!brief    COMPUTES KBOR, EBOR AND AUBOR WHEN THE TURBULENCE
-!+                MODEL IS SPALART OR DES.
-!
-!
-!history  A.Bourgoin
-!+        27/02/2018
-!+        V8P0
-!+   Creation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AK             |-->| TURBULENT ENERGY
-!| CMU            |-->| CONSTANT FOR MODELE K-EPSILON MODEL
-!| DISBOR         |-->| DISTANCE TO BOUNDARY OF POINTS CLOSE TO BOUNDARY
-!| EBORF          |<->| EPSILON ON BOTTOM
-!| EBORL          |<->| EPSILON ON LATERAL SOLID BOUNDARIES
-!| EBORS          |<->| EPSILON AT SURFACE
-!| EMAX           |-->| MAXIMUM VALUE FOR EPSILON WHEN CLIPPING
-!| EMIN           |-->| MINIMUM VALUE FOR EPSILON WHEN CLIPPING
-!| H              |-->| WATER DEPTH AT TIME N
-!| KADH           |-->| CONVENTION FOR NO SLIP BOUNDARY CONDITION
-!| KARMAN         |-->| KARMAN CONSTANT
-!| KBORF          |<->| K ON BOTTOM
-!| KBORL          |<->| K ON LATERAL SOLID BOUNDARIES
-!| KBORS          |<->| K AT SURFACE
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
-!| KLOG           |-->| CONVENTION FOR LOGARITHMIC WALL
-!| KMAX           |-->| MAXIMUM VALUE FOR K WHEN CLIPPING
-!| KMIN           |-->| MINIMUM VALUE FOR K WHEN CLIPPING
-!| KSORT          |-->| CONVENTION FOR FREE OUTPUT
-!| LIEBOF         |<->| TYPE OF BOUNDARY CONDITIONS ON EPSILON AT THE BOTTOM
-!| LIEBOL         |<->| TYPE OF BOUNDARY CONDITIONS ON EPSILON ON THE LATERAL WALLS
-!| LIEBOS         |<->| TYPE OF BOUNDARY CONDITIONS ON EPSILON AT THE SURFACE
-!| LIKBOF         |<->| TYPE OF BOUNDARY CONDITIONS ON K AT THE BOTTOM
-!| LIKBOL         |<->| TYPE OF BOUNDARY CONDITIONS ON K ON THE LATERAL WALLS
-!| LIKBOS         |<->| TYPE OF BOUNDARY CONDITIONS ON K AT THE SURFACE
-!| LISRUF         |-->| TURBULENCE MODEL FOR BOTTOM
-!|                |   | 1: SMOOTH  2: ROUGH  3: ROUGH (CHEZY)
-!| LISRUL         |-->| TURBULENCE MODEL FOR SOLID BOUNDARIES
-!|                |   | 1: SMOOTH  2: ROUGH  3: ROUGH (CHEZY)
-!| LIUBOF         |<->| TYPE OF BOUNDARY CONDITIONS ON U AT THE BOTTOM
-!| LIUBOL         |<->| TYPE OF BOUNDARY CONDITIONS ON U ON THE LATERAL WALLS
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS IN 2D
-!| RUGOL          |-->| NOT USED
-!| UETCAL         |-->| (UETUTA*UTANG(IPTFR))**2: IN COMMENT
-!| UETCAR         |-->| USTAR**2
-!| VIRT           |-->| VIRTUAL ORIGIN FOR EPSILON (TELEMAC 3D): COMMENT
-!| Z              |-->| ELEVATION OF REAL 3D MESH POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC3D, EX_SACL3 => SACL3
       USE DECLARATIONS_SPECIAL

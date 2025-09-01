@@ -1,18 +1,56 @@
-!     **************************
       MODULE MOD_WRITE_SOLUTIONS
-!     **************************
-!
-!***********************************************************************
-! PARTEL
-!***********************************************************************
-!
-!BRIEF    Writing field informations for partel
 !
         IMPLICIT NONE
         CONTAINS
-!     **************************
+!> @brief Writing field informations for partel
+!!
+!! @param[in,out] FFORMAT      Format of the result file
+!! @param[in,out] NBOR         Boundary file numbering
+!! @param[in]     KNOGL        Global to local numbering
+!! @param[in]     NDP_BND      Number of points for a boundary element
+!! @param[in]     NELEBD       Number of boundary elements
+!! @param[in]     NINP         Input file descriptor
+!! @param[in]     NPLAN        Number of planes
+!! @param[in]     IKLES        Connectivity table
+!! @param[in,out] TIMES        List of times in the file
+!! @param[in]     KNOLG        Local to global numbering
+!! @param[in]     DATE         Date of the file
+!! @param[in]     NELEM_P      Number of elements in the partitioned file
+!! @param[in]     NPOIN_P      Number of points in the partitioned file
+!! @param[in]     NPTFR_P      Number of boundary points in the partitioned file
+!! @param[in]     UBOR         U velocity on boundary points
+!! @param[in]     HBOR         Heigh on boundary points
+!! @param[in]     CHBORD       Friction coefficient on boundary points
+!! @param[in]     TBOR         Tracer values on boundary points
+!! @param[in]     VBOR         V velocity on boundary points
+!! @param[in]     BTBOR        Second thermal exchange coeff
+!! @param[in]     ATBOR        First thermal exchange coeff
+!! @param[in]     LIUBOR       Type of boundary for U
+!! @param[in]     LIHBOR       Type of boundary for H
+!! @param[in]     LITBOR       Type of boundary for Tracers
+!! @param[in]     LIVBOR       Type of boundary for V
+!! @param[in]     DATAVAL      Results array
+!! @param[in]     IKLE_BND     Connectivity array for boundary elements
+!! @param[in]     ELELG        Local to global numbering for elements
+!! @param[in]     TYP_ELEM     Type of the elements (TRIANGLE, ...)
+!! @param[in]     TIME         Time of the file
+!! @param[in]     TITLE        Title fo the output file
+!! @param[in]     NVAR         Number fo variables
+!! @param[in]     NTIMESTEP    Number of time-steps
+!! @param[in]     NPTFR        Number of boundary_points
+!! @param[in]     NPOIN2       Number of 2D points
+!! @param[in]     NPARTS       Number of partitions
+!! @param[in]     NPOIN        Number of points
+!! @param[in,out] NOUT         Output file descriptor
+!! @param[in]     NDP          Number of points per element
+!! @param[in]     F            Coordinates
+!! @param[in]     VARIABLE     List of variable names
+!! @param[in]     TYP_BND_ELEM Type of boundary elements
+!! @param[in]     NPTIR_P      Number of Interface points in the partitioned file
+!! @param[in]     NAMEINP      Name of input file
+!! @param[in]     NAMECLI      Name of boundary file
+!! @param[in]     COLOR        Colour for each boundary point
       SUBROUTINE WRITE_SOLUTIONS
-!     **************************
      &   (FFORMAT, NBOR, KNOGL, NDP_BND,
      &    NELEBD, NINP, NPLAN, IKLES, TIMES, KNOLG, DATE,
      &    NELEM_P, NPOIN_P, NPTFR_P, UBOR, HBOR, CHBORD, TBOR,
@@ -21,54 +59,6 @@
      &    NTIMESTEP, NPTFR, NPOIN2, NPARTS, NPOIN, NOUT, NDP, F,
      &    VARIABLE, TYP_BND_ELEM, NPTIR_P, NAMEINP, NAMECLI,
      &    COLOR)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |<--| Format of the result file
-!| NBOR           |<--| Boundary file numbering
-!| KNOGL          |<--| Global to local numbering
-!| NDP_BND        |<--| Number of points for a boundary element
-!| NELEBD         |<--| Number of boundary elements
-!| NINP           |<--| Input file descriptor
-!| NPLAN          |<--| Number of planes
-!| IKLES          |<--| Connectivity table
-!| TIMES          |<--| List of times in the file
-!| KNOLG          |<--| Local to global numbering
-!| DATE           |<--| Date of the file
-!| NELEM_P        |<--| Number of elements in the partitioned file
-!| NPOIN_P        |<--| Number of points in the partitioned file
-!| NPTFR_P        |<--| Number of boundary points in the partitioned file
-!| UBOR           |<--| U velocity on boundary points
-!| HBOR           |<--| Heigh on boundary points
-!| TBOR           |<--| Tracer values on boundary points
-!| VBOR           |<--| V velocity on boundary points
-!| BTBOR          |<--| Second thermal exchange coeff
-!| ATBOR          |<--| First thermal exchange coeff
-!| LIUBOR         |<--| Type of boundary for U
-!| LIHBOR         |<--| Type of boundary for H
-!| LITBOR         |<--| Type of boundary for Tracers
-!| LIVBOR         |<--| Type of boundary for V
-!| DATAVAL        |<--| Results array
-!| IKLE_BND       |<--| Connectivity array for boundary elements
-!| ELELG          |<--| Local to global numbering for elements
-!| TYP_ELEM       |<--| Type of the elements (TRIANGLE, ...)
-!| TIME           |<--| Time of the file
-!| TITLE          |<--| Title fo the output file
-!| NVAR           |<--| Number fo variables
-!| NTIMESTEP      |<--| Number of time-steps
-!| NPTFR          |<--| Number of boundary_points
-!| NPOIN2         |<--| Number of 2D points
-!| NPARTS         |<--| Number of partitions
-!| NPOIN          |<--| Number of points
-!| NOUT           |<--| Output file descriptor
-!| NDP            |<--| Number of points per element
-!| F              |<--| Coordinates
-!| VARIABLE       |<--| List of variable names
-!| TYP_BND_ELEM   |<--| Type of boundary elements
-!| NPTIR_P        |<--| Number of Interface points in the partitioned file
-!| NAMEINP        |<--| Name of input file
-!| NAMECLI        |<--| Name of boundary file
-!| COLOR          |<--| Colour for each boundary point
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         USE DECLARATIONS_SPECIAL
         USE DECLARATIONS_PARTEL

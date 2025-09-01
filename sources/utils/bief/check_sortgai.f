@@ -1,26 +1,16 @@
-!                 ************************
-                  SUBROUTINE CHECK_SORTGAI
-!                 ************************
-!
+!> @brief ADDS CORRESPONDIG GRAPHICAL PRINTOUT IN SORT3D/SORT2D/VARDES
+!!        FOR VARIABLES LIKE CS,SVX,SVY,SVZ,2DCS WHICH ARE ASKED IN THE
+!!        GAIA STEERING FILE AS GRAPHICAL PRINTOUT
+!!        (COPY-PASTE OF BEGINNING OF SUBROUTINE SORTIE)
+!!
+!! @param[in,out] CHAINE       STRING OF VARIABLES FOR GAIA GRAPHIC OUTPUTS
+!! @param[in]     NBRE         NUMBER OF VARIABLES
+!! @param[in,out] CHAINEHYD    STRING OF VARIABLES FOR HYDRO GRAPHIC OUTPUTS
+!! @param[in]     IND_SED      RANK OF SEDIMENTS IN TRACERS
+!! @param[in]     YES2D        LOGICAL TO CHECK IF T2D OR T3D
+!! @param[in]     GRAP_PRINT2D LOGICAL TO CHECK IF SORT2D OR SORT3D
+      SUBROUTINE CHECK_SORTGAI
      &( CHAINE , NBRE , CHAINEHYD, IND_SED, YES2D, GRAP_PRINT2D)
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!brief   ADDS CORRESPONDIG GRAPHICAL PRINTOUT IN SORT3D/SORT2D/VARDES
-!        FOR VARIABLES LIKE CS,SVX,SVY,SVZ,2DCS WHICH ARE ASKED IN THE
-!        GAIA STEERING FILE AS GRAPHICAL PRINTOUT
-!        (COPY-PASTE OF BEGINNING OF SUBROUTINE SORTIE)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CHAINE         |<->| STRING OF VARIABLES FOR GAIA GRAPHIC OUTPUTS
-!| CHAINEHYD      |<->| STRING OF VARIABLES FOR HYDRO GRAPHIC OUTPUTS
-!| IND_SED        |-->| RANK OF SEDIMENTS IN TRACERS
-!| NBRE           |-->| NUMBER OF VARIABLES
-!| YES2D          |-->| LOGICAL TO CHECK IF T2D OR T3D
-!| GRAP_PRINT2D   |-->| LOGICAL TO CHECK IF SORT2D OR SORT3D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -1,128 +1,5 @@
-!                   *****************
-                    MODULE STREAMLINE
-!                   *****************
-!
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!brief    MODULE FOR PARALLEL CHARACTERISTICS FOR TELEMAC2D (OR TELEMAC3D)
-!
-!note     JAJ PINXIT :: JACEK.JANKOWSKI@BAW.DE :: ENJOY!
-!+          JAJ STARTED WELL FRI JUL  4 12:26:57 CEST 2008
-!+          JAJ RUNNING WELL FRI JUL 11 16:20:21 CEST 2008
-!+          JAJ RUNNING EVEN BETTER WED JUL 16 18:25:35 CEST 2008
-!+          JAJ PRIVATISED MON JUL 21 10:41:04 CEST 2008
-!+          JAJ OPTIMISED WED JUL 30 15:40:45 CEST 2008
-!
-!history  J-M HERVOUET (LNHE)
-!+        31/07/2012
-!+        V6P2
-!+   Use of new array ELTCAR.
-!+   Dimensions in SCARACT reviewed (previous confusion between
-!+   NPOIN and NPLOT). INTENT(OUT) changed into INTENT(INOUT) in
-!+   subroutine organise_char. NPOINT=NPLOT replaces NPOINT=NPOIN
-!+   before the call to SCHAR41. ADD_CHAR11 and ADD_CHAR41 deleted.
-!+   SCHAR11 and SCHAR41 simplified. Arguments removed in SCARACT.
-!+   SCHAR12 and SCHAR13 added. DX,DY,DZ added to CHARAC_TYPE.
-!+   More data saved when touching a solid boundary: XPLOT, YPLOT, DX, DY
-!+   All this ensures strict equality of scalar and parallel runs !!!!
-!+   However in 3D the vertical velocity is computed in Telemac-3D and
-!+   has truncation errors, this will trigger differences.
-!+   Now the sub-domain at the foot of the characteristic is returned
-!+   if SCARACT called with argument POST=.TRUE.
-!
-!history  J-M HERVOUET (LNHE)
-!+        08/01/2013
-!+        V6P3
-!+   Advection subroutines from Tomawac re-implemented here
-!+   See SCHAR41_PER and SCHAR41_PER_4D
-!+   A posteriori interpolation now possible in all cases.
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/01/2013
-!+        V6P3
-!+   Bug corrected in PREP_SENDBACK, IF(NCHARA.EQ.0) RETURN causes bugs
-!+   when one processor has nothing to send, some arrays were not
-!+   initialised.
-!
-!history  J-M HERVOUET (LNHE)
-!+        22/02/2013
-!+        V6P3
-!+   Particle tracking in //. 3 subroutines added: send_particles,
-!+   add_particle, del_particle, to be used by subroutine derive.
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/04/2013
-!+        V6P3
-!+   Case of successive uses of SCARACT. Bug corrected in the section
-!+   calling organise_chars when NPLOT > LAST_NPLOT.
-!
-!history  J-M HERVOUET (LNHE)
-!+        26/04/2013
-!+        V6P3
-!+   Organise_chars changed: new strategy of memory allocation: same
-!+   maximum size for all processors, useful for some scenarios with
-!+   particle. A sub-domain without initial particle must be able to
-!+   receive one and needs memory for it.
-!
-!history  A. JOLY (EDF R&D, LNHE)
-!+        22/05/2013
-!+        V6P3
-!+   Routines added to deal with the transport of algae. For 2D only.
-!
-!history  C. GOEURY (EDF R&D, LNHE)
-!+        29/05/2013
-!+        V7P0
-!+   Routine SCHAR11_STO for stochastic diffusion in 2D.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        08/07/2014
-!+        V7P0
-!+   In subroutines SCHAR41_... updating of coordinates after touching a
-!+   boundary was missing in RECVCHAR and caused a bug if the trajectory
-!+   went to another subdomain just after. Look for 08/07/2014 to trace
-!+   the corrections.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        14/08/2015
-!+        V7P1
-!+   Argument NRK added to SCARACT, it was hardcoded to 3. It is the
-!+   number of sub-steps to do the characteristic pathline.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        31/08/2015
-!+        V7P1
-!+   Subroutine introduce_recvchar optimised (after results of a
-!+   profiler saying we spent 12% of the time in it, but this seems
-!+   wrong).
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        13/09/2016
-!+        V7P2
-!+   Checking more memory allocation, with more error messages and hints
-!+   for solving problems.
-!
-!history  S.E.BOURBAN (HRW)
-!+        21/03/2017
-!+        V7P3
-!+   Replacement of the DATA declarations by the PARAMETER associates
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!history  WA Breugem (IMDC in colaborration with FHR)
-!+        December 2022
-!+        V8P3
-!+   Storing interpolation data on remote processors in post_interp
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief MODULE FOR PARALLEL CHARACTERISTICS FOR TELEMAC-2D OR TELEMAC-3D
+      MODULE STREAMLINE
 !
       USE DECLARATIONS_PARALLEL
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_SUM,
@@ -370,7 +247,7 @@
 ! PREPARE THE MPI_TYPE FOR LOST CHARACTERISTICS / TRACEBACKS
 !---------------------------------------------------------------------
 !
-      SUBROUTINE ORGANISE_CHARS(NPARAM,NOMB,NCHDIM,LAST_NCHDIM) ! WATCH OUT
+      SUBROUTINE ORGANISE_CHARS(NPARAM,NOMB,NCHDIM,LAST_NCHDIM)
         USE BIEF_DEF, ONLY: NCSIZE
         IMPLICIT NONE
         INTEGER, INTENT(IN)    :: NPARAM,NOMB
@@ -477,7 +354,7 @@
 !                            OILSPILL
 !=================================================================================
 !
-      SUBROUTINE OIL_ORGANISE_CHARS(NPARAM) ! WATCH OUT
+      SUBROUTINE OIL_ORGANISE_CHARS(NPARAM)
           USE BIEF_DEF, ONLY: NCSIZE
           IMPLICIT NONE
           INTEGER, INTENT(IN)    :: NPARAM
@@ -510,7 +387,7 @@
 ! PREPARE THE MPI_TYPE FOR ALGAE INFORMATION EXCHANGE
 !---------------------------------------------------------------------
 !
-        SUBROUTINE ORGANISE_ALGS(NPARAM,NOMB)
+      SUBROUTINE ORGANISE_ALGS(NPARAM,NOMB)
           USE BIEF_DEF, ONLY: NCSIZE
           IMPLICIT NONE
           INTEGER, INTENT(IN)    :: NPARAM,NOMB
@@ -541,7 +418,7 @@
 ! BIEF SUBROUTINES / NOTE THE COUNTER NCHARA/HEAPCHAR USAGE
 !---------------------------------------------------------------------
 !
-        SUBROUTINE COLLECT_CHAR(MYPID,IOR,MYII,IFACE,KNE,IFR,
+      SUBROUTINE COLLECT_CHAR(MYPID,IOR,MYII,IFACE,KNE,IFR,
      &                          ISP,NSP,XP,YP,ZP,FP,DX,DY,DZ,DF,
      &                          IFAPAR,NCHDIM,NCHARA)
           USE DECLARATIONS_SPECIAL
@@ -594,7 +471,7 @@
 ! THE ELEMENT NUMBER AND PROCESSOR AFTER ALGAE TRANSPORT
 !---------------------------------------------------------------------
 !
-        SUBROUTINE COLLECT_ALG(MYPID,NEPID,INE,KNE,ISP,NSP,
+      SUBROUTINE COLLECT_ALG(MYPID,NEPID,INE,KNE,ISP,NSP,
      &                         IFR,XP,YP,ZP,FP,DX,DY,DZ,DF,
      &                         NCHARA,NCHDIM)
           USE DECLARATIONS_SPECIAL
@@ -668,7 +545,7 @@
 ! RE-INITIALISE THE STRUCTURE AFTER COMPLETING ALL ACTIONS
 !---------------------------------------------------------------------
 !
-        SUBROUTINE RE_INITIALISE_CHARS(NSEND,NLOSTCHAR,NLOSTAGAIN,NARRV)
+      SUBROUTINE RE_INITIALISE_CHARS(NSEND,NLOSTCHAR,NLOSTAGAIN,NARRV)
           IMPLICIT NONE
           INTEGER, INTENT(OUT) :: NSEND,NLOSTCHAR,NLOSTAGAIN,NARRV
           NLOSTCHAR=0
@@ -689,7 +566,7 @@
 ! THE FIELDS ARE PREPARED ACCORDING THE MPI_ALLTOALL(V) REQUIREMENTS
 !---------------------------------------------------------------------
 !
-        SUBROUTINE PREP_INITIAL_SEND(NSEND,NLOSTCHAR,NCHARA)
+      SUBROUTINE PREP_INITIAL_SEND(NSEND,NLOSTCHAR,NCHARA)
           USE BIEF_DEF, ONLY : NCSIZE
           IMPLICIT NONE
           INTEGER, INTENT(IN)    :: NSEND
@@ -726,7 +603,7 @@
 ! REQUIREMENTS
 !---------------------------------------------------------------------
 !
-        SUBROUTINE PREP_INITIAL_SEND_ALG(NSEND,NLOSTCHAR,NCHARA)
+      SUBROUTINE PREP_INITIAL_SEND_ALG(NSEND,NLOSTCHAR,NCHARA)
           USE BIEF_DEF, ONLY : NCSIZE
           IMPLICIT NONE
           INTEGER, INTENT(IN)    :: NSEND
@@ -759,7 +636,7 @@
 !                         OILSPILL
 !====================================================================
 
-        SUBROUTINE OIL_PREP_INITIAL_SEND(NSEND,NLOSTCHAR,NCHARA)
+      SUBROUTINE OIL_PREP_INITIAL_SEND(NSEND,NLOSTCHAR,NCHARA)
           USE BIEF_DEF, ONLY : NCSIZE
           IMPLICIT NONE
           INTEGER, INTENT(IN)    :: NSEND
@@ -800,7 +677,7 @@
 ! THE "LOCALISED" MARK IS SET IN ADD_CHAR11/41
 !---------------------------------------------------------------------
 !
-        SUBROUTINE HEAP_FOUND(NLOSTAGAIN,NARRV,NCHARA)
+      SUBROUTINE HEAP_FOUND(NLOSTAGAIN,NARRV,NCHARA)
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
           INTEGER, INTENT(OUT)    :: NLOSTAGAIN
@@ -840,7 +717,7 @@
 ! (OPTIMISE(?): HEAP-FOUND AND PREP_LOST_AGAIN CAN BE JOINED)
 !---------------------------------------------------------------------
 !
-        SUBROUTINE PREP_LOST_AGAIN(NSEND,NARRV)
+      SUBROUTINE PREP_LOST_AGAIN(NSEND,NARRV)
           USE BIEF_DEF, ONLY : NCSIZE
           IMPLICIT NONE
           INTEGER,INTENT(IN)   :: NARRV
@@ -870,7 +747,7 @@
 ! ALL-TO-ALL PATTERN INCLUDE MY OWN LOST TRACEBACKS THAT CAME BACK
 !---------------------------------------------------------------------
 !
-        SUBROUTINE PREP_SENDBACK(NCHARA)
+      SUBROUTINE PREP_SENDBACK(NCHARA)
           USE BIEF_DEF, ONLY: IPID, NCSIZE
           IMPLICIT NONE
           INTEGER, INTENT(INOUT) :: NCHARA
@@ -906,7 +783,7 @@
 ! DISPLACEMENTS SDISPLS AND RDISPLS
 !---------------------------------------------------------------------
 !
-        SUBROUTINE GLOB_CHAR_COMM()
+      SUBROUTINE GLOB_CHAR_COMM()
           USE BIEF_DEF, ONLY : NCSIZE
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
@@ -945,7 +822,7 @@
 ! DISPLACEMENTS SDISPLS AND RDISPLS
 !---------------------------------------------------------------------
 !
-        SUBROUTINE GLOB_ALG_COMM()
+      SUBROUTINE GLOB_ALG_COMM()
           USE BIEF_DEF, ONLY : NCSIZE
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
@@ -984,7 +861,7 @@
 !                         OILSPILL
 !====================================================================
 
-        SUBROUTINE OIL_GLOB_CHAR_COMM()
+      SUBROUTINE OIL_GLOB_CHAR_COMM()
           USE BIEF_DEF, ONLY : NCSIZE
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
@@ -1027,7 +904,7 @@
 !   N IS THE POSITION FORESEEN FOR A GIVEN VARIABLE VAL IN THE BASKET
 !---------------------------------------------------------------------
 !
-        SUBROUTINE INTERP_RECVCHAR_41
+      SUBROUTINE INTERP_RECVCHAR_41
      &    (VAL,N,IKLE,ELT,ETA,FRE,SHP,SHZ,SHF,NELEM,NPOIN2,
      &     NPLAN,NRANGE,POST,NOMB,PERIO,YA4D)
           USE DECLARATIONS_SPECIAL
@@ -1169,7 +1046,7 @@
 !   N IS THE POSITION FORESEEN FOR A GIVEN VARIABLE VAL IN THE BASKET
 !---------------------------------------------------------------------
 !
-        SUBROUTINE INTERP_RECVCHAR_11
+      SUBROUTINE INTERP_RECVCHAR_11
      &      (VAL,N,IKLE,ELT,SHP,NELEM,NPOIN,NRANGE,IELM,POST,NOMB)
           USE BIEF
           USE DECLARATIONS_SPECIAL
@@ -1314,7 +1191,7 @@
 ! STRUCTURES, N BEING THE POSITION IN THE BASKET FOR A GIVEN VARIABLE
 !---------------------------------------------------------------------
 !
-        SUBROUTINE INTRODUCE_RECVCHAR(VAL,NOMB,NARRV,IELM,
+      SUBROUTINE INTRODUCE_RECVCHAR(VAL,NOMB,NARRV,IELM,
      &                                SHP,SHZ,SHF,ELT,ETA,FRE,
      &                                POST,YA4D)
           USE BIEF
@@ -1429,87 +1306,66 @@
 !           PARALLEL STREAMLINE TRACKING - MOSTLY FROM BIEF
 !
 !/////////////////////////////////////////////////////////////////////
-
-!                       ******************
-                        SUBROUTINE SCHAR41
-!                       ******************
 !
+!> @brief REMONTEE OU DESCENTE DES COURBES CARACTERISTIQUES
+!!        SUR DES PRISMES DE TELEMAC-3D DANS L'INTERVALLE DE TEMPS DT
+!!        AVEC UNE DISCRETISATION ELEMENTS FINIS
+!!
+!! @details
+!! DISCRETISATION :
+!! LE DOMAINE EST APPROCHE PAR UNE DISCRETISATION ELEMENTS FINIS
+!! UNE APPROXIMATION LOCALE EST DEFINIE POUR LE VECTEUR VITESSE :
+!! LA VALEUR EN UN POINT D'UN ELEMENT NE DEPEND QUE DES VALEURS
+!! AUX NOEUDS DE CET ELEMENT
+!!
+!! RESTRICTIONS ET HYPOTHESES :
+!! LE CHAMP CONVECTEUR U EST SUPPOSE INDEPENDANT DU TEMPS
+!!
+!! @param[in]     U       U COMPONENT OF THE ADVECTION VELOCITY
+!! @param[in]     V       V COMPONENT OF THE ADVECTION VELOCITY
+!! @param[in]     W       W COMPONENT OF THE ADVECTION VELOCITY
+!!                        W IS W* x DELTAZ (STEMS FROM TRIDW2)
+!! @param[in]     DT      PAS DE TEMPS
+!! @param[in]     NRK     NOMBRE DE SOUS-PAS DE RUNGE-KUTTA
+!! @param[in]     X       ABSCISSES DES POINTS DU MAILLAGE
+!! @param[in]     Y       ORDONNEES DES POINTS DU MAILLAGE
+!! @param[in]     ZSTAR   COTES TRANSFORMEES DES POINTS DU MAILLAGE
+!! @param[in]     Z       COTE DANS LE MAILLAGE REEL
+!! @param[in]     IKLE2   TRANSITION ENTRE LES NUMEROTATIONS LOCALE
+!!                        ET GLOBALE DU MAILLAGE 2D
+!! @param[in]     IBOR    NUMEROS 2D DES ELEMENTS AYANT UNE FACE COMMUNE
+!!                        AVEC L'ELEMENT .  SI IFABOR<0 OU NU
+!!                        ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE
+!! @param[in,out] XPLOT   ABSCISSES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] YPLOT   ORDONNEES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] ZPLOT   COTES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] DX      STOCKAGE DES SOUS-PAS SELON X
+!! @param[in,out] DY      STOCKAGE DES SOUS-PAS SELON Y
+!! @param[in,out] DZ      STOCKAGE DES SOUS-PAS SELON Z
+!! @param[in,out] SHP     COORDONNEES BARYCENTRIQUES 2D AU PIED DES
+!!                        COURBES CARACTERISTIQUES
+!! @param[in,out] SHZ     COORDONNEES BARYCENTRIQUES SUIVANT Z DES
+!!                        NOEUDS DANS LEURS ETAGES "ETA" ASSOCIES
+!! @param[in,out] ELT     NUMEROS DES ELEMENTS 2D CHOISIS POUR CHAQUE
+!!                        NOEUD
+!! @param[in,out] ETA     NUMEROS DES ETAGES CHOISIS POUR CHAQUE NOEUD
+!! @param[in,out] NPLOT   NOMBRE DE DERIVANTS
+!! @param[in]     NPOIN2  NOMBRE DE POINTS DU MAILLAGE 2D
+!! @param[in]     NELEM2  NOMBRE D'ELEMENTS DU MAILLAGE 2D
+!! @param[in]     NELMAX2
+!! @param[in]     NPLAN   NOMBRE DE PLANS
+!! @param[in]     SURDET  VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM
+!! @param[in]     SENS    DESCENTE OU REMONTEE DES CARACTERISTIQUES
+!! @param[in]     IFAPAR
+!! @param[in]     NCHDIM
+!! @param[in,out] NCHARA
+!! @param[in]     ADD
+!! @param[in]     SIGMA   IF YES, TRANSFORMED MESH
+      SUBROUTINE SCHAR41
      &( U , V , W , DT , NRK , X , Y , ZSTAR , Z , IKLE2 , IBOR ,
      &  XPLOT , YPLOT , ZPLOT , DX , DY , DZ , SHP , SHZ , ELT , ETA ,
      &  NPLOT , NPOIN2 , NELEM2 ,NELMAX2, NPLAN , SURDET ,
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD,SIGMA)
-!
-!***********************************************************************
-! BIEF
-!
-! 08/11/04 : ADAPTATION A LA TRANSFORMEE SIGMA GENERALISEE
-! 12/10/05 : BUG CORRIGE, VOIR VARIABLE IELE QUI ETAIT AVANT IEL
-!            ET EFFACAIT UN AUTRE IEL.
-!
-!
-!***********************************************************************
-!
-!  FONCTION :
-!
-!     REMONTEE OU DESCENTE
-!     DES COURBES CARACTERISTIQUES
-!     SUR DES PRISMES DE TELEMAC-3D
-!     DANS L'INTERVALLE DE TEMPS DT
-!     AVEC UNE DISCRETISATION ELEMENTS FINIS
-!
-!
-!  DISCRETISATION :
-!
-!     LE DOMAINE EST APPROCHE PAR UNE DISCRETISATION ELEMENTS FINIS
-!     UNE APPROXIMATION LOCALE EST DEFINIE POUR LE VECTEUR VITESSE :
-!     LA VALEUR EN UN POINT D'UN ELEMENT NE DEPEND QUE DES VALEURS
-!     AUX NOEUDS DE CET ELEMENT
-!
-!
-!  RESTRICTIONS ET HYPOTHESES :
-!
-!     LE CHAMP CONVECTEUR U EST SUPPOSE INDEPENDANT DU TEMPS
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |    U,V,W       | -->| COMPONENTS OF ADVECTION VELOCITY
-! |                |    | BUT W IS W* x DELTAZ (STEMS FROM TRIDW2)
-! |    DT          | -->| PAS DE TEMPS.                                |
-! |    NRK         | -->| NOMBRE DE SOUS-PAS DE RUNGE-KUTTA.           |
-! |    X,Y,ZSTAR   | -->| COORDONNEES DES POINTS DU MAILLAGE.          |
-! |    Z           | -->| COTE DANS LE MAILLAGE REEL                   |
-! |    IKLE2       | -->| TRANSITION ENTRE LES NUMEROTATIONS LOCALE    |
-! |                |    | ET GLOBALE DU MAILLAGE 2D.                   |
-! |    IBOR        | -->| NUMEROS 2D DES ELEMENTS AYANT UNE FACE COMMUNE
-! |                |    | AVEC L'ELEMENT .  SI IFABOR<0 OU NUL         |
-! |                |    | ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE   |
-! |  X..,Y..,ZPLOT |<-->| POSITIONS SUCCESSIVES DES DERIVANTS.         |
-! |    DX,DY,DZ    | -- | STOCKAGE DES SOUS-PAS .                      |
-! |    SHP         |<-->| COORDONNEES BARYCENTRIQUES 2D AU PIED DES    |
-! |                |    | COURBES CARACTERISTIQUES.                    |
-! |    SHZ         |<-->| COORDONNEES BARYCENTRIQUES SUIVANT Z DES     |
-! |                |    | NOEUDS DANS LEURS ETAGES "ETA" ASSOCIES.     |
-! |    ELT         |<-->| NUMEROS DES ELEMENTS 2D CHOISIS POUR CHAQUE  |
-! |                |    | NOEUD.                                       |
-! |    ETA         |<-->| NUMEROS DES ETAGES CHOISIS POUR CHAQUE NOEUD.|
-! |    NPLOT       | -->| NOMBRE DE DERIVANTS.                         |
-! |    NPOIN2      | -->| NOMBRE DE POINTS DU MAILLAGE 2D.             |
-! |    NELEM2      | -->| NOMBRE D'ELEMENTS DU MAILLAGE 2D.            |
-! |    NPLAN       | -->| NOMBRE DE PLANS.
-! |    SIGMA       | -->| IF YES, TRANSFORMED MESH
-! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM.
-! |    SENS        | -->| DESCENTE OU REMONTEE DES CARACTERISTIQUES.   |
-! |    ISO         | -- | STOCKAGE BINAIRE DE LA FACE DE SORTIE.       |
-! |________________|____|______________________________________________|
-!  MODE: -->(DONNEE NON MODIFIEE),<--(RESULTAT),<-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!     - APPELE PAR : CARACT
-!     - PROGRAMMES APPELES : NEANT
-!
-!***********************************************************************
 !
       USE BIEF
 !
@@ -2197,63 +2053,57 @@
 !
       RETURN
       END SUBROUTINE SCHAR41
-!                       **********************
-                        SUBROUTINE SCHAR41_STO
-!                       **********************
 !
+!> @brief This is a mere copy of SCHAR41, but with a stochastic
+!!        model on the horizontal.
+!!
+!! @param[in]     U       U COMPONENT OF THE ADVECTION VELOCITY
+!! @param[in]     V       V COMPONENT OF THE ADVECTION VELOCITY
+!! @param[in]     W       W COMPONENT OF THE ADVECTION VELOCITY
+!!                        W IS W* x DELTAZ (STEMS FROM TRIDW2)
+!! @param[in]     DT      PAS DE TEMPS
+!! @param[in]     NRK     NOMBRE DE SOUS-PAS DE RUNGE-KUTTA
+!! @param[in]     X       ABSCISSES DES POINTS DU MAILLAGE
+!! @param[in]     Y       ORDONNEES DES POINTS DU MAILLAGE
+!! @param[in]     ZSTAR   COTES TRANSFORMEES DES POINTS DU MAILLAGE
+!! @param[in]     Z       COTE DANS LE MAILLAGE REEL
+!! @param[in]     IKLE2   TRANSITION ENTRE LES NUMEROTATIONS LOCALE
+!!                        ET GLOBALE DU MAILLAGE 2D
+!! @param[in]     IBOR    NUMEROS 2D DES ELEMENTS AYANT UNE FACE COMMUNE
+!!                        AVEC L'ELEMENT. SI IFABOR<0 OU NUL
+!!                        ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE
+!! @param[in,out] XPLOT   ABSCISSES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] YPLOT   ORDONNEES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] ZPLOT   COTES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] DX      STOCKAGE DES SOUS-PAS SELON X
+!! @param[in,out] DY      STOCKAGE DES SOUS-PAS SELON Y
+!! @param[in,out] DZ      STOCKAGE DES SOUS-PAS SELON Z
+!! @param[in,out] SHP     COORDONNEES BARYCENTRIQUES 2D AU PIED DES
+!!                        COURBES CARACTERISTIQUES
+!! @param[in,out] SHZ     COORDONNEES BARYCENTRIQUES SUIVANT Z DES
+!!                        NOEUDS DANS LEURS ETAGES "ETA" ASSOCIES
+!! @param[in,out] ELT     NUMEROS DES ELEMENTS 2D CHOISIS POUR CHAQUE
+!!                        NOEUD
+!! @param[in,out] ETA     NUMEROS DES ETAGES CHOISIS POUR CHAQUE NOEUD
+!! @param[in,out] NPLOT   NOMBRE DE DERIVANTS
+!! @param[in]     NPOIN2  NOMBRE DE POINTS DU MAILLAGE 2D
+!! @param[in]     NELEM2  NOMBRE D'ELEMENTS DU MAILLAGE 2D
+!! @param[in]     NELMAX2
+!! @param[in]     NPLAN   NOMBRE DE PLANS
+!! @param[in]     SURDET  VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM
+!! @param[in]     SENS    DESCENTE OU REMONTEE DES CARACTERISTIQUES
+!! @param[in]     IFAPAR
+!! @param[in]     NCHDIM
+!! @param[in,out] NCHARA
+!! @param[in]     ADD
+!! @param[in]     SIGMA   IF YES, TRANSFORMED MESH
+!! @param[in,out] VISCVI
+!! @param[in]     STOCHA
+      SUBROUTINE SCHAR41_STO
      &( U , V , W , DT , NRK , X , Y , ZSTAR , Z , IKLE2 , IBOR ,
      &  XPLOT , YPLOT , ZPLOT , DX , DY , DZ , SHP , SHZ , ELT , ETA ,
      &  NPLOT , NPOIN2 , NELEM2 , NELMAX2,NPLAN , SURDET ,
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD,SIGMA,VISCVI,STOCHA)
-!
-!***********************************************************************
-! BIEF VERSION 7.0
-!
-!***********************************************************************
-!
-!  FONCTION : This is a mere copy of SCHAR41, but with a stochastic
-!             model on the horizontal.
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |    U,V,W       | -->| COMPONENTS OF ADVECTION VELOCITY
-! |                |    | BUT W IS W* x DELTAZ (STEMS FROM TRIDW2)
-! |    DT          | -->| PAS DE TEMPS.                                |
-! |    NRK         | -->| NOMBRE DE SOUS-PAS DE RUNGE-KUTTA.           |
-! |    X,Y,ZSTAR   | -->| COORDONNEES DES POINTS DU MAILLAGE.          |
-! |    Z           | -->| COTE DANS LE MAILLAGE REEL                   |
-! |    IKLE2       | -->| TRANSITION ENTRE LES NUMEROTATIONS LOCALE    |
-! |                |    | ET GLOBALE DU MAILLAGE 2D.                   |
-! |    IBOR        | -->| NUMEROS 2D DES ELEMENTS AYANT UNE FACE COMMUNE
-! |                |    | AVEC L'ELEMENT .  SI IFABOR<0 OU NUL         |
-! |                |    | ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE   |
-! |  X..,Y..,ZPLOT |<-->| POSITIONS SUCCESSIVES DES DERIVANTS.         |
-! |    DX,DY,DZ    | -- | STOCKAGE DES SOUS-PAS .                      |
-! |    SHP         |<-->| COORDONNEES BARYCENTRIQUES 2D AU PIED DES    |
-! |                |    | COURBES CARACTERISTIQUES.                    |
-! |    SHZ         |<-->| COORDONNEES BARYCENTRIQUES SUIVANT Z DES     |
-! |                |    | NOEUDS DANS LEURS ETAGES "ETA" ASSOCIES.     |
-! |    ELT         |<-->| NUMEROS DES ELEMENTS 2D CHOISIS POUR CHAQUE  |
-! |                |    | NOEUD.                                       |
-! |    ETA         |<-->| NUMEROS DES ETAGES CHOISIS POUR CHAQUE NOEUD.|
-! |    NPLOT       | -->| NOMBRE DE DERIVANTS.                         |
-! |    NPOIN2      | -->| NOMBRE DE POINTS DU MAILLAGE 2D.             |
-! |    NELEM2      | -->| NOMBRE D'ELEMENTS DU MAILLAGE 2D.            |
-! |    NPLAN       | -->| NOMBRE DE PLANS.
-! |    SIGMA       | -->| IF YES, TRANSFORMED MESH
-! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM.
-! |    SENS        | -->| DESCENTE OU REMONTEE DES CARACTERISTIQUES.   |
-! |    ISO         | -- | STOCKAGE BINAIRE DE LA FACE DE SORTIE.       |
-! |________________|____|______________________________________________|
-!  MODE: -->(DONNEE NON MODIFIEE),<--(RESULTAT),<-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!     - APPELE PAR : CARACT
-!     - PROGRAMMES APPELES : NEANT
-!
-!***********************************************************************
 !
       USE BIEF
 !
@@ -2968,88 +2818,68 @@
 !
       RETURN
       END SUBROUTINE SCHAR41_STO
-!                       ************************
-                        SUBROUTINE SCHAR41_SIGMA
-!                       ************************
 !
+!> @brief REMONTEE OU DESCENTE DES COURBES CARACTERISTIQUES
+!!        SUR DES PRISMES DE TELEMAC-3D DANS L'INTERVALLE DE TEMPS DT
+!!        AVEC UNE DISCRETISATION ELEMENTS FINIS
+!!
+!! @note Exactly like SCHAR41 but optimised for SIGMA=.TRUE.
+!!       Could be replaced by SCHAR41.
+!!
+!! @details
+!! DISCRETISATION :
+!! LE DOMAINE EST APPROCHE PAR UNE DISCRETISATION ELEMENTS FINIS
+!! UNE APPROXIMATION LOCALE EST DEFINIE POUR LE VECTEUR VITESSE :
+!! LA VALEUR EN UN POINT D'UN ELEMENT NE DEPEND QUE DES VALEURS
+!! AUX NOEUDS DE CET ELEMENT
+!!
+!! RESTRICTIONS ET HYPOTHESES :
+!! LE CHAMP CONVECTEUR U EST SUPPOSE INDEPENDANT DU TEMPS
+!!
+!! @param[in]     U       U COMPONENT OF THE ADVECTION VELOCITY
+!! @param[in]     V       V COMPONENT OF THE ADVECTION VELOCITY
+!! @param[in]     W       W COMPONENT OF THE ADVECTION VELOCITY
+!!                        W IS W* x DELTAZ (STEMS FROM TRIDW2)
+!! @param[in]     DT      PAS DE TEMPS
+!! @param[in]     NRK     NOMBRE DE SOUS-PAS DE RUNGE-KUTTA
+!! @param[in]     X       ABSCISSES DES POINTS DU MAILLAGE
+!! @param[in]     Y       ORDONNEES DES POINTS DU MAILLAGE
+!! @param[in]     ZSTAR   COTES TRANSFORMEES DES POINTS DU MAILLAGE
+!! @param[in]     Z       COTE DANS LE MAILLAGE REEL
+!! @param[in]     IKLE2   TRANSITION ENTRE LES NUMEROTATIONS LOCALE
+!!                        ET GLOBALE DU MAILLAGE 2D
+!! @param[in]     IBOR    NUMEROS 2D DES ELEMENTS AYANT UNE FACE COMMUNE
+!!                        AVEC L'ELEMENT .  SI IFABOR<0 OU NUL
+!!                        ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE
+!! @param[in,out] XPLOT   ABSCISSES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] YPLOT   ORDONNEES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] ZPLOT   COTES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] DX      STOCKAGE DES SOUS-PAS SELON X
+!! @param[in,out] DY      STOCKAGE DES SOUS-PAS SELON Y
+!! @param[in,out] DZ      STOCKAGE DES SOUS-PAS SELON Z
+!! @param[in,out] SHP     COORDONNEES BARYCENTRIQUES 2D AU PIED DES
+!!                        COURBES CARACTERISTIQUES
+!! @param[in,out] SHZ     COORDONNEES BARYCENTRIQUES SUIVANT Z DES
+!!                        NOEUDS DANS LEURS ETAGES "ETA" ASSOCIES
+!! @param[in,out] ELT     NUMEROS DES ELEMENTS 2D CHOISIS POUR CHAQUE
+!!                        NOEUD
+!! @param[in,out] ETA     NUMEROS DES ETAGES CHOISIS POUR CHAQUE NOEUD
+!! @param[in,out] NPLOT   NOMBRE DE DERIVANTS
+!! @param[in]     NPOIN2  NOMBRE DE POINTS DU MAILLAGE 2D
+!! @param[in]     NELEM2  NUMBER OF ELEMENTS IN THE 2D MESH
+!! @param[in]     NELMAX2 MAXIMUM NUMBER OF ELEMENTS IN THE 2D MESH
+!! @param[in]     NPLAN   NOMBRE DE PLANS
+!! @param[in]     SURDET  VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM
+!! @param[in]     SENS    DESCENTE OU REMONTEE DES CARACTERISTIQUES
+!! @param[in]     IFAPAR
+!! @param[in]     NCHDIM
+!! @param[in,out] NCHARA
+!! @param[in]     ADD
+      SUBROUTINE SCHAR41_SIGMA
      &( U , V , W , DT , NRK , X , Y , ZSTAR , Z , IKLE2 , IBOR ,
      &  XPLOT , YPLOT , ZPLOT , DX , DY , DZ , SHP , SHZ , ELT , ETA ,
      &  NPLOT , NPOIN2 , NELEM2 , NELMAX2,NPLAN , SURDET ,
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD)
-!
-!***********************************************************************
-! BIEF VERSION 7.0           28/04/93     J-M JANIN (LNH) 30 87 72 84
-!                        12/10/05     J-M HERVOUET (LNHE) 01 30 87 80 18
-!
-! 08/11/04 : ADAPTATION A LA TRANSFORMEE SIGMA GENERALISEE
-! 12/10/05 : BUG CORRIGE, VOIR VARIABLE IELE QUI ETAIT AVANT IEL
-!            ET EFFACAIT UN AUTRE IEL.
-!
-!
-!***********************************************************************
-!
-!  FONCTION : Exactly like SCHAR41 but optimised for SIGMA=.TRUE.
-!             Could be replaced by SCHAR41.
-!
-!     REMONTEE OU DESCENTE
-!     DES COURBES CARACTERISTIQUES
-!     SUR DES PRISMES DE TELEMAC-3D
-!     DANS L'INTERVALLE DE TEMPS DT
-!     AVEC UNE DISCRETISATION ELEMENTS FINIS
-!
-!
-!  DISCRETISATION :
-!
-!     LE DOMAINE EST APPROCHE PAR UNE DISCRETISATION ELEMENTS FINIS
-!     UNE APPROXIMATION LOCALE EST DEFINIE POUR LE VECTEUR VITESSE :
-!     LA VALEUR EN UN POINT D'UN ELEMENT NE DEPEND QUE DES VALEURS
-!     AUX NOEUDS DE CET ELEMENT
-!
-!
-!  RESTRICTIONS ET HYPOTHESES :
-!
-!     LE CHAMP CONVECTEUR U EST SUPPOSE INDEPENDANT DU TEMPS
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |    U,V,W       | -->| COMPONENTS OF ADVECTION VELOCITY
-! |                |    | BUT W IS W* x DELTAZ (STEMS FROM TRIDW2)
-! |    DT          | -->| PAS DE TEMPS.                                |
-! |    NRK         | -->| NOMBRE DE SOUS-PAS DE RUNGE-KUTTA.           |
-! |    X,Y,ZSTAR   | -->| COORDONNEES DES POINTS DU MAILLAGE.          |
-! |    Z           | -->| COTE DANS LE MAILLAGE REEL                   |
-! |    IKLE2       | -->| TRANSITION ENTRE LES NUMEROTATIONS LOCALE    |
-! |                |    | ET GLOBALE DU MAILLAGE 2D.                   |
-! |    IBOR        | -->| NUMEROS 2D DES ELEMENTS AYANT UNE FACE COMMUNE
-! |                |    | AVEC L'ELEMENT .  SI IFABOR<0 OU NUL         |
-! |                |    | ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE   |
-! |  X..,Y..,ZPLOT |<-->| POSITIONS SUCCESSIVES DES DERIVANTS.         |
-! |    DX,DY,DZ    | -- | STOCKAGE DES SOUS-PAS .                      |
-! |    SHP         |<-->| COORDONNEES BARYCENTRIQUES 2D AU PIED DES    |
-! |                |    | COURBES CARACTERISTIQUES.                    |
-! |    SHZ         |<-->| COORDONNEES BARYCENTRIQUES SUIVANT Z DES     |
-! |                |    | NOEUDS DANS LEURS ETAGES "ETA" ASSOCIES.     |
-! |    ELT         |<-->| NUMEROS DES ELEMENTS 2D CHOISIS POUR CHAQUE  |
-! |                |    | NOEUD.                                       |
-! |    ETA         |<-->| NUMEROS DES ETAGES CHOISIS POUR CHAQUE NOEUD.|
-! |    NPLOT       | -->| NOMBRE DE DERIVANTS.                         |
-! |    NPOIN2      | -->| NOMBRE DE POINTS DU MAILLAGE 2D.             |
-! |    NELEM2      | -->| NUMBER OF ELEMENTS IN THE 2D MESH
-! |    NELMAX2     | -->| MAXIMUM NUMBER OF ELEMENTS IN THE 2D MESH
-! |    NPLAN       | -->| NOMBRE DE PLANS.                             |
-! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM.
-! |    SENS        | -->| DESCENTE OU REMONTEE DES CARACTERISTIQUES.   |
-! |    ISO         | -- | STOCKAGE BINAIRE DE LA FACE DE SORTIE.       |
-! |________________|____|______________________________________________|
-!  MODE: -->(DONNEE NON MODIFIEE),<--(RESULTAT),<-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!     - APPELE PAR : CARACT
-!     - PROGRAMMES APPELES : NEANT
-!
-!***********************************************************************
 !
       USE BIEF
 !
@@ -3637,88 +3467,67 @@
 !
       RETURN
       END SUBROUTINE SCHAR41_SIGMA
-!                       **********************
-                        SUBROUTINE SCHAR41_PER
-!                       **********************
 !
+!> @brief REMONTEE OU DESCENTE DES COURBES CARACTERISTIQUES
+!!        SUR DES PRISMES DE TELEMAC-3D DANS L'INTERVALLE DE TEMPS DT
+!!        AVEC UNE DISCRETISATION ELEMENTS FINIS
+!!
+!! @note LIKE SCHAR41 BUT WITH PERIODICITY ON THE VERTICAL
+!!       DIFFERENCES MAEKED WITH "PERIODICITY"
+!!
+!! @details
+!! DISCRETISATION :
+!! LE DOMAINE EST APPROCHE PAR UNE DISCRETISATION ELEMENTS FINIS
+!! UNE APPROXIMATION LOCALE EST DEFINIE POUR LE VECTEUR VITESSE :
+!! LA VALEUR EN UN POINT D'UN ELEMENT NE DEPEND QUE DES VALEURS
+!! AUX NOEUDS DE CET ELEMENT
+!!
+!! RESTRICTIONS ET HYPOTHESES :
+!! LE CHAMP CONVECTEUR U EST SUPPOSE INDEPENDANT DU TEMPS
+!!
+!! @param[in]     U       U COMPONENT OF THE ADVECTION VELOCITY
+!! @param[in]     V       V COMPONENT OF THE ADVECTION VELOCITY
+!! @param[in]     W       W COMPONENT OF THE ADVECTION VELOCITY
+!!                        W IS W* x DELTAZ (STEMS FROM TRIDW2)
+!! @param[in]     DT      PAS DE TEMPS
+!! @param[in]     NRK     NOMBRE DE SOUS-PAS DE RUNGE-KUTTA
+!! @param[in]     X       ABSCISSES DES POINTS DU MAILLAGE
+!! @param[in]     Y       ORDONNEES DES POINTS DU MAILLAGE
+!! @param[in]     ZSTAR   COTES TRANSFORMEES DES POINTS DU MAILLAGE
+!! @param[in]     IKLE2   TRANSITION ENTRE LES NUMEROTATIONS LOCALE
+!!                        ET GLOBALE DU MAILLAGE 2D
+!! @param[in]     IBOR    NUMEROS 2D DES ELEMENTS AYANT UNE FACE COMMUNE
+!!                        AVEC L'ELEMENT .  SI IFABOR<0 OU NUL
+!!                        ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE
+!! @param[in,out] XPLOT   ABSCISSES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] YPLOT   ORDONNEES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] ZPLOT   COTES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] DX      STOCKAGE DES SOUS-PAS SELON X
+!! @param[in,out] DY      STOCKAGE DES SOUS-PAS SELON Y
+!! @param[in,out] DZ      STOCKAGE DES SOUS-PAS SELON Z
+!! @param[in,out] SHP     COORDONNEES BARYCENTRIQUES 2D AU PIED DES
+!!                        COURBES CARACTERISTIQUES
+!! @param[in,out] SHZ     COORDONNEES BARYCENTRIQUES SUIVANT Z DES
+!!                        NOEUDS DANS LEURS ETAGES "ETA" ASSOCIES
+!! @param[in,out] ELT     NUMEROS DES ELEMENTS 2D CHOISIS POUR CHAQUE
+!!                        NOEUD
+!! @param[in,out] ETA     NUMEROS DES ETAGES CHOISIS POUR CHAQUE NOEUD
+!! @param[in,out] NPLOT   NOMBRE DE DERIVANTS
+!! @param[in]     NPOIN2  NOMBRE DE POINTS DU MAILLAGE 2D
+!! @param[in]     NELEM2  NOMBRE D'ELEMENTS DU MAILLAGE 2D
+!! @param[in]     NELMAX2
+!! @param[in]     NPLAN   NOMBRE DE PLANS
+!! @param[in]     SURDET  VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM
+!! @param[in]     SENS    DESCENTE OU REMONTEE DES CARACTERISTIQUES
+!! @param[in]     IFAPAR
+!! @param[in]     NCHDIM
+!! @param[in,out] NCHARA
+!! @param[in]     ADD
+      SUBROUTINE SCHAR41_PER
      &( U , V , W , DT , NRK , X , Y , ZSTAR , IKLE2 , IBOR ,
      &  XPLOT , YPLOT , ZPLOT , DX , DY , DZ , SHP , SHZ , ELT , ETA ,
      &  NPLOT , NPOIN2 , NELEM2 , NELMAX2,NPLAN , SURDET ,
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD)
-!
-!***********************************************************************
-! BIEF VERSION
-!
-!brief    LIKE SCHAR41 BUT WITH PERIODICITY ON THE VERTICAL
-!         DIFFERENCES MAEKED WITH "PERIODICITY"
-!
-!
-!history  J-M HERVOUET (LNHE)
-!+        31/07/2012
-!+        V6P3
-!+      First version (differences taken in Tomawac)
-!
-!***********************************************************************
-!
-!  FONCTION :
-!
-!     REMONTEE OU DESCENTE
-!     DES COURBES CARACTERISTIQUES
-!     SUR DES PRISMES DE TELEMAC-3D
-!     DANS L'INTERVALLE DE TEMPS DT
-!     AVEC UNE DISCRETISATION ELEMENTS FINIS
-!
-!
-!  DISCRETISATION :
-!
-!     LE DOMAINE EST APPROCHE PAR UNE DISCRETISATION ELEMENTS FINIS
-!     UNE APPROXIMATION LOCALE EST DEFINIE POUR LE VECTEUR VITESSE :
-!     LA VALEUR EN UN POINT D'UN ELEMENT NE DEPEND QUE DES VALEURS
-!     AUX NOEUDS DE CET ELEMENT
-!
-!
-!  RESTRICTIONS ET HYPOTHESES :
-!
-!     LE CHAMP CONVECTEUR U EST SUPPOSE INDEPENDANT DU TEMPS
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |    U,V,W       | -->| COMPONENTS OF ADVECTION VELOCITY
-! |                |    | BUT W IS W* x DELTAZ (STEMS FROM TRIDW2)
-! |    DT          | -->| PAS DE TEMPS.                                |
-! |    NRK         | -->| NOMBRE DE SOUS-PAS DE RUNGE-KUTTA.           |
-! |    X,Y,ZSTAR   | -->| COORDONNEES DES POINTS DU MAILLAGE.
-! |    IKLE2       | -->| TRANSITION ENTRE LES NUMEROTATIONS LOCALE    |
-! |                |    | ET GLOBALE DU MAILLAGE 2D.                   |
-! |    IBOR        | -->| NUMEROS 2D DES ELEMENTS AYANT UNE FACE COMMUNE
-! |                |    | AVEC L'ELEMENT .  SI IFABOR<0 OU NUL         |
-! |                |    | ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE   |
-! |  X..,Y..,ZPLOT |<-->| POSITIONS SUCCESSIVES DES DERIVANTS.         |
-! |    DX,DY,DZ    | -- | STOCKAGE DES SOUS-PAS .                      |
-! |    SHP         |<-->| COORDONNEES BARYCENTRIQUES 2D AU PIED DES    |
-! |                |    | COURBES CARACTERISTIQUES.                    |
-! |    SHZ         |<-->| COORDONNEES BARYCENTRIQUES SUIVANT Z DES     |
-! |                |    | NOEUDS DANS LEURS ETAGES "ETA" ASSOCIES.     |
-! |    ELT         |<-->| NUMEROS DES ELEMENTS 2D CHOISIS POUR CHAQUE  |
-! |                |    | NOEUD.                                       |
-! |    ETA         |<-->| NUMEROS DES ETAGES CHOISIS POUR CHAQUE NOEUD.|
-! |    NPLOT       | -->| NOMBRE DE DERIVANTS.                         |
-! |    NPOIN2      | -->| NOMBRE DE POINTS DU MAILLAGE 2D.             |
-! |    NELEM2      | -->| NOMBRE D'ELEMENTS DU MAILLAGE 2D.            |
-! |    NPLAN       | -->| NOMBRE DE PLANS.                             |
-! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM.
-! |    SENS        | -->| DESCENTE OU REMONTEE DES CARACTERISTIQUES.   |
-! |    ISO         | -- | STOCKAGE BINAIRE DE LA FACE DE SORTIE.       |
-! |________________|____|______________________________________________|
-!  MODE: -->(DONNEE NON MODIFIEE),<--(RESULTAT),<-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!     - APPELE PAR : CARACT
-!     - PROGRAMMES APPELES : NEANT
-!
-!***********************************************************************
 !
       USE BIEF
 !
@@ -4365,89 +4174,75 @@
 !
       RETURN
       END SUBROUTINE SCHAR41_PER
-!                       *************************
-                        SUBROUTINE SCHAR41_PER_4D
-!                       *************************
 !
+!> @brief REMONTEE OU DESCENTE DES COURBES CARACTERISTIQUES
+!!        SUR DES PRISMES DE TELEMAC-3D DANS L'INTERVALLE DE TEMPS DT
+!!        AVEC UNE DISCRETISATION ELEMENTS FINIS
+!!
+!! @note LIKE SCHAR41 BUT WITH PERIODICITY ON THE VERTICAL
+!!       DIFFERENCES MAEKED WITH "PERIODICITY"
+!!
+!! @details
+!! DISCRETISATION :
+!! LE DOMAINE EST APPROCHE PAR UNE DISCRETISATION ELEMENTS FINIS
+!! UNE APPROXIMATION LOCALE EST DEFINIE POUR LE VECTEUR VITESSE :
+!! LA VALEUR EN UN POINT D'UN ELEMENT NE DEPEND QUE DES VALEURS
+!! AUX NOEUDS DE CET ELEMENT
+!!
+!! RESTRICTIONS ET HYPOTHESES :
+!! LE CHAMP CONVECTEUR U EST SUPPOSE INDEPENDANT DU TEMPS
+!!
+!! @param[in]     U       U COMPONENT OF THE ADVECTION VELOCITY
+!! @param[in]     V       V COMPONENT OF THE ADVECTION VELOCITY
+!! @param[in]     W       W COMPONENT OF THE ADVECTION VELOCITY
+!!                        W IS W* x DELTAZ (STEMS FROM TRIDW2)
+!! @param[in]     F
+!! @param[in]     DT      PAS DE TEMPS
+!! @param[in]     NRK     NOMBRE DE SOUS-PAS DE RUNGE-KUTTA
+!! @param[in]     X       ABSCISSES DES POINTS DU MAILLAGE
+!! @param[in]     Y       ORDONNEES DES POINTS DU MAILLAGE
+!! @param[in]     ZSTAR   COTES TRANSFORMEES DES POINTS DU MAILLAGE
+!! @param[in]     FREQ
+!! @param[in]     IKLE2   TRANSITION ENTRE LES NUMEROTATIONS LOCALE
+!!                        ET GLOBALE DU MAILLAGE 2D
+!! @param[in]     IBOR    NUMEROS 2D DES ELEMENTS AYANT UNE FACE COMMUNE
+!!                        AVEC L'ELEMENT .  SI IBOR<0 OU NUL
+!!                        ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE
+!! @param[in,out] XPLOT   ABSCISSES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] YPLOT   ORDONNEES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] ZPLOT   COTES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] FPLOT
+!! @param[in,out] DX      STOCKAGE DES SOUS-PAS SELON X
+!! @param[in,out] DY      STOCKAGE DES SOUS-PAS SELON Y
+!! @param[in,out] DZ      STOCKAGE DES SOUS-PAS SELON Z
+!! @param[in,out] DF
+!! @param[in,out] SHP     COORDONNEES BARYCENTRIQUES 2D AU PIED DES
+!!                        COURBES CARACTERISTIQUES
+!! @param[in,out] SHZ     COORDONNEES BARYCENTRIQUES SUIVANT Z DES
+!!                        NOEUDS DANS LEURS ETAGES "ETA" ASSOCIES
+!! @param[in,out] SHF
+!! @param[in,out] ELT     NUMEROS DES ELEMENTS 2D CHOISIS POUR CHAQUE
+!!                        NOEUD
+!! @param[in,out] ETA     NUMEROS DES ETAGES CHOISIS POUR CHAQUE NOEUD
+!! @param[in,out] FRE
+!! @param[in,out] NPLOT   NOMBRE DE DERIVANTS
+!! @param[in]     NPOIN2  NOMBRE DE POINTS DU MAILLAGE 2D
+!! @param[in]     NELEM2  NOMBRE D'ELEMENTS DU MAILLAGE 2D
+!! @param[in]     NELMAX2
+!! @param[in]     NPLAN   NOMBRE DE PLANS
+!! @param[in]     NF
+!! @param[in]     SURDET  VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM
+!! @param[in]     SENS    DESCENTE OU REMONTEE DES CARACTERISTIQUES
+!! @param[in]     IFAPAR
+!! @param[in]     NCHDIM
+!! @param[in,out] NCHARA
+!! @param[in]     ADD
+      SUBROUTINE SCHAR41_PER_4D
      &( U , V , W , F , DT , NRK , X , Y , ZSTAR , FREQ ,IKLE2 ,IBOR ,
      &  XPLOT , YPLOT , ZPLOT  , FPLOT,DX , DY , DZ , DF,
      &  SHP   , SHZ   , SHF    , ELT    , ETA ,
      &  FRE   , NPLOT , NPOIN2 , NELEM2 , NELMAX2,NPLAN , NF,SURDET ,
      &  SENS  , IFAPAR, NCHDIM ,NCHARA,ADD)
-!
-!***********************************************************************
-! BIEF VERSION
-!
-!brief    LIKE SCHAR41 BUT WITH PERIODICITY ON THE VERTICAL
-!         DIFFERENCES MAEKED WITH "PERIODICITY"
-!
-!
-!history  J-M HERVOUET (LNHE)
-!+        12/07/2012
-!+        V6P3
-!+      First version (differences with schar41 taken in Tomawac)
-!
-!***********************************************************************
-!
-!  FONCTION :
-!
-!     REMONTEE OU DESCENTE
-!     DES COURBES CARACTERISTIQUES
-!     SUR DES PRISMES DE TELEMAC-3D
-!     DANS L'INTERVALLE DE TEMPS DT
-!     AVEC UNE DISCRETISATION ELEMENTS FINIS
-!
-!
-!  DISCRETISATION :
-!
-!     LE DOMAINE EST APPROCHE PAR UNE DISCRETISATION ELEMENTS FINIS
-!     UNE APPROXIMATION LOCALE EST DEFINIE POUR LE VECTEUR VITESSE :
-!     LA VALEUR EN UN POINT D'UN ELEMENT NE DEPEND QUE DES VALEURS
-!     AUX NOEUDS DE CET ELEMENT
-!
-!
-!  RESTRICTIONS ET HYPOTHESES :
-!
-!     LE CHAMP CONVECTEUR U EST SUPPOSE INDEPENDANT DU TEMPS
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |    U,V,W       | -->| COMPONENTS OF ADVECTION VELOCITY
-! |                |    | BUT W IS W* x DELTAZ (STEMS FROM TRIDW2)
-! |    DT          | -->| PAS DE TEMPS.                                |
-! |    NRK         | -->| NOMBRE DE SOUS-PAS DE RUNGE-KUTTA.           |
-! |    X,Y,ZSTAR   | -->| COORDONNEES DES POINTS DU MAILLAGE.          | |
-! |    IKLE2       | -->| TRANSITION ENTRE LES NUMEROTATIONS LOCALE    |
-! |                |    | ET GLOBALE DU MAILLAGE 2D.                   |
-! |    IBOR        | -->| NUMEROS 2D DES ELEMENTS AYANT UNE FACE COMMUNE
-! |                |    | AVEC L'ELEMENT .  SI IBOR<0 OU NUL           |
-! |                |    | ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE   |
-! |  X..,Y..,ZPLOT |<-->| POSITIONS SUCCESSIVES DES DERIVANTS.         |
-! |    DX,DY,DZ    | -- | STOCKAGE DES SOUS-PAS .                      |
-! |    SHP         |<-->| COORDONNEES BARYCENTRIQUES 2D AU PIED DES    |
-! |                |    | COURBES CARACTERISTIQUES.                    |
-! |    SHZ         |<-->| COORDONNEES BARYCENTRIQUES SUIVANT Z DES     |
-! |                |    | NOEUDS DANS LEURS ETAGES "ETA" ASSOCIES.     |
-! |    ELT         |<-->| NUMEROS DES ELEMENTS 2D CHOISIS POUR CHAQUE  |
-! |                |    | NOEUD.                                       |
-! |    ETA         |<-->| NUMEROS DES ETAGES CHOISIS POUR CHAQUE NOEUD.|
-! |    NPLOT       | -->| NOMBRE DE DERIVANTS.                         |
-! |    NPOIN2      | -->| NOMBRE DE POINTS DU MAILLAGE 2D.             |
-! |    NELEM2      | -->| NOMBRE D'ELEMENTS DU MAILLAGE 2D.            |
-! |    NPLAN       | -->| NOMBRE DE PLANS.                             |
-! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM.
-! |    SENS        | -->| DESCENTE OU REMONTEE DES CARACTERISTIQUES.   |
-! |    ISO         | -- | STOCKAGE BINAIRE DE LA FACE DE SORTIE.       |
-! |________________|____|______________________________________________|
-!  MODE: -->(DONNEE NON MODIFIEE),<--(RESULTAT),<-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!     - APPELE PAR : CARACT
-!     - PROGRAMMES APPELES : NEANT
-!
-!***********************************************************************
 !
       USE BIEF
 !
@@ -5091,80 +4886,59 @@
       END SUBROUTINE SCHAR41_PER_4D
 !
 !-----------------------------------------------------------------------
-! CHAR11 MODIFIED FOR INITIAL COLLECTING OF THE LOST CHARACTERISTICS
-! I.E. THE ONES CROSSING INTERFACE PARTITIONS IN THE PARALLEL CASE
-! IFAPAR  :: DELIVERS LOCAL ELEMENT NUMBER AND THE PARTITION NR THERE
-!            WHEN CROSSING THE INTERFACE VIA A HALO ELEMENT FACE
-!-----------------------------------------------------------------------
-! JAJ MODIFIED WED JUL 16 18:24:08 CEST 2008
 !
-!                       ******************
-                        SUBROUTINE SCHAR11
-!                       ******************
-!
+!> @brief REMONTEE OU DESCENTE DES COURBES CARACTERISTIQUES
+!!        SUR DES QUADRILATERES P1 DANS L'INTERVALLE DE TEMPS DT
+!!        AVEC UNE DISCRETISATION ELEMENTS FINIS
+!!
+!! @note CHAR11 MODIFIED FOR INITIAL COLLECTING OF THE LOST CHARACTERISTICS
+!!       I.E. THE ONES CROSSING INTERFACE PARTITIONS IN THE PARALLEL CASE
+!!       IFAPAR : DELIVERS LOCAL ELEMENT NUMBER AND THE PARTITION NR THERE
+!!       WHEN CROSSING THE INTERFACE VIA A HALO ELEMENT FACE
+!!
+!! @details
+!! DISCRETISATION :
+!! LE DOMAINE EST APPROCHE PAR UNE DISCRETISATION ELEMENTS FINIS
+!! UNE APPROXIMATION LOCALE EST DEFINIE POUR LE VECTEUR VITESSE :
+!! LA VALEUR EN UN POINT D'UN ELEMENT NE DEPEND QUE DES VALEURS
+!! AUX NOEUDS DE CET ELEMENT
+!!
+!! RESTRICTIONS ET HYPOTHESES :
+!! LE CHAMP CONVECTEUR U EST SUPPOSE INDEPENDANT DU TEMPS
+!! LE DERIVANT EST SUPPOSE PONCTUEL DONC NON DISPERSIF
+!!
+!! @param[in]     U      COMPOSANTE U DE LA VITESSE DU CONVECTEUR
+!! @param[in]     V      COMPOSANTE V DE LA VITESSE DU CONVECTEUR
+!! @param[in]     DT     PAS DE TEMPS
+!! @param[in]     NRK    NOMBRE DE SOUS-PAS DE RUNGE-KUTTA
+!! @param[in]     X      ABSCISSES DES POINTS DU MAILLAGE
+!! @param[in]     Y
+!! @param[in]     IKLE   TRANSITION ENTRE LES NUMEROTATIONS LOCALE
+!!                       ET GLOBALE
+!! @param[in]     IFABOR NUMEROS DES ELEMENTS AYANT UNE FACE COMMUNE
+!!                       AVEC L'ELEMENT .  SI IFABOR<0 OU NUL
+!!                       ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE
+!! @param[in,out] XPLOT  ABSCISSES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] YPLOT  ORDONNEES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] DX     STOCKAGE DES SOUS-PAS SELON X
+!! @param[in,out] DY     STOCKAGE DES SOUS-PAS SELON Y
+!! @param[in,out] SHP    COORDONNEES BARYCENTRIQUES 2D AU PIED DES
+!!                       COURBES CARACTERISTIQUES
+!! @param[in,out] ELT    NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
+!!                       CARACTERISTIQUES
+!! @param[in]     NPLOT  NOMBRE DE DERIVANTS
+!! @param[in]     NELEM  NOMBRE D'ELEMENTS
+!! @param[in]     NELMAX NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D
+!! @param[in]     SURDET VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM
+!! @param[in]     SENS   DESCENTE OU REMONTEE DES CARACTERISTIQUES
+!! @param[in]     IFAPAR
+!! @param[in]     NCHDIM
+!! @param[in,out] NCHARA
+!! @param[in]     ADD
+      SUBROUTINE SCHAR11
      &(U,V,DT,NRK,X,Y,IKLE,IFABOR,XPLOT,YPLOT,DX,DY,SHP,ELT,
      & NPLOT,NELEM,NELMAX,SURDET,SENS,
      & IFAPAR,NCHDIM,NCHARA,ADD)
-!
-!***********************************************************************
-! BIEF VERSION 6.2           24/04/97    J-M JANIN (LNH) 30 87 72 84
-!
-!***********************************************************************
-!
-!  FONCTION :
-!
-!     REMONTEE OU DESCENTE
-!     DES COURBES CARACTERISTIQUES
-!     SUR DES QUADRILATERES P1
-!     DANS L'INTERVALLE DE TEMPS DT
-!     AVEC UNE DISCRETISATION ELEMENTS FINIS
-!
-!
-!  DISCRETISATION :
-!
-!     LE DOMAINE EST APPROCHE PAR UNE DISCRETISATION ELEMENTS FINIS
-!     UNE APPROXIMATION LOCALE EST DEFINIE POUR LE VECTEUR VITESSE :
-!     LA VALEUR EN UN POINT D'UN ELEMENT NE DEPEND QUE DES VALEURS
-!     AUX NOEUDS DE CET ELEMENT
-!
-!
-!  RESTRICTIONS ET HYPOTHESES :
-!
-!     LE CHAMP CONVECTEUR U EST SUPPOSE INDEPENDANT DU TEMPS
-!     LE DERIVANT EST SUPPOSE PONCTUEL DONC NON DISPERSIF
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |    U,V         | -->| COMPOSANTE DE LA VITESSE DU CONVECTEUR       |
-! |    DT          | -->| PAS DE TEMPS.
-! |    NRK         | -->| NOMBRE DE SOUS-PAS DE RUNGE-KUTTA.
-! |    X,Y         | -->| COORDONNEES DES POINTS DU MAILLAGE.
-! |    IKLE        | -->| TRANSITION ENTRE LES NUMEROTATIONS LOCALE
-! |                |    | ET GLOBALE.
-! |    IFABOR      | -->| NUMEROS DES ELEMENTS AYANT UNE FACE COMMUNE
-! |                |    | AVEC L'ELEMENT .  SI IFABOR<0 OU NUL
-! |                |    | ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE
-! |  XPLOT,YPLOT   |<-->| POSITIONS SUCCESSIVES DES DERIVANTS.
-! |    DX,DY       | -- | STOCKAGE DES SOUS-PAS . |
-! |    SHP         |<-->| COORDONNEES BARYCENTRIQUES 2D AU PIED DES
-! |                |    | COURBES CARACTERISTIQUES.
-! |    ELT         |<-->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
-! |                |    | CARACTERISTIQUES.
-! |    NPLOT       | -->| NOMBRE DE DERIVANTS.
-! |    NELEM       | -->| NOMBRE D'ELEMENTS.
-! |    NELMAX      | -->| NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D
-! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM.
-! |    SENS        | -->| DESCENTE OU REMONTEE DES CARACTERISTIQUES.
-! |________________|____|______________________________________________|
-!  MODE: -->(DONNEE NON MODIFIEE),<--(RESULTAT),<-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!     - APPELE PAR : CARACT , DERIVE , DERLAG
-!     - PROGRAMMES APPELES : NEANT
-!
-!***********************************************************************
 !
       USE BIEF
 !
@@ -5499,75 +5273,60 @@
 !
       RETURN
       END SUBROUTINE SCHAR11
-!                       **********************
-                        SUBROUTINE SCHAR11_STO
-!                       **********************
 !
+!-----------------------------------------------------------------------
+!
+!> @brief REMONTEE OU DESCENTE DES COURBES CARACTERISTIQUES
+!!        SUR DES QUADRILATERES P1 DANS L'INTERVALLE DE TEMPS DT
+!!        AVEC UNE DISCRETISATION ELEMENTS FINIS
+!!
+!! @details
+!! DISCRETISATION :
+!! LE DOMAINE EST APPROCHE PAR UNE DISCRETISATION ELEMENTS FINIS
+!! UNE APPROXIMATION LOCALE EST DEFINIE POUR LE VECTEUR VITESSE :
+!! LA VALEUR EN UN POINT D'UN ELEMENT NE DEPEND QUE DES VALEURS
+!! AUX NOEUDS DE CET ELEMENT
+!!
+!! RESTRICTIONS ET HYPOTHESES :
+!! LE CHAMP CONVECTEUR U EST SUPPOSE INDEPENDANT DU TEMPS
+!! LE DERIVANT EST SUPPOSE PONCTUEL DONC NON DISPERSIF
+!!
+!! @param[in]     U      COMPOSANTE U DE LA VITESSE DU CONVECTEUR
+!! @param[in]     V      COMPOSANTE V DE LA VITESSE DU CONVECTEUR
+!! @param[in]     DT     PAS DE TEMPS
+!! @param[in]     NRK    NOMBRE DE SOUS-PAS DE RUNGE-KUTTA
+!! @param[in]     X      ABSCISSES DES POINTS DU MAILLAGE
+!! @param[in]     Y      ORDONNEES DES POINTS DU MAILLAGE
+!! @param[in]     IKLE   TRANSITION ENTRE LES NUMEROTATIONS LOCALE
+!!                       ET GLOBALE
+!! @param[in]     IFABOR NUMEROS DES ELEMENTS AYANT UNE FACE COMMUNE
+!!                       AVEC L'ELEMENT .  SI IFABOR<0 OU NUL
+!!                       ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE
+!! @param[in,out] XPLOT  ABSCISSES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] YPLOT  ORDONNEES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] DX     STOCKAGE DES SOUS-PAS SELON X
+!! @param[in,out] DY     STOCKAGE DES SOUS-PAS SELON Y
+!! @param[in,out] SHP    COORDONNEES BARYCENTRIQUES 2D AU PIED DES
+!!                       COURBES CARACTERISTIQUES
+!! @param[in,out] ELT    NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
+!!                       CARACTERISTIQUES
+!! @param[in]     NPLOT  NOMBRE DE DERIVANTS
+!! @param[in]     NPOIN  NOMBRE DE POINTS DU MAILLAGE
+!! @param[in]     NELEM  NOMBRE D'ELEMENTS
+!! @param[in]     NELMAX NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D
+!! @param[in]     SURDET VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM
+!! @param[in]     SENS   -1: BACKWARD CHARACTERISTICS 1: FORWARD
+!! @param[in]     IFAPAR
+!! @param[in]     NCHDIM
+!! @param[in,out] NCHARA
+!! @param[in]     ADD
+!! @param[in]     IELM
+!! @param[in]     VISC
+!! @param[in]     STOCHA STOCHASTIC DIFFUSION MODEL
+      SUBROUTINE SCHAR11_STO
      &(U,V,DT,NRK,X,Y,IKLE,IFABOR,XPLOT,YPLOT,DX,DY,SHP,ELT,
      & NPLOT,NPOIN,NELEM,NELMAX,SURDET,SENS,
      & IFAPAR,NCHDIM,NCHARA,ADD,IELM,VISC,STOCHA)
-!
-!***********************************************************************
-! BIEF VERSION 6.2           24/04/97    J-M JANIN (LNH) 30 87 72 84
-!
-!***********************************************************************
-!
-!  FONCTION :
-!
-!     REMONTEE OU DESCENTE
-!     DES COURBES CARACTERISTIQUES
-!     SUR DES QUADRILATERES P1
-!     DANS L'INTERVALLE DE TEMPS DT
-!     AVEC UNE DISCRETISATION ELEMENTS FINIS
-!
-!
-!  DISCRETISATION :
-!
-!     LE DOMAINE EST APPROCHE PAR UNE DISCRETISATION ELEMENTS FINIS
-!     UNE APPROXIMATION LOCALE EST DEFINIE POUR LE VECTEUR VITESSE :
-!     LA VALEUR EN UN POINT D'UN ELEMENT NE DEPEND QUE DES VALEURS
-!     AUX NOEUDS DE CET ELEMENT
-!
-!
-!  RESTRICTIONS ET HYPOTHESES :
-!
-!     LE CHAMP CONVECTEUR U EST SUPPOSE INDEPENDANT DU TEMPS
-!     LE DERIVANT EST SUPPOSE PONCTUEL DONC NON DISPERSIF
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |    U,V         | -->| COMPOSANTE DE LA VITESSE DU CONVECTEUR       |
-! |    DT          | -->| PAS DE TEMPS.
-! |    NRK         | -->| NOMBRE DE SOUS-PAS DE RUNGE-KUTTA.
-! |    X,Y         | -->| COORDONNEES DES POINTS DU MAILLAGE.
-! |    IKLE        | -->| TRANSITION ENTRE LES NUMEROTATIONS LOCALE
-! |                |    | ET GLOBALE.
-! |    IFABOR      | -->| NUMEROS DES ELEMENTS AYANT UNE FACE COMMUNE
-! |                |    | AVEC L'ELEMENT .  SI IFABOR<0 OU NUL
-! |                |    | ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE
-! |  XPLOT,YPLOT   |<-->| POSITIONS SUCCESSIVES DES DERIVANTS.
-! |    DX,DY       | -- | STOCKAGE DES SOUS-PAS . |
-! |    SHP         |<-->| COORDONNEES BARYCENTRIQUES 2D AU PIED DES
-! |                |    | COURBES CARACTERISTIQUES.
-! |    ELT         |<-->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
-! |                |    | CARACTERISTIQUES.
-! |    NPLOT       | -->| NOMBRE DE DERIVANTS.
-! |    NPOIN       | -->| NOMBRE DE POINTS DU MAILLAGE.
-! |    NELEM       | -->| NOMBRE D'ELEMENTS.
-! |    NELMAX      | -->| NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D
-! |    SENS        | -->| -1: BACKWARD CHARACTERISTICS 1: FORWARD
-! |    STOCHA      | -->| STOCHASTIC DIFFUSION MODEL
-! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM.
-! |________________|____|______________________________________________|
-!  MODE: -->(DONNEE NON MODIFIEE),<--(RESULTAT),<-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!     - APPELE PAR : CARACT , DERIVE , DERLAG
-!     - PROGRAMMES APPELES : NEANT
-!
-!***********************************************************************
 !
       USE BIEF
 !
@@ -6018,58 +5777,44 @@
 !
       RETURN
       END SUBROUTINE SCHAR11_STO
-!                       ******************
-                        SUBROUTINE SCHAR12
-!                       ******************
 !
+!-----------------------------------------------------------------------
+!
+!> @brief THIS IS A MERE COPY OF SCHAR11, EXCEPT THE INTERPOLATION
+!!        OF VELOCITY WHICH IS HERE CONSIDERED QUASI-BUBBLE
+!!
+!! @param[in]     U      COMPOSANTE U DE LA VITESSE DU CONVECTEUR
+!! @param[in]     V      COMPOSANTE V DE LA VITESSE DU CONVECTEUR
+!! @param[in]     DT     PAS DE TEMPS
+!! @param[in]     NRK    NOMBRE DE SOUS-PAS DE RUNGE-KUTTA
+!! @param[in]     X      ABSCISSES DES POINTS DU MAILLAGE
+!! @param[in]     Y      ORDONNEES DES POINTS DU MAILLAGE
+!! @param[in]     IKLE   TRANSITION ENTRE LES NUMEROTATIONS LOCALE
+!!                       ET GLOBALE
+!! @param[in]     IFABOR NUMEROS DES ELEMENTS AYANT UNE FACE COMMUNE
+!!                       AVEC L'ELEMENT .  SI IFABOR<0 OU NUL
+!!                       ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE
+!! @param[in,out] XPLOT  ABSCISSES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] YPLOT  ORDONNEES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] DX     STOCKAGE DES SOUS-PAS SELON X
+!! @param[in,out] DY     STOCKAGE DES SOUS-PAS SELON Y
+!! @param[in,out] SHP    COORDONNEES BARYCENTRIQUES 2D AU PIED DES
+!!                       COURBES CARACTERISTIQUES
+!! @param[in,out] ELT    NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
+!!                       CARACTERISTIQUES
+!! @param[in]     NPLOT  NOMBRE DE DERIVANTS
+!! @param[in]     NELEM
+!! @param[in]     NELMAX NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D
+!! @param[in]     SURDET VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM
+!! @param[in]     SENS   DESCENTE OU REMONTEE DES CARACTERISTIQUES
+!! @param[in]     IFAPAR
+!! @param[in]     NCHDIM
+!! @param[in,out] NCHARA
+!! @param[in]     ADD
+      SUBROUTINE SCHAR12
      &(U,V,DT,NRK,X,Y,IKLE,IFABOR,XPLOT,YPLOT,DX,DY,SHP,ELT,
      & NPLOT,NELEM,NELMAX,SURDET,SENS,
      & IFAPAR,NCHDIM,NCHARA,ADD)
-!
-!***********************************************************************
-! BIEF VERSION 6.3           24/04/97    J-M JANIN (LNH) 30 87 72 84
-!
-!***********************************************************************
-!
-!  FONCTION : THIS IS A MERE COPY OF SCHAR11, EXCEPT THE INTERPOLATION
-!             OF VELOCITY WHICH IS HERE CONSIDERED QUASI-BUBBLE
-!
-!history  J-M HERVOUET (LNHE)
-!+        07/04/2013
-!+        V6P3
-!+   Correct size of velocities given to allow bound checking.
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |    U,V         | -->| COMPOSANTE DE LA VITESSE DU CONVECTEUR       |
-! |    DT          | -->| PAS DE TEMPS.                                |
-! |    NRK         | -->| NOMBRE DE SOUS-PAS DE RUNGE-KUTTA.           |
-! |    X,Y         | -->| COORDONNEES DES POINTS DU MAILLAGE.          |
-! |    IKLE        | -->| TRANSITION ENTRE LES NUMEROTATIONS LOCALE    |
-! |                |    | ET GLOBALE.                                  |
-! |    IFABOR      | -->| NUMEROS DES ELEMENTS AYANT UNE FACE COMMUNE  |
-! |                |    | AVEC L'ELEMENT .  SI IFABOR<0 OU NUL         |
-! |                |    | ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE   |
-! |  XPLOT,YPLOT   |<-->| POSITIONS SUCCESSIVES DES DERIVANTS.         |
-! |    DX,DY       | -- | STOCKAGE DES SOUS-PAS . |
-! |    SHP         |<-->| COORDONNEES BARYCENTRIQUES 2D AU PIED DES    |
-! |                |    | COURBES CARACTERISTIQUES.                    |
-! |    ELT         |<-->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES  |
-! |                |    | CARACTERISTIQUES.                            |
-! |    NPLOT       | -->| NOMBRE DE DERIVANTS.                         |
-! |    NELEM       | -->| NOMBRE D'ELEMENTS.                           |
-! |    NELMAX      | -->| NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D|
-! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM.
-! |    SENS        | -->| DESCENTE OU REMONTEE DES CARACTERISTIQUES.   |
-! |________________|____|______________________________________________|
-!  MODE: -->(DONNEE NON MODIFIEE),<--(RESULTAT),<-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!     - PROGRAMMES APPELES : NEANT
-!
-!***********************************************************************
 !
       USE BIEF
 !
@@ -6483,60 +6228,42 @@
 !
       RETURN
       END SUBROUTINE SCHAR12
-!                       ******************
-                        SUBROUTINE SCHAR13
-!                       ******************
 !
+!> @brief THIS IS A MERE COPY OF SCHAR11, EXCEPT THE INTERPOLATION
+!!        OF VELOCITY WHICH IS HERE CONSIDERED QUADRATIC
+!!
+!! @param[in]     U      COMPOSANTE U DE LA VITESSE DU CONVECTEUR
+!! @param[in]     V      COMPOSANTE V DE LA VITESSE DU CONVECTEUR
+!! @param[in]     DT     PAS DE TEMPS
+!! @param[in]     NRK    NOMBRE DE SOUS-PAS DE RUNGE-KUTTA
+!! @param[in]     X      ABSCISSES DES POINTS DU MAILLAGE
+!! @param[in]     Y      ORDONNEES DES POINTS DU MAILLAGE
+!! @param[in]     IKLE   TRANSITION ENTRE LES NUMEROTATIONS LOCALE
+!!                       ET GLOBALE
+!! @param[in]     IFABOR NUMEROS DES ELEMENTS AYANT UNE FACE COMMUNE
+!!                       AVEC L'ELEMENT .  SI IFABOR<0 OU NUL
+!!                       ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE
+!! @param[in,out] XPLOT  ABSCISSES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] YPLOT  ORDONNEES DES POSITIONS SUCCESSIVES DES DERIVANTS
+!! @param[in,out] DX     STOCKAGE DES SOUS-PAS SELON X
+!! @param[in,out] DY     STOCKAGE DES SOUS-PAS SELON Y
+!! @param[in,out] SHP    COORDONNEES BARYCENTRIQUES 2D AU PIED DES
+!!                       COURBES CARACTERISTIQUES
+!! @param[in,out] ELT    NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
+!!                       CARACTERISTIQUES
+!! @param[in,out] NPLOT  NOMBRE DE DERIVANTS
+!! @param[in]     NELEM  NOMBRE D'ELEMENTS
+!! @param[in]     NELMAX NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D
+!! @param[in]     SURDET VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM
+!! @param[in]     SENS   DESCENTE OU REMONTEE DES CARACTERISTIQUES
+!! @param[in]     IFAPAR
+!! @param[in]     NCHDIM
+!! @param[in,out] NCHARA
+!! @param[in]     ADD
+      SUBROUTINE SCHAR13
      &(U,V,DT,NRK,X,Y,IKLE,IFABOR,XPLOT,YPLOT,DX,DY,SHP,ELT,
      & NPLOT,NELEM,NELMAX,SURDET,SENS,
      & IFAPAR,NCHDIM,NCHARA,ADD)
-!
-!***********************************************************************
-! BIEF VERSION 6.2           24/04/97    J-M JANIN (LNH) 30 87 72 84
-!
-!***********************************************************************
-!
-!  FONCTION : THIS IS A MERE COPY OF SCHAR11, EXCEPT THE INTERPOLATION
-!             OF VELOCITY WHICH IS HERE CONSIDERED QUADRATIC
-!
-!history  J-M HERVOUET (LNHE)
-!+        07/04/2013
-!+        V6P3
-!+   Size of velocities set to * to blind bound checking. The correct
-!+   quadratic size would be needed here.
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |    U,V         | -->| COMPOSANTE DE LA VITESSE DU CONVECTEUR       |
-! |    DT          | -->| PAS DE TEMPS.                                |
-! |    NRK         | -->| NOMBRE DE SOUS-PAS DE RUNGE-KUTTA.           |
-! |    X,Y         | -->| COORDONNEES DES POINTS DU MAILLAGE.          |
-! |    IKLE        | -->| TRANSITION ENTRE LES NUMEROTATIONS LOCALE    |
-! |                |    | ET GLOBALE.                                  |
-! |    IFABOR      | -->| NUMEROS DES ELEMENTS AYANT UNE FACE COMMUNE  |
-! |                |    | AVEC L'ELEMENT .  SI IFABOR<0 OU NUL         |
-! |                |    | ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE   |
-! |  XPLOT,YPLOT   |<-->| POSITIONS SUCCESSIVES DES DERIVANTS.         |
-! |    DX,DY       | -- | STOCKAGE DES SOUS-PAS . |
-! |    SHP         |<-->| COORDONNEES BARYCENTRIQUES 2D AU PIED DES    |
-! |                |    | COURBES CARACTERISTIQUES.                    |
-! |    ELT         |<-->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES  |
-! |                |    | CARACTERISTIQUES.                            |
-! |    NPLOT       | -->| NOMBRE DE DERIVANTS.                         |
-! |    NPOIN       | -->| NOMBRE DE POINTS DU MAILLAGE.                |
-! |    NELEM       | -->| NOMBRE D'ELEMENTS.                           |
-! |    NELMAX      | -->| NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D|
-! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM.
-! |    SENS        | -->| DESCENTE OU REMONTEE DES CARACTERISTIQUES.   |
-! |________________|____|______________________________________________|
-!  MODE: -->(DONNEE NON MODIFIEE),<--(RESULTAT),<-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!     - PROGRAMMES APPELES : NEANT
-!
-!***********************************************************************
 !
       USE BIEF
 !
@@ -6878,120 +6605,85 @@
 ! NOTE: IN 3D, NPOIN->NPOIN3, IMPORTANT!
 !-----------------------------------------------------------------------
 !
-!                       ******************
-                        SUBROUTINE SCARACT
-!                       ******************
-!
+!> @brief Computes characteristic pathlines and interpolates functions
+!!        at their foot.
+!!
+!! @param[in]     U       VARIABLES A L'ETAPE N
+!! @param[in,out] UTILD   VARIABLES APRES LA CONVECTION
+!! @param[in]     UCONV   COMPOSANTE U DES VITESSES DU CONVECTEUR
+!! @param[in]     VCONV   COMPOSANTE V DES VITESSES DU CONVECTEUR
+!! @param[in]     WCONV   COMPOSANTE W DES VITESSES DU CONVECTEUR
+!! @param[in]     FRCONV  4TH COMPONENT OF VELOCITY (4D)
+!! @param[in]     X       ABSCISSAE OF THE MESH NODES
+!! @param[in]     Y       ORDINATES OF THE MESH NODES
+!! @param[in]     ZSTAR   COORDINATES OF TRANSFORMED MESH
+!!                        (CONSTANT IN SPACE)
+!! @param[in]     FREQ    4TH COMPONENT OF SPACE (4D)
+!! @param[in,out] XCONV   ABSCISSAE AT THE FOOT OF CHARACTERISTICS
+!! @param[in,out] YCONV   ORDINATES AT THE FOOT OF CHARACTERISTICS
+!! @param[in,out] ZCONV   ELEVATIONS AT THE FOOT OF CHARACTERISTICS
+!! @param[in,out] FCONV   4TH COMPONENTS AT THE FOOT OF CHARACTERISTICS
+!! @param[in,out] DX      STOCKAGE DES SOUS-PAS SELON X
+!! @param[in,out] DY      STOCKAGE DES SOUS-PAS SELON Y
+!! @param[in,out] DZ      STOCKAGE DES SOUS-PAS SELON Z
+!! @param[in,out] DF      STOCKAGE DES SOUS-PAS SELON FREQ (4D)
+!! @param[in]     Z       COTE DANS LE MAILLAGE REEL (POUR TEL3D)
+!! @param[in,out] SHP     COORDONNEES BARYCENTRIQUES 2D AU PIED DES
+!!                        COURBES CARACTERISTIQUES
+!! @param[in,out] SHZ     COORDONNEES BARYCENTRIQUES SUIVANT Z AU PIED
+!!                        DES COURBES CARACTERISTIQUES (POUR TEL3D)
+!! @param[in,out] SHF     BARYCENTRIC COORDINATES IN FREQUENCY (4D)
+!! @param[in]     SURDET  1/DETERMINANT POUR LES ELEMENTS 2D
+!! @param[in]     DT      PAS DE TEMPS
+!! @param[in]     IKLE    NUMEROS GLOBAUX DES POINTS DES ELEMENTS 2D
+!! @param[in]     IFABOR  NUMEROS DES ELEMENTS VOISINS (ATTENTION, POUR
+!!                        TEL3D, IFABOR EST LE TABLEAU IBOR DE MITRID)
+!! @param[in,out] ELT     NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
+!!                        CARACTERISTIQUES
+!! @param[in,out] ETA     NUMEROS DES ETAGES AU PIED DES COURBES
+!!                        CARACTERISTIQUES (POUR TEL3D)
+!! @param[in,out] FRE     LAYER IN 4TH DIMENSION
+!! @param[in,out] ELTBUF  INTEGER WORK ARRAY
+!! @param[in,out] ISUB    IN SCALAR MODE: NOT USED
+!!                        IN PARALLEL: RETURNS THE SUB-DOMAIN WHERE IS
+!!                        THE FOOT OF THE CHARACTERISTIC
+!! @param[in]     IELM    TYPE D'ELEMENT : 11 : TRIANGLE P1
+!!                        21 : QUADRANGLE P1
+!!                        41 : PRISME DE TEL3D
+!! @param[in]     IELMU
+!! @param[in]     NELEM   NOMBRE TOTAL D'ELEMENTS DANS LE MAILLAGE 2D
+!! @param[in]     NELMAX  NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D
+!! @param[in]     NOMB    NOMBRE DE VARIABLES A CONVECTER
+!! @param[in]     NPOIN2  NOMBRE DE POINTS DU MAILLAGE 2D (POUR TEL3D)
+!! @param[in]     NDP     NOMBRE DE POINTS PAR ELEMENT 2D
+!! @param[in]     NRK     NUMBER OF SUB-STEPS FOR COMPUTING THE PATHLINES
+!! @param[in]     NPLAN   NOMBRE DE PLAN SUIVANT Z (POUR TEL3D)
+!! @param[in]     NF      NUMBER OF FREQUENCIES (4D CASE)
+!! @param[in,out] MESH
+!! @param[in,out] NPLOT
+!! @param[in]     DIM1U   FIRST DIMENSIONS OF VARIABLES, THAT WILL BE
+!!                        CONSIDERED IN SUBROUTINE INTERP
+!! @param[in]     SENS    -1: UPSTREAM CHARACTERISTICS
+!!                        +1: DOWNSTREAM (FOR PARTICLE TRACKING)
+!! @param[in,out] SHPBUF  WORK ARRAY USED AS TEMPORARY SHP
+!! @param[in,out] SHZBUF  WORK ARRAY USED AS TEMPORARY SHZ
+!! @param[in,out] SHFBUF
+!! @param[in,out] FREBUF  INTEGER WORK ARRAY
+!! @param[in]     SIZEBUF
+!! @param[in]     APOST
+!! @param[in]     APERIO
+!! @param[in]     AYA4D
+!! @param[in]     ASIGMA
+!! @param[in]     ASTOCHA
+!! @param[in]     AVISC
+!! @param[in]     AALG
+      SUBROUTINE SCARACT
      &(U,UTILD,UCONV,VCONV,WCONV,FRCONV,X,Y,ZSTAR,FREQ,
      & XCONV,YCONV,ZCONV,FCONV,DX,DY,DZ,DF,Z,SHP,SHZ,SHF,SURDET,
      & DT   , IKLE,IFABOR, ELT, ETA , FRE, ELTBUF, ISUB, IELM ,
      & IELMU,NELEM,NELMAX,NOMB,NPOIN2,NDP,NRK,NPLAN,NF,
      & MESH ,NPLOT,DIM1U, SENS,SHPBUF,SHZBUF,SHFBUF,FREBUF,SIZEBUF,
      & APOST,APERIO,AYA4D,ASIGMA,ASTOCHA,AVISC,AALG)
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!brief    Computes characteristic pathlines and interpolates functions
-!+        at their foot.
-!
-!history  J. JANKOWSKI (BAW)
-!+        01/01/2008
-!+        V5P8
-!+
-!
-!history  C. DENIS & J-M HERVOUET (EDF)
-!+        20/06/2012
-!+        V6P2
-!+        Calls to Schar12 and Schar13 added.
-!
-!history  A. JOLY
-!+        07/06/2013
-!+        V6P3
-!+        Small modifications to allow scaract to be used to find the
-!+        element and sub-domain after the transport of algae
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        14/08/2015
-!+        V7P1
-!+   Argument NRK added, it was hardcoded to 3. It is the
-!+   number of sub-steps to do the characteristic pathline.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        10/09/2017
-!+        V7P3
-!+   Argument NELMAX added to SCHAR41_SIGMA
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |   VISC         | -->| VISCOSITY (MAY BE TENSORIAL)
-! |   STOCHA       | -->| STOCHASTIC DIFFUSION MODEL
-! |                |    | 0: NO DIFFUSION 1: ????       2: ????????
-! |   U            | -->| VARIABLES A L'ETAPE N .
-! |   UTILD        |<-- | VARIABLES APRES LA CONVECTION .
-! |   UCONV,VCONV..| -->| COMPOSANTES DES VITESSES DU CONVECTEUR.
-! |   FRCONV       | -->| 4TH COMPONENT OF VELOCITY (4D)
-! |   FRE          |<-->| LAYER IN 4TH DIMENSION
-! |   FREBUF       |<-->| INTEGER WORK ARRAY
-! |   FREQ         | -->| 4TH COMPONENT OF SPACE (4D)
-! |   X,Y          | -->| COORDINATES OF MESH
-! |   XCONV,YCONV..|<-->| COORDINATES AT THE FOOT OF CHARACTERISTICS
-! |   DX,DY,DZ,DF  |<-->| STOCKAGE DES SOUS-PAS .
-! |   Z            | -->| COTE DANS LE MAILLAGE REEL (POUR TEL3D) .
-! |   SHP          |<-->| COORDONNEES BARYCENTRIQUES 2D AU PIED DES
-! |                |    | COURBES CARACTERISTIQUES.
-! |   SHPBUF       |<-->| WORK ARRAY USED AS TEMPORARY SHP
-! |   SHF          |<-->| BARYCENTRIC COORDINATES IN FREQUENCY (4D)
-! |   SHZ          |<-->| COORDONNEES BARYCENTRIQUES SUIVANT Z AU PIED
-! |                |    | DES COURBES CARACTERISTIQUES (POUR TEL3D)
-! |   SHZBUF       |<-->| WORK ARRAY USED AS TEMPORARY SHZ
-! |   SURDET       | -->| 1/DETERMINANT POUR LES ELEMENTS 2D.
-! |   DT           | -->| PAS DE TEMPS
-! |   IKLE         | -->| NUMEROS GLOBAUX DES POINTS DES ELEMENTS 2D.
-! |   IFABOR       | -->| NUMEROS DES ELEMENTS VOISINS (ATTENTION, POUR
-! |                |    | TEL3D, IFABOR EST LE TABLEAU IBOR DE MITRID).
-! |   ELT          |<-->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
-! |                |    | CARACTERISTIQUES.
-! |   ETA          |<-->| NUMEROS DES ETAGES AU PIED DES COURBES
-! |                |    | CARACTERISTIQUES (POUR TEL3D).
-! |   ELTBUF       |<-->| INTEGER WORK ARRAY
-! |   ISUB         |<-- | IN SCALAR MODE: NOT USED
-! |                |    | IN PARALLEL: RETURNS THE SUB-DOMAIN WHERE IS
-! |                |    | THE FOOT OF THE CHARACTERISTIC
-! |   IELM         | -->| TYPE D'ELEMENT : 11 : TRIANGLE P1
-! |                |    |                  21 : QUADRANGLE P1
-! |                |    |                  41 : PRISME DE TEL3D
-! |   NELEM        | -->| NOMBRE TOTAL D'ELEMENTS DANS LE MAILLAGE 2D.
-! |   NELMAX       | -->| NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D
-! |   NF           | -->| NUMBER OF FREQUENCIES (4D CASE)
-! |   NOMB         | -->| NOMBRE DE VARIABLES A CONVECTER.
-! |   NPOIN2       | -->| NOMBRE DE POINTS DU MAILLAGE 2D (POUR TEL3D).
-! |   NDP          | -->| NOMBRE DE POINTS PAR ELEMENT 2D.
-! |   NRK          | -->| NUMBER OF SUB-STEPS FOR COMPUTING THE PATHLINES.
-! |   NPLAN        | -->| NOMBRE DE PLAN SUIVANT Z (POUR TEL3D).
-! |   DIM1U        | -->| FIRST DIMENSIONS OF VARIABLES, THAT WILL BE
-! |                |    | CONSIDERED IN SUBROUTINE INTERP
-! |   SENS         | -->| -1: UPSTREAM CHARACTERISTICS
-! |                |    | +1: DOWNSTREAM (FOR PARTICLE TRACKING)
-! |   POST         | -->| IF YES, DATA KEPT FOR A POSTERIORI INTERPOLATION
-! |   PERIO        | -->| IF YES, PERIODICITY ALONG THE VERTICAL
-! |   ZSTAR        | -->| COORDINATES OF TRANSFORMED MESH
-! |                |    | (CONSTANT IN SPACE)
-! |   YA4D         | -->| IF YES, THERE IS A FOURTH DIMENSION (FREQUENCY)
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-! APPELE PAR : CHARAC, THOMPS, DERIVE
-!
-! SOUS-PROGRAMMES APPELES : SCHAR11 , SCHAR41
-!
-!***********************************************************************
 !
       USE BIEF
       USE INTERFACE_PARALLEL
@@ -7683,71 +7375,39 @@
 !
       RETURN
       END SUBROUTINE SCARACT
-!                   **********************
-                    SUBROUTINE BIEF_INTERP
-!                   **********************
 !
+!> @brief INTERPOLATES THE VALUES OF A FUNCTION AT SOME OF THE
+!!        MESH NODES ACCORDING TO THE BARYCENTRIC COORDINATES
+!!        OF THE POINTS AND THE VALUES AT THE NODES OF THE
+!!        FUNCTION.
+!!
+!! @warning DOES NOT WORK IF THE PROVIDED BARYCENTRIC COORDINATES
+!!          DO NOT CORRESPOND TO THE ELEMENT OF THE FUNCTION
+!!
+!! @warning ELEMENTS OTHER THAN 11, 21 AND 41 ARE NOT IMPLEMENTED
+!!
+!! @param[in]     U      VALUES AT NODES FOR INTERPOLATION
+!! @param[in,out] UTILD  INTERPOLATED VALUES
+!! @param[in]     SHP    2D BARYCENTRIC COORDINATES AT THE FOOT OF
+!!                       CHARACTERISTIC LINES
+!! @param[in]     NDP    NUMBER OF POINTS PER ELEMENT FOR U
+!! @param[in]     SHZ    BARYCENTRIC COORDINATES ALONG Z AT THE FOOT OF
+!!                       CHARACTERISTIC LINES (FOR TELEMAC-3D)
+!! @param[in]     ETA    LAYER NUMBER AT THE FOOT OF CHARACTERISTIC LINES
+!! @param[in]     SHF
+!! @param[in]     FRE
+!! @param[in]     ELT    2D ELEMENT AT THE FOOT OF CHARACTERISTIC LINES
+!! @param[in]     NP     NUMBER OF POINTS TO BE INTERPOLATED
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     IELM   TYPE OF ELEMENT
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     PERIO
+!! @param[in]     YA4D   IF YES, 4 DIMENSIONS
+      SUBROUTINE BIEF_INTERP
      &( U , UTILD , SHP , NDP , SHZ , ETA , SHF , FRE , ELT , NP ,
      &  NPOIN2 , NPLAN , IELM , IKLE , NELMAX , PERIO , YA4D )
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    INTERPOLATES THE VALUES OF A FUNCTION AT SOME OF THE
-!+                MESH NODES ACCORDING TO THE BARYCENTRIC COORDINATES
-!+                OF THE POINTS AND THE VALUES AT THE NODES OF THE
-!+                FUNCTION.
-!
-!warning  DOES NOT WORK IF THE PROVIDED BARYCENTRIC COORDINATES
-!+            DO NOT CORRESPOND TO THE ELEMENT OF THE FUNCTION
-!warning  ELEMENTS OTHER THAN 11, 21 AND 41 ARE NOT IMPLEMENTED
-!
-!history  J-M JANIN (LNH)
-!+        28/04/93
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/06/2012
-!+        V6P2
-!+   Adding Quasi-bubble interpolation
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/10/2012
-!+        V6P3
-!+   Adding interpolation with periodicity and 4D.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELT            |-->| 2D ELEMENT AT THE FOOT OF CHARACTERISTIC LINES.
-!| ETA            |-->| LAYER NUMBER AT THE FOOT OF CHARACTERISTIC LINES.
-!| IELM           |-->| TYPE OF ELEMENT.
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| NDP            |-->| NUMBER OF POINTS PER ELEMENT FOR U.
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NP             |-->| NOMBER OF POINTS TO BE INTERPOLATED.
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| SHP            |-->| 2D BARYCENTRIC COORDINATES AT THE FOOT OF
-!|                |   | CHARACTERISTIC LINES.
-!| SHZ            |-->| BARYCENTRIC COORDINATES ALONG Z AT THE FOOT OF
-!|                |   | CHARACTERISTIC LINES (FOR TELEMAC-3D)
-!| U              |-->| VALUES AT NODES FOR INTERPOLATION.
-!| UTILD          |<--| INTERPOLATED VALUES.
-!| YA4D           |-->| IF YES, 4 DIMENSIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       IMPLICIT NONE
@@ -7970,30 +7630,23 @@
       END SUBROUTINE BIEF_INTERP
 
 !-----------------------------------------------------------------------
-!                   **********************
-                    SUBROUTINE STORE_CHARS
-!                   **********************
-!
+!> @brief Stores interpolation weights on a remote processor.
+!!
+!! @param[in]     IND_CHAR
+!! @param[in]     SIZEBUF
+!! @param[in]     NARRV
+!! @param[in]     NLOSTCHAR
+!! @param[in]     YA4D
+!! @param[in]     YA3D
+!! @param[in]     WSHP
+!! @param[in]     WSHZ
+!! @param[in]     WSHF
+!! @param[in]     WELT
+!! @param[in]     WETA
+!! @param[in]     WFRE
+      SUBROUTINE STORE_CHARS
      &( IND_CHAR,SIZEBUF,NARRV, NLOSTCHAR,YA4D,YA3D,
      &  WSHP,WSHZ,WSHF,WELT,WETA,WFRE)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    Stores interpolation weights on a remote processor.
-!
-
-!
-!history  WA Breugem (IMDC)
-!+        14/12/22
-!+        V8P3
-!+
-!
-
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       IMPLICIT NONE
@@ -8111,32 +7764,25 @@
       END SUBROUTINE STORE_CHARS
 
 !-----------------------------------------------------------------------
-!                   **************************
-                    SUBROUTINE USE_STORED_CHAR
-!                   **************************
 !
+!> @brief Applies stored characteristics on remote processors inpost_interp
+!
+!!
+!! @param[in]     IND_CHAR
+!! @param[in,out] SIZEBUF
+!! @param[in,out] NARRV
+!! @param[in,out] NLOSTCHAR
+!! @param[in]     YA4D
+!! @param[in]     YA3D
+!! @param[in,out] WSHP
+!! @param[in,out] WSHZ
+!! @param[in,out] WSHF
+!! @param[in,out] WELT
+!! @param[in,out] WETA
+!! @param[in,out] WFRE
+      SUBROUTINE USE_STORED_CHAR
      &( IND_CHAR,SIZEBUF, NARRV, NLOSTCHAR,YA4D,YA3D,
      &  WSHP,WSHZ,WSHF,WELT,WETA,WFRE)
-
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    Applies stored characteristics on remote processors inpost_interp
-
-!
-!history  WA Breugem (IMDC)
-!+        14/12/22
-!+        V8P3
-!+
-!+
-!
-
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELT            |-->| 2D ELEMENT AT THE FOOT OF CHARACTERISTIC LINES.
-
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       IMPLICIT NONE
@@ -8227,79 +7873,58 @@
 !-----------------------------------------------------------------------
 
 
-!                       **********************
-                        SUBROUTINE POST_INTERP
-!                       **********************
-!
+!> @brief A posteriori interpolation at the foot of characteristics.
+!!
+!! @warning See explanations on IKLE
+!!
+!! @param[in]     U           VARIABLES A L'ETAPE N
+!! @param[in,out] UTILD       VARIABLES APRES LA CONVECTION
+!! @param[in,out] SHP         COORDONNEES BARYCENTRIQUES 2D AU PIED DES
+!!                            COURBES CARACTERISTIQUES
+!! @param[in,out] SHZ         COORDONNEES BARYCENTRIQUES SUIVANT Z AU PIED
+!!                            DES COURBES CARACTERISTIQUES (POUR TEL3D)
+!! @param[in,out] SHF
+!! @param[in]     IKLE        CONNECTIVITY TABLE IN 2D
+!!                            IN PARALLEL MUST BE EXTENDED TO THE LARGER
+!!                            NUMBER OF ELEMENTS OF ALL SUB-DOMAINS
+!!                            SEE SUBROUTINE BUILD_IKLE_EXT
+!! @param[in]     NELMAX      NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D
+!! @param[in]     NOMB        NOMBRE DE VARIABLES A CONVECTER
+!! @param[in]     NPOIN2      NUMBER OF POINTS IN 2D
+!! @param[in,out] ELT         NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
+!!                            CARACTERISTIQUES
+!! @param[in,out] ETA         NUMEROS DES ETAGES AU PIED DES COURBES
+!!                            CARACTERISTIQUES (POUR TEL3D)
+!! @param[in,out] FRE
+!! @param[in]     ISUB        IN SCALAR MODE: NOT USED
+!!                            IN PARALLEL: RETURNS THE SUB-DOMAIN WHERE IS
+!!                            THE FOOT OF THE CHARACTERISTIC
+!! @param[in]     NDP         NOMBRE DE POINTS PAR ELEMENT 2D
+!! @param[in]     NPLAN       NOMBRE DE PLAN SUIVANT Z (POUR TEL3D)
+!! @param[in]     IELM        TYPE D'ELEMENT : 11 : TRIANGLE P1
+!!                            21 : QUADRANGLE P1
+!!                            41 : PRISME DE TEL3D
+!! @param[in,out] NPLOT
+!! @param[in]     DIM1U       FIRST DIMENSIONS OF VARIABLES, THAT WILL BE
+!!                            CONSIDERED IN SUBROUTINE INTERP
+!! @param[in,out] WSHP
+!! @param[in,out] WSHZ
+!! @param[in,out] WSHF
+!! @param[in,out] WELT
+!! @param[in,out] WETA
+!! @param[in,out] WFRE
+!! @param[in,out] SIZEBUF
+!! @param[in]     PERIO       IF YES, PERIODIC CONDITIONS ON THE VERTICAL
+!! @param[in]     YA4D        IF YES, 4 DIMENSIONS
+!! @param[in]     UPDATE_MODE 0:  default behaviour.; characteristics are not stored on remote proc
+!!                            1:  store characteristics now on remote proc
+!!                            2:  characteristics are already stored; use them
+!! @param[in]     IND_CHAR    Number of the stored characteristics (only in combination with UPDATE_MODE ==1 or 2)
+      SUBROUTINE POST_INTERP
      &(U,UTILD,SHP,SHZ,SHF,IKLE,NELMAX,NOMB,NPOIN2,
      & ELT,ETA,FRE,ISUB,NDP,NPLAN,IELM,NPLOT,DIM1U,
      & WSHP,WSHZ,WSHF,WELT,WETA,WFRE,SIZEBUF,PERIO,YA4D,
      & UPDATE_MODE,IND_CHAR)
-!
-!***********************************************************************
-! BIEF VERSION 6.3           24/04/97    J-M HERVOUET (LNHE)
-!
-!***********************************************************************
-!
-!brief    A posteriori interpolation at the foot of characteristics.
-!
-!warning  See explanations on IKLE
-!
-!history  J-M HERVOUET (EDF-LNHE)
-!+        02/10/2012
-!+        V6P3
-!+     First version
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |   U            | -->| VARIABLES A L'ETAPE N .
-! |   UTILD        |<-- | VARIABLES APRES LA CONVECTION .
-! |   SHP          |<-- | COORDONNEES BARYCENTRIQUES 2D AU PIED DES
-! |                |    | COURBES CARACTERISTIQUES.
-! |   SHZ          | -->| COORDONNEES BARYCENTRIQUES SUIVANT Z AU PIED
-! |                |    | DES COURBES CARACTERISTIQUES (POUR TEL3D)
-! |   ELT          | -->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
-! |                |    | CARACTERISTIQUES.
-! |   ETA          | -->| NUMEROS DES ETAGES AU PIED DES COURBES
-! |                |    | CARACTERISTIQUES (POUR TEL3D).
-! |   ISUB         | -->| IN SCALAR MODE: NOT USED
-! |                |    | IN PARALLEL: RETURNS THE SUB-DOMAIN WHERE IS
-! |                |    | THE FOOT OF THE CHARACTERISTIC
-! |   IELM         | -->| TYPE D'ELEMENT : 11 : TRIANGLE P1
-! |                |    |                  21 : QUADRANGLE P1
-! |                |    |                  41 : PRISME DE TEL3D
-! |   IKLE         | -->| CONNECTIVITY TABLE IN 2D
-! |                |    | IN PARALLEL MUST BE EXTENDED TO THE LARGER
-! |                |    | NUMBER OF ELEMENTS OF ALL SUB-DOMAINS
-! |                |    | SEE SUBROUTINE BUILD_IKLE_EXT
-! |   NELMAX       | -->| NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D
-! |   NOMB         | -->| NOMBRE DE VARIABLES A CONVECTER.
-! |   NDP          | -->| NOMBRE DE POINTS PAR ELEMENT 2D.
-! |   NPLAN        | -->| NOMBRE DE PLAN SUIVANT Z (POUR TEL3D).
-! |   NPOIN2       | -->| NUMBER OF POINTS IN 2D
-! |   DIM1U        | -->| FIRST DIMENSIONS OF VARIABLES, THAT WILL BE
-! |                |    | CONSIDERED IN SUBROUTINE INTERP
-! |   PERIO        | -->| IF YES, PERIODIC CONDITIONS ON THE VERTICAL
-! |   YA4D         | -->| IF YES, 4 DIMENSIONS
-! |   UPDATE _MODE | -->| 0:  default behaviour.; characteristics are not stored on remote proc
-!                         1:  store characteristics now on remote proc
-!                         2:  characteristics are already stored; use them
-! |   IND_CHAR     | -->| Number of the stored characteristics (only in combination with UPDATE_MODE ==1 or 2)
-! |________________|____|______________________________________________
-
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-! APPELE PAR :
-!
-! SOUS-PROGRAMMES APPELES :
-!
-!***********************************************************************
 !
       USE BIEF
 !
@@ -8751,55 +8376,35 @@
 !
       RETURN
       END SUBROUTINE POST_INTERP
-!                       *************************
-                        SUBROUTINE SEND_PARTICLES
-!                       *************************
 !
+!> @brief Exchanging particles between processors, after computing their
+!!        trajectory.
+!!
+!! @param[in,out] X
+!! @param[in,out] Y
+!! @param[in,out] Z
+!! @param[in,out] SHP       COORDONNEES BARYCENTRIQUES 2D AU PIED DES
+!!                          COURBES CARACTERISTIQUES
+!! @param[in,out] SHZ
+!! @param[in,out] ELT       NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
+!!                          CARACTERISTIQUES
+!! @param[in,out] ETA
+!! @param[in,out] ISUB      IN SCALAR MODE: NOT USED
+!!                          IN PARALLEL: RETURNS THE SUB-DOMAIN WHERE IS
+!!                          THE FOOT OF THE CHARACTERISTIC
+!! @param[in,out] TAG
+!! @param[in,out] CLS       PARTICLE CLASS
+!! @param[in]     NDP       NOMBRE DE POINTS PAR ELEMENT 2D
+!! @param[in,out] NPLOT
+!! @param[in,out] NPLOT_MAX
+!! @param[in,out] MESH
+!! @param[in]     NPLAN
+!! @param[in,out] DX
+!! @param[in,out] DY
+!! @param[in,out] DZ
+      SUBROUTINE SEND_PARTICLES
      &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,CLS,NDP,NPLOT,NPLOT_MAX,
      & MESH,NPLAN,DX,DY,DZ)
-!
-!***********************************************************************
-! BIEF VERSION 6.3           24/04/97    J-M HERVOUET (LNHE)
-!
-!***********************************************************************
-!
-!brief    Exchanging particles between processors, after computing their
-!+        trajectory.
-!
-!history  J-M HERVOUET (EDF-LNHE)
-!+        02/10/2012
-!+        V6P3
-!+     First version
-!
-!history  A JOLY (EDF-LNHE)
-!+        16/07/2013
-!+        V6P3
-!+     DX and DY added for algae. Not useful in other cases.
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |   CLS          |<-->| PARTICLE CLASS
-! |   SHP          |<-- | COORDONNEES BARYCENTRIQUES 2D AU PIED DES
-! |                |    | COURBES CARACTERISTIQUES.
-! |   ELT          | -->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
-! |                |    | CARACTERISTIQUES.
-! |   ISUB         | -->| IN SCALAR MODE: NOT USED
-! |                |    | IN PARALLEL: RETURNS THE SUB-DOMAIN WHERE IS
-! |                |    | THE FOOT OF THE CHARACTERISTIC
-! |   NDP          | -->| NOMBRE DE POINTS PAR ELEMENT 2D.
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-! APPELE PAR :
-!
-! SOUS-PROGRAMMES APPELES :
-!
-!***********************************************************************
 !
       USE BIEF
 !
@@ -8992,57 +8597,38 @@
 !
       RETURN
       END SUBROUTINE SEND_PARTICLES
-!                   ***********************
-                    SUBROUTINE ADD_PARTICLE
-!                   ***********************
 !
+!> @brief Adds a particle in the list and optionally locates it.
+!!
+!! @param[in]     X         ABSCISSA OF POINT IN THE MESH
+!! @param[in]     Y         ORDINATE OF POINT IN THE MESH
+!! @param[in]     Z         ELEVATION OF POINT IN THE MESH
+!! @param[in]     TAG       TAG OF THE PARTICLE
+!! @param[in]     CLS       CLASS OF THE PARTICLE
+!! @param[in,out] NFLOT     NUMBER OF FLOATS
+!! @param[in,out] NFLOT_MAX MAXIMUM NUMBER OF FLOATS
+!! @param[in,out] XFLOT     ABSCISSAE OF FLOATS
+!! @param[in,out] YFLOT     ORDINATES OF FLOATS
+!! @param[in,out] ZFLOT     ELEVATIONS OF FLOATS
+!! @param[in,out] TAGFLO    TAGS OF FLOATS
+!! @param[in,out] CLSFLO    CLASS OF FLOATS
+!! @param[in,out] SHPFLO    BARYCENTRIC COORDINATES OF FLOATS IN THEIR
+!!                          ELEMENTS
+!! @param[in,out] SHZFLO    ARRAY OF BARYCENTRIC COORDINATES IN LEVELS
+!! @param[in,out] ELTFLO    NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
+!! @param[in,out] ETAFLO    NUMBERS OF LEVELS WHERE ARE THE FLOATS
+!! @param[in,out] MESH      MESH STRUCTURE
+!! @param[in]     NPLAN     NUMBER OF PLANES (CASE OF MESHES OF PRISMS)
+!! @param[in]     SHP1      FIRST BARYCENTRIC COORDINATE OF FLOAT IF LOCATED
+!! @param[in]     SHP2      SECOND BARYCENTRIC COORDINATE OF FLOAT IF LOCATED
+!! @param[in]     SHP3      THRID BARYCENTRIC COORDINATE OF FLOAT IF LOCATED
+!! @param[in]     SHZ       BARYCENTRIC COORDINATES OF FLOAT IN THE LEVEL
+!! @param[in]     ELT       ELEMENT OF THE FLOAT (IF 0, THE POINT WILL BE
+!!                          LOCATED HERE)
+!! @param[in]     ETA       LEVEL OF THE FLOAT
+      SUBROUTINE ADD_PARTICLE
      &(X,Y,Z,TAG,CLS,NFLOT,NFLOT_MAX,XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,
      &SHPFLO,SHZFLO,ELTFLO,ETAFLO,MESH,NPLAN,SHP1,SHP2,SHP3,SHZ,ELT,ETA)
-!
-!***********************************************************************
-! BIEF   V6P3                                              14/02/2013
-!***********************************************************************
-!
-!brief    Adds a particle in the list and optionally locates it.
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        14/02/2013
-!+        V6P3
-!+   Valentine day!
-!
-!history  C. GOEURY & J-M HERVOUET (EDF LAB, LNHE)
-!+        27/01/2014
-!+        V7P0
-!+   Z now allowed to be higher than the free surface.
-!+   Point then considered to be on the free surface.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CLS            |-->| CLASS OF THE PARTICLE
-!| CLSFLO         |<->| CLASS OF FLOATS
-!| ELT            |-->| ELEMENT OF THE FLOAT (IF 0, THE POINT WILL BE
-!|                |   | LOCATED HERE).
-!| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
-!| ETA            |-->| LEVEL OF THE FLOAT.
-!| ETAFLO         |<->| NUMBERS OF LEVELS WHERE ARE THE FLOATS
-!| MESH           |<->| MESH STRUCTURE
-!| NFLOT          |<->| NUMBER OF FLOATS.
-!| NFLOT_MAX      |<->| MAXIMUM NUMBER OF FLOATS.
-!| NPLAN          |-->| NUMBER OF PLANES (CASE OF MESHES OF PRISMS)
-!| SHPFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR
-!|                |   | ELEMENTS.
-!| SH1,2,3        |-->| BARYCENTRIC COORDINATES OF FLOAT IF LOCATED
-!| SHZ            |-->| BARYCENTRIC COORDINATES OF FLOAT IN THE LEVEL
-!| SHZFLO         |-->| ARRAY OF BARYCENTRIC COORDINATES IN LEVELS
-!| TAG            |-->| TAG OF THE PARTICLE
-!| TAGFLO         |-->| TAGS OF FLOATS
-!| X              |-->| ABSCISSA OF POINT IN THE MESH
-!| XFLOT          |<->| ABSCISSAE OF FLOATS
-!| Y              |-->| ORDINATE OF POINT IN THE MESH
-!| YFLOT          |<->| ORDINATES OF FLOATS
-!| Z              |-->| ELEVATION OF POINT IN THE MESH
-!| ZFLOT          |<->| ELEVATIONS OF FLOATS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !
@@ -9288,52 +8874,36 @@
 !
       RETURN
       END SUBROUTINE ADD_PARTICLE
-!                   ***********************
-                    SUBROUTINE DEL_PARTICLE
-!                   ***********************
 !
+!> @brief Removes a particle in the list. If it is not in the list it is
+!!        not removed, if there is no particle nothing is done
+!!        This will enable the algorithm to work in //.
+!!
+!! @param[in]     TAG       TAG OF THE PARTICLE
+!! @param[in,out] NFLOT     NUMBER OF FLOATS
+!! @param[in,out] NFLOT_MAX MAXIMUM NUMBER OF FLOATS
+!! @param[in,out] XFLOT     ABSCISSAE OF FLOATS
+!! @param[in,out] YFLOT     ORDINATES OF FLOATS
+!! @param[in,out] ZFLOT     ELEVATIONS OF FLOATS
+!! @param[in,out] TAGFLO    TAGS OF FLOATS
+!! @param[in,out] CLSFLO    CLASS OF FLOATS
+!! @param[in,out] SHPFLO    BARYCENTRIC COORDINATES OF FLOATS IN THEIR
+!!                          ELEMENTS
+!! @param[in,out] SHZFLO    BARYCENTRIC COORDINATES OF FLOATS ON THE VERTICAL
+!! @param[in,out] ELTFLO    NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
+!! @param[in,out] ETAFLO    LEVELS OF ELEMENTS WHERE ARE THE FLOATS
+!! @param[in]     IELM      TYPE OF ELEMENT : 10 = TRIANGLES
+!!                          40 = PRISMS
+!! @param[in,out] DX
+!! @param[in,out] DY
+!! @param[in,out] DZ
+!! @param[in,out] ISUB
+!! @param[in,out] TEFF      EFFECTIVE TIME OF FLOATS
+!! @param[in,out] DISLODGE  DISLODGE PROPERTY OF FLOATS
+      SUBROUTINE DEL_PARTICLE
      &(TAG,NFLOT,NFLOT_MAX,XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,
      & SHPFLO,SHZFLO,ELTFLO,ETAFLO,IELM,DX,DY,DZ,ISUB,
      & TEFF,DISLODGE)
-!
-!***********************************************************************
-! BIEF   V6P3                                              14/02/2013
-!***********************************************************************
-!
-!brief    Removes a particle in the list. If it is not in the list it is
-!+        not removed, if there is no particle nothing is done
-!+        This will enable the algorithm to work in //.
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        14/02/2013
-!+        V6P3
-!+   Valentine day!
-!
-!history  A JOLY (LNHE)
-!+        16/07/2013
-!+        V6P3
-!+   Optional DX, DY and DZ added.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CLSFLO         |-->| CLASS OF FLOATS
-!| DISLODGE       |<->| DISLODGE PROPERTY OF FLOATS
-!| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
-!| ETAFLO         |<->| LEVELS OF ELEMENTS WHERE ARE THE FLOATS
-!| IELM           |-->| TYPE OF ELEMENT : 10 = TRIANGLES
-!|                |   |                   40 = PRISMS
-!| NFLOT          |<->| NUMBER OF FLOATS.
-!| NFLOT_MAX      |<->| MAXIMUM NUMBER OF FLOATS.
-!| SHPFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR
-!|                |   | ELEMENTS.
-!| SHZFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS ON THE VERTICAL
-!| TAG            |-->| TAG OF THE PARTICLE
-!| TAGFLO         |-->| TAGS OF FLOATS
-!| TEFF           |<->| EFFECTIVE TIME OF FLOATS
-!| XFLOT          |<->| ABSCISSAE OF FLOATS
-!| YFLOT          |<->| ORDINATES OF FLOATS
-!| ZFLOT          |<->| ELEVATIONS OF FLOATS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !
@@ -9451,52 +9021,39 @@
 !
       RETURN
       END SUBROUTINE DEL_PARTICLE
-!                       ************************
-                        SUBROUTINE SEND_INFO_ALG
-!                       ************************
 !
+!> @brief Exchanging the information used in algae transport between
+!!        processors, after computing their trajectory.
+!!
+!! @param[in,out] ISUB      IN SCALAR MODE: NOT USED
+!!                          IN PARALLEL: RETURNS THE SUB-DOMAIN WHERE IS
+!!                          THE FOOT OF THE CHARACTERISTIC
+!! @param[in,out] TAG
+!! @param[in,out] CLS       PARTICLE CLASS
+!! @param[in,out] TEFF      EFFECTIVE TIME OF FLOATS
+!! @param[in,out] DISLODGE  DISLODGE PROPERTY OF FLOATS
+!! @param[in,out] FLAG
+!! @param[in,out] NPLOT
+!! @param[in]     NPLOT_MAX
+!! @param[in,out] U_X_AV
+!! @param[in,out] U_Y_AV
+!! @param[in,out] U_Z_AV
+!! @param[in,out] K_AV
+!! @param[in,out] EPS_AV
+!! @param[in,out] H_FLU
+!! @param[in,out] U_X
+!! @param[in,out] U_Y
+!! @param[in,out] U_Z
+!! @param[in,out] V_X
+!! @param[in,out] V_Y
+!! @param[in,out] V_Z
+!! @param[in,out] NWIN
+!! @param[in,out] NDIR
+!! @param[in,out] PSI
+      SUBROUTINE SEND_INFO_ALG
      &(ISUB,TAG,CLS,TEFF,DISLODGE,FLAG,NPLOT,NPLOT_MAX,
      & U_X_AV,U_Y_AV,U_Z_AV,K_AV,EPS_AV,H_FLU,U_X,U_Y,U_Z,V_X,
      & V_Y,V_Z,NWIN,NDIR,PSI)
-!
-!***********************************************************************
-! BIEF VERSION 6.3           22/05/13                 A JOLY (EDF-LNHE)
-!
-!***********************************************************************
-!
-!brief    Exchanging the information used in algae transport between
-!+        processors, after computing their trajectory.
-!
-!history  A JOLY (EDF-LNHE)
-!+        22/05/2013
-!+        V6P3
-!+     First version,so far only written for 2D algae transport.
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |   CLS          |<-->| PARTICLE CLASS
-! |   DISLODGE     |<-->| DISLODGE PROPERTY OF FLOATS
-! |   SHP          |<-- | COORDONNEES BARYCENTRIQUES 2D AU PIED DES
-! |                |    | COURBES CARACTERISTIQUES.
-! |   ELT          | -->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
-! |                |    | CARACTERISTIQUES.
-! |   ISUB         | -->| IN SCALAR MODE: NOT USED
-! |                |    | IN PARALLEL: RETURNS THE SUB-DOMAIN WHERE IS
-! |                |    | THE FOOT OF THE CHARACTERISTIC
-! |   TEFF         |<-->| EFFECTIVE TIME OF FLOATS
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-! CALLED BY :
-!
-! SOUS-ROUTINES CALLED :
-!
-!***********************************************************************
 !
       USE BIEF
 !
@@ -9711,44 +9268,37 @@
 !
       RETURN
       END SUBROUTINE SEND_INFO_ALG
-!                   ***********************
-                    SUBROUTINE DEL_INFO_ALG
-!                   ***********************
 !
+!> @brief Removes a particle in the list. If it is not in the list it is
+!!        not removed, if there is no particle nothing is done
+!!        This will enable the algorithm to work in //.
+!!
+!! @param[in]     TAG       TAG OF THE PARTICLE
+!! @param[in]     NFLOT     NUMBER OF FLOATS
+!! @param[in]     NFLOT_MAX MAXIMUM NUMBER OF FLOATS
+!! @param[in]     IELM      TYPE OF ELEMENT : 10 = TRIANGLES
+!!                          40 = PRISMS
+!! @param[in,out] TAGFLO    TAGS OF FLOATS
+!! @param[in,out] CLSFLO    CLASS OF FLOATS
+!! @param[in,out] FLAGFLO
+!! @param[in,out] V_X
+!! @param[in,out] V_Y
+!! @param[in,out] V_Z
+!! @param[in,out] U_X
+!! @param[in,out] U_Y
+!! @param[in,out] U_Z
+!! @param[in,out] U_X_AV
+!! @param[in,out] U_Y_AV
+!! @param[in,out] U_Z_AV
+!! @param[in,out] K_AV
+!! @param[in,out] EPS_AV
+!! @param[in,out] H_FLU
+!! @param[in,out] NWIN
+!! @param[in,out] NDIR
+!! @param[in,out] PSI
+      SUBROUTINE DEL_INFO_ALG
      &(TAG,NFLOT,NFLOT_MAX,IELM,TAGFLO,CLSFLO,FLAGFLO,V_X,V_Y,V_Z,
      & U_X,U_Y,U_Z,U_X_AV,U_Y_AV,U_Z_AV,K_AV,EPS_AV,H_FLU,NWIN,NDIR,PSI)
-!
-!***********************************************************************
-! BIEF   V6P3                                              14/02/2013
-!***********************************************************************
-!
-!brief    Removes a particle in the list. If it is not in the list it is
-!+        not removed, if there is no particle nothing is done
-!+        This will enable the algorithm to work in //.
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        14/02/2013
-!+        V6P3
-!+   Valentine day!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CLSFLO         |<->| CLASS OF FLOATS
-!| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
-!| ETAFLO         |<->| LEVELS OF ELEMENTS WHERE ARE THE FLOATS
-!| IELM           |-->| TYPE OF ELEMENT : 10 = TRIANGLES
-!|                |   |                   40 = PRISMS
-!| NFLOT          |<->| NUMBER OF FLOATS.
-!| NFLOT_MAX      |<->| MAXIMUM NUMBER OF FLOATS.
-!| SHPFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR
-!|                |   | ELEMENTS.
-!| SHZFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS ON THE VERTICAL
-!| TAG            |-->| TAG OF THE PARTICLE
-!| TAGFLO         |-->| TAGS OF FLOATS
-!| XFLOT          |<->| ABSCISSAE OF FLOATS
-!| YFLOT          |<->| ORDINATES OF FLOATS
-!| ZFLOT          |<->| ELEVATIONS OF FLOATS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !
@@ -9850,50 +9400,33 @@
 !
       RETURN
       END SUBROUTINE DEL_INFO_ALG
-!                       *****************************
-                        SUBROUTINE OIL_SEND_PARTICLES
-!                       *****************************
 !
+!> @brief Exchanging particles between processors, after computing their
+!!        trajectory.
+!!
+!! @param[in,out] X
+!! @param[in,out] Y
+!! @param[in,out] Z
+!! @param[in,out] SHP        COORDONNEES BARYCENTRIQUES 2D AU PIED DES
+!!                           COURBES CARACTERISTIQUES
+!! @param[in,out] SHZ
+!! @param[in,out] ELT        NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
+!!                           CARACTERISTIQUES
+!! @param[in,out] ETA
+!! @param[in,out] ISUB       IN SCALAR MODE: NOT USED
+!!                           IN PARALLEL: RETURNS THE SUB-DOMAIN WHERE IS
+!!                           THE FOOT OF THE CHARACTERISTIC
+!! @param[in,out] TAG
+!! @param[in,out] CLS        PARTICLE CLASS
+!! @param[in]     NDP        NOMBRE DE POINTS PAR ELEMENT 2D
+!! @param[in,out] NPLOT
+!! @param[in,out] NPLOT_MAX
+!! @param[in,out] MESH
+!! @param[in]     NPLAN
+!! @param[in]     PARTICULES
+      SUBROUTINE OIL_SEND_PARTICLES
      &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,CLS,NDP,NPLOT,NPLOT_MAX,
      &     MESH,NPLAN,PARTICULES)
-!
-!***********************************************************************
-! BIEF VERSION 6.3           24/04/97    J-M HERVOUET (LNHE)
-!
-!***********************************************************************
-!
-!brief    Exchanging particles between processors, after computing their
-!+        trajectory.
-!
-!history  J-M HERVOUET (EDF-LNHE)
-!+        02/10/2012
-!+        V6P3
-!+     First version
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |   CLS          |<-->| PARTICLE CLASS
-! |   SHP          |<-- | COORDONNEES BARYCENTRIQUES 2D AU PIED DES
-! |                |    | COURBES CARACTERISTIQUES.
-! |   ELT          | -->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
-! |                |    | CARACTERISTIQUES.
-! |   ISUB         | -->| IN SCALAR MODE: NOT USED
-! |                |    | IN PARALLEL: RETURNS THE SUB-DOMAIN WHERE IS
-! |                |    | THE FOOT OF THE CHARACTERISTIC
-! |   NDP          | -->| NOMBRE DE POINTS PAR ELEMENT 2D.
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-! APPELE PAR :
-!
-! SOUS-PROGRAMMES APPELES :
-!
-!***********************************************************************
 !
       USE BIEF
 !
@@ -9911,7 +9444,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: X(NPLOT_MAX),Y(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: Z(NPLOT_MAX)
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
-      TYPE(OIL_PART), DIMENSION(NPLOT_MAX)::PARTICULES
+      TYPE(OIL_PART), INTENT(INOUT)   :: PARTICULES(NPLOT_MAX)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -10091,49 +9624,26 @@
 !
       RETURN
       END SUBROUTINE OIL_SEND_PARTICLES
-!                       ************************
-                        SUBROUTINE OIL_SEND_INFO
-!                       ************************
 !
+!> @brief Exchanging particles between processors, after computing their
+!!        trajectory.
+!!
+!! @param[in,out] ELT        NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
+!!                           CARACTERISTIQUES
+!! @param[in,out] ETA
+!! @param[in,out] ISUB       IN SCALAR MODE: NOT USED
+!!                           IN PARALLEL: RETURNS THE SUB-DOMAIN WHERE IS
+!!                           THE FOOT OF THE CHARACTERISTIC
+!! @param[in,out] TAG
+!! @param[in,out] CLS        PARTICLE CLASS
+!! @param[in,out] NPLOT
+!! @param[in]     NPLOT_MAX
+!! @param[in,out] PARTICULES
+!! @param[in]     NB_COMPO
+!! @param[in]     NB_HAP
+      SUBROUTINE OIL_SEND_INFO
      &(ELT,ETA,ISUB,TAG,CLS,NPLOT,NPLOT_MAX,
      & PARTICULES,NB_COMPO,NB_HAP)
-!
-!***********************************************************************
-! BIEF VERSION 6.3           24/04/97    J-M HERVOUET (LNHE)
-!
-!***********************************************************************
-!
-!brief    Exchanging particles between processors, after computing their
-!+        trajectory.
-!
-!history  J-M HERVOUET (EDF-LNHE)
-!+        02/10/2012
-!+        V6P3
-!+     First version
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |   CLS          |<-->| PARTICLE CLASS
-! |   SHP          |<-- | COORDONNEES BARYCENTRIQUES 2D AU PIED DES
-! |                |    | COURBES CARACTERISTIQUES.
-! |   ELT          | -->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
-! |                |    | CARACTERISTIQUES.
-! |   ISUB         | -->| IN SCALAR MODE: NOT USED
-! |                |    | IN PARALLEL: RETURNS THE SUB-DOMAIN WHERE IS
-! |                |    | THE FOOT OF THE CHARACTERISTIC
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-! APPELE PAR :
-!
-! SOUS-PROGRAMMES APPELES :
-!
-!***********************************************************************
 !
       USE BIEF
 !
@@ -10147,7 +9657,7 @@
       INTEGER, INTENT(INOUT)          :: ELT(NPLOT_MAX),ETA(NPLOT_MAX)
       INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX)
       INTEGER, INTENT(INOUT)          :: TAG(NPLOT_MAX),CLS(NPLOT_MAX)
-      TYPE(OIL_PART), DIMENSION(NPLOT_MAX)::PARTICULES
+      TYPE(OIL_PART), INTENT(INOUT)   :: PARTICULES(NPLOT_MAX)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -10309,42 +9819,22 @@
 !
       RETURN
       END SUBROUTINE OIL_SEND_INFO
-!                   ***************************
-                    SUBROUTINE OIL_DEL_PARTICLE
-!                   ***************************
 !
+!> @brief Removes a particle in the list. If it is not in the list it is
+!!        not removed, if there is no particle nothing is done
+!!        This will enable the algorithm to work in //.
+!!
+!! @param[in]     TAG        TAG OF THE PARTICLE
+!! @param[in,out] NFLOT      NUMBER OF FLOATS
+!! @param[in]     NFLOT_MAX  MAXIMUM NUMBER OF FLOATS
+!! @param[in]     IELM       TYPE OF ELEMENT : 10 = TRIANGLES
+!!                           40 = PRISMS
+!! @param[in,out] ISUB
+!! @param[in,out] PARTICULES
+!! @param[in]     NB_COMPO
+!! @param[in]     NB_HAP
+      SUBROUTINE OIL_DEL_PARTICLE
      &(TAG,NFLOT,NFLOT_MAX,IELM,ISUB,PARTICULES,NB_COMPO,NB_HAP)
-!
-!***********************************************************************
-! BIEF   V6P3                                              14/02/2013
-!***********************************************************************
-!
-!brief    Removes a particle in the list. If it is not in the list it is
-!+        not removed, if there is no particle nothing is done
-!+        This will enable the algorithm to work in //.
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        14/02/2013
-!+        V6P3
-!+   Valentine day!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
-!| ETAFLO         |<->| LEVELS OF ELEMENTS WHERE ARE THE FLOATS
-!| IELM           |-->| TYPE OF ELEMENT : 10 = TRIANGLES
-!|                |   |                   40 = PRISMS
-!| NFLOT          |<->| NUMBER OF FLOATS.
-!| NFLOT_MAX      |<->| MAXIMUM NUMBER OF FLOATS.
-!| SHPFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR
-!|                |   | ELEMENTS.
-!| SHZFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS ON THE VERTICAL
-!| TAG            |-->| TAG OF THE PARTICLE
-!| TAGFLO         |-->| TAGS OF FLOATS
-!| XFLOT          |<->| ABSCISSAE OF FLOATS
-!| YFLOT          |<->| ORDINATES OF FLOATS
-!| ZFLOT          |<->| ELEVATIONS OF FLOATS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !
@@ -10356,7 +9846,7 @@
       INTEGER         , INTENT(IN)    :: NB_COMPO,NB_HAP
       INTEGER         , INTENT(INOUT) :: NFLOT
       INTEGER,OPTIONAL, INTENT(INOUT) :: ISUB(NFLOT_MAX)
-      TYPE(OIL_PART), DIMENSION(NFLOT_MAX)::PARTICULES
+      TYPE(OIL_PART)  , INTENT(INOUT) :: PARTICULES(NFLOT_MAX)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

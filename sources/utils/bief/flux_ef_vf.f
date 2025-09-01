@@ -1,68 +1,27 @@
-!                   *********************
-                    SUBROUTINE FLUX_EF_VF
-!                   *********************
-!
+!> @brief Computing fluxes between points within a triangle, with
+!!        options.
+!!
+!! @warning If YAFLULIM and YAFLULIMEBE are both true, only FLULIMEBE
+!!          is taken into account !!!!!!!!!!!
+!!
+!! @param[in,out] FLOW        FLUXES PER SEGMENTS
+!! @param[in]     PHIEL       PER ELEMENT, FLUXES LEAVING POINTS
+!! @param[in]     NSEG        NUMBER OF SEGMENTS
+!! @param[in]     NELEM       NUMBER OF ELEMENTS
+!! @param[in]     NELMAX      MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     ELTSEG      SEGMENTS OF EVERY TRIANGLE
+!! @param[in]     ORISEG      ORIENTATION OF SEGMENTS OF EVERY TRIANGLE
+!! @param[in]     IKLE        CONNECTIVITY TABLE
+!! @param[in]     INIFLO      IF(YES) FLOW WILL BE INITIALISED AT 0
+!! @param[in]     IOPT        OPTION FOR THE CONSTANT PER ELEMENT
+!! @param[in]     FN          OPTIONAL ARGUMENT FOR PSI SCHEME
+!! @param[in]     YAFLULIM
+!! @param[in]     FLULIM
+!! @param[in]     YAFLULIMEBE
+!! @param[in]     FLULIMEBE
+      SUBROUTINE FLUX_EF_VF
      &(FLOW,PHIEL,NSEG,NELEM,NELMAX,ELTSEG,ORISEG,IKLE,INIFLO,IOPT,FN,
      & YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE)
-!
-!***********************************************************************
-! BIEF   V7P3
-!***********************************************************************
-!
-!brief    Computing fluxes between points within a triangle, with
-!+        options.
-!
-!warning  If YAFLULIM and YAFLULIMEBE are both true, only FLULIMEBE
-!+        is taken into account !!!!!!!!!!!
-!
-!
-!history  JMH and Leo Postma
-!+        06/05/2009
-!+        V5P9
-!+   First version
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET & SARA PAVAN (EDF R&D, LNHE)
-!+        22/10/2013
-!+        V7P0
-!+   Correction of PSI scheme. Reduction of fluxes based on same
-!+   contribution than classical distributive schemes (i.e. without
-!+   integration by part).
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        05/11/2016
-!+        V7P3
-!+   Adding flux limitation with two options, EBE or per segment
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        09/09/2017
-!+        V7P3
-!+   Argument NELMAX added for dimensioning arrays, instead of NELEM.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTSEG         |-->| SEGMENTS OF EVERY TRIANGLE
-!| FLOW           |<--| FLUXES PER SEGMENTS
-!| FN             |-->| OPTIONAL ARGUMENT FOR PSI SCHEME
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| INIFLO         |-->| IF(YES) FLOW WILL BE INITIALISED AT 0
-!| IOPT           |-->| OPTION FOR THE CONSTANT PER ELEMENT
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| ORISEG         |-->| ORIENTATION OF SEGMENTS OF EVERY TRIANGLE
-!| PHIEL          |-->| PER ELEMENT, FLUXES LEAVING POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_FLUX_EF_VF => FLUX_EF_VF
 !

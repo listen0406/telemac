@@ -1,63 +1,26 @@
-!                   *****************
-                    SUBROUTINE VOISIN
-!                   *****************
-!
+!> @brief BUILDS THE ARRAY IFABOR, WHERE IFABOR(IELEM, IFACE) IS
+!!        THE GLOBAL NUMBER OF THE NEIGHBOUR OF SIDE IFACE OF
+!!        ELEMENT IELEM (IF THIS NEIGHBOUR EXISTS) AND 0 IF THE
+!!        SIDE IS ON THE DOMAIN BOUNDARY.
+!!
+!! @param[in,out] IFABOR ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!!                       IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
+!!                       BOUNDARY
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     IELM   11: TRIANGLES
+!!                       21: QUADRILATERALS
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     SIZIKL FIRST DIMENSION OF IKLE
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NACHB  SUB-DOMAINS NEIGHBOURS OF INTERFACE POINTS IN PARALLEL
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in,out] IADR   WORK ARRAY
+!! @param[in,out] NVOIS  NUMBER OF NEIGHBOURS OF POINTS
+      SUBROUTINE VOISIN
      &(IFABOR,NELEM,NELMAX,IELM,IKLE,SIZIKL,
      & NPOIN,NACHB,NBOR,NPTFR,IADR,NVOIS)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    BUILDS THE ARRAY IFABOR, WHERE IFABOR(IELEM, IFACE) IS
-!+        THE GLOBAL NUMBER OF THE NEIGHBOUR OF SIDE IFACE OF
-!+        ELEMENT IELEM (IF THIS NEIGHBOUR EXISTS) AND 0 IF THE
-!+        SIDE IS ON THE DOMAIN BOUNDARY.
-!
-!history  OLIVIER BOITEAU (SINETICS)
-!+        19/02/08
-!+
-!+   SIZE OF NACHB
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/06/08
-!+        V5P9
-!+   MODIFICATION TO THE MAX NUMBER OF NEIGHBOURS
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  S.E.BOURBAN (HRW)
-!+        21/03/2017
-!+        V7P3
-!+   Replacement of the DATA declarations by the PARAMETER associates
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IADR           |<->| WORK ARRAY
-!| IELM           |-->| 11: TRIANGLES
-!|                |   | 21: QUADRILATERALS
-!| IFABOR         |-->| ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!|                |   | IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
-!|                |   | BOUNDARY
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| NACHB          |-->| SUB-DOMAINS NEIGHBOURS OF INTERFACE POINTS IN PARALLEL
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NVOIS          |<--| NUMBER OF NEIGHBOURS OF POINTS
-!| SIZIKL         |-->| FIRST DIMENSION OF IKLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VOISIN => VOISIN
 !

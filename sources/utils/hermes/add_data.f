@@ -1,33 +1,18 @@
-!                   *******************
-                    SUBROUTINE ADD_DATA
-!                   *******************
-!
+!> @brief Add data information for a given variable and a given time on
+!!        all points of the mesh
+!!
+!! @param[in]     FFORMAT   FORMAT OF THE FILE
+!! @param[in]     FILE_ID   FILE DESCRIPTOR
+!! @param[in]     VAR_NAME  NAME OF THE VARIABLE
+!! @param[in]     TIME      TIME OF THE DATA
+!! @param[in]     RECORD    TIME STEP OF THE DATA
+!! @param[in]     FIRST_VAR TRUE IF IT IS THE FIRST VARIABLE OF THE DATASET
+!! @param[in]     VAR_VALUE THE VALUE FOR EACH POINT OF THE MESH
+!! @param[in]     N         SIZE OF VAR_VALUE
+!! @param[out]    IERR      0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE ADD_DATA
      &(FFORMAT,FILE_ID,VAR_NAME,TIME,RECORD,
      & FIRST_VAR,VAR_VALUE,N,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0
-!***********************************************************************
-!
-!brief    Add data information for a given variable and a given time on
-!+        all points of the mesh
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| VAR_NAME       |-->| NAME OF THE VARIABLE
-!| TIME           |-->| TIME OF THE DATA
-!| RECORD         |-->| TIME STEP OF THE DATA
-!| FIRST_VAR      |-->| TRUE IF IT IS THE FIRST VARIABLE OF THE DATASET
-!| VAR_VALUE      |-->| THE VALUE FOR EACH POINT OF THE MESH
-!| N              |-->| SIZE OF VAR_VALUE
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

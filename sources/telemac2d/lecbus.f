@@ -1,74 +1,42 @@
-!                   *****************
-                    SUBROUTINE LECBUS
-!                   *****************
-!
+!> @brief READS THE DATA FOR CULVERTS/TUBES/BRIDGES.
+!!
+!! @param[in,out] RELAXB  RELAXATION COEFFICIENT
+!! @param[in]     NBUSE   NUMBER OF CULVERTS
+!! @param[in,out] ENTBUS  INDICES OF ENTRY OF CULVERTS IN GLOBAL NUMBERING
+!! @param[in,out] SORBUS  INDICES OF CULVERTS EXITS IN GLOBAL MESH NUMBERING
+!! @param[in,out] LRGBUS  WIDTH OF CULVERTS
+!! @param[in,out] HAUBUS  HEIGHT OF CULVERTS
+!! @param[in,out] CLPBUS  INTEGER FLAG FOR FLOW DIRECTION (VALVE)
+!!                        0 - BOTH DIRECTIONS
+!!                        1 - ONLY FROM ENTRY TO EXIT
+!!                        2 - ONLY FROM EXIT TO ENTRY
+!!                        3 - NO FLOW
+!! @param[in,out] ALTBUS  ELEVATION OF ENTRY AND EXIT OF CULVERTS
+!! @param[in,out] CSBUS   HEAD LOSS COEFFICIENT WHEN WORKING AS AN OUTFLOW
+!! @param[in,out] CEBUS   HEAD LOSS COEFFICIENT WHEN WORKING AS AN INFLOW
+!! @param[in,out] ANGBUS  ANGLE OF CULVERTS WITH AXIS OX
+!!                        AUTOMATICALLY COMPUTED BY DEFAULT
+!! @param[in,out] LBUS    LINEAR HEAD LOSS OF CULVERTS
+!! @param[in]     IFIC    LOGICAL UNIT OF CULVERTS DATA FILE
+!! @param[in]     MESH    MESH STRUCTURE
+!! @param[in,out] CV      HEAD LOSS COEFFICIENT OF VALVE
+!! @param[in,out] C56     COEFFICIENT TO DIFFERENTIATE BETWEEN FLOW TYPE 5
+!!                        AND 6
+!! @param[in,out] CV5     CORRECTION COEFFICIENT FOR FLOW TYPE 5
+!! @param[in,out] C5      CORRECTION COEFFICIENT FOR FLOW TYPE 5
+!! @param[in,out] CTRASH  HEAD LOSS COEFFICIENT FOR TRASH SCREEN
+!! @param[in,out] FRICBUS MANNING COEFFICIENT FOR WATER FLOWING
+!!                        OVER CULVERT MATERIAL
+!! @param[in,out] LONGBUS LENGTH OF CULVERTS
+!! @param[in,out] CIRC    CULVERT ROUND (=1) OR RECTANGULAR (=0)
+!! @param[in,out] DELBUS  ANGLE OF THE PIPES WITH THE VERTICAL
+!! @param[in,out] AABUS   HORIZONTAL ANGLE OF THE PIPE USER DEFINED OR
+!!                        CALCULATED BASED ON THE MESH
+      SUBROUTINE LECBUS
      &(RELAXB,NBUSE,ENTBUS,SORBUS,LRGBUS,HAUBUS,CLPBUS,
      & ALTBUS,CSBUS,CEBUS,ANGBUS,LBUS,IFIC,MESH,
      & CV,C56,CV5,C5,CTRASH,FRICBUS,LONGBUS,CIRC,DELBUS,
      & AABUS)
-!
-!***********************************************************************
-! TELEMAC2D   V9P0
-!***********************************************************************
-!
-!brief    READS THE DATA FOR CULVERTS/TUBES/BRIDGES.
-!
-!history  C.COULET (ARTELIA)
-!+        23/05/2012
-!+        V6P2
-!+   Creation
-!
-!history  J-M HERVOUET (LNHE)
-!+        30/07/2012
-!+        V6P2
-!+   Parallelism
-!
-!history S SMOLDERS
-!+       20/11/15
-!+       V7P1
-!+   Adding global variables
-!+   CV,C56,CV5,C5,CTRASH,FRICBUS,LONGBUS
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AABUS          |<--| HORIZONTAL ANGLE OF THE PIPE USER DEFINED OR
-!|                |   | CALCULATED BASED ON THE MESH
-!| ALTBUS         |<--| ELEVATION OF ENTRY AND EXIT OF CULVERTS
-!| ANGBUS         |<--| ANGLE OF CULVERTS WITH AXIS OX
-!|                |   |   AUTOMATICALLY COMPUTED BY DEFAULT
-!| C5             |<--| CORRECTION COEFFICIENT FOR FLOW TYPE 5
-!| C56            |<--| COEFFICIENT TO DIFFERENTIATE BETWEEN FLOW TYPE 5
-!|                |   | AND 6
-!| CEBUS          |<--| HEAD LOSS COEFFICIENT WHEN WORKING AS AN INFLOW
-!| CIRC           |<--| CULVERT ROUND (=1) OR RECTANGULAR (=0)
-!| CLPBUS         |<--| INTEGER FLAG FOR FLOW DIRECTION (VALVE)
-!|                |   |   0 - BOTH DIRECTIONS
-!|                |   |   1 - ONLY FROM ENTRY TO EXIT
-!|                |   |   2 - ONLY FROM EXIT TO ENTRY
-!|                |   |   3 - NO FLOW
-!| CSBUS          |<--| HEAD LOSS COEFFICIENT WHEN WORKING AS AN OUTFLOW
-!| CTRASH         |<--| HEAD LOSS COEFFICIENT FOR TRASH SCREEN
-!| CV             |<--| HEAD LOSS COEFFICIENT OF VALVE
-!| CV5            |<--| CORRECTION COEFFICIENT FOR FLOW TYPE 5
-!| ENTBUS         |<--| INDICES OF ENTRY OF CULVERTS IN GLOBAL NUMBERING
-!| FRICBUS        |<--| MANNING COEFFICIENT FOR WATER FLOWING
-!|                |   | OVER CULVERT MATERIAL
-!| HAUBUS         |<--| HEIGHT OF CULVERTS
-!| IFIC           |-->| LOGICAL UNIT OF CULVERTS DATA FILE
-!| LBUS           |<--| LINEAR HEAD LOSS OF CULVERTS
-!| LONGBUS        |<--| LENGTH OF CULVERTS
-!| LRGBUS         |<--| WIDTH OF CULVERTS
-!| MESH           |-->| MESH STRUCTURE
-!| NBUSE          |-->| NUMBER OF CULVERTS
-!| RELAXB         |<--| RELAXATION COEFFICIENT.
-!| SORBUS         |<--| INDICES OF CULVERTS EXITS IN GLOBAL MESH NUMBERING
-!| DELBUS         |<--| ANGLE OF THE PIPES WITH THE VERTICAL
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

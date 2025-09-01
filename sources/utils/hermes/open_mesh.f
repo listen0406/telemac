@@ -1,29 +1,14 @@
-!**********************************************************************
-                    SUBROUTINE OPEN_MESH
-!**********************************************************************
-!
+!> @brief OPENS A MESH FILE
+!!
+!! @param[in,out] FFORMAT     FORMAT OF THE FILE
+!! @param[in]     FILE_NAME   NAME OF THE FILE
+!! @param[out]    FILE_ID     FILE DESCRIPTOR
+!! @param[in]     OPENMODE    ONE OF THE FOLLOWING VALUE 'READ','WRITE','READWRITE'
+!! @param[out]    IERR        0 IF NO ERROR DURING THE EXECUTION
+!! @param[in]     MESH_NUMBER IF PRESENT, THIS IS THE NUMBER OF THE PART OF
+!!                            THE CONCATENATED FILE WE WANT TO ACCESS
+      SUBROUTINE OPEN_MESH
      &(FFORMAT,FILE_NAME,FILE_ID,OPENMODE,IERR,MESH_NUMBER)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    OPENS A MESH FILE
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |<->| FORMAT OF THE FILE
-!| FILE_NAME      |-->| NAME OF THE FILE
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| OPENMODE       |-->| ONE OF THE FOLLOWING VALUE 'READ','WRITE','READWRITE'
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!| MESH_NUMBER    |-->| IF PRESENT, THIS IS THE NUMBER OF THE PART OF
-!|                |   |    THE CONCATENATED FILE WE WANT TO ACCESS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN, ONLY : OPEN_MESH_SRF
       USE UTILS_MED, ONLY : OPEN_MESH_MED

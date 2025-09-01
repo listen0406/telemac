@@ -1,48 +1,16 @@
-!                   *****************
-                    SUBROUTINE DISPER
-!                   *****************
-!
+!> @brief COMPUTES THE TENSORIAL DISPERSION COEFFICIENTS
+!!        ACCORDING TO THE LONGITUDINAL AND TRANSVERSE
+!!        COEFFICIENTS.
+!!
+!! @param[in,out] VISC   COEFFICIENTS OF DISPERSION TENSOR VISC(NPOIN,3)
+!! @param[in]     U      X-COMPONENT OF VELOCITY
+!! @param[in]     V      Y-COMPONENT OF VELOCITY
+!! @param[in]     H      WATER DEPTH
+!! @param[in]     CF     ADIMENSIONAL FRICTION COEFFICIENT
+!! @param[in]     ELDER  ADIMENSIONAL DISPERSION COEFFICIENTS
+!! @param[in]     PROPNU LAMINAR VISCOSITY
+      SUBROUTINE DISPER
      &( VISC , U , V , H , CF , ELDER , PROPNU )
-!
-!***********************************************************************
-! TELEMAC2D   V7P2
-!***********************************************************************
-!
-!brief    COMPUTES THE TENSORIAL DISPERSION COEFFICIENTS
-!+                ACCORDING TO THE LONGITUDINAL AND TRANSVERSE
-!+                COEFFICIENTS.
-!
-!history  C MOULIN (LNH)
-!+        26/05/2006
-!+        V5P6
-!+   + MODIFS JMH
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. DORFMANN (TU GRAZ)
-!+        17/03/2016
-!+        V7P2
-!+   Securing the negative depths to avoid a negative diffusion.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |<--| ADIMENSIONAL FRICTION COEFFICIENT
-!| ELDER          |-->| ADIMENSIONAL DISPERSION COEFFICIENTS
-!| H              |-->| WATER DEPTH
-!| PROPNU         |-->| LAMINAR VISCOSITY
-!| U              |-->| X-COMPONENT OF VELOCITY
-!| V              |-->| Y-COMPONENT OF VELOCITY
-!| VISC           |<--| COEFFICIENTS OF DISPERSION TENSOR VISC(NPOIN,3)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

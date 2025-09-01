@@ -1,62 +1,18 @@
-!                   *****************
-                    SUBROUTINE LONGML
-!                   *****************
-!
+!> @brief COMPUTES (MIXING LENGTH) ** 2  ACCORDING TO
+!!        DIFFERENT MODELS.
+!!        SEE : RODI, TURBULENCE MODELS AND THEIR APPLICATIONS
+!!        IN HYDRAULICS.
+!!
+!! @param[in,out] LM2    SQUARE MIXING LENGTH
+!! @param[in]     Z      ELEVATION OF REAL 3D MESH POINTS ABOVE BOTTOM
+!! @param[in]     HN     WATER DEPTH AT TIME N
+!! @param[in]     NPOIN3 NUMBER OF 3D POINTS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     MIXING MIXING LENGTH MODEL
+!! @param[in]     KARMAN KARMAN CONSTANT
+      SUBROUTINE LONGML
      & (LM2,Z,HN,NPOIN3,NPOIN2,NPLAN,MIXING,KARMAN)
-!
-!***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES (MIXING LENGTH) ** 2  ACCORDING TO
-!+                DIFFERENT MODELS.
-!+
-!+            SEE : RODI, TURBULENCE MODELS AND THEIR APPLICATIONS
-!+                IN HYDRAULICS.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN 95 VERSION
-!
-!history  C. VILLARET (LNHE) ; J.-M. HERVOUET (LNHE) ; C. GUILBAUD (SOGREAH)
-!+        25/02/03
-!+        V5P4
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/12/2011
-!+   Z changed from 'elevation' to 'elevation above bottom'
-!+
-!
-!history  T BENSON (HRW)
-!+        30/08/2017
-!+   It was possible to get a negative viscosity in very shallow
-!+   areas with MIXING LENGTH MODEL=3. Now fixed to be 0.d0 at least.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HN             |-->| WATER DEPTH AT TIME N
-!| KARMAN         |-->| KARMAN CONSTANT
-!| LM2            |<->| SQUARE MIXING LENGTH
-!| MIXING         |-->| MIXING LENGTH MODEL
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
-!| Z              |-->| ELEVATION OF REAL 3D MESH POINTS ABOVE BOTTOM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

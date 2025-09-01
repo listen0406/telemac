@@ -1,26 +1,16 @@
-!                   **********************
-                    SUBROUTINE USER_ANAVEN
-!                   **********************
-!
-!
-!***********************************************************************
-! TOMAWAC
-!***********************************************************************
-!
-!brief    USER SPECIFIES AN ANALYTICAL WIND
-!+               (CAN BE VARIABLE IN TIME).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| COMPUTATION TIME
-!| DDC            |-->| DATE OF COMPUTATION BEGINNING
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| UV             |<--| WIND VELOCITY ALONG X AT THE MESH POINTS
-!| VV             |<--| WIND VELOCITY ALONG Y AT THE MESH POINTS
-!| VX_CTE         |-->| WIND ALONG X (CONSTANT VALUE IN STEERING FILE)
-!| VY_CTE         |-->| WIND ALONG Y (CONSTANT VALUE IN STEERING FILE)
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief USER SPECIFIES AN ANALYTICAL WIND
+!!        (CAN BE VARIABLE IN TIME).
+!!
+!! @param[in]     AT     COMPUTATION TIME
+!! @param[in]     DDC    DATE OF COMPUTATION BEGINNING
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[out]    UV     WIND VELOCITY ALONG X AT THE MESH POINTS
+!! @param[out]    VV     WIND VELOCITY ALONG Y AT THE MESH POINTS
+!! @param[in]     VX_CTE WIND ALONG X (CONSTANT VALUE IN STEERING FILE)
+!! @param[in]     VY_CTE WIND ALONG Y (CONSTANT VALUE IN STEERING FILE)
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+      SUBROUTINE USER_ANAVEN
 !
       USE DECLARATIONS_SPECIAL
 !     USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2, AT    , DDC   ,

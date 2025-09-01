@@ -1,31 +1,15 @@
-!                   *****************
-                    SUBROUTINE GTSH31
-!                   *****************
-!
+!> @brief Gives the starting element and the barycentric coordinates of
+!!        the head of characteristics, here for tetrahedra.
+!!
+!! @param[in,out] SHP    BARYCENTRIC COORDINATES OF NODES IN THEIR
+!!                       ASSOCIATED ELEMENT "ELT"
+!! @param[in,out] ELT    ELEMENT CHOSEN FOR EVERY POINT
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     ELTCAR STARTING ELEMENT FOR LINEAR AND QUADRATIC POINTS
+!! @param[in,out] NPOIN  NUMBER OF POINTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+      SUBROUTINE GTSH31
      &(SHP,ELT,IKLE,ELTCAR,NPOIN,NELMAX)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/09/2012
-!***********************************************************************
-!
-!brief    Gives the starting element and the barycentric coordinates of
-!+        the head of characteristics, here for tetrahedra.
-!
-!history  J-M HERVOUET (LNHE)
-!+        21/09/2012
-!+        V6P3
-!+        First version, inspired from gtsh41.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELT            |<--| ELEMENT CHOSEN FOR EVERY POINT
-!| ELTCAR         |-->| STARTING ELEMENT FOR LINEAR AND QUADRATIC POINTS
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| SHP            |<--| BARYCENTRIC COORDINATES OF NODES IN THEIR
-!|                |   | ASSOCIATED ELEMENT "ELT"
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

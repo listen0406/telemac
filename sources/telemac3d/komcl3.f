@@ -1,7 +1,41 @@
-!                   *****************
-                    SUBROUTINE KOMCL3
-!                   *****************
-!
+!> @brief COMPUTES KBOR, EBOR AND AUBOR WHEN THE TURBULENCE
+!!        MODEL IS K-OMEGA.
+!!
+!! @param[in,out] KBORF  K ON BOTTOM
+!! @param[in,out] EBORF  EPSILON ON BOTTOM
+!! @param[in,out] LIKBOF TYPE OF BOUNDARY CONDITIONS ON K AT THE BOTTOM
+!! @param[in,out] LIEBOF TYPE OF BOUNDARY CONDITIONS ON EPSILON AT THE BOTTOM
+!! @param[in,out] LIUBOF TYPE OF BOUNDARY CONDITIONS ON U AT THE BOTTOM
+!! @param[in,out] KBORL  K ON LATERAL SOLID BOUNDARIES
+!! @param[in,out] EBORL  EPSILON ON LATERAL SOLID BOUNDARIES
+!! @param[in,out] LIKBOL TYPE OF BOUNDARY CONDITIONS ON K ON THE LATERAL WALLS
+!!                       1: SMOOTH  2: ROUGH  3: ROUGH (CHEZY)
+!! @param[in,out] LIEBOL TYPE OF BOUNDARY CONDITIONS ON EPSILON ON THE LATERAL WALLS
+!! @param[in,out] LIUBOL TYPE OF BOUNDARY CONDITIONS ON U ON THE LATERAL WALLS
+!! @param[in,out] EBORS  EPSILON AT SURFACE
+!! @param[in,out] LIEBOS TYPE OF BOUNDARY CONDITIONS ON EPSILON AT THE SURFACE
+!! @param[in]     DISBOR DISTANCE TO BOUNDARY OF POINTS CLOSE TO BOUNDARY
+!! @param[in]     AK     TURBULENT ENERGY
+!! @param[in]     U      X COMPONENT OF VELOCITY AT TIME N
+!! @param[in]     V      Y COMPONENT OF VELOCITY AT TIME N
+!! @param[in]     H      WATER DEPTH AT TIME N
+!! @param[in]     Z      ELEVATION OF REAL 3D MESH POINTS
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS IN 2D
+!! @param[in]     KARMAN KARMAN CONSTANT
+!! @param[in]     BETAS  K-OMEGA CONSTANT
+!! @param[in]     OMSTAR K-OMEGA CONSTANT
+!! @param[in]     KMIN   MINIMUM VALUE FOR K WHEN CLIPPING
+!! @param[in]     EMIN   MINIMUM VALUE FOR EPSILON WHEN CLIPPING
+!! @param[in]     KENTU  CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
+!! @param[in]     KENT   CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!! @param[in]     KADH   CONVENTION FOR NO SLIP BOUNDARY CONDITION
+!! @param[in]     KLOG   CONVENTION FOR LOGARITHMIC SOLID BOUNDARY
+!! @param[in]     UETCAR USTAR**2
+!! @param[in]     UETCAL (UETUTA*UTANG(IPTFR))**2
+      SUBROUTINE KOMCL3
      & (KBORF,EBORF,LIKBOF,LIEBOF,LIUBOF,
      &  KBORL,EBORL,LIKBOL,LIEBOL,LIUBOL,
      &  EBORS,LIEBOS,
@@ -9,72 +43,6 @@
      &  KARMAN, BETAS,OMSTAR,
      &  KMIN,EMIN,KENTU,KENT,KADH,KLOG,
      &  UETCAR,UETCAL)
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES KBOR, EBOR AND AUBOR WHEN THE TURBULENCE
-!+                MODEL IS K-OMEGA.
-!
-!history  HOLGER WEILBEER   ISEB/UHA
-!+        **/02/2001
-!+
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J.-M. HERVOUET (LNHE)
-!+        20/05/2011
-!+        V6P1
-!+   Case of distance to bottom=0 treated with array IPBOT
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AK             |-->| TURBULENT ENERGY
-!| BETAS          |-->| K-OMEGA CONSTANT
-!| DISBOR         |-->| DISTANCE TO BOUNDARY OF POINTS CLOSE TO BOUNDARY
-!| EBORF          |<->| EPSILON ON BOTTOM
-!| EBORL          |<->| EPSILON ON LATERAL SOLID BOUNDARIES
-!| EBORS          |<->| EPSILON AT SURFACE
-!| EMIN           |-->| MINIMUM VALUE FOR EPSILON WHEN CLIPPING
-!| H              |-->| WATER DEPTH AT TIME N
-!| KADH           |-->| CONVENTION FOR NO SLIP BOUNDARY CONDITION
-!| KARMAN         |-->| KARMAN CONSTANT
-!| KBORF          |<->| K ON BOTTOM
-!| KBORL          |<->| K ON LATERAL SOLID BOUNDARIES
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
-!| KLOG           |-->| CONVENTION FOR LOGARITHMIC SOLID BOUNDARY
-!| KMIN           |-->| MINIMUM VALUE FOR K WHEN CLIPPING
-!| LIEBOF         |<->| TYPE OF BOUNDARY CONDITIONS ON EPSILON AT THE BOTTOM
-!| LIEBOL         |<->| TYPE OF BOUNDARY CONDITIONS ON EPSILON ON THE LATERAL WALLS
-!| LIEBOS         |<->| TYPE OF BOUNDARY CONDITIONS ON EPSILON AT THE SURFACE
-!| LIKBOF         |<->| TYPE OF BOUNDARY CONDITIONS ON K AT THE BOTTOM
-!| LIKBOL         |<->| TYPE OF BOUNDARY CONDITIONS ON K ON THE LATERAL WALLS
-!|                |   | 1: SMOOTH  2: ROUGH  3: ROUGH (CHEZY)
-!| LIUBOF         |<->| TYPE OF BOUNDARY CONDITIONS ON U AT THE BOTTOM
-!| LIUBOL         |<->| TYPE OF BOUNDARY CONDITIONS ON U ON THE LATERAL WALLS
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS IN 2D
-!| OMSTAR         |-->| K-OMEGA CONSTANT
-!| U              |-->| X COMPONENT OF VELOCITY AT TIME N
-!| UETCAL         |-->| (UETUTA*UTANG(IPTFR))**2
-!| UETCAR         |-->| USTAR**2
-!| V              |-->| Y COMPONENT OF VELOCITY AT TIME N
-!| Z              |-->| ELEVATION OF REAL 3D MESH POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC3D, ONLY : IPBOT
 !

@@ -1,30 +1,11 @@
-!                   *****************************
-                    SUBROUTINE ART_READ_BIN_FRLIQ
-!                   *****************************
-!
+!> @brief READS A BINARY LIQUID BOUNDARY FILE AND EXTRACTS HM0 VALUES
+!!        FOR THE REQUIRED TIME
+!!        ASSUMES THAT IPOBO (BND) HAS THE GLOBAL NODE NUMBER WHETHER
+!!        SIMULATION IS IN SERIAL OR PARALLEL MODE
+!!
+!! @param[in]     NOM
+      SUBROUTINE ART_READ_BIN_FRLIQ
      &(NOM)
-!
-!***********************************************************************
-! TELEMAC2D   V8P0                                          Dec 2018
-!***********************************************************************
-!
-!brief    READS A BINARY LIQUID BOUNDARY FILE AND EXTRACTS HM0 VALUES
-!+        FOR THE REQUIRED TIME
-!+        ASSUMES THAT IPOBO (BND) HAS THE GLOBAL NODE NUMBER WHETHER
-!+        SIMULATION IS IN SERIAL OR PARALLEL MODE
-!
-!history  N. DURAND (HRW)
-!+        14/09/2017
-!+        V7P3
-!+   First version
-!
-!history  N. DURAND (HRW)
-!+        Dec 2018
-!+        V8P0
-!+   WACLQD replaces ARTBI1
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_ARTEMIS
 !

@@ -1,42 +1,15 @@
-!                   ******************
-                    SUBROUTINE CDLPROJ
-!                   ******************
-!
+!> @brief PROJECTS THE SOLUTION ON THE BOUNDARY CONDITIONS.
+!!
+!! @param[in,out] NS     TOTAL NUMBER OF NODES
+!! @param[in]     NPTFR  TOTAL NUMBER OF BOUNDARY NODES
+!! @param[in]     NBOR   GLOBAL INDICES FOR BORD NODES
+!! @param[in]     LIMPRO TYPES OF BOUNDARY CONDITION
+!! @param[in]     XNEBOR OUTWARD UNIT NORMAL (X COMPONENT)
+!! @param[in]     YNEBOR OUTWARD UNIT NORMAL (Y COMPONENT)
+!! @param[in]     KNEU   CONVENTION FOR NEUMANN POINTS
+!! @param[in,out] UA     WORKING TABLE
+      SUBROUTINE CDLPROJ
      &(NS,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,UA)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    PROJECTS THE SOLUTION ON THE BOUNDARY CONDITIONS.
-!
-!history  INRIA
-!+
-!+        V5P3
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| KNEU           |-->| CONVENTION FOR NEUMANN POINTS
-!| LIMPRO         |-->| TYPES OF BOUNDARY CONDITION
-!| NBOR           |-->| GLOBAL INDICES FOR BORD NODES
-!| NPTFR          |-->| TOTAL NUMBER OF BOUNDARY NODES
-!| NS             |-->| TOTAL NUMBER OF NODES
-!| UA             |<->| WORKING TABLE
-!| XNEBOR         |-->| OUTWARD UNIT NORMAL (X COMPONENT)
-!| YNEBOR         |-->| OUTWARD UNIT NORMAL (Y COMPONENT)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

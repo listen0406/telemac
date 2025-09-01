@@ -1,69 +1,29 @@
-!                   **********************
-                    SUBROUTINE BIEF_DESIMP
-!                   **********************
-!
+!> @brief WRITES TO RESULT OR LISTING FILE.
+!!
+!! @param[in]     FORMAT_RES FORMAT OF RESULT FILE
+!! @param[in]     VARSOR     BLOCK WITH VARIABLES TO BE PRINTED OR COPIED
+!! @param[in]     N          NUMBER OF POINTS IN THE MESH
+!! @param[in]     NRES       LOGICAL UNIT OF THE RESULTS FILE
+!! @param[in]     AT
+!! @param[in]     LT
+!! @param[in]     LISPRD     LISTING PRINTOUT PERIOD
+!! @param[in]     LEOPRD     GRAPHIC PRINTOUT PERIOD
+!! @param[in]     SORLEO     ARRAY OF LOGICAL SAYING IF VARIABLES MUST BE PUT
+!!                           IN THE RESULTS FILE
+!! @param[in]     SORIMP     ARRAY OF LOGICAL SAYING IF VARIABLES MUST BE PUT
+!!                           IN THE LISTING
+!! @param[in]     MAXVAR     MAXIMUM OF VARIABLES IN THE FILE
+!! @param[in]     TEXTE      NAMES AND UNITS OF VARIABLES
+!! @param[in]     PTINIG     NUMBER OF FIRST TIME STEP FOR GRAPHIC PRINTOUTS
+!! @param[in]     PTINIL     NUMBER OF FIRST TIME STEP FOR LISTING PRINTOUTS
+!! @param[in]     MESH       MESH STRUCTURE
+!! @param[in]     IIMP       LOGICAL FOR LISTING OUTPUTS
+!! @param[in]     ILEO       LOGICAL FOR GRAPHICAL OUTPUTS
+!! @param[in]     COMPGRAPH  COUNTER FOR FV GRAPHICAL OUTPUTS
+      SUBROUTINE BIEF_DESIMP
      &(FORMAT_RES,VARSOR,N,NRES,AT,LT,LISPRD,LEOPRD,
      & SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL,MESH,
      & IIMP,ILEO,COMPGRAPH)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    WRITES TO RESULT OR LISTING FILE.
-!
-!history  J-M HERVOUET (LNHE)
-!+        01/04/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  V. STOBIAC
-!+        10/12/2014
-!+        V7P0
-!+   Add update of mesh coordinates for moving mesh
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!history  R. ATA (LNHE)
-!+       11/01/2015
-!+       V7P2
-!+       adaptation for fv (leo, imp and compgraph added as
-!+        optional arguments)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FORMAT_RES     |-->| FORMAT OF RESULT FILE
-!| LEOPRD         |-->| GRAPHIC PRINTOUT PERIOD
-!| LISPRD         |-->| LISTING PRINTOUT PERIOD
-!| MAXVAR         |-->| MAXIMUM OF VARIABLES IN THE FILE
-!| N              |-->| NUMBER OF POINTS IN THE MESH
-!| NRES           |-->| LOGICAL UNIT OF THE RESULTS FILE
-!| PTINIG         |-->| NUMBER OF FIRST TIME STEP FOR GRAPHIC PRINTOUTS
-!| PTINIL         |-->| NUMBER OF FIRST TIME STEP FOR LISTING PRINTOUTS
-!| SORIMP         |-->| ARRAY OF LOGICAL SAYING IF VARIABLES MUST BE PUT
-!|                |   | IN THE LISTING
-!| SORLEO         |-->| ARRAY OF LOGICAL SAYING IF VARIABLES MUST BE PUT
-!|                |   | IN THE RESULTS FILE
-!| TEXTE          |-->| NAMES AND UNITS OF VARIABLES
-!| VARSOR         |-->| BLOCK WITH VARIABLES TO BE PRINTED OR COPIED
-!| MESH (OPTIONAL)|-->| MESH STRUCTURE
-!| ILEO & IIMP)   |-->| LOGICAL FOR LISTING AND GRAPHICAL OUTPUTS
-!| COMPGRAPH      |-->| COUNTER FOR FV GRAPHICAL OUTPUTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_BIEF_DESIMP => BIEF_DESIMP
       USE INTERFACE_HERMES

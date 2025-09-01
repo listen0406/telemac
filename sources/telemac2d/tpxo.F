@@ -1,98 +1,21 @@
-!                     ***********
-                      MODULE TPXO
-!                     ***********
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Module containing TPXO variables and subroutines
-!+        TPXO is a tidal harmonic model based on the topex-poseidon
-!+        satellite mission of sea surface observations.
-!+        This module might also host variables from the other
-!+        tidal model methodologies.
-!
-!history  G.Egbert of the Oregon State University (OSU)
-!+        13/02/1996
-!+        OTPS v 1.4
-!+        Developments of the Tidal Prediction Software:
-!+        OTPS (Fortran90 code) outside the TELEMAC system.
-!+        ARGUMENTS and ASTROL subroutines supplied by
-!+        R.Ray, March 1999, attached to OTIS
-!
-!history  Lana Erofeeva of the Oregon State University (OSU)
-!+        23/02/1998
-!+        OTPS v 1.5
-!+        Gary's approach to minor constituents interpolation
-!+        new FORTRAN version
-!
-!history  Lana Erofeeva of the Oregon State University (OSU)
-!+        01/06/2004
-!+        OTPS v 1.6
-!+        OTPS based on R.Ray code perth2
-!
-!history  M.S.TURNBULL (HRW), N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        06/12/2011
-!+        V6P2
-!+        Integration of OTPS in the TELEMAC system (for both 2D and 3D)
-!
-!history  S.E.BOURBAN (HRW)
-!+        26/01/2016
-!+        V7P2
-!+        Replacement of COMPLEX numbers by their imaginary and real parts
-!+        (to be compatible with algorithmic differentiation tools)
-!
-!history  J.RIEHME (ADJOINTWARE)
-!+        26/12/2016
-!+        V7P3
-!+        Replacement of DATA statements equivalent PARAMETER statements
-!+        (as no DATA statement allowed for allocatable user types)
-!
-!history  J.RIEHME (ADJOINTWARE)
-!+        26/01/2017
-!+        V7P3
-!+        Removal of EQUIVALENCE statements
-!+        (not allowed for algorithmic differentiation)
-!
-!reference RODNEY'S CONSTITUENT.H, 2/23/96
-!
-!reference RICHARD RAY'S
-!+  "ARGUMENTS" AND "ASTROL", FOR JAN 1, 1992, 00:00 GREENWICH TIME
-!+  CORRECTED JULY 12, 2000
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!history  C.-T. PHAM (LNHE)
-!+        28/07/2019
-!+        V8P1
-!+        S1 is now taken into account (for TPXO9)
-!
-!history  C.-T. PHAM (LNHE)
-!+        27/01/2022
-!+        V8P4
-!+        2Q1 and M3 are now taken into account (for TPXO9v5)
-!
-!history  D. KELLY (JBA)
-!+        17/05/2023
-!+        V8P5
-!+        Compatibility with HAMTIDE from Hamburg University
-!
-!history  C. COULET (BRGM)
-!+        13/06/2023
-!+        V8P5
-!+        Pressure effect at tidal boundaries (+ initial conditions)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!note     THIS FILE IS ORGANISED IN SEVERAL PARTS:
-!+      1ST: PARAMETERS AND VARIABLES OF THE TPXO MODEL
-!+      ...
-!+      2ND: CONTAINS SUBROUTINE AND FUNCTIONS OF THE TPXO MODEL
-!+      ...
+!> @brief Module containing TPXO variables and subroutines
+!!        TPXO is a tidal harmonic model based on the topex-poseidon
+!!        satellite mission of sea surface observations.
+!!        This module might also host variables from the other
+!!        tidal model methodologies.
+!!
+!! @par References
+!! - RODNEY'S CONSTITUENT.H, 2/23/96
+!! - RICHARD RAY'S
+!!   "ARGUMENTS" AND "ASTROL", FOR JAN 1, 1992, 00:00 GREENWICH TIME
+!!   CORRECTED JULY 12, 2000
+!!
+!! @note THIS FILE IS ORGANISED IN SEVERAL PARTS:  
+!!       1ST: PARAMETERS AND VARIABLES OF THE TPXO MODEL  
+!!       ...  
+!!       2ND: CONTAINS SUBROUTINE AND FUNCTIONS OF THE TPXO MODEL  
+!!       ...  
+      MODULE TPXO
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -106,9 +29,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!brief  THIS PART CONTAINS THE STANDARD PARAMETERS WHICH DEFINE THE
-!+  AMPLITUDES, FREQUENCIES, ETC. FOR THE PRIMARY TIDAL CONSTITUENTS
-!+  (CURRENTLY 29)
+! THIS PART CONTAINS THE STANDARD PARAMETERS WHICH DEFINE THE
+! AMPLITUDES, FREQUENCIES, ETC. FOR THE PRIMARY TIDAL CONSTITUENTS
+! (CURRENTLY 29)
 !
       INTEGER, PARAMETER :: TPXO_NCMX = 33
       CHARACTER(LEN=4) :: TPXO_CONSTID(TPXO_NCMX)
@@ -126,16 +49,16 @@
 ! Hamtide order
 ! 2n2 k1  k2  m2  n2  o1  p1  q1  s2
 !
-!brief  FOR EACH CONSTITUENT, THE FOLLOWING PARAMETERS ARE GIVEN:
-!+  - ALPHA = CORRECTION FACTOR FOR FIRST ORDER LOAD TIDES
-!+  - AMP = AMPLITUDE OF EQUILIBRIUM TIDE, IN M
-!+  - PH = CURRENTLY SET TO ZERO ...
-!+            PHASES FOR EACH CONSTITUENT ARE REFERRED TO THE TIME
-!+            WHEN THE PHASE OF THE FORCING FOR THAT CONSTITUENT
-!+            IS ZERO ON THE GREENWICH MERIDIAN
-!+  - OMEGA = ANGULAR FREQUENCY OF CONSTITUENT, IN RADIANS/S
-!+  TIDAL PARAMETERS TAKEN FROM RODNEY'S CONSTITUENT.H, 2/23/96:
-!+     (EXCEPT FOR ISPEC).
+! FOR EACH CONSTITUENT, THE FOLLOWING PARAMETERS ARE GIVEN:
+! - ALPHA = CORRECTION FACTOR FOR FIRST ORDER LOAD TIDES
+! - AMP = AMPLITUDE OF EQUILIBRIUM TIDE, IN M
+! - PH = CURRENTLY SET TO ZERO ...
+!   PHASES FOR EACH CONSTITUENT ARE REFERRED TO THE TIME
+!   WHEN THE PHASE OF THE FORCING FOR THAT CONSTITUENT
+!   IS ZERO ON THE GREENWICH MERIDIAN
+! - OMEGA = ANGULAR FREQUENCY OF CONSTITUENT, IN RADIANS/S
+!   TIDAL PARAMETERS TAKEN FROM RODNEY'S CONSTITUENT.H, 2/23/96:
+!   (EXCEPT FOR ISPEC).
 !
       DOUBLE PRECISION :: TPXO_OMEGA_D(TPXO_NCMX)
       DOUBLE PRECISION :: TPXO_PHASE_MKB(TPXO_NCMX)
@@ -199,9 +122,9 @@
      &    4.925201757130814D-6/
      & ) )
 !
-!brief   ASTRONOMICAL ARGUMENTS, OBTAINED WITH RICHARD RAY'S
-!+  "ARGUMENTS" AND "ASTROL", FOR JAN 1, 1992, 00:00 GREENWICH TIME
-!+  CORRECTED JULY 12, 2000
+!> @brief ASTRONOMICAL ARGUMENTS, OBTAINED WITH RICHARD RAY'S
+!!        "ARGUMENTS" AND "ASTROL", FOR JAN 1, 1992, 00:00 GREENWICH TIME
+!!        CORRECTED JULY 12, 2000
 !
 !
 !     ORIGINAL VALUES WITH 7 DIGITS. ACCURACY HAS BEEN INCREASED AFTER
@@ -242,13 +165,13 @@
      &    4.55162776150302D0/
      & ) )
 !
-!note I AM PUTTING 0 FOR MS2, MN4 ETC. FOR NOW: CORRECT LATER
-!+ NOW THIS CORRECTION IS DONE USING THE SAL FILE (H_TPXO3_90-90.LOAD)
-!+ I REPLACE BETA_SE WITH UNITS FOR NOW (IN CASE WE DECIDE TO SWITCH
-!+ BACK TO OLD VERSION) AND COMMENT THE OLD NUMBERS - THIS WAY I DO
-!+ NOT CHANGE ANYTHING IN SUBROUTINES
-!+ THIS WAS IN WEIGHTS.f BEFORE - PLACED HERE NOT TO MIX WITH W!
-!+ TO REMOVE SOLID EARTH TIDE MULTIPLY BY BETA:
+!> @note I AM PUTTING 0 FOR MS2, MN4 ETC. FOR NOW: CORRECT LATER
+!!       NOW THIS CORRECTION IS DONE USING THE SAL FILE (H_TPXO3_90-90.LOAD)
+!!       I REPLACE BETA_SE WITH UNITS FOR NOW (IN CASE WE DECIDE TO SWITCH
+!!       BACK TO OLD VERSION) AND COMMENT THE OLD NUMBERS - THIS WAY I DO
+!!       NOT CHANGE ANYTHING IN SUBROUTINES
+!!       THIS WAS IN WEIGHTS.f BEFORE - PLACED HERE NOT TO MIX WITH W!
+!!       TO REMOVE SOLID EARTH TIDE MULTIPLY BY BETA:
 !
 !     NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
       PARAMETER ( TPXO_BETA_SE = (/
@@ -287,11 +210,11 @@
 !
 !-----------------------------------------------------------------------
 !
-!warning  This is good only for 8 constituents in order:
-!+        M2, S2, K1, O1, N2, P1, K2, Q1
+!> @warning This is good only for 8 constituents in order:
+!!          M2, S2, K1, O1, N2, P1, K2, Q1
 !
-!brief   THE SAME ORDER IS SUPPORTED IN THE PREVIOUS SECTION (CONSTIT)
-!+  I.E. NO NEED TO CARE ABOUT THE CORRESPONDING INDICES
+!> @brief THE SAME ORDER IS SUPPORTED IN THE PREVIOUS SECTION (CONSTIT)
+!!        I.E. NO NEED TO CARE ABOUT THE CORRESPONDING INDICES
 !
 !        FOR CASE OF USING MODULE WEIGHTS
       INTEGER, PARAMETER :: TPXO_NCON = 17
@@ -398,25 +321,14 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!                   ******************
-                    SUBROUTINE DEF_CID
-!                   ******************
-!
+!> @brief
+!!
+!! @param[in]     NC0 NUMBER OF CONSTITUENTS AVAILABLE IN THE FILE
+!! @param[in]     CID
+!! @param[out]    IND INDICES OF AVAILABLE CONTITUENTS
+!!                    AMONGST THE ALL POSSIBLE
+      SUBROUTINE DEF_CID
      &( NC0, CID, IND )
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   16/01/2012
-!***********************************************************************
-!
-!brief
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  C_ID          |-->| NAME OF AVAILABLE CONTITUENTS
-!|                |   | AMONGST THE ALL POSSIBLE
-!|  IND           |<--| INDICES OF AVAILABLE CONTITUENTS
-!|                |   | AMONGST THE ALL POSSIBLE
-!|  NC0           |-->| NUMBER OF CONSTITUENTS AVAILABLE IN THE FILE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -456,24 +368,14 @@
       END SUBROUTINE DEF_CID
 
 
-!             ************************
-              INTEGER FUNCTION IPSHFT
-!             ************************
-!
+!> @brief PERIODIC SHIFT MAPS I TO I+ISH , MOD N;
+!!        (ALWAYS BETWEEN 1 AND N;  NEVER 0 )
+!!
+!! @param[in]     I   INDEX TO BE SHIFTED
+!! @param[in]     ISH SHIFT
+!! @param[in]     N   CLASS OF MODULO
+      INTEGER FUNCTION IPSHFT
      &( I,ISH,N )
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   16/01/2012
-!***********************************************************************
-!
-!brief    PERIODIC SHIFT MAPS I TO I+ISH , MOD N;
-!+        (ALWAYS BETWEEN 1 AND N;  NEVER 0 )
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  I             |-->| INDEX TO BE SHIFTED
-!|  ISH           |-->| SHIFT
-!|  N             |-->| CLASS OF MODULO
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -491,31 +393,15 @@
       RETURN
       END FUNCTION IPSHFT
 
-!               ********************************
-                DOUBLE PRECISION FUNCTION HEIGHT
-!               ********************************
-!
+!> @brief RETURNS HEIGHT FROM MODEL ARRAY OF COMPLEX CONSTITUENTS
+!!
+!! @param[in]     A_I ARRAY OF IMAGINARY PARTS COMPLEX CONSTITUENTS
+!! @param[in]     A_R ARRAY OF REAL PARTS OF COMPLEX CONSTITUENTS
+!! @param[in]     NC  SIZE OF THE ARRAYS
+!! @param[in]     P_I ARRAY OF IMAGINARY PARTS COMPLEX CONSTITUENTS
+!! @param[in]     P_R ARRAY OF REAL PARTS OF COMPLEX CONSTITUENTS
+      DOUBLE PRECISION FUNCTION HEIGHT
      &( A_R,A_I,P_R,P_I,NC )
-!
-!***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
-!***********************************************************************
-!
-!brief    RETURNS HEIGHT FROM MODEL ARRAY OF COMPLEX CONSTITUENTS
-!
-!history  S.E.BOURBAN (HRW)
-!+        26/01/2016
-!+        V7P2
-!+        Replacement of COMPLEX numbers by their imaginary and real parts
-!+        (to be compatible with algorithmic differentiation tools)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  A_I           |-->| ARRAY OF IMAGINARY PARTS COMPLEX CONSTITUENTS
-!|  A_R           |-->| ARRAY OF REAL PARTS OF COMPLEX CONSTITUENTS
-!|  NC            |-->| SIZE OF THE ARRAYS
-!|  P_I           |-->| ARRAY OF IMAGINARY PARTS COMPLEX CONSTITUENTS
-!|  P_R           |-->| ARRAY OF REAL PARTS OF COMPLEX CONSTITUENTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -547,45 +433,29 @@
       RETURN
       END FUNCTION HEIGHT
 
-!                   ******************
-                    SUBROUTINE INTERPT
-!                   ******************
-!
+!> @brief INTERPOLATES OLD COMPLEX ARRAY UV(NT,N,M) AT POINT XLAT,XLON
+!!        TH_LIM AND PH_LIM GIVE LATITUDE AND LONGITUDE LIMITS OF GRID
+!!        OLD COMPLEX ARRAY HAS BECOME 2 REAL ARRAYS SINCE V7P2
+!!
+!! @param[in]     UV_R   ARRAY OF REAL PART OF COMPLEX ARRAY
+!!                       TO BE INTERPOLATED AT POINT XLAT,XLON
+!! @param[in]     UV_I   ARRAY OF IMAGINARY PART OF COMPLEX ARRAY
+!!                       TO BE INTERPOLATED AT POINT XLAT,XLON
+!! @param[in]     NT     NUMBER OF CONSTITUENTS TURNED ON (NCON)
+!! @param[in]     N      ONE SIZE OF ARRAY UV
+!! @param[in]     M      ONE SIZE OF ARRAY UV
+!! @param[in]     MZ     MASK (=1 FOR OCEAN NODE)
+!! @param[in]     TH_LIM LATITUDE LIMITS OF GRID
+!! @param[in]     PH_LIM LONGITUDE LIMITS OF GRID
+!! @param[in]     XLAT   LATITUDE OF THE POINT WHERE INTERPOLATED
+!! @param[in]     XLON   LONGITUDE OF THE POINT WHERE INTERPOLATED
+!! @param[out]    UV1_R  INTERPOLATION OF UV_R AT POINT XLAT,XLON
+!! @param[out]    UV1_I  INTERPOLATION OF UV_I AT POINT XLAT,XLON
+!! @param[out]    IERR   ERROR INDEX
+!! @param[in]     ZUV    C-GRID ZUV: 'u','v','z' ('U','V','Z')
+      SUBROUTINE INTERPT
      &( UV_R,UV_I,NT,N,M,MZ,TH_LIM,PH_LIM,XLAT,XLON,
      &  UV1_R,UV1_I,IERR,ZUV )
-!
-!***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
-!***********************************************************************
-!
-!brief    INTERPOLATES OLD COMPLEX ARRAY UV(NT,N,M) AT POINT XLAT,XLON
-!+        TH_LIM AND PH_LIM GIVE LATITUDE AND LONGITUDE LIMITS OF GRID
-!+        OLD COMPLEX ARRAY HAS BECOME 2 REAL ARRAYS SINCE V7P2
-!
-!history  S.E.BOURBAN (HRW)
-!+        26/01/2016
-!+        V7P2
-!+        Replacement of COMPLEX numbers by their imaginary and real parts
-!+        (to be compatible with algorithmic differentiation tools)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  IERR          |<--| ERROR INDEX
-!|  M             |-->| ONE SIZE OF ARRAY UV
-!|  MZ            |-->| MASK (=1 FOR OCEAN NODE)
-!|  N             |-->| ONE SIZE OF ARRAY UV
-!|  NT            |-->| NUMBER OF CONSTITUENTS TURNED ON (NCON)
-!|  PH_LIM        |-->| LONGITUDE LIMITS OF GRID
-!|  TH_LIM        |-->| LATITUDE LIMITS OF GRID
-!|  UV_I          |-->| ARRAY OF IMAGINARY PART OF COMPLEX ARRAY
-!|                |   | TO BE INTERPOLATED AT POINT XLAT,XLON
-!|  UV_R          |-->| ARRAY OF REAL PART OF COMPLEX ARRAY
-!|                |   | TO BE INTERPOLATED AT POINT XLAT,XLON
-!|  UV1_I         |<--| INTERPOLATION OF UV_I AT POINT XLAT,XLON
-!|  UV1_R         |<--| INTERPOLATION OF UV_R AT POINT XLAT,XLON
-!|  XLAT          |-->| LATITUDE OF THE POINT WHERE INTERPOLATED
-!|  XLON          |-->| LONGITUDE OF THE POINT WHERE INTERPOLATED
-!|  ZUV           |-->| C-GRID ZUV: 'u','v','z' ('U','V','Z')
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -666,50 +536,34 @@
       RETURN
       END SUBROUTINE INTERPT
 
-!                   ************************
-                    SUBROUTINE INTERPT_SCHEM
-!                   ************************
-!
+!> @brief INTERPOLATES OLD COMPLEX ARRAY UV(NT,N,M) AT POINT XLAT,XLON
+!!        TH_LIM AND PH_LIM GIVE LATITUDE AND LONGITUDE LIMITS OF GRID
+!!        FOR SCHEMATIC TIDES
+!!        INDW + NT2: ONLY A PART OF THE AVAILABLE CONSTITUENTS IS USED
+!!        OLD COMPLEX ARRAY HAS BECOME 2 REAL ARRAYS SINCE V7P2
+!!
+!! @param[in]     UV_R   ARRAY OF REAL PART OF COMPLEX ARRAY
+!!                       TO BE INTERPOLATED AT POINT XLAT,XLON
+!! @param[in]     UV_I   ARRAY OF IMAGINARY PART OF COMPLEX ARRAY
+!!                       TO BE INTERPOLATED AT POINT XLAT,XLON
+!! @param[in]     NT     NUMBER OF CONSTITUENTS TURNED ON (NCON)
+!! @param[in]     NT2    NUMBER OF CONSTITUENTS TURNED ON (NCON2)
+!!                       FOR SCHEMATIC TIDES
+!! @param[in]     INDW   INDICES FOR SCHEMATIC TIDES
+!! @param[in]     N      ONE SIZE OF ARRAY UV
+!! @param[in]     M      ONE SIZE OF ARRAY UV
+!! @param[in]     MZ     MASK (=1 FOR OCEAN NODE)
+!! @param[in]     TH_LIM LATITUDE LIMITS OF GRID
+!! @param[in]     PH_LIM LONGITUDE LIMITS OF GRID
+!! @param[in]     XLAT   LATITUDE OF THE POINT WHERE INTERPOLATED
+!! @param[in]     XLON   LONGITUDE OF THE POINT WHERE INTERPOLATED
+!! @param[out]    UV1_R  INTERPOLATION OF UV_R AT POINT XLAT,XLON
+!! @param[out]    UV1_I  INTERPOLATION OF UV_I AT POINT XLAT,XLON
+!! @param[out]    IERR   ERROR INDEX
+!! @param[in]     ZUV    C-GRID ZUV: 'u','v','z' ('U','V','Z')
+      SUBROUTINE INTERPT_SCHEM
      &( UV_R,UV_I,NT,NT2,INDW,N,M,MZ,TH_LIM,PH_LIM,XLAT,XLON,
      &  UV1_R,UV1_I,IERR,ZUV )
-!
-!***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
-!***********************************************************************
-!
-!brief    INTERPOLATES OLD COMPLEX ARRAY UV(NT,N,M) AT POINT XLAT,XLON
-!+        TH_LIM AND PH_LIM GIVE LATITUDE AND LONGITUDE LIMITS OF GRID
-!+        FOR SCHEMATIC TIDES
-!+        INDW + NT2: ONLY A PART OF THE AVAILABLE CONSTITUENTS IS USED
-!+        OLD COMPLEX ARRAY HAS BECOME 2 REAL ARRAYS SINCE V7P2
-!
-!history  S.E.BOURBAN (HRW)
-!+        26/01/2016
-!+        V7P2
-!+        Replacement of COMPLEX numbers by their imaginary and real parts
-!+        (to be compatible with algorithmic differentiation tools)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  IERR          |<--| ERROR INDEX
-!|  INDW          |-->| INDICES FOR SCHEMATIC TIDES
-!|  M             |-->| ONE SIZE OF ARRAY UV
-!|  MZ            |-->| MASK (=1 FOR OCEAN NODE)
-!|  N             |-->| ONE SIZE OF ARRAY UV
-!|  NT            |-->| NUMBER OF CONSTITUENTS TURNED ON (NCON)
-!|  NT2           |-->| NUMBER OF CONSTITUENTS TURNED ON (NCON2)
-!|                |   | FOR SCHEMATIC TIDES
-!|  PH_LIM        |-->| LONGITUDE LIMITS OF GRID
-!|  TH_LIM        |-->| LATITUDE LIMITS OF GRID
-!|  UV_I          |-->| ARRAY OF IMAGINARY PART OF COMPLEX ARRAY
-!|                |   | TO BE INTERPOLATED AT POINT XLAT,XLON
-!|  UV_R          |-->| ARRAY OF REAL PART OF COMPLEX ARRAY
-!|                |   | TO BE INTERPOLATED AT POINT XLAT,XLON
-!|  UV1_I         |<--| INTERPOLATION OF UV_I AT POINT XLAT,XLON
-!|  UV1_R         |<--| INTERPOLATION OF UV_R AT POINT XLAT,XLON
-!|  XLAT          |-->| LATITUDE OF THE POINT WHERE INTERPOLATED
-!|  XLON          |-->| LONGITUDE OF THE POINT WHERE INTERPOLATED
-!|  ZUV           |-->| C-GRID ZUV: 'u','v','z' ('U','V','Z')
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -791,33 +645,23 @@
       RETURN
       END SUBROUTINE INTERPT_SCHEM
 
-!                   **********************
-                    SUBROUTINE BSI_WEIGHTS
-!                   **********************
-!
+!> @brief BILINEAR SPLINE INTERPOLATION WEIGHTS FOR DELTA-FORCING
+!!
+!! @param[in]     ZUVM      C-GRID ZUV: 'u','v','z' ('U','V','Z')
+!! @param[in]     THETA     LATITUDE
+!! @param[in]     PHI       LONGITUDE
+!! @param[in]     THETA_LIM GRID LIMITS
+!! @param[in]     PHI_LIM   GRID LIMITS
+!! @param[in]     DX        STEP X
+!! @param[in]     DY        STEP Y
+!! @param[in]     MASK      MASK
+!! @param[in]     N         GRID DIMENSION
+!! @param[in]     M         GRID DIMENSION
+!! @param[out]    WW        INTERPOLATION
+!! @param[out]    IW        INDEX FOR INTERPOLATION
+!! @param[out]    JW        INDEX FOR INTERPOLATION
+      SUBROUTINE BSI_WEIGHTS
      &(ZUVM,THETA,PHI,THETA_LIM,PHI_LIM,DX,DY,MASK,N,M,WW,IW,JW)
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   16/01/2012
-!***********************************************************************
-!
-!brief    BILINEAR SPLINE INTERPOLATION WEIGHTS FOR DELTA-FORCING
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  DX            |-->| STEP X
-!|  DY            |-->| STEP Y
-!|  IW            |<--| INDEX FOR INTERPOLATION
-!|  JW            |<--| INDEX FOR INTERPOLATION
-!|  M             |-->| GRID DIMENSION
-!|  MASK          |-->| MASK
-!|  N             |-->| GRID DIMENSION
-!|  PHI           |-->| LONGITUDE
-!|  PHI_LIM       |-->| GRID LIMITS
-!|  THETA         |-->| LATITUDE
-!|  THETA_LIM     |-->| GRID LIMITS
-!|  WW            |<--| INTERPOLATION
-!|  ZUVM          |-->| C-GRID ZUV: 'u','v','z' ('U','V','Z')
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -868,7 +712,6 @@
 !         |       |       |     x IS THE LOCATION GIVEN BY THETA,PHI
 !         v       v       v     THE FOUR SURROUNDING ELEVATION
 !         | x     |       |     NODES ARE USED FOR THE BILINEAR
-!     -> -z---u---z---u---z-    SPLINE INTERPOLATION
 !         |      /|\      |
 !                 |
 !
@@ -950,36 +793,18 @@
 !
       RETURN
       END SUBROUTINE BSI_WEIGHTS
-
-
-!             *******************************
-              DOUBLE PRECISION FUNCTION PTIDE
-!             *******************************
 !
+!> @brief
+!!
+!! @param[in]     Z1_R     FIELD TO INTERPOLATE
+!! @param[in]     Z1_I     FIELD TO INTERPOLATE
+!! @param[in]     CID      GIVEN CONSTITUENTS
+!! @param[in]     NCON     NUMBER OF CONSTITUENTS TURNED ON
+!! @param[in]     IND      INDICES OF GIVEN CONTITUENTS
+!! @param[in]     TIME_MJD MODIFIED JULIAN DAY
+!! @param[in,out] INTERP   LOGICAL (INFERENCE OF MINOR CONSTITUENT OR NOT)
+      DOUBLE PRECISION FUNCTION PTIDE
      &( Z1_R,Z1_I,CID,NCON,IND,TIME_MJD,INTERP ) !,NTIME=1
-!
-!***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
-!***********************************************************************
-!
-!brief
-!
-!history  S.E.BOURBAN (HRW)
-!+        26/01/2016
-!+        V7P2
-!+        Replacement of COMPLEX numbers by their imaginary and real parts
-!+        (to be compatible with algorithmic differentiation tools)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  CID           |-->| GIVEN CONSTITUENTS
-!|  IND           |-->| INDICES OF GIVEN CONTITUENTS
-!|  INTERP        |<->| LOGICAL (INFERENCE OF MINOR CONSTITUENT OR NOT)
-!|  LAT           |-->| LATITUDE (DUMMY ARGUMENT)
-!|  NCON          |-->| NUMBER OF CONSTITUENTS TURNED ON
-!|  TIME_MJD      |-->| MODIFIED JULIAN DAY
-!|  Z1_I          |-->| FIELD TO INTERPOLATE
-!|  Z1_R          |-->| FIELD TO INTERPOLATE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -1039,33 +864,17 @@
       RETURN
       END FUNCTION PTIDE
 
-!             *************************************
-              DOUBLE PRECISION FUNCTION PTIDE_SCHEM
-!             *************************************
-!
+!> @brief
+!!
+!! @param[in]     CID  GIVEN CONSTITUENTS
+!! @param[in]     IND  INDICES OF GIVEN CONTITUENTS
+!! @param[in]     NCON NUMBER OF CONSTITUENTS TURNED ON
+!! @param[in]     TIME TIME IN SECONDS!
+!!                     WARNING DIFFERENT FROM REAL TIDES
+!! @param[in]     Z1_I FIELD TO INTERPOLATE
+!! @param[in]     Z1_R FIELD TO INTERPOLATE
+      DOUBLE PRECISION FUNCTION PTIDE_SCHEM
      &( Z1_R,Z1_I,CID,NCON,IND,TIME )
-!
-!***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
-!***********************************************************************
-!
-!brief
-!
-!history  S.E.BOURBAN (HRW)
-!+        26/01/2016
-!+        V7P2
-!+        Replacement of COMPLEX numbers by their imaginary and real parts
-!+        (to be compatible with algorithmic differentiation tools)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  CID           |-->| GIVEN CONSTITUENTS
-!|  IND           |-->| INDICES OF GIVEN CONTITUENTS
-!|  NCON          |-->| NUMBER OF CONSTITUENTS TURNED ON
-!|  TIME          |-->| TIME IN SECONDS!
-!|                |   | WARNING DIFFERENT FROM REAL TIDES
-!|  Z1_I          |-->| FIELD TO INTERPOLATE
-!|  Z1_R          |-->| FIELD TO INTERPOLATE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -1100,46 +909,24 @@
       RETURN
       END FUNCTION PTIDE_SCHEM
 
-!             ************************************
-              DOUBLE PRECISION FUNCTION TPXO_PTIDE
-!             ************************************
-!
+!> @brief Prescribes the free surface elevation, u or v-component
+!!        of the velocity based on the TPXO tidal model,
+!!        for level or velocity imposed liquid boundary
+!!
+!! @param[in]     C_ID       NAME OF GIVEN CONSTITUENTS
+!! @param[in]     CCIND      INDICES OF GIVEN CONTITUENTS
+!! @param[in,out] INTERP     LOGICAL (INFERENCE OF MINOR CONSTITUENT OR NOT)
+!! @param[in]     IV         INDEX OF COMPONENT. 1: WATER LEVEL,
+!!                           2: U-VELOCITY COMPONENT, 3: V-VELOCITY COMPONENT
+!! @param[in]     KFR        BOUNDARY GLOBAL NODE NUMBER
+!! @param[in]     NCON       NUMBER OF CONSTITUENTS TURNED ON
+!! @param[in]     TIME_MJD   MODIFIED JULIAN DAY
+!! @param[in]     TPXO_BOR_I ARRAY OF HARMONIC CONSTITUENTS (IMAGINARY PART)
+!! @param[in]     TPXO_BOR_R ARRAY OF HARMONIC CONSTITUENTS (REAL PART)
+!! @param[in]     TPXO_NFR   ARRAY OF MARITIME BOUNDARY NODES
+      DOUBLE PRECISION FUNCTION TPXO_PTIDE
      &( IV,KFR,TPXO_NFR,TPXO_BOR_R,TPXO_BOR_I,C_ID,NCON,
      &  CCIND,TIME_MJD,INTERP )
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Prescribes the free surface elevation, u or v-component
-!+        of the velocity based on the TPXO tidal model,
-!+        for level or velocity imposed liquid boundary
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW), C.-T. PHAM (LNHE)
-!+        06/12/2011
-!+        V6P2
-!+        Implementation for interfacing with TELEMAC-2D AND 3D
-!+        from old HRW functions SL_TPXO, VITU_TPXO, VITV_TPXO
-!
-!history  S.E.BOURBAN (HRW)
-!+        26/01/2016
-!+        V7P2
-!+        Replacement of COMPLEX numbers by their imaginary and real parts
-!+        (to be compatible with algorithmic differentiation tools)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  C_ID          |-->| NAME OF GIVEN CONSTITUENTS
-!|  CCIND         |-->| INDICES OF GIVEN CONTITUENTS
-!|  INTERP        |<->| LOGICAL (INFERENCE OF MINOR CONSTITUENT OR NOT)
-!|  IV            |-->| INDEX OF COMPONENT. 1: WATER LEVEL,
-!|                |   | 2: U-VELOCITY COMPONENT, 3: V-VELOCITY COMPONENT
-!|  KFR           |-->| BOUNDARY GLOBAL NODE NUMBER
-!|  NCON          |-->| NUMBER OF CONSTITUENTS TURNED ON
-!|  TIME_MJD      |-->| MODIFIED JULIAN DAY
-!|  TPXO_BOR_I    |-->| ARRAY OF HARMONIC CONSTITUENTS (IMAGINARY PART)
-!|  TPXO_BOR_R    |-->| ARRAY OF HARMONIC CONSTITUENTS (REAL PART)
-!|  TPXO_NFR      |-->| ARRAY OF MARITIME BOUNDARY NODES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -1180,45 +967,24 @@
       RETURN
       END FUNCTION TPXO_PTIDE
 
-!             ******************************************
-              DOUBLE PRECISION FUNCTION TPXO_PTIDE_SCHEM
-!             ******************************************
-!
+!> @brief Prescribes the free surface elevation, u or v-component
+!!        of the velocity based on the TPXO tidal model,
+!!        for level or velocity imposed liquid boundary
+!!        for schematic tides
+!!
+!! @param[in]     C_ID       NAME OF GIVEN CONSTITUENTS
+!! @param[in]     CCIND      INDICES OF GIVEN CONTITUENTS
+!! @param[in]     IV         INDEX OF COMPONENT. 1: WATER LEVEL,
+!!                           2: U-VELOCITY COMPONENT, 3: V-VELOCITY COMPONENT
+!! @param[in]     KFR        BOUNDARY GLOBAL NODE NUMBER
+!! @param[in]     NCON       NUMBER OF CONSTITUENTS TURNED ON
+!! @param[in]     TIME       TIME IN SECONDS!
+!!                           WARNING DIFFERENT FROM REAL TIDES
+!! @param[in]     TPXO_BOR_I ARRAY OF HARMONIC CONSTITUENTS (IMAGINARY PART)
+!! @param[in]     TPXO_BOR_R ARRAY OF HARMONIC CONSTITUENTS (REAL PART)
+!! @param[in]     TPXO_NFR   ARRAY OF MARITIME BOUNDARY NODES
+      DOUBLE PRECISION FUNCTION TPXO_PTIDE_SCHEM
      &( IV,KFR,TPXO_NFR,TPXO_BOR_R,TPXO_BOR_I,C_ID,NCON,CCIND,TIME )
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Prescribes the free surface elevation, u or v-component
-!+        of the velocity based on the TPXO tidal model,
-!+        for level or velocity imposed liquid boundary
-!+        for schematic tides
-!
-!history  C.-T. PHAM (LNHE)
-!+        19/03/2015
-!+        V7P1
-!+        For schematic tides
-!
-!history  S.E.BOURBAN (HRW)
-!+        26/01/2016
-!+        V7P2
-!+        Replacement of COMPLEX numbers by their imaginary and real parts
-!+        (to be compatible with algorithmic differentiation tools)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  C_ID          |-->| NAME OF GIVEN CONSTITUENTS
-!|  CCIND         |-->| INDICES OF GIVEN CONTITUENTS
-!|  IV            |-->| INDEX OF COMPONENT. 1: WATER LEVEL,
-!|                |   | 2: U-VELOCITY COMPONENT, 3: V-VELOCITY COMPONENT
-!|  KFR           |-->| BOUNDARY GLOBAL NODE NUMBER
-!|  NCON          |-->| NUMBER OF CONSTITUENTS TURNED ON
-!|  TIME          |-->| TIME IN SECONDS!
-!|                |   | WARNING DIFFERENT FROM REAL TIDES
-!|  TPXO_BOR_I    |-->| ARRAY OF HARMONIC CONSTITUENTS (IMAGINARY PART)
-!|  TPXO_BOR_R    |-->| ARRAY OF HARMONIC CONSTITUENTS (REAL PART)
-!|  TPXO_NFR      |-->| ARRAY OF MARITIME BOUNDARY NODES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -1258,24 +1024,14 @@
       RETURN
       END FUNCTION TPXO_PTIDE_SCHEM
 
-!                   **************
-                    SUBROUTINE MKW
-!                   **************
-!
+!> @brief
+!!
+!! @param[in]     INTERP LOGICAL (INFERENCE OF MINOR CONSTITUENT OR NOT)
+!! @param[in]     IND    INDICES OF GIVEN CONTITUENTS
+!! @param[in]     NC     NUMBER OF CONSTITUENTS TURNED ON
+!! @param[out]    WR     FIELD
+      SUBROUTINE MKW
      &( INTERP,IND,NC,WR )
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   16/01/2012
-!***********************************************************************
-!
-!brief
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  IND           |-->| INDICES OF GIVEN CONTITUENTS
-!|  INTERP        |-->| LOGICAL (INFERENCE OF MINOR CONSTITUENT OR NOT)
-!|  NC            |-->| NUMBER OF CONSTITUENTS TURNED ON
-!|  WR            |<--| FIELD
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -1313,26 +1069,16 @@
 !
       RETURN
       END SUBROUTINE MKW
-!                   ****************
-                    SUBROUTINE NODAL
-!                   ****************
 !
+!> @brief
+!!
+!! @note "NO1" IN CONSTIT CORRESPONDS TO "M1" IN ARGUMENTS
+!!
+!! @param[in]     DTIME MODIFIED JULIAN DAY
+!! @param[in,out] PU    NODAL FACTOR U (IN RADIANS)
+!! @param[in,out] PF    NODAL FACTOR F
+      SUBROUTINE NODAL
      &( DTIME,PU,PF )
-!
-!***********************************************************************
-! TELEMAC2D   V8P1
-!***********************************************************************
-!
-!brief
-!
-!note     "NO1" IN CONSTIT CORRESPONDS TO "M1" IN ARGUMENTS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  DTIME         |-->| MODIFIED JULIAN DAY
-!|  LATITUDE      |-->| LATITUDE (DUMMY ARGUMENT)
-!|  PF            |<--| NODAL FACTOR F
-!|  PU            |<--| NODAL FACTOR U (IN RADIANS)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -1388,28 +1134,18 @@
 !
       RETURN
       END SUBROUTINE NODAL
-!                   ********************
-                    SUBROUTINE ARGUMENTS
-!                   ********************
 !
+!> @brief CALCULATES TIDAL ARGUMENTS
+!!        KERNEL ROUTINE FOR SUBROUTINE HAT53
+!!        ARGUMENTS AND ASTROL SUBROUTINES SUPPLIED BY
+!!        R. RAY, MARCH 1999, ATTACHED TO OTIS
+!!
+!! @param[in]     TIME1 MODIFIED JULIAN DAY
+!! @param[in,out] ARG   EQUILIBRIUM ARGUMENTS
+!! @param[in,out] F     NODAL FACTOR F
+!! @param[in,out] U     NODAL FACTOR U (IN DEGREES)
+      SUBROUTINE ARGUMENTS
      &(TIME1,ARG,F,U)
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   16/01/2012
-!***********************************************************************
-!
-!brief    CALCULATES TIDAL ARGUMENTS
-!+        KERNEL ROUTINE FOR SUBROUTINE HAT53
-!+
-!+        ARGUMENTS AND ASTROL SUBROUTINES SUPPLIED BY
-!+        R. RAY, MARCH 1999, ATTACHED TO OTIS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  ARG           |<--| EQUILIBRIUM ARGUMENTS
-!|  F             |<--| NODAL FACTOR F
-!|  TIME1         |-->| MODIFIED JULIAN DAY
-!|  U             |<--| NODAL FACTOR U (IN DEGREES)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -1683,37 +1419,21 @@
       RETURN
       END SUBROUTINE ARGUMENTS
 
-!                   *****************
-                    SUBROUTINE MAKE_A
-!                   *****************
-!
+!> @brief COMPUTES A MATRIX ELEMENTS FOR ONE DATA POINT
+!!
+!! @param[in]     INTERP LOGICAL (FORCED TO .FALSE.)
+!! @param[in]     IND    INDICES OF GIVEN CONTITUENTS
+!! @param[in]     NC     NUMBER OF CONSTITUENTS TURNED ON
+!! @param[in]     TIME   TIME IN SECONDS
+!!                       RELATIVE TO JAN 1 1992 (48622MJD)
+!! @param[in]     PU     NODAL FACTOR U (IN RADIANS)
+!! @param[in]     PF     NODAL FACTOR F
+!! @param[in]     W      FIELD
+!! @param[out]    A_R    MATRIX
+!! @param[out]    A_I    MATRIX
+!! @param[in]     L_SAL  LOGICAL (.TRUE. = NO SOLID EARTH CORRECTION)
+      SUBROUTINE MAKE_A
      &( INTERP,IND,NC,TIME,PU,PF,W,A_R,A_I,L_SAL )
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    COMPUTES A MATRIX ELEMENTS FOR ONE DATA POINT
-!
-!history  S.E.BOURBAN (HRW)
-!+        26/01/2016
-!+        V7P2
-!+        Replacement of COMPLEX numbers by their imaginary and real parts
-!+        (to be compatible with algorithmic differentiation tools)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  A_I           |<--| MATRIX
-!|  A_R           |<--| MATRIX
-!|  IND           |-->| INDICES OF GIVEN CONTITUENTS
-!|  INTERP        |-->| LOGICAL (FORCED TO .FALSE.)
-!|  L_SAL         |-->| LOGICAL (.TRUE. = NO SOLID EARTH CORRECTION)
-!|  NC            |-->| NUMBER OF CONSTITUENTS TURNED ON
-!|  PF            |-->| NODAL FACTOR F
-!|  PU            |-->| NODAL FACTOR U (IN RADIANS)
-!|  TIME          |-->| TIME IN SECONDS
-!|                |   | RELATIVE TO JAN 1 1992 (48622MJD)
-!|  W             |-->| FIELD
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -1822,33 +1542,17 @@
       RETURN
       END SUBROUTINE MAKE_A
 !
-!                   ***********************
-                    SUBROUTINE MAKE_A_SCHEM
-!                   ***********************
-!
+!> @brief COMPUTES A MATRIX ELEMENTS FOR ONE DATA POINT
+!!        FOR SCHEMATIC TIDES
+!!
+!! @param[in]     IND  INDICES OF GIVEN CONTITUENTS
+!! @param[in]     NC   NUMBER OF CONSTITUENTS TURNED ON
+!! @param[in]     CID  GIVEN CONSTITUENTS
+!! @param[in]     TIME TIME IN SECONDS
+!! @param[out]    A_R  MATRIX
+!! @param[out]    A_I  MATRIX
+      SUBROUTINE MAKE_A_SCHEM
      &( IND,NC,CID,TIME,A_R,A_I )
-!
-!***********************************************************************
-! TELEMAC2D   V7P2                                    26/01/2016
-!***********************************************************************
-!
-!brief    COMPUTES A MATRIX ELEMENTS FOR ONE DATA POINT
-!+        FOR SCHEMATIC TIDES
-!
-!history  S.E.BOURBAN (HRW)
-!+        26/01/2016
-!+        V7P2
-!+        Replacement of COMPLEX numbers by their imaginary and real parts
-!+        (to be compatible with algorithmic differentiation tools)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  A_I           |<--| MATRIX
-!|  A_R           |<--| MATRIX
-!|  CID           |-->| GIVEN CONSTITUENTS
-!|  IND           |-->| INDICES OF GIVEN CONTITUENTS
-!|  NC            |-->| NUMBER OF CONSTITUENTS TURNED ON
-!|  TIME          |-->| TIME IN SECONDS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -1901,35 +1605,19 @@
       RETURN
       END SUBROUTINE MAKE_A_SCHEM
 
-!                   **********************
-                    SUBROUTINE INFER_MINOR
-!                   **********************
-!
+!> @brief RETURNS CORRECTION FOR THE 16 MINOR CONSTITUENTS
+!!        LISTED IN SUBROUTINE
+!!        BASED ON PERTH2 (RICHARD RAY'S PROGRAM)
+!!
+!! @param[in]     ZMAJ_R HC FOR GIVEN CONSTITUENTS
+!! @param[in]     ZMAJ_I HC FOR GIVEN CONSTITUENTS
+!! @param[in]     CID    GIVEN CONSTITUENTS
+!! @param[in]     NCON   NUMBER OF CONSTITUENTS TURNED ON
+!! @param[in]     TIME   TIME, MODIFIED JULIAN DAY
+!! @param[in,out] DH     CORRECTION AT GIVEN TIME FOR 16 MINOR CONSTITUENTS
+!! @param[out]    IERR   =-1 IF NOT ENOUGH CONSTITUENTS FOR INFERENCE
+      SUBROUTINE INFER_MINOR
      &( ZMAJ_R,ZMAJ_I,CID,NCON,TIME,DH,IERR )
-!
-!***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
-!***********************************************************************
-!
-!brief    RETURNS CORRECTION FOR THE 16 MINOR CONSTITUENTS
-!+        LISTED IN SUBROUTINE
-!+        BASED ON PERTH2 (RICHARD RAY'S PROGRAM)
-!
-!history  S.E.BOURBAN (HRW)
-!+        26/01/2016
-!+        V7P2
-!+        Replacement of COMPLEX numbers by their imaginary and real parts
-!+        (to be compatible with algorithmic differentiation tools)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  CID           |-->| GIVEN CONSTITUENTS
-!|  DH            |<->| CORRECTION AT GIVEN TIME FOR 16 MINOR CONSTITUENTS
-!|  IERR          |<--| =-1 IF NOT ENOUGH CONSTITUENTS FOR INFERENCE
-!|  NCON          |-->| NUMBER OF CONSTITUENTS TURNED ON
-!|  TIME          |-->| TIME, MODIFIED JULIAN DAY
-!|  ZMAJ_I        |-->| HC FOR GIVEN CONSTITUENTS
-!|  ZMAJ_R        |-->| HC FOR GIVEN CONSTITUENTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -2142,34 +1830,22 @@
       END SUBROUTINE INFER_MINOR
 
 
-!                   *****************
-                    SUBROUTINE ASTROL
-!                   *****************
-!
+!> @brief COMPUTES THE BASIC ASTRONOMICAL MEAN LONGITUDES  S, H, P, N
+!!        NOTE N IS NOT N', I.E. N IS DECREASING WITH TIME.
+!!        THESE FORMULAE ARE FOR THE PERIOD 1990 - 2010, AND WERE
+!!        DERIVED BY DAVID CARTWRIGHT (PERSONAL COMM., NOV. 1990)
+!!        TIME IS UTC IN DECIMAL MJD.
+!!        ALL LONGITUDES RETURNED IN DEGREES.
+!!        ARGUMENTS AND ASTROL SUBROUTINES SUPPLIED BY
+!!        R. RAY, MARCH 1999, ATTACHED TO OTIS
+!!        OBTAINED PRECISION IS 0.01D0 COMPARED TO SCHUREMAN FORMULAE
+!!        (SECOND OR THIRD ORDER) WHEN USED WITH DATE_MJD
+!!
+!! @param[in]     TIME MODIFIED JULIAN DAY
+!! @param[out]    SHPN ARRAY OF FOUR BASIC ASTRONOMICAL MEAN LONGITUDES
+!!                     S, H, P, N
+      SUBROUTINE ASTROL
      &( TIME,SHPN )
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   16/01/2012
-!***********************************************************************
-!
-!brief    COMPUTES THE BASIC ASTRONOMICAL MEAN LONGITUDES  S, H, P, N
-!+        NOTE N IS NOT N', I.E. N IS DECREASING WITH TIME.
-!+        THESE FORMULAE ARE FOR THE PERIOD 1990 - 2010, AND WERE
-!+        DERIVED BY DAVID CARTWRIGHT (PERSONAL COMM., NOV. 1990)
-!+        TIME IS UTC IN DECIMAL MJD.
-!+        ALL LONGITUDES RETURNED IN DEGREES.
-!+
-!+        ARGUMENTS AND ASTROL SUBROUTINES SUPPLIED BY
-!+        R. RAY, MARCH 1999, ATTACHED TO OTIS
-!+
-!+        OBTAINED PRECISION IS 0.01D0 COMPARED TO SCHUREMAN FORMULAE
-!+        (SECOND OR THIRD ORDER) WHEN USED WITH DATE_MJD
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  SHPN          |<--| ARRAY OF FOUR BASIC ASTRONOMICAL MEAN LONGITUDES
-!|                |   | S, H, P, N
-!|  TIME          |-->| MODIFIED JULIAN DAY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -2220,26 +1896,17 @@
 !
       RETURN
       END SUBROUTINE ASTROL
-!               *************************
-                INTEGER FUNCTION DATE_MJD
-!               *************************
 !
+!> @brief CONVERTS DATE TO MJD (MODIFIED JULIAN DAYS)
+!!        INPUT:  ID - DAY, MM - MONTH, IYYY - YEAR
+!!        OUTPUT: MJD > 0 - MODIFIED JULIAN DAYS
+!!        DATE >= 11.17.1858 CORRESPONDS TO MJD = 0
+!!
+!! @param[in,out] ID   DAY
+!! @param[in,out] IYYY YEAR
+!! @param[in,out] MM   MONTH
+      INTEGER FUNCTION DATE_MJD
      &( MM,ID,IYYY )
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   16/01/2012
-!***********************************************************************
-!
-!brief    CONVERTS DATE TO MJD (MODIFIED JULIAN DAYS)
-!+        INPUT:  ID - DAY, MM - MONTH, IYYY - YEAR
-!+        OUTPUT: MJD > 0 - MODIFIED JULIAN DAYS
-!+        DATE >= 11.17.1858 CORRESPONDS TO MJD = 0
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  ID            |<->| DAY
-!|  IYYY          |<->| YEAR
-!|  MM            |<->| MONTH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -2302,108 +1969,68 @@
       RETURN
       END FUNCTION DATE_MJD
 
-!                   *********************
-                    SUBROUTINE CONDI_TPXO
-!                   *********************
-!
+!> @brief Prepare a level boundary filter to store the TPXO constituents
+!!        at the boundary. In particular,
+!!        count NPTNFR and ALLOCATE and set the filter TPXO_NFR
+!!
+!! @note Passing NPOIN, LIHBOR, LIUBOR, X, Y and H as arguments allows
+!!       this SUBROUTINE to be called from TELEMAC-2D or TELEMAC-3D
+!!
+!! @warning (-ZF) should be stored in H as you enter this subroutine
+!!
+!! @param[in]     NPOIN           NUMBER OF 2D NODES IN THE MESH
+!! @param[in]     NPTFR           NUMBER OF BOUNDARY POINTS
+!! @param[in]     NBOR            GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     X               COORDINATES X OF THE NODES OF THE MESH
+!! @param[in]     Y               COORDINATES Y OF THE NODES OF THE MESH
+!! @param[in,out] H               COMES IN AS -ZF, TO WHICH THE TPXO FREE SURFACE
+!!                                WILL BE ADDED TO PRODUCE WATER DEPTH
+!! @param[in,out] U               2D DEPTH-AVERAGED VELOCITY COMPONENT U
+!! @param[in,out] V               2D DEPTH-AVERAGED VELOCITY COMPONENT V
+!! @param[in]     LIHBOR          TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!!                                (KENT IS HERE OF INTEREST)
+!! @param[in]     LIUBOR          TYPE OF BOUNDARY CONDITIONS ON VELOCITY
+!! @param[in]     KENT            CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!! @param[in]     KENTU           CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
+!! @param[in]     GEOSYST         TYPE OF GEOGRAPHIC SYSTEM (WGS84 LONG/LAT, UTM OR LAMBERT)
+!! @param[in]     NUMZONE         NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
+!! @param[in]     T2DL93          ADDRESS OF GRID CONVERSION FOR LAMBERT 93
+!!                                IN T2D_FILES
+!! @param[in]     LAMBD0          LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!! @param[in]     PHI0            LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!! @param[in]     T2D_FILES       ARRAY OF FILES
+!! @param[in]     T2DBB1          ADDRESS OF DATA BASE 1 IN T2D_FILES
+!! @param[in]     T2DBB2          ADDRESS OF DATA BASE 2 IN T2D_FILES
+!! @param[in,out] MARDAT          DATE (YEAR, MONTH,DAY)
+!! @param[in]     MARTIM          TIME (HOUR, MINUTE,SECOND)
+!! @param[in,out] INTMICON        IF YES, INFERENCE OF MINOR CONSTITUENTS
+!! @param[in]     MSL             COEFFICIENT TO CALIBRATE SEA LEVEL KEYWORD
+!! @param[in]     TIDALTYPE       TYPE OF TIDE TO MODEL
+!! @param[in]     BOUNDARY_COLOUR AN INTEGER LINKED TO BOUNDARY POINTS
+!!                                BY DEFAULT THE LAST LINE OF BOUNDARY CONDITIONS
+!!                                FILE, HENCE THE GLOBAL BOUNDARY NUMBER, BUT CAN
+!!                                BE CHANGED BY USER.
+!! @param[in,out] ICALHW          NUMBER THAT MAY BE CHOSEN BY THE USER
+!!                                TO CALIBRATE HIGH WATER OR AUTOMATICALLY CHOSEN
+!!                                IN CASE OF THE MODELLING OF A SCHEMATIC TIDE
+!! @param[in]     I_ORIG          OFFSET ON X COORDINATES
+!! @param[in]     J_ORIG          OFFSET ON Y COORDINATES
+!! @param[in]     HMIN_VIT_IC     MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES
+!!                                INITIAL CONDITIONS
+!! @param[in,out] VITINI_TPXO     IF YES, INITIAL VELOCITIES ARE COMPUTED FROM OSU
+!!                                TIDAL SOLUTIONS, E.G. TPXO. OTHERWISE = 0.
+!! @param[in]     VIT_IN_T2DBB2   IF YES, VELOCITIES ARE GIVEN IN TIDAL DATA BASE 2
+!!                                NOT CIRCULATIONS
+!! @param[in]     PRESSBC         LOGICAL TO ADD ATMOSPHERIC PRESSURE ON BOUNDARY OR NOT
+!! @param[in]     PATMOS          ATMOSPHERIC PRESSURE IN PA
+!! @param[in]     GRAV            GRAVITY ACCELERATION
+!! @param[in]     ROEAU           WATER DENSITY
+      SUBROUTINE CONDI_TPXO
      &(NPOIN,NPTFR,NBOR,X,Y,H,U,V,LIHBOR,LIUBOR,KENT,KENTU,
      & GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,T2D_FILES,T2DBB1,T2DBB2,
      & MARDAT,MARTIM,INTMICON,MSL,TIDALTYPE,BOUNDARY_COLOUR,ICALHW,
      & I_ORIG,J_ORIG,HMIN_VIT_IC,VITINI_TPXO,VIT_IN_T2DBB2,
      & PRESSBC,PATMOS,GRAV,ROEAU)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Prepare a level boundary filter to store the TPXO constituents
-!+        at the boundary. In particular,
-!+        count NPTNFR and ALLOCATE and set the filter TPXO_NFR
-!
-!note     Passing NPOIN, LIHBOR, LIUBOR, X, Y and H as arguments allows
-!+        this SUBROUTINE to be called from TELEMAC-2D or TELEMAC-3D
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        06/12/2011
-!+        V6P2
-!+        Implementation and generalised for interfacing with
-!+        TELEMAC-2D AND 3D
-!
-!history  C.-T. PHAM (LNHE)
-!+        05/11/2012
-!+        V6P3
-!+        Correction of a bug for TELEMAC-3D. Initialisation of the
-!+        velocity arrays at 0
-!+        Correction of a bug when sea levels are referenced
-!+        with respect to Chart Datum (CD)
-!
-!history  C.-T. PHAM (LNHE)
-!+        22/07/2015
-!+        V7P1
-!+        Schematic tides, High Water at the beginning
-!
-!history  C. COULET (ARTELIA), C.-T. PHAM (LNHE)
-!+        13/10/2015
-!+        V7P1
-!+        Correction of a bug when MSL .NE. 0.D0
-!
-!history  S.E.BOURBAN (HRW)
-!+        26/01/2016
-!+        V7P2
-!+        Replacement of COMPLEX numbers by their imaginary and real parts
-!+        (to be compatible with algorithmic differentiation tools)
-!
-!warning  (-ZF) should be stored in H as you enter this subroutine
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BOUNDARY_COLOUR|-->| AN INTEGER LINKED TO BOUNDARY POINTS
-!|                |   | BY DEFAULT THE LAST LINE OF BOUNDARY CONDITIONS
-!|                |   | FILE, HENCE THE GLOBAL BOUNDARY NUMBER, BUT CAN
-!|                |   | BE CHANGED BY USER.
-!|  GEOSYST       |-->| TYPE OF GEOGRAPHIC SYSTEM (WGS84 LONG/LAT, UTM OR LAMBERT)
-!|  GRAV          |-->| GRAVITY ACCELERATION
-!|  H             |<->| COMES IN AS -ZF, TO WHICH THE TPXO FREE SURFACE
-!|                |   | WILL BE ADDED TO PRODUCE WATER DEPTH
-!|  HMIN_VIT_IC   |-->| MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES
-!|                |   | INITIAL CONDITIONS
-!|  ICALHW        |<->| NUMBER THAT MAY BE CHOSEN BY THE USER
-!|                |   | TO CALIBRATE HIGH WATER OR AUTOMATICALLY CHOSEN
-!|                |   | IN CASE OF THE MODELLING OF A SCHEMATIC TIDE
-!|  INTMICON      |-->| IF YES, INFERENCE OF MINOR CONSTITUENTS
-!|  I_ORIG        |-->| OFFSET ON X COORDINATES
-!|  J_ORIG        |-->| OFFSET ON Y COORDINATES
-!|  KENT          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!|  KENTU         |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
-!|  LAMBD0        |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
-!|  LIHBOR        |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!|                |-->| (KENT IS HERE OF INTEREST)
-!|  LIUBOR        |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY
-!|  MARDAT        |<->| DATE (YEAR, MONTH,DAY)
-!|  MARTIM        |-->| TIME (HOUR, MINUTE,SECOND)
-!|  MSL           |-->| COEFFICIENT TO CALIBRATE SEA LEVEL KEYWORD
-!|  NBOR          |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!|  NPOIN         |-->| NUMBER OF 2D NODES IN THE MESH
-!|  NPTFR         |-->| NUMBER OF BOUNDARY POINTS
-!|  NUMZONE       |-->| NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
-!|  PATMOS        |-->| ATMOSPHERIC PRESSURE IN PA
-!|  PHI0          |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
-!|  PRESSBC       |-->| LOGICAL TO ADD ATMOSPHERIC PRESSURE ON BOUNDARY OR NOT
-!|  ROEAU         |-->| WATER DENSITY
-!|  T2DBB1        |-->| ADDRESS OF DATA BASE 1 IN T2D_FILES
-!|  T2DBB2        |-->| ADDRESS OF DATA BASE 2 IN T2D_FILES
-!|  T2DL93        |-->| ADDRESS OF GRID CONVERSION FOR LAMBERT 93
-!|                |   | IN T2D_FILES
-!|  T2D_FILES     |-->| ARRAY OF FILES
-!|  TIDALTYPE     |-->| TYPE OF TIDE TO MODEL
-!|  U             |<--| 2D DEPTH-AVERAGED VELOCITY COMPONENT U
-!|  V             |<--| 2D DEPTH-AVERAGED VELOCITY COMPONENT V
-!|  VITINI_TPXO   |-->| IF YES, INITIAL VELOCITIES ARE COMPUTED FROM OSU
-!|                |   | TIDAL SOLUTIONS, E.G. TPXO. OTHERWISE = 0.
-!|  VIT_IN_T2DBB2 |-->| IF YES, VELOCITIES ARE GIVEN IN TIDAL DATA BASE 2
-!|                |   | NOT CIRCULATIONS
-!|  X             |-->| COORDINATES X OF THE NODES OF THE MESH
-!|  Y             |-->| COORDINATES Y OF THE NODES OF THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_PARALLEL, ONLY : P_MIN,P_MAX
@@ -3273,10 +2900,59 @@
 !
       END SUBROUTINE CONDI_TPXO
 
-!                   *************************
-                    SUBROUTINE BORD_TIDE_TPXO
-!                   *************************
-!
+!> @brief MODIFIES THE BOUNDARY CONDITIONS ARRAYS FOR TIDES
+!!        WHEN THEY VARY IN TIME.
+!!        BASED ON TPXO (FROM HRW)
+!!
+!! @param[in]     ZF              BOTTOM TOPOGRAPHY
+!! @param[in]     NBOR            GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     LIHBOR          TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in]     LIUBOR          TYPE OF BOUNDARY CONDITIONS ON VELOCITY
+!! @param[in]     NPOIN           NUMBER OF POINTS
+!! @param[in]     NPTFR           NUMBER OF BOUNDARY POINTS
+!! @param[in]     TEMPS           TIME IN SECONDS
+!! @param[in]     NUMLIQ          LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
+!! @param[in]     KENT            CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!! @param[in]     KENTU           CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
+!! @param[in]     TIDALTYPE       TYPE OF TIDE TO MODEL
+!! @param[in]     CTIDE           COEFFICIENT TO CALIBRATE THE TIDAL RANGE
+!! @param[in]     MSL             COEFFICIENT TO CALIBRATE THE SEA LEVEL
+!! @param[in]     CTIDEV          COEFFICIENT TO CALIBRATE THE VELOCITIES
+!! @param[in]     BOUNDARY_COLOUR AN INTEGER LINKED TO BOUNDARY POINTS
+!!                                BY DEFAULT THE LAST LINE OF BOUNDARY CONDITIONS
+!!                                FILE, HENCE THE GLOBAL BOUNDARY NUMBER, BUT CAN
+!!                                BE CHANGED BY USER.
+!! @param[in,out] HBTIDE          WATER DEPTH ON TIDAL BOUNDARY CONDITIONS
+!! @param[in,out] UBTIDE          VELOCITY ON TIDAL BOUNDARY CONDITIONS
+!! @param[in,out] VBTIDE          VELOCITY ON TIDAL BOUNDARY CONDITIONS
+!! @param[in,out] ICALHW          NUMBER THAT MAY BE CHOSEN BY THE USER
+!!                                TO CALIBRATE HIGH WATER OR AUTOMATICALLY CHOSEN
+!!                                IN CASE OF THE MODELLING OF A SCHEMATIC TIDE
+!! @param[in]     MARDAT          DATE (YEAR,MONTH,DAY)
+!! @param[in]     MARTIM          TIME (HOUR,MINUTE,SECOND)
+!! @param[in]     T2D_FILES       ARRAY OF FILES
+!! @param[in]     T2DBB1          ADDRESS OF DATA BASE 1 IN T2D_FILES
+!! @param[in]     T2DBB2          ADDRESS OF DATA BASE 2 IN T2D_FILES
+!! @param[in]     X               COORDINATES X OF THE NODES OF THE MESH
+!! @param[in]     Y               COORDINATES Y OF THE NODES OF THE MESH
+!! @param[in]     GEOSYST         TYPE OF GEOGRAPHIC SYSTEM (WGS84 LONG/LAT, UTM OR LAMBERT)
+!! @param[in]     NUMZONE         NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
+!! @param[in]     T2DL93          ADDRESS OF GRID CONVERSION FOR LAMBERT 93
+!!                                IN T2D_FILES
+!! @param[in]     LAMBD0          LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!! @param[in]     PHI0            LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!! @param[in]     I_ORIG          OFFSET ON X COORDINATES
+!! @param[in]     J_ORIG          OFFSET ON Y COORDINATES
+!! @param[in,out] INTMICON        IF YES, INFERENCE OF MINOR CONSTITUENTS
+!! @param[in]     HMIN_VIT_BC     MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES
+!!                                BOUNDARY CONDITIONS
+!! @param[in]     VIT_IN_T2DBB2   IF YES, VELOCITIES ARE GIVEN IN TIDAL DATA BASE 2
+!!                                NOT CIRCULATIONS
+!! @param[in]     PRESSBC         LOGICAL TO ADD ATMOSPHERIC PRESSURE ON BOUNDARY OR NOT
+!! @param[in]     PATMOS          ATMOSPHERIC PRESSURE IN PA
+!! @param[in]     GRAV            GRAVITY ACCELERATION
+!! @param[in]     ROEAU           WATER DENSITY
+      SUBROUTINE BORD_TIDE_TPXO
      &(ZF,NBOR,LIHBOR,LIUBOR,NPOIN,NPTFR,TEMPS,
      & NUMLIQ,KENT,KENTU,TIDALTYPE,CTIDE,MSL,CTIDEV,
      & BOUNDARY_COLOUR,HBTIDE,UBTIDE,VBTIDE,
@@ -3284,88 +2960,6 @@
      & T2D_FILES,T2DBB1,T2DBB2,X,Y,GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,
      & I_ORIG,J_ORIG,INTMICON,HMIN_VIT_BC,VIT_IN_T2DBB2,
      & PRESSBC,PATMOS,GRAV,ROEAU)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    MODIFIES THE BOUNDARY CONDITIONS ARRAYS FOR TIDES
-!+                WHEN THEY VARY IN TIME.
-!+        BASED ON TPXO (FROM HRW)
-!+
-!
-!history  M.S.TURNBULL (HRW), N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        06/12/2011
-!+        V6P2
-!+        Addition of the TPXO tidal model by calling CONDI_TPXO
-!+        (the TPXO model being coded in DECLARATIONS_TPXO)
-!
-!history  C-T PHAM (LNHE)
-!+        07/05/2012
-!+        V6P2
-!+
-!
-!history  C.-T. PHAM (LNHE)
-!+        19/03/2015
-!+        V7P1
-!+        Schematic tides
-!
-!history  S.E.BOURBAN (HRW)
-!+        26/01/2016
-!+        V7P2
-!+        Replacement of COMPLEX numbers by their imaginary and real parts
-!+        (to be compatible with algorithmic differentiation tools)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BOUNDARY_COLOUR|-->| AN INTEGER LINKED TO BOUNDARY POINTS
-!|                |   | BY DEFAULT THE LAST LINE OF BOUNDARY CONDITIONS
-!|                |   | FILE, HENCE THE GLOBAL BOUNDARY NUMBER, BUT CAN
-!|                |   | BE CHANGED BY USER.
-!| CTIDE          |-->| COEFFICIENT TO CALIBRATE THE TIDAL RANGE
-!| CTIDEV         |-->| COEFFICIENT TO CALIBRATE THE VELOCITIES
-!| GEOSYST        |-->| TYPE OF GEOGRAPHIC SYSTEM (WGS84 LONG/LAT, UTM OR LAMBERT)
-!| GRAV           |-->| GRAVITY ACCELERATION
-!| HBTIDE         |<->| WATER DEPTH ON TIDAL BOUNDARY CONDITIONS
-!| HMIN_VIT_BC    |-->| MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES
-!|                |   | BOUNDARY CONDITIONS
-!| ICALHW         |<->| NUMBER THAT MAY BE CHOSEN BY THE USER
-!|                |   | TO CALIBRATE HIGH WATER OR AUTOMATICALLY CHOSEN
-!|                |   | IN CASE OF THE MODELLING OF A SCHEMATIC TIDE
-!| INTMICON       |-->| IF YES, INFERENCE OF MINOR CONSTITUENTS
-!| I_ORIG         |-->| OFFSET ON X COORDINATES
-!| J_ORIG         |-->| OFFSET ON Y COORDINATES
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
-!| LAMBD0         |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY
-!| MARDAT         |-->| DATE (YEAR,MONTH,DAY)
-!| MARTIM         |-->| TIME (HOUR,MINUTE,SECOND)
-!| MSL            |---| COEFFICIENT TO CALIBRATE THE SEA LEVEL
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
-!| NUMZONE        |-->| NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
-!| PATMOS         |-->| ATMOSPHERIC PRESSURE IN PA
-!| PHI0           |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
-!| PRESSBC        |-->| LOGICAL TO ADD ATMOSPHERIC PRESSURE ON BOUNDARY OR NOT
-!| ROEAU          |-->| WATER DENSITY
-!| T2DBB1         |-->| ADDRESS OF DATA BASE 1 IN T2D_FILES
-!| T2DBB2         |-->| ADDRESS OF DATA BASE 2 IN T2D_FILES
-!| T2DL93         |-->| ADDRESS OF GRID CONVERSION FOR LAMBERT 93
-!|                |   | IN T2D_FILES
-!| T2D_FILES      |-->| ARRAY OF FILES
-!| TEMPS          |-->| TIME IN SECONDS
-!| TIDALTYPE      |-->| TYPE OF TIDE TO MODEL
-!| UBTIDE         |<->| VELOCITY ON TIDAL BOUNDARY CONDITIONS
-!| VBTIDE         |<->| VELOCITY ON TIDAL BOUNDARY CONDITIONS
-!| VIT_IN_T2DBB2  |-->| IF YES, VELOCITIES ARE GIVEN IN TIDAL DATA BASE 2
-!|                |   | NOT CIRCULATIONS
-!| X              |-->| COORDINATES X OF THE NODES OF THE MESH
-!| Y              |-->| COORDINATES Y OF THE NODES OF THE MESH
-!| ZF             |-->| BOTTOM TOPOGRAPHY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
@@ -3480,19 +3074,6 @@
 !-----------------------------------------------------------------------
 !
 !     ALLBORD_TPXO REPLACED HERE
-!
-!brief    Prepare a level boundary filter to store the TPXO constituents
-!+        at the boundary. In particular,
-!+        count NPTFRL and ALLOCATE and set the filter TPXO_NFR
-!
-!note     Passing MESH, LIHBOR and LIUBOR as arguments allows
-!+        this SUBROUTINE to be called from TELEMAC-2D or TELEMAC-3D
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        06/12/2011
-!+        V6P2
-!+        Implementation and generalised for interfacing with
-!+        TELEMAC-2D AND 3D
 !
 !     PREPARE STORAGE ON LEVEL BOUNDARIES
 !     NPTFRL: NUMBERS OF BOUNDARY POINTS WHERE TIDE IS PRESCRIBED
@@ -4231,58 +3812,35 @@
       RETURN
       END SUBROUTINE BORD_TIDE_TPXO
 
-!                   **********************
-                    SUBROUTINE CD2MSL_TPXO
-!                   **********************
-!
+!> @brief Prepare a level boundary filter to store the TPXO constituents
+!!        at the boundary.
+!!
+!! @note Passing NPOIN, X, Y and H as arguments allows
+!!       this SUBROUTINE to be called from TELEMAC-2D or TELEMAC-3D
+!!
+!! @warning (-ZF) should be stored in H as you enter this subroutine
+!!
+!! @param[in]     NPOIN     NUMBER OF 2D NODES IN THE MESH
+!! @param[in]     X         COORDINATES X OF THE NODES OF THE MESH
+!! @param[in]     Y         COORDINATES Y OF THE NODES OF THE MESH
+!! @param[in,out] H         COMES IN AS -ZF, TO WHICH THE TPXO FREE SURFACE
+!!                          WILL BE ADDED TO PRODUCE WATER DEPTH
+!! @param[in]     GEOSYST   TYPE OF GEOGRAPHIC SYSTEM (WGS84 LONG/LAT, UTM OR LAMBERT)
+!! @param[in]     NUMZONE   NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
+!! @param[in]     T2DL93    ADDRESS OF GRID CONVERSION FOR LAMBERT 93
+!!                          IN T2D_FILES
+!! @param[in]     LAMBD0    LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!! @param[in]     PHI0      LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!! @param[in]     T2D_FILES ARRAY OF FILES
+!! @param[in]     T2DBB1    ADDRESS OF DATA BASE 1 IN T2D_FILES
+!! @param[in]     CAMPLIF   COEFFICIENT TO CALIBRATE THE AMPLITUDE OF
+!!                          HALF TIDAL RANGE
+!! @param[in]     MSL       COEFFICIENT TO CALIBRATE SEA LEVEL KEYWORD
+!! @param[in]     I_ORIG    OFFSET ON X COORDINATES
+!! @param[in]     J_ORIG    OFFSET ON Y COORDINATES
+      SUBROUTINE CD2MSL_TPXO
      &(NPOIN,X,Y,H,GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,T2D_FILES,T2DBB1,
      & CAMPLIF,MSL,I_ORIG,J_ORIG)
-!
-!***********************************************************************
-! TELEMAC2D   V8P2
-!***********************************************************************
-!
-!brief    Prepare a level boundary filter to store the TPXO constituents
-!+        at the boundary.
-!
-!note     Passing NPOIN, X, Y and H as arguments allows
-!+        this SUBROUTINE to be called from TELEMAC-2D or TELEMAC-3D
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        06/12/2011
-!+        V6P2
-!+        Implementation and generalised for interfacing with
-!+        TELEMAC-2D AND 3D
-!
-!history  S.E.BOURBAN (HRW)
-!+        26/01/2016
-!+        V7P2
-!+        Replacement of COMPLEX numbers by their imaginary and real parts
-!+        (to be compatible with algorithmic differentiation tools)
-!
-!warning  (-ZF) should be stored in H as you enter this subroutine
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  CAMPLIF       |-->| COEFFICIENT TO CALIBRATE THE AMPLITUDE OF
-!|                |   | HALF TIDAL RANGE
-!|  GEOSYST       |-->| TYPE OF GEOGRAPHIC SYSTEM (WGS84 LONG/LAT, UTM OR LAMBERT)
-!|  H             |<->| COMES IN AS -ZF, TO WHICH THE TPXO FREE SURFACE
-!|                |   | WILL BE ADDED TO PRODUCE WATER DEPTH
-!|  I_ORIG        |-->| OFFSET ON X COORDINATES
-!|  J_ORIG        |-->| OFFSET ON Y COORDINATES
-!|  LAMBD0        |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
-!|  MSL           |-->| COEFFICIENT TO CALIBRATE SEA LEVEL KEYWORD
-!|  NPOIN         |-->| NUMBER OF 2D NODES IN THE MESH
-!|  NUMZONE       |-->| NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
-!|  PHI0          |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
-!|  T2DBB1        |-->| ADDRESS OF DATA BASE 1 IN T2D_FILES
-!|  T2DL93        |-->| ADDRESS OF GRID CONVERSION FOR LAMBERT 93
-!|                |   | IN T2D_FILES
-!|  T2D_FILES     |-->| ARRAY OF FILES
-!|  U             |<--| 2D DEPTH-AVERAGED VELOCITY COMPONENT U
-!|  X             |-->| COORDINATES X OF THE NODES OF THE MESH
-!|  Y             |-->| COORDINATES Y OF THE NODES OF THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !
@@ -4554,18 +4112,9 @@
 !-----------------------------------------------------------------------
 !
       END SUBROUTINE CD2MSL_TPXO
-!                   ***********************
-                    SUBROUTINE DEALLOC_TPXO
-!                   ***********************
 !
-!***********************************************************************
-! TELEMAC2D   V6P2                                   16/01/2012
-!***********************************************************************
-!
-!brief DEALLOCATE TPXO ARRAYS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief DEALLOCATE TPXO ARRAYS
+      SUBROUTINE DEALLOC_TPXO
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

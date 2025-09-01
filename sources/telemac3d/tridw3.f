@@ -1,94 +1,63 @@
-!                   *****************
-                    SUBROUTINE TRIDW3
-!                   *****************
-!
+!> @brief CORRECTS FLUXES AND COMPUTES AN AVERAGED VALUE OF
+!!        H * WSTAR IN A WAY COMPATIBLE WITH THE PSI SCHEME.
+!!        See release notes on Telemac version 6.1, chapter 2.
+!!
+!! @param[in,out] WSCONV   COMPOSANTE WSTAR DE LA VITESSE A N+1
+!! @param[in,out] FLUVER   WORK ARRAY, VERTICAL FLUXES
+!! @param[in,out] SUMFLU   WORK ARRAY, A SUM OF FLUXES
+!! @param[in,out] ERROR    WORK ARRAY
+!! @param[in,out] PRESSURE WORK ARRAY, PRESSURE
+!! @param[in,out] COR_INT  WORK ARRAY, CORRECTION OF FLUINT
+!! @param[in,out] COR_VER
+!! @param[in]     VOLU     VOLUMES (INTEGRAL OF BASES) AT NEW TIME STEP
+!! @param[in]     VOLUN    VOLUMES (INTEGRAL OF BASES) AT OLD TIME STEP
+!! @param[in]     U        VELOCITY U
+!! @param[in,out] UCONV    ADVECTION VELOCITY ALONG X
+!! @param[in]     VCONV    ADVECTION VELOCITY ALONG Y
+!! @param[in]     WCONV    ADVECTION VELOCITY ALONG Z
+!! @param[in]     DT       TIME STEP IN S
+!! @param[in]     NPOIN3   NUMBER OF POINTS IN 3D
+!! @param[in]     SIGMAG   IF YES, GENERALISED SIGMA TRANSFORMATION
+!! @param[in]     OPTBAN   OPTION FOR THE TREATMENT OF TIDAL FLATS
+!! @param[in,out] MESH3D   3D MESH STRUCTURE
+!! @param[in,out] MTRA1    WORK MATRIX
+!! @param[in]     MASKEL   MASKING OF ELEMENTS
+!!                         =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     NPOIN2   NUMBER OF POINTS IN 2D
+!! @param[in,out] T2_01    2D WORK ARRAY
+!! @param[in]     NPLAN    NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     FLUEXT   EXTERNAL FLUXES
+!! @param[in]     NSCE     NUMBER OF SOURCES
+!! @param[in]     SOURCES  FLUXES OF SOURCES
+!! @param[in]     RAIN     IF YES ,THERE IS RAIN OR EVAPORATION
+!! @param[in]     PLUIE    VALUE OF RAIN OR EVAPORATION IN M/S
+!! @param[in,out] FLUINT   INTERNAL FLUXES
+!! @param[in]     NETAGE   NPLAN-1
+!! @param[in]     UNSV2D   INVERSE OF INTEGRALS OF 2D TEST FUNCTIONS
+!! @param[in]     SVIDE    VOID BIEF_OBJ STRUCTURE
+!! @param[in]     NELEM2   NUMBER OF ELEMENTS IN 2D
+!! @param[in]     MSK      IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     N_ADV    NUMBER OF FUNCTIONS TO ADVECT FOR EVERY SCHEME
+!! @param[in]     VOLU2D   INTEGRAL OF 2D TEST FUNCTIONS
+!! @param[in]     INFOGR   IF YES, PRINTS ON LISTING RESULTS OF SOLVERS
+!! @param[in]     DSSUDT   DERIVATIVE IN TIME OF FREE SURFACE
+!! @param[in]     IELM3    TYPE OF ELEMENT IN 3D
+!! @param[in]     DM1      THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
+!!                         IS DM1*GRAD(ZCONV).
+!! @param[in]     GRAZCO   THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
+!!                         IS DM1*GRAD(ZCONV). GRAZCO IS GRAD(ZCONV)
+!! @param[in,out] MESH2D   2D MESH STRUCTURE
+!! @param[in,out] SEM3D    RIGHT-HAND SIDE OF 3D SYSTEM
+!! @param[in]     NELEM3   NUMBER OF ELEMENTS IN 3D
+!! @param[in]     GRADZF   GRADIENT OF BOTTOM
+!! @param[in]     OPTSOU
+      SUBROUTINE TRIDW3
      &(WSCONV,FLUVER,SUMFLU,ERROR,PRESSURE,COR_INT,COR_VER,
      & VOLU,VOLUN,U,UCONV,VCONV,WCONV,DT,NPOIN3,
      & SIGMAG,OPTBAN,MESH3D,MTRA1,MASKEL,NPOIN2,T2_01,NPLAN,
      & FLUEXT,NSCE,SOURCES,RAIN,PLUIE,FLUINT,NETAGE,UNSV2D,SVIDE,
      & NELEM2,MSK,N_ADV,VOLU2D,INFOGR,DSSUDT,IELM3,DM1,
      & GRAZCO,MESH2D,SEM3D,NELEM3,GRADZF,OPTSOU)
-!
-!***********************************************************************
-! TELEMAC3D   V7P2
-!***********************************************************************
-!
-!brief    CORRECTS FLUXES AND COMPUTES AN AVERAGED VALUE OF
-!+        H * WSTAR IN A WAY COMPATIBLE WITH THE PSI SCHEME.
-!+        See release notes on Telemac version 6.1, chapter 2.
-!
-!history  J-M HERVOUET (LNHE)
-!+        27/03/2012
-!+        V6P2
-!+   First version.
-!
-!history  A. JOLY (EDF LAB, LNHE)
-!+        27/08/2015
-!+        V7P1
-!+   Imposed flowrates on the bed.
-!
-!history  A. LEROY (EDF LAB, LNHE)
-!+        28/08/2015
-!+        V7P1
-!+   Add the option OPTSOU to treat sources as a dirac (OPTSOU=2) or
-!+   not (OPTSOU=1).
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        20/06/2016
-!+        V7P2
-!+   OPTSOU added at the end of the call to RHS_PRESSURE. Missing
-!+   USE INTERFACE_TELEMAC3D added (reason why this bug was overlooked).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COR_EXT        |<->| WORK ARRAY, CORRECTION OF FLUEXT
-!| COR_INT        |<->| WORK ARRAY, CORRECTION OF FLUINT
-!| DM1            |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
-!|                |   | IS DM1*GRAD(ZCONV).
-!| DSSUDT         |-->| DERIVATIVE IN TIME OF FREE SURFACE
-!| DT             |-->| TIME STEP IN S
-!| ERROR          |<->| WORK ARRAY
-!| FLUINT         |-->| INTERNAL FLUXES
-!| FLUEXT         |-->| EXTERNAL FLUXES
-!| FLUVER         |<->| WORK ARRAY, VERTICAL FLUXES
-!| GRADZF         |-->| GRADIENT OF BOTTOM
-!| GRAZCO         |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
-!|                |   | IS DM1*GRAD(ZCONV). GRAZCO IS GRAD(ZCONV)
-!| IELM3          |-->| TYPE OF ELEMENT IN 3D
-!| INFOGR         |-->| IF YES, PRINTS ON LISTING RESULTS OF SOLVERS
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH2D         |-->| 2D MESH STRUCTURE
-!| MESH3D         |-->| 3D MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| MTRA1          |<->| WORK MATRIX
-!| N_ADV          |-->| NUMBER OF FUNCTIONS TO ADVECT FOR EVERY SCHEME
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
-!| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
-!| NETAGE         |-->| NPLAN-1
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPOIN3         |-->| NUMBER OF POINTS IN 3D
-!| NSCE           |-->| NUMBER OF SOURCES
-!| OPTBAN         |-->| OPTION FOR THE TREATMENT OF TIDAL FLATS
-!| PLUIE          |-->| VALUE OF RAIN OR EVAPORATION IN M/S
-!| PRESSURE       |<->| WORK ARRAY, PRESSURE
-!| RAIN           |-->| IF YES ,THERE IS RAIN OR EVAPORATION
-!| SEM3D          |-->| RIGHT-HAND SIDE OF 3D SYSTEM
-!| SIGMAG         |-->| IF YES, GENERALISED SIGMA TRANSFORMATION
-!| SOURCES        |-->| FLUXES OF SOURCES
-!| SUMFLU         |<->| WORK ARRAY, A SUM OF FLUXES
-!| SVIDE          |-->| VOID BIEF_OBJ STRUCTURE
-!| T2_01          |<->| 2D WORK ARRAY
-!| U              |-->| VELOCITY U
-!| UCONV          |-->| ADVECTION VELOCITY ALONG X
-!| UNSV2D         |-->| INVERSE OF INTEGRALS OF 2D TEST FUNCTIONS
-!| VCONV          |-->| ADVECTION VELOCITY ALONG Y
-!| WCONV          |-->| ADVECTION VELOCITY ALONG Z
-!| VOLU           |-->| VOLUMES (INTEGRAL OF BASES) AT NEW TIME STEP
-!| VOLUN          |-->| VOLUMES (INTEGRAL OF BASES) AT OLD TIME STEP
-!| VOLU2D         |-->| INTEGRAL OF 2D TEST FUNCTIONS
-!| WSCONV         |<--| COMPOSANTE WSTAR DE LA VITESSE A N+1
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

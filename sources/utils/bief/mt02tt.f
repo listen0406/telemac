@@ -1,78 +1,36 @@
-!                   *****************
-                    SUBROUTINE MT02TT
-!                   *****************
-!
+!> @brief COMPUTES THE DIFFUSION MATRIX FOR TETRAHEDRONS.
+!!        THE FUNCTION DIFFUSION COEFFICIENT IS HERE A P1
+!!        DIAGONAL TENSOR.
+!!
+!! @verbatim
+!!     STORAGE CONVENTION FOR EXTRA-DIAGONAL TERMS:
+!!     XM(IELEM, 1)  ---->  M(1,2) = M(2,1)
+!!     XM(IELEM, 2)  ---->  M(1,3) = M(3,1)
+!!     XM(IELEM, 3)  ---->  M(1,4) = M(4,1)
+!!     XM(IELEM, 4)  ---->  M(2,3) = M(3,2)
+!!     XM(IELEM, 5)  ---->  M(2,4) = M(4,2)
+!!     XM(IELEM, 6)  ---->  M(3,4) = M(4,3)
+!! @endverbatim
+!!
+!! @param[in,out] T      WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
+!! @param[in,out] XM     OFF-DIAGONAL TERMS
+!! @param[in]     XMUL   COEFFICIENT FOR MULTIPLICATION
+!! @param[in]     SF     STRUCTURE OF FUNCTIONS F
+!! @param[in]     SG     STRUCTURE OF FUNCTIONS G
+!! @param[in]     SH     STRUCTURE OF FUNCTIONS H
+!! @param[in]     F      FUNCTION USED IN THE FORMULA
+!! @param[in]     G      FUNCTION USED IN THE FORMULA
+!! @param[in]     H      FUNCTION USED IN THE FORMULA
+!! @param[in]     X      ABSCISSAE OF POINTS
+!! @param[in]     Y      ORDINATES OF POINTS
+!! @param[in]     Z      ELEVATIONS OF POINTS
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN UNDERLYING 2D MESH
+!!                       (CASE OF ELEMENT 51, PRISMS CUT INTO TETRAHEDRA)
+      SUBROUTINE MT02TT
      &(T,XM,XMUL,SF,SG,SH,F,G,H,X,Y,Z,IKLE,NELEM,NELMAX,NPOIN2)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE DIFFUSION MATRIX FOR TETRAHEDRONS.
-!+
-!+            THE FUNCTION DIFFUSION COEFFICIENT IS HERE A P1
-!+                DIAGONAL TENSOR.
-!
-!code
-!+     STORAGE CONVENTION FOR EXTRA-DIAGONAL TERMS:
-!+
-!+     XM(IELEM, 1)  ---->  M(1,2) = M(2,1)
-!+     XM(IELEM, 2)  ---->  M(1,3) = M(3,1)
-!+     XM(IELEM, 3)  ---->  M(1,4) = M(4,1)
-!+     XM(IELEM, 4)  ---->  M(2,3) = M(3,2)
-!+     XM(IELEM, 5)  ---->  M(2,4) = M(4,2)
-!+     XM(IELEM, 6)  ---->  M(3,4) = M(4,3)
-!
-!history  J-M HERVOUET (LNH)    ; F  LEPEINTRE (LNH)
-!+        28/11/94
-!+        V5P3
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        09/12/2011
-!+        V6P2
-!+   Element 51 now treated separately.
-!
-!history  U.H. Merkel
-!+        18/07/2012
-!+        V6P2
-!+    Replaced EPSILON with CHOUIA due to nag compiler problems
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE FORMULA
-!| FORMUL         |-->| FORMULA DESCRIBING THE RESULTING MATRIX
-!| G              |-->| FUNCTION USED IN THE FORMULA
-!| H              |-->| FUNCTION USED IN THE FORMULA
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| INCHYD         |-->| IF YES, TREATS HYDROSTATIC INCONSISTENCIES
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPLAN          |-->| NUMBER OF PLANES IN THE MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN UNDERLYING 2D MESH
-!|                |   | (CASE OF ELEMENT 51, PRISMS CUT INTO TETRAHEDRA)
-!| SF             |-->| STRUCTURE OF FUNCTIONS F
-!| SG             |-->| STRUCTURE OF FUNCTIONS G
-!| SH             |-->| STRUCTURE OF FUNCTIONS H
-!| SURFAC         |-->| AREA OF 2D ELEMENTS
-!| T              |<->| WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
-!| X              |-->| ABSCISSAE OF POINTS
-!| Y              |-->| ORDINATES OF POINTS
-!| Z              |-->| ELEVATIONS OF POINTS
-!| XM             |<->| OFF-DIAGONAL TERMS
-!| XMUL           |-->| COEFFICIENT FOR MULTIPLICATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MT02TT => MT02TT
 !

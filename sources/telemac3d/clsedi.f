@@ -1,7 +1,60 @@
-!                   *****************
-                    SUBROUTINE CLSEDI
-!                   *****************
-!
+!> @brief EXPRESSES THE BOUNDARY CONDITIONS FOR THE SEDIMENT,
+!!        AT THE BOTTOM AND SURFACE (FOR COHESIVE SEDIMENT OR NOT).
+!!
+!! @param[in,out] ATABOF       FOR BOUNDARY CONDITION (BOTTOM)
+!! @param[in,out] BTABOF       FOR BOUNDARY CONDITION (BOTTOM)
+!! @param[in]     WC           SETTLING VELOCITY OF MUD
+!! @param[in]     Z            THIRD NODE COORDINATE
+!! @param[in]     HN           WATER DEPTH AT TIME N
+!! @param[in]     DELTAR       DELTA RHO / RHO0 = (RHO-RHO0)/RHO0
+!! @param[in,out] TOB          BED SHEAR STRESS (TOTAL FRICTION)
+!! @param[in,out] DENSI        WATER DENSITY
+!! @param[in,out] S3D_EPAI     THICKNESS OF BOTTOM LAYERS IN
+!!                             MATERIAL COORDINATES (S3D_EPAI=DZ/(1+S3D_IVIDE))
+!! @param[in]     S3D_CFDEP    MUD DEPOSITION CONCENTRATION (G/L)
+!! @param[in]     S3D_CONC     MUD CONCENTRATION FOR EACH LAYER
+!! @param[in,out] S3D_HDEP     THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
+!! @param[in,out] S3D_FLUER    EROSION FLUX FOR POINTS IN 2D
+!! @param[in,out] S3D_FLUDPT   IMPLICIT DEPOSITION FLUX
+!! @param[in,out] LITABF       FOR BOUNDARY CONDITION BOTTOM
+!! @param[in]     KLOG         CONVENTION FOR LOGARITHMIC WALL
+!! @param[in]     NPOIN3       NUMBER OF POINTS IN 3D
+!! @param[in]     NPOIN2       NUMBER OF POINTS IN 2D
+!! @param[in]     NPLAN        NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     S3D_NCOUCH   NUMBER OF LAYERS FOR THE COHESIVE MULTILAYER MODEL
+!! @param[in]     DT           HYDRODYNAMICS TIME STEP
+!! @param[in]     RHO0         WATER DENSITY (REFERENCE)
+!! @param[in]     S3D_RHOS     MASSE VOLUMIQUE DU SEDIMENT
+!! @param[in]     S3D_TOCD     CRITICAL DEPOSITION SHEAR STRESS
+!! @param[in]     S3D_MPART    EROSION COEFFICIENT (PARTHENIADES'S LAW)
+!! @param[in]     S3D_TOCE     CRITICAL EROSION SHEAR STRESS
+!! @param[in,out] UETCAR       SQUARE OF THE FRICTION VELOCITY
+!! @param[in]     GRAV         ACCELERATION OF GRAVITY
+!! @param[in]     S3D_SEDCO    LOGICAL, SEDIMENT COHESIVE OR NOT
+!! @param[in]     S3D_DMOY     DIAMETRE MOYEN DES GRAINS
+!! @param[in,out] S3D_CREF     EQUILIBRIUM NEAR-BED CONCENTRATION
+!! @param[in,out] ZREF         VERTICAL COORDINATE OF THE HARD BOTTOM
+!! @param[in]     CF           QUADRATIC FRICTION COEFFICIENT
+!! @param[in]     S3D_AC       CRITICAL SHIELDS PARAMETER
+!! @param[in]     S3D_KSPRATIO RELATION BETWEEN SKIN BED ROUGHNESS AND SEDIMENT
+!!                             DIAMETER
+!! @param[in]     S3D_ICR      FLAG FOR THE SKIN FRICTION OPTION
+!! @param[in]     S3D_ICQ      FLAG FOR THE REFERENCE CONCENTRATION FORMULA
+!! @param[in,out] RUGOF        FRICTION COEFFICIENT
+!! @param[in]     S3D_SETDEP   SETTLING SCHEME (0 or 1)
+!! @param[in]     HMIN         THRESHOLD FOR EROSION FLUXES ON TIDAL FLATS
+!! @param[in]     S3D_WCS      SETTLING VELOCITY OF SAND
+!! @param[in]     S3D_EPAICO   THICKNESS OF COHESIVE SUB-LAYER
+!! @param[in]     S3D_EPAINCO  THICKNESS OF NON-COHESIVE SUB-LAYER
+!! @param[in]     S3D_MIXTE    LOGICAL, MIXED SEDIMENTS OR NOT
+!! @param[in]     S3D_SEDNCO   LOGICAL, SEDIMENT NON-COHESIVE OR NOT
+!! @param[in,out] S3D_FLUDPTC  IMPLICIT DEPOSITION FLUX FOR COHESIVE SEDIMENT
+!! @param[in,out] S3D_FLUDPTNC IMPLICIT DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT
+!! @param[in,out] S3D_FLUERC   EROSION FLUX FOR COHESIVE SEDIMENT IN 2D
+!! @param[in,out] S3D_FLUERNC  EROSION FLUX FOR NON-COHESIVE SEDIMENT IN 2D
+!! @param[in]     NTRAC        NUMBER OF TRACERS
+!! @param[in]     ITRAC        INDEX OF THE ACTIVE TRACER
+      SUBROUTINE CLSEDI
      &( ATABOF , BTABOF  ,
      &  WC     ,
      &  Z      , HN      , DELTAR ,
@@ -15,106 +68,6 @@
      &  S3D_SETDEP, HMIN    , S3D_WCS, S3D_EPAICO, S3D_EPAINCO,
      &  S3D_MIXTE, S3D_SEDNCO, S3D_FLUDPTC, S3D_FLUDPTNC, S3D_FLUERC,
      &  S3D_FLUERNC, NTRAC   , ITRAC)
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    EXPRESSES THE BOUNDARY CONDITIONS FOR THE SEDIMENT,
-!+                AT THE BOTTOM AND SURFACE (FOR COHESIVE SEDIMENT OR NOT).
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  CAMILLE LEQUETTE
-!+        **/06/03
-!+
-!+
-!
-!history  C LE NORMANT (LNH)
-!+        12/09/07
-!+        V5P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   New developments in sediment merged on 25/02/2014.
-!
-!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
-!+        13/10/2014
-!+        V7P0
-!+   New developments in sediment for mixed sediment transport
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ATABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM)
-!| BTABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM)
-!| CF             |-->| QUADRATIC FRICTION COEFFICIENT
-!| DELTAR         |-->| DELTA RHO / RHO0 = (RHO-RHO0)/RHO0
-!| DENSI          |<->| WATER DENSITY
-!| DT             |-->| HYDRODYNAMICS TIME STEP
-!| GRAV           |-->| ACCELERATION OF GRAVITY
-!| HMIN           |-->| THRESHOLD FOR EROSION FLUXES ON TIDAL FLATS
-!| HN             |-->| WATER DEPTH AT TIME N
-!| ITRAC          |-->| INDEX OF THE ACTIVE TRACER
-!| KLOG           |-->| CONVENTION FOR LOGARITHMIC WALL
-!| LITABF         |<->| FOR BOUNDARY CONDITION BOTTOM
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPOIN3         |-->| NUMBER OF POINTS IN 3D
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| RHO0           |-->| WATER DENSITY (REFERENCE)
-!| RUGOF          |-->| FRICTION COEFFICIENT
-!| S3D_AC         |-->| CRITICAL SHIELDS PARAMETER
-!| S3D_CFDEP      |-->| MUD DEPOSITION CONCENTRATION (G/L)
-!| S3D_CONC       |-->| MUD CONCENTRATION FOR EACH LAYER
-!| S3D_DMOY       |-->| DIAMETRE MOYEN DES GRAINS
-!| S3D_CREF       |<->| EQUILIBRIUM NEAR-BED CONCENTRATION
-!| S3D_EPAI       |<->| THICKNESS OF BOTTOM LAYERS IN
-!|                |   | MATERIAL COORDINATES (S3D_EPAI=DZ/(1+S3D_IVIDE))
-!| S3D_EPAICO     |-->| THICKNESS OF COHESIVE SUB-LAYER
-!| S3D_EPAINCO    |-->| THICKNESS OF NON-COHESIVE SUB-LAYER
-!| S3D_FLUDPT     |<->| IMPLICIT DEPOSITION FLUX
-!| S3D_FLUDPTC    |<->| IMPLICIT DEPOSITION FLUX FOR COHESIVE SEDIMENT
-!| S3D_FLUDPTNC   |<->| IMPLICIT DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT
-!| S3D_FLUER      |<->| EROSION FLUX FOR POINTS IN 2D
-!| S3D_FLUERC     |<->| EROSION FLUX FOR COHESIVE SEDIMENT IN 2D
-!| S3D_FLUERNC    |<->| EROSION FLUX FOR NON-COHESIVE SEDIMENT IN 2D
-!| S3D_HDEP       |<->| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
-!| S3D_ICR        |-->| FLAG FOR THE SKIN FRICTION OPTION
-!| S3D_ICQ        |-->| FLAG FOR THE REFERENCE CONCENTRATION FORMULA
-!| S3D_KSPRATIO   |-->| RELATION BETWEEN SKIN BED ROUGHNESS AND SEDIMENT
-!|                |   | DIAMETER
-!| S3D_MIXTE      |-->| LOGICAL, MIXED SEDIMENTS OR NOT
-!| S3D_MPART      |-->| EROSION COEFFICIENT (PARTHENIADES'S LAW)
-!| S3D_NCOUCH     |-->| NUMBER OF LAYERS FOR THE COHESIVE MULTILAYER MODEL
-!| S3D_RHOS       |-->| MASSE VOLUMIQUE DU SEDIMENT
-!| S3D_SEDCO      |-->| LOGICAL, SEDIMENT COHESIVE OR NOT
-!| S3D_SEDNCO     |-->| LOGICAL, SEDIMENT NON-COHESIVE OR NOT
-!| S3D_SETDEP     |-->| SETTLING SCHEME (0 or 1)
-!| S3D_TOCD       |-->| CRITICAL DEPOSITION SHEAR STRESS
-!| S3D_TOCE       |-->| CRITICAL EROSION SHEAR STRESS
-!| S3D_WCS        |-->| SETTLING VELOCITY OF SAND
-!| TOB            |-->| BED SHEAR STRESS (TOTAL FRICTION)
-!| UETCAR         |-->| SQUARE OF THE FRICTION VELOCITY
-!| WC             |-->| SETTLING VELOCITY OF MUD
-!| Z              |-->| THIRD NODE COORDINATE
-!| ZREF           |-->| VERTICAL COORDINATE OF THE HARD BOTTOM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_CLSEDI => CLSEDI

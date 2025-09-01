@@ -1,65 +1,32 @@
-!                   **************
-                    SUBROUTINE HVF
-!                   **************
-!
+!> @brief FOR FINITE VOLUMES ADVECTION, COMPUTES AN INTERMEDIATE DEPTH
+!!        IF THERE ARE SUB-ITERATIONS.
+!!
+!! @param[in,out] H      WATER DEPTH AT TIME N+1
+!! @param[in]     HN     WATER DEPTH AT TIME N
+!! @param[in]     FXMAT  MATRIX FOR STORING FLUXES
+!! @param[in]     UNSV2D INVERSE OF INTEGRALS OF TEST FUNCTIONS
+!! @param[in]     DT     TIME STEP
+!! @param[in]     FXBOR  FLUX ON BOUNDARIES (DEFINED ON ALL DOMAIN
+!!                       AND ASSEMBLED IN PARALLEL)
+!! @param[in]     SMH    SOURCE TERM IN CONTINUITY EQUATION
+!! @param[in]     YASMH  IF YES, SMH MUST BE TAKEN INTO ACCOUNT
+!! @param[in]     NSEG   NUMBER OF SEGMENTS
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     GLOSEG GLOBAL NUMBER OF THE 2 POINTS OF A SEGMENT
+!! @param[in]     SIZGLO FIRST DIMENSION OF GLOSEG
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     OPTSOU OPTION FOR THE TREATMENT OF SOURCES
+!!                       1: NORMAL  2: DIRAC
+!!                       SEE PROPAG IN TELEMAC-2D
+!! @param[in,out] T7     WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] MESH   MESh STRUCTURE
+!! @param[in]     MSK    MSK : IF YES, MASKING OF DRY ELEMENTS
+!! @param[in]     RAIN   IF YES: RAIN OR EVAPORATION
+!! @param[in]     PLUIE  RAIN OR EVAPORATION, IN M/S
+      SUBROUTINE HVF
      &(H,HN,FXMAT,UNSV2D,DT,FXBOR,SMH,YASMH,NSEG,NPOIN,NPTFR,GLOSEG,
      & SIZGLO,NBOR,OPTSOU,T7,MESH,MSK,RAIN,PLUIE)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    FOR FINITE VOLUMES ADVECTION, COMPUTES AN INTERMEDIATE DEPTH
-!+                IF THERE ARE SUB-ITERATIONS.
-!
-!history  CHI-TUAN PHAM (LNHE)
-!+        09/02/2009
-!+        V5P9
-!+   JMH : SEQUENCE IF(MSK) : AVOIDS NEGATIVE DEPTHS
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/02/2012
-!+        V6P2
-!+   Rain and evaporation added (after initiative by O. Boutron, from
-!+   Tour du Valat, and O. Bertrand, Artelia group)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME STEP
-!| FXBOR          |-->| FLUX ON BOUNDARIES (DEFINED ON ALL DOMAIN
-!|                |   | AND ASSEMBLED IN PARALLEL)
-!| FXMAT          |-->| MATRIX FOR STORING FLUXES.
-!| GLOSEG         |-->| GLOBAL NUMBER OF THE 2 POINTS OF A SEGMENT
-!| H              |-->| WATER DEPTH AT TIME N+1
-!| HN             |-->| WATER DEPTH AT TIME N
-!| MESH           |-->| MESh STRUCTURE
-!| MSK            |-->| MSK : IF YES, MASKING OF DRY ELEMENTS
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| OPTSOU         |-->| OPTION FOR THE TREATMENT OF SOURCES
-!|                |   | 1: NORMAL  2: DIRAC
-!|                |   | SEE PROPAG IN TELEMAC-2D
-!| PLUIE          |-->| RAIN OR EVAPORATION, IN M/S
-!| RAIN           |-->| IF YES: RAIN OR EVAPORATION
-!| SIZGLO         |-->| FIRST DIMENSION OF GLOSEG
-!| SMH            |-->| SOURCE TERM IN CONTINUITY EQUATION
-!| T7             |<->| WORK BIEF_OBJ STRUCTURE
-!| UNSV2D         |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
-!| YASMH          |-->| IF YES, SMH MUST BE TAKEN INTO ACCOUNT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_HVF => HVF
 !

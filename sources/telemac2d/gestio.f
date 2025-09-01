@@ -1,65 +1,34 @@
-!                   *****************
-                    SUBROUTINE GESTIO
-!                   *****************
-!
+!> @brief MANAGES THE ALLOCATION OF ARRAYS
+!!        DEPENDING ON THE SELECTED EQUATIONS.
+!!
+!! @warning DOES NOT WORK IF USES SCHEMES OTHER THAN
+!!          CHARACTERISTICS FOR ADVECTION
+!!
+!! @param[in,out] U      X-COMPONENT OF VELOCITY
+!! @param[in,out] V      Y-COMPONENT OF VELOCITY
+!! @param[in,out] C      CELERITY
+!! @param[in]     T      BLOCK OF TRACERS
+!! @param[in]     AK     TURBULENT KINETIC ENERGY
+!! @param[in]     EP     TURBULENT ENERGY DISSIPASSION
+!! @param[in]     VISCSA
+!! @param[in,out] UTILD  X-COMPONENT OF VELOCITY BEFORE CURRENT STEP
+!! @param[in,out] VTILD  Y-COMPONENT OF VELOCITY BEFORE CURRENT STEP
+!! @param[in,out] CTILD  CELERITY BEFORE CURRENT STEP
+!! @param[in,out] TTILD  BLOCK OF TRACERS BEFORE CURRENT STEP
+!! @param[in,out] AKTILD TURBULENT KINETIC BEFORE CURRENT STEP
+!! @param[in,out] EPTILD TURBULENT ENERGY DISSIPASSION BEFORE CURRENT STEP
+!! @param[in,out] NUTILD NU OF SA MODEL BEFORE CURRENT STEP
+!! @param[in]     TRAC   LOGICAL, YES IF THERE ARE TRACERS
+!! @param[in]     PROPA  IF PROPA=.FALSE. : NO PROPAGATION STEP
+!! @param[in]     CONVV  LOGICAL ARRAY SAYING IF A VARIABLE IS ADVECTED OR NOT
+!! @param[in]     ITURB  TURBULENCE MODEL 1: LAMINAR, CONSTANT COEFFICIENT
+!!                       2: MIXING LENGTH
+!!                       3: K-EPSILON
+!!                       6: SPALART-ALLMARAS
+!! @param[in]     IETAPE FRACTIONAL STEP NUMBER
+      SUBROUTINE GESTIO
      &(U,V,C,T,AK,EP,VISCSA,UTILD,VTILD,CTILD,TTILD,AKTILD,EPTILD,
      & NUTILD,TRAC,PROPA,CONVV,ITURB,IETAPE)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    MANAGES THE ALLOCATION OF ARRAYS
-!+                DEPENDING ON THE SELECTED EQUATIONS.
-!
-!warning  DOES NOT WORK IF USES SCHEMES OTHER THAN
-!+            CHARACTERISTICS FOR ADVECTION
-!
-!history  J-M HERVOUET (LNHE)
-!+        17/08/1994
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  R. ATA
-!+        28/07/2016
-!+        V7P2
-!+   add SA turbulence model
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AK             |<->| TURBULENT KINETIC ENERGY
-!| AKTILD         |-->| TURBULENT KINETIC BEFORE CURRENT STEP
-!| C              |<->| CELERITY
-!| CONVV          |-->| LOGICAL ARRAY SAYING IF A VARIABLE IS ADVECTED OR NOT
-!| CTILD          |-->| CELERITY BEFORE CURRENT STEP
-!| EP             |<->| TURBULENT ENERGY DISSIPASSION
-!| EPTILD         |-->| TURBULENT ENERGY DISSIPASSION BEFORE CURRENT STEP
-!| IETAPE         |-->| FRACTIONAL STEP NUMBER
-!| ITURB          |-->| TURBULENCE MODEL 1: LAMINAR, CONSTANT COEFFICIENT
-!|                |   |                  2: MIXING LENGTH
-!|                |   |                  3: K-EPSILON
-!|                |   |                  6: SPALART-ALLMARAS
-!| NUTILD         |-->| NU OF SA MODEL BEFORE CURRENT STEP
-!| PROPA          |-->| IF PROPA=.FALSE. : NO PROPAGATION STEP.
-!| T              |<->| BLOCK OF TRACERS
-!| TRAC           |-->| LOGICAL, YES IF THERE ARE TRACERS
-!| TTILD          |-->| BLOCK OF TRACERS BEFORE CURRENT STEP
-!| U              |<->| X-COMPONENT OF VELOCITY
-!| V              |<->| Y-COMPONENT OF VELOCITY
-!| UTILD          |-->| X-COMPONENT OF VELOCITY BEFORE CURRENT STEP
-!| VTILD          |-->| Y-COMPONENT OF VELOCITY BEFORE CURRENT STEP
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

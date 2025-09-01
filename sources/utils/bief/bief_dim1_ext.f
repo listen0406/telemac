@@ -1,40 +1,13 @@
-!                   ******************************
-                    INTEGER FUNCTION BIEF_DIM1_EXT
-!                   ******************************
-!
+!> @brief GIVES THE FIRST DIMENSION OF A MATRICE'S EXTRA-DIAGONAL
+!!        TERMS.
+!!
+!! @param[in]     IELM1  TYPE OF LINE ELEMENT
+!! @param[in]     IELM2  TYPE OF COLUMN ELEMENT
+!! @param[in]     MESH   MESH STRUCTURE
+!! @param[in]     STO    TYPE OF STORAGE
+!! @param[in]     TYPEXT TYPE OF OFF-DIAGONAL TERMS
+      INTEGER FUNCTION BIEF_DIM1_EXT
      &(IELM1,IELM2,STO,TYPEXT,MESH)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    GIVES THE FIRST DIMENSION OF A MATRICE'S EXTRA-DIAGONAL
-!+                TERMS.
-!
-!history  J-M HERVOUET (LNH)
-!+        05/02/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IELM1          |-->| TYPE OF LINE ELEMENT
-!| IELM2          |-->| TYPE OF COLUMN ELEMENT
-!| MESH           |-->| MESH STRUCTURE
-!| STO            |-->| TYPE OF STORAGE
-!| TYPEXT         |-->| TYPE OF OFF-DIAGONAL TERMS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_BIEF_DIM1_EXT => BIEF_DIM1_EXT
 !

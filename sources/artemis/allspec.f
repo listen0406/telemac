@@ -1,49 +1,9 @@
-!                       ******************
-                        SUBROUTINE ALLSPEC
-!                       ******************
-!
+!> @brief ALLOCATES MEMORY FOR A SPECTRAL DATA STRUCTURE : SPEC.
+!!
+!! @param[in,out] SPEC STRUCTURE TO BE ALLOCATED
+!! @param[in]     NOM  NAME OF THE STRUCTURE SPECTRUM
+      SUBROUTINE ALLSPEC
      &(SPEC,NOM)
-!
-!***********************************************************************
-! ARTEMIS   V8P0                                     Jan 2019
-!***********************************************************************
-!
-!brief    ALLOCATES MEMORY FOR A SPECTRAL DATA STRUCTURE : SPEC.
-!
-!history  N.DURAND (HRW)
-!+        09/03/01
-!+
-!+   Original
-!
-!history  SRIRAM VENKATACHALAM (HRW)
-!+        13/08/08
-!+
-!+   Modified to be compatible with Artemis v5.8
-!+   After executing allvec, the newer version will fill the arrays with
-!+   huge numbers in order to check whether the array is initialised or
-!+   not. Hence, we need to re-initialise the array with zeros.
-!
-!history  N.DURAND (HRW)
-!+        20/06/14
-!+        V7P0
-!+   bief_allvec not used anymore as support is not MESH
-!+   Streamlined for V7P0
-!
-!history  N.DURAND (HRW)
-!+        Feb 2017
-!+        V7P2
-!+   Updated for V7P2
-!
-!history  N.DURAND (HRW)
-!+        Jan 2019
-!+        V8P0
-!+   Tidied up
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| SPEC           |<--| STRUCTURE TO BE ALLOCATED
-!| NOM            |-->| NAME OF THE STRUCTURE SPECTRUM
-!| OUTERMODEL     |-->| IS THE STRUCTURE FOR THE OUTER MODEL OR ARTEMIS?
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_ARTEMIS

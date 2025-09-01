@@ -1,15 +1,6 @@
-!                   **********************
-                    SUBROUTINE NOMVAR_GAIA
-!                   **********************
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Defines the variable names for the results and
-!!       geometry files, and in the steering file.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Defines the variable names for the results and
+!!        geometry files, and in the steering file.
+      SUBROUTINE NOMVAR_GAIA
 !
       USE DECLARATIONS_GAIA
 !

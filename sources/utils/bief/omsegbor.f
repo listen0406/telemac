@@ -1,94 +1,58 @@
-!                   *******************
-                    SUBROUTINE OMSEGBOR
-!                   *******************
-!
+!> @brief OPERATIONS BETWEEN A MATRIX WITH EDGE-BASED STORAGE
+!!        AND A BOUNDARY MATRIX.
+!!
+!! @verbatim
+!!   D: DIAGONAL MATRIX
+!!   C: CONSTANT
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON MATRICES M AND N, D AND C.
+!!   THE RESULT IS MATRIX M.
+!!      OP = 'M=M+N   '  : ADDS N TO M
+!!      OP = 'M=M+TN  '  : ADDS TRANSPOSE(N) TO M
+!! @endverbatim
+!!
+!! @note IF BOTH MATRICES ARE QUADRATIC, THE NUMBER OF OFF-DIAGONAL TERMS
+!!       IS MULTIPLIED BY 3 (THERE ARE 3 QUADRATIC SEGMENTS PER BOUNDARY
+!!       SEGMENT), HENCE THE TERMS 3*NPTFR, WHICH ORIGINATES FROM THE FACT
+!!       THAT SEGMENTS IN THE QUADRATIC TRIANGLE AND QUADRATIC SEGMENTS IN
+!!       THE BOUNDARY SEGMENT ARE NUMBERED IN THE SAME ORDER.
+!!
+!! @param[in]     OP     OPERATION TO BE DONE (SEE ABOVE)
+!! @param[in,out] DM     DIAGONAL OF M
+!! @param[in,out] TYPDIM TYPE OF DIAGONAL OF M:
+!!                       TYPDIM = 'Q' : ANY VALUE
+!!                       TYPDIM = 'I' : IDENTITY
+!!                       TYPDIM = '0' : ZERO
+!! @param[in,out] XM     OFF-DIAGONAL TERMS OF M
+!! @param[in,out] TYPEXM TYPE OF OFF-DIAGONAL TERMS OF M:
+!!                       TYPEXM = 'Q' : ANY VALUE
+!!                       TYPEXM = 'S' : SYMMETRIC
+!!                       TYPEXM = '0' : ZERO
+!! @param[in]     DN     DIAGONAL OF N
+!! @param[in,out] TYPDIN TYPE OF DIAGONAL OF N:
+!!                       TYPDIN = 'Q' : ANY VALUE
+!!                       TYPDIN = 'I' : IDENTITY
+!!                       TYPDIN = '0' : ZERO
+!! @param[in]     XN     OFF-DIAGONAL TERMS OF N
+!! @param[in,out] TYPEXN TYPE OF OFF-DIAGONAL TERMS OF N:
+!!                       TYPEXN = 'Q' : ANY VALUE
+!!                       TYPEXN = 'S' : SYMMETRIC
+!!                       TYPEXN = '0' : ZERO
+!! @param[in]     C      A GIVEN CONSTANT USED IN OPERATION OP
+!! @param[in]     NDIAG  NUMBER OF TERMS IN THE DIAGONAL
+!! @param[in]     NSEG1  NUMBER OF SEGMENTS CONSIDERED IN M
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     IELM1  TYPE OF ELEMENT OF M
+!! @param[in]     IELN1  TYPE OF ELEMENT OF N
+!! @param[in]     NSEG11 NUMBER OF LINEAR SEGMENTS
+!! @param[in]     IKLBOR
+!! @param[in]     NELEBX
+!! @param[in]     NELEB
+      SUBROUTINE OMSEGBOR
      &(OP ,  DM,TYPDIM,XM,TYPEXM,   DN,TYPDIN,XN,TYPEXN,C,
      & NDIAG,NSEG1,NBOR,NPTFR,IELM1,IELN1,NSEG11,
      & IKLBOR,NELEBX,NELEB)
-!
-!***********************************************************************
-! BIEF   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    OPERATIONS BETWEEN A MATRIX WITH EDGE-BASED STORAGE
-!+                AND A BOUNDARY MATRIX.
-!code
-!+   D: DIAGONAL MATRIX
-!+   C: CONSTANT
-!+
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON MATRICES M AND N, D AND C.
-!+
-!+   THE RESULT IS MATRIX M.
-!+
-!+      OP = 'M=M+N   '  : ADDS N TO M
-!+      OP = 'M=M+TN  '  : ADDS TRANSPOSE(N) TO M
-!
-!note     IF BOTH MATRICES ARE QUADRATIC, THE NUMBER OF OFF-DIAGONAL TERMS
-!+   IS MULTIPLIED BY 3 (THERE ARE 3 QUADRATIC SEGMENTS PER BOUNDARY
-!+   SEGMENT), HENCE THE TERMS 3*NPTFR, WHICH ORIGINATES FROM THE FACT
-!+   THAT SEGMENTS IN THE QUADRATIC TRIANGLE AND QUADRATIC SEGMENTS IN
-!+   THE BOUNDARY SEGMENT ARE NUMBERED IN THE SAME ORDER.
-!
-!history  J-M HERVOUET (LNHE)
-!+        12/02/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        14/05/2012
-!+        V6P2
-!+   Bug corrected in the quadratic case.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        13/03/2014
-!+        V7P0
-!+   Now written to enable different numbering of boundary points and
-!+   boundary segments.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| A GIVEN CONSTANT USED IN OPERATION OP
-!| DM             |<->| DIAGONAL OF M
-!| DN             |-->| DIAGONAL OF N
-!| IELM1          |-->| TYPE OF ELEMENT OF M
-!| IELN1          |-->| TYPE OF ELEMENT OF N
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NDIAG          |-->| NUMBER OF TERMS IN THE DIAGONAL
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NSEG1          |-->| NUMBER OF SEGMENTS CONSIDERED IN M
-!| NSEG11         |-->| NUMBER OF LINEAR SEGMENTS
-!| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
-!| TYPDIM         |<->| TYPE OF DIAGONAL OF M:
-!|                |   | TYPDIM = 'Q' : ANY VALUE
-!|                |   | TYPDIM = 'I' : IDENTITY
-!|                |   | TYPDIM = '0' : ZERO
-!| TYPDIN         |<->| TYPE OF DIAGONAL OF N:
-!|                |   | TYPDIN = 'Q' : ANY VALUE
-!|                |   | TYPDIN = 'I' : IDENTITY
-!|                |   | TYPDIN = '0' : ZERO
-!| TYPEXM         |-->| TYPE OF OFF-DIAGONAL TERMS OF M:
-!|                |   | TYPEXM = 'Q' : ANY VALUE
-!|                |   | TYPEXM = 'S' : SYMMETRIC
-!|                |   | TYPEXM = '0' : ZERO
-!| TYPEXN         |-->| TYPE OF OFF-DIAGONAL TERMS OF N:
-!|                |   | TYPEXN = 'Q' : ANY VALUE
-!|                |   | TYPEXN = 'S' : SYMMETRIC
-!|                |   | TYPEXN = '0' : ZERO
-!| XM             |-->| OFF-DIAGONAL TERMS OF M
-!| XN             |-->| OFF-DIAGONAL TERMS OF N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_OMSEGBOR => OMSEGBOR
 !
