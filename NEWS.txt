@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-3D/GAIA: fix segmentation fault when setting 
+VERTICAL PROFILES OF SUSPENDED SEDIMENTS to 2 or 4
+
 TELEMAC-3D: New feature added to allow recirculation between intakes and
 outfalls when modelling power or desalination plants etc. Requires a data file
 to connectivity information, specified by the keyword RECIRCULATION DATA FILE.
