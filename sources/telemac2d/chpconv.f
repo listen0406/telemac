@@ -1,41 +1,14 @@
-!                   *****************
-                    SUBROUTINE CHPCONV
-!                   *****************
-!
+!> @brief COMPUTES THE ADVECTION VECTOR FIELD UCONV,VCONV.
+!!
+!! @param[in,out] UCONV X-COMPONENT OF ADVECTION FIELD
+!! @param[in,out] VCONV Y-COMPONENT OF ADVECTION FIELD
+!! @param[in]     U     X-COMPONENT OF VELOCITY AT TIME N+1
+!! @param[in]     V     Y-COMPONENT OF VELOCITY AT TIME N+1
+!! @param[in]     UN    X-COMPONENT OF VELOCITY AT TIME N
+!! @param[in]     VN    Y-COMPONENT OF VELOCITY AT TIME N
+!! @param[in]     TETAU IMPLICITATION COEFFICIENT ON VELOCITY
+      SUBROUTINE CHPCONV
      &(UCONV,VCONV,U,V,UN,VN,TETAU)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE ADVECTION VECTOR FIELD UCONV,VCONV.
-!
-!history  J-M HERVOUET (LNH)
-!+        17/08/1994
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TETAU          |-->| IMPLICITATION COEFFICIENT ON VELOCITY
-!| U              |-->| X-COMPONENT OF VELOCITY AT TIME N+1
-!| V              |-->| Y-COMPONENT OF VELOCITY AT TIME N+1
-!| UCONV          |-->| X-COMPONENT OF ADVECTION FIELD
-!| VCONV          |-->| Y-COMPONENT OF ADVECTION FIELD
-!| UN             |-->| X-COMPONENT OF VELOCITY AT TIME N
-!| VN             |-->| Y-COMPONENT OF VELOCITY AT TIME N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

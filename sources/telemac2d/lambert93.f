@@ -1,25 +1,12 @@
-!                         ****************
-                          MODULE LAMBERT93
-!                         ****************
-!
-!***********************************************************************
-! TELEMAC2D   V7P3
-!***********************************************************************
-!
-!brief    Module to deal with Lambert 93 projection
-!+        The conversion formulae use a grid that needs to be stored
-!+        but to be unchanged. It may be uploaded dynamically
-!
-!history  C.-T. PHAM (EDF, LNHE)
-!+        31/07/2017
-!+        Creation from some subroutines implemented indepently
-!
-!reference IGN
-!+  HARMEL Alain, Tranformation de coordonnees NTF-RGF93. Format de
-!+  grille NTV2. IGN, Service de Geodesie et Nivellement. Ref NT/G 111
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Module to deal with Lambert 93 projection
+!!        The conversion formulae use a grid that needs to be stored
+!!        but to be unchanged. It may be uploaded dynamically
+!!
+!! @par Reference
+!! IGN
+!! HARMEL Alain, Tranformation de coordonnees NTF-RGF93. Format de
+!! grille NTV2. IGN, Service de Geodesie et Nivellement. Ref NT/G 111
+      MODULE LAMBERT93
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -40,26 +27,11 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!                     ************************
-                      SUBROUTINE READ_GR3DF97A
-!                     ************************
-!
+!> @brief READS THE THE USEFUL DATA IN THE GR3DF93A GRID
+!!
+!! @param[in]     NL93 NUMBER OF CANAL FOR LAMBERT 93 CONVERSION FILE
+      SUBROUTINE READ_GR3DF97A
      &(NL93)
-!
-!***********************************************************************
-! TELEMAC2D   V7P3
-!***********************************************************************
-!
-!brief    READS THE THE USEFUL DATA IN THE GR3DF93A GRID
-!
-!history  C-T PHAM (LNHE)
-!+        03/10/2016
-!+        V7P3
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NL93           |<--| NUMBER OF CANAL FOR LAMBERT 93 CONVERSION FILE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -101,23 +73,9 @@
 !
       RETURN
       END SUBROUTINE
-!                   ***************************
-                    SUBROUTINE DEALLOC_GR3DF97A
-!                   ***************************
 !
-!
-!***********************************************************************
-! TELEMAC2D   V7P3
-!***********************************************************************
-!
-!brief    DEALLOCATE THE ARRAYS OF THE USEFUL DATA IN THE GR3DF93A GRID
-!
-!history  C-T PHAM (LNHE)
-!+        03/10/2016
-!+        V7P3
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief DEALLOCATE THE ARRAYS OF THE USEFUL DATA IN THE GR3DF93A GRID
+      SUBROUTINE DEALLOC_GR3DF97A
 !
       IMPLICIT NONE
 !
@@ -134,35 +92,19 @@
 !
       RETURN
       END SUBROUTINE
-!                     *************************
-                      SUBROUTINE INDEX_GR3DF97A
-!                     *************************
 !
+!> @brief COMPUTATION OF THE INDICES TO INTERPOLATE VALUES IN THE
+!!        gr3df97a GRID
+!!
+!! @param[in]     LONW LONGITUDE GREENWICH NTF (DECIMAL DEGREES > 0:
+!!                     EAST)
+!! @param[in]     LATN LATITUDE  NTF (DECIMAL DEGREES > 0: NORTH)
+!! @param[out]    IRSW SOUTH-WEST INDEX
+!! @param[out]    IRSE SOUTH-EAST INDEX
+!! @param[out]    IRNW NORTH-WEST INDEX
+!! @param[out]    IRNE NORTH-EAST INDEX
+      SUBROUTINE INDEX_GR3DF97A
      &(LONW,LATN,IRSW,IRSE,IRNW,IRNE)
-!
-!***********************************************************************
-! TELEMAC2D   V7P3
-!***********************************************************************
-!
-!brief    COMPUTATION OF THE INDICES TO INTERPOLATE VALUES IN THE
-!+        gr3df97a GRID
-!
-!history  C-T PHAM (LNHE)
-!+        03/10/2016
-!+        V7P3
-!+  Creation from pseudo-code available on the IGN website.
-!+  HARMEL Alain, Tranformation de coordonnees NTF-RGF93. Format de
-!+  grille NTV2. IGN, Service de Geodesie et Nivellement. Ref NT/G 111
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IRNE           |<--| NORTH-EAST INDEX
-!| IRNW           |<--| NORTH-WEST INDEX
-!| IRSE           |<--| SOUTH-EAST INDEX
-!| IRSW           |<--| SOUTH-WEST INDEX
-!| LATN           |-->| LATITUDE  NTF (DECIMAL DEGREES > 0: NORTH)
-!| LONW           |-->| LONGITUDE GREENWICH NTF (DECIMAL DEGREES > 0:
-!|                |   | EAST)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

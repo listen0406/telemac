@@ -1,24 +1,9 @@
-!                   *********************************
-                    DOUBLE PRECISION FUNCTION SL_NODE
-!                   *********************************
-!
+!> @brief PRESCRIBES THE FREE SURFACE ELEVATION FOR LEVEL IMPOSED
+!!        LIQUID BOUNDARIES.
+!!
+!! @param[in]     K BOUNDARY NUMBER OF POINT
+      DOUBLE PRECISION FUNCTION SL_NODE
      &( K )
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    PRESCRIBES THE FREE SURFACE ELEVATION FOR LEVEL IMPOSED
-!+                LIQUID BOUNDARIES.
-!
-!history  M.S.TURNBULL (HRW)
-!+        27/05/2025
-!+        V9P1
-!+   Node by node boundary is implemented, based on SL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| K              |-->| BOUNDARY NUMBER OF POINT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

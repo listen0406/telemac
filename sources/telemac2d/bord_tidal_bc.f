@@ -1,59 +1,39 @@
-!                   ************************
-                    SUBROUTINE BORD_TIDAL_BC
-!                   ************************
-!
+!> @brief GENERATES HARMONIC CONSTANTS FOR BOUNDARY CONDITIONS WITH TIDES
+!!
+!! @param[in]     NBOR            GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     LIHBOR          TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in]     LIUBOR          TYPE OF BOUNDARY CONDITIONS ON U
+!! @param[in]     NPTFR           NUMBER OF BOUNDARY POINTS
+!! @param[in]     KENT            CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!! @param[in]     KENTU           CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
+!! @param[in,out] MESH            MESH STRUCTURE
+!! @param[in]     GEOSYST         TYPE OF GEOGRAPHIC SYSTEM (WGS84 LONG/LAT, UTM OR LAMBERT)
+!! @param[in]     NUMZONE         NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
+!! @param[in]     NL93            LOGICAL UNIT OF CONVERSION GRID FOR LAMBERT 93
+!! @param[in]     LAMBD0          LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!! @param[in]     PHI0            LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!! @param[in]     TIDALTYPE       TYPE OF TIDE TO MODEL
+!! @param[in]     BOUNDARY_COLOUR AN INTEGER LINKED TO BOUNDARY POINTS
+!!                                BY DEFAULT THE LAST LINE OF BOUNDARY CONDITIONS
+!!                                FILE, HENCE THE GLOBAL BOUNDARY NUMBER, BUT CAN
+!!                                BE CHANGED BY USER.
+!! @param[in]     MAXFRO          MAXIMUM NUMBER OF BOUNDARIES
+!! @param[in]     NFO2            LOGICAL UNIT OF TIDE DATA BASE FILE
+!! @param[in]     FFORMAT         FORMAT OF TIDAL MODEL FILE
+!! @param[in]     NBI2            LOGICAL UNIT OF TIDAL MODEL FILE
+!! @param[in]     NRFO            LOGICAL UNIT OF HARMONIC CONSTANTS FILE
+!! @param[in]     XSHIFT
+!! @param[in]     YSHIFT
+!! @param[in,out] BETA            ANGLE (IN DEGREES) BETWEEN LAMBERT AND
+!!                                MERCATOR-JMJ REFERENCES
+!!                                (EAST OR X AXES, TRIGONOMETRIC)
+!! @param[in]     I_ORIG          OFFSET ON X COORDINATES
+!! @param[in]     J_ORIG          OFFSET ON Y COORDINATES
+      SUBROUTINE BORD_TIDAL_BC
      &(NBOR,LIHBOR,LIUBOR,NPTFR,
      & KENT,KENTU,MESH,GEOSYST,NUMZONE,NL93,LAMBD0,PHI0,TIDALTYPE,
      & BOUNDARY_COLOUR,MAXFRO,NFO2,FFORMAT,NBI2,NRFO,XSHIFT,YSHIFT,BETA,
      & I_ORIG,J_ORIG)
-!
-!***********************************************************************
-! TELEMAC2D   V8P2
-!***********************************************************************
-!
-!brief    GENERATES HARMONIC CONSTANTS FOR BOUNDARY CONDITIONS WITH TIDES
-!+
-!
-!history  C-T PHAM (LNHE)
-!+        18/11/2010
-!+        V6P1
-!+
-!
-!history  C-T PHAM (LNHE)
-!+        22/11/2016
-!+        V7P2
-!+   Fix bugs with overbound arrays (LIHBOR, LIUBOR,IKLESA)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETA           |<->| ANGLE (IN DEGREES) BETWEEN LAMBERT AND
-!|                |   | MERCATOR-JMJ REFERENCES
-!|                |   | (EAST OR X AXES, TRIGONOMETRIC)
-!| BOUNDARY_COLOUR|-->| AN INTEGER LINKED TO BOUNDARY POINTS
-!|                |   | BY DEFAULT THE LAST LINE OF BOUNDARY CONDITIONS
-!|                |   | FILE, HENCE THE GLOBAL BOUNDARY NUMBER, BUT CAN
-!|                |   | BE CHANGED BY USER.
-!| I_ORIG         |-->| OFFSET ON X COORDINATES
-!| J_ORIG         |-->| OFFSET ON Y COORDINATES
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
-!| GEOSYST        |-->| TYPE OF GEOGRAPHIC SYSTEM (WGS84 LONG/LAT, UTM OR LAMBERT)
-!| LAMBD0         |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON U
-!| MAXFRO         |-->| MAXIMUM NUMBER OF BOUNDARIES
-!| MESH           |-->| MESH STRUCTURE
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NFO2           |-->| LOGICAL UNIT OF TIDE DATA BASE FILE
-!| FFORMAT        |-->| FORMAT OF TIDAL MODEL FILE
-!| NBI2           |-->| LOGICAL UNIT OF TIDAL MODEL FILE
-!| NL93           |-->| LOGICAL UNIT OF CONVERSION GRID FOR LAMBERT 93
-!| NRFO           |-->| LOGICAL UNIT OF HARMONIC CONSTANTS FILE
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NUMZONE        |-->| NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
-!| PHI0           |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
-!| TIDALTYPE      |-->| TYPE OF TIDE TO MODEL
-!| ZF             |-->| BOTTOM TOPOGRAPHY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_BORD_TIDAL_BC => BORD_TIDAL_BC
       USE BIEF

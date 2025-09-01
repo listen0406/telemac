@@ -1,82 +1,8 @@
-!                   ****************
-                    SUBROUTINE PHBOR
-!                   ****************
-!
-!
-!***********************************************************************
-! ARTEMIS   V7P2                                     Nov 2016
-!***********************************************************************
-!
-!brief    TRANSLATES THE BOUNDARY CONDITIONS SPECIFIED
-!+                BY THE USER,
-!+                I.E. COMPUTES THE COEFFICIENTS
-!+                APHIR, APHII, ... FOR EACH BOUNDARY SEGMENT.
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!+   LINKED TO BIEF 5.0
-!
-!history  D. AELBRECHT (LNH)
-!+        21/08/2000
-!+        V5P1
-!+
-!
-!history  C. DENIS (SINETICS)
-!+        18/03/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C.PEYRARD (LNHE)
-!+        01/06/2012
-!+        V6P0
-!+   KSORT   : end of application to neighbours
-!+   KINC    : end of application to the I+1 node
-!+   SEGMENT : If a segment links a solid node to a liquid node,
-!+             this segment is regarded as solid.
-!+   BUG correction         : Full KINC boundaries taken into account
-!+   NEW boundary condition : incident potential can be given by the user
-!+   Parallel correction    : - End of HBT,CGT,CTT,KT,XT,YT tables
-!+                              only   HB%R,CG%R, etc... are used.
-!+                            - No use of NCSIZE variable.
-!
-!history  C.PEYRARD (LNHE)
-!+        18/03/2014
-!+        V7P0
-!+   KSORT   : application to neighbours (best for automatic angles)
-!
-!history  N.DURAND (HRW)
-!+        November 2016
-!+        V7P2
-!+   Phase calculation brought back inside PHBOR
-!+   (automatic in the sense of applicable to general case, different
-!+    from that using KPHREF)
-!
-!history  S.BOURBAN (HRW)
-!+        23/01/2017
-!+        V7P3
-!+   Implementing a cumulative sorting of each boundary allowing for
-!+   varying bathymetry along each boundary segment.
-!
-!history  N.DURAND (HRW)
-!+        August 2017
-!+        V7P3
-!+   PI now defined in DECLARATIONS_ARTEMIS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief TRANSLATES THE BOUNDARY CONDITIONS SPECIFIED
+!!        BY THE USER,
+!!        I.E. COMPUTES THE COEFFICIENTS
+!!        APHIR, APHII, ... FOR EACH BOUNDARY SEGMENT.
+      SUBROUTINE PHBOR
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

@@ -1,20 +1,5 @@
-!                   *************************
-                    SUBROUTINE TELEMAC3D_INIT
-!                   *************************
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!
-!brief Initialisation step of telemac3d
-!
-!history  Y. AUDOUIN (LNHE)
-!+        23/10/2017
-!+        V8P0
-!+   Creating of the file
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Initialisation step of telemac3d
+      SUBROUTINE TELEMAC3D_INIT
 !
       USE BIEF
       USE OUT_HISTORY

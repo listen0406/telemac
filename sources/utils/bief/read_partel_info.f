@@ -1,31 +1,12 @@
-!                   ***************************
-                    SUBROUTINE READ_PARTEL_INFO
-!                   ***************************
-!
+!> @brief READS IFAPAR AND NACHB
+!!
+!! @param[in]     CODE            3 LETTER NAME OF THE CODE
+!! @param[in]     NPTFR           NUMBER OF BOUNDARY POINTS
+!! @param[in,out] NUMLIQ          NUMBER OF LIQUID BOUNDARY
+!! @param[in,out] BOUNDARY_COLOUR COLOUR OF BOUNDARY POINTS
+!! @param[in,out] MESH            MESH STRUCTURE
+      SUBROUTINE READ_PARTEL_INFO
      &(CODE,NPTFR,NUMLIQ,BOUNDARY_COLOUR,MESH)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    READS IFAPAR AND NACHB
-!
-!history  Y AUDOUIN (LNHE)
-!+        25/05/2015
-!+        V7P0
-!+   First version.
-!
-!history  J. GRASSET (Daresbury Lab & EDF)
-!+        01/05/2018
-!+        Add code for managing concatenated PAR file
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CODE           |-->| 3 LETTER NAME OF THE CODE
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NUMLIQ         |<->| NUMBER OF LIQUID BOUNDARY
-!| BOUNDARY_COLOUR|<->| COLOUR OF BOUNDARY POINTS
-!| MESH           |<->| MESH STRUCTURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

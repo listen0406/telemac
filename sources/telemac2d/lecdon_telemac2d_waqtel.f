@@ -1,19 +1,12 @@
-!                   **********************************
-                    SUBROUTINE LECDON_TELEMAC2D_WAQTEL
-!                   **********************************
-!
+!>
+!! @param[out]    MOTCAR    VALUES OF KEY-WORDS OF TYPE CHARACTER
+!! @param[in,out] FILE_DESC STORES STRINGS 'SUBMIT' OF DICTIONARY
+!! @param[in]     PATH      FULL PATH TO CODE DICTIONARY
+!! @param[in]     NCAR      NUMBER OF LETTERS IN STRING PATH
+!! @param[in]     CAS_FILE
+!! @param[in]     DICO_FILE
+      SUBROUTINE LECDON_TELEMAC2D_WAQTEL
      &(MOTCAR,FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE)
-!
-!***********************************************************************
-! TELEMAC-2D
-!***********************************************************************
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
-!| MOTCAR         |<--| VALUES OF KEY-WORDS OF TYPE CHARACTER
-!| NCAR           |-->| NUMBER OF LETTERS IN STRING PATH
-!| PATH           |-->| FULL PATH TO CODE DICTIONARY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC

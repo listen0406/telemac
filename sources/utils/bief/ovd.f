@@ -1,69 +1,41 @@
-!                   **************
-                    SUBROUTINE OVD
-!                   **************
-!
+!> @brief OPERATIONS ON VECTORS INCLUDING DIVISIONS
+!!        DIVISION BY 0 CAN BE TESTED.
+!!        IN THE EVENT OF A DIVIDE CHECK, CAN EITHER STOP THE
+!!        PROGRAM OR SET THE RESULT OF THE OPERATION TO
+!!        A VALUE: D.
+!!
+!! @verbatim
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON VECTORS X,Y AND Z AND CONSTANT C.
+!!   THE RESULT IS VECTOR X.
+!!   OP = 'X=1/Y   '     :  COPIES INVERSE OF Y IN X
+!!   OP = 'X=C/Y   '     :  DIVIDES C BY Y
+!!   OP = 'X=Y/Z   '     :  DIVIDES Y BY Z
+!!   OP = 'X=CY/Z  '     :  DIVIDES C.Y BY Z
+!!   OP = 'X=CXY/Z '     :  DIVIDES C.X.Y BY Z
+!!   OP = 'X=X+CY/Z'     :  ADDS C.Y/Z TO X
+!! @endverbatim
+!!
+!! @warning DIVIDE OPERATIONS INTERNALLY TAKE CARE OF DIVISIONS BY 0.
+!!          SUCCESSFUL EXIT OF OVD IS THEREFORE NOT A PROOF THAT Y
+!!          OR Z NEVER ARE 0
+!!
+!! @param[in]     OP    STRING INDICATING THE OPERATION TO BE DONE
+!! @param[in,out] X     RESULTING VECTOR
+!! @param[in]     Y     TO BE USED IN THE OPERATION
+!! @param[in]     Z     TO BE USED IN THE OPERATION
+!! @param[in]     C     A GIVEN CONSTANT
+!! @param[in]     NPOIN SIZE OF VECTORS
+!! @param[in]     IOPT  OPTION FOR DIVISIONS BY ZERO
+!!                      1: NO TEST DONE (WILL CRASH IF DIVISION BY 0.).
+!!                      2: INFINITE TERMS REPLACED BY CONSTANT INFINI.
+!!                      3: STOP IF DIVISION BY ZERO.
+!!                      4: DIVISIONS BY 0. REPLACED BY DIVISIONS/ZERO
+!!                      ZERO BEING AN OPTIONAL ARGUMENT
+!! @param[in]     D     A DIAGONAL MATRIX
+!! @param[in]     EPS   THRESHOLD TO AVOID DIVISIONS BY ZERO
+      SUBROUTINE OVD
      & ( OP , X , Y , Z , C , NPOIN , IOPT , D , EPS )
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    OPERATIONS ON VECTORS INCLUDING DIVISIONS
-!+                DIVISION BY 0 CAN BE TESTED.
-!+
-!+            IN THE EVENT OF A DIVIDE CHECK, CAN EITHER STOP THE
-!+                PROGRAM OR SET THE RESULT OF THE OPERATION TO
-!+                A VALUE: D.
-!code
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON VECTORS X,Y AND Z AND CONSTANT C.
-!+
-!+   THE RESULT IS VECTOR X.
-!+
-!+   OP = 'X=1/Y   '     :  COPIES INVERSE OF Y IN X
-!+   OP = 'X=C/Y   '     :  DIVIDES C BY Y
-!+   OP = 'X=Y/Z   '     :  DIVIDES Y BY Z
-!+   OP = 'X=CY/Z  '     :  DIVIDES C.Y BY Z
-!+   OP = 'X=CXY/Z '     :  DIVIDES C.X.Y BY Z
-!+   OP = 'X=X+CY/Z'     :  ADDS C.Y/Z TO X
-!
-!warning  DIVIDE OPERATIONS INTERNALLY TAKE CARE OF DIVISIONS BY 0.
-!+            SUCCESSFUL EXIT OF OVD IS THEREFORE NOT A PROOF THAT Y
-!+            OR Z NEVER ARE 0
-!
-!history  J-M HERVOUET (LNH)    ; F  LEPEINTRE (LNH)
-!+        26/11/93
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| A GIVEN CONSTANT
-!| D              |-->| A DIAGONAL MATRIX
-!| EPS            |-->| THRESHOLD TO AVOID DIVISIONS BY ZERO
-!| IOPT           |-->| OPTION FOR DIVISIONS BY ZERO
-!|                |   | 1: NO TEST DONE (WILL CRASH IF DIVISION BY 0.).
-!|                |   | 2: INFINITE TERMS REPLACED BY CONSTANT INFINI.
-!|                |   | 3: STOP IF DIVISION BY ZERO.
-!|                |   | 4: DIVISIONS BY 0. REPLACED BY DIVISIONS/ZERO
-!|                |   |    ZERO BEING AN OPTIONAL ARGUMENT
-!| NPOIN          |-->| SIZE OF VECTORS
-!| OP             |-->| STRING INDICATING THE OPERATION TO BE DONE
-!| X              |<--| RESULTING VECTOR
-!| Y              |-->| TO BE USED IN THE OPERATION
-!| Z              |-->| TO BE USED IN THE OPERATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

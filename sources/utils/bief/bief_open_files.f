@@ -1,64 +1,17 @@
-!                   **************************
-                    SUBROUTINE BIEF_OPEN_FILES
-!                   **************************
-!
+!> @brief OPENS FILES DECLARED IN THE STEERING FILE.
+!!
+!! @note STEERING AND DICTIONARY FILES ARE OPENED AND CLOSED
+!!       IN LECDON
+!!
+!! @param[in]     CODE     NAME OF CALLING PROGRAMME
+!! @param[in,out] FILES    STRUCTURES OF CODE FILES
+!! @param[in]     NFILES   NUMBER OF FILES
+!! @param[in]     PATH     FULL NAME OF THE PATH WHERE THE CASE IS
+!! @param[in]     NCAR     NUMBER OF CHARACTERS IN THE PATH
+!! @param[in]     ICODE    NUMERO DU CODE EN CAS DE COUPLAGE
+!! @param[in]     FULLNAME
+      SUBROUTINE BIEF_OPEN_FILES
      &(CODE,FILES,NFILES,PATH,NCAR,ICODE,FULLNAME)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    OPENS FILES DECLARED IN THE STEERING FILE.
-!
-!note     STEERING AND DICTIONARY FILES ARE OPENED AND CLOSED
-!+         IN LECDON
-!
-!history  J-M HERVOUET (LNHE)
-!+        12/10/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        27/11/2013
-!+        V6P3
-!+   Opening by all processors of ACTION='WRITE' file precluded. In this
-!+   case only the processor 0 will do it.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        26/12/2013
-!+        V7P0
-!+   Checking the declared format when possible : case of a SERAFIN file
-!+   in READ mode.
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!history  J. GRASSET (Daresbury Lab & EDF)
-!+        01/05/2018
-!+        Add code for managing concatenated mesh
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CODE           |-->| NAME OF CALLING PROGRAMME
-!| FILES          |-->| STRUCTURES OF CODE FILES
-!| ICODE          |---| NUMERO DU CODE EN CAS DE COUPLAGE
-!| NCAR           |-->| NUMBER OF CHARACTERS IN THE PATH
-!| NFILES         |-->| NUMBER OF FILES
-!| PATH           |-->| FULL NAME OF THE PATH WHERE THE CASE IS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_BIEF_OPEN_FILES => BIEF_OPEN_FILES
       USE DECLARATIONS_TELEMAC

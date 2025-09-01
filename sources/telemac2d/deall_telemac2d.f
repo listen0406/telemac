@@ -1,22 +1,8 @@
-!                   **************************
-                    SUBROUTINE DEALL_TELEMAC2D
-!                   **************************
-!
+!> @brief Memory allocation of structures, aliases, blocks...
+!!
+!! @param[in]     FULL_DEALL
+      SUBROUTINE DEALL_TELEMAC2D
      & (FULL_DEALL)
-!
-!***********************************************************************
-! TELEMAC2D   V8P5
-!***********************************************************************
-!
-!brief    Memory allocation of structures, aliases, blocks...
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/04/2009
-!+
-!+   T2D_FILES(T2DGEO)%LU REPLACES NGEO
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

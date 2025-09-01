@@ -1,52 +1,18 @@
-!                   *****************
-                    SUBROUTINE DIRALE
-!                   *****************
-!
+!> @brief DISCRETISES A DIRECTIONAL ENERGY SPECTRUM IN
+!!        NDALE BANDS OF EQUAL ENERGY. THE RESULT IS A
+!!        LIST OF DIRECTIONS CORRESPONDING TO EACH BAND.
+!!        USES THE FORMULATION GIVEN BY GODA IN ' RANDOM SEAS AND
+!!        DESIGN OF MARITIME STRUCTURES' - UNIVERSITY OF TOKYO PRESS
+!!        G = ( COS( (TETA-TETAH))/2 ) )**EXPOS
+!!
+!! @param[in,out] DALE   DIRECTIONS FOR SPECTRUM DISCRETISATION
+!! @param[in]     EXPOS  COEFFICIENT FOR THE SPECTRUM FORMULA
+!! @param[in]     TETAH  MAIN DIRECTION OF THE PROPAGATION
+!! @param[in]     TETMIN MAXIMUM VALUE FOR THE PROPAGATION ANGLE
+!! @param[in]     TETMAX MAXIMUM VALUE FOR THE PROPAGATION ANGLE
+!! @param[in]     NDALE  NUMBER OF DISCRETISATION BAND
+      SUBROUTINE DIRALE
      &(DALE,EXPOS,TETAH,TETMIN,TETMAX,NDALE)
-!
-!***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    DISCRETISES A DIRECTIONAL ENERGY SPECTRUM IN
-!+                NDALE BANDS OF EQUAL ENERGY. THE RESULT IS A
-!+                LIST OF DIRECTIONS CORRESPONDING TO EACH BAND.
-!+
-!+      USES THE FORMULATION GIVEN BY GODA IN ' RANDOM SEAS AND
-!+      DESIGN OF MARITIME STRUCTURES' - UNIVERSITY OF TOKYO PRESS
-!+
-!+      G = ( COS( (TETA-TETAH))/2 ) )**EXPOS
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!+   LINKED TO BIEF 5.0
-!
-!history  D. AELBRECHT (LNH)
-!+        02/06/1999
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DALE           |<--| DIRECTIONS FOR SPECTRUM DISCRETISATION
-!| EXPOS          |-->| COEFFICIENT FOR THE SPECTRUM FORMULA
-!| NDALE          |-->| NUMBER OF DISCRETISATION BAND
-!| TETAH          |-->| MAIN DIRECTION OF THE PROPAGATION
-!| TETMAX         |-->| MAXIMUM VALUE FOR THE PROPAGATION ANGLE
-!| TETMIN         |-->| MAXIMUM VALUE FOR THE PROPAGATION ANGLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_ARTEMIS, ONLY: SPD

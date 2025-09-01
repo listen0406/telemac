@@ -1,76 +1,23 @@
-!                   ***************************
-                    SUBROUTINE NOMVAR_TELEMAC2D
-!                   ***************************
-!
+!> @brief GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
+!!        FILES (IN TEXTE) AND FOR THE PREVIOUS COMPUTATION
+!!        RESULTS FILE (IN TEXTPR).
+!!        TEXTE AND TEXTPR ARE GENERALLY EQUAL EXCEPT IF THE
+!!        PREVIOUS COMPUTATION COMES FROM ANOTHER SOFTWARE.
+!!
+!! @param[in,out] TEXTE        SEE ABOVE
+!! @param[in,out] TEXTPR       SEE ABOVE
+!! @param[in,out] MNEMO        MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
+!! @param[in]     NPERIAF      NUMBER OF PERIODS FOR FOURRIER ANALYSIS
+!! @param[in]     NTRAC        NUMBER OF TRACERS
+!! @param[in]     NAMETRAC     NAME OF TRACERS (GIVEN BY KEYWORDS)
+!! @param[in]     N_NAMES_PRIV NUMBER OF NAMES OF PRIVATE VARIABLES GIVEN
+!! @param[in]     NAMES_PRIVE  NAME OF PRIVATE VARIABLES GIVEN BY USER
+!! @param[in]     SECCURRENTS  IF YES SECONDARY CURRENTS COMPUTED
+!! @param[in]     NADVAR
+!! @param[in]     NAMES_ADVAR
+      SUBROUTINE NOMVAR_TELEMAC2D
      &(TEXTE,TEXTPR,MNEMO,NPERIAF,NTRAC,NAMETRAC,N_NAMES_PRIV,
      & NAMES_PRIVE,SECCURRENTS,NADVAR,NAMES_ADVAR)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
-!+                FILES (IN TEXTE) AND FOR THE PREVIOUS COMPUTATION
-!+                RESULTS FILE (IN TEXTPR).
-!+
-!+                TEXTE AND TEXTPR ARE GENERALLY EQUAL EXCEPT IF THE
-!+                PREVIOUS COMPUTATION COMES FROM ANOTHER SOFTWARE.
-!
-!history  J-M HERVOUET (LNHE)
-!+        31/08/2007
-!+        V5P8
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  D WANG & P TASSI (LNHE)
-!+        10/07/2014
-!+        V7P0
-!+   Secondary flow correction: add variables
-!+   tau_s, Omega/h and r^{-1} for visualization
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        27/07/2015
-!+        V7P1
-!+   Now taking into account names of private arrays given by user.
-!
-!history  S.E. BOURBAN (HRW)
-!+        20/06/2016
-!+        V7P2
-!+   Now taking into account names of differentiators given by user.
-!
-!history J-M HERVOUET (EDF LAB, LNHE)
-!+        20/07/2016
-!+        V7P2
-!+   Elder model of turbulence is asked, the name of viscosity is
-!+   replaced by longitudinal dispersion.
-!
-!history  B.GLANDER (BAW)
-!+        06/12/2017
-!+        V7P2
-!+   add variable 35 with Referenz Level (ZRL) for Nestor
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MNEMO          |<--| MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
-!| N_NAMES_PRIV   |-->| NUMBER OF NAMES OF PRIVATE VARIABLES GIVEN
-!| NAMES_PRIVE    |-->| NAME OF PRIVATE VARIABLES GIVEN BY USER
-!| NAMETRAC       |-->| NAME OF TRACERS (GIVEN BY KEYWORDS)
-!| NPERIAF        |-->| NUMBER OF PERIODS FOR FOURRIER ANALYSIS
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| TEXTE          |<--| SEE ABOVE
-!| TEXTPR         |<--| SEE ABOVE
-!| SECCURRENTS    |-->| IF YES SECONDARY CURRENTS COMPUTED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D, ONLY : IND_SEC,ITURB,ADR_TRAC,NVAR_T2D

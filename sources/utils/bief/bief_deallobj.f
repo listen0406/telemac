@@ -1,23 +1,8 @@
-!                   ************************
-                    SUBROUTINE BIEF_DEALLOBJ
-!                   ************************
-!
+!> @brief DEALLOCATES MEMORY FOR A BIEF_OBJ STRUCTURE.
+!!
+!! @param[in,out] OBJ THE OBJECT TO BE DEALLOCATED
+      SUBROUTINE BIEF_DEALLOBJ
      &(OBJ)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    DEALLOCATES MEMORY FOR A BIEF_OBJ STRUCTURE.
-!
-!history  Y AUDOUIN (LNHE)
-!+        25/05/2013
-!+        V7P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| OBJ            |<->| THE OBJECT TO BE DEALLOCATED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_BIEF_DEALLOBJ => BIEF_DEALLOBJ
 !

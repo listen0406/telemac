@@ -1,72 +1,25 @@
-!                       ******************
-                        SUBROUTINE DIFFRAC
-!                       ******************
-!
+!> @brief COMPUTES DIFFRACTION.
+!!        COMPUTES THE DIFFRACTION TERM AND THE
+!!        DIFFRACTION-CORRECTED GROUP VELOCITY
+!!
+!! @param[in,out] CX     ADVECTION FIELD ALONG X(OR PHI)
+!! @param[in,out] CY     ADVECTION FIELD ALONG Y(OR LAMBDA)
+!! @param[in,out] CT     ADVECTION FIELD ALONG TETA
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     CG     DISCRETIZED GROUP VELOCITY
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     IFF    FREQUENCY INDEX
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     F      VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     RX     ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in]     RY     ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in]     RXX    ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in]     RYY    ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in]     NEIGB  NEIGHBOUR POINTS FOR MESHFREE METHOD
+      SUBROUTINE DIFFRAC
      &( CX    , CY    , CT    , XK    , CG    , NPOIN2, NDIRE ,
      &  IFF   , NF    , F     , RX    , RY    , RXX   , RYY   , NEIGB )
-!
-!***********************************************************************
-! TOMAWAC   V7P0                                   25/06/2012
-!***********************************************************************
-!
-!brief    COMPUTES DIFFRACTION.
-!+
-!+            COMPUTES THE DIFFRACTION TERM AND THE
-!+            DIFFRACTION-CORRECTED GROUP VELOCITY
-!
-!history  E. KRIEZI (LNH)
-!+        04/12/2006
-!+        V5P5
-!+
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        10/12/2012
-!+        V6P3
-!+   4 subroutines GRAD-... inlined and removed from the tomawac library
-!+   and then optimised.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        21/03/2013
-!+        V6P3
-!+   Now velocities modified, not fully computed.
-!+   A preliminary call of conwac is requested.
-!
-!history  J-M HERVOUET (EDF - LNHE)
-!+        08/01/2014
-!+        V7P0
-!+   CALL PARCOM suppressed by using new argument ASSPAR in VECTOR
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CG             |-->| DISCRETIZED GROUP VELOCITY
-!| COSTET         |-->| COSINE OF TETA ANGLE
-!| CX             |<->| ADVECTION FIELD ALONG X(OR PHI)
-!| CY             |<->| ADVECTION FIELD ALONG Y(OR LAMBDA)
-!| CT             |<->| ADVECTION FIELD ALONG TETA
-!| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
-!| DIFFRA         |-->| IF >0 DIFFRACTION IS CONSIDERED
-!|                      IF = 1 MSE FORMULATION
-!|                      IF = 2 RMSE FORMULATION
-!| F              |<->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FLTDIF         |-->| IF TRUE, LOCAL AMPLITUDES ARE FILTERED
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| IFF            |-->| FREQUENCY INDEX
-!| MAXNSP         |-->| CONSTANT FOR MESHFREE TECHNIQUE
-!| NB_CLOSE       |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NEIGB          |-->| NEIGHBOUR POINTS FOR MESHFREE METHOD
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
-!| RX             |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| RXX            |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| RY             |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| RYY            |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| SINTET         |-->| SINE OF TETA ANGLE
-!| SPHE           |-->| LOGICAL INDICATING SPHERICAL COORD ASSUMPTION
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!| XKONPT         |<--| ARRAY USED FOR COMPUTING DIFFRACTION PARAMETER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,ST1,ST0,IELM2,SA,MESH,

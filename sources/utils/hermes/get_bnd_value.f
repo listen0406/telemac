@@ -1,42 +1,28 @@
-!                   ************************
-                    SUBROUTINE GET_BND_VALUE
-!                   ************************
-!
+!> @brief Returns an array containing the boundary type for each
+!!        boundary point
+!!
+!! @param[in]     FFORMAT      FORMAT OF THE FILE
+!! @param[in]     FID          FILE DESCRIPTOR
+!! @param[in]     TYP_BND_ELEM TYPE OF THE BOUNDARY ELEMENTS
+!! @param[in]     NELEBD       NUMBER OF BOUNDARY ELEMENTS
+!! @param[in,out] LIHBOR       TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in,out] LIUBOR       TYPE OF BOUNDARY CONDITIONS ON U
+!! @param[in,out] LIVBOR       TYPE OF BOUNDARY CONDITIONS ON V
+!! @param[in,out] HBOR         PRESCRIBED BOUNDARY CONDITION ON DEPTH
+!! @param[in,out] UBOR         PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
+!! @param[in,out] VBOR         PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
+!! @param[in,out] CHBORD       FRICTION COEFFICIENT AT BOUNDARY
+!! @param[in]     TRAC         IF YES, THERE ARE TRACERS
+!! @param[in,out] LITBOR       PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
+!! @param[in,out] TBOR         PRESCRIBED BOUNDARY CONDITION ON TRACER
+!! @param[in,out] ATBOR        THERMAL EXCHANGE COEFFICIENT
+!! @param[in,out] BTBOR        THERMAL EXCHANGE COEFFICIENT
+!! @param[in]     NPTFR        NUMBER OF BOUNDARY POINTS
+!! @param[out]    IERR         0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_BND_VALUE
      &(FFORMAT,FID,TYP_BND_ELEM,NELEBD,LIHBOR,LIUBOR,
      & LIVBOR,HBOR,UBOR,VBOR,CHBORD,TRAC,
      & LITBOR,TBOR,ATBOR,BTBOR,NPTFR,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns an array containing the boundary type for each
-!+        boundary point
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| TYP_BND_ELEM   |-->| TYPE OF THE BOUNDARY ELEMENTS
-!| NELEBD         |-->| NUMBER OF BOUNDARY ELEMENTS
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON U
-!| LIVBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON V
-!| HBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON DEPTH
-!| UBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
-!| VBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!| CHBORD         |<--| FRICTION COEFFICIENT AT BOUNDARY
-!| TRAC           |-->| IF YES, THERE ARE TRACERS
-!| LITBOR         |-->| PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
-!| TBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON TRACER
-!| ATBOR,BTBOR    |<--| THERMAL EXCHANGE COEFFICIENTS.
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

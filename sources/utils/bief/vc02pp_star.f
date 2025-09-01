@@ -1,61 +1,39 @@
-!                   **********************
-                    SUBROUTINE VC02PP_STAR
-!                   **********************
-!
+!> @brief COMPUTES THE PRODUCT OF THE DIFFUSION MATRIX BY FUNCTION U
+!!        CORRESPONDS TO MATRIX COMPUTED IN MT02PP_STAR
+!!        F, G AND H ARE THE DIFFUSION COEFFICIENTS ALONG X, Y AND Z
+!!
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     SF     BIEF_OBJ STRUCTURE OF F
+!! @param[in]     SG     BIEF_OBJ STRUCTURE OF G
+!! @param[in]     SH     BIEF_OBJ STRUCTURE OF H
+!! @param[in]     SU
+!! @param[in]     F      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     G      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     H      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     U
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     Z      ELEVATIONS OF POINTS, PER POINTS
+!! @param[in]     SURFAC AREA OF TRIANGLES
+!! @param[in]     IKLE1  FIRST POINT OF PRISMS
+!! @param[in]     IKLE2  SECOND POINT OF PRISMS
+!! @param[in]     IKLE3  THIRD POINT OF PRISMS
+!! @param[in]     IKLE4  FOURTH POINT OF PRISMS
+!! @param[in]     IKLE5  FIFTH POINT OF PRISMS
+!! @param[in]     IKLE6  SIXTH POINT OF PRISMS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W3     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W4     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W5     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W6     RESULT IN NON ASSEMBLED FORM
+!! @param[in]     FORMUL
+      SUBROUTINE VC02PP_STAR
      &( XMUL,SF,SG,SH,SU,F,G,H,U,X,Y,Z,SURFAC,
      &  IKLE1,IKLE2,IKLE3,IKLE4,IKLE5,IKLE6,NELEM,NELMAX,
      &  W1,W2,W3,W4,W5,W6,FORMUL)
-!
-!***********************************************************************
-! BIEF   V6P2                                         23/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE PRODUCT OF THE DIFFUSION MATRIX BY FUNCTION U
-!         CORRESPONDS TO MATRIX COMPUTED IN MT02PP_STAR
-!         F, G AND H ARE THE DIFFUSION COEFFICIENTS ALONG X, Y AND Z
-!
-!history  J-M HERVOUET (LNHE)
-!+        23/06/2011
-!+        V6P1
-!+   First version
-!
-!history  U.H. MERKEL
-!+        18/07/2012
-!+        V6P2
-!+   Replaced EPSILON with CHOUIA due to nag compiler problems
-!
-!history  J-M HERVOUET (EDF R&D LNHE)
-!+        07/01/2013
-!+        V6P3
-!+   X and Y are now given per element.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| G              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| H              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| IKLE1          |-->| FIRST POINT OF PRISMS
-!| IKLE2          |-->| SECOND POINT OF PRISMS
-!| IKLE3          |-->| THIRD POINT OF PRISMS
-!| IKLE4          |-->| FOURTH POINT OF PRISMS
-!| IKLE5          |-->| FIFTH POINT OF PRISMS
-!| IKLE6          |-->| SIXTH POINT OF PRISMS
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
-!| SG             |-->| BIEF_OBJ STRUCTURE OF G
-!| SH             |-->| BIEF_OBJ STRUCTURE OF H
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| W1             |<--| RESULT IN NON ASSEMBLED FORM
-!| W2             |<--| RESULT IN NON ASSEMBLED FORM
-!| W3             |<--| RESULT IN NON ASSEMBLED FORM
-!| W4             |<--| RESULT IN NON ASSEMBLED FORM
-!| W5             |<--| RESULT IN NON ASSEMBLED FORM
-!| W6             |<--| RESULT IN NON ASSEMBLED FORM
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!| Z              |-->| ELEVATIONS OF POINTS, PER POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF  !  , EX_VC04PP => VC04PP
 !

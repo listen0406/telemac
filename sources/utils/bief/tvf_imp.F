@@ -1,87 +1,57 @@
-!                   ******************
-                    SUBROUTINE TVF_IMP
-!                   ******************
-!
+!> @brief Semi-implicit distributive scheme.
+!!
+!! @param[in,out] F         VALUES OF F AT TIME N+1 OF SUB-ITERATION
+!! @param[in]     FC        VALUES OF F AT TIME N OF SUB-ITERATION
+!! @param[in]     FXMAT     FLUXES (NON ASSEMBLED IN PARALLEL)
+!! @param[in]     FXMATPAR  FLUXES (ASSEMBLED IN PARALLEL)
+!! @param[in]     DT        TIME-STEP
+!! @param[in]     FXBOR     FLUXES ON BOUNDARIES
+!! @param[in]     HNP1MT    INTERMEDIATE DEPTH H(N+1-TETA)
+!! @param[in]     FBOR      VALUES OF F AT THE PRESCRIBED BOUNDARIES
+!! @param[in]     SMH       SOURCE TERM IN CONTINUITY EQUATION
+!! @param[in]     YASMH     IF YES, SMH MUST BE TAKEN INTO ACCOUNT
+!! @param[in]     FSCEXP    EXPLICIT SOURCE TERM FOR F
+!! @param[in]     NSEG      NUMBER OF SEGMENTS
+!! @param[in]     NPOIN     NUMBER OF POINTS
+!! @param[in]     NPTFR     NUMBER OF BOUNDARY POINTS
+!! @param[in]     GLOSEG    GLOBAL NUMBER OF THE 2 POINTS OF A SEGMENT
+!! @param[in]     SIZGLO    FIRST DIMENSION OF GLOSEG
+!! @param[in]     NBOR      GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     LIMTRA    TECHNICAL BOUNDARY CONDITIONS FOR TRACERS
+!! @param[in]     KDIR      CONVENTION FOR DIRICHLET POINT
+!! @param[in]     KDDL      CONVENTION FOR DEGREE OF FREEDOM
+!! @param[in]     OPTSOU    TYPE OF SOURCES
+!!                          1: NORMAL
+!!                          2: DIRAC
+!! @param[in]     IOPT2     0: CONSERVATIVE ADVECTION FIELD
+!!                          1: NON CONSERVATIVE ADVECTION FIELD
+!! @param[in,out] FLBORTRA  FLUX OF TRACER AT THE BOUNDARIES
+!! @param[in]     SURNIT    SURNIT=1/NIT
+!! @param[in,out] MESH      MESH STRUCTURE
+!! @param[in,out] SF        BIEF_OBJ STRUCTURE OF F
+!! @param[in]     RAIN      IF YES: RAIN OR EVAPORATION
+!! @param[in]     PLUIE     RAIN OR EVAPORATION, IN M/S
+!! @param[in]     TRAIN     VALUE OF TRACER IN RAIN
+!! @param[in]     TETAF     IMPLICITATION COEFFICIENT ON F
+!! @param[in]     INFOGT    IF YES, PRINT INFORMATION ON SOLVER
+!! @param[in]     VOLU2D    INTEGRALS OF TEST FUNCTIONS, NOT ASSEMBLED IN //
+!! @param[in,out] SM
+!! @param[in]     PSIEXP
+!! @param[in,out] AM2
+!! @param[in,out] BB
+!! @param[in,out] SLVPSI
+!! @param[in]     PREDICTOR
+!! @param[in]     CORRECTOR
+!! @param[in]     ICOR      CURRENT CORRECTION NUMBER
+!! @param[in]     NCOR      TOTAL NUMBER OF CORRECTIONS ASKED
+!! @param[in,out] MASSOU    MASS ADDED BY SOURCE TERM
+      SUBROUTINE TVF_IMP
      &(F,FC,FXMAT,FXMATPAR,
      & DT,FXBOR,HNP1MT,FBOR,SMH,YASMH,FSCEXP,
      & NSEG,NPOIN,NPTFR,GLOSEG,SIZGLO,NBOR,LIMTRA,KDIR,KDDL,OPTSOU,
      & IOPT2,FLBORTRA,SURNIT,MESH,SF,RAIN,PLUIE,TRAIN,TETAF,INFOGT,
      & VOLU2D,SM,PSIEXP,AM2,BB,SLVPSI,
      & PREDICTOR,CORRECTOR,ICOR,NCOR,MASSOU)
-!
-!***********************************************************************
-! BIEF   V7P2
-!***********************************************************************
-!
-!brief    Semi-implicit distributive scheme.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        26/06/2015
-!+        V7P1
-!+   First version.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        01/09/2015
-!+        V7P1
-!+   Optimisation. Matrix simplified into a diagonal except for the last
-!+   correction. Does not spoil mass conservation and results virtually
-!+   unchanged.
-!+   Jacobi solver programmed here, when GMRES or direct solver
-!+   is not asked.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        30/06/2016
-!+        V7P2
-!+   Computing the global extrema for clipping the results that may be
-!+   out of range due to truncation errors. True errors may be hidden
-!+   but will be seen with the mass balance.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        30/06/2016
-!+        V7P2
-!+   Relaxing the clipping for monotony in case of rain (evaporation
-!+   may break the monotony).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME-STEP
-!| F              |<--| VALUES OF F AT TIME N+1 OF SUB-ITERATION
-!| FBOR           |-->| VALUES OF F AT THE PRESCRIBED BOUNDARIES
-!| FC             |-->| VALUES OF F AT TIME N OF SUB-ITERATION
-!| FLBORTRA       |<->| FLUX OF TRACER AT THE BOUNDARIES
-!| FSCEXP         |-->| EXPLICIT SOURCE TERM FOR F
-!| FXBOR          |-->| FLUXES ON BOUNDARIES
-!| FXMAT          |-->| FLUXES (NON ASSEMBLED IN PARALLEL)
-!| FXMATPAR       |-->| FLUXES (ASSEMBLED IN PARALLEL)
-!| GLOSEG         |-->| GLOBAL NUMBER OF THE 2 POINTS OF A SEGMENT.
-!| ICOR           |-->| CURRENT CORRECTION NUMBER
-!| INFOGT         |-->| IF YES, PRINT INFORMATION ON SOLVER
-!| IOPT2          |-->| 0: CONSERVATIVE ADVECTION FIELD
-!|                |   | 1: NON CONSERVATIVE ADVECTION FIELD
-!| KDDL           |-->| CONVENTION FOR DEGREE OF FREEDOM
-!| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
-!| LIMTRA         |-->| TECHNICAL BOUNDARY CONDITIONS FOR TRACERS
-!| MASSOU         |-->| MASS ADDED BY SOURCE TERM
-!| MESH           |-->| MESH STRUCTURE
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NCOR           |-->| TOTAL NUMBER OF CORRECTIONS ASKED
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| OPTSOU         |-->| TYPE OF SOURCES
-!|                |   | 1: NORMAL
-!|                |   | 2: DIRAC
-!| PLUIE          |-->| RAIN OR EVAPORATION, IN M/S
-!| RAIN           |-->| IF YES: RAIN OR EVAPORATION
-!| SF             |<->| BIEF_OBJ STRUCTURE OF F
-!| SIZGLO         |-->| FIRST DIMENSION OF GLOSEG
-!| SMH            |-->| SOURCE TERM IN CONTINUITY EQUATION
-!| SURNIT         |-->| SURNIT=1/NIT
-!| TETAF          |-->| IMPLICITATION COEFFICIENT ON F
-!| HNP1MT         |-->| INTERMEDIATE DEPTH H(N+1-TETA)
-!| TRAIN          |-->| VALUE OF TRACER IN RAIN
-!| VOLU2D         |-->| INTEGRALS OF TEST FUNCTIONS, NOT ASSEMBLED IN //
-!| YASMH          |-->| IF YES, SMH MUST BE TAKEN INTO ACCOUNT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_TVF_IMP => TVF_IMP
       USE DECLARATIONS_SPECIAL

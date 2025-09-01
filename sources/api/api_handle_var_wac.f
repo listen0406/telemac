@@ -1,7 +1,4 @@
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@brief Getter/setter of tomawac variables
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
+!> @brief Getter/setter of TOMAWAC variables
       MODULE API_HANDLE_VAR_WAC
 
         USE API_HANDLE_ERROR
@@ -22,9 +19,14 @@
 !
       CONTAINS
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get a double array
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Get a double array
+      !!
+      !! @param[in]     INST
+      !! @param[in]     VARNAME
+      !! @param[out]    VALEUR
+      !! @param[in]     DIM1
+      !! @param[out]    IERR
+      !! @param[in]     BLOCK_INDEX
       SUBROUTINE GET_DOUBLE_ARRAY_WAC_D
      &     (INST, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
@@ -90,9 +92,14 @@
 !
       END SUBROUTINE GET_DOUBLE_ARRAY_WAC_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Defines the value of a double variable of tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Defines the value of a double variable of tomawac
+      !!
+      !! @param[in,out] INST
+      !! @param[in]     VARNAME
+      !! @param[in]     VALEUR
+      !! @param[in]     DIM1
+      !! @param[out]    IERR
+      !! @param[in]     BLOCK_INDEX
       SUBROUTINE SET_DOUBLE_ARRAY_WAC_D
      &     (INST, VARNAME, VALEUR, DIM1, IERR, BLOCK_INDEX)
 !
@@ -146,9 +153,13 @@
 !
       END SUBROUTINE SET_DOUBLE_ARRAY_WAC_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get an integer variable from tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Get an integer variable from tomawac
+      !!
+      !! @param[in]     INST
+      !! @param[in]     VARNAME
+      !! @param[out]    VALEUR
+      !! @param[in]     DIM1
+      !! @param[out]    IERR
       SUBROUTINE GET_INTEGER_ARRAY_WAC_D
      &     (INST, VARNAME, VALEUR, DIM1, IERR)
 !
@@ -176,9 +187,13 @@
 !
       END SUBROUTINE GET_INTEGER_ARRAY_WAC_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Defines the value of an integer variable of tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Defines the value of an integer variable of tomawac
+      !!
+      !! @param[in,out] INST
+      !! @param[in]     VARNAME
+      !! @param[in]     VALEUR
+      !! @param[in]     DIM1
+      !! @param[out]    IERR
       SUBROUTINE SET_INTEGER_ARRAY_WAC_D
      &     (INST, VARNAME, VALEUR, DIM1, IERR)
 !
@@ -206,18 +221,16 @@
 !
       END SUBROUTINE SET_INTEGER_ARRAY_WAC_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get a double variable from tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] VARNAME Name of the variable to read
-      !>@param[out] VALEUR Contains the read value
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[in] INDEX3 Index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Get a double variable from tomawac
+      !!
+      !! @param[in]     INST    The instance
+      !! @param[in]     VARNAME Name of the variable to read
+      !! @param[out]    VALEUR  Contains the read value
+      !! @param[in]     INDEX1  Index on the first dimension
+      !! @param[in]     INDEX2  Index on the second dimension
+      !! @param[in]     INDEX3  Index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_DOUBLE_WAC_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -341,18 +354,16 @@
 !
       END SUBROUTINE GET_DOUBLE_WAC_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Defines the value of a double variable of tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] VARNAME Name of the variable to write
-      !>@param[in] VALEUR The value to write in the variable
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[in] INDEX3 Index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Defines the value of a double variable of tomawac
+      !!
+      !! @param[in,out] INST    The instance
+      !! @param[in]     VARNAME Name of the variable to write
+      !! @param[in]     VALEUR  The value to write in the variable
+      !! @param[in]     INDEX1  Index on the first dimension
+      !! @param[in]     INDEX2  Index on the second dimension
+      !! @param[in]     INDEX3  Index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_DOUBLE_WAC_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -475,18 +486,16 @@
 !
       END SUBROUTINE SET_DOUBLE_WAC_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get an integer variable from tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] VARNAME Name of the variable to read
-      !>@param[out] VALEUR Containis the read value
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[in] INDEX3 Index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Get an integer variable from tomawac
+      !!
+      !! @param[in]     INST    The instance
+      !! @param[in]     VARNAME Name of the variable to read
+      !! @param[out]    VALEUR  Containis the read value
+      !! @param[in]     INDEX1  Index on the first dimension
+      !! @param[in]     INDEX2  Index on the second dimension
+      !! @param[in]     INDEX3  Index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_INTEGER_WAC_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -562,18 +571,16 @@
 !
       END SUBROUTINE GET_INTEGER_WAC_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Defines the value of an integer variable of tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] VARNAME Name of the variable to write
-      !>@param[in] VALEUR The value to write in the variable
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[in] INDEX3 Index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Defines the value of an integer variable of tomawac
+      !!
+      !! @param[in,out] INST    The instance
+      !! @param[in]     VARNAME Name of the variable to write
+      !! @param[in]     VALEUR  The value to write in the variable
+      !! @param[in]     INDEX1  Index on the first dimension
+      !! @param[in]     INDEX2  Index on the second dimension
+      !! @param[in]     INDEX3  Index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_INTEGER_WAC_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -634,18 +641,16 @@
 !
       END SUBROUTINE SET_INTEGER_WAC_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get a string variable from tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] VARNAME Name of the variable to read
-      !>@param[out] VALEUR Containis the read value
-      !>@param[in] VALUELEN Length of the string
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Get a string variable from tomawac
+      !!
+      !! @param[in]     INST     The instance
+      !! @param[in]     VARNAME  Name of the variable to read
+      !! @param[out]    VALEUR   Containis the read value
+      !! @param[in]     VALUELEN Length of the string
+      !! @param[in]     INDEX1   Index on the first dimension
+      !! @param[in]     INDEX2   Index on the second dimension
+      !! @param[out]    IERR     0 if subroutine successful,
+      !!                         error id otherwise
       SUBROUTINE GET_STRING_WAC_D
      &     (INST, VARNAME, VALEUR, VALUELEN, INDEX1, INDEX2, IERR)
 !
@@ -684,18 +689,16 @@
 !
       END SUBROUTINE GET_STRING_WAC_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Defines the value of a string variable of tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] VARNAME Name of the variable to write
-      !>@param[in] VALEUR The value to write in the variable
-      !>@param[in] VALUELEN Length of the string
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Defines the value of a string variable of tomawac
+      !!
+      !! @param[in,out] INST     The instance
+      !! @param[in]     VARNAME  Name of the variable to write
+      !! @param[in]     VALEUR   The value to write in the variable
+      !! @param[in]     VALUELEN Length of the string
+      !! @param[in]     INDEX1   Index on the first dimension
+      !! @param[in]     INDEX2   Index on the second dimension
+      !! @param[out]    IERR     0 if subroutine successful,
+      !!                         error id otherwise
       SUBROUTINE SET_STRING_WAC_D
      &     (INST, VARNAME, VALEUR, VALUELEN, INDEX1, INDEX2, IERR)
 !
@@ -723,18 +726,16 @@
 !
       END SUBROUTINE SET_STRING_WAC_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get a boolean variable from tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] VARNAME Name of the variable to read
-      !>@param[out] VALEUR Containis the read value
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[in] INDEX3 Index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Get a boolean variable from tomawac
+      !!
+      !! @param[in]     INST    The instance
+      !! @param[in]     VARNAME Name of the variable to read
+      !! @param[out]    VALEUR  Containis the read value
+      !! @param[in]     INDEX1  Index on the first dimension
+      !! @param[in]     INDEX2  Index on the second dimension
+      !! @param[in]     INDEX3  Index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_BOOLEAN_WAC_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -762,18 +763,16 @@
 !
       END SUBROUTINE GET_BOOLEAN_WAC_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Defines the value of a boolean variable of tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] VARNAME Name of the variable to write
-      !>@param[in] VALEUR The value to write in the variable
-      !>@param[in] INDEX1 Index on the first dimension
-      !>@param[in] INDEX2 Index on the second dimension
-      !>@param[in] INDEX3 Index on the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Defines the value of a boolean variable of tomawac
+      !!
+      !! @param[in,out] INST    The instance
+      !! @param[in]     VARNAME Name of the variable to write
+      !! @param[in]     VALEUR  The value to write in the variable
+      !! @param[in]     INDEX1  Index on the first dimension
+      !! @param[in]     INDEX2  Index on the second dimension
+      !! @param[in]     INDEX3  Index on the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_BOOLEAN_WAC_D
      &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
 !
@@ -796,17 +795,15 @@
 !
       END SUBROUTINE SET_BOOLEAN_WAC_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get size informations on a variable of tomawac
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] INST Instance
-      !>@param[in] VARNAME Name of the variable
-      !>@param[out] DIM1 Size of the first dimension
-      !>@param[out] DIM2 Size of the second dimension
-      !>@param[out] DIM3 Size of the third dimension
-      !>@param[out] IERR 0 if subroutine successfull,
+      !> @brief Get size informations on a variable of tomawac
+      !!
+      !! @param[in]     INST    Instance
+      !! @param[in]     VARNAME Name of the variable
+      !! @param[out]    DIM1    Size of the first dimension
+      !! @param[out]    DIM2    Size of the second dimension
+      !! @param[out]    DIM3    Size of the third dimension
+      !! @param[out]    IERR    0 if subroutine successful,
       !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_SIZE_WAC_D
      &         (INST, VARNAME, DIM1, DIM2, DIM3, IERR)
 !
@@ -873,24 +870,22 @@
 !
       END SUBROUTINE GET_VAR_SIZE_WAC_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get the information on the type of variable
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] VARNAME Name of the varaible
-      !>@param[out] VARTYPE Type of the varaible (INTEGER, DOUBLE,
-      !                     BOOLEAN, STRING)
-      !>@param[out] READONLY True if the varaible cannot be modified
-      !>@param[out] NDIM Name of the varaible
-      !>@param[out] IENT 1 if the numbering is on point
-      !>@param[out] JENT 1 if the numbering is on point
-      !>@param[out] KENT 1 if the numbering is on point
-      !>@param[out] GETPOS Postion after which the get is posible
-      !!                        on the variable
-      !>@param[out] SETPOS Postion after which the set is posible
-      !!                        on the variable
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Get the information on the type of variable
+      !!
+      !! @param[in]     VARNAME  Name of the variable
+      !! @param[out]    VARTYPE  Type of the variable (INTEGER, DOUBLE,
+      !!                         BOOLEAN, STRING)
+      !! @param[out]    READONLY True if the variable cannot be modified
+      !! @param[out]    NDIM     Name of the variable
+      !! @param[out]    IENT     1 if the numbering is on point
+      !! @param[out]    JENT     1 if the numbering is on point
+      !! @param[out]    KENT     1 if the numbering is on point
+      !! @param[out]    GETPOS   Postion after which the get is posible
+      !!                         on the variable
+      !! @param[out]    SETPOS   Postion after which the set is posible
+      !!                         on the variable
+      !! @param[out]    IERR     0 if subroutine successful,
+      !!                         error id otherwise
       SUBROUTINE GET_VAR_TYPE_WAC_D
      &        (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
      &         GETPOS,SETPOS,IERR)
@@ -1409,17 +1404,15 @@
 !
       END SUBROUTINE GET_VAR_TYPE_WAC_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get the description of the ith variable
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] I Number of the variable
-      !>@param[in] VAR_LEN Size of varname
-      !>@param[in] INFO_LEN Size of varinfo
-      !>@param[out] VARNAME Name of the variable
-      !>@param[out] VARINFO Description of the variable
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Get the description of the ith variable
+      !!
+      !! @param[in]     I        Number of the variable
+      !! @param[in]     VAR_LEN  Size of varname
+      !! @param[in]     INFO_LEN Size of varinfo
+      !! @param[out]    VARNAME  Name of the variable
+      !! @param[out]    VARINFO  Description of the variable
+      !! @param[out]    IERR     0 if subroutine successful,
+      !!                         error id otherwise
       SUBROUTINE GET_VAR_INFO_WAC_D(I, VAR_LEN, INFO_LEN,
      &                              VARNAME, VARINFO, IERR)
 !
@@ -1444,12 +1437,10 @@
         RETURN
       END SUBROUTINE GET_VAR_INFO_WAC_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Get a description of each variable
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Get a description of each variable
+      !!
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE SET_VAR_LIST_WAC_D(IERR)
 !
         INTEGER, INTENT(OUT) :: IERR

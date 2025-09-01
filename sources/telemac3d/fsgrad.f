@@ -1,57 +1,24 @@
-!                   *****************
-                    SUBROUTINE FSGRAD
-!                   *****************
-!
+!> @brief COMPUTES THE FREE SURFACE GRADIENT, TAKING INTO
+!!        ACCOUNT THE TREATMENT OF TIDAL FLATS.
+!!
+!! @param[in,out] GRADZS FREE SURFACE GRADIENT (BLOCK OF 2 COMPONENTS)
+!! @param[in,out] ZFLATS PIECE-WISE LINEAR FREE SURFACE
+!! @param[in]     Z      LAST PLANE OF THE Z COORDINATES OF THE 3D MESH
+!!                       (SEE CALLS TO FSGRAD), SO THE FREE SURFACE.
+!! @param[in]     ZF     BOTTOM ELEVATION
+!! @param[in]     IELM2H TYPE OF ELEMENT
+!! @param[in,out] MESH2D 2D MESH
+!! @param[in]     MSK    IF YES, THERE IS MASKING, MASKEL IS TO BE USED
+!! @param[in]     MASKEL ARRAY OF MASKS, PER ELEMENT
+!! @param[in]     UNSV2D INVERSE OF INTEGRAL OF BASES
+!! @param[in,out] T2_01  BIEF_OBJ STRUCTURE FOR LOCAL WORK
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[in]     OPTBAN OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
+!!                       MODIFIED AND PIECE-WISE LINEAR
+!! @param[in]     S      EMPTY BIEF_OBJ STRUCTURE
+      SUBROUTINE FSGRAD
      &(GRADZS,ZFLATS,Z,ZF,IELM2H,MESH2D,MSK,MASKEL,UNSV2D,T2_01,
      & NPOIN2,OPTBAN,S)
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                   31/07/2014
-!***********************************************************************
-!
-!brief    COMPUTES THE FREE SURFACE GRADIENT, TAKING INTO
-!+                ACCOUNT THE TREATMENT OF TIDAL FLATS.
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/07/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        31/07/2014
-!+        V7P0
-!+   Atmospheric pressure gradient systematically added to free surface
-!+   gradient.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GRADZS         |<->| FREE SURFACE GRADIENT (BLOCK OF 2 COMPONENTS)
-!| IELM2H         |-->| TYPE OF ELEMENT
-!| MASKEL         |-->| ARRAY OF MASKS, PER ELEMENT
-!| MESH2D         |<->| 2D MESH
-!| MSK            |-->| IF YES, THERE IS MASKING, MASKEL IS TO BE USED
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| OPTBAN         |-->| OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
-!|                |   | MODIFIED AND PIECE-WISE LINEAR
-!| S              |-->| EMPTY BIEF_OBJ STRUCTURE
-!| T2_01          |<->| BIEF_OBJ STRUCTURE FOR LOCAL WORK
-!| UNSV2D         |-->| INVERSE OF INTEGRAL OF BASES
-!| Z              |-->| LAST PLANE OF THE Z COORDINATES OF THE 3D MESH
-!|                |   | (SEE CALLS TO FSGRAD), SO THE FREE SURFACE.
-!| ZF             |-->| BOTTOM ELEVATION
-!| ZFLATS         |<->| PIECE-WISE LINEAR FREE SURFACE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC3D, ONLY : ATMOS,RHO0,GRAV,HN,TE3,T2_02,

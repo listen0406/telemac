@@ -1,24 +1,8 @@
-!                   ***********************************
-                    DOUBLE PRECISION FUNCTION P_DSUMERR
-!                   ***********************************
-!
+!> @brief SUM AND ERROR ROUNDING OF VALUES FROM ALL THE PROCESSORS.
+!!
+!! @param[in]     PARTIAL SEND BUFFER (SUM_VALUE, ERROR VALUE)
+      DOUBLE PRECISION FUNCTION P_DSUMERR
      &(PARTIAL)
-!
-!***********************************************************************
-! PARALLEL   V7P3                                  24/02/2016
-!***********************************************************************
-!
-!brief    SUM AND ERROR ROUNDING OF VALUES FROM ALL THE PROCESSORS.
-!
-!
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| PARTIAL         |-->| SEND BUFFER (SUM_VALUE, ERROR VALUE)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL

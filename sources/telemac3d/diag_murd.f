@@ -1,49 +1,17 @@
-!                   ********************
-                    SUBROUTINE DIAG_MURD
-!                   ********************
-!
+!> @brief BUILDS THE DIAGONAL OF THE MURD MATRIX.
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @param[in,out] DIAG   DIAGONAL OF THE MURD MATRIX
+!! @param[in]     XM     OFF-DIAGONAL TERMS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NPOIN3 NUMBER OF 3D POINTS
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     IELM3  TYPE OF ELEMENT
+!! @param[in]     DIM1X  FIRST DIMENSION OF XM
+      SUBROUTINE DIAG_MURD
      &(DIAG,XM,NELEM,NELMAX,NPOIN3,IKLE,IELM3,DIM1X)
-!
-!***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    BUILDS THE DIAGONAL OF THE MURD MATRIX.
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!history  J-M HERVOUET (LNHE)
-!+        23/04/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/10/2011
-!+        V6P2
-!+   Arguments IELM3 and DIM1X added. Tetrahedra treated.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIAG           |<->| DIAGONAL OF THE MURD MATRIX
-!| DIM1X          |-->| FIRST DIMENSION OF XM
-!| IELM3          |-->| TYPE OF ELEMENT
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| XM             |-->| OFF-DIAGONAL TERMS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

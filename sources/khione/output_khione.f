@@ -1,33 +1,25 @@
-!                     ************************
-                      SUBROUTINE OUTPUT_KHIONE
-!                     ************************
-!
+!> @brief "WRAPPER" FOR WRITE_HEADER, WRITE_MESH AND DESIMP SO THAT
+!!        OUTPUTS CAN BE DONE FROM WITHIN TELEMAC-2D WHEN USING
+!!        THE COUPLED MODEL RATHER THAN CONFLICTING PRINTOUT
+!!        PERIODS, VARSOR, MAXVAR, ETC.
+!!
+!! @param[in]     TITLE  STUDY TITLE
+!! @param[in]     NPOIN  NUMBER OF NODES
+!! @param[in]     AT     CURRENT TIME IN SECONDS
+!! @param[in]     LT     CURRENT NUMBER OF TIME STEPS
+!! @param[in]     MESH   MESH STRUCTURE
+!! @param[in]     TELSOR OUTPUT FOR TELEMAC
+!! @param[in]     DATE   START DATE
+!! @param[in]     MARTIM START TIME
+!! @param[in]     ISHEAD 1: WRITE HEADER; 0: DOES NOT WRITE HEADER
+!! @param[in]     ISMESH 1: WRITE MESH; 0: DOES NOT WRITE MESH
+!! @param[in]     ISVARS 1: WRITE VARS; 0: DOES NOT WRITE VARS
+!! @param[in]     TN
+!! @param[in]     NPOIN3
+!! @param[in]     NPLAN
+      SUBROUTINE OUTPUT_KHIONE
      &(TITLE,NPOIN,AT,LT,MESH,TELSOR,DATE,MARTIM,ISHEAD,ISMESH,ISVARS,
      & TN,NPOIN3,NPLAN)
-!
-!***********************************************************************
-! KHIONE   V7P3
-!***********************************************************************
-!
-!brief    "WRAPPER" FOR WRITE_HEADER, WRITE_MESH AND DESIMP SO THAT
-!+            OUTPUTS CAN BE DONE FROM WITHIN TELEMAC-2D WHEN USING
-!+            THE COUPLED MODEL RATHER THAN CONFLICTING PRINTOUT
-!+            PERIODS, VARSOR, MAXVAR, ETC.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| CURRENT TIME IN SECONDS
-!| DATE           |-->| START DATE
-!| ISHEAD         !-->| 1: WRITE HEADER; 0: DOES NOT WRITE HEADER
-!| ISMESH         !-->| 1: WRITE MESH; 0: DOES NOT WRITE MESH
-!| ISVARS         !-->| 1: WRITE VARS; 0: DOES NOT WRITE VARS
-!| LT             |-->| CURRENT NUMBER OF OF TIME STEP
-!| MARTIM         |-->| START TIME
-!| M3D            |-->| TRUE IF CALLED BY T3D
-!| MESH           |-->| MESH STRUCTURE
-!| NPOIN          |-->| NUMBER OF NODES
-!| TELSOR         |-->| OUTPUT FOR TELEMAC
-!| TITLE          |-->| STUDY TITLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_KHIONE

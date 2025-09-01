@@ -1,27 +1,12 @@
-!                   ************************
-                    SUBROUTINE GET_DATA_TIME
-!                   ************************
-!
+!> @brief Returns the time value of a given time step
+!!
+!! @param[in]     FFORMAT FORMAT OF THE FILE
+!! @param[in]     FID     FILE DESCRIPTOR
+!! @param[in]     RECORD  NUMBER OF THE TIME STEP
+!! @param[out]    TIME    TIME IN SECOND OF THE TIME STEP
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_DATA_TIME
      &(FFORMAT,FID,RECORD,TIME,IERR)
-!
-!***********************************************************************
-! HERMES   V7P1
-!***********************************************************************
-!
-!brief    Returns the time value of a given time step
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P1
-!+   First version
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| RECORD         |-->| NUMBER OF THE TIME STEP
-!| TIME           |<->| TIME IN SECOND OF THE TIME STEP
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

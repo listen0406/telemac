@@ -1,41 +1,16 @@
-!                       *****************
-                        SUBROUTINE ECRDEB
-!                       *****************
-!
+!> @brief OUVERTURE D'UN FICHIER POUR UNE COUPE
+!!        ECRITURE DU DEBUT DE L'ENTETE (TITRE,NBV,TEXTE)
+!!
+!! @param[in,out] CANAL   CANAL DE SORTIE
+!! @param[in,out] FFORMAT FORMAT DU FICHIER POUR LES COUPES
+!! @param[in]     TITCAS  TITRE LU DANS LE FICHIER DE RESULTATS
+!! @param[in]     NBVAR
+!! @param[in]     C2DH    INDICATEUR DE LA NATURE DE LA COUPE (H OU V)
+!! @param[in]     TEXTLU
+!! @param[in]     IC
+!! @param[in]     N
+      SUBROUTINE ECRDEB
      &(CANAL,FFORMAT,TITCAS,NBVAR,C2DH,TEXTLU,IC,N)
-!
-!***********************************************************************
-! POSTEL3D VERSION 5.1   01/09/99   T. DENOT (LNH) 01 30 87 74 89
-! FORTRAN90
-!***********************************************************************
-!
-!     FONCTION  :  OUVERTURE D'UN FICHIER POUR UNE COUPE
-!               + ECRITURE DU DEBUT DE l'ENTETE (TITRE,NBV,TEXTE).
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! !      NOM       !MODE!                   ROLE                       !
-! !________________!____!______________________________________________!
-! !   CANAL        ! -->! CANAL DE SORTIE                              !
-! !   FFORMAT      ! -->! FORMAT DU FICHIER POUR LES COUPES            !
-! !   TITCAS       ! -->! TITRE LU DANS LE FICHIER DE RESULTATS        !
-! !   NBV          ! -->! NOMBRE DE VARIABLES EN SORTIE                !
-! !   SORG3D       ! -->! INDICATEUR DES VARIABLES ENREGISTREES        !
-! !   C2DH         ! -->! INDICATEUR DE LA NATURE DE LA COUPE (H OU V) !
-! !________________!____!______________________________________________!
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!
-! SOUS-PROGRAMME APPELE PAR : PRE2DH , COUPEV
-! SOUS-PROGRAMME APPELES : ECRI2
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!***********************************************************************
 !
       USE BIEF
       USE INTERFACE_HERMES

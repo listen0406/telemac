@@ -1,47 +1,9 @@
-!                   *****************
-                    SUBROUTINE CALRE2
-!                   *****************
-!
-!
-!***********************************************************************
-! ARTEMIS   V7P3                                     Aug 2017
-!***********************************************************************
-!
-!brief    COMPUTES MEAN PARAMETERS OF THE WAVE SPECTRUM
-!+               (RANDOM SEAS) :
-!+                    K : MEAN WAVE NUMBER;
-!+                    C : MEAN PHASE CELERITY;
-!+                    CG : MEAN GROUP CELERITY.
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!+   LINKED TO BIEF 5.0
-!
-!history  D. AELBRECHT (LNH)
-!+        04/06/1999
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  N.DURAND (HRW)
-!+        August 2017
-!+        V7P3
-!+   DEUPI now defined in DECLARATIONS_ARTEMIS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief COMPUTES MEAN PARAMETERS OF THE WAVE SPECTRUM
+!!        (RANDOM SEAS) :
+!!        K : MEAN WAVE NUMBER;
+!!        C : MEAN PHASE CELERITY;
+!!        CG : MEAN GROUP CELERITY.
+      SUBROUTINE CALRE2
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

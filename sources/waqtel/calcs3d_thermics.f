@@ -1,64 +1,18 @@
-!                     ***************************
-                      SUBROUTINE CALCS3D_THERMICS
-!                     ***************************
-!
+!> @brief COMPUTES BOUNDARY CONDITIONS FOR WAQ THERMIC PROCESS
+!!        COUPLED WITH T3D
+!!
+!! @param[in]     NPOIN2
+!! @param[in]     NPOIN3
+!! @param[in]     TA
+!! @param[in,out] ATABOS
+!! @param[in,out] BTABOS
+!! @param[in]     PATMOS    ATMOSPHERIC PRESSURE
+!! @param[in]     ATMOSEXCH
+!! @param[in]     WINDX     X COMPONENT OF WIND VELOCITY
+!! @param[in]     WINDY     Y COMPONENT OF WIND VELOCITY
+!! @param[in]     RHO       WATER DENSITY
+      SUBROUTINE CALCS3D_THERMICS
      & (NPOIN2,NPOIN3,TA,ATABOS,BTABOS,PATMOS,ATMOSEXCH,WINDX,WINDY,RHO)
-!
-!***********************************************************************
-! WAQTEL   V8P2
-!***********************************************************************
-!
-!brief   COMPUTES BOUNDARY CONDITIONS FOR WAQ THERMIC PROCESS
-!        COUPLED WITH T3D
-!
-!history  R. ATA
-!+        21/02/2016
-!+        V7P2
-!+  Creation from old BORD3D (V7P0 and V7P1)
-!
-!history  S.E. BOURBAN (HRW)
-!+        07/06/2017
-!+        V7P3
-!+        Indexing tracer (IND_*) to avoid conflicting naming convention
-!+        between user defined tracers, water quality processes and
-!+        ice processes. Introduction of the array RANK_*.
-!
-!history  S.E. BOURBAN (HRW)
-!+        25/09/2017
-!+        V7P3
-!+        TEXP and TIMP are now additive to account for a variety of
-!+        of sources / sinks on a given TRACER
-!
-!history  C.-T. PHAM (LNHE)
-!+        31/07/2019
-!+        V8P1
-!+        Density RHO computed in drsurr in TELEMAC-3D and given to
-!+        WAQTEL as optional (none in 2D) rather than computed again
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME IN SECONDS
-!| DT             |-->| TIME STEP
-!| DIMM           |-->| 2D OR 3D
-!| MASSOU         |<--| MASS OF TRACER ADDED BY SOURCE TERM
-!| MAXSCE         |-->| MAXIMUM NUMBER OF SOURCES
-!| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS
-!| NPOIN          |-->| NUMBER OF NODES IN THE MESH
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| PATMOS         |-->| ATMOSPHERIC PRESSURE
-!| RHO            |-->| WATER DENSITY
-!| TETAT          |-->| COEFFICIENT OF IMPLICITATION FOR TRACERS.
-!| TEXP           |-->| EXPLICIT SOURCE TERM.
-!| TIMP           |-->| IMPLICIT SOURCE TERM.
-!| TN             |-->| TRACERS AT TIME N
-!| TSCE           |-->| PRESCRIBED VALUES OF TRACERS AT POINT SOURCES
-!| TSCEXP         |<--| EXPLICIT SOURCE TERM OF POINT SOURCES
-!|                |   | IN TRACER EQUATION, EQUAL TO:
-!|                |   | TSCE - ( 1 - TETAT ) TN
-!| VOLU2D         |-->| BASES AREA (NON ASSEMBLED)
-!| WINDX          |-->| X COMPONENT OF WIND VELOCITY
-!| WINDY          |-->| Y COMPONENT OF WIND VELOCITY
-!| YASMI          |<--| IF YES, THERE ARE IMPLICIT SOURCE TERMS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

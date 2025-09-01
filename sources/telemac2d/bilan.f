@@ -1,73 +1,30 @@
-!                   ****************
-                    SUBROUTINE BILAN
-!                   ****************
-!
+!> @brief CALCULATES THE BALANCE OF THE MASS OF WATER.
+!!
+!! @param[in,out] MESH            MESH STRUCTURE
+!! @param[in]     H               DEPTH AT TIME N+1
+!! @param[in,out] WORK            WORK ARRAY
+!! @param[in]     AT              TIME IN SECONDS
+!! @param[in]     DT              TIME STEP IN SECONDS
+!! @param[in]     LT              TIME STEP NUMBER
+!! @param[in]     NIT             TOTAL NUMBER OF TIME STEPS
+!! @param[in]     INFO            IF YES, PRINTING INFORMATIONS
+!! @param[in,out] MASSES          MASS OF TRACER ADDED BY SOURCE TERM
+!!                                SEE DIFSOU
+!! @param[in]     MSK             IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL          MASKING OF ELEMENTS
+!!                                =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     EQUA            STRING DESCRIBING THE EQUATIONS SOLVED
+!! @param[in]     POROSS          POROSITY, PER ELEMENT
+!! @param[in]     OPTBAN          OPTION FOR THE TREATMENT OF TIDAL FLATS
+!! @param[in]     NPTFR           NUMBER OF BOUNDARY POINTS
+!! @param[in,out] FLBOR           FLUXES AT BOUNDARY POINTS
+!! @param[in,out] FLUX_BOUNDARIES FLUXES OF LIQUID BOUNDARIES
+!! @param[in]     NUMLIQ          LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
+!! @param[in]     NFRLIQ          NUMBER OF LIQUID BOUNDARIES
+!! @param[in]     GAMMA           NEWMARK COEFFICIENT FOR TIME INTEGRATION
+      SUBROUTINE BILAN
      &(MESH,H,WORK,AT,DT,LT,NIT,INFO,MASSES,MSK,MASKEL,EQUA,POROSS,
      & OPTBAN,NPTFR,FLBOR,FLUX_BOUNDARIES,NUMLIQ,NFRLIQ,GAMMA)
-!
-!***********************************************************************
-! TELEMAC2D   V7P2
-!***********************************************************************
-!
-!brief    CALCULATES THE BALANCE OF THE MASS OF WATER.
-!
-!history
-!+        14/01/2005
-!+
-!+   COMPATIBLE COMPUTATION OF FLUXES AT EXITS
-!
-!history  J-M HERVOUET (LNHE)
-!+        27/03/2008
-!+        V5P9
-!+   PRINTS FLUXES PER BOUNDARY INSTEAD OF FREE AND IMPOSED FLUX
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history R. ATA (LNHE)
-!+        06/01/2012
-!+        V6P0
-!+   ADAPTATION FOR FV
-!
-!history J-M HERVOUET (EDF LAB, LNHE)
-!+        06/05/2016
-!+        V7P2
-!+    Now assuming that FLBOR is initialised if LT=0, and fluxes at
-!+    boundaries always computed.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME IN SECONDS
-!| DT             |-->| TIME STEP IN SECONDS
-!| EQUA           |-->| STRING DESCRIBING THE EQUATIONS SOLVED
-!| FLBOR          |-->| FLUXES AT BOUNDARY POINTS
-!| FLUX_BOUNDARIES|-->| FLUXES OF LIQUID BOUNDARIES
-!| H              |-->| DEPTH AT TIME N+1.
-!| INFO           |-->| IF YES, PRINTING INFORMATIONS
-!| LT             |-->| TIME STEP NUMBER
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MASSES         |-->| MASS OF TRACER ADDED BY SOURCE TERM
-!|                |   | SEE DIFSOU
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!| NIT            |-->| TOTAL NUMBER OF TIME STEPS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
-!| OPTBAN         |-->| OPTION FOR THE TREATMENT OF TIDAL FLATS
-!| POROSS         |-->| POROSITY, PER ELEMENT.
-!| WORK           |-->| WORK ARRAY
-!| GAMMA          |-->| NEWMARK COEFFICIENT FOR TIME INTEGRATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_BILAN => BILAN

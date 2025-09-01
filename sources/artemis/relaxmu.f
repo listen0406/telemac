@@ -1,32 +1,11 @@
-!                   ******************
-                    SUBROUTINE RELAXMU
-!                   ******************
+!> @brief COMPUTES THE NEW DISSIPATION COEFFICIENT
+!!        USING RELAXATION METHOD
+!!
+!! @param[in,out] ECRHMU ERROR ON WAVE HEIGHT BETWEEN 2 ITERATIONS
+!! @param[in,out] MODHMU MODULE OF WAVE HEIGHT FOR THE CURRENT ITER
+!! @param[in,out] ITERMU INDICE OF THE CURRENT CALCULATION
+      SUBROUTINE RELAXMU
      &(ECRHMU,MODHMU,ITERMU)
-!
-!
-!***********************************************************************
-! ARTEMIS   V7P0                                   06/2014
-!***********************************************************************
-!
-!brief    COMPUTES THE NEW DISSIPATION COEFFICIENT
-!+                USING RELAXATION METHOD
-!
-!history  C PEYRARD (LNHE)
-!+        27/03/2014
-!+        V7P0
-!+        NEW SUBROUTINE CREATED / IMPLEMENTED
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ITERMU             |-->| INDICE OF THE CURRENT CALCULATION
-!| ECRHMU             |-->| ERROR ON WAVE HEIGHT BETWEEN 2 ITERATIONS
-!| MODHMU             |-->| MODULE OF WAVE HEIGHT FOR THE CURRENT ITER.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

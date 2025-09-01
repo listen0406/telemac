@@ -1,58 +1,21 @@
-!                   *****************
-                    SUBROUTINE CPIK13
-!                   *****************
-!
+!> @brief EXTENDS THE CONNECTIVITY TABLE.
+!!        CASE OF AN EXTENSION TO QUADRATIC ELEMENTS.
+!!
+!! @param[in,out] IKLE   CONNECTIVITY TABLE
+!! @param[in,out] IKLBOR CONNECTIVITY TABLE OF BOUNDARY ELEMENTS
+!! @param[in]     ELTSEG SEGMENTS NUMBERS IN EVERY ELEMENT
+!! @param[in,out] NBOR   GLOBAL NUMBERS OF BOUNDARY POINTS
+!! @param[in]     NELBOR BOUNDARY ELEMENT THAT CONTAINS SEGMENT K
+!! @param[in]     NULONE LOCAL NUMBER OF K IN ELEMENT NELBOR
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     NPOIN  NUMBER OF POINTS IN THE MESH
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     NELEB  NUMBER OF BOUNDARY SEGMENTS
+!! @param[in]     NELEBX MAXIMUM NUMBER OF BOUNDARY SEGMENTS
+      SUBROUTINE CPIK13
      &(IKLE,IKLBOR,ELTSEG,NBOR,NELBOR,NULONE,NELEM,NELMAX,NPOIN,NPTFR,
      & NELEB,NELEBX)
-!
-!***********************************************************************
-! BIEF   V7P0                                     28/03/2014
-!***********************************************************************
-!
-!brief    EXTENDS THE CONNECTIVITY TABLE.
-!+                CASE OF AN EXTENSION TO QUADRATIC ELEMENTS.
-!
-!history  J-M HERVOUET (LNH)
-!+        20/03/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/05/2012
-!+        V6P2
-!+   Bug corrected in parallel
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        28/03/2014
-!+        V7P0
-!+   Adapted to new numbering of boundary segments.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTSEG         |-->| SEGMENTS NUMBERS IN EVERY ELEMENT
-!| IKLBOR         |-->| CONNECTIVITY TABLE OF BOUNDARY ELEMENTS
-!| IKLE           |<->| CONNECTIVITY TABLE
-!| NBOR           |-->| GLOBAL NUMBERS OF BOUNDARY POINTS
-!| NELBOR         |-->| BOUNDARY ELEMENT THAT CONTAINS SEGMENT K
-!| NELEB          |-->| NUMBER OF BOUNDARY SEGMENTS
-!| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY SEGMENTS
-!| NULONE         |-->| LOCAL NUMBER OF K IN ELEMENT NELBOR
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, ONLY : NCSIZE
 !

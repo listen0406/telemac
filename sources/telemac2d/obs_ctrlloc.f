@@ -1,25 +1,7 @@
-!                       ******************
-                        MODULE OBS_CTRLLOC
-!                       ******************
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Module containing all subroutines to deal with
-!+        the specifics of a control location, defined as an area
-!+        within which variables are computed and smoothed.
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        20/06/2023
-!+        V9P1
-!+        Initial implementation.
-!
-!details
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Module containing all subroutines to deal with
+!!        the specifics of a control location, defined as an area
+!!        within which variables are computed and smoothed.
+      MODULE OBS_CTRLLOC
 !
       USE DECLARATIONS_SPECIAL
       USE OBS_POND
@@ -63,30 +45,15 @@
 !
 !=======================================================================
 !
-!                     ********************************
-                      SUBROUTINE READ_FIC_CTR_SETTINGS
-!                     ********************************
-!
+!> @brief Set a default value for all parameters defining the location
+!!        (see DICO in the module declaration above).
+!!        Then reads and sets these with the values read from the user
+!!        file : FILE OF SETTINGS FOR THE CONTROL LOCATION
+!!
+!! @param[in]     IFIC UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
+!! @param[in]     J    ID NUMBER OF THE OBSTACLE
+      SUBROUTINE READ_FIC_CTR_SETTINGS
      &( IFIC,J )
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Set a default value for all parameters defining the location
-!+        (see DICO in the module declaration above).
-!+        Then reads and sets these with the values read from the user
-!+        file : FILE OF SETTINGS FOR THE CONTROL LOCATION
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFIC    |-->| UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
-!| J       |-->| ID NUMBER OF THE OBSTACLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

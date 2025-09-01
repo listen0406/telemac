@@ -1,40 +1,27 @@
-!                   *********************
-                    SUBROUTINE CHAR_GAUSS
-!                   *********************
-!
+!> @brief Prepares the data on advected Gauss points for the weak form
+!!        of the method of characteristics.
+!!
+!! @param[in,out] XCONV  ABSCISSAE OF GAUSS POINTS
+!! @param[in,out] YCONV  ORDINATES OF GAUSS POINTS
+!! @param[in,out] ZCONV  TRANSFORMED ELEVATIONS OF GAUSS POINTS
+!! @param[in,out] SHP    BARYCENTRIC COORDINATES OF GAUSS POINTS
+!! @param[in,out] SHZ
+!! @param[in,out] ELT    STARTING ELEMENT OF GAUSS POINTS
+!! @param[in,out] ETA
+!! @param[in]     X      ABSCISSAE OF MESH POINTS
+!! @param[in]     Y      ORDINATES OF MESH POINTS
+!! @param[in]     IKLE   CONNECTIVITY TABLE FOR ALL POINTS
+!! @param[in]     NPOIN  NUMBER OF POINTS IN THE MESH
+!! @param[in]     NELEM  NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS IN THE MESH
+!! @param[in,out] NG     TOTAL NUMBER OF GAUSS POINTS IN THE MESH
+!! @param[in]     NGAUSS NUMBER OF GAUSS POINTS PER ELEMENT
+!! @param[in]     IELM   TYPE OF ELEMENT
+!! @param[in]     NPLAN
+!! @param[in]     ZSTAR  TRANSFORMED ELEVATIONS OF MESH POINTS
+      SUBROUTINE CHAR_GAUSS
      &(XCONV,YCONV,ZCONV,SHP,SHZ,ELT,ETA,X,Y,IKLE,NPOIN,NELEM,NELMAX,
      & NG,NGAUSS,IELM,NPLAN,ZSTAR)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    Prepares the data on advected Gauss points for the weak form
-!+        of the method of characteristics.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        18/06/2013
-!+        V6P3
-!+    First version.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELT            |<--| STARTING ELEMENT OF GAUSS POINTS
-!| IELM           |-->| TYPE OF ELEMENT
-!| IKLE           |-->| CONNECTIVITY TABLE FOR ALL POINTS
-!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN THE MESH
-!| NG             |-->| TOTAL NUMBER OF GAUSS POINTS IN THE MESH
-!| NGAUSS         |-->| NUMBER OF GAUSS POINTS PER ELEMENT
-!| NLAN           |-->| NUMBER OF PLANES IN THE MESH IN 3D
-!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| SHP            |<--| BARYCENTRIC COORDINATES OF GAUSS POINTS
-!| XCONV          |<--| ABSCISSAE OF GAUSS POINTS
-!| YCONV          |<--| ORDINATES OF GAUSS POINTS
-!| ZCONV          |<--| TRANSFORMED ELEVATIONS OF GAUSS POINTS
-!| X              |-->| ABSCISSAE OF MESH POINTS
-!| Y              |-->| ORDINATES OF MESH POINTS
-!| ZSTAR          |-->| TRANSFORMED ELEVATIONS OF MESH POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

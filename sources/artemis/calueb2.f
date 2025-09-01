@@ -1,28 +1,6 @@
-!                   ******************
-                    SUBROUTINE CALUEB2
-!                   ******************
-!
-!
-!***********************************************************************
-! ARTEMIS   V7P3                                     Aug 2017
-!***********************************************************************
-!
-!brief    COMPUTES AN EFFECTIVE SPEED UE FOR THE ESTIMATION
-!+        OF THE FRICTION DISSIPATION UNDER IRREGULAR SEA STATES
-!+
-!
-!history  C.PEYRARD (LNHE)
-!+        06/2014
-!+        V7P0
-!+
-!
-!history  N.DURAND (HRW)
-!+        August 2017
-!+        V7P3
-!+   PI now defined in DECLARATIONS_ARTEMIS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief COMPUTES AN EFFECTIVE SPEED UE FOR THE ESTIMATION
+!!        OF THE FRICTION DISSIPATION UNDER IRREGULAR SEA STATES
+      SUBROUTINE CALUEB2
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

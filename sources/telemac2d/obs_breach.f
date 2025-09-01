@@ -1,33 +1,16 @@
-!                         *****************
-                          MODULE OBS_BREACH
-!                         *****************
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Module containing all subroutines to deal with obstacles
-!+        defined as masked or porous areas through which fluxes
-!+        are computed or controlled.
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
-!+        V9P1
-!+        Initial implementation.
-!+        This work is inspired from work done at HRW by M.S. TURNBULL
-!+        together with S.E. BOURBAN
-!
-!details
-!+       One polyline can be used by multiple obstacle definitions
-!+         for instance if weirs of different crests are placed
-!+         within the same barrier.
-!+       Only one polyline can be used to mask an aera.
-!+       The upstream and downstream sides of a polyline depend on
-!+         the orientation of the polyline - upstream is on the right
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Module containing all subroutines to deal with obstacles
+!!        defined as masked or porous areas through which fluxes
+!!        are computed or controlled.
+!!
+!! @details
+!! One polyline can be used by multiple obstacle definitions
+!! for instance if weirs of different crests are placed
+!! within the same barrier.
+!!
+!! Only one polyline can be used to mask an aera.
+!! The upstream and downstream sides of a polyline depend on
+!! the orientation of the polyline - upstream is on the right
+      MODULE OBS_BREACH
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF_DEF, ONLY : IPID,BIEF_OBJ
@@ -116,30 +99,18 @@
 !
 !=======================================================================
 !
-!                        ***************************
-        DOUBLE PRECISION FUNCTION GET_BRC_HYDRAULICS
-!                        ***************************
+!> @brief Hydraulics' laws applicable to bridges.
+!!
+!! @param[in]     AT   CURRENT TIME IN SECOND
+!! @param[in]     LT   CURRENT TIME ITERATION (FROM 0 AT THE START)
+!! @param[in]     GRAV GRAVITY
+!! @param[in]     J    OBSTACLE J
+!! @param[in]     SL1  WATER LEVEL ON A SIDE OF THE OBSTACLE
+!! @param[in]     SL2  WATER LEVEL ON THE OTHER SIDE OF THE OBSTACLE
+!! @param[in]     LD1  DYNAMIC LOAD ON A SIDE OF THE OBSTACLE
+!! @param[in]     LD2  DYNAMIC LOAD ON THE OTHER SIDE OF THE OBSTACLE
+      DOUBLE PRECISION FUNCTION GET_BRC_HYDRAULICS
      &( AT,LT,GRAV,J,SL1,SL2,LD1,LD2 )
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Hydraulics' laws applicable to bridges.
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        20/06/2023
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT            |-->| CURRENT TIME IN SECOND
-!| LT            |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| GRAV          |-->| GRAVITY
-!| J             |-->| OBSTACLE J
-!| SL1,SL2       |-->| WATER LEVEL ON EITHER SIDE OF THE OBSTACLE
-!| LD1,LD2       |-->| DYNAMIC LOAD ON EITHER SIDE OF THE OBSTACLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -161,30 +132,15 @@
 !
 !=======================================================================
 !
-!                     ********************************
-                      SUBROUTINE READ_FIC_BRC_SETTINGS
-!                     ********************************
-!
+!> @brief Set a default value for all parameters defining the obstacle
+!!        (see DICO in the module declaration above).
+!!        Then reads and sets these with the values read from the user
+!!        file : FILE OF SETTINGS FOR THE OBSTACLES
+!!
+!! @param[in]     IFIC UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
+!! @param[in]     J    ID NUMBER OF THE OBSTACLE
+      SUBROUTINE READ_FIC_BRC_SETTINGS
      &( IFIC,J )
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Set a default value for all parameters defining the obstacle
-!+        (see DICO in the module declaration above).
-!+        Then reads and sets these with the values read from the user
-!+        file : FILE OF SETTINGS FOR THE OBSTACLES
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFIC    |-->| UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
-!| J       |-->| ID NUMBER OF THE OBSTACLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -332,38 +288,23 @@
 !
 !=======================================================================
 !
-!                       ***************************
-                        SUBROUTINE GET_BRC_FLOWRATE
-!                       ***************************
-!
+!> @brief Set the 1D flow transfer through all PAIRs, calling on
+!!        GET_BRC_HYDRAULICS multiple times.
+!!
+!! @param[in,out] GEO   GEOMETRY ASSOCIATED TO AN OBSTACLE
+!! @param[in,out] VAR   TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
+!! @param[in,out] SMH   SOURCE TERM FOR THE CONTINUITY EQUATION
+!! @param[in,out] FU    SOURCE TERM FOR THE U-MOMENTUM EQUATION
+!! @param[in,out] FV    SOURCE TERM FOR THE V-MOMENTUM EQUATION
+!! @param[in,out] SUMQ  SUM OF ALL SOURCE/SINK TERMS WITHIN EACH MESH NODE
+!! @param[in]     GRAV  GRAVITATIONAL CONSTANT
+!! @param[in]     AT    CURRENT TIME IN SECONDS
+!! @param[in]     LT    CURRENT TIME ITERATION (FROM 0 AT THE START)
+!! @param[in]     DT    TIME STEP IN SECONDS
+!! @param[in]     NPOIN NUMBER OF NODES IN THE 2D MESH
+!! @param[in]     ENTET WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+      SUBROUTINE GET_BRC_FLOWRATE
      &( GEO,VAR,SMH,FU,FV,SUMQ,GRAV,AT,LT,DT,NPOIN,ENTET )
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief   Set the 1D flow transfer through all PAIRs, calling on
-!+        GET_BRC_HYDRAULICS multiple times.
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
-!| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
-!| SMH      |<->| SOURCE TERM FOR THE CONTINUITY EQUATION
-!| FU       |<->| SOURCE TERM FOR THE U-MOMENTUM EQUATION
-!| FV       |<->| SOURCE TERM FOR THE V-MOMENTUM EQUATION
-!| SUMQ     |<->| SUM OF ALL SOURCE/SINK TERMS WITHIN EACH MESH NODE
-!| GRAV     |-->| GRAVITATIONAL CONSTANT
-!| AT       |-->| CURRENT TIME IN SECONDS
-!| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| DT       |-->| TIME STEP IN SECONDS
-!| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
-!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -393,33 +334,18 @@
 !
 !=======================================================================
 !
-!                       ***************************
-                        SUBROUTINE GET_BRC_TRACRATE
-!                       ***************************
-!
+!> @brief Set the 1D tracer transfer through all PAIRs, given a
+!!        computed flow by GET_BRC_FLOWRATE.
+!!
+!! @param[in,out] GEO    GEOMETRY ASSOCIATED TO AN OBSTACLE
+!! @param[in,out] VAR    TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
+!! @param[in,out] TSCEXP SOURCE TERM FOR THE TRACER CONSERVATION EQUATION
+!! @param[in]     DT     TIME STEP IN SECONDS
+!! @param[in]     SUMQ   SUM OF ALL SOURCE/SINK TERMS WITHIN EACH MESH NODE
+!! @param[in]     NPOIN  NUMBER OF NODES IN THE 2D MESH
+!! @param[in]     ENTET  WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+      SUBROUTINE GET_BRC_TRACRATE
      &( GEO,VAR,TSCEXP,DT,SUMQ,NPOIN,ENTET )
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Set the 1D tracer transfer through all PAIRs, given a
-!+        computed flow by GET_BRC_FLOWRATE.
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
-!| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
-!| TSCEXP   |<->| SOURCE TERM FOR THE TRACER CONSERVATION EQUATION
-!| DT       |-->| TIME STEP IN SECONDS
-!| SUMQ     |-->| SUM OF ALL SOURCE/SINK TERMS WITHIN EACH MESH NODE
-!| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
-!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -450,31 +376,16 @@
 !
 !=======================================================================
 !
-!                       ***************************
-                        SUBROUTINE SET_BRC_APERTURE
-!                       ***************************
-!
+!> @brief
+!!
+!! @param[in,out] GEO   GEOMETRY ASSOCIATED TO AN OBSTACLE
+!! @param[in,out] VAR   TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
+!! @param[in]     DT    TIME STEP IN SECONDS
+!! @param[in]     HPROP RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
+!! @param[in]     NPOIN NUMBER OF NODES IN THE 2D MESH
+!! @param[in]     ENTET WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+      SUBROUTINE SET_BRC_APERTURE
      &( GEO,VAR,DT,HPROP,NPOIN,ENTET )
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        21/08/2024
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GEO      |<->| GEOMETRY ASSOCIATED TO AN OBSTACLE
-!| VAR      |<->| TELEMAC VARIABLES ASSOCIATED TO AN OBSTACLE
-!| HPROP    |-->| RELEVANT WATER DEPTH AT THIS STAGE OF THE CALL
-!| DT       |-->| TIME STEP IN SECONDS
-!| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
-!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

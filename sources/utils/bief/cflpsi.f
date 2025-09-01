@@ -1,46 +1,19 @@
-!                   *****************
-                    SUBROUTINE CFLPSI
-!                   *****************
-!
+!> @brief COMPUTES THE COURANT NUMBER AT EACH POINT OF THE MESH
+!!        AND FOR EACH TIMESTEP.
+!!
+!! @warning THE COORDINATES ARE HERE GIVEN BY ELEMENTS
+!!
+!! @param[in,out] SYGMA  COURANT NUMBER
+!! @param[in]     U      VELOCITY ALONG X
+!! @param[in]     V      VELOCITY ALONG Y
+!! @param[in]     DT     TIME STEP
+!! @param[in]     IELM   TYPE OF ELEMENT
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+      SUBROUTINE CFLPSI
      &(SYGMA,U,V,DT,IELM,MESH,MSK,MASKEL)
-!
-!***********************************************************************
-! BIEF   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE COURANT NUMBER AT EACH POINT OF THE MESH
-!+                AND FOR EACH TIMESTEP.
-!
-!warning  THE COORDINATES ARE HERE GIVEN BY ELEMENTS
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        07/05/2014
-!+        V7P0
-!+   Correction in //, SYGMA was not assembled.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME STEP.
-!| IELM           |-->| TYPE OF ELEMENT.
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| SYGMA          |<--| COURANT NUMBER.
-!| U              |-->| VELOCITY ALONG X.
-!| V              |-->| VELOCITY ALONG Y.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CFLPSI => CFLPSI
 !

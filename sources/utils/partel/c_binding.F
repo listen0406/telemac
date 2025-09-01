@@ -1,19 +1,5 @@
-!                   ****************
-                    MODULE C_BINDING
-!                   ****************
-!
-!***********************************************************************
-! PARTEL
-!***********************************************************************
-!
-!brief    Call to the partitioning software
-!
-!history   Y.AUDOUIN
-!+
-!+
-!+         created
-!
-!
+!> @brief Call to the partitioning software
+      MODULE C_BINDING
 !
         USE, INTRINSIC :: ISO_C_BINDING
 !
@@ -22,7 +8,7 @@
         INTERFACE
 !
           ! Metis function
-          SUBROUTINE C_MYMETIS_PARTMESHDUAL
+      SUBROUTINE C_MYMETIS_PARTMESHDUAL
      &        (NELEM, NPOIN, EPTR, EIND, VWGT,
      &         VSIZE, NCOMMONNODES, NPARTS, TPWGTS,
      &         OPTION, EDGECUT, EPART, NPART)
@@ -49,7 +35,7 @@
           END SUBROUTINE
         END INTERFACE
       CONTAINS
-          SUBROUTINE MYMETIS_PARTMESHDUAL
+      SUBROUTINE MYMETIS_PARTMESHDUAL
      &        (NELEM, NPOIN, EPTR, EIND,
      &          NCOMMONNODES, NPARTS,
      &          EDGECUT, EPART, NPART)

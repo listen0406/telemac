@@ -1,25 +1,16 @@
-!                       *******************
-                        SUBROUTINE FLUX_ROE
-!                       *******************
+!> @brief Computes Roe fluxes at the ij interface
+!!
+!! @param[in]     HI  WATER DEPTH ON THE LEFT CELL
+!! @param[in]     HJ  WATER DEPTH ON THE RIGHT CELL
+!! @param[in]     UI  VELOCITY U ON THE LEFT CELL
+!! @param[in]     UJ  VELOCITY U ON THE RIGHT CELL
+!! @param[in]     VI  VELOCITY V ON THE LEFT CELL
+!! @param[in]     VJ  VELOCITY V ON THE RIGHT CELL
+!! @param[in]     XN  X COMPONENT OF THE INTERFACE NORMAL
+!! @param[in]     YN  Y COMPONENT OF THE INTERFACE NORMAL
+!! @param[in,out] FLX FLUX AT THE INTERFACE
+      SUBROUTINE FLUX_ROE
      &(HI,HJ,UI,UJ,VI,VJ,XN,YN,FLX)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!>@brief  Computes Roe fluxes at the ij interface
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  FLX        FLUX AT THE INTERFACE
-!>@param  [in]      HI         WATER DEPTH ON THE LEFT CELL
-!>@param  [in]      HJ         WATER DEPTH ON THE RIGHT CELL
-!>@param  [in]      UI         VELOCITY U ON THE LEFT CELL
-!>@param  [in]      UJ         VELOCITY U ON THE RIGHT CELL
-!>@param  [in]      VI         VELOCITY V ON THE LEFT CELL
-!>@param  [in]      VJ         VELOCITY V ON THE RIGHT CELL
-!>@param  [in]      XN         X COMPONENT OF THE INTERFACE NORMAL
-!>@param  [in]      YN         Y COMPONENT OF THE INTERFACE NORMAL
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FLUX_ROE => FLUX_ROE
       USE DECLARATIONS_TELEMAC2D, ONLY: GRAV,EPS_FV

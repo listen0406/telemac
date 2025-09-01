@@ -1,68 +1,13 @@
-!                   *************************
-                    SUBROUTINE READ_FIC_FRLIQ
-!                   *************************
-!
+!> @brief READS AND INTERPOLATES VALUES FROM THE LIQUID BOUNDARY FILE.
+!!
+!! @param[in,out] Q      VARIABLE READ AND INTERPOLATED
+!! @param[in]     WHAT   VARIABLE TO LOOK FOR IN 9 CHARACTERS
+!! @param[in]     AT     TIME_RFF IN SECONDS
+!! @param[in]     NFIC   LOGICAL UNIT OF FILE
+!! @param[in]     LISTIN IF YES, PRINTS INFORMATION
+!! @param[out]    FOUND  IF FALSE: VARIABLE NOT FOUND
+      SUBROUTINE READ_FIC_FRLIQ
      &( Q , WHAT , AT , NFIC , LISTIN , FOUND)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    READS AND INTERPOLATES VALUES FROM THE LIQUID BOUNDARY FILE.
-!
-!history  J-M HERVOUET (LNHE)
-!+        10/08/2009
-!+        V6P0
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/06/2010
-!+        V6P0
-!+   SIZE OF LIGN PARAMETERIZED (SEE SIZELIGN)
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. COULET (ARTELIA GROUP)
-!+        08/11/2011
-!+        V6P2
-!+   Modification size WHAT and CHOIX_RFF due to modification of TRACER
-!
-!history  U.H. Merkel (BAW)
-!+        17/07/2012
-!+        V6P2
-!+   NAG: MAXVAL intrinsic! -> MAXVALUE_RFF
-!
-!history  J-M HERVOUET (LNHE)
-!+        13/12/2012
-!+        V6P3
-!+   Now works with tabs as well as spaces as delimiters.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        15/07/2016
-!+        V7P2
-!+   Now controlling that the time of a new line is greater than the
-!+   time of the previous line.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME_RFF IN SECONDS
-!| LISTIN         |-->| IF YES, PRINTS INFORMATION
-!| NFIC           |-->| LOGICAL UNIT OF FILE
-!| Q              |<--| VARIABLE READ AND INTERPOLATED
-!| FOUND          |<--| IF FALSE: VARIABLE NOT FOUND
-!| WHAT           |-->| VARIABLE TO LOOK FOR IN 9 CHARACTERS
-!| MARDAT         |-->| REFERENCE DATE OF THE SIMUMATION
-!| MARTIM         |-->| REFERENCE TIME OF THE SIMULATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC2D, ONLY : INFIC_RFF,TIME_RFF,CHOIX_RFF,
      &                                   IL1_RFF,IL2_RFF,TL1_RFF,

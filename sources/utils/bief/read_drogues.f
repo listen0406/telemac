@@ -1,43 +1,28 @@
-!                   ***********************
-                    SUBROUTINE READ_DROGUES
-!                   ***********************
-!
+!> @brief Reads the results for a given time step from a drogues file.
+!!        The drogues file will have to have been created previously
+!!        by the TELEMAC system
+!!
+!! @param[in,out] NP     NUMBER OF DROGUES
+!! @param[in,out] NP_MAX MAXIMUM NUMBER OF DROGUES
+!! @param[in,out] XP     ABSCISSAE OF DROGUES
+!! @param[in,out] YP     ORDINATES OF DROGUES
+!! @param[in,out] ZP     ELEVATIONS OF DROGUES
+!! @param[in,out] TAGP   TAG OF DROGUES
+!! @param[in,out] CLSP   CLASS OF DROGUES
+!! @param[in,out] ELTP   ELEMENT FOR EACH DROGUE
+!! @param[in,out] SHPP   BARYCENTRIC COORDINATES OF DROGUES IN THEIR
+!!                       ELEMENTS.
+!! @param[in]     NPOIN2 NUMBER OF POINTS OF 2D MESH
+!! @param[in]     NPOIN3 NUMBER OF POINTS OF 3D MESH
+!! @param[in]     NELEM  NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+!! @param[in]     T2DPLO PREVIOUS DROGUES COMPUTATION FILE
+      SUBROUTINE READ_DROGUES
      &( NP,NP_MAX,XP,YP,ZP,TAGP,CLSP,ELTP,SHPP,
      &  NPOIN2,NPOIN3,NELEM,NELMAX,IKLE,X,Y,T2DPLO )
-!
-!***********************************************************************
-! BIEF   V8P0
-!***********************************************************************
-!
-!brief    Reads the results for a given time step from a drogues file.
-!+        The drogues file will have to have been created previously
-!+        by the TELEMAC system
-!
-!history  S.E. BOURBAN (HRW)
-!+        21/08/2018
-!+        V8P0
-!+        New subroutine created to allow for continuous simulation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CLSP           |<--| CLASS OF DROGUES
-!| ELTP           |<--| ELEMENT FOR EACH DROGUE
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN THE MESH
-!| NP             |<--| NUMBER OF DROGUES
-!| NPOIN2         |-->| NUMBER OF POINTS OF 2D MESH
-!| NPOIN3         |-->| NUMBER OF POINTS OF 3D MESH
-!| NP_MAX         |-->| MAXIMUM NUMBER OF DROGUES
-!| SHPP           |<--| BARYCENTRIC COORDINATES OF DROGUES IN THEIR
-!|                |   | ELEMENTS.
-!| TAGP           |<--| TAG OF DROGUES
-!| T2DPLO         |-->| PREVIOUS DROGUES COMPUTATION FILE
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| XP             |<--| ABSCISSAE OF DROGUES
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| YP             |<--| ORDINATES OF DROGUES
-!| ZP             |<--| ELEVATIONS OF DROGUES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INITIAL_DROGUES, ONLY : NDRG_TAGS

@@ -1,24 +1,9 @@
-!                 *************************************
-                  DOUBLE PRECISION FUNCTION BIEF_GAMMLN
-!                 *************************************
-!
+!> @brief Returns the value ln(gamma(xx) for xx > 0) Full accuracy is
+!!        obtained for xx > 1.
+!!
+!! @param[in]     XX OPERAND
+      DOUBLE PRECISION FUNCTION BIEF_GAMMLN
      &(XX)
-!
-!***********************************************************************
-! BIEF   V6P3                                   07/03/2013
-!***********************************************************************
-!
-!brief    Returns the value ln(gamma(xx) for xx > 0) Full accuracy is
-!+        obtained for xx > 1.
-!
-!history  D J Evans-Roberts (HRW)
-!+        23/11/1993
-!+        V6P3
-!+   First version sent by Michiel Knaapen (HRW) on 07/03/2013.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| XX             |-->| OPERAND
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     USE BIEF
 !

@@ -1,20 +1,11 @@
-!                   *******************
-                    SUBROUTINE USER_VIT
-!                   *******************
-!
+!> @brief PRESCRIBES THE VELOCITY FOR VEL IMPOSED LIQUID BOUNDARIES.
+!!
+!! @param[in,out] VIT_VAL
+!! @param[in]     I       NUMBER OF LIQUID BOUNDARY
+!! @param[in]     N       GLOBAL NUMBER OF POINT
+!!                        IN PARALLEL NUMBER IN THE ORIGINAL MESH
+      SUBROUTINE USER_VIT
      &( VIT_VAL, I, N )
-!
-!***********************************************************************
-! TELEMAC2D   V7P1
-!***********************************************************************
-!
-!brief    PRESCRIBES THE VELOCITY FOR VEL IMPOSED LIQUID BOUNDARIES.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I              |-->| NUMBER OF LIQUID BOUNDARY
-!| N              |-->| GLOBAL NUMBER OF POINT
-!|                |   | IN PARALLEL NUMBER IN THE ORIGINAL MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

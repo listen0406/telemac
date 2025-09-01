@@ -1,42 +1,15 @@
-!                   ****************
-                    SUBROUTINE GRADP
-!                   ****************
-!
+!> @brief COMPUTES THE BASES FUNCTIONS GRADIENTS.
+!!
+!! @param[in]     NS   NUMBER OF POINTS IN THE MESH
+!! @param[out]    NT   NUMBER OF TRIANGLES IN THE MESH
+!! @param[in]     IKLE CONNECTIVITY TABLE
+!! @param[in]     AIRT AREA OF TRIANGLES
+!! @param[in]     X    ABSCISSAE OF NODES IN THE MESH
+!! @param[in]     Y    ORDINATES OF NODES IN THE MESH
+!! @param[out]    DPX  GRADIENT OF BASES FUNCTIONS WITH RESPECT TO X
+!! @param[out]    DPY  GRADIENT OF BASES FUNCTIONS WITH RESPECT TO Y
+      SUBROUTINE GRADP
      &(NS,NT,IKLE,AIRT,X,Y,DPX,DPY)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE BASES FUNCTIONS GRADIENTS.
-!
-!history  INRIA
-!+
-!+        V5P4
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AIRT           |-->| AREA OF TRIANGLES
-!| DPX            |<--| GRADIENT OF BASES FUNCTIONS WITH RESPECT TO X
-!| DPY            |<--| GRADIENT OF BASES FUNCTIONS WITH RESPECT TO Y
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| NS             |-->| NUMBER OF POINTS IN THE MESH
-!| NT             |-->| NUMBER OF TRIANGLES IN THE MESH
-!| X              |-->| ABSCISSAE OF NODES IN THE MESH
-!| Y              |-->| ORDINATES OF NODES IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

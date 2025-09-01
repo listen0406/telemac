@@ -1,42 +1,16 @@
-!                   *****************
-                    SUBROUTINE FDNRST
-!                   *****************
-!
+!> @brief FINDS THE NEAREST FROM -1 AND TO +1 POINTER.
+!!
+!! @param[in]     IFRM    FROM POINTER
+!! @param[in]     ITO     ????
+!! @param[in]     X       ABSCISSAE OF THE MESH POINTS
+!! @param[in]     Y       ORDINATES OF THE MESH POINTS
+!! @param[in]     NODENRS IF > 0 : NODE NUMBER
+!!                        IF
+!! @param[in]     NPOIN2  NUMBER OF POINTS IN 2D
+!! @param[in,out] IFRM1   ????
+!! @param[in,out] ITOP1   ????
+      SUBROUTINE FDNRST
      &(IFRM,ITO,X,Y,NODENRS,NPOIN2,IFRM1,ITOP1)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    FINDS THE NEAREST FROM -1 AND TO +1 POINTER.
-!
-!history  LEO POSTMA (DELFT HYDRAULICS)
-!+        03/04/2007
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFRM           |-->| ????
-!| IFRM1          |<--| ????
-!| ITO            |-->| ????
-!| ITOP1          |<--| ????
-!| NODENRS        |-->| IF > 0 : NODE NUMBER
-!|                |   | IF
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| X,Y            |-->| NODE COORDINATES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

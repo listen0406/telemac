@@ -1,27 +1,12 @@
-!                   *************************
-                    SUBROUTINE GET_MESH_NPOIN
-!                   *************************
-!
+!> @brief Returns the number of point for the given element type in the mesh file
+!!
+!! @param[in]     FFORMAT  FORMAT OF THE FILE
+!! @param[in]     FID      FILE DESCRIPTOR
+!! @param[in]     TYP_ELEM TYPE OF THE ELEMENT
+!! @param[out]    NPOIN    THE NUMBER OF POINTS
+!! @param[out]    IERR     0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_MESH_NPOIN
      &(FFORMAT,FID,TYP_ELEM,NPOIN,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the number of point for the given element type in the mesh file
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| TYP_ELEM       |-->| TYPE OF THE ELEMENT
-!| NPOIN          |<->| THE NUMBER OF POINTS
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

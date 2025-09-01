@@ -1,41 +1,9 @@
-!                   *****************
-                    SUBROUTINE CALCOT
-!                   *****************
-!
+!> @brief BUILDS THE ARRAY OF THE ELEVATIONS OF THE MESH.
+!!
+!! @param[in,out] ZZ ELEVATION OF MESH POINTS
+!! @param[in]     HH WATER DEPTH
+      SUBROUTINE CALCOT
      &(ZZ,HH)
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    BUILDS THE ARRAY OF THE ELEVATIONS OF THE MESH.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/1999
-!+
-!+   FORTRAN95 VERSION
-!
-!history  J-M HERVOUET (LNHE)     ; F LEPEINTRE (LNH)    ; J-M JANIN (LNH)
-!+        11/03/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HH             |-->| WATER DEPTH
-!| ZZ             |<->| ELEVATION OF MESH POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

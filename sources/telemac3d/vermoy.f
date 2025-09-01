@@ -1,55 +1,23 @@
-!                   *****************
-                    SUBROUTINE VERMOY
-!                   *****************
-!
+!> @brief COMPUTES THE AVERAGE OF A 3D VARIABLE ON THE VERTICAL.
+!!
+!! @param[in,out] FINT1  AVERAGED VARIABLES
+!! @param[in,out] FINT2  AVERAGED VARIABLES
+!! @param[in]     F1     VARIABLES TO AVERAGE
+!! @param[in]     F2     VARIABLES TO AVERAGE
+!! @param[in]     NFONC  VARIABLES NUMBER
+!! @param[in]     Z      ELEVATION OF 3D MESH NODES
+!! @param[in,out] TRA01  WORK ARRAY
+!! @param[in,out] TRA02  WORK ARRAY
+!! @param[in,out] TRA03  WORK ARRAY
+!! @param[in]     IPLAN1 PLAN IN WHICH INTEGRATION IS DONE
+!! @param[in]     IPLAN2 PLAN IN WHICH INTEGRATION IS DONE
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[in,out] NPLAN  NUMBER OF HORIZONTAL PLANES
+!! @param[in]     OPTBAN OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
+!!                       MODIFIED AND PIECE-WISE LINEAR
+      SUBROUTINE VERMOY
      & (FINT1,FINT2,F1,F2,NFONC,Z,TRA01,TRA02,TRA03,
      &  IPLAN1,IPLAN2,NPOIN2,NPLAN,OPTBAN)
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE AVERAGE OF A 3D VARIABLE ON THE VERTICAL.
-!
-!history  F LEPEINTRE (LNH)
-!+        25/11/97
-!+        V5P3
-!+
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F1             |-->| VARIABLES TO AVERAGE
-!| F2             |-->| VARIABLES TO AVERAGE
-!| FINT1          |<->| AVERAGED VARIABLES
-!| FINT2          |<->| AVERAGED VARIABLES
-!| IPLAN1         |-->| PLAN IN WHICH INTEGRATION IS DONE
-!| IPLAN2         |-->| PLAN IN WHICH INTEGRATION IS DONE
-!| NFONC          |-->| VARIABLES NUMBER
-!| NPLAN          |-->| NUMBER OF HORIZONTAL PLANES
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| OPTBAN         |-->| OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
-!|                |   | MODIFIED AND PIECE-WISE LINEAR
-!| TRA01          |<->| WORK ARRAY
-!| TRA02          |<->| WORK ARRAY
-!| TRA03          |<->| WORK ARRAY
-!| Z              |-->| ELEVATION OF 3D MESH NODES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

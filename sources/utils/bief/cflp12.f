@@ -1,57 +1,19 @@
-!                   *****************
-                    SUBROUTINE CFLP12
-!                   *****************
-!
+!> @brief COMPUTES THE COURANT NUMBER AT EACH POINT OF THE MESH
+!!        AND FOR EACH TIMESTEP.
+!!        THE STABILITY CRITERION OF THE DISTRIBUTIVE SCHEME N
+!!        IS HERE USED TO EVALUATE THE COURANT NUMBER.
+!!
+!! @param[in]     U      VELOCITY ALONG X
+!! @param[in]     V      VELOCITY ALONG Y
+!! @param[in]     X      ABSCISSAE OF POINTS GIVEN PER ELEMENT
+!! @param[in]     Y      ORDINATES OF POINTS GIVEN PER ELEMENT
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     NELMAX FIRST DIMENSION OF IKLE, MAXIMUM NUMBER OF ELEMENTS
+!!                       IN THE MESH
+!! @param[out]    W1     RESULT IN NON ASSEMBLED FORM
+      SUBROUTINE CFLP12
      &(U,V,X,Y,IKLE,NELEM,NELMAX,W1)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE COURANT NUMBER AT EACH POINT OF THE MESH
-!+                AND FOR EACH TIMESTEP.
-!+
-!+            THE STABILITY CRITERION OF THE DISTRIBUTIVE SCHEME N
-!+                IS HERE USED TO EVALUATE THE COURANT NUMBER.
-!
-!history  C MOULIN   (LNH)
-!+
-!+
-!+
-!
-!history  JMH
-!+        29/12/05
-!+        V5P6
-!+   MODIFICATIONS
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  S.E.BOURBAN (HRW)
-!+        21/03/2017
-!+        V7P3
-!+   Replacement of the DATA declarations by the PARAMETER associates
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
-!| NELMAX         |-->| FIRST DIMENSION OF IKLE, MAXIMUM NUMBER OF ELEMENTS
-!|                |   | IN THE MESH
-!| U              |-->| VELOCITY ALONG X.
-!| V              |-->| VELOCITY ALONG Y.
-!| W1             |-->| RESULT IN NON ASSEMBLED FORM
-!| X              |-->| ABSCISSAE OF POINTS GIVEN PER ELEMENT
-!| Y              |-->| ORDINATES OF POINTS GIVEN PER ELEMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

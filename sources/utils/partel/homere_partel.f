@@ -1,44 +1,5 @@
-!                   *********************
-                    PROGRAM HOMERE_PARTEL
-!                   *********************
-!
-!
-!***********************************************************************
-! PARALLEL   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    PREPROCESSING STEP BEFORE A PARALLEL COMPUTATION
-!
-!history  Y. AUDOUIN (EDF)
-!+        09/2012
-!+        V7P0
-!+        FIRST  VERSION
-!
-!history  V STOBIAC (EDF)
-!+        09/2014
-!+        V7P0
-!+        READING OF THE MESH FORMAT
-!
-!history  Y. AUDOUIN (EDF)
-!+        09/2012
-!+        V7P0
-!+        Reorganizing reading of parameters
-!
-!history  Y. AUDOUIN (EDF)
-!+        21/05/2015
-!+        V7P0
-!+        Adding call to partel_resonly
-!
-!history C. COULET (ARTELIA)
-!+       01/09/2016
-!+       V7P2
-!+       Modification to add the weir file management
-!
-!history  J. GRASSET (Daresbury Lab & EDF)
-!+        01/05/2018
-!+        Add code for managing concatenated mesh
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief PREPROCESSING STEP BEFORE A PARALLEL COMPUTATION
+      PROGRAM HOMERE_PARTEL
 !
       USE DECLARATIONS_PARTEL
       USE DECLARATIONS_SPECIAL

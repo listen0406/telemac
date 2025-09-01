@@ -1,26 +1,11 @@
-!                   *************************
-                    SUBROUTINE GET_MESH_NPTIR
-!                   *************************
-!
+!> @brief Returns the number of interface point
+!!
+!! @param[in]     FFORMAT FORMAT OF THE FILE
+!! @param[in]     FID     FILE DESCRIPTOR
+!! @param[out]    NPTIR   NUMBER OF INTERFACE POINT
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_MESH_NPTIR
      &(FFORMAT,FID,NPTIR,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the number of interface point
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| NPTIR          |<->| NUMBER OF INTERFACE POINT
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

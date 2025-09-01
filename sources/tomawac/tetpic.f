@@ -1,24 +1,14 @@
-!                   *****************
-                    SUBROUTINE TETPIC
-!                   *****************
-!
+!> @brief COMPUTES THE MEAN DIRECTION AT THE FREQUENCY OF THE SPECTRAL PEAK
+!!        (BY COMPUTING THE ARC TANGENT OF THE MEAN SINE AND
+!!        COSINE). THE RESULT IS IN RADIANS.
+!!
+!! @param[in,out] TETAP  DIRECTIONAL SPECTRUM peak DIRECTION
+!! @param[in]     F      VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+      SUBROUTINE TETPIC
      &( TETAP , F     , NDIRE , NF    , NPOIN2)
-!
-!***********************************************************************
-! TOMAWAC   V9P0                                   23/08/2014
-!***********************************************************************
-!
-!brief    COMPUTES THE MEAN DIRECTION AT THE FREQUENCY OF THE SPECTRAL PEAK
-!+               (BY COMPUTING THE ARC TANGENT OF THE MEAN SINE AND
-!+                COSINE). THE RESULT IS IN RADIANS.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TETAP          |<--| DIRECTIONAL SPECTRUM peak DIRECTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, FREQ, DFREQ, TAILF,
      &                                 COSTET, SINTET

@@ -1,63 +1,33 @@
-!                   *****************
-                    SUBROUTINE STOSEG
-!                   *****************
-!
+!> @brief BUILDS THE DATA STRUCTURE FOR EDGE-BASED STORAGE.
+!!
+!! @param[in]     IFABOR  ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!!                        IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
+!!                        BOUNDARY
+!! @param[in]     NELEM   NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     NELMAX  MAXIMUM NUMBER OF ELEMENTS IN 3D
+!! @param[in]     NELMAX2 MAXIMUM NUMBER OF ELEMENTS IN 2D
+!! @param[in]     IELM    11: TRIANGLES
+!!                        21: QUADRILATERALS.
+!! @param[in]     IKLE    CONNECTIVITY TABLE
+!! @param[in]     NBOR    GLOBAL NUMBERS OF BOUNDARY POINTS
+!! @param[in]     NPTFR   NUMBER OF BOUNDARY POINTS
+!! @param[in,out] GLOSEG  GLOBAL NUMBERS OF POINTS OF SEGMENTS
+!! @param[in]     MAXSEG  MAXIMUM NUMBER OF SEGMENTS
+!! @param[in,out] ELTSEG  SEGMENTS OF EVERY TRIANGLE
+!! @param[in,out] ORISEG  ORIENTATION OF SEGMENTS OF EVERY TRIANGLE
+!! @param[in]     NSEG    NUMBER OF SEGMENTS OF THE MESH
+!! @param[in]     NELBOR  NUMBER OF ELEMENT CONTAINING SEGMENT K OF
+!!                        THE BOUNDARY.
+!! @param[in]     NULONE  LOCAL NUMBER OF BOUNDARY POINTS IN A BOUNDARY
+!!                        ELEMENT.
+!! @param[in]     KNOLG   GLOBAL NUMBER OF A LOCAL POINT IN PARALLEL
+!! @param[in]     IKLBOR
+!! @param[in]     NELEBX
+!! @param[in]     NELEB
+      SUBROUTINE STOSEG
      &(IFABOR,NELEM,NELMAX,NELMAX2,IELM,IKLE,NBOR,NPTFR,
      & GLOSEG,MAXSEG,ELTSEG,ORISEG,NSEG,NELBOR,NULONE,KNOLG,
      & IKLBOR,NELEBX,NELEB)
-!
-!***********************************************************************
-! BIEF   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    BUILDS THE DATA STRUCTURE FOR EDGE-BASED STORAGE.
-!
-!history  J-M HERVOUET (LNH)
-!+        02/10/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        13/03/2014
-!+        V7P0
-!+   Now written to enable different numbering of boundary points and
-!+   boundary segments.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTSEG         |<--| SEGMENTS OF EVERY TRIANGLE.
-!| GLOSEG         |<--| GLOBAL NUMBERS OF POINTS OF SEGMENTS.
-!| IELM           |-->| 11: TRIANGLES.
-!|                |   | 21: QUADRILATERALS.
-!| IFABOR         |-->| ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!|                |   | IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
-!|                |   | BOUNDARY
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| KNOLG          |-->| GLOBAL NUMBER OF A LOCAL POINT IN PARALLEL
-!| MAXSEG         |<--| MAXIMUM NUMBER OF SEGMENTS
-!| NBOR           |-->| GLOBAL NUMBERS OF BOUNDARY POINTS.
-!| NELBOR         |-->| NUMBER OF ELEMENT CONTAINING SEGMENT K OF
-!|                |   | THE BOUNDARY.
-!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
-!| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS.
-!| NSEG           |<--| NUMBER OF SEGMENTS OF THE MESH.
-!| NULONE         |-->| LOCAL NUMBER OF BOUNDARY POINTS IN A BOUNDARY
-!|                |   | ELEMENT.
-!| ORISEG         |<--| ORIENTATION OF SEGMENTS OF EVERY TRIANGLE.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_STOSEG => STOSEG
 !

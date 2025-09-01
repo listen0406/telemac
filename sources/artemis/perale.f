@@ -1,47 +1,15 @@
-!                   *****************
-                    SUBROUTINE PERALE
-!                   *****************
-!
+!> @brief DISCRETISES AN ENERGY SPECTRUM IN NPALE BANDS
+!!        OF EQUAL ENERGY. THE RESULT IS A LIST OF
+!!        PERIODS CORRESPONDING TO EACH BAND.
+!!
+!! @param[in,out] PALE   PERIODS FOR SPECTRUM DISCRETISATION
+!! @param[in]     GAMMA  COEFFICIENT IN THE SPECTRUM FORMULA
+!! @param[in]     PERPIC PEAK PERIOD FOR SPECTRUM
+!! @param[in]     NPALE  NUMBER OF DISCRETISATION PERIOD
+!! @param[in]     PMIN   MINIMUM FREQUENCY FOR SPECTRUM
+!! @param[in]     PMAX   MAXIMUM FREQUENCY FOR SPECTRUM
+      SUBROUTINE PERALE
      &(PALE,GAMMA,PERPIC,NPALE,PMIN,PMAX)
-!
-!***********************************************************************
-! ARTEMIS   V6P3                                  21/08/2010
-!***********************************************************************
-!
-!brief    DISCRETISES AN ENERGY SPECTRUM IN NPALE BANDS
-!+                OF EQUAL ENERGY. THE RESULT IS A LIST OF
-!+                PERIODS CORRESPONDING TO EACH BAND.
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!+   LINKED TO BIEF 5.0
-!
-!history  D. AELBRECHT (LNH)
-!+        02/06/1999
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GAMMA          |-->| COEFFICIENT IN THE SPECTRUM FORMULA
-!| NPALE          |-->| NUMBER OF DISCRETISATION PERIOD
-!| PALE           |<--| PERIODS FOR SPECTRUM DISCRETISATION
-!| PERPIC         |-->| PEAK PERIOD FOR SPECTRUM
-!| PMAX           |-->| MAXIMUM FREQUENCY FOR SPECTRUM
-!| PMIN           |-->| MINIMUM FREQUENCY FOR SPECTRUM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_ARTEMIS, ONLY: SPE
       USE BIEF

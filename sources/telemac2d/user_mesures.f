@@ -1,20 +1,10 @@
-!                   ***********************
-                    SUBROUTINE USER_MESURES
-!                   ***********************
-!
+!> @brief READS MEASURED H, U AND V AT TIME AT.
+!!        GIVES THE CORRESPONDING WEIGHTS ALPHA1, ALPHA2 AND ALPHA3.
+!!
+!! @param[in]     ITER ITERATION WHERE TO LOOK FOR THE MEASUREMENTS
+!! @param[in]     TT   CORRESPONDING TIME (TO CHECK)
+      SUBROUTINE USER_MESURES
      &(ITER,TT)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    READS MEASURED H, U AND V AT TIME AT.
-!+        GIVES THE CORRESPONDING WEIGHTS ALPHA1, ALPHA2 AND ALPHA3.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ITER           |-->| ITERATION WHERE TO LOOK FOR THE MEASUREMENTS
-!| TT             |-->| CORRESPONDING TIME (TO CHECK)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D

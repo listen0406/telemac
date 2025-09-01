@@ -1,43 +1,29 @@
-!                   ******************
-                    SUBROUTINE SET_BND
-!                   ******************
-!
+!> @brief Writes the boundary information into the mesh file
+!!
+!! @param[in]     FFORMAT      FORMAT OF THE FILE
+!! @param[in]     FID          FILE DESCRIPTOR
+!! @param[in]     TYPE_BND_ELT TYPE OF THE BOUNDARY ELEMENTS
+!! @param[in]     NELEBD       NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     NDP          NUMBER OF POINTS PER BOUNDARY ELEMENT
+!! @param[in]     IKLE         CONNECTIVITY ARRAY FOR THE BOUNDARY ELEMENTS
+!! @param[in]     NPTFR        NUMBER OF BOUNDARY POINTS
+!! @param[in]     LIHBOR       TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in]     LIUBOR       TYPE OF BOUNDARY CONDITIONS ON U
+!! @param[in]     LIVBOR       TYPE OF BOUNDARY CONDITIONS ON V
+!! @param[in]     HBOR         PRESCRIBED BOUNDARY CONDITION ON DEPTH
+!! @param[in]     UBOR         PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
+!! @param[in]     VBOR         PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
+!! @param[in]     CHBORD       FRICTION COEFFICIENT AT BOUNDARY
+!! @param[in]     LITBOR       PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
+!! @param[in]     TBOR         PRESCRIBED BOUNDARY CONDITION ON TRACER
+!! @param[in]     ATBOR        THERMAL EXCHANGE COEFFICIENT
+!! @param[in]     BTBOR        THERMAL EXCHANGE COEFFICIENT
+!! @param[in]     COLOR        Boundary color of the boundary element
+!! @param[out]    IERR         0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE SET_BND
      &(FFORMAT,FID,TYPE_BND_ELT,NELEBD,NDP,IKLE,NPTFR,LIHBOR,LIUBOR,
      & LIVBOR,HBOR,UBOR,VBOR,CHBORD,
      & LITBOR,TBOR,ATBOR,BTBOR,COLOR,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Writes the boundary information into the mesh file
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| TYPE_BND_ELT   |-->| TYPE OF THE BOUNDARY ELEMENTS
-!| NELEBD         |-->| NUMBER OF BOUNDARY ELEMENTS
-!| NDP            |-->| NUMBER OF POINTS PER BOUNDARY ELEMENT
-!| IKLE           |-->| CONNECTIVITY ARRAY FOR THE BOUNDARY ELEMENTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON U
-!| LIVBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON V
-!| HBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON DEPTH
-!| UBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
-!| VBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!| CHBORD         |<--| FRICTION COEFFICIENT AT BOUNDARY
-!| LITBOR         |-->| PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
-!| TBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON TRACER
-!| ATBOR,BTBOR    |<--| THERMAL EXCHANGE COEFFICIENTS.
-!| COLOR          |<--| Boundary color of the boundary element
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

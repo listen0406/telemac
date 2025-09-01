@@ -1,25 +1,11 @@
-!                   *************************
-                    SUBROUTINE NOMVAR_TOMAWAC
-!                   *************************
-!
+!> @brief GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
+!!        FILES (TEXTE).
+!!
+!! @param[in,out] TEXTE  NAMES OF VARIABLES
+!! @param[in,out] MNEMO  ALIASES FOR THE VARIABLES IN THE STEERING FILE
+!! @param[in]     MAXVAR MAXIMUM NUMBER OF OUTPUT VARIABLES
+      SUBROUTINE NOMVAR_TOMAWAC
      &(TEXTE,MNEMO,MAXVAR)
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   21/06/2011
-!***********************************************************************
-!
-!brief    GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
-!+                FILES (TEXTE).
-!+
-!history  MICHEL BENOIT (EDF R&D LNHE)
-!+        06/12/2004
-!+        V5P5
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MAXVAR         |-->| MAXIMUM NUMBER OF OUTPUT VARIABLES
-!| MNEMO          |<--| ALIASES FOR THE VARIABLES IN THE STEERING FILE
-!| TEXTE          |<--| NAMES OF VARIABLES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_NOMVAR_TOMAWAC => NOMVAR_TOMAWAC

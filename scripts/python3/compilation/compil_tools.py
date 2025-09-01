@@ -740,42 +740,23 @@ def f77_to_f90(input_file, output_file):
     @param output_file (str) The Fortran 90 file path.
     """
     with open(input_file, 'r') as f77_file, open(output_file, 'w') as f90_file:
-        cont_char_added = False
         for line_num, line in enumerate(f77_file):
             # Check if the line contains a continuation character '&'
             if line[5:6] == '&':
-                if cont_char_added == False:
-                    f90_file.write(' &')
-                else:
-                    cont_char_added = False
+                f90_file.write(' &')
 
-            if line_num > 1 and not cont_char_added:
+            if line_num > 0:
                 f90_file.write('\n')
 
-            # Keep comments and preprocessor directives, except subroutine
-            # decorators (e.g. "!                *********************"")
+            # Keep comments and preprocessor directives
             if line[0] == '!' or line[0] == '#':
-                if (
-                    line_num > 0 or not re.search(r"^!\s*\*", line)
-                ) and not cont_char_added:
-                    f90_file.write(line[:-1])
-                    if line_num == 0:
-                        f90_file.write('\n')
-                else:
-                    continue
+                f90_file.write(line[:-1])
             # Keep labels (just remove the trailing spaces after the label)
             elif line[0].isdigit():
                 label = line[:6].rstrip()
                 instruction = line[6:-1]
                 indentation = re.match(r'^\s*', instruction).group(0)
                 f90_file.write(f'{indentation}{label} {instruction.lstrip()}')
-            # Check if the line contains a subroutine not followed by parentheses
-            # In this case, we need to add the continuation character immediately
-            # since the subroutine is sometimes followed by comments
-            elif re.search( r'^\s*SUBROUTINE\s+(\S+)\s*', line) and \
-               ')' not in line:
-                f90_file.write(f'{line[:-1]} &'.lstrip())
-                cont_char_added = True
             # Remove the first 6 columns in other cases
             else:
                 f90_file.write(line[6:-1])

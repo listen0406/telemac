@@ -1,68 +1,35 @@
-!                   *****************
-                    SUBROUTINE GODWN1
-!                   *****************
-!
+!> @brief SOLVES THE SYSTEM L X = B (ELEMENT BY ELEMENT).
+!!
+!! @verbatim
+!!            THE MATRIX L IS HERE THE RESULT OF A DECOMPOSITION
+!!            DONE IN SUBROUTINE DECLDU
+!!            EACH ELEMENTARY MATRIX WAS FACTORISED IN THE FORM:
+!!            LE X DE X UE
+!!            LE : LOWER TRIANGULAR WITH 1S ON THE DIAGONAL
+!!            DE : DIAGONAL
+!!            UE : UPPER TRIANGULAR WITH 1S ON THE DIAGONAL
+!!                                                T
+!!            IF THE MATRIX IS SYMMETRICAL : LE =  UE
+!! @endverbatim
+!!
+!! @verbatim
+!!  MEANING OF IELM :
+!!  TYPE OF ELEMENT      NUMBER OF POINTS      CODED IN THIS SUBROUTINE
+!!  11 : P1 TRIANGLE            3                       YES
+!!  12 : QUASI-BUBBLE TRIANGLE  4                       YES
+!!  21 : Q1 QUADRILATERAL       4                       YES
+!!  41 : TELEMAC-3D PRISMS      6                       YES
+!! @endverbatim
+!!
+!! @param[in,out] X    SOLUTION OF SYSTEM AX = B
+!! @param[in]     A    MATRIX A IN LDU FORM
+!! @param[in]     B    RIGHT-HAND SIDE OF THE SYSTEM
+!! @param[in]     DITR OPTION  'D' : MATRIX A IS TAKEN
+!!                     'T' : MATRIX TRANSPOSED(A)
+!! @param[in]     MESH MESH STRUCTURE
+!! @param[in]     COPY IF YES. B IS FIRST COPIED ON X
+      SUBROUTINE GODWN1
      &(X, A,B ,DITR,MESH,COPY)
-!
-!***********************************************************************
-! BIEF   V6P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    SOLVES THE SYSTEM L X = B (ELEMENT BY ELEMENT).
-!code
-!+            THE MATRIX L IS HERE THE RESULT OF A DECOMPOSITION
-!+            DONE IN SUBROUTINE DECLDU
-!+
-!+            EACH ELEMENTARY MATRIX WAS FACTORISED IN THE FORM:
-!+
-!+            LE X DE X UE
-!+
-!+            LE : LOWER TRIANGULAR WITH 1S ON THE DIAGONAL
-!+            DE : DIAGONAL
-!+            UE : UPPER TRIANGULAR WITH 1S ON THE DIAGONAL
-!+
-!+                                                T
-!+            IF THE MATRIX IS SYMMETRICAL : LE =  UE
-!
-!code
-!+-----------------------------------------------------------------------
-!+  MEANING OF IELM :
-!+
-!+  TYPE OF ELEMENT      NUMBER OF POINTS      CODED IN THIS SUBROUTINE
-!+
-!+  11 : P1 TRIANGLE            3                       YES
-!+  12 : QUASI-BUBBLE TRIANGLE  4                       YES
-!+  21 : Q1 QUADRILATERAL       4                       YES
-!+  41 : TELEMAC-3D PRISMS      6                       YES
-!+
-!+-----------------------------------------------------------------------
-!
-!history  J-M HERVOUET (LNH)
-!+        26/02/44
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| MATRIX A IN LDU FORM
-!| B              |<--| RIGHT-HAND SIDE OF THE SYSTEM
-!| COPY           |-->| IF YES. B IS FIRST COPIED ON X.
-!| DITR           |-->| OPTION  'D' : MATRIX A IS TAKEN
-!|                |   |         'T' : MATRIX TRANSPOSED(A)
-!| MESH           |-->| MESH STRUCTURE
-!| X              |<--| SOLUTION OF SYSTEM AX = B
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_GODWN1 => GODWN1
 !

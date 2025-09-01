@@ -1,36 +1,23 @@
-!                   *****************
-                    SUBROUTINE USTAR1
-!                   *****************
-!
+!> @brief COMPUTES THE FRICTION VELOCITY AND ROUGHNESS LENGTH
+!!        FOR ALL THE NODES IN THE 2D MESH.
+!!        BASED ON JANSSEN (1989, 1991).
+!!
+!! @note COMPUTES TAUT FROM UVENT AND TAUW IN SUBROUTINE 'TAUTOT'.
+!!
+!! @par References
+!! - JANSSEN P.A.E.M (1989) :
+!!   "WIND-INDUCED STRESS AND THE DRAG OF AIR
+!!   FLOW OVER SEA WAVES". JPO, VOL 19, PP 745-754.
+!! - JANSSEN P.A.E.M (1991) :
+!!   "QUASI-LINEAR THEORY OF WIND-WAVE GENERATION
+!!   APPLIED TO WAVE FORECASTING". JPO, VOL 21, PP 1631-1642.
+!!
+!! @param[in,out] USTAR  FRICTION VELOCITY
+!! @param[in,out] Z0     SURFACE ROUGHNESS LENGTH
+!! @param[in]     TAUWAV STRESS DUE TO WAVES
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+      SUBROUTINE USTAR1
      &( USTAR , Z0    , TAUWAV,  NPOIN2)
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   29/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE FRICTION VELOCITY AND ROUGHNESS LENGTH
-!+                FOR ALL THE NODES IN THE 2D MESH.
-!+                BASED ON JANSSEN (1989, 1991).
-!
-!note     COMPUTES TAUT FROM UVENT AND TAUW IN SUBROUTINE 'TAUTOT'.
-!
-!reference  JANSSEN P.A.E.M (1989) :
-!+                     "WIND-INDUCED STRESS AND THE DRAG OF AIR
-!+                      FLOW OVER SEA WAVES". JPO, VOL 19, PP 745-754.
-!reference JANSSEN P.A.E.M (1991) :
-!+                     "QUASI-LINEAR THEORY OF WIND-WAVE GENERATION
-!+                      APPLIED TO WAVE FORECASTING". JPO, VOL 21, PP 1631-1642.
-!
-!history  M. BENOIT (EDF/DER/LNH)
-!+        25/04/95
-!+        V1P0
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TAUWAV         |-->| STRESS DUE TO WAVES
-!| USTAR          |<--| FRICTION VELOCITY
-!| Z0             |<--| SURFACE ROUGHNESS LENGTH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_USTAR1 => USTAR1
       USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, ALPHA, UV, VV

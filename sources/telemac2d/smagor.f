@@ -1,57 +1,28 @@
-!                   *****************
-                    SUBROUTINE SMAGOR
-!                   *****************
-!
+!> @brief COMPUTES VISCOSITY USING SMAGORINSKY'S MODEL.
+!!
+!! @verbatim
+!!                                     (1/2)
+!!    NU    =   CS2 * ( 2.0 * SIJ * SIJ )  * (MESH SIZE)**2
+!!                         2        2            2
+!!                      DU       DV     DU   DV
+!!     2*SIJ*SIJ = ( 2*(--) + 2*(--) + (-- + --)
+!!                      DX       DY     DY   DX
+!! @endverbatim
+!!
+!! @param[in,out] VISC   TURBULENT DIFFUSION
+!! @param[in]     U
+!! @param[in]     V
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in,out] T1     WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T2     WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T3     WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T4     WORK BIEF_OBJ STRUCTURE
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     PROPNU MOLECULAR DIFFUSION
+      SUBROUTINE SMAGOR
      &(VISC,U,V,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU)
-!
-!***********************************************************************
-! TELEMAC2D   V7P1
-!***********************************************************************
-!
-!brief    COMPUTES VISCOSITY USING SMAGORINSKY'S MODEL.
-!code
-!+                                     (1/2)
-!+    NU    =   CS2 * ( 2.0 * SIJ * SIJ )  * (MESH SIZE)**2
-!+
-!+                         2        2            2
-!+                      DU       DV     DU   DV
-!+     2*SIJ*SIJ = ( 2*(--) + 2*(--) + (-- + --)
-!+                      DX       DY     DY   DX
-!
-!history  ADRIAN KLINGS (ENPC)
-!+        06/10/1997
-!+        V5P6
-!+   First version
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. Dorfman (user konsonaut)
-!+        17/12/2015
-!+        V7P1
-!+   Missing CALL PARCOM have been added.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| PROPNU         |-->| MOLECULAR DIFFUSION
-!| T1             |<->| WORK BIEF_OBJ STRUCTURE
-!| T2             |<->| WORK BIEF_OBJ STRUCTURE
-!| T3             |<->| WORK BIEF_OBJ STRUCTURE
-!| T4             |<->| WORK BIEF_OBJ STRUCTURE
-!| VISC           |-->| TURBULENT DIFFUSION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

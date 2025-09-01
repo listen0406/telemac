@@ -1,25 +1,11 @@
-!                   ******************
-                    SUBROUTINE TWOPROD
-!                   ******************
-!
+!> @brief SCALAR PRODUCT AND CALCULATE ROUNDING ERROR.
+!!
+!! @param[in]     A DOUBLE PRECISION SCALAR
+!! @param[in]     B DOUBLE PRECISION SCALAR
+!! @param[out]    X DOUBLE PRECISION PRODUCT RESULT
+!! @param[out]    Y DOUBLE PRECISION ROUNDING ERROR
+      SUBROUTINE TWOPROD
      &(A,B,X,Y)
-!
-!***********************************************************************
-! BIEF   V7P3                                  24/02/2016
-!***********************************************************************
-!
-!brief    SCALAR PRODUCT AND CALCULATE ROUNDING ERROR.
-!
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A,B          |-->| DOUBLE PRECISION SCALAR
-!| X            |<--| DOUBLE PRECISION PRODUC RESULT
-!| Y            |<--| DOUBLE PRECISION ROUNDING ERROR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -51,13 +37,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!                   ****************
-                    SUBROUTINE SPLIT
-!                   ****************
+      SUBROUTINE SPLIT
      &  (A,X,Y)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         DOUBLE PRECISION, INTENT(IN)  :: A
         DOUBLE PRECISION, INTENT(OUT) :: X,Y
 !

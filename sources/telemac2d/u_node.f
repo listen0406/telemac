@@ -1,23 +1,8 @@
-!                   ********************************
-                    DOUBLE PRECISION FUNCTION U_NODE
-!                   ********************************
-!
+!> @brief PRESCRIBES THE U VELOCITY FOR VEL IMPOSED LIQUID BOUNDARIES.
+!!
+!! @param[in]     K BOUNDARY NUMBER OF POINT
+      DOUBLE PRECISION FUNCTION U_NODE
      &( K )
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    PRESCRIBES THE U VELOCITY FOR VEL IMPOSED LIQUID BOUNDARIES.
-!
-!history  M.S.TURNBULL (HRW)
-!+        27/05/2025
-!+        V9P1
-!+   Node by node boundary is implemented, based on VIT
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| K              |-->| BOUNDARY NUMBER OF POINT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

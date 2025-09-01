@@ -1,27 +1,5 @@
-!                   *****************
-                    SUBROUTINE CALDIR
-!                   *****************
-!
-!
-!***********************************************************************
-! ARTEMIS   V7P3                                     Aug 2017
-!***********************************************************************
-!
-!brief    COMPUTES THE WAVE INCIDENCE
-!
-!history  C PEYRARD (LNHE)
-!+
-!+
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  N.DURAND (HRW)
-!+        August 2017
-!+        V7P3
-!+   PI, DEUPI and PISUR2 now defined in DECLARATIONS_ARTEMIS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief COMPUTES THE WAVE INCIDENCE
+      SUBROUTINE CALDIR
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

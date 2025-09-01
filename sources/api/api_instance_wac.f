@@ -1,7 +1,4 @@
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@brief Module handling all the instance function
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
+!> @brief Handling of all TOMAWAC instance subroutines
       MODULE API_INSTANCE_WAC
 !
       USE API_HANDLE_ERROR
@@ -187,13 +184,11 @@
 !
       CONTAINS
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Creates a tomawac instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[out] ID Id of the new instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Creates a tomawac instance
+      !!
+      !! @param[out]    ID   Id of the new instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE CREATE_INSTANCE_WAC(ID,IERR)
       ! initialise instance for tomawac
         INTEGER, INTENT(OUT) :: ID
@@ -238,15 +233,13 @@
 
       END SUBROUTINE CREATE_INSTANCE_WAC
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Updates a tomawac instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[out] ID Id of the new instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Updates a tomawac instance
+      !!
+      !! @param[in]     ID   Id of the new instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE UPDATE_INSTANCE_WAC(ID,IERR)
-      ! initialise instance for tomawac
+!
         INTEGER, INTENT(IN) :: ID
         INTEGER, INTENT(OUT) :: IERR
 !
@@ -338,17 +331,14 @@
 !     STRONG CURRENT
         INSTANCE_LIST_WAC(ID)%SDSCU => SDSCU
         INSTANCE_LIST_WAC(ID)%CDSCUR => CDSCUR
-!     <new_link>
 !
       END SUBROUTINE UPDATE_INSTANCE_WAC
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Deletes a tomawac instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Deletes a tomawac instance
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE DELETE_INSTANCE_WAC(ID,IERR)
         INTEGER, INTENT(IN) :: ID
         INTEGER, INTENT(OUT) :: IERR
@@ -360,13 +350,11 @@
         USED_INSTANCE(ID) = .FALSE.
       END SUBROUTINE DELETE_INSTANCE_WAC
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Check if the id is following convention
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Check if the id is following convention
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE CHECK_INSTANCE_WAC(ID,IERR)
         INTEGER, INTENT(IN) :: ID
         INTEGER, INTENT(OUT) :: IERR
@@ -385,12 +373,10 @@
         CALL UPDATE_INSTANCE_WAC(ID,IERR)
       END SUBROUTINE CHECK_INSTANCE_WAC
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Returns the error message of the instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] MESS The error message
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Returns the error message of the instance
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    MESS The error message
       SUBROUTINE GET_INSTANCE_ERROR_WAC(ID,MESS)
         INTEGER, INTENT(IN) :: ID
         CHARACTER(LEN=200), INTENT(OUT) :: MESS

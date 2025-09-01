@@ -1,46 +1,21 @@
-!                   **************************
-                    SUBROUTINE NOMVAR_2D_IN_3D
-!                   **************************
-!
+!> @brief GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
+!!        FILES (IN TEXTE) AND FOR THE PREVIOUS COMPUTATION
+!!        RESULTS FILE (IN TEXTPR).
+!!
+!! @note TEXTE AND TEXTPR ARE GENERALLY THE SAME EXCEPT IF THE
+!!       PREVIOUS COMPUTATION COMES FROM ANOTHER SOFTWARE.
+!!
+!! @param[in,out] TEXTE          SEE ABOVE
+!! @param[in,out] TEXTPR         SEE ABOVE
+!! @param[in,out] MNEMO          MNEMOTECHNIC NAME
+!! @param[in]     NTRAC          NUMBER OF ACTIVE TRACERS
+!! @param[in]     MAXTRA         MAXIMUM NUMBER OF TRACERS
+!! @param[in]     NAMETRAC       NAME OF TRACERS
+!! @param[in]     N_NAMES_PRIV2D
+!! @param[in]     NAMES_PRIVE2D
+      SUBROUTINE NOMVAR_2D_IN_3D
      &(TEXTE,TEXTPR,MNEMO,NTRAC,MAXTRA,
      & NAMETRAC,N_NAMES_PRIV2D,NAMES_PRIVE2D)
-!
-!***********************************************************************
-! TELEMAC3D   V8P5
-!***********************************************************************
-!
-!brief    GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
-!+                FILES (IN TEXTE) AND FOR THE PREVIOUS COMPUTATION
-!+                RESULTS FILE (IN TEXTPR).
-!
-!note     TEXTE AND TEXTPR ARE GENERALLY THE SAME EXCEPT IF THE
-!+         PREVIOUS COMPUTATION COMES FROM ANOTHER SOFTWARE.
-!
-!history  J-M HERVOUET (LNH)
-!+        15/09/06
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS
-!| MNEMO          |<->| MNEMOTECHNIC NAME
-!| NAMETRAC       |-->| NAME OF TRACERS
-!| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
-!| TEXTE          |<->| SEE ABOVE
-!| TEXTPR         |<->| SEE ABOVE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC3D, ONLY: S3D_NCOUCH, S3D_NLAYMAX,
      &                                  S3D_MIXTE,MAXVAR,MAXVA3,

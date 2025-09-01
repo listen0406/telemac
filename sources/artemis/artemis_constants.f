@@ -1,22 +1,5 @@
-!                   ****************************
-                    SUBROUTINE ARTEMIS_CONSTANTS
-!                   ****************************
-!
-!
-!***********************************************************************
-! ARTEMIS   V7P3                                     Aug 2017
-!***********************************************************************
-!
-!brief    Sets a number of constants used by ARTEMIS, like PI, etc.
-!
-!history  N.DURAND (HRW)
-!+        August 2017
-!+        V7P3
-!+   Taken from that for TOMAWAC (JMH, 27/11/2012, V6P3)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|                |---|
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Sets a number of constants used by ARTEMIS, like PI, etc.
+      SUBROUTINE ARTEMIS_CONSTANTS
 !
       USE DECLARATIONS_ARTEMIS
       USE DECLARATIONS_SPECIAL

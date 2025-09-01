@@ -1,36 +1,34 @@
-!                       *****************
-                        SUBROUTINE LECSEL
-!                       *****************
-!
+!> @brief Looking for the total number of nodes and elements making
+!!        the mesh of the SELAFIN file.
+!!
+!! @param[in,out] XINIT
+!! @param[in,out] YINIT
+!! @param[in,out] IKINIT
+!! @param[in,out] NPINIT
+!! @param[in,out] NEINIT
+!! @param[in,out] X
+!! @param[in,out] Y
+!! @param[in,out] IKLE
+!! @param[in,out] IKLES
+!! @param[in,out] W
+!! @param[in,out] TITRE
+!! @param[in,out] TEXTE
+!! @param[in,out] NVARIN
+!! @param[in,out] NVAR2
+!! @param[in]     STD
+!! @param[in]     FUSION
+!! @param[in]     NGEO   Index refering to the mesh generator file
+!! @param[in]     NFO1   Index refering to the triangle trigrid file
+!! @param[in,out] IPOBO
+!! @param[in,out] IPARAM
+!! @param[in,out] DATE
+!! @param[in,out] TIME
+!! @param[in,out] X_ORIG
+!! @param[in,out] Y_ORIG
+      SUBROUTINE LECSEL
      &(XINIT,YINIT,IKINIT,NPINIT,NEINIT,X,Y,IKLE,IKLES,W,TITRE,TEXTE,
      & NVARIN,NVAR2,STD,FUSION,NGEO,NFO1,IPOBO,IPARAM,DATE,
      & TIME,X_ORIG,Y_ORIG)
-!
-!***********************************************************************
-! STBTEL V5P2
-!***********************************************************************
-!
-!brief    Looking for the total number of nodes and elements making
-!+           the mesh of the SELAFIN file.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOIN1        |<--| Actual number of nodes in the mesh
-!|               |   | (npoin is the max node index because supertab
-!|               |   |  keeps holes in its node numbering
-!| TYPELE        |-->| Element types
-!| MESH          |<--| Mesh
-!| NDP           |-->| Number of nodes per element
-!| NPOIN         |<--| Total number of nodes in the mesh
-!| NELEM         |<--| Total number of element in the mesh
-!| NPMAX         |-->| Actual size of the node-based x and y arrays
-!|               |   | (npmax = npoin + 0.1*nelem)
-!| NELMAX        |-->| Actual size of the element6based arrays
-!|               |   | (nelmax = nelem + 0.2*nelem)
-!| NRES          |-->| Index refering to the serafin file
-!| NGEO          |-->| Index refering to the mesh generator file
-!| NLIM          |-->| Index refering to the dynam file
-!| NFO1          |-->| Index refering to the triangle trigrid file
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,NDP,NPOIN,NELMAX,FFORMAT,

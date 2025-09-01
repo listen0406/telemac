@@ -1,17 +1,8 @@
-!           ********************************
-            SUBROUTINE BED1_SUSPENSION_ERODE
-!           ********************************
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief    Computes erosion flux [kg*s-1*m-2] : fluer
+!> @brief Computes erosion flux [kg*s-1*m-2] : fluer
 !!        Update of mud/sand mass due to erosion
 !!        Update of mass bed evolution due to erosion
-!
-!
-!!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!!        -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+      SUBROUTINE BED1_SUSPENSION_ERODE
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -97,7 +88,7 @@
 !
           DO ISAND = 1,NSAND_VIRTUAL
 !           TOCE_SAND(ISAND,IPOIN) IS COMPUTED IN INIT_SEDIMENT_GAIA
-!>          @todo AJOUTER LE HIDING FACTOR SUR tOC POUR COHERENCE AVEC BEDLOAD!
+!           todo AJOUTER LE HIDING FACTOR SUR tOC POUR COHERENCE AVEC BEDLOAD!
 !           CE N'EST PAS FAIT ACTUELLMENT DANS SISYPHE POUR LA SUSPENSION
             DO IPOIN=1,NPOIN
               IF(RATIO_MUD_SAND(ILAYER,IPOIN).LE.0.3D0)THEN

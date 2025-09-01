@@ -1,56 +1,29 @@
-!                   *****************
-                    SUBROUTINE CROSFR
-!                   *****************
-!
+!> @brief WANT TO INTERPOLATE THE BOTTOM ELEVATION FOR A POINT
+!!        WITH COORDINATES X AND Y. A POINT (XR,YR) IS USED
+!!        IN THIS INTERPOLATION.
+!!
+!! @note CHECKS HERE THAT THIS POINT IS NOT OUTSIDE OF THE
+!!       DOMAIN, I.E. CHECKS THAT THE SEGMENT LINKING (X,Y)
+!!       AND (XR,YR) DOES NOT INTERSECT WITH THE DOMAIN
+!!       BOUNDARY.
+!!
+!! @warning JMH : DOES NOT WORK IN PARALLEL MODE
+!!
+!! @param[in]     X      ABSCISSA OF POINT WHERE TO INTERPOLATE
+!! @param[in]     Y      ORDINATE OF POINT WHERE TO INTERPOLATE
+!! @param[in]     XR     ABSCISSA OF POINT TO BE USED FOR INTERPOLATION
+!! @param[in]     YR     ORDINATE OF POINT TO BE USED FOR INTERPOLATION
+!! @param[in]     XMAIL  ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     YMAIL  ORDINATES OF POINTS IN THE MESH
+!! @param[in]     NPMAX  MAXIMUM NUMBER OF POINTS IN THE MESH
+!! @param[in]     NBOR   GLOBAL NUMBER OF BOUNDARY NODES
+!! @param[in]     KP1BOR RANK OF THE NEXT POINT ALONG THE BOUNDARY
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY NODES
+!! @param[in]     DM     MINIMUM DISTANCE TO THE BOUNDARY
+!! @param[in,out] OK     IF YES, NO CROSSING OF BOUNDARY
+!!                       IF NO, POINT OUTSIDE THE DOMAIN
+      SUBROUTINE CROSFR
      &(X,Y,XR,YR,XMAIL,YMAIL,NPMAX,NBOR,KP1BOR,NPTFR,DM,OK)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    WANT TO INTERPOLATE THE BOTTOM ELEVATION FOR A POINT
-!+                WITH COORDINATES X AND Y. A POINT (XR,YR) IS USED
-!+                IN THIS INTERPOLATION.
-!+
-!+            CHECKS HERE THAT THIS POINT IS NOT OUTSIDE OF THE
-!+                DOMAIN, I.E. CHECKS THAT THE SEGMENT LINKING (X,Y)
-!+                AND (XR,YR) DOES NOT INTERSECT WITH THE DOMAIN
-!+                BOUNDARY.
-!
-!warning  JMH : DOES NOT WORK IN PARALLEL MODE
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/03/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DM             |-->| MINIMUM DISTANCE TO THE BOUNDARY
-!| KP1BOR         |-->| RANK OF THE NEXT POINT ALONG THE BOUNDARY
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY NODES
-!| NPMAX          |-->| MAXIMUM NUMBER OF POINTS IN THE MESH
-!| NPTFR          |-->| NUMBER OF BOUNDARY NODES
-!| OK             |<--| IF YES, NO CROSSING OF BOUNDARY
-!|                |   | IF NO, POINT OUTSIDE THE DOMAIN
-!| X              |-->| ABSCISSA OF POINT WHERE TO INTERPOLATE
-!| Y              |   | ORDINATE OF POINT WHERE TO INTERPOLATE
-!| XMAIL          |-->| ABSCISSAE OF POINTS IN THE MESH
-!| YMAIL          |-->| ORDINATES OF POINTS IN THE MESH
-!| XR             |-->| ABSCISSA OF POINT TO BE USED FOR INTERPOLATION
-!| XR,YR          |-->| ORDINATE OF POINT TO BE USED FOR INTERPOLATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

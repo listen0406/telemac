@@ -1,27 +1,12 @@
-!                   ********************
-                    SUBROUTINE CLOSE_BND
-!                   ********************
-!
+!> @brief CLOSES A BOUNDARY FILE
+!!
+!! @param[in]     FFORMAT     FORMAT OF THE FILE
+!! @param[in]     FILE_ID     FILE DESCRIPTOR
+!! @param[out]    IERR        0 IF NO ERROR DURING THE EXECUTION
+!! @param[in]     MESH_NUMBER IF PRESENT, THIS IS THE NUMBER OF THE PART OF
+!!                            THE CONCATENATED FILE WE WANT TO ACCESS
+      SUBROUTINE CLOSE_BND
      &(FFORMAT,FILE_ID,IERR,MESH_NUMBER)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!BRIEF    CLOSES A BOUNDARY FILE
-!
-!HISTORY  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!| MESH_NUMBER    |-->| IF PRESENT, THIS IS THE NUMBER OF THE PART OF
-!                       THE CONCATENATED FILE  WE WANT TO ACCESS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN, ONLY: CLOSE_BND_SRF
       USE UTILS_MED, ONLY : CLOSE_BND_MED

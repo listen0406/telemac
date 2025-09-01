@@ -1,45 +1,28 @@
-!                       *******************
-                        SUBROUTINE RPI_INTR
-!                       *******************
-!
+!> @brief FREE-MESH METHOD FOR DIFFRACTION COMPUTATION
+!!        CALCULATES FIRST AND SECOND DERIVATIVE OF
+!!        VARIABLE FFD
+!!
+!! @param[in]     NEIGB    NEIGHBOUR POINTS FOR MESHFREE METHOD
+!! @param[in]     NB_CLOSE ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in]     RX       ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in]     RY       ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in]     RXX      ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in]     RYY      ARRAY USED IN THE MESHFREE TECHNIQUE
+!! @param[in]     NPOIN2   NUMBER OF POINTS IN 2D MESH
+!! @param[in]     I        POINT INDEX
+!! @param[in]     MAXNSP   CONSTANT FOR MESHFREE TECHNIQUE
+!! @param[in]     FFD      INPUT FIELD FUNCTION
+!! @param[in,out] FIRDIV1
+!! @param[in,out] FIRDIV2
+!! @param[in,out] SECDIV1
+!! @param[in,out] SECDIV2
+!! @param[in,out] SECDIV3
+!! @param[in]     FRSTDIV  IF TRUE COMPUTES 1ST DERIVATIVE
+!! @param[in]     SCNDDIV  IF TRUE COMPUTES 2ND DERIVATIVE
+      SUBROUTINE RPI_INTR
      &(NEIGB  , NB_CLOSE, RX  , RY      , RXX     , RYY ,
      & NPOIN2 , I       , MAXNSP  , FFD , FIRDIV1 , FIRDIV2 ,
      & SECDIV1, SECDIV2 , SECDIV3, FRSTDIV , SCNDDIV)
-!
-!***********************************************************************
-! TOMAWAC   V6P3                                   25/06/2012
-!***********************************************************************
-!
-!brief    FREE-MESH METHOD FOR DIFFRACTION COMPUTATION
-!+
-!+            CALCULATES FIRST AND SECOND DERIVATIVE OF
-!+            VARIABLE FFD
-!
-!history  E. KRIEZI (LNH)
-!+        04/12/2006
-!+        V5P5
-!+
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        19/03/2013
-!+        V6P3
-!+   Arguments slightly changed to avoid copy before calling.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFD            |-->| INPUT FIELD FUNCTION
-!| FIRDIV         |<--| FIRST DERIVATIVE OF FFD
-!| FRSTDIV        |-->| IF TRUE COMPUTES 1ST DERIVATIVE
-!| I              |-->| POINT INDEX
-!| MAXNSP         |-->| CONSTANT FOR MESHFREE TECHNIQUE
-!| NB_CLOSE       |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| NEIGB          |-->| NEIGHBOUR POINTS FOR MESHFREE METHOD
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| RX             |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| RXX            |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| RY             |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| RYY            |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| SECDIV         |<--| SECOND DERIVATIVE OF FFD
-!| SCNDDIV        |-->| IF TRUE COMPUTES 2ND DERIVATIVE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEJA_RPI_INTR, WU_OM_RPI
       USE INTERFACE_TOMAWAC, EX_RPI_INTR => RPI_INTR

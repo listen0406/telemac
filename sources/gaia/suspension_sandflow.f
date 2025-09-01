@@ -1,35 +1,25 @@
-!                 ******************************
-                  SUBROUTINE SUSPENSION_SANDFLOW
-!                 ******************************
-!
+!> @brief Attempt to ensure GAIA computes C_a in the same way as
+!!        HRW-SANDFLOW. Uses Soulsby-van Rijn formula to give a
+!!        (depth-averaged) saturated concentration.
+!!
+!! @param[in]     DCLA       Sediment diameter d50
+!! @param[in]     NPOIN      Number of points
+!! @param[in]     GRAV       Acceleration due to gravity
+!! @param[in]     XMVE       Water density
+!! @param[in]     XMVS       Sediment density
+!! @param[in]     ZERO       Threshold for a variable to be considered equal to
+!!                           zero
+!! @param[in,out] CSTAEQ     Equilibrium sediment concentration
+!! @param[in]     HN         Water depth
+!! @param[in]     U2D        Depth averaged velocity in x direction
+!! @param[in]     V2D        Depth averaged velocity in y direction
+!! @param[in]     CSRATIO    Ratio between bottom concentration and
+!!                           average concentration
+!! @param[in]     RATIO_TOCE Ratio between critical shear stress of pure
+!!                           sediment and mixed sediment in the same layer
+      SUBROUTINE SUSPENSION_SANDFLOW
      &  (DCLA, NPOIN, GRAV, XMVE, XMVS, ZERO, CSTAEQ, HN,
      &   U2D, V2D, CSRATIO, RATIO_TOCE)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Attempt to ensure GAIA computes C_a in the same way as
-!!       HRW-SANDFLOW. Uses Soulsby-van Rijn formula to give a
-!!       (depth-averaged) saturated concentration.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     DCLA       Sediment diameter d50
-!>@param[in]     NPOIN      Number of points
-!>@param[in]     GRAV       Acceleration due to gravity
-!>@param[in]     XMVE       Water density
-!>@param[in]     XMVS       Sediment density
-!>@param[in]     ZERO       Threshold for a variable to be considered equal to
-!!                          zero
-!>@param[in,out] CSTAEQ     Equilibrium sediment concentration
-!>@param[in]     HN         Water depth
-!>@param[in]     U2D        Depth averaged velocity in x direction
-!>@param[in]     V2D        Depth averaged velocity in y direction
-!>@param[in]     CSRATIO    Ratio between bottom concentration and
-!                           average concentration
-!>@param[in]     RATIO_TOCE Ratio between critical shear stress of pure
-!!                          sediment and mixed sediment in the same layer
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,
      & EX_SUSPENSION_SANDFLOW => SUSPENSION_SANDFLOW

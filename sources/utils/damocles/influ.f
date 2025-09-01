@@ -1,73 +1,44 @@
-!                   ****************
-                    SUBROUTINE INFLU
-!                   ****************
-!
+!> @brief DECODES THE SUBMIT FIELD FROM COLUMN ICOL+1 OF THE
+!!        CURRENT LINE.
+!!
+!! @details
+!! TESTS THE PRESENCE OF THE 4 FIELDS.
+!! RECOGNISES CHAMP2.
+!! MOVES THE POINTER ICOL TO THE LAST DECODED CHARACTER.
+!!
+!! @note PORTABILITY : IBM,CRAY,HP,SUN
+!!
+!! @warning IF THE 1ST FIELD IS NOT KNOWN, THERE ARE NO CHECKS OTHER
+!!          THAN ON THE 2ND FIELD, WHICH CHARACTERISES THE BEHAVIOUR
+!!          OF THE KEYWORD FOR DAMOCLES. THIS EXTENDS THE
+!!          COMPATIBILITY OF DAMOCLES WITHOUT DIRECT MODIFICATIONS
+!!          TO THE FORTRAN
+!!
+!! @param[in,out] ICOL   POSITION COURANTE DU POINTEUR DANS LA LIGNE
+!! @param[in,out] LIGNE  LIGNE EN COURS DE DECODAGE
+!! @param[out]    DEFATT TABLEAU DES SUBMITS PAR DEFAUT
+!! @param[in,out] TROUVE INDICATEUR D'ETAT DES MOTS CLES
+!!                       = 0 : AUCUNE VALEUR TROUVEE
+!!                       = 1 : VALEUR PAR DEFAUT TROUVEE
+!!                       = 2 : VALEUR TROUVEE (FICHIER DE DONNEES)
+!!                       = 3 : AUCUNE VALEUR TROUVEE (OPTIONNELLE)
+!!                       = 5 : TABLEAU DE MOTS A SUBMIT COMPACTE
+!!                       = 6 : MOT CLE A SUBMIT FORCE NON AFFECTE
+!!                       = 7 : MOT CLE A SUBMIT FORCE AFFECTE (DICO)
+!!                       = 8 : MOT CLE A SUBMIT FORCE AFFECTE (CAS)
+!!                       = 9 : FICHIER DICO : SUBMIT + VALEUR LANCEUR
+!!                       =10 : FICHIER CAS  : SUBMIT + VALEUR LANCEUR
+!! @param[in]     LUIGN  LOGIQUE POUR LES MOTS A NE PAS CLASSER
+!! @param[in]     MOTCLE TABLEAU DES MOTS CLES ACTIFS
+!! @param[in]     SIZE   TABLEAU DES LONGUEURS DES MOTS CLES
+!! @param[in]     MOTIGN TABLEAU DES MOTS CLES DUS A EDAMOX A IGNORER
+!! @param[in]     LONIGN TABLEAU DES LONGUEURS DES MOTS EDAMOX
+!! @param[in]     NMAXR  TABLEAU DES INDEX MAXIMUM REELS PAR TYPES
+!! @param[in]     NFICDA NUMERO DE CANAL DU FICHIER DES DONNEES
+!! @param[in]     GESTD  LOGIQUE D'APPEL PAR LE GESTIONNAIRE D'ETUDES
+      SUBROUTINE INFLU
      &( ICOL   , LIGNE  , DEFATT , TROUVE , LUIGN , MOTCLE , SIZE,
      &  MOTIGN , LONIGN , NMAXR  , NFICDA , GESTD )
-!
-!***********************************************************************
-! DAMOCLES   V6P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    DECODES THE SUBMIT FIELD FROM COLUMN ICOL+1 OF THE
-!+             CURRENT LINE. TESTS THE PRESENCE OF THE 4 FIELDS.
-!+             RECOGNISES CHAMP2.
-!+             MOVES THE POINTER ICOL TO THE LAST DECODED CHARACTER.
-!
-!note     PORTABILITY : IBM,CRAY,HP,SUN
-!
-!warning  IF THE 1ST FIELD IS NOT KNOWN, THERE ARE NO CHECKS OTHER
-!+            THAN ON THE 2ND FIELD, WHICH CHARACTERISES THE BEHAVIOUR
-!+            OF THE KEYWORD FOR DAMOCLES. THIS EXTENDS THE
-!+            COMPATIBILITY OF DAMOCLES WITHOUT DIRECT MODIFICATIONS
-!+            TO THE FORTRAN
-!
-!history  O. QUIQUEMPOIX (LNH)
-!+        16/08/1994
-!+
-!+
-!
-!history  J-M HERVOUET (LNH)
-!+        14/01/2008
-!+        V5P8
-!+   CORRECTION: IN MOTCH1(1:LCAR), LCAR SHOULD NOT EXCEED 10
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEFATT         |<--| TABLEAU DES SUBMITS PAR DEFAUT
-!| GESTD          |-->| LOGIQUE D'APPEL PAR LE GESTIONNAIRE D'ETUDES
-!| ICOL           |<->| POSITION COURANTE DU POINTEUR DANS LA LIGNE
-!| LIGNE          |<->| LIGNE EN COURS DE DECODAGE
-!| LONIGN         |-->| TABLEAU DES LONGUEURS DES MOTS EDAMOX
-!| LUIGN          |-->| LOGIQUE POUR LES MOTS A NE PAS CLASSER
-!| MOTCLE         |-->| TABLEAU DES MOTS CLES ACTIFS
-!| MOTIGN         |-->| TABLEAU DES MOTS CLES DUS A EDAMOX A IGNORER
-!| NFICDA         |-->| NUMERO DE CANAL DU FICHIER DES DONNEES
-!| NMAXR          |-->| TABLEAU DES INDEX MAXIMUM REELS PAR TYPES
-!| SIZE           |-->| TABLEAU DES LONGUEURS DES MOTS CLES
-!| TROUVE         |<->| INDICATEUR D'ETAT DES MOTS CLES
-!|                |   | = 0 : AUCUNE VALEUR TROUVEE
-!|                |   | = 1 : VALEUR PAR DEFAUT TROUVEE
-!|                |   | = 2 : VALEUR TROUVEE (FICHIER DE DONNEES)
-!|                |   | = 3 : AUCUNE VALEUR TROUVEE (OPTIONNELLE)
-!|                |   | = 5 : TABLEAU DE MOTS A SUBMIT COMPACTE
-!|                |   | = 6 : MOT CLE A SUBMIT FORCE NON AFFECTE
-!|                |   | = 7 : MOT CLE A SUBMIT FORCE AFFECTE (DICO)
-!|                |   | = 8 : MOT CLE A SUBMIT FORCE AFFECTE (CAS)
-!|                |   | = 9 : FICHIER DICO : SUBMIT + VALEUR LANCEUR
-!|                |   | =10 : FICHIER CAS  : SUBMIT + VALEUR LANCEUR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_DAMOCLES
       USE DECLARATIONS_SPECIAL

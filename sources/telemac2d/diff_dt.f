@@ -1,27 +1,17 @@
-!                   ******************
-                    SUBROUTINE DIFF_DT
-!                   ******************
-!
+!> @brief Limitation of the time step due to diffusion terms.
+!!
+!! @param[in,out] DT      TIME STEP
+!! @param[in]     IKLE    NUMBERING OF NODES IN THE TRIANGLE
+!! @param[in]     NUBO    GLOBAL INDICES OF EDGE EXTREMITIES
+!! @param[in]     ELTSEG  SEGMENTS COMPOSING AN ELEMENT
+!! @param[in]     IFABOR  ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!! @param[in]     VNOCL   NORMAL VECTOR TO THE INTERFACE
+!! @param[in]     COORD_R COORDINATES OF INTERPOLATION POINTS
+!! @param[in]     MVIS    DIFFUSION SCHEME
+!! @param[in]     VIS     DIFFUSIVITY FOR VELOCITY
+!! @param[in]     DIFT    DIFFUSIVITY FOR TRACER
+      SUBROUTINE DIFF_DT
      &(DT,IKLE,NUBO,ELTSEG,IFABOR,VNOCL,COORD_R,MVIS,VIS,DIFT)
-!
-!***********************************************************************
-! TELEMAC2D   V8P3
-!***********************************************************************
-!
-!brief    Limitation of the time step due to diffusion terms.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      COORD_R    COORDINATES OF INTERPOLATION POINTS
-!>@param  [in]      DIFT       DIFFUSIVITY FOR TRACER
-!>@param  [in,out]  DT         TIME STEP
-!>@param  [in]      ELTSEG     SEGMENTS COMPOSING AN ELEMENT
-!>@param  [in]      IFABOR     ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!>@param  [in]      IKLE       NUMBERING OF NODES IN THE TRIANGLE
-!>@param  [in]      MVIS       DIFFUSION SCHEME
-!>@param  [in]      NUBO       GLOBAL INDICES OF EDGE EXTREMITIES
-!>@param  [in]      VIS        DIFFUSIVITY FOR VELOCITY
-!>@param  [in]      VNOCL      NORMAL VECTOR TO THE INTERFACE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NELEM,H,MESH,

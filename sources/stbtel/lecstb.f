@@ -1,39 +1,19 @@
-!                       *****************
-                        SUBROUTINE LECSTB
-!                       *****************
-!
+!> @brief Parsing geometry file created by the SUPERTAB mesh generator
+!!
+!! @param[in,out] X      Abscissae of the mesh points
+!! @param[in,out] Y      Ordinates of the mesh points
+!! @param[in,out] IKLE   Connectivity
+!! @param[in,out] NCOLOR Array of node colours
+!! @param[in,out] TITRE  Title of the study
+!! @param[in]     NPOIN1 Actual number of nodes in the mesh
+!! @param[in]     NGEO   Index refering to the mesh generator file
+!! @param[in]     NSEC2  File pointer to elements
+!! @param[in]     NSEC3  File pointer to the title
+!! @param[in]     NSEC11 File pointer to nodes (single precision)
+!! @param[in]     NSEC12 File pointer to nodes (double precision)
+      SUBROUTINE LECSTB
      &( X , Y ,IKLE , NCOLOR , TITRE , NPOIN1 ,
      &  NGEO , NSEC2,NSEC3,NSEC11,NSEC12)
-!
-!***********************************************************************
-!   STBTEL V5P2
-!***********************************************************************
-!
-!brief    Parsing geometry file created by the SUPERTAB mesh generator
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X,Y       |-->| Mesh coordinates
-!| IKLE      |<->| Connectivity
-!| NCOLOR    |<--| Array of node colours
-!| TITRE     |<->| Title of the study
-!| TRAV1,2   |<->| Working arrays
-!| MESH      |<--| Mesh
-!| NDP       |-->| Number of nodes per element
-!| NPOIN     |<--| Total number of nodes in the mesh
-!| NELEM     |<--| Total number of element in the mesh
-!| NPMAX     |-->| Actual size of the node-based x and y arrays
-!|           |   | (npmax = npoin + 0.1*nelem)
-!| NELMAX    |-->| Actual size of the element6based arrays
-!|           |   | (nelmax = nelem + 0.2*nelem)
-!| NRES      |-->| Index refering to the serafin file
-!| NGEO      |-->| Index refering to the mesh generator file
-!| NLIM      |-->| Index refering to the dynam file
-!| NFO1      |-->| Index refering to the triangle trigrid file
-!| NSEC11    |-->| File pointer to nodes (single precision)
-!| NSEC12    |-->| File pointer to nodes (double precision)
-!| NSEC2     |-->| File pointer to elements
-!| NSEC3     |-->| File pointers to the title
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NPOIN,NELMAX

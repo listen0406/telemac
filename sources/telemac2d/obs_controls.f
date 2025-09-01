@@ -1,31 +1,15 @@
-!                       *******************
-                        MODULE OBS_CONTROLS
-!                       *******************
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Module containing subroutines to do with controls read
-!+        from files.
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        13/07/2024
-!+        V9P1
-!+        Initial implementation.
-!+        This work was originally implemented with obstacles by the
-!+        same author.
-!
-!details
-!+       Control locations are provided by the user to extract
-!+         hydraulique information from a user-given location in the
-!+         domain, so that it can be used to control the parameter of
-!+         of an obstacle.
-!+       For instance, you can vary the crest hight of a weir depending
-!+         on the water level somewhere upstream of the weir.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Module containing subroutines to do with controls read
+!!        from files.
+!!
+!! @details
+!! Control locations are provided by the user to extract
+!! hydraulique information from a user-given location in the
+!! domain, so that it can be used to control the parameter of
+!! of an obstacle.
+!!
+!! For instance, you can vary the crest hight of a weir depending
+!! on the water level somewhere upstream of the weir.
+      MODULE OBS_CONTROLS
 !
       USE DECLARATIONS_SPECIAL
 !
@@ -68,30 +52,15 @@
 !
 !=======================================================================
 !
-!                     ********************************
-                      SUBROUTINE READ_FIC_OBS_CONTROLS
-!                     ********************************
-!
+!> @brief Reads user controls to obstacle operations from ASCII files.
+!!        Works for both:
+!!        - TEMPORAL CONTROL FILE FOR THE OBSTACLES
+!!        - FILE OF VARIABLE SETTINGS FOR THE OBSTACLES
+!!
+!! @param[in]     IFIC UNIT DEFINING FILE OF CONTROLS
+!! @param[in,out] FIC  THE FILE STRUCTURE FOR FUTURE USES
+      SUBROUTINE READ_FIC_OBS_CONTROLS
      &( IFIC,FIC )
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Reads user controls to obstacle operations from ASCII files.
-!+        Works for both:
-!+        - TEMPORAL CONTROL FILE FOR THE OBSTACLES
-!+        - FILE OF VARIABLE SETTINGS FOR THE OBSTACLES
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFIC    |-->| UNIT DEFINING FILE OF CONTROLS
-!| FIC     |<->| THE FILE STRUCTURE FOR FUTURE USES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -240,31 +209,16 @@
 !
 !=======================================================================
 !
-!                     ***************************
-                      SUBROUTINE GET_OBS_CONTROLS
-!                     ***************************
-!
+!> @brief Interpolate values read from either of the following 2 files:
+!!        - TEMPORAL CONTROL FILE FOR THE OBSTACLES
+!!        - FILE OF VARIABLE SETTINGS FOR THE OBSTACLES
+!!
+!! @param[in,out] VAR  VALUE RETURNED
+!! @param[in]     WHAT VARIABLE'S HEADER NAME TO BE EXTRATED AND INTERPOLATED
+!! @param[in]     DR   CURRENT DRIVER REFERING TO THE FIRST COLUMN OF THE FILE
+!! @param[in,out] FIC  THE FILE STRUCTURE OF THE OBJECT
+      SUBROUTINE GET_OBS_CONTROLS
      &( VAR,WHAT,DR,FIC )
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Interpolate values read from either of the following 2 files:
-!+        - TEMPORAL CONTROL FILE FOR THE OBSTACLES
-!+        - FILE OF VARIABLE SETTINGS FOR THE OBSTACLES
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| VAR     |-->| VALUE RETURNED
-!| WHAT    |-->| VARIABLE'S HEADER NAME TO BE EXTRATED AND INTERPOLATED
-!| DR      |-->| CURRENT DRIVER REFERING TO THE FIRST COLUMN OF THE FILE
-!| FIC     |<->| THE FILE STRUCTURE OF THE OBJECT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

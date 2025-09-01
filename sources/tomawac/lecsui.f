@@ -1,45 +1,21 @@
-!                   *****************
-                    SUBROUTINE LECSUI
-!                   *****************
-!
+!> @brief READS THE DATA FOR A CONTINUATION OF COMPUTATION.
+!!
+!! @warning Parameters MAREE, COURAN or VENT must not be changed between
+!!          2 runs. This would require an extra implementation consisting
+!!          of checking the names of variables.
+!!
+!! @param[in,out] F       DIRECTIONAL SPECTRUM
+!! @param[in,out] NDIRE   NUMBER OF DIRECTIONS
+!! @param[in,out] NF      NUMBER OF FREQUENCIES
+!! @param[in]     NPOIN2  NUMBER OF POINTS IN 2D MESH
+!! @param[in]     VENT    LOGICAL INDICATING IF THERE IS A WIND
+!! @param[in]     COURAN  LOGICAL INDICATING IF THERE IS A CURRENT
+!! @param[in]     NPRE    LOIGCAL UNIT NUMBER OF PREVIOUS COMPUTATION FILE
+!! @param[in]     FFORMAT
+!! @param[in]     MAREE   LOGICAL INDICATING CONSIDERATION OF TIDE
+!! @param[in,out] TRA01   DOUBLE PRECISION WORK TABLE OF SIZE NPOIN2*NDIRE
+      SUBROUTINE LECSUI
      &(F,NDIRE,NF,NPOIN2,VENT, COURAN,NPRE,FFORMAT,MAREE,TRA01)
-!
-!***********************************************************************
-! TOMAWAC   V7P1
-!***********************************************************************
-!
-!brief    READS THE DATA FOR A CONTINUATION OF COMPUTATION.
-!
-!warning  Parameters MAREE, COURAN or VENT must not be changed between
-!+        2 runs. This would require an extra implementation consisting
-!+        of checking the names of variables.
-!
-!history  F MARCOS (LNH)
-!+        01/02/95
-!+        V1P0
-!+
-!history  J-M HERVOUET (EDF - LNHE)
-!+        26/11/2012
-!+        V6P3
-!+   Correction of bugs and double precision. Changing file format
-!+   for domain decomposition.
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COURAN         |-->| LOGICAL INDICATING IF THERE IS A CURRENT
-!| F              |<--| DIRECTIONAL SPECTRUM
-!| MAREE          |-->| LOGICAL INDICATING CONSIDERATION OF TIDE
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NPRE           |-->| LOIGCAL UNIT NUMBER OF PREVIOUS COMPUTATION FILE
-!| TRA01          |<--| DOUBLE PRECISION WORK TABLE OF SIZE NPOIN2*NDIRE
-!| VENT           |-->| LOGICAL INDICATING IF THERE IS A WIND
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_HERMES

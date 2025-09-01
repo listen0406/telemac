@@ -1,22 +1,6 @@
-!                   **********************
-                    SUBROUTINE RECIRC_CALC
-!                   **********************
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    CALCULATE AND APPLY RECIRCULATION OF TRACER FROM
-!+        AN INTAKE TO AN OUTFALL (BOTH EITHER POINT OR COASTLINE)
-!+
-!
-!history  T.E. JONES & T. BENSON (HRW)
-!+        25/06/19
-!+        V9.1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief CALCULATE AND APPLY RECIRCULATION OF TRACER FROM
+!!        AN INTAKE TO AN OUTFALL (BOTH EITHER POINT OR COASTLINE)
+      SUBROUTINE RECIRC_CALC
 !
       USE DECLARATIONS_TELEMAC3D
       USE BIEF

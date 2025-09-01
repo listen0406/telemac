@@ -1,20 +1,8 @@
-!                   ******************************
-                    SUBROUTINE CVSP_CHECK_ANYTHING
-!                   ******************************
+!> @brief CHECKS fractions for all points, all layers HIRANO and CVSP this
+!!        is expensive and it partially checks things that are already beeing
+!!        checked before.
+      SUBROUTINE CVSP_CHECK_ANYTHING
 !
-!
-!***********************************************************************
-! GAIA   V8P1                                   12/02/2015
-!***********************************************************************
-!
-!>@brief  CHECKS fractions for all points, all layers HIRANO and CVSP this
-!is expensive and it partially checks things that are already beeing
-!checked before.
-!
-!>@history U.MERKEL
-!!        2015
-!!        V6P3
-
       USE BIEF_DEF
       USE BIEF
       USE DECLARATIONS_GAIA

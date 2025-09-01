@@ -1,16 +1,5 @@
-!                     ************
-                      MODULE OKADA
-!                     ************
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   06/12/2011
-!***********************************************************************
-!
-!brief    Module containing subroutines used for the OKADA model
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Module containing subroutines used for the OKADA model
+      MODULE OKADA
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -22,69 +11,53 @@
 !
 !-----------------------------------------------------------------------
 !
-!                   **********************
-                    SUBROUTINE CONDI_OKADA
-!                   **********************
-!
+!> @brief Computes the free surface displacement according to Okada,
+!!        assuming it is similar to that of the seabed.
+!!        The user inputs are the prinicpal cheracteristics of the
+!!        tsunami and a polygon defining the area where the free surface
+!!        will be modified.
+!!        The prinicpal cheracteristics of the tsunami are:
+!!        - the focal depth (HH),
+!!        - the fault lenght (L),
+!!        - the fault width (W)
+!!        - the dislocation (D),
+!!        - the strike direction (TH),
+!!        - the dip angle (DL),
+!!        - the slip (RD),
+!!        - the epicentre latitude (Y0) and
+!!        - the epicentre longitude (X0)
+!!
+!! @note Passing NPOIN, X,Y and H as arguments allows this SUBROUTINE
+!!       to be called from TELEMAC-2D or TELEMAC-3D
+!!
+!! @par Reference
+!! Okada Y., "Internal deformation due to shear and tensile
+!! faults in a half-space",
+!! Bulletin of the Seismological Society of America,
+!! Vol. 82, No. 2, pp. 1018-1040, April 1992
+!!
+!! @param[in]     NPOIN  NUMBER OF NODES IN THE 2D MESH
+!! @param[in]     X      ABSCISSAE OF THE MESH NODES
+!! @param[in]     Y      ORDINATES OF THE MESH NODES
+!! @param[in,out] H      WATER DEPTH TO WHICH THE TSUNAMI DEFORMATION
+!!                       WILL BE ADDED
+!! @param[in]     COEFS  TSUNAMI DEFINITION, IN ORDER:
+!!                       - HH FOCAL DEPTH
+!!                       - L  FAULT LENGTH
+!!                       - W  FAULT WIDTH
+!!                       - D  DISLOCATION
+!!                       - TH STRIKE DIRECTION
+!!                       - DL DIP ANGLE
+!!                       - RD SLIP ANGLE
+!!                       - Y0 EPICENTRE LATITUDE
+!!                       - X0 EPICENTRE LONGITUDE
+!!                       - C0 SIZE OF THE ELLIPSE OF INFLUENCE (LxW),
+!!                       WITHIN WHICH THE POINTS WILL BE SET TO THE
+!!                       MODEL DISPLACEMENT
+!! @param[in]     LAMBD0 LATITUDE OF THE ORIGIN POINT
+!! @param[in]     PHI0   LONGITUDE OF THE ORIGIN POINT
+      SUBROUTINE CONDI_OKADA
      &(NPOIN,X,Y,H,COEFS,LAMBD0,PHI0)
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   06/12/2011
-!***********************************************************************
-!
-!brief    Computes the free surface displacement according to Okada,
-!+        assuming it is similar to that of the seabed.
-!+        The user inputs are the prinicpal cheracteristics of the
-!+        tsunami and a polygon defining the area where the free surface
-!+        will be modified.
-!+        The prinicpal cheracteristics of the tsunami are:
-!+        - the focal depth (HH),
-!+        - the fault lenght (L),
-!+        - the fault width (W)
-!+        - the dislocation (D),
-!+        - the strike direction (TH),
-!+        - the dip angle (DL),
-!+        - the slip (RD),
-!+        - the epicentre latitude (Y0) and
-!+        - the epicentre longitude (X0)
-!
-!note     Passing NPOIN, X,Y and H as arguments allows this SUBROUTINE
-!+        to be called from TELEMAC-2D or TELEMAC-3D
-!
-!history  M.S.TURNBULL (HRW), S.E.BOURBAN (HRW)
-!+        21/10/2011
-!+        V6P2
-!+        Implementation to study Tsunami development and propagation
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        06/12/2011
-!+        V6P2
-!+        Generalised for interfacing with TELEMAC-2D AND 3D
-!
-!reference Okada Y., "Internal deformation due to shear and tensile
-!+        faults in a half-space",
-!+        Bulletin of the Seismological Society of America,
-!+        Vol. 82, No. 2, pp. 1018-1040, April 1992
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  NPOIN         |-->| NUMBER OF 2D NODES IN THE MESH
-!|  X,Y           |-->| COORDINATES X AND Y OF THE NODES OF THE MESH
-!|  H             |<->| WATER DEPTH TO WHICH THE TSUNAMI DEFORMATION
-!|                |   | WILL BE ADDED
-!|  COEFS         |   | TSUNAMI DEFINITION, IN ORDER:
-!|                |   | - HH FOCAL DEPTH
-!|                |   | - L  FAULT LENGTH
-!|                |   | - W  FAULT WIDTH
-!|                |   | - D  DISLOCATION
-!|                |   | - TH STRIKE DIRECTION
-!|                |   | - DL DIP ANGLE
-!|                |   | - RD SLIP ANGLE
-!|                |   | - Y0 EPICENTRE LATITUDE
-!|                |   | - X0 EPICENTRE LONGITUDE
-!|                |   | - C0 SIZE OF THE ELLIPSE OF INFLUENCE (LxW),
-!|                |   |   WITHIN WHICH THE POINTS WILL BE SET TO THE
-!|                |   |   MODEL DISPLACEMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -202,34 +175,16 @@
 !-----------------------------------------------------------------------
 !
       END SUBROUTINE CONDI_OKADA
-!             *******************************************
-              DOUBLE PRECISION FUNCTION OKADA_STRIKE_SLIP
-!             *******************************************
 !
+!> @brief Part of the Okada model. Calculates the strike slip.
+!!
+!! @param[in]     X2
+!! @param[in]     Y1
+!! @param[in]     Y2
+!! @param[in]     DP
+!! @param[in]     DD
+      DOUBLE PRECISION FUNCTION OKADA_STRIKE_SLIP
      &(X2,Y1,Y2,DP,DD)
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   06/12/2011
-!***********************************************************************
-!
-!brief    Part of the Okada model. Calculates the strike slip.
-!
-!history  M.S.TURNBULL (HRW), S.E.BOURBAN (HRW)
-!+        21/10/2011
-!+        V6P2
-!+        Implementation to study Tsunami development and propagation
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        06/12/2011
-!+        V6P2
-!+        Generalised for interfacing with TELEMAC-2D AND 3D
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| Y1,Y2          |-->|
-!| DP             |-->|
-!| DD             |-->|
-!| F              |<--|
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -259,34 +214,16 @@
 !-----------------------------------------------------------------------
 !
       END FUNCTION OKADA_STRIKE_SLIP
-!             ****************************************
-              DOUBLE PRECISION FUNCTION OKADA_DIP_SLIP
-!             ****************************************
 !
+!> @brief Part of the Okada model. Calculates the strike slip.
+!!
+!! @param[in]     X2
+!! @param[in]     Y1
+!! @param[in]     Y2
+!! @param[in]     DP
+!! @param[in]     DD
+      DOUBLE PRECISION FUNCTION OKADA_DIP_SLIP
      &(X2,Y1,Y2,DP,DD)
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   06/12/2011
-!***********************************************************************
-!
-!brief    Part of the Okada model. Calculates the strike slip.
-!
-!history  M.S.TURNBULL (HRW), S.E.BOURBAN (HRW)
-!+        21/10/2011
-!+        V6P2
-!+        Implementation to study Tsunami development and propagation
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        06/12/2011
-!+        V6P2
-!+        Generalised for interfacing with TELEMAC-2D AND 3D
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X2             |-->|
-!| Y1,Y2          |-->|
-!| DP             |-->|
-!| DD             |-->|
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

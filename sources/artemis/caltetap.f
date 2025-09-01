@@ -1,41 +1,16 @@
-!                   *******************
-                    SUBROUTINE CALTETAP
-!                   *******************
+!> @brief COMPUTES ANGLE TETAP ON THE BOUNDARY FROM THE WAVE INCIDENCE
+!!        ON THE DOMAIN
+!!
+!! @note TETAP is given in degrees, in the interval [0 ; 90]
+!!
+!! @param[in,out] TETA   ANGLE BETWEEN WAVE DIRECTION AND BOUNDARY NORMAL
+!!                       (TETAP)
+!! @param[in]     XSGBOR X COMPONENT OF THE NORMAL TO THE BOUNDARY SEGMENT
+!! @param[in]     YSGBOR Y COMPONENT OF THE NORMAL TO THE BOUNDARY SEGMENT
+!! @param[in]     ADIR   INCIDENCE ANGLE OF WAVES
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+      SUBROUTINE CALTETAP
      &(TETA,XSGBOR,YSGBOR,ADIR,NPTFR)
-!
-!
-!***********************************************************************
-! ARTEMIS   V7P3                                     Aug 2017
-!***********************************************************************
-!
-!brief    COMPUTES ANGLE TETAP ON THE BOUNDARY FROM THE WAVE INCIDENCE
-!+        ON THE DOMAIN
-!         TETAP is given in degrees, in the interval [0 ; 90]
-!
-!history  C. PEYRARD (LNHE)
-!+        18/03/2014
-!+        V7P0
-!+        NEW SUBROUTINE CREATED / IMPLEMENTED
-!
-!history  N.DURAND (HRW)
-!+        August 2017
-!+        V7P3
-!+   RADDEG now defined in DECLARATIONS_ARTEMIS
-
-!history  W.A.BREUGEM (IMDC)
-!+        August 2024
-!+        V9P0
-!+   BUGFIX calculation of TETAP
-
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TETA           |-->| ANGLE BETWEEN WAVE DIRECTION AND BOUNDARY NORMAL
-!                       (TETAP)
-!| XSGBOR         |-->| X COMPONENT OF THE NORMAL TO THE BOUNDARY SEGMENT
-!| YSGBOR         |-->| Y COMPONENT OF THE NORMAL TO THE BOUNDARY SEGMENT
-!| ADIR           |-->| INCIDENCE ANGLE OF WAVES
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

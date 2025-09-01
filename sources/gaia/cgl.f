@@ -1,21 +1,10 @@
-!                   *****************************
-                    DOUBLE PRECISION FUNCTION CGL
-!                   *****************************
-!
+!> @brief Prescribes the free surface elevation for level imposed
+!!        liquid boundaries.
+!!
+!! @param[in]     I  Number of liquid boundary
+!! @param[in]     AT Time in seconds
+      DOUBLE PRECISION FUNCTION CGL
      &(I,AT)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Prescribes the free surface elevation for level imposed
-!!       liquid boundaries.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] I  Number of liquid boundary
-!>@param[in] N  Global number of point
-!!              in parallel number in the original mesh
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_GAIA

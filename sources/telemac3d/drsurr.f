@@ -1,81 +1,33 @@
-!                   *****************
-                    SUBROUTINE DRSURR
-!                   *****************
-!
+!> @brief COMPUTES DELTAR = (RHO-RHO0)/RHO0.
+!!
+!! @note DENLAW =0,1,2,3 (NOTHING, DEPENDS ON S3D_TEMP., SALINITY, OR BOTH).
+!!
+!! @warning ASSUMES THAT RHO0 IS GIVEN AT T=15degC AND S=0 MG/L
+!!          AND THAT BETA(S)=-1E-3 (L/MG) AT T=15degC
+!!
+!! @param[in,out] DELTAR         (RHO-RHO0)/RHO0
+!! @param[in]     TA             TRACERS
+!! @param[in]     BETAC          -(1/RHO)*(DRHO/DT) FOR TRACERS WHEN CONSTANT
+!! @param[in]     T0AC           REFERENCE CONCENTRATION OF TRACERS
+!! @param[in,out] RHO            WATER DENSITY
+!! @param[in]     RHO0           AVERAGE WATER DENSITY IN THE DOMAIN
+!! @param[in]     XMVS0          SEDIMENT DENSITY
+!! @param[in]     S3D_RHOS       SEDIMENT DENSITY FOR SEDI3D
+!! @param[in]     DENLAW         CHOICE OF DENSITY LAW (SEE ABOVE)
+!! @param[in]     S3D_SEDI       IF YES, THERE IS SEDIMENT
+!! @param[in]     NTRAC          NUMBER OF ACTIVE TRACERS
+!! @param[in]     IND_T          INDEX FOR TEMPERATURE
+!! @param[in]     IND_S          INDEX FOR SALINITY
+!! @param[in]     IND_SED        INDEX FOR SEDIMENT
+!! @param[in]     NSUSP_TEL      NUMBER OF SEDIMENTS IN SUSPENSION
+!! @param[in]     S3D_MIXTE      LOGICAL, MIXED SEDIMENTS OR NOT
+!! @param[in]     NUM_ISUSP_ICLA TABLE TO SWITCH FROM SUSPENDED SEDIMENT NUMBER
+!!                               TO CLASS NUMBER
+!! @param[in]     NSICLA         NUMBER OF SEDIMENT CLASSES OF BED MATERIAL
+      SUBROUTINE DRSURR
      & (DELTAR,TA,BETAC,T0AC,RHO,RHO0,XMVS0,S3D_RHOS,DENLAW,S3D_SEDI,
      &  NTRAC,IND_T,IND_S,IND_SED,NSUSP_TEL,S3D_MIXTE,
      &  NUM_ISUSP_ICLA,NSICLA)
-!
-!***********************************************************************
-! TELEMAC3D   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES DELTAR = (RHO-RHO0)/RHO0.
-!
-!note     DENLAW =0,1,2,3 (NOTHING, DEPENDS ON S3D_TEMP., SALINITY, OR BOTH).
-!
-!warning  ASSUMES THAT RHO0 IS GIVEN AT T=15degC AND S=0 MG/L
-!+            AND THAT BETA(S)=-1E-3 (L/MG) AT T=15degC
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/1999
-!+
-!+
-!
-!history  JMH   AG - LNHE
-!+        **/11/2000
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        18/12/2012
-!+        V6P3
-!+   Comments changed, RHO0 had two meanings, now RHOREF and RHO0.
-!+   Name of corresponding keyword changed.
-!
-!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
-!+        13/10/2014
-!+        V7P0
-!+   New developments in sediment for mixed sediment transport
-!
-!history  WA BREUGEM (IMDC)
-!+        13/08/2015
-!+        V8P1
-!+   Jackett et al. (2006) density law added
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETAC          |-->| -(1/RHO)*(DRHO/DT) FOR TRACERS WHEN CONSTANT
-!| DELTAR         |<->| (RHO-RHO0)/RHO0
-!| DENLAW         |-->| CHOICE OF DENSITY LAW (SEE ABOVE)
-!| IND_S          |-->| INDEX FOR SALINITY
-!| IND_SED        |-->| INDEX FOR SEDIMENT
-!| IND_T          |-->| INDEX FOR TEMPERATURE
-!| NSICLA         |-->| NUMBER OF SEDIMENT CLASSES OF BED MATERIAL
-!| NSUSP_TEL      |-->| NUMBER OF SEDIMENTS IN SUSPENSION
-!| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
-!| NUM_ISUSP_ICLA |-->| TABLE TO SWITCH FROM SUSPENDED SEDIMENT NUMBER
-!|                |   | TO CLASS NUMBER
-!| RHO            |<->| WATER DENSITY
-!| RHO0           |-->| AVERAGE WATER DENSITY IN THE DOMAIN
-!| S3D_MIXTE      |-->| LOGICAL, MIXED SEDIMENTS OR NOT
-!| S3D_RHOS       |-->| SEDIMENT DENSITY FOR SEDI3D
-!| S3D_SEDI       |-->| IF YES, THERE IS SEDIMENT
-!| T0AC           |-->| REFERENCE CONCENTRATION OF TRACERS
-!| TA             |-->| TRACERS
-!| XMVS0          |-->| SEDIMENT DENSITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_DRSURR => DRSURR

@@ -1,44 +1,24 @@
-!                   *****************
-                    SUBROUTINE STRESS
-!                   *****************
-!
+!> @brief COMPUTES THE WAVE STRESSES FOR ALL THE NODES
+!!        IN THE MESH.
+!!
+!! @note THIS SUBROUTINE COMPUTES TAUHF DIRECTLY FROM USTAR AND
+!!       ALFA. (THIS WAS DONE VIA A CALL TO 'TAUWHF' PREVIOUSLY).
+!!
+!! @param[in,out] TAUWAV STRESS DUE TO THE WAVES
+!! @param[in]     TSTOT  TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in]     F      DIRECTIONAL SPECTRUM
+!! @param[in]     USNEW  FRICTION VELOCITY
+!! @param[in]     TWNEW  WIND DIRECTION
+!! @param[in]     Z0NEW  SURFACE ROUGHNESS LENGTH
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in,out] XTAUW  WORK TABLE
+!! @param[in,out] YTAUW  WORK TABLE
+!! @param[in,out] TAUHF  WORK TABLE
+      SUBROUTINE STRESS
      &( TAUWAV, TSTOT , F     , USNEW , TWNEW , Z0NEW ,
      &  NPOIN2, NDIRE , NF    , XTAUW , YTAUW , TAUHF )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   28/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE WAVE STRESSES FOR ALL THE NODES
-!+                IN THE MESH.
-!
-!note     THIS SUBROUTINE COMPUTES TAUHF DIRECTLY FROM USTAR AND
-!+          ALFA. (THIS WAS DONE VIA A CALL TO 'TAUWHF' PREVIOUSLY).
-!
-!history  M. BENOIT (EDF/DER/LNH)
-!+        03/05/95
-!+        V1P0
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COSTET         |-->| COSINE OF TETA ANGLE
-!| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| SINTET         |-->| SINE OF TETA ANGLE
-!| TAUHF          |<->| WORK TABLE
-!| TAUWAV         |<--| STRESS DUE TO THE WAVES
-!| TETA           |-->| DISCRETIZED DIRECTIONS
-!| TSTOT          |-->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| TWNEW          |-->| WIND DIRECTION
-!| USNEW          |-->| FRICTION VELOCITY
-!| XKAPPA         |-->| VON KARMAN CONSTANT
-!| XTAUW          |<->| WORK TABLE
-!| YTAUW          |<->| WORK TABLE
-!| Z0NEW          |-->| SURFACE ROUGHNESS LENGTH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT,  ROAIR,  ROEAU,
      &                           FREQ, DFREQ,   TETA, SINTET, COSTET,

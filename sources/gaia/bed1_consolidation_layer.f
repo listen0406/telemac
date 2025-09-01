@@ -1,17 +1,5 @@
-!           ***********************************
-            SUBROUTINE BED1_CONSOLIDATION_LAYER
-!           ***********************************
-!
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief    Computes bed consolidation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
+!> @brief Computes bed consolidation
+      SUBROUTINE BED1_CONSOLIDATION_LAYER
 !
       USE BIEF
       USE DECLARATIONS_GAIA
@@ -23,7 +11,7 @@
 !======================================================================
 !    total mass of sediment in each point before consolidation
 !    just for check that evolution of mass = 0
-!>@todo can be removed if it works
+!    todo can be removed if it works
 !     INITIALISES
       CALL OS('X=0     ',X=EVOL_MC)
 !    EVOL_MC%R() contained -mass of sediment before consolidation
@@ -279,7 +267,7 @@
 !    EVOLUTIONS FOR EACH CLASS ARE ADDED: TOTAL MASS EVOLUTION
 !    EVOL_MC%R() contained -mass of sediment before consolidation
 !    we add mass of sediment after consolidation to have evolution
-!>@todo can be removed if it works
+!    todo can be removed if it works
       IF(NSAND.GE.1) THEN
         DO IPOIN = 1,NPOIN
           DO ILAYER = 1,NOMBLAY

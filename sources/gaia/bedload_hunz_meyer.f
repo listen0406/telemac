@@ -1,37 +1,27 @@
-!                 *****************************
-                  SUBROUTINE BEDLOAD_HUNZ_MEYER
-!                 *****************************
-!
+!> @brief Hunziker bedload formulation (1995)
+!!        (adapted from Meyer-Peter formulation).
+!!
+!! @param[in]     TOB     Bed shear stress (total friction)
+!! @param[in]     MU      Skin friction correction factor for bed roughness
+!! @param[in]     ACLADM  Mean diameter of active layer
+!! @param[in]     UNLADM  Mean diameter of under-layer
+!! @param[in]     NPOIN   Number of points
+!! @param[in]     DENS    Relative density of sediment
+!! @param[in]     XMVE    Fluid density
+!! @param[in]     GRAV    Acceleration of gravity
+!! @param[in]     DCLA    Sediment grain diameter
+!! @param[in]     AC      Critical shields parameter
+!! @param[in]     TETAP   Adimensional skin friction
+!! @param[in,out] AHUNZI  Coefficient of hunziker formula
+!! @param[in,out] ACP     Modified shields parameter
+!! @param[in,out] HIDING  Hiding factor correction
+!! @param[in,out] QSC     Bed load transport rate
+!! @param[in]     XMVS    Sediment density
+!! @param[in]     SLOPEFF Formula for slope effect
+!! @param[in]     COEFCR  Correction of critical Shields for sloping bed effect
+      SUBROUTINE BEDLOAD_HUNZ_MEYER
      &  (TOB, MU, ACLADM, UNLADM, NPOIN, DENS, XMVE, GRAV, DCLA, AC,
      &    TETAP, AHUNZI, ACP, HIDING, QSC, XMVS, SLOPEFF, COEFCR)
-!
-!***********************************************************************
-! GAIA  V8P3
-!***********************************************************************
-!
-!>@brief Hunziker bedload formulation (1995)
-!!       (adapted from Meyer-Peter formulation).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     AC     Critical shields parameter
-!>@param[in]     ACLADM Mean diameter of active layer
-!>@param[in,out] ACP    Modified shields parameter
-!>@param[in,out] AHUNZI Coefficient of hunziker formula
-!>@param[in]     DENS   Relative density of sediment
-!>@param[in]     DCLA    Sediment grain diameter
-!>@param[in]     GRAV   Acceleration of gravity
-!>@param[in]     HIDING Hiding factor correction
-!>@param[in,out] MU     Skin friction correction factor for bed roughness
-!>@param[in]     NPOIN  Number of points
-!>@param[in,out] QSC    Bed load transport rate
-!>@param[in,out] TETAP  Adimensional skin friction
-!>@param[in]     TOB    Bed shear stress (total friction)
-!>@param[in]     UNLADM Mean diameter of under-layer
-!>@param[in]     XMVE   Fluid density
-!>@param[in]     XMVS   Sediment density
-!>@param[in]     SLOPEFF Formula for slope effect
-!>@param[in]     COEFCR  Correction of critical Shields for sloping bed effect
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,
      &          EX_BEDLOAD_HUNZ_MEYER => BEDLOAD_HUNZ_MEYER

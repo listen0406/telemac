@@ -1,51 +1,41 @@
-!                   **************************
-                    SUBROUTINE BEDLOAD_BAILARD
-!                   **************************
+!> @brief Bailard formulation.
+!!
+!! @param[in]     U2D    Depth-averaged velocity x-direction
+!! @param[in]     V2D    Depth-averaged velocity y-direction
+!! @param[in]     UNORM  Norm of the mean flow velocity
+!! @param[in]     TOB    Bed shear stress (total friction)
+!! @param[in]     TOBW   Wave induced shear stress
+!! @param[in]     THETAW Wave direction (deg wrt ox axis)
+!! @param[in]     UW     Orbital wave velocity
+!! @param[in]     FW     Quadratic friction coefficient (wave)
+!! @param[in]     CF     Quadratic friction coefficient
+!! @param[in]     NPOIN  Number of points
+!! @param[in]     PI     Pi
+!! @param[in]     XMVE   Fluid density
+!! @param[in]     GRAV   Acceleration of gravity
+!! @param[in]     DENS   Relative density of sediment
+!! @param[in]     XWC    Settling velocity
+!! @param[in,out] ALPHAW difference of Angle between waves and current
+!! @param[in,out] QSCX   Bedload transport rate in the x-direction
+!! @param[in,out] QSCY   Bedload transport rate in the y-direction
+!! @param[in,out] QSSX   Suspended load transport rate in the x-direction
+!! @param[in,out] QSSY   Suspended load transport rate in the y-direction
+!! @param[in,out] UC3X   Work array
+!! @param[in,out] UC3Y   Work array
+!! @param[in,out] US4X   Work array
+!! @param[in,out] US4Y   Work array
+!! @param[in,out] T10    Work bief_obj structure
+!! @param[in,out] FCW    Wave-current friction angle
+!! @param[in,out] T13    Work bief_obj structure
+!! @param[in,out] QSC    Bedload transport rate
+!! @param[in,out] QSS    Suspended load transport rate
+!! @param[in]     HOULE  Logical, for wave effects
+!! @param[in]     XMVS   Sediment density
+!! @param[in]     THETAC Current angle to the x direction
+      SUBROUTINE BEDLOAD_BAILARD
      &(U2D,V2D,UNORM,TOB,TOBW,THETAW,UW,FW,CF,NPOIN,PI,
      & XMVE,GRAV,DENS,XWC,ALPHAW,QSCX,QSCY,QSSX,QSSY,
      & UC3X,UC3Y,US4X,US4Y,T10,FCW,T13,QSC,QSS,HOULE,XMVS,THETAC)
-!                    *******************************
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief    Bailard formulation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     U2D    Depth-averaged velocity x-direction
-!>@param[in]     V2D    Depth-averaged velocity y-direction
-!>@param[in]     UNORM  Norm of the mean flow velocity
-!>@param[in]     TOB    Bed shear stress (total friction)
-!>@param[in]     TOBW   Wave induced shear stress
-!>@param[in]     THETAW Wave direction (deg wrt ox axis)
-!>@param[in]     UW     Orbital wave velocity
-!>@param[in]     FW     Quadratic friction coefficient (wave)
-!>@param[in]     CF     Quadratic friction coefficient
-!>@param[in]     NPOIN  Number of points
-!>@param[in]     PI     Pi
-!>@param[in]     XMVE   Fluid density
-!>@param[in]     GRAV   Acceleration of gravity
-!>@param[in]     DENS   Relative density of sediment
-!>@param[in]     XWC    Settling velocity
-!>@param[in,out] ALPHAW difference of Angle between waves and current
-!>@param[in,out] QSCX   Bedload transport rate in the x-direction
-!>@param[in,out] QSCY   Bedload transport rate in the y-direction
-!>@param[in,out] QSSX   Suspended load transport rate in the x-direction
-!>@param[in,out] QSSY   Suspended load transport rate in the y-direction
-!>@param[in,out] UC3X   Work array
-!>@param[in,out] UC3Y   Work array
-!>@param[in,out] US4X   Work array
-!>@param[in,out] US4Y   Work array
-!>@param[in,out] T10    Work bief_obj structure
-!>@param[in,out] FCW    Wave-current friction angle
-!>@param[in,out] T13    Work bief_obj structure
-!>@param[in,out] QSC    Bedload transport rate
-!>@param[in,out] QSS    Suspended load transport rate
-!>@param[in]     HOULE  Logical, for wave effects
-!>@param[in]     XMVS   Sediment density
-!>@param[in]     THETAC Current angle to the x direction
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_BAILARD => BEDLOAD_BAILARD
       USE BIEF

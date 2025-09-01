@@ -1,32 +1,22 @@
-!                 **************************
-                  SUBROUTINE BEDLOAD_SOULSBY
-!                 **************************
-!
+!> @brief Soulsby & Van Rijn bedload transport formulation.
+!!
+!! @param[in]     UNORM   Norm of the mean flow velocity (m/s)
+!! @param[in]     HN      Water depth
+!! @param[in]     UW      Orbital wave velocity
+!! @param[in]     NPOIN   Number of points
+!! @param[in]     DENS    Relative density of sediment
+!! @param[in]     GRAV    Acceleration of gravity
+!! @param[in]     DCLA    Sediment grain diameter
+!! @param[in]     DSTAR   Non-dimensional diameter
+!! @param[in,out] QSC     Bed load transport rate
+!! @param[in,out] QSS     Suspended load transport rate
+!! @param[in]     XMVS    Sediment density
+!! @param[in,out] UCRP    Modified ucritical
+!! @param[in]     COEFCR  Correction of critical Shields for sloping bed effect
+!! @param[in]     SLOPEFF Formula for slope effect
+      SUBROUTINE BEDLOAD_SOULSBY
      &  (UNORM,HN, UW, NPOIN, DENS, GRAV, DCLA, DSTAR, QSC,
      &   QSS,XMVS, UCRP, COEFCR, SLOPEFF)
-!
-!***********************************************************************
-! GAIA  V8P3
-!***********************************************************************
-!
-!>@brief Soulsby & Van Rijn bedload transport formulation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     DENS  Relative density of sediment
-!>@param[in]     DCLA   Sediment grain diameter
-!>@param[in]     DSTAR Non-dimensional diameter
-!>@param[in]     GRAV  Acceleration of gravity
-!>@param[in]     HN    Water depth
-!>@param[in]     NPOIN Number of points
-!>@param[in,out] QSC   Bed load transport rate
-!>@param[in,out] QSS   Suspended load transport rate
-!>@param[in]     XMVS  Sediment density
-!>@param[in]     UNORM Norm of the mean flow velocity (m/s)
-!>@param[in]     UW    Orbital wave velocity
-!>@param[in]     SLOPEFF Formula for slope effect
-!>@param[in,out] UCRP  Modified ucritical
-!>@param[in]     COEFCR  Correction of critical Shields for sloping bed effect
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_SOULSBY => BEDLOAD_SOULSBY
       USE BIEF

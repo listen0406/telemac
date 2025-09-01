@@ -1,26 +1,16 @@
-!                   ***************************
-                    SUBROUTINE SUSPENSION_MILES
-!                   ***************************
-!
+!> @brief Computes the bed exchange factor beta based on Miles (1986)
+!!        found in HR Wallingford report: SR75.
+!!
+!! @param[in]     HN      Water depth
+!! @param[in]     NPOIN   Number of points
+!! @param[in]     HMIN    Minimal water depth to consider erosion
+!! @param[in]     FDM     Grain size (D50)
+!! @param[in]     FD90    Grain size (D90)
+!! @param[in]     XWC     Settling velocity
+!! @param[in,out] CSRATIO Ratio between bottom concentration and
+!!                        average concentration
+      SUBROUTINE SUSPENSION_MILES
      &(HN,NPOIN,HMIN,FDM,FD90,XWC,CSRATIO)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes the bed exchange factor beta based on Miles (1986)
-!found in HR Wallingford report: SR75.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param [in]     HN        Water depth
-!>@param [in]     NPOIN     Number of points
-!>@param [in]     HMIN      Minimal water depth to consider erosion
-!>@param [in]     FDM       Grain size (D50)
-!>@param [in]     FD90      Grain size (D90)
-!>@param [in]     XWC       Settling velocity
-!>@param [in,out] CSRATIO   Ratio between bottom concentration and
-!                           average concentration
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_GAIA, ONLY: KS,U2D,V2D,DT

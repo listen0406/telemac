@@ -1,41 +1,21 @@
-!                       *****************
-                        SUBROUTINE PRE2DV
-!                       *****************
-!
+!> @brief PREPARATION DES FICHIERS DES COUPES VERTICALES
+!!
+!! @param[in]     X      ABSCISSES DES POINTS DU MAILLAGE CURVILIGNE
+!! @param[in]     Y      ORDONNEES DES POINTS DU MAILLAGE CURVILIGNE
+!! @param[in,out] SHP    COORDONNEES BARYCENTRIQUES DES PTS DE COUPE
+!! @param[in,out] NSEG   NOMBRE DE SEGMENTS CONSTITUANT CHAQUE COUPE
+!! @param[in,out] IMSEG  NOMBRE DE POINTS PAR SEGMENTS
+!! @param[in]     X2DV   ABSCISSES DES SOMMETS DES COUPES VERTICALES
+!! @param[in]     Y2DV   ORDONNEES DES SOMMETS DES COUPES VERTICALES
+!! @param[in,out] IKLES  TABLE DE CONNECTIVITE
+!! @param[in,out] ELEM   NUMERO DES ELEMENTS CONTENANT LES PTS DE COUPE
+!! @param[in]     NPOIN2 NOMBRE DE POINTS DU MAILLAGE 2D
+!! @param[in,out] NELEM2 NOMBRE D'ELEMENTS DU MAILLAGE 2D
+!! @param[in]     IM     NOMBRE DE PTS DE COUPE SUIVANT L'HORIZONTALE
+!! @param[in,out] NC2DV  NOMBRE DE COUPES VERTICALES
+      SUBROUTINE PRE2DV
      &(X,Y,SHP,NSEG,IMSEG,X2DV,Y2DV,IKLES,ELEM,
      & NPOIN2,NELEM2,IM,NC2DV)
-!
-!***********************************************************************
-! POSTEL3D VERSION 5.1   01/09/99   T. DENOT (LNH) 01 30 87 74 89
-! FORTRAN90
-!***********************************************************************
-!
-!     FONCTION  : PREPARATION DES FICHIERS DES COUPES VERTICALES
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! !      NOM       !MODE!                   ROLE                       !
-! !________________!____!______________________________________________!
-! !   X,Y          ! -->! COORDONNEES DU MAILLAGE CURVILIGNE           !
-! !   SHP          !<-- ! COORDONNEES BARYCENTRIQUES DES PTS DE COUPE  !
-! !   NSEG         ! -->! NOMBRE DE SEGMENTS CONSTITUANT CHAQUE COUPE  !
-! !   IMSEG        ! -->! NOMBRE DE POINTS PAR SEGMENTS                !
-! !   X2DV         ! -->! ABSCISSES DES SOMMETS DES COUPES VERTICALES  !
-! !   Y2DV         ! -->! ORDONNEES DES SOMMETS DES COUPES VERTICALES  !
-! !   IKLES        ! -->! TABLE DE CONNECTIVITE                        !
-! !   ELEM         !<-- ! NUMERO DES ELEMENTS CONTENANT LES PTS DE COUPE
-! !   NPOIN2       ! -->! NOMBRE DE POINTS DU MAILLAGE 2D              !
-! !   NELEM2       ! -->! NOMBRE D'ELEMENTS DU MAILLAGE 2D             !
-! !   IM (LU)      ! -->! NOMBRE DE PTS DE COUPE SUIVANT L'HORIZONTALE !
-! !   NC2DV        ! -->! NOMBRE DE COUPES VERTICALES                  !
-! !________________!____!______________________________________________!
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!
-! SOUS-PROGRAMME APPELE PAR : POSTEL
-!
-!**********************************************************************
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

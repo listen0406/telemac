@@ -1,37 +1,10 @@
-!                   ***********************
-                    INTEGER FUNCTION DIMENS
-!                   ***********************
-!
+!> @brief GIVES THE DIMENSION OF AN ELEMENT.
+!!
+!! @note COULD ALSO CREATE A DATA ARRAY TO SPEED UP.
+!!
+!! @param[in]     IELM TYPE OF ELEMENT
+      INTEGER FUNCTION DIMENS
      &(IELM)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    GIVES THE DIMENSION OF AN ELEMENT.
-!
-!note     COULD ALSO CREATE A DATA ARRAY TO SPEED UP.
-!
-!history  J-M HERVOUET (LNHE)
-!+        13/02/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IELM           |-->| TYPE OF ELEMENT.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

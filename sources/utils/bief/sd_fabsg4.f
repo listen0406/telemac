@@ -1,60 +1,26 @@
-!                   ********************
-                    SUBROUTINE SD_FABSG4
-!                   ********************
-!
+!> @brief TRANSFORMS A 4-MATRIX SYSTEM INTO A SINGLE BLOCK.
+!!
+!! @param[in]     NPOIN   NUMBER OF POINTS
+!! @param[in]     NSEG    NUMBER OF SEGMENTS
+!! @param[in]     DAB1    MATRIX DIAGONAL IN THE ORIGINAL SYSTEM
+!! @param[in]     DAB2    MATRIX DIAGONAL IN THE ORIGINAL SYSTEM
+!! @param[in]     DAB3    MATRIX DIAGONAL IN THE ORIGINAL SYSTEM
+!! @param[in]     DAB4    MATRIX DIAGONAL IN THE ORIGINAL SYSTEM
+!! @param[in]     XAB1    OFF-DIAGONAL TERMS IN ORIGINAL SYSTEM
+!! @param[in]     XAB2    OFF-DIAGONAL TERMS IN ORIGINAL SYSTEM
+!! @param[in]     XAB3    OFF-DIAGONAL TERMS IN ORIGINAL SYSTEM
+!! @param[in]     XAB4    OFF-DIAGONAL TERMS IN ORIGINAL SYSTEM
+!! @param[in]     NPBLK   RANK OF FINAL BLOCK MATRIX
+!! @param[in]     NSEGBLK NUMBER OF SEGMENTS IN FINAL BLOCK
+!! @param[in,out] DA      RESULTING MATRIX DIAGONAL
+!! @param[in,out] XA      RESULTING OFF-DIAGONAL TERMS OF MATRIX
+!! @param[in]     TYPEXT1 TYPE OF MATRIX STORAGE : BLOCK 1
+!! @param[in]     TYPEXT2 TYPE OF MATRIX STORAGE : BLOCK 2
+!! @param[in]     TYPEXT3 TYPE OF MATRIX STORAGE : BLOCK 3
+!! @param[in]     TYPEXT4 TYPE OF MATRIX STORAGE : BLOCK 4
+      SUBROUTINE SD_FABSG4
      &(NPOIN,NSEG,DAB1,DAB2,DAB3,DAB4,XAB1,XAB2,XAB3,XAB4,
      & NPBLK,NSEGBLK,DA,XA,TYPEXT1,TYPEXT2,TYPEXT3,TYPEXT4)
-!
-!***********************************************************************
-! BIEF   V6P2                                   08/2012
-!***********************************************************************
-!
-!brief    TRANSFORMS A 4-MATRIX SYSTEM INTO A SINGLE BLOCK.
-!
-!history  E. RAZAFINDRAKOTO (LNHE)
-!+        20/11/06
-!+        V5P7
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J. PARISI (LNHE)
-!+        09/08/2012
-!+        V6P2
-!+   Considers the matrix types (symmetric or not) for each block.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DA             |<--| RESULTING MATRIX DIAGONAL
-!| DAB1           |-->| MATRIX DIAGONAL IN THE ORIGINAL SYSTEM
-!| DAB2           |-->| MATRIX DIAGONAL IN THE ORIGINAL SYSTEM
-!| DAB3           |-->| MATRIX DIAGONAL IN THE ORIGINAL SYSTEM
-!| DAB4           |-->| MATRIX DIAGONAL IN THE ORIGINAL SYSTEM
-!| NPBLK          |-->| RANK OF FINAL BLOCK MATRIX
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| NSEGBLK        |-->| NUMBER OF SEGMENTS IN FINAL BLOCK
-!| Q              |-->| NON-SYMETRIC MATRIX
-!| S              |-->| SYMETRIC MATRIX
-!| TYPEXT1        |-->| TYPE OF MATRIX STORAGE : BLOCK 1
-!| TYPEXT2        |-->| TYPE OF MATRIX STORAGE : BLOCK 2
-!| TYPEXT3        |-->| TYPE OF MATRIX STORAGE : BLOCK 3
-!| TYPEXT4        |-->| TYPE OF MATRIX STORAGE : BLOCK 4
-!| XA             |<--| RESULTING OFF-DIAGONAL TERMS OF MATRIX
-!| XAB1           |-->| OFF-DIAGONAL TERMS IN ORIGINAL SYSTEM
-!| XAB2           |-->| OFF-DIAGONAL TERMS IN ORIGINAL SYSTEM
-!| XAB3           |-->| OFF-DIAGONAL TERMS IN ORIGINAL SYSTEM
-!| XAB4           |-->| OFF-DIAGONAL TERMS IN ORIGINAL SYSTEM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !      USE BIEF, EX_SD_FABSG4 => SD_FABSG4
 !

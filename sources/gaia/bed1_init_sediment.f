@@ -1,31 +1,21 @@
-!                   *****************************
-                    SUBROUTINE BED1_INIT_SEDIMENT
-!                   *****************************
-!
+!> @brief Initialise bed sediment layout
+!!
+!! @param[in]     NSICLA   Number of sediment classes
+!! @param[in,out] ELAY     Thickness of surface layer
+!! @param[in,out] ZF       Elevation of bottom
+!! @param[in,out] ZR       Non erodable bed
+!! @param[in]     NPOIN    Number of points
+!! @param[in]     XMVS0    Sediment density
+!! @param[in,out] ES       Thicknesses as double precision
+!! @param[in,out] NOMBLAY  Number of bed layers
+!! @param[in]     DEBU     Flag, restart on sedimentological file
+!! @param[in,out] VOLU2D   Integral of test functions (not assembled in
+!!                         parallel)
+!! @param[in]     NUMSTRAT Number of initial physical layers
+!! @param[in]     MAXVAR   Maximum number of output variables
+      SUBROUTINE BED1_INIT_SEDIMENT
      &(NSICLA,ELAY,ZF,ZR,NPOIN,XMVS0,ES,NOMBLAY,
      & DEBU,VOLU2D,NUMSTRAT,MAXVAR)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Initialise bed sediment layout
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     NSICLA    Number of sediment classes
-!>@param[in,out] ELAY      Thickness of surface layer
-!>@param[in]     ZF        Elevation of bottom
-!>@param[out]    ZR        Non erodable bed
-!>@param[in]     NPOIN     Number of points
-!>@param[in]     XMVS0     Sediment density
-!>@param[in,out] ES        Thicknesses as double precision
-!>@param[in]     NOMBLAY   Number of bed layers
-!>@param[in]     DEBU      Flag, restart on sedimentological file
-!>@param[in]     VOLU2D    Integral of test functions (not assembled in
-!!                         parallel)
-!>@param[in]     NUMSTRAT  Number of initial physical layers
-!>@param[in]     MAXVAR    Maximum number of output variables
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_GAIA, EX_BED1_INIT_SEDIMENT =>

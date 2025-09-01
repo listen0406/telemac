@@ -1,26 +1,11 @@
-!                   *****************************
-                    SUBROUTINE GET_MESH_DIMENSION
-!                   *****************************
-!
+!> @brief Returns the number of dimensions of the space
+!!
+!! @param[in]     FFORMAT FORMAT OF THE FILE
+!! @param[in]     FID     FILE DESCRIPTOR
+!! @param[out]    NDIM    NUMBER OF DIMENSION
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_MESH_DIMENSION
      &(FFORMAT,FID,NDIM,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the number of dimensions of the space
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| NDIM           |<->| NUMBER OF DIMENSION
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

@@ -1,21 +1,12 @@
-!                   *************************
-                    SUBROUTINE USER_T3D_TRSCE
-!                   *************************
-!
+!> @brief PRESCRIBES THE TRACER AT THE SOURCES
+!!        (CAN BE A FUNCTION OF TIME).
+!!
+!! @param[in,out] T3D_TRSCE
+!! @param[in]     TIME      TIME
+!! @param[in]     I         SOURCE RANK
+!! @param[in]     ITRAC     TRACER RANK
+      SUBROUTINE USER_T3D_TRSCE
      &( T3D_TRSCE, TIME , I , ITRAC )
-!
-!***********************************************************************
-! TELEMAC3D   V7P1
-!***********************************************************************
-!
-!brief    PRESCRIBES THE TRACER AT THE SOURCES
-!+               (CAN BE A FUNCTION OF TIME).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| I              |-->| SOURCE RANK
-!| ITRAC          |-->| TRACER RANK
-!| TIME           |-->| TIME
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF

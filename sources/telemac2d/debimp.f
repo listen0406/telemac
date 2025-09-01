@@ -1,71 +1,22 @@
-!                   *****************
-                    SUBROUTINE DEBIMP
-!                   *****************
-!
+!> @brief IMPOSES FLUX BOUNDARY CONDITIONS,
+!!        WITH AN ASSUMPTION OF AFFINITY WITH THE
+!!        VELOCITY PROFILES AT THE ENTRANCE.
+!!
+!! @param[in]     Q      PRESCRIBED VALUE OF DISCHARGE
+!! @param[in,out] UBOR   PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
+!! @param[in,out] VBOR   PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
+!! @param[in,out] U      X-COMPONENT OF VELOCITY
+!! @param[in,out] V      Y-COMPONENT OF VELOCITY
+!! @param[in]     H      WATER DEPTH
+!! @param[in]     NUMLIQ LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
+!! @param[in]     IFRLIQ RANK OF LIQUID BOUNDARY
+!! @param[in,out] WORK1  WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] WORK2  WORK BIEF_OBJ STRUCTURE
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     MASK   BLOCK OF MASKS FOR BOUNDARY CONDITIONS
+!! @param[in,out] MESH   MESH STRUCTURE
+      SUBROUTINE DEBIMP
      &(Q,UBOR,VBOR,U,V,H,NUMLIQ,IFRLIQ,WORK1,WORK2,NPTFR,MASK,MESH)
-!
-!***********************************************************************
-! TELEMAC2D   V7P0                                   19/03/2014
-!***********************************************************************
-!
-!brief    IMPOSES FLUX BOUNDARY CONDITIONS,
-!+                WITH AN ASSUMPTION OF AFFINITY WITH THE
-!+                VELOCITY PROFILES AT THE ENTRANCE.
-!
-!history  J-M HERVOUET (LNH)
-!+        24/04/1997
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNH)
-!+        11/10/2011
-!+        V6P2
-!+   Velocity updated with UBOR and VBOR eventually computed
-!
-!history  R. ATA (EDF R&D, LNHE)
-!+        15/09/2013
-!+        V6P3
-!+   fixing bug with FV (imposed discharge)
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        19/03/2014
-!+        V7P0
-!+   Boundary segments have now their own numbering, independent of
-!+   boundary points numbering.
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFRLIQ         |-->| RANK OF LIQUID BOUNDARY
-!| MASK           |-->| BLOCK OF MASKS FOR BOUNDARY CONDITIONS
-!| MESH           |-->| MESH STRUCTURE
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
-!| Q              |-->| PRESCRIBED VALUE OF DISCHARGE
-!| UBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
-!| VBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!| U              |-->| X-COMPONENT OF VELOCITY
-!| V              |-->| Y-COMPONENT OF VELOCITY
-!| H              |-->| WATER DEPTH
-!| WORK1          |<->| WORK BIEF_OBJ STRUCTURE
-!| WORK2          |<->| WORK BIEF_OBJ STRUCTURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

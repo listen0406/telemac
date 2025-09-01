@@ -1,56 +1,25 @@
-!                   ****************
-                    SUBROUTINE POROS
-!                   ****************
-!
+!> @brief IDENTIFIES TIDAL FLATS.
+!!
+!! @details
+!! IMPLEMENTS DELFINA ET AL WETTING/DRYING ALGORITHM.
+!! - PARTIALLY WET ELEMENT: TETA = 0
+!! - WET ELEMENT          : TETA = NU = 1.0
+!! - DRY ELEMENT          : TETA = NU = 0.0
+!!
+!! THE DRYING CRITERION IS THAT OF J.-M. JANIN:
+!! BOTTOM ELEVATION AT ONE NODE OF THE ELEMENT IS
+!! HIGHER THAN FREE SURFACE ELEVATION AT ANOTHER.
+!!
+!! @param[in,out] TETA   POROSITY PER ELEMENT
+!! @param[in]     ZF     BOTTOM TOPOGRAPHY
+!! @param[in]     HN     WATER DEPTH AT TIME T(N)
+!! @param[in]     MESH   MESH STRUCTURE
+!! @param[in]     AT     TIME SINCE THE BEGINING IN SECONDS
+!! @param[in]     LT     TIME STEP NUMBER FROM 0
+!! @param[in]     MSKOBS IF YES, OBSTACLES ARE PRESENT AND ELEMENTS ARE
+!!                       TO BE MASKED
+      SUBROUTINE POROS
      &(TETA,ZF,HN,MESH,AT,LT,MSKOBS)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    IDENTIFIES TIDAL FLATS.
-!+
-!+
-!+            IMPLEMENTS DELFINA ET AL WETTING/DRYING ALGORITHM.
-!+
-!+            PARTIALLY WET ELEMENT : TETA = 0
-!+
-!+            WET ELEMENT           : TETA = NU = 1.0
-!+
-!+            DRY ELEMENT           : TETA = NU = 0.0
-!+
-!+
-!+            THE DRYING CRITERION IS THAT OF J.-M. JANIN :
-!+                BOTTOM ELEVATION AT ONE NODE OF THE ELEMENT IS
-!+                HIGHER THAN FREE SURFACE ELEVATION AT ANOTHER.
-!
-!history  J-M HERVOUET (LNHE)     ; PAUL BATES (BRISTOL)
-!+        01/08/1997
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME SINCE THE BEGINING IN SECONDS
-!| HN             |-->| WATER DEPTH AT TIME T(N)
-!| LT             |-->| TIME STEP NUMBER FROM 0
-!| MSKOBS         |-->| IF YES, OBSTACLES ARE PRESENT AND ELEMENTS ARE
-!|                |   | TO BE MASKED
-!| MESH           |-->| MESH STRUCTURE
-!| TETA           |<--| POROSITY PER ELEMENT
-!| ZF             |-->| BOTTOM TOPOGRAPHY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_POROS => POROS

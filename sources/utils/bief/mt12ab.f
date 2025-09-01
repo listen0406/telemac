@@ -1,7 +1,49 @@
-!                   *****************
-                    SUBROUTINE MT12AB
-!                   *****************
-!
+!> @brief COMPUTES THE COEFFICIENTS OF THE FOLLOWING MATRIX:
+!!
+!! @verbatim
+!!  EXAMPLE WITH ICOORD=1
+!!                 /           D       -> -->
+!!  A(I,J)= XMUL  /  PSI2(J) * --(F) * U.GRAD(PSI1(I))  D(OMEGA)
+!!               /OMEGA        DX
+!!  PSI1 : BASES OF TYPE P1 TRIANGLE
+!!  PSI2 : BASES OF TYPE QUASI-BUBBLE
+!!  F    : FUNCTION OF TYPE P1 TRIANGLE
+!!  U    : VECTOR OF TYPE P0 OR QUASI-BUBBLE
+!!  IT WOULD BE A DERIVATIVE WRT Y WITH ICOORD=2
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @param[in,out] A11    ELEMENT (1,1) OF THE MATRIX
+!! @param[in,out] A12    ELEMENT (1,2) OF THE MATRIX
+!! @param[in,out] A13    ELEMENT (1,3) OF THE MATRIX
+!! @param[in,out] A14    ELEMENT (1,4) OF THE MATRIX
+!! @param[in,out] A21    ELEMENT (2,1) OF THE MATRIX
+!! @param[in,out] A22    ELEMENT (2,2) OF THE MATRIX
+!! @param[in,out] A23    ELEMENT (2,3) OF THE MATRIX
+!! @param[in,out] A24    ELEMENT (2,4) OF THE MATRIX
+!! @param[in,out] A31    ELEMENT (3,1) OF THE MATRIX
+!! @param[in,out] A32    ELEMENT (3,2) OF THE MATRIX
+!! @param[in,out] A33    ELEMENT (3,3) OF THE MATRIX
+!! @param[in,out] A34    ELEMENT (3,4) OF THE MATRIX
+!! @param[in]     XMUL   MULTIPLICATION FACTOR
+!! @param[in]     SF     STRUCTURE OF FUNCTIONS F
+!! @param[in]     SU     BIEF_OBJ STRUCTURE OF U
+!! @param[in]     SV     BIEF_OBJ STRUCTURE OF V
+!! @param[in]     F      FUNCTION USED IN THE FORMULA
+!! @param[in]     U      FUNCTION U USED IN THE FORMULA
+!! @param[in]     V      FUNCTION V USED IN THE FORMULA
+!! @param[in]     XEL    ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     YEL    ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     SURFAC AREA OF TRIANGLES
+!! @param[in]     IKLE1  FIRST POINTS OF TRIANGLES
+!! @param[in]     IKLE2  SECOND POINTS OF TRIANGLES
+!! @param[in]     IKLE3  THIRD POINTS OF TRIANGLES
+!! @param[in]     IKLE4  QUASI-BUBBLE POINT
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     ICOORD 1: DERIVATIVE ALONG X, 2: ALONG Y
+      SUBROUTINE MT12AB
      &(  A11 , A12 , A13 , A14 ,
      &   A21 , A22 , A23 , A24 ,
      &   A31 , A32 , A33 , A34 ,
@@ -9,77 +51,6 @@
      &   XEL,YEL,SURFAC,
      &   IKLE1,IKLE2,IKLE3,IKLE4,
      &   NELEM,NELMAX,ICOORD)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE COEFFICIENTS OF THE FOLLOWING MATRIX:
-!code
-!+  EXAMPLE WITH ICOORD=1
-!+
-!+                 /           D       -> -->
-!+  A(I,J)= XMUL  /  PSI2(J) * --(F) * U.GRAD(PSI1(I))  D(OMEGA)
-!+               /OMEGA        DX
-!+
-!+
-!+  PSI1 : BASES OF TYPE P1 TRIANGLE
-!+  PSI2 : BASES OF TYPE QUASI-BUBBLE
-!+  F    : FUNCTION OF TYPE P1 TRIANGLE
-!+  U    : VECTOR OF TYPE P0 OR QUASI-BUBBLE
-!+
-!+  IT WOULD BE A DERIVATIVE WRT Y WITH ICOORD=2
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!history  J-M HERVOUET (LNH)    ; C MOULIN (LNH)
-!+        09/12/94
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A11            |<--| ELEMENTS OF MATRIX
-!| A12            |<--| ELEMENTS OF MATRIX
-!| A13            |<--| ELEMENTS OF MATRIX
-!| A14            |<--| ELEMENTS OF MATRIX
-!| A21            |<--| ELEMENTS OF MATRIX
-!| A22            |<--| ELEMENTS OF MATRIX
-!| A23            |<--| ELEMENTS OF MATRIX
-!| A24            |<--| ELEMENTS OF MATRIX
-!| A31            |<--| ELEMENTS OF MATRIX
-!| A32            |<--| ELEMENTS OF MATRIX
-!| A33            |<--| ELEMENTS OF MATRIX
-!| A34            |<--| ELEMENTS OF MATRIX
-!| F              |-->| FUNCTION USED IN THE FORMULA
-!| ICOORD         |-->| 1: DERIVATIVE ALONG X, 2: ALONG Y
-!| IKLE1          |-->| FIRST POINTS OF TRIANGLES
-!| IKLE2          |-->| SECOND POINTS OF TRIANGLES
-!| IKLE3          |-->| THIRD POINTS OF TRIANGLES
-!| IKLE4          |-->| QUASI-BUBBLE POINT
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SF             |-->| STRUCTURE OF FUNCTIONS F
-!| SU             |-->| BIEF_OBJ STRUCTURE OF U
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| SV             |-->| BIEF_OBJ STRUCTURE OF V
-!| U              |-->| FUNCTION U USED IN THE FORMULA
-!| V              |-->| FUNCTION V USED IN THE FORMULA
-!| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!| XMUL           |-->| MULTIPLICATION FACTOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MT12AB => MT12AB
 !

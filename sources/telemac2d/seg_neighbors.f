@@ -1,51 +1,22 @@
-!                       ************************
-                        SUBROUTINE SEG_NEIGHBORS
-!                       ************************
-!
+!> @brief
+!!
+!! @note INSPIRED FROM INFCEL.F
+!!
+!!       NEISEG: TABLE (2,NSEG) THAT CONTAINS THE RIGTH AND
+!!       LEFT NEIGHBOUR SEGMENTS OF A GIVEN SEGMENT
+!!       (USEFUL FOR 2ND ORDRE RECONSTRUCTION OF FV)
+!!
+!! @param[in]     XX     ABSCISSAE OF MESH NODES
+!! @param[in]     YY     ORDINATES OF MESH NODES
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NPOIN  TOTAL NUMBER OF NODES
+!! @param[in]     NVMAX  MAXIMUM OF NUMBER FOR A NODE (MXPTVS FOR FE)
+!! @param[in]     NELEM  TOTAL NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] NSEG   NUMBER OF TOTAL MESH EDGES
+!! @param[in,out] NEISEG TABLE OF SEGMENT NEIGHBOURS
+      SUBROUTINE SEG_NEIGHBORS
      &(XX,YY,IKLE,NPOIN,NVMAX,NELEM,NELMAX,NSEG,NEISEG)
-!
-!***********************************************************************
-! TELEMAC 2D VERSION 6.2                                       18/06/11
-!***********************************************************************
-!
-!brief
-!
-!  FUNCTION  : INSPIRED FROM INFCEL.F
-!
-!              SEG_NEIGHBOUR: TABLE (NSEG,2) THAT CONTAINS THE RIGTH AND
-!                             LEFT NEIGHBOUR SEGMENTS OF A GIVEN SEGMENT
-!                            (USEFUL FOR 2ND ORDRE RECONSTRUCTION OF FV)
-!
-!history  RIADH ATA (EDF R&D-LNHE)
-!+        07/15/2012
-!+        V6P2
-!+   First version.
-!
-!
-!history  SARA PAVAN (EDF R&D-LNHE)
-!+        07/15/2014
-!+        V7P0
-!+   correction on the criterion of selection of the neighbour:
-!+   GE is replaced by GT in 2 locations in order to overcome very
-!+   specific problematic cases
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! |  NSEG          | -->|  NUMBER OF TOTAL MESH EDGES                  |
-! |  NVMAX         | -->|  MAXIMUM OF NUMBER FOR A NODE (MXPTVS FOR FE)|
-! |  NPOIN         | -->|  TOTAL NUMBER OF NODES                       |
-! |  XX,YY         | -->|  COORDINATES OF NODES                        |
-! |  NELEM         | -->|  TOTAL NUMBER OF ELEMENTS                    |
-! |  IKLE          | -->|  CONNECTIVITY                                |
-! !  SEG_NEGHBOUR  !<-- | LEFT & RIGHT NEIGHBOUR SEGMENTS OF A SEGMENT !
-! !________________|____|______________________________________________|
-!  MODE: -->( UNCHANGEABLE INPUT ),<--(OUTPUT),<-->(CHANGEABLE INPUT)
-!-----------------------------------------------------------------------
-!
-!     - CALLING SUBROUTINE(S) : HYD_FV
-!
-!***********************************************************************
-!
-!***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -1,22 +1,12 @@
-!                   **********************
-                    SUBROUTINE COEFRO_GAIA
-!                   **********************
-!
+!> @brief Computes the quadratic friction coefficient cf.
+!!
+!! @param[in,out] CF     Quadratic friction coefficient
+!! @param[in]     H      Water depth
+!! @param[in]     KS     Total bed roughness
+!! @param[in]     NPOIN  Number of points
+!! @param[in]     KARMAN Von karman constant
+      SUBROUTINE COEFRO_GAIA
      &(CF,H,KS,NPOIN,KARMAN)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes the quadratic friction coefficient cf.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] CF     Quadratic friction coefficient
-!>@param[in]     H      Water depth
-!>@param[in]     KS     Total bed roughness
-!>@param[in]     NPOIN  Number of points
-!>@param[in]     KARMAN Von karman constant
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

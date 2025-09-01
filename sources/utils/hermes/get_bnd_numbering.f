@@ -1,30 +1,15 @@
-!                   ************************
-                    SUBROUTINE GET_BND_NUMBERING
-!                   ************************
-!
+!> @brief Returns an array containing
+!!        The association of boundary numbering to mesh numbering
+!!
+!! @param[in]     FFORMAT      FORMAT OF THE FILE
+!! @param[in]     FID          FILE DESCRIPTOR
+!! @param[in]     TYP_BND_ELEM TYPE OF THE BOUNDARY ELEMENT
+!! @param[in]     NPTFR        NUMBER OF BOUNDARY POINTS
+!! @param[in,out] NBOR         AN ARRAY CONTAINING THE NUMBERING IN THE MESH
+!!                             OF ALL BOUNDARY POINTS
+!! @param[out]    IERR         0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_BND_NUMBERING
      &(FFORMAT,FID,TYP_BND_ELEM,NPTFR,NBOR,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns an array containing
-!+        The association of boundary numbering to mesh numbering
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| TYP_BND_ELEM   |-->| TYPE OF THE BOUNDARY ELEMENT
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NBOR           |<->| AN ARRAY CONTAINING THE NUMBERING IN THE MESH
-!|                |   | OF ALL BOUNDARY POINTS
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

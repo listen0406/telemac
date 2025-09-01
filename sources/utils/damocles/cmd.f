@@ -1,82 +1,51 @@
-!                   **************
-                    SUBROUTINE CMD
-!                   **************
-!
+!> @brief CARRIES OUT A COMMAND PROVIDED IN THE DICTIONARY AND
+!!        STEERING FILES : COMMAND = '&' + 3 LETTERS.
+!!
+!! @note PORTABILITY : IBM,CRAY,HP,SUN
+!!
+!! @note DOCUMENTATION : COMMANDS &LIS, &ETA, &IND, &STO, &FIN
+!!       ARE ONLY CARRIED OUT IF EXECMD=.TRUE.
+!!       AND VUCMD(NB_CMB)=.TRUE.
+!!       COMMAND &DYN IS IGNORED IN THE STEERING FILE
+!!
+!! @param[in,out] ICOL   POSITION COURANTE DU POINTEUR DANS LA LIGNE
+!! @param[in]     LIGNE  LIGNE EN COURS DE DECODAGE
+!! @param[in]     ADRESS TABLEAU DES ADRESSES DES MOTS CLES
+!! @param[in]     DIMENS TABLEAU DES DIMENSIONS DES MOTS CLES
+!! @param[in]     TROUVE INDICATEUR D'ETAT DES MOTS CLES
+!!                       = 0 : AUCUNE VALEUR TROUVEE
+!!                       = 1 : VALEUR PAR DEFAUT TROUVEE
+!!                       = 2 : VALEUR TROUVEE (FICHIER DE DONNEES)
+!!                       = 3 : AUCUNE VALEUR TROUVEE (OPTIONNELLE)
+!!                       = 5 : TABLEAU DE MOTS A SUBMIT COMPACTE
+!!                       = 6 : MOT CLE A SUBMIT FORCE NON AFFECTE
+!!                       = 7 : MOT CLE A SUBMIT FORCE AFFECTE (DICO)
+!!                       = 8 : MOT CLE A SUBMIT FORCE AFFECTE (CAS)
+!!                       = 9 : FICHIER DICO : SUBMIT + VALEUR LANCEUR
+!!                       =10 : FICHIER CAS  : SUBMIT + VALEUR LANCEUR
+!! @param[in]     MOTCLE TABLEAU DES MOTS CLES ACTIFS
+!! @param[in]     NMOT2  TABLEAU DU NOMBRE DE MOTS CLES PAR TYPE
+!! @param[in]     MOTINT TABLEAU DES VALEURS ENTIERES
+!! @param[in]     MOTREA TABLEAU DES VALEURS REELLES
+!! @param[in]     MOTLOG TABLEAU DES VALEURS LOGIQUES
+!! @param[in]     MOTCAR TABLEAU DES VALEURS CARACTERES
+!! @param[in]     MOTATT TABLEAU DES SUBMITS
+!! @param[in]     INDIC  TABLEAU D'INDICATEURS D'ETAT DES MOTS CLES
+!!                       = 0 : PAS DE SUBMIT & NON TABLEAU
+!!                       = 1 : PAS DE SUBMIT & TABLEAU
+!!                       = 2 : AVEC   SUBMIT & NON TABLEAU
+!!                       = 3 : AVEC   SUBMIT & NON TABLEAU
+!! @param[in]     SIZE   TABLEAU DES LONGUEURS DES MOTS CLES
+!! @param[in]     UTINDX TABLEAU DE LOGIQUES D'UTILISATION DES INDEX
+!! @param[in,out] DYNAM  LOGIQUE POUR LE MODE DYNAMIQUE
+!! @param[in,out] VUCMD  TABLEAU DE LOGIQUES (MEMORISATION DES CMDES)
+!! @param[in]     EXECMD LOGIQUE D'ACTIVATION DES COMMANDES MEMORISEES
+!! @param[in]     NFICDA NUMERO DE CANAL DU FICHIER DES DONNEES
+!! @param[in]     NMAXR  TABLEAU DES INDEX MAXIMUM REELS PAR TYPES
+      SUBROUTINE CMD
      &(ICOL   , LIGNE  , ADRESS , DIMENS , TROUVE , MOTCLE , NMOT2 ,
      & MOTINT , MOTREA , MOTLOG , MOTCAR , MOTATT , INDIC  , SIZE ,
      & UTINDX , DYNAM  , VUCMD  , EXECMD , NFICDA , NMAXR  )
-!
-!***********************************************************************
-! DAMOCLES   V6P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    CARRIES OUT A COMMAND PROVIDED IN THE DICTIONARY AND
-!+             STEERING FILES : COMMAND = '&' + 3 LETTERS.
-!
-!note     PORTABILITY : IBM,CRAY,HP,SUN
-!note      DOCUMENTATION : COMMANDS &LIS, &ETA, &IND, &STO, &FIN
-!+                             ARE ONLY CARRIED OUT IF EXECMD=.TRUE.
-!+                             AND VUCMD(NB_CMB)=.TRUE.
-!+                             COMMAND &DYN IS IGNORED IN THE STEERING FILE
-!
-!history  O. QUIQUEMPOIX (LNH)
-!+        14/12/1993
-!+
-!+
-!
-!history  J-M HERVOUET (LNH); A. YESSAYAN; L. LEGUE
-!+        15/01/2008
-!+        V5P8
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ADRESS         |-->| TABLEAU DES ADRESSES DES MOTS CLES
-!| DIMENS         |-->| TABLEAU DES DIMENSIONS DES MOTS CLES
-!| DYNAM          |<->| LOGIQUE POUR LE MODE DYNAMIQUE
-!| EXECMD         |-->| LOGIQUE D'ACTIVATION DES COMMANDES MEMORISEES
-!| ICOL           |<->| POSITION COURANTE DU POINTEUR DANS LA LIGNE
-!| INDIC          |-->| TABLEAU D'INDICATEURS D'ETAT DES MOTS CLES
-!|                |   | = 0 : PAS DE SUBMIT & NON TABLEAU
-!|                |   | = 1 : PAS DE SUBMIT & TABLEAU
-!|                |   | = 2 : AVEC   SUBMIT & NON TABLEAU
-!|                |   | = 3 : AVEC   SUBMIT & NON TABLEAU
-!| LIGNE          |-->| LIGNE EN COURS DE DECODAGE.
-!| MOTATT         |-->| TABLEAU DES SUBMITS
-!| MOTCAR         |-->| TABLEAU DES VALEURS CARACTERES
-!| MOTCLE         |-->| TABLEAU DES MOTS CLES ACTIFS
-!| MOTINT         |-->| TABLEAU DES VALEURS ENTIERES
-!| MOTLOG         |-->| TABLEAU DES VALEURS LOGIQUES
-!| MOTREA         |-->| TABLEAU DES VALEURS REELLES
-!| NFICDA         |-->| NUMERO DE CANAL DU FICHIER DES DONNEES
-!| NMAXR          |-->| TABLEAU DES INDEX MAXIMUM REELS PAR TYPES
-!| NMOT2           |-->| TABLEAU DU NOMBRE DE MOTS CLES PAR TYPE
-!| SIZE           |-->| TABLEAU DES LONGUEURS DES MOTS CLES
-!| TROUVE         |-->| INDICATEUR D'ETAT DES MOTS CLES
-!|                |   | = 0 : AUCUNE VALEUR TROUVEE
-!|                |   | = 1 : VALEUR PAR DEFAUT TROUVEE
-!|                |   | = 2 : VALEUR TROUVEE (FICHIER DE DONNEES)
-!|                |   | = 3 : AUCUNE VALEUR TROUVEE (OPTIONNELLE)
-!|                |   | = 5 : TABLEAU DE MOTS A SUBMIT COMPACTE
-!|                |   | = 6 : MOT CLE A SUBMIT FORCE NON AFFECTE
-!|                |   | = 7 : MOT CLE A SUBMIT FORCE AFFECTE (DICO)
-!|                |   | = 8 : MOT CLE A SUBMIT FORCE AFFECTE (CAS)
-!|                |   | = 9 : FICHIER DICO : SUBMIT + VALEUR LANCEUR
-!|                |   | =10 : FICHIER CAS  : SUBMIT + VALEUR LANCEUR
-!| UTINDX         |-->| TABLEAU DE LOGIQUES D'UTILISATION DES INDEX
-!| VUCMD          |<->| TABLEAU DE LOGIQUES (MEMORISATION DES CMDES)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_DAMOCLES
       USE DECLARATIONS_SPECIAL

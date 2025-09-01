@@ -1,59 +1,11 @@
-!                   **************************
-                    SUBROUTINE READ_FIC_CURVES
-!                   **************************
-!
+!> @brief READS STAGE-DISCHARGE CURVES IN THEIR FILE (STORED IN QZ)
+!!
+!! @param[in]     NFIC           LOGICAL UNIT OF FILE
+!! @param[in]     NFRLIQ         NUMBER OF LIQUID BOUNDARIES
+!! @param[in]     STA_DIS_CURVES KEYWORD: 'STAGE-DISCHARGE CURVES'
+!! @param[in,out] PTS_CURVES     NUMBER OF POINTS OF EVERY CURVE
+      SUBROUTINE READ_FIC_CURVES
      &(NFIC,NFRLIQ,STA_DIS_CURVES,PTS_CURVES)
-!
-!***********************************************************************
-! TELEMAC2D   V7P1
-!***********************************************************************
-!
-!brief    READS STAGE-DISCHARGE CURVES IN THEIR FILE (STORED IN QZ)
-!
-!history  J-M HERVOUET (LNHE)
-!+        27/03/2008
-!+        V5P9
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        27/05/2013
-!+        V6P3
-!+   Now works with tabs as well as spaces as delimiters, and the
-!+   variable FIRST introduced (NAG compiler refuses two successive
-!+   reads at an end of file, so error redirected as end).
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/11/2013
-!+        V6P3
-!+   Empty lines tested and considered as commented lines when reading
-!+   data Q and Z. This allows carriage returns followed by an empty
-!+   line at the end of the file.
-!
-!history  J-M HERVOUET (LNHE)
-!+        18/09/2015
-!+        V7P1
-!+   Bug corrected: test IF(PTS_CURVES(ICURVE).GT.0)
-!+   replaced by IF(STA_DIS_CURVES(ICURVE).GT.0) for printing points of
-!+   a curve (for some liquid boundaries PTS_CURVES is not initialised).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NFIC           |-->| LOGICAL UNIT OF FILE
-!| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!| PTS_CURVES     |<--| NUMBER OF POINTS OF EVERY CURVE
-!| STA_DIS_CURVES |-->| KEYWORD: 'STAGE-DISCHARGE CURVES'
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC2D, ONLY : QZ
 !

@@ -1,73 +1,30 @@
-!                   ************************
-                    SUBROUTINE FRICTION_UNIF
-!                   ************************
-!
+!> @brief COMPUTES FRICTION FOR EACH NODE WHEN THERE IS ONLY
+!!        ONE FRICTION LAW IN THE DOMAIN.
+!!
+!! @param[in]     MESH       MESH STRUCTURE
+!! @param[in]     H          WATER DEPTH
+!! @param[in]     U          X-COMPONENT OF VELOCITY
+!! @param[in]     V          Y-COMPONENT OF VELOCITY
+!! @param[in]     CHESTR     FRICTION COEFFICIENTS
+!! @param[in]     KFROT      LAW OF BOTTOM FRICTION
+!! @param[in]     KFROTL
+!! @param[in]     LISRUG     TURBULENCE REGIME (1: SMOOTH 2: ROUGH)
+!! @param[in]     VEGETATION IF YES, THERE IS VEGETATION FRICTION
+!! @param[in]     NDEF       DEFAULT'S MANNING
+!! @param[in]     VK         KINEMATIC VISCOSITY
+!! @param[in]     KARMAN     VON KARMAN CONSTANT
+!! @param[in]     GRAV       GRAVITY
+!! @param[in,out] T1         WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!! @param[in,out] T2         WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!! @param[in]     CHBORD     DEFAULT'S MANNING ON BOUNDARY
+!! @param[in,out] CF         ADIMENSIONAL FRICTION COEFFICIENT
+!! @param[in,out] CFBOR
+!! @param[in]     FRICOU     IF YES, WAVE FRICTION ENHANCEMENT IS ACCOUNTED
+!! @param[in]     NPOIN      NUMBER OF NODES
+!! @param[in,out] ORBVEL     WAVE ORBITAL VELOCITY
+      SUBROUTINE FRICTION_UNIF
      &(MESH,H,U,V,CHESTR,KFROT,KFROTL,LISRUG,VEGETATION,
      & NDEF,VK,KARMAN,GRAV,T1,T2,CHBORD,CF,CFBOR,FRICOU,NPOIN,ORBVEL)
-!
-!***********************************************************************
-! TELEMAC2D   V8P2
-!***********************************************************************
-!
-!brief    COMPUTES FRICTION FOR EACH NODE WHEN THERE IS ONLY
-!+                ONE FRICTION LAW IN THE DOMAIN.
-!
-!history  F. HUVELIN
-!+        20/04/2004
-!+
-!+   WRITTEN FROM COEFRO.F
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. VILLARET (HRW)
-!+        22/09/2014
-!+        V7P0
-!+   Enhanced friction due to waves, depending on logical FRICOU
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        11/05/2015
-!+        V7P1
-!+   For boundaries, depth renumbered before being sent to
-!+   friction_calc.
-!
-!history  R. KOPMANN (BAW)
-!+        27/01/2016
-!+        V7P1
-!+   See "RESULTANT VELOCITY IN T2", more cases of computation are added
-!+   with KFROTL.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |<--| ADIMENSIONAL FRICTION COEFFICIENT
-!| CFBORD         |<--| ADIMENSIONAL FRICTION COEFFICIENT ON BOUNDARIES
-!| CHBORD         |-->| DEFAULT'S MANNING ON BOUNDARY
-!| CHESTR         |-->| FRICTION COEFFICIENTS
-!| FRICOU         |-->| IF YES, WAVE FRICTION ENHANCEMENT IS ACCOUNTED
-!| GRAV           |-->| GRAVITY
-!| H              |-->| WATER DEPTH
-!| KARMAN         |-->| VON KARMAN CONSTANT
-!| KFROT          |-->| LAW OF BOTTOM FRICTION
-!| LISRUG         |-->| TURBULENCE REGIME (1: SMOOTH 2: ROUGH)
-!| MESH           |-->| MESH STRUCTURE
-!| NDEF           |-->| DEFAULT'S MANNING
-!| NPOIN          |-->| NUMBER OF NODES
-!| ORBVEL         |-->| WAVE ORBITAL VELOCITY
-!| T1             |<->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| T2             |<->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
-!| U              |-->| X-COMPONENT OF VELOCITY
-!| V              |-->| Y-COMPONENT OF VELOCITY
-!| VEGETATION     |-->| IF YES, THERE IS VEGETATION FRICTION
-!| VK             |-->| KINEMATIC VISCOSITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FRICTION_UNIF => FRICTION_UNIF
 !

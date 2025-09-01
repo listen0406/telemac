@@ -1,32 +1,16 @@
-!                   *****************************
-                    SUBROUTINE FRICTION_JAERVELAE
-!                   *****************************
-!
+!> @brief COMPUTES FRICTION COEFFICIENT FOR SUBMERGED AND NON-SUBMERGED
+!!        VEGETATION FROM PARAMETERS WITH JAERVELAE APPROACH
+!!
+!! @param[in]     VA    VELOCITY
+!! @param[in]     HA    WATER DEPTH
+!! @param[in]     CDX   SPECIES SPECIFIC DRAG COEFFICIENT
+!! @param[in]     LAI   LAI VEGETATION PARAMETER
+!! @param[in]     UREF  REFERENCE VELOCITY
+!! @param[in]     VOGEL VOGEL COEFFICIENT FOR FLEXIBILITY
+!! @param[in]     HVEG  HEIGHT OF VEGETATION
+!! @param[out]    CP    VEGETATION FRICTION COEFFICIENT
+      SUBROUTINE FRICTION_JAERVELAE
      &(VA,HA,CDX,LAI,UREF,VOGEL,HVEG,CP)
-!
-!***********************************************************************
-! TELEMAC2D   V8P2
-!***********************************************************************
-!
-!brief    COMPUTES FRICTION COEFFICIENT FOR SUBMERGED AND NON-SUBMERGED
-!+        VEGETATION FROM PARAMETERS WITH JAERVELAE APPROACH
-!
-!history  FREDERIK FOLKE (BAW)
-!+        07/11/2019
-!+        V8P2
-!+
-!+   The algorithm was developed by Jaervelae
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CDX            |-->| SPECIES SPECIFIC DRAG COEFFICIENT
-!| CP             |<--| VEGETATION FRICTION COEFFICIENT
-!| HA             |-->| WATER DEPTH
-!| HVEG           |-->| HEIGHT OF VEGETATION
-!| LAI            |-->| LAI VEGETATION PARAMETER
-!| UREF           |-->| REFERENCE VELOCITY
-!| VA             |-->| VELOCITY
-!| VOGEL          |-->| VOGEL COEFFICIENT FOR FLEXIBILITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FRICTION_JAERVELAE =>
      &    FRICTION_JAERVELAE

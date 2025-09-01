@@ -1,37 +1,16 @@
-!                   **********************************
-                    SUBROUTINE READ_SECTIONS_TELEMAC3D
-!                   **********************************
-!
-!
-!***********************************************************************
-! TELEMAC3D   V8P5
-!***********************************************************************
-!
-!brief    - READS SECTIONS INPUT FILE IN SCALAR AND PARALLEL MODES
-!+
-!+            - DEFINES THE CONTROL SECTIONS, OR...
-!+
-!+            - ...RE-DEFINES THE ONES DECLARED PREVIOUSLY IN THE STEERING FILE
-!+
-!+            - SECTIONS ARE DEFINED BY GLOBAL NODE NUMBERS OR,
-!+                BY END POINT COORDINATES (THEN NEAREST NODE FOUND)
-!+
-!+            - IN PARALLEL MODE, TWO OPTIONS:
-!+
-!+                 -> TAKES THE "SCALAR" FILE (AS "PREVIOUSLY")
-!+
-!+                 -> TAKES A PARTITIONED FILE - COMPUTING FLUXES THROUGH SECTIONS
-!+                     - CROSSING NUMEROUS MESH PARTITIONS IS POSSIBLE
-!+
-!+            - MODIFIES CTRLSC AND NCP
-!
-!history  C.-T. PHAM (LNHE)
-!+        05/03/2023
-!+        V8P5
-!+   Creation from TELEMAC-2D version read_sections_telemac2d.f
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief READS SECTIONS INPUT FILE IN SCALAR AND PARALLEL MODES
+!!
+!! @details
+!! - DEFINES THE CONTROL SECTIONS, OR...
+!! - ...RE-DEFINES THE ONES DECLARED PREVIOUSLY IN THE STEERING FILE
+!! - SECTIONS ARE DEFINED BY GLOBAL NODE NUMBERS OR,
+!!   BY END POINT COORDINATES (THEN NEAREST NODE FOUND)
+!! - IN PARALLEL MODE, TWO OPTIONS:
+!!   * TAKES THE "SCALAR" FILE (AS "PREVIOUSLY")
+!!   * TAKES A PARTITIONED FILE - COMPUTING FLUXES THROUGH SECTIONS
+!! - CROSSING NUMEROUS MESH PARTITIONS IS POSSIBLE
+!! - MODIFIES CTRLSC AND NCP
+      SUBROUTINE READ_SECTIONS_TELEMAC3D
 !
       USE BIEF, ONLY: NCSIZE
       USE DECLARATIONS_TELEMAC3D, ONLY: MESH2D,CHAIN,NCP,CTRLSC,

@@ -1,42 +1,8 @@
-!                   ************************
-                    SUBROUTINE THOMPS_2DTO3D
-!                   ************************
-!
-!
-!***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    GENERATING THE 3D BOUNDARY CONDITIONS IN VIEW OF THE 2D
-!+
-!+            CONDITIONS GIVEN BY THOMPSON METHOD
-!
-!warning    Only velocities treated here.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  J-M HERVOUET (LNHE)
-!+
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief GENERATING THE 3D BOUNDARY CONDITIONS IN VIEW OF THE 2D
+!!        CONDITIONS GIVEN BY THOMPSON METHOD
+!!
+!! @warning Only velocities treated here.
+      SUBROUTINE THOMPS_2DTO3D
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

@@ -1,32 +1,13 @@
+!> @brief OIL SPILL MODEL.
+!!        CALLED IF KEYWORD 'OIL SPILL MODEL' IS SET TO YES
+!!        AND USES 'MIGRHYCAR STEERING FILE'.
+      MODULE OILSPILL
 !
-!==========================================================================
-!                            MODULE OILSPILL
-!==========================================================================
+      USE BIEF
 !
-!***********************************************************************
-! TELEMAC2D & TELEMAC3D   V7P2
-!***********************************************************************
-!
-!brief    OIL SPILL MODEL.
-!+
-!+
-!+            CALLED IF KEYWORD 'OIL SPILL MODEL' IS SET TO YES
-!+                AND USES 'MIGRHYCAR STEERING FILE'.
-!
-!
-!history  CEDRIC GOEURY (LHSV & LNHE)
-!+        22/05/2014
-!+        V7P0
-!+  Second version
-!+
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      USE DECLARATIONS_SPECIAL
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
+      IMPLICIT NONE
 !=======================================================================
 !
 !  STRUCTURES FOR OIL SPILL PARTICLES
@@ -59,14 +40,6 @@
 !      END TYPE OIL_PART
 !
 !=======================================================================
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      MODULE OILSPILL
-      USE BIEF
-!
-      USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_SUM
-      IMPLICIT NONE
 !
       TYPE(BIEF_OBJ) :: UCONV_OIL,VCONV_OIL
       TYPE(OIL_PART),DIMENSION(:),ALLOCATABLE ::PARTICULES
@@ -99,45 +72,14 @@
 !
       CONTAINS
 !
-!                   ***********************
-                    SUBROUTINE OIL_SPILL_2D
-!                   ***********************
-!
-!
-!***********************************************************************
-! TELEMAC2D   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    OIL SPILL MODEL.
-!+
-!+
-!+            CALLED IF THE KEYWORD 'OIL SPILL MODEL' IS SET TO YES
-!+                AND USES 'OIL SPILL STEERING FILE'.
-!
-!note     LOGICAL UNIT OF OIL SPILL STEERING FILE IS: T2D_FILES(T2DMIG)%LU
-!
-!warning  DOES NOTHING BY DEFAULT
-!
-!history  CEDRIC GOEURY (LHSV)
-!+        20/04/2010
-!+        V6P0
-!+
-!
-!history  CEDRIC GOEURY (LNHE)
-!+        28/06/2013
-!+        V6P3
-!+   First version
-!+
-!
-!history  CEDRIC GOEURY (LNHE)
-!+        25/05/2014
-!+        V7P0
-!+   Second version
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| YASMI          |<->| IF YES, THERE ARE IMPLICIT SOURCE TERMS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief OIL SPILL MODEL.
+!!        CALLED IF THE KEYWORD 'OIL SPILL MODEL' IS SET TO YES
+!!        AND USES 'OIL SPILL STEERING FILE'.
+!!
+!! @note LOGICAL UNIT OF OIL SPILL STEERING FILE IS: T2D_FILES(T2DMIG)%LU
+!!
+!! @warning DOES NOTHING BY DEFAULT
+      SUBROUTINE OIL_SPILL_2D
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
@@ -426,105 +368,75 @@
       RETURN
       END SUBROUTINE OIL_SPILL_2D
 !
-!                   ***********************
-                    SUBROUTINE OIL_SPILL_3D
-!                   ***********************
+!> @brief OIL SPILL MODEL.
+!!        CALLED IF KEYWORD 'OIL SPILL MODEL' IS SET TO YES
+!!        AND USES 'OIL SPILL STEERING FILE'.
+!!
+!! @note LOGICAL UNIT OF OIL SPILL STEERING FILE IS: T2D_FILES(T2DMIG)%LU
+!!
+!! @warning DOES NOTHING BY DEFAULT
+!!
+!! @param[in]     LT        ITERATION NUMBER
+!! @param[in]     IELM2H    TYPE OF 2D DISCRETISATION FOR H
+!! @param[in,out] MESH2D    2D MESH
+!! @param[in]     NFLOT_MAX MAXIMUM NUMBER OF FLOATS
+!! @param[in]     T3D_FILES LOGICAL UNIT OF OUTPUT FILE
+!! @param[in]     MAXLU_T3D MAXIMUM NUMBER OF OUTPUT FILE
+!! @param[in]     NPOIN2    NUMBER OF POINTS IN 2D MESH
+!! @param[in]     T3DMIG    LOGICAL UNIT OF OIL SPILL FILE
+!! @param[in]     UCONV     X-COMPONENT OF VELOCITY
+!! @param[in]     VCONV     Y-COMPONENT OF VELOCITY
+!! @param[in]     WCONV     Z-COMPONENT OF VELOCITY
+!! @param[in,out] NFLOT     NUMBER OF FLOATS
+!! @param[in]     NPLAN     NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in,out] MESH3D    3D MESH
+!! @param[in]     AT        TIME IN SECONDS
+!! @param[in]     DT        TIME STEP
+!! @param[in]     GRAV      GRAVITY
+!! @param[in]     CF        ADIMENSIONAL FRICTION COEFFICIENT
+!! @param[in]     X         ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y         ORDINATES OF POINTS IN THE MESH
+!! @param[in]     Z         ELEVATIONS OF POINTS IN THE MESH
+!! @param[in,out] H         WATER DEPTH AT TIME N+1
+!! @param[in,out] HN        WATER DEPTH AT TIME N
+!! @param[in]     IELM3     TYPE OF ELEMENT
+!! @param[in]     NPOIN3    NUMBER OF POINTS IN 3D MESH
+!! @param[in]     NELEM2
+!! @param[in,out] XFLOT     ABSCISSAE OF FLOATS
+!! @param[in,out] YFLOT     ORDINATES OF FLOATS
+!! @param[in,out] ZFLOT     ELEVATIONS OF FLOATS
+!! @param[in,out] SHPFLO    BARYCENTRIC COORDINATES OF FLOATS IN THEIR
+!!                          ELEMENTS
+!! @param[in,out] SHZFLO    BARYCENTRIC COORDINATE ON VERTICAL
+!! @param[in,out] TAGFLO    TAGS OF FLOATS
+!! @param[in,out] CLSFLO
+!! @param[in,out] ELTFLO    NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
+!! @param[in,out] ETAFLO    LEVELS WHERE ARE THE FLOATS
+!! @param[in]     FLOPRD    NUMBER OF TIME STEPS BETWEEB TWO RECORDS
+!! @param[in]     T3DFLO    LOGICAL UNIT OF FLOAT FILE
+!! @param[in,out] IT1       BIEF_OBJ STRUCTURE FOR LOCAL WORK
+!! @param[in,out] IT2       BIEF_OBJ STRUCTURE FOR LOCAL WORK
+!! @param[in,out] T3_01     BIEF_OBJ STRUCTURE FOR LOCAL WORK
+!! @param[in,out] T3_02     BIEF_OBJ STRUCTURE FOR LOCAL WORK
+!! @param[in,out] T3_03     BIEF_OBJ STRUCTURE FOR LOCAL WORK
+!! @param[in,out] MTRA1     3D WORK MATRIX
+!! @param[in,out] MTRA2     3D WORK MATRIX
+!! @param[in]     VISCVI    TURBULENT VISCOSITY COEFFICIENTS FOR VELOCITIES
+!! @param[in]     WINDX     X COMPONENT OF WIND VELOCITY
+!! @param[in]     WINDY     Y COMPONENT OF WIND VELOCITY
+!! @param[in]     UNSV3D    INVERSE OF VOLUME OF BASIS FUNCTIONS
+!! @param[in]     NTRAC     NUMBER OF TRACERS
+!! @param[in,out] TRN       TRACER CONCENTRATION AT TIME N
+!! @param[in,out] TRAV3     BLOCK OF 3D BIEF_OBJ STRUCTURES (AT LEAST 10)
+!! @param[in,out] ATABOS    FOR BOUNDARY CONDITION (SURFACE)
+!! @param[in,out] T2_17     BIEF_OBJ STRUCTURE FOR LOCAL WORK
+!! @param[in]     VENT      YES IF WIND TAKEN INTO ACCOUNT
+      SUBROUTINE OIL_SPILL_3D
      &(LT,IELM2H,MESH2D,NFLOT_MAX,T3D_FILES,MAXLU_T3D,NPOIN2,T3DMIG,
      &UCONV,VCONV,WCONV,NFLOT,NPLAN,MESH3D,AT,DT,GRAV,CF,X,Y,Z,H,HN,
      &IELM3,NPOIN3,NELEM2,XFLOT,YFLOT,ZFLOT,SHPFLO,SHZFLO,TAGFLO,CLSFLO,
      &ELTFLO,ETAFLO,FLOPRD,T3DFLO,IT1,IT2,T3_01,T3_02,T3_03,MTRA1,MTRA2,
      &VISCVI,WINDX,WINDY,UNSV3D,NTRAC,TRN,TRAV3,ATABOS,T2_17,VENT)
-!
-!
-!***********************************************************************
-! TELEMAC3D   V8P2
-!***********************************************************************
-!
-!brief    OIL SPILL MODEL.
-!+
-!+
-!+            CALLED IF KEYWORD 'OIL SPILL MODEL' IS SET TO YES
-!+                AND USES 'OIL SPILL STEERING FILE'.
-!
-!note     LOGICAL UNIT OF OIL SPILL STEERING FILE IS: T2D_FILES(T2DMIG)%LU
-!
-!warning  DOES NOTHING BY DEFAULT
-!
-!history  CEDRIC GOEURY (LHSV)
-!+        20/04/2010
-!+        V6P0
-!+
-!
-!history  CEDRIC GOEURY (LNHE)
-!+        28/06/2013
-!+        V6P3
-!+   First version
-!+
-!
-!history  CEDRIC GOEURY (LNHE)
-!+        22/05/2014
-!+        V6P3
-!+   Second version
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| LT         |-->| ITERATION NUMBER
-!| IELM2H     |-->| TYPE OF 2D DISCRETISATION FOR H
-!| MESH2D     |<->| 2D MESH
-!| NFLOT_MAX  |-->| MAXIMUM NUMBER OF FLOATS
-!| T3D_FILES  |-->| LOGICAL UNIT OF OUTPUT FILE
-!| MAXLU_T3D  |-->| MAXIMUM NUMBER OF OUTPUT FILE
-!| NPOIN2     |-->| NUMBER OF POINTS IN 2D MESH
-!| T3DMIG     |-->| LOGICAL UNIT OF OIL SPILL FILE
-!| UCONV      |-->| X-COMPONENT OF VELOCITY
-!| VCONV      |-->| Y-COMPONENT OF VELOCITY
-!| WCONV      |-->| Z-COMPONENT OF VELOCITY
-!| NFLOT      |<->| NUMBER OF FLOATS
-!| NPLAN      |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| MESH3D     |<->| 3D MESH
-!| AT         |-->| TIME IN SECONDS
-!| DT         |-->| TIME STEP
-!| GRAV       |-->| GRAVITY
-!| CF         |-->| ADIMENSIONAL FRICTION COEFFICIENT
-!| X          |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y          |-->| ORDINATES OF POINTS IN THE MESH
-!| Z          |-->| ELEVATIONS OF POINTS IN THE MESH
-!| H          |<->| WATER DEPTH AT TIME N+1
-!| HN         |<->| WATER DEPTH AT TIME N
-!| IELM3      |-->| TYPE OF ELEMENT
-!| NELMAX     |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
-!| NPOIN3     |-->| NUMBER OF POINTS IN 3D MESH
-!| XFLOT      |<->| ABSCISSAE OF FLOATS
-!| YFLOT      |<->| ORDINATES OF FLOATS
-!| ZFLOT      |<->| ELEVATIONS OF FLOATS
-!| SHPFLO     |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR
-!|            |   | ELEMENTS
-!| SHZFLO     |<->| BARYCENTRIC COORDINATE ON VERTICAL
-!| TAGFLO     |<->| TAGS OF FLOATS
-!| ELTFLO     |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
-!| ETAFLO     |<->| LEVELS WHERE ARE THE FLOATS
-!| FLOPRD     |-->| NUMBER OF TIME STEPS BETWEEB TWO RECORDS
-!| T3DFLO     |-->| LOGICAL UNIT OF FLOAT FILE
-!| IT1        |<->| BIEF_OBJ STRUCTURE FOR LOCAL WORK
-!| IT2        |<->| BIEF_OBJ STRUCTURE FOR LOCAL WORK
-!| T3_01      |<->| BIEF_OBJ STRUCTURE FOR LOCAL WORK
-!| T3_02      |<->| BIEF_OBJ STRUCTURE FOR LOCAL WORK
-!| T3_03      |<->| BIEF_OBJ STRUCTURE FOR LOCAL WORK
-!| T1_18      |<->| BIEF_OBJ STRUCTURE FOR LOCAL WORK
-!| T2_17      |<->| BIEF_OBJ STRUCTURE FOR LOCAL WORK
-!| MTRA1      |<->| 3D WORK MATRIX
-!| MTRA2      |<->| 3D WORK MATRIX
-!| VISCVI     |-->| TURBULENT VISCOSITY COEFFICIENTS FOR VELOCITIES
-!| WINDX      |-->| X COMPONENT OF WIND VELOCITY
-!| WINDY      |-->| Y COMPONENT OF WIND VELOCITY
-!| UNSV3D     |-->| INVERSE OF VOLUME OF BASIS FUNCTIONS
-!| NTRAC      |-->| NUMBER OF TRACERS
-!| TRAV3      |<->| BLOCK OF 3D BIEF_OBJ STRUCTURES (AT LEAST 10)
-!| TRN        |<->| TRACER CONCENTRATION AT TIME N
-!| VENT       |-->| YES IF WIND TAKEN INTO ACCOUNT
-!| ATABOS     |<->| FOR BOUNDARY CONDITION (SURFACE)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE STREAMLINE
@@ -825,85 +737,63 @@
       RETURN
       END SUBROUTINE OIL_SPILL_3D
 !
-!                   **********************
-                    SUBROUTINE OIL_DERIVE
-!                   **********************
-!
+!> @brief - Like DERIVE but for oil spills.
+!!
+!! @param[in]     U         X-COMPONENT OF VELOCITY
+!! @param[in]     V         Y-COMPONENT OF VELOCITY
+!! @param[in]     W         Z-COMPONENT OF VELOCITY
+!! @param[in]     DT        TIME STEP (I.E. TIME INTERVAL)
+!! @param[in]     AT        TIME IN SECONDS
+!! @param[in]     X         ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y         ORDINATES OF POINTS IN THE MESH
+!! @param[in]     Z         ELEVATIONS OF POINTS IN THE MESH
+!! @param[in]     IKLE      CONNECTIVITY TABLE
+!! @param[in]     IFABOR    ELEMENTS BEHIND THE EDGES OF ANOTHER ELEMENT
+!!                          IF IFABOR NEGATIVE OR 0, THE EDGE IS A
+!!                          LIQUID OR PERIODIC BOUNDARY
+!! @param[in]     LT        TIME STEP NUMBER
+!! @param[in]     IELM      TYPE OF ELEMENT
+!! @param[in]     IELMU     TYPE OF ELEMENT FOR VELOCITIES
+!! @param[in]     NDP       NUMBER OF POINTS PER ELEMENT
+!! @param[in]     NPOIN     NUMBER OF POINTS
+!! @param[in]     NPOIN2    NUMBER OF POINTS IN 2D MESH
+!! @param[in]     NELEM     NUMBER OF ELEMENTS
+!! @param[in]     NELMAX    MAXIMUM NUMBER OF ELEMENTS IN 2D
+!! @param[in]     SURDET    1/DETERMINANT, USED IN ISOPARAMETRIC
+!!                          TRANSFORMATION.
+!! @param[in,out] XFLOT     ABSCISSAE OF FLOATS
+!! @param[in,out] YFLOT     ORDINATES OF FLOATS
+!! @param[in,out] ZFLOT     ELEVATIONS OF FLOATS
+!! @param[in,out] SHPFLO    BARYCENTRIC COORDINATES OF FLOATS IN THEIR
+!!                          ELEMENTS.
+!! @param[in,out] SHZFLO    BARYCENTRIC COORDINATE ON VERTICAL
+!! @param[in,out] TAGFLO    TAGS OF FLOATS
+!! @param[in,out] CLSFLO
+!! @param[in,out] ELTFLO    NUMBERS OF ELEMENTS WHERE THE FLOATS ARE
+!! @param[in,out] ETAFLO    LEVELS WHERE THE FLOATS ARE
+!! @param[in,out] NFLOT     NUMBER OF FLOATS.
+!! @param[in,out] NFLOT_MAX MAXIMUM NUMBER OF FLOATS
+!! @param[in]     FLOPRD    NUMBER OF TIME STEPS BETWEEN TWO RECORDS
+!!                          FOR FLOATS POSITIONS.
+!! @param[in,out] MESH      MESH STRUCTURE.
+!! @param[in]     UL        LOGICAL UNIT OF OUTPUT FILE
+!! @param[in,out] ISUB      ARRIVAL SUB-DOMAIN OF PARTICLES.
+!! @param[in,out] DX        WORK ARRAY (DISPLACEMENTS ALONG X)
+!! @param[in,out] DY        WORK ARRAY (DISPLACEMENTS ALONG Y)
+!! @param[in,out] DZ        WORK ARRAY (DISPLACEMENTS ALONG Z)
+!! @param[in,out] ELTBUF    WORK ARRAY
+!! @param[in,out] SHPBUF    WORK ARRAY
+!! @param[in,out] SHZBUF    WORK ARRAY
+!! @param[in,out] SIZEBUF   DIMENSION OF SOME WORK ARRAYS
+!! @param[in]     STOCHA    STOCHASTIC DIFFUSION MODEL
+!! @param[in]     VISC      TURBULENT VISCOSITY COEFFICIENTS FOR VELOCITIES
+!! @param[in]     NB_COMPO  NUMBER OF UNSOLUBLE COMPONENTS
+!! @param[in]     NB_HAP    NUMBER OF SOLUBLE COMPONENTS
+      SUBROUTINE OIL_DERIVE
      &(U,V,W,DT,AT,X,Y,Z,IKLE,IFABOR,LT,IELM,IELMU,NDP,NPOIN,NPOIN2,
      & NELEM,NELMAX,SURDET,XFLOT,YFLOT,ZFLOT,SHPFLO,SHZFLO,TAGFLO,
      & CLSFLO,ELTFLO,ETAFLO,NFLOT,NFLOT_MAX,FLOPRD,MESH,UL,ISUB,DX,DY,
      & DZ,ELTBUF,SHPBUF,SHZBUF,SIZEBUF,STOCHA,VISC,NB_COMPO,NB_HAP)
-!
-!***********************************************************************
-! BIEF   V7P0                                                 21/08/2010
-!***********************************************************************
-!
-!brief    - Like DERIVE but for oil spills.
-!
-!history  CEDRIC GOEURY (LNHE)
-!+        28/06/2013
-!+        V6P3
-!+   First version
-!+
-!
-!history  CEDRIC GOEURY (LNHE)
-!+        28/06/2013
-!+        V7P0
-!+   Second version
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME STEP (I.E. TIME INTERVAL)
-!| AT             |-->| TIME IN SECONDS
-!| DX             |<->| WORK ARRAY (DISPLACEMENTS ALONG X)
-!| DY             |<->| WORK ARRAY (DISPLACEMENTS ALONG Y)
-!| DZ             |<->| WORK ARRAY (DISPLACEMENTS ALONG Z)
-!| ELTBUF         |<->| WORK ARRAY
-!| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE THE FLOATS ARE
-!| ETAFLO         |<->| LEVELS WHERE THE FLOATS ARE
-!| FLOPRD         |-->| NUMBER OF TIME STEPS BETWEEN TWO RECORDS
-!|                |   | FOR FLOATS POSITIONS.
-!| IELM           |-->| TYPE OF ELEMENT.
-!| IELMU          |-->| TYPE OF ELEMENT FOR VELOCITIES.
-!| IFABOR         |-->| ELEMENTS BEHIND THE EDGES OF ANOTHER ELEMENT
-!|                |   | IF IFABOR NEGATIVE OR 0, THE EDGE IS A
-!|                |   | LIQUID OR PERIODIC BOUNDARY
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| ISUB           |<->| ARRIVAL SUB-DOMAIN OF PARTICLES.
-!| LT             |-->| TIME STEP NUMBER.
-!| MESH           |<->| MESH STRUCTURE.
-!| NDP            |-->| NUMBER OF POINTS PER ELEMENT
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
-!| NFLOT          |<->| NUMBER OF FLOATS.
-!| NFLOT_MAX      |-->| MAXIMUM NUMBER OF FLOATS.
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| SHPBUF         |<->| WORK ARRAY
-!| SHPFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR
-!|                |   | ELEMENTS.
-!| SHZBUF         |<->| WORK ARRAY
-!| SHZFLO         |<->| BARYCENTRIC COORDINATE ON VERTICAL
-!| SIZEBUF        |-->| DIMENSION OF SOME WORK ARRAYS
-!| SURDET         |-->| 1/DETERMINANT, USED IN ISOPARAMETRIC
-!|                |   | TRANSFORMATION.
-!| TAGFLO         |<->| TAGS OF FLOATS
-!| U              |-->| X-COMPONENT OF VELOCITY
-!| UL             |-->| LOGICAL UNIT OF OUTPUT FILE
-!| V              |-->| Y-COMPONENT OF VELOCITY
-!| W              |-->| Z-COMPONENT OF VELOCITY
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| Z              |-->| ELEVATIONS OF POINTS IN THE MESH
-!| XFLOT          |<->| ABSCISSAE OF FLOATS
-!| YFLOT          |<->| ORDINATES OF FLOATS
-!| ZFLOT          |<->| ELEVATIONS OF FLOATS
-!| VISC           |-->| TURBULENT VISCOSITY COEFFICIENTS FOR VELOCITIES
-!| NB_HAP         |-->| NUMBER OF SOLUBLE COMPONENTS
-!| NB_COMPO       |-->| NUMBER OF UNSOLUBLE COMPONENTS
-!| STOCHA         |-->| STOCHASTIC DIFFUSION MODEL
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE STREAMLINE
@@ -1443,48 +1333,18 @@
       RETURN
       END SUBROUTINE OIL_DERIVE
 !
-!                       ************************
-                        SUBROUTINE OIL_SPREADING
-!                       ************************
-!
+!> @brief COMPUTE THE SLICK EXPANSION
+!!
+!! @param[in]     VOLDEV    VOLUME OF THE OIL SPILL
+!! @param[in]     ETA_OIL   OIL VISCOSITY
+!! @param[in]     RHO_OIL   OIL DENSITY
+!! @param[in]     NFLOT     NUMBER OF FLOATS
+!! @param[in]     NFLOT_MAX MAXIMUM NUMBER OF FLOATS
+!! @param[in]     DT        TIME STEP (I.E. TIME INTERVAL)
+!! @param[in]     ETAL      NUMBER OF THE SPREADING MODEL
+!! @param[in]     GRAV      GRAVITY
+      SUBROUTINE OIL_SPREADING
      &(VOLDEV,ETA_OIL,RHO_OIL,NFLOT,NFLOT_MAX,DT,ETAL,GRAV)
-!
-!***********************************************************************
-! TELEMAC2D   V7P0                                   06/06/2013
-!***********************************************************************
-!
-!
-!brief    COMPUTE THE SLICK EXPANSION
-!+
-!
-!history  CEDRIC GOEURY (NHE)
-!+        11/07/2013
-!+        V6P3
-!+   First version
-!
-!history  CEDRIC GOEURY (LNHE)
-!+        23/05/2014
-!+        V7P0
-!+   Second version
-!
-!+   THIS ROUTINE COMPUTES THE SLICK EXPANSION CONTROLLED BY MECHANICAL
-!+   FORCES SUCH AS GRAVITY, SURFACE TENSION, INERTIA AND VISCOSITY (FAY,1971).
-!+   TWO FORMULATIONS ARE IMPLEMENTED HERE:
-!+   --->IF ETAL=1 THE FORMULATION PROPOSED BY FAY IS USED. THIS MODEL DOES NOT
-!+       CONSIDER THE OIL VISCOSITY AND WOULD BE MORE CONVENIENT FOR CALM WATER
-!+   --->IF ETAL=2 THE FORMULATION USED, HAS BEEN PROPOSED TO MODEL THE SLICK
-!+       EXPANSION FOR RELATIVELY SMALL SPILL (20 ML)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME STEP (I.E. TIME INTERVAL).
-!| NFLOT          |-->| NUMBER OF FLOATS
-!| NFLOT_MAX      |-->| MAXIMUM NUMBER OF FLOATS
-!| ETAL           |-->| NUMBER OF THE SPREADING MODEL
-!| ETA_OIL        |-->| OIL VISCOSITY
-!| RHO_OIL        |-->| OIL DENSITY
-!| VOLDEV         |-->| VOLUME OF THE OIL SPILL
-!| GRAV           |-->| GRAVITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -1543,55 +1403,25 @@
       RETURN
       END SUBROUTINE OIL_SPREADING
 !
-!                       *******************
-                        SUBROUTINE OIL_EVAP
-!                       *******************
-!
+!> @brief COMPUTE THE OIL EVAPORATION
+!!
+!! @param[in]     NB_COMPO NUMBER OF UNSOLUBLE COMPOUND IN OIL
+!! @param[in]     NB_HAP   NUMBER OF SOLUBLE COMPOUND IN OIL
+!! @param[in]     NFLOT    NUMBER OF FLOATS
+!! @param[in]     DT       TIME STEP (I.E. TIME INTERVAL)
+!! @param[in]     NDP      NUMBER OF POINTS PER ELEMENT
+!! @param[in]     NELMAX
+!! @param[in]     IKLE     CONNECTIVITY TABLE
+!! @param[in]     TAMB     WATER TEMPERATURE
+!! @param[in]     WINDX    X-COMPONENTS OF WIND VELOCITY
+!! @param[in]     WINDY    Y-COMPONENTS OF WIND VELOCITY
+!! @param[in]     VENT     YES IF WIND TAKEN INTO ACCOUNT
+!! @param[in]     NPOIN    NUMBER OF POINTS IN MESH
+!! @param[in]     UCONV    X-COMPONENT OF VELOCITY
+!! @param[in]     VCONV    Y-COMPONENT OF VELOCITY
+      SUBROUTINE OIL_EVAP
      &(NB_COMPO,NB_HAP,NFLOT,DT,NDP,NELMAX,IKLE,TAMB,WINDX,WINDY,VENT,
      & NPOIN,UCONV,VCONV)
-!
-!***********************************************************************
-! TELEMAC2D   V6P3                                   16/06/2013
-!***********************************************************************
-!
-!brief    COMPUTE THE OIL EVAPORATION
-!+
-!
-!history  CEDRIC GOEURY (NHE)
-!+        11/07/2013
-!+        V6P3
-!+   First version
-!
-!history  CEDRIC GOEURY (LNHE)
-!+        23/05/2014
-!+        V7P0
-!+   Second version
-!
-!+   THE EVAPORATION MODEL USED IS BASED ON A PSEUDO-COMPONENT APPROACH. THE
-!+   CHANGE IN THE MASS OF THE PETROLEUM COMPONENT IS CHARACTERIZED, USING
-!+   THE MOLAR FLUX EXPRESSION OF STIVER AND MACKAY (1984) AND THE THERMODYNAMIC
-!+   PHASE EQUILIBRIUM EQUATION. IN ORDER TO LIMIT THE VARIABLE NUMBER IN THE MODEL
-!+   THE GRAY WATSON METHOD (BOETHLING, 2000) IS USED TO DETERMINE THE MOLAR
-!+   ENTHALPY AS A FUNCTION OF THE COMPONENT'S BOILING TEMPERATURE
-!+   IN THIS MODEL, THE MASS TRANSFER COEFFICIENT KEVAP IS CALCULATED
-!+   ACCORDING TO THE THEORY OF MACKAY AND MATSUGU (1973)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME STEP (I.E. TIME INTERVAL).
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| NB_COMPO       |-->| NUMBER OF UNSOLUBLE COMPOUND IN OIL
-!| NB_HAP         |-->| NUMBER OF SOLUBLE COMPOUND IN OIL
-!| NDP            |-->| NUMBER OF POINTS PER ELEMENT
-!| NFLOT          |-->| NUMBER OF FLOATS
-!| NFLOT_MAX      |-->| MAXIMUM NUMBER OF FLOATS
-!| TAMB           |-->| WATER TEMPERATURE
-!| VENT           |-->| YES IF WIND TAKEN INTO ACCOUNT
-!| WINDX          |-->| X-COMPONENTS OF WIND VELOCITY
-!| WINDY          |-->| Y-COMPONENTS OF WIND VELOCITY
-!| UCONV          |-->| X-COMPONENT OF VELOCITY
-!| VCONV          |-->| Y-COMPONENT OF VELOCITY
-!| NPOIN          |-->| NUMBER OF POINTS IN MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -1777,53 +1607,28 @@
       RETURN
       END SUBROUTINE OIL_EVAP
 !
-!                       ********************
-                        SUBROUTINE OIL_DISSO
-!                       ********************
-!
+!> @brief COMPUTE THE OIL DISSOLUTION
+!!
+!! @param[in]     NB_COMPO NUMBER OF UNSOLUBLE COMPOUND IN OIL
+!! @param[in]     NB_HAP   NUMBER OF SOLUBLE COMPOUND IN OIL
+!! @param[in]     NFLOT    NUMBER OF FLOATS
+!! @param[in]     DT       TIME STEP (I.E. TIME INTERVAL)
+!! @param[in]     NDP      NUMBER OF POINTS PER ELEMENT
+!! @param[in]     NELMAX   MAXIMUM NUMBER OF ELEMENTS IN 2D
+!! @param[in]     IKLE     CONNECTIVITY TABLE
+!! @param[in,out] HN       DEPTH AT TIME T(N)
+!! @param[in]     NPOIN    NUMBER OF POINTS IN 2D MESH
+!! @param[in]     UNSVOL   1/(INTEGRAL OF TEST FUNCTIONS),
+!!                         NOT ASSEMBLED IN PARALLEL
+!! @param[in,out] TN       TRACERS AT TIME N
+!! @param[in,out] TB       BLOCK WITH T1,T2,...
+!! @param[in,out] MESH     MESH STRUCTURE
+!! @param[in]     KDISS    DISSOLUTION RATE COEFFICIENT
+!! @param[in]     NPLAN
+!! @param[in]     NTRAC    NUMBER OF TRACERS
+      SUBROUTINE OIL_DISSO
      &(NB_COMPO,NB_HAP,NFLOT,DT,NDP,NELMAX,IKLE,HN,NPOIN,UNSVOL,TN,TB,
      &MESH,KDISS,NPLAN,NTRAC)
-!
-!***********************************************************************
-! TELEMAC2D   V6P3                                   16/06/2013
-!***********************************************************************
-!
-!brief    COMPUTE THE OIL DISSOLUTION
-!+
-!
-!history  CEDRIC GOEURY (NHE)
-!+        11/07/2013
-!+        V6P3
-!+   First version
-!
-!history  CEDRIC GOEURY (LNHE)
-!+        23/05/2014
-!+        V7P0
-!+   Second version
-!
-!+   THIS ROUTINE COMPUTES THE DISSOLUTION PHENOMENON OF EACH OIL SOLUBLE
-!+   COMPONENT BASED ON WHITMAN'S (1923) THEORY, WHICH FORMULATES THE
-!+   MASS TRANSFER FLUX FOR MASS TRANSFER PHENOMENA
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME STEP (I.E. TIME INTERVAL).
-!| HN             |<->| DEPTH AT TIME T(N)
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| KDISS          |-->| DISSOLUTION RATE COEFFICIENT
-!| NB_COMPO       |-->| NUMBER OF UNSOLUBLE COMPOUND IN OIL
-!| NB_HAP         |-->| NUMBER OF SOLUBLE COMPOUND IN OIL
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
-!| NFLOT          |-->| NUMBER OF FLOATS
-!| NPOIN          |-->| NUMBER OF POINTS IN 2D MESH
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| UNSVOL         |-->| 1/(INTEGRAL OF TEST FUNCTIONS),
-!|                |   | NOT ASSEMBLED IN PARALLEL
-!| TB             |<->| BLOCK WITH T1,T2,...
-!| TN             |<->| TRACERS AT TIME N
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| NDP            |-->| NUMBER OF POINTS PER ELEMENT
-!| MESH           |<->| MESH STRUCTURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -2046,48 +1851,24 @@
       RETURN
       END SUBROUTINE OIL_DISSO
 !
-!                       *********************
-                        SUBROUTINE OIL_VOLATI
-!                       *********************
-!
+!> @brief COMPUTE THE VOLATILIZATION OF DISSOLVED OIL IN WATER COLUMN
+!!
+!! @param[in,out] T3     WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] TIMP   IMPLICIT SOURCE TERM
+!! @param[in]     HPROP  PROPAGATION DEPTH
+!! @param[in]     NFLOT  NUMBER OF FLOATS
+!! @param[in]     NDP    NUMBER OF POINTS PER ELEMENT
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS IN 2D
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     NB_HAP NUMBER OF SOLUBLE OIL COMPONENT
+!! @param[in]     KVOL   VOLATILIZATION RATE COEFFICIENT
+!! @param[in]     NTRAC  NUMBER OF TRACERS
+!! @param[in,out] AYASMI IF YES, THERE ARE IMPLICIT SOURCE TERMS
+      SUBROUTINE OIL_VOLATI
      &(T3,TIMP,HPROP,NFLOT,NDP,NELMAX,IKLE,NPOIN,MESH,NB_HAP,KVOL,
      &NTRAC,AYASMI)
-!
-!***********************************************************************
-! TELEMAC2D   V6P3                                   16/06/2013
-!***********************************************************************
-!
-!brief    COMPUTE THE VOLATILIZATION OF DISSOLVED OIL IN WATER COLUMN
-!+
-!
-!history  CEDRIC GOEURY (NHE)
-!+        11/07/2013
-!+        V6P3
-!+   First version
-!
-!history  CEDRIC GOEURY (LNHE)
-!+        23/05/2014
-!+        V7P0
-!+   Second version
-!
-!+   THIS ROUTINE COMPUTES THE VOLATILIZATION FLUX OF EACH DISSOLVED COMPONENT
-!+   ACCORDING TO AN IMPLICIT TERM, WHICH MUST BE INFORMED BY THE USER
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HPROP          |-->| PROPAGATION DEPTH
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| KVOL           |-->| VOLATILIZATION RATE COEFFICIENT
-!| NB_HAP         |-->| NUMBER OF SOLUBLE OIL COMPONENT
-!| NDP            |-->| NUMBER OF POINTS PER ELEMENT
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
-!| NFLOT          |-->| NUMBER OF FLOATS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| TIMP           |<->| IMPLICIT SOURCE TERM
-!| T3             |<->| WORK BIEF_OBJ STRUCTURE
-!| AYASMI         |<->| IF YES, THERE ARE IMPLICIT SOURCE TERMS
-!| MESH           |<->| MESH STRUCTURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -2168,46 +1949,22 @@
       RETURN
       END SUBROUTINE OIL_VOLATI
 !
-!                       ***********************
-                        SUBROUTINE OIL_BEACHING
-!                       ***********************
-!
+!> @brief COMPUTE THE BEACHING OF OIL ON SHORELINE
+!!
+!! @param[in]     IKLE    CONNECTIVITY TABLE
+!! @param[in]     NPOIN   NUMBER OF POINTS IN 2D MESH
+!! @param[in]     NELMAX  MAXIMUM NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NDP     NUMBER OF POINTS PER ELEMENT
+!! @param[in]     H       WATER DEPTH AT TIME N+1
+!! @param[in]     HN      DEPTH AT TIME T(N)
+!! @param[in]     NFLOT   NUMBER OF FLOATS
+!! @param[in]     RHO_OIL DENSITY OF OIL
+!! @param[in]     SURFAC  AREA OF ELEMENTS IN 2D
+!! @param[in]     CF      ADIMENSIONAL FRICTION COEFFICIENT
+!! @param[in]     ETA_OIL OIL VISCOSITY
+!! @param[in]     LT      CURRENT TIME STEP
+      SUBROUTINE OIL_BEACHING
      &(IKLE,NPOIN,NELMAX,NDP,H,HN,NFLOT,RHO_OIL,SURFAC,CF,ETA_OIL,LT)
-!
-!***********************************************************************
-! TELEMAC2D   V6P3                                   16/06/2013
-!***********************************************************************
-!
-!brief    COMPUTE THE BEACHING OF OIL ON SHORELINE
-!+
-!
-!history  CEDRIC GOEURY (NHE)
-!+        11/07/2013
-!+        V6P3
-!+   First version
-!
-!history  CEDRIC GOEURY (LNHE)
-!+        23/05/2014
-!+        V7P0
-!+   Second version
-!
-!+   THIS ROUTINES COMPUTES THE OIL BEACHING OF THE PARTICLES BASED ON
-!+   THE BANK TYPE ESTIMATED BY THE GRAIN SIZE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |-->| ADIMENSIONAL FRICTION COEFFICIENT
-!| HN             |-->| DEPTH AT TIME T(N)
-!| IKLE           |-->| CONNECTIVITY TABLE.
-!| LT             |-->| CURRENT TIME STEP
-!| NDP            |-->| NUMBER OF POINTS PER ELEMENT
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
-!| NFLOT          |-->| NUMBER OF FLOATS
-!| NPOIN          |-->| NUMBER OF POINTS IN 2D MESH
-!| RHO_OIL        |-->| DENSITY OF OIL
-!| SURFAC         |-->| AREA OF ELEMENTS IN 2D
-!| ETA_OIL        |-->| OIL VISCOSITY
-!| H              |-->| WATER DEPTH AT TIME N+1
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !
@@ -2361,47 +2118,23 @@
       RETURN
       END SUBROUTINE OIL_BEACHING
 !
-!                       *************************
-                        SUBROUTINE OIL_REFLOATING
-!                       *************************
-!
+!> @brief COMPUTE THE RELEASE OF OIL BEACHED ON SHORELINE
+!!
+!! @param[in]     LT      CURRENT TIME STEP
+!! @param[in]     DT      TIME STEP (I.E. TIME INTERVAL)
+!! @param[in]     NPOIN   NUMBER OF POINTS IN 2D MESH
+!! @param[in]     NELMAX  MAXIMUM NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NDP     NUMBER OF POINTS PER ELEMENT
+!! @param[in]     IKLE    CONNECTIVITY TABLE
+!! @param[in,out] H       WATER DEPTH AT TIME N+1
+!! @param[in,out] HN      DEPTH AT TIME T(N)
+!! @param[in]     RHO_OIL DENSITY OF OIL
+!! @param[in]     NFLOT   NUMBER OF FLOATS
+!! @param[in]     CF      ADIMENSIONAL FRICTION COEFFICIENT
+!! @param[in]     NPLAN   NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     Z       ELEVATIONS OF POINTS IN THE MESH
+      SUBROUTINE OIL_REFLOATING
      &(LT,DT,NPOIN,NELMAX,NDP,IKLE,H,HN,RHO_OIL,NFLOT,CF,NPLAN,Z)
-!
-!***********************************************************************
-! TELEMAC2D   V6P3                                   16/06/2013
-!***********************************************************************
-!
-!brief    COMPUTE THE RELEASE OF OIL BEACHED ON SHORELINE
-!+
-!
-!history  CEDRIC GOEURY (NHE)
-!+        11/07/2013
-!+        V6P3
-!+   First version
-!
-!history  CEDRIC GOEURY (LNHE)
-!+        23/05/2014
-!+        V7P0
-!+   Second version
-!
-!+   THIS ROUTINE COMPUTES THE RELEASE OF THE OIL BEACHING PARTICLE BASED ON
-!+   THE BANK TYPE ESTIMATED BY THE GRAIN SIZE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |-->| ADIMENSIONAL FRICTION COEFFICIENT
-!| DT             |-->| TIME STEP (I.E. TIME INTERVAL)
-!| HN             |<->| DEPTH AT TIME T(N)
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| LT             |-->| CURRENT TIME STEP
-!| NDP            |-->| NUMBER OF POINTS PER ELEMENT
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
-!| NFLOT          |-->| NUMBER OF FLOATS
-!| NPOIN          |-->| NUMBER OF POINTS IN 2D MESH
-!| RHO_OIL        |-->| DENSITY OF OIL
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| H              |<->| WATER DEPTH AT TIME N+1
-!| Z              |-->| ELEVATIONS OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -2509,34 +2242,13 @@
       RETURN
       END SUBROUTINE OIL_REFLOATING
 !
-!                       ********************
-                        SUBROUTINE OIL_BILAN
-!                       ********************
-!
+!> @brief COMPUTE THE OIL MASS BALANCE
+!!
+!! @param[in]     NFLOT  NUMBER OF FLOATS
+!! @param[in]     LT     CURRENT TIME STEP
+!! @param[in]     FLOPRD NUMBER OF TIME STEPS BETWEEB TWO RECORDS
+      SUBROUTINE OIL_BILAN
      &(NFLOT,LT,FLOPRD)
-!
-!***********************************************************************
-! TELEMAC2D   V6P3                                   16/06/2013
-!***********************************************************************
-!
-!brief    COMPUTE THE OIL MASS BALANCE
-!+
-!
-!history  CEDRIC GOEURY (NHE)
-!+        11/07/2013
-!+        V6P3
-!+   First version
-!
-!history  CEDRIC GOEURY (LNHE)
-!+        23/05/2014
-!+        V7P0
-!+   Second version
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FLOPRD         |-->| NUMBER OF TIME STEPS BETWEEB TWO RECORDS
-!| LT             |-->| CURRENT TIME STEP
-!| NFLOT          |-->| NUMBER OF FLOATS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

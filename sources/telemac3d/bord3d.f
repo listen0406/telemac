@@ -1,97 +1,15 @@
-!                   *****************
-                    SUBROUTINE BORD3D
-!                   *****************
-!
+!> @brief SPECIFIC BOUNDARY CONDITIONS.
+!!
+!! @note 1. FOR PRESCRIBED BOUNDARIES OF POINT BEING BOTH LATERAL
+!!       AND BOTTOM : USE LATERAL ARRAYS.
+!!       2. FOR TYPES OF BOUNDARY CONDITIONS : USE SUBROUTINE LIMI3D.
+!!       3. SEDIMENT IS THE LAST TRACER.
+!!
+!! @warning MAY BE MODIFIED BY THE USER
+!!
+!! @param[in]     NFRLIQ NUMBER OF LIQUID BOUNDARIES
+      SUBROUTINE BORD3D
      &(NFRLIQ)
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    SPECIFIC BOUNDARY CONDITIONS.
-!
-!note     1) FOR PRESCRIBED BOUNDARIES OF POINT BEING BOTH LATERAL
-!+            AND BOTTOM : USE LATERAL ARRAYS.
-!+
-!+     2) FOR TYPES OF BOUNDARY CONDITIONS : USE SUBROUTINE LIMI3D.
-!+
-!+     3) SEDIMENT IS THE LAST TRACER.
-!
-!warning  MAY BE MODIFIED BY THE USER
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J.-M. HERVOUET (LNHE)
-!+        19/09/2011
-!+        V6P2
-!+   Call to DEBIMP3D replaced by CALL DEBIMP_3D (new arguments)
-!
-!history  J.-M. HERVOUET (LNHE)
-!+        11/03/2013
-!+        V6P3
-!+   Test IFRLIQ.NE.0 line 210.
-!
-!history  C. VILLARET & T. BENSON (HR-WALLINGFORD)
-!+        27/02/2014
-!+        V7P0
-!+   Case IPROF.EQ.3 added to test IPROF.EQ.2.
-!
-!history  A. GINEAU, N. DURAND, N. LORRAIN, C.-T. PHAM (LNHE)
-!+        09/07/2014
-!+        V7P0
-!+   Adding the heat balance of exchange with atmosphere
-!
-!history  A. JOLY (EDF LAB, LNHE)
-!+        27/08/2015
-!+        V7P1
-!+   Imposed flowrates on the bed.
-!
-!history  J_M HERVOUET (EDF LAB, LNHE)
-!+        15/07/2016
-!+        V7P2
-!+   TRACERS VERTICAL PROFILES had an option 4 not recognised by bord3d.
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!history  C.-T. PHAM (EDF, LNHE)
-!+        04/04/2017
-!+        V7P3
-!+   Call of USER_BORD3D at the end of the subroutine for user FORTRAN
-!+   to compute specific boundary conditions without dealing with the
-!+   full BORD3D subroutine (some examples are commented)
-!
-!history  C.-T. PHAM (EDF, LNHE)
-!+        24/07/2017
-!+        V7P3
-!+   Keyword to compute the wind drag coefficient more accurately
-!
-!history  M.S.TURNBULL (HRW)
-!+        14/09/2023
-!+        V8P5
-!+   Soft boundary is implemented
-!
-!history  M.S.TURNBULL (HRW)
-!+        27/05/2025
-!+        V9P1
-!+   Node by node boundary is implemented
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

@@ -1,41 +1,31 @@
-!                 *************************
-                  SUBROUTINE BEDLOAD_BIJKER
-!                 *************************
-!
+!> @brief Bijker bedload transport formulation.
+!!
+!! @param[in]     TOBW   Wave induced shear stress
+!! @param[in]     TOB    Bed shear stress (total friction)
+!! @param[in]     MU     Skin friction correction factor for bed roughness
+!! @param[in]     KSP    Bed skin roughness
+!! @param[in]     KSR    Ripple bed roughness
+!! @param[in]     HN     Water depth
+!! @param[in]     NPOIN  Number of points
+!! @param[in]     DCLA   Sediment grain diameter
+!! @param[in]     DENS   Relative density of sediment
+!! @param[in]     XMVE   Fluid density
+!! @param[in]     GRAV   Acceleration of gravity
+!! @param[in]     XWC    Settling velocity
+!! @param[in]     KARMAN Von karman constant
+!! @param[in]     ZERO   Zero
+!! @param[in,out] T4     Work bief_obj structure
+!! @param[in,out] T7     Work bief_obj structure
+!! @param[in,out] T8     Work bief_obj structure
+!! @param[in,out] T9     Work bief_obj structure
+!! @param[in,out] QSC    Bed load transport rate
+!! @param[in,out] QSS    Suspended load transport rate
+!! @param[in]     BIJK   B value for the bijker formula
+!! @param[in]     HOULE  Logical, for wave effects
+!! @param[in]     XMVS   Sediment density
+      SUBROUTINE BEDLOAD_BIJKER
      &  (TOBW,TOB,MU,KSP,KSR,HN,NPOIN,DCLA,DENS,XMVE,GRAV,XWC,
      &   KARMAN,ZERO,T4,T7,T8,T9,QSC,QSS,BIJK,HOULE,XMVS)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Bijker bedload transport formulation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     BIJK   B value for the bijker formula
-!>@param[in]     DENS   Relative density of sediment
-!>@param[in]     DCLA    Sediment grain diameter
-!>@param[in]     GRAV   Acceleration of gravity
-!>@param[in]     HN     Water depth
-!>@param[in]     HOULE  Logical, for wave effects
-!>@param[in]     KARMAN Von karman constant
-!>@param[in]     KSP    Bed skin roughness
-!>@param[in]     KSR    Ripple bed roughness
-!>@param[in]     MU     Skin friction correction factor for bed roughness
-!>@param[in]     NPOIN  Number of points
-!>@param[in,out] QSC    Bed load transport rate
-!>@param[in,out] QSS    Suspended load transport rate
-!>@param[in,out] T4     Work bief_obj structure
-!>@param[in,out] T7     Work bief_obj structure
-!>@param[in,out] T8     Work bief_obj structure
-!>@param[in,out] T9     Work bief_obj structure
-!>@param[in]     TOB    Bed shear stress (total friction)
-!>@param[in]     TOBW   Wave induced shear stress
-!>@param[in]     XMVE   Fluid density
-!>@param[in]     XMVS   Sediment density
-!>@param[in]     XWC    Settling velocity
-!>@param[in]     ZERO   Zero
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_BIJKER => BEDLOAD_BIJKER
       USE BIEF

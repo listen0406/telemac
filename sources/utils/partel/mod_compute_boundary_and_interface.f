@@ -1,46 +1,34 @@
-!     *****************************************
       MODULE MOD_COMPUTE_BOUNDARY_AND_INTERFACE
-!     *****************************************
 !
-!***********************************************************************
-! PARTEL
-!***********************************************************************
-!
-!BRIEF    Computing boundary and interface for partel
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         IMPLICIT NONE
         CONTAINS
-!     *****************************************
+!> @brief Computing boundary and interface for partel
+!!
+!! @param[in]     NPARTS    Number of partitions
+!! @param[in]     NDP_2D    Number of points per element
+!! @param[in,out] NPOIN_P   Number of point in partition
+!! @param[in,out] NPTFR_P   Number of boundary points in partition
+!! @param[in]     ELELG     Local to global numbering for elements
+!! @param[in]     NELEM_P   Number of elements in partition
+!! @param[in,out] IKLES     Connectivity array
+!! @param[in]     KNOGL     Global to local numbering array
+!! @param[in,out] CUT_P     Global to local numbering for interface points
+!! @param[in,out] EF_I      EF_I(E) is the global label of the interface
+!!                          finite element number e
+!! @param[in,out] EF_II     EF_II(E) is the local label of the interface
+!!                          finite element number e
+!! @param[in,out] NPTIR_P   Number of interface points in the partition
+!! @param[in,out] NBRE_EF_I Number of interface element on the subdomain
+!! @param[in,out] KNOLG     Local to global numbering array
+!! @param[in]     IRAND     Ipobo array for the partition
+!! @param[in,out] PART_P    List of subdomain each node belongs to
+!! @param[in,out] NBRE_EF   Number of finite element containing I
+!!                          I is a global label
       SUBROUTINE COMPUTE_BOUNDARY_AND_INTERFACE
-!     *****************************************
      &        (NPARTS, NDP_2D, NPOIN_P,
      &         NPTFR_P, ELELG, NELEM_P, IKLES, KNOGL,
      &         CUT_P, EF_I, EF_II, NPTIR_P, NBRE_EF_I, KNOLG, IRAND,
      &         PART_P, NBRE_EF)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPARTS         |<--| Number of partitions
-!| NDP_2D         |<--| Number of points per element
-!| NPOIN_P        |<->| Number of point in partition
-!| NPTFR_P        |<->| Number of boundary points in partition
-!| ELELG          |<--| Local to global numbering for elements
-!| NELEM_P        |<--| Number of elements in partition
-!| IKLES          |<->| Connectivity array
-!| KNOGL          |<--| Global to local numbering array
-!| CUT_P          |<->| Global to local numbering for interface points
-!| EF_I           |<->| EF_I(E) is the global label of the interface
-!|                |   | finite element number e
-!| EF_II          |<->| EF_II(E) is the local label of the interface
-!|                |   | finite element number e
-!| NPTIR_P        |<->| Number of interface points in the partition
-!| NBRE_EF_I      |<->| Number of interface element on the subdomain
-!| KNOLG          |<->| Local to global numbering array
-!| IRAND          |<--| Ipobo array for the partition
-!| PART_P         |<->| List of subdomain each node belongs to
-!| NBRE_EF        |<->| Number of finite element containing I
-!|                |   | I is a global label
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         USE DECLARATIONS_SPECIAL
         USE BIEF, ONLY : NBMAXNSHARE

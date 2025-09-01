@@ -1,74 +1,44 @@
-!                   **********************
-                    SUBROUTINE MAKE_ELTCAR
-!                   **********************
-!
+!> @brief For every point in the mesh, gives an element that contains
+!!        this point.
+!!
+!! @details
+!! This element must be the same in scalar and in
+!! parallel mode, ELTCAR(I)=0 means that the element is in another
+!! sub-domain.
+!!
+!! A byproduct is array IFAC, for every point it is 1, except
+!! on boundaries between sub-domains, where it is 0 for all
+!! sub-domain but 1.
+!!
+!! In every triangle a point is followed by another one:
+!! 2 follows 1, 3 follows 2, 1 follows 3.
+!! A point cannot be followed by the same point in 2 different
+!! triangles (if all triangles are counterclock-wise oriented).
+!! For every point we choose the element where the next point
+!! has the higher rank.
+!!
+!! With quadratic interpolation, the next linear point is taken
+!! 2 follows 4, 3 follows 5, 1 follows 6.
+!!
+!! The case of quasi-bubble is obvious and not treated here: the
+!! point is in the middle of an element, so no problem of choice
+!! Choosing the element with highest number would be easier but
+!! there is so far nothing like KNOLG for elements...
+!!
+!! @param[in,out] ELTCAR ELEMENT CHOSEN FOR EVERY POINT
+!! @param[in,out] IFAC
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     NELEM2 NUMBER OF ELEMENTS IN 2D MESH
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     KNOLG  GLOBAL NUMBER OF POINTS IN ORIGINAL MESH
+!! @param[in,out] ISCORE INTEGER WORK ARRAY
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     NPLAN  NUMBER OF PLANES (CASE OF A 3D MESH, OR 1 IN 2D)
+!! @param[in]     IELM   TYPE OF ELEMENT (11: TRIANGLE, 41: PRISM...)
+      SUBROUTINE MAKE_ELTCAR
      &(ELTCAR,IFAC,
      & IKLE,NPOIN2,NELEM2,NELMAX,KNOLG,ISCORE,MESH,NPLAN,IELM)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    For every point in the mesh, gives an element that contains
-!+        this point. This element must be the same in scalar and in
-!+        parallel mode, ELTCAR(I)=0 means that the element is in another
-!+        sub-domain.
-!+        A byproduct is array IFAC, for every point it is 1, except
-!+        on boundaries between sub-domains, where it is 0 for all
-!+        sub-domain but 1.
-!
-!note     In every triangle a point is followed by another one:
-!+        2 follows 1, 3 follows 2, 1 follows 3
-!+        A point cannot be followed by the same point in 2 different
-!+        triangles (if all triangles are counterclock-wise oriented).
-!+        For every point we choose the element where the next point
-!+        has the higher rank.
-!+        With quadratic interpolation, the next linear point is taken
-!+        2 follows 4, 3 follows 5, 1 follows 6
-!+        The case of quasi-bubble is obvious and not treated here: the
-!+        point is in the middle of an element, so no problem of choice
-!+
-!+        Choosing the element with highest number would be easier but
-!+        there is so far nothing like KNOLG for elements...
-!
-!history  C. DENIS (SINETICS, EDF R&D), J-M HERVOUET (LNHE, EDF R&D)
-!+        27/04/2012
-!+        V6P2
-!+
-!
-!history  J-M HERVOUET (LNHE, EDF R&D)
-!+        14/06/2012
-!+        V6P2
-!+        Prisms cut into tetrahedra added, quasi-bubble completed
-!
-!history  J-M HERVOUET (LNHE, EDF R&D)
-!+        21/09/2012
-!+        V6P3
-!+        Correction of IELEM3D in tetrahedra part (1st use 1st bug...)
-!
-!history  J-M HERVOUET (LNHE, EDF R&D)
-!+        20/11/2013
-!+        V7P0
-!+        Call of PARCOM2I and PARCOM2I_SEG added for ISCORE, instead of
-!+        copying to a double precision SCORE (the latter suppressed).
-!
-!history  J-M HERVOUET (LNHE, EDF LAB)
-!+        10/06/2015
-!+        V7P1
-!+        Array IFAC built, based on ELTCAR. This is for dot product.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTCAR         |<--| ELEMENT CHOSEN FOR EVERY POINT
-!| IELM           |-->| TYPE OF ELEMENT (11: TRIANGLE, 41: PRISM...)
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| ISCORE         |<->| INTEGER WORK ARRAY
-!| KNOLG          |-->| GLOBAL NUMBER OF POINTS IN ORIGINAL MESH
-!| MESH           |-->| MESH STRUCTURE
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D MESH
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPLAN          |-->| NUMBER OF PLANES (CASE OF A 3D MESH, OR 1 IN 2D)
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL

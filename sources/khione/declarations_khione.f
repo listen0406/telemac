@@ -1,14 +1,5 @@
-!                 **************************
-                  MODULE DECLARATIONS_KHIONE
-!                 **************************
-!
-!***********************************************************************
-! KHIONE   V8P0                                              02/11/2016
-!***********************************************************************
-!
-!brief    DECLARATION OF PRINCIPAL KHIONE VARIABLES
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief DECLARATION OF PRINCIPAL KHIONE VARIABLES
+      MODULE DECLARATIONS_KHIONE
 !
       USE BIEF_DEF
 !

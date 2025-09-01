@@ -1,18 +1,5 @@
       SUBROUTINE REFLECT(NDIRE, NF, NPTFR, NPOIN2, FBOR, F, KREFL)
 !
-!**********************************************************************
-!
-!brief calculate the solution after a reflection on boundary 
-!
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| FBOR           |<--| DIRECTIONAL SPECTRUM ON THE BOUNDARY
-!| KREFL          |<--| INTEGER INDICATES THAT IT IS A REFLECTION POINT
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NPTFR          |-->| NUMBER OF POINTS ON THE BOUNDARY
-!**********************************************************************
-      
       USE DECLARATIONS_TOMAWAC, ONLY : LIFBOR, NBOR, MESH, TETA, DEUPI,
      &     COEREF
       USE INTERFACE_TOMAWAC, EX_REFLECT => REFLECT

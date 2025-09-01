@@ -1,54 +1,44 @@
-!                   *************************
-                    SUBROUTINE BEDLOAD_DIBWAT
-!                   *************************
-!
+!> @brief Dibajnia & Watanabe formulation (1992).
+!!
+!! @param[in]     U2D     Depth-averaged velocity x-direction
+!! @param[in]     V2D     Depth-averaged velocity y-direction
+!! @param[in]     UNORM   Mean current
+!! @param[in]     CF      Quadratic friction coefficient
+!! @param[in]     TOB     Bed shear stress (total friction)
+!! @param[in]     TOBW    Wave induced shear stress
+!! @param[in]     UW      Orbital wave velocity
+!! @param[in]     TW      Mean wave period
+!! @param[in]     FW      Quadratic friction coefficient (wave)
+!! @param[in]     THETAW  Wave direction (deg wrt ox axis)
+!! @param[in]     NPOIN   Number of points
+!! @param[in]     XMVE    Fluid density
+!! @param[in]     DENS    Relative density of sediment
+!! @param[in]     GRAV    Acceleration of gravity
+!! @param[in]     DCLA    Sediment grain diameter
+!! @param[in]     XWC     Settling velocity
+!! @param[in]     PI      Pi
+!! @param[in,out] ALPHAW  Angle between wave and current
+!! @param[in,out] T2      Work bief_obj structure
+!! @param[in,out] T3      Work bief_obj structure
+!! @param[in,out] UCW     Mean current projected in the wave direction
+!! @param[in,out] UCN     Mean current at an angle to the wave
+!! @param[in,out] UW1     Mean current in the wave direction
+!! @param[in,out] UW2     Mean current in the opposite direction
+!! @param[in,out] TW1     Mid period (u(t)>0)
+!! @param[in,out] TW2     Mid period (u(t)<0)
+!! @param[in,out] T10     Work bief_obj structure
+!! @param[in,out] FCW     Wave-current friction factor
+!! @param[in,out] T13     Work bief_obj structure
+!! @param[in,out] QSC     Bed load transport rate
+!! @param[in]     XMVS    Sediment density
+!! @param[in]     THETAC  Current angle to the x axis
+!! @param[in]     COEFCR  Correction of critical Shields for sloping bed effect
+!! @param[in]     SLOPEFF Formula for slope effect
+      SUBROUTINE BEDLOAD_DIBWAT
      &(U2D,V2D,UNORM, CF, TOB, TOBW, UW, TW, FW, THETAW, NPOIN,
      & XMVE, DENS, GRAV, DCLA, XWC, PI, ALPHAW, T2, T3, UCW, UCN,
      & UW1, UW2, TW1, TW2, T10, FCW, T13, QSC, XMVS, THETAC,
      & COEFCR, SLOPEFF)
-!
-!***********************************************************************
-! GAIA  V8P3
-!***********************************************************************
-!
-!>@brief Dibajnia & Watanabe formulation (1992).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     U2D    Depth-averaged velocity x-direction
-!>@param[in]     V2D    Depth-averaged velocity y-direction
-!>@param[in]     UNORM  Mean current
-!>@param[in]     CF     Quadratic friction coefficient
-!>@param[in]     TOB    Bed shear stress (total friction)
-!>@param[in]     TOBW   Wave induced shear stress
-!>@param[in]     UW     Orbital wave velocity
-!>@param[in]     TW     Mean wave period
-!>@param[in]     FW     Quadratic friction coefficient (wave)
-!>@param[in]     THETAW Wave direction (deg wrt ox axis)
-!>@param[in]     NPOIN  Number of points
-!>@param[in]     XMVE   Fluid density
-!>@param[in]     DENS   Relative density of sediment
-!>@param[in]     GRAV   Acceleration of gravity
-!>@param[in]     DCLA    Sediment grain diameter
-!>@param[in]     XWC    Settling velocity
-!>@param[in]     PI     Pi
-!>@param[in,out] ALPHAW Angle between wave and current
-!>@param[in,out] T2     Work bief_obj structure
-!>@param[in,out] T3     Work bief_obj structure
-!>@param[in,out] T10    Work bief_obj structure
-!>@param[in,out] UCW    Mean current projected in the wave direction
-!>@param[in,out] UCN    Mean current at an angle to the wave
-!>@param[in,out] UW1    Mean current in the wave direction
-!>@param[in,out] UW2    Mean current in the opposite direction
-!>@param[in,out] TW1    Mid period (u(t)>0)
-!>@param[in,out] TW2    Mid period (u(t)<0)
-!>@param[in]     THETAC Current angle to the x axis
-!>@param[in]     FCW    Wave-current friction factor
-!>@param[in,out] T13    Work bief_obj structure
-!>@param[in,out] QSC    Bed load transport rate
-!>@param[in]     XMVS   Sediment density
-!>@param[in]     SLOPEFF Formula for slope effect
-!>@param[in]     COEFCR  Correction of critical Shields for sloping bed effect
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_DIBWAT => BEDLOAD_DIBWAT
       USE BIEF

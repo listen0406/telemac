@@ -1,26 +1,17 @@
-!                   ********************
-                    SUBROUTINE INIT_TRAC
-!                   ********************
-!
+!> @brief INITIALISES TRACERS.
+!!
+!! @param[in,out] HT       TRACER*DEPTH
+!! @param[in,out] SMTR     SOURCE TERMS FOR TRACEUR
+!! @param[in,out] FLUXT    FLUX FOR TRACER AT TIME N
+!! @param[in,out] FLUHTEMP FLUX FOR TRACER
+!! @param[in,out] MASSOU   ADDED TRACER MASS BY SOURCE TERM
+!! @param[in,out] FLUTENT  FLUX TRACER INLET
+!! @param[in,out] FLUTSOR  FLUX TRACER OUTLET
+!! @param[in,out] FLBOR    BOUNDARY MASS FLUXES
+!! @param[in,out] MESH
+      SUBROUTINE INIT_TRAC
      &(HT,SMTR,FLUXT,FLUHTEMP,MASSOU,FLUTENT,FLUTSOR,
      & FLBOR,MESH)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!>@brief    INITIALISES TRACERS.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  FLBOR         BOUNDARY MASS FLUXES
-!>@param  [in,out]  FLUXT         FLUX FOR TRACER AT TIME N
-!>@param  [in,out]  FLUHTEMP      FLUX FOR TRACER
-!>@param  [in,out]  FLUTENT       FLUX TRACER INLET
-!>@param  [in,out]  FLUTSOR       FLUX TRACER OUTLET
-!>@param  [in,out]  HT            TRACER*DEPTH
-!>@param  [in,out]  MASSOU        ADDED TRACER MASS BY SOURCE TERM
-!>@param  [in,out]  SMTR          SOURCE TERMS FOR TRACEUR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_GAIA, ONLY: FLUER_ADV,FLUDPT_ADV,NSUSP_TEL

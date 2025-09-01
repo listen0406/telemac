@@ -1,83 +1,54 @@
-!                   *****************
-                    SUBROUTINE VC04TT
-!                   *****************
-!
+!> @brief COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
+!!
+!! @verbatim
+!!                  /        D(PSII)       D(PSII)
+!!      V  = XMUL  /     U * ------- + V * -------   D(OMEGA)
+!!       I        /OMEGA       DX            DY
+!!                  /             D(PSII*)           D(PSII*)
+!!         = XMUL  /    DZ * U * -------- + DZ * V * --------   D(OMEGA*)
+!!                /OMEGA*           DX                 DY
+!!    PSII IS OF TYPE P1 TETRAHEDRON
+!!    REAL MESH HERE, CAN BE REGARDED AS A COMPUTATION
+!!    IN A TRANSFORMED MESH, BUT WITH H IN THE INTEGRAL.
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @warning THE RESULT IS IN W IN NOT ASSEMBLED FORM
+!!
+!! @warning IF SPECAD=.TRUE., THE ADVECTING FIELD IS NOT ONLY
+!!          U AND V BUT U+DM1*GRAD(ZCONV). GRAD(ZCONV) IS HERE H, DM1 IS F
+!!
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     SU     BIEF_OBJ STRUCTURE OF U
+!! @param[in]     SV     BIEF_OBJ STRUCTURE OF V
+!! @param[in]     SW     BIEF_OBJ STRUCTURE OF W
+!! @param[in]     U      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     V      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     W      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     F
+!! @param[in]     H
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+!! @param[in]     Z      ELEVATIONS OF POINTS
+!! @param[in]     IKLE1  FIRST POINT OF TETRAHEDRA
+!! @param[in]     IKLE2  SECOND POINT OF TETRAHEDRA
+!! @param[in]     IKLE3  THIRD POINT OF TETRAHEDRA
+!! @param[in]     IKLE4  FOURTH POINT OF TETRAHEDRA
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W3     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W4     RESULT IN NON ASSEMBLED FORM
+!! @param[in]     FORMUL STRING WITH FORMULA OF VECTOR
+!! @param[in]     SPECAD IF YES, SPECIAL ADVECTION FIELD, SEE ABOVE
+!! @param[in]     NPOIN2
+!! @param[in]     NELEM2 NUMBER OF 2D ELEMENTS (CASE SPECAD)
+      SUBROUTINE VC04TT
      &(XMUL,SU,SV,SW,U,V,W,F,H,X,Y,Z,
      & IKLE1,IKLE2,IKLE3,IKLE4,NELEM,NELMAX,W1,W2,W3,W4,FORMUL,SPECAD,
      & NPOIN2,NELEM2)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
-!code
-!+                  /        D(PSII)       D(PSII)
-!+      V  = XMUL  /     U * ------- + V * -------   D(OMEGA)
-!+       I        /OMEGA       DX            DY
-!+
-!+                  /             D(PSII*)           D(PSII*)
-!+         = XMUL  /    DZ * U * -------- + DZ * V * --------   D(OMEGA*)
-!+                /OMEGA*           DX                 DY
-!+
-!+    PSII IS OF TYPE P1 TETRAHEDRON
-!+
-!+    REAL MESH HERE, CAN BE REGARDED AS A COMPUTATION
-!+    IN A TRANSFORMED MESH, BUT WITH H IN THE INTEGRAL.
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!warning  THE RESULT IS IN W IN NOT ASSEMBLED FORM
-!warning  IF SPECAD=.TRUE., THE ADVECTING FIELD IS NOT ONLY
-!+        U AND V BUT U+DM1*GRAD(ZCONV). GRAD(ZCONV) IS HERE H, DM1 IS F
-!+
-!
-!history  J-M HERVOUET (LNH)
-!+        22/03/02
-!+        V5P3
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        07/09/2011
-!+        V6P2
-!+   Adaptation to case SPECAD=.TRUE.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FORMUL         |-->| STRING WITH FORMULA OF VECTOR
-!| IKLE1          |-->| FIRST POINT OF TETRAHEDRA
-!| IKLE2          |-->| SECOND POINT OF TETRAHEDRA
-!| IKLE3          |-->| THIRD POINT OF TETRAHEDRA
-!| IKLE4          |-->| FOURTH POINT OF TETRAHEDRA
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELEM2         |-->| NUMBER OF 2D ELEMENTS (CASE SPECAD)
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SPECAD         |-->| IF YES, SPECIAL ADVECTION FIELD, SEE ABOVE
-!| SU             |-->| BIEF_OBJ STRUCTURE OF U
-!| SV             |-->| BIEF_OBJ STRUCTURE OF V
-!| SW             |-->| BIEF_OBJ STRUCTURE OF W
-!| U              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| V              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| W              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| W1             |<--| RESULT IN NON ASSEMBLED FORM
-!| W2             |<--| RESULT IN NON ASSEMBLED FORM
-!| W3             |<--| RESULT IN NON ASSEMBLED FORM
-!| W4             |<--| RESULT IN NON ASSEMBLED FORM
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!| Z              |-->| ELEVATIONS OF POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VC04TT => VC04TT
 !

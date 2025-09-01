@@ -24,44 +24,23 @@
 !#endif COMPAD_SYMBOLIC_LINSOLVE
 
 
-!                   *******************
-                    SUBROUTINE AD_SOLVE
-!                   *******************
-!
+!> @brief Wrapper for call to SOLVE to be used with Algorithmic
+!!        Differentiation. See SOLVE for more details on arguments.
+!!
+!! @param[in,out] X      INITIAL VALUE, THEN SOLUTION
+!! @param[in,out] A      MATRIX OF THE SYSTEM (OR BLOCK OF MATRICES)
+!! @param[in,out] B      RIGHT-HAND SIDE OF THE SYSTEM
+!! @param[in,out] TB     BLOCK OF VECTORS WITh AT LEAST
+!!                       MAX(7,2+2*CFG%KRYLOV)*S VECTORS, S IS 1
+!!                       IF A IS A MATRIX, 2 IF A BLOCK OF 4 MATRICES
+!!                       AND 3 IF A BLOCK OF 9.
+!! @param[in,out] CFG    STRUCTURE OF SOLVER CONFIGURATION
+!!                       CFG%KRYLOV IS USED ONLY IF CFG%SLV = 7 (GMRES)
+!! @param[in]     INFOGR IF YES, PRINT A LOG
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in,out] AUX    MATRIX FOR PRECONDITIONING
+      SUBROUTINE AD_SOLVE
      &(X, A,B,TB,CFG,INFOGR,MESH,AUX)
-!
-!***********************************************************************
-! BIEF   V7P2                                               23/11/2016
-!***********************************************************************
-!
-!brief    Wrapper for call to SOLVE to be used with Algorithmic
-!+     Differentiation. See SOLVE for more details on arguments.
-!+
-!
-!history  J.RIEHME (ADJOINTWARE) and S.E.BOURBAN (HRW)
-!+        23/11/2016
-!+        V7P2
-!+        Implementation and validation
-!
-!history  S.E.BOURBAN (HRW) and J.RIEHME (ADJOINTWARE)
-!+        20/03/2017
-!+        V7P3
-!+        Assembling recursive dependencies within this subroutine
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| MATRIX OF THE SYSTEM (OR BLOCK OF MATRICES)
-!| AUX            |-->| MATRIX FOR PRECONDITIONING.
-!| B              |-->| RIGHT-HAND SIDE OF THE SYSTEM
-!| CFG            |-->| STRUCTURE OF SOLVER CONFIGURATION
-!|                |   | CFG%KRYLOV IS USED ONLY IF CFG%SLV = 7 (GMRES)
-!| INFOGR         |-->| IF YES, PRINT A LOG.
-!| MESH           |-->| MESH STRUCTURE.
-!| TB             |-->| BLOCK OF VECTORS WITh AT LEAST
-!|                |   | MAX(7,2+2*CFG%KRYLOV)*S VECTORS, S IS 1
-!|                |   | IF A IS A MATRIX, 2 IF A BLOCK OF 4 MATRICES
-!|                |   | AND 3 IF A BLOCK OF 9.
-!| X              |<->| INITIAL VALUE, THEN SOLUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !
@@ -289,15 +268,16 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+!> @note TGT is allocated properly to SRC
+!!
+!! @param[in,out] TGT
+!! @param[in]     TWHAT
+!! @param[in]     SRC
+!! @param[in]     SWHAT
+!! @param[in]     RECLVL
         RECURSIVE SUBROUTINE AD_T1X_SET_BIEF_OBJ
      &  ( TGT, TWHAT, SRC, SWHAT, RECLVL )
 !
-!note   TGT is allocated properly to SRC
-!
-!       MODULES -----------------------
-!
-!        USE BIEF
-!        USE DECLARATIONS_SPECIAL
         IMPLICIT NONE
 !
 !       ARGUMENTS ---------------------
@@ -349,15 +329,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+!> @note TGT is allocated properly
+!!
+!! @param[in,out] TGT
+!! @param[in]     WHAT
+!! @param[in]     VAL
+!! @param[in]     RECLVL
         RECURSIVE SUBROUTINE AD_T1X_SET_INT_BIEF_OBJ
      &  ( TGT, WHAT, VAL, RECLVL )
 !
-!note   TGT is allocated properly
-!
-!       MODULES -----------------------
-!
-!        USE BIEF
-!        USE DECLARATIONS_SPECIAL
         IMPLICIT NONE
 !
 !       ARGUMENTS ---------------------
@@ -405,10 +385,6 @@
         RECURSIVE SUBROUTINE AD_DEEP_COPY_BIEF_OBJ
      &  ( TGT, SRC, SCNT, RECLVL )
 !
-!       MODULES -----------------------
-!
-!        USE BIEF
-!        USE DECLARATIONS_SPECIAL
         IMPLICIT NONE
 !
 !       ARGUMENTS ---------------------
@@ -509,10 +485,6 @@
         RECURSIVE SUBROUTINE AD_PRINT_BIEF_OBJ
      &  ( TGT, SCNT, RECLVL, MSG, FIL )
 !
-!       MODULES -----------------------
-!
-!        USE BIEF
-!        USE DECLARATIONS_SPECIAL
         IMPLICIT NONE
 !
 !       ARGUMENTS ---------------------
@@ -604,10 +576,6 @@
         RECURSIVE SUBROUTINE AD_DIFF_INT_PRINT_BIEF_OBJ
      &  ( TGTA,WHTA, PVAL, SCNT, RECLVL, MSG, FIL )
 !
-!       MODULES -----------------------
-!
-!        USE BIEF
-!        USE DECLARATIONS_SPECIAL
         IMPLICIT NONE
 !
 !       ARGUMENTS ---------------------
@@ -723,10 +691,6 @@
         RECURSIVE SUBROUTINE AD_DIFF_PRINT_BIEF_OBJ
      &  ( TGTA, WHTA, TGTB, WHTB, SCNT, RECLVL, MSG, FIL )
 !
-!       MODULES -----------------------
-!
-!        USE BIEF
-!        USE DECLARATIONS_SPECIAL
         IMPLICIT NONE
 !
 !       ARGUMENTS ---------------------

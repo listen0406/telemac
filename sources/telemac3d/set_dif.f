@@ -1,47 +1,24 @@
-!                   ******************
-                    SUBROUTINE SET_DIF
-!                   ******************
-!
+!> @brief 1D VERTICAL PROFILE MODEL FOR SETTLING & DIFFUSION
+!!        PLUS BED EXCHANGE DUE TO NET EROSION & DEPOSITION
+!!        SOLVED USING A TRIDIAGONAL MATRIX SOLVER (SEE TRID1D.F)
+!!
+!! @param[in,out] FC     VARIABLE AFTER CONVECTION
+!! @param[in]     VOLU2D INTEGRAL OF TEST FUNCTIONS IN 2D (SURFACE OF ELEMENTS)
+!! @param[in]     Z      NODE ELEVATIONS OF THE 3D MESH
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[in]     NPOIN3 NUMBER OF 3D POINTS
+!! @param[in]     DT     TIME STEP
+!! @param[in,out] FLUX   GLOBAL FLUXES TO BE CHANGED
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     WCHU   SETTLING VELOCITY (SEDIMENT)
+!! @param[in]     FLUDPT IMPLICIT PART OF DEPOSITION FLUX  (SEDIMENT)
+!! @param[in,out] FLUDP  DEPOSITION FLUX  (SEDIMENT)
+!! @param[in,out] FLUER  EROSION FLUX (SEDIMENT)
+!! @param[in]     IPBOT  PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
+!! @param[in]     VISCTA VISCOSITY OF THE TRACER
+      SUBROUTINE SET_DIF
      &(FC,VOLU2D,Z,NPOIN2,NPOIN3,DT,FLUX,
      & NPLAN,WCHU,FLUDPT,FLUDP,FLUER,IPBOT,VISCTA)
-!
-!***********************************************************************
-! TELEMAC3D   V7P1
-!***********************************************************************
-!
-!brief    1D VERTICAL PROFILE MODEL FOR SETTLING & DIFFUSION
-!+        PLUS BED EXCHANGE DUE TO NET EROSION & DEPOSITION
-!+
-!+        SOLVED USING A TRIDIAGONAL MATRIX SOLVER (SEE TRID1D.F)
-!+
-!
-!history  T BENSON, D KELLY & C VILLARET (HRW)
-!+        23/01/2014
-!+        V7P0
-!+        First version.
-!+
-!history  T BENSON (HRW)
-!+        28/08/2015
-!+        V7P1
-!+        CRUSHED PLANES NOW DEALT WITH PROPERLY.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DT             |-->| TIME STEP
-!| FC             |<->| VARIABLE AFTER CONVECTION
-!| FLUER          |-->| EROSION FLUX (SEDIMENT)
-!| FLUDP          |-->| DEPOSITION FLUX  (SEDIMENT)
-!| FLUDPT         |-->| IMPLICIT PART OF DEPOSITION FLUX  (SEDIMENT)
-!| FLUX           |<->| GLOBAL FLUXES TO BE CHANGED
-!| FN             |-->| VARIABLE AT TIME N
-!| IPBOT          |-->| PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| VISCTA         |-->| VISCOSITY OF THE TRACER
-!| VOLU2D         |-->| INTEGRAL OF TEST FUNCTIONS IN 2D (SURFACE OF ELEMENTS)
-!| WCHU           |-->| SETTLING VELOCITY (SEDIMENT)
-!| Z              |-->| NODE ELEVATIONS OF THE 3D MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_SET_DIF => SET_DIF
@@ -94,7 +71,7 @@
       CONC => TRAV1%ADR(10)%P
       GAM  => TRAV1%ADR(11)%P
 !
-!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
 !     LOOP THROUGH HORIZONTAL JUST ONCE
 !

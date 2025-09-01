@@ -1,38 +1,11 @@
-!                   ***********************
-                    LOGICAL FUNCTION INCLU2
-!                   ***********************
-!
+!> @brief CHECKS IF A WORD IS COMPRISED IN A LIST OF WORDS.
+!!        INCLU2=.TRUE. MEANS 'WORD C2 IS COMPRISED IN LIST C1'.
+!!
+!! @param[in]     C1 LIST OF WORDS SEPARATED BY A CHARACTER ELSE THAN
+!!                   A-Z AND 0-9
+!! @param[in]     C2 WORD LOOKED FOR IN C1
+      LOGICAL FUNCTION INCLU2
      &( C1 , C2 )
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    CHECKS IF A WORD IS COMPRISED IN A LIST OF WORDS.
-!+                INCLU2=.TRUE. MEANS 'WORD C2 IS COMPRISED IN LIST C1'.
-!
-!history  J.M. HERVOUET (LNH)
-!+        17/08/94
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C1             |-->| LIST OF WORDS SEPARATED BY A CHARACTER ELSE THAN
-!|                |   | A-Z AND 0-9
-!| C2             |-->| WORD LOOKED FOR IN C1
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

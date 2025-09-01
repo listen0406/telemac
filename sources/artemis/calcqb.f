@@ -1,39 +1,11 @@
-!                   *****************
-                    SUBROUTINE CALCQB
-!                   *****************
-!
+!> @brief COMPUTES THE SQUARE ROOT OF THE TRANSCENDENT EQUATION
+!!        IN QB, WHICH IS THE RATE OF BREAKING OR BROKEN WAVES.
+!!
+!! @param[in,out] Q1 INITIAL LEFT EXTREMITY OF THE SEGMENT
+!! @param[in,out] Q2 INITIAL RIGTH EXTREMITY OF THE SEGMENT
+!! @param[in,out] Q3 APPROXIMATION FOR QB
+      SUBROUTINE CALCQB
      &(Q1,Q2,Q3)
-!
-!***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE SQUARE ROOT OF THE TRANSCENDENT EQUATION
-!+               IN QB, WHICH IS THE RATE OF BREAKING OR BROKEN WAVES.
-!+
-!
-!history  D. AELBRECHT (LNH)
-!+        04/06/1999
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| Q1             |-->| INITIAL LEFT EXTREMITY OF THE SEGMENT
-!| Q2             |-->| INITIAL RIGTH EXTREMITY OF THE SEGMENT
-!| Q3             |<--| APPROXIMATION FOR QB
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

@@ -1,56 +1,28 @@
-!                   ********************
-                    SUBROUTINE NUWAVE_P0
-!                   ********************
-!
+!> @brief FOR WAVE EQUATION, COMPUTES THE PSEUDO-VISCOSITY
+!!        AS A PIECE-WISE CONSTANT VARIABLE.
+!!        THE COMPUTATION IS DONE SO THAT THE SUM ON THE
+!!        VERTICAL OF FLUXES DUE TO GRADIENT OF FREE SURFACE
+!!        COMPUTED IN VC04PP GIVES THE SAME RESULT
+!!        (SEE VCGRADP WITH SPECAD=.TRUE.).
+!!
+!! @param[in,out] NUWAVE PSEUDO-VISCOSITY IN WAVE EQUATION
+!! @param[in]     DM1    D**-1 (SEE BOOK)
+!! @param[in]     Z      ELEVATION OF REAL 3D MESH POINTS
+!! @param[in,out] DZ     DELTA(Z) : HEIGHT OF PRISMS
+!! @param[in]     IKLE   CONNECTIVITY TABLE IN 2D MESH
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     NELEM  NUMBER OF 3D ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF 3D ELEMENTS
+!! @param[in]     NELEM2 NUMBER OF 2D ELEMENTS
+!! @param[in]     XMUL   MULTIPLICATIVE CONSTANT
+!! @param[in]     IELM3  TYPE OF ELEMENT
+!! @param[in]     X      ABSCISSAE OF 3D MESH POINTS
+!! @param[in]     Y      ORDINATES OF 3D MESH POINTS
+!! @param[in]     SURFAC AREA OF TRIANGLES IN UNDERLYING 2D MESH
+      SUBROUTINE NUWAVE_P0
      &(NUWAVE,DM1,Z,DZ,IKLE,NPOIN2,NPLAN,NELEM,NELMAX,NELEM2,XMUL,IELM3,
      & X,Y,SURFAC)
-!
-!***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    FOR WAVE EQUATION, COMPUTES THE PSEUDO-VISCOSITY
-!+                AS A PIECE-WISE CONSTANT VARIABLE.
-!+
-!+            THE COMPUTATION IS DONE SO THAT THE SUM ON THE
-!+                VERTICAL OF FLUXES DUE TO GRADIENT OF FREE SURFACE
-!+                COMPUTED IN VC04PP GIVES THE SAME RESULT
-!+               (SEE VCGRADP WITH SPECAD=.TRUE.).
-!
-!history  J-M HERVOUET (LNHE)
-!+        22/06/06
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DM1            |-->| D**-1 (SEE BOOK)
-!| DZ             |<->| DELTA(Z) : HEIGHT OF PRISMS
-!| IELM3          |-->| TYPE OF ELEMENT
-!| IKLE           |-->| CONNECTIVITY TABLE IN 2D MESH
-!| NELEM2         |-->| NUMBER OF 2D ELEMENTS
-!| NELEM          |-->| NUMBER OF 3D ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF 3D ELEMENTS
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NUWAVE         |<->| PSEUDO-VISCOSITY IN WAVE EQUATION
-!| SURFAC         |-->| AREA OF TRIANGLES IN UNDERLYING 2D MESH
-!| XMUL           |-->| MULTIPLICATIVE CONSTANT
-!| X              |-->| ABSCISSAE OF 3D MESH POINTS
-!| Y              |-->| ORDINATES OF 3D MESH POINTS
-!| Z              |-->| ELEVATION OF REAL 3D MESH POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

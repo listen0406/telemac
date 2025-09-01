@@ -1,42 +1,10 @@
-!                   *********************
-                    SUBROUTINE CONDIN_ADJ
-!                   *********************
-!
+!> @brief INITIALISES THE PHYSICAL PARAMETERS TO START
+!!        AN ADJOINT COMPUTATION.
+!!
+!! @param[in]     NRES      LOGICAL UNIT OF RESULTS FILE
+!! @param[in]     RESFORMAT FORMAT OF RESULTS FILE
+      SUBROUTINE CONDIN_ADJ
      &(NRES,RESFORMAT)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    INITIALISES THE PHYSICAL PARAMETERS TO START
-!+                AN ADJOINT COMPUTATION.
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/04/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NRES           |-->| LOGICAL UNIT OF RESULTS FILE
-!| RESFORMAT      |-->| FORMAT OF RESULTS FILE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D

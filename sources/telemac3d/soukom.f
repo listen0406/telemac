@@ -1,85 +1,52 @@
-!                   *****************
-                    SUBROUTINE SOUKOM
-!                   *****************
-!
+!> @brief PREPARES THE SOURCES TERMS IN THE DIFFUSION EQUATION OF
+!!        K AND OMEGA.
+!!
+!! @param[in,out] CV1     SOURCE TERM FOR K AND OMEGA
+!! @param[in,out] CV2     SOURCE TERM FOR K AND OMEGA
+!! @param[in,out] S1K     BETAS*OMEGA
+!! @param[in,out] S1E     BETA*OMEGA
+!! @param[in]     U       VELOCITY COMPONENT
+!! @param[in]     V       VELOCITY COMPONENT
+!! @param[in]     W       VELOCITY COMPONENT
+!! @param[in]     DELTAR  DELTA(RHO)/RHO
+!! @param[in,out] DUDX    DU/DX
+!! @param[in,out] DUDY    DU/DY
+!! @param[in,out] DUDZ    DU/DZ
+!! @param[in,out] DVDX    DV/DX
+!! @param[in,out] DVDY    DV/DY
+!! @param[in,out] DVDZ    DV/DZ
+!! @param[in,out] DWDX    DW/DX
+!! @param[in,out] DWDY    DW/DY
+!! @param[in,out] DWDZ    DW/DZ
+!! @param[in,out] DTADZ   DERIVATIVE OF TRACEUR N0 1 WITH RESPECT TO Z
+!! @param[in,out] DKDX    DK/DX
+!! @param[in,out] DKDY    DK/DY
+!! @param[in,out] DKDZ    DK/DZ
+!! @param[in,out] DODX    DOMEGA/DX
+!! @param[in,out] DODY    DOMEGA/DY
+!! @param[in,out] DODZ    DOMEGA/DZ
+!! @param[in,out] ROTAT   KIND OF L1 NORM OF VORTICITY
+!! @param[in]     AK      TURBULENT ENERGY K
+!! @param[in]     EP      OMEGA
+!! @param[in]     ALPHA   K-OMEGA CONSTANT
+!! @param[in]     BETA    K-OMEGA CONSTANT
+!! @param[in]     BETAS   K-OMEGA CONSTANT
+!! @param[in]     GRAV    GRAVITY ACCELERATION
+!! @param[in,out] TR      TABLEAU DE TRAVAIL PAR POINTS
+!! @param[in]     NPOIN3  NUMBER OF 3D POINTS
+!! @param[in]     MSK     IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL  MASKING OF ELEMENTS
+!!                        =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in,out] MESH3D  3D MESH
+!! @param[in]     IELM3   TYPE OF ELEMENT
+!! @param[in]     S       BIEF_OBJ
+!! @param[in]     PRANDTL PRANDTL NUMBER
+      SUBROUTINE SOUKOM
      &(CV1,CV2,S1K,S1E,U,V,W,DELTAR,
      & DUDX,DUDY,DUDZ,DVDX,DVDY,DVDZ,DWDX,DWDY,DWDZ,DTADZ,
      & DKDX,DKDY,DKDZ,DODX,DODY,DODZ,ROTAT,
      & AK,EP,ALPHA,BETA,BETAS,GRAV,TR,NPOIN3,MSK,MASKEL,MESH3D,IELM3,S,
      & PRANDTL)
-!
-!***********************************************************************
-! TELEMAC3D   V8P4
-!***********************************************************************
-!
-!brief    PREPARES THE SOURCES TERMS IN THE DIFFUSION EQUATION OF
-!+                K AND OMEGA.
-!
-!history  HOLGER WEILBEER   ISEB/UHA
-!+        01/02/01
-!+
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/08/07
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AK             |-->| TURBULENT ENERGY K
-!| ALPHA          |-->| K-OMEGA CONSTANT
-!| BETA           |-->| K-OMEGA CONSTANT
-!| BETAS          |-->| K-OMEGA CONSTANT
-!| CV1            |<->| SOURCE TERM FOR K AND OMEGA
-!| CV2            |<->| SOURCE TERM FOR K AND OMEGA
-!| DELTAR         |-->| DELTA(RHO)/RHO
-!| DKDX           |<->| DK/DX
-!| DKDY           |<->| DK/DY
-!| DKDZ           |<->| DK/DZ
-!| DODX           |<->| DOMEGA/DX
-!| DODY           |<->| DOMEGA/DY
-!| DODZ           |<->| DOMEGA/DZ
-!| DT             |-->| TIME STEP
-!| DTADZ          |<->| DERIVATIVE OF TRACEUR N0 1 WITH RESPECT TO Z
-!| DUDX           |<->| DU/DX
-!| DUDY           |<->| DU/DY
-!| DUDZ           |<->| DU/DZ
-!| DVDX           |<->| DV/DX
-!| DVDY           |<->| DV/DY
-!| DVDZ           |<->| DV/DZ
-!| DWDX           |<->| DW/DX
-!| DWDY           |<->| DW/DY
-!| DWDZ           |<->| DW/DZ
-!| EP             |-->| OMEGA
-!| GRAV           |-->| GRAVITY ACCELERATION
-!| IELM3          |---| TYPE OF ELEMENT
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH3D         |<->| 3D MESH
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| PRANDTL        |-->| PRANDTL NUMBER
-!| ROTAT          |<->| KIND OF L1 NORM OF VORTICITY
-!| S              |-->| BIEF_OBJ
-!| S1E            |<->| BETA*OMEGA
-!| S1K            |<->| BETAS*OMEGA
-!| TR             |<->| TABLEAU DE TRAVAIL PAR POINTS
-!| U              |-->| VELOCITY COMPONENT
-!| V              |-->| VELOCITY COMPONENT
-!| W              |-->| VELOCITY COMPONENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_SOUKOM => SOUKOM

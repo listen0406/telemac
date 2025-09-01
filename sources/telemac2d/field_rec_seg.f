@@ -1,42 +1,34 @@
-!                   ************************
-                    SUBROUTINE FIELD_REC_SEG
-!                   ************************
-!
+!> @brief COMPUTE COORDINATES OF POINTS USED IN FIELD RECONSTRUCTIONS
+!!        IN THE CASE OF FINITE VOLUME DIFFUSION SOLVERS
+!!
+!! @verbatim
+!!          COORD_IJP(NSG,1) => XIP
+!!          COORD_IJP(NSG,2) => YIP
+!!          COORD_IJP(NSG,3) => XJP
+!!          COORD_IJP(NSG,4) => YJP
+!!          ALPHA_IJP(NSG,1) => ALPHAI
+!!          ALPHA_IJP(NSG,2) => SIDE_ALPHAI
+!!          ALPHA_IJP(NSG,3) => ALPHAJ
+!!          ALPHA_IJP(NSG,4) => SIDE_ALPHAJ
+!! @endverbatim
+!!
+!! @param[in]     X         ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y         ORDINATES OF POINTS IN THE MESH
+!! @param[in]     COORD_G   CENTER OF MASS OF ELEMENTS
+!!                          NEIGHBORS OF AN EDGE
+!! @param[in]     NPOIN     NUMBER OF POINTS
+!! @param[in]     ELTSEG    SEGMENTS FORMING AN ELEMENT
+!! @param[in]     NELEM     NUMBER OF ELEMENTS
+!! @param[in]     NSEG      NUMBER OF SEGMENTS
+!! @param[in]     NUBO      GLOBAL INDICES OF EDGE EXTREMITIES
+!! @param[in]     IFABOR    ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!! @param[in]     COORD_S   OPPOSITE NODE OF ELEMENTS
+!!                          NEIGHBORS OF AN EDGE
+!! @param[in,out] COORD_IJP COORDINATES OF FIELD RECONSTRUCTION
+!! @param[in,out] ALPHA_IJP LINEAR RECONSTRUCTION WEIGHTS
+      SUBROUTINE FIELD_REC_SEG
      &(X,Y,COORD_G,NPOIN,ELTSEG,NELEM,NSEG,NUBO,
      & IFABOR,COORD_S,COORD_IJP,ALPHA_IJP)
-!
-!***********************************************************************
-! TELEMAC2D   V8P3                                            16/06/2021
-!***********************************************************************
-!
-!brief    COMPUTE COORDINATES OF POINTS USED IN FIELD RECONSTRUCTIONS 
-!         IN THE CASE OF FINITE VOLUME DIFFUSION SOLVERS
-!
-!           COORD_IJP(NSG,1) => XIP
-!           COORD_IJP(NSG,2) => YIP
-!           COORD_IJP(NSG,3) => XJP
-!           COORD_IJP(NSG,4) => YJP
-!           ALPHA_IJP(NSG,1) => ALPHAI
-!           ALPHA_IJP(NSG,2) => SIDE_ALPHAI
-!           ALPHA_IJP(NSG,3) => ALPHAJ
-!           ALPHA_IJP(NSG,4) => SIDE_ALPHAJ
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      X          ABSCISSAE OF POINTS IN THE MESH
-!>@param  [in]      Y          ORDINATES OF POINTS IN THE MESH
-!>@param  [in]      NPOIN      NUMBER OF POINTS
-!>@param  [in]      ELTSEG     SEGMENTS FORMING AN ELEMENT
-!>@param  [in]      NELEM      NUMBER OF ELEMENTS
-!>@param  [in]      NSEG       NUMBER OF SEGMENTS
-!>@param  [in]      NUBO       GLOBAL INDICES OF EDGE EXTREMITIES
-!>@param  [in]      IFABOR     ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!>@param  [in]      COORD_G    CENTER OF MASS OF ELEMENTS 
-!+                             NEIGHBORS OF AN EDGE
-!>@param  [in]      COORD_S    OPPOSITE NODE OF ELEMENTS
-!+                             NEIGHBORS OF AN EDGE
-!>@param  [in,out]  COORD_IJP  COORDINATES OF FIELD RECONSTRUCTION
-!>@param  [in,out]  ALPHA_IJP  LINEAR RECONSTRUCTION WEIGHTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       USE DECLARATIONS_TELEMAC2D, ONLY: MESH,MVISUV,MVIST,NTRAC

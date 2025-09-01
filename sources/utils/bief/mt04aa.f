@@ -1,69 +1,36 @@
-!                   *****************
-                    SUBROUTINE MT04AA
-!                   *****************
-!
+!> @brief COMPUTES THE COEFFICIENTS OF THE FOLLOWING MATRIX:
+!!
+!! @verbatim
+!!                 /  -->   - -->          -->  --->
+!! A(I,J) = XMUL  /    U  . GRAD(PSI1(I)) * U . GRAD(PSI2(J)) D(OMEGA)
+!!               /OMEGA
+!!  U: VECTOR WITH COMPONENTS U, V
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @param[in,out] A11    ELEMENT (1,1) OF THE MATRIX
+!! @param[in,out] A12    ELEMENT (1,2) OF THE MATRIX
+!! @param[in,out] A13    ELEMENT (1,3) OF THE MATRIX
+!! @param[in,out] A22    ELEMENT (2,2) OF THE MATRIX
+!! @param[in,out] A23    ELEMENT (2,3) OF THE MATRIX
+!! @param[in,out] A33    ELEMENT (3,3) OF THE MATRIX
+!! @param[in]     XMUL   MULTIPLICATION FACTOR
+!! @param[in]     SU     BIEF_OBJ STRUCTURE OF U
+!! @param[in]     SV     BIEF_OBJ STRUCTURE OF V
+!! @param[in]     U      FUNCTION U USED IN THE FORMULA
+!! @param[in]     V      FUNCTION V USED IN THE FORMULA
+!! @param[in]     XEL    ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     YEL    ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     SURFAC AREA OF TRIANGLES
+!! @param[in]     IKLE
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+      SUBROUTINE MT04AA
      &( A11 , A12 , A13 ,
      &        A22 , A23 ,
      &              A33 ,
      &  XMUL,SU,SV,U,V,XEL,YEL,SURFAC,IKLE,NELEM,NELMAX)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE COEFFICIENTS OF THE FOLLOWING MATRIX:
-!code
-!+                 /  -->   - -->          -->  --->
-!+ A(I,J) = XMUL  /    U  . GRAD(PSI1(I)) * U . GRAD(PSI2(J)) D(OMEGA)
-!+               /OMEGA
-!+
-!+  U: VECTOR WITH COMPONENTS U, V
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!history  J-M HERVOUET (LNH)
-!+        12/04/93
-!+        V5P1
-!+
-!
-!history  ALGIANE FROEHLY (MATMECA)
-!+        19/06/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A11            |<--| ELEMENTS OF MATRIX
-!| A12            |<--| ELEMENTS OF MATRIX
-!| A13            |<--| ELEMENTS OF MATRIX
-!| A22            |<--| ELEMENTS OF MATRIX
-!| A23            |<--| ELEMENTS OF MATRIX
-!| A33            |<--| ELEMENTS OF MATRIX
-!| IKLE1          |-->| FIRST POINTS OF TRIANGLES
-!| IKLE2          |-->| SECOND POINTS OF TRIANGLES
-!| IKLE3          |-->| THIRD POINTS OF TRIANGLES
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SU             |-->| BIEF_OBJ STRUCTURE OF U
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| SV             |-->| BIEF_OBJ STRUCTURE OF V
-!| U              |-->| FUNCTION U USED IN THE FORMULA
-!| V              |-->| FUNCTION V USED IN THE FORMULA
-!| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!| XMUL           |-->| MULTIPLICATION FACTOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MT04AA => MT04AA
 !

@@ -1,33 +1,19 @@
-!                   *****************
-                    SUBROUTINE FSPRD2
-!                   *****************
-!
+!> @brief COMPUTES THE BIMODAL DIRECTIONAL SPREADING FUNCTION
+!!        FOR A RANGE OF DIRECTIONS.
+!!
+!! @verbatim
+!!           EXP -0.5((T-T0)/S)**2  WHERE T IN (T0-PI/2;T0+PI/2)
+!! @endverbatim
+!!
+!! @param[in,out] FRA    DIRECTIONAL SPREADING FUNCTION VALUES
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     SPRED1 DIRECTIONAL SPREAD 1
+!! @param[in]     TETA1  MAIN DIRECTION 1
+!! @param[in]     SPRED2 DIRECTIONAL SPREAD 1
+!! @param[in]     TETA2  MAIN DIRECTION 2
+!! @param[in]     XLAMDA WEIGHTING FACTOR FOR FRA
+      SUBROUTINE FSPRD2
      &( FRA   , NDIRE , SPRED1, TETA1 , SPRED2, TETA2 , XLAMDA)
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   15/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE BIMODAL DIRECTIONAL SPREADING FUNCTION
-!+                FOR A RANGE OF DIRECTIONS.
-!code
-!+           EXP -0.5((T-T0)/S)**2  WHERE T IN (T0-PI/2;T0+PI/2)
-!
-!history  M. BENOIT
-!+        10/01/96
-!+        V1P0
-!+   CREATED
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEUPI          |-->| 2.PI
-!| FRA            |<--| DIRECTIONAL SPREADING FUNCTION VALUES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| SPRED1         |-->| DIRECTIONAL SPREAD 1
-!| SPRED2         |-->| DIRECTIONAL SPREAD 1
-!| TETA1          |-->| MAIN DIRECTION 1
-!| TETA2          |-->| MAIN DIRECTION 2
-!| XLAMDA         |-->| WEIGHTING FACTOR FOR FRA
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : PI,DEUPI, TETA
 !

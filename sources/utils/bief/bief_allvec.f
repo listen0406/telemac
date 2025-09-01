@@ -1,59 +1,21 @@
-!                   **********************
-                    SUBROUTINE BIEF_ALLVEC
-!                   **********************
-!
+!> @brief ALLOCATES MEMORY FOR A VECTOR STRUCTURE.
+!!
+!! @param[in]     NAT    1: DOUBLE PRECISION   2:VECTOR OF INTEGERS
+!!                       3: DOUBLE PRECISION AND VECTOR OF INTEGERS
+!! @param[in,out] VEC    VECTOR TO BE ALLOCATED
+!! @param[in]     NOM    FORTRAN NAME
+!! @param[in]     IELM   TYPE OF ELEMENT, OR DIMENSION
+!!                       (DEPENDING ON 'STATUT')
+!! @param[in]     DIM2   SECOND DIMENSION OF VECTOR
+!! @param[in]     STATUT VECTOR STATUS:
+!!                       0 : FREE VECTOR, IELM IS ITS DIMENSION
+!!                       1 : VECTOR DEFINED ON A MESH
+!!                       IELM IS THEN THE ELEMENT TYPE
+!!                       CHANGING DISCRETISATION FORBIDDEN
+!!                       2 : LIKE 1 BUT CHANGING DISCRETISATION ALLOWED
+!! @param[in]     MESH
+      SUBROUTINE BIEF_ALLVEC
      &( NAT , VEC , NOM , IELM , DIM2 , STATUT , MESH )
-!
-!***********************************************************************
-! BIEF   V7P3
-!***********************************************************************
-!
-!brief    ALLOCATES MEMORY FOR A VECTOR STRUCTURE.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-
-!history  R.NHEILI (Universite de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+       ALLOCATE THE ELEMENT E IN THE VECTOR STUCTURE (BIEF_OBJ)
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        21/01/2016
-!+        V7P2
-!+   Adding NAT = 3. With both integers and doube precision arrays
-!+   allocated
-!
-!history  J-M HERVOUET (jubilado)
-!+        07/09/2017
-!+        V7P3
-!+   Allowing several successive allocations of the same BIEF_OBJ.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIM2           |-->| SECOND DIMENSION OF VECTOR
-!| IELM           |-->| TYPE OF ELEMENT, OR DIMENSION
-!|                |   | (DEPENDING ON 'STATUT')
-!| NAT            |<--| 1: DOUBLE PRECISION   2:VECTOR OF INTEGERS
-!|                |   | 3: DOUBLE PRECISION AND VECTOR OF INTEGERS
-!| NOM            |-->| FORTRAN NAME
-!| REFINE         |-->| NUMBER OF REFINEMENT LEVELS
-!| STATUT         |-->| VECTOR STATUS:
-!|                |   | 0 : FREE VECTOR, IELM IS ITS DIMENSION
-!|                |   | 1 : VECTOR DEFINED ON A MESH
-!|                |   | IELM IS THEN THE ELEMENT TYPE
-!|                |   | CHANGING DISCRETISATION FORBIDDEN
-!|                |   | 2 : LIKE 1 BUT CHANGING DISCRETISATION ALLOWED
-!| VEC            |<--| VECTOR TO BE ALLOCATED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_BIEF_ALLVEC => BIEF_ALLVEC
       USE DECLARATIONS_TELEMAC, ONLY : MODASS

@@ -1,7 +1,167 @@
-!                   *****************
-                    SUBROUTINE CVDFTR
-!                   *****************
-!
+!> @brief DIFFUSION, ADVECTION AND SOURCE TERMS FOR A TRACER.
+!!
+!! @verbatim
+!!  THE EQUATION SOLVED IS :
+!!          N+1                                            TILD
+!!         F           1                                  F   + DT*SM
+!!      ---------  -  ---  DIV ( H VISC * GRAD ( F   )) = ____________
+!!         DT          H                                      DT
+!!                                                      N+1
+!!                                  + SOURCES  + SMI * F
+!!                                                     ___
+!!                                                     H
+!!     WITH :    N+1  TILD   N
+!!              F   ,F     ,F  =    DIFFUSED FUNCTION
+!!              VISC           =    TURBULENT VISCOSITY
+!!              SM             =    SECOND MEMBER (SOURCE TERMS)
+!!              TETAT          =    IMPLICITATION COEFFICIENT
+!!              DT             =    TIME STEP
+!!                                         N+1              N
+!!              F              =    TETAT F  + (1-TETAT) * F
+!!              SMI            =    IMPLICIT SOURCE TERM
+!!                    TILD       N
+!!     DISTINGUISHES F     FROM F   IN CASE A FRACTIONAL STEPS METHOD
+!!     HAD BEEN PREVIOUSLY PERFORMED (ADVECTION FOR EXAMPLE) GIVING
+!!      TILD       N
+!!     F     FROM F
+!!      BOUNDARY CONDITIONS :
+!!      ==>   NEUMANN CONDITION
+!!      VISC DF/DN = AFBOR . F  +  BFBOR
+!!      ==>   DIRICHLET CONDITION
+!!            TREATED BY MODIFICATION OF THE EQUATIONS IN THE
+!!            SUBROUTINE DIRICH
+!! @endverbatim
+!!
+!! @note JMH : W IS NOT USED.
+!!
+!! @warning MATDIF DOES NOT GIVE THE DIFFUSION MATRIX. IT MISSES THE
+!!          BOUNDARY TERMS AND THERE IS A MINUS SIGN WHICH IS TAKEN
+!!          INTO ACCOUNT HERE
+!!
+!! @warning AFBOR AND BFBOR MUST BE 0 FOR THE BOUNDARY ELEMENTS
+!!          WITH NO FRICTION
+!!
+!! @warning BEWARE DISCRETISATION OF VISC
+!!
+!! @param[in,out] F           F AT TIME T(N+1)
+!! @param[in]     FTILD       F AFTER ADVECTION
+!! @param[in]     FN          F AT TIME T(N)
+!! @param[in]     FSCEXP      EXPLICIT PART OF THE SOURCE TERM
+!!                            EQUAL TO ZERO EVERYWHERE BUT ON SOURCES
+!!                            WHERE THERE IS FSCE - (1-TETAT) FN
+!!                            SEE DIFSOU
+!! @param[in]     DIFT        IF YES, DIFFUSION IS DONE
+!! @param[in]     ICONVF      OPTION FOR ADVECTION TERMS
+!!                            ICONVF = 1 : CHARACTERISTICS.
+!!                            ICONVF = 2 : S.U.P.G.
+!!                            ICONVF = 3 : CONSERVATIVE FINITE VOLUMES
+!!                            ICONVF = 4 : IDEM
+!!                            ICONVF = 6 : NON CONSERVATIVE PSI SCHEME.
+!!                            ICONVF = 7 : NON CONSERVATIVE N SCHEME.
+!!                            ICONVF =13 : EDGE BY EDGE FORM OF 3
+!!                            ICONVF =14 : IDEM
+!! @param[in]     CONV        IF YES ADVECTION OF F
+!! @param[in]     H
+!! @param[in]     HN
+!! @param[in]     HPROP       WORK ARRAY
+!! @param[in]     UCONV       U COMPONENT OF THE ADVECTION VELOCITY FIELD
+!! @param[in]     VCONV       V COMPONENT OF THE ADVECTION VELOCITY FIELD
+!! @param[in]     DM1         THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
+!!                            IS DM1*GRAD(ZCONV), SEE SOLSYS.
+!! @param[in]     ZCONV       THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
+!!                            IS DM1*GRAD(ZCONV), SEE SOLSYS.
+!! @param[in]     SOLSYS      1 OR 2. IF 2 ADVECTION FIELD IS UCONV + DM1*GRAD(ZCONV)
+!! @param[in,out] VISC        VISCOSITY COEFFICIENTS ALONG X,Y AND Z
+!!                            IF P0 : PER ELEMENT
+!!                            IF P1 : PER POINT
+!! @param[in,out] VISC_S      WORK ARRAY FOR SAVING VISC
+!! @param[in,out] SM          SOURCE TERMS
+!! @param[in,out] SMH         SOURCE TERM IN CONTINUITY EQUATION
+!! @param[in]     YASMH       IF YES SMH TAKEN INTO ACCOUNT
+!! @param[in]     SMI         IMPLICIT SOURCE TERM
+!! @param[in]     YASMI       IF YES SMI TAKEN INTO ACCOUNT
+!! @param[in,out] AM1         MATRIX.
+!! @param[in,out] AM2         MATRIX.
+!! @param[in]     ZF          BOTTOM ELEVATION
+!! @param[in,out] FBOR        DIRICHLET CONDITIONS ON F
+!! @param[in]     AFBOR       COEFFICIENT OF NEUMANN CONDITION
+!!                            GIVEN FOR EVERY BOUNDARY POINT
+!! @param[in]     BFBOR       COEFFICIENT OF NEUMANN CONDITION
+!!                            GIVEN FOR EVERY BOUNDARY POINT
+!! @param[in,out] LIMTRA      BOUNDARY CONDITIONS ON BOUNDARY POINTS
+!! @param[in]     MASKTR
+!! @param[in]     MESH        MESH STRUCTURE
+!! @param[in,out] TB          BLOCK OF WORK BIEF_OBJ STRUCTURES (CONTAINS T1,...)
+!! @param[in,out] T1          WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T2          WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T4          WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] T10         WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] TE1         WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
+!! @param[in,out] TE2         WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
+!! @param[in,out] TE3         WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
+!! @param[in]     KDIR        CONVENTION FOR DIRICHLET POINT
+!! @param[in]     KDDL        CONVENTION FOR DEGREE OF FREEDOM
+!! @param[in]     DT          TIME STEP
+!! @param[in]     ENTET       LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
+!!                            CONSERVATION.
+!! @param[in]     TETAT       IMPLICITATION COEFFICIENT OF ADVECTION
+!! @param[in]     AGGLOT      MASS-LUMPING COEFFICIENT FOR T
+!! @param[in]     INFOGT      LOGICAL, IF YES INFORMATION ON SOLVER WILL BE
+!!                            PRINTED.
+!! @param[in]     BILAN       LOGICAL, IF YES A BALANCE OF MASS EXCHANGES HAS
+!!                            TO BE DONE.
+!! @param[in]     OPTADV      ADVECTION SCHEME OPTION, THE MEANING DEPENDS ON
+!!                            THE SCHEME. IF SCHEME IS SUPG:
+!!                            0: NO SUPG UPWIND
+!!                            1: CLASSIC SUPG
+!!                            2: MODIFIED SUPG
+!!                            IF SCHEME IS PSI:
+!!                            1: EXPLICIT
+!!                            2: PREDICTOR-CORRECTOR
+!!                            3: SECOND ORDER PREDICTOR-CORRECTOR
+!!                            4: LOCALLY IMPLICIT
+!! @param[in]     ISOUSI      SUB-ITERATION NUMBER
+!! @param[in]     OPDTRA      OPTION FOR THE DIFFUSION OF TRACERS
+!! @param[in]     OPTBAN      OPTION FOR THE TREATMENT OF TIDAL FLATS
+!!                            1:NORMAL   2:WITH MASKING
+!! @param[in]     MSK         IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL      MASKING OF ELEMENTS
+!!                            =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     MASKPT      MASKING PER POINT
+!! @param[in,out] MBOR        BOUNDARY MATRIX
+!! @param[in]     S           VOID STRUCTURE
+!! @param[in,out] MASSOU      MASS OF TRACER ADDED BY SOURCE TERM
+!!                            SEE DIFSOU
+!! @param[in]     OPTSOU      TYPE OF SOURCES
+!!                            1: NORMAL
+!!                            2: DIRAC
+!! @param[in,out] SLVTRA      SOLVER CONFIGURATION (SLVCFG) STRUCTURE
+!!                            CONTAINING DATA FOR CALLING SOLVE
+!! @param[in,out] FLBOR       FLUXES AT BOUNDARIES
+!! @param[in]     VOLU2D      INTEGRAL OF TEST FUNCTIONS (NOT ASSEMBLED IN PARALLEL)
+!! @param[in]     V2DPAR      INTEGRAL OF TEST FUNCTIONS (ASSEMBLED IN PARALLEL)
+!! @param[in]     UNSV2D      =1/V2DPAR
+!! @param[in]     OPTVF       OPTIONS FOR FINITE VOLUMES (SEE CVTRVF)
+!! @param[in,out] FLBORTRA    TRACER FLUXES AT BOUNDARIES
+!! @param[in]     FLULIM
+!! @param[in]     YAFLULIM
+!! @param[in]     FLULIMEBE
+!! @param[in]     YAFLULIMEBE
+!! @param[in]     DIRFLU      1: PRIORITY TO DIRICHLET VALUES (CALL DIRICH DONE)
+!!                            2: PRIORITY TO FLUXES (CALL DIRICH NOT DONE)
+!! @param[in]     RAIN        IF YES: RAIN OR EVAPORATION
+!! @param[in]     PLUIE       RAIN OR EVAPORATION, IN M/S
+!! @param[in]     TRAIN       VALUE OF TRACER IN THE RAIN
+!! @param[in]     GIVEN_FLUX  IF GIVEN_FLUX=YES, THE FLUX IS GIVEN IN
+!!                            GIVEN_FLUX AND WILL NOT BE COMPUTED HERE
+!! @param[in]     FLUX_GIVEN  IF GIVEN_FLUX=YES, THE FLUX IS GIVEN IN
+!!                            GIVEN_FLUX
+!! @param[in]     MAXADV      MAXIMUM NUMBER OF ITERATIONS OF ADVECTION SCHEMES
+!! @param[in,out] TB2         SECOND BLOCK OF WORK BIEF_OBJ STRUCTURES
+!!                            FOR IMPLICIT SCHEMES ONLY
+!! @param[in]     NCO_DIST    NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES
+!! @param[in]     NSP_DIST    NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES
+      SUBROUTINE CVDFTR
      &(F,FTILD,FN,FSCEXP,DIFT,ICONVF,CONV,
      & H,HN,HPROP,UCONV,VCONV,DM1,ZCONV,SOLSYS,
      & VISC,VISC_S,SM,SMH,YASMH,SMI,YASMI,AM1,AM2,
@@ -12,261 +172,6 @@
      & S,MASSOU,OPTSOU,SLVTRA,FLBOR,VOLU2D,V2DPAR,UNSV2D,OPTVF,FLBORTRA,
      & FLULIM,YAFLULIM,FLULIMEBE,YAFLULIMEBE,DIRFLU,RAIN,PLUIE,TRAIN,
      & GIVEN_FLUX,FLUX_GIVEN,MAXADV,TB2,NCO_DIST,NSP_DIST)
-!
-!***********************************************************************
-! BIEF   V7P3
-!***********************************************************************
-!
-!brief    DIFFUSION, ADVECTION AND SOURCE TERMS FOR A TRACER.
-!code
-!+  THE EQUATION SOLVED IS :
-!+
-!+
-!+          N+1                                            TILD
-!+         F           1                                  F   + DT*SM
-!+      ---------  -  ---  DIV ( H VISC * GRAD ( F   )) = ____________
-!+         DT          H                                      DT
-!+
-!+                                                      N+1
-!+                                  + SOURCES  + SMI * F
-!+                                                     ___
-!+                                                     H
-!+
-!+     WITH :    N+1  TILD   N
-!+              F   ,F     ,F  =    DIFFUSED FUNCTION
-!+              VISC           =    TURBULENT VISCOSITY
-!+              SM             =    SECOND MEMBER (SOURCE TERMS)
-!+              TETAT          =    IMPLICITATION COEFFICIENT
-!+              DT             =    TIME STEP
-!+                                         N+1              N
-!+              F              =    TETAT F  + (1-TETAT) * F
-!+              SMI            =    IMPLICIT SOURCE TERM
-!+
-!+
-!+                    TILD       N
-!+     DISTINGUISHES F     FROM F   IN CASE A FRACTIONAL STEPS METHOD
-!+
-!+     HAD BEEN PREVIOUSLY PERFORMED (ADVECTION FOR EXAMPLE) GIVING
-!+
-!+      TILD       N
-!+     F     FROM F
-!+
-!+-----------------------------------------------------------------------
-!+
-!+      BOUNDARY CONDITIONS :
-!+
-!+      ==>   NEUMANN CONDITION
-!+
-!+      VISC DF/DN = AFBOR . F  +  BFBOR
-!+
-!+
-!+      ==>   DIRICHLET CONDITION
-!+
-!+            TREATED BY MODIFICATION OF THE EQUATIONS IN THE
-!+            SUBROUTINE DIRICH
-!
-!note     JMH : W IS NOT USED.
-!
-!warning  MATDIF DOES NOT GIVE THE DIFFUSION MATRIX. IT MISSES THE
-!+            BOUNDARY TERMS AND THERE IS A MINUS SIGN WHICH IS TAKEN
-!+            INTO ACCOUNT HERE
-!warning  AFBOR AND BFBOR MUST BE 0 FOR THE BOUNDARY ELEMENTS
-!+            WITH NO FRICTION
-!warning  BEWARE DISCRETISATION OF VISC
-!
-!history  JMH
-!+        27/02/2009
-!+
-!+   CALLS CVTFVF_POS, OPTION 14
-!
-!history  J-M HERVOUET (LNHE)     ; C MOULIN (LNH)
-!+        29/12/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/02/2012
-!+        V6P2
-!+   Rain and evaporation added (after initiative by O. Boutron, from
-!+   Tour du Valat, and O. Bertrand, Artelia group)
-!+
-!history  J-M HERVOUET (LNHE)
-!+        17/07/2012
-!+        V6P2
-!+   Mass balance programmed in case of implicit source term.
-!+   Arguments GIVEN_FLUX and FLUX_GIVEN added.
-!
-!history  J-M HERVOUET (LNHE)
-!+        09/04/2013
-!+        V6P3
-!+   DIMGLO=MESH%GLOSEG%DIM1 used in call to CVTRVF_POS. Strangely
-!+   avoids an "array temporary created" with Intel compiler.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        01/04/2014
-!+        V7P0
-!+   Now written to enable different numbering of boundary points and
-!+   boundary segments.
-!+   OPTSUP changed into OPTADV for a more general use.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        16/05/2014
-!+        V7P0
-!+   Argument VOLU2D added for calling CVTRVF.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        30/09/2014
-!+        V7P0
-!+   Checking mass in case of implicit source terms SMI depends on the
-!+   advection scheme, a section was added for distributive schemes.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        20/08/2015
-!+        V7P1
-!+   Adaptation to new subroutine cvtrvf with locally implicit
-!+   predictor-corrector distributive schemes.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        20/11/2015
-!+        V7P1
-!+   Implicitation on diffusion forced to 1. with parameter TETATD. It
-!+   should be a keyword but there is no reason so far to do an explicit
-!+   diffusion.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        03/06/2016
-!+        V7P2
-!+   Adapting to new scheme ERIA, ADV_PSI_TF = 15. Computation of HPROP
-!+   removed, HPROP must now be given and is not rebuilt with TETA,
-!+   which was a mistake. Adding OPTADV in cvtrvf_pos.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        06/09/2016
-!+        V7P2
-!+   Splitting cvtrvf_pos into cvtrvf_nerd and cvtrvf_eria + cleaning.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AFBOR,BFBOR    |-->| COEFFICIENTS OF NEUMANN CONDITION
-!|                |   | VISC*DF/DN = AFBOR*F + BFBOR
-!|                |   | GIVEN FOR EVERY BOUNDARY POINT
-!| AGGLOT         |-->| MASS-LUMPING COEFFICIENT FOR T.
-!| AM1            |<->| MATRIX.
-!| AM2            |<->| MATRIX.
-!| BILAN          |-->| LOGICAL, IF YES A BALANCE OF MASS EXCHANGES HAS
-!|                |   | TO BE DONE.
-!| CONV           |-->| IF YES ADVECTION OF F
-!| DIFT           |-->| IF YES, DIFFUSION IS DONE
-!| DIRFLU         |-->| 1: PRIORITY TO DIRICHLET VALUES (CALL DIRICH DONE)
-!|                |   | 2: PRIORITY TO FLUXES (CALL DIRICH NOT DONE)
-!| DM1            |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
-!|                |   | IS DM1*GRAD(ZCONV), SEE SOLSYS.
-!| DT             |-->| TIME STEP
-!| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
-!|                |   | CONSERVATION.
-!| F              |<--| F AT TIME T(N+1)
-!| FBOR           |-->| DIRICHLET CONDITIONS ON F.
-!| FLBOR          |-->| FLUXES AT BOUNDARIES
-!| FLBORTRA       |<->| TRACER FLUXES AT BOUNDARIES
-!| FLUX_GIVEN     |-->| IF GIVEN_FLUX=YES, THE FLUX IS GIVEN IN
-!|                |   | GIVEN_FLUX
-!| FN             |-->| F AT TIME T(N)
-!| FSCEXP         |-->| EXPLICIT PART OF THE SOURCE TERM
-!|                |   | EQUAL TO ZERO EVERYWHERE BUT ON SOURCES
-!|                |   | WHERE THERE IS FSCE - (1-TETAT) FN
-!|                |   | SEE DIFSOU
-!| FTILD          |-->| F AFTER ADVECTION
-!| GIVEN_FLUX     |-->| IF GIVEN_FLUX=YES, THE FLUX IS GIVEN IN
-!|                |   | GIVEN_FLUX AND WILL NOT BE COMPUTED HERE
-!| HPROP          |-->| WORK ARRAY
-!| ICONVF         |-->| OPTION FOR ADVECTION TERMS
-!|                |   | ICONVF = 1 : CHARACTERISTICS.
-!|                |   | ICONVF = 2 : S.U.P.G.
-!|                |   | ICONVF = 3 : CONSERVATIVE FINITE VOLUMES
-!|                |   | ICONVF = 4 : IDEM
-!|                |   | ICONVF = 6 : NON CONSERVATIVE PSI SCHEME.
-!|                |   | ICONVF = 7 : NON CONSERVATIVE N SCHEME.
-!|                |   | ICONVF =13 : EDGE BY EDGE FORM OF 3
-!|                |   | ICONVF =14 : IDEM
-!| INFOGT         |-->| LOGICAL, IF YES INFORMATION ON SOLVER WILL BE
-!|                |   | PRINTED.
-!| ISOUSI         |-->| SUB-ITERATION NUMBER
-!| KDDL           |-->| CONVENTION FOR DEGREE OF FREEDOM
-!| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
-!| KENT           |-->| CONVENTION FOR INFLOW POINT
-!| LIMTRA         |-->| BOUNDARY CONDITIONS ON BOUNDARY POINTS
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MASKPT         |-->| MASKING PER POINT.
-!| MASSOU         |-->| MASS OF TRACER ADDED BY SOURCE TERM
-!|                |   | SEE DIFSOU
-!| MAXADV         |-->| MAXIMUM NUMBER OF ITERATIONS OF ADVECTION SCHEMES
-!| MBOR           |-->| BOUNDARY MATRIX
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NCO_DIST       |-->| NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES
-!| NSP_DIST       |-->| NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES
-!| OPDTRA         |-->| OPTION FOR THE DIFFUSION OF TRACERS
-!| OPTADV         |-->| ADVECTION SCHEME OPTION, THE MEANING DEPENDS ON
-!|                |   | THE SCHEME. IF SCHEME IS SUPG:
-!|                |   | 0: NO SUPG UPWIND
-!|                |   | 1: CLASSIC SUPG
-!|                |   | 2: MODIFIED SUPG
-!|                |   | IF SCHEME IS PSI:
-!|                |   | 1: EXPLICIT
-!|                |   | 2: PREDICTOR-CORRECTOR
-!|                |   | 3: SECOND ORDER PREDICTOR-CORRECTOR
-!|                |   | 4: LOCALLY IMPLICIT
-!| OPTBAN         |-->| OPTION FOR THE TREATMENT OF TIDAL FLATS
-!|                |   | 1:NORMAL   2:WITH MASKING
-!| OPTSOU         |-->| TYPE OF SOURCES
-!|                |   | 1: NORMAL
-!|                |   | 2: DIRAC
-!| OPTVF          |-->| OPTIONS FOR FINITE VOLUMES (SEE CVTRVF)
-!| PLUIE          |-->| RAIN OR EVAPORATION, IN M/S
-!| RAIN           |-->| IF YES: RAIN OR EVAPORATION
-!| S              |-->| VOID STRUCTURE
-!| SLVTRA         |-->| SOLVER CONFIGURATION (SLVCFG) STRUCTURE
-!|                |   | CONTAINING DATA FOR CALLING SOLVE
-!| SM             |-->| SOURCE TERMS.
-!| SMH            |-->| SOURCE TERM IN CONTINUITY EQUATION
-!| SMI            |-->| IMPLICIT SOURCE TERM
-!| SOLSYS         |-->| 1 OR 2. IF 2 ADVECTION FIELD IS UCONV + DM1*GRAD(ZCONV)
-!| T1             |<->| WORK BIEF_OBJ STRUCTURE
-!| T10            |<->| WORK BIEF_OBJ STRUCTURE
-!| T2             |<->| WORK BIEF_OBJ STRUCTURE
-!| T4             |<->| WORK BIEF_OBJ STRUCTURE
-!| TB             |<->| BLOCK OF WORK BIEF_OBJ STRUCTURES (CONTAINS T1,...)
-!| TB2            |<->| SECOND BLOCK OF WORK BIEF_OBJ STRUCTURES
-!|                |   | FOR IMPLICIT SCHEMES ONLY
-!| TE1,TE2,TE3    |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
-!| TETAT          |-->| IMPLICITATION COEFFICIENT OF ADVECTION
-!| TRAIN          |-->| VALUE OF TRACER IN THE RAIN
-!| UCONV,VCONV    |-->| ADVECTION VELOCITY FIELD
-!| UNSV2D         |-->| =1/V2DPAR
-!| VOLU2D         |-->| INTEGRAL OF TEST FUNCTIONS (NOT ASSEMBLED IN PARALLEL)
-!| V2DPAR         |-->| INTEGRAL OF TEST FUNCTIONS (ASSEMBLED IN PARALLEL)
-!| VISC           |-->| VISCOSITY COEFFICIENTS ALONG X,Y AND Z .
-!|                |   | IF P0 : PER ELEMENT
-!|                |   | IF P1 : PER POINT
-!| VISC_S         |<->| WORK ARRAY FOR SAVING VISC
-!| YASMH          |-->| IF YES SMH TAKEN INTO ACCOUNT
-!| YASMI          |-->| IF YES SMI TAKEN INTO ACCOUNT
-!| ZCONV          |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
-!|                |   | IS DM1*GRAD(ZCONV), SEE SOLSYS.
-!| ZF             |-->| BOTTOM ELEVATION.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CVDFTR => CVDFTR
       USE INTERFACE_PARALLEL

@@ -1,36 +1,20 @@
-!                   ***************************
-                    SUBROUTINE FRICTION_VASTILA
-!                   ***************************
-!
+!> @brief COMPUTES FRICTION COEFFICIENT FOR SUBMERGED AND NON-SUBMERGED
+!!        VEGETATION FROM PARAMETERS WITH VASTILA(2014) APPROACH
+!!
+!! @param[in]     VA     VELOCITY
+!! @param[in]     HA     WATER DEPTH
+!! @param[in]     CDXF   SPECIES SPECIFIC DRAG COEFFICIENT FOR FOLIAGE
+!! @param[in]     LAI    LEAF AREA INDEX
+!! @param[in]     UREFF  FOLIAGE REFERENCE VELOCITY
+!! @param[in]     VOGELF FOLIAGE VOGEL COEFFICIENT
+!! @param[in]     CDXS   SPECIES SPECIFIC DRAG COEFFICIENT FOR STEM
+!! @param[in]     SAI    STEM AREA INDEX
+!! @param[in]     UREFS  STEM REFERENCE VELOCITY
+!! @param[in]     VOGELS STEM VOGEL COEFFICIENT
+!! @param[in]     HVEG   HEIGHT OF VEGETATION
+!! @param[out]    CP     VEGETATION FRICTION COEFFICIENT
+      SUBROUTINE FRICTION_VASTILA
      &(VA,HA,CDXF,LAI,UREFF,VOGELF,CDXS,SAI,UREFS,VOGELS,HVEG,CP)
-!
-!***********************************************************************
-! TELEMAC2D   V8P2
-!***********************************************************************
-!
-!brief    COMPUTES FRICTION COEFFICIENT FOR SUBMERGED AND NON-SUBMERGED
-!+        VEGETATION FROM PARAMETERS WITH VASTILA(2014) APPROACH
-!
-!history  FREDERIK FOLKE (BAW)
-!+        07/11/2019
-!+        V8P2
-!+
-!+   The algorithm was developed by Jaervelae & Vastila
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CP             |<--| VEGETATION FRICTION COEFFICIENT
-!| CDXF           |-->| SPECIES SPECIFIC DRAG COEFFICIENT FOR FOLIAGE
-!| CDXS           |-->| SPECIES SPECIFIC DRAG COEFFICIENT FOR STEM
-!| HA             |-->| WATER DEPTH
-!| HVEG           |-->| HEIGHT OF VEGETATION
-!| LAI            |-->| LEAF AREA INDEX
-!| SAI            |-->| STEM AREA INDEX
-!| VOGELF         |-->| FOLIAGE VOGEL COEFFICIENT
-!| VOGELS         |-->| STEM VOGEL COEFFICIENT
-!| UREFF          |-->| FOLIAGE REFERENCE VELOCITY
-!| UREFS          |-->| STEM REFERENCE VELOCITY
-!| VA             |-->| VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX FRICTION_VASTILA => FRICTION_VASTILA
       IMPLICIT NONE

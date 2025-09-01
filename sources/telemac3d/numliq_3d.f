@@ -1,43 +1,14 @@
-!                   ********************
-                    SUBROUTINE NUMLIQ_3D
-!                   ********************
-!
+!> @brief EXTRUDES THE 2D ARRAY NUMLIQ TO 3D, FOR POINTS AND ELEMENTS
+!!
+!! @param[in,out] NUMLIQ
+!! @param[in,out] NUMLIQ_ELM
+!! @param[in]     NPLAN
+!! @param[in]     NPTFR2
+!! @param[in]     IKLBOR     CONNECTIVITY OF BOUNDARY SEGMENTS IN 2D
+!! @param[in]     NELEB      NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     NELEBX     MAXIMUM NUMBER OF BOUNDARY ELEMENTS
+      SUBROUTINE NUMLIQ_3D
      &(NUMLIQ,NUMLIQ_ELM,NPLAN,NPTFR2,IKLBOR,NELEB,NELEBX)
-!
-!***********************************************************************
-! TELEMAC3D   V7P3
-!***********************************************************************
-!
-!brief    EXTRUDES THE 2D ARRAY NUMLIQ TO 3D, FOR POINTS AND ELEMENTS
-!
-!history  J.M. HERVOUET  (LNH)
-!+        19/09/2011
-!+        V6P2
-!+
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        19/03/2014
-!+        V7P0
-!+   Boundary segments have now their own numbering, independent of
-!+   boundary points numbering.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        11/10/2017
-!+        V7P3
-!+   The previous modification was not taken into account for
-!+   tetrahedrons, it was visible only in parallelism.
-!+   For prisms et tetrahedrons, NUMLIQ_ELM was not initialised
-!+   everywhere, which caused so far no bug given the current use of
-!+   this array in debimp_3d.f
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLBOR         |-->| CONNECTIVITY OF BOUNDARY SEGMENTS IN 2D
-!| MASK           |-->| 2D MASK
-!| MASKBR         |<->| 3D MASK ON LATERAL BOUNDARIES
-!| NELEB          |-->| NUMBER OF BOUNDARY ELEMENTS
-!| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY ELEMENTS
-!| NETAGE         |-->| NUMBER OF PLANES - 1
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS IN 2D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

@@ -1,94 +1,40 @@
-!                   *****************
-                    SUBROUTINE PREDIV
-!                   *****************
-!
+!> @brief SOLVES THE PRESSURE POISSON EQUATION
+!!        (FOR THE DYNAMIC PRESSURE):
+!!        CASE.
+!!
+!! @verbatim
+!!                           ----->
+!!    NABLA^2 ( PD ) = DIV ( U_DIFF )
+!!         ----->
+!!   DIV ( U_DIFF )  IS HERE THE COMPUTED SOURCE TERM
+!! DIFF_MATRIX (PD, VISC=1) = MASS_MATRIX (DIVU)  (AND BC'S)
+!! THE PHYSICAL DYNAMIC PRESSURE IS OBTAINED BY MULTIPLYING: PD*(RHO/DT)
+!! @endverbatim
+!!
+!! @note S0P AND S1P ARE NOT USED.
+!!
+!! @param[in,out] PD     DYNAMIC PRESSURE
+!! @param[in]     UP     INTERMEDIATE VELOCITY FIELD
+!! @param[in]     VP     INTERMEDIATE VELOCITY FIELD
+!! @param[in]     WP     INTERMEDIATE VELOCITY FIELD
+!! @param[in]     INFO   INFORMATION ASKED ON SOLVER ITERATIONS
+!! @param[in]     BC     LOGICAL, IF YES, BOUNDARY CONDITIONS
+!!                       ARE TAKEN INTO ACCOUNT (SEE CALL FLUPRI...)
+!!                       AND DIRICHLET VALUES ARE CONSIDERED
+!!                       IF NO, DIRICHLET VALUES ARE SET TO 0
+!!                       AND BOUNDARY CONDITIONS ARE DISCARDED
+!! @param[in]     OPT    OPTION 1: DIVERGENCE IN THE REAL MESH
+!!                       2: DIVERGENCE OBTAINED BY SUM OF FLUXES
+!!                       3: DIVERGENCE OBTAINED BY SUM OF FLUXES
+!!                       AND LAPLACIAN IN THE TRANSFORMED MESH
+!!                       THAT WILL ALLOW A SPLITTING BETWEEN
+!!                       VERTICAL FLUXES AND FLUXES TANGENT
+!!                       TO PLANES
+!! @param[in]     DIRSUR LOGICAL FOR DIRICHLET VALUES AT THE SURFACE
+!! @param[in]     DIRBOT LOGICAL FOR DIRICHLET VALUES ON THE BOTTOM
+!! @param[in]     DIRLAT LOGICAL FOR DIRICHLET VALUES ON LATERAL BOUNDARIES
+      SUBROUTINE PREDIV
      & ( PD, UP, VP, WP, INFO , BC , OPT, DIRSUR, DIRBOT, DIRLAT)
-!
-!***********************************************************************
-! TELEMAC3D   V7P1
-!***********************************************************************
-!
-!brief    SOLVES THE PRESSURE POISSON EQUATION
-!+               (FOR THE DYNAMIC PRESSURE):
-!+
-!+            CASE.
-!code
-!+                           ----->
-!+    NABLA^2 ( PD ) = DIV ( U_DIFF )
-!+         ----->
-!+   DIV ( U_DIFF )  IS HERE THE COMPUTED SOURCE TERM
-!+
-!+ DIFF_MATRIX (PD, VISC=1) = MASS_MATRIX (DIVU)  (AND BC'S)
-!+
-!+ THE PHYSICAL DYNAMIC PRESSURE IS OBTAINED BY MULTIPLYING: PD*(RHO/DT)
-!
-!note     S0P AND S1P ARE NOT USED.
-!
-!history  JMH
-!+        02/09/2002
-!+
-!+   Tidal flats
-!
-!history  J-M HERVOUET (LNHE)     ; JACEK A. JANKOWSKI - UNIVERSITAET HANNOVER
-!+        21/05/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        07/12/2011
-!+        V6P2
-!+   Removing preconditioning 17 in case of 2 planes.
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/06/2015
-!+        V7P1
-!+   Changing %FAC%R into %IFAC%I.
-!
-!history  A. JOLY (EDF LAB, LNHE)
-!+        27/08/2015
-!+        V7P1
-!+   Imposed flowrates on the bed.
-!
-!history  A. LEROY (EDF LAB, LNHE)
-!+        28/08/2015
-!+        V7P1
-!+   Add the option OPTSOU to treat sources as a dirac (OPTSOU=2) or
-!+   not (OPTSOU=1).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BC             |-->| LOGICAL, IF YES, BOUNDARY CONDITIONS
-!|                |   | ARE TAKEN INTO ACCOUNT (SEE CALL FLUPRI...)
-!|                |   | AND DIRICHLET VALUES ARE CONSIDERED
-!|                |   | IF NO, DIRICHLET VALUES ARE SET TO 0
-!|                |   | AND BOUNDARY CONDITIONS ARE DISCARDED
-!| DIRBOT         |-->| LOGICAL FOR DIRICHLET VALUES ON THE BOTTOM
-!| DIRLAT         |-->| LOGICAL FOR DIRICHLET VALUES ON LATERAL BOUNDARIES
-!| DIRSUR         |-->| LOGICAL FOR DIRICHLET VALUES AT THE SURFACE
-!| INFO           |-->| INFORMATION ASKED ON SOLVER ITERATIONS
-!| OPT            |-->| OPTION 1: DIVERGENCE IN THE REAL MESH
-!|                |   | 2: DIVERGENCE OBTAINED BY SUM OF FLUXES
-!|                |   | 3: DIVERGENCE OBTAINED BY SUM OF FLUXES
-!|                |   | AND LAPLACIAN IN THE TRANSFORMED MESH
-!|                |   | THAT WILL ALLOW A SPLITTING BETWEEN
-!|                |   | VERTICAL FLUXES AND FLUXES TANGENT
-!|                |   | TO PLANES
-!| PD             |<->| DYNAMIC PRESSURE
-!| UP             |-->| INTERMEDIATE VELOCITY FIELD
-!| VP             |-->| INTERMEDIATE VELOCITY FIELD
-!| WP             |-->| INTERMEDIATE VELOCITY FIELD
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

@@ -1,49 +1,34 @@
-!                   **********************
-                    SUBROUTINE PARACO_COMP
-!                   **********************
-!
+!> @brief ASSEMBLES DATA AND THEIR COMMITED ERRORS SHARED BY SEVERAL PROCESSORS.
+!!
+!! @param[in,out] V1           VECTOR TO BE COMPLETED
+!! @param[in,out] V2           VECTOR TO BE COMPLETED
+!! @param[in,out] V3           VECTOR TO BE COMPLETED
+!! @param[in,out] ERRX         ERRORS VECTOR TO BE COMPLETED
+!! @param[in]     NPOIN        FIRST DIMENSION OF V1,V2,V3
+!! @param[in]     ICOM         OPTION OF COMMUNICATION :
+!!                             = 1 : VALUE WITH MAXIMUM ABSOLUTE VALUE
+!!                             = 2 : CONTRIBUTIONS ADDED
+!!                             = 3 : MAXIMUM CONTRIBUTION RETAINED
+!!                             = 4 : MINIMUM CONTRIBUTION RETAINED
+!! @param[in]     IAN          NUMBER OF VECTORS TO BE CONDIDERED (1, 2 OR 3)
+!! @param[in,out] NPLAN        SECOND DIMENSION OF V1,V2,V3
+!! @param[in]     NB_NEIGHB    NUMBER OF NEIGHBOURING SUB-DOMAINS
+!! @param[in]     NB_NEIGHB_PT NUMBER OF POINTS SHARED WITH A SUB-DOMAIN
+!! @param[in]     LIST_SEND    LIST OF PROCESSORS NUMBERS
+!! @param[in]     NH_COM       NH_COM(I,IL) : GLOBAL NUMBER IN THIS
+!!                             SUB-DOMAIN OF THE POINT NUMBER I IN THE LIST
+!!                             OF POINTS SHARED WITH PROCESSOR NUMBER IL
+!!                             WHOSE REAL NUMBER IS LIST_SEND(IL)
+!! @param[in]     DIMNHCOM
+!! @param[in,out] BUF_SEND     BUFFER FOR SENDING DATA
+!! @param[in,out] BUF_RECV     BUFFER FOR RECEIVING DATA
+!! @param[in]     DIMBUF       FIRST DIMENSION OF BUFFERS
+!! @param[in,out] BUF_SEND_ERR BUFFER FOR SENDING DATA ERRORS
+!! @param[in,out] BUF_RECV_ERR BUFFER FOR RECEIVING DATA ERRORS
+      SUBROUTINE PARACO_COMP
      &(V1,V2,V3,ERRX,NPOIN,ICOM,IAN,NPLAN,NB_NEIGHB,NB_NEIGHB_PT,
      & LIST_SEND,NH_COM,DIMNHCOM,BUF_SEND,BUF_RECV,DIMBUF,
      & BUF_SEND_ERR, BUF_RECV_ERR )
-!
-!***********************************************************************
-! BIEF   V7P3                                  24/02/2016
-!***********************************************************************
-!
-!brief    ASSEMBLES DATA AND THEIR COMMITED ERRORS SHARED BY SEVERAL PROCESSORS.
-!
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BUF_RECV       |<->| BUFFER FOR RECEIVING DATA
-!| BUF_RECV_ERR   |<->| BUFFER FOR RECEIVING DATA ERRORS
-!| BUF_SEND       |<->| BUFFER FOR SENDING DATA
-!| BUF_SEND_ERR   |<->| BUFFER FOR SENDING DATA ERRORS
-!| DIMBUF         |-->| FIRST DIMENSION OF BUFFERS
-!| DIMNHCOM       |---|
-!| IAN            |-->| NUMBER OF VECTORS TO BE CONDIDERED (1, 2 OR 3)
-!| ICOM           |-->| OPTION OF COMMUNICATION :
-!|                |   | = 1 : VALUE WITH MAXIMUM ABSOLUTE VALUE
-!|                |   | = 2 : CONTRIBUTIONS ADDED
-!|                |   | = 3 : MAXIMUM CONTRIBUTION RETAINED
-!|                |   | = 4 : MINIMUM CONTRIBUTION RETAINED
-!| LIST_SEND      |-->| LIST OF PROCESSORS NUMBERS
-!| NB_NEIGHB      |-->| NUMBER OF NEIGHBOURING SUB-DOMAINS
-!| NB_NEIGHB_PT   |-->| NUMBER OF POINTS SHARED WITH A SUB-DOMAIN
-!| NH_COM         |-->| NH_COM(I,IL) : GLOBAL NUMBER IN THIS
-!|                |   | SUB-DOMAIN OF THE POINT NUMBER I IN THE LIST
-!|                |   | OF POINTS SHARED WITH PROCESSOR NUMBER IL
-!|                |   | WHOSE REAL NUMBER IS LIST_SEND(IL)
-!| NPLAN          |-->| SECOND DIMENSION OF V1,V2,V3
-!| NPOIN          |-->| FIRST DIMENSION OF V1,V2,V3
-!| V1             |<->| VECTOR TO BE COMPLETED
-!| V2             |<->| VECTOR TO BE COMPLETED
-!| V3             |<->| VECTOR TO BE COMPLETED
-!|ERRX            |<->| ERRORS VECTOR TO BE COMPLETED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       USE INTERFACE_PARALLEL

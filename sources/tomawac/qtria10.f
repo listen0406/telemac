@@ -1,36 +1,16 @@
-!                   ******************
-                    SUBROUTINE QTRIA10
-!                   ******************
-!
+!> @brief COMPUTES THE CONTRIBUTION OF THE NON-LINEAR
+!!        INTERACTIONS SOURCE TERM (FREQUENCY TRIADS).
+!!
+!! @param[in,out] F      DIRECTIONAL SPECTRUM
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+!! @param[in,out] NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     FTOT   SPECTRUM VARIANCE
+!! @param[in]     FMOY   MEAN FREQUENCIES F-10
+!! @param[in]     DT     TIME STEP
+      SUBROUTINE QTRIA10
      &( F  , XK    , NF    , NDIRE , NPOIN2, FTOT  , FMOY, DT  )
-!
-!***********************************************************************
-! TOMAWAC   V6P1                                   27/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE CONTRIBUTION OF THE NON-LINEAR
-!+                INTERACTIONS SOURCE TERM (FREQUENCY TRIADS).
-!
-!history  W.A.Breugem
-!+        23/12/2022
-!+        V6P1
-!+   Add time loops and restructred from qrtria1.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ALFLTA         |-->| COEFFICIENT ALPHA OF LTA TRIAD INTERACTION MODEL
-!| DEPTH          |-->| WATER DEPTH
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| FMOY           |-->| MEAN FREQUENCIES F-10
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| FTOT           |-->| SPECTRUM VARIANCE
-!| GRAVIT         |-->| GRAVITY ACCELERATION
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| RFMLTA         |-->| COEFFICIENT OF LTA TRIAD INTERACTION MODEL
-!| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT,DEUPI, ALFLTA, RFMLTA,
      &                RAISF, FREQ, DEPTH, XDTBRK, NSTRI, STSTOT, LIMSINH
@@ -47,9 +27,9 @@
 !
 !.....VARIABLES FROM MODULE TOMAWAC
 !     """""""""""""""""""""""""""""
-!| ALFLTA         |-->| COEFFICIENT ALPHA OF LTA TRIAD INTERACTION MODEL
-!| RFMLTA         |-->| COEFFICIENT OF LTA TRIAD INTERACTION MODEL
-!| RAISF          |-->| FREQUENTIAL RATIO
+! ALFLTA  COEFFICIENT ALPHA OF LTA TRIAD INTERACTION MODEL
+! RFMLTA  COEFFICIENT OF LTA TRIAD INTERACTION MODEL
+! RAISF   FREQUENTIAL RATIO
 !
 !
 !.....LOCAL VARIABLES

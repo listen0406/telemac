@@ -1,46 +1,5 @@
-!                   ************************
-                    SUBROUTINE FRICTION_INIT
-!                   ************************
-!
-!
-!***********************************************************************
-! TELEMAC2D   V8P2
-!***********************************************************************
-!
-!brief    COMPUTES FRICTION BY ZONE INITIALISATION.
-!
-!history  F. HUVELIN
-!+        20/04/2004
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history R.KOPMANN (BAW)
-!+        31/10/2019
-!+        V8P2
-!+   Lateral boundary roughness coefficient is not read from table
-!+   but will set in the steering file or from the boundary file
-!+   if vegetation is not used
-!+   should be changed in future to use variable roughness coefficients
-!+   even with vegetation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief COMPUTES FRICTION BY ZONE INITIALISATION.
+      SUBROUTINE FRICTION_INIT
 !
       USE BIEF
       USE FRICTION_DEF

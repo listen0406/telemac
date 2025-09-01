@@ -1,24 +1,9 @@
-!                   **********************************
-                    DOUBLE PRECISION FUNCTION BIEF_ERF
-!                   **********************************
-!
+!> @brief Function erf (until all compilers have it).
+!!        From 'Numerical Recipes' Chapter 6, and Tideway model.
+!!
+!! @param[in]     X OPERAND
+      DOUBLE PRECISION FUNCTION BIEF_ERF
      &(X)
-!
-!***********************************************************************
-! BIEF   V6P3                                   07/03/2013
-!***********************************************************************
-!
-!brief    Function erf (until all compilers have it).
-!+        From 'Numerical Recipes' Chapter 6, and Tideway model.
-!
-!history  D J Evans-Roberts (HRW)
-!+        23/11/1993
-!+        V6P3
-!+   First version sent by Michiel Knaapen (HRW) on 07/03/2013.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X              |-->| OPERAND
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     USE BIEF
 !

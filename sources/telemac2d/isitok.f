@@ -1,50 +1,23 @@
-!                   *****************
-                    SUBROUTINE ISITOK
-!                   *****************
-!
+!> @brief CHECKS THAT THE PHYSICAL PARAMETERS ARE CREDIBLE.
+!!
+!! @warning ARRET IS NOT INITIALISED
+!!
+!! @param[in]     H      WATER DEPTH
+!! @param[in]     NPH    NUMBER OF POINTS OF DEPTH
+!! @param[in]     U      X-COMPONENT OF VELOCITY
+!! @param[in]     NPU    NUMBER OF POINTS FOR U
+!! @param[in]     V      Y-COMPONENT OF VELOCITY
+!! @param[in]     NPV    NUMBER OF POINTS FOR V
+!! @param[in]     NTRAC  NUMBER OF TRACERS
+!! @param[in]     T      BLOCK OF TRACERS ET NOMBRE DE POINTS DE TRACEUR
+!! @param[in]     NPT    NUMBER OF POINTS FOR TRACERS
+!! @param[in]     X      ABSCISSAE OF POINTS IN THE MESH
+!! @param[in]     Y      ORDINATES OF POINTS IN THE MESH
+!! @param[in]     BORNES LIMIT VALUES OF H,U,V,T
+!!                       IN FOLLOWING ORDER: HMIN,HMAX,UMIN,UMAX,...
+!! @param[in,out] ARRET  WILL BE TRUE IF LIMITS TRESPASSED
+      SUBROUTINE ISITOK
      &(H,NPH,U,NPU,V,NPV,NTRAC,T,NPT,X,Y,BORNES,ARRET)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    CHECKS THAT THE PHYSICAL PARAMETERS ARE CREDIBLE.
-!
-!warning  ARRET IS NOT INITIALISED
-!
-!history  J-M HERVOUET (LNHE)
-!+        05/09/2007
-!+        V5P8
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ARRET          |<--| WILL BE TRUE IF LIMITS TRESPASSED
-!| BORNES         |-->| LIMIT VALUES OF H,U,V,T
-!|                |   | IN FOLLOWING ORDER: HMIN,HMAX,UMIN,UMAX,...
-!| H              |-->| WATER DEPTH
-!| NPH            |-->| NUMBER OF POINTS OF DEPTH
-!| NPT            |-->| NUMBER OF POINTS FOR TRACERS
-!| NPU            |-->| NUMBER OF POINTS FOR U
-!| NPV            |-->| NUMBER OF POINTS FOR V
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| T              |-->| BLOCK OF TRACERS ET NOMBRE DE POINTS DE TRACEUR.
-!| U              |<->| X-COMPONENT OF VELOCITY
-!| V              |<->| Y-COMPONENT OF VELOCITY
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

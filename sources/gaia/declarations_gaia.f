@@ -1,15 +1,5 @@
-!                   ************************
-                    MODULE DECLARATIONS_GAIA
-!                   ************************
-!
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief   Declaration of the principal GAIA variables
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Declaration of the principal GAIA variables
+      MODULE DECLARATIONS_GAIA
 !
       USE BIEF_DEF
 !

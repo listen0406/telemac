@@ -1,24 +1,9 @@
-!                       ******************************
-                        SUBROUTINE NESTOR_T2D_INTERFACE
-!                       ******************************
-!
+!> @brief COUPLING WITH NESTOR
+!!        CALL THE NESTOR INTEFACE SUBROUTINE
+!!
+!! @param[in]     OPTION
+      SUBROUTINE NESTOR_T2D_INTERFACE
      &(OPTION)
-!
-!***********************************************************************
-! TELEMAC2D   V7P2
-!***********************************************************************
-!
-!brief    COUPLING WITH NESTOR
-!
-!+  CALL THE NESTOR INTEFACE SUBROUTINE
-!
-!history  B. GLANDER (BAW)
-!+        28/11/2017
-!+        V7P2
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|             |-->|
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY :  NPOIN, IELMH

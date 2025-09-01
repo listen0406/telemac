@@ -1,49 +1,16 @@
-!                       ******************
-                        SUBROUTINE CDL_CIN
-!                       ******************
-!
+!> @brief COMPUTATION OF THE CONVECTIVE FLUXES AT BOUNDARIES
+!!        UA(1,IS) = H,  UA(2,IS)=HU  ,UA(3,IS)=HV
+!!
+!! @param[in]     LIMPRO  TYPES OF BOUNDARY CONDITION
+!! @param[in]     UA      UA(1,IS) = H,  UA(2,IS)=HU  ,UA(3,IS)=HV
+!! @param[in,out] CE      FLUX
+!! @param[in,out] FLUENT  ENTERING MASS FLUX
+!! @param[in,out] FLUSORT EXITING MASS FLUX
+!! @param[in,out] FLBOR   IN AND OUT WATER MASS FLUX
+!! @param[in,out] UBOR    PRESCRIBED VALUES ON BOUNDARIES FOR U
+!! @param[in,out] VBOR    PRESCRIBED VALUES ON BOUNDARIES FOR V
+      SUBROUTINE CDL_CIN
      &(LIMPRO,UA,CE,FLUENT,FLUSORT,FLBOR,UBOR,VBOR)
-!
-!***********************************************************************
-! TELEMAC 2D
-!***********************************************************************
-!
-!>@brief  COMPUTATION OF THE CONVECTIVE FLUXES AT BOUNDARIES
-!!    UA(1,IS) = H,  UA(2,IS)=HU  ,UA(3,IS)=HV
-!
-!>@history  INRIA
-!!
-!!        V5P8
-!!
-!
-!>@history  R. ATA (EDF-LNHE) BALANCE OF WATER
-!!        15/03/2010
-!!        V6P1
-!!   Translation of French comments within the FORTRAN sources into
-!!   English comments
-!
-!>@history  R. ATA (EDF-LNHE)
-!!        30/01/2015
-!!        V7p0
-!!   parallelization
-!!
-!
-!>@history  J,RIEHME (ADJOINTWARE)
-!!        November 2016
-!!        V7P2
-!!   Replaced EXTERNAL statements to parallel functions / subroutines
-!!   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  CE         FLUX
-!>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
-!>@param  [in,out]  FLUENT     ENTERING MASS FLUX
-!>@param  [in,out]  FLUSORT    EXITING MASS FLUX
-!>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
-!>@param  [in]      UA         UA(1,IS) = H,  UA(2,IS)=HU  ,UA(3,IS)=HV
-!>@param  [in,out]  UBOR       PRESCRIBED VALUES ON BOUNDARIES FOR U
-!>@param  [in,out]  VBOR       PRESCRIBED VALUES ON BOUNDARIES FOR V
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_CDL_CIN => CDL_CIN

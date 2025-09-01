@@ -1,28 +1,13 @@
-!                       *******************
-                        SUBROUTINE BIEF_GCF
-!                       *******************
-!
+!> @brief Returns the incomplete gamma function Q(a,x) evaluated by its
+!!        continued fraction representation as GAMMCF.  Also returns
+!!        gamma (a) as GLN. From 'Numerical Recipes' Chapter 6.2
+!!
+!! @param[in,out] GAMMCF Incomplete gamma function Q(a,x)
+!! @param[in]     A      PARAMETER
+!! @param[in]     X      OPERAND
+!! @param[in,out] GLN    gamma(a)
+      SUBROUTINE BIEF_GCF
      &(GAMMCF,A,X,GLN)
-!
-!***********************************************************************
-! BIEF   V6P3                                   07/03/2013
-!***********************************************************************
-!
-!brief  Returns the incomplete gamma function Q(a,x) evaluated by its
-!+      continued fraction representation as GAMMCF.  Also returns
-!+      gamma (a) as GLN. From 'Numerical Recipes' Chapter 6.2
-!
-!history  D J Evans-Roberts (HRW)
-!+        23/11/1993
-!+        V6P3
-!+   First version sent by Michiel Knaapen (HRW) on 07/03/2013.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| PARAMETER
-!| GAMMCF         |<->| Incomplete gamma function Q(a,x)
-!| GLN            |<->| gamma(a)
-!| X              |-->| OPERAND
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     USE BIEF
 !

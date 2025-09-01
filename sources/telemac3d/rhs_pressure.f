@@ -1,32 +1,31 @@
-!                   ***********************
-                    SUBROUTINE RHS_PRESSURE
-!                   ***********************
-!
+!>
+!! @param[in,out] DIVU    RESULT
+!! @param[in]     UP      X COMPONENT OF INTERMEDIATE VELOCITY FIELD
+!! @param[in]     VP      Y COMPONENT OF INTERMEDIATE VELOCITY FIELD
+!! @param[in]     WP      Z COMPONENT OF INTERMEDIATE VELOCITY FIELD
+!! @param[in]     IELM3   TYPE OF ELEMENT
+!! @param[in]     DM1
+!! @param[in]     GRAZCO
+!! @param[in]     SVIDE
+!! @param[in,out] MESH3D
+!! @param[in]     MSK
+!! @param[in]     MASKEL
+!! @param[in]     FLUEXT
+!! @param[in]     NSCE
+!! @param[in]     RAIN
+!! @param[in]     PLUIE
+!! @param[in]     SOURCES
+!! @param[in]     GRADZF
+!! @param[in]     VOLU2D
+!! @param[in]     DSSUDT
+!! @param[in]     NPOIN2
+!! @param[in]     NPOIN3
+!! @param[in]     NPLAN
+!! @param[in]     OPTSOU
+      SUBROUTINE RHS_PRESSURE
      &(DIVU,UP,VP,WP,IELM3,DM1,GRAZCO,SVIDE,MESH3D,MSK,MASKEL,FLUEXT,
      & NSCE,RAIN,PLUIE,SOURCES,GRADZF,VOLU2D,DSSUDT,NPOIN2,NPOIN3,NPLAN,
      & OPTSOU)
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        27/08/2010
-!+        V6P1
-!+   First version.
-!
-!history  A. JOLY (EDF LAB, LNHE)
-!+        27/08/2015
-!+        V7P1
-!+   Imposed flowrates on the bed.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIVU           |<--| RESULT
-!| IELM3          |-->| TYPE OF ELEMENT
-!| UP             |-->| X COMPONENT OF INTERMEDIATE VELOCITY FIELD
-!| VP             |-->| Y COMPONENT OF INTERMEDIATE VELOCITY FIELD
-!| WP             |-->| Z COMPONENT OF INTERMEDIATE VELOCITY FIELD
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC3D, ONLY:BEDBOU,BEDFLU

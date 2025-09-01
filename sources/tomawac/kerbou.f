@@ -1,28 +1,14 @@
-!                   ********************************
-                    DOUBLE PRECISION FUNCTION KERBOU
-!                   ********************************
-!
+!> @brief COMPUTES THE COUPLING COEFFICIENT.
+!!
+!! @param[in]     DEPTH WATER DEPTH
+!! @param[in]     FREQ1 FREQUENCY OF COMPONENT 1
+!! @param[in]     FREQ2 FREQUENCE OF COMPONENT 2
+!! @param[in]     TETA1 DIRECTION OF COMPONENT 1
+!! @param[in]     TETA2 DIRECTION OF COMPONENT 2
+!! @param[in]     XK1   WAVE NUMBER OF COMPONENT 1
+!! @param[in]     XK2   WAVE NUMBER OF COMPONENT 2
+      DOUBLE PRECISION FUNCTION KERBOU
      &( XK1   , XK2   , FREQ1  , FREQ2  , DEPTH , TETA1 , TETA2 )
-!
-!***********************************************************************
-! TOMAWAC   V6P3                                   20/06/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE COUPLING COEFFICIENT.
-!
-!history  EDF/DER/LNH
-!+        11/06/98
-!+        V1P1
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEPTH          |-->| WATER DEPTH
-!| FREQ1          |-->| FREQUENCY OF COMPONENT 1
-!| FREQ2          |-->| FREQUENCE OF COMPONENT 2
-!| TETA1          |-->| DIRECTION OF COMPONENT 1
-!| TETA2          |-->| DIRECTION OF COMPONENT 2
-!| XK1            |-->| WAVE NUMBER OF COMPONENT 1
-!| XK2            |-->| WAVE NUMBER OF COMPONENT 2
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT
 !

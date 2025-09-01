@@ -1,29 +1,14 @@
-!                   ************************
-                    SUBROUTINE GET_BND_COLOR
-!                   ************************
-!
+!> @brief Returns an array containing
+!!        The color of each boundary element
+!!
+!! @param[in]     FFORMAT      FORMAT OF THE FILE
+!! @param[in]     FID          FILE DESCRIPTOR
+!! @param[in]     TYP_BND_ELEM TYPE OF THE BOUNDARY ELEMENT
+!! @param[in]     NELEBD       NUMBER OF BOUNDARY ELEMENTS
+!! @param[in,out] COLOR        Boundary color
+!! @param[out]    IERR         0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_BND_COLOR
      &(FFORMAT,FID,TYP_BND_ELEM,NELEBD,COLOR,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns an array containing
-!+        The color of each boundary element
-!
-!history  Y AUDOUIN (LNHE)
-!+        19/09/2017
-!+        V7P3
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| TYP_BND_ELEM   |-->| TYPE OF THE BOUNDARY ELEMENT
-!| NELEBD         |-->| NUMBER OF BOUNDARY ELEMENTS
-!| COLOR          |<->| Boundary color
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

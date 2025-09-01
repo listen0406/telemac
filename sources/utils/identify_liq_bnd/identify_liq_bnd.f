@@ -1,21 +1,5 @@
-!                   ************************
-                    PROGRAM IDENTIFY_LIQ_BND
-!                   ************************
-!
-!
-!***********************************************************************
-! IDENTIFY_LIQ_BND
-!***********************************************************************
-!
-!brief    Returns the liquid boundary informations
-!
-!history  Y. AUDOUIN (EDF)
-!+        01/2018
-!+        V8P0
-!+        FIRST  VERSION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Returns the liquid boundary informations
+      PROGRAM IDENTIFY_LIQ_BND
 !
       USE DECLARATIONS_PARTEL
       USE MOD_NUMBERING_OPEN_BOUNDARIES

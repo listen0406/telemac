@@ -1,40 +1,20 @@
-!                       *****************
-                        SUBROUTINE INISTB
-!                       *****************
-!
+!> @brief Count the actual number of nodes and elemnts of a
+!!        SUPERTAB universal file
+!!
+!! @param[in,out] NPOIN1 Actual number of nodes in the mesh
+!!                       (npoin is the max node index because supertab
+!!                       keeps holes in its node numbering
+!! @param[in,out] TYPELE Element types
+!! @param[in]     MAILLE
+!! @param[in,out] PRECIS
+!! @param[in]     NGEO   Index refering to the mesh generator file
+!! @param[in]     NSEC2  Index refering to the area including elements
+!! @param[in]     NSEC11 Index refering to the area including the nodes
+!!                       (simple precision)
+!! @param[in]     NSEC12 Index refering to the area including the nodes
+!!                       (double precision)
+      SUBROUTINE INISTB
      &(NPOIN1,TYPELE,MAILLE,PRECIS,NGEO,NSEC2,NSEC11,NSEC12)
-!
-!***********************************************************************
-!   STBTEL V5P1
-!***********************************************************************
-!
-!brief    Count the actual number of nodes and elemnts of a
-!+           SUPERTAB universal file
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NPOIN1      |<--| Actual number of nodes in the mesh
-!|             |   | (npoin is the max node index because supertab
-!|             |   |  keeps holes in its node numbering
-!| TYPELE      |-->| Element types
-!| MESH        |<--| Mesh
-!| NDP         |-->| Number of nodes per element
-!| NPOIN       |<--| Total number of nodes in the mesh
-!| NELEM       |<--| Total number of element in the mesh
-!| NPMAX       |-->| Actual size of the node-based x and y arrays
-!|             |   | (npmax = npoin + 0.1*nelem)
-!| NELMAX      |-->| Actual size of the element6based arrays
-!|             |   | (nelmax = nelem + 0.2*nelem)
-!| NRES        |-->| Index refering to the serafin file
-!| NGEO        |-->| Index refering to the mesh generator file
-!| NLIM        |-->| Index refering to the dynam file
-!| NFO1        |-->| Index refering to the triangle trigrid file
-!| NSEC11      |-->| Index refering to the area including the nodes
-!|             |   |  (simple precision)
-!| NSEC12      |-->| Index refering to the area including the nodes
-!|             |   |  (double precision)
-!| NSEC2       |-->| Index refering to the area including elements
-!| NSEC3       |-->| Index refering to the area including the title
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN

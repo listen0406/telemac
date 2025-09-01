@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+Documentation: convert all Fortran comments for subroutines, functions,
+modules and programs to genuine Doxygen comments.
+
 TELEMAC-3D/GAIA: fix segmentation fault when setting 
 VERTICAL PROFILES OF SUSPENDED SEDIMENTS to 2 or 4
 

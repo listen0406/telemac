@@ -1,42 +1,15 @@
-!                   **********************
-                    SUBROUTINE READ_SUBMIT
-!                   **********************
-!
+!> @brief READS THE FILES CHARACTERISTICS DECLARED IN THE STEERING FILE
+!!        AND STORES THEM IN BIEF_FILE STRUCTURE CALLED FILES
+!!
+!! @note THE STEERING AND DICTIONNARY FILES ARE OPENED AND
+!!       CLOSED IN LECDON.
+!!
+!! @param[in,out] FILES  FILES STRUCTURES
+!! @param[in]     NFILES NUMBER OF FILES IN ARRAY FILES
+!! @param[in]     SUBMIT CHARACTER STRINGS STEMMING FROM DICTIONARY
+!! @param[in]     NMOT   SECOND DIMENSION OF SUBMIT AND MOTCAR
+      SUBROUTINE READ_SUBMIT
      &(FILES,NFILES,SUBMIT,NMOT)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    READS THE FILES CHARACTERISTICS DECLARED IN THE STEERING FILE
-!         AND STORES THEM IN BIEF_FILE STRUCTURE CALLED FILES
-!
-!note     THE STEERING AND DICTIONNARY FILES ARE OPENED AND
-!+         CLOSED IN LECDON.
-!
-!history  J-M HERVOUET (LNHE)
-!+        27/03/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILES          |<--| FILES STRUCTURES
-!| NFILES         |-->| NUMBER OF FILES IN ARRAY FILES
-!| NMOT           |-->| SECOND DIMENSION OF SUBMIT AND MOTCAR
-!| SUBMIT         |-->| CHARACTER STRINGS STEMMING FROM DICTIONARY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_READ_SUBMIT => READ_SUBMIT
       USE DECLARATIONS_TELEMAC

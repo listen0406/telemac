@@ -1,62 +1,33 @@
-!                   *****************
-                    SUBROUTINE PREPRO
-!                   *****************
-!
+!> @brief PREPARES ADVECTION.
+!!        COMPUTES THE ADVECTION FIELD; TRACES BACK THE
+!!        CHARACTERISTICS.
+!!
+!! @param[in,out] CX     ADVECTION FIELD ALONG X(OR PHI)
+!! @param[in,out] CY     ADVECTION FIELD ALONG Y(OR LAMBDA)
+!! @param[in]     IKLE2  TRANSITION BETWEEN LOCAL AND GLOBAL NUMBERING
+!!                       OF THE 2D MESH
+!! @param[in,out] IFABOR ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!!                       IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID,
+!!                       SOLID OR PERIODIC BOUNDARY
+!! @param[in,out] ELT    NUMBERS OF THE ELEMENTS 2D OF THE
+!!                       POINTS TO BE ADVECTED
+!! @param[in,out] ETA    NUMBERS OF THE LAYERS OF THE
+!!                       POINTS TO BE ADVECTED
+!! @param[in,out] FRE    NUMBER OF THE FREQUENCIES OF THE
+!!                       POINTS TO BE ADVECTED
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     CG     DISCRETIZED GROUP VELOCITY
+!! @param[in,out] ITR01  WORK TABLE
+!! @param[in]     NPOIN3 NPOIN2*NDIRE
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     NELEM2 NUMBER OF ELEMENTS IN 2D MESH
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in,out] NF     NUMBER OF FREQUENCIES
+!! @param[in]     COURAN LOGICAL INDICATING IF THERE IS A CURRENT
+      SUBROUTINE PREPRO
      &( CX    , CY    , IKLE2 , IFABOR, ELT   , ETA   , FRE   ,
      &  XK    , CG    , ITR01 , NPOIN3, NPOIN2, NELEM2, NDIRE ,
      &  NF    , COURAN)
-!
-!***********************************************************************
-! TOMAWAC   V6P3                                   25/06/2012
-!***********************************************************************
-!
-!brief    PREPARES ADVECTION.
-!+
-!+            COMPUTES THE ADVECTION FIELD; TRACES BACK THE
-!+                CHARACTERISTICS.
-!
-!history  F. MARCOS (LNH)
-!+        04/12/95
-!+        V1P0
-!+
-!history  G.MATTAROLO (EDF - LNHE)
-!+        23/06/2012
-!+        V6P2
-!+   Modifications : possibility of taking into account diffraction
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CG             |-->| DISCRETIZED GROUP VELOCITY
-!| COURAN         |-->| LOGICAL INDICATING IF THERE IS A CURRENT
-!| CX             |<->| ADVECTION FIELD ALONG X(OR PHI)
-!| CY             |<->| ADVECTION FIELD ALONG Y(OR LAMBDA)
-!| ELT            |<->| NUMBERS OF THE ELEMENTS 2D OF THE
-!|                |   | POINTS TO BE ADVECTED
-!| ETA            |<->| NUMBERS OF THE LAYERS OF THE
-!|                |   | POINTS TO BE ADVECTED
-!| FRE            |<->| NUMBER OF THE FREQUENCIES OF THE
-!|                |   | POINTS TO BE ADVECTED
-!| IFABOR         |-->| ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!|                |   | IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID,
-!|                |   | SOLID OR PERIODIC BOUNDARY
-!| IKLE2          |-->| TRANSITION BETWEEN LOCAL AND GLOBAL NUMBERING
-!|                |   | OF THE 2D MESH
-!| ISUB           |<->| ARRIVAL SUB-DOMAIN OF CHARACTERISTICS
-!| ITR01          |<->| WORK TABLE
-!| MESH           |-->| 2D MESH
-!| MESH3D         |-->| 3D MESH
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D MESH
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NPOIN3         |-->| NPOIN2*NDIRE
-!| SHF            |<->| BARYCENTRIC COORDINATES ALONG F OF THE
-!|                |   | NODES IN THEIR ASSOCIATED FREQUENCIES "FRE"
-!| SHP            |<->| BARYCENTRIC COORDINATES OF THE NODES IN
-!|                |   | THEIR ASSOCIATED 2D ELEMENT "ELT"
-!| SHZ            |<->| BARYCENTRIC COORDINATES ALONG TETA OF THE
-!|                |   | NODES IN THEIR ASSOCIATED LAYER "ETA"
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TOMAWAC, EX_PREPRO => PREPRO

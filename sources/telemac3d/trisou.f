@@ -1,7 +1,70 @@
-!                   *****************
-                    SUBROUTINE TRISOU
-!                   *****************
-!
+!> @brief SOURCE TERMS FOR U & V MOMENTUM EQUATIONS.
+!!
+!! @param[in,out] CV1       SOURCE TERMS ON U
+!! @param[in,out] CV2       SOURCE TERMS ON V
+!! @param[in,out] SCV1      ASSOCIATED STRUCTURES
+!! @param[in,out] SCV2      ASSOCIATED STRUCTURES
+!! @param[in]     UN3       COMPONENTS OF VELOCITY AT PREVIOUS TIME STEP N
+!! @param[in]     VN3       COMPONENTS OF VELOCITY AT PREVIOUS TIME STEP N
+!! @param[in]     X         3D MESH COORDINATES
+!! @param[in]     Y         3D MESH COORDINATES
+!! @param[in]     Z         3D MESH COORDINATES
+!! @param[in,out] ZS        COTE PAR RAPPORT A LA SURFACE
+!! @param[in,out] DELTAR    (RHO-RHO0)/RHO0
+!! @param[in,out] MESH3     3D MESH
+!! @param[in]     FCOR      CORIOLIS COEFFICIENT
+!! @param[in]     CORIOL    LOGICAL IF CORIOLIS FORCE OR NOT
+!! @param[in]     NTRAC     NUMBER OF ACTIVE TRACERS
+!! @param[in]     AT        TIME OF TIME STEP
+!! @param[in]     SURFAC    AREA OF TRIANGLES
+!! @param[in,out] T1        WORK ARRAY BY POINTS
+!! @param[in,out] ST1       ASSOCIATED STRUCTURE
+!! @param[in,out] W1        WORK ARRY BY 3D ELEMENTS
+!! @param[in,out] W2        WORK ARRY BY 3D ELEMENTS
+!! @param[in,out] W3        WORK ARRY BY 3D ELEMENTS
+!! @param[in]     GRAV      GRAVITY ACCELERATION
+!! @param[in]     NPOIN3    NUMBER OF POINTS IN 3D
+!! @param[in]     NELEM3    NUMBER OF ELEMENTS IN 3D
+!! @param[in]     NPOIN2    NUMBER OF POINTS IN 2D
+!! @param[in]     NELEM2    NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NPLAN     NUMBER OF HORIZONTAL PLANES
+!! @param[in]     NETAGE    NUMBER OF PLANES - 1
+!! @param[in]     IKLE3
+!! @param[in]     LV        VECTOR LENGTH FOR VECTORISATION
+!! @param[in]     MSK       IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL    MASKING OF ELEMENTS
+!!                          =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     INCHYD    IF YES, HYDROSTATIC INCONSISTENCY FILTER
+!! @param[in,out] SVOLU     ASSOCIATED STRUCTURE: NOT USED
+!! @param[in,out] SVIDE     VOID VECTOR STRUCTURE
+!! @param[in]     IELM3     CORRESPONDENCE BETWEEN LOCAL AND 3D GLOBAL
+!!                          NUMBER
+!! @param[in]     SMASKEL   ASSOCIATED STRUCTURES
+!! @param[in]     NREJEU    NUMBER OF VELOCITY INFORMATION FOR SOURCE
+!! @param[in]     ISCE      NODE ADRESSES IN 2D MESH FOR SOURCES
+!! @param[in]     KSCE      NUMBER OF PLANE FOR SOURCES
+!! @param[in]     QSCE      WATER DISCHARGE OF SOURCES
+!! @param[in]     USCE      VELOCITIES OF THE SOURCES ALONG X
+!! @param[in]     VSCE      VELOCITIES OF THE SOURCES ALONG Y
+!! @param[in,out] GRADZSX   FREE SURFACE GRADIENT
+!! @param[in,out] GRADZSY   FREE SURFACE GRADIENT
+!! @param[in,out] MESH2D    2D MESH
+!! @param[in,out] ST2       ASSOCIATED STRUCTURE
+!! @param[in,out] T2        WORK ARRAY
+!! @param[in,out] ST3       ASSOCIATED STRUCTURE
+!! @param[in,out] T3        WORK ARRAY
+!! @param[in]     LONGIT    LONGITUDE OF THE ORIGIN POINT: NOT USED
+!! @param[in,out] YASEM3D   IF TRUE, RIGHT HAND SIDE HAS BEEN PARTLY
+!!                          COMPUTED BEFORE CALLING DIFF3D
+!! @param[in]     SCHCVI    ADVECTION SCHEME ON VELOCITY
+!! @param[in]     DENLAW    CHOICE OF DENSITY LAW (SEE ABOVE)
+!! @param[in,out] FXH       WAVE STRESSES FROM ARTEMIS OR TOMAWAC
+!! @param[in,out] FYH       WAVE STRESSES FROM ARTEMIS OR TOMAWAC
+!! @param[in]     COUROU    LOGICAL FOR WAVE DRIVEN CURRENTS
+!! @param[in]     NPTH      RECORD NUMBER IN THE WAVE DRIVEN CURRENTS FILE
+!! @param[in]     T3D_FILES DATA STRUCTURE WITH DATA ON FILES
+!! @param[in]     T3DBI1    BINARY DATA FILE 1
+      SUBROUTINE TRISOU
      & (CV1, CV2, SCV1, SCV2, UN3, VN3, X, Y, Z, ZS,
      &  DELTAR,MESH3,FCOR,CORIOL,NTRAC,AT,SURFAC,
      &  T1,ST1, W1, W2, W3, GRAV, NPOIN3, NELEM3, NPOIN2,
@@ -10,131 +73,6 @@
      &  GRADZSX,GRADZSY,MESH2D, ST2,T2,ST3,T3,
      &  LONGIT, YASEM3D,SCHCVI,DENLAW,FXH,FYH,
      &  COUROU,NPTH,T3D_FILES,T3DBI1)
-!
-!***********************************************************************
-! TELEMAC3D   V6P3                                 21/08/2010
-!***********************************************************************
-!
-!brief    SOURCE TERMS FOR U & V MOMENTUM EQUATIONS.
-!
-!history  CGD/SOGREAH
-!+
-!+
-!+   CORIOLIS FORCE ADDED
-!
-!history  AG (LNHE)
-!+
-!+
-!+   BUOYANCY TERMS COMPUTED IN PHYSICAL SPACE
-!
-!history  JMH
-!+        19/12/2008
-!+
-!+   WAVE DRIVEN CURRENTS ADDED. SEE IF(COUROU)
-!
-!history  J-M HERVOUET (LNHE)
-!+        29/06/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  R. KOPMANN (EDF R&D, LNHE)
-!+        16/04/2013
-!+        V6P3
-!+   Adding the file format in calls to FIND_IN_SEL.
-!
-!history  J-M HERVOUET (LNHE)
-!+        14/06/2013
-!+        V6P3
-!+   In last loop on sources a test IF(ISCE(I).GT.0) THEN has been added
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        30/07/2015
-!+        V7P1
-!+   A division by SVOLU was done in case of sources, it had to be the
-!+   assembled volumes in parallel.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME OF TIME STEP
-!| CORIOL         |-->| LOGICAL IF CORIOLIS FORCE OR NOT
-!| COUROU         |-->| LOGICAL FOR WAVE DRIVEN CURRENTS
-!| CV1            |<->| SOURCE TERMS ON U
-!| CV2            |<->| SOURCE TERMS ON V
-!| DELTAR         |<->| (RHO-RHO0)/RHO0
-!| DENLAW         |-->| CHOICE OF DENSITY LAW (SEE ABOVE)
-!| FCOR           |-->| CORIOLIS COEFFICIENT
-!| FXH            |<->| WAVE STRESSES FROM ARTEMIS OR TOMAWAC
-!| FYH            |<->| WAVE STRESSES FROM ARTEMIS OR TOMAWAC
-!| GRADZSX        |<->| FREE SURFACE GRADIENT
-!| GRADZSY        |<->| FREE SURFACE GRADIENT
-!| GRAV           |-->| GRAVITY ACCELERATION
-!| IELM3          |-->| CORRESPONDENCE BETWEEN LOCAL AND 3D GLOBAL
-!|                |---| NUMBER
-!| INCHYD         |-->| IF YES, HYDROSTATIC INCONSISTENCY FILTER
-!| ISCE           |-->| NODE ADRESSES IN 2D MESH FOR SOURCES
-!| KSCE           |-->| NUMBER OF PLANE FOR SOURCES
-!| LONGIT         |-->| LONGITUDE OF THE ORIGIN POINT: NOT USED
-!| LV             |-->| VECTOR LENGTH FOR VECTORISATION
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH2D         |<->| 2D MESH
-!| MESH3          |---| 3D MESH
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
-!| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
-!| NETAGE         |-->| NUMBER OF PLANES - 1
-!| NPTH           |-->| RECORD NUMBER IN THE WAVE DRIVEN CURRENTS FILE
-!| NPLAN          |-->| NUMBER OF HORIZONTAL PLANES
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPOIN3         |-->| NUMBER OF POINTS IN 3D
-!| NREJEU         |---| NUMBER OF VELOCITY INFORMATION FOR SOURCE
-!| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
-!| QSCE           |---| WATER DISCHARGE OF SOURCES
-!| SCHCVI         |-->| ADVECTION SCHEME ON VELOCITY
-!| SCV1           |<->| ASSOCIATED STRUCTURES
-!| SCV2           |<->| ASSOCIATED STRUCTURES
-!| SMASKEL        |-->| ASSOCIATED STRUCTURES
-!| ST1            |<->| ASSOCIATED STRUCTURE
-!| ST2            |<->| ASSOCIATED STRUCTURE
-!| ST3            |<->| ASSOCIATED STRUCTURE
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| SVIDE          |<->| VOID VECTOR STRUCTURE
-!| SVOLU          |<->| ASSOCIATED STRUCTURE: NOT USED
-!| T1             |<->| WORK ARRAY BY POINTS
-!| T2             |<->| WORK ARRAY
-!| T3             |<->| WORK ARRAY
-!| T3D_FILES      |-->| DATA STRUCTURE WITH DATA ON FILES
-!| T3DBI1         |-->| BINARY DATA FILE 1
-!| UN3            |-->| COMPONENTS OF VELOCITY AT PREVIOUS TIME STEP N
-!| USCE           |-->| VELOCITIES OF THE SOURCES ALONG X
-!| VN3            |-->| COMPONENTS OF VELOCITY AT PREVIOUS TIME STEP N
-!| VSCE           |-->|VELOCITIES OF THE SOURCES ALONG Y
-!| W1             |<->| WORK ARRY BY 3D ELEMENTS
-!| W2             |<->| WORK ARRY BY 3D ELEMENTS
-!| W3             |<->| WORK ARRY BY 3D ELEMENTS
-!| X              |-->| 3D MESH COORDINATES
-!| Y              |-->| 3D MESH COORDINATES
-!| YASEM3D        |<->| IF TRUE, RIGHT HAND SIDE HAS BEEN PARTLY
-!|                |   | COMPUTED BEFORE CALLING DIFF3D
-!| Z              |-->| 3D MESH COORDINATES
-!| ZS             |<->| COTE PAR RAPPORT A LA SURFACE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

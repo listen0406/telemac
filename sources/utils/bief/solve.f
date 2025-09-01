@@ -1,144 +1,79 @@
-!                   ****************
-                    SUBROUTINE SOLVE
-!                   ****************
-!
+!> @brief SOLVES A LINEAR SYSTEM OF THE FORM A X = B
+!!        USING ITERATIVE METHODS
+!!        WITH POSSIBLE PRECONDITIONING.
+!!
+!! @verbatim
+!!                        CHOICE OF THE METHOD
+!!      VALUE          I       MEANING         I
+!!                     I                       I
+!!        1            I   CONJUGATE GRADIENT  I
+!!                     I                       I
+!!        2            I   CONJUGATE RESIDUAL  I
+!!                     I                       I
+!!        3            I   CONJUGATE GRADIENT  I
+!!                     I  ON A NORMAL EQUATION I
+!!                     I                       I
+!!        4            I     MINIMUM ERROR     I
+!!                     I                       I
+!!        5            I        SQUARED        I
+!!                     I   CONJUGATE GRADIENT  I
+!!                     I                       I
+!!        6            I        SQUARED        I
+!!                     I   CONJUGATE GRADIENT  I
+!!                     I        (CGSTAB)       I
+!!                     I                       I
+!!        7            I       GMRES           I
+!!                     I                       I
+!!        8            I     DIRECT : YSMP     I
+!!                     I                       I
+!!        9            I     DIRECT : MUMPS    I
+!!                     I                       I
+!! @endverbatim
+!!
+!! @warning FOR SOME PRECONDITIONING ALGORITHMS, MATRIX A
+!!          CAN BE MODIFIED
+!!
+!! @verbatim
+!!                        PRECONDITIONING
+!!     NOTES     : SOME PRECONDITIONING ALGORITHMS CAN BE ADDED
+!!                 (DIAGONAL 2, 3 OR 5 WITH THE OTHERS).
+!!                 THAT'S WHY PRIME NUMBERS WERE USED TO CHARACTERISE
+!!                 THE PRECONDITIONING ALGORITHMS.
+!!                 SHOULD THE USER WANT TO CUMULATE THE EFFECTS, HE/SHE
+!!                 SHOULD GIVE THE PRODUCT OF THE CORRESPONDING PRIMES
+!!        VALUE        I                  MEANING
+!!        0 OR 1       I  NO PRECONDITIONING
+!!                     I
+!!        2            I  DIAGONAL PRECONDITIONING WITH THE MATRIX
+!!                     I  DIAGONAL
+!!                     I
+!!        3            I  BLOCK DIAGONAL PRECONDITIONING
+!!                     I
+!!        5            I  DIAGONAL PRECONDITIONING WITH THE ABSOLUTE
+!!                     I  VALUE OF THE MATRIX DIAGONAL
+!!                     I
+!!        7            I  CROUT'S PRECONDITIONING BY ELEMENT
+!!                     I
+!!       11            I  GAUSS-SEIDEL'S PRECONDITIONING BY ELEMENT
+!!                     I
+!!       13            I  PRECONDITIONING MATRIX SUPPLIED BY THE USER
+!!                     I
+!! @endverbatim
+!!
+!! @param[in,out] X      INITIAL VALUE, THEN SOLUTION
+!! @param[in,out] A      MATRIX OF THE SYSTEM (OR BLOCK OF MATRICES)
+!! @param[in,out] B      RIGHT-HAND SIDE OF THE SYSTEM
+!! @param[in,out] TB     BLOCK OF VECTORS WITh AT LEAST
+!!                       MAX(7,2+2*CFG%KRYLOV)*S VECTORS, S IS 1
+!!                       IF A IS A MATRIX, 2 IF A BLOCK OF 4 MATRICES
+!!                       AND 3 IF A BLOCK OF 9.
+!! @param[in,out] CFG    STRUCTURE OF SOLVER CONFIGURATION
+!!                       CFG%KRYLOV IS USED ONLY IF CFG%SLV = 7 (GMRES)
+!! @param[in]     INFOGR IF YES, PRINT A LOG
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in,out] AUX    MATRIX FOR PRECONDITIONING
+      SUBROUTINE SOLVE
      &(X, A,B,TB,CFG,INFOGR,MESH,AUX)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    SOLVES A LINEAR SYSTEM OF THE FORM A X = B
-!+
-!+            USING ITERATIVE METHODS
-!+                WITH POSSIBLE PRECONDITIONING.
-!code
-!+-----------------------------------------------------------------------
-!+                        CHOICE OF THE METHOD
-!+-----------------------------------------------------------------------
-!+      VALUE          I       MEANING         I
-!+-----------------------------------------------------------------------
-!+                     I                       I
-!+        1            I   CONJUGATE GRADIENT  I
-!+                     I                       I
-!+        2            I   CONJUGATE RESIDUAL  I
-!+                     I                       I
-!+        3            I   CONJUGATE GRADIENT  I
-!+                     I  ON A NORMAL EQUATION I
-!+                     I                       I
-!+        4            I     MINIMUM ERROR     I
-!+                     I                       I
-!+        5            I        SQUARED        I
-!+                     I   CONJUGATE GRADIENT  I
-!+                     I                       I
-!+        6            I        SQUARED        I
-!+                     I   CONJUGATE GRADIENT  I
-!+                     I        (CGSTAB)       I
-!+                     I                       I
-!+        7            I       GMRES           I
-!+                     I                       I
-!+        8            I     DIRECT : YSMP     I
-!+                     I                       I
-!+        9            I     DIRECT : MUMPS    I
-!+                     I                       I
-!+-----------------------------------------------------------------------
-!
-!warning  FOR SOME PRECONDITIONING ALGORITHMS, MATRIX A
-!+            CAN BE MODIFIED
-!code
-!+                        PRECONDITIONING
-!+
-!+     NOTES     : SOME PRECONDITIONING ALGORITHMS CAN BE ADDED
-!+                 (DIAGONAL 2, 3 OR 5 WITH THE OTHERS).
-!+                 THAT'S WHY PRIME NUMBERS WERE USED TO CHARACTERISE
-!+                 THE PRECONDITIONING ALGORITHMS.
-!+                 SHOULD THE USER WANT TO CUMULATE THE EFFECTS, HE/SHE
-!+                 SHOULD GIVE THE PRODUCT OF THE CORRESPONDING PRIMES
-!+
-!+-----------------------------------------------------------------------
-!+        VALUE        I                  MEANING
-!+-----------------------------------------------------------------------
-!+        0 OR 1       I  NO PRECONDITIONING
-!+                     I
-!+        2            I  DIAGONAL PRECONDITIONING WITH THE MATRIX
-!+                     I  DIAGONAL
-!+                     I
-!+        3            I  BLOCK DIAGONAL PRECONDITIONING
-!+                     I
-!+        5            I  DIAGONAL PRECONDITIONING WITH THE ABSOLUTE
-!+                     I  VALUE OF THE MATRIX DIAGONAL
-!+                     I
-!+        7            I  CROUT'S PRECONDITIONING BY ELEMENT
-!+                     I
-!+       11            I  GAUSS-SEIDEL'S PRECONDITIONING BY ELEMENT
-!+                     I
-!+       13            I  PRECONDITIONING MATRIX SUPPLIED BY THE USER
-!+                     I
-!+-----------------------------------------------------------------------
-!
-!history  J-M HERVOUET (LNHE)
-!+        18/02/08
-!+        V5P9
-!+
-!
-!history  C. DENIS (SINETICS)
-!+        19/03/10
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        07/12/2011
-!+        V6P2
-!+   Call to preverseg and preverebe modified.
-!+
-!
-!history  J.PARISI (HRW)
-!+        9/08/2012
-!+        V6P2
-!+   Call to SD_SOLVE_4 modified.
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+        COMPENSATED INTERFACE NODE ASSEMBLY (MODASS=3)
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        23/02/2015
-!+        V7P1
-!+   Arguments added to PRE4_MUMPS, to correct a bug when it calls
-!+   SD_FABSG4.
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| MATRIX OF THE SYSTEM (OR BLOCK OF MATRICES)
-!| AUX            |-->| MATRIX FOR PRECONDITIONING.
-!| B              |-->| RIGHT-HAND SIDE OF THE SYSTEM
-!| CFG            |-->| STRUCTURE OF SOLVER CONFIGURATION
-!|                |   | CFG%KRYLOV IS USED ONLY IF CFG%SLV = 7 (GMRES)
-!| INFOGR         |-->| IF YES, PRINT A LOG.
-!| MESH           |-->| MESH STRUCTURE.
-!| TB             |-->| BLOCK OF VECTORS WITh AT LEAST
-!|                |   | MAX(7,2+2*CFG%KRYLOV)*S VECTORS, S IS 1
-!|                |   | IF A IS A MATRIX, 2 IF A BLOCK OF 4 MATRICES
-!|                |   | AND 3 IF A BLOCK OF 9.
-!| X              |<->| INITIAL VALUE, THEN SOLUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_SOLVE => SOLVE
       USE DECLARATIONS_TELEMAC, ONLY : MODASS

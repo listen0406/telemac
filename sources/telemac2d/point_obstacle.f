@@ -1,41 +1,14 @@
-!                 *************************
-                  SUBROUTINE POINT_OBSTACLE
-!                 *************************
-!
+!> @brief Allocate all there is to do with obstacles, whether
+!!        defined as masked, porous or open areas through which
+!!        fluxes are computed or controlled.
+!!
+!! @param[in]     FILOBS FILE OF SETTINGS FOR THE OBSTACLES
+!! @param[in]     FILOGE FILE OF GEOMETRIES FOR THE OBSTACLES
+!! @param[in]     FILOTS TEMPORAL CONTROL FILE FOR THE OBSTACLES
+!! @param[in]     FILOHY FILE OF VARIABLE SETTINGS FOR THE OBSTACLES
+!! @param[in]     MESH   REFERENCE TO THE 2D MESH
+      SUBROUTINE POINT_OBSTACLE
      &( FILOBS,FILOGE,FILOTS,FILOHY,MESH )
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Allocate all there is to do with obstacles, whether
-!+        defined as masked, porous or open areas through which
-!+        fluxes are computed or controlled.
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        21/08/2021
-!+        V8P3
-!+        Initial implementation as part of OBS_CONDIN.
-!
-!history  S.E.BOURBAN (EDF R&D), M.S.TURNBULL (HRW)
-!+        11/11/2023
-!+        V8P3
-!+        Extraction of the first part of the original CONDIM subrtouine
-!+        into POINT_OBSTACLE, so to be consistent with allocation of
-!+        sources/sinks in 3D, now called from POINT_TELEMACxD
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        13/07/2024
-!+        V9P1
-!+        Extending the use of obstacles from 2D to 3D.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILOBS     |-->| FILE OF SETTINGS FOR THE OBSTACLES
-!| FILOGE     |-->| FILE OF GEOMETRIES FOR THE OBSTACLES
-!| FILOTS     |-->| TEMPORAL CONTROL FILE FOR THE OBSTACLES
-!| FILOHY     |-->| FILE OF VARIABLE SETTINGS FOR THE OBSTACLES
-!| MESH       |-->| REFERENCE TO THE 2D MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF, ONLY: BIEF_FILE, BIEF_MESH
       USE OBSTACLES

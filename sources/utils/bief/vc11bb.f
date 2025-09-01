@@ -1,77 +1,46 @@
-!                   *****************
-                    SUBROUTINE VC11BB
-!                   *****************
-!
+!> @brief COMPUTES THE FOLLOWING TERMS:
+!!
+!! @verbatim
+!!   (EXAMPLE OF THE X COMPONENT, WHICH CORRESPONDS TO ICOORD=1)
+!!                       /            DF
+!!    VEC(I)  =  XMUL   /  ( G  P  *( --  )) D(OMEGA)
+!!                     /OMEGA    I    DX
+!!    P   IS A QUASI-BUBBLE BASE
+!!     I
+!!    F IS A VECTOR OF TYPE P1 OR OTHER
+!!    G IS A VECTOR OF TYPE P1 OR OTHER
+!! @endverbatim
+!!
+!! @note IF F IS OF TYPE P0, THE RESULT IS 0.
+!!       HERE, IF F IS P0, IT REALLY MEANS THAT F IS P1,
+!!       BUT GIVEN BY ELEMENTS.
+!!       THE SIZE OF F SHOULD THEN BE : F(NELMAX,3).
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @warning THE RESULT IS IN W IN NOT ASSEMBLED FORM
+!!
+!! @param[in]     XMUL   MULTIPLICATION COEFFICIENT
+!! @param[in]     SF     BIEF_OBJ STRUCTURE OF F
+!! @param[in]     SG     BIEF_OBJ STRUCTURE OF G
+!! @param[in]     F      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     G      FUNCTION USED IN THE VECTOR FORMULA
+!! @param[in]     XEL    ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     YEL    ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     IKLE1  FIRST POINT OF TRIANGLES
+!! @param[in]     IKLE2  SECOND POINT OF TRIANGLES
+!! @param[in]     IKLE3  THIRD POINT OF TRIANGLES
+!! @param[in]     IKLE4  QUASI-BUBBLE POINT OF TRIANGLES
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W3     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W4     RESULT IN NON ASSEMBLED FORM
+!! @param[in]     ICOORD 1: DERIVATIVE ALONG X, 2: ALONG Y
+      SUBROUTINE VC11BB
      &( XMUL,SF,SG,F,G,XEL,YEL,
      &  IKLE1,IKLE2,IKLE3,IKLE4,NELEM,NELMAX,W1,W2,W3,W4 , ICOORD )
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE FOLLOWING TERMS:
-!code
-!+   (EXAMPLE OF THE X COMPONENT, WHICH CORRESPONDS TO ICOORD=1)
-!+
-!+                       /            DF
-!+    VEC(I)  =  XMUL   /  ( G  P  *( --  )) D(OMEGA)
-!+                     /OMEGA    I    DX
-!+
-!+
-!+    P   IS A QUASI-BUBBLE BASE
-!+     I
-!+
-!+    F IS A VECTOR OF TYPE P1 OR OTHER
-!+    G IS A VECTOR OF TYPE P1 OR OTHER
-!
-!note     IMPORTANT : IF F IS OF TYPE P0, THE RESULT IS 0.
-!+
-!+               HERE, IF F IS P0, IT REALLY MEANS THAT F IS P1,
-!+                     BUT GIVEN BY ELEMENTS.
-!+
-!+               THE SIZE OF F SHOULD THEN BE : F(NELMAX,3).
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!warning  THE RESULT IS IN W IN NOT ASSEMBLED FORM
-!
-!history  J-M HERVOUET (LNH)    ; F LEPEINTRE (LNH)
-!+        09/12/94
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| G              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| ICOORD         |-->| 1: DERIVATIVE ALONG X, 2: ALONG Y
-!| IKLE1          |-->| FIRST POINT OF TRIANGLES
-!| IKLE2          |-->| SECOND POINT OF TRIANGLES
-!| IKLE3          |-->| THIRD POINT OF TRIANGLES
-!| IKLE4          |-->| QUASI-BUBBLE POINT OF TRIANGLES
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
-!| SG             |-->| BIEF_OBJ STRUCTURE OF G
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| W1             |<--| RESULT IN NON ASSEMBLED FORM
-!| W2             |<--| RESULT IN NON ASSEMBLED FORM
-!| W3             |<--| RESULT IN NON ASSEMBLED FORM
-!| W4             |<--| RESULT IN NON ASSEMBLED FORM
-!| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VC11BB => VC11BB
 !

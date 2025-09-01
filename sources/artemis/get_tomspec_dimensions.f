@@ -1,31 +1,11 @@
-!                   *********************************
-                    SUBROUTINE GET_TOMSPEC_DIMENSIONS
-!                   *********************************
-!
+!> @brief READS OR COMPUTES THE VALUES OF NSPEC1, NDIR1, NF1
+!!        IN TOMAWAC ENERGY SPECTRA.
+!!
+!! @param[out]    NSPEC1 NUMBER OF TOMAWAC SPECTRA IN FILE
+!! @param[out]    NDIR1  NUMBER OF DISCRETE DIRECTIONS
+!! @param[out]    NF1    NUMBER OF DISCRETE FREQUENCIES
+      SUBROUTINE GET_TOMSPEC_DIMENSIONS
      &(NSPEC1,NDIR1,NF1)
-!
-!***********************************************************************
-! ARTEMIS   V7P2                                     Feb 2017
-!***********************************************************************
-!
-!brief    READS OR COMPUTES THE VALUES OF NSPEC1, NDIR1, NF1
-!+        IN TOMAWAC ENERGY SPECTRA.
-!
-!history  N.DURAND (HRW)
-!+        June 2014
-!+        V7P0
-!+
-!
-!history  N.DURAND (HRW)
-!+        Feb 2017
-!+        V7P2
-!+   Revisited to use the hermes module
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NSPEC1         |<--| NUMBER OF TOMAWAC SPECTRA IN FILE
-!| NDIR1          |<--| NUMBER OF DISCRETE DIRECTIONS
-!| NF1            |<--| NUMBER OF DISCRETE FREQUENCIES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
       USE DECLARATIONS_ARTEMIS

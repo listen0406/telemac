@@ -1,28 +1,19 @@
-!                       ****************
-                        SUBROUTINE RENUM
-!                       ****************
-!
+!> @brief Splitting over-constrained triangles in 3 trinagles
+!!        adding a node at its barycentre location
+!!
+!! @param[in,out] X      Abscissae of the mesh points
+!! @param[in,out] Y      Ordinates of the mesh points
+!! @param[in,out] W      Working array
+!! @param[in,out] IKLE   Connectivity
+!! @param[in,out] NBOR   Numbering of the boundary nodes
+!! @param[in,out] TRAV1  Working array
+!! @param[in,out] TRAV2  Working array
+!! @param[in,out] TAB    Working array
+!! @param[in,out] NCOLOR Array of node colours
+!! @param[in]     COLOR  Whether node colours are stored within the geo
+!! @param[in]     NPTFR  Number of boundary nodes
+      SUBROUTINE RENUM
      &(X,Y,W,IKLE,NBOR,TRAV1,TRAV2,TAB,NCOLOR,COLOR,NPTFR)
-!
-!***********************************************************************
-! STBTEL  V5P2
-!***********************************************************************
-!
-!brief    Splitting over-constrained triangles in 3 trinagles
-!+           adding a node at its barycentre location
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X,Y       |-->| Mesh coordinates
-!| IKLE      |<->| Connectivity
-!| TRAV1,2   |<->| Working arrays
-!| TAB       |<->| Working arrays
-!| NCOLOR    |<--| Array of node colours
-!| COLOR     |<->| Whether node colours are stored within the geo
-!| NPOIN     |<--| Total number of nodes in the mesh
-!| NELEM     |<--| Total number of element in the mesh
-!| NPMAX     |-->| Actual size of the node-based x and y arrays
-!|           |   | (npmax = npoin + 0.2*nelem)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX

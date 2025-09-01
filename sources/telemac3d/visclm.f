@@ -1,101 +1,47 @@
-!                   *****************
-                    SUBROUTINE VISCLM
-!                   *****************
-!
+!> @brief INITIALISES VISCOSITIES.
+!!
+!! @param[in,out] VISCVI  DYNAMIC VISCOSITY COEFFICIENTS FOR VELOCITIES
+!! @param[in,out] VISCTA  DYNAMIC VISCOSITY COEFFICIENTS FOR TRACERS
+!! @param[in,out] RI      RICHARDSON NUMBER
+!! @param[in]     U       HORIZONTAL COMPONENT OF VELOCITY
+!! @param[in]     V       HORIZONTAL COMPONENT OF VELOCITY
+!! @param[in]     DELTAR  (RHO-RHO0)/RHO0
+!! @param[in]     Z       MESH COORDINATES
+!! @param[in]     HN      WATER DEPTH
+!! @param[in,out] TRAV1   WORK ARRAY
+!! @param[in,out] TRAV2   WORK ARRAY
+!! @param[in,out] TRAV3   WORK ARRAY
+!! @param[in,out] TRAV4   WORK ARRAY
+!! @param[in,out] TRAV5   WORK ARRAY
+!! @param[in,out] TRAV7   WORK ARRAY
+!! @param[in]     MESH3D  3D MESH
+!! @param[in]     IELM3   TYPE OF 3D DISCRETISATION
+!! @param[in]     GRAV    GRAVITY ACCELERATION
+!! @param[in]     NPLAN   NUMBER OF PLANES IN THE 3D MESH
+!! @param[in]     NPOIN3  NUMBER OF 3D POINTS
+!! @param[in]     NPOIN2  NUMBER OF 2D POINTS
+!! @param[in]     NTRAC   NUMBER OF ACTIVE TRACERS
+!! @param[in]     MSK     IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL  MASKING OF ELEMENTS
+!!                        =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     MIXING  MIXING LENGTH MODEL
+!! @param[in]     DAMPING NUMBER FOR CHOICE OF DAMPING FUNCION
+!! @param[in]     DNUVIV  COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES
+!! @param[in]     DNUTAV  COEFFICIENT FOR VERTICAL DIFFUSION OF TRACER
+!! @param[in]     KARMAN  KARMAN CONSTANT
+!! @param[in]     PRANDTL PRANDTL NUMBER
+!! @param[in]     KFROT   LAW OF BOTTOM FRICTION
+!! @param[in]     RUGOF   FRICTION COEFFICIENT
+!! @param[in]     ZF      ELEVATION OF BOTTOM
+!! @param[in]     LINLOG  1: LINEAR VERTICAL DERIVATIVES OF VELOCITY
+!!                        2: LOGARITHMIC VERTICAL DERIVATIVES OF VELOCITY
+!! @param[in]     IPBOT   PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
+      SUBROUTINE VISCLM
      &(VISCVI,VISCTA,RI,U,V,DELTAR,Z,HN,TRAV1,TRAV2,TRAV3,
      & TRAV4,TRAV5,TRAV7,MESH3D,IELM3,GRAV,
      & NPLAN,NPOIN3,NPOIN2,NTRAC,MSK,MASKEL,MIXING,
      & DAMPING,DNUVIV,DNUTAV,KARMAN,PRANDTL,KFROT,
      & RUGOF,ZF,LINLOG,IPBOT)
-!
-!***********************************************************************
-! TELEMAC3D   V7P1
-!***********************************************************************
-!
-!brief    INITIALISES VISCOSITIES.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. VILLARET, P. TASSI
-!+        02/02/2011
-!+        V6P1
-!+   Introducing logarithmic derivatives of velocities.
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        01/12/2011
-!+        V6P2
-!+   Treatment of tidal flats in case of logarithmic derivatives.
-!+   LINLOG as a new parameter for vertical velocity derivatives.
-!+   Hardcoded option:
-!+   Option 1 for taking advantage of verticals (previous versions)
-!+   Option 2 for pure finite elements
-!
-!history  C. VILLARET
-!+        15/12/2012
-!+        V6P2
-!+   Treatment of tidal flats in case of logarithmic derivatives
-!+   and Nikuradse: specific treatment for first plane.
-!+
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        25/06/2015
-!+        V7P1
-!+   DNUTAV is now an array.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DAMPING        |-->| NUMBER FOR CHOICE OF DAMPING FUNCION
-!| DELTAR         |-->| (RHO-RHO0)/RHO0
-!| DNUTAV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF TRACER
-!| DNUVIV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES
-!| GRAV           |-->| GRAVITY ACCELERATION
-!| HN             |-->| WATER DEPTH
-!| IELM3          |-->| TYPE OF 3D DISCRETISATION
-!| IPBOT          |-->| PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
-!| KARMAN         |-->| KARMAN CONSTANT
-!| KFROT          |-->| LAW OF BOTTOM FRICTION
-!| LINLOG         |-->| 1: LINEAR VERTICAL DERIVATIVES OF VELOCITY
-!|                |   | 2: LOGARITHMIC VERTICAL DERIVATIVES OF VELOCITY
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH3D         |---| 3D MESH
-!| MIXING         |-->| MIXING LENGTH MODEL
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH
-!| NPOIN2         |-->| NUMBER OF 2D POINTS
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
-!| PRANDTL        |-->| PRANDTL NUMBER
-!| RI             |<->| RICHARDSON NUMBER
-!| RUGOF          |-->| FRICTION COEFFICIENT
-!| TRAV1          |<->| WORK ARRAY
-!| TRAV2          |<->| WORK ARRAY
-!| TRAV3          |<->| WORK ARRAY
-!| TRAV4          |<->| WORK ARRAY
-!| TRAV5          |<->| WORK ARRAY
-!| TRAV7          |<->| WORK ARRAY
-!| U              |-->| HORIZONTAL COMPONENT OF VELOCITY
-!| V              |-->| HORIZONTAL COMPONENT OF VELOCITY
-!| VISCTA         |<->| DYNAMIC VISCOSITY COEFFICIENTS FOR TRACERS
-!| VISCVI         |<->| DYNAMIC VISCOSITY COEFFICIENTS FOR VELOCITIES
-!| Z              |-->| MESH COORDINATES
-!| ZF             |-->| ELEVATION OF BOTTOM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_VISCLM => VISCLM

@@ -1,88 +1,64 @@
-!                   *****************
-                    SUBROUTINE DIRI09
-!                   *****************
-!
+!> @brief TREATS THE DIRICHLET POINTS FOR THE FOLLOWING
+!!        SYSTEM (BLOCK OF 9 MATRICES):
+!!
+!! @verbatim
+!!         (     A11          A12         A13  )  ( X1 )   ( SM1 )
+!!         (                                   )  (    )   (     )
+!!         (    T                              )  (    )   (     )
+!!         (     A21          A22         A23  )  ( X2 ) = ( SM2 )
+!!         (                                   )  (    )   (     )
+!!         (    T            T                 )  (    )   (     )
+!!         (     A31          A32         A33  )  ( X3 )   ( SM3 )
+!! @endverbatim
+!!
+!! @note TRANSPOSING A21 A31 AND A32 MAKES IT POSSIBLE TO USE ONLY
+!!       ONE CALL FOR A12 AND A21, A31 AND A13, A32 AND A23 WHEN
+!!       THE BLOCK IS SYMMETRICAL.
+!!
+!! @param[in,out] X1
+!! @param[in,out] X2
+!! @param[in,out] X3
+!! @param[in,out] A11
+!! @param[in,out] A12    MATRIX IN THE 3x3 LINEAR SYSTEM
+!! @param[in,out] A13    MATRIX IN THE 3x3 LINEAR SYSTEM
+!! @param[in,out] A21    MATRIX IN THE 3x3 LINEAR SYSTEM
+!! @param[in,out] A22    MATRIX IN THE 3x3 LINEAR SYSTEM
+!! @param[in,out] A23    MATRIX IN THE 3x3 LINEAR SYSTEM
+!! @param[in,out] A31    MATRIX IN THE 3x3 LINEAR SYSTEM
+!! @param[in,out] A32    MATRIX IN THE 3x3 LINEAR SYSTEM
+!! @param[in,out] A33    MATRIX IN THE 3x3 LINEAR SYSTEM
+!! @param[in,out] SM1    FIRST RIGHT-HAND SIDE OF THE SYSTEM
+!! @param[in,out] SM2    SECOND RIGHT-HAND SIDE OF THE SYSTEM
+!! @param[in,out] SM3    THIRD RIGHT-HAND SIDE OF THE SYSTEM
+!! @param[in,out] T1     WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
+!! @param[in,out] T2     WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
+!! @param[in,out] T3     WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
+!! @param[in,out] T4     WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
+!! @param[in,out] T5     WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
+!! @param[in,out] T6     WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
+!! @param[in]     XBOR1  DIRICHLET BOUNDARY CONDITIONS OF VARIABLE 1
+!! @param[in]     XBOR2  DIRICHLET BOUNDARY CONDITIONS OF VARIABLE 2
+!! @param[in]     XBOR3  DIRICHLET BOUNDARY CONDITIONS OF VARIABLE 3
+!! @param[in]     LIDIR1 TYPES OF BOUNDARY CONDITIONS FOR VARIABLE 1
+!!                       IF LIMDIR(K) = KDIR LE KTH BOUNDARY POINT
+!!                       IS OF DIRICHLET TYPE.
+!! @param[in]     LIDIR2 TYPES OF BOUNDARY CONDITIONS FOR VARIABLE 2
+!!                       IF LIMDIR(K) = KDIR THE KTH BOUNDARY POINT
+!!                       IS OF DIRICHLET TYPE.
+!! @param[in]     LIDIR3 TYPES OF BOUNDARY CONDITIONS FOR VARIABLE 3
+!!                       IF LIMDIR(K) = KDIR THE KTH BOUNDARY POINT
+!!                       IS OF DIRICHLET TYPE.
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     KDIR   CONVENTION FOR DIRICHLET BOUNDARY CONDITIONS
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKPT MASKING PER POINT
+!!                       =1. : NORMAL   =0. : MASKED
+      SUBROUTINE DIRI09
      &(X1,X2,X3,
      & A11,A12,A13,A21,A22,A23,A31,A32,A33,
      & SM1,SM2,SM3,T1,T2,T3,T4,T5,T6,
      & XBOR1,XBOR2,XBOR3,LIDIR1,LIDIR2,LIDIR3,
      & MESH,KDIR,MSK,MASKPT)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    TREATS THE DIRICHLET POINTS FOR THE FOLLOWING
-!+                SYSTEM (BLOCK OF 9 MATRICES):
-!code
-!+         (     A11          A12         A13  )  ( X1 )   ( SM1 )
-!+         (                                   )  (    )   (     )
-!+         (    T                              )  (    )   (     )
-!+         (     A21          A22         A23  )  ( X2 ) = ( SM2 )
-!+         (                                   )  (    )   (     )
-!+         (    T            T                 )  (    )   (     )
-!+         (     A31          A32         A33  )  ( X3 )   ( SM3 )
-!
-!note     TRANSPOSING A21 A31 AND A32 MAKES IT POSSIBLE TO USE ONLY
-!+         ONE CALL FOR A12 AND A21, A31 AND A13, A32 AND A23 WHEN
-!+         THE BLOCK IS SYMMETRICAL.
-!
-!history  J-M HERVOUET (LNH)
-!+        30/01/95
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A12            |<->| MATRIX IN THE 3x3 LINEAR SYSTEM
-!| A13            |<->| MATRIX IN THE 3x3 LINEAR SYSTEM
-!| A21            |<->| MATRIX IN THE 3x3 LINEAR SYSTEM
-!| A22            |<->| MATRIX IN THE 3x3 LINEAR SYSTEM
-!| A23            |<->| MATRIX IN THE 3x3 LINEAR SYSTEM
-!| A31            |<->| MATRIX IN THE 3x3 LINEAR SYSTEM
-!| A32            |<->| MATRIX IN THE 3x3 LINEAR SYSTEM
-!| A33            |<->| MATRIX IN THE 3x3 LINEAR SYSTEM
-!| KDIR           |-->| CONVENTION FOR DIRICHLET BOUNDARY CONDITIONS
-!| LIDIR1         |-->| TYPES OF BOUNDARY CONDITIONS FOR VARIABLE 1
-!|                |   | IF LIMDIR(K) = KDIR LE KTH BOUNDARY POINT
-!|                |   | IS OF DIRICHLET TYPE.
-!| LIDIR2         |-->| TYPES OF BOUNDARY CONDITIONS FOR VARIABLE 2
-!|                |   | IF LIMDIR(K) = KDIR THE KTH BOUNDARY POINT
-!|                |   | IS OF DIRICHLET TYPE.
-!| LIDIR2         |-->| TYPES OF BOUNDARY CONDITIONS FOR VARIABLE 2
-!|                |   | IF LIMDIR(K) = KDIR THE KTH BOUNDARY POINT
-!|                |   | IS OF DIRICHLET TYPE.
-!| LIDIR3         |-->| TYPES OF BOUNDARY CONDITIONS FOR VARIABLE 3
-!|                |   | IF LIMDIR(K) = KDIR THE KTH BOUNDARY POINT
-!|                |   | IS OF DIRICHLET TYPE.
-!| MASKPT         |-->| MASKING PER POINT.
-!|                |   | =1. : NORMAL   =0. : MASKED
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| SM1            |-->| FIRST RIGHT-HAND SIDE OF THE SYSTEM.
-!| SM2            |-->| SECOND RIGHT-HAND SIDE OF THE SYSTEM.
-!| SM3            |-->| THIRD RIGHT-HAND SIDE OF THE SYSTEM.
-!| T1             |<->| WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
-!| T2             |<->| WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
-!| T3             |<->| WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
-!| T4             |<->| WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
-!| T5             |<->| WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
-!| T6             |<->| WORK DOUBLE PRECISION ARRAY IN A BIEF_OBJ
-!| XBOR1          |-->| DIRICHLET BOUNDARY CONDITIONS OF VARIABLE 1
-!| XBOR2          |-->| DIRICHLET BOUNDARY CONDITIONS OF VARIABLE 2
-!| XBOR3          |-->| DIRICHLET BOUNDARY CONDITIONS OF VARIABLE 3
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_DIRI09 => DIRI09
 !

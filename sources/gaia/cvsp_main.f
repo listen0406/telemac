@@ -1,46 +1,12 @@
-!                   ********************
-                    SUBROUTINE CVSP_MAIN
-!                   ********************
-!
-     &(ZFCL_W,ZF,NSICLA,NPOIN)
-!
-!***********************************************************************
-! GAIA   V8P1                                            16/05/2017
-!***********************************************************************
-!
-!>@brief    CONTINOUS VERTICAL SORTING MODEL
+!> @brief CONTINOUS VERTICAL SORTING MODEL
 !!        COMPUTES FRACTIONS FOR EACH CLASS AND EACH SECTION OF A C-VSM;
-!
-!>@history  U.MERKEL (BAW), R.KOPMANN (BAW)
-!!        01/06/2012
-!!        V6P2
-!
-!>@history  P. A. TASSI (EDF R&D, LNHE)
-!!        12/03/2013
-!!        V6P3
-!!   Cleaning, cosmetic
-!
-!>@history  R. Kopmann (BAW)
-!!        27/01/2016
-!!        V7P1
-!!   Dimension of VOLTOT changed from 10 to NSICLA
-!
-!>@history  Uwe Merkel (UHM) R. Kopmann (BAW)
-!!        23/11/2016, 2017
-!!        V6P3, V7P2
-!!   MANY CHANGES
-!
-!>@history  R. KOPMANN (BAW)
-!!        25/02/2019
-!!        V7P2
-!!   calling cvsp_make_actlayer moved, removing empty sections
-!!   synchronizing ZR and PRO_D(1), update synchro ZF and PRO_D(PRO_MAX)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] ZFCL_W Evolution for each sediment class
-!>@param[in] ZF Bottom elevation
-!>@param[in] NSICLA Number of grain classes (fractions)
-!>@param[in] NPOIN Number of mesh points
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!
+!! @param[in]     ZFCL_W Evolution for each sediment class
+!! @param[in]     ZF     Bottom elevation
+!! @param[in]     NSICLA Number of grain classes (fractions)
+!! @param[in]     NPOIN  Number of mesh points
+      SUBROUTINE CVSP_MAIN
+     &(ZFCL_W,ZF,NSICLA,NPOIN)
 !
       USE BIEF
       USE INTERFACE_GAIA_BEDLOAD, EX => CVSP_MAIN

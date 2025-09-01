@@ -1,25 +1,10 @@
-!                   ******************************
-                    SUBROUTINE AD_SET_TELEMAC2D
-!                   ******************************
-!
+!> @brief ASSOCIATE THE ARRAY ADOBJ%R TO THE APPROPRIATE
+!!        DIFFERENTED VARIBALE.
+!!
+!! @param[in]     IVAR  ONE SPECIFIC DIFERENTIABLE VARIABLE
+!! @param[in,out] ADOBJ MOST LIKELY ONE OF THE VARSOR%ADR(I_ADVAR)%P
+      SUBROUTINE AD_SET_TELEMAC2D
      &(IVAR,ADOBJ)
-!
-!***********************************************************************
-! TELEMAC2D   V7P2
-!***********************************************************************
-!
-!brief    ASSOCIATE THE ARRAY ADOBJ%R TO THE APPROPRIATE
-!         DIFFERENTED VARIBALE.
-!
-!history  S.E.BOURBAN (HRW)
-!+        20/06/2016
-!+        V7P2
-!+   First version for differentiated variables
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IVAR       |-->| ONE SPECIFIC DIFERENTIABLE VARIABLE
-!| ADOBJ      |<->| MOST LIKELY ONE OF THE VARSOR%ADR(I_ADVAR)%P
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

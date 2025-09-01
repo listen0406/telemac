@@ -1,27 +1,12 @@
-!                   *************************
-                    SUBROUTINE GET_MESH_NELEM
-!                   *************************
-!
+!> @brief Returns the number of elements of type typ_elem in the mesh file
+!!
+!! @param[in]     FFORMAT  FORMAT OF THE FILE
+!! @param[in]     FID      FILE DESCRIPTOR
+!! @param[in]     TYP_ELEM TYPE OF THE ELEMENT
+!! @param[out]    NELEM    THE NUMBER OF ELEMENTS
+!! @param[out]    IERR     0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_MESH_NELEM
      &(FFORMAT,FID,TYP_ELEM,NELEM,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the number of elements of type typ_elem in the mesh file
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| TYP_ELEM       |-->| TYPE OF THE ELEMENT
-!| NELEM          |<->| THE NUMBER OF ELEMENTS
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

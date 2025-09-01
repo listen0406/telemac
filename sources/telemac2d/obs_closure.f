@@ -1,33 +1,16 @@
-!                         ******************
-                          MODULE OBS_CLOSURE
-!                         ******************
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Module containing all subroutines to deal with obstacles
-!+        defined as masked or porous areas through which fluxes
-!+        are computed or controlled.
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
-!+        V9P1
-!+        Initial implementation.
-!+        This work is inspired from work done at HRW by M.S. TURNBULL
-!+        together with S.E. BOURBAN
-!
-!details
-!+       One polyline can be used by multiple obstacle definitions
-!+         for instance if weirs of different crests are placed
-!+         within the same barrier.
-!+       Only one polyline can be used to mask an aera.
-!+       The upstream and downstream sides of a polyline depend on
-!+         the orientation of the polyline - upstream is on the right
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Module containing all subroutines to deal with obstacles
+!!        defined as masked or porous areas through which fluxes
+!!        are computed or controlled.
+!!
+!! @details
+!! One polyline can be used by multiple obstacle definitions
+!! for instance if weirs of different crests are placed
+!! within the same barrier.
+!!
+!! Only one polyline can be used to mask an aera.
+!! The upstream and downstream sides of a polyline depend on
+!! the orientation of the polyline - upstream is on the right
+      MODULE OBS_CLOSURE
 !
       USE OBS_GEOMETRY, ONLY : OBJ_OBSTACLE
 !
@@ -74,30 +57,15 @@
 !
 !=======================================================================
 !
-!                     ********************************
-                      SUBROUTINE READ_FIC_CLS_SETTINGS
-!                     ********************************
-!
+!> @brief Set a default value for all parameters defining the obstacle
+!!        (see DICO in the module declaration above).
+!!        Then reads and sets these with the values read from the user
+!!        file : FILE OF SETTINGS FOR THE OBSTACLES
+!!
+!! @param[in]     IFIC UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
+!! @param[in]     J    ID NUMBER OF THE OBSTACLE
+      SUBROUTINE READ_FIC_CLS_SETTINGS
      &( IFIC,J )
-!
-!***********************************************************************
-! BIEF   V9P1
-!***********************************************************************
-!
-!brief    Set a default value for all parameters defining the obstacle
-!+        (see DICO in the module declaration above).
-!+        Then reads and sets these with the values read from the user
-!+        file : FILE OF SETTINGS FOR THE OBSTACLES
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFIC    |-->| UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
-!| J       |-->| ID NUMBER OF THE OBSTACLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

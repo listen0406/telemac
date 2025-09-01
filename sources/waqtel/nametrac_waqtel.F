@@ -1,47 +1,13 @@
-!                     **************************
-                      SUBROUTINE NAMETRAC_WAQTEL
-!                     **************************
-!
+!> @brief Gives names to tracers added by the water quality
+!!
+!! @param[in,out] NAMETRAC ARRAY OF NAMES OF TRACERS
+!! @param[in,out] NTRAC    MODIFYING NUMBER OF TRACER IF NECESARY
+!! @param[in]     MAXTRA   MAXIMUM NUMBER OF TRACERS, DIMENSION OF NAMETRAC
+!! @param[in]     PROCESS  USED TO FILTER ACCESS TO WATER QUALITY PROCESSES
+!!                         PROCESS CAN BE DIFFERENT FROM WAQPROCESS, AND
+!!                         IF 1, THEN ONLY THE INITIAL SETTING IS DONE
+      SUBROUTINE NAMETRAC_WAQTEL
      &  (NAMETRAC,NTRAC,MAXTRA,PROCESS)
-!
-!***********************************************************************
-! WAQTEL      V8P4
-!***********************************************************************
-!
-!brief    Gives names to tracers added by the water quality
-!
-!
-!history  R.ATA
-!+        12/09/2014
-!+        V7P0
-!+        CREATION
-!
-!history  M.JODEAU
-!+        05/2016
-!+        V7P3
-!+        AED2 coupling
-!
-!history  S.E. BOURBAN (HRW)
-!+        07/06/2017
-!+        V7P3
-!+        Re-working NAMETRAC to avoid conflicting naming convention
-!+        between user defined tracers, water quality processes and
-!+        ice processes.
-!
-!history  S.E. BOURBAN (HRW)
-!+        21/09/2017
-!+        V7P3
-!+        WAQPROCESS is now a prime number, so that multiple processes
-!+        can be called by multiplication of the prime numbers.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS, DIMENSION OF NAMETRAC
-!| NAMETRAC       |<->| ARRAY OF NAMES OF TRACERS
-!| NTRAC          |-->| MODIFYING NUMBER OF TRACER IF NECESARY
-!| PROCESS        |-->| USED TO FILTER ACCESS TO WATER QUALITY PROCESSES
-!|                |   | PROCESS CAN BE DIFFERENT FROM WAQPROCESS, AND
-!|                |   | IF 1, THEN ONLY THE INITIAL SETTING IS DONE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_WAQTEL

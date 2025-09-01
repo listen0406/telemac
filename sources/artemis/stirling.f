@@ -1,27 +1,13 @@
-!                       *******************
-                        SUBROUTINE STIRLING
-!                       *******************
-!
+!> @brief INTERPOLATES A FUNCTION TO DESIRED RESOLUTION.
+!!
+!! @param[in]     NI     INPUT NUMBER OF DISCRETE VALUES
+!! @param[in]     XI     INPUT X VALUES
+!! @param[in]     YI     INPUT Y VALUES
+!! @param[in]     NO     OUTPUT NUMBER OF DISCRETE VALUES
+!! @param[in,out] XOSTEP CORRESPONDING OUTPUT RESOLUTION IN X
+!! @param[in,out] YO     OUTPUT Y VALUES
+      SUBROUTINE STIRLING
      &(NI,XI,YI,NO,XOSTEP,YO)
-!
-!***********************************************************************
-! ARTEMIS   V7P0                                   June 2014
-!***********************************************************************
-!
-!brief    INTERPOLATES A FUNCTION TO DESIRED RESOLUTION.
-!
-!history  N.DURAND (HRW)
-!+        March 2001
-!+
-!+   Ported to V7P0
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NI XI YI       |   | INPUT NUMBER OF DISCRETE VALUES,
-!|                |   | INPUT X AND Y VALUES
-!| NO XOSTEP YO   |   | OUTPUT NUMBER OF DISCRETE VALUES,
-!|                |   | CORRESPONDING OUTPUT RESOLUTION IN X,
-!|                |   | AND OUTPUT Y VALUES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

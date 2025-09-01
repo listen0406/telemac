@@ -1,40 +1,12 @@
-!                       ************************
-                        SUBROUTINE NODALUPV_PUGH
-!                       ************************
-!
+!> @brief COMPUTES NODAL FACTORS PHASE FROM PUGH FORMULAE
+!!
+!! @param[out]    UPVM2  U+V (ORIGIN + NODAL PHASE) FOR WAVE M2
+!! @param[out]    UPVN2  U+V (ORIGIN + NODAL PHASE) FOR WAVE N2
+!! @param[out]    UPVS2  U+V (ORIGIN + NODAL PHASE) FOR WAVE S2
+!! @param[in]     MARDAT DATE (YEAR, MONTH,DAY)
+!! @param[in]     MARTIM TIME (HOUR, MINUTE,SECOND)
+      SUBROUTINE NODALUPV_PUGH
      &(UPVM2,UPVN2,UPVS2,MARDAT,MARTIM)
-!
-!***********************************************************************
-! TELEMAC2D   V6P3                                   23/03/2011
-!***********************************************************************
-!
-!brief    COMPUTES NODAL FACTORS PHASE FROM PUGH FORMULAE
-!+
-!
-!history  C-T PHAM (LNHE)
-!+        23/03/2011
-!+        V6P1
-!+
-!
-!history  U.H.Merkel
-!+        18/07/2012
-!+        V6P2
-!+   NAG doesn't like DINT
-!
-!history  C-T PHAM (LNHE)
-!+        31/10/2012
-!+        V6P3
-!+   Bug correction when MARTIM not equal to midnight or noon
-!+   Introduction of TT + UPVS2 (new output argument)
-!+   New calculation of UPVM2 and UPVN2
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MARDAT         |-->| DATE (YEAR, MONTH,DAY)
-!| MARTIM         |-->| TIME (HOUR, MINUTE,SECOND)
-!| UPVM2          |<--| U+V (ORIGIN + NODAL PHASE) FOR WAVE M2
-!| UPVN2          |<--| U+V (ORIGIN + NODAL PHASE) FOR WAVE N2
-!| UPVS2          |<--| U+V (ORIGIN + NODAL PHASE) FOR WAVE S2
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_NODALUPV_PUGH => NODALUPV_PUGH
 !

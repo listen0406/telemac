@@ -1,31 +1,8 @@
-!                 ****************
-                  MODULE UTILS_MED
-!                 ****************
-!
-!***********************************************************************
-! HERMES  V7P0                                                 2015
-!***********************************************************************
-!
-!brief    INTERFACES OF MED PUBLIC SUBROUTINES
-!
-!warning  NOTE THAT THIS INTERFACE IS FOR THE LIBRARY INCLUDED IN MED
-!+     V3.0.4 CHANGES MIGHT BE REQUIRED WITH FUTURE VERSIONS OF MED.
-!
-!history YOANN AUDOUIN
-!+       25/05/2015
-!+       V7P0
-!+       ADAPTING CODE TO MED V3.0.4
-!
-!history VINCENT STOBIAC
-!+       23/05/2014
-!+       V6P3
-!+       ADDING GENERAL MED SUBROUTINES
-!
-!history  J. GRASSET (Daresbury Lab & EDF)
-!+        01/05/2018
-!+        Add code for managing concatenated mesh
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief INTERFACES OF MED PUBLIC SUBROUTINES
+!!
+!! @warning NOTE THAT THIS INTERFACE IS FOR THE LIBRARY INCLUDED IN MED
+!!          V3.0.4 CHANGES MIGHT BE REQUIRED WITH FUTURE VERSIONS OF MED.
+      MODULE UTILS_MED
 !
       USE DECLARATIONS_SPECIAL
       USE HASH_TABLE
@@ -158,19 +135,16 @@
 !
 !-----------------------------------------------------------------------
 !
+!> @brief OPENS A MESH FILE
+!!
+!! @param[in]     FILE_NAME   NAME OF THE MED FILE
+!! @param[out]    FILE_ID     MED FILE DESCRIPTOR
+!! @param[in]     OPEN_MODE   OPENING MODE (READ/READWRITE/WRITE)
+!! @param[out]    IERR        ERROR TAG
+!! @param[in]     MESH_NUMBER IF PRESENT, THIS IS THE NUMBER OF THE PART OF
+!!                            THE CONCATENATED FILE WE WANT TO ACCESS
       SUBROUTINE OPEN_MESH_MED(FILE_NAME,FILE_ID,OPEN_MODE,IERR,
      &                         MESH_NUMBER)
-!
-!BRIEF    OPENS A MESH FILE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_NAME      |<--| NAME OF THE MED FILE
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| OPEN_MODE      |<--| OPENING MODE (READ/READWRITE/WRITE)
-!| IERR           |-->| ERROR TAG
-!| MESH_NUMBER    |-->| IF PRESENT, THIS IS THE NUMBER OF THE PART OF
-!                       THE CONCATENATED FILE  WE WANT TO ACCESS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -369,14 +343,11 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE CLOSE_MESH_MED (FILE_ID, IERR)
-!
-!BRIEF    CLOSES A MESH FILE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief CLOSES A MESH FILE
+!!
+!! @param[in]     FILE_ID MED FILE DESCRIPTOR
+!! @param[out]    IERR    ERROR TAG
+      SUBROUTINE CLOSE_MESH_MED(FILE_ID, IERR)
 !
       IMPLICIT NONE
 !
@@ -460,19 +431,16 @@
 !
 !-----------------------------------------------------------------------
 !
+!> @brief OPEN BOUNDARY FILE
+!!
+!! @param[in]     FILE_NAME   NAME OF THE BOUNDARY FILE
+!! @param[in]     FILE_ID     ID OF THE FILE
+!! @param[in]     OPEN_MODE   OPENING MODE (READ/READWRITE/WRITE)
+!! @param[out]    IERR        ERROR TAG
+!! @param[in]     MESH_NUMBER IF PRESENT, THIS IS THE NUMBER OF THE PART OF
+!!                            THE CONCATENATED FILE WE WANT TO ACCESS
       SUBROUTINE OPEN_BND_MED(FILE_NAME,FILE_ID,OPEN_MODE,IERR,
      &                        MESH_NUMBER)
-!
-!BRIEF    OPEN BOUNDARY FILE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_NAME      |<--| NAME OF THE BOUNDARY FILE
-!| FILE_ID        |<--| ID OF THE FILE
-!| OPEN_MODE      |<--| OPENING MODE (READ/READWRITE/WRITE)
-!| IERR           |-->| ERROR TAG
-!| MESH_NUMBER    |-->| IF PRESENT, THIS IS THE NUMBER OF THE PART OF
-!                       THE CONCATENATED FILE  WE WANT TO ACCESS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         USE HERMES_INDEX_FILE
         IMPLICIT NONE
@@ -593,16 +561,13 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE CLOSE_BND_MED (FILE_ID, IERR, MESH_NUMBER)
-!
-!BRIEF    CLOSES A MESH BOUNDARY FILE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| IERR           |-->| ERROR TAG
-!| MESH_NUMBER    |-->| IF PRESENT, THIS IS THE NUMBER OF THE PART OF
-!                       THE CONCATENATED FILE  WE WANT TO ACCESS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief CLOSES A MESH BOUNDARY FILE
+!!
+!! @param[in]     FILE_ID     MED FILE DESCRIPTOR
+!! @param[out]    IERR        ERROR TAG
+!! @param[in]     MESH_NUMBER IF PRESENT, THIS IS THE NUMBER OF THE PART OF
+!!                            THE CONCATENATED FILE WE WANT TO ACCESS
+      SUBROUTINE CLOSE_BND_MED(FILE_ID, IERR, MESH_NUMBER)
 !
         USE HERMES_INDEX_FILE
         IMPLICIT NONE
@@ -653,15 +618,12 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_MESH_TITLE_MED (FILE_ID, TITLE, IERR)
-!
-!BRIEF    READS THE MESH TITLE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| TITLE          |-->| MESH TITLE OR NAME
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief READS THE MESH TITLE
+!!
+!! @param[in]     FILE_ID MED FILE DESCRIPTOR
+!! @param[out]    TITLE   MESH TITLE OR NAME
+!! @param[out]    IERR    ERROR TAG
+      SUBROUTINE GET_MESH_TITLE_MED(FILE_ID, TITLE, IERR)
 !
       IMPLICIT NONE
 !
@@ -710,16 +672,13 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_MESH_NELEM_MED (FILE_ID, TYPE_ELEM, NELEM, IERR)
-!
-!BRIEF    READS TOTAL NUMBER OF ELEMENTS FOR A GIVEN TYPE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| TYPE_ELEM      |<--| TYPE OF ELEMENT
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief READS TOTAL NUMBER OF ELEMENTS FOR A GIVEN TYPE
+!!
+!! @param[in]     FILE_ID   MED FILE DESCRIPTOR
+!! @param[in]     TYPE_ELEM TYPE OF ELEMENT
+!! @param[out]    NELEM     NUMBER OF ELEMENTS
+!! @param[out]    IERR      ERROR TAG
+      SUBROUTINE GET_MESH_NELEM_MED(FILE_ID, TYPE_ELEM, NELEM, IERR)
 !
       IMPLICIT NONE
 !
@@ -788,15 +747,12 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_MESH_NPOIN_PER_ELEMENT_MED (TYPE_ELEM, NDP, IERR)
-!
-!BRIEF    READS NUMBER OF NODES PER ELEMENT
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TYPE_ELEM      |<--| TYPE OF ELEMENT
-!| NDP            |-->| NUMBER OF NODES PER ELEMENT
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief READS NUMBER OF NODES PER ELEMENT
+!!
+!! @param[in]     TYPE_ELEM TYPE OF ELEMENT
+!! @param[out]    NDP       NUMBER OF NODES PER ELEMENT
+!! @param[out]    IERR      ERROR TAG
+      SUBROUTINE GET_MESH_NPOIN_PER_ELEMENT_MED(TYPE_ELEM, NDP, IERR)
 !
       IMPLICIT NONE
 !
@@ -831,19 +787,16 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_MESH_CONNECTIVITY_MED (FILE_ID,TYPE_ELEM,IKLE,
+!> @brief READS THE CONNECTIVITY TABLE
+!!
+!! @param[in]     FILE_ID   MED FILE DESCRIPTOR
+!! @param[in]     TYPE_ELEM TYPE OF THE ELEMENT IN FORMAT SLF
+!! @param[in,out] IKLE      CONNECTIVITY TABLE
+!! @param[in]     NELEM     NUMBER OF ELEMENTS
+!! @param[in]     NDP       NUMBER OF NODES PER ELEMENT
+!! @param[out]    IERR      ERROR TAG
+      SUBROUTINE GET_MESH_CONNECTIVITY_MED(FILE_ID,TYPE_ELEM,IKLE,
      &                              NELEM,NDP,IERR)
-!
-!BRIEF    READS THE CONNECTIVITY TABLE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| TYPE_ELEM      |<--| TYPE OF THE ELEMENT IN FORMAT SLF
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| NELEM          |<--| NUMBER OF ELEMENTS
-!| NDP            |<--| NUMBER OF NODES PER ELEMENT
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -920,16 +873,13 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_MESH_NPOIN_MED (FILE_ID,TYPE_ELEM,NPOIN,IERR)
-!
-!BRIEF    READS TOTAL NUMBER OF NODES IN A MED FILE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| TYPE_ELEM      |<--| ELEMENT TYPE IN SLF FORMAT
-!| NPOIN          |-->| TOTAL NUMBER OF NODES
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief READS TOTAL NUMBER OF NODES IN A MED FILE
+!!
+!! @param[in]     FILE_ID   MED FILE DESCRIPTOR
+!! @param[in]     TYPE_ELEM ELEMENT TYPE IN SLF FORMAT
+!! @param[out]    NPOIN     TOTAL NUMBER OF NODES
+!! @param[out]    IERR      ERROR TAG
+      SUBROUTINE GET_MESH_NPOIN_MED(FILE_ID,TYPE_ELEM,NPOIN,IERR)
 !
       IMPLICIT NONE
 !
@@ -994,15 +944,12 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_MESH_DIMENSION_MED (FILE_ID, NDIM, IERR)
-!
-!BRIEF    READS THE NUMBER OF DIMENSION OF THE MESH
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| NDIM           |-->| NUMBER OF DIMENSION OF THE MESH
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief READS THE NUMBER OF DIMENSION OF THE MESH
+!!
+!! @param[in]     FILE_ID MED FILE DESCRIPTOR
+!! @param[out]    NDIM    NUMBER OF DIMENSION OF THE MESH
+!! @param[out]    IERR    ERROR TAG
+      SUBROUTINE GET_MESH_DIMENSION_MED(FILE_ID, NDIM, IERR)
 !
       IMPLICIT NONE
 !
@@ -1091,19 +1038,16 @@
 !
 !-----------------------------------------------------------------------
 !
+!> @brief READS THE COORDINATES OF THE MESH
+!!
+!! @param[in]     FILE_ID   MED FILE DESCRIPTOR
+!! @param[in]     JDIM      DIMENSION NUMBER (X, Y OR Z)
+!! @param[in]     NDIM      NUMBER OF DIMENSION OF THE MESH
+!! @param[in]     NPOIN     TOTAL NUMBER OF NODES
+!! @param[in,out] COORD_AXE COORDINATES OF THE MESH
+!! @param[out]    IERR      ERROR TAG
       SUBROUTINE GET_MESH_COORD_MED(FILE_ID,JDIM,NDIM,NPOIN,COORD_AXE,
      &  IERR)
-!
-!BRIEF    READS THE COORDINATES OF THE MESH
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| JDIM           |<--| DIMENSION NUMBER (X, Y OR Z)
-!| NDIM           |<--| NUMBER OF DIMENSION OF THE MESH
-!| NPOIN          |<--| TOTAL NUMBER OF NODES
-!| COORD_AXE      |-->| COORDINATES OF THE MESH
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -1172,17 +1116,14 @@
 !
 !----------------------------------------------------------------------
 !
+!> @brief READS THE INDEX TABLE OF NODES WHICH CONVERT THE LOCAL
+!!        NUMBERING TO THE GLOBAL
+!!
+!! @param[in]     FILE_ID MED FILE DESCRIPTOR
+!! @param[in,out] KNOLG   NODES INDEX TABLE FROM LOCAL TO GLOBAL
+!! @param[in]     NPOIN   TOTAL NUMBER OF NODES
+!! @param[out]    IERR    ERROR TAG
       SUBROUTINE GET_MESH_L2G_NUMBERING_MED(FILE_ID, KNOLG, NPOIN, IERR)
-!
-!BRIEF    READS THE INDEX TABLE OF NODES WHICH CONVERT THE LOCAL
-!         NUMBERING TO THE GLOBAL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| KNOLG          |-->| NODES INDEX TABLE FROM LOCAL TO GLOBAL
-!| NPOIN          |<--| TOTAL NUMBER OF NODES
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -1247,16 +1188,13 @@
 !
 !----------------------------------------------------------------------
 !
-      SUBROUTINE GET_MESH_NPTIR_MED (FILE_ID, NPTIR, IERR)
-!
-!BRIEF    READS TOTAL NUMBER OF INTERFACE NODES IN A MED FILE
-!         ONLY FOR PARALLEL MODE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| NPTIR          |-->| NUMBER OF INTERFACE NODES FOR THE SUB-DOMAIN
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief READS TOTAL NUMBER OF INTERFACE NODES IN A MED FILE
+!!        ONLY FOR PARALLEL MODE
+!!
+!! @param[in]     FILE_ID MED FILE DESCRIPTOR
+!! @param[out]    NPTIR   NUMBER OF INTERFACE NODES FOR THE SUB-DOMAIN
+!! @param[out]    IERR    ERROR TAG
+      SUBROUTINE GET_MESH_NPTIR_MED(FILE_ID, NPTIR, IERR)
 !
       IMPLICIT NONE
 !
@@ -1344,16 +1282,13 @@
 !
 !----------------------------------------------------------------------
 !
-      SUBROUTINE GET_MESH_ORIG_MED (FILE_ID, X_ORIG, Y_ORIG, IERR)
-!
-!BRIEF    READS ORIGIN OF COORDINATES
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| X_ORIG         |<->| Off set of the X coordinates
-!| Y_ORIG         |<->| Off set of the Y coordinates
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief READS ORIGIN OF COORDINATES
+!!
+!! @param[in]     FILE_ID MED FILE DESCRIPTOR
+!! @param[out]    X_ORIG  Offset of the X coordinates
+!! @param[out]    Y_ORIG  Offset of the Y coordinates
+!! @param[out]    IERR    ERROR TAG
+      SUBROUTINE GET_MESH_ORIG_MED(FILE_ID, X_ORIG, Y_ORIG, IERR)
 !
       IMPLICIT NONE
 !
@@ -1445,15 +1380,12 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_MESH_NPLAN_MED (FILE_ID, NPLAN, IERR)
-!
-!BRIEF    READS NUMBER OF PLANES (3D)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| NPLAN          |-->| NUMBER OF PLANES
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief READS NUMBER OF PLANES (3D)
+!!
+!! @param[in]     FILE_ID MED FILE DESCRIPTOR
+!! @param[out]    NPLAN   NUMBER OF PLANES
+!! @param[out]    IERR    ERROR TAG
+      SUBROUTINE GET_MESH_NPLAN_MED(FILE_ID, NPLAN, IERR)
 !
       IMPLICIT NONE
 !
@@ -1534,15 +1466,12 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_MESH_DATE_MED (FILE_ID, DATE, IERR)
-!
-!BRIEF    READS NUMBER OF PLANES (3D)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| NPLAN          |-->| NUMBER OF PLANES
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief READS NUMBER OF PLANES (3D)
+!!
+!! @param[in]     FILE_ID MED FILE DESCRIPTOR
+!! @param[out]    DATE
+!! @param[out]    IERR    ERROR TAG
+      SUBROUTINE GET_MESH_DATE_MED(FILE_ID, DATE, IERR)
 !
       IMPLICIT NONE
 !
@@ -1641,20 +1570,17 @@
 !
 !-----------------------------------------------------------------------
 !
+!> @brief DETERMINES THE TABLE IPOBO: 1 IF BOUNDARY NODE, 0 OTHERWISE
+!!
+!! @warning ONLY WORKS FOR ONE TYPE OF BOUNDARY ELEMENTS
+!!
+!! @param[in]     FILE_ID       MED FILE DESCRIPTOR
+!! @param[in]     TYPE_ELEM_BND BOUNDARY ELEMENT TYPE IN SLF FORMAT
+!! @param[in]     NPOIN         TOTAL NUMBER OF NODES
+!! @param[in,out] IPOBO         LOGICAL TABLE FOR BOUNDARY NODES
+!! @param[out]    IERR          ERROR TAG
       SUBROUTINE GET_BND_IPOBO_MED(FILE_ID,TYPE_ELEM_BND,NPOIN,
      &  IPOBO,IERR)
-!
-!BRIEF    DETERMINES THE TABLE IPOBO: 1 IF BOUNDARY NODE, 0 OTHERWISE
-!
-!WARNING  ONLY WORKS FOR ONE TYPE OF BOUNDARY ELEMENTS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| TYPE_ELEM_BND  |<--| BOUNDARY ELEMENT TYPE IN SLF FORMAT
-!| NPOIN          |<--| TOTAL NUMBER OF NODES
-!| IPOBO          |-->| LOGICAL TABLE FOR BOUNDARY NODES
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -1819,18 +1745,15 @@
 !
 !-----------------------------------------------------------------------
 !
+!> @brief GET THE TABLE OF THE BOUNDARY NODES
+!!
+!! @param[in]     FILE_ID       MED FILE DESCRIPTOR
+!! @param[in]     TYPE_ELEM_BND BOUNDARY ELEMENT TYPE IN SLF FORMAT
+!! @param[in]     NPTFR         TOTAL NUMBER OF BOUNDARY NODES
+!! @param[in,out] NBOR          LOGICAL TABLE FOR BOUNDARY NODES
+!! @param[out]    IERR          ERROR TAG
       SUBROUTINE GET_BND_NUMBERING_MED(FILE_ID,TYPE_ELEM_BND,NPTFR,
      & NBOR,IERR)
-!
-!BRIEF    GET THE TABLE OF THE BOUNDARY NODES
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| TYPE_ELEM_BND  |<--| BOUNDARY ELEMENT TYPE IN SLF FORMAT
-!| NPTFR          |<--| TOTAL NUMBER OF BOUNDARY NODES
-!| NBOR           |-->| LOGICAL TABLE FOR BOUNDARY NODES
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -2229,17 +2152,14 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_BND_NELEM_MED (FILE_ID, TYPE_ELEM, BND_NELEM, IERR)
-!
-!BRIEF    READS THE TOTAL NUMBER OF BOUNDARY ELEMENTS FOR A GIVEN TYPE
-!         OF BOUNDARY ELEMENT
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| TYPE_ELEM      |<--| TYPE OF ELEMENT IN SLF FORMAT
-!| BND_NELEM      |-->| NUMBER OF BOUNDARY ELEMENTS
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief READS THE TOTAL NUMBER OF BOUNDARY ELEMENTS FOR A GIVEN TYPE
+!!        OF BOUNDARY ELEMENT
+!!
+!! @param[in]     FILE_ID   MED FILE DESCRIPTOR
+!! @param[in]     TYPE_ELEM TYPE OF ELEMENT IN SLF FORMAT
+!! @param[out]    BND_NELEM NUMBER OF BOUNDARY ELEMENTS
+!! @param[out]    IERR      ERROR TAG
+      SUBROUTINE GET_BND_NELEM_MED(FILE_ID, TYPE_ELEM, BND_NELEM, IERR)
 !
       IMPLICIT NONE
 !
@@ -2292,20 +2212,17 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_BND_CONNECTIVITY_MED (FILE_ID, TYPE_ELEM, NELEBD,
+!> @brief READS THE CONNECTIVITY TABLE OF BOUNDARY ELEMENTS FOR A GIVEN
+!!        TYPE OF BOUNDARY ELEMENT
+!!
+!! @param[in]     FILE_ID   MED FILE DESCRIPTOR
+!! @param[in]     TYPE_ELEM TYPE OF THE ELEMENT IN MED FORMAT
+!! @param[in]     NELEBD    TOTAL NUMBER OF ELEMENTS
+!! @param[in]     NDP       NUMBER OF NODES PER ELEMENT
+!! @param[in,out] BND_IKLE  CONNECTIVITY TABLE OF BOUNDARY ELEMENTS
+!! @param[out]    IERR      ERROR TAG
+      SUBROUTINE GET_BND_CONNECTIVITY_MED(FILE_ID, TYPE_ELEM, NELEBD,
      &                              NDP, BND_IKLE, IERR)
-!
-!BRIEF    READS THE CONNECTIVITY TABLE OF BOUNDARY ELEMENTS FOR A GIVEN
-!         TYPE OF BOUNDARY ELEMENT
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| TYPE_ELEM      |<--| TYPE OF THE ELEMENT IN MED FORMAT
-!| NELEBD         |<--| TOTAL NUMBER OF ELEMENTS
-!| NDP            |<--| NUMBER OF NODES PER ELEMENT
-!| BND_IKLE       |-->| CONNECTIVITY TABLE OF BOUNDARY ELEMENTS
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -2426,21 +2343,18 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_BND_GRP_VALUE_MED (FILE_ID, GRP_NAME, VALUE, IERR)
-!
-!BRIEF    GIVES THE VALUE OF THE BOUNDARY CONDITIONS ASSOCIATED TO A
-!         FAMILY NAME
-!
-!WARNING  THIS FUNCTION COULD BE OPTIMIZED BY READING ALL THE INFO AT
-!         THE BEGINNING. HOWEVER THE COST IT LOW AS THE SIZE OF THE FILE
-!         IS LIMITED (I.E. TOTAL NUMBER OF GROUP
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| GRP_NAME       |<--| NAME OF THE FAMILY
-!| VALUE          |-->| VALUE OF THE BOUNDARY CONDITIONS
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief GIVES THE VALUE OF THE BOUNDARY CONDITIONS ASSOCIATED TO A
+!!        FAMILY NAME
+!!
+!! @warning THIS FUNCTION COULD BE OPTIMIZED BY READING ALL THE INFO AT
+!!          THE BEGINNING. HOWEVER THE COST IT LOW AS THE SIZE OF THE FILE
+!!          IS LIMITED (I.E. TOTAL NUMBER OF GROUP
+!!
+!! @param[in]     FILE_ID  MED FILE DESCRIPTOR
+!! @param[in]     GRP_NAME NAME OF THE FAMILY
+!! @param[in,out] VALUE    VALUE OF THE BOUNDARY CONDITIONS
+!! @param[out]    IERR     ERROR TAG
+      SUBROUTINE GET_BND_GRP_VALUE_MED(FILE_ID, GRP_NAME, VALUE, IERR)
 !
       IMPLICIT NONE
 !
@@ -2506,18 +2420,15 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_BND_FAMILY_MED (FILE_ID, TYPE_BND_ELEM, NELEBD,
+!> @brief CREATE THE FAMILY NAME FOR EACH BOUNDARY ELEMENT
+!!
+!! @param[in]     FILE_ID       MED FILE DESCRIPTOR
+!! @param[in]     TYPE_BND_ELEM TYPE OF THE BOUNDARY ELEMENT
+!! @param[in]     NELEBD        TOTAL NUMBER OF BOUNDARY ELEMENTS
+!! @param[in,out] FAMILY        TABLE OF BOUNDARY ELEMENT'S FAMILY NAME
+!! @param[out]    IERR          ERROR TAG
+      SUBROUTINE GET_BND_FAMILY_MED(FILE_ID, TYPE_BND_ELEM, NELEBD,
      &  FAMILY, IERR)
-!
-!BRIEF    CREATE THE FAMILY NAME FOR EACH BOUNDARY ELEMENT
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| TYPE_BND_ELEM  |<--| TYPE OF THE BOUNDARY ELEMENT
-!| NELEBD         |<--| TOTAL NUMBER OF BOUNDARY ELEMENTS
-!| FAMILY         |-->| TABLE OF BOUNDARY ELEMENT'S FAMILY NAME
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -2661,19 +2572,16 @@
 !
 !-----------------------------------------------------------------------
 !
+!> @brief DETERMINE THE NUMBER OF BOUNDARY POINTS
+!!
+!! @warning FIND ANOTHER SOLUTION THIS ONE IS WAY TOO EXPENSIVE
+!!          SEE WITH MED PEOPLE IF THER IS ANOTHER WAY
+!!
+!! @param[in]     FILE_ID       MED FILE DESCRIPTOR
+!! @param[in]     TYPE_BND_ELEM TYPE OF THE BOUNDARY ELEMENT
+!! @param[out]    NPTFR         NUMBER OF BOUNDARY NODES
+!! @param[out]    IERR          ERROR TAG
       SUBROUTINE GET_BND_NPOIN_MED(FILE_ID,TYPE_BND_ELEM,NPTFR,IERR)
-!
-!BRIEF    DETERMINE THE NUMBER OF BOUNDARY POINTS
-!
-!WARNING  FIND ANOTHER SOLUTION THIS ONE IS WAY TOO EXPENSIVE
-!         SEE WITH MED PEOPLE IF THER IS ANOTHER WAY
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| TYPE_BND_ELEM  |<--| TYPE OF THE BOUNDARY ELEMENT
-!| NPTFR          |-->| NUMBER OF BOUNDARY NODES
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
 !
@@ -2810,24 +2718,21 @@
 !
 !-----------------------------------------------------------------------
 !
+!> @brief DETERMINE THE NUMBER OF BOUNDARY POINTS
+!!
+!! @param[in]     FILE_ID       MED FILE DESCRIPTOR
+!! @param[in]     TYPE_BND_ELEM TYPE OF THE BOUNDARY ELEMENT
+!! @param[in]     NELEBD        NUMBER OF BOUNDARY ELEMENTS
+!! @param[in,out] LIHBOR        TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in,out] LIUBOR        TYPE OF BOUNDARY CONDITIONS ON U
+!! @param[in,out] LIVBOR        TYPE OF BOUNDARY CONDITIONS ON V
+!! @param[in]     TRAC          IF YES, THERE ARE TRACERS
+!! @param[in,out] LITBOR        PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
+!! @param[in]     NPTFR         NUMBER OF BOUNDARY NODES
+!! @param[out]    IERR          ERROR TAG
       SUBROUTINE GET_BND_VALUE_MED(FILE_ID,TYPE_BND_ELEM,NELEBD,
      &                             LIHBOR,LIUBOR,LIVBOR,TRAC,LITBOR,
      &                             NPTFR,IERR)
-!
-!BRIEF    DETERMINE THE NUMBER OF BOUNDARY POINTS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| TYPE_BND_ELEM  |<--| TYPE OF THE BOUNDARY ELEMENT
-!| NELEBD         |<--| NUMBER OF BOUNDARY ELEMENTS
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON U
-!| LIVBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON V
-!| TRAC           |-->| IF YES, THERE ARE TRACERS
-!| LITBOR         |-->| PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
-!| NPTFR          |<--| NUMBER OF BOUNDARY NODES
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
 !
@@ -3024,15 +2929,12 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_DATA_NVAR_MED (FILE_ID, NVAR, IERR)
-!
-!BRIEF    READS THE NUMBER OF DATA IN A MED FILE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| NVAR           |-->| NUMBER OF DATA
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief READS THE NUMBER OF DATA IN A MED FILE
+!!
+!! @param[in]     FILE_ID MED FILE DESCRIPTOR
+!! @param[out]    NVAR    NUMBER OF DATA
+!! @param[out]    IERR    ERROR TAG
+      SUBROUTINE GET_DATA_NVAR_MED(FILE_ID, NVAR, IERR)
 !
       IMPLICIT NONE
 !
@@ -3084,17 +2986,15 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_DATA_VAR_LIST_MED (FILE_ID, NVAR, VAR_LIST,
+!> @brief READS THE LIST OF THE DATA NAME
+!!
+!! @param[in]     FILE_ID   MED FILE DESCRIPTOR
+!! @param[in]     NVAR      NUMBER OF DATA
+!! @param[out]    VAR_LIST  LIST OF THE DATA NAME
+!! @param[out]    UNIT_LIST
+!! @param[out]    IERR      ERROR TAG
+      SUBROUTINE GET_DATA_VAR_LIST_MED(FILE_ID, NVAR, VAR_LIST,
      &                                  UNIT_LIST, IERR)
-!
-!BRIEF    READS THE LIST OF THE DATA NAME
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| NVAR           |<--| NUMBER OF DATA
-!| VAR_LIST       |-->| LIST OF THE DATA NAME
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -3159,15 +3059,12 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_DATA_NTIMESTEP_MED (FILE_ID, NTIMESTEP, IERR)
-!
-!BRIEF    READS THE NUMBER OF TIME STEP FOR A GIVEN VARIABLE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| NTIMESTEP      |-->| NUMBER OF TIME STEP
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief READS THE NUMBER OF TIME STEP FOR A GIVEN VARIABLE
+!!
+!! @param[in]     FILE_ID   MED FILE DESCRIPTOR
+!! @param[out]    NTIMESTEP NUMBER OF TIME STEP
+!! @param[out]    IERR      ERROR TAG
+      SUBROUTINE GET_DATA_NTIMESTEP_MED(FILE_ID, NTIMESTEP, IERR)
 !
       IMPLICIT NONE
 !
@@ -3241,16 +3138,13 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_DATA_TIME_MED (FILE_ID, RECORD, TIME, IERR)
-!
-!BRIEF    READS PHYSICAL TIME FOR A GIVEN ITERATION NUMBER
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| RECORD         |<--| ITERATION NUMBER
-!| TIME           |-->| PHYSICAL TIME
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief READS PHYSICAL TIME FOR A GIVEN ITERATION NUMBER
+!!
+!! @param[in]     FILE_ID MED FILE DESCRIPTOR
+!! @param[in]     RECORD  ITERATION NUMBER
+!! @param[out]    TIME    PHYSICAL TIME
+!! @param[out]    IERR    ERROR TAG
+      SUBROUTINE GET_DATA_TIME_MED(FILE_ID, RECORD, TIME, IERR)
 !
       IMPLICIT NONE
 !
@@ -3320,18 +3214,16 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_DATA_VALUE_MED (FILE_ID,RECORD,VAR_NAME,
+!> @brief READS DATA VALUES FOR A GIVEN ITERATION
+!!
+!! @param[in]     FILE_ID   MED FILE DESCRIPTOR
+!! @param[in]     RECORD    ITERATION NUMBER
+!! @param[in]     VAR_NAME  NAME OF THE DATA
+!! @param[in,out] RES_VALUE VECTOR WITH THE VALUE OF THE VARIABLE
+!! @param[in]     N
+!! @param[out]    IERR      ERROR TAG
+      SUBROUTINE GET_DATA_VALUE_MED(FILE_ID,RECORD,VAR_NAME,
      &  RES_VALUE,N,IERR)
-!
-!BRIEF    READS DATA VALUES FOR A GIVEN ITERATION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| RECORD         |<--| ITERATION NUMBER
-!| VAR_NAME       |<--| NAME OF THE DATA
-!| RES_VALUE      |-->| VECTOR WITH THE VALUE OF THE VARIABLE
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -3423,15 +3315,12 @@
 !
 !-----------------------------------------------------------------------
 !
+!> @brief WRITES THE TITLE OF THE MESH
+!!
+!! @param[in]     FILE_ID MED FILE DESCRIPTOR
+!! @param[in]     TITLE   TITLE OF THE MESH
+!! @param[out]    IERR    ERROR TAG
       SUBROUTINE SET_HEADER_MED(FILE_ID,TITLE,IERR)
-!
-!BRIEF    WRITES THE TITLE OF THE MESH
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| TITLE          |<--| TITLE OF THE MESH
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -3482,31 +3371,28 @@
 !
 !-----------------------------------------------------------------------
 !
+!> @brief WRITES A MESH IN A MED FILE
+!!
+!! @param[in]     FILE_ID     MED FILE DESCRIPTOR
+!! @param[in]     NB_DIM_PB   NUMBER OF DIMENSION OF THE PHYSICAL DOMAIN
+!! @param[in]     NB_DIM_MESH NUMBER OF DIMENSION OF THE MESH
+!! @param[in]     TYPE_ELEM   TYPE OF THE ELEMENT IN SLF FORMAT
+!! @param[in]     NDP         NUMBER OF POINTS PER ELEMENT
+!! @param[in]     NPTIR       NUMBER OF INTERFACE NODES FOR THE SUB-DOMAIN
+!! @param[in]     NELEM       TOTAL NUMBER OF ELEMENTS
+!! @param[in]     NPOIN       TOTAL NUMBER OF NODES
+!! @param[in]     IKLE        CONNECTIVITY TABLE
+!! @param[in]     KNOLG       NODES INDEX TABLE FROM LOCAL TO GLOBAL
+!! @param[in]     COORD       COORDINATES OF THE NODES
+!! @param[in]     NPLAN       NUMBER OF PLANES
+!! @param[in]     DATE        DATE OF THE FILE
+!! @param[in]     TIME        TIME OF THE FILE
+!! @param[in]     X_ORIG      Off set of the X coordinates
+!! @param[in]     Y_ORIG      Off set of the Y coordinates
+!! @param[out]    IERR        ERROR TAG
       SUBROUTINE SET_MESH_MED(FILE_ID,NB_DIM_PB,NB_DIM_MESH,TYPE_ELEM,
      &  NDP,NPTIR,NELEM,NPOIN,IKLE,KNOLG,COORD,NPLAN,
      &  DATE,TIME,X_ORIG,Y_ORIG,IERR)
-!
-!BRIEF    WRITES A MESH IN A MED FILE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| NB_DIM_PB      |<--| NUMBER OF DIMENSION OF THE PHYSICAL DOMAIN
-!| NB_DIM_MESH    |<--| NUMBER OF DIMENSION OF THE MESH
-!| TYPE_ELEM      |<--| TYPE OF THE ELEMENT IN SLF FORMAT
-!| NDP            |<--| NUMBER OF POINTS PER ELEMENT
-!| NPTIR          |<--| NUMBER OF INTERFACE NODES FOR THE SUB-DOMAIN
-!| NELEM          |<--| TOTAL NUMBER OF ELEMENTS
-!| NPOIN          |<--| TOTAL NUMBER OF NODES
-!| IKLE           |<--| CONNECTIVITY TABLE
-!| KNOLG          |<--| NODES INDEX TABLE FROM LOCAL TO GLOBAL
-!| COORD          |<--| COORDINATES OF THE NODES
-!| NPLAN          |<--| NUMBER OF PLANES
-!| DATE           |<--| DATE OF THE FILE
-!| TIME           |<--| TIME OF THE FILE
-!| X_ORIG         |<--| Off set of the X coordinates
-!| Y_ORIG         |<--| Off set of the Y coordinates
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -3845,22 +3731,19 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE ADD_DATA_MED (FILE_ID, VAR_NAME, TIME, RECORD,
+!> @brief WRITE DATA VALUES FOR A GIVEN VARIABLE
+!!        ONLY FOR VALUES WITH DOUBLE PRECISION, ONE COMPONENT AND VALUE
+!!        ON THE NODES
+!!
+!! @param[in]     FILE_ID   MED FILE DESCRIPTOR
+!! @param[in]     VAR_NAME  NAME OF THE DATA
+!! @param[in]     TIME      PHYSICAL TIME
+!! @param[in]     RECORD    ITERATION NUMBER
+!! @param[in]     VAR_VALUE TABLE OF VARIABLE VALUES
+!! @param[in]     N         NUMBER OF ELEMENTS
+!! @param[out]    IERR      ERROR TAG
+      SUBROUTINE ADD_DATA_MED(FILE_ID, VAR_NAME, TIME, RECORD,
      &  VAR_VALUE, N, IERR)
-!
-!BRIEF    WRITE DATA VALUES FOR A GIVEN VARIABLE
-!         ONLY FOR VALUES WITH DOUBLE PRECISION, ONE COMPONENT AND VALUE
-!         ON THE NODES
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| VAR_NAME       |<--| NAME OF THE DATA
-!| TIME           |<--| PHYSICAL TIME
-!| RECORD         |<--| ITERATION NUMBER
-!| VAR_VALUE      |<--| TABLE OF VARIABLE VALUES
-!| N              |<--| NUMBER OF ELEMENTS
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -3934,24 +3817,17 @@
       RETURN
       END SUBROUTINE
 #if defined HAVE_MED
+!> @brief Transfer group and families definition from source_id into
+!!        dest_id
+!!
+!! @param[in]     SOURCE_ID        FILE DESCRIPTOR OF INPUT FILE
+!! @param[in]     DEST_ID          FILE DESCRIPTOR OF OUTPUT FILE
+!! @param[in,out] MNAME_SRC        MESH NAME FOR INPUT FILE
+!! @param[in,out] MNAME_DST        MESH NAME FOR OUTPUT FILE
+!! @param[out]    HAS_FAM_ON_POINT CONNECTIVITY FOR OUTPUT FILE BOUNDARY ELEMENTS
+!! @param[out]    IERR             0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE TRANSFER_GROUP_INFO_COMMON_MED(SOURCE_ID,DEST_ID,
      &                    MNAME_SRC,MNAME_DST,HAS_FAM_ON_POINT,IERR)
-!BRIEF    Transfer group and families definition from source_id into
-!+        dest_id
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| SOURCE_ID       |-->| FILE DESCRIPTOR OF INPUT FILE
-!| DEST_ID         |-->| FILE DESCRIPTOR OF OUTPUT FILE
-!| MNAME_SRC       |<->| MESH NAME FOR INPUT FILE
-!| MNAME_DST       |<->| MESH NAME FOR OUTPUT FILE
-!| HAS_FAM_ON_POINT|-->| CONNECTIVITY FOR OUTPUT FILE BOUNDARY ELEMENTS
-!| IERR            |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -4102,37 +3978,28 @@
       END SUBROUTINE
 #endif
 !
+!> @brief Transfer group information from source_id into dest_id
+!!        Writes boundary elements as well where dest_id is a partition
+!!        of source_id
+!!
+!! @param[in]     SOURCE_ID     FILE DESCRIPTOR OF INPUT FILE
+!! @param[in]     DEST_ID       FILE DESCRIPTOR OF OUTPUT FILE
+!! @param[in]     TYP_BND_ELEM
+!! @param[in]     IKLE_BND_DEST CONNECTIVITY FOR OUTPUT FILE BOUNDARY ELEMENTS
+!! @param[in]     NELEBD_DEST   NUMBER OF BOUNDARY ELEMENTS IN OUTPUT FILE
+!! @param[in]     NDP_DEST      Number of node per element in output file
+!! @param[in]     NELEBD_SRC    Number of noudary elements in the input file
+!! @param[in]     KNOGL_BND     Local to global numbering for boundary elements
+!! @param[in]     TRANS_POINT   IF TRUE TRANSFERING GROUP ON POINTS AS WELL
+!! @param[in]     NPOIN_SRC     Number of points in input file
+!! @param[in]     NPOIN_DEST    Number if points in output file
+!! @param[in]     KNOLG         Local to global numbering
+!! @param[out]    IERR          0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE TRANSFER_GROUP_PART_INFO_MED(
      &     SOURCE_ID, DEST_ID,
      &     TYP_BND_ELEM, IKLE_BND_DEST, NELEBD_DEST,
      &     NDP_DEST, NELEBD_SRC, KNOGL_BND,
      &     TRANS_POINT, NPOIN_SRC, NPOIN_DEST, KNOLG, IERR)
-!BRIEF    Transfer group information from source_id into dest_id
-!+        Writes boundary elements as well where dest_id is a partition
-!+        of source_id
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| SOURCE_ID      |-->| FILE DESCRIPTOR OF INPUT FILE
-!| DEST_ID        |-->| FILE DESCRIPTOR OF OUTPUT FILE
-!| TYPE_ELEM      |-->| TYPE OF THE ELEMENTS
-!| TYPE_BND_ELEM  |-->| TYPE OF THE BOUNDARY ELEMENTS
-!| IKLE_BND_DEST  |-->| CONNECTIVITY FOR OUTPUT FILE BOUNDARY ELEMENTS
-!| NELEBD_DEST    |-->| NUMBER OF BOUNDARY ELEMENTS IN OUTPUT FILE
-!| NDP_DEST       |-->| Number of node per element in output file
-!| NELEBD_SRC     |-->| Number of noudary elements in the input file
-!| KNOGL_BND      |-->| Local to global numbering for boundary elements
-!| TRANS_POINT    |-->| IF TRUE TRANSFERING GROUP ON POINTS AS WELL
-!| NPOIN_SRC      |-->| Number of points in input file
-!| NPOIN_DEST     |-->| Number if points in output file
-!| KNOLG          |-->| Local to global numbering
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
 !
       IMPLICIT NONE
 !
@@ -4384,29 +4251,23 @@
 #endif
       END SUBROUTINE
 !
+!> @brief Transfer group information from source_id into dest_id
+!!        Writes boundary elements as well
+!!
+!! @param[in]     SOURCE_ID    FILE DESCRIPTOR OF INPUT FILE
+!! @param[in]     DEST_ID      FILE DESCRIPTOR OF OUTPUT FILE
+!! @param[in]     TYP_ELEM     TYPE OF THE ELEMENTS
+!! @param[in]     TYP_BND_ELEM TYPE OF THE BOUNDARY ELEMENTS
+!! @param[in]     IKLE_BND     CONNECTIVITY TABLE OF THE BOUNDARY ELEMENTS
+!! @param[in]     NELEBD       NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     NDP          NUMBER OF NODES PER ELEMENT
+!! @param[in]     TRANS_ELEM   IF TRUE TRANSFERING GROUP ON TYP_ELT AS WELL
+!! @param[in]     TRANS_POINT  IF TRUE TRANSFERING GROUP ON POINTS AS WELL
+!! @param[out]    IERR         0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE TRANSFER_GROUP_INFO_MED(SOURCE_ID, DEST_ID, TYP_ELEM,
      &                               TYP_BND_ELEM, IKLE_BND, NELEBD,
      &                               NDP, TRANS_ELEM,
      &                               TRANS_POINT, IERR)
-!BRIEF    Transfer group information from source_id into dest_id
-!         Writes boundary elements as well
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| SOURCE_ID      |-->| FILE DESCRIPTOR OF INPUT FILE
-!| DEST_ID        |-->| FILE DESCRIPTOR OF OUTPUT FILE
-!| TYPE_ELT       |-->| TYPE OF THE ELEMENTS
-!| TYPE_BND_ELT   |-->| TYPE OF THE BOUNDARY ELEMENTS
-!| TRANS_ELEM     |-->| IF TRUE TRANSFERING GROUP ON TYP_ELT AS WELL
-!| TRANS_POINT    |-->| IF TRUE TRANSFERING GROUP ON POINTS AS WELL
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
 !
       IMPLICIT NONE
 !
@@ -4717,25 +4578,23 @@
 !
 !-----------------------------------------------------------------------
 !
+!> @brief WRITE DATA VALUES FOR A GIVEN VARIABLE
+!!        ONLY FOR VALUES WITH DOUBLE PRECISION, ONE COMPONENT AND VALUE
+!!        ON THE NODES
+!!
+!! @param[in]     FILE_ID      MED FILE DESCRIPTOR
+!! @param[in]     TYPE_BND_ELT TYPE OF THE BOUNDARY ELEMENT
+!! @param[in]     NELEBD       NUMBER OF BOUNDARY ELEMENT
+!! @param[in]     NDP          NUMBER OF NODES PER ELEMENT
+!! @param[in]     IKLE_BND
+!! @param[in]     NPTFR
+!! @param[in]     LIHBOR       TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in]     LIUBOR       TYPE OF BOUNDARY CONDITIONS ON U
+!! @param[in]     LIVBOR       TYPE OF BOUNDARY CONDITIONS ON V
+!! @param[in]     LITBOR       PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
+!! @param[out]    IERR         ERROR TAG
       SUBROUTINE SET_BND_MED(FILE_ID,TYPE_BND_ELT,NELEBD,NDP,IKLE_BND,
      &                       NPTFR,LIHBOR,LIUBOR,LIVBOR,LITBOR,IERR)
-!
-!BRIEF    WRITE DATA VALUES FOR A GIVEN VARIABLE
-!         ONLY FOR VALUES WITH DOUBLE PRECISION, ONE COMPONENT AND VALUE
-!         ON THE NODES
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| MED FILE DESCRIPTOR
-!| TYPE_BND_ELT   |<--| TYPE OF THE BOUNDARY ELEMENT
-!| NELEBD         |<--| NUMBER OF BOUNDARY ELEMENT
-!| NDP            |<--| NUMBER OF NODES PER ELEMENT
-!| IKLE           |<--| CONNECTIVITY TABLE OF THE BOUNDARY ELEMENTS
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON U
-!| LIVBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON V
-!| LITBOR         |-->| PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -4995,21 +4854,19 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE UPDATE_DATA_MESH_MED (FILE_ID,TIME,RECORD,NB_DIM_MESH,
+!> @brief UPDATE MESH COORDINATES
+!!
+!! @note ONLY FOR MOVING MESH
+!!
+!! @param[in]     FILE_ID     MED FILE DESCRIPTOR
+!! @param[in]     TIME        PHYSICAL TIME
+!! @param[in]     RECORD      ITERATION NUMBER
+!! @param[in]     NB_DIM_MESH DIMENSION OF THE MESH
+!! @param[in]     NPOIN       NUMBER OF POINTS IN THE MESH
+!! @param[in]     COORD       COORDINATES TABLE
+!! @param[out]    IERR        ERROR TAG
+      SUBROUTINE UPDATE_DATA_MESH_MED(FILE_ID,TIME,RECORD,NB_DIM_MESH,
      &                                 NPOIN,COORD,IERR)
-!
-!BRIEF    UPDATE MESH COORDINATES
-!         ONLY FOR MOVING MESH
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| MED FILE DESCRIPTOR
-!| TIME           |-->| PHYSICAL TIME
-!| RECORD         |-->| ITERATION NUMBER
-!| NB_DIM_MESH    |-->| DIMENSION OF THE MESH
-!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| COORD          |-->| COORDINATES TABLE
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -5057,16 +4914,14 @@
 !
 !-----------------------------------------------------------------------
 !
+!> @brief FIND ' U ' ' V ' ' W ' ' X ' ' Y ' ' Z ' IN NAME FIELD OF
+!!        SCALAR OR VECTOR
+!!
+!! @param[in,out] STRING   THE NAME OF THE VARIABLE TO TEST
+!! @param[in,out] COMP_NUM DIRECTION OF VECTOR
+!! @param[in,out] ISVECTOR TRUE IF VECTOR
       SUBROUTINE IFVECTOR_(STRING,COMP_NUM,ISVECTOR)
 !
-!BRIEF    FIND ' U ' ' V ' ' W ' ' X ' ' Y ' ' Z ' IN NAME FIELD OF
-!+        SCALAR OR VECTOR
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| STRING         |<->| THE NAME OF THE VARIABLE TO TEST
-!| COMP_NUM       |<--| DIRECTION OF VECTOR
-!| ISVECTOR       |<--| TRUE IF VECTOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       CHARACTER(LEN=32), INTENT(INOUT) :: STRING
       INTEGER, INTENT(INOUT)             :: COMP_NUM
       LOGICAL, INTENT(INOUT)             :: ISVECTOR
@@ -5138,15 +4993,12 @@
 !
 !-----------------------------------------------------------------------
 !
+!> @brief CONVERTS ELEMENT TYPE FROM SLF FORMAT TO MED
+!!
+!! @param[in]     TYPE_ELEM     ELEMENT TYPE WITH SLF FORMAT
+!! @param[in,out] TYPE_ELEM_MED ELEMENT TYPE WITH MED FORMAT
+!! @param[out]    IERR          ERROR TAG
       SUBROUTINE CONVERT_ELEM_TYPE(TYPE_ELEM,TYPE_ELEM_MED,IERR)
-!
-!BRIEF    CONVERTS ELEMENT TYPE FROM SLF FORMAT TO MED
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TYPE_ELEM         |<--| ELEMENT TYPE WITH SLF FORMAT
-!| TYPE_ELEM_MED     |-->| ELEMENT TYPE WITH MED FORMAT
-!| IERR              |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       INTEGER, INTENT(IN)  :: TYPE_ELEM
       INTEGER(KIND=KMED_INT), INTENT(INOUT) :: TYPE_ELEM_MED
@@ -5198,15 +5050,13 @@
 !
 !-----------------------------------------------------------------------
 !
+!> @brief DEDUCES NUMBER OF NODES FROM ELEMENT TYPE IN MED NUMBERING
+!!
+!! @param[in]     TYPE_ELEM_MED ELEMENT TYPE WITH MED NUMBERING
+!! @param[in,out] NDP           NUMBER OF NODES PER ELEMENT
+!! @param[out]    IERR          ERROR TAG
       SUBROUTINE NDP_FROM_ELEMENT_TYPE_MED(TYPE_ELEM_MED,NDP,IERR)
 !
-!brief    DEDUCES NUMBER OF NODES FROM ELEMENT TYPE IN MED NUMBERING
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TYPE_ELEM_MED     |-->| ELEMENT TYPE WITH MED NUMBERING
-!| NDP               |-->| NUMBER OF NODES PER ELEMENT
-!| IERR              |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       INTEGER(KIND=KMED_INT), INTENT(IN)  :: TYPE_ELEM_MED
       INTEGER, INTENT(INOUT) :: NDP
       INTEGER, INTENT(OUT) :: IERR
@@ -5241,15 +5091,13 @@
 !
 !-----------------------------------------------------------------------
 !
+!> @brief DEDUCES NUMBER OF NODES FROM ELEMENT TYPE IN MED NUMBERING
+!!
+!! @param[in]     FILE_ID       ID OF THE MED FILE
+!! @param[in]     TYPE_BND_ELEM ELEMENT TYPE WITH BIEF NUMBERING
+!! @param[out]    IERR          ERROR TAG
       SUBROUTINE IDENTIFY_BND_ELMT(FILE_ID,TYPE_BND_ELEM,IERR)
 !
-!brief    DEDUCES NUMBER OF NODES FROM ELEMENT TYPE IN MED NUMBERING
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TYPE_BND_ELEM     |-->| ELEMENT TYPE WITH BIEF NUMBERING
-!| FILE_ID           |-->| ID OF THE MED FILE
-!| IERR              |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       INTEGER, INTENT(IN)  :: FILE_ID
       INTEGER, INTENT(IN)  :: TYPE_BND_ELEM
       INTEGER, INTENT(OUT) :: IERR

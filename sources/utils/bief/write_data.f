@@ -1,58 +1,26 @@
-!                   *********************
-                    SUBROUTINE WRITE_DATA
-!                   *********************
-!
+!> @brief WRITES DATA VALUES ON A MESH INTO THE DATA FILE OF THE
+!!        GIVEN FILE FORMAT.
+!!
+!! @details
+!! DATA VALUES ARE STORED IN A BIEF_OBJ BLOCK (BVARSOR),
+!! AND THE LOGICAL OUTVAR INDICATES FOR EACH VARIABLE IF
+!! WE SHOULD PRINT IT OUT OR NOT.
+!!
+!! @param[in]     FFORMAT  FILE FORMAT
+!! @param[in]     FILERES  LOGICAL UNIT OF FILE
+!! @param[in]     NVARS    NUMBER OF VARIABLES
+!! @param[in]     TIME     TIME
+!! @param[in]     TIMESTEP TIME STEP (INTEGER), NOT DT
+!! @param[in]     OUTVAR   VARIABLES TO BE PUT IN THE FILE
+!! @param[in]     NOMVAR   NAME OF VARIABLES
+!! @param[in]     BVARSOR  BIEF BLOCK CONTAINING THE VARIABLES VARIABLES
+!! @param[in]     N        NUMBER OF VALUES (MAY BE DIFFERENT FROM
+!!                         THE NUMBER OF DEGREES OF FREEDOM, E.G. FOR
+!!                         QUADRATIC ELEMENTS ONLY THE LINEAR VALUES
+!!                         ARE EXITED)
+!! @param[in]     MESH     MESH STRUCTURE
+      SUBROUTINE WRITE_DATA
      &(FFORMAT,FILERES,NVARS,TIME,TIMESTEP,OUTVAR,NOMVAR,BVARSOR,N,MESH)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    WRITES DATA VALUES ON A MESH INTO THE DATA FILE OF THE
-!+                GIVEN FILE FORMAT.
-!+
-!+            DATA VALUES ARE STORED IN A BIEF_OBJ BLOCK (BVARSOR),
-!+                AND THE LOGICAL OUTVAR INDICATES FOR EACH VARIABLE IF
-!+                WE SHOULD PRINT IT OUT OR NOT.
-!
-!history  R NEBAUER (LNHE)
-!+        25/11/08
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  Y. AUDOUIN (EDF), V.STOBIAC (EDF)
-!+        10/12/2014
-!+        V7P0
-!+
-!+   Use of Hermes interface to write data and mesh update option
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT         |-->| FILE FORMAT
-!| FILERES         |-->| LOGICAL UNIT OF FILE
-!| NVARS           |-->| NUMBER OF VARIABLES
-!| TIME            |-->| TIME
-!| TIMESTEP        |-->| TIME STEP (INTEGER), NOT DT.
-!| OUTVAR          |-->| VARIABLES TO BE PUT IN THE FILE
-!| NOMVAR          |-->| NAME OF VARIABLES
-!| BVARSOR         |-->| BIEF BLOCK CONTAINING THE VARIABLES VARIABLES
-!| N               |-->| NUMBER OF VALUES (MAY BE DIFFERENT FROM
-!|                 |   | THE NUMBER OF DEGREES OF FREEDOM, E.G. FOR
-!|                 |   | QUADRATIC ELEMENTS ONLY THE LINEAR VALUES
-!|                 |   | ARE EXITED)
-!| MESH (OPTIONAL) |-->| MESH STRUCTURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_WRITE_DATA => WRITE_DATA
       USE INTERFACE_HERMES

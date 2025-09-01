@@ -1,27 +1,12 @@
-!                   *************************
-                    SUBROUTINE GET_MESH_L2G_NUMBERING
-!                   *************************
-!
+!> @brief Returns the local to global numbering array
+!!
+!! @param[in]     FFORMAT FORMAT OF THE FILE
+!! @param[in]     FID     FILE DESCRIPTOR
+!! @param[in,out] KNOLG   LOCAL TO GLOBAL NUMBERING ARRAY
+!! @param[in]     NPOIN   NUMBER OF NODES
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_MESH_L2G_NUMBERING
      &(FFORMAT,FID,KNOLG,NPOIN,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the local to global numbering array
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| KNOLG          |<->| LOCAL TO GLOBAL NUMBERING ARRAY
-!| NPOIN          |-->| NUMBER OF NODES
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

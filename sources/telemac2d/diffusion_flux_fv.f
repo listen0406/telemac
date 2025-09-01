@@ -1,35 +1,25 @@
-!                   ****************************
-                    SUBROUTINE DIFFUSION_FLUX_FV
-!                   ****************************
-!
+!> @brief COMPUTES THE DIFFUSION TERMS.
+!!
+!! @param[in]     IKLE    NUMBERING OF NODES IN THE TRIANGLE
+!! @param[in]     VAR     PRIMITIVE VARIABLE FOR DIFFUSION
+!! @param[in]     DPX     GRADIENTS OF AT NODES
+!! @param[in]     DPY     GRADIENTS OF AT NODES
+!! @param[in,out] CE      FLUX AT TIME N
+!! @param[in]     VNOCL   NORMAL VECTOR TO THE INTERFACE
+!! @param[in]     ELTSEG  SEGMENTS COMPOSING AN ELEMENT
+!! @param[in]     NUBO    GLOBAL INDICES OF EDGE EXTREMITIES
+!! @param[in]     IFABOR  ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+!! @param[in]     MVIS    DIFFUSION SCHEME
+!! @param[in]     VISC    DIFFUSIVITY
+!! @param[in]     COORD_R COORDINATES OF INTERPOLATION POINTS
+!! @param[in]     ALPHA_R LINEAR INTERPOLATION WEIGHTS
+!! @param[in]     LIVAR   TYPE OF BOUNDARY CONDITIONS
+!! @param[in]     VBORD   IMPOSED BOUNDARY VALUE FOR DIRICHLET BC
+!! @param[in]     DX      GRADIENTS AT NODES
+!! @param[in]     DY      GRADIENTS AT NODES
+      SUBROUTINE DIFFUSION_FLUX_FV
      &(IKLE,VAR,DPX,DPY,CE,VNOCL,ELTSEG,NUBO,IFABOR,
      & MVIS,VISC,COORD_R,ALPHA_R,LIVAR,VBORD,DX,DY)
-!
-!***********************************************************************
-! TELEMAC2D   V8P3
-!***********************************************************************
-!
-!brief    COMPUTES THE DIFFUSION TERMS.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      IKLE       NUMBERING OF NODES IN THE TRIANGLE
-!>@param  [in]      VAR        PRIMITIVE VARIABLE FOR DIFFUSION
-!>@param  [in]      DPX        GRADIENTS OF AT NODES
-!>@param  [in]      DPY        GRADIENTS OF AT NODES
-!>@param  [in,out]  CE         FLUX AT TIME N
-!>@param  [in]      VNOCL      NORMAL VECTOR TO THE INTERFACE
-!>@param  [in]      ELTSEG     SEGMENTS COMPOSING AN ELEMENT
-!>@param  [in]      NUBO       GLOBAL INDICES OF EDGE EXTREMITIES
-!>@param  [in]      IFABOR     ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!>@param  [in]      MVIS       DIFFUSION SCHEME
-!>@param  [in]      VISC       DIFFUSIVITY
-!>@param  [in]      COORD_R    COORDINATES OF INTERPOLATION POINTS
-!>@param  [in]      ALPHA_R    LINEAR INTERPOLATION WEIGHTS
-!>@param  [in]      LIVAR      TYPE OF BOUNDARY CONDITIONS
-!>@param  [in]      VBORD      IMPOSED BOUNDARY VALUE FOR DIRICHLET BC
-!>@param  [in]      DX         GRADIENTS AT NODES
-!>@param  [in]      DY         GRADIENTS AT NODES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE BIEF_DEF, ONLY: NCSIZE

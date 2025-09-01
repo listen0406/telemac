@@ -1,72 +1,44 @@
-!                   ********************
-                    SUBROUTINE BORD_TIDE
-!                   ********************
-!
+!> @brief MODIFIES THE BOUNDARY CONDITIONS ARRAYS FOR TIDES
+!!        WHEN THEY VARY IN TIME.
+!!
+!! @param[in]     ZF              BOTTOM TOPOGRAPHY
+!! @param[in]     NBOR            GLOBAL NUMBER OF BOUNDARY POINTS
+!! @param[in]     LIHBOR          TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in]     LIUBOR          TYPE OF BOUNDARY CONDITIONS ON VELOCITY
+!! @param[in]     NPOIN           NUMBER OF POINTS
+!! @param[in]     NPTFR           NUMBER OF BOUNDARY POINTS
+!! @param[in]     TEMPS           TIME IN SECONDS
+!! @param[in]     DT              TIME STEP
+!! @param[in]     NUMLIQ          LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
+!! @param[in]     KENT            CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!! @param[in]     KENTU           CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
+!! @param[in]     TIDALTYPE       TYPE OF TIDE TO MODEL
+!! @param[in]     CTIDE           COEFFICIENT TO CALIBRATE THE TIDAL RANGE
+!! @param[in]     MSL             COEFFICIENT TO CALIBRATE THE SEA LEVEL
+!! @param[in]     CTIDEV          COEFFICIENT TO CALIBRATE THE VELOCITIES
+!! @param[in]     NODALCORR       OPTION FOR CALCULATION OF NODAL FACTOR CORRECTION F
+!! @param[in]     NFOT            LOGICAL UNIT OF HARMONIC CONSTANTS FILE
+!! @param[in]     BOUNDARY_COLOUR AN INTEGER LINKED TO BOUNDARY POINTS
+!!                                BY DEFAULT THE LAST LINE OF BOUNDARY CONDITIONS
+!!                                FILE, HENCE THE GLOBAL BOUNDARY NUMBER, BUT CAN
+!!                                BE CHANGED BY USER.
+!! @param[in,out] HBTIDE          WATER DEPTH ON TIDAL BOUNDARY CONDITIONS
+!! @param[in,out] UBTIDE          VELOCITY ON TIDAL BOUNDARY CONDITIONS
+!! @param[in,out] VBTIDE          VELOCITY ON TIDAL BOUNDARY CONDITIONS
+!! @param[in,out] NUMTIDE         NUMBER OF THE TIDAL BOUNDARY
+!!                                ASSOCIATED TO EACH POINT OF THE BOUNDARY
+!! @param[in,out] ICALHW          NUMBER THAT MAY BE CHOSEN BY THE USER
+!!                                TO CALIBRATE HIGH WATER OR AUTOMATICALLY CHOSEN
+!!                                IN CASE OF THE MODELLING OF A SCHEMATIC TIDE
+!! @param[in]     MARDAT          DATE (YEAR,MONTH,DAY)
+!! @param[in]     MARTIM          TIME (HOUR,MINUTE,SECOND)
+!! @param[in]     TM2S2N2EQUAL    LOGICAL TO IMPOSE THE PERIODS OF S2 AND N2 WAVES
+!!                                TO BE EQUAL TO THE PERIOD OF M2 WAVE
+      SUBROUTINE BORD_TIDE
      &(ZF,NBOR,LIHBOR,LIUBOR,NPOIN,NPTFR,TEMPS,DT,
      & NUMLIQ,KENT,KENTU,TIDALTYPE,CTIDE,MSL,CTIDEV,NODALCORR,
      & NFOT,BOUNDARY_COLOUR,HBTIDE,UBTIDE,VBTIDE,NUMTIDE,ICALHW,
      & MARDAT,MARTIM,TM2S2N2EQUAL)
-!
-!***********************************************************************
-! TELEMAC2D   V6P3                                   28/10/2010
-!***********************************************************************
-!
-!brief    MODIFIES THE BOUNDARY CONDITIONS ARRAYS FOR TIDES
-!+                WHEN THEY VARY IN TIME.
-!+
-!
-!history  C-T PHAM (LNHE)
-!+        28/10/2010
-!+        V6P1
-!+
-!history  C-T PHAM (LNHE)
-!+        31/10/2012
-!+        V6P3
-!+   Bug correction when MARTIM not equal to midnight or noon
-!+   New calculation of UPVM2 and UPVN2 + new factor UPVS2
-!+   in NODALUPV_PUGH subroutine
-!
-!history  C-T PHAM (LNHE)
-!+        08/10/2014
-!+        V7P0
-!+   Bug correction for option periods of S2 and N2 equal to M2
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BOUNDARY_COLOUR|-->| AN INTEGER LINKED TO BOUNDARY POINTS
-!|                |   | BY DEFAULT THE LAST LINE OF BOUNDARY CONDITIONS
-!|                |   | FILE, HENCE THE GLOBAL BOUNDARY NUMBER, BUT CAN
-!|                |   | BE CHANGED BY USER.
-!| CTIDE          |-->| COEFFICIENT TO CALIBRATE THE TIDAL RANGE
-!| CTIDEV         |-->| COEFFICIENT TO CALIBRATE THE VELOCITIES
-!| DT             |-->| TIME STEP
-!| HBTIDE         |<->| WATER DEPTH ON TIDAL BOUNDARY CONDITIONS
-!| ICALHW         |<->| NUMBER THAT MAY BE CHOSEN BY THE USER
-!|                |   | TO CALIBRATE HIGH WATER OR AUTOMATICALLY CHOSEN
-!|                |   | IN CASE OF THE MODELLING OF A SCHEMATIC TIDE
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY
-!| MARDAT         |-->| DATE (YEAR,MONTH,DAY)
-!| MARTIM         |-->| TIME (HOUR,MINUTE,SECOND)
-!| MSL            |-->| COEFFICIENT TO CALIBRATE THE SEA LEVEL
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NFOT           |-->| LOGICAL UNIT OF HARMONIC CONSTANTS FILE
-!| NODALCORR      |-->| OPTION FOR CALCULATION OF NODAL FACTOR CORRECTION F
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
-!| NUMTIDE        |<->| NUMBER OF THE TIDAL BOUNDARY
-!|                |   | ASSOCIATED TO EACH POINT OF THE BOUNDARY
-!| TEMPS          |-->| TIME IN SECONDS
-!| TIDALTYPE      |-->| TYPE OF TIDE TO MODEL
-!| TM2S2N2EQUAL   |-->| LOGICAL TO IMPOSE THE PERIODS OF S2 AND N2 WAVES
-!|                |   | TO BE EQUAL TO THE PERIOD OF M2 WAVE
-!| UBTIDE         |<->| VELOCITY ON TIDAL BOUNDARY CONDITIONS
-!| VBTIDE         |<->| VELOCITY ON TIDAL BOUNDARY CONDITIONS
-!| ZF             |-->| BOTTOM TOPOGRAPHY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_BORD_TIDE => BORD_TIDE

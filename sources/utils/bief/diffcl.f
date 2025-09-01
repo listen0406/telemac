@@ -1,43 +1,16 @@
-!                   *****************
-                    SUBROUTINE DIFFCL
-!                   *****************
-!
+!> @brief INITIALISES THE VALUE OF THE TRACER FOR BOUNDARY
+!!        CONDITIONS OF TYPE DIRICHLET, IN THE DIFFUSION STEP.
+!!
+!! @param[in]     LITBOR TYPES OF BOUNDARY CONDITIONS FOR THE TRACER
+!! @param[in]     TTILD  TRACER AFTER ADVECTION
+!! @param[in,out] TBOR   PRESCRIBED BOUNDARY CONDITIONS ON T.
+!! @param[in]     NBOR   GLOBAL NUMBERS OF BOUNDARY POINTS
+!! @param[in]     ICONV  THE CONVENTION FOR THE ADVECTION SCHEME
+!!                       E.G. 1 FOR CHARACTERISTICS
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+      SUBROUTINE DIFFCL
      &(LITBOR,TTILD,TBOR,NBOR,ICONV,NPOIN,NPTFR)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    INITIALISES THE VALUE OF THE TRACER FOR BOUNDARY
-!+                CONDITIONS OF TYPE DIRICHLET, IN THE DIFFUSION STEP.
-!
-!history  J-M HERVOUET (LNHE)
-!+        09/10/2009
-!+        V6P0
-!+   MOVED FROM TELEMAC-2D TO ALLOW CALL BY SISYPHE
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ICONV          |-->| THE CONVENTION FOR THE ADVECTION SCHEME
-!|                |   | E.G. 1 FOR CHARACTERISTICS
-!| LITBOR         |-->| TYPES OF BOUNDARY CONDITIONS FOR THE TRACER
-!| NBOR           |-->| GLOBAL NUMBERS OF BOUNDARY POINTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| TBOR           |<->| PRESCRIBED BOUNDARY CONDITIONS ON T.
-!| TTILD          |-->| TRACER AFTER ADVECTION.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC
 !

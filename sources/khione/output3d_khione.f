@@ -1,31 +1,23 @@
-!                     **************************
-                      SUBROUTINE OUTPUT3D_KHIONE
-!                     **************************
-!
+!> @brief "WRAPPER" FOR WRITE_HEADER, WRITE_MESH AND DESIMP SO THAT
+!!        OUTPUTS CAN BE DONE FROM WITHIN TELEMAC-3D WHEN USING
+!!        THE COUPLED MODEL RATHER THAN CONFLICTING PRINTOUT
+!!        PERIODS, VARSOR, MAXVAR, ETC.
+!!
+!! @param[in]     TITLE  STUDY TITLE
+!! @param[in]     AT     CURRENT TIME IN SECONDS
+!! @param[in]     LT     CURRENT NUMBER OF TIME STEPS
+!! @param[in]     MESH   MESH STRUCTURE
+!! @param[in]     DATE   START DATE
+!! @param[in]     MARTIM START TIME
+!! @param[in]     ISHEAD 1: WRITE HEADER; 0: DOES NOT WRITE HEADER
+!! @param[in]     ISMESH 1: WRITE MESH; 0: DOES NOT WRITE MESH
+!! @param[in]     ISVARS 1: WRITE VARS; 0: DOES NOT WRITE VARS
+!! @param[in]     TN
+!! @param[in]     NPOIN3
+!! @param[in]     NPLAN
+      SUBROUTINE OUTPUT3D_KHIONE
      &(TITLE,AT,LT,MESH,DATE,MARTIM,ISHEAD,ISMESH,ISVARS,
      & TN,NPOIN3,NPLAN)
-!
-!***********************************************************************
-! KHIONE   V7P3
-!***********************************************************************
-!
-!brief    "WRAPPER" FOR WRITE_HEADER, WRITE_MESH AND DESIMP SO THAT
-!+            OUTPUTS CAN BE DONE FROM WITHIN TELEMAC-3D WHEN USING
-!+            THE COUPLED MODEL RATHER THAN CONFLICTING PRINTOUT
-!+            PERIODS, VARSOR, MAXVAR, ETC.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| CURRENT TIME IN SECONDS
-!| DATE           |-->| START DATE
-!| ISHEAD         !-->| 1: WRITE HEADER; 0: DOES NOT WRITE HEADER
-!| ISMESH         !-->| 1: WRITE MESH; 0: DOES NOT WRITE MESH
-!| ISVARS         !-->| 1: WRITE VARS; 0: DOES NOT WRITE VARS
-!| LT             |-->| CURRENT NUMBER OF OF TIME STEP
-!| MARTIM         |-->| START TIME
-!| M3D            |-->| TRUE IF CALLED BY T3D
-!| MESH           |-->| MESH STRUCTURE
-!| TITLE          |-->| STUDY TITLE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_KHIONE

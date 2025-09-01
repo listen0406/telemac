@@ -1,28 +1,22 @@
-!                       *****************
-                        SUBROUTINE PRESEL
-!                       *****************
-!
+!> @brief Preprocess parameters and data before calling FMTSEL
+!!        TRIGRID file
+!!
+!! @param[in]     IKLE   Connectivity
+!! @param[in,out] TRAV1  Working arrays
+!! @param[in]     NELEM  Total number of elements in the mesh
+!! @param[in]     NELMAX
+!! @param[in]     NDP    Number of node per element
+!! @param[in,out] TEXTE  Names and units of the variables
+!! @param[in]     NBFOND Number of bathymetric files (5 maxi)
+!! @param[in,out] SORLEO Variables that we wish to write to (26 bools)
+!! @param[in,out] COLOR
+!! @param[in,out] NSFOND
+!! @param[in]     NVARIN
+!! @param[in,out] NVAROU
+!! @param[in]     MAILLE
+      SUBROUTINE PRESEL
      &(IKLE,TRAV1,NELEM,NELMAX,NDP,TEXTE,NBFOND,SORLEO,COLOR,
      & NSFOND,NVARIN,NVAROU,MAILLE)
-!
-!***********************************************************************
-! STBTEL V5P2
-!***********************************************************************
-!
-!brief    Preprocess parameters and data before calling FMTSEL
-!+           TRIGRID file
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE      |<->| Connectivity
-!| TRAV1     |<->| Working arrays
-!| NELEM     |-->| Total number of elements in the mesh
-!| NPMAX     |-->| Actual siwe of the x and y arrays
-!|           |   | (npmax = npoin + 0.1*nelem)
-!| NDP       |-->| Number of node per element
-!| TEXTE     |<->| Names and units of the variables
-!| NBFOND    |-->| Number of bathymetric files (5 maxi)
-!| SORLEO    |-->| Variables that we wish to write to (26 bools)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

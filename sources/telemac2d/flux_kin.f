@@ -1,25 +1,16 @@
-!                       *******************
-                        SUBROUTINE FLUX_KIN
-!                       *******************
+!> @brief Computes kinetic fluxes at the ij interface
+!!
+!! @param[in]     HIJ RECONSTRUCTED WATER DEPTH ON LEFT CELL
+!! @param[in]     HJI RECONSTRUCTED WATER DEPTH ON RIGHT CELL
+!! @param[in]     U1  VELOCITY U ON THE LEFT CELL
+!! @param[in]     U2  VELOCITY U ON THE RIGHT CELL
+!! @param[in]     V1  VELOCITY V ON THE LEFT CELL
+!! @param[in]     V2  VELOCITY V ON THE RIGHT CELL
+!! @param[in]     XNN X COMPONENT OF THE INTERFACE NORMAL
+!! @param[in]     YNN Y COMPONENT OF THE INTERFACE NORMAL
+!! @param[in,out] FLX FLUX AT THE INTERFACE
+      SUBROUTINE FLUX_KIN
      &(HIJ,HJI,U1,U2,V1,V2,XNN,YNN,FLX)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!>@brief  Computes kinetic fluxes at the ij interface
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  FLX        FLUX AT THE INTERFACE
-!>@param  [in]      HIJ        RECONSTRUCTED WATER DEPTH ON LEFT CELL
-!>@param  [in]      HJI        RECONSTRUCTED WATER DEPTH ON RIGHT CELL
-!>@param  [in]      U1         VELOCITY U ON THE LEFT CELL
-!>@param  [in]      U2         VELOCITY U ON THE RIGHT CELL
-!>@param  [in]      V1         VELOCITY V ON THE LEFT CELL
-!>@param  [in]      V2         VELOCITY V ON THE RIGHT CELL
-!>@param  [in]      XNN        X COMPONENT OF THE INTERFACE NORMAL
-!>@param  [in]      YNN        Y COMPONENT OF THE INTERFACE NORMAL
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FLUX_KIN => FLUX_KIN
       USE DECLARATIONS_TELEMAC2D, ONLY: GRAV

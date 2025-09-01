@@ -1,26 +1,5 @@
-!                   ************************
-                    SUBROUTINE DEALL_ARTEMIS
-!                   ************************
-!
-!
-!***********************************************************************
-! ARTEMIS
-!***********************************************************************
-!
-!brief    Memory deallocation of structures, aliases, blocks...
-!
-!history  Y. AUDOUIN (LNHE)
-!+        24/04/1997
-!+        V8P0
-!+        Creation of the file
-!
-!history  N.DURAND (HRW)
-!+        August 2018
-!+        V7P3
-!+   added a clause for the de-allocation of BDALE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Memory deallocation of structures, aliases, blocks...
+      SUBROUTINE DEALL_ARTEMIS
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

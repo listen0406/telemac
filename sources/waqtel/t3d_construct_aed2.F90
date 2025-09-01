@@ -1,43 +1,22 @@
-!                 *****************************
-                  SUBROUTINE T3D_CONSTRUCT_AED2 &
-!                 *****************************
-!
+!> @brief Allows exchange of variables when coupling with AED2 for 3D case
+!!        modele tuflowfv_construct-extern_wq
+!!
+!! @param[in]     DT         TIME STEP
+!! @param[in]     TA         TRACER
+!! @param[in]     RHO4AED2   WATER DENSITY
+!! @param[in]     V2DPAR     INTEGRAL OF 2D TEST FUNCTIONS
+!! @param[in]     NPLAN      NUMBER OF HORIZONTAL PLANES
+!! @param[in]     SALI4AED2  SALINITY
+!! @param[in]     TEMP4AED2  TEMPERATURE
+!! @param[in]     WINDSPD    MAGNITUDE OF WIND SPEED
+!! @param[in]     NPOIN2     NUMBER OF POINTS IN THE 2D MESH
+!! @param[in]     NPOIN3     NUMBER OF POINTS IN THE 3D MESH
+!! @param[in]     THICK4AED2 THICKNESS OF LAYERS
+!! @param[in]     BENTH4AED2 NUMBER OF THE BENTHOS LAYER
+!! @param[in]     RAIN       RAIN
+      SUBROUTINE T3D_CONSTRUCT_AED2 &
       (DT,TA,RHO4AED2,V2DPAR,NPLAN,SALI4AED2,TEMP4AED2,WINDSPD,NPOIN2,&
        NPOIN3,THICK4AED2,BENTH4AED2,RAIN)
-!
-!***********************************************************************
-! WAQTEL      V8P0
-!***********************************************************************
-!
-!brief    Allows exchange of variables when coupling with AED2 for 3D case
-!         modele tuflowfv_construct-extern_wq
-!
-!history  M. Jodeau
-!+        10/08/2016
-!+        V7P3
-!+       CREATION
-!
-!history  C.-T. PHAM (LNHE)
-!+        15/11/2018
-!+        V8P0
-!+   Variation of salinity, temperature, density with the order expected
-!+   by AED2 (from top to bottom, then 2D number) + real wind velocity
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BENTH4AED2     |-->| NUMBER OF THE BENTHOS LAYER
-!| DT             |-->| TIME STEP
-!| NPLAN          |-->| NUMBER OF HORIZONTAL PLANES
-!| NPOIN2         |-->| NUMBER OF POINTS IN THE 2D MESH
-!| NPOIN3         |-->| NUMBER OF POINTS IN THE 3D MESH
-!| RAIN           |-->| RAIN
-!| RHO4AED2       |-->| WATER DENSITY
-!| SALI4AED2      |-->| SALINITY
-!| TA             |-->| TRACER
-!| TEMP4AED2      |-->| TEMPERATURE
-!| THICK4AED2     |-->| THICKNESS OF LAYERS
-!| V2DPAR         |-->| INTEGRAL OF 2D TEST FUNCTIONS
-!| WINDSPD        |-->| MAGNITUDE OF WIND SPEED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

@@ -1,56 +1,26 @@
-!                   *****************
-                    SUBROUTINE GTSH41
-!                   *****************
-!
+!> @brief Gives the starting element and the barycentric coordinates of
+!!        the head of characteristics.
+!!
+!! @param[in,out] SHP     BARYCENTRIC COORDINATES OF NODES IN THEIR
+!!                        ASSOCIATED ELEMENT "ELT"
+!! @param[in,out] SHZ     BARYCENTRIC COORDINATES ON THE VERTICAL
+!! @param[in,out] SHF
+!! @param[in]     WS      VERTICAL VELOCITY IN TRANSFORMED MESH
+!! @param[in]     FS
+!! @param[in,out] ELT     2D ELEMENT CHOSEN FOR EVERY POINT
+!! @param[in,out] ETA     LEVEL CHOSEN FOR EVERY POINT
+!! @param[in,out] FRE
+!! @param[in]     IKLE    CONNECTIVITY TABLE
+!! @param[in]     ELTCAR  STARTING ELEMENT FOR LINEAR AND QUADRATIC POINTS
+!! @param[in,out] NPOIN2
+!! @param[in]     NELMAX2 MAXIMUM NUMBER OF 2D ELEMENTS
+!! @param[in]     NPLAN   NUMBER OF PLANES
+!! @param[in]     JF
+!! @param[in]     NF
+!! @param[in]     YA4D
+      SUBROUTINE GTSH41
      &(SHP,SHZ,SHF,WS,FS,ELT,ETA,FRE,IKLE,ELTCAR,
      & NPOIN2,NELMAX2,NPLAN,JF,NF,YA4D)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    Gives the starting element and the barycentric coordinates of
-!+        the head of characteristics.
-!
-!history  J-M JANIN (LNH)
-!+        21/08/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. DENIS (SINETICS) & J-M HERVOUET (LNHE)
-!+        09/05/2012
-!+        V6P2
-!+   New version using ELTCAR (done in MAKE_ELTCAR called by INBIEF)
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELT            |<--| 2D ELEMENT CHOSEN FOR EVERY POINT
-!| ETA            |-->| LEVEL CHOSEN FOR EVERY POINT
-!| ELTCAR         |-->| STARTING ELEMENT FOR LINEAR AND QUADRATIC POINTS
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| NELMAX2        |-->| MAXIMUM NUMBER OF 2D ELEMENTS
-!| NPLAN          |-->| NUMBER OF PLANES
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| QUAB           |-->| IF YES, THERE ARE QUASI-BUBBLE VARIABLES
-!| QUAD           |-->| IF YES, THERE ARE QUADRATIC VARIABLES
-!| SHP            |<--| BARYCENTRIC COORDINATES OF NODES IN THEIR
-!|                |   | ASSOCIATED ELEMENT "ELT"
-!| SHZ            |<--| BARYCENTRIC COORDINATES ON THE VERTICAL
-!| WS             |-->| VERTICAL VELOCITY IN TRANSFORMED MESH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

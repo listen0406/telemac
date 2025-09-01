@@ -1,35 +1,9 @@
-!                       ********************
-                        SUBROUTINE LECBREACH
-!                       ********************
-!
+!> @brief READ THE BREACHES DATA FILE, ALLOCATE THE DEDICATED ARRAY
+!!        AND IDENTIFY THE NODES
+!!
+!! @param[in]     IFIC LOGICAL UNIT OF BREACHES DATA FILE
+      SUBROUTINE LECBREACH
      &(IFIC)
-!
-!***********************************************************************
-! TELEMAC2D   V8P5
-!***********************************************************************
-!
-!brief    READ THE BREACHES DATA FILE, ALLOCATE THE DEDICATED ARRAY
-!+        AND IDENTIFY THE NODES
-!
-!
-!history  P. CHASSE (CETMEF) / C.COULET (ARTELIA)
-!+        03/08/2012
-!+        V6P2
-!+        Creation
-!
-!history  Y.B. TADESSE (TUHH, INSTITUTE OF RIVER AND COASTAL ENGINEERING)
-!+        14/02/2014
-!+        V6P3R2
-!+   Addition of later breach growth option
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        01/07/2016
-!+        V7P2
-!+   ITMP now an allocatable array, not automatic array ITMP(NPOIN).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFIC           |-->| LOGICAL UNIT OF BREACHES DATA FILE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D

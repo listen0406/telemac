@@ -1,177 +1,116 @@
-!                   ******************
-                    SUBROUTINE CPIKLE3
-!                   ******************
-!
+!> @brief EXTENDS THE CONNECTIVITY TABLE.
+!!        BUILDS HERE THE CONNECTIVITY FOR A MESH OF PRISMS
+!!        SPLIT IN TETRAHEDRONS.
+!!
+!! @verbatim
+!!     DIFFERENT WAYS OF SPLITTING PRISMS :
+!!     TO ENSURE MATCHING OF TETRAHEDRONS, FACES OF TRIANGLES ARE "SIGNED"
+!!     WITH 1 OR 2 DEPENDING OF THE GLOBAL NUMBERS OF THEIR POINTS, TAKEN IN
+!!     COUNTER-CLOCKWISE DIRECTION. A FACE 1 IN A TRIANGLE WILL BE 2 IN ITS
+!!     NEIGHBOUR AND THIS IS USED TO HAVE A CORRECT SPLITTING. THE SPLITTING
+!!     DEPENDING ON THE "SIGNS" OF THE 3 FACES IS GIVEN IN ARRAY TETRA.
+!!     TETRA(2,2,2,3,4)
+!!     FIRST 3 DIMENSIONS : TYPE OF FACE
+!!                      1 : CUT RECTANGLE BETWEEN  LOW-LEFT AND HIGH-RIGHT
+!!                      2 : CUT RECTANGLE BETWEEN  HIGH-LEFT AND LOW-RIGHT
+!!     4TH DIMENSION : NUMBER OF TETRAHEDRON
+!!     5TH DIMENSION : 4 POINTS OF THE TETRAHEDRON (IN LOCAL PRISM NUMBERING)
+!!     1 1 2 SPLITTING
+!!     TETRA(1,1,2,1,1)= 1
+!!     TETRA(1,1,2,1,2)= 2
+!!     TETRA(1,1,2,1,3)= 3
+!!     TETRA(1,1,2,1,4)= 6
+!!     TETRA(1,1,2,2,1)= 4
+!!     TETRA(1,1,2,2,2)= 6
+!!     TETRA(1,1,2,2,3)= 5
+!!     TETRA(1,1,2,2,4)= 1
+!!     TETRA(1,1,2,3,1)= 5
+!!     TETRA(1,1,2,3,2)= 2
+!!     TETRA(1,1,2,3,3)= 1
+!!     TETRA(1,1,2,3,4)= 6
+!!     2 1 1 SPLITTING
+!!     TETRA(2,1,1,1,1)= 1
+!!     TETRA(2,1,1,1,2)= 2
+!!     TETRA(2,1,1,1,3)= 3
+!!     TETRA(2,1,1,1,4)= 4
+!!     TETRA(2,1,1,2,1)= 4
+!!     TETRA(2,1,1,2,2)= 6
+!!     TETRA(2,1,1,2,3)= 5
+!!     TETRA(2,1,1,2,4)= 2
+!!     TETRA(2,1,1,3,1)= 6
+!!     TETRA(2,1,1,3,2)= 3
+!!     TETRA(2,1,1,3,3)= 2
+!!     TETRA(2,1,1,3,4)= 4
+!!     1 2 1 SPLITTING
+!!     TETRA(1,2,1,1,1)= 1
+!!     TETRA(1,2,1,1,2)= 2
+!!     TETRA(1,2,1,1,3)= 3
+!!     TETRA(1,2,1,1,4)= 5
+!!     TETRA(1,2,1,2,1)= 4
+!!     TETRA(1,2,1,2,2)= 6
+!!     TETRA(1,2,1,2,3)= 5
+!!     TETRA(1,2,1,2,4)= 3
+!!     TETRA(1,2,1,3,1)= 4
+!!     TETRA(1,2,1,3,2)= 1
+!!     TETRA(1,2,1,3,3)= 3
+!!     TETRA(1,2,1,3,4)= 5
+!!     2 2 1 SPLITTING
+!!     TETRA(2,2,1,1,1)= 1
+!!     TETRA(2,2,1,1,2)= 2
+!!     TETRA(2,2,1,1,3)= 3
+!!     TETRA(2,2,1,1,4)= 4
+!!     TETRA(2,2,1,2,1)= 4
+!!     TETRA(2,2,1,2,2)= 6
+!!     TETRA(2,2,1,2,3)= 5
+!!     TETRA(2,2,1,2,4)= 3
+!!     TETRA(2,2,1,3,1)= 5
+!!     TETRA(2,2,1,3,2)= 2
+!!     TETRA(2,2,1,3,3)= 4
+!!     TETRA(2,2,1,3,4)= 3
+!!     1 2 2 SPLITTING
+!!     TETRA(1,2,2,1,1)= 1
+!!     TETRA(1,2,2,1,2)= 2
+!!     TETRA(1,2,2,1,3)= 3
+!!     TETRA(1,2,2,1,4)= 5
+!!     TETRA(1,2,2,2,1)= 4
+!!     TETRA(1,2,2,2,2)= 6
+!!     TETRA(1,2,2,2,3)= 5
+!!     TETRA(1,2,2,2,4)= 1
+!!     TETRA(1,2,2,3,1)= 6
+!!     TETRA(1,2,2,3,2)= 3
+!!     TETRA(1,2,2,3,3)= 5
+!!     TETRA(1,2,2,3,4)= 1
+!!     2 1 2 SPLITTING
+!!     TETRA(2,1,2,1,1)= 1
+!!     TETRA(2,1,2,1,2)= 2
+!!     TETRA(2,1,2,1,3)= 3
+!!     TETRA(2,1,2,1,4)= 6
+!!     TETRA(2,1,2,2,1)= 4
+!!     TETRA(2,1,2,2,2)= 6
+!!     TETRA(2,1,2,2,3)= 5
+!!     TETRA(2,1,2,2,4)= 2
+!!     TETRA(2,1,2,3,1)= 4
+!!     TETRA(2,1,2,3,2)= 1
+!!     TETRA(2,1,2,3,3)= 6
+!!     TETRA(2,1,2,3,4)= 2
+!! @endverbatim
+!!
+!! @note ON EACH LAYER THE BOTTOM TETRAHEDRONS MUST BE
+!!       TREATED FIRST, SO THAT IKLE SENT TO SUBROUTINE
+!!       VOISIN BE THE SAME AS WITH PRISMS OR TRIANGLES
+!!       FOR THE NELEM2 FIRST ELEMENTS.
+!!       CONSEQUENTLY THE FIRST 3 POINTS OF TETRAHEDRON 1
+!!       ARE ALWAYS 1,2 AND 3.
+!!
+!! @param[in,out] IKLE3   3D CONNECTIVITY TABLE
+!! @param[in,out] IKLES   2D CONNECTIVITY TABLE WITH DIMENSION (3,NELEM2)
+!! @param[in,out] NELEM2  NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NELMAX2 MAXIMUM NUMBER OF ELEMENTS IN 2D
+!! @param[in]     NPOIN2  NUMBER OF POINTS IN 2D
+!! @param[in,out] NPLAN   NUMBER OF PLANES
+!! @param[in]     KNOLG   GIVES THE ORIGINAL GLOBAL NUMBER OF POINTS
+      SUBROUTINE CPIKLE3
      &(IKLE3,IKLES,NELEM2,NELMAX2,NPOIN2,NPLAN,KNOLG)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    EXTENDS THE CONNECTIVITY TABLE.
-!+
-!+            BUILDS HERE THE CONNECTIVITY FOR A MESH OF PRISMS
-!+                SPLIT IN TETRAHEDRONS.
-!code
-!+     DIFFERENT WAYS OF SPLITTING PRISMS :
-!+
-!+     TO ENSURE MATCHING OF TETRAHEDRONS, FACES OF TRIANGLES ARE "SIGNED"
-!+     WITH 1 OR 2 DEPENDING OF THE GLOBAL NUMBERS OF THEIR POINTS, TAKEN IN
-!+     COUNTER-CLOCKWISE DIRECTION. A FACE 1 IN A TRIANGLE WILL BE 2 IN ITS
-!+     NEIGHBOUR AND THIS IS USED TO HAVE A CORRECT SPLITTING. THE SPLITTING
-!+     DEPENDING ON THE "SIGNS" OF THE 3 FACES IS GIVEN IN ARRAY TETRA.
-!+
-!+
-!+     TETRA(2,2,2,3,4)
-!+
-!+     FIRST 3 DIMENSIONS : TYPE OF FACE
-!+                      1 : CUT RECTANGLE BETWEEN  LOW-LEFT AND HIGH-RIGHT
-!+                      2 : CUT RECTANGLE BETWEEN  HIGH-LEFT AND LOW-RIGHT
-!+
-!+     4TH DIMENSION : NUMBER OF TETRAHEDRON
-!+     5TH DIMENSION : 4 POINTS OF THE TETRAHEDRON (IN LOCAL PRISM NUMBERING)
-!+
-!+     1 1 2 SPLITTING
-!+
-!+     TETRA(1,1,2,1,1)= 1
-!+     TETRA(1,1,2,1,2)= 2
-!+     TETRA(1,1,2,1,3)= 3
-!+     TETRA(1,1,2,1,4)= 6
-!+
-!+     TETRA(1,1,2,2,1)= 4
-!+     TETRA(1,1,2,2,2)= 6
-!+     TETRA(1,1,2,2,3)= 5
-!+     TETRA(1,1,2,2,4)= 1
-!+
-!+     TETRA(1,1,2,3,1)= 5
-!+     TETRA(1,1,2,3,2)= 2
-!+     TETRA(1,1,2,3,3)= 1
-!+     TETRA(1,1,2,3,4)= 6
-!+
-!+     2 1 1 SPLITTING
-!+
-!+     TETRA(2,1,1,1,1)= 1
-!+     TETRA(2,1,1,1,2)= 2
-!+     TETRA(2,1,1,1,3)= 3
-!+     TETRA(2,1,1,1,4)= 4
-!+
-!+     TETRA(2,1,1,2,1)= 4
-!+     TETRA(2,1,1,2,2)= 6
-!+     TETRA(2,1,1,2,3)= 5
-!+     TETRA(2,1,1,2,4)= 2
-!+
-!+     TETRA(2,1,1,3,1)= 6
-!+     TETRA(2,1,1,3,2)= 3
-!+     TETRA(2,1,1,3,3)= 2
-!+     TETRA(2,1,1,3,4)= 4
-!+
-!+     1 2 1 SPLITTING
-!+
-!+     TETRA(1,2,1,1,1)= 1
-!+     TETRA(1,2,1,1,2)= 2
-!+     TETRA(1,2,1,1,3)= 3
-!+     TETRA(1,2,1,1,4)= 5
-!+
-!+     TETRA(1,2,1,2,1)= 4
-!+     TETRA(1,2,1,2,2)= 6
-!+     TETRA(1,2,1,2,3)= 5
-!+     TETRA(1,2,1,2,4)= 3
-!+
-!+     TETRA(1,2,1,3,1)= 4
-!+     TETRA(1,2,1,3,2)= 1
-!+     TETRA(1,2,1,3,3)= 3
-!+     TETRA(1,2,1,3,4)= 5
-!+
-!+     2 2 1 SPLITTING
-!+
-!+     TETRA(2,2,1,1,1)= 1
-!+     TETRA(2,2,1,1,2)= 2
-!+     TETRA(2,2,1,1,3)= 3
-!+     TETRA(2,2,1,1,4)= 4
-!+
-!+     TETRA(2,2,1,2,1)= 4
-!+     TETRA(2,2,1,2,2)= 6
-!+     TETRA(2,2,1,2,3)= 5
-!+     TETRA(2,2,1,2,4)= 3
-!+
-!+     TETRA(2,2,1,3,1)= 5
-!+     TETRA(2,2,1,3,2)= 2
-!+     TETRA(2,2,1,3,3)= 4
-!+     TETRA(2,2,1,3,4)= 3
-!+
-!+     1 2 2 SPLITTING
-!+
-!+     TETRA(1,2,2,1,1)= 1
-!+     TETRA(1,2,2,1,2)= 2
-!+     TETRA(1,2,2,1,3)= 3
-!+     TETRA(1,2,2,1,4)= 5
-!+
-!+     TETRA(1,2,2,2,1)= 4
-!+     TETRA(1,2,2,2,2)= 6
-!+     TETRA(1,2,2,2,3)= 5
-!+     TETRA(1,2,2,2,4)= 1
-!+
-!+     TETRA(1,2,2,3,1)= 6
-!+     TETRA(1,2,2,3,2)= 3
-!+     TETRA(1,2,2,3,3)= 5
-!+     TETRA(1,2,2,3,4)= 1
-!+
-!+     2 1 2 SPLITTING
-!+
-!+     TETRA(2,1,2,1,1)= 1
-!+     TETRA(2,1,2,1,2)= 2
-!+     TETRA(2,1,2,1,3)= 3
-!+     TETRA(2,1,2,1,4)= 6
-!+
-!+     TETRA(2,1,2,2,1)= 4
-!+     TETRA(2,1,2,2,2)= 6
-!+     TETRA(2,1,2,2,3)= 5
-!+     TETRA(2,1,2,2,4)= 2
-!+
-!+     TETRA(2,1,2,3,1)= 4
-!+     TETRA(2,1,2,3,2)= 1
-!+     TETRA(2,1,2,3,3)= 6
-!+     TETRA(2,1,2,3,4)= 2
-!
-!note     IMPORTANT : ON EACH LAYER THE BOTTOM TETRAHEDRONS MUST BE
-!+                     TREATED FIRST, SO THAT IKLE SENT TO SUBROUTINE
-!+                     VOISIN BE THE SAME AS WITH PRISMS OR TRIANGLES
-!+                     FOR THE NELEM2 FIRST ELEMENTS.
-!+                     CONSEQUENTLY THE FIRSt 3 POINTS OF TETRAHEDRON 1
-!+                     ARE ALWAYS 1,2 AND 3.
-!
-!history  J-M HERVOUET (LNH)
-!+        23/08/99
-!+        V5P3
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNH)
-!+        28/11/2011
-!+        V6P2
-!+   Use of KNOLG in case of parallelism, to get the same splitting of
-!+   than in scalar mode. Loops on planes and elements swapped.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE3          |<->| 3D CONNECTIVITY TABLE
-!| IKLES          |-->| 2D CONNECTIVITY TABLE WITH DIMENSION (3,NELEM2)
-!| KNOLG          |-->| GIVES THE ORIGINAL GLOBAL NUMBER OF POINTS
-!| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
-!| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
-!| NPLAN          |-->| NUMBER OF PLANES
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, ONLY : NCSIZE
       USE DECLARATIONS_TELEMAC, ONLY : TETRA

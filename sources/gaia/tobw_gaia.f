@@ -1,30 +1,22 @@
-!                   ********************
-                    SUBROUTINE TOBW_GAIA
-!                   ********************
-!
+!> @brief Computes the wave friction stress. The friction
+!!        coefficient is computed using SWART formulation (1976).
+!!
+!! @par References
+!! - Offshore sediment transport and equilibrium beach profiles.
+!!   Technical report, Delft University, 1976. See pg.211.
+!! - Predictive equations regarding coastal transports.
+!!   Coastal Engineering, 1976. See 2.4.4)
+!!
+!! @param[in,out] TOBW  Wave induced shear stress
+!! @param[in]     CF    Quadratic friction coefficient
+!! @param[in,out] FW    Quadratic friction coefficient (wave)
+!! @param[in]     UW    Orbital velocity (wave)
+!! @param[in]     TW    Wave period
+!! @param[in]     HN    Water depth at time n
+!! @param[in]     NPOIN Number of points
+!! @param[in]     XMVE  Fluid density
+      SUBROUTINE TOBW_GAIA
      &(TOBW ,CF, FW, UW,TW,HN,NPOIN,XMVE)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes the wave friction stress. The friction
-!!       coefficient is computed using SWART formulation (1976).
-!!       (1.Offshore sediment transport and equilibrium beach profiles.
-!!       Technical report, Delft University, 1976. See pg.211.
-!!       2.Predictive equations regarding coastal transports.
-!!       Coastal Engineering, 1976. See 2.4.4)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     CF    Quadratic friction coefficient
-!>@param[in]     FW    Quadratic friction coefficient (wave)
-!>@param[in]     HN    Water depth at time n
-!>@param[in]     NPOIN Number of points
-!>@param[in,out] TOBW  Wave induced shear stress
-!>@param[in]     TW    Wave period
-!>@param[in]     UW    Orbital velocity (wave)
-!>@param[in]     XMVE  Fluid density
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

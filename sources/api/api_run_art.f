@@ -1,7 +1,4 @@
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@brief $function to control telemac2d execution
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
+!> @brief Subroutines to control ARTEMIS execution
       MODULE API_RUN_ART
 !
       USE API_HANDLE_ERROR
@@ -37,17 +34,16 @@
       CONTAINS
       !
       ! SET THE LU AND LNG VALUES
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Initialise the instance and set the output
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] U_LU Output stream id
-      !>@param[in] U_LNG Output kanguage 2 english 1 french
-      !>@param[in] U_COMM The mpi communicator (-1 if none)
-      !>@param[in] U_STD_OUTPUT If false listing in file
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                      error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !> @brief Initialise the instance and set the output
+      !!
+      !! @param[in,out] INST         The instance
+      !! @param[in]     U_LU         Output stream id
+      !! @param[in]     U_LNG        Output kanguage 2 english 1 french
+      !! @param[in]     U_COMM       The mpi communicator (-1 if none)
+      !! @param[in]     U_STD_OUTPUT If false listing in file
+      !! @param[out]    IERR         0 if subroutine successful,
+      !!                             error id otherwise
       SUBROUTINE RUN_SET_CONFIG_ART_D(INST, U_LU, U_LNG, U_COMM,
      &                                U_STD_OUTPUT, IERR)
         TYPE(INSTANCE_ART),  INTENT(INOUT) :: INST
@@ -66,16 +62,14 @@
 !
 !!!!!!! FUNCTION HANDLING THE EXECUTION OF THE SIMULATION
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Reads the case file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] CAS_FILE Path to the case file
-      !>@param[in] DICO_FILE Path to the dictionary file
-      !>@param[in] INIT If true p_init is called
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Reads the case file
+      !!
+      !! @param[in,out] INST      The instance
+      !! @param[in]     CAS_FILE  Path to the case file
+      !! @param[in]     DICO_FILE Path to the dictionary file
+      !! @param[in]     INIT      If true p_init is called
+      !! @param[out]    IERR      0 if subroutine successful,
+      !!                          error id otherwise
       SUBROUTINE RUN_READ_CASE_ART_D(INST,CAS_FILE, DICO_FILE,INIT,IERR)
 !
         TYPE(INSTANCE_ART), INTENT(INOUT) :: INST
@@ -109,13 +103,11 @@
 !
       END SUBROUTINE RUN_READ_CASE_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Allocate all of telemac2d variables
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Allocate all of telemac2d variables
+      !!
+      !! @param[in,out] INST The instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_ALLOCATION_ART_D(INST,IERR)
         TYPE(INSTANCE_ART), INTENT(INOUT) :: INST
         INTEGER,            INTENT(OUT) :: IERR
@@ -138,13 +130,11 @@
 !
       END SUBROUTINE RUN_ALLOCATION_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Initialise the telemac2d variables
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Initialise the telemac2d variables
+      !!
+      !! @param[in,out] INST The instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_INIT_ART_D(INST,IERR)
 !
         TYPE(INSTANCE_ART), INTENT(INOUT) :: INST
@@ -158,13 +148,11 @@
 !
       END SUBROUTINE RUN_INIT_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Run a timestep in telemac2d
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Run a timestep in telemac2d
+      !!
+      !! @param[in,out] INST The instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_TIMESTEP_ART_D(INST,IERR)
 !
         TYPE(INSTANCE_ART), INTENT(INOUT) :: INST
@@ -175,14 +163,11 @@
         CALL ARTEMIS
       END SUBROUTINE RUN_TIMESTEP_ART_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Finalize a telemac2d run
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
+      !> @brief Finalize a telemac2d run
+      !!
+      !! @param[in,out] INST The instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_FINALIZE_ART_D(INST,IERR)
 !
         TYPE(INSTANCE_ART), INTENT(INOUT) :: INST

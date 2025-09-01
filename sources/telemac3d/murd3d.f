@@ -1,7 +1,86 @@
-!                   *****************
-                    SUBROUTINE MURD3D
-!                   *****************
-!
+!> @brief ADVECTION OF A VARIABLE WITH THE DISTRIBUTIVE SCHEME
+!!        AFTER HAVING COMPUTED THE DISTRIBUTION MATRIX WHICH IS:
+!!        - COMMON TO ALL THE VARIABLES (N SCHEME),
+!!        - SPECIFIC TO EACH VARIABLE (PSI SCHEME).
+!!
+!! @warning FOR THE N SCHEME
+!!          MATRIX B MUST BE CONFUSED WITH MATRIX A
+!!
+!! @param[in,out] SFC       BIEF STRUCTURE OF FC
+!! @param[in,out] FC        VARIABLE AFTER CONVECTION
+!! @param[in]     FN        VARIABLE AT TIME N
+!! @param[in]     VOLU      CONTROL VOLUME AT TIME N+1
+!! @param[in]     VOLUN     CONTROL VOLUME AT TIME N
+!! @param[in,out] VOLU2     LIKE VOLU, BUT ASSEMBLED IN PARALLEL
+!! @param[in,out] SVOLU2    STRUCTURE OF VOLU2
+!! @param[in,out] B         MATRIX
+!! @param[in,out] DB        NOT SYMMETRIC MURD MATRIX OPTION N
+!! @param[in,out] XB        NOT SYMMETRIC MURD MATRIX OPTION N
+!! @param[in]     DIM1XB    FIRST DIMENSION OF XB
+!! @param[in,out] TRA01     WORK ARRAY OF DIMENSION NPOIN3 EQUIVALENT TO
+!!                          VOLU2 FOR CURRENT FINAL TIME
+!! @param[in,out] TRA02     WORK ARRAY
+!! @param[in,out] TRA03     WORK ARRAY
+!! @param[in,out] STRA01    STRUCTURE OF TRA01
+!! @param[in,out] STRA02    STRUCTURE OF TRA02
+!! @param[in,out] STRA03    STRUCTURE OF TRA03
+!! @param[in]     IKLE3     GLOBAL 3D CONNECTIVITY
+!! @param[in,out] MESH2D    2D MESH
+!! @param[in,out] MESH3D    3D MESH
+!! @param[in,out] NELEM3    NUMBER OF ELEMENTS IN 3D
+!! @param[in]     NELMAX    MAXIMUM NUMBER OF ELEMENTS IN 3D
+!! @param[in]     NPOIN3    NUMBER OF 3D POINTS
+!! @param[in]     DT        TIME STEP
+!! @param[in]     SCHCF     ADVECTION SCHEME FOR F
+!! @param[in]     INFOR     INFORMATIONS FOR SOLVERS
+!! @param[in]     CALFLU    INDICATE IF FLUX IS CALCULATED FOR BALANCE
+!! @param[in,out] FLUXB     FLUX FOR F FOR BALANCE
+!! @param[in,out] FLUX      FLUXES TO BE CHANGED
+!! @param[in]     FLUEXT    OUTPUT FLUX BY NODE
+!! @param[in]     S0F       EXPLICIT SOURCE TERM
+!! @param[in]     NSCE      NUMBER OF GIVEN POINTS FOR SOURCES
+!! @param[in]     ISCE
+!! @param[in]     KSCE
+!! @param[in]     SOURCES   SOURCES
+!! @param[in]     FSCE      SOURCE
+!! @param[in]     RAIN      IF YES, THERE IS RAIN OR EVAPORATION
+!! @param[in]     PLUIE     RAIN IN M/S MULTIPLIED BY VOLU2D
+!! @param[in]     PARAPLUIE RAIN IN M/S MULTIPLIED BY V2DPAR
+!! @param[in]     TRAIN     VALUE OF TRACER IN RAIN
+!! @param[in]     NPOIN2    NUMBER OF POINTS IN 2D
+!! @param[in,out] MINFC     MINIMUM VALUE FOR FC
+!! @param[in,out] MAXFC     MAXIMUM VALUE FOR FC
+!! @param[in]     MASKPT    MASKING PER POINT
+!!                          =1. : NORMAL   =0. : MASKED
+!! @param[in]     OPTBAN    OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
+!!                          MODIFIED AND PIECE-WISE LINEAR
+!! @param[in]     FLODEL    FLUX BY MESH EDGES
+!! @param[in]     FLOPAR    FLUXES BY SEGMENT, ASSEMBLED IN PARALLEL
+!! @param[in]     GLOSEG    FIRST AND SECOND POINT OF SEGMENTS
+!! @param[in]     DIMGLO    FIRST DIMENSION OF GLOSEG
+!! @param[in]     NSEG      NUMBER OF SEGMENTS
+!! @param[in]     NPLAN     NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     IELM3     TYPE OF ELEMENT (41:PRISM, ETC.)
+!! @param[in]     OPTSOU
+!! @param[in]     NPTFR3
+!! @param[in]     NBOR3
+!! @param[in]     FLUEXTPAR
+!! @param[in,out] FBORL
+!! @param[in]     ZN
+!! @param[in,out] FI_I
+!! @param[in,out] ZSTART
+!! @param[in,out] ZEND
+!! @param[in,out] FINSUB
+!! @param[in,out] T2_01
+!! @param[in]     BEDBOU
+!! @param[in,out] BEDFLU
+!! @param[in]     OPTADV    NUMBER OF SEGMENTS
+!!                          1 CLASSICAL EXPLICIT SCHEME
+!!                          2 PREDICTOR CORRECTOR
+!!                          3 PREDICTOR CORRECTOR SECOND ORDER
+!!                          4 LOCALLY IMPLICIT
+!! @param[in]     NCO_DIST  NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES
+      SUBROUTINE MURD3D
      &(SFC,FC,FN,VOLU,VOLUN,VOLU2,SVOLU2,B,DB,XB,DIM1XB,
      & TRA01,TRA02,TRA03,STRA01,STRA02,STRA03,IKLE3,MESH2D,MESH3D,
      & NELEM3,NELMAX,NPOIN3,DT,SCHCF,INFOR,CALFLU,FLUXB,FLUX,
@@ -10,201 +89,6 @@
      & OPTBAN,FLODEL,FLOPAR,GLOSEG,DIMGLO,NSEG,NPLAN,IELM3,OPTSOU,
      & NPTFR3,NBOR3,FLUEXTPAR,FBORL,ZN,FI_I,ZSTART,ZEND,FINSUB,
      & T2_01,BEDBOU,BEDFLU,OPTADV,NCO_DIST)
-!
-!***********************************************************************
-! TELEMAC3D   V7P3
-!***********************************************************************
-!
-!brief    ADVECTION OF A VARIABLE WITH THE DISTRIBUTIVE SCHEME
-!+                AFTER HAVING COMPUTED THE DISTRIBUTION MATRIX WHICH IS:
-!+
-!+            - COMMON TO ALL THE VARIABLES (N SCHEME),
-!+
-!+            - SPECIFIC TO EACH VARIABLE (PSI SCHEME).
-!
-!warning  FOR THE N SCHEME
-!+            MATRIX B MUST BE CONFUSED WITH MATRIX A
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
-!
-!history
-!+        28/08/07
-!+
-!+   PSI SCHEME RE-WRITTEN, NO THEORETICAL CHANGES BUT
-!
-!history
-!+        19/11/07
-!+
-!+   RAIN HAD BEEN LEFT OUT IN THE PART WITH ALFA
-!
-!history  J-M HERVOUET (LNHE)
-!+        19/12/07
-!+
-!+   CHANGED MONOTONICITY CRITERION
-!
-!history  J-M HERVOUET (LNHE)
-!+        29/07/08
-!+
-!+   TIDAL FLATS WITH OPTBAN=2
-!
-!history  J-M HERVOUET (LNHE)
-!+        04/08/08
-!+
-!+   DIMENSIONS OF XA AND XB INVERTED (SEE ALSO MT14PP)
-!
-!history  J-M HERVOUET (LNHE)
-!+        22/06/09
-!+
-!+   FINITE VOLUME SCHEME ADDED
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!+
-!history  J-M HERVOUET (LNHE)
-!+        04/01/2012
-!+        V6P2
-!+   Adaptation to tetrahedra, PSI scheme optimised
-!
-!history  J-M HERVOUET (LNHE)
-!+        23/04/2012
-!+        V6P2
-!+   Values of tracers in rain taken into account.
-!
-!history  J-M HERVOUET (LNHE)
-!+        27/07/2015
-!+        V7P1
-!+   Guilty point in case of maximum iterations is now printed with its
-!+   global number in parallel.
-!
-!history  A. JOLY (EDF LAB, LNHE)
-!+        27/08/2015
-!+        V7P1
-!+   Imposed flowrates on the bed.
-!
-!history  A. LEROY (EDF LAB, LNHE)
-!+        28/08/2015
-!+        V7P1
-!+   Add the option OPTSOU to treat sources as a dirac (OPTSOU=2) or
-!+   not (OPTSOU=1).
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        24/03/2016
-!+        V7P2
-!+   New predictor-corrector schemes from Sara Pavan PhD.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        26/08/2016
-!+        V7P2
-!+   Correction in parallelism in the case of bed fluxes.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        24/09/2016
-!+        V7P2
-!+   Two errors corrected:
-!+   1) In formulas for boundary fluxes, sources and rain, one must not
-!+   mix the next value being built: FC, and the value at the
-!+   beginning of the sub-iteration, which is here called FINSUB.
-!+   In previous versions there was only FC, causing an error when more
-!+   than 1 type of source or sink was considered.
-!+   2) With sources, in the last IF(OPTSOU.EQ.1).. ELSEIF(OPTSOU.EQ.2)..
-!+   the actions were swapped.
-!+   3) The acceptable extrema in monotony proofs depend on the scheme.
-!+   Here they are different between first and second order.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        14/11/2016
-!+        V7P2
-!+   Other IF(OPTSOU.EQ.1).. ELSEIF(OPTSOU.EQ.2).. with actions swapped.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        10/09/2017
-!+        V7P3
-!+   Corrections when NELMAX is different from NELEM3.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        10/10/2017
-!+        V7P3
-!+   Treatment of explicit source terms moved at the end, after the
-!+   corrector. Otherwise the corrector cancels it.
-!+   Correction of the stability criterion of predictor-correctors (due
-!+   to error corrected in the previous theory, as done in 2D).
-!+   Diagonal of MURD matrix always recomputed (may be different
-!+   depending on the scheme option, currently not even assembled in
-!+   matriy.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| B              |-->| MATRIX
-!| CALFLU         |-->| INDICATE IF FLUX IS CALCULATED FOR BALANCE
-!| DB             |<->| NOT SYMMETRIC MURD MATRIX OPTION N
-!| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
-!| DIM1XB         |-->| FIRST DIMENSION OF XB
-!| DT             |-->| TIME STEP
-!| FC             |<->| VARIABLE AFTER CONVECTION
-!| FLODEL         |-->| FLUX BY MESH EDGES
-!| FLOPAR         |-->| FLUXES BY SEGMENT, ASSEMBLED IN PARALLEL
-!| FLUEXT         |-->| OUTPUT FLUX BY NODE
-!| FLUX           |<->| FLUXES TO BE CHANGED
-!| FLUXB          |<->| FLUX FOR F FOR BALANCE
-!| FN             |-->| VARIABLE AT TIME N
-!| FSCE           |-->| SOURCE
-!| GLOSEG         |-->| FIRST AND SECOND POINT OF SEGMENTS
-!| IELM3          |-->| TYPE OF ELEMENT (41:PRISM, ETC.)
-!| IKLE3          |-->| GLOBAL 3D CONNECTIVITY
-!| INFOR          |-->| INFORMATIONS FOR SOLVERS
-!| MASKPT         |-->| MASKING PER POINT.
-!|                |   | =1. : NORMAL   =0. : MASKED
-!| MAXFC          |<->| MAXIMUM VALUE FOR FC
-!| MESH2D         |<->| 2D MESH
-!| MESH3D         |<->| 3D MESH
-!| MINFC          |<->| MINIMUM VALUE FOR FC
-!| NCO_DIST       |-->| NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES
-!| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| NSCE           |-->| NUMBER OF GIVEN POINTS FOR SOURCES
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| OPTADV         |-->| NUMBER OF SEGMENTS
-!|                |   | 1 CLASSICAL EXPLICIT SCHEME
-!|                |   | 2 PREDICTOR CORRECTOR
-!|                |   | 3 PREDICTOR CORRECTOR SECOND ORDER
-!|                |   | 4 LOCALLY IMPLICIT
-!| OPTBAN         |-->| OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
-!|                |   | MODIFIED AND PIECE-WISE LINEAR
-!| PARAPLUIE      |-->| RAIN IN M/S MULTIPLIED BY V2DPAR
-!| PLUIE          |-->| RAIN IN M/S MULTIPLIED BY VOLU2D
-!| RAIN           |-->| IF YES, THERE IS RAIN OR EVAPORATION
-!| S0F            |-->| EXPLICIT SOURCE TERM
-!| SCHCF          |-->| ADVECTION SCHEME FOR F
-!| SFC            |<->| BIEF STRUCTURE OF FC
-!| SOURCES        |-->| SOURCES
-!| STRA01         |<->| STRUCTURE OF TRA01
-!| STRA02         |<->| STRUCTURE OF TRA02
-!| STRA03         |<->| STRUCTURE OF TRA03
-!| SVOLU2         |-->| STRUCTURE OF VOLU2
-!| TRA01          |<->| WORK ARRAY OF DIMENSION NPOIN3 EQUIVALENT TO
-!|                |   | VOLU2 FOR CURRENT FINAL TIME
-!| TRA02          |<->| WORK ARRAY
-!| TRA03          |<->| WORK ARRAY
-!| TRAIN          |-->| VALUE OF TRACER IN RAIN
-!| VOLU           |-->| CONTROL VOLUME AT TIME N+1
-!| VOLU2          |<->| LIKE VOLU, BUT ASSEMBLED IN PARALLEL
-!| VOLUN          |-->| CONTROL VOLUME AT TIME N
-!| XB             |<->| NOT SYMMETRIC MURD MATRIX OPTION N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_PARALLEL

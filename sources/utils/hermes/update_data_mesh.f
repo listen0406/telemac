@@ -1,30 +1,15 @@
-!                   ***************************
-                    SUBROUTINE UPDATE_DATA_MESH
-!                   ***************************
-!
+!> @brief Update mesh coordinates
+!!
+!! @param[in]     FFORMAT     Format of the file
+!! @param[in]     FILE_ID     File descriptor
+!! @param[in]     TIME        Time of the data
+!! @param[in]     RECORD      Time step of the data
+!! @param[in]     NB_DIM_MESH Dimension of the mesh
+!! @param[in]     NPOIN       Number of points in the mesh
+!! @param[in]     COORD       Coordinates table
+!! @param[out]    IERR        0 if no error during the opening
+      SUBROUTINE UPDATE_DATA_MESH
      &(FFORMAT,FILE_ID,TIME,RECORD,NB_DIM_MESH,NPOIN,COORD,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Update mesh coordinates
-!
-!history  V STOBIAC (LNHE)
-!+        10/12/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| file_id        |-->| File descriptor
-!| time           |-->| Time of the data
-!| record         |-->| Time step of the data
-!| NB_DIM_MESH    |-->| Dimension of the mesh
-!| NPOIN          |-->| Number of points in the mesh
-!| COORD          |-->| Coordinates table
-!| Ierr           |<--| 0 if no error during the opening
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_MED
       USE DECLARATIONS_SPECIAL

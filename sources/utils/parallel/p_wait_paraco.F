@@ -1,37 +1,9 @@
-!                   ************************
-                    SUBROUTINE P_WAIT_PARACO
-!                   ************************
-!
+!> @brief WAITS AT THE END OF PARACO.
+!!
+!! @param[in,out] IBUF ARRAY OF REQUESTS
+!! @param[in]     NB   LISTS LENGTH
+      SUBROUTINE P_WAIT_PARACO
      &(IBUF,NB)
-!
-!***********************************************************************
-! PARALLEL   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    WAITS AT THE END OF PARACO.
-!
-!history  PASCAL VEZOLLE (IBM)
-!+        23/06/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IBUF           |--->| ARRAY OF REQUESTS
-!| NB             |--->| LISTS LENGTH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL

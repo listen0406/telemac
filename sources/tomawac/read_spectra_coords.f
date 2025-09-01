@@ -1,26 +1,12 @@
-!                   ******************************
-                    SUBROUTINE READ_SPECTRA_COORDS
-!                   ******************************
-!
+!> @brief READS A LIST OF COORDINATES FROM AN EXTERNAL TEXT FILE
+!!        AND ADDS THEM TO THE EXISTING COORDINATES
+!!
+!! @param[in]     FID ID OF THE TEXT FILE TO BE READ
+!! @param[in,out] NP  NUMPER OF POINTS READ
+!! @param[in,out] XP  ABSCISSAE OF THE SPECTRUM POINTS
+!! @param[in,out] YP  ORDINATES OF THE SPECTRUM POINTS
+      SUBROUTINE READ_SPECTRA_COORDS
      &     (FID,NP,XP,YP)
-!
-!***********************************************************************
-!     TOMAWAC   V7P3                                   21/02/2017
-!***********************************************************************
-!
-!     brief    READS A LIST OF COORDINATES FROM AN EXTERNAL TEXT FILE
-!     +        AND ADDS THEM TO THE EXISTING COORDINATES
-!
-!     history  A. JOLY (EDF - LNHE)
-!     +        21/02/2017
-!     +        V7P3
-!     +   CREATED
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FID            |-->| ID OF THE TEXT FILE TO BE READ
-!| NP             |<->| NUMPER OF POINTS READ
-!| XP,YP          |<->| COORDINATES OF THE SPECTRUM POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_READ_SPECTRA_COORDS=>READ_SPECTRA_COORDS

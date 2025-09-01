@@ -1,28 +1,13 @@
-!                 *************************************
-                  DOUBLE PRECISION FUNCTION DIS_STA_CUR
-!                 *************************************
-!
+!> @brief PRESCRIBES THE DISCHARGE AS A FUNCTION OF THE FREE SURFACE
+!!        ELEVATION BY INTERPOLATING FROM A STAGE-DISCHARGE CURVE.
+!!
+!! @param[in]     IFRLIQ LIQUID BOUNDARY NUMBER
+!! @param[in]     NFRLIQ NUMBER OF LIQUID BOUNDARIES
+!! @param[in]     PTS    NUMBER OF POINTS IN THE STAGE-DISCHARGE CURVE
+!! @param[in]     QZ     ARRAY WITH STAGE-DISCHARGE CURVES
+!! @param[in]     ZN     ELEVATION
+      DOUBLE PRECISION FUNCTION DIS_STA_CUR
      &(IFRLIQ,PTS,QZ,NFRLIQ,ZN)
-!
-!***********************************************************************
-! TELEMAC2D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    PRESCRIBES THE DISCHARGE AS A FUNCTION OF THE FREE SURFACE
-!+        ELEVATION BY INTERPOLATING FROM A STAGE-DISCHARGE CURVE.
-!
-!history  J-M HERVOUET (LNHE)
-!+        28/11/2013
-!+        V7P0
-!+   First version inspired from sta_dis_cur.f
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFRLIQ         |-->| LIQUID BOUNDARY NUMBER
-!| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!| PTS            |-->| NUMBER OF POINTS IN THE STAGE-DISCHARGE CURVE
-!| QZ             |-->| ARRAY WITH STAGE-DISCHARGE CURVES
-!| ZN             |-->| ELEVATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

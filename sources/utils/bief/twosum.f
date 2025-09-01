@@ -1,25 +1,11 @@
-!                   ******************
-                    SUBROUTINE TWOSUM
-!                   ******************
-!
+!> @brief SCALAR SUM AND CALCULATE ROUNDING ERROR.
+!!
+!! @param[in]     A DOUBLE PRECISION SCALAR
+!! @param[in]     B DOUBLE PRECISION SCALAR
+!! @param[out]    X DOUBLE PRECISION SUM RESULT
+!! @param[out]    Y DOUBLE PRECISION ROUNDING ERROR
+      SUBROUTINE TWOSUM
      &(A,B,X,Y)
-!
-!***********************************************************************
-! BIEF   V7P3                                  24/02/2016
-!***********************************************************************
-!
-!brief    SCALAR SUM AND CALCULATE ROUNDING ERROR.
-!
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A,B          |-->| DOUBLE PRECISION SCALAR
-!| X            |<--| DOUBLE PRECISION SUM RESULT
-!| Y            |<--| DOUBLE PRECISION ROUNDING ERROR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

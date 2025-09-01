@@ -1,59 +1,32 @@
-!                   *****************
-                    SUBROUTINE DIRI01
-!                   *****************
-!
+!> @brief TAKES INTO ACCOUNT POINTS OF TYPE DIRICHLET IN A SYSTEM
+!!        OF LINEAR EQUATIONS WITH SYMMETRICAL MATRIX.
+!!
+!! @note IN THE EQUATIONS FOR POINTS NOT OF TYPE DIRICHLET,
+!!       DIRICHLET VALUES ARE REMOVED.
+!!
+!!       IN THE EQUATIONS FOR POINTS OF TYPE DIRICHLET,
+!!       DEFINES AN EQUATION FIXING THE IMPOSED VALUE.
+!!
+!! @warning THIS SUBROUTINE IS NOT PROTECTED AGAINST DIAGONAL EQUAL
+!!          TO 0 ON DIRICHLET POINTS; IT WILL THEN SET AN EQUATION
+!!          0 X = 0 ON SUCH POINTS
+!!
+!! @param[in,out] F      VALUES AT TIME N+1 AND INITIALISATION
+!! @param[in,out] S      MATRIX OF THE LINEAR SYSTEM
+!! @param[in,out] SM     RIGHT HAND SIDE
+!! @param[in]     FBOR   DIRICHLET BOUNDARY CONDITIONS
+!! @param[in]     LIMDIR TYPES OF BOUNDARY CONDITIONS
+!!                       IF LIMDIR(K) = KDIR LE KTH BOUNDARY POINT
+!!                       IS OF DIRICHLET TYPE.
+!! @param[in,out] WORK1  WORK ARRAY
+!! @param[in,out] WORK2  WORK ARRAY
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     KDIR   CONVENTION FOR DIRICHLET BOUNDARY CONDITIONS
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKPT MASKING PER POINT
+!!                       =1. : NORMAL   =0. : MASKED
+      SUBROUTINE DIRI01
      &(F, S, SM ,FBOR,LIMDIR,WORK1,WORK2,MESH,KDIR,MSK,MASKPT)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    TAKES INTO ACCOUNT POINTS OF TYPE DIRICHLET IN A SYSTEM
-!+                OF LINEAR EQUATIONS WITH SYMMETRICAL MATRIX.
-!+
-!+            IN THE EQUATIONS FOR POINTS NOT OF TYPE DIRICHLET :
-!+                DIRICHLET VALUES ARE REMOVED.
-!+
-!+            IN THE EQUATIONS FOR POINTS OF TYPE DIRICHLET :
-!+                DEFINES AN EQUATION FIXING THE IMPOSED VALUE.
-!
-!warning  THIS SUBROUTINE IS NOT PROTECTED AGAINST DIAGONAL EQUAL
-!+            TO 0 ON DIRICHLET POINTS; IT WILL THEN SET AN EQUATION
-!+            0 X = 0 ON SUCH POINTS
-!
-!history  J-M HERVOUET (LNHE)
-!+        07/08/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |<->| VALUES AT TIME N+1 AND INITIALISATION
-!| FBOR           |-->| DIRICHLET BOUNDARY CONDITIONS
-!| KDIR           |-->| CONVENTION FOR DIRICHLET BOUNDARY CONDITIONS
-!| LIMDIR         |-->| TYPES OF BOUNDARY CONDITIONS
-!|                |   | IF LIMDIR(K) = KDIR LE KTH BOUNDARY POINT
-!|                |   | IS OF DIRICHLET TYPE.
-!| MASKPT         |-->| MASKING PER POINT.
-!|                |   | =1. : NORMAL   =0. : MASKED
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| S              |<->| MATRIX OF THE LINEAR SYSTEM
-!| SM             |-->| RIGHT HAND SIDE
-!| WORK1          |<->| WORK ARRAY
-!| WORK2          |<->| WORK ARRAY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_DIRI01 => DIRI01
 !

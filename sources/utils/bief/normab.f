@@ -1,90 +1,48 @@
-!                   *****************
-                    SUBROUTINE NORMAB
-!                   *****************
-!
+!> @brief
+!!        1. COMPUTES THE COMPONENTS OF THE OUTGOING NORMAL VECTOR
+!!           - FOR THE BOUNDARY POINTS      (XNEBOR,YNEBOR)
+!!           - FOR THE BOUNDARY SEGMENTS    (XSGBOR,YSGBOR)
+!!        2. DISTANCE TO THE BOUNDARY OF THE FIRST ELEMENT POINTS
+!!        3. LENGTH OF THE BOUNDARY SEGMENTS
+!!        4. DISTANCE TO THE BOUNDARY OF THE FIRST INTERNAL POINTS
+!!
+!! @warning XSGBOR(*,2) and XSGBOR(*,4) should not be used anymore
+!!          could be removed (with care...).
+!!
+!! @verbatim
+!!  BEWARE:  XSGBOR AND YSGBOR DIMENSION IS (NPTFR,4):
+!!           (K,1) : NORMALISED    , SEGMENT FOLLOWING K
+!!           (K,2) : NORMALISED    , SEGMENT PRECEDING K
+!!           (K,3) : NOT NORMALISED, SEGMENT FOLLOWING K
+!!           (K,4) : NOT NORMALISED, SEGMENT PRECEDING K
+!!           XSGBOR(K,1) AND YSGBOR(K,1) ARE THE COMPONENTS
+!!           FOR THE SEGMENT FOLLOWING POINT K.
+!!           XSGBOR(K,2) AND YSGBOR(K,2) ARE THE COMPONENTS
+!!           FOR THE SEGMENT PRECEDING POINT K.
+!! @endverbatim
+!!
+!! @param[in,out] XNEBOR COMPONANT ALONG Y OF VECTOR NORMAL TO POINT
+!! @param[in,out] YNEBOR
+!! @param[in,out] XSGBOR COMPONANT ALONG X OF VECTOR NORMAL TO SEGMENT
+!! @param[in,out] YSGBOR COMPONANT ALONG Y OF VECTOR NORMAL TO SEGMENT
+!! @param[in,out] DISBOR DISTANCE FROM BOUNDARY POINT TO CLOSER
+!!                       INNER POINT
+!! @param[in]     SURFAC AREA OF TRIANGLES
+!! @param[in]     NELMAX NUMBER OF ELEMENTS
+!! @param[in]     NELBOR FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
+!!                       ELEMENT.
+!! @param[in]     NULONE NUMBER OF FIRST POINT OF SEGMENT IN ADJACENT ELEMENT
+!! @param[in,out] LGSEG  LENGTH OF BOUNDARY SEGMENTS
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     XEL    ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     YEL    ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     IKLBOR CONNECTIVITY TABLE FOR BOUNDARY ELEMENTS
+!! @param[in]     NELEBX
+!! @param[in]     NELEB
+      SUBROUTINE NORMAB
      &(XNEBOR,YNEBOR,XSGBOR,YSGBOR,DISBOR,SURFAC,NELMAX,
      & NELBOR,NULONE,LGSEG,NPTFR,MESH,XEL,YEL,IKLBOR,NELEBX,NELEB)
-!
-!***********************************************************************
-! BIEF   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!warning  XSGBOR(*,2) and XSGBOR(*,4) should not be used anymore
-!+        could be removed (with care...).
-!
-!brief    1) COMPUTES THE COMPONENTS OF THE OUTGOING NORMAL VECTOR
-!+
-!+               - FOR THE BOUNDARY POINTS      (XNEBOR,YNEBOR)
-!+
-!+               - FOR THE BOUNDARY SEGMENTS    (XSGBOR,YSGBOR)
-!+
-!+            2) DISTANCE TO THE BOUNDARY OF THE FIRST ELEMENT POINTS
-!+
-!+            3) LENGTH OF THE BOUNDARY SEGMENTS
-!+
-!+            4) DISTANCE TO THE BOUNDARY OF THE FIRST INTERNAL POINTS
-!code
-!+  BEWARE:  XSGBOR AND YSGBOR DIMENSION IS (NPTFR,4):
-!+
-!+           (K,1) : NORMALISED    , SEGMENT FOLLOWING K
-!+           (K,2) : NORMALISED    , SEGMENT PRECEDING K
-!+           (K,3) : NOT NORMALISED, SEGMENT FOLLOWING K
-!+           (K,4) : NOT NORMALISED, SEGMENT PRECEDING K
-!+
-!+           XSGBOR(K,1) AND YSGBOR(K,1) ARE THE COMPONENTS
-!+           FOR THE SEGMENT FOLLOWING POINT K.
-!+
-!+           XSGBOR(K,2) AND YSGBOR(K,2) ARE THE COMPONENTS
-!+           FOR THE SEGMENT PRECEDING POINT K.
-!
-!history  J-M HERVOUET (LNHE)
-!+        26/06/2008
-!+        V5P9
-!+   Modifications for parallelism.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        10/01/2013
-!+        V6P3
-!+   LGSEG now computed with coordinates per element (XEL and YEL)
-!+   This is important in spherical coordinates.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        13/03/2014
-!+        V7P0
-!+   Now written to enable different numbering of boundary points and
-!+   boundary segments.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DISBOR         |<--| DISTANCE FROM BOUNDARY POINT TO CLOSER
-!|                |   | INNER POINT
-!| IKLBOR         |-->| CONNECTIVITY TABLE FOR BOUNDARY ELEMENTS
-!| LGSEG          |<--| LENGTH OF BOUNDARY SEGMENTS
-!| MESH           |-->| MESH STRUCTURE
-!| NELBOR         |-->| FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
-!|                |   | ELEMENT.
-!| NULONE         |-->| NUMBER OF FIRST POINT OF SEGMENT IN ADJACENT ELEMENT
-!| NELMAX         |-->| NUMBER OF ELEMENTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| SURFAC         |-->| AREA OF TRIANGLES
-!| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| XNEBOR         |<--| COMPONANT ALONG X OF VECTOR NORMAL TO POINT
-!| XSGBOR         |<--| COMPONANT ALONG X OF VECTOR NORMAL TO SEGMENT
-!| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!| XNEBOR         |<--| COMPONANT ALONG Y OF VECTOR NORMAL TO POINT
-!| YSGBOR         |<--| COMPONANT ALONG Y OF VECTOR NORMAL TO SEGMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_NORMAB => NORMAB
 !

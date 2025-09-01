@@ -1,90 +1,64 @@
-!                   ****************
-                    SUBROUTINE OMSEG
-!                   ****************
-!
+!> @brief OPERATIONS ON MATRICES WITH AN EDGE-BASED STORAGE.
+!!
+!! @verbatim
+!!   D: DIAGONAL MATRIX
+!!   C: CONSTANT
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON MATRICES M AND N, D AND C.
+!!   THE RESULT IS MATRIX M.
+!!      OP = 'M=N     '  : COPIES N IN M
+!!      OP = 'M=CN    '  : MULTIPLIES N BY C
+!!      OP = 'M=CM    '  : MULTIPLIES M BY C
+!!      OP = 'M=M+CN  '  : ADDS CN TO M
+!!      OP = 'M=TN    '  : COPIES TRANSPOSE OF N IN M
+!!      OP = 'M=M+TN  '  : ADDS TRANSPOSE(N) TO M
+!!      OP = 'M=M+CTN '  : ADDS C TRANSPOSE(N) TO M
+!!      OP = 'M=M+N   '  : ADDS N TO M
+!!      OP = 'M=MD    '  : M X D
+!!      OP = 'M=DM    '  : D X M
+!!      OP = 'M=M-ND  '  : SUBTRACTS ND FROM M
+!!      OP = 'M=M-DN  '  : SUBTRACTS DN FROM M
+!!      OP = 'M=DMD   '  : D X M X D
+!!      OP = 'M=0     '  : SETS M TO 0
+!!      OP = 'M=X(M)  '  : NOT SYMMETRICAL FORM OF M
+!!                         (OLD MATSNS)
+!!      OP = 'M=MSK(M)'  : MASKS M EXTRADIAGONAL TERMS
+!!                         (OLD MASKEX)
+!!                         THE MASK IS TAKEN FROM D
+!!      OP = 'M=M+D   '  : ADDS D TO M
+!! @endverbatim
+!!
+!! @param[in]     OP     OPERATION TO BE DONE (SEE ABOVE)
+!! @param[in,out] DM     DIAGONAL OF M
+!! @param[in,out] TYPDIM TYPE OF DIAGONAL OF M:
+!!                       TYPDIM = 'Q' : ANY VALUE
+!!                       TYPDIM = 'I' : IDENTITY
+!!                       TYPDIM = '0' : ZERO
+!! @param[in,out] XM     OFF-DIAGONAL TERMS OF M
+!! @param[in,out] TYPEXM TYPE OF OFF-DIAGONAL TERMS OF M:
+!!                       TYPEXM = 'Q' : ANY VALUE
+!!                       TYPEXM = 'S' : SYMMETRIC
+!!                       TYPEXM = '0' : ZERO
+!! @param[in]     DN     DIAGONAL OF N
+!! @param[in,out] TYPDIN TYPE OF DIAGONAL OF N:
+!!                       TYPDIN = 'Q' : ANY VALUE
+!!                       TYPDIN = 'I' : IDENTITY
+!!                       TYPDIN = '0' : ZERO
+!! @param[in]     XN     OFF-DIAGONAL TERMS OF N
+!! @param[in,out] TYPEXN TYPE OF OFF-DIAGONAL TERMS OF N:
+!!                       TYPEXN = 'Q' : ANY VALUE
+!!                       TYPEXN = 'S' : SYMMETRIC
+!!                       TYPEXN = '0' : ZERO
+!! @param[in]     D      A DIAGONAL MATRIX
+!! @param[in]     C      A GIVEN CONSTANT USED IN OPERATION OP
+!! @param[in]     NDIAG  NUMBER OF TERMS IN THE DIAGONAL
+!! @param[in]     NSEG1  NUMBER OF SEGMENTS OF LINE ELEMENT
+!! @param[in]     NSEG2  NUMBER OF SEGMENTS OF COLUMN ELEMENT
+!! @param[in]     GLOSEG
+!! @param[in]     SIZGLO
+      SUBROUTINE OMSEG
      &(OP ,  DM,TYPDIM,XM,TYPEXM,   DN,TYPDIN,XN,TYPEXN,   D,C,
      & NDIAG,NSEG1,NSEG2,GLOSEG,SIZGLO)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    OPERATIONS ON MATRICES WITH AN EDGE-BASED STORAGE.
-!code
-!+   D: DIAGONAL MATRIX
-!+   C: CONSTANT
-!+
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON MATRICES M AND N, D AND C.
-!+
-!+   THE RESULT IS MATRIX M.
-!+
-!+      OP = 'M=N     '  : COPIES N IN M
-!+      OP = 'M=CN    '  : MULTIPLIES N BY C
-!+      OP = 'M=CM    '  : MULTIPLIES M BY C
-!+      OP = 'M=M+CN  '  : ADDS CN TO M
-!+      OP = 'M=TN    '  : COPIES TRANSPOSE OF N IN M
-!+      OP = 'M=M+TN  '  : ADDS TRANSPOSE(N) TO M
-!+      OP = 'M=M+CTN '  : ADDS C TRANSPOSE(N) TO M
-!+      OP = 'M=M+N   '  : ADDS N TO M
-!+      OP = 'M=MD    '  : M X D
-!+      OP = 'M=DM    '  : D X M
-!+      OP = 'M=M-ND  '  : SUBTRACTS ND FROM M
-!+      OP = 'M=M-DN  '  : SUBTRACTS DN FROM M
-!+      OP = 'M=DMD   '  : D X M X D
-!+      OP = 'M=0     '  : SETS M TO 0
-!+      OP = 'M=X(M)  '  : NOT SYMMETRICAL FORM OF M
-!+                         (OLD MATSNS)
-!+      OP = 'M=MSK(M)'  : MASKS M EXTRADIAGONAL TERMS
-!+                         (OLD MASKEX)
-!+                         THE MASK IS TAKEN FROM D
-!+      OP = 'M=M+D   '  : ADDS D TO M
-!
-!history  J-M HERVOUET (LNHE)
-!+        29/12/05
-!+        V5P6
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| A GIVEN CONSTANT USED IN OPERATION OP
-!| D              |-->| A DIAGONAL MATRIX
-!| DM             |<->| DIAGONAL OF M
-!| DN             |-->| DIAGONAL OF N
-!| NDIAG          |-->| NUMBER OF TERMS IN THE DIAGONAL
-!| NSEG1          |-->| NUMBER OF SEGMENTS OF LINE ELEMENT
-!| NSEG2          |-->| NUMBER OF SEGMENTS OF COLUMN ELEMENT
-!| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
-!| TYPDIM         |<->| TYPE OF DIAGONAL OF M:
-!|                |   | TYPDIM = 'Q' : ANY VALUE
-!|                |   | TYPDIM = 'I' : IDENTITY
-!|                |   | TYPDIM = '0' : ZERO
-!| TYPDIN         |<->| TYPE OF DIAGONAL OF N:
-!|                |   | TYPDIN = 'Q' : ANY VALUE
-!|                |   | TYPDIN = 'I' : IDENTITY
-!|                |   | TYPDIN = '0' : ZERO
-!| TYPEXM         |-->| TYPE OF OFF-DIAGONAL TERMS OF M:
-!|                |   | TYPEXM = 'Q' : ANY VALUE
-!|                |   | TYPEXM = 'S' : SYMMETRIC
-!|                |   | TYPEXM = '0' : ZERO
-!| TYPEXN         |-->| TYPE OF OFF-DIAGONAL TERMS OF N:
-!|                |   | TYPEXN = 'Q' : ANY VALUE
-!|                |   | TYPEXN = 'S' : SYMMETRIC
-!|                |   | TYPEXN = '0' : ZERO
-!| XM             |-->| OFF-DIAGONAL TERMS OF M
-!| XN             |-->| OFF-DIAGONAL TERMS OF N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_OMSEG => OMSEG
 !

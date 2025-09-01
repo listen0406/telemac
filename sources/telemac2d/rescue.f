@@ -1,67 +1,21 @@
-!                   *****************
-                    SUBROUTINE RESCUE
-!                   *****************
-!
+!> @brief COMPUTES MISSING DATA/VARIABLES (WHEN RESUMING SIMULATION).
+!!
+!! @param[in,out] U
+!! @param[in,out] V
+!! @param[in,out] H        WATER DEPTH
+!! @param[in,out] S        FREE SURFACE
+!! @param[in,out] ZF       ELEVATION OF BOTTOM
+!! @param[in,out] T        BLOCK OF TRACERS
+!! @param[in]     TRAC0    INITIAL VALUES OF TRACERS
+!! @param[in]     NTRAC    NUMBER OF TRACERS
+!! @param[in]     ITURB    TURBULENCE MODEL
+!! @param[in]     NPOIN    NUMBER OF POINTS
+!! @param[in,out] AKEP     IF YES, K AND EPSILON TO BE INITIALISED
+!! @param[in,out] SA       IF YES, SPALART ALLMARAS VARIABLES TO BE INITIALISED
+!! @param[in]     TROUVE   INTEGER ARRAY SAYING IF VARIABLES HAVE BEEN FOUND
+!! @param[in]     ADR_TRAC ADDRESS OF TRACERS IN BLOCK VARSOR
+      SUBROUTINE RESCUE
      &(U,V,H,S,ZF,T,TRAC0,NTRAC,ITURB,NPOIN,AKEP,SA,TROUVE,ADR_TRAC)
-!
-!***********************************************************************
-! TELEMAC2D   V8P2
-!***********************************************************************
-!
-!brief    COMPUTES MISSING DATA/VARIABLES (WHEN RESUMING SIMULATION).
-!
-!history  J-M HERVOUET (LNH)
-!+        31/08/2007
-!+        V5P8
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  D WANG & P TASSI (LNHE)
-!+        10/07/2014
-!+        V7P0
-!+   Tracers ranks shifted due to secondary currents variables.
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        24/07/2015
-!+        V5P8
-!+   English message corrected.
-!
-!history  R. ATA (EDF LAB, LNHE)
-!+        18/05/2018
-!+        V7P3
-!+   remove shifting of tracer since secondary current is
-!+   already considered in the index 34
-!
-!history  R. ATA (EDF LAB, LNHE)
-!+        18/06/2018
-!+        V8P0
-!+   Add a clipping of water depth
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ADR_TRAC       |-->| ADDRESS OF TRACERS IN BLOCK VARSOR
-!| AKEP           |-->| IF YES, K AND EPSILON TO BE INITIALISED
-!| H              |<--| WATER DEPTH
-!| ITURB          |-->| TURBULENCE MODEL
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| S              |<--| FREE SURFACE
-!| SA             |-->| IF YES, SPALART ALLMARAS VARIABLES TO BE INITIALISED
-!| T              |<--| BLOCK OF TRACERS
-!| TRAC0          |-->| INITIAL VALUES OF TRACERS
-!| TROUVE         |-->| INTEGER ARRAY SAYING IF VARIABLES HAVE BEEN FOUND
-!| ZF             |-->| ELEVATION OF BOTTOM
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

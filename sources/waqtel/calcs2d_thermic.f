@@ -1,75 +1,12 @@
-!                     **************************
-                      SUBROUTINE CALCS2D_THERMIC
-!                     **************************
-!
+!> @brief COMPUTES SOURCE TERMS FOR  WAQ THERMIC PROCESS
+!!
+!! @param[in]     NPOIN  NUMBER OF NODES IN THE MESH
+!! @param[in]     TN     TRACERS AT TIME N
+!! @param[in,out] TEXP   EXPLICIT SOURCE TERM
+!! @param[in]     HPROP  PROPAGATION DEPTH
+!! @param[in]     PATMOS ATMOSPHERIC PRESSURE (IN PA)
+      SUBROUTINE CALCS2D_THERMIC
      & (NPOIN,TN,TEXP,HPROP,PATMOS)
-!
-!
-!***********************************************************************
-! WAQTEL
-!***********************************************************************
-!
-!brief    COMPUTES SOURCE TERMS FOR  WAQ THERMIC PROCESS
-!
-!history  R. ATA
-!+        21/09/2014
-!+        V7P0
-!+       CREATION
-!
-!history  S.E. BOURBAN (HRW)
-!+        07/06/2017
-!+        V7P3
-!+        Indexing tracer (IND_*) to avoid conflicting naming convention
-!+        between user defined tracers, water quality processes and
-!+        ice processes. Introduction of the array RANK_*.
-!
-!history  S.E. BOURBAN (HRW)
-!+        25/09/2017
-!+        V7P3
-!+        TEXP and TIMP are now additive to account for a variety of
-!+        of sources / sinks on a given TRACER
-!
-!history  C.-T. PHAM
-!+        17/01/2018
-!+        V7P3
-!+        The calculation of P_VAP_SAT has been moved before used in
-!+        the calculation of PATMC
-!
-!history  C.-T. PHAM
-!+        13/11/2019
-!+        V8P1
-!+        The calculation of HA is to be done with P_VAP, not P_VAP_SAT
-!+        so PATMC is not to used for HA, only for HA_SAT
-!
-!history  C.-T. PHAM (EDF-LNHE)
-!+        27/09/2024
-!+        V9P0
-!+   Change unit of atmospheric pressure (from hPa to Pa)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME IN SECONDS
-!| DT             |-->| TIME STEP
-!| DIMM           |-->| 2D OR 3D
-!| HPROP          |-->| PROPAGATION DEPTH
-!| MASSOU         |<--| MASS OF TRACER ADDED BY SOURCE TERM
-!| MAXSCE         |-->| MAXIMUM NUMBER OF SOURCES
-!| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS
-!| NPOIN          |-->| NUMBER OF NODES IN THE MESH
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| PATMOS         |-->| ATMOSPHERIC PRESSURE (IN PA)
-!| TETAT          |-->| COEFFICIENT OF IMPLICITATION FOR TRACERS.
-!| TEXP           |-->| EXPLICIT SOURCE TERM.
-!| TIMP           |-->| IMPLICIT SOURCE TERM.
-!| TN             |-->| TRACERS AT TIME N
-!| TSCE           |-->| PRESCRIBED VALUES OF TRACERS AT POINT SOURCES
-!| TSCEXP         |<--| EXPLICIT SOURCE TERM OF POINT SOURCES
-!|                |   | IN TRACER EQUATION, EQUAL TO:
-!|                |   | TSCE - ( 1 - TETAT ) TN
-!| VOLU2D         |-->| BASES AREA (NON ASSEMBLED)
-!| YASMI          |<--| IF YES, THERE ARE IMPLICIT SOURCE TERMS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!-----------------------------------------------------------------------
-!***********************************************************************
 !
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL

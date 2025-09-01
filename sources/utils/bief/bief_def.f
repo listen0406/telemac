@@ -1,38 +1,5 @@
-!                   ***************
-                    MODULE BIEF_DEF
-!                   ***************
-!
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!brief    DEFINITION OF THE BIEF STRUCTURES
-!+
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        09/05/2014
-!+        V7P0
-!+   Integer I8 buffers added in the mesh structure.
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+      ADD E (ROUNDING ERROR) IN THE VECTOR STRUCTURE
-!+      ADD BUF_SEND_ERR AND BUF_RECV_ERR
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        22/03/2016
-!+        V7P2
-!+   Adding component STOXEBE for the storage option of off-diagonal
-!+   terms of EBE matrices.
-!
-!history  N.DURAND (HRW)
-!+        January 2019
-!+        V8P0
-!+   TYPE SPECTRUM (used in ARTEMIS) migrated to BIEF_DEF
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief DEFINITION OF THE BIEF STRUCTURES
+      MODULE BIEF_DEF
 !
       USE DECLARATIONS_SPECIAL
 !
@@ -688,7 +655,7 @@
           DOUBLE PRECISION, POINTER, DIMENSION(:,:) :: SOUTER => NULL()
       END TYPE POINTER_TO_SPEC
 !
-!brief SPECTRUM STRUCTURE
+!> @brief SPECTRUM STRUCTURE
 !
       TYPE SPECTRUM
 !
@@ -696,27 +663,27 @@
 !
 !     HEADER COMMON TO ALL OBJECTS
 !
-!brief NAME OF SPECTRUM IN 6 CHARACTERS
+!> @brief NAME OF SPECTRUM IN 6 CHARACTERS
 ! nom du spectre
           CHARACTER(LEN=6) :: NAME
 !
-!brief DIRECTIONAL COMPONENT
+!> @brief DIRECTIONAL COMPONENT
 ! direction
           DOUBLE PRECISION, POINTER, DIMENSION(:) :: DIR => NULL()
 !
-!brief FREQUENCY COMPONENT
+!> @brief FREQUENCY COMPONENT
 ! frequence
           DOUBLE PRECISION, POINTER, DIMENSION(:) :: FRE => NULL()
 !
-!brief GLOBAL NODE NUMBER OF OUTER MODEL POINTS
+!> @brief GLOBAL NODE NUMBER OF OUTER MODEL POINTS
 ! numero global des noeuds du modele d entree
           INTEGER, POINTER, DIMENSION(:) :: NOUTER => NULL()
 !
-!brief COORDINATES OF POINTS IN THE OUTER MODEL AREA
+!> @brief COORDINATES OF POINTS IN THE OUTER MODEL AREA
 ! coordonnees des noeuds du modele d entree
           DOUBLE PRECISION, POINTER, DIMENSION(:) :: XOUTER => NULL()
 !
-!brief COORDINATES OF POINTS IN THE OUTER MODEL AREA
+!> @brief COORDINATES OF POINTS IN THE OUTER MODEL AREA
 ! coordonnees des noeuds du modele d entree
           DOUBLE PRECISION, POINTER, DIMENSION(:) :: YOUTER => NULL()
 !

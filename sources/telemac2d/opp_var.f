@@ -1,26 +1,15 @@
-!                   ******************
-                    SUBROUTINE OPP_VAR
-!                   ******************
-!
+!> @brief FINDS VALUES OF THE OPPOSITE NODE OF A SEGMENT
+!!
+!! @param[in]     VAR    VARIABLE TO FIND
+!! @param[in,out] VAR1   VARIABLE AT THE LEFT POINT OF THE SEGMENT
+!! @param[in,out] VAR2   VARIABLE AT THE RIGHT POINT OF THE SEGMENT
+!! @param[in]     IKLE   NUMBERING OF NODES IN THE TRIANGLE
+!! @param[in]     ELTSEG SEGMENTS COMPOSING AN ELEMENT
+!! @param[in]     ORISEG ORIENTATION OF SEGMENTS FORMING AN
+!!                       ELEMENT 1:ANTI 2:CLOCKWISE
+!! @param[in]     NUBO   GLOBAL INDICES OF EDGE EXTREMITIES
+      SUBROUTINE OPP_VAR
      &(VAR,VAR1,VAR2,IKLE,ELTSEG,ORISEG,NUBO)
-!
-!***********************************************************************
-! TELEMAC2D   V8P3
-!***********************************************************************
-!
-!brief    FINDS VALUES OF THE OPPOSITE NODE OF A SEGMENT
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-!>@param  [in]      VAR        VARIABLE TO FIND
-!>@param  [in,out]  VAR1       VARIABLE AT THE LEFT POINT OF THE SEGMENT
-!>@param  [in,out]  VAR2       VARIABLE AT THE RIGHT POINT OF THE SEGMENT
-!>@param  [in]      IKLE       NUMBERING OF NODES IN THE TRIANGLE
-!>@param  [in]      ELTSEG     SEGMENTS COMPOSING AN ELEMENT
-!>@param  [in]      ORISEG     ORIENTATION OF SEGMENTS FORMING AN
-!                              ELEMENT 1:ANTI 2:CLOCKWISE
-!>@param  [in]      NUBO       GLOBAL INDICES OF EDGE EXTREMITIES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,NSEG

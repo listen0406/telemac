@@ -1,20 +1,9 @@
-!                       *****************
-                        SUBROUTINE CORDEP
-!                       *****************
-!
+!> @brief Backward dependency corrections
+!!
+!! @param[in,out] IKLE  Connectivity table
+!! @param[in]     LGVEC Vector length
+      SUBROUTINE CORDEP
      &(IKLE,LGVEC)
-!
-!***********************************************************************
-! STBTEL V5P2
-!***********************************************************************
-!
-!brief    Backward dependency corrections
-!
-!
-!-----------------------------------------------------------------------
-!| IKLE           |-->| Connectivity table
-!| LGVEC          |-->| Lenght of vector
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,NELMAX

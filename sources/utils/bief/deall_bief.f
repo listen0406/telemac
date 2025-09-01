@@ -1,20 +1,7 @@
-!                   *********************
-                    SUBROUTINE DEALL_BIEF
-!
-!***********************************************************************
-! BIEF   V7P0
-!***********************************************************************
-!
-!brief    CLEAN UP THE DATA FROM BIEF
-!
-!history Y AUDOUIN (LNHE)
-!+       21/05/2015
-!+       V7P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MESH           |-->| THE MESH TO BE DEALLOCATED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief CLEAN UP THE DATA FROM BIEF
+!!
+!! @param[in]     MESH THE MESH TO BE DEALLOCATED
+      SUBROUTINE DEALL_BIEF
 !
       USE BIEF,EX_DEALL_BIEF=>DEALL_BIEF
       USE STREAMLINE, ONLY: DEALLOC_STREAMLINE

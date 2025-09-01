@@ -1,33 +1,19 @@
-!     **************************
       MODULE MOD_HANDLE_SECTIONS
-!     **************************
 !
-!***********************************************************************
-! PARTEL
-!***********************************************************************
-!
-!BRIEF    Treatment of sections
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
         IMPLICIT NONE
         CONTAINS
-!     **************************
+!> @brief Treatment of sections
+!!
+!! @param[in]     NAMESEC Name of sections file
+!! @param[in]     NPARTS  Number of partitions
+!! @param[in]     NELEM   Number of elements
+!! @param[in]     NDP     Number of points per element
+!! @param[in]     IKLE    Connectiviy array
+!! @param[in]     NPOIN   Number of points
+!! @param[in]     F       Coordinates
+!! @param[in]     KNOGL   Global to local numbering
       SUBROUTINE HANDLE_SECTIONS
-!     **************************
-!
      &        (NAMESEC, NPARTS, NELEM, NDP, IKLE, NPOIN, F, KNOGL)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NAMESEC        |<--| Name of sections file
-!| NPARTS         |<--| Number of partitions
-!| NELEM          |<--| Number of elements
-!| NDP            |<--| Number of points per element
-!| IKLE           |<->| Connectiviy array
-!| NPOIN          |<--| Number of points
-!| F              |<->| Coordinates
-!| KNOGL          |<--| Global to local numbering
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_PARTEL

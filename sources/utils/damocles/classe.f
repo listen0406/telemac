@@ -1,76 +1,38 @@
-!                   *****************
-                    SUBROUTINE CLASSE
-!                   *****************
-!
+!> @brief STORES IN ARRAYS MOTINT, MOTREA, MOTLOG, MOTCAR AND
+!!        MOTATT THE VALUES READ FOR A KEYWORD.
+!!        DISCARDS THE WORDS RETURNED BY EDAMOX IN THE DATA FILE.
+!!
+!! @note PORTABILITY : IBM,CRAY,HP,SUN
+!!
+!! @param[in,out] DIMENS TABLEAU DES DIMENSIONS DES MOTS CLES
+!! @param[in,out] SIZE   TABLEAU DES LONGUEURS DES MOTS CLES
+!! @param[in]     MOTCLE TABLEAU DES MOTS CLES ACTIFS
+!! @param[in,out] UTINDX TABLEAU DE LOGIQUES D'UTILISATION DES INDEX
+!! @param[in]     NMAX   TAILLE MAXIMALE AUTORISEE POUR LES TABLEAUX
+!! @param[in,out] OFFSET TABLEAUX DES PROCHAINES ADRESSES LIBRES
+!! @param[in,out] ADRESS TABLEAU DES ADRESSES DES MOTS CLES
+!! @param[in,out] INDIC  TABLEAU D'INDICATEURS D'ETAT DES MOTS CLES
+!!                       = 0 : PAS DE SUBMIT & NON TABLEAU
+!!                       = 1 : PAS DE SUBMIT & TABLEAU
+!!                       = 2 : AVEC   SUBMIT & NON TABLEAU
+!!                       = 3 : AVEC   SUBMIT & NON TABLEAU
+!! @param[in]     LUIGN  LOGIQUE POUR LES MOTS A NE PAS CLASSER
+!! @param[in,out] MOTINT TABLEAU DES VALEURS ENTIERES
+!! @param[in,out] MOTREA TABLEAU DES VALEURS REELLES
+!! @param[in,out] MOTLOG TABLEAU DES VALEURS LOGIQUES
+!! @param[in,out] MOTCAR TABLEAU DES VALEURS CARACTERES
+!! @param[in,out] MOTATT TABLEAU DES SUBMITS
+!! @param[in,out] DEFCAR TABLEAU DES VALEURS CARACTERES PAR DEFAUT
+!! @param[in,out] DEFINT TABLEAU DES VALEURS ENTIERES PAR DEFAUT
+!! @param[in,out] DEFLOG TABLEAU DES VALEURS LOGIQUES PAR DEFAUT
+!! @param[in,out] DEFREA TABLEAU DES VALEURS REELLES PAR DEFAUT
+!! @param[in,out] DEFATT TABLEAU DES SUBMITS PAR DEFAUT
+      SUBROUTINE CLASSE
      &(DIMENS , SIZE   , MOTCLE , UTINDX , NMAX   ,
      & OFFSET , ADRESS , INDIC  , LUIGN  ,
      & MOTINT , MOTREA , MOTLOG , MOTCAR , MOTATT ,
      & DEFCAR , DEFINT , DEFLOG , DEFREA , DEFATT )
 !
-!***********************************************************************
-! DAMOCLES   V7P1
-!***********************************************************************
-!
-!brief    STORES IN ARRAYS MOTINT, MOTREA, MOTLOG, MOTCAR AND
-!+             MOTATT THE VALUES READ FOR A KEYWORD.
-!+
-!+             DISCARDS THE WORDS RETURNED BY EDAMOX IN THE DATA FILE.
-!
-!note     PORTABILITY : IBM,CRAY,HP,SUN
-!
-!history  O. QUIQUEMPOIX (LNH)
-!+        14/12/1993
-!+
-!+
-!
-!history  L. LEGUE
-!+        16/08/1994
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        20/11/2015
-!+        V7P1
-!+   An error message was printing the wrong line number. Now printing
-!+   the correct keyword instead.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ADRESS         |<->| TABLEAU DES ADRESSES DES MOTS CLES
-!| DEFATT         |<->| TABLEAU DES SUBMITS PAR DEFAUT
-!| DEFCAR         |<->| TABLEAU DES VALEURS CARACTERES PAR DEFAUT
-!| DEFINT         |<->| TABLEAU DES VALEURS ENTIERES PAR DEFAUT
-!| DEFLOG         |<->| TABLEAU DES VALEURS LOGIQUES PAR DEFAUT
-!| DEFREA         |<->| TABLEAU DES VALEURS REELLES PAR DEFAUT
-!| DIMENS         |<->| TABLEAU DES DIMENSIONS DES MOTS CLES
-!| INDIC          |<->| TABLEAU D'INDICATEURS D'ETAT DES MOTS CLES
-!|                |   | = 0 : PAS DE SUBMIT & NON TABLEAU
-!|                |   | = 1 : PAS DE SUBMIT & TABLEAU
-!|                |   | = 2 : AVEC   SUBMIT & NON TABLEAU
-!|                |   | = 3 : AVEC   SUBMIT & NON TABLEAU
-!| LUIGN          |-->| LOGIQUE POUR LES MOTS A NE PAS CLASSER
-!| MOTATT         |<->| TABLEAU DES SUBMITS
-!| MOTCAR         |<->| TABLEAU DES VALEURS CARACTERES
-!| MOTCLE         |-->| TABLEAU DES MOTS CLES ACTIFS
-!| MOTINT         |<->| TABLEAU DES VALEURS ENTIERES
-!| MOTLOG         |<->| TABLEAU DES VALEURS LOGIQUES
-!| MOTREA         |<->| TABLEAU DES VALEURS REELLES
-!| NMAX           |-->| TAILLE MAXIMALE AUTORISEE POUR LES TABLEAUX
-!| OFFSET         |<->| TABLEAUX DES PROCHAINES ADRESSES LIBRES
-!| SIZE           |<->| TABLEAU DES LONGUEURS DES MOTS CLES
-!| UTINDX         |<->| TABLEAU DE LOGIQUES D'UTILISATION DES INDEX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE DECLARATIONS_DAMOCLES
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

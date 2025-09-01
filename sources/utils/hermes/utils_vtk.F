@@ -1,19 +1,5 @@
-!                 ************
-                  MODULE UTILS_VTK
-!                 ************
-!
-!***********************************************************************
-! HERMES  V7P0                                                 2015
-!***********************************************************************
-!
-!brief    INTERFACES OF VTK PUBLIC SUBROUTINES
-!
-!history YOANN AUDOUIN
-!+       13/11/2016
-!+       V7PR2
-!+       First version
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief INTERFACES OF VTK PUBLIC SUBROUTINES
+      MODULE UTILS_VTK
 !
       USE DECLARATIONS_SPECIAL
       USE HASH_TABLE
@@ -54,14 +40,12 @@
 !
 !
       ! CONVERT AN INT INTO A STRING WITH ZEROS
+!> @brief Fill a 00000000 string with val
+!!
+!! @param[out]    RES OUTPUT STRING
+!! @param[in]     VAL INTEGER TO CONVERT
       SUBROUTINE NUMBER2STRING(RES,VAL)
 !
-!brief    Fill a 00000000 string with val
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| RES         |-->| OUTPUT STRING
-!| VAL         |<--| INTEGER TO CONVERT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE DECLARATIONS_SPECIAL
 !
       IMPLICIT NONE
@@ -91,16 +75,13 @@
 !
 !-----------------------------------------------------------------------
 !
+!> @brief OPENS A MESH FILE
+!!
+!! @param[in]     FILE_NAME NAME OF THE VTK FILE
+!! @param[out]    FILE_ID   VTK FILE DESCRIPTOR
+!! @param[in]     OPEN_MODE OPENING MODE (READ/READWRITE/WRITE)
+!! @param[out]    IERR      ERROR TAG
       SUBROUTINE OPEN_MESH_VTK(FILE_NAME,FILE_ID,OPEN_MODE,IERR)
-!
-!BRIEF    OPENS A MESH FILE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_NAME      |<--| NAME OF THE VTK FILE
-!| FILE_ID        |<--| VTK FILE DESCRIPTOR
-!| OPEN_MODE      |<--| OPENING MODE (READ/READWRITE/WRITE)
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -157,14 +138,11 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE CLOSE_MESH_VTK (FILE_ID, IERR)
-!
-!BRIEF    CLOSES A MESH FILE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| VTK FILE DESCRIPTOR
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief CLOSES A MESH FILE
+!!
+!! @param[in]     FILE_ID VTK FILE DESCRIPTOR
+!! @param[out]    IERR    ERROR TAG
+      SUBROUTINE CLOSE_MESH_VTK(FILE_ID, IERR)
 !
       IMPLICIT NONE
 !
@@ -211,16 +189,13 @@
 !
 !-----------------------------------------------------------------------
 !
+!> @brief WRITES THE TITLE OF THE MESH
+!!
+!! @param[in]     FILE_ID VTK FILE DESCRIPTOR
+!! @param[in]     TITLE   TITLE OF THE MESH
+!! @param[in]     NVAR    NUMBER OF VARIABLES
+!! @param[out]    IERR    ERROR TAG
       SUBROUTINE SET_HEADER_VTK(FILE_ID,TITLE,NVAR,IERR)
-!
-!BRIEF    WRITES THE TITLE OF THE MESH
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| VTK FILE DESCRIPTOR
-!| TITLE          |<--| TITLE OF THE MESH
-!| NVAR           |<--| Number of variable
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -255,29 +230,20 @@
 !
 !-----------------------------------------------------------------------
 !
+!> @brief WRITES A MESH IN A VTK FILE
+!!
+!! @param[in]     FILE_ID     VTK FILE DESCRIPTOR
+!! @param[in]     NB_DIM_MESH NUMBER OF DIMENSION OF THE MESH
+!! @param[in]     TYPE_ELEM   TYPE OF THE ELEMENT IN SLF FORMAT
+!! @param[in]     NDP         NUMBER OF POINTS PER ELEMENT
+!! @param[in]     NELEM       TOTAL NUMBER OF ELEMENTS
+!! @param[in]     NPOIN       TOTAL NUMBER OF NODES
+!! @param[in]     IKLE        CONNECTIVITY TABLE
+!! @param[in]     X           X COORDINATES OF THE NODES
+!! @param[in]     Y           Y COORDINATES OF THE NODES
+!! @param[out]    IERR        ERROR TAG
       SUBROUTINE SET_MESH_VTK(FILE_ID,NB_DIM_MESH,TYPE_ELEM,
      &  NDP,NELEM,NPOIN,IKLE,X,Y,IERR)
-!
-!BRIEF    WRITES A MESH IN A VTK FILE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| VTK FILE DESCRIPTOR
-!| NB_DIM_PB      |<--| NUMBER OF DIMENSION OF THE PHYSICAL DOMAIN
-!| NB_DIM_MESH    |<--| NUMBER OF DIMENSION OF THE MESH
-!| TYPE_ELEM      |<--| TYPE OF THE ELEMENT IN SLF FORMAT
-!| NDP            |<--| NUMBER OF POINTS PER ELEMENT
-!| NPTFR          |<--| NUMBER OF BOUNDARY NODES
-!| NPTIR          |<--| NUMBER OF INTERFACE NODES FOR THE SUB-DOMAIN
-!| NELEM          |<--| TOTAL NUMBER OF ELEMENTS
-!| NPOIN          |<--| TOTAL NUMBER OF NODES
-!| IKLE           |<--| CONNECTIVITY TABLE
-!| IPOBO          |<--| LOGICAL TABLE FOR BOUNDARY NODES
-!| KNOLG          |<--| NODES INDEX TABLE FROM LOCAL TO GLOBAL
-!| X              |<--| X COORDINATES OF THE NODES
-!| Y              |<--| Y COORDINATES OF THE NODES
-!| NPLAN          |<--| NUMBER OF PLANES
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -369,22 +335,20 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE ADD_DATA_VTK (FILE_ID, VAR_NAME, RECORD,
+!> @brief WRITE DATA VALUES FOR A GIVEN VARIABLE
+!!
+!! @note ONLY FOR VALUES WITH DOUBLE PRECISION, ONE COMPONENT AND VALUE
+!!       ON THE NODES
+!!
+!! @param[in]     FILE_ID   VTK FILE DESCRIPTOR
+!! @param[in]     VAR_NAME  NAME OF THE DATA
+!! @param[in]     RECORD    ITERATION NUMBER
+!! @param[in]     FIRST_VAR TRUE IF FIRST VARIABLE
+!! @param[in]     VAR_VALUE TABLE OF VARIABLE VALUES
+!! @param[in]     N         NUMBER OF ELEMENTS
+!! @param[out]    IERR      ERROR TAG
+      SUBROUTINE ADD_DATA_VTK(FILE_ID, VAR_NAME, RECORD,
      &  FIRST_VAR, VAR_VALUE, N, IERR)
-!
-!BRIEF    WRITE DATA VALUES FOR A GIVEN VARIABLE
-!         ONLY FOR VALUES WITH DOUBLE PRECISION, ONE COMPONENT AND VALUE
-!         ON THE NODES
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |<--| VTK FILE DESCRIPTOR
-!| VAR_NAME       |<--| NAME OF THE DATA
-!| RECORD         |<--| ITERATION NUMBER
-!| FIRST_VAR      |<--| TRUE IF FIRST VARIABLE
-!| VAR_VALUE      |<--| TABLE OF VARIABLE VALUES
-!| N              |<--| NUMBER OF ELEMENTS
-!| IERR           |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

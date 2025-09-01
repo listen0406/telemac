@@ -1,53 +1,9 @@
-!                         ****************
-                          MODULE OBSTACLES
-!                         ****************
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Module containing all subroutines to deal with the specifics
-!+        of obstacles defined as masked or porous areas through which
-!+        fluxes are computed or controlled.
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
-!+        V9P1
-!+        Initial implementation.
-!+        This work is inspired from work done at HR Wallingford
-!+        by M.S. TURNBULL together with the author S.E. BOURBAN
-!
-!history  S.E. BOURBAN (EDF R&D) M.S. TURNBULL (HRW)
-!+        26/04/2023
-!+        V9P1
-!+        Correction to OBSTACLES to work on a shared dataset
-!+        across all processors.
-!+        Restructuration of where is what
-!
-!history  S.E. BOURBAN (EDF R&D) M.S. TURNBULL (HRW)
-!+        20/06/2023
-!+        V9P1
-!+        Adding control locations and linkages
-!
-!history  S.E. BOURBAN (EDF R&D) M.S. TURNBULL (HRW)
-!+        13/07/2023
-!+        V9P1
-!+        Adding tracers amongst variables transported and allowing
-!+        the geometry file of ostacle the geometry file of ostacle
-!+        to define the reference height of the obstacle
-!+        (crest heigth, angle?, orifice heights, etc.)
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        13/07/2024
-!+        V9P1
-!+        Extending the use of obstacles from 2D to 3D.
-!
-!details
-!+
-!+        TODO : Factorise the GEO/VAR where possible
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Module containing all subroutines to deal with the specifics
+!!        of obstacles defined as masked or porous areas through which
+!!        fluxes are computed or controlled.
+!!
+!! @todo Factorise the GEO/VAR where possible
+      MODULE OBSTACLES
 !
       USE BIEF_DEF
       USE OBS_POND
@@ -81,36 +37,21 @@
 !
 !=======================================================================
 !
-!                       ***************************
-                        SUBROUTINE SET_OBS_VARIABLE
-!                       ***************************
-!
+!> @brief Copy the values of the local TELEMAC variables
+!!        onto the obstacles.
+!!
+!! @note THERE ARE LOOPS YOU DO ON ALL PAIRS, BECAUSE THE INFORMATION
+!!       IS SHARED, BUT THE APPLICATION TO THE LOCAL MESH HAS TO GO
+!!       THROUGH THE LOOPS ON IPIDS
+!!
+!! @param[in]     H WATER DEPTH (DEFINED ON THE LOCAL TELEMAC MESH)
+!! @param[in]     U U-VELOCITY COMPONENT
+!! @param[in]     V V-VELOCITY COMPONENT
+!! @param[in]     T TRACERS
+!! @param[in]     Z BED LEVEL IN 2D AND Z PLANES IN 3D ( Z(1)=ZF )
+!! @param[in]     M MASSES / VOLUMES IN 3D
+      SUBROUTINE SET_OBS_VARIABLE
      &( H,U,V,T,Z,M )
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Copy the values of the local TELEMAC variables
-!+        onto the obstacles.
-!
-!note     THERE ARE LOOPS YOU DO ON ALL PAIRS, BECAUSE THE INFORMATION
-!+          IS SHARED, BUT THE APPLICATION TO THE LOCAL MESH HAS TO GO
-!+          THROUGH THE LOOPS ON IPIDS
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| H   |-->| WATER DEPTH (DEFINED ON THE LOCAL TELEMAC MESH)
-!| U   |-->| U-VELOCITY COMPONENT
-!| V   |-->| V-VELOCITY COMPONENT
-!| T   |-->| TRACERS
-!| Z   |-->| BED LEVEL IN 2D AND Z PLANES IN 3D ( Z(1)=ZF )
-!| M   |-->| MASSES / VOLUMES IN 3D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -212,32 +153,17 @@
 !
 !=======================================================================
 !
-!                       ***************************
-                        SUBROUTINE SET_OBS_PROPERTY
-!                       ***************************
-!
+!> @brief Finalise the setup and the connections to PONDs.
+!!
+!! @param[in]     SURF   2D SURFACES AROUND NODES
+!! @param[in]     MESH   2D MESH OBJECT (INCLUDING X, Y, IKLE, ETC.)
+!! @param[in]     NPLAN  NUMBER OF HORIZONTAL PLANE IN 3D (=1 IN 2D)
+!! @param[in]     NTRAC  NUMBER OF TRACERS
+!! @param[in]     OPTOBS TYPE OF SOURCES (1,2) AND WHETHER FE OR FV (+,-)
+!!                       ALSO SPECIFICS OF TRACERS' ADVECTION SCHEME
+!! @param[in]     SPHERI LOGICAL, IF YES : SPHERICAL COORDINATES
+      SUBROUTINE SET_OBS_PROPERTY
      &( SURF,MESH,NPLAN,NTRAC,OPTOBS,SPHERI )
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Finalise the setup and the connections to PONDs.
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        11/11/2023
-!+        V9P1
-!+        FIRST IMPLEMENTATION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| SURF     |-->| 2D SURFACES AROUND NODES
-!| MESH     |-->| 2D MESH OBJECT (INCLUDING X, Y, IKLE, ETC.)
-!| NPLAN    |-->| NUMBER OF HORIZONTAL PLANE IN 3D (=1 IN 2D)
-!| NTRAC    |-->| NUMBER OF TRACERS
-!| OPTOBS   |-->| TYPE OF SOURCES (1,2) AND WHETHER FE OR FV (+,-)
-!|          |-->| ALSO SPECIFICS OF TRACERS' ADVECTION SCHEME
-!| SPHERI   |-->| LOGICAL, IF YES : SPHERICAL COORDINATES.
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -613,36 +539,21 @@
 !
 !=======================================================================
 !
-!                       ***************************
-                        SUBROUTINE GET_OBS_VARIABLE
-!                       ***************************
-!
+!> @brief Copy the values of the variables held by the obstacles,
+!!        onto the local TELEMAC variables
+!!
+!! @note
+!!
+!! @param[in,out] H      WATER DEPTH (DEFINED ON THE LOCAL TELEMAC MESH)
+!! @param[in,out] T      TRACERS
+!! @param[in,out] Z      BED LEVEL IN 2D AND Z PLANES IN 3D ( Z(1)=ZF )
+!! @param[in]     IKLE   2D CONNECTIVITY MATRIX
+!! @param[in]     NELMAX MAXIMUM NUMBER OF 2D ELEMENT IN THE MESH
+!! @param[in]     NPOIN  NUMBER OF HORIZONTAL NODES IN 2D
+!! @param[in]     NPLAN  NUMBER OF HORIZONTAL PLANES IN 3D (= 1 IN 2D)
+!! @param[in]     ENTET  WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+      SUBROUTINE GET_OBS_VARIABLE
      &( H,T,Z,IKLE,NELMAX,NPOIN,NPLAN,ENTET )
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Copy the values of the variables held by the obstacles,
-!+        onto the local TELEMAC variables
-!
-!note
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| H         |<->| WATER DEPTH (DEFINED ON THE LOCAL TELEMAC MESH)
-!| T         |<->| TRACERS
-!| Z         |<->| BED LEVEL IN 2D AND Z PLANES IN 3D ( Z(1)=ZF )
-!| IKLE      |-->| 2D CONNECTIVITY MATRIX
-!| NELMAX    |-->| MAXIMUM NUMBER OF 2D ELEMENT IN THE MESH
-!| NPOIN     |-->| NUMBER OF HORIZONTAL NODES IN 2D
-!| NPLAN     |-->| NUMBER OF HORIZONTAL PLANES IN 3D (= 1 IN 2D)
-!| ENTET     |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -718,38 +629,23 @@
 !
 !=======================================================================
 !
-!                       ***************************
-                        SUBROUTINE GET_OBS_FLOWRATE
-!                       ***************************
-!
+!> @brief Set the 1D flow transfer through the obstacles.
+!!
+!! @note THERE ARE LOOPS YOU DO ON ALL PAIRS, BECAUSE THE INFORMATION
+!!       IS SHARED, BUT THE APPLICATION TO THE LOCAL MESH HAS TO GO
+!!       THROUGH THE LOOPS ON IPIDS
+!!
+!! @param[in,out] SMH   SOURCE TERM FOR THE CONTINUITY EQUATION
+!! @param[in,out] FU    SOURCE TERM FOR THE U-MOMENTUM EQUATION
+!! @param[in,out] FV    SOURCE TERM FOR THE V-MOMENTUM EQUATION
+!! @param[in]     GRAV  GRAVITATIONAL CONSTANT
+!! @param[in]     NPOIN NUMBER OF NODES IN THE 2D MESH
+!! @param[in]     AT    CURRENT TIME IN SECONDS
+!! @param[in]     LT    CURRENT TIME ITERATION (FROM 0 AT THE START)
+!! @param[in]     DT    TIME STEP IN SECONDS
+!! @param[in]     ENTET WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+      SUBROUTINE GET_OBS_FLOWRATE
      &( SMH,FU,FV,GRAV,NPOIN,AT,LT,DT,ENTET )
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Set the 1D flow transfer through the obstacles.
-!
-!note     THERE ARE LOOPS YOU DO ON ALL PAIRS, BECAUSE THE INFORMATION
-!+          IS SHARED, BUT THE APPLICATION TO THE LOCAL MESH HAS TO GO
-!+          THROUGH THE LOOPS ON IPIDS
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| SMH      |<->| SOURCE TERM FOR THE CONTINUITY EQUATION
-!| FU       |<->| SOURCE TERM FOR THE U-MOMENTUM EQUATION
-!| FV       |<->| SOURCE TERM FOR THE V-MOMENTUM EQUATION
-!| GRAV     |-->| GRAVITATIONAL CONSTANT
-!| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
-!| AT       |-->| CURRENT TIME IN SECONDS
-!| DT       |-->| TIME STEP IN SECONDS
-!| LT       |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -872,33 +768,18 @@
 !
 !=======================================================================
 !
-!                       ***************************
-                        SUBROUTINE GET_OBS_TRACRATE
-!                       ***************************
-!
+!> @brief Set the 1D tracer transfer through the obstacles.
+!!
+!! @note THERE ARE LOOPS YOU DO ON ALL PAIRS, BECAUSE THE INFORMATION
+!!       IS SHARED, BUT THE APPLICATION TO THE LOCAL MESH HAS TO GO
+!!       THROUGH THE LOOPS ON IPIDS
+!!
+!! @param[in,out] TSCEXP SOURCE TERM FOR THE TRACER CONSERVATION EQUATION
+!! @param[in]     NPOIN  NUMBER OF NODES IN THE 2D MESH
+!! @param[in]     DT     TIME STEP IN SECONDS
+!! @param[in]     ENTET  WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
+      SUBROUTINE GET_OBS_TRACRATE
      &( TSCEXP,NPOIN,DT,ENTET )
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Set the 1D tracer transfer through the obstacles.
-!
-!note     THERE ARE LOOPS YOU DO ON ALL PAIRS, BECAUSE THE INFORMATION
-!+          IS SHARED, BUT THE APPLICATION TO THE LOCAL MESH HAS TO GO
-!+          THROUGH THE LOOPS ON IPIDS
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V9P1
-!+        FIRST IMPLEMENTATION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| TSCEXP   |<->| SOURCE TERM FOR THE TRACER CONSERVATION EQUATION
-!| NPOIN    |-->| NUMBER OF NODES IN THE 2D MESH
-!| DT       |-->| TIME STEP IN SECONDS
-!| ENTET    |-->| WHETHER OR NOT TO PARTICIPATE IN THE PRINTOUT LISTING
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -1004,27 +885,12 @@
 !
 !=======================================================================
 !
-!                     ********************************
-                      SUBROUTINE READ_FIC_OBS_POLYGONS
-!                     ********************************
-!
+!> @brief Read the geometry of the obstacles, either defined as
+!!        polylines or as polygons.
+!!
+!! @param[in]     IFIC UNIT DEFINING FILE OF GEOMETRIES FOR THE OBSTACLES
+      SUBROUTINE READ_FIC_OBS_POLYGONS
      &( IFIC )
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Read the geometry of the obstacles, either defined as
-!+        polylines or as polygons.
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFIC    |-->| UNIT DEFINING FILE OF GEOMETRIES FOR THE OBSTACLES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -1183,28 +1049,14 @@
 !=======================================================================
 !
 !
-!                     ********************************
-                      SUBROUTINE READ_FIC_OBS_SETTINGS
-!                     ********************************
-!
+!> @brief Set a default value for all parameters defining the obstacle
+!!        Then reads and sets these with the values read from the user
+!!        file : FILE OF SETTINGS FOR THE OBSTACLES
+!!
+!! @param[in]     IFIC UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
+      SUBROUTINE READ_FIC_OBS_SETTINGS
      &( IFIC )
 !
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Set a default value for all parameters defining the obstacle
-!+        Then reads and sets these with the values read from the user
-!+        file : FILE OF SETTINGS FOR THE OBSTACLES
-!
-!history  S.E. BOURBAN (EDF R&D)
-!+        01/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IFIC    |-->| UNIT DEFINING FILE OF SETTINGS FOR THE OBSTACLES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -1608,27 +1460,12 @@
 !
 !=======================================================================
 !
-!                       ***************************
-                        SUBROUTINE SET_OBS_GEOMETRY
-!                       ***************************
-!
+!> @brief Associate information about the TELEMAC MESH and the
+!!        obstacles, in order to match both with one another.
+!!
+!! @param[in]     MESH 2D MESH, WHETHER IN 2D OR 3D
+      SUBROUTINE SET_OBS_GEOMETRY
      &( MESH )
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Associate information about the TELEMAC MESH and the
-!+        obstacles, in order to match both with one another.
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MESH           |-->| 2D MESH, WHETHER IN 2D OR 3D
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -1772,29 +1609,14 @@
 !
 !=======================================================================
 !
-!                       ***************************
-                        SUBROUTINE GET_OBS_BLOCKAGE
-!                       ***************************
-!
+!> @brief Set the closure coefficient, either as MASK or POROUS
+!!
+!! @param[in,out] BLOCKAGE BLOCKAGE VARIABLES DEFINED ON THE LOCAL MESH
+!! @param[in]     NELEM    NUMBER OF ELEMENTS IN THE 2D MESH
+!! @param[in]     AT       CURRENT TIME IN SECONDS
+!! @param[in]     LT       CURRENT TIME ITERATION (FROM 0 AT THE START)
+      SUBROUTINE GET_OBS_BLOCKAGE
      &( BLOCKAGE,NELEM,AT,LT )
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Set the closure coefficient, either as MASK or POROUS
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BLOCKAGE    |<->| BLOCKAGE VARIABLES DEFINED ON THE LOCAL MESH
-!| NELEM       |-->| NUMBER OF ELEMENTS IN THE 2D MESH
-!| AT          |-->| CURRENT TIME IN SECONDS
-!| LT          |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -1921,27 +1743,12 @@
 !
 !=======================================================================
 !
-!                       ***************************
-                        SUBROUTINE SET_OBS_BEARINGS
-!                       ***************************
-!
+!> @brief Set the physical or hydrodynamical state of the structure
+!!
+!! @param[in]     AT CURRENT TIME IN SECONDS
+!! @param[in]     LT CURRENT TIME ITERATION (FROM 0 AT THE START)
+      SUBROUTINE SET_OBS_BEARINGS
      &( AT,LT )
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    Set the physical or hydrodynamical state of the structure
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        21/08/2024
-!+        V9P4
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT          |-->| CURRENT TIME IN SECONDS
-!| LT          |-->| CURRENT TIME ITERATION (FROM 0 AT THE START)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
@@ -2026,28 +1833,11 @@
 !
 !=======================================================================
 !
-!                   ******************************
-                    SUBROUTINE WRT_OBS_INFORMATION
-!                   ******************************
-!
+!> @brief Writes out geometrical information about the obstacle,
+!!        its pairs, its mates, its connectivity, etc.
+!!        Called only once, at the begining.
+      SUBROUTINE WRT_OBS_INFORMATION
      &( )
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief   Writes out geometrical information about the obstacle,
-!+       its pairs, its mates, its connectivity, etc.
-!+       Called only once, at the begining.
-!
-!history  S.E.BOURBAN (EDF R&D)
-!+        02/02/2021
-!+        V9P1
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|     |-->|
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

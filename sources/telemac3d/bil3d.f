@@ -1,73 +1,14 @@
-!                   ****************
-                    SUBROUTINE BIL3D
-!                   ****************
-!
+!> @brief COMPUTES THE RELATIVE BALANCE OF THE MASSES OF
+!!        WATER AND TRACERS DURING A TIMESTEP, AS WELL AS
+!!        THE ABSOLUTE CUMULATIVE BALANCE.
+!!
+!! @param[in]     LT
+!! @param[in]     NIT
+!! @param[in]     IKLBORL CONNECTIVITY TABLE OF LATERAL BOUNDARIES
+!! @param[in]     NPTFR   NUMBER OF 2D BOUNDARY POINTS
+!! @param[in]     NETAG   NUMBER OF LAYERS (I.E. NPLAN-1)
+      SUBROUTINE BIL3D
      &(LT,NIT,IKLBORL,NPTFR,NETAG)
-!
-!***********************************************************************
-! TELEMAC3D   V7P1
-!***********************************************************************
-!
-!brief    COMPUTES THE RELATIVE BALANCE OF THE MASSES OF
-!+                WATER AND TRACERS DURING A TIMESTEP, AS WELL AS
-!+                THE ABSOLUTE CUMULATIVE BALANCE.
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/1999
-!+
-!+   FORTRAN95 VERSION
-!
-!history  J-M HERVOUET (LNHE)
-!+        17/06/2008
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        16/03/2011
-!+        V6P1
-!+   Mass-lumping taken into account in computation of diffusive fluxes,
-!+   like in diff3d.f (messages on mass-conservation of sediment were
-!+   wrong).
-!
-!history  J-M HERVOUET (LNHE)
-!+        23/04/2012
-!+        V6P2
-!+   Values of tracers in rain taken into account.
-!
-!history  C. VILLARET (HR-WALLINGFORD) & J-M HERVOUET (EDF LAB, LNHE)
-!+        20/01/2014
-!+        V7P0
-!+   The fact that the bottom value may not be on the bottom (depending
-!+   on IPBOT) if(SIGMAG.OR.OPTBAN.EQ.1) is taken into account.
-!
-!history  A. JOLY (EDF LAB, LNHE)
-!+        27/08/2015
-!+        V7P1
-!+   Imposed flowrates on the bed.
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLBORL        |-->| CONNECTIVITY TABLE OF LATERAL BOUNDARIES
-!| NETAG          |-->| NUMBER OF LAYERS (I.E. NPLAN-1)
-!| NPTFR          |-->| NUMBER OF 2D BOUNDARY POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_BIL3D => BIL3D

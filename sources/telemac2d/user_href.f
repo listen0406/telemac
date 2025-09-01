@@ -1,16 +1,6 @@
-!                   ********************
-                    SUBROUTINE USER_HREF
-!                   ********************
-!
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!brief    USER COMPUTES THE REFERENCE DEPTH FOR THE BOUSSINESQ
-!+                EQUATIONS.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief USER COMPUTES THE REFERENCE DEPTH FOR THE BOUSSINESQ
+!!        EQUATIONS.
+      SUBROUTINE USER_HREF
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D

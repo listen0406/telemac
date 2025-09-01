@@ -1,123 +1,78 @@
-!                   ****************
-                    SUBROUTINE ASTRO
-!                   ****************
-!
-     &(YEAR,MONTH,DAY,HOUR,MINU,SEC,AT,ARL,ARS,DL,DS,AL,AS)
-!
-!***********************************************************************
-! TELEMAC2D   V7P0
-!***********************************************************************
-!
-!brief    COMPUTES THE ASTRONOMICAL TERMS NECESSARY FOR THE
-!+                COMPUTATION OF THE TIDAL FORCING TERMS.
-!code
-!+ DESCRIPTION OF THE ASTRONOMICAL PARAMETERS:
-!+
-!+  NOTE: "PERIODE" IS THE PERIOD OF THE PARAMETER EXPRESSED IN
-!+          DAY/YEAR/ JULIAN CENTURIES
-!+
-!+
-!+  THE FOLLOWING TABLE GIVES THE CORRESPONDANCE WITH NOTATIONS IN THE BOOK
-!+  "HYDRODYNAMICS OF FREE SURFACE FLOWS"
-!+
-!+ .____.__________________________________________.________.___________.
-!+ |CODE|                   ROLE                   |NOTATION| PERIOD    |
-!+ |    |                                          |IN BOOK |           |
-!+ |____|__________________________________________|________|___________|
-!+ |    |                                          |        |           |
-!+ |    |        WITH VARIATIONS IN TIME           |        |           |
-!+ |    |                                          |        |           |
-!+ | H  |   MEAN LONGITUDE OF THE MOON             |    H   | 365,25  J |
-!+ | S  |   MEAN LONGITUDE OF THE SUN              |    S   | 27,32   J |
-!+ | P  |   MEAN LONGITUDE OF MOON PERIGEE         |    P   | 8,85    A |
-!+ | O  |   LONGITUDE OF THE MOON ASCENDING NODE   | N,OMEGA| 18,61   A |
-!+ | OM |   INCLINAION OF THE EQUATOR ON THE       |  OMEGA | 27665,7 S |
-!+ |    |   ECLIPTIC                               |        |           |
-!+ | L  |   REAL LONGITUDE OF MOON                 |    L   |           |
-!+ | CR |   REAL PARALLAX OF MOON                  |   C/R  |           |
-!+ | DL |   DECLINATION OF MOON                    |  DELTA |           |
-!+ | AL |   RIGHT ASCENSION OF MOON                |  ALPHA |           |
-!+ | NU |   RIGHT ASCENSION OF G (EQUATOR-ORBIT)   |    NU  |           |
-!+ | ET |   ECCENTRIC ANOMALY OF EARTH             |    e   |           |
-!+ | MA |   MEAN ANOMALY OF SUN                    |    M   | 365,26  J |
-!+ | EA |   ECCENTRIC ANOMALY OF SUN               |    E   |           |
-!+ | TS |   DISTANCE EARTH-SUN (UA)                |    R   |           |
-!+ | TL |   DISTANCE EARTH-MOON (KM)               |    R   |           |
-!+ | ARL|   RATIO   RT / TL                        |   A/R  |           |
-!+ | ARS|   RATIO   RT / TS                        |   A/R  |           |
-!+ | VS |   REAL ANOMALY OF THE SUN                |    V   |           |
-!+ | LS |   REAL LONGITUDE OF THE SUN              |  TETA  |           |
-!+ | AS |   RIGHT ASCENSION OF SUN                 |  ALPHA |           |
-!+ | DS |   SUN DECLINATION                        |  DELTA |           |
-!+ |    |                                          |        |           |
-!+ |    |               CONSTANTS                  |        |           |
-!+ |    |                                          |        |           |
-!+ | I0 |   INCLINATION OF MOON ORBIT ON THE       |   I    |           |
-!+ |    |   ECLIPTIC                               |        |           |
-!+ | E  |   ECCENTRICITY OF MOON                   |   E    |           |
-!+ | M  |   RATIO OF THE AVERAGE MOVEMENT OF SUN   |   M    |           |
-!+ |    |   ON AVERAGE MOVEMENT OF MOON            |        |           |
-!+ | UA |   ASTRONOMICAL UNIT IN  KM               |   UA   |           |
-!+ | RT |   MEAN RADIUS OF EARTH                   |   A    |           |
-!+ | C  |   SEMI-MAJOR AXIS OF MOON (KM)           |   C    |           |
-!+ | AC |   RATIO   RT / C                         |  A/C   |           |
-!+ |____|__________________________________________|________|___________|
-!+
-!+ OTHER CONSTANTS:
-!+
-!+   PI:   VALUE OF PI
-!+   API:  TRANSFORMS DEGREES INTO RADIANS
-!+
-!+ INTERMEDIATE VARIABLES
-!+
-!+   KSI,I,X,EA1:  INTERMEDIATE VARIABLES USED FOR THE CALCULATION OF
-!+                 THE RISE.
-!+                 RIGHT OF THE MOON (A) AND THE LUNAR DECLINATION (D)
-!
-!history  E. DAVID (LHF)    ;
-!+        01/03/1994
-!+        V5P2
-!+   F LEPEINTRE (LNH) 30 87 78 54;
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
+!> @brief COMPUTES THE ASTRONOMICAL TERMS NECESSARY FOR THE
+!!        COMPUTATION OF THE TIDAL FORCING TERMS.
 !!
-!history  U.H.Merkel
-!+        20/07/2012
-!+        V6P2
-!+    min to MINU
-!
-!history  User Thijslan on Telemac forum & J-M HERVOUET (EDF LAB, LNHE)
-!+        24/10/2014
-!+        V7P0
-!+    Use of ATANC replaced by function ATAN2.
-!+    ATAN2 used instead of ATAN for AS.
-!+    Function ATANC can be removed from BIEF.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AL             |<--| MOON RIGHT ASCENSION
-!| ARL            |<--| RATIO RT/TL
-!| ARS            |<--| RATIO RT/TS
-!| AS             |<--| SUN RIGHT ASCENSION
-!| AT             |-->| TIME IN SECONDS
-!| DAY            |-->| DAY
-!| DL             |<--| MOON DECLINATION
-!| DS             |<--| SUN DECLINATION
-!| HOUR           |-->| HOUR
-!| MINU           |-->| MINUTE
-!| MONTH          |-->| DATE DU CALCUL DES TERMES ASTROS
-!| SEC            |-->| SECOND
-!| YEAR           |-->| DATE DU CALCUL DES TERMES ASTROS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!! @verbatim
+!! DESCRIPTION OF THE ASTRONOMICAL PARAMETERS:
+!!  NOTE: "PERIODE" IS THE PERIOD OF THE PARAMETER EXPRESSED IN
+!!          DAY/YEAR/ JULIAN CENTURIES
+!!  THE FOLLOWING TABLE GIVES THE CORRESPONDANCE WITH NOTATIONS IN THE BOOK
+!!  "HYDRODYNAMICS OF FREE SURFACE FLOWS"
+!! .____.__________________________________________.________.___________.
+!! |CODE|                   ROLE                   |NOTATION| PERIOD    |
+!! |    |                                          |IN BOOK |           |
+!! |____|__________________________________________|________|___________|
+!! |    |                                          |        |           |
+!! |    |        WITH VARIATIONS IN TIME           |        |           |
+!! |    |                                          |        |           |
+!! | H  |   MEAN LONGITUDE OF THE MOON             |    H   | 365,25  J |
+!! | S  |   MEAN LONGITUDE OF THE SUN              |    S   | 27,32   J |
+!! | P  |   MEAN LONGITUDE OF MOON PERIGEE         |    P   | 8,85    A |
+!! | O  |   LONGITUDE OF THE MOON ASCENDING NODE   | N,OMEGA| 18,61   A |
+!! | OM |   INCLINAION OF THE EQUATOR ON THE       |  OMEGA | 27665,7 S |
+!! |    |   ECLIPTIC                               |        |           |
+!! | L  |   REAL LONGITUDE OF MOON                 |    L   |           |
+!! | CR |   REAL PARALLAX OF MOON                  |   C/R  |           |
+!! | DL |   DECLINATION OF MOON                    |  DELTA |           |
+!! | AL |   RIGHT ASCENSION OF MOON                |  ALPHA |           |
+!! | NU |   RIGHT ASCENSION OF G (EQUATOR-ORBIT)   |    NU  |           |
+!! | ET |   ECCENTRIC ANOMALY OF EARTH             |    e   |           |
+!! | MA |   MEAN ANOMALY OF SUN                    |    M   | 365,26  J |
+!! | EA |   ECCENTRIC ANOMALY OF SUN               |    E   |           |
+!! | TS |   DISTANCE EARTH-SUN (UA)                |    R   |           |
+!! | TL |   DISTANCE EARTH-MOON (KM)               |    R   |           |
+!! | ARL|   RATIO   RT / TL                        |   A/R  |           |
+!! | ARS|   RATIO   RT / TS                        |   A/R  |           |
+!! | VS |   REAL ANOMALY OF THE SUN                |    V   |           |
+!! | LS |   REAL LONGITUDE OF THE SUN              |  TETA  |           |
+!! | AS |   RIGHT ASCENSION OF SUN                 |  ALPHA |           |
+!! | DS |   SUN DECLINATION                        |  DELTA |           |
+!! |    |                                          |        |           |
+!! |    |               CONSTANTS                  |        |           |
+!! |    |                                          |        |           |
+!! | I0 |   INCLINATION OF MOON ORBIT ON THE       |   I    |           |
+!! |    |   ECLIPTIC                               |        |           |
+!! | E  |   ECCENTRICITY OF MOON                   |   E    |           |
+!! | M  |   RATIO OF THE AVERAGE MOVEMENT OF SUN   |   M    |           |
+!! |    |   ON AVERAGE MOVEMENT OF MOON            |        |           |
+!! | UA |   ASTRONOMICAL UNIT IN  KM               |   UA   |           |
+!! | RT |   MEAN RADIUS OF EARTH                   |   A    |           |
+!! | C  |   SEMI-MAJOR AXIS OF MOON (KM)           |   C    |           |
+!! | AC |   RATIO   RT / C                         |  A/C   |           |
+!! |____|__________________________________________|________|___________|
+!! OTHER CONSTANTS:
+!!   PI:   VALUE OF PI
+!!   API:  TRANSFORMS DEGREES INTO RADIANS
+!! INTERMEDIATE VARIABLES
+!!   KSI,I,X,EA1:  INTERMEDIATE VARIABLES USED FOR THE CALCULATION OF
+!!                 THE RISE.
+!!                 RIGHT OF THE MOON (A) AND THE LUNAR DECLINATION (D)
+!! @endverbatim
+!!
+!! @param[in]     YEAR  DATE DU CALCUL DES TERMES ASTROS
+!! @param[in]     MONTH DATE DU CALCUL DES TERMES ASTROS
+!! @param[in]     DAY   DAY
+!! @param[in]     HOUR  HOUR
+!! @param[in]     MINU  MINUTE
+!! @param[in]     SEC   SECOND
+!! @param[in]     AT    TIME IN SECONDS
+!! @param[in,out] ARL   RATIO RT/TL
+!! @param[in,out] ARS   RATIO RT/TS
+!! @param[in,out] DL    MOON DECLINATION
+!! @param[in,out] DS    SUN DECLINATION
+!! @param[in,out] AL    MOON RIGHT ASCENSION
+!! @param[in,out] AS    SUN RIGHT ASCENSION
+      SUBROUTINE ASTRO
+     &(YEAR,MONTH,DAY,HOUR,MINU,SEC,AT,ARL,ARS,DL,DS,AL,AS)
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

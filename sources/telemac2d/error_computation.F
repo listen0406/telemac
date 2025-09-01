@@ -1,29 +1,23 @@
-!                   ****************************
-                    SUBROUTINE ERROR_COMPUTATION
-!                   ****************************
-!
+!> @brief Error computation
+!!
+!! @details
+!! Computes the error between the numerical solution for a field
+!! F and an analytical solution, which is defined here by the user
+!! The error is computed on the finest mesh FINEMESH
+!!
+!! @param[in]     F        FIELD FOR ERROR COMPUTATION
+!! @param[in]     MESH     COARSER MESH CONTAINING THE SIMULATION RESULTS
+!! @param[in,out] FINEMESH FINE MESH ON WHICH ERRORS ARE COMPUTED
+!! @param[in]     NELMAX
+!! @param[in]     NPOIN
+!! @param[in]     CORRESP
+!! @param[in]     RLEVELS
+!! @param[in]     NLEVEL
+!! @param[in]     IKLE
+!! @param[in]     FINEIKLE
+      SUBROUTINE ERROR_COMPUTATION
      &(F,MESH,FINEMESH,NELMAX,NPOIN,CORRESP,RLEVELS,NLEVEL,
      & IKLE,FINEIKLE)
-!
-!***********************************************************************
-! TELEMAC2D   V7P3
-!***********************************************************************
-!
-!Brief    Error computation
-!+        Computes the error between the numerical solution for a field
-!+        F and an analytical solution, which is defined here by the user
-!+        The error is computed on the finest mesh FINEMESH
-!
-!history  A. LEROY (LNHE) & J-M HERVOUET (jubilado)
-!+        26/09/2017
-!+        V7P3
-!+        The errors are now based on an integral on the domain.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |<--| FIELD FOR ERROR COMPUTATION
-!| FINEMESH       |<--| FINE MESH ON WHICH ERRORS ARE COMPUTED
-!| MESH           |<--| COARSER MESH CONTAINING THE SIMULATION RESULTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_HERMES

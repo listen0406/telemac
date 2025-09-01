@@ -1,29 +1,19 @@
-!                       *****************
-                        SUBROUTINE REMAIL
-!                       *****************
-!
+!> @brief Remove duplicate nodes and mesh holes
+!!        Rebuilding array IKLE NCOLOR
+!!
+!! @param[in,out] IKLE   MESH CONNECTIVITY
+!! @param[in,out] NCOLOR ARRAY OF NODE COLOURS
+!! @param[in,out] NEW    WORKING ARRAY (INTEGER)
+!! @param[in,out] X      ABSCISSAE OF THE MESH POINTS
+!! @param[in,out] Y      ORDINATES OF THE MESH POINTS
+!! @param[in,out] EPSI   MINIMUM DISTANCE BETWEEN 2 NODES
+!! @param[in]     NDP    NUMBER OF NODES PER ELEMENT
+!! @param[in,out] NPOIN  TOTAL NUMBER OF NODES
+!! @param[in,out] NELEM  TOTAL NUMBER OF ELEMENTS
+!! @param[in]     NELMAX ACTUAL ARRAY SIZE ASSOCIATED TO ELEMENTS
+!!                       (NELMAX = NELEM + 0.2*NELEM)
+      SUBROUTINE REMAIL
      &(IKLE,NCOLOR,NEW,X,Y,EPSI,NDP,NPOIN,NELEM,NELMAX)
-!
-!***********************************************************************
-! STBTEL V5P2
-!***********************************************************************
-!
-!brief    Remove duplicate nodes and mesh holes
-!+        Rebuilding array IKLE NCOLOR
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IKLE      |<-->| MESH CONNECTOVITY
-!| NCOLOR    |<-->| ARRAY OF NODE COLOURS
-!| PTELI     |<-->| WORKING ARRAY (INTEGER)
-!| NEW       |<-->| WORKING ARRAY (INTEGER)
-!| X,Y       |<-->| NODE COORDINATES
-!| EPSI      | -->| MINIMUM DISTANCE BETWEEN 2 NODES
-!| NDP       | -->| NUMBER OF NODES PER ELEMENT
-!| NPOIN     | -->| TOTAL NUMBER OF NODES
-!| NELEM     | -->| TOTAL NUMBER OF ELEMENTS
-!| NELMAX    | -->| ACTUAL ARRAY SIZE ASSOCIATED TO ELEMENTS
-!|           |    | (NELMAX = NELEM + 0.2*NELEM)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

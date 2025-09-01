@@ -1,33 +1,12 @@
-!                       *****************
-                        SUBROUTINE LECADC
-!                       *****************
-!
+!> @brief Reading the geometry file created by ADCIRC
+!!
+!! @param[in,out] X    Abscissae of the mesh points
+!! @param[in,out] Y    Ordinates of the mesh points
+!! @param[in,out] ZF   Bottom values
+!! @param[in,out] IKLE Connectivity
+!! @param[in]     NGEO Index refering to the mesh generator file
+      SUBROUTINE LECADC
      &( X , Y , ZF , IKLE , NGEO )
-!
-!***********************************************************************
-! STBTEL V5P2
-!***********************************************************************
-!
-!brief    Reading the geometry file created by ADCIRC
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X,Y      |-->| Mesh coordinates
-!| X1,Y1    |-->| Mesh coordinates read as single precision
-!| IKLE     |<->| Connectivity
-!| TITRE    |<->| Title of the study
-!| MESH     |<--| Mesh
-!| NDP      |-->| Number of nodes per element
-!| NPOIN    |<--| Total number of nodes in the mesh
-!| NELEM    |<--| Total number of element in the mesh
-!| NPMAX    |-->| Actual size of the node-based x and y arrays
-!|          |   | (npmax = npoin + 0.1*nelem)
-!| NELMAX   |-->| Actual size of the element6based arrays
-!|          |   | (nelmax = nelem + 0.2*nelem)
-!| NRES     |-->| Index refering to the serafin file
-!| NGEO     |-->| Index refering to the mesh generator file
-!| NLIM     |-->| Index refering to the dynam file
-!| NFO1     |-->| Index refering to the triangle trigrid file
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX

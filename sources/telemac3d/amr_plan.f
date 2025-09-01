@@ -1,97 +1,40 @@
-!                         *******************
-                          SUBROUTINE AMR_PLAN
-!                         *******************
-!
+!> @brief This subroutine, called from CALCOT, is designed to adaptively
+!!        determine vertical layer positions based on the gradient of the
+!!        variable passed as OBJSOL. Layer positions are determined
+!!        in each column of nodes individually, with some horizontal
+!!        smoothing applied to maintain mesh quality.
+!!        The algorithm used is similar to the 'variable diffusion'
+!!        approach of Winslow (1969), with some refinements loosely
+!!        based on Tang & Tang (2003).
+!!
+!! @param[in,out] ZVALS     VERTICAL LAYER POSITIONS
+!!                          ON OUTPUT, ADAPTED LAYER POSITIONS
+!! @param[in]     OBJSOL    OBJECTIVE VARIABLE TO BE USED FOR MESH REFINEMENT
+!! @param[in]     REFTYPE   TYPE OF MONITOR FUNCTION
+!!                          (A=ARCLENGTH, C=CURVATURE)
+!! @param[in]     NPOIN2    NUMBER OF NODES IN 2D
+!! @param[in,out] NPLAN     NUMBER OF PLANES
+!! @param[in]     NSEG2     NUMBER OF EDGES IN 2D
+!! @param[in]     GLOSEG    EDGE ADJACENCY ARRAY
+!! @param[in]     DIMGLO    FIRST DIMENSION OF GLOSEG
+!! @param[in,out] Z0        ORIGINAL LAYER POSITIONS (WORK ARRAY)
+!! @param[in,out] NEWZ      REVISED VERTICAL LAYER POSITIONS
+!! @param[in,out] ZEXT      POSITITIONS OF EXTREMA (WORK ARRAY)
+!! @param[in,out] INTSOL    OBJECTIVE VARIABLE INTERPOLATED ON NEW LAYERS
+!!                          (WORK ARRAY)
+!! @param[in,out] MONITOR   MONITOR FUNCTION (WORK ARRAY)
+!! @param[in,out] SSMONITOR STRUCTURE OF SMONITOR
+!! @param[in,out] SMONITOR  SMOOTHED MONITOR FUNCTION (WORK ARRAY)
+!! @param[in,out] NEXTR     NUMBER OF EXTREMA IN WATER COLUMN (WORK ARRAY)
+!! @param[in,out] SNNEIGH   STRUCTURE OF NNEIGH
+!! @param[in,out] NNEIGH    NUMBER OF NEIGHBOURS OF POINT IN 2D (WORK ARRAY)
+!! @param[in,out] MCOEFF    LOCAL MONITOR FUNCTION COEFFICIENT (WORK ARRAY)
+!! @param[in,out] MESH2D    MESH STRUCTURE OF 2D MESH
+!! @param[in,out] MESH3D    MESH STRUCTURE OF 3D MESH
+      SUBROUTINE AMR_PLAN
      &(ZVALS,OBJSOL,REFTYPE,NPOIN2,NPLAN,NSEG2,GLOSEG,DIMGLO,
      & Z0,NEWZ,ZEXT,INTSOL,MONITOR,SSMONITOR,SMONITOR,NEXTR,SNNEIGH,
      & NNEIGH,MCOEFF,MESH2D,MESH3D)
-!
-!***********************************************************************
-! TELEMAC3D   V8P1
-!***********************************************************************
-!
-!brief    This subroutine, called from CALCOT, is designed to adaptively
-!+        determine vertical layer positions based on the gradient of the
-!+        variable passed as OBJSOL. Layer positions are determined
-!+        in each column of nodes individually, with some horizontal
-!+        smoothing applied to maintain mesh quality.
-!+
-!+        The algorithm used is similar to the 'variable diffusion'
-!+        approach of Winslow (1969), with some refinements loosely
-!+        based on Tang & Tang (2003).
-!
-!history  Chris Cawthorn (HR-Wallingford) c.cawthorn@hrwallingford.co.uk
-!+        28/03/2011
-!+        V6P1
-!+        Original version
-!+
-!
-!history  J-M Hervouet (LNHE)
-!+        25/05/2011
-!+        V6P1
-!+        Parallelism
-!+
-!
-!history  J-M Hervouet (LNHE)
-!+        12/06/2012
-!+        V6P1
-!+        MCOEFF now double precision
-!+
-!
-!history  S.E. Bourban (HRW)
-!+        28/07/2012
-!+        V6P2
-!+        Further development of the AMR method so it works with
-!+        wetting and drying (bypassing method based on HMIN)
-!+        Note: suppressed by JMH (HMIN not used and missing in call)
-!+
-!
-!history  C-T Pham (LNHE)
-!+        24/10/2017
-!+        V7P3
-!+        One argument has changed since V7P1 in MULT_INTERFACE_SEG,
-!+        the penultimate one (before NSEG)
-!+
-!
-!history  J-M Hervouet (jubilado)
-!+        26/10/2017
-!+        V7P3
-!+        A number of nested loops inverted to minimise strides (not a
-!+        digit changed in results).
-!
-!history  C-T Pham (LNHE)
-!+        24/09/2019
-!+        V8P1
-!+        Change for the loop through segments in 2D mesh to find
-!+        neighbours
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
-!| GLOSEG         |-->| EDGE ADJACENCY ARRAY
-!| INTSOL         |<->| OBJECTIVE VARIABLE INTERPOLATED ON NEW LAYERS
-!|                |   | (WORK ARRAY)
-!| MCOEFF         |<->| LOCAL MONITOR FUNCTION COEFFICIENT (WORK ARRAY)
-!| MESH2D         |<->| MESH STRUCTURE OF 2D MESH
-!| MESH3D         |<->| MESH STRUCTURE OF 3D MESH
-!| MONITOR        |<->| MONITOR FUNCTION (WORK ARRAY)
-!| NEWZ           |<->| REVISED VERTICAL LAYER POSITIONS
-!| NEXTR          |<->| NUMBER OF EXTREMA IN WATER COLUMN (WORK ARRAY)
-!| NNEIGH         |<->| NUMBER OF NEIGHBOURS OF POINT IN 2D (WORK ARRAY)
-!| NPLAN          |-->| NUMBER OF PLANES
-!| NPOIN2         |-->| NUMBER OF NODES IN 2D
-!| NSEG2          |-->| NUMBER OF EDGES IN 2D
-!| OBJSOL         |-->| OBJECTIVE VARIABLE TO BE USED FOR MESH REFINEMENT
-!| REFTYPE        |-->| TYPE OF MONITOR FUNCTION
-!|                |   | (A=ARCLENGTH, C=CURVATURE)
-!| SMONITOR       |<->| SMOOTHED MONITOR FUNCTION (WORK ARRAY)
-!| SNNEIGH        |<->| STRUCTURE OF NNEIGH
-!| SSMONITOR      |<->| STRUCTURE OF SMONITOR
-!| Z0             |<->| ORIGINAL LAYER POSITIONS (WORK ARRAY)
-!| ZEXT           |<->| POSITITIONS OF EXTREMA (WORK ARRAY)
-!| ZVALS          |<->| VERTICAL LAYER POSITIONS
-!|                |   | ON OUTPUT, ADAPTED LAYER POSITIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

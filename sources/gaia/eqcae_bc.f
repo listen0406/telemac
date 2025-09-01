@@ -1,23 +1,12 @@
-!                   *******************
-                    SUBROUTINE EQCAE_BC
-!                   *******************
-!
+!> @brief Imposes the equilibrium concentration for the inflow node
+!!
+!! @param[in]     LITBOR Type of boundary conditions on tracers
+!! @param[in,out] TBOR   Block with prescribed values of tracers
+!! @param[in,out] TN     Tracers at time n
+!! @param[in]     J      Number of the sediment class considered
+!! @param[in]     KENT   Convention for prescribed value at entrance
+      SUBROUTINE EQCAE_BC
      &(LITBOR,TBOR,TN,J,KENT)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Imposes the equilibrium concentration for the inflow node
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param [in]     LITBOR   Type of boundary conditions on tracers
-!>@param [in,out] TBOR     Block with prescribed values of tracers
-!>@param [in,out] TN       Tracers at time n
-!>@param [in]     J        Number of the sediment class considered
-!>@param [in]     ROUSE    Bief obj containing the Rouse profile
-!>@param [in]     KENT     Convention for prescribed value at entrance
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_GAIA

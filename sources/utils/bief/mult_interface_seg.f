@@ -1,49 +1,16 @@
-!                   *****************************
-                    SUBROUTINE MULT_INTERFACE_SEG
-!                   *****************************
-!
+!> @brief Shares a function defined on segments between sub-domains.
+!!
+!! @param[in,out] FSEG             THE FUNCTION DEFINED ON SEGMENTS
+!! @param[in,out] NH_COM_SEG       ADDRESSES OF INTERFACE SEGMENTS
+!! @param[in]     DIM1NHCOM        FIRST DIMENSION OF NH_COM_SEG
+!! @param[in,out] NB_NEIGHB_SEG    NUMBER OF NEIGHBOUR PROCESSORS (FOR SEGMENTS)
+!! @param[in]     NB_NEIGHB_PT_SEG NUMBER OF SEGMENTS SHARED WITH A NEIGHBOUR
+!!                                 PROCESSOR
+!! @param[in]     LIST_SEND        RANKS OF NEIGHBOURING SUB-DOMAINS
+!! @param[in]     NSEG             NUMBER OF SEGMENTS
+      SUBROUTINE MULT_INTERFACE_SEG
      &(FSEG,NH_COM_SEG,DIM1NHCOM,NB_NEIGHB_SEG,
      & NB_NEIGHB_PT_SEG,LIST_SEND,NSEG)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    Shares a function defined on segments between sub-domains.
-!
-!history  J-M HERVOUET (LNHE)
-!+        27/02/2009
-!+        V5P9
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        12/06/2015
-!+        V7P1
-!+   Now one sub-domain receives all, the others nothing.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIM1NHCOM       |-->| FIRST DIMENSION OF NH_COM_SEG
-!| FSEG            |<->| THE FUNCTION DEFINED ON SEGMENTS
-!| LIST_SEND       |-->| RANKS OF NEIGHBOURING SUB-DOMAINS
-!| NB_NEIGHB_PT_SEG|-->| NUMBER OF SEGMENTS SHARED WITH A NEIGHBOUR
-!|                 |   | PROCESSOR
-!| NB_NEIGHB_SEG   |-->| NUMBER OF NEIGHBOUR PROCESSORS (FOR SEGMENTS)
-!| NH_COM_SEG      |-->| ADDRESSES OF INTERFACE SEGMENTS
-!| NSEG            |-->| NUMBER OF SEGMENTS
-!| XMUL            |-->| THE CONSTANT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

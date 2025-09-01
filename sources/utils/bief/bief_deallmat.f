@@ -1,23 +1,8 @@
-!                   ************************
-                    SUBROUTINE BIEF_DEALLMAT
-!                   ************************
-!
+!> @brief DEALLOCATES MEMORY FOR A REAL MATRIX STRUCTURE.
+!!
+!! @param[in,out] MAT THE MATRIX TO BE DEALLOCATED
+      SUBROUTINE BIEF_DEALLMAT
      &(MAT)
-!
-!***********************************************************************
-! BIEF   V7P1
-!***********************************************************************
-!
-!brief    DEALLOCATES MEMORY FOR A REAL MATRIX STRUCTURE.
-!
-!history  Y AUDOUIN (LNHE)
-!+        25/05/2013
-!+        V7P1
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MAT            |<->| THE MATRIX TO BE DEALLOCATED
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

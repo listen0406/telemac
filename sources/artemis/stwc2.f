@@ -1,33 +1,12 @@
-!                   ****************
-                    SUBROUTINE STWC2
-!                   ****************
-!
+!> @brief COMPUTES THE ENERGY DENSITY BASED ON A TOMAWAC SPECTRUM.
+!!
+!! @param[in]     IMIN DIRECTION INDEX FOR TETMIN
+!! @param[in]     IMAX DIRECTION INDEX FOR TETMAX
+!! @param[in]     N    NUMBER OF FINER RESOLUTION POINTS
+!! @param[in,out] DIR2 ARTEMIS DIR COMPONENTS
+!! @param[in,out] SDIR ARTEMIS SPECTRUM, INTEGRATED FOR EACH DIR COMPONENT
+      SUBROUTINE STWC2
      &(IMIN,IMAX,N,DIR2,SDIR)
-!
-!***********************************************************************
-! ARTEMIS   V7P4                                     Nov 2017
-!***********************************************************************
-!
-!brief    COMPUTES THE ENERGY DENSITY BASED ON A TOMAWAC SPECTRUM.
-!
-!history  N.DURAND (HRW)
-!+        November 2017
-!+        V7P4
-!+   New. Wrapper around calls to STIRLING and LISSAGE, when linear
-!+   interpolation (STWC1) is not sufficient
-!
-!history  N.DURAND (HRW)
-!+        January 2019
-!+        V8P0
-!+   Added USE BIEF_DEF since TYPE SPECTRUM is now defined in BIEF_DEF
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IMIN           |-->| DIRECTION INDEX FOR TETMIN
-!| IMAX           |-->| DIRECTION INDEX FOR TETMAX
-!| N              |-->| NUMBER OF FINER RESOLUTION POINTS
-!| DIR2           |<--| ARTEMIS DIR COMPONENTS
-!| SDIR           |<->| ARTEMIS SPECTRUM, INTEGRATED FOR EACH DIR COMPONENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_ARTEMIS
       USE DECLARATIONS_SPECIAL

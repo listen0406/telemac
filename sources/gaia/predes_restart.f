@@ -1,23 +1,13 @@
-!                   *************************
-                    SUBROUTINE PREDES_RESTART
-!                   *************************
-!
+!> @brief Prepares the variables which will be written to
+!!        the restart file.
+!!        Creation from predes (for the result file)
+!!
+!! @param[in]     LLT    Local lt
+!! @param[in]     AAT    Current time (for building solutions)
+!! @param[in]     YAGOUT If yes graphic output anyway (steered by t2d)
+!! @param[in]     CODE   Name of calling programme (telemac2d or 3d)
+      SUBROUTINE PREDES_RESTART
      &(LLT,AAT,YAGOUT,CODE)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief    Prepares the variables which will be written to
-!!          the restart file.
-!!          Creation from predes (for the result file)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] AAT       Current time (for building solutions)
-!>@param[in] CODE      Name of calling programme (telemac2d or 3d)
-!>@param[in] LLT       Local lt
-!>@param[in] YAGOUT    If yes graphic output anyway (steered by t2d)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_GAIA

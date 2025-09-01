@@ -1,53 +1,13 @@
-!                       ************************
-                        SUBROUTINE FRICTION_USER
-!                       ************************
-!
-!
-!***********************************************************************
-! TELEMAC2D   V8P2
-!***********************************************************************
-!
-!brief    DEFINES FRICTION ZONES (BY NODE).
-!+        The file format for giving a zone number to zones is here:
-!+        node-number   zone-number
-!+        for all the nodes, example:
-!+        1  123
-!+        2  123
-!+        3  47
-!+        4  47
-!+        etc.
-!+
-!
-!history  F. HUVELIN
-!+        15/04/2004
-!+        V5P4
-!+   First version.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        24/01/2014
-!+        V7P0
-!+   Provisionnal version, with ZONES FILE, but this file has yet to be
-!+   treated in partel. KNOGL replaced by GLOBAL_TO_LOCAL_POINT.
-!
-!history  Y AUDOUIN (EDF LAB, LNHE)
-!+        19/03/2014
-!+        V7P0
-!+   Zones file now written in local numbering. Plus checking of point
-!+   numbers added by JMH and 2 trailing temporary arrays removed.
-!
-!history R KOPMANN (BAW)
-!+        12/11/2019
-!+        V8P2
-!+   Reading FRIC_ID from geometry file if there.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief DEFINES FRICTION ZONES (BY NODE).
+!!        The file format for giving a zone number to zones is here:
+!!        node-number   zone-number
+!!        for all the nodes, example:
+!!        1  123
+!!        2  123
+!!        3  47
+!!        4  47
+!!        etc.
+      SUBROUTINE FRICTION_USER
 !
       USE BIEF
       USE FRICTION_DEF

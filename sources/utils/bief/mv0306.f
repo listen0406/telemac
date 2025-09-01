@@ -1,102 +1,74 @@
-!                   *****************
-                    SUBROUTINE MV0306
-!                   *****************
-!
+!> @brief FUNCTION: MATRIX VECTOR OPERATIONS FOR P1*P2 TRIANGLES.
+!!
+!! @verbatim
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON VECTORS X,Y AND MATRIX M.
+!!   THE RESULT IS VECTOR X.
+!!   THESE OPERATIONS ARE DIFFERENT DEPENDING ON THE DIAGONAL TYPE
+!!   AND THE TYPE OF EXTRADIAGONAL TERMS.
+!!   IMPLEMENTED OPERATIONS:
+!!      OP = 'X=AY    '  : X = AY
+!!      OP = 'X=-AY   '  : X = - AY
+!!      OP = 'X=X+AY  '  : X = X + AY
+!!      OP = 'X=X-AY  '  : X = X - AY
+!!      OP = 'X=X+CAY '  : X = X + C AY
+!!      OP = 'X=TAY   '  : X = TA Y (TRANSPOSE OF A)
+!!      OP = 'X=-TAY  '  : X = - TA Y (- TRANSPOSE OF A)
+!!      OP = 'X=X+TAY '  : X = X + TA Y
+!!      OP = 'X=X-TAY '  : X = X - TA Y
+!!      OP = 'X=X+CTAY'  : X = X + C TA Y
+!! @endverbatim
+!!
+!! @param[in]     OP     OPERATION TO BE DONE (SEE ABOVE)
+!! @param[in,out] X      RESULT IN ASSEMBLED FORM
+!! @param[in]     DA     MATRIX DIAGONAL
+!! @param[in]     TYPDIA TYPE OF DIAGONAL:
+!!                       TYPDIA = 'Q' : ANY VALUE
+!!                       TYPDIA = 'I' : IDENTITY
+!!                       TYPDIA = '0' : ZERO
+!! @param[in]     XA12
+!! @param[in]     XA13   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA14   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA15   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA16   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA21   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA23   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA24   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA25   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA26   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA31   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA32   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA34   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA35   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     XA36   OFF-DIAGONAL TERM OF MATRIX
+!! @param[in]     TYPEXT TYPE OF OFF-DIAGONAL TERMS
+!!                       TYPEXT = 'Q' : ANY VALUE
+!!                       TYPEXT = 'S' : SYMMETRIC
+!!                       TYPEXT = '0' : ZERO
+!! @param[in]     Y      VECTOR USED IN THE OPERATION
+!! @param[in]     C      A GIVEN CONSTANT
+!! @param[in]     IKLE1  FIRST POINTS OF ELEMENTS
+!! @param[in]     IKLE2  SECOND POINTS OF ELEMENTS
+!! @param[in]     IKLE3  THIRD POINTS OF ELEMENTS
+!! @param[in]     IKLE4  FOURTH POINTS OF ELEMENTS
+!! @param[in]     IKLE5  FIFTH POINTS OF ELEMENTS
+!! @param[in]     IKLE6  SIXTH POINTS OF ELEMENTS
+!! @param[in]     NPOIN  NUMBER OF LINEAR POINTS
+!! @param[in]     NPT2   NUMBER OF QUADRATIC POINTS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in,out] W1     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W2     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W3     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W4     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W5     RESULT IN NON ASSEMBLED FORM
+!! @param[in,out] W6     RESULT IN NON ASSEMBLED FORM
+      SUBROUTINE MV0306
      &(OP, X , DA,TYPDIA,
      & XA12,XA13,XA14,XA15,XA16,XA21,XA23,XA24,
      & XA25,XA26,XA31,XA32,XA34,XA35,XA36,
      & TYPEXT, Y,C,
      & IKLE1,IKLE2,IKLE3,IKLE4,IKLE5,IKLE6,
      & NPOIN,NPT2,NELEM,W1,W2,W3,W4,W5,W6)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    FUNCTION: MATRIX VECTOR OPERATIONS FOR P1*P2 TRIANGLES.
-!code
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON VECTORS X,Y AND MATRIX M.
-!+
-!+   THE RESULT IS VECTOR X.
-!+
-!+   THESE OPERATIONS ARE DIFFERENT DEPENDING ON THE DIAGONAL TYPE
-!+   AND THE TYPE OF EXTRADIAGONAL TERMS.
-!+
-!+   IMPLEMENTED OPERATIONS:
-!+
-!+      OP = 'X=AY    '  : X = AY
-!+      OP = 'X=-AY   '  : X = - AY
-!+      OP = 'X=X+AY  '  : X = X + AY
-!+      OP = 'X=X-AY  '  : X = X - AY
-!+      OP = 'X=X+CAY '  : X = X + C AY
-!+      OP = 'X=TAY   '  : X = TA Y (TRANSPOSE OF A)
-!+      OP = 'X=-TAY  '  : X = - TA Y (- TRANSPOSE OF A)
-!+      OP = 'X=X+TAY '  : X = X + TA Y
-!+      OP = 'X=X-TAY '  : X = X - TA Y
-!+      OP = 'X=X+CTAY'  : X = X + C TA Y
-!
-!history  ALGIANE FROEHLY (MATMECA); J-M HERVOUET (LNH)
-!+        31/03/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| A GIVEN CONSTANT
-!| DA             |-->| MATRIX DIAGONAL
-!| IKLE1          |-->| FIRST POINTS OF ELEMENTS
-!| IKLE2          |-->| SECOND POINTS OF ELEMENTS
-!| IKLE3          |-->| THIRD POINTS OF ELEMENTS
-!| IKLE4          |-->| FOURTH POINTS OF ELEMENTS
-!| IKLE5          |-->| FIFTH POINTS OF ELEMENTS
-!| IKLE6          |-->| SIXTH POINTS OF ELEMENTS
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF LINEAR POINTS
-!| NPT2           |-->| NUMBER OF QUADRATIC POINTS
-!| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
-!| TYPDIA         |-->| TYPE OF DIAGONAL:
-!|                |   | TYPDIA = 'Q' : ANY VALUE
-!|                |   | TYPDIA = 'I' : IDENTITY
-!|                |   | TYPDIA = '0' : ZERO
-!| TYPEXT         |-->| TYPE OF OFF-DIAGONAL TERMS
-!|                |   | TYPEXT = 'Q' : ANY VALUE
-!|                |   | TYPEXT = 'S' : SYMMETRIC
-!|                |   | TYPEXT = '0' : ZERO
-!| W1             |<->| RESULT IN NON ASSEMBLED FORM
-!| W2             |<->| RESULT IN NON ASSEMBLED FORM
-!| W3             |<->| RESULT IN NON ASSEMBLED FORM
-!| W4             |<->| RESULT IN NON ASSEMBLED FORM
-!| W5             |<->| RESULT IN NON ASSEMBLED FORM
-!| W6             |<->| RESULT IN NON ASSEMBLED FORM
-!| X              |<->| RESULT IN ASSEMBLED FORM
-!| XA13           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA14           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA15           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA16           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA21           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA23           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA24           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA25           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA26           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA31           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA32           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA34           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA35           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| XA36           |-->| OFF-DIAGONAL TERM OF MATRIX
-!| Y              |-->| VECTOR USED IN THE OPERATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF!, EX_MV0306 => MV0306
 !

@@ -1,41 +1,8 @@
-!                   *************************
-                    SUBROUTINE HOMERE_ADJ_T2D
-!                   *************************
-!
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    1) ACQUIRES THE DATA NECESSARY TO DEFINE THE POINTERS:
-!+                STEERING FILE + GEOMETRY FILE (PARTIALLY ONLY).
-!+
-!+            2) CALIBRATION LOOP.
-!
-!history  A LEOPARDI (UNINA)
-!+        19/09/2000
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief
+!!        1. ACQUIRES THE DATA NECESSARY TO DEFINE THE POINTERS:
+!!           STEERING FILE + GEOMETRY FILE (PARTIALLY ONLY).
+!!        2. CALIBRATION LOOP.
+      SUBROUTINE HOMERE_ADJ_T2D
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D

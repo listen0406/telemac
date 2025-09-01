@@ -1,80 +1,81 @@
-!                       *****************
-                        SUBROUTINE FM3SEL
-!                       *****************
-!
+!> @brief As for FMTSEL, but the size of SORLEO is parameterised
+!!
+!! @details
+!! - Read the GEO file (SELAFIN format)
+!! - Write the GEO file (SELAFIN format)
+!!
+!! @note This subroutine can be driven using the arguments
+!!       DEBU, SUIT, ET ECRI
+!!
+!! @warning
+!! 1. if DEBU, SUIT and ECRIT are .FALSE.
+!! 2. if DEBU, ITRAV must be the integer array IA
+!!    and we must not use IKLE nor IKLES because the
+!!    pointer subroutine has not been called yet
+!!
+!! @verbatim
+!!    HEADER OF THE SELAFIN FILE
+!!
+!!      1    : TITLE
+!!      2    : NUMBER OF VARIABLES AND CLANDESTINE VARIABLES
+!!      3    : NAMES AND UNITS OF THE VARIABLES
+!!      4    : 1,0,0,0,0,0,0,0,0,0
+!!      5    : NELEM,NPOIN,NDP,1
+!!      6    : IKLE
+!!      7    : IPOBO, ARRAY OF SIZE NPOIN, 0 = INT.NODE, NOT OTHERWISE
+!!      8    : X
+!!      9    : Y
+!!
+!!     WHAT IS NOT DONE IN FM3SEL.
+!!
+!!     10    : TIME
+!!     11    : ACTUAL VARIABLES IN THE ORDER DEFINED ABOVE
+!!     11    : ACTUAL VARIABLES IN THE ORDER DEFINED ABOVE
+!! @endverbatim
+!!
+!! @param[in]     X      Abscissae of the mesh points
+!! @param[in]     Y      Ordinates of the mesh points
+!! @param[in,out] NPOIN  Number of nodes in the mesh
+!! @param[in]     NBOR   Global numbering of boundary nodes
+!! @param[in]     NFIC   File index of the file to be read or written
+!! @param[in]     STD    File binary type (std, ibm, i3e)
+!! @param[in,out] NVAR   Number of variables in the file
+!! @param[in]     TEXTE  Names and units of the variables
+!! @param[in,out] TEXTLU Names and units of the variables to be read
+!! @param[in]     VARCLA Array of clandestine variables
+!! @param[in]     NVARCL Number of clandestine variables
+!! @param[in]     TITRE  Title of the file
+!! @param[in]     SORLEO Variables that we wish to write to (26 bools)
+!! @param[in]     NSOR   Size of solrleo
+!! @param[in,out] W      Working array as float, size npoin
+!! @param[in,out] IKLE   Connectivity (i.e. transfering from local
+!!                       node numbering of un element to the global
+!!                       numbering
+!! @param[in,out] IKLES  Working array used to modify ikle
+!!                       of size nelem * ndp
+!! @param[in,out] ITRAV  Integer working array of size npoin
+!! @param[in,out] NELEM  Number of elements in the mesh
+!! @param[in,out] NPTFR  Number of boundary nodes in the domaine
+!! @param[in,out] NDP    Number of node per element
+!! @param[in,out] MXPTVS
+!! @param[in,out] MXELVS
+!! @param[in,out] DATE
+!! @param[in,out] TIME
+!! @param[in]     DEBU   The file is read first to count the number of
+!!                       nodes with which we will allocate the pointers
+!! @param[in]     SUIT   The header part of the geo file is read first
+!!                       to place the file pointer to the first record
+!! @param[in]     ECRI   We here write the header part of the geo file
+!! @param[in]     LISTIN Information written on the log file (or not)
+!! @param[in]     IPARAM
+!! @param[in]     IPOBO
+!! @param[in]     X_ORIG
+!! @param[in]     Y_ORIG
+      SUBROUTINE FM3SEL
      &(X,Y,NPOIN,NBOR,NFIC,STD,NVAR,TEXTE,TEXTLU,VARCLA,NVARCL,
      & TITRE,SORLEO,NSOR,W,IKLE,
      & IKLES,ITRAV,NELEM,NPTFR,NDP,MXPTVS,MXELVS,DATE,TIME,
      & DEBU,SUIT,ECRI,LISTIN,IPARAM,IPOBO,X_ORIG,Y_ORIG)
-!
-!***********************************************************************
-! STBTEL V5P2
-!***********************************************************************
-!
-!brief    As for FMTSEL, but the size of SORLEO is parameterised
-!+         + Read the GEO file (SELAFIN format)
-!+         + Write the GEO file (SELAFIN format)
-!+        This subroutine can be driven using the arguments
-!+         DEBU, SUIT, ET ECRI
-!
-!warning
-!+        1) if DEBU, SUIt and ECRIT are .FALSE.
-!+        2) if DEBU, ITRAV must be the integer array IA
-!+           and we must not use IKLE nor IKLES because the
-!+           pointer subroutine has not been called yet
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HBOR      |<->| Prescribed depth
-!| X,Y       |<->| Coordinates
-!| NPOIN     |<->| Number of nodes in the mesh
-!| NBOR      |-->| Global numbering of boundary nodes
-!| NFIC      |-->| File index of the file to be read or written
-!| STAND     |-->| Not used
-!| STD       |-->| File binary type (std, ibm, i3e)
-!| NVAR      |<->| Number of variables in the file
-!| TEXTE     |<->| Names and units of the variables
-!| TEXTLU    |<->| Names and units of the variables to be read
-!| VARCLA    |-->| Array of clandestine variables
-!| NVARCL    |-->| Number of clandestine variables
-!| TITRE     |<->| Title of the file
-!| SORLEO    |-->| Variables that we wish to write to (26 bools)
-!| NSOR      |-->| Size of solrleo
-!| W         |-->| Working array as float, size npoin
-!| IKLE      |<->| Connectivity (i.e. transfering from local
-!|           |   | node numbering of un element to the global
-!|           |   | numbering
-!| IKLES     |-->| Working array used to modify ikle
-!|           |   | of size nelem * ndp
-!| ITRAV     |-->| Integer working array of size npoin
-!| NELEM     |<->| Number of elements in the mesh
-!| NPTFR     |<->| Number of boundary nodes in the domaine
-!| NDP       |<->| Number of node per element
-!| DEBU      |-->| The file is read first to count the number of
-!|           |   | nodes with which we will allocate the pointers
-!| SUIT      |-->| The header part of the geo file is read first
-!|           |   | to place the file pointer to the first record
-!| ECRI      |-->| We here write the header part of the geo file
-!| LISTIN    |-->| Information written on the log file (or not)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!    HEADER OF THE SELAFIN FILE
-!
-!      1    : TITLE
-!      2    : NUMBER OF VARIABLES AND CLANDESTINE VARIABLES
-!      3    : NAMES AND UNITS OF THE VARIABLES
-!      4    : 1,0,0,0,0,0,0,0,0,0
-!      5    : NELEM,NPOIN,NDP,1
-!      6    : IKLE
-!      7    : IPOBO, ARRAY OF SIZE NPOIN, 0 = INT.NODE, NOT OTHERWISE
-!      8    : X
-!      9    : Y
-!
-!     WHAT IS NOT DONE IN FM3SEL.
-!
-!     10    : TIME
-!     11    : ACTUAL VARIABLES IN THE ORDER DEFINED ABOVE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY : TYP_BND_ELEM, TYP_ELEM,

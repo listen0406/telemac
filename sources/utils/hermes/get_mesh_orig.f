@@ -1,27 +1,12 @@
-!                   ************************
-                    SUBROUTINE GET_MESH_ORIG
-!                   ************************
-!
+!> @brief Returns the X,Y origin of the mesh file
+!!
+!! @param[in]     FFORMAT FORMAT OF THE FILE
+!! @param[in]     FID     FILE DESCRIPTOR
+!! @param[out]    X_ORIG  Off set of the X coordinates
+!! @param[out]    Y_ORIG  Off set of the Y coordinates
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_MESH_ORIG
      &(FFORMAT,FID,X_ORIG,Y_ORIG,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the X,Y origin of the mesh file
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| X_ORIG         |<--| Off set of the X coordinates
-!| Y_ORIG         |<--| Off set of the Y coordinates
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

@@ -1,31 +1,16 @@
-!                   ********************************
-                    SUBROUTINE GET_MESH_CONNECTIVITY
-!                   ********************************
-!
+!> @brief Returns the connectivity table for
+!!        the element of type typ_elem in the mesh
+!!        will do nothing if there are no element of typ_elem in the mesh
+!!
+!! @param[in]     FFORMAT  FORMAT OF THE FILE
+!! @param[in]     FID      FILE DESCRIPTOR
+!! @param[in]     TYP_ELEM TYPE OF THE ELEMENT
+!! @param[in,out] IKLE     THE CONNECTIVITY TABLE
+!! @param[in]     NELEM    NUMBER OF ELEMENTS
+!! @param[in]     NDP      NUMBER OF POINTS PER ELEMENT
+!! @param[out]    IERR     0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_MESH_CONNECTIVITY
      &(FFORMAT,FID,TYP_ELEM,IKLE,NELEM,NDP,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the connectivity table for
-!+        the element of type typ_elem in the mesh
-!+        will do nothing if there are no element of typ_elem in the mesh
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| TYP_ELEM       |-->| TYPE OF THE ELEMENT
-!| IKLE           |<->| THE CONNECTIVITY TABLE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NDP            |-->| NUMBER OF POINTS PER ELEMENT
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

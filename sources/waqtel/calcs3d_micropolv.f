@@ -1,45 +1,25 @@
-!                   ****************************
-                    SUBROUTINE CALCS3D_MICROPOLV
-!                   *****************************
+!> @brief COMPUTES VOLUMIC SOURCE TERMS FOR MICROPOL WAQ PROCESS IN 3D
+!!        WAQ PROCESS OF CODE_TRACER (MASCARET SYSTEM)
+!!
+!! @param[in]     NPOIN2 NUMBER OF NODES IN THE 2D MESH
+!! @param[in]     NPLAN  NUMBER OF VERTICAL PLANES
+!! @param[in]     TN     TRACERS
+!! @param[in,out] TEXP   EXPLICIT SOURCE TERMS OF TRACERS
+!! @param[in,out] TIMP   IMPLICIT SOURCE TERMS OF TRACERS
+!! @param[in]     ZPROP  Z COORDINATES FOR 3D NODES
+!! @param[in]     CF     FRICTION COEFFICIENT
+!! @param[in]     UN     U COMPONENT OF THE VELOCITY AT TIME N
+!! @param[in]     VN     V COMPONENT OF THE VELOCITY AT TIME N
+!! @param[in,out] T2_1   2D WORKING STRUCTURE
+!! @param[in,out] T2_2   2D WORKING STRUCTURE
+!! @param[in,out] T2_3   2D WORKING STRUCTURE
+!! @param[in,out] T2_4   2D WORKING STRUCTURE
+!! @param[in,out] T3_1   3D WORKING STRUCTURE
+!! @param[in,out] T3_2   3D WORKING STRUCTURE
+!! @param[in,out] T3_3   3D WORKING STRUCTURE
+      SUBROUTINE CALCS3D_MICROPOLV
      & (NPOIN2,NPLAN,TN,TEXP,TIMP,ZPROP,CF,UN,VN,T2_1,T2_2,T2_3,T2_4,
      &  T3_1,T3_2,T3_3)
-!
-!***********************************************************************
-! WAQTEL   V8P5
-!***********************************************************************
-!
-!brief    COMPUTES VOLUMIC SOURCE TERMS FOR MICROPOL WAQ PROCESS IN 3D
-!          WAQ PROCESS OF CODE_TRACER (MASCARET SYSTEM)
-!
-!history  R. ATA
-!+        21/05/2016
-!+        V7P0
-!+       REAL CREATION
-!
-!history  S.E. BOURBAN (HRW)
-!+        07/06/2017
-!+        V7P3
-!+        Indexing tracer (IND_*) to avoid conflicting naming convention
-!+        between user defined tracers, water quality processes and
-!+        ice processes. Introduction of the array RANK_*.
-!
-!history  S.E. BOURBAN (HRW)
-!+        25/09/2017
-!+        V7P3
-!+        TEXP and TIMP are now additive to account for a variety of
-!+        of sources / sinks on a given TRACER
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |-->| FRICTION COEFFICIENT
-!| NPOIN2         |-->| NUMBER OF NODES IN THE 2D MESH
-!| TEXP           |<--| EXPLICIT SOURCE TERMS OF TRACERS
-!| TIMP           |<--| IMPLICIT SOURCE TERMS OF TRACERS
-!| TN             |-->| TRACERS
-!| T2_1,...,T3_3  |<->| 2D WORKING STRUCTURES
-!| T3_1,T3_2      |<->| 3D WORKING STRUCTURES
-!| UN,VN          |-->| VELOCITY COMPONENTS AT TIME N
-!| ZPROP          |-->| Z COORDINATES FOR 3D NODES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

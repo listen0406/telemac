@@ -1,54 +1,20 @@
-!                     ***************************
-                      SUBROUTINE CALCS3D_THERMICV
-!                     ***************************
-!
+!> @brief COMPUTES SOURCE TERMS FOR  WAQ THERMIC PROCESS COUPLED WITH T3D
+!!
+!! @param[in]     NPOIN3 NUMBER OF NODES IN THE 3D MESH
+!! @param[in]     NPOIN2 NUMBER OF NODES IN THE 2D MESH
+!! @param[in]     NPLAN  NUMBER OF VERTICAL PLANES
+!! @param[in]     Z      Z COORDINATES FOR NODES
+!! @param[in]     RHO    WATER DENSITY
+!! @param[in]     TA     TRACER
+!! @param[in,out] TEXP   EXPLICIT SOURCE TERM
+!! @param[in]     LONGIT LONGITUTE TO COMPUTE SOLAR RADIATION
+!! @param[in]     LATIT  LATITUDE TO COMPUTE SOLAR RADIATION
+!! @param[in]     AT     TIME IN SECONDS
+!! @param[in]     MARDAT DATE (YEAR, MONTH, DAY)
+!! @param[in]     MARTIM TIME (HOUR, MINUTE, SECOND)
+      SUBROUTINE CALCS3D_THERMICV
      & (NPOIN3,NPOIN2,NPLAN,Z,RHO,TA,TEXP,LONGIT,
      &  LATIT,AT,MARDAT,MARTIM)
-!
-!***********************************************************************
-! WAQTEL
-!***********************************************************************
-!
-!brief   COMPUTES SOURCE TERMS FOR  WAQ THERMIC PROCESS COUPLED WITH T3D
-!
-!history  R. ATA
-!+        21/03/2016
-!+        V7P2
-!+  Creation from an example in old SOURCE_TRAC (V7P0 and V7P1)
-!
-!history  S.E. BOURBAN (HRW)
-!+        07/06/2017
-!+        V7P3
-!+        Indexing tracer (IND_*) to avoid conflicting naming convention
-!+        between user defined tracers, water quality processes and
-!+        ice processes. Introduction of the array RANK_*.
-!
-!history  S.E. BOURBAN (HRW)
-!+        25/09/2017
-!+        V7P3
-!+        TEXP and TIMP are now additive to account for a variety of
-!+        of sources / sinks on a given TRACER
-!
-!history  C.-T. PHAM (LNHE)
-!+        31/07/2019
-!+        V8P1
-!+        Density RHO computed in drsurr in TELEMAC-3D and given to
-!+        WAQTEL as optional (none in 2D) rather than computed again
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME IN SECONDS
-!| LATIT          |-->| LATITUDE TO COMPUTE SOLAR RADIATION
-!| LONGIT         |-->| LONGITUTE TO COMPUTE SOLAR RADIATION
-!| MARDAT         |-->| DATE (YEAR, MONTH, DAY)
-!| MARTIM         |-->| TIME (HOUR, MINUTE, SECOND)
-!| NPLAN          |-->| NUMBER OF VERTICAL PLANES
-!| NPOIN2         |-->| NUMBER OF NODES IN THE 2D MESH
-!| NPOIN3         |-->| NUMBER OF NODES IN THE 3D MESH
-!| RHO            |-->| WATER DENSITY
-!| TA             |-->| TRACER
-!| TEXP           |<->| EXPLICIT SOURCE TERM.
-!| Z              |-->| Z COORDINATES FOR NODES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL

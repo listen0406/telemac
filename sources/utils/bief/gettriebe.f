@@ -1,62 +1,31 @@
-!                   ********************
-                    SUBROUTINE GETTRIEBE
-!                   ********************
-!
+!> @brief GETS THE TRIDIAGONAL PART OF A DIFFUSION MATRIX ON
+!!        PRISMS AND REMOVES IT FROM THE INITIAL MATRIX.
+!!
+!! @verbatim
+!!            IF MTRI IS THIS TRIDIAGONAL PART, MAUX THE RESULT AND MDIF
+!!            THE DIFFUSION MATRIX, THIS SUBROUTINE DOES:
+!!            MAUX = TETA * MTRI
+!!            MDIF CHANGED INTO (1-TETA) * MDIF
+!! @endverbatim
+!!
+!! @warning THE JACOBIAN MUST BE POSITIVE
+!!
+!! @param[in,out] XAUX   THE RESULTING MATRIX
+!! @param[in,out] AD     DIAGONAL TERMS OF MATRIX
+!! @param[in,out] AX     OFF-DIAGONAL TERMS OF MATRIX
+!! @param[in]     TETA   COEFFICIENT USED IN THE RESULT
+!! @param[in]     IKLE   CONNECTIVITY TABLE
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     MESH   MESH STRUCTURE
+!! @param[in]     IELM3  TYPE OF ELEMENT
+!! @param[in]     NELEM2 NUMBER OF TRIANGLES OF ORIGINAL 2D MESH
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE ORIGINAL MESH
+!! @param[in]     KNOLG  ORIGINAL (I.E. SCALAR MODE) GLOBAL NUMBER OF POINTS
+      SUBROUTINE GETTRIEBE
      &(XAUX,AD,AX,TETA,IKLE,NPOIN,NELEM,NELMAX,MESH,IELM3,NELEM2,NPLAN,
      & KNOLG)
-!
-!***********************************************************************
-! BIEF   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    GETS THE TRIDIAGONAL PART OF A DIFFUSION MATRIX ON
-!+                 PRISMS AND REMOVES IT FROM THE INITIAL MATRIX.
-!code
-!+            IF MTRI IS THIS TRIDIAGONAL PART, MAUX THE RESULT AND MDIF
-!+            THE DIFFUSION MATRIX, THIS SUBROUTINE DOES:
-!+
-!+            MAUX = TETA * MTRI
-!+            MDIF CHANGED INTO (1-TETA) * MDIF
-!
-!warning  THE JACOBIAN MUST BE POSITIVE
-!
-!history  J-M HERVOUET (LNHE)
-!+        13/08/08
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        29/11/2011
-!+        V6P2
-!+   Element 51 programmed, KNOLG added
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AD             |-->| DIAGONAL TERMS OF MATRIX
-!| AX             |-->| OFF-DIAGONAL TERMS OF MATRIX
-!| IELM3          |-->| TYPE OF ELEMENT
-!| IKLE           |-->| CONNECTIVITY TABLE
-!| KNOLG          |-->| ORIGINAL (I.E. SCALAR MODE) GLOBAL NUMBER OF POINTS
-!| MESH           |-->| MESH STRUCTURE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELEM2         |-->| NUMBER OF TRIANGLES OF ORIGINAL 2D MESH
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPLAN          |-->| NUMBER OF PLANES IN THE ORIGINAL MESH
-!| NPOIN          |-->| NUMBER OF POINTS
-!| TETA           |-->| COEFFICIENT USED IN THE RESULT
-!| XAUX           |<--| THE RESULTING MATRIX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_GETTRIEBE => GETTRIEBE
       USE DECLARATIONS_TELEMAC, ONLY : TETRA,ISEGT

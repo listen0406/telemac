@@ -1,57 +1,18 @@
-!                   *****************
-                    SUBROUTINE COEFRO
-!                   *****************
-!
+!> @brief COMPUTES THE FRICTION COEFFICIENT CF.
+!!
+!! @param[in,out] CF     ADIMENSIONAL FRICTION COEFFICIENT
+!! @param[in]     H      WATER DEPTH
+!! @param[in]     U      X-COMPONENT OF VELOCITY
+!! @param[in]     V      Y-COMPONENT OF VELOCITY
+!! @param[in]     KARMAN VON KARMAN CONSTANT
+!! @param[in,out] KFROT  FRICTION LAW ON BOTTOM
+!! @param[in,out] CHESTR FRICTION COEFFICIENTS
+!! @param[in]     GRAV   GRAVITY
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in,out] T1     WORK BIEF_OBJ STRUCTURE
+!! @param[in]     YAFV   IF YES FINITE VOLUMES
+      SUBROUTINE COEFRO
      &(CF,H,U,V,KARMAN,KFROT,CHESTR,GRAV,MESH,T1,YAFV)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE FRICTION COEFFICIENT CF.
-!
-!history  J-M HERVOUET (LNHE)
-!+        27/07/2009
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C. VILLARET (LNHE)
-!+        21/02/2012
-!+        V6P2
-!+   Nikuradse formula slightly changed (30/e instead of 11).
-!+   Optimised by JMH
-!+
-!history  RIADH ATA (LNHE)
-!+        21/09/2018
-!+        V8P0
-!+  Generalization for finite volumes
-!+
-!+
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |<--| ADIMENSIONAL FRICTION COEFFICIENT
-!| CHESTR         |-->| FRICTION COEFFICIENTS
-!| YAFV           |-->| IF YES FINITE VOLUMES
-!| GRAV           |-->| GRAVITY
-!| H              |-->| WATER DEPTH
-!| KARMAN         |-->| VON KARMAN CONSTANT
-!| KFROT          |-->| FRICTION LAW ON BOTTOM
-!| MESH           |-->| MESH STRUCTURE
-!| T1             |<->| WORK BIEF_OBJ STRUCTURE
-!| U              |-->| X-COMPONENT OF VELOCITY
-!| V              |-->| Y-COMPONENT OF VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

@@ -1,50 +1,24 @@
-!                   *********************
-                    SUBROUTINE FLUX_IMP3D
-!                   *********************
-!
+!> @brief Equivalent of FLUX_EF_VF_3 but in 3D.
+!!
+!! @param[in]     NELEM3   NUMBER OF ELEMENTS IN 3D
+!! @param[in]     NELMAX   MAXIMUM NUMBER OF ELEMENTS IN 3D
+!! @param[in]     ELTSEG   GIVES THE SEGMENTS IN A TRIANGLE
+!! @param[in]     ORISEG   GIVES THE ORIENTATION OF SEGMENTS IN A TRIANGLE
+!! @param[in]     FXMATPAR
+!! @param[in]     NSEG3    NUMBER OF SEGMENTS IN 3D
+!! @param[in]     IKLE     GLOBAL 3D CONNECTIVITY
+!! @param[in]     NPOIN3   NUMBER OF POINTS IN 3D
+!! @param[in]     FN       TRACER AT TIME T(N)
+!! @param[in,out] FI_I     CONTRIBUTIONS TO POINTS
+!! @param[in]     SURFAC   SURFACE OF TRIANGLES
+!! @param[in]     DFDT     DF/DT
+!! @param[in]     TETA     LOCAL IMPLICITATION
+!! @param[in]     ZN
+!! @param[in]     ZP
+!! @param[in]     SUR2VOL
+      SUBROUTINE FLUX_IMP3D
      &(NELEM3,NELMAX,ELTSEG,ORISEG,FXMATPAR,NSEG3,IKLE,
      & NPOIN3,FN,FI_I,SURFAC,DFDT,TETA,ZN,ZP,SUR2VOL)
-!
-!***********************************************************************
-! TELEMAC3D   V7P2
-!***********************************************************************
-!
-!brief Equivalent of FLUX_EF_VF_3 but in 3D.
-!
-!history S. PAVAN (LHSV)
-!+     23/06/2016
-!+     V7P2
-!+     First version
-!
-!history J-M HERVOUET (EDF LAB, LNHE)
-!+     25/10/2016
-!+     V7P2
-!+   Simplification, height of prism no longer taken into account when
-!+   computing SUR2VOL. Corresponding modification in MURD3D_LIPS.
-!
-!history J-M HERVOUET (EDF LAB, LNHE)
-!+     10/09/2017
-!+     V7P3
-!+   Adding argument NELMAX for dimensioning arrays.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DFDT           |-->| DF/DT
-!| ELTSEG         |-->| GIVES THE SEGMENTS IN A TRIANGLE
-!| FI_I           |<--| CONTRIBUTIONS TO POINTS
-!| FLULIM         |-->| LIMITATION OF FLUXES
-!| FN             |-->| TRACER AT TIME T(N)
-!| FXMARPAR       |-->| FLUXES ASSEMBLED IN //
-!| IKLE           |-->| GLOBAL 3D CONNECTIVITY
-!| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
-!| NPOIN3         |-->| NUMBER OF POINTS IN 3D
-!| NSEG3          |-->| NUMBER OF SEGMENTS IN 3D
-!| NSEG2          |-->| NUMBER OF SEGMENTS IN 2D
-!| ORISEG         |-->| GIVES THE ORIENTATION OF SEGMENTS IN A TRIANGLE
-!| OPT_HNEG       |-->| OPTION FOR THE TREATMENT OF TIDAL FLATS
-!| SURFAC         |-->| SURFACE OF TRIANGLES
-!| TETA           |-->| LOCAL IMPLICITATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_PARALLEL

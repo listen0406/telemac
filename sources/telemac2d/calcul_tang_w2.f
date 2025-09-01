@@ -1,31 +1,14 @@
-!                       *************************
-                        SUBROUTINE CALCUL_TANG_W2
-!                       *************************
-!
+!> @brief COMPUTE TANGENT VELOCITIES VALUES ON A NODE OF A WEIR (TYPE 2)
+!!
+!! @param[in]     IP     INDEX OF THE NODE
+!! @param[in]     NKFROT FRICTION LAW, PER POINT
+!! @param[in]     CHESTR FRICTION COEFFICIENT
+!! @param[in]     H      WATER DEPTH ON THE WEIR
+!! @param[in]     PENTE  LATERAL SLOPE OF WATER ON THE WEIR
+!! @param[in]     KARMAN VON KARMAN CONSTANT
+!! @param[out]    UTAN   TANGENTIAL VELOCITY
+      SUBROUTINE CALCUL_TANG_W2
      &(IP,NKFROT,CHESTR,H,PENTE,KARMAN,UTAN)
-!
-!***********************************************************************
-! TELEMAC2D   V6P3                                   10/07/2013
-!***********************************************************************
-!
-!brief    COMPUTE TANGENT VELOCITIES VALUES ON A NODE OF A WEIR (TYPE 2)
-!+
-!
-!+
-!history  C.COULET (ARTELIA)
-!+        10/07/2013
-!+        V6P3
-!+   Creation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CHESTR         |-->| FRICTION COEFFICIENT
-!| H              |-->| WATER DEPTH ON THE WEIR
-!| IP             |-->| INDEX OF THE NODE
-!| KARMAN         |-->| VON KARMAN CONSTANT.
-!| NKFROT         |-->| FRICTION LAW, PER POINT
-!| PENTE          |-->| LATERAL SLOPE OF WATER ON THE WEIR
-!| UTAN           |<--| TANGENTIAL VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

@@ -1,47 +1,15 @@
-!                   *****************
-                    SUBROUTINE ENTART
-!                   *****************
-!
+!> @brief WRITES HEADER LINES FOR VARIOUS AGITATION COMPUTATIONS
+!!        IN THE LISTING FILE.
+!!
+!! @param[in]     ITITRE TYPE OF TITLE TO PRINT
+!! @param[in]     X      REAL TO PRINT
+!! @param[in]     NBR    NUMBER OF CURRENT PERIOD OR DIRECTION
+!! @param[in,out] NBRTOT TOTAL NUMBER OF PERIOD OR DIRECTION
+!! @param[in]     ALEMON TRUE IF MONODIRECTIONAL RANDOM WAVES
+!! @param[in]     ALEMUL TRUE IF MULTIDIRECTIONAL RANDOM WAVES
+!! @param[in]     BALAYE TRUE IF PERIOD SCANNING
+      SUBROUTINE ENTART
      &(ITITRE,X,NBR,NBRTOT,ALEMON,ALEMUL,BALAYE)
-!
-!***********************************************************************
-! ARTEMIS   V9P0
-!***********************************************************************
-!
-!brief    WRITES HEADER LINES FOR VARIOUS AGITATION COMPUTATIONS
-!+                IN THE LISTING FILE.
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!+   LINKED TO BIEF 5.0
-!
-!history  D. AELBRECHT (LNH)
-!+        02/06/1999
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ALEMON         |-->| TRUE IF MONODIRECTIONAL RANDOM WAVES
-!| ALEMUL         |-->| TRUE IF MULTIDIRECTIONAL RANDOM WAVES
-!| BALAYE         |-->| TRUE IF PERIOD SCANNING
-!| ITITRE         |-->| TYPE OF TITLE TO PRINT
-!| NBR            |-->| NUMBER OF CURRENT PERIOD OR DIRECTION
-!| NBRTOT         |-->| TOTAL NUMBER OF PERIOD OR DIRECTION
-!| X              |-->| REAL TO PRINT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_ARTEMIS, EX_ENTART => ENTART
 !

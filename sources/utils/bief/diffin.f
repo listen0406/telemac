@@ -1,82 +1,44 @@
-!                   *****************
-                    SUBROUTINE DIFFIN
-!                   *****************
-!
+!> @brief INITIALISES THE BOUNDARY CONDITIONS FOR TRACER DIFFUSION.
+!!
+!! @param[in,out] MASKTR
+!! @param[in,out] LIMTRA TECHNICAL BOUNDARY CONDITIONS FOR TRACERS
+!! @param[in]     LITBOR PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
+!! @param[in,out] CLT    A MODIFIED COPY OF LITBOR
+!! @param[in]     U      X-COMPONENT OF VELOCITY
+!! @param[in]     V      Y-COMPONENT OF VELOCITY
+!! @param[in]     XNEBOR X-COMPONENT OF EXTERNAL NORMAL BOUNDARY VECTOR
+!! @param[in]     YNEBOR Y-COMPONENT OF EXTERNAL NORMAL BOUNDARY VECTOR
+!! @param[in]     NBOR
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     KENT   CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!! @param[in]     KSORT  CONVENTION FOR LIQUID OUTPUT WITH FREE VALUE
+!! @param[in]     KLOG   CONVENTION FOR SOLID BOUNDARY
+!! @param[in]     KNEU   CONVENTION FOR NEUMANN CONDITION
+!! @param[in]     KDIR   CONVENTION FOR DIRICHLET POINT
+!! @param[in]     KDDL   CONVENTION FOR DEGREE OF FREEDOM
+!! @param[in]     ICONV  OPTION FOR ADVECTION : 1) CHARACTERISTICS
+!!                       2) SUPG, ETC.
+!! @param[in]     NELBOR FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
+!!                       ELEMENT.
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL MASKING OF ELEMENTS
+!!                       =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     NFRLIQ NUMBER OF LIQUID BOUNDARIES
+!! @param[in]     THOMFR IF YES, THERE ARE THOMPSON BOUNDARY CONDITIONS
+!! @param[in]     FRTYPE TYPE OF BOUNDARY CONDITIONS
+!!                       1: NORMAL   2: THOMPSON
+!! @param[in]     TN     TRACERS AT OLD TIME STEP
+!! @param[in,out] TBOR   DIRICHLET BOUNDARY CONDITIONS ON TRACERS
+!! @param[in]     NUMLIQ
+!! @param[in]     IKLBOR CONNECTIVITY TABLE FOR BOUNDARY ELEMENTS
+!! @param[in]     NELEB  NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     NELEBX MAXIMUM NUMBER OF BOUNDARY ELEMENTS
+      SUBROUTINE DIFFIN
      &(MASKTR,LIMTRA,LITBOR,CLT,U,V,XNEBOR,YNEBOR,NBOR,
      & NPTFR,KENT,KSORT,KLOG,KNEU,KDIR,KDDL,
      & ICONV,NELBOR,NPOIN,MSK,MASKEL,
      & NFRLIQ,THOMFR,FRTYPE,TN,TBOR,NUMLIQ,IKLBOR,NELEB,NELEBX)
-!
-!***********************************************************************
-! BIEF   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    INITIALISES THE BOUNDARY CONDITIONS FOR TRACER DIFFUSION.
-!
-!history  J-M HERVOUET (LNH)
-!+        25/06/2008
-!+        V5P9
-!+   MOVED FROM TELEMAC-2D TO ALLOW CALL BY SISYPHE
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNH)
-!+        28/046/2011
-!+        V6P1
-!+   LIQUID BOUNDARIES MASK ADDED
-!+   CALL PARCOM_BORD DELETED (NOT USEFUL, WE DEAL HERE WITH SEGMENTS
-!+   WHICH BELONG TO A SINGLE PROCESSOR)
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        13/03/2014
-!+        V7P0
-!+   Now written to enable different numbering of boundary points and
-!+   boundary segments.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CLT            |<--| A MODIFIED COPY OF LITBOR.
-!| FRTYPE         |-->| TYPE OF BOUNDARY CONDITIONS
-!|                |   | 1: NORMAL   2: THOMPSON
-!| ICONV          |-->| OPTION FOR ADVECTION : 1) CHARACTERISTICS
-!|                |   |                        2) SUPG, ETC.
-!| IKLBOR         |-->| CONNECTIVITY TABLE FOR BOUNDARY ELEMENTS
-!| KDDL           |-->| CONVENTION FOR DEGREE OF FREEDOM
-!| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| KNEU           |-->| CONVENTION FOR NEUMANN CONDITION
-!| KSORT          |-->| CONVENTION FOR LIQUID OUTPUT WITH FREE VALUE
-!| LIMTRA         |<--| TECHNICAL BOUNDARY CONDITIONS FOR TRACERS
-!| LITBOR         |-->| PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NELBOR         |-->| FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
-!|                |   | ELEMENT.
-!| NELEB          |-->| NUMBER OF BOUNDARY ELEMENTS
-!| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY ELEMENTS
-!| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| TBOR           |-->| DIRICHLET BOUNDARY CONDITIONS ON TRACERS
-!| THOMFR         |-->| IF YES, THERE ARE THOMPSON BOUNDARY CONDITIONS
-!| TN             |-->| TRACERS AT OLD TIME STEP
-!| U              |-->| X-COMPONENT OF VELOCITY
-!| V              |-->| Y-COMPONENT OF VELOCITY
-!| XNEBOR         |-->| X-COMPONENT OF EXTERNAL NORMAL BOUNDARY VECTOR
-!| YNEBOR         |-->| Y-COMPONENT OF EXTERNAL NORMAL BOUNDARY VECTOR
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_DIFFIN => DIFFIN
 !

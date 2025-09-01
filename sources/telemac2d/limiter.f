@@ -1,53 +1,25 @@
-!                       **********************************
-                        DOUBLE PRECISION FUNCTION LIMITER
-!                       **********************************
-!
+!> @brief FUNCTION THAT COMPUTES THE VALUE OF A GIVEN LIMITER FOR WAF SCHEME
+!!        BASED IN THE EXCELLENT PAPER OF FRIEDMANN: "A COMPARATIVE
+!!        STUDY OF TVD-LIMITERS- WELL KNOWN LIMITERS AND AN
+!!        INTRODUCTION OF NEW ONES". INT.J.NUMER.METH.FLUIDS(2010)
+!!
+!! @param[in]     ILIM OPTION POUR LIMITEUR
+!!                     1 : MINMOD
+!!                     2 : VAN ALBADA
+!!                     3 : SUPERBEE
+!!                     4 : MINBEE
+!!                     5 : VAN LEER
+!! @param[in]     R    RATIO OF UPWIND CHANGE TO LOCAL CHANGE OF Q
+!! @param[in]     C    CELERITY
+!!                     FINITE VOLUME SCHEME
+!!                     0      : ROE SCHEME
+!!                     1      : KINETIC SCHEME
+!!                     2      : ZOKAGOA SCHEME
+!!                     3      : TCHAMEN SCHEME
+!!                     4      : HLLC SCHEME
+!!                     5      : WAF SCHEME
+      DOUBLE PRECISION FUNCTION LIMITER
      &(ILIM,R,C)
-!
-!***********************************************************************
-! TELEMAC 2D VERSION 6.2                                           R.ATA
-!***********************************************************************
-!
-!     FUNCTION THAT COMPUTES THE VALUE OF A GIVEN LIMITER FOR WAF SCHEME
-!        BASED IN THE EXCELLENT PAPER OF FRIEDMANN: "A COMPARATIVE
-!         STUDY OF TVD-LIMITERS- WELL KNOWN LIMITERS AND AN
-!           INTRODUCTION OF NEW ONES". INT.J.NUMER.METH.FLUIDS(2010)
-!
-!history  R. ATA (EDF-LNHE) 04/15/2011
-!+
-!+        V6P1
-!+
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |  ILIM          | -->|  OPTION POUR LIMITEUR                        |
-! |                |    |     1 : MINMOD                               |
-! |                |    |     2 : VAN ALBADA                           |
-! |                |    |     3 : SUPERBEE                             |
-! |                |    |     4 : MINBEE                               |
-! |                |    |     5 : VAN LEER                             |
-! |  Q             | -->|  CHOICE OF Q :                               |
-! |                |    |     H : IF L(LEFT) OR R (RIGHT)              |
-! |                |    |     V : FOR * STATE                          |
-! |  R             | -->|  RATIO OF UPWIND CHANGE TO LOCAL CHANGE OF Q |
-! |  C             | -->|  CELERITY                                    |
-! |                |    |  FINITE VOLUME SCHEME                        |
-! |                |    |     0      : ROE SCHEME                      |
-! |                |    |     1      : KINETIC SCHEME                  |
-! |                |    |     2      : ZOKAGOA SCHEME                  |
-! |                |    |     3      : TCHAMEN SCHEME                  |
-! |                |    |     4      : HLLC SCHEME                     |
-! |                |    |     5      : WAF SCHEME                      |
-! |________________|____|______________________________________________|
-!
-!  MODE: -->(UNCHANGEABLE INPUT),<--(OUTPUT),<-->(CHANGEABLE INPUT)
-!-----------------------------------------------------------------------
-!  CALLING SUBROUTINE FLUX_WAF
-!
-!***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

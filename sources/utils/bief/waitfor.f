@@ -1,41 +1,13 @@
-!                   ******************
-                    SUBROUTINE WAITFOR
-!                   ******************
-!
+!> @brief 'FICHIER' IS THE NAME OF A FILE EXPECTED IN THE DIRECTORY.
+!!        THIS FILE EXISTS IF THERE IS AN EMPTY FILE CALLED
+!!        'YAFICHIER' (NAME OF THE FILE PRECEDED WITH 'YA').
+!!        WHEN FILE 'YAFICHIER' EXISTS, IT IS DELETED AND WE EXIT
+!!        THE SUBROUTINE.
+!!
+!! @param[in]     DOSSIER DIRECTORY WHERE IS THE FILE TO BE READ
+!! @param[in]     FICHIER FILE TO BE READ
+      SUBROUTINE WAITFOR
      & (DOSSIER,FICHIER)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    'FICHIER' IS THE NAME OF A FILE EXPECTED IN THE DIRECTORY.
-!+                THIS FILE EXISTS IF THERE IS AN EMPTY FILE CALLED
-!+               'YAFICHIER' (NAME OF THE FILE PRECEDED WITH 'YA').
-!+
-!+            WHEN FILE 'YAFICHIER' EXISTS, IT IS DELETED AND WE EXIT
-!+                THE SUBROUTINE.
-!
-!history  NATHALY BARBRY (UNIVERSITE DE CAEN); J-M HERVOUET (LNHE)
-!+        08/02/2001
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DOSSIER        |-->| DIRECTORY WHERE IS THE FILE TO BE READ
-!| FICHIER        |-->| FILE TO BE READ
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

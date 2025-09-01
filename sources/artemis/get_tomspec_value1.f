@@ -1,44 +1,8 @@
-!                   *****************************
-                    SUBROUTINE GET_TOMSPEC_VALUE1
-!                   *****************************
-!
+!> @brief READS IN THE TOMAWAC ENERGY SPECTRA.
+!!
+!! @param[in,out] SPEC SPECTRUM STRUCTURE
+      SUBROUTINE GET_TOMSPEC_VALUE1
      &(SPEC)
-!
-!***********************************************************************
-! ARTEMIS   V7P3                                     Aug 2017
-!***********************************************************************
-!
-!brief    READS IN THE TOMAWAC ENERGY SPECTRA.
-!
-!history  N.DURAND (HRW)
-!+        09/03/2001
-!+
-!+   Original version
-!
-!history  T.ELLAM (HRW)
-!+        13/03/2002
-!+
-!+   Modified to read in serafin format.spe
-!
-!history  N.DURAND (HRW)
-!+        June 2014
-!+
-!+   Streamlined for V7P0
-!
-!history  N.DURAND (HRW)
-!+        Feb 2017
-!+        V7P2
-!+   Revisited to use the hermes module
-!+   Covers nesting option 1 only (original reading routines superseded)
-!
-!history  N.DURAND (HRW)
-!+        August 2017
-!+        V7P3
-!+   DEGRAD now defined in DECLARATIONS_ARTEMIS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| SPEC           |<->| SPECTRUM STRUCTURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_ARTEMIS

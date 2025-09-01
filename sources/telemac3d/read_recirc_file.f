@@ -1,23 +1,9 @@
-!                   ***************************
-                    SUBROUTINE READ_RECIRC_FILE
-!                   ***************************
-!
+!> @brief READS THE RECIRCULATION FILE ON CHANNEL F_REC
+!!
+!! @param[in]     F_REC FILE POINTER
+!! @param[in]     FILES FILE STRUCTURE
+      SUBROUTINE READ_RECIRC_FILE
      &(F_REC, FILES)
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!brief    READS THE RECIRCULATION FILE ON CHANNEL F_REC
-!+        
-!
-!history  E JONES/T BENSON  (HRW)
-!+        08/07/2025  
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F_REC          |-->| FILE POINTER
-!| FILES          |-->| FILE STRUCTURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  
 !
       USE RECIRCULATION_MODULE
       USE BIEF

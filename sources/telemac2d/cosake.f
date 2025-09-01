@@ -1,46 +1,19 @@
-!                   *****************
-                    SUBROUTINE COSAKE
-!                   *****************
-!
+!> @brief SETS THE CONSTANTS FOR THE K-EPSILON MODEL.
+!!
+!! @param[out]    KARMAN VON KARMAN CONSTANT
+!! @param[out]    CMU    CONSTANT IN K-EPSILON MODEL
+!! @param[out]    C1     CONSTANT IN K-EPSILON MODEL
+!! @param[out]    C2     CONSTANT IN K-EPSILON MODEL
+!! @param[out]    SIGMAK K-EPSILON CONSTANT FOR DIFFUSION OF K
+!! @param[out]    SIGMAE K-EPSILON CONSTANT FOR DIFFUSION OF EPSILON
+!! @param[out]    ESTAR  CONSTANT IN K-EPSILON MODEL
+!! @param[out]    SCHMIT SCHMITT NUMBER
+!! @param[out]    KMIN   MINIMUM K IF CLIPPING
+!! @param[out]    KMAX   MAXIMUM K IF CLIPPING
+!! @param[out]    EMIN   MINIMUM EPSILON IF CLIPPING
+!! @param[out]    EMAX   MAXIMUM EPSILON IF CLIPPING
+      SUBROUTINE COSAKE
      &(KARMAN,CMU,C1,C2,SIGMAK,SIGMAE,ESTAR,SCHMIT,KMIN,KMAX,EMIN,EMAX)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    SETS THE CONSTANTS FOR THE K-EPSILON MODEL.
-!
-!history  J-M HERVOUET (LNHE)
-!+        17/08/1994
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C1             |<--| CONSTANT IN K-EPSILON MODEL
-!| C2             |<--| CONSTANT IN K-EPSILON MODEL
-!| CMU            |<--| CONSTANT IN K-EPSILON MODEL
-!| EMAX           |<--| MAXIMUM EPSILON IF CLIPPING
-!| EMIN           |-->| MINIMUM EPSILON IF CLIPPING
-!| ESTAR          |-->| CONSTANT IN K-EPSILON MODEL
-!| KARMAN         |-->| VON KARMAN CONSTANT
-!| KMAX           |<--| MAXIMUM K IF CLIPPING
-!| KMIN           |<--| MINIMUM K IF CLIPPING
-!| SCHMIT         |-->| SCHMITT NUMBER
-!| SIGMAE         |<--| K-EPSILON CONSTANT FOR DIFFUSION OF EPSILON
-!| SIGMAK         |<--| K-EPSILON CONSTANT FOR DIFFUSION OF K
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

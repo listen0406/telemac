@@ -1,70 +1,33 @@
-!                   ********************
-                    SUBROUTINE MESH_PROP
-!                   ********************
-!
+!> @brief PREPARES THE MESH FOR THE PROPAGATION STEP.
+!!
+!! @note THE BOTTOM OF ZPROP MUST BE DONE BEFORE.
+!!
+!! @param[in,out] HPROP     PROPAGATION DEPTH (DONE IN CVDFTR)
+!! @param[in]     HN        WATER DEPTH AT TIME N
+!! @param[in]     H         WATER DEPTH
+!! @param[in]     PROLIN    CORRESPOND TO KEYWORD "LINEARIZED PROPAGATON"
+!! @param[in]     HAULIN    MEAN DEPTH FOR LINEARISATION
+!! @param[in]     TETA      SEMI-IMPLICITATION FOR H
+!! @param[in]     NSOUSI    SUB-ITERATIONS NUMBER
+!! @param[in,out] ZPROP     Z DURING PROPAGATION
+!! @param[in,out] IPBOT     PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
+!! @param[in]     NPOIN2    NUMBER OF POINTS IN 2D
+!! @param[in]     NPLAN     NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!! @param[in]     OPTBAN    OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
+!!                          MODIFIED AND PIECE-WISE LINEAR
+!! @param[in]     SIGMAG    LOGICAL FOR GENERALISED SIGMA TRANSFORMATION
+!! @param[in]     OPT_HNEG  OPTION FOR NEGATIVE DEPTHS
+!! @param[in,out] MESH3D    3D MESH
+!! @param[in,out] VOLU3D    INTEGRAL OF TEST FUNCTIONS IN 3D
+!! @param[in,out] VOLU3DPAR VOLU3D FOR EACH DOMAIN IN PARALLEL MODE
+!! @param[in,out] UNSV3D    INVERSE OF VOLUME OF BASIS FUNCTIONS
+!! @param[in]     MASKEL    MASKING OF ELEMENTS
+!!                          =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     IELM3     TYPE OF ELEMENT
+      SUBROUTINE MESH_PROP
      &(HPROP,HN,H,PROLIN,HAULIN,TETA,NSOUSI,ZPROP,
      & IPBOT,NPOIN2,NPLAN,OPTBAN,SIGMAG,OPT_HNEG,
      & MESH3D,VOLU3D,VOLU3DPAR,UNSV3D,MASKEL,IELM3)
-!
-!***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    PREPARES THE MESH FOR THE PROPAGATION STEP.
-!
-!note     THE BOTTOM OF ZPROP MUST BE DONE BEFORE.
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/05/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/05/2010
-!+        V6P0
-!+   Inverse of VOLU3DPAR differently clipped
-!
-!history  J-M HERVOUET (LNHE)
-!+        30/09/2013
-!+        V6P3
-!+   Parameter MINIMUM_VOLUME introduced.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| H              |-->| WATER DEPTH
-!| HAULIN         |-->| MEAN DEPTH FOR LINEARISATION
-!| HN             |-->| WATER DEPTH AT TIME N
-!| HPROP          |<->| PROPAGATION DEPTH (DONE IN CVDFTR)
-!| IELM3          |-->| TYPE OF ELEMENT
-!| IPBOT          |-->| PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH3D         |<->| 3D MESH
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NSOUSI         |-->| SUB-ITERATIONS NUMBER
-!| OPTBAN         |-->| OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
-!|                |   | MODIFIED AND PIECE-WISE LINEAR
-!| OPT_HNEG       |-->| OPTION FOR NEGATIVE DEPTHS
-!| PROLIN         |-->| CORRESPOND TO KEYWORD "LINEARIZED PROPAGATON"
-!| SIGMAG         |-->| LOGICAL FOR GENERALISED SIGMA TRANSFORMATION
-!| TETA           |-->| SEMI-IMPLICITATION FOR H
-!| UNSV3D         |<->| INVERSE OF VOLUME OF BASIS FUNCTIONS
-!| VOLU3D         |<->| INTEGRAL OF TEST FUNCTIONS IN 3D
-!| VOLU3DPAR      |<->| VOLU3D FOR EACH DOMAIN IN PARALLEL MODE
-!| ZPROP          |<->| Z DURING PROPAGATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC3D, ONLY : AGGLOH,MINIMUM_VOLUME

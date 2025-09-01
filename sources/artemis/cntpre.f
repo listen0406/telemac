@@ -1,65 +1,26 @@
-!                   *****************
-                    SUBROUTINE CNTPRE
-!                   *****************
-!
+!> @brief INHIBITS THE DIAGONAL PRECONDITIONING IF ONE OF THE
+!!        ELEMENTS OF DAM IS NEGATIVE OR ZERO.
+!!
+!! @verbatim
+!! |  VALUE OF IPREC2   I                  MEANING
+!! |    OR IPRECO       I
+!! |       1            I  NOTHING.
+!! |       2            I  DIAGONAL PRECONDITIONING USING THE MATRIX
+!! |                    I  DIAGONAL.
+!! |       3            I  DIAGONAL PRECONDITIONING USING THE CONDENSED
+!! |                    I  MATRIX.
+!! |       5            I  OTHER (NOT DEFINED)
+!! |                    I
+!! |       7            I  CROUT PRECONDITIONING BY ELEMENT
+!! |                    I  (NOT CODED IN)
+!! @endverbatim
+!!
+!! @param[in]     DAM    DIAGONALE OF THE MATRIX
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in,out] IPRECO PRECONDITIONNING REQUIRED BY USER
+!! @param[in,out] IPREC2 PRECONDITIONNING USED
+      SUBROUTINE CNTPRE
      &(DAM,NPOIN,IPRECO,IPREC2)
-!
-!***********************************************************************
-! ARTEMIS   V7P0
-!***********************************************************************
-!
-!brief    INHIBITS THE DIAGONAL PRECONDITIONING IF ONE OF THE
-!+                ELEMENTS OF DAM IS NEGATIVE OR ZERO.
-!code
-!+  --------------------------------------------------------------------
-!+ |  VALUE OF IPREC2   I                  MEANING
-!+ |    OR IPRECO       I
-!+  --------------------------------------------------------------------
-!+ |       1            I  NOTHING.
-!+ |       2            I  DIAGONAL PRECONDITIONING USING THE MATRIX
-!+ |                    I  DIAGONAL.
-!+ |       3            I  DIAGONAL PRECONDITIONING USING THE CONDENSED
-!+ |                    I  MATRIX.
-!+ |       5            I  OTHER (NOT DEFINED)
-!+ |                    I
-!+ |       7            I  CROUT PRECONDITIONING BY ELEMENT
-!+ |                    I  (NOT CODED IN)
-!+  --------------------------------------------------------------------
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!+   LINKED TO BIEF 5.0
-!
-!history  D. AELBRECHT (LNH)
-!+        02/06/1999
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        23/02/2015
-!+        V7P0
-!+   A parallel communication is necessary when the preconditioning
-!+   is changed.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DAM            |-->| DIAGONALE OF THE MATRIX
-!| IPREC2         |<--| PRECONDITIONNING USED
-!| IPRECO         |-->| PRECONDITIONNING REQUIRED BY USER
-!| NPOIN          |-->| NUMBER OF POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_PARALLEL

@@ -1,26 +1,5 @@
-!                   ***************************
-                    MODULE DECLARATIONS_TELEMAC
-!                   ***************************
-!
-!
-!***********************************************************************
-! BIEF
-!***********************************************************************
-!
-!brief    DECLARATIONS COMMON TO ALL PROGRAMS
-!+
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        09/05/2014
-!+        V7P0
-!+   Parameter MODASS added.
-!
-!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
-!+        19/11/2016
-!+        V7P3
-!+        New modelling component added KHIONE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief DECLARATIONS COMMON TO ALL PROGRAMS
+      MODULE DECLARATIONS_TELEMAC
 !
       USE BIEF_DEF
       IMPLICIT NONE

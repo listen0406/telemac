@@ -1,71 +1,62 @@
-!                   ***************************
-                    SUBROUTINE BEDLOAD_SOLVS_FE
-!                   ***************************
-!
+!> @brief Solves:
+!!
+!!        D(HZ)
+!!        RHO_SAND*[ ---- + DIV(QS)] = 0
+!!        DT
+!!
+!!        the main output of this subroutine is EVCL_MB=RHO_S*(HZ-HZN)
+!!
+!! @todo Rewrite equation in latex
+!!
+!! @warning LIMTEC is used here instead of LIEBOR. The difference is that
+!!          LIMTEC is LIEBOR corrected in view of sign of u.n at boundaries
+!!          then KENT, KSORT apply to LIEBOR, while KDIR and KDDL apply on
+!!          LIMTEC, see BEDLOAD_DIFFIN.f
+!!
+!! @param[in,out] MESH       Mesh structure
+!! @param[in]     S          Void structure
+!! @param[in,out] EBOR       Boundary condition for bed evolution (dirichlet)
+!! @param[in]     MASKEL     Masking of elements
+!! @param[in]     MASK       Block of masks, every one for a type of boundary
+!!                           See diffin.f in library bief.
+!! @param[in]     QSX        Solid discharge x
+!! @param[in]     QSY        Solid discharge y
+!! @param[in]     IELMT      Type of element
+!! @param[in]     NPOIN      Number of points
+!! @param[in]     NPTFR      Number of boundary points
+!! @param[in]     KENT       Convention for liquid input with prescribed value
+!! @param[in]     KDIR       Convention for dirichlet point
+!! @param[in]     KDDL       Convention for degree of freedom
+!! @param[in,out] LIMTEC     Type of boundary condition
+!! @param[in]     DT         Time step
+!! @param[in]     MSK        If yes, there is masked elements
+!! @param[in]     ENTET      Logical, if yes information is given on mass conservation
+!! @param[in,out] T1         Work bief_obj structure
+!! @param[in,out] T2         Work bief_obj structure
+!! @param[in,out] T3         Work bief_obj structure
+!! @param[in,out] T4         Work bief_obj structure
+!! @param[in,out] T8         Work bief_obj structure
+!! @param[in,out] HZ         New available mass of sediment
+!! @param[in]     HZN        Old available mass of sediment
+!! @param[in]     GLOSEG     Connectivity table for segments
+!! @param[in]     DIMGLO     First dimension of gloseg
+!! @param[in,out] FLODEL     Fluxes between points (per segment)
+!! @param[in,out] FLULIM     Limitation of fluxes
+!! @param[in]     NSEG       Number of segments per control section
+!! @param[in]     UNSV2D     Inverse of integrals of test functions
+!! @param[in]     ICLA       Class number
+!! @param[in,out] FLBCLA     Fluxes at boundary for the class
+!! @param[in]     RATIO_SAND Ratio of sand to all sands, for isand,ilayer,ipoin
+!! @param[in]     LIQBOR     Type of boundary condition on bedload discharge
+!! @param[in]     QBOR       Prescribed bedload discharges
+!! @param[in]     MAXADV     Maximum number of iterations (in positive_depth)
+!! @param[in,out] EVCL_MB    Evcl_mb=rho_s*(hz-hzn)
+!! @param[in]     XMVS       Sand density
+      SUBROUTINE BEDLOAD_SOLVS_FE
      &(MESH,S,EBOR,MASKEL,MASK,QSX,QSY,IELMT,NPOIN,NPTFR,KENT,KDIR,KDDL,
      & LIMTEC,DT,MSK,ENTET,T1,T2,T3,T4,T8,HZ,HZN,GLOSEG,DIMGLO,
      & FLODEL,FLULIM,NSEG,UNSV2D,ICLA,FLBCLA,RATIO_SAND,
      & LIQBOR,QBOR,MAXADV,EVCL_MB,XMVS)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@todo: Rewrite equation in latex
-!>@brief    Solves:
-!!
-!!               D(HZ)
-!!    RHO_SAND*[ ---- + DIV(QS)] = 0
-!!                DT
-!!
-!!    the main output of this subroutine is EVCL_MB=RHO_S*(HZ-HZN)
-!>@warning
-!!     LIMTEC is used here instead of LIEBOR. The difference is that
-!!     LIMTEC is LIEBOR corrected in view of sign of u.n at boundaries
-!!     then KENT, KSORT apply to LIEBOR, while KDIR and KDDL apply on
-!!     LIMTEC, see BEDLOAD_DIFFIN.f
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in,out] MESH    Mesh structure
-!>@param[in]     S       Void structure
-!>@param[in,out] EBOR    Boundary condition for bed evolution (dirichlet)
-!>@param[in]     MASKEL  Masking of elements
-!>@param[in]     MASK    Block of masks, every one for a type of boundary
-!!                       See diffin.f in library bief.
-!>@param[in]     QSX     Solid discharge x
-!>@param[in]     QSY     Solid discharge y
-!>@param[in]     IELMT   Type of element
-!>@param[in]     NPOIN   Number of points
-!>@param[in]     NPTFR   Number of boundary points
-!>@param[in]     KENT    Convention for liquid input with prescribed value
-!>@param[in]     KDIR    Convention for dirichlet point
-!>@param[in]     KDDL    Convention for degree of freedom
-!>@param[in]     LIMTEC  Type of boundary condition
-!>@param[in]     DT      Time step
-!>@param[in]     MSK     If yes, there is masked elements
-!>@param[in]     ENTET   Logical, if yes information is given on mass conservation
-!>@param[in,out] T1      Work bief_obj structure
-!>@param[in,out] T2      Work bief_obj structure
-!>@param[in,out] T3      Work bief_obj structure
-!>@param[in,out] T4      Work bief_obj structure
-!>@param[in,out] T8      Work bief_obj structure
-!>@param[in,out] HZ      New available mass of sediment
-!>@param[in]     HZN     Old available mass of sediment
-!>@param[in]     GLOSEG  Connectivity table for segments
-!>@param[in]     DIMGLO  First dimension of gloseg
-!>@param[in,out] FLODEL  Fluxes between points (per segment)
-!>@param[in,out] FLULIM  Limitation of fluxes
-!>@param[in]     NSEG    Number of segments per control section
-!>@param[in]     UNSV2D  Inverse of integrals of test functions
-!>@param[in]     ICLA    Class number
-!>@param[in,out] FLBCLA  Fluxes at boundary for the class
-!>@param[in]     RATIO_SAND Ratio of sand to all sands, for isand,ilayer,ipoin
-!>@param[in]     LIQBOR  Type of boundary condition on bedload discharge
-!>@param[in]     QBOR    Prescribed bedload discharges
-!>@param[in]     MAXADV  Maximum number of iterations (in positive_depth)
-!>@param[in,out] EVCL_MB Evcl_mb=rho_s*(hz-hzn)
-!>@param[in]     XMVS    Sand density
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_GAIA, EX_BEDLOAD_SOLVS_FE => BEDLOAD_SOLVS_FE

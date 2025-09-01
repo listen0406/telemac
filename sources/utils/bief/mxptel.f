@@ -1,56 +1,24 @@
-!                   *****************
-                    SUBROUTINE MXPTEL
-!                   *****************
-!
+!> @brief COMPUTES THE MAXIMUM NUMBER OF POINTS AND ELEMENTS
+!!        NEIGHBOURING A POINT FOR A GIVEN TRIANGULAR MESH.
+!!
+!! @note ALLOCATES ITRAV HERE, INTERNALLY.
+!!       IT'S A LOCAL WORKING VARIABLE ANYWAY.
+!!       COULD ALSO PASS THE ELEMENT TYPE IN ARGUMENT TO TREAT
+!!       THE 3D SPECIFICALLY.
+!!
+!! @param[in,out] MXPTVS MAXIMUM NUMBER OF NEIGHBOURS OF A POINT
+!! @param[in,out] MXELVS MAXIMUM NUMBER OF NEIGHBOURING ELEMENTS
+!! @param[in]     IKLES  LIKE CONNECTIVITY TABLE BUT IN SELAFIN FORMAT
+!!                       IKLES(3,NELEM) INSTEAD OF IKLE(NELEM,3)
+!! @param[in]     IELM   TYPE OF ELEMENT
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NDP    NUMBER OF POINTS PER ELEMENT
+!! @param[in]     IPOBO  0 FOR INNER POINTS
+!!                       NOT 0 FOR BOUNDARY POINTS (THEIR RANK ACTUALLY)
+!! @param[in]     LISTIN IF YES : MXELVS AND MXPTVS WILL BE PRINTED
+      SUBROUTINE MXPTEL
      &(MXPTVS,MXELVS,IKLES,IELM,NPOIN,NELEM,NDP,IPOBO,LISTIN)
-!
-!***********************************************************************
-! BIEF   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE MAXIMUM NUMBER OF POINTS AND ELEMENTS
-!+                NEIGHBOURING A POINT FOR A GIVEN TRIANGULAR MESH.
-!
-!note     ALLOCATES ITRAV HERE, INTERNALLY.
-!+         IT'S A LOCAL WORKING VARIABLE ANYWAY.
-!+         COULD ALSO PASS THE ELEMENT TYPE IN ARGUMENT TO TREAT
-!+         THE 3D SPECIFICALLY.
-!
-!history  J-M HERVOUET (LNH)
-!+        24/08/95
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (EDF LAB, LNHE)
-!+        18/04/2014
-!+        V7P0
-!+   Automatic array ITRAV now allocatable.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IELM           |-->| TYPE OF ELEMENT
-!| IKLES          |-->| LIKE CONNECTIVITY TABLE BUT IN SELAFIN FORMAT
-!|                |   | IKLES(3,NELEM) INSTEAD OF IKLE(NELEM,3)
-!| IPOBO          |-->| 0 FOR INNER POINTS
-!|                |   | NOT 0 FOR BOUNDARY POINTS (THEIR RANK ACTUALLY)
-!| LISTIN         |-->| IF YES : MXELVS AND MXPTVS WILL BE PRINTED
-!| MXELVS         |-->| MAXIMUM NUMBER OF NEIGHBOURING ELEMENTS
-!| MXPTVS         |-->| MAXIMUM NUMBER OF NEIGHBOURS OF A POINT
-!| NDP            |-->| NUMBER OF POINTS PER ELEMENT
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MXPTEL => MXPTEL
       USE INTERFACE_PARALLEL

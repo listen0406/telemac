@@ -1,19 +1,10 @@
-!                   *******************
-                    SUBROUTINE LAYERS_P
-!                   *******************
-!
+!> @brief .csv-file output of a layer profile in point j
+!!
+!! @param[in]     PATH_PRE Where to save
+!! @param[in]     FILE_PRE
+!! @param[in]     JG       Global point number
+      SUBROUTINE LAYERS_P
      &(PATH_PRE,FILE_PRE,JG)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief .csv-file output of a layer profile in point j
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in] JG       Global point number
-!>@param[in] PATH_PRE Where to save
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_GAIA
       USE BIEF

@@ -1,25 +1,10 @@
-!                   ***********************
-                    SUBROUTINE P_DMIN_ARRAY
-!                   ***********************
-!
+!> @brief MINIMUM VALUE FROM ALL THE PROCESSORS.
+!!
+!! @param[in]     MYPART SEND BUFFER
+!! @param[in]     N      SIZE OF BUFFER
+!! @param[in,out] VALUES RECEIVED BUFFER
+      SUBROUTINE P_DMIN_ARRAY
      &(MYPART, N, VALUES)
-!
-!***********************************************************************
-! PARALLEL   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    MINIMUM VALUE FROM ALL THE PROCESSORS.
-!
-!history  Y AUDOUIN (LNHE)
-!+        09/03/2018
-!+
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MYPART         |-->| SEND BUFFER
-!| N              |-->| SIZE OF BUFFER
-!| VALUES         |-->| RECEIVED BUFFER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL

@@ -1,28 +1,8 @@
-!                       *********************
-                        SUBROUTINE XY_TOMAWAC
-!                       *********************
-!
+!> @brief READS IN THE COORDINATES OF THE OUTER MODEL GRID NODES.
+!!
+!! @param[in,out] SPEC SPECTRUM STRUCTURE
+      SUBROUTINE XY_TOMAWAC
      &( SPEC )
-!
-!***********************************************************************
-! ARTEMIS   V7P2                                     Feb 2017
-!***********************************************************************
-!
-!brief    READS IN THE COORDINATES OF THE OUTER MODEL GRID NODES.
-!
-!history  N.DURAND (HRW)
-!+        March 2001
-!+        
-!+   Original version (applied to COWADIS)
-!
-!history  N.DURAND (HRW)
-!+        Feb 2017
-!+        V7P2
-!+   Revisited to use the hermes module
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| SPEC           |<->| SPECTRUM STRUCTURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_ARTEMIS

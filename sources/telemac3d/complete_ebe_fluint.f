@@ -1,18 +1,9 @@
-!                   ******************************
-                    SUBROUTINE COMPLETE_EBE_FLUINT
-!                   ******************************
-!
+!>
+!! @param[in,out] EBE_FLUINT INTERIOR FLUXES TO BE COMPLETED
+!! @param[in]     NELEM2     NUMBER OF 2D ELEMENTS
+!! @param[in,out] NPLAN      NUMBER OF PLANES ON THE VERTICAL
+      SUBROUTINE COMPLETE_EBE_FLUINT
      &(EBE_FLUINT,NELEM2,NPLAN)
-!
-!***********************************************************************
-! TELEMAC3D
-!***********************************************************************
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| EBE_FLUINT     |<->| INTERIOR FLUXES TO BE COMPLETED
-!| NELEM2         |-->| NUMBER OF 2D ELEMENTS
-!| NPLAN          |-->| NUMBER OF PLANES ON THE VERTICAL
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

@@ -1,33 +1,12 @@
-!                   *******************
-                    SUBROUTINE SATUR_O2
-!                   *******************
-!
+!> @brief COMPUTES THE CONCENTRATION OF O2 SATURATION OF WATER
+!!
+!! @param[in,out] SATO2   CONCENTRATION OF O2 SATURATION OF WATER
+!! @param[in]     FORMCS  WHICH FORMULAE FOR SATUR_O2
+!! @param[in]     WATTEMP TEMPERATURE OF WATER
+!! @param[in]     WATSAL
+!! @param[in]     EPS     TO AVOID DIVISION BY 0
+      SUBROUTINE SATUR_O2
      &(SATO2,FORMCS,WATTEMP,WATSAL,EPS)
-!
-!***********************************************************************
-! WAQTEL   V8P5
-!***********************************************************************
-!
-!brief    COMPUTES THE CONCENTRATION OF O2 SATURATION OF WATER
-!
-!
-!history  R. ATA (LNHE)
-!+        02/09/2015
-!+        V7P1
-!+    First version.
-!
-!history  A. LEVASSEUR (ARTELIA)
-!+        18/08/2023
-!+        V8P5
-!+    Add Cs as a function of temperature and salinity
-!+    3rd version
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| EPS            |-->| TO AVOID DIVISION BY 0
-!| FORMCS         |-->| WHICH FORMULAE FOR SATUR_O2
-!| SATO2          |<--| CONCENTRATION OF O2 SATURATION OF WATER
-!| WATTEMP        |-->| TEMPERATURE OF WATER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL

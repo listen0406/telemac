@@ -1,84 +1,55 @@
-!                   *******************
-                    SUBROUTINE AS3_1311
-!                   *******************
-!
+!> @brief ASSEMBLES EXTRA-DIAGONAL TERMS OF MATRICES (XMT)
+!!        IN THE CASE OF EDGE-BASED STORAGE.
+!!        CASE OF LINEAR - QUADRATIC ELEMENT.
+!!
+!! @verbatim
+!!            LOCAL NUMBERING OF SEGMENTS IN A TRIANGLE (SEE COMP_SEG)
+!!            01 --> 1 - 2
+!!            02 --> 2 - 3
+!!            03 --> 3 - 1
+!!            04 --> 1 - 4
+!!            05 --> 2 - 5
+!!            06 --> 3 - 6
+!!            07 --> 2 - 4
+!!            08 --> 3 - 5
+!!            09 --> 1 - 6
+!!            10 --> 1 - 5
+!!            11 --> 2 - 6
+!!            12 --> 3 - 4
+!!            13 --> 4 - 5
+!!            14 --> 5 - 6
+!!            15 --> 6 - 4
+!!            TERMS IN XMT (STORAGE GIVEN BY ARRAY CAQ(6,3,2) IN MATRIY):
+!!            01  -->  1-2
+!!            02  -->  1-3
+!!            03  -->  2-1
+!!            04  -->  2-3
+!!            05  -->  3-1
+!!            06  -->  3-2
+!!            07  -->  4-1
+!!            08  -->  4-2
+!!            09  -->  4-3
+!!            10  -->  5-1
+!!            11  -->  5-2
+!!            12  -->  5-3
+!!            13  -->  6-1
+!!            14  -->  6-2
+!!            15  -->  6-3
+!! @endverbatim
+!!
+!! @param[in,out] XM     ASSEMBLED OFF-DIAGONAL TERMS XA12,23,31
+!! @param[in]     NSEG11 NUMBER OF LINEAR SEGMENTS
+!! @param[in]     NSEG13 NUMBER OF QUADRATIC SEGMENTS -
+!!                       THE NUMBER OF PURELY QUADRATIC SEGMENTS
+!!                       (THEY ARE NOT CONSIDERED IN RECTANGULAR
+!!                       MATRICES)
+!! @param[in]     XMT    ELEMENT BY ELEMENT STORAGE OF MATRIX
+!! @param[in]     NELMAX FIRST DIMENSION OF IKLE AND W
+!! @param[in]     NELEM  NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     ELTSEG SEGMENT OF A TRIANGLE
+!! @param[in]     ORISEG ORIENTATION OF SEGMENTS
+      SUBROUTINE AS3_1311
      &(XM,NSEG11,NSEG13,XMT,NELMAX,NELEM,ELTSEG,ORISEG)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    ASSEMBLES EXTRA-DIAGONAL TERMS OF MATRICES (XMT)
-!+                IN THE CASE OF EDGE-BASED STORAGE.
-!+
-!+            CASE OF LINEAR - QUADRATIC ELEMENT.
-!code
-!+            LOCAL NUMBERING OF SEGMENTS IN A TRIANGLE (SEE COMP_SEG)
-!+
-!+            01 --> 1 - 2
-!+            02 --> 2 - 3
-!+            03 --> 3 - 1
-!+            04 --> 1 - 4
-!+            05 --> 2 - 5
-!+            06 --> 3 - 6
-!+            07 --> 2 - 4
-!+            08 --> 3 - 5
-!+            09 --> 1 - 6
-!+            10 --> 1 - 5
-!+            11 --> 2 - 6
-!+            12 --> 3 - 4
-!+            13 --> 4 - 5
-!+            14 --> 5 - 6
-!+            15 --> 6 - 4
-!+
-!+            TERMS IN XMT (STORAGE GIVEN BY ARRAY CAQ(6,3,2) IN MATRIY):
-!+
-!+            01  -->  1-2
-!+            02  -->  1-3
-!+            03  -->  2-1
-!+            04  -->  2-3
-!+            05  -->  3-1
-!+            06  -->  3-2
-!+            07  -->  4-1
-!+            08  -->  4-2
-!+            09  -->  4-3
-!+            10  -->  5-1
-!+            11  -->  5-2
-!+            12  -->  5-3
-!+            13  -->  6-1
-!+            14  -->  6-2
-!+            15  -->  6-3
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/02/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTSEG         |-->| SEGMENT OF A TRIANGLE
-!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
-!| NELMAX         |-->| FIRST DIMENSION OF IKLE AND W.
-!| NSEG11         |-->| NUMBER OF LINEAR SEGMENTS
-!| NSEG13         |-->| NUMBER OF QUADRATIC SEGMENTS -
-!|                |   | THE NUMBER OF PURELY QUADRATIC SEGMENTS
-!|                |   | (THEY ARE NOT CONSIDERED IN RECTANGULAR
-!|                |   | MATRICES)
-!| ORISEG         |-->| ORIENTATION OF SEGMENTS
-!| XM             |<--| ASSEMBLED OFF-DIAGONAL TERMS XA12,23,31
-!| XMT            |-->| ELEMENT BY ELEMENT STORAGE OF MATRIX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

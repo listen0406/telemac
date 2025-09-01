@@ -1,22 +1,14 @@
-!                   *****************************
-                    SUBROUTINE GAIA_WRITE_RESULTS
-!                   *****************************
+!> @brief Write results informations into the result file
+!!
+!! @param[in]     CODE      NAME OF CALLING PROGRAMME (TELEMAC2D OR 3D)
+!! @param[in]     GRAFCOUNT PERIOD OF GRAPHICAL OUTPUTS
+!! @param[in]     GRCOMP    COUNTER FOR GRAPHICAL OUTPUTS
+!! @param[in]     COMP
+!! @param[in]     LISTCOUNT PERIODE DE SORTIE LISTING
+!! @param[in]     YAGOUT    LOGICAL: IF YES GRAPHIC OUTPUT (STEERED BY T2D)
+!! @param[in]     T_TEL     CURRENT TIME IN CALLING PROGRAM
+      SUBROUTINE GAIA_WRITE_RESULTS
      &(CODE,GRAFCOUNT,GRCOMP,COMP,LISTCOUNT,YAGOUT,T_TEL)
-!
-!***********************************************************************
-! GAIA   V7P3
-!***********************************************************************
-!
-!>@brief Write results informations into the result file
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in]      CODE       NAME OF CALLING PROGRAMME (TELEMAC2D OR 3D)
-!>@param  [in]      GRAFCOUNT  PERIOD OF GRAPHICAL OUTPUTS
-!>@param  [in]      GRCOMP     COUNTER FOR GRAPHICAL OUTPUTS
-!>@param  [in]      LISTCOUNT  PERIODE DE SORTIE LISTING
-!>@param  [in]      T_TEL      CURRENT TIME IN CALLING PROGRAM
-!>@param  [in]      YAGOUT     LOGICAL: IF YES GRAPHIC OUTPUT (STEERED BY T2D)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA, EX_GAIA_WRITE_RESULTS => GAIA_WRITE_RESULTS
       USE BIEF

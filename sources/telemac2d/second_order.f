@@ -1,47 +1,45 @@
-!                   ***********************
-                    SUBROUTINE SECOND_ORDER
-!                   ***********************
-!
+!> @brief Computes the corrections of water depth, velocity, bottom and
+!!        slope source term for spatial second order computation
+!!
+!! @param[in,out] DSZ0     VARIATION OF Z FOR ORDER 2
+!! @param[in,out] BETA     EXTRAPOLATION COEFFICIENT FOR ORDRE 2
+!! @param[in,out] T1       WORKING TABLE
+!! @param[in,out] T2       WORKING TABLE
+!! @param[in,out] T3       WORKING TABLE
+!! @param[in,out] T4       WORKING TABLE
+!! @param[in,out] T5       WORKING TABLE
+!! @param[in,out] LOGFR    REFERENCE OF BOUNDARY NODES
+!! @param[in,out] UA       STATES VARIABLE 1:H 2:HU 3:HV
+!! @param[in,out] DJX      GRADIENT PER TRIANGLE
+!! @param[in,out] DJY      GRADIENT PER TRIANGLE
+!! @param[in,out] DX       GRADIENTS AT NODES
+!! @param[in,out] DY       GRADIENTS AT NODES
+!! @param[in,out] DT
+!! @param[in,out] CORR_I   2ND ORDER CORRECTION FOR SLOPE TERM
+!! @param[in,out] CORR_J   2ND ORDER CORRECTION FOR SLOPE TERM
+!! @param[in,out] CORR_HL  2ND ORDER CORRECTION FOR WATER DEPTH
+!! @param[in,out] CORR_HR  2ND ORDER CORRECTION FOR WATER DEPTH
+!! @param[in,out] CORR_UL  2ND ORDER CORRECTION FOR VELOCITY
+!! @param[in,out] CORR_UR  2ND ORDER CORRECTION FOR VELOCITY
+!! @param[in,out] CORR_VL  2ND ORDER CORRECTION FOR VELOCITY
+!! @param[in,out] CORR_VR  2ND ORDER CORRECTION FOR VELOCITY
+!! @param[in,out] CORR_ZL  2ND ORDER CORRECTION FOR BOTTOM
+!! @param[in,out] CORR_ZR  2ND ORDER CORRECTION FOR BOTTOM
+!! @param[in]     AIRST
+!! @param[in]     VNOIN
+!! @param[in]     ELTSEG
+!! @param[in]     IFABOR
+!! @param[in]     NUBO
+!! @param[in]     CMI
+!! @param[in]     LIMPRO
+!! @param[in,out] HC       RECONSTRUCTED H FOR TRACER
+!! @param[in]     GPRDTIME TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
+!! @param[in,out] LEO      LOGICAL FOR GRAPHICAL OUTPUT
+      SUBROUTINE SECOND_ORDER
      &(DSZ0,BETA,T1,T2,T3,T4,T5,LOGFR,UA,DJX,DJY,DX,DY,DT,CORR_I,
      & CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,
      & CORR_ZR,AIRST,VNOIN,ELTSEG,IFABOR,NUBO,CMI,LIMPRO,HC,GPRDTIME,
      & LEO)
-!
-!***********************************************************************
-! TELEMAC2D
-!***********************************************************************
-!
-!>@brief  Computes the corrections of water depth, velocity, bottom and
-!!        slope source term for spatial second order computation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  BETA       EXTRAPOLATION COEFFICIENT FOR ORDRE 2
-!>@param  [in,out]  CORR_HL    2ND ORDER CORRECTION FOR WATER DEPTH
-!>@param  [in,out]  CORR_HR    2ND ORDER CORRECTION FOR WATER DEPTH
-!>@param  [in,out]  CORR_I     2ND ORDER CORRECTION FOR SLOPE TERM
-!>@param  [in,out]  CORR_J     2ND ORDER CORRECTION FOR SLOPE TERM
-!>@param  [in,out]  CORR_UL    2ND ORDER CORRECTION FOR VELOCITY
-!>@param  [in,out]  CORR_UR    2ND ORDER CORRECTION FOR VELOCITY
-!>@param  [in,out]  CORR_VL    2ND ORDER CORRECTION FOR VELOCITY
-!>@param  [in,out]  CORR_VR    2ND ORDER CORRECTION FOR VELOCITY
-!>@param  [in,out]  CORR_ZL    2ND ORDER CORRECTION FOR BOTTOM
-!>@param  [in,out]  CORR_ZR    2ND ORDER CORRECTION FOR BOTTOM
-!>@param  [in,out]  DJX        GRADIENT PER TRIANGLE
-!>@param  [in,out]  DJY        GRADIENT PER TRIANGLE
-!>@param  [in,out]  DX         GRADIENTS AT NODES
-!>@param  [in,out]  DY         GRADIENTS AT NODES
-!>@param  [in,out]  DSZ0       VARIATION OF Z FOR ORDER 2
-!>@param  [in]      GPRDTIME   TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
-!>@param  [in,out]  LEO        LOGICAL FOR GRAPHICAL OUTPUT
-!>@param  [in,out]  LOGFR      REFERENCE OF BOUNDARY NODES
-!>@param  [in,out]  T1         WORKING TABLE
-!>@param  [in,out]  T2         WORKING TABLE
-!>@param  [in,out]  T3         WORKING TABLE
-!>@param  [in,out]  T4         WORKING TABLE
-!>@param  [in,out]  T5         WORKING TABLE
-!>@param  [in,out]  UA         STATES VARIABLE 1:H 2:HU 3:HV
-!>@param  [in,out]  HC         RECONSTRUCTED H FOR TRACER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY: DSH_FC,DSU_FC,DSV_FC,LT,NPOIN,

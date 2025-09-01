@@ -1,43 +1,10 @@
-!                             ***************
-                              MODULE T3D_AED2
-!                             ***************
-!
-!***********************************************************************
-! WAQTEL      V8P1
-!***********************************************************************
-!
-!brief    Interface for TELEMAC3D to AED2 modules (libaed2)
-!+        This is the main interface module that manages the connection
-!+        with the host hydrodynamic model;
-!+        done through the 4 PUBLIC functions listed below.
-!
-!history
-!+        08/2013
-!+        Interface for FV (Finite Volume) Model to AED2 modules (libaed2)
-!+        Designed for TUFLOW-FV, released by BMT-WBM:
-!+        http://www.tuflow.com/Tuflow%20FV.aspx
-!+        Originally fv_aed2.F90
-!+
-!+        Developed by:
-!+        AquaticEcoDynamics (AED) Group
-!+        School of Earth & Environment
-!+        (C) The University of Western Australia
-!+        Copyright by the AED-team @ UWA under the GNU Public License
-!+        www.gnu.org
-!
-!history
-!+        03/2016
-!+        Add new env variables and feedback links
-!
-!history  M. Jodeau (EDF)
-!+        04/2016
-!+        Modifications from fv_aed2.F90 and adaptation to TELEMAC3D
-!
-!history  C.-T. PHAM (LNHE)
-!+        15/11/2018
-!+        V8P0
-!+   Variation of salinity, temperature, density with the order expected
-!+   by AED2 (from top to bottom, then 2D number) + real wind velocity
+!> @brief Interface for TELEMAC-3D to AED2 modules (libaed2)
+!!
+!! @details
+!! This is the main interface module that manages the connection
+!! with the host hydrodynamic model;
+!! done through the 4 PUBLIC functions listed below.
+      MODULE T3D_AED2
 !
 #if defined HAVE_AED2
 #include "aed2.h"
@@ -125,29 +92,18 @@
       INTEGER :: N_VARS_DIAG_SHEET
 
       CONTAINS
-
-!                       ***************************
-                        SUBROUTINE INIT_AED2_MODELS &
-!                       ***************************
 !
+!> @brief This subroutine is called by TELEMAC-3D to define numbers of
+!!        variables. TELEMAC-3D will allocate the variables after return
+!!        from this subroutine
+!!
+!! @param[in]     NAMLST    UNIT FOR AED2 STEERING FILE
+!! @param[in]     DNAME     WORKING DIRECTORY NAME
+!! @param[out]    NWQ_VAR   NUMBER OF WATER QUALITY VARIABLES
+!! @param[out]    NBEN_VAR  NUMBER OF BENTHIC VARIABLES
+!! @param[out]    NDIAG_VAR NUMBER OF DIAGNOSIS VARIABLES
+      SUBROUTINE INIT_AED2_MODELS &
       (NAMLST,DNAME,NWQ_VAR,NBEN_VAR,NDIAG_VAR)
-!
-!***********************************************************************
-! WAQTEL      V7P3
-!***********************************************************************
-!
-!brief    This subroutine is called by TELEMAC-3D to define numbers of
-!+        variables. TELEMAC-3D will allocate the variables after return
-!+        from this subroutine
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NAMLST         |-->| UNIT FOR AED2 STEERING FILE
-!| NBEN_VAR       |<--| NUMBER OF BENTHIC VARIABLES
-!| NDIAG_VAR      |-->| NUMBER OF DIAGNOSIS VARIABLES
-!| NWQ_VAR        |<--| NUMBER OF WATER QUALITY VARIABLES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,          INTENT(IN)  :: NAMLST
       INTEGER,          INTENT(OUT) :: NWQ_VAR,NBEN_VAR,NDIAG_VAR
@@ -338,25 +294,13 @@
 !
       RETURN
       END SUBROUTINE INIT_AED2_MODELS
-
-!                        *************************
-                         SUBROUTINE NAMES_VAR_AED2 &
-!                        *************************
 !
+!> @brief Assigns the names of AED2 variables
+!!
+!! @param[in]     NV_AED2   NUMBER OF AED2 VARIABLES
+!! @param[out]    NAMESAED2 NAMES OF AED2 VARIABLES
+      SUBROUTINE NAMES_VAR_AED2 &
       (NV_AED2,NAMESAED2)
-!
-!***********************************************************************
-! WAQTEL      V7P3
-!***********************************************************************
-!
-!brief    Assigns the names of AED2 variables
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NAMESAED2      |<--| NAMES OF AED2 VARIABLES
-!| NAMLST         |-->| UNIT FOR AED2 STEERING FILE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,          INTENT(IN) :: NV_AED2
       CHARACTER(LEN=16),ALLOCATABLE,INTENT(OUT) :: NAMESAED2(:)
@@ -385,30 +329,18 @@
 !
       RETURN
       END SUBROUTINE NAMES_VAR_AED2
-
-!                     *******************************
-                      SUBROUTINE INIT_VAR_AED2_MODELS &
-!                     *******************************
 !
+!> @brief Allocate memory for AED2 WQ variables
+!!
+!! @param[in]     NCELLS   NUMBER OF 3d NODES
+!! @param[in]     CC_      VALUES OF WQ VARIABLES
+!! @param[in]     CC_DIAG_ VALUES OF WQ DIAG VARIABLES
+!! @param[in,out] NWQ      NUMBER OF WQ VARIABLES
+!! @param[in,out] NWQBEN   NUMER OF BENTHIC WQ VARIABLES
+!! @param[in]     SM       NUMBER OF SURFACE NODES
+!! @param[in]     BM       NUMBER OF BENTHIC NODES
+      SUBROUTINE INIT_VAR_AED2_MODELS &
       (NCELLS, CC_, CC_DIAG_, NWQ, NWQBEN, SM, BM)
-!
-!***********************************************************************
-! WAQTEL      V7P3
-!***********************************************************************
-!
-!brief    Allocate memory for AED2 WQ variables
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BM             |-->| NUMBER OF BENTHIC NODES
-!| CC_            |-->| VALUES OF WQ VARIABLES
-!| CC_DIAG        |-->| VALUES OF WQ DIAG VARIABLES
-!| NCELLS         |-->| NUMBER OF 3d NODES
-!| NWQ            |<->| NUMBER OF WQ VARIABLES
-!| NWQBEN         |<->| NUMER OF BENTHIC WQ VARIABLES
-!| SM             |-->| NUMBER OF SURFACE NODES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,INTENT(IN) :: NCELLS
       AED_REAL,POINTER,DIMENSION(:,:),INTENT(IN) :: CC_, CC_DIAG_
@@ -507,23 +439,10 @@
 !
 !-------------------------------------------------------------------------------
       CONTAINS
-
-!                       **************************
-                        CHARACTER FUNCTION TOLOWER &
-!                       **************************
 !
+!> @brief
+      CHARACTER FUNCTION TOLOWER &
       (C)
-!
-!***********************************************************************
-! WAQTEL      V7P3
-!***********************************************************************
-!
-!brief
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CHARACTER, INTENT(IN) :: C
 !
@@ -539,22 +458,12 @@
       IF (IC.GE.65 .AND. IC.LT.90) IC = (IC+32)
       TOLOWER = CHAR(IC)
       END FUNCTION TOLOWER
-
-!                       *****************************************
-                        FUNCTION SAME_STR_ICASE(A, B) RESULT(RES)
-!                       *****************************************
 !
-!
-!***********************************************************************
-! WAQTEL      V7P3
-!***********************************************************************
-!
-!brief  Tests if A and B are the same string
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!> @brief Tests if A and B are the same string
+!!
+!! @param[in]     A
+!! @param[in]     B
+      FUNCTION SAME_STR_ICASE(A, B)
 !
       CHARACTER(LEN=*), INTENT(IN) :: A,B
 !
@@ -575,25 +484,9 @@
       RES = .TRUE.
 
       END FUNCTION SAME_STR_ICASE
-
-!                     ********************************
-                      SUBROUTINE SET_INITIAL_FROM_FILE
-!                     ********************************
 !
-!
-!***********************************************************************
-! WAQTEL      V7P3
-!***********************************************************************
-!
-!brief  Set initial values of AED2 variables from files
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!> @brief Set initial values of AED2 variables from files
+      SUBROUTINE SET_INITIAL_FROM_FILE
 !
       INTEGER UNIT, NCCOLS, CCOL
       CHARACTER(LEN=32),POINTER,DIMENSION(:) :: CSVNAMES
@@ -689,11 +582,8 @@
       END SUBROUTINE SET_INITIAL_FROM_FILE
 
       END SUBROUTINE INIT_VAR_AED2_MODELS
-
-!                    ******************************
-                     SUBROUTINE SET_ENV_AED2_MODELS &
-!                    ******************************
 !
+      SUBROUTINE SET_ENV_AED2_MODELS &
                               (DT_,              &   !
 ! 3D ENV VARIABLES
                                TEMP_,            &
@@ -723,38 +613,32 @@
                                RAINLOSS_         &
                                )
 !
-!***********************************************************************
-! WAQTEL      V8P0
-!***********************************************************************
+!> @brief Provide information about TELEMAC-3D data not declared by
+!!        AED2_BIO
 !
-!brief    Provide information about TELEMAC-3D data not declared by
-!+        AED2_BIO
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ACTIVE_        |-->| COLUMN ACTIVE STATUS
-!| AIR_TEMP_      |-->| AIR TEMPERATURE
-!| AREA_          |-->| CELL AREA
-!| BATHY_         |-->| HEIGHT OF COLUMN BOTTOM
-!| BENTH_MAP_     |-->| NUMBER OF BENTHIC NODES
-!| BIODRAG_       |-->| BIODRAG
-!| DT_            |-->| TIME STEP
-!| EXTCOEFF_      |-->| EXTINCTION COEFFICIENT
-!| H_             |-->| CELL THICKNESS
-!| I_0_           |-->| NET SURFACE IRRADIANCE
-!| MAT_ID_        |-->| MATERIAL ID
-!| RAD_           |-->| NET SHORT WAVE RADIATION
-!| RAIN_          |-->| RAIN
-!| RAINLOSS_      |-->| RAIN LOSS
-!| RHO_           |-->| DENSITY
-!| SALT_          |-->| SALINITY
-!| SOLARSHADE_    |-->| SOLAR SHADE
-!| TEMP_          |-->| TEMPERATURE
-!| TSS_           |-->| TSS
-!| USTAR_BED_     |-->| BED FRICTION VELOCITY
-!| USTAR_SURF_    |-->| SURFACE FRICTION VELOCITY
-!| WND_           |-->| 10M WIND SPEED
-!| Z_             |-->| DEPTH
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @param[in]     ACTIVE_     COLUMN ACTIVE STATUS
+!> @param[in]     AIR_TEMP_   AIR TEMPERATURE
+!> @param[in]     AREA_       CELL AREA
+!> @param[in]     BATHY_      HEIGHT OF COLUMN BOTTOM
+!> @param[in]     BENTH_MAP_  NUMBER OF BENTHIC NODES
+!> @param[in]     BIODRAG_    BIODRAG
+!> @param[in]     DT_         TIME STEP
+!> @param[in]     EXTCOEFF_   EXTINCTION COEFFICIENT
+!> @param[in]     H_          CELL THICKNESS
+!> @param[in]     I_0_        NET SURFACE IRRADIANCE
+!> @param[in]     MAT_ID_     MATERIAL ID
+!> @param[in]     RAD_        NET SHORT WAVE RADIATION
+!> @param[in]     RAIN_       RAIN
+!> @param[in]     RAINLOSS_   RAIN LOSS
+!> @param[in]     RHO_        DENSITY
+!> @param[in]     SALT_       SALINITY
+!> @param[in]     SOLARSHADE_ SOLAR SHADE
+!> @param[in]     TEMP_       TEMPERATURE
+!> @param[in]     TSS_        TSS
+!> @param[in]     USTAR_BED_  BED FRICTION VELOCITY
+!> @param[in]     USTAR_SURF_ SURFACE FRICTION VELOCITY
+!> @param[in]     WND_        10M WIND SPEED
+!> @param[in]     Z_          DEPTH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -856,18 +740,10 @@
 
       CONTAINS
 
-!!                          ************************
-!                           SUBROUTINE RE_INITIALIZE
-!!                          ************************
-!!
-!!***********************************************************************
-!! WAQTEL      V8P0
-!!***********************************************************************
+
+!      SUBROUTINE RE_INITIALIZE
 !!
 !!brief    Re initialize variables
-!!
-!!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !!
 !!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !!
@@ -901,29 +777,10 @@
 !-----------------------------------------------------------------------
 !
       END SUBROUTINE SET_ENV_AED2_MODELS
-
-!                          *********************
-                           SUBROUTINE CHECK_DATA
-!                          *********************
 !
+!> @brief Check that all variable dependencies have been met
+      SUBROUTINE CHECK_DATA
 !
-!***********************************************************************
-! WAQTEL      V7P3
-!***********************************************************************
-!
-!brief    Check that all variable dependencies have been met
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!-------------------------------------------------------------------------------
-!  CHECK THAT ALL VARIABLE DEPENDENCIES HAVE BEEN MET
-!-------------------------------------------------------------------------------
-!  ARGUMENTS
-!
-!  LOCALS
       INTEGER AV, V, D, SV, SD, EV, ERR_COUNT
       TYPE(AED2_VARIABLE_T),POINTER :: TVAR
 !-------------------------------------------------------------------------------
@@ -994,31 +851,19 @@
 !
       RETURN
       END SUBROUTINE CHECK_DATA
-
-!                          ************************
-                           SUBROUTINE DEFINE_COLUMN &
-!                          ************************
 !
+!> @brief Set column data structure from global arrays
+!!
+!! @param[in,out] COLUMN   COLUMN DATA STRUCTURE
+!! @param[in]     COL      NODE
+!! @param[in]     CC       WQ VARIABLES
+!! @param[in]     CC_DIAG  WQ DIAG VARIABLES
+!! @param[in,out] FLUX_PEL PELAGIC FLUXES
+!! @param[in,out] FLUX_ATM ATMOSPHERIC FLUXES
+!! @param[in,out] FLUX_BEN BENTHIC FLUXES
+!! @param[in]     NPLAN    NUMBER OF HORIZONTAL PLANES
+      SUBROUTINE DEFINE_COLUMN &
       (COLUMN, COL, CC, CC_DIAG, FLUX_PEL, FLUX_ATM, FLUX_BEN, NPLAN)
-!
-!***********************************************************************
-! WAQTEL      V8P0
-!***********************************************************************
-!
-!brief Set column data structure from global arrays
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CC                |-->| WQ VARIABLES
-!| CC_DIAG           |-->| WQ DIAG VARIABLES
-!| COL               |-->| NODE
-!| COLUMN            |<->| COLUMN DATA STRUCTURE
-!| FLUX_ATM          |<->| ATMOSPHERIC FLUXES
-!| FLUX_BEN          |<->| BENTHIC FLUXES
-!| FLUX_PEL          |<->| PELAGIC FLUXES
-!| NPLAN             |-->| NUMBER OF HORIZONTAL PLANES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       INTEGER, INTENT(IN) :: COL,NPLAN
@@ -1129,36 +974,18 @@
 !
       RETURN
       END SUBROUTINE DEFINE_COLUMN
-
-!                    ****************************
-                     SUBROUTINE  CALCULATE_FLUXES &
-!                    ****************************
 !
+!> @brief Checks the current values of all state variables and repairs
+!!        these
+!!
+!! @param[in,out] COLUMN   COLUMN DATA STRUCTURE
+!! @param[in]     COUNT    NUMBER OF LAYERS
+!! @param[in,out] FLUX_PEL PELAGIC FLUXES
+!! @param[in,out] FLUX_ATM ATMOSPHERIC FLUXES
+!! @param[in,out] FLUX_BEN BENTHIC FLUXES
+!! @param[in,out] H_AED2   CELL THICKNESS
+      SUBROUTINE CALCULATE_FLUXES &
       (COLUMN, COUNT, FLUX_PEL, FLUX_ATM, FLUX_BEN, H_AED2)
-!
-!***********************************************************************
-! WAQTEL      V8P0
-!***********************************************************************
-!
-!brief    Checks the current values of all state variables and repairs
-!+        these
-!
-!history  M. JODEAU + J. VIDAL HURTADO (LNHE)
-!+        20/02/2018
-!+        V8P0
-!+   Limitation of fluxes to prevent from negative concentrations
-!+   Code similar to glm_aed2.F90
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COLUMN            |<->| COLUMN DATA STRUCTURE
-!| COUNT             |-->| NUMBER OF LAYERS
-!| FLUX_ATM          |<->| ATMOSPHERIC FLUXES
-!| FLUX_BEN          |<->| BENTHIC FLUXES
-!| FLUX_PEL          |<->| PELAGIC FLUXES
-!| H_AED2            |-->| CELL THICKNESS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       INTEGER, INTENT(IN) :: COUNT
@@ -1217,29 +1044,14 @@
 !
       RETURN
       END SUBROUTINE CALCULATE_FLUXES
-
-!                          ***********************
-                           SUBROUTINE CHECK_STATES &
-!                          ***********************
 !
+!> @brief Checks states
+!!
+!! @param[in,out] COLUMN COLUMN DATA STRUCTURE
+!! @param[in]     TOP    NUMBER OF THE SURFACE LAYER
+!! @param[in]     BOT    NUMBER OF THE BOTTOM LAYER
+      SUBROUTINE CHECK_STATES &
       (COLUMN, TOP, BOT)
-!
-!***********************************************************************
-! WAQTEL      V7P3
-!***********************************************************************
-!
-!brief    Checks states
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BOT               |-->| NUMBER OF THE BOTTOM LAYER
-!| COLUMN            |<->| COLUMN DATA STRUCTURE
-!| TOP               |-->| NUMBER OF THE SURFACE LAYER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!  USES
-!   USE IEEE_ARITHMETIC ! MODIF MJ
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE (AED2_COLUMN_T),INTENT(INOUT) :: COLUMN(:)
       INTEGER,INTENT(IN) :: TOP, BOT
@@ -1276,29 +1088,17 @@
 !
       RETURN
       END SUBROUTINE CHECK_STATES
-
-!                          *************************
-                           SUBROUTINE DO_AED2_MODELS &
-!                          *************************
 !
+!> @brief Calculates source terms
+!!
+!! @param[in]     NCELLS   NUMBER OF 3D NODES
+!! @param[in]     NCOLS    NUMBER OF 2D NODES
+!! @param[in]     NPLAN    NUMBER OF HORIZONTAL PLANES
+!! @param[in,out] FLUXAED2 SOURCES TERMS
+!! @param[out]    EXTCAED2 EXTINCTION COEFFICIENT
+!! @param[in]     TA       TRACERS
+      SUBROUTINE DO_AED2_MODELS &
       (NCELLS, NCOLS, NPLAN, FLUXAED2, EXTCAED2, TA)
-!
-!***********************************************************************
-! WAQTEL      V8P0
-!***********************************************************************
-!
-!brief    Calculates source terms
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| EXTCAED2          |<--| EXTINCTION COEFFICIENT
-!| FLUXAED2          |<--| SOURCES TERMS
-!| NCELLS            |-->| NUMBER OF 3D NODES
-!| NCOLS             |-->| NUMBER OF 2D NODES
-!| NPLAN             |-->| NUMBER OF HORIZONTAL PLANES
-!| TA                |-->| TRACERS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: NCELLS, NCOLS, NPLAN
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
@@ -1520,24 +1320,10 @@
 !
       RETURN
       END SUBROUTINE DO_AED2_MODELS
-
-!                          ****************************
-                           SUBROUTINE CLEAN_AED2_MODELS
-!                          ****************************
 !
+!> @brief Cleans AED2 models
+      SUBROUTINE CLEAN_AED2_MODELS
 !
-!***********************************************************************
-! WAQTEL      V7P3
-!***********************************************************************
-!
-!brief    Cleans AED2 models
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!BEGIN
 ! DEALLOCATE INTERNAL ARRAYS
       IF (ALLOCATED(WS))    DEALLOCATE(WS)
       IF (ALLOCATED(TOTAL)) DEALLOCATE(TOTAL)
@@ -1557,27 +1343,19 @@
 !
       RETURN
       END SUBROUTINE CLEAN_AED2_MODELS
-
-!                          ****************
-                           SUBROUTINE LIGHT &
-!                          ****************
+!
+!> @brief Calculate photosynthetically active radiation over the entire
+!!        domain based on surface radiation, and background and biotic
+!!        extention.
+!!
+!! @param[in,out] COLUMN COLUMN DATA STRUCTURE
+!! @param[in]     COUNT  NUMBER OF PLANES
+!! @param[in]     IO     NET SURFACE IRRADIANCE
+!! @param[in,out] EXTC   EXTINCTION COEFFICIENT
+!! @param[in,out] PAR_   NET SHORT WAVE RADIATION
+!! @param[in,out] H_     LAYER THICKNESS
+      SUBROUTINE LIGHT &
       (COLUMN, COUNT, IO, EXTC, PAR_, H_)
-!-------------------------------------------------------------------------------
-!
-!brief    Calculate photosynthetically active radiation over the entire
-!+        domain based on surface radiation, and background and biotic
-!+        extention.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COLUMN            |<->| COLUMN DATA STRUCTURE
-!| COUNT             |-->| NUMBER OF PLANES
-!| EXTC              |<->| EXTINCTION COEFFICIENT
-!| H_                |<->| LAYER THICKNESS
-!| I0                |-->| NET SURFACE IRRADIANCE
-!| PAR_              |<->| NET SHORT WAVE RADIATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       INTEGER,  INTENT(IN)    :: COUNT
@@ -1617,28 +1395,17 @@
 !
       RETURN
       END SUBROUTINE LIGHT
-
-!                          *******************
-                           SUBROUTINE SETTLING &
-!                          *******************
+!
+!> @brief Update settling of AED2 state variables in a given column
+!!
+!! @param[in]     N      NUMBER OF VERTICAL LAYERS
+!! @param[in]     DTAED2 TIME STEP
+!! @param[in]     H_AED2 LAYER THICKNESS
+!! @param[in]     WW     VERTICAL ADVECTION SPEED
+!! @param[in,out] FSED   VALUE OF SEDIMENT FLUX DUE TO SETTLING
+!! @param[in,out] Y
+      SUBROUTINE SETTLING &
       (N,DTAED2,H_AED2,WW,FSED,Y)
-!
-!***********************************************************************
-! WAQTEL      V7P3
-!***********************************************************************
-!
-!brief    Update settling of AED2 state variables in a given column
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DTAED2         |-->| TIME STEP
-!| FSED           |<->| VALUE OF SEDIMENT FLUX DUE TO SETTLING
-!| H_AED2         |-->| LAYER THICKNESS
-!| N              |-->| NUMBER OF VERTICAL LAYERS
-!| WW             |-->| VERTICAL ADVECTION SPEED
-!| Y              |<->|
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,INTENT(IN)     :: N         !# NUMBER OF VERTICAL LAYERS
       AED_REAL,INTENT(IN)    :: DTAED2    !# TIME STEP (S)
@@ -1720,21 +1487,12 @@
 !
       RETURN
       END SUBROUTINE SETTLING
-
-!                          *************************
-                           LOGICAL FUNCTION RIPARIAN &
-!                          *************************
+!
+!> @brief Do Riparian functionality, including operations in dry and
+!!        fringing celles populate feedback arrays to the hoist model
+!!        associatied with Riparian effects
+      LOGICAL FUNCTION RIPARIAN &
       (COLUMN, ACTV, SHADE_FRAC, RAIN_LOSS)
-!
-!***********************************************************************
-! WAQTEL      V7P3
-!***********************************************************************
-!
-!brief    Do Riparian functionality, including operations in dry and
-!+        fringing celles populate feedback arrays to the hoist model
-!+        associatied with Riparian effects
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       LOGICAL,  INTENT(IN)    :: ACTV
@@ -1767,23 +1525,14 @@
 
       RIPARIAN = .TRUE.
       END FUNCTION RIPARIAN
-
-!                          *****************
-                           SUBROUTINE UPDATE &
-!                          *****************
+!
+!> @brief Do non-kinetic (eg equilibrium) updates to state variables in
+!!        AED2 modules
+!!
+!! @param[in,out] COLUMN
+!! @param[in]     COUNT
+      SUBROUTINE UPDATE &
       (COLUMN,COUNT)
-!
-!***********************************************************************
-! WAQTEL      V7P3
-!***********************************************************************
-!
-!brief    Do non-kinetic (eg equilibrium) updates to state variables in
-!+        AED2 modules
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       INTEGER,  INTENT(IN)    :: COUNT
@@ -1802,23 +1551,15 @@
 !
       RETURN
       END SUBROUTINE UPDATE
-
-!                          ********************
-                           SUBROUTINE PARTICLES &
-!                          ********************
+!
+!> @brief Calculate biogeochemical transformations on particles
+!!        !to be completed!
+!!
+!! @param[in,out] COLUMN
+!! @param[in]     COUNT
+!! @param[in,out] H_
+      SUBROUTINE PARTICLES &
       (COLUMN, COUNT, H_)
-!
-!***********************************************************************
-! WAQTEL      V7P3
-!***********************************************************************
-!
-!brief    Calculate biogeochemical transformations on particles
-!+        !to be completed!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       INTEGER,  INTENT(IN)    :: COUNT
@@ -1845,23 +1586,15 @@
 !
       RETURN
       END SUBROUTINE PARTICLES
-
-!                          ************************
-                           SUBROUTINE BIOEXTINCTION &
-!                          ************************
+!
+!> @brief Calculate the specific light attenuation additions due to AED2
+!!        modules
+!!
+!! @param[in,out] COLUMN
+!! @param[in]     COUNT
+!! @param[in,out] EXTC
+      SUBROUTINE BIOEXTINCTION &
       (COLUMN,COUNT,EXTC)
-!
-!***********************************************************************
-! WAQTEL      V7P3
-!***********************************************************************
-!
-!brief    Calculate the specific light attenuation additions due to AED2
-!+        modules
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       INTEGER,  INTENT(IN)    :: COUNT
@@ -1890,23 +1623,15 @@
 !
       RETURN
       END SUBROUTINE BIOEXTINCTION
-
-!                          ******************
-                           SUBROUTINE BIODRAG &
-!                          ******************
+!
+!> @brief Calculate the drag addition to be returned to the host model
+!!        due to vegetation
+!!
+!! @param[in,out] COLUMN
+!! @param[in]     COUNT
+!! @param[in,out] BDRAG
+      SUBROUTINE BIODRAG &
       (COLUMN,COUNT,BDRAG)
-!
-!***********************************************************************
-! WAQTEL      V7P3
-!***********************************************************************
-!
-!brief    Calculate the drag addition to be returned to the host model
-!+        due to vegetation
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       INTEGER,  INTENT(IN)    :: COUNT
@@ -1927,24 +1652,15 @@
 !
       RETURN
       END SUBROUTINE BIODRAG
-
-!                          *********************
-                           SUBROUTINE BIODENSITY &
-!                          *********************
 !
+!> @brief Calculate the density addition to be returned to the host
+!!        model due to WQ
+!!
+!! @param[in,out] COLUMN
+!! @param[in]     COUNT
+!! @param[in,out] BIO_DENSITY
+      SUBROUTINE BIODENSITY &
       (COLUMN,COUNT,BIO_DENSITY)
-!
-!***********************************************************************
-! WAQTEL      V8P0
-!***********************************************************************
-!
-!brief    Calculate the density addition to be returned to the host
-!+        model due to WQ
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
       INTEGER,  INTENT(IN)    :: COUNT

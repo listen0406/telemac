@@ -1,19 +1,5 @@
-!                 *****************
-                  MODULE UTILS_CGNS
-!                 *****************
-!
-!***********************************************************************
-! HERMES  V7P1
-!***********************************************************************
-!
-!brief    a number of subroutines dedicated to the serafin format.
-!
-!history YOANN AUDOUIN
-!+       29/10/2011
-!+       V7P1
-!+       Creation of the file
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief A number of subroutines dedicated to the CGNS format.
+      MODULE UTILS_CGNS
 !
       USE DECLARATIONS_SPECIAL
       USE HASH_TABLE
@@ -58,35 +44,14 @@
       CONTAINS
 !***********************************************************************
 
-!***********************************************************************
+!> @brief OPENS A MESH FILE
+!!
+!! @param[in]     FILE_NAME NAME OF THE FILE
+!! @param[out]    FILE_ID   FILE DESCRIPTOR
+!! @param[in]     OPENMODE  ONE OF THE FOLLOWING VALUE 'READ','READWRITE'
+!! @param[out]    IERR      0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE OPEN_MESH_CGNS
-!***********************************************************************
-!
      &(FILE_NAME,FILE_ID,OPENMODE,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    OPENS A MESH FILE
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!history  S.E. BOURBAN (HRW)
-!+        20/06/2016
-!+        V7P2
-!+        Compiler specific directive added because not all compilers
-!+        support OPEN( CONVERT= )
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_NAME      |-->| NAME OF THE FILE
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| OPENMODE       |-->| ONE OF THE FOLLOWING VALUE 'READ','READWRITE'
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -265,29 +230,15 @@
 
         RETURN
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief OPENS A BOUNDARY FILE
+!!
+!! @param[in]     FILE_NAME NAME OF THE BOUNDARY FILE
+!! @param[in]     FILE_ID   FILE DESCRIPTOR OF THE "MESH" FILE
+!! @param[in]     OPENMODE  ONE OF THE FOLLOWING VALUE 'READ','WRITE','READWRITE'
+!! @param[out]    IERR      0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE OPEN_BND_CGNS
-!***********************************************************************
-!
      &(FILE_NAME,FILE_ID,OPENMODE,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    OPENS A BOUNDARY FILE
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_NAME      |-->| NAME OF THE BOUNDARY FILE
-!| FILE_ID        |-->| FILE DESCRIPTOR OF THE "MESH" FILE
-!| OPENMODE       |-->| ONE OF THE FOLLOWING VALUE 'READ','WRITE','READWRITE'
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -363,27 +314,13 @@
 !
 #endif
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief CLOSES A BOUNDARY FILE
+!!
+!! @param[in]     FILE_ID FILE DESCRIPTOR
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE CLOSE_BND_CGNS
-!***********************************************************************
-!
      &(FILE_ID,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!BRIEF    CLOSES A BOUNDARY FILE
-!
-!HISTORY  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -423,27 +360,13 @@
 !
 #endif
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief CLOSES A MESH FILE
+!!
+!! @param[in]     FILE_ID FILE DESCRIPTOR
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE CLOSE_MESH_CGNS
-!***********************************************************************
-!
      &(FILE_ID,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!BRIEF    CLOSES A MESH FILE
-!
-!HISTORY  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -584,28 +507,13 @@
 !
 !     Mesh functions
 !
-!***********************************************************************
+!> @brief Returns the title from a mesh file
+!!
+!! @param[in]     FILE_ID FILE DESCRIPTOR
+!! @param[in,out] TITLE   TITLE OF THE MESH FILE
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_MESH_TITLE_CGNS
-!***********************************************************************
-!
      &(FILE_ID,TITLE,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the title from a mesh file
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| TITLE          |<->| TITLE OF THE MESH FILE
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -636,29 +544,15 @@
 #endif
         RETURN
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief Returns the number of elements of type typ_elem in the mesh file
+!!
+!! @param[in]     FILE_ID FILE DESCRIPTOR
+!! @param[in]     TYP_ELT
+!! @param[in,out] NELEM   THE NUMBER OF ELEMENTS
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_MESH_NELEM_CGNS
-!***********************************************************************
-!
      &(FILE_ID,TYP_ELT,NELEM,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the number of elements of type typ_elem in the mesh file
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| TYP_ELEM       |-->| TYPE OF THE ELEMENT
-!| NELEM          |<->| THE NUMBER OF ELEMENTS
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -687,29 +581,15 @@
 #endif
         RETURN
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief Returns the number of point per element of type typ_elem
+!!
+!! @param[in]     FILE_ID FILE DESCRIPTOR
+!! @param[in]     TYP_ELT
+!! @param[in,out] NDP     THE NUMBER OF POINT PER ELEMENT
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_MESH_NPOIN_PER_ELEMENT_CGNS
-!***********************************************************************
-!
      &(FILE_ID,TYP_ELT,NDP,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the number of point per element of type typ_elem
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| TYP_ELEM       |-->| TYPE OF THE ELEMENT
-!| NDP            |<->| THE NUMBER OF POINT PER ELEMENT
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -738,33 +618,19 @@
 #endif
         RETURN
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief Returns the connectivity table for
+!!        the element of type typ_elem in the mesh
+!!        will do nothing if there are no element of typ_elem in the mesh
+!!
+!! @param[in]     FILE_ID FILE DESCRIPTOR
+!! @param[in]     TYP_ELT
+!! @param[in,out] IKLE    THE CONNECTIVITY TABLE
+!! @param[in]     NELEM   NUMBER OF ELEMENTS
+!! @param[in]     NDP     NUMBER OF POINTS PER ELEMENT
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_MESH_CONNECTIVITY_CGNS
-!***********************************************************************
-!
      &(FILE_ID,TYP_ELT,IKLE,NELEM,NDP,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the connectivity table for
-!+        the element of type typ_elem in the mesh
-!+        will do nothing if there are no element of typ_elem in the mesh
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| TYP_ELEM       |-->| TYPE OF THE ELEMENT
-!| IKLE           |<->| THE CONNECTIVITY TABLE
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NDP            |-->| NUMBER OF POINTS PER ELEMENT
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -827,29 +693,15 @@
 #endif
         RETURN
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief Returns the number of point for the given element type in the mesh file
+!!
+!! @param[in]     FILE_ID FILE DESCRIPTOR
+!! @param[in]     TYP_ELT
+!! @param[in,out] NPOIN   THE NUMBER OF POINTS
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_MESH_NPOIN_CGNS
-!***********************************************************************
-!
      &(FILE_ID,TYP_ELT,NPOIN,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the number of point for the given element type in the mesh file
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| TYP_ELEM       |-->| TYPE OF THE ELEMENT
-!| NPOIN          |<->| THE NUMBER OF POINTS
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -878,28 +730,14 @@
 #endif
         RETURN
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief Returns the number of layers
+!!
+!! @param[in]     FILE_ID FILE DESCRIPTOR
+!! @param[in,out] NPLAN   THE NUMBER OF LAYERS
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_MESH_NPLAN_CGNS
-!***********************************************************************
-!
      &(FILE_ID,NPLAN,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the number of layers
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| NPLAN          |<->| THE NUMBER OF LAYERS
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -927,28 +765,14 @@
 #endif
         RETURN
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief Returns the number of dimensions of the space
+!!
+!! @param[in]     FILE_ID FILE DESCRIPTOR
+!! @param[in,out] NDIM    NUMBER OF DIMENSION
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_MESH_DIMENSION_CGNS
-!***********************************************************************
-!
      &(FILE_ID,NDIM,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the number of dimensions of the space
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| NDIM           |<->| NUMBER OF DIMENSION
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -976,30 +800,16 @@
 #endif
         RETURN
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief Returns the coordinates for the given dimension
+!!
+!! @param[in]     FILE_ID FILE DESCRIPTOR
+!! @param[in]     JDIM    DIMENSION NUMBER
+!! @param[in]     NPOIN   TOTAL NUMBER OF NODES
+!! @param[in,out] COORD   LOCAL TO GLOBAL NUMBERING ARRAY
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_MESH_COORD_CGNS
-!***********************************************************************
-!
      &(FILE_ID,JDIM,NPOIN,COORD,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the coordinates for the given dimension
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| JDIM           |-->| DIMENSION NUMBER
-!| NPOIN          |-->| TOTAL NUMBER OF NODES
-!| COORD          |<->| LOCAL TO GLOBAL NUMBERING ARRAY
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -1048,30 +858,15 @@
 #endif
         RETURN
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief Returns the local to global numbering array
+!!
+!! @param[in]     FILE_ID FILE DESCRIPTOR
+!! @param[in,out] KNOLG   LOCAL TO GLOBAL NUMBERING ARRAY
+!! @param[in]     NPOIN   NUMBER OF NODES
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_MESH_L2G_NUMBERING_CGNS
-!***********************************************************************
-!
      &(FILE_ID,KNOLG,NPOIN,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the local to global numbering array
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| KNOLG          |<->| LOCAL TO GLOBAL NUMBERING ARRAY
-!| NPOIN          |-->| NUMBER OF NODES
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -1126,28 +921,14 @@
 #endif
         RETURN
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief Returns the number of interface point
+!!
+!! @param[in]     FILE_ID FILE DESCRIPTOR
+!! @param[in,out] NPTIR   NUMBER OF INTERFACE POINT
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_MESH_NPTIR_CGNS
-!***********************************************************************
-!
      &(FILE_ID,NPTIR,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the number of interface point
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| NPTIR          |<->| NUMBER OF INTERFACE POINT
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -1178,32 +959,17 @@
 !
 !     Boundary functions
 !
-!***********************************************************************
+!> @brief Returns an array containing
+!!        1 if a point is a boundary point 0 otherwise
+!!
+!! @param[in]     FILE_ID       FILE DESCRIPTOR
+!! @param[in]     TYPE_BND_ELEM
+!! @param[in]     NPOIN         TOTAL NUMBER OF NODES
+!! @param[in,out] IPOBO         AN ARRAY CONTAINING
+!!                              1 IF A POINT IS A BOUNDARY POINT 0 OTHERWISE
+!! @param[out]    IERR          0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_BND_IPOBO_CGNS
-!***********************************************************************
-!
      &(FILE_ID,TYPE_BND_ELEM,NPOIN,IPOBO,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns an array containing
-!+        1 if a point is a boundary point 0 otherwise
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| TYP_BND_ELEM   |-->| TYPE OF THE BOUNDARY ELEMENT
-!| NPOIN          |-->| TOTAL NUMBER OF NODES
-!| IPOBO          |<->| AN ARRAY CONTAINING
-!|                |   | 1 IF A POINT IS A BOUNDARY POINT 0 OTHERWISE
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -1266,33 +1032,17 @@
         RETURN
       END SUBROUTINE
 !
-!***********************************************************************
+!> @brief Returns an array containing
+!!        The association of boundary numbering to mesh numbering
+!!
+!! @param[in]     FILE_ID      FILE DESCRIPTOR
+!! @param[in]     TYP_ELEM_BND
+!! @param[in]     NPTFR        NUMBER OF BOUNDARY POINTS
+!! @param[in,out] NBOR         AN ARRAY CONTAINING THE NUMBERING IN THE MESH
+!!                             OF ALL BOUNDARY POINTS
+!! @param[out]    IERR         0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_BND_NUMBERING_CGNS
-!***********************************************************************
-!
      &(FILE_ID,TYP_ELEM_BND,NPTFR,NBOR,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns an array containing
-!+        The association of boundary numbering to mesh numbering
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| TYP_BND_ELEM   |-->| TYPE OF THE BOUNDARY ELEMENT
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NBOR           |<->| AN ARRAY CONTAINING THE NUMBERING IN THE MESH
-!|                |   | OF ALL BOUNDARY POINTS
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
 !
         INTEGER, INTENT(IN) :: FILE_ID,NPTFR,TYP_ELEM_BND
         INTEGER, INTENT(INOUT) :: NBOR(NPTFR)
@@ -1326,25 +1076,14 @@
 #endif
         RETURN
       END SUBROUTINE
+!
+!> @brief Reads the number of boundary elements
+!!
+!! @param[in]     FILE_ID       FILE DESCRIPTOR
+!! @param[in]     TYPE_BND_ELEM TYPE OF THE BOUNDARY ELEMENTS
+!! @param[in,out] NELEM         NUMBER OF BOUNDARY ELEMENTS
+!! @param[out]    IERR          0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_BND_NELEM_CGNS(FILE_ID,TYPE_BND_ELEM, NELEM,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Reads the number of boundary elements
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| TYPE_BND_ELEM  |-->| TYPE OF THE BOUNDARY ELEMENTS
-!| NELEM          |<->| NUMBER OF BOUNDARY ELEMENTS
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -1379,31 +1118,17 @@
 #endif
         RETURN
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief Reads the connectivity of the boundary elements
+!!
+!! @param[in]     FILE_ID     FILE DESCRIPTOR
+!! @param[in]     TYP_BND_ELT
+!! @param[in]     NELEBD      NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     NDP         NUMBER OF POINTS PER ELEMENT
+!! @param[in,out] IKLE        THE CONNECTIVITY OF THE BOUNDARY ELEMENTS
+!! @param[out]    IERR        0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_BND_CONNECTIVITY_CGNS
-!***********************************************************************
-!
      &(FILE_ID,TYP_BND_ELT,NELEBD,NDP,IKLE,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Reads the connectivity of the boundary elements
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| TYP_BND_ELEM   |-->| TYPE OF THE BOUNDARY ELEMENTS
-!| NELEBD         |-->| NUMBER OF BOUNDARY ELEMENTS
-!| NDP            |-->| NUMBER OF POINTS PER ELEMENT
-!| IKLE           |<->| THE CONNECTIVITY OF THE BOUNDARY ELEMENTS
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -1465,45 +1190,31 @@
 #endif
         RETURN
       END SUBROUTINE
-!***********************************************************************
-      SUBROUTINE GET_BND_VALUE_CGNS
-!***********************************************************************
 !
+!> @brief Returns an array containing the boundary type for each
+!!        boundary point
+!!
+!! @param[in]     FILE_ID      FILE DESCRIPTOR
+!! @param[in]     TYP_BND_ELEM TYPE OF THE BOUNDARY ELEMENTS
+!! @param[in]     NPTFR        NUMBER OF BOUNDARY POINTS
+!! @param[in,out] LIHBOR       TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in,out] LIUBOR       TYPE OF BOUNDARY CONDITIONS ON U
+!! @param[in,out] LIVBOR       TYPE OF BOUNDARY CONDITIONS ON V
+!! @param[in,out] HBOR         PRESCRIBED BOUNDARY CONDITION ON DEPTH
+!! @param[in,out] UBOR         PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
+!! @param[in,out] VBOR         PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
+!! @param[in,out] CHBORD       FRICTION COEFFICIENT AT BOUNDARY
+!! @param[in]     TRAC         IF YES, THERE ARE TRACERS
+!! @param[in,out] LITBOR       PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
+!! @param[in,out] TBOR         PRESCRIBED BOUNDARY CONDITION ON TRACER
+!! @param[in,out] ATBOR        THERMAL EXCHANGE COEFFICIENT
+!! @param[in,out] BTBOR        THERMAL EXCHANGE COEFFICIENT
+!! @param[out]    IERR         0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_BND_VALUE_CGNS
      &(FILE_ID,TYP_BND_ELEM,NPTFR,LIHBOR,LIUBOR,
      & LIVBOR,HBOR,UBOR,VBOR,CHBORD,TRAC,
      & LITBOR,TBOR,ATBOR,BTBOR, IERR)
 !
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns an array containing the boundary type for each
-!+        boundary point
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| TYP_BND_ELEM   |-->| TYPE OF THE BOUNDARY ELEMENTS
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON U
-!| LIVBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON V
-!| HBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON DEPTH
-!| UBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
-!| VBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!| CHBORD         |<--| FRICTION COEFFICIENT AT BOUNDARY
-!| TRAC           |-->| IF YES, THERE ARE TRACERS
-!| LITBOR         |-->| PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
-!| TBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON TRACER
-!| ATBOR,BTBOR    |<--| THERMAL EXCHANGE COEFFICIENTS.
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-        !
         IMPLICIT NONE
         !
         INTEGER, INTENT(IN) :: FILE_ID
@@ -1580,29 +1291,15 @@
 #endif
         RETURN
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief Returns the number of boundary points
+!!
+!! @param[in]     FILE_ID       FILE DESCRIPTOR
+!! @param[in]     TYPE_BND_ELEM TYPE OF THE BOUNDARY ELEMENTS
+!! @param[in,out] NPTFR         NUMBER OF BOUNDARY POINTS
+!! @param[out]    IERR          0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_BND_NPOIN_CGNS
-!***********************************************************************
-!
      &(FILE_ID,TYPE_BND_ELEM,NPTFR,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the number of boundary points
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| TYPE_BND_ELEM  |-->| TYPE OF THE BOUNDARY ELEMENTS
-!| NPTFR          |<->| NUMBER OF BOUNDARY POINTS
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -1638,28 +1335,13 @@
 !
 !     Data functions
 !
-!***********************************************************************
+!> @brief Returns the number of variables in the mesh file
+!!
+!! @param[in]     FILE_ID FILE DESCRIPTOR
+!! @param[in,out] NVAR    NUMBER OF VARIABLE
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_DATA_NVAR_CGNS
-!***********************************************************************
-!
      &(FILE_ID,NVAR,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the number of varaibles in the mesh file
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| NVAR           |<->| NUMBER OF VARIABLE
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -1687,30 +1369,17 @@
 #endif
         RETURN
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief Returns a list of all the name of the variables in the mesh file
+!!        and a list of their units
+!!
+!! @param[in]     FILE_ID   FILE DESCRIPTOR
+!! @param[in]     NVAR
+!! @param[in,out] VAR_LIST
+!! @param[in,out] UNIT_LIST
+!! @param[out]    IERR      0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_DATA_VAR_LIST_CGNS
-!***********************************************************************
-!
      &(FILE_ID,NVAR,VAR_LIST,UNIT_LIST,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns a list of all the name of the variables in the mesh file
-!+        and a list of their units
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| VARLIST        |<->| LIST OF VARIABLE NAME
-!| UNTILIST       |<->| LIST OF VARIABLE UNIT
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -1757,28 +1426,14 @@
 #endif
         RETURN
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief Returns the number of time step in the mesh file
+!!
+!! @param[in]     FILE_ID   FILE DESCRIPTOR
+!! @param[in,out] NTIMESTEP THE NUMBER OF TIME STEPS
+!! @param[out]    IERR      0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_DATA_NTIMESTEP_CGNS
-!***********************************************************************
-!
      &(FILE_ID,NTIMESTEP,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the number of time step in the mesh file
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| NTIMESTEP      |<->| THE NUMBER OF TIME STEPS
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -1806,34 +1461,15 @@
 #endif
         RETURN
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief Returns the time value of a given time step
+!!
+!! @param[in]     FILE_ID FILE DESCRIPTOR
+!! @param[in]     RECORD  NUMBER OF THE TIME STEP
+!! @param[in,out] TIME    TIME IN SECOND OF THE TIME STEP
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_DATA_TIME_CGNS
-!***********************************************************************
-!
      &(FILE_ID,RECORD,TIME,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the time value of a given time step
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!history  R ATA (EDF R&D, LNHE)
-!+        24/05/2016
-!+        V7P2
-!+   The case with no record in the file was not treated.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| RECORD         |-->| NUMBER OF THE TIME STEP
-!| TIME           |<->| TIME IN SECOND OF THE TIME STEP
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -1876,38 +1512,19 @@
 #endif
         RETURN
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief Returns The value for each point of a given variable
+!!        for a given time step
+!!
+!! @param[in]     FILE_ID   FILE DESCRIPTOR
+!! @param[in]     RECORD    TIME STEP TO READ IN THE FILE
+!! @param[in]     VAR_NAME  VARIABLE FOR WHICH WE NEED THE VALUE
+!! @param[in,out] RES_VALUE VALUE FOR EACH POINT AT TIME STEP RECORD
+!!                          FOR THE VARIABLE VAR_NAME
+!! @param[in]     N         SIZE OF RES_VALUE
+!! @param[out]    IERR      0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE GET_DATA_VALUE_CGNS
-!***********************************************************************
-!
      &(FILE_ID,RECORD,VAR_NAME,RES_VALUE,N,IERR)
-!
-!***********************************************************************
-! HERMES   V7P2                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns The value for each point of a given variable
-!+        for a given time step
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+   First version.
-!
-!history  R ATA (EDF R&D, LNHE)
-!+        24/05/2016
-!+        V7P2
-!+   The case with no record in the file was not treated.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| RECORD         |-->| TIME STEP TO READ IN THE FILE
-!| VAR_NAME       |-->| VARIABLE FOR WHICH WE NEED THE VALUE
-!| RES_VALUE      |<->| VALUE FOR EACH POINT AT TIME STEP RECORD
-!|                |   | FOR THE VARIABLE VAR_NAME
-!| N              |-->| SIZE OF RES_VALUE
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
         !
@@ -1951,32 +1568,16 @@
 !
 !     Writing functions
 !
-!***********************************************************************
+!> @brief Writes the Title and the name and units of the variables
+!!
+!! @param[in]     FILE_ID  FILE DESCRIPTOR
+!! @param[in]     TITLE    TITLE OF THE MESH
+!! @param[in]     NVAR     NUMBER OF VARIABLES
+!! @param[in]     VAR_NAME NAME AND UNITS OF THE VARIABLES
+!! @param[out]    IERR     0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE SET_HEADER_CGNS
-!***********************************************************************
-!
      &(FILE_ID,TITLE,NVAR,VAR_NAME,IERR)
 !
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Writes the Title and the name and units of the variables
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| TITLE          |-->| TITLE OF THE MESH
-!| NVAR           |-->| NUMBER OF VARIABLES
-!| VAR_NAME       |-->| NAME AND UNITS OF THE VARIABLES
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-        !
         IMPLICIT NONE
         !
         INTEGER,                          INTENT(IN)  :: FILE_ID
@@ -2017,44 +1618,29 @@
 #endif
 
       END SUBROUTINE
-!***********************************************************************
-      SUBROUTINE SET_MESH_CGNS
-!***********************************************************************
 !
+!> @brief Writes the mesh geometry in the file
+!!
+!! @param[in]     FILE_ID  FILE DESCRIPTOR
+!! @param[in]     MESH_DIM DIMENSION OF THE MESH
+!! @param[in]     TYPELT
+!! @param[in]     NDP      NUMBER OF POINTS PER ELEMENT
+!! @param[in]     NPTFR    NUMBER OF BOUNDARY POINT
+!! @param[in]     NPTIR    NUMBER OF INTERFACE POINT
+!! @param[in]     NELEM    NUMBER OF ELEMENT IN THE MESH
+!! @param[in]     NPOIN    NUMBER OF POINTS IN THE MESH
+!! @param[in]     IKLE     CONNECTIVITY ARRAY FOR THE MAIN ELEMENT
+!! @param[in]     IPOBO    IS A BOUNDARY POINT ? ARRAY
+!! @param[in]     KNOLG    LOCAL TO GLOBAL NUMBERING ARRAY
+!! @param[in]     X        X COORDINATES OF THE MESH POINTS
+!! @param[in]     Y        Y COORDINATES OF THE MESH POINTS
+!! @param[in]     NPLAN    NUMBER OF PLANES
+!! @param[out]    IERR     0 IF NO ERROR DURING THE EXECUTION
+!! @param[in]     Z        Z COORDINATES OF THE MESH POINTS
+      SUBROUTINE SET_MESH_CGNS
      &(FILE_ID,MESH_DIM,TYPELT,NDP,NPTFR,NPTIR,NELEM,NPOIN,
      & IKLE,IPOBO,KNOLG,X,Y,NPLAN,IERR,Z)
 !
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Writes the mesh geometry in the file
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| MESH_DIM       |-->| DIMENSION OF THE MESH
-!| TYPELM         |-->| TYPE OF THE MESH ELEMENTS
-!| NDP            |-->| NUMBER OF POINTS PER ELEMENT
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINT
-!| NPTIR          |-->| NUMBER OF INTERFACE POINT
-!| NELEM          |-->| NUMBER OF ELEMENT IN THE MESH
-!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| IKLE           |-->| CONNECTIVITY ARRAY FOR THE MAIN ELEMENT
-!| IPOBO          |-->| IS A BOUNDARY POINT ? ARRAY
-!| KNOLG          |-->| LOCAL TO GLOBAL NUMBERING ARRAY
-!| X              |-->| X COORDINATES OF THE MESH POINTS
-!| Y              |-->| Y COORDINATES OF THE MESH POINTS
-!| NPLAN          |-->| NUMBER OF PLANES
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!| Z  (OPTIONAL)  |-->| Z COORDINATES OF THE MESH POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-        !
         IMPLICIT NONE
         !
         INTEGER          ,     INTENT(IN) :: FILE_ID,NPLAN
@@ -2253,36 +1839,21 @@
 !
 #endif
       END SUBROUTINE
-!***********************************************************************
-      SUBROUTINE ADD_DATA_CGNS
-!***********************************************************************
 !
+!> @brief Add data information for a given variable and a given time on
+!!        all points of the mesh
+!!
+!! @param[in]     FILE_ID   FILE DESCRIPTOR
+!! @param[in]     VAR_NAME  NAME OF THE VARIABLE
+!! @param[in]     TIME      TIME OF THE DATA
+!! @param[in]     RECORD    TIME STEP OF THE DATA
+!! @param[in]     FIRST_VAR TRUE IF IT IS THE FIRST VARIABLE OF THE DATASET
+!! @param[in]     VAR_VALUE THE VALUE FOR EACH POINT OF THE MESH
+!! @param[in]     N         SIZE OF VAR_VALUE
+!! @param[out]    IERR      0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE ADD_DATA_CGNS
      &(FILE_ID,VAR_NAME,TIME,RECORD,FIRST_VAR,VAR_VALUE,N,IERR)
 !
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Add data information for a given variable and a given time on
-!+        all points of the mesh
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| VAR_NAME       |-->| NAME OF THE VARIABLE
-!| TIME           |-->| TIME OF THE DATA
-!| RECORD         |-->| TIME STEP OF THE DATA
-!| FIRST_VAR      |-->| TRUE IF IT IS THE FIRST VARIABLE OF THE DATASET
-!| VAR_VALUE      |-->| THE VALUE FOR EACH POINT OF THE MESH
-!| N              |-->| SIZE OF VAR_VALUE
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-        !
         IMPLICIT NONE
         !
         INTEGER,          INTENT(IN)  :: FILE_ID,N
@@ -2365,46 +1936,31 @@
 #endif
       END SUBROUTINE
 !
-!***********************************************************************
+!> @brief Writes the boundary information into the mesh file
+!!
+!! @param[in]     FILE_ID      FILE DESCRIPTOR
+!! @param[in]     TYPE_BND_ELT TYPE OF THE BOUNDARY ELEMENTS
+!! @param[in]     NELEBD       NUMBER OF BOUNDARY ELEMENTS
+!! @param[in]     NDP          NUMBER OF POINTS PER BOUNDARY ELEMENT
+!! @param[in]     IKLE         CONNECTIVITY ARRAY FOR THE BOUNDARY ELEMENTS
+!! @param[in]     LIHBOR       TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!! @param[in]     LIUBOR       TYPE OF BOUNDARY CONDITIONS ON U
+!! @param[in]     LIVBOR       TYPE OF BOUNDARY CONDITIONS ON V
+!! @param[in]     HBOR         PRESCRIBED BOUNDARY CONDITION ON DEPTH
+!! @param[in]     UBOR         PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
+!! @param[in]     VBOR         PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
+!! @param[in]     CHBORD       FRICTION COEFFICIENT AT BOUNDARY
+!! @param[in]     LITBOR       PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
+!! @param[in]     TBOR         PRESCRIBED BOUNDARY CONDITION ON TRACER
+!! @param[in]     ATBOR        THERMAL EXCHANGE COEFFICIENT
+!! @param[in]     BTBOR        THERMAL EXCHANGE COEFFICIENT
+!! @param[out]    IERR         0 IF NO ERROR DURING THE EXECUTION
       SUBROUTINE SET_BND_CGNS
-!***********************************************************************
-!
      &(FILE_ID,TYPE_BND_ELT,NELEBD,NDP,IKLE,
      & LIHBOR,LIUBOR,
      & LIVBOR,HBOR,UBOR,VBOR,CHBORD,
      & LITBOR,TBOR,ATBOR,BTBOR,IERR)
 !
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Writes the boundary information into the mesh file
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| TYPE_BND_ELT   |-->| TYPE OF THE BOUNDARY ELEMENTS
-!| NELEBD         |-->| NUMBER OF BOUNDARY ELEMENTS
-!| NDP            |-->| NUMBER OF POINTS PER BOUNDARY ELEMENT
-!| IKLE           |-->| CONNECTIVITY ARRAY FOR THE BOUNDARY ELEMENTS
-!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON U
-!| LIVBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON V
-!| HBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON DEPTH
-!| UBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
-!| VBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!| CHBORD         |<--| FRICTION COEFFICIENT AT BOUNDARY
-!| LITBOR         |-->| PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
-!| TBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON TRACER
-!| ATBOR,BTBOR    |<--| THERMAL EXCHANGE COEFFICIENTS.
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-        !
         IMPLICIT NONE
         !
         INTEGER,          INTENT(IN)  :: FILE_ID
@@ -2458,29 +2014,14 @@
 !
 #endif
       END SUBROUTINE
-!***********************************************************************
-      SUBROUTINE VARNAME2SIDS
-!***********************************************************************
 !
+!> @brief Converts variable name into sids-standard name
+!!
+!! @param[in]     VAR_NAME  Variable name
+!! @param[out]    SIDS_NAME SIDS-standard name
+      SUBROUTINE VARNAME2SIDS
      &(VAR_NAME, SIDS_NAME)
 !
-!***********************************************************************
-! HERMES   V7P3
-!***********************************************************************
-!
-!brief    Converts variable name into sids-standard name
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| VAR_NAME       |-->| Variable name
-!| SIDS_NAME      |<--| SIDS-standard name
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-        !
         IMPLICIT NONE
         !
         CHARACTER(LEN=VAR_SIZE), INTENT(IN) :: VAR_NAME

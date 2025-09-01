@@ -1,61 +1,24 @@
-!                   *****************
-                    SUBROUTINE ASSEX3
-!                   *****************
-!
+!> @brief ASSEMBLES MATRICES EXTRA-DIAGONAL TERMS
+!!        IN THE CASE OF EDGE-BASED STORAGE.
+!!
+!! @param[in,out] XM      ASSEMBLED OFF-DIAGONAL TERMS
+!! @param[in,out] STO     STORAGE REQUIRED IN XM 1: EBE  3: EDGE-BASED
+!! @param[in]     NAME    FORTRAN NAME OF THE MATRIX
+!! @param[in]     IELM1   ELEMENT OF LINES IN THE MATRIX
+!! @param[in]     IELM2   ELEMENT OF ROWS IN THE MATRIX
+!! @param[in]     TYPEXT  TYPE OF OFF-DIAGONAL TERMS
+!! @param[in,out] XMT     OFF-DIAGONAL TERMS OF THE WORK MATRIX
+!! @param[in]     DIM1XMT FIRST DIMENSION OF XMT
+!! @param[in,out] DIM2XMT SECOND DIMENSION OF XMT
+!! @param[in]     STOXMT  STORAGE OF OFF-DIAGONAL TERMS
+!!                        1: XMT(NELMAX,*)  2: XMT(*,NELMAX)
+!! @param[in]     MESH    MESH-STRUCTURE
+!! @param[in]     NELMAX  MAXIMUM NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     ELTSEG  SEGMENTS IN AN ELEMENT
+!! @param[in]     ORISEG  ORIENTATION OF SEGMENTS
+      SUBROUTINE ASSEX3
      &(XM,STO,NAME,IELM1,IELM2,TYPEXT,XMT,DIM1XMT,DIM2XMT,STOXMT,
      & MESH,NELMAX,ELTSEG,ORISEG)
-!
-!***********************************************************************
-! BIEF   V6P3                                   21/08/2010
-!***********************************************************************
-!
-!brief    ASSEMBLES MATRICES EXTRA-DIAGONAL TERMS
-!+                IN THE CASE OF EDGE-BASED STORAGE.
-!
-!history  J-M HERVOUET (LNHE)
-!+        05/02/2010
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        25/08/2011
-!+        V6P2
-!+   Tetrahedron element added
-!
-!history  S. PAVAN (LNHE)
-!+        01/08/2013
-!+        V6P3
-!+   Arguments added to AS3_1111_Q
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIM1XMT        |-->| FIRST DIMENSION OF XMT
-!| DIM2XMT        |-->| SECOND DIMENSION OF XMT
-!| ELTSEG         |-->| SEGMENTS IN AN ELEMENT
-!| IELM1          |-->| ELEMENT OF LINES IN THE MATRIX
-!| IELM2          |-->| ELEMENT OF ROWS IN THE MATRIX
-!| MESH           |-->| MESH-STRUCTURE
-!| NAME           |-->| FORTRAN NAME OF THE MATRIX
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN THE MESH
-!| ORISEG         |-->| ORIENTATION OF SEGMENTS
-!| STO            |-->| STORAGE REQUIRED IN XM 1: EBE  3: EDGE-BASED
-!| STOXMT         |-->| STORAGE OF OFF-DIAGONAL TERMS
-!|                |   | 1: XMT(NELMAX,*)  2: XMT(*,NELMAX)
-!| TYPEXT         |-->| TYPE OF OFF-DIAGONAL TERMS
-!| XM             |<->| ASSEMBLED OFF-DIAGONAL TERMS
-!| XMT            |<->| OFF-DIAGONAL TERMS OF THE WORK MATRIX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_ASSEX3 => ASSEX3
 !

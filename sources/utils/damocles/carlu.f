@@ -1,79 +1,45 @@
-!                   *********************************
-                    CHARACTER(LEN=PATH_LEN) FUNCTION CARLU
-!                   *********************************
-!
+!> @brief DECODES A CHARACTER STRING, FROM COLUMN ICOL+1 OF THE
+!!        CURRENT LINE (MAXIMUM OF LGA CHARACTERS).
+!!
+!! @details
+!! IF THE STRING IS NOT COMPLETE, GOES TO THE NEXT LINE
+!! IF NEED BE.
+!! MOVES THE POINTER ICOL TO THE LAST DECODED CHARACTER
+!! OR TO ICOL=0 IF THE NEXT LINE WAS READ WITH NO REASON.
+!!
+!! @note PORTABILITY : IBM,CRAY,HP,SUN
+!!
+!! @warning
+!! FOLLOWS THE FORTRAN CONVENTION:
+!! - &apos;&apos; IS READ AS &apos; WHEN WITHIN A CHARACTER STRING
+!! - STRINGS WITHOUT &apos; OR &quot; CANNOT CONTAIN SEPARATOR CHARACTERS
+!!
+!! @param[out]    LCAR   LONGUEUR DE LA CHAINE DE CARACTERES
+!! @param[in,out] ICOL   POSITION COURANTE DU POINTEUR DANS LA LIGNE
+!! @param[in,out] LIGNE  LIGNE EN COURS DE DECODAGE
+!! @param[in]     EXTREM SEPARATEUR DE CHAINE = &apos; OU &quot;
+!! @param[in]     MOTCLE TABLEAU DES MOTS CLES ACTIFS
+!! @param[in]     SIZE   TABLEAU DES LONGUEURS DES MOTS CLES
+!! @param[in]     MOTIGN TABLEAU DES MOTS CLES DUS A EDAMOX A IGNORER
+!! @param[in]     LONIGN TABLEAU DES LONGUEURS DES MOTS EDAMOX
+!! @param[in]     NMAXR  TABLEAU DES INDEX MAXIMUM REELS PAR TYPES
+!! @param[in]     NFICDA NUMERO DE CANAL DU FICHIER DES DONNEES
+!! @param[in]     LGVAR  LONGUEUR MAXIMUM DE LA CHAINE A LIRE
+      CHARACTER(LEN=PATH_LEN) FUNCTION CARLU
      &( LCAR   , ICOL  , LIGNE  , EXTREM , MOTCLE , SIZE , MOTIGN ,
      &  LONIGN , NMAXR , NFICDA , LGVAR  )
-!
-!***********************************************************************
-! DAMOCLES   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    DECODES A CHARACTER STRING, FROM COLUMN ICOL+1 OF THE
-!+             CURRENT LINE (MAXIMUM OF LGA CHARACTERS).
-!+             IF THE STRING IS NOT COMPLETE, GOES TO THE NEXT LINE
-!+             IF NEED BE.
-!+             MOVES THE POINTER ICOL TO THE LAST DECODED CHARACTER
-!+             OR TO ICOL=0 IF THE NEXT LINE WAS READ WITH NO REASON.
-!
-!note     PORTABILITY : IBM,CRAY,HP,SUN
-!
-!warning  FOLLOWS THE FORTRAN CONVENTION : '' IS READ AS
-!+            ' WHEN WITHIN A CHARACTER STRING
-!+
-!warning  STRINGS WITHOUT ' OR " CANNOT CONTAIN SEPARATOR
-!+            CHARACTERS
-!
-!history  O. QUIQUEMPOIX (LNH)
-!+        14/12/1993
-!+
-!+
-!
-!history  J.M. HERVOUET (LNH); A. YESSAYAN
-!+        16/08/1994
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J.M. HERVOUET (EDF R&D, LNHE)
-!+        31/12/2013
-!+        V7P0
-!+   Prints of LIGNED limited to maximum size LGVAR.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| EXTREM         |-->| SEPARATEUR DE CHAINE = ' OU "
-!| ICOL           |<->| POSITION COURANTE DU POINTEUR DANS LA LIGNE
-!| LCAR           |<--| LONGUEUR DE LA CHAINE DE CARACTERES
-!| LGVAR          |-->| LONGUEUR MAXIMUM DE LA CHAINE A LIRE
-!| LIGNE          |<->| LIGNE EN COURS DE DECODAGE
-!| LONIGN         |-->| TABLEAU DES LONGUEURS DES MOTS EDAMOX
-!| MOTCLE         |-->| TABLEAU DES MOTS CLES ACTIFS
-!| MOTIGN         |-->| TABLEAU DES MOTS CLES DUS A EDAMOX A IGNORER
-!| NFICDA         |-->| NUMERO DE CANAL DU FICHIER DES DONNEES
-!| NMAXR          |-->| TABLEAU DES INDEX MAXIMUM REELS PAR TYPES
-!| SIZE           |-->| TABLEAU DES LONGUEURS DES MOTS CLES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_DAMOCLES
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER       LCAR,ICOL,NMAXR(4),NFICDA,LGVAR,SIZE(4,*)
-      INTEGER       LONIGN(100)
-      CHARACTER(LEN=*) LIGNE
-      CHARACTER(LEN=1) EXTREM
-      CHARACTER(LEN=72) MOTIGN(100),MOTCLE(4,*)
+      INTEGER, INTENT(OUT) :: LCAR
+      INTEGER, INTENT(INOUT) :: ICOL
+      INTEGER, INTENT(IN) :: NMAXR(4),NFICDA,LGVAR,SIZE(4,*)
+      INTEGER, INTENT(IN) :: LONIGN(100)
+      CHARACTER(LEN=*), INTENT(INOUT) :: LIGNE
+      CHARACTER(LEN=1), INTENT(IN) :: EXTREM
+      CHARACTER(LEN=72), INTENT(IN) :: MOTIGN(100),MOTCLE(4,*)
 !
       INTEGER  NEXT,PRECAR,LONGLU
       EXTERNAL NEXT,PRECAR,LONGLU

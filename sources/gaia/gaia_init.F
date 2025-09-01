@@ -1,56 +1,45 @@
-!                   ********************
-                    SUBROUTINE GAIA_INIT
-!                   ********************
-!
+!> @brief Initialization of gaia (LT=0)
+!!
+!! @param[in]     GRAFCOUNT       Period of graphical outputs
+!! @param[in]     LISTCOUNT       Period of listing outputs
+!! @param[in]     TELNIT          Number of telemac iterations
+!! @param[in]     U_TEL           U velocity from telemac
+!! @param[in]     V_TEL           V velocity from telemac
+!! @param[in]     H_TEL           Water depth from tel h (n+1)
+!! @param[in,out] ZF_TEL          Bottom elevation of the calling telemac
+!! @param[in,out] UETCAR          Square of the friction velocity (coupling with tel 3d)
+!! @param[in]     DELTAR          Relative density = (rho-rho0)/rho0 sent by telemac-3d
+!! @param[in,out] CF_TEL          Quadratic friction coefficient from telemac
+!! @param[in,out] KS_TEL          Bed roughness sent to telemac
+!! @param[in]     CODE            Name of calling programme (telemac2d or 3d)
+!! @param[in]     U3D             3D velocity sent by telemac 3d (u)
+!! @param[in]     V3D             3D velocity sent by telemac 3d (v)
+!! @param[in]     T_TEL           Current time in calling programme
+!! @param[in]     DT_TEL          Time step from telemac
+!! @param[in,out] CHARR_TEL       Logical, bed load or not: sent to telemac-2d
+!! @param[in,out] SUSP_TEL        Logical, suspended load or not: sent to telemac-2d
+!! @param[in]     THETAW_TEL      Mean direction of wave (from tomawac)
+!! @param[in]     HW_TEL          Significant wave height (from tomawac)
+!! @param[in]     TW_TEL          Peak period order 5th (from tomawac)
+!! @param[in]     UW_TEL          Orbital velocity
+!! @param[in]     SURFROL_TEL     Surface roller energy
+!! @param[in]     SURFDIS_TEL     Surface roller energy dissipation
+!! @param[in]     YAGOUT          Logical: if yes graphic output (steered by t2d)
+!! @param[in]     XMVE_TEL        Water density from telemac
+!! @param[in]     GRAV_TEL        Gravity acceleration from telemac
+!! @param[in]     DAT_TEL         Original date of time in calling program
+!! @param[in]     TIM_TEL         Original hour of time in calling program
+!! @param[in]     PROTYP_TEL      Spatial projection type in calling program
+!! @param[in]     LATIT_TEL       Latitude of origin point in calling program
+!! @param[in]     LONGIT_TEL      Longitude of origin point in calling program
+!! @param[in]     KEEP_LONLAT_TEL If YES and PROTYP = 3, results are written
+!!                                in longitude/latitude, not Mercator projection
+      SUBROUTINE GAIA_INIT
      &(GRAFCOUNT,LISTCOUNT,TELNIT,U_TEL,V_TEL,H_TEL,ZF_TEL,UETCAR,
      & DELTAR,CF_TEL,KS_TEL,CODE,U3D,V3D,T_TEL,DT_TEL,CHARR_TEL,
      & SUSP_TEL,THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,SURFROL_TEL,SURFDIS_TEL,
      & YAGOUT,XMVE_TEL,GRAV_TEL,DAT_TEL,TIM_TEL,PROTYP_TEL,LATIT_TEL,
      & LONGIT_TEL,KEEP_LONLAT_TEL)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Initialization of gaia (LT=0)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     GRAFCOUNT Period of graphical outputs
-!>@param[in]     LISTCOUNT Period of listing outputs
-!>@param[in]     TELNIT    Number of telemac iterations
-!>@param[in]     U_TEL     U velocity from telemac
-!>@param[in]     V_TEL     V velocity from telemac
-!>@param[in]     H_TEL     Water depth from tel h (n+1)
-!>@param[in,out] ZF_TEL    Bottom elevation of the calling telemac
-!>@param[in,out] UETCAR    Square of the friction velocity (coupling with tel 3d)
-!>@param[in]     DELTAR    Relative density = (rho-rho0)/rho0 sent by telemac-3d
-!>@param[in,out] CF_TEL    Quadratic friction coefficient from telemac
-!>@param[in,out] KS_TEL    Bed roughness sent to telemac
-!>@param[in]     CODE      Name of calling programme (telemac2d or 3d)
-!>@param[in]     U3D       3D velocity sent by telemac 3d (u)
-!>@param[in]     V3D       3D velocity sent by telemac 3d (v)
-!>@param[in]     T_TEL     Current time in calling programme
-!>@param[in]     DT_TEL    Time step from telemac
-!>@param[in,out] CHARR_TEL Logical, bed load or not: sent to telemac-2d
-!>@param[in,out] SUSP_TEL  Logical, suspended load or not: sent to telemac-2d
-!>@param[in]     THETAW_TEL Mean direction of wave (from tomawac)
-!>@param[in]     HW_TEL    Significant wave height (from tomawac)
-!>@param[in]     TW_TEL    Peak period order 5th (from tomawac)
-!>@param[in]     UW_TEL    Orbital velocity
-!>@param[in]     SURFROL_TEL    Surface roller energy
-!>@param[in]     SURFDIS_TEL    Surface roller energy dissipation
-!>@param[in]     YAGOUT    Logical: if yes graphic output (steered by t2d)
-!>@param[in]     XMVE_TEL  Water density from telemac
-!>@param[in]     GRAV_TEL  Gravity acceleration from telemac
-!>@param[in]     DAT_TEL   Original date of time in calling program
-!>@param[in]     TIM_TEL   Original hour of time in calling program
-!>@param[in]     PROTYP_TEL Spatial projection type in calling program
-!>@param[in]     LATIT_TEL Latitude of origin point in calling program
-!>@param[in]     LONGIT_TEL Longitude of origin point in calling program
-!>@param[in]     KEEP_LONLAT_TEL If YES and PROTYP = 3, results are written
-!                          in longitude/latitude, not Mercator projection
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

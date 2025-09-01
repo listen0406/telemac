@@ -1,7 +1,4 @@
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@brief Function to control telemac3d execution
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
+!> @brief Subroutines to control TELEMAC-3D execution
       MODULE API_RUN_T3D
 !
       USE BIEF !, ONLY : BIEF_OPEN_FILES, BIEF_INIT, INCLUS
@@ -45,17 +42,16 @@
 
       CONTAINS
       ! SET THE LU AND LNG VALUES
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Initialise the instance and set the output
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] U_LU Output stream id
-      !>@param[in] U_LNG Output kanguage 2 english 1 french
-      !>@param[in] U_COMM The mpi communicator (-1 if none)
-      !>@param[in] U_STD_OUTPUT If false listing in file
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                      error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !> @brief Initialise the instance and set the output
+      !!
+      !! @param[in,out] INST         The instance
+      !! @param[in]     U_LU         Output stream id
+      !! @param[in]     U_LNG        Output kanguage 2 english 1 french
+      !! @param[in]     U_COMM       The mpi communicator (-1 if none)
+      !! @param[in]     U_STD_OUTPUT If false listing in file
+      !! @param[out]    IERR         0 if subroutine successful,
+      !!                             error id otherwise
       SUBROUTINE RUN_SET_CONFIG_T3D_D(INST, U_LU, U_LNG, U_COMM,
      &                                U_STD_OUTPUT, IERR)
         TYPE(INSTANCE_T3D),  INTENT(INOUT) :: INST
@@ -74,20 +70,18 @@
 !
 !!!!!!! FUNCTION HANDLING THE EXECUTION OF THE SIMULATION
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Reads the case file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[in] CAS_FILE Path to the case file
-      !>@param[in] DICO_FILE Path to the dictionary file
-      !>@param[in] INIT If true p_init is called
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !>@param[in] WAQ_CAS_FILE Path to the gaia case file
-      !>@param[in] WAQ_DICO_FILE Path to the gaia dictionary file
-      !>@param[in] GAIA_CAS_FILE Path to the gaia case file
-      !>@param[in] GAIA_DICO_FILE Path to the gaia dictionary file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Reads the case file
+      !!
+      !! @param[in,out] INST           The instance
+      !! @param[in]     CAS_FILE       Path to the case file
+      !! @param[in]     DICO_FILE      Path to the dictionary file
+      !! @param[in]     INIT           If true p_init is called
+      !! @param[out]    IERR           0 if subroutine successful,
+      !!                               error id otherwise
+      !! @param[in]     WAQ_CAS_FILE   Path to the gaia case file
+      !! @param[in]     WAQ_DICO_FILE  Path to the gaia dictionary file
+      !! @param[in]     GAIA_CAS_FILE  Path to the gaia case file
+      !! @param[in]     GAIA_DICO_FILE Path to the gaia dictionary file
       SUBROUTINE RUN_READ_CASE_T3D_D(INST,CAS_FILE, DICO_FILE,INIT,IERR,
      &                              WAQ_CAS_FILE,WAQ_DICO_FILE,
      &                              GAIA_CAS_FILE,GAIA_DICO_FILE)
@@ -170,13 +164,11 @@
 !
       END SUBROUTINE RUN_READ_CASE_T3D_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Allocate all of telemac3d variables
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Allocate all of telemac3d variables
+      !!
+      !! @param[in,out] INST The instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_ALLOCATION_T3D_D(INST,IERR)
         TYPE(INSTANCE_T3D), INTENT(INOUT) :: INST
         INTEGER,            INTENT(OUT) :: IERR
@@ -239,13 +231,11 @@
 !
       END SUBROUTINE RUN_ALLOCATION_T3D_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Initialise the telemac3d variables
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Initialise the telemac3d variables
+      !!
+      !! @param[in,out] INST The instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_INIT_T3D_D(INST,IERR)
 !
         TYPE(INSTANCE_T3D), INTENT(INOUT) :: INST
@@ -259,13 +249,11 @@
 !
       END SUBROUTINE RUN_INIT_T3D_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Run a timestep in telemac3d
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Run a timestep in telemac3d
+      !!
+      !! @param[in,out] INST The instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_TIMESTEP_T3D_D(INST,IERR)
 !
         TYPE(INSTANCE_T3D), INTENT(INOUT) :: INST
@@ -277,14 +265,11 @@
         CALL TELEMAC3D(PASS=1,NIT_ORI=NIT_ORI)
       END SUBROUTINE RUN_TIMESTEP_T3D_D
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Finalize a telemac3d run
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
+      !> @brief Finalize a telemac3d run
+      !!
+      !! @param[in,out] INST The instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE RUN_FINALIZE_T3D_D(INST,IERR)
 !
         TYPE(INSTANCE_T3D), INTENT(INOUT) :: INST

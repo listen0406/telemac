@@ -1,64 +1,31 @@
-!                   *****************
-                    SUBROUTINE MATRBL
-!                   *****************
-!
+!> @brief MATRIX VECTOR OPERATIONS.
+!!
+!! @verbatim
+!!   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
+!!   PERFORMED ON VECTORS X,Y AND MATRIX M.
+!!   THE RESULT IS VECTOR X (A NON-ASSEMBLED PART OF WHICH CAN BE IN
+!!   ARRAY W IF LEGO = .FALSE.)
+!!   THESE OPERATIONS ARE DIFFERENTS DEPENDING ON THE DIAGONAL TYPE
+!!   AND THE OFF-DIAGONAL TERMS TYPE.
+!!   IMPLEMENTED OPERATIONS :
+!!      OP = 'X=AY    '  : X = AY
+!!      OP = 'X=X+AY  '  : X = X + AY
+!!      OP = 'X=X-AY  '  : X = X - AY
+!!      OP = 'X=X+CAY '  : X = X + C AY
+!!      OP = 'X=TAY   '  : X = TA Y (TA: TRANSPOSE OF A)
+!!      OP = 'X=X+TAY '  : X = X + TA Y
+!!      OP = 'X=X-TAY '  : X = X - TA Y
+!!      OP = 'X=X+CTAY'  : X = X + C TA Y
+!! @endverbatim
+!!
+!! @param[in]     OP   THE OPERATION TO BE DONE
+!! @param[in,out] X    RESULTING VECTOR OR BLOCK OF VECTORS
+!! @param[in]     A    MATRIX OR BLOCK OF MATRICES
+!! @param[in]     Y    GIVEN VECTOR OR BLOCK OF VECTORS
+!! @param[in]     C    A GIVEN CONSTANT
+!! @param[in,out] MESH MESH STRUCTURE
+      SUBROUTINE MATRBL
      &( OP , X , A , Y , C , MESH )
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    MATRIX VECTOR OPERATIONS.
-!code
-!+   OP IS A STRING OF 8 CHARACTERS, WHICH INDICATES THE OPERATION TO BE
-!+   PERFORMED ON VECTORS X,Y AND MATRIX M.
-!+
-!+   THE RESULT IS VECTOR X (A NON-ASSEMBLED PART OF WHICH CAN BE IN
-!+   ARRAY W IF LEGO = .FALSE.)
-!+
-!+   THESE OPERATIONS ARE DIFFERENTS DEPENDING ON THE DIAGONAL TYPE
-!+   AND THE OFF-DIAGONAL TERMS TYPE.
-!+
-!+   IMPLEMENTED OPERATIONS :
-!+
-!+      OP = 'X=AY    '  : X = AY
-!+      OP = 'X=X+AY  '  : X = X + AY
-!+      OP = 'X=X-AY  '  : X = X - AY
-!+      OP = 'X=X+CAY '  : X = X + C AY
-!+      OP = 'X=TAY   '  : X = TA Y (TA: TRANSPOSE OF A)
-!+      OP = 'X=X+TAY '  : X = X + TA Y
-!+      OP = 'X=X-TAY '  : X = X - TA Y
-!+      OP = 'X=X+CTAY'  : X = X + C TA Y
-!
-!history  J-M HERVOUET (LNH)    ; F LEPEINTRE (LNH)
-!+        24/04/97
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  R.NHEILI (Univerte de Perpignan, DALI)
-!+        24/02/2016
-!+        V7P3
-!+        ADD MODASS=3 FOR THE INTERFACE NODE ASSEMBLY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |-->| MATRIX OR BLOCK OF MATRICES
-!| C              |-->| A GIVEN CONSTANT
-!| MESH           |-->| MESH STRUCTURE
-!| OP             |-->| THE OPERATION TO BE DONE
-!| X              |<--| RESULTING VECTOR OR BLOCK OF VECTORS
-!| Y              |-->| GIVEN VECTOR OR BLOCK OF VECTORS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MATRBL => MATRBL
       USE DECLARATIONS_TELEMAC, ONLY : MODASS

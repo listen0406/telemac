@@ -1,36 +1,25 @@
-!                 ****************************
-                  SUBROUTINE USER_WEI_CONTROLS
-!                 ****************************
-!
+!> @brief User subroutine to control the operation of a weir structure
+!!
+!! @verbatim
+!! WEI%OLAW      = TYPE OF HYDRAULIC LAW
+!! WEI%GEO%WIDTH = OPEN WIDTH
+!! WEI%YS        = CREST ELEVATION
+!! WEI%DLAW      = LAW OF DISCHARGE COEFFICIENT
+!! WEI%ALPHA     = DISCHARGE COEFFICIENT
+!! WEI%YP        = HEIGHT OF THE WEIR CREST
+!! WEI%THETA     = ANGLE OF V-SHAPED WEIR OPENING
+!! WEI%GAMMA     = ANGLE OF TILTATION
+!! WEI%ALAX      = TIME RELAXATION FACTOR
+!! WEI%NLAX      = NUMBER OF RELAXATION STEPS
+!! @endverbatim
+!!
+!! @param[in,out] WEI   STRUCTURAL DEFINITION OF A WEIR
+!! @param[in]     GRAV  GRAVITY
+!! @param[in]     AT    CURRENT TIME IN SECOND SINCE THE START OF TIME
+!! @param[in]     LT    CURRENT TIME ITERATION NUMBER FROM THE START
+!! @param[in]     ENTET
+      SUBROUTINE USER_WEI_CONTROLS
      &( WEI, GRAV,AT,LT,ENTET )
-!
-!**********************************************************************
-! BIEF   V8P4
-!**********************************************************************
-!
-!brief    User subroutine to control the operation of a weir structure
-!+          WEI%OLAW      = TYPE OF HYDRAULIC LAW
-!+          WEI%GEO%WIDTH = OPEN WIDTH
-!+          WEI%YS        = CREST ELEVATION
-!+          WEI%DLAW      = LAW OF DISCHARGE COEFFICIENT
-!+          WEI%ALPHA     = DISCHARGE COEFFICIENT
-!+          WEI%YP        = HEIGHT OF THE WEIR CREST
-!+          WEI%THETA     = ANGLE OF V-SHAPED WEIR OPENING
-!+          WEI%GAMMA     = ANGLE OF TILTATION
-!+          WEI%ALAX      = TIME RELAXATION FACTOR
-!+          WEI%NLAX      = NUMBER OF RELAXATION STEPS
-!
-!history  S.E. BOURBAN (EDF R&D), M.S. TURNBULL (HRW)
-!+        20/06/2023
-!+        V8P4
-!+        Initial implementation.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|   WEI   |<->| STRUCTURAL DEFINITION OF A WEIR
-!|   GRAV  |-->| GRAVITY
-!|   AT    |-->| CURRENT TIME IN SECOND SINCE THE START OF TIME
-!|   LT    |-->| CURRENT TIME ITERATION NUMBER FROM THE START
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE OBS_GEOMETRY, ONLY : OBJ_VARIABLES,S_SMOOTH, T_SMOOTH

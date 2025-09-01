@@ -1,48 +1,21 @@
-!                   *****************
-                    SUBROUTINE SURVOL
-!                   *****************
-!
+!> @brief COMPUTES THE AREA (VOLUME) OF THE ELEMENTS OF A MESH.
+!!
+!! @verbatim
+!!  MEANING OF IELM:
+!!  TYPE OF ELEMENT      NUMBER OF POINTS      CODED IN THIS SUBROUTINE
+!!  11 : TRIANGLE P1            3                       YES
+!!  21 : QUADRILATERAL Q1       4                       YES
+!!  41 : TELEMAC-3D PRISMS      6                       NO
+!! @endverbatim
+!!
+!! @param[in,out] SURFAC AREA OR VOLUME OF ELEMENTS
+!! @param[in]     XEL    ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     YEL    ORDINATES OF POINTS IN THE MESH, PER ELEMENT
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+!! @param[in]     IELM   TYPE OF ELEMENT
+      SUBROUTINE SURVOL
      &(SURFAC, XEL,YEL,NELEM,NELMAX,IELM)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES THE AREA (VOLUME) OF THE ELEMENTS OF A MESH.
-!code
-!+  MEANING OF IELM:
-!+
-!+  TYPE OF ELEMENT      NUMBER OF POINTS      CODED IN THIS SUBROUTINE
-!+
-!+  11 : TRIANGLE P1            3                       YES
-!+  21 : QUADRILATERAL Q1       4                       YES
-!+  41 : TELEMAC-3D PRISMS      6                       NO
-!
-!history  J-M HERVOUET (LNH)    ; F  LEPEINTRE (LNH)
-!+        05/02/91
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| IELM           |-->| TYPE OF ELEMENT
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| SURFAC         |<--| AREA OR VOLUME OF ELEMENTS.
-!| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
-!| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_SURVOL => SURVOL
 !

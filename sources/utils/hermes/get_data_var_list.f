@@ -1,28 +1,14 @@
-!                   ****************************
-                    SUBROUTINE GET_DATA_VAR_LIST
-!                   ****************************
-!
+!> @brief Returns a list of all the name of the variables in the mesh file
+!!        and a list of their units
+!!
+!! @param[in]     FFORMAT  FORMAT OF THE FILE
+!! @param[in]     FID      FILE DESCRIPTOR
+!! @param[in]     NVAR
+!! @param[in,out] VARLIST  LIST OF VARIABLE NAME
+!! @param[in,out] UNITLIST
+!! @param[out]    IERR     0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_DATA_VAR_LIST
      &(FFORMAT,FID,NVAR,VARLIST,UNITLIST,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns a list of all the name of the variables in the mesh file
-!+        and a list of their units
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| VARLIST        |<->| LIST OF VARIABLE NAME
-!| UNTILIST       |<->| LIST OF VARIABLE UNIT
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

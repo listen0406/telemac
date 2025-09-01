@@ -1,55 +1,25 @@
-!                   *********************
-                    SUBROUTINE AS3_1111_Q
-!                   *********************
-!
+!> @brief ASSEMBLES MATRICES EXTRA-DIAGONAL TERMS
+!!        IN THE CASE OF EDGE-BASED STORAGE.
+!!        CASE OF LINEAR-LINEAR ELEMENT
+!!        AND NON SYMMETRICAL MATRIX.
+!!
+!! @param[in,out] XM      ASSEMBLED OFF-DIAGONAL TERMS XA12,23,31
+!! @param[in]     NSEG1   NUMBER OF SEGMENTS (HERE JOINING LINEAR POINTS)
+!! @param[in,out] XMT     ELEMENT BY ELEMENT STORAGE OF MATRIX
+!! @param[in]     DIM1XMT
+!! @param[in,out] DIM2XMT
+!! @param[in]     NELMAX  FIRST DIMENSION OF IKLE AND W
+!! @param[in]     NELEM   NUMBER OF ELEMENTS IN THE MESH
+!! @param[in]     STOXMT
+!! @param[in]     ELTSEG1 FIRST SEGMENT OF A TRIANGLE
+!! @param[in]     ELTSEG2 SECOND SEGMENT OF A TRIANGLE
+!! @param[in]     ELTSEG3 THIRD SEGMENT OF A TRIANGLE
+!! @param[in]     ORISEG1 ORIENTATION OF SEGMENT 1 OF TRIANGLE
+!! @param[in]     ORISEG2 ORIENTATION OF SEGMENT 2 OF TRIANGLE
+!! @param[in]     ORISEG3 ORIENTATION OF SEGMENT 3 OF TRIANGLE
+      SUBROUTINE AS3_1111_Q
      &(XM,NSEG1,XMT,DIM1XMT,DIM2XMT,NELMAX,NELEM,STOXMT,
      & ELTSEG1,ELTSEG2,ELTSEG3,ORISEG1,ORISEG2,ORISEG3)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    ASSEMBLES MATRICES EXTRA-DIAGONAL TERMS
-!+                IN THE CASE OF EDGE-BASED STORAGE.
-!+
-!+            CASE OF LINEAR-LINEAR ELEMENT
-!+                AND NON SYMMETRICAL MATRIX.
-!
-!history  J-M HERVOUET (LNH)
-!+        30/06/99
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  S. PAVAN (LNHE)
-!+        30/06/99
-!+        V6P3
-!+   Two storages of extra-diagonal terms treated.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTSEG1        |-->| FIRST SEGMENT OF A TRIANGLE
-!| ELTSEG2        |-->| SECOND SEGMENT OF A TRIANGLE
-!| ELTSEG3        |-->| THIRD SEGMENT OF A TRIANGLE
-!| NELEM          |-->| NUMBER OF ELEMENTS IN THE MESH
-!| NELMAX         |-->| FIRST DIMENSION OF IKLE AND W.
-!| NSEG1          |-->| NUMBER OF SEGMENTS (HERE JOINING LINEAR POINTS)
-!| ORISEG1        |-->| ORIENTATION OF SEGMENT 1 OF TRIANGLE
-!| ORISEG2        |-->| ORIENTATION OF SEGMENT 2 OF TRIANGLE
-!| ORISEG3        |-->| ORIENTATION OF SEGMENT 3 OF TRIANGLE
-!| XM             |<--| ASSEMBLED OFF-DIAGONAL TERMS XA12,23,31
-!| XMT            |-->| ELEMENT BY ELEMENT STORAGE OF MATRIX
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

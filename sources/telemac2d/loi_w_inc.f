@@ -1,34 +1,15 @@
-!                   ********************
-                    SUBROUTINE LOI_W_INC
-!                   ********************
-!
+!> @brief DISCHARGE LAW FOR AN INCLINATED WEIR.
+!!
+!! @param[in]     YAM   UPSTREAM ELEVATION
+!! @param[in]     YAV   DOWNSTREAM ELEVATION
+!! @param[in]     YS1   ELEVATION OF WEIR (SIDE1)
+!! @param[in]     YS2   ELEVATION OF WEIR (SIDE2)
+!! @param[in]     WIDTH WIDTH OF WEIR
+!! @param[in]     PHI   DISCHARGE COEFFICIENT OF WEIR
+!! @param[in,out] DEB   DISCHARGE OF WEIR
+!! @param[in]     G     GRAVITY
+      SUBROUTINE LOI_W_INC
      &(YAM,YAV,YS1,YS2,WIDTH,PHI,DEB,G)
-!
-!***********************************************************************
-! TELEMAC2D   V8P2                                   13/06/2013
-!***********************************************************************
-!
-!BRIEF    DISCHARGE LAW FOR AN INCLINATED WEIR.
-!
-!HISTORY  C. COULET (ARTELIA)
-!+        13/06/2013
-!+ INSPIRED FROM CARIMA PROGRAM
-!+
-!
-!HISTORY  C. COULET (ARTELIA)
-!+        21/09/2018
-!+ Add a protection if WIDTH = 0
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEB            |<--| DISCHARGE OF WEIR
-!| G              |-->| GRAVITY.
-!| PHI            |-->| DISCHARGE COEFFICIENT OF WEIR.
-!| WIDTH          |-->| WIDTH OF WEIR
-!| YAM            |-->| UPSTREAM ELEVATION
-!| YAV            |-->| DOWNSTREAM ELEVATION
-!| YS1            |-->| ELEVATION OF WEIR (SIDE1)
-!| YS2            |-->| ELEVATION OF WEIR (SIDE2)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

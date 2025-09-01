@@ -1,40 +1,13 @@
-!                   ******************
-                    SUBROUTINE INITSTR
-!                   ******************
-!
+!> @brief ASSIGNS INITIAL VALUES OF STRICKLERS PER ZONE.
+!!
+!! @param[in]     CHESTR FRICTION COEFFICIENTS
+!! @param[in,out] SETSTR SET OF STRICKLERS (ZONES)
+!! @param[in]     PZONE  TABLE OF ZONES
+!! @param[in]     NZONE  NUMBER OF ZONES
+!! @param[in]     NPOIN  NUMBER OF POINTS
+!! @param[in,out] T1     WORK BIEF_OBJ STRUCTURE
+      SUBROUTINE INITSTR
      &(CHESTR,SETSTR,PZONE,NZONE,NPOIN,T1)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    ASSIGNS INITIAL VALUES OF STRICKLERS PER ZONE.
-!
-!history  J-M HERVOUET (LNHE)
-!+        22/10/2001
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CHESTR         |-->| FRICTION COEFFICIENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NZONE          |-->| NUMBER OF ZONES
-!| PZONE          |-->| TABLE OF ZONES
-!| SETSTR         |-->| SET OF STRICKLERS (ZONES)
-!| T1             |<->| WORK BIEF_OBJ STRUCTURE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

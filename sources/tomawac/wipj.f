@@ -1,18 +1,17 @@
-!#######################################################################
-      SUBROUTINE WIPJ (  WIP, FS, NPOIN2, XK, WIPDX, WIPDY,NDIRE,NF)
-!     Calculating the wave induced pressure and gradients
-!     WIP = Wave Induced Pressure      
+!> @brief Calculating the wave induced pressure and gradients
+!!        WIP = Wave Induced Pressure
+!!
+!! @param[in,out] WIP    WAVE INDUCED PRESSURE
+!! @param[in]     FS     VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in,out] WIPDX  DERIVATIVE OF WIP ALONG X
+!! @param[in,out] WIPDY  DERIVATIVE OF WIP ALONG Y
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+      SUBROUTINE WIPJ
+     & (WIP, FS, NPOIN2, XK, WIPDX, WIPDY,NDIRE,NF)
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FS             |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| WIP            |<--| WAVE INDUCED PRESSURE 
-!| WIPDX          |<--| DERIVATIVE OF WIP ALONG X 
-!| WIPDY          |<--| DERIVATIVE OF WIP ALONG Y 
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : ST1,ST3,ST4, MESH, GRAVIT, DFREQ
      &     ,IELM2,T1,T3,T4, DEPTH, DEUPI, LIMSINH

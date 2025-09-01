@@ -1,27 +1,12 @@
-!                   ****************************
-                    SUBROUTINE GET_DATA_TIMESTEP
-!                   ****************************
-!
+!> @brief Returns the time step of a given time value
+!!
+!! @param[in]     FFORMAT FORMAT OF THE FILE
+!! @param[in]     FID     FILE DESCRIPTOR
+!! @param[out]    RECORD  NUMBER OF THE TIME STEP
+!! @param[in]     TIME    TIME IN SECOND OF THE TIME STEP
+!! @param[out]    IERR    0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE GET_DATA_TIMESTEP
      &(FFORMAT,FID,RECORD,TIME,IERR)
-!
-!***********************************************************************
-! HERMES   V7P3
-!***********************************************************************
-!
-!brief    Returns the time step of a given time value
-!
-!history  N.DURAND (HRW)
-!+        September 2017
-!+        V7P3
-!+   First version
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR
-!| RECORD         |-->| NUMBER OF THE TIME STEP
-!| TIME           |<->| TIME IN SECOND OF THE TIME STEP
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES, TMP => GET_DATA_TIMESTEP
       USE DECLARATIONS_SPECIAL

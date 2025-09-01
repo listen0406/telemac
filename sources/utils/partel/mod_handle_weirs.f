@@ -1,29 +1,15 @@
-!     ***********************
       MODULE MOD_HANDLE_WEIRS
-!     ***********************
 !
-!***********************************************************************
-! PARTEL
-!***********************************************************************
-!
-!BRIEF    Treatment of weirs
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
         IMPLICIT NONE
         CONTAINS
-!     ***********************
+!> @brief Treatment of weirs
+!!
+!! @param[in]     NAMESEU Name of weirs file
+!! @param[in]     NPARTS  Number of partitions
+!! @param[in,out] KNOGL   Global to local numbering
+!! @param[in]     NPOIN2  Number of 2d points
       SUBROUTINE HANDLE_WEIRS
-!     ***********************
-!
      &        (NAMESEU, NPARTS, KNOGL, NPOIN2)
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NAMESEU        |<--| Name of weirs file
-!| NPARTS         |<--| Number of partitions
-!| KNOGL          |<->| Global to local numbering
-!| NPOIN2         |<--| Number of 2d points
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_PARTEL

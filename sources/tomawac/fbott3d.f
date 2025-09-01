@@ -1,19 +1,15 @@
-!#######################################################################
-                        SUBROUTINE FBOTT3D
+!> @brief WAVE DISSIPATION DUE TO BOTTOM FRICTION
+!!
+!! @param[in,out] FBX    WAVE DISSIPATION ALONG X
+!! @param[in,out] FBY    WAVE DISSIPATION ALONG Y
+!! @param[in]     FS     VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NF     NUMBER OF FREQUENCIES
+      SUBROUTINE FBOTT3D
      &  (FBX, FBY, FS, NPOIN2, XK, NDIRE, NF)
 !
-!     WAVE DISSIPATION DUE TO BOTTOM FRICTION
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FBX            |<--| WAVE DISSIPATION ALONG X
-!| FBY            |<--| WAVE DISSIPATION ALONG Y 
-!| FS             |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, CFROT1, GRAVIT, COSTET,
      &  DFREQ, FREQ, SINTET, DEPTH, LIMSINH

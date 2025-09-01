@@ -1,51 +1,36 @@
-!                   *****************
-                    SUBROUTINE PREBD9
-!                   *****************
-!
+!> @brief BLOCK-DIAGONAL PRECONDITIONING OF A SYSTEM A X = B.
+!!
+!! @param[in,out] X1     FIRST INITIAL GUESS
+!! @param[in,out] X2     SECOND INITIAL GUESS
+!! @param[in]     X3     THIRD INITIAL GUESS
+!! @param[in,out] A11    ELEMENT (1,1) OT THE MATRIX
+!! @param[in,out] A12    ELEMENT (1,2) OT THE MATRIX
+!! @param[in,out] A13    ELEMENT (1,3) OT THE MATRIX
+!! @param[in,out] A21    ELEMENT (2,1) OT THE MATRIX
+!! @param[in,out] A22    ELEMENT (2,2) OT THE MATRIX
+!! @param[in,out] A23    ELEMENT (2,3) OT THE MATRIX
+!! @param[in,out] A31    ELEMENT (3,1) OT THE MATRIX
+!! @param[in,out] A32    ELEMENT (3,2) OT THE MATRIX
+!! @param[in,out] A33    ELEMENT (3,3) OT THE MATRIX
+!! @param[in]     B1     FIRST RIGHT-HAND SIDE
+!! @param[in,out] B2     SECOND RIGHT-HAND SIDE
+!! @param[in,out] B3     THIRD RIGHT-HAND SIDE
+!! @param[in,out] D11    ELEMENT (1,1) OF THE DIAGONAL MATRIX
+!! @param[in,out] D12    ELEMENT (1,2) OF THE DIAGONAL MATRIX
+!! @param[in,out] D13    ELEMENT (1,3) OF THE DIAGONAL MATRIX
+!! @param[in,out] D21    ELEMENT (2,1) OF THE DIAGONAL MATRIX
+!! @param[in,out] D22    ELEMENT (2,2) OF THE DIAGONAL MATRIX
+!! @param[in,out] D23    ELEMENT (2,3) OF THE DIAGONAL MATRIX
+!! @param[in,out] D31    ELEMENT (3,1) OF THE DIAGONAL MATRIX
+!! @param[in,out] D32    ELEMENT (3,2) OF THE DIAGONAL MATRIX
+!! @param[in,out] D33    ELEMENT (3,3) OF THE DIAGONAL MATRIX
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     PREXSM .TRUE. : PRECONDITIONING X1,X2 AND B1,B2
+!! @param[in]     DIADON .TRUE. : DIAGONALS ARE GIVEN
+      SUBROUTINE PREBD9
      &(X1,X2,X3,A11,A12,A13,A21,A22,A23,A31,A32,A33,
      & B1,B2,B3,D11,D12,D13,D21,D22,D23,D31,D32,D33,
      & MESH,PREXSM,DIADON)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    BLOCK-DIAGONAL PRECONDITIONING OF A SYSTEM A X = B.
-!
-!history  J.M. HERVOUET (LNH)
-!+        23/12/94
-!+        V5P1
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A11            |<->| TERM (1,1) OF MATRIX
-!| ...            |<->| ...
-!| A33            |<->| TERM (3,3) OF MATRIX
-!| B1             |<->| FIRST RIGHT-HAND SIDE
-!| B2             |<->| SECOND RIGHT-HAND SIDE
-!| B3             |<->| THIRD RIGHT-HAND SIDE
-!| D11            |<--| DIAGONAL MATRIX
-!| ...            |<--| ...
-!| D33            |<--| DIAGONAL MATRIX
-!| DIADON         |-->| .TRUE. : DIAGONALS ARE GIVEN
-!| MESH           |-->| MESH STRUCTURE
-!| PREXSM         |-->| .TRUE. : PRECONDITIONING X1,X2 AND B1,B2
-!| X1             |<->| FIRST INITIAL GUESS
-!| X2             |-->| SECOND INITIAL GUESS
-!| X3             |-->| THIRD INITIAL GUESS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_PREBD9 => PREBD9
 !

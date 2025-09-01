@@ -1,28 +1,13 @@
-!                   *********************
-                    SUBROUTINE GRAD_ZCONV
-!                   *********************
-!
+!> @brief COMPUTES THE GRADIENT OF A PIECE-WISE LINEAR FUNCTION IN 2D
+!!
+!! @param[in,out] GRAZCO TWO COMPONENTS OF THE GRADIENT
+!! @param[in]     ZCONV  THE PIECE-WISE LINEAr FUNCTION
+!! @param[in]     XEL    ABSCISSAE OF POINTS, PER ELEMENT
+!! @param[in]     YEL    ORDINATES OF POINTS, PER ELEMENT
+!! @param[in]     NELEM  NUMBER OF ELEMENTS
+!! @param[in]     NELMAX MAXIMUM NUMBER OF ELEMENTS
+      SUBROUTINE GRAD_ZCONV
      &(GRAZCO,ZCONV,XEL,YEL,NELEM,NELMAX)
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   07/09/2011
-!***********************************************************************
-!
-!brief    COMPUTES THE GRADIENT OF A PIECE-WISE LINEAR FUNCTION IN 2D
-!
-!history  J-M HERVOUET (LNHE)
-!+        07/09/2011
-!+        V6P2
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| GRAZCO         |<--| TWO COMPONENTS OF THE GRADIENT
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| XEL            |-->| ABSCISSAE OF POINTS, PER ELEMENT
-!| YEL            |-->| ORDINATES OF POINTS, PER ELEMENT
-!| ZCONV          |-->| THE PIECE-WISE LINEAr FUNCTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

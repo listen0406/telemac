@@ -1,59 +1,32 @@
-!                   *****************
-                    SUBROUTINE DIRICH
-!                   *****************
-!
+!> @brief TAKES INTO ACCOUNT POINTS OF TYPE DIRICHLET IN A SYSTEM
+!!        OF LINEAR EQUATIONS WITH SYMMETRICAL MATRIX.
+!!
+!! @note IN THE EQUATIONS FOR POINTS NOT OF TYPE DIRICHLET,
+!!       DIRICHLET VALUES ARE REMOVED.
+!!
+!!       IN THE EQUATIONS FOR POINTS OF TYPE DIRICHLET,
+!!       DEFINES AN EQUATION FIXING THE IMPOSED VALUE.
+!!
+!! @warning FOR SYSTEMS OF MATRICES BLOCKS :
+!!          THE EXTRA-DIAGONAL MATRICES MUST BE NONSYMMETRICAL
+!!          BECAUSE TAKING INTO ACCOUNT THE DIRICHLET POINTS
+!!          MAKES THEM NONSYMMETRICAL
+!!
+!! @param[in,out] F      VARIABLE THAT WILL BE GIVEN ITS DIRICHLET VALUE
+!! @param[in,out] S      MATRIX OF THE LINEAR SYSTEM
+!! @param[in,out] SM     RIGHT HAND SIDE
+!! @param[in]     FBOR   DIRICHLET BOUNDARY CONDITIONS
+!! @param[in]     LIMDIR TYPES OF BOUNDARY CONDITIONS
+!!                       IF LIMDIR(K) = KDIR LE KTH BOUNDARY POINT
+!!                       IS OF DIRICHLET TYPE.
+!! @param[in,out] WORK   BLOCK OF WORK ARRAYS
+!! @param[in,out] MESH   MESH STRUCTURE
+!! @param[in]     KDIR   CONVENTION FOR DIRICHLET BOUNDARY CONDITIONS
+!! @param[in]     MSK    IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKPT MASKING PER POINT
+!!                       =1. : NORMAL   =0. : MASKED
+      SUBROUTINE DIRICH
      &(F, S, SM , FBOR,LIMDIR,WORK,MESH,KDIR,MSK,MASKPT)
-!
-!***********************************************************************
-! BIEF   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    TAKES INTO ACCOUNT POINTS OF TYPE DIRICHLET IN A SYSTEM
-!+                OF LINEAR EQUATIONS WITH SYMMETRICAL MATRIX.
-!+
-!+            IN THE EQUATIONS FOR POINTS NOT OF TYPE DIRICHLET :
-!+                DIRICHLET VALUES ARE REMOVED.
-!+
-!+            IN THE EQUATIONS FOR POINTS OF TYPE DIRICHLET :
-!+                DEFINES AN EQUATION FIXING THE IMPOSED VALUE.
-!
-!warning  FOR SYSTEMS OF MATRICES BLOCKS :
-!+            THE EXTRA-DIAGONAL MATRICES MUST BE NONSYMMETRICAL
-!+            BECAUSE TAKING INTO ACCOUNT THE DIRICHLET POINTS
-!+            MAKES THEM NONSYMMETRICAL
-!
-!history  J-M HERVOUET (LNHE)
-!+        11/07/2008
-!+        V5P9
-!+   LIMPRO DIMENSION MODIFIED FOR QUADRATIC ELEMENTS
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| VARIABLE THAT WILL BE GIVEN ITS DIRICHLET VALUE
-!| FBOR           |-->| DIRICHLET BOUNDARY CONDITIONS
-!| KDIR           |-->| CONVENTION FOR DIRICHLET BOUNDARY CONDITIONS
-!| LIMDIR         |-->| TYPES OF BOUNDARY CONDITIONS
-!|                |   | IF LIMDIR(K) = KDIR LE KTH BOUNDARY POINT
-!|                |   | IS OF DIRICHLET TYPE.
-!| MASKPT         |-->| MASKING PER POINT.
-!|                |   | =1. : NORMAL   =0. : MASKED
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| S              |<->| MATRIX OF THE LINEAR SYSTEM
-!| SM             |-->| RIGHT HAND SIDE
-!| WORK           |-->| BLOCK OF WORK ARRAYS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_DIRICH => DIRICH
 !

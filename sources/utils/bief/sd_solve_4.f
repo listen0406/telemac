@@ -1,57 +1,32 @@
-!                   *********************
-                    SUBROUTINE SD_SOLVE_4
-!                   *********************
-!
+!> @brief DIRECT RESOLUTION OF A SYSTEM 2 X 2 WITH
+!!        MINIMUM DEGREE PERMUTATION AND LDLT DECOMPOSITION.
+!!        FROM SEGMENT STORAGE TO COMPACT STORAGE (MORSE).
+!!
+!! @note IMPORTANT: INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
+!!
+!! @param[in]     NPOIN   NUMBER OF POINTS
+!! @param[in]     NSEGB   NUMBER OF SEGMENTS
+!! @param[in]     GLOSEGB GLOBAL NUMBER OF SEGMENT OF A SUB-MATRIX
+!! @param[in]     DAB1
+!! @param[in]     DAB2
+!! @param[in]     DAB3
+!! @param[in]     DAB4
+!! @param[in]     XAB1    OFF-DIAGONAL TERMS OF SUBMATRIX 1
+!! @param[in]     XAB2    OFF-DIAGONAL TERMS OF SUBMATRIX 2
+!! @param[in]     XAB3    OFF-DIAGONAL TERMS OF SUBMATRIX 3
+!! @param[in]     XAB4    OFF-DIAGONAL TERMS OF SUBMATRIX 4
+!! @param[in,out] XX1     SOLUTION OF THE FIRST SUB-SYSTEM
+!! @param[in,out] XX2     SOLUTION OF THE SECOND SUB-SYSTEM
+!! @param[in]     CVB1    SECOND MEMBER OF THE FIRST SUB-SYSTEM
+!! @param[in]     CVB2    SECOND MEMBER OF THE SECOND SUB-SYSTEM
+!! @param[in]     INFOGR  IF, YES INFORMATIONS ON LISTING
+!! @param[in]     TYPEXT1 TYPE OF MATRIX STORAGE : BLOCK 1
+!! @param[in]     TYPEXT2 TYPE OF MATRIX STORAGE : BLOCK 2
+!! @param[in]     TYPEXT3 TYPE OF MATRIX STORAGE : BLOCK 3
+!! @param[in]     TYPEXT4 TYPE OF MATRIX STORAGE : BLOCK 4
+      SUBROUTINE SD_SOLVE_4
      &(NPOIN,NSEGB,GLOSEGB,DAB1,DAB2,DAB3,DAB4,XAB1,XAB2,XAB3,XAB4,
      & XX1,XX2,CVB1,CVB2,INFOGR,TYPEXT1,TYPEXT2,TYPEXT3,TYPEXT4)
-!
-!***********************************************************************
-! BIEF   V6P2                                   08/2012
-!***********************************************************************
-!
-!brief    DIRECT RESOLUTION OF A SYSTEM 2 X 2 WITH
-!+                MINIMUM DEGREE PERMUTATION AND LDLT DECOMPOSITION.
-!+
-!+            FROM SEGMENT STORAGE TO COMPACT STORAGE (MORSE).
-!
-!note     IMPORTANT: INSPIRED FROM PACKAGE CMLIB3 - YALE UNIVERSITE-YSMP
-!
-!history  E. RAZAFINDRAKOTO (LNH)
-!+        20/11/06
-!+        V5P9
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J.PARISI (HRW)
-!+        09/08/2012
-!+        V6P2
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CVB1,CVB2      |-->| SECOND MEMBERS OF THE 2 SUB-SYSTEMS
-!| DABX           |-->| DIAGONAL TERMS OF SUB-MATRIX X
-!| GLOSEGB        |-->| GLOBAL NUMBER OF SEGMENT OF A SUB-MATRIX
-!| INFOGR         |-->| IF, YES INFORMATIONS ON LISTING
-!| NPOIN          |-->| NOMBRE D'INCONNUES
-!| NSEGB          |-->| NOMBRE DE SEGMENTS
-!| TYPEXT1        |-->| TYPE OF MATRIX STORAGE : BLOCK 1
-!| TYPEXT2        |-->| TYPE OF MATRIX STORAGE : BLOCK 2
-!| TYPEXT3        |-->| TYPE OF MATRIX STORAGE : BLOCK 3
-!| TYPEXT4        |-->| TYPE OF MATRIX STORAGE : BLOCK 4
-!| XABX           |-->| OFF-DIAGONAL TERMS OF SUB-MATRIX X
-!| XX1,XX2        |<--| SOLUTIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_SD_SOLVE_4 => SD_SOLVE_4
       USE DECLARATIONS_TELEMAC, ONLY : GLOSEG4_SS4,DA_SS4,XA_SS4,

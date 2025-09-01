@@ -1,20 +1,15 @@
-!                   **********************
-                    SUBROUTINE READ_POLY(WACZON,NPOLY,NPOIN,XPOIN,YPOIN)
-!                   **********************
-!***********************************************************************
-! TOMAWAC   V8P4
-!***********************************************************************
-!     READ A LIST OF POLYGONES IN AN ASCII FILE (I2S FORMAT) to define
-!     zones
-!     The area is the whole domain if no file is given.
-!***********************************************************************
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| WACZON         |-->| BIEF_FIEL CONTAINING THE POLYGON
-!| NPOLY          |<--| NUMBER OF POLYGONS TO READ        
-!| NPOIN          |<--| NUMBER OF POINTS IN THE POLYGONS
-!| XPOIN          |<--| ABSCISSAE OF POINTS OF THE POLYGONS
-!| YPOIN          |<--| ORDINATE OF POINTS OF THE POLYGONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!> @brief Read a list of polygons in an ASCII file (I2S format) to define
+!!        zones
+!!
+!! @note The area is the whole domain if no file is given.
+!!
+!! @param[in]     WACZON BIEF_FIEL CONTAINING THE POLYGON
+!! @param[in,out] NPOLY  NUMBER OF POLYGONS TO READ
+!! @param[out]    NPOIN  NUMBER OF POINTS IN THE POLYGONS
+!! @param[in,out] XPOIN  ABSCISSAE OF POINTS OF THE POLYGONS
+!! @param[in,out] YPOIN  ORDINATE OF POINTS OF THE POLYGONS
+      SUBROUTINE READ_POLY(WACZON,NPOLY,NPOIN,XPOIN,YPOIN)
+!
       USE BIEF_DEF, ONLY : BIEF_FILE
       USE DECLARATIONS_TOMAWAC, ONLY: NPOIN2, X, Y
       IMPLICIT NONE
@@ -23,8 +18,7 @@
       INTEGER, ALLOCATABLE, INTENT(OUT),DIMENSION(:) :: NPOIN
       DOUBLE PRECISION, ALLOCATABLE, INTENT(INOUT):: XPOIN(:,:),
      & YPOIN(:,:)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
+!
       INTEGER I,J,NMAX,FILEID
       DOUBLE PRECISION XMIN,YMIN,XMAX,YMAX
       DOUBLE PRECISION, PARAMETER :: EPSIL=1.D-8

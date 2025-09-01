@@ -1,45 +1,31 @@
-!                   *******************
-                    SUBROUTINE SET_MESH
-!                   *******************
-!
+!> @brief Writes the mesh geometry in the file
+!!
+!! @param[in]     FFORMAT  FORMAT OF THE FILE
+!! @param[in]     FILE_ID  FILE DESCRIPTOR
+!! @param[in]     MESH_DIM DIMENSION OF THE MESH
+!! @param[in]     TYPELM   TYPE OF THE MESH ELEMENTS
+!! @param[in]     NDP      NUMBER OF POINTS PER ELEMENT
+!! @param[in]     NPTFR    NUMBER OF BOUNDARY POINT
+!! @param[in]     NPTIR    NUMBER OF INTERFACE POINT
+!! @param[in]     NELEM    NUMBER OF ELEMENT IN THE MESH
+!! @param[in]     NPOIN    NUMBER OF POINTS IN THE MESH
+!! @param[in,out] IKLE     CONNECTIVITY ARRAY FOR THE MAIN ELEMENT
+!! @param[in]     IPOBO    IS A BOUNDARY POINT ? ARRAY
+!! @param[in]     KNOLG    LOCAL TO GLOBAL NUMBERING ARRAY
+!! @param[in]     X        X COORDINATES OF THE MESH POINTS
+!! @param[in]     Y        Y COORDINATES OF THE MESH POINTS
+!! @param[in]     NPLAN    NUMBER OF PLANES
+!! @param[in]     DATE     DATE OF THE CREATION OF THE MESH
+!! @param[in]     TIME     TIME OF THE CREATION OF THE MESH
+!! @param[in]     X_ORIG   Off set of the X coordinates
+!! @param[in]     Y_ORIG   Off set of the Y coordinates
+!! @param[out]    IERR     0 IF NO ERROR DURING THE EXECUTION
+!! @param[in]     Z        Z COORDINATES OF THE MESH POINTS
+!! @param[in]     IN_PLACE
+      SUBROUTINE SET_MESH
      &(FFORMAT,FILE_ID,MESH_DIM,TYPELM,NDP,NPTFR,
      & NPTIR,NELEM,NPOIN,IKLE,IPOBO,
      & KNOLG,X,Y,NPLAN,DATE,TIME,X_ORIG,Y_ORIG,IERR,Z,IN_PLACE)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Writes the mesh geometry in the file
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FILE_ID        |-->| FILE DESCRIPTOR
-!| MESH_DIM       |-->| DIMENSION OF THE MESH
-!| TYPELM         |-->| TYPE OF THE MESH ELEMENTS
-!| NDP            |-->| NUMBER OF POINTS PER ELEMENT
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINT
-!| NPTIR          |-->| NUMBER OF INTERFACE POINT
-!| NELEM          |-->| NUMBER OF ELEMENT IN THE MESH
-!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| IKLE           |<->| CONNECTIVITY ARRAY FOR THE MAIN ELEMENT
-!| IPOBO          |-->| IS A BOUNDARY POINT ? ARRAY
-!| KNOLG          |-->| LOCAL TO GLOBAL NUMBERING ARRAY
-!| X              |-->| X COORDINATES OF THE MESH POINTS
-!| Y              |-->| Y COORDINATES OF THE MESH POINTS
-!| NPLAN          |-->| NUMBER OF PLANES
-!| DATE           |-->| DATE OF THE CREATION OF THE MESH
-!| TIME           |-->| TIME OF THE CREATION OF THE MESH
-!| X_ORIG         |-->| Off set of the X coordinates
-!| Y_ORIG         |-->| Off set of the Y coordinates
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!| Z  (OPTIONAL)  |-->| Z COORDINATES OF THE MESH POINTS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

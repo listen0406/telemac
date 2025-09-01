@@ -1,27 +1,17 @@
-!                   ******************
-                    SUBROUTINE RIDE_VR
-!                   ******************
-!
+!> @brief Computes the dimensions of equilibrium ripples.
+!!        VAN RIJN (2007) (CURRENT ONLY).
+!!
+!! @param[in,out] KSR    Bed skin roughness
+!! @param[in,out] KS     Total roughness
+!! @param[in]     UNORM  Norm of the mean flow velocity
+!! @param[in]     HN     Water depth
+!! @param[in]     GRAV   Acceleration of gravity
+!! @param[in]     XMVE   Fluid density
+!! @param[in]     XMVS   Sediment density
+!! @param[in]     NPOIN  Number of points
+!! @param[in]     ACLADM Mean diameter of active layer
+      SUBROUTINE RIDE_VR
      & (KSR,KS,UNORM,HN,GRAV,XMVE,XMVS,NPOIN,ACLADM)
-!
-!***********************************************************************
-! GAIA
-!***********************************************************************
-!
-!>@brief Computes the dimensions of equilibrium ripples.
-!!       VAN RIJN (2007) (CURRENT ONLY).
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     ACLADM Mean diameter of active layer
-!>@param[in]     GRAV   Acceleration of gravity
-!>@param[in]     HN     Water depth
-!>@param[in,out] KS     Total roughness
-!>@param[in,out] KSR    Bed skin roughness
-!>@param[in]     NPOIN  Number of points
-!>@param[in]     UNORM  Norm of the mean flow velocity
-!>@param[in]     XMVE   Fluid density
-!>@param[in]     XMVS   Sediment density
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !

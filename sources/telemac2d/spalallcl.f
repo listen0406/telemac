@@ -1,39 +1,23 @@
-!                   ********************
-                    SUBROUTINE SPALALLCL
-!                   ********************
+!> @brief BOUNDARY CONDITIONS FOR SPALART-ALLMARAS MODEL.
+!!
+!! @warning To be improved: here we consider no friction on the walls
+!!          while the friction has non negligeable effects on the
+!!          production and destruction terms
+!!
+!! @param[in,out] NUBOR  SPALART ALLAMRAS VISCOSITY ON BOUNDARIES
+!! @param[in]     LIMSA  BOUNDARY CONDITIONS ON VISCSA
+!! @param[in]     LIUBOR TYPE OF BOUNDARY CONDITIONS ON VELOCITY
+!! @param[in]     NPTFR  NUMBER OF BOUNDARY POINTS
+!! @param[in]     NUMIN
+!! @param[in]     KDIR
+!! @param[in]     KENT   CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!! @param[in]     KENTU  CONVENTION FOR LIQUID INPUT WITH FREE OUTPUT
+!! @param[in]     KADH   CONVENTION FOR NO SLIP BOUNDARY CONDITION
+!! @param[in]     KLOG   CONVENTION FOR SOLID BOUNDARY
+      SUBROUTINE SPALALLCL
      &(NUBOR, LIMSA, LIUBOR, NPTFR,NUMIN,
      &  KDIR, KENT, KENTU, KADH, KLOG)
 !
-!***********************************************************************
-! TELEMAC2D   V7P0                                  31/08/2015
-!***********************************************************************
-!
-!brief    BOUNDARY CONDITIONS FOR SPALART-ALLMARAS MODEL.
-!
-!history  A BOURGOIN (LNHE)
-!+        31/08/2015
-!+        V7p0
-!+
-! warning: to be improved: here we consider no friction on the walls
-!          while the friction has non negligeable effects on the
-!          production and destruction terms
-!
-!history  A BOURGOIN
-!+        26/07/2017
-!+        V7P2
-!+        first improvements: consider bottom friction effects
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| KADH           |-->| CONVENTION FOR NO SLIP BOUNDARY CONDITION
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
-!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH FREE OUTPUT
-!| LIMSA          |-->| BOUNDARY CONDITIONS ON VISCSA
-!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NUBOR          |<--| SPALART ALLAMRAS VISCOSITY ON BOUNDARIES
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TELEMAC2D, EX_SPALALLCL => SPALALLCL

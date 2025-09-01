@@ -1,73 +1,39 @@
-!                   *****************
-                    SUBROUTINE WRIHYD
-!                   *****************
-!
+!> @brief WRITES OUT THE HYDRODYNAMIC FILE FOR DELWAQ (.HYD).
+!!
+!! @param[in]     TITRE    TITLE OF STUDY
+!! @param[in]     ITSTRT   START TIME
+!! @param[in]     ITSTOP   STOP TIME
+!! @param[in]     NPOIN2   NUMBER OF 2D POINTS IN THE MESH
+!! @param[in]     MBND     SEQUENTIAL COUNTER OPEN BOUNDARIES
+!! @param[in]     NSEG     NUMBER OF 2D SEGMENTS IN THE MESH
+!! @param[in]     NOLAY    NUMBER OF PLANES
+!! @param[in]     NOMGEO   RESULT FILE OF THE SIMULATION
+!! @param[in]     NOMLIM   BOUNDARY FILE OF THE SIMULATION
+!! @param[in]     F        ARRAY TO STORE FRACTION OF DEPTH PER LAYER
+!! @param[in]     NSTEPA   NUMBER OF TIME-STEPS FOR TIME AGGREGATION
+!! @param[in]     NOMSOU   VOLUME FILE
+!! @param[in]     NOMMAB   AREA FILE
+!! @param[in]     NOMCOU   FLUX FILE
+!! @param[in]     NOMINI   HORIZONTAL SURFACE FILE
+!! @param[in]     NOMVEB   NODE EXCHANGE FILE
+!! @param[in]     NOMMAF   NODE DISTANCE FILE
+!! @param[in]     NOMSAL   SALINITY FOR DELWAQ FILE
+!! @param[in]     NOMTEM   TEMPERATURE FOR DELWAQ FILE
+!! @param[in]     NOMVEL   VELOCITY FILE
+!! @param[in]     NOMVIS   DIFFUSION FILE
+!! @param[in]     NHYD     DELWAQ STEERING FILE CANAL
+!! @param[in]     SALI_DEL IF YES, THERE IS SALINITY
+!! @param[in]     TEMP_DEL IF YES, THERE IS TEMPERATURE
+!! @param[in]     VELO_DEL IF YES, WRITES VELOCITY FILE FOR DELWAQ
+!! @param[in]     DIFF_DEL IF YES, WRITES DIFFUSION FILE FOR DELWAQ
+!! @param[in]     MARDAT   DATE (YEAR, MONTH,DAY)
+!! @param[in]     MARTIM   TIME (HOUR, MINUTE,SECOND)
+      SUBROUTINE WRIHYD
      &(TITRE , ITSTRT , ITSTOP , NPOIN2 , MBND   ,
      & NSEG  , NOLAY  , NOMGEO , NOMLIM ,
      & F     , NSTEPA , NOMSOU , NOMMAB , NOMCOU ,
      & NOMINI, NOMVEB , NOMMAF , NOMSAL , NOMTEM , NOMVEL , NOMVIS ,
      & NHYD  , SALI_DEL,TEMP_DEL,VELO_DEL,DIFF_DEL,MARDAT,MARTIM)
-!
-!***********************************************************************
-! TELEMAC2D   V6P2                                   21/08/2010
-!***********************************************************************
-!
-!brief    WRITES OUT THE HYDRODYNAMIC FILE FOR DELWAQ (.HYD).
-!
-!history  CHARLES MOULINEC
-!+        20/03/2007
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  C.-T. PHAM (LNHE), Y. AUDOUIN (LNHE)
-!+        12/03/2013
-!+        V6P2
-!+   Correction of bugs when LEN_TRIM(FILENAME) = 0 + cosmetics
-!+   Definition of the size of strings. In particular, TITRE has
-!+   a length lower or equal 72 => useless tests have been deleted
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIFF_DEL       |-->| IF YES, WRITES DIFFUSION FILE FOR DELWAQ
-!| F              |-->| ARRAY TO STORE FRACTION OF DEPTH PER LAYER
-!| ITSTOP         |-->| STOP TIME
-!| ITSTRT         |-->| START TIME
-!| MARDAT         |-->| DATE (YEAR, MONTH,DAY)
-!| MARTIM         |-->| TIME (HOUR, MINUTE,SECOND)
-!| MBND           |-->| SEQUENTIAL COUNTER OPEN BOUNDARIES
-!| NHYD           |-->| DELWAQ STEERING FILE CANAL
-!| NOLAY          |-->| NUMBER OF PLANES
-!| NOMCOU         |-->| FLUX FILE
-!| NOMGEO         |-->| RESULT FILE OF THE SIMULATION
-!| NOMINI         |-->| HORIZONTAL SURFACE FILE
-!| NOMLIM         |-->| BOUNDARY FILE OF THE SIMULATION
-!| NOMMAB         |-->| AREA FILE
-!| NOMMAF         |-->| NODE DISTANCE FILE
-!| NOMSAL         |-->| SALINITY FOR DELWAQ FILE
-!| NOMSOU         |-->| VOLUME FILE
-!| NOMTEM         |-->| TEMPERATURE FOR DELWAQ FILE
-!| NOMVEB         |-->| NODE EXCHANGE FILE
-!| NOMVEL         |-->| VELOCITY FILE
-!| NOMVIS         |-->| DIFFUSION FILE
-!| NPOIN2         |-->| NUMBER OF 2D POINTS IN THE MESH
-!| NSEG           |-->| NUMBER OF 2D SEGMENTS IN THE MESH
-!| NSTEPA         |-->| NUMBER OF TIME-STEPS FOR TIME AGGREGATION
-!| SALI_DEL       |-->| IF YES, THERE IS SALINITY
-!| TEMP_DEL       |-->| IF YES, THERE IS TEMPERATURE
-!| TITRE          |-->| TITLE OF STUDY
-!| VELO_DEL       |-->| IF YES, WRITES VELOCITY FILE FOR DELWAQ
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

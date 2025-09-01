@@ -1,36 +1,23 @@
-!                       ***********************
-                        SUBROUTINE FLUX_TCHAMEN
-!                       ***********************
-!
+!> @brief COMPUTES TCHAMEN FLUX AT THE INERNAL INTERFACES
+!!
+!! @par Reference
+!! "MODELING OF WETTING-DRYING TRANSITIONS IN FREE SURFACE FLOWS
+!!  OVER COMPLEX TOPOGRAPHIES" CMAME 199(2010) PP 2281-2304
+!!
+!! @param[in]     H1   WATER DEPTH ON LEFT CELL
+!! @param[in]     H2   WATER DEPTH ON RIGHT CELL
+!! @param[in]     ZF1  LEFT BOTTOM ELEVATION
+!! @param[in]     ZF2  RIGHT BOTTOM ELEVATION
+!! @param[in]     U1   VELOCITY U ON THE LEFT CELL
+!! @param[in]     U2   VELOCITY U ON THE RIGHT CELL
+!! @param[in]     V1   VELOCITY V ON THE LEFT CELL
+!! @param[in]     V2   VELOCITY V ON THE RIGHT CELL
+!! @param[in]     XNN  X COMPONENT OF THE INTERFACE NORMAL
+!! @param[in]     YNN  Y COMPONENT OF THE INTERFACE NORMAL
+!! @param[in,out] FLXI LEFT FLUX AT THE INTERFACE
+!! @param[in,out] FLXJ RIGHT FLUX AT THE INTERFACE
+      SUBROUTINE FLUX_TCHAMEN
      &(H1,H2,ZF1,ZF2,U1,U2,V1,V2,XNN,YNN,FLXI,FLXJ)
-!
-!***********************************************************************
-! TELEMAC 2D
-!***********************************************************************
-!
-!>@brief  COMPUTES TCHAMEN FLUX AT THE INERNAL INTERFACES
-!!   REF.:"MODELING OF WETTING-DRYING TRANSITIONS IN FREE SURFACE FLOWS
-!!             OVER COMPLEX TOPOGRAPHIES" CMAME 199(2010) PP 2281-2304
-!
-!>@history  R. ATA (EDF-LNHE)
-!!
-!!        V6P1
-!!
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  FLXI       LEFT FLUX AT THE INTERFACE
-!>@param  [in,out]  FLXJ       RIGHT FLUX AT THE INTERFACE
-!>@param  [in]      H1         WATER DEPTH ON LEFT CELL
-!>@param  [in]      H2         WATER DEPTH ON RIGHT CELL
-!>@param  [in]      U1         VELOCITY U ON THE LEFT CELL
-!>@param  [in]      U2         VELOCITY U ON THE RIGHT CELL
-!>@param  [in]      V1         VELOCITY V ON THE LEFT CELL
-!>@param  [in]      V2         VELOCITY V ON THE RIGHT CELL
-!>@param  [in]      XNN        X COMPONENT OF THE INTERFACE NORMAL
-!>@param  [in]      YNN        Y COMPONENT OF THE INTERFACE NORMAL
-!>@param  [in]      ZF1        LEFT BOTTOM ELEVATION
-!>@param  [in]      ZF2        RIGHT BOTTOM ELEVATION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !

@@ -1,53 +1,22 @@
-!                   *****************
-                    SUBROUTINE UPWIND
-!                   *****************
-!
+!> @brief UPWINDS THE ADVECTION TERM OF VERTICAL VELOCITY.
+!!
+!! @verbatim
+!!      A DIFFUSION TERM WITH DIFFUSION COEFFICIENT ABS(WCC)*DZ/2
+!!      IS ADDED TO THE MATRIX M. FORMULA IS OBTAINED BY SIMPLIFYING
+!!      THE Z PART OF DIFFUSION MATRIX BUILT IN SUBROUTINE MT02PP
+!!      DZ THEN VANISHES.
+!!      THIS IS USED IN DIFF3D FOR SEDIMENT SETTLING VELOCITY AND
+!!      FOR VERTICAL UPWINDING IN SUPG METHOD.
+!! @endverbatim
+!!
+!! @param[in,out] M      MATRIX
+!! @param[in]     WCC    VERTICAL VELOCITY
+!! @param[in]     DELTA  UPWIND COEFFICIENT (BETWEEN 0 AND 1)
+!! @param[in]     MESH2D 2D MESH
+!! @param[in]     MESH3D 3D MESH
+!! @param[in]     NPLAN  NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+      SUBROUTINE UPWIND
      &(M,WCC,DELTA,MESH2D,MESH3D,NPLAN)
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                   21/08/2010
-!***********************************************************************
-!
-!brief    UPWINDS THE ADVECTION TERM OF VERTICAL VELOCITY.
-!code
-!+      A DIFFUSION TERM WITH DIFFUSION COEFFICIENT ABS(WCC)*DZ/2
-!+      IS ADDED TO THE MATRIX M. FORMULA IS OBTAINED BY SIMPLIFYING
-!+      THE Z PART OF DIFFUSION MATRIX BUILT IN SUBROUTINE MT02PP
-!+      DZ THEN VANISHES.
-!+
-!+      THIS IS USED IN DIFF3D FOR SEDIMENT SETTLING VELOCITY AND
-!+      FOR VERTICAL UPWINDING IN SUPG METHOD.
-!
-!history  J.M. HERVOUET  (LNHE)
-!+        12/12/05
-!+        V5P6
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J.M. HERVOUET (EDF LAB, LNHE)
-!+        15/05/2014
-!+        V7P0
-!+   Checking that we are duly in prisms.
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DELTA          |-->| UPWIND COEFFICIENT (BETWEEN 0 AND 1)
-!| M              |<->| MATRIX
-!| MESH2D         |-->| 2D MESH
-!| MESH3D         |-->| 3D MESH
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
-!| WCC            |-->| VERTICAL VELOCITY
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_UPWIND => UPWIND

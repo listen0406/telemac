@@ -1,7 +1,4 @@
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@brief module handling all the instance function
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
+!> @brief Handling of all ARTEMIS instance subroutines
       MODULE API_INSTANCE_ART
 !
       USE API_HANDLE_ERROR
@@ -58,15 +55,13 @@
 !
       CONTAINS
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Creates a telemac2d instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[out] ID Id of the new instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Creates an ARTEMIS instance
+      !!
+      !! @param[out]    ID   Id of the new instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE CREATE_INSTANCE_ART(ID,IERR)
-      ! initialise instance for telemac2d
+      ! initialise instance for ARTEMIS
         INTEGER, INTENT(OUT) :: ID
         INTEGER, INTENT(OUT) :: IERR
 !
@@ -104,25 +99,23 @@
         ENDIF
         !
         INSTANCE_LIST_ART(ID)%MYPOSITION = NO_POSITION
-!       Link with telemac2d variables
+!       Link with ARTEMIS variables
         CALL UPDATE_INSTANCE_ART(ID,IERR)
 
       END SUBROUTINE CREATE_INSTANCE_ART
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Updates a telemac2d instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[out] ID Id of the new instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Updates an ARTEMIS instance
+      !!
+      !! @param[in]     ID   Id of the new instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE UPDATE_INSTANCE_ART(ID,IERR)
-      ! initialise instance for telemac2d
+!
         INTEGER, INTENT(IN) :: ID
         INTEGER, INTENT(OUT) :: IERR
 !
         IERR = 0
-!       Link with telemac2d variables
+!       Link with ARTEMIS variables
 !
         INSTANCE_LIST_ART(ID)%MESH   => MESH
         INSTANCE_LIST_ART(ID)%LIHBOR => LIHBOR
@@ -140,19 +133,14 @@
 
         INSTANCE_LIST_ART(ID)%NPTIR => NPTIR
         INSTANCE_LIST_ART(ID)%NBMAXNSHARE = NBMAXNSHARE
-        !<new_link>
 !
-
       END SUBROUTINE UPDATE_INSTANCE_ART
 !
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Deletes a telemac2d instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Deletes an ARTEMIS instance
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE DELETE_INSTANCE_ART(ID,IERR)
         INTEGER, INTENT(IN) :: ID
         INTEGER, INTENT(OUT) :: IERR
@@ -164,13 +152,11 @@
         USED_INSTANCE(ID) = .FALSE.
       END SUBROUTINE DELETE_INSTANCE_ART
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Check if the id is following convention
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                   error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Check if the id is following convention
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    IERR 0 if subroutine successful,
+      !!                     error id otherwise
       SUBROUTINE CHECK_INSTANCE_ART(ID,IERR)
         INTEGER, INTENT(IN) :: ID
         INTEGER, INTENT(OUT) :: IERR
@@ -189,12 +175,10 @@
         CALL UPDATE_INSTANCE_ART(ID,IERR)
       END SUBROUTINE CHECK_INSTANCE_ART
 !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Returns the error message of the instance
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in] ID Id of the instance
-      !>@param[out] MESS The error message
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !> @brief Returns the error message of the instance
+      !!
+      !! @param[in]     ID   Id of the instance
+      !! @param[out]    MESS The error message
       SUBROUTINE GET_INSTANCE_ERROR_ART(ID,MESS)
         INTEGER, INTENT(IN) :: ID
         CHARACTER(LEN=200), INTENT(OUT) :: MESS

@@ -1,50 +1,30 @@
-!                       *****************
-                        SUBROUTINE QMOUT2
-!                       *****************
-!
+!> @brief COMPUTES THE CONTRIBUTION OF THE WHITECAPPING SINK TERM USING
+!!        THE  PARAMETRISATION of VAN DER WESTHUYSEN (2007).
+!!
+!! @par Reference
+!! VAN DER WESTHUYSEN (2007): ADVANCES IN THE SPECTRAL
+!! MODELLING OF WIND WAVES IN THE NEARSHORE, PHD THESID,
+!! DELFT UNIVERSITY OF TECHNOLOGY
+!!
+!! @param[in,out] TSTOT  TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in,out] TSDER  DERIVED PART OF THE SOURCE TERM CONTRIBUTION
+!! @param[in,out] F      DIRECTIONAL SPECTRUM
+!! @param[in]     XK     DISCRETIZED WAVE NUMBER
+!! @param[in]     ENRJ   SPECTRUM VARIANCE
+!! @param[in]     FMOY   MEAN SPECTRAL FRQUENCY FMOY
+!! @param[in]     XKMOY  AVERAGE WAVE NUMBER
+!! @param[in]     USOLD  FRICTION VELOCITY AT TIME N
+!! @param[in]     USNEW  FRICTION VELOCITY AT TIME N+1
+!! @param[in,out] NF     NUMBER OF FREQUENCIES
+!! @param[in,out] NDIRE  NUMBER OF DIRECTIONS
+!! @param[in]     NPOIN2 NUMBER OF POINTS IN 2D MESH
+!! @param[in,out] TAUX1  WORK TABLE
+!! @param[in,out] F_INT
+!! @param[in,out] BETOTO WORK TABLE
+!! @param[in,out] BETOTN WORK TABLE
+      SUBROUTINE QMOUT2
      &( TSTOT, TSDER, F    , XK    , ENRJ , FMOY , XKMOY , USOLD,  
      &  USNEW, NF   , NDIRE, NPOIN2, TAUX1, F_INT, BETOTO, BETOTN)
-!
-!**********************************************************************
-! TOMAWAC   V6P3                                  23/06/2011
-!**********************************************************************
-!
-!brief   COMPUTES THE CONTRIBUTION OF THE WHITECAPPING SINK TERM USING
-!+          THE  PARAMETRISATION of VAN DER WESTHUYSEN (2007).
-!
-!reference    VAN DER WESTHUYSEN (2007): ADVANCES IN THE SPECTRAL
-!+              MODELLING OF WIND WAVES IN THE NEARSHORE, PHD THESID,
-!+              DELFT UNIVERSITY OF TECHNOLOGY
-!
-!history  E. GAGNAIRE-RENOU (EDF/LNHE)
-!+        09/2010
-!+        V6P0
-!+
-!history  J-M HERVOUET (EDF/LNHE)
-!+        23/12/2012
-!+        V6P3
-!+   A first optimisation + limitation of SINH argument
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETA           |<->| WORK TABLE
-!| BETOTN         |<->| WORK TABLE
-!| BETOTO         |<->| WORK TABLE
-!| ENRJ           |-->| SPECTRUM VARIANCE
-!| F              |-->| DIRECTIONAL SPECTRUM
-!| FMOY           |-->| MEAN SPECTRAL FRQUENCY FMOY
-!| XK             |-->| DISCRETIZED WAVE NUMBER
-!| XKMOY          |-->| AVERAGE WAVE NUMBER
-!| NF             |-->| NUMBER OF FREQUENCIES
-!| NDIRE          |-->| NUMBER OF DIRECTIONS
-!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| TAUX1          |<->| WORK TABLE
-!| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
-!| TSTOT          |-->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
-!| USNEW          |-->| FRICTION VELOCITY AT TIME N+1
-!| USOLD          |<->| FRICTION VELOCITY AT TIME N
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
-!  APPELS :    - PROGRAMME(S) APPELANT  : SEMIMP
-!  ********    - PROGRAMME(S) APPELE(S) :    -
 !
 !  REMARKS:
 !  ********

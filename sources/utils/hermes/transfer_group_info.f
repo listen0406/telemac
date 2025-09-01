@@ -1,32 +1,20 @@
-!                   ******************************
-                    SUBROUTINE TRANSFER_GROUP_INFO
-!                   ******************************
-!
+!> @brief Transfer group information from fid into fid2
+!!        Writes boundary elements as well
+!!
+!! @param[in]     FFORMAT      FORMAT OF THE FILE
+!! @param[in]     FID          FILE DESCRIPTOR OF INPUT FILE
+!! @param[in]     FID2         FILE DESCRIPTOR OF OUTPUT FILE
+!! @param[in]     TYPE_ELT     TYPE OF THE ELEMENTS
+!! @param[in]     TYPE_BND_ELT TYPE OF THE BOUNDARY ELEMENTS
+!! @param[in]     IKLE_BND
+!! @param[in]     NELEBD
+!! @param[in]     NDP
+!! @param[in]     TRANS_ELEM   IF TRUE TRANSFERING GROUP ON TYP_ELT AS WELL
+!! @param[in]     TRANS_POINT  IF TRUE TRANSFERING GROUP ON POINTS AS WELL
+!! @param[out]    IERR         0 IF NO ERROR DURING THE EXECUTION
+      SUBROUTINE TRANSFER_GROUP_INFO
      &(FFORMAT,FID,FID2,TYPE_ELT,TYPE_BND_ELT,IKLE_BND,NELEBD,NDP,
      & TRANS_ELEM,TRANS_POINT,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0 01/05/2014
-!***********************************************************************
-!
-!brief    Transfer group information from fid into fid2
-!         Writes boundary elements as well
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FFORMAT        |-->| FORMAT OF THE FILE
-!| FID            |-->| FILE DESCRIPTOR OF INPUT FILE
-!| FID2           |-->| FILE DESCRIPTOR OF OUTPUT FILE
-!| TYPE_ELT       |-->| TYPE OF THE ELEMENTS
-!| TYPE_BND_ELT   |-->| TYPE OF THE BOUNDARY ELEMENTS
-!| TRANS_ELEM     |-->| IF TRUE TRANSFERING GROUP ON TYP_ELT AS WELL
-!| TRANS_POINT    |-->| IF TRUE TRANSFERING GROUP ON POINTS AS WELL
-!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED

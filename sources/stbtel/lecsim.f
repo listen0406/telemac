@@ -1,35 +1,14 @@
-!                       *****************
-                        SUBROUTINE LECSIM
-!                       *****************
-!
+!> @brief Parsing geometry file created by the SIMAIL mesh generator
+!!
+!! @param[in,out] X      Abscissae of the mesh points
+!! @param[in,out] Y      Ordinates of the mesh points
+!! @param[in,out] IKLE   Connectivity
+!! @param[in,out] NCOLOR Array of node colours
+!! @param[in,out] TITRE  Title of the study
+!! @param[in,out] NOP5   Working array for the parsing of sd
+!! @param[in]     NGEO   Index refering to the mesh generator file
+      SUBROUTINE LECSIM
      &( X , Y , IKLE , NCOLOR , TITRE , NOP5 , NGEO )
-!
-!***********************************************************************
-!   STBTEL V5P2
-!***********************************************************************
-!
-!brief    Parsing geometry file created by the SIMAIL mesh generator
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X,Y           |-->| Mesh coordinates
-!| X1,Y1         |-->| Mesh coordinates read as single precision
-!| IKLE          |<->| Connectivity
-!| NCOLOR        |<--| Array of node colours
-!| TITRE         |<->| Title of the study
-!| NOP5          |-->| Working array for the parsing of sd
-!| MESH          |<--| Mesh
-!| NDP           |-->| Number of nodes per element
-!| NPOIN         |<--| Total number of nodes in the mesh
-!| NELEM         |<--| Total number of element in the mesh
-!| NPMAX         |-->| Actual size of the node-based x and y arrays
-!|               |   | (npmax = npoin + 0.1*nelem)
-!| NELMAX        |-->| Actual size of the element6based arrays
-!|               |   | (nelmax = nelem + 0.2*nelem)
-!| NRES          |-->| Index refering to the serafin file
-!| NGEO          |-->| Index refering to the mesh generator file
-!| NLIM          |-->| Index refering to the dynam file
-!| NFO1          |-->| Index refering to the triangle trigrid file
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NPOIN,NELMAX

@@ -1,55 +1,22 @@
-!                   ***************************
-                    SUBROUTINE FLUXPR_TELEMAC2D
-!                   ***************************
-!
+!> @brief COMPUTES FLUXES THROUGH CONTROL SECTIONS
+!!        AND SUMS THESE UP TO EVALUATE OSCILLATING VOLUMES.
+!!
+!! @note PRINTOUTS OF DISCHARGES THROUGH CONTROL SECTIONS ARE DONE
+!!       IN THIS ROUTINE. YOU CAN REWRITE IT TO DIVERT THESE
+!!       PRINTOUTS TO A FILE OR TO CHANGE THE FORMAT
+!!
+!! @param[in]     NSEC   NUMBER OF CONTROL SECTIONS
+!! @param[in]     CTRLSC NUMBERS OF POINTS IN THE CONTROL SECTIONS
+!! @param[in]     FLX    FLUXES THROUGH CONTROL SECTIONS
+!! @param[in]     VOLNEG CUMULATED NEGATIVE VOLUME THROUGH SECTIONS
+!! @param[in]     VOLPOS CUMULATED POSITIVE VOLUME THROUGH SECTIONS
+!! @param[in]     INFO   IF YES : INFORMATION IS PRINTED
+!! @param[in]     TPS    TIME IN SECONDS
+!! @param[in]     NSEG   NUMBER OF SEGMENTS
+!! @param[in]     NCSIZE NUMBER OF PROCESSORS
+!! @param[in]     CUMFLO KEYWORD: PRINTING CUMULATED FLOWRATES
+      SUBROUTINE FLUXPR_TELEMAC2D
      &(NSEC,CTRLSC,FLX,VOLNEG,VOLPOS,INFO,TPS,NSEG,NCSIZE,CUMFLO)
-!
-!***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
-!***********************************************************************
-!
-!brief    COMPUTES FLUXES THROUGH CONTROL SECTIONS
-!+                AND SUMS THESE UP TO EVALUATE OSCILLATING VOLUMES.
-!
-!note     PRINTOUTS OF DISCHARGES THROUGH CONTROL SECTIONS ARE DONE
-!+            IN THIS ROUTINE. YOU CAN REWRITE IT TO DIVERT THESE
-!+            PRINTOUTS TO A FILE OR TO CHANGE THE FORMAT
-!
-!history  J-M HERVOUET (LNHE)
-!+        25/03/1999
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CTRLSC         |-->| NUMBERS OF POINTS IN THE CONTROL SECTIONS
-!| CUMFLO         |-->| KEYWORD: PRINTING CUMULATED FLOWRATES
-!| FLX            |-->| FLUXES THROUGH CONTROL SECTIONS
-!| INFO           |-->| IF YES : INFORMATION IS PRINTED
-!| NCSIZE         |-->| NUMBER OF PROCESSORS
-!| NSEC           |-->| NUMBER OF CONTROL SECTIONS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| TPS            |-->| TIME IN SECONDS
-!| VOLNEG         |-->| CUMULATED NEGATIVE VOLUME THROUGH SECTIONS
-!| VOLPOS         |-->| CUMULATED POSITIVE VOLUME THROUGH SECTIONS
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF, ONLY: IPID
       USE DECLARATIONS_TELEMAC2D, ONLY: T2D_FILES,T2DSEO,CHAIN,TITCAS,

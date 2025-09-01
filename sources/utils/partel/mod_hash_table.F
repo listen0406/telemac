@@ -1,12 +1,5 @@
-!                       *********************
-                        MODULE MOD_HASH_TABLE
-!                       *********************
-!
-!***********************************************************************
-! PARTEL
-!***********************************************************************
-!
-!BRIEF    Functions to handle hash_table for partel
+!> @brief Functions to handle hash_table for partel
+      MODULE MOD_HASH_TABLE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -53,27 +46,16 @@
       END TYPE HASH_TABLE
 !
       CONTAINS
-!***********************************************************************
+!> @brief Allocate the memory to create a hash table
+!!
+!! @note The newly created hash table will have at least 1M elements.
+!!       If the user ask for a size which is not a power of two, the
+!!       size will be rounded to the nearest superior power of two
+!!
+!! @param[in,out] HT         Hash table
+!! @param[in]     TABLE_SIZE The required size
       SUBROUTINE HASH_TABLE_CREATE
-!***********************************************************************
-!
      &(HT, TABLE_SIZE)
-!
-!***********************************************************************
-! PARTEL                                                      27/02/2018
-!***********************************************************************
-!
-!brief    The newly created hash table will have at least 1M elements.
-!         If the user ask for a size which is not a power of two, the
-!         size will be rounded to the nearest superior power of two
-!
-!history  Judicaël Grasset (Daresbury Lab & EDF)
-!+        27/02/2018
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HT         |<->| Hash table
-!| TABLE_SIZE |-->| The required size
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         TYPE(HASH_TABLE), INTENT(INOUT) :: HT
         INTEGER, INTENT(IN) :: TABLE_SIZE
@@ -84,24 +66,11 @@
         CALL CHECK_ALLOCATE(IERR, 'HASH TABLE CREATION')
       END SUBROUTINE
 !
-!***********************************************************************
+!> @brief Destroy a hash table and free his memory.
+!!
+!! @param[in,out] HT Hash table to destroy
       SUBROUTINE HASH_TABLE_DESTROY
-!***********************************************************************
-!
      &(HT)
-!
-!***********************************************************************
-! PARTEL                                                      27/02/2018
-!***********************************************************************
-!
-!brief    Destroy a hash table and free his memory.
-!
-!history  Judicaël Grasset (Daresbury Lab & EDF)
-!+        27/02/2018
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HT         |<->| Hash table to destroy
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         TYPE(HASH_TABLE), INTENT(INOUT) :: HT
 !
@@ -110,25 +79,12 @@
         HT%LONGUEST_PROBE=-1
         IF(ALLOCATED(HT%TABLE)) DEALLOCATE(HT%TABLE)
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief Compute the nearest power of two of X which is at least 2**20
+!!
+!! @param[in]     X Minimum required by user
       PURE FUNCTION NEAREST_SUPERIOR_POWER_2
-!***********************************************************************
-!
      &(X) RESULT(P2)
-!
-!***********************************************************************
-! PARTEL                                                      27/02/2018
-!***********************************************************************
-!
-!brief    Compute the nearest power of two of X which is at least 2**20
-!
-!history  Judicaël Grasset (Daresbury Lab & EDF)
-!+        27/02/2018
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X     |-->| Minimum required by user
-!| P2    |<--| Nearest power of two found (at least 2**20)
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         INTEGER, INTENT(IN) :: X
         INTEGER :: P2
@@ -140,26 +96,13 @@
           P2 = P2*2
         END DO
       END FUNCTION
-!***********************************************************************
+!
+!> @brief Elegant pairing,algorithm by matthew szudzik(wolfram research)
+!!
+!! @param[in]     X First number to paired
+!! @param[in]     Y Second Number to paired
       PURE FUNCTION ELEGANT_PAIRING
-!***********************************************************************
-!
      &(X,Y) RESULT(PAIRING)
-!
-!***********************************************************************
-! PARTEL                                                      27/02/2018
-!***********************************************************************
-!
-!brief    Elegant pairing,algorithm by matthew szudzik(wolfram research)
-!
-!history  Judicaël Grasset (Daresbury Lab & EDF)
-!+        27/02/2018
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X       |-->| First number to paired
-!| Y       |-->| Second Number to paired
-!| PAIRING |<--| Pairing of X and Y
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         INTEGER, INTENT(IN) :: X,Y
         INTEGER(KIND=K8) :: PAIRING
@@ -171,26 +114,12 @@
         END IF
       END FUNCTION ELEGANT_PAIRING
 !
-!***********************************************************************
+!> @brief Hide the real hash function from the user
+!!
+!! @param[in]     K          Key to hash
+!! @param[in]     TABLE_SIZE Size of the hash table
       PURE FUNCTION HASH
-!***********************************************************************
-!
      &(K, TABLE_SIZE) RESULT(H)
-!
-!***********************************************************************
-! PARTEL                                                      27/02/2018
-!***********************************************************************
-!
-!brief    Hide the real hash function from the user
-!
-!history  Judicaël Grasset (Daresbury Lab & EDF)
-!+        27/02/2018
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| K          |-->| Key to hash
-!| TABLE_SIZE |-->| Size of the hash table
-!| H          |<--| Computed hash
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         INTEGER(KIND=K8), INTENT(IN) :: K
         INTEGER, INTENT(IN) :: TABLE_SIZE
@@ -200,28 +129,16 @@
         H=FINGERPRINT(K,INT(TABLE_SIZE, K8))+1
       END FUNCTION HASH
 !
-!***********************************************************************
+!> @brief Fingerprint is a sightly modified version of the fingerprint
+!!        from Google FarmHash (v1.1) framework (MIT licence)
+!!
+!! @note See https://github.com/google/farmhash/blob/master/src/farmhash.h
+!!
+!! @param[in]     K Key to hash
+!! @param[in]     S Size of the hash table
+!!                  @return        The computed hash
       PURE FUNCTION FINGERPRINT
-!***********************************************************************
-!
      &(K, S) RESULT(H)
-!
-!***********************************************************************
-! PARTEL                                                      27/02/2018
-!***********************************************************************
-!
-!brief    Fingerprint is a sightly modified version of the fingerprint
-!         from the farmhash(v1.1) framework of google (mit licence)
-!         https://github.com/google/farmhash/blob/master/src/farmhash.h
-!
-!history  Judicaël Grasset (Daresbury Lab & EDF)
-!+        27/02/2018
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| K   |-->| Key to hash
-!| S   |-->| Size of the hash table
-!| H   |<--| Computed hash
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         INTEGER(KIND=K8), INTENT(IN) :: K
         INTEGER(KIND=K8), INTENT(IN) :: S
@@ -263,28 +180,18 @@
         H = INT(B)
 #endif
       END FUNCTION
-!***********************************************************************
+!
+!> @brief Insert an element into the hash table.
+!!
+!! @note Will make the hash to table grow if necessary
+!!       (see MAX_LOAD_FACTOR).
+!!
+!! @param[in,out] HT Hash table to insert into
+!! @param[in]     X  X coordinate of the element
+!! @param[in]     Y  Y coordinate of the element
+!! @param[in]     V  Value to insert
       RECURSIVE SUBROUTINE HASH_TABLE_INSERT
-!***********************************************************************
-!
      &(HT, X, Y, V)
-!
-!***********************************************************************
-! PARTEL                                                      27/02/2018
-!***********************************************************************
-!
-!brief    Insert an element into the hash table. Will make the hash to
-!         table grow if necessary (See max_load_factor).
-!
-!history  Judicaël Grasset (Daresbury Lab & EDF)
-!+        27/02/2018
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HT  |<->| Hash table to insert into
-!| X   |-->| X coordinate of the element
-!| Y   |-->| Y coordinate of the element
-!| V   |-->| Value to insert
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         TYPE(HASH_TABLE), INTENT(INOUT) :: HT
         INTEGER, INTENT(IN) :: X,Y,V
@@ -331,28 +238,16 @@
 !
         HT%NELTS = HT%NELTS+1
       END SUBROUTINE
-!***********************************************************************
+!
+!> @brief Return the value contained in the couple (x,y), will return
+!!        default_value if the couple is not found
+!!
+!! @param[in]     HT Hash table to insert into
+!! @param[in]     X  X coordinate of the element
+!! @param[in]     Y  Y coordinate of the element
+!!                   @return        The retrieved value
       FUNCTION HASH_TABLE_GET
-!***********************************************************************
-!
      &(HT, X, Y) RESULT(V)
-!
-!***********************************************************************
-! PARTEL                                                      27/02/2018
-!***********************************************************************
-!
-!brief    Return the value contained in the couple (x,y), will return
-!         default_value if the couple is not found
-!
-!history  Judicaël Grasset (Daresbury Lab & EDF)
-!+        27/02/2018
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HT  |-->| Hash table to insert into
-!| X   |-->| X coordinate of the element
-!| Y   |-->| Y coordinate of the element
-!| V   |<--| Retrieved value
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         TYPE(HASH_TABLE), INTENT(IN) :: HT
         INTEGER, INTENT(IN) :: X, Y
@@ -378,24 +273,12 @@
           IF(I>SIZE(HT%TABLE)) I = 1
         END DO
       END FUNCTION HASH_TABLE_GET
-!***********************************************************************
+!
+!> @brief Increase the size of the hash table, currently by doubling it
+!!
+!! @param[in,out] HT Hash table to grow
       SUBROUTINE HASH_TABLE_GROW
-!***********************************************************************
-!
      &(HT)
-!
-!***********************************************************************
-! PARTEL                                                      27/02/2018
-!***********************************************************************
-!
-!brief    Increase the size of the hash table, currently by doubling it
-!
-!history  Judicaël Grasset (Daresbury Lab & EDF)
-!+        27/02/2018
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HT  |-->| Hash table to grow
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         TYPE(HASH_TABLE), INTENT(INOUT) :: HT
         TYPE(HASH_TABLE) :: NEW_HT
@@ -421,24 +304,11 @@
         CALL HASH_TABLE_DESTROY(NEW_HT)
       END SUBROUTINE HASH_TABLE_GROW
 !
-!***********************************************************************
+!> @brief Print some statistics about an hash table
+!!
+!! @param[in]     HT Hash table
       SUBROUTINE HASH_TABLE_STAT
-!***********************************************************************
-!
      &(HT)
-!
-!***********************************************************************
-! PARTEL                                                      27/02/2018
-!***********************************************************************
-!
-!brief    Print some statistics about an hash table
-!
-!history  Judicaël Grasset (Daresbury Lab & EDF)
-!+        27/02/2018
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HT  |-->| Hash table
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         TYPE(HASH_TABLE), INTENT(IN) :: HT
         WRITE(LU,*)'LARGEST NO. OF COLLISIONS',HT%LONGUEST_PROBE
@@ -446,25 +316,11 @@
         WRITE(LU,*)'NUMBER OF ELEMENTS:',HT%NELTS
       END SUBROUTINE
 !
-!***********************************************************************
+!> @brief Some tests to check that the hash table implementations is
+!!        working. Only usefull for debugging.
+!!
       SUBROUTINE HASH_TABLE_TEST
-!***********************************************************************
-!
      &()
-!
-!***********************************************************************
-! PARTEL                                                      27/02/2018
-!***********************************************************************
-!
-!brief    Some tests to check that the hash table implementations is
-!         working. Only usefull for debugging.
-!
-!history  Judicaël Grasset (Daresbury Lab & EDF)
-!+        27/02/2018
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HT  |-->| Hash table
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         TYPE(HASH_TABLE) :: HT
         INTEGER :: V,I
