@@ -65,6 +65,7 @@
 !
       DOUBLE PRECISION USTAR,HH,DELTAZ,ROUSE
       DOUBLE PRECISION CMEAN,B,BROUSE,ZREFE
+      DOUBLE PRECISION, PARAMETER :: ROUSEMAX = 4.D0
       INTEGER IPOIN3
 !!    FIXME SET ZREFE TO 2*DMOY
 !
@@ -89,12 +90,15 @@
 !
 !           HERE VALID ONLY FOR SEDIMENT : ROUSE PROFILE
 !               divide by cref
-            IF(IPLAN.EQ.1) THEN
+            IF(LT.EQ.1) THEN
+              TRA_PROF_Z = 0.D0
+            ELSEIF(IPLAN.EQ.1) THEN
               TRA_PROF_Z = 1.D0
             ELSE
               IPOIN3=IPOIN2+(IPLAN-1)*NPOIN2
               USTAR=MAX(SQRT(UETCAR%R(IPOIN2)),1.D-6)
               ROUSE= XWC0(NUM_ISUSP_ICLA(ISUSP))*PRANDTL/KARMAN/USTAR
+              ROUSE = MIN(ROUSE,ROUSEMAX)
 !             ZREFE=KSPRATIO*DMOY%R(IPOIN2)
               HH=MAX( MESH3D%Z%R(IPOIN2+(NPLAN-1)*NPOIN2)
      &               -MESH3D%Z%R(IPOIN2)  , 1.D-4)
@@ -102,52 +106,65 @@
 !             bug correction CV
               TRA_PROF_Z=(ZREFE/(HH-ZREFE)*(HH-DELTAZ)/DELTAZ)**ROUSE
             ENDIF
-            TRA_PROF_Z=CSTAEQ%R(IPOIN2)*TRA_PROF_Z
+            TRA_PROF_Z = CSTAEQ%ADR(NUM_ISUSP_ICLA(ISUSP))%P%R(IPOIN2)
+     &                  *TRA_PROF_Z
 !
           ELSEIF(IOPT.EQ.3) THEN
 !
-!           Normalised Rouse concentration profile
-!           CV 14/01/2014
+            IF(LT.EQ.1) THEN
+              TRA_PROF_Z = 0.D0
+            ELSE
 !
-!           HERE VALID ONLY FOR SEDIMENT : ROUSE PROFILE
-            HH=MAX( MESH3D%Z%R(IPOIN2+(NPLAN-1)*NPOIN2)
-     &             -MESH3D%Z%R(IPOIN2)  , 1.D-4)
-            USTAR=MAX(SQRT(UETCAR%R(IPOIN2)),1.D-6)
-            ROUSE= XWC0(NUM_ISUSP_ICLA(ISUSP))*PRANDTL/KARMAN/USTAR
-            B=ZREFE/HH
-!           CMEAN : Mean value (cf GAIA User Manual,
-!                   subroutine suspension_Rouse)
-            IF(ABS(ROUSE-1.D0).LE.1.D-04)THEN
-              CMEAN= -LOG(B)
-            ELSE
-              BROUSE=MAX(B,1.D-04)**(ROUSE-1.D0)
-              CMEAN= 1.D0/(ROUSE-1.D0)*(1.D0-BROUSE)
-            ENDIF
-            IF(IPLAN.EQ.1) THEN
-              TRA_PROF_Z= 1.D0/MAX(CMEAN,1.D-08)
-            ELSE
-              IPOIN3=IPOIN2+(IPLAN-1)*NPOIN2
-              DELTAZ=MESH3D%Z%R(IPOIN3)-MESH3D%Z%R(IPOIN2)
-              TRA_PROF_Z= (HH/DELTAZ)**ROUSE/MAX(CMEAN,1.D-08)
+!             Normalised Rouse concentration profile
+!             CV 14/01/2014
+!
+!             HERE VALID ONLY FOR SEDIMENT : ROUSE PROFILE
+              HH=MAX( MESH3D%Z%R(IPOIN2+(NPLAN-1)*NPOIN2)
+     &               -MESH3D%Z%R(IPOIN2)  , 1.D-4)
+              USTAR=MAX(SQRT(UETCAR%R(IPOIN2)),1.D-6)
+              ROUSE= XWC0(NUM_ISUSP_ICLA(ISUSP))*PRANDTL/KARMAN/USTAR
+              ROUSE = MIN(ROUSE,ROUSEMAX)
+              B=ZREFE/HH
+!             CMEAN : Mean value (cf GAIA User Manual,
+!                     subroutine suspension_Rouse)
+              IF(ABS(ROUSE-1.D0).LE.1.D-04)THEN
+                CMEAN= -LOG(B)
+              ELSE
+                BROUSE=MAX(B,1.D-04)**(ROUSE-1.D0)
+                CMEAN= 1.D0/(ROUSE-1.D0)*(1.D0-BROUSE)
+              ENDIF
+              IF(IPLAN.EQ.1) THEN
+                TRA_PROF_Z= 1.D0/MAX(CMEAN,1.D-08)
+              ELSE
+                IPOIN3=IPOIN2+(IPLAN-1)*NPOIN2
+                DELTAZ=MESH3D%Z%R(IPOIN3)-MESH3D%Z%R(IPOIN2)
+                TRA_PROF_Z= (HH/DELTAZ)**ROUSE/MAX(CMEAN,1.D-08)
+              ENDIF
             ENDIF
 !
           ELSEIF(IOPT.EQ.4) THEN
 !
-!           Modified Rouse profile with eddy viscosity accounted for
+            IF(LT.EQ.1) THEN
+              TRA_PROF_Z = 0.D0
+            ELSE
 !
-!           HERE VALID ONLY FOR SEDIMENT :
-!           MODIFIED ROUSE PROFILE FOR LAMINAR VISCOSITY
-            IPOIN3=IPOIN2+(IPLAN-1)*NPOIN2
-            USTAR=MAX(SQRT(UETCAR%R(IPOIN2)),1.D-6)
-!            ROUSE=-WCHU%R(IPOIN2)/KARMAN/USTAR
-            ROUSE= WCHU%R(IPOIN2)/KARMAN/USTAR
-            HH=MAX( MESH3D%Z%R(IPOIN2+(NPLAN-1)*NPOIN2)
-     &             -MESH3D%Z%R(IPOIN2)      ,1.D-4)
-            DELTAZ=MESH3D%Z%R(IPOIN3)-MESH3D%Z%R(IPOIN2)
-            TRA_PROF_Z=((HH-DELTAZ)/(DELTAZ+DNUTAV(ITRAC)/
-     &                                           KARMAN/USTAR))**ROUSE
-            TRA_PROF_Z= CSTAEQ%R(IPOIN2)*TRA_PROF_Z
-     &       *(DNUTAV(ITRAC)/KARMAN/USTAR/HH)**ROUSE
+!             Modified Rouse profile with eddy viscosity accounted for
+!
+!             HERE VALID ONLY FOR SEDIMENT :
+!             MODIFIED ROUSE PROFILE FOR LAMINAR VISCOSITY
+              IPOIN3=IPOIN2+(IPLAN-1)*NPOIN2
+              USTAR=MAX(SQRT(UETCAR%R(IPOIN2)),1.D-6)
+!              ROUSE=-WCHU%R(IPOIN2)/KARMAN/USTAR
+              ROUSE= XWC0(NUM_ISUSP_ICLA(ISUSP))/KARMAN/USTAR
+              ROUSE = MIN(ROUSE,ROUSEMAX)
+              HH=MAX( MESH3D%Z%R(IPOIN2+(NPLAN-1)*NPOIN2)
+     &               -MESH3D%Z%R(IPOIN2)      ,1.D-4)
+              DELTAZ=MESH3D%Z%R(IPOIN3)-MESH3D%Z%R(IPOIN2)
+              TRA_PROF_Z=((HH-DELTAZ)/(DELTAZ+DNUTAV(ITRAC)/
+     &                                             KARMAN/USTAR))**ROUSE
+              TRA_PROF_Z = CSTAEQ%ADR(NUM_ISUSP_ICLA(ISUSP))%P%R(IPOIN2)
+     &                *TRA_PROF_Z*(DNUTAV(ITRAC)/KARMAN/USTAR/HH)**ROUSE
+            ENDIF
 !
           ELSE
             WRITE(LU,*) 'TRA_PROF_Z: UNKNOWN OPTION FOR THE PROFILE'
