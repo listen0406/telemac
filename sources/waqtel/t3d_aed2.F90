@@ -463,7 +463,7 @@
 !!
 !! @param[in]     A
 !! @param[in]     B
-      FUNCTION SAME_STR_ICASE(A, B)
+      FUNCTION SAME_STR_ICASE(A, B) RESULT(RES)
 !
       CHARACTER(LEN=*), INTENT(IN) :: A,B
 !
