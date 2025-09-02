@@ -221,8 +221,8 @@
       SUBROUTINE SEPIX
 !     *****************
      &     ( SPE3D , NBDIR , NFREQ , NPOIN, TETA, FREQ,
-     &     DFREQ, N_PICS, UV, VV,
-     &     BLOCHM0, BLOCTP, BLOCTMOY, BLOCDMOY)
+     &     DFREQ, N_PICS, UV, VV, VENT,
+     &     HM0_SYS, TP_SYS, TMOY_SYS, DMOY_SYS)
 !
 !     ==================================================================
 !     1. Explication sur les variables employees :
@@ -308,18 +308,17 @@
 !     2. Declaration des variables
 !     ==================================================================
 
-       USE BIEF_DEF
-       USE DECLARATIONS_TOMAWAC, ONLY: VENT
        IMPLICIT NONE   
 
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER N_PICS, NBDIR, NFREQ, NPOIN
-      DOUBLE PRECISION,INTENT(IN) ::    SPE3D(NPOIN,NBDIR,NFREQ),
+      DOUBLE PRECISION,INTENT(IN) :: SPE3D(NPOIN,NBDIR,NFREQ),
      &     FREQ(NFREQ), TETA(NBDIR), DFREQ(NFREQ)
-      DOUBLE PRECISION,INTENT(IN) :: UV(NPOIN), VV(NPOIN)
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: BLOCHM0, BLOCTP, BLOCTMOY,
-     &     BLOCDMOY
+      DOUBLE PRECISION, INTENT(IN) :: UV(NPOIN), VV(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: HM0_SYS(5,NPOIN),
+     &     TP_SYS(5,NPOIN), TMOY_SYS(5,NPOIN), DMOY_SYS(5,NPOIN)
+      LOGICAL,INTENT(IN) :: VENT
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
@@ -339,7 +338,7 @@
       LOGICAL   DEJAVU, COMBINE, FIRST, IMPR
       DOUBLE PRECISION    SPEMAX, GRAVIT
       INTEGER   JD_MAX,JF_MAX
-      INTEGER   SP_A, SP_B, NTMES, IP
+      INTEGER   SP_A, SP_B, NTMES, IP, ABSENT
       DOUBLE PRECISION FPICTO, DPICTO, TPICTO,TM01TO, DTETA,
      &     HS_TOT, TETATO
 
@@ -358,7 +357,8 @@
       COEF_A = 0.0000003
       COEF_B = 0.00020
       KSI = 0.65 
-
+      ABSENT = 0
+      
       DO IP=1,NPOIN
 !     ==================================================================
 !     ******************************************************************
@@ -510,7 +510,7 @@
 !      """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 !      WRITE(NTMES,*)' - Sequence numero',N_SEQ
 !      WRITE(NTMES,*)'""""""""""""""""""""""""""""""""'
-        WRITE(NTMES,1001) N_PICS
+!        WRITE(NTMES,1001) N_PICS
       IF (IMPR) THEN
         WRITE(NTMES,1001) N_PICS
  1001 FORMAT('- SEPIX_Step 1: nb de pics identifies................',I6) 
@@ -577,7 +577,7 @@
         M0_PIC(I_PICS)=AUX  
       ENDDO
       IF (N_PICS.EQ.0) THEN
-        WRITE(*,*) 'PAS DE PIC AU SPECTRE'
+        ABSENT = ABSENT + 1 
         DO JF=1,NFREQ
           DO JD=1,NBDIR
             JD_VOI(9,(JF-1)*NBDIR+JD)=JD
@@ -620,7 +620,7 @@
           ENDIF
         ENDDO
       ENDDO
-      WRITE(*,*) 'SPEMAX',SPEMAX
+!      WRITE(*,*) 'SPEMAX',SPEMAX
       IF (SPEMAX.EQ.0.D0) THEN
         WRITE(*,*) 'PAS D ENERGIE'
         DO JF=1,NFREQ
@@ -690,8 +690,8 @@
         VITU10 = 0
         TETU10 = 0
       ENDIF
-      WRITE(6,*) '--------------STEP2----------------'
-      WRITE(6,1002) VITU10,TETU10
+!      WRITE(6,*) '--------------STEP2----------------'
+!      WRITE(6,1002) VITU10,TETU10
  1002 FORMAT('- SEPIX_Step 2: Identification mer de vent pour le vent'/
      &       '  local U10 = ',F10.3,' m/s et direction = ',F10.3,' rad')
 
@@ -772,12 +772,12 @@
 !     5. SETP 3: COMBINATION OF SWELL SYSTEMS - CRITERION 1
 !     ******************************************************************
 !     ==================================================================
-      WRITE(6,*)  '===================================================='
-      WRITE(6,*)  '===========>  STEP 3 - critere 1  < ================'
-      WRITE(6,*)  '===================================================='
-      WRITE(NTMES,*)''
-      WRITE(NTMES,*) '- SPEPIX_Step 3 - combinaison des pics critere 1'
-      WRITE(NTMES,*) '"""""""""""""""""""""""""""""""""""""""""""""""""'
+!      WRITE(6,*)  '===================================================='
+!      WRITE(6,*)  '===========>  STEP 3 - critere 1  < ================'
+!      WRITE(6,*)  '===================================================='
+!      WRITE(NTMES,*)''
+!      WRITE(NTMES,*) '- SPEPIX_Step 3 - combinaison des pics critere 1'
+!      WRITE(NTMES,*) '"""""""""""""""""""""""""""""""""""""""""""""""""'
 
 !      5.0. Initialisataion : 
 !      """""""""""""""""""""""
@@ -1116,10 +1116,9 @@
 !     ******************************************************************
 !     ==================================================================
 
-
-      WRITE(6,*)  '===================================================='
-      WRITE (6,*) '===========>  STEP 3 - critere 2  < ================'
-      WRITE(6,*)  '===================================================='
+!      WRITE(6,*)  '===================================================='
+!      WRITE (6,*) '===========>  STEP 3 - critere 2  < ================'
+!      WRITE(6,*)  '===================================================='
 
       IF (IMPR) THEN
         WRITE(NTMES,*)''
@@ -1640,9 +1639,9 @@
 !     ******************************************************************
 !     ==================================================================
 
-      WRITE(6,*)  '===================================================='
-      WRITE (6,*) '===========>  STEP 5  <============================='
-      WRITE(6,*)  '===================================================='
+!      WRITE(6,*)  '===================================================='
+!      WRITE (6,*) '===========>  STEP 5  <============================='
+!      WRITE(6,*)  '===================================================='
       
       IF (IMPR) THEN        
         WRITE (NTMES,*)''
@@ -1727,8 +1726,8 @@
         TETA2(I_PICS)=0
       ENDDO
 !
-      write(NTMES,*)'Parametres des pics de houle'
-      write(NTMES,*)'""""""""""""""""""""""""""""'
+!      write(NTMES,*)'Parametres des pics de houle'
+!      write(NTMES,*)'""""""""""""""""""""""""""""'
       i=0
       DO I_PICS=1,N_PICS   
         A=0
@@ -1759,7 +1758,7 @@
           ENDDO
           IF (ABS(AUX1-M_BETA(i)).GT.0.01) THEN
             WRITE(NTMES,*)I,M0_NSW(i),M_BETA(i),AUX1
-            WRITE(NTMES,*)'PROBLEME DE CALCUL D ENERGIE'
+            WRITE(NTMES,*)'PROBLEME DE CALCUL D ENERGIE AU POINT',IP
           ENDIF
 !       
           A_RMS(i)=1.414*SQRT(AUX1)
@@ -1792,10 +1791,10 @@ c$$$          ENDIF
           EPS(i)=(ABS(1-(SIN_T(i)**2+COS_T(i)**2)))**0.5
           SIGMA(i)=(1+0.1547*EPS(i)**3)*asin(EPS(i))  
           N_COMP(i)=A
-          BLOCHM0%ADR(i)%P%R(IP)=HS(i)
-          BLOCTP%ADR(i)%P%R(IP)=1./FREQ(JF_PIC)
-          BLOCTMOY%ADR(i)%P%R(IP)=1./FRMOY(i)
-          BLOCDMOY%ADR(i)%P%R(IP)=TETAP(i)*360./DEUPI
+          HM0_SYS(i,IP)=HS(i)
+          TP_SYS(i,IP)=1./FREQ(JF_PIC)
+          TMOY_SYS(i,IP)=1./FRMOY(i)
+          DMOY_SYS(i,IP)=TETAP(i)*360./DEUPI
         ENDIF 
  1111   CONTINUE
 
@@ -1818,8 +1817,8 @@ c$$$          ENDIF
 
 !      5.1. Calcul des parametres pour le systeme de mer de vent
 !      """""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-      write(NTMES,*)'Parametres des pics de mer de vent'
-      write(NTMES,*)'""""""""""""""""""""""""""""""""""'
+!      write(NTMES,*)'Parametres des pics de mer de vent'
+!      write(NTMES,*)'""""""""""""""""""""""""""""""""""'
 
 !     introduction d 'une constante TETAWS(1) relatif a la mer de vent 
       IF ((NPICWS.EQ.1).AND.(G_PIWS(1).GT.0)) THEN 
@@ -1913,7 +1912,8 @@ c$$$      ENDIF
           JF_VOI(9,(JF-1)*NBDIR+JD)=JF
         ENDDO
       ENDDO
-      ENDDO ! NPOIN
+      ENDDO                     ! NPOIN
+      WRITE(*,*) 'ABSENCE DE PIC SUR ',ABSENT,' POINTS DE',NPOIN  
       RETURN
       END SUBROUTINE 
       

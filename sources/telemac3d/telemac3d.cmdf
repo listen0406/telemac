@@ -1075,6 +1075,7 @@ files: declarations_tomawac.f
   nomvar_tomawac.f
   lecdon_tomawac.f
   point_tomawac.f
+  padine_mod.f
   user_anamar.f
   anamar.f
   user_current.f
@@ -1202,7 +1203,6 @@ files: declarations_tomawac.f
   windiss3.f
   wipj.f
   wac.F
-  padine_mod.f
 
 [waqtel]
 path: <root>|sources|waqtel

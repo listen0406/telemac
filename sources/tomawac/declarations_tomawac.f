@@ -67,19 +67,23 @@
 !
 !     Secondary Wave height 
       TYPE(BIEF_OBJ), TARGET :: SHM0_1, SHM0_2, SHM0_3, SHM0_4,
-     &     SHM0_5, BLOCHM0
+     &     SHM0_5
+      DOUBLE PRECISION, TARGET, ALLOCATABLE, DIMENSION(:,:) :: HM0_SYS
 !
 !     Secondary Peak Period 
       TYPE(BIEF_OBJ), TARGET :: STP_1, STP_2, STP_3, STP_4,
-     &     STP_5, BLOCTP
+     &     STP_5
+      DOUBLE PRECISION, TARGET, ALLOCATABLE, DIMENSION(:,:) :: TP_SYS
 !
 !     Secondary Mean Period 
       TYPE(BIEF_OBJ), TARGET :: STMOY_1, STMOY_2, STMOY_3, STMOY_4,
-     &     STMOY_5, BLOCTMOY
+     &     STMOY_5
+      DOUBLE PRECISION, TARGET, ALLOCATABLE, DIMENSION(:,:) :: TMOY_SYS
 !
 !     Secondary Mean Direction
       TYPE(BIEF_OBJ), TARGET :: SDMOY_1, SDMOY_2, SDMOY_3, SDMOY_4,
-     &     SDMOY_5, BLOCDMOY
+     &     SDMOY_5
+      DOUBLE PRECISION, TARGET, ALLOCATABLE, DIMENSION(:,:) :: DMOY_SYS
 !     
 !     Mean Direction
       TYPE(BIEF_OBJ), TARGET :: SDMOY
