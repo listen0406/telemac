@@ -116,7 +116,7 @@
             IF(DEUKD.GT.LIMSINH) THEN
               CG1=0.5D0/CPHAS
             ELSE
-               CG1=(0.5D0+XK(IP,IFF)*DEPTH(IP)/SINH(DEUKD))/CPHAS
+              CG1=(0.5D0+XK(IP,IFF)*DEPTH(IP)/SINH(DEUKD))/CPHAS
             ENDIF
             B=CG1*F_INT(IP)*XK(IP,IFF)**3
             SQBSCMOUT4=SQRT(B*SURCMOUT4)
