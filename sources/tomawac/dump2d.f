@@ -194,21 +194,19 @@
       IF(SORLEO(34)) THEN
         CALL WPOWER(XF1, CG, NF, NDIRE, NPOIN2)
       ENDIF
-!      IF (SORLEO(41)) then
-!     endif
-!     IF (SECONDARY) THEN
-      DO IPIC=1,5
-        DO IP=1,NPOIN2
-          BLOCHM0%ADR(IPIC)%P%R(IP)=0.D0
-          BLOCTP%ADR(IPIC)%P%R(IP)=0.D0
-          BLOCTMOY%ADR(IPIC)%P%R(IP)=0.D0
-          BLOCDMOY%ADR(IPIC)%P%R(IP)=0.D0
+      IF (SECONDARY) THEN
+        DO IPIC=1,5
+          DO IP=1,NPOIN2
+            HM0_SYS(IPIC, IP) = 0.D0
+            TP_SYS(IPIC, IP) = 0.D0
+            TMOY_SYS(IPIC, IP) = 0.D0
+            DMOY_SYS(IPIC, IP) = 0.D0
+          ENDDO
         ENDDO
-      ENDDO
-      CALL SEPIX(XF1, NDIRE, NF, NPOIN2, TETA, FREQ, DFREQ,
-     &     N_PICS, UV, VV,
-     &     BLOCHM0, BLOCTP, BLOCTMOY, BLOCDMOY)
-!      ENDIF
+        CALL SEPIX(XF1, NDIRE, NF, NPOIN2, TETA, FREQ, DFREQ,
+     &       N_PICS, UV, VV, VENT,
+     &       HM0_SYS, TP_SYS, TMOY_SYS, DMOY_SYS)
+      ENDIF
 !     
 !     ------------------------------- USER FUNCTION
 !
