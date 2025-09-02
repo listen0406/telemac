@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+BIEF: rename SPLIT subroutine to be compliant with latest Fortran standard
+(new name SPLIT_VELTKAMP now defined out of twoprod.f)
+
 All modules: enable simulations before November 17th 1858
 
 Documentation: convert all Fortran comments for subroutines, functions,

@@ -85,6 +85,7 @@ files: bief_def.f
   assvec.f
   bief_nbseg.f
   mv0202.f
+  split_veltkamp.f
   twoprod.f
   ov_comp.f
   mv0303.f

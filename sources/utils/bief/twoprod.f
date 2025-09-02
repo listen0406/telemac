@@ -21,42 +21,16 @@
 !
 !-----------------------------------------------------------------------
 !
-      AH=0.D0
-      AL=0.D0
-      BH=0.D0
-      BL=0.D0
-      X=A*B
-      CALL SPLIT(A,AH,AL)
-      CALL SPLIT(B,BH,BL)
-      Y=AL*BL-(((X-AH*BH)-AL*BH)-AH*BL)
-!
+      AH = 0.D0
+      AL = 0.D0
+      BH = 0.D0
+      BL = 0.D0
+      X = A*B
+      CALL SPLIT_VELTKAMP(A,AH,AL)
+      CALL SPLIT_VELTKAMP(B,BH,BL)
+      Y = AL*BL-(((X-AH*BH)-AL*BH)-AH*BL)
 !
 !-----------------------------------------------------------------------
 !
+      RETURN
       END
-!
-!-----------------------------------------------------------------------
-!
-      SUBROUTINE SPLIT
-     &  (A,X,Y)
-!
-        DOUBLE PRECISION, INTENT(IN)  :: A
-        DOUBLE PRECISION, INTENT(OUT) :: X,Y
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-        DOUBLE PRECISION Z
-        INTEGER CONSTANTE
-!
-!-----------------------------------------------------------------------
-!
-        CONSTANTE= 134217729
-        Z=0.D0
-        Z=CONSTANTE*A
-        X=Z-(Z-A)
-        Y=A-X
-!
-      END SUBROUTINE SPLIT
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!

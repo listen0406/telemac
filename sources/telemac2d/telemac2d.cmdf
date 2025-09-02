@@ -67,6 +67,7 @@ files: bief_def.f
   ovd.f
   ovd_2.f
   ov_2.f
+  split_veltkamp.f
   twoprod.f
   twosum.f
   ov_comp.f
