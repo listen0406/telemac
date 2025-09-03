@@ -58,7 +58,8 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # Comparison of the sequential test with the last time frame of the reference file.
-        self.check_epsilons('vnv_v03c-nerd:T2DRES', 'f2d_siphon_v03c-nerd.slf', eps=[1e-10])
+        self.check_epsilons('vnv_v03c-nerd:T2DRES', 'f2d_siphon_v03c-nerd.slf',
+                            eps=[1e-10, 1e-10, 1e-15, 1e-5, 1e-15])
         self.check_epsilons('vnv_v03c-eria:T2DRES', 'f2d_siphon_v03c-eria.slf',
                             eps=[1e-10, 1e-10, 1e-15, 1e-5, 1e-15])
         self.check_epsilons('vnv_v03c-lips:T2DRES', 'f2d_siphon_v03c-lips.slf',

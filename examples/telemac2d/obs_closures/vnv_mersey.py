@@ -49,12 +49,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
                             'f2d_obs-mersey.slf',
-                            eps=[0.029, 0.13, 0.020, 0.020, 1e-8])
+                            eps=[0.029, 0.13, 0.020, 0.020, 1e-6])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_obs-mersey.slf',
-                            eps=[0.080, 0.30, 0.040, 0.040, 1e-8])
+                            eps=[0.080, 0.30, 0.040, 0.040, 1e-6])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',

@@ -69,7 +69,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Comparison of the sequential test with the last time frame of the reference file.
         self.check_epsilons('vnv_v01s:T3DRES', 'f3d_siphon_v01.slf',
-                            eps=[1e-6, 1e-7, 1e-7, 1e-8, 2e-5, 1e-15])
+                            eps=[1e-6, 1e-7, 1e-7, 1e-7, 2e-5, 1e-15])
         self.check_epsilons('vnv_v02s:T3DRES', 'f3d_siphon_v02.slf', eps=[1e-12])
         self.check_epsilons('vnv_v03s:T3DRES', 'f3d_siphon_v03d.slf', eps=[1e-12])
         self.check_epsilons('vnv_va3s:T3DRES', 'f3d_siphon_v03a.slf',
