@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+GAIA: new variables Rouse number and Shields number for GAIA results file
+
 BIEF: rename SPLIT subroutine to be compliant with latest Fortran standard
 (new name SPLIT_VELTKAMP now defined out of twoprod.f)
 

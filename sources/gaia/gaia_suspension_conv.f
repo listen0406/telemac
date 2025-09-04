@@ -22,7 +22,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION R1,I1,I2,A,B,AUX,LAUX,LL,USTAR,ROUSE
+      DOUBLE PRECISION R1,I1,I2,A,B,AUX,LAUX,LL,USTAR,ROUSELOC
       INTEGER I
       INTEGER, POINTER, DIMENSION(:) :: GLOSEG1,GLOSEG2
 !
@@ -75,8 +75,8 @@
             A=MAX(A,B)
 !
 !   SIMPLIFIED VERSION
-            ROUSE=MIN(XWC(J)/MAX(USTAR,ZERO),1.D0)/KARMAN
-            R1=  1.D0-ROUSE
+            ROUSELOC=MIN(XWC(J)/MAX(USTAR,ZERO),1.D0)/KARMAN
+            R1=  1.D0-ROUSELOC
             LAUX=LOG(A)
 !
             IF(ABS(R1).LT.1.D-8) THEN
