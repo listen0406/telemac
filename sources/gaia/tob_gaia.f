@@ -116,7 +116,6 @@
           CALL KS_GAIA(IKS,KS,KSP,KSR,KSPRATIO,HOULE,
      &                    GRAV,XMVE,XMVS,VCE,
      &                    HN,ACLADM,UNORM,UW,TW,NPOIN)
-!          CALL COEFRO_GAIA(CF,HN,KS,NPOIN,KARMAN)
 
 !     If there is sediment at the bottom, the dune roughness is sent to telemac
 !     otherwise the initial telemac value is taken

@@ -74,7 +74,7 @@
 !-----------------------------------------------------------------------
 !     Friction law parameter either:
 !     -set from gaia parameter file
-!     -recomputed from bed features (KSCALC only weh sand)
+!     -recomputed from bed features (KSCALC only when sand)
 !     -or (with sand) recomputed to match friction (Nikuradse) and passed to hydro
 !     -else (mud) unchanged                                
       IF (CFGACALC) THEN
@@ -116,6 +116,8 @@
       ELSE
         CALL OV('X=Y     ', X=CFGA%R, Y=CF%R, DIM1=CF%DIM1)
       ENDIF
+!     Last possibility: user defined friction coefficient
+      CALL USER_CFGA(CFGA)
 !
 !-----------------------------------------------------------------------
 !
