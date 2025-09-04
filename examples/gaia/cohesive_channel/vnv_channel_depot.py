@@ -23,13 +23,13 @@ class VnvStudy(AbstractVnvStudy):
         Defining the studies
         """
 
-        # Erosion scalar mode T2D+GAI
+        # Settling scalar mode T2D+GAI
         self.add_study('vnv_1',
                        'telemac2d',
                        't2d_depot.cas')
 
 
-        # Erosion parallel mode T2D+GAI
+        # Settling parallel mode T2D+GAI
         cas = TelemacCas('t2d_depot.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
@@ -39,33 +39,61 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
 
-        # Erosion scalar mode T2D+GAI
+        # Settling scalar mode T2D+GAI
         self.add_study('vnv_3',
                        'telemac2d',
                        't2d_depot_diff.cas')
 
 
-        # Erosion parallel mode T2D+GAI
+        # Settling parallel mode T2D+GAI
         cas = TelemacCas('t2d_depot_diff.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
         self.add_study('vnv_4',
                        'telemac2d',
-                       't2d_erosion_depot_par.cas',
+                       't2d_depot_diff_par.cas',
                        cas=cas)
 
-        # Erosion scalar mode T2D+GAI
+        # Settling scalar mode T2D+GAI
         self.add_study('vnv_5',
                        'telemac2d',
                        't2d_depot_fv.cas')
 
-        # Erosion parallel mode T2D+GAI
+        # Settling parallel mode T2D+GAI
         cas = TelemacCas('t2d_depot_fv.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
         self.add_study('vnv_6',
                        'telemac2d',
-                       't2d_erosion_fv_par.cas',
+                       't2d_depot_fv_par.cas',
+                       cas=cas)
+
+        # Settling with specific GAIA friction coefficient
+        self.add_study('vnv_7',
+                       'telemac2d',
+                       't2d_depot_coefga.cas')
+
+        # Settling parallel mode T2D+GAI
+        cas = TelemacCas('t2d_depot_coefga.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_8',
+                       'telemac2d',
+                       't2d_depot_coefga_par.cas',
+                       cas=cas)
+        
+        # Settling with specific user defined GAIA friction coefficient
+        self.add_study('vnv_9',
+                       'telemac2d',
+                       't2d_depot_coefga_uf.cas')
+
+        # Settling parallel mode T2D+GAI
+        cas = TelemacCas('t2d_depot_coefga_uf.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_10',
+                       'telemac2d',
+                       't2d_depot_coefga_uf_par.cas',
                        cas=cas)
 
     def _check_results(self):
@@ -130,6 +158,26 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison seq/par.
         self.check_epsilons('vnv_5:GAIRES',
                             'vnv_6:GAIRES',
+                            eps=[1.E-5])
+        
+        # Comparison between specific gaai friction and corresponding user defined friction coefficient
+        self.check_epsilons('vnv_7:GAIRES',
+                            'vnv_9:GAIRES',
+                            eps=[1.E-5])
+
+        # Comparison seq/par
+        self.check_epsilons('vnv_7:GAIRES',
+                            'vnv_8:GAIRES',
+                            eps=[1.E-5])
+        
+        # Comparison between custom bottom stress and stress computed with user defined friction coefficient
+        self.check_epsilons('vnv_1:GAIRES',
+                            'vnv_9:GAIRES',
+                            eps=[1.E-10])
+
+        # Comparison seq/par
+        self.check_epsilons('vnv_9:GAIRES',
+                            'vnv_10:GAIRES',
                             eps=[1.E-5])
 
     def _post(self):

@@ -3318,5 +3318,19 @@
 !
 !-----------------------------------------------------------------------
 !
+      INTERFACE
+        SUBROUTINE USER_CFGA
+     & (CFGA)
+      USE BIEF
+      USE DECLARATIONS_TELEMAC2D
+      USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
+      TYPE(BIEF_OBJ),    INTENT(INOUT):: CFGA
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+
       END MODULE INTERFACE_TELEMAC2D
 
