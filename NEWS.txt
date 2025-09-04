@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-2D/TELEMAC-3D/GAIA/TOMAWAC: fix CHECKING THE MESH when coupling several
+modules
+
 GAIA: new variables Rouse number and Shields number for GAIA results file
 
 BIEF: rename SPLIT subroutine to be compliant with latest Fortran standard

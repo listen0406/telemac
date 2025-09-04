@@ -638,7 +638,8 @@
 !
       SET_LAG  = MOTLOG(ADRESS(3,27) )
 !     Checking the mesh
-      CHECK_MESH = MOTLOG(ADRESS(3,29) )
+!     CHECK_MESH.OR. if already set to true in TELEMAC-2D or TELEMAC-3D
+      CHECK_MESH = CHECK_MESH.OR.MOTLOG(ADRESS(3,29) )
 !     NEW IMPLEMENTATION FOR CROSS-SECTION
 !     DOFLUX = MOTLOG(ADRESS(3,61) )
 !##> RK @ BAW
