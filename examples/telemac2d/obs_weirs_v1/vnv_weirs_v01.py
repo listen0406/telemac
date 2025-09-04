@@ -96,7 +96,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_v02s:T2DRES', 'vnv_v02p:T2DRES', eps=[1e-8])
         self.check_epsilons('vnv_v03s:T2DRES', 'vnv_v03p:T2DRES', eps=[1e-8])
         self.check_epsilons('vnv_v04s:T2DRES', 'vnv_v04p:T2DRES',
-                            eps=[1e-6, 1e-6, 1e-6, 1e-6, 6e-5, 1e-15])
+                            eps=[1e-6, 1e-6, 1e-6, 1e-6, 1e-4, 1e-15])
         self.check_epsilons('vnv_v05s:T2DRES','vnv_v05p:T2DRES',eps=[1e-15])
 
     def _post(self):

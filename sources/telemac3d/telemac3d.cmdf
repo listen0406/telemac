@@ -829,14 +829,10 @@ path: <root>|sources|telemac2d
 files: friction_def.f
   declarations_telemac2d.f
   obs_geometry.f
-  obs_pond.f
-  obs_breach.f
-  obs_bridge.f
   obs_closure.f
+  obs_pond.f
   obs_ctrlloc.f
   obs_culvert.f
-  obs_sluice.f
-  obs_turbine.f
   obs_weir.f
   obs_controls.f
   user_wei_controls.f
