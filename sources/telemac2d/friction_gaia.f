@@ -96,13 +96,9 @@
           CALL KS_GAIA(IKS,CHESTRGA,KSP,KSR,KSPRATIO,HOULE,
      &                 GRAV,XMVE,XMVS,VCE,
      &                 H,ACLADM,Temp,UW,TW,NPOIN)
-
-!          CALL KS_GAIA(GRAV,VCE,H,Temp,NPOIN,CHESTRGA,KSP,KSR,
-!     &               KSPRATIO,ACLADM)
-!          CALL OV('X=Y     ', X=CHESTRGA%R, Y=KS%R, DIM1=KS%DIM1)
           KFROTGA = 5
         ELSE
-          CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
+!          CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
           DO I =1,NPOIN
             A = -KARMAN*SQRT(2.D0/MAX(CF%R(I),ZERO_GA))
             CHESTRGA%R(I)=CSTE*H%R(I)*EXP(A)
