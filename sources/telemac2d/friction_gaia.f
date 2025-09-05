@@ -4,8 +4,8 @@
 !
      & (H,U,V,
      & CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
-     & KSP,KSR,ACLADM,KSPRATIO,KSCALC,
-     & CFGACALC,VCE,GRAV,KARMAN,NSAND,
+     & IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,CFGACALC,
+     & HOULE,XMVE,XMVS,VCE,GRAV,KARMAN,UW,TW,NSAND,
      & NPOIN,NOMBLAY,Temp,MESH,CODE,ZERO_GA,ES,
      & CFGA)
 !
@@ -18,6 +18,7 @@
 
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| ACLADM         |-->| Mean diametr of active layer
 !| CF             |<--| ADIMENSIONAL FRICTION COEFFICIENT
 !| CFGA           |<--| GAIA ADIMENSIONAL FRICTION COEFFICIENT
 !| CFGACALC       |-->| SPECIFIC GAIA FRICTION COMPUTATION OPTION
@@ -26,32 +27,40 @@
 !| YAFV           |-->| IF YES FINITE VOLUMES
 !| GRAV           |-->| GRAVITY
 !| H              |-->| WATER DEPTH
+!| HOULE          |-->| Logical, wave effect or not
+!| IKS            |-->| Flag, choice of bed roughness predictor
+!| KSP            |<->| Bed skin roughness
+!| KSR            |<->| Ripple bed roughness
+!| KSPRATIO       |-->| Ratio between skin bed roughness and grain diameter
 !| KARMAN         |-->| VON KARMAN CONSTANT
 !| KFROTGA        |-->| FRICTION LAW ON BOTTOM
 !| NPOIN          |-->| NUMBER OF POINTS
 !| MESH           |-->| MESH STRUCTURE
 !| Temp           |<->| WORK BIEF_OBJ STRUCTURE
+!| TW             |-->| Wave period
 !| U              |-->| X-COMPONENT OF VELOCITY
+!| UW             |-->| Orbital wave velocity
 !| V              |-->| Y-COMPONENT OF VELOCITY
 !| VCE            |-->| WATER VISCOSITY
+!| XMVE           |-->| Fluid density
+!| XMVS           |-->| Sediment density
 !| CODE           |-->| CALLED PROGRAM IN COUPLING
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !
       USE BIEF
-!      USE DECLARATIONS_GAIA, ONLY: ES, ZERO ! KS and ZERO are declared here to avoid ambiguity with resp T2D and T3D, ES because of its structure
-!      USE INTERFACE_GAIA, ONLY: KS_GAIA
+      USE INTERFACE_GAIA, ONLY: KS_GAIA
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,           INTENT(INOUT):: KFROTGA
-      INTEGER,           INTENT(IN)   :: NPOIN, NSAND, NOMBLAY
-      LOGICAL,            INTENT(IN)  :: KSCALC, CFGACALC
+      INTEGER,           INTENT(IN)   :: NPOIN, NSAND, NOMBLAY, IKS
+      LOGICAL,            INTENT(IN)  :: KSCALC, CFGACALC, HOULE
       DOUBLE PRECISION,  INTENT(IN)   :: GRAV,KARMAN,VCE,FFONGA
-      DOUBLE PRECISION,   INTENT(IN)  :: KSPRATIO,ZERO_GA
+      DOUBLE PRECISION,  INTENT(IN)   :: KSPRATIO,ZERO_GA, XMVE,XMVS
       TYPE(BIEF_OBJ),    INTENT(INOUT):: Temp,CHESTR,CHESTRGA,CFGA,CF
-      TYPE(BIEF_OBJ),    INTENT(IN)   :: ACLADM
+      TYPE(BIEF_OBJ),    INTENT(IN)   :: ACLADM, TW, UW
       TYPE(BIEF_OBJ),    INTENT(INOUT):: KSP,KSR
       TYPE(BIEF_OBJ),    INTENT(IN)   :: H,U,V
       TYPE(BIEF_MESH),   INTENT(INOUT):: MESH
@@ -79,24 +88,30 @@
 !     -else (mud) unchanged                                
       IF (CFGACALC) THEN
           CALL OS('X=C     ',X=CHESTRGA,C=FFONGA)
-      ELSEIF (KSCALC) THEN
-        CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
-        CALL OS('X=CY    ', X=KSR, Y=ACLADM, C=KSPRATIO)
-        CALL OS('X=N(Y,Z)',X=Temp,Y=U,Z=V)
-        CALL KS_GAIA(GRAV,VCE,H,Temp,NPOIN,CHESTRGA,KSP,KSR,
-     &               KSPRATIO,ACLADM)
-!        CALL OV('X=Y     ', X=CHESTRGA%R, Y=KS%R, DIM1=KS%DIM1)
-        KFROTGA = 5
       ELSEIF (NSAND.GT.0) THEN
-        CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
-        DO I =1,NPOIN
-          A = -KARMAN*SQRT(2.D0/MAX(CF%R(I),ZERO_GA))
-          CHESTRGA%R(I)=CSTE*H%R(I)*EXP(A)
-          CHESTRGA%R(I)=MAX(CHESTRGA%R(I),KSP%R(I))
-          IF(ES(I,1).GT.0.D0) THEN
-            CHESTR%R(I) = CHESTRGA%R(I)
-          ENDIF
-        ENDDO
+        IF (KSCALC) THEN
+          CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
+          CALL OS('X=CY    ', X=KSR, Y=ACLADM, C=KSPRATIO)
+          CALL OS('X=N(Y,Z)',X=Temp,Y=U,Z=V)
+          CALL KS_GAIA(IKS,CHESTRGA,KSP,KSR,KSPRATIO,HOULE,
+     &                 GRAV,XMVE,XMVS,VCE,
+     &                 H,ACLADM,Temp,UW,TW,NPOIN)
+
+!          CALL KS_GAIA(GRAV,VCE,H,Temp,NPOIN,CHESTRGA,KSP,KSR,
+!     &               KSPRATIO,ACLADM)
+!          CALL OV('X=Y     ', X=CHESTRGA%R, Y=KS%R, DIM1=KS%DIM1)
+          KFROTGA = 5
+        ELSE
+          CALL OS('X=CY    ', X=KSP, Y=ACLADM, C=KSPRATIO)
+          DO I =1,NPOIN
+            A = -KARMAN*SQRT(2.D0/MAX(CF%R(I),ZERO_GA))
+            CHESTRGA%R(I)=CSTE*H%R(I)*EXP(A)
+            CHESTRGA%R(I)=MAX(CHESTRGA%R(I),KSP%R(I))
+            IF(ES(I,1).GT.0.D0) THEN
+              CHESTR%R(I) = CHESTRGA%R(I)
+            ENDIF
+          ENDDO
+        ENDIF
       ENDIF     
 !     Then determination the friction coefficient:
 !     - for set or KSCALC computed parameter -> applying friction law

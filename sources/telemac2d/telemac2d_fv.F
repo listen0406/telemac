@@ -25,7 +25,7 @@
      &                    SAVE_UCONV,SAVE_VCONV,VCE,FFONGA,CHESTRGA,
      &                    KFROTGA, CFGAIA,KSP,KSR, ACLADM,CFGACALC,
      &                    KSPRATIO, KSCALC, NSAND, ES, NOMBLAY,
-     &                    ZERO_GA=>ZERO
+     &                    ZERO_GA=>ZERO, IKS,HOULE,XMVE,XMVS0,TW,UW
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,IND_SF,IND_CSF,IND_CSF2,
      &                               KIN_MICROPOL
@@ -729,8 +729,9 @@
         IF(SUSP1) THEN
 !
           CALL FRICTION_GAIA(HN,U,V,CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
-     &                       KSP,KSR,ACLADM,KSPRATIO,KSCALC,CFGACALC,
-     &                       VCE,GRAV,KARMAN,NSAND, NPOIN,NOMBLAY,T2,
+     &                       IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,
+     &                       CFGACALC,HOULE,XMVE,XMVS0(1),VCE,GRAV,
+     &                       KARMAN,UW,TW,NSAND, NPOIN,NOMBLAY,T2,
      &                       MESH,CODE1,ZERO_GA,ES,CFGAIA)
 
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, SUSPENSION'
@@ -747,8 +748,9 @@
         ELSEIF(GAIA_CHARR.AND.YAGAI) THEN
 !
           CALL FRICTION_GAIA(HN,U,V,CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
-     &                       KSP,KSR,ACLADM,KSPRATIO,KSCALC,CFGACALC,
-     &                       VCE,GRAV,KARMAN,NSAND, NPOIN,NOMBLAY,T2,
+     &                       IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,
+     &                       CFGACALC,HOULE,XMVE,XMVS0(1),VCE,GRAV,
+     &                       KARMAN,UW,TW,NSAND, NPOIN,NOMBLAY,T2,
      &                       MESH,CODE1,ZERO_GA,ES,CFGAIA)
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, BEDLOAD'
@@ -847,8 +849,9 @@
         CALL CONFIG_CODE(6)
 !
           CALL FRICTION_GAIA(HN,U,V,CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
-     &                       KSP,KSR,ACLADM,KSPRATIO,KSCALC,CFGACALC,
-     &                       VCE,GRAV,KARMAN,NSAND, NPOIN,NOMBLAY,T2,
+     &                       IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,
+     &                       CFGACALC,HOULE,XMVE,XMVS0(1),VCE,GRAV,
+     &                       KARMAN,UW,TW,NSAND, NPOIN,NOMBLAY,T2,
      &                       MESH,CODE1,ZERO_GA,ES,CFGAIA)
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA, STEP 2'
 !

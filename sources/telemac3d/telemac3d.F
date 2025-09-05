@@ -25,7 +25,7 @@
      &                 XMVS0,NUM_ISUSP_ICLA,SETDEP,VCE,FFONGA,CHESTRGA,
      &                 KFROTGA, CFGAIA, KSP,KSR, ACLADM,NOMBLAY,
      &                 KSPRATIO, KSCALC, NSAND, ES, CFGACALC, 
-     &                 ZERO_GA=>ZERO
+     &                 ZERO_GA=>ZERO, IKS,HOULE,XMVE,UW,TW
       USE GOTM_COUPLING
 !
       USE DECLARATIONS_SPECIAL
@@ -1185,9 +1185,10 @@
         CALL CONFIG_CODE(5)
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALL GAIA_STEP'
         CALL FRICTION_GAIA(HN,U2D,V2D,CF,RUGOF,KFROTGA,FFONGA,
-     &                     CHESTRGA,KSP,KSR,ACLADM,KSPRATIO,KSCALC,
-     &                     CFGACALC,VCE,GRAV,KARMAN,NSAND, NPOIN2,
-     &                     NOMBLAY,T2_02,MESH2D,CODE1,ZERO_GA,ES,CFGAIA)
+     &                     CHESTRGA,IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,
+     &                     CFGACALC,HOULE,XMVE,XMVS0(1),VCE,GRAV,
+     &                     KARMAN,UW,TW,NSAND, NPOIN2,NOMBLAY,T2_02,
+     &                     MESH2D,CODE1,ZERO_GA,ES,CFGAIA)
 !
         CALL GAIA_STEP(
      &       LT,GRAPRD,LISPRD,NIT_ORI,U2D,V2D,H,ZF,
@@ -1814,9 +1815,10 @@
         CALL CONFIG_CODE(5)
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING GAIA_STEP 2'
         CALL FRICTION_GAIA(HN,U2D,V2D,CF,RUGOF,KFROTGA,FFONGA,
-     &                     CHESTRGA,KSP,KSR,ACLADM,KSPRATIO,KSCALC,
-     &                     CFGACALC,VCE,GRAV,KARMAN,NSAND, NPOIN2,
-     &                     NOMBLAY,T2_02,MESH2D,CODE1,ZERO_GA,ES,CFGAIA)
+     &                     CHESTRGA,IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,
+     &                     CFGACALC,HOULE,XMVE,XMVS0(1),VCE,GRAV,
+     &                     KARMAN,UW,TW,NSAND, NPOIN2,NOMBLAY,T2_02,
+     &                     MESH2D,CODE1,ZERO_GA,ES,CFGAIA)
         CALL GAIA_STEP(
      &       LT,GRAPRD,LISPRD,NIT_ORI,U2D,V2D,H,ZF,
      &       UETCAR,DELTAR,CF,RUGOF,CODE1,
