@@ -36,7 +36,7 @@ path: <root>|sources|utils|bief
 files: bief_def.f
   bief.f
   date_mjd2sec.f
-  find_variable.f
+  mod_find_variable.f
   couple_mod.F
   declarations_telemac.f
   bief_close_files.f

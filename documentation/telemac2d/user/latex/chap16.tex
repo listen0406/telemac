@@ -104,6 +104,58 @@ when the convergence occurs with 30 to 50 iterations.
 
 \section{Special types of programming}
 
+\subsection{Reading data from a file}
+
+Data can be read from input file using the \telfile{FIND\_VARIABLE} subroutine.
+This subroutine reads data from either SERAFIN or MED files, the standard file
+formats used in the \telemacsystem.
+Many different applications can be thought off.
+Typically one wants to use this subroutine to easily input a variable that
+varies in space.
+Examples are the use of a spatially varying diffusion coefficient or a
+non-erodible bed.
+When using this routine, two different uses cases can be distinguished:
+
+\begin{itemize}
+\item Stationary data (without time variation),
+\item Time varying data.
+\end{itemize}
+
+An example code for stationary data is given below, which reads a variable
+called 'SPATVAR' in the \telkey{GEOMETRY FILE} to an array (also called
+\telfile{SPATVAR}).
+
+\begin{lstlisting}[language=TelFortran]
+      CALL FIND_VARIABLE(T2D_FILES(T2DGEO)%FMT,
+     &      T2D_FILES(T2DGEO)%LU,'SPATVAR         ',SPATVAR,
+     &      NPOIN,IERR)
+      CALL CHECK_CALL(IERR,'FIND_VARIABLE:SPATVAR')
+\end{lstlisting}
+
+Since release 9.1, this subroutine is in a module.
+Therefore, also a \telfile{USE} statement needs to be added to the code:
+
+\begin{lstlisting}[language=TelFortran]
+      USE MOD_FIND_VARIABLE
+\end{lstlisting}
+
+An example code for time varying data is given below.
+The use of the \telfile{FILEOBJ} input argument is new since release 9.1 and
+optional.
+However, it is highly recommended to do so, because in that case, the I/O
+is optimized, potentially leading to smaller calculation times.
+Also note that the \telfile{OFFSET} input argument is strongly recommended,
+because using this argument, \telfile{FIND\_VARIABLE} can take the date in the
+input file (given in \telfile{IDATE} in a SERAFIN file) into account, when
+reading time varying data.
+
+\begin{lstlisting}[language=TelFortran]
+      CALL FIND_VARIABLE(T2D_FILES(T2DGEO)%FMT,
+     &      T2D_FILES(T2DGEO)%LU,'SPATTIMEVAR     ',SPATTIMEVAR,
+     &      NPOIN,IERR,AT,OFFSET=TEL_OFFSET,
+     &      FILEOBJ=T2D_FILES(T2DBI2))
+      CALL CHECK_CALL(IERR,'FIND_VARIABLE:SPATTIMEVAR')
+\end{lstlisting}
 
 \subsection{Changing bottom topography between two computations}
 

@@ -79,6 +79,20 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
+        #binary wind using new find variable. same mesh
+        self.add_study('vnv_7',
+                       'telemac2d',
+                       't2d_wind_txy-flex0.cas')
+
+        cas = TelemacCas('t2d_wind_txy-flex0.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_8',
+                       'telemac2d',
+                       't2d_wind_txy-flex0_par.cas',
+                       cas=cas)
+
+        del cas
 
 
     def _check_results(self):
@@ -143,12 +157,28 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_6:T2DRES',
                             eps=[1.e-15])
 
+        # new find variable method, using same mesh.
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_7:T2DRES',
+                            'f2d_wind_txy_bin.slf',
+                            eps=[1.e-5])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_8:T2DRES',
+                            'f2d_wind_txy_bin.slf',
+                            eps=[1.e-5])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_7:T2DRES',
+                            'vnv_8:T2DRES',
+                            eps=[1.e-5])
+
 
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_history
+        from postel.plot_vnv import vnv_plot2d
 
         res_vnv_1_t2dgeo, _ = self.get_study_res('vnv_1:T2DGEO')
         res_vnv_1_t2dres, _ = self.get_study_res('vnv_1:T2DRES')
@@ -285,6 +315,7 @@ class VnvStudy(AbstractVnvStudy):
                    grid_resolution=[20, 50],
                    fig_size=(15, 3),
                    fig_name='img/VelocityStreambintf')
+
 
         # Closing files
         res_vnv_1_t2dres.close()
