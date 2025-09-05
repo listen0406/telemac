@@ -310,7 +310,7 @@ files: bief_def.f
   segbor.f
   almesh.f
   date_mjd2sec.f
-  find_variable.f
+  mod_find_variable.f
   couple_mod.F
   impvec.f
   write_data.f

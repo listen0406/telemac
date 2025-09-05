@@ -22,6 +22,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE MOD_FIND_VARIABLE
 !
 !     DECLARATIONS MUST BE ADAPTED TO EVERY CODE
 !     THIS EXAMPLE APPLIES TO TELEMAC2D

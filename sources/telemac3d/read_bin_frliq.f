@@ -18,6 +18,7 @@
      &                                   NBOR2,NPTFR2,Z,NUMLIQ
       USE DECLARATIONS_SPECIAL
       USE BIEF
+      USE MOD_FIND_VARIABLE
       USE INTERFACE_HERMES
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

@@ -457,7 +457,7 @@ files: bief_def.f
   read_dataset.f
   bief_valida.f
   clip.f
-  find_variable.f
+  mod_find_variable.f
   crosfr.f
   fasp.f
   fond.f

@@ -399,7 +399,7 @@ files: bief_def.f
   bief_valida.f
   clip.f
   date_mjd2sec.f
-  find_variable.f
+  mod_find_variable.f
   crosfr.f
   fasp.f
   fond.f

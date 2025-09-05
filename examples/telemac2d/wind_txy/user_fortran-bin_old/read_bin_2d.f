@@ -19,6 +19,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_READ_BIN_2D => READ_BIN_2D
+      USE MOD_FIND_VARIABLE
       USE INTERFACE_HERMES
 !
       IMPLICIT NONE

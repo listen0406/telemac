@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+BIEF: Optimisation of IO in FIND_VARIABLE. Much less IO is needed when reading
+time varying data. Must add USE MOD_FIND_VARIABLE to use FIND_VARIABLE
+
 TELEMAC-2D/TELEMAC-3D/GAIA/TOMAWAC: fix CHECKING THE MESH when coupling several
 modules
 
