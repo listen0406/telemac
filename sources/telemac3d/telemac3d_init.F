@@ -537,6 +537,14 @@
         CALL OS('X=C     ',X=S3D_DMOY,C=S3D_D50)
       ENDIF
 !
+! SET WCHU TO 0. NEEDED FOR SCHEME FOR DIFFUSION OF TRACERS = 2 (SET_DIF)
+!
+      IF(NTRAC.GT.0) THEN
+        DO ITRAC=1,NTRAC
+          CALL OS('X=0     ',X=WCHU%ADR(ITRAC)%P)
+        ENDDO
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
 !     TEMPORARY: SETUP OBSTACLE GEOMETRIES AND PROPERTIES, IF PRESENT

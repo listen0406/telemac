@@ -1,6 +1,12 @@
 Latest changes
 ==============
 
+TELEMAC-3D/GAIA: option 2 for SCHEME FOR DIFFUSION OF TRACERS (T3D)
+and SCHEME FOR DIFFUSION OF SUSPENDED SEDIMENTS IN 3D (GAIA). With this option,
+only vertical diffusion is calculated using a tridiagonal solver, thus leading
+to a substantial speedup. These 2 keywords can now be specified for each
+tracer/sediment fraction separately.
+
 BIEF: Optimisation of IO in FIND_VARIABLE. Much less IO is needed when reading
 time varying data. Must add USE MOD_FIND_VARIABLE to use FIND_VARIABLE
 

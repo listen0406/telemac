@@ -1,4 +1,3 @@
-
 """
 Validation script for Cooper
 """
@@ -37,7 +36,7 @@ class VnvStudy(AbstractVnvStudy):
                        't3d_cooper_par.cas',
                        cas=cas)
         del cas
-        
+
         # Cooper scalar mode
         self.add_study('vnv_3',
                        'telemac3d',
@@ -52,6 +51,22 @@ class VnvStudy(AbstractVnvStudy):
                        't3d_cooperCas_par.cas',
                        cas=cas)
         del cas
+
+        # Cooper scalar mode
+        self.add_study('vnv_5',
+                       'telemac3d',
+                       't3d_cooperVertDiff.cas')
+
+
+        # Cooper parallel mode
+        cas = TelemacCas('t3d_cooperVertDiff.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_6',
+                       'telemac3d',
+                       't3d_cooperVertDiff_par.cas',
+                       cas=cas)
+
 
         # Post-treatment
         self.add_study('p3d',
@@ -94,6 +109,21 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_4:T3DRES',
                             eps=[1.E-10])
 
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_5:T3DRES',
+                            'f3d_cooperVertDiff.slf',
+                            eps=[1.E-10])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_6:T3DRES',
+                            'f3d_cooperVertDiff.slf',
+                            eps=[1.E-10])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_5:T3DRES',
+                            'vnv_6:T3DRES',
+                            eps=[1.E-10])
+
         # Comparison between Fortran and steering file defined layering
         self.check_epsilons('vnv_1:T3DRES',
                             'vnv_3:T3DRES',
@@ -111,14 +141,17 @@ class VnvStudy(AbstractVnvStudy):
         """
         import matplotlib.pyplot as plt
         import numpy as np
-        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
+        from postel.plot_vnv import vnv_plot2d
         from data_manip.computation.triangulation import triangulation_from_data
-        from postel.plot2d import plot2d_scalar_map, plot2d_triangle_mesh, plot2d_vectors, plot2d_scalar_filled_contour
+        from postel.plot2d import plot2d_triangle_mesh, plot2d_vectors, plot2d_scalar_filled_contour
         vnv_1_t2dcli = self.get_study_file('vnv_1:T3DCLI')
         vnv_1_t3dres = self.get_study_file('vnv_1:T3DRES')
         res_vnv_1_t3dres = TelemacFile(vnv_1_t3dres)
         vnv_1_t2dres = self.get_study_file('vnv_1:T3DHYD')
         res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres,bnd_file=vnv_1_t2dcli)
+        vnv_5_t3dres = self.get_study_file('vnv_5:T3DRES')
+        res_vnv_5_t3dres = TelemacFile(vnv_5_t3dres)
+
 
         #Plotting mesh
         vnv_plot2d('',
@@ -143,7 +176,7 @@ class VnvStudy(AbstractVnvStudy):
                    poly_number=poly_number,
                    aspect_ratio='equal',
                    fig_name='img/vert_mesh')
-        
+
         vnv_plot2d('TRACER 1',res_vnv_1_t3dres,
                    filled_contours=True,
                    plot_mesh=True,
@@ -169,6 +202,19 @@ class VnvStudy(AbstractVnvStudy):
                    aspect_ratio='equal',
                    fig_name='img/tracer_f')
 
+        vnv_plot2d('TRACER 1',res_vnv_5_t3dres,
+                   filled_contours=True,
+                   plot_mesh=True,
+                   y_label='z (m)(multiply by 50)',
+                   y_factor=50.0,
+                   poly=points,
+                   record=-1,
+                   fig_size=(12,3),
+                   cbar_label='Tracer',
+                   poly_number=poly_number,
+                   aspect_ratio='equal',
+                   fig_name='img/tracerVD_f')
+
         vnv_plot2d('VELOCITY',res_vnv_1_t3dres,
                    filled_contours=True,
                    plot_mesh=True,
@@ -181,7 +227,7 @@ class VnvStudy(AbstractVnvStudy):
                    poly_number=poly_number,
                    aspect_ratio='equal',
                    fig_name='img/velocity_i')
-        
+
         vnv_plot2d('VELOCITY',res_vnv_1_t3dres,
                    filled_contours=True,
                    plot_mesh=True,
@@ -194,7 +240,20 @@ class VnvStudy(AbstractVnvStudy):
                    poly_number=poly_number,
                    aspect_ratio='equal',
                    fig_name='img/velocity_f')
-        
+
+        vnv_plot2d('VELOCITY',res_vnv_5_t3dres,
+                   filled_contours=True,
+                   plot_mesh=True,
+                   y_label='z (m)(multiply by 50)',
+                   y_factor=50.0,
+                   poly=points,
+                   record=-1,
+                   cbar_label='Velocity (m/s)',
+                   fig_size=(12,3),
+                   poly_number=poly_number,
+                   aspect_ratio='equal',
+                   fig_name='img/velocityVD_f')
+
         vnv_plot2d('VELOCITY',res_vnv_1_t3dres,
 #                   filled_contours=True,
 #                   y_label='z (m)(multiply by 50)',
@@ -226,8 +285,9 @@ class VnvStudy(AbstractVnvStudy):
         velocity = np.sqrt(velox.flatten()**2 + veloy.flatten()**2)
         plot2d_scalar_filled_contour(fig2, axes2, mesh, velocity, data_name='Velocity (m/s)',\
                                  x_label="Distance (m)", y_label="Z (m)")
-        plot2d_vectors(fig2, axes2, mesh, velox.flatten(), veloy.flatten(), grid_resolution=[29, 29],\
-                       data_name='Velocity', color='k', grid_xlim=[1500, 2500], grid_ylim=[-10, 0], scale = 50)
+        plot2d_vectors(fig2, axes2, mesh, velox.flatten(), veloy.flatten(),\
+                       grid_resolution=[29, 29], data_name='Velocity', color='k',\
+                       grid_xlim=[1500, 2500], grid_ylim=[-10, 0], scale = 50)
         axes2.set(xlim=[1500, 2500], ylim=[-10, 0])
 
         filefig='img/vectorial'
