@@ -36,7 +36,7 @@ VELOCITY PROFILES                        : 5;5
 / PHYSICAL PARAMETERS
 /---------------------------------------------------------------------
 LAW OF BOTTOM FRICTION                              : 5
-FRICTION COEFFICIENT                                : 0.2
+FRICTION COEFFICIENT                                : 0.0015
 /
 TURBULENCE MODEL                                    : 1
 VELOCITY DIFFUSIVITY                                : 1.

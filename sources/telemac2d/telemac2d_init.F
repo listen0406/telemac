@@ -13,7 +13,7 @@
      &                             CFGAIA, KSP,KSR, ACLADM,CFGACALC,
      &                              KSPRATIO, KSCALC, NSAND,ES, 
      &                              ZERO_GA=>ZERO, NOMBLAY, IKS,HOULE,
-     &                              XMVE,XMVS0,UW,TW  
+     &                              XMVE,XMVS0,UW,TW, DCLA  
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
       USE DECLARATIONS_WAQTEL,ONLY: WAQPROCESS,O2SATU
       USE INTERFACE_TELEMAC2D
@@ -1537,12 +1537,13 @@
           GAIA_CHARR = .FALSE.
           GAIA_SUSP = .FALSE.
           IF(DEBUG.GT.0) WRITE(LU,*) 'FIRST CALL TO GAIA_INIT'
+          CALL OS('X=C     ',X=ACLADM    ,C=DCLA(1)) 
           CALL FRICTION_GAIA(H,U,V,CF,CHESTR,KFROTGA,FFONGA,CHESTRGA,
      &                       IKS,KSP,KSR,ACLADM,KSPRATIO,KSCALC,
      &                       CFGACALC,HOULE,XMVE,XMVS0(1),VCE,GRAV,
      &                       KARMAN,UW,TW,NSAND, NPOIN,NOMBLAY,T2,MESH,
      &                       CODE1,ZERO_GA,ES,CFGAIA)
-
+!
           CALL GAIA_INIT(
      &      LEOPRD,LISPRD,NIT,U,V,H,ZF,CF,CF,CF,CHESTR,CODE1,
      &      U,V,AT,DT,GAIA_CHARR,GAIA_SUSP,
