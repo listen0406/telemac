@@ -108,6 +108,28 @@ This is not due to the injected flow rate.
  \caption{Final state Tracer (up) and velocity (bottom).}\label{fig:Cooper:final}
 \end{figure}
 
+In Figure \ref{fig:CooperVD:final}, the results are shown using
+\telkey{SCHEME FOR DIFFUSION OF TRACERS} = 2 (= vertical diffusion only), which
+are very similar to those in Figure \ref{fig:Cooper:final} obtained using
+\telkey{SCHEME FOR DIFFUSION OF TRACERS} = 1 (= default = implicit).
+However, the simulation with \telkey{SCHEME FOR DIFFUSION OF TRACERS} = 2 is
+approximately 30~\% faster.
+The main reason for the differences between the two simulations is likely the
+different solvers.
+When using \telkey{SCHEME FOR DIFFUSION OF TRACERS} = 2, the equations are
+solved using a direct solver, which is accurate up to machine precision.
+This is not the case when using \telkey{SCHEME FOR DIFFUSION OF TRACERS} = 1,
+where the accuracy was set to $10^{-12}$.
+In a case with active tracers, such as this one, even very slight differences in
+numerical solution may lead to changes in the global flow field.
+
+\begin{figure}[H]
+ \centering
+\includegraphicsmaybe{[width=0.95\textwidth]}{../img/tracerVD_f.png}
+\includegraphicsmaybe{[width=0.95\textwidth]}{../img/velocityVD_f.png}
+ \caption{Final state Tracer (up) and velocity (bottom).}\label{fig:CooperVD:final}
+\end{figure}
+
 \begin{figure}[H]
  \centering
 \includegraphicsmaybe{[width=0.95\textwidth]}{../img/vectorial.png}

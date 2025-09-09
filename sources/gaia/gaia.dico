@@ -2103,16 +2103,18 @@ NOM = 'SCHEMA POUR LA DIFFUSION DES SEDIMENTS EN SUSPENSION EN 3D'
 NOM1 = 'SCHEME FOR DIFFUSION OF SUSPENDED SEDIMENTS IN 3D'
 TYPE = INTEGER
 INDEX = 25
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+TAILLE = 2
 MNEMO = 'SCHDSED'
 CHOIX =
 '0="PAS DE DIFFUSION"';
-'1="IMPLICITE"'
+'1="IMPLICITE"';
+'2 ="DIFFUSION VERTICALE SEULEMENT"'
 CHOIX1 =
 '0="NO DIFFUSION"';
-'1="IMPLICIT"'
+'1="IMPLICIT"';
+'2 ="VERTICAL DIFFUSION ONLY"'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'SOLVEUR';'SUSPENSION'
 RUBRIQUE1 =
@@ -2122,20 +2124,23 @@ COMPORT =
 IS BRUT (blue)'
 NIVEAU = 1
 AIDE =
-'Permet de specifier si l''on utilise ou non la diffusion
-des sediments pour des simulations 3d.
+'Permet de specifier si l on utilise ou non la diffusion
+pour chaque sediment separement pour des simulations 3D.
 Les choix possibles sont :
 \begin{itemize}
-\item 0 : pas de diffusion,
-\item 1 : implicite.
+\item 0 : pas de diffusion ;
+\item 1 : implicite ;
+\item 2 : diffusion verticale seulement (en utilisant
+\telfile{SET\_DIF}).
 \end{itemize}'
 AIDE1 =
 'Monitors the choice of the diffusion scheme
-for sediments in 3D simulations.
+for each sediment separately in 3D simulations.
 Possible choices are:
 \begin{itemize}
 \item 0: no diffusion,
-\item 1: implicit.
+\item 1: implicit,
+\item 2: vertical diffusion only (using \telfile{SET\_DIF}).
 \end{itemize}'
 /
 NOM = 'SOLVEUR POUR LA DIFFUSION DE LA SUSPENSION'

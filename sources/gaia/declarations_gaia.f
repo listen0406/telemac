@@ -901,7 +901,7 @@
 !
 !>    Scheme for diffusion of suspended sediments in 3D
 !
-      INTEGER SCHDSED
+      INTEGER, ALLOCATABLE :: SCHDSED(:)
 !
 !>    Finite volume scheme for diffusion of suspended sediments in 2D
 !
