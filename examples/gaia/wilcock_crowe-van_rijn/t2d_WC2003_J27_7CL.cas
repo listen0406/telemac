@@ -1,0 +1,76 @@
+/
+/-------------------------------------------------------------------/
+/   TELEMAC-2D			          	                    /
+/-------------------------------------------------------------------/
+/
+/
+/----------------------------------------------
+/  COMPUTER INFORMATIONS
+/----------------------------------------------
+/
+GEOMETRY FILE                = geo_WC2003.slf
+BOUNDARY CONDITIONS FILE     = geo_WC2003.cli
+RESULTS FILE                 = r2d_T2D_WC_7CL.slf
+PREVIOUS COMPUTATION FILE    = r2d_T2D_WC_ini.slf
+FORTRAN FILE                 = user_fortran_WC
+GAIA STEERING FILE           = gai_WC2003_J27_7CL.cas
+/----------------------------------------------
+/  COUPLING WITH GAIA
+/----------------------------------------------
+/
+COUPLING WITH 			 = 'GAIA'
+/----------------------------------------------
+/  GENERAL INFORMATIONS - OUTPUTS
+/----------------------------------------------
+/
+TITLE                           = 'WC03-J27'
+VARIABLES FOR GRAPHIC PRINTOUTS ='B,Q,H,S,U,V,W,F,US'
+GRAPHIC PRINTOUT PERIOD         = 6000
+LISTING PRINTOUT PERIOD         = 6000
+TIME STEP                       = 0.01
+DURATION                        = 300
+MASS-BALANCE                     = YES
+INFORMATION ABOUT SOLVER         = YES
+/
+/----------------------------------------------
+/  INITIAL CONDITIONS
+/----------------------------------------------
+/
+INITIAL TIME SET TO ZERO     	= YES
+/INITIAL CONDITIONS              = 'CONSTANT DEPTH'
+/INITIAL DEPTH                   = 0.093
+/
+/----------------------------------------------
+/  PHYSICAL PARAMETERS
+/----------------------------------------------
+/
+VELOCITY PROFILES 		    = 1;1
+BOTTOM SMOOTHINGS		    = 1
+LAW OF BOTTOM FRICTION		= 5 /NIKURADSE
+FRICTION COEFFICIENT		= 0.0134 /J27 2*dm
+/
+/----------------------------------------------
+/  BOUNDARY CONDITIONS
+/----------------------------------------------
+/
+/STAGE-DISCHARGE CURVES		 = 0;1
+OPTION FOR LIQUID BOUNDARIES   	 = 2;2
+PRESCRIBED ELEVATIONS		= 1.03;0.0
+PRESCRIBED FLOWRATES		= 0.0;0.04896
+/
+/
+/----------------------------------------------
+/  NUMERICAL PARAMETERS
+/----------------------------------------------
+/
+TIDAL FLATS = YES
+OPTION FOR THE TREATMENT OF TIDAL FLATS = 1
+CONTINUITY CORRECTION = YES
+TREATMENT OF NEGATIVE DEPTHS = 2
+MASS-LUMPING ON H = 1.
+H CLIPPING                        = NO
+TYPE OF ADVECTION                 = 1;5
+SUPG OPTION                       = 0;0
+TREATMENT OF THE LINEAR SYSTEM    = 2
+SOLVER                            = 7
+SOLVER OPTION                     = 3

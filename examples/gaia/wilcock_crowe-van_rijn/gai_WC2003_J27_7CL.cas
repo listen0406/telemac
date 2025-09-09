@@ -1,0 +1,46 @@
+/----------------------------------------------
+/  COMPUTER INFORMATIONS
+/----------------------------------------------
+/
+GEOMETRY FILE = 'geo_WC2003.slf'
+BOUNDARY CONDITIONS FILE = 'geo_WC2003.cli'
+RESULTS FILE = 'r2d_GAIA_WC_7CL.slf'
+/
+/----------------------------------------------
+/  GENERAL INFORMATIONS - OUTPUTS
+/----------------------------------------------
+TITLE = 'COUPLING GAIA - TELEMAC 2D'
+VARIABLES FOR GRAPHIC PRINTOUTS =
+'R,S,E,H,B,N,P,I,J,*A*,QS*'
+/
+/----------------------------------------------
+/  NUMERICAL PARAMETERS
+/----------------------------------------------
+/
+MASS-BALANCE = True
+TIDAL FLATS = True
+OPTION FOR THE TREATMENT OF TIDAL FLATS = 1
+MINIMAL VALUE OF THE WATER HEIGHT = 0.0
+SECONDARY CURRENTS = False
+/
+/----------------------------------------------
+/  SEDIMENT PARAMETERS
+/----------------------------------------------
+/
+/sediment mixing
+CLASSES TYPE OF SEDIMENT = 
+NCO;NCO;NCO;NCO;NCO;NCO;NCO
+CLASSES SEDIMENT DENSITY = 
+2650.;2650.;2650.;2650.;2650.;2650.;2650.
+CLASSES INITIAL FRACTION = 
+0.07;0.07;0.06;0.4;0.3;0.1;0.0
+CLASSES SEDIMENT DIAMETERS = 
+0.0004;0.001;0.002;0.0055;0.014;0.038;0.08
+BED LOAD FOR ALL SANDS = YES
+SUSPENSION FOR ALL SANDS = NO
+/
+/Bedload transport options
+BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 10
+SKIN FRICTION CORRECTION = 0
+/
+SLOPE EFFECT = False
