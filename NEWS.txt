@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-3D/TOMAWAC: fix non initialised variable AT with T3D/TOM coupling
+in homere_telemac3d
+
 TELEMAC-3D/TOMAWAC: new keyword to determine from which water depth Stokes
 velocities are taken into account in the TELEMAC-3D/TOMAWAC coupling (vortex
 formalism)
