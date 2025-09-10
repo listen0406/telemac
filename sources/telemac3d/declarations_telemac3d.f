@@ -2387,6 +2387,10 @@
 !
       DOUBLE PRECISION, ALLOCATABLE :: ZPLANE_TMP(:)
 !
+!     MINIMUM DEPTH FOR STOKES VELOCITIES
+!
+      DOUBLE PRECISION HMIN_STOKES
+!
 !-----------------------------------------------------------------------
 ! (7) STRINGS
 !-----------------------------------------------------------------------

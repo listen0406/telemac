@@ -1,6 +1,10 @@
 Latest changes
 ==============
 
+TELEMAC-3D/TOMAWAC: new keyword to determine from which water depth Stokes
+velocities are taken into account in the TELEMAC-3D/TOMAWAC coupling (vortex
+formalism)
+
 TELEMAC-3D/GAIA: option 2 for SCHEME FOR DIFFUSION OF TRACERS (T3D)
 and SCHEME FOR DIFFUSION OF SUSPENDED SEDIMENTS IN 3D (GAIA). With this option,
 only vertical diffusion is calculated using a tridiagonal solver, thus leading

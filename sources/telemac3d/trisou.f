@@ -81,7 +81,7 @@
       USE DECLARATIONS_TELEMAC3D, ONLY : SPHERI, MAREE, MARDAT, MARTIM,
      &     T2_01, T2_02, T3_05, T3_06, T3_07, T3_08,
      &     DEJALU_TRISOU, WIPDX, WIPDY, USTOKES, VSTOKES, WSTOKES,
-     &     USTX, VSTY, WST1, WST2, UN, VN, S3D_SEDI
+     &     USTX, VSTY, WST1, WST2, UN, VN, S3D_SEDI, H, HMIN_STOKES
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -529,8 +529,17 @@
 !       VORTEX FORCE FORMALISM FOR WAVE AND CURRENTS INTERACTIONS START HERE
 !         CORIOLIS FORCE COMBINED WITH STOKES DRIFT
           IF(CORIOL) THEN
-            CALL OV('X=X+CY   ', X=CV1, Y=VSTOKES%R,C=FCOR,DIM1=NPOIN3)
-            CALL OV('X=X+CY   ', X=CV2, Y=USTOKES%R,C=-FCOR,DIM1=NPOIN3)
+!            CALL OV('X=X+CY   ', X=CV1, Y=VSTOKES%R,C=FCOR,DIM1=NPOIN3)
+!            CALL OV('X=X+CY   ', X=CV2, Y=USTOKES%R,C=-FCOR,DIM1=NPOIN3)
+            DO IPLAN=1,NPLAN
+              DO I=1,NPOIN2
+                I3D=(IPLAN-1)*NPOIN2+I
+                IF(H%R(I).GT.HMIN_STOKES) THEN
+                  CV1(I3D) = CV1(I3D) + FCOR*VSTOKES%R(I3D)
+                  CV2(I3D) = CV2(I3D) - FCOR*USTOKES%R(I3D)
+                ENDIF
+              ENDDO
+            ENDDO
           ENDIF
 
 !       DERIVATIVE CALCULATION OF US AND VS TO GET WS
@@ -612,10 +621,15 @@
             DO IPLAN=1,NPLAN
               DO I=1,NPOIN2
                 I3D=(IPLAN-1)*NPOIN2+I
-                CV1(I3D) = VSTOKES%R(I3D)*(T3_06%R(I3D)-T3_05%R(I3D))
-     &                   - WSTOKES%R(I3D)*T3_07%R(I3D) - WIPDX%R(I)
-                CV2(I3D) = -USTOKES%R(I3D)*(T3_06%R(I3D)-T3_05%R(I3D))
-     &                   - WSTOKES%R(I3D)*T3_08%R(I3D) - WIPDY%R(I)
+                IF(H%R(I).GT.HMIN_STOKES) THEN
+                  CV1(I3D) = VSTOKES%R(I3D)*(T3_06%R(I3D)-T3_05%R(I3D))
+     &                     - WSTOKES%R(I3D)*T3_07%R(I3D) - WIPDX%R(I)
+                  CV2(I3D) = -USTOKES%R(I3D)*(T3_06%R(I3D)-T3_05%R(I3D))
+     &                     - WSTOKES%R(I3D)*T3_08%R(I3D) - WIPDY%R(I)
+                ELSE
+                  CV1(I3D) = 0.D0
+                  CV2(I3D) = 0.D0
+                ENDIF
               ENDDO
             ENDDO
             SCV1%TYPR = 'Q'
@@ -624,12 +638,14 @@
             DO IPLAN=1,NPLAN
               DO I=1,NPOIN2
                 I3D=(IPLAN-1)*NPOIN2+I
-                CV1(I3D) = CV1(I3D)
-     &                   + VSTOKES%R(I3D)*(T3_06%R(I3D)-T3_05%R(I3D))
-     &                   - WSTOKES%R(I3D)*T3_07%R(I3D) - WIPDX%R(I)
-                CV2(I3D) = CV2(I3D)
-     &                   - USTOKES%R(I3D)*(T3_06%R(I3D)-T3_05%R(I3D))
-     &                   - WSTOKES%R(I3D)*T3_08%R(I3D) - WIPDY%R(I)
+                IF(H%R(I).GT.HMIN_STOKES) THEN
+                  CV1(I3D) = CV1(I3D)
+     &                     + VSTOKES%R(I3D)*(T3_06%R(I3D)-T3_05%R(I3D))
+     &                     - WSTOKES%R(I3D)*T3_07%R(I3D) - WIPDX%R(I)
+                  CV2(I3D) = CV2(I3D)
+     &                     - USTOKES%R(I3D)*(T3_06%R(I3D)-T3_05%R(I3D))
+     &                     - WSTOKES%R(I3D)*T3_08%R(I3D) - WIPDY%R(I)
+                ENDIF
               ENDDO
             ENDDO
           ENDIF

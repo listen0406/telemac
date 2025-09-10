@@ -1397,8 +1397,14 @@
      &              SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH2D,.FALSE.,MASKEL,
      &              ASSPAR=.TRUE.)
 !
-        CALL OS('X=X-Y      ',X=SMH,Y=DUS2DX)
-        CALL OS('X=X-Y      ',X=SMH,Y=DVS2DY)
+!        CALL OS('X=X-Y      ',X=SMH,Y=DUS2DX)
+!        CALL OS('X=X-Y      ',X=SMH,Y=DVS2DY)
+        DO I=1,NPOIN2
+          IF(H%R(I).GT.HMIN_STOKES) THEN
+            SMH%R(I) = SMH%R(I) - DUS2DX%R(I)
+            SMH%R(I) = SMH%R(I) - DVS2DY%R(I)
+          ENDIF
+        ENDDO
       ENDIF
 !
       IF(BEDBOU)THEN

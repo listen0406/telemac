@@ -627,10 +627,14 @@
             DO NP=1,NPLAN
               IJK=(NP-1)*NPTFR2+K
               IPOIN2=NBOR2%I(K)
-              UBORL%R(IJK) = UBORL%R(IJK)+XNEBOR2%R(K)*US2D%R(IPOIN2)
-              VBORL%R(IJK) = VBORL%R(IJK)+YNEBOR2%R(K)*VS2D%R(IPOIN2)
+              IF(HBOR%R(K).GT.HMIN_STOKES) THEN
+                UBORL%R(IJK) = UBORL%R(IJK)+XNEBOR2%R(K)*US2D%R(IPOIN2)
+                VBORL%R(IJK) = VBORL%R(IJK)+YNEBOR2%R(K)*VS2D%R(IPOIN2)
+              ENDIF
             ENDDO
-            HBOR%R(K) = HBOR%R(K)-WIP%R(NBOR2%I(K))/GRAV
+            IF(HBOR%R(K).GT.HMIN_STOKES) THEN
+              HBOR%R(K) = HBOR%R(K)-WIP%R(NBOR2%I(K))/GRAV
+            ENDIF
             HBOR%R(K) = MAX(0.D0,HBOR%R(K))
           ENDIF
         ENDDO
