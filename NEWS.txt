@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+API/HERMES: convert Fortran files to simplify the use of F2PY
+
 TELEMAC-3D/TOMAWAC: fix non initialised variable AT with T3D/TOM coupling
 in homere_telemac3d
 
