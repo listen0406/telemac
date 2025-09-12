@@ -542,9 +542,9 @@ files: bief_def.f
 
 [damocles]
 path: <root>|sources|utils|damocles
-files: majus.f
-  declarations_damocles.f
+files: declarations_damocles.f
   next.f
+  majus.f
   precar.f
   aidelu.f
   longlu.f
@@ -689,49 +689,49 @@ files: declarations_gaia.f
 
 [hermes]
 path: <root>|sources|utils|hermes
-files: interface_hermes.f
-  hash_table.f
-  utils_cgns.F
-  hermes_index_file.f
-  utils_med.F
-  utils_serafin.F
-  get_data_ntimestep.f
-  get_data_nvar.f
-  get_data_time.f
-  get_data_value.f
-  get_data_var_list.f
-  get_mesh_date.f
-  close_bnd.f
+files: interface_hermes.f90
+  hash_table.f90
+  utils_cgns.F90
+  hermes_index_file.f90
+  utils_med.F90
+  utils_serafin.F90
+  get_data_ntimestep.f90
+  get_data_nvar.f90
+  get_data_time.f90
+  get_data_value.f90
+  get_data_var_list.f90
+  get_mesh_date.f90
+  close_bnd.f90
   lib_vtk_io.F
-  utils_vtk.F
-  close_mesh.f
-  open_bnd.f
-  open_mesh.f
-  get_mesh_npoin.f
-  add_data.f
-  set_header.f
-  set_mesh.f
-  update_data_mesh.f
-  get_mesh_nplan.f
-  get_mesh_title.f
-  get_bnd_nelem.f
-  get_bnd_npoin.f
-  get_mesh_dimension.f
-  get_mesh_nelem.f
-  get_mesh_npoin_per_element.f
-  get_mesh_nptir.f
-  get_mesh_orig.f
-  get_mesh_connectivity.f
-  get_mesh_coord.f
-  get_bnd_connectivity.f
-  transfer_group_info.f
-  get_mesh_l2g_numbering.f
-  get_bnd_ipobo.f
-  get_bnd_color.f
-  get_bnd_numbering.f
-  get_bnd_value.f
-  ecri2.f
-  lit.F
+  utils_vtk.F90
+  close_mesh.f90
+  open_bnd.f90
+  open_mesh.f90
+  get_mesh_npoin.f90
+  add_data.f90
+  set_header.f90
+  set_mesh.f90
+  update_data_mesh.f90
+  get_mesh_nplan.f90
+  get_mesh_title.f90
+  get_bnd_nelem.f90
+  get_bnd_npoin.f90
+  get_mesh_dimension.f90
+  get_mesh_nelem.f90
+  get_mesh_npoin_per_element.f90
+  get_mesh_nptir.f90
+  get_mesh_orig.f90
+  get_mesh_connectivity.f90
+  get_mesh_coord.f90
+  get_bnd_connectivity.f90
+  transfer_group_info.f90
+  get_mesh_l2g_numbering.f90
+  get_bnd_ipobo.f90
+  get_bnd_color.f90
+  get_bnd_numbering.f90
+  get_bnd_value.f90
+  ecri2.f90
+  lit.F90
 
 [khione]
 path: <root>|sources|khione

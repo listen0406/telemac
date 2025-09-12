@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|utils|identify_liq_bnd
 module: identify_liq_bnd
-liborder: special hermes bief partel identify_liq_bnd
+liborder: special damocles hermes bief partel identify_liq_bnd
 name: identify_liq_bnd
 
 [bief]
@@ -13,38 +13,43 @@ files: bief_def.f
   voisin.f
   read_mesh_info.f
 
+[damocles]
+path: <root>|sources|utils|damocles
+files: declarations_damocles.f
+  next.f
+
 [hermes]
 path: <root>|sources|utils|hermes
-files: interface_hermes.f
-  hash_table.f
-  utils_cgns.F
-  hermes_index_file.f
-  utils_med.F
-  utils_serafin.F
-  close_bnd.f
+files: interface_hermes.f90
+  hash_table.f90
+  utils_cgns.F90
+  hermes_index_file.f90
+  utils_med.F90
+  utils_serafin.F90
+  close_bnd.f90
   lib_vtk_io.F
-  utils_vtk.F
-  close_mesh.f
-  get_bnd_color.f
-  get_bnd_connectivity.f
-  get_bnd_nelem.f
-  get_bnd_npoin.f
-  get_bnd_numbering.f
-  get_bnd_value.f
-  get_mesh_connectivity.f
-  get_mesh_coord.f
-  get_mesh_date.f
-  open_bnd.f
-  open_mesh.f
-  get_data_nvar.f
-  get_mesh_dimension.f
-  get_mesh_nelem.f
-  get_mesh_nplan.f
-  get_mesh_npoin.f
-  get_mesh_npoin_per_element.f
-  get_mesh_nptir.f
-  get_mesh_orig.f
-  get_mesh_title.f
+  utils_vtk.F90
+  close_mesh.f90
+  get_bnd_color.f90
+  get_bnd_connectivity.f90
+  get_bnd_nelem.f90
+  get_bnd_npoin.f90
+  get_bnd_numbering.f90
+  get_bnd_value.f90
+  get_mesh_connectivity.f90
+  get_mesh_coord.f90
+  get_mesh_date.f90
+  open_bnd.f90
+  open_mesh.f90
+  get_data_nvar.f90
+  get_mesh_dimension.f90
+  get_mesh_nelem.f90
+  get_mesh_nplan.f90
+  get_mesh_npoin.f90
+  get_mesh_npoin_per_element.f90
+  get_mesh_nptir.f90
+  get_mesh_orig.f90
+  get_mesh_title.f90
 
 [identify_liq_bnd]
 path: <root>|sources|utils|identify_liq_bnd

@@ -730,39 +730,6 @@ def compile_princi_lib(princi_file, incs_flags, ld_flags):
             'Could not compile your FORTRAN \
             (runcode='+str(code)+').\n        '+tail)
 
-def f77_to_f90(input_file, output_file):
-    """
-    Convert a fixed-format Fortran 77 file into a free-format Fortran 90 file.
-    This moves only the continuation line characters and removes the F77 style
-    indentation.
-
-    @param input_file (str) The Fortran 77 file path.
-    @param output_file (str) The Fortran 90 file path.
-    """
-    with open(input_file, 'r') as f77_file, open(output_file, 'w') as f90_file:
-        for line_num, line in enumerate(f77_file):
-            # Check if the line contains a continuation character '&'
-            if line[5:6] == '&':
-                f90_file.write(' &')
-
-            if line_num > 0:
-                f90_file.write('\n')
-
-            # Keep comments and preprocessor directives
-            if line[0] == '!' or line[0] == '#':
-                f90_file.write(line[:-1])
-            # Keep labels (just remove the trailing spaces after the label)
-            elif line[0].isdigit():
-                label = line[:6].rstrip()
-                instruction = line[6:-1]
-                indentation = re.match(r'^\s*', instruction).group(0)
-                f90_file.write(f'{indentation}{label} {instruction.lstrip()}')
-            # Remove the first 6 columns in other cases
-            else:
-                f90_file.write(line[6:-1])
-
-        f90_file.write('\n')
-
 def copy_src_api(api_dir, src_list, src_dir):
     """
     Copy sources in src_list from src_dir to the API folder and convert them to
@@ -776,12 +743,10 @@ def copy_src_api(api_dir, src_list, src_dir):
     """
     sources = ''
     for src in src_list:
-        root, _ = path.splitext(src)
-        # Convert sources in wrap_api folder to Fortran 90
-        f90_file = path.join(api_dir, 'src', f'{root}.f90')
-        f77_to_f90(path.join(src_dir, src), f90_file)
-        # Build the list of sources
-        sources += path.join(f90_file) + ' '
+        src_path = path.join(src_dir, src)
+        dest_path = path.join(api_dir, 'src', src)
+        shutil.copy(src_path, dest_path)
+        sources += dest_path + ' '
 
     return sources
 
@@ -839,53 +804,53 @@ def generate_api():
 
     # Copying sources for t3d, t2d, art and wac
     src_list = []
-    src_list.append("api_handle_var_t3d.f")
-    src_list.append("api_handle_var_t2d.f")
-    src_list.append("api_handle_var_art.f")
-    src_list.append("api_handle_var_wac.f")
-    src_list.append("api_handle_error.f")
-    src_list.append("api_interface.f")
+    src_list.append("api_handle_var_t3d.f90")
+    src_list.append("api_handle_var_t2d.f90")
+    src_list.append("api_handle_var_art.f90")
+    src_list.append("api_handle_var_wac.f90")
+    src_list.append("api_handle_error.f90")
+    src_list.append("api_interface.f90")
     src_dir = path.join(cfg['root'], 'sources', 'api')
     source_api = copy_src_api(api_dir, src_list, src_dir)
     # Copying sources for hermes
     src_list = []
-    src_list.append("close_bnd.f")
-    src_list.append("close_mesh.f")
-    src_list.append("get_bnd_connectivity.f")
-    src_list.append("get_bnd_ipobo.f")
-    src_list.append("get_bnd_nelem.f")
-    src_list.append("get_bnd_npoin.f")
-    src_list.append("get_bnd_numbering.f")
-    src_list.append("get_bnd_value.f")
-    src_list.append("get_bnd_color.f")
-    src_list.append("get_data_ntimestep.f")
-    src_list.append("get_data_nvar.f")
-    src_list.append("get_data_time.f")
-    src_list.append("get_data_value.f")
-    src_list.append("get_data_var_list2.f")
-    src_list.append("get_mesh_connectivity.f")
-    src_list.append("get_mesh_coord.f")
-    src_list.append("get_mesh_date.f")
-    src_list.append("get_mesh_dimension.f")
-    src_list.append("get_mesh_l2g_numbering.f")
-    src_list.append("get_mesh_nelem.f")
-    src_list.append("get_mesh_nplan.f")
-    src_list.append("get_mesh_npoin.f")
-    src_list.append("get_mesh_npoin_per_element.f")
-    src_list.append("get_mesh_nptir.f")
-    src_list.append("get_mesh_title.f")
-    src_list.append("get_mesh_orig.f")
-    src_list.append("get_endianess.f")
-    src_list.append("set_endianess.f")
-    src_list.append("get_file_format.f")
-    src_list.append("open_bnd.f")
-    src_list.append("open_mesh.f")
-    src_list.append("set_bnd.f")
-    src_list.append("set_mesh.f")
-    src_list.append("set_header.f")
-    src_list.append("add_data.f")
-    src_list.append("transfer_group_info.f")
-    src_list.append("get_error_message.f")
+    src_list.append("close_bnd.f90")
+    src_list.append("close_mesh.f90")
+    src_list.append("get_bnd_connectivity.f90")
+    src_list.append("get_bnd_ipobo.f90")
+    src_list.append("get_bnd_nelem.f90")
+    src_list.append("get_bnd_npoin.f90")
+    src_list.append("get_bnd_numbering.f90")
+    src_list.append("get_bnd_value.f90")
+    src_list.append("get_bnd_color.f90")
+    src_list.append("get_data_ntimestep.f90")
+    src_list.append("get_data_nvar.f90")
+    src_list.append("get_data_time.f90")
+    src_list.append("get_data_value.f90")
+    src_list.append("get_data_var_list2.f90")
+    src_list.append("get_mesh_connectivity.f90")
+    src_list.append("get_mesh_coord.f90")
+    src_list.append("get_mesh_date.f90")
+    src_list.append("get_mesh_dimension.f90")
+    src_list.append("get_mesh_l2g_numbering.f90")
+    src_list.append("get_mesh_nelem.f90")
+    src_list.append("get_mesh_nplan.f90")
+    src_list.append("get_mesh_npoin.f90")
+    src_list.append("get_mesh_npoin_per_element.f90")
+    src_list.append("get_mesh_nptir.f90")
+    src_list.append("get_mesh_title.f90")
+    src_list.append("get_mesh_orig.f90")
+    src_list.append("get_endianess.f90")
+    src_list.append("set_endianess.f90")
+    src_list.append("get_file_format.f90")
+    src_list.append("open_bnd.f90")
+    src_list.append("open_mesh.f90")
+    src_list.append("set_bnd.f90")
+    src_list.append("set_mesh.f90")
+    src_list.append("set_header.f90")
+    src_list.append("add_data.f90")
+    src_list.append("transfer_group_info.f90")
+    src_list.append("get_error_message.f90")
     src_dir = path.join(cfg['root'], 'sources', 'utils', 'hermes')
     source_hermes = copy_src_api(api_dir, src_list, src_dir)
 

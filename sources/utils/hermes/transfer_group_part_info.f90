@@ -16,54 +16,54 @@
 !! @param[in]     NPOIN_DEST    Number if points in output file
 !! @param[in]     KNOLG         Local to global numbering
 !! @param[out]    IERR          0 IF NO ERROR DURING THE EXECUTION
-      SUBROUTINE TRANSFER_GROUP_PART_INFO
-     &(FFORMAT,SOURCE_ID, DEST_ID,
-     & TYP_BND_ELEM, IKLE_BND_DEST, NELEBD_DEST,
-     & NDP_DEST, NELEBD_SRC, KNOLG_BND,
-     & TRANS_POINT, NPOIN_SRC, NPOIN_DEST, KNOLG, IERR)
+SUBROUTINE TRANSFER_GROUP_PART_INFO &
+  (FFORMAT,SOURCE_ID, DEST_ID, &
+   TYP_BND_ELEM, IKLE_BND_DEST, NELEBD_DEST, &
+   NDP_DEST, NELEBD_SRC, KNOLG_BND, &
+   TRANS_POINT, NPOIN_SRC, NPOIN_DEST, KNOLG, IERR)
 !
-      USE UTILS_SERAFIN
-      USE UTILS_MED
-      USE DECLARATIONS_SPECIAL
-      IMPLICIT NONE
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      CHARACTER(LEN=8), INTENT(IN)  :: FFORMAT
-      INTEGER,          INTENT(IN)  :: SOURCE_ID
-      INTEGER,          INTENT(IN)  :: DEST_ID
-      INTEGER,          INTENT(IN)  :: NELEBD_DEST
-      INTEGER,          INTENT(IN)  :: NDP_DEST
-      INTEGER,       INTENT(IN)  :: IKLE_BND_DEST(NELEBD_DEST*NDP_DEST)
-      INTEGER,          INTENT(IN)  :: TYP_BND_ELEM
-      INTEGER,          INTENT(IN)  :: NELEBD_SRC
-      INTEGER,          INTENT(IN)  :: KNOLG_BND(NELEBD_SRC)
-      LOGICAL,          INTENT(IN)  :: TRANS_POINT
-      INTEGER,          INTENT(IN)  :: NPOIN_SRC
-      INTEGER,          INTENT(IN)  :: NPOIN_DEST
-      INTEGER,          INTENT(IN)  :: KNOLG(NPOIN_DEST)
-      INTEGER,          INTENT(OUT) :: IERR
+  USE UTILS_SERAFIN
+  USE UTILS_MED
+  USE DECLARATIONS_SPECIAL
+  IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      SELECT CASE (FFORMAT(1:7))
-        CASE ('SERAFIN')
-          ! DOING nothing
-          CONTINUE
-        CASE ('MED    ')
-          CALL TRANSFER_GROUP_PART_INFO_MED(
-     &     SOURCE_ID, DEST_ID,
-     &     TYP_BND_ELEM, IKLE_BND_DEST, NELEBD_DEST,
-     &     NDP_DEST, NELEBD_SRC, KNOLG_BND,
-     &     TRANS_POINT, NPOIN_SRC, NPOIN_DEST, KNOLG, IERR)
-        CASE DEFAULT
-          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
-          WRITE(ERROR_MESSAGE,*)
-     &      'TRANSFER_GROUP_INFO: BAD FILE FORMAT: ',FFORMAT
-          RETURN
-      END SELECT
+  CHARACTER(LEN=8), INTENT(IN)  :: FFORMAT
+  INTEGER,          INTENT(IN)  :: SOURCE_ID
+  INTEGER,          INTENT(IN)  :: DEST_ID
+  INTEGER,          INTENT(IN)  :: NELEBD_DEST
+  INTEGER,          INTENT(IN)  :: NDP_DEST
+  INTEGER,       INTENT(IN)  :: IKLE_BND_DEST(NELEBD_DEST*NDP_DEST)
+  INTEGER,          INTENT(IN)  :: TYP_BND_ELEM
+  INTEGER,          INTENT(IN)  :: NELEBD_SRC
+  INTEGER,          INTENT(IN)  :: KNOLG_BND(NELEBD_SRC)
+  LOGICAL,          INTENT(IN)  :: TRANS_POINT
+  INTEGER,          INTENT(IN)  :: NPOIN_SRC
+  INTEGER,          INTENT(IN)  :: NPOIN_DEST
+  INTEGER,          INTENT(IN)  :: KNOLG(NPOIN_DEST)
+  INTEGER,          INTENT(OUT) :: IERR
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+  SELECT CASE (FFORMAT(1:7))
+  CASE ('SERAFIN')
+    ! DOING nothing
+    CONTINUE
+  CASE ('MED    ')
+    CALL TRANSFER_GROUP_PART_INFO_MED( &
+      SOURCE_ID, DEST_ID, &
+      TYP_BND_ELEM, IKLE_BND_DEST, NELEBD_DEST, &
+      NDP_DEST, NELEBD_SRC, KNOLG_BND, &
+      TRANS_POINT, NPOIN_SRC, NPOIN_DEST, KNOLG, IERR)
+  CASE DEFAULT
+    IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+    WRITE(ERROR_MESSAGE,*) &
+      'TRANSFER_GROUP_INFO: BAD FILE FORMAT: ',FFORMAT
+    RETURN
+  END SELECT
 !
 !-----------------------------------------------------------------------
 !
-      RETURN
-      END
+  RETURN
+END
