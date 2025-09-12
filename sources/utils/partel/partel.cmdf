@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|utils|partel
 module: partel
-liborder: special hermes parallel bief partel
+liborder: special damocles hermes parallel bief partel
 name: partel
 
 [bief]
@@ -13,49 +13,54 @@ files: bief_def.f
   front2.f
   voisin.f
 
+[damocles]
+path: <root>|sources|utils|damocles
+files: declarations_damocles.f
+  next.f
+
 [hermes]
 path: <root>|sources|utils|hermes
-files: interface_hermes.f
-  hash_table.f
-  utils_cgns.F
-  hermes_index_file.f
-  utils_med.F
-  utils_serafin.F
+files: interface_hermes.f90
+  hash_table.f90
+  utils_cgns.F90
+  hermes_index_file.f90
+  utils_med.F90
+  utils_serafin.F90
   lib_vtk_io.F
-  utils_vtk.F
-  add_data.f
-  close_mesh.f
-  get_data_ntimestep.f
-  get_data_nvar.f
-  get_data_time.f
-  get_data_value.f
-  get_data_var_list.f
-  get_mesh_connectivity.f
-  get_mesh_coord.f
-  get_mesh_date.f
-  get_mesh_l2g_numbering.f
-  get_mesh_title.f
-  open_mesh.f
-  get_bnd_nelem.f
-  get_bnd_npoin.f
-  get_mesh_dimension.f
-  get_mesh_nelem.f
-  get_mesh_nplan.f
-  get_mesh_npoin.f
-  get_mesh_npoin_per_element.f
-  get_mesh_nptir.f
-  get_mesh_orig.f
-  set_header.f
-  set_mesh.f
-  close_bnd.f
-  open_bnd.f
-  set_bnd.f
-  transfer_group_part_info.f
-  get_bnd_color.f
-  get_bnd_connectivity.f
-  get_bnd_ipobo.f
-  get_bnd_numbering.f
-  get_bnd_value.f
+  utils_vtk.F90
+  add_data.f90
+  close_mesh.f90
+  get_data_ntimestep.f90
+  get_data_nvar.f90
+  get_data_time.f90
+  get_data_value.f90
+  get_data_var_list.f90
+  get_mesh_connectivity.f90
+  get_mesh_coord.f90
+  get_mesh_date.f90
+  get_mesh_l2g_numbering.f90
+  get_mesh_title.f90
+  open_mesh.f90
+  get_bnd_nelem.f90
+  get_bnd_npoin.f90
+  get_mesh_dimension.f90
+  get_mesh_nelem.f90
+  get_mesh_nplan.f90
+  get_mesh_npoin.f90
+  get_mesh_npoin_per_element.f90
+  get_mesh_nptir.f90
+  get_mesh_orig.f90
+  set_header.f90
+  set_mesh.f90
+  close_bnd.f90
+  open_bnd.f90
+  set_bnd.f90
+  transfer_group_part_info.f90
+  get_bnd_color.f90
+  get_bnd_connectivity.f90
+  get_bnd_ipobo.f90
+  get_bnd_numbering.f90
+  get_bnd_value.f90
 
 [parallel]
 path: <root>|sources|utils|parallel
