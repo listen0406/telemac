@@ -32,14 +32,13 @@ MODULE API_HANDLE_ERROR
   INTEGER, PARAMETER :: RUN_TIMESTEP_POS=4
   INTEGER, PARAMETER :: RUN_FINALIZE_POS=5
   !> List of positions names
-  CHARACTER(LEN=32) :: POS_NAME(6)
-  PARAMETER ( POS_NAME = (/ &
+  CHARACTER(LEN=32), PARAMETER :: POS_NAME(6) = (/ &
              'RUN_SET_CONFIG                  ', &
              'RUN_READ_CASE                   ', &
              'RUN_ALLOCATION                  ', &
              'RUN_INIT                        ', &
              'RUN_TIMESTEP                    ', &
-             'RUN_FINALIZE                    ' /) )
+             'RUN_FINALIZE                    ' /)
   !> Error message
   CHARACTER(LEN=ERROR_MESS_LEN) :: ERR_MESS
 !
