@@ -376,6 +376,8 @@
       CALL BIEF_DEALLOBJ(MAXH )
       CALL BIEF_DEALLOBJ(MAXQ )
       CALL BIEF_DEALLOBJ(TMAXQ)
+      CALL BIEF_DEALLOBJ(TSAR)
+      CALL BIEF_DEALLOBJ(FIND_TSAR_RST)
 !
 !     Deallocate some global variables allocated
 !     at some point in the code

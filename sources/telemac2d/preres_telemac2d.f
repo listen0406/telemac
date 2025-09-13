@@ -192,6 +192,37 @@
         ENDIF
       ENDIF
 !
+!=======================================================================
+! COMPUTES THE TIME OF SURGE ARRIVAL
+!=======================================================================
+!
+      IF(SORLEO(46).OR.SORIMP(46)) THEN
+        IF(.NOT.DEJA5_PRERES) THEN
+          IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(46).NE.1) THEN
+            CALL OS('X=0     ', X=TSAR)
+          ENDIF
+          IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(47).NE.1) THEN
+            CALL OS('X=Y     ', X=H0, Y=H)
+          ENDIF
+          IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(48).NE.1) THEN
+            DO N=1,NPOIN
+              FIND_TSAR(N) = .FALSE.
+              IF(RESTART_MODE) FIND_TSAR_RST%R(N) = 0.D0
+            ENDDO
+          ENDIF
+          DEJA5_PRERES=.TRUE.
+        ELSE
+          DO N=1,NPOIN
+            IF(H%R(N)-H0%R(N).GT.EPS_SURGE_ARR
+     &         .AND..NOT.FIND_TSAR(N)) THEN
+              TSAR%R(N) = AT
+              FIND_TSAR(N) = .TRUE.
+              IF(RESTART_MODE) FIND_TSAR_RST%R(N) = 1.D0
+            ENDIF
+          ENDDO
+        ENDIF
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
       ELSE
@@ -218,6 +249,17 @@
         ENDIF
         IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(45).NE.1) THEN
           IF(SORLEO(45).OR.SORIMP(45)) CALL OS('X=C     ',X=TMAXQ,C=AT)
+        ENDIF
+        IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(46).NE.1) THEN
+          IF(SORLEO(46).OR.SORIMP(46)) THEN
+            CALL OS('X=0     ',X=TSAR)
+            DO N=1,NPOIN
+              FIND_TSAR(I) = .FALSE.
+            ENDDO 
+          ENDIF
+        ENDIF
+        IF(DEBU.OR..NOT.MAX_PREV.OR.TROUVE(47).NE.1) THEN
+          IF(SORLEO(47).OR.SORIMP(47)) CALL OS('X=Y     ',X=H0, Y=H)
         ENDIF
 !
 !     ENDIF FOR : IF(LT.GE.PTINIG) THEN

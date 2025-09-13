@@ -4,7 +4,7 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
       ! brief Max size of aide
-      INTEGER, PARAMETER :: AIDE_LEN = 2800
+      INTEGER, PARAMETER :: AIDE_LEN = 2900
       ! brief Size for the CHOIX string
       INTEGER, PARAMETER :: CHOIX_LEN = 2500
       ! brief Size for the DEFAUT string
