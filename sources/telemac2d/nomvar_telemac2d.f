@@ -93,6 +93,9 @@
       TEXTE (43) = 'HIGHEST DEPTH   M               '
       TEXTE (44) = 'HIGHEST FLOWRATEM2/S            '
       TEXTE (45) = 'TIME OF HIGH FLOS               '
+      TEXTE (46) = 'TIME OF SURGE ARS               '
+      TEXTE (47) = 'INIT WATER DEPTHM               '
+      TEXTE (48) = 'T SURGE AR FOUND                '
 !
 ! TEXTPR IS USED TO READ PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -148,6 +151,9 @@
       TEXTPR (43) = 'HIGHEST DEPTH   M               '
       TEXTPR (44) = 'HIGHEST FLOWRATEM2/S            '
       TEXTPR (45) = 'TIME OF HIGH FLOS               '
+      TEXTPR (46) = 'TIME OF SURGE ARS               '
+      TEXTPR (47) = 'INIT WATER DEPTHM               '
+      TEXTPR (48) = 'T SURGE AR FOUND                '
 !
 !-----------------------------------------------------------------------
 !
@@ -204,6 +210,9 @@
       TEXTE (43) = 'HAUTEUR MAXIMUM M               '
       TEXTE (44) = 'DEBIT MAXIMUM   M2/S            '
       TEXTE (45) = 'T DEBIT MAXIMUM S               '
+      TEXTE (46) = 'T ARRIV. SURCOTES               '
+      TEXTE (47) = 'HAUTEUR D''EAU 0M               '
+      TEXTE (48) = 'T ARR SUR TROUVE                '
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -258,6 +267,9 @@
       TEXTPR (43) = 'HAUTEUR MAXIMUM M               '
       TEXTPR (44) = 'DEBIT MAXIMUM   M2/S            '
       TEXTPR (45) = 'T DEBIT MAXIMUM S               '
+      TEXTPR (46) = 'T ARRIV. SURCOTES               '
+      TEXTPR (47) = 'HAUTEUR D''EAU 0M               '
+      TEXTPR (48) = 'T ARR SUR TROUVE                '
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -355,8 +367,14 @@
       MNEMO(44)   = 'MAXQ    '
 !     TIME OF HIGHEST FLOWRATE
       MNEMO(45)   = 'TMXQ    '
+!     TIME OF SURGE ARRIVAL
+      MNEMO(46)   = 'TSAR    '
+!     INITIAL WATER DEPTH
+      MNEMO(47)   = 'H0      '
+!     IF TIME OF SURGE ARRIVAL HAS BEEN FOUND, FOR RESTART MODE
+      MNEMO(48)   = 'ARRTRST '
 !
-      NVAR_T2D = 45
+      NVAR_T2D = 48
 !     CAUTION IN 2D!!! ADR_TRAC = NVAR_T2D
 !     CONTRARY TO 3D WITH ADR_TRAC = NVAR_T3D + 1!
 

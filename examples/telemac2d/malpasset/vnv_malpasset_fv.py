@@ -50,25 +50,24 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('kin2_seq:T2DRES',
                             'f2d_malpasset-kin2.slf',
-                            eps=[1.])
+                            eps=[1.e-8])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('kin2_par:T2DRES',
                             'f2d_malpasset-kin2.slf',
-                            eps=[1.])
+                            eps=[0.3, 1., 0.4, 0.4, 1.e-15, 2300.])
         # Comparison between sequential and parallel run.
         self.check_epsilons('kin2_seq:T2DRES',
                             'kin2_par:T2DRES',
-                            eps=[1.])
+                            eps=[0.3, 1., 0.4, 0.4, 1.e-15, 2300.])
 
         #======================================================================
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('waf_seq:T2DRES',
                             'f2d_malpasset-waf.slf',
-                            eps=[3.E-1])
+                            eps=[0.2, 0.3, 0.1, 0.1, 1.E-15, 2100.])
 
 
     def _post(self):
         """
         Post-treatment processes
         """
-

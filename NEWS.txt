@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-2D: new variable for graphic printouts Time of surge arrival (TSAR)
+Associated keyword THRESHOLD TO DETECT SURGE ARRIVAL
+
 API/HERMES: convert Fortran files to simplify the use of F2PY
 
 TELEMAC-3D/TOMAWAC: fix non initialised variable AT with T3D/TOM coupling
