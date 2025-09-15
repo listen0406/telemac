@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+GAIA: new variables mass transfer, critical erosion shear stress, Partheniades
+constant for GAIA results file
+
 TELEMAC-2D: new variable for graphic printouts Time of surge arrival (TSAR)
 Associated keyword THRESHOLD TO DETECT SURGE ARRIVAL
 

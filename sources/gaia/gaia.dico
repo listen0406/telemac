@@ -1682,7 +1682,10 @@ CHOIX =
 'QSBLY="taux de transport par charriage selon l axe des y (kg/(m.s))"';
 'QSBLi="taux de transport par charriage pour la classe i (kg/(m.s))"';
 'kES="epaisseur de la couche k (m)"';
-'kCONC="concentration of bed layer k (g/l)"';
+'kCONC="concentration de la couche k (g/l)"';
+'kMT="transfert de masse de la couche k (/s)"';
+'kTOCE="contrainte critique d erosion de la couche k (N/m2)"';
+'kPA="constante de Partheniades de la couche k (kg/m2/s)"';
 'A="variable supplementaire A"';
 'G="variable supplementaire G"';
 'L="variable supplementaire L"';
@@ -1728,6 +1731,9 @@ CHOIX1 =
 'QSBLi="bedload transport rate of class i (kg/(m.s))"';
 'kES="thickness of the k layer (m)"';
 'kCONC="concentration of bed layer k (g/l)"';
+'kMT="mass transfer of layer k (/s)"';
+'kTOCE="critical erosion shear stress of layer k (N/m2)"';
+'kPA="Partheniades constant of layer k (kg/m2/s)"';
 'A="supplementary variable A"';
 'G="supplementary variable G"';
 'L="supplementary variable L"';
@@ -1794,7 +1800,10 @@ $k$ (-) ;
 \item QSBLi : taux de transport par charriage pour la classe $i$
 (kg/(m.s)) ;
 \item kES : epaisseur de la couche $k$ (m) ;
-\item kCONC : concentration of bed layer $k$ (g/l) ;
+\item kCONC : concentration de la couche $k$ (g/l) ;
+\item kMT : transfert de masse de la couche $k$ (/s) ;
+\item kTOCE : contrainte critique d erosion de la couche $k$ (N/m$^2$) ;
+\item kPA : constante de Partheniades de la couche $k$ (kg/m$^2$/s) ;
 \item ROi : nombre de Rouse de la classe $i$ (-) ;
 \item SHi : nombre de Shields de la classe $i$ (-) ;
 \item kRi : fraction de sediment cohesif of classe $i$, couche $k$ (-) ;
@@ -1846,6 +1855,9 @@ The possible choices are:
 \item QSBLi: bedload transport rate of class $i$ (kg/(m.s)),
 \item kES: thickness of the $k$ layer (m),
 \item kCONC: concentration of bed layer $k$ (g/l),
+\item kMT: mass transfer of layer $k$ (/s),
+\item kTOCE: critical erosion shear stress of layer $k$ (N/m$^2$),
+\item kPA: Partheniades constant of layer $k$ (kg/m$^2$/s),
 \item ROi: Rouse number of class $i$ (-),
 \item SHi: Shields number of class $i$ (-),
 \item kRi: fraction of cohesive sediment of class $i$, in $k$ layer (-),
