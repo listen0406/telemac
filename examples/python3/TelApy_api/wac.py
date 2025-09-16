@@ -2,49 +2,13 @@
 """
 Example of a TelApy TOMAWAC run (test case bottom_friction)
 """
-from os import chdir, environ, getcwd, makedirs, path
+from os import chdir, environ, getcwd, path
 
 import numpy as np
 from mpi4py import MPI
 
-from execution.telemac_cas import TelemacCas
 from telapy.api.wac import Tomawac
-
-
-def vnv_copy_files(module, cas_file, par):
-    """
-    Copying input files into validation folder if HOMETEL and USETEL other wise
-    running in cas folder
-
-    @param module (str) Name of the module
-    @param cas_file (str) steering file
-    @param dist (str) Folder in which to copy (creates it if it does not exist)
-    """
-
-    if 'USETELCFG' in environ and 'HOMETEL' in environ:
-        vnv_working_dir = path.join(getcwd(),
-                                    'vnv_api',
-                                    path.basename(__file__[:-3])+par,
-                                    environ['USETELCFG'])
-
-        # Creating folders if they do not exists
-        if MPI.COMM_WORLD.Get_rank() == 0:
-            if not path.exists(vnv_working_dir):
-                print("  ~> Creating: ", vnv_working_dir)
-                makedirs(vnv_working_dir)
-            chdir(path.dirname(cas_file))
-            dico_file = path.join(environ['HOMETEL'], 'sources', module,
-                                  module+'.dico')
-            cas = TelemacCas(cas_file, dico_file)
-
-            cas.copy_cas_files(vnv_working_dir, copy_cas_file=True)
-
-            del cas
-        MPI.COMM_WORLD.barrier()
-    else:
-        vnv_working_dir = path.dirname(cas_file)
-
-    return vnv_working_dir
+from vvytel.vnv_api import copy_files
 
 
 def main(recompile=True):
@@ -66,9 +30,9 @@ def main(recompile=True):
 
     ncsize = comm.Get_size()
 
-    par = '-par' if ncsize > 1 else "-seq"
+    dest = 'wac-par' if ncsize > 1 else 'wac-seq'
 
-    vnv_working_dir = vnv_copy_files('tomawac', cas_file, par)
+    vnv_working_dir = copy_files('tomawac', cas_file, dest)
 
     chdir(vnv_working_dir)
 
