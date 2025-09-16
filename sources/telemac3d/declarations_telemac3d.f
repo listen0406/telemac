@@ -1727,6 +1727,10 @@
 !
       INTEGER T3DREC
 !
+!     CHOICE OF FORMULA TO COMPUTE COEFFICIENT OF WIND INFLUENCE
+!
+      INTEGER FAIROPT
+!
 !-----------------------------------------------------------------------
 ! (5) LOGICAL VALUES
 !-----------------------------------------------------------------------
@@ -2052,11 +2056,6 @@
 !     DRAG COEFFICIENT OF WIND
 !
       DOUBLE PRECISION FAIR
-!
-!     IF YES, THE DRAG COEFFICIENT OF WIND IS COMPUTED
-!     WITH THE WIND VELOCITY
-!
-      LOGICAL FAIRACCU
 !
 !     WIND VELOCITY ALONG X, AND Y REPLACED BY CST_WINDX,CST_WINDY
 !     IN METEO_TELEMAC MODULE

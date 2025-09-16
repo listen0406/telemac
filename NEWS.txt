@@ -1,6 +1,11 @@
 Latest changes
 ==============
 
+TELEMAC-2D/TELEMAC-3D: COEFFICIENT OF WIND INFLUENCE FORMULA keyword added.
+0: Constant. 1: Flather formula (default). 2: Wu formula
+Removal of COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED
+(NO <=> formula 0, YES <=> formula 1)
+
 GAIA: new variables mass transfer, critical erosion shear stress, Partheniades
 constant for GAIA results file
 
