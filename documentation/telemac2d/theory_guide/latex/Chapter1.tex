@@ -1897,11 +1897,11 @@ The friction source term at the free surface can therefore be written as follows
 }
 \end{equation}
 
-There are two possibilities in \telemac{2D} for the wind friction coefficient, 
+There are three possibilities in \telemac{2D} for the wind friction coefficient:
 \begin{itemize}
-\item it is either defined as a constant, in which case, users have to provide the value of $\rho_{a} a_w/\rho$,
-\item or defined as a function of the wind velocity in which case the coefficient dimensionless $a_{w}$ is given by \cite{FLATHER1979385}, as
-\end{itemize}
+\item defined as a constant, in which case, users have to provide the value of $\rho_{a} a_w/\rho$,
+\item defined as a function of the wind velocity in which case the coefficient
+dimensionless $a_{w}$ is computed by \cite{FLATHER1979385}, as
 \begin{equation}
   \left\{
     \begin{tabular}
@@ -1913,6 +1913,13 @@ There are two possibilities in \telemac{2D} for the wind friction coefficient,
     \end{tabular}
   \right.
 \end{equation}
+\item defined as a function of the wind velocity in which case the coefficient
+dimensionless $a_{w}$ is computed by \cite{Wu1982}, as
+$a_{w} = \min((0.8 + 0.065 \| \vec{u}_{w} \| ) 10^{-3}, 0.0025)$.
+\end{itemize}
+
+The maximum value in the Wu formula is very similar to the Flather maximum and
+is used in \cite{Grey2025}.
 
 \begin{WarningBlock}{Warning:}
 The coefficient $a_w$ hides complex phenomena and the above modelling choices are only a guideline.

@@ -81,7 +81,7 @@ WATER QUALITY PROCESS  = 11
 /----------------------------
 RAIN OR EVAPORATION = YES
 WIND = YES
-COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED = YES
+COEFFICIENT OF WIND INFLUENCE FORMULA = 1
 /----------------------------
 /     NUMERICS
 /----------------------------

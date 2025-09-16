@@ -1,7 +1,113 @@
-!                   *****************
-                    SUBROUTINE PROSOU
-!                   *****************
-!
+!> @brief PREPARES THE SOURCE TERMS IN THE CONTINUITY EQUATION
+!!        AND IN THE DYNAMIC EQUATIONS. ARE TAKEN INTO ACCOUNT:
+!!        - WIND
+!!        - CORIOLIS FORCE
+!!        - TIDAL FORCE
+!!        - SOURCES AND SINKS
+!!        - WEIRS (IF TYPSEUIL=2)
+!!
+!! @verbatim
+!!    RESPECTIVE TERMS ARE:
+!!     * WIND
+!!                                 1                         2      2
+!!                FU           =  --- * F    * U    * SQRT( U    + V   )
+!!                  VENT           H     AIR    AIR          AIR    AIR
+!!                                 1                         2      2
+!!                FV           =  --- * F    * V    * SQRT( U    + V   )
+!!                  VENT           H     AIR    AIR          AIR    AIR
+!!           WHERE :
+!!                  UAIR   :  WIND VELOCITY ALONG X
+!!                  VAIR   :  WIND VELOCITY ALONG Y
+!!                  FAIR   :  AIR FRICTION COEFFICIENT
+!!     * CORIOLIS FORCE
+!!                FU           =  + FCOR * V
+!!                  CORIOLIS
+!!                FV           =  - FCOR * U
+!!                  CORIOLIS
+!!           WHERE :
+!!                  U       :  FLOW VELOCITY ALONG X
+!!                  V       :  FLOW VELOCITY ALONG Y
+!!                  FCOR    :  CORIOLIS PARAMETER
+!! @endverbatim
+!!
+!! @note BOTTOM FRICTION IS TAKEN INTO ACCOUNT IN THE PROPAGATION
+!!       THROUGH CALL TO FROTXY, IT IS SEMI-IMPLICIT.
+!!
+!! @note IF SOURCES OR SINKS TERMS ARE ADDED TO THE CONTINUITY EQUATION,
+!!       IT IS IDENTIFIED WITH VARIABLE YASMH (SET TO TRUE).
+!!
+!! @note SOURCE TERMS FU AND FV ARE FIRST COMPUTED IN P1.
+!!       THEY ARE THEN EXTENDED TO QUASI-BUBBLE IF REQUIRED.
+!!
+!! @param[in,out] FU             SOURCE TERMS ON VELOCITY U
+!! @param[in,out] FV             SOURCE TERMS ON VELOCITY V
+!! @param[in,out] SMH            SOURCE TERM IN CONTINUITY EQUATION
+!! @param[in]     UN
+!! @param[in]     VN
+!! @param[in]     HN             DEPTH AT TIME T(N)
+!! @param[in]     GRAV           GRAVITY
+!! @param[in,out] FAIR           FRICTION COEFFICIENT FOR WIND
+!! @param[in]     WINDX          FIRST COMPONENT OF WIND VELOCITY
+!! @param[in]     WINDY          SECOND COMPONENT OF WIND VELOCITY
+!! @param[in]     VENT           IF YES, WIND IS TAKEN INTO ACCOUNT
+!! @param[in]     HWIND          MINIMUM DEPTH FOR TAKING WIND INTO ACCOUNT
+!! @param[in]     CORIOL         IF YES, CORIOLIS FORCE
+!! @param[in]     FCOR           CORIOLIS PARAMETER
+!! @param[in]     SPHERI         IF TRUE : SPHERICAL COORDINATES
+!! @param[in,out] YASMH          IF TRUE SMH IS TAKEN INTO ACCOUNT
+!! @param[in,out] YASMO
+!! @param[in]     COSLAT         COSINUS OF LATITUDE (SPHERICAL COORDINATES)
+!! @param[in]     SINLAT         SINUS OF LATITUDE (SPHERICAL COORDINATES)
+!! @param[in]     AT             TIME
+!! @param[in]     LT             TIME STEP NUMBER
+!! @param[in]     DT             TIME STEP IN SECONDS
+!! @param[in]     NREJET         NUMBER OF POINT SOURCES
+!! @param[in]     NREJEU         NUMBER OF POINT SOURCES WITH GIVEN VELOCITY
+!!                               IF NREJEU=0 VELOCITY OF SOURCES IS TAKEN EQUAL
+!!                               TO VELOCITY.
+!! @param[in]     DSCE           DISCHARGE OF POINT SOURCES
+!! @param[in]     ISCE           NEAREST POINTS TO SOURCES
+!! @param[in,out] T1             WORK BIEF_OBJ STRUCTURE
+!! @param[in,out] MESH           MESH STRUCTURE
+!! @param[in]     MSK            IF YES, THERE IS MASKED ELEMENTS
+!! @param[in]     MASKEL         MASKING OF ELEMENTS
+!!                               =1. : NORMAL   =0. : MASKED ELEMENT
+!! @param[in]     MAREE          IF YES, TAKES THE TIDAL FORCE INTO ACCOUNT
+!! @param[in]     MARDAT         DATE (YEAR, MONTH,DAY)
+!! @param[in]     MARTIM         TIME (HOUR, MINUTE,SECOND)
+!! @param[in]     PHI0           LONGITUDE OF ORIGIN POINT
+!! @param[in]     OPTSOU         OPTION FOR THE TREATMENT OF SOURCES
+!! @param[in]     COUROU         IF YES, WAVE DRIVEN CURRENTS TAKEN INTO ACCOUNT
+!! @param[in]     NPTH           RECORD NUMBER IN THE WAVE CURRENTS FILE
+!! @param[in,out] VARCL          BLOCK OF CLANDESTINE VARIABLES
+!! @param[in]     NVARCL         NUMBER OF CLANDESTINE VARIABLES
+!! @param[in]     VARCLA         NAMES OF CLANDESTINE VARIABLES
+!! @param[in]     UNSV2D         INVERSE OF INTEGRALS OF TEST FUNCTIONS
+!! @param[in,out] FXWAVE         FORCING OF WAVES ALONG X
+!! @param[in,out] FYWAVE         FORCING OF WAVES ALONG Y
+!! @param[in]     RAIN           IF YES, RAIN OR EVAPORATION TAKEN INTO ACCOUNT
+!! @param[in]     RAIN_MMPD      RAIN OR EVAPORATION IN MM PER DAY
+!! @param[in,out] PLUIE          BIEF_OBJ STRUCTURE WITH RAIN OR EVAPORATION
+!! @param[in]     T2D_FILES      BIEF_FILE STRUCTURE WITH ALL TELEMAC-2D FILES
+!! @param[in]     T2DBI1
+!! @param[in]     BANDEC         IF YES, TIDAL FLATS OR DRY ZONES
+!! @param[in]     NBUSE          NUMBER OF TUBES
+!! @param[in]     ENTBUS         INDICES OF ENTRY OF TUBES IN GLOBAL NUMBERING
+!! @param[in]     SORBUS         INDICES OF TUBES EXITS IN GLOBAL NUMBERING
+!! @param[in]     DBUS
+!! @param[in]     UBUS           VELOCITY U AT TUBE EXTREMITY
+!! @param[in]     VBUS           VELOCITY V AT TUBE EXTREMITY
+!! @param[in]     TYPSEUIL       TYPE OS WEIRS (ONLY TYPSEUIL=2 IS MANAGE HERE)
+!! @param[in]     NWEIRS         NUMBER OF WEIRS
+!! @param[in]     N_NGHB_W_NODES NUMBER OF NEIGHBOURS PROCESSORS IN CASE OF // (FOR WEIRS NODES)
+!! @param[in]     MAXSCE
+!! @param[in]     NREG
+!! @param[in]     PT_IN_POLY
+!! @param[in]     TNP
+!! @param[in]     AREA_P
+!! @param[in]     EQUA
+!! @param[in,out] CF             ADIMENSIONNAL FRICTION
+      SUBROUTINE PROSOU
      &(FU,FV,SMH,    UN,VN,HN,GRAV,
      & FAIR,WINDX,WINDY,VENT,HWIND,CORIOL,FCOR,
      & SPHERI,YASMH,YASMO,COSLAT,SINLAT,AT,LT,DT,
@@ -14,189 +120,18 @@
      & TYPSEUIL,NWEIRS,N_NGHB_W_NODES,
      & MAXSCE,NREG,PT_IN_POLY,TNP,AREA_P,EQUA,CF)
 !
-!***********************************************************************
-! TELEMAC2D   V8P4
-!***********************************************************************
-!
-!brief    PREPARES THE SOURCE TERMS IN THE CONTINUITY EQUATION
-!+                AND IN THE DYNAMIC EQUATIONS. ARE TAKEN INTO ACCOUNT :
-!+
-!+              - WIND
-!+
-!+              - CORIOLIS FORCE
-!+
-!+              - TIDAL FORCE
-!+
-!+              - SOURCES AND SINKS
-!+
-!+              - WEIRS (IF TYPSEUIL=2)
-!code
-!+    RESPECTIVE TERMS ARE:
-!+    ==========================
-!+
-!+     * WIND
-!+       ---------
-!+                                 1                         2      2
-!+                FU           =  --- * F    * U    * SQRT( U    + V   )
-!+                  VENT           H     AIR    AIR          AIR    AIR
-!+
-!+                                 1                         2      2
-!+                FV           =  --- * F    * V    * SQRT( U    + V   )
-!+                  VENT           H     AIR    AIR          AIR    AIR
-!+
-!+           WHERE :
-!+                  UAIR   :  WIND VELOCITY ALONG X
-!+                  VAIR   :  WIND VELOCITY ALONG Y
-!+                  FAIR   :  AIR FRICTION COEFFICIENT
-!+
-!+     * CORIOLIS FORCE
-!+       ---------------------
-!+
-!+                FU           =  + FCOR * V
-!+                  CORIOLIS
-!+
-!+                FV           =  - FCOR * U
-!+                  CORIOLIS
-!+
-!+           WHERE :
-!+                  U       :  FLOW VELOCITY ALONG X
-!+                  V       :  FLOW VELOCITY ALONG Y
-!+                  FCOR    :  CORIOLIS PARAMETER
-!
-!note     BOTTOM FRICTION IS TAKEN INTO ACCOUNT IN THE PROPAGATION
-!+         THROUGH CALL TO FROTXY, IT IS SEMI-IMPLICIT.
-!note  IF SOURCES OR SINKS TERMS ARE ADDED TO THE CONTINUITY EQUATION,
-!+         IT IS IDENTIFIED WITH VARIABLE YASMH (SET TO TRUE).
-!note  SOURCE TERMS FU AND FV ARE FIRST COMPUTED IN P1.
-!+         THEY ARE THEN EXTENDED TO QUASI-BUBBLE IF REQUIRED.
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  J-M HERVOUET (LNHE)
-!+        20/02/2012
-!+        V6P2
-!+   Rain-evaporation added (after initial code provided by O. Boutron,
-!+   Tour du Valat and O. Bertrand, Artelia-group).
-!
-!history  C.COULET (ARTELIA)
-!+        23/05/2012
-!+        V6P2
-!+   Modification for culvert management
-!+   Addition of Tubes management
-!
-!history  R. KOPMANN (EDF R&D, LNHE)
-!+        16/04/2013
-!+        V6P3
-!+   Adding the file format in calls to FIND_IN_SEL.
-!
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        21/05/2013
-!+        V6P3
-!+   Possibility of negative depths taken into account when limiting
-!+   evaporation on dry zones.
-!
-!history  C.COULET / A.REBAI / E.DAVID (ARTELIA)
-!+        07/06/2013
-!+        V6P3
-!+   Modification for new treatment of weirs
-!
-!history  D WANG & P TASSI (LNHE)
-!+        10/07/2014
-!+        V7P0
-!+   Secondary flow correction: compute the secondary
-!+   stress term \tau_s and secondary source terms S_x, S_y.
-!
-!history Y AUDOUIN (LNHE)
-!+       25/05/2015
-!+       V7P0
-!+       Modification to comply with the hermes module
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME
-!| BANDEC         |-->| IF YES, TIDAL FLATS OR DRY ZONES
-!| CF             |<->| ADIMENSIONNAL FRICTION
-!| CORIOL         |-->| IF YES, CORIOLIS FORCE
-!| COSLAT         |-->| COSINUS OF LATITUDE (SPHERICAL COORDINATES)
-!| COUROU         |-->| IF YES, WAVE DRIVEN CURRENTS TAKEN INTO ACCOUNT
-!| DSCE           |-->| DISCHARGE OF POINT SOURCES
-!| DT             |-->| TIME STEP IN SECONDS
-!| ENTBUS         |-->| INDICES OF ENTRY OF TUBES IN GLOBAL NUMBERING
-!| FAIR           |<->| FRICTION COEFFICIENT FOR WIND
-!| FCOR           |-->| CORIOLIS PARAMETER
-!| FU             |<->| SOURCE TERMS ON VELOCITY U
-!| FV             |<->| SOURCE TERMS ON VELOCITY V
-!| FXWAVE         |<->| FORCING OF WAVES ALONG X
-!| FYWAVE         |<->| FORCING OF WAVES ALONG Y
-!| GRAV           |-->| GRAVITY
-!| HN             |-->| DEPTH AT TIME T(N)
-!| HWIND          |-->| MINIMUM DEPTH FOR TAKING WIND INTO ACCOUNT
-!| ISCE           |-->| NEAREST POINTS TO SOURCES
-!| LT             |-->| TIME STEP NUMBER
-!| MARDAT         |-->| DATE (YEAR, MONTH,DAY)
-!| MAREE          |-->| IF YES, TAKES THE TIDAL FORCE INTO ACCOUNT
-!| MARTIM         |-->| TIME (HOUR, MINUTE,SECOND)
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH           |-->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
-!| NBUSE          |-->| NUMBER OF TUBES
-!| N_NGHB_W_NODES |-->| NUMBER OF NEIGHBOURS PROCESSORS IN CASE OF // (FOR WEIRS NODES)
-!| NPTH           |-->| RECORD NUMBER IN THE WAVE CURRENTS FILE
-!| NREJET         |-->| NUMBER OF POINT SOURCES
-!| NREJEU         |-->| NUMBER OF POINT SOURCES WITH GIVEN VELOCITY
-!|                |   | IF NREJEU=0 VELOCITY OF SOURCES IS TAKEN EQUAL
-!|                |   | TO VELOCITY.
-!| NDGA1,NDGB1    |-->| INDICES OF POINTS OF WEIRS
-!| NVARCL         |-->| NUMBER OF CLANDESTINE VARIABLES
-!| NWEIRS         |-->| NUMBER OF WEIRS
-!| OPTSOU         |-->| OPTION FOR THE TREATMENT OF SOURCES
-!| PHI0           |-->| LONGITUDE OF ORIGIN POINT
-!| PLUIE          |-->| BIEF_OBJ STRUCTURE WITH RAIN OR EVAPORATION.
-!| RAIN           |-->| IF YES, RAIN OR EVAPORATION TAKEN INTO ACCOUNT
-!| RAIN_MMPD      |-->| RAIN OR EVAPORATION IN MM PER DAY
-!| SINLAT         |-->| SINUS OF LATITUDE (SPHERICAL COORDINATES)
-!| SMH            |-->| SOURCE TERM IN CONTINUITY EQUATION
-!| SORBUS         |-->| INDICES OF TUBES EXITS IN GLOBAL NUMBERING
-!| SPHERI         |-->| IF TRUE : SPHERICAL COORDINATES
-!| T1             |<->| WORK BIEF_OBJ STRUCTURE
-!| T2D_FILES      |-->| BIEF_FILE STRUCTURE WITH ALL TELEMAC-2D FILES
-!| T2D_BI1        |-->| RANK OF BINARY FILE 1
-!| TYPSEUIL       |-->| TYPE OS WEIRS (ONLY TYPSEUIL=2 IS MANAGE HERE)
-!| UBUS           |-->| VELOCITY U AT TUBE EXTREMITY
-!| UNSV2D         |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
-!| VBUS           |-->| VELOCITY V AT TUBE EXTREMITY
-!| VARCL          |<->| BLOCK OF CLANDESTINE VARIABLES
-!| VARCLA         |-->| NAMES OF CLANDESTINE VARIABLES
-!| VENT           |-->| IF YES, WIND IS TAKEN INTO ACCOUNT
-!| WINDX          |-->| FIRST COMPONENT OF WIND VELOCITY
-!| WINDY          |-->| SECOND COMPONENT OF WIND VELOCITY
-!| YASMH          |<->| IF TRUE SMH IS TAKEN INTO ACCOUNT
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
       USE BIEF
       USE MOD_FIND_VARIABLE
       USE DECLARATIONS_TELEMAC
 !     FOR SEEING OTHER VARIABLES IN DECLARATIONS_TELEMAC2D:
       USE DECLARATIONS_TELEMAC2D, ONLY : WNODES_PROC,WNODES,U,V,H,
-     &                                   RAIN_HDUR,CHESTR,KARMAN,
-     &                                   SECCURRENTS,NTRAC,SEC_R,CN,
-     &                                   SEC_TAU,T2,T3,T7,ROEAU,S,FC,F0,
-     &                                   IELMU,T,ACCROF,RUNOFFOPT,AMC,
-     &                                   T2DFO2,ZF,ZFSLOP,FAIRACCU,KS,
-     &                                   PROSOU_DEJALU,KFROT,T4,T5,T6,
-     &                                   ACCINF,T8,T9,T10,T11
+     &  RAIN_HDUR,CHESTR,KARMAN,SECCURRENTS,NTRAC,SEC_R,CN,
+     &  SEC_TAU,T2,T3,T7,ROEAU,S,FC,F0,IELMU,T,ACCROF,RUNOFFOPT,AMC,
+     &  T2DFO2,ZF,ZFSLOP,KS,PROSOU_DEJALU,KFROT,T4,T5,T6,
+     &  ACCINF,T8,T9,T10,T11,MSKOBS,ENTET,FAIROPT
       USE INTERFACE_TELEMAC2D, EX_PROSOU => PROSOU
       USE INTERFACE_HERMES
+      USE OBSTACLES, ONLY : GET_OBS_FLOWRATE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -251,10 +186,11 @@
       DOUBLE PRECISION , INTENT(IN)    :: AREA_P(NREG)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
 !     PROPELLER (USER_DEFINED)
-      DOUBLE PRECISION                 :: XSOM(4),YSOM(4)
-      DOUBLE PRECISION                 :: FPROP, UPROP, VPROP
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+      DOUBLE PRECISION XSOM(4),YSOM(4),FPROP,UPROP,VPROP
+!
+!-----------------------------------------------------------------------
 !
       INTEGER N,I,IELM1,NPOIN,IR,ERR,NP,K,II,IREG,TTL
 !
@@ -283,6 +219,7 @@
       CALL CPSTVC(VN,FV)
       CALL OS( 'X=0     ' , X=FU )
       CALL OS( 'X=0     ' , X=FV )
+      YASMO = .FALSE.
 !
 !=======================================================================
 !
@@ -361,24 +298,28 @@
 !
         ROAIR = 1.3D0
         DO N=1,NPOIN
-          IF (HN%R(N).GT.HWIND) THEN
+          IF(HN%R(N).GT.HWIND) THEN
             WD = SQRT( WINDX%R(N)**2 + WINDY%R(N)**2 )
-            IF(FAIRACCU) THEN
-!             A MORE ACCURATE TREATMENT
+            IF(FAIROPT.EQ.1) THEN
+!             FLATHER FORMULA
               IF(WD.LE.5.D0) THEN
                 FAIR = ROAIR/ROEAU*0.565D-3
-              ELSEIF (WD.LE.19.22D0) THEN
+              ELSEIF(WD.LE.19.22D0) THEN
                 FAIR = ROAIR/ROEAU*(-0.12D0+0.137D0*WD)*1.D-3
               ELSE
                 FAIR = ROAIR/ROEAU*2.513D-3
               ENDIF
+            ELSEIF(FAIROPT.EQ.2) THEN
+!             WU FORMULA
+              FAIR = ROAIR/ROEAU*(0.8D0+0.065D0*WD)*1.D-3
             ENDIF
             FU%R(N) = FU%R(N) + FAIR * WINDX%R(N) * WD / HN%R(N)
             FV%R(N) = FV%R(N) + FAIR * WINDY%R(N) * WD / HN%R(N)
           ENDIF
         ENDDO
 !
-!*****************************************************************************
+!-----------------------------------------------------------------------
+!
 !  PROPELLER (USER_DEFINED)
 !
         XSOM(1) = 0.0D0
@@ -389,9 +330,9 @@
         YSOM(2) = 0.5D0
         YSOM(3) = 0.7D0
         YSOM(4) = 0.7D0
-  !
+!
         FPROP = 6.D0
-  !
+!
         DO N=1,NPOIN
           IF(INPOLY(MESH%X%R(N),MESH%Y%R(N),XSOM,YSOM,4)) THEN
             UPROP = -0.52D0 - U%R(N)
@@ -402,8 +343,8 @@
           ENDIF
         ENDDO
 !
-!*****************************************************************************
-
+!-----------------------------------------------------------------------
+!
       ENDIF
 !
 !=======================================================================
@@ -855,6 +796,31 @@
       ENDIF
 !
 !=======================================================================
+!
+!    OBSTACLES
+!
+!     TEST ON OBSTACLE DIMENSION TO SET YASMH AND YASMO
+      IF(MSKOBS) THEN
+        YASMH = .TRUE.
+!        YASMO = .TRUE.
+        DO I = 1,NPOIN
+          T1%R(I)=0.D0
+        ENDDO
+        CALL GET_OBS_FLOWRATE(T1,FU,FV,GRAV,NPOIN,AT,LT,DT,ENTET)
+        IF(NCSIZE.GT.1) THEN
+          CALL PARCOM(T1,2,MESH)
+          IF(OPTSOU.EQ.2) THEN
+            DO I = 1,NPOIN
+              T1%R(I)=T1%R(I)*MESH%IFAC%I(I)
+            ENDDO
+          ENDIF
+        ENDIF
+        DO I = 1,NPOIN
+          SMH%R(I)=SMH%R(I)+T1%R(I)
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
 !
       RETURN
       END

@@ -299,18 +299,26 @@ However, in TELEMAC-3D a constant value of 1.3 kg/m$^{3}$ is used for the wind-i
 on the free-surface.
 $\vec{u}_{2D}$ is the horizontal velocity at the surface and
 $\vec{u}_{wind}$ the wind velocity, usually measured 10 m above the water, and $u_{wind}$ is its norm.
-The coefficient $a_{wind}$ (dimensionless) is given by Flather \cite{flather76}:%
+The coefficient $a_{wind}$ (dimensionless) can be computed by two formulas:
+\begin{itemize}
+\item Flather \cite{flather76}:
 \begin{equation}%
   \left\{
     \begin{tabular}
       [c]{ll}%
-      $a_{wind}=0.565\;10^{-3}\quad$ & if$\quad\left\Vert \vec{w}\right\Vert \leq 5\;$m/s\\
+      $a_{wind}=0.565\;10^{-3}\quad$ & if$\quad\left\Vert \vec{w}\right\Vert \leq 5\;$m/s,\\
       $a_{wind}=\left(-0.12+0.137\left\Vert \vec{w}\right\Vert\right)\;10^{-3}\quad$ & if $\quad5\,\,$
-      m/s$\leq\left\Vert \vec{w}\right\Vert \leq19.22\;$m/s\\
-      $a_{wind}=2.513\;10^{-3}\quad$ & if$\quad\left\Vert \vec{w}\right\Vert\geq19.22\;$m/s
+      m/s$\leq\left\Vert \vec{w}\right\Vert \leq19.22\;$m/s,\\
+      $a_{wind}=2.513\;10^{-3}\quad$ & if$\quad\left\Vert \vec{w}\right\Vert\geq19.22\;$m/s,
     \end{tabular}
   \right.
 \end{equation}
+\item Wu \cite{Wu1982}:
+$a_{wind} = \min((0.8 + 0.065 \| \vec{U}_{wind} \| ) 10^{-3}, 0.0025)$.
+\end{itemize}
+The maximum value in the Wu formula is very similar to the Flather maximum and
+is used in \cite{Grey2025}.
+
 The coefficient $a_{wind}$ hides complex phenomena and the above values are
 only a guideline. In fact, the influence of the wind depends on the roughness
 of the free surface, which is itself dependent on the wind and the distance

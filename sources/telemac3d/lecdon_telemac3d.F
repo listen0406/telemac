@@ -807,6 +807,8 @@
         TEL_OFFSET = 0.D0
       ENDIF
 !     HYDSTEP       = MOTINT( ADRESS(1,94) )
+!     COEFFICIENT OF WIND INFLUENCE FORMULA
+      FAIROPT       = MOTINT( ADRESS(1,83) )
       NBUSE         = MOTINT( ADRESS(1,58) )
       OPTBUSE       = MOTINT( ADRESS(1,57) )
       DIRFLU(0)=0
@@ -1793,7 +1795,6 @@
 !     RESTART_MODE = MOTLOG(ADRESS(3,20))
 !     This one is in declarations_telemac.f
       CHECK_MESH   = MOTLOG(ADRESS(3,21))
-      FAIRACCU     = MOTLOG(ADRESS(3,22))
       VITINI_TPXO  = MOTLOG(ADRESS(3,23))
       VIT_IN_T3DBB2= MOTLOG(ADRESS(3,24))
       CUMFLO       = MOTLOG(ADRESS(3,25))
