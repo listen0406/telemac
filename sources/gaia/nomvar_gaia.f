@@ -204,17 +204,17 @@
         MNEMO_CONC(K) = TRIM(LAY)//'CONC   '
         ! Mass transfer of the layer LAY (MTRANSFER)
         TEXTE_MTRANS(K)(1:16)  = 'LAYER'//LAY//' MTRANS  '
-        TEXTE_MTRANS(K)(17:32) = 'KG              '
-        MNEMO_MTRANS(K) = TRIM(LAY)//'MTRANS '
+        TEXTE_MTRANS(K)(17:32) = 'S-1             '
+        MNEMO_MTRANS(K) = TRIM(LAY)//'MT '
         ! Critical erosion shear stress of the mud of the layer LAY
         ! (TOCEMUD)
         TEXTE_TOCEMUD(K)(1:16)  = 'LAYER'//LAY//' TOCEMU  '
-        TEXTE_TOCEMUD(K)(17:32) = 'KG-1 S-2 M-1    '
-        MNEMO_TOCEMUD(K) = TRIM(LAY)//'TOCEMU '
+        TEXTE_TOCEMUD(K)(17:32) = 'N M-2           '
+        MNEMO_TOCEMUD(K) = TRIM(LAY)//'TOCE '
         ! Partheniades erosion coefficient of the layer LAY (PARTHE)
         TEXTE_PARTHE(K)(1:16)  = 'LAYER'//LAY//' PARTHE  '
         TEXTE_PARTHE(K)(17:32) = 'KG M-2 S-1      '
-        MNEMO_PARTHE(K) = TRIM(LAY)//'PARTHE '
+        MNEMO_PARTHE(K) = TRIM(LAY)//'PA '
       ENDDO
 !
       DO I=1,NOMBLAY
