@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+TELEMAC-3D/TOMAWAC: fix surface BC for TOMAWACT3D coupling with WIND = YES
+
 TELEMAC-2D/TELEMAC-3D: COEFFICIENT OF WIND INFLUENCE FORMULA keyword added.
 0: Constant. 1: Flather formula (default). 2: Wu formula
 Removal of COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED

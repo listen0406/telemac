@@ -638,21 +638,6 @@
             HBOR%R(K) = MAX(0.D0,HBOR%R(K))
           ENDIF
         ENDDO
-
-!       MOMENTUM LOST BY WAVES DUE TO BREAKING IS ADDED
-!       AS A SURFACE STRESS
-        DO IPOIN2 = 1,NPOIN2
-          BUBORS%R(IPOIN2) = -(FDX%R(IPOIN2) + FWX%R(IPOIN2))*GRAV
-          BVBORS%R(IPOIN2) = -(FDY%R(IPOIN2) + FWY%R(IPOIN2))*GRAV
-        ENDDO
-!       IF BOTTOM LAYER IS SOLVED THE MOMENTUM LOST BY
-!       WAVES DUE TO BOTTOM FRICTION IS ADDED
-        IF(BOT_MOMENT) THEN
-          DO IPOIN2 = 1,NPOIN2
-            BUBORF%R(IPOIN2) = -FBX%R(IPOIN2)*GRAV
-            BVBORF%R(IPOIN2) = -FBY%R(IPOIN2)*GRAV
-          ENDDO
-        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -816,6 +801,31 @@
 !           +++++++++++++++++++++++++++++++++++++++++++++++
 !
 !
+      IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+!       MOMENTUM LOST BY WAVES DUE TO BREAKING IS ADDED
+!       AS A SURFACE STRESS
+        IF(VENT) THEN
+          DO IPOIN2=1,NPOIN2
+            BUBORS%R(IPOIN2) = BUBORS%R(IPOIN2)
+     &                       - (FDX%R(IPOIN2) + FWX%R(IPOIN2))*GRAV
+            BVBORS%R(IPOIN2) = BVBORS%R(IPOIN2)
+     &                       - (FDY%R(IPOIN2) + FWY%R(IPOIN2))*GRAV
+          ENDDO
+        ELSE
+          DO IPOIN2=1,NPOIN2
+            BUBORS%R(IPOIN2) = -(FDX%R(IPOIN2) + FWX%R(IPOIN2))*GRAV
+            BVBORS%R(IPOIN2) = -(FDY%R(IPOIN2) + FWY%R(IPOIN2))*GRAV
+          ENDDO
+        ENDIF
+!       IF BOTTOM LAYER IS SOLVED THE MOMENTUM LOST BY
+!       WAVES DUE TO BOTTOM FRICTION IS ADDED
+        IF(BOT_MOMENT) THEN
+          DO IPOIN2=1,NPOIN2
+            BUBORF%R(IPOIN2) = -FBX%R(IPOIN2)*GRAV
+            BVBORF%R(IPOIN2) = -FBY%R(IPOIN2)*GRAV
+          ENDDO
+        ENDIF
+      ENDIF
 !
 !
 !           +++++++++++++++++++++++++++++++++++++++++++++++
