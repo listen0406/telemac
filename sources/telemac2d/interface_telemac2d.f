@@ -774,6 +774,26 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE GRID_HEADLOSSES(FUDRAG,FVDRAG)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: FUDRAG,FVDRAG
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_GRID_HEADLOSSES(FUDRAG,FVDRAG)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: FUDRAG,FVDRAG
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE USER_DRAGFO(FUDRAG,FVDRAG)
       USE BIEF_DEF
       IMPLICIT NONE
@@ -1583,6 +1603,28 @@
       END INTERFACE
 !
 !-----------------------------------------------------------------------
+!      
+      INTERFACE
+        SUBROUTINE LECGRD
+     & (IFIC, NGRID, LRGBAR, DPTHBAR, SPCBAR, LONGGRD, HAUGRD, ANGGRD,
+     & PROFBAR, CTRASH, NBAR, IUPGRD)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      INTEGER          , INTENT(IN)    :: IFIC,NGRID
+      DOUBLE PRECISION , INTENT(INOUT) :: HAUGRD(NGRID)
+      DOUBLE PRECISION , INTENT(INOUT) :: ANGGRD(NGRID)
+      DOUBLE PRECISION , INTENT(INOUT) :: CTRASH(NGRID)
+      DOUBLE PRECISION , INTENT(INOUT) :: LONGGRD(NGRID)
+      DOUBLE PRECISION , INTENT(INOUT) :: LRGBAR(NGRID)
+      DOUBLE PRECISION , INTENT(INOUT) :: SPCBAR(NGRID)
+      DOUBLE PRECISION , INTENT(INOUT) :: DPTHBAR(NGRID)
+      INTEGER , INTENT(INOUT)          :: NBAR(NGRID)
+      INTEGER , INTENT(INOUT)          :: IUPGRD(NGRID)
+      CHARACTER(LEN=2) , INTENT(INOUT) :: PROFBAR(NGRID)
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
 !
       INTERFACE
         SUBROUTINE LECDON_TELEMAC2D(MOTCAR,FILE_DESC,
@@ -2357,6 +2399,15 @@
         SUBROUTINE READ_SOURCE_DATA(NFIC,NREG)
       IMPLICIT NONE
       INTEGER         , INTENT(IN)       :: NFIC,NREG
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE READ_GRID_DATA(NFIC,NGRD)
+      IMPLICIT NONE
+      INTEGER         , INTENT(IN)       :: NFIC,NGRD
         END SUBROUTINE
       END INTERFACE
 !
