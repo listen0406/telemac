@@ -30,7 +30,7 @@ def main(recompile=True):
 
     ncsize = comm.Get_size()
 
-    dest = 't2d-par' if ncsize > 1 else 't2d-seq'
+    dest = 't2d_cin-par' if ncsize > 1 else 't2d_cin-seq'
 
     vnv_working_dir = copy_files('telemac2d', cas_file, dest)
 
