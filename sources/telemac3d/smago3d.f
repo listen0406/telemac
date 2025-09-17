@@ -1,5 +1,5 @@
 !> @brief COMPUTES TURBULENT VISCOSITY USING
-!!        3D SMAGORINSKI MODEL:
+!!        3D SMAGORINSKY MODEL:
 !!
 !! @verbatim
 !!                                            (1/2)

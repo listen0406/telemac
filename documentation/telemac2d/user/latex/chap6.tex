@@ -229,7 +229,7 @@ production/dissipation of turbulent values being processed in a single step.
 The use of the $k$-$\epsilon$ model also often requires a finer mesh
 than the constant viscosity model and in this way increases computational time,
 
-\item 4: a Smagorinski model, generally used for maritime
+\item 4: a Smagorinsky model, generally used for maritime
 domains with large-scale eddy phenomena,
 
 \item 5: a mixing length model,
@@ -241,7 +241,7 @@ This is a 2D model that solves a transport equation for $\tilde{\nu}$
 \end{itemize}
 
 More detailed information on the formulation of the $k$-$\epsilon$ model,
-the Elder model, the Smagorinski model, the mixing length model and the
+the Elder model, the Smagorinsky model, the mixing length model and the
 Spalart-Allmaras model can be found in the literature.
 
 In addition, \telemac{2D} offers two possibilities for processing the diffusion
@@ -345,7 +345,7 @@ We quote here W. Rodi:
 for the dispersion terms appearing in the (depth-averaged) momentum equations''.
 
 
-\subsection{Smagorinski model}
+\subsection{Smagorinsky model}
 
 The use of this model is activated by assigning a value of 4 to keyword
 \telkey{TURBULENCE MODEL}.

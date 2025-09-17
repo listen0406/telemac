@@ -2497,7 +2497,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!     IF SMAGORINSKI IS SELECTED FOR VERTICAL TURBULENCE
+!     IF SMAGORINSKY IS SELECTED FOR VERTICAL TURBULENCE
 !     IT IS MANDATORY FOR HORIZONTAL TURBULENCE
 !     AND NOT REVERSE !!!!!!!!!!!
 !

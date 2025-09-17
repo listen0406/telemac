@@ -27,7 +27,7 @@
 / INTEGER INDEX USED: 1-125 OUT OF 125
 / REAL INDEX USED: 1-99 OUT OF  99
 / LOGICAL INDEX USED: 3-40,46-51,53-58,60-64,66-68 OUT OF  58
-/ STRING INDEX USED: 1-3,6-11,13-43,48-56,58-61,63-98,100-114 OUT OF  104
+/ STRING INDEX USED: 1-3,6-11,13-43,48-56,58-61,63-98,100-114 OUT OF 104
 /
 /-------------------------------------------------------------------------------
 ////////////////////////////////////////////////////////////////////////
@@ -7143,7 +7143,7 @@ AIDE =
 'Adaptation du pas de temps a la periode de sortie graphique,
 (seulement avec les volumes finis).'
 AIDE1 =
-'Adaptation of time step to graphic printouts, 
+'Adaptation of time step to graphic printouts,
 (only with finite volumes).'
 /
 NOM = 'ETUDE DE CONVERGENCE'
@@ -7229,14 +7229,14 @@ CHOIX =
 '1="VISCOSITE CONSTANTE"';
 '2="ELDER"';
 '3="MODELE K-EPSILON"';
-'4="SMAGORINSKI"';
+'4="SMAGORINSKY"';
 '5="LONGUEUR DE MELANGE"';
 '6="SPALART-ALLMARAS"'
 CHOIX1 =
 '1="CONSTANT VISCOSITY"';
 '2="ELDER"';
 '3="K-EPSILON MODEL"';
-'4="SMAGORINSKI"';
+'4="SMAGORINSKY"';
 '5="MIXING LENGTH"';
 '6="SPALART-ALLMARAS"'
 RUBRIQUE =
@@ -7250,7 +7250,7 @@ AIDE =
 \item 1 : viscosite constante ;
 \item 2 : modele de Elder ;
 \item 3 : modele $k$-$\epsilon$ ;
-\item 4 : modele de Smagorinski ;
+\item 4 : modele de Smagorinsky ;
 \item 5 : modele de longueur de melange ;
 \item 6 : modele de Spalart-Allmaras.
 \end{itemize}
@@ -7269,7 +7269,7 @@ AIDE1 =
 \item 1: constant viscosity,
 \item 2: elder''s model,
 \item 3: $k$-$\epsilon$ model,
-\item 4: Smagorinski model,
+\item 4: Smagorinsky model,
 \item 5: mixing length model,
 \item 6: Spalart-Allmaras model.
 \end{itemize}
