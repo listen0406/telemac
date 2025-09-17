@@ -2,7 +2,7 @@
 
 %--------------------------------------------------------------------------------------------------
 \section{Purpose}
-This test case aims to validate and explain the reservoir through the module User Singularity. A reservoir in s 1D system can regulate the discharges during floods. The new User Singularity module provides the possibility to setup an hydraulic structure of this kind. The goal is also to show an example usage of the User Singularity. 
+This test case aims to validate and explain the reservoir through the module User Singularity. A reservoir in a 1D system can regulate the discharges during floods. The new User Singularity module provides the possibility establishing an hydraulic structure of this kind. The goal is also to show an example usage of the User Singularity. 
 
 %--------------------------------------------------------------------------------------------------
 \section{Description}
@@ -10,13 +10,13 @@ This test case aims to validate and explain the reservoir through the module Use
 \subsection*{Geometry}
 
 The model consists of two reaches (see Figure~\ref{mascaret:reservoir_user_sing:geometry}). Reaches 1 and 2 correspond to the main channel, with reach 1 upstream of the reservoir and reach 2 downstream.\\
-These two reaches are discontinue, with the chainage of reach 1 from $0$ to $4000$ with the bottom level from $56.5~\mathrm{m}$ to $56.0~\mathrm{m}$, and the chainage of reach 2 from $4100$ to $10000$ with the bottom level from $56.05~\mathrm{m}$ to $55.5~\mathrm{m}$. The two reaches are not connected to each other geometrically. The main channel is rectangular with a width of $5~\mathrm{m}$. The cross sections are defined by four profiles: the upstream, the inlet of reservoir, the outlet of reservoir and the downstream. The discretization size along the river is $100~\mathrm{m}$.
-The reservoir is situated between the two reaches. The reservoir actually has no size in this model, while as a singularity it is placed at the first node of reach 2, at the abscissa $X=4100~\mathrm{m}$.. The reservoir can be described by its properties and some regulation rules, defined by stage-storage curve, stage-discharge curve and regulation level etc., which will be further described in the following sections.
+These two reaches are discontinue, with the chainage of reach 1 from $0$ to $4000$ with the bottom level from $56.5~\mathrm{m}$ to $56.0~\mathrm{m}$, and the chainage of reach 2 from $4100$ to $10000$ with the bottom level from $56.05~\mathrm{m}$ to $55.5~\mathrm{m}$. The two reaches are not geometrically connected to each other. The main channel is rectangular with a width of $5~\mathrm{m}$. The cross sections are defined by four profiles: the upstream, the inlet of reservoir, the outlet of reservoir, and the downstream. The discretization size along the river is $100~\mathrm{m}$.
+The reservoir is located between the two reaches. The reservoir actually has no size in this model, while as a singularity it is placed at the first node of reach 2, at the abscissa $X=4100~\mathrm{m}$.. The reservoir can be described by its properties and some regulation rules, defined by stage-storage curve, stage-discharge curve, regulation level etc., which will be further described in the following sections.
 
 \begin{figure}[H] 
 	\begin{center}
-		\includegraphicsmaybe{[width=10cm]}{Figure1.ai}
-		\caption{Model diagram with a river with a reservoir.} 
+		\includegraphicsmaybe{[width=10cm]}{Figure1.png}
+		\caption{Model diagram of a river with a reservoir.} 
 		\label{mascaret:reservoir_user_sing:geometry}
 	\end{center}
 \end{figure}
@@ -35,7 +35,7 @@ Strickler coefficient: $K_m = 30~\mathrm{m^{1/3}.s^{-1}}$ in all reaches.\\
 There is no friction on the vertical walls.
 
 \subsubsection*{Reservoir Modeling}
-The reservoir as a user singularity is defined in the xcas file with the singularity type 9 at $X=4100~\mathrm{m}$. The reservoir variables are given by the file reservoir.loi, which should be also marked in the xcas file, defining the intrinsic properties and the initial states of the reservoir, some necessary variables for the calculation. The user can also define his/her own variable. It consists of three columns:
+The reservoir as a user singularity is defined in the xcas file with the singularity type 9 at $X=4100~\mathrm{m}$. The reservoir variables are given by the file reservoir.loi, which should also be marked in the xcas file, defining the intrinsic properties and the initial states of the reservoir, some necessary variables for the calculation. The user can also define his/her own variable. It consists of three columns:
 
 \begin{itemize}
 	\item Data type: Indicator including $R$ (Real value), $RA$ (Real array), $I$ (Integer value), $IA$ (Integer array), $S$ (String) and $L$ (Logical type). In each line, a colon (:) should follow after each data type indicator.
@@ -60,19 +60,19 @@ In our case, the reservoir.loi consists of the following contents (see Table~\re
             \hline Real array & VSTOR & Volume series of the stage-storage curve\\ 
             \hline Real value & T & Initial/actual time of simulation\\ 
 			\hline Real value & ZINI & Initial water level of the reservoir\\ 
-			\hline Real value & DV & Change of the water volume at current time step in the reservoir\\ 
+			\hline Real value & DV & Change of the water volume in the reservoir\\ 
             \hline Integer value & LinkUpExt & Limit number of the upstream reach of the reservoir\\ 
 			\hline
 		\end{tabular} 
 	\end{center} 
 \end{table}
 
-The subroutine USER_FLU is to be modified by user. Users can define the read in and update of the above mensioned variables, the flux transport, as well as the regulation rules, which handles the reservoir discharge $Q_{out}$ according to the water level $Z$ of the reservoir:
+The subroutine USER\_FLU is to be modified by user. Users can define the read in and update of the above mensioned variables, the flux transport, as well as the regulation rules, which handles the reservoir discharge $Q_{out}$ according to the water level $Z$ of the reservoir:
 
 \begin{itemize}
 	\item $If$ $Z\leq Z_{reg}$, $then$ $Q_{out}=0$;\\
-	\item $If$ $0 < Z - Z_{reg} < \varepsilon$ $and$ $Q_{in}<Q_{max}(Z)$, $then$ $Q_{out}=Q_{in}$;\\
-	\item $If$ $Z - Z_{reg} \geq \varepsilon$, $then$ $Q_{out}=Q_{max}(Z)$.\\
+	\item $If$ $0 < Z - Z_{reg} < \varepsilon$ $and$ $Q_{in}<Q_{\max}(Z)$, $then$ $Q_{out}=Q_{in}$;\\
+	\item $If$ $Z - Z_{reg} \geq \varepsilon$, $then$ $Q_{out}=Q_{\max}(Z)$.\\
 \end{itemize}
 
 where 
@@ -82,7 +82,7 @@ where
     \item $Z_{reg}$ is the regulation level of the reservoir;\\
     \item $Q_{out}$ is the discharge of the reservoir;\\
     \item $Q_{in}$ is the inflow of the reservoir;\\
-    \item $Q_{max}(Z)$ is the maximum discharge given by the stage-discharge curve;\\
+    \item $Q_{\max}(Z)$ is the maximum discharge given by the stage-discharge curve;\\
     \item $\varepsilon$ is a small positive value.
 \end{itemize}
 

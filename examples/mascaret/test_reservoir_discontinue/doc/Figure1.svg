@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 25.2.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="图层_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 1366 768" style="enable-background:new 0 0 1366 768;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:#FFFFFF;}
+	.st1{fill:none;stroke:#000000;stroke-miterlimit:10;}
+	.st2{font-family:'AdobeSongStd-Light-GBpc-EUC-H';}
+	.st3{font-size:36px;}
+	.st4{fill:none;stroke:#999999;stroke-width:3;stroke-miterlimit:10;stroke-dasharray:11.9385,11.9385;}
+	.st5{fill:none;stroke:#999999;stroke-width:3;stroke-miterlimit:10;}
+	.st6{font-family:'CambriaMath';}
+	.st7{font-size:21px;}
+</style>
+<g>
+	<circle class="st0" cx="194.5" cy="364.5" r="34"/>
+	<path d="M194.5,331c18.47,0,33.5,15.03,33.5,33.5S212.97,398,194.5,398S161,382.97,161,364.5S176.03,331,194.5,331 M194.5,330
+		c-19.05,0-34.5,15.45-34.5,34.5s15.45,34.5,34.5,34.5s34.5-15.45,34.5-34.5S213.55,330,194.5,330L194.5,330z"/>
+</g>
+<g>
+	<circle class="st0" cx="541.1" cy="364.5" r="34"/>
+	<path d="M541.1,331c18.47,0,33.5,15.03,33.5,33.5S559.58,398,541.1,398s-33.5-15.03-33.5-33.5S522.63,331,541.1,331 M541.1,330
+		c-19.05,0-34.5,15.45-34.5,34.5s15.45,34.5,34.5,34.5c19.05,0,34.5-15.45,34.5-34.5S560.16,330,541.1,330L541.1,330z"/>
+</g>
+<g>
+	<line class="st1" x1="228.5" y1="364.5" x2="506.5" y2="364.5"/>
+</g>
+<text transform="matrix(1 0 0 1 184.5 373.5)" class="st2 st3">1</text>
+<text transform="matrix(1 0 0 1 532.1045 373.5)" class="st2 st3">2</text>
+<g>
+	<circle class="st0" cx="768.2" cy="365" r="34"/>
+	<path d="M768.2,331.5c18.47,0,33.5,15.03,33.5,33.5s-15.03,33.5-33.5,33.5s-33.5-15.03-33.5-33.5S749.73,331.5,768.2,331.5
+		 M768.2,330.5c-19.05,0-34.5,15.45-34.5,34.5s15.45,34.5,34.5,34.5c19.05,0,34.5-15.45,34.5-34.5S787.25,330.5,768.2,330.5
+		L768.2,330.5z"/>
+</g>
+<g>
+	<circle class="st0" cx="1114.8" cy="365" r="34"/>
+	<path d="M1114.8,331.5c18.47,0,33.5,15.03,33.5,33.5s-15.03,33.5-33.5,33.5s-33.5-15.03-33.5-33.5S1096.33,331.5,1114.8,331.5
+		 M1114.8,330.5c-19.05,0-34.5,15.45-34.5,34.5s15.45,34.5,34.5,34.5c19.05,0,34.5-15.45,34.5-34.5S1133.86,330.5,1114.8,330.5
+		L1114.8,330.5z"/>
+</g>
+<g>
+	<line class="st1" x1="802.2" y1="365" x2="1080.2" y2="365"/>
+</g>
+<text transform="matrix(1 0 0 1 760.1976 374)" class="st2 st3">3</text>
+<text transform="matrix(1 0 0 1 1105.8021 374)" class="st2 st3">4</text>
+<g>
+	<circle class="st4" cx="690" cy="366" r="114"/>
+</g>
+<line class="st5" x1="624.5" y1="329.5" x2="623.5" y2="399.5"/>
+<line class="st5" x1="623.5" y1="399.5" x2="678.5" y2="399.5"/>
+<line class="st5" x1="624.5" y1="329.5" x2="650.5" y2="329.5"/>
+<line class="st5" x1="678.5" y1="399.5" x2="650.5" y2="329.5"/>
+<path class="st5" d="M672.5,362.78c0,0,20.11-7.25,26.65,0s28.85,0,28.85,0"/>
+<path class="st5" d="M672.77,373c0,0,20.11-7.25,26.65,0c6.54,7.25,28.85,0,28.85,0"/>
+<path class="st5" d="M672.77,383c0,0,20.11-7.25,26.65,0c6.54,7.25,28.85,0,28.85,0"/>
+<text transform="matrix(1 0 0 1 156 429)"><tspan x="0" y="0" class="st6 st7">Limit 1</tspan><tspan x="0" y="25.2" class="st6 st7">x = 0 m</tspan><tspan x="0" y="50.4" class="st6 st7">Q = Time series</tspan><tspan x="0" y="75.6" class="st6 st7">        of inflow </tspan></text>
+<text transform="matrix(1 0 0 1 457.9341 429.6328)"><tspan x="0" y="0" class="st6 st7">Limit 2</tspan><tspan x="0" y="25.2" class="st6 st7">x = 4000 m</tspan><tspan x="0" y="50.4" class="st6 st7">Z = Water level </tspan><tspan x="0" y="75.6" class="st6 st7">        linked to the </tspan><tspan x="0" y="100.8" class="st6 st7">        reservoir </tspan></text>
+<text transform="matrix(1 0 0 1 811.5999 430.0786)"><tspan x="0" y="0" class="st6 st7">Limit 3</tspan><tspan x="0" y="25.2" class="st6 st7">x = 4100 m</tspan><tspan x="0" y="50.4" class="st6 st7">Q = Flow linked to </tspan><tspan x="0" y="75.6" class="st6 st7">        the reservoir </tspan><tspan x="0" y="100.8" class="st6 st7">        outflow </tspan></text>
+<text transform="matrix(1 0 0 1 1090.9294 430.4785)"><tspan x="0" y="0" class="st6 st7">Limit 4</tspan><tspan x="0" y="25.2" class="st6 st7">x = 10000 m</tspan><tspan x="0" y="50.4" class="st6 st7">Z = Constant </tspan><tspan x="0" y="75.6" class="st6 st7">        Water level</tspan></text>
+<text transform="matrix(1 0 0 1 646 236)" class="st6 st7">Reservoir</text>
+</svg>
