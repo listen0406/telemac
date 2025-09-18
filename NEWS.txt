@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+TELEMAC-3D: accelerate the Jacobi solver used in the LIPS advection scheme
+
 GAIA: default values = 0 for LAYERS MASS TRANSFER and layer number > 10
 
 TELEMAC-3D/TOMAWAC: fix surface BC for TOMAWACT3D coupling with WIND = YES
