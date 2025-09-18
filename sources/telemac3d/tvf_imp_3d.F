@@ -368,34 +368,38 @@
           ENDIF
           CALL OS('X=1/Y   ',X=SURDIAG,Y=SURDIAG)
           NORMB=SQRT(P_DOTS(BB1,BB1,MESH3D))
+          !calculate first residual
+          DO I=1,NPOIN3
+            R%R(I) = SM%R(I)-AM2%D%R(I)*F(I)
+          ENDDO
+          DO I=1,NSEG3
+            I1=GLOSEG(I,1)
+            I2=GLOSEG(I,2)
+            IF(FXMATPAR(I).LT.0.D0) THEN
+              R%R(I1)=R%R(I1)-AM2%X%R(I      )*F(I2)
+            ELSE
+              R%R(I2)=R%R(I2)-AM2%X%R(I+NSEG3)*F(I1)
+            ENDIF
+          ENDDO
+          IF(NCSIZE.GT.1) CALL PARCOM(R,2,MESH3D)
 100       CONTINUE
           N=N+1
 !         ONE ITERATION OF JACOBI
-          CALL OS('X=Y     ',X=BB1,Y=SM)
-          DO I=1,NSEG3
-            I1=GLOSEG(I,1)
-            I2=GLOSEG(I,2)
-            IF(FXMATPAR(I).LT.0.D0) THEN
-              BB1%R(I1)=BB1%R(I1)-AM2%X%R(I      )*F(I2)
-            ELSE
-              BB1%R(I2)=BB1%R(I2)-AM2%X%R(I+NSEG3)*F(I1)
-            ENDIF
-          ENDDO
-          IF(NCSIZE.GT.1) CALL PARCOM(BB1,2,MESH3D)
 !         NEW SOLUTION IN BB1
           DO I=1,NPOIN3
-            BB1%R(I)=BB1%R(I)*SURDIAG%R(I)
+            BB1%R(I) = F(I)+SURDIAG%R(I)*R%R(I)
           ENDDO
-!         END OF ONE ITERATION, COMPUTING THE RESIDUAL
-!         AX-B = (A%D+A%X)X-B = A%X*(NEW F - OLD F)
-          CALL OS('X=0     ',X=R)
+!         END OF ONE ITERATION, UPDATE THE RESIDUAL
+          DO I=1,NPOIN3
+            R%R(I) = SM%R(I)-AM2%D%R(I)*BB1%R(I)
+          ENDDO
           DO I=1,NSEG3
             I1=GLOSEG(I,1)
             I2=GLOSEG(I,2)
             IF(FXMATPAR(I).LT.0.D0) THEN
-              R%R(I1)=R%R(I1)-AM2%X%R(I)*(F(I2)-BB1%R(I2))
+              R%R(I1)=R%R(I1)-AM2%X%R(I      )*BB1%R(I2)
             ELSE
-              R%R(I2)=R%R(I2)-AM2%X%R(I+NSEG3)*(F(I1)-BB1%R(I1))
+              R%R(I2)=R%R(I2)-AM2%X%R(I+NSEG3)*BB1%R(I1)
             ENDIF
           ENDDO
           IF(NCSIZE.GT.1) CALL PARCOM(R,2,MESH3D)
