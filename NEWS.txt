@@ -1,6 +1,8 @@
 Latest changes
 ==============
 
+GAIA: default values = 0 for LAYERS MASS TRANSFER and layer number > 10
+
 TELEMAC-3D/TOMAWAC: fix surface BC for TOMAWACT3D coupling with WIND = YES
 
 TELEMAC-2D/TELEMAC-3D: COEFFICIENT OF WIND INFLUENCE FORMULA keyword added.
