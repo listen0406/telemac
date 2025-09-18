@@ -209,13 +209,12 @@
       IF (KFROT.GT.0) THEN
         IF(ENTET) THEN
           DO I = N_START, N_END
-            IF (CF%R(I) .GT. 2.D1) THEN
+            IF ((CF%R(I).GT.2.D1).AND.(HC%R(I).GT.1.D-2)) THEN
               CF_WARNING = .TRUE.
             ENDIF
           ENDDO
-          IF (CF_WARNING.EQV..TRUE.) THEN
+          IF (CF_WARNING) THEN
             WRITE(LU,*) "WARNING: EXTREMLY HIGH VALUE OF FRICTION"
-            WRITE(LU,*) "CF = ", CF%R(I)
             WRITE(LU,*) "CHECK 'FRICTION COEFFICIENT' "
             WRITE(LU,*) "OR 'LAW OF BOTTOM FRICTION' "
           ENDIF
