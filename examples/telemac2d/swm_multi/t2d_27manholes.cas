@@ -1,0 +1,74 @@
+/----------------------------------------------
+/  COMPUTER INFORMATIONS
+/----------------------------------------------
+/
+TITLE : 'TELEMAC 2D & SWMM : Test of a real block inondation'
+/
+/
+/
+GEOMETRY FILE : './geo.slf'
+BOUNDARY CONDITIONS FILE : './bc.cli'
+RESULTS FILE : './r2d_multi.slf'
+/
+/----------------------------------------------
+/  GENERAL INFORMATIONS - OUTPUTS
+/----------------------------------------------
+/
+GRAPHIC PRINTOUT PERIOD : 60
+VARIABLES FOR GRAPHIC PRINTOUTS : 'H,U,V,B,S'
+LISTING PRINTOUT PERIOD : 60
+TIME STEP = 10
+DURATION = 86400
+MASS-BALANCE : YES
+/
+/----------------------------------------------
+/  COUPLING WITH SWMM
+/----------------------------------------------
+/
+COUPLING WITH = 'SWMM'
+/
+SWMM STEERING FILE    = SWMM.inp
+SWMM RESULT FILE      = SWMM.out
+SWMM REPORTING FILE   = SWMM.rpt
+/
+/----------------------------------------------
+/  INITIAL CONDITIONS
+/----------------------------------------------
+/
+INITIAL CONDITIONS : 'CONSTANT DEPTH'
+INITIAL DEPTH = 0.00
+/
+/----------------------------------------------
+/  BOUNDARY CONDITIONS & SOURCE
+/----------------------------------------------
+/open boundaries for each street at the edge
+PRESCRIBED ELEVATIONS : 0.00;0.00;0.00;0.00;
+0.00;0.00;0.00;0.00;0.00;0.00;0.00;0.00
+/
+/----------------------------------------------
+/  RAIN_FORTRAN
+/----------------------------------------------
+/
+RAIN OR EVAPORATION = YES
+RAIN OR EVAPORATION IN MM PER DAY = 240
+DURATION OF RAIN OR EVAPORATION IN HOURS = 12
+/
+/----------------------------------------------
+/  PHYSICAL PARAMETERS
+/----------------------------------------------
+/
+LAW OF BOTTOM FRICTION : 4
+FRICTION COEFFICIENT : 0.05
+/
+/----------------------------------------------
+/  NUMERICAL PARAMETERS
+/----------------------------------------------
+/
+MAXIMUM NUMBER OF ITERATIONS FOR SOLVER : 1000
+TREATMENT OF NEGATIVE DEPTHS = 2
+MASS-LUMPING ON H = 1.
+CONTINUITY CORRECTION = YES
+SUPG OPTION = 0;0;0
+TREATMENT OF THE LINEAR SYSTEM = 2
+FREE SURFACE GRADIENT COMPATIBILITY = 0
+BOTTOM SMOOTHINGS = 2
