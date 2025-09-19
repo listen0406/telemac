@@ -156,6 +156,7 @@ use M_Diffu_I
   integer :: NbApport   ! Nombre d'apports
 
   real(DOUBLE), dimension(:), allocatable :: TV2, TS2   ! Grandeurs convectees (Sm*C) a t+Dt
+  real(DOUBLE), dimension(:), allocatable :: AbsProfCourlis ! Abscisse des sections de calcul
 
 ! Traitement des erreurs
   type(ERREUR_T), intent(inout) :: Erreur
@@ -196,6 +197,18 @@ use M_Diffu_I
     return
   End if
 
+  Allocate(AbsProfCourlis(NbProfil),STAT=retour)
+  If (retour /= 0) Then
+    Erreur%Numero = 5
+    Erreur%ft   = err_5
+    Erreur%ft_c = err_5c
+    call TRAITER_ERREUR (Erreur, 'AbsProfCourlis')
+    return
+  End if
+
+  Do i = 1, NbProfil
+    AbsProfCourlis = ProfilCourlis%Abs
+  Enddo
 
   Do i = 1, NbProfil
     QVase(i)  = W0
@@ -225,7 +238,7 @@ use M_Diffu_I
     LoiHydrau         ,  & ! Lois hydrauliques
     LoiConc           ,  & ! Lois de concentration
     TempsCourlis      ,  & ! Temps
-    ProfilCourlis%Abs ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
+    AbsProfCourlis    ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
     Erreur            )    ! Erreur
 
   If (Erreur%Numero /= 0) Then
@@ -240,7 +253,7 @@ use M_Diffu_I
 
   call Convec    (       &
     TV2               ,  & ! Grandeur convectee (Sm.Conc) a t+dt
-    ProfilCourlis%Abs ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
+    AbsProfCourlis    ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
     CVase             ,  & ! Concentration en suspension a t
     CL_Vase%Conc      ,  & ! CL amont a t
     Sm0               ,  & ! Surface mouillee a t
@@ -259,7 +272,7 @@ use M_Diffu_I
 if (CalcSable) then
   call Convec    (       &
     TS2               ,  & ! Grandeur convectee (Sm.Conc) a t+dt
-    ProfilCourlis%Abs ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
+    AbsProfCourlis    ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
     CSable            ,  & ! Concentration en suspension a t
     CL_Sable%Conc     ,  & ! CL amont a t
     Sm0               ,  & ! Surface mouillee a t
@@ -345,7 +358,7 @@ endif
     QVase             ,  & ! Flux lineaire de MES (kg/s/m)
     Sm1               ,  & ! Surface mouillee a t+DT
     Vit1              ,  & ! Vitesse a t+dt
-    ProfilCourlis%Abs ,  & ! Abscisse des sections de calcul
+    AbsProfCourlis    ,  & ! Abscisse des sections de calcul
     DtCourlis         ,  & ! Pas de temps
     CnuxV             ,  & ! Coefficient de diffusion
     Erreur            )
@@ -362,7 +375,7 @@ endif
       QSable            ,  & ! Flux lineaire de MES (kg/s/m)
       Sm1               ,  & ! Surface mouillee a t+DT
       Vit1              ,  & ! Vitesse a t+dt
-      ProfilCourlis%Abs ,  & ! Abscisse des sections de calcul
+      AbsProfCourlis    ,  & ! Abscisse des sections de calcul
       DtCourlis         ,  & ! Pas de temps
       CnuxS             ,  & ! Coefficient de diffusion
       Erreur            )
@@ -377,7 +390,7 @@ endif
 ! Deallocation des tableaux locaux
 !=========================================================================
 
-  Deallocate (TS2, TV2)
+  Deallocate (TS2, TV2, AbsProfCourlis)
 
 !  Erreur%arbredappel = arbredappel_old
 

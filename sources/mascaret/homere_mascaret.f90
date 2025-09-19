@@ -487,6 +487,7 @@ program HOMERE_MASCARET
    integer,      dimension(:,:), pointer :: SurPl => null()
 
    real(DOUBLE), dimension(:), pointer   :: varsed => null()
+   real(DOUBLE), dimension(:), pointer   :: AbsProfCourlis => null()
 
    ! Variables de bilan
    type(BILAN_FLUX_T)  :: FluxVase, FluxSable
@@ -1461,6 +1462,16 @@ program HOMERE_MASCARET
       stop
     Endif
     varsed(:) = W0
+
+    Allocate(AbsProfCourlis(NbProfCourlis), STAT = retour)
+    If (retour /= 0) Then
+      Erreur%Numero = 5
+      Erreur%ft   = err_5
+      Erreur%ft_c = err_5c
+      call TRAITER_ERREUR (Erreur, 'AbsProfCourlis')
+      stop
+    Endif
+    AbsProfCourlis(:) = W0
 
  Else ! these variable must be declared to avoid a segmentation fault when OptionCourlis equals False
     NbProfCourlis = nb_sect
@@ -2959,6 +2970,7 @@ program HOMERE_MASCARET
 
       do i = 1, NbProfCourlis
         ZrefC (i) =  ProfilCourlis(i)%Zref(1)
+        AbsProfCourlis(i) = ProfilCourlis(i)%Abs
       enddo
 
 
@@ -2971,7 +2983,7 @@ program HOMERE_MASCARET
         DtCourlis            , & ! Pas de temps
         NbProfCourlis        , & ! Nombre de profils
         NbCouche             , & ! Nombre de couches
-        ProfilCourlis%Abs    , & ! Abscisse des profils
+        AbsProfCourlis       , & ! Abscisse des profils
         ZrefC                , & ! Point bas de l interface eau-sediment (=ProfilCourlis%Zref(1))
         Zsl1Courlis          , & ! Cote de la surface libre
         Vit1Courlis          , & ! Vitesse moyenne par section
@@ -3130,11 +3142,15 @@ program HOMERE_MASCARET
       TempsCourlis   ,  & ! Temps du calcul
       Erreur         )    ! Erreur
 
+    do i = 1, NbProfCourlis
+      AbsProfCourlis(i) = ProfilCourlis(i)%Abs
+    enddo
+
 !if (TEMPS > Tlim) print *," Appel EcrFicConc" !dbug
     call  EcrFicConc    (  &
       FicResuMES        ,  & ! Fichier des MES (sable et vase) finales
       NbProfCourlis     ,  & ! nombre de profils
-      ProfilCourlis%Abs ,  & ! Abscisse curviligne (ProfilCourlis%Abs
+      AbsProfCourlis    ,  & ! Abscisse curviligne (ProfilCourlis%Abs
       CVase             ,  & ! Concentration des vases en suspension
       CSable            ,  & ! Concentration des sables en suspension
       TitreCas          ,  & ! Titre du cas de calcul
@@ -3155,6 +3171,7 @@ program HOMERE_MASCARET
     Deallocate (Ceq , CeqMoy)
     Deallocate (DepotCumulCouche, DeltaSurfaceSed, DeltaH)
     Deallocate (SurPl)
+    Deallocate (AbsProfCourlis)
 
     !------ free PROFIL_EVOLUTION structure
     IF(BEDLOAD_OPTION) THEN

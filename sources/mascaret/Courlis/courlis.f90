@@ -115,53 +115,54 @@ use M_MY_GLOBAL_VAR_SED
   type(CONSTANTES_TRACER_T), intent(inout) :: ConsConv
   logical :: CalcSable
 
-  integer                               , intent(in)    :: phase_talus
+  integer                               , intent(in)     :: phase_talus
 
-  real(DOUBLE)          , dimension(:)  , intent(in   ) :: Zsurf1
-  real(DOUBLE)          , dimension(:)  , intent(in   ) :: Sm0, Sm1, Pm1
-  real(DOUBLE)                          , intent(in   ) :: LimiteSable
-  type(COUCHE_T)        , dimension(:)  , intent(in   ) :: CoucheSed
-  type(LOI_T)           , dimension(:)  , intent(in   ) :: LoiHydrau
-  type(LOI_CONC_T)      , dimension(:)  , intent(in   ) :: LoiConc
-  type(TALUS_T)                         , intent(in   ) :: Talus
-  real(DOUBLE)          , dimension(:,:), intent(in   ) :: Resini
+  real(DOUBLE)          , dimension(:)  , intent(in   )  :: Zsurf1
+  real(DOUBLE)          , dimension(:)  , intent(in   )  :: Sm0, Sm1, Pm1
+  real(DOUBLE)                          , intent(in   )  :: LimiteSable
+  type(COUCHE_T)        , dimension(:)  , intent(in   )  :: CoucheSed
+  type(LOI_T)           , dimension(:)  , intent(in   )  :: LoiHydrau
+  type(LOI_CONC_T)      , dimension(:)  , intent(in   )  :: LoiConc
+  type(TALUS_T)                         , intent(in   )  :: Talus
+  real(DOUBLE)          , dimension(:,:), intent(in   )  :: Resini
 
 ! Variables de sortie
-  type(PROFIL_COURLIS_T), dimension(:)  , intent(inout) :: ProfilCourlis
-  type(CL_COURLIS_T)                    , intent(inout) :: CL_Vase, CL_Sable
-  type(SOURCE_TRACER_T) , dimension(:)  , intent(inout) :: ApportVase
-  type(SOURCE_TRACER_T) , dimension(:)  , intent(inout) :: ApportSable
-  type(APPORT_T)        , dimension(:)  , intent(inout) :: Apport
-  real(DOUBLE)          , dimension(:)  , intent(inout) :: CVase, CSable
-  real(DOUBLE)          , dimension(:,:), intent(inout) :: QVaseCouche
-  real(DOUBLE)          , dimension(:,:), intent(inout) :: QSableCouche
-  real(DOUBLE)          , dimension(:)  , intent(  out) :: QVase, QSable
-  real(DOUBLE)          , dimension(:)  , intent(  out) :: QApportVase
-  real(DOUBLE)          , dimension(:)  , intent(  out) :: QApportSable
-  real(DOUBLE)          , dimension(:,:), intent(  out) :: TauH, TauE, Ceq
-  real(DOUBLE)          , dimension(:)  , intent(  out) :: TauHMoy, TauHMax
-  real(DOUBLE)          , dimension(:)  , intent(  out) :: TauEMoy, TauEMax
-  real(DOUBLE)          , dimension(:)  , intent(  out) :: CeqMoy
-!  real(DOUBLE)          , dimension(:,:), intent(inout) :: DeltaH
-  real(DOUBLE)          , dimension(:)  , intent(inout) :: Vit1
+  type(PROFIL_COURLIS_T), dimension(:)  , intent(inout)  :: ProfilCourlis
+  type(CL_COURLIS_T)                    , intent(inout)  :: CL_Vase, CL_Sable
+  type(SOURCE_TRACER_T) , dimension(:)  , intent(inout)  :: ApportVase
+  type(SOURCE_TRACER_T) , dimension(:)  , intent(inout)  :: ApportSable
+  type(APPORT_T)        , dimension(:)  , intent(inout)  :: Apport
+  real(DOUBLE)          , dimension(:)  , intent(inout)  :: CVase, CSable
+  real(DOUBLE)          , dimension(:,:), intent(inout)  :: QVaseCouche
+  real(DOUBLE)          , dimension(:,:), intent(inout)  :: QSableCouche
+  real(DOUBLE)          , dimension(:)  , intent(  out)  :: QVase, QSable
+  real(DOUBLE)          , dimension(:)  , intent(  out)  :: QApportVase
+  real(DOUBLE)          , dimension(:)  , intent(  out)  :: QApportSable
+  real(DOUBLE)          , dimension(:,:), intent(  out)  :: TauH, TauE, Ceq
+  real(DOUBLE)          , dimension(:)  , intent(  out)  :: TauHMoy, TauHMax
+  real(DOUBLE)          , dimension(:)  , intent(  out)  :: TauEMoy, TauEMax
+  real(DOUBLE)          , dimension(:)  , intent(  out)  :: CeqMoy
+!  real(DOUBLE)          , dimension(:,:), intent(inout)  :: DeltaH
+  real(DOUBLE)          , dimension(:)  , intent(inout)  :: Vit1
 
-  integer               , dimension(:,:), intent(inout) :: SurPl
+  integer               , dimension(:,:), intent(inout)  :: SurPl
 
-  type(BILAN_FLUX_T)                    , intent(  out) :: FluxVase, FluxSable
-  type(BILAN_MASSE_T)                   , intent(inout) :: MasseVase, MasseSable
-  real(DOUBLE)          , dimension(:)  , intent(inout) :: DeltaSurfaceSed
-  real(DOUBLE)          , dimension(:,:), intent(inout) :: DepotCumulCouche
-  real(DOUBLE)                          , intent(inout) :: VolSedDepot
+  type(BILAN_FLUX_T)                    , intent(  out)  :: FluxVase, FluxSable
+  type(BILAN_MASSE_T)                   , intent(inout)  :: MasseVase, MasseSable
+  real(DOUBLE)          , dimension(:)  , intent(inout)  :: DeltaSurfaceSed
+  real(DOUBLE)          , dimension(:,:), intent(inout)  :: DepotCumulCouche
+  real(DOUBLE)                          , intent(inout)  :: VolSedDepot
 
 ! Variables locales
-!  integer                                               :: i,j      ! Compteurs  ! PU2017 : Mise en commentaire
-  integer                                               :: NbProfil  ! Nombre de profils
+  integer                                                :: i         ! Compteur
+  integer                                                :: NbProfil  ! Nombre de profils
 
-  integer               , dimension(:)  , pointer       :: LimiteDepotG, LimiteDepotD
+  integer               , dimension(:)  , pointer        :: LimiteDepotG, LimiteDepotD
+  real(DOUBLE)          , dimension(size(ProfilCourlis)) :: AbsProfCourlis
 
 ! Traitement des erreurs
-  type(ERREUR_T), intent(inout)                         :: Erreur
-  integer                                               :: retour  ! Code de retour de la fonction read, allocate
+  type(ERREUR_T), intent(inout)                          :: Erreur
+  integer                                                :: retour  ! Code de retour de la fonction read, allocate
 !  character(132) :: arbredappel_old                              ! Ancien arbre d'appel  ! PU2017 : Mise en commentaire
 
 !=========================================================================
@@ -341,6 +342,9 @@ use M_MY_GLOBAL_VAR_SED
 !=========================================================================
 ! Bilan en masse et en volume
 !=========================================================================
+  Do i=1,size(ProfilCourlis)
+    AbsProfCourlis(I) = ProfilCourlis(i)%Abs
+  Enddo
   call Bilan_Courlis      (  &
     FluxVase          ,  & ! Bilan sur les flux de vases
     FluxSable         ,  & ! Bilan sur les flux de sables
@@ -360,7 +364,7 @@ use M_MY_GLOBAL_VAR_SED
 !    DeltaH            ,  & ! Variation de hauteur sedimentaire en chaque point des profils
     DtCourlis         ,  & ! Pas de temps
     ProfilCourlis     ,  & ! Profils sedimentaires
-    ProfilCourlis%Abs ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
+    AbsProfCourlis    ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
     Zsurf1            ,  & ! Cote de la surface libre
     Vit1              ,  & ! Vitesse moyenne par section
     Sm1               ,  & ! Surface mouillee
