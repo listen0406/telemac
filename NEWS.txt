@@ -1,6 +1,9 @@
 Latest changes
 ==============
 
+TELEMAC-3D: accelerate the Jacobi solver by considering the local 
+implictness in the LIPS advection scheme.
+
 MASCARET/COURLIS: remove spurious warnings that appear when running MASCARET
 and COURLIS cases in debug mode when TELEMAC is compiled with GFortran.
 

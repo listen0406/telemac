@@ -772,6 +772,10 @@
 !
       TYPE(BIEF_OBJ), TARGET :: ROTAN
 !
+!     WORK ARRAYS FOR LIPS ADVECTION SCHEME
+!
+      TYPE(BIEF_OBJ), TARGET :: II01,II02,XTMP01
+!
 !-----------------------------------------------------------------------
 ! (2) MATRICES
 !-----------------------------------------------------------------------
