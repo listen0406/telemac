@@ -4,7 +4,7 @@
 !
      &(TAUP,HN,DCLA,NPOIN,CHARR,XMVE,XMVS,VCE,GRAV,
      & ZERO,ZREF,AC,CSTAEQ,QSC,ICQ,U2D,V2D,CSRATIO,DEBUG,RATIO_TOCE,
-     & QSS)
+     & QSS,ISAND)
 !
 !***********************************************************************
 ! GAIA
@@ -22,6 +22,7 @@
 !>@param[in]     GRAV       Acceleration of gravity
 !>@param[in]     HN         Water depth
 !>@param[in]     ICQ        Reference concentration formula
+!>@param[in]     ISAND      Number of the sand fraction
 !>@param[in]     NPOIN      Number of points
 !>@param[in]     QSC        Bed load transport rate
 !>@param[in]     QSS        Suspended load transport rate
@@ -45,12 +46,12 @@
 !     -------------------
       TYPE (BIEF_OBJ),  INTENT(IN)    :: TAUP,HN,ZREF,QSC, QSS
       TYPE (BIEF_OBJ),  INTENT(IN)    :: U2D,V2D,CSRATIO
-      INTEGER,          INTENT(IN)    :: NPOIN,DEBUG,ICQ
+      INTEGER,          INTENT(IN)    :: NPOIN,DEBUG,ICQ,ISAND
       LOGICAL,          INTENT(IN)    :: CHARR
       DOUBLE PRECISION, INTENT(IN)    :: XMVE,XMVS,GRAV,VCE
       DOUBLE PRECISION, INTENT(IN)    :: ZERO,DCLA
       DOUBLE PRECISION, INTENT(IN)    :: AC
-      TYPE (BIEF_OBJ),  INTENT(INOUT) :: CSTAEQ,RATIO_TOCE
+      TYPE (BIEF_OBJ),  INTENT(INOUT) :: RATIO_TOCE,CSTAEQ
 !======================================================================!
 !======================================================================!
 !                               PROGRAM                                !
@@ -98,7 +99,8 @@
 !
       ELSEIF(ICQ.EQ.5) THEN
         IF(DEBUG > 0) WRITE(LU,*) 'SUSPENSION_CEQQS_GAIA'
-        CALL SUSPENSION_CEQQS_GAIA(CSTAEQ,QSS,QSC,CSRATIO,XMVS)
+        CALL SUSPENSION_CEQQS_GAIA(CSTAEQ,QSS,QSC,CSRATIO,XMVS,
+     &             ISAND)
         IF(DEBUG > 0) WRITE(LU,*) 'END SUSPENSION_CEQQS_GAIA'     
 !
       ELSEIF(ICQ.EQ.0) THEN

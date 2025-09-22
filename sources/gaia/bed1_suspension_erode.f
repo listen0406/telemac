@@ -138,7 +138,8 @@
      &                QSCL_C%ADR(NUM_ISAND_ICLA(ISAND))%P,
      &          ICQ,U2D,V2D,CSRATIO%ADR(NUM_ISAND_ICLA(ISAND))%P,DEBUG,
      &          RATIO_TOCE%ADR(NUM_ISAND_ICLA(ISAND))%P,
-     &              QSCL_S%ADR(NUM_ISAND_ICLA(ISAND))%P)
+     &              QSCL_S%ADR(NUM_ISAND_ICLA(ISAND))%P,
+     &              NUM_ISAND_ICLA(ISAND))
               ELSE
                 DO IPOIN=1,NPOIN
                   CSTAEQ%ADR(NUM_ISAND_ICLA(ISAND))%P%R(IPOIN)=0.D0
