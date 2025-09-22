@@ -533,6 +533,9 @@
       CALL BIEF_DEALLOBJ(HBORCLI)
       CALL BIEF_DEALLOBJ(UBORCLI)
       CALL BIEF_DEALLOBJ(VBORCLI)
+      CALL BIEF_DEALLOBJ(II01   )
+      CALL BIEF_DEALLOBJ(II02   )
+      CALL BIEF_DEALLOBJ(XTMP01 )
 !
 !     Deallocate some global variables allocated
 !     at some point in the code
