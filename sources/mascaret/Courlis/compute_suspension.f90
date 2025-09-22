@@ -354,24 +354,24 @@ subroutine compute_suspension (  &
       enddo
     end if
 
-  call Diffu    (        &
-    CVase             ,  & ! Concentration a t+Dt
-    TV2               ,  & ! Grandeur convectee (Sm.C) a t+Dt
-    QVase             ,  & ! Flux lineaire de MES (kg/s/m)
-    Sm1               ,  & ! Surface mouillee a t+DT
-    Vit1              ,  & ! Vitesse a t+dt
-    AbsProfCourlis    ,  & ! Abscisse des sections de calcul
-    DtCourlis         ,  & ! Pas de temps
-    ConsConv(1)       ,  & ! Paramètres du modèle de dispersion
-    Erreur            )
+    call Diffu    (        &
+      CVase             ,  & ! Concentration a t+Dt
+      TV2               ,  & ! Grandeur convectee (Sm.C) a t+Dt
+      QVase             ,  & ! Flux lineaire de MES (kg/s/m)
+      Sm1               ,  & ! Surface mouillee a t+DT
+      Vit1              ,  & ! Vitesse a t+dt
+      AbsProfCourlis    ,  & ! Abscisse des sections de calcul
+      DtCourlis         ,  & ! Pas de temps
+      ConsConv(1)       ,  & ! Paramètres du modèle de dispersion
+      Erreur            )
 
+    if (Erreur%Numero /= 0) then
+      return
+    endif
 
+  end if
 
-  If (Erreur%Numero /= 0) Then
-    return
-  Endif
-
-! Diffusion de la concentration en sable
+  ! Diffusion de la concentration en sable
   if (ConsConv(2)%Diff) then
     if (non_cohesive_sed) then
       ! ML: mise à jour TS2 en cas du traitement implicite de depot
@@ -401,8 +401,6 @@ subroutine compute_suspension (  &
   !=========================================================================
   ! Deallocation des tableaux locaux
   !=========================================================================
-  deallocate (TS2, TV2)
-
-  Deallocate (TS2, TV2, AbsProfCourlis)
+  deallocate (TS2, TV2, AbsProfCourlis)
 
 end subroutine compute_suspension
