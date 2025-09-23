@@ -194,6 +194,11 @@
       IF(SORLEO(34)) THEN
         CALL WPOWER(XF1, CG, NF, NDIRE, NPOIN2)
       ENDIF
+      WSCOEF=1.5
+      KAPPA=0.4
+      COEF_A = 0.0000003
+      COEF_B = 0.00020
+      KSI = 0.65 
       IF (SECONDARY) THEN
         DO IPIC=1,5
           DO IP=1,NPOIN2
