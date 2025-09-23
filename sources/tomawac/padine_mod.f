@@ -3,7 +3,7 @@
 !     THAT MODULE CONTAINS THE VARIABLES AND SUBROUTINES
 !     NEEDED TO SEPARATE SPECTRUM ACCORDING WITS (H&P)
 !******************************************************************
-      INTEGER NM_TOT, NM_PIC
+      INTEGER NM_TOT, NM_PIC, PIC_SI
       INTEGER, DIMENSION(:,:),ALLOCATABLE :: JD_VOI, JF_VOI, SYSPI2
       INTEGER, DIMENSION(:,:),ALLOCATABLE :: K0_PIC,K1_PIC,K2_PIC,K3_PIC
       INTEGER, DIMENSION(:,:),ALLOCATABLE :: K4_PIC,K5_PIC,K6_PIC,K_STAS
@@ -17,11 +17,18 @@
      &      LAMBDA, SLOPE, EPS
       DOUBLE PRECISION, DIMENSION(:),ALLOCATABLE :: FPX, FPY, DELF2B,
      &     FX_BI, FY_BI, FX_B2I, FY_B2I, M_BETA
-      DOUBLE PRECISION, DIMENSION(:),ALLOCATABLE :: TETAP, TETA2, FRMOY,
-     &     FM01, SIN_T, COS_T
+      DOUBLE PRECISION, DIMENSION(:),ALLOCATABLE :: TETA_P, TETA2, 
+     &     FR_MOY, FM01, SIN_T, COS_T
+      DOUBLE PRECISION WSCOEF, KAPPA, COEF_A, COEF_B, KSI
       SAVE
       PRIVATE
-      PUBLIC :: INIT_PADINE, DEALLOC_PADINE, SEPIX
+      PUBLIC :: INIT_PADINE, DEALLOC_PADINE, SEPIX,
+     &     WSCOEF, KAPPA, COEF_A, COEF_B, KSI,
+     &     K1_PIC, K4_PIC, K5_PIC,
+     &     G1_PIC, G_BETA, G_PIWS, G_PISW, G4_PIC,
+     &     JD_VOI, JF_VOI, SYSPI2, ORDO_FP,
+     &     HS, TETA_P, TETA2, SIGMA, EPS, SLOPE, LAMBDA, CP, FR_MOY,
+     &     A_RMS, FM01, M0_NWS, M0_NSW, M0_PIC, M3_PIC, PIC_SI
 
       CONTAINS
       
@@ -32,8 +39,7 @@
       INTEGER NM_TOT, NM_PIC
       INTEGER JD, JF, KK
       NM_TOT=NFREQ*NBDIR
-      NM_PIC=NFREQ*NBDIR
-      write(*,*) 'NFREQ,NBDIR', NFREQ,NBDIR
+      NM_PIC=1152 ! COULD BE 10 .... 
       ALLOCATE(JD_VOI(9,NM_TOT))
       ALLOCATE(JF_VOI(9,NM_TOT))
       ALLOCATE(SYSPI2(5,NM_PIC))
@@ -82,9 +88,9 @@
       ALLOCATE(COMB(NM_PIC))
       ALLOCATE(INDICE(NM_PIC))
       ALLOCATE(M_BID(NM_PIC))
-      ALLOCATE(TETAP(NM_PIC))
+      ALLOCATE(TETA_P(NM_PIC))
       ALLOCATE(TETA2(NM_PIC))
-      ALLOCATE(FRMOY(NM_PIC))
+      ALLOCATE(FR_MOY(NM_PIC))
       ALLOCATE(FM01(NM_PIC))
       ALLOCATE(COS_T(NM_PIC))
       ALLOCATE(SIN_T(NM_PIC))      
@@ -208,9 +214,9 @@
       IF (ALLOCATED(COMB)) DEALLOCATE(COMB)
       IF (ALLOCATED(INDICE)) DEALLOCATE(INDICE)
       IF (ALLOCATED(M_BID)) DEALLOCATE(M_BID)
-      IF (ALLOCATED(TETAP)) DEALLOCATE(TETAP)
+      IF (ALLOCATED(TETA_P)) DEALLOCATE(TETA_P)
       IF (ALLOCATED(TETA2)) DEALLOCATE(TETA2)
-      IF (ALLOCATED(FRMOY)) DEALLOCATE(FRMOY)
+      IF (ALLOCATED(FR_MOY)) DEALLOCATE(FR_MOY)
       IF (ALLOCATED(FM01)) DEALLOCATE(FM01)
       IF (ALLOCATED(COS_T)) DEALLOCATE(COS_T)
       IF (ALLOCATED(SIN_T)) DEALLOCATE(SIN_T)
@@ -323,24 +329,22 @@
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER   NPICSW, NPICWS, J,  N_SEQ
-      DOUBLE PRECISION KAPPA, VITU10, TETU10,  WSCOEF,
-     &     COEF_A, COEF_B, KSI 
       INTEGER   JD    , JF    ,  K     , KK  , JDD, 
      &          I_PICS, JF_PIC, JD_PIC , C_PICS,
-     &          LEPIC , JFF, i,   JFF_A, JFF_B,h
+     &          LEPIC , JFF, COMPT,   JFF_A, JFF_B, IH, IAUX
       INTEGER   KKA   , JF_A  , JD_A  , KKB , JF_B , JD_B ,
-     &          JD_V  , JF_V  , GR_A  , PIC_SI, IA
-      DOUBLE PRECISION    SP_MAX, SP_VOI, COSDEL, FREMIN, FCO, 
-     &          FSI, AUX, FX_B  , FY_B  , FX_B2, FY_B2, DELTF2,
-     &          FP, AUX1  , DEUPI, PI, AUX2, Sdfdt
-      DOUBLE PRECISION    SP_MIN, KSIMIN , PICMIN, A, C
-      DOUBLE PRECISION    M_TOT, M0  
+     &          JD_V  , JF_V  , GR_A  , IA
+      INTEGER   JD_MAX,JF_MAX, IPIC
+      INTEGER   SP_A, SP_B, NTMES, IP, ABSENT, NPICSMAX
       LOGICAL   DEJAVU, COMBINE, FIRST, IMPR
-      DOUBLE PRECISION    SPEMAX, GRAVIT
-      INTEGER   JD_MAX,JF_MAX
-      INTEGER   SP_A, SP_B, NTMES, IP, ABSENT
-      DOUBLE PRECISION FPICTO, DPICTO, TPICTO,TM01TO, DTETA,
+      DOUBLE PRECISION    SP_MAX, SP_VOI, COSDEL, FREMIN, FCO, 
+     &          FSI, VAR, FX_B  , FY_B  , FX_B2, FY_B2, DELTF2,
+     &          FP, AUX1  , DEUPI, PI, AUX2, Sdfdt
+      DOUBLE PRECISION    SP_MIN, KSIMIN, PICMIN, A, C
+      DOUBLE PRECISION    M_TOT, M0, SPEMAX, GRAVIT
+      DOUBLE PRECISION FPICTO, DPICTO, TPICTO,TM01TO, DTETA, SPEENLEVEE,
      &     HS_TOT, TETATO
+      DOUBLE PRECISION VITU10, TETU10
 
 !.....2.1 Constantes generales du calcul  
 !     """"""""""""""""""""""""""""""""""
@@ -352,14 +356,18 @@
       GRAVIT=9.81
       NTMES = 6
       DTETA = DEUPI/NBDIR
-      WSCOEF=1.5
-      KAPPA=0.4
-      COEF_A = 0.0000003
-      COEF_B = 0.00020
-      KSI = 0.65 
+c$$$      WSCOEF=1.5
+c$$$      KAPPA=0.4
+c$$$      COEF_A = 0.0000003
+c$$$      COEF_B = 0.00020
+c$$$      KSI = 0.65 
       ABSENT = 0
-      
+      NPICSMAX=0
       DO IP=1,NPOIN
+        DO IPIC=1,NM_PIC
+          G_PISW(IPIC)=0
+          G_PIWS(IPIC)=0
+        ENDDO
 !     ==================================================================
 !     ******************************************************************
 !     3. SETP 1 : PEAK ISOLATION
@@ -375,9 +383,11 @@
 !.....ascent). C'est l'indice 1D du voisin qui est stocke dans un
 !.....tableau de dimension 2, appele K_STAS(JD,JF).
 !     ------------------------------------------------------------------
+      speenlevee=0.0001  
       DO JF=1,NFREQ
         DO JD=1,NBDIR
           IF (SPE3D(IP,JD,JF).LE.0.00015) THEN
+            speenlevee=speenlevee +SPE3D(IP,JD,JF)*DFREQ(JF)*DTETA
             JD_VOI(9,(JF-1)*NBDIR+JD)=0     
             JF_VOI(9,(JF-1)*NBDIR+JD)=0  
           ENDIF
@@ -537,17 +547,17 @@
         G_BETA(I_PICS)=G0_PIC(I_PICS)
         M0_PIC(I_PICS)=0  !Initialisation du calcul de variance 
       ENDDO
-      i=0
+      COMPT=0
       DO I_PICS=1,N_PICS
-        i=i+1
+        COMPT=COMPT+1
         DO J=I_PICS,N_PICS
           IF (G_BETA(I_PICS).LT.G_BETA(J)) THEN
-            G1_PIC(i)=G_BETA(I_PICS)   
+            G1_PIC(COMPT)=G_BETA(I_PICS)   
           ELSE
-            G1_PIC(i)=G_BETA(J)
+            G1_PIC(COMPT)=G_BETA(J)
             G_BETA(J)=G_BETA(I_PICS)
           ENDIF
-          G_BETA(i)=G1_PIC(i)
+          G_BETA(COMPT)=G1_PIC(COMPT)
         ENDDO
       ENDDO
 !.... Dans cette boucle :
@@ -562,19 +572,19 @@
         KK=G1_PIC(I_PICS)       
         JF_PIC=JF_VOI(9,KK)        
         JD_PIC=JD_VOI(9,KK)     
-        i=0
-        AUX=0
+        COMPT=0
+        VAR=0.D0
         DO JD=1,NBDIR
           DO JF=1,NFREQ
             IF (K0_PIC(JD,JF).EQ.K0_PIC(JD_PIC,JF_PIC)) THEN
-              i=i+1
+              COMPT=COMPT+1
               K1_PIC(JD,JF)=I_PICS
-              AUX=AUX+SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA
+              VAR=VAR+SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA
             ENDIF
           ENDDO
         ENDDO
-        N_COMP(I_PICS)=i
-        M0_PIC(I_PICS)=AUX  
+        N_COMP(I_PICS)=COMPT
+        M0_PIC(I_PICS)=VAR  
       ENDDO
       IF (N_PICS.EQ.0) THEN
         ABSENT = ABSENT + 1 
@@ -598,14 +608,14 @@
       HS_TOT=4*(M_TOT**0.5)
 !     Calculs des parametres globaux du spectre
       SPEMAX=0.
-      AUX=0.
-      AUX1=0.
-      AUX2=0.
-      FCO=0.
-      FSI=0.
+      VAR=0.D0
+      AUX1=0.D0
+      AUX2=0.D0
+      FCO=0.D0
+      FSI=0.D0
       DO JD=1,NBDIR
         DO JF=1,NFREQ
-          AUX=AUX+SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA
+          VAR=VAR+SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA
           AUX1=AUX1+SPE3D(IP, JD, JF)*FREQ(JF)*DFREQ(JF)*DTETA
           AUX2=AUX2+((SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA)
      &         /FREQ(JF))
@@ -631,20 +641,21 @@
         ENDDO
         CYCLE
       ENDIF
-      IF (abs(AUX-M_TOT).GT.0.0001) THEN
-        print *,'Warning :'
+!      IF (abs(AUX-M_TOT).GT.0.0001) THEN
+      IF (abs(VAR-M_TOT).GT.speenlevee) THEN
+        print *,'Warning :', N_PICS
         print *,'error in the wave energy computation - step 1'
-        print *,AUX
+        print *,VAR
         print *,M_TOT
         
 !        STOP
       ENDIF
-      HS_TOT=4*(AUX**0.5)
+      HS_TOT=4*(VAR**0.5)
       FPICTO=FREQ(JF_MAX)
       TPICTO=1./FREQ(JF_MAX)
       DPICTO=TETA(JD_MAX)
-      TM01TO=AUX/AUX1
-      TETATO=(FSI/AUX)/(FCO/AUX)
+      TM01TO=VAR/AUX1
+      TETATO=(FSI/VAR)/(FCO/VAR)
       TETATO=atan(TETATO)
       IF (TETATO.LT.0) THEN
         TETATO=TETATO+DEUPI
@@ -806,27 +817,27 @@
         FPX(I_PICS)=FREQ(JF_PIC)*COS(TETA(JD_PIC))  
         FPY(I_PICS)=FREQ(JF_PIC)*SIN(TETA(JD_PIC))
 !.......Etalement du pic
-        M0   =0.
-        FX_B =0.
-        FY_B =0. 
-        FX_B2=0.
-        FY_B2=0.
-        AUX  =0.
-        i=0
+        M0   =0.D0
+        FX_B =0.D0
+        FY_B =0.D0
+        FX_B2=0.D0
+        FY_B2=0.D0
+        VAR  =0.D0
+        COMPT=0
         DO JF=1,NFREQ
           DO JD=1,NBDIR 
 !         K1_pic=numero du pic auquel (jd,jf) est rattache
 !         condition equivalente:
             IF (K1_PIC(JD,JF).EQ.I_PICS) THEN 
-              i=i+1
-              AUX=SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA 
+              COMPT=COMPT+1
+              VAR=SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA 
               FCO=FREQ(JF)*COS(TETA(JD))
               FSI=FREQ(JF)*SIN(TETA(JD))
-              M0=M0+AUX        
-              FX_B =FX_B +AUX*FCO  
-              FY_B =FY_B +AUX*FSI
-              FX_B2=FX_B2+AUX*FCO**2 
-              FY_B2=FY_B2+AUX*FSI**2    
+              M0=M0+VAR        
+              FX_B =FX_B +VAR*FCO  
+              FY_B =FY_B +VAR*FSI
+              FX_B2=FX_B2+VAR*FCO**2 
+              FY_B2=FY_B2+VAR*FSI**2    
             ENDIF
           ENDDO  
         ENDDO     
@@ -834,7 +845,7 @@
         FY_BI(I_PICS) = FY_B
         FX_B2I(I_PICS) = FX_B2
         FY_B2I(I_PICS) = FY_B2
-        N_COMP(I_PICS)= i  ! nombre de composant d un pic
+        N_COMP(I_PICS)= COMPT  ! nombre de composant d un pic
         M1_PIC(I_PICS)=M0  ! variance totale (meme calcule que dans l'etape 1)
       ENDDO
 !
@@ -861,26 +872,26 @@
 !     5.2. Combinaison des systemes de houle : (classement par les frequences les plus basses)
 !     """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 !     ------------------------------------------------------------------
-      i=0 ! Compteur du nombre de systeme de houle
+      COMPT=0 ! Compteur du nombre de systeme de houle
       j=0 
 
 !.....Recherche du pic non deja affecte a un systeme de houle 
 !     Rappel : syspi2(2,I) a pour valeur : -99 => HOULE   et 0 =>  MER DE VENT
   200 CONTINUE
-      AUX=NBDIR*NFREQ  ! initialisation d'AUX comme plus grand indice. 
+      IAUX=NBDIR*NFREQ  ! initialisation d'IAUX comme plus grand indice. 
       LEPIC=0
       DO I_PICS=1,N_PICS 
 !     au 2eme passage de la ligne "200 CONTINUE", les pics affectes a un systeme de houle ont un syspic positif
         IF (SYSPI2(2,I_PICS).LT.0) THEN 
-!       AUX permet d'extraire la valeur de LEPIC comme etant le pic dont l'indice est le plus faible, pas encore affecte a un systeme de houle
-          IF (G1_PIC(I_PICS).LT.AUX) THEN  
-            AUX=G1_PIC(I_PICS) 
+!       IAUX permet d'extraire la valeur de LEPIC comme etant le pic dont l'indice est le plus faible, pas encore affecte a un systeme de houle
+          IF (G1_PIC(I_PICS).LT.IAUX) THEN  
+            IAUX=G1_PIC(I_PICS) 
             LEPIC=I_PICS
           ENDIF
         ENDIF
       ENDDO
 
-!.....des qu'un systeme de houle est traite : AUX >> indice du systeme traite  (non utilise)
+!.....des qu'un systeme de houle est traite : IAUX >> indice du systeme traite  (non utilise)
 !                                            LEPIC >> numero du systeme traite
 !.....Cette premiere boucle, permet de definir LEPIC de 1 a N_PICS, puis,
 !     pour chaque LEPIC (correspondant a de la houle) la boucle ci dessous est engendree :
@@ -891,9 +902,9 @@
 ! Si  cette condition est vrai au 1er passage : cela signifie que tous les systemes correspondent a la mer de vent (rare)
 !.....Sinon, cela signifie que tous les systemes de houle ont ete traites => sortie
 ! Cette suppression n'est pas encore realise, > on conserver les deux ecritures pour l'instant.
-      i=i+1
-      SYSPI2(2,LEPIC)=i !LEPIC >> numero du systeme en cours de traitement
-      NPICSW=i
+      COMPT=COMPT+1
+      SYSPI2(2,LEPIC)=COMPT !LEPIC >> numero du systeme en cours de traitement
+      NPICSW=COMPT
 !      syspic( 1er pic de houle reconnu) = 1er
 !      syspic( 2eme pic de houle reconnu) = 2.
 !     On regarde tous les pics non affectes pour voir si on peut les
@@ -913,7 +924,7 @@
 !    >> les systemes traites ont un syspic superieur a 0, ceci permet de ne pas recomparer le meme systeme (I_PICS different de 0)
         IF (SYSPI2(2,I_PICS).LT.0) THEN   
           DELTF2=(FPX(LEPIC)-FPX(I_PICS))**2+(FPY(LEPIC)-FPY(I_PICS))**2   !eq 6
-          h=0
+          IH=0
           IF ((DELTF2.LE.KAPPA*DELF2B(LEPIC )).OR.  
      &        (DELTF2.LE.KAPPA*DELF2B(I_PICS))) THEN         ! equation 9
             SYSPI2(2,I_PICS)=SYSPI2(2,LEPIC)
@@ -932,11 +943,11 @@
 !        Ainsi " LEPIC" correspond au systeme de reference ( le 1er entre LEPIC et I_PICS a avoir ete
 !        affecte a un systeme de houle
 !-----------------------------------------------------------------------------------------------------
-                  h=h+1
+                  IH=IH+1
                 ENDIF
               ENDDO
             ENDDO
-            N_COMP(I_PICS)=h 
+            N_COMP(I_PICS)= IH 
             IF (IMPR) THEN
               WRITE(NTMES,*)I_PICS,'Nombre de noeuds supplementaires',
      &        ' inclus',N_COMP(I_PICS)
@@ -983,21 +994,21 @@
         COMBINE=.FALSE.
         IF (SYSPI2(2,C_PICS).GT.0) THEN ! systemes de houle
           KK=G2_PIC(C_PICS)
-          h=0
-          AUX=0
+          IH=0
+          VAR=0.D0
           DO JF=1,NFREQ
             DO JD=1,NBDIR ! K_pics=numero du pic auquel (jd,jf) est rattache
               IF (K2_PIC(JD,JF).EQ.C_PICS) THEN 
-                AUX=AUX+SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA 
-                h=h+1
+                VAR=VAR+SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA 
+                IH=IH+1
                 K2_PIC(JD,JF)=IA        
                 COMBINE=.TRUE.  
               ENDIF
             ENDDO
           ENDDO
-          M2_PIC(IA)=AUX
-          N_COMP(IA)=h
-          G2_PIC(IA)=kk
+          M2_PIC(IA)=VAR
+          N_COMP(IA)=IH
+          G2_PIC(IA)=KK
           syspi2(3,IA)=IA
           IF (COMBINE) THEN
             IA=IA+1
@@ -1007,7 +1018,7 @@
       ENDDO
 
 !     => Pour le systeme de MER DE VENT, apres combinaison selon le critere 1
-      AUX1=0.
+      AUX1=0.D0
       J=0
       FIRST=.TRUE.
       DO I_PICS=1,N_PICS
@@ -1153,14 +1164,13 @@
 !      6.1. Combinaison des pics de houle
 !      """""""""""""""""""""""""""""""""""
 
-! Comparaison de tous les pics 2 a 2. : Definition des caracteristiques des pics "A" (C_PICS) et "B" (J) 
+!     Comparaison de tous les pics 2 a 2. : Definition des caracteristiques
+!      des pics "A" (C_PICS) et "B" (J) 
 ! variance locale, ces coordonnees, systeme d'appartenance.
   
 
       DO C_PICS=1,N_PICS 
-        h=0      
-        AUX=0.
-        IF ((G2_PIC(C_PICS).GT.0).AND.(SYSPI2(3,C_PICS).GT.0)) THEN      ! condition de houle 
+        IF ((G2_PIC(C_PICS).GT.0).AND.(SYSPI2(3,C_PICS).GT.0)) THEN  ! condition de houle 
           KKA=G2_PIC(C_PICS)  
           JF_A=JF_VOI(9,KKA)  
           JD_A=JD_VOI(9,KKA) 
@@ -1205,18 +1215,20 @@
               DO JF=JFF_A,JFF_B   ! Balayage sur la bande de frequence definies par les deux pics. 
                 DO JD=1,NBDIR   ! Balayage sans rupture, sur toutes les directions
                   K=(JF-1)*NBDIR+JD 
-                  DO i=1,8
+                  DO COMPT=1,8
                   !condition d existance des voisins
 !                 """"""""""""""""""""""""""""""""""""
-                    IF ((JD_VOI(i,K).GT.0).AND.(JF_VOI(i,K).GT.0)) THEN 
-                      JD_V=JD_VOI(i,K)
-                      JF_V=JF_VOI(i,K)      
+                    IF ((JD_VOI(COMPT,K).GT.0)
+     &                   .AND.(JF_VOI(COMPT,K).GT.0)) THEN 
+                      JD_V=JD_VOI(COMPT,K)
+                      JF_V=JF_VOI(COMPT,K)      
 !                     Verification que les deux systemes traites soient voisins, et qu'on ne regarde pas un 3eme systeme intermediaire.
 !                    """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
                       IF ((K2_PIC(JD_V, JF_V).EQ.K2_PIC(JD_B, JF_B).and.
-     &                K2_PIC(JD, JF).EQ.K2_PIC(JD_A, JF_A)).OR.
-     &                (K2_PIC(JD, JF).EQ.K2_PIC(JD_B, JF_B) .and.
-     &                K2_PIC(JD_V, JF_V).EQ.K2_PIC(JD_A, JF_A))) THEN
+     &                     K2_PIC(JD  , JF  ).EQ.K2_PIC(JD_A, JF_A)).OR.
+     &                    (K2_PIC(JD  , JF  ).EQ.K2_PIC(JD_B, JF_B).and.
+     &                     K2_PIC(JD_V, JF_V).EQ.K2_PIC(JD_A, JF_A)))
+     &                     THEN
 
 ! le point qu on regarde JD,JF appartient au pic C et a un voisin qui appartient a un autre systeme que lui (J)
 ! le point qu on regarde JD,JF appartient au pic J et son voisin appartient au pic C
@@ -1268,9 +1280,9 @@
 ! renumerotation de ces pics.
                   SYSPI2(4,J)=GR_A
                   SYSPI2(4,C_PICS)=GR_A
-                  DO I=1,N_PICS
-                    IF (COMB(I).EQ.JFF) THEN
-                      SYSPI2(4,I)=GR_A
+                  DO COMPT=1,N_PICS
+                    IF (COMB(COMPT).EQ.JFF) THEN
+                      SYSPI2(4,COMPT)=GR_A
                       DO SP_B=1,NFREQ
                         DO SP_A=1,NBDIR 
                           IF (K3_PIC(SP_A,SP_B).EQ.JFF) THEN 
@@ -1365,20 +1377,20 @@
         FIRST=.FALSE.
         IF (G3_PIC(I_PICS).GT.0.AND.SYSPI2(4,I_PICS).GT.0) then
           KK=G3_PIC(I_PICS)! Conservation de l'information G2 et SYSPIC des pics affectee a un systeme de houle a l'etape precedente
-          h=0       
-          AUX=0.
+          IH=0   
+          VAR=0.D0
           DO JF=1,NFREQ
             DO JD=1,NBDIR !K_pics=numero du pic auquel (jd,jf) est rattache
               IF (K3_PIC(JD,JF).EQ.I_PICS) THEN 
-                AUX=AUX+SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA 
-                h=h+1
+                VAR=VAR+SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA 
+                IH=IH+1
                 K4_PIC(JD,JF)=IA         ! nouveau K4_PIC deviendra different 
                 FIRST=.TRUE.
               ENDIF
             ENDDO
           ENDDO
-          M3_PIC(IA)=AUX
-          N_COMP(IA)=h
+          M3_PIC(IA)=VAR
+          N_COMP(IA)=IH
           G4_PIC(IA)=KK 
 !         reatribution de l indice pour les pics de houle, mais non pour les pics de mer de vent
           syspi2(4,IA)=IA
@@ -1393,7 +1405,7 @@
 !      6.3. Renumerotation des pics de mer de vent
 !      """""""""""""""""""""""""""""""""""""""""""
       NPICSW=GR_A
-      AUX1=0. 
+      AUX1=0.D0 
       J=0
       DO I_PICS=1,N_PICS
         IF (G3_PIC(I_PICS).gt.0.and.SYSPI2(4,I_PICS).LT.0.) THEN 
@@ -1485,7 +1497,7 @@
 
 !    7.1. Suppression eventuelle des systemes de houle (cas de faible variance):
 !    """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-      i=0
+      COMPT=0
       DO I_PICS=1,N_PICS
         C=0
         JFF=0
@@ -1512,22 +1524,22 @@
               write(NTMES,1030)I_PICS,C
             ENDIF
           ELSE
-            i=i+1  
-            SYSPI2(5,i)=i  
+            COMPT=COMPT+1  
+            SYSPI2(5,COMPT)=COMPT
             DO JF=1,NFREQ
               DO JD=1,NBDIR 
                 IF (K4_PIC(JD,JF).EQ.K4_PIC(JD_PIC,JF_PIC)) THEN
-                  K5_PIC(JD,JF)=i      
+                  K5_PIC(JD,JF)= COMPT
                   JFF=JFF+1
                 ENDIF
               ENDDO
             ENDDO
 !           Conservation des systemes le cas echeant.
-            G_PISW(i)=G4_PIC(I_PICS)
-            M0_NSW(i)=M_BID(I_PICS)  
-            N_COMP(i)=JFF
+            G_PISW(COMPT)=G4_PIC(I_PICS)
+            M0_NSW(COMPT)=M_BID(I_PICS)  
+            N_COMP(COMPT)=JFF
             IF (IMPR) THEN  
-              write(NTMES,1031)I_PICS,JFF,i
+              write(NTMES,1031)I_PICS,JFF,COMPT
             ENDIF
           ENDIF
         ENDIF
@@ -1544,7 +1556,7 @@
 !    7.2. Suppression eventuelle du systeme de mer de vent (cas de faible variance).
 !    """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
       DO I_PICS=1,N_PICS
-        IF (SYSPI2(4,I_PICS).EQ.-99) then ! mer de vent 
+        IF (SYSPI2(4,I_PICS).EQ.-99) THEN ! mer de vent 
           JDD=0
           M0=M0_NWS(1)
           KK=G_PIWS(1)
@@ -1569,25 +1581,25 @@
                 ENDIF        
               ENDDO
             ENDDO
-            syspi2(5,i+1)=0  ! valeur par defaut          
+            SYSPI2(5,COMPT+1)=0  ! valeur par defaut          
             IF (IMPR) THEN  
               WRITE(NTMES,1053)JDD
             ENDIF
           ELSE
-            syspi2(5,i+1)=-99          
+            SYSPI2(5,COMPT+1)=-99          
             NPICWS=1
             DO JF=1,NFREQ
               DO JD=1,NBDIR
                 IF (K4_PIC(JD,JF).EQ.(NPICSW+1)) THEN  !  NPICSW du step 3 CR2
                   JDD=JDD+1
-                  K5_PIC(JD,JF)=i+1   
+                  K5_PIC(JD,JF)=COMPT+1   
                 ENDIF        
               ENDDO
             ENDDO
-            N_COMP(i+1)=JDD
+            N_COMP(COMPT+1)=JDD
             M0_NWS(1)=M0
             IF (IMPR) THEN
-              WRITE(NTMES,1054) G_PIWS(1), i+1
+              WRITE(NTMES,1054) G_PIWS(1), COMPT+1
             ENDIF
           ENDIF
         ENDIF
@@ -1597,7 +1609,7 @@
         WRITE(NTMES,*)
       ENDIF
 !     Ecriture de nombre de pic de houle et de pic significatif correspondant a la fin de l'etape 4.
-      NPICSW=i 
+      NPICSW=COMPT
       PIC_SI=NPICWS+NPICSW   
 
  1053 FORMAT(' Suppression du systeme de mer de vent il contenait'
@@ -1677,37 +1689,37 @@
 
 !.....8.1. Calcul de l'energie des systemes de vagues (Houle + Mer de vent)
 !     """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""" 
-      I=0
+      COMPT=0
       DO JFF=1,N_PICS
-        I=I+1
+        COMPT=COMPT+1
         SP_MAX=0
         DO I_PICS=1,N_PICS
           IF (M6_PIC(I_PICS).GE.SP_MAX) THEN
             SP_MAX=M6_PIC(I_PICS)
-            INDICE(I)=I_PICS
+            INDICE(COMPT)=I_PICS
           ENDIF
         ENDDO
-        M_BETA(I)=M6_PIC(INDICE(I))
-        G_BETA(I)=G6_PIC(INDICE(I))
-        M6_PIC(INDICE(I))=0.
-        G6_PIC(INDICE(I))=0
-        H=0
-        AUX=0
-        IF (G_BETA(I).GT.0) THEN
-          KK=G_BETA(I)      
+        M_BETA(COMPT)=M6_PIC(INDICE(COMPT))
+        G_BETA(COMPT)=G6_PIC(INDICE(COMPT))
+        M6_PIC(INDICE(COMPT))=0.
+        G6_PIC(INDICE(COMPT))=0
+        IH=0
+        VAR=0.D0
+        IF (G_BETA(COMPT).GT.0) THEN
+          KK=G_BETA(COMPT)      
           JF_PIC=JF_VOI(9,KK)     
           JD_PIC=JD_VOI(9,KK)
           DO JF=1,NFREQ
             DO JD=1,NBDIR
               IF (K6_PIC(JD,JF).EQ.K6_PIC(JD_PIC,JF_PIC)) THEN   
-                K5_PIC(JD,JF)=I  ! indice 1D du max du systeme
-                AUX=AUX+SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA
-                H=H+1 
+                K5_PIC(JD,JF)=COMPT  ! indice 1D du max du systeme
+                VAR=VAR+SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA
+                IH=IH+1 
               ENDIF
             ENDDO
           ENDDO
-          M_BID(I)=AUX
-          N_COMP(I)=H
+          M_BID(COMPT)=VAR
+          N_COMP(COMPT)=IH
         ENDIF
       ENDDO
 !
@@ -1722,79 +1734,79 @@
 !     8.2.. Calculs des parametres reduits :
 !     """""""""""""""""""""""""""""""""""""" 
       DO I_PICS=1,PIC_SI
-        TETAP(I_PICS)=0
+        TETA_P(I_PICS)=0
         TETA2(I_PICS)=0
       ENDDO
 !
 !      write(NTMES,*)'Parametres des pics de houle'
 !      write(NTMES,*)'""""""""""""""""""""""""""""'
-      i=0
-      DO I_PICS=1,N_PICS   
+      COMPT=0
+      DO I_PICS=1,min(4,N_PICS)
         A=0
         FIRST=.TRUE.
         IF ((G_PISW(I_PICS).GT.0)) THEN 
-          i=i+1
+          COMPT=COMPT+1
           KK=G_PISW(I_PICS)      
           JF_PIC=JF_VOI(9,KK)     
           JD_PIC=JD_VOI(9,KK)
-          AUX=0.
-          AUX1=0.
-          FCO=0.
-          FSI=0. 
-          AUX2=0.
+          VAR=0.D0
+          AUX1=0.D0
+          FCO=0.D0
+          FSI=0.D0
+          AUX2=0.D0
 !     AUX1 permet le calcul de la variance totale.
           DO JF=1,NFREQ
             DO JD=1,NBDIR
-              IF (K5_PIC(JD,JF).EQ.i) THEN
+              IF (K5_PIC(JD,JF).EQ.COMPT) THEN
                 A=A+1
                 Sdfdt=SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA
                 AUX1=AUX1+Sdfdt  
-                AUX =AUX +Sdfdt/FREQ(JF)
+                VAR =VAR +Sdfdt/FREQ(JF)
                 AUX2=AUX2+Sdfdt*FREQ(JF)
                 FCO =FCO +Sdfdt*COS(TETA(JD))
                 FSI =FSI +Sdfdt*SIN(TETA(JD))
               ENDIF
             ENDDO
           ENDDO
-          IF (ABS(AUX1-M_BETA(i)).GT.0.01) THEN
-            WRITE(NTMES,*)I,M0_NSW(i),M_BETA(i),AUX1
+          IF (ABS(AUX1-M_BETA(COMPT)).GT.0.01) THEN
             WRITE(NTMES,*)'PROBLEME DE CALCUL D ENERGIE AU POINT',IP
+            WRITE(NTMES,*) N_PICS,COMPT,M0_NSW(COMPT),M_BETA(COMPT),AUX1
           ENDIF
 !       
-          A_RMS(i)=1.414*SQRT(AUX1)
-          HS(i)=4.*SQRT(AUX1) 
-c$$$          IF (HS(i).LT.0.05) THEN
-c$$$             A_RMS(i)=0.
-c$$$             HS(i)=0.
-c$$$             M0_NSW(i)=0.
-c$$$             G_PISW(i)=0
-c$$$             NPICSW=NPICSW-1
+          A_RMS(COMPT)=1.414*SQRT(AUX1)
+          HS(COMPT)=4.*SQRT(AUX1) 
+          IF (HS(COMPT).LT.0.05) THEN
+             A_RMS(COMPT)=0.
+             HS(COMPT)=0.
+             M0_NSW(COMPT)=0.
+             G_PISW(COMPT)=0
+             NPICSW=NPICSW-1
 c$$$             write(ntmes,*)'coupure hs < 0.05m'
-c$$$             i=i-1
-c$$$             GOTO 1111
-c$$$          ENDIF
-          FRMOY(i)=AUX1/AUX
-          FM01(i)=AUX2/AUX1
-          SIN_T(i)=FSI/AUX1
-          COS_T(i)=FCO/AUX1
-          TETAP(i)=atan(SIN_T(i)/COS_T(i))
-          IF (TETAP(i).lt.0) THEN
-            TETAP(i)=TETAP(i)+DEUPI
+             COMPT=COMPT-1
+             GOTO 1111
+          ENDIF
+          FR_MOY(COMPT)=AUX1/VAR
+          FM01(COMPT)=AUX2/AUX1
+          SIN_T(COMPT)=FSI/AUX1
+          COS_T(COMPT)=FCO/AUX1
+          TETA_P(COMPT)=atan(SIN_T(COMPT)/COS_T(COMPT))
+          IF (TETA_P(COMPT).lt.0) THEN
+            TETA_P(COMPT)=TETA_P(COMPT)+DEUPI
           ENDIF
 !         wave age
-          CP(i)=GRAVIT/(DEUPI*FREQ(JF_PIC))
+          CP(COMPT)=GRAVIT/(DEUPI*FREQ(JF_PIC))
 !         longeur d'onde  
-          LAMBDA(i)=GRAVIT/(DEUPI*FREQ(JF_PIC)**2)
+          LAMBDA(COMPT)=GRAVIT/(DEUPI*FREQ(JF_PIC)**2)
 !         Significant slope ( huang 1986)
-          SLOPE(i)=HS(i)/LAMBDA(i)
+          SLOPE(COMPT)=HS(COMPT)/LAMBDA(COMPT)
 !.........Diffusion directionnelle : epselon et sigma
-          EPS(i)=(ABS(1-(SIN_T(i)**2+COS_T(i)**2)))**0.5
-          SIGMA(i)=(1+0.1547*EPS(i)**3)*asin(EPS(i))  
-          N_COMP(i)=A
-          HM0_SYS(i,IP)=HS(i)
-          TP_SYS(i,IP)=1./FREQ(JF_PIC)
-          TMOY_SYS(i,IP)=1./FRMOY(i)
-          DMOY_SYS(i,IP)=TETAP(i)*360./DEUPI
+          EPS(COMPT)=(ABS(1-(SIN_T(COMPT)**2+COS_T(COMPT)**2)))**0.5
+          SIGMA(COMPT)=(1+0.1547*EPS(COMPT)**3)*asin(EPS(COMPT))  
+          N_COMP(COMPT)=A
+          HM0_SYS(COMPT,IP)=HS(COMPT)
+          TP_SYS(COMPT,IP)=1./FREQ(JF_PIC)
+          TMOY_SYS(COMPT,IP)=1./FR_MOY(COMPT)
+          DMOY_SYS(COMPT,IP)=TETA_P(COMPT)*360./DEUPI
         ENDIF 
  1111   CONTINUE
 
@@ -1808,7 +1820,7 @@ c$$$          ENDIF
         DO I_PICS=1,N_PICS
           IF ( M0_NSW(I_PICS).GT.0) THEN
             WRITE(NTMES,1051)I_PICS,M0_NSW(I_PICS),HS(I_PICS),
-     &      A_RMS(I_PICS),FRMOY(I_PICS),TETAP(I_PICS),EPS(I_PICS),
+     &      A_RMS(I_PICS),FR_MOY(I_PICS),TETA_P(I_PICS),EPS(I_PICS),
      &      SIGMA(I_PICS),N_COMP(I_PICS)
           ENDIF
         ENDDO
@@ -1825,18 +1837,19 @@ c$$$          ENDIF
         KK=G_PIWS(1)      
         JF_A=JF_VOI(9,KK)     
         JD_A=JD_VOI(9,KK)
-        AUX=0.
-        AUX1=0.
-        FCO=0.
-        FSI=0.
+        VAR=0.D0
+        AUX1=0.D0
+        FCO=0.D0
+        FSI=0.D0
         K=0
-        h=NPICSW+1
+        IH=NPICSW+1
+        IF(IH.gt.5) goto 1112
         AUX2=0.
         DO JF=1,NFREQ
           DO JD=1,NBDIR
             IF (K5_PIC(JD,JF).EQ.K5_PIC(JD_A,JF_A)) THEN
       AUX1=AUX1+(SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA) 
-      AUX=AUX+((SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA)/FREQ(JF)) 
+      VAR=VAR+((SPE3D(IP, JD, JF)*DFREQ(JF)*DTETA)/FREQ(JF)) 
       AUX2=AUX2+(SPE3D(IP, JD, JF)*FREQ(JF)*DFREQ(JF)*DTETA) 
       FCO=FCO+(SPE3D(IP, JD, JF)*COS(TETA(JD))*DFREQ(JF)*DTETA)
       FSI=FSI+(SPE3D(IP, JD, JF)*SIN(TETA(JD))*DFREQ(JF)*DTETA)
@@ -1844,35 +1857,47 @@ c$$$          ENDIF
             ENDIF
           ENDDO
         ENDDO
-        A_RMS(h)=(1.414*AUX1)**0.5
-        HS(h)=4*(AUX1**0.5)
-c$$$        IF (hs(h).lt.0.05) THEN
-c$$$          WRITE(NTMES,*)'Suppression de la mer de vent si hs< 0.05m'
-c$$$          G_PIWS(1)=0
-c$$$          NPICWS=0
-c$$$          A_RMS(h)=0.
-c$$$          HS(h)=0.
-c$$$          M0_NWS(1)=0.
-c$$$          GOTO 1112
-c$$$        ENDIF
-        FRMOY(h)=AUX1/AUX
-        FM01(h)=AUX2/AUX1
-        SIN_T(h)=FSI/AUX1
-        COS_T(h)=FCO/AUX1
-        TETA2(h)=atan(SIN_T(h)/COS_T(h))
-        IF (TETA2(h).lt.0) THEN
-           TETA2(h)=TETA2(h)+DEUPI
+        A_RMS(IH)=(1.414*AUX1)**0.5
+        HS(IH)=4*(AUX1**0.5)
+        IF (HS(IH).lt.0.05) THEN
+c          WRITE(NTMES,*)'Suppression de la mer de vent si hs< 0.05m'
+          G_PIWS(1)=0
+          NPICWS=0
+          A_RMS(IH)=0.
+          HS(IH)=0.
+          M0_NWS(1)=0.
+          GOTO 1112
         ENDIF
-        CP(h)=GRAVIT/( DEUPI*FRMOY(h))
-        LAMBDA(h)=GRAVIT/(DEUPI*FRMOY(h)**2)
-        SLOPE(h)=HS(h)/LAMBDA(h) 
-        EPS(h)=(1-(SIN_T(h)**2+COS_T(h)**2))**0.5
-        SIGMA(h)=(1+0.1547*EPS(h)**3)*asin(EPS(h))  
-        N_COMP(h)=K
+        FR_MOY(IH) = AUX1/VAR
+        FM01(IH) = AUX2/AUX1
+        SIN_T(IH) = FSI/AUX1
+        COS_T(IH) = FCO/AUX1
+        TETA2(IH) = ATAN(SIN_T(IH)/COS_T(IH))
+        IF (TETA2(IH).LT.0) THEN
+           TETA2(IH)=TETA2(IH)+DEUPI
+        ENDIF
+        CP(IH)=GRAVIT/( DEUPI*FR_MOY(IH))
+        LAMBDA(IH)=GRAVIT/(DEUPI*FR_MOY(IH)**2)
+        SLOPE(IH)=HS(IH)/LAMBDA(IH) 
+        EPS(IH)=(ABS(1-(SIN_T(IH)**2+COS_T(IH)**2)))**0.5
+        SIGMA(IH)=(1+0.1547*EPS(IH)**3)*ASIN(EPS(IH))  
+        N_COMP(IH)=K
+        HM0_SYS(IH,IP)=HS(IH)
+c$$$        IF (FREQ(JF_A).LT.1.D-10) THEN
+c$$$          WRITE(*,*) 'FREQ PIC NULLE'
+c$$$          STOP
+c$$$        ENDIF
+        TP_SYS(IH,IP)=1./FREQ(JF_A)
+c$$$        IF (FR_MOY(IH).LT.1.D-10) THEN
+c$$$          WRITE(*,*) 'FREQ MOY NULLE'
+c$$$          STOP
+c$$$        ENDIF
+        TMOY_SYS(IH,IP)=1./FR_MOY(IH)
+        DMOY_SYS(IH,IP)=TETA2(IH)*360./DEUPI
         IF (IMPR) THEN
           WRITE(NTMES,*)''
-          WRITE(NTMES,1051)h,M0_NWS(1),HS(h),A_RMS(h), FRMOY(h),
-     &    TETA2(h),EPS(h),SIGMA(h),N_COMP(h)
+          WRITE(NTMES,1051) IH,M0_NWS(1),HS(IH),A_RMS(IH), FR_MOY(IH),
+     &    TETA2(IH),EPS(IH),SIGMA(IH),N_COMP(IH)
           WRITE(NTMES,*)''
         ENDIF
       ENDIF 
@@ -1888,10 +1913,10 @@ c$$$        ENDIF
       ENDIF
 c$$$      IF (NPICWS.EQ.1) THEN
 c$$$        DO J=1,NPICSW
-c$$$          IF (TETAP(J).GT.TETAP(NPICSW+1)) THEN
-c$$$            ANGLE(J)=TETAP(J)-TETA2(NPICSW+1)
+c$$$          IF (TETA_P(J).GT.TETA_P(NPICSW+1)) THEN
+c$$$            ANGLE(J)=TETA_P(J)-TETA2(NPICSW+1)
 c$$$          ELSE
-c$$$            ANGLE(J)=TETA2(NPICSW+1)-TETAP(J)
+c$$$            ANGLE(J)=TETA2(NPICSW+1)-TETA_P(J)
 c$$$          ENDIF
 c$$$          IF (IMPR) THEN
 c$$$            WRITE(NTMES,*)'Angle entre le systeme de houle ',J,
@@ -1906,6 +1931,7 @@ c$$$      ENDIF
 !     ******************************************************************
 !     ==================================================================
 !
+      IF(N_PICS.GT.NPICSMAX) NPICSMAX=N_PICS
       DO JF=1,NFREQ
         DO JD=1,NBDIR
           JD_VOI(9,(JF-1)*NBDIR+JD)=JD
@@ -1913,7 +1939,8 @@ c$$$      ENDIF
         ENDDO
       ENDDO
       ENDDO                     ! NPOIN
-      WRITE(*,*) 'ABSENCE DE PIC SUR ',ABSENT,' POINTS DE',NPOIN  
+      WRITE(*,*) 'ABSENCE DE PIC SUR ',ABSENT,' POINTS DE',NPOIN
+      WRITE(*,*) 'NOMBRE MAX DE PICS',NPICSMAX
       RETURN
       END SUBROUTINE 
       
