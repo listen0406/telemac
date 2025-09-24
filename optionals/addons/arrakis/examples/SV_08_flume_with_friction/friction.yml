@@ -8,8 +8,8 @@
 #====================================================#
 TIME PARAMETERS:
 #====================================================#
-  MAXIMAL NUMBER OF ITERATIONS                       : 10000
-  DURATION                                           : 10000
+  MAXIMAL NUMBER OF ITERATIONS                       : 100000000
+  DURATION                                           : 7200.
   TIME STEP                                          : 1.
   VARIABLE TIME STEP                                 : yes
   CFL NUMBER                                         : 0.9
@@ -30,13 +30,15 @@ MESH PARAMETERS:
   MESH FILE                                          : yes
   MESH FILE NAME                                     : MESH
   VARIABLE CHANNEL WIDTH                             : no
+  CHANNEL WIDTH                                      : 10.
+  HYDRAULIC RADIUS APPROXIMATION                     : 0
 
 
 #====================================================#
 PHYSICAL PARAMETERS:
 #====================================================#
   BOTTOM FRICTION LAW                                : 3
-  BOTTOM FRICTION COEFFICIENT                        : 30.
+  BOTTOM FRICTION COEFFICIENT                        : 48.56
   DIFFUSION OF VELOCITY                              : no
   VELOCITY DIFFUSIVITY                               : 0.
 
@@ -63,13 +65,13 @@ BOUNDARY CONDITIONS:
   LEFT BOUNDARY CONDITION                            : 3
   LEFT DEPTH IMPOSED                                 : 5.
   LEFT VELOCITY IMPOSED                              : 0.
-  LEFT FLOWRATE IMPOSED                              : 9.807453645088732
+  LEFT FLOWRATE IMPOSED                              : 100.
   LEFT BOUNDARY FILE                                 : no
   LEFT BOUNDARY FILE NAME                            : BCL
   RIGHT BOUNDARY CONDITION                           : 2
   RIGHT DEPTH IMPOSED                                : 5.
   RIGHT VELOCITY IMPOSED                             : 0.
-  RIGHT FLOWRATE IMPOSED                             : -9.807453645088732
+  RIGHT FLOWRATE IMPOSED                             : -100.
   RIGHT BOUNDARY FILE                                : no
   RIGHT BOUNDARY FILE NAME                           : BCR
 

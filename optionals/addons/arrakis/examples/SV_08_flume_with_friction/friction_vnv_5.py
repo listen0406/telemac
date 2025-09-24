@@ -96,9 +96,9 @@ class friction_5(Study):
 
         # exact solution
         he = np.ones(len(x))*5.0
-        qe = np.ones(len(x))*9.807453645088732
+        qe = np.ones(len(x))*10.
         ue = qe/he
-        fe = abs(ue)/np.sqrt(9.80665*he)
+        fe = abs(ue)/np.sqrt(10.*he)
         ax[0,0].plot(x, zb+he, label="Exact", color="k", ls='--', lw=1.)
         ax[0,1].plot(x, qe, label="Exact", color="k", ls='--', lw=1.)
         ax[1,1].plot(x, ue, label="Exact", color="k", ls='--', lw=1.)
