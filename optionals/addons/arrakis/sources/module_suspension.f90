@@ -30,7 +30,8 @@ use module_data, only: rho, g, Lx, fric, rhos, eps_num, Ceq_susp, Czr_susp, &
                        suspension_formula, tau_adim, difu, susp_critdiff, &
                        nu_u, susp_nu_u, susp_taus_scheme, bed_fric_coef, &
                        ws_susp, ntrac
-use module_bedload, only: qs, damping_coef, tau
+use module_bedload, only: qs, damping_coef
+use module_friction, only: tau
 implicit none
 real(kind=dp), intent(in) :: h  (0:nx+1)
 real(kind=dp), intent(in) :: u  (0:nx+1)
@@ -131,7 +132,7 @@ do i=1,nx
     csratio = 1d0
   endif
   ! C(zref) = C/profile
-  Czr_susp(i) = t(i,1)/csratio
+  Czr_susp(i) = t(i,1)*csratio
 enddo
 !$OMP end parallel do
 ! -----------------------------------------------------------------------------
@@ -229,7 +230,7 @@ subroutine compute_ceq_eh(h, u, Lx, fc, taus, ceq_eh)
 ! Engelund and Hansen (1967)
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 use module_data, only: rhos, rho, d50, g, eps, eps_num
-use module_bedload, only: hydraulic_radius, tau
+use module_friction, only: hydraulic_radius, tau
 implicit none
 real(kind=dp), intent(in)    :: h, u, Lx, fc, taus
 real(kind=dp), intent(inout) :: ceq_eh

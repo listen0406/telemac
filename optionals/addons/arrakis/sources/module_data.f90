@@ -69,7 +69,7 @@ logical                                 :: variable_width
 real(kind=dp), pointer                  :: Lx (:)
 real(kind=dp), pointer                  :: dLx(:)
 real(kind=dp), pointer                  :: Rh (:)
-integer                                 :: Rh_approx = 1
+integer                                 :: Rh_approx
 
 ! -----------------------------------------------------------------------------
 ! temporal discretisation 
@@ -104,6 +104,7 @@ integer                                 :: when
 ! ~~~~~~~~~~~~~~~~~~~
 ! pi              : Pi = 3.14...
 ! g               : gravity acceleration
+! kappa           : Von Karman constant
 ! rho             : density of water
 ! nu_w            : water molecular diffusivity
 ! frict_coef      : bottom friction coefficient
@@ -113,6 +114,7 @@ integer                                 :: when
 ! -----------------------------------------------------------------------------
 real(kind=dp), parameter                :: pi = 4.d0*datan(1.d0)
 real(kind=dp), parameter                :: g = 9.80665
+real(kind=dp), parameter                :: kappa = 0.41d0
 real(kind=dp), parameter                :: rho = 1000.d0
 real(kind=dp), parameter                :: nu_w = 1.d-6
 real(kind=dp)                           :: frict_coef

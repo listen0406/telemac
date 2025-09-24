@@ -208,6 +208,7 @@ function qs_mpm(h, u, Lx, Jeq, fc)
 !      research, pages 39–64, Stockholm 1948.
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 use module_data, only: g, rho, rhos, d50, tau_c, tau_adim
+use module_friction, only: tau
 implicit none
 real(kind=dp), intent(in) :: h, u, Lx, Jeq, fc
 real(kind=dp)             :: qs_mpm, taus, coef, R
@@ -234,6 +235,7 @@ function qs_std(h, u, Lx, Jeq, fc)
 !      A standardized notation. Geosciences, 2020
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 use module_data, only: tau_c, rhos, rho, d50, g, eps, smpm_a, smpm_b, tau_adim
+use module_friction, only: tau
 implicit none 
 real(kind=dp), intent(in) :: h, u, Lx, Jeq, fc
 real(kind=dp)             :: qs_std, taus, coef, tausp, R
@@ -265,6 +267,7 @@ function qs_eh(h, u, Lx, Jeq, fc)
 ! Engelund and Hansen (1967)
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 use module_data, only: rhos, rho, d50, g, eps, tau_adim
+use module_friction, only: tau, hydraulic_radius
 implicit none
 real(kind=dp), intent(in) :: h, u, Lx, Jeq, fc
 real(kind=dp)             :: qs_eh, taus, Rh, R, coef
@@ -288,6 +291,7 @@ function qs_vr(h, u, Lx, Jeq, fc)
 ! Van Rijn (1984)
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 use module_data, only: rhos, rho, d50, g, nu_w, eps, tau_c, tau_adim
+use module_friction, only: tau, hydraulic_radius
 implicit none
 real(kind=dp), intent(in) :: h, u, Lx, Jeq, fc
 real(kind=dp)             :: qs_vr, taus, Rh, R, coef, Ds
@@ -315,7 +319,8 @@ function qs_Lefort(h, u, Lx, Jeq, fc)
 ! Lefort formula
 ! Ref: Telemac/Documentation/Courlis
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-use module_data, only: rho, frict_law, eps, d50, d16, dm, d84, g, rhos
+use module_data, only: rho, eps, d50, d16, dm, d84, g, rhos
+use module_friction, only: friction_slope, hydraulic_radius
 implicit none
 real(kind=dp), intent(in) :: h, u, Lx, Jeq, fc
 real(kind=dp)             :: Rh, J, q, qstar, kkp, dms, R, Cd
@@ -327,13 +332,7 @@ q = h*u
 Rh = hydraulic_radius(h, Lx)
 ! friction slope
 if (Jeq.eq.0d0) then
-  if(frict_law.eq.2) then
-    ! Chezy :
-    J = u*abs(u)/((fc**2d0)*Rh)
-  elseif (frict_law.eq.3) then
-    ! Strickler :
-    J = u*abs(u)/((fc**2d0)*Rh**(4d0/3d0))
-  endif
+  J = friction_slope(h, Rh, u, fc)
 else
   J = Jeq
 endif
@@ -399,7 +398,8 @@ function qs_Reck2013(h, u, Lx, Jeq, fc)
 ! Recking formula 
 ! source :  Recking2013 & Telemac/Documentation/Courlis
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-use module_data, only: rho, frict_law, eps, d50, dm, d84, g, rhos
+use module_data, only: rho, eps, d50, dm, d84, g, rhos
+use module_friction, only: friction_slope, hydraulic_radius
 implicit none
 real(kind=dp), intent(in) :: h, u, Lx, Jeq, fc
 real(kind=dp)             :: Rh, J, q, Phi, R, p
@@ -411,13 +411,7 @@ q = h*u
 Rh = hydraulic_radius(h, Lx)
 ! friction slope
 if (Jeq.eq.0d0) then
-  if(frict_law.eq.2) then
-    ! Chezy :
-    J = u*abs(u)/((fc**2d0)*Rh)
-  elseif (frict_law.eq.3) then
-    ! Strickler :
-    J = u*abs(u)/((fc**2d0)*Rh**(4d0/3d0))
-  endif
+  J = friction_slope(h, Rh, u, fc)
 else
   J = Jeq
 endif
@@ -459,7 +453,8 @@ function qs_Reck2015(h, u, Lx, morpho, qs_option, Jeq, fc)
 ! Recking formula 
 ! source :  Recking2013 & Telemac/Documentation/Courlis
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-use module_data, only: rho, frict_law, eps, d50, d84, g, rhos
+use module_data, only: rho, eps, d50, d84, g, rhos
+use module_friction, only: friction_slope, hydraulic_radius
 implicit none
 real(kind=dp), intent(in) :: h, u, Lx, Jeq, fc
 integer,       intent(in) :: morpho, qs_option
@@ -471,13 +466,7 @@ q = h*u
 Rh = hydraulic_radius(h, Lx)
 ! friction slope
 if (Jeq.eq.0d0) then
-  if(frict_law.eq.2) then
-    ! Chezy :
-    J = u*abs(u)/((fc**2d0)*Rh)
-  elseif (frict_law.eq.3) then
-    ! Strickler :
-    J = u*abs(u)/((fc**2d0)*Rh**(4d0/3d0))
-  endif
+  J = friction_slope(h, Rh, u, fc)
 else
   J = Jeq
 endif
@@ -507,78 +496,6 @@ if (J.gt.0.d0) then
   qs_Reck2015 = dsqrt(R*g*d50**3d0)*Phi*dsqrt(g*R*d84**3d0)
 else
   qs_Reck2015 = 0.d0
-endif
-! -----------------------------------------------------------------------------
-end function
-! *****************************************************************************
-
-
-
-! *****************************************************************************
-! *****************************************************************************
-!                            BOTTOM SHEAR STRESS
-! *****************************************************************************
-! *****************************************************************************
-
-
-
-! *****************************************************************************
-function hydraulic_radius(h, L)
-! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! hydraulic radius
-! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-use module_data, only: variable_width, eps, Rh_approx, Lcst
-implicit none
-real(kind=dp), intent(in) :: h, L
-real(kind=dp)             :: hydraulic_radius
-! -----------------------------------------------------------------------------
-if (variable_width.eqv..True.) then
-  hydraulic_radius = max(h*L/(2d0*h + L), eps)
-else
-  if (Rh_approx.ne.0) then
-    hydraulic_radius= max((h*Lcst)/(Lcst + 2.d0*h), eps)
-  else
-    hydraulic_radius = max(h, eps)
-  endif
-endif
-! -----------------------------------------------------------------------------
-end function
-! *****************************************************************************
-
-
-
-! *****************************************************************************
-function tau(h, u, Lx, Jeq, fc)
-! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! Bottom shear stress: Tau = rho*g*h*J
-! where J is the friction slope.
-! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-use module_data, only: rho, frict_law, eps
-implicit none
-real(kind=dp), intent(in) :: h, u, Lx, Jeq, fc
-real(kind=dp)             :: Rh, J, tau
-! -----------------------------------------------------------------------------
-! Check if not dry cell
-if (h.ge.eps) then
-  Rh = hydraulic_radius(h, Lx)
-  ! friction slope
-  if (Jeq.eq.0d0) then
-    if(frict_law.eq.2) then
-      ! Chezy:
-      J = u*abs(u)/((fc**2d0)*Rh)
-    elseif(frict_law.eq.3) then
-      ! Strickler:
-      J = u*abs(u)/((fc**2d0)*Rh**(4d0/3d0))
-    else
-      J = 0d0
-    endif
-  else
-    J = Jeq
-  endif
-  tau = rho*g*Rh*J ! rho*g*h*J in 1D
-! If dry cell, no shear stress
-else
-  tau = 0.d0
 endif
 ! -----------------------------------------------------------------------------
 end function
@@ -628,6 +545,7 @@ function dtausdh(h, Lx, taus)
 ! Computes the derivative dtaus+/dh
 ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 use module_data, only: eps_num, frict_law, variable_width, Rh_approx
+use module_friction, only: hydraulic_radius
 implicit none
 real(kind=dp), intent(in) :: h, Lx, taus
 real(kind=dp)             :: dtausdh, hc, Rh, dRhdh
@@ -690,6 +608,7 @@ use module_data, only: bedload_formula, qs_derivatives, bed_fric_coef, &
                        fric, rhos, rho, d50, g, tau_c, &
                        tau_adim, variable_width, smpm_a, smpm_b, &
                        qs_derivatives_dh, qs_derivatives_du
+use module_friction, only: tau
 implicit none
 integer, intent(in)          :: i, m
 real(kind=dp), intent(in)    :: h, u
@@ -884,8 +803,10 @@ else
       dqsdh = min((qdp - qd0)/dh, (qd0 - qdm)/dh, (qdp - qdm)/(2d0*dh))
     endif
   endif
+
   dqsdq = dqsdu/hc
   dqsdh = dqsdh-u*dqsdq
+
 endif ! approx
 ! -----------------------------------------------------------------------------
 end subroutine

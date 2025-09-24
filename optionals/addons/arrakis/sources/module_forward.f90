@@ -179,7 +179,7 @@ use module_timestep,   only: init_time_step, adjust_time_step
 use module_high_order, only: compute_reconstructions
 use module_fluxes_sv,  only: init_fluxes, compute_flux_sw
 use module_bc,         only: compute_cdl, update_gc
-use module_sources,    only: source_friction
+use module_friction,    only: source_friction
 implicit none
 real(kind=dp) :: fact
 integer       :: i, k
@@ -243,7 +243,7 @@ use module_timestep,   only: init_time_step, adjust_time_step
 use module_high_order, only: compute_reconstructions
 use module_fluxes_sv,  only: init_fluxes, compute_flux_sw
 use module_bc,         only: compute_cdl, update_gc
-use module_sources,    only: source_friction
+use module_friction ,    only: source_friction
 implicit none
 real(kind=dp) :: h0   (0:nx+1)
 real(kind=dp) :: q0   (0:nx+1)
@@ -368,7 +368,7 @@ use module_timestep,   only: init_time_step, adjust_time_step
 use module_high_order, only: compute_reconstructions
 use module_fluxes_sv,  only: init_fluxes, compute_flux_sw
 use module_bc,         only: compute_cdl, update_gc
-use module_sources,    only: source_friction
+use module_friction ,    only: source_friction
 implicit none
 real(kind=dp) :: h1  (0:nx+1)
 real(kind=dp) :: u1  (0:nx+1)
@@ -492,7 +492,7 @@ use module_timestep,   only: init_time_step, adjust_time_step
 use module_high_order, only: compute_reconstructions
 use module_fluxes_sv,  only: init_fluxes, compute_flux_sw
 use module_bc,         only: compute_cdl, update_gc
-use module_sources,    only: source_friction
+use module_friction ,    only: source_friction
 implicit none
 real(kind=dp) :: h0  (0:nx+1)
 real(kind=dp) :: q0  (0:nx+1)
@@ -698,7 +698,7 @@ use module_fluxes_sve, only: init_fluxes_exner, compute_flused_limiter, &
 use module_bedload,    only: compute_bedload_solidfluxes
 use module_suspension, only: compute_suspension_ceq, source_suspension
 use module_bc,         only: compute_cdl, update_gc
-use module_sources,    only: source_friction
+use module_friction ,    only: source_friction
 implicit none
 real(kind=dp) :: fluz_lim(1:nx)
 real(kind=dp) :: fact
@@ -801,7 +801,7 @@ use module_fluxes_sve, only: init_fluxes_exner, compute_flused_limiter, &
 use module_bedload,    only: compute_bedload_solidfluxes
 use module_suspension, only: compute_suspension_ceq, source_suspension
 use module_bc,         only: compute_cdl, update_gc
-use module_sources,    only: source_friction
+use module_friction ,    only: source_friction
 implicit none
 real(kind=dp) :: h0   (0:nx+1)
 real(kind=dp) :: q0   (0:nx+1)

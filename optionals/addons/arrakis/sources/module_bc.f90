@@ -220,8 +220,10 @@ real(kind=dp)             :: he, ue, qe, ce, te, ze, qsede, ueq, hec
 real(kind=dp)             :: hi, ui, ci, zi, zip, zim, qsedi
 real(kind=dp)             :: fh_bord, fq_bord, ft_bord, fqsed_bord
 real(kind=dp)             :: lamb1, lamb2, regime, sgn, gradz, dz, dz_rec
+real(kind=dp)             :: hcri
 integer                   :: k, j, shift, bnd_highord_loc
 character*5               :: bnd_side
+logical                   :: force_subcritical = .True.
 ! -----------------------------------------------------------------------------
 bnd_highord_loc = bnd_highord
 
@@ -350,6 +352,15 @@ elseif (typcl == 2) then
         write(*,*) ' he = ', he
         write(*,*) ' ue = ', ue
         write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+      endif
+      ! force a switch back to h imposed if wanted by user (hu > hcri)
+      if (force_subcritical.eqv..True.) then
+        hcri = (hi*ui/sqrt(g))**(2d0/3d0)
+        ! if imposed h > hcritical -> wall until sub-critical
+        if (hu.gt.hcri) then
+          he = hi
+          ue =-ui
+        endif
       endif
     endif
   endif

@@ -190,6 +190,7 @@ open(unit=65,file=ficdon,status='unknown')
   call tab55(line); read(65,*,iostat=err) xa ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) xb ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) Lcst          ; if(err/=0) call lstop(s,line)
+  call tab55(line); read(65,*,iostat=err) Rh_approx     ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) use_mesh_file ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) mesh_file     ; if(err/=0) call lstop(s,line)
   call tab55(line); read(65,*,iostat=err) variable_width; if(err/=0) call lstop(s,line)
@@ -548,9 +549,9 @@ endif
 ! Check physical parameters
 ! -----------------------------------------------------------------------------
 ! BOTTOM FRICTION LAW
-if((frict_law.lt.0).or.(frict_law.gt.3))then
+if((frict_law.lt.0).or.(frict_law.gt.9))then
   write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
-  write(*,*) ' ERROR : "BOTTOM FRICTION LAW" SHOULD BE 0<=.<=3 '
+  write(*,*) ' ERROR : "BOTTOM FRICTION LAW" SHOULD BE 0<=.<=9 '
   write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
   stop_trigger = .TRUE.
 endif
@@ -935,6 +936,13 @@ if (advanced_params.eqv..False.) then
       (bedload_formula.eq.7))) then
     qs_derivatives = 1
   endif
+  ! if not Grass, require Tau and friction law 2 or 3
+  if ((frict_law.ne.0).and. &
+      (frict_law.ne.2).and. &
+      (frict_law.ne.3).and. &
+      (bedload_formula.ne.1)) then
+    qs_derivatives = 1
+  endif
   ! NON ERODIBLE BED FLUX LIMITER
   qs_lim = 1
   ! NON ERODIBLE BED DAMPING REGION
@@ -1072,7 +1080,19 @@ else
     qs_derivatives = 1
     write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
     write(*,*) ' WARNING : Exact bedload flux derivatives  '
-    write(*,*) '           not implemented for this formula. '
+    write(*,*) '           not implemented for this bedload formula. '
+    write(*,*) '           Switching to finite differences. '
+    write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+  endif
+  ! if not Grass, require Tau and friction law 2 or 3
+  if ((frict_law.ne.0).and. &
+      (frict_law.ne.2).and. &
+      (frict_law.ne.3).and. &
+      (bedload_formula.ne.1)) then
+    qs_derivatives = 1
+    write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
+    write(*,*) ' WARNING : Exact bedload flux derivatives  '
+    write(*,*) '           not implemented for this friction formula. '
     write(*,*) '           Switching to finite differences. '
     write(*,*) '++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++'
   endif
@@ -1551,7 +1571,7 @@ subroutine prepare_output_var(var_in, f)
 use module_data, only: nx, zb, h, u, q, zf, fric, qsed, aux1, aux2, g, eps, &
                        taub, taus, tau_adim, Lx, exner, ntrac, t, &
                        suspension, Ceq_susp, ws_susp, d50, rho, bed_fric_coef
-use module_bedload, only: tau
+use module_friction, only: tau, friction_velocity
 use module_suspension, only: settling_velocity
 implicit none
 character(len=3), intent(in)    :: var_in
@@ -1721,7 +1741,7 @@ if (var.ne.'') then
       if (ws_susp.eq.0.d0) then
         ws_susp = settling_velocity(d50)
       endif
-      ustar = sqrt(tau(h(i), u(i), Lx(i), 0d0, fric(i)*bed_fric_coef)/rho)
+      ustar = friction_velocity(h(i), u(i), Lx(i), fric(i)*bed_fric_coef)
       f(i) = ws_susp/(0.4d0*ustar)
     enddo
   ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
